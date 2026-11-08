@@ -1711,3 +1711,26 @@ errN = 0 ｜ 60 角色 ｜ 1343 技能 ｜ BUFF 失效 0
 取样必须落在窗口内；`ledger.hits[]` 的技能字段是 `sid`（不是 `skill`）。
 
 备份：`_backup/v357-qingxiao.html`（LATEST 已同步）、`_backup/data历史/增益-BUFFS.js.bak-v357-pre`。
+
+## 八、版本控制（2026-11-08 起：本地 git 仓库）
+
+```
+仓库：C:\002START\鸣朝伤害模拟器2\.git   分支 main ｜ 初始提交 596bda4（v357 状态，482 文件，3.36 MiB）
+git：C:\002START\_tools\Git\cmd\git.exe   （PortableGit 2.56.0.4-64-bit 便携版）
+身份：Wu <1020122541@qq.com>   写在 <Git>\etc\gitconfig（system 域）+ 本仓库 local
+```
+
+- **为什么是便携版**：本机原本没有 git（无安装包、winget 是 0 字节商店占位）；助手命令令牌**写不进任何用户目录**
+  （`C:\Users\MYW\*`、`%TEMP%`、`C:\EXE`、`C:\ProgramData` 全 Access denied，只有 `C:\002START` 可写），故装到 `C:\002START\_tools\Git`。
+- **PATH 尚未加**：写 `HKCU\Environment` 被拒（“不允许所请求的注册表访问权”），需用户本人执行一次
+  `[Environment]::SetEnvironmentVariable('Path',[Environment]::GetEnvironmentVariable('Path','User')+';C:\002START\_tools\Git\cmd','User')`
+  并**重启产品**，裸 `git` 与 Git 面板才认；在此之前一律用全路径调用。
+- **`C:\Users\MYW\.gitconfig` 写不进**（Permission denied）→ 全局身份改写到 `<Git>\etc\gitconfig`（system 域），本仓库另存一份 local。
+- **入库 482 个文件**：主 HTML、`data\` 9 个数据源、`_scripts\`（含 `_appfeng-cache\` 源站原文，故意保留）、
+  `_docs\ _memory\ 机制交流\ 重构设计\`、`serve.py`、`AGENTS.md`、`.gitignore`。
+- **不进库**：`_backup\`(253MB)、`_work\`(399MB)、`_vendor\`(946MB)、`伤害视频\`(95MB)、`_tmp\`(59MB)、`_shots\`(2.2MB)、
+  `.idea\ .jxai\ __pycache__\ node_modules\`。
+- **日常用法**：`git status` → `git add -A` → `git commit -m "v358: …"`；改坏了 `git checkout -- <文件>` / `git reset --hard <commit>` 回退，
+  不必再把 `_backup\` 当唯一救命稻草（`serve.py` 的自动备份照常）。
+- 配置：`core.autocrlf=false`（按字节存，不做换行归一）、`core.longpaths=true`、`core.quotepath=false`（中文路径正常显示）、`init.defaultBranch=main`。
+- 根目录下有个空目录 `鸣朝伤害模拟器2\`（同名嵌套，空的，git 不跟踪；确认无用可删）。

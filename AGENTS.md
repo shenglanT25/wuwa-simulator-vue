@@ -85,6 +85,10 @@
 - 代码模块说明：`机制交流/19-代码模块说明.md`；函数索引：`20-函数与字段索引.md`；轴行诊断：`18-轴行诊断与验证方法.md`。
 
 **备份**：`_backup/LATEST.html`（v357-qingxiao.html）
+**版本控制（2026-11-08 起）**：本地 git 仓库，分支 `main`，初始提交 `596bda4`。
+git 在 `C:\002START\_tools\Git\cmd\git.exe`（便携版，尚未进 PATH → 目前用全路径调用）。
+忽略规则见 `.gitignore`；为什么这么装、哪些目录不入库见 `_memory\MEMORY.md` §八。
+**提交纪律**：改完跑绿 `node _scripts/test-engine.mjs` + 回归探针、基线对得上，再 `git add -A && git commit -m "vNNN: 说明"`。
 **手动前置**：`机制交流/15-手动前置与能量开关.md`
 
 ---
