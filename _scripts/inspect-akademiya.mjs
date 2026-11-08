@@ -1,8 +1,12 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/ 的上一级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') + path.sep;
 
 const r = await fetch('https://wuwa.akademiya.app/en/characters/1508', { signal: AbortSignal.timeout(30000) });
 const html = await r.text();
-fs.writeFileSync('C:/001STAR/鸣朝伤害模拟器2/_tmp/akademiya-1508.html', html, 'utf8');
+fs.writeFileSync(WS + '_tmp/akademiya-1508.html', html, 'utf8');
 const un = html.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
 const keys = new Map();
 for (const m of un.matchAll(/"([A-Za-z][A-Za-z0-9_]{2,40})"\s*:/g)) keys.set(m[1], (keys.get(m[1]) || 0) + 1);

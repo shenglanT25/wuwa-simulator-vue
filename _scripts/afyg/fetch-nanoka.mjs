@@ -1,9 +1,13 @@
 // 抓 nanoka 上游（经他们本地 dev server 的 API）全部角色数据，落到 _scripts/afyg/nanoka/
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const BASE = process.env.AFYG_BASE || 'http://127.0.0.1:5178';
-const OUT = 'C:/001STAR/鸣朝伤害模拟器2/_scripts/afyg/nanoka';
+const OUT = WS + '/_scripts/afyg/nanoka';
 await mkdir(OUT, { recursive: true });
 
 const listRes = await fetch(`${BASE}/api/v1/list/character`, { signal: AbortSignal.timeout(30000) });

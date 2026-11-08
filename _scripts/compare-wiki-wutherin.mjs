@@ -1,6 +1,9 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const WS = 'C:/001STAR/鸣朝伤害模拟器2/';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/ 的上一级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') + path.sep;
 const wiki = JSON.parse(fs.readFileSync(WS + '_tmp/concerto-normal.json', 'utf8'));
 const wi = JSON.parse(fs.readFileSync(WS + '_tmp/wutherin-concerto.json', 'utf8'));
 

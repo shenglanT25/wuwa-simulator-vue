@@ -1,7 +1,10 @@
 // 收尾：把 diff 工具写进 README、把结论记进 MEMORY
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const WS = 'C:/001STAR/鸣朝伤害模拟器2';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // ---- README ----
 const readme = `${WS}/_scripts/afyg/README.md`;

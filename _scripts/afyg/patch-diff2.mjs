@@ -1,7 +1,11 @@
 // 收紧匹配：通用名只走块兜底；剔除他们 values 里的非伤害百分数项
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const p = 'C:/001STAR/鸣朝伤害模拟器2/_scripts/afyg/diff-skills.mjs';
+const p = WS + '/_scripts/afyg/diff-skills.mjs';
 let s = fs.readFileSync(p, 'utf8');
 const rep = (a, b, tag) => {
   if (!s.includes(a)) { console.log('MISS', tag); return; }

@@ -1746,6 +1746,43 @@ errN = 0 ｜ 60 角色 ｜ 1343 技能 ｜ 静态 BUFFS 445 条（实测口径�
 
 **下一步（B0 下半）**：`FEATURES.legacyRoleBranches` 接线 + `_scripts\migrate-fingerprint.mjs` → 清宵逐位等价 → 炽霞纯声明路径。
 
+### 一.dh 2026-11-08 · 路径迁移收尾：`_scripts\` 硬编码旧目录全部改成自推导（**数字未动**）
+
+```
+errN = 0 ｜ 今折守 1,293,924 ｜ 赞菲光 2,429,079（均未变）
+测试 174 项全绿 ｜ audit-duplicates 7 段 / schema-check 输出与改动前逐行一致
+```
+
+工作区搬到 `C:\002START` 后，`_scripts\` 里 **54 个脚本、56 处**还写死着 `C:/001STAR/鸣朝伤害模拟器2/...`（跑起来就指向已停用的旧目录）。
+本轮全部改成**按脚本自身位置推导**，不再写死盘符——以后整目录再搬盘（哪怕换盘符/换机器）都不用动这些脚本：
+
+- **ESM `_scripts\` 顶层（35 个）**：`const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') + path.sep;`
+- **ESM `_scripts\afyg\`（19 个）**：往上推两级 `path.resolve(..., '..', '..')`，**不带结尾分隔符**（保持原拼法 `${WS}/data/...`）；
+  `make-diff-report.mjs` 要的是 afyg 目录本身 → `path.dirname(fileURLToPath(import.meta.url))`
+- **CJS**：`build-skills.cjs` / `merge-skills.cjs` / `inspect-globals.cjs` → `path.resolve(__dirname, '..') + path.sep`
+  （`inspect-globals.cjs` 原来**根本没有 WS 定义**、直接写死全路径，这次一并补上）
+- **`_scripts\_map.py`**：`_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))`，再用 `os.path.join(_ROOT, '鸣潮伤害模拟器.html')`
+- **行内写死的具体文件**（`data/角色-技能.js`、`_tmp/wutherin/1508.html`、`_scripts/_appfeng-cache/*.json`、`_vendor/afyg-app/...`
+  、`_tmp/wutheringwiki/`）一律改成 `WS + '相对路径'`；模板字符串改成 `` `${WS}相对路径` ``
+- 缺的 `import path` / `import { fileURLToPath }` 按需补在顶部 import 块之后；每个 WS 定义上方留一行
+  `// 2026-11-08：工作区已迁到 …按本文件位置自推导…` 注释。写法与 v357 已改过的 `_scripts\回归探针.mjs`、`test-engine.mjs` 一致。
+
+**验收（逐条实测）**
+1. `grep -r "001STAR" _scripts` → 空（`_archive\`、`__pycache__\*.pyc` 也确认无残留）。
+2. 55 个含「自推导」的文件逐个用同目录探针取值：全部解析到 `C:\002START\鸣朝伤害模拟器2`（带/不带结尾分隔符两类，`afyg` 的那个解析到 `...\ _scripts\afyg`）。
+3. 抽样实跑：`afyg\peek-kalcaro.mjs`（读到卡卡罗原文）、`inspect-totals.mjs`、`inspect-stats.mjs`、`wwiki-ratios.mjs`（42 个 wiki 文件）、
+   `afyg\scan-style-blocks.mjs`（0 处损坏）、`_map.mjs` / `_map.py`（各 1182 条）——都在新目录里拿到真实数据。
+   `node --check` 扫全部 147 个 .mjs/.cjs，只有 `_scripts\_run_inline.mjs` 报错——**那是它自带的语法坏文件（未改动，v336 起就是这样）**。
+4. 跑完 `_map.mjs` 会重写生成物 `_scripts\_map.txt`（内容应为当前 HTML 的新行号）——**本轮把它 `git checkout` 回滚了**，重生成属另一次改动。
+
+**没动的（历史记录，保持原文）**：`_docs\_user_index.txt`、`_memory\WORKLOG.md` 的历史条目、本文件里已标注为历史的 `001STAR` 条目、
+`_backup\ _tmp\ _work\` 的历史产物。
+
+**文档**：`_memory\协作约定.md` 分工表「引擎线（本会话）」→ `C:/002START/鸣朝伤害模拟器2`；
+`_memory\HANDOFF-2026-11-06-concerto.md` 顶部加「2026-11-08 起已迁至 C:\002START…下文路径为历史原文」注记（正文不动）；
+`AGENTS.md` 那句「`_scripts\` 是一次性历史脚本、旧路径不用改」已按现状更新。
+同表「视频解析线 建议 `C:/001STAR/wuwa-ocr`（待用户创建）」**未改**——那是尚未创建的外部工作区建议值，等用户定去留。
+
 ## 八、版本控制（2026-11-08 起：本地 git 仓库）
 
 ```

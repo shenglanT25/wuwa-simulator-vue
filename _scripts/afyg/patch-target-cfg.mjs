@@ -1,7 +1,11 @@
 // 把「目标（敌人）」配置接进 save/load/boot/导航（一次性补丁脚本）
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const p = 'C:/001STAR/鸣朝伤害模拟器2/鸣潮伤害模拟器.html';
+const p = WS + '/鸣潮伤害模拟器.html';
 let s = fs.readFileSync(p, 'utf8');
 const rep = (a, b, tag) => {
   if (!s.includes(a)) { console.log('MISS', tag); return; }

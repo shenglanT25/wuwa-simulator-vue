@@ -1,5 +1,9 @@
 import fs from 'node:fs';
-const s = fs.readFileSync('C:/001STAR/鸣朝伤害模拟器2/data/角色-技能.js', 'utf8');
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const s = fs.readFileSync(WS + '/data/角色-技能.js', 'utf8');
 const key = '卡卡罗';
 const i = s.indexOf(`"${key}"`);
 console.log('位置', i);

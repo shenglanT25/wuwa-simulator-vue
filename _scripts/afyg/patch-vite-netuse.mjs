@@ -3,8 +3,12 @@
 // 幂等：重复跑不会重复打补丁。重装 node_modules 后需要重跑一次。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const ROOT = 'C:/001STAR/鸣朝伤害模拟器2/_vendor/afyg-app/wuwa-afyg-tool-main';
+const ROOT = WS + '/_vendor/afyg-app/wuwa-afyg-tool-main';
 const files = [
   'node_modules/vite/dist/node/chunks/node.js',
   'node_modules/vite/dist/node/cli.js',

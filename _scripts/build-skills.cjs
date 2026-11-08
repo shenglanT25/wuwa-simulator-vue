@@ -1,6 +1,8 @@
 ﻿const fs = require("fs");
 const vm = require("vm");
-const WS = "C:/001STAR/鸣朝伤害模拟器2/";
+const path = require('node:path');
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/ 的上一级，CJS 用 __dirname）
+const WS = path.resolve(__dirname, '..') + path.sep;
 const CACHE = WS + "_scripts/_appfeng-cache/";
 
 function loadDB() {

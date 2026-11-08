@@ -2,8 +2,12 @@
 // 1) 变01「幻影蚀刻」：596.43% 是【共鸣解放伤害】，type 由 变奏 → 共鸣解放
 // 2) 延1「掠影奇袭」：文本「195.98% + 391.96% 攻击」= 一次释放两段都生效，mult 应为 587.94，hits 两段
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（_scripts/afyg 往上两级），搬盘不用再改
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const p = 'C:/001STAR/鸣朝伤害模拟器2/data/角色-技能.js';
+const p = WS + '/data/角色-技能.js';
 let s = fs.readFileSync(p, 'utf8');
 const orig = s;
 

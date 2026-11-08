@@ -1,7 +1,10 @@
 // 把 diff 结果整理成人看的 markdown
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const WS = 'C:/001STAR/鸣朝伤害模拟器2/_scripts/afyg';
+// 2026-11-08：工作区已迁到 C:\002START，路径改为按本文件位置自推导（本文件就在 _scripts/afyg）
+const WS = path.dirname(fileURLToPath(import.meta.url));
 const r = JSON.parse(fs.readFileSync(`${WS}/report-skill-diff.json`, 'utf8'));
 const s = r.stats;
 
