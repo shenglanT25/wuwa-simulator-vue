@@ -1,0 +1,26 @@
+const defF = (800 + 8*90) / (1592*(1 - Math.min(0.9, defIgn)) + 800 + 8*90);
+  // 抗性区
+  const resF = Math.max(0.1, 1 - (0.1 + res)); // 抗性=基础10%+减抗res(负值)；承伤=1-抗性
+  // 最终伤害区：集谐干涉 = 谐度破坏增幅 × 0.12% × 层数（自动从 ECHO_CONFIG 取）
+  const _ecfg = ECHO_CONFIG[chr] || {};
+  const _hb = _ecfg.harmBoost !== undefined ? _ecfg.harmBoost : 10;
+  const _lay = _ecfg.jxLayers || 0;
+  if(_lay > 0) fin += _hb * 0.0012 * _lay;
+  const finalMult = noBuff ? 1 : (1 + fin);
+  // ── 谐度破坏（处决）：走独立公式，不吃攻击力/增伤/加深/双暴 ──
+  if(sd.type === "谐度破坏"){
+    const harmBase = sd.harmBase || 10027;                  // 敌人 Cost：1C=716 / 3C=2149 / 4C=10027
+    const harmLv   = 16.0;                                  // 90 级等级倍率 = 1600%
+    const harmRes  = 1 - 0.2;                               // 视为无属性/物理，深塔物理抗 20%
+    const harmDef  = (100 + 90) / ((100 + 90) + (99 + 100)); // 防御区（含怪物等级）
+    // 增幅 = buff 的 zone:"harm" 点数 + 面板的 harmBoost（原来的 harm 恒为 0 是 bug）
+    const _hcfg = (typeof harmCfg === "function") ? harmCfg(chr) : (ECHO_CONFIG[chr] || {});
+    const _totalBoost = harm + (_hcfg.harmBoost !== undefined ? _hcfg.harmBoost : 10);
+    const harmBoostF = 1 + _totalBoost / 100;               // 1 + 增幅/100
+    const harmTimes  = Math.max(1, _hcfg.harmCount || 1);   // 触发次数（默认按 1 次算单次伤害）
+    const hVal = harmBase * harmLv * harmRes * harmDef * harmBoostF * harmTimes;
+    return { dmgVal: hVal, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1,
+             finalMult: 1, critExp: 1, defF: harmDef, resF: harmRes, harm: true };
+  }
+  // 期望伤害
+  const dmgVal = atk * (mult/100) * dmgMult * deepMult * vulnMult * finalMult *

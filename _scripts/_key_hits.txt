@@ -1,0 +1,302 @@
+﻿[
+ {
+  "i": 0,
+  "t": 0.18,
+  "chr": "fei",
+  "sid": "r1",
+  "note": "实测 15900b",
+  "dmg": 23200,
+  "mult": [
+   401.6
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "t": 0.18,
+  "chr": "fei",
+  "sid": "e11",
+  "note": "实测 25636",
+  "dmg": 10717,
+  "mult": [
+   187.88
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "t": 0.21,
+  "chr": "fei",
+  "sid": "q",
+  "note": "实测 15419",
+  "dmg": 14562,
+  "mult": [
+   273.6
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "t": 0.96,
+  "chr": "漂泊者-衍射",
+  "sid": "r1",
+  "note": "实测 52424+9404b",
+  "dmg": 55067,
+  "mult": [
+   874.77
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "t": 1.01,
+  "chr": "漂泊者-衍射",
+  "sid": "q",
+  "note": "实测 523b",
+  "dmg": 5866,
+  "mult": [
+   10.2
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 17,
+  "t": 4.44,
+  "chr": "漂泊者-衍射",
+  "sid": "e11",
+  "note": "",
+  "dmg": 18582,
+  "mult": [
+   258.16
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 23,
+  "t": 6.28,
+  "chr": "zan",
+  "sid": "e11",
+  "note": "",
+  "dmg": 42318,
+  "mult": [
+   287.29
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 27,
+  "t": 7.86,
+  "chr": "fei",
+  "sid": "延1",
+  "note": "",
+  "dmg": 0,
+  "mult": [
+   0
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 29,
+  "t": 9.13,
+  "chr": "zan",
+  "sid": "q",
+  "note": "",
+  "dmg": 27752,
+  "mult": [
+   273.6
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 35,
+  "t": 11.23,
+  "chr": "漂泊者-衍射",
+  "sid": "e11",
+  "note": "",
+  "dmg": 24164,
+  "mult": [
+   258.16
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 46,
+  "t": 17.16,
+  "chr": "漂泊者-衍射",
+  "sid": "e11",
+  "note": "",
+  "dmg": 24164,
+  "mult": [
+   258.16
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 52,
+  "t": 19.27,
+  "chr": "zan",
+  "sid": "延1",
+  "note": "",
+  "dmg": 45644,
+  "mult": [
+   150
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 57,
+  "t": 21.5,
+  "chr": "漂泊者-衍射",
+  "sid": "q",
+  "note": "",
+  "dmg": 9046,
+  "mult": [
+   10.2
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 58,
+  "t": 21.5,
+  "chr": "漂泊者-衍射",
+  "sid": "r1",
+  "note": "实测 51309",
+  "dmg": 79138,
+  "mult": [
+   874.77
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ },
+ {
+  "i": 62,
+  "t": 23.19,
+  "chr": "漂泊者-衍射",
+  "sid": "e11",
+  "note": "",
+  "dmg": 22222,
+  "mult": [
+   258.16
+  ],
+  "ids": [
+   [
+    "zan_bp",
+    "zan_bc",
+    "zan_talent_elem",
+    "fei_echo_elem",
+    "wp:zan:top:atk"
+   ]
+  ]
+ }
+]

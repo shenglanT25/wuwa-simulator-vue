@@ -1,0 +1,6646 @@
+{
+ "version": 1,
+ "exportedAt": 1793384969421,
+ "project": {
+  "id": "8fb16b14-d6d8-448c-93e6-cb7c2d4aa85e",
+  "name": "01锁散守9.1wdps双旋雷破散华双e神轴",
+  "createdAt": 1790165326141,
+  "version": 5,
+  "team": [
+   {
+    "character": "锁暝",
+    "weapon": "沉冥",
+    "triggerSets": [
+     {
+      "name": "衔梦照世之心",
+      "pieces": 5
+     },
+     {
+      "name": "衔梦照世之心",
+      "pieces": 2
+     }
+    ],
+    "echoes": [
+     {
+      "name": "敬请期待·6000225",
+      "cost": 4
+     },
+     {
+      "name": null,
+      "cost": 0
+     },
+     {
+      "name": null,
+      "cost": 0
+     }
+    ],
+    "chain": 0,
+    "refinement": 1
+   },
+   {
+    "character": "散华",
+    "weapon": "千古洑流",
+    "triggerSets": [
+     {
+      "name": "轻云出月",
+      "pieces": 5
+     },
+     {
+      "name": "轻云出月",
+      "pieces": 2
+     }
+    ],
+    "echoes": [
+     {
+      "name": "无常凶鹭",
+      "cost": 4
+     },
+     {
+      "name": null,
+      "cost": 0
+     },
+     {
+      "name": null,
+      "cost": 0
+     }
+    ],
+    "chain": 6,
+    "refinement": 5
+   },
+   {
+    "character": "守岸人",
+    "weapon": "星序协响",
+    "triggerSets": [
+     {
+      "name": "隐世回光",
+      "pieces": 5
+     },
+     {
+      "name": "隐世回光",
+      "pieces": 2
+     }
+    ],
+    "echoes": [
+     {
+      "name": "无归的谬误",
+      "cost": 4
+     },
+     {
+      "name": null,
+      "cost": 0
+     },
+     {
+      "name": null,
+      "cost": 0
+     }
+    ],
+    "chain": 0,
+    "refinement": 1
+   }
+  ],
+  "lockedTeamKey": "守岸人,散华,锁暝",
+  "lockedTeamNames": [
+   "锁暝",
+   "散华",
+   "守岸人"
+  ],
+  "conditionProfile": {
+   "chains": [
+    0,
+    6,
+    0
+   ],
+   "refinements": [
+    1,
+    5,
+    1
+   ]
+  },
+  "customSkillHits": {
+   "锁暝": [
+    {
+     "id": "custom-1790244421830-ewqs",
+     "name": "首位声骸前四段",
+     "flatValue": 0,
+     "pctValue": 27.36,
+     "pctUnit": "攻击%",
+     "element": "导电",
+     "hits": 4
+    },
+    {
+     "id": "custom-1790244444782-qh0p",
+     "name": "首位声骸末段",
+     "flatValue": 0,
+     "pctValue": 164.16,
+     "pctUnit": "攻击%",
+     "element": "导电",
+     "hits": 1
+    }
+   ]
+  },
+  "buffs": [
+   {
+    "id": "buffSet-1790244470887-thfg",
+    "name": "首位 10导电",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10,
+      "condition": {
+       "elements": [
+        "导电"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244490367-vqw9",
+    "name": "首位 获得同奏 10导电",
+    "scope": "all",
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10,
+      "condition": {
+       "elements": [
+        "导电"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-5gsa",
+    "name": "千古洑流 共技时 攻击1层 1阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 6
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-z0cx",
+    "name": "千古洑流 共技时 攻击1层 2阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-vjpd",
+    "name": "千古洑流 共技时 攻击1层 3阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-wgb8",
+    "name": "千古洑流 共技时 攻击1层 4阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-8s7x",
+    "name": "千古洑流 共技时 攻击1层 5阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-lizh",
+    "name": "千古洑流 共技时 攻击2层 1阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 6
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-1ebz",
+    "name": "千古洑流 共技时 攻击2层 2阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-s4fm",
+    "name": "千古洑流 共技时 攻击2层 3阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-cwyt",
+    "name": "千古洑流 共技时 攻击2层 4阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-s051",
+    "name": "千古洑流 共技时 攻击2层 5阶",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 1.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-al21",
+    "name": "千古洑流 共鸣效率 1阶",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 12.8
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-iq02",
+    "name": "千古洑流 共鸣效率 2阶",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 3.2
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-lx4u",
+    "name": "千古洑流 共鸣效率 3阶",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 3.2
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-5za3",
+    "name": "千古洑流 共鸣效率 4阶",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 3.2
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-fbm9",
+    "name": "千古洑流 共鸣效率 5阶",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 1,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 3.2
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-vbzv",
+    "name": "奶套 奶人 全队15攻击",
+    "scope": "all",
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 15
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-uwd0",
+    "name": "守 延奏 全队+加深(全伤害)",
+    "scope": "all",
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "deepenDmg",
+      "value": 15
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-84m0",
+    "name": "守 洞悉 必定暴击",
+    "scope": [
+     2
+    ],
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "critRate",
+      "value": 100,
+      "condition": {
+       "damageTypes": [
+        "共鸣解放伤害",
+        "变奏技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-glko",
+    "name": "守 深潜星域时 全队+暴击率",
+    "scope": "all",
+    "zones": [
+     {
+      "zoneId": "critRate",
+      "value": 0,
+      "ref": {
+       "characterIdx": 2,
+       "zoneId": "recharge",
+       "threshold": 0,
+       "pct": 5,
+       "upper": 12.5,
+       "discrete": true,
+       "divisor": 0.2,
+       "multiplier": 0.01
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-78ng",
+    "name": "守 生命",
+    "scope": [
+     2
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "hpPct",
+      "value": 12
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-hvwi",
+    "name": "守 登场角色处于星域时 共鸣效率",
+    "scope": [
+     2
+    ],
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-ppr8",
+    "name": "守 解限星域时 全队+暴击伤害",
+    "scope": "all",
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 0,
+      "ref": {
+       "characterIdx": 2,
+       "zoneId": "recharge",
+       "threshold": 0,
+       "pct": 10,
+       "upper": 25,
+       "discrete": true,
+       "divisor": 0.1,
+       "multiplier": 0.01
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-dp04",
+    "name": "守2链 浅析星域时 全队+攻击",
+    "scope": "all",
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 2,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 40
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-ymhq",
+    "name": "守6链 洞悉 暴击伤害、倍率提升",
+    "scope": [
+     2
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 2,
+       "min": 6
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 500,
+      "condition": {
+       "elements": [
+        "衍射"
+       ],
+       "damageTypes": [
+        "变奏技能伤害"
+       ]
+      }
+     },
+     {
+      "zoneId": "specialFinal1",
+      "value": 42,
+      "condition": {
+       "elements": [
+        "衍射"
+       ],
+       "damageTypes": [
+        "变奏技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-0c0h",
+    "name": "散 变奏时 增伤(共技)",
+    "scope": [
+     1
+    ],
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 20,
+      "condition": {
+       "damageTypes": [
+        "共鸣技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-bppx",
+    "name": "散 增伤(冷凝)",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 12,
+      "condition": {
+       "elements": [
+        "冷凝"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-mi3v",
+    "name": "散 延奏登场 队友+加深(普攻)",
+    "scope": [
+     0,
+     2
+    ],
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "deepenDmg",
+      "value": 38,
+      "condition": {
+       "damageTypes": [
+        "普攻伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-v2ag",
+    "name": "散 攻击",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 12
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-new2",
+    "name": "散 第5段普攻后 增伤(冰绽)",
+    "scope": [
+     1
+    ],
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 20,
+      "condition": {
+       "damageTypes": [
+        "共鸣技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-vm3r",
+    "name": "散1链 第5段普攻后 暴击率",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 1,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "critRate",
+      "value": 15
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-14ji",
+    "name": "散3链 攻击目标生命低于70%后 增伤",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 1,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 24.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-93vp",
+    "name": "散4链 重击爆裂后 下次重击爆裂 增伤(重击)",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 1,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 120,
+      "condition": {
+       "damageTypes": [
+        "重击伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-r8zv",
+    "name": "散5链 暴击伤害(冰绽)",
+    "scope": [
+     1
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 1,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 100,
+      "condition": {
+       "damageTypes": [
+        "共鸣技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-pcec",
+    "name": "散6链 引爆冰棱/冰川后 全队+攻击1层",
+    "scope": "all",
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 1,
+       "min": 6
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-u3fg",
+    "name": "散6链 引爆冰棱/冰川后 全队+攻击2层",
+    "scope": "all",
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 1,
+       "min": 6
+      }
+     ]
+    },
+    "conditionRefCharIdx": 1,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-hw71",
+    "name": "星序协响 共技治疗时 全队+攻击 1阶",
+    "scope": "all",
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 14
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-d3mg",
+    "name": "星序协响 共技治疗时 全队+攻击 2阶",
+    "scope": "all",
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3.5
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-t9ky",
+    "name": "星序协响 共技治疗时 全队+攻击 3阶",
+    "scope": "all",
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3.5
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-p7t3",
+    "name": "星序协响 共技治疗时 全队+攻击 4阶",
+    "scope": "all",
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3.5
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-tw7b",
+    "name": "星序协响 共技治疗时 全队+攻击 5阶",
+    "scope": "all",
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3.5
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-c9je",
+    "name": "星序协响 生命 1阶",
+    "scope": [
+     2
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "hpPct",
+      "value": 12
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-5qml",
+    "name": "星序协响 生命 2阶",
+    "scope": [
+     2
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "hpPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-t1i9",
+    "name": "星序协响 生命 3阶",
+    "scope": [
+     2
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "hpPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-m4x5",
+    "name": "星序协响 生命 4阶",
+    "scope": [
+     2
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "hpPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-utzq",
+    "name": "星序协响 生命 5阶",
+    "scope": [
+     2
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 2,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 2,
+    "zones": [
+     {
+      "zoneId": "hpPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-stcw",
+    "name": "沉冥 协奏能量消耗后 增伤(导电) 1阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 40
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-r0s9",
+    "name": "沉冥 协奏能量消耗后 增伤(导电) 2阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-e2ze",
+    "name": "沉冥 协奏能量消耗后 增伤(导电) 3阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-zd4i",
+    "name": "沉冥 协奏能量消耗后 增伤(导电) 4阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-obhg",
+    "name": "沉冥 协奏能量消耗后 增伤(导电) 5阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-jtc7",
+    "name": "沉冥 同奏时 全队+增伤(导电) 1阶",
+    "scope": "all",
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 24
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-m7ja",
+    "name": "沉冥 同奏时 全队+增伤(导电) 2阶",
+    "scope": "all",
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 6
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-oxtm",
+    "name": "沉冥 同奏时 全队+增伤(导电) 3阶",
+    "scope": "all",
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 6
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-g9we",
+    "name": "沉冥 同奏时 全队+增伤(导电) 4阶",
+    "scope": "all",
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 6
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-zqmx",
+    "name": "沉冥 同奏时 全队+增伤(导电) 5阶",
+    "scope": "all",
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 6
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-nz48",
+    "name": "沉冥 同奏时 增伤(导电) 1阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 30
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-iokv",
+    "name": "沉冥 同奏时 增伤(导电) 2阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 7.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-s6a5",
+    "name": "沉冥 同奏时 增伤(导电) 3阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 7.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-5t7t",
+    "name": "沉冥 同奏时 增伤(导电) 4阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 7.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-viqv",
+    "name": "沉冥 同奏时 增伤(导电) 5阶",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 7.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-a8kr",
+    "name": "沉冥 攻击 1阶",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 1
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 12
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-ssyg",
+    "name": "沉冥 攻击 2阶",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-dx4r",
+    "name": "沉冥 攻击 3阶",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-da6p",
+    "name": "沉冥 攻击 4阶",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-w66t",
+    "name": "沉冥 攻击 5阶",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "refinements": [
+      {
+       "charIdx": 0,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-dsmt",
+    "name": "衔梦2 增伤(导电)",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-ukbd",
+    "name": "衔梦5 施加电磁/同奏后 增伤(导电)",
+    "scope": [
+     0
+    ],
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 22.5,
+      "condition": {
+       "elements": [
+        "导电"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-ajvt",
+    "name": "衔梦5 施加电磁/同奏后 暴击率",
+    "scope": [
+     0
+    ],
+    "zones": [
+     {
+      "zoneId": "critRate",
+      "value": 15
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-bnic",
+    "name": "轻云2 10共效",
+    "scope": [
+     1
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-xmrt",
+    "name": "轻云5 延奏 22.5攻击",
+    "scope": [
+     0,
+     2
+    ],
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 22.5
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-h8ix",
+    "name": "锁 变奏技能 倍率提升",
+    "scope": [
+     0
+    ],
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "specialFinal1",
+      "value": 60,
+      "condition": {
+       "damageTypes": [
+        "变奏技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-hckj",
+    "name": "锁 变奏技能时 增伤(导电)",
+    "scope": [
+     0
+    ],
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 50,
+      "condition": {
+       "elements": [
+        "导电"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-r3io",
+    "name": "锁 同奏1层",
+    "scope": "all",
+    "zones": [
+     {
+      "zoneId": "unisonBoonLayer",
+      "value": 1
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-udsc",
+    "name": "锁 延奏 队友+共鸣技能加深",
+    "scope": [
+     1,
+     2
+    ],
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "deepenDmg",
+      "value": 25,
+      "condition": {
+       "damageTypes": [
+        "共鸣技能伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-862r",
+    "name": "锁 延奏 队友+导电加深",
+    "scope": [
+     1,
+     2
+    ],
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "deepenDmg",
+      "value": 20,
+      "condition": {
+       "elements": [
+        "导电"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-s16v",
+    "name": "锁 攻击",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 12
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-zme9",
+    "name": "锁 暴击率",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "zones": [
+     {
+      "zoneId": "critRate",
+      "value": 8
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-wm8u",
+    "name": "锁 禁锁契主 普攻倍率提升",
+    "scope": [
+     0
+    ],
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "specialFinal1",
+      "value": 100,
+      "condition": {
+       "damageTypes": [
+        "普攻伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-t8a4",
+    "name": "锁 禁锁契主 暴击伤害",
+    "scope": [
+     0
+    ],
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 100
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-j1hi",
+    "name": "锁2链 延奏 队友+暴伤",
+    "scope": [
+     1,
+     2
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-xrjp",
+    "name": "锁2链 暴击伤害",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 2
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 40
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-z3h1",
+    "name": "锁3链 共鸣解放时 普攻伤害加深",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "deepenDmg",
+      "value": 30,
+      "condition": {
+       "damageTypes": [
+        "普攻伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-mo71",
+    "name": "锁4链 攻击",
+    "scope": [
+     0
+    ],
+    "global": true,
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 4
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 20
+     }
+    ]
+   },
+   {
+    "id": "buffSet-1790244526527-kuvx",
+    "name": "锁5链 共鸣解放倍率提升",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 5
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "specialFinal1",
+      "value": 40,
+      "condition": {
+       "damageTypes": [
+        "共鸣解放伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-py6h",
+    "name": "锁6链 刻心念倍率提升",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 6
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "specialFinal1",
+      "value": 50,
+      "condition": {
+       "damageTypes": [
+        "普攻伤害"
+       ]
+      }
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-c44s",
+    "name": "锁6链 禁锁契主 暴击伤害",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 6
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "critDmg",
+      "value": 200
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-d0d8",
+    "name": "首位无归 Q后 10共效",
+    "scope": [
+     2
+    ],
+    "zones": [
+     {
+      "zoneId": "recharge",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-2e5u",
+    "name": "首位无归 Q后 全队10攻击",
+    "scope": "all",
+    "zones": [
+     {
+      "zoneId": "atkPct",
+      "value": 10
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790244526527-q5vp",
+    "name": "首位暗鸟 延奏 12增伤",
+    "scope": [
+     0,
+     2
+    ],
+    "zones": [
+     {
+      "zoneId": "bonusDmg",
+      "value": 12
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790248908570-rx82",
+    "name": "锁3链 同奏增益",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 3
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "unisonBoonLayer",
+      "value": 1
+     }
+    ],
+    "global": false
+   },
+   {
+    "id": "buffSet-1790248997673-75rf",
+    "name": "锁6链 同奏增益效果+50%",
+    "scope": [
+     0
+    ],
+    "condition": {
+     "chains": [
+      {
+       "charIdx": 0,
+       "min": 6
+      }
+     ]
+    },
+    "conditionRefCharIdx": 0,
+    "zones": [
+     {
+      "zoneId": "specialFinal2",
+      "value": 50
+     }
+    ],
+    "global": false
+   }
+  ],
+  "phases": {
+   "team": {
+    "locked": true,
+    "data": null
+   },
+   "timeline": {
+    "locked": true,
+    "data": {
+     "refLines": [
+      {
+       "id": "left",
+       "time": "",
+       "pos": 0
+      },
+      {
+       "id": "c1790243439951",
+       "time": "循环轴结束",
+       "pos": 2099.556365966797
+      },
+      {
+       "id": "right",
+       "time": "结束",
+       "pos": 9711.953033447266
+      }
+     ],
+     "opBlocks": [
+      {
+       "id": "b1790242904901",
+       "trackIndex": 1,
+       "pos": 174.5393829345703,
+       "key": "E",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790242907054",
+       "trackIndex": 1,
+       "pos": 712.5393829345703,
+       "key": "R",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790242908398",
+       "trackIndex": 1,
+       "pos": 783.5393829345703,
+       "key": "MouseLeftHold",
+       "desc": "Z",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790242979774",
+       "trackIndex": 2,
+       "pos": 268.8794860839844,
+       "key": "E",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243018653",
+       "trackIndex": 2,
+       "pos": 341.8794860839844,
+       "key": "Q",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243021038",
+       "trackIndex": 2,
+       "pos": 414.8794860839844,
+       "key": "R",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243241765",
+       "trackIndex": 0,
+       "pos": 595.5071716308594,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": true,
+       "switchback": false
+      },
+      {
+       "id": "b1790243265742",
+       "trackIndex": 1,
+       "pos": 1068.8314514160156,
+       "key": "Q",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243272550",
+       "trackIndex": 0,
+       "pos": 1118.4214477539062,
+       "key": "R",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243317246",
+       "trackIndex": 0,
+       "pos": 1523.868148803711,
+       "key": "E",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243319141",
+       "trackIndex": 0,
+       "pos": 1603.868148803711,
+       "key": "MouseLeft",
+       "desc": "长按",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790243412038",
+       "trackIndex": 2,
+       "pos": 84.986083984375,
+       "key": "xbox17",
+       "desc": "",
+       "intro": true,
+       "switchback": false
+      },
+      {
+       "id": "b1790244204191",
+       "trackIndex": 0,
+       "pos": 1439.868148803711,
+       "key": "F",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790244389558",
+       "trackIndex": 0,
+       "pos": 1683.868148803711,
+       "key": "Q",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790491652334",
+       "trackIndex": 2,
+       "pos": 503.0071716308594,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790491907808",
+       "trackIndex": 2,
+       "pos": 669.6881561279297,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790493006406",
+       "trackIndex": 2,
+       "pos": 949.8314514160156,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1790493015691",
+       "trackIndex": 2,
+       "pos": 1015.8314514160156,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1792683492900",
+       "trackIndex": 0,
+       "pos": 1787,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1792683513630",
+       "trackIndex": 0,
+       "pos": 1954,
+       "key": "E",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1793164454613-0",
+       "trackIndex": 0,
+       "pos": 1860,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1793182639289",
+       "trackIndex": 0,
+       "pos": 1281.3333129882812,
+       "key": "MouseLeft",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1793370310653",
+       "trackIndex": 1,
+       "pos": 860,
+       "key": "E",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      },
+      {
+       "id": "b1793371203935",
+       "trackIndex": 0,
+       "pos": 1197.3333435058594,
+       "key": "E",
+       "desc": "",
+       "intro": false,
+       "switchback": false
+      }
+     ],
+     "damageBlocks": [
+      {
+       "id": "d1790243498566",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790242979774",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "共鸣技能",
+         "hitName": "黯星·蝶伤害",
+         "ratio": "31.31%",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243538469",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243018653",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "声骸技能",
+         "hitName": "伤害1",
+         "ratio": "15.85%生命",
+         "element": "衍射",
+         "hits": 1
+        },
+        {
+         "character": "守岸人",
+         "skillType": "声骸技能",
+         "hitName": "伤害3",
+         "ratio": "19.82%生命",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243544078",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790242904901",
+       "skillHits": [
+        {
+         "character": "散华",
+         "skillType": "共鸣技能",
+         "hitName": "共鸣技能伤害",
+         "ratio": "359.85%",
+         "element": "冷凝",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243547078",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790242907054",
+       "skillHits": [
+        {
+         "character": "散华",
+         "skillType": "共鸣解放",
+         "hitName": "共鸣解放伤害",
+         "ratio": "809.48%",
+         "element": "冷凝",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243551997",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790242908398",
+       "skillHits": [
+        {
+         "character": "散华",
+         "skillType": "共鸣回路",
+         "hitName": "爆裂伤害",
+         "ratio": "186.29%*2",
+         "element": "冷凝",
+         "hits": 1
+        },
+        {
+         "character": "散华",
+         "skillType": "共鸣回路",
+         "hitName": "冰棱爆炸伤害",
+         "ratio": "79.53%",
+         "element": "冷凝",
+         "hits": 1
+        },
+        {
+         "character": "散华",
+         "skillType": "共鸣回路",
+         "hitName": "冰川爆炸伤害",
+         "ratio": "139.17%",
+         "element": "冷凝",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243611279",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243265742",
+       "skillHits": [
+        {
+         "character": "散华",
+         "skillType": "声骸技能",
+         "hitName": "伤害2",
+         "ratio": "310.56%",
+         "element": "湮灭",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243638471",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243241765",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "变奏技能",
+         "hitName": "变奏技能·解伞形·碎霆伤害",
+         "ratio": "131.43%+65.72%*2+131.43%+131.43%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻·解伞形·旋雷破第二段伤害",
+         "ratio": "56.69%*5",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790243739767",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243272550",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "变奏技能",
+         "hitName": "变奏技能·解伞形·碎霆伤害",
+         "ratio": "131.43%+65.72%*2+131.43%+131.43%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "共鸣解放",
+         "hitName": "共鸣解放·暝伞形·重锁狱瘴伤害",
+         "ratio": "60.89%*8+208.76%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻·解伞形·旋雷破第二段伤害",
+         "ratio": "56.69%*5",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790244205462",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790244204191",
+       "skillHits": [],
+       "nonDirectEntries": [
+        {
+         "name": "谐度破坏",
+         "category": "处决",
+         "layers": 0,
+         "responders": [
+          "锁暝"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "d1790244225630",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243317246",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "共鸣回路",
+         "hitName": "共鸣技能·解伞形·无舍念伤害",
+         "ratio": "152.67%",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790244268791",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243319141",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "共鸣回路",
+         "hitName": "普攻·暝伞形·刻心念伤害",
+         "ratio": "1551.41%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "共鸣回路",
+         "hitName": "普攻·暝伞形·刻心念长按伤害",
+         "ratio": "19.40%*10+24.24%*8",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790244391167",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790244389558",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "自定义",
+         "hitName": "首位声骸前四段",
+         "ratio": "27.36%",
+         "element": "导电",
+         "hits": 4
+        },
+        {
+         "character": "锁暝",
+         "skillType": "自定义",
+         "hitName": "首位声骸末段",
+         "ratio": "164.16%",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790491582234",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790243412038",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "变奏技能",
+         "hitName": "洞悉伤害",
+         "ratio": "19.64%*3生命",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790491658621",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790491652334",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "常态攻击",
+         "hitName": "普攻第一段伤害",
+         "ratio": "31.78%",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790491908931",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790491907808",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "常态攻击",
+         "hitName": "普攻第二段伤害",
+         "ratio": "23.86%*2",
+         "element": "衍射",
+         "hits": 1
+        },
+        {
+         "character": "守岸人",
+         "skillType": "常态攻击",
+         "hitName": "普攻第三段伤害",
+         "ratio": "23.32%*3",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790493009584",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790493006406",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "常态攻击",
+         "hitName": "普攻第一段伤害",
+         "ratio": "31.78%",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1790493016718",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1790493015691",
+       "skillHits": [
+        {
+         "character": "守岸人",
+         "skillType": "共鸣回路",
+         "hitName": "耀星·蝶伤害",
+         "ratio": "37.29%",
+         "element": "衍射",
+         "hits": 1
+        },
+        {
+         "character": "守岸人",
+         "skillType": "共鸣回路",
+         "hitName": "演绎伤害",
+         "ratio": "18.97%*5",
+         "element": "衍射",
+         "hits": 1
+        },
+        {
+         "character": "守岸人",
+         "skillType": "共鸣回路",
+         "hitName": "衍变伤害",
+         "ratio": "73.96%",
+         "element": "衍射",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1792683494094",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1792683492900",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻第一段伤害",
+         "ratio": "31.55%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻第二段伤害",
+         "ratio": "15.73%*2+31.46%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻第三段伤害",
+         "ratio": "22.01%*3+44.02%",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1792683514922",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1792683513630",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "共鸣回路",
+         "hitName": "共鸣技能·拢伞形·锁妄念伤害",
+         "ratio": "62.78%*2+31.39%*4",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1793164454613-1",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1793164454613-0",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻第一段伤害",
+         "ratio": "31.55%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻第二段伤害",
+         "ratio": "15.73%*2+31.46%",
+         "element": "导电",
+         "hits": 1
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻第三段伤害",
+         "ratio": "22.01%*3+44.02%",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1793182640656",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1793182639289",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻·解伞形第一段伤害",
+         "ratio": "65.42%+32.71%*2",
+         "element": "导电",
+         "hits": 2
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻·解伞形第二段伤害",
+         "ratio": "114.40%+38.14%*3",
+         "element": "导电",
+         "hits": 2
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻·解伞形·旋雷破第一段伤害",
+         "ratio": "73.32%+36.66%*2+73.32%+73.32%",
+         "element": "导电",
+         "hits": 2
+        },
+        {
+         "character": "锁暝",
+         "skillType": "常态攻击",
+         "hitName": "普攻·解伞形·旋雷破第二段伤害",
+         "ratio": "56.69%*5",
+         "element": "导电",
+         "hits": 2
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1793370311739",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1793370310653",
+       "skillHits": [
+        {
+         "character": "散华",
+         "skillType": "共鸣技能",
+         "hitName": "共鸣技能伤害",
+         "ratio": "359.85%",
+         "element": "冷凝",
+         "hits": 1
+        },
+        {
+         "character": "散华",
+         "skillType": "共鸣回路",
+         "hitName": "冰棱爆炸伤害",
+         "ratio": "79.53%",
+         "element": "冷凝",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      },
+      {
+       "id": "d1793371205242",
+       "trackIndex": 3,
+       "sourceType": "op",
+       "sourceId": "b1793371203935",
+       "skillHits": [
+        {
+         "character": "锁暝",
+         "skillType": "共鸣技能",
+         "hitName": "共鸣技能·拢伞形·破隙伤害",
+         "ratio": "106.61%",
+         "element": "导电",
+         "hits": 1
+        }
+       ],
+       "nonDirectEntries": []
+      }
+     ]
+    }
+   },
+   "calculation": {
+    "locked": false,
+    "data": {
+     "buffSets": [
+      {
+       "id": "buffSet-1790244470887-thfg",
+       "name": "首位 10导电",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10,
+         "condition": {
+          "elements": [
+           "导电"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244490367-vqw9",
+       "name": "首位 获得同奏 10导电",
+       "scope": "all",
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10,
+         "condition": {
+          "elements": [
+           "导电"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-5gsa",
+       "name": "千古洑流 共技时 攻击1层 1阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 6
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-z0cx",
+       "name": "千古洑流 共技时 攻击1层 2阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-vjpd",
+       "name": "千古洑流 共技时 攻击1层 3阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-wgb8",
+       "name": "千古洑流 共技时 攻击1层 4阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-8s7x",
+       "name": "千古洑流 共技时 攻击1层 5阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-lizh",
+       "name": "千古洑流 共技时 攻击2层 1阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 6
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-1ebz",
+       "name": "千古洑流 共技时 攻击2层 2阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-s4fm",
+       "name": "千古洑流 共技时 攻击2层 3阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-cwyt",
+       "name": "千古洑流 共技时 攻击2层 4阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-s051",
+       "name": "千古洑流 共技时 攻击2层 5阶",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 1.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-al21",
+       "name": "千古洑流 共鸣效率 1阶",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 12.8
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-iq02",
+       "name": "千古洑流 共鸣效率 2阶",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 3.2
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-lx4u",
+       "name": "千古洑流 共鸣效率 3阶",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 3.2
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-5za3",
+       "name": "千古洑流 共鸣效率 4阶",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 3.2
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-fbm9",
+       "name": "千古洑流 共鸣效率 5阶",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 1,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 3.2
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-vbzv",
+       "name": "奶套 奶人 全队15攻击",
+       "scope": "all",
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 15
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-uwd0",
+       "name": "守 延奏 全队+加深(全伤害)",
+       "scope": "all",
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "deepenDmg",
+         "value": 15
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-84m0",
+       "name": "守 洞悉 必定暴击",
+       "scope": [
+        2
+       ],
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "critRate",
+         "value": 100,
+         "condition": {
+          "damageTypes": [
+           "共鸣解放伤害",
+           "变奏技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-glko",
+       "name": "守 深潜星域时 全队+暴击率",
+       "scope": "all",
+       "zones": [
+        {
+         "zoneId": "critRate",
+         "value": 0,
+         "ref": {
+          "characterIdx": 2,
+          "zoneId": "recharge",
+          "threshold": 0,
+          "pct": 5,
+          "upper": 12.5,
+          "discrete": true,
+          "divisor": 0.2,
+          "multiplier": 0.01
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-78ng",
+       "name": "守 生命",
+       "scope": [
+        2
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "hpPct",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-hvwi",
+       "name": "守 登场角色处于星域时 共鸣效率",
+       "scope": [
+        2
+       ],
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-ppr8",
+       "name": "守 解限星域时 全队+暴击伤害",
+       "scope": "all",
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 0,
+         "ref": {
+          "characterIdx": 2,
+          "zoneId": "recharge",
+          "threshold": 0,
+          "pct": 10,
+          "upper": 25,
+          "discrete": true,
+          "divisor": 0.1,
+          "multiplier": 0.01
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-dp04",
+       "name": "守2链 浅析星域时 全队+攻击",
+       "scope": "all",
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 2,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 40
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-ymhq",
+       "name": "守6链 洞悉 暴击伤害、倍率提升",
+       "scope": [
+        2
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 2,
+          "min": 6
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 500,
+         "condition": {
+          "elements": [
+           "衍射"
+          ],
+          "damageTypes": [
+           "变奏技能伤害"
+          ]
+         }
+        },
+        {
+         "zoneId": "specialFinal1",
+         "value": 42,
+         "condition": {
+          "elements": [
+           "衍射"
+          ],
+          "damageTypes": [
+           "变奏技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-0c0h",
+       "name": "散 变奏时 增伤(共技)",
+       "scope": [
+        1
+       ],
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 20,
+         "condition": {
+          "damageTypes": [
+           "共鸣技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-bppx",
+       "name": "散 增伤(冷凝)",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 12,
+         "condition": {
+          "elements": [
+           "冷凝"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-mi3v",
+       "name": "散 延奏登场 队友+加深(普攻)",
+       "scope": [
+        0,
+        2
+       ],
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "deepenDmg",
+         "value": 38,
+         "condition": {
+          "damageTypes": [
+           "普攻伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-v2ag",
+       "name": "散 攻击",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-new2",
+       "name": "散 第5段普攻后 增伤(冰绽)",
+       "scope": [
+        1
+       ],
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 20,
+         "condition": {
+          "damageTypes": [
+           "共鸣技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-vm3r",
+       "name": "散1链 第5段普攻后 暴击率",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 1,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "critRate",
+         "value": 15
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-14ji",
+       "name": "散3链 攻击目标生命低于70%后 增伤",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 1,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 24.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-93vp",
+       "name": "散4链 重击爆裂后 下次重击爆裂 增伤(重击)",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 1,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 120,
+         "condition": {
+          "damageTypes": [
+           "重击伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-r8zv",
+       "name": "散5链 暴击伤害(冰绽)",
+       "scope": [
+        1
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 1,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 100,
+         "condition": {
+          "damageTypes": [
+           "共鸣技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-pcec",
+       "name": "散6链 引爆冰棱/冰川后 全队+攻击1层",
+       "scope": "all",
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 1,
+          "min": 6
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-u3fg",
+       "name": "散6链 引爆冰棱/冰川后 全队+攻击2层",
+       "scope": "all",
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 1,
+          "min": 6
+         }
+        ]
+       },
+       "conditionRefCharIdx": 1,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-hw71",
+       "name": "星序协响 共技治疗时 全队+攻击 1阶",
+       "scope": "all",
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 14
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-d3mg",
+       "name": "星序协响 共技治疗时 全队+攻击 2阶",
+       "scope": "all",
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3.5
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-t9ky",
+       "name": "星序协响 共技治疗时 全队+攻击 3阶",
+       "scope": "all",
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3.5
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-p7t3",
+       "name": "星序协响 共技治疗时 全队+攻击 4阶",
+       "scope": "all",
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3.5
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-tw7b",
+       "name": "星序协响 共技治疗时 全队+攻击 5阶",
+       "scope": "all",
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3.5
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-c9je",
+       "name": "星序协响 生命 1阶",
+       "scope": [
+        2
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "hpPct",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-5qml",
+       "name": "星序协响 生命 2阶",
+       "scope": [
+        2
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "hpPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-t1i9",
+       "name": "星序协响 生命 3阶",
+       "scope": [
+        2
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "hpPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-m4x5",
+       "name": "星序协响 生命 4阶",
+       "scope": [
+        2
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "hpPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-utzq",
+       "name": "星序协响 生命 5阶",
+       "scope": [
+        2
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 2,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 2,
+       "zones": [
+        {
+         "zoneId": "hpPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-stcw",
+       "name": "沉冥 协奏能量消耗后 增伤(导电) 1阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 40
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-r0s9",
+       "name": "沉冥 协奏能量消耗后 增伤(导电) 2阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-e2ze",
+       "name": "沉冥 协奏能量消耗后 增伤(导电) 3阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-zd4i",
+       "name": "沉冥 协奏能量消耗后 增伤(导电) 4阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-obhg",
+       "name": "沉冥 协奏能量消耗后 增伤(导电) 5阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-jtc7",
+       "name": "沉冥 同奏时 全队+增伤(导电) 1阶",
+       "scope": "all",
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 24
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-m7ja",
+       "name": "沉冥 同奏时 全队+增伤(导电) 2阶",
+       "scope": "all",
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 6
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-oxtm",
+       "name": "沉冥 同奏时 全队+增伤(导电) 3阶",
+       "scope": "all",
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 6
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-g9we",
+       "name": "沉冥 同奏时 全队+增伤(导电) 4阶",
+       "scope": "all",
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 6
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-zqmx",
+       "name": "沉冥 同奏时 全队+增伤(导电) 5阶",
+       "scope": "all",
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 6
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-nz48",
+       "name": "沉冥 同奏时 增伤(导电) 1阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 30
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-iokv",
+       "name": "沉冥 同奏时 增伤(导电) 2阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 7.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-s6a5",
+       "name": "沉冥 同奏时 增伤(导电) 3阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 7.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-5t7t",
+       "name": "沉冥 同奏时 增伤(导电) 4阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 7.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-viqv",
+       "name": "沉冥 同奏时 增伤(导电) 5阶",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 7.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-a8kr",
+       "name": "沉冥 攻击 1阶",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 1
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-ssyg",
+       "name": "沉冥 攻击 2阶",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-dx4r",
+       "name": "沉冥 攻击 3阶",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-da6p",
+       "name": "沉冥 攻击 4阶",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-w66t",
+       "name": "沉冥 攻击 5阶",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "refinements": [
+         {
+          "charIdx": 0,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-dsmt",
+       "name": "衔梦2 增伤(导电)",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 10
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-ukbd",
+       "name": "衔梦5 施加电磁/同奏后 增伤(导电)",
+       "scope": [
+        0
+       ],
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 22.5,
+         "condition": {
+          "elements": [
+           "导电"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-ajvt",
+       "name": "衔梦5 施加电磁/同奏后 暴击率",
+       "scope": [
+        0
+       ],
+       "zones": [
+        {
+         "zoneId": "critRate",
+         "value": 15
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-bnic",
+       "name": "轻云2 10共效",
+       "scope": [
+        1
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 10
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-xmrt",
+       "name": "轻云5 延奏 22.5攻击",
+       "scope": [
+        0,
+        2
+       ],
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 22.5
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-h8ix",
+       "name": "锁 变奏技能 倍率提升",
+       "scope": [
+        0
+       ],
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "specialFinal1",
+         "value": 60,
+         "condition": {
+          "damageTypes": [
+           "变奏技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-hckj",
+       "name": "锁 变奏技能时 增伤(导电)",
+       "scope": [
+        0
+       ],
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 50,
+         "condition": {
+          "elements": [
+           "导电"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-r3io",
+       "name": "锁 同奏1层",
+       "scope": "all",
+       "zones": [
+        {
+         "zoneId": "unisonBoonLayer",
+         "value": 1
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-udsc",
+       "name": "锁 延奏 队友+共鸣技能加深",
+       "scope": [
+        1,
+        2
+       ],
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "deepenDmg",
+         "value": 25,
+         "condition": {
+          "damageTypes": [
+           "共鸣技能伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-862r",
+       "name": "锁 延奏 队友+导电加深",
+       "scope": [
+        1,
+        2
+       ],
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "deepenDmg",
+         "value": 20,
+         "condition": {
+          "elements": [
+           "导电"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-s16v",
+       "name": "锁 攻击",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-zme9",
+       "name": "锁 暴击率",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "zones": [
+        {
+         "zoneId": "critRate",
+         "value": 8
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-wm8u",
+       "name": "锁 禁锁契主 普攻倍率提升",
+       "scope": [
+        0
+       ],
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "specialFinal1",
+         "value": 100,
+         "condition": {
+          "damageTypes": [
+           "普攻伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-t8a4",
+       "name": "锁 禁锁契主 暴击伤害",
+       "scope": [
+        0
+       ],
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 100
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-j1hi",
+       "name": "锁2链 延奏 队友+暴伤",
+       "scope": [
+        1,
+        2
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-xrjp",
+       "name": "锁2链 暴击伤害",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 2
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 40
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-z3h1",
+       "name": "锁3链 共鸣解放时 普攻伤害加深",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "deepenDmg",
+         "value": 30,
+         "condition": {
+          "damageTypes": [
+           "普攻伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-mo71",
+       "name": "锁4链 攻击",
+       "scope": [
+        0
+       ],
+       "global": true,
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 4
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 20
+        }
+       ]
+      },
+      {
+       "id": "buffSet-1790244526527-kuvx",
+       "name": "锁5链 共鸣解放倍率提升",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 5
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "specialFinal1",
+         "value": 40,
+         "condition": {
+          "damageTypes": [
+           "共鸣解放伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-py6h",
+       "name": "锁6链 刻心念倍率提升",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 6
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "specialFinal1",
+         "value": 50,
+         "condition": {
+          "damageTypes": [
+           "普攻伤害"
+          ]
+         }
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-c44s",
+       "name": "锁6链 禁锁契主 暴击伤害",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 6
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "critDmg",
+         "value": 200
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-d0d8",
+       "name": "首位无归 Q后 10共效",
+       "scope": [
+        2
+       ],
+       "zones": [
+        {
+         "zoneId": "recharge",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-2e5u",
+       "name": "首位无归 Q后 全队10攻击",
+       "scope": "all",
+       "zones": [
+        {
+         "zoneId": "atkPct",
+         "value": 10
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790244526527-q5vp",
+       "name": "首位暗鸟 延奏 12增伤",
+       "scope": [
+        0,
+        2
+       ],
+       "zones": [
+        {
+         "zoneId": "bonusDmg",
+         "value": 12
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790248908570-rx82",
+       "name": "锁3链 同奏增益",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 3
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "unisonBoonLayer",
+         "value": 1
+        }
+       ],
+       "global": false
+      },
+      {
+       "id": "buffSet-1790248997673-75rf",
+       "name": "锁6链 同奏增益效果+50%",
+       "scope": [
+        0
+       ],
+       "condition": {
+        "chains": [
+         {
+          "charIdx": 0,
+          "min": 6
+         }
+        ]
+       },
+       "conditionRefCharIdx": 0,
+       "zones": [
+        {
+         "zoneId": "specialFinal2",
+         "value": 50
+        }
+       ],
+       "global": false
+      }
+     ],
+     "damageEntryBuffSetIds": {
+      "d1790243498566-共鸣技能|黯星·蝶伤害#攻击": [
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790243544078-共鸣技能|共鸣技能伤害#攻击": [
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1790243547078-共鸣解放|共鸣解放伤害#攻击": [
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1790243551997-共鸣回路|爆裂伤害#攻击": [
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-93vp",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1790243551997-共鸣回路|冰棱爆炸伤害#攻击": [
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-r8zv",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1790243538469-声骸技能|伤害1#生命": [
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790243538469-声骸技能|伤害3#生命": [
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790243611279-声骸技能|伤害2#攻击": [
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-lizh",
+       "buffSet-1790244526527-1ebz",
+       "buffSet-1790244526527-s4fm",
+       "buffSet-1790244526527-cwyt",
+       "buffSet-1790244526527-s051",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1790243739767-变奏技能|变奏技能·解伞形·碎霆伤害#攻击": [
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790248908570-rx82",
+       "buffSet-1790248997673-75rf",
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790243739767-共鸣解放|共鸣解放·暝伞形·重锁狱瘴伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-z3h1",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-jtc7",
+       "buffSet-1790244526527-m7ja",
+       "buffSet-1790244526527-oxtm",
+       "buffSet-1790244526527-g9we",
+       "buffSet-1790244526527-zqmx",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790248908570-rx82",
+       "buffSet-1790248997673-75rf",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790244205462-nd|谐度破坏": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-h8ix",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790244225630-共鸣回路|共鸣技能·解伞形·无舍念伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-z3h1",
+       "buffSet-1790244526527-c44s",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-r0s9",
+       "buffSet-1790244526527-e2ze",
+       "buffSet-1790244526527-zd4i",
+       "buffSet-1790244526527-obhg",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790244268791-共鸣回路|普攻·暝伞形·刻心念长按伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-z3h1",
+       "buffSet-1790244526527-py6h",
+       "buffSet-1790244526527-c44s",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-r0s9",
+       "buffSet-1790244526527-e2ze",
+       "buffSet-1790244526527-zd4i",
+       "buffSet-1790244526527-obhg",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790244268791-共鸣回路|普攻·暝伞形·刻心念伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-z3h1",
+       "buffSet-1790244526527-py6h",
+       "buffSet-1790244526527-c44s",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-r0s9",
+       "buffSet-1790244526527-e2ze",
+       "buffSet-1790244526527-zd4i",
+       "buffSet-1790244526527-obhg",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790244391167-自定义|首位声骸前四段#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-c44s",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-r0s9",
+       "buffSet-1790244526527-e2ze",
+       "buffSet-1790244526527-zd4i",
+       "buffSet-1790244526527-obhg",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790244391167-自定义|首位声骸末段#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-dp04",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-c44s",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-r0s9",
+       "buffSet-1790244526527-e2ze",
+       "buffSet-1790244526527-zd4i",
+       "buffSet-1790244526527-obhg",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-iokv",
+       "buffSet-1790244526527-s6a5",
+       "buffSet-1790244526527-5t7t",
+       "buffSet-1790244526527-viqv",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790491582234-变奏技能|洞悉伤害#生命": [
+       "buffSet-1790244526527-84m0",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790491658621-常态攻击|普攻第一段伤害#攻击": [
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790491908931-常态攻击|普攻第二段伤害#攻击": [
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790491908931-常态攻击|普攻第三段伤害#攻击": [
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790243638471-变奏技能|变奏技能·解伞形·碎霆伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1792683494094-常态攻击|普攻第一段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1792683494094-常态攻击|普攻第二段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1792683494094-常态攻击|普攻第三段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1792683514922-共鸣回路|共鸣技能·拢伞形·锁妄念伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790243551997-共鸣回路|冰川爆炸伤害#攻击": [
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-r8zv",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1790243739767-常态攻击|普攻·解伞形·旋雷破第二段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793164454613-1-常态攻击|普攻第一段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793164454613-1-常态攻击|普攻第二段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793164454613-1-常态攻击|普攻第三段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793182640656-常态攻击|普攻·解伞形第一段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-wm8u",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793182640656-常态攻击|普攻·解伞形第二段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-wm8u",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793182640656-常态攻击|普攻·解伞形·旋雷破第一段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-wm8u",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793182640656-常态攻击|普攻·解伞形·旋雷破第二段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-mi3v",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-wm8u",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790243638471-常态攻击|普攻·解伞形·旋雷破第二段伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1793370311739-共鸣技能|共鸣技能伤害#攻击": [
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-lizh",
+       "buffSet-1790244526527-1ebz",
+       "buffSet-1790244526527-s4fm",
+       "buffSet-1790244526527-cwyt",
+       "buffSet-1790244526527-s051",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1793370311739-共鸣回路|冰棱爆炸伤害#攻击": [
+       "buffSet-1790244526527-14ji",
+       "buffSet-1790244526527-r8zv",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-5gsa",
+       "buffSet-1790244526527-z0cx",
+       "buffSet-1790244526527-vjpd",
+       "buffSet-1790244526527-wgb8",
+       "buffSet-1790244526527-8s7x",
+       "buffSet-1790244526527-lizh",
+       "buffSet-1790244526527-1ebz",
+       "buffSet-1790244526527-s4fm",
+       "buffSet-1790244526527-s051",
+       "buffSet-1790244526527-cwyt",
+       "buffSet-1790244526527-al21",
+       "buffSet-1790244526527-iq02",
+       "buffSet-1790244526527-lx4u",
+       "buffSet-1790244526527-5za3",
+       "buffSet-1790244526527-fbm9",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-bppx",
+       "buffSet-1790244526527-v2ag",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-bnic"
+      ],
+      "d1793371205242-共鸣技能|共鸣技能·拢伞形·破隙伤害#攻击": [
+       "buffSet-1790244490367-vqw9",
+       "buffSet-1790244526527-glko",
+       "buffSet-1790244526527-hvwi",
+       "buffSet-1790244526527-ppr8",
+       "buffSet-1790244526527-ukbd",
+       "buffSet-1790244526527-ajvt",
+       "buffSet-1790244526527-xmrt",
+       "buffSet-1790244526527-hckj",
+       "buffSet-1790244526527-t8a4",
+       "buffSet-1790244526527-d0d8",
+       "buffSet-1790244526527-2e5u",
+       "buffSet-1790244526527-q5vp",
+       "buffSet-1790244526527-pcec",
+       "buffSet-1790244526527-u3fg",
+       "buffSet-1790244526527-stcw",
+       "buffSet-1790244526527-nz48",
+       "buffSet-1790244470887-thfg",
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-a8kr",
+       "buffSet-1790244526527-ssyg",
+       "buffSet-1790244526527-dx4r",
+       "buffSet-1790244526527-da6p",
+       "buffSet-1790244526527-w66t",
+       "buffSet-1790244526527-dsmt",
+       "buffSet-1790244526527-s16v",
+       "buffSet-1790244526527-zme9",
+       "buffSet-1790244526527-xrjp",
+       "buffSet-1790244526527-mo71"
+      ],
+      "d1790493009584-常态攻击|普攻第一段伤害#攻击": [
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790493016718-共鸣回路|耀星·蝶伤害#攻击": [
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790493016718-共鸣回路|演绎伤害#攻击": [
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ],
+      "d1790493016718-共鸣回路|衍变伤害#攻击": [
+       "buffSet-1790244526527-vbzv",
+       "buffSet-1790244526527-uwd0",
+       "buffSet-1790244526527-78ng",
+       "buffSet-1790244526527-hw71",
+       "buffSet-1790244526527-d3mg",
+       "buffSet-1790244526527-t9ky",
+       "buffSet-1790244526527-p7t3",
+       "buffSet-1790244526527-tw7b",
+       "buffSet-1790244526527-c9je",
+       "buffSet-1790244526527-5qml",
+       "buffSet-1790244526527-t1i9",
+       "buffSet-1790244526527-m4x5",
+       "buffSet-1790244526527-utzq"
+      ]
+     },
+     "damageEntryDamageTypes": {
+      "d1790244391167-自定义|首位声骸前四段#攻击": [
+       "声骸技能伤害"
+      ],
+      "d1790244391167-自定义|首位声骸末段#攻击": [
+       "声骸技能伤害"
+      ],
+      "d1790243551997-共鸣回路|冰棱爆炸伤害#攻击": [
+       "共鸣技能伤害"
+      ],
+      "d1790243739767-共鸣解放|共鸣解放·暝伞形·重锁狱瘴伤害#攻击": [
+       "共鸣解放伤害"
+      ],
+      "d1790243551997-共鸣回路|冰川爆炸伤害#攻击": [
+       "共鸣技能伤害"
+      ]
+     },
+     "damageEntryDisplayNames": {}
+    }
+   },
+   "config": {
+    "locked": false,
+    "data": {
+     "characters": [
+      {
+       "echoes": [
+        {
+         "cost": 4,
+         "mainStat": {
+          "type": "暴击伤害",
+          "value": 44,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 150,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "攻击%",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 3,
+         "mainStat": {
+          "type": "攻击%",
+          "value": 30,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 100,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "攻击%",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 3,
+         "mainStat": {
+          "type": "导电伤害加成",
+          "value": 30,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 100,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "普攻伤害加成",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 1,
+         "mainStat": {
+          "type": "攻击%",
+          "value": 18,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "生命",
+          "value": 2280,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "普攻伤害加成",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 1,
+         "mainStat": {
+          "type": "攻击%",
+          "value": 18,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "生命",
+          "value": 2280,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "echoes": [
+        {
+         "cost": 4,
+         "mainStat": {
+          "type": "暴击伤害",
+          "value": 44,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 150,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "攻击%",
+           "value": 8.6,
+           "unit": "%"
+          },
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "攻击",
+           "value": 40,
+           "unit": ""
+          }
+         ]
+        },
+        {
+         "cost": 3,
+         "mainStat": {
+          "type": "冷凝伤害加成",
+          "value": 30,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 100,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "攻击%",
+           "value": 8.6,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "攻击",
+           "value": 40,
+           "unit": ""
+          }
+         ]
+        },
+        {
+         "cost": 3,
+         "mainStat": {
+          "type": "冷凝伤害加成",
+          "value": 30,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 100,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 1,
+         "mainStat": {
+          "type": "攻击%",
+          "value": 18,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "生命",
+          "value": 2280,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 1,
+         "mainStat": {
+          "type": "攻击%",
+          "value": 18,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "生命",
+          "value": 2280,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击率",
+           "value": 8.1,
+           "unit": "%"
+          },
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "echoes": [
+        {
+         "cost": 4,
+         "mainStat": {
+          "type": "暴击伤害",
+          "value": 44,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 150,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "生命%",
+           "value": 8.6,
+           "unit": "%"
+          },
+          {
+           "type": "共鸣解放伤害加成",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 3,
+         "mainStat": {
+          "type": "衍射伤害加成",
+          "value": 30,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 100,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "生命%",
+           "value": 8.6,
+           "unit": "%"
+          },
+          {
+           "type": "共鸣解放伤害加成",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 3,
+         "mainStat": {
+          "type": "共鸣效率",
+          "value": 32,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "攻击",
+          "value": 100,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "共鸣效率",
+           "value": 9.2,
+           "unit": "%"
+          },
+          {
+           "type": "生命%",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 1,
+         "mainStat": {
+          "type": "生命%",
+          "value": 22.8,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "生命",
+          "value": 2280,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "共鸣效率",
+           "value": 9.2,
+           "unit": "%"
+          },
+          {
+           "type": "生命%",
+           "value": 8.6,
+           "unit": "%"
+          }
+         ]
+        },
+        {
+         "cost": 1,
+         "mainStat": {
+          "type": "生命%",
+          "value": 22.8,
+          "unit": "%"
+         },
+         "secondMainStat": {
+          "type": "生命",
+          "value": 2280,
+          "unit": ""
+         },
+         "substats": [
+          {
+           "type": "暴击伤害",
+           "value": 16.2,
+           "unit": "%"
+          },
+          {
+           "type": "共鸣效率",
+           "value": 9.2,
+           "unit": "%"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "enemy": {
+      "type": "BOSS",
+      "level": 100,
+      "defense": 1592,
+      "defenseLocked": false,
+      "resistances": {
+       "物理": 20,
+       "冷凝": 20,
+       "热熔": 20,
+       "导电": 20,
+       "气动": 20,
+       "衍射": 20,
+       "湮灭": 20
+      },
+      "dmgReduction": 0
+     }
+    }
+   }
+  },
+  "analysis": {
+   "timings": [
+    {
+     "refLineId": "right",
+     "seconds": 25
+    }
+   ]
+  }
+ }
+}

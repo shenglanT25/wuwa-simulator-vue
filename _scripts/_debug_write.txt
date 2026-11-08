@@ -1,0 +1,24 @@
+  for(const f in patch){
+      let v = patch[f];
+      // name/code 重复 -> 回退
+      if((f === keyF || f === "code") && dupIdx.has(i)){
+        rollback.push(`第${i+1}条 ${f}「${v}」与他人重复，已回退`);
+        v = it[f];
+      }
+      // 清空 -> 保留原值？要求是"字段为空自动回退并提示"
+      if(v === null || v === ""){
+        rollback.push(`第${i+1}条 ${f} 为空，已回退`);
+        v = it[f];
+      }
+      if(JSON.stringify(it[f]) !== JSON.stringify(v)){ it[f] = v; changed++; }
+    }
+  }
+  return { changed, rollback };
+}
+function saveSrcEdit(){
+  if(isMobile()){ mobileBlocked(); return; }
+  const r = applySrcEditFromTable();
+  if(r.changed){
+    pushBundleHistory("手动保存（源数据修改）");
+    renderSrcEdit();
+    try{ renderAxisTable(); }catch

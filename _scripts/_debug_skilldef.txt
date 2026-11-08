@@ -1,0 +1,21 @@
+function skillDef(chr, sid){
+  const list = SKILLS[chr] || [];
+  const found = list.find(s => s.id === sid);
+  if(!found) return { id:sid, name:sid, type:"其他", elem:"衍射", mult:0, tag:"" };
+  // 声骸技能（q）= 当前首位声骸的技能：倍率/属性/基准(生命/防御)都随首位声骸走
+  if(sid === "q" && typeof first4cOf === "function"){
+    const fe = first4cOf(chr);
+    if(fe){
+      const qv = Array.isArray(fe.q) ? (fe.q[0] || 0) : (fe.q || 0);
+      const kind = fe.qKind || (fe.hpScale ? "hp" : "atk");
+      return Object.assign({}, found, {
+        name: "声骸技能 · " + (fe.name || ""),
+        mult: qv,
+        elem: fe.elem || found.elem,
+        scale: (kind === "hp" ? "life" : (kind === "def" ? "def" : "")),
+        qName: fe.name || "",
+      });
+    }
+  }
+  return found;
+}

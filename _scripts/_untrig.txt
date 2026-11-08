@@ -1,0 +1,245 @@
+﻿[
+ {
+  "id": "qing_c1_vuln",
+  "chr": "qing",
+  "chain": 1,
+  "dur": 2,
+  "zone": "vuln",
+  "value": 0.04,
+  "name": "清宵1链·目标受到巨阙灭迹伤害提升4%(每层清邪剑诀,2s)"
+ },
+ {
+  "id": "ch__2_deep_2",
+  "chr": "琳奈",
+  "chain": 2,
+  "dur": 14,
+  "zone": "deep",
+  "value": 0.25,
+  "name": "琳奈2链·全伤加深+25.0%"
+ },
+ {
+  "id": "ch__4_elem_13",
+  "chr": "嘉贝莉娜",
+  "chain": 4,
+  "dur": 20,
+  "zone": "elem",
+  "value": 0.2,
+  "name": "嘉贝莉娜4链·属性增伤+20.0%"
+ },
+ {
+  "id": "ch__4_atk_20",
+  "chr": "奥古斯塔",
+  "chain": 4,
+  "dur": 30,
+  "zone": "atk",
+  "value": 0.2,
+  "name": "奥古斯塔4链·攻击+20.0%"
+ },
+ {
+  "id": "ch__3_skilldeep_23",
+  "chr": "弗洛洛",
+  "chain": 3,
+  "dur": 15,
+  "zone": "skilldeep",
+  "value": 0.8,
+  "name": "弗洛洛3链·声骸技能 技能加深+80.0%"
+ },
+ {
+  "id": "ch__4_elem_24",
+  "chr": "弗洛洛",
+  "chain": 4,
+  "dur": 30,
+  "zone": "elem",
+  "value": 0.2,
+  "name": "弗洛洛4链·属性增伤+20.0%"
+ },
+ {
+  "id": "ch__2_elem_27",
+  "chr": "露帕",
+  "chain": 2,
+  "dur": 30,
+  "zone": "elem",
+  "value": 0.4,
+  "name": "露帕2链·热熔 属性增伤+40.0%"
+ },
+ {
+  "id": "ch__4_elem_31",
+  "chr": "卡提希娅",
+  "chain": 4,
+  "dur": 20,
+  "zone": "elem",
+  "value": 0.2,
+  "name": "卡提希娅4链·属性增伤+20.0%"
+ },
+ {
+  "id": "ch__5_skill_33",
+  "chr": "布兰特",
+  "chain": 5,
+  "dur": 10,
+  "zone": "skill",
+  "value": 0.15,
+  "name": "布兰特5链·普攻 技能增伤+15.0%"
+ },
+ {
+  "id": "ch__5_atk_44",
+  "chr": "忌炎",
+  "chain": 5,
+  "dur": 8,
+  "zone": "atk",
+  "value": 0.45,
+  "name": "忌炎5链·攻击+45.0%"
+ },
+ {
+  "id": "ch__4_skill_46",
+  "chr": "漂泊者-气动",
+  "chain": 4,
+  "dur": 5,
+  "zone": "skill",
+  "value": 0.15,
+  "name": "漂泊者-气动4链·共鸣技能 技能增伤+15.0%"
+ },
+ {
+  "id": "ch__4_skill_47",
+  "chr": "鉴心",
+  "chain": 4,
+  "dur": 14,
+  "zone": "skill",
+  "value": 0.8,
+  "name": "鉴心4链·共鸣解放 技能增伤+80.0%"
+ },
+ {
+  "id": "ch__2_skill_48",
+  "chr": "卡卡罗",
+  "chain": 2,
+  "dur": 15,
+  "zone": "skill",
+  "value": 0.3,
+  "name": "卡卡罗2链·共鸣技能 技能增伤+30.0%"
+ },
+ {
+  "id": "ch__4_elem_50",
+  "chr": "卡卡罗",
+  "chain": 4,
+  "dur": 30,
+  "zone": "elem",
+  "value": 0.2,
+  "name": "卡卡罗4链·导电 属性增伤+20.0%"
+ },
+ {
+  "id": "ch__4_elem_51",
+  "chr": "安可",
+  "chain": 4,
+  "dur": 30,
+  "zone": "elem",
+  "value": 0.2,
+  "name": "安可4链·热熔 属性增伤+20.0%"
+ },
+ {
+  "id": "ch__6_atk_53",
+  "chr": "安可",
+  "chain": 6,
+  "dur": 10,
+  "zone": "atk",
+  "value": 0.05,
+  "name": "安可6链·攻击+5.0%"
+ },
+ {
+  "id": "ch__4_elem_54",
+  "chr": "维里奈",
+  "chain": 4,
+  "dur": 24,
+  "zone": "elem",
+  "value": 0.15,
+  "name": "维里奈4链·衍射 属性增伤+15.0%"
+ },
+ {
+  "id": "ch__6_atk_65",
+  "chr": "灯灯",
+  "chain": 6,
+  "dur": 20,
+  "zone": "atk",
+  "value": 0.2,
+  "name": "灯灯6链·攻击+20.0%"
+ },
+ {
+  "id": "ch__6_atk_68",
+  "chr": "秧秧",
+  "chain": 6,
+  "dur": 20,
+  "zone": "atk",
+  "value": 0.2,
+  "name": "秧秧6链·攻击+20.0%"
+ },
+ {
+  "id": "ch__6_cdm_70",
+  "chr": "釉瑚",
+  "chain": 6,
+  "dur": 7,
+  "zone": "cdm",
+  "value": 0.6,
+  "name": "釉瑚6链·爆伤+60.0%"
+ },
+ {
+  "id": "ch__2_elem_71",
+  "chr": "白芷",
+  "chain": 2,
+  "dur": 12,
+  "zone": "elem",
+  "value": 0.15,
+  "name": "白芷2链·冷凝 属性增伤+15.0%"
+ },
+ {
+  "id": "ch__6_elem_72",
+  "chr": "白芷",
+  "chain": 6,
+  "dur": 12,
+  "zone": "elem",
+  "value": 0.12,
+  "name": "白芷6链·冷凝 属性增伤+12.0%"
+ },
+ {
+  "id": "ch__6_atk_76",
+  "chr": "散华",
+  "chain": 6,
+  "dur": 20,
+  "zone": "atk",
+  "value": 0.2,
+  "name": "散华6链·攻击+20.0%"
+ },
+ {
+  "id": "ch__5_elem_78",
+  "chr": "秋水",
+  "chain": 5,
+  "dur": 6,
+  "zone": "elem",
+  "value": 0.25,
+  "name": "秋水5链·气动 属性增伤+25.0%"
+ },
+ {
+  "id": "ch__1_atk_79",
+  "chr": "丹瑾",
+  "chain": 1,
+  "dur": 6,
+  "zone": "atk",
+  "value": 0.3,
+  "name": "丹瑾1链·攻击+30.0%"
+ },
+ {
+  "id": "ch__6_atk_83",
+  "chr": "丹瑾",
+  "chain": 6,
+  "dur": 20,
+  "zone": "atk",
+  "value": 0.2,
+  "name": "丹瑾6链·攻击+20.0%"
+ },
+ {
+  "id": "ch__6_atk_85",
+  "chr": "莫特斐",
+  "chain": 6,
+  "dur": 20,
+  "zone": "atk",
+  "value": 0.2,
+  "name": "莫特斐6链·攻击+20.0%"
+ }
+]

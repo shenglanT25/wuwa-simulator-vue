@@ -1,0 +1,1940 @@
+[
+ {
+  "name": "灼霜",
+  "type": "迅刀",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.243
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "elemdeep",
+    "key": "冷凝",
+    "raw": "28%/35%/42%/49%/56%",
+    "vals": [
+     0.28,
+     0.35,
+     0.42,
+     0.49,
+     0.56
+    ],
+    "trig": "附加效应",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "冷凝伤害加深"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "10%/12.5%/15%/17.5%/20%",
+    "vals": [
+     0.1,
+     0.125,
+     0.15,
+     0.175,
+     0.2
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "且共鸣解放伤害无视目标"
+   },
+   {
+    "zone": "effectdeep",
+    "key": "霜渐效应",
+    "raw": "20%/25%/30%/35%/40%",
+    "vals": [
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4
+    ],
+    "trig": "",
+    "dur": 6,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "一定范围内的目标受到霜渐效应伤害加深"
+   }
+  ]
+ },
+ {
+  "name": "苍鳞千嶂",
+  "type": "长刃",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.486
+  },
+  "reso": [
+   {
+    "zone": "elem",
+    "key": "ALL",
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "全属性伤害提升"
+   },
+   {
+    "zone": "skill",
+    "key": "重击",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "变奏技能或共鸣解放",
+    "dur": 14,
+    "layers": 2,
+    "scope": "self",
+    "cond": true,
+    "head": "自身重击伤害提升"
+   }
+  ]
+ },
+ {
+  "name": "天之苍苍",
+  "type": "迅刀",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.243
+  },
+  "reso": [
+   {
+    "zone": "elem",
+    "key": "ALL",
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "全属性伤害加成提升"
+   },
+   {
+    "zone": "skilldeep",
+    "key": "重击",
+    "raw": "36%/45%/54%/63%/72%",
+    "vals": [
+     0.36,
+     0.45,
+     0.54,
+     0.63,
+     0.72
+    ],
+    "trig": "附加效应",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "重击伤害加深"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": 8,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "重击伤害无视目标"
+   }
+  ]
+ },
+ {
+  "name": "存帧",
+  "type": "音感仪",
+  "star": 5,
+  "white": 587.0,
+  "sub": null,
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "elem",
+    "key": "冷凝",
+    "raw": "30%/37.5%/45%/52.5%/60%",
+    "vals": [
+     0.3,
+     0.375,
+     0.45,
+     0.525,
+     0.6
+    ],
+    "trig": "附加效应",
+    "dur": 12,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "自身冷凝伤害加成提升"
+   },
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "",
+    "dur": 30,
+    "layers": null,
+    "scope": "team",
+    "cond": false,
+    "head": "队伍中的角色攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "蜃影",
+  "type": "佩枪",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.486
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "elem",
+    "key": "衍射",
+    "raw": "20%/25%/30%/35%/40%",
+    "vals": [
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4
+    ],
+    "trig": "共鸣技能",
+    "dur": 14,
+    "layers": 2,
+    "scope": "self",
+    "cond": true,
+    "head": "自身衍射伤害加成提升"
+   },
+   {
+    "zone": "skilldeep",
+    "key": "重击",
+    "raw": "30%/37.5%/45%/52.5%/60%",
+    "vals": [
+     0.3,
+     0.375,
+     0.45,
+     0.525,
+     0.6
+    ],
+    "trig": "附加效应",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "重击伤害加深"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "10%/12.5%/15%/17.5%/20%",
+    "vals": [
+     0.1,
+     0.125,
+     0.15,
+     0.175,
+     0.2
+    ],
+    "trig": "",
+    "dur": 14,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "且重击伤害能无视目标"
+   }
+  ]
+ },
+ {
+  "name": "溢彩荧辉",
+  "type": "佩枪",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.243
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "36%/45%/54%/63%/72%",
+    "vals": [
+     0.36,
+     0.45,
+     0.54,
+     0.63,
+     0.72
+    ],
+    "trig": "变奏技能或普攻伤害命中",
+    "dur": 4,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "使自身普攻伤害提高"
+   },
+   {
+    "zone": "deep",
+    "key": null,
+    "raw": "8%/10%/12%/14%/16%",
+    "vals": [
+     0.08,
+     0.1,
+     0.12,
+     0.14,
+     0.16
+    ],
+    "trig": "",
+    "dur": 30,
+    "layers": 3,
+    "scope": "team",
+    "cond": true,
+    "head": "使全队角色造成的全伤害提高"
+   }
+  ]
+ },
+ {
+  "name": "幽冥的忘忧章",
+  "type": "音感仪",
+  "star": 5,
+  "white": 587.0,
+  "sub": null,
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣技能",
+    "raw": "32%/40%/48%/56%/64%",
+    "vals": [
+     0.32,
+     0.4,
+     0.48,
+     0.56,
+     0.64
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "共鸣技能伤害加成提升"
+   },
+   {
+    "zone": "skilldeep",
+    "key": "声骸技能",
+    "raw": "32%/40%/48%/56%/64%",
+    "vals": [
+     0.32,
+     0.4,
+     0.48,
+     0.56,
+     0.64
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "声骸技能伤害加深"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "8%/10%/12%/14%/16%",
+    "vals": [
+     0.08,
+     0.1,
+     0.12,
+     0.14,
+     0.16
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "且造成伤害时无视目标"
+   }
+  ]
+ },
+ {
+  "name": "焰光裁定",
+  "type": "臂铠",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.486
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "8%/10%/12%/14%/16%",
+    "vals": [
+     0.08,
+     0.1,
+     0.12,
+     0.14,
+     0.16
+    ],
+    "trig": "普攻",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "获得以下效果：自身造成伤害无视目标"
+   },
+   {
+    "zone": "effectdeep",
+    "key": "光噪效应",
+    "raw": "50%/62.5%/75%/87.5%/100%",
+    "vals": [
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1.0
+    ],
+    "trig": "",
+    "dur": 6,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "同时自身直接造成的光噪效应伤害加深"
+   }
+  ]
+ },
+ {
+  "name": "焰痕",
+  "type": "长刃",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.486
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣解放",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "变奏技能或共鸣解放",
+    "dur": 6,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "共鸣解放伤害提升"
+   },
+   {
+    "zone": "elem",
+    "key": "热熔",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "",
+    "dur": 30,
+    "layers": null,
+    "scope": "team",
+    "cond": false,
+    "head": "使队伍中的角色热熔伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "镭射切变",
+  "type": "迅刀",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "共鸣效率",
+   "v": 0.38799999999999996
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣技能",
+    "raw": "24%/27%/30%/33%/36%",
+    "vals": [
+     0.24,
+     0.27,
+     0.3,
+     0.33,
+     0.36
+    ],
+    "trig": "目标状态",
+    "dur": 3,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "共鸣技能伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "脉冲协臂",
+  "type": "臂铠",
+  "star": 5,
+  "white": 587.0,
+  "sub": null,
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "6%/6.7%/7.5%/8.2%/9%",
+    "vals": [
+     0.06,
+     0.067,
+     0.075,
+     0.08199999999999999,
+     0.09
+    ],
+    "trig": "目标状态",
+    "dur": 3,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "普攻伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "相位涟漪",
+  "type": "佩枪",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.486
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "elem",
+    "key": "ALL",
+    "raw": "20%/22.5%/25%/27.5%/30%",
+    "vals": [
+     0.2,
+     0.225,
+     0.25,
+     0.275,
+     0.3
+    ],
+    "trig": "",
+    "dur": 14,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "自身全属性伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "源能机锋",
+  "type": "长刃",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.486
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣解放",
+    "raw": "24%/27%/30%/33%/36%",
+    "vals": [
+     0.24,
+     0.27,
+     0.3,
+     0.33,
+     0.36
+    ],
+    "trig": "目标状态",
+    "dur": 3,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "共鸣解放伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "血誓盟约",
+  "type": "迅刀",
+  "star": 5,
+  "white": 587.0,
+  "sub": {
+   "k": "共鸣效率",
+   "v": 0.38799999999999996
+  },
+  "reso": [
+   {
+    "zone": "skill",
+    "key": "共鸣技能",
+    "raw": "10%/14%/18%/22%/26%",
+    "vals": [
+     0.1,
+     0.14,
+     0.18,
+     0.22,
+     0.26
+    ],
+    "trig": "治疗",
+    "dur": 6,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "自身共鸣技能伤害提升"
+   },
+   {
+    "zone": "elemdeep",
+    "key": "气动",
+    "raw": "10%/14%/18%/22%/26%",
+    "vals": [
+     0.1,
+     0.14,
+     0.18,
+     0.22,
+     0.26
+    ],
+    "trig": "共鸣技能·缥缈无相",
+    "dur": 30,
+    "layers": null,
+    "scope": "team",
+    "cond": true,
+    "head": "附近队伍中登场角色气动伤害加深"
+   }
+  ]
+ },
+ {
+  "name": "云琅",
+  "type": "迅刀",
+  "star": 5,
+  "white": 500.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.36
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "elem",
+    "key": "气动",
+    "raw": "11.2%/14%/16.8%/19.6%/22.4%",
+    "vals": [
+     0.11199999999999999,
+     0.14,
+     0.168,
+     0.196,
+     0.22399999999999998
+    ],
+    "trig": "附加效应",
+    "dur": 2,
+    "layers": 5,
+    "scope": "self",
+    "cond": true,
+    "head": "获得气动伤害加成提升"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "10%/12.5%/15%/17.5%/20%",
+    "vals": [
+     0.1,
+     0.125,
+     0.15,
+     0.175,
+     0.2
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "气动伤害无视目标"
+   }
+  ]
+ },
+ {
+  "name": "赝作的矮星",
+  "type": "音感仪",
+  "star": 5,
+  "white": 500.0,
+  "sub": null,
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣解放",
+    "raw": "36%/45%/54%/63%/72%",
+    "vals": [
+     0.36,
+     0.45,
+     0.54,
+     0.63,
+     0.72
+    ],
+    "trig": "附加效应",
+    "dur": 5,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "共鸣解放伤害加成提升"
+   },
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "附加效应",
+    "dur": 15,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "该角色攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "琼枝冰绡",
+  "type": "音感仪",
+  "star": 5,
+  "white": 500.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.72
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "共鸣技能",
+    "dur": 6,
+    "layers": 3,
+    "scope": "self",
+    "cond": true,
+    "head": "自身在场时普攻伤害加成提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "52%/65%/78%/91%/104%",
+    "vals": [
+     0.52,
+     0.65,
+     0.78,
+     0.91,
+     1.04
+    ],
+    "trig": "延奏技能",
+    "dur": 27,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "使自身不在场时普攻伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "碎骨",
+  "type": "佩枪",
+  "star": 5,
+  "white": 500.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.72
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "变奏技能",
+    "dur": 14,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "自身普攻伤害加成提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": 14,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "自身普攻伤害加成提升"
+   },
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "",
+    "dur": 30,
+    "layers": null,
+    "scope": "team",
+    "cond": false,
+    "head": "队伍中的角色攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "林间的咏叹调",
+  "type": "佩枪",
+  "star": 5,
+  "white": 500.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.36
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "elem",
+    "key": "气动",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "",
+    "dur": 10,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "自身气动伤害加成提升"
+   },
+   {
+    "zone": "res",
+    "key": null,
+    "raw": "10%/11.5%/13%/14.5%/16%",
+    "vals": [
+     0.1,
+     0.115,
+     0.13,
+     0.145,
+     0.16
+    ],
+    "trig": "",
+    "dur": 20,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "降低对方"
+   }
+  ]
+ },
+ {
+  "name": "海的呢喃",
+  "type": "音感仪",
+  "star": 5,
+  "white": 500.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.72
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": 10,
+    "layers": 2,
+    "scope": "self",
+    "cond": true,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "40%/50%/60%/70%/80%",
+    "vals": [
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "第1层：普攻伤害加成提升"
+   },
+   {
+    "zone": "res",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "第2层：无视目标"
+   }
+  ]
+ },
+ {
+  "name": "大海的馈赠",
+  "type": "音感仪",
+  "star": 4,
+  "white": 462.0,
+  "sub": {
+   "k": "攻击力",
+   "v": 0.182
+  },
+  "reso": [
+   {
+    "zone": "elem",
+    "key": "衍射",
+    "raw": "6%/7%/8%/9%/10%",
+    "vals": [
+     0.06,
+     0.07,
+     0.08,
+     0.09,
+     0.1
+    ],
+    "trig": "",
+    "dur": 6,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "对带有光噪效应的敌人造成伤害时获得效果：自身衍射伤害提升"
+   }
+  ]
+ },
+ {
+  "name": "虚饰的华尔兹",
+  "type": "音感仪",
+  "star": 4,
+  "white": 462.0,
+  "sub": {
+   "k": "攻击力",
+   "v": 0.182
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "4%/5%/6%/7%/8%",
+    "vals": [
+     0.04,
+     0.05,
+     0.06,
+     0.07,
+     0.08
+    ],
+    "trig": "",
+    "dur": 10,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "自身攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "叙别的罗曼史",
+  "type": "佩枪",
+  "star": 4,
+  "white": 462.0,
+  "sub": {
+   "k": "攻击力",
+   "v": 0.182
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "4%/5%/6%/7%/8%",
+    "vals": [
+     0.04,
+     0.05,
+     0.06,
+     0.07,
+     0.08
+    ],
+    "trig": "",
+    "dur": 10,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "自身攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "酩酊的英雄志",
+  "type": "臂铠",
+  "star": 4,
+  "white": 462.0,
+  "sub": {
+   "k": "攻击力",
+   "v": 0.182
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "4%/5%/6%/7%/8%",
+    "vals": [
+     0.04,
+     0.05,
+     0.06,
+     0.07,
+     0.08
+    ],
+    "trig": "",
+    "dur": 10,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "自身攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "容赦的沉思录",
+  "type": "长刃",
+  "star": 4,
+  "white": 462.0,
+  "sub": {
+   "k": "攻击力",
+   "v": 0.182
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "4%/5%/6%/7%/8%",
+    "vals": [
+     0.04,
+     0.05,
+     0.06,
+     0.07,
+     0.08
+    ],
+    "trig": "",
+    "dur": 10,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "自身攻击提升"
+   }
+  ]
+ },
+ {
+  "name": "心之锚",
+  "type": "迅刀",
+  "star": 4,
+  "white": 462.0,
+  "sub": {
+   "k": "攻击力",
+   "v": 0.182
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "2%/2.5%/3%/3.5%/4%",
+    "vals": [
+     0.02,
+     0.025,
+     0.03,
+     0.035,
+     0.04
+    ],
+    "trig": "",
+    "dur": 3,
+    "layers": 10,
+    "scope": "self",
+    "cond": true,
+    "head": "凶猛：每1层使自身攻击提升"
+   },
+   {
+    "zone": "crit",
+    "key": null,
+    "raw": "6%/7.5%/9%/10.5%/12%",
+    "vals": [
+     0.06,
+     0.075,
+     0.09,
+     0.105,
+     0.12
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "自身暴击提升"
+   }
+  ]
+ },
+ {
+  "name": "千般渡",
+  "type": "长刃",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "生命",
+   "v": 0.722
+  },
+  "reso": [
+   {
+    "zone": "elem",
+    "key": "ALL",
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": 7,
+    "layers": 6,
+    "scope": "self",
+    "cond": true,
+    "head": "全属性伤害加成提升"
+   },
+   {
+    "zone": "cdm",
+    "key": null,
+    "raw": "4%/5%/6%/7%/8%",
+    "vals": [
+     0.04,
+     0.05,
+     0.06,
+     0.07,
+     0.08
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "承天：暴击伤害提升"
+   },
+   {
+    "zone": "crit",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": 2,
+    "scope": "self",
+    "cond": true,
+    "head": "重击伤害的暴击提升"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "15%/17.5%/20%/22.5%/25%",
+    "vals": [
+     0.15,
+     0.175,
+     0.2,
+     0.225,
+     0.25
+    ],
+    "trig": "重击",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "重击伤害无视目标"
+   }
+  ]
+ },
+ {
+  "name": "宙算仪轨",
+  "type": "长刃",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "共鸣效率",
+   "v": 0.77
+  },
+  "reso": [
+   {
+    "zone": "def",
+    "key": null,
+    "raw": "16%/20%/24%/28%/32%",
+    "vals": [
+     0.16,
+     0.2,
+     0.24,
+     0.28,
+     0.32
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "防御提升"
+   },
+   {
+    "zone": "cdm",
+    "key": null,
+    "raw": "20%/25%/30%/35%/40%",
+    "vals": [
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4
+    ],
+    "trig": "治疗",
+    "dur": 4,
+    "layers": null,
+    "scope": "team",
+    "cond": true,
+    "head": "使附近队伍中所有角色的暴击伤害提升"
+   }
+  ]
+ },
+ {
+  "name": "不屈命定之冠",
+  "type": "迅刀",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "生命",
+   "v": 0.722
+  },
+  "reso": [
+   {
+    "zone": "hp",
+    "key": null,
+    "raw": "12%/15%/18%/21%/24%",
+    "vals": [
+     0.12,
+     0.15,
+     0.18,
+     0.21,
+     0.24
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "生命提升"
+   },
+   {
+    "zone": "defIgnore",
+    "key": null,
+    "raw": "8%/10%/12%/14%/16%",
+    "vals": [
+     0.08,
+     0.1,
+     0.12,
+     0.14,
+     0.16
+    ],
+    "trig": "变奏技能或普攻",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "自身造成伤害无视目标"
+   },
+   {
+    "zone": "deep",
+    "key": null,
+    "raw": "20%/25%/30%/35%/40%",
+    "vals": [
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "对目标造成的伤害加深"
+   }
+  ]
+ },
+ {
+  "name": "翼锋",
+  "type": "迅刀",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.20199999999999999
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "7.2%/11.1%/15.1%/19%/23%",
+    "vals": [
+     0.07200000000000001,
+     0.111,
+     0.151,
+     0.19,
+     0.23
+    ],
+    "trig": "共鸣解放",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣解放",
+    "raw": "10.8%/16.7%/22.6%/28.6%/34.5%",
+    "vals": [
+     0.10800000000000001,
+     0.16699999999999998,
+     0.226,
+     0.28600000000000003,
+     0.345
+    ],
+    "trig": "",
+    "dur": 15,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "共鸣解放伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "曜光",
+  "type": "音感仪",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.405
+  },
+  "reso": [
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "9%/13.9%/18.9%/23.8%/28.8%",
+    "vals": [
+     0.09,
+     0.139,
+     0.18899999999999997,
+     0.23800000000000002,
+     0.28800000000000003
+    ],
+    "trig": "共鸣技能",
+    "dur": 10,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "攻击和普攻伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "凌空",
+  "type": "臂铠",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.405
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "7.2%/11.1%/15.1%/19%/23%",
+    "vals": [
+     0.07200000000000001,
+     0.111,
+     0.151,
+     0.19,
+     0.23
+    ],
+    "trig": "共鸣解放",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "共鸣解放",
+    "raw": "10.8%/16.7%/22.6%/28.6%/34.5%",
+    "vals": [
+     0.10800000000000001,
+     0.16699999999999998,
+     0.226,
+     0.28600000000000003,
+     0.345
+    ],
+    "trig": "",
+    "dur": 15,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "共鸣解放伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "阳焰",
+  "type": "佩枪",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "暴击率",
+   "v": 0.20199999999999999
+  },
+  "reso": [
+   {
+    "zone": "skill",
+    "key": "重击",
+    "raw": "2.2%/3.4%/4.7%/5.9%/7.2%",
+    "vals": [
+     0.022000000000000002,
+     0.034,
+     0.047,
+     0.059000000000000004,
+     0.07200000000000001
+    ],
+    "trig": "",
+    "dur": 7,
+    "layers": 4,
+    "scope": "self",
+    "cond": true,
+    "head": "攻击和重击伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "金穹",
+  "type": "长刃",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "暴击伤害",
+   "v": 0.405
+  },
+  "reso": [
+   {
+    "zone": "atk",
+    "key": null,
+    "raw": "7.2%/11.1%/15.1%/19%/23%",
+    "vals": [
+     0.07200000000000001,
+     0.111,
+     0.151,
+     0.19,
+     0.23
+    ],
+    "trig": "共鸣解放",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "攻击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "重击",
+    "raw": "10.8%/16.7%/22.6%/28.6%/34.5%",
+    "vals": [
+     0.10800000000000001,
+     0.16699999999999998,
+     0.226,
+     0.28600000000000003,
+     0.345
+    ],
+    "trig": "",
+    "dur": 15,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "重击伤害加成提升"
+   }
+  ]
+ },
+ {
+  "name": "不灭航路",
+  "type": "迅刀",
+  "star": 4,
+  "white": 412.0,
+  "sub": {
+   "k": "共鸣效率",
+   "v": 0.77
+  },
+  "reso": [
+   {
+    "zone": "crit",
+    "key": null,
+    "raw": "8%/10%/12%/14%/16%",
+    "vals": [
+     0.08,
+     0.1,
+     0.12,
+     0.14,
+     0.16
+    ],
+    "trig": "",
+    "dur": null,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "暴击提升"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "共鸣解放",
+    "dur": 10,
+    "layers": null,
+    "scope": "self",
+    "cond": true,
+    "head": "普攻伤害加成提高"
+   },
+   {
+    "zone": "skill",
+    "key": "普攻",
+    "raw": "24%/30%/36%/42%/48%",
+    "vals": [
+     0.24,
+     0.3,
+     0.36,
+     0.42,
+     0.48
+    ],
+    "trig": "",
+    "dur": 4,
+    "layers": null,
+    "scope": "self",
+    "cond": false,
+    "head": "普攻伤害加成提升"
+   }
+  ]
+ }
+]

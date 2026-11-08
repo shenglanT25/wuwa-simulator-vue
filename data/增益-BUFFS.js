@@ -1,0 +1,592 @@
+// 增益数据 BUFFS（P2c：从 鸣潮伤害模拟器.html 搬出，纯数据，无逻辑）
+// 字段说明见 重构设计\02-数据契约.md 第 2 节
+window.DATA_BUFFS = [
+  // —— 赞妮自身 ——
+  { id:"zan_bp",  chr:"zan", skill:"任意",   dur:999, zone:"atk",  value:0.12, name:"赞妮突破·攻击+12%", who:"赞妮" },
+  { id:"zan_bc",  chr:"zan", skill:"任意",   dur:999, zone:"crit", value:0.08, name:"赞妮突破·暴击+8%", who:"赞妮" },
+  { id:"zan_dmg", chr:"zan", chain:1, skills:["e11", "e12"], forChr:["zan"], dur:14, zone:"elem", value:0.50, name:"赞妮1链·衍射+50%(集中压制/破袭反击后14s)", who:"赞妮" },
+  { id:"zan_deep",chr:"zan", skills:["e11"], dur:14, zone:"gndeep",value:0.20, name:"赞妮斩棘·光噪加深20%(仅光噪效应,集中压制后14s)", who:"赞妮" },
+  { id:"zan_aa",  chr:"zan", chain:2, skill:"任意", forChr:["zan"], dur:999, zone:"crit", value:0.20, name:"赞妮2链·暴击+20%", who:"赞妮" },
+  { id:"zan_atk", chr:"zan", chain:4, skill:"变1",     dur:30,  zone:"atk",  value:0.20, team:true, name:"赞妮4链·全队攻击+20%(变奏后30s)", who:"赞妮" },
+  // —— 赞妮倍率类共鸣链（按角色档案）——
+  { id:"zan_c2_mult", chr:"zan", chain:2, skills:["e11","e12"], onlySkills:["e11","e12"], dur:999, zone:"mult", value:0.80, name:"赞妮2链·集中压制/破袭反击倍率+80%", who:"赞妮" },
+  { id:"zan_c5_mult", chr:"zan", chain:5, skill:"r01", onlySkills:["r01"], dur:999, zone:"mult", value:1.20, name:"赞妮5链·重燃(解放第一段)倍率+120%（乘算 → 318.52×2.2=700.74）", who:"赞妮" },
+  { id:"zan_c6",  chr:"zan", chain:6, skill:"z11", onlySkills:["z11", "z12", "z13", "z15"], dur:999, zone:"mult", value:0.40, name:"赞妮6链·重斩四技能倍率+40%", who:"赞妮" },
+  // —— 菲比（辅助·告解）——
+  { id:"fei_res", chr:"fei", skill:"延1",     dur:30,  zone:"res",  value:-0.10,team:true,name:"菲比告解延奏·衍射抗-10%(30s)", who:"菲比" },
+  { id:"fei_deep",chr:"fei", skill:"延1",     dur:30,  zone:"gndeep",value:1.00, team:true,name:"菲比告解延奏·光噪加深100%(仅光噪效应,30s)", who:"菲比" },
+  { id:"fei_elem",chr:"fei", chain:5, skill:"变1",     dur:15,  zone:"elem", value:0.12, name:"菲比5链·衍射+12%(变奏后15s)", who:"菲比" },
+  // —— 守岸人 ——
+  { id:"shou_crit",chr:"shou",skills:["r01", "延1"], dur:30, zone:"crit", value:0.125,team:true,name:"守岸人星域·全队暴击+12.5%(R/延奏后30s)", who:"守岸人" },
+  { id:"shou_cdm", chr:"shou",skills:["r01", "延1"], dur:30, zone:"cdm", value:0.25, team:true,name:"守岸人星域·全队爆伤+25%(R/延奏后30s)", who:"守岸人" },
+  { id:"shou_deep",chr:"shou",skill:"延1",    dur:30,  zone:"deep", value:0.15, team:true,name:"守岸人延奏·全队全伤加深15%(30s)", who:"守岸人" },
+  // —— 菲比共鸣链（对齐 Excel 3号位链数加成：2链加深+120%、4链减抗+10%）——
+  { id:"fei_c2_deep", chr:"fei", chain:2, skill:"延1", dur:30, zone:"gndeep", value:1.20, team:true, name:"菲比2链·光噪效应伤害加深额外+120%(30s)", who:"菲比" },
+  { id:"fei_c4_res",  chr:"fei", chain:4, skills:["a01", "a02", "a03", "a11", "a12", "a13", "a14", "s1", "s2", "z01"], dur:30, zone:"res", value:-0.10, name:"菲比4链·普攻/闪避命中衍射抗-10%(30s)", who:"菲比" },
+  { id:"fei_c6_atk",  chr:"fei", chain:6, skill:"e01", dur:20, zone:"atk", value:0.10, name:"菲比6链·召唤镜之环时攻击+10%(20s)", who:"菲比" },
+  // —— 套装 / 天赋 / 队友加成（逐条对齐 Excel《赞菲守（赞）》第4~19行来源表）——
+  { id:"zan_talent_elem", chr:"zan",  skill:"任意", dur:999, zone:"elem",  value:0.12,  name:"赞妮天赋重击页·衍射+12%(常驻)", who:"赞妮" },
+  { id:"zan_set5_elem",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"elem", value:0.15, name:"此间永驻之光5件套·衍射+15%(附加光噪后15s)", who:"赞妮"},
+  { id:"zan_set5_crit",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(附加光噪后15s)", who:"赞妮"},
+  { id:"shou_echo_atk",   chr:"shou", skill:"任意", dur:999, zone:"atk",   value:0.10, team:true, name:"守岸人声骸·全队攻击+10%(常驻)", who:"守岸人" },
+  { id:"shou_c2_atk",     chr:"shou", chain:2, skills:["r01", "延1"], dur:30, zone:"atk", value:0.40, team:true, name:"守岸人2链·星域内全队攻击+40%", who:"守岸人" },
+  // v356 去双算：隐世回光 p5 / 星序协响「治疗时」由 ①sd.heal 动态 set_yin_atk_*（全治疗技能）
+  // 与 ②weaponResoBuffs() 的 wp:shou:0 统一产生；这两条静态副本会各多算一次，已删除。
+  { id:"shou_edeep",      chr:"shou", skill:"任意", dur:999, zone:"elemdeep", value:0.15, name:"守岸人天赋·衍射加深15%(常驻)", who:"守岸人" },
+  { id:"fei_echo_elem",   chr:"fei",  skill:"任意", dur:999, zone:"elem",  value:0.10,  name:"菲比声骸·衍射+10%(常驻)", who:"菲比" },
+  { id:"fei_set_atk",     chr:"fei",  fromSet:"qingyun", skill:"延1",   dur:15,  zone:"atk",   value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"菲比", scope:"onfield"},
+  // v356 去双算：和光回唱「延奏后光噪加深」由 weaponResoBuffs() 的 wp:fei:1 产生，静态副本已删。
+  // —— 椿（湮灭主C，固有技能 + 套装 + 武器）——
+  { id:"chun_t_elem",  chr:"chun", skill:"任意", dur:999, zone:"elem",  value:0.15, name:"椿固有·温床 湮灭+15%(常驻)", who:"椿" },
+  { id:"chun_t_skill", chr:"chun", skill:"任意", dur:999, zone:"skill", type:"普攻", value:0.15, name:"椿固有·侵占 普攻+15%(常驻)", who:"椿" },
+  { id:"chun_set5",    chr:"chun", fromSet:"chenri", skills:["a01", "a02", "a03", "a04", "a05", "z1", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a31"], dur:15, zone:"elem", value:0.30, name:"沉日劫明5件套·湮灭+30%(普攻/重击后15s)", who:"椿"},
+  // v356 去双算：裁春「普攻+10%/层×3 + 顶层普攻+40%」由 weaponResoBuffs() 生成，静态 70% 副本已删。
+  // —— 椿共鸣链（对齐 Excel 主C链数加成：1链爆伤+28%、3链攻击+58%、4链普攻+25%）——
+  { id:"chun_c1_cdm", chr:"chun", chain:1, skill:"变1", dur:18, zone:"cdm", value:0.28, name:"椿1链·变奏后暴击伤害+28%(18s)", who:"椿" },
+  { id:"chun_c3_atk", chr:"chun", chain:3, skill:"任意", dur:999, zone:"atk", value:0.58, name:"椿3链·含苞状态攻击+58%", who:"椿" },
+  { id:"chun_c4_skl", chr:"chun", chain:4, skill:"变1", dur:30, zone:"skill", type:"普攻", value:0.25, team:true, name:"椿4链·变奏后全队普攻伤害+25%(30s)", who:"椿" },
+  { id:"chun_c2_mult",chr:"chun", chain:2, skill:"a31", onlySkills:["a31"], dur:999, zone:"mult", value:1.20, name:"椿2链·一日花倍率+120%（乘算 → 1262.45×2.2=2777.39）", who:"椿" },
+  { id:"chun_c5_mult",chr:"chun", chain:5, skill:"变1", onlySkills:["变1"], dur:999, zone:"mult", value:3.03, name:"椿5链·变奏倍率+303%（乘算 → 198.81×4.03=801.24）", who:"椿" },
+  { id:"chun_c6_mult",chr:"chun", chain:6, skill:"a01", onlySkills:["a01", "a02", "a03", "a04", "a05", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28"], dur:999, zone:"mult", value:1.50, name:"椿6链·酣梦倍率额外+150%", who:"椿" },
+  // —— 洛可可（湮灭副C：全队固定攻击 + 延奏加深）——
+  { id:"lok_q_atkfix", chr:"lok",  skill:"r1", dur:30, zone:"fixAtk", value:200, team:true, name:"洛可可解放·全队+200固定攻击(30s)", who:"洛可可" },
+  { id:"lok_yy_deep",  chr:"lok",  skill:"延1", dur:14, zone:"deep",  value:0.20, name:"洛可可延奏·湮灭加深20%(14s)", who:"洛可可" , scope:"onfield"},
+  { id:"lok_yy_skdeep",chr:"lok",  skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, name:"洛可可延奏·普攻加深25%(14s)", who:"洛可可" , scope:"onfield"},
+  { id:"lok_set_atk",  chr:"lok",  fromSet:"qingyun", skill:"延1", dur:15, zone:"atk",   value:0.225, name:"轻云出月5件套·延奏后主C攻击+22.5%(15s)", who:"洛可可" , scope:"onfield"},
+  { id:"lok_c2_elem",  chr:"lok",  chain:2, skills:["z11", "z12", "z13"], dur:30, zone:"elem", value:0.40, team:true, name:"洛可可2链·全队湮灭伤害加成+40%(30s)", who:"洛可可"},
+  // —— 今汐（衍射主C·共鸣技能）——
+  { id:"jin_t_elem",  chr:"jin", skill:"任意", dur:999, zone:"elem",  value:0.20, name:"今汐固有·沐光 衍射+20%(常驻)", who:"今汐" },
+  { id:"jin_c1_skl",  chr:"jin", chain:1, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"skill", type:"共鸣技能", value:0.80, name:"今汐1链·惊蛰4层使惊龙破空伤害+80%", who:"今汐" },
+  { id:"jin_c3_atk",  chr:"jin", chain:3, skill:"变1", dur:20, zone:"atk", value:0.50, name:"今汐3链·变奏后攻击+50%(20s)", who:"今汐" },
+  { id:"jin_c4_dmg",  chr:"jin", chain:4, skill:"e41", dur:20, zone:"dmg", value:0.20, team:true, name:"今汐4链·惊龙破空后全队全伤害+20%(20s)", who:"今汐" },
+  { id:"jin_c5_mult", chr:"jin", chain:5, skill:"e41", onlySkills:["e41"], dur:999, zone:"mult", value:1.20, name:"今汐5链·惊龙破空/炳星倍率+120%（乘算）", who:"今汐" },
+  { id:"jin_c6_skl",  chr:"jin", chain:6, skill:"e41", onlySkills:["e41"], dur:999, zone:"skill", type:"共鸣技能", value:0.45, name:"今汐6链·惊龙破空伤害+45%", who:"今汐" },
+  { id:"jin_bp_atk",  chr:"jin", skill:"任意", dur:999, zone:"atk",  value:0.12, name:"今汐突破·攻击+12%(常驻)", who:"今汐" },
+  { id:"jin_bp_crit", chr:"jin", skill:"任意", dur:999, zone:"crit", value:0.08, name:"今汐突破·暴击+8%(常驻)", who:"今汐" },
+  { id:"jin_set5",    chr:"jin", fromSet:"fuxing", skill:"变1", dur:15, zone:"elem", value:0.30, team:true, name:"浮星祛暗5件套·变奏登场衍射+30%(15s)", who:"今汐" },
+  // —— 漂泊者-衍射 6链·长路归鸣 ——
+  { id:"lum_c1_crit", chr:"漂泊者-衍射", chain:1, skills:["e11","e12"], dur:7, zone:"crit", value:0.15, name:"光主1链·始源纪行·暴击+15%(7s)", who:"漂泊者-衍射" },
+  { id:"lum_c6_res", chr:"漂泊者-衍射", chain:6, skills:["e11","e12"], dur:20, zone:"res", value:-0.10, team:true, name:"光主6链·长路归鸣·衍射抗-10%(20s)", who:"漂泊者-衍射" },
+  // —— v311：光主6链 ——
+
+  // —— 守岸人（共用，见上方 shou_* 条目）——
+  // —— 折枝（副C2·协同辅助）——
+  { id:"zhe_set_atk", chr:"zhe", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, name:"轻云出月5件套·延奏后主C攻击+22.5%(15s)", who:"折枝" , scope:"onfield"},
+  { id:"zhe_yy_skdeep", chr:"zhe", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.25, name:"折枝延奏·主C共鸣技能伤害加深+25%(14s)", who:"折枝" , scope:"onfield"},
+  { id:"zhe_c4_atk",  chr:"zhe", chain:4, skill:"r1", dur:30, zone:"atk", value:0.20, team:true, name:"折枝4链·虚实境趣后全队攻击+20%(30s)", who:"折枝" },
+  { id:"zhe_c6_atk",  chr:"zhe", chain:6, skill:"变1", dur:20, zone:"atk", value:0.20, team:true, name:"折枝6链·变奏后全队攻击+20%(20s)", who:"折枝" },
+  // ============================================================
+  //  效应触发型套装（chr:"*" = 装备该套装的任意角色；靠 fromSet 过滤）
+  // ============================================================
+  // 此间永驻之光（光噪）
+  { id:"cjyd_p2", chr:"*", fromSet:"cjyd", skill:"任意", dur:999, zone:"elem", value:0.10, name:"此间永驻之光2件套·衍射+10%", who:"套装" },
+  { id:"cjyd_p5a", chr:"*", fromSet:"cjyd", onEffect:"光噪效应", dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
+  { id:"cjyd_p5b", chr:"*", fromSet:"cjyd", onEffect:"光噪效应", dur:15, zone:"elem", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
+  // 长路启航之星（聚爆/震谐）
+  // v356：2 件套的属性+10% 由 echoBonus() 按「装备者属性」统一加，这里不再重复挂（原来会双算）
+  { id:"clqz_p5a", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },
+  { id:"clqz_p5b", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"elem", value:0.20, name:"长路启航之星5件套·热熔+20%(8s)", who:"套装" },
+  { id:"clqz_p5c", chr:"*", fromSet:"clqz", onEffect:"震谐·偏移", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(震谐·偏移8s)", who:"套装" },
+  // 雪落无声之愿（霜渐）
+  { id:"xlls_p5a", chr:"*", fromSet:"xlls", onEffect:"霜渐效应", dur:15, zone:"elem", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  { id:"xlls_p5b", chr:"*", fromSet:"xlls", onEffect:"霜渐效应", dur:15, zone:"crit", value:0.25, name:"雪落无声之愿5件套·【落雪】暴击+25%", who:"套装" },
+  { id:"xlls_p5c", chr:"*", fromSet:"xlls", skill:"延1", dur:15, zone:"elem", value:0.25, name:"雪落无声之愿5件套·延奏后下一位登场冷凝+25%", who:"套装", scope:"onfield" },
+  // 命理崩毁之弦（虚湮，3件套）
+  { id:"mlhy_p3a", chr:"*", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
+  { id:"mlhy_p3b", chr:"*", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
+  // 羽落空尘之歌（虚湮/霜渐）
+  { id:"ylhc_p2", chr:"*", fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },
+  { id:"ylhc_p5a", chr:"*", fromSet:"ylhc", onEffect:"虚湮效应", dur:15, zone:"crit", value:0.20, name:"羽落空尘之歌5件套·【玄翎之羽】暴击+20%(15s)", who:"套装" },
+  { id:"ylhc_p5b", chr:"*", fromSet:"ylhc", onEffect:"虚湮效应", dur:15, zone:"skilldeep", type:"重击", value:0.35, name:"羽落空尘之歌5件套·【玄翎之羽】重击+35%(15s)", who:"套装" },
+  { id:"ylhc_p5c", chr:"*", fromSet:"ylhc", onEffect:"霜渐效应", dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", who:"套装", scope:"team" },
+  // 流云逝尽之空（风蚀）
+  { id:"lyjs_p5a", chr:"*", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", who:"套装", scope:"team" },
+  { id:"lyjs_p5b", chr:"*", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
+  // 衔梦照世之心（电磁/同奏）
+  { id:"xmzs_p5a", chr:"*", fromSet:"xmzs", onEffect:"电磁效应", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  { id:"xmzs_p5b", chr:"*", fromSet:"xmzs", onEffect:"电磁效应", dur:30, zone:"elem", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装", scope:"team" },
+  // 镜影流电之瞬（电磁）
+  { id:"jyld_p5a", chr:"*", fromSet:"jyld", onEffect:"电磁效应", dur:15, zone:"elem", value:0.15, name:"镜影流电之瞬5件套·自身导电+15%(15s)", who:"套装" },
+  { id:"jyld_p5b", chr:"*", fromSet:"jyld", skill:"延1", dur:15, zone:"elem", value:0.15, name:"镜影流电之瞬5件套·延奏后下一位登场导电+15%", who:"套装", scope:"onfield" },
+  // 斑驳粉饰之沫（聚爆）
+  { id:"bbfs_p5a", chr:"*", fromSet:"bbfs", onEffect:"聚爆效应", dur:15, zone:"elem", value:0.10, name:"斑驳粉饰之沫5件套·自身热熔+10%(15s)", who:"套装" },
+  { id:"bbfs_p5b", chr:"*", fromSet:"bbfs", skill:"延1", dur:15, zone:"elem", value:0.25, name:"斑驳粉饰之沫5件套·延奏后下一位登场热熔+25%", who:"套装", scope:"onfield" },
+  // —— 清宵/达妮娅/莫宁 突破加成（此前漏加）——
+  { id:"qing_bp",  chr:"qing", skill:"任意", dur:999, zone:"atk", value:0.12, name:"清宵突破·攻击+12%(常驻)", who:"清宵" },
+  { id:"qing_bc",  chr:"qing", skill:"任意", dur:999, zone:"cdm", value:0.16, name:"清宵突破·爆伤+16%(常驻)", who:"清宵" },
+  { id:"da_bp",    chr:"da",   skill:"任意", dur:999, zone:"atk", value:0.12, name:"达妮娅突破·攻击+12%(常驻)", who:"达妮娅" },
+  { id:"da_bc",    chr:"da",   skill:"任意", dur:999, zone:"crit", value:0.08, name:"达妮娅突破·暴击+8%(常驻)", who:"达妮娅" },
+  // —— 清宵 4C 天傀劫煞首位触发（附加集谐偏移后气动+10%，15s）——
+  { id:"qing_4c_trig", chr:"qing", onEffect:"集谐·偏移", dur:15, zone:"elem", value:0.10,
+    name:"天傀劫煞首位触发·气动+10%(附加集谐偏移后15s)", who:"清宵" },
+  // —— 清宵（气动·集谐主C）——
+  { id:"qing_set5",   chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", dur:15, zone:"elem", value:0.30, name:"清邪荡煞之心5件套·气动+30%(集谐偏移后15s)", who:"清宵" },
+  { id:"qing_set5c",  chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", dur:15, zone:"cdm",  value:0.20, name:"清邪荡煞之心5件套·爆伤+20%(集谐偏移后15s)", who:"清宵" },
+  { id:"qing_lock",   chr:"qing", skill:"a01", dur:15, zone:"deep", value:0.65, team:true, name:"心识锁定15层·伤害加深+65%(队友集谐干涉)", who:"清宵" },
+  // v356 去双算：云琅「附加效应后气动+56%(2s)」由 weaponResoBuffs() 的 wp:qing:0 产生，
+  //            「无视防御10%」由 wp:qing:top:def 产生；静态常驻副本（qing_wp/qing_wpdef）已删。
+  // —— 达妮娅（集谐核心副C）——
+  // 剪心辑梦之影5件套（官方）：添加【震谐·偏移】或【集谐·偏移】时，队伍中角色谐度破坏增幅+20点(30s)
+  //   ⚠️「谐度破坏增幅」不是伤害加成 -> 不计入伤害（以官方为准，已从伤害 buff 中剔除）
+  // { id:"da_set_atk", chr:"da", fromSet:"jianxin", skill:"变1", dur:20, zone:"atk", value:0.20, name:"剪心辑梦之影5件套·谐度破坏增幅+20点(30s)", who:"达妮娅" },
+  { id:"da_echo_atk", chr:"da", skill:"任意", dur:999, zone:"atk", value:0.10, name:"剪心辑梦之影2件套·攻击+10%(常驻)", who:"达妮娅" },
+  // ══════ 第 4 批：陆·赫斯 / 爱弥斯 ══════
+  { id:"lh_c1_skl",  chr:"陆·赫斯", chain:1, skill:"任意", dur:999, zone:"skill", type:"普攻", value:1.50, name:"陆·赫斯1链·空中攻击伤害加成提升150%", who:"陆·赫斯" },
+  { id:"lh_c2_mult", chr:"陆·赫斯", chain:2, skill:"s1", onlySkills:["r1"], dur:999, zone:"mult", value:0.60, name:"陆·赫斯2链·共鸣解放于永冻中释义倍率+60%", who:"陆·赫斯" },
+  { id:"lh_c3_mult", chr:"陆·赫斯", chain:3, skill:"s1", onlySkills:["e11","e21","e31","空11","a21"], dur:999, zone:"mult", value:1.36, name:"陆·赫斯3链·斩杀日冕系/判决大地裂响/日髓阵列倍率+136%", who:"陆·赫斯" },
+  { id:"lh_c4_dmg",  chr:"陆·赫斯", chain:4, skill:"谐1", onlySkills:["谐1"], dur:20, zone:"dmg", value:0.20, name:"陆·赫斯4链·造成谐度破坏后全队伤害+20%(20s)", who:"陆·赫斯", scope:"team" },
+  { id:"lh_c5_skl",  chr:"陆·赫斯", chain:5, skill:"s1", onlySkills:["变1","延1"], dur:999, zone:"skill", value:0.80, name:"陆·赫斯5链·变奏注入黎明以前/延奏致濒死以答伤害加成+80%", who:"陆·赫斯" },
+  { id:"lh_c5_mult", chr:"陆·赫斯", chain:5, skill:"s1", onlySkills:["e01"], dur:999, zone:"mult", value:0.50, name:"陆·赫斯5链·共鸣技能流金回潮倍率+50%", who:"陆·赫斯" },
+  { id:"lh_c6_vuln", chr:"陆·赫斯", chain:6, skill:"谐1", onlySkills:["e11","e21","e31","a21","空11"], dur:25, zone:"vuln", value:0.30, name:"陆·赫斯6链·造成谐度破坏后目标受斩杀日冕系伤害+30%(25s)", who:"陆·赫斯" },
+  { id:"lh_c6_dmg",  chr:"陆·赫斯", chain:6, skill:"s1", onlySkills:["r1"], dur:999, zone:"dmg", value:1.20, name:"陆·赫斯6链·3层终局之释义使于永冻中释义伤害加成+120%", who:"陆·赫斯" },
+  // 爱弥斯
+  { id:"ams_c1_cdm", chr:"爱弥斯", chain:1, skill:"任意", onlySkills:["z01","z02","z11","z12"], dur:999, zone:"cdm", value:3.00, name:"爱弥斯1链·即刻响应下重击·爱弥斯/机兵爆伤+300%", who:"爱弥斯" },
+  { id:"ams_c2_mult",chr:"爱弥斯", chain:2, skill:"任意", onlySkills:["e01","e11"], dur:999, zone:"mult", value:1.00, name:"爱弥斯2链·光翼共奏·登台/降临倍率+100%", who:"爱弥斯" },
+  { id:"ams_c3_mult",chr:"爱弥斯", chain:3, skill:"任意", onlySkills:["r31"], dur:999, zone:"mult", value:1.00, name:"爱弥斯3链·星辉破界而来·终结倍率+100%", who:"爱弥斯" },
+  { id:"ams_c3_m2",  chr:"爱弥斯", chain:3, skill:"任意", onlySkills:["r21"], dur:999, zone:"mult", value:0.40, name:"爱弥斯3链·星辉破界而来·过载倍率+40%", who:"爱弥斯" },
+  { id:"ams_c4_elem",chr:"爱弥斯", chain:4, skill:"变01", dur:30, zone:"elem", value:0.20, name:"爱弥斯4链·变奏/合击/光翼后全队全属性+20%(30s)", who:"爱弥斯", scope:"team" },
+  { id:"ams_c6_vuln",chr:"爱弥斯", chain:6, skill:"任意", type:"共鸣解放", dur:999, zone:"vuln", value:0.40, name:"爱弥斯6链·目标受到其共鸣解放伤害提升40%", who:"爱弥斯" },
+  // ══════ 珂莱塔（技能 id 已查实）══════
+  { id:"kl_c1_crit", chr:"珂莱塔", chain:1, skill:"任意", dur:999, needFlag:true, zone:"crit", value:0.125, name:"珂莱塔1链·对解离目标暴击+12.5%(勾选满足)", who:"珂莱塔" },
+  { id:"kl_c2_mult", chr:"珂莱塔", chain:2, skill:"s1", onlySkills:["e22"], dur:999, zone:"mult", value:1.26, name:"珂莱塔2链·共鸣解放致死以终倍率+126%", who:"珂莱塔" },
+  { id:"kl_c3_mult", chr:"珂莱塔", chain:3, skill:"s1", onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.93, name:"珂莱塔3链·暴力美学/示我璀璨倍率+93%", who:"珂莱塔" },
+  { id:"kl_c4_skl",  chr:"珂莱塔", chain:4, skill:"z01", onlySkills:["z01","z11","z21"], dur:30, zone:"skill", type:"共鸣技能", value:0.25, name:"珂莱塔4链·重击后全队共鸣技能伤害加成+25%(30s)", who:"珂莱塔", scope:"team" },
+  { id:"kl_c5_mult", chr:"珂莱塔", chain:5, skill:"s1", onlySkills:["z21"], dur:999, zone:"mult", value:0.47, name:"珂莱塔5链·重击末路见行倍率+47%", who:"珂莱塔" },
+  { id:"kl_c6_mult", chr:"珂莱塔", chain:6, skill:"s1", onlySkills:["e31"], dur:999, zone:"mult", value:1.866, name:"珂莱塔6链·共鸣解放死兆倍率+186.6%", who:"珂莱塔" },
+  // ══════ 第 3 批：露西 / 丽贝卡 / 西格莉卡 ══════
+  // 露西1链：变奏后攻击+20%(14s)
+  { id:"lx_c1_atk",  chr:"露西", chain:1, skill:"变1", dur:14, zone:"atk", value:0.20, name:"露西1链·变奏·过时幻觉后攻击+20%(14s)", who:"露西" },
+  // 露西3链：覆写篡改倍率+50%/爆伤+100%；运动失能倍率+65%；数据崩解倍率+65%
+  { id:"lx_c3_mult", chr:"露西", chain:3, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"mult", value:0.50, name:"露西3链·覆写篡改倍率+50%", who:"露西" },
+  { id:"lx_c3_cdm",  chr:"露西", chain:3, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"cdm", value:1.00, name:"露西3链·覆写篡改暴击伤害+100%", who:"露西" },
+  // 露西4链：附加骇破偏移后 全队全属性+20%(20s)
+  { id:"lx_c4_elem", chr:"露西", chain:4, onEffect:"骇破·偏移", dur:20, zone:"elem", value:0.20, name:"露西4链·附加骇破偏移后全队全属性伤害+20%(20s)", who:"露西", scope:"team" },
+  // 露西6链：目标（有骇破偏移/干涉）受到重击伤害+40%、骇破伤害+60%
+  { id:"lx_c6_vulnZ",chr:"露西", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"露西6链·目标受到重击伤害提升40%", who:"露西" },
+  { id:"lx_c6_vulnH",chr:"露西", chain:6, skill:"任意", dur:999, zone:"vuln", value:0.60, name:"露西6链·目标受到骇破伤害提升60%", who:"露西" },
+  // 丽贝卡1链：猎手/铁胆系技能倍率+50%
+  { id:"lbk_c1_mult",chr:"丽贝卡", chain:1, skill:"任意", onlySkills:["a01","a02","a03","z01","z21","s01","s11","s12","s21","s31","s32","空01","空11","a11","a12","a13"], dur:999, zone:"mult", value:0.50, name:"丽贝卡1链·猎手/铁胆系技能倍率+50%", who:"丽贝卡" },
+  // 丽贝卡2链：全队全属性+20%(30s)；附加骇破偏移后全伤害加深15%(30s)
+  { id:"lbk_c2_elem",chr:"丽贝卡", chain:2, skill:"变01", dur:30, zone:"elem", value:0.20, name:"丽贝卡2链·变奏/解放后全队全属性+20%(30s)", who:"丽贝卡", scope:"team" },
+  { id:"lbk_c2_deep",chr:"丽贝卡", chain:2, onEffect:"骇破·偏移", dur:30, zone:"deep", value:0.15, name:"丽贝卡2链·附加骇破偏移后全伤害加深15%(30s)", who:"丽贝卡", scope:"team" },
+  // 丽贝卡3链：狂欢时间/大烟花 倍率+60%
+  // v356 去重：原 lbk_c3_mult 用 onlySkills ["r1","r2"]，但丽贝卡没有 r1/r2（实际是 r01/r02），
+  //            该条从未生效；保留下面的 reb_c3_mult（r01/r02）。
+  // 丽贝卡5链：附加骇破偏移后 自身普攻伤害加成+20%(8s)
+  { id:"lbk_c5_skl", chr:"丽贝卡", chain:5, onEffect:"骇破·偏移", dur:8, zone:"skill", type:"普攻", value:0.20, name:"丽贝卡5链·附加骇破偏移后普攻伤害加成+20%(8s)", who:"丽贝卡" },
+  // 丽贝卡：队伍附加【骇破·偏移】时 谐度破坏增幅 +30 点(30s)（非链，角色固有）
+  { id:"lbk_hb30",  chr:"丽贝卡", onEffect:"骇破·偏移", dur:30, zone:"harm", value:30, name:"丽贝卡·附加骇破偏移后谐度破坏增幅+30点(30s)", who:"丽贝卡" },
+  // 丽贝卡6链：普攻伤害加成数值+40%；重击期间额外900%导电伤害(普攻)
+  { id:"lbk_c6_skl", chr:"丽贝卡", chain:6, skill:"任意", dur:999, zone:"skill", type:"普攻", value:0.40, name:"丽贝卡6链·普攻伤害加成数值提升40%", who:"丽贝卡" },
+  // 西格莉卡1链：明悟/解读/大嘭嘭/日灵帮帮忙 倍率+70%
+  { id:"xg_c1_mult", chr:"西格莉卡", chain:1, skill:"任意", onlySkills:["a11","s21","q01","q11"], dur:999, zone:"mult", value:0.70, name:"西格莉卡1链·明悟/解读/大嘭嘭/日灵帮帮忙倍率+70%", who:"西格莉卡" },
+  // 西格莉卡2链：共鸣回路·我即语义倍率+120%
+  { id:"xg_c2_mult", chr:"西格莉卡", chain:2, skill:"任意", onlySkills:["e11"], dur:999, zone:"mult", value:1.20, name:"西格莉卡2链·共鸣回路·我即语义倍率+120%", who:"西格莉卡" },
+  // 西格莉卡4链：声骸技能后 全队攻击+20%(20s)
+  { id:"xg_c4_atk",  chr:"西格莉卡", chain:4, skill:"q", dur:20, zone:"atk", value:0.20, name:"西格莉卡4链·声骸技能后全队攻击+20%(20s)", who:"西格莉卡", scope:"team" },
+  // 西格莉卡5链：共鸣解放如那期望般 倍率+30%
+  { id:"xg_c5_mult", chr:"西格莉卡", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.30, name:"西格莉卡5链·共鸣解放如那期望般倍率+30%", who:"西格莉卡" },
+  // 西格莉卡6链：目标受其伤害+30%；符语系伤害加深15%×4层、无视防御7.5%×4层
+  { id:"xg_c6_vuln", chr:"西格莉卡", chain:6, skill:"任意", dur:999, zone:"vuln", value:0.30, name:"西格莉卡6链·目标受到西格莉卡的伤害提升30%", who:"西格莉卡" },
+  { id:"xg_c6_deep", chr:"西格莉卡", chain:6, skill:"任意", onlySkills:["e11","e21","e31"], dur:999, zone:"deep", value:0.60, name:"西格莉卡6链·4层天赋使符语系伤害加深60%", who:"西格莉卡" },
+  { id:"xg_c6_def",  chr:"西格莉卡", chain:6, skill:"任意", onlySkills:["e11","e21","e31"], dur:999, zone:"def", value:0.30, name:"西格莉卡6链·4层天赋使符语系无视30%防御", who:"西格莉卡" },
+  // ══════ 第 2 批：秧秧·玄翎 / 洛瑟菈 ══════
+  // 秧秧·玄翎2链：苍剑式/羽剑式/释羽风落/湮象风华 伤害+100%
+  { id:"yy_c2_dmg",  chr:"秧秧·玄翎", chain:2, skill:"任意", onlySkills:["z21","z31","空21","z41","z42","z43","z44","z45","z46"], dur:999, zone:"dmg", value:1.00, name:"秧秧·玄翎2链·苍剑式/羽剑式等伤害提升100%", who:"秧秧·玄翎" },
+  // 秧秧·玄翎3链：共鸣解放裁羽寂万音 伤害加深175%
+  { id:"yy_c3_deep", chr:"秧秧·玄翎", chain:3, skill:"任意", onlySkills:["z51"], dur:999, zone:"deep", value:1.75, name:"秧秧·玄翎3链·共鸣解放裁羽寂万音伤害加深175%", who:"秧秧·玄翎" },
+  // 秧秧·玄翎4链：变奏/共鸣技能后 全队攻击+20%(20s)
+  { id:"yy_c4_atk",  chr:"秧秧·玄翎", chain:4, skill:"e01", dur:20, zone:"atk", value:0.20, name:"秧秧·玄翎4链·技能后全队攻击+20%(20s)", who:"秧秧·玄翎", scope:"team" },
+  // 秧秧·玄翎6链：目标受到其重击伤害+40%
+  { id:"yy_c6_vuln", chr:"秧秧·玄翎", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"秧秧·玄翎6链·目标受到其重击伤害提升40%", who:"秧秧·玄翎" },
+  // 洛瑟菈1链：追光后暴击+20%(10s)
+  { id:"ls_c1_crit", chr:"洛瑟菈", chain:1, skill:"e21", onlySkills:["e21"], dur:10, zone:"crit", value:0.20, name:"洛瑟菈1链·施放追光后暴击+20%(10s)", who:"洛瑟菈" },
+  // 洛瑟菈2链：霜渐模态→目标受到霜渐效应伤害加深80%；声骸模态→声骸技能伤害加成+40%
+  { id:"ls_c2_gndeep",chr:"洛瑟菈", chain:2, skill:"任意", onlySkills:["a21"], dur:999, zone:"elemdeep", value:0.80, name:"洛瑟菈2链·霜渐模态下目标受霜渐效应伤害加深80%", who:"洛瑟菈" },
+  { id:"ls_c2_skl",  chr:"洛瑟菈", chain:2, skill:"任意", zone:"skill", type:"声骸", dur:999, value:0.40, name:"洛瑟菈2链·声骸模态下声骸技能伤害加成+40%", who:"洛瑟菈" },
+  // 洛瑟菈3链：断舍离倍率+100%
+  { id:"ls_c3_mult", chr:"洛瑟菈", chain:3, skill:"任意", onlySkills:["a41"], dur:999, zone:"mult", value:1.00, name:"洛瑟菈3链·断舍离伤害倍率提升100%", who:"洛瑟菈" },
+  // 洛瑟菈4链：遗忘后攻击+10%×3层(6s)
+  { id:"ls_c4_atk",  chr:"洛瑟菈", chain:4, skill:"a11", onlySkills:["a11"], dur:6, zone:"atk", value:0.30, name:"洛瑟菈4链·遗忘后攻击+10%×3层(6s)", who:"洛瑟菈" },
+  // 洛瑟菈5链：遗忘倍率+50%
+  { id:"ls_c5_mult", chr:"洛瑟菈", chain:5, skill:"任意", onlySkills:["a11"], dur:999, zone:"mult", value:0.50, name:"洛瑟菈5链·遗忘伤害倍率提升50%", who:"洛瑟菈" },
+  // 洛瑟菈6链：每层铭记使断舍离伤害+200%(至多600%)
+  { id:"ls_c6_dmg",  chr:"洛瑟菈", chain:6, skill:"任意", onlySkills:["a41"], dur:999, zone:"dmg", value:6.00, name:"洛瑟菈6链·3层铭记使断舍离伤害+600%", who:"洛瑟菈" },
+  // ══════ 第 1 批：景燃 / 绯雪（技能 id 已查实）══════
+  // 景燃1链：撞煞四技能倍率+80%
+  { id:"jr_c1_mult", chr:"景燃", chain:1, skill:"任意", onlySkills:["e01","e11","e21","e31"], dur:999, zone:"mult", value:0.80, name:"景燃1链·阴蚀骨/黄泉渡/阳焚身/往生送倍率+80%", who:"景燃" },
+  // 景燃2链：劫魄/踏罡倍率+46%；通幽后 4s 内二者伤害加深180%
+  { id:"jr_c2_mult", chr:"景燃", chain:2, skill:"任意", onlySkills:["z02","z12"], dur:999, zone:"mult", value:0.46, name:"景燃2链·重击·劫魄/踏罡倍率+46%", who:"景燃" },
+  { id:"jr_c2_deep", chr:"景燃", chain:2, skill:"s01", onlySkills:["z02","z12"], dur:4, zone:"deep", value:1.80, name:"景燃2链·通幽后劫魄/踏罡伤害加深180%(4s)", who:"景燃" },
+  // 景燃3链：阴阳交错 每1000生命上限+50攻击(上限2500)
+  { id:"jr_c3_fix",  chr:"景燃", chain:3, skill:"任意", dur:999, zone:"fixAtk", value:2500, name:"景燃3链·阴阳交错基于生命上限获得攻击(上限+2500固定)", who:"景燃" },
+  // 景燃4链：获护盾时全队全属性伤害+20%(30s)
+  { id:"jr_c4_elem", chr:"景燃", chain:4, skill:"任意", dur:30, requires:"shield", zone:"elem", value:0.20, name:"景燃4链·获护盾时全队全属性伤害+20%(30s)", who:"景燃", scope:"team" },
+  // 景燃6链：目标受到重击伤害+40%；魑魅魍魉倍率+80%
+  { id:"jr_c6_vuln", chr:"景燃", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"景燃6链·目标受到重击伤害提升40%", who:"景燃" },
+  { id:"jr_c6_mult", chr:"景燃", chain:6, skill:"任意", onlySkills:["z21"], dur:999, zone:"mult", value:0.80, name:"景燃6链·魑魅魍魉伤害倍率+80%", who:"景燃" },
+  // 绯雪1链：预求身系技能倍率+120%
+  { id:"bx_c1_mult", chr:"绯雪", chain:1, skill:"任意", onlySkills:["a11","a12","a13","a14","a15","z11","空11","空12","空13","s11"], dur:999, zone:"mult", value:1.20, name:"绯雪1链·预求身系技能倍率+120%", who:"绯雪" },
+  // 绯雪2链：普攻·居合倍率+125%
+  { id:"bx_c2_mult", chr:"绯雪", chain:2, skill:"任意", onlySkills:["a21"], dur:999, zone:"mult", value:1.25, name:"绯雪2链·普攻·居合倍率+125%", who:"绯雪" },
+  // 绯雪3链：寒簇常世身/枯霜预求身倍率+160%
+  { id:"bx_c3_mult", chr:"绯雪", chain:3, skill:"任意", onlySkills:["z01","z21"], dur:999, zone:"mult", value:1.60, name:"绯雪3链·重击·寒簇常世身/枯霜预求身倍率+160%", who:"绯雪" },
+  // 绯雪4链：技能后全队伤害+20%(30s)
+  { id:"bx_c4_dmg",  chr:"绯雪", chain:4, skills:["e01","e11","e21"], dur:30, zone:"dmg", value:0.20, name:"绯雪4链·技能后全队伤害+20%(30s)", who:"绯雪", scope:"team" },
+  // 绯雪5链：霜罚系技能倍率+80%
+  { id:"bx_c5_mult", chr:"绯雪", chain:5, skill:"任意", onlySkills:["e01","e11","e21"], dur:999, zone:"mult", value:0.80, name:"绯雪5链·常世身/白玉切/落华倍率+80%", who:"绯雪" },
+  // 绯雪6链：见心/归刃爆伤+500%；持2层雪锈时自身爆伤+40%
+  { id:"bx_c6_cdm",  chr:"绯雪", chain:6, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"cdm", value:5.00, name:"绯雪6链·见心/归刃暴击伤害+500%", who:"绯雪" },
+  { id:"bx_c6_cdm2", chr:"绯雪", chain:6, skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪6链·持2层雪锈时爆伤+40%(勾选满足)", who:"绯雪" },
+  // 穗穗2链：山水境内触发异常效应后 爆伤+50%(30s)
+  { id:"ss_c2_cdm",  chr:"穗穗", chain:2, skill:"任意", dur:30, zone:"cdm", value:0.50, name:"穗穗2链·山水境内触发异常效应后爆伤+50%(30s)", who:"穗穗", scope:"team" },
+  // —— 菲比 / 守岸人 / 洛可可 / 折枝 的缺失链 buff（技能 id 已查实）——
+  { id:"fei_c1_mult", chr:"fei", chain:1, skill:"延1", onlySkills:["r1"], dur:999, zone:"mult", value:0.90, name:"菲比1链·启明之誓愿倍率提升90%(赦罪态 255%→480%)", who:"菲比" },
+  { id:"fei_c3_mult", chr:"fei", chain:3, skill:"任意", onlySkills:["z21"], dur:999, zone:"mult", value:2.49, name:"菲比3链·重击星辉倍率提升249%(告解态;赦罪态91%)", who:"菲比" },
+  { id:"shou_c6_mult",chr:"shou", chain:6, skill:"e41", onlySkills:["e41"], dur:999, zone:"mult", value:0.42, name:"守岸人6链·变奏技能洞悉倍率提升42%", who:"守岸人" },
+  { id:"shou_c6_cdm", chr:"shou", chain:6, skill:"e41", dur:15, zone:"cdm", value:5.00, name:"守岸人6链·施放洞悉时爆伤提升500%", who:"守岸人" },
+  { id:"lok_c3_crit", chr:"lok", chain:3, skill:"变1", dur:15, zone:"crit", value:0.10, name:"洛可可3链·变奏后暴击+10%(15s)", who:"洛可可" },
+  { id:"lok_c3_cdm",  chr:"lok", chain:3, skill:"变1", dur:15, zone:"cdm",  value:0.30, name:"洛可可3链·变奏后爆伤+30%(15s)", who:"洛可可" },
+  { id:"lok_c4_mult", chr:"lok", chain:4, skill:"e1", onlySkills:["z11", "z12", "z13"], dur:12, zone:"mult", value:0.60, name:"洛可可4链·共鸣技能后普攻幻想照进现实倍率+60%(12s)", who:"洛可可" },
+  { id:"lok_c5_mult", chr:"lok", chain:5, skill:"s1", onlySkills:["r1"], dur:999, zone:"mult", value:0.20, name:"洛可可5链·共鸣解放即兴喜剧开场倍率+20%", who:"洛可可" },
+  { id:"lok_c5_z",    chr:"lok", chain:5, skill:"s1", onlySkills:["z01"], dur:999, zone:"mult", value:0.80, name:"洛可可5链·重击伤害倍率+80%", who:"洛可可" },
+  { id:"lok_c6_def",  chr:"lok", chain:6, skill:"r1", dur:12, zone:"def", value:0.60, name:"洛可可6链·解放开场12s内普攻无视60%防御", who:"洛可可" },
+  { id:"zhe_c1_crit", chr:"zhe", chain:1, skill:"e01", dur:27, zone:"crit", value:0.10, name:"折枝1链·极意·神来之笔后暴击+10%(27s)", who:"折枝" },
+  { id:"zhe_c3_atk",  chr:"zhe", chain:3, skill:"e01", dur:27, zone:"atk", value:0.45, name:"折枝3链·技能后攻击+15%×3层(27s)", who:"折枝" },
+  // 折枝5链：解放持续期间每召唤3只墨鹤额外召唤1只协同攻击（造成墨鹤140%伤害，普攻伤害）
+  { id:"zhe_c5_mh",   chr:"zhe", chain:5, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:0.4667, name:"折枝5链·每3只墨鹤额外1只协同(等效+46.7%墨鹤伤害)", who:"折枝" },
+  // 折枝6链：施放神来之笔/极意时额外召唤白鹤（造成神来之笔120%伤害，普攻伤害）
+  { id:"zhe_c6_bh",   chr:"zhe", chain:6, skill:"e01", onlySkills:["e01"], dur:999, zone:"mult", value:1.20, name:"折枝6链·额外召唤白鹤(造成神来之笔120%伤害)", who:"折枝" },
+  // —— 达妮娅共鸣链（官方 6 链）——
+  { id:"da_c1_cdm",   chr:"da", chain:1, skill:"任意", dur:999, zone:"cdm",  value:0.30, name:"达妮娅1链·暴击伤害提升30%", who:"达妮娅" },
+  // v356：C2 聚爆 +50% 改由 runSimulation 动态挂给「施加聚爆的角色」（原静态只给达妮娅自己）；
+  //        C3 +80% 只对 r31；C5 +100% 只对 r21；C6 攻击/热熔只在熵变强化窗口内由动态 buff 给。
+  { id:"da_c5_dmg",   chr:"da", chain:5, skill:"r21", onlySkills:["r21"], dur:999, zone:"dmg",  value:1.00, name:"达妮娅5链·帷幕终景·布景之形伤害提升100%", who:"达妮娅" },
+  // —— 莫宁共鸣链（官方 6 链）——
+  { id:"mo_c2_cdm",   chr:"mo", chain:2, skill:"任意", dur:999, zone:"cdm",  value:0.32, name:"莫宁2链·对干涉标记目标爆伤提升(共鸣效率>100%时每1%→0.2%,上限32%)", who:"莫宁", scope:"team" },
+  { id:"mo_c5_mult",  chr:"mo", chain:5, skill:"a01", onlySkills:["r11"], dur:999, zone:"mult", value:0.40, name:"莫宁5链·共鸣解放·临界协议倍率提升40%", who:"莫宁" },
+  { id:"mo_c6_dmg",   chr:"mo", chain:6, skill:"a01", onlySkills:["r11"], dur:999, zone:"dmg",  value:4.00, name:"莫宁6链·共鸣解放·临界协议造成的伤害提升400%", who:"莫宁" },
+  // —— 清宵共鸣链（官方 6 链，逐条判读）——
+  { id:"qing_c1_crit",  chr:"qing", chain:1, skill:"任意", dur:999, zone:"crit", value:0.16, name:"清宵1链·暴击提升16%", who:"清宵" },
+  // v357：qing_c1_vuln（巨阙灭迹 +4%/每层清邪剑诀,2s）原来是「固定 1 层」的静态近似，
+  //       已改为随移除层数动态生成（runSimulation 的 qing_c1_vuln_dyn），此处删除以免双算。
+  { id:"qing_c2_mult",  chr:"qing", chain:2, skill:"a01", onlySkills:["z01"], dur:999, zone:"mult", value:0.40, name:"清宵2链·重击·弦剑倍率提升40%", who:"清宵" },
+  { id:"qing_c3_cdm",   chr:"qing", chain:3, skill:"a01", onlySkills:["r1"], dur:999, zone:"cdm", value:1.00, name:"清宵3链·天光云影沧澜兴爆伤提升100%", who:"清宵" },
+  // v357：qing_c3_mult（万物和鸣每层 +3%）原来固定按 1 层估，已改为按心识锁定层数动态计算
+  //       （opts.qingWanwu，见 Engine.Damage.hit 的清宵段），此处删除以免双算。
+  { id:"qing_c4_atk",   chr:"qing", chain:4, onEffect:"集谐·偏移", dur:8, zone:"atk", value:0.20, team:true, name:"清宵4链·附加集谐偏移后攻击提升20%(8s)", who:"清宵" },
+  { id:"qing_c5_mult",  chr:"qing", chain:5, skill:"a01", onlySkills:["e01"], dur:999, zone:"mult", value:1.00, name:"清宵5链·浮声一刹·行罚倍率提升100%", who:"清宵" },
+  { id:"qing_c6_vuln",  chr:"qing", chain:6, onlySkills:["z01","z11","r1","a9"], dur:999, zone:"vuln", value:0.40, name:"清宵6链·目标受到清宵重击/天钧荡煞/解放/巨阙灭迹伤害提升40%", who:"清宵" },
+  // v357：qing_c6_vuln2（每层心识锁定 +2%，前 7 层额外 +5%）原来固定按 1 层算，
+  //       已改为每次巨阙灭迹按当时锁定层数动态生成（qing_c6_vuln2_dyn），此处删除以免双算。
+  { id:"qing_c6_deep",  chr:"qing", chain:6, skill:"任意", dur:999, zone:"deep", value:0.20, name:"清宵6链·响应【集谐·干涉】效果提升20%", who:"清宵" },
+  // —— 莫宁（偏谐加速奶妈）——
+  { id:"mo_echo_atk", chr:"mo", skill:"任意", dur:999, zone:"atk", value:0.10, name:"莫宁声骸·全队攻击+10%(常驻)", who:"莫宁", scope:"team" },
+  // v356 去双算：隐世回光 p5 由 sd.heal 动态 set_yin_atk_* 统一产生，静态副本已删。
+  { id:"mo_r1_crit",  chr:"mo", skill:"r01", dur:30, zone:"crit", value:0.125, name:"莫宁谐振场·全队暴击+12.5%(30s)", who:"莫宁", scope:"team" },
+  { id:"mo_r1_cdm",   chr:"mo", skill:"r01", dur:30, zone:"cdm",  value:0.25, name:"莫宁谐振场·全队爆伤+25%(30s)", who:"莫宁", scope:"team" },
+  { id:"mo_yy_deep",  chr:"mo", skill:"延1", dur:30, zone:"deep", value:0.15, name:"莫宁延奏·全队全伤加深15%(30s)", who:"莫宁", scope:"team" },
+  { id:"mo_r1_fix",   chr:"mo", skill:"r01", dur:30, zone:"fixAtk", value:200, name:"莫宁谐振场·全队+200固定攻击(30s)", who:"莫宁", scope:"team" },
+  // ===== P6：共鸣链 buff（自动解析 + 人工复核，非 mult 类 87 条）=====
+  { id:"ch__5_cdm_1", chr:"漂泊者-导电", chain:5, dur:999, needFlag:true, zone:"cdm", value:0.2, name:"漂泊者-导电5链·临界共鸣状态爆伤+20%(勾选满足)", who:"漂泊者-导电" },
+  { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:14, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },
+  { id:"ch__3_elem_3", chr:"琳奈", chain:3, dur:999, needFlag:true, zone:"elem", value:13.75, type:"衍射", name:"琳奈3链·预调色25层满层衍射+1375%(勾选满足)", who:"琳奈" },
+  { id:"ch__4_atk_4", chr:"琳奈", chain:4, dur:999, zone:"atk", value:0.2, name:"琳奈4链·攻击+20.0%", who:"琳奈" },
+  { id:"ch__6_vuln_5", chr:"琳奈", chain:6, dur:999, zone:"vuln", value:0.3, name:"琳奈6链·易伤+30.0%", who:"琳奈" },
+  // v356 修：zone 必须写 "def"（引擎 switch 只认 def）；"defIgnore" 会静默不生效
+  { id:"ch__2_defIgnore_6", chr:"千咲", chain:2, dur:999, zone:"def", value:0.1, name:"千咲2链·破防+10.0%", who:"千咲" },
+  // 千咲1链：施加虚无绞痕时，附加 61803 点固定湮灭伤害（不受伤害加成影响，每战1次）
+  { id:"qx_c1_fix", chr:"千咲", chain:1, dur:999, zone:"fixDmg", value:61803,
+    skill:"任意", once:true, name:"千咲1链·61803固定湮灭伤害(施加虚无绞痕时·每战1次)", who:"千咲" },
+  { id:"ch__2_elem_7", chr:"千咲", chain:2, dur:999, zone:"elem", value:0.5, team:1, name:"千咲2链·属性增伤+50.0%", who:"千咲" },
+  { id:"ch__6_effectdeep_8", chr:"千咲", chain:6, dur:999, zone:"effectdeep", value:0.3, name:"千咲6链·异常效应 效应加深+30.0%", who:"千咲" },
+  { id:"ch__6_effectdeep_9", chr:"千咲", chain:6, dur:999, zone:"effectdeep", value:0.4, name:"千咲6链·异常效应 效应加深+40.0%", who:"千咲" },
+  { id:"ch__2_skilldeep_10", chr:"仇远", chain:2, dur:999, zone:"skilldeep", value:0.3, type:"声骸技能", team:1, name:"仇远2链·声骸技能 技能加深+30.0%", who:"仇远" },
+  { id:"ch__4_atk_11", chr:"仇远", chain:4, dur:999, needFlag:true, zone:"atk", value:0.2, name:"仇远4链·攻击+20%(勾选满足)", who:"仇远" },
+  { id:"cy_c1_crit", chr:"仇远", chain:1, dur:999, zone:"crit", value:0.20, name:"仇远1链·暴击+20%", who:"仇远" },
+  { id:"cy_c3_r1", chr:"仇远", chain:3, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:5.00, name:"仇远3链·万钧一断倍率+500%", who:"仇远" },
+  { id:"cy_c3_an", chr:"仇远", chain:3, skill:"任意", onlySkills:["z11","z21","e1"], dur:999, needFlag:true, zone:"mult", value:6.00, name:"仇远3链·荷蓑后答剑倍率+600%(勾选满足)", who:"仇远" },
+  { id:"cy_c6_cdm", chr:"仇远", chain:6, skill:"e11", dur:6, zone:"cdm", value:1.00, name:"仇远6链·荷蓑出林后暴伤+100%(6s)", who:"仇远" },
+  // v356 去双算：丽贝卡 C1/C2/C5 的 `lbk_*` 动态条目已覆盖同一效果，`reb_*` 手动副本删除。
+  //             C3 保留 reb_c3_mult（onlySkills r01/r02 是真实技能；lbk_c3_mult 的 r1/r2 不存在）。
+  { id:"reb_c3_mult", chr:"丽贝卡", chain:3, skill:"任意", onlySkills:["r01","r02"], dur:999, zone:"mult", value:0.60, name:"丽贝卡3链·狂欢时间/大烟花倍率+60%", who:"丽贝卡" },
+  { id:"ch__5_defIgnore_12", chr:"仇远", chain:5, dur:999, zone:"def", value:0.15, name:"仇远5链·破防+15.0%", who:"仇远" },
+  { id:"ch__4_elem_13", chr:"嘉贝莉娜", chain:4, skill:"q", dur:20, zone:"elem", value:0.2, team:1, name:"嘉贝莉娜4链·声骸技能后全队全属性+20%(20s)", who:"嘉贝莉娜" },
+  { id:"ch__6_elemdeep_14", chr:"嘉贝莉娜", chain:6, dur:999, zone:"elemdeep", value:0.35, type:"热熔", name:"嘉贝莉娜6链·热熔 属性加深+35.0%", who:"嘉贝莉娜" },
+  { id:"gbl_c1_cdm", chr:"嘉贝莉娜", chain:1, dur:999, needFlag:true, zone:"cdm", value:0.80, name:"嘉贝莉娜1链·余火满层爆伤+80%(勾选满足)", who:"嘉贝莉娜" },
+  { id:"gbl_c6_deep", chr:"嘉贝莉娜", chain:6, dur:999, needFlag:true, zone:"deep", value:0.35, name:"嘉贝莉娜6链·永恒位格余火满层热熔加深+35%(勾选满足)", who:"嘉贝莉娜" },
+  { id:"ch__1_atk_15", chr:"尤诺", chain:1, dur:999, needFlag:true, zone:"atk", value:0.4, name:"尤诺1链·月相流转攻击+40%(勾选满足)", who:"尤诺" },
+  { id:"ch__3_deep_16", chr:"尤诺", chain:3, onlySkills:["a11","a12","a13","s11"], dur:999, zone:"deep", value:0.65, name:"尤诺3链·月弓普攻/闪避反击加深65.0%", who:"尤诺" },
+  { id:"ch__5_skill_17", chr:"尤诺", chain:5, dur:999, zone:"skill", value:0.2, type:"共鸣解放", name:"尤诺5链·共鸣解放 技能增伤+20.0%", who:"尤诺" },
+  // —— 奥古斯塔（按官方原文手写，2026 重做）——
+  // 1链：以众愿为冕 上限2层，每层爆伤+15%
+  { id:"ags_c1_cdm",  chr:"奥古斯塔", chain:1, dur:999, zone:"cdm", value:0.30, name:"奥古斯塔1链·【以众愿为冕】2层×爆伤+15%=+30%", who:"奥古斯塔" },
+  // 6链：上限提到4层 -> 增量再 +30%（6链合计 +60%）
+  { id:"ags_c6_cdmAdd", chr:"奥古斯塔", chain:6, dur:999, zone:"cdm", value:0.30, name:"奥古斯塔6链·【以众愿为冕】上限4层（增量+30%，合计+60%爆伤）", who:"奥古斯塔" },
+  // 2链：每层暴击+20%，2层 = +40%
+  { id:"ags_c2_crit", chr:"奥古斯塔", chain:2, dur:999, zone:"crit", value:0.40, name:"奥古斯塔2链·【以众愿为冕】2层×暴击+20%=+40%", who:"奥古斯塔" },
+  // 6链：4层 = +80% -> 增量 +40%
+  { id:"ags_c6_critAdd", chr:"奥古斯塔", chain:6, dur:999, zone:"crit", value:0.40, name:"奥古斯塔6链·【以众愿为冕】4层（增量+40%暴击，合计+80%）", who:"奥古斯塔" },
+  // 2链：暴击>100% 每多1% -> 爆伤+2%，最高+100%
+  { id:"ags_c2_cdm2", chr:"奥古斯塔", chain:2, dur:999, zone:"cdm", value:1.00, name:"奥古斯塔2链·暴击>100%时每多1%→爆伤+2%（按满额+100%计）", who:"奥古斯塔" },
+  // 6链：暴击>150% 每多1% -> 爆伤+2%，最高+50%
+  { id:"ags_c6_cdm3", chr:"奥古斯塔", chain:6, dur:999, zone:"cdm", value:0.50, name:"奥古斯塔6链·暴击>150%时每多1%→爆伤+2%（按满额+50%计）", who:"奥古斯塔" },
+  // 3链：以下技能倍率+25%（官方清单）
+  { id:"ags_c3_mult", chr:"奥古斯塔", chain:3, dur:999, zone:"mult", value:0.25,
+    onlySkills:["z11","s31","z21","z31","e31","z41","z51"], name:"奥古斯塔3链·烁雷系/不败恒阳·落袭/赫日威临系倍率+25%", who:"奥古斯塔" },
+  // 6链：额外【怒霆】2段×100%（视为重击）
+  { id:"ags_c6_lei", chr:"奥古斯塔", chain:6, dur:999, zone:"multType", value:1.00, skillTypes:["重击"],
+    name:"奥古斯塔6链·额外【怒霆】2段×100%（重击伤害）", who:"奥古斯塔" },
+  { id:"ch__4_atk_20", chr:"奥古斯塔", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"奥古斯塔4链·变奏后全队攻击+20%(30s)", who:"奥古斯塔" },
+  { id:"kk_c3_elem", chr:"卡卡罗", chain:3, dur:999, needFlag:true, zone:"elem", value:0.25, name:"卡卡罗3链·杀戮武装期间导电+25%(勾选满足)", who:"卡卡罗" },
+  { id:"ch__3_skilldeep_23", chr:"弗洛洛", chain:3, skill:"任意", dur:999, zone:"skilldeep", value:0.8, type:"声骸技能", name:"弗洛洛3链·声骸技能加深+80%", who:"弗洛洛" },
+  { id:"ch__4_elem_24", chr:"弗洛洛", chain:4, skill:"q", dur:30, zone:"elem", value:0.2, team:1, name:"弗洛洛4链·声骸技能后全队全属性+20%(30s)", who:"弗洛洛" },
+  { id:"ch__6_vuln_25", chr:"弗洛洛", chain:6, dur:999, zone:"vuln", value:0.4, team:1, name:"弗洛洛6链·易伤+40.0%", who:"弗洛洛" },
+  { id:"ch__6_elem_26", chr:"弗洛洛", chain:6, dur:999, zone:"elem", value:0.6, type:"湮灭", team:false, name:"弗洛洛6链·登场时湮灭+60%", who:"弗洛洛" },
+  { id:"ch__2_elem_27", chr:"露帕", chain:2, skill:"r01", dur:30, zone:"elem", value:0.4, type:"热熔", team:1, name:"露帕2链·荣光后全队热熔+20%(2层,30s)", who:"露帕" },
+  { id:"ch__2_elem_28", chr:"夏空", chain:2, dur:999, zone:"elem", value:0.4, type:"气动", team:1, name:"夏空2链·气动 属性增伤+40.0%", who:"夏空" },
+  { id:"ch__5_skill_29", chr:"夏空", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"夏空5链·共鸣解放 技能增伤+40.0%", who:"夏空" },
+  { id:"ch__1_cdm_30", chr:"卡提希娅", chain:1, dur:10, needFlag:true, zone:"cdm", value:1.0, name:"卡提希娅1链·决意4层爆伤+100%(勾选满足)", who:"卡提希娅" },
+  { id:"ch__4_elem_31", chr:"卡提希娅", chain:4, onEffect:"*", dur:20, zone:"elem", value:0.2, team:1, name:"卡提希娅4链·队友附加效应后全队全属性+20%(20s)", who:"卡提希娅" },
+  { id:"ch__6_vuln_32", chr:"卡提希娅", chain:6, dur:999, zone:"vuln", value:0.4, name:"卡提希娅6链·易伤+40.0%", who:"卡提希娅" },
+  { id:"ch__5_skill_33", chr:"布兰特", chain:5, dur:10, zone:"skill", value:0.15, type:"普攻", name:"布兰特5链·普攻 技能增伤+15.0%", who:"布兰特" },
+  { id:"ch__2_cdm_34", chr:"相里要", chain:2, skills:["e11","e21","r1"], dur:8, zone:"cdm", value:0.3, name:"相里要2链·技能/解放后爆伤+30%(8s)", who:"相里要" },
+  { id:"ch__4_skill_35", chr:"相里要", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"共鸣解放", team:1, name:"相里要4链·思维矩阵后全队共鸣解放+25%(30s)", who:"相里要" },
+  { id:"ch__1_deep_36", chr:"长离", chain:1, onlySkills:["e1","z21"], dur:999, zone:"dmg", value:0.1, name:"长离1链·赫羽三相/焚身以火伤害+10%", who:"长离" },
+  { id:"ch__3_deep_37", chr:"长离", chain:3, onlySkills:["r1"], dur:999, zone:"dmg", value:0.8, name:"长离3链·离火照丹心伤害+80%", who:"长离" },
+  { id:"ch__4_atk_38", chr:"长离", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"长离4链·变奏后全队攻击+20%(30s)", who:"长离" },
+  { id:"ch__5_deep_39", chr:"长离", chain:5, onlySkills:["z21"], dur:999, zone:"mult", value:0.5, name:"长离5链·焚身以火倍率+50%(伤害+50%另计)", who:"长离" },
+  { id:"cl_c5_dmg", chr:"长离", chain:5, onlySkills:["z21"], dur:999, zone:"dmg", value:0.5, name:"长离5链·焚身以火伤害+50%", who:"长离" },
+  { id:"ch__4_atk_40", chr:"吟霖", chain:4, skill:"e41", dur:12, zone:"atk", value:0.2, team:1, name:"吟霖4链·审判之雷后全队攻击+20%(12s)", who:"吟霖" },
+  { id:"ch__2_atk_41", chr:"忌炎", chain:2, skill:"变1", dur:15, zone:"atk", value:0.28, name:"忌炎2链·变奏后攻击+28%(15s)", who:"忌炎" },
+  { id:"ch__3_cdm_42", chr:"忌炎", chain:3, skills:["e1","r1","变1"], dur:8, zone:"cdm", value:0.32, name:"忌炎3链·技能后爆伤+32%(8s)", who:"忌炎" },
+  { id:"jy_c3_crit", chr:"忌炎", chain:3, skills:["e1","r1","变1"], dur:8, zone:"crit", value:0.16, name:"忌炎3链·技能后暴击+16%(8s)", who:"忌炎" },
+  { id:"ch__4_skill_43", chr:"忌炎", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"重击", team:1, name:"忌炎4链·解放后全队重击+25%(30s)", who:"忌炎" },
+  { id:"ch__5_atk_44", chr:"忌炎", chain:5, dur:8, zone:"atk", value:0.45, name:"忌炎5链·攻击+45.0%", who:"忌炎" },
+  { id:"ch__3_elem_45", chr:"漂泊者-气动", chain:3, dur:999, zone:"elem", value:0.15, type:"气动", name:"漂泊者-气动3链·气动 属性增伤+15.0%", who:"漂泊者-气动" },
+  { id:"ch__4_skill_46", chr:"漂泊者-气动", chain:4, dur:5, zone:"skill", value:0.15, type:"共鸣技能", name:"漂泊者-气动4链·共鸣技能 技能增伤+15.0%", who:"漂泊者-气动" },
+  // 鉴心4链为涤净力场范围+33%，无伤害倍率，不再保留占位增伤
+  // 卡卡罗2/4链由 kk_c2_skill / kk_c4_team 承担（带触发）
+  // v356 去双算：卡卡罗3链「杀戮武装期间导电+25%」保留手动门 kk_c3_elem；
+  //             ch__3_elem_49 是无条件的同值副本（常驻 +25%），已删。
+  // 卡卡罗4链见 kk_c4_team（延1触发）
+  { id:"ch__4_elem_51", chr:"安可", chain:4, skill:"r11", dur:30, zone:"elem", value:0.2, type:"热熔", team:1, name:"安可4链·黑咩暴走之炎后全队热熔+20%(30s)", who:"安可" },
+  { id:"ch__5_skill_52", chr:"安可", chain:5, dur:999, zone:"skill", value:0.35, type:"共鸣技能", name:"安可5链·共鸣技能 技能增伤+35.0%", who:"安可" },
+  { id:"ch__6_atk_53", chr:"安可", chain:6, dur:10, zone:"atk", value:0.25, name:"安可6链·迷失羔羊5层攻击+25%(10s)", who:"安可" },
+  { id:"ake_c1_elem", chr:"安可", chain:1, dur:6, needFlag:true, zone:"elem", value:0.12, type:"热熔", name:"安可1链·普攻4层热熔+12%(勾选满足)", who:"安可" },
+  { id:"ch__4_elem_54", chr:"维里奈", chain:4, dur:24, zone:"elem", value:0.15, type:"衍射", team:1, name:"维里奈4链·衍射 属性增伤+15.0%", who:"维里奈" },
+  { id:"ch__3_skill_55", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.2, type:"普攻", name:"凌阳3链·狮子奋迅期间普攻+20%(勾选满足)", who:"凌阳" },
+  { id:"ch__3_skill_56", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.1, type:"共鸣技能", name:"凌阳3链·狮子奋迅期间共鸣技能+10%(勾选满足)", who:"凌阳" },
+  { id:"ch__4_elem_57", chr:"凌阳", chain:4, skill:"延1", dur:30, zone:"elem", value:0.2, type:"冷凝", team:1, name:"凌阳4链·延奏后全队冷凝+20%(30s)", who:"凌阳" },
+  { id:"ch__6_skill_58", chr:"凌阳", chain:6, dur:3, needFlag:true, zone:"skill", value:1.0, type:"普攻", name:"凌阳6链·翻山越涧后下一次普攻+100%(勾选满足)", who:"凌阳" },
+  { id:"ch__2_elem_59", chr:"漂泊者-衍射", chain:2, dur:999, zone:"elem", value:0.2, type:"衍射", name:"漂泊者-衍射2链·衍射 属性增伤+20.0%", who:"漂泊者-衍射" },
+  { id:"ch__3_er_60", chr:"漂泊者-衍射", chain:3, dur:999, zone:"er", value:0.2, name:"漂泊者-衍射3链·共鸣效率+20.0%", who:"漂泊者-衍射" },
+  { id:"ch__5_skill_61", chr:"漂泊者-衍射", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"漂泊者-衍射5链·共鸣解放 技能增伤+40.0%", who:"漂泊者-衍射" },
+  { id:"ch__1_skill_62", chr:"漂泊者-湮灭", chain:1, dur:999, zone:"skill", value:0.3, type:"共鸣技能", name:"漂泊者-湮灭1链·共鸣技能 技能增伤+30.0%", who:"漂泊者-湮灭" },
+  { id:"mch_c4_res", chr:"漂泊者-湮灭", chain:4, skills:["z11","r1"], dur:20, zone:"res", value:-0.10, team:true, name:"漂泊者-湮灭4链·灭音/临渊死寂后湮灭抗-10%(20s)", who:"漂泊者-湮灭" },
+  { id:"mch_c6_crit", chr:"漂泊者-湮灭", chain:6, dur:999, needFlag:true, zone:"crit", value:0.25, name:"漂泊者-湮灭6链·暗涌状态暴击+25%(勾选满足)", who:"漂泊者-湮灭" },
+  { id:"ch__3_deep_63", chr:"灯灯", chain:3, dur:999, zone:"deep", value:0.3, name:"灯灯3链·全伤加深+30.0%", who:"灯灯" },
+  { id:"ch__4_skill_64", chr:"灯灯", chain:4, dur:999, zone:"skill", value:0.3, type:"普攻", name:"灯灯4链·普攻 技能增伤+30.0%", who:"灯灯" },
+  { id:"ch__6_atk_65", chr:"灯灯", chain:6, dur:20, zone:"atk", value:0.2, team:1, name:"灯灯6链·攻击+20.0%", who:"灯灯" },
+  { id:"ch__3_skill_66", chr:"秧秧", chain:3, dur:999, zone:"skill", value:0.4, type:"共鸣技能", name:"秧秧3链·共鸣技能 技能增伤+40.0%", who:"秧秧" },
+  { id:"ch__6_atk_68", chr:"秧秧", chain:6, skill:"空11", dur:20, zone:"atk", value:0.2, team:1, name:"秧秧6链·释羽后全队攻击+20%(20s)", who:"秧秧" },
+  { id:"ch__3_atk_69", chr:"釉瑚", chain:3, dur:999, zone:"atk", value:0.2, name:"釉瑚3链·攻击+20.0%", who:"釉瑚" },
+  { id:"ch__6_cdm_70", chr:"釉瑚", chain:6, dur:7, needFlag:true, zone:"cdm", value:0.6, name:"釉瑚6链·霁青4层爆伤+60%(勾选满足)", who:"釉瑚" },
+  { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", value:0.15, type:"冷凝", name:"白芷2链·4念意冷凝+15%(勾选满足)", who:"白芷" },
+  { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", value:0.12, type:"冷凝", team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(勾选满足)", who:"白芷" },
+  { id:"ch__6_skill_73", chr:"炽霞", chain:6, skill:"e21", dur:15, zone:"skill", value:0.25, type:"普攻", team:1, name:"炽霞6链·轰轰后全队普攻+25%(15s)", who:"炽霞" },
+  { id:"ch__3_deep_74", chr:"散华", chain:3, dur:999, zone:"deep", value:0.35, name:"散华3链·全伤加深+35.0%", who:"散华" },
+  { id:"ch__5_cdm_75", chr:"散华", chain:5, dur:999, zone:"cdm", value:1.0, name:"散华5链·爆伤+100.0%", who:"散华" },
+  { id:"ch__6_atk_76", chr:"散华", chain:6, dur:20, zone:"atk", value:0.2, team:1, name:"散华6链·攻击+20.0%", who:"散华" },
+  { id:"ch__2_atk_77", chr:"秋水", chain:2, dur:999, zone:"atk", value:0.15, name:"秋水2链·攻击+15.0%", who:"秋水" },
+  { id:"ch__5_elem_78", chr:"秋水", chain:5, dur:6, zone:"elem", value:0.25, type:"气动", name:"秋水5链·气动 属性增伤+25.0%", who:"秋水" },
+  { id:"ch__1_atk_79", chr:"丹瑾", chain:1, dur:6, zone:"atk", value:0.3, name:"丹瑾1链·攻击+30.0%", who:"丹瑾" },
+  { id:"ch__3_skill_80", chr:"丹瑾", chain:3, dur:999, zone:"skill", value:0.3, type:"共鸣解放", name:"丹瑾3链·共鸣解放 技能增伤+30.0%", who:"丹瑾" },
+  { id:"ch__5_elem_81", chr:"丹瑾", chain:5, dur:999, zone:"elem", value:0.15, type:"湮灭", name:"丹瑾5链·湮灭+15%", who:"丹瑾" },
+  { id:"dj_c5_low", chr:"丹瑾", chain:5, dur:999, needFlag:true, zone:"elem", value:0.15, type:"湮灭", name:"丹瑾5链·生命<60%湮灭再+15%(勾选满足)", who:"丹瑾" },
+  { id:"dj_c4_crit", chr:"丹瑾", chain:4, dur:999, needFlag:true, zone:"crit", value:0.15, name:"丹瑾4链·彤华≥60暴击+15%(勾选满足)", who:"丹瑾" },
+  { id:"dj_c2_dmg", chr:"丹瑾", chain:2, dur:999, needFlag:true, zone:"dmg", value:0.20, name:"丹瑾2链·攻击朱蚀之刻目标伤害+20%(勾选满足)", who:"丹瑾" },
+  { id:"ch__6_atk_83", chr:"丹瑾", chain:6, dur:20, needFlag:true, zone:"atk", value:0.2, team:1, name:"丹瑾6链·缭乱后全队攻击+20%(勾选满足)", who:"丹瑾" },
+  { id:"ch__3_cdm_84", chr:"莫特斐", chain:3, skill:"r01", dur:20, zone:"cdm", value:0.3, name:"莫特斐3链·浮翼狂想期间加强音爆伤+30%", who:"莫特斐" },
+  { id:"ch__6_atk_85", chr:"莫特斐", chain:6, skill:"r01", dur:20, zone:"atk", value:0.2, team:1, name:"莫特斐6链·暴烈终曲后全队攻击+20%(20s)", who:"莫特斐" },
+  { id:"ch__5_skill_86", chr:"渊武", chain:5, dur:999, zone:"skill", value:0.5, type:"共鸣解放", name:"渊武5链·共鸣解放 技能增伤+50.0%", who:"渊武" },
+  { id:"ch__2_cdm_87", chr:"桃祈", chain:2, skill:"r1", dur:999, zone:"cdm", value:0.2, name:"桃祈2链·不动如山爆伤+20%", who:"桃祈" },
+  { id:"tq_c2_crit", chr:"桃祈", chain:2, skill:"r1", dur:999, zone:"crit", value:0.2, name:"桃祈2链·不动如山暴击+20%", who:"桃祈" },
+  { id:"tq_c6_na", chr:"桃祈", chain:6, dur:999, requires:"shield", zone:"skill", type:"普攻", value:0.40, name:"桃祈6链·护盾期间普攻+40%", who:"桃祈" },
+  { id:"tq_c6_hv", chr:"桃祈", chain:6, dur:999, requires:"shield", zone:"skill", type:"重击", value:0.40, name:"桃祈6链·护盾期间重击+40%", who:"桃祈" },
+  { id:"tq_c5_mult", chr:"桃祈", chain:5, skill:"任意", onlySkills:["a21","a22","a23"], dur:999, zone:"mult", value:0.50, name:"桃祈5链·攻防转换倍率+50%", who:"桃祈" },
+
+  // ===== P6b：共鸣链·倍率类（mult / multType，25 条）=====
+  { id:"mu_2", chr:"漂泊者-导电", chain:3, dur:999, zone:"mult", value:0.2, onlySkills:["e11"], name:"漂泊者-导电3链·倍率+20%(s16)", who:"漂泊者-导电" },
+  { id:"mu_3", chr:"漂泊者-导电", chain:4, dur:999, zone:"multType", value:0.2, skillTypes:["共鸣解放"], name:"漂泊者-导电4链·共鸣解放倍率+20%", who:"漂泊者-导电" },
+  { id:"mu_4", chr:"漂泊者-导电", chain:6, dur:999, zone:"mult", value:0.2, onlySkills:["e21","e22","e23","e24","e25","e26","e27","e28","e29","e210","e211","e212","e213","e214","e215","空12","空13","空14","空15"], name:"漂泊者-导电6链·倍率+20%(s17,s31)", who:"漂泊者-导电" },
+  { id:"mu_5", chr:"琳奈", chain:1, dur:999, zone:"mult", value:1.2, onlySkills:["a51","a52","a53"], name:"琳奈1链·倍率+120%(s24)", who:"琳奈" },
+  { id:"mu_6", chr:"琳奈", chain:3, dur:999, zone:"mult", value:0.9, onlySkills:["a31","a41"], name:"琳奈3链·倍率+90%(s22,s23)", who:"琳奈" },
+  { id:"mu_7", chr:"琳奈", chain:5, dur:999, zone:"mult", value:0.7, onlySkills:["a61"], name:"琳奈5链·倍率+70%(s28)", who:"琳奈" },
+  { id:"mu_8", chr:"千咲", chain:3, dur:999, zone:"mult", value:1.2, onlySkills:["e21","e22","e23","e24","e25","e26","s21","s22","r21"], name:"千咲3链·倍率+120%(s20)", who:"千咲" },
+  // ===== P6c：异常效应层数上限提升（zone:"effCap"）=====
+  // 秧秧·玄翎：施放变奏/共鸣技能时，目标【虚湮效应】层数上限+3层(20s)
+  { id:"effcap_yyxl", chr:"秧秧·玄翎", dur:20, zone:"effCap", effect:"虚湮效应", value:3,
+    name:"秧秧·玄翎·【虚湮效应】层数上限+3层(20s)", who:"秧秧·玄翎" },
+  // 卡提希娅：施放共鸣解放·听骑士从心祈愿后，目标【风蚀效应】层数上限+3层
+  { id:"effcap_ktxy", chr:"卡提希娅", dur:999, zone:"effCap", effect:"风蚀效应", value:3,
+    name:"卡提希娅·【风蚀效应】层数上限+3层", who:"卡提希娅" },
+  { id:"mu_9", chr:"嘉贝莉娜", chain:3, dur:999, zone:"multType", value:1.3, skillTypes:["共鸣解放"], name:"嘉贝莉娜3链·共鸣解放倍率+130%", who:"嘉贝莉娜" },
+  { id:"mu_10", chr:"嘉贝莉娜", chain:5, dur:999, zone:"mult", value:1.5, onlySkills:["e01","e11","e21"], name:"嘉贝莉娜5链·倍率+150%(s26)", who:"嘉贝莉娜" },
+  { id:"mu_11", chr:"嘉贝莉娜", chain:6, dur:999, zone:"mult", value:0.6, onlySkills:["a21","a22","a23","a24","a25","z11","z12","z13","空11","空12","s11"], name:"嘉贝莉娜6链·倍率+60%(s23)", who:"嘉贝莉娜" },
+  { id:"mu_12", chr:"弗洛洛", chain:1, dur:999, zone:"mult", value:0.8, onlySkills:["a21"], name:"弗洛洛1链·倍率+80%(s11)", who:"弗洛洛" },
+  { id:"mu_13", chr:"弗洛洛", chain:1, dur:999, zone:"mult", value:0.8, onlySkills:["e11"], name:"弗洛洛1链·倍率+80%(s12)", who:"弗洛洛" },
+  { id:"mu_14", chr:"弗洛洛", chain:2, dur:999, zone:"mult", value:0.75, onlySkills:["a11"], name:"弗洛洛2链·倍率+75%(s6)", who:"弗洛洛" },
+  { id:"mu_26", chr:"弗洛洛", chain:6, dur:999, zone:"mult", value:0.24, onlySkills:["a33","a34","a35"], name:"弗洛洛6链·强化攻击赫卡忒倍率+24%(s15,s16,s17)", who:"弗洛洛" },
+  { id:"mu_15", chr:"露帕", chain:4, dur:999, zone:"mult", value:1.25, onlySkills:["e22"], name:"露帕4链·倍率+125%(s19)", who:"露帕" },
+  { id:"kty_c3_r1", chr:"卡提希娅", chain:3, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:1.00, name:"卡提希娅3链·看潮怒风哮之刃倍率+100%", who:"卡提希娅" },
+  { id:"kty_c2_ground", chr:"卡提希娅", chain:2, skill:"任意", onlySkills:["a01","a02","a03","a04","a15","z01","z11","z21","s01","s11","变01","变11"], dur:999, zone:"mult", value:0.50, name:"卡提希娅2链·普攻/重击/闪避/变奏倍率+50%", who:"卡提希娅" },
+  { id:"kty_c2_air", chr:"卡提希娅", chain:2, skill:"任意", onlySkills:["空01","空11","空12","空13","空21","空22","空23"], dur:999, zone:"mult", value:2.00, name:"卡提希娅2链·空中攻击倍率+200%", who:"卡提希娅" },
+  { id:"mu_17", chr:"布兰特", chain:3, dur:999, zone:"mult", value:0.42, onlySkills:["a11"], name:"布兰特3链·倍率+42%(s21)", who:"布兰特" },
+  { id:"mu_18", chr:"相里要", chain:5, dur:999, zone:"mult", value:2.22, onlySkills:["延1"], name:"相里要5链·倍率+222%(s1)", who:"相里要" },
+  { id:"mu_19", chr:"相里要", chain:5, dur:999, zone:"mult", value:1.0, onlySkills:["r1"], name:"相里要5链·倍率+100%(s14)", who:"相里要" },
+  { id:"mu_20", chr:"相里要", chain:6, dur:999, zone:"mult", value:0.76, onlySkills:["e21"], name:"相里要6链·倍率+76%(s12)", who:"相里要" },
+  { id:"yl_c3_mult", chr:"吟霖", chain:3, skill:"任意", onlySkills:["e41"], dur:999, zone:"mult", value:0.55, name:"吟霖3链·审判之雷倍率+55%", who:"吟霖" },
+  { id:"mu_22", chr:"漂泊者-气动", chain:5, dur:999, zone:"multType", value:0.2, skillTypes:["共鸣解放"], name:"漂泊者-气动5链·共鸣解放倍率+20%", who:"漂泊者-气动" },
+  { id:"mu_23", chr:"漂泊者-气动", chain:6, dur:999, zone:"mult", value:0.3, onlySkills:["e21"], name:"漂泊者-气动6链·倍率+30%(s15)", who:"漂泊者-气动" },
+  { id:"ake_c3_hv", chr:"安可", chain:3, dur:999, zone:"multType", skillTypes:["重击"], value:0.40, name:"安可3链·白咩/黑咩重击倍率+40%", who:"安可" },
+  { id:"mu_25", chr:"灯灯", chain:5, dur:999, zone:"mult", value:1.0, onlySkills:["a32"], name:"灯灯5链·倍率+100%(s13)", who:"灯灯" },
+
+  // —— 延奏「下一位登场角色」类（v216：forNext 由 runSimulation 的 nextChrMap 定位）——
+  { id:"lin_outro_deep", chr:"琳奈", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true, name:"琳奈延奏·下一位登场角色全伤害加深15%(14s)", who:"琳奈" },
+  { id:"lin_outro_lib", chr:"琳奈", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣解放", value:0.25, forNext:true, name:"琳奈延奏·下一位登场角色共鸣解放伤害加深25%(14s)", who:"琳奈" },
+  { id:"lin_r1_dmg", chr:"琳奈", skill:"a61", dur:30, zone:"dmg", value:0.24, name:"琳奈共鸣解放·全队伤害+24%(30s)", who:"琳奈", scope:"team" },
+  { id:"lin_var_elem", chr:"琳奈", skill:"变1", dur:9, zone:"elem", value:0.25, name:"琳奈固有·变奏后自身衍射伤害+25%(9s)", who:"琳奈" },
+  { id:"lin_a41_harm", chr:"琳奈", skill:"a41", dur:30, zone:"harm", value:40, name:"琳奈视觉冲击·全队谐度破坏增幅+40(30s)", who:"琳奈", scope:"team" },
+  { id:"suo_outro_elem", chr:"锁暝", skill:"延1", dur:8, zone:"elem", value:0.20, forNext:true, name:"锁暝延奏·下一位登场角色导电伤害加深20%(8s)", who:"锁暝" },
+  // —— 心 / 锁暝 共鸣链（v220）——
+  { id:"xin_c1_same", chr:"心", chain:1, skills:["变3","变6"], onlySkills:["变3","变6"], dur:999, zone:"mult", value:0.15, name:"心1链·诸相同奏倍率+15%", who:"心" },
+  { id:"xin_c2_heavy", chr:"心", chain:2, skills:["z04","z05","z06","z07"], onlySkills:["z04","z05","z06","z07"], dur:999, zone:"mult", value:0.60, name:"心2链·重击四技能倍率+60%", who:"心" },
+  { id:"xin_c3_burst", chr:"心", chain:3, skill:"r01", onlySkills:["r01"], dur:999, zone:"mult", value:0.70, name:"心3链·万阙垂天倍率+70%", who:"心" },
+  { id:"xin_c6_vuln", chr:"心", chain:6, skill:"任意", forChr:["心"], dur:999, zone:"vuln", type:"共鸣技能", value:0.40, name:"心6链·目标受心共鸣技能伤害+40%", who:"心" },
+  { id:"xin_c6_def", chr:"心", chain:6, skill:"任意", forChr:["心"], dur:999, zone:"def", value:0.20, name:"心6链·共鸣技能无视20%防御(近似)", who:"心" },
+  { id:"suo_c1_mult", chr:"锁暝", chain:1, skills:["变1","变2","变3","变4"], onlySkills:["变1","变2","变3","变4"], dur:999, zone:"mult", value:0.60, name:"锁暝1链·变奏四技能倍率+60%", who:"锁暝" },
+  { id:"suo_c2_cdm", chr:"锁暝", chain:2, skill:"任意", forChr:["锁暝"], dur:999, zone:"cdm", value:0.40, name:"锁暝2链·暴击伤害+40%", who:"锁暝" },
+  { id:"suo_c3_deep", chr:"锁暝", chain:3, skill:"r01", forChr:["锁暝"], dur:25, zone:"skilldeep", type:"普攻", value:0.30, name:"锁暝3链·共鸣解放后普攻加深30%(25s)", who:"锁暝" },
+  { id:"suo_c4_atk", chr:"锁暝", chain:4, skill:"任意", forChr:["锁暝"], dur:999, zone:"atk", value:0.20, name:"锁暝4链·攻击+20%", who:"锁暝" },
+  { id:"suo_c5_mult", chr:"锁暝", chain:5, skill:"r01", onlySkills:["r01"], dur:999, zone:"mult", value:0.40, name:"锁暝5链·重锁狱瘴倍率+40%", who:"锁暝" },
+  { id:"suo_c6_a10", chr:"锁暝", chain:6, skills:["a10","a11"], onlySkills:["a10","a11"], dur:999, zone:"mult", value:0.50, name:"锁暝6链·刻心念倍率+50%", who:"锁暝" },
+  // —— v221：长离/吟霖/相里要/秋水/露帕/穗穗/尤诺/炽霞/秧秧/釉瑚 共鸣链 ——
+  { id:"cl_c2_crit", chr:"长离", chain:2, skills:["e1","a11","a21"], forChr:["长离"], dur:8, zone:"crit", value:0.25, name:"长离2链·获得离火暴击+25%(8s)", who:"长离" },
+  { id:"cl_c6_def", chr:"长离", chain:6, skill:"任意", forChr:["长离"], dur:999, zone:"def", value:0.40, onlySkills:["e1","a11","a21","z21","r1"], name:"长离6链·赫羽/焚身/离火无视40%防御", who:"长离" },
+  { id:"yl_c1_mult", chr:"吟霖", chain:1, skills:["e01","e11"], onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.70, name:"吟霖1链·磁殛咆哮/召雷磁爆倍率+70%", who:"吟霖" },
+  { id:"xly_c3_mult", chr:"相里要", chain:3, skill:"任意", onlySkills:["e11","e21","r5"], dur:24, zone:"mult", value:0.63, name:"相里要3链·应刃/万方法则/一相万殊倍率+63%(24s)", who:"相里要" },
+  { id:"qs_c4_mult", chr:"秋水", chain:4, skill:"任意", onlySkills:["e11"], dur:999, zone:"mult", value:0.30, name:"秋水4链·雾化子弹倍率+30%", who:"秋水" },
+  { id:"qs_c6_crit", chr:"秋水", chain:6, skill:"r1", forChr:["秋水"], dur:30, zone:"crit", value:0.08, name:"秋水6链·雾里观花暴击+8%(30s)", who:"秋水" },
+  { id:"qs_c6_heavy", chr:"秋水", chain:6, onlySkills:["z01"], dur:999, zone:"dmg", value:0.50, name:"秋水6链·重击穿过虚实之门伤害+50%", who:"秋水" },
+  { id:"lupa_c3_mult", chr:"露帕", chain:3, skill:"任意", onlySkills:["r21"], dur:999, zone:"mult", value:1.00, name:"露帕3链·你无法逃离！倍率+100%", who:"露帕" },
+  { id:"ss_c5_mult", chr:"穗穗", chain:5, skill:"任意", onlySkills:["a11","a12","a13","a14","z1"], dur:999, zone:"mult", value:1.00, name:"穗穗5链·濯雨普攻/重击倍率+100%", who:"穗穗" },
+  { id:"ss_c6_cdm", chr:"穗穗", chain:6, skill:"任意", forChr:["穗穗"], onlySkills:["变1","e11"], dur:999, zone:"cdm", value:5.00, name:"穗穗6链·泠泠/醒春潮爆伤+500%", who:"穗穗" },
+  { id:"yn_c6_mult", chr:"尤诺", chain:6, skill:"任意", onlySkills:["e4"], dur:999, zone:"multAdd", value:1600, name:"尤诺6链·至臻的完满倍率+1600%", who:"尤诺" },
+  { id:"chx_c1_crit", chr:"炽霞", chain:1, skill:"任意", onlySkills:["e21"], dur:999, zone:"crit", value:1.00, name:"炽霞1链·轰轰必定暴击", who:"炽霞" },
+  { id:"yy_c1_elem", chr:"秧秧", chain:1, skill:"变1", forChr:["秧秧"], dur:8, zone:"elem", value:0.15, name:"秧秧1链·湛蓝礼赞后气动+15%(8s)", who:"秧秧" },
+  { id:"yy_c4_mult", chr:"秧秧", chain:4, skill:"任意", onlySkills:["空11"], dur:999, zone:"mult", value:0.95, name:"秧秧4链·释羽倍率+95%", who:"秧秧" },
+  { id:"yy_c5_mult", chr:"秧秧", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.85, name:"秧秧5链·朔风旋涌倍率+85%", who:"秧秧" },
+  { id:"yh_c5_crit", chr:"釉瑚", chain:5, skill:"变1", forChr:["釉瑚"], dur:14, zone:"crit", value:0.15, name:"釉瑚5链·遂心匣后暴击+15%(14s)", who:"釉瑚" },
+  // —— v222：千咲/坎特蕾拉/卡卡罗/布兰特/露帕/忌炎 共鸣链 ——
+  { id:"qx_c5_mult", chr:"千咲", chain:5, skill:"任意", onlySkills:["r31"], dur:999, zone:"mult", value:1.00, name:"千咲5链·即刻·归无倍率+100%", who:"千咲" },
+  { id:"ktrl_c2_mult", chr:"坎特蕾拉", chain:2, skill:"a41", onlySkills:["a11"], dur:999, zone:"mult", value:2.45, name:"坎特蕾拉2链·惊醒倍率+245%(陷溺后)", who:"坎特蕾拉" },
+  { id:"ktrl_c1_mult", chr:"坎特蕾拉", chain:1, skill:"任意", onlySkills:["e01","e11","a31"], dur:999, zone:"mult", value:0.50, name:"坎特蕾拉1链·翩跹/斑驳/感知汲取倍率+50%", who:"坎特蕾拉" },
+  { id:"ktrl_c3_mult", chr:"坎特蕾拉", chain:3, skill:"任意", onlySkills:["a41"], dur:999, zone:"mult", value:3.70, name:"坎特蕾拉3链·陷溺倍率+370%", who:"坎特蕾拉" },
+  { id:"ktrl_c6_mult", chr:"坎特蕾拉", chain:6, skill:"任意", onlySkills:["a21","a22","a23"], dur:999, zone:"mult", value:0.80, name:"坎特蕾拉6链·蛰幻三段倍率+80%", who:"坎特蕾拉" },
+  { id:"ktrl_c6_def", chr:"坎特蕾拉", chain:6, skill:"a41", forChr:["坎特蕾拉"], dur:10, zone:"def", value:0.30, name:"坎特蕾拉6链·陷溺后无视30%防御(10s)", who:"坎特蕾拉" },
+  { id:"kkr_c5_mult", chr:"卡卡罗", chain:5, skill:"任意", onlySkills:["变01","变02"], dur:999, zone:"mult", value:0.50, name:"卡卡罗5链·全境通缉/必要的手段倍率+50%", who:"卡卡罗" },
+  { id:"blt_c2_crit", chr:"布兰特", chain:2, skill:"任意", forChr:["布兰特"], onlySkills:["空1","空2","空3","空4","空5","空6","空7","空8","空9","空10"], dur:999, zone:"crit", value:0.30, name:"布兰特2链·空中攻击暴击+30%", who:"布兰特" },
+  { id:"blt_c6_mult", chr:"布兰特", chain:6, skill:"任意", forChr:["布兰特"], onlySkills:["空1","空2","空3","空4","空5","空6","空7","空8","空9","空10"], dur:999, zone:"mult", value:0.30, name:"布兰特6链·空中攻击倍率+30%", who:"布兰特" },
+  { id:"blt_c6_ignite", chr:"布兰特", chain:6, skill:"a11", forChr:["布兰特"], onlySkills:["a11"], dur:999, zone:"mult", value:0.30, name:"布兰特6链·火焰归亡曲再燃(+30%倍率)", who:"布兰特" },
+  { id:"lp_c5_skdeep", chr:"露帕", chain:5, skills:["r11","r21"], dur:10, zone:"skilldeep", type:"共鸣解放", value:0.15, name:"露帕5链·变奏后共鸣解放加深+15%(10s)", who:"露帕" },
+  { id:"lupa_c1_crit", chr:"露帕", chain:1, skill:"r01", dur:10, zone:"crit", value:0.20, name:"露帕1链·荣光后暴击+20%(10s)", who:"露帕" },
+  { id:"lupa_c3_res", chr:"露帕", chain:3, skill:"r01", dur:35, zone:"res", value:-0.15, team:true, name:"露帕3链·荣光期间全队无视15%热熔抗(35s)", who:"露帕" },
+  { id:"lupa_c6_def", chr:"露帕", chain:6, skill:"任意", onlySkills:["e22","r01","r21"], dur:999, zone:"def", value:0.30, name:"露帕6链·狼舞极/荣光/你无法逃离忽视30%防御", who:"露帕" },
+  { id:"jy_c6_mult", chr:"忌炎", chain:6, skill:"任意", onlySkills:["r1"], dur:999, zone:"multAdd", value:240, name:"忌炎6链·锐意之势2层×120%(近似+240%)", who:"忌炎" },
+  // —— v223：夏空/散华/卜灵 共鸣链（额外命中类见引擎）——
+  { id:"xk_c4_def", chr:"夏空", chain:4, skill:"任意", forChr:["夏空"], onlySkills:["z21","r01","r11"], dur:999, zone:"def", value:0.45, name:"夏空4链·四拍重奏/共鸣解放无视45%防御", who:"夏空" },
+  { id:"sh_c1_crit", chr:"散华", chain:1, skill:"a5", forChr:["散华"], dur:10, zone:"crit", value:0.15, name:"散华1链·第五段普攻后暴击+15%(10s)", who:"散华" },
+  { id:"bl_c1_crit", chr:"卜灵", chain:1, skill:"任意", forChr:["卜灵"], onlySkills:["e11"], dur:999, zone:"crit", value:0.20, name:"卜灵1链·飞雷诀·归一暴击+20%", who:"卜灵" },
+  { id:"bl_c6_skl", chr:"卜灵", chain:6, dur:999, needFlag:true, zone:"skill", type:"共鸣技能", value:0.25, team:true, name:"卜灵6链·三才合一期间共鸣技能加成提升至50%(+25%,勾选满足)", who:"卜灵" },
+  { id:"yl_c5_mult", chr:"吟霖", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:1.00, name:"吟霖5链·破天雷灭击伤害+100%(近似默认带印记)", who:"吟霖" },
+  { id:"wy_c3_def", chr:"渊武", chain:3, skill:"任意", forChr:["渊武"], onlySkills:["e11"], dur:999, zone:"defMult", value:0.20, name:"渊武3链·雷之楔协同+20%防御", who:"渊武" },
+  // —— v316：达妮娅2/莫宁5/散华4 明确倍率 ——
+  { id:"da_c2_r01", chr:"da", chain:2, skill:"任意", onlySkills:["r01","r02"], dur:999, zone:"mult", value:0.40, name:"达妮娅2链·放逐·幻灭之形倍率+40%", who:"达妮娅" },
+  { id:"da_c3_r31", chr:"da", chain:3, skill:"r31", onlySkills:["r31"], dur:999, zone:"mult", value:0.80, name:"达妮娅3链·帷幕终景·幻灭之形倍率+80%", who:"达妮娅" },
+  { id:"mo_c5_jet", chr:"mo", chain:5, skill:"任意", onlySkills:["e21"], dur:999, zone:"mult", value:1.60, name:"莫宁5链·震谐响应·粒子射流倍率+160%", who:"莫宁" },
+  { id:"sh_c4_mult", chr:"散华", chain:4, skill:"r1", onlySkills:["z11"], dur:5, zone:"mult", value:1.20, name:"散华4链·下次重击爆裂倍率+120%(5s)", who:"散华" },
+  { id:"kk_c2_skill", chr:"卡卡罗", chain:2, skills:["变01","变02"], dur:15, zone:"skill", type:"共鸣技能", value:0.30, name:"卡卡罗2链·变奏后共鸣技能伤害+30%(15s)", who:"卡卡罗" },
+  { id:"kk_c4_team", chr:"卡卡罗", chain:4, skill:"延1", dur:30, zone:"elem", value:0.20, team:true, name:"卡卡罗4链·延奏后全队导电+20%(30s)", who:"卡卡罗" },
+  { id:"kk_c5_skill", chr:"卡卡罗", chain:5, skills:["变01","变02"], dur:999, zone:"skill", type:"变奏", value:0.50, name:"卡卡罗5链·变奏技能伤害+50%", who:"卡卡罗" },
+  // —— v318：吟霖/卡提希娅3链已在旧条目，避免双算 ——
+  // —— v321：条件链（勾选本行「满足」才生效） ——
+  { id:"sh_c3_dmg", chr:"散华", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.35, name:"散华3链·目标<70%生命伤害+35%(勾选满足)", who:"散华" },
+  { id:"chx_c3_dmg", chr:"炽霞", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.40, name:"炽霞3链·目标<50%生命伤害+40%(勾选满足)", who:"炽霞" },
+  { id:"chx_c5_atk", chr:"炽霞", chain:5, skill:"任意", dur:999, needFlag:true, zone:"atk", value:0.30, name:"炽霞5链·加麻加辣满层攻击+30%(勾选满足)", who:"炽霞" },
+  // —— v322：属性过滤、夏空/凌阳 ——
+  { id:"xk_c1_atk", chr:"夏空", chain:1, skill:"a1", dur:10, zone:"atk", value:0.35, name:"夏空1链·施放普攻后攻击+35%(10s)", who:"夏空" },
+  // —— v351：功能链状态记录（只做开关/生效/失效，不进伤害乘区）——
+  { id:"st_shou_c1", chr:"守岸人", chain:1, skill:"任意", dur:25, needFlag:true, zone:"utility", name:"守岸人1链·星域时长/范围（手动）", who:"守岸人" },
+  { id:"st_shou_c3", chr:"守岸人", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"守岸人3链·回能（手动）", who:"守岸人" },
+  { id:"st_shou_c4", chr:"守岸人", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"守岸人4链·治疗（手动）", who:"守岸人" },
+  { id:"st_shou_c5", chr:"守岸人", chain:5, skill:"任意", dur:12, needFlag:true, zone:"utility", name:"守岸人5链·牵引（手动）", who:"守岸人" },
+  { id:"st_bl_c2", chr:"卜灵", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵2链·回能（手动）", who:"卜灵" },
+  { id:"st_bl_c3", chr:"卜灵", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵3链·治疗（手动）", who:"卜灵" },
+  { id:"st_bl_c4", chr:"卜灵", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"卜灵4链·治疗加成（手动）", who:"卜灵" },
+  { id:"st_bl_c5", chr:"卜灵", chain:5, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"卜灵5链·6层电磁（手动）", who:"卜灵" },
+  { id:"st_tq_c1", chr:"桃祈", chain:1, skill:"任意", dur:999, needFlag:true, state:"shield", zone:"utility", name:"桃祈1链·护盾量（手动）", who:"桃祈" },
+  { id:"st_tq_c3", chr:"桃祈", chain:3, skill:"任意", dur:30, needFlag:true, state:"shield", zone:"utility", name:"桃祈3链·护盾持续30s（手动）", who:"桃祈" },
+  { id:"st_tq_c4", chr:"桃祈", chain:4, skill:"任意", dur:5, needFlag:true, zone:"utility", name:"桃祈4链·回血/防御5s（手动）", who:"桃祈" },
+  { id:"st_yw_c1", chr:"渊武", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"渊武1链·攻速（手动）", who:"渊武" },
+  { id:"st_yw_c2", chr:"渊武", chain:2, skill:"任意", dur:15, needFlag:true, state:"shield", zone:"utility", name:"渊武2链·护盾（手动）", who:"渊武" },
+  { id:"st_yw_c4", chr:"渊武", chain:4, skill:"任意", dur:10, needFlag:true, state:"shield", zone:"utility", name:"渊武4链·护盾（手动）", who:"渊武" },
+  { id:"st_yw_c6", chr:"渊武", chain:6, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"渊武6链·防御（手动）", who:"渊武" },
+  { id:"st_jx_c1", chr:"鉴心", chain:1, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"鉴心1链·回能（手动）", who:"鉴心" },
+  { id:"st_jx_c2", chr:"鉴心", chain:2, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"鉴心2链·技能次数（手动）", who:"鉴心" },
+  { id:"st_jx_c3", chr:"鉴心", chain:3, skill:"任意", dur:12, needFlag:true, zone:"utility", name:"鉴心3链·架势（手动）", who:"鉴心" },
+  { id:"st_jx_c4", chr:"鉴心", chain:4, skill:"任意", dur:14, needFlag:true, zone:"utility", name:"鉴心4链·范围（手动）", who:"鉴心" },
+  { id:"st_jx_c5", chr:"鉴心", chain:5, skill:"任意", dur:14, needFlag:true, zone:"utility", name:"鉴心5链·范围（手动）", who:"鉴心" },
+  { id:"st_bz_c1", chr:"白芷", chain:1, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"白芷1链·回能（手动）", who:"白芷" },
+  { id:"st_bz_c3", chr:"白芷", chain:3, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"白芷3链·生命上限10s（手动）", who:"白芷" },
+  { id:"st_bz_c5", chr:"白芷", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"白芷5链·免死（手动）", who:"白芷" },
+  { id:"st_yy_c2", chr:"秧秧", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"秧秧2链·回能（手动）", who:"秧秧" },
+  { id:"st_yh_c1", chr:"釉瑚", chain:1, skill:"任意", dur:5, needFlag:true, zone:"utility", name:"釉瑚1链·免伤5s（手动）", who:"釉瑚" },
+  { id:"st_yh_c2", chr:"釉瑚", chain:2, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"釉瑚2链·诗中物效果额外一次（手动）", who:"釉瑚" },
+  { id:"st_yh_c4", chr:"釉瑚", chain:4, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"釉瑚4链·冷却（手动）", who:"釉瑚" },
+  { id:"st_ktrl_c4", chr:"坎特蕾拉", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"坎特蕾拉4链·治疗加成（手动）", who:"坎特蕾拉" },
+  { id:"st_ktrl_c5", chr:"坎特蕾拉", chain:5, skill:"任意", dur:999, needFlag:true, zone:"utility", name:"坎特蕾拉5链·召唤数（手动）", who:"坎特蕾拉" },
+  { id:"st_ake_c2", chr:"安可", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"安可2链·回能（手动）", who:"安可" },
+  { id:"st_ly_c1", chr:"凌阳", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"凌阳1链·抗打断（手动）", who:"凌阳" },
+  { id:"st_ly_c2", chr:"凌阳", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"凌阳2链·回能（手动）", who:"凌阳" },
+  { id:"st_chx_c2", chr:"炽霞", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"炽霞2链·回能（手动）", who:"炽霞" },
+  { id:"st_chx_c4", chr:"炽霞", chain:4, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"炽霞4链·热压弹（手动）", who:"炽霞" },
+  { id:"st_sh_c2", chr:"散华", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"散华2链·耐力/抗打断（手动）", who:"散华" },
+  { id:"st_mu_c5", chr:"弗洛洛", chain:5, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"弗洛洛5链·领域停滞/减伤（手动）", who:"弗洛洛" },
+  { id:"st_jy_c1", chr:"忌炎", chain:1, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"忌炎1链·技能次数/破阵值（手动）", who:"忌炎" },
+  { id:"st_qs_c1", chr:"秋水", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"秋水1链·冷却（手动）", who:"秋水" },
+  { id:"st_mca_c1", chr:"漂泊者-气动", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"漂气1链·抗打断（手动）", who:"漂泊者-气动" },
+  { id:"st_mca_c2", chr:"漂泊者-气动", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂气2链·治疗（手动）", who:"漂泊者-气动" },
+  { id:"st_mch_c2", chr:"漂泊者-湮灭", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂湮2链·冷却（手动）", who:"漂泊者-湮灭" },
+  { id:"st_mch_c3", chr:"漂泊者-湮灭", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂湮3链·回血（手动）", who:"漂泊者-湮灭" },
+  { id:"st_mcs_c3", chr:"漂泊者-衍射", chain:3, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"漂衍3链·共鸣效率20s（手动）", who:"漂泊者-衍射" },
+  { id:"st_mcs_c4", chr:"漂泊者-衍射", chain:4, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂衍4链·治疗（手动）", who:"漂泊者-衍射" },
+  { id:"st_mce_c1", chr:"漂泊者-导电", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"漂电1链·抗打断（手动）", who:"漂泊者-导电" },
+  { id:"st_mce_c2", chr:"漂泊者-导电", chain:2, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"漂电2链·5层电磁（手动）", who:"漂泊者-导电" },
+  { id:"st_wln_c1", chr:"维里奈", chain:1, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈1链·治疗/辅助（手动）", who:"维里奈" },
+  { id:"st_wln_c2", chr:"维里奈", chain:2, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈2链·治疗/辅助（手动）", who:"维里奈" },
+  { id:"st_wln_c3", chr:"维里奈", chain:3, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈3链·治疗/辅助（手动）", who:"维里奈" },
+  { id:"st_wln_c5", chr:"维里奈", chain:5, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈5链·治疗/辅助（手动）", who:"维里奈" },
+  { id:"st_mn_c1", chr:"莫宁", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁1链·标记（手动）", who:"莫宁" },
+  { id:"st_mn_c3", chr:"莫宁", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"莫宁3链·回能（手动）", who:"莫宁" },
+  { id:"st_mn_c4", chr:"莫宁", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁4链·治疗（手动）", who:"莫宁" },
+  { id:"st_mtf_c2", chr:"莫特斐", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"莫特斐2链·回能（手动）", who:"莫特斐" },
+  { id:"st_mtf_c4", chr:"莫特斐", chain:4, skill:"任意", dur:7, needFlag:true, zone:"utility", name:"莫特斐4链·浮翼延长7s（手动）", who:"莫特斐" },
+  { id:"st_xin_c4", chr:"心", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"心4链·全队属伤（手动）", who:"心" },
+  { id:"st_xin_c5", chr:"心", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"心5链·免死（手动）", who:"心" },
+  { id:"st_xy_c1", chr:"秧秧·玄翎", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"秧秧玄翎1链（手动）", who:"秧秧·玄翎" },
+  { id:"st_xy_c5", chr:"秧秧·玄翎", chain:5, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"秧秧玄翎5链（手动）", who:"秧秧·玄翎" },
+  { id:"st_ss_c1", chr:"穗穗", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗1链（手动）", who:"穗穗" },
+  { id:"st_ss_c3", chr:"穗穗", chain:3, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗3链（手动）", who:"穗穗" },
+  { id:"st_ss_c4", chr:"穗穗", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗4链（手动）", who:"穗穗" },
+];

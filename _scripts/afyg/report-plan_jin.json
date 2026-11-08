@@ -1,0 +1,5923 @@
+{
+ "plan": "plan_jin",
+ "rows": [
+  {
+   "i": 0,
+   "chr": "shou",
+   "sid": "a1",
+   "name": "普攻第一段伤害",
+   "types": "普攻",
+   "mult": 31.78,
+   "times": 1,
+   "ours": 542.529881587237,
+   "theirs": 543,
+   "diff": 0.4701184127629858,
+   "pct": 0.08665299898091838,
+   "err": null,
+   "o": {
+    "atk": 1469.798,
+    "dmgMult": 1.6,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.435978,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 467,
+    "atk": 1470,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1470,
+    "bonus": 0.6,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.47700000000000004,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 1,
+   "chr": "shou",
+   "sid": "a2",
+   "name": "普攻第二段伤害",
+   "types": "普攻",
+   "mult": 47.72,
+   "times": 1,
+   "ours": 814.648393623126,
+   "theirs": 815,
+   "diff": 0.3516063768739741,
+   "pct": 0.04316050699004759,
+   "err": null,
+   "o": {
+    "atk": 1469.798,
+    "dmgMult": 1.6,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.435978,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 701,
+    "atk": 1470,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1470,
+    "bonus": 0.6,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.47700000000000004,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 2,
+   "chr": "shou",
+   "sid": "a3",
+   "name": "普攻第三段伤害",
+   "types": "普攻",
+   "mult": 69.96,
+   "times": 1,
+   "ours": 1194.3168821851195,
+   "theirs": 1194,
+   "diff": -0.3168821851195389,
+   "pct": -0.026532504885956598,
+   "err": null,
+   "o": {
+    "atk": 1469.798,
+    "dmgMult": 1.6,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.435978,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1028,
+    "atk": 1470,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1470,
+    "bonus": 0.6,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.47700000000000004,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 3,
+   "chr": "zhe",
+   "sid": "r1",
+   "name": "共鸣解放·虚实境趣",
+   "types": "共鸣解放",
+   "mult": 0,
+   "times": 1,
+   "ours": 0,
+   "theirs": 0,
+   "diff": 0,
+   "pct": null,
+   "err": null,
+   "o": {
+    "atk": 2171.75,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 0,
+    "atk": 2172,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2172,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 4,
+   "chr": "zhe",
+   "sid": "a01",
+   "name": "第一段伤害",
+   "types": "普攻",
+   "mult": 83.52,
+   "times": 1,
+   "ours": 2730.2203136109724,
+   "theirs": 2731,
+   "diff": 0.7796863890275745,
+   "pct": 0.028557636361448147,
+   "err": null,
+   "o": {
+    "atk": 2171.75,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1814,
+    "atk": 2172,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2172,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 5,
+   "chr": "zhe",
+   "sid": "a02",
+   "name": "第二段伤害",
+   "types": "普攻",
+   "mult": 102.75,
+   "times": 1,
+   "ours": 3358.837849898556,
+   "theirs": 3359,
+   "diff": 0.1621501014437854,
+   "pct": 0.004827565625076247,
+   "err": null,
+   "o": {
+    "atk": 2171.75,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 2232,
+    "atk": 2172,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2172,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 6,
+   "chr": "zhe",
+   "sid": "a03",
+   "name": "第三段伤害",
+   "types": "普攻",
+   "mult": 133.61,
+   "times": 1,
+   "ours": 4367.633334549355,
+   "theirs": 4368,
+   "diff": 0.3666654506450868,
+   "pct": 0.008395060266264132,
+   "err": null,
+   "o": {
+    "atk": 2171.75,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 2902,
+    "atk": 2172,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2172,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 7,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 2131.6770432300227,
+   "theirs": 2132,
+   "diff": 0.3229567699772815,
+   "pct": 0.015150361120741529,
+   "err": null,
+   "o": {
+    "atk": 2171.75,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1416,
+    "atk": 2172,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2172,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 8,
+   "chr": "shou",
+   "sid": "z1",
+   "name": "重击伤害",
+   "types": "重击",
+   "mult": 45.81,
+   "times": 1,
+   "ours": 782.0419721683866,
+   "theirs": 782,
+   "diff": -0.04197216838656459,
+   "pct": -0.005366996897904208,
+   "err": null,
+   "o": {
+    "atk": 1469.798,
+    "dmgMult": 1.6,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.435978,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 673,
+    "atk": 1470,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1470,
+    "bonus": 0.6,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.47700000000000004,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 9,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 2131.6770432300227,
+   "theirs": 2132,
+   "diff": 0.3229567699772815,
+   "pct": 0.015150361120741529,
+   "err": null,
+   "o": {
+    "atk": 2171.75,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1416,
+    "atk": 2172,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2172,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 10,
+   "chr": "shou",
+   "sid": "q",
+   "name": "声骸技能 · 无归的谬误",
+   "types": "声骸",
+   "mult": 15.86,
+   "times": 1,
+   "ours": 7095.264358224545,
+   "theirs": 4288,
+   "diff": -2807.2643582245446,
+   "pct": -39.565324369774565,
+   "err": null,
+   "o": {
+    "atk": 38517.073280000004,
+    "dmgMult": 1.6,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.435978,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "生命",
+   "tBase": {
+    "unit": "生命",
+    "value": 3692,
+    "atk": 1470,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1470,
+    "bonus": 0.6,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.47700000000000004,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "life"
+  },
+  {
+   "i": 11,
+   "chr": "shou",
+   "sid": "r1",
+   "name": "洞悉伤害",
+   "types": "共鸣解放",
+   "mult": 58.92,
+   "times": 1,
+   "ours": 26358.951827653866,
+   "theirs": 15929,
+   "diff": -10429.951827653866,
+   "pct": -39.56891721586414,
+   "err": null,
+   "o": {
+    "atk": 38517.073280000004,
+    "dmgMult": 1.6,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.435978,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "生命",
+   "tBase": {
+    "unit": "生命",
+    "value": 13715,
+    "atk": 1470,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1470,
+    "bonus": 0.6,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.47700000000000004,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "life"
+  },
+  {
+   "i": 12,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 2260.5052287596372,
+   "theirs": 2261,
+   "diff": 0.494771240362752,
+   "pct": 0.021887639721773766,
+   "err": null,
+   "o": {
+    "atk": 2303,
+    "dmgMult": 1.94,
+    "deepMult": 1,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7650180000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1502,
+    "atk": 2303,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2303,
+    "bonus": 0.94,
+    "deep": 0,
+    "vuln": 0,
+    "crit": 0.8370000000000001,
+    "cdm": 1.9140000000000001,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 13,
+   "chr": "shou",
+   "sid": "延1",
+   "name": "双联合相",
+   "types": "协奏",
+   "mult": 0,
+   "times": 1,
+   "ours": 0,
+   "theirs": 0,
+   "diff": 0,
+   "pct": null,
+   "err": null,
+   "o": {
+    "atk": 1777.358,
+    "dmgMult": 1.6,
+    "deepMult": 1.2999999999999998,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7007280000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 0,
+    "atk": 1777,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1777,
+    "bonus": 0.6,
+    "deep": 0.3,
+    "vuln": 0,
+    "crit": 0.602,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.3,
+     "detail": "(1 + 30.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.6,
+     "detail": "(1 + 60.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 14,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 3466.0663811055438,
+   "theirs": 3466,
+   "diff": -0.06638110554376908,
+   "pct": -0.0019151712126963538,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 1.94,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 0.94,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.94,
+     "detail": "(1 + 94.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 15,
+   "chr": "jin",
+   "sid": "变1",
+   "name": "技能伤害",
+   "types": "变奏",
+   "mult": 159.05,
+   "times": 1,
+   "ours": 15131.880466820247,
+   "theirs": 15138,
+   "diff": 6.119533179753489,
+   "pct": 0.04044132646416898,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.26,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 4665,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.26,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.26,
+     "detail": "(1 + 126.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 16,
+   "chr": "jin",
+   "sid": "e11",
+   "name": "神霓飞芒伤害",
+   "types": "共鸣技能",
+   "mult": 197.29,
+   "times": 1,
+   "ours": 24118.621062993494,
+   "theirs": 24129,
+   "diff": 10.378937006506021,
+   "pct": 0.043032878950244324,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 5787,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 17,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 18,
+   "chr": "zhe",
+   "sid": "变1",
+   "name": "技能伤害",
+   "types": "变奏",
+   "mult": 258.48,
+   "times": 1,
+   "ours": 15863.386628303806,
+   "theirs": 15865,
+   "diff": 1.613371696194008,
+   "pct": 0.010170411489029973,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 6609,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 19,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 20,
+   "chr": "zhe",
+   "sid": "e01",
+   "name": "短按技能伤害",
+   "types": "共鸣技能",
+   "mult": 295.26,
+   "times": 1,
+   "ours": 18120.641967939428,
+   "theirs": 18122,
+   "diff": 1.358032060572441,
+   "pct": 0.007494392654394666,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 7550,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 21,
+   "chr": "zhe",
+   "sid": "a01",
+   "name": "第一段伤害",
+   "types": "普攻",
+   "mult": 83.52,
+   "times": 1,
+   "ours": 5125.7739523210075,
+   "theirs": 5126,
+   "diff": 0.22604767899247236,
+   "pct": 0.004410020439737927,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 2136,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 22,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 23,
+   "chr": "jin",
+   "sid": "e21",
+   "name": "凌霄·普攻第一段伤害",
+   "types": "共鸣技能",
+   "mult": 88.62,
+   "times": 1,
+   "ours": 10833.75841959797,
+   "theirs": 10838,
+   "diff": 4.241580402029285,
+   "pct": 0.039151513609136934,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 2599,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 24,
+   "chr": "jin",
+   "sid": "e22",
+   "name": "凌霄·普攻第二段伤害",
+   "types": "共鸣技能",
+   "mult": 129.95,
+   "times": 1,
+   "ours": 15886.333859475919,
+   "theirs": 15893,
+   "diff": 6.666140524081129,
+   "pct": 0.04196147823058993,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 3811,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 25,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 26,
+   "chr": "jin",
+   "sid": "e23",
+   "name": "凌霄·普攻第三段伤害",
+   "types": "共鸣技能",
+   "mult": 165.74,
+   "times": 1,
+   "ours": 20261.646586144976,
+   "theirs": 20270,
+   "diff": 8.353413855023973,
+   "pct": 0.041227714734382026,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 4861,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 27,
+   "chr": "jin",
+   "sid": "q",
+   "name": "声骸技能 · 角",
+   "types": "声骸",
+   "mult": 243.22,
+   "times": 1,
+   "ours": 23139.742012826282,
+   "theirs": 23150,
+   "diff": 10.257987173717993,
+   "pct": 0.04433060302933001,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.26,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 7134,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.26,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.26,
+     "detail": "(1 + 126.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 28,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 29,
+   "chr": "jin",
+   "sid": "e31",
+   "name": "逐天取月技能伤害",
+   "types": "共鸣技能",
+   "mult": 503.8,
+   "times": 1,
+   "ours": 61589.34204235452,
+   "theirs": 61616,
+   "diff": 26.657957645482384,
+   "pct": 0.043283394109239204,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 14776,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 30,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 31,
+   "chr": "jin",
+   "sid": "a1",
+   "name": "第一段伤害",
+   "types": "普攻",
+   "mult": 66.47,
+   "times": 1,
+   "ours": 6323.898740204601,
+   "theirs": 6327,
+   "diff": 3.1012597953986187,
+   "pct": 0.04904031393928587,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.26,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1950,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.26,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.26,
+     "detail": "(1 + 126.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 32,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 33,
+   "chr": "jin",
+   "sid": "e42",
+   "name": "惊龙破空·炳星伤害",
+   "types": "共鸣技能",
+   "mult": 2574.92,
+   "times": 1,
+   "ours": 314782.9071292169,
+   "theirs": 314919,
+   "diff": 136.092870783119,
+   "pct": 0.04323388205040857,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 75522,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 34,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 3673.345060303308,
+   "theirs": 3674,
+   "diff": 0.654939696692054,
+   "pct": 0.017829517400080874,
+   "err": null,
+   "o": {
+    "atk": 2346.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1530,
+    "atk": 2347,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2347,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 35,
+   "chr": "zhe",
+   "sid": "e01",
+   "name": "短按技能伤害",
+   "types": "共鸣技能",
+   "mult": 295.26,
+   "times": 1,
+   "ours": 18120.641967939428,
+   "theirs": 18122,
+   "diff": 1.358032060572441,
+   "pct": 0.007494392654394666,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 7550,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 36,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 37,
+   "chr": "zhe",
+   "sid": "e02",
+   "name": "长按技能伤害",
+   "types": "共鸣技能",
+   "mult": 295.26,
+   "times": 1,
+   "ours": 18120.641967939428,
+   "theirs": 18122,
+   "diff": 1.358032060572441,
+   "pct": 0.007494392654394666,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 7550,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 38,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 39,
+   "chr": "shou",
+   "sid": "e01",
+   "name": "黯星·蝶伤害",
+   "types": "共鸣技能",
+   "mult": 31.31,
+   "times": 1,
+   "ours": 1027.628889666176,
+   "theirs": 1027,
+   "diff": -0.6288896661760646,
+   "pct": -0.061198130229711545,
+   "err": null,
+   "o": {
+    "atk": 1777.358,
+    "dmgMult": 1.9,
+    "deepMult": 1.2999999999999998,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7007280000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 556,
+    "atk": 1777,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1777,
+    "bonus": 0.9,
+    "deep": 0.3,
+    "vuln": 0,
+    "crit": 0.602,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.3,
+     "detail": "(1 + 30.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.9,
+     "detail": "(1 + 90.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 40,
+   "chr": "zhe",
+   "sid": "e02",
+   "name": "长按技能伤害",
+   "types": "共鸣技能",
+   "mult": 295.26,
+   "times": 1,
+   "ours": 18120.641967939428,
+   "theirs": 18122,
+   "diff": 1.358032060572441,
+   "pct": 0.007494392654394666,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 7550,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 41,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 42,
+   "chr": "zhe",
+   "sid": "q",
+   "name": "声骸技能 · 赫卡忒",
+   "types": "声骸",
+   "mult": 45.59,
+   "times": 1,
+   "ours": 2797.9410259376764,
+   "theirs": 2798,
+   "diff": 0.05897406232361391,
+   "pct": 0.002107766453152138,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1166,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 43,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 44,
+   "chr": "zhe",
+   "sid": "e01",
+   "name": "短按技能伤害",
+   "types": "共鸣技能",
+   "mult": 295.26,
+   "times": 1,
+   "ours": 18120.641967939428,
+   "theirs": 18122,
+   "diff": 1.358032060572441,
+   "pct": 0.007494392654394666,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 7550,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 45,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 46,
+   "chr": "zhe",
+   "sid": "z01",
+   "name": "重击伤害",
+   "types": "重击",
+   "mult": 112.72,
+   "times": 1,
+   "ours": 6917.830937567337,
+   "theirs": 6919,
+   "diff": 1.1690624326629404,
+   "pct": 0.016899262835612383,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 2882,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 47,
+   "chr": "jin",
+   "sid": "变1",
+   "name": "技能伤害",
+   "types": "变奏",
+   "mult": 159.05,
+   "times": 1,
+   "ours": 15131.880466820247,
+   "theirs": 15138,
+   "diff": 6.119533179753489,
+   "pct": 0.04044132646416898,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.26,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 4665,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.26,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.26,
+     "detail": "(1 + 126.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 48,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 49,
+   "chr": "jin",
+   "sid": "e11",
+   "name": "神霓飞芒伤害",
+   "types": "共鸣技能",
+   "mult": 197.29,
+   "times": 1,
+   "ours": 24118.621062993494,
+   "theirs": 24129,
+   "diff": 10.378937006506021,
+   "pct": 0.043032878950244324,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 5787,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 50,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 51,
+   "chr": "jin",
+   "sid": "e21",
+   "name": "凌霄·普攻第一段伤害",
+   "types": "共鸣技能",
+   "mult": 88.62,
+   "times": 1,
+   "ours": 10833.75841959797,
+   "theirs": 10838,
+   "diff": 4.241580402029285,
+   "pct": 0.039151513609136934,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 2599,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 52,
+   "chr": "jin",
+   "sid": "e22",
+   "name": "凌霄·普攻第二段伤害",
+   "types": "共鸣技能",
+   "mult": 129.95,
+   "times": 1,
+   "ours": 15886.333859475919,
+   "theirs": 15893,
+   "diff": 6.666140524081129,
+   "pct": 0.04196147823058993,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 3811,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 53,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 54,
+   "chr": "jin",
+   "sid": "e23",
+   "name": "凌霄·普攻第三段伤害",
+   "types": "共鸣技能",
+   "mult": 165.74,
+   "times": 1,
+   "ours": 20261.646586144976,
+   "theirs": 20270,
+   "diff": 8.353413855023973,
+   "pct": 0.041227714734382026,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 4861,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 55,
+   "chr": "jin",
+   "sid": "e31",
+   "name": "逐天取月技能伤害",
+   "types": "共鸣技能",
+   "mult": 503.8,
+   "times": 1,
+   "ours": 61589.34204235452,
+   "theirs": 61616,
+   "diff": 26.657957645482384,
+   "pct": 0.043283394109239204,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 14776,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 56,
+   "chr": "zhe",
+   "sid": "a11",
+   "name": "墨鹤伤害",
+   "types": "普攻",
+   "mult": 65.21,
+   "times": 1,
+   "ours": 4002.0560276682572,
+   "theirs": 4002,
+   "diff": -0.05602766825722938,
+   "pct": -0.0013999721110824481,
+   "err": null,
+   "o": {
+    "atk": 2556.75,
+    "dmgMult": 2.24,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.1197680000000005,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1667,
+    "atk": 2557,
+    "hp": 16810,
+    "def": 1197
+   },
+   "t": {
+    "atk": 2557,
+    "bonus": 1.24,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.9620000000000001,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.24,
+     "detail": "(1 + 124.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 57,
+   "chr": "jin",
+   "sid": "a1",
+   "name": "第一段伤害",
+   "types": "普攻",
+   "mult": 66.47,
+   "times": 1,
+   "ours": 6323.898740204601,
+   "theirs": 6327,
+   "diff": 3.1012597953986187,
+   "pct": 0.04904031393928587,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.26,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 1950,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.26,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.26,
+     "detail": "(1 + 126.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 58,
+   "chr": "jin",
+   "sid": "r1",
+   "name": "技能伤害",
+   "types": "共鸣解放",
+   "mult": 1666.03,
+   "times": 1,
+   "ours": 158504.66403103762,
+   "theirs": 158573,
+   "diff": 68.33596896237577,
+   "pct": 0.043112907358366925,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.26,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 48865,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.26,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.26,
+     "detail": "(1 + 126.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 59,
+   "chr": "jin",
+   "sid": "e42",
+   "name": "惊龙破空·炳星伤害",
+   "types": "共鸣技能",
+   "mult": 2574.92,
+   "times": 1,
+   "ours": 314782.9071292169,
+   "theirs": 314919,
+   "diff": 136.092870783119,
+   "pct": 0.04323388205040857,
+   "err": null,
+   "o": {
+    "atk": 2931.7335,
+    "dmgMult": 2.904,
+    "deepMult": 1.15,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 2.8404160000000003,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 75522,
+    "atk": 2933,
+    "hp": 15385,
+    "def": 1258
+   },
+   "t": {
+    "atk": 2933,
+    "bonus": 1.9040000000000001,
+    "deep": 0.15,
+    "vuln": 0,
+    "crit": 0.912,
+    "cdm": 3.0180000000000002,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.15,
+     "detail": "(1 + 15.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 2.904,
+     "detail": "(1 + 190.4%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  },
+  {
+   "i": 60,
+   "chr": "shou",
+   "sid": "e41",
+   "name": "启迪伤害",
+   "types": "共鸣技能",
+   "mult": 226.5,
+   "times": 1,
+   "ours": 7433.980948878598,
+   "theirs": 7432,
+   "diff": -1.980948878597701,
+   "pct": -0.026647214893604776,
+   "err": null,
+   "o": {
+    "atk": 1777.358,
+    "dmgMult": 1.9,
+    "deepMult": 1.2999999999999998,
+    "vulnMult": 1,
+    "finalMult": 1,
+    "critExp": 1.7007280000000002,
+    "defF": 0.4884318766066838,
+    "resF": 0.9
+   },
+   "entBase": "攻击",
+   "tBase": {
+    "unit": "攻击",
+    "value": 4025,
+    "atk": 1777,
+    "hp": 23277,
+    "def": 1099
+   },
+   "t": {
+    "atk": 1777,
+    "bonus": 0.9,
+    "deep": 0.3,
+    "vuln": 0,
+    "crit": 0.602,
+    "cdm": 2.164,
+    "final": 0,
+    "def": 0.4884318766066838,
+    "res": 0.9,
+    "red": 1
+   },
+   "zones": [
+    {
+     "label": "加深区",
+     "value": 1.3,
+     "detail": "(1 + 30.0%)"
+    },
+    {
+     "label": "增伤区",
+     "value": 1.9,
+     "detail": "(1 + 90.0%)"
+    },
+    {
+     "label": "易伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "抗性区",
+     "value": 0.9,
+     "detail": "0.9000"
+    },
+    {
+     "label": "免伤区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "防御区",
+     "value": 0.4884318766066838,
+     "detail": "0.4884"
+    },
+    {
+     "label": "集谐区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "同奏区",
+     "value": 1,
+     "detail": "1.0000"
+    },
+    {
+     "label": "终伤区",
+     "value": 1,
+     "detail": "(1 + 0.0%)"
+    },
+    {
+     "label": "特殊区",
+     "value": 1,
+     "detail": "1.0000"
+    }
+   ],
+   "baseOurs": "atk"
+  }
+ ],
+ "unmapped": {}
+}

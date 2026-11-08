@@ -1,0 +1,1078 @@
+2010	CHARS	const CHARS = window.DATA_CHARS;   // 只读源文件
+2014	CHAR_TAG	const CHAR_TAG = { zan: "rt-zan", fei: "rt-fei", shou: "rt-shou", chun: "rt-chun", lok: "rt-lok", jin: "rt-jin", zhe: "r
+2019	TEAM	const TEAM = { main: "zan", sub1: "shou", sub2: "fei" };
+2020	ROLE_LABEL	const ROLE_LABEL = { main: "主C", sub1: "副C1", sub2: "副C2" };
+2021	teamKeys	function teamKeys() {
+2022	k	const k = [TEAM.main, TEAM.sub1, TEAM.sub2].filter(Boolean);
+2026	teamLabel	function teamLabel() { return teamKeys().map(k => (CHARS[k] || {}).name || k).join("+"); }
+2039	ECHO_MAIN	const ECHO_MAIN = window.DATA_ECHO_MAIN;   // 只读源文件
+2042	SUB_TIERS	const SUB_TIERS = window.DATA_SUB_TIERS;   // 只读源文件
+2043	SUB_ATK_FLAT	const SUB_ATK_FLAT = window.DATA_SUB_ATK_FLAT || [60, 50, 40, 30];  // 固定攻击只有 4 档
+2044	SUB_DEFAULT_TIER	const SUB_DEFAULT_TIER = 7;  // 默认 ⑦档（对齐 Excel 口径：暴40 / 爆80 / 攻20 / 技能30）
+2045	SUB_FIX_ATK	const SUB_FIX_ATK = 50;      // 固定攻击的旧口径默认值（老配置没写档位时按 50 算，保持数字不变）
+2047	ECHO_SUB	const ECHO_SUB = window.DATA_ECHO_SUB;   // 只读源文件
+2049	ECHO_SLOT_COUNT	const ECHO_SLOT_COUNT = 5;      // 固定 5 个声骸槽
+2050	ECHO_STAR_MAX	const ECHO_STAR_MAX = 12;      // 总星数上限
+2051	STAR_OPTIONS	const STAR_OPTIONS = [1, 3, 4];   // 游戏里没有 2C，只有 1/3/4
+2052	STAR_SECOND_MAIN	const STAR_SECOND_MAIN = { 1: { atk: 0, hp: 2280 }, 3: { atk: 100, hp: 0 }, 4: { atk: 150, hp: 0 } };
+2053	STAR_LABEL	const STAR_LABEL = { 1: "1★", 3: "3★", 4: "4★" };
+2055	mainPoolOf	function mainPoolOf(star) { return star === 4 ? ECHO_MAIN.c4 : (star === 3 ? ECHO_MAIN.c3 : ECHO_MAIN.c1); }
+2056	mainStatOf	function mainStatOf(star, key) { return (mainPoolOf(star) || []).find(x => x.k === key) || null; }
+2057	secondMainOf	function secondMainOf(star) { return STAR_SECOND_MAIN[star] || { atk: 0, hp: 0 }; }
+2058	cfgSlots	function cfgSlots(cfg) { return (cfg && Array.isArray(cfg.slots)) ? cfg.slots : []; }
+2059	totalStars	function totalStars(cfg) { return cfgSlots(cfg).reduce((a, s) => a + (s.star || 0), 0); }
+2060	slotFixAtkSum	function slotFixAtkSum(cfg) { return cfgSlots(cfg).reduce((a, s) => a + (secondMainOf(s.star).atk || 0), 0); }
+2061	slotFlatLifeSum	function slotFlatLifeSum(cfg) { return cfgSlots(cfg).reduce((a, s) => a + (secondMainOf(s.star).hp || 0), 0); }
+2064	defaultSlots	function defaultSlots(elem) {
+2065	e	const e = elem || "衍射";
+2075	subTierOf	function subTierOf(chr, sk) {
+2076	cfg	const cfg = ECHO_CONFIG[chr] || {};
+2080	subKeyOf	function subKeyOf(sk) { return (typeof sk === "string") ? sk : (sk && sk.k); }
+2082	setSubTier	function setSubTier(si, i, t) {
+2083	cfg	const cfg = ECHO_CONFIG[echoCur];
+2084	s	const s = cfgSlots(cfg)[si]; if (!s) return;
+2085	arr	const arr = s.subs || (s.subs = []);
+2086	cur	const cur = arr[i]; if (cur === undefined) return;
+2091	removeEchoSub	function removeEchoSub(si, i) {
+2092	s	const s = cfgSlots(ECHO_CONFIG[echoCur])[si]; if (!s) return;
+2097	setSlotStar	function setSlotStar(si, star) {
+2098	cfg	const cfg = ECHO_CONFIG[echoCur];
+2099	s	const s = cfgSlots(cfg)[si]; if (!s) return;
+2100	st	const st = parseInt(star) || 1;
+2101	tot	const tot = totalStars(cfg) - (s.star || 0) + st;
+2111	setSlotMain	function setSlotMain(si, key) {
+2112	s	const s = cfgSlots(ECHO_CONFIG[echoCur])[si]; if (!s) return;
+2119	subValue	function subValue(k, tier) {
+2120	T	const T = SUB_TIERS[(tier || SUB_DEFAULT_TIER) - 1] || SUB_TIERS[SUB_DEFAULT_TIER - 1];
+2136	subTierCount	function subTierCount(k) { return (k === "攻击固定") ? SUB_ATK_FLAT.length : SUB_TIERS.length; }
+2138	subTierLabel	function subTierLabel(k, n) {
+2140	T	const T = SUB_TIERS[n - 1];
+2144	ECHO_FIX_ATK	const ECHO_FIX_ATK = 350; // 标准配装第二主条合计 = 4★150 + 3★100×2
+2146	ECHOES	const ECHOES = window.DATA_ECHOES;   // 只读源文件
+2152	WEAPON_DB	const WEAPON_DB = window.DATA_WEAPON_DB;   // 只读源文件
+2157	ECHO_4C_DB	const ECHO_4C_DB = window.DATA_ECHO_4C_DB;   // 只读源文件
+2158	ECHO_3C_DB	const ECHO_3C_DB = window.DATA_ECHO_3C_DB;   // 只读源文件
+2159	SET_4C	const SET_4C = window.DATA_SET_4C;   // 只读源文件
+2160	SET_3C	const SET_3C = window.DATA_SET_3C;   // 只读源文件
+2165	FOLD_KEY	const FOLD_KEY = "ww_fold_v1";
+2166	foldState	function foldState() {
+2169	applyFold	function applyFold() {
+2170	st	const st = foldState();
+2176	toggleCard	function toggleCard(id) {
+2177	c	const c = document.getElementById(id);
+2179	st	const st = foldState();
+2180	now	const now = !c.classList.contains("collapsed");
+2188	echo4cKeyOf	function echo4cKeyOf(chr) {
+2195	first4cOf	function first4cOf(chr) {
+2196	cfg	const cfg = ECHO_CONFIG[chr] || {};
+2197	k	const k = echo4cKeyOf(chr);
+2198	base	const base = k ? ECHO_4C[k] : null;
+2199	nm	const nm = cfg.first4c;
+2203	d	const d = ECHO_4C_DB.find(x => x.name === nm) || ECHO_3C_DB.find(x => x.name === nm);
+2207	first4cList	function first4cList(chr) {
+2208	cfg	const cfg = ECHO_CONFIG[chr] || {};
+2209	allow4	const allow4 = SET_4C[cfg.set] || [];
+2210	allow3	const allow3 = SET_3C[cfg.set] || [];
+2211	pick	const pick = (db, allow) => allow.map(n => db.find(x => x.name === n)).filter(Boolean);
+2212	l4	const l4 = allow4.length ? pick(ECHO_4C_DB, allow4) : ECHO_4C_DB.slice();
+2213	l3	const l3 = allow3.length ? pick(ECHO_3C_DB, allow3) : [];
+2214	list	const list = l4.concat(l3);
+2219	charWType	function charWType(chr) { return (CHARS[chr] && CHARS[chr].wtype) || ""; }
+2220	wpOf	function wpOf(chr) {
+2221	cfg	const cfg = ECHO_CONFIG[chr] || {};
+2222	base	const base = WEAPONS[chr] || {};
+2223	wt	const wt = charWType(chr);
+2224	list	const list = (typeof WEAPON_DB !== "undefined" && WEAPON_DB[wt]) || [];
+2225	nm	const nm = cfg && cfg.weaponName;
+2227	w	const w = list.find(x => x.n === nm);
+2229	SUBNAME	const SUBNAME = { crit: "暴击率", cdm: "暴击伤害", atkStat: "攻击力%", er: "共鸣效率", hp: "生命值" };
+2240	whiteAtkOf	function whiteAtkOf(chr) {
+2241	c	const c = CHARS[chr] || {}, w = wpOf(chr) || {};
+2246	ECHO_4C	const ECHO_4C = window.DATA_ECHO_4C;   // 只读源文件
+2253	ECHO_CONFIG	const ECHO_CONFIG = {
+2442	WEAPONS	const WEAPONS = (function () {
+2443	DEF_WN	const DEF_WN = {
+2448	o	const o = {};
+2449	pick	const pick = (nm) => {
+2473	CHAR_DB	const CHAR_DB = window.DATA_CHAR_DB;   // 只读源文件
+2474	SKILLS_DB	const SKILLS_DB = window.DATA_SKILLS_DB;   // 只读源文件
+2477	ECHO_PRESETS	let ECHO_PRESETS = [
+2524	DATA_SKILLS_RAW	const DATA_SKILLS_RAW = window.DATA_SKILLS || {};   // 已弃用（保留引用兼容）
+2525	SKILLS	const SKILLS = {};                                  // 由 ensureChar 填充
+2530	BUFFS	const BUFFS = window.DATA_BUFFS;   // P2c：数据已搬到 data\增益-BUFFS.js
+2544	DEFAULT_AXIS_JIN	const DEFAULT_AXIS_JIN = [
+2605	skillDef	function skillDef(chr, sid) {
+2606	list	const list = SKILLS[chr] || [];
+2607	found	const found = list.find(s => s.id === sid) || list.find(s => s.code === sid);
+2630	firstElemOf	function firstElemOf(first, elem) {
+2635	echoBonus	function echoBonus(chr, elem, type) {
+2636	cfg	const cfg = ECHO_CONFIG[chr] || {};
+2637	r	const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0, gnde
+2638	slots	const slots = cfgSlots(cfg);
+2640	slotFixAtk	let slotFixAtk = 0, slotFlatLife = 0;
+2674	set	const set = ECHOES.find(x => x.id === cfg.set);
+2680	wp	const wp = (typeof wpOf === "function") ? wpOf(chr) : WEAPONS[chr];
+2706	ec4	const ec4 = (typeof first4cOf === "function") ? first4cOf(chr) : ECHO_4C[chr];
+2720	trigToSkill	function trigToSkill(trig) {
+2734	trigToTypes	function trigToTypes(trig) {
+2739	weaponResoBuffs	function weaponResoBuffs() {
+2740	out	const out = [];
+2814	CRIT_MODE	var CRIT_MODE = "expect";
+2821	cfg	const cfg = ctx.cfg || function () { return {}; };
+2835	ev	const ev = ctx.ev;
+2840	sk	const sk = (b.skill === undefined || b.skill === null || b.skill === '') ? '任意' : b.skill;
+2841	SKILL_TRIG_TYPES	const SKILL_TRIG_TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "效应", "治疗"];
+2842	_sdTrig	const _sdTrig = skillDef(ev.chr, ev.skill) || {};
+2843	_dmgTypes	const _dmgTypes = _sdTrig.types || [_sdTrig.type];
+2844	_castTypes	const _castTypes = (_sdTrig.castTypes && _sdTrig.castTypes.length) ? _sdTrig.castTypes : _dmgTypes;
+2845	_evTypes	const _evTypes = Array.from(new Set(_dmgTypes.concat(_castTypes)));
+2846	_byType	const _byType = SKILL_TRIG_TYPES.indexOf(sk) >= 0;
+2847	_trigTypes	const _trigTypes = (b.triggerTypes && b.triggerTypes.length) ? b.triggerTypes : (_byType ? [sk] : null);
+2848	hitSkill	const hitSkill = b.skills ? b.skills.includes(ev.skill)
+2877	base	const base = o.base || 10027;
+2878	lvF	const lvF = 16.0;                                  // 90 级等级倍率 1600%
+2879	resF	const resF = 1 - (o.res == null ? 0.2 : o.res);
+2880	defF	const defF = (100 + (o.lv || 90)) / ((100 + (o.lv || 90)) + (99 + (o.enemyLv || 100)));
+2881	boostF	const boostF = 1 + ((o.boost || 0) / 100);
+2882	times	const times = Math.max(1, o.times || 1);
+2883	dmgVal	const dmgVal = base * lvF * resF * defF * boostF * times;
+2894	sd	const sd = skillDef(chr, sid);
+2895	atkPct	let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, gndeep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, 
+2896	elemAcc	const elemAcc = { effectdeep: {}, effect: {} };   // 按效应名累计的加深/加成
+2897	sdTypes	let sdTypes = sd.types || [sd.type];          // 技能类型（提前：multType 等需要）
+2898	castTypes	let castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : sdTypes;   // 施放类型（如赞妮重斩=普攻施放/重击伤害）
+2900	_daniaVpor	const _daniaVpor = (opts && opts.daniaVpor) || resLayers || 0;
+2951	sdEffect	const sdEffect = sd.effect || (sd.gn ? "光噪" : "");
+2953	ec	const ec = echoBonus(chr, sd.elem, sd.type);
+3026	cSelf	const cSelf = CHARS[chr] || {};
+3027	baseVal	const baseVal = sd.scale === "life" ? (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct))
+3030	atk	const atk = baseVal * (1 + atkPct) + ec.fixAtk + fixAtkBuff;
+3033	_resLv	const _resLv = (resLayers == null || !(resLayers > 0)) ? 0 : resLayers;
+3034	_resAdd	const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv) : 0;
+3035	mult	const mult = ((multOverride != null && multOverride >= 0) ? multOverride : (sd.mult * (1 + multBoost) + multAdd)) + _res
+3039	noBuff	const noBuff = !!sd.noBuff;
+3041	effectDmg	let effectDmg = 0;
+3043	dmgMult	const dmgMult = noBuff ? 1 : (1 + dmg + elem + skillType + effectDmg);
+3045	deepMult	let deepMult = 1 + deep;
+3047	effectDeep	let effectDeep = 0;
+3062	vulnMult	const vulnMult = noBuff ? 1 : (1 + vuln);
+3064	baseCrit	const baseCrit = CHARS[chr] ? CHARS[chr].crit : 0.05;
+3065	baseCdm	const baseCdm = CHARS[chr] ? CHARS[chr].cdm : 1.5;
+3066	critRate	const critRate = Math.min(1, baseCrit + crit);
+3067	critDmg	const critDmg = baseCdm + cdm;
+3068	critExp	const critExp = (CRIT_MODE === "crit") ? (1 + 1 * (critDmg - 1)) : (1 + critRate * (critDmg - 1));
+3070	_defStack	let _defStack = 0;
+3077	defF	const defF = (800 + 8 * 90) / (1592 * (1 - Math.min(0.9, defIgn + _defStack)) + 800 + 8 * 90);
+3079	resF	const resF = Math.max(0.1, 1 - (0.1 + res)); // 抗性=基础10%+减抗res(负值)；承伤=1-抗性
+3081	_ecfg	const _ecfg = ECHO_CONFIG[chr] || {};
+3082	_hb	const _hb = _ecfg.harmBoost !== undefined ? _ecfg.harmBoost : 10;
+3085	_cJx	const _cJx = CHARS[chr] || {};
+3086	_lay	let _lay = _cJx.jxResp ? (_ecfg.jxLayers || 0) : 0;
+3089	finalMult	const finalMult = noBuff ? 1 : (1 + fin);
+3103	_times	const _times = (times == null || !(times > 0)) ? 1 : times;
+3104	oneHit	const oneHit = atk * (mult / 100) * dmgMult * deepMult * vulnMult * finalMult * critExp * defF * resF;
+3105	dmgVal	const dmgVal = oneHit * _times + fixDmg;
+3117	expandAuto	function expandAuto(axis) {
+3118	out	const out = [];
+3119	base	const base = axis.slice().sort((a, b) => a.t - b.t);
+3182	chrCN	function chrCN(key) {
+3185	c	const c = CHARS[key];
+3193	chrSame	function chrSame(a, b) {
+3203	n	var n = 0;
+3220	n	var n = 0;
+3251	dmgSum	var dmgSum = 0, details = [];
+3269	dmgSum	var dmgSum = 0, details = [];
+3270	now	var now = ev.t || 0;
+3301	dmgSum	var dmgSum = 0, details = [];
+3302	list	var list = [];
+3311	ce	var ce = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
+3350	snap	var snap = {};
+3378	HARM_GAUGE	const HARM_GAUGE = { max: 100, gain: 3.2, lockout: 5, fieldBoost: 0.5, fieldDur: 25 };
+3383	MONING	const MONING = {
+3389	moFieldBuffs	function moFieldBuffs(buffMap, t) {
+3390	ids	const ids = ["mo_r1_crit", "mo_r1_cdm", "mo_r1_fix"];
+3396	harmGaugeRestore	function harmGaugeRestore(d) {
+3418	ZANFEI_PASSIVE	const ZANFEI_PASSIVE = {
+3437	DUET	const DUET = {
+3445	duetInit	function duetInit() { return { hold: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, suoExtra: -1, 
+3446	duetHolder	function duetHolder(duet, chr, t) {
+3447	u	const u = duet.hold.get(chr);
+3451	duetOnSwitch	function duetOnSwitch(duet, prevChr, nextChr, t, axis, stacksCap) {
+3452	out	const out = { extra: null, responded: false, consumed: false };
+3461	nc	const nc = CHARS[nextChr] || {};
+3477	zanfeiInit	function zanfeiInit(chain) { return { yan: 0, blaze: -1, embers: [], conv: 0, spent: 0, auto: 0, chain: chain || 0, spen
+3478	zanfeiCap	function zanfeiCap(zf, t) { return (zf.blaze >= 0 && t <= zf.blaze) ? ZANFEI_PASSIVE.capBlaze : ZANFEI_PASSIVE.capNormal
+3479	zanfeiGain	function zanfeiGain(zf, n, t) { if (!n) return; zf.yan = Math.min(zanfeiCap(zf, t), zf.yan + n); }
+3481	zanfeiConvert	function zanfeiConvert(zf, n, t) {
+3490	spectroApplier	function spectroApplier(sd, chr) {
+3491	list	const list = [];
+3494	ce	const ce = (CHARS[chr] && CHARS[chr].effects) || [];
+3498	runSimulation	function runSimulation(axis, seed) {
+3499	buffMap	const buffMap = new Map(); // id -> {…b, start, end}
+3501	_allBuffs	const _allBuffs = (typeof weaponResoBuffs === "function")
+3503	ledger	const ledger = { hits: [], cum: 0, cumSeries: [], startT: null };   // P3d：账本
+3506	axisChrs	const axisChrs = new Set(axis.map(e => e.chr));
+3507	axisCNs	const axisCNs = new Set(axis.map(e => chrCN(e.chr)));
+3510	fullAxis	const fullAxis = expandAuto(axis);
+3512	nextChrMap	const nextChrMap = new Map();
+3519	appliedEffects	const appliedEffects = new Set();                 // 兼容旧逻辑（有/无）
+3520	targetState	const targetState = {};                           // 目标状态：{效应名:{stacks,until}}
+3522	teamHasQX	const teamHasQX = axisChrs.has("千咲") || axisChrs.has("qianxiao");   // 千咲 -> 效应上限+3
+3523	prevT	let prevT = 0;                                    // 上一步时间（用于 stateTick）
+3524	effTotal	let effTotal = 0;                                 // 效应自身伤害累计
+3525	effDetail	const effDetail = [];                             // 效应伤害明细
+3527	zanKey	const zanKey = [...axisChrs].find(function (c) { return chrCN(c) === ZANFEI_PASSIVE.key; });
+3528	_zanCfg	let _zanCfg = zanKey ? (ECHO_CONFIG[zanKey] || null) : null;
+3532	zf	const zf = zanKey ? zanfeiInit(_zanCfg ? (_zanCfg.chain || 0) : 0) : null;
+3534	duetRespChrs	const duetRespChrs = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).duetResp; });
+3535	duetCanHold	const duetCanHold = [...axisChrs].some(function (c) { return !!DUET.gainOn[chrCN(c)] || !!DUET.gainCond[chrCN(c)]; });
+3536	duet	const duet = (duetRespChrs.length || duetCanHold) ? duetInit() : null;
+3538	xinKey	const xinKey = [...axisChrs].find(function (c) { return chrCN(c) === "心"; });
+3539	suoKey	const suoKey = [...axisChrs].find(function (c) { return chrCN(c) === "锁暝"; });
+3540	xinChain	const xinChain = xinKey ? ((ECHO_CONFIG[xinKey] || {}).chain || 0) : 0;
+3541	xinRes	const xinRes = xinKey ? { ying: 0, zhao: 0, tongyu: false } : null;   // 应世心 / 照世心 / 统御众机
+3542	suoChain	const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
+3543	suoRes	const suoRes = suoKey ? { wangzhi: 0, phase: "念起", jinsuoUntil: 0, xieqiUntil: 0, outroReadyUntil: 0 } : null;   // 妄执 /
+3544	qingKey	const qingKey = [...axisChrs].find(function (c) { return chrCN(c) === "清宵"; });
+3545	qingRes	const qingRes = qingKey ? { qin: 0, jian: 0, jinsheng: false, xinjian: 0 } : null;   // 琴心/剑韵/金声玉振/心剑意
+3546	qingState	const qingState = qingKey ? { tianUsed: false, z01Boost: false, tianxin: true } : null;   // 天钧解锁 / 弦剑强化 / 天心空明
+3547	luKey	const luKey = [...axisChrs].find(function (c) { return chrCN(c) === "陆·赫斯"; });
+3548	luState	const luState = luKey ? { layers: 0, golden: false, energy: 0 } : null;   // 终局之释义 / 黄金裁量 / 日髓能流
+3549	daniaRes	const daniaRes = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
+3551	xinMode	const xinMode = xinKey ? modeOfChr(xinKey) : null;
+3552	_duetCap	let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
+3555	duetStacksCap	const duetStacksCap = Math.min(4, _duetCap);
+3557	hg	const hg = { v: 0, lockUntil: 0, fieldUntil: -1, exec: 0, blocked: 0, peak: 0 };
+3560	jxRespCount	const jxRespCount = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).jxResp; }).length;
+3561	jxLayers	const jxLayers = 1 + jxRespCount;
+3562	_hitOpts	const _hitOpts = { jxLayers: jxLayers, targetState: targetState };
+3565	aimChr	const aimChr = [...axisChrs].find(function (c) { return chrCN(c) === "爱弥斯"; });
+3566	aimMode	const aimMode = aimChr ? modeOfChr(aimChr) : null;
+3567	aimSync	const aimSync = aimChr ? { value: 0 } : null;   // 爱弥斯【同步率】上限100
+3568	aimReso	const aimReso = aimChr ? { value: 0 } : null;   // 爱弥斯【共鸣率】上限100
+3569	aimDeep	const aimDeep = new Map();   // chr -> { until, up }
+3572	aimState	const aimState = (aimMode === "震谐") ? { trail: 0, until: -1, starUntil: -1, freeNext: false, extra: 0, peak: 0 } : null;
+3574	dyKey	const dyKey = [...axisChrs].find(function (c) { return chrCN(c) === "达妮娅"; });
+3575	dyMode	const dyMode = dyKey ? modeOfChr(dyKey) : null;
+3576	dyNext	const dyNext = new Map();   // chr -> { until, up }（仅集谐模态）
+3578	anKey	const anKey = [...axisChrs].find(function (c) { return chrCN(c) === "安可"; });
+3579	anState	const anState = anKey ? { stacks: 0, until: 0, chain: ((ECHO_CONFIG[anKey] || {}).chain || 0) } : null;
+3581	mtKey	const mtKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫特斐"; });
+3582	mtState	const mtState = mtKey ? { until: 0, chain: ((ECHO_CONFIG[mtKey] || {}).chain || 0) } : null;
+3584	qsKey	const qsKey = [...axisChrs].find(function (c) { return chrCN(c) === "秋水"; });
+3585	qsState	const qsState = qsKey ? { mistUntil: 0, chain: ((ECHO_CONFIG[qsKey] || {}).chain || 0) } : null;
+3587	blKey	const blKey = [...axisChrs].find(function (c) { return chrCN(c) === "卜灵"; });
+3588	blState	const blState = blKey ? { stage: 0, until: 0, chain: ((ECHO_CONFIG[blKey] || {}).chain || 0) } : null;
+3590	ynKey	const ynKey = [...axisChrs].find(function (c) { return chrCN(c) === "尤诺"; });
+3591	ynState	const ynState = ynKey ? { stacks: 0, until: 0, domainUntil: 0, lastTick: 0, chain: ((ECHO_CONFIG[ynKey] || {}).chain || 
+3593	qxKey	const qxKey = [...axisChrs].find(function (c) { return chrCN(c) === "千咲"; });
+3594	qxState	const qxState = qxKey ? { until: 0, lastVoid: -99, chain: ((ECHO_CONFIG[qxKey] || {}).chain || 0) } : null;
+3596	yhKey	const yhKey = [...axisChrs].find(function (c) { return chrCN(c) === "釉瑚"; });
+3597	yhState	const yhState = yhKey ? { charms: [], chain: ((ECHO_CONFIG[yhKey] || {}).chain || 0) } : null;
+3599	shieldState	const shieldState = { amount: 0, until: 0, source: "", lastSoh: -99 };
+3600	sohWindow	const sohWindow = new Map();   // chr -> 画地类被动窗口
+3601	setStack	const setStack = new Map();   // chr|set -> {stacks,until,last}
+3602	utilityState	const utilityState = { interruptUntil: 0, pullUntil: 0, noDeathUntil: 0 };
+3603	energyState	const energyState = new Map();   // chr -> 协奏能量累计
+3605	applyShieldSets	function applyShieldSets(t) {
+3644	moKey	const moKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫宁"; });
+3645	mo	const mo = moKey
+3647	prevChr	let prevChr = null;
+4436	endT	const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;
+4437	duration	const duration = endT - (ledger.startT ?? 0);
+4469	aggregate	function aggregate(hits) {
+4470	byType	const byType = {}, byElem = {}, byChr = {}, typeDetail = {}, elemDetail = {}, chrDetail = {};
+4471	total	const total = hits.reduce((a, h) => a + h.dmg, 0) || 1;
+4501	buffCoverage	function buffCoverage(res) {
+4502	axis	const axis = currentAxis();
+4503	rows	const rows = res.buffs.map(b => {
+4521	AXIS_ZANFEI	const AXIS_ZANFEI = [
+4590	PLANS	let PLANS = [
+4600	CUR_PLAN	let CUR_PLAN = "plan_zanfei";
+4601	curPlan	function curPlan() { return PLANS.find(x => x.id === CUR_PLAN) || PLANS[0]; }
+4604	migrateEchoCfg	function migrateEchoCfg(cfg) {
+4607	se	const se = cfg.subsEcho || {};
+4619	snapshotEcho	function snapshotEcho(team) {
+4620	o	const o = {};
+4624	applyPlanEcho	function applyPlanEcho(p) {
+4628	renderPlanBar	function renderPlanBar() {
+4629	el	const el = document.getElementById("planBar");
+4631	opts	const opts = PLANS.map(x => `<option value="${x.id}" ${x.id === CUR_PLAN ? "selected" : ""}>${x.name}</option>`).join(""
+4642	applyPlan	function applyPlan(id) {
+4644	p	const p = curPlan();
+4649	list	const list = (SKILLS[TEAM.main] || []).filter(x => x.mult > 0);
+4653	savePlanFromCurrent	function savePlanFromCurrent() {
+4654	p	const p = curPlan();
+4664	weaponTypeOfName	function weaponTypeOfName(n) {
+4672	editWeaponSource	function editWeaponSource() {
+4673	ch	const ch = echoCur || TEAM.main;
+4674	cfg	const cfg = ECHO_CONFIG[ch] || {};
+4675	cur	const cur = cfg.weaponName || (WEAPONS[ch] && WEAPONS[ch].name) || "";
+4683	editFirstEchoSource	function editFirstEchoSource() {
+4684	ch	const ch = echoCur || TEAM.main;
+4685	fe	const fe = first4cOf(ch);
+4687	kind	let kind = "echo4c";
+4697	editSetSource	function editSetSource() {
+4698	cfg	const cfg = ECHO_CONFIG[echoCur] || {};
+4699	se	const se = ECHOES.find(x => x.id === cfg.set);
+4703	saveEchoToPlan	function saveEchoToPlan() {
+4704	p	const p = curPlan();
+4706	names	const names = [TEAM.main, TEAM.sub1, TEAM.sub2].filter(Boolean)
+4710	newPlan	function newPlan() {
+4711	nm	const nm = prompt("新方案名称：", "新配队方案");
+4713	id	const id = "plan_" + Date.now();
+4721	renamePlan	function renamePlan() {
+4722	p	const p = curPlan();
+4723	nm	const nm = prompt("重命名方案：", p.name);
+4728	deletePlan	function deletePlan() {
+4730	p	const p = curPlan();
+4736	axisState	let axisState = [];
+4737	currentAxis	function currentAxis() {
+4751	renderAxisLegend	function renderAxisLegend() {
+4752	el	const el = document.getElementById("axisLegend");
+4754	col	const col = { main: "var(--gold)", sub1: "var(--cyan)", sub2: "var(--green)" };
+4755	rl	const rl = { main: "主C", sub1: "副C1", sub2: "副C2" };
+4762	AXIS_FOLD_OPEN	let AXIS_FOLD_OPEN = true;
+4763	restoreCritMode	function restoreCritMode() {
+4764	sel	const sel = document.getElementById("critModeSel");
+4768	restoreAxisFold	function restoreAxisFold() {
+4769	d	const d = document.getElementById("axisFold");
+4774	renderAxisLegend	function renderAxisLegend() {
+4775	el	const el = document.getElementById("axisLegend");
+4777	col	const col = { main: "var(--gold)", sub1: "var(--cyan)", sub2: "var(--green)" };
+4778	rl	const rl = { main: "主C", sub1: "副C1", sub2: "副C2" };
+4785	renderTeamBar	function renderTeamBar() {
+4786	el	const el = document.getElementById("teamBar");
+4788	mk	const mk = (roleKey, label) => {
+4806	onTeamChanged	function onTeamChanged() {
+4807	list	const list = (SKILLS[TEAM.main] || []).filter(x => x.mult > 0);
+4812	keys	const keys = teamKeys().filter(Boolean);
+4813	axisChrs	const axisChrs = [...new Set(axisState.map(r => r.chr))];
+4814	sameSet	const sameSet = axisChrs.length === keys.length
+4830	REC_EDIT	let REC_EDIT = null;   // { kind, chr, idx, orig, srcLabel }
+4833	REC_KINDS	const REC_KINDS = {
+4863	recLocate	function recLocate(kind, ctx) {
+4864	k	const k = REC_KINDS[kind];
+4866	arr	const arr = k.lib(ctx);
+4868	f	const f = k.keyField;
+4869	idx	const idx = arr.findIndex(x => x && x[f] === ctx.name);
+4874	skillLibOf	function skillLibOf(chr) {
+4890	REC_FIELD_ORDER	const REC_FIELD_ORDER = ["code", "name", "group", "sname", "type", "elem", "mult", "chain", "tag", "desc",
+4893	recFieldsOf	function recFieldsOf(obj) {
+4894	keys	const keys = Object.keys(obj);
+4895	known	const known = REC_FIELD_ORDER.filter(k => keys.includes(k));
+4896	rest	const rest = keys.filter(k => !REC_FIELD_ORDER.includes(k));
+4899	openRecEditor	function openRecEditor(kind, ctx) {
+4901	k	const k = REC_KINDS[kind];
+4903	loc	const loc = recLocate(kind, ctx);
+4909	closeRecEditor	function closeRecEditor() {
+4913	renderRecEditor	function renderRecEditor() {
+4915	k	const k = REC_KINDS[REC_EDIT.kind];
+4916	cur	const cur = (REC_EDIT.loc && REC_EDIT.loc.obj) || {};
+4917	body	const body = document.getElementById("recBody");
+4921	rows	const rows = recFieldsOf(cur).map(f => {
+4942	saveRecEditor	function saveRecEditor() {
+4944	k	const k = REC_KINDS[REC_EDIT.kind];
+4945	ctx	const ctx = REC_EDIT.ctx;
+4946	loc	const loc = REC_EDIT.loc;
+4947	cur	const cur = loc ? loc.obj : null;
+4949	orig	const orig = REC_EDIT.orig;
+4951	form	const form = {};
+4962	rollback	const rollback = [];
+4979	newKey	const newKey = cur[loc.keyField];
+4987	msg	const msg = rollback.length ? ("已保存；以下字段已回退：\n· " + rollback.join("\n· ")) : "已保存";
+4991	openAxisSkillEditor	function openAxisSkillEditor(i) {
+4992	r	const r = axisState[i];
+4994	list	const list = SKILLS[r.chr] || [];
+4995	cur	const cur = list.find(x => x.id === r.skill);
+5005	isMobile	function isMobile() {
+5009	mobileBlocked	function mobileBlocked(msg) {
+5014	mobileNoticeHtml	function mobileNoticeHtml() {
+5024	SKILL_TYPES	const SKILL_TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "协奏", "声骸"];
+5025	setSkillType	function setSkillType(chr, sid, t) {
+5026	list	const list = SKILLS[chr] || [];
+5027	i	const i = list.findIndex(x => x.id === sid);
+5034	setSkillNoBuff	function setSkillNoBuff(chr, sid, val) {
+5035	list	const list = SKILLS[chr] || [];
+5036	i	const i = list.findIndex(x => x.id === sid);
+5043	syncToDb	function syncToDb(chr, i, patch) {
+5044	db	const db = (typeof SKILLS_DB !== "undefined") && SKILLS_DB[chr];
+5051	BRANCH_OF_TYPE	const BRANCH_OF_TYPE = {
+5057	BRANCH_ORDER	const BRANCH_ORDER = ["常态攻击", "共鸣技能", "共鸣回路", "共鸣解放", "变奏技能", "延奏技能", "固有技能", "谐度破坏", "声骸技能"];
+5058	skillOptionsFor	function skillOptionsFor(chr, cur) {
+5059	list	const list = SKILLS[chr] || [];
+5060	ch	const ch = (ECHO_CONFIG[chr] || {}).chain || 0;
+5061	okSk	const okSk = s => (s.chain || 0) <= ch;
+5062	mkOpt	const mkOpt = (s) => {
+5068	groups	const groups = new Map();
+5074	keys	const keys = [...groups.keys()].sort((a, b) => {
+5084	charPrefix	function charPrefix(chr) { return (CHARS[chr] ? CHARS[chr].name.charAt(0) : chr); }
+5085	charOptions	function charOptions(cur) {
+5088	keys	const keys = teamKeys().filter(Boolean);
+5099	loadSkillsFor	function loadSkillsFor(name, c) {
+5104	_cn	const _cn = (c && (c.name || c.k)) || name;   // CHARS 里字段是 name；CHAR_DB 里是 k
+5105	list	const list = SKILLS_DB[name] || SKILLS_DB[_cn];
+5107	_used	const _used = new Set();
+5142	ensureChar	function ensureChar(name) {
+5164	c	const c = CHAR_DB.find(x => x.k === name || x.k === (CHARS[name] && CHARS[name].name));
+5183	buildDefaultEchoConfig	function buildDefaultEchoConfig(elem, wtype) {
+5185	SET_BY_ELEM	const SET_BY_ELEM = {
+5193	set	const set = SET_BY_ELEM[elem] || "none";
+5197	wpName	const wpName = "";
+5207	allCharOptions	function allCharOptions(cur) {
+5209	have	const have = Object.keys(CHARS).filter(k => CHARS[k] && CHARS[k].name);
+5211	haveNames	const haveNames = {};
+5213	rest	const rest = (typeof CHAR_DB !== "undefined" ? CHAR_DB : [])
+5215	mk	const mk = k => {
+5224	firstSkillOf	function firstSkillOf(chr) { const l = SKILLS[chr] || []; return l.length ? l[0].id : "a1"; }
+5229	harmCfg	function harmCfg(chr) {
+5231	c	const c = ECHO_CONFIG[chr];
+5238	harmBump	function harmBump(chr, key, d, min, max) {
+5239	c	const c = harmCfg(chr);
+5240	v	let v = (key === "harmBoost") ? parseFloat(c[key]) : parseInt(c[key]);
+5246	setHarm	function setHarm(chr, key, v, min, max) {
+5247	c	const c = harmCfg(chr);
+5248	n	let n = parseFloat(v);
+5254	setGauge	function setGauge(key, v) {
+5255	n	let n = parseFloat(v);
+5263	CHAR_MODES	const CHAR_MODES = { "爱弥斯": ["震谐", "聚爆"], "琳奈": ["震谐", "集谐"], "达妮娅": ["聚爆", "集谐"], "心": ["同奏", "电磁"] };
+5264	modeOfChr	function modeOfChr(chr) {
+5265	c	const c = ECHO_CONFIG[chr] || {};
+5270	_m	const _m = CHAR_MODES[chrCN(chr)];
+5273	setMode	function setMode(chr, v) {
+5279	harmSingleDmg	function harmSingleDmg(chr) {
+5280	c	const c = harmCfg(chr);
+5281	BASE	const BASE = { 1: 716, 3: 2149, 4: 10027 };
+5282	cost	const cost = c.harmCost || 4;
+5283	base	const base = BASE[cost] || 10027;
+5284	lv	const lv = 16.0;                                   // 90 级 = 1600%
+5285	res	const res = 1 - 0.2;                                // 视为无属性/物理，物理抗 20%
+5286	def	const def = (100 + 90) / ((100 + 90) + (99 + 100)); // 防御区
+5289	renderHarmPanel	function renderHarmPanel() {
+5290	el	const el = document.getElementById("harmPanel");
+5292	keys	const keys = (typeof teamKeys === "function") ? teamKeys().filter(Boolean) : [];
+5293	chr	const chr = keys.indexOf(harmCur) >= 0 ? harmCur : (keys[0] || TEAM.main);
+5295	c	const c = harmCfg(chr);
+5296	cn	const cn = (CHARS[chr] && CHARS[chr].name) || chr;
+5297	single	const single = harmSingleDmg(chr);
+5298	total	const total = single * (c.harmCount || 0);
+5300	cc	const cc = CHARS[chr] || {};
+5301	responders	const responders = (typeof teamKeys === "function") ? teamKeys().filter(k => (CHARS[k] || {}).jxResp) : [];
+5302	jxAuto	const jxAuto = 1 + responders.length;
+5303	jxVal	const jxVal = cc.jxResp ? jxAuto : 0;
+5304	jx	const jx = (c.harmBoost || 0) * 0.0012 * jxVal;
+5305	modes	const modes = CHAR_MODES[cn] || null;
+5306	modeCur	const modeCur = modes ? modeOfChr(chr) : "";
+5308	numBox	const numBox = (key, label, min, max, title) => `
+5317	tabs	const tabs = keys.map(k => {
+5382	harmCur	let harmCur = null;
+5387	MANUAL_HINTS	const MANUAL_HINTS = {
+5411	ZONE_LABEL	const ZONE_LABEL = {
+5417	diagEsc	function diagEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;
+5418	manualHintFor	function manualHintFor(chr, sid) {
+5419	k	const k = chrCN(chr) + "|" + String(sid);
+5422	diagBuffVal	function diagBuffVal(b) {
+5428	openRowDiag	function openRowDiag(idx) {
+5429	row	const row = axisState[idx];
+5430	box	const box = document.getElementById("rowDiagBody");
+5431	title	const title = document.getElementById("rowDiagTitle");
+5432	modal	const modal = document.getElementById("rowDiagModal");
+5435	sd	const sd = skillDef(row.chr, row.skill) || {};
+5436	hit	const hit = hitOfAxisRow(row);
+5437	cn	const cn = (CHARS[row.chr] && CHARS[row.chr].name) || chrCN(row.chr);
+5439	hint	const hint = manualHintFor(row.chr, row.skill);
+5440	isMapped	const isMapped = !!MANUAL_HINTS[chrCN(row.chr) + "|" + String(row.skill)];
+5441	pieces	const pieces = [];
+5464	modes	const modes = CHAR_MODES[chrCN(row.chr)];
+5472	activeIds	const activeIds = new Set((hit && hit.buffIds) || []);
+5473	dyn	const dyn = (LAST_RES && LAST_RES.buffs) || [];
+5474	all	const all = [];
+5475	seen	const seen = new Set();
+5478	relevant	const relevant = all.filter(b => {
+5483	zoneSum	const zoneSum = {};
+5488	zp	const zp = Object.keys(zoneSum).map(z => `<span class="diag-pill">${ZONE_LABEL[z] || z} <b>${zoneSum[z].toFixed(3)}</b><
+5489	activeCount	const activeCount = activeIds.size;
+5490	ordered	const ordered = relevant.slice().sort((a, b) => {
+5495	buffRows	const buffRows = ordered.map(b => {
+5509	ts	const ts = (hit && hit.targetState) || (LAST_RES && LAST_RES.targetState) || {};
+5510	tk	const tk = Object.keys(ts);
+5511	targetBits	const targetBits = tk.map(k => `<span>${diagEsc(k)} ×${ts[k].stacks || 0}${ts[k].until ? (" · 至" + Number(ts[k].until).t
+5542	closeRowDiag	function closeRowDiag() {
+5543	m	const m = document.getElementById("rowDiagModal"); if (m) m.classList.remove("open");
+5545	ROW_DIAG_IDX	let ROW_DIAG_IDX = -1;
+5546	modeBadgeHtml	function modeBadgeHtml(chr) {
+5547	modes	const modes = CHAR_MODES[chrCN(chr)];
+5549	cur	const cur = modeOfChr(chr);
+5552	cycleMode	function cycleMode(chr) {
+5553	modes	const modes = CHAR_MODES[chrCN(chr)];
+5555	cur	const cur = modeOfChr(chr);
+5556	next	const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+5561	hitOfAxisRow	function hitOfAxisRow(r) {
+5562	hs	const hs = (typeof LAST_RES !== "undefined" && LAST_RES && LAST_RES.hits) || [];
+5569	renderAxisTable	function renderAxisTable() {
+5577	body	const body = document.getElementById("axisBody");
+5666	AXIS_DRAG	let AXIS_DRAG = -1;
+5667	axisDragStart	function axisDragStart(i) { AXIS_DRAG = i; }
+5668	axisDrop	function axisDrop(i) {
+5670	row	const row = axisState.splice(AXIS_DRAG, 1)[0];
+5675	axisDragEnd	function axisDragEnd() { AXIS_DRAG = -1; }
+5676	addRow	function addRow(afterIdx) {
+5678	at	const at = (afterIdx === undefined || afterIdx === null) ? axisState.length - 1 : afterIdx;
+5679	prev	const prev = (at >= 0 && at < axisState.length) ? axisState[at] : null;
+5680	row	const row = {
+5691	sortAxisByTime	function sortAxisByTime() {
+5697	loopCopyAxis	function loopCopyAxis(a, b, n, gap) {
+5703	seg	const seg = axisState.slice(a - 1, b).map(r => Object.assign({}, r));
+5704	tMin	const tMin = Math.min.apply(null, seg.map(r => r.t));
+5705	tMax	const tMax = Math.max.apply(null, seg.map(r => r.t));
+5706	span	const span = (tMax - tMin) + gap;
+5707	added	let added = 0;
+5718	loopCopyFromUI	function loopCopyFromUI() {
+5719	g	const g = id => document.getElementById(id);
+5720	a	const a = parseInt((g("loopFrom") || {}).value) || 1;
+5721	b	const b = parseInt((g("loopTo") || {}).value) || axisState.length;
+5722	n	const n = parseInt((g("loopTimes") || {}).value) || 2;
+5723	gap	const gap = parseFloat((g("loopGap") || {}).value) || 0;
+5725	added	const added = loopCopyAxis(a, b, n, gap);
+5728	moveRow	function moveRow(i, dir) {
+5729	j	const j = i + dir;
+5731	tmp	const tmp = axisState[i];
+5736	removeRow	function removeRow(i) {
+5739	clearAxis	function clearAxis() { axisState = []; renderAxisTable(); recalc(); }
+5740	loadDefaultAxis	function loadDefaultAxis() { applyPlan(CUR_PLAN); }
+5742	loadAxisKeepTeam	function loadAxisKeepTeam() {
+5744	keys	const keys = teamKeys().filter(Boolean);
+5745	hit	const hit = PLANS.find(p => {
+5756	buildDefaultAxisForTeam	function buildDefaultAxisForTeam(keys) {
+5757	PICK	const PICK = ["共鸣解放", "共鸣技能", "重击", "普攻", "变奏", "协奏", "声骸"];
+5758	ax	const ax = [];
+5759	t	let t = 0;
+5781	echoCur	let echoCur = "zan";
+5797	EFFECTS	const EFFECTS = window.DATA_EFFECTS;   // 只读源文件
+5805	EFFECT_MECH	const EFFECT_MECH = window.DATA_EFFECT_MECH || {
+5816	effectMaxStacks	function effectMaxStacks(name, teamHasQianxiao, extraMap) {
+5817	m	const m = EFFECT_MECH[name]; if (!m) return 99;
+5818	v	let v = (m.maxStacks || 99) + (teamHasQianxiao && m.upExtra ? m.upExtra : 0);
+5823	effCapOf	function effCapOf(activeBuffs) {
+5824	out	const out = {};
+5836	stackAdd	function stackAdd(state, name, n, now, hasQianxiao, extraMap) {
+5838	m	const m = EFFECT_MECH[name] || {};
+5839	cur	const cur = state[name] || { stacks: 0, until: now };
+5840	cap	const cap = effectMaxStacks(name, hasQianxiao, extraMap);
+5841	wasZero	const wasZero = !cur.stacks;
+5846	full	let full = false;
+5855	stateTick	function stateTick(state, dt, now, hasQianxiao) {
+5865	dotTicks	function dotTicks(state, name, now) {
+5866	m	const m = EFFECT_MECH[name] || {};
+5867	st	const st = state[name];
+5870	out	const out = [];
+5871	guard	let guard = 0;
+5882	stateStacks	function stateStacks(state, name) { return (state[name] && state[name].stacks) || 0; }
+5888	EFF_LV_BASE	const EFF_LV_BASE = { 90: 1133.4 };            // 角色等级 -> 依存值（Lv90，按实测反推）
+5889	effLvBase	function effLvBase(lv) {                        // 其他等级按近似线性外推
+5894	effectLayerMult	function effectLayerMult(name, stacks) {
+5897	per	const per = (name === "风蚀效应") ? 2.5 : 0.81;
+5904	OFFSET_MECH	const OFFSET_MECH = {
+5912	HARBOR_RESP_DEFAULT	const HARBOR_RESP_DEFAULT = { "露西": 12.0, "丽贝卡": 23.5889 };
+5914	harmResponseDamage	function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost) {
+5915	BASE	const BASE = 10027;                                   // 4C 基础值（同处决）
+5916	defF	const defF = (lv + 100) / (lv + (enemyLv || 100) + 199);
+5917	resF	const resF = Math.max(0.1, 1 - (elemRes == null ? 0.10 : elemRes));
+5925	effBoostOf	function effBoostOf(buffs, effectName) {
+5926	add	let add = 0, deep = 0;
+5937	effectHitDamage	function effectHitDamage(name, stacks, lv, enemyLv, elemRes, boost, defIgn) {
+5938	m	const m = EFFECT_MECH[name] || {};
+5940	lvB	const lvB = effLvBase(lv || 90);
+5941	coef	const coef = m.elemCoef || 1.0;
+5942	mult	const mult = effectLayerMult(name, stacks);
+5943	defF	const defF = (lv + 100) / (lv + (enemyLv || 100) + 199);
+5944	resF	const resF = Math.max(0.1, 1 - (elemRes == null ? 0.10 : elemRes));
+5949	canApplyEffect	function canApplyEffect(chr, eff) {
+5950	c	const c = CHARS[chr] || {};
+5994	searchBoxFor	function searchBoxFor(selId) {
+5998	filterPick	function filterPick(inp, selId) {
+5999	sel	const sel = document.getElementById(selId);
+6001	q	const q = (inp.value || "").trim().toLowerCase();
+6006	first	const first = Array.from(sel.options).find(o => !o.hidden);
+6016	setEchoChar	function setEchoChar(k) {
+6024	renderWeaponPanel	function renderWeaponPanel() {
+6025	el	const el = document.getElementById("weaponPanel");
+6027	chr	const chr = echoCur || TEAM.main;
+6028	cfg	const cfg = ECHO_CONFIG[chr] || {};
+6029	wpBase	const wpBase = WEAPONS[chr] || {};
+6030	wp	const wp = wpOf(chr) || {};
+6031	wt	const wt = charWType(chr);
+6032	list	const list = (typeof WEAPON_DB !== "undefined" && WEAPON_DB[wt]) || [];
+6033	SUBNAME	const SUBNAME = { crit: "暴击率", cdm: "暴击伤害", atkStat: "攻击力%", er: "共鸣效率", hp: "生命值", def: "防御力%" };
+6034	curWn	const curWn = cfg.weaponName || wpBase.name || "";
+6035	rank	const rank = cfg.weapon || 1;
+6038	opts	const opts = list.map(x => `<option value="${x.n}" ${x.n === curWn ? "selected" : ""}>${x.n} · ${x.s}★ · 白值${x.w} · ${SU
+6040	rankOpts	const rankOpts = [1, 2, 3, 4, 5].map(n => `<option value="${n}" ${rank === n ? "selected" : ""}>谐振 ${n} 阶</option>`).joi
+6043	wv	const wv = (list.find(x => x.n === curWn)) || wpBase;
+6044	white	const white = wv.w || wp.white || 0;
+6045	subTxt	const subTxt = wv.k ? `${SUBNAME[wv.k] || wv.k} +${(wv.v * 100).toFixed(1)}%` : (wpBase.tag ? wpBase.tag : "—");
+6049	reso	const reso = (wp.reso && Object.keys(wp.reso).length) ? wp.reso : (wpBase.reso || {});
+6050	ZONE_N	const ZONE_N = {
+6058	SCOPE_N	const SCOPE_N = { self: "自身", team: "全队" };
+6059	fmtOne	const fmtOne = (k, v) => {
+6067	fmtEff	const fmtEff = (arr) => (arr || []).map(e => {
+6076	fmt	const fmt = o => {
+6082	resoRows	const resoRows = [1, 2, 3, 4, 5].map(n => {
+6089	_slotBar	const _slotBar = '<div class="team-bar" style="margin-bottom:8px">'
+6129	onSetChanged	function onSetChanged(v) {
+6134	renderSetPanel	function renderSetPanel() {
+6135	el	const el = document.getElementById("setPanel");
+6137	chr	const chr = echoCur || TEAM.main;
+6138	cfg	const cfg = ECHO_CONFIG[chr] || {};
+6139	set	const set = ECHOES.find(x => x.id === cfg.set) || {};
+6142	inner	const inner = ECHOES.map(x => `<option value="${x.id}" ${x.id === cfg.set ? "selected" : ""}>${x.name} · ${x.p2 || ""}${
+6143	ref	const ref = (typeof SET_DB !== "undefined" ? SET_DB : [])
+6148	firstCur	const firstCur = first4cOf(chr);
+6149	firstList	const firstList = first4cList(chr);
+6150	firstOpts	const firstOpts = firstList.map(x => `<option value="${x.name}" ${firstCur && x.name === firstCur.name ? "selected" : ""
+6151	f	const f = (firstCur && firstCur.first) || {};
+6154	fElem	const fElem = (() => { const v = firstElemOf(f, (CHARS[chr] && CHARS[chr].elem) || curElem || ""); return v ? `${(v * 10
+6155	fSkill	const fSkill = f.skill ? Object.entries(f.skill).map(([k, v]) => `${k}+${(v * 100).toFixed(1)}%`).join("、") : "—";
+6189	renderEchoPanel	function renderEchoPanel() {
+6190	wrap	const wrap = document.getElementById("echoPanel");
+6193	roleOf	const roleOf = k => (k === TEAM.main ? "主C" : k === TEAM.sub1 ? "副C1" : k === TEAM.sub2 ? "副C2" : "其他");
+6195	tabs	const tabs = teamKeys().map(k => {
+6199	cfg	const cfg = ECHO_CONFIG[echoCur];
+6201	setOpts	const setOpts = ECHOES.map(x => `<option value="${x.id}" ${x.id === cfg.set ? "selected" : ""}>${x.name}${x.id === "none
+6207	slots	const slots = cfgSlots(cfg);
+6208	totStars	const totStars = totalStars(cfg);
+6209	starBad	const starBad = totStars > ECHO_STAR_MAX;
+6211	presets	const presets = ECHO_PRESETS.filter(t => t.forChr === echoCur || t.forChr === "all");
+6212	presetOpts	const presetOpts = `<option value="">— 选择预设模板 —</option>` + presets.map(t => `<option value="${t.id}">${t.name}</option>
+6213	subOpts	const subOpts = ECHO_SUB.map(x => `<button class="sub-add" onclick="addEchoSubTo('${x.k}')">＋ ${x.k}</button>`).join("")
+6214	slotBlocks	const slotBlocks = slots.map((s, si) => {
+6248	set	const set = ECHOES.find(x => x.id === cfg.set) || {};
+6249	wp	const wp = wpOf(echoCur) || {};
+6250	wpOpts	const wpOpts = [1, 2, 3, 4, 5].map(n => `<option value="${n}" ${cfg.weapon === n ? "selected" : ""}>${n}阶</option>`).joi
+6252	_wt	const _wt = charWType(echoCur);
+6253	_wlist	const _wlist = (typeof WEAPON_DB !== "undefined" && WEAPON_DB[_wt]) || [];
+6254	_SUBNAME	const _SUBNAME = { crit: "暴击率", cdm: "暴击伤害", atkStat: "攻击力%", er: "共鸣效率", hp: "生命值" };
+6255	_curWn	const _curWn = cfg.weaponName || (WEAPONS[echoCur] && WEAPONS[echoCur].name) || "";
+6256	wpSelOpts	const wpSelOpts = _wlist.map(x => `<option value="${x.n}" ${x.n === _curWn ? "selected" : ""}>${x.n} · ${x.s}★ · 白值${x.w
+6257	chainOpts	const chainOpts = [0, 1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${cfg.chain === n ? "selected" : ""}>${n === 0 ? 
+6260	firstCur	const firstCur = first4cOf(echoCur);
+6261	firstList	const firstList = first4cList(echoCur);
+6262	first4cOpts	const first4cOpts = firstList.map(x => `<option value="${x.name}" ${firstCur && x.name === firstCur.name ? "selected" : 
+6263	tierOpts	const tierOpts = SUB_TIERS.map((T, i) => {
+6268	curElem	const curElem = (CHARS[echoCur] && CHARS[echoCur].elem) || "衍射";
+6269	ec	const ec = echoBonus(echoCur, curElem, "重击");
+6270	sum	const sum = `常驻加成：攻击%+${(ec.atkPct * 100).toFixed(1)} · ${curElem}增伤+${(ec.elem * 100).toFixed(1)} · 暴击+${(ec.crit * 100
+6272	base	const base = CHARS[echoCur] || {};
+6273	wpw	const wpw = (wpOf(echoCur) && wpOf(echoCur).white) || 0;
+6274	totalWhite	const totalWhite = whiteAtkOf(echoCur);
+6275	wpStat	const wpStat = WEAPONS[echoCur] || {};
+6276	charBase	const charBase = `
+6334	applyPreset	function applyPreset(id) {
+6336	t	const t = ECHO_PRESETS.find(x => x.id === id);
+6338	c	const c = ECHO_CONFIG[echoCur];
+6344	saveCurrentAsPreset	function saveCurrentAsPreset() {
+6345	c	const c = ECHO_CONFIG[echoCur];
+6346	nm	const nm = prompt("模板名称：", `${CHARS[echoCur] ? CHARS[echoCur].name : echoCur} 自定义模板`);
+6356	deleteSelectedPreset	function deleteSelectedPreset() {
+6357	sel	const sel = document.getElementById("presetSel");
+6358	id	const id = sel ? sel.value : "";
+6364	_openSubMenu	let _openSubMenu = null;
+6365	toggleSubMenu	function toggleSubMenu(si) {
+6366	id	const id = "submenu_s" + si;
+6367	menu	const menu = document.getElementById(id);
+6377	addEchoSubTo	function addEchoSubTo(subKey) {
+6378	si	const si = _openSubMenu; // 当前展开的槽号
+6380	s	const s = cfgSlots(ECHO_CONFIG[echoCur])[si];
+6391	menu	const menu = document.getElementById("submenu_s" + si);
+6396	renderKPI	function renderKPI(res, ag) {
+6397	kpi	const kpi = document.getElementById("kpiArea");
+6398	total	const total = res.cum;
+6399	dps	const dps = total / res.duration;
+6400	nHits	const nHits = res.hits.filter(h => h.dmg > 0).length;
+6401	_main	const _main = TEAM.main || "zan";
+6402	zanDmg	const zanDmg = res.hits.filter(h => h.chr === _main).reduce((a, h) => a + h.dmg, 0);
+6403	_mainName	const _mainName = (CHARS[_main] || {}).name || _main;
+6418	calcSid	let calcSid = "zzy";
+6419	calcStep	let calcStep = 1;   // 「五、分析技能」当前分析的是输出轴第几步（1-based）
+6420	CALC_CRIT	var CALC_CRIT = false;   // 分析技能界面独立的必暴击开关（var 避免 TDZ）
+6421	LAST_RES	let LAST_RES = null;   // 最近一次 runSimulation 结果（供"本轴回测"使用）
+6427	CFG_COLS	const CFG_COLS = [
+6431	buildCfgSrc	function buildCfgSrc(chr, elem) {
+6432	cfg	const cfg = ECHO_CONFIG[chr] || {}, wp = (typeof wpOf === "function" ? wpOf(chr) : WEAPONS[chr]) || {};
+6433	wRank	const wRank = cfg.weapon || 1;
+6434	reso	const reso = (wp.reso && (wp.reso[wRank] || wp.reso[1])) || {};
+6435	set	const set = ECHOES.find(x => x.id === cfg.set) || {};
+6436	tier	const tier = cfg.subTier || SUB_DEFAULT_TIER;
+6437	T	const T = SUB_TIERS[tier - 1] || SUB_TIERS[SUB_DEFAULT_TIER - 1];
+6438	R	const R = [];
+6441	groups	const groups = { 1: [], 3: [], 4: [] };
+6466	subSum	const subSum = {};
+6475	fmtSub	const fmtSub = kk => {
+6482	anyMixed	const anyMixed = Object.keys(subSum).some(kk => subSum[kk].mixed);
+6483	sub	const sub = { n: `声骸 副词条（${anyMixed ? "逐条设档" : "统一 " + T.n + "档"}）`, add: {}, fixed: true, d: [] };
+6499	srow	const srow = { n: "声骸套装 · " + (set.name || "无"), add: {}, fixed: true, d: `2件套：${set.p2 || "-"}（穿戴即生效）` };
+6504	e4	const e4 = first4cOf(chr);
+6513	wrow	const wrow = { n: `武器 · ${wp.name || "-"} ${wRank}阶`, add: {}, fixed: true, d: wp.desc || "" };
+6529	slotOf	const slotOf = k => k === chr ? "" : (k === TEAM.sub1 ? "副C1" : k === TEAM.sub2 ? "副C2" : "队友") + "(" + (((CHARS[k] || {
+6530	inTeam	const inTeam = k => (k === TEAM.main || k === TEAM.sub1 || k === TEAM.sub2);
+6556	FOLD	const FOLD = { src: false, zone: false, score: true, back: true, skill: true };
+6557	foldAttr	function foldAttr(k) { return FOLD[k] ? "open" : ""; }
+6558	onFold	function onFold(k, el) { FOLD[k] = !!el.open; }
+6561	toggleCritMode	function toggleCritMode() {
+6563	sel	const sel = document.getElementById("critModeSel");
+6568	toggleCalcCrit	function toggleCalcCrit() { CALC_CRIT = !CALC_CRIT; buildCalcSheet(); }
+6570	syncCalcCritToTotal	function syncCalcCritToTotal() {
+6572	sel	const sel = document.getElementById("critModeSel");
+6577	buildCalcSheet	function buildCalcSheet() {
+6578	wrap	const wrap = document.getElementById("calcSheet"); if (!wrap) return;
+6579	chr	const chr = TEAM.main || "zan";
+6580	cfg	const cfg = ECHO_CONFIG[chr] || {}, base = CHARS[chr] || {}, wp = wpOf(chr) || {};
+6581	chain	const chain = cfg.chain || 0, wRank = cfg.weapon || 1;
+6582	set	const set = ECHOES.find(x => x.id === cfg.set) || { id: 'none', name: '（无套装）' };
+6585	curElem0	const curElem0 = (CHARS[chr] && CHARS[chr].elem) || "衍射";
+6586	SRC	const SRC = buildCfgSrc(chr, curElem0);
+6587	S	const S = { atk: 0, fix: 0, add: {}, deep: 0, crit: 0, cdm: 0, def: 0, res: 0, elemDeep: 0 };
+6592	S_attr	const S_attr = (S.add["属性"] || 0) + (S.add[(CHARS[chr] && CHARS[chr].elem) || "衍射"] || 0) + (S.add["全伤"] || 0);
+6593	skillTypes	const skillTypes = ["普攻", "重击", "共鸣技能", "共鸣解放"];
+6594	mainType	const mainType = skillTypes.reduce((a, t) => (S.add[t] || 0) > (S.add[a] || 0) ? t : a, "重击");
+6595	skillMain	const skillMain = S.add[mainType] || 0;
+6597	baseAtk	const baseAtk = whiteAtkOf(chr);                        // 角色白值 + 当前武器白值
+6598	atkPct	const atkPct = S.atk + S.fix / baseAtk;                     // Excel J = SUM(攻击%) + SUM(固定攻)/白值
+6599	atk	const atk = baseAtk * (1 + atkPct);                         // Excel I = 白值 × J
+6600	critRate	const critRate = 0.05 + S.crit;                           // Excel O = 基础5% + SUM(暴击)
+6601	critDmg	const critDmg = 1.50 + S.cdm;                             // Excel P = 基础150% + SUM(爆伤)
+6602	critExp	const critExp = CALC_CRIT ? (1 + 1 * (critDmg - 1)) : (1 + critRate * (critDmg - 1));                 // Excel Q = 双爆期望
+6603	defF	const defF = (800 + 8 * 90) / (1592 * (1 - S.def) + 800 + 8 * 90);      // Excel R = 含武器破防的防御区
+6604	resF	const resF = Math.max(0.1, 1 - (0.10 + S.res));   // 与引擎一致：BUFFS.res 负值=减抗；Excel S46 = 1-10%+10% = 1.00
+6605	addElem	const addElem = 1 + S_attr;                               // Excel K+1  （纯属性口径）
+6606	addMain	const addMain = 1 + S_attr + skillMain;                     // Excel M    （属性+本命技能类型口径）
+6607	deepN	const deepN = 1 + S.deep;                                 // Excel N    （效应/本命加深口径）
+6608	elemDeepU	const elemDeepU = 1 + S.elemDeep;                         // Excel U    （属性加深口径）
+6609	scoreEffect	const scoreEffect = atk * addMain * deepN * critExp * defF * resF;                // Excel H46
+6610	scoreOther	const scoreOther = atk * addElem * critExp * defF * resF * elemDeepU;             // Excel G46
+6613	axisHits	const axisHits = (LAST_RES && LAST_RES.hits) ? LAST_RES.hits : [];
+6616	stepHit	const stepHit = axisHits[calcStep - 1] || null;
+6618	opts	const opts = (SKILLS[chr] || []).filter(x => x.mult > 0);
+6620	sd	const sd = stepHit ? (skillDef(stepHit.chr, stepHit.sid) || opts.find(x => x.id === calcSid)) : opts.find(x => x.id === 
+6621	isEffect	const isEffect = !!sd.gn;
+6623	skillAdd	const skillAdd = S.add[sd.type] || 0;                 // 该技能类型能吃到的 B 类加成
+6624	isMain	const isMain = isEffect || skillAdd > 0;              // 是否走"本命口径"（吃 B 类加成 + 本命加深）
+6625	dmgMultUse	const dmgMultUse = isMain ? (1 + S_attr + skillAdd) : addElem;
+6626	deepMultUse	const deepMultUse = isMain ? deepN : elemDeepU;
+6627	_multUse	const _multUse = (stepHit && stepHit.mult) ? stepHit.mult : sd.mult;   // 尊重输出轴自定义倍率
+6628	dmgVal	const dmgVal = atk * (_multUse / 100) * dmgMultUse * deepMultUse * critExp * defF * resF;
+6629	unitDmg	const unitDmg = atk * dmgMultUse * deepMultUse * critExp * defF * resF;
+6632	stepMult	const stepMult = stepHit ? stepHit.mult : null;
+6633	stepBuff	const stepBuff = stepHit ? stepHit.buffs : [];
+6634	stepCode	const stepCode = stepHit ? (stepHit.code || stepHit.sid) : (sd.code || sd.id);
+6635	stepWho	const stepWho = stepHit ? ((CHARS[stepHit.chr] || {}).name || stepHit.chr) : ((CHARS[chr] || {}).name || chr);
+6636	stepIdxLbl	const stepIdxLbl = stepHit ? ("#" + stepHit.idx + " ") : "";
+6638	P	const P = n => (n * 100).toFixed(1) + "%";
+6639	q	const q = n => n.toFixed(3);
+6640	chainOpts	const chainOpts = [0, 1, 2, 3, 4, 5, 6].map(c => `<option value="${c}" ${c === chain ? "selected" : ""}>${c}链</option>`)
+6641	rankOpts	const rankOpts = [1, 2, 3, 4, 5].map(c => `<option value="${c}" ${c === wRank ? "selected" : ""}>${c}阶</option>`).join("
+6642	stepOpts	const stepOpts = axisHits.length
+6646	typeSrc	const typeSrc = SRC.filter(r => r.add && r.add[sd.type]);
+6647	deepSrc	const deepSrc = SRC.filter(r => r.deep);
+6648	attrSrc	const attrSrc = SRC.filter(r => r.add && (r.add[sd.elem] || r.add["属性"]));
+6651	hits	const hits = LAST_RES ? LAST_RES.hits : [];
+6652	sumChr	const sumChr = c => hits.filter(h => h.chr === c).reduce((a, h) => a + h.dmg, 0);
+6653	mainName	const mainName = (CHARS[TEAM.main] || {}).name || TEAM.main;
+6654	mainDmg	const mainDmg = sumChr(TEAM.main);
+6655	allDmg	const allDmg = LAST_RES ? LAST_RES.cum : 0;
+6658	cellv	const cellv = (k, v) => {
+6667	valOf	const valOf = (r, k) => (r[k] == null ? 0 : r[k]);
+6668	mkRow	const mkRow = r => `<tr><td class="note" style="color:var(--txt2)">${r.n}</td>` + CFG_COLS.map(c => cellv(c[0], valOf(r,
+6669	srcFixed	const srcFixed = SRC.filter(r => r.fixed);
+6670	srcTrig	const srcTrig = SRC.filter(r => !r.fixed);
+6671	groupRow	const groupRow = (title, list, cls) => `<tr><td colspan="${CFG_COLS.length + 2}" style="background:rgba(232,163,61,.07);
+6672	srcRows	const srcRows = groupRow("① 固定加成 · 穿戴／装备即生效（常驻面板）", srcFixed) + groupRow("② 触发型加成 · 战斗内触发后生效（战斗满buff）", srcTrig);
+6673	sumRow	const sumRow = `<tr class="sum"><td>合&nbsp;计</td>` + CFG_COLS.map(c => cellv(c[0], valOf(S, c[0]))).join("") + `<td clas
+6676	wrow	const wrow = (name, factor, detail) => `<tr><td class="wn">${name}</td><td class="wf">${factor}</td><td class="ws">${det
+6677	zoneRows	const zoneRows = `
+6704	scoreRows	const scoreRows = `
+6808	cumChart	let cumChart = null, typeChart = null, elemChart = null, chrChart = null;
+6809	CB_FILTER	let CB_FILTER = { dmg: "all", buff: "all", group: "role", dmgMode: "sec", stackLine: true };   // P8b：时间轴过滤（只影响显示）；dmgMo
+6810	toggleStackLine	function toggleStackLine() {
+6812	b	const b = document.getElementById("btnStackLine");
+6821	cbFilter	function cbFilter(k, v) { CB_FILTER[k] = v; if (typeof LAST_RES !== "undefined" && LAST_RES) renderCum(LAST_RES); }
+6822	renderBuffStrip	function renderBuffStrip(res, maxT) {
+6824	zoneColor	const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", gndeep: "#c77dff
+6825	zoneLabel	const zoneLabel = { atk: "攻击", dmg: "全伤", elem: "属性增伤", skill: "技能增伤", deep: "加深", gndeep: "光噪加深", elemdeep: "衍射加深", vul
+6826	_rowsAll	const _rowsAll = buffCoverage(res);
+6827	_roleChr	const _roleChr = { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 };
+6828	rows	const rows = (CB_FILTER.buff === "all")
+6831	wrap	const wrap = document.getElementById("cumBuffStrip");
+6833	totalT	const totalT = Math.max(maxT, 1);
+6834	evByT	const evByT = {};
+6836	charFull	const charFull = { zan: "赞妮", fei: "菲比", shou: "守岸人" };
+6837	shortName	const shortName = n => {
+6846	_allHits	const _allHits = (res.hits || []);
+6847	_hits	const _hits = (CB_FILTER.dmg === "all") ? _allHits
+6850	_teamCols	const _teamCols = {}; const _pal = ["#e8a33d", "#5ec8e6", "#63c7a8"];
+6852	_teamColsCN	const _teamColsCN = {}; teamKeys().forEach(function (k, i) { _teamColsCN[chrCN(k)] = _pal[i % _pal.length]; });
+6853	_colOf	const _colOf = function (h) { return _teamCols[h.chr] || _teamColsCN[chrCN(h.chr)] || "#9aa9bd"; };
+6854	_fullName	const _fullName = function (h) { return ((CHARS[h.chr] && CHARS[h.chr].name) || h.chr) + "·" + (h.name || h.sid); };
+6855	_secMode	const _secMode = (CB_FILTER.dmgMode !== "hit");
+6856	_hitHtml	let _hitHtml = "", _laneLabel = "";
+6896	_dmgLane	const _dmgLane = '<div class="cb-row" style="height:44px;align-items:end"><span class="cb-name" style="color:#e8a33d;ali
+6897	_mkBtn	const _mkBtn = function (k, v, label) {
+6903	_filters	const _filters = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 5px 70px;font-size:10p
+6908	_buffRowsHtml	const _buffRowsHtml = rows.map(b => {
+6924	_laneDefs	const _laneDefs = [["main", "主C"], ["sub1", "副C1"], ["sub2", "副C2"], ["team", "队伍"]];
+6925	_laneDefs2	const _laneDefs2 = (CB_FILTER.buff === "all") ? _laneDefs : _laneDefs.filter(function (d) { return d[0] === CB_FILTER.bu
+6926	_laneHtml	const _laneHtml = _laneDefs2.map(function (def) {
+6953	html	const html = _filters + _dmgLane + ((CB_FILTER.group === "role") ? _laneHtml : _buffRowsHtml);
+6955	step	const step = Math.max(2, Math.ceil(totalT / 12));
+6956	ticks	let ticks = "";
+6961	axis	const axis = `<div class="cb-strip-axis">${ticks}</div>`;
+6986	renderCum	function renderCum(res) {
+6987	maxT	const maxT = Math.max(res.cumSeries.length ? res.cumSeries[res.cumSeries.length - 1].t : 30, 1);
+6991	pts	const pts = res.cumSeries.map(p => [p.t, Math.round(p.cum)]);
+6993	_series	const _series = [{
+6998	_zfHit	const _zfHit = res.hits.filter(h => h.zf);
+6999	_stackOn	const _stackOn = (CB_FILTER.stackLine !== false) && _zfHit.length > 0;
+7053	renderPies	function renderPies(ag) {
+7058	typePalette	const typePalette = { "普攻": "#5ec8e6", "重击": "#e8a33d", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c", "变奏": "#9a7bff", "协奏": "#f
+7059	elemPalette	const elemPalette = { "衍射": "#e8a33d", "热熔": "#e26d5c", "冷凝": "#5ec8e6", "导电": "#b07bff", "湮灭": "#9a7bff", "气动": "#63c7a
+7060	mkPie	const mkPie = (obj, palette) => {
+7072	wireClick	const wireClick = (chart, obj, detail, title) => {
+7090	chrPalette	const chrPalette = {};
+7091	chrColors	const chrColors = ["#e8a33d", "#5ec8e6", "#63c7a8", "#9a7bff"];
+7103	renderBuffTimeline	function renderBuffTimeline(res, maxT) {
+7104	_rowsAll	const _rowsAll = buffCoverage(res);
+7105	_roleChr	const _roleChr = { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 };
+7106	rows	const rows = (CB_FILTER.buff === "all")
+7109	wrap	const wrap = document.getElementById("buffTimeline");
+7110	totalT	const totalT = Math.max(maxT, 1);
+7111	zoneLabel	const zoneLabel = { atk: "基础攻击区", dmg: "增伤·全伤", elem: "增伤·属性", skill: "增伤·技能", deep: "加深区", vuln: "易伤区", crit: "暴击区", cd
+7112	zoneColor	const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", vuln: "#e26d5c",
+7113	html	let html = "";
+7137	SAVE_KEY	const SAVE_KEY = "ww_sim_state_v1";
+7138	SAVE_VER	const SAVE_VER = 2;
+7139	BOOTED	let BOOTED = false;        // 启动完成前不写存档，避免默认值覆盖已存内容
+7140	_saveTimer	let _saveTimer = null;
+7142	saveState	function saveState(now) {
+7144	doSave	const doSave = () => {
+7168	fixAxisTime	function fixAxisTime(src) {
+7170	a0	const a0 = src[0];
+7171	reversed	const reversed = a0.chr === "zan" && a0.skill === "r11";                         // ① 整条反了
+7172	zeroBased	const zeroBased = a0.chr === "fei" && a0.skill === "r1" && Math.abs(a0.t) < 0.1;   // ② 从 0 起算
+7174	rows	const rows = reversed ? src.slice().reverse() : src.slice();   // 先摆正次序（只调行序，不动任何字段）
+7175	key	const key = r => String(r.chr) + "|" + String(r.skill);
+7176	sameSeq	const sameSeq = rows.length === AXIS_ZANFEI.length && rows.every((r, i) => key(r) === key(AXIS_ZANFEI[i]));
+7177	maxT	const maxT = rows.reduce((m, r) => Math.max(m, Number(r.t) || 0), 0);
+7186	repairZanfeiAxis	function repairZanfeiAxis() {
+7187	n	let n = 0;
+7203	repairStaleAxis	function repairStaleAxis() {
+7257	clearState	function clearState() {
+7259	el	const el = document.getElementById("saveHint");
+7263	saveNow	function saveNow() { BOOTED = true; saveState(true); alert("已保存到本地（刷新后自动恢复）"); }
+7264	resetToDefault	function resetToDefault() {
+7274	DATA_FILES	const DATA_FILES = {
+7286	HIST_PREFIX	const HIST_PREFIX = "ww_hist:";
+7287	HIST_MAX	let HIST_MAX = 5;                  // 每文件保留版本数（写入失败会自动降为 2）
+7290	canWriteDirectly	function canWriteDirectly() {
+7295	serializeDataFile	function serializeDataFile(name) {
+7296	cfg	const cfg = DATA_FILES[name];
+7298	out	let out = "// data/" + name + "  —— 模拟器保存于 " + new Date().toLocaleString("zh-CN") + "\n\n";
+7307	histKey	function histKey(name) { return HIST_PREFIX + name; }
+7308	getHistory	function getHistory(name) {
+7315	pushHistory	function pushHistory(name, content) {
+7316	k	const k = histKey(name);
+7317	prev	const prev = getHistory(name);
+7318	next	const next = [{ ts: Date.now(), size: content.length, content }, ...prev];
+7334	SRC_EDIT_KINDS	const SRC_EDIT_KINDS = [
+7341	SRC_KIND	let SRC_KIND = "skill";
+7342	SRC_CHR	let SRC_CHR = null;
+7343	SRC_ONLY	let SRC_ONLY = false;          // true=只显示选中条目
+7345	srcLibOf	function srcLibOf(kind, chr) {
+7360	srcCfg	function srcCfg(kind) { return SRC_EDIT_KINDS.find(x => x.k === kind) || SRC_EDIT_KINDS[0]; }
+7363	srcFieldsOf	function srcFieldsOf(arr, keyField) {
+7364	seen	const seen = [], set = new Set();
+7370	i	const i = seen.indexOf(keyField);
+7373	ri	const ri = seen.indexOf("reso");
+7378	RESO_KEYS	const RESO_KEYS = ["reso1", "reso2", "reso3", "reso4", "reso5"];
+7380	WEAPON_K_CN	const WEAPON_K_CN = { crit: "暴击率", cdm: "暴击伤害", atkStat: "攻击%", er: "共鸣效率", hp: "生命%", def: "防御%" };
+7381	WEAPON_K_TIP	const WEAPON_K_TIP = "副词条类型（显示中文，值仍存英文 key）：crit 暴击率 / cdm 暴击伤害 / atkStat 攻击% / er 共鸣效率 / hp 生命% / def 防御%";
+7384	weaponKBack	function weaponKBack(val) {
+7385	t	const t = String(val || "").trim();
+7399	srcDisplayVal	function srcDisplayVal(kind, f, v) {
+7406	SRC_VCOLS	const SRC_VCOLS = {
+7413	srcIsVCol	function srcIsVCol(f) { return !!SRC_VCOLS[f]; }
+7414	srcChrList	function srcChrList() {
+7415	out	const out = [];
+7419	srcChrKey	function srcChrKey(name) {
+7431	resoToText	function resoToText(st) {
+7433	parts	const parts = [];
+7448	fmtInline	function fmtInline(o) {
+7449	inner	const inner = Object.keys(o).map(k => {
+7457	resoToTextCompact	function resoToTextCompact(st) { return resoToText(st).replace(/\}, /g, "},").replace(/ \| /g, "|"); }
+7458	textToReso	function textToReso(txt) {
+7459	st	const st = {};
+7460	segs	const segs = String(txt || "").split("|").map(x => x.trim()).filter(Boolean);
+7495	numOrStr	function numOrStr(x) {
+7501	parseInlineObj	function parseInlineObj(raw) {
+7502	t	const t = String(raw).trim().replace(/^\{/, "").replace(/\}$/, "");
+7503	o	const o = {};
+7505	depth	let depth = 0, cur = "", parts = [];
+7525	RESO_HINT	const RESO_HINT = "格式： 键=值 | 键.子键=值 | eff[序号]={z:乘区, v:值, k:属性或类型, trig:触发条件, dur:持续秒, ly:层数, team:全队}。常用键：atk 攻击% / def
+7526	FIELD_DESC	const FIELD_DESC = {
+7589	fieldLegendHtml	function fieldLegendHtml() {
+7590	rows	const rows = Object.keys(FIELD_DESC).map(k =>
+7601	renderSrcEdit	function renderSrcEdit() {
+7602	_el0	const _el0 = document.getElementById("srcEditBody");
+7604	el	const el = document.getElementById("srcEditBody");
+7608	cfg	const cfg = srcCfg(SRC_KIND);
+7609	kindOpts	const kindOpts = SRC_EDIT_KINDS.map(x =>
+7611	chrOpts	const chrOpts = srcChrList().map(n =>
+7614	arr	const arr = srcLibOf(SRC_KIND, SRC_CHR);
+7624	fields	const fields = srcFieldsOf(arr, cfg.keyField);
+7625	onlyIdx	const onlyIdx = arr.findIndex(x => x && x[cfg.keyField] === SRC_PICK);
+7627	head	const head = fields.map(f => {
+7631	rows	const rows = arr.map((it, i) => {
+7696	SRC_PICK	let SRC_PICK = null;
+7699	applySrcEditFromTable	function applySrcEditFromTable() {
+7700	arr	const arr = srcLibOf(SRC_KIND, SRC_CHR);
+7702	cfg	const cfg = srcCfg(SRC_KIND);
+7703	keyF	const keyF = cfg.keyField;
+7704	pending	const pending = {};     // i -> {f: val}
+7722	keyVals	const keyVals = {};
+7728	dupIdx	const dupIdx = new Set();
+7731	rollback	const rollback = [];
+7732	changed	let changed = 0;
+7773	SRC_KIND_FILE	const SRC_KIND_FILE = { skill: "角色-技能.js", weapon: "武器-数据.js", echo: "声骸-首位.js", set: "声骸-套装.js", buff: "增益-BUFFS.js" };
+7775	eps	const eps = [];
+7791	blob	const blob = new Blob([content], { type: "text/javascript;charset=utf-8" });
+7792	url	const url = URL.createObjectURL(blob);
+7793	a	const a = document.createElement("a"); a.href = url; a.download = name;
+7799	direct	const direct = [], dl = [], fail = [];
+7809	saveSrcEdit	function saveSrcEdit() {
+7811	r	const r = applySrcEditFromTable();
+7818	msg	const msg = (r.changed ? "已保存 " + r.changed + " 处改动（已备份整包历史）" : "没有检测到改动")
+7822	one	const one = SRC_KIND_FILE[SRC_KIND];
+7823	files	const files = one ? [one] : Object.keys(DATA_FILES);
+7839	BUNDLE_KEY	const BUNDLE_KEY = "ww_bundle_hist_v1";
+7840	LONG_MAX	const LONG_MAX = 3, SHORT_MAX = 5;
+7842	getBundleHist	function getBundleHist() {
+7848	setBundleHist	function setBundleHist(o) {
+7862	snapshotAllSources	function snapshotAllSources() {
+7863	files	const files = {};
+7877	pushBundleHistory	function pushBundleHistory(reason) {
+7878	snap	const snap = snapshotAllSources();
+7879	item	const item = {
+7883	h	const h = getBundleHist();
+7886	ok	const ok = setBundleHist(h);
+7891	promoteBundle	function promoteBundle(idx) {
+7892	h	const h = getBundleHist();
+7893	it	const it = h.short[idx];
+7901	deleteBundle	function deleteBundle(scope, idx) {
+7902	h	const h = getBundleHist();
+7908	h	const h = getBundleHist();
+7909	it	const it = h[scope][idx];
+7913	files	const files = it.snap.files || {};
+7914	names	const names = Object.keys(files);
+7943	showSrcHistory	function showSrcHistory() { if (isMobile()) { mobileBlocked(); return; } renderSrcHistory(); }
+7945	renderSrcHistory	function renderSrcHistory() {
+7946	h	const h = getBundleHist();
+7947	box	const box = document.getElementById("srcHistBody");
+7948	ttl	const ttl = document.getElementById("srcHistTitle");
+7952	row	const row = (scope, x, i, isLong) =>
+7962	body	const body = h.long.map((x, i) => row("long", x, i, true)).join("")
+7972	closeSrcHistory	function closeSrcHistory() {
+7973	m	const m = document.getElementById("srcHistModal");
+7982	IMP_KINDS	const IMP_KINDS = [
+7994	validateDataFileText	function validateDataFileText(name, text) {
+7995	errs	const errs = [];
+7997	cfg	const cfg = DATA_FILES[name];
+7999	r	const r = evalDataFileText(text);
+8001	got	const got = r.vars || {};
+8002	gotNames	const gotNames = Object.keys(got);
+8005	want	const want = cfg.vars().map(p => p[0]);
+8006	missing	const missing = want.filter(g => !(g in got));
+8007	extra	const extra = gotNames.filter(g => !want.includes(g));
+8024	fatal	const fatal = errs.filter(e => e.indexOf("已忽略") < 0);
+8028	validateEntry	function validateEntry(kind, obj) {
+8029	errs	const errs = [];
+8030	cfg	const cfg = IMP_KINDS.find(x => x.k === kind);
+8033	kf	const kf = cfg.keyField;
+8044	importEntry	function importEntry(kind, obj, chrName) {
+8045	cfg	const cfg = IMP_KINDS.find(x => x.k === kind);
+8046	kf	const kf = cfg.keyField;
+8047	arr	let arr = (kind === "skill") ? skillLibOf(srcChrKey(chrName) || chrName) : srcLibOf(kind, null);
+8049	i	const i = arr.findIndex(x => x && x[kf] === obj[kf]);
+8050	action	const action = i >= 0 ? "覆盖" : "追加";
+8055	renderSrcImp	function renderSrcImp() {
+8056	_el0	const _el0 = document.getElementById("srcImpBody");
+8058	el	const el = document.getElementById("srcImpBody");
+8060	fileRows	const fileRows = Object.keys(DATA_FILES).map(n =>
+8066	kindOpts	const kindOpts = IMP_KINDS.map(x => `<option value="${x.k}">${x.t}</option>`).join("");
+8067	chrOpts	const chrOpts = srcChrList().map(n => `<option value="${n}">${n}</option>`).join("");
+8097	impRefreshEntryUI	function impRefreshEntryUI() {
+8098	k	const k = (document.getElementById("impKindSel") || {}).value || "skill";
+8099	cfg	const cfg = IMP_KINDS.find(x => x.k === k) || IMP_KINDS[0];
+8100	hint	const hint = document.getElementById("impEntryHint");
+8102	cs	const cs = document.getElementById("impChrSel");
+8105	impLoadEntryFile	function impLoadEntryFile(inp) {
+8106	f	const f = inp.files && inp.files[0];
+8108	rd	const rd = new FileReader();
+8112	impLoadTemplate	function impLoadTemplate() {
+8114	k	const k = (document.getElementById("impKindSel") || {}).value || "skill";
+8115	cs	const cs = document.getElementById("impChrSel");
+8116	arr	let arr = (k === "skill") ? skillLibOf(srcChrKey(cs ? cs.value : "") || (cs ? cs.value : "")) : srcLibOf(k, null);
+8120	impApplyEntry	function impApplyEntry() {
+8122	k	const k = (document.getElementById("impKindSel") || {}).value || "skill";
+8123	cs	const cs = document.getElementById("impChrSel");
+8124	chName	const chName = cs ? cs.value : "";
+8125	txt	const txt = (document.getElementById("impEntryText") || {}).value || "";
+8126	st	const st = document.getElementById("impEntrySt");
+8127	obj	let obj;
+8130	v	const v = validateEntry(k, obj);
+8140	r	const r = importEntry(k, obj, chName);
+8150	f	const f = inp.files && inp.files[0];
+8151	st	const st = document.getElementById("impSt_" + name.replace(/\\./g, "_"));
+8152	say	const say = (html) => { if (st) st.innerHTML = html; };
+8154	text	let text;
+8156	v	const v = validateDataFileText(name, text);
+8167	r	const r = evalDataFileText(text);
+8179	importVarWhitelist	function importVarWhitelist() {
+8180	m	const m = {};
+8185	evalDataFileText	function evalDataFileText(text) {
+8186	wl	const wl = importVarWhitelist();
+8187	fake	const fake = {};
+8193	got	const got = {};
+8198	recalc	function recalc() {
+8200	axis	const axis = currentAxis();
+8201	res	const res = runSimulation(axis);
+8204	ag	const ag = aggregate(res.hits);
+8215	zanDmg	const zanDmg = res.hits.filter(h => h.chr === (TEAM.main || "zan")).reduce((s, h) => s + h.dmg, 0);
+8229	maxT	const maxT = axis.length ? axis[axis.length - 1].t : 30;
+8245	NAV_MODULES	const NAV_MODULES = [
+8278	NAV_FLAT	const NAV_FLAT = NAV_MODULES.reduce((a, g) => a.concat(g.items), []);
+8279	navLock	let navLock = false, navLockT = 0;
+8281	renderNav	function renderNav() {
+8282	box	const box = document.getElementById("navBody");
+8294	navSetActive	function navSetActive(id) {
+8295	box	const box = document.getElementById("navBody");
+8299	m	const m = NAV_FLAT.filter(function (x) { return x.id === id; })[0];
+8300	cm	const cm = document.getElementById("curMod");
+8304	navCurrentId	function navCurrentId() {
+8305	bar	const bar = document.querySelector(".topbar");
+8306	line	const line = (bar ? bar.offsetHeight : 60) + 10;
+8309	cur	let cur = "", best = -Infinity;
+8319	doc	const doc = document.documentElement;
+8334	navOpen	function navOpen() {
+8335	d	const d = document.getElementById("navDrawer"), m = document.getElementById("navMask");
+8340	navClose	function navClose() {
+8341	d	const d = document.getElementById("navDrawer"), m = document.getElementById("navMask");
+8346	navGoto	function navGoto(id) {
+8347	el	const el = document.getElementById(id);
+8349	bar	const bar = document.querySelector(".topbar");
+8350	off	const off = (bar ? bar.offsetHeight : 60) + 12;
+8351	top	const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
+8358	last	let last = -1, still = 0;
+8370	navUpdateActive	function navUpdateActive() {
+8374	initNav	function initNav() {
+8378	lastTick	let lastTick = 0, pend = 0, lastY = -1;
+8379	tick	function tick() {
+8385	onScroll	function onScroll() {

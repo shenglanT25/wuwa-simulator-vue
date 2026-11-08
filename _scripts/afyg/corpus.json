@@ -1,0 +1,11981 @@
+[
+ {
+  "id": "3dc1e018-ae85-43ad-96a2-b4c546770bd0",
+  "code": "To2VXtHd",
+  "title": "嘉仇露 全链全阶 启动+循环",
+  "authorName": "d4rk",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "仇远",
+    "露帕"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      },
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁竹",
+     "character": "仇远",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 13,
+  "createdAt": "2026-11-07T09:38:35.758219+00:00"
+ },
+ {
+  "id": "498ef9e8-c9af-4a1b-8d0d-fafcd38d95b7",
+  "code": "PLBvmcEx",
+  "title": "嘉仇露 首轮+循环 全链/阶（已出新表，一天内作废）",
+  "authorName": "d4rk",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "仇远",
+    "露帕"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      },
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁竹",
+     "character": "仇远",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 42,
+  "createdAt": "2026-11-05T17:48:00.212509+00:00"
+ },
+ {
+  "id": "9d14e941-46e9-4628-90e6-d3e79f6f4e6c",
+  "code": "ydaZhNDE",
+  "title": "嘉仇莉(v2) 3踢循环 全链/阶（莉莉已v3，此表一天内作废）",
+  "authorName": "d4rk",
+  "tags": [
+   "假表"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "仇远",
+    "莉莉"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      },
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁竹",
+     "character": "仇远",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "安魂",
+     "character": "莉莉",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 42,
+  "createdAt": "2026-11-05T14:52:21.408726+00:00"
+ },
+ {
+  "id": "6921b681-0878-479c-a330-65fc197e7db4",
+  "code": "jJjGVuYd",
+  "title": "集谐达露莫5R2+21暗核",
+  "authorName": "柔柔弱弱神仙仙",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "达妮娅",
+    "露帕",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 39,
+  "createdAt": "2026-10-31T11:27:09.439341+00:00"
+ },
+ {
+  "id": "1fbf3b03-291f-4347-8115-b4494ffb7a26",
+  "code": "EBYHKT4K",
+  "title": "01锁散守9.1wdps双旋雷破散华双e神轴",
+  "authorName": "t0级嘉仇奶浓大王",
+  "tags": [
+   "椰果轴",
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "敬请期待·6000225"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 184,
+  "createdAt": "2026-10-30T15:33:02.376122+00:00"
+ },
+ {
+  "id": "d5eb08e9-3f5a-4d76-a8b3-4eba97061cd5",
+  "code": "5L2cnSbR",
+  "title": "锁散莫 3莫以上 伞切+主干2旋雷破",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 48,
+  "createdAt": "2026-10-28T12:59:59.825492+00:00"
+ },
+ {
+  "id": "f207cc5f-21ec-4956-bdf2-6ad8340414ba",
+  "code": "tUDATKuv",
+  "title": "菲光琳 6琳除外全链全阶 启动+循环",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "菲比",
+    "漂泊者·衍射",
+    "琳奈"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "荣光节使"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "和光回唱",
+     "character": "菲比",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "此间永驻之光",
+       "pieces": 5
+      },
+      {
+       "name": "此间永驻之光",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "漂泊者·衍射",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 40,
+  "createdAt": "2026-10-27T07:50:37.207291+00:00"
+ },
+ {
+  "id": "9f1da7be-c6ff-4370-a377-4bb1de30cf4a",
+  "code": "eWeTsFjK",
+  "title": "日锁维 5r2",
+  "authorName": "d4rk",
+  "tags": [
+   "轮切轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "奥古斯塔",
+    "锁暝",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "伪作的神王"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "驭冕铸雷之权",
+     "character": "奥古斯塔",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "荣斗铸锋之冠",
+       "pieces": 3
+      },
+      {
+       "name": "不绝余音",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 52,
+  "createdAt": "2026-10-25T11:58:29.954273+00:00"
+ },
+ {
+  "id": "8e5cb083-37d8-4016-9c70-d758d2a82cc7",
+  "code": "AJ8CQc6Z",
+  "title": "心锁散 刚轴",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴",
+   "散华cos莉莉",
+   "今汐在哪高就"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "锁暝",
+    "散华"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "绝息魄"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "源能迅刀·测贰",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "茜染怀想之花",
+       "pieces": 5
+      },
+      {
+       "name": "茜染怀想之花",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 45,
+  "createdAt": "2026-10-24T09:16:52.757913+00:00"
+ },
+ {
+  "id": "dc8fd235-c640-4db5-ba7a-0be92a27eb81",
+  "code": "xPtCjKiw",
+  "title": "锁散维双念深变奏dps8.1w",
+  "authorName": "t0级嘉仇奶浓大王",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "敬请期待·6000225"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 66,
+  "createdAt": "2026-10-23T08:25:49.107534+00:00"
+ },
+ {
+  "id": "3873ca43-5c3b-47d4-92b3-e0dd13400924",
+  "code": "9tctody8",
+  "title": "锁散守新轴 5r5伞 全链全阶（4下落）",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 42,
+  "createdAt": "2026-10-23T07:04:35.309076+00:00"
+ },
+ {
+  "id": "e35b93ce-9141-4d00-b91d-ecb8a596678e",
+  "code": "vz9aS4QZ",
+  "title": "锁散守新轴 5r5伞 全链全阶（双念深变奏）",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 45,
+  "createdAt": "2026-10-23T06:58:08.153861+00:00"
+ },
+ {
+  "id": "40328328-d3d2-468f-968d-219c5f1e0f73",
+  "code": "oYibXYpn",
+  "title": "锁散维5r9伞 全链全阶（120s全局）",
+  "authorName": "d4rk",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 25,
+  "createdAt": "2026-10-23T06:38:34.616336+00:00"
+ },
+ {
+  "id": "6d8e8f33-2268-43c4-b1ff-0c9469addaa2",
+  "code": "VhDZkBvV",
+  "title": "12复读神轴 全链全阶 01全局9.2w",
+  "authorName": "d4rk",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "西格莉卡",
+    "仇远",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无铭探索者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昭日译注",
+     "character": "西格莉卡",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "听唤语义之愿",
+       "pieces": 5
+      },
+      {
+       "name": "听唤语义之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁竹",
+     "character": "仇远",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 76,
+  "createdAt": "2026-10-19T15:17:37.982037+00:00"
+ },
+ {
+  "id": "147ab754-16bb-49e9-9239-8ef6a32ea9d9",
+  "code": "8XHjg6tv",
+  "title": "绯洛穗4r标准轮椅轴",
+  "authorName": "狸猫",
+  "tags": [
+   "轮切轴",
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "穗穗",
+    "洛瑟菈",
+    "绯雪"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "格洛犸图"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "存帧",
+     "character": "洛瑟菈",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 200,
+  "createdAt": "2026-10-19T06:00:16.3573+00:00"
+ },
+ {
+  "id": "5873d2fc-e205-4747-9359-dc13092e9f05",
+  "code": "8okVNMmp",
+  "title": "锁琳莫 6琳除外全链阶 首轮+循环",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "琳奈",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "refinement": 0,
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 90,
+  "createdAt": "2026-10-15T07:44:34.168376+00:00"
+ },
+ {
+  "id": "515a06c6-4160-4ee6-864a-f38757c94aa5",
+  "code": "hk6Hervo",
+  "title": "1-6链 单延 秧莫穗5R9羽5苍",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "秧秧·玄翎",
+    "莫特斐",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "天之苍苍",
+     "character": "秧秧·玄翎",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 118,
+  "createdAt": "2026-10-13T02:53:33.905361+00:00"
+ },
+ {
+  "id": "0a859562-aca0-4310-8440-000c1a8aaa1c",
+  "code": "JhScTz8N",
+  "title": "1-6链优化后 秧莫穗5R10苍4羽全局",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "秧秧·玄翎",
+    "莫特斐",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "天之苍苍",
+     "character": "秧秧·玄翎",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 31,
+  "createdAt": "2026-10-11T05:50:18.441538+00:00"
+ },
+ {
+  "id": "95011528-47ea-4455-be95-662470bfcbc1",
+  "code": "QGZVSj6j",
+  "title": "1-6链 秧莫穗5R10苍4羽全局",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "秧秧·玄翎",
+    "莫特斐",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "天之苍苍",
+     "character": "秧秧·玄翎",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 31,
+  "createdAt": "2026-10-10T19:57:07.514977+00:00"
+ },
+ {
+  "id": "b1dae77c-03b9-4a7b-8c20-013d4e6c2431",
+  "code": "vwGwoB5e",
+  "title": "01爱达千全局",
+  "authorName": "艾音诗鱼",
+  "tags": [
+   "椰果轴",
+   "14词"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "爱弥斯",
+    "达妮娅",
+    "千咲"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "辛吉勒姆"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "永远的启明星",
+     "character": "爱弥斯",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 5
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·达妮娅"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 5
+      },
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昙切",
+     "character": "千咲",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 155,
+  "createdAt": "2026-10-07T16:31:09.454075+00:00"
+ },
+ {
+  "id": "64666e60-ada0-48e8-9d28-c75b4f8c1c5b",
+  "code": "j7dnVUKG",
+  "title": "心锁守5r2 循环 （衔梦锁瞑 10.60w）(1链buff修正)",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "锁暝",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "解形煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "茜染怀想之花",
+       "pieces": 5
+      },
+      {
+       "name": "茜染怀想之花",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 401,
+  "createdAt": "2026-10-05T08:25:47.780944+00:00"
+ },
+ {
+  "id": "795ab55e-40df-48c7-9e66-5bf0d7c6eccd",
+  "code": "7gTpEJqd",
+  "title": "心锁守5r2 循环 （轻云锁瞑 10.66w）(1链buff修正)",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "锁暝",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 0,
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "解形煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "refinement": 1,
+     "triggerSets": [
+      {
+       "name": "茜染怀想之花",
+       "pieces": 5
+      },
+      {
+       "name": "茜染怀想之花",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 545,
+  "createdAt": "2026-10-05T08:20:23.225029+00:00"
+ },
+ {
+  "id": "24a014e8-6eb6-4467-89b2-8de09dad1730",
+  "code": "x24fy5C3",
+  "title": "1-6链 心雷卜",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "漂泊者·导电",
+    "卜灵"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "绝息魄"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "漂泊者·导电",
+     "triggerSets": [
+      {
+       "name": "镜影流电之瞬",
+       "pieces": 5
+      },
+      {
+       "name": "镜影流电之瞬",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 176,
+  "createdAt": "2026-10-05T06:05:05.589768+00:00"
+ },
+ {
+  "id": "f884331b-7ec6-4e71-9742-4dd7ef26daf1",
+  "code": "vhr6NwJr",
+  "title": "心汐守5r10喷",
+  "authorName": "Vernichtet",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "今汐",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "角"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "时和岁稔",
+     "character": "今汐",
+     "triggerSets": [
+      {
+       "name": "浮星祛暗",
+       "pieces": 5
+      },
+      {
+       "name": "浮星祛暗",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "解形煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "茜染怀想之花",
+       "pieces": 5
+      },
+      {
+       "name": "茜染怀想之花",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 147,
+  "createdAt": "2026-10-04T19:29:00.531729+00:00"
+ },
+ {
+  "id": "1cc96eba-1704-4803-86f8-24bbc1be5ab7",
+  "code": "vv2SJeH4",
+  "title": "心灯卜灵 5r2",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "卜灵",
+    "灯灯"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "灯灯",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 66,
+  "createdAt": "2026-10-04T17:39:29.412253+00:00"
+ },
+ {
+  "id": "51d696d1-2a9d-4db0-9ba7-3cbfc35b291d",
+  "code": "9YoNvZfa",
+  "title": "心卜穗 5r2",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "卜灵",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "绝息魄"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "镜影流电之瞬",
+       "pieces": 5
+      },
+      {
+       "name": "镜影流电之瞬",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 136,
+  "createdAt": "2026-10-03T14:34:24.133655+00:00"
+ },
+ {
+  "id": "611d3a76-0964-45ed-bb52-24ff7b53a64b",
+  "code": "sHGj2PrX",
+  "title": "心雷穗",
+  "authorName": "uiui",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "漂泊者·导电",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "绝息魄"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "漂泊者·导电",
+     "triggerSets": [
+      {
+       "name": "镜影流电之瞬",
+       "pieces": 5
+      },
+      {
+       "name": "镜影流电之瞬",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": false,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 230,
+  "createdAt": "2026-10-03T14:11:55.58778+00:00"
+ },
+ {
+  "id": "00510541-becd-46dd-adbf-fe4b662ebe51",
+  "code": "MELe3jdV",
+  "title": "心汐守 28s首轮+26s循环 全链全阶 (全01 循环dps 8.3w)",
+  "authorName": "d4rk",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "心",
+    "今汐",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·天演溯心"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "玉阙玄华",
+     "character": "心",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "角"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "时和岁稔",
+     "character": "今汐",
+     "triggerSets": [
+      {
+       "name": "浮星祛暗",
+       "pieces": 5
+      },
+      {
+       "name": "浮星祛暗",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "解形煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "茜染怀想之花",
+       "pieces": 5
+      },
+      {
+       "name": "茜染怀想之花",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 421,
+  "createdAt": "2026-09-30T15:04:41.934167+00:00"
+ },
+ {
+  "id": "12a43262-10f0-4e37-8685-fbd84cafa43b",
+  "code": "wWQEj3PD",
+  "title": "长船露 全链全阶 120s特化 矩阵加强 船8锚、长露6R",
+  "authorName": "d4rk",
+  "tags": [
+   "特化轴",
+   "牢三火"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "布兰特",
+    "露帕",
+    "长离"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "叹息古龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "不灭航路",
+     "character": "布兰特",
+     "triggerSets": [
+      {
+       "name": "无惧浪涛之勇",
+       "pieces": 5
+      },
+      {
+       "name": "无惧浪涛之勇",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·燎照之骑"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赫奕流明",
+     "character": "长离",
+     "triggerSets": [
+      {
+       "name": "熔山裂谷",
+       "pieces": 5
+      },
+      {
+       "name": "熔山裂谷",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 94,
+  "createdAt": "2026-09-29T15:31:08.301638+00:00"
+ },
+ {
+  "id": "7d4d1fb7-8453-4c9a-8e1e-8195a7dee2d9",
+  "code": "y6SVHPyw",
+  "title": "绯洛穗 5z25居合 44胶卷 全链全阶 @ImmortalRover",
+  "authorName": "ImmortalRover",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "绯雪",
+    "洛瑟菈",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "格洛犸图"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "存帧",
+     "character": "洛瑟菈",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 172,
+  "createdAt": "2026-09-29T07:34:35.13561+00:00"
+ },
+ {
+  "id": "fcd75572-5265-48d4-9863-8ae4f29f291b",
+  "code": "L7GFAhJQ",
+  "title": "露丽莫010010轮椅轴",
+  "authorName": "MuQ5",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "露西",
+    "丽贝卡",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "蜃影",
+     "character": "露西",
+     "triggerSets": [
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "丽贝卡",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      },
+      {
+       "name": "彻空冥雷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 81,
+  "createdAt": "2026-09-27T17:08:18.319974+00:00"
+ },
+ {
+  "id": "1343cca1-6106-4d4d-9e11-5db4bf622147",
+  "code": "zYtq3atX",
+  "title": "锁散维 错轮循环轴 （016100  dps→73502）",
+  "authorName": "夏の詩",
+  "tags": [
+   "进阶轴",
+   "错轮轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "锁暝",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "敬请期待·6000225"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "沉冥",
+     "character": "锁暝",
+     "triggerSets": [
+      {
+       "name": "衔梦照世之心",
+       "pieces": 5
+      },
+      {
+       "name": "衔梦照世之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 100,
+  "createdAt": "2026-09-26T11:18:15.18482+00:00"
+ },
+ {
+  "id": "7ac886e8-37f9-4ab7-ae24-f1a9f51055c4",
+  "code": "bUEptK7Q",
+  "title": "西洛守 循环轴 全链全阶 链刃爆破 全01 9.38w",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "西格莉卡",
+    "洛瑟菈",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无铭探索者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昭日译注",
+     "character": "西格莉卡",
+     "triggerSets": [
+      {
+       "name": "听唤语义之愿",
+       "pieces": 5
+      },
+      {
+       "name": "听唤语义之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "存帧",
+     "character": "洛瑟菈",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 75,
+  "createdAt": "2026-09-25T16:09:17.252899+00:00"
+ },
+ {
+  "id": "30074a24-20fb-4dcf-ace4-a77a804d401f",
+  "code": "qiAD2AsV",
+  "title": "西仇守 循环轴 全链全阶 链刃爆破 仇远5轻云 全01 9.08w",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "西格莉卡",
+    "仇远",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无铭探索者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昭日译注",
+     "character": "西格莉卡",
+     "triggerSets": [
+      {
+       "name": "听唤语义之愿",
+       "pieces": 5
+      },
+      {
+       "name": "听唤语义之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁竹",
+     "character": "仇远",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 115,
+  "createdAt": "2026-09-25T15:24:35.7274+00:00"
+ },
+ {
+  "id": "a3db5a74-20c9-48c0-b1d1-2bc48763efe1",
+  "code": "aAcWbK7b",
+  "title": "西仇守 循环轴 全链全阶 链刃爆破 仇远2轻云3息界 全01 8.92w",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "西格莉卡",
+    "仇远",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无铭探索者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昭日译注",
+     "character": "西格莉卡",
+     "triggerSets": [
+      {
+       "name": "听唤语义之愿",
+       "pieces": 5
+      },
+      {
+       "name": "听唤语义之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁竹",
+     "character": "仇远",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      },
+      {
+       "name": "息界同调之律",
+       "pieces": 3
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 56,
+  "createdAt": "2026-09-25T15:24:17.25994+00:00"
+ },
+ {
+  "id": "73c8d944-15c0-4ed2-a44a-390805050c7d",
+  "code": "TVAwNote",
+  "title": "洛莫守 轮椅轴 （616100，全局dps→65028）",
+  "authorName": "夏の詩",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "洛可可",
+    "莫特斐",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·无冠者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "悲喜剧",
+     "character": "洛可可",
+     "triggerSets": [
+      {
+       "name": "沉日劫明",
+       "pieces": 5
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 44,
+  "createdAt": "2026-09-24T17:45:01.274133+00:00"
+ },
+ {
+  "id": "d82bc542-f3a3-4f88-9235-a2f55689a1b9",
+  "code": "fJ7S2zdE",
+  "title": "月夏维循环轴 全链阶",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "尤诺",
+    "夏空",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海之女"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "万物持存的注释",
+     "character": "尤诺",
+     "triggerSets": [
+      {
+       "name": "荣斗铸锋之冠",
+       "pieces": 3
+      },
+      {
+       "name": "听唤语义之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·凯尔匹"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "林间的咏叹调",
+     "character": "夏空",
+     "triggerSets": [
+      {
+       "name": "流云逝尽之空",
+       "pieces": 5
+      },
+      {
+       "name": "流云逝尽之空",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 74,
+  "createdAt": "2026-09-18T15:39:05.831425+00:00"
+ },
+ {
+  "id": "249caf72-81e7-46a3-97ad-e177179d95c2",
+  "code": "YkoMzfhJ",
+  "title": "01绯琳千5归23居",
+  "authorName": "ImmortalRover",
+  "tags": [
+   "冒烟轴",
+   "神轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "绯雪",
+    "琳奈",
+    "千咲"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "华彩乐段",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "千咲",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 94,
+  "createdAt": "2026-09-18T11:10:18.267329+00:00"
+ },
+ {
+  "id": "fadd251f-ff8a-4983-8e67-b30c3d24444f",
+  "code": "ifjSYT87",
+  "title": "景日莫 120s轮切轴 全链全阶 （010130 循环dps 8.4w）",
+  "authorName": "d4rk",
+  "tags": [
+   "轮切轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "景燃",
+    "奥古斯塔",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "万囮牢·朽躯"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千般渡",
+     "character": "景燃",
+     "triggerSets": [
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 5
+      },
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "伪作的神王"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "驭冕铸雷之权",
+     "character": "奥古斯塔",
+     "triggerSets": [
+      {
+       "name": "荣斗铸锋之冠",
+       "pieces": 3
+      },
+      {
+       "name": "彻空冥雷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 51,
+  "createdAt": "2026-09-15T11:47:02.104692+00:00"
+ },
+ {
+  "id": "48fd0e07-7949-4271-9b40-67a16f3a653c",
+  "code": "VUotFb8D",
+  "title": "景露莫 5z 前2轮 适用0~1链景 0莫 全链露 全阶武器",
+  "authorName": "d4rk",
+  "tags": [
+   "冒烟轴",
+   "火区"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "景燃",
+    "露帕",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "万囮牢·朽躯"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千般渡",
+     "character": "景燃",
+     "triggerSets": [
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 5
+      },
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 77,
+  "createdAt": "2026-09-12T17:05:11.375688+00:00"
+ },
+ {
+  "id": "75b73f67-d5c8-454d-bb93-d59342de3ff7",
+  "code": "GXnQX7kf",
+  "title": "(全阶)爱达千三光循环轴",
+  "authorName": "艾音诗鱼",
+  "tags": [
+   "椰果轴",
+   "14词"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "爱弥斯",
+    "达妮娅",
+    "千咲"
+   ],
+   "slots": [
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "辛吉勒姆"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "永远的启明星",
+     "character": "爱弥斯",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 5
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·达妮娅"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 5
+      },
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昙切",
+     "character": "千咲",
+     "refinement": 5,
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 267,
+  "createdAt": "2026-09-12T16:13:16.44271+00:00"
+ },
+ {
+  "id": "3f64c4ea-2c77-4769-9468-7ed2680d72b1",
+  "code": "FG7CmjEQ",
+  "title": "景莫守120s 轻云（景1链以下，莫守全链全阶）@久晨ovo",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴",
+   "刚轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "景燃",
+    "莫特斐",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "万囮牢·朽躯"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千般渡",
+     "character": "景燃",
+     "triggerSets": [
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 5
+      },
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 61,
+  "createdAt": "2026-09-11T07:20:18.38521+00:00"
+ },
+ {
+  "id": "da508490-7d0b-42c6-9f97-a9d48e31a658",
+  "code": "Byo628HT",
+  "title": "景莫守120s 高天（景1链以下，莫守全链全阶）@久晨ovo",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴",
+   "刚轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "景燃",
+    "莫特斐",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "万囮牢·朽躯"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千般渡",
+     "character": "景燃",
+     "triggerSets": [
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 5
+      },
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "triggerSets": [
+      {
+       "name": "高天共奏之曲",
+       "pieces": 5
+      },
+      {
+       "name": "高天共奏之曲",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 43,
+  "createdAt": "2026-09-11T05:59:40.136712+00:00"
+ },
+ {
+  "id": "18332896-9074-434e-bf1f-0b3404312e50",
+  "code": "xS8DmTkw",
+  "title": "01爱琳莫(双处决 14词)",
+  "authorName": "此用户很懒",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "爱弥斯",
+    "琳奈",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "辛吉勒姆"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "永远的启明星",
+     "character": "爱弥斯",
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 5
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 286,
+  "createdAt": "2026-09-06T08:22:47.225414+00:00"
+ },
+ {
+  "id": "63be9750-1df3-4ba8-900f-fd7e0e34b5a0",
+  "code": "ctTUK8WX",
+  "title": "嘉斐维进阶轴",
+  "authorName": "t0级嘉仇奶浓大王",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "莫特斐",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "triggerSets": [
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "triggerSets": [
+      {
+       "name": "高天共奏之曲",
+       "pieces": 5
+      },
+      {
+       "name": "高天共奏之曲",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 74,
+  "createdAt": "2026-09-05T12:56:39.727354+00:00"
+ },
+ {
+  "id": "637de4c2-a5b2-4455-a273-f6f4f4460938",
+  "code": "2CDs8kRG",
+  "title": "景月守 全链全阶 轮切轴（120s）",
+  "authorName": "d4rk",
+  "tags": [
+   "轮切轴",
+   "毒轴",
+   "策划大人的杰作"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "景燃",
+    "尤诺",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "万囮牢·朽躯"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千般渡",
+     "character": "景燃",
+     "triggerSets": [
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 5
+      },
+      {
+       "name": "冥途夜行之灯",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海之女"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "万物持存的注释",
+     "character": "尤诺",
+     "triggerSets": [
+      {
+       "name": "荣斗铸锋之冠",
+       "pieces": 3
+      },
+      {
+       "name": "听唤语义之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 258,
+  "createdAt": "2026-09-05T08:31:59.843648+00:00"
+ },
+ {
+  "id": "fd3243c5-822a-4bdc-9f94-7289c8531c96",
+  "code": "e685ekQD",
+  "title": "珂桃卜 5r2 全链全阶 120s（首轮+4轮循环）",
+  "authorName": "d4rk",
+  "tags": [
+   "标准轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "珂莱塔",
+    "桃祈",
+    "卜灵"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "异构武装"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "死与舞",
+     "character": "珂莱塔",
+     "triggerSets": [
+      {
+       "name": "凌冽决断之心",
+       "pieces": 5
+      },
+      {
+       "name": "凌冽决断之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "桃祈",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 121,
+  "createdAt": "2026-09-04T13:40:41.619758+00:00"
+ },
+ {
+  "id": "2f85510a-8e26-49f0-9ad3-132c6ff9c10b",
+  "code": "iNvmmWLi",
+  "title": "长嘉露120s特化",
+  "authorName": "t0级嘉仇奶浓大王",
+  "tags": [
+   "特化轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "露帕",
+    "长离"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "triggerSets": [
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·燎照之骑"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赫奕流明",
+     "character": "长离",
+     "triggerSets": [
+      {
+       "name": "熔山裂谷",
+       "pieces": 5
+      },
+      {
+       "name": "熔山裂谷",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 67,
+  "createdAt": "2026-09-04T10:41:33.28004+00:00"
+ },
+ {
+  "id": "e84c4a00-efcc-49fb-b08d-fde06d86a359",
+  "code": "SC6dXpWF",
+  "title": "嘉露莫 露a3F神轴（0莫手法）@千江丶",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴",
+   "火队"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "露帕",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "triggerSets": [
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 98,
+  "createdAt": "2026-09-04T10:19:45.377156+00:00"
+ },
+ {
+  "id": "64c00b8d-e9c3-46a5-bdf1-e3f992a279d3",
+  "code": "KYUguaJ4",
+  "title": "31至65清散维5r7z7延50s轴dps拉表",
+  "authorName": "作息忌一",
+  "tags": [
+   "神轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 68,
+  "createdAt": "2026-08-30T22:17:40.4043+00:00"
+ },
+ {
+  "id": "fc9b1b33-5229-4bb7-8c1d-f4396cf261c4",
+  "code": "CHPwSetf",
+  "title": "21清散维5r7z7延50s轴dps拉表",
+  "authorName": "作息忌一",
+  "tags": [
+   "神轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 27,
+  "createdAt": "2026-08-30T22:15:58.615716+00:00"
+ },
+ {
+  "id": "416f8bd4-0f0c-41da-8840-907d817a19b4",
+  "code": "nSAaaPEX",
+  "title": "11清散维5r7z7延50s轴dps拉表",
+  "authorName": "作息忌一",
+  "tags": [
+   "神轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 32,
+  "createdAt": "2026-08-30T22:15:12.370905+00:00"
+ },
+ {
+  "id": "60f0ecb9-4485-4082-8fa5-6d89b25533e0",
+  "code": "LPyifDGv",
+  "title": "01清散维5r7z7延50s轴dps拉表",
+  "authorName": "作息忌一",
+  "tags": [
+   "神轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "散华",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 79,
+  "createdAt": "2026-08-30T17:32:56.986727+00:00"
+ },
+ {
+  "id": "2785f745-280c-4818-8eb4-3b258b88bc19",
+  "code": "UhJaWhTC",
+  "title": "弗坎卜 5z5a7赫 110060",
+  "authorName": "Svolt",
+  "tags": [
+   "标准轴",
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "坎特蕾拉",
+    "卜灵"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "漪澜浮录",
+     "character": "坎特蕾拉",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 159,
+  "createdAt": "2026-08-27T15:58:58.631852+00:00"
+ },
+ {
+  "id": "b4067a10-b86f-4111-9d96-ee709f6a58b3",
+  "code": "Bj8hccCV",
+  "title": "全阶 绯洛穗 5R1 5Z 20居 120s轴",
+  "authorName": "Necron",
+  "tags": [
+   "进阶轴",
+   "全阶",
+   "120s"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "绯雪",
+    "洛瑟菈",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "格洛犸图"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "存帧",
+     "character": "洛瑟菈",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 526,
+  "createdAt": "2026-08-23T20:41:13.607176+00:00"
+ },
+ {
+  "id": "841f1d96-a006-47f3-80f1-c6dbb59d6f7d",
+  "code": "teKZ7kqP",
+  "title": "嘉露达2z首轮+循环",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "进阶轴",
+   "嘉露达"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "露帕",
+    "达妮娅"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "triggerSets": [
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      },
+      {
+       "name": "熔山裂谷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·达妮娅"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 5
+      },
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 185,
+  "createdAt": "2026-08-23T15:54:05.064216+00:00"
+ },
+ {
+  "id": "1fa4a132-3a63-4f71-be59-6adc3ce4d86c",
+  "code": "2ueJBAYq",
+  "title": "全链全阶船洛维 120s轮椅轴",
+  "authorName": "d4rk",
+  "tags": [
+   "轮椅轴",
+   "愚人剧团",
+   "坠机剧团"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "布兰特",
+    "洛可可",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "叹息古龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "不灭航路",
+     "character": "布兰特",
+     "triggerSets": [
+      {
+       "name": "无惧浪涛之勇",
+       "pieces": 5
+      },
+      {
+       "name": "无惧浪涛之勇",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "悲喜剧",
+     "character": "洛可可",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 41,
+  "createdAt": "2026-08-23T10:43:50.688104+00:00"
+ },
+ {
+  "id": "dca9c995-bc88-4a0d-8ec4-cb7aee1afd18",
+  "code": "KqoJotBs",
+  "title": "01弗01坎01守",
+  "authorName": "玉詹",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "坎特蕾拉",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      },
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "罗蕾莱"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "海的呢喃",
+     "character": "坎特蕾拉",
+     "triggerSets": [
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 5
+      },
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 218,
+  "createdAt": "2026-08-23T08:55:35.035428+00:00"
+ },
+ {
+  "id": "23d4a18e-02ab-431d-a288-e7995612017b",
+  "code": "QA6NYx8L",
+  "title": "全01清达莫5R5Z循环，DPS11W",
+  "authorName": "GaryZ",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "达妮娅",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "迷胧幻蛾"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 5
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 657,
+  "createdAt": "2026-08-21T16:41:18.552691+00:00"
+ },
+ {
+  "id": "64d8397d-82a9-4503-8ac5-03a3fe0eb2f9",
+  "code": "AfihzbbU",
+  "title": "清琳莫25s轮切轴",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "轮椅轴",
+   "清琳莫"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "琳奈",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 181,
+  "createdAt": "2026-08-21T07:53:26.981351+00:00"
+ },
+ {
+  "id": "bd67529e-3342-48be-9262-77ce9fdf449d",
+  "code": "52t32uUM",
+  "title": "5r/猫圣轴 清达莫 一转火",
+  "authorName": "晨曜_Xu",
+  "tags": [
+   "5r猫圣轴",
+   "一转火",
+   "仅01"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "达妮娅",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "迷胧幻蛾"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 5
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 180,
+  "createdAt": "2026-08-20T17:42:52.004363+00:00"
+ },
+ {
+  "id": "946eecc0-d15e-44ed-99bb-26f717452836",
+  "code": "G28MkWe3",
+  "title": "5r/猫圣轴 清达莫 无转火",
+  "authorName": "晨曜_Xu",
+  "tags": [
+   "5r猫圣轴",
+   "无转火",
+   "5轮各dps分布"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "达妮娅",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "迷胧幻蛾"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 5
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 225,
+  "createdAt": "2026-08-20T17:39:01.751744+00:00"
+ },
+ {
+  "id": "ee749215-4fb2-426d-bb6f-fbc65c18c59a",
+  "code": "gJRZkZKM",
+  "title": "4r轮切轴清达莫（中间一转火）",
+  "authorName": "晨曜_Xu",
+  "tags": [
+   "轮切轴",
+   "4套各dps分布",
+   "一转火"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "达妮娅",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "迷胧幻蛾"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 5
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 162,
+  "createdAt": "2026-08-20T17:34:54.611043+00:00"
+ },
+ {
+  "id": "bd548724-ad22-4f35-9dd7-cda9c3e1dd64",
+  "code": "Tivj5x4M",
+  "title": "清达莫25s轮切轴",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "轮椅轴",
+   "清达莫"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "达妮娅",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "迷胧幻蛾"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 5
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 376,
+  "createdAt": "2026-08-20T11:48:55.113829+00:00"
+ },
+ {
+  "id": "23dfafa3-f1e3-414c-8d7f-49a2021f7cb9",
+  "code": "CyK6bvhR",
+  "title": "01清01达01莫25S+循环",
+  "authorName": "GaryZ",
+  "tags": [
+   "轮切轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "清宵",
+    "达妮娅",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "天傀劫煞"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "云琅",
+     "character": "清宵",
+     "triggerSets": [
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 5
+      },
+      {
+       "name": "清邪荡煞之心",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "迷胧幻蛾"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 5
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 98,
+  "createdAt": "2026-08-20T07:21:25.381734+00:00"
+ },
+ {
+  "id": "34060e03-a35d-42e8-9650-98dbc5f423f4",
+  "code": "JdPZsxvf",
+  "title": "21弗0坎2维海墟上半（不穿怪）",
+  "authorName": "慕深雨",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "坎特蕾拉",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      },
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "罗蕾莱"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "漪澜浮录",
+     "character": "坎特蕾拉",
+     "triggerSets": [
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 5
+      },
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 57,
+  "createdAt": "2026-08-20T01:43:57.584021+00:00"
+ },
+ {
+  "id": "c054cebb-501a-4afe-88fd-83036d648ffe",
+  "code": "B26ps2rH",
+  "title": "11露00丽31维25S+循环",
+  "authorName": "GaryZ",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "露西",
+    "丽贝卡",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "蜃影",
+     "character": "露西",
+     "triggerSets": [
+      {
+       "name": "碎梦亡鬼之魇",
+       "pieces": 1
+      },
+      {
+       "name": "此间永驻之光",
+       "pieces": 2
+      },
+      {
+       "name": "浮星祛暗",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "丽贝卡",
+     "triggerSets": [
+      {
+       "name": "碎梦亡鬼之魇",
+       "pieces": 1
+      },
+      {
+       "name": "不绝余音",
+       "pieces": 2
+      },
+      {
+       "name": "彻空冥雷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 65,
+  "createdAt": "2026-08-19T11:23:52.821066+00:00"
+ },
+ {
+  "id": "4d7b84ba-89f6-492a-8130-1fc508d398d6",
+  "code": "6mcoYdJp",
+  "title": "01泱莫00穗2羽1苍28S+循环",
+  "authorName": "GaryZ",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "秧秧·玄翎",
+    "莫特斐",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "天之苍苍",
+     "character": "秧秧·玄翎",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 94,
+  "createdAt": "2026-08-19T11:21:24.315745+00:00"
+ },
+ {
+  "id": "e9c63c3d-925f-49a1-ae25-a3bf7b98c48a",
+  "code": "VZekR6se",
+  "title": "62暗61散31维16S+后两套循环",
+  "authorName": "GaryZ",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "漂泊者·湮灭",
+    "散华",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·无冠者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "漂泊者·湮灭",
+     "triggerSets": [
+      {
+       "name": "沉日劫明",
+       "pieces": 5
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "行进序曲",
+     "character": "散华",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 123,
+  "createdAt": "2026-08-19T11:16:10.917859+00:00"
+ },
+ {
+  "id": "45da78f0-e9ce-4e2d-94ed-c0f04a3ad8c9",
+  "code": "U3CC6PM9",
+  "title": "赞菲光5r18终1c轴 三轮拉表（dps8.4w，2校对）",
+  "authorName": "晨曜_Xu",
+  "tags": [
+   "1c",
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "菲比",
+    "赞妮",
+    "漂泊者·衍射"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "和光回唱",
+     "character": "菲比",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "荣光节使"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰光裁定",
+     "character": "赞妮",
+     "triggerSets": [
+      {
+       "name": "此间永驻之光",
+       "pieces": 5
+      },
+      {
+       "name": "此间永驻之光",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "千古洑流",
+     "character": "漂泊者·衍射",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 309,
+  "createdAt": "2026-08-18T07:28:55.295865+00:00"
+ },
+ {
+  "id": "15d87081-a9fd-4d09-9c3f-f84034a7dbc2",
+  "code": "nmUeoPSA",
+  "title": "全阶、6椿、任意洛守 迂回轴",
+  "authorName": "d4rk",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "椿",
+    "洛可可",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·无冠者"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "裁春",
+     "character": "椿",
+     "triggerSets": [
+      {
+       "name": "沉日劫明",
+       "pieces": 5
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "悲喜剧",
+     "character": "洛可可",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 110,
+  "createdAt": "2026-08-17T13:53:51.945299+00:00"
+ },
+ {
+  "id": "faf16034-c24c-48fe-8606-04d122344d36",
+  "code": "UWag5JKh",
+  "title": "01露01丽10莫天基炮5z2轴",
+  "authorName": "Aunagn",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "露西",
+    "丽贝卡",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "蜃影",
+     "character": "露西",
+     "triggerSets": [
+      {
+       "name": "碎梦亡鬼之魇",
+       "pieces": 1
+      },
+      {
+       "name": "剪心辑梦之影",
+       "pieces": 2
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "碎骨",
+     "character": "丽贝卡",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": false,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 75,
+  "createdAt": "2026-08-17T00:28:43.424819+00:00"
+ },
+ {
+  "id": "3b29b931-c0b5-4bc9-80de-e4718574ae11",
+  "code": "YKAauecr",
+  "title": "达琳莫6暗核放逐循环 （需3达）",
+  "authorName": "晨曜_Xu",
+  "tags": [
+   "标准轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "达妮娅",
+    "琳奈",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 58,
+  "createdAt": "2026-08-16T09:09:14.392252+00:00"
+ },
+ {
+  "id": "71c76f5c-427a-4604-af79-d743cf68ba7d",
+  "code": "rfbeNKiU",
+  "title": "爱达千25s轮切轴",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "轮椅轴",
+   "爱达千"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "爱弥斯",
+    "达妮娅",
+    "千咲"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "辛吉勒姆"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "永远的启明星",
+     "character": "爱弥斯",
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 5
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·达妮娅"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 5
+      },
+      {
+       "name": "斑驳粉饰之沫",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昙切",
+     "character": "千咲",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 575,
+  "createdAt": "2026-08-16T08:29:12.309756+00:00"
+ },
+ {
+  "id": "91e803a3-3174-44ff-bc8d-5038c08158c6",
+  "code": "85F82fgu",
+  "title": "210010弗坎莫4a8赫带启动轴",
+  "authorName": "Nanashi",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "坎特蕾拉",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      },
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "漪澜浮录",
+     "character": "坎特蕾拉",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 140,
+  "createdAt": "2026-08-15T14:46:34.625739+00:00"
+ },
+ {
+  "id": "287d94ff-8757-477b-b726-bea2658c215e",
+  "code": "woc95Sre",
+  "title": "秧千穗2羽1苍",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "椰果轴",
+   "秧千穗"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "秧秧·玄翎",
+    "千咲",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "天之苍苍",
+     "character": "秧秧·玄翎",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昙切",
+     "character": "千咲",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 549,
+  "createdAt": "2026-08-15T14:26:44.734219+00:00"
+ },
+ {
+  "id": "88a82492-1055-4425-9b6a-8de3612a2c01",
+  "code": "Kcyzys2W",
+  "title": "21弗0坎0守4a8赫参考轴",
+  "authorName": "慕深雨",
+  "tags": [
+   "进阶轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "坎特蕾拉",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      },
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "罗蕾莱"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "漪澜浮录",
+     "character": "坎特蕾拉",
+     "triggerSets": [
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 5
+      },
+      {
+       "name": "幽夜隐匿之帷",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 73,
+  "createdAt": "2026-08-15T07:46:16.305095+00:00"
+ },
+ {
+  "id": "57339e2a-7a82-4517-96a6-e3ca408aee4e",
+  "code": "xcvDdjnZ",
+  "title": "31达露莫6黯核循环",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "进阶轴",
+   "达妮娅",
+   "露帕",
+   "莫宁"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "达妮娅",
+    "露帕",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "辛吉勒姆"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 5
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "焰痕",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "探隧重机"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 34,
+  "createdAt": "2026-08-15T06:52:23.271134+00:00"
+ },
+ {
+  "id": "e15808ce-d264-4700-9016-053b2460f8e1",
+  "code": "6DsMEV3Q",
+  "title": "秧莫维2羽1仓25s轴 循环",
+  "authorName": "uiui",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "秧秧·玄翎",
+    "莫特斐",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "千傀重楼"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "天之苍苍",
+     "character": "秧秧·玄翎",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "莫特斐",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": false,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 79,
+  "createdAt": "2026-08-13T14:55:11.534704+00:00"
+ },
+ {
+  "id": "ae463d02-86ed-4b11-821c-acff667bc585",
+  "code": "pn2UCP9j",
+  "title": "爱琳莫25s单处决标准轴",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "轮椅轴",
+   "爱琳莫"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "爱弥斯",
+    "琳奈",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "辛吉勒姆"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "永远的启明星",
+     "character": "爱弥斯",
+     "triggerSets": [
+      {
+       "name": "长路启航之星",
+       "pieces": 5
+      },
+      {
+       "name": "长路启航之星",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 691,
+  "createdAt": "2026-08-12T15:53:46.882905+00:00"
+ },
+ {
+  "id": "0d0be039-f9fb-471d-add3-341bef56858a",
+  "code": "WA9ZdB25",
+  "title": "01露00丽00维互延5r轴 逆光14词条",
+  "authorName": "熊怪",
+  "tags": [
+   "进阶轴",
+   "互延轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "露西",
+    "丽贝卡",
+    "维里奈"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "蜃影",
+     "character": "露西",
+     "triggerSets": [
+      {
+       "name": "此间永驻之光",
+       "pieces": 2
+      },
+      {
+       "name": "碎梦亡鬼之魇",
+       "pieces": 1
+      },
+      {
+       "name": "浮星祛暗",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "丽贝卡",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 101,
+  "createdAt": "2026-08-12T05:37:13.981905+00:00"
+ },
+ {
+  "id": "6921d226-17ff-44f7-94c3-5669865c3870",
+  "code": "7bp5kSAB",
+  "title": "31卡提单通(5R10落 14词 无风蚀)",
+  "authorName": "此用户很懒",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "卡提希娅"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·芙露德莉斯"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "不屈命定之冠",
+     "character": "卡提希娅",
+     "triggerSets": [
+      {
+       "name": "愿戴荣光之旅",
+       "pieces": 5
+      },
+      {
+       "name": "愿戴荣光之旅",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": null,
+     "character": null,
+     "triggerSets": []
+    },
+    {
+     "echoes": [
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": null,
+     "character": null,
+     "triggerSets": []
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": false,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 218,
+  "createdAt": "2026-08-08T08:41:08.703933+00:00"
+ },
+ {
+  "id": "04aae722-e167-44be-856b-cbf7482c15ee",
+  "code": "bHfWfCzp",
+  "title": "21弗维卜 (7A4赫 24余响/14词)",
+  "authorName": "此用户很懒",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "维里奈",
+    "卜灵"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "维里奈",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 83,
+  "createdAt": "2026-08-08T07:45:40.883828+00:00"
+ },
+ {
+  "id": "bcf8d5a0-221c-4ea5-b641-ce17ec3bd338",
+  "code": "AUZ2ZXUK",
+  "title": "21弗桃卜 (5A4赫 24余响/14词)",
+  "authorName": "此用户很懒",
+  "tags": [],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "弗洛洛",
+    "桃祈",
+    "卜灵"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "梦魇·赫卡忒"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "幽冥的忘忧章",
+     "character": "弗洛洛",
+     "triggerSets": [
+      {
+       "name": "失序彼岸之梦",
+       "pieces": 3
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无常凶鹭"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "桃祈",
+     "triggerSets": [
+      {
+       "name": "轻云出月",
+       "pieces": 5
+      },
+      {
+       "name": "轻云出月",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "卜灵",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 48,
+  "createdAt": "2026-08-08T07:45:22.59866+00:00"
+ },
+ {
+  "id": "dcd8fe4b-7ced-4be9-85da-ff5434270202",
+  "code": "P6K5wUPZ",
+  "title": "610101darling莫启动+循环一二轮5R2 10E 567黯核",
+  "authorName": "不嘻嘻",
+  "tags": [
+   "椰果轴",
+   "达琳莫",
+   "达妮娅",
+   "琳奈",
+   "莫宁"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "达妮娅",
+    "琳奈",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "赝作的矮星",
+     "character": "达妮娅",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 63,
+  "createdAt": "2026-08-05T15:15:38.15689+00:00"
+ },
+ {
+  "id": "8afffae8-d3fa-4db1-8d72-a0c1e500acc0",
+  "code": "vQs6dEka",
+  "title": "绯琳穗19居5r2启动+次轮",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "椰果轴",
+   "绯雪",
+   "琳奈",
+   "穗穗"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "绯雪",
+    "琳奈",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 291,
+  "createdAt": "2026-08-04T09:39:10.68866+00:00"
+ },
+ {
+  "id": "7dd90861-fe7a-4eab-8160-0f1ed6abc1f3",
+  "code": "rZbURk32",
+  "title": "绯琳穗4居合25s循环轴",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "进阶轴",
+   "绯雪",
+   "琳奈",
+   "穗穗"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "绯雪",
+    "琳奈",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "栖霞饮露",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 285,
+  "createdAt": "2026-08-03T11:49:00.79893+00:00"
+ },
+ {
+  "id": "f2b0b25e-87cc-4b8f-8570-378b3cbe3595",
+  "code": "HBBUBPWQ",
+  "title": "01露00丽11莫（逆光）14词最终",
+  "authorName": "Laskii",
+  "tags": [
+   "椰果轴"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "露西",
+    "丽贝卡",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·梦魇亚当·重锤"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "蜃影",
+     "character": "露西",
+     "triggerSets": [
+      {
+       "name": "碎梦亡鬼之魇",
+       "pieces": 1
+      },
+      {
+       "name": "流金溯真之式",
+       "pieces": 2
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "停驻之烟",
+     "character": "丽贝卡",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "宙算仪轨",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 126,
+  "createdAt": "2026-08-01T13:34:43.160525+00:00"
+ },
+ {
+  "id": "b1c12d1e-9edf-4b03-b5a6-3a85a18a9c1b",
+  "code": "qCg583bR",
+  "title": "千琳守25s双锯循环轴",
+  "authorName": "Hi_桃之助",
+  "tags": [
+   "千咲",
+   "琳奈",
+   "守岸人",
+   "矩阵"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "千咲",
+    "琳奈",
+    "守岸人"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·利维亚坦"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "昙切",
+     "character": "千咲",
+     "triggerSets": [
+      {
+       "name": "命理崩毁之弦",
+       "pieces": 3
+      },
+      {
+       "name": "沉日劫明",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "海维夏"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "溢彩荧辉",
+     "character": "琳奈",
+     "triggerSets": [
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 5
+      },
+      {
+       "name": "逆光跃彩之约",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "无归的谬误"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "星序协响",
+     "character": "守岸人",
+     "triggerSets": [
+      {
+       "name": "隐世回光",
+       "pieces": 5
+      },
+      {
+       "name": "隐世回光",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": false
+   },
+   "version": null
+  },
+  "downloads": 348,
+  "createdAt": "2026-08-01T09:05:18.412739+00:00"
+ },
+ {
+  "id": "ac09b475-9374-43da-a968-5de3680ca380",
+  "code": "zHLXGQ5V",
+  "title": "21嘉露莫循环轴",
+  "authorName": "Necron",
+  "tags": [
+   "矩阵",
+   "循环轴",
+   "轮椅"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "嘉贝莉娜",
+    "露帕",
+    "莫宁"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "蚀脊龙"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "光影双生",
+     "character": "嘉贝莉娜",
+     "triggerSets": [
+      {
+       "name": "焚羽猎魔之影",
+       "pieces": 3
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "荣耀狮像"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "纹秋",
+     "character": "露帕",
+     "triggerSets": [
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 5
+      },
+      {
+       "name": "奔狼燎原之焰",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "炉芯机骸"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "异响空灵",
+     "character": "莫宁",
+     "triggerSets": [
+      {
+       "name": "星构寻辉之环",
+       "pieces": 5
+      },
+      {
+       "name": "星构寻辉之环",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": false,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 321,
+  "createdAt": "2026-08-01T05:18:33.631657+00:00"
+ },
+ {
+  "id": "f0caa26c-f093-45c9-999b-a656bdfcc7c9",
+  "code": "uBnvh6gM",
+  "title": "绯洛穗循环轴(绯全阶包含）",
+  "authorName": "Necron",
+  "tags": [
+   "矩阵",
+   "循环轴",
+   "椰果",
+   "全阶"
+  ],
+  "gameVersion": null,
+  "teamPreview": {
+   "names": [
+    "绯雪",
+    "洛瑟菈",
+    "穗穗"
+   ],
+   "slots": [
+    {
+     "echoes": [
+      {
+       "cost": 4,
+       "name": "共鸣回响·鸣式·虚造神型"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "灼霜",
+     "character": "绯雪",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "格洛犸图"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "清音",
+     "character": "洛瑟菈",
+     "triggerSets": [
+      {
+       "name": "雪落无声之愿",
+       "pieces": 5
+      },
+      {
+       "name": "雪落无声之愿",
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "echoes": [
+      {
+       "cost": 3,
+       "name": "封庭械囿"
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      },
+      {
+       "cost": 0,
+       "name": null
+      }
+     ],
+     "weapon": "奇幻变奏",
+     "character": "穗穗",
+     "triggerSets": [
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 5
+      },
+      {
+       "name": "羽落空尘之歌",
+       "pieces": 2
+      }
+     ]
+    }
+   ],
+   "locked": {
+    "team": true,
+    "config": true,
+    "timeline": true,
+    "calculation": true
+   },
+   "version": null
+  },
+  "downloads": 942,
+  "createdAt": "2026-08-01T05:14:41.497659+00:00"
+ }
+]

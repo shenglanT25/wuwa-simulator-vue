@@ -1,0 +1,3406 @@
+// _scripts/test-engine.mjs —— P0 测试脚手架
+// 用法（在 DSH 的 run_code 里）：
+//   const { runAll, print } = await import(pathToFileURL("./_scripts/test-engine.mjs").href);
+//   print(await runAll());
+import { boot } from "./回归探针.mjs";
+import fs from "node:fs/promises";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import path from "node:path";
+
+// 2026-11-08：工作区迁到 C:\002START，路径改为按本文件位置自推导（_scripts/ 的上一级）
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..") + path.sep;
+
+// 2026-11-04：按用户要求只保留「今折守」一个方案，其余三个已删除
+// 2026-11-08（v206 插槽制）基线更新：
+//   1,236,877 → 1,360,169，差额 +123,292 全部可解释（见 WORKLOG 2026-11-08 条目）：
+//     · 今汐 +115,228：3★ 主词条池补上「攻击% 30%」后真的进乘区了
+//       （旧代码只认 c3 里的「增伤」，把「攻击%」主词条吞了；配装来源表却一直显示它算了）
+//     · 守岸人 +8,063：1★ 槽的「第二主条」固定生命 +2280×2 开始计入生命基准
+//   另新增 plan_zanfei 基线 1,896,317 → 1,900,474（漂泊者-衍射 声骸技能按生命缩放，+4,157）
+//   插槽制本身是等价迁移：把这两条口径关掉后仍是 1,236,877（实测过）
+// 2026-11-08（v210 按截图录声骸）：plan_zanfei 1,900,474 → 2,023,710（+123,236）
+//   三个人换成截图里的真实 5 件声骸（主词条 + 每件 5 条副词条）。旧的是占位值，实际高得多：
+//   赞妮 暴击 64.9 / 暴伤 87.0，菲比 39.3 / 121.4，漂泊者-衍射 40.5 / 123.8（都含主词条）
+//   逐件核对过：三人「声骸信息」小计（暴击/暴伤/衍射/攻击/生命/防御/共鸣效率）与截图逐位一致
+const BASELINE = {
+  plan_jin: 1293924,      // v356：隐世回光 p5 / 星序协响「治疗时」原来静态 + 动态各算一次，去双算后 -67,526（旧 1,361,450）
+  plan_zanfei: 2429079,   // v356：此间永驻之光 5 件套的 chr:"*" 自身 buff 原来会加到没穿这套的赞妮/菲比，按装备者过滤后 -263,536（旧 2,692,615）
+};
+
+// 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
+const KNOWN = [];   // 2026-11-03: 7 条全部修完，暂无例外
+
+const RES_SKILLS = [
+  ["今汐", "e42", 44.54, 50],
+  ["千咲", "r21", 2.59, 100],
+  ["弗洛洛", "a01", 82.55, 10],
+  ["弗洛洛", "a02", 82.55, 10],
+  ["弗洛洛", "a03", 82.55, 10],
+  ["绯雪", "r11", 795.24, 1],
+  ["赞妮", "z13", 9.95, 40],   // v213：官方「至多消耗40点焰光」，池上限 150 是另一回事
+];
+
+async function readRetry(p, n = 6) {
+  let last;
+  for (let i = 0; i < n; i++) {
+    try { return await fs.readFile(p, "utf8"); }
+    catch (e) { last = e; await new Promise(r => setTimeout(r, 400)); }
+  }
+  throw last;
+}
+
+export async function runAll() {
+  const checks = [];
+  const add = (id, name, pass, detail) => checks.push({ id, name, pass, detail });
+
+  const { run, errs } = await boot();
+  add("C0", "引擎启动无异常", errs.length === 0, errs.join(" | ") || "ok");
+
+  // C1 errN
+  const errN = run("(window.__errs||[]).length");
+  add("C1", "errN = 0", errN === 0, "errN=" + errN);
+
+  // C2 角色 / 技能
+  const stats = run(`(function(){
+    var chars = (typeof CHAR_DB!=="undefined"?CHAR_DB:[{k:"?"}]).length;
+    var db = window.DATA_SKILLS_DB || {};
+    var n = 0; Object.keys(db).forEach(function(k){ n += db[k].length; });
+    return JSON.stringify({chars:chars, skills:n});
+  })()`);
+  const s2 = JSON.parse(stats);
+  add("C2", "60 角色 / 1343 技能", s2.chars === 60 && s2.skills === 1343, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)
+
+  // C3 分支覆盖
+  const nob = run(`(function(){
+    var nob=0, tot=0;
+    Object.keys(SKILLS).forEach(function(k){ (SKILLS[k]||[]).forEach(function(s){ tot++; if(!s.branch) nob++; }); });
+    return nob;
+  })()`);
+  add("C3", "无 branch 技能 ≤ 2", nob <= 2, "无分支=" + nob);
+
+  // C4 BUFF 失效
+  const bad = run(`(function(){
+    CHAR_DB.forEach(function(c){ try{ ensureChar(c.k); }catch(e){} });
+    var SENT={'任意':1,'':1,'*':1}, bad=[];
+    BUFFS.forEach(function(b){
+      if(b.chr==='*') return;
+      var cn=chrCN(b.chr);
+      var key=Object.keys(SKILLS).filter(function(k){return chrCN(k)===cn;})[0];
+      var codes=key?(SKILLS[key]||[]).map(function(s){return s.id;}):[];
+      var need=[]; if(b.skill&&!SENT[b.skill]) need.push(b.skill);
+      if(b.skills) need=need.concat(b.skills.filter(function(c){return !SENT[c];}));
+      var miss=need.filter(function(c){return codes.indexOf(c)<0;});
+      if(miss.length) bad.push(b.id+':'+miss.join('/'));
+    });
+    return bad.length + '|' + bad.slice(0,5).join(', ');
+  })()`);
+  const badN = parseInt(String(bad).split("|")[0], 10);
+  add("C4", "BUFF 失效 = 0", badN === 0, String(bad).split("|")[1] || "ok");
+
+  // C5 四方案 KPI
+  const kpi = JSON.parse(run(`(function(){
+    var o={};
+    PLANS.forEach(function(p){ applyPlan(p.id); recalc(); o[p.id]=Math.round(LAST_RES.cum); });
+    return JSON.stringify(o);
+  })()`));
+  for (const [id, want] of Object.entries(BASELINE)) {
+    add("C5", `KPI ${id} = ${want}`, kpi[id] === want, "实际 " + kpi[id]);
+  }
+
+  // C6 段数自洽（对照 appfeng 解析结果）
+  let segFail = 0, segPass = 0, segKnown = [];
+  try {
+    const raw = await readRetry(WS + "机制交流\\段数与能量-全角色.json");
+    const seg = JSON.parse(raw);
+    const db = run("window.DATA_SKILLS_DB");
+    for (const chr of Object.keys(seg)) {
+      for (const code of Object.keys(seg[chr])) {
+        if (code.startsWith("_")) continue;
+        const item = seg[chr][code];
+        if (!item.hits || !item.hits.length) continue;
+        const sk = (db[chr] || []).find(s => s.code === code);
+        if (!sk) { segFail++; continue; }
+        const diff = Math.abs(item.total - sk.mult);
+        if (diff <= 0.02) { segPass++; continue; }
+        const known = KNOWN.find(k => k.chr === chr && k.code === code);
+        if (known) segKnown.push(chr + "/" + code);
+        else { segFail++; segKnown.push("未知:" + chr + "/" + code); }
+      }
+    }
+  } catch (e) {
+    add("C6", "段数对照", false, "读取失败: " + e.message);
+  }
+  add("C6", "段数自洽（1127 条）", segFail === 0, `一致 ${segPass} ｜ 已知例外 ${segKnown.length} ｜ 未知冲突 ${segFail}`);
+
+  // C7 资源机制
+  let resBad = [];
+  for (const [chr, code, rpp, rmax] of RES_SKILLS) {
+    const sk = run(`(function(){
+      ensureChar(${JSON.stringify(chr)});
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)===${JSON.stringify(chr)};})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id===${JSON.stringify(code)};})[0];
+      return s ? JSON.stringify({r:s.resPerPoint,m:s.resMax}) : "null";
+    })()`);
+    if (sk === "null") { resBad.push(chr + "/" + code + " 缺失"); continue; }
+    const o = JSON.parse(sk);
+    if (Math.abs(o.r - rpp) > 0.001 || o.m !== rmax) resBad.push(`${chr}/${code} 期望 ${rpp}/${rmax} 实际 ${o.r}/${o.m}`);
+  }
+  add("C7", "5 个资源机制在位", resBad.length === 0, resBad.join("; ") || "ok");
+
+  // C8 预设轴无未解析技能
+  const unresolved = JSON.parse(run(`(function(){
+    var o={};
+    PLANS.forEach(function(p){
+      applyPlan(p.id); recalc();
+      o[p.id]=(LAST_RES.hits||[]).filter(function(h){return h.name===h.sid;}).map(function(h){return h.chr+'/'+h.sid;});
+    });
+    return JSON.stringify(o);
+  })()`));
+  const allow = { plan_zan: ["zan/dodge"] };
+  let unBad = [];
+  for (const id of Object.keys(unresolved)) {
+    for (const u of unresolved[id]) if (!(allow[id] || []).includes(u)) unBad.push(id + ":" + u);
+  }
+  add("C8", "预设轴无未解析技能", unBad.length === 0, unBad.join(", ") || "ok（zan/dodge 为占位，允许）");
+
+  // C9 Engine 命名空间（P1）
+  const engOk = run("typeof Engine!=='undefined' && !!Engine.Damage && typeof Engine.Damage.hit==='function'");
+  let engClean = false, engNote = "";
+  try {
+    const html = await readRetry(WS + "鸣潮伤害模拟器.html");
+    const a = html.indexOf("Engine.Damage.hit = function");
+    const b = html.indexOf("// 推演：", a);
+    const seg = a >= 0 && b > a ? html.slice(a, b) : "";
+    engClean = seg.length > 0 && !/document|echarts|localStorage/.test(seg);
+    engNote = "Engine 段 " + seg.length + " 字符" + (engClean ? " 无 DOM 引用" : " 含 DOM 引用!");
+  } catch (e) { engNote = "读取失败: " + e.message; }
+  add("C9", "Engine.Damage 已就位且不碰 DOM", !!engOk && engClean, engNote);
+
+  // C10 处决公式（P1b）
+  let harmOk = false, harmNote = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar("赞妮");
+      var a = Engine.Harm.execute({base:10027, lv:90, enemyLv:100, res:0.2, boost:10, times:1});
+      var b = Engine.Damage.hit("赞妮","谐1",[],1000,null,1,0);
+      return JSON.stringify({a:a.dmgVal, b:b.dmgVal});
+    })()`));
+    const expect = 10027 * 16 * 0.8 * (190 / 389) * 1.1;
+    harmOk = Math.abs(o.a - expect) < 1e-6 && Math.abs(o.b - o.a) < 1e-6;
+    harmNote = "Engine.Harm=" + o.a.toFixed(2) + " 期望=" + expect.toFixed(2) + " Engine.Damage=" + o.b.toFixed(2);
+  } catch (e) { harmNote = "异常: " + e.message; }
+  add("C10", "处决公式（Engine.Harm）", harmOk, harmNote);
+
+  // C11 Engine.Buff.isActive 的 why 通道（P1c）
+  let buffOk = false, buffNote = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar("今汐");
+      var b = BUFFS.filter(function(x){ return x.chain && chrCN(x.chr) === "今汐"; })[0];
+      if(!b) return JSON.stringify({skip:true});
+      var key = Object.keys(ECHO_CONFIG).filter(function(k){ return chrCN(k) === "今汐"; })[0] || b.chr;
+      var evSkill = b.skills ? b.skills[0] : ((b.skill && b.skill !== "任意") ? b.skill : "e42");
+      var ev = {t:0, chr:key, skill:evSkill};
+      var old = ECHO_CONFIG[key].chain || 0;
+      ECHO_CONFIG[key].chain = 0;
+      var off = Engine.Buff.isActive(b, { ev:ev, axisChrs:new Set([key]), targetState:{}, appliedEffects:new Set(), cfg:function(c){return ECHO_CONFIG[c]||{};} });
+      ECHO_CONFIG[key].chain = b.chain;
+      var on = Engine.Buff.isActive(b, { ev:ev, axisChrs:new Set([key]), targetState:{}, appliedEffects:new Set(), cfg:function(c){return ECHO_CONFIG[c]||{};} });
+      ECHO_CONFIG[key].chain = old;
+      return JSON.stringify({off:off, on:on, id:b.id, need:b.chain, key:key, skill:evSkill});
+    })()`));
+    if (o.skip) { buffOk = true; buffNote = "无可测链 buff"; }
+    else {
+      buffOk = o.off.on === false && o.on.on === true && String(o.off.why).includes("链数不足");
+      buffNote = o.id + " 需" + o.need + "链 @技能" + o.skill + "：未满→" + (o.off.on ? "ON" : "OFF") + "(" + o.off.why + ") ｜ 满链→" + (o.on.on ? "ON" : "OFF") + (o.on.why ? "(" + o.on.why + ")" : "");
+    }
+  } catch (e) { buffNote = "异常: " + e.message; }
+  add("C11", "Engine.Buff.why 可解释", buffOk, buffNote);
+
+  // C12 秋水 变1 = 198.81（官方值，防回退成 302.22）
+  const qiuMult = run("(function(){ var s=(window.DATA_SKILLS_DB['秋水']||[]).filter(function(y){return y.code==='变1';})[0]; return s?s.mult:-1; })()");
+  add("C12", "秋水 变1 = 198.81", Math.abs(qiuMult - 198.81) < 0.005, "实际 " + qiuMult);
+
+  // C13 数据契约字段（P2b）：hits / energy / unlock
+  const dc = run("(function(){ var db=window.DATA_SKILLS_DB, n=0, multi=0, en=0, unl=0, sumBad=0; for(var k in db){ for(var i=0;i<db[k].length;i++){ var s=db[k][i]; n++; if(!s.hits||!s.hits.length) continue; if(s.hits.length>1) multi++; var sum=s.hits.reduce(function(a,b){return a+b;},0); if(Math.abs(sum-s.mult)>0.02) sumBad++; if(s.energy&&s.energy.concerto!=null) en++; if(s.unlock&&typeof s.unlock.chain==='number') unl++; } } return JSON.stringify({n:n,multi:multi,en:en,unl:unl,sumBad:sumBad}); })()");
+  const d = JSON.parse(dc);
+  const ok13 = d.multi >= 600 && d.en >= 200 && d.unl === d.n && d.sumBad === 0;
+  add("C13", "数据契约字段齐备", ok13, "技能" + d.n + " 多段" + d.multi + " 协奏" + d.en + " unlock" + d.unl + " 段和不等" + d.sumBad);
+  // C14 双伤害类型（P2d）：赞妮 7 条带 光噪效应
+  const dt = JSON.parse(run("(function(){ var db=window.DATA_SKILLS_DB; var n=0,zan=0; for(var k in db){ for(var i=0;i<db[k].length;i++){ var s=db[k][i]; if(!s.types) continue; n++; if(k==='赞妮' && s.types.indexOf('光噪效应')>=0) zan++; } } return JSON.stringify({n:n,zan:zan}); })()"));
+  add("C14", "双伤害类型（8 条）", dt.n === 8 && dt.zan === 7, "types=" + dt.n + " 赞妮=" + dt.zan);
+  // C15 TL.harmStep：偏移 → 干涉（P3c）
+  let c15 = false, n15 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var ts={'震谐·偏移':{stacks:1,until:999}}; var sd={type:'谐度破坏'}; var ev={t:5,chr:'赞妮',skill:'谐1'}; var r=TL.harmStep(sd,ev,ts,new Set(['赞妮'])); return JSON.stringify({inter: !!ts['震谐·干涉'], off: ts['震谐·偏移'].stacks, dmg: r.dmg, details: r.details.length}); })()"));
+    c15 = o.inter === true && o.off === 0;
+    n15 = JSON.stringify(o);
+  } catch (e) { n15 = String(e.message); }
+  add("C15", "TL.harmStep 偏移→干涉", c15, n15);
+
+  // C16 TL.dotStep：DOT 结算（P3c）
+  let c16 = false, n16 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var ts={'光噪效应':{stacks:3,until:999,nextTick:1}}; var ev={t:3,chr:'赞妮',skill:'a1'}; var r=TL.dotStep(ev,ts,[]); return JSON.stringify({dmg: Math.round(r.dmg), details: r.details.length, stacks: ts['光噪效应'] ? ts['光噪效应'].stacks : -1}); })()"));
+    c16 = o.dmg > 0 && o.details >= 1;
+    n16 = JSON.stringify(o);
+  } catch (e) { n16 = String(e.message); }
+  add("C16", "TL.dotStep DOT 结算", c16, n16);
+  // C17 输出轴行操作（增/删/移/拖拽）—— 结束后必须原样还原轴
+  let c17 = false, n17 = "";
+  try {
+    run("window.__snap = JSON.stringify(axisState);");
+    const o = JSON.parse(run("(function(){ var n0=axisState.length; addRow(); var n1=axisState.length; moveRow(axisState.length-1,-1); axisDragStart(0); axisDrop(axisState.length-1); removeRow(axisState.length-1); var n2=axisState.length; axisState=JSON.parse(window.__snap); renderAxisTable(); recalc(); return JSON.stringify({n0:n0,n1:n1,n2:n2,restored:axisState.length}); })()"));
+    c17 = o.n1 === o.n0 + 1 && o.n2 === o.n0 && o.restored === o.n0;
+    n17 = JSON.stringify(o);
+  } catch (e) { n17 = String(e.message); }
+  add("C17", "输出轴增删移拖", c17, n17);
+
+  // C18 技能下拉：每个角色都能生成，且无写死的 变/延
+  let c18 = false, n18 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var bad=0, virt=0; Object.keys(SKILLS_DB).forEach(function(chr){ ensureChar(chr); var h=skillOptionsFor(chr,null); if(!h||h.indexOf('<option')<0) bad++; if(h.indexOf('>[变]')>=0||h.indexOf('>[延]')>=0) virt++; }); return JSON.stringify({bad:bad,virt:virt}); })()"));
+    c18 = o.bad === 0 && o.virt === 0;
+    n18 = JSON.stringify(o);
+  } catch (e) { n18 = String(e.message); }
+  add("C18", "技能下拉无虚拟项", c18, n18);
+
+  // C19 轴行 → 源记录定位（q 例外）
+  let c19 = false, n19 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var miss=[], total=0; axisState.forEach(function(r,i){ if(r.skill==='q') return; total++; var list=SKILLS[r.chr]||[]; var cur=list.filter(function(x){return x.id===r.skill;})[0]; if(!cur){ miss.push(i+':noSkill'); return; } var loc=recLocate('skill',{chr:r.chr,name:cur.name}); if(!loc) miss.push(i+':'+cur.name); }); return JSON.stringify({total:total,miss:miss.slice(0,6),missN:miss.length}); })()"));
+    c19 = o.missN === 0;
+    n19 = "可定位 " + o.total + " 行 ｜ 失败 " + o.missN + (o.miss.length ? (" -> " + o.miss.join(",")) : "");
+  } catch (e) { n19 = String(e.message); }
+  add("C19", "轴行源记录可定位", c19, n19);
+
+  // C20 存档往返
+  let c20 = false, n20 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var before=axisState.length, cum0=LAST_RES?Math.round(LAST_RES.cum):0; saveState(true); var ok=loadState(); var after=axisState.length; recalc(); var cum1=Math.round(LAST_RES.cum); return JSON.stringify({ok:ok,before:before,after:after,cum0:cum0,cum1:cum1}); })()"));
+    c20 = o.ok === true && o.before === o.after && o.cum0 === o.cum1;
+    n20 = JSON.stringify(o);
+  } catch (e) { n20 = String(e.message); }
+  add("C20", "存档往返一致", c20, n20);
+  // C21 时间轴伤害点带（P8）＋ P12 按秒聚合 / 逐击切换
+  let c21 = false, n21 = "";
+  try {
+    const o = JSON.parse(run("(function(){ applyPlan('plan_jin'); recalc(); var el=document.getElementById('cumBuffStrip'); CB_FILTER.dmgMode='hit'; renderCum(LAST_RES); var hh=el.innerHTML||''; var hitN=(hh.match(/cb-hit/g)||[]).length; CB_FILTER.dmgMode='sec'; renderCum(LAST_RES); var hs=el.innerHTML||''; var secN=(hs.match(/class=\"cb-sec\"/g)||[]).length; var pops=(hs.match(/class=\"cb-pop\"/g)||[]).length; var uniq={}; LAST_RES.hits.forEach(function(h){ uniq[Math.floor(h.t)]=1; }); return JSON.stringify({len:hs.length, hitN:hitN, secN:secN, pops:pops, want:Object.keys(uniq).length, lane:hs.indexOf('伤害')>=0}); })()"));
+    c21 = o.len > 500 && o.hitN > 30 && o.secN === o.want && o.pops === o.secN && o.lane === true;
+    n21 = "逐击 " + o.hitN + " 根 ｜ 按秒 " + o.secN + "/" + o.want + " 柱 ｜ 悬停面板 " + o.pops;
+  } catch (e) { n21 = String(e.message); }
+  add("C21", "伤害点带（按秒/逐击）", c21, n21);
+  // C22 时间轴过滤（P8b）：直伤 + 协同 应等于全部；按角色分道应比全部少
+  let c22 = false, n22 = "";
+  try {
+    const o = JSON.parse(run("(function(){ applyPlan('plan_jin'); recalc(); CB_FILTER.dmgMode='hit'; function cnt(f){ CB_FILTER.dmg=f; CB_FILTER.group='role'; renderCum(LAST_RES); var h=document.getElementById('cumBuffStrip').innerHTML||''; return (h.match(/cb-hit/g)||[]).length; } var a=cnt('all'), d=cnt('direct'), s=cnt('auto'); CB_FILTER.dmg='all'; function rows(f){ CB_FILTER.buff=f; CB_FILTER.group='role'; renderCum(LAST_RES); var h=document.getElementById('cumBuffStrip').innerHTML||''; return (h.match(/cb-row/g)||[]).length; } var rowsMain=rows('main'), rowsAll=rows('all'); CB_FILTER.buff='all'; CB_FILTER.dmgMode='sec'; renderCum(LAST_RES); return JSON.stringify({all:a,direct:d,auto:s,rowsMain:rowsMain,rowsAll:rowsAll}); })()"));
+    c22 = (o.direct + o.auto === o.all) && o.rowsMain < o.rowsAll;
+    n22 = JSON.stringify(o);
+  } catch (e) { n22 = String(e.message); }
+  add("C22", "时间轴过滤生效", c22, n22);
+  // C23 序列化往返（P9）：每个数据文件都能序列化且语法正确、关键变量不丢
+  let c23 = false, n23 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var names=Object.keys(DATA_FILES); var bad=[], sizes={}, miss=[]; names.forEach(function(n){ try{ var txt=serializeDataFile(n); if(!txt){ bad.push(n); return; } sizes[n]=txt.length; new Function(txt); }catch(e){ bad.push(n+':'+e.message); } }); var sk=serializeDataFile('角色-技能.js')||''; if(sk.indexOf('DATA_SKILL_BRANCH')<0) miss.push('BRANCH'); if(sk.indexOf('DATA_CHAR_ENERGY')<0) miss.push('ENERGY'); return JSON.stringify({n:names.length, bad:bad, miss:miss, sk:sk.length}); })()"));
+    c23 = o.n >= 9 && o.bad.length === 0 && o.miss.length === 0 && o.sk > 100000;
+    n23 = "文件 " + o.n + " 个 ｜ 技能库序列化 " + o.sk + " 字符 ｜ 失败 " + (o.bad.length ? o.bad.join(",") : "0") + " ｜ 丢字段 " + (o.miss.length ? o.miss.join(",") : "0");
+  } catch (e) { n23 = String(e.message); }
+  add("C23", "源文件序列化往返", c23, n23);
+  // C24 整段循环复制（P7）：3 行 × 3 份 = 9 行，时间递增且有序
+  let c24 = false, n24 = "";
+  try {
+    run("window.__snap2 = JSON.stringify(axisState);");
+    const o = JSON.parse(run("(function(){ axisState = axisState.slice(0,3).map(function(r){ return Object.assign({}, r); }); var n0=axisState.length; var added=loopCopyAxis(1,3,3,0); var n1=axisState.length; var ts=axisState.map(function(r){return r.t;}); var sorted=ts.every(function(v,i){ return i===0 || ts[i-1] <= v + 1e-9; }); var res={n0:n0,added:added,n1:n1,sorted:sorted,ts:ts}; axisState = JSON.parse(window.__snap2); renderAxisTable(); recalc(); return JSON.stringify(res); })()"));
+    c24 = o.n0 === 3 && o.added === 6 && o.n1 === 9 && o.sorted === true;
+    n24 = JSON.stringify(o);
+  } catch (e) { n24 = String(e.message); }
+  add("C24", "整段循环复制", c24, n24);
+  // C25 全角色全技能可算（P10 回归）：58 角色 × 1278 技能，逐一跑 Engine.Damage.hit
+  let c25 = false, n25 = "";
+  try {
+    const o = JSON.parse(run("(function(){ var bad=[]; var n=0; Object.keys(SKILLS_DB).forEach(function(chr){ ensureChar(chr); (SKILLS[chr]||[]).forEach(function(s){ n++; try{ var r=Engine.Damage.hit(chr, s.id, [], 1000, null, 1, 0); if(!(r && isFinite(r.dmgVal))) bad.push(chr+'/'+s.id+'(NaN)'); }catch(e){ bad.push(chr+'/'+s.id+':'+e.message); } }); }); return JSON.stringify({n:n, badN:bad.length, bad:bad.slice(0,5)}); })()"));
+    c25 = o.badN === 0 && o.n >= 1278;
+    n25 = "技能 " + o.n + " 条 ｜ 异常 " + o.badN + (o.bad.length ? (" -> " + o.bad.join(",")) : "");
+  } catch (e) { n25 = String(e.message); }
+  add("C25", "全角色全技能可算", c25, n25);
+  // C26 声骸插槽制合法（v206）：每个配置 5 槽、总星数 ≤ 12、主词条在所属星级池内
+  let c26 = false, n26 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var bad = [], n = 0, maxStar = 0, layouts = {};
+      Object.keys(ECHO_CONFIG).forEach(function(k){
+        var cfg = ECHO_CONFIG[k];
+        if(!Array.isArray(cfg.slots)){ bad.push(k+':无 slots'); return; }
+        n++;
+        if(cfg.slots.length !== 5) bad.push(k+':槽数='+cfg.slots.length);
+        var tot = 0;
+        cfg.slots.forEach(function(s, i){
+          tot += (s.star||0);
+          if([1,3,4].indexOf(s.star) < 0) bad.push(k+'/槽'+(i+1)+':星级='+s.star);
+          var pool = (s.star===4 ? ECHO_MAIN.c4 : s.star===3 ? ECHO_MAIN.c3 : ECHO_MAIN.c1) || [];
+          if(!pool.some(function(x){ return x.k === s.main; })) bad.push(k+'/槽'+(i+1)+':主词条'+s.main+'不在'+s.star+'★池');
+          (s.subs||[]).forEach(function(sk){
+            var kk = (typeof sk === 'string') ? sk : (sk && sk.k);
+            if(kk && !ECHO_SUB.some(function(x){ return x.k === kk; })) bad.push(k+'/槽'+(i+1)+':未知副词条'+kk);
+          });
+        });
+        if(tot > 12) bad.push(k+':总星数'+tot+'>12');
+        maxStar = Math.max(maxStar, tot);
+        layouts[tot] = (layouts[tot]||0) + 1;
+      });
+      return JSON.stringify({ n:n, bad:bad.slice(0,8), badN:bad.length, maxStar:maxStar, layouts:layouts });
+    })()`));
+    c26 = o.badN === 0 && o.n >= 11 && o.maxStar <= 12;
+    n26 = `配置 ${o.n} 个 ｜ 非法 ${o.badN}` + (o.bad.length ? (" -> " + o.bad.join(", ")) : "") + ` ｜ 最高总星 ${o.maxStar}`;
+  } catch (e) { n26 = String(e.message); }
+  add("C26", "声骸插槽合法（5槽 ≤12★）", c26, n26);
+  // C27 旧轴时间口径修复「按行迁移」：只改 t，res（焰光）/ note（实测备注）必须原样留下
+  let c27 = false, n27 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var p = PLANS.find(function(x){ return x.id==='plan_zanfei'; });
+      var bakAxis = p.axis.map(function(r){ return Object.assign({}, r); });
+      var bakState = axisState.map(function(r){ return Object.assign({}, r); });
+      var bakCur = CUR_PLAN;
+      // 造一份 v200 口径的旧档：整条 -0.18s，并在 4 条 z13 上填好焰光 + 备注
+      p.axis = AXIS_ZANFEI.map(function(r){ return Object.assign({}, r, { t: Math.round((r.t-0.18)*100)/100 }); });
+      CUR_PLAN = 'plan_zanfei';
+      axisState = p.axis.map(function(r){ return Object.assign({}, r); });
+      axisState.forEach(function(r){ if(r.skill==='z13'){ r.res=40; r.note='焰光40'; } });
+      saveState(true);
+      loadState();
+      var z = axisState.filter(function(r){ return r.skill==='z13'; });
+      var resKept = z.length===4 && z.every(function(r){ return r.res===40; });
+      var noteKept = z.length===4 && z.every(function(r){ return r.note==='焰光40'; });
+      var tOk = Math.abs(axisState[0].t-0.18)<1e-9 && Math.abs(axisState[axisState.length-1].t-24.9)<1e-9;
+      var sameLen = axisState.length===AXIS_ZANFEI.length;
+      var t0 = axisState[0].t, t1 = axisState[axisState.length-1].t;
+      // 复原现场（后面的用例还要用）
+      p.axis = bakAxis; axisState = bakState; CUR_PLAN = bakCur;
+      renderAxisTable(); recalc();
+      return JSON.stringify({ resKept:resKept, noteKept:noteKept, tOk:tOk, sameLen:sameLen, z:z.length, first:t0, last:t1 });
+    })()`));
+    c27 = o.resKept === true && o.noteKept === true && o.tOk === true && o.sameLen === true;
+    n27 = "焰光保留 " + o.resKept + " ｜ 备注保留 " + o.noteKept + " ｜ t " + o.first + "~" + o.last + " ｜ 行数一致 " + o.sameLen;
+  } catch (e) { n27 = String(e.message); }
+  add("C27", "旧轴迁移保留焰光/备注", c27, n27);
+  // C28 赞妮【焰光】被动：队友附加光噪 → 烈阳余烬 + 焰光；z13 每次至多消耗 40 点；手填 res 优先
+  let c28 = false, n28 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_zanfei'); recalc();
+      var z = LAST_RES.hits.filter(function(h){ return h.sid==='z13'; });
+      var maxRes = z.reduce(function(m,h){ return Math.max(m, h.zf ? h.zf.res : 0); }, 0);
+      var overCap = z.filter(function(h){ return h.zf && h.zf.res > 40; }).length;
+      var multOK = z.every(function(h){ return Math.abs(h.mult - (397.63 + 9.95*(h.zf?h.zf.res:0))) < 0.01; });
+      var convOK = LAST_RES.zf && LAST_RES.zf.conv > 0 && LAST_RES.zf.spent > 0;
+      // 手填优先：给第一条 z13 填 5 点，应该按 5 算而不是自动
+      var i = 0; for(var k=0;k<axisState.length;k++){ if(axisState[k].skill==='z13'){ i=k; break; } }
+      var bak = axisState[i].res; axisState[i].res = 5; recalc();
+      var h5 = LAST_RES.hits.filter(function(h){ return h.sid==='z13'; })[0];
+      var manualOK = Math.abs(h5.mult - (397.63 + 9.95*5)) < 0.01;
+      axisState[i].res = bak; recalc();
+      return JSON.stringify({ n:z.length, maxRes:maxRes, overCap:overCap, multOK:multOK, convOK:convOK, manualOK:manualOK, spent:LAST_RES.zf.spent, conv:LAST_RES.zf.conv });
+    })()`));
+    c28 = o.n === 4 && o.overCap === 0 && o.maxRes === 40 && o.multOK === true && o.convOK === true && o.manualOK === true;
+    n28 = "z13 " + o.n + " 次 ｜ 单次最大焰光 " + o.maxRes + " ｜ 超上限 " + o.overCap + " ｜ 倍率自洽 " + o.multOK + " ｜ 手填优先 " + o.manualOK + " ｜ 转化 " + o.conv + " 层 / 消耗 " + o.spent;
+  } catch (e) { n28 = String(e.message); }
+  add("C28", "赞妮焰光（光噪转化）", c28, n28);
+  // C29 【同奏】/【响应同奏】：今汐拿到同奏 → 切人消耗；切到「可响应同奏」的角色 → 叠【同奏增益】
+  let c29 = false, n29 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['jin','shou'].forEach(ensureChar);
+      var ax = [
+        {t:1, chr:'jin', skill:'e41', mult:null, times:1, res:0, note:''},
+        {t:3, chr:'shou', skill:'e41', mult:null, times:1, res:0, note:''},
+        {t:4, chr:'shou', skill:'a1', mult:null, times:1, res:0, note:''}
+      ];
+      var base = runSimulation(ax);
+      CHARS['shou'].duetResp = true;
+      var resp = runSimulation(ax);
+      var buffN = resp.hits.filter(function(h){ return (h.buffIds||[]).indexOf('duet_gain')>=0; }).length;
+      var dBase = base.hits[base.hits.length-1].dmg, dResp = resp.hits[resp.hits.length-1].dmg;
+      delete CHARS['shou'].duetResp;
+      return JSON.stringify({ fired: base.duet && base.duet.fired, heldAfterSwitch: base.duet && base.duet.hold.length,
+        responded: resp.duet && resp.duet.responded, stacks: resp.duet && resp.duet.stacks, buffN: buffN,
+        ratio: dResp / (dBase || 1) });
+    })()`));
+    c29 = o.fired === 1 && o.heldAfterSwitch === 0 && o.responded === 1 && o.stacks === 1 && o.buffN === 1
+          && Math.abs(o.ratio - 1.03) < 0.002;
+    n29 = "获得同奏 " + o.fired + " ｜ 切人后持有 " + o.heldAfterSwitch + " ｜ 响应 " + o.responded + " ｜ 增益层 " + o.stacks + " ｜ 伤害比 " + o.ratio.toFixed(4);
+  } catch (e) { n29 = String(e.message); }
+  add("C29", "同奏 / 响应同奏", c29, n29);
+  // C30 延奏「下一位登场角色」：琳奈延1 → 只有下一个登场角色吃到，自己不吃
+  let c30 = false, n30 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('琳奈'); ensureChar('shou');
+      // forChr 是「计算期过滤」，不会从 buffIds 里消失 → 用 Engine.Damage 直接比数值
+      var b = Object.assign({}, BUFFS.filter(function(x){ return x.id==='lin_outro_deep'; })[0], { forChr: 'shou' });
+      var dS0 = Engine.Damage.hit('shou','a1',[],1000,null,1,0).dmgVal;
+      var dS1 = Engine.Damage.hit('shou','a1',[b],1000,null,1,0).dmgVal;
+      var dL0 = Engine.Damage.hit('琳奈','a01',[],1000,null,1,0).dmgVal;
+      var dL1 = Engine.Damage.hit('琳奈','a01',[b],1000,null,1,0).dmgVal;
+      return JSON.stringify({ shouRatio: dS1/dS0, linRatio: dL1/dL0,
+        buffN: BUFFS.filter(function(x){ return x.forNext; }).length });
+    })()`));
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 4;
+    n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
+  } catch (e) { n30 = String(e.message); }
+  add("C30", "延奏·下一位登场角色", c30, n30);
+  // C31 赞妮「光噪附加即结算」的隔离性：只清光噪，其它异常效应层数原样
+  let c31 = false, n31 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮'); ensureChar('菲比');
+      var sd = { eff: null, applyEffect: '光噪效应', applyOffset: null, type: '普攻', elem: '衍射' };
+      var ev = { t: 1, chr: '菲比', skill: 'a01' };
+      var st1 = { '光噪效应': { stacks: 3, until: 5 }, '风蚀效应': { stacks: 2, until: 20 } };
+      TL.applyEffects(sd, ev, st1, new Set(), false, {}, [], null);
+      var st2 = { '光噪效应': { stacks: 3, until: 5 }, '风蚀效应': { stacks: 2, until: 20 } };
+      var zf = zanfeiInit();
+      var r2 = TL.applyEffects(sd, ev, st2, new Set(), false, {}, [], zf);
+      return JSON.stringify({
+        noZfGno: st1['光噪效应'].stacks, noZfWind: st1['风蚀效应'].stacks,
+        withZfGno: st2['光噪效应'].stacks, withZfWind: st2['风蚀效应'].stacks,
+        conv: zf.conv, dmg: Math.round(r2.dmg), embers: zf.embers.length });
+    })()`));
+    c31 = o.noZfGno === 4 && o.noZfWind === 2 && o.withZfGno === 0 && o.withZfWind === 2 && o.conv === o.embers && o.conv > 0;
+    n31 = "无赞妮 光噪" + o.noZfGno + "/风蚀" + o.noZfWind + " ｜ 有赞妮 光噪" + o.withZfGno + "/风蚀" + o.withZfWind + " ｜ 转化 " + o.conv + " 层";
+  } catch (e) { n31 = String(e.message); }
+  add("C31", "附加即结算只清光噪", c31, n31);
+  // C32 偏谐值槽：未满不能处决 / 满槽才处决并清零 / 处决后 5s 锁定 / 莫宁谐振场 +50%
+  let c32 = false, n32 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('zan'); ensureChar('mo');
+      var bak = { max:HARM_GAUGE.max, gain:HARM_GAUGE.gain, lockout:HARM_GAUGE.lockout };
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var out = {};
+      try{
+        var sk = (SKILLS['zan']||[]).filter(function(s){ return s.type!=='谐度破坏' && s.hits && s.hits.length>=3; })[0] || (SKILLS['zan']||[])[0];
+        var segs = (sk.hits && sk.hits.length) || 1;
+        // ① 不满：一次技能只涨一点点，谐1 应被挡下（伤害 0）
+        HARM_GAUGE.max=100; HARM_GAUGE.gain=0.01; HARM_GAUGE.lockout=5;
+        var rUnder = runSimulation([mk(1,'zan',sk.id), mk(2,'zan','谐1')]);
+        var hUnder = rUnder.hits.filter(function(h){ return h.sid==='谐1'; })[0];
+        // ② 满槽：直接把 gain 调大，谐1 应结算
+        HARM_GAUGE.gain=100;
+        var rOver = runSimulation([mk(1,'zan',sk.id), mk(2,'zan','谐1')]);
+        var hOver = rOver.hits.filter(function(h){ return h.sid==='谐1'; })[0];
+        // ③ 处决后锁定：2s 处决 → 3s 的攻击不累积（仍在 5s 内），8s 的攻击恢复累积
+        var rLock = runSimulation([mk(1,'zan',sk.id), mk(2,'zan','谐1'), mk(3,'zan',sk.id), mk(8,'zan',sk.id)]);
+        var plain = rLock.hits.filter(function(h){ return h.sid!=='谐1'; });
+        // ④ 莫宁谐振场：同一技能，槽增量应为 1.5 倍
+        HARM_GAUGE.max=100000; HARM_GAUGE.gain=1; HARM_GAUGE.lockout=5;
+        var rNo = runSimulation([mk(1,'zan',sk.id)]);
+        var rMo = runSimulation([mk(0.5,'mo','r01'), mk(1,'zan',sk.id)]);
+        var zNo = rNo.hits.filter(function(h){ return h.sid===sk.id; })[0];
+        var moHit = rMo.hits.filter(function(h){ return chrCN(h.chr)==='莫宁'; })[0];
+        var zMo = rMo.hits.filter(function(h){ return h.sid===sk.id; })[0];
+        var dNo = zNo.hg.v, dMo = zMo.hg.v - moHit.hg.v;
+        out = { segs:segs, underDmg:Math.round(hUnder.dmg), underBlocked:rUnder.hg.blocked,
+          overDmg:Math.round(hOver.dmg), overExec:rOver.hg.exec, overV:rOver.hg.v, lockUntil:rOver.hg.lockUntil,
+          lockGap:(plain.length>1?plain[1].hg.v:null), afterGap:(plain.length>2?plain[2].hg.v:null),
+          fieldNo:dNo, fieldMo:dMo, fieldRatio:dMo/(dNo||1) };
+      } finally {
+        HARM_GAUGE.max=bak.max; HARM_GAUGE.gain=bak.gain; HARM_GAUGE.lockout=bak.lockout;
+      }
+      return JSON.stringify(out);
+    })()`));
+    c32 = o.underDmg === 0 && o.underBlocked === 1
+          && o.overDmg > 0 && o.overExec === 1 && o.overV === 0 && o.lockUntil === 7
+          && o.lockGap === 0 && o.afterGap === 100
+          && Math.abs(o.fieldRatio - 1.5) < 1e-6;
+    n32 = "未满挡下 " + o.underDmg + "（" + o.underBlocked + " 次）｜ 满槽处决 " + o.overDmg + "（清零 " + o.overV + "，锁定到 " + o.lockUntil + "s）"
+        + "｜ 锁定中 " + o.lockGap + " / 解锁后 " + o.afterGap + "｜ 谐振场 ×" + o.fieldRatio.toFixed(3) + "（" + o.segs + " 段）";
+  } catch (e) { n32 = String(e.message); }
+  add("C32", "偏谐值槽 / 处决时机", c32, n32);
+  // C33 集谐干涉层数自动：1 + 队伍中集谐响应角色数；非响应角色不吃
+  let c33 = false, n33 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var chrs = ['莫宁','琳奈','陆·赫斯','赞妮'];
+      chrs.forEach(ensureChar);
+      var bak = {};
+      chrs.forEach(function(k){ var c=harmCfg(k); bak[k]={hb:c.harmBoost, jx:c.jxLayers}; c.harmBoost=100; c.jxLayers=1; });
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var out = {};
+      try{
+        var ax = [mk(1,'莫宁','a01'), mk(2,'琳奈','a01'), mk(3,'陆·赫斯','a01'), mk(4,'赞妮','a1')];
+        var r = runSimulation(ax);
+        var fm = function(cn){ var h=r.hits.filter(function(x){ return chrCN(x.chr)===cn; })[0]; return h ? h.detail.finalMult : null; };
+        out = { resp:r.jx.resp, layers:r.jx.layers, mo:fm('莫宁'), lin:fm('琳奈'), lu:fm('陆·赫斯'), zan:fm('赞妮') };
+      } finally {
+        chrs.forEach(function(k){ ECHO_CONFIG[k].harmBoost=bak[k].hb; ECHO_CONFIG[k].jxLayers=bak[k].jx; });
+      }
+      return JSON.stringify(out);
+    })()`));
+    c33 = o.resp === 3 && o.layers === 4
+          && Math.abs(o.mo - 1.48) < 1e-9 && Math.abs(o.lin - 1.48) < 1e-9 && Math.abs(o.lu - 1.48) < 1e-9
+          && Math.abs(o.zan - 1) < 1e-9;
+    n33 = "响应者 " + o.resp + " ｜ 层数 " + o.layers + " ｜ 莫宁 ×" + o.mo + " / 琳奈 ×" + o.lin + " / 陆·赫斯 ×" + o.lu + " / 赞妮 ×" + o.zan;
+  } catch (e) { n33 = String(e.message); }
+  add("C33", "集谐层数自动 = 1+响应者", c33, n33);
+  // C34 爱弥斯【共鸣模态】：延1 给除自己外全队 +10% 全伤 20s；附加对应状态后该角色升到 20%
+  let c34 = false, n34 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','shou'].forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var deepOf = function(r, cn, n){ var hs=r.hits.filter(function(h){ return chrCN(h.chr)===cn; }); return hs[n||0] ? hs[n||0].detail.deepMult : null; };
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = { set:cfg.set, mode:cfg.mode, eff:(CHARS['shou'].effects||[]).slice() };
+      var out = {};
+      try{
+        cfg.set = 'none';            // 去掉声骸 5 件套「延奏后下一位热熔+25%」，隔离模态
+        cfg.mode = '震谐';
+        var base = runSimulation([mk(0.5,'爱弥斯','a01'), mk(2,'shou','a1')]);
+        var withAim = runSimulation([mk(0.5,'爱弥斯','a01'), mk(1,'爱弥斯','延1'), mk(2,'shou','a1')]);
+        var ownBase = runSimulation([mk(2,'爱弥斯','a01')]);
+        var ownAim = runSimulation([mk(1,'爱弥斯','延1'), mk(2,'爱弥斯','a01')]);
+        // 震谐：唱名角色附加【震谐·偏移】→ 自己的那份 10%→20%
+        CHARS['shou'].effects = ['震谐·偏移'];
+        var upZ = runSimulation([mk(0.5,'爱弥斯','a01'), mk(1,'爱弥斯','延1'), mk(2,'shou','a1'), mk(3,'shou','a1')]);
+        // 聚爆：附加【聚爆效应】→ 同样 10%→20%
+        cfg.mode = '聚爆';
+        CHARS['shou'].effects = ['聚爆效应'];
+        var upB = runSimulation([mk(0.5,'爱弥斯','a01'), mk(1,'爱弥斯','延1'), mk(2,'shou','a1'), mk(3,'shou','a1')]);
+        out = {
+          baseDeep: deepOf(base,'守岸人'), aimDeep: deepOf(withAim,'守岸人'),
+          ownBase: deepOf(ownBase,'爱弥斯'), ownAim: deepOf(ownAim,'爱弥斯'),
+          z1: deepOf(upZ,'守岸人',0), z2: deepOf(upZ,'守岸人',1),
+          b1: deepOf(upB,'守岸人',0), b2: deepOf(upB,'守岸人',1),
+          modeZ: upZ.aim && upZ.aim.mode, modeB: upB.aim && upB.aim.mode,
+          tgt: upB.aim && upB.aim.targets.length,
+          names: (upB.hits.filter(function(h){ return chrCN(h.chr)==='守岸人'; })[1]||{}).buffs || []
+        };
+      } finally {
+        cfg.set = bak.set; cfg.mode = bak.mode; CHARS['shou'].effects = bak.eff;
+      }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-9;
+    c34 = near(o.aimDeep - o.baseDeep, 0.10) && near(o.ownAim, o.ownBase)
+          && near(o.z1 - o.baseDeep, 0.10) && near(o.z2 - o.baseDeep, 0.20)
+          && near(o.b1 - o.baseDeep, 0.10) && near(o.b2 - o.baseDeep, 0.20)
+          && o.modeZ === '震谐' && o.modeB === '聚爆' && o.tgt === 1;
+    n34 = "全队加深 " + o.baseDeep + "→" + o.aimDeep + " ｜ 自己 " + o.ownBase + "→" + o.ownAim
+        + " ｜ 震谐 " + o.z1 + "→" + o.z2 + " ｜ 聚爆 " + o.b1 + "→" + o.b2 + " ｜ 模态 " + o.modeZ + "/" + o.modeB;
+  } catch (e) { n34 = String(e.message); }
+  add("C34", "爱弥斯共鸣模态（10%→20%）", c34, n34);
+  // C35 琳奈共鸣模态：光致变染按模态附加 震谐/集谐·偏移（25s）；处决后转对应干涉
+  let c35 = false, n35 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['琳奈','shou'].forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var cfg = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {};
+      var bak = { mode:cfg.mode, set:cfg.set, max:HARM_GAUGE.max, gain:HARM_GAUGE.gain };
+      var out = {};
+      try{
+        cfg.set = 'none';
+        cfg.mode = '震谐';
+        HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;       // 一次命中即满槽，保证谐1 能处决
+        var rZ = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1')]);
+        var a51 = rZ.hits.filter(function(h){ return h.sid==='a51'; })[0];
+        var z1 = rZ.hits.filter(function(h){ return h.sid==='谐1'; })[0];
+        // 25 秒过期：30 秒时偏移应已被 stateTick 清掉
+        HARM_GAUGE.max = 100000;
+        var rExp = runSimulation([mk(1,'琳奈','a51'), mk(30,'shou','a1')]);
+        var sh30 = rExp.hits.filter(function(h){ return h.sid==='a1'; })[0];
+        // 集谐模态
+        cfg.mode = '集谐'; HARM_GAUGE.max = 1;
+        var rJ = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1')]);
+        var j51 = rJ.hits.filter(function(h){ return h.sid==='a51'; })[0];
+        var j1 = rJ.hits.filter(function(h){ return h.sid==='谐1'; })[0];
+        out = {
+          zOff:a51.stateSnap['震谐·偏移'], zInt:z1.stateSnap['震谐·干涉'], zEff:rZ.effDetail.length,
+          exp:sh30.stateSnap['震谐·偏移'] || 0,
+          jOff:j51.stateSnap['集谐·偏移'], jInt:j1.stateSnap['集谐·干涉'], jEff:rJ.effDetail.length
+        };
+      } finally {
+        cfg.mode = bak.mode; cfg.set = bak.set; HARM_GAUGE.max = bak.max; HARM_GAUGE.gain = bak.gain;
+      }
+      return JSON.stringify(out);
+    })()`));
+    c35 = o.zOff === 1 && o.zInt === 1 && o.zEff >= 1 && o.exp === 0
+          && o.jOff === 1 && o.jInt === 1 && o.jEff === 0;
+    n35 = "震谐 偏移" + o.zOff + "→干涉" + o.zInt + "（响应 " + o.zEff + "）｜ 25s 后 " + o.exp
+        + " ｜ 集谐 偏移" + o.jOff + "→干涉" + o.jInt + "（响应 " + o.jEff + "）";
+  } catch (e) { n35 = String(e.message); }
+  add("C35", "琳奈模态偏移（震谐/集谐）", c35, n35);
+  // C36 琳奈 BUFF：共鸣解放全队+24% / 变奏后自身衍射+25% / 视觉冲击全队谐度破坏增幅+40
+  let c36 = false, n36 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['琳奈','shou'].forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var cfg = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {};
+      var bak = { mode:cfg.mode, set:cfg.set, max:HARM_GAUGE.max, gain:HARM_GAUGE.gain };
+      var out = {};
+      try{
+        cfg.set = 'none'; cfg.mode = '震谐'; HARM_GAUGE.max = 100000; HARM_GAUGE.gain = 1;
+        var b0 = runSimulation([mk(0.5,'琳奈','a51'), mk(2,'shou','a1')]);
+        var b1 = runSimulation([mk(0.5,'琳奈','a51'), mk(1,'琳奈','a61'), mk(2,'shou','a1')]);
+        var s0 = b0.hits.filter(function(h){ return h.sid==='a1'; })[0];
+        var s1 = b1.hits.filter(function(h){ return h.sid==='a1'; })[0];
+        var v0 = runSimulation([mk(2,'琳奈','a01')]);
+        var v1 = runSimulation([mk(1,'琳奈','变1'), mk(2,'琳奈','a01')]);
+        var c0 = v0.hits.filter(function(h){ return h.sid==='a01'; })[0];
+        var c1 = v1.hits.filter(function(h){ return h.sid==='a01'; })[0];
+        var hb = BUFFS.filter(function(b){ return b.id==='lin_a41_harm'; })[0];
+        var d0 = Engine.Damage.hit('琳奈','谐1',[],1000,null,1,0);
+        var d1 = Engine.Damage.hit('琳奈','谐1',[hb],1000,null,1,0);
+        var ev = {t:5, chr:'琳奈', skill:'谐1'};
+        var h0 = TL.harmStep({type:'谐度破坏'}, ev, {'震谐·偏移':{stacks:1,until:999}}, new Set(['琳奈']), []);
+        var h1 = TL.harmStep({type:'谐度破坏'}, ev, {'震谐·偏移':{stacks:1,until:999}}, new Set(['琳奈']), [hb]);
+        var bA = runSimulation([mk(0.5,'琳奈','a51'), mk(1,'琳奈','a41'), mk(2,'shou','a1')]);
+        var sA = bA.hits.filter(function(h){ return h.sid==='a1'; })[0];
+        out = { dm0:s0.detail.dmgMult, dm1:s1.detail.dmgMult,
+          em0:c0.detail.dmgMult, em1:c1.detail.dmgMult,
+          ex0:d0.dmgVal, ex1:d1.dmgVal, rp0:h0.dmg, rp1:h1.dmg,
+          a41:(sA.buffIds||[]).indexOf('lin_a41_harm') >= 0 };
+      } finally {
+        cfg.mode = bak.mode; cfg.set = bak.set; HARM_GAUGE.max = bak.max; HARM_GAUGE.gain = bak.gain;
+      }
+      return JSON.stringify(out);
+    })()`));
+    const exR = o.ex1 / o.ex0, rpR = o.rp1 / o.rp0;
+    c36 = Math.abs(o.dm1 - o.dm0 - 0.24) < 1e-9
+          && Math.abs(o.em1 - o.em0 - 0.25) < 1e-9
+          && Math.abs(exR - 1.5/1.1) < 1e-9 && Math.abs(rpR - 1.5/1.1) < 1e-9
+          && o.a41 === true;
+    n36 = "全队 +24%：" + o.dm0 + "→" + o.dm1 + " ｜ 自身衍射 +25%：" + o.em0 + "→" + o.em1
+        + " ｜ 增幅+40：处决 ×" + exR.toFixed(3) + " / 响应 ×" + rpR.toFixed(3) + " ｜ a41 标记 " + o.a41;
+  } catch (e) { n36 = String(e.message); }
+  add("C36", "琳奈 BUFF（r1/变奏/a41）", c36, n36);
+  // C37 莫宁：静质量能 → 位势转换 → 广域观测 → 相对动能 → 反演 + 观测标记；未满挡下
+  let c37 = false, n37 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var bak = MONING.gain;
+      var out = {};
+      try{
+        MONING.gain = 100;
+        var r1 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11')]);
+        var z11 = r1.hits.filter(function(h){ return h.sid==='z11'; })[0];
+        var r2 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11'), mk(3,'莫宁','a11'), mk(4,'莫宁','z21'), mk(5,'莫宁','a11')]);
+        var z21 = r2.hits.filter(function(h){ return h.sid==='z21'; })[0];
+        var a11b = r2.hits.filter(function(h){ return h.sid==='a11'; })[1];
+        MONING.gain = 1;
+        var r3 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11')]);
+        var z11u = r3.hits.filter(function(h){ return h.sid==='z11'; })[0];
+        MONING.gain = 100;
+        var r4 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','变1'), mk(3,'莫宁','a11')]);
+        var v1 = r4.hits.filter(function(h){ return h.sid==='变1'; })[0];
+        var a11v = r4.hits.filter(function(h){ return h.sid==='a11'; })[0];
+        var r5 = runSimulation([mk(1,'莫宁','变1'), mk(40,'莫宁','a11')]);
+        var a11e = r5.hits.filter(function(h){ return h.sid==='a11'; })[0];
+        out = {
+          z11:{ dmg:Math.round(z11.dmg), mo:z11.mo, peak:r1.hg.peak },
+          z21:{ dmg:Math.round(z21.dmg), mo:z21.mo, obs:a11b.stateSnap['观测标记'] || 0 },
+          under:{ dmg:Math.round(z11u.dmg), mo:z11u.mo },
+          varWide:{ jing:v1.mo.jing, mode:v1.mo.mode, xiang:a11v.mo.xiang, buff:(a11v.buffIds||[]).indexOf('mo_r1_crit') >= 0 },
+          exp:{ mode:a11e.mo.mode },
+          final:r2.mo
+        };
+      } finally { MONING.gain = bak; }
+      return JSON.stringify(out);
+    })()`));
+    c37 = o.z11.mo.mode === '广域' && o.z11.mo.jingBefore === 100 && o.z11.mo.blocked === false && o.z11.dmg > 0
+          && o.z21.mo.xiangBefore === 100 && o.z21.mo.blocked === false && o.z21.dmg > 0 && o.z21.obs === 1
+          && o.under.dmg === 0 && o.under.mo.blocked === true
+          && o.varWide.jing === 0 && o.varWide.mode === '广域' && o.varWide.xiang === 100 && o.varWide.buff === true
+          && o.exp.mode === '基准'
+          && o.final.z11 === 1 && o.final.z21 === 1;
+    n37 = "位势 " + o.z11.dmg + "（静质量 " + o.z11.mo.jingBefore + "→广域）｜ 反演 " + o.z21.dmg
+        + "（相对 " + o.z21.mo.xiangBefore + "，观测标记 " + o.z21.obs + "）｜ 未满挡下 " + o.under.dmg
+        + "｜ 变1 清静质量 " + o.varWide.jing + " / 进广域 " + o.varWide.mode + "｜ 30s 后 " + o.exp.mode;
+  } catch (e) { n37 = String(e.message); }
+  add("C37", "莫宁质能等价（静质量/相对动能）", c37, n37);
+  // C38 爱弥斯·震谐轨迹：响应 +10（上限30/30s）→ 光翼共奏额外 5 段（星屑共振10段），每层+4% 倍率
+  let c38 = false, n38 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','琳奈'].forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = { mode:cfg.mode, set:cfg.set, max:HARM_GAUGE.max, gain:HARM_GAUGE.gain };
+      var out = {};
+      try{
+        cfg.mode = '震谐'; cfg.set = 'none';
+        HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;
+        // ① 星屑共振 + r21 免消耗：10 段，轨迹保留
+        var r1 = runSimulation([mk(0.5,'爱弥斯','r21'), mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(3,'爱弥斯','e11')]);
+        var e1 = r1.hits.filter(function(h){ return h.sid==='e31'; });
+        var m1 = r1.hits.filter(function(h){ return h.sid==='e11'; })[0];
+        // ② 无星屑：5 段、消耗轨迹；第二发 0 层
+        var r2 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(3,'爱弥斯','e11'), mk(4,'爱弥斯','e11')]);
+        var e2 = r2.hits.filter(function(h){ return h.sid==='e31'; });
+        var m2a = r2.hits.filter(function(h){ return h.sid==='e11'; })[0];
+        var m2b = r2.hits.filter(function(h){ return h.sid==='e11'; })[1];
+        // ③ 30s 过期
+        var r3 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(40,'爱弥斯','e11')]);
+        var e3 = r3.hits.filter(function(h){ return h.sid==='e31'; });
+        // ④ 上限 30：三次响应
+        var r4 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(10.5,'琳奈','a51'), mk(11,'琳奈','谐1'),
+                                mk(19.5,'琳奈','a51'), mk(20,'琳奈','谐1'), mk(21,'爱弥斯','e11')]);
+        var e4 = r4.hits.filter(function(h){ return h.sid==='e31'; });
+        out = {
+          r1:{ n:e1.length, trail:e1[0]&&e1[0].aim.trail, star:e1[0]&&e1[0].aim.star, mult:e1[0]&&e1[0].mult,
+               free:m1&&m1.aimMain.free, after:r1.aim.trail, peak:r1.aim.peak },
+          r2:{ n:e2.length, first:e2[0]&&e2[0].aim.trail, last:e2[e2.length-1]&&e2[e2.length-1].aim.trail,
+               n1:m2a&&m2a.aimMain.n, n2:m2b&&m2b.aimMain.n, after:r2.aim.trail },
+          r3:{ n:e3.length, trail:e3[0]&&e3[0].aim.trail },
+          r4:{ n:e4.length, trail:e4[0]&&e4[0].aim.trail, mult:e4[0]&&e4[0].mult, peak:r4.aim.peak }
+        };
+      } finally {
+        cfg.mode=bak.mode; cfg.set=bak.set; HARM_GAUGE.max=bak.max; HARM_GAUGE.gain=bak.gain;
+      }
+      return JSON.stringify(out);
+    })()`));
+    c38 = o.r1.n === 10 && o.r1.trail === 10 && o.r1.star === true && Math.abs(o.r1.mult - 153.09) < 1e-9
+          && o.r1.free === true && o.r1.after === 10
+          && o.r2.n === 10 && o.r2.first === 10 && o.r2.last === 0 && o.r2.n1 === 5 && o.r2.n2 === 5 && o.r2.after === 0
+          && o.r3.n === 5 && o.r3.trail === 0
+          && o.r4.n === 5 && o.r4.trail === 30 && Math.abs(o.r4.mult - 240.57) < 1e-9 && o.r4.peak === 30;
+    n38 = "星屑+免耗 " + o.r1.n + " 段（轨迹" + o.r1.trail + "，×" + o.r1.mult.toFixed(2) + "，残留" + o.r1.after + "）"
+        + "｜ 无星屑 " + o.r2.n + " 段（" + o.r2.first + "→" + o.r2.last + "，清空 " + o.r2.after + "）"
+        + "｜ 过期 " + o.r3.n + " 段（轨迹" + o.r3.trail + "）"
+        + "｜ 上限 " + o.r4.trail + "（×" + o.r4.mult.toFixed(2) + "）";
+  } catch (e) { n38 = String(e.message); }
+  add("C38", "爱弥斯震谐轨迹 / 光翼共奏", c38, n38);
+  // C39 达妮娅「未竟的谎言」：聚爆模态 → 聚爆效应加深60%/30s；集谐模态 → 下一位 15%/16s，附加集谐偏移后 40%
+  let c39 = false, n39 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅','shou'].forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bak = { mode:cfg.mode, eff:(CHARS['shou'].effects||[]).slice() };
+      var out = {};
+      try{
+        CHARS['shou'].effects = ['集谐·偏移'];
+        cfg.mode = '集谐';
+        var b0 = runSimulation([mk(2,'shou','a1'), mk(3,'shou','a1')]);
+        var b1 = runSimulation([mk(1,'达妮娅','延1'), mk(2,'shou','a1'), mk(3,'shou','a1')]);
+        var d0 = b0.hits.filter(function(h){ return h.sid==='a1'; });
+        var d1 = b1.hits.filter(function(h){ return h.sid==='a1'; });
+        cfg.mode = '聚爆';
+        var p1 = runSimulation([mk(1,'达妮娅','延1')]);
+        var pb = p1.buffs.filter(function(b){ return b.id==='da_yy_pb'; })[0];
+        cfg.mode = '集谐';
+        var jExp = runSimulation([mk(1,'达妮娅','延1'), mk(20,'shou','a1')]);
+        var jHit = jExp.hits.filter(function(h){ return h.sid==='a1'; })[0];
+        out = {
+          base:[d0[0].detail.deepMult, d0[1].detail.deepMult],
+          with:[d1[0].detail.deepMult, d1[1].detail.deepMult],
+          targets:b1.dy && b1.dy.targets, mode:b1.dy && b1.dy.mode,
+          pb: pb ? pb.value : null, pbBoost: effBoostOf(p1.buffs,'聚爆效应'),
+          expDeep: jHit.detail.deepMult, expTargets: jExp.dy && jExp.dy.targets.length
+        };
+      } finally { cfg.mode=bak.mode; CHARS['shou'].effects=bak.eff; }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-9;
+    c39 = near(o.with[0] - o.base[0], 0.15) && near(o.with[1] - o.base[1], 0.40)
+          && o.mode === '集谐' && o.targets && o.targets.length === 1
+          && o.pb === 0.60 && near(o.pbBoost, 0.60)
+          && near(o.expDeep, o.base[0]) && o.expTargets === 0;
+    n39 = "集谐 " + o.base[0] + "→" + o.with[0] + "→" + o.with[1] + "（+15%→+40%）"
+        + "｜ 聚爆加深 " + o.pb + "（effBoost " + o.pbBoost + "）"
+        + "｜ 16s 后 " + o.expDeep + "（目标 " + o.expTargets + "）";
+  } catch (e) { n39 = String(e.message); }
+  add("C39", "达妮娅延奏（聚爆/集谐模态）", c39, n39);
+  // C40 赞妮共鸣链：1链触发/自身、2链倍率、3链按灼焰消耗、6链 +40% & 终夜每点焰光 +40%、6链焰光回复
+  let c40 = false, n40 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['zan','shou'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['zan'] = ECHO_CONFIG['zan'] || {};
+      var bak = cfg.chain;
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var out = {};
+      try{
+        cfg.chain = 5;
+        var z5 = runSimulation([mk(1,'zan','r01'), mk(2,'zan','z13')]).hits.filter(function(h){ return h.sid==='z13'; })[0];
+        cfg.chain = 6;
+        var z6 = runSimulation([mk(1,'zan','r01'), mk(2,'zan','z13')]).hits.filter(function(h){ return h.sid==='z13'; })[0];
+        cfg.chain = 3;
+        var r3 = runSimulation([mk(1,'zan','r01'), mk(2,'zan','z13'), mk(3,'zan','r11')]).hits.filter(function(h){ return h.sid==='r11'; })[0];
+        cfg.chain = 0;
+        var r0 = runSimulation([mk(1,'zan','r01'), mk(2,'zan','z13'), mk(3,'zan','r11')]).hits.filter(function(h){ return h.sid==='r11'; })[0];
+        cfg.chain = 1;
+        var a1 = runSimulation([mk(1,'zan','e11'), mk(2,'zan','a1'), mk(2,'shou','a1')]);
+        cfg.chain = 0;
+        var a0 = runSimulation([mk(1,'zan','e11'), mk(2,'zan','a1'), mk(2,'shou','a1')]);
+        var dz1 = a1.hits.filter(function(h){ return h.sid==='a1' && chrCN(h.chr)==='赞妮'; })[0];
+        var dz0 = a0.hits.filter(function(h){ return h.sid==='a1' && chrCN(h.chr)==='赞妮'; })[0];
+        var ds1 = a1.hits.filter(function(h){ return h.sid==='a1' && chrCN(h.chr)==='守岸人'; })[0];
+        var ds0 = a0.hits.filter(function(h){ return h.sid==='a1' && chrCN(h.chr)==='守岸人'; })[0];
+        var b2 = BUFFS.filter(function(b){ return b.id==='zan_c2_mult'; })[0];
+        var e12a = Engine.Damage.hit('zan','e12',[],1000,null,1,0);
+        var e12b = Engine.Damage.hit('zan','e12',[b2],1000,null,1,0);
+        var e11a = Engine.Damage.hit('zan','e11',[],1000,null,1,0);
+        var e11b = Engine.Damage.hit('zan','e11',[b2],1000,null,1,0);
+        cfg.chain = 5; applyPlan('plan_zanfei'); recalc(); var cum5 = Math.round(LAST_RES.cum);
+        cfg.chain = 6; recalc(); var cum6 = Math.round(LAST_RES.cum);
+        out = {
+          z5:z5.mult, z6:z6.mult, y5:z5.zf.yan, y6:z6.zf.yan,
+          r3:r3.mult, r0:r0.mult,
+          ez1:dz1.detail.dmgMult, ez0:dz0.detail.dmgMult,
+          es1:ds1.detail.dmgMult, es0:ds0.detail.dmgMult,
+          e12:e12b.mult/e12a.mult, e11:e11b.mult/e11a.mult,
+          cum5:cum5, cum6:cum6
+        };
+      } finally { cfg.chain=bak; applyPlan('plan_zanfei'); recalc(); }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c40 = o.z6 / o.z5 > 3.1 && o.y6 - o.y5 === 15
+          && near(o.r3 - o.r0, 320)
+          && near(o.ez1 - o.ez0, 0.5) && near(o.es1, o.es0)
+          && near(o.e12, 1.8) && near(o.e11, 1.8)
+          && o.cum6 / o.cum5 > 1.5;
+    n40 = "5→6链 z13 ×" + (o.z6/o.z5).toFixed(2) + "（焰光 " + o.y5 + "→" + o.y6 + "）"
+        + "｜ 3链终绝 +" + (o.r3-o.r0).toFixed(0) + "%"
+        + "｜ 1链自身+" + (o.ez1-o.ez0).toFixed(2) + " 队友+" + (o.es1-o.es0).toFixed(2)
+        + "｜ 2链 e11/e12 ×" + o.e11.toFixed(2)
+        + "｜ 赞菲光 5→6链 " + o.cum5 + "→" + o.cum6 + "（×" + (o.cum6/o.cum5).toFixed(2) + "）";
+  } catch (e) { n40 = String(e.message); }
+  add("C40", "赞妮共鸣链（1/2/3/6链）", c40, n40);
+  // C41 心 / 锁暝专武：玉阙玄华 / 沉冥（此前 WEAPONS 缺映射，默认武器为空）
+  let c41 = false, n41 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['心','锁暝','xin','suo'].forEach(ensureChar);
+      var w1 = wpOf('心'), w2 = wpOf('锁暝'), w3 = wpOf('xin'), w4 = wpOf('suo');
+      return JSON.stringify({
+        xin:w1 && w1.name, xinP:w3 && w3.name, suo:w2 && w2.name, suoP:w4 && w4.name,
+        atkX:whiteAtkOf('心'), atkS:whiteAtkOf('锁暝'),
+        dbX:!!(WEAPON_DB['音感仪']||[]).find(function(x){ return x.n==='玉阙玄华'; }),
+        dbS:!!(WEAPON_DB['迅刀']||[]).find(function(x){ return x.n==='沉冥'; })
+      });
+    })()`));
+    c41 = o.xin === '玉阙玄华' && o.xinP === '玉阙玄华' && o.suo === '沉冥' && o.suoP === '沉冥'
+          && Math.abs(o.atkX - 1049.5) < 1e-9 && Math.abs(o.atkS - 1049.5) < 1e-9
+          && o.dbX === true && o.dbS === true;
+    n41 = "心 " + o.xin + "（白值+587.5→" + o.atkX + "）｜ 锁暝 " + o.suo + "（→" + o.atkS + "）"
+        + "｜ 库内 " + o.dbX + "/" + o.dbS;
+  } catch (e) { n41 = String(e.message); }
+  add("C41", "心/锁暝专武（玉阙玄华/沉冥）", c41, n41);
+  // C42 折枝 2链：虚实境趣墨鹤最大召唤数 21 → 27
+  let c42 = false, n42 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['zhe','shou'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['zhe'] = ECHO_CONFIG['zhe'] || {};
+      var bak = cfg.chain;
+      var ax = [{t:0, chr:'zhe', skill:'r1', mult:null, times:1, res:0, note:''}];
+      for(var i=1;i<=32;i++) ax.push({t:i, chr:'shou', skill:'a1', mult:null, times:1, res:0, note:''});
+      try{
+        cfg.chain = 0; var r0 = runSimulation(ax);
+        cfg.chain = 2; var r2 = runSimulation(ax);
+        return JSON.stringify({ c0:r0.hits.filter(function(h){ return h.auto; }).length,
+          c2:r2.hits.filter(function(h){ return h.auto; }).length });
+      } finally { cfg.chain = bak; }
+    })()`));
+    c42 = o.c0 === 21 && o.c2 === 27;
+    n42 = "墨鹤 0链 " + o.c0 + " 只 → 2链 " + o.c2 + " 只";
+  } catch (e) { n42 = String(e.message); }
+  add("C42", "折枝2链·墨鹤召唤数 21→27", c42, n42);
+  // C43 心 / 锁暝 共鸣链（此前 心 0 条、锁暝 1 条；v220 补 11 条 + 同奏动态）
+  let c43 = false, n43 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['心','锁暝','今汐','shou'].forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var cx = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var cs = ECHO_CONFIG['锁暝'] = ECHO_CONFIG['锁暝'] || {};
+      var bx = cx.chain || 0, bs = cs.chain || 0;
+      var out = {};
+      try{
+        cx.chain = 0; var x2a = runSimulation([mk(1,'心','z04')]).hits[0];
+        cx.chain = 2; var x2b = runSimulation([mk(1,'心','z04')]).hits[0];
+        cx.chain = 0; var x3a = runSimulation([mk(1,'心','r01')]).hits[0];
+        cx.chain = 3; var x3b = runSimulation([mk(1,'心','r01')]).hits[0];
+        cx.chain = 0; var x6a = runSimulation([mk(1,'心','e01')]).hits[0];
+        cx.chain = 6; var x6b = runSimulation([mk(1,'心','e01')]).hits[0];
+        cx.chain = 0; var x4a = runSimulation([mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'shou','a1'), mk(3,'心','r01')]);
+        cx.chain = 4; var x4b = runSimulation([mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'shou','a1'), mk(3,'心','r01')]);
+        var s4a = x4a.hits.filter(function(h){return h.sid==='a1';})[0];
+        var s4b = x4b.hits.filter(function(h){return h.sid==='a1';})[0];
+        var r4a = x4a.hits.filter(function(h){return h.sid==='r01';})[0];
+        var r4b = x4b.hits.filter(function(h){return h.sid==='r01';})[0];
+        cs.chain = 0; var s1a = runSimulation([mk(1,'锁暝','变1')]).hits[0];
+        cs.chain = 1; var s1b = runSimulation([mk(1,'锁暝','变1')]).hits[0];
+        cs.chain = 0; var s2a = runSimulation([mk(1,'锁暝','a01')]).hits[0];
+        cs.chain = 2; var s2b = runSimulation([mk(1,'锁暝','a01')]).hits[0];
+        cs.chain = 0; var s4a2 = runSimulation([mk(1,'锁暝','a01')]).hits[0];
+        cs.chain = 4; var s4b2 = runSimulation([mk(1,'锁暝','a01')]).hits[0];
+        cs.chain = 0; var s5a = runSimulation([mk(1,'锁暝','r01')]).hits[0];
+        cs.chain = 5; var s5b = runSimulation([mk(1,'锁暝','r01')]).hits[0];
+        cs.chain = 0; var s6a = runSimulation([mk(1,'锁暝','a10')]).hits[0];
+        cs.chain = 6; var s6b = runSimulation([mk(1,'锁暝','a10')]).hits[0];
+        cs.chain = 0; var s3a = runSimulation([mk(1,'锁暝','r01'), mk(2,'锁暝','a01')]).hits.filter(function(h){return h.sid==='a01';})[0];
+        cs.chain = 3; var s3b = runSimulation([mk(1,'锁暝','r01'), mk(2,'锁暝','a01')]).hits.filter(function(h){return h.sid==='a01';})[0];
+        cs.chain = 0; var d0 = runSimulation([mk(1,'今汐','e41'), mk(2,'锁暝','变2')]);
+        cs.chain = 6; var d6 = runSimulation([mk(1,'今汐','e41'), mk(2,'锁暝','变2')]);
+        var dg0 = d0.buffs.filter(function(b){return b.id==='duet_gain';})[0];
+        var dg6 = d6.buffs.filter(function(b){return b.id==='duet_gain';})[0];
+        out = {
+          x2:x2b.detail.mult/x2a.detail.mult, x3:x3b.detail.mult/x3a.detail.mult, x6v:x6b.detail.vulnMult,
+          x4d:s4b.detail.dmgMult-s4a.detail.dmgMult, x4cdm:r4b.detail.critExp-r4a.detail.critExp,
+          x3cdm:(x4b.buffs.filter(function(x){return x.id==='xin_c3_cdm';})[0]||{}).value,
+          s1:s1b.detail.mult/s1a.detail.mult, s2cdm:s2b.detail.critExp-s2a.detail.critExp,
+          s4atk:s4b2.detail.atk/s4a2.detail.atk, s5:s5b.detail.mult/s5a.detail.mult,
+          s6:s6b.detail.mult/s6a.detail.mult, s3deep:s3b.detail.deepMult-s3a.detail.deepMult,
+          duet0:dg0&&dg0.value, duet6:dg6&&dg6.value
+        };
+      } finally { cx.chain = bx; cs.chain = bs; }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c43 = near(o.x2, 1.6) && near(o.x3, 1.7) && near(o.x6v, 1.4)
+          && near(o.x4d, 0.2) && o.x4cdm > 0.1 && near(o.x3cdm, 0.35)
+          && near(o.s1, 1.6) && o.s2cdm > 0.1 && o.s4atk > 1.1
+          && near(o.s5, 1.4) && near(o.s6, 1.5) && near(o.s3deep, 0.3)
+          && near(o.duet0, 0.03) && near(o.duet6, 0.09);
+    n43 = "心 2链×" + o.x2.toFixed(2) + " / 3链×" + o.x3.toFixed(2) + " / 6链 vuln+" + (o.x6v-1).toFixed(2)
+        + "｜ 心4 全队+" + o.x4d.toFixed(2) + "（3链爆伤buff " + o.x3cdm + "）"
+        + "｜ 锁暝 1链×" + o.s1.toFixed(2) + " / 4链atk×" + o.s4atk.toFixed(2) + " / 5链×" + o.s5.toFixed(2)
+        + " / 6链×" + o.s6.toFixed(2) + " / 3链加深+" + o.s3deep.toFixed(2)
+        + "｜ 同奏 2层 " + o.duet0 + "→" + o.duet6;
+  } catch (e) { n43 = String(e.message); }
+  add("C43", "心/锁暝共鸣链（11条+同奏）", c43, n43);
+  // C44 v221 共鸣链批次：长离/吟霖/相里要/秋水/露帕/穗穗/尤诺/炽霞/秧秧/釉瑚
+  let c44 = false, n44 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['吟霖','相里要','秋水','露帕','穗穗','尤诺','炽霞','秧秧','长离','釉瑚'];
+      names.forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function chain(chr,n){ var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; c.chain=n; }
+      function hit(chr,sid,axis){ var r=runSimulation(axis); return r.hits.filter(function(h){return h.sid===sid && chrCN(h.chr)===chr;})[0]; }
+      var out={};
+      try{
+        chain('吟霖',0); var y0=hit('吟霖','e01',[mk(1,'吟霖','e01')]);
+        chain('吟霖',1); var y1=hit('吟霖','e01',[mk(1,'吟霖','e01')]);
+        chain('相里要',0); var x0=hit('相里要','e11',[mk(1,'相里要','r1'),mk(2,'相里要','e11')]);
+        chain('相里要',3); var x1=hit('相里要','e11',[mk(1,'相里要','r1'),mk(2,'相里要','e11')]);
+        chain('秋水',0); var q0=hit('秋水','e11',[mk(1,'秋水','e11')]);
+        chain('秋水',4); var q1=hit('秋水','e11',[mk(1,'秋水','e11')]);
+        chain('露帕',0); var l0=hit('露帕','r21',[mk(1,'露帕','r21')]);
+        chain('露帕',3); var l1=hit('露帕','r21',[mk(1,'露帕','r21')]);
+        chain('穗穗',0); var s0=hit('穗穗','a11',[mk(1,'穗穗','a11')]);
+        chain('穗穗',5); var s1=hit('穗穗','a11',[mk(1,'穗穗','a11')]);
+        chain('尤诺',0); var u0=hit('尤诺','e4',[mk(1,'尤诺','e4')]);
+        chain('尤诺',6); var u1=hit('尤诺','e4',[mk(1,'尤诺','e4')]);
+        chain('炽霞',0); var c0=hit('炽霞','e21',[mk(1,'炽霞','e21')]);
+        chain('炽霞',1); var c1=hit('炽霞','e21',[mk(1,'炽霞','e21')]);
+        chain('秧秧',0); var a0=hit('秧秧','a1',[mk(1,'秧秧','变1'),mk(2,'秧秧','a1')]);
+        chain('秧秧',1); var a1b=hit('秧秧','a1',[mk(1,'秧秧','变1'),mk(2,'秧秧','a1')]);
+        chain('秧秧',0); var a40=hit('秧秧','空11',[mk(1,'秧秧','空11')]);
+        chain('秧秧',4); var a4=hit('秧秧','空11',[mk(1,'秧秧','空11')]);
+        chain('长离',0); var d0=hit('长离','e1',[mk(1,'长离','e1')]);
+        chain('长离',6); var d6=hit('长离','e1',[mk(1,'长离','e1')]);
+        chain('长离',0); var c2a=hit('长离','a1',[mk(1,'长离','e1'),mk(2,'长离','a1')]);
+        chain('长离',2); var c2b=hit('长离','a1',[mk(1,'长离','e1'),mk(2,'长离','a1')]);
+        chain('釉瑚',0); var h0=hit('釉瑚','a1',[mk(1,'釉瑚','变1'),mk(2,'釉瑚','a1')]);
+        chain('釉瑚',5); var h1=hit('釉瑚','a1',[mk(1,'釉瑚','变1'),mk(2,'釉瑚','a1')]);
+        out={ yl:y1.detail.mult/y0.detail.mult, xly:x1.detail.mult/x0.detail.mult,
+          qs:q1.detail.mult/q0.detail.mult, lp:l1.detail.mult/l0.detail.mult,
+          ss:s1.detail.mult/s0.detail.mult, yn:u1.detail.mult-u0.detail.mult,
+          chx:c1.detail.critExp/c0.detail.critExp,
+          yyDmg:a1b.detail.dmgMult-a0.detail.dmgMult, yy4:a4.detail.mult/a40.detail.mult,
+          clDef:d6.detail.defF/d0.detail.defF, clCrit:c2b.detail.critExp-c2a.detail.critExp,
+          yhCrit:h1.detail.critExp-h0.detail.critExp };
+      } finally {
+        names.forEach(function(c){ (ECHO_CONFIG[c]||{}).chain=0; });
+      }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c44 = near(o.yl, 1.7) && near(o.xly, 1.63) && near(o.qs, 1.3) && near(o.lp, 2)
+          && near(o.ss, 2) && near(o.yn, 1600) && o.chx > 1.8
+          && near(o.yyDmg, 0.15) && near(o.yy4, 1.95)
+          && o.clDef > 1.2 && o.clCrit > 0.2 && o.yhCrit > 0.13;
+    n44 = "吟霖×" + o.yl.toFixed(2) + "｜相里要×" + o.xly.toFixed(2) + "｜秋水×" + o.qs.toFixed(2)
+        + "｜露帕×" + o.lp.toFixed(2) + "｜穗穗×" + o.ss.toFixed(2) + "｜尤诺+" + o.yn.toFixed(0)
+        + "｜炽霞暴击×" + o.chx.toFixed(2) + "｜秧秧+" + o.yyDmg.toFixed(2) + "/×" + o.yy4.toFixed(2)
+        + "｜长离防御×" + o.clDef.toFixed(2) + "/暴击+" + o.clCrit.toFixed(2) + "｜釉瑚暴击+" + o.yhCrit.toFixed(2);
+  } catch (e) { n44 = String(e.message); }
+  add("C44", "v221 共鸣链批次（10角色）", c44, n44);
+  // C45 v222 共鸣链批次：千咲/坎特蕾拉/卡卡罗/布兰特/露帕/忌炎/相里要
+  let c45 = false, n45 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['千咲','坎特蕾拉','卡卡罗','布兰特','露帕','忌炎','相里要'];
+      names.forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function chain(chr,n){ var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; c.chain=n; }
+      function hit(chr,sid,axis){ var r=runSimulation(axis); return r.hits.filter(function(h){return h.sid===sid && chrCN(h.chr)===chr;})[0]; }
+      var out={};
+      try{
+        chain('千咲',0); var q0=hit('千咲','r31',[mk(1,'千咲','r31')]);
+        chain('千咲',5); var q1=hit('千咲','r31',[mk(1,'千咲','r31')]);
+        chain('坎特蕾拉',0); var k30=hit('坎特蕾拉','a41',[mk(1,'坎特蕾拉','a41')]);
+        chain('坎特蕾拉',3); var k31=hit('坎特蕾拉','a41',[mk(1,'坎特蕾拉','a41')]);
+        chain('坎特蕾拉',0); var k20=hit('坎特蕾拉','a11',[mk(1,'坎特蕾拉','a41'),mk(2,'坎特蕾拉','a11')]);
+        chain('坎特蕾拉',2); var k21=hit('坎特蕾拉','a11',[mk(1,'坎特蕾拉','a41'),mk(2,'坎特蕾拉','a11')]);
+        chain('坎特蕾拉',0); var k60=hit('坎特蕾拉','a21',[mk(1,'坎特蕾拉','a21')]);
+        chain('坎特蕾拉',6); var k61=hit('坎特蕾拉','a21',[mk(1,'坎特蕾拉','a21')]);
+        chain('卡卡罗',0); var kk0=hit('卡卡罗','变01',[mk(1,'卡卡罗','变01')]);
+        chain('卡卡罗',5); var kk1=hit('卡卡罗','变01',[mk(1,'卡卡罗','变01')]);
+        chain('布兰特',0); var b20=hit('布兰特','空1',[mk(1,'布兰特','空1')]);
+        chain('布兰特',2); var b21=hit('布兰特','空1',[mk(1,'布兰特','空1')]);
+        chain('布兰特',0); var b60=hit('布兰特','a11',[mk(1,'布兰特','a11')]);
+        chain('布兰特',6); var b61=hit('布兰特','a11',[mk(1,'布兰特','a11')]);
+        chain('布兰特',0); var ba0=hit('布兰特','空1',[mk(1,'布兰特','空1')]);
+        chain('布兰特',6); var ba1=hit('布兰特','空1',[mk(1,'布兰特','空1')]);
+        chain('露帕',0); var lp0=hit('露帕','r11',[mk(1,'露帕','r21'),mk(2,'露帕','r11')]);
+        chain('露帕',5); var lp1=hit('露帕','r11',[mk(1,'露帕','r21'),mk(2,'露帕','r11')]);
+        chain('忌炎',0); var j0=hit('忌炎','r1',[mk(1,'忌炎','r1')]);
+        chain('忌炎',6); var j1=hit('忌炎','r1',[mk(1,'忌炎','r1')]);
+        chain('相里要',0); var x0=runSimulation([mk(1,'相里要','e21')]);
+        chain('相里要',1); var x1=runSimulation([mk(1,'相里要','e21')]);
+        out={ qx:q1.detail.mult/q0.detail.mult, k3:k31.detail.mult/k30.detail.mult,
+          k2:k21.detail.mult/k20.detail.mult, k6:k61.detail.mult/k60.detail.mult,
+          kk:kk1.detail.mult/kk0.detail.mult, b2crit:b21.detail.critExp-b20.detail.critExp,
+          b6:b61.detail.mult/b60.detail.mult, b6air:ba1.detail.mult/ba0.detail.mult,
+          lp:lp1.detail.deepMult-lp0.detail.deepMult, jy:j1.detail.mult-j0.detail.mult,
+          xly0:x0.hits.filter(function(h){return h.sid==='e21';}).length,
+          xly1:x1.hits.filter(function(h){return h.sid==='e21';}).length,
+          xlyExtra:x1.hits.filter(function(h){return h.xly;}).length,
+          xlyMult:(x1.hits.filter(function(h){return h.xly;})[0]||{}).mult };
+      } finally {
+        names.forEach(function(c){ (ECHO_CONFIG[c]||{}).chain=0; });
+      }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    // 布兰特 a11 在 6 链：C3 +42%（mu_17，v356 修好 onlySkills 后生效）+ C6 +30% = ×1.72
+    c45 = near(o.qx, 2) && near(o.k3, 4.7) && near(o.k2, 3.45) && near(o.k6, 1.8)
+          && near(o.kk, 1.5) && o.b2crit > 0.25 && near(o.b6, 1.72) && near(o.b6air, 1.3)
+          && near(o.lp, 0.15) && near(o.jy, 240)
+          && o.xly0 === 1 && o.xly1 === 7 && o.xlyExtra === 6 && near(o.xlyMult, 51.056);
+    n45 = "千咲×" + o.qx.toFixed(2) + "｜坎特蕾拉 2链×" + o.k2.toFixed(2) + "/3链×" + o.k3.toFixed(2)
+        + "/6链×" + o.k6.toFixed(2) + "｜卡卡罗×" + o.kk.toFixed(2)
+        + "｜布兰特暴击+" + o.b2crit.toFixed(2) + "/×" + o.b6.toFixed(2)
+        + "｜露帕解放加深+" + o.lp.toFixed(2) + "｜忌炎+" + o.jy.toFixed(0)
+        + "｜相里要 e21 " + o.xly0 + "→" + o.xly1 + " 段（额外 " + o.xlyMult + "）";
+  } catch (e) { n45 = String(e.message); }
+  add("C45", "v222 共鸣链批次（7角色）", c45, n45);
+  // C46 v223 共鸣链：卡卡罗6/凌阳5/露西2/夏空4+6/散华1/卜灵1/安可1
+  let c46 = false, n46 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['卡卡罗','凌阳','露西','夏空','散华','卜灵','安可'];
+      names.forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function chain(chr,n){ var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; c.chain=n; }
+      function hits(chr,sid,axis){ return runSimulation(axis).hits.filter(function(h){return h.sid===sid && chrCN(h.chr)===chr;}); }
+      var out={};
+      try{
+        chain('卡卡罗',6); var kk=hits('卡卡罗','z21',[mk(1,'卡卡罗','z21')]);
+        chain('凌阳',5); var ly=hits('凌阳','r1',[mk(1,'凌阳','r1')]);
+        chain('露西',2); var lx=runSimulation([mk(1,'露西','e11')]).hits.filter(function(h){return h.chainHit;});
+        chain('夏空',6); var xk=runSimulation([mk(1,'夏空','r01')]).hits.filter(function(h){return h.sid==='r01';});
+        chain('夏空',0); var xk0=hits('夏空','z21',[mk(1,'夏空','z21')]);
+        chain('夏空',4); var xk4=hits('夏空','z21',[mk(1,'夏空','z21')]);
+        chain('散华',0); var sh0=hits('散华','a1',[mk(1,'散华','a5'),mk(2,'散华','a1')]);
+        chain('散华',1); var sh1=hits('散华','a1',[mk(1,'散华','a5'),mk(2,'散华','a1')]);
+        chain('卜灵',0); var bl0=hits('卜灵','e11',[mk(1,'卜灵','e11')]);
+        chain('卜灵',1); var bl1=hits('卜灵','e11',[mk(1,'卜灵','e11')]);
+        chain('安可',0); var an0=hits('安可','e01',[mk(1,'安可','a01'),mk(2,'安可','a02'),mk(3,'安可','a03'),mk(4,'安可','a04'),mk(5,'安可','e01')]);
+        chain('安可',1); var an1=hits('安可','e01',[mk(1,'安可','a01'),mk(2,'安可','a02'),mk(3,'安可','a03'),mk(4,'安可','a04'),mk(5,'安可','e01')]);
+        out={ kkN:kk.length, kkExtra:kk.filter(function(h){return h.chainHit;}).length, kkM:kk[1]&&kk[1].chainHit.mult,
+          lyN:ly.length, lyM:ly[1]&&ly[1].chainHit.mult,
+          lxN:lx.length, lxM:lx[0]&&lx[0].chainHit.mult, lxSid:lx[0]&&lx[0].sid,
+          xkN:xk.length, xkM:xk[1]&&xk[1].chainHit.mult,
+          xk4:xk4[0].detail.defF/xk0[0].detail.defF,
+          sh:sh1[0].detail.critExp-sh0[0].detail.critExp,
+          bl:bl1[0].detail.critExp-bl0[0].detail.critExp,
+          an:an1[0].detail.dmgMult-an0[0].detail.dmgMult };
+      } finally {
+        names.forEach(function(c){ (ECHO_CONFIG[c]||{}).chain=0; });
+      }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c46 = o.kkN === 3 && o.kkExtra === 2 && near(o.kkM, 100)
+          && o.lyN === 2 && near(o.lyM, 200)
+          && o.lxN === 1 && near(o.lxM, 450) && o.lxSid === 'z21'
+          && o.xkN === 2 && near(o.xkM, 220)
+          && o.xk4 > 1.2 && o.sh > 0.1 && o.bl > 0.15 && near(o.an, 0.12);
+    n46 = "卡卡罗 z21 " + o.kkN + " 段（额外" + o.kkM + "）｜ 凌阳 r1 " + o.lyN + " 段（" + o.lyM + "）"
+        + "｜ 露西 " + o.lxN + " 段（z21 " + o.lxM + "）｜ 夏空 r01 " + o.xkN + " 段（" + o.xkM + "）"
+        + "｜ 夏空4 防御×" + o.xk4.toFixed(2) + "｜ 散华暴击+" + o.sh.toFixed(2)
+        + "｜ 卜灵暴击+" + o.bl.toFixed(2) + "｜ 安可热熔+" + o.an.toFixed(2);
+  } catch (e) { n46 = String(e.message); }
+  add("C46", "v223 共鸣链（额外命中/叠层）", c46, n46);
+  // C47 吟霖 5/6 链：破天雷灭击 ×2；r1 后疾霆昭彰 4 段 ×419.59%（近似一次结算）
+  let c47 = false, n47 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('吟霖');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var cfg = ECHO_CONFIG['吟霖'] = ECHO_CONFIG['吟霖'] || {};
+      var bak = cfg.chain || 0;
+      var out={};
+      try{
+        cfg.chain=0; var a=runSimulation([mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
+        cfg.chain=5; var b=runSimulation([mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
+        cfg.chain=6; var r=runSimulation([mk(1,'吟霖','r1')]);
+        var r1s=r.hits.filter(function(h){return h.sid==='r1';});
+        var ex=r.hits.filter(function(h){return h.chainHit;});
+        out={ mult:b.detail.mult/a.detail.mult, n:r1s.length, exN:ex.length, exM:ex[0]&&ex[0].chainHit.mult, exSid:ex[0]&&ex[0].sid };
+      } finally { cfg.chain=bak; }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c47 = near(o.mult, 2) && o.n === 1 && o.exN === 4 && near(o.exM, 419.59) && o.exSid === 'e01';
+    n47 = "5链 r1 ×" + o.mult.toFixed(2) + "｜6链 疾霆昭彰 " + o.exN + " 段 ×" + o.exM + "（" + o.exSid + "）";
+  } catch (e) { n47 = String(e.message); }
+  add("C47", "吟霖5/6链（破天雷灭击/疾霆昭彰）", c47, n47);
+  // C48 武器谐振顶层属性：atk/elem/skill/crit… 不再漏算；elem/skill 的过滤生效
+  let c48 = false, n48 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['zan','fei','jin','zhe','shou','卡卡罗'].forEach(ensureChar);
+      var known = ["atk","crit","cdm","res","deep","defIgnore","er","hp","def","elem","skill"];
+      var ignore = ["heal","healBonus","concerto","encore"];
+      var bad = [];
+      Object.keys(CHARS).forEach(function(chr){
+        var cfg = ECHO_CONFIG[chr] || {}, wp = wpOf(chr);
+        if(!wp || !wp.reso) return;
+        var r = wp.reso[cfg.weapon || 1] || wp.reso[1] || {};
+        Object.keys(r).forEach(function(k){
+          if(k !== "eff" && known.indexOf(k) < 0 && ignore.indexOf(k) < 0) bad.push(chr + ":" + k);
+        });
+      });
+      var wb = weaponResoBuffs();
+      var find = function(id){ return wb.filter(function(b){ return b.id === id; })[0]; };
+      var zanAtk = find('wp:zan:top:atk'), jinElem = find('wp:jin:top:elem:ALL');
+      var zheAtk = find('wp:zhe:top:atk'), zheElem = find('wp:zhe:top:elem:ALL');
+      var jinSkill = wb.filter(function(b){ return b.owner === 'jin' && b.zone === 'skill'; });
+      var jinSkillTrig = (jinSkill[0] && jinSkill[0].triggerTypes) || [];
+      var zanDef = find('wp:zan:0'), zanEff = find('wp:zan:1');
+      var trigCtx = function(sid){
+        return { ev:{ chr:'zan', skill:sid }, axisChrs:new Set(['zan']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
+      };
+      var trigOn = Engine.Buff.isActive(zanDef, trigCtx('a1')).on;
+      var trigOff = Engine.Buff.isActive(zanDef, trigCtx('z13')).on;
+      var sdz = skillDef('zan','z13');
+      var zc0 = Engine.Damage.hit('zan','z13',[],1000,null,1,0).dmgVal;
+      var zc1 = Engine.Damage.hit('zan','z13',[{zone:'def',value:0.2,onlyCastTypes:['普攻']}],1000,null,1,0).dmgVal;
+      var za0 = Engine.Damage.hit('zan','a1',[],1000,null,1,0).dmgVal;
+      var za1 = Engine.Damage.hit('zan','a1',[{zone:'skilldeep',type:'普攻',value:1}],1000,null,1,0).dmgVal;
+      var zc2 = Engine.Damage.hit('zan','z13',[{zone:'skilldeep',type:'普攻',value:1}],1000,null,1,0).dmgVal;
+      var zc3 = Engine.Damage.hit('zan','z13',[{zone:'skilldeep',type:'重击',value:1}],1000,null,1,0).dmgVal;
+      var na0 = Engine.Damage.hit('zan','a3',[],1000,null,1,0).dmgVal;
+      var na1 = Engine.Damage.hit('zan','a3',[zanDef],1000,null,1,0).dmgVal;
+      var nz0 = Engine.Damage.hit('zan','z13',[],1000,null,1,0).dmgVal;
+      var nz1 = Engine.Damage.hit('zan','z13',[zanDef],1000,null,1,0).dmgVal;
+      var d0 = Engine.Damage.hit('zan','z13',[],1000,null,1,0).dmgVal;
+      var d1 = Engine.Damage.hit('zan','z13',[zanAtk],1000,null,1,0).dmgVal;
+      var e0 = Engine.Damage.hit('卡卡罗','e1',[],1000,null,1,0).dmgVal;
+      var e1 = Engine.Damage.hit('卡卡罗','e1',[{zone:'elem',elemType:'导电',value:0.5}],1000,null,1,0).dmgVal;
+      var e3 = Engine.Damage.hit('zan','a3',[],1000,null,1,0).dmgVal;
+      var e4 = Engine.Damage.hit('zan','a3',[{zone:'elem',elemType:'导电',value:0.5}],1000,null,1,0).dmgVal;
+      var s0 = Engine.Damage.hit('卡卡罗','e1',[],1000,null,1,0).dmgVal;
+      var s1 = Engine.Damage.hit('卡卡罗','e1',[{zone:'skill',skillTypes:['共鸣解放'],value:0.5}],1000,null,1,0).dmgVal;
+      var l0 = Engine.Damage.hit('卡卡罗','z21',[],1000,null,1,0).dmgVal;
+      var l1 = Engine.Damage.hit('卡卡罗','z21',[{zone:'skill',skillTypes:['共鸣解放'],value:0.5}],1000,null,1,0).dmgVal;
+      var ev = effBoostOf([{zone:'vuln',type:'电磁效应',value:0.3}], '电磁效应');
+      return JSON.stringify({ bad:bad, zanAtk:zanAtk&&zanAtk.value, jinElem:jinElem&&jinElem.value,
+        zheAtk:zheAtk&&zheAtk.value, zheElem:zheElem&&zheElem.value,
+        jinSkillCount:jinSkill.length, jinTrig:jinSkillTrig,
+        defZone:zanDef&&zanDef.zone, defDur:zanDef&&zanDef.dur,
+        defOn:na1/na0, defOff:nz1/nz0, trigOn:trigOn, trigOff:trigOff,
+        cast0:sdz.castTypes&&sdz.castTypes[0], dmg0:sdz.type,
+        castOn:zc1/zc0, dmgDeepOn:za1/za0, dmgDeepOff:zc2/zc0, dmgHeavyOn:zc3/zc0,
+        effectDeep:zanEff&&zanEff.value, effectName:zanEff&&zanEff.effect,
+        effectVuln:ev,
+        atkRatio:d1/d0, elemOn:e1/e0, elemOff:e4/e3, skillOn:l1/l0, skillOff:s1/s0 });
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c48 = o.bad.length === 0 && near(o.zanAtk, 0.12) && near(o.jinElem, 0.12)
+          && near(o.zheAtk, 0.12) && near(o.zheElem, 0.12)
+          && o.jinSkillCount === 1 && o.jinTrig.indexOf('变奏') >= 0 && o.jinTrig.indexOf('共鸣技能') >= 0
+          && o.defZone === 'def' && o.defDur === 6 && o.defOn > 1.01 && o.defOff > 1.01
+          && o.trigOn === true && o.trigOff === true
+          && o.cast0 === '普攻' && o.dmg0 === '重击'
+          && o.castOn > 1.1 && o.dmgDeepOn > 1.5 && near(o.dmgDeepOff, 1) && o.dmgHeavyOn > 1.5
+          && near(o.effectDeep, 0.5) && o.effectName === '光噪效应'
+          && near(o.effectVuln, 0.3)
+          && o.atkRatio > 1.03 && o.elemOn > 1.2 && near(o.elemOff, 1)
+          && o.skillOn > 1.2 && near(o.skillOff, 1);
+    n48 = "顶层 atk 赞妮 " + o.zanAtk + " / 折枝 " + o.zheAtk + "｜ 今汐 elem " + o.jinElem
+        + "｜ 折枝 elem " + o.zheElem + "｜ 赞妮 atk ×" + o.atkRatio.toFixed(3)
+        + "｜ elem 导电 ×" + o.elemOn.toFixed(2) + " / 衍射 ×" + o.elemOff.toFixed(2)
+        + "｜ skill 解放 ×" + o.skillOn.toFixed(2) + " / 技能 ×" + o.skillOff.toFixed(2)
+        + "｜ 未知键 " + o.bad.length;
+  } catch (e) { n48 = String(e.message); }
+  add("C48", "武器谐振顶层属性（atk/elem/skill）", c48, n48);
+  // C49 四把条件武器：白昼之脊/灼霜/天之苍苍/蜃影 的时长/类型/效应加深
+  let c49 = false, n49 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var db = DATA_WEAPON_DB;
+      function find(n){ for(var g in db){ var w=(db[g]||[]).filter(function(x){return x.n===n;})[0]; if(w) return w; } }
+      function eff(w,z,k){ return (w.reso[1].eff||[]).filter(function(e){ return e.z===z && (k===undefined || e.k===k); })[0] || {}; }
+      var bz=find('白昼之脊'), zs=find('灼霜'), tz=find('天之苍苍'), sy=find('蜃影');
+      var cfg=ECHO_CONFIG['zan']=ECHO_CONFIG['zan']||{};
+      var old=cfg.weaponName;
+      var wb={};
+      try{
+        cfg.weaponName='白昼之脊';
+        wb=weaponResoBuffs().filter(function(b){ return b.owner==='zan' && b.zone==='def'; })[0] || {};
+      } finally { cfg.weaponName=old; }
+      return JSON.stringify({
+        bzTopDef:bz.reso[1].defIgnore, bzDef:eff(bz,'defIgnore'), bzElem:eff(bz,'elem','衍射'), bzDeep:eff(bz,'skilldeep','普攻'),
+        zsDef:eff(zs,'defIgnore'), zsDeep:eff(zs,'elemdeep','冷凝'), zsVuln:eff(zs,'vuln','霜渐效应'),
+        tzTopElem:tz.reso[1].elem, tzDef:eff(tz,'defIgnore'), tzDeep:eff(tz,'skilldeep','重击'),
+        syElem:eff(sy,'elem','衍射'), syDef:eff(sy,'defIgnore'), syDeep:eff(sy,'skilldeep','重击'),
+        buffZone:wb.zone, buffDur:wb.dur, buffOnly:wb.onlyCastTypes
+      });
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c49 = o.bzTopDef === undefined && o.bzDef.dur === 6 && (o.bzDef.onlyTypes||[])[0] === '普攻'
+          && o.bzElem.dur === 4 && o.bzDeep.dur === 6
+          && o.zsDef.dur === 6 && (o.zsDef.onlyTypes||[])[0] === '共鸣解放'
+          && o.zsDeep.dur === 6 && near(o.zsVuln.v, 0.2) && o.zsVuln.team === 1
+          && near(o.tzTopElem && o.tzTopElem.ALL, 0.12) && o.tzDef.dur === 8 && o.tzDeep.dur === 8
+          && o.syElem.dur === 14 && o.syDef.dur === 14 && o.syDeep.dur === 14
+          && o.buffZone === 'def' && o.buffDur === 6 && (o.buffOnly||[])[0] === '普攻';
+    n49 = "白昼 def6/普攻+elem4+deep6｜灼霜 def6/解放+elemdeep6+霜渐易伤0.2｜天之苍苍 全属性12%+def8/deep8｜蜃影 elem14+def14/deep14";
+  } catch (e) { n49 = String(e.message); }
+  add("C49", "四把条件武器（白昼/灼霜/天之苍苍/蜃影）", c49, n49);
+  // C50 莫特斐 1/5 链（加强音协同）+ 秋水 3 链（穿雾 2 颗子弹）
+  let c50 = false, n50 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['莫特斐','秋水'];
+      names.forEach(ensureChar);
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function chain(chr,n){ var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; c.chain=n; }
+      var out={};
+      try{
+        chain('莫特斐',5); var r5=runSimulation([mk(1,'莫特斐','e11')]);
+        var r11a=r5.hits.filter(function(h){return h.sid==='r11';});
+        chain('莫特斐',1); var r1=runSimulation([mk(1,'莫特斐','r01'),mk(2,'秋水','e11')]);
+        var r11b=r1.hits.filter(function(h){return h.sid==='r11' && chrCN(h.chr)==='莫特斐';});
+        chain('秋水',3); var q3=runSimulation([mk(1,'秋水','e01'),mk(2,'秋水','a1'),mk(3,'秋水','a1')]);
+        var a1t2=q3.hits.filter(function(h){return h.sid==='a1' && h.t===2;});
+        var a1t3=q3.hits.filter(function(h){return h.sid==='a1' && h.t===3;});
+        out={ r5N:r11a.length, r5M:r11a[0]&&r11a[0].chainHit.mult,
+          r1N:r11b.length, r1T:r11b[0]&&r11b[0].t, r1M:r11b[0]&&r11b[0].chainHit.mult,
+          q2N:a1t2.length, q3N:a1t3.length, qM:(a1t2.filter(function(h){return h.chainHit;})[0]||{}).chainHit };
+      } finally { names.forEach(function(c){ (ECHO_CONFIG[c]||{}).chain=0; }); }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c50 = o.r5N === 4 && near(o.r5M, 15.905)
+          && o.r1N === 2 && near(o.r1T, 2) && near(o.r1M, 31.81)
+          && o.q2N === 3 && o.q3N === 1 && near(o.qM.mult, 7.9525);
+    n50 = "莫特斐5 e11→" + o.r5N + " 发加强音（" + o.r5M + "）｜1链队友技能→" + o.r1N + " 发（t" + o.r1T + "）"
+        + "｜秋水3 穿雾 a1 " + o.q2N + " 段（额外 " + (o.qM.mult||0).toFixed(4) + "），下一段 " + o.q3N + " 段";
+  } catch (e) { n50 = String(e.message); }
+  add("C50", "莫特斐1/5链 + 秋水3链", c50, n50);
+  // C51 castTypes 扩展到其他角色：今汐 e21（普攻施放/共鸣技能伤害）、相里要 r2、仇远 a11
+  let c51 = false, n51 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['今汐','相里要','仇远'].forEach(ensureChar);
+      var j=skillDef('今汐','e21'), x=skillDef('相里要','r2'), c=skillDef('仇远','a11');
+      var bCast={zone:'def',value:0.2,onlyCastTypes:['普攻']};
+      var bDmg={zone:'skilldeep',type:'普攻',value:1};
+      var bSkill={zone:'skill',skillTypes:['共鸣技能'],value:0.5};
+      var j0=Engine.Damage.hit('今汐','e21',[],1000,null,1,0).dmgVal;
+      var j1=Engine.Damage.hit('今汐','e21',[bCast],1000,null,1,0).dmgVal;
+      var j2=Engine.Damage.hit('今汐','e21',[bDmg],1000,null,1,0).dmgVal;
+      var j3=Engine.Damage.hit('今汐','e21',[bSkill],1000,null,1,0).dmgVal;
+      var x0=Engine.Damage.hit('相里要','r2',[],1000,null,1,0).dmgVal;
+      var x1=Engine.Damage.hit('相里要','r2',[bCast],1000,null,1,0).dmgVal;
+      var c0=Engine.Damage.hit('仇远','a11',[],1000,null,1,0).dmgVal;
+      var c1=Engine.Damage.hit('仇远','a11',[bCast],1000,null,1,0).dmgVal;
+      var c2=Engine.Damage.hit('仇远','a11',[bDmg],1000,null,1,0).dmgVal;
+      return JSON.stringify({ jType:j.type, jCast:j.castTypes&&j.castTypes[0], jCastOn:j1/j0, jDmgOn:j2/j0, jSkillOn:j3/j0,
+        xType:x.type, xCast:x.castTypes&&x.castTypes[0], xCastOn:x1/x0,
+        cType:c.type, cCast:c.castTypes&&c.castTypes[0], cCastOn:c1/c0, cDmgOn:c2/c0 });
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c51 = o.jType === '共鸣技能' && o.jCast === '普攻' && o.jCastOn > 1.1 && near(o.jDmgOn, 1) && o.jSkillOn > 1.2
+          && o.xType === '共鸣解放' && o.xCast === '普攻' && o.xCastOn > 1.1
+          && o.cType === '重击' && o.cCast === '普攻' && o.cCastOn > 1.1 && near(o.cDmgOn, 1);
+    n51 = "今汐 e21 " + o.jType + "/" + o.jCast + "（cast×" + o.jCastOn.toFixed(2) + "，普攻deep×" + o.jDmgOn.toFixed(2)
+        + "，共鸣技能×" + o.jSkillOn.toFixed(2) + "）｜相里要 r2 " + o.xType + "/" + o.xCast
+        + "｜仇远 a11 " + o.cType + "/" + o.cCast + "（普攻deep×" + o.cDmgOn.toFixed(2) + "）";
+  } catch (e) { n51 = String(e.message); }
+  add("C51", "castTypes 其他角色（今汐/相里要/仇远）", c51, n51);
+  // C52 丹瑾2链（朱蚀之刻 +20%）+ 卜灵6链（三才合一 25%→50%）
+  let c52 = false, n52 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['丹瑾','卜灵','今汐'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function chain(chr,n){var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{};c.chain=n;}
+      var out={};
+      try{
+        chain('丹瑾',0); var d0=runSimulation([mk(1,'丹瑾','e12'),mk(2,'丹瑾','a1')]);
+        chain('丹瑾',2); var d2=runSimulation([mk(1,'丹瑾','e12'),mk(2,'丹瑾','a1')]);
+        var a0=d0.hits.filter(function(h){return h.sid==='a1';})[0];
+        var a2=d2.hits.filter(function(h){return h.sid==='a1';})[0];
+        var djb=(d2.buffs||[]).filter(function(b){return b.id==='dj_c2_dmg';})[0]||{};
+        chain('卜灵',0); var b0=runSimulation([mk(1,'卜灵','e11'),mk(2,'今汐','变1'),mk(3,'今汐','变1'),mk(4,'今汐','e42')]);
+        chain('卜灵',6); var b6=runSimulation([mk(1,'卜灵','e11'),mk(2,'今汐','变1'),mk(3,'今汐','变1'),mk(4,'今汐','e42')]);
+        var e0=b0.hits.filter(function(h){return h.sid==='e42';})[0];
+        var e6=b6.hits.filter(function(h){return h.sid==='e42';})[0];
+        var bl0=(b0.buffs||[]).filter(function(b){return b.id==='bl_sanji';})[0]||{};
+        var bl6=(b6.buffs||[]).filter(function(b){return b.id==='bl_sanji';})[0]||{};
+        out={ djVal:djb.value, djRatio:a2.detail.dmgMult/a0.detail.dmgMult,
+          bl0:bl0.value, bl6:bl6.value, blName:bl6.name,
+          blRatio:e6.detail.dmgMult/e0.detail.dmgMult };
+      } finally { ['丹瑾','卜灵'].forEach(function(c){(ECHO_CONFIG[c]||{}).chain=0;}); }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c52 = near(o.djVal, 0.20) && o.djRatio > 1.1
+          && near(o.bl0, 0.25) && near(o.bl6, 0.50) && /三才合一/.test(o.blName || '') && o.blRatio > 1.08;
+    n52 = "丹瑾2 朱蚀之刻+" + o.djVal + "（×" + o.djRatio.toFixed(3) + "）｜卜灵6 三才合一 "
+        + o.bl0 + "→" + o.bl6 + "（×" + o.blRatio.toFixed(3) + "）";
+  } catch (e) { n52 = String(e.message); }
+  add("C52", "丹瑾2链 + 卜灵6链", c52, n52);
+  // C53 尤诺2链：苍白死光 10 层额外 +40% 全伤
+  let c53 = false, n53 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['尤诺','守岸人'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function chain(chr,n){var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{};c.chain=n;}
+      var axis=[mk(1,'尤诺','变1'),mk(2,'尤诺','e4'),mk(6,'守岸人','e01'),mk(7,'守岸人','e01')];
+      var out={};
+      try{
+        chain('尤诺',1); var a=runSimulation(axis);
+        chain('尤诺',2); var b=runSimulation(axis);
+        var a7=a.hits.filter(function(h){return h.sid==='e01'&&h.t===7;})[0];
+        var b7=b.hits.filter(function(h){return h.sid==='e01'&&h.t===7;})[0];
+        var ac2=(a.buffs||[]).filter(function(x){return x.id==='yn_c2_deep';})[0];
+        var bc2=(b.buffs||[]).filter(function(x){return x.id==='yn_c2_deep';})[0];
+        out={ aDeep:a7.detail.deepMult, bDeep:b7.detail.deepMult, ratio:b7.detail.dmgVal/a7.detail.dmgVal,
+          aC2:ac2&&ac2.value, bC2:bc2&&bc2.value, aBuffs:(a7.buffs||[]).length, bBuffs:(b7.buffs||[]).length };
+      } finally { chain('尤诺',0); }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c53 = near(o.aDeep, 1.55) && near(o.bDeep, 1.95) && o.ratio > 1.2
+          && o.aC2 === undefined && near(o.bC2, 0.40);
+    n53 = "苍白死光10层 deep " + o.aDeep + "→" + o.bDeep + "（伤害×" + o.ratio.toFixed(3) + "）"
+        + "｜2链buff " + o.aC2 + "→" + o.bC2;
+  } catch (e) { n53 = String(e.message); }
+  add("C53", "尤诺2链（苍白死光10层+40%）", c53, n53);
+  // C54 千咲4链：虚无绞痕 → 虚湮 1s（基础2s）；每层 2% 无视防御
+  let c54 = false, n54 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['千咲','守岸人'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function chain(chr,n){var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{};c.chain=n;}
+      var axis=[mk(1,'千咲','e01'),mk(2,'守岸人','e01'),mk(3,'守岸人','e01'),mk(4,'守岸人','e01'),mk(5,'守岸人','e01'),mk(6,'守岸人','e01')];
+      var out={};
+      try{
+        chain('千咲',3); var a=runSimulation(axis);
+        chain('千咲',4); var b=runSimulation(axis);
+        function get(run,t){return run.hits.filter(function(h){return h.sid==='e01'&&h.t===t;})[0];}
+        var a6=get(a,6).detail.dmgVal, b6=get(b,6).detail.dmgVal;
+        var v0=Engine.Damage.hit('守岸人','e01',[],1000,null,1,0,{targetState:{}}).dmgVal;
+        var v3=Engine.Damage.hit('守岸人','e01',[],1000,null,1,0,{targetState:{'虚湮效应':{stacks:3,until:99}}}).dmgVal;
+        out={ ratio:b6/a6, defGain:v3/v0 };
+      } finally { chain('千咲',0); }
+      return JSON.stringify(out);
+    })()`));
+    c54 = o.ratio > 1.02 && o.defGain > 1.03;
+    n54 = "千咲3→4链 t6 ×" + o.ratio.toFixed(4) + "｜虚湮3层防御区 ×" + o.defGain.toFixed(4);
+  } catch (e) { n54 = String(e.message); }
+  add("C54", "千咲4链（虚无绞痕→虚湮1s）", c54, n54);
+  // C55 釉瑚2链：对偶 70% 额外生效一次 → 140%
+  let c55 = false, n55 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('釉瑚');
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function chain(n){var c=ECHO_CONFIG['釉瑚']=ECHO_CONFIG['釉瑚']||{};c.chain=n;}
+      var axis=[mk(1,'釉瑚','e02'),mk(2,'釉瑚','e03'),mk(3,'釉瑚','e04'),mk(4,'釉瑚','e03'),mk(5,'釉瑚','e11')];
+      var out={};
+      try{
+        chain(0); var a=runSimulation(axis);
+        chain(2); var b=runSimulation(axis);
+        var a11=a.hits.filter(function(h){return h.sid==='e11';})[0];
+        var b11=b.hits.filter(function(h){return h.sid==='e11';})[0];
+        out={ a:a11.detail.dmgVal, b:b11.detail.dmgVal, ratio:b11.detail.dmgVal/a11.detail.dmgVal };
+      } finally { chain(0); }
+      return JSON.stringify(out);
+    })()`));
+    c55 = Math.abs(o.ratio - 1.4117647) < 0.01;
+    n55 = "对偶 70%→140%，诗中物伤害 ×" + o.ratio.toFixed(4);
+  } catch (e) { n55 = String(e.message); }
+  add("C55", "釉瑚2链（对偶额外生效一次）", c55, n55);
+  // C56 护盾 → 套装：荣斗铸锋（atk/cdm 5层）/冥途夜行（crit 4层+热熔）
+  let c56 = false, n56 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['渊武','夏空'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      var cy=ECHO_CONFIG['渊武']=ECHO_CONFIG['渊武']||{}, cx=ECHO_CONFIG['夏空']=ECHO_CONFIG['夏空']||{};
+      var oy=cy.set, ox=cx.set, out={};
+      try{
+        cy.set='rdzfzg';
+        var a=runSimulation([mk(1,'渊武','r1'),mk(2,'渊武','r1'),mk(3,'渊武','r1'),mk(4,'渊武','r1'),mk(5,'渊武','r1'),mk(6,'渊武','a1')]);
+        out.rd=(a.buffs||[]).filter(function(b){return b.id.indexOf('set_rd_')===0;}).map(function(b){return {id:b.id,v:b.value};});
+        cx.set='mtyxzd';
+        var b=runSimulation([mk(1,'夏空','r01'),mk(2,'夏空','r01'),mk(3,'夏空','r01'),mk(4,'夏空','r01'),mk(5,'夏空','a1')]);
+        out.mt=(b.buffs||[]).filter(function(b){return b.id.indexOf('set_mt_')===0;}).map(function(b){return {id:b.id,v:b.value};});
+        out.yShield=!!(skillDef('渊武','r1').shield);
+        out.xShield=!!(skillDef('夏空','r01').shield);
+      } finally { cy.set=oy; cx.set=ox; }
+      return JSON.stringify(out);
+    })()`));
+    const rd = Object.fromEntries((o.rd || []).map(x => [x.id, x.v]));
+    const mt = Object.fromEntries((o.mt || []).map(x => [x.id, x.v]));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c56 = o.yShield && o.xShield
+          && near(rd['set_rd_渊武'], 0.30) && near(rd['set_rd_cdm_渊武'], 0.20)
+          && near(mt['set_mt_夏空'], 0.20) && near(mt['set_mt_elem_夏空'], 0.15);
+    n56 = "渊武护盾→荣斗 atk " + rd['set_rd_渊武'] + "/cdm " + rd['set_rd_cdm_渊武']
+        + "｜夏空护盾→冥途 crit " + mt['set_mt_夏空'] + "+热熔 " + mt['set_mt_elem_夏空'];
+  } catch (e) { n56 = String(e.message); }
+  add("C56", "护盾→套装（荣斗/冥途）", c56, n56);
+  // C57 治疗事件 → 隐世回光/星构寻辉套装
+  let c57 = false, n57 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('釉瑚');
+      var cfg=ECHO_CONFIG['釉瑚']=ECHO_CONFIG['釉瑚']||{};
+      var old=cfg.set, out={};
+      try{
+        cfg.set='yinshi';
+        var a=runSimulation([{t:1,chr:'釉瑚',skill:'e11',mult:null,times:1,res:0,note:''}]);
+        out.yin=(a.buffs||[]).filter(function(b){return b.id.indexOf('set_yin_')===0;}).map(function(b){return b.value;})[0];
+        cfg.set='xgxhz';
+        var b=runSimulation([{t:1,chr:'釉瑚',skill:'e11',mult:null,times:1,res:0,note:''}]);
+        out.xg=(b.buffs||[]).filter(function(b){return b.id.indexOf('set_xg_')===0;}).map(function(b){return b.value;})[0];
+        out.heal=!!skillDef('釉瑚','e11').heal;
+      } finally { cfg.set=old; }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c57 = o.heal && near(o.yin, 0.15) && near(o.xg, 0.02);
+    n57 = "釉瑚 e11 治疗 → 隐世 atk " + o.yin + " ｜ 星构 atk " + o.xg;
+  } catch (e) { n57 = String(e.message); }
+  add("C57", "治疗→套装（隐世/星构）", c57, n57);
+  // C58 守岸人/白芷治疗事件 → 隐世/星构（当前方案实际收益）
+  let c58 = false, n58 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['守岸人','白芷'].forEach(ensureChar);
+      var cs=ECHO_CONFIG['守岸人']=ECHO_CONFIG['守岸人']||{}, cb=ECHO_CONFIG['白芷']=ECHO_CONFIG['白芷']||{};
+      var os=cs.set, ob=cb.set, out={};
+      try{
+        cs.set='yinshi';
+        var a=runSimulation([{t:1,chr:'守岸人',skill:'e01',mult:null,times:1,res:0,note:''}]);
+        out.sYin=(a.buffs||[]).filter(function(b){return b.id.indexOf('set_yin_')===0;})[0];
+        cs.set='xgxhz';
+        var b=runSimulation([{t:1,chr:'守岸人',skill:'e01',mult:null,times:1,res:0,note:''}]);
+        out.sXg=(b.buffs||[]).filter(function(b){return b.id.indexOf('set_xg_')===0;})[0];
+        cb.set='yinshi';
+        var c=runSimulation([{t:1,chr:'白芷',skill:'e1',mult:null,times:1,res:0,note:''}]);
+        out.bYin=(c.buffs||[]).filter(function(x){return x.id.indexOf('set_yin_')===0;})[0];
+        out.healS=!!skillDef('守岸人','e01').heal;
+        out.healB=!!skillDef('白芷','e1').heal;
+      } finally { cs.set=os; cb.set=ob; }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c58 = o.healS && o.healB
+          && near(o.sYin && o.sYin.value, 0.15) && near(o.sXg && o.sXg.value, 0.02)
+          && near(o.bYin && o.bYin.value, 0.15);
+    n58 = "守岸人 e01 治疗→隐世 " + (o.sYin && o.sYin.value) + " / 星构 " + (o.sXg && o.sXg.value)
+        + "｜白芷 e1→隐世 " + (o.bYin && o.bYin.value);
+  } catch (e) { n58 = String(e.message); }
+  add("C58", "守岸人/白芷治疗→套装", c58, n58);
+  // C59 渊武3链：雷之楔协同基于20%防御额外提升基础伤害
+  let c59 = false, n59 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('渊武');
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function chain(n){var c=ECHO_CONFIG['渊武']=ECHO_CONFIG['渊武']||{};c.chain=n;}
+      var out={};
+      try{
+        chain(0); var a=runSimulation([mk(1,'渊武','e11')]);
+        chain(3); var b=runSimulation([mk(1,'渊武','e11')]);
+        var a0=a.hits.filter(function(h){return h.sid==='e11';})[0];
+        var b0=b.hits.filter(function(h){return h.sid==='e11';})[0];
+        out.m0=a0.detail.mult; out.m3=b0.detail.mult;
+        out.ratio=b0.detail.dmgVal/a0.detail.dmgVal;
+        out.def=(CHARS['渊武']||{}).def;
+        out.buff=(b.buffs||[]).filter(function(x){return x.id==='wy_c3_def';})[0];
+      } finally { chain(0); }
+      return JSON.stringify(out);
+    })()`));
+    c59 = o.ratio > 1.02 && o.buff && Math.abs(o.buff.value - 0.20) < 1e-6;
+    n59 = "渊武 e11 倍率 " + o.m0 + "→" + o.m3 + "（伤害×" + o.ratio.toFixed(3) + "，防御 " + o.def + "）";
+  } catch (e) { n59 = String(e.message); }
+  add("C59", "渊武3链（20%防御加算）", c59, n59);
+  // C60 布兰特 a11 护盾事件 → 荣斗套装（只建模存在，不猜护盾量）
+  let c60 = false, n60 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('布兰特');
+      var cfg=ECHO_CONFIG['布兰特']=ECHO_CONFIG['布兰特']||{};
+      var old=cfg.set, out={};
+      try{
+        cfg.set='rdzfzg';
+        var a=runSimulation([{t:1,chr:'布兰特',skill:'a11',mult:null,times:1,res:0,note:''}]);
+        out.buff=(a.buffs||[]).filter(function(b){return b.id==='set_rd_布兰特';})[0];
+        out.shield=!!skillDef('布兰特','a11').shield;
+      } finally { cfg.set=old; }
+      return JSON.stringify(out);
+    })()`));
+    c60 = o.shield && o.buff && Math.abs(o.buff.value - 0.06) < 1e-6;
+    n60 = "布兰特 a11 护盾事件 → 荣斗 atk " + (o.buff && o.buff.value);
+  } catch (e) { n60 = String(e.message); }
+  add("C60", "布兰特护盾→荣斗套装", c60, n60);
+  // C61 鉴心/桃祈护盾事件 → 荣斗套装
+  let c61 = false, n61 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['鉴心','桃祈'].forEach(ensureChar);
+      var cj=ECHO_CONFIG['鉴心']=ECHO_CONFIG['鉴心']||{}, ct=ECHO_CONFIG['桃祈']=ECHO_CONFIG['桃祈']||{};
+      var oj=cj.set, ot=ct.set, out={};
+      try{
+        cj.set='rdzfzg';
+        var a=runSimulation([{t:1,chr:'鉴心',skill:'e31',mult:null,times:1,res:0,note:''}]);
+        out.j=(a.buffs||[]).filter(function(b){return b.id==='set_rd_鉴心';})[0];
+        ct.set='rdzfzg';
+        var b=runSimulation([{t:1,chr:'桃祈',skill:'a21',mult:null,times:1,res:0,note:''}]);
+        out.t=(b.buffs||[]).filter(function(b){return b.id==='set_rd_桃祈';})[0];
+        out.jShield=!!skillDef('鉴心','e31').shield;
+        out.tShield=!!skillDef('桃祈','a21').shield;
+      } finally { cj.set=oj; ct.set=ot; }
+      return JSON.stringify(out);
+    })()`));
+    c61 = o.jShield && o.tShield && o.j && o.t
+          && Math.abs(o.j.value - 0.06) < 1e-6 && Math.abs(o.t.value - 0.06) < 1e-6;
+    n61 = "鉴心 e31 护盾→荣斗 " + (o.j && o.j.value) + "｜桃祈 a21 护盾→荣斗 " + (o.t && o.t.value);
+  } catch (e) { n61 = String(e.message); }
+  add("C61", "鉴心/桃祈护盾→荣斗", c61, n61);
+  // C62 抗打断状态：心 r01 45s / 鉴心 e31 15s
+  let c62 = false, n62 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['心','鉴心'].forEach(ensureChar);
+      var a=runSimulation([{t:1,chr:'心',skill:'r01',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:2,chr:'鉴心',skill:'e31',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({
+        jData:!!(skillDef('心','r01').utility && skillDef('心','r01').utility.interrupt),
+        xData:!!(skillDef('鉴心','e31').utility && skillDef('鉴心','e31').utility.interrupt),
+        jUntil:a.utility && a.utility.interruptUntil,
+        xUntil:b.utility && b.utility.interruptUntil
+      });
+    })()`));
+    c62 = o.jData && o.xData && o.jUntil === 46 && o.xUntil === 17;
+    n62 = "心 r01 抗打断到 " + o.jUntil + "s｜鉴心 e31 到 " + o.xUntil + "s";
+  } catch (e) { n62 = String(e.message); }
+  add("C62", "抗打断状态（心/鉴心）", c62, n62);
+  // C63 协奏能量回复（数据 energy.concerto）
+  let c63 = false, n63 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('漂泊者-气动');
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      var a=runSimulation([mk(1,'漂泊者-气动','a1')]);
+      var b=runSimulation([mk(1,'漂泊者-气动','a1'),mk(2,'漂泊者-气动','a1')]);
+      return JSON.stringify({
+        data:!!(skillDef('漂泊者-气动','a1').energy && skillDef('漂泊者-气动','a1').energy.concerto),
+        one:a.energy && a.energy['漂泊者-气动'],
+        two:b.energy && b.energy['漂泊者-气动']
+      });
+    })()`));
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c63 = o.data && near(o.one, 2.41) && near(o.two, 4.82);
+    n63 = "漂泊者-气动 a1 协奏 +" + o.one + "，两次 +" + o.two;
+  } catch (e) { n63 = String(e.message); }
+  add("C63", "协奏能量回复（energy.concerto）", c63, n63);
+  // C64 奥古斯塔被动护盾（造成伤害→2.5%生命+350，0.5s ICD）→ 荣斗套装
+  let c64 = false, n64 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('奥古斯塔');
+      var cfg=ECHO_CONFIG['奥古斯塔']=ECHO_CONFIG['奥古斯塔']||{};
+      var old=cfg.set, out={};
+      try{
+        cfg.set='rdzfzg';
+        var a=runSimulation([{t:1,chr:'奥古斯塔',skill:'a1',mult:null,times:1,res:0,note:''},
+                             {t:2,chr:'奥古斯塔',skill:'a1',mult:null,times:1,res:0,note:''}]);
+        out.buff=(a.buffs||[]).filter(function(b){return b.id==='set_rd_奥古斯塔';})[0];
+        out.passive=!!(CHARS['奥古斯塔'] && CHARS['奥古斯塔'].shieldOnHit);
+      } finally { cfg.set=old; }
+      return JSON.stringify(out);
+    })()`));
+    c64 = o.passive && o.buff && Math.abs(o.buff.value - 0.12) < 1e-6;
+    n64 = "奥古斯塔 2 次命中 → 荣斗 " + (o.buff && o.buff.value) + "（2层）";
+  } catch (e) { n64 = String(e.message); }
+  add("C64", "奥古斯塔被动护盾→荣斗", c64, n64);
+  // C65 锁暝 r01 获得同奏 → 心 变2 响应同奏
+  let c65 = false, n65 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['锁暝','心'].forEach(ensureChar);
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'心',skill:'变2',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({ fired:a.duet&&a.duet.fired, responded:a.duet&&a.duet.responded,
+        stacks:a.duet&&a.duet.stacks, hold:a.duet&&a.duet.hold });
+    })()`));
+    c65 = o.fired === 1 && o.responded === 1 && o.stacks === 1 && Array.isArray(o.hold) && o.hold.length === 0;
+    n65 = "锁暝 r01→同奏，心变2 响应：fired " + o.fired + " / responded " + o.responded + " / stacks " + o.stacks;
+  } catch (e) { n65 = String(e.message); }
+  add("C65", "锁暝r01同奏→心响应", c65, n65);
+  // C66 景燃画地：变1/e01/e21 后 15s 内造成伤害→生命1.6%+700护盾
+  let c66 = false, n66 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');
+      var cfg=ECHO_CONFIG['景燃']=ECHO_CONFIG['景燃']||{};
+      var old=cfg.set, out={};
+      try{
+        cfg.set='rdzfzg';
+        var a=runSimulation([{t:1,chr:'景燃',skill:'e01',mult:null,times:1,res:0,note:''},
+                             {t:2,chr:'景燃',skill:'a1',mult:null,times:1,res:0,note:''}]);
+        out.buff=(a.buffs||[]).filter(function(b){return b.id==='set_rd_景燃';})[0];
+        out.passive=!!(CHARS['景燃'] && CHARS['景燃'].shieldOnHit);
+      } finally { cfg.set=old; }
+      return JSON.stringify(out);
+    })()`));
+    c66 = o.passive && o.buff && o.buff.value > 0.05;
+    n66 = "景燃 e01→a1 画地护盾 → 荣斗 " + (o.buff && o.buff.value);
+  } catch (e) { n66 = String(e.message); }
+  add("C66", "景燃画地护盾→荣斗", c66, n66);
+  // C67 卜灵/白芷延奏治疗 → 隐世回光
+  let c67 = false, n67 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卜灵','白芷'].forEach(ensureChar);
+      var cb=ECHO_CONFIG['卜灵']=ECHO_CONFIG['卜灵']||{}, cz=ECHO_CONFIG['白芷']=ECHO_CONFIG['白芷']||{};
+      var ob=cb.set, oz=cz.set, out={};
+      try{
+        cb.set='yinshi';
+        var a=runSimulation([{t:1,chr:'卜灵',skill:'延1',mult:null,times:1,res:0,note:''}]);
+        out.b=(a.buffs||[]).filter(function(x){return x.id==='set_yin_atk_卜灵';})[0];
+        cz.set='yinshi';
+        var b=runSimulation([{t:1,chr:'白芷',skill:'延1',mult:null,times:1,res:0,note:''}]);
+        out.z=(b.buffs||[]).filter(function(x){return x.id==='set_yin_atk_白芷';})[0];
+        out.bHeal=!!skillDef('卜灵','延1').heal;
+        out.zHeal=!!skillDef('白芷','延1').heal;
+      } finally { cb.set=ob; cz.set=oz; }
+      return JSON.stringify(out);
+    })()`));
+    c67 = o.bHeal && o.zHeal && o.b && o.z
+          && Math.abs(o.b.value - 0.15) < 1e-6 && Math.abs(o.z.value - 0.15) < 1e-6;
+    n67 = "卜灵延1→隐世 " + (o.b && o.b.value) + "｜白芷延1→隐世 " + (o.z && o.z.value);
+  } catch (e) { n67 = String(e.message); }
+  add("C67", "卜灵/白芷延奏治疗→隐世", c67, n67);
+  // C68 丹瑾4链：资源列=彤华，≥60 时缭乱/纷落暴击+15%
+  let c68 = false, n68 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丹瑾');
+      var cfg=ECHO_CONFIG['丹瑾']=ECHO_CONFIG['丹瑾']||{};
+      var old=cfg.chain;
+      function run(chain,res){
+        cfg.chain=chain;
+        var a=runSimulation([{t:1,chr:'丹瑾',skill:'z11',mult:null,times:1,res:res,note:''}]);
+        var h=a.hits.filter(function(x){return x.sid==='z11';})[0];
+        return h.detail.dmgVal;
+      }
+      var out={};
+      try{
+        out.c0r60=run(0,60); out.c4r0=run(4,0); out.c4r60=run(4,60);
+      } finally { cfg.chain=old; }
+      return JSON.stringify(out);
+    })()`));
+    const upChain = o.c4r60 / o.c0r60;
+    const upRes = o.c4r60 / o.c4r0;
+    c68 = upChain > 1.1 && upRes > 1.1;
+    n68 = "丹瑾 z11：4链/0链 ×" + upChain.toFixed(3) + "；彤华60/0 ×" + upRes.toFixed(3);
+  } catch (e) { n68 = String(e.message); }
+  add("C68", "丹瑾4链（彤华≥60暴击+15%）", c68, n68);
+  // C69 心：变奏应世相 → 下一次转相获得同奏 → 锁暝响应
+  let c69 = false, n69 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['心','锁暝'].forEach(ensureChar);
+      var a=runSimulation([{t:1,chr:'心',skill:'变2',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'心',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'锁暝',skill:'变1',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({fired:a.duet&&a.duet.fired,responded:a.duet&&a.duet.responded,
+        stacks:a.duet&&a.duet.stacks,hold:a.duet&&a.duet.hold});
+    })()`));
+    c69 = o.fired === 1 && o.responded === 1 && o.stacks === 1 && o.hold && o.hold.length === 0;
+    n69 = "心 变2→r01 获同奏，锁暝 变1 响应：fired " + o.fired + " / responded " + o.responded + " / stacks " + o.stacks;
+  } catch (e) { n69 = String(e.message); }
+  add("C69", "心延迟同奏→锁暝响应", c69, n69);
+  // C70 心资源：变奏应世相 +60 应世心；变奏照世相 +300 照世心
+  let c70 = false, n70 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var a=runSimulation([{t:1,chr:'心',skill:'变2',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:1,chr:'心',skill:'变5',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({ ying:a.xin&&a.xin.ying, zhao:b.xin&&b.xin.zhao });
+    })()`));
+    c70 = o.ying === 60 && o.zhao === 300;
+    n70 = "心 变2 → 应世心 " + o.ying + "；变5 → 照世心 " + o.zhao;
+  } catch (e) { n70 = String(e.message); }
+  add("C70", "心资源（应世心/照世心）", c70, n70);
+  // C71 锁暝妄执：共鸣解放/变奏 +200（上限800）
+  let c71 = false, n71 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'锁暝',skill:'变1',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({ wangzhi:a.suo&&a.suo.wangzhi });
+    })()`));
+    c71 = o.wangzhi === 400;
+    n71 = "锁暝 r01 + 变1 → 妄执 " + o.wangzhi;
+  } catch (e) { n71 = String(e.message); }
+  add("C71", "锁暝妄执（r01/变奏+200）", c71, n71);
+  // C72 莫宁：对观测标记目标处决 → 干涉标记 + 全队暴伤（按共鸣效率）
+  let c72 = false, n72 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var cfg=ECHO_CONFIG['莫宁']=ECHO_CONFIG['莫宁']||{};
+      var old=cfg.er, out={};
+      try{
+        cfg.er=20;   // ER 120%
+        var a=runSimulation([{t:1,chr:'莫宁',skill:'谐1',mult:null,times:1,res:0,note:''}],
+          { targetState:{ '观测标记':{stacks:1,until:999} }, hgV:100 });
+        out.interfere=a.mo && a.mo.interfere;
+        out.buff=(a.buffs||[]).filter(function(b){return b.id==='mo_interfere_cdm';})[0];
+      } finally { cfg.er=old; }
+      return JSON.stringify(out);
+    })()`));
+    c72 = o.interfere === true && o.buff && Math.abs(o.buff.value - 0.04) < 1e-6;
+    n72 = "莫宁 ER120% → 干涉标记暴伤 +" + (o.buff && o.buff.value);
+  } catch (e) { n72 = String(e.message); }
+  add("C72", "莫宁干涉标记→全队暴伤", c72, n72);
+  // C73 清宵心识锁定：每层 +2%，前7层每层额外+5%
+  let c73 = false, n73 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      var axis=[{t:1,chr:'清宵',skill:'z01',mult:null,times:1,res:0,note:''}];
+      var a=runSimulation(axis);
+      var b=runSimulation(axis,{ targetState:{ '心识锁定':{stacks:5,until:999} } });
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='z01';})[0];return h?h.detail.dmgVal:0;}
+      return JSON.stringify({ d0:dmg(a), d5:dmg(b) });
+    })()`));
+    const ratio = o.d5 / o.d0;
+    c73 = ratio > 1.3;
+    n73 = "清宵 z01 心识5层 → ×" + ratio.toFixed(3);
+  } catch (e) { n73 = String(e.message); }
+  add("C73", "清宵心识锁定（每层+2%/前7层+5%）", c73, n73);
+  // C74 清宵琴心/剑韵：行罚+45、金声玉振再+30；改韵易调+30
+  let c74 = false, n74 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      var a=runSimulation([{t:1,chr:'清宵',skill:'e01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'清宵',skill:'变1',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'清宵',skill:'e01',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify(a.qing||{});
+    })()`));
+    c74 = o.qin === 100 && o.jian === 30;
+    n74 = "清宵 e01→变1→e01：琴心 " + o.qin + "（上限100）/ 剑韵 " + o.jian;
+  } catch (e) { n74 = String(e.message); }
+  add("C74", "清宵琴心/剑韵", c74, n74);
+  // C75 锁暝自身同奏增益上限 1 层（重复获得刷新持续时间）
+  let c75 = false, n75 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var d=duetInit();
+      duetOnSwitch(d,'心','锁暝',1,[],2);
+      duetOnSwitch(d,'心','锁暝',2,[],2);
+      return JSON.stringify({stacks:d.stacks,suoGiven:d.suoGiven,until:d.until,responded:d.responded});
+    })()`));
+    c75 = o.stacks === 1 && o.suoGiven === 1 && o.until === 32 && o.responded === 2;
+    n75 = "锁暝两次响应：层数 " + o.stacks + "（上限1）/ 刷新到 " + o.until + "s";
+  } catch (e) { n75 = String(e.message); }
+  add("C75", "锁暝同奏增益自身上限1层", c75, n75);
+  // C76 陆·赫斯黄金的裁量：日髓能流满300 → 斩杀日冕倍率 +110%
+  let c76 = false, n76 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var mk=function(res){return {t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:res,note:''};};
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='e31';})[0];return h?h.detail.dmgVal:0;}
+      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d300:dmg(runSimulation([mk(300)])) });
+    })()`));
+    const ratio = o.d300 / o.d0;
+    c76 = ratio > 1.5;
+    n76 = "陆·赫斯 e31 日髓300/0 → ×" + ratio.toFixed(3);
+  } catch (e) { n76 = String(e.message); }
+  add("C76", "陆·赫斯黄金的裁量（+110%）", c76, n76);
+  // C77 达妮娅放逐第2段：每枚黯核 +150% 倍率
+  let c77 = false, n77 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var mk=function(res){return {t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:res,note:''};};
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return h?h.detail.dmgVal:0;}
+      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d3:dmg(runSimulation([mk(3)])) });
+    })()`));
+    const ratio = o.d3 / o.d0;
+    c77 = ratio > 4;
+    n77 = "达妮娅 r02 黯核3/0 → ×" + ratio.toFixed(3);
+  } catch (e) { n77 = String(e.message); }
+  add("C77", "达妮娅放逐第2段（黯核+150%/枚）", c77, n77);
+  // C78 达妮娅蚀域：r31 后每4s一次r11，共7次
+  let c78 = false, n78 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,note:''}]);
+      var ts=a.hits.filter(function(h){return h.sid==='r11';}).map(function(h){return h.t;});
+      return JSON.stringify({n:ts.length,ts:ts});
+    })()`));
+    c78 = o.n === 7 && o.ts[0] === 5 && o.ts[6] === 29;
+    n78 = "达妮娅 r31 → 蚀域 " + o.n + " 次（" + o.ts.join(",") + "）";
+  } catch (e) { n78 = String(e.message); }
+  add("C78", "达妮娅蚀域（30s/每4s）", c78, n78);
+  // C79 达妮娅 r21 → 熵变强化·幻灭之形：攻击+30%/12s
+  let c79 = false, n79 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r21',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({ buff:(a.buffs||[]).filter(function(b){return b.id==='dania_entropy_atk';})[0] });
+    })()`));
+    c79 = o.buff && Math.abs(o.buff.value - 0.30) < 1e-6 && o.buff.end === 13;
+    n79 = "达妮娅 r21 → 攻击 +" + (o.buff && o.buff.value) + "（到 " + (o.buff && o.buff.end) + "s）";
+  } catch (e) { n79 = String(e.message); }
+  add("C79", "达妮娅熵变强化·幻灭之形", c79, n79);
+  // C80 达妮娅虚质粒子：幻灭普攻 +50% 倍率
+  let c80 = false, n80 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var mk=function(res){return {t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:res,note:''};};
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
+      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d1:dmg(runSimulation([mk(1)])) });
+    })()`));
+    const ratio = o.d1 / o.d0;
+    c80 = ratio > 1.45;
+    n80 = "达妮娅 a11 虚质1/0 → ×" + ratio.toFixed(3);
+  } catch (e) { n80 = String(e.message); }
+  add("C80", "达妮娅虚质粒子普攻+50%", c80, n80);
+  // C81 达妮娅黯核：熵变期间每12s+1（上限3），r02消耗全部
+  let c81 = false, n81 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r21',mult:null,times:1,res:0,note:''},
+                           {t:13,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''},
+                           {t:14,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a),cores:a.dania&&a.dania.cores});
+    })()`));
+    const ratio = o.d / o.base;
+    c81 = ratio > 2 && o.cores === 0;
+    n81 = "达妮娅 r21→12s→r02：黯核1枚 → ×" + ratio.toFixed(3) + "，消耗后 cores " + o.cores;
+  } catch (e) { n81 = String(e.message); }
+  add("C81", "达妮娅黯核（12s/枚，上限3）", c81, n81);
+  // C82 爱弥斯同步率：二段蓄力 +100，光翼共奏消耗100
+  let c82 = false, n82 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var a=runSimulation([{t:1,chr:'爱弥斯',skill:'z02',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:1,chr:'爱弥斯',skill:'z02',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'爱弥斯',skill:'e11',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({afterCharge:a.aimSync,afterWing:b.aimSync});
+    })()`));
+    c82 = o.afterCharge === 100 && o.afterWing === 0;
+    n82 = "爱弥斯 z02 → 同步率 " + o.afterCharge + "；e11 → " + o.afterWing;
+  } catch (e) { n82 = String(e.message); }
+  add("C82", "爱弥斯同步率（+100/消耗100）", c82, n82);
+  // C83 陆·赫斯：判决大地裂响落地 → 日髓阵列 a21 引爆
+  let c83 = false, n83 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'空11',mult:null,times:1,res:0,note:''}]);
+      var h=a.hits.filter(function(x){return x.sid==='a21';});
+      return JSON.stringify({n:h.length,t:h[0]&&h[0].t});
+    })()`));
+    c83 = o.n === 1 && o.t === 1.01;
+    n83 = "陆·赫斯 空11 → 日髓阵列 " + o.n + " 次（" + o.t + "s）";
+  } catch (e) { n83 = String(e.message); }
+  add("C83", "陆·赫斯日髓阵列引爆", c83, n83);
+  // C84 爱弥斯即刻响应：重击二段蓄力暴伤 +300%
+  let c84 = false, n84 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var mk=function(res){return {t:1,chr:'爱弥斯',skill:'z02',mult:null,times:1,res:res,note:''};};
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='z02';})[0];return h?h.detail.dmgVal:0;}
+      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d1:dmg(runSimulation([mk(1)])) });
+    })()`));
+    const ratio = o.d1 / o.d0;
+    c84 = ratio > 1.1;
+    n84 = "爱弥斯 z02 即刻响应/无 → ×" + ratio.toFixed(3);
+  } catch (e) { n84 = String(e.message); }
+  add("C84", "爱弥斯即刻响应（重击暴伤+300%）", c84, n84);
+  // C85 清宵：天钧荡煞解锁前，昙体普攻/闪避反击 +100% 倍率
+  let c85 = false, n85 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
+      var before=runSimulation([{t:1,chr:'清宵',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      var after=runSimulation([{t:1,chr:'清宵',skill:'z11',mult:null,times:1,res:0,note:''},
+                               {t:2,chr:'清宵',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({before:dmg(before),after:dmg(after)});
+    })()`));
+    const ratio = o.before / o.after;
+    c85 = ratio > 1.8;
+    n85 = "清宵 a11 解锁前/后 → ×" + ratio.toFixed(3);
+  } catch (e) { n85 = String(e.message); }
+  add("C85", "清宵天钧前普攻+100%", c85, n85);
+  // C86 陆·赫斯终局之释义：每层使共鸣解放r1 +25%
+  let c86 = false, n86 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r1';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'陆·赫斯',skill:'r1',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'陆·赫斯',skill:'r1',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a),layers:a.lu&&a.lu.layers});
+    })()`));
+    const ratio = o.d / o.base;
+    c86 = ratio > 1.2 && o.layers === 0;
+    n86 = "陆·赫斯 e31→r1：1层 → r1 ×" + ratio.toFixed(3) + "，消耗后 layers " + o.layers;
+  } catch (e) { n86 = String(e.message); }
+  add("C86", "陆·赫斯终局之释义（+25%/层）", c86, n86);
+  // C87 陆·赫斯黄金裁量：曜后日髓阵列/空11 +110%
+  let c87 = false, n87 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a21';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:300,note:''},
+                           {t:2,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c87 = ratio > 2;
+    n87 = "陆·赫斯 e31(黄金)→a21 → ×" + ratio.toFixed(3);
+  } catch (e) { n87 = String(e.message); }
+  add("C87", "陆·赫斯黄金裁量日髓强化", c87, n87);
+  // C88 陆·赫斯6链：终局之释义每层额外+40%
+  let c88 = false, n88 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var cfg=ECHO_CONFIG['陆·赫斯']=ECHO_CONFIG['陆·赫斯']||{};
+      function dmg(chain){
+        cfg.chain=chain;
+        var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:0,note:''},
+                             {t:2,chr:'陆·赫斯',skill:'r1',mult:null,times:1,res:0,note:''}]);
+        var h=a.hits.filter(function(x){return x.sid==='r1';})[0];
+        return h?h.detail.dmgVal:0;
+      }
+      var out={c0:dmg(0),c6:dmg(6)}; cfg.chain=0; return JSON.stringify(out);
+    })()`));
+    const ratio = o.c6 / o.c0;
+    c88 = ratio > 1.25;
+    n88 = "陆·赫斯 e31→r1：6链/0链 → ×" + ratio.toFixed(3);
+  } catch (e) { n88 = String(e.message); }
+  add("C88", "陆·赫斯6链终局之释义+40%", c88, n88);
+  // C89 陆·赫斯黄金裁量：非黄金状态（日髓<300）e31 不应强化后续 a21
+  let c89 = false, n89 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a21';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c89 = Math.abs(ratio - 1) < 0.05;
+    n89 = "陆·赫斯 非黄金 e31→a21 → ×" + ratio.toFixed(3) + "（不应强化）";
+  } catch (e) { n89 = String(e.message); }
+  add("C89", "陆·赫斯非黄金不强化日髓", c89, n89);
+  // C90 陆·赫斯6链：对集谐干涉目标视为+2层
+  let c90 = false, n90 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var cfg=ECHO_CONFIG['陆·赫斯']=ECHO_CONFIG['陆·赫斯']||{};
+      var old=cfg.chain; cfg.chain=6;
+      function dmg(seed){
+        var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'r1',mult:null,times:1,res:0,note:''}], seed);
+        var h=a.hits.filter(function(x){return x.sid==='r1';})[0];
+        return h?h.detail.dmgVal:0;
+      }
+      var out={base:dmg(),withMark:dmg({targetState:{'集谐·干涉':{stacks:1,until:999}}})};
+      cfg.chain=old; return JSON.stringify(out);
+    })()`));
+    const ratio = o.withMark / o.base;
+    c90 = ratio > 1.01;
+    n90 = "陆·赫斯6链 对集谐干涉 → r1 ×" + ratio.toFixed(4);
+  } catch (e) { n90 = String(e.message); }
+  add("C90", "陆·赫斯6链集谐干涉+2层", c90, n90);
+  // C91 陆·赫斯日髓能流：变奏+100，满300进入黄金裁量
+  let c91 = false, n91 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a21';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'变1',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'陆·赫斯',skill:'变1',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'陆·赫斯',skill:'变1',mult:null,times:1,res:0,note:''},
+                           {t:4,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:0,note:''},
+                           {t:5,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a),energy:a.lu&&a.lu.energy});
+    })()`));
+    const ratio = o.d / o.base;
+    c91 = ratio > 2 && o.energy === 200;
+    n91 = "陆·赫斯 3变奏→e31→a21 → ×" + ratio.toFixed(3) + "，日髓 " + o.energy;
+  } catch (e) { n91 = String(e.message); }
+  add("C91", "陆·赫斯日髓能流（变奏+100）", c91, n91);
+  // C92 莫宁谐振场治疗 → 隐世回光
+  let c92 = false, n92 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var cfg=ECHO_CONFIG['莫宁']=ECHO_CONFIG['莫宁']||{};
+      var old=cfg.set;
+      try{
+        cfg.set='yinshi';
+        var a=runSimulation([{t:1,chr:'莫宁',skill:'r01',mult:null,times:1,res:0,note:''}]);
+        return JSON.stringify({buff:(a.buffs||[]).filter(function(b){return b.id==='set_yin_atk_莫宁';})[0],
+          heal:!!skillDef('莫宁','r01').heal});
+      } finally { cfg.set=old; }
+    })()`));
+    c92 = o.heal && o.buff && Math.abs(o.buff.value - 0.15) < 1e-6;
+    n92 = "莫宁 r01 治疗 → 隐世 atk " + (o.buff && o.buff.value);
+  } catch (e) { n92 = String(e.message); }
+  add("C92", "莫宁谐振场治疗→隐世", c92, n92);
+  // C93 达妮娅虚质粒子：幻灭普攻伤害类型转为共鸣解放
+  let c93 = false, n93 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      function types(res){
+        var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:res,note:''}]);
+        var h=a.hits.filter(function(x){return x.sid==='a11';})[0];
+        return h?h.detail.types:null;
+      }
+      return JSON.stringify({t0:types(0),t1:types(1)});
+    })()`));
+    c93 = Array.isArray(o.t0) && o.t0.indexOf("普攻") >= 0
+          && Array.isArray(o.t1) && o.t1.length === 1 && o.t1[0] === "共鸣解放";
+    n93 = "达妮娅 a11 虚质0 → " + o.t0 + "；虚质1 → " + o.t1;
+  } catch (e) { n93 = String(e.message); }
+  add("C93", "达妮娅虚质→共鸣解放类型", c93, n93);
+  // C94 锁暝念起/念深：e03 进念深，e04/刻心念回念起
+  let c94 = false, n94 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'e03',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:1,chr:'锁暝',skill:'e03',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'锁暝',skill:'e04',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({deep:a.suo&&a.suo.phase,back:b.suo&&b.suo.phase});
+    })()`));
+    c94 = o.deep === "念深" && o.back === "念起";
+    n94 = "锁暝 e03 → " + o.deep + "；e04 → " + o.back;
+  } catch (e) { n94 = String(e.message); }
+  add("C94", "锁暝念起/念深", c94, n94);
+  // C95 达妮娅虚质：伤害类型转共鸣解放，但施放类型仍为普攻
+  let c95 = false, n95 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:1,note:''}]);
+      var h=a.hits.filter(function(x){return x.sid==='a11';})[0];
+      return JSON.stringify({types:h&&h.detail.types,cast:h&&h.detail.castTypes});
+    })()`));
+    c95 = o.types && o.types[0] === "共鸣解放" && o.cast && o.cast.indexOf("普攻") >= 0;
+    n95 = "达妮娅 a11 虚质1：伤害 " + o.types + " / 施放 " + o.cast;
+  } catch (e) { n95 = String(e.message); }
+  add("C95", "达妮娅双类型保留普攻施放", c95, n95);
+  // C96 达妮娅共形能量：放逐第2段+40（上限100），终结消耗
+  let c96 = false, n96 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:4,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({full:a.dania&&a.dania.conformal,after:b.dania&&b.dania.conformal});
+    })()`));
+    c96 = o.full === 100 && o.after === 0;
+    n96 = "达妮娅 3×r02 → 共形 " + o.full + "；r31 → " + o.after;
+  } catch (e) { n96 = String(e.message); }
+  add("C96", "达妮娅共形能量（+40/上限100）", c96, n96);
+  // C97 达妮娅共形未满时 r31 不应消耗
+  let c97 = false, n97 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({c:a.dania&&a.dania.conformal});
+    })()`));
+    c97 = o.c === 80;
+    n97 = "达妮娅 2×r02→r31 → 共形 " + o.c + "（未满不消耗）";
+  } catch (e) { n97 = String(e.message); }
+  add("C97", "达妮娅共形未满不消耗", c97, n97);
+  // C98 清宵：重击·弦剑后下一次天钧荡煞 +100%
+  let c98 = false, n98 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='z11';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'清宵',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'清宵',skill:'z01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'清宵',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c98 = ratio > 1.9;
+    n98 = "清宵 z01→z11 / z11 → ×" + ratio.toFixed(3);
+  } catch (e) { n98 = String(e.message); }
+  add("C98", "清宵弦剑后强化天钧+100%", c98, n98);
+  // C99 清宵天心空明：弦剑（z01）对目标+3层心识锁定
+  let c99 = false, n99 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      var a=runSimulation([{t:1,chr:'清宵',skill:'z01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'清宵',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      var st=a.targetState&&a.targetState['心识锁定'];
+      return JSON.stringify({stacks:st&&st.stacks});
+    })()`));
+    c99 = o.stacks === 3;
+    n99 = "清宵 z01→z11：心识锁定 " + o.stacks + " 层";
+  } catch (e) { n99 = String(e.message); }
+  add("C99", "清宵弦剑+3层心识锁定", c99, n99);
+  // C100 人工前置：轴行 pre/flag 顶满资源，释放后按文本消耗
+  let c100 = false, n100 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅'); ensureChar('陆·赫斯'); ensureChar('清宵');
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,pre:100,flag:false,note:''}]);
+      var b=runSimulation([{t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      var c=runSimulation([{t:1,chr:'清宵',skill:'z11',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({
+        dania:a.dania&&a.dania.conformal,
+        luEnergy:b.lu&&b.lu.energy, luGolden:b.lu&&b.lu.golden,
+        qingXin:c.qing&&c.qing.xinjian,
+        manual:a.hits[0]&&a.hits[0].manual
+      });
+    })()`));
+    c100 = o.dania === 0 && o.luEnergy === 200 && o.luGolden === true
+           && o.qingXin === 0 && o.manual && o.manual.pre === 100;
+    n100 = "前置100 r31→共形" + o.dania + "；满足 e31→日髓" + o.luEnergy + "/黄金" + o.luGolden + "；z11→心剑意" + o.qingXin;
+  } catch (e) { n100 = String(e.message); }
+  add("C100", "人工前置/满足开关", c100, n100);
+  // C101 达妮娅 r02 前置黯核：手工填3枚 → 倍率提升，消耗后 cores 0
+  let c101 = false, n101 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:0,flag:false,note:''}]);
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:3,flag:false,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a),cores:a.dania&&a.dania.cores});
+    })()`));
+    const ratio = o.d / o.base;
+    c101 = ratio > 4 && o.cores === 0;
+    n101 = "达妮娅 r02 前置3黯核 → ×" + ratio.toFixed(3) + "，cores " + o.cores;
+  } catch (e) { n101 = String(e.message); }
+  add("C101", "达妮娅r02手动前置黯核", c101, n101);
+  // C102 赞妮 z13 手动前置焰光：释放消耗至多40
+  let c102 = false, n102 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      var a=runSimulation([{t:1,chr:'赞妮',skill:'z13',mult:null,times:1,res:0,pre:40,flag:false,note:''}]);
+      return JSON.stringify({spent:a.zf&&a.zf.spent,yan:a.zf&&a.zf.yan});
+    })()`));
+    c102 = o.spent === 40;
+    n102 = "赞妮 z13 前置40焰光 → 消耗 " + o.spent + "，剩余 " + o.yan;
+  } catch (e) { n102 = String(e.message); }
+  add("C102", "赞妮z13手动前置焰光", c102, n102);
+  // C103 满足开关：心的技能勾选满足 → 同奏至少1层
+  let c103 = false, n103 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var a=runSimulation([{t:1,chr:'心',skill:'r01',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({stacks:a.duet&&a.duet.stacks, responded:a.duet&&a.duet.responded});
+    })()`));
+    c103 = o.stacks >= 1;
+    n103 = "心 r01 勾选满足 → 同奏 " + o.stacks + " 层";
+  } catch (e) { n103 = String(e.message); }
+  add("C103", "满足开关→同奏生效", c103, n103);
+  // C104 轴表渲染：前置/满足列与手动状态可见
+  let c104 = false, n104 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      axisState=[{t:1,chr:'赞妮',skill:'z13',mult:null,times:1,res:0,pre:40,flag:true,note:''}];
+      renderAxisTable();
+      var el=document.getElementById('axisBody');
+      var html=el?String(el.innerHTML):'';
+      return JSON.stringify({hasPre:html.indexOf('前置')>=0,hasFlag:html.indexOf('满足')>=0,len:html.length});
+    })()`));
+    c104 = o.hasPre && o.hasFlag && o.len > 100;
+    n104 = "轴表渲染：前置列 " + o.hasPre + " / 满足列 " + o.hasFlag + " / 长度 " + o.len;
+  } catch (e) { n104 = String(e.message); }
+  add("C104", "轴表前置/满足列渲染", c104, n104);
+  // C105 爱弥斯终结：满足开关顶满同步率/共鸣率，r31 消耗清零
+  let c105 = false, n105 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var a=runSimulation([{t:1,chr:'爱弥斯',skill:'r31',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({sync:a.aimSync,reso:a.aimReso});
+    })()`));
+    c105 = o.sync === 0 && o.reso === 0;
+    n105 = "爱弥斯 r31 满足 → 同步率 " + o.sync + " / 共鸣率 " + o.reso;
+  } catch (e) { n105 = String(e.message); }
+  add("C105", "爱弥斯终结消耗同步/共鸣", c105, n105);
+  // C106 currentAxis 保留 pre/flag（UI → 引擎）
+  let c106 = false, n106 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      axisState=[{t:1,chr:'赞妮',skill:'z13',mult:null,times:1,res:0,pre:40,flag:true,note:'x'}];
+      var a=currentAxis()[0];
+      return JSON.stringify({pre:a.pre,flag:a.flag});
+    })()`));
+    c106 = o.pre === 40 && o.flag === true;
+    n106 = "currentAxis：pre " + o.pre + " / flag " + o.flag;
+  } catch (e) { n106 = String(e.message); }
+  add("C106", "currentAxis保留手动前置", c106, n106);
+  // C107 满足开关：爱弥斯 e01 视为同步率满并消耗100
+  let c107 = false, n107 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var a=runSimulation([{t:1,chr:'爱弥斯',skill:'e01',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({sync:a.aimSync});
+    })()`));
+    c107 = o.sync === 0;
+    n107 = "爱弥斯 e01 满足 → 同步率 " + o.sync;
+  } catch (e) { n107 = String(e.message); }
+  add("C107", "爱弥斯光翼满足消耗100", c107, n107);
+  // C108 满足开关：赞妮 z13 视为至少40焰光并消耗
+  let c108 = false, n108 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      var a=runSimulation([{t:1,chr:'赞妮',skill:'z13',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({spent:a.zf&&a.zf.spent});
+    })()`));
+    c108 = o.spent === 40;
+    n108 = "赞妮 z13 满足 → 消耗 " + o.spent + " 焰光";
+  } catch (e) { n108 = String(e.message); }
+  add("C108", "赞妮z13满足消耗40", c108, n108);
+  // C109 心：步红尘满足 → 应世心满100 → 释放后0
+  let c109 = false, n109 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var a=runSimulation([{t:1,chr:'心',skill:'z04',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({ying:a.xin&&a.xin.ying,zhao:a.xin&&a.xin.zhao});
+    })()`));
+    c109 = o.ying === 0;
+    n109 = "心 z04 满足 → 应世心 " + o.ying;
+  } catch (e) { n109 = String(e.message); }
+  add("C109", "心步红尘消耗应世心", c109, n109);
+  // C110 锁暝：满足→妄执800→锁妄念清空并进念深
+  let c110 = false, n110 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'e03',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      var b=runSimulation([{t:1,chr:'锁暝',skill:'e03',mult:null,times:1,res:0,pre:800,flag:false,note:''}]);
+      return JSON.stringify({w0:a.suo&&a.suo.wangzhi,w1:b.suo&&b.suo.wangzhi,phase:a.suo&&a.suo.phase});
+    })()`));
+    c110 = o.w0 === 0 && o.w1 === 0 && o.phase === "念深";
+    n110 = "锁暝 e03 满足/前置800 → 妄执 " + o.w0 + "/" + o.w1 + "，阶段 " + o.phase;
+  } catch (e) { n110 = String(e.message); }
+  add("C110", "锁暝妄执满→清空", c110, n110);
+  // C111 锁暝禁锁契主：e01 后12s内解伞形倍率/暴伤+100%
+  let c111 = false, n111 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a04';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:1,chr:'锁暝',skill:'a04',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'e01',mult:null,times:1,res:0,flag:true,note:''},
+                           {t:2,chr:'锁暝',skill:'a04',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c111 = ratio > 1.8;
+    n111 = "锁暝 e01→a04 / a04 → ×" + ratio.toFixed(3);
+  } catch (e) { n111 = String(e.message); }
+  add("C111", "锁暝禁锁契主+100%", c111, n111);
+  // C112 禁锁契主只持续12s：e01 后13s的a04不吃强化
+  let c112 = false, n112 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a04';})[0];return h?h.detail.dmgVal:0;}
+      var base=runSimulation([{t:14,chr:'锁暝',skill:'a04',mult:null,times:1,res:0,note:''}]);
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'e01',mult:null,times:1,res:0,flag:true,note:''},
+                           {t:14,chr:'锁暝',skill:'a04',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c112 = Math.abs(ratio - 1) < 0.05;
+    n112 = "锁暝 e01→13s→a04 / a04 → ×" + ratio.toFixed(3) + "（已过期）";
+  } catch (e) { n112 = String(e.message); }
+  add("C112", "禁锁契主12s过期", c112, n112);
+  // C113 锁暝协契：有同奏时施放延奏 → 协契30s
+  let c113 = false, n113 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'延1',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({xieqi:a.suo&&a.suo.xieqiUntil, stacks:a.duet&&a.duet.stacks});
+    })()`));
+    c113 = o.xieqi === 31;
+    n113 = "锁暝 延1 满足 → 协契到 " + o.xieqi + "s（同奏" + o.stacks + "层）";
+  } catch (e) { n113 = String(e.message); }
+  add("C113", "锁暝协契30s", c113, n113);
+  // C114 协契给下一位角色的导电增伤 buff
+  let c114 = false, n114 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝'); ensureChar('卡卡罗');
+      var a=runSimulation([{t:0.5,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:1,chr:'锁暝',skill:'延1',mult:null,times:1,res:0,flag:true,note:''},
+                           {t:2,chr:'卡卡罗',skill:'a1',mult:null,times:1,res:0,note:''}]);
+      var b=(a.buffs||[]).filter(function(x){return x.id==='suo_xieqi_elem';})[0];
+      return JSON.stringify({v:b&&b.value,end:b&&b.end,next:b&&b.forChr});
+    })()`));
+    c114 = o.v === 0.5 && o.end === 9 && o.next && o.next[0] === "卡卡罗";
+    n114 = "协契导电 buff " + o.v + "，至 " + o.end + "s，目标 " + o.next;
+  } catch (e) { n114 = String(e.message); }
+  add("C114", "协契导电增伤buff", c114, n114);
+  // C115 心：万阙连衡进入统御众机，临寰宇结束
+  let c115 = false, n115 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var a=runSimulation([{t:1,chr:'心',skill:'e03',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:1,chr:'心',skill:'e03',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'心',skill:'z06',mult:null,times:1,res:0,note:''}]);
+      return JSON.stringify({on:a.xin&&a.xin.tongyu,off:b.xin&&b.xin.tongyu});
+    })()`));
+    c115 = o.on === true && o.off === false;
+    n115 = "心 e03→统御 " + o.on + "；z06→统御 " + o.off;
+  } catch (e) { n115 = String(e.message); }
+  add("C115", "心统御众机状态", c115, n115);
+  // C116 心步红尘「前置」路径：填60应世心同样清零
+  let c116 = false, n116 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var a=runSimulation([{t:1,chr:'心',skill:'z04',mult:null,times:1,res:0,pre:60,flag:false,note:''}]);
+      return JSON.stringify({ying:a.xin&&a.xin.ying});
+    })()`));
+    c116 = o.ying === 0;
+    n116 = "心 z04 前置60 → 应世心 " + o.ying;
+  } catch (e) { n116 = String(e.message); }
+  add("C116", "心步红尘前置路径", c116, n116);
+  // C117 达妮娅 a11 用「前置」填虚质粒子也能触发+50%/类型转换
+  let c117 = false, n117 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
+      function types(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.types:null;}
+      var base=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:0,flag:false,note:''}]);
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:1,flag:false,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a),types:types(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c117 = ratio > 1.45 && o.types && o.types[0] === "共鸣解放";
+    n117 = "达妮娅 a11 前置1虚质 → ×" + ratio.toFixed(3) + "，类型 " + o.types;
+  } catch (e) { n117 = String(e.message); }
+  add("C117", "达妮娅前置虚质粒子", c117, n117);
+  // C118 达妮娅 a11「满足」路径同样触发+50%/类型
+  let c118 = false, n118 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
+      function types(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.types:null;}
+      var base=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:0,flag:false,note:''}]);
+      var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({base:dmg(base),d:dmg(a),types:types(a)});
+    })()`));
+    const ratio = o.d / o.base;
+    c118 = ratio > 1.45 && o.types && o.types[0] === "共鸣解放";
+    n118 = "达妮娅 a11 满足 → ×" + ratio.toFixed(3) + "，类型 " + o.types;
+  } catch (e) { n118 = String(e.message); }
+  add("C118", "达妮娅满足虚质粒子", c118, n118);
+  // C119 心6链：步红尘/临寰宇等 +60% 倍率
+  let c119 = false, n119 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg=ECHO_CONFIG['心']=ECHO_CONFIG['心']||{};
+      function dmg(chain){
+        cfg.chain=chain;
+        var a=runSimulation([{t:1,chr:'心',skill:'z04',mult:null,times:1,res:0,note:''}]);
+        var h=a.hits.filter(function(x){return x.sid==='z04';})[0];
+        return h?h.detail.dmgVal:0;
+      }
+      var out={c0:dmg(0),c6:dmg(6)}; cfg.chain=0; return JSON.stringify(out);
+    })()`));
+    const ratio = o.c6 / o.c0;
+    c119 = ratio > 1.5;
+    n119 = "心 z04 6链/0链 → ×" + ratio.toFixed(3);
+  } catch (e) { n119 = String(e.message); }
+  add("C119", "心6链步红尘+60%", c119, n119);
+  // C120 清宵 z11「前置100」→ 心剑意清零
+  let c120 = false, n120 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      var a=runSimulation([{t:1,chr:'清宵',skill:'z11',mult:null,times:1,res:0,pre:100,flag:false,note:''}]);
+      return JSON.stringify({xin:a.qing&&a.qing.xinjian});
+    })()`));
+    c120 = o.xin === 0;
+    n120 = "清宵 z11 前置100 → 心剑意 " + o.xin;
+  } catch (e) { n120 = String(e.message); }
+  add("C120", "清宵心剑意前置清零", c120, n120);
+  // C121 锁暝破隙：移除同奏并消耗20协奏
+  let c121 = false, n121 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'锁暝',skill:'e01',mult:null,times:1,res:0,flag:true,note:''}]);
+      return JSON.stringify({stacks:a.duet&&a.duet.stacks,concerto:a.energy&&a.energy['锁暝']});
+    })()`));
+    c121 = o.stacks === 0;
+    n121 = "锁暝 r01→e01 → 同奏 " + o.stacks + " 层，协奏 " + o.concerto;
+  } catch (e) { n121 = String(e.message); }
+  add("C121", "锁暝破隙移除同奏", c121, n121);
+  // C122 破隙后同奏增益 buff 立即消失
+  let c122 = false, n122 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'锁暝',skill:'e01',mult:null,times:1,res:0,flag:true,note:''}]);
+      var b=(a.buffs||[]).filter(function(x){return x.id==='duet_gain';})[0];
+      return JSON.stringify({has:!!b});
+    })()`));
+    c122 = o.has === false;
+    n122 = "锁暝 r01→e01 → duet_gain " + (o.has ? "仍在" : "已移除");
+  } catch (e) { n122 = String(e.message); }
+  add("C122", "破隙清除同奏增益buff", c122, n122);
+  // C123 赞妮6链应显著高于5链（整队KPI）
+  let c123 = false, n123 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var cfg=ECHO_CONFIG['zan']=ECHO_CONFIG['zan']||{};
+      var old=cfg.chain;
+      applyPlan('plan_zanfei');
+      cfg.chain=5; recalc(); var c5=LAST_RES.cum;
+      cfg.chain=6; recalc(); var c6=LAST_RES.cum;
+      cfg.chain=old; return JSON.stringify({c5:c5,c6:c6});
+    })()`));
+    const ratio = o.c6 / o.c5;
+    c123 = ratio > 1.5;
+    n123 = "赞菲光 6链/5链 → ×" + ratio.toFixed(3) + "（" + Math.round(o.c5) + " → " + Math.round(o.c6) + "）";
+  } catch (e) { n123 = String(e.message); }
+  add("C123", "赞妮6链显著高于5链", c123, n123);
+  // C124 锁暝刻心念：施放期间念劫，结束后念起
+  let c124 = false, n124 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('锁暝');
+      var a=runSimulation([{t:1,chr:'锁暝',skill:'a10',mult:null,times:1,res:0,note:''}]);
+      var h=a.hits.filter(function(x){return x.sid==='a10';})[0];
+      return JSON.stringify({during:h&&h.detail.suoPhase,after:a.suo&&a.suo.phase});
+    })()`));
+    c124 = o.during === "念劫" && o.after === "念起";
+    n124 = "锁暝 a10 施放中 " + o.during + "，结束 " + o.after;
+  } catch (e) { n124 = String(e.message); }
+  add("C124", "锁暝念劫→念起", c124, n124);
+  // C125 轴行诊断面板：生成乘区/buff/目标状态，并识别模态
+  let c125 = false, n125 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_zanfei'); recalc();
+      openRowDiag(0);
+      var h=document.getElementById('rowDiagBody').innerHTML||'';
+      var m=document.getElementById('rowDiagModal').className||'';
+      return JSON.stringify({len:h.length, hasSet:h.indexOf('本行设置')>=0, hasZone:h.indexOf('乘区总览')>=0,
+        hasManual:h.indexOf('次数 / 前置 / 满足')>=0, open:m.indexOf('open')>=0,
+        xinBadge:modeBadgeHtml('心')});
+    })()`));
+    c125 = o.len > 500 && o.hasSet && o.hasZone && o.hasManual && o.xinBadge.indexOf("同奏") >= 0;
+    n125 = "诊断面板 " + o.len + " 字符 ｜ 设置/乘区/手动列 " + [o.hasSet,o.hasZone,o.hasManual].join("/") + " ｜ 心模态徽章 " + (o.xinBadge?"有":"无");
+  } catch (e) { n125 = String(e.message); }
+  add("C125", "轴行诊断面板", c125, n125);
+  // C126 共鸣模态切换：心 同奏→电磁
+  let c126 = false, n126 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var cfg=ECHO_CONFIG['心']=ECHO_CONFIG['心']||{};
+      var old=cfg.mode;
+      setMode('心','电磁');
+      var a=modeOfChr('心');
+      setMode('心','同奏');
+      var b=modeOfChr('心');
+      cfg.mode=old;
+      return JSON.stringify({dian:a,tong:b});
+    })()`));
+    c126 = o.dian === "电磁" && o.tong === "同奏";
+    n126 = "心 模态 电磁/同奏 → " + o.dian + "/" + o.tong;
+  } catch (e) { n126 = String(e.message); }
+  add("C126", "共鸣模态切换", c126, n126);
+  // C127 角色专属 buff 不再串到队友：zan_bp 只加赞妮，fei_echo_elem 只加菲比
+  let c127 = false, n127 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_zanfei'); recalc();
+      function hit(chr,sid){ return (LAST_RES.hits||[]).filter(function(h){return chrSame(h.chr,chr)&&h.sid===sid;})[0]; }
+      var f=hit('fei','r1'), z=hit('zan','a3');
+      return JSON.stringify({feiZan:f?f.buffIds.indexOf('zan_bp'):-2, zanZan:z?z.buffIds.indexOf('zan_bp'):-2,
+        feiOwn:f?f.buffIds.indexOf('fei_echo_elem'):-2});
+    })()`));
+    c127 = o.feiZan === -1 && o.zanZan >= 0 && o.feiOwn >= 0;
+    n127 = "菲比 r1 带 zan_bp=" + o.feiZan + " / 赞妮 a3 带 zan_bp=" + o.zanZan + " / 菲比带自身=" + o.feiOwn;
+  } catch (e) { n127 = String(e.message); }
+  add("C127", "角色专属buff不串队", c127, n127);
+  // C128 赞妮焰光手动消耗：z13 填 0/40 必须产生不同倍率；z11 只扣不加倍率
+  let c128 = false, n128 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      function mk(sp, sk){return [{t:1,chr:'zan',skill:'r01',mult:null,times:1,res:0,note:''},{t:2,chr:'zan',skill:sk||'z13',mult:null,times:1,res:0,spend:sp,note:''}];}
+      function h(r,sid){return (r.hits||[]).filter(function(x){return x.sid===sid;})[0];}
+      var a=runSimulation(mk(0)), b=runSimulation(mk(40));
+      var z0=h(a,'z13'), z40=h(b,'z13');
+      var w0=runSimulation(mk(null,'z11')), w10=runSimulation(mk(10,'z11'));
+      var v0=h(w0,'z11'), v10=h(w10,'z11');
+      return JSON.stringify({d0:z0.dmg,d40:z40.dmg,r0:z0.zf.res,r40:z40.zf.res,
+        wy0:v0.zf.yan,wy10:v10.zf.yan,wd0:v0.dmg,wd10:v10.dmg});
+    })()`));
+    c128 = o.d40 > o.d0 * 1.1 && o.r0 === 0 && o.r40 === 40
+        && o.wy10 < o.wy0 && Math.abs(o.wd10 - o.wd0) < 1;
+    n128 = "z13 0→40: " + Math.round(o.d0) + "→" + Math.round(o.d40) + "（res " + o.r0 + "/" + o.r40 + "）｜ z11 焰光 " + o.wy0 + "→" + o.wy10 + "，伤害不变 " + Math.round(o.wd0);
+  } catch (e) { n128 = String(e.message); }
+  add("C128", "焰光手动消耗", c128, n128);
+  // C129 菲比减抗/和光回唱光噪加深对赞妮/光主生效
+  let c129 = false, n129 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_zanfei'); recalc();
+      function hit(chr,sid){return (LAST_RES.hits||[]).filter(function(h){return chrSame(h.chr,chr)&&h.sid===sid;})[0];}
+      var z=hit('zan','z13'), l=hit('漂泊者-衍射','谐1');
+      return JSON.stringify({zRes:z?z.buffIds.indexOf('fei_res'):-2, zG:z?z.buffIds.indexOf('wp:fei:1'):-2,
+        lRes:l?l.buffIds.indexOf('fei_res'):-2});
+    })()`));
+    c129 = o.zRes >= 0 && o.zG >= 0 && o.lRes >= 0;
+    n129 = "赞妮 z13 带减抗=" + o.zRes + "/光噪加深=" + o.zG + " ｜ 光主 谐1 带减抗=" + o.lRes;
+  } catch (e) { n129 = String(e.message); }
+  add("C129", "菲比减抗/光噪加深跨角色", c129, n129);
+  // C130 手动开关：skipEffects 阻止挂光噪；skipBuffs 阻止本行触发 buff
+  let c130 = false, n130 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['赞妮','琳奈'].forEach(ensureChar);
+      function mk(t,chr,sk,extra){var o={t:t,chr:chr,skill:sk,mult:null,times:1,res:0,note:''};return Object.assign(o,extra||{});}
+      var a=runSimulation([mk(1,'琳奈','a51')]);
+      var b=runSimulation([mk(1,'琳奈','a51',{skipEffects:true})]);
+      var c=runSimulation([mk(1,'赞妮','e11'),mk(2,'赞妮','z11')]);
+      var d=runSimulation([mk(1,'赞妮','e11',{skipBuffs:true}),mk(2,'赞妮','z11')]);
+      var ka=Object.keys(a.targetState||{}).filter(function(k){return k.indexOf('偏移')>=0;}).length;
+      var kb=Object.keys(b.targetState||{}).filter(function(k){return k.indexOf('偏移')>=0;}).length;
+      return JSON.stringify({effA:ka,effB:kb,dmgA:c.hits.filter(h=>h.sid==='z11')[0].dmg,dmgB:d.hits.filter(h=>h.sid==='z11')[0].dmg});
+    })()`));
+    c130 = o.effA > 0 && o.effB === 0 && o.dmgB < o.dmgA;
+    n130 = "正常效应 " + Math.round(o.effA) + " / 关效应 " + Math.round(o.effB) + " ｜ 关buff z11 " + Math.round(o.dmgA) + "→" + Math.round(o.dmgB);
+  } catch (e) { n130 = String(e.message); }
+  add("C130", "手动开关（效应/buff）", c130, n130);
+  // C131 手动开关面板：原始文本 + 三个自动开关 + buff 列表
+  let c131 = false, n131 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_zanfei'); recalc();
+      openManualModal(0);
+      var h=document.getElementById('manualBody').innerHTML||'';
+      return JSON.stringify({len:h.length, raw:h.indexOf('原始技能文本')>=0,
+        sb:h.indexOf('manSkipBuffs')>=0, se:h.indexOf('manSkipEffects')>=0, su:h.indexOf('manSkipUtility')>=0});
+    })()`));
+    c131 = o.len > 500 && o.raw && o.sb && o.se && o.su;
+    n131 = "手动面板 " + o.len + " 字符 ｜ 原文/3开关 " + [o.raw,o.sb,o.se,o.su].join("/");
+  } catch (e) { n131 = String(e.message); }
+  add("C131", "手动开关面板", c131, n131);
+  // C132 光主6链·长路归鸣：e11/e12 命中后目标衍射抗-10%（20s，全队吃）
+  let c132 = false, n132 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['漂泊者-衍射','赞妮'].forEach(ensureChar);
+      var cfg=ECHO_CONFIG['漂泊者-衍射']=ECHO_CONFIG['漂泊者-衍射']||{};
+      var old=cfg.chain;
+      function mk(t,chr,sk){return {t:t,chr:chr,skill:sk,mult:null,times:1,res:0,note:''};}
+      function zanDmg(){var r=runSimulation([mk(1,'漂泊者-衍射','e11'),mk(2,'赞妮','a3')]);var h=r.hits.filter(function(x){return x.sid==='a3';})[0];return {d:h.dmg,ids:h.buffIds};}
+      cfg.chain=0; var c0=zanDmg();
+      cfg.chain=6; var c6=zanDmg();
+      cfg.chain=old;
+      return JSON.stringify({d0:c0.d,d6:c6.d,has:c6.ids.indexOf('lum_c6_res')>=0,has0:c0.ids.indexOf('lum_c6_res')>=0});
+    })()`));
+    c132 = o.d6 > o.d0 * 1.02 && o.has && !o.has0;
+    n132 = "光主6链 e11→赞妮 a3：" + Math.round(o.d0) + "→" + Math.round(o.d6) + "，buff " + o.has;
+  } catch (e) { n132 = String(e.message); }
+  add("C132", "光主6链长路归鸣减抗", c132, n132);
+  // C133 光主1/2/5链 + 技能类型增伤过滤（type=普攻 不再加成重击）
+  let c133 = false, n133 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['漂泊者-衍射','赞妮'].forEach(ensureChar);
+      var cfg=ECHO_CONFIG['漂泊者-衍射']=ECHO_CONFIG['漂泊者-衍射']||{};
+      var old=cfg.chain;
+      function mk(t,chr,sk){return {t:t,chr:chr,skill:sk,mult:null,times:1,res:0,note:''};}
+      cfg.chain=0; var r0=runSimulation([mk(1,'漂泊者-衍射','r1')]).hits[0].dmg;
+      cfg.chain=5; var r5=runSimulation([mk(1,'漂泊者-衍射','r1')]).hits[0].dmg;
+      cfg.chain=2; var e2=runSimulation([mk(1,'漂泊者-衍射','a02')]).hits[0].dmg;
+      cfg.chain=0; var e0=runSimulation([mk(1,'漂泊者-衍射','a02')]).hits[0].dmg;
+      cfg.chain=old;
+      var b=BUFFS.filter(function(x){return x.id==='chun_c4_skl';})[0];
+      var pu0=Engine.Damage.hit('zan','a1',[],1000,null,1,0).dmgVal;
+      var pu1=Engine.Damage.hit('zan','a1',[b],1000,null,1,0).dmgVal;
+      var zh0=Engine.Damage.hit('zan','z11',[],1000,null,1,0).dmgVal;
+      var zh1=Engine.Damage.hit('zan','z11',[b],1000,null,1,0).dmgVal;
+      return JSON.stringify({r0:r0,r5:r5,e0:e0,e2:e2,pu:pu1/pu0,zh:zh1/zh0});
+    })()`));
+    c133 = o.r5 > o.r0 * 1.2 && o.e2 > o.e0 * 1.1 && o.pu > 1.05 && Math.abs(o.zh - 1) < 0.001;
+    n133 = "光主 r1 0→5链 " + Math.round(o.r0) + "→" + Math.round(o.r5) + " ｜ 普攻增伤×" + o.pu.toFixed(2) + " ｜ 重击×" + o.zh.toFixed(3);
+  } catch (e) { n133 = String(e.message); }
+  add("C133", "光主1/2/5链+类型过滤", c133, n133);
+  // C134 菲比1/3/6链：赦罪 r1 倍率、告解/赦罪 z21 倍率、6链镜之环攻击
+  let c134 = false, n134 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('菲比');
+      var cfg=ECHO_CONFIG['fei']=ECHO_CONFIG['fei']||{}; var old=cfg.chain;
+      function mk(t,sk){return {t:t,chr:'fei',skill:sk,mult:null,times:1,res:0,note:''};}
+      function dmg(ax,sid){var r=runSimulation(ax);var h=r.hits.filter(function(x){return x.sid===sid;})[0];return h?h.dmg:0;}
+      cfg.chain=0; var r0=dmg([mk(1,'z11'),mk(2,'r1')],'r1');
+      cfg.chain=1; var r1=dmg([mk(1,'z11'),mk(2,'r1')],'r1');
+      cfg.chain=0; var z0=dmg([mk(1,'z11'),mk(2,'z21')],'z21');
+      cfg.chain=3; var z3=dmg([mk(1,'z11'),mk(2,'z21')],'z21');
+      cfg.chain=6; var e6=runSimulation([mk(1,'e01')]).hits[0];
+      cfg.chain=old;
+      return JSON.stringify({r0:r0,r1:r1,z0:z0,z3:z3,e6:e6.buffIds});
+    })()`));
+    c134 = o.r1 > o.r0 * 1.15 && o.z3 > o.z0 * 1.5 && o.e6.indexOf('fei_c6_atk') >= 0;
+    n134 = "菲比 r1 0→1链 " + Math.round(o.r0) + "→" + Math.round(o.r1) + " ｜ z21 0→3链 " + Math.round(o.z0) + "→" + Math.round(o.z3) + " ｜ 6链 e01 buff " + o.e6.indexOf('fei_c6_atk');
+  } catch (e) { n134 = String(e.message); }
+  add("C134", "菲比1/3/6链", c134, n134);
+  // C135 今汐1链只加惊龙破空；折枝4链由共鸣解放触发
+  let c135 = false, n135 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['今汐','折枝'].forEach(ensureChar);
+      var cj=ECHO_CONFIG['jin']=ECHO_CONFIG['jin']||{}; var cz=ECHO_CONFIG['zhe']=ECHO_CONFIG['zhe']||{};
+      var oj=cj.chain, oz=cz.chain; cj.chain=1; cz.chain=4;
+      var jb=(BUFFS||[]).filter(function(x){return x.id==='jin_c1_skl';})[0];
+      var zb=(BUFFS||[]).filter(function(x){return x.id==='zhe_c4_atk';})[0];
+      function on(b,chr,sk){return Engine.Buff.isActive(b,{ev:{t:1,chr:chr,skill:sk},axisChrs:new Set([chr]),targetState:{},appliedEffects:new Set(),cfg:function(c){return ECHO_CONFIG[c]||{};}}).on;}
+      var out={j11:on(jb,'jin','e11'),j42:on(jb,'jin','e42'),zr:on(zb,'zhe','r1'),zv:on(zb,'zhe','变1')};
+      cj.chain=oj; cz.chain=oz;
+      return JSON.stringify(out);
+    })()`));
+    c135 = o.j11 === false && o.j42 === true && o.zr === true && o.zv === false;
+    n135 = "今汐 e11=" + o.j11 + "/e42=" + o.j42 + " ｜ 折枝 r1=" + o.zr + "/变1=" + o.zv;
+  } catch (e) { n135 = String(e.message); }
+  add("C135", "今汐/折枝链触发修正", c135, n135);
+  // C136 菲比6链额外星辉独立 hit；1链告解光噪到上限
+  let c136 = false, n136 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('菲比');
+      var cfg=ECHO_CONFIG['fei']=ECHO_CONFIG['fei']||{}; var old=cfg.chain;
+      function mk(t,sk){return {t:t,chr:'fei',skill:sk,mult:null,times:1,res:0,note:''};}
+      cfg.chain=0; var a=runSimulation([mk(1,'e01')]); var aN=a.hits.filter(function(h){return h.sid==='z21'&&h.chainHit;}).length;
+      cfg.chain=6; var b=runSimulation([mk(1,'e01')]); var bN=b.hits.filter(function(h){return h.sid==='z21'&&h.chainHit;}).length;
+      var c=runSimulation([mk(1,'e11'),mk(2,'r1')]);
+      var st=(c.hits.filter(function(h){return h.sid==='r1';})[0]||{}).targetState||{};
+      var stk=(st['光噪效应']||{}).stacks||0;
+      cfg.chain=old;
+      return JSON.stringify({aN:aN,bN:bN,stk:stk});
+    })()`));
+    c136 = o.aN === 0 && o.bN === 1 && o.stk === 10;
+    n136 = "6链 e01 额外星辉 hit " + o.aN + "→" + o.bN + " ｜ 告解 r1 光噪 " + o.stk;
+  } catch (e) { n136 = String(e.message); }
+  add("C136", "菲比6链额外星辉/1链光噪", c136, n136);
+  // C137 清宵链作用域：巨阙灭迹/弦剑/行罚只加对应技能
+  let c137 = false, n137 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain; cfg.chain=6;
+      function on(id,sid){var b=BUFFS.filter(function(x){return x.id===id;})[0];return Engine.Damage.hit('qing',sid,[b],1000,null,1,0).dmgVal/Engine.Damage.hit('qing',sid,[],1000,null,1,0).dmgVal;}
+      var o={a9:on('qing_c6_vuln','a9'),a02:on('qing_c6_vuln','a02'),c2z01:on('qing_c2_mult','z01'),c2z11:on('qing_c2_mult','z11'),c5e01:on('qing_c5_mult','e01'),c5z01:on('qing_c5_mult','z01')};
+      cfg.chain=old; return JSON.stringify(o);
+    })()`));
+    c137 = o.a9 > 1.3 && Math.abs(o.a02 - 1) < 0.001 && o.c2z01 > 1.2 && Math.abs(o.c2z11 - 1) < 0.001 && o.c5e01 > 1.2 && Math.abs(o.c5z01 - 1) < 0.001;
+    n137 = "巨阙×" + o.a9.toFixed(3) + "/普攻×" + o.a02.toFixed(3) + " ｜ C2 z01×" + o.c2z01.toFixed(2) + "/z11×" + o.c2z11.toFixed(3) + " ｜ C5 e01×" + o.c5e01.toFixed(2) + "/z01×" + o.c5z01.toFixed(3);
+  } catch (e) { n137 = String(e.message); }
+  add("C137", "清宵链作用域", c137, n137);
+  // C138 条件链：轴行「满足」勾选后，散华3链才进入增伤乘区
+  let c138 = false, n138 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('散华');
+      var cfg=ECHO_CONFIG['散华']=ECHO_CONFIG['散华']||{}; var old=cfg.chain; cfg.chain=3;
+      function run(flag){var r=runSimulation([{t:1,chr:'散华',skill:'z01',mult:null,times:1,res:0,flag:flag,note:''}]);return r.hits[0].dmg;}
+      var a=run(false), b=run(true); cfg.chain=old;
+      return JSON.stringify({a:a,b:b});
+    })()`));
+    c138 = o.b > o.a * 1.1;
+    n138 = "散华3链 未勾选 " + Math.round(o.a) + " → 勾选满足 " + Math.round(o.b);
+  } catch (e) { n138 = String(e.message); }
+  add("C138", "条件链「满足」开关", c138, n138);
+  // C139 BUFFS id 不允许重复（v321 发现过同一 id 双份导致双算）
+  let c139 = false, n139 = "";
+  try {
+    const ids = JSON.parse(run(`(function(){var m={},dup=[];(BUFFS||[]).forEach(function(b){if(m[b.id])dup.push(b.id);else m[b.id]=1;});return JSON.stringify(dup);})()`));
+    c139 = ids.length === 0;
+    n139 = ids.length ? ("重复 id: " + ids.join(",")) : "无重复 id";
+  } catch (e) { n139 = String(e.message); }
+  add("C139", "BUFFS id 唯一", c139, n139);
+  // C140 珂莱塔3链：延奏致辞额外一次碎璃镜花
+  let c140 = false, n140 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('珂莱塔');
+      var cfg=ECHO_CONFIG['珂莱塔']=ECHO_CONFIG['珂莱塔']||{}; var old=cfg.chain;
+      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'珂莱塔',skill:'延1',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='延1'&&h.chainHit;}).length;}
+      var a=n(0), b=n(3); cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c140 = o.a === 0 && o.b === 1;
+    n140 = "珂莱塔3链 额外碎璃镜花 hit " + o.a + "→" + o.b;
+  } catch (e) { n140 = String(e.message); }
+  add("C140", "珂莱塔3链额外攻击", c140, n140);
+  // C141 同角色/链/乘区/数值的语义重复（onlySkills/type 可区分则不算）
+  let c141 = false, n141 = "";
+  try {
+    const d = JSON.parse(run(`(function(){var m={},o=[];(BUFFS||[]).forEach(function(b){if(!b.chain)return;var k=[b.chr,b.chain,b.zone,b.value,(b.onlySkills||[]).slice().sort().join(','),b.type||'',b.elemType||'',b.needFlag?'flag':''].join('|');if(m[k])o.push(m[k]+' / '+b.id);else m[k]=b.id;});return JSON.stringify(o);})()`));
+    c141 = d.length === 0;
+    n141 = d.length ? ("语义重复: " + d.slice(0, 6).join("；")) : "无同值重复";
+  } catch (e) { n141 = String(e.message); }
+  add("C141", "BUFFS 语义重复", c141, n141);
+  // C142 鉴心6链：冲拳额外特殊行气反击
+  let c142 = false, n142 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('鉴心');
+      var cfg=ECHO_CONFIG['鉴心']=ECHO_CONFIG['鉴心']||{}; var old=cfg.chain;
+      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'鉴心',skill:'e21',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='e21'&&h.chainHit;}).length;}
+      var a=n(0), b=n(6); cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c142 = o.a === 0 && o.b === 1;
+    n142 = "鉴心6链 特殊行气反击 hit " + o.a + "→" + o.b;
+  } catch (e) { n142 = String(e.message); }
+  add("C142", "鉴心6链额外反击", c142, n142);
+  // C143 漂泊者-湮灭5链：第5段普攻额外一次 50%
+  let c143 = false, n143 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('漂泊者-湮灭');
+      var cfg=ECHO_CONFIG['漂泊者-湮灭']=ECHO_CONFIG['漂泊者-湮灭']||{}; var old=cfg.chain;
+      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'漂泊者-湮灭',skill:'a5',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='a5'&&h.chainHit;}).length;}
+      var a=n(0), b=n(5); cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c143 = o.a === 0 && o.b === 1;
+    n143 = "漂湮5链 暗涌追加 hit " + o.a + "→" + o.b;
+  } catch (e) { n143 = String(e.message); }
+  add("C143", "漂泊者-湮灭5链追加", c143, n143);
+  // C144 丽贝卡6链：重击哒哒哒/砰砰砰额外 900%
+  let c144 = false, n144 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丽贝卡');
+      var cfg=ECHO_CONFIG['丽贝卡']=ECHO_CONFIG['丽贝卡']||{}; var old=cfg.chain;
+      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'丽贝卡',skill:'z31',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='z31'&&h.chainHit;}).length;}
+      var a=n(0), b=n(6); cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c144 = o.a === 0 && o.b === 1;
+    n144 = "丽贝卡6链 额外900% hit " + o.a + "→" + o.b;
+  } catch (e) { n144 = String(e.message); }
+  add("C144", "丽贝卡6链额外900%", c144, n144);
+
+  // ── C145~C149：目标（敌人）配置 ────────────────────────────────
+  // C145 默认值必须等于旧口径（否则基线变动）
+  let c145 = false, n145 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc(); var base = Math.round(LAST_RES.cum);
+      resetTargetCfg(); recalc(); var after = Math.round(LAST_RES.cum);
+      return JSON.stringify({base:base, after:after});
+    })()`));
+    c145 = o.base === o.after;
+    n145 = "默认配置重算不变 " + o.base + "→" + o.after;
+  } catch (e) { n145 = String(e.message); }
+  add("C145", "目标配置默认=旧口径", c145, n145);
+
+  // C146 全属性抗性 10%→20%：承伤 0.9→0.8，总伤应 ×0.889
+  let c146 = false, n146 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc(); var a = LAST_RES.cum;
+      TARGET_ELEMS.forEach(function(e){ TARGET_CFG.resist[e] = 20; }); recalc(); var b = LAST_RES.cum;
+      resetTargetCfg(); recalc(); var c = LAST_RES.cum;
+      return JSON.stringify({a:a,b:b,c:c,r:(b/a)});
+    })()`));
+    c146 = o.b < o.a && Math.abs(o.r - 0.889) < 0.05 && o.c === o.a;
+    n146 = "全抗 10→20% 总伤 ×" + o.r.toFixed(3) + "（期望 ≈0.889），复位后 " + Math.round(o.c);
+  } catch (e) { n146 = String(e.message); }
+  add("C146", "抗性并入总伤", c146, n146);
+
+  // C147 免伤 30% → ×0.7；防御 ×2 → 防御区下降
+  let c147 = false, n147 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc(); var a = LAST_RES.cum;
+      TARGET_CFG.dmgReduction = 30; recalc(); var b = LAST_RES.cum;
+      TARGET_CFG.dmgReduction = 0; TARGET_CFG.defenseUp = 100; recalc(); var c = LAST_RES.cum;
+      resetTargetCfg(); recalc();
+      return JSON.stringify({a:a,b:b,c:c});
+    })()`));
+    c147 = Math.abs(o.b / o.a - 0.7) < 0.01 && o.c < o.a && Math.abs(o.c / o.a - 0.6616) < 0.01;
+    n147 = "免伤30% ×" + (o.b / o.a).toFixed(3) + "（期望 0.700）｜防御提升100% ×" + (o.c / o.a).toFixed(3) + "（期望 0.662）";
+  } catch (e) { n147 = String(e.message); }
+  add("C147", "免伤/防御并入总伤", c147, n147);
+
+  // C148 抗性按属性分别生效：只调衍射，衍射段掉、冷凝段不动
+  let c148 = false, n148 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      function byElem(el){ var s=0; LAST_RES.hits.forEach(function(h){ if(h.elem===el) s+=h.dmg; }); return Math.round(s); }
+      var d0=byElem('衍射'), q0=byElem('冷凝');
+      TARGET_CFG.resist['衍射'] = 40; recalc();
+      var d1=byElem('衍射'), q1=byElem('冷凝');
+      resetTargetCfg(); recalc();
+      return JSON.stringify({d0:d0,d1:d1,q0:q0,q1:q1});
+    })()`));
+    c148 = o.d1 < o.d0 && o.q1 === o.q0;
+    n148 = "衍射抗 10→40：衍射段 " + o.d0 + "→" + o.d1 + "；冷凝段 " + o.q0 + "→" + o.q1 + "（应不变）";
+  } catch (e) { n148 = String(e.message); }
+  add("C148", "抗性按属性分别生效", c148, n148);
+
+  // C149 存档往返
+  let c149 = false, n149 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      TARGET_CFG.level=130; TARGET_CFG.defenseUp=50; TARGET_CFG.dmgReduction=15; TARGET_CFG.resist['热熔']=55;
+      saveState(true);
+      TARGET_CFG = targetDefaults();
+      var ok = loadState();
+      var b = {level:TARGET_CFG.level, def:TARGET_CFG.defenseUp, red:TARGET_CFG.dmgReduction, res:TARGET_CFG.resist['热熔']};
+      resetTargetCfg(); recalc();
+      return JSON.stringify({ok:ok, back:b});
+    })()`));
+    const b = o.back;
+    c149 = o.ok === true && b.level === 130 && b.def === 50 && b.red === 15 && b.res === 55;
+    n149 = "存读档 等级" + b.level + "/防御提升" + b.def + "%/免伤" + b.red + "%/热熔抗" + b.res + "%";
+  } catch (e) { n149 = String(e.message); }
+  add("C149", "目标配置存读档", c149, n149);
+  // C150 护盾状态才让「景燃4链」生效
+  let c150 = false, n150 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var b=BUFFS.filter(function(x){return x.id==='jr_c4_elem';})[0];
+      var s=BUFFS.filter(function(x){return x.id==='st_tq_c1';})[0];
+      var a=Engine.Damage.hit('景燃','a01',[b],1000,null,1,0).dmgVal;
+      var c=Engine.Damage.hit('景燃','a01',[b,s],1000,null,1,0).dmgVal;
+      return JSON.stringify({a:a,c:c});
+    })()`));
+    c150 = o.c > o.a * 1.05;
+    n150 = "景燃4链 无盾 " + Math.round(o.a) + " → 有盾 " + Math.round(o.c);
+  } catch (e) { n150 = String(e.message); }
+  add("C150", "护盾状态联动伤害buff", c150, n150);
+  // C151 白芷4链：频隙回响 2 段独立 hit，按生命上限
+  let c151 = false, n151 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('白芷');
+      var cfg=ECHO_CONFIG['白芷']=ECHO_CONFIG['白芷']||{}; var old=cfg.chain;
+      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'白芷',skill:'r1',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='r1';}).length;}
+      var a=n(0), b=n(4); cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c151 = o.a === 4 && o.b === 6;
+    n151 = "白芷 r1 段数 " + o.a + "→" + o.b + "（0链4段/4链6段）";
+  } catch (e) { n151 = String(e.message); }
+  add("C151", "白芷4链频隙回响", c151, n151);
+  // C152 布兰特 a11 自带护盾 → 景燃4链自动生效
+  let c152 = false, n152 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('布兰特'); ensureChar('景燃');
+      var cfg=ECHO_CONFIG['景燃']=ECHO_CONFIG['景燃']||{}; var old=cfg.chain; cfg.chain=4;
+      function d(rows){var r=runSimulation(rows);return r.hits.filter(function(h){return h.sid==='a01'&&h.chr&&chrCN(h.chr)==='景燃';}).reduce(function(s,h){return s+h.dmg;},0);}
+      var a=d([{t:1,chr:'景燃',skill:'a01',mult:null,times:1,res:0,note:''}]);
+      var b=d([{t:1,chr:'布兰特',skill:'a11',mult:null,times:1,res:0,note:''},{t:2,chr:'景燃',skill:'a01',mult:null,times:1,res:0,note:''}]);
+      cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c152 = o.b > o.a * 1.05;
+    n152 = "布兰特a11护盾→景燃4链 " + Math.round(o.a) + " → " + Math.round(o.b);
+  } catch (e) { n152 = String(e.message); }
+  add("C152", "布兰特护盾联动景燃4链", c152, n152);
+  // C153 治疗触发隐世回光套装：只允许一条 15% 来源（v356 去双算），且 start = 治疗行时刻
+  let c153 = false, n153 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('mo'); ensureChar('jin');
+      function d(rows){var r=runSimulation(rows);return r.hits.filter(function(h){return h.sid==='a1'&&h.chr==='jin';}).reduce(function(s,h){return s+h.dmg;},0);}
+      var a=d([{t:1,chr:'jin',skill:'a1',mult:null,times:1,res:0,note:''}]);
+      var rows=[{t:1,chr:'mo',skill:'r11',mult:null,times:1,res:0,note:''},{t:2,chr:'jin',skill:'a1',mult:null,times:1,res:0,note:''}];
+      var r=runSimulation(rows);
+      var b=(r.buffs||[]).filter(function(x){return x.id==='set_yin_atk_mo';});
+      var h=r.hits.filter(function(x){return x.chr==='jin'&&x.sid==='a1';})[0];
+      var c=h?h.dmg:0;
+      return JSON.stringify({a:a,c:c,n:b.length,v:b[0]?b[0].value:0,st:b[0]?b[0].start:-1,has:h?h.buffIds.indexOf('set_yin_atk_mo'):-1});
+    })()`));
+    c153 = o.c > o.a * 1.02 && o.n === 1 && Math.abs(o.v - 0.15) < 1e-9 && Math.abs(o.st - 1) < 1e-9 && o.has >= 0;
+    n153 = "伤害 " + Math.round(o.a) + "→" + Math.round(o.c) + " ｜ 隐世来源 " + o.n + " 条(" + o.v + ") start=" + o.st + " ｜ 本行吃到=" + (o.has >= 0);
+  } catch (e) { n153 = String(e.message); }
+  add("C153", "治疗触发隐世回光（单来源/计时）", c153, n153);
+  // C154 菲比 a12/a13/a14 不叠光噪，只有 z11/e11/z21告解 叠
+  let c154 = false, n154 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('菲比');
+      var cfg=ECHO_CONFIG['fei']=ECHO_CONFIG['fei']||{}; var old=cfg.chain; cfg.chain=0;
+      function st(rows){var r=runSimulation(rows);return ((r.targetState||{})['光噪效应']||{}).stacks||0;}
+      function mk(t,sk){return {t:t,chr:'fei',skill:sk,mult:null,times:1,res:0,note:''};}
+      var a=st([mk(1,'a12'),mk(2,'a13'),mk(3,'a14')]);
+      var b=st([mk(1,'z11')]);
+      cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c154 = o.a === 0 && o.b === 1;
+    n154 = "菲比 a12/13/14 光噪 " + o.a + " 层；z11 " + o.b + " 层";
+  } catch (e) { n154 = String(e.message); }
+  add("C154", "菲比普攻不叠光噪", c154, n154);
+  // C155 布兰特 a11 自身也能吃到景燃4链（技能自带护盾）
+  let c155 = false, n155 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('布兰特'); ensureChar('景燃');
+      var cfg=ECHO_CONFIG['景燃']=ECHO_CONFIG['景燃']||{}; var old=cfg.chain; cfg.chain=4;
+      function d(rows){var r=runSimulation(rows);return r.hits.filter(function(h){return h.sid==='a11'&&h.chr&&chrCN(h.chr)==='布兰特';}).reduce(function(s,h){return s+h.dmg;},0);}
+      var a=d([{t:2,chr:'布兰特',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      var b=d([{t:1,chr:'景燃',skill:'a01',mult:null,times:1,res:0,note:''},{t:2,chr:'布兰特',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      cfg.chain=old; return JSON.stringify({a:a,b:b});
+    })()`));
+    c155 = o.b > o.a * 1.05;
+    n155 = "布兰特a11自身 无景燃 " + Math.round(o.a) + " → 有景燃 " + Math.round(o.b);
+  } catch (e) { n155 = String(e.message); }
+  add("C155", "布兰特a11自身吃景燃4链", c155, n155);
+  // C156 白芷 r1 时间表：0链 1/3.5/6/8.5
+  let c156 = false, n156 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('白芷'); var cfg=ECHO_CONFIG['白芷']=ECHO_CONFIG['白芷']||{}; var old=cfg.chain; cfg.chain=0;
+      var r=runSimulation([{t:1,chr:'白芷',skill:'r1',mult:null,times:1,res:0,note:''}]);
+      var ts=r.hits.filter(function(h){return h.sid==='r1';}).map(function(h){return +h.t;});
+      cfg.chain=old; return JSON.stringify(ts);
+    })()`));
+    c156 = o.length === 4 && Math.abs(o[1] - 3.5) < 0.01 && Math.abs(o[3] - 8.5) < 0.01;
+    n156 = "白芷r1 时间 " + o.join("/");
+  } catch (e) { n156 = String(e.message); }
+  add("C156", "白芷r1四段间隔2.5s", c156, n156);
+
+  // C157 隐世回光时间起点：1.6s 的治疗行，buff 必须 1.6 起，不能从 0 起（v356）
+  let c157 = false, n157 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('shou');
+      var r=runSimulation([{t:1.6,chr:'shou',skill:'e01',mult:null,times:1,res:0,note:''}]);
+      var b=(r.buffs||[]).filter(function(x){return x.id==='set_yin_atk_shou';});
+      return JSON.stringify({n:b.length,st:b[0]?b[0].start:-1,en:b[0]?b[0].end:-1});
+    })()`));
+    c157 = o.n === 1 && Math.abs(o.st - 1.6) < 1e-9 && Math.abs(o.en - 31.6) < 1e-9;
+    n157 = "1.6s 治疗 → 隐世 " + o.n + " 条，区间 " + o.st + "~" + o.en;
+  } catch (e) { n157 = String(e.message); }
+  add("C157", "隐世回光从治疗时刻起算", c157, n157);
+
+  // C158 三态·强制不触发：常驻武器 buff 从本行剔除
+  let c158 = false, n158 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin');
+      function hit(bs){var r=runSimulation([{t:1,chr:'jin',skill:'a1',mult:null,times:1,res:0,note:'',buffStates:bs||{}}]);return r.hits[0];}
+      var a=hit({}), b=hit({'wp:jin:top:elem:ALL':'off'});
+      return JSON.stringify({a:a.dmg,b:b.dmg, inA:a.buffIds.indexOf('wp:jin:top:elem:ALL'), inB:b.buffIds.indexOf('wp:jin:top:elem:ALL')});
+    })()`));
+    c158 = o.b < o.a * 0.99 && o.inA >= 0 && o.inB < 0;
+    n158 = "常驻武器 buff 强制关闭 " + Math.round(o.a) + "→" + Math.round(o.b) + "（buffIds " + o.inA + "/" + o.inB + "）";
+  } catch (e) { n158 = String(e.message); }
+  add("C158", "三态·强制不触发", c158, n158);
+
+  // C159 三态·强制生效：0 链时强行打开 1 链 buff；1 链时强行关闭
+  let c159 = false, n159 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin');
+      var cfg=ECHO_CONFIG['jin']||(ECHO_CONFIG['jin']={}); var old=cfg.chain;
+      function hitE(bs){var r=runSimulation([{t:1,chr:'jin',skill:'e42',mult:null,times:1,res:0,note:'',buffStates:bs||{}}]);return r.hits[0];}
+      cfg.chain=0; var a=hitE({}), b=hitE({'jin_c1_skl':'on'});
+      cfg.chain=1; var c=hitE({}), d=hitE({'jin_c1_skl':'off'});
+      cfg.chain=old;
+      return JSON.stringify({a:a.dmg,b:b.dmg,c:c.dmg,d:d.dmg, inA:a.buffIds.indexOf('jin_c1_skl'), inB:b.buffIds.indexOf('jin_c1_skl'), inD:d.buffIds.indexOf('jin_c1_skl')});
+    })()`));
+    c159 = o.inA < 0 && o.inB >= 0 && o.b > o.a * 1.05 && o.d < o.c && o.inD < 0;
+    n159 = "0链 " + Math.round(o.a) + "→" + Math.round(o.b) + "（强开）｜ 1链 " + Math.round(o.c) + "→" + Math.round(o.d) + "（强关）";
+  } catch (e) { n159 = String(e.message); }
+  add("C159", "三态·强制生效", c159, n159);
+
+  // C160 三态面板：每条 buff 三个 radio + 分组 + 隐藏提示 + 应用后灯刷新
+  let c160 = false, n160 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin');
+      var idx=-1; for (var i=0;i<axisState.length;i++){ if(String(axisState[i].skill)==='e42'){idx=i;break;} }
+      axisState[idx].buffStates={'jin_c1_skl':'on','wp:jin:top:elem:ALL':'off'};
+      recalc();
+      openManualModal(idx);
+      var h=document.getElementById('manualBody').innerHTML||'';
+      return JSON.stringify({
+        idx:idx, len:h.length,
+        on:h.indexOf('value="on"')>=0, auto:h.indexOf('value="auto"')>=0, off:h.indexOf('value="off"')>=0,
+        radios:(h.match(/class="manState"/g)||[]).length,
+        groups:(h.match(/class="mb-group"/g)||[]).length,
+        hidden:h.indexOf('当前配队不存在')>=0,
+        reset:h.indexOf('本行全部恢复自动')>=0,
+        lightOn:h.indexOf('● 强制生效')>=0, lightOff:h.indexOf('○ 强制不触发')>=0
+      });
+    })()`));
+    c160 = o.len > 5000 && o.on && o.auto && o.off && o.radios >= 9 && o.groups >= 3 && o.hidden && o.reset && o.lightOn && o.lightOff;
+    n160 = "面板 " + o.len + " 字符 ｜ 三态 radio " + o.radios + " 个 ｜ 分组 " + o.groups + " ｜ 隐藏提示/重置/灯 " + [o.hidden,o.reset,o.lightOn,o.lightOff].join("/");
+  } catch (e) { n160 = String(e.message); }
+  add("C160", "三态面板与灯一致", c160, n160);
+
+  // C161 同角色/同技能/同时间的重复行：按行号取 hit，不再串行
+  let c161 = false, n161 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin');
+      var axis=[{t:1,chr:'jin',skill:'a1',mult:null,times:1,res:0,note:'A'},{t:1,chr:'jin',skill:'a1',mult:null,times:1,res:0,note:'B'}];
+      var r=runSimulation(axis);
+      var h0=hitOfAxisRow(axis[0],0), h1=hitOfAxisRow(axis[1],1);
+      return JSON.stringify({n:r.hits.length,r0:h0?h0.rowIdx:-1,r1:h1?h1.rowIdx:-1});
+    })()`));
+    c161 = o.n === 2 && o.r0 === 0 && o.r1 === 1;
+    n161 = "重复行 " + o.n + " 条 ｜ rowIdx " + o.r0 + "/" + o.r1;
+  } catch (e) { n161 = String(e.message); }
+  add("C161", "重复轴行按行号定位", c161, n161);
+
+  // C162 武器「治疗时」「延奏后」触发（v356 修复：之前 triggerTypes 里的治疗/延奏永远匹配不上）
+  let c162 = false, n162 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('shou'); ensureChar('fei');
+      var a=runSimulation([{t:1,chr:'shou',skill:'e01',mult:null,times:1,res:0,note:''}]).hits[0];
+      var b=runSimulation([{t:1,chr:'fei',skill:'延1',mult:null,times:1,res:0,note:''}]).hits[0];
+      return JSON.stringify({heal:a.buffIds.indexOf('wp:shou:0'), outro:b.buffIds.indexOf('wp:fei:1')});
+    })()`));
+    c162 = o.heal >= 0 && o.outro >= 0;
+    n162 = "星序协响(治疗)=" + (o.heal >= 0) + " ｜ 和光回唱(延奏)=" + (o.outro >= 0);
+  } catch (e) { n162 = String(e.message); }
+  add("C162", "武器治疗/延奏触发", c162, n162);
+
+  // C163 数据层：onlySkills/skills 不允许引用不存在的技能 code（q 是运行时声骸技能，例外）
+  let c163 = false, n163 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var TYPE=["普攻","重击","共鸣技能","共鸣解放","变奏","延奏","声骸","效应","治疗","任意"];
+      var bad=[];
+      (BUFFS||[]).forEach(function(b){
+        if (b.chr === '*') return;
+        var cn=(CHARS[b.chr]&&CHARS[b.chr].name)||b.chr;
+        var arr=(window.DATA_SKILLS_DB||{})[cn]||[];
+        var codes=arr.map(function(s){return s.code;}).concat(['q']);
+        if (!codes.length) return;
+        var refs=(b.onlySkills||[]).concat(b.skills||[]);
+        if (b.skill && TYPE.indexOf(b.skill)<0) refs.push(b.skill);
+        refs.forEach(function(c){
+          if (c==='q') return;
+          if (b.id==='qs_c6_heavy') return;   // 秋水缺「重击」技能数据，已知例外（26 文档）
+          if (codes.indexOf(c)<0) bad.push(b.id+'->'+c+'('+cn+')');
+        });
+      });
+      return JSON.stringify(bad);
+    })()`));
+    c163 = o.length === 0;
+    n163 = o.length ? ("死引用 " + o.length + " 条：" + o.slice(0, 8).join("；")) : "无死引用（仅 qs_c6_heavy 已知例外）";
+  } catch (e) { n163 = String(e.message); }
+  add("C163", "buff 技能 code 无死引用", c163, n163);
+
+  // C164 v356：sNN 死引用修好后，代表性链条真的落到对应技能
+  let c164 = false, n164 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['琳奈','千咲','弗洛洛','相里要','露西','嘉贝莉娜','漂泊者-导电'].forEach(ensureChar);
+      function has(chr,chain,skill,id){
+        var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; var old=c.chain; c.chain=chain;
+        var r=runSimulation([{t:1,chr:chr,skill:skill,mult:null,times:1,res:0,note:''}]);
+        var h=r.hits.filter(function(x){return x.sid===skill;})[0];
+        c.chain=old;
+        return !!(h && h.buffIds.indexOf(id)>=0);
+      }
+      return JSON.stringify({
+        lin: has('琳奈',1,'a51','mu_5'),
+        qx: has('千咲',3,'r21','mu_8'),
+        fl: has('弗洛洛',1,'a21','mu_12'),
+        xl: has('相里要',5,'延1','mu_18'),
+        lx: has('露西',3,'r01','lx_c3_mult'),
+        gb: has('嘉贝莉娜',5,'e11','mu_10'),
+        lum: has('漂泊者-导电',3,'e11','mu_2')
+      });
+    })()`));
+    c164 = o.lin && o.qx && o.fl && o.xl && o.lx && o.gb && o.lum;
+    n164 = "琳奈mu_5/千咲mu_8/弗洛洛mu_12/相里要mu_18/露西lx_c3/嘉贝mu_10/漂导mu_2 = " + [o.lin,o.qx,o.fl,o.xl,o.lx,o.gb,o.lum].join("/");
+  } catch (e) { n164 = String(e.message); }
+  add("C164", "sNN 死引用修复落到技能", c164, n164);
+
+  // C165 达妮娅：r21=布景30s/r31=幻灭12s；C3 黯核上限5/6s；C4 蚀域3s；C6 熵变 buff
+  let c165 = false, n165 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('da');
+      var cfg=ECHO_CONFIG['da']=ECHO_CONFIG['da']||{};
+      function mk(t,sk){return {t:t,chr:'da',skill:sk,mult:null,times:1,res:0,note:''};}
+      function sim(chain,rows){cfg.chain=chain;return runSimulation(rows);}
+      var a=sim(0,[mk(0,'r21'),mk(12.1,'a01')]);
+      var b=sim(3,[mk(0,'r21'),mk(12.1,'a01')]);
+      var r31_0=sim(0,[mk(0,'r31')]).hits[0];
+      var r31_3=sim(3,[mk(0,'r31')]).hits[0];
+      var q3=sim(3,[mk(0,'r31')]).hits.filter(function(h){return h.sid==='r11';}).map(function(h){return h.t;});
+      var q4=sim(4,[mk(0,'r31')]).hits.filter(function(h){return h.sid==='r11';}).map(function(h){return h.t;});
+      var c6=sim(6,[mk(0,'r21'),mk(1,'a01')]);
+      var h6=c6.hits.filter(function(h){return h.sid==='a01';})[0];
+      return JSON.stringify({
+        cores0:a.dania.cores, cores3:b.dania.cores,
+        r31:r31_3.detail.mult/r31_0.detail.mult,
+        q3:q3.slice(0,3), q4:q4.slice(0,3),
+        c6:h6?h6.buffIds.filter(function(x){return /da_c6/.test(x);}).length:0
+      });
+    })()`));
+    c165 = o.cores0 === 1 && o.cores3 === 2 && Math.abs(o.r31 - 1.8) < 1e-6
+      && o.q3[0] === 4 && o.q4[0] === 3 && o.c6 >= 2;
+    n165 = "黯核 C0/C3 " + o.cores0 + "/" + o.cores3 + " ｜ r31×" + o.r31.toFixed(2)
+      + " ｜ 蚀域间隔 " + o.q3[0] + "/" + o.q4[0] + "s ｜ C6 buff " + o.c6;
+  } catch (e) { n165 = String(e.message); }
+  add("C165", "达妮娅 C3/C4/C6", c165, n165);
+
+  // C166 达妮娅3链满核 a04：+1200% 加算、类型转共鸣解放、消耗全部
+  let c166 = false, n166 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('da');
+      var cfg=ECHO_CONFIG['da']=ECHO_CONFIG['da']||{};
+      function mk(t,sk){return {t:t,chr:'da',skill:sk,mult:null,times:1,res:0,note:''};}
+      function sim(chain){cfg.chain=chain;return runSimulation([mk(0,'r21'),mk(30.1,'a04')]);}
+      var a=sim(3), b=sim(2);
+      var ha=a.hits.filter(function(h){return h.sid==='a04';})[0];
+      var hb=b.hits.filter(function(h){return h.sid==='a04';})[0];
+      return JSON.stringify({a:ha.detail.mult,b:hb.detail.mult,ta:ha.detail.types,tb:hb.detail.types,ca:a.dania.cores,cb:b.dania.cores});
+    })()`));
+    c166 = Math.abs(o.a - o.b - 1200) < 1e-6 && o.ta.indexOf("共鸣解放") >= 0 && o.tb.indexOf("普攻") >= 0 && o.ca === 0;
+    n166 = "a04 倍率 C3 " + o.a + " vs C2 " + o.b + " ｜ 类型 " + o.ta.join("/") + " vs " + o.tb.join("/") + " ｜ 核 " + o.ca + "/" + o.cb;
+  } catch (e) { n166 = String(e.message); }
+  add("C166", "达妮娅满核 a04 +1200%", c166, n166);
+
+  // C167 达妮娅5链 r21 +100%（以前 skill:"a01" + onlySkills:["r21"] 永远不成立）
+  let c167 = false, n167 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('da');
+      var cfg=ECHO_CONFIG['da']=ECHO_CONFIG['da']||{};
+      function one(chain){cfg.chain=chain;return runSimulation([{t:0,chr:'da',skill:'r21',mult:null,times:1,res:0,note:''}]).hits[0];}
+      var a=one(0), b=one(5);
+      return JSON.stringify({a:a.dmg,b:b.dmg,ids:b.buffIds.filter(function(x){return /da_c5/.test(x);})});
+    })()`));
+    c167 = o.b > o.a * 1.5 && o.ids.length === 1;
+    n167 = "r21 0链/5链 " + Math.round(o.a) + "→" + Math.round(o.b) + "（×" + (o.b / o.a).toFixed(2) + "）";
+  } catch (e) { n167 = String(e.message); }
+  add("C167", "达妮娅5链 r21 +100%", c167, n167);
+
+  // C168 达妮娅2链·集谐：施加集谐偏移的角色谐度+20；目标偏谐值顶满（300s 一次）
+  let c168 = false, n168 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('da');
+      var cfg=ECHO_CONFIG['da']=ECHO_CONFIG['da']||{};
+      function one(chain){cfg.chain=chain;cfg.mode='集谐';return runSimulation([{t:1,chr:'da',skill:'a01',mult:null,times:1,res:0,note:''}]);}
+      var a=one(1), b=one(2);
+      var ha=a.hits[0], hb=b.hits[0];
+      return JSON.stringify({a:ha.buffIds.filter(function(x){return /da_c2_harm/.test(x);}).length,
+        b:hb.buffIds.filter(function(x){return /da_c2_harm/.test(x);}).length, hg:b.hg.v});
+    })()`));
+    c168 = o.a === 0 && o.b === 1 && o.hg === 100;
+    n168 = "C1/C2 谐度 buff " + o.a + "/" + o.b + " ｜ 偏谐值 " + o.hg;
+  } catch (e) { n168 = String(e.message); }
+  add("C168", "达妮娅2链集谐谐度/偏谐", c168, n168);
+
+  // C169 清宵1链·清邪剑诀 → 巨阙灭迹：普攻造成伤害后移除全部层数并追加 a9，每秒至多 1 次
+  let c169 = false, n169 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{};
+      function sim(axis){return runSimulation(axis);}
+      cfg.chain=0;
+      var r0=sim([{t:1,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}]);
+      cfg.chain=1;
+      var r1=sim([{t:1,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}]);
+      var r2=sim([{t:1,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''},
+                 {t:3,chr:'qing',skill:'a02',mult:null,times:1,res:0,note:''}]);
+      var r3=sim([{t:1,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''},
+                 {t:1.5,chr:'qing',skill:'a02',mult:null,times:1,res:0,note:''}]);
+      function je(r){var h=r.hits.filter(function(x){return x.sid==='a9';});return h.length;}
+      var f=r1.hits.filter(function(x){return x.sid==='a9';})[0];
+      return JSON.stringify({n0:je(r0),n1:je(r1),n2:je(r2),n3:je(r3),
+        removed:(f&&f.qingJue)?f.qingJue.removed:0, a9dmg:f?Math.round(f.dmg):0,
+        d0:Math.round(r0.hits[0].dmg), d1:Math.round(r1.hits[0].dmg)});
+    })()`));
+    c169 = o.n0 === 0 && o.n1 === 1 && o.n2 === 1 && o.n3 === 1 && o.removed === 25;
+    n169 = "a9 行数 0链/1链 " + o.n0 + "/" + o.n1 + " ｜ 二次普攻累计=" + o.n2 + " ｜ 0.5s 内累计=" + o.n3
+      + " ｜ 移除 " + o.removed + " 层 → 灭迹 " + o.a9dmg;
+  } catch (e) { n169 = String(e.message); }
+  add("C169", "清宵1链巨阙灭迹自动触发", c169, n169);
+
+  // C170 清宵3链·万物和鸣：每层使 z11 倍率 +3%（层数取自施放弦剑时目标的心识锁定）
+  let c170 = false, n170 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain; cfg.chain=3;
+      var m0=Engine.Damage.hit('qing','z11',[],1000,null,1,0,{}).mult;
+      var m5=Engine.Damage.hit('qing','z11',[],1000,null,1,0,{qingWanwu:5}).mult;
+      // 施放弦剑后：心识锁定 3 层 → 万物和鸣 3 层；直接打 z11 则没有
+      var withZ01=runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                                 {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      var alone=runSimulation([{t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      function pick(r){var h=r.hits.filter(function(x){return x.sid==='z11';});return h.length?h[0].mult:0;}
+      cfg.chain=old;
+      return JSON.stringify({m0:m0,m5:m5,r:m5/m0,z1:pick(withZ01),z0:pick(alone)});
+    })()`));
+    c170 = Math.abs(o.r - 1.15) < 0.02 && o.z1 > o.z0;
+    n170 = "z11 倍率 5层/0层 ×" + o.r.toFixed(3) + "（期望 1.15）｜ 弦剑后 " + o.z1.toFixed(1) + " vs 直接 " + o.z0.toFixed(1);
+  } catch (e) { n170 = String(e.message); }
+  add("C170", "清宵3链万物和鸣按层数", c170, n170);
+
+  // C171 清宵6链·巨阙灭迹按心识锁定层数加深（每层 2%、前 7 层每层额外 5%）
+  let c171 = false, n171 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{};
+      function je(axis){var r=runSimulation(axis);var h=r.hits.filter(function(x){return x.sid==='a9';});return h.length?h[0]:(null);}
+      cfg.chain=6;
+      var lock6=je([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                    {t:2,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}]);
+      var lock0=je([{t:1,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}]);
+      var has6=lock6?lock6.buffIds.filter(function(x){return x==='qing_c6_vuln2_dyn';}).length:0;
+      var has0=lock0?lock0.buffIds.filter(function(x){return x==='qing_c6_vuln2_dyn';}).length:0;
+      return JSON.stringify({d6:lock6?Math.round(lock6.dmg):0,d0:lock0?Math.round(lock0.dmg):0,
+        has6:has6,has0:has0,lk6:lock6?lock6.qingJue.lock:0});
+    })()`));
+    c171 = o.has6 === 1 && o.has0 === 0 && o.d6 > o.d0 * 1.05 && o.lk6 === 6;
+    n171 = "锁定6层/0层 灭迹 " + o.d6 + "/" + o.d0 + "（×" + (o.d6 / o.d0).toFixed(3) + "）｜ 6链加深 buff " + o.has6 + "/" + o.has0;
+  } catch (e) { n171 = String(e.message); }
+  add("C171", "清宵6链灭迹按锁定加深", c171, n171);
+
+  // C172 清宵2链：心识锁定上限 15→25；天心空明强化（z01 附加 3 层 → 6 层）
+  let c172 = false, n172 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{};
+      function lockAfter(chain, z01n){
+        cfg.chain=chain;
+        var axis=[]; for(var i=0;i<z01n;i++) axis.push({t:1+i*1.5,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''});
+        axis.push({t:1+z01n*1.5+1,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''});
+        var r=runSimulation(axis); var h=r.hits[r.hits.length-1];
+        return (h.stateSnap&&h.stateSnap['心识锁定'])||0;
+      }
+      var a=lockAfter(0,1), b=lockAfter(2,1), c=lockAfter(0,2), d=lockAfter(2,5);
+      return JSON.stringify({a:a,b:b,c:c,d:d});
+    })()`));
+    c172 = o.a === 3 && o.b === 6 && o.c === 6 && o.d === 25;
+    n172 = "z01 ×1 层数 0链/2链 " + o.a + "/" + o.b + " ｜ 0链两次 " + o.c + " ｜ 2链五次 " + o.d + "（上限 25）";
+  } catch (e) { n172 = String(e.message); }
+  add("C172", "清宵2链心识锁定上限", c172, n172);
+
+  const failed = checks.filter(c => !c.pass);
+  return { checks, failed: failed.length, at: new Date().toISOString() };
+}
+
+export function print(report) {
+  const lines = report.checks.map(c =>
+    (c.pass ? "  PASS " : "  FAIL ") + c.id.padEnd(3) + " " + c.name.padEnd(26) + " " + c.detail);
+  console.log("=== 引擎测试 " + report.at + " ===");
+  console.log(lines.join("\n"));
+  console.log(report.failed === 0 ? "\n全部通过 (" + report.checks.length + " 项)" : "\n失败 " + report.failed + " 项 / 共 " + report.checks.length);
+  return report.failed === 0;
+}
+
+// 直接运行（node _scripts/test-engine.mjs）时自动跑全量；被 import 时只导出。
+// 2026-11-08：交接文档里写的 `node _scripts/test-engine.mjs` 之前没有 main，静默退出 —— 这里补上。
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const report = await runAll();
+  print(report);
+  process.exitCode = report.failed ? 1 : 0;
+}
+

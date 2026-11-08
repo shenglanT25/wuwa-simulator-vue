@@ -1,0 +1,281 @@
+[
+ {
+  "chr": "奥古斯塔",
+  "chain": 3,
+  "chName": "于朽腐中砺骨",
+  "value": 0.25,
+  "onlySkills": [
+   "s10",
+   "s11",
+   "s12"
+  ],
+  "skillTypes": [],
+  "raw": "列举式"
+ },
+ {
+  "chr": "漂泊者-导电",
+  "chain": 3,
+  "chName": "化朽为奇",
+  "value": 0.2,
+  "onlySkills": [
+   "s16"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣技能超负荷"
+ },
+ {
+  "chr": "漂泊者-导电",
+  "chain": 4,
+  "chName": "声动霄壤",
+  "value": 0.2,
+  "onlySkills": [],
+  "skillTypes": [
+   "共鸣解放"
+  ],
+  "raw": "共鸣解放最终战略"
+ },
+ {
+  "chr": "漂泊者-导电",
+  "chain": 6,
+  "chName": "匣中心渊",
+  "value": 0.2,
+  "onlySkills": [
+   "s17",
+   "s31"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣技能千声翻涌和雷陨"
+ },
+ {
+  "chr": "琳奈",
+  "chain": 1,
+  "chName": "应是肆意挥洒的年华",
+  "value": 1.2,
+  "onlySkills": [
+   "s24"
+  ],
+  "skillTypes": [],
+  "raw": "普攻·幻光折跃"
+ },
+ {
+  "chr": "琳奈",
+  "chain": 3,
+  "chName": "为一瞬的绚烂",
+  "value": 0.9,
+  "onlySkills": [
+   "s22",
+   "s23"
+  ],
+  "skillTypes": [],
+  "raw": "普攻·视觉冲击和普攻·虹彩飞溅"
+ },
+ {
+  "chr": "琳奈",
+  "chain": 5,
+  "chName": "不羁未来的映想",
+  "value": 0.7,
+  "onlySkills": [
+   "s28"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣解放·爆炸喷涂"
+ },
+ {
+  "chr": "千咲",
+  "chain": 3,
+  "chName": "踱过长夜的迷惘",
+  "value": 1.2,
+  "onlySkills": [
+   "s20"
+  ],
+  "skillTypes": [],
+  "raw": "锯环·终结"
+ },
+ {
+  "chr": "嘉贝莉娜",
+  "chain": 3,
+  "chName": "再燃血狩死猎之誓",
+  "value": 1.3,
+  "onlySkills": [],
+  "skillTypes": [
+   "共鸣解放"
+  ],
+  "raw": "共鸣解放"
+ },
+ {
+  "chr": "嘉贝莉娜",
+  "chain": 5,
+  "chName": "纵使光明远去，厄难焚身",
+  "value": 1.5,
+  "onlySkills": [
+   "s26"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣技能·掠袭"
+ },
+ {
+  "chr": "嘉贝莉娜",
+  "chain": 6,
+  "chName": "我仍炽耀不移，自有永有",
+  "value": 0.6,
+  "onlySkills": [
+   "s23"
+  ],
+  "skillTypes": [],
+  "raw": "闪避反击·罪业当涤"
+ },
+ {
+  "chr": "弗洛洛",
+  "chain": 1,
+  "chName": "钥匙，通往冥界的奥秘",
+  "value": 0.8,
+  "onlySkills": [
+   "s11"
+  ],
+  "skillTypes": [],
+  "raw": "亡与死的乐章"
+ },
+ {
+  "chr": "弗洛洛",
+  "chain": 1,
+  "chName": "钥匙，通往冥界的奥秘",
+  "value": 0.8,
+  "onlySkills": [
+   "s12"
+  ],
+  "skillTypes": [],
+  "raw": "永不消逝的梦呓"
+ },
+ {
+  "chr": "弗洛洛",
+  "chain": 2,
+  "chName": "绳索，重生更新的纽带",
+  "value": 0.75,
+  "onlySkills": [
+   "s6"
+  ],
+  "skillTypes": [],
+  "raw": "谱曲终末"
+ },
+ {
+  "chr": "露帕",
+  "chain": 4,
+  "chName": "旗帜于火飞扬",
+  "value": 1.25,
+  "onlySkills": [
+   "s19"
+  ],
+  "skillTypes": [],
+  "raw": "狼舞的决意·极"
+ },
+ {
+  "chr": "卡提希娅",
+  "chain": 3,
+  "chName": "以自身束悬高塔",
+  "value": 1.0,
+  "onlySkills": [
+   "s27"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣解放·看潮怒风哮之刃"
+ },
+ {
+  "chr": "布兰特",
+  "chain": 3,
+  "chName": "无惧惊涛骇浪",
+  "value": 0.42,
+  "onlySkills": [
+   "s21"
+  ],
+  "skillTypes": [],
+  "raw": "火焰归亡曲"
+ },
+ {
+  "chr": "相里要",
+  "chain": 5,
+  "chName": "群星的止境",
+  "value": 2.22,
+  "onlySkills": [
+   "s1"
+  ],
+  "skillTypes": [],
+  "raw": "延奏技能链式"
+ },
+ {
+  "chr": "相里要",
+  "chain": 5,
+  "chName": "群星的止境",
+  "value": 1.0,
+  "onlySkills": [
+   "s14"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣解放思维矩阵"
+ },
+ {
+  "chr": "相里要",
+  "chain": 6,
+  "chName": "坊市的烟火",
+  "value": 0.76,
+  "onlySkills": [
+   "s12"
+  ],
+  "skillTypes": [],
+  "raw": "使共鸣技能万方法则"
+ },
+ {
+  "chr": "吟霖",
+  "chain": 3,
+  "chName": "无情的断罪",
+  "value": 0.55,
+  "onlySkills": [
+   "s13"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣回路审判之雷"
+ },
+ {
+  "chr": "漂泊者-气动",
+  "chain": 5,
+  "chName": "生灭交错于来路",
+  "value": 0.2,
+  "onlySkills": [],
+  "skillTypes": [
+   "共鸣解放"
+  ],
+  "raw": "共鸣解放万象归墟"
+ },
+ {
+  "chr": "漂泊者-气动",
+  "chain": 6,
+  "chName": "万象崩落于风间",
+  "value": 0.3,
+  "onlySkills": [
+   "s15"
+  ],
+  "skillTypes": [],
+  "raw": "共鸣技能缥缈无相"
+ },
+ {
+  "chr": "安可",
+  "chain": 3,
+  "chName": "迷雾？黑海岸！",
+  "value": 0.4,
+  "onlySkills": [
+   "s7"
+  ],
+  "skillTypes": [],
+  "raw": "重击黑咩·暴走之炎"
+ },
+ {
+  "chr": "灯灯",
+  "chain": 5,
+  "chName": "快件已顺利签收",
+  "value": 1.0,
+  "onlySkills": [
+   "s13"
+  ],
+  "skillTypes": [],
+  "raw": "强光穿射造成"
+ }
+]
