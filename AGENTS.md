@@ -22,7 +22,7 @@
 |---|---|---|
 | P0 测试脚手架 | OK | _scripts/test-engine.mjs，174 项，跑法：node _scripts/test-engine.mjs |
 | P1 引擎抽离 | OK | Engine.Damage / Engine.Harm / Engine.Buff |
-| P2 数据契约 | OK | BUFFS 外置（460 条，v356 去双算后）、6 处数据修复、hits/concerto/unlock、双类型 8 条 |
+| P2 数据契约 | OK | BUFFS 外置（**445 条**，生效条目/唯一 id；口径见 `_memory\MEMORY.md` 一.dj，旧写 460/323 均作废）、6 处数据修复、hits/concerto/unlock、双类型 8 条（`types` 数组） |
 | P3a~P3d 时间轴 | OK | TL.preloadBuffs / triggerBuffs / dotStep / harmStep / applyEffects / record |
 | P8 可视化 | OK | 伤害点带、过滤（直伤/协同/主C/副C）、点与色带联动、按号位分道 |
 | P9 源数据写回 | OK | serve.py + POST /api/save，保存直接落盘并自动备份 |

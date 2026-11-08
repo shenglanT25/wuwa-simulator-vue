@@ -1783,29 +1783,6 @@ errN = 0 ｜ 今折守 1,293,924 ｜ 赞菲光 2,429,079（均未变）
 `AGENTS.md` 那句「`_scripts\` 是一次性历史脚本、旧路径不用改」已按现状更新。
 同表「视频解析线 建议 `C:/001STAR/wuwa-ocr`（待用户创建）」**未改**——那是尚未创建的外部工作区建议值，等用户定去留。
 
-## 八、版本控制（2026-11-08 起：本地 git 仓库）
-
-```
-仓库：C:\002START\鸣朝伤害模拟器2\.git   分支 main ｜ 初始提交 596bda4（v357 状态，482 文件，3.36 MiB）
-git：C:\002START\_tools\Git\cmd\git.exe   （PortableGit 2.56.0.4-64-bit 便携版）
-身份：Wu <1020122541@qq.com>   写在 <Git>\etc\gitconfig（system 域）+ 本仓库 local
-```
-
-- **为什么是便携版**：本机原本没有 git（无安装包、winget 是 0 字节商店占位）；助手命令令牌**写不进任何用户目录**
-  （`C:\Users\MYW\*`、`%TEMP%`、`C:\EXE`、`C:\ProgramData` 全 Access denied，只有 `C:\002START` 可写），故装到 `C:\002START\_tools\Git`。
-- **PATH 尚未加**：写 `HKCU\Environment` 被拒（“不允许所请求的注册表访问权”），需用户本人执行一次
-  `[Environment]::SetEnvironmentVariable('Path',[Environment]::GetEnvironmentVariable('Path','User')+';C:\002START\_tools\Git\cmd','User')`
-  并**重启产品**，裸 `git` 与 Git 面板才认；在此之前一律用全路径调用。
-- **`C:\Users\MYW\.gitconfig` 写不进**（Permission denied）→ 全局身份改写到 `<Git>\etc\gitconfig`（system 域），本仓库另存一份 local。
-- **入库 482 个文件**：主 HTML、`data\` 9 个数据源、`_scripts\`（含 `_appfeng-cache\` 源站原文，故意保留）、
-  `_docs\ _memory\ 机制交流\ 重构设计\`、`serve.py`、`AGENTS.md`、`.gitignore`。
-- **不进库**：`_backup\`(253MB)、`_work\`(399MB)、`_vendor\`(946MB)、`伤害视频\`(95MB)、`_tmp\`(59MB)、`_shots\`(2.2MB)、
-  `.idea\ .jxai\ __pycache__\ node_modules\`。
-- **日常用法**：`git status` → `git add -A` → `git commit -m "v358: …"`；改坏了 `git checkout -- <文件>` / `git reset --hard <commit>` 回退，
-  不必再把 `_backup\` 当唯一救命稻草（`serve.py` 的自动备份照常）。
-- 配置：`core.autocrlf=false`（按字节存，不做换行归一）、`core.longpaths=true`、`core.quotepath=false`（中文路径正常显示）、`init.defaultBranch=main`。
-- 根目录下有个空目录 `鸣朝伤害模拟器2\`（同名嵌套，空的，git 不跟踪；确认无用可删）。
-
 ### 一.di 2026-11-08 · v358 文档批：机制术语约定 + 面板类字段逐项收口（**数字未动**）
 
 ```
@@ -1836,7 +1813,9 @@ errN = 0 ｜ 今折守 1,293,924 ｜ 赞菲光 2,429,079（均未变）｜ 测�
 
 **3. 顺带核出的口径陷阱 / 与旧文档不一致（都写进 `术语约定.md` §10）**
 
-- `damage 总纲` §1.2 说 Σ攻击% 含「角色突破/天赋」，实测只有 4 个角色有；`字段对照-模拟器.md`（v163）整体过期（BUFFS 323→445、`types` 0→8）。
+- `damage 总纲` §1.2 说 Σ攻击% 含「角色突破/天赋」，实测只有 4 个角色有；`字段对照-模拟器.md`（v163）**整体过期**：
+  它写的「BUFFS 323 条」「`types[]` 0 条」都是旧数，现行口径是 **静态 BUFFS 445 条**、**`types` 8 条**
+  （数法与依据见下一节 `一.dj`；`AGENTS.md` 里曾写的 460 条同样作废）。
 - `schema-check.mjs` 的 `ZONES` 比引擎**宽 3 个词**：`effCap`（由 `effCapOf()` 单独读，正常）、**`fixLife`/`fixDef`（引擎根本没有，写进去静默不生效却会被放行）**。
 - `skilldeep` 只认 `type`、`multType` 只认 `skillTypes`（方向相反）；`elem/elemdeep/res` 的属性过滤只认 `elemType`。
 - 数据里延奏技能的 `type` 值是**「协奏」**，口头一律说「延奏技能」（不改数据，只统一叫法）。
@@ -1845,8 +1824,64 @@ errN = 0 ｜ 今折守 1,293,924 ｜ 赞菲光 2,429,079（均未变）｜ 测�
 各加了「按 `机制交流\术语约定.md` 的中文说法，不直接甩英文字段名」；`_memory\协作约定.md` 新增一节：
 **汇报/提问提到项目文件一律写完整绝对路径**（相对路径会被界面按默认工作区拼成不存在的路径，点了报「打开失败：路径不存在」）。
 
-**⚠ 未完成的一步**：两个技能已改在 `技能草稿\`（git 已入库），但**没有重新注册到技能库**——
-本会话（标准办公模式）没有 `register_skill` 工具。需要在 skill-create 模式里跑
-`register_skill(path="C:\002START\鸣朝伤害模拟器2\技能草稿\ww-mechanic-intake", update=true)` 与
-`...\ww-change-acceptance`，再用 `read_skill` 读回确认。
+**✅ 两个技能重新注册已完成（2026-11-09）**：`技能草稿\ww-mechanic-intake\SKILL.md` 与
+`技能草稿\ww-change-acceptance\SKILL.md` 的改动已用 `register_skill(..., update=true)` **覆盖注册进技能库**，
+两次注册都成功并用 `read_skill` 读回验证（读回内容已含新加的「必须写完整绝对路径」约定）。
+最后一次相关提交：**`c92b851`**（2026-11-09 00:05，`skills: 补齐机制接入技能的绝对路径约定（与改后验收技能对齐）`）。
+> 这里原本是一条 ⚠「待重新注册」的待办，现已归档为完成记录——**不要再重复执行**。
 
+### 一.dj 2026-11-09 · 口径订正：静态 BUFFS 445 条 / `types` 8 条 / 一.di 段落归位
+
+```
+errN = 0 ｜ 今折守 1,293,924 ｜ 赞菲光 2,429,079（均未变）
+测试 174 项全绿 ｜ schema-check 输出与改前逐行一致 ｜ 本轮只改文档（MEMORY / AGENTS / 17 号报告）
+```
+
+**1. 静态 BUFFS 的权威口径：445 条**（2026-11-09 实测，`data\增益-BUFFS.js`）
+
+- **生效条目 = 445，唯一 id = 445，无重复**。数法：node 用 `vm` 载入后读 `window.DATA_BUFFS.length` → `445`。
+- 行首 `{ id:` 的计数也是 **445**，与生效条目一致。
+- ⚠ **全文按 `id:"` 正则去数是 446**：多出的那 1 条是**第 131 行被注释掉的**
+  `// { id:"da_set_atk", chr:"da", fromSet:"jianxin", … }`（剪心辑梦之影 5 件套·谐度增幅，v356 去双算时注释，不生效）。
+  —— 所以「446」不是权威值；差额来自**注释**，不是折行；行首计数不会多也不会少。
+- 只认 445 这一个数；作废的旧说法：`机制交流\字段对照-模拟器.md`（v163）的 **323**、
+  `AGENTS.md` 与 `机制交流\17-验收报告.md` 里曾写的 **460**。
+- 脚本侧口径一览：`_scripts\audit-coverage.mjs` 已按 `BUFFS.length` 打印「静态 BUFFS = 445 条（vm 载入实测）」并注明 460 是旧口径；
+  `_scripts\schema-check.mjs`、`_scripts\test-engine.mjs` **没有硬编码 BUFFS 条数**（后者只校验 id 唯一，C139），无需改。
+
+**2. `types` 的权威口径：8 条技能**（2026-11-09 实测，`data\角色-技能.js`）
+
+- 技能库里带多伤害类型 `types` 数组的技能 **8 条，且 8 条都是 2 类**：
+  - 卡提希娅 `空01`：普攻 / 风蚀效应（1 条）
+  - 赞妮 `延1`：协奏 / 光噪效应；`e11`、`e12`：共鸣技能 / 光噪效应；`z11`、`z12`、`z13`、`z15`：重击 / 光噪效应（7 条）
+- 数法：node 遍历 `window.DATA_SKILLS_DB`，统计 `Array.isArray(s.types) && s.types.length` → `8`（同口径 `castTypes` 是 **19** 条，别混）。
+- 引擎读它的地方：`鸣潮伤害模拟器.html` 的 `Engine.Damage.hit` 里 `sd.types || [sd.type]`，供「伤害类型」过滤（`onlyTypes` / `multType`）匹配。
+- **为什么之前「核不到」**：这个字段只属于技能库，`data\增益-BUFFS.js` 里 0 处；而 `data\角色-技能.js` 是**单行大文件**，
+  `grep` 只会吐出被截断的一行，看起来像「没有」。查它请用 `vm` / 正则数 `"types":\[`（`grep` 不算数）。
+- 因此旧写法「`types` 0→8」改为「`types` 数组 8 条」，含义写清（多伤害类型技能），不再单写「0→8」这种看不出主语的缩写。
+
+**3. 段落位置**：原 `一.di` 被追加到了 §八（版本控制）之后、成了文件最后一段，与 `一.dg`/`一.dh` 的顺序不一致；
+本轮已把 `一.di`（连同本节 `一.dj`）移回 §八之前，恢复「`一.xx` 连续在后、§八 收尾」的结构。正文内容只做上面两处措辞订正，其余一字未动。
+
+## 八、版本控制（2026-11-08 起：本地 git 仓库）
+
+```
+仓库：C:\002START\鸣朝伤害模拟器2\.git   分支 main ｜ 初始提交 596bda4（v357 状态，482 文件，3.36 MiB）
+git：C:\002START\_tools\Git\cmd\git.exe   （PortableGit 2.56.0.4-64-bit 便携版）
+身份：Wu <1020122541@qq.com>   写在 <Git>\etc\gitconfig（system 域）+ 本仓库 local
+```
+
+- **为什么是便携版**：本机原本没有 git（无安装包、winget 是 0 字节商店占位）；助手命令令牌**写不进任何用户目录**
+  （`C:\Users\MYW\*`、`%TEMP%`、`C:\EXE`、`C:\ProgramData` 全 Access denied，只有 `C:\002START` 可写），故装到 `C:\002START\_tools\Git`。
+- **PATH 尚未加**：写 `HKCU\Environment` 被拒（“不允许所请求的注册表访问权”），需用户本人执行一次
+  `[Environment]::SetEnvironmentVariable('Path',[Environment]::GetEnvironmentVariable('Path','User')+';C:\002START\_tools\Git\cmd','User')`
+  并**重启产品**，裸 `git` 与 Git 面板才认；在此之前一律用全路径调用。
+- **`C:\Users\MYW\.gitconfig` 写不进**（Permission denied）→ 全局身份改写到 `<Git>\etc\gitconfig`（system 域），本仓库另存一份 local。
+- **入库 482 个文件**：主 HTML、`data\` 9 个数据源、`_scripts\`（含 `_appfeng-cache\` 源站原文，故意保留）、
+  `_docs\ _memory\ 机制交流\ 重构设计\`、`serve.py`、`AGENTS.md`、`.gitignore`。
+- **不进库**：`_backup\`(253MB)、`_work\`(399MB)、`_vendor\`(946MB)、`伤害视频\`(95MB)、`_tmp\`(59MB)、`_shots\`(2.2MB)、
+  `.idea\ .jxai\ __pycache__\ node_modules\`。
+- **日常用法**：`git status` → `git add -A` → `git commit -m "v358: …"`；改坏了 `git checkout -- <文件>` / `git reset --hard <commit>` 回退，
+  不必再把 `_backup\` 当唯一救命稻草（`serve.py` 的自动备份照常）。
+- 配置：`core.autocrlf=false`（按字节存，不做换行归一）、`core.longpaths=true`、`core.quotepath=false`（中文路径正常显示）、`init.defaultBranch=main`。
+- 根目录下有个空目录 `鸣朝伤害模拟器2\`（同名嵌套，空的，git 不跟踪；确认无用可删）。
