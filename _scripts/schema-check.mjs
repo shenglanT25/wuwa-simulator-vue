@@ -1,0 +1,300 @@
+// _scripts/schema-check.mjs —— 数据契约一致性校验（B0 · v358）
+//
+// 与 audit-duplicates.mjs 的分工：
+//   audit-duplicates.mjs = 7 段**历史回归基线**（每段常态条数已固定，看「有无新增」）
+//   schema-check.mjs     = **契约层**校验（结构/引用/互斥/声明自洽），给「最终版源数据」立规矩
+//
+// 用法：
+//   node _scripts/schema-check.mjs              # 打印报告；硬错误退出码 1
+//   node _scripts/schema-check.mjs --strict      # 警告也当失败（用于 B12 收尾）
+//   node _scripts/schema-check.mjs --md          # 直接输出 Markdown 片段
+//
+// 硬错误（H）= 数据不可能生效或必然算错；警告（W）= 已知近似/待收敛，需在白名单里登记
+import fs from "node:fs/promises";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..") + path.sep;
+const STRICT = process.argv.includes("--strict");
+const AS_MD = process.argv.includes("--md");
+
+// ---------------------------------------------------------------- 枚举
+const ZONES = ["atk", "dmg", "elem", "skill", "hpPct", "defPct", "defMult", "deep", "gndeep", "effectdeep", "effect",
+  "elemdeep", "def", "fixAtk", "skilldeep", "vuln", "crit", "cdm", "res", "fixDmg", "mult", "multType",
+  "multAdd", "final", "harm", "er", "effCap", "utility", "fixLife", "fixDef"];
+const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
+  "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
+const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "after", "post"];
+const SENT_SKILL = new Set(["任意", "", "*", "q"]);
+// 已知例外（新增条目必须写明理由，否则算硬错误）
+const ALLOW = {
+  "onlySkills:missing": ["qs_c6_heavy"],          // 秋水数据里没有「重击」技能（C163 白名单）
+  "zone:mult:noOnlySkills": [],                    // 目前无：mult/multAdd 必须锁技能，否则全技能加成
+  "dur999:withTrigger": [],                        // v227 后已全部补 dur；若新增需说明原文
+  "dup:semantic": ["ch__5_elem_81|dj_c5_low", "tq_c6_na|tq_c6_hv", "blt_c6_mult|blt_c6_ignite", "mu_12|mu_13", "mu_18|mu_19"],
+  // v358 新发现（H 类）：zone:"elem" 把属性写在 type 上，而引擎只读 elemType → 属性过滤静默失效。
+  // 修法：数据改 `elemType:"衍射"`（并删掉 type），按批次修；修完把 id 从这里删掉。
+  "elem:typeField": ["ch__3_elem_3", "ch__6_elem_26", "ch__2_elem_27", "ch__2_elem_28", "ch__3_elem_45",
+    "ch__4_elem_51", "ake_c1_elem", "ch__4_elem_54", "ch__4_elem_57", "ch__2_elem_59",
+    "ch__2_elem_71", "ch__6_elem_72", "ch__5_elem_78", "ch__5_elem_81", "dj_c5_low",
+    "ch__6_elemdeep_14"],
+};
+
+// ---------------------------------------------------------------- 载入
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "机制-状态.js", "机制-修正.js", "_manifest.js"];
+const ctx = { window: {}, console };
+vm.createContext(ctx);
+const loaded = [], missing = [];
+for (const f of DATA_FILES) {
+  try { vm.runInContext(await fs.readFile(WS + "data\\" + f, "utf8"), ctx, { filename: f }); loaded.push(f); }
+  catch (e) { missing.push(f); }
+}
+const W = ctx.window;
+const SKILLS_DB = W.DATA_SKILLS_DB || {};
+const BUFFS = W.DATA_BUFFS || [];
+const CHAR_DB = W.DATA_CHAR_DB || [];
+const ECHOES = W.DATA_ECHOES || [];
+const WEAPON_DB = W.DATA_WEAPON_DB || {};
+const STATES = W.DATA_STATES || {};
+const MODS = W.DATA_MODS || [];
+
+const CHARS = new Set(CHAR_DB.map(c => c.k));
+const codeCache = {};
+const codesOf = chr => (codeCache[chr] = codeCache[chr] || ((SKILLS_DB[chr] || []).map(s => s.code)));
+const setIds = new Set(ECHOES.map(s => s.id));
+const weaponNames = new Set();
+for (const t in WEAPON_DB) for (const w of WEAPON_DB[t]) weaponNames.add(w.n);
+
+const H = [], Wn = [];
+const hard = (group, msg) => H.push(`[H/${group}] ${msg}`);
+const warn = (group, msg) => Wn.push(`[W/${group}] ${msg}`);
+const isNum = v => typeof v === "number" && Number.isFinite(v);
+
+// ---------------------------------------------------------------- S1 结构
+const zoneSeen = {};
+for (const b of BUFFS) {
+  const where = b.id || "(无 id)";
+  if (!b.id) hard("S1", `条目缺 id：${JSON.stringify(b).slice(0, 80)}`);
+  for (const k of ["chr", "zone", "name", "who", "dur"]) {
+    if (b[k] === undefined || b[k] === null || b[k] === "") hard("S1", `${where} 缺必填字段 ${k}`);
+  }
+  if (b.zone && !ZONES.includes(b.zone)) hard("S1", `${where} zone="${b.zone}" 不在引擎白名单（会静默不生效）`);
+  zoneSeen[b.zone] = (zoneSeen[b.zone] || 0) + 1;
+  if (!isNum(Number(b.dur))) hard("S1", `${where} dur 不是数字：${b.dur}`);
+  if (b.chain !== undefined && !(Number.isInteger(Number(b.chain)) && Number(b.chain) >= 0 && Number(b.chain) <= 6)) {
+    hard("S1", `${where} chain=${b.chain} 超出 0..6`);
+  }
+  if (b.value !== undefined && b.zone !== "utility" && !isNum(Number(b.value))) hard("S1", `${where} value 不是数字：${b.value}`);
+  for (const tk of ["type", "skillTypes", "onlyTypes", "onlyCastTypes"]) {
+    const v = b[tk];
+    if (v === undefined) continue;
+    // zone 为 elem/elemdeep/effectdeep 时，type 装的是**属性名**（衍射/热熔…），不是技能类型 —— 在 S3 判（v358 新发现）
+    if (tk === "type" && (b.zone === "elem" || b.zone === "elemdeep" || b.zone === "effectdeep")) continue;
+    for (const t of (Array.isArray(v) ? v : [v])) {
+      if (!TYPES.includes(t)) warn("S1", `${where} ${tk}="${t}" 不在类型枚举里（可能是新词，需登记）`);
+    }
+  }
+}
+// id 唯一
+const dupId = {};
+for (const b of BUFFS) if (b.id) dupId[b.id] = (dupId[b.id] || 0) + 1;
+for (const [id, n] of Object.entries(dupId)) if (n > 1) hard("S1", `id 重复 ${n} 次：${id}`);
+
+// ---------------------------------------------------------------- S2 引用
+for (const b of BUFFS) {
+  if (!b.id) continue;
+  const isStar = b.chr === "*";
+  if (!isStar && b.chr && !CHARS.has(b.chr) && !codesOf(b.chr).length && !(b.who && CHARS.has(b.who))) {
+    // chr 允许拼音别名（引擎 chrCN 归一）；who 是中文名，两个都对不上才算可疑
+    warn("S2", `${b.id} chr="${b.chr}" / who="${b.who}" 都对不上 DATA_CHAR_DB`);
+  }
+  const refs = [];
+  if (b.skill && !SENT_SKILL.has(b.skill) && !TYPES.includes(b.skill)) refs.push(b.skill);
+  if (Array.isArray(b.skills)) refs.push(...b.skills.filter(c => !SENT_SKILL.has(c) && !TYPES.includes(c)));
+  if (Array.isArray(b.onlySkills)) refs.push(...b.onlySkills.filter(c => !SENT_SKILL.has(c)));
+  if (!isStar && refs.length) {
+    const codes = codesOf(b.chr);
+    if (codes.length) {
+      const bad = refs.filter(c => !codes.includes(c));
+      for (const c of bad) {
+        const key = `${b.id}->${c}`;
+        if (b.id === "qs_c6_heavy" || ALLOW["onlySkills:missing"].includes(b.id)) continue;
+        hard("S2", `${key} 引用了 ${b.chr} 不存在的技能 code（死引用）`);
+      }
+    }
+  }
+  if (b.fromSet && !setIds.has(b.fromSet) && b.fromSet !== "cjyd") {
+    warn("S2", `${b.id} fromSet="${b.fromSet}" 不在 DATA_ECHOES（cjyd 为已知例外）`);
+  }
+  for (const ck of ["forChr"]) {
+    if (b[ck] && !Array.isArray(b[ck])) warn("S2", `${b.id} ${ck} 建议写成数组`);
+  }
+}
+// 声明层引用
+for (const chr of Object.keys(STATES)) {
+  if (chr.startsWith("_")) continue;              // _meta 等元信息块
+  if (!CHARS.has(chr)) hard("S2", `DATA_STATES 里的「${chr}」不是 DATA_CHAR_DB 的角色名`);
+  const st = STATES[chr] || {};
+  for (const [rid, r] of Object.entries(st.res || {})) {
+    if (r.flag) continue;                                  // 标志位不需要 max
+    if (!isNum(r.max) || r.max <= 0) hard("S2", `DATA_STATES.${chr}.res.${rid} 缺 max 或 max<=0`);
+    if (r.chainMin !== undefined && !(r.chainMin >= 0 && r.chainMin <= 6)) hard("S2", `DATA_STATES.${chr}.res.${rid} chainMin 越界`);
+  }
+  for (const [i, rule] of (st.rules || []).entries()) {
+    if (rule.phase && !PHASES.includes(rule.phase)) hard("S2", `DATA_STATES.${chr}.rules[${i}] phase="${rule.phase}" 非法`);
+    for (const s of (rule.append ? [rule.append.skill] : [])) {
+      if (s && !codesOf(chr).includes(s)) hard("S2", `DATA_STATES.${chr}.rules[${i}] append.skill="${s}" 不存在`);
+    }
+    for (const c of (rule.when && rule.when.skills) || []) {
+      if (!codesOf(chr).includes(c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] when.skills 含不存在的 "${c}"`);
+    }
+    for (const e of (rule.emit || [])) {
+      for (const c of (e.onlySkills || [])) {
+        if (!codesOf(chr).includes(c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] emit.onlySkills 含不存在的 "${c}"`);
+      }
+      if (!e.why) warn("S2", `DATA_STATES.${chr}.rules[${i}] emit 缺 why（写不出原文依据）`);
+    }
+  }
+}
+for (const m of MODS) {
+  if (!CHARS.has(m.chr)) hard("S2", `DATA_MODS 里的「${m.chr}」不是角色名`);
+  if (!m.why) warn("S2", `DATA_MODS ${m.chr} 某条缺 why`);
+  for (const z of Object.keys(m.add || {})) if (!ZONES.includes(z)) hard("S2", `DATA_MODS ${m.chr} add 的乘区 "${z}" 引擎不认`);
+  for (const c of (m.when && m.when.skills) || []) {
+    if (!codesOf(m.chr).includes(c)) hard("S2", `DATA_MODS ${m.chr} when.skills 含不存在的 "${c}"`);
+  }
+}
+
+// ---------------------------------------------------------------- S3 互斥/矛盾
+for (const b of BUFFS) {
+  if (!b.id) continue;
+  if (b.skill && Array.isArray(b.onlySkills) && b.onlySkills.length && b.onlySkills.includes(b.skill) === false && b.skill !== "任意") {
+    // skill=触发技能，onlySkills=生效技能；若两者都写且不相交，条目可能永远不成立
+    warn("S3", `${b.id} 触发 skill="${b.skill}" 不在 onlySkills 里（确认不是 J 类互斥）`);
+  }
+  if ((b.zone === "mult" || b.zone === "multAdd") && !(Array.isArray(b.onlySkills) && b.onlySkills.length) && !b.type && !b.skillTypes) {
+    if (!ALLOW["zone:mult:noOnlySkills"].includes(b.id)) hard("S3", `${b.id} zone=${b.zone} 未锁 onlySkills（会变成全技能倍率加成）`);
+  }
+  if (Number(b.dur) >= 999 && (b.skill && b.skill !== "任意" || (b.skills && b.skills.length)) && !b.onEffect) {
+    if (!ALLOW["dur999:withTrigger"].includes(b.id)) {
+      warn("S3", `${b.id} dur=999 却带触发技能（原文可能有时长，属已知近似源）`);
+    }
+  }
+  if (b.skill && Array.isArray(b.skills) && b.skills.length) warn("S3", `${b.id} 同时写了 skill 与 skills（冗余，取并集）`);
+  // v358 新发现：elem / elemdeep / effectdeep 的属性过滤只认 elemType，写在 type 上等于没写（静默不过滤）
+  if ((b.zone === "elem" || b.zone === "elemdeep" || b.zone === "effectdeep") && b.type && !b.elemType) {
+    if (!ALLOW["elem:typeField"].includes(b.id)) {
+      hard("S3", `${b.id} zone=${b.zone} 把属性写在 type="${b.type}"（引擎只读 elemType，过滤失效）`);
+    }
+  }
+  if (b.elemType && b.zone !== "elem" && b.zone !== "res" && b.zone !== "elemdeep" && b.zone !== "effectdeep") {
+    warn("S3", `${b.id} 带 elemType 但 zone=${b.zone}（引擎只在 elem/res/elemdeep 读它）`);
+  }
+}
+
+// ---------------------------------------------------------------- S4 双算/同值
+const byChain = {};
+for (const b of BUFFS) {
+  if (!b.id || !b.chain || b.chr === "*") continue;
+  const k = `${b.chr}|C${b.chain}|${b.zone}|${Number(b.value)}`;
+  (byChain[k] = byChain[k] || []).push(b.id);
+}
+for (const [k, ids] of Object.entries(byChain)) {
+  if (ids.length < 2) continue;
+  const pair = ids.join("|");
+  const allow = ALLOW["dup:semantic"].some(a => a.split("|").every(x => ids.includes(x)));
+  if (!allow) warn("S4", `同角色同链同乘区同值（${k}）：${pair} —— 逐条对原文，可能是双算`);
+}
+
+// ---------------------------------------------------------------- S5 声明自洽
+for (const chr of Object.keys(STATES)) {
+  if (chr.startsWith("_")) continue;
+  const st = STATES[chr] || {};
+  const resIds = Object.keys(st.res || {});
+  const flags = resIds.filter(k => (st.res[k] || {}).flag);
+  const used = new Set(), flagsUsed = new Set();
+  for (const [i, rule] of (st.rules || []).entries()) {
+    const tag = `DATA_STATES.${chr}.rules[${i}]`;
+    // gate 是单个 {res,min/max/eq}，不是资源袋
+    if (rule.gate) {
+      if (!rule.gate.res) hard("S5", `${tag} gate 缺 res`);
+      else if (!resIds.includes(rule.gate.res)) hard("S5", `${tag} gate.res="${rule.gate.res}" 未在 res 里声明`);
+      for (const k of Object.keys(rule.gate)) if (!["res", "min", "max", "eq", "note"].includes(k)) warn("S5", `${tag} gate 有未知键 "${k}"`);
+    }
+    // take / gain / use 的键必须是资源
+    for (const bag of [rule.take, rule.gain, rule.use]) {
+      if (!bag) continue;
+      for (const [k, v] of Object.entries(bag)) {
+        if (!resIds.includes(k)) hard("S5", `${tag} 把未声明的 "${k}" 当资源用（take/gain/use）`);
+        else if (!flags.includes(k)) used.add(k);
+        if (rule.use && !bag[k + "\u0000__"]) {
+          // use 的值必须写成 "<zone>:<expr>"
+          const z = String(v).split(":")[0];
+          if (!ZONES.includes(z)) hard("S5", `${tag} use.${k}="${String(v).slice(0, 24)}…" 前半段不是合法乘区（应写 "<zone>:<表达式>"）`);
+        }
+      }
+    }
+    // add 的键必须是乘区
+    if (rule.add) {
+      for (const [k, v] of Object.entries(rule.add)) {
+        if (!ZONES.includes(k)) hard("S5", `${tag} add 的键 "${k}" 不是引擎 recognize 的乘区（乘算用 mult，加算用 multAdd）`);
+        const expr = String(v);
+        for (const m of expr.matchAll(/res\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+          if (!resIds.includes(m[1])) hard("S5", `${tag} add 表达式引用了未声明的资源 res.${m[1]}`);
+          else used.add(m[1]);
+        }
+      }
+    }
+    // set / clear 的键：资源或标志位
+    const stepKeys = [...Object.keys(rule.set || {}), ...(Array.isArray(rule.clear) ? rule.clear : [])];
+    for (const k of stepKeys) {
+      if (!resIds.includes(k)) warn("S5", `${tag} 的 set/clear 提到 "${k}"，但它没在 res 里声明（是标志位请写 {flag:true}）`);
+      else if (flags.includes(k)) flagsUsed.add(k);
+      else used.add(k);
+    }
+    // 表达式中出现的 res.xxx 也要登记
+    for (const bag of [rule.set, rule.gain, rule.take]) {
+      for (const v of Object.values(bag || {})) {
+        for (const m of String(v).matchAll(/res\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+          if (!resIds.includes(m[1])) hard("S5", `${tag} 表达式引用了未声明的资源 res.${m[1]}`);
+          else used.add(m[1]);
+        }
+      }
+    }
+  }
+  for (const id of resIds) {
+    if (flags.includes(id)) { if (!flagsUsed.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 是标志位但没有任何规则 set/clear 它`); continue; }
+    if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
+  }
+}
+
+// ---------------------------------------------------------------- 报告
+const out = [];
+const P = s => out.push(s);
+if (AS_MD) {
+  P(`### schema-check（${new Date().toISOString().slice(0, 19).replace("T", " ")}）`);
+  P("");
+  P(`载入 ${loaded.length} 个文件${missing.length ? `，**缺** ${missing.join("／")}` : ""}；BUFFS ${BUFFS.length} ／ 角色 ${CHARS.size} ／ DATA_STATES ${Object.keys(STATES).length} ／ DATA_MODS ${MODS.length}`);
+  P("");
+  P(`| 组 | 硬错误 H | 警告 W |`);
+  P(`|---|---:|---:|`);
+  for (const g of ["S1", "S2", "S3", "S4", "S5"]) {
+    P(`| ${g} | ${H.filter(x => x.startsWith(`[H/${g}]`)).length} | ${Wn.filter(x => x.startsWith(`[W/${g}]`)).length} |`);
+  }
+  if (H.length) { P(""); P("**硬错误**："); for (const x of H) P(`- ${x}`); }
+  if (Wn.length) { P(""); P("<details><summary>警告明细</summary>"); P(""); for (const x of Wn) P(`- ${x}`); P(""); P("</details>"); }
+} else {
+  P(`=== schema-check（加载 ${loaded.length} 文件，缺 ${missing.length}）`);
+  P(`BUFFS ${BUFFS.length} ｜ 角色 ${CHARS.size} ｜ DATA_STATES ${Object.keys(STATES).length} ｜ DATA_MODS ${MODS.length}`);
+  for (const g of ["S1", "S2", "S3", "S4", "S5"]) {
+    const h = H.filter(x => x.startsWith(`[H/${g}]`)).length;
+    const w = Wn.filter(x => x.startsWith(`[W/${g}]`)).length;
+    P(`  ${g}：H ${h} ｜ W ${w}`);
+  }
+  if (H.length) { P("\n--- 硬错误 H（必须修）"); for (const x of H) P("  " + x); }
+  if (Wn.length) { P("\n--- 警告 W（近似/待收敛，允许但要登记）"); for (const x of Wn) P("  " + x); }
+  P(`\n结论：${H.length === 0 ? "结构契约通过" : "存在 " + H.length + " 条硬错误"}${STRICT && Wn.length ? "（--strict：警告也计入失败）" : ""}`);
+}
+console.log(out.join("\n"));
+process.exit(H.length || (STRICT && Wn.length) ? 1 : 0);

@@ -1,0 +1,248 @@
+// _scripts/audit-coverage.mjs —— 全角色 × 机制 × 精确度 覆盖矩阵（B0 · v358）
+//
+// 目的：把「哪个角色的 技能 / 共鸣链 / 专武 精确到什么程度」变成**机器可重跑**的矩阵，
+//       替代手写台账（三份旧文档口径互相矛盾，见 机制交流/25 号文档 §0）。
+//
+// 用法：
+//   node _scripts/audit-coverage.mjs            # 生成 机制交流/27-覆盖矩阵.md 并打印摘要
+//   node _scripts/audit-coverage.mjs --stdout    # 只打印，不写文件
+//
+// 设计原则：
+//   1. **只读**：不跑引擎、不改任何数据文件（跑引擎的风险留给 test-engine.mjs）。
+//   2. 机械事实（技能数/条目数/字段有无/引擎分支计数）全部由脚本算；
+//      人工判断（缺口、分级）集中在下面的 GAPS / STATES / DATA_SOURCE 三张表里，可审计。
+//   3. 输出带数据指纹（文件字节数），便于判断是否过期。
+import fs from "node:fs/promises";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..") + path.sep;
+const OUT_MD = WS + "机制交流\\27-覆盖矩阵.md";
+const stdoutOnly = process.argv.includes("--stdout");
+
+// ---------------------------------------------------------------- 人工判断表
+// STATES：引擎里已有的角色专属状态对象（来源：鸣潮伤害模拟器.html，v357 实测）
+const STATES = {
+  赞妮: ["zf(焰光/烈阳余烬)"],
+  清宵: ["qingState(清邪剑诀/心识锁定/天心空明)", "qingRes(琴心/剑韵/心剑意)"],
+  达妮娅: ["daniaRes(黯核/共形/虚质/熵变/蚀域/简并)"],
+  爱弥斯: ["aimState(震谐轨迹/星屑/同步率)"],
+  莫宁: ["mo(质能等价·广域观测)", "hg(偏谐值槽·谐振场)"],
+  锁暝: ["suoRes(妄执/念起念深/禁锁契主/协契)"],
+  心: ["xinRes(应世心/照世心/统御众机)"],
+  菲比: ["feiState(祈愿/福音/赦罪·告解)"],
+  千咲: ["qxState(虚无绞痕→虚湮)"],
+  丹瑾: ["resLayers(彤华，走轴列)"],
+  陆·赫斯: ["opts.lu*(日髓能流/终局之释义/黄金裁量)"],
+};
+// GAPS：已知未精确项（来源：机制交流/23-未完成核查-v356.md + 22 审核表，v357 复核）
+const GAPS = {
+  达妮娅: "C2 聚爆/简并（全库无【聚爆效应】来源）、C6 引爆+200%/额外干涉",
+  清宵: "无（v357 已按 mingzuo 收口；样板批再走一遍声明化）",
+  嘉贝莉娜: "C2 缺；C1/C6 仍是 needFlag 手动门（余火层数未建）",
+  丽贝卡: "C4 缺；C6 是固定 +40% 近似，不是「其它来源×1.4」",
+  卡提希娅: "C6 无芙露德莉丝形态区分（通用易伤 40%）",
+  白芷: "C4 治疗次数/治疗量未统计（无 healTotal 字段）",
+  琳奈: "C3 逐层（现 25 层满层手动门）、C6 心之彩层数未建",
+  心: "C4 引擎分支是死代码（技能无【电磁效应】来源）、C5 免死仅 utility",
+  穗穗: "C1/C3/C4 只有 utility（20s 占位）",
+  "秧秧·玄翎": "C1/C5 只有 utility（20s 占位）",
+  洛可可: "C1 缺（BUFFS 无条目）",
+  西格莉卡: "C3 缺（BUFFS 无条目）",
+  露西: "C2/C5 缺（BUFFS 无条目）",
+  秋水: "缺「重击」技能数据（qs_c6_heavy 无法映射，C163 白名单）",
+  // 「（…）」开头的条目 = 已定性为不做/已收口，不算缺口（不影响分级）
+  赞妮: "（C6 致死护盾按用户要求不做，其余已收口）",
+};
+// 专武：引擎 WEAPONS.DEF_WN 里点名映射的（其余角色用 124 把武器库里的通用武器）
+const SIGNATURE_W = new Set(["赞妮", "菲比", "椿", "洛可可", "清宵", "达妮娅", "莫宁", "今汐", "折枝", "守岸人", "心", "锁暝"]);
+
+// ---------------------------------------------------------------- 载入数据
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "声骸-首位.js", "枚举-声骸.js", "枚举-效应.js", "机制-状态.js", "机制-修正.js", "_manifest.js"];
+const ctx = { window: {}, console };
+vm.createContext(ctx);
+const fingerprints = [];
+const missing = [];
+for (const f of DATA_FILES) {
+  try {
+    const src = await fs.readFile(WS + "data\\" + f, "utf8");
+    vm.runInContext(src, ctx, { filename: f });
+    fingerprints.push([f, Buffer.byteLength(src)]);
+  } catch (e) {
+    missing.push(f + "（" + String(e.message).split("\n")[0] + "）");
+  }
+}
+const W = ctx.window;
+const SKILLS_DB = W.DATA_SKILLS_DB || {};
+const CHAR_DB = W.DATA_CHAR_DB || [];
+const BUFFS = W.DATA_BUFFS || [];
+const BRANCH = W.DATA_SKILL_BRANCH || {};
+const STATES_DATA = W.DATA_STATES || {};
+const MODS_DATA = W.DATA_MODS || [];
+const ECHOES = W.DATA_ECHOES || [];
+const WEAPON_DB = W.DATA_WEAPON_DB || {};
+const CHAR_NAMES = CHAR_DB.map(c => c.k);
+
+// 缓存（原文）里的共鸣链：名字归一（漂泊者在缓存里写作「漂泊者·导电」）
+const cacheDir = WS + "_scripts\\_appfeng-cache\\";
+let mzMap = {};      // 中文名 -> mingzuo 条数
+let cacheErr = "";
+try {
+  const list = JSON.parse(await fs.readFile(cacheDir + "_list.json", "utf8"));
+  for (const it of list) {
+    try {
+      const d = JSON.parse(await fs.readFile(cacheDir + it.id + ".json", "utf8"));
+      // 缓存里漂泊者写作「漂泊者·导电」，data 里是「漂泊者-导电」；
+      // 而「秧秧·玄翎」「陆·赫斯」本身就带中点 —— 两种写法都登记，别一律替换
+      const raw = String(d.name || it.name || "");
+      const n = (d.mingzuo || []).length;
+      for (const nm of [raw, raw.replace(/·/g, "-")]) {
+        if (nm && (!mzMap[nm] || n > mzMap[nm])) mzMap[nm] = n;
+      }
+    } catch (e) { /* 空壳 json（同名角色第二份）忽略 */ }
+  }
+} catch (e) { cacheErr = String(e.message); }
+
+// 引擎（HTML）里的角色硬编码盘点
+const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+const htmlLines = html.split("\n");
+const engineChars = [...new Set([...html.matchAll(/chrCN\([^)]*\)\s*===\s*"([^"]+)"/g)].map(m => m[1]))];
+const ENGINE_COUNT = (html.match(/chrCN\([^)]*\)\s*===\s*"/g) || []).length;
+const dynBuffSets = (html.match(/buffMap\.set\(/g) || []).length;
+const dynPush = (html.match(/nowActive\.push/g) || []).length;
+const hitOptsAssign = (html.match(/_hitOpts\.[A-Za-z]+\s*=/g) || []).length;
+
+// ---------------------------------------------------------------- 逐角色统计
+const byWho = {};
+for (const b of BUFFS) {
+  const who = String(b.who || b.chr || "?");
+  const d = byWho[who] || (byWho[who] = { chain: 0, utility: 0, all: 0, needFlag: 0, dur999: 0, fixed: 0 });
+  d.all++;
+  if (b.chain) d.chain++;
+  if (b.zone === "utility") d.utility++;
+  if (b.needFlag) d.needFlag++;
+  if (Number(b.dur) >= 999) d.dur999++;
+  // 「固定值」近似：常驻 + 没有触发技能 + 没有 onEffect（半永久静态块）
+  if (Number(b.dur) >= 999 && !b.onEffect && (!b.skill || b.skill === "任意") && !b.skills) d.fixed++;
+}
+
+function chainStatus(chr, cnum, engHas) {
+  const list = BUFFS.filter(b => (b.who === chr || b.chr === chr) && Number(b.chain) === cnum);
+  if (list.length) {
+    const manual = list.some(b => b.needFlag);
+    return manual ? "门" : "条";
+  }
+  if (engHas) return "擎";
+  const st = STATES_DATA[chr];
+  if (st && Array.isArray(st.rules) && st.rules.some(r => String(r.chain || "") === String(cnum))) return "擎";
+  if (MODS_DATA.some(m => (m.chr === chr) && String(m.chain || "") === String(cnum))) return "擎";
+  return "缺";
+}
+
+function grade(chr, row) {
+  // 分级只看"离精确还差什么"，不看条目数：
+  //   D 有明确未实现机制（23 号文档口径，GAPS 里以「（…）」开头的视为已定性不做）
+  //   C 有状态机（引擎内或已声明）→ 迁移必须做等价证明
+  //   A 链条目齐、无手动门、无 utility、无引擎分支 → 纯声明核对
+  //   B 其余（多为"有条目但要精确化"或引擎只有少量额外 hit）
+  const gap = GAPS[chr] || "";
+  if (gap && !/^（/.test(gap) && !/^无/.test(gap)) return "D";
+  if (STATES[chr] || row.declStates) return "C";
+  if (row.missingChain === 0 && row.needFlag === 0 && row.utility === 0 && !row.engBranch) return "A";
+  return "B";
+}
+
+const rows = [];
+for (const chr of CHAR_NAMES) {
+  const sk = SKILLS_DB[chr] || [];
+  const b = byWho[chr] || { chain: 0, utility: 0, all: 0, needFlag: 0, dur999: 0, fixed: 0 };
+  const engBranch = engineChars.includes(chr);
+  const st = STATES_DATA[chr];
+  const mods = MODS_DATA.filter(m => m.chr === chr).length;
+  const chains = [1, 2, 3, 4, 5, 6].map(n => chainStatus(chr, n, engBranch));
+  const row = {
+    chr,
+    skills: sk.length,
+    chainSkills: sk.filter(s => ((s.unlock || {}).chain || 0) > 0).length,
+    res: sk.filter(s => s.resPerPoint).length,
+    eff: sk.filter(s => s.applyEffect || s.applyOffset || s.offsetMode).length,
+    fn: sk.filter(s => s.heal || s.shield || s.utility).length,
+    chain: b.chain, utility: b.utility, all: b.all,
+    needFlag: b.needFlag, dur999: b.dur999, fixed: b.fixed,
+    engBranch, states: (STATES[chr] || []), declStates: st ? Object.keys(st.res || {}).length : 0, mods,
+    chains,
+    missingChain: chains.filter(x => x === "缺").length,
+    sig: SIGNATURE_W.has(chr) ? "专" : "通",
+    mz: mzMap[chr] || 0,
+    gap: GAPS[chr] || "",
+  };
+  row.grade = grade(chr, row);
+  rows.push(row);
+}
+
+const HOURS = { A: 0.5, B: 1.5, C: 3, D: 5 };
+const sumHours = rows.reduce((a, r) => a + HOURS[r.grade], 0);
+const num = k => rows.reduce((a, r) => a + r[k], 0);
+
+// ---------------------------------------------------------------- 输出
+const L = [];
+const push = (...a) => L.push(...a);
+push(`# 全角色覆盖矩阵（自动生成 · 请勿手改）`, "");
+push(`> 生成器：\`node _scripts/audit-coverage.mjs\`　｜　输出：本文件 + 控制台摘要`);
+push(`> 数据指纹（字节）：${fingerprints.map(([f, n]) => `${f}=${n}`).join("　")}`, "");
+push(`> 状态码：**条**=有 BUFFS 条目 ｜ **门**=有条目但带 needFlag 手动门 ｜ **擎**=引擎/声明分支 ｜ **缺**=没找到落点`);
+push(`> 分级：A≈0.5h（纯声明核对）｜B≈1.5h（精确化/少量手动门）｜C≈3h（状态机声明化+等价证明）｜D≈5h（缺机制/缺数据来源）`, "");
+if (missing.length) push(`> ⚠️ 未载入：${missing.join("；")}`, "");
+if (cacheErr) push(`> ⚠️ 原文缓存读取失败：${cacheErr}`, "");
+push(`## 0. 汇总`, "");
+push(`| 项 | 值 |`, `|---|---|`);
+push(`| 角色 | ${rows.length} |`);
+push(`| 技能 | ${num("skills")} |`);
+push(`| BUFFS（静态） | ${BUFFS.length} |`);
+push(`| 链条目 | ${num("chain")} |`);
+push(`| utility 条目 | ${num("utility")} |`);
+push(`| needFlag 手动门 | ${num("needFlag")} |`);
+push(`| dur>=999 常驻 | ${num("dur999")} |`);
+push(`| 引擎内联角色分支的角色数 | ${engineChars.length}（共 ${ENGINE_COUNT} 处 chrCN(...)===） |`);
+push(`| 引擎动态注入 buff | buffMap.set ${dynBuffSets} ｜ nowActive.push ${dynPush} ｜ _hitOpts 赋值 ${hitOptsAssign} |`);
+push(`| 状态机（引擎） | ${Object.keys(STATES).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
+push(`| 状态机（已声明 DATA_STATES） | ${rows.filter(r => r.declStates).length} 角色 ｜ DATA_MODS ${MODS_DATA.length} 条 |`);
+push(`| 原文（mingzuo）可核 | ${rows.filter(r => r.mz >= 6).length}/${rows.length} 角色 |`);
+push(`| 分级分布 | A ${rows.filter(r => r.grade === "A").length} ｜ B ${rows.filter(r => r.grade === "B").length} ｜ C ${rows.filter(r => r.grade === "C").length} ｜ D ${rows.filter(r => r.grade === "D").length} |`);
+push(`| 角色工作量合计 | ≈ ${sumHours} 人时（不含工具与批验收） |`, "");
+push(`> 口径说明：**静态 BUFFS = ${BUFFS.length} 条**（vm 载入实测）。文档里写的「460 条」是旧口径；`, "");
+push(`> 另有一条 \`// { id:"da_set_atk", … }\` 被注释掉（谐度破坏增幅不计伤害），所以按 \`id:"\` 正则会多数出 1 条。`, "");
+
+push(`## 1. 主矩阵`, "");
+push(`| 角色 | 技能 | 链技 | 资源技 | 效应技 | 功能技 | 链条目 | utility | needFlag | dur999 | C1..C6 | 引擎分支 | 已声明 | 专武 | 原文 | 分级 | 已知缺口 |`);
+push(`|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|---|`);
+for (const r of rows) {
+  push(`| ${r.chr} | ${r.skills} | ${r.chainSkills} | ${r.res} | ${r.eff} | ${r.fn} | ${r.chain} | ${r.utility} | ${r.needFlag} | ${r.dur999} | ${r.chains.join("")} | ${r.engBranch ? "Y" : ""} | ${r.declStates ? r.declStates + "资源" + (r.mods ? "+" + r.mods + "修正" : "") : ""} | ${r.sig} | ${r.mz >= 6 ? "6" : r.mz || "—"} | **${r.grade}** | ${r.gap || ""} |`);
+}
+
+push("", `## 2. 近似源清单（本轮要收敛的三类）`, "");
+push(`### 2.1 needFlag 手动门（${num("needFlag")} 条）`, "");
+const manual = BUFFS.filter(b => b.needFlag);
+push(`| 角色 | id | 名称 | zone | value |`, `|---|---|---|---|---|`);
+for (const b of manual) push(`| ${b.who || b.chr} | \`${b.id}\` | ${b.name || ""} | ${b.zone} | ${b.value} |`);
+push("", `### 2.2 utility 未数值化（${num("utility")} 条）`, "");
+push(`| 角色 | id | 名称 | 占位 dur |`, `|---|---|---|---|`);
+for (const b of BUFFS.filter(x => x.zone === "utility")) push(`| ${b.who || b.chr} | \`${b.id}\` | ${b.name || ""} | ${b.dur} |`);
+
+push("", `## 3. 引擎硬编码盘点`, "");
+push(`角色名比较出现在这些角色上（共 ${ENGINE_COUNT} 处）：${engineChars.join("、")}`, "");
+push(`状态对象（人工表，见脚本 STATES）：`, "");
+push(`| 角色 | 状态对象 |`, `|---|---|`);
+for (const [k, v] of Object.entries(STATES)) push(`| ${k} | ${v.join(" ／ ")} |`);
+
+push("", `## 4. 用法规约`, "");
+push(`- 本文件**只能由脚本生成**，手工修改会在下次运行被覆盖；要改结论请改 \`_scripts/audit-coverage.mjs\` 里的 GAPS / STATES / SIGNATURE_W 表，并写明依据。`);
+push(`- 判据是「落点存在」而不是「效果好」：**有条目 ≠ 精确**。逐条精确度要看 23 号文档与 22 号审核表的备注列。`);
+push("");
+
+const md = L.join("\n");
+if (!stdoutOnly) await fs.writeFile(OUT_MD, md, "utf8");
+console.log(md.split("\n").slice(0, 40).join("\n"));
+console.log(`\n…（共 ${L.length} 行）${stdoutOnly ? "" : "已写入 " + OUT_MD}`);
+console.log(`\n汇总：角色 ${rows.length} ｜ 技能 ${num("skills")} ｜ BUFFS ${BUFFS.length} ｜ 引擎分支角色 ${engineChars.length} ｜ 分级 A${rows.filter(r => r.grade === "A").length}/B${rows.filter(r => r.grade === "B").length}/C${rows.filter(r => r.grade === "C").length}/D${rows.filter(r => r.grade === "D").length} ｜ ≈${sumHours} 人时`);
