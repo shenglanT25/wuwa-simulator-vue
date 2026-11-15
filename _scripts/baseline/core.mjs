@@ -1,0 +1,383 @@
+// _scripts/baseline/core.mjs —— 角色基准测试体系·公共内核
+// ---------------------------------------------------------------------------
+// 职责：只读地把「标准面板 + 单技能 / 输出轴 / 对比 / 注入」跑成数字。
+//   · 不改引擎、不改 data\、不改 test-engine.mjs；
+//   · 一切数字都来自 鸣潮伤害模拟器.html 的当前实现（boot() 同一套沙箱）；
+//   · 生成器（baseline-gen.mjs）与跑测器（baseline-run.mjs）共用本文件 ——
+//     同一份口径，避免「生成与校验各算一遍」。
+//
+// ★ 隔离协议（为什么每次都要 restore）
+//   1. `weaponResoBuffs()` 会为**所有已注册角色**生成武器谐振 buff，且其中 team:true 的会给全队加属性
+//      （实测 4 条：和光回唱/星序协响/宙算仪轨/沉冥）。所以「装了谁的武器」会污染别的角色的数字。
+//   2. `ECHO_CONFIG` 是全局可变对象，runSimulation 不会复原它；`harmCfg()` 还会往里补默认字段。
+//   3. 因此：boot → 全量 ensureChar → 打快照 SNAP；每次跑之前 restore(SNAP)，
+//      只给「本次参演的角色」装标准面板，其余角色的 weaponName 一律清空 —— 同一张卡在任何跑序下同值。
+//   （设计依据：机制交流\33-角色基准测试体系设计.md §4.2 / §6.4 / §6.7）
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { boot } from "../回归探针.mjs";
+
+export const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const BASE_DIR = path.join(WS, "_scripts", "baseline");
+export const CARDS_DIR = path.join(BASE_DIR, "cards");
+export const ROT_DIR = path.join(BASE_DIR, "rotations");
+export const REPORT_DIR = path.join(BASE_DIR, "report");
+export const OFFICIAL_JSON = path.join(WS, ".jxai", "tmp", "echo_final2.json");
+export const CHAIN_LEVELS = [0, 1, 2, 3, 4, 5, 6];
+export const CHAIN_ASSERT = [0, 1, 3, 6];        // 用户口径：单技能卡至少覆盖 0/1/3/6 链
+export const DAMAGE_TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸"];
+
+const L = (x) => JSON.stringify(x);
+
+// ============================================================
+// 1. 引擎
+// ============================================================
+export async function openEngine() {
+  const { run, errs } = await boot();
+  if (errs && errs.length) throw new Error("banner 引擎加载失败：\n" + errs.join("\n"));
+  // 60 角色全量注册（§6.4：注册安全，填装备不安全）
+  run(`(function(){ CRIT_MODE = "expect"; CHAR_DB.forEach(function(c){ try { ensureChar(c.k); } catch(e) {} }); })()`);
+  const keys = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG))`));
+  // 快照：全部 ECHO_CONFIG（深度序列化）→ 放进 VM 里一份，供 restore 使用
+  const snapJson = run(`JSON.stringify(ECHO_CONFIG)`);
+  run(`window.__BL_SNAP = JSON.parse(${L(snapJson)});`);
+  const api = run(`({
+    CHARS: CHARS, SKILLS: SKILLS, BUFFS: BUFFS, CHAR_DB: CHAR_DB, ECHOES: DATA_ECHOES,
+    echoBonus: echoBonus, whiteAtkOf: whiteAtkOf, wpOf: wpOf, chrCN: chrCN, canonKey: canonKey,
+    runSimulation: runSimulation, applyPlan: applyPlan, recalc: recalc, PLANS: PLANS,
+    weaponResoBuffs: weaponResoBuffs, Engine: Engine, echoCfg: echoCfg
+  })`);
+
+  /** 复原到「全量注册后的初始态」 */
+  function restore() {
+    run(`(function(){
+      var s = window.__BL_SNAP;
+      Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+      Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(s[k])); });
+    })()`);
+  }
+
+  /**
+   * 装面板：先 restore，再清空所有角色的武器（隔离），最后把 specs 里的面板写进配置。
+   * specs: [{key, set, weaponName, slots, fixedAtk, echo4c, subTier, chain}]
+   */
+  function installPanels(specs, opts = {}) {
+    restore();
+    const keys = specs.map((s) => s.key);
+    run(`(function(keys){
+      Object.keys(ECHO_CONFIG).forEach(function(k){
+        var cn = canonKey(k);
+        if (keys.indexOf(k) < 0 && keys.indexOf(cn) < 0) { ECHO_CONFIG[k].weaponName = ""; }
+      });
+    })(${L(keys)})`);
+    for (const s of specs) {
+      run(`(function(spec){
+        var k = spec.key;
+        ECHO_CONFIG[k] = {
+          set: spec.set, slots: spec.slots, weaponName: spec.weaponName,
+          fixedAtk: spec.fixedAtk !== false, weapon: spec.weapon || 1,
+          echo4c: spec.echo4c !== false, chain: spec.chain || 0, subTier: spec.subTier || 7
+        };
+        if (spec.mode) ECHO_CONFIG[k].mode = spec.mode;
+      })(${L(s)})`);
+    }
+    if (opts.bare) return;
+  }
+
+  /** 空面板（维度④ 注入用：把声骸/套装/武器全部清掉，只留乘法恒等式） */
+  function installBare(keys) {
+    restore();
+    run(`(function(keys){
+      Object.keys(ECHO_CONFIG).forEach(function(k){ ECHO_CONFIG[k].weaponName = ""; });
+      keys.forEach(function(k){ ECHO_CONFIG[k] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 }; });
+    })(${L(keys)})`);
+  }
+
+  function setChain(key, chain) { run(`ECHO_CONFIG[${L(key)}].chain = ${chain};`); }
+
+  /** 面板数字（echoBonus 原始值，不含 CHARS 基础 5%/150%） */
+  function panelNumbers(key, elem, types = DAMAGE_TYPES) {
+    return JSON.parse(run(`(function(key, elem, types){
+      var eb = echoBonus(key, elem, types[0]);
+      return JSON.stringify({
+        whiteAtk: whiteAtkOf(key),
+        atkPct: eb.atkPct, fixAtk: eb.fixAtk, lifePct: eb.lifePct, flatLife: eb.flatLife,
+        defPct: eb.defPct, erPct: eb.erPct, elem: eb.elem, skill: eb.skill, crit: eb.crit, cdm: eb.cdm,
+        skillByType: (function(){ var o={}; types.forEach(function(t){ o[t]=echoBonus(key, elem, t).skill; }); return o; })()
+      });
+    })(${L(key)}, ${L(elem)}, ${L(types)})`));
+  }
+
+  /** 单技能：返回该 skill 自己的命中行 */
+  function runSkill(key, sid, chain) {
+    setChain(key, chain);
+    const hits = JSON.parse(run(`(function(key, sid){
+      var r = runSimulation([{t:1, chr:key, skill:sid, mult:null, times:1, res:0, note:""}]);
+      return JSON.stringify(r.hits.map(function(h){
+        return {sid:h.sid, idx:h.idx, dmg:h.dmg, mult:h.mult, type:h.type, auto:!!h.auto, buffIds:h.buffIds};
+      }));
+    })(${L(key)}, ${L(sid)})`));
+    return summarize(hits.filter((h) => h.sid === sid));
+  }
+
+  /** 任意轴：返回全部命中（含 cum）与按角色聚合 */
+  function runAxis(rows) {
+    return JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({
+        hits: r.hits.map(function(h){ return {t:h.t, chr:h.chr, sid:h.sid, idx:h.idx, dmg:h.dmg, mult:h.mult, type:h.type, auto:!!h.auto, buffIds:h.buffIds}; }),
+        cum: r.cum, effTotal: r.effTotal
+      });
+    })(${L(rows)})`));
+  }
+
+  /** 预设方案 KPI（与 test-engine C5 同口径：applyPlan + recalc + Math.round(cum)） */
+  function planKpi(planId) {
+    restore();
+    return JSON.parse(run(`(function(id){
+      applyPlan(id); recalc();
+      return JSON.stringify({ id: id, kpi: Math.round(LAST_RES.cum), raw: LAST_RES.cum,
+        hits: LAST_RES.hits.length });
+    })(${L(planId)})`));
+  }
+
+  /** 纯乘区注入（维度④）：whiteAtk 固定 1000、activeBuffs 只有注入条目 */
+  function hitDirect(key, sid, buffs) {
+    return JSON.parse(run(`(function(key, sid, buffs){
+      var r = Engine.Damage.hit(key, sid, buffs, 1000, null, 1, 0);
+      return JSON.stringify({ dmg: r.dmgVal, mult: r.mult, critExp: r.critExp, defF: r.defF,
+        dmgMult: r.dmgMult, deepMult: r.deepMult, finalMult: r.finalMult,
+        applied: r.appliedBuffIds, types: r.types });
+    })(${L(key)}, ${L(sid)}, ${L(buffs)})`));
+  }
+
+  return { run, api, keys, snapJson, restore, installPanels, installBare, setChain, panelNumbers, runSkill, runAxis, planKpi, hitDirect };
+}
+
+export function summarize(hits) {
+  const dmg = hits.reduce((a, h) => a + h.dmg, 0);
+  return {
+    hits: hits.length,
+    dmg: +dmg.toFixed(3),
+    parts: hits.map((h) => ({ idx: h.idx, mult: +(+h.mult).toFixed(3), dmg: +h.dmg.toFixed(3), auto: h.auto ? 1 : 0 })),
+    buffIds: [...new Set(hits.flatMap((h) => h.buffIds || []))].sort()
+  };
+}
+
+// ============================================================
+// 2. 官方推荐（套装 / 主词条 / 专武）
+// ============================================================
+export function loadOfficial() {
+  const fin = JSON.parse(fs.readFileSync(OFFICIAL_JSON, "utf8"));
+  const cacheDir = path.join(WS, "_scripts", "_appfeng-cache");
+  const list = JSON.parse(fs.readFileSync(path.join(cacheDir, "_list.json"), "utf8"));
+  const appfeng = {};
+  for (const it of list) {
+    const f = path.join(cacheDir, it.id + ".json");
+    if (!fs.existsSync(f)) continue;
+    const j = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (!j || !j.name) continue;
+    appfeng[j.name] = {
+      id: it.id,
+      weapon: ((j.official || {}).weapon || []).map((w) => w.name),
+      echo: ((j.official || {}).echo || []).map((e) => e.name)
+    };
+  }
+  const wiki = {};
+  for (const k of Object.keys(fin)) {
+    const r = fin[k];
+    if (!r || !r.name) continue;
+    if (!r.main_tab || !r.main_tab.main) continue;
+    wiki[r.name] = {
+      set: r.main_tab.set,
+      setAlt: (r.tabs || []).filter((t) => t !== "主流声骸" && t !== r.main_tab.set),
+      costAlloc: r.main_tab.cost_alloc,
+      main: r.main_tab.main,
+      sub: r.main_tab.sub,
+      page: r.strategy ? r.strategy.id : null,
+      update: r.strategy ? r.strategy.update : null
+    };
+  }
+  return { wiki, appfeng };
+}
+
+// 「COST4：暴击 \ 暴击伤害」→ 候选项数组（分隔符 \ / ／ 混排，取首个为首选）
+export function splitOpts(s) {
+  return String(s).split(/\\|\/|／/).map((x) => x.trim()).filter(Boolean);
+}
+
+/**
+ * 官方主词条 → 5 槽 mains
+ *   口径（写进面板卡 source.mains）：
+ *     · COST4 = 该行**首选项**（官方把主推写在前面；项目 11 条手写配置里 4C 用暴击率的有 7 人，同口径）
+ *     · COST3 = 首选项；「双X伤害加成」→ 两槽都是 X 增伤；「双攻击」→ 两槽都是攻击%；
+ *               单写「X伤害加成」→ 两槽都是 X 增伤
+ *     · COST1 = 「攻击」→ 攻击%×2；「生命」→ 生命%×2
+ *   每条都保留 raw（原始四行）与 alt（备选组合），人工核验时对照。
+ */
+export function mainsFromOfficial(wikiRow, elem) {
+  const raw = wikiRow.main;
+  const pick = (prefix) => {
+    const line = raw.find((l) => l.replace(/\s/g, "").startsWith(prefix));
+    if (!line) return null;
+    return { text: line, first: splitOpts(line.split(/[：:]/)[1] || "")[0] || null };
+  };
+  const c4 = pick("COST4");
+  const c3 = pick("COST3");
+  const c1 = pick("COST1");
+  const norm4 = (t) => (t === "暴击" ? "暴击率" : t === "暴击伤害" || t === "暴伤" ? "暴击伤害" : t);
+  const norm3 = (t) => {
+    if (!t) return null;
+    const m = t.replace(/^双/, "");
+    if (m === "攻击") return "攻击%";
+    if (m === "共鸣效率") return "共鸣效率";
+    if (/伤害加成$/.test(m)) return m.replace(/伤害加成$/, "增伤");
+    if (/增伤$/.test(m)) return m;
+    if (m === "生命") return "生命%";
+    return m;
+  };
+  const norm1 = (t) => (t === "攻击" ? "攻击%" : t === "生命" ? "生命%" : t);
+  const c4opts = splitOpts((c4 && c4.text.split(/[：:]/)[1]) || "").map(norm4);
+  const m3 = norm3(c3 && c3.first) || (elem + "增伤");
+  const m1 = norm1(c1 && c1.first) || "攻击%";
+  const mk = (m4) => [`1★${m1}`, `1★${m1}`, `3★${m3}`, `3★${m3}`, `4★${m4 || "暴击率"}`];
+  return {
+    mains: mk(c4opts[0]),
+    mainsAlt: c4opts.length > 1 ? mk(c4opts[1]) : null,   // 4C 次选项（溢出时用）
+    c4opts,
+    raw: { costAlloc: wikiRow.costAlloc || "", cost4: raw.find((l) => /COST4/.test(l)) || "", cost3: raw.find((l) => /COST3/.test(l)) || "", cost1: raw.find((l) => /COST1/.test(l)) || "", subs: (wikiRow.sub || []).join(" ") }
+  };
+}
+
+/** 面板 spec（槽位 5 个：1★ / 1★ / 3★ / 3★ / 4★；副词条 = 赞妮那套 25 条按星位对贴） */
+export function buildPanelSpec(engine, cn, official, elem) {
+  // ① 副词条模板：赞妮那套（必须在任何面板安装之前取，否则会被自己覆盖）
+  const subs = JSON.parse(engine.run(`JSON.stringify(ECHO_CONFIG["zan"].slots.map(function(s){ return s.subs; }))`));
+  const ids = JSON.parse(engine.run(`JSON.stringify((function(){ var o={}; DATA_ECHOES.forEach(function(s){ o[s.name]=s.id; }); return o; })())`));
+  const w = official.wiki[cn] || null;
+  const af = official.appfeng[cn] || {};
+  const setAppfeng = (af.echo || [])[0] || null;
+  const setWiki = w ? w.set : null;
+  const setName = setWiki || setAppfeng;
+  const setId = ids[setName] || null;
+  const weapon = (af.weapon || [])[0] || null;
+  const mainsInfo = w ? mainsFromOfficial(w, elem) : null;
+  const setAlt = (af.echo || []).slice(1).concat(w ? (w.setAlt || []) : []);
+  const mkSpec = (mains) => ({
+    key: cn,
+    set: setId,
+    setName,
+    setAlt,
+    weaponName: weapon || "",
+    mains,
+    subTier: 7,
+    fixedAtk: true,
+    echo4c: true,
+    slots: [
+      { star: 1, main: mains[0].slice(2), subs: clone(subs[0]) },
+      { star: 1, main: mains[1].slice(2), subs: clone(subs[3]) },
+      { star: 3, main: mains[2].slice(2), subs: clone(subs[1]) },
+      { star: 3, main: mains[3].slice(2), subs: clone(subs[2]) },
+      { star: 4, main: mains[4].slice(2), subs: clone(subs[4]) }
+    ]
+  });
+  const mains = mainsInfo ? mainsInfo.mains : ["1★攻击%", "1★攻击%", `3★${elem}增伤`, `3★${elem}增伤`, "4★暴击率"];
+  const mainsAlt = mainsInfo ? mainsInfo.mainsAlt : null;
+  const source = {
+    set: setWiki ? "official-wiki" : (setAppfeng ? "official-appfeng" : "template"),
+    setConflict: (setWiki && setAppfeng && setWiki !== setAppfeng) ? `官方WIKI=${setWiki} ／ appfeng缓存=${setAppfeng}（取 WIKI）` : null,
+    setAltNote: setAlt.length ? `引擎未建模混搭（2+2）：官方备选 ${setAlt.join(" / ")}` : null,
+    weapon: weapon ? "official-appfeng(official.weapon[0])" : "missing",
+    mains: w ? "official-wiki(取每行首选项)" : "template:T-STD",
+    subs: "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  };
+  return {
+    spec: mkSpec(mains),
+    alt: mainsAlt ? { spec: mkSpec(mainsAlt), mainsAlt } : null,
+    source,
+    mainsChoice: null,
+    mainRaw: mainsInfo ? mainsInfo.raw : null,
+    c4opts: mainsInfo ? mainsInfo.c4opts : null,
+    wikiPage: w ? { id: w.page, update: w.update, set: w.set } : null
+  };
+}
+
+/**
+ * 面板定稿：首选项装上面板；若 4C=暴击率让暴击率溢出（>100%），改取该行次选项。
+ * 规则写进面板卡的 panel.mainsChoice，人工核验时一眼能看到「为什么没用首选项」。
+ */
+export function resolvePanel(engine, cn, official, elem) {
+  const pv = buildPanelSpec(engine, cn, official, elem);
+  engine.installPanels([pv.spec]);
+  const pn = engine.panelNumbers(cn, elem);
+  const critTotal = +(pn.crit + 0.05).toFixed(4);
+  if (critTotal > 1.0001 && pv.alt) {
+    engine.installPanels([pv.alt.spec]);
+    const pn2 = engine.panelNumbers(cn, elem);
+    return {
+      ...pv, spec: pv.alt.spec, panel: pn2,
+      mainsChoice: {
+        taken: "4C 次选项",
+        why: `首选项 4C=${pv.c4opts[0]} 时暴击率合计 ${(critTotal * 100).toFixed(1)}%（主词条+抄赞妮副词条+专武副词条）已溢出 100%，` +
+          `按「溢出则取该行次选项」规则改取 4C=${pv.c4opts[1]}（暴击率合计 ${((pn2.crit + 0.05) * 100).toFixed(1)}%）`,
+        primaryWouldBe: pv.spec.mains.join(",")
+      }
+    };
+  }
+  return { ...pv, panel: pn, mainsChoice: null };
+}
+
+export const clone = (x) => JSON.parse(JSON.stringify(x));
+
+// ============================================================
+// 3. 杂项
+// ============================================================
+export function sha256File(p) {
+  return crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+}
+
+export function sha256Text(s) {
+  return crypto.createHash("sha256").update(s).digest("hex");
+}
+
+// 取当前 commit（不 spawn git：命令沙箱里 node 起 cmd.exe 会被拒，直接读 .git 即可）
+export function gitHead() {
+  try {
+    const gitDir = path.join(WS, ".git");
+    const head = fs.readFileSync(path.join(gitDir, "HEAD"), "utf8").trim();
+    if (!head.startsWith("ref:")) return head.slice(0, 7);
+    const ref = head.slice(4).trim();
+    const loose = path.join(gitDir, ref);
+    if (fs.existsSync(loose)) return fs.readFileSync(loose, "utf8").trim().slice(0, 7);
+    const packed = path.join(gitDir, "packed-refs");
+    if (fs.existsSync(packed)) {
+      for (const line of fs.readFileSync(packed, "utf8").split(/\r?\n/)) {
+        const m = line.match(/^([0-9a-f]{40})\s+(.+)$/);
+        if (m && m[2].trim() === ref) return m[1].slice(0, 7);
+      }
+    }
+    return "unknown";
+  } catch (e) { return "unknown"; }
+}
+
+export function readJson(p, dflt = null) {
+  try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { return dflt; }
+}
+
+export function writeJson(p, obj) {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(obj, null, 1) + "\n", "utf8");
+}
+
+export function ensureDirs() {
+  for (const d of [BASE_DIR, CARDS_DIR, ROT_DIR, REPORT_DIR]) fs.mkdirSync(d, { recursive: true });
+}
+
+/** 数值比较：小数 3 位全等（单技能/命中行） */
+export const eq3 = (a, b) => (+a).toFixed(3) === (+b).toFixed(3);
+/** 整数全等（整轴累计，与 C5 同口径） */
+export const eqInt = (a, b) => Math.round(a) === Math.round(b);
+/** 比值比较 */
+export const eqRatio = (a, b, tol = 1e-9) => Math.abs(a - b) <= Math.abs(b) * tol;

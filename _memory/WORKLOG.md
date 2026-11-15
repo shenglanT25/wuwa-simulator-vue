@@ -2359,3 +2359,24 @@ KPI 未变（四把不在当前两方案），**51 项全绿**（新增 C49）�
    要动这 6 条（震谐响应 3 / 吟霖 e41 / 白芷 c01 / 露帕 e23）**必须先拿用户拍板 + 附原文依据**，再改测试与 41 号报告，否则测试会 FAIL。
 3. 引擎默认口径 `castTypes = sd.castTypes || sdTypes` **仍是「按伤害类型」**，没改。19 条定完后「共鸣回路里没写 castTypes」
    只剩这 6 条裁定留空的行 → 兜底无实际影响；真要改成「按分支强制」仍是另一次口径改动（34 号 §5.5 方案 B），要重定基线。
+
+## 2026-11-15 · v373：角色基准测试体系（骨架 + 三样板）
+
+### 认领与结果
+- 任务来源：数字助理派发（用户批准的「A 步」；设计 `机制交流\33-角色基准测试体系设计.md` 的压缩方案）。
+- **只新增测试资产与文档：引擎 / `data\` / `test-engine.mjs` 一字未改**（`baseline-run.mjs` 是独立脚本，不拖慢现有测试）。
+- 结果：`_scripts\baseline\core.mjs` + `_scripts\baseline-gen.mjs` + `_scripts\baseline-run.mjs`；
+  基准数据 `_scripts\baseline\{cards,rotations,report}` + `manifest.json`；三样板（清宵/锁暝/赞妮）
+  **面板 3 ｜ 单技能 15（× 7 链 = 105 行）｜ 对比 14 ｜ 注入 15+1 exempt ｜ 输出轴 3 ｜ 预设镜像 2 = 53 个比对项**；
+  `node _scripts\baseline-run.mjs` → **53/53 通过、脚本内 200 ms**；`test-engine.mjs` **226 项全绿**、两条基线一位没动。
+- 报告：`机制交流\42-基准体系骨架与样板报告.md`；人工清单：`_scripts\baseline\report\manual-checklist.md`（37 条待核）。
+
+### 给后续会话的四条硬约定
+1. **写基准卡只用生成器**（`node _scripts\baseline-gen.mjs`）：卡定义在 `ROLES` 里，手改 JSON 会在下次生成时被覆盖。
+   要新增角色 → 在 `ROLES` 加一段（cases / comps / units / rotation），跑生成器，再跑跑测器。
+2. **隔离协议必须照做**：跑任何「角色级」数字前先 `restore()`，只给参演角色装面板、其余角色 `weaponName` 清空。
+   `weaponResoBuffs()` 会给所有已注册角色发谐振（4 条 `team:true`），不隔离就会互污（33 号 §6.4）。
+3. **`verified` 才是权威**：`pending` 卡允许重锁；`verified`（人工/公式核过）**禁止自动重锁**，要 `--relock=verified --reason="…"`
+   并把理由写进报告。**反模式**：为了让 `baseline-run.mjs` 变绿而重锁 —— 与「数字变了必须归因」的纪律直接冲突。
+4. **套装口径以官方 WIKI 为准**（`_scripts\_appfeng-cache` 的 `official.echo` 有旧值，如清宵=隐世回光）；
+   4C 主词条取官方首选项，**若暴击率合计 >100% 取该行次选项**（这条规则待用户最终拍板）。

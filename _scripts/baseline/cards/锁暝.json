@@ -1,0 +1,2467 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "锁暝",
+ "key": "锁暝",
+ "canonKey": "锁暝",
+ "elem": "导电",
+ "role": "副C（同奏体",
+ "generatedAt": "2026-11-15T10:47:03.877Z",
+ "engine": {
+  "git": "dcbce1f",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "858b4cce91e6393c6852702831e63e59bbc15c2f10b31629d0fb3b677848f8c1",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「链敏感是否真锁到机制（C3 加深窗口）」+「延奏属性过滤：导电 buff 衍射角色不吃」",
+ "panel": {
+  "spec": {
+   "key": "锁暝",
+   "set": "xmzs",
+   "setName": "衔梦照世之心",
+   "setAlt": [],
+   "weaponName": "沉冥",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★导电增伤",
+    "3★导电增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "导电增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "导电增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1546618204933619712",
+   "update": "2026-11-12",
+   "set": "衔梦照世之心"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：34311",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双导电伤害加成 \\ 导电伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害＞攻击>普攻伤害> 共鸣效率（推荐效率120%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "普攻",
+  "expect": {
+   "whiteAtk": 1049.5,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.82,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/锁暝/a10",
+   "kind": "skill",
+   "skill": "a10",
+   "skillName": "普攻·暝伞形·刻心念伤害",
+   "skillType": "普攻",
+   "mult": 1551.41,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 104843.86,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1551.41,
+       "dmg": 104843.86,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 104843.86,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1551.41,
+       "dmg": 104843.86,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 122090.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1551.41,
+       "dmg": 122090.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 122090.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1551.41,
+       "dmg": 122090.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 132629.316,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1551.41,
+       "dmg": 132629.316,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 132629.316,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1551.41,
+       "dmg": 132629.316,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 198943.974,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2327.115,
+       "dmg": 198943.974,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=122090.957 / c4=132629.316 / c6=198943.974（共 4 档）"
+  },
+  {
+   "id": "case/锁暝/r01",
+   "kind": "skill",
+   "skill": "r01",
+   "skillName": "共鸣解放·暝伞形·重锁狱瘴伤害",
+   "skillType": "共鸣解放",
+   "mult": 695.88,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 47027.378,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 695.88,
+       "dmg": 47027.378,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 47027.378,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 695.88,
+       "dmg": 47027.378,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 54763.509,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 695.88,
+       "dmg": 54763.509,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 54763.509,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 695.88,
+       "dmg": 54763.509,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 59490.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 695.88,
+       "dmg": 59490.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 83286.639,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 974.232,
+       "dmg": 83286.639,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 83286.639,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 974.232,
+       "dmg": 83286.639,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=54763.509 / c4=59490.456 / c5=83286.639（共 4 档）"
+  },
+  {
+   "id": "case/锁暝/变2",
+   "kind": "skill",
+   "skill": "变2",
+   "skillName": "变奏技能·解伞形·碎霆伤害",
+   "skillType": "变奏",
+   "mult": 525.73,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 41965.045,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 525.73,
+       "dmg": 41965.045,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 67144.072,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 841.168,
+       "dmg": 67144.072,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 78189.453,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 841.168,
+       "dmg": 78189.453,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 78189.453,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 841.168,
+       "dmg": 78189.453,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 84938.425,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 841.168,
+       "dmg": 84938.425,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 84938.425,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 841.168,
+       "dmg": 84938.425,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 84938.425,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 841.168,
+       "dmg": 84938.425,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=67144.072 / c2=78189.453 / c4=84938.425（共 4 档）"
+  },
+  {
+   "id": "case/锁暝/a11",
+   "kind": "skill",
+   "skill": "a11",
+   "skillName": "普攻·暝伞形·刻心念长按伤害",
+   "skillType": "普攻",
+   "mult": 387.92,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 26215.527,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 387.92,
+       "dmg": 26215.527,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 26215.527,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 387.92,
+       "dmg": 26215.527,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 30528.051,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 387.92,
+       "dmg": 30528.051,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 30528.051,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 387.92,
+       "dmg": 30528.051,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 33163.1,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 387.92,
+       "dmg": 33163.1,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 33163.1,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 387.92,
+       "dmg": 33163.1,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 49744.649,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 581.88,
+       "dmg": 49744.649,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=30528.051 / c4=33163.100 / c6=49744.649（共 4 档）"
+  },
+  {
+   "id": "case/锁暝/e03",
+   "kind": "skill",
+   "skill": "e03",
+   "skillName": "共鸣技能·拢伞形·锁妄念伤害",
+   "skillType": "共鸣技能",
+   "mult": 251.12,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 17456.374,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 17456.374,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 17456.374,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 17456.374,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 20327.994,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 20327.994,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 20327.994,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 20327.994,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 22082.618,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 22082.618,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 22082.618,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 22082.618,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 22082.618,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 251.12,
+       "dmg": 22082.618,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=20327.994 / c4=22082.618（共 3 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/锁暝/a10/afterSelf-c0",
+   "kind": "source",
+   "target": "锁暝",
+   "targetSkill": "a10",
+   "panels": [
+    {
+     "chr": "锁暝",
+     "spec": {
+      "key": "锁暝",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "沉冥",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "锁暝": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "锁暝",
+     "skill": "r01"
+    },
+    {
+     "t": 1,
+     "chr": "锁暝",
+     "skill": "a10"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "锁暝",
+     "skill": "a10"
+    }
+   ],
+   "expect": {
+    "targetDmg": 104843.86,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 1551.41,
+      "dmg": 104843.86,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 104843.86,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "0 链：suo_c3_deep 要求 chain≥3 → r01 前置不该改 a10 一个数（链门「不该生效」侧）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/锁暝/a10/afterSelf-c3",
+   "kind": "source",
+   "target": "锁暝",
+   "targetSkill": "a10",
+   "panels": [
+    {
+     "chr": "锁暝",
+     "spec": {
+      "key": "锁暝",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "沉冥",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "锁暝": 3
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "锁暝",
+     "skill": "r01"
+    },
+    {
+     "t": 1,
+     "chr": "锁暝",
+     "skill": "a10"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "锁暝",
+     "skill": "a10"
+    }
+   ],
+   "expect": {
+    "targetDmg": 158718.244,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 1551.41,
+      "dmg": 158718.244,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 122090.957,
+    "soloHits": 1,
+    "ratio": 1.299999999,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.25,
+     1.35
+    ]
+   },
+   "note": "3 链：C3「共鸣解放后普攻加深30%(25s)」→ a10（普攻）应 ×1.30 附近（链门「该生效」侧）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/锁暝/a10/afterSelf-c6",
+   "kind": "source",
+   "target": "锁暝",
+   "targetSkill": "a10",
+   "panels": [
+    {
+     "chr": "锁暝",
+     "spec": {
+      "key": "锁暝",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "沉冥",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "锁暝": 6
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "锁暝",
+     "skill": "r01"
+    },
+    {
+     "t": 1,
+     "chr": "锁暝",
+     "skill": "a10"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "锁暝",
+     "skill": "a10"
+    }
+   ],
+   "expect": {
+    "targetDmg": 258627.167,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 2327.115,
+      "dmg": 258627.167,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 198943.974,
+    "soloHits": 1,
+    "ratio": 1.300000004,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.25,
+     1.35
+    ]
+   },
+   "note": "6 链：C3 加深仍在（×1.30），另叠 C6 倍率（已在 solo 里）→ 比值同上，量级一致",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/锁暝~心/r01/outro",
+   "kind": "source",
+   "target": "心",
+   "targetSkill": "r01",
+   "panels": [
+    {
+     "chr": "锁暝",
+     "spec": {
+      "key": "锁暝",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "沉冥",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "心",
+     "spec": {
+      "key": "心",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "玉阙玄华",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "锁暝": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "锁暝",
+     "skill": "延1"
+    },
+    {
+     "t": 1,
+     "chr": "心",
+     "skill": "r01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "心",
+     "skill": "r01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 164697.767,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 2012.67,
+      "dmg": 164697.767,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 135227.65,
+    "soloHits": 1,
+    "ratio": 1.217929669,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.15,
+     1.3
+    ]
+   },
+   "note": "维度②「吃」：锁暝延1 给下一位登场角色【导电伤害加深20%(8s)】（suo_outro_elem，elemType=导电），心是导电 → 应吃到（区间按 心 自身元素桶 ~0.9 反算：(1+0.9+0.2)/(1+0.9)≈1.105 起，含首位/套装窗口后实测 1.218）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/锁暝~赞妮/z13/outro",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "锁暝",
+     "spec": {
+      "key": "锁暝",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "沉冥",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "锁暝": 0,
+    "zan": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "锁暝",
+     "skill": "延1"
+    },
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 54865.916,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 54865.916,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度②「不吃」：同一个延奏对**衍射**角色赞妮必须零收益 —— 这是 v361「属性增伤串属性」那类病的护栏",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/锁暝/a10/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a10",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 专武副词条 0.243；空面板无词条）",
+    "cdmTotal": "1.5（基础 1.5 + 专武副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 7818.926931,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 8600.819624
+   },
+   "verified": "verified",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/锁暝/a10/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a10",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 专武副词条 0.243；空面板无词条）",
+    "cdmTotal": "1.5（基础 1.5 + 专武副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 7818.926931,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 8600.819624
+   },
+   "verified": "verified",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/锁暝/a10/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a10",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 专武副词条 0.243；空面板无词条）",
+    "cdmTotal": "1.5（基础 1.5 + 专武副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.04361099,
+    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04361099,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 7818.926931,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 8159.918075
+   },
+   "verified": "verified",
+   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/锁暝/a10/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a10",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 专武副词条 0.243；空面板无词条）",
+    "cdmTotal": "1.5（基础 1.5 + 专武副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.05111208,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.05111208,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 7818.926931,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 8218.568552
+   },
+   "verified": "verified",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/锁暝/a10/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a10",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 专武副词条 0.243；空面板无词条）",
+    "cdmTotal": "1.5（基础 1.5 + 专武副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 7818.926931,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 8240.483815
+   },
+   "verified": "verified",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

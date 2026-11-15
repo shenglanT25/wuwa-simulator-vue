@@ -1,0 +1,68 @@
+{
+ "schema": "ww-baseline/1",
+ "generatedAt": "2026-11-15T10:47:03.977Z",
+ "engine": {
+  "git": "dcbce1f",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "858b4cce91e6393c6852702831e63e59bbc15c2f10b31629d0fb3b677848f8c1",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "generator": "baseline-gen.mjs",
+ "roles": [
+  "清宵",
+  "锁暝",
+  "赞妮"
+ ],
+ "counts": {
+  "panels": 3,
+  "cases": 15,
+  "comps": 14,
+  "units": 15,
+  "exempt": 1,
+  "rotations": 5
+ },
+ "files": [
+  {
+   "path": "_scripts/baseline/rotations/清宵.json",
+   "sha256": "b2c988045636d66221c2cbb431d4ed426a6ee49b51db0bd053719dc343ffb1ee"
+  },
+  {
+   "path": "_scripts/baseline/cards/清宵.json",
+   "sha256": "14900900ba5de9dd21b2ebf5dd873633c71db7c27d32c8b66e3576785fc401f7"
+  },
+  {
+   "path": "_scripts/baseline/rotations/锁暝.json",
+   "sha256": "29a370d5e7f371596df32939272460d35b146d926417e80f9cfbc228aa9af63f"
+  },
+  {
+   "path": "_scripts/baseline/cards/锁暝.json",
+   "sha256": "8e85bd4c379e5f80a97731728128fe39168720d238fa52021d91f36f4ba752b7"
+  },
+  {
+   "path": "_scripts/baseline/rotations/赞妮.json",
+   "sha256": "ccb7f53cff117413c4f7fcbfc0a1c4a7f9f331f14f85d31060768e8568b0e4c8"
+  },
+  {
+   "path": "_scripts/baseline/cards/赞妮.json",
+   "sha256": "6d82da7e4129202ce34d06f3a8b86b2eadf306dd2e74e2fbe67d9fdc14b3effb"
+  },
+  {
+   "path": "_scripts/baseline/rotations/plan_jin.json",
+   "sha256": "e633ce309bddc90ef6f1e24cb549d3c8f8541e8a132018c07175fc19d4c80be7"
+  },
+  {
+   "path": "_scripts/baseline/rotations/plan_zanfei.json",
+   "sha256": "b892996947e9c9a328c687ea75bfe9df2269d3215d1df14ef86df86b832c6756"
+  }
+ ],
+ "relock": {
+  "mode": "pending",
+  "reason": "",
+  "at": "2026-11-15T10:47:03.982Z"
+ }
+}

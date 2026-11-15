@@ -1,0 +1,13 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/plan_jin",
+ "plan": "plan_jin",
+ "why": "预设队·今折守（与 test-engine.mjs C5 同口径；权威仍是 C5 的 BASELINE 常量）",
+ "expect": {
+  "kpi": 1190900,
+  "hitCount": 61
+ },
+ "authoritative": "test-engine.mjs 的 BASELINE 常量（本卡只是镜像，方便一眼看到是否漂）",
+ "verified": "pending",
+ "verifyNote": "与 test-engine.mjs C5 的 BASELINE 必须一致；不一致说明基准体系自己的隔离有问题"
+}
