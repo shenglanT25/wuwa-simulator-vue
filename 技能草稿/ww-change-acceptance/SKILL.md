@@ -22,7 +22,7 @@ description: 鸣潮伤害模拟器（C:\002START\鸣朝伤害模拟器2）任何
 | 技能里写的 | 快照 | 权威来源（要核就核这里） |
 |---|---|---|
 | 测试项数：**不写死**，跑一遍看最后一行「全部通过（N 项）」 | —— | `node _scripts\test-engine.mjs` 的实测输出（`print()` 里 `report.checks.length`） |
-| 基线 今折守 1,205,425 ／ 赞菲光 2,334,779（v361 修属性过滤后重定；旧 1,228,397 / 2,336,010、1,293,924 / 2,429,079 均作废） | v361（2026-11-15 实测） | `_scripts\test-engine.mjs` 的 `BASELINE` 常量；`_memory\MEMORY.md` 一.dn（逐命中行归因）；`AGENTS.md` 进度表的「基线（测试 C5）」行 |
+| 基线 今折守 1,190,900 ／ 赞菲光 2,334,779（v367 折枝武器/莫宁/琳奈修正后重定；旧 1,205,425（v361）、1,228,397 / 2,336,010、1,293,924 / 2,429,079 均作废） | v367（2026-11-15 实测） | `_scripts\test-engine.mjs` 的 `BASELINE` 常量；`_memory\MEMORY.md` 一.dt（逐命中行归因）；`AGENTS.md` 进度表的「基线（测试 C5）」行 |
 | audit 7 段、①②③④⑤⑥⑦ 各段常态条数 | v357（2026-11-08 实测） | `_scripts\audit-duplicates.mjs` 当前输出（段结构由脚本里的 `rep` 字段决定） |
 | `node` = `C:\Program Files\nodejs\node.exe`，实测 v26.13.0；git = `C:\002START\_tools\Git\cmd\git.exe`；python = `D:\2.pyexe\python.exe` | 2026-11-08 | 当场 `(Get-Command node).Source` / `Test-Path` 确认，别照抄 |
 
@@ -38,7 +38,7 @@ node _scripts\test-engine.mjs ; echo EXIT=$LASTEXITCODE
 
 为什么先跑 ①：结构问题（死引用、`zone` 拼错、双份）会让 ② 的数字莫名其妙地不涨或涨错，先排除它，② 的失败才有意义。
 
-**基线不是独立一步。** `BASELINE` 常量（当前 `plan_jin: 1205425` / `plan_zanfei: 2334779`）由 `test-engine.mjs` 里 C5 的断言逐个核对（`for (const [id, want] of Object.entries(BASELINE)) add("C5", ...)`），跑 ② 就已经验完，输出里能直接看到 `PASS C5 KPI plan_jin = 1205425`。所以流程里**没有"第三步跑基线"**这种命令；真正的第三步是条件动作：
+**基线不是独立一步。** `BASELINE` 常量（当前 `plan_jin: 1190900` / `plan_zanfei: 2334779`）由 `test-engine.mjs` 里 C5 的断言逐个核对（`for (const [id, want] of Object.entries(BASELINE)) add("C5", ...)`），跑 ② 就已经验完，输出里能直接看到 `PASS C5 KPI plan_jin = 1190900`。所以流程里**没有"第三步跑基线"**这种命令；真正的第三步是条件动作：
 
 > **③ 只在 ② 的 C5 报基线不符时才做**：拆分法 / 定向探针自证（§2）。C5 两条都 PASS 就跳过，别为了"稳一下"再多跑一遍。
 

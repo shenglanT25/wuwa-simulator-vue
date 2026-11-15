@@ -52,7 +52,20 @@ const BASELINE = {
   //       三人直伤都是衍射，其余 0 行变化。
   //   附带确认：8 条 `elemType:"ALL"`（爱弥斯/露西/丽贝卡/景燃/嘉贝莉娜/弗洛洛/卡提希娅 C4 全属性、
   //     千咲 2链全属性）与修前逐位相同 —— 即「补 elemType 不改变原本正确的全属性条目」。
-  plan_jin: 1205425,
+  // v367（2026-11-15）：折枝专武按官方首位改正（掣傀之手 → 琼枝冰绡）后重定基线。
+  //   起因：`DEF_WN.zhe` 写的是 1.0 的音感仪「掣傀之手」，appfeng 1105.json official.weapon[0] = 琼枝冰绡（音感仪 5★）。
+  //   旧值 → 新值：plan_jin 1,205,425 → 1,190,900（−14,525）｜plan_zanfei 2,334,779（未变，赞菲光里没有折枝）
+  //   逐条归因（探针 .jxai/tmp/probe-zhe-split.mjs 拆分量 ＋ .jxai/tmp/probe-before-after.mjs 逐命中行）：
+  //     只有折枝的 31 行命中变了（a01/a02/a03/a11×多/变1/e01/e02/z01/q），赞菲光 0 行。
+  //     · 只换谐振（保留掣傀之手的副词条）：−15,508.10，其中
+  //         「掣傀之手 顶层 elem ALL +12%」丢失一项 = −10,390.47（折枝是冷凝，这条等于给她冷凝 +12%）
+  //         「攻击 +12%（叠 2 层）」→「普攻增伤 +36%（共鸣技能触发/6s、三阶叠满）+ 普攻增伤 +52%（延奏/27s）」= −5,117.63
+  //     · 只换副词条（暴击率 36% → 暴击伤害 72%）：+1,091.39
+  //     两分量相加 −14,416.71 与实测 −14,525.38 差 108.67 = 乘区交织（不是漏算）。
+  //     白值两把都是 500 → 不变。
+  //   同批：陆·赫斯挂专武（白昼之脊）只动他自己的固定轴（不在预设队）；莫宁 1 链/延奏 25%、琳奈延1 100%
+  //     也都不在两个预设队里 → 基线只由折枝这一条决定。
+  plan_jin: 1190900,
   plan_zanfei: 2334779,
 };
 
@@ -1224,7 +1237,14 @@ export async function runAll() {
       var wb = weaponResoBuffs();
       var find = function(id){ return wb.filter(function(b){ return b.id === id; })[0]; };
       var zanAtk = find('wp:zan:top:atk'), jinElem = find('wp:jin:top:elem:ALL');
-      var zheAtk = find('wp:zhe:top:atk'), zheElem = find('wp:zhe:top:elem:ALL');
+      var zheAtk = find('wp:zhe:top:atk');
+      // v367：折枝专武由「掣傀之手」改成官方首位的「琼枝冰绡」，后者没有顶层 elem →
+      //   「顶层 elem 通路」改用**临时挂载**的掣傀之手验（验引擎 _pushTop 通路，与折枝该用哪把武器无关）
+      var _zheCfg = ECHO_CONFIG['zhe'] = ECHO_CONFIG['zhe'] || {};
+      var _zheW = _zheCfg.weaponName;
+      _zheCfg.weaponName = '掣傀之手';
+      var zheElem = weaponResoBuffs().filter(function(b){ return b.id === 'wp:zhe:top:elem:ALL'; })[0];
+      if (_zheW === undefined) delete _zheCfg.weaponName; else _zheCfg.weaponName = _zheW;
       var jinSkill = wb.filter(function(b){ return b.owner === 'jin' && b.zone === 'skill'; });
       var jinSkillTrig = (jinSkill[0] && jinSkill[0].triggerTypes) || [];
       var zanDef = find('wp:zan:0'), zanEff = find('wp:zan:1');
@@ -1279,7 +1299,7 @@ export async function runAll() {
           && o.atkRatio > 1.03 && o.elemOn > 1.2 && near(o.elemOff, 1)
           && o.skillOn > 1.2 && near(o.skillOff, 1);
     n48 = "顶层 atk 赞妮 " + o.zanAtk + " / 折枝 " + o.zheAtk + "｜ 今汐 elem " + o.jinElem
-        + "｜ 折枝 elem " + o.zheElem + "｜ 赞妮 atk ×" + o.atkRatio.toFixed(3)
+        + "｜ 折枝 elem(临时挂掣傀之手) " + o.zheElem + "｜ 赞妮 atk ×" + o.atkRatio.toFixed(3)
         + "｜ elem 导电 ×" + o.elemOn.toFixed(2) + " / 衍射 ×" + o.elemOff.toFixed(2)
         + "｜ skill 解放 ×" + o.skillOn.toFixed(2) + " / 技能 ×" + o.skillOff.toFixed(2)
         + "｜ 未知键 " + o.bad.length;
@@ -4643,6 +4663,145 @@ export async function runAll() {
       + "%｜霜渐+治疗 → +" + (o.withHeal * 100).toFixed(1) + "%（1 阶 20%）";
   } catch (e) { n210 = String(e.message); }
   add("C210", "栖霞饮露双条件窗口", c210, n210);
+  // C211 莫宁 1 链【缄默的观测者】：干涉标记的伤害提升**不再要求目标处于干涉状态**
+  //   （用户 2026-11-15 拍板：按原文链数实现，非偏移机制也能吃到 buff）
+  //   原文 1209.json mingzuo[0]：「干涉标记的持续时间延长150%，且干涉标记的伤害提升效果不再需要目标处于
+  //   【震谐·干涉】或【集谐·干涉】状态；莫宁为目标附加观测标记时，将同时附加干涉标记。」
+  let c211 = false, n211 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var cfg=ECHO_CONFIG['莫宁']=ECHO_CONFIG['莫宁']||{};
+      var oldEr=cfg.er, oldCh=cfg.chain, out={};
+      var obs={ '观测标记':{stacks:1,until:999} };
+      function harmHit(ts){
+        var r=runSimulation([{t:1,chr:'莫宁',skill:'谐1',mult:null,times:1,res:0,note:''}],
+          { targetState: ts, hgV:100 });
+        var b=(r.buffs||[]).filter(function(x){return x.id==='mo_interfere_dmg';})[0];
+        return { v: b ? b.value : 0, span: b ? (b.end-b.start) : 0, interfere: !!(r.mo&&r.mo.interfere) };
+      }
+      function reversAxis(){
+        var r=[];
+        for (var i=0;i<10;i++) r.push({t:1+i*0.2, chr:'莫宁', skill:'a01', mult:null, times:1, res:0, note:''});
+        r.push({t:3.2, chr:'莫宁', skill:'z11', mult:null, times:1, res:0, note:''});
+        [[3.6,'a11'],[3.8,'a12'],[4.0,'a13'],[4.2,'s11'],[4.4,'e11'],
+         [4.6,'a11'],[4.8,'a12'],[5.0,'a13'],[5.2,'s11'],[5.4,'e11']].forEach(function(x){
+          r.push({t:x[0], chr:'莫宁', skill:x[1], mult:null, times:1, res:0, note:''});
+        });
+        r.push({t:5.6, chr:'莫宁', skill:'z21', mult:null, times:1, res:0, note:''});
+        return r;
+      }
+      try{
+        cfg.er=20;
+        cfg.chain=1; out.c1NoState = harmHit(Object.assign({}, obs));                    // 1 链：目标无干涉状态
+        cfg.chain=0; out.c0NoState = harmHit(Object.assign({}, obs));                    // 0 链：目标无干涉状态
+        cfg.chain=0; out.c0Live = harmHit(Object.assign({'震谐·干涉':{stacks:1,until:999}}, obs));   // 0 链：状态有效
+        cfg.chain=0; out.c0Expired = harmHit(Object.assign({'震谐·干涉':{stacks:1,until:0.5}}, obs));// 0 链：状态已过期
+        // z21 附加观测标记 → 1 链同时挂干涉标记
+        cfg.chain=1; out.z21c1 = !!(runSimulation(reversAxis(),{}).mo||{}).interfere;
+        cfg.chain=0; out.z21c0 = !!(runSimulation(reversAxis(),{}).mo||{}).interfere;
+      } finally { cfg.er=oldEr; cfg.chain=oldCh; }
+      return JSON.stringify(out);
+    })()`));
+    c211 = o.c1NoState.v > 0 && o.c1NoState.span === 20
+        && o.c0NoState.v === 0 && o.c0NoState.interfere === true
+        && o.c0Live.v > 0 && o.c0Expired.v === 0
+        && o.z21c1 === true && o.z21c0 === false;
+    n211 = "1 链·目标无干涉状态 → 全队伤害+" + (o.c1NoState.v * 100).toFixed(2) + "%（窗口 " + o.c1NoState.span + "s）"
+      + "｜0 链·无状态 " + (o.c0NoState.v > 0 ? "给了" : "不给") + "（干涉标记本身仍挂 " + o.c0NoState.interfere + "）"
+      + "｜0 链·状态有效 " + (o.c0Live.v > 0 ? "给" : "不给") + "／状态过期 " + (o.c0Expired.v > 0 ? "给了" : "不给")
+      + "｜z21 附加观测标记时同时挂干涉标记 1 链 " + o.z21c1 + " / 0 链 " + o.z21c0;
+  } catch (e) { n211 = String(e.message); }
+  add("C211", "莫宁1链·干涉标记链门槛（非偏移也吃）", c211, n211);
+
+  // C212 Q6：琳奈延1 的 100% 衍射伤害（用户 2026-11-15 拍板：按原文补）
+  //   1509.json 延奏「有空一起兜风！」：「造成100%的衍射伤害。」→ 数据原写 mult:0 / hits:[0]
+  let c212 = false, n212 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('琳奈');
+      var db = window.DATA_SKILLS_DB['琳奈'] || [];
+      var sk = db.filter(function(s){ return s.code==='延1'; })[0] || {};
+      var evs=[{t:1,chr:'琳奈',skill:'延1',mult:null,times:1,res:0,note:''}];
+      var r = runSimulation(evs,{});
+      var h = (r.hits||[]).filter(function(x){ return String(x.sid)==='延1'; })[0] || {};
+      return JSON.stringify({ mult: sk.mult, hits: sk.hits, elem: sk.elem, type: sk.type,
+        dmg: h.dmg || 0, n: (r.hits||[]).length, cum: r.cum });
+    })()`));
+    c212 = o.mult === 100 && Array.isArray(o.hits) && o.hits[0] === 100
+      && o.elem === '衍射' && o.dmg > 0 && o.n === 1;
+    n212 = "琳奈 延1 mult=" + o.mult + "／hits=" + JSON.stringify(o.hits) + "／" + o.elem
+      + "｜单行伤害 " + o.dmg.toFixed(2) + "（命中行 " + o.n + "）";
+  } catch (e) { n212 = String(e.message); }
+  add("C212", "琳奈延1 的 100% 衍射伤害", c212, n212);
+
+  // C213 Q9：莫宁延奏 15% → 25%（原文 1209.json「递归」：队伍中的角色全伤害加深25%，持续30秒）
+  let c213 = false, n213 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var b = BUFFS.filter(function(x){ return x.id==='mo_yy_deep'; })[0] || {};
+      var evs=[{t:1,chr:'莫宁',skill:'延1',mult:null,times:1,res:0,note:''},
+               {t:2,chr:'莫宁',skill:'a01',mult:null,times:1,res:0,note:''}];
+      var r = runSimulation(evs,{});
+      var got = (r.buffs||[]).filter(function(x){ return x.id==='mo_yy_deep'; })[0] || {};
+      return JSON.stringify({ value:b.value, dur:b.dur, zone:b.zone, name:b.name, scope:b.scope,
+        live: got.value, liveDur: got.dur && (got.end-got.start) });
+    })()`));
+    c213 = Math.abs(o.value - 0.25) < 1e-9 && o.dur === 30 && o.zone === 'deep'
+      && Math.abs(o.live - 0.25) < 1e-9 && o.liveDur === 30 && String(o.name).indexOf('25') >= 0;
+    n213 = "mo_yy_deep 值 " + o.value + "／窗口 " + o.dur + "s／区 " + o.zone
+      + "｜运行期生效值 " + o.live + "（窗口 " + o.liveDur + "s）｜" + o.name;
+  } catch (e) { n213 = String(e.message); }
+  add("C213", "莫宁延奏 25%（原 15%）", c213, n213);
+
+  // C214 Q5：陆·赫斯专武「白昼之脊」（appfeng 1510.json official.weapon[0]）
+  //   谐振「缝合晨昏」原文（1 阶）：攻击+12%；造成普攻伤害后衍射+20%/4s；
+  //   附加【集谐·偏移】后普攻伤害加深 20%（6s）且普攻无视 10% 防御（6s）
+  let c214 = false, n214 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var w = wpOf('陆·赫斯');
+      var all = weaponResoBuffs().filter(function(b){ return b.owner==='陆·赫斯'; });
+      var elem = all.filter(function(b){ return b.zone==='elem'; })[0] || {};
+      var deep = all.filter(function(b){ return b.zone==='skilldeep'; })[0] || {};
+      var def  = all.filter(function(b){ return b.zone==='def'; })[0] || {};
+      // 触发门：偏移类条目应当「目标身上没有【集谐·偏移】且本技能不附加它」时不给
+      //   注：skillEffectNames 也认「本技能附加的偏移」→ 用不附加偏移的普攻 a01 验门，
+      //   另用空02（原文那四个附加集谐·偏移 的空中攻击段）验「本技能附加即满足」
+      var ctxOff = { ev:{ chr:'陆·赫斯', skill:'a01' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
+      var ctxOn  = { ev:{ chr:'陆·赫斯', skill:'a01' }, axisChrs:new Set(['陆·赫斯']), targetState:{'集谐·偏移':{stacks:1,until:999,offset:true}}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
+      var ctxSelf= { ev:{ chr:'陆·赫斯', skill:'空02' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
+      var onOff = Engine.Buff.isActive(def, ctxOff).on, onOn = Engine.Buff.isActive(def, ctxOn).on;
+      var onSelf = Engine.Buff.isActive(def, ctxSelf).on;
+      var wa = whiteAtkOf('陆·赫斯');
+      var w0 = Engine.Damage.hit('陆·赫斯','空02',[],wa,null,1,0).dmgVal;
+      var w1 = Engine.Damage.hit('陆·赫斯','空02',[def],wa,null,1,0).dmgVal;
+      var wd = Engine.Damage.hit('陆·赫斯','空02',[deep],wa,null,1,0).dmgVal;
+      return JSON.stringify({ name:w && w.name, white:w && w.white, crit:w && w.crit,
+        atkTop: (all.filter(function(b){ return /:top:atk$/.test(b.id); })[0]||{}).value,
+        elemV:elem.value, elemEl:elem.elemType, elemDur:elem.dur,
+        deepV:deep.value, deepDur:deep.dur, defV:def.value, defDur:def.dur, defOnly:def.onlyCastTypes,
+        onOff:onOff, onOn:onOn, onSelf:onSelf, defGain:w1/w0, deepGain:wd/w0,
+        whiteAtk:wa, atk:(CHARS['陆·赫斯']||{}).atk });
+    })()`));
+    c214 = o.name === '白昼之脊' && o.white === 588 && Math.abs(o.crit - 0.243) < 1e-9
+      && Math.abs(o.atkTop - 0.12) < 1e-9
+      && Math.abs(o.elemV - 0.2) < 1e-9 && o.elemEl === '衍射' && o.elemDur === 4
+      && Math.abs(o.deepV - 0.2) < 1e-9 && o.deepDur === 6
+      && Math.abs(o.defV - 0.1) < 1e-9 && o.defDur === 6 && (o.defOnly || []).indexOf('普攻') >= 0
+      && o.onOff === false && o.onOn === true && o.onSelf === true
+      && o.defGain > 1.01 && o.deepGain > 1.19
+      && Math.abs(o.whiteAtk - (o.atk + 588)) < 1e-6;
+    n214 = "专武 " + o.name + "（白值 " + o.white + "，暴击 " + (o.crit * 100).toFixed(1) + "%）｜顶层攻击 +"
+      + (o.atkTop * 100).toFixed(0) + "%｜衍射 +" + (o.elemV * 100).toFixed(0) + "%/" + o.elemDur + "s"
+      + "｜普攻加深 +" + (o.deepV * 100).toFixed(0) + "%/" + o.deepDur + "s"
+      + "｜普攻穿防 " + (o.defV * 100).toFixed(1) + "%/" + o.defDur + "s（门：无偏移 " + o.onOff
+      + " → 目标有偏移 " + o.onOn + " → 本技能附加即满足 " + o.onSelf + "）"
+      + "｜穿防 ×" + o.defGain.toFixed(4) + "／加深 ×" + o.deepGain.toFixed(4)
+      + "｜攻击白值 " + o.atk + " + 588 = " + o.whiteAtk.toFixed(0);
+  } catch (e) { n214 = String(e.message); }
+  add("C214", "陆·赫斯专武白昼之脊+谐振", c214, n214);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -2513,14 +2513,20 @@
     const WEAPONS = (function () {
       const DEF_WN = {
         zan: "焰光裁定", fei: "和光回唱", chun: "裁春", lok: "万物持存的注释", qing: "云琅",
-        da: "赝作的矮星", mo: "宙算仪轨", jin: "时和岁稔", zhe: "掣傀之手", shou: "星序协响",
+        da: "赝作的矮星", mo: "宙算仪轨", jin: "时和岁稔", shou: "星序协响",
+        // v367（用户拍板）：折枝「掣傀之手」是 1.0 的音感仪，不是她的专武 ——
+        //   appfeng 1105.json official.weapon[0] = 琼枝冰绡（音感仪 5★），按官方首位改正。
+        zhe: "琼枝冰绡",
         "心": "玉阙玄华", xin: "玉阙玄华", "锁暝": "沉冥", suo: "沉冥",
         // v366 §32 批：B3 报告 Q1/Q2 —— 两个人的专武此前完全没映射（白值/副词条/谐振全 0）
         //   爱弥斯：appfeng 1210.json official.weapon[0] = 永远的启明星（迅刀 5★），31 号文档已核
         //   琳奈：appfeng 1509.json official.weapon[0] = 溢彩荧辉（**佩枪** 5★）
         //     —— 同批把 data\角色-面板.js 里她的武器类型从「迅刀」改成「佩枪」（官方 weaponType=佩枪），
         //        否则 wpOf() 会在迅刀库里找不到这把枪，白值恒 375
-        "爱弥斯": "永远的启明星", "琳奈": "溢彩荧辉"
+        "爱弥斯": "永远的启明星", "琳奈": "溢彩荧辉",
+        // v367（用户拍板）：陆·赫斯专武 —— appfeng 1510.json official.weapon[0] = 白昼之脊（臂铠 5★，V3.1 ↔ 陆·赫斯 V3.1）。
+        //   谐振「缝合晨昏」按原文接（见 data\武器-数据.js 同名条目的 reso）。
+        "陆·赫斯": "白昼之脊"
       };
       const o = {};
       const pick = (nm) => {
@@ -5233,8 +5239,11 @@
           const _ifSt = targetState["干涉标记"];
           if (_ifSt && (_ifSt.until || 0) > _tEv) {
             const _erOver = Math.max(0, (panelEROf(moKey, [...buffMap.values()]) - 1) * 100);   // 超过 100% 的百分点
-            const _needInter = (_moChain < 1);                    // C1 之后不再需要「目标处于干涉状态」
-            const _hasInter = !!(targetState["震谐·干涉"] || targetState["集谐·干涉"]);
+            const _needInter = (_moChain < 1);                    // C1「干涉标记的伤害提升效果不再需要目标处于干涉状态」（0 链才要门）
+            // 原文「若目标处于【震谐·干涉】或【集谐·干涉】状态」→ 必须**当前仍在**状态里（v367：补 until 判定，
+            //   旧写法只要 targetState 里有这个键就算，过期的干涉状态也会让 0 链白吃增益）
+            const _ia = targetState["震谐·干涉"], _ib = targetState["集谐·干涉"];
+            const _hasInter = !!((_ia && (_ia.until || 0) > _tEv) || (_ib && (_ib.until || 0) > _tEv));
             const _dmgUp = Math.min(0.40, _erOver * 0.0025);
             if (_dmgUp > 0 && (!_needInter || _hasInter)) {
               buffMap.set("mo_interfere_dmg", {
