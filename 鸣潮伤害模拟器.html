@@ -2704,8 +2704,7 @@
        ------------------------------------------------------------
        输入 elem/type 只为「属性增伤 / 技能类型增伤」选对词条。
        返回：
-         { atkPct, lifePct, flatLife, defPct, elem, skill, crit, cdm,
-           fixAtk, erPct, gndeep, ... }
+         { atkPct, lifePct, flatLife, defPct, elem, skill, crit, cdm, fixAtk, erPct }
        来源按顺序叠加：
          1. 5 个声骸槽主词条（mainStatOf）
          2. 每槽第二主条（STAR_SECOND_MAIN：4★150攻/3★100攻/1★2280生命）
@@ -2713,13 +2712,15 @@
          4. 套装 2 件（ECHOES.effect2）
          5. 套装 5 件（ECHOES.effect5，触发型不在这里）
          6. 首位声骸被动（first4cOf）
-         7. 武器白值/副词条（wpOf）
+         7. 武器**副词条**（wpOf 的 crit/cdm/atkPct）
+       ★ 武器谐振（reso[阶]）的**顶层属性不在这里**——v360 起统一由 weaponResoBuffs() 的
+         `_pushTop` 产出（此前两边各算一遍 = 双算，见 机制交流\术语约定.md §10-11）。
        ★ 这里的结果会进 Engine.Damage.hit 的攻击/增伤/暴击区；
          套装 5 件的「触发型」buff 在 runSimulation 的 echoSetBuffs 里。
        ============================================================ */
     function echoBonus(chr, elem, type) {
       const cfg = ECHO_CONFIG[chr] || {};
-      const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0, gndeep: 0, defIgnore: 0 };
+      const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0 };
       const slots = cfgSlots(cfg);
       // 主词条：按槽星级决定进入哪个乘区；同时累加该槽「第二主条」的固定攻/生命
       let slotFixAtk = 0, slotFlatLife = 0;
@@ -2761,31 +2762,17 @@
       if (set && set.id !== "none" && set.p2 && elem && set.p2.includes(elem)) r.elem += 0.10;
       // 第二主条（固定攻 / 固定生命）：4★150攻 ｜ 3★100攻 ｜ 1★2280生命
       if (cfg.fixedAtk) { r.fixAtk += slotFixAtk; r.flatLife += slotFlatLife; }
-      // 武器：副词条（白值在基础攻击区）+ 谐振效果（按所选武器的阶数）
+      // 武器：**只算副词条**（白值在基础攻击区）。
+      // ★ v360 修武器谐振顶层属性双算：reso[阶] 的顶层属性（atk/crit/cdm/deep/defIgnore/
+      //   er/elem/skill/hp/def/res/gndeep/skillE）此前这里算一遍、weaponResoBuffs 的
+      //   `_pushTop` 又生成同值 buff 再算一遍 → 每条算两遍（详见 机制交流\术语约定.md §10-11）。
+      //   现统一由 weaponResoBuffs() 单一口径产出（好处：⚙ 三态可开关、轴行诊断可见、
+      //   加成明细表也只剩一处来源）；echoBonus 不再碰谐振顶层。
       const wp = (typeof wpOf === "function") ? wpOf(chr) : WEAPONS[chr];
       if (wp && cfg.weapon) {
-        const reso = (wp.reso && (wp.reso[cfg.weapon] || wp.reso[1])) || {};
         if (wp.cdm) r.cdm += wp.cdm;                          // 副词条爆伤
         if (wp.crit) r.crit += wp.crit;                       // 副词条暴击
         if (wp.atkPct) r.atkPct += wp.atkPct;                 // 副词条攻击%
-        if (reso.atk) r.atkPct += reso.atk;                   // 谐振攻击%
-        if (reso.crit) r.crit += reso.crit;                   // 谐振暴击
-        if (reso.cdm) r.cdm += reso.cdm;                      // 谐振爆伤
-        if (reso.gndeep) r.gndeep += reso.gndeep;             // 光噪加深（旧字段）
-        if (reso.deep) r.gndeep += reso.deep;                 // 加深（新字段）
-        if (reso.defIgnore) r.defIgnore = (r.defIgnore || 0) + reso.defIgnore;  // 破防
-        if (reso.er) r.er = (r.er || 0) + reso.er;                        // 共鸣效率（影响循环，不进伤害乘区）
-        if (reso.elem) {
-          if (reso.elem[elem]) r.elem += reso.elem[elem];
-          if (reso.elem.ALL) r.elem += reso.elem.ALL;      // 全属性伤害加成
-        }
-        if (reso.skill) {
-          if (reso.skill[type]) r.skill += reso.skill[type];
-          if (reso.skill.ALL) r.skill += reso.skill.ALL;
-          // 声骸技能：技能 type 常为"声骸"，兼容
-          if (type === "声骸" && reso.skill["声骸技能"]) r.skill += reso.skill["声骸技能"];
-        }
-        if (reso.skillE && (type === "普攻" || type === "重击")) r.skill += reso.skillE[0];
       }
       // 4C 声骸首位：衍射伤害+12%
       const ec4 = (typeof first4cOf === "function") ? first4cOf(chr) : ECHO_4C[chr];
@@ -2881,7 +2868,10 @@
           });
           _effSeen.set(_sig, out[out.length - 1]);
         });
-        // 顶层谐振属性：此前只处理了 reso.eff，武器自带的 atk/elem/skill/crit… 整块漏算
+        // 顶层谐振属性：v224 起由这里生成 buff。
+        //   ★ v360：这些顶层属性**只在这里算一次**（此前 echoBonus 里也算一遍 → 双算）。
+        //   逐字段口径：atk/crit/cdm/defIgnore(→def)/er/elem/skill/deep/gndeep/skillE 为常驻增伤类；
+        //   res(→减抗) / hp(→hpPct) / def(→defPct) 一直是只有这条路能算，别删。
         const _pushTop = (zone, value, extra) => {
           if (value == null || value === 0 || !isFinite(value)) return;
           out.push(Object.assign({
@@ -2898,12 +2888,19 @@
         _pushTop("cdm", reso.cdm);
         _pushTop("res", reso.res);
         _pushTop("deep", reso.deep);
+        _pushTop("gndeep", reso.gndeep);   // 旧字段「光噪加深」：数据 0 条，通路保留
         _pushTop("def", reso.defIgnore);
         _pushTop("er", reso.er);
         _pushTop("hpPct", reso.hp);
         _pushTop("defPct", reso.def);
         if (reso.elem) for (const _ek in reso.elem) _pushTop("elem", reso.elem[_ek], { elemType: _ek });
-        if (reso.skill) for (const _sk in reso.skill) _pushTop("skill", reso.skill[_sk], { skillTypes: [_sk] });
+        if (reso.skill) for (const _sk in reso.skill) {
+          // 键是「ALL / 全属性」→ 全类型（不写过滤）；「声骸技能」→ 引擎的技能类型叫「声骸」
+          const _skT = (_sk === "ALL" || _sk === "全属性") ? null : (_sk === "声骸技能" ? "声骸" : _sk);
+          _pushTop("skill", reso.skill[_sk], _skT ? { skillTypes: [_skT] } : {});
+        }
+        // skillE：[普攻, 重击] 两条技能类型的增伤（数据 0 条，通路保留）
+        if (reso.skillE && reso.skillE[0]) _pushTop("skill", reso.skillE[0], { skillTypes: ["普攻", "重击"] });
       }
       return out;
     }
@@ -3173,8 +3170,10 @@
       const sdEffect = sd.effect || (sd.gn ? "光噪" : "");
       // 声骸 + 武器 + 4C 常驻加成
       const ec = echoBonus(chr, sd.elem, sd.type);
+      // v360：武器谐振顶层属性不再从 echoBonus 来（改由 weaponResoBuffs() 单口径），
+      //   这里只剩声骸/套装/首位/武器副词条；gndeep / defIgnore 已无来源，不再并入。
       atkPct += ec.atkPct; elem += ec.elem; skillType += ec.skill;
-      crit += ec.crit; cdm += ec.cdm; gndeep += (ec.gndeep || 0); defIgn += (ec.defIgnore || 0);
+      crit += ec.crit; cdm += ec.cdm;
       // 清宵【心识锁定】：目标每层使指定技能加深 2%，前 7 层每层额外 +5%
       if (chrCN(chr) === "清宵" && opts && opts.targetState) {
         const _qs = opts.targetState["心识锁定"];
@@ -7276,10 +7275,12 @@
         const n = i + 1;
         return `<option value="${n}" ${(cfg.subTier || SUB_DEFAULT_TIER) === n ? "selected" : ""}>${T.n}档 · 暴${(T.crit * 100).toFixed(1)}% / 爆${(T.cdm * 100).toFixed(1)}% / 攻${(T.atk * 100).toFixed(1)}% / 技能${(T.skill * 100).toFixed(1)}%</option>`;
       }).join("");
-      // 面板加成摘要
+      // 面板加成摘要（v360：武器谐振顶层属性已从 echoBonus 移出，这里单独并入显示，免得摘要少算）
       const curElem = (CHARS[echoCur] && CHARS[echoCur].elem) || "衍射";
       const ec = echoBonus(echoCur, curElem, "重击");
-      const sum = `常驻加成：攻击%+${(ec.atkPct * 100).toFixed(1)} · ${curElem}增伤+${(ec.elem * 100).toFixed(1)} · 暴击+${(ec.crit * 100).toFixed(1)} · 爆伤+${(ec.cdm * 100).toFixed(1)} · 固定攻击+${ec.fixAtk} · 生命%+${((ec.lifePct || 0) * 100).toFixed(1)} · 固定生命+${(ec.flatLife || 0)}${cfg.subTier ? " · 副词条档位" + (SUB_TIERS[cfg.subTier - 1] || {}).n : ""}`;
+      const _wr = (wp && wp.reso && (wp.reso[cfg.weapon || 1] || wp.reso[1])) || {};
+      const _wrElem = (_wr.elem && ((_wr.elem[curElem] || 0) + (_wr.elem.ALL || 0))) || 0;
+      const sum = `常驻加成：攻击%+${((ec.atkPct + (_wr.atk || 0)) * 100).toFixed(1)} · ${curElem}增伤+${((ec.elem + _wrElem) * 100).toFixed(1)} · 暴击+${((ec.crit + (_wr.crit || 0)) * 100).toFixed(1)} · 爆伤+${((ec.cdm + (_wr.cdm || 0)) * 100).toFixed(1)} · 固定攻击+${ec.fixAtk} · 生命%+${(((ec.lifePct || 0) + (_wr.hp || 0)) * 100).toFixed(1)} · 固定生命+${(ec.flatLife || 0)}${cfg.subTier ? " · 副词条档位" + (SUB_TIERS[cfg.subTier - 1] || {}).n : ""}`;
       // 角色本体基础数值（白值 = 角色基础 + 武器白值）
       const base = CHARS[echoCur] || {};
       const wpw = (wpOf(echoCur) && wpOf(echoCur).white) || 0;

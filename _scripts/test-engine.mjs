@@ -23,8 +23,20 @@ const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..") + pa
 //   赞妮 暴击 64.9 / 暴伤 87.0，菲比 39.3 / 121.4，漂泊者-衍射 40.5 / 123.8（都含主词条）
 //   逐件核对过：三人「声骸信息」小计（暴击/暴伤/衍射/攻击/生命/防御/共鸣效率）与截图逐位一致
 const BASELINE = {
-  plan_jin: 1293924,      // v356：隐世回光 p5 / 星序协响「治疗时」原来静态 + 动态各算一次，去双算后 -67,526（旧 1,361,450）
-  plan_zanfei: 2429079,   // v356：此间永驻之光 5 件套的 chr:"*" 自身 buff 原来会加到没穿这套的赞妮/菲比，按装备者过滤后 -263,536（旧 2,692,615）
+  // v360（2026-11-15）：修「武器谐振顶层属性双算」后重定基线。
+  //   起因：v224 加 `_pushTop()` 时，reso[阶] 顶层属性在 echoBonus 里已经算过一遍 → 每条算两遍。
+  //   修法：顶层属性只由 weaponResoBuffs() 产出；echoBonus 只留武器**副词条**。
+  //   旧值 → 新值：plan_jin 1,293,924 → 1,228,397（−65,527）｜ plan_zanfei 2,429,079 → 2,336,010（−93,069）
+  //   拆分归因（探针 .jxai/tmp/probe-dedup.mjs 逐条摘 buff）：
+  //     今折守：今汐 时和岁稔 衍射+12% −46,404 ｜ 折枝 掣傀之手 攻击+12% −8,733、衍射+12% −10,866
+  //             ｜ 守岸人 星序协响 生命+12% **保留**（只有 _pushTop 处理，+2,217 是 v224 的真实补算）
+  //             逐条相加 66,003 与总差 65,527 的 476 差额 = 乘区交织（攻击% 与增伤/加深相乘，不是加和）
+  //     赞菲光：赞妮 焰光裁定 攻击+12% −85,789 ｜ 菲比 和光回唱 攻击+12% −7,280 ｜ 漂泊者 共鸣效率 0
+  //   等价性证明（探针 .jxai/tmp/probe-verify.mjs，逐命中行比对）：
+  //     「修完」与「旧引擎只保留 hpPct/defPct」= 174 行全等、累加值逐位相同；
+  //     「修完」与「v223 武器逻辑」= 赞菲光逐位相同，今折守只差守岸人 2 行（= 生命% 真实补算）。
+  plan_jin: 1228397,
+  plan_zanfei: 2336010,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -3382,6 +3394,61 @@ export async function runAll() {
     n172 = "z01 ×1 层数 0链/2链 " + o.a + "/" + o.b + " ｜ 0链两次 " + o.c + " ｜ 2链五次 " + o.d + "（上限 25）";
   } catch (e) { n172 = String(e.message); }
   add("C172", "清宵2链心识锁定上限", c172, n172);
+
+  // C173 v360 武器谐振顶层属性单口径（守死「双算」回归）
+  //   echoBonus 不再算谐振顶层：换阶数只改 weaponResoBuffs 的 buff 值，echoBonus 的 atkPct 必须不动
+  //   （焰光裁定 阶1 atk+12% / 阶5 atk+24%，副词条是爆伤，与阶数无关）
+  let c173 = false, n173 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('zan');
+      var cfg=ECHO_CONFIG['zan']||(ECHO_CONFIG['zan']={});
+      var bak=cfg.weapon;
+      var pick=function(tier){
+        cfg.weapon=tier;
+        var ec=echoBonus('zan','湮灭','重击');
+        var tops=weaponResoBuffs().filter(function(b){return String(b.id).indexOf('wp:zan:top:')===0;});
+        var atk=tops.filter(function(b){return b.id==='wp:zan:top:atk';});
+        return { atkPct:ec.atkPct, cdm:ec.cdm, n:atk.length, v:(atk[0]&&atk[0].value)||0, ids:tops.map(function(b){return b.id;}) };
+      };
+      var a=pick(1), b=pick(5);
+      cfg.weapon=bak;
+      return JSON.stringify({a:a,b:b});
+    })()`));
+    const near2 = (x, y) => Math.abs(x - y) < 1e-12;
+    c173 = near2(o.a.atkPct, o.b.atkPct) && o.a.n === 1 && o.b.n === 1
+      && near2(o.a.v, 0.12) && near2(o.b.v, 0.24) && near2(o.a.cdm, o.b.cdm);
+    n173 = "echoBonus 攻击% 阶1/阶5 " + (o.a.atkPct * 100).toFixed(1) + "/" + (o.b.atkPct * 100).toFixed(1)
+      + "（应相等）｜ 顶层 buff 阶1/阶5 " + (o.a.v * 100).toFixed(1) + "/" + (o.b.v * 100).toFixed(1) + "% 各 " + o.a.n + "/" + o.b.n + " 条";
+  } catch (e) { n173 = String(e.message); }
+  add("C173", "武器顶层属性单口径（修双算）", c173, n173);
+
+  // C174 v360 只有 _pushTop 处理的字段不许删：守岸人 星序协响 生命%+12%（只有生命/防御倍率技能吃）
+  let c174 = false, n174 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('shou');
+      var wb=weaponResoBuffs();
+      var hp=wb.filter(function(b){return b.id==='wp:shou:top:hpPct';})[0];
+      if(!hp) return JSON.stringify({miss:1});
+      var white=whiteAtkOf('shou');
+      // 直接走 Engine.Damage.hit：带这条 buff / 不带，看是否只有生命倍率技能吃
+      var withB=Engine.Damage.hit('shou','r1',[hp],white,null,1,0).dmgVal;
+      var noB=Engine.Damage.hit('shou','r1',[],white,null,1,0).dmgVal;
+      var withA=Engine.Damage.hit('shou','a1',[hp],white,null,1,0).dmgVal;
+      var noA=Engine.Damage.hit('shou','a1',[],white,null,1,0).dmgVal;
+      return JSON.stringify({v:hp.value, zone:hp.zone, withB:withB, noB:noB, withA:withA, noA:noA});
+    })()`));
+    if (o.miss) { n174 = "没找到 wp:shou:top:hpPct（通路被删）"; c174 = false; }
+    else {
+      const ratio = o.withB / o.noB;
+      c174 = Math.abs(o.v - 0.12) < 1e-12 && o.zone === "hpPct"
+        && Math.abs(ratio - 1.12) < 1e-6 && Math.abs(o.withA - o.noA) < 1e-9;
+      n174 = "守岸人 r1（生命倍率）带/不带 生命+12% " + Math.round(o.noB) + "→" + Math.round(o.withB)
+        + "（×" + ratio.toFixed(3) + "）｜ a1（攻击倍率）" + Math.round(o.noA) + "→" + Math.round(o.withA) + " 不受影响";
+    }
+  } catch (e) { n174 = String(e.message); }
+  add("C174", "武器生命%/防御%通路保留", c174, n174);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

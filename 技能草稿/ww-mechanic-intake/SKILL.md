@@ -33,7 +33,7 @@ description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进
 
 | 技能里写的 | 快照 | 权威来源 |
 |---|---|---|
-| 基线 今折守 1,293,924 ／ 赞菲光 2,429,079、测试 174 项 | v357（2026-11-08 实测） | `_scripts\test-engine.mjs` 的 `BASELINE` 常量（由 C5 两条断言核对，跑测试顺带就验了）；`_memory\MEMORY.md` 最新 `一.xx` 节；`AGENTS.md` 进度表 |
+| 基线 今折守 1,228,397 ／ 赞菲光 2,336,010、测试 176 项（v360 修武器顶层双算后重定；旧 1,293,924 / 2,429,079 作废） | v360（2026-11-15 实测） | `_scripts\test-engine.mjs` 的 `BASELINE` 常量（由 C5 两条断言核对，跑测试顺带就验了）；`_memory\MEMORY.md` 一.dl（逐人归因）；`AGENTS.md` 进度表 |
 | audit 7 段、①②③④⑤⑥⑦ 各段常态条数（①3 ／ ②0 ／ ③17 ／ ④4 组 ／ ⑥0 ／ ⑦1） | v357（2026-11-08 实测） | `_scripts\audit-duplicates.mjs` 当场输出；判据详见「改后验收与审计」技能 §3 |
 | `node` = `C:\Program Files\nodejs\node.exe`（实测 v26.13.0）／ git = `C:\002START\_tools\Git\cmd\git.exe` ／ python = `D:\2.pyexe\python.exe` | 2026-11-08 | 当场 `(Get-Command node).Source` 或 `Test-Path` 确认，别照抄 |
 
