@@ -4312,11 +4312,19 @@
         if (!ticks.length) continue;
         var lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
         var boost = effBoostOf(nowActive, n);
+        // ★ v371【电磁爆发】官方原文：「【电磁爆发】可提升下一次【电磁效应】触发的伤害，触发后移除【电磁爆发】」
+        //   → 只喂给「本次结算的第一跳」；一条步长里若跨了多跳，后续跳不再吃，结算完立刻清零。
+        var _bN = burstStacks(targetState, n);
+        var _bMult = _bN > 0 ? (1 + ELEC_BURST_PER_STACK * _bN) : 1;
         for (var i = 0; i < ticks.length; i++) {
-          var d = effectHitDamage(n, ticks[i], lv, null, null, boost, 0);
+          var _one = (i === 0 && _bN > 0) ? _bMult : 1;     // effectHitDamage 的 multScale
+          var d = effectHitDamage(n, ticks[i], lv, null, null, boost, 0, _one);
           dmgSum += d;
-          details.push({ t: ev.t || 0, name: n, stacks: ticks[i], ticks: 1, dmg: d, boost: boost });
+          var _dt = { t: ev.t || 0, name: n, stacks: ticks[i], ticks: 1, dmg: d, boost: boost };
+          if (i === 0 && _bN > 0) { _dt.burstStacks = _bN; _dt.burstMult = _bMult; }
+          details.push(_dt);
         }
+        if (_bN > 0) burstConsume(targetState, n, ev.t || 0);
       }
       return { dmg: dmgSum, details: details };
     };
@@ -4359,8 +4367,9 @@
       return { dmg: dmgSum, details: details };
     };
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
+    //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
     TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, zf) {
-      var dmgSum = 0, details = [];
+      var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
       // effectMode：技能自带效应只在指定【共鸣模态】下才附加（心的电磁效应只在电磁模态；原文见 1311.json 共鸣回路）
       var _effGate = !sd.effectMode || (typeof modeOfChr === "function" && modeOfChr(ev.chr) === sd.effectMode);
@@ -4418,8 +4427,17 @@
             details.push({ t: ev.t || 0, name: eff, stacks: rr.cap, ticks: 1, dmg: d, burst: true, boost: boost });
           }
         }
+        // ★ v371【电磁爆发】：满层后附加的溢出层 → 二级状态层数（不改本次主效应层数、不产生伤害）
+        if (rr && rr.burst) {
+          var _bn = burstNameOf(eff);
+          burstTotal += rr.burst;
+          details.push({
+            t: ev.t || 0, name: _bn, from: eff, stacks: (targetState[_bn] && targetState[_bn].stacks) || 0,
+            ticks: 0, dmg: 0, burstGain: rr.burst, overflow: true
+          });
+        }
       }
-      return { dmg: dmgSum, details: details };
+      return { dmg: dmgSum, details: details, burst: burstTotal };
     };
 
     // 记账：一次直伤写入账本（累计、序号、buff 快照、层数快照）
@@ -4687,10 +4705,11 @@
       //       并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
       //     「施放共鸣技能·踏月归心一定时间后，消耗全部霆心域。」
       //   C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次。」
-      //   ★ 转化链条的**上一环（电磁爆发层数从哪来）在本项目没有建模**：原文对「电磁效应叠满 → 电磁爆发」
-      //     只给了千咲延1 的「上限 +3」，没给产生规则；EFFECT_MECH 里电磁效应是 dot 型（每次结算层数减半），
-      //     没有 burst 分支，技能数据里也没有任何一条标「添加电磁爆发」。所以本轮：
-      //       ① 霆心域本体建成真资源（上限 100 / 进战补到 50(C1) / 踏月归心后清空）；
+      //   ★ 转化链条（v371 已补齐）：① 电磁效应叠满（10 层 / 千咲在队 13 层）后再附加 → 溢出层转【电磁爆发】
+      //     （官方原文见 stackAdd 上方常量块）；② 心在队且电磁模态 → 每添加 1 层爆发换 1 层霆心域、并消耗目标全部爆发
+      //     （本段下方 runSimulation 里接线）。所以霆心域现在有两条来源：C1 进战补 50 / 轴行「资源」列手填，
+      //     以及「队友把目标的电磁效应叠满并继续附加」。
+      //   ①霆心域本体：上限 100 / C1 进战补到 50 / 踏月归心后清空；
       //       ② 入口两条 —— C1 的进战补 50，和**轴行「资源」列手填层数**（用户强调的轴编辑自由度，保留）；
       //       ③ 转化那一步（电磁爆发 → 霆心域）留空并在 32 号报告写清卡在哪。
       const xinTxy = xinKey ? { v: 0, max: 100 } : null;
@@ -5412,7 +5431,23 @@
           targetState["光噪效应"] = { stacks: 10, until: (ev.t || 0) + 30 };
           appliedEffects.add("光噪效应");
         }
-        if (_ap.dmg) { effTotal += _ap.dmg; for (const _ad of _ap.details) effDetail.push(_ad); }
+        // ★ v371：`_ap.dmg` 为 0 但仍有明细 = 本次只有【电磁爆发】溢出（无伤害）→ 也要进明细，
+        //   否则「溢出了几层」在诊断面板/测试里看不到（此前 v370 及以前不会出现 0 伤害明细）
+        if (_ap.dmg || (_ap.details && _ap.details.length)) { effTotal += _ap.dmg; for (const _ad of _ap.details) effDetail.push(_ad); }
+        // ★ v371：心·共鸣回路（_scripts\_appfeng-cache\1311.json 共鸣回路·共鸣模态·电磁）——
+        //   「队伍中的角色为目标添加【电磁爆发】后，每添加 1 层【电磁爆发】使心获得 1 层霆心域，
+        //     可叠加 100 层，并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
+        //   爆发层数只由「电磁效应满层溢出」产生（stackAdd）；心不在队/非电磁模态时保留爆发，
+        //   由下一次【电磁效应】触发吃掉（dotStep）。
+        if (xinTxy && xinMode === "电磁" && _ap && _ap.burst > 0) {
+          const _txyAdd = Math.max(0, Math.min(xinTxy.max - xinTxy.v, _ap.burst));
+          xinTxy.v += _txyAdd;
+          const _eaten = burstConsume(targetState, "电磁效应", ev.t || 0);
+          effDetail.push({
+            t: ev.t || 0, name: "电磁爆发→霆心域", stacks: _ap.burst, ticks: 0, dmg: 0,
+            txyGain: _txyAdd, txy: xinTxy.v, eaten: _eaten, xinRes: true
+          });
+        }
         // 达妮娅2链（v356）：聚爆 → 施加者热熔+50%/15s；引爆 → 简并虚质+1（上限10，每层无视1%热熔抗）
         //                   集谐 → 施加者谐度+20/15s；目标积累满偏谐值（同一目标 300s 一次）
         if (daniaRes && (((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 2) {
@@ -7927,6 +7962,56 @@
       "霜渐效应": { kind: "debuff", elem: "冷凝", maxStacks: 10, dur: 15, clearsOnMax: true, base: 1.0, upExtra: 3 },   // 满层冰冻并清零
       "电磁效应": { kind: "dot", elem: "导电", interval: 3, halveOnTick: true, maxStacks: 10, dur: 15, base: 1.0, upExtra: 3, elemCoef: 1.0 },
     };
+    // ============================================================
+    //  【电磁爆发】—— 官方异常效应的「二级状态」（v371）
+    // ------------------------------------------------------------
+    //  官方原文（kurobbs WIKI 词条 1529609190353240064「电磁爆发」 /
+    //            1540112152060628992「电磁效应·二」，2026-08-26 更新）：
+    //    「【电磁效应】达到最大层数时，附加溢出的【电磁效应】时，将变为附加可叠加的【电磁爆发】。
+    //      【电磁爆发】可提升下一次【电磁效应】触发的伤害，触发后移除【电磁爆发】。
+    //      【电磁爆发】基础最大层数为10层，层数越高，【电磁效应】造成的伤害越高。」
+    //  千咲延1（_scripts\_appfeng-cache\1508.json skill[5]「拖曳终焉之弦」）：
+    //    攻击命中后，使目标【异常效应】、【电磁爆发】层数上限增加 3 层，持续 15 秒
+    //    → 与 EFFECT_MECH 的 upExtra 同口径（千咲在队 +3 → 爆发上限 13）。
+    //  ★ 每层提升数值：官方原文、WIKI 两个版本与全部转述（17173/巴哈/游侠/yeshen/NGA）**都没给**
+    //    （见 机制交流\40-电磁爆发与异常效应核对报告.md §3）。按项目纪律不拍数字 → 做成**唯一可调常量**，
+    //    默认取本引擎「电磁效应自身层数斜率」0.81（与 effectLayerMult 同值）作占位，**不是官方数值**；
+    //    实测拿到数字后只改这一行，测试 C221 会同步提示。
+    // ============================================================
+    const ELEC_BURST_OF = { "电磁效应": "电磁爆发" };   // 主效应 → 满层溢出后的二级状态
+    const ELEC_BURST_BASE_CAP = 10;                    // 原文：基础最大层数为 10 层
+    const ELEC_BURST_UP_EXTRA = 3;                     // 千咲延1：上限 +3（同 upExtra）
+    const ELEC_BURST_PER_STACK = 0.81;                 // ★ 原文未给（占位，见上）
+    function burstNameOf(name) { return ELEC_BURST_OF[name] || ""; }
+    function burstCapOf(parentName, teamHasQianxiao) {
+      if (!burstNameOf(parentName)) return 0;
+      return ELEC_BURST_BASE_CAP + (teamHasQianxiao ? ELEC_BURST_UP_EXTRA : 0);
+    }
+    function burstStacks(state, parentName) {
+      const bn = burstNameOf(parentName);
+      return (bn && state && state[bn] && state[bn].stacks) || 0;
+    }
+    // 附加【电磁爆发】层数（**只**由「满层溢出」这条路径调用，不提供凭空入口）；返回实际新增层数
+    function burstAdd(state, parentName, n, now, teamHasQianxiao) {
+      const bn = burstNameOf(parentName);
+      if (!bn || !(n > 0)) return 0;
+      const cap = burstCapOf(parentName, teamHasQianxiao);
+      const cur = state[bn] || { stacks: 0, until: now };
+      const before = cur.stacks || 0;
+      cur.stacks = Math.min(cap, before + n);
+      cur.until = (now || 0) + ((EFFECT_MECH[parentName] && EFFECT_MECH[parentName].dur) || 15);
+      state[bn] = cur;
+      return cur.stacks - before;
+    }
+    // 移除/消耗全部【电磁爆发】（触发后移除；心的共鸣回路「消耗目标全部的电磁爆发层数」）
+    function burstConsume(state, parentName, now) {
+      const bn = burstNameOf(parentName);
+      if (!bn || !state[bn]) return 0;
+      const had = state[bn].stacks || 0;
+      state[bn] = { stacks: 0, until: now || 0 };
+      return had;
+    }
+
     // 异常效应层数上限
     //   teamHasQianxiao：千咲在队 -> 全体效应 +upExtra
     //   extraMap：{效应名: 额外层数}（来自 zone:"effCap" 的 buff，如秧秧·玄翎/卡提希娅）
@@ -7956,6 +8041,7 @@
       const cur = state[name] || { stacks: 0, until: now };
       const cap = effectMaxStacks(name, hasQianxiao, extraMap);
       const wasZero = !cur.stacks;
+      const wasFull = cur.stacks >= cap;                 // ★ v371：附加**前**是否已满层（【电磁爆发】只认这种情形）
       cur.stacks = Math.min(cap, cur.stacks + (n || 1));
       cur.until = now + (m.dur || 15);           // 持续时间重置（结算计时不重置）
       if (wasZero && m.interval) cur.nextTick = now + m.interval;   // 首次挂上：n 秒后开始结算
@@ -7966,7 +8052,14 @@
           full = true; cur.stacks = 0; cur.until = now;
         }
       }
-      return { full, cap };
+      // ★ v371【电磁爆发】：官方「【电磁效应】达到最大层数时，附加溢出的【电磁效应】时，将变为附加【电磁爆发】」
+      //   严格按原文取「**附加前**已满层」——本次附加的层数（含被 cap 夹掉的部分）整份转成【电磁爆发】。
+      //   不满层时保持 v370 及以前的行为（Math.min 夹住、不产生爆发）→ 非电磁效应/非满层路径一位不变。
+      let burst = 0;
+      if (wasFull && !full && n > 0 && burstNameOf(name)) {
+        burst = burstAdd(state, name, n, now, hasQianxiao);
+      }
+      return { full, cap, burst };
     }
     // 按时间推进做衰减/超时清零（DOT 的层数变化由 dotTicks 在结算时处理）
     function stateTick(state, dt, now, hasQianxiao) {

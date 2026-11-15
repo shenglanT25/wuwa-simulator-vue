@@ -5089,6 +5089,179 @@ export async function runAll() {
   } catch (e) { n220 = String(e.message); }
   add("C220", "链 buff 的施放类型口径", c220, n220);
 
+  //  C221 【电磁爆发】（v371）：官方原文「电磁效应满层后再附加 → 溢出层转可叠加的【电磁爆发】，
+  //       上限 10（千咲 +3），提升下一次【电磁效应】触发的伤害、触发后移除」
+  let c221 = false, n221 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var out = {};
+      out.consts = [ELEC_BURST_BASE_CAP, ELEC_BURST_UP_EXTRA, ELEC_BURST_PER_STACK];
+      out.cap = [burstCapOf('电磁效应', false), burstCapOf('电磁效应', true), burstCapOf('光噪效应', false)];
+      // ① 满层（10）+ 附加 5 → 5 层爆发；再附加 5 → 封顶 10
+      var s1 = { '电磁效应': { stacks: 10, until: 999 } };
+      var r1 = stackAdd(s1, '电磁效应', 5, 1, false, null); var _b1 = s1['电磁爆发'].stacks;
+      var r2 = stackAdd(s1, '电磁效应', 5, 2, false, null); var _b2 = s1['电磁爆发'].stacks;
+      out.overflow = { add1: r1.burst, bst1: _b1, add2: r2.burst, bst2: _b2,
+                       eff: s1['电磁效应'].stacks };
+      // ② 千咲在队：电磁效应上限 13 → 爆发上限 13（三次 5 层 = 15 → 夹到 13）
+      var s3 = { '电磁效应': { stacks: 13, until: 999 } };
+      stackAdd(s3, '电磁效应', 5, 1, true, null);
+      stackAdd(s3, '电磁效应', 5, 2, true, null);
+      stackAdd(s3, '电磁效应', 5, 3, true, null);
+      out.qx = { effCap: effectMaxStacks('电磁效应', true, null), bst: s3['电磁爆发'].stacks };
+      // ③ 触发后移除 + 提升下一次：直接打 TL.dotStep（runSimulation 会把 targetState 复制一层，
+      //    从种子里读终值会读到旧对象，所以这一条走底层函数，精度更高）
+      function tick(st, burstN) {
+        if (burstN > 0) st['电磁爆发'] = { stacks: burstN, until: 999 };
+        var r = TL.dotStep({ t: 4, chr: '卡卡罗' }, st, []);
+        var d0 = (r.details || []).filter(function (x) { return x.name === '电磁效应'; })[0] || {};
+        return { dmg: r.dmg, mult: d0.burstMult || 1, stacks: d0.stacks,
+                 left: (st['电磁爆发'] && st['电磁爆发'].stacks) || 0 };
+      }
+      out.t0 = tick({ '电磁效应': { stacks: 10, until: 999, nextTick: 3 } }, 0);
+      out.t4 = tick({ '电磁效应': { stacks: 10, until: 999, nextTick: 3 } }, 4);
+      out.t10 = tick({ '电磁效应': { stacks: 10, until: 999, nextTick: 3 } }, 10);
+      // ④ 心·共鸣回路：每添加 1 层爆发 +1 层霆心域、并消耗目标全部爆发
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      try {
+        cfg.mode = '电磁'; cfg.chain = 0;
+        var sB = { targetState: { '电磁效应': { stacks: 10, until: 999 } } };
+        var rB = runSimulation([{ t: 1, chr: '心', skill: 'z07', mult: null, times: 1, res: 0, note: '' }], sB);
+        var dd = (rB.effDetail || []).filter(function (x) { return x.xinRes; })[0] || {};
+        out.xin = { txy: rB.xinTxy && rB.xinTxy.v, gain: dd.txyGain, eaten: dd.eaten };
+        // 心不附加效应（a01）→ 爆发原样留着，不被凭空消耗
+        var sD = { targetState: { '电磁效应': { stacks: 10, until: 999 }, '电磁爆发': { stacks: 3, until: 999 } } };
+        runSimulation([{ t: 1, chr: '心', skill: 'a01', mult: null, times: 1, res: 0, note: '' }], sD);
+        out.xinKeep = (sD.targetState['电磁爆发'] && sD.targetState['电磁爆发'].stacks) || 0;
+      } finally { cfg.mode = om; cfg.chain = oc; }
+      return JSON.stringify(out);
+    })()`));
+    const r4 = o.t4.dmg / o.t0.dmg, r10 = o.t10.dmg / o.t0.dmg;
+    c221 = o.consts[0] === 10 && o.consts[1] === 3 && o.consts[2] === 0.81
+      && o.cap[0] === 10 && o.cap[1] === 13 && o.cap[2] === 0
+      && o.overflow.add1 === 5 && o.overflow.bst1 === 5 && o.overflow.add2 === 5 && o.overflow.bst2 === 10
+      && o.overflow.eff === 10
+      && o.qx.effCap === 13 && o.qx.bst === 13
+      && o.t0.mult === 1 && o.t4.mult === (1 + 0.81 * 4) && o.t10.mult === (1 + 0.81 * 10)
+      && o.t0.left === 0 && o.t4.left === 0 && o.t10.left === 0
+      && Math.abs(r4 - o.t4.mult) < 1e-9 && Math.abs(r10 - o.t10.mult) < 1e-9
+      && o.xin.txy === 5 && o.xin.gain === 5 && o.xin.eaten === 5
+      && o.xinKeep === 3;
+    n221 = "上限 " + o.cap[0] + "（千咲 " + o.cap[1] + "）｜每层提升常量 " + o.consts[2] + "（★原文未给·占位）"
+      + "｜满层+5 → 爆发 " + o.overflow.bst1 + "、再+5 → " + o.overflow.bst2 + "（主效应仍 " + o.overflow.eff + " 层）"
+      + "｜千咲在队 效应上限 " + o.qx.effCap + " → 爆发 " + o.qx.bst
+      + "｜下一次触发 4 层 ×" + r4.toFixed(3) + "／10 层 ×" + r10.toFixed(3) + "（触发后剩 " + o.t4.left + "）"
+      + "｜心 霆心域 +" + o.xin.gain + " 并消耗 " + o.xin.eaten + " 层（不附加时不消耗：" + o.xinKeep + "）";
+  } catch (e) { n221 = String(e.message); }
+  add("C221", "电磁爆发（溢出/上限/提升/移除）", c221, n221);
+
+  //  C222 探针：**不满层时爆发行恒为 0**（证明爆发只能由「满层溢出」产生，不能凭空加）
+  //       ① 直接调 stackAdd：种子 0~9 层 × 附加 1~5 层（含千咲在队 12 层 + 5）全组合 → 爆发层数必须 0
+  //       ② 真实轴：心·电磁模态从 0 层开打（z05/e03/变1）→ effDetail 里「溢出条目」必须 0 条
+  let c222 = false, n222 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var bad = [], cases = 0;
+      for (var seed = 0; seed <= 9; seed++) {
+        for (var n = 1; n <= 5; n++) {
+          var s = (seed > 0) ? { '电磁效应': { stacks: seed, until: 999 } } : {};
+          var r = stackAdd(s, '电磁效应', n, 1, false, null);
+          var b = (s['电磁爆发'] && s['电磁爆发'].stacks) || 0;
+          cases++;
+          if (r.burst || b) bad.push(seed + '+' + n + '=' + b);
+        }
+      }
+      // 千咲在队：12 层（未满 13）再附加 5 → 仍不得产生爆发
+      var sq = { '电磁效应': { stacks: 12, until: 999 } };
+      var rq = stackAdd(sq, '电磁效应', 5, 1, true, null);
+      cases++;
+      if (rq.burst || (sq['电磁爆发'] && sq['电磁爆发'].stacks)) bad.push('qx12+5=' + (rq.burst || 0));
+      // 真实轴（心·电磁模态 · 种子 0 层）：①「没打满」的轴（z05/变1 各 1 层，共 3 层）→ 溢出 0 条、霆心域 0；
+      //   ② 对照轴（e03 5 + z07 5 + 变1 1 = 打满后再附加）→ 溢出必须 > 0（证明这条探针不是永远为 0）
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      var lowOver = 0, lowGain = 0, lowTxy = 0, highOver = 0, highGain = 0;
+      try {
+        cfg.mode = '电磁'; cfg.chain = 0;
+        var rowsLow = [{ t:1, chr:'心', skill:'z05', mult:null, times:1, res:0, note:'' },
+                       { t:4, chr:'心', skill:'变1', mult:null, times:1, res:0, note:'' },
+                       { t:7, chr:'心', skill:'z05', mult:null, times:1, res:0, note:'' }];
+        var rL = runSimulation(rowsLow, {});
+        lowOver = (rL.effDetail || []).filter(function (d) { return d.overflow; }).length;
+        lowGain = (rL.effDetail || []).filter(function (d) { return d.xinRes; }).length;
+        lowTxy = (rL.xinTxy && rL.xinTxy.v) || 0;
+        var rowsHigh = [{ t:1, chr:'心', skill:'e03', mult:null, times:1, res:0, note:'' },
+                        { t:4, chr:'心', skill:'z07', mult:null, times:1, res:0, note:'' },
+                        { t:7, chr:'心', skill:'变1', mult:null, times:1, res:0, note:'' }];
+        var rH = runSimulation(rowsHigh, {});
+        highOver = (rH.effDetail || []).filter(function (d) { return d.overflow; }).length;
+        highGain = (rH.effDetail || []).filter(function (d) { return d.xinRes; }).reduce(function (s, d) { return s + (d.txyGain || 0); }, 0);
+      } finally { cfg.mode = om; cfg.chain = oc; }
+      return JSON.stringify({ cases: cases, bad: bad.slice(0, 8), badN: bad.length,
+                              lowOver: lowOver, lowGain: lowGain, lowTxy: lowTxy,
+                              highOver: highOver, highGain: highGain });
+    })()`));
+    c222 = o.badN === 0 && o.cases === 51 && o.lowOver === 0 && o.lowGain === 0 && o.lowTxy === 0
+      && o.highOver > 0 && o.highGain > 0;
+    n222 = "不满层组合 " + o.cases + " 例（种子 0~9 × 附加 1~5 ＋ 千咲 12+5）→ 爆发行非 0 的 "
+      + o.badN + " 例" + (o.badN ? "：" + o.bad.join(",") : "")
+      + "｜真实轴·未打满（心 0 层起 z05/变1/z05 = 3 层）溢出 " + o.lowOver + " 条、霆心域 " + o.lowGain + " 条（" + o.lowTxy + " 层）"
+      + "｜对照轴·打满后再附加（e03+z07+变1）溢出 " + o.highOver + " 条、霆心域 +" + o.highGain + " 层（探针非空）";
+  } catch (e) { n222 = String(e.message); }
+  add("C222", "探针·不满层时爆发恒为 0", c222, n222);
+
+  //  C223 其他异常效应护栏（v371）：本轮**只**接【电磁爆发】，其余 5 种效应的机制参数与「无二级状态」必须原样
+  //       官方核对结论见 机制交流\40-...报告.md §6（不一致项只登记、本轮不改）
+  let c223 = false, n223 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var want = {
+        '光噪效应': { kind:'dot', interval:3, tickDelta:-1, maxStacks:10, dur:3, upExtra:3, elemCoef:1.0 },
+        '风蚀效应': { kind:'dot', interval:3, tickDelta:0, maxStacks:3, dur:15, upExtra:3, elemCoef:1.5 },
+        '聚爆效应': { kind:'burst', maxStacks:10, dur:15, decay:1, upExtra:3, elemCoef:1.0 },
+        '虚湮效应': { kind:'debuff', maxStacks:3, dur:25, defPerStack:0.02, upExtra:3 },
+        '霜渐效应': { kind:'debuff', maxStacks:10, dur:15, clearsOnMax:true, upExtra:3 }
+      };
+      var diff = [];
+      Object.keys(want).forEach(function(k){
+        var m = EFFECT_MECH[k] || {};
+        Object.keys(want[k]).forEach(function(f){ if (m[f] !== want[k][f]) diff.push(k+'.'+f+'='+m[f]); });
+        if (burstNameOf(k)) diff.push(k+'=新增了二级状态');
+      });
+      // 满层后再附加：5 种效应都不得产生第二状态键（聚爆/霜渐 仍按原口径满层清零）
+      var res = {};
+      function trial(k, cap, n, qx){
+        var s = {}; s[k] = { stacks: cap, until: 999 };
+        var r = stackAdd(s, k, n, 1, !!qx, null);
+        var extra = Object.keys(s).filter(function(x){ return x !== k; });
+        return { burst: r.burst || 0, full: !!r.full, stacks: s[k].stacks, extra: extra };
+      }
+      res.gn = trial('光噪效应', 10, 2);
+      res.fs = trial('风蚀效应', 3, 2);
+      res.pb = trial('聚爆效应', 10, 2);
+      res.xy = trial('虚湮效应', 3, 2);
+      res.sj = trial('霜渐效应', 10, 2);
+      return JSON.stringify({ n: Object.keys(EFFECT_MECH).length, diff: diff, res: res });
+    })()`));
+    const g = o.res;
+    c223 = o.n === 6 && o.diff.length === 0
+      && g.gn.burst === 0 && g.gn.extra.length === 0 && g.gn.stacks === 10
+      && g.fs.burst === 0 && g.fs.extra.length === 0 && g.fs.stacks === 3
+      && g.pb.burst === 0 && g.pb.extra.length === 0 && g.pb.full === true && g.pb.stacks === 0
+      && g.xy.burst === 0 && g.xy.extra.length === 0 && g.xy.stacks === 3
+      && g.sj.burst === 0 && g.sj.extra.length === 0 && g.sj.full === true && g.sj.stacks === 0;
+    n223 = "效应表 " + o.n + " 条（未增未减）｜参数偏离 " + (o.diff.join(",") || 0)
+      + "｜满层再附加：光噪 爆发" + g.gn.burst + "/层" + g.gn.stacks
+      + "｜风蚀 " + g.fs.burst + "/层" + g.fs.stacks
+      + "｜聚爆 " + g.pb.burst + "/清零" + (g.pb.stacks === 0)
+      + "｜虚湮 " + g.xy.burst + "/层" + g.xy.stacks
+      + "｜霜渐 " + g.sj.burst + "/清零" + (g.sj.stacks === 0);
+  } catch (e) { n223 = String(e.message); }
+  add("C223", "其他异常效应未被改动", c223, n223);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
