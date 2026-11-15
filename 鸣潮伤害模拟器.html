@@ -3056,6 +3056,8 @@
     FEATURES.legacyRoleBranches = Object.assign({
       "清宵": false,   // v362 B0 样板：声明式（逐位等价，证据见 机制交流/26-声明化迁移台账.md）
       "炽霞": false,   // v362 B0 样板：无状态机 → 纯声明 + 静态 BUFFS（关闭对她无影响，C179 守）
+      "锁暝": false,   // v363 B1：suoRes → DATA_STATES.锁暝（逐位等价，证据见 26 号台账）
+      "秧秧·玄翎": false,   // v363 B1：无引擎分支，C1 的【玄翎之影】由 DATA_STATES 的 append 规则接管
     }, FEATURES.legacyRoleBranches || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
@@ -3095,7 +3097,7 @@
         let f = _fns.get(expr);
         if (!f) {
           f = new Function("env",
-            "var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,flag=env.flag,t=env.t,min=Math.min,max=Math.max;"
+            "var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,flag=env.flag,t=env.t,duet=env.duet,min=Math.min,max=Math.max;"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3117,7 +3119,7 @@
         return new Proxy(o, { get(t, k) { return (k in t) ? t[k] : 0; } });
       }
       function _env(res, ts, t, extra) {
-        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0 };
+        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3215,12 +3217,13 @@
         return removed;
       }
       // 事件命中前：先快照（命中内修正读「本次命中开始时」的资源，与旧内联分支一致），再施加 pre 规则
-      function pre(map, ev2, sd, t, targetState) {
+      //   hooks（可选）：{ duet } —— 同奏是跨角色系统，声明里的表达式可以只读引用 duet.stacks / duet.until
+      function pre(map, ev2, sd, t, targetState, hooks) {
         const cn = chrCN(ev2.chr);
         const st = map.get(cn);
         if (!st) return null;
         const snap = Object.assign({}, st.res);
-        const env = _env(st.res, targetState, t, { chain: st.chain });
+        const env = _env(st.res, targetState, t, { chain: st.chain, duet: (hooks && hooks.duet) || null });
         const rules = st.def.rules || [];
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
@@ -3279,7 +3282,7 @@
         }
         for (const m of st.mods) {
           if (!m.add) continue;
-          if (!_modMatch(m, st, sd, resLayers, targetState)) continue;
+          if (!_modMatch(m, st, sd, resLayers, targetState, token.t)) continue;
           const e2 = _env(token.snap, targetState, token.t, { chain: st.chain });
           for (const z in m.add) out[z] = (out[z] || 0) + Number(_num(m.add[z], e2));
         }
@@ -3292,14 +3295,14 @@
         let out = null;
         for (const m of st.mods) {
           if (!m.set) continue;
-          if (!_modMatch(m, st, sd, resLayers, targetState)) continue;
+          if (!_modMatch(m, st, sd, resLayers, targetState, token.t)) continue;
           out = out || {};
           if (m.set.types) out.types = m.set.types.slice();
           if (m.set.castTypes) out.castTypes = m.set.castTypes.slice();
         }
         return out;
       }
-      function _modMatch(m, st, sd, resLayers, targetState) {
+      function _modMatch(m, st, sd, resLayers, targetState, t) {
         if (m.chainMin && st.chain < m.chainMin) return false;
         const code = _codes(sd);
         const w = m.when || {};
@@ -3311,10 +3314,17 @@
           const tv = _targetView(targetState);
           for (const k in w.target) if (!_cmp(tv[k], w.target[k])) return false;
         }
+        // w.expr：通用布尔表达式（资源窗口那种「t < res.xxx」比较式写不进 _cmp 的量词，用这个当闸门）
+        if (w.expr) {
+          const env = _env(st.snap ? st.snap : st.res, targetState, t || 0, { chain: st.chain });
+          if (!_num(w.expr, env)) return false;
+        }
         return true;
       }
-      // 事件命中后：target / take / append / emit / log
-      function post(map, ev2, sd, t, targetState, nowActive) {
+      // 事件命中后：target / take / append / emit / log / buff
+      //   hooks（可选）：{ buffMap, duet, next } —— buff 写生效 buff 表（= 旧内联的 buffMap.set），
+      //   forNext:true 由调用方给的 next（下一位登场角色）解析，与静态 BUFFS 的 forNext 同义
+      function post(map, ev2, sd, t, targetState, nowActive, hooks) {
         const st = map.get(chrCN(ev2.chr));
         if (!st) return null;
         const rules = st.def.rules || [];
@@ -3323,7 +3333,7 @@
           const rule = rules[i];
           if (rule.on !== "hit" || _phaseOf(rule) !== "after") continue;
           if (!_match(rule, st, sd, ev2)) continue;
-          const env = _env(st.res, targetState, t, { chain: st.chain });
+          const env = _env(st.res, targetState, t, { chain: st.chain, duet: (hooks && hooks.duet) || null });
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
             const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -3337,6 +3347,31 @@
             st.last[i] = t;
           }
           const removed = _steps(st, rule, env, t, targetState);
+          // 生效 buff（= 旧内联的 buffMap.set）：{id,zone,value,dur,name,elemType,onlySkills,onlyTypes,scope,who,forNext,forChr,if}
+          if (rule.buff && hooks && hooks.buffMap) {
+            for (const bf of rule.buff) {
+              if (bf.if && !_num(bf.if, env)) continue;
+              const o = {
+                id: bf.id,
+                name: bf.name ? _tpl(bf.name, env) : bf.id,
+                zone: bf.zone,
+                value: Number(_num(bf.value, env)),
+                start: t,
+                end: t + (bf.dur == null ? 999 : bf.dur),
+                who: bf.who || st.cn,
+              };
+              if (bf.elemType) o.elemType = bf.elemType;
+              if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
+              if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
+              if (bf.scope) o.scope = bf.scope;
+              if (bf.team) o.team = true;
+              if (bf.forNext) {
+                if (!hooks.next) continue;          // 没有下一位登场角色 → 不给（与静态 forNext 一致）
+                o.forChr = [hooks.next];
+              } else if (bf.forChr) o.forChr = bf.forChr.slice();
+              hooks.buffMap.set(o.id, o);
+            }
+          }
           if (rule.append) {
             const buffs = (nowActive || []).slice();
             for (const e2 of (rule.emit || [])) {
@@ -3544,7 +3579,10 @@
       //   下面 4 段旧内联「清宵」分支整段跳过，改由 data\机制-状态.js 的 before 规则求值。
       //   ★ 位置故意与旧「心识锁定加深」那一行对齐：deep/mult 的累加起点一致（逐位等价的前提）。
       const _legacyQing = legacyOn("清宵");
-      if (!_legacyQing && opts && opts.mech && window.Mech) {
+      // ★ v363：卡口从「清宵的开关」改成「本次命中是否挂了声明 token」（opts.mech）。
+      //   opts.mech 只在「该角色 legacy 已关 + 有声明」时由 Mech.pre 返回非 null，
+      //   所以这里不再看清宵的开关——否则把清宵改回 true 会顺带关掉所有其他角色的声明。
+      if (opts && opts.mech && window.Mech) {
         const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
         for (const _mz in _ma) {
           const _mv = _ma[_mz];
@@ -3617,14 +3655,17 @@
         cdm += 3.0;
       }
       // 心6链：步红尘/镇红尘/临寰宇/镇寰宇伤害倍率 +60%
-      if (chrCN(chr) === "心" && (((ECHO_CONFIG[chr] || {}).chain) || 0) >= 6
-        && ["z04", "z05", "z06", "z07"].indexOf(String(sd.id)) >= 0) {
-        multBoost += 0.60;
-      }
-      if (chrCN(chr) === "锁暝" && opts && opts.suoJin
+      //   ★ v363 B1 删除：这 4 个技能的 +60% 是 **2 链**的原文（xin_c2_heavy 已按 chain:2 给过），
+      //   旧分支按 chain>=6 又给一次 = 6 链双算（1311.json 的 C6 正文里没有这条）。
+      // 心6链（真正的 C6 条款由 BUFFS xn_c6_vuln / xin_c6_def 与同奏系统承担，见 机制-状态.js 注释）
+      // 锁暝【禁锁契主】（固有·沉契凝锁）：普攻·解伞形 / 旋雷破 倍率 +100%、暴击伤害 +100%（6 链再 +200%）
+      //   ★ v363 B1：旧内联分支，legacy 关时由 data\机制-修正.js 的 DATA_MODS 接管
+      if (legacyOn("锁暝") && chrCN(chr) === "锁暝" && opts && opts.suoJin
         && ["a04", "a05", "a06", "a07", "a08", "a09"].indexOf(String(sd.id)) >= 0) {
         multBoost += 1.0;
         cdm += 1.0;
+        // v363：C6「拥有禁锁契主效果时，锁暝暴击伤害额外提升 200%」此前漏了 → 与声明侧同口径补齐
+        if ((((ECHO_CONFIG[chr] || {}).chain) || 0) >= 6) cdm += 2.0;
       }
       if (_legacyQing && chrCN(chr) === "清宵" && !(opts && opts.qingTianUsed)
         && ["a11", "a12", "a13", "a14", "s11"].indexOf(String(sd.id)) >= 0) {
@@ -3656,6 +3697,17 @@
       //   生命基准 = (角色90级基础生命 + 声骸第二主条固定生命) × (1 + 声骸生命%)
       //   防御基准 = 角色90级基础防御 × (1 + 声骸防御%)
       const cSelf = CHARS[chr] || {};
+      // 景燃（v363 B1）·生命上限换算：原文两处「每 1000 点生命上限」的固定收益（1312→1212.json 共鸣回路/固有）
+      //   · 共鸣回路【阳变阴合】：每 1000 生命上限 +36 攻击（上限 1800）
+      //   · 固有【幽而复明】：每 1000 生命上限 +1.5% 热熔伤害加成（上限 75%）
+      //   · C3【阴阳交错】（施放共鸣解放·万鬼同葬后 15s 内**替换**阳变阴合）：每 1000 生命上限 +50 攻击（上限 2500）
+      //   旧实现是 BUFFS 里一条固定 +2500 的 fixAtk（既没按生命算、也没有 15s 窗口）→ v363 删掉改这里算。
+      if (chrCN(chr) === "景燃") {
+        const _jrLife = (((CHARS[chr] || {}).life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct);
+        const _jrK = _jrLife / 1000;                                           // 每 1000 生命 = 1 个单位
+        fixAtkBuff += (opts && opts.jrYinYang) ? Math.min(2500, 50 * _jrK) : Math.min(1800, 36 * _jrK);
+        elem += Math.min(0.75, 0.015 * _jrK);
+      }
       const _scale = (opts && opts.scale) || sd.scale;
       const baseVal = _scale === "life" ? (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct))
         : _scale === "def" ? ((cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct))
@@ -3958,8 +4010,12 @@
     TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, zf) {
       var dmgSum = 0, details = [];
       var list = [];
-      if (sd.eff) list.push([sd.eff, sd.applyStacks || 1]);
-      if (sd.applyEffect) list.push([sd.applyEffect, sd.applyStacks || 1]);
+      // effectMode：技能自带效应只在指定【共鸣模态】下才附加（心的电磁效应只在电磁模态；原文见 1311.json 共鸣回路）
+      var _effGate = !sd.effectMode || (typeof modeOfChr === "function" && modeOfChr(ev.chr) === sd.effectMode);
+      if (_effGate) {
+        if (sd.eff) list.push([sd.eff, sd.applyStacks || 1]);
+        if (sd.applyEffect) list.push([sd.applyEffect, sd.applyStacks || 1]);
+      }
       if (sd.applyOffset) list.push([sd.applyOffset, 1]);
       // 琳奈：光致变染按「共鸣模态」附加 震谐/集谐·偏移（官方：两种偏移均持续 25 秒）
       if (sd.offsetMode) {
@@ -4253,8 +4309,14 @@
       const suoKey = [...axisChrs].find(function (c) { return chrCN(c) === "锁暝"; });
       const xinChain = xinKey ? ((ECHO_CONFIG[xinKey] || {}).chain || 0) : 0;
       const xinRes = xinKey ? { ying: 0, zhao: 0, tongyu: false } : null;   // 应世心 / 照世心 / 统御众机
+      // 穗穗共鸣链（v363 B1）：C2 的触发口径要读链数
+      const ssKey = [...axisChrs].find(function (c) { return chrCN(c) === "穗穗"; });
+      const ssChain = ssKey ? ((ECHO_CONFIG[ssKey] || {}).chain || 0) : 0;
       const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
-      const suoRes = suoKey ? { wangzhi: 0, phase: "念起", jinsuoUntil: 0, xieqiUntil: 0, outroReadyUntil: 0 } : null;   // 妄执 / 念起·念深 / 禁锁契主 / 协契
+      // ★ v363 B1：FEATURES.legacyRoleBranches["锁暝"] === false 时 suoRes 不再创建，
+      //   妄执/念相/禁锁契主/协契/延奏窗口全部由 data\机制-状态.js 的 DATA_STATES.锁暝 驱动（_mech 里）。
+      const _legacySuo = legacyOn("锁暝");
+      const suoRes = (suoKey && _legacySuo) ? { wangzhi: 0, phase: "念起", jinsuoUntil: 0, xieqiUntil: 0, outroReadyUntil: 0 } : null;   // 妄执 / 念起·念深 / 禁锁契主 / 协契
       const qingKey = [...axisChrs].find(function (c) { return chrCN(c) === "清宵"; });
       // ★ v362 B0：FEATURES.legacyRoleBranches["清宵"] === false 时，下面这套 qingRes/qingState 不再创建，
       //   清宵的资源/层数/章节窗口改由 data\机制-状态.js 的声明 + window.Mech 解释器驱动（_mech 里）。
@@ -4295,6 +4357,8 @@
         feiState.fuyin = Math.max(0, Math.min(100, _fr.fy == null ? 0 : Number(_fr.fy)));
       }
       const xinMode = xinKey ? modeOfChr(xinKey) : null;
+      // 景燃（v363 B1）：C3【阴阳交错】窗口——施放共鸣解放·万鬼同葬（r1）后 15 秒内替换【阳变阴合】
+      let jrYinYangUntil = -1;
       let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
       if (xinChain >= 6) _duetCap += 1;
       if (suoChain >= 6) _duetCap = Math.max(_duetCap, 4);
@@ -4592,7 +4656,7 @@
         // 声明式机制（B0 · v362）：命中前快照资源 + 施加 pre 规则（顺序同旧内联：先快照，再改状态）
         //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
         if (_mech.size && window.Mech) {
-          _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState);
+          _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, { duet: duet });
         }
         // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）
         //   ★ v362：旧内联分支，legacy 关时由上面的 Mech 接管（qingRes 此时为 null）
@@ -4616,7 +4680,20 @@
           if (_skQ === "z01" && qingState) qingState.z01Boost = true;   // 弦剑→下一次天钧 +100%
           if (_skQ === "z11" && qingState) { qingState.z01Boost = false; qingState.tianxin = false; qingRes.xinjian = 0; }
         }
+        // 锁暝【共鸣技能·拢伞形·破隙】的**跨系统副作用**（同奏系统 + 协奏能量）：
+        //   原文「锁暝拥有同奏时，若施放共鸣技能·拢伞形·破隙则移除同奏及自身的【同奏增益】，
+        //        消耗20点协奏能量…」——这两条不属于 suoRes（同奏是跨角色系统、协奏能量是 energyState），
+        //   所以 v363 声明化时留在这里：无论 legacy 开关都不该少。
+        if (chrCN(ev.chr) === "锁暝" && String(ev.skill) === "e01") {
+          if (duet) { duet.stacks = 0; duet.until = (ev.t || 0); }        // 移除同奏/同奏增益
+          energyState.set("锁暝", Math.max(0, (energyState.get("锁暝") || 0) - 20));   // 消耗20协奏
+        }
         // 锁暝：妄执（共鸣解放/变奏 +200；上限800）
+        //   ★ v363：旧内联分支，legacy 关时由 DATA_STATES.锁暝 的 pre/after 规则接管（suoRes 此时为 null）
+        //   念劫的账本标记（hits[].detail.suoPhase）在声明侧也要写：它是纯展示字段，按技能判定不涉状态
+        if (chrCN(ev.chr) === "锁暝" && (String(ev.skill) === "a10" || String(ev.skill) === "a11") && _hitOpts) {
+          _hitOpts.suoJinjie = true;
+        }
         if (suoRes && chrCN(ev.chr) === "锁暝") {
           const _skS = String(ev.skill);
           if (_hitOpts) _hitOpts.suoJin = (ev.t || 0) < suoRes.jinsuoUntil;
@@ -4625,8 +4702,6 @@
           }
           if (_skS === "e01") {
             suoRes.jinsuoUntil = (ev.t || 0) + 12; suoRes.wangzhi = 0;   // 破隙：禁锁契主12s
-            if (duet) { duet.stacks = 0; duet.until = (ev.t || 0); }        // 移除同奏/同奏增益
-            energyState.set("锁暝", Math.max(0, (energyState.get("锁暝") || 0) - 20));   // 消耗20协奏
           }
           if (_skS === "a10" || _skS === "a11") {
             suoRes.phase = "念劫";
@@ -4655,6 +4730,31 @@
           if (["变5", "变6"].indexOf(_skX) >= 0) xinRes.zhao = Math.min(300, xinRes.zhao + 300);
           if (_skX === "e03") xinRes.tongyu = true;    // 万阙连衡 → 统御众机
           if (_skX === "z06") xinRes.tongyu = false;   // 临寰宇结束统御
+        }
+        // 景燃（v363 B1）：C3【阴阳交错】——施放共鸣解放·万鬼同葬（r1）后 15 秒内，阳变阴合替换为阴阳交错
+        if (chrCN(ev.chr) === "景燃") {
+          if (String(ev.skill) === "r1") jrYinYangUntil = (ev.t || 0) + 15;
+          if (_hitOpts) _hitOpts.jrYinYang = (ev.t || 0) < jrYinYangUntil;
+        }
+        // 心（v363 B1）：模态相关的两条动态 BUFF（1311.json 原文）
+        //   ① 固有【循流引兴替】·同奏模态：施放变奏技能·应世相/照世相·诸相同奏（变3/变6）→ 自身攻击 +50%，8 秒
+        //   ② 延奏【身作千灯】·电磁模态：队伍中除心之外的角色导电伤害加深 20%，20 秒
+        //   （同奏模态那半条「灯同辉角色全伤害加深20%」需要记录谁拿到过灯同辉 → 未建模，见 23 号文档）
+        if (xinKey && chrCN(ev.chr) === "心") {
+          const _skX3 = String(ev.skill), _tX3 = ev.t || 0;
+          if (xinMode === "同奏" && (_skX3 === "变3" || _skX3 === "变6")) {
+            buffMap.set("xin_gy_atk", {
+              id: "xin_gy_atk", name: "心固有·诸相同奏后自身攻击+50%(8s)", zone: "atk", value: 0.50,
+              start: _tX3, end: _tX3 + 8, forChr: ["心"], scope: "self", who: "心"
+            });
+          }
+          if (xinMode === "电磁" && _skX3 === "延1") {
+            const _others = [...axisChrs].filter(function (c) { return chrCN(c) !== "心"; });
+            if (_others.length) buffMap.set("xin_outro_elem", {
+              id: "xin_outro_elem", name: "心延奏·队伍导电伤害加深20%(20s)", zone: "elemdeep", elemType: "导电",
+              value: 0.20, start: _tX3, end: _tX3 + 20, forChr: _others, scope: "team", who: "心"
+            });
+          }
         }
         // 莫宁：静质量能 / 相对动能 / 广域观测（官方原文见 MONING 注释）
         let _moOK = true, _moWhy = "";
@@ -4809,14 +4909,33 @@
         // 心4链：附加【电磁效应】/【电磁爆发】→ 全队全属性伤害+20%/30s
         if (xinChain >= 4) {
           const _apX = [];
-          if (sd.applyEffect) _apX.push(String(sd.applyEffect));
-          if (sd.eff) _apX.push(String(sd.eff));
+          const _xinGate = xinMode === "电磁";   // 心的电磁效应只在电磁模态下附加（技能带 effectMode:"电磁"）
+          if (_xinGate && sd.applyEffect) _apX.push(String(sd.applyEffect));
+          if (_xinGate && sd.eff) _apX.push(String(sd.eff));
           const _ceX = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
           for (const _e of _ceX) _apX.push(String(_e));
           if (_apX.indexOf("电磁效应") >= 0 || _apX.indexOf("电磁爆发") >= 0) {
             buffMap.set("xin_c4_elem", {
               id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem",
               value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: "心"
+            });
+          }
+        }
+        // 穗穗2链（v363 B1）：山河水境内队伍角色附加【光噪/聚爆/霜渐/风蚀/电磁效应】后，
+        //   使**触发该效果的角色**暴击伤害 +50%，30 秒（1110.json mingzuo C2）
+        //   原文两条限制未建模（已在 23 号文档登记）：① 山河水境场地（穗穗在队即视为生效）；
+        //   ② 「造成对应异常效应伤害 / 消耗目标虚湮层数」这两种触发源（现在只认「附加」）
+        if (ssChain >= 2) {
+          const _apS = [];
+          if (sd.applyEffect) _apS.push(String(sd.applyEffect));
+          if (sd.eff) _apS.push(String(sd.eff));
+          const _ceS = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
+          for (const _e of _ceS) _apS.push(String(_e));
+          const SS_EFFS = ["光噪效应", "聚爆效应", "霜渐效应", "风蚀效应", "电磁效应"];
+          if (_apS.some(function (x) { return SS_EFFS.indexOf(x) >= 0; })) {
+            buffMap.set("ss_c2_cdm", {
+              id: "ss_c2_cdm", name: "穗穗2链·触发异常效应者爆伤+50%(30s)", zone: "cdm", value: 0.50,
+              start: (ev.t || 0), end: (ev.t || 0) + 30, forChr: [ev.chr], scope: "team", who: "穗穗"
             });
           }
         }
@@ -5185,7 +5304,8 @@
         // 声明式「命中后」（B0 · v362 · Mech）：target / take / append / emit / log
         //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
         if (_mech.size && window.Mech) {
-          const _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive);
+          const _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev) });
           if (_mp && _mp.appends) {
             for (const _ap2 of _mp.appends) {
               const _sdA = skillDef(ev.chr, _ap2.skill);
@@ -5410,7 +5530,17 @@
         utility: utilityState,
         energy: Object.fromEntries(energyState),
         xin: xinRes,
-        suo: suoRes,
+        suo: suoRes || (function () {
+          const _st = _mech.get("锁暝");
+          if (!_st) return null;
+          // legacy 关：返回 Mech 状态，字段名与旧 suoRes 兼容（phase 由数字还原成中文）
+          const _r = Object.assign({}, _st.res);
+          _r.phase = ({ 0: "念起", 1: "念深", 2: "念劫" })[_r.phase] || "念起";
+          _r.jinsuoUntil = _r.jinsuo;
+          _r.xieqiUntil = _r.xieqi;
+          _r.outroReadyUntil = _r.outroWin;
+          return _r;
+        })(),
         qing: qingRes || (function () {
           const _st = _mech.get("清宵");
           return _st ? _st.res : null;    // legacy 关：返回 Mech 状态（字段名与旧 qingRes/qingState 兼容）
@@ -6104,6 +6234,7 @@
           chain: it.chain || 0,
           effect: it.effect || "",
           applyEffect: it.applyEffect || "",
+          effectMode: it.effectMode || "",     // v363：该效应只在指定【共鸣模态】下附加（心的电磁效应只在电磁模态）
           applyStacks: it.applyStacks || 0,
           applyOffset: it.applyOffset || "",
           offsetMode: !!it.offsetMode,       // 琳奈：光致变染按共鸣模态附加 震谐/集谐·偏移

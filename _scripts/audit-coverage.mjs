@@ -29,8 +29,8 @@ const STATES = {
   达妮娅: ["daniaRes(黯核/共形/虚质/熵变/蚀域/简并)"],
   爱弥斯: ["aimState(震谐轨迹/星屑/同步率)"],
   莫宁: ["mo(质能等价·广域观测)", "hg(偏谐值槽·谐振场)"],
-  锁暝: ["suoRes(妄执/念起念深/禁锁契主/协契)"],
-  心: ["xinRes(应世心/照世心/统御众机)"],
+  锁暝: ["（v363 已迁 DATA_STATES：妄执/念相/禁锁契主/协契 → 逐位等价）"],
+  心: ["xinRes(应世心/照世心/统御众机)"],   // v363 只做 C4/C5/C6，未声明化（B12 前仍走旧内联）
   菲比: ["feiState(祈愿/福音/赦罪·告解)"],
   千咲: ["qxState(虚无绞痕→虚湮)"],
   丹瑾: ["resLayers(彤华，走轴列)"],
@@ -39,15 +39,17 @@ const STATES = {
 // GAPS：已知未精确项（来源：机制交流/23-未完成核查-v356.md + 22 审核表，v357 复核）
 const GAPS = {
   达妮娅: "C2 聚爆/简并（全库无【聚爆效应】来源）、C6 引爆+200%/额外干涉",
-  清宵: "无（v357 已按 mingzuo 收口；样板批再走一遍声明化）",
+  清宵: "无（v357 已按 mingzuo 收口；v362 已声明化）",
   嘉贝莉娜: "C2 缺；C1/C6 仍是 needFlag 手动门（余火层数未建）",
+  景燃: "v363：C3【阴阳交错】/固有【阳变阴合】【幽而复明】已按生命换算；C2【命火】倍率门槛原文自相矛盾（待拍板）、C6【万鬼同行】8 次召唤未建模；C5 致死护盾与 C3 鬼护 不进伤害",
   丽贝卡: "C4 缺；C6 是固定 +40% 近似，不是「其它来源×1.4」",
   卡提希娅: "C6 无芙露德莉丝形态区分（通用易伤 40%）",
   白芷: "C4 治疗次数/治疗量未统计（无 healTotal 字段）",
   琳奈: "C3 逐层（现 25 层满层手动门）、C6 心之彩层数未建",
-  心: "C4 引擎分支是死代码（技能无【电磁效应】来源）、C5 免死仅 utility",
-  穗穗: "C1/C3/C4 只有 utility（20s 占位）",
-  "秧秧·玄翎": "C1/C5 只有 utility（20s 占位）",
+  心: "v363：C4 已接电磁来源（技能带 effectMode/applyEffect，仅电磁模态）；C5 免死/减伤不进伤害；C1/C3 的电磁效应伤害（霆心域倍率 42%/1500%）与 C6 电磁可暴击 未建模；" +
+    "C2 尘愿/承天则 与【应世心】回复 未建模（资源，无伤害）",
+  穗穗: "v363：C2 已按「触发该效果的角色」给爆伤（山河水境场地未建模）；C1 烟岚攻击提升依赖共鸣效率（面板未建模，B12）；C3 点翠/C4 治疗量 不进伤害",
+  "秧秧·玄翎": "v363：C1 已接【玄翎之影】337.98%（append z52）；C6【止如槁木】与固有【恒守之誓】/【羽誓】未建模；C5 免死不进伤害",
   洛可可: "C1 缺（BUFFS 无条目）",
   西格莉卡: "C3 缺（BUFFS 无条目）",
   露西: "C2/C5 缺（BUFFS 无条目）",
@@ -135,7 +137,11 @@ function chainStatus(chr, cnum, engHas) {
   }
   if (engHas) return "擎";
   const st = STATES_DATA[chr];
-  if (st && Array.isArray(st.rules) && st.rules.some(r => String(r.chain || "") === String(cnum))) return "擎";
+  if (st && Array.isArray(st.rules)) {
+    if (st.rules.some(r => String(r.chain || "") === String(cnum))) return "擎";
+    // v363：声明里「没有链数门槛」的规则对每条链都生效（如秧秧·玄翎 C1 的召唤）→ 也算有落点
+    if (st.rules.some(r => !r.chain && !r.chainMin)) return "擎";
+  }
   if (MODS_DATA.some(m => (m.chr === chr) && String(m.chain || "") === String(cnum))) return "擎";
   return "缺";
 }

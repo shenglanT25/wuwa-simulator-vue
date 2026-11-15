@@ -196,7 +196,8 @@ window.DATA_BUFFS = [
   // 秧秧·玄翎3链：共鸣解放裁羽寂万音 伤害加深175%
   { id:"yy_c3_deep", chr:"秧秧·玄翎", chain:3, skill:"任意", onlySkills:["z51"], dur:999, zone:"deep", value:1.75, name:"秧秧·玄翎3链·共鸣解放裁羽寂万音伤害加深175%", who:"秧秧·玄翎" },
   // 秧秧·玄翎4链：变奏/共鸣技能后 全队攻击+20%(20s)
-  { id:"yy_c4_atk",  chr:"秧秧·玄翎", chain:4, skill:"e01", dur:20, zone:"atk", value:0.20, name:"秧秧·玄翎4链·技能后全队攻击+20%(20s)", who:"秧秧·玄翎", scope:"team" },
+  // 秧秧·玄翎4链：原文 5 个技能（变奏·羽挟苍空 / 剑式切换·苍·羽 / 剑式流转·苍·羽）都会触发
+  { id:"yy_c4_atk",  chr:"秧秧·玄翎", chain:4, skills:["变1","z01","z11","e01","e11"], dur:20, zone:"atk", value:0.20, name:"秧秧·玄翎4链·技能后全队攻击+20%(20s)", who:"秧秧·玄翎", scope:"team" },
   // 秧秧·玄翎6链：目标受到其重击伤害+40%
   { id:"yy_c6_vuln", chr:"秧秧·玄翎", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"秧秧·玄翎6链·目标受到其重击伤害提升40%", who:"秧秧·玄翎" },
   // 洛瑟菈1链：追光后暴击+20%(10s)
@@ -217,9 +218,10 @@ window.DATA_BUFFS = [
   { id:"jr_c1_mult", chr:"景燃", chain:1, skill:"任意", onlySkills:["e01","e11","e21","e31"], dur:999, zone:"mult", value:0.80, name:"景燃1链·阴蚀骨/黄泉渡/阳焚身/往生送倍率+80%", who:"景燃" },
   // 景燃2链：劫魄/踏罡倍率+46%；通幽后 4s 内二者伤害加深180%
   { id:"jr_c2_mult", chr:"景燃", chain:2, skill:"任意", onlySkills:["z02","z12"], dur:999, zone:"mult", value:0.46, name:"景燃2链·重击·劫魄/踏罡倍率+46%", who:"景燃" },
-  { id:"jr_c2_deep", chr:"景燃", chain:2, skill:"s01", onlySkills:["z02","z12"], dur:4, zone:"deep", value:1.80, name:"景燃2链·通幽后劫魄/踏罡伤害加深180%(4s)", who:"景燃" },
+  { id:"jr_c2_deep", chr:"景燃", chain:2, skills:["z02","z12"], onlySkills:["z02","z12"], dur:4, zone:"deep", value:1.80, name:"景燃2链·通幽后劫魄/踏罡伤害加深180%(4s)", who:"景燃" },   // v363：触发从 s01（闪避反击误挂）改为 z02/z12 —— 原文是「施放重击·劫魄/踏罡时」
   // 景燃3链：阴阳交错 每1000生命上限+50攻击(上限2500)
-  { id:"jr_c3_fix",  chr:"景燃", chain:3, skill:"任意", dur:999, zone:"fixAtk", value:2500, name:"景燃3链·阴阳交错基于生命上限获得攻击(上限+2500固定)", who:"景燃" },
+  // 景燃3链【阴阳交错】：每 1000 生命上限 +50 攻击（上限 2500），且只在施放共鸣解放·万鬼同葬后 15s 内生效
+  //   → v363 B1 改成引擎按实际生命算（旧条目是固定 +2500、无窗口，见 鸣潮伤害模拟器.html 的 hit() 景燃块）
   // 景燃4链：获护盾时全队全属性伤害+20%(30s)
   { id:"jr_c4_elem", chr:"景燃", chain:4, skill:"任意", dur:30, requires:"shield", zone:"elem", elemType:"ALL", value:0.20, name:"景燃4链·获护盾时全队全属性伤害+20%(30s)", who:"景燃", scope:"team" },
   // 景燃6链：目标受到重击伤害+40%；魑魅魍魉倍率+80%
@@ -239,7 +241,9 @@ window.DATA_BUFFS = [
   { id:"bx_c6_cdm",  chr:"绯雪", chain:6, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"cdm", value:5.00, name:"绯雪6链·见心/归刃暴击伤害+500%", who:"绯雪" },
   { id:"bx_c6_cdm2", chr:"绯雪", chain:6, skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪6链·持2层雪锈时爆伤+40%(勾选满足)", who:"绯雪" },
   // 穗穗2链：山水境内触发异常效应后 爆伤+50%(30s)
-  { id:"ss_c2_cdm",  chr:"穗穗", chain:2, skill:"任意", dur:30, zone:"cdm", value:0.50, name:"穗穗2链·山水境内触发异常效应后爆伤+50%(30s)", who:"穗穗", scope:"team" },
+  // 穗穗2链：v363 改成引擎按「触发该效果的角色」给（原条目 scope:team 会把爆伤串给全队）
+  //   → 见 鸣潮伤害模拟器.html 里 ssChain 那段；原文见 1110.json 的 mingzuo C2
+
   // —— 菲比 / 守岸人 / 洛可可 / 折枝 的缺失链 buff（技能 id 已查实）——
   { id:"fei_c1_mult", chr:"fei", chain:1, skill:"延1", onlySkills:["r1"], dur:999, zone:"mult", value:0.90, name:"菲比1链·启明之誓愿倍率提升90%(赦罪态 255%→480%)", who:"菲比" },
   { id:"fei_c3_mult", chr:"fei", chain:3, skill:"任意", onlySkills:["z21"], dur:999, zone:"mult", value:2.49, name:"菲比3链·重击星辉倍率提升249%(告解态;赦罪态91%)", who:"菲比" },
@@ -426,7 +430,7 @@ window.DATA_BUFFS = [
   { id:"mu_8", chr:"千咲", chain:3, dur:999, zone:"mult", value:1.2, onlySkills:["e21","e22","e23","e24","e25","e26","s21","s22","r21"], name:"千咲3链·倍率+120%(s20)", who:"千咲" },
   // ===== P6c：异常效应层数上限提升（zone:"effCap"）=====
   // 秧秧·玄翎：施放变奏/共鸣技能时，目标【虚湮效应】层数上限+3层(20s)
-  { id:"effcap_yyxl", chr:"秧秧·玄翎", dur:20, zone:"effCap", effect:"虚湮效应", value:3,
+  { id:"effcap_yyxl", chr:"秧秧·玄翎", skills:["变1","e01","e11"], dur:20, zone:"effCap", effect:"虚湮效应", value:3,
     name:"秧秧·玄翎·【虚湮效应】层数上限+3层(20s)", who:"秧秧·玄翎" },
   // 卡提希娅：施放共鸣解放·听骑士从心祈愿后，目标【风蚀效应】层数上限+3层
   { id:"effcap_ktxy", chr:"卡提希娅", dur:999, zone:"effCap", effect:"风蚀效应", value:3,
@@ -459,12 +463,16 @@ window.DATA_BUFFS = [
   { id:"lin_var_elem", chr:"琳奈", skill:"变1", dur:9, zone:"elem", elemType:"衍射", value:0.25, name:"琳奈固有·变奏后自身衍射伤害+25%(9s)", who:"琳奈" },
   { id:"lin_a41_harm", chr:"琳奈", skill:"a41", dur:30, zone:"harm", value:40, name:"琳奈视觉冲击·全队谐度破坏增幅+40(30s)", who:"琳奈", scope:"team" },
   { id:"suo_outro_elem", chr:"锁暝", skill:"延1", dur:8, zone:"elem", elemType:"导电", value:0.20, forNext:true, name:"锁暝延奏·下一位登场角色导电伤害加深20%(8s)", who:"锁暝" },
+  // 锁暝固有【雨浸旧契】：施放变奏技能·闪裂/碎霆/锁妄念·同奏/旋雷破·同奏 → 导电伤害加成+50%，15 秒
+  //   （v363 B1 核对时补：此前 BUFFS 里没有这条，正文见 1312.json 的固有技能）
+  { id:"suo_gy_elem", chr:"锁暝", skills:["变1","变2","变3","变4"], dur:15,
+    zone:"elem", elemType:"导电", value:0.50, forChr:["锁暝"], name:"锁暝固有·雨浸旧契 导电伤害加成+50%(15s)", who:"锁暝" },
   // —— 心 / 锁暝 共鸣链（v220）——
   { id:"xin_c1_same", chr:"心", chain:1, skills:["变3","变6"], onlySkills:["变3","变6"], dur:999, zone:"mult", value:0.15, name:"心1链·诸相同奏倍率+15%", who:"心" },
   { id:"xin_c2_heavy", chr:"心", chain:2, skills:["z04","z05","z06","z07"], onlySkills:["z04","z05","z06","z07"], dur:999, zone:"mult", value:0.60, name:"心2链·重击四技能倍率+60%", who:"心" },
   { id:"xin_c3_burst", chr:"心", chain:3, skill:"r01", onlySkills:["r01"], dur:999, zone:"mult", value:0.70, name:"心3链·万阙垂天倍率+70%", who:"心" },
   { id:"xin_c6_vuln", chr:"心", chain:6, skill:"任意", forChr:["心"], dur:999, zone:"vuln", type:"共鸣技能", value:0.40, name:"心6链·目标受心共鸣技能伤害+40%", who:"心" },
-  { id:"xin_c6_def", chr:"心", chain:6, skill:"任意", forChr:["心"], dur:999, zone:"def", value:0.20, name:"心6链·共鸣技能无视20%防御(近似)", who:"心" },
+  { id:"xin_c6_def", chr:"心", chain:6, skill:"任意", forChr:["心"], onlyTypes:["共鸣技能"], dur:999, zone:"def", value:0.20, name:"心6链·共鸣技能伤害无视20%防御", who:"心" },
   { id:"suo_c1_mult", chr:"锁暝", chain:1, skills:["变1","变2","变3","变4"], onlySkills:["变1","变2","变3","变4"], dur:999, zone:"mult", value:0.60, name:"锁暝1链·变奏四技能倍率+60%", who:"锁暝" },
   { id:"suo_c2_cdm", chr:"锁暝", chain:2, skill:"任意", forChr:["锁暝"], dur:999, zone:"cdm", value:0.40, name:"锁暝2链·暴击伤害+40%", who:"锁暝" },
   { id:"suo_c3_deep", chr:"锁暝", chain:3, skill:"r01", forChr:["锁暝"], dur:25, zone:"skilldeep", type:"普攻", value:0.30, name:"锁暝3链·共鸣解放后普攻加深30%(25s)", who:"锁暝" },
@@ -582,11 +590,11 @@ window.DATA_BUFFS = [
   { id:"st_mn_c4", chr:"莫宁", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁4链·治疗（手动）", who:"莫宁" },
   { id:"st_mtf_c2", chr:"莫特斐", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"莫特斐2链·回能（手动）", who:"莫特斐" },
   { id:"st_mtf_c4", chr:"莫特斐", chain:4, skill:"任意", dur:7, needFlag:true, zone:"utility", name:"莫特斐4链·浮翼延长7s（手动）", who:"莫特斐" },
-  { id:"st_xin_c4", chr:"心", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"心4链·全队属伤（手动）", who:"心" },
-  { id:"st_xin_c5", chr:"心", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"心5链·免死（手动）", who:"心" },
-  { id:"st_xy_c1", chr:"秧秧·玄翎", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"秧秧玄翎1链（手动）", who:"秧秧·玄翎" },
-  { id:"st_xy_c5", chr:"秧秧·玄翎", chain:5, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"秧秧玄翎5链（手动）", who:"秧秧·玄翎" },
-  { id:"st_ss_c1", chr:"穗穗", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗1链（手动）", who:"穗穗" },
-  { id:"st_ss_c3", chr:"穗穗", chain:3, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗3链（手动）", who:"穗穗" },
-  { id:"st_ss_c4", chr:"穗穗", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗4链（手动）", who:"穗穗" },
+  { id:"st_xin_c5", chr:"心", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"心5链·照世相受伤-20%/免死（不进伤害，手动标记）", who:"心" },
+  // 秧秧·玄翎1链：伤害部分（【玄翎之影】337.98%）已由 DATA_STATES 的 append 规则接管（v363），
+  //   「停滞周围目标 / 免疫打断」不产生伤害 → 不再挂 utility 占位（27 号矩阵该链显示「擎」）
+  { id:"st_xy_c5", chr:"秧秧·玄翎", chain:5, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"秧秧·玄翎5链·免死+回50%生命（不进伤害，手动标记）", who:"秧秧·玄翎" },
+  { id:"st_ss_c1", chr:"穗穗", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗1链·烟岚攻击提升/重明照影延时（不进伤害，手动标记）", who:"穗穗" },
+  { id:"st_ss_c3", chr:"穗穗", chain:3, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗3链·点翠回协奏/芳菲信（不进伤害，手动标记）", who:"穗穗" },
+  { id:"st_ss_c4", chr:"穗穗", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗4链·润物/春生治疗量+50%（不进伤害，手动标记）", who:"穗穗" },
 ];

@@ -50,6 +50,21 @@ const AXES = {
       ["13.0", "谐1"], ["14.0", "q"], ["15.0", "延1"],
     ],
   },
+  // ★ 锁暝（v363 B1）：协契那条要给「下一位登场角色」加 buff，单角色轴里没有「下一位」，
+  //   所以轴里放一个 心（可响应同奏）当同伴：r01 拿同奏 → 心 变1 响应 → 同奏增益 1 层 → 延1 的协契生效。
+  //   两侧（legacy on/off）跑的是同一条轴，心 没有声明 → 她那几行两边必然相同。
+  锁暝: {
+    key: "锁暝",
+    chains: [0, 1, 2, 3, 4, 5, 6],
+    rows: () => [
+      [1.0, "锁暝", "变1"], [2.0, "锁暝", "e01"], [3.0, "锁暝", "a04"], [3.6, "锁暝", "a05"],
+      [4.4, "锁暝", "a08"], [5.2, "锁暝", "e03"], [6.0, "锁暝", "e04"], [7.0, "锁暝", "a10"],
+      [7.8, "锁暝", "a11"], [9.0, "锁暝", "r01"],
+      [10.0, "心", "变1"],
+      [11.0, "锁暝", "延1"], [12.0, "心", "a01"],
+      [13.0, "锁暝", "a06"], [14.0, "锁暝", "变2"], [15.0, "锁暝", "r02"], [16.0, "锁暝", "a09"],
+    ],
+  },
 };
 
 // ---------------------------------------------------------------- 参数
@@ -79,8 +94,12 @@ const j = (a) => (Array.isArray(a) ? a.join("/") : String(a == null ? "" : a));
 // ---------------------------------------------------------------- 跑一遍
 // 返回 { lines: [指纹行], rows: [{t,chr,sid,dmg,mult,types,castTypes,buffIds,buffs}], cum, err }
 function runOnce(run, cn, key, chain, legacy) {
+  const def = AXES[cn];
+  const rawRows = def.rows
+    ? def.rows()                                   // 多角色轴：[[t, chrKey, skill], ...]
+    : def.build().map(([t, skill]) => [t, key, skill]);
   const axisJson = JSON.stringify(
-    AXES[cn].build().map(([t, skill]) => ({ t: Number(t), chr: key, skill, mult: null, times: 1, res: 0, note: "" }))
+    rawRows.map(([t, chr, skill]) => ({ t: Number(t), chr, skill, mult: null, times: 1, res: 0, note: "" }))
   );
   const out = run(`(function(){
     ensureChar(${JSON.stringify(key)});

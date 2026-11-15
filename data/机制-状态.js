@@ -14,12 +14,13 @@
 //   res                      资源声明 {label,max,init,chainMin,flag,note}（flag:true = 布尔状态，不写 max）
 //   rules[].gain/take        事件改变资源（take:"all" 表示清空；被移除的量在表达式里叫 removed）
 //   rules[].gate             门槛（资源不足则本条不触发）
-//   rules[].set              赋值（值可写表达式，变量：res.<id> / target.<状态名> / chain / removed / pre / flag / t）
+//   rules[].set              赋值（值可写表达式，变量：res.<id> / target.<状态名> / chain / removed / pre / flag / t / duet.stacks）
 //   rules[].use              把资源换成乘区：{<res>:"<zone>:<每点值表达式>"}（值 × 该资源存量）
 //   rules[].add              乘区修正（键 = 引擎 zone 词表；乘算用 mult、加算用 multAdd）
 //   rules[].target           目标状态：{name,add,max,dur}（= 旧的 targetState["X"] = {stacks,until}）
 //   rules[].append           追加一次 hit（额外段/召唤物/联动技能），配 emit 挂只作用于这一击的 buff
 //   rules[].emit             挂动态 buff（{id,zone,value,onlySkills,name}；name 里的 {} 按表达式插值）
+//   rules[].buff             （v363 新增）写「生效 buff 表」= 旧代码的 buffMap.set；支持 forNext（下一位登场角色）
 //   rules[].log              写账本 hits[].<key>（给测试和 🔍 诊断面板取证）
 //
 // 事件与阶段（phase 取值只能用引擎词表 pre/max/switch/trigger/effects/dot/harm/before/after/post）：
@@ -43,9 +44,9 @@ window.DATA_STATES = {
     status: "live（已接线：FEATURES.legacyRoleBranches 为 false 的角色由本文件驱动）",
     updated: "2026-11-15",
     // 已声明（且已接线）/ 待声明（对应 _scripts/audit-coverage.mjs 的 STATES 表）
-    live: ["清宵", "炽霞"],
-    declared: ["清宵", "炽霞"],
-    pending: ["赞妮", "达妮娅", "爱弥斯", "莫宁", "锁暝", "心", "菲比", "千咲", "陆·赫斯", "丹瑾"],
+    live: ["清宵", "炽霞", "锁暝", "秧秧·玄翎"],
+    declared: ["清宵", "炽霞", "锁暝", "秧秧·玄翎"],
+    pending: ["赞妮", "达妮娅", "爱弥斯", "莫宁", "心", "菲比", "千咲", "陆·赫斯", "丹瑾"],
     source: "_scripts/_appfeng-cache/{id}.json → mingzuo（C1~C6 原文）+ skillInfo（Lv10 倍率）",
     interpreter: "鸣潮伤害模拟器.html → window.Mech（9 原语 / 5 事件阶段；schema 校验见 _scripts/schema-check.mjs S5）",
   },
@@ -207,5 +208,99 @@ window.DATA_STATES = {
       { chain: 6, buff: "ch__6_skill_73", zone: "skill", value: 0.25, needFlag: false, why: "C6 —— 施放【轰轰】后 15s 全队普攻伤害 +25%" },
     ],
     note: "1.0 角色，无资源/形态状态机；链条目 C3/C5 是 needFlag 手动门。声明为空 + chainRefs 契约 = 全量覆盖。",
+  },
+
+  // ============================================================
+  //  锁暝（appfeng 1312）—— B1 声明化（v363）
+  //  原文依据：1312.json 的 mingzuo C1~C6 + 共鸣回路【囚执化念】+ 固有技能【雨浸旧契】【沉契凝锁】
+  //  迁移范围 = 原 `suoRes` 五项（妄执/念相/禁锁契主/协契/延奏窗口）+ 禁锁契主的两条乘区（搬去 机制-修正.js）。
+  //  ★ 留在引擎里的两块（不是 suoRes，属于别的系统，26 号台账 §4 记录）：
+  //    · 破隙（e01）的「移除同奏 + 消耗 20 协奏」→ 同奏系统 / 协奏能量，与 legacy 开关无关；
+  //    * C3 的「获得 1 层同奏增益（25s 一次）」、C2 的「下一位登场角色爆伤」→ 同奏系统（B9 统一收）。
+  //  ★ 旧内联分支的对应位置（读代码时按这个表找）：
+  //    · 妄执/禁锁契主窗口/协契/延奏窗口/念相 → 原 runSimulation「阶段 2/3」4620-4650 行
+  //    · 禁锁契主倍率+100%/爆伤+100% → 原 Engine.Damage.hit 3624 行（现为 机制-修正.js 的 MODS 条目）
+  // ============================================================
+  "锁暝": {
+    appfengId: 1312,
+    status: "live（v363 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"锁暝\"]）",
+    res: {
+      wangzhi: { label: "妄执", max: 800, init: 0, note: "共鸣解放/变奏技能 +200；e03/e04 清空（上限 800）" },
+      phase: { label: "念相（0=念起 1=念深 2=念劫）", max: 2, init: 0, note: "只做状态展示，不进乘区（旧实现同）" },
+      jinsuo: { label: "禁锁契主截止时刻", max: 1e9, init: 0, note: "存的是时间戳 t；e01 破隙 → t+12" },
+      xieqi: { label: "协契截止时刻", max: 1e9, init: 0, note: "存时间戳；延1 且有同奏 → t+30" },
+      outroWin: { label: "延奏窗口截止时刻", max: 1e9, init: 0, note: "存时间戳；r01/a10 后 8s 内延奏才给协契增伤" },
+    },
+    rules: [
+      // ---------- 妄执获取（共鸣回路【妄执】获取规则）----------
+      {
+        on: "hit", phase: "pre", when: { skills: ["r01", "变1", "变2", "变3", "变4"] },
+        gain: { wangzhi: 200 },
+        why: "共鸣回路【妄执】获取规则 —— 施放共鸣解放获得 200 点；施放变奏技能（碎霆/旋雷破同奏）获得 200 点",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "e01" },
+        set: { jinsuo: "t + 12", wangzhi: 0 },
+        why: "固有【沉契凝锁】 —— 施放共鸣技能·拢伞形·破隙：清空妄执、获得禁锁契主（12s）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "e03" }, set: { phase: 1, wangzhi: 0 },
+        why: "共鸣回路 —— 锁妄念：进入念深，并清空【妄执】",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "e04" }, set: { phase: 0, wangzhi: 0 },
+        why: "共鸣回路 —— 无舍念：清空【妄执】，施放后回到念起",
+      },
+      {
+        on: "hit", phase: "pre", when: { skills: ["a10", "a11"] }, set: { phase: 2 },
+        why: "共鸣回路 —— 刻心念：施放期间进入念劫",
+      },
+      {
+        on: "hit", phase: "after", when: { skills: ["a10", "a11"] }, set: { phase: 0 },
+        why: "共鸣回路 —— 刻心念技能结束后进入念起",
+      },
+      // ---------- 延奏窗口 + 协契（沉契凝锁）----------
+      {
+        on: "hit", phase: "pre", when: { skills: ["r01", "a10"] }, set: { outroWin: "t + 8" },
+        why: "固有【沉契凝锁】 —— 施放共鸣解放或刻心念后 8 秒内，施放延奏技能才触发协契增伤",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "延1" }, if: "duet && duet.stacks > 0",
+        set: { xieqi: "t + 30" },
+        buff: [{
+          id: "suo_xieqi_elem", name: "锁暝协契·导电增伤", zone: "elem", elemType: "导电",
+          value: "0.30 + 0.20*min(2,duet.stacks)", dur: 8, forNext: true, scope: "team", who: "锁暝协契",
+          if: "t < res.outroWin",
+          why: "固有【沉契凝锁】 —— 拥有同奏并施放延奏技能 → 获得协契 30s；协契期间延奏使下一位登场角色导电伤害加成+30%，每层同奏增益额外+20%（最多+40%），8s",
+        }],
+        why: "固有【沉契凝锁】 —— 延奏技能 + 同奏 → 协契 30 秒",
+      },
+    ],
+    note: "C1/C4/C5 是静态 BUFFS（suo_c1_mult / suo_c4_atk / suo_c5_mult）；C2/C3 的同奏侧写留在同奏系统（B9 统一收）；" +
+      "C6 的「每层同奏增益效果+50%（最多 4 层）」由引擎 _duetCap/`_per` 实现（最多 4 层已建模）。",
+  },
+
+  // ============================================================
+  //  秧秧·玄翎（appfeng 1610）—— B1（v363）
+  //  她**没有引擎分支**（68 处角色名比较里没有她），6 条链中 C2/C3/C4/C6 全在静态 BUFFS；
+  //  只有 C1 的「召唤玄翎之影·抗坠」需要额外一段伤害 → 用 append 原语（复用技能库里的 z52，337.98%）。
+  //  ★ 未建模（已在 23 号文档登记，不在这条规则里）：
+  //    · 固有【恒守之誓】虚湮层数 → 对其加深 10%/层（1-3 层）· 12%/层（4-6 层）
+  //    · 共鸣回路【羽誓】虚湮附加 → 重击类暴伤 +25%/层（最多 6 层）
+  //    · C6【止如槁木】响应 5 种效应召唤玄翎之影（1s 间隔 / 5 次 / 必定暴击 / 25s 冷却）
+  // ============================================================
+  "秧秧·玄翎": {
+    appfengId: 1610,
+    status: "live（v363；无资源状态机，只有 C1 一条追加规则）",
+    res: {},
+    rules: [
+      {
+        on: "hit", phase: "after", when: { skills: ["e01", "e11"] },
+        append: { skill: "z52", times: 1 },
+        why: "mingzuo C1 —— 施放共鸣技能·剑式流转·苍/羽时召唤【玄翎之影·抗坠】，造成秧秧·玄翎攻击 337.98% 的湮灭伤害（重击伤害）",
+      },
+    ],
+    note: "C2/C3/C4/C6 全落静态 BUFFS（yy_c2_dmg / yy_c3_deep / yy_c4_atk / yy_c6_vuln + effcap_yyxl）；" +
+      "C5 是致死免伤 → 不进伤害。",
   },
 };
