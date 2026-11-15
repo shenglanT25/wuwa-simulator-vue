@@ -75,11 +75,14 @@ const KNOWN = [];   // 2026-11-03: 7 条全部修完，暂无例外
 const RES_SKILLS = [
   ["今汐", "e42", 44.54, 50],
   ["千咲", "r21", 2.59, 100],
-  ["弗洛洛", "a01", 82.55, 10],
-  ["弗洛洛", "a02", 82.55, 10],
-  ["弗洛洛", "a03", 82.55, 10],
+  // ★ v375 B5：弗洛洛 a01/a02/a03 的 `resPerPoint 82.55/resMax 10` 已迁到声明（原文那句「每层余响可使本次伤害倍率
+  //   额外增加」写在**谱曲终末**底下，挂普攻是错的；上限原文是 24 层）→ 见下面 RES_DECLARED
   ["绯雪", "r11", 795.24, 1],
   ["赞妮", "z13", 9.95, 40],   // v213：官方「至多消耗40点焰光」，池上限 150 是另一回事
+];
+// 已迁进 data\机制-状态.js 的技能级资源（从 RES_SKILLS 移出来，但要求一样：声明在位 + 上限正确）
+const RES_DECLARED = [
+  ["弗洛洛", "ys", 24],   // 余响（原文「余响上限为 24 层」；10 层是固有·八重奏的「进入战斗获得」）
 ];
 
 async function readRetry(p, n = 6) {
@@ -123,7 +126,10 @@ export async function runAll() {
   // C4 BUFF 失效
   const bad = run(`(function(){
     CHAR_DB.forEach(function(c){ try{ ensureChar(c.k); }catch(e){} });
-    var SENT={'任意':1,'':1,'*':1}, bad=[];
+    var SENT={'任意':1,'':1,'*':1,
+      // v375 B5：skill 也可以写「技能类型」（引擎 SKILL_TRIG_TYPES：普攻/重击/共鸣技能/共鸣解放/变奏/延奏/声骸/效应/治疗）。
+      //   夏空 1 链「施放普攻时攻击+35%」原文是「施放普攻」而不是某一段 → 必须用类型触发，不是失效。
+      '普攻':1,'重击':1,'共鸣技能':1,'共鸣解放':1,'变奏':1,'延奏':1,'声骸':1,'效应':1,'治疗':1}, bad=[];
     BUFFS.forEach(function(b){
       if(b.chr==='*') return;
       var cn=chrCN(b.chr);
@@ -188,6 +194,21 @@ export async function runAll() {
     if (Math.abs(o.r - rpp) > 0.001 || o.m !== rmax) resBad.push(`${chr}/${code} 期望 ${rpp}/${rmax} 实际 ${o.r}/${o.m}`);
   }
   add("C7", "5 个资源机制在位", resBad.length === 0, resBad.join("; ") || "ok");
+  // C7b（同编号内）：已迁进声明的技能级资源 —— 声明在位 + 上限与原文一致 + 技能上不再有 resPerPoint
+  const declBad = [];
+  for (const [chr, rid, max] of RES_DECLARED) {
+    const o = JSON.parse(run(`(function(){
+      var s=(window.DATA_STATES||{})[${JSON.stringify(chr)}]||{};
+      var r=((s.res||{})[${JSON.stringify(rid)}])||null;
+      var left=0;
+      var db=window.DATA_SKILLS_DB||{};
+      (db[${JSON.stringify(chr)}]||[]).forEach(function(k){ if(k.resPerPoint) left++; });
+      return JSON.stringify({max:r?r.max:null, left:left});
+    })()`));
+    if (o.max !== max) declBad.push(`${chr}.${rid} 上限 期望 ${max} 实际 ${o.max}`);
+    if (o.left !== 0) declBad.push(`${chr} 技能上仍有 resPerPoint ${o.left} 条（应已迁声明）`);
+  }
+  add("C7", "已迁声明的资源（余响/上限24）", declBad.length === 0, declBad.join("; ") || "ok");
 
   // C8 预设轴无未解析技能
   const unresolved = JSON.parse(run(`(function(){
@@ -489,7 +510,9 @@ export async function runAll() {
     })()`));
     // v374 B4：+cy_outro_skilldeep（仇远延1「下一位声骸技能伤害加深50%」）与 ags_outro_deep（奥古斯塔延1「全伤害加深15%」）
     //           → 5 条变 7 条。这两条都是**原文里明写、原来整条缺失**的队伍增益，不是把近似条数放宽。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 7;
+    // v375 B5：+lp_outro_firedeep / lp_outro_nadeep（露帕延1「下一位登场角色热熔伤害加深20%、普攻伤害加深25%，14秒」）
+    //           → 7 条变 9 条，同样是原文补漏。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 9;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -1162,7 +1185,8 @@ export async function runAll() {
         chain('卡卡罗',6); var kk=hits('卡卡罗','z21',[mk(1,'卡卡罗','z21')]);
         chain('凌阳',5); var ly=hits('凌阳','r1',[mk(1,'凌阳','r1')]);
         chain('露西',2); var lx=runSimulation([mk(1,'露西','e11')]).hits.filter(function(h){return h.chainHit;});
-        chain('夏空',6); var xk=runSimulation([mk(1,'夏空','r01')]).hits.filter(function(h){return h.sid==='r01';});
+        // ★ v375 B5：夏空 6 链的触发点按原文改成「进入音律独奏时」= 普攻第 4 段（a4）；原来测的 r01 不是触发点
+        chain('夏空',6); var xk=runSimulation([mk(1,'夏空','a4')]).hits.filter(function(h){return h.sid==='r01';});
         chain('夏空',0); var xk0=hits('夏空','z21',[mk(1,'夏空','z21')]);
         chain('夏空',4); var xk4=hits('夏空','z21',[mk(1,'夏空','z21')]);
         chain('散华',0); var sh0=hits('散华','a1',[mk(1,'散华','a5'),mk(2,'散华','a1')]);
@@ -1174,7 +1198,7 @@ export async function runAll() {
         out={ kkN:kk.length, kkExtra:kk.filter(function(h){return h.chainHit;}).length, kkM:kk[1]&&kk[1].chainHit.mult,
           lyN:ly.length, lyM:ly[1]&&ly[1].chainHit.mult,
           lxN:lx.length, lxM:lx[0]&&lx[0].chainHit.mult, lxSid:lx[0]&&lx[0].sid,
-          xkN:xk.length, xkM:xk[1]&&xk[1].chainHit.mult,
+          xkN:xk.length, xkM:xk[0]&&xk[0].chainHit&&xk[0].chainHit.mult,
           xk4:xk4[0].detail.defF/xk0[0].detail.defF,
           sh:sh1[0].detail.critExp-sh0[0].detail.critExp,
           bl:bl1[0].detail.critExp-bl0[0].detail.critExp,
@@ -1188,10 +1212,10 @@ export async function runAll() {
     c46 = o.kkN === 3 && o.kkExtra === 2 && near(o.kkM, 100)
           && o.lyN === 2 && near(o.lyM, 200)
           && o.lxN === 1 && near(o.lxM, 450) && o.lxSid === 'z21'
-          && o.xkN === 2 && near(o.xkM, 220)
+          && o.xkN === 1 && near(o.xkM, 220)   // v375：a4 是主命中、r01 只剩 C6 追加那 1 段
           && o.xk4 > 1.2 && o.sh > 0.1 && o.bl > 0.15 && near(o.an, 0.12);
     n46 = "卡卡罗 z21 " + o.kkN + " 段（额外" + o.kkM + "）｜ 凌阳 r1 " + o.lyN + " 段（" + o.lyM + "）"
-        + "｜ 露西 " + o.lxN + " 段（z21 " + o.lxM + "）｜ 夏空 r01 " + o.xkN + " 段（" + o.xkM + "）"
+        + "｜ 露西 " + o.lxN + " 段（z21 " + o.lxM + "）｜ 夏空6 a4→r01 " + o.xkN + " 段（" + o.xkM + "）"
         + "｜ 夏空4 防御×" + o.xk4.toFixed(2) + "｜ 散华暴击+" + o.sh.toFixed(2)
         + "｜ 卜灵暴击+" + o.bl.toFixed(2) + "｜ 安可热熔+" + o.an.toFixed(2);
   } catch (e) { n46 = String(e.message); }
@@ -4896,13 +4920,15 @@ export async function runAll() {
   let c216 = false, n216 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      var TYPE = {'协奏':61,'普攻':607,'共鸣技能':208,'共鸣解放':124,'变奏':70,'谐度破坏':60,'重击':190,'声骸':22,'共鸣回路':1};
+      var TYPE = {'协奏':61,'普攻':607,'共鸣技能':207,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':190,'声骸':22,'共鸣回路':1};
       var TYPES8 = {'卡提希娅|空01':['普攻','风蚀效应'],'赞妮|延1':['协奏','光噪效应'],'赞妮|e11':['共鸣技能','光噪效应'],
         '赞妮|e12':['共鸣技能','光噪效应'],'赞妮|z11':['重击','光噪效应'],'赞妮|z12':['重击','光噪效应'],
         '赞妮|z13':['重击','光噪效应'],'赞妮|z15':['重击','光噪效应']};
       var PAIR = {'赞妮|z11':['重击',['普攻']],'坎特蕾拉|a41':['普攻',['共鸣解放','声骸']],'爱弥斯|a01':['共鸣解放',['普攻']],
         '弗洛洛|a21':['共鸣技能',['普攻']],'长离|a11':['共鸣技能',['普攻']],'丽贝卡|z31':['普攻',['重击']],
-        '卜灵|e11':['共鸣技能',['共鸣解放']],'尤诺|r31':['共鸣解放',['共鸣技能']],
+        // v375 B5：卜灵 e11（飞雷诀·归一）的**伤害类型**按原文改成「共鸣解放」（原文逐字写「共鸣解放·飞雷诀·归一」
+        //   ，且它在游戏里就是共鸣解放键的伤害）→ 这一条从「施放≠伤害」变成「两者一致」，故 PAIR 里删掉它
+        '尤诺|r31':['共鸣解放',['共鸣技能']],
         // v370 批3：双施放类型（原类型 + 声骸）与动作类型 → 普攻
         '仇远|e1':['共鸣技能',['重击','声骸']],'弗洛洛|a11':['共鸣技能',['重击','声骸']],
         '坎特蕾拉|e11':['共鸣技能',['共鸣技能','声骸']],'洛瑟菈|a11':['普攻',['普攻','声骸']],
@@ -4932,7 +4958,7 @@ export async function runAll() {
       return JSON.stringify({n:n,dist:dist,withCast:withCast,typesBad:typesBad,pairBad:pairBad,castBad:castBad});
     })()`));
     const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 607, '共鸣技能': 208, '共鸣解放': 124, '变奏': 70, '谐度破坏': 60, '重击': 190, '声骸': 22, '共鸣回路': 1 });
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 607, '共鸣技能': 207, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 190, '声骸': 22, '共鸣回路': 1 });
     c216 = o.n === 1343 && distOk && o.withCast === 439 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
@@ -5604,6 +5630,210 @@ export async function runAll() {
       + o.cyR1.toFixed(3) + "（非声骸 a01 ×" + o.cyA01.toFixed(3) + "）｜type 写「声骸技能」的条目 " + o.n + " 条全部生效";
   } catch (e) { n231 = String(e.message); }
   add("C231", "技能类型归一（声骸技能→声骸）", c231, n231);
+
+  // ======================= v375 B5（2.3~2.5 段五人） =======================
+  // C232 卡提希娅 6 链「目标受到【芙露德莉斯】的伤害提升 40%」必须是**形态门**，不是通用易伤
+  //   原文（1409.json mingzuo C6）：「目标受到【芙露德莉斯】的伤害提升 40%」——芙露德莉斯是变身形态
+  //   （共鸣解放·听骑士从心祈愿 进入），她的 16 条技能只能在那个形态下用 → 用 onlySkills 精确到技能
+  let c232 = false, n232 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卡提希娅');
+      var b = DATA_BUFFS.filter(function(x){return x.id==='ch__6_vuln_32';})[0];
+      function hit(sid, buffs){ return Engine.Damage.hit('卡提希娅', sid, buffs, 1000, null, 1, 0).dmgVal; }
+      var kt = {}, fl = {};
+      // 卡提希娅形态（不进 40%） / 芙露德莉斯形态（进 40%）
+      ['a01','e01','变01','空01'].forEach(function(s){ kt[s] = hit(s,[b])/hit(s,[]); });
+      ['a11','z21','e31','r1','变11'].forEach(function(s){ fl[s] = hit(s,[b])/hit(s,[]); });
+      return JSON.stringify({ n:(b.onlySkills||[]).length, kt:kt, fl:fl, zone:b.zone, val:b.value });
+    })()`));
+    const allOne = Object.values(o.kt).every(v => Math.abs(v - 1) < 1e-9);
+    const all14 = Object.values(o.fl).every(v => Math.abs(v - 1.4) < 1e-6);
+    c232 = o.n === 16 && allOne && all14 && o.zone === 'vuln' && Math.abs(o.val - 0.4) < 1e-9;
+    n232 = "只有芙露德莉斯形态吃 40%：卡提希娅形态 " + Object.keys(o.kt).join('/') + " ×1.000 ｜ 芙露德莉斯 "
+      + Object.keys(o.fl).join('/') + " ×1.400 ｜ onlySkills " + o.n + " 条";
+  } catch (e) { n232 = String(e.message); }
+  add("C232", "卡提希娅C6 形态门（易伤只给芙露德莉斯）", c232, n232);
+
+  // C233 卡提希娅【风蚀效应】来源 + 6 链「满层再附加 → 立即结算一次」
+  let c233 = false, n233 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卡提希娅');
+      function axis(){ return [
+        {t:0.2,chr:'卡提希娅',skill:'a04',res:0},{t:1,chr:'卡提希娅',skill:'e01',res:0},
+        {t:2,chr:'卡提希娅',skill:'变01',res:0},{t:3,chr:'卡提希娅',skill:'a15',res:0},
+        {t:5,chr:'卡提希娅',skill:'r1',res:0},{t:6,chr:'卡提希娅',skill:'a04',res:0}]; }
+      var out = {};
+      [0,2,3,6].forEach(function(ch){
+        ECHO_CONFIG['卡提希娅'].chain = ch;
+        var r = runSimulation(axis());
+        var last = r.hits.filter(function(h){ return h.stateSnap && ('风蚀效应' in h.stateSnap); });
+        var st = (r.effDetail||[]).filter(function(d){ return d.settle; });
+        out['C'+ch] = { layers: last.length ? last[last.length-1].stateSnap['风蚀效应'] : 0,
+          settleN: st.length, dmg: st.length ? Math.round(st[0].dmg) : 0, stacks: st.length ? st[0].stacks : 0 };
+      });
+      ECHO_CONFIG['卡提希娅'].chain = 0;
+      var sds = {};
+      ['a04','e01','变01','a15','空22','z21','e31','r1'].forEach(function(c){
+        var sk = (SKILLS['卡提希娅']||[]).filter(function(x){return x.id===c;})[0]||{};
+        sds[c] = [sk.applyEffect||'', sk.applyStacks||0, sk.applyChainMin||0];
+      });
+      return JSON.stringify({ out: out, sds: sds });
+    })()`));
+    const s = o.sds;
+    const srcOk = s.a04[0] === '风蚀效应' && s.a04[1] === 1 && s.e01[1] === 2 && s['变01'][1] === 2
+      && s.a15[1] === 2 && s.a15[2] === 3 && s['空22'][2] === 3 && s.z21[2] === 3 && s.e31[2] === 3
+      && s.r1[1] === 99 && s.r1[2] === 6;
+    c233 = srcOk
+      && o.out.C0.layers === 3 && o.out.C0.settleN === 0    // 0 链：上限 3（C2 才 +3），C3/C6 技能不叠
+      && o.out.C2.layers === 6 && o.out.C2.settleN === 0
+      && o.out.C3.layers === 6 && o.out.C3.settleN === 0
+      && o.out.C6.layers === 6 && o.out.C6.settleN === 2 && o.out.C6.stacks === 6 && o.out.C6.dmg > 0;
+    n233 = "风蚀来源 8 条（a04+1/e01+2/变01+2；C3 的 a15·空22·z21·e31 各+2；C6 的 r1 附加至上限）｜"
+      + "上限：C0 3 层 → C2 6 层（+3）｜满层再附加结算：C6 命中 2 次、每次 " + o.out.C6.stacks
+      + " 层 " + o.out.C6.dmg.toLocaleString();
+  } catch (e) { n233 = String(e.message); }
+  add("C233", "卡提希娅风蚀来源+6链立即结算", c233, n233);
+
+  // C234 弗洛洛【余响】声明化：进入战斗 10 层、上限 24、每层 82.55% 只进「谱曲终末」、溢出转爆伤
+  let c234 = false, n234 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('弗洛洛');
+      ECHO_CONFIG['弗洛洛'].chain = 0;
+      var one = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0}]);
+      var gain = runSimulation([{t:0,chr:'弗洛洛',skill:'a33',res:0},{t:1,chr:'弗洛洛',skill:'a34',res:0},
+        {t:2,chr:'弗洛洛',skill:'a11',res:0}]);
+      var st = DATA_STATES['弗洛洛'] || {};
+      var h1 = one.hits.filter(function(x){return x.sid==='a11';})[0];
+      var h2 = gain.hits.filter(function(x){return x.sid==='a11';})[0];
+      var left = 0;
+      (SKILLS['弗洛洛']||[]).forEach(function(k){ if (k.resPerPoint) left++; });
+      // 溢出爆伤：手动把余响填满再补 3 层
+      // 轴行「前置」= pre 列：填 24 层余响，再放 3 次强化攻击 → 3 层溢出
+      var ov = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0,pre:24},{t:1,chr:'弗洛洛',skill:'a33',res:0},
+        {t:2,chr:'弗洛洛',skill:'a34',res:0},{t:3,chr:'弗洛洛',skill:'a35',res:0}]);
+      var nov = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0,pre:0},
+        {t:1,chr:'弗洛洛',skill:'a33',res:0},{t:2,chr:'弗洛洛',skill:'a34',res:0},{t:3,chr:'弗洛洛',skill:'a35',res:0}]);
+      var cdmRule = (DATA_STATES['弗洛洛'].rules||[]).filter(function(r){ return r.add && r.add.cdm; })[0] || {};
+      var hitsOv = ov.hits.filter(function(x){return x.sid==='a11';})[0];
+      var hitsNo = nov.hits.filter(function(x){return x.sid==='a11';})[0];
+      return JSON.stringify({
+        init: ((st.res||{}).ys||{}).init, max: ((st.res||{}).ys||{}).max,
+        ys0: one.mech['弗洛洛'].ys, ys12: gain.mech['弗洛洛'].ys,
+        over: ov.mech['弗洛洛'].over, ysFull: ov.mech['弗洛洛'].ys,
+        mult0: h1.mult, mult12: h2.mult, left: left,
+        cdmRule: cdmRule.add ? cdmRule.add.cdm : null,
+        cdmGain: (hitsOv.detail.critExp / hitsNo.detail.critExp),
+        perPt: 82.55
+      });
+    })()`));
+    c234 = o.init === 10 && o.max === 24 && o.ys0 === 10 && o.ys12 === 12 && o.left === 0
+      && Math.abs(o.mult0 - (660.16 + 825.5)) < 0.01
+      && Math.abs(o.mult12 - (660.16 + 990.6)) < 0.01
+      && o.ysFull === 24 && o.over === 3
+      && /0\.025 \* res\.ys \+ 0\.01 \* res\.over/.test(String(o.cdmRule || ''))
+      && o.cdmGain > 1;   // 24 层 + 3 溢出的爆伤确实抬高了同一次谱曲终末
+    n234 = "余响 初始 10 / 上限 24 ｜ a11 倍率：0→." + Math.round(o.mult0*100)/100 + "（10 层 +825.50%）"
+      + "、12 层 " + o.mult12 + "（+990.60%）｜ 满 24 层再 +3 → 溢出 " + o.over + " 层（八重奏爆伤 +1%/层）"
+      + "｜技能上残留 resPerPoint " + o.left + " 条 ｜ 八重奏爆伤 = " + o.cdmRule
+      + "（24+3 层 vs 0 层的同一次谱曲终末 ×" + o.cdmGain.toFixed(4) + "）";
+  } catch (e) { n234 = String(e.message); }
+  add("C234", "弗洛洛余响声明化（逐位等价）", c234, n234);
+
+  // C235 卜灵【电磁效应】的来源真正接上（v371 的「满层溢出→电磁爆发→提升下一次触发」在她身上跑通）
+  let c235 = false, n235 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卜灵');
+      ECHO_CONFIG['卜灵'].chain = 5;
+      var r = runSimulation([
+        {t:0,chr:'卜灵',skill:'e11',res:0},{t:0.5,chr:'卜灵',skill:'变1',res:0},
+        {t:10.6,chr:'卜灵',skill:'变1',res:0},{t:13,chr:'卜灵',skill:'a1',res:0}]);
+      var eff = (r.effDetail||[]).map(function(d){
+        return {t:d.t, name:d.name, stacks:d.stacks, dmg:Math.round(d.dmg||0), from:d.from||'', bs:d.burstStacks||0}; });
+      var manual = BUFFS.filter(function(x){ return /^st_bl_c5$|^bl_c6_skl$/.test(x.id); }).length;
+      // C0 也要能叠：C5 的 +6 是链上的，实际来源由阵本体负责
+      ECHO_CONFIG['卜灵'].chain = 0;
+      var r0 = runSimulation([{t:0,chr:'卜灵',skill:'e11',res:0},{t:2.2,chr:'卜灵',skill:'a1',res:0}]);
+      var eff0 = (r0.effDetail||[]).filter(function(d){ return d.name==='电磁效应'; })
+        .map(function(d){ return [d.t, d.stacks, d.from||'']; });
+      ECHO_CONFIG['卜灵'].chain = 0;
+      return JSON.stringify({ eff: eff, manual: manual, eff0: eff0 });
+    })()`));
+    const has = (from, name) => o.eff.some(d => d.from.indexOf(from) >= 0 && (name ? d.name === name : true));
+    const burstRow = o.eff.filter(d => d.name === '电磁爆发');
+    const boosted = o.eff.filter(d => d.bs > 0);
+    c235 = o.manual === 0                                   // 手动的「5链·6层电磁」「6链·三才合一」已删（不再双算）
+      && has('卜灵C5·阵生成')                                // 阵生成时 +6（C5）
+      && has('五雷荡煞阵')                                   // 阵每 2 秒 +2
+      && has('我名地上仙')                                   // 变1 +4（10s ICD）
+      && o.eff0.length >= 1                                  // 0 链也有来源（阵本体，不是我瞎给的链上项）
+      && burstRow.length >= 1 && burstRow[0].stacks > 0      // 满层溢出 → 电磁爆发
+      && boosted.length >= 1 && boosted[0].bs > 0;           // 爆发提升下一次触发（burstStacks 进结算）
+    n235 = "阵生成 +6（C5）/ 阵每 2 秒 +2 / 变1 +4（10s）｜手动条目 " + o.manual + " 条（应为 0）｜"
+      + "溢出 → 电磁爆发 " + (burstRow.length ? burstRow.map(d=>d.stacks).join('+') + " 层" : "无")
+      + "｜爆发加持后的结算 " + (boosted.length ? (boosted[0].dmg).toLocaleString() + "（" + boosted[0].bs + " 层 ×" + (1+0.81*boosted[0].bs).toFixed(2) + "）" : "无");
+  } catch (e) { n235 = String(e.message); }
+  add("C235", "卜灵电磁来源接通（含爆发链）", c235, n235);
+
+  // C236 夏空 / 露帕（B 级逐条核对的落点）
+  let c236 = false, n236 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('夏空'); ensureChar('露帕'); ensureChar('卡提希娅');
+      function b(id){ return DATA_BUFFS.filter(function(x){return x.id===id;})[0] || {}; }
+      function hit(chr,sid,buffs){ return Engine.Damage.hit(chr,sid,buffs,1000,null,1,0).dmgVal; }
+      var fsSrc = {};
+      ['a4','e1','z21','变1','r11'].forEach(function(c){
+        var sk = (SKILLS['夏空']||[]).filter(function(x){return x.id===c;})[0]||{};
+        fsSrc[c] = (sk.applyEffect||'') + ':' + (sk.applyStacks||0);
+      });
+      // 露帕：追猎攻击 / 追猎热熔（C0 一名热熔 vs C3 免条件） / 荣光抗性
+      function lpAxis(){ return [{t:0,chr:'露帕',skill:'r01',res:0},
+        {t:2,chr:'卡提希娅',skill:'变01',res:0},{t:3,chr:'卡提希娅',skill:'变01',res:0},
+        {t:4,chr:'卡提希娅',skill:'变01',res:0},{t:5,chr:'卡提希娅',skill:'a01',res:0}]; }
+      ECHO_CONFIG['露帕'].chain = 0;
+      var L0 = runSimulation(lpAxis());
+      ECHO_CONFIG['露帕'].chain = 3;
+      var L3 = runSimulation(lpAxis());
+      ECHO_CONFIG['露帕'].chain = 0;
+      function pick(r, re){ var h=(r.hits||[]).filter(function(x){return chrCN(x.chr)==='卡提希娅';});
+        var names=[]; h.forEach(function(x){ (x.buffs||[]).forEach(function(n){ if(re.test(n)) names.push(n); }); });
+        return names.filter(function(v,i,a){ return a.indexOf(v)===i; }); }
+      return JSON.stringify({
+        fsSrc: fsSrc,
+        fsDeep: b('xk_outro_fsdeep'), yinlv: b('xk_yinlv_elem'), tal: b('xk_talent_z21'), c1: b('xk_c1_atk'),
+        fsBoost: effBoostOf([b('xk_outro_fsdeep')], '风蚀效应'),
+        elemWay: +(hit('夏空','a1',[b('xk_yinlv_elem')]) / hit('夏空','a1',[])).toFixed(4),
+        hunt0: pick(L0, /追猎/), hunt3: pick(L3, /追猎/), rong0: pick(L0, /荣光/),
+        outro: DATA_BUFFS.filter(function(x){ return /^lp_outro_/.test(x.id); }).map(function(x){ return [x.id, x.zone, x.value, x.dur, !!x.forNext]; })
+      });
+    })()`));
+    const fs = o.fsSrc;
+    const fsOk = fs.a4 === '风蚀效应:1' && fs.e1 === '风蚀效应:1' && fs.z21 === '风蚀效应:1'
+      && fs['变1'] === '风蚀效应:1' && fs.r11 === '风蚀效应:1';
+    const huntOk = o.hunt0.some(x => /攻击\+24%/.test(x)) && o.hunt3.some(x => /攻击\+24%/.test(x))
+      && o.hunt0.some(x => /热熔\+10%/.test(x)) && o.hunt3.some(x => /热熔\+20%/.test(x));
+    const outroOk = o.outro.length === 2
+      && o.outro.some(x => x[0] === 'lp_outro_firedeep' && x[1] === 'elemdeep' && Math.abs(x[2] - 0.2) < 1e-9 && x[3] === 14 && x[4])
+      && o.outro.some(x => x[0] === 'lp_outro_nadeep' && x[1] === 'skilldeep' && Math.abs(x[2] - 0.25) < 1e-9 && x[3] === 14 && x[4]);
+    c236 = fsOk
+      && o.fsDeep.zone === 'effectdeep' && o.fsDeep.effect === '风蚀效应' && Math.abs(o.fsDeep.value - 1) < 1e-9
+      && Math.abs(o.fsBoost - 1) < 1e-9
+      && o.yinlv.zone === 'elem' && Math.abs(o.yinlv.value - 0.24) < 1e-9
+      && JSON.stringify(o.yinlv.skills) === '["a4"]'
+      && Math.abs(o.tal.value - 0.30) < 1e-9 && JSON.stringify(o.tal.onlySkills) === '["z21"]'
+      && o.c1.skill === '普攻' && Math.abs(o.c1.value - 0.35) < 1e-9
+      && huntOk && outroOk;
+    n236 = "夏空：风蚀来源 5 条（a4/e1/z21/变1/r11 各+1）｜延1 风蚀加深 +100%（effBoost " + o.fsBoost
+      + "）｜音律独奏 全队气动+24%（只由 a4 触发，实际 ×" + o.elemWay + "）｜四拍重奏 +30%｜C1 按「" + o.c1.skill + "」触发 +35%"
+      + " ｜ 露帕：追猎攻击 " + (o.hunt0.find(x=>/攻击/.test(x))||'') + "、热熔 C0 "
+      + (o.hunt0.find(x=>/热熔/.test(x))||'') + " → C3 " + (o.hunt3.find(x=>/热熔/.test(x))||'')
+      + "（C3 追猎额外效果免 3 名条件）｜荣光 " + (o.rong0[0]||'') + "｜延1 " + o.outro.length + " 条（20%/25%，14 秒）";
+  } catch (e) { n236 = String(e.message); }
+  add("C236", "夏空/露帕 B级核对落点", c236, n236);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

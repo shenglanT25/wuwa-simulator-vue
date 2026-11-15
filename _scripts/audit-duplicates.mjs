@@ -52,9 +52,11 @@ const out = run(`(function(){
   Object.keys(byChain).forEach(function(k){ if (byChain[k].length > 1) rep.chainSame.push({ key: k, list: byChain[k] }); });
 
   // ⑥ zone 未处理：引擎 switch 不认的 zone 会静默不生效
+  //   v375 B5：+effectSettle —— 「满层再附加 → 立即结算一次」的窗口标记（引擎 settleWindowOf 读它，
+  //   本身不参与任何乘区计算），卡提希娅 C6 风蚀用
   var HANDLED = ["atk","dmg","elem","skill","hpPct","utility","defPct","defMult","deep","gndeep",
     "effectdeep","effect","elemdeep","def","fixAtk","skilldeep","vuln","crit","cdm","res","fixDmg",
-    "mult","multType","multAdd","final","harm","er","effCap","skillBoostMult"];
+    "mult","multType","multAdd","final","harm","er","effCap","skillBoostMult","effectSettle"];
   var badZone = [];
   BUFFS.forEach(function(b){ if (b.zone && HANDLED.indexOf(b.zone) < 0) badZone.push(b.id + "/" + b.zone); });
 

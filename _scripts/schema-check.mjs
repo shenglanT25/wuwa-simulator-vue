@@ -22,7 +22,9 @@ const AS_MD = process.argv.includes("--md");
 // ---------------------------------------------------------------- 枚举
 const ZONES = ["atk", "dmg", "elem", "skill", "hpPct", "defPct", "defMult", "deep", "gndeep", "effectdeep", "effect",
   "elemdeep", "def", "fixAtk", "skilldeep", "vuln", "crit", "cdm", "res", "fixDmg", "mult", "multType",
-  "multAdd", "final", "harm", "er", "effCap", "utility", "fixLife", "fixDef", "skillBoostMult"];
+  "multAdd", "final", "harm", "er", "effCap", "utility", "fixLife", "fixDef", "skillBoostMult",
+  // v375 B5：满层再附加 → 立即结算一次的窗口（引擎 settleWindowOf；卡提希娅 C6 风蚀）
+  "effectSettle"];
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
 const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "after", "post"];

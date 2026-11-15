@@ -1,0 +1,1630 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "卡提希娅",
+ "key": "卡提希娅",
+ "canonKey": "卡提希娅",
+ "elem": "气动",
+ "role": "主C（生命倍",
+ "generatedAt": "2026-11-15T12:52:50.926Z",
+ "engine": {
+  "git": "1d95937",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e7745e6668a0be110dcab1749b9328c23d0a7294ac2223535f1d5d36c3227e52",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「风蚀效应来源 8 条（a04+1 / e01+2 / 变01+2 / C3 四条 +2 / C6 的 r1 附加至上限）」+「6 链的 40% 易伤是**形态门**：只有芙露德莉斯形态的 16 条技能吃」+「6 链满层再附加 → 立即结算一次」",
+ "panel": {
+  "spec": {
+   "key": "卡提希娅",
+   "set": "ydrgzl",
+   "setName": "愿戴荣光之旅",
+   "setAlt": [],
+   "weaponName": "不屈命定之冠",
+   "mains": [
+    "1★生命%",
+    "1★生命%",
+    "3★生命%",
+    "3★生命%",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "生命%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "生命%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "生命%",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "生命%",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1380402055999631360",
+   "update": "2026-02-23",
+   "set": "愿戴荣光之旅"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：44111",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：生命 \\ 气动伤害加成",
+   "cost1": "COST1：生命",
+   "subs": "暴击=暴击伤害＞生命>共鸣解放≈普攻≈共鸣效率（推荐效率110%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 724,
+   "atkPct": 0.475,
+   "fixAtk": 380,
+   "lifePct": 1.196,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.22,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 0.87,
+   "critTotal": 0.699,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/卡提希娅/a11",
+   "kind": "skill",
+   "skill": "a11",
+   "skillName": "普攻第一段伤害",
+   "skillType": "普攻",
+   "mult": 6.49,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 123.438,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 123.438,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 123.438,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 123.438,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 123.438,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 123.438,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 123.438,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 123.438,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 123.438,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 123.438,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 123.438,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 123.438,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 172.813,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 6.49,
+       "dmg": 172.813,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=172.813（共 2 档）"
+  },
+  {
+   "id": "case/卡提希娅/z21",
+   "kind": "skill",
+   "skill": "z21",
+   "skillName": "强化重击伤害",
+   "skillType": "普攻",
+   "mult": 19.45,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 354.794,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.45,
+       "dmg": 354.794,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 354.794,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.45,
+       "dmg": 354.794,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 532.191,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.175,
+       "dmg": 532.191,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 532.191,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.175,
+       "dmg": 532.191,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 532.191,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.175,
+       "dmg": 532.191,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 532.191,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.175,
+       "dmg": 532.191,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 745.068,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.175,
+       "dmg": 745.068,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=532.191 / c6=745.068（共 3 档）"
+  },
+  {
+   "id": "case/卡提希娅/e01",
+   "kind": "skill",
+   "skill": "e01",
+   "skillName": "技能伤害",
+   "skillType": "共鸣技能",
+   "mult": 29.53,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 573.548,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 29.53,
+       "dmg": 573.548,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 573.548）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/卡提希娅/变01",
+   "kind": "skill",
+   "skill": "变01",
+   "skillName": "此剑，为潮水的过去伤害",
+   "skillType": "变奏",
+   "mult": 12.48,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 237.366,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 12.48,
+       "dmg": 237.366,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 237.366,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 12.48,
+       "dmg": 237.366,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 356.049,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 18.72,
+       "dmg": 356.049,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 356.049,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 18.72,
+       "dmg": 356.049,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 356.049,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 18.72,
+       "dmg": 356.049,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 356.049,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 18.72,
+       "dmg": 356.049,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 356.049,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 18.72,
+       "dmg": 356.049,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=356.049（共 2 档）"
+  },
+  {
+   "id": "case/卡提希娅/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "看潮怒风哮之刃伤害",
+   "skillType": "共鸣解放",
+   "mult": 91.84,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 1675.285,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.84,
+       "dmg": 1675.285,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 1675.285,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.84,
+       "dmg": 1675.285,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 1675.285,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.84,
+       "dmg": 1675.285,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 3350.57,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 183.68,
+       "dmg": 3350.57,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 3350.57,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 183.68,
+       "dmg": 3350.57,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 3350.57,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 183.68,
+       "dmg": 3350.57,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 4690.797,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 183.68,
+       "dmg": 4690.797,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=3350.570 / c6=4690.797（共 3 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/夏空~卡提希娅/a11/yinlv-c6",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a11",
+   "panels": [
+    {
+     "chr": "夏空",
+     "spec": {
+      "key": "夏空",
+      "set": "lyjs",
+      "setName": "流云逝尽之空",
+      "setAlt": [
+       "轻云出月"
+      ],
+      "weaponName": "林间的咏叹调",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动增伤",
+       "3★气动增伤",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 875,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "夏空": 0,
+    "卡提希娅": 6
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "夏空",
+     "skill": "a4"
+    },
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 256.387,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 6.49,
+      "dmg": 256.387,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 172.813,
+    "soloHits": 1,
+    "ratio": 1.483609451,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.45,
+     1.51
+    ]
+   },
+   "note": "维度②「吃」（三层叠）：①夏空音律独奏 气动 +24%；②夏空套装 5 件（a4 附加风蚀 → 全队气动 +15%）；③卡提希娅 C4「队友附加效应后全队全属性 +20%」（夏空 a4 附加风蚀触发；solo 轴上无人附加 → 不触发）。合计 +59% 同乘区 → ≈1.48。★ 6 链的 40% 易伤在两张卡里都生效（dur 999 常驻）→ 不进比值；「易伤只给芙露德莉斯形态」由 C232 逐条断言",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/卡提希娅/a11/fsLayers",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a11",
+   "panels": [
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "卡提希娅": 6
+   },
+   "axis": [
+    {
+     "t": 0.2,
+     "chr": "卡提希娅",
+     "skill": "a04"
+    },
+    {
+     "t": 0.5,
+     "chr": "卡提希娅",
+     "skill": "e01"
+    },
+    {
+     "t": 0.8,
+     "chr": "卡提希娅",
+     "skill": "变01"
+    },
+    {
+     "t": 1.2,
+     "chr": "卡提希娅",
+     "skill": "r1"
+    },
+    {
+     "t": 1.6,
+     "chr": "卡提希娅",
+     "skill": "a11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1.6,
+     "chr": "卡提希娅",
+     "skill": "a11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 201.143,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 5,
+      "mult": 6.49,
+      "dmg": 201.143,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 172.813,
+    "soloHits": 1,
+    "ratio": 1.163934426,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.15,
+     1.18
+    ]
+   },
+   "note": "维度③（自身前后·链上窗口）：前置 a04/e01/变01/r1 会同时触发几件事 —— ①C4「队友附加效应后全队全属性 +20%」②套装【流云逝尽之空】5 件（为敌人添加风蚀 → 全队气动 +15%、自身再 +15%）③6 链「满层再附加 → 立即结算」。★ 要点：**风蚀层数（异常效应）本身不进直接伤害**，比值上限由 ①② 决定（≈1.16）；若有人把层数错算成增伤，比值会跳到 1.4 以上。层数与结算本身由 C233 逐条断言",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/卡提希娅/a11/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a11",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 29.242539,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 32.166792
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卡提希娅/a11/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a11",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 29.242539,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 32.166792
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卡提希娅/a11/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a11",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.048780488,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.048780488,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 29.242539,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 30.669004
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卡提希娅/a11/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a11",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009756098,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.009756098,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 29.242539,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 29.527832
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卡提希娅/a11/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a11",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 29.242539,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 30.819148
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

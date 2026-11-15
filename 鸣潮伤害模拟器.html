@@ -2584,7 +2584,13 @@
         "爱弥斯": "永远的启明星", "琳奈": "溢彩荧辉",
         // v367（用户拍板）：陆·赫斯专武 —— appfeng 1510.json official.weapon[0] = 白昼之脊（臂铠 5★，V3.1 ↔ 陆·赫斯 V3.1）。
         //   谐振「缝合晨昏」按原文接（见 data\武器-数据.js 同名条目的 reso）。
-        "陆·赫斯": "白昼之脊"
+        "陆·赫斯": "白昼之脊",
+        // v375 B5：2.3~2.5 段五人的专武此前**完全没登记**（白值/副词条/谐振全 0）→ 按 appfeng official.weapon[0] 补：
+        //   夏空 1407 → 林间的咏叹调（佩枪 5★）；卡提希娅 1409 → 不屈命定之冠（迅刀 5★）
+        //   露帕 1207 → 焰痕（长刃 5★）；弗洛洛 1608 → 幽冥的忘忧章（音感仪 5★）；卜灵 1307 → 漪澜浮录（音感仪 5★）
+        //   ★ 同批把 data\角色-面板.js 的武器类型改正：夏空 迅刀→佩枪、露帕 臂铠→长刃（官方 weaponType）
+        "夏空": "林间的咏叹调", "卡提希娅": "不屈命定之冠", "露帕": "焰痕",
+        "弗洛洛": "幽冥的忘忧章", "卜灵": "漪澜浮录"
       };
       const o = {};
       const pick = (nm) => {
@@ -3257,6 +3263,9 @@
       "嘉贝莉娜": false,   // v374 B4：余火/恶魔位格/内燃烧 → DATA_STATES.嘉贝莉娜（她无引擎分支，翻转零风险）
       "仇远": false,   // v374 B4：挑灯问剑 → 竹照窗口 → DATA_STATES.仇远（他无引擎分支）
       "奥古斯塔": false,   // v374 B4：C6【怒霆】追加 2 段 → DATA_STATES.奥古斯塔（他无引擎分支）
+      // ★ v375 B5：卡提希娅**不需要**声明（风蚀来源是「技能命中附加 N 层」= 技能级静态字段 applyEffect/applyStacks
+      //   + applyChainMin 链数门；C6 的形态门是 onlySkills、满层再附加走 zone:"effectSettle"）→ 她保持 legacy 缺省
+      "弗洛洛": false,   // v375 B5：余响（上限24/每层谱曲终末倍率/八重奏爆伤/溢出）→ DATA_STATES.弗洛洛（她无引擎分支）
     }, FEATURES.legacyRoleBranches || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
@@ -4478,7 +4487,11 @@
       var _effGate = !sd.effectMode || (typeof modeOfChr === "function" && modeOfChr(ev.chr) === sd.effectMode);
       if (_effGate) {
         if (sd.eff) list.push([sd.eff, sd.applyStacks || 1]);
-        if (sd.applyEffect) list.push([sd.applyEffect, sd.applyStacks || 1]);
+        // v375 B5：applyChainMin —— 「该效应只在 N 链起附加」（卡提希娅 C3 的 4 条技能）；0/缺省 = 无门槛
+        if (sd.applyEffect) {
+          var _chOk = !sd.applyChainMin || ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= sd.applyChainMin);
+          if (_chOk) list.push([sd.applyEffect, sd.applyStacks || 1]);
+        }
       }
       if (sd.applyOffset) list.push([sd.applyOffset, 1]);
       // 琳奈：光致变染按「共鸣模态」附加 震谐/集谐·偏移（官方：两种偏移均持续 25 秒）
@@ -4504,7 +4517,25 @@
         var eff = list[k][0], n = list[k][1];
         appliedEffects.add(eff);
         if (OFFSET_MECH[eff]) { targetState[eff] = { stacks: 1, until: (ev.t || 0) + (OFFSET_MECH[eff].offsetDur || 1e4), offset: true }; continue; }
+        // ★ v375 B5：「满层后再附加 → 立即结算一次」窗口（通用，不认角色名）
+        //   数据里出现 `{ zone:"effectSettle", effect:"<效应名>", team:true, dur:N }` 时启用：
+        //   附加前该效应**已经在层数上限**、本次又附加 → 立即按当前层数结算一次，且**不移除层数**
+        //   （与赞妮「光噪附加即结算」的区别：那条清零并转烈阳余烬，这条只结算）。
+        //   第一个用户：卡提希娅 C6「30 秒内队伍中的角色对【风蚀效应】层数到达上限的目标再次附加【风蚀效应】时，
+        //   立即结算一次【风蚀效应】」
+        var _preSt = (targetState[eff] && targetState[eff].stacks) || 0;
+        var _settleWin = settleWindowOf(nowActive, eff);
         var rr = stackAdd(targetState, eff, n, ev.t || 0, teamHasQX, effCap);
+        if (_settleWin && _preSt > 0 && _preSt >= effectMaxStacks(eff, teamHasQX, effCap)) {
+          var _lvS = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+          var _boS = effBoostOf(nowActive, eff);
+          var _dS = effectHitDamage(eff, _preSt, _lvS, null, null, _boS, 0);
+          dmgSum += _dS;
+          details.push({
+            t: ev.t || 0, name: eff, stacks: _preSt, ticks: 1, dmg: _dS, boost: _boS,
+            settle: true, settleBy: _settleWin.id
+          });
+        }
         // ★ 赞妮·共鸣回路：赞妮在编队时，队友对目标附加【光噪效应】→ **立刻结算全部层数伤害**并转化为同层数【烈阳余烬】
         //   只对光噪生效，且只在赞妮在场时（zf 非空）；其它异常效应（风蚀/聚爆/电磁/霜渐/虚湮）完全不受影响。
         if (zf && eff === "光噪效应" && targetState[eff] && targetState[eff].stacks > 0) {
@@ -4931,7 +4962,21 @@
       const qsState = qsKey ? { mistUntil: 0, chain: ((ECHO_CONFIG[qsKey] || {}).chain || 0) } : null;
       // 卜灵：五雷荡煞阵 → 雷法·一气初动/两仪交泰/三才合一（6链 25%→50%）
       const blKey = [...axisChrs].find(function (c) { return chrCN(c) === "卜灵"; });
-      const blState = blKey ? { stage: 0, until: 0, start: 0, chain: ((ECHO_CONFIG[blKey] || {}).chain || 0) } : null;
+      const blState = blKey ? { stage: 0, until: 0, start: 0, zhenLast: null, lastVar: null, chain: ((ECHO_CONFIG[blKey] || {}).chain || 0) } : null;
+      // v375 B5：卜灵的【电磁效应】来源真正接上后，会把「满层溢出 → 电磁爆发」这条 v371 建好的链条用起来；
+      //   溢出发生时补一条明细（层数记在目标状态上，dot 结算时由 burstStacks 自动吃到 ×(1+0.81×层数)）
+      const _blBurstLog = function (t, n, from) {
+        effDetail.push({ t: t, name: "电磁爆发", stacks: (targetState["电磁爆发"] || {}).stacks || 0,
+          ticks: 0, dmg: 0, burstGain: n, from: from, srcBl: true });
+      };
+      // 露帕：追猎 / 荣光（施放共鸣解放·荣光欢酣于火 r01 → 队伍 35 秒）
+      //   ★ v375 B5：原文 1207.json 同时依赖「队伍里热熔属性角色有几名」→ 只能在引擎里算（声明式拿不到队伍构成）
+      const lpKey = [...axisChrs].find(function (c) { return chrCN(c) === "露帕"; });
+      const lpState = lpKey ? {
+        huntStart: 0, huntUntil: -1, huntLv: 0, rongUntil: -1,
+        fireN: [...axisChrs].filter(function (c) { return ((CHARS[c] || {}).elem === "热熔"); }).length,
+        chain: ((ECHO_CONFIG[lpKey] || {}).chain || 0),
+      } : null;
       // 尤诺：苍白死光的祝颂（4%/层，10层；2链 10层额外+40%）
       const ynKey = [...axisChrs].find(function (c) { return chrCN(c) === "尤诺"; });
       const ynState = ynKey ? { stacks: 0, until: 0, start: 0, domainUntil: 0, lastTick: 0, chain: ((ECHO_CONFIG[ynKey] || {}).chain || 0) } : null;
@@ -5672,9 +5717,101 @@
         // 卜灵：飞雷诀·归一 → 五雷荡煞阵；两次变奏 → 两仪交泰/三才合一
         if (blState && chrCN(ev.chr) === "卜灵" && String(ev.skill) === "e11") {
           blState.stage = 1; blState.until = (ev.t || 0) + 24; blState.start = ev.t || 0;
+          blState.zhenLast = ev.t || 0;
+          // ★ v375 B5：五雷荡煞阵的【电磁效应】来源之一 —— mingzuo C5
+          //   「【五雷荡煞阵】生成时，立即对范围内所有目标附加 6 层【电磁效应】」
+          //   （原文 1307.json C5；阵本体每 2 秒 +2 层见下面那段）
+          if (blState.chain >= 5) {
+            var _blC5 = stackAdd(targetState, "电磁效应", 6, ev.t || 0, teamHasQX, _effCap);
+            appliedEffects.add("电磁效应");
+            effDetail.push({ t: ev.t || 0, name: "电磁效应", stacks: (targetState["电磁效应"] || {}).stacks || 0,
+              ticks: 0, dmg: 0, from: "卜灵C5·阵生成", srcBl: true });
+            // 满层再附加 → 溢出层转【电磁爆发】（v371 溢出口径，卜灵这条来源首次真正用上）
+            if (_blC5 && _blC5.burst) _blBurstLog(ev.t || 0, _blC5.burst, "卜灵C5·阵生成");
+          }
+        }
+        // ★ v375 B5：卜灵【五雷荡煞阵】本体 —— 原文 1307.json 共鸣回路「飞雷诀·归一」：
+        //   「在目标位置生成【五雷荡煞阵】，每 2 秒对范围内所有目标造成导电伤害，并添加 2 层【电磁效应】，持续 24 秒」
+        //   实现口径：阵是时间驱动的（不是命中驱动），引擎没有「定时器」，用与尤诺苍白死光同一套
+        //   「按事件时刻补齐欠账」的写法 —— 每次事件把 (t - zhenLast) 里满 2 秒的部分补成 2 层/次。
+        //   ★ 只在卜灵在队（blState 非空）时推进；阵层数走 stackAdd（含电磁爆发溢出语义）。
+        if (blState && blState.stage > 0 && blState.zhenLast != null) {
+          const _tB = ev.t || 0;
+          if (_tB <= blState.until && _tB - blState.zhenLast >= 2 && !ev.auto) {
+            const _nTick = Math.floor((_tB - blState.zhenLast) / 2);
+            const _blAdd = stackAdd(targetState, "电磁效应", 2 * _nTick, _tB, teamHasQX, _effCap);
+            appliedEffects.add("电磁效应");
+            blState.zhenLast = _tB - ((_tB - blState.zhenLast) % 2);
+            effDetail.push({ t: _tB, name: "电磁效应", stacks: (targetState["电磁效应"] || {}).stacks || 0,
+              ticks: 0, dmg: 0, from: "五雷荡煞阵" + (_nTick > 1 ? "×" + _nTick : ""), srcBl: true });
+            if (_blAdd && _blAdd.burst) _blBurstLog(_tB, _blAdd.burst, "五雷荡煞阵");
+            // 阵本体伤害：原文「每 2 秒对范围内所有目标造成导电伤害」→ 技能库 e21「五雷荡煞阵持续伤害」（Lv10 19.89%）
+            //   ★ 欠账式补齐：一次补 _nTick 段，全部记在「补齐时刻」(_tB) —— 与尤诺苍白死光同一口径（时刻近似，段数精确）
+            const _waB = (typeof whiteAtkOf === "function") ? whiteAtkOf(blKey) : whiteAtk;
+            for (let _iB = 0; _iB < _nTick; _iB++) {
+              const _rB = Engine.Damage.hit(blKey, "e21", nowActive, _waB, null, 1, 0, _hitOpts);
+              TL.record(ledger, { t: _tB, chr: blKey, skill: "e21", times: 1, blZhen: true },
+                skillDef(blKey, "e21"), _rB, nowActive, targetState);
+            }
+          }
+        }
+        // ★ v375 B5：卜灵固有技能【我名地上仙】——「变奏技能·召劾鬼神造成伤害时为目标附加 4 层【电磁效应】，
+        //   该效果每 10 秒可生效 1 次」（原文 1307.json skill[1004305]）
+        if (blState && chrCN(ev.chr) === "卜灵" && String(ev.skill) === "变1"
+          && (blState.lastVar == null || (ev.t || 0) - blState.lastVar >= 10)) {
+          const _blV = stackAdd(targetState, "电磁效应", 4, ev.t || 0, teamHasQX, _effCap);
+          appliedEffects.add("电磁效应");
+          if (_blV && _blV.burst) _blBurstLog(ev.t || 0, _blV.burst, "卜灵固有·我名地上仙");
+          blState.lastVar = ev.t || 0;
+          effDetail.push({ t: ev.t || 0, name: "电磁效应", stacks: (targetState["电磁效应"] || {}).stacks || 0,
+            ticks: 0, dmg: 0, from: "卜灵固有·我名地上仙", srcBl: true });
         }
         if (blState && blState.stage > 0 && (ev.t || 0) <= blState.until && sd.type === "变奏" && blState.stage < 3) {
           blState.stage++;
+        }
+        // ★ v375 B5：露帕【追猎】/【荣光】—— 施放共鸣解放·荣光欢酣于火（r01）后 35 秒
+        //   原文依据（1307 之外：1207.json 共鸣解放 desc + 固有技能【胜利为我呼嚎】）：
+        //     追猎：持有追猎的角色攻击提升 6%；攻击怒涛级或海啸级目标时热熔伤害加成提升 10%；
+        //           队伍中热熔属性角色达到 3 名时，该热熔伤害加成额外增加 10%；
+        //           队伍中登场角色施放变奏技能时强化追猎（攻击提升额外 +6%，上限 18%）
+        //     荣光：队伍中的角色攻击时无视 3% 热熔抗性，队伍中每有一名除露帕外的热熔属性角色 +3%（上限 9%），
+        //           队伍中热熔属性角色达到 3 名时额外 +6%；mingzuo C3 —— 荣光替换为「无视 15% 热熔抗性」
+        //   ★ 口径：目标阶级（怒涛级/海啸级）引擎没有字段 → 按「目标为怒涛/海啸级」计入（44 号报告 §4 已登记）
+        if (lpState && chrCN(ev.chr) === "露帕" && String(ev.skill) === "r01") {
+          lpState.huntStart = ev.t || 0;
+          lpState.huntUntil = (ev.t || 0) + 35;
+          lpState.rongUntil = (ev.t || 0) + 35;
+          lpState.huntLv = 0;
+        }
+        if (lpState && (ev.t || 0) <= lpState.huntUntil && sd.type === "变奏" && lpState.huntLv < 3) {
+          lpState.huntLv++;    // 变奏强化追猎：+6%/次，上限 +18%
+        }
+        if (lpState && (ev.t || 0) <= lpState.huntUntil) {
+          // C3：「共鸣解放追猎额外效果不再需要队伍中的热熔属性角色达到 3 名」→ 3 链起那 +10% 恒给
+          const _fire3 = lpState.fireN >= 3 || lpState.chain >= 3;
+          buffMap.set("lp_hunt_atk", {
+            id: "lp_hunt_atk", name: "追猎·攻击+" + (6 + 6 * lpState.huntLv) + "%" + (lpState.huntLv ? "（变奏强化×" + lpState.huntLv + "）" : ""),
+            zone: "atk", value: 0.06 + 0.06 * lpState.huntLv,
+            start: lpState.huntStart, end: lpState.huntUntil, team: true, scope: "team", who: "露帕"
+          });
+          buffMap.set("lp_hunt_elem", {
+            id: "lp_hunt_elem", name: "追猎·热熔+" + (10 + (_fire3 ? 10 : 0)) + "%（怒涛/海啸级目标）",
+            zone: "elem", elemType: "热熔", value: 0.10 + (_fire3 ? 0.10 : 0),
+            start: lpState.huntStart, end: lpState.huntUntil, team: true, scope: "team", who: "露帕"
+          });
+        } else if (buffMap.has("lp_hunt_atk")) {
+          buffMap.delete("lp_hunt_atk"); buffMap.delete("lp_hunt_elem");
+        }
+        if (lpState && lpState.chain < 3 && (ev.t || 0) <= lpState.rongUntil) {
+          const _others = Math.max(0, lpState.fireN - 1);
+          const _rongRes = 0.03 + 0.03 * Math.min(3, _others) + (lpState.fireN >= 3 ? 0.06 : 0);
+          buffMap.set("lp_rong_res", {
+            id: "lp_rong_res", name: "荣光·无视" + Math.round(_rongRes * 1000) / 10 + "%热熔抗（热熔角色" + lpState.fireN + "名）",
+            zone: "res", elemType: "热熔", value: -_rongRes,
+            start: lpState.huntStart, end: lpState.rongUntil, team: true, scope: "team", who: "露帕"
+          });
+        } else if (buffMap.has("lp_rong_res")) {
+          buffMap.delete("lp_rong_res");
         }
         if (blState && blState.stage >= 2 && (ev.t || 0) <= blState.until) {
           const _blVal = blState.stage >= 3 ? (blState.chain >= 6 ? 0.50 : 0.25) : 0.10;
@@ -6122,7 +6259,11 @@
           if (_chE >= 6 && _cnE === "卡卡罗" && String(ev.skill) === "z21") _mkE("z21", 100, "卡卡罗6·猎杀影", 2);
           if (_chE >= 5 && _cnE === "凌阳" && String(ev.skill) === "r1") _mkE("r1", 200, "凌阳5·解放追加", 1);
           if (_chE >= 2 && _cnE === "露西" && String(ev.skill) === "e11") _mkE("z21", 450, "露西2·脉冲干扰追加", 1);
-          if (_chE >= 6 && _cnE === "夏空" && String(ev.skill) === "r01") _mkE("r01", 220, "夏空6·音律独奏", 1);
+          // ★ v375 B5：夏空 C6 的触发点是「夏空或合奏音影**进入音律独奏状态**时」（= 普攻第 4 段 a4 结束后），
+          //   原来挂在 r01（共鸣解放）上，与原文不符 —— 原文（1407.json C6）：
+          //   「夏空或合奏音影在进入音律独奏状态时可以对周围目标造成 220% 的气动伤害，该伤害视为共鸣解放伤害」
+          //   倍率 220%、视为共鸣解放伤害 → 沿用 r01 这条 共鸣解放 技能条（伤害类型/施放类型都对）
+          if (_chE >= 6 && _cnE === "夏空" && String(ev.skill) === "a4") _mkE("r01", 220, "夏空6·音律独奏", 1);
           // 菲比6链：召唤镜之环时附带一次重击星辉（独立 hit，不消耗福音、不视为重击）
           if (_chE >= 6 && _cnE === "菲比" && String(ev.skill) === "e01") _mkE("z21", null, "菲比6·额外星辉", 1);
           if (_chE >= 6 && _cnE === "吟霖" && String(ev.skill) === "r1") _mkE("e01", 419.59, "吟霖6·疾霆昭彰×4(近似)", 4);
@@ -6988,6 +7129,8 @@
           applyEffect: it.applyEffect || "",
           effectMode: it.effectMode || "",     // v363：该效应只在指定【共鸣模态】下附加（心的电磁效应只在电磁模态）
           applyStacks: it.applyStacks || 0,
+          // v375 B5：该效应的附加有链数门槛（卡提希娅 C3 的 4 条技能「附加 2 层风蚀」只在 3 链起才有）
+          applyChainMin: it.applyChainMin || 0,
           applyOffset: it.applyOffset || "",
           offsetMode: !!it.offsetMode,       // 琳奈：光致变染按共鸣模态附加 震谐/集谐·偏移
           offsetModeIn: it.offsetModeIn || "",  // v364：只在指定【共鸣模态】下附加对应偏移（达妮娅 集谐）
@@ -8152,6 +8295,15 @@
         if (b.zone === "effCap" && b.effect) out[b.effect] = (out[b.effect] || 0) + (b.value || 0);
       }
       return out;
+    }
+    // 从生效 buff 里找「满层再附加 → 立即结算一次」的窗口（v375 B5，通用）
+    //   数据写法：{ zone:"effectSettle", effect:"风蚀效应", team:true, dur:30 }
+    //   返回命中的那条 buff（只用来取 id 记账），没有则 null。
+    function settleWindowOf(activeBuffs, effectName) {
+      for (const b of (activeBuffs || [])) {
+        if (b.zone === "effectSettle" && b.effect === effectName) return b;
+      }
+      return null;
     }
 
     // ============================================================

@@ -448,7 +448,13 @@ window.DATA_BUFFS = [
   { id:"ch__5_skill_29", chr:"夏空", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"夏空5链·共鸣解放 技能增伤+40.0%", who:"夏空" },
   { id:"ch__1_cdm_30", chr:"卡提希娅", chain:1, dur:10, needFlag:true, zone:"cdm", value:1.0, name:"卡提希娅1链·决意4层爆伤+100%(勾选满足)", who:"卡提希娅" },
   { id:"ch__4_elem_31", chr:"卡提希娅", chain:4, onEffect:"*", dur:20, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"卡提希娅4链·队友附加效应后全队全属性+20%(20s)", who:"卡提希娅" },
-  { id:"ch__6_vuln_32", chr:"卡提希娅", chain:6, dur:999, zone:"vuln", value:0.4, name:"卡提希娅6链·易伤+40.0%", who:"卡提希娅" },
+  // ★ v375 B5：卡提希娅 C6 的「目标受到【芙露德莉斯】的伤害提升 40%」是**形态相关**的，不是通用易伤
+  //   —— 按原文改成「只看芙露德莉斯形态的 16 条技能」（这 16 条只能在芙露德莉斯形态下使用，
+  //      所以「按形态门」与「按技能门」在这里完全等价，也避免把 卡提希娅 形态的 12 条技能算进去）
+  //   原文（1409.json mingzuo C6）：「目标受到【芙露德莉斯】的伤害提升 40%」
+  { id:"ch__6_vuln_32", chr:"卡提希娅", chain:6, dur:999, zone:"vuln", value:0.4,
+    onlySkills:["a11","a12","a13","a14","a15","s11","z11","z21","e11","空21","空22","空23","e21","e31","r1","变11"],
+    name:"卡提希娅6链·目标受到【芙露德莉斯】的伤害提升40%", who:"卡提希娅" },
   { id:"ch__5_skill_33", chr:"布兰特", chain:5, dur:10, zone:"skill", value:0.15, type:"普攻", name:"布兰特5链·普攻 技能增伤+15.0%", who:"布兰特" },
   { id:"ch__2_cdm_34", chr:"相里要", chain:2, skills:["e11","e21","r1"], dur:8, zone:"cdm", value:0.3, name:"相里要2链·技能/解放后爆伤+30%(8s)", who:"相里要" },
   { id:"ch__4_skill_35", chr:"相里要", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"共鸣解放", team:1, name:"相里要4链·思维矩阵后全队共鸣解放+25%(30s)", who:"相里要" },
@@ -529,8 +535,18 @@ window.DATA_BUFFS = [
   { id:"effcap_yyxl", chr:"秧秧·玄翎", skills:["变1","e01","e11"], dur:20, zone:"effCap", effect:"虚湮效应", value:3,
     name:"秧秧·玄翎·【虚湮效应】层数上限+3层(20s)", who:"秧秧·玄翎" },
   // 卡提希娅：施放共鸣解放·听骑士从心祈愿后，目标【风蚀效应】层数上限+3层
-  { id:"effcap_ktxy", chr:"卡提希娅", dur:999, zone:"effCap", effect:"风蚀效应", value:3,
-    name:"卡提希娅·【风蚀效应】层数上限+3层", who:"卡提希娅" },
+  //   ★ v375 B5：原文这句在 **mingzuo C2**（「施放共鸣解放·听骑士从心祈愿后，使自身一定范围内的目标
+  //     【风蚀效应】层数上限提升 3 层」）→ 补 chain:2（原来是无链常驻，0 链也会 +3，多算）。
+  //     触发点「听骑士从心祈愿」在 data 里没有伤害条（mult:0 空壳也没有）→ 按 2 链常驻近似，登记 44 号 §4。
+  { id:"effcap_ktxy", chr:"卡提希娅", chain:2, dur:999, zone:"effCap", effect:"风蚀效应", value:3,
+    name:"卡提希娅2链·【风蚀效应】层数上限+3层", who:"卡提希娅" },
+  // ★ v375 B5：卡提希娅 C6 第二条 ——「施放变奏技能·此剑，为潮水的过去/此剑，为自由的未来、共鸣解放·听骑士从心祈愿、
+  //   共鸣解放·看潮怒风哮之刃后，30 秒内，队伍中的角色对【风蚀效应】层数到达上限的目标再次附加【风蚀效应】时，
+  //   立即结算一次【风蚀效应】」
+  //   引擎口径（v375 新增，通用）：`zone:"effectSettle"` + `effect` = 附加前已在上限 → 立刻按当前层数结算一次、不移除层数。
+  //   ★ 触发点缺「听骑士从心祈愿」（无伤害条），其余 3 个技能都在 → 用 skills 三个 code 触发。
+  { id:"kty_c6_fsSettle", chr:"卡提希娅", chain:6, skills:["变01","变11","r1"], dur:30, zone:"effectSettle",
+    effect:"风蚀效应", team:true, name:"卡提希娅6链·满层风蚀再附加→立即结算一次(30s)", who:"卡提希娅" },
   { id:"mu_9", chr:"嘉贝莉娜", chain:3, dur:999, zone:"multType", value:1.3, skillTypes:["共鸣解放"], name:"嘉贝莉娜3链·共鸣解放倍率+130%", who:"嘉贝莉娜" },
   { id:"mu_10", chr:"嘉贝莉娜", chain:5, dur:999, zone:"mult", value:1.5, onlySkills:["e01","e11","e21"], name:"嘉贝莉娜5链·倍率+150%(s26)", who:"嘉贝莉娜" },
   { id:"mu_11", chr:"嘉贝莉娜", chain:6, dur:999, zone:"mult", value:0.6, onlySkills:["a21","a22","a23","a24","a25","z11","z12","z13","空11","空12","s11"], name:"嘉贝莉娜6链·倍率+60%(s23)", who:"嘉贝莉娜" },
@@ -612,7 +628,13 @@ window.DATA_BUFFS = [
   { id:"xk_c4_def", chr:"夏空", chain:4, skill:"任意", forChr:["夏空"], onlySkills:["z21","r01","r11"], dur:999, zone:"def", value:0.45, name:"夏空4链·四拍重奏/共鸣解放无视45%防御", who:"夏空" },
   { id:"sh_c1_crit", chr:"散华", chain:1, skill:"a5", forChr:["散华"], dur:10, zone:"crit", value:0.15, name:"散华1链·第五段普攻后暴击+15%(10s)", who:"散华" },
   { id:"bl_c1_crit", chr:"卜灵", chain:1, skill:"任意", forChr:["卜灵"], onlySkills:["e11"], dur:999, zone:"crit", value:0.20, name:"卜灵1链·飞雷诀·归一暴击+20%", who:"卜灵" },
-  { id:"bl_c6_skl", chr:"卜灵", chain:6, dur:999, needFlag:true, zone:"skill", type:"共鸣技能", value:0.25, team:true, name:"卜灵6链·三才合一期间共鸣技能加成提升至50%(+25%,勾选满足)", who:"卜灵" },
+  // ★ v375 B5：卜灵 延奏技能【役将驱邪】——「附近队伍中所有角色全伤害加深 15%，持续 30 秒」
+  //   （原文 1307.json skill[1004309]；同一条里的回血「每秒 18% 攻击、16 秒」不进伤害模型）
+  { id:"bl_outro_deep", chr:"卜灵", skill:"延1", dur:30, zone:"deep", value:0.15, team:true,
+    name:"卜灵延奏·全队伤害加深15%(30s)", who:"卜灵" },
+  // ★ v375 B5：`bl_c6_skl`（"卜灵6链·三才合一期间共鸣技能加成提升至50%(+25%,勾选满足)"）已删 ——
+  //   引擎里 blState 的 `_blVal` 已经在三才合一 + 6 链时给 0.50 / 否则 0.25（把加成**提升至**50%，不是再加 25%），
+  //   这条 needFlag 手动条目一旦被勾上就是**双算**，属 D10「静态条目与引擎重复」类，按原文删掉
   { id:"yl_c5_mult", chr:"吟霖", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:1.00, name:"吟霖5链·破天雷灭击伤害+100%(近似默认带印记)", who:"吟霖" },
   { id:"wy_c3_def", chr:"渊武", chain:3, skill:"任意", forChr:["渊武"], onlySkills:["e11"], dur:999, zone:"defMult", value:0.20, name:"渊武3链·雷之楔协同+20%防御", who:"渊武" },
   // —— v316：达妮娅2/莫宁5/散华4 明确倍率 ——
@@ -629,7 +651,29 @@ window.DATA_BUFFS = [
   { id:"chx_c3_dmg", chr:"炽霞", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.40, name:"炽霞3链·目标<50%生命伤害+40%(勾选满足)", who:"炽霞" },
   { id:"chx_c5_atk", chr:"炽霞", chain:5, skill:"任意", dur:999, needFlag:true, zone:"atk", value:0.30, name:"炽霞5链·加麻加辣满层攻击+30%(勾选满足)", who:"炽霞" },
   // —— v322：属性过滤、夏空/凌阳 ——
-  { id:"xk_c1_atk", chr:"夏空", chain:1, skill:"a1", dur:10, zone:"atk", value:0.35, name:"夏空1链·施放普攻后攻击+35%(10s)", who:"夏空" },
+  // ★ v375 B5：夏空 C1「施放普攻时，夏空的攻击提升 35%，持续 10 秒」——原文是「施放**普攻**」而不是「普攻第 1 段」，
+  //   原来写成 skill:"a1"（只有第一段能触发）→ 改成按技能类型触发（引擎 SKILL_TRIG_TYPES 认「普攻」，
+  //   并且把 castTypes 也算进触发类型：瞄准攻击 z11 是「按普攻键施放」→ 同样吃）
+  { id:"xk_c1_atk", chr:"夏空", chain:1, skill:"普攻", dur:10, zone:"atk", value:0.35, name:"夏空1链·施放普攻后攻击+35%(10s)", who:"夏空" },
+  // ★ v375 B5：夏空 延奏技能【和声引风】——「队伍中登场角色周围的目标受到【风蚀效应】的伤害加深 100%，持续 30 秒」
+  //   → 效应加深（effectdeep + effect:"风蚀效应"），作用对象是「目标」，所以对全队（team）生效
+  { id:"xk_outro_fsdeep", chr:"夏空", skill:"延1", dur:30, zone:"effectdeep", effect:"风蚀效应", value:1.0, team:true,
+    name:"夏空延奏·【风蚀效应】伤害加深100%(30s)", who:"夏空" },
+  // ★ v375 B5：夏空 普攻第 4 段的【音律独奏】——「夏空或合奏音影进入音律独奏状态时，使附近队伍中所有角色的
+  //   气动伤害加成提升 24%，该效果不可叠加」（原文 1407.json skill[1003401]）
+  //   ★ 触发点只有 a4：原文「通过共鸣技能生成合奏音影时…**不进入**音律独奏状态」→ 共鸣技能 e1 不该触发。
+  //   ★ 口径：原文没给音律独奏的持续时间（状态一直持续到被打断）→ dur:999 的「首次进入后常驻」近似（44 号报告 §4）
+  { id:"xk_yinlv_elem", chr:"夏空", skills:["a4"], dur:999, zone:"elem", elemType:"气动", value:0.24, team:true,
+    name:"夏空·音律独奏 全队气动+24%(不可叠加)", who:"夏空" },
+  // ★ v375 B5：夏空 固有技能【黎那汐塔之风】——「重击·四拍重奏造成的伤害提升 30%」（原文 skill[1003405]）
+  { id:"xk_talent_z21", chr:"夏空", onlySkills:["z21"], dur:999, zone:"dmg", value:0.30,
+    name:"夏空固有·四拍重奏伤害+30%", who:"夏空" },
+  // ★ v375 B5：露帕 延1（搭档啊，与我并肩）——「下一位登场角色热熔伤害加深 20%，普攻伤害加深 25%，持续 14 秒，
+  //   若切换至其他角色则该效果提前结束」→ 两条 forNext（热熔走 elemdeep、普攻走 skilldeep）
+  { id:"lp_outro_firedeep", chr:"露帕", skill:"延1", dur:14, zone:"elemdeep", elemType:"热熔", value:0.20, forNext:true,
+    name:"露帕延奏·下一位登场角色热熔加深20%(14s)", who:"露帕" },
+  { id:"lp_outro_nadeep", chr:"露帕", skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, forNext:true,
+    name:"露帕延奏·下一位登场角色普攻加深25%(14s)", who:"露帕" },
   // —— v351：功能链状态记录（只做开关/生效/失效，不进伤害乘区）——
   { id:"st_shou_c1", chr:"守岸人", chain:1, skill:"任意", dur:25, needFlag:true, zone:"utility", name:"守岸人1链·星域时长/范围（手动）", who:"守岸人" },
   { id:"st_shou_c3", chr:"守岸人", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"守岸人3链·回能（手动）", who:"守岸人" },
@@ -638,7 +682,8 @@ window.DATA_BUFFS = [
   { id:"st_bl_c2", chr:"卜灵", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵2链·回能（手动）", who:"卜灵" },
   { id:"st_bl_c3", chr:"卜灵", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵3链·治疗（手动）", who:"卜灵" },
   { id:"st_bl_c4", chr:"卜灵", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"卜灵4链·治疗加成（手动）", who:"卜灵" },
-  { id:"st_bl_c5", chr:"卜灵", chain:5, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"卜灵5链·6层电磁（手动）", who:"卜灵" },
+  // ★ v375 B5：`st_bl_c5`（"卜灵5链·6层电磁（手动）"）已删 —— 电磁来源按原文接进引擎
+  //   （五雷荡煞阵生成时立即 6 层，见 1307.json mingzuo C5），不再需要手动勾选；留着会与自动口径**双算**
   { id:"st_tq_c1", chr:"桃祈", chain:1, skill:"任意", dur:999, needFlag:true, state:"shield", zone:"utility", name:"桃祈1链·护盾量（手动）", who:"桃祈" },
   { id:"st_tq_c3", chr:"桃祈", chain:3, skill:"任意", dur:30, needFlag:true, state:"shield", zone:"utility", name:"桃祈3链·护盾持续30s（手动）", who:"桃祈" },
   { id:"st_tq_c4", chr:"桃祈", chain:4, skill:"任意", dur:5, needFlag:true, zone:"utility", name:"桃祈4链·回血/防御5s（手动）", who:"桃祈" },

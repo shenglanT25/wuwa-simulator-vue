@@ -1,0 +1,2198 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "露帕",
+ "key": "露帕",
+ "canonKey": "露帕",
+ "elem": "热熔",
+ "role": "主C/辅助（",
+ "generatedAt": "2026-11-15T12:52:50.954Z",
+ "engine": {
+  "git": "1d95937",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e7745e6668a0be110dcab1749b9328c23d0a7294ac2223535f1d5d36c3227e52",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「追猎：攻击 +6%（变奏强化每次 +6%，额外上限 18% → 合计 24%）」+「荣光：无视热熔抗 3%+3%/人（上限 9%）+3 名热熔再 +6%，C3 换成固定 15%」+「延1：下一位登场角色热熔加深 20% / 普攻加深 25%，14 秒」",
+ "panel": {
+  "spec": {
+   "key": "露帕",
+   "set": "bllyzy",
+   "setName": "奔狼燎原之焰",
+   "setAlt": [],
+   "weaponName": "焰痕",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★热熔增伤",
+    "3★热熔增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1382330599020347392",
+   "update": "2026-07-23",
+   "set": "奔狼燎原之焰"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双热熔伤害加成 \\ 热熔伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害＞攻击>共鸣解放> 共鸣效率（推荐效率120%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 974,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.82,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 1.356,
+   "critTotal": 0.699,
+   "cdmTotal": 2.856
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/露帕/r21",
+   "kind": "skill",
+   "skill": "r21",
+   "skillName": "你无法逃离！伤害",
+   "skillType": "共鸣解放",
+   "mult": 991.97,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 52629.269,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 991.97,
+       "dmg": 52629.269,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 52629.269,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 991.97,
+       "dmg": 52629.269,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 52629.269,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 991.97,
+       "dmg": 52629.269,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 105258.538,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1983.94,
+       "dmg": 105258.538,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 105258.538,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1983.94,
+       "dmg": 105258.538,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 121047.318,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1983.94,
+       "dmg": 121047.318,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 142992.429,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1983.94,
+       "dmg": 142992.429,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=105258.538 / c5=121047.318 / c6=142992.429（共 4 档）"
+  },
+  {
+   "id": "case/露帕/e22",
+   "kind": "skill",
+   "skill": "e22",
+   "skillName": "狼舞的决意·极伤害",
+   "skillType": "共鸣技能",
+   "mult": 756.26,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 37314.951,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 756.26,
+       "dmg": 37314.951,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 37314.951,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 756.26,
+       "dmg": 37314.951,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 37314.951,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 756.26,
+       "dmg": 37314.951,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 37314.951,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 756.26,
+       "dmg": 37314.951,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 83958.64,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1701.585,
+       "dmg": 83958.64,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 83958.64,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1701.585,
+       "dmg": 83958.64,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 99179.809,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1701.585,
+       "dmg": 99179.809,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=83958.640 / c6=99179.809（共 3 档）"
+  },
+  {
+   "id": "case/露帕/r01",
+   "kind": "skill",
+   "skill": "r01",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 820.44,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 43528.693,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 43528.693,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 50561.967,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 50561.967,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 59355.353,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 59355.353,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 69247.912,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 69247.912,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 69247.912,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 69247.912,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 69247.912,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 69247.912,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 81802.118,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 820.44,
+       "dmg": 81802.118,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=50561.967 / c2=59355.353 / c3=69247.912 / c6=81802.118（共 5 档）"
+  },
+  {
+   "id": "case/露帕/a01",
+   "kind": "skill",
+   "skill": "a01",
+   "skillName": "第一段伤害",
+   "skillType": "普攻",
+   "mult": 90.08,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 4280.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 90.08,
+       "dmg": 4280.52,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 4280.520）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/露帕/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "凶噬伤害",
+   "skillType": "共鸣技能",
+   "mult": 313.61,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 15473.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 313.61,
+       "dmg": 15473.966,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 15473.966）——按口径只存 1 条断言"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/露帕~卡提希娅/a01/hunt",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "露帕",
+     "spec": {
+      "key": "露帕",
+      "set": "bllyzy",
+      "setName": "奔狼燎原之焰",
+      "setAlt": [],
+      "weaponName": "焰痕",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 974,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "露帕": 0,
+    "卡提希娅": 0
+   },
+   "axis": [
+    {
+     "t": 0.3,
+     "chr": "露帕",
+     "skill": "r01"
+    },
+    {
+     "t": 0.6,
+     "chr": "卡提希娅",
+     "skill": "变01"
+    },
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 96.37,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 3,
+      "mult": 4.78,
+      "dmg": 96.37,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 90.914,
+    "soloHits": 1,
+    "ratio": 1.060012759,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.04,
+     1.08
+    ]
+   },
+   "note": "维度②「吃」：露帕 r01 开追猎 → 全队攻击 +6%（卡提希娅那次变奏把追猎强化到 +12%，见 buffIds 的「追猎·攻击+12%」）；荣光的「无视 3% 热熔抗」对气动目标无效，追猎的「热熔伤害 +10%」也不吃 → 比值只剩攻击那一档（攻击是加算池，稀释到 ≈1.06）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/露帕~卡提希娅/a01/hunt-c3",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "露帕",
+     "spec": {
+      "key": "露帕",
+      "set": "bllyzy",
+      "setName": "奔狼燎原之焰",
+      "setAlt": [],
+      "weaponName": "焰痕",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 974,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "露帕": 3,
+    "卡提希娅": 0
+   },
+   "axis": [
+    {
+     "t": 0.3,
+     "chr": "露帕",
+     "skill": "r01"
+    },
+    {
+     "t": 0.6,
+     "chr": "卡提希娅",
+     "skill": "变01"
+    },
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 96.37,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 3,
+      "mult": 4.78,
+      "dmg": 96.37,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 90.914,
+    "soloHits": 1,
+    "ratio": 1.060012759,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.04,
+     1.08
+    ]
+   },
+   "note": "维度②（链门对照，轴与 C0 那条逐行相同，只差链数）：3 链把荣光换成「无视 15% 热熔抗」（lupa_c3_res）+ 追猎的热熔额外 +10% 免「3 名热熔」条件，但卡提希娅是气动 → 抗性/热熔都不生效；本条验证「追猎攻击那一档不因链数变化」，两条卡比值应相同（实测都是 1.06001）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/露帕~卡提希娅/a01/outro",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "露帕",
+     "spec": {
+      "key": "露帕",
+      "set": "bllyzy",
+      "setName": "奔狼燎原之焰",
+      "setAlt": [],
+      "weaponName": "焰痕",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 974,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "露帕": 0,
+    "卡提希娅": 0
+   },
+   "axis": [
+    {
+     "t": 0.3,
+     "chr": "露帕",
+     "skill": "延1"
+    },
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 109.855,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 4.78,
+      "dmg": 109.855,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 90.914,
+    "soloHits": 1,
+    "ratio": 1.20833975,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.19,
+     1.23
+    ]
+   },
+   "note": "维度②「下一位登场角色」：露帕延1 = 热熔加深 20%（卡提希娅气动 → 不吃）+ 普攻加深 25%（a01 是普攻 → 吃）→ 比值 = (1+0.25+y)/(1+y)，y = 卡提希娅标准面板既有普攻加深（≈0.20）→ 1.208",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/露帕/r21/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r21",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.986,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 4575.564902,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.0493,
+     "defF": 0.488432
+    },
+    "dmg": 5033.121392
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/露帕/r21/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r21",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.986,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 4575.564902,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.0493,
+     "defF": 0.488432
+    },
+    "dmg": 5033.121392
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/露帕/r21/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r21",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.986,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.093967407,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.986−1)",
+    "formulaValue": 1.093967407,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 4575.564902,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.0493,
+     "defF": 0.488432
+    },
+    "dmg": 5005.518871
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.986−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/露帕/r21/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r21",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.986,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009530163,
+    "formula": "critExp(1.986+0.2)/critExp(1.986)",
+    "formulaValue": 1.009530163,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 4575.564902,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.0493,
+     "defF": 0.488432
+    },
+    "dmg": 4619.170781
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.986+0.2)/critExp(1.986)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/露帕/r21/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r21",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.986,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 4575.564902,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.0493,
+     "defF": 0.488432
+    },
+    "dmg": 4822.256155
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

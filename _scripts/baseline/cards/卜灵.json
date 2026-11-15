@@ -1,0 +1,1787 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "卜灵",
+ "key": "卜灵",
+ "canonKey": "卜灵",
+ "elem": "导电",
+ "role": "治疗辅助（共",
+ "generatedAt": "2026-11-15T12:52:51.014Z",
+ "engine": {
+  "git": "1d95937",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e7745e6668a0be110dcab1749b9328c23d0a7294ac2223535f1d5d36c3227e52",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「电磁效应来源（阵生成 +6（C5）/ 阵每 2 秒 +2 / 变1 +4（10 秒一次））→ 满层溢出转【电磁爆发】→ 提升下一次触发」+「五雷荡煞阵本体每 2 秒 19.89% 导电伤害（欠账式补齐）」+「延1：全队伤害加深 15%，30 秒」",
+ "panel": {
+  "spec": {
+   "key": "卜灵",
+   "set": "yinshi",
+   "setName": "隐世回光",
+   "setAlt": [],
+   "weaponName": "漪澜浮录",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★共鸣效率+攻击",
+    "3★共鸣效率+攻击",
+    "4★治疗效果加成"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "共鸣效率+攻击",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "共鸣效率+攻击",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "治疗效果加成",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1447664113615290368",
+   "update": "2026-01-21",
+   "set": "隐世回光"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：治疗效果加成",
+   "cost3": "COST3：共鸣效率+攻击 / 攻击",
+   "cost1": "COST1：攻击",
+   "subs": "共鸣效率>攻击（推荐效率200%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 725,
+   "atkPct": 1.375,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.12,
+   "skill": 0,
+   "crit": 0.429,
+   "cdm": 0.87,
+   "critTotal": 0.479,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/卜灵/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "飞雷诀·归一伤害",
+   "skillType": "共鸣解放",
+   "mult": 536.79,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 9200.183,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 9200.183,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 10722.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 10722.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 10722.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 10722.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 10722.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 10722.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 10722.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 10722.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 10722.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 10722.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 10722.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 536.79,
+       "dmg": 10722.224,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=10722.224（共 2 档）"
+  },
+  {
+   "id": "case/卜灵/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "飞雷诀伤害",
+   "skillType": "共鸣解放",
+   "mult": 357.86,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 6133.456,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 6133.456,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 6133.456）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/卜灵/e21",
+   "kind": "skill",
+   "skill": "e21",
+   "skillName": "五雷荡煞阵持续伤害",
+   "skillType": "共鸣技能",
+   "mult": 19.89,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 364.945,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 19.89,
+       "dmg": 364.945,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 364.945）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/卜灵/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 131.1,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 2246.957,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.1,
+       "dmg": 2246.957,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 2246.957）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/卜灵/z01",
+   "kind": "skill",
+   "skill": "z01",
+   "skillName": "重击·山雷颐伤害",
+   "skillType": "重击",
+   "mult": 178.93,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 4594.615,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 178.93,
+       "dmg": 4594.615,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 4594.615）——按口径只存 1 条断言"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/卜灵~卡提希娅/a01/outro",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "卜灵",
+     "spec": {
+      "key": "卜灵",
+      "set": "yinshi",
+      "setName": "隐世回光",
+      "setAlt": [],
+      "weaponName": "漪澜浮录",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率+攻击",
+       "3★共鸣效率+攻击",
+       "4★治疗效果加成"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率+攻击",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "治疗效果加成",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 725,
+      "atkPct": 1.375,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.429,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "卜灵": 0,
+    "卡提希娅": 0
+   },
+   "axis": [
+    {
+     "t": 0.3,
+     "chr": "卜灵",
+     "skill": "延1"
+    },
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 109.95,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 4.78,
+      "dmg": 109.95,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 90.914,
+    "soloHits": 1,
+    "ratio": 1.209384693,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.19,
+     1.23
+    ]
+   },
+   "note": "维度②「吃」（两层叠）：①卜灵延1【役将驱邪】「附近队伍中所有角色全伤害加深 15%，持续 30 秒」（bl_outro_deep，team）；②同一条延1 还为队伍回血 → 卜灵套装【隐世回光】5 件「自身为友方提供治疗时，全队攻击 +15%，30 秒」。两项不同乘区 → 实测 1.2094",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/卜灵~卡提希娅/a01/zhenOnly",
+   "kind": "source",
+   "target": "卡提希娅",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "卜灵",
+     "spec": {
+      "key": "卜灵",
+      "set": "yinshi",
+      "setName": "隐世回光",
+      "setAlt": [],
+      "weaponName": "漪澜浮录",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率+攻击",
+       "3★共鸣效率+攻击",
+       "4★治疗效果加成"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率+攻击",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "治疗效果加成",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 725,
+      "atkPct": 1.375,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.429,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡提希娅",
+     "spec": {
+      "key": "卡提希娅",
+      "set": "ydrgzl",
+      "setName": "愿戴荣光之旅",
+      "setAlt": [],
+      "weaponName": "不屈命定之冠",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★生命%",
+       "3★生命%",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 1.196,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "卜灵": 5,
+    "卡提希娅": 0
+   },
+   "axis": [
+    {
+     "t": 0.3,
+     "chr": "卜灵",
+     "skill": "e11"
+    },
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "卡提希娅",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 90.914,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 4.78,
+      "dmg": 90.914,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 90.914,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度②「不吃」对照组：只放【五雷荡煞阵】本体（不施放延1）→ 阵容只往目标身上叠【电磁效应】/【电磁爆发】，不该给队友任何增伤，卡提希娅 a01 必须一位不变。同时验证阵的伤害算在卜灵自己名下（不进队友行）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/卜灵/e11/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 3724.736133,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 4097.209746
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卜灵/e11/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 3724.736133,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 4097.209746
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卜灵/e11/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.048780488,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.048780488,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 3724.736133,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3906.430578
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卜灵/e11/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009756098,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.009756098,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 3724.736133,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3761.075022
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/卜灵/e11/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 3724.736133,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3925.555014
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-15T11:20:43.454Z",
+ "generatedAt": "2026-11-15T12:53:18.887Z",
  "engine": {
-  "git": "d534b7c",
+  "git": "1d95937",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e3076e30391c775bdb0a715c7365c8d87808c6c85651e9ac4d42e572f9349dfc",
+  "htmlSha": "e7745e6668a0be110dcab1749b9328c23d0a7294ac2223535f1d5d36c3227e52",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -21,28 +21,45 @@
   "千咲",
   "仇远",
   "奥古斯塔",
-  "尤诺"
+  "尤诺",
+  "夏空",
+  "卡提希娅",
+  "露帕",
+  "弗洛洛",
+  "卜灵"
  ],
  "counts": {
-  "panels": 8,
-  "cases": 40,
-  "comps": 28,
-  "units": 40,
+  "panels": 13,
+  "cases": 65,
+  "comps": 39,
+  "units": 65,
   "exempt": 1,
-  "rotations": 10
+  "rotations": 15
  },
  "files": [
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "ea8601696eea4c1e38b7c47621f2103d15c78edb765de65a4b028b0f4b4a0d34"
+   "sha256": "b99c6215d80f11659049ad657ff2548eb31b9d59fbfa3d18df01132788b42b8f"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
    "sha256": "2618938dee9801140b025e370131720e273ff11795d779b2ad0093e043ba7fb6"
   },
   {
+   "path": "_scripts/baseline/cards/卜灵.json",
+   "sha256": "b5786cedf3c2b8a22fb74467119681c4ed333330ab2eb2e70687061715de1289"
+  },
+  {
+   "path": "_scripts/baseline/cards/卡提希娅.json",
+   "sha256": "94d5482dc16624871e3b46f0f813ac169759897d0332c90ec641638e4412a904"
+  },
+  {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
    "sha256": "a8d9a339db0faff078ad700322ece9aab46a58aba83e861e1eeae6988e4ef4ef"
+  },
+  {
+   "path": "_scripts/baseline/cards/夏空.json",
+   "sha256": "b320f3bd73c3476dbac61fecc6aa9ee7187fe98ce0a25804e67d6bf29cfafb83"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
@@ -51,6 +68,10 @@
   {
    "path": "_scripts/baseline/cards/尤诺.json",
    "sha256": "5759a2418856e7dc6cbd413f0c947ea6678b73988e3fbdb4faa34c9a8c2da81b"
+  },
+  {
+   "path": "_scripts/baseline/cards/弗洛洛.json",
+   "sha256": "d23aef79a359c1c831b6996aca72c22d2bf355caae6f5ff5842ef7d5faf4fd37"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
@@ -65,8 +86,12 @@
    "sha256": "c1be97b5b1369668c824b1fe94c60cc8f0bec258c305e0271e46e7da40687b6a"
   },
   {
+   "path": "_scripts/baseline/cards/露帕.json",
+   "sha256": "ae8b29914b7fa1c596a1a3174326ced7a65b665d90f23cd6feaed90aa37fecb0"
+  },
+  {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "a279ce7a92bfb0e76ef769fd3f9e40d06579d8fbecb6cdc7d8bfa1f9f9df20e8"
+   "sha256": "ec75c5dcb09923d7c9a6095ebe955baa0d04529f11b10e3d452b44289d4d65f9"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -85,8 +110,20 @@
    "sha256": "418d4c5d7358d17e7d9598397256276bdb4366cacfef9c677a15c5e343e6962b"
   },
   {
+   "path": "_scripts/baseline/rotations/卜灵.json",
+   "sha256": "0d7cc9736472e7d3245a12b7e5abfd2b14480a839c4728d79bcafc44e42e411d"
+  },
+  {
+   "path": "_scripts/baseline/rotations/卡提希娅.json",
+   "sha256": "46f6967178c241d5842016a7f3ba4b631f83c96fda02f998c5514688769f8ad1"
+  },
+  {
    "path": "_scripts/baseline/rotations/嘉贝莉娜.json",
    "sha256": "81e28d8cc3fc01b561f0b0ce390d903380da9d0a0ce506340c77edb9e5ef1562"
+  },
+  {
+   "path": "_scripts/baseline/rotations/夏空.json",
+   "sha256": "f14a92360a1cdcce0aa8834933271c4598239d048820750905b3a99992f2f7d2"
   },
   {
    "path": "_scripts/baseline/rotations/奥古斯塔.json",
@@ -95,6 +132,10 @@
   {
    "path": "_scripts/baseline/rotations/尤诺.json",
    "sha256": "9a443e4696bd9716dd698a321fe6ea07352e553da593064096ab7b616777f346"
+  },
+  {
+   "path": "_scripts/baseline/rotations/弗洛洛.json",
+   "sha256": "869120f4980141cb99f4af0cb52abf258f8fb36dc0370aebeaf8838d617b9b86"
   },
   {
    "path": "_scripts/baseline/rotations/清宵.json",
@@ -107,11 +148,15 @@
   {
    "path": "_scripts/baseline/rotations/锁暝.json",
    "sha256": "29a370d5e7f371596df32939272460d35b146d926417e80f9cfbc228aa9af63f"
+  },
+  {
+   "path": "_scripts/baseline/rotations/露帕.json",
+   "sha256": "42c4475dfbbecef1716178bf795da1284499bc12481373d926072e5f6585e367"
   }
  ],
  "relock": {
   "mode": "pending",
-  "reason": "",
-  "at": "2026-11-15T11:20:43.465Z"
+  "reason": "B5 v375：弗洛洛【余响】机制落地（进入战斗 10 层 / 上限 24 / 八重奏每层爆伤 +2.5%）→ 她在 comp 卡里作目标时伤害上浮：a33 14965.096 → 16503.721（+10.28%，就是 +25% 爆伤的暴击期望增量），比值侧 1.174418661 → 1.174418545（未变）。3 条 pending comp 按新口径重锁；verified 0 条受影响（仇远本批无改动）",
+  "at": "2026-11-15T12:53:18.901Z"
  }
 }
