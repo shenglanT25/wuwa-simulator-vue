@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-15T10:47:03.977Z",
+ "generatedAt": "2026-11-15T10:48:36.696Z",
  "engine": {
-  "git": "dcbce1f",
+  "git": "dbed78e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "858b4cce91e6393c6852702831e63e59bbc15c2f10b31629d0fb3b677848f8c1",
   "testBaseline": {
@@ -33,7 +33,7 @@
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "14900900ba5de9dd21b2ebf5dd873633c71db7c27d32c8b66e3576785fc401f7"
+   "sha256": "6684ddf290f9419d6611989580724dd5c71c87b2a3ace41dd51e932a7d3b4dbe"
   },
   {
    "path": "_scripts/baseline/rotations/锁暝.json",
@@ -41,7 +41,7 @@
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "8e85bd4c379e5f80a97731728128fe39168720d238fa52021d91f36f4ba752b7"
+   "sha256": "cbaeeffa9f5d6d8b37f14f1c2c8342fa9f2e8776be69c1f46b8635508cb317ac"
   },
   {
    "path": "_scripts/baseline/rotations/赞妮.json",
@@ -49,7 +49,7 @@
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "6d82da7e4129202ce34d06f3a8b86b2eadf306dd2e74e2fbe67d9fdc14b3effb"
+   "sha256": "e1535908108c81d661483b6f863cdf993f885d88fef82e6a7a69bd5f5c77bd5e"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -63,6 +63,6 @@
  "relock": {
   "mode": "pending",
   "reason": "",
-  "at": "2026-11-15T10:47:03.982Z"
+  "at": "2026-11-15T10:48:36.701Z"
  }
 }

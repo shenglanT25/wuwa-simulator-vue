@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-15T10:47:03.977Z ｜ 引擎 dcbce1f
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-15T10:48:36.696Z ｜ 引擎 dbed78e
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），
 > 再跑 `node _scripts\baseline-run.mjs`；如果数字变了，先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
