@@ -1,139 +1,211 @@
-// data\机制-状态.js —— 声明式角色状态机（B0 · v358 · **尚未接线**）
+// data\机制-状态.js —— 声明式角色状态机（B0 · v362 · **已接线**）
 //
-// 目的：把「资源/层数/形态/窗口」从引擎代码搬到数据里，引擎只做解释。
+// 目的：把「资源/层数/形态/窗口」从引擎代码搬到数据里，引擎只做解释（window.Mech）。
 //   现状：鸣潮伤害模拟器.html 的 runSimulation 里有 13 个状态对象、约 280 行角色专属代码；
 //        本文件是它们的声明化目标形态（重构设计\05 §C「加机制不改调度器」）。
 //
-// ⚠️ 当前状态：**引擎还没读这个文件**（HTML 里没有 <script src>，data\_manifest.js 里登记为 draft）。
-//   所以本文件里写什么都不影响计算结果；接线（解释器 + FEATURES.legacyRoleBranches 等价证明）放在 B0 下半。
+// ✅ 当前状态（v362）：引擎已 <script> 载入本文件，`window.Mech` 解释器逐条执行下面的声明。
+//   生效条件 = `FEATURES.legacyRoleBranches["<角色>"] === false`（缺省 true = 旧内联分支继续跑）。
+//   本版声明并接线的是 **清宵**（逐位等价，见 机制交流/26-声明化迁移台账.md）与 **炽霞**（无状态机样板）。
+//   其他 58 个角色仍是 true（旧内联分支），等 B1~B12 逐批翻转。
+//   一键回退：把 FEATURES.legacyRoleBranches["清宵"] 改回 true（一行，不动其他代码）。
 //
 // 原语（9 个，比 25 号计划的 8 个多一个 add：用于「目标状态 → 加深」这类无资源消耗的修正）：
-//   res                      资源声明 {label,max,init,chainMin,note}
-//   rules[].gain/take        事件改变资源（take:"all" 表示清空）
+//   res                      资源声明 {label,max,init,chainMin,flag,note}（flag:true = 布尔状态，不写 max）
+//   rules[].gain/take        事件改变资源（take:"all" 表示清空；被移除的量在表达式里叫 removed）
 //   rules[].gate             门槛（资源不足则本条不触发）
-//   rules[].set              赋值（可引用 target/chain）
-//   rules[].use              把资源换成乘区（"multBoost:0.03" = 每点 0.03）
-//   rules[].add              无条件乘区修正（值可写表达式，变量：res/*.存量为 res.<id>、target.<状态>、chain）
-//   rules[].append           追加一次 hit（额外段/召唤物）
-//   rules[].emit             挂动态 buff（dur/onlySkills/zone/value，等价于现在 nowActive.push 的那些）
-//   rules[].log              写进账本 hits[].<key>，供测试与 🔍 诊断面板取证
-//   phase                    7 阶段锚点：pre/max/switch/trigger/effects/dot/harm/before/after/post
-//                            （= runSimulation 现有阶段顺序，见机制交流/19-代码模块说明.md）
+//   rules[].set              赋值（值可写表达式，变量：res.<id> / target.<状态名> / chain / removed / pre / flag / t）
+//   rules[].use              把资源换成乘区：{<res>:"<zone>:<每点值表达式>"}（值 × 该资源存量）
+//   rules[].add              乘区修正（键 = 引擎 zone 词表；乘算用 mult、加算用 multAdd）
+//   rules[].target           目标状态：{name,add,max,dur}（= 旧的 targetState["X"] = {stacks,until}）
+//   rules[].append           追加一次 hit（额外段/召唤物/联动技能），配 emit 挂只作用于这一击的 buff
+//   rules[].emit             挂动态 buff（{id,zone,value,onlySkills,name}；name 里的 {} 按表达式插值）
+//   rules[].log              写账本 hits[].<key>（给测试和 🔍 诊断面板取证）
+//
+// 事件与阶段（phase 取值只能用引擎词表 pre/max/switch/trigger/effects/dot/harm/before/after/post）：
+//   on:"hit"    + phase:"pre"      命中前：快照资源 → 施加 gain/set/clear（顺序同旧内联分支）
+//   on:"hit"    + phase:"before"   命中内：由 Engine.Damage.hit 调 Mech 求 add/use（读快照资源 + 实时目标状态）
+//   on:"hit"    + phase:"after"    命中后：target / take / append / emit / log
+//   on:"harm"                      处决/震谐/集谐结算时（rule.whenDetail 匹配 details[].kind）
+//   on:"manual"                    轴行「前置/满足」把资源顶满时（env 里 pre=填的数值、flag=是否勾了满足）
 //
 // 书写纪律：
 //   1. 每条 rule 必须带 `why`，且能指出原文出处（appfeng `_scripts\_appfeng-cache\<id>.json` 的 mingzuo/skillInfo）；
 //   2. 与 `增益-BUFFS.js` 的关系：**带触发条件+时长的静态效果写 BUFFS**；**依赖存量/形态的写这里**；
 //      两边都写 = 双算（v356 踩过：隐世回光静态 + 动态各算一次）；
-//   3. 数值一律按原文，不按"看起来合理"；原文没给的点数就不写，走轴行「前置/满足」手动入口。
+//   3. 数值一律按原文，不按"看起来合理"；原文没给的点数就不写，走轴行「前置/满足」手动入口；
+//   4. `emit` 造出的 buff 只作用于本次 `append` 出的那一击（等价于旧代码的 `nowActive.slice()` 局部数组），
+//      不进 buffMap、不会在后续命中里继续生效。
 window.DATA_STATES = {
   _meta: {
-    schemaVer: 1,
-    build: "v358",
-    status: "draft（未接线）",
-    updated: "2026-11-08",
-    // 已声明 / 待声明（对应 _scripts/audit-coverage.mjs 的 STATES 表）
-    declared: ["清宵"],
+    schemaVer: 2,
+    build: "v362",
+    status: "live（已接线：FEATURES.legacyRoleBranches 为 false 的角色由本文件驱动）",
+    updated: "2026-11-15",
+    // 已声明（且已接线）/ 待声明（对应 _scripts/audit-coverage.mjs 的 STATES 表）
+    live: ["清宵", "炽霞"],
+    declared: ["清宵", "炽霞"],
     pending: ["赞妮", "达妮娅", "爱弥斯", "莫宁", "锁暝", "心", "菲比", "千咲", "陆·赫斯", "丹瑾"],
     source: "_scripts/_appfeng-cache/{id}.json → mingzuo（C1~C6 原文）+ skillInfo（Lv10 倍率）",
+    interpreter: "鸣潮伤害模拟器.html → window.Mech（9 原语 / 5 事件阶段；schema 校验见 _scripts/schema-check.mjs S5）",
   },
 
   // ============================================================
-  //  清宵（appfeng 1413）—— 按 v357 已实现的行为逐条书写，用于验证 schema 表达力
+  //  清宵（appfeng 1413）—— 按 v357 引擎行为逐条对应（逐位等价，证据见 26 号台账）
   //  原文依据：1413.json 的 mingzuo C1/C2/C3/C6 + 技能 desc
+  //  ★ 与旧内联代码的对应关系（读代码时按这个表找）：
+  //    · 琴心/剑韵/金声玉振  → 原 runSimulation「阶段 2/3」4180-4199 行
+  //    · 心识锁定（集谐干涉） → 原 TL.harmStep 之后的 4299-4305 行
+  //    · 心识锁定加深 / 万物和鸣 / 天钧解锁前 / 弦剑强化 → 原 Engine.Damage.hit 3177-3232 行
+  //    · 弦剑挂锁定 + 巨阙灭迹追加 + 天钧收尾 → 原 runSimulation「阶段 7」4731-4759 行
   // ============================================================
   "清宵": {
     appfengId: 1413,
-    status: "draft-未接线（语义与 v357 引擎一致）",
+    status: "live（v362 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"清宵\"]）",
     res: {
-      jue: { label: "清邪剑诀", max: 25, init: 25, chainMin: 1, note: "1 链进战斗 25 层；0 链没有这个资源" },
-      wanwu: { label: "万物和鸣", max: 25, init: 0, chainMin: 3, note: "施放弦剑时取心识锁定层数，施放天钧后移除" },
-      xinjian: { label: "心剑意", max: 100, init: 0, note: "原文未给每次获得点数 → 走轴行「前置/满足」" },
+      jue: { label: "清邪剑诀", max: 25, init: 25, chainMin: 1, note: "1 链进战斗 25 层（上限 25）；0 链没有这个资源" },
+      wanwu: { label: "万物和鸣", max: 25, init: 0, note: "3 链：施放弦剑时取心识锁定层数，施放天钧后移除" },
       qin: { label: "琴心", max: 100, init: 0, note: "e01 行罚 +45（金声玉振下再 +30）" },
       jian: { label: "剑韵", max: 100, init: 0, note: "变1 改韵易调 +30 并获得金声玉振" },
+      xinjian: { label: "心剑意", max: 100, init: 0, note: "旧实现写而不读（不进任何乘区），保留声明供轴行「前置」与将来接线" },
       jinsheng: { label: "金声玉振", flag: true, init: false },
-      z01Boost: { label: "弦剑→天钧强化", flag: true, init: false },
+      z01Boost: { label: "弦剑→下一次天钧 +100%", flag: true, init: false },
       tianUsed: { label: "天钧已解锁", flag: true, init: false },
-      tianxin: { label: "天心空明", flag: true, init: true },
+      tianxin: { label: "天心空明", flag: true, init: true, note: "旧实现写而不读（第 2 链强化由心识锁定层数直接体现）" },
     },
     rules: [
+      // ---------- 阶段 pre：命中前的资源结算（对应旧代码 4180-4199）----------
       {
-        // C1【清邪剑诀】→【巨阙灭迹】自动触发（v357 新建）
-        on: "hit", phase: "after",
-        when: { skills: ["a01", "a02", "a03", "a04", "空1", "空2", "空3", "空4", "a11", "a12", "a13", "a14"] },
-        gate: { res: "jue", min: 1 }, icd: 1, chainMin: 1,
-        take: { jue: "all" },
-        append: { skill: "a9", times: 1, castType: "普攻" },
-        emit: [{ id: "qing_c1_vuln_dyn", zone: "vuln", value: "0.04*removed", dur: 2, onlySkills: ["a9"], why: "C1：每移除 1 层使目标受巨阙灭迹伤害 +4%，持续 2s" }],
-        log: "qingJue",
-        why: "mingzuo C1 —— 造成的伤害后移除全部层数并追加巨阙灭迹，每秒至多 1 次；每移除 1 层 +4%/2s",
-      },
-      {
-        // 琴心：e01 行罚 +45；金声玉振状态下再 +30，随后清掉金声玉振
-        on: "hit", when: { skill: "e01" },
+        on: "hit", phase: "pre", when: { skill: "e01" },
         gain: { qin: "45 + (res.jinsheng ? 30 : 0)" },
         set: { jinsheng: false },
         why: "技能 desc —— 浮声一刹·行罚：获得琴心 45；处于金声玉振状态时额外 30，并结束金声玉振",
       },
       {
-        // 剑韵：变1 改韵易调 +30，并获得金声玉振
-        on: "hit", when: { skill: "变1" },
-        gain: { jian: 30 }, set: { jinsheng: true },
+        on: "hit", phase: "pre", when: { skill: "变1" },
+        gain: { jian: "30" }, set: { jinsheng: true },
         why: "技能 desc —— 改韵易调：获得剑韵 30 点并获得金声玉振",
       },
       {
-        // 弦剑：消耗全部琴心/剑韵
-        on: "hit", when: { skill: "z01" }, clear: ["qin", "jian"],
+        on: "hit", phase: "pre", when: { skill: "z01" }, clear: ["qin", "jian"],
         why: "技能 desc —— 施放重击·弦剑时消耗全部琴心与剑韵",
       },
       {
-        // C2【天心空明】强化：z01 施放弦剑后给目标挂心识锁定（默认 3 层，2 链 6 层，上限 15/25）
-        on: "hit", when: { skill: "z01" },
-        targetEffect: { name: "心识锁定", stacks: "chain>=2?6:3", max: "chain>=2?25:15", dur: 30 },
-        set: { wanwu: "=target.心识锁定", jue: "chain>=6?target.心识锁定:res.jue", z01Boost: true },
-        why: "C2 —— 天心空明强化后弦剑附加 3 层（2 链 6 层、上限 25）；C3/C6 在施放弦剑期间按锁定层数取层；弦剑→下一次天钧 +100%",
-      },
-      {
-        // C3【万物和鸣】：每层使 z11 倍率 +3%，施放后移除
-        on: "hit", phase: "before", when: { skill: "z11" }, chainMin: 3,
-        use: { wanwu: "mult:0.03*min(25,res.wanwu)" }, clear: ["wanwu"],
-        why: "mingzuo C3 —— 施放重击·弦剑期间按锁定层数获得，每层使天钧荡煞倍率提升 3%，施放后移除",
-      },
-      {
-        // 心识锁定：目标每层使指定技能加深 2%，前 7 层每层额外 +5%
-        on: "hit", phase: "before",
-        when: { skills: ["z01", "a11", "a12", "a13", "a14", "s11", "z11", "r1"] },
-        add: { deep: "0.02*target.心识锁定 + 0.05*min(7,target.心识锁定)" },
-        why: "mingzuo C1/C6 —— 每层心识锁定使清宵造成的伤害加深 2%，前 7 层每层额外 5%",
-      },
-      {
-        // 天钧荡煞解锁前：昙体普攻 / 闪避反击倍率 +100%
-        on: "hit", when: { skills: ["a11", "a12", "a13", "a14", "s11"] }, if: { flagAbsent: "tianUsed" },
-        add: { mult: 1.0 },
-        why: "技能 desc —— 施放天钧荡煞（z11）前，昙体仙身普攻/闪避反击倍率提升 100%",
-      },
-      {
-        // 弦剑 → 下一次天钧荡煞 +100%
-        on: "hit", when: { skill: "z11" }, if: { flag: "z01Boost" },
-        add: { mult: 1.0 }, set: { z01Boost: false },
+        on: "hit", phase: "pre", when: { skill: "z01" }, set: { z01Boost: true },
         why: "技能 desc —— 施放重击·弦剑后，下一次天钧荡煞伤害倍率提升 100%",
       },
       {
-        // z11 结算后：天钧解锁、清空弦剑强化与心剑意
-        on: "hit", phase: "post", when: { skill: "z11" },
+        on: "hit", phase: "pre", when: { skill: "z11" },
         set: { tianUsed: true, z01Boost: false, tianxin: false }, clear: ["xinjian"],
-        why: "技能 desc —— 施放天钧荡煞后解锁常态天钧、天心空明结束；心剑意由轴行「前置/满足」填入后消耗",
+        why: "技能 desc —— 施放天钧荡煞后解锁常态天钧、天心空明结束；心剑意用完清空",
+      },
+      // ---------- 阶段 before：命中内乘区修正（对应旧代码 hit() 3177-3232）----------
+      {
+        on: "hit", phase: "before",
+        when: { skills: ["z01", "a11", "a12", "a13", "a14", "s11", "z11", "r1"] },
+        if: "target.心识锁定 > 0",
+        add: { deep: "0.02*target.心识锁定 + 0.05*min(7,target.心识锁定)" },
+        why: "mingzuo C1/C6 —— 每层【心识锁定】使清宵造成的伤害加深 2%，前 7 层每层额外 5%",
+      },
+      {
+        on: "hit", phase: "before", when: { skill: "z11" }, chainMin: 3,
+        if: "res.wanwu > 0",
+        add: { mult: "0.03*min(25,res.wanwu)" },
+        why: "mingzuo C3【万物和鸣】—— 施放弦剑期间按锁定层数获得，每层使天钧荡煞倍率提升 3%（上限 25 层）",
+      },
+      {
+        on: "hit", phase: "before", when: { skills: ["a11", "a12", "a13", "a14", "s11"] },
+        if: "!res.tianUsed",
+        add: { mult: "1.0" },
+        why: "技能 desc —— 施放天钧荡煞前，昙体仙身普攻/闪避反击伤害倍率提升 100%",
+      },
+      {
+        on: "hit", phase: "before", when: { skill: "z11" },
+        if: "res.z01Boost",
+        add: { mult: "1.0" },
+        why: "技能 desc —— 施放重击·弦剑后，下一次天钧荡煞伤害倍率提升 100%",
+      },
+      // ---------- 阶段 after：命中后状态推进（对应旧代码 4731-4759）----------
+      {
+        // 【天心空明】强化：弦剑给目标挂心识锁定（默认 3 层；2 链强化为 6 层，上限 15 / 2 链 25）
+        on: "hit", phase: "after", when: { skill: "z01" },
+        target: { name: "心识锁定", add: "chain >= 2 ? 6 : 3", max: "chain >= 2 ? 25 : 15", dur: 30 },
+        why: "mingzuo C2 —— 天心空明：施放重击·弦剑后目标附加心识锁定 3 层；2 链强化为 6 层、上限 15→25",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "z01" }, chainMin: 3,
+        set: { wanwu: "min(25,target.心识锁定)" },
+        why: "mingzuo C3 —— 【万物和鸣】层数 = 施放弦剑期间目标心识锁定层数（上限 25）",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "z01" }, chainMin: 6,
+        set: { jue: "min(25,target.心识锁定)" },
+        why: "mingzuo C6 —— 施放弦剑期间按心识锁定层数获得同等层数【清邪剑诀】（上限 25）",
+      },
+      {
+        // 1 链【巨阙灭迹】：普攻·弦剑 / 空中攻击·弦剑 / 普攻·昙体仙身 造成伤害后，
+        //   若持有【清邪剑诀】，移除全部层数并追加一次巨阙灭迹（a9：400% 气动、普攻伤害），每秒至多 1 次；
+        //   每移除 1 层使目标受巨阙灭迹伤害 +4%/2s；6 链再按心识锁定层数加深。
+        on: "hit", phase: "after",
+        when: { skills: ["a01", "a02", "a03", "a04", "空1", "空2", "空3", "空4", "a11", "a12", "a13", "a14"] },
+        chainMin: 1, gate: { res: "jue", min: 1 }, icd: 1,
+        take: { jue: "all" },
+        append: { skill: "a9", times: 1 },
+        emit: [
+          {
+            id: "qing_c1_vuln_dyn", zone: "vuln", value: "0.04*removed", onlySkills: ["a9"],
+            name: "清宵1链·巨阙灭迹+4%×{removed}层",
+            why: "mingzuo C1 —— 每移除 1 层使目标受到巨阙灭迹的伤害提升 4%，持续 2s（只作用于这一击）",
+          },
+          {
+            id: "qing_c6_vuln2_dyn", zone: "vuln",
+            value: "0.02*target.心识锁定 + 0.05*min(7,target.心识锁定)", onlySkills: ["a9"],
+            if: "chain >= 6 && target.心识锁定 > 0",
+            name: "清宵6链·巨阙灭迹按心识锁定{target.心识锁定}层加深",
+            why: "mingzuo C6 —— 巨阙灭迹按心识锁定层数加深：每层 2%，前 7 层每层额外 5%",
+          },
+        ],
+        log: { key: "qingJue", fields: { removed: "removed", lock: "target.心识锁定", left: "res.jue" } },
+        why: "mingzuo C1 —— 造成伤害后移除全部【清邪剑诀】并追加巨阙灭迹，每秒至多 1 次",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "z11" }, set: { wanwu: 0 },
+        why: "mingzuo C3 —— 施放天钧荡煞后移除全部【万物和鸣】",
+      },
+      // ---------- 阶段 harm：队伍每次附加【集谐·干涉】→ 目标 +1 层（3 链 +2 层，上限 15 / 2 链 25）----------
+      {
+        on: "harm", whenDetail: "集谐·干涉",
+        target: { name: "心识锁定", add: "chain >= 3 ? 2 : 1", max: "chain >= 2 ? 25 : 15", dur: 30 },
+        why: "mingzuo C2/C3 —— 队伍附加集谐·干涉时目标 +1 层心识锁定；3 链【凝识】升为 +2 层",
+      },
+      // ---------- 轴行「前置/满足」：z11 顶满心剑意（对应旧代码 4027 行）----------
+      {
+        on: "manual", when: { skill: "z11" }, set: { xinjian: "pre > 0 ? pre : 100" },
+        why: "旧实现：轴行「前置」填点数、或勾「满足」时把心剑意顶满（原文未给每次获得量，只能手动）",
       },
     ],
   },
 
   // ============================================================
-  //  炽霞（appfeng 1202）—— B0 的「最老角色」样板：无状态机，声明为空并写明理由
+  //  炽霞（appfeng 1202）—— B0 的「最老角色」样板
+  //  结论：她**没有状态机，也没有引擎分支**（全文 68 处角色名比较里没有她）。
+  //   6 条共鸣链全部落在 `data\增益-BUFFS.js` 的静态条目上 → 声明为空 res/rules 是**正确结果**，
+  //   不是「没做」。这里用 chainRefs 把「链 → 条目」的落点写成契约：C179 / schema-check S2 会逐条
+  //   校验条目仍存在、岗位（chr/chain/zone/value/needFlag）与声明一致（改了数据没同步声明 = 直接挂）。
   // ============================================================
   "炽霞": {
     appfengId: 1202,
-    status: "draft-未接线（确认无状态机）",
+    status: "live（v362；无状态机 → 纯声明 + 静态 BUFFS，legacy 开关对她零影响）",
     res: {},
     rules: [],
-    note: "1.0 角色，链条目 C1/C3/C5/C6 中 C3/C5 为 needFlag 手动门；无资源/形态状态机，声明为空是**正确结果**而不是没做。逐条精确度见 机制交流/27-覆盖矩阵.md。",
+    chainRefs: [
+      { chain: 1, buff: "chx_c1_crit", zone: "crit", value: 1.00, needFlag: false, why: "C1 —— 施放【轰轰】时必定暴击（e21）" },
+      { chain: 2, buff: "st_chx_c2", zone: "utility", needFlag: true, why: "C2 —— 【热压弹】回能（原文未给具体数值 → utility + 手动门）" },
+      { chain: 3, buff: "chx_c3_dmg", zone: "dmg", value: 0.40, needFlag: true, why: "C3 —— 目标生命低于 50% 时伤害 +40%（手动勾「满足」）" },
+      { chain: 4, buff: "st_chx_c4", zone: "utility", needFlag: true, why: "C4 —— 【热压弹】相关功能性（原文未给数值 → utility + 手动门）" },
+      { chain: 5, buff: "chx_c5_atk", zone: "atk", value: 0.30, needFlag: true, why: "C5 —— 【加麻加辣】满层攻击 +30%（手动勾「满足」）" },
+      { chain: 6, buff: "ch__6_skill_73", zone: "skill", value: 0.25, needFlag: false, why: "C6 —— 施放【轰轰】后 15s 全队普攻伤害 +25%" },
+    ],
+    note: "1.0 角色，无资源/形态状态机；链条目 C3/C5 是 needFlag 手动门。声明为空 + chainRefs 契约 = 全量覆盖。",
   },
 };

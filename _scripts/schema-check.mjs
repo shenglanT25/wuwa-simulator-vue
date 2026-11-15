@@ -141,6 +141,18 @@ for (const chr of Object.keys(STATES)) {
     if (!isNum(r.max) || r.max <= 0) hard("S2", `DATA_STATES.${chr}.res.${rid} 缺 max 或 max<=0`);
     if (r.chainMin !== undefined && !(r.chainMin >= 0 && r.chainMin <= 6)) hard("S2", `DATA_STATES.${chr}.res.${rid} chainMin 越界`);
   }
+  // v362：chainRefs = 「链条目全落在静态 BUFFS 上」的角色（如炽霞）的契约，条目必须存在且岗位一致。
+  //   改数据没同步声明 → 这里直接挂（与引擎侧 Mech.audit() / C179 同一套判据）。
+  for (const ref of (st.chainRefs || [])) {
+    const b = BUFFS.find(x => x.id === ref.buff);
+    const tag = `DATA_STATES.${chr}.chainRefs(C${ref.chain} → ${ref.buff})`;
+    if (!b) { hard("S2", `${tag} 指向不存在的条目`); continue; }
+    if (b.chr !== chr) hard("S2", `${tag} 条目的 chr=${b.chr}`);
+    if (Number(b.chain) !== Number(ref.chain)) hard("S2", `${tag} 条目 chain=${b.chain}`);
+    if (ref.zone && b.zone !== ref.zone) hard("S2", `${tag} 条目 zone=${b.zone}（声明 ${ref.zone}）`);
+    if (ref.value != null && Math.abs(Number(b.value) - Number(ref.value)) > 1e-12) hard("S2", `${tag} 条目 value=${b.value}（声明 ${ref.value}）`);
+    if (!!b.needFlag !== !!ref.needFlag) hard("S2", `${tag} 条目 needFlag=${!!b.needFlag}（声明 ${!!ref.needFlag}）`);
+  }
   for (const [i, rule] of (st.rules || []).entries()) {
     if (rule.phase && !PHASES.includes(rule.phase)) hard("S2", `DATA_STATES.${chr}.rules[${i}] phase="${rule.phase}" 非法`);
     for (const s of (rule.append ? [rule.append.skill] : [])) {

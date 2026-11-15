@@ -11,8 +11,8 @@
 //    接线方式见 机制交流/25-全角色收口计划.md §2.1（B0 下半 / B12）。
 window.DATA_MANIFEST = {
   schemaVer: 1,
-  build: "v358",
-  updated: "2026-11-08",
+  build: "v362",
+  updated: "2026-11-15",
   workspace: "C:\\002START\\鸣朝伤害模拟器2",
   // status: live = 引擎已 <script> 载入；draft = 已建但未接线（改它不影响计算）
   files: [
@@ -24,8 +24,8 @@ window.DATA_MANIFEST = {
     { file: "声骸-首位.js", vars: ["DATA_ECHO_4C", "DATA_ECHO_4C_DB", "DATA_ECHO_3C_DB", "DATA_SET_4C", "DATA_SET_3C"], layer: "echo", status: "live", note: "首位声骸（4C/3C）" },
     { file: "枚举-声骸.js", vars: ["DATA_ECHO_MAIN", "DATA_ECHO_SUB", "DATA_SUB_TIERS", "DATA_SUB_ATK_FLAT", "DATA_SUB_DEFAULT_TIER", "DATA_SUB_FIX_ATK", "DATA_ECHO_FIX_ATK", "DATA_CFG_COLS", "DATA_ROLE_LABEL", "DATA_CHAR_TAG"], layer: "enum", status: "live", note: "主副词条池与档位" },
     { file: "枚举-效应.js", vars: ["DATA_EFFECTS"], layer: "enum", status: "live", note: "8 个异常效应的属性/套装/武器映射（机制本体 EFFECT_MECH 仍硬编码在 HTML，待搬入）" },
-    { file: "机制-状态.js", vars: ["DATA_STATES"], layer: "mech", status: "draft", note: "声明式角色状态机（B0 建立，未接线）" },
-    { file: "机制-修正.js", vars: ["DATA_MODS"], layer: "mech", status: "draft", note: "条件乘区修正声明，目标是把 Engine.Damage.hit 里的内联角色分支搬走（未接线）" },
+    { file: "机制-状态.js", vars: ["DATA_STATES"], layer: "mech", status: "live", note: "声明式角色状态机（v362 接线：FEATURES.legacyRoleBranches=false 的角色由 window.Mech 解释执行）" },
+    { file: "机制-修正.js", vars: ["DATA_MODS"], layer: "mech", status: "live", note: "条件乘区修正声明（v362 接线；把 Engine.Damage.hit 里的内联角色分支搬走，同样只对 legacy 已关的角色生效）" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
   ],
   // 角色在各文件里的定位锚点（认领粒度 = 一个角色的一个块，避免多会话改整文件）

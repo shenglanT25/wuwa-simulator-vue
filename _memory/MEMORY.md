@@ -2052,6 +2052,60 @@ C177 定性抽样 15 条）；`audit-duplicates` ⑥=0、⑦ 仅 `qs_c6_heavy`�
 - `qing_4c_trig`（清宵 4C 天傀劫煞 气动+10%）与 `ECHO_4C['qing'].first.elem=0.10`（echoBonus 已加）**疑似双算**，待核。
 - 千咲 C2 原文含「造成伤害无视目标10%**湮灭**伤害抗性」，数据里**没有**这条（只有全属性+50%）→ 缺口。
 
+### 一.do 2026-11-15 · v362 B0 下半：`FEATURES.legacyRoleBranches` 接线 + 清宵/炽霞 声明化（**基线一位没动**）
+
+```
+errN = 0 ｜ 60 角色 ｜ 1343 技能 ｜ 静态 BUFFS 445 条
+★ 基线：今折守 1,205,425 ｜ 赞菲光 2,334,779（v361 定的，**本轮未变**——声明化只换实现方式）
+测试 183 项全绿（v362 新增 C178~C181）｜ schema-check H=0 / W=67 ｜ audit-duplicates ⑦ 仅 qs_c6_heavy
+```
+
+**1. 开关（这是本轮最重要的东西：出事能一键回旧）**
+- `window.FEATURES.legacyRoleBranches`：**缺省 / 未声明 = `true` = 旧内联分支继续跑**；`false` = 该角色改由
+  `data\机制-状态.js`（`DATA_STATES`）+ 解释器 `window.Mech` 驱动。当前显式写成 `false` 的只有 **清宵、炽霞**，其余 58 人一律缺省 true。
+- 回退：把该角色改回 `true`（或在控制台 `FEATURES.legacyRoleBranches["清宵"]=true; recalc();`）——旧代码一段没删，只是被 `legacyOn()` 卡口跳过。
+- **失败安全**：声明文件没载入 / 该角色没声明时 `legacyOn()` 自动返回 true（回旧路径），不会静默少算（C181 守）。
+
+**2. 清宵：逐位等价（不是"看起来一样"）**
+`_scripts\migrate-fingerprint.mjs` 同轴同 seed 跑 legacy on/off 两遍，比对 `hits[]` 的 sid/dmg/mult/types/castTypes/buffs：
+
+| 链 | 命中行 | 差异 | 累计（on = off） | 指纹 |
+|---|---:|---:|---|---|
+| 0 | 27 | **0** | 1,908,871.241709 | a3c1bd7b = a3c1bd7b |
+| 1 | 28 | **0** | 2,320,549.902259 | 78aa6846 = 78aa6846 |
+| 2 | 28 | **0** | 2,577,320.793917 | 8eef1741 = 8eef1741 |
+| 3 | 28 | **0** | 2,867,628.533899 | d5972279 = d5972279 |
+| 6 | 29 | **0** | 4,496,482.147543 | 24d7014a = 24d7014a |
+
+合计清宵 140 行、炽霞 85 行 = **225 行命中，差异 0 行**（阈值 `|Δ|<1e-9`）。追加的 a9 行连 buff 名都逐字相同
+（`清宵1链·巨阙灭迹+4%×25层`、`清宵6链·巨阙灭迹按心识锁定6层加深`）。
+**反向自证**：把清宵的 `rules` 清空 → 同一轴 478,188 → 148,003（巨阙灭迹消失、天钧加成归零）= 数字确实是声明在算。
+
+**3. 炽霞：纯声明路径**
+她没有状态机、也没有引擎分支（`hit()` 里 0 处「炽霞」），6 条链全落在静态 `增益-BUFFS.js`（C3/C5 是 `needFlag` 手动门）。
+声明写成 `res:{}` / `rules:[]`（**空是正确结果**）+ `chainRefs` 6 条契约，由 `schema-check` S2 与 C179 逐条校验
+chr/chain/zone/value/needFlag —— 这样"她本来就不用引擎分支"才可证明，不是嘴上说。
+
+**4. 解释器（`window.Mech`，9 原语 / 5 类事件阶段）**
+`initTeam`（建状态）→ `manual`（轴行前置/满足）→ `pre`（命中前快照+资源结算）→ `hitAdds`（命中内 `add/use`，
+在 `Engine.Damage.hit` 里调用）→ `post`（命中后 `target/take/append/emit/log`）→ `harm`（处决/震谐/集谐）。
+新增两个原语：`target:{name,add,max,dur}`（目标状态）与 `on:"manual"`；`emit` 只作用于 `append` 出来的那一击。
+两条硬约定：**`add` 里的 `res.*` 读「本次命中开始时的快照」、`target.*` 读实时值**；`_hitOpts` 是整条模拟共享的，
+**必须校验 `token.cn === chrCN(chr)`**（否则协同攻击/变奏额外命中会拿清宵的声明去算别人）。
+
+**5. 样板发现的问题（B1~B12 按这个改，完整清单见 `机制交流\26-声明化迁移台账.md` §5）**
+schema 缺 `target`/`on:"manual"`/`emit.if`/`emit.name` 插值/`log:{key,fields}`/`icd` 用规则级状态；
+`use`（每点×存量）与「按层数」方向相反，一律改用 `add`；`schema-check` 的 `PHASES` 里没有 `hit`（统一叫 `before`/`after`）；
+`schema-check.ZONES` 比引擎宽 3 个（`effCap`/`fixLife`/`fixDef`）；`机制-修正.js` 里原先那条清宵心识锁定加深与状态声明重复，**已删**（MODS 7→6 条）；
+`回归探针.mjs` 的 `dataFiles` 是手写清单，不同步就整批静默失效（B12 改成按 `_manifest.js` 自动载入）。
+
+**6. 备份 / 测试**
+`_backup/v362-pre-mech-b0.html`（改前）、`_backup/v362-mech-b0.html` + `LATEST.html`（改后）、`_backup/test-engine.v362-pre.mjs`；
+`_backup/data历史\机制-状态.js.bak-v362-pre` / `机制-修正.js.bak-v362-pre`。连跑两次 183 项全绿、两条基线一致。
+
+**7. 本轮**未做**（按范围约束）**：另外 58 个角色仍走旧内联分支（B1~B12 逐批翻）；旧代码一段没删（B12 统一删，
+`grep chrCN(...)===` 才会从 68 降到 ≤5）；HTML 的「源数据写回」`DATA_FILES` 还没加两个新数据文件。
+
 
 ```
 仓库：C:\002START\鸣朝伤害模拟器2\.git   分支 main ｜ 初始提交 596bda4（v357 状态，482 文件，3.36 MiB）

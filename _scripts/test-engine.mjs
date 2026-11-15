@@ -3350,23 +3350,27 @@ export async function runAll() {
   add("C169", "清宵1链巨阙灭迹自动触发", c169, n169);
 
   // C170 清宵3链·万物和鸣：每层使 z11 倍率 +3%（层数取自施放弦剑时目标的心识锁定）
+  //   v362（B0 声明化）：旧版直接调 hit(…,{qingWanwu:5}) 读旧内联参数；清宵翻成声明式后
+  //   层数存在 Mech 状态里（不再有 opts.qingWanwu），所以改成**端到端**比层：
+  //   弦剑 1 次 → 锁定 6 层 → +18%、弦剑 2 次 → 12 层 → +36%，比值必须正好 (2+0.36)/(2+0.18)。
   let c170 = false, n170 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('qing');
       var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain; cfg.chain=3;
-      var m0=Engine.Damage.hit('qing','z11',[],1000,null,1,0,{}).mult;
-      var m5=Engine.Damage.hit('qing','z11',[],1000,null,1,0,{qingWanwu:5}).mult;
-      // 施放弦剑后：心识锁定 3 层 → 万物和鸣 3 层；直接打 z11 则没有
-      var withZ01=runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
-                                 {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
-      var alone=runSimulation([{t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
       function pick(r){var h=r.hits.filter(function(x){return x.sid==='z11';});return h.length?h[0].mult:0;}
+      var a=runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      var b=runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                           {t:3,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      var c=runSimulation([{t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
       cfg.chain=old;
-      return JSON.stringify({m0:m0,m5:m5,r:m5/m0,z1:pick(withZ01),z0:pick(alone)});
+      return JSON.stringify({ma:pick(a),mb:pick(b),mc:pick(c),want:(2+0.36)/(2+0.18)});
     })()`));
-    c170 = Math.abs(o.r - 1.15) < 0.02 && o.z1 > o.z0;
-    n170 = "z11 倍率 5层/0层 ×" + o.r.toFixed(3) + "（期望 1.15）｜ 弦剑后 " + o.z1.toFixed(1) + " vs 直接 " + o.z0.toFixed(1);
+    c170 = Math.abs(o.mb / o.ma - o.want) < 1e-9 && o.ma > o.mc * 2;
+    n170 = "z11 倍率 弦剑1次/2次 " + o.ma.toFixed(1) + "/" + o.mb.toFixed(1)
+      + "（×" + (o.mb / o.ma).toFixed(5) + "，期望 " + o.want.toFixed(5) + "）｜ 不打弦剑 " + o.mc.toFixed(1);
   } catch (e) { n170 = String(e.message); }
   add("C170", "清宵3链万物和鸣按层数", c170, n170);
 
@@ -3541,6 +3545,181 @@ export async function runAll() {
     n177 = Object.keys(o.got).length + " 条抽样" + (o.bad.length ? " 错 " + o.bad.join("，") : " 全部与原文一致");
   } catch (e) { n177 = String(e.message); }
   add("C177", "属性定性抽样（15 条）", c177, n177);
+
+  // ============================================================
+  //  B0 · v362：声明式机制（FEATURES.legacyRoleBranches + window.Mech）
+  //  ------------------------------------------------------------------
+  //  C178 清宵：legacy on / off 逐位等价（同轴同链，sid/dmg/mult/types/castTypes/buffIds 全等）
+  //  C179 炽霞：无状态机 → 声明的 chainRefs 与静态 BUFFS 逐条对得上，且 legacy on/off 等价
+  //  C180 FEATURES 开关：默认 true（缺省=旧路径）、显式 false 才走声明、能一键回退
+  //  C181 反向自证：legacy 关 + 声明清空 → 数字必须变（证明是声明在驱动，不是谁都没算）
+  // ============================================================
+
+  // C178 清宵声明式逐位等价
+  let c178 = false, n178 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain;
+      var axis=[{t:1,chr:'qing',skill:'变1',mult:null,times:1,res:0,note:''},
+                {t:2,chr:'qing',skill:'e01',mult:null,times:1,res:0,note:''},
+                {t:3,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                {t:4,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''},
+                {t:5,chr:'qing',skill:'a11',mult:null,times:1,res:0,note:''},
+                {t:6,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''},
+                {t:7,chr:'qing',skill:'s11',mult:null,times:1,res:0,note:''},
+                {t:8,chr:'qing',skill:'r1',mult:null,times:1,res:0,note:''},
+                {t:9,chr:'qing',skill:'谐1',mult:null,times:1,res:0,note:''},
+                {t:10,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                {t:11,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}];
+      function snap(legacy){
+        FEATURES.legacyRoleBranches['清宵']=legacy;
+        var r=runSimulation(axis,null);
+        return {cum:r.cum, hits:r.hits.map(function(h){
+          return {t:h.t,sid:h.sid,dmg:h.dmg,mult:h.mult,
+            types:((h.detail&&h.detail.types)||[]).join('/'),
+            castTypes:((h.detail&&h.detail.castTypes)||[]).join('/'),
+            buffs:(h.buffIds||[]).slice().sort().join('/')};
+        })};
+      }
+      var out={chains:{}, rows:0, diff:0};
+      [0,1,2,3,6].forEach(function(ch){
+        cfg.chain=ch;
+        var A=snap(true), B=snap(false);
+        var bad=0, why='';
+        if(A.hits.length!==B.hits.length){ bad++; why='行数 '+A.hits.length+'/'+B.hits.length; }
+        for(var i=0;i<Math.min(A.hits.length,B.hits.length);i++){
+          var a=A.hits[i], b=B.hits[i], d=[];
+          if(a.sid!==b.sid) d.push('sid');
+          if(Math.abs(a.dmg-b.dmg)>=1e-9) d.push('dmg Δ'+(b.dmg-a.dmg));
+          if(Math.abs(a.mult-b.mult)>=1e-9) d.push('mult');
+          if(a.types!==b.types) d.push('types');
+          if(a.castTypes!==b.castTypes) d.push('castTypes');
+          if(a.buffs!==b.buffs) d.push('buffs');
+          if(d.length){ bad++; if(!why) why='第'+(i+1)+'行 '+a.sid+'：'+d.join('，'); }
+        }
+        if(Math.abs(A.cum-B.cum)>=1e-9){ bad++; if(!why) why='累计 Δ'+(B.cum-A.cum); }
+        out.rows += Math.min(A.hits.length,B.hits.length);
+        out.diff += bad;
+        out.chains[ch] = {rows:A.hits.length, diff:bad, why:why, cum:Math.round(A.cum)};
+      });
+      cfg.chain=old;
+      FEATURES.legacyRoleBranches['清宵']=false;   // 还原成正式配置
+      return JSON.stringify(out);
+    })()`));
+    c178 = o.diff === 0;
+    const parts = Object.keys(o.chains).map((ch) => "C" + ch + " " + o.chains[ch].rows + "行/" + o.chains[ch].diff + "差");
+    n178 = "5 条链共 " + o.rows + " 行命中，差异 " + o.diff + " 行 ｜ " + parts.join("，")
+      + (o.diff ? " ｜ 首个差异：" + Object.keys(o.chains).map((k) => o.chains[k].why).filter(Boolean)[0] : "");
+  } catch (e) { n178 = String(e.message); }
+  add("C178", "清宵声明式逐位等价", c178, n178);
+
+  // C179 炽霞：无状态机 → 纯声明；chainRefs 契约 + legacy on/off 等价
+  let c179 = false, n179 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('炽霞');
+      var bad = (window.Mech && Mech.audit) ? Mech.audit() : ['Mech.audit 不存在'];
+      var cfg=ECHO_CONFIG['炽霞']=ECHO_CONFIG['炽霞']||{}; var old=cfg.chain;
+      var axis=[{t:1,chr:'炽霞',skill:'变1',mult:null,times:1,res:0,note:''},
+                {t:2,chr:'炽霞',skill:'a1',mult:null,times:1,res:0,note:''},
+                {t:3,chr:'炽霞',skill:'a4',mult:null,times:1,res:0,note:''},
+                {t:4,chr:'炽霞',skill:'e01',mult:null,times:1,res:0,note:''},
+                {t:5,chr:'炽霞',skill:'e11',mult:null,times:1,res:0,note:''},
+                {t:6,chr:'炽霞',skill:'e21',mult:null,times:1,res:0,note:''},
+                {t:7,chr:'炽霞',skill:'r1',mult:null,times:1,res:0,note:''}];
+      function snap(legacy){
+        FEATURES.legacyRoleBranches['炽霞']=legacy;
+        var r=runSimulation(axis,null);
+        return {cum:r.cum, hits:r.hits.map(function(h){return h.sid+'|'+h.dmg+'|'+h.mult+'|'+((h.buffIds||[]).slice().sort().join('/'));})};
+      }
+      var out={audit:bad.length, auditWhy:bad.slice(0,3).join('；'), chains:{}};
+      [0,1,3,6].forEach(function(ch){
+        cfg.chain=ch;
+        var A=snap(true), B=snap(false);
+        var same = A.hits.length===B.hits.length && Math.abs(A.cum-B.cum)<1e-9
+          && A.hits.every(function(x,i){return x===B.hits[i];});
+        out.chains[ch]={same:same, rows:A.hits.length, cum:Math.round(A.cum)};
+      });
+      cfg.chain=old;
+      FEATURES.legacyRoleBranches['炽霞']=false;
+      var st=DATA_STATES['炽霞']||{};
+      out.refs=(st.chainRefs||[]).length;
+      out.rules=(st.rules||[]).length;
+      out.res=Object.keys(st.res||{}).length;
+      out.hasEngineBranch = /炽霞/.test((function(){var n=0,s='';try{s=Engine.Damage.hit.toString();}catch(e){}return s;})());
+      return JSON.stringify(out);
+    })()`));
+    const allSame = Object.keys(o.chains).every((ch) => o.chains[ch].same);
+    c179 = o.audit === 0 && allSame && o.refs === 6 && o.rules === 0 && o.res === 0 && o.hasEngineBranch === false;
+    n179 = "chainRefs 契约 " + o.refs + " 条校验" + (o.audit ? " 失败：" + o.auditWhy : " 全对")
+      + " ｜ 状态机 res " + o.res + " 条 / rules " + o.rules + " 条（应 0 = 无引擎分支）"
+      + " ｜ hit() 里出现「炽霞」：" + o.hasEngineBranch
+      + " ｜ legacy on/off：" + Object.keys(o.chains).map((ch) => "C" + ch + (o.chains[ch].same ? "同" : "异")).join("/");
+  } catch (e) { n179 = String(e.message); }
+  add("C179", "炽霞纯声明路径（无状态机）", c179, n179);
+
+  // C180 FEATURES.legacyRoleBranches 开关语义 + 一键回退
+  let c180 = false, n180 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain; cfg.chain=3;
+      var axis=[{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''},
+                {t:3,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}];
+      function cum(){ var r=runSimulation(axis,null); return {cum:r.cum, rows:r.hits.length}; }
+      FEATURES.legacyRoleBranches['清宵']=false; var off=cum();
+      FEATURES.legacyRoleBranches['清宵']=true;  var on=cum();
+      var legacyFlagOnTrue = legacyOn('qing') === true;
+      delete FEATURES.legacyRoleBranches['清宵'];   // 未声明 → 默认 true（旧路径）
+      var dflt = cum();
+      var dfltFlag = legacyOn('qing') === true && legacyOn('清宵') === true;
+      FEATURES.legacyRoleBranches['清宵']=false;    // 还原正式配置
+      cfg.chain=old;
+      return JSON.stringify({on:on, off:off, dflt:dflt, legacyFlagOnTrue:legacyFlagOnTrue, dfltFlag:dfltFlag,
+        keys:Object.keys(FEATURES.legacyRoleBranches)});
+    })()`));
+    c180 = Math.abs(o.on.cum - o.off.cum) < 1e-9 && Math.abs(o.dflt.cum - o.on.cum) < 1e-9
+      && o.legacyFlagOnTrue && o.dfltFlag;
+    n180 = "声明式 " + Math.round(o.off.cum) + "（" + o.off.rows + " 行）= 旧路径 " + Math.round(o.on.cum)
+      + "（" + o.on.rows + " 行）= 未声明默认 " + Math.round(o.dflt.cum)
+      + " ｜ legacyOn 语义：" + o.dfltFlag + " ｜ 当前开关 " + JSON.stringify(o.keys);
+  } catch (e) { n180 = String(e.message); }
+  add("C180", "FEATURES 开关与一键回退", c180, n180);
+
+  // C181 反向自证：把声明清空后数字必须变（否则说明「谁都没算」也能过等价测试）
+  //   + 失败安全：整条声明删掉时 legacyOn 必须回退旧内联分支（数字回到旧路径，不许静默少算）
+  let c181 = false, n181 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('qing');
+      var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain; cfg.chain=3;
+      var axis=[{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''},
+                {t:3,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}];
+      var bak=DATA_STATES['清宵'];
+      FEATURES.legacyRoleBranches['清宵']=false;
+      var full=runSimulation(axis,null);
+      var bakRules=bak.rules;
+      bak.rules=[];                          // 声明还在、规则清空 → 解释器什么也不做
+      var noRules=runSimulation(axis,null);
+      bak.rules=bakRules;
+      delete DATA_STATES['清宵'];            // 整条声明删掉 → 失败安全应回退旧内联分支
+      var noDecl=runSimulation(axis,null);
+      DATA_STATES['清宵']=bak;
+      FEATURES.legacyRoleBranches['清宵']=false;
+      cfg.chain=old;
+      return JSON.stringify({fullCum:full.cum, noRulesCum:noRules.cum, noDeclCum:noDecl.cum,
+        fullRows:full.hits.map(function(h){return h.sid;}).join(','),
+        noRulesRows:noRules.hits.map(function(h){return h.sid;}).join(',')});
+    })()`));
+    c181 = o.noRulesCum < o.fullCum * 0.6 && o.fullRows.indexOf("a9") >= 0 && o.noRulesRows.indexOf("a9") < 0
+      && Math.abs(o.noDeclCum - o.fullCum) < 1e-9;
+    n181 = "声明完整 " + Math.round(o.fullCum) + "（" + o.fullRows + "）→ 规则清空 " + Math.round(o.noRulesCum)
+      + "（" + o.noRulesRows + "）｜整条声明删掉→回退旧路径 " + Math.round(o.noDeclCum);
+  } catch (e) { n181 = String(e.message); }
+  add("C181", "反向自证：声明在驱动数字", c181, n181);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

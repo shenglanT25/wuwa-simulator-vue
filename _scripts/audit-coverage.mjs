@@ -170,7 +170,7 @@ for (const chr of CHAR_NAMES) {
     fn: sk.filter(s => s.heal || s.shield || s.utility).length,
     chain: b.chain, utility: b.utility, all: b.all,
     needFlag: b.needFlag, dur999: b.dur999, fixed: b.fixed,
-    engBranch, states: (STATES[chr] || []), declStates: st ? Object.keys(st.res || {}).length : 0, mods,
+    engBranch, states: (STATES[chr] || []), declared: !!st, declStates: st ? Object.keys(st.res || {}).length : 0, mods,
     chains,
     missingChain: chains.filter(x => x === "缺").length,
     sig: SIGNATURE_W.has(chr) ? "专" : "通",
@@ -207,7 +207,7 @@ push(`| dur>=999 常驻 | ${num("dur999")} |`);
 push(`| 引擎内联角色分支的角色数 | ${engineChars.length}（共 ${ENGINE_COUNT} 处 chrCN(...)===） |`);
 push(`| 引擎动态注入 buff | buffMap.set ${dynBuffSets} ｜ nowActive.push ${dynPush} ｜ _hitOpts 赋值 ${hitOptsAssign} |`);
 push(`| 状态机（引擎） | ${Object.keys(STATES).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
-push(`| 状态机（已声明 DATA_STATES） | ${rows.filter(r => r.declStates).length} 角色 ｜ DATA_MODS ${MODS_DATA.length} 条 |`);
+push(`| 状态机（已声明 DATA_STATES） | ${rows.filter(r => r.declared).length} 角色已声明（其中 ${rows.filter(r => r.declStates).length} 个有资源/规则，其余为「声明为空=确认无状态机」）｜ DATA_MODS ${MODS_DATA.length} 条 |`);
 push(`| 原文（mingzuo）可核 | ${rows.filter(r => r.mz >= 6).length}/${rows.length} 角色 |`);
 push(`| 分级分布 | A ${rows.filter(r => r.grade === "A").length} ｜ B ${rows.filter(r => r.grade === "B").length} ｜ C ${rows.filter(r => r.grade === "C").length} ｜ D ${rows.filter(r => r.grade === "D").length} |`);
 push(`| 角色工作量合计 | ≈ ${sumHours} 人时（不含工具与批验收） |`, "");
@@ -218,7 +218,7 @@ push(`## 1. 主矩阵`, "");
 push(`| 角色 | 技能 | 链技 | 资源技 | 效应技 | 功能技 | 链条目 | utility | needFlag | dur999 | C1..C6 | 引擎分支 | 已声明 | 专武 | 原文 | 分级 | 已知缺口 |`);
 push(`|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|---|`);
 for (const r of rows) {
-  push(`| ${r.chr} | ${r.skills} | ${r.chainSkills} | ${r.res} | ${r.eff} | ${r.fn} | ${r.chain} | ${r.utility} | ${r.needFlag} | ${r.dur999} | ${r.chains.join("")} | ${r.engBranch ? "Y" : ""} | ${r.declStates ? r.declStates + "资源" + (r.mods ? "+" + r.mods + "修正" : "") : ""} | ${r.sig} | ${r.mz >= 6 ? "6" : r.mz || "—"} | **${r.grade}** | ${r.gap || ""} |`);
+  push(`| ${r.chr} | ${r.skills} | ${r.chainSkills} | ${r.res} | ${r.eff} | ${r.fn} | ${r.chain} | ${r.utility} | ${r.needFlag} | ${r.dur999} | ${r.chains.join("")} | ${r.engBranch ? "Y" : ""} | ${r.declared ? (r.declStates ? r.declStates + "资源" : "0资源") + (r.mods ? "+" + r.mods + "修正" : "") : ""} | ${r.sig} | ${r.mz >= 6 ? "6" : r.mz || "—"} | **${r.grade}** | ${r.gap || ""} |`);
 }
 
 push("", `## 2. 近似源清单（本轮要收敛的三类）`, "");

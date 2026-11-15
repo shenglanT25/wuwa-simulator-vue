@@ -1,7 +1,7 @@
 ---
 name: ww-mechanic-intake
 displayName: 鸣潮模拟器·机制接入
-description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进鸣潮伤害模拟器（C:\002START\鸣朝伤害模拟器2）的标准流程：查 appfeng 原文 → 判数据权威与冲突 → 改 data\增益-BUFFS.js 与引擎动态状态 → 补测试 → 跑 174 项与基线 → 同类项回扫 → 回写机制文档与 MEMORY.md。用户说「把 X 的机制接进来」「按原文接 X 的 C3」「这个共鸣链/武器/套装还没做」「某机制现在是固定 1 层/近似值，做成真层数」「新角色入库」「这刀伤害算得不对，按原文改」时用这个技能。
+description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进鸣潮伤害模拟器（C:\002START\鸣朝伤害模拟器2）的标准流程：查 appfeng 原文 → 判数据权威与冲突 → 改 data\增益-BUFFS.js 与引擎动态状态 → 补测试 → 跑全量测试（项数看最后一行「全部通过（N 项）」）与基线 → 同类项回扫 → 回写机制文档与 MEMORY.md。用户说「把 X 的机制接进来」「按原文接 X 的 C3」「这个共鸣链/武器/套装还没做」「某机制现在是固定 1 层/近似值，做成真层数」「新角色入库」「这刀伤害算得不对，按原文改」时用这个技能。
 ---
 
 # 机制接入：把原文变成可算的机制
@@ -33,7 +33,7 @@ description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进
 
 | 技能里写的 | 快照 | 权威来源 |
 |---|---|---|
-| 基线 今折守 1,228,397 ／ 赞菲光 2,336,010、测试 176 项（v360 修武器顶层双算后重定；旧 1,293,924 / 2,429,079 作废） | v360（2026-11-15 实测） | `_scripts\test-engine.mjs` 的 `BASELINE` 常量（由 C5 两条断言核对，跑测试顺带就验了）；`_memory\MEMORY.md` 一.dl（逐人归因）；`AGENTS.md` 进度表 |
+| 基线 今折守 1,205,425 ／ 赞菲光 2,334,779（v361 修属性过滤后重定；旧 1,228,397 / 2,336,010、1,293,924 / 2,429,079 均作废）；测试项数**不写死**，看最后一行「全部通过（N 项）」 | v361（2026-11-15 实测） | `_scripts\test-engine.mjs` 的 `BASELINE` 常量（由 C5 两条断言核对，跑测试顺带就验了）；`_memory\MEMORY.md` 一.dn（逐命中行归因）；`AGENTS.md` 进度表 |
 | audit 7 段、①②③④⑤⑥⑦ 各段常态条数（①3 ／ ②0 ／ ③17 ／ ④4 组 ／ ⑥0 ／ ⑦1） | v357（2026-11-08 实测） | `_scripts\audit-duplicates.mjs` 当场输出；判据详见「改后验收与审计」技能 §3 |
 | `node` = `C:\Program Files\nodejs\node.exe`（实测 v26.13.0）／ git = `C:\002START\_tools\Git\cmd\git.exe` ／ python = `D:\2.pyexe\python.exe` | 2026-11-08 | 当场 `(Get-Command node).Source` 或 `Test-Path` 确认，别照抄 |
 
@@ -187,7 +187,7 @@ add("C173", "清宵1链巨阙灭迹", c173, n173);
 ```powershell
 node _scripts\test-engine.mjs ; echo EXIT=$LASTEXITCODE
 ```
-- node 在 `C:\Program Files\nodejs\node.exe`（PATH 里有 `node`）；174 项约 20~40 秒。
+- node 在 `C:\Program Files\nodejs\node.exe`（PATH 里有 `node`）；全量测试约 20~40 秒（项数以最后一行「全部通过（N 项）」为准）。
 - 全绿 + `BASELINE` 两个数对得上 → 继续第 9 步。
 - 基线变了 → 先按 `改后验收与审计` 技能的"基线变了怎么自证"处理（拆分法证明是修正还是回归），**不许默默改 `BASELINE`**。
 - 只想点查一件事，写临时探针到 `.jxai\tmp\`（`.jxai/` 已 gitignore，不污染工作区）：

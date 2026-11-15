@@ -16,26 +16,41 @@
 
 ---
 
-## 最新进度（2026-11-15 · v361）
+## 最新进度（2026-11-15 · v362）
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
-| P0 测试脚手架 | OK | _scripts/test-engine.mjs，**179 项**，跑法：node _scripts/test-engine.mjs |
+| P0 测试脚手架 | OK | _scripts/test-engine.mjs，跑法：node _scripts/test-engine.mjs（**项数以最后一行「全部通过（N 项）」实测为准**，v362 是 183 项） |
 | P1 引擎抽离 | OK | Engine.Damage / Engine.Harm / Engine.Buff |
 | P2 数据契约 | OK | BUFFS 外置（**445 条**，生效条目/唯一 id；口径见 `_memory\MEMORY.md` 一.dj，旧写 460/323 均作废）、6 处数据修复、hits/concerto/unlock、双类型 8 条（`types` 数组）、属性过滤 58 条（v361） |
 | P3a~P3d 时间轴 | OK | TL.preloadBuffs / triggerBuffs / dotStep / harmStep / applyEffects / record |
 | P8 可视化 | OK | 伤害点带、过滤（直伤/协同/主C/副C）、点与色带联动、按号位分道 |
 | P9 源数据写回 | OK | serve.py + POST /api/save，保存直接落盘并自动备份 |
 | P10 收尾 | OK | computeHit 适配器已物理删除（grep=0）；60 角色 1343 条技能全部可算 |
+| **B0 声明化** | OK v362 | `FEATURES.legacyRoleBranches` 接线 + `window.Mech` 解释器；清宵/炽霞 已声明化，**225 行命中 0 差异**（`_scripts/migrate-fingerprint.mjs`），基线不动 |
 
 **基线（测试 C5）**：今折守 **1,205,425** ｜ 赞菲光 **2,334,779**（**v361：修属性过滤后重定**；旧 1,228,397 / 2,336,010 与更早的 1,293,924 / 2,429,079 均作废，逐条归因见 `_memory\MEMORY.md` 一.dn）
 
 **当前两个方案**：今折守 / 赞菲光（帧轴实测）。
 
 **跑法**
-    node _scripts/test-engine.mjs        # 或 pwsh 起 node，179 项
+    node _scripts/test-engine.mjs        # 或 pwsh 起 node（项数以最后一行实测为准）
+    node _scripts/migrate-fingerprint.mjs # 声明化等价指纹（legacy on/off 逐位比对，退出码 1=有差异）
     python serve.py                      # 再打开 http://127.0.0.1:8777/
     （file:// 直接打开也能用，只是保存会退回"下载文件"）
+
+**v362 本轮改动（2026-11-15）—— B0 下半：声明化开关接线 + 清宵/炽霞 等价迁移（数字未动）**
+- **开关**：`window.FEATURES.legacyRoleBranches`（缺省/未声明 = `true` = 旧内联分支；`false` = 走声明 + `window.Mech`）。
+  当前只有 **清宵 / 炽霞** 是 `false`。**回退 = 改回 true（一行），旧代码一段没删**；声明缺失时自动回退（失败安全，C181 守）。
+- **清宵**：`qingState/qingRes/QING_JE_TRIGGER` + `hit()` 4 块内联 + 阶段7 三块 → `data\机制-状态.js`（9 资源 / 7 条规则）。
+  `_scripts\migrate-fingerprint.mjs` 实测：**5 条链 140 行命中，sid/dmg/mult/types/castTypes/buffs 差异 0 行**。
+- **炽霞**：无状态机、无引擎分支 → 声明为空（正确结果）+ `chainRefs` 6 条契约（schema-check S2 + C179 守）；
+  legacy on/off **85 行命中 0 差异**。
+- **解释器** `window.Mech`：`initTeam/manual/pre/hitAdds/modSets/post/harm/audit`；新增原语 `target` 与事件 `on:"manual"`。
+- 新增测试 **C178**（清宵逐位等价）/ **C179**（炽霞纯声明 + 契约）/ **C180**（开关语义与一键回退）/ **C181**（反向自证 + 失败安全）。
+  实测 **183 项全绿**、**基线 1,205,425 / 2,334,779 一位没动**；`schema-check` H=0 / W=67；`audit-duplicates` ⑦ 仅 `qs_c6_heavy`。
+- 文档：`机制交流\26-声明化迁移台账.md`（逐位证据 + §5 样板发现的问题清单）、`25` 号 §2.2 原语表按实测重写、
+  `27-覆盖矩阵.md` 重新生成。备份 `_backup/v362-pre-mech-b0.html` / `v362-mech-b0.html` + `LATEST.html`。
 
 **v361 本轮改动（2026-11-15）—— 修属性增伤的属性过滤失效（52 条逐条定性）**
 - **根因**：引擎判「这条属性增伤该不该给本次命中」只读 `elemType`（`case "elem"`/`"elemdeep"`/`"res"` 三处），
@@ -127,7 +142,7 @@
 - 条件链：`needFlag`，轴行「满足」勾选后进增伤乘区（C138）。
 - 代码模块说明：`机制交流/19-代码模块说明.md`；函数索引：`20-函数与字段索引.md`；轴行诊断：`18-轴行诊断与验证方法.md`。
 
-**备份**：`_backup/LATEST.html`（v360-weapon-top-dedup.html）
+**备份**：`_backup/LATEST.html`（v362-mech-b0.html）
 **版本控制（2026-11-08 起）**：本地 git 仓库，分支 `main`，初始提交 `596bda4`。
 git 在 `C:\002START\_tools\Git\cmd\git.exe`（便携版，尚未进 PATH → 目前用全路径调用）。
 忽略规则见 `.gitignore`；为什么这么装、哪些目录不入库见 `_memory\MEMORY.md` §八。
@@ -327,7 +342,7 @@ recalc()
 ## 验证清单（每次改代码后必跑）
 
 ```powershell
-node _scripts/test-engine.mjs      # 179 项，全绿才算没退化
+node _scripts/test-engine.mjs      # 全绿才算没退化（项数以最后一行「全部通过（N 项）」为准）
 ```
 
 探针覆盖：引擎启动 errN=0 / 60 角色 1343 技能 / BUFFS 匹配与去重 / 两个方案 KPI /
@@ -350,7 +365,14 @@ v361 的 −22,972 / −1,231 是属性过滤生效，都不是退化；必须�
 
 ## 下一步建议（给接手的 agent）
 
-1. **先跑 `node _scripts/test-engine.mjs`**，确认 179 项全绿、基线仍是 1,205,425 / 2,334,779（v361 重定）。
+> **2026-11-15 v362 起：按 `机制交流\25-全角色收口计划.md` §4 的 B1~B12 分批推进。**
+> 声明化迁移的施工依据 = `机制交流\26-声明化迁移台账.md` §5（v362 踩出来的 20 条 schema/解释器/命名/流程问题）。
+> 已翻成声明式的角色只有 **清宵 / 炽霞**（`FEATURES.legacyRoleBranches`），另外 58 人仍是旧内联分支（缺省 true）。
+> 每翻一个角色：`node _scripts/migrate-fingerprint.mjs <角色>` 必须「差异 0 行」+ 清空 rules 反向自证数字必变 + 基线不动。
+
+
+1. **先跑 `node _scripts/test-engine.mjs`**，确认全绿（v362 是 183 项）、基线仍是 1,205,425 / 2,334,779（v361 重定）。
+   声明化的角色再跑 `node _scripts/migrate-fingerprint.mjs`，必须「差异 0 行」。
 2. **按 `机制交流/23-未完成核查-v356.md` 的待做清单做**：达妮娅剩 C2 聚爆/简并 + C6 引爆（缺【聚爆效应】来源）→
    嘉贝莉娜 C2/余火 → 丽贝卡 C6 → 卡提希娅 C6 → 白芷治疗量。清宵层数已在 v357 完成。
 3. **改链前先查旧条目**：静态 BUFFS、武器 `wp:*`、动态 `set_*` 三处都可能同源；C141 只查同值重复，查不出跨来源双算。
@@ -366,7 +388,7 @@ v361 的 −22,972 / −1,231 是属性过滤生效，都不是退化；必须�
 - **`python`（非 `python3`）**：`D:\2.pyexe\python.exe`
 - **禁用 `&&` / `||`** —— 含 `||` 或中文的脚本用 `write_file` 写 `.py` 再 `python` 执行
 - **node 可用**：`C:\Program Files\nodejs\node.exe`（v26）；npm / git / rg 没有
-- 跑测试：`node _scripts/test-engine.mjs`（179 项，约 20~40 秒）
+- 跑测试：`node _scripts/test-engine.mjs`（约 20~40 秒；项数以最后一行实测为准）
 - **`msedge.exe` 在 DSH 沙箱里起不来**（见"运行 / 调试"），探针改用 Node 桩 DOM
 - 沙箱是 workspace-write：写工作区没问题，写系统目录/改 ACL 需要审批
 - **起新会话时若 `SetNamedSecurityInfoW failed (Win32 5)` 或「文件写不进 / `mkdir` Access denied」**：

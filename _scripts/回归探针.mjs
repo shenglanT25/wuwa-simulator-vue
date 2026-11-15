@@ -79,7 +79,8 @@ export async function boot(file = "鸣潮伤害模拟器.html") {
   g.window = g; g.globalThis = g; g.self = g;
   const ctx = vm.createContext(g);
 
-  const dataFiles = ["角色-面板.js","角色-技能.js","增益-BUFFS.js","声骸-套装.js","声骸-首位.js","武器-数据.js","枚举-声骸.js","枚举-效应.js"];
+  // 2026-11-15（v362 B0）：新增两个声明文件（引擎已 <script> 载入，探针必须同步，否则 DATA_STATES 缺失）
+  const dataFiles = ["角色-面板.js","角色-技能.js","增益-BUFFS.js","声骸-套装.js","声骸-首位.js","武器-数据.js","枚举-声骸.js","枚举-效应.js","机制-状态.js","机制-修正.js"];
   for (const f of dataFiles) {
     const code = await fs.readFile(path.join(WS, "data", f), "utf8");
     vm.runInContext(code, ctx, { filename: f });

@@ -2068,6 +2068,9 @@
   <script src="data/枚举-声骸.js"></script>
   <script src="data/枚举-效应.js"></script>
   <script src="data/增益-BUFFS.js"></script>
+  <!-- B0 · v362：声明式机制（window.DATA_STATES / window.DATA_MODS，由引擎里的 window.Mech 解释） -->
+  <script src="data/机制-状态.js"></script>
+  <script src="data/机制-修正.js"></script>
 
   <script>
     // ============================================================
@@ -3039,6 +3042,360 @@
       return (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) / 100;
     }
 
+    // ============================================================
+    //  特性开关 FEATURES（重构设计\05 §C · B0 v362 首次接线）
+    // ------------------------------------------------------------
+    //  legacyRoleBranches：角色专属「旧内联分支」按角色开关。
+    //    true / 未声明 = 旧路径生效（默认；这也是回退通道）
+    //    false        = 该角色的机制改由 data\机制-状态.js（DATA_STATES）+ data\机制-修正.js（DATA_MODS）
+    //                   经 window.Mech 解释器驱动，引擎里的旧内联分支整段跳过
+    //  ★ 回退方法（不动其余代码）：把下面该角色改成 true，或在控制台执行
+    //      FEATURES.legacyRoleBranches["清宵"] = true; recalc();
+    // ============================================================
+    window.FEATURES = window.FEATURES || {};
+    FEATURES.legacyRoleBranches = Object.assign({
+      "清宵": false,   // v362 B0 样板：声明式（逐位等价，证据见 机制交流/26-声明化迁移台账.md）
+      "炽霞": false,   // v362 B0 样板：无状态机 → 纯声明 + 静态 BUFFS（关闭对她无影响，C179 守）
+    }, FEATURES.legacyRoleBranches || {});
+    function legacyOn(chr) {
+      const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
+      if (FEATURES.legacyRoleBranches[cn] !== false) return true;
+      // 失败安全：声明文件没载入 / 该角色没声明 → 退回旧内联分支，不要静默少算
+      const _S = window.DATA_STATES || {};
+      if (!_S[cn]) {
+        if (window.console && console.warn) console.warn("[FEATURES] " + cn + " 没有 DATA_STATES 声明 → 回退旧内联分支");
+        return true;
+      }
+      return false;
+    }
+    window.legacyOn = legacyOn;
+
+    // ============================================================
+    //  window.Mech —— 声明式角色机制解释器（B0 · v362）
+    // ------------------------------------------------------------
+    //  职责：只做解释，不认识任何角色名。规则全部来自数据：
+    //    data\机制-状态.js → DATA_STATES[角色] = { res, rules[] }（资源/层数/形态/窗口）
+    //    data\机制-修正.js → DATA_MODS[] = [{ chr, when, set, add }]（命中内条件乘区）
+    //  只在 FEATURES.legacyRoleBranches[角色] === false 的角色上生效（否则旧内联分支还在跑，
+    //  解释器一律不介入，避免双算）。
+    //  钩子位置（与旧内联代码一一对应，改顺序等于改结算顺序）：
+    //    Mech.initTeam   → runSimulation 开头建状态（替代 qingState/qingRes 等 13 个对象）
+    //    Mech.manual     → 轴行「前置/满足」顶资源
+    //    Mech.pre        → 每次事件命中前：快照资源 + 施加 gain/set/clear
+    //    Mech.hitAdds    → Engine.Damage.hit 内：按 before 规则求 add/use（原内联数值分支）
+    //    Mech.post       → 每次事件命中后：target/take/append/emit/log
+    //    Mech.harm       → 处决·震谐·集谐结算后：按 whenDetail 匹配
+    //  表达式：声明里的字符串一律走 new Function 求值，可用变量
+    //    res.<资源> / target.<状态名> / chain / removed / pre / flag / t / min / max
+    //    （target 里没写过的状态读出来是 0，不会变成 NaN）
+    // ============================================================
+    window.Mech = (function () {
+      const _fns = new Map();
+      function _fn(expr) {
+        let f = _fns.get(expr);
+        if (!f) {
+          f = new Function("env",
+            "var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,flag=env.flag,t=env.t,min=Math.min,max=Math.max;"
+            + "return (" + expr + ");");
+          _fns.set(expr, f);
+        }
+        return f;
+      }
+      function _num(v, env) {
+        if (typeof v === "number") return v;
+        if (typeof v === "boolean") return v;
+        const out = _fn(String(v))(env);
+        return (typeof out === "number" || typeof out === "boolean") ? out : Number(out);
+      }
+      function _tpl(str, env) {
+        return String(str).replace(/\{([^}]+)\}/g, function (_, e) { return String(_num(e, env)); });
+      }
+      // target 视图：opts.targetState 的 {stacks,until} → 表达式里的 target.<状态名>（缺省 0）
+      function _targetView(ts) {
+        const o = Object.create(null);
+        for (const k in (ts || {})) o[k] = (ts[k] && ts[k].stacks) || 0;
+        return new Proxy(o, { get(t, k) { return (k in t) ? t[k] : 0; } });
+      }
+      function _env(res, ts, t, extra) {
+        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0 };
+        if (extra) for (const k in extra) e[k] = extra[k];
+        return e;
+      }
+      // 比较式（"≥60"/">0"/"=3"…）：只认 < > <= >= = eq，字符串写的都是数字比较
+      function _cmp(v, spec) {
+        const s = String(spec).trim();
+        const m = s.match(/^(>=|<=|>|<|=|==|!=)\s*(-?[\d.]+)$/);
+        if (!m) return false;
+        const n = Number(m[2]), x = Number(v) || 0;
+        switch (m[1]) {
+          case ">": return x > n;
+          case "<": return x < n;
+          case ">=": return x >= n;
+          case "<=": return x <= n;
+          case "!=": return x !== n;
+          default: return x === n;
+        }
+      }
+      function _codes(sd, ev) { return String((sd && (sd.code || sd.id)) || (ev && ev.skill) || ""); }
+
+      // ---- 建队伍状态（只给「有声明 + legacy 已关」的角色建，其余一律 null）----
+      function initTeam(axisChrs, legacyOnFn) {
+        const map = new Map();
+        const S = window.DATA_STATES || {};
+        const MODS = window.DATA_MODS || [];
+        for (const c of axisChrs) {
+          const cn = chrCN(c);
+          if (cn.charAt(0) === "_") continue;
+          const def = S[cn];
+          if (!def) continue;
+          if (legacyOnFn && legacyOnFn(cn)) continue;      // 旧内联分支还在跑 → 解释器不介入
+          const chain = ((ECHO_CONFIG[c] || {}).chain) || 0;
+          const res = {};
+          for (const rid in (def.res || {})) {
+            const r = def.res[rid];
+            if (r.chainMin && chain < r.chainMin) { res[rid] = r.flag ? false : 0; continue; }
+            res[rid] = r.flag ? !!r.init : (Number(r.init) || 0);
+          }
+          map.set(cn, {
+            cn: cn, key: c, chain: chain, def: def, res: res, last: {},
+            mods: MODS.filter(function (m) { return chrCN(m.chr) === cn; }),
+          });
+        }
+        return map;
+      }
+      function _max(st, rid) {
+        const r = (st.def.res || {})[rid];
+        return (r && !r.flag && r.max) ? r.max : Infinity;
+      }
+      function _set(st, rid, v) {
+        const r = (st.def.res || {})[rid];
+        const isFlag = !!(r && r.flag);
+        st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid), Number(v) || 0);
+      }
+      function _match(rule, st, sd, ev2) {
+        if (rule.chainMin && st.chain < rule.chainMin) return false;
+        const code = _codes(sd, ev2);
+        const w = rule.when;
+        if (w) {
+          if (w.skill && String(w.skill) !== code) return false;
+          if (w.skills && w.skills.indexOf(code) < 0) return false;
+        }
+        return true;
+      }
+      function _phaseOf(rule) {
+        if (rule.phase) return rule.phase;
+        return (rule.add || rule.use) ? "before" : "pre";
+      }
+      // 状态推进：take → gain → set → clear → target（顺序固定，写声明时按这个顺序想）
+      function _steps(st, rule, env, t, targetState) {
+        let removed = 0;
+        if (rule.take) {
+          for (const rid in rule.take) {
+            const cur = Number(st.res[rid]) || 0;
+            const spec = rule.take[rid];
+            const amt = (spec === "all") ? cur : (Number(_num(spec, env)) || 0);
+            _set(st, rid, cur - amt);
+            removed = amt;
+          }
+          env.removed = removed;
+        }
+        if (rule.gain) for (const rid in rule.gain) _set(st, rid, (Number(st.res[rid]) || 0) + (Number(_num(rule.gain[rid], env)) || 0));
+        if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env));
+        if (Array.isArray(rule.clear)) for (const rid of rule.clear) {
+          const r = (st.def.res || {})[rid];
+          _set(st, rid, r && r.flag ? false : 0);
+        }
+        if (rule.target && targetState) {
+          const name = rule.target.name;
+          const cur = (targetState[name] && targetState[name].stacks) || 0;
+          const add = Number(_num(rule.target.add == null ? 0 : rule.target.add, env)) || 0;
+          const max = rule.target.max == null ? Infinity : (Number(_num(rule.target.max, env)) || 0);
+          targetState[name] = { stacks: Math.min(max, cur + add), until: t + (rule.target.dur || 30) };
+        }
+        return removed;
+      }
+      // 事件命中前：先快照（命中内修正读「本次命中开始时」的资源，与旧内联分支一致），再施加 pre 规则
+      function pre(map, ev2, sd, t, targetState) {
+        const cn = chrCN(ev2.chr);
+        const st = map.get(cn);
+        if (!st) return null;
+        const snap = Object.assign({}, st.res);
+        const env = _env(st.res, targetState, t, { chain: st.chain });
+        const rules = st.def.rules || [];
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i];
+          if (rule.on !== "hit" || _phaseOf(rule) !== "pre") continue;
+          if (!_match(rule, st, sd, ev2)) continue;
+          if (rule.if && !_num(rule.if, env)) continue;
+          if (rule.gate) {
+            const g = rule.gate, v = Number(st.res[g.res]) || 0;
+            if (g.min != null && !(v >= g.min)) continue;
+            if (g.max != null && !(v <= g.max)) continue;
+            if (g.eq != null && v !== g.eq) continue;
+          }
+          _steps(st, rule, env, t, targetState);
+        }
+        return { cn: cn, st: st, snap: snap, t: t };
+      }
+      // 轴行「前置/满足」
+      function manual(map, ev2, t, preVal, flag) {
+        const st = map.get(chrCN(ev2.chr));
+        if (!st) return;
+        const rules = st.def.rules || [];
+        const env = _env(st.res, null, t, { chain: st.chain, pre: preVal, flag: !!flag });
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i];
+          if (rule.on !== "manual") continue;
+          if (!_match(rule, st, null, ev2)) continue;
+          _steps(st, rule, env, t, null);
+        }
+      }
+      // 命中的「条件乘区」：DATA_STATES 的 before 规则 + DATA_MODS 的 add
+      function hitAdds(token, chr, sd, targetState, resLayers) {
+        const out = {};
+        // ★ 必须校验角色：_hitOpts 是整条模拟共享的对象，协同攻击/变奏额外命中会拿别人的 token 再走一次
+        if (!token || !token.st || token.cn !== chrCN(chr)) return out;
+        const st = token.st;
+        const env = _env(token.snap, targetState, token.t, { chain: st.chain });
+        const rules = st.def.rules || [];
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i];
+          if (rule.on !== "hit" || _phaseOf(rule) !== "before") continue;
+          if (!_match(rule, st, sd)) continue;
+          if (rule.if && !_num(rule.if, env)) continue;
+          if (rule.gate) {
+            const g = rule.gate, v = Number(token.snap[g.res]) || 0;
+            if (g.min != null && !(v >= g.min)) continue;
+            if (g.max != null && !(v <= g.max)) continue;
+            if (g.eq != null && v !== g.eq) continue;
+          }
+          if (rule.add) for (const z in rule.add) out[z] = (out[z] || 0) + Number(_num(rule.add[z], env));
+          if (rule.use) for (const rid in rule.use) {
+            const spec = String(rule.use[rid]);
+            const cut = spec.indexOf(":");
+            const z = spec.slice(0, cut);
+            out[z] = (out[z] || 0) + Number(_num(spec.slice(cut + 1), env)) * (Number(token.snap[rid]) || 0);
+          }
+        }
+        for (const m of st.mods) {
+          if (!m.add) continue;
+          if (!_modMatch(m, st, sd, resLayers, targetState)) continue;
+          const e2 = _env(token.snap, targetState, token.t, { chain: st.chain });
+          for (const z in m.add) out[z] = (out[z] || 0) + Number(_num(m.add[z], e2));
+        }
+        return out;
+      }
+      // 命中的「属性改写」：DATA_MODS 的 set.types / set.castTypes
+      function modSets(token, chr, sd, targetState, resLayers) {
+        if (!token || !token.st || token.cn !== chrCN(chr)) return null;
+        const st = token.st;
+        let out = null;
+        for (const m of st.mods) {
+          if (!m.set) continue;
+          if (!_modMatch(m, st, sd, resLayers, targetState)) continue;
+          out = out || {};
+          if (m.set.types) out.types = m.set.types.slice();
+          if (m.set.castTypes) out.castTypes = m.set.castTypes.slice();
+        }
+        return out;
+      }
+      function _modMatch(m, st, sd, resLayers, targetState) {
+        if (m.chainMin && st.chain < m.chainMin) return false;
+        const code = _codes(sd);
+        const w = m.when || {};
+        if (w.skill && String(w.skill) !== code) return false;
+        if (w.skills && w.skills.indexOf(code) < 0) return false;
+        if (w.resLayers && !_cmp(resLayers || 0, w.resLayers)) return false;
+        if (w.res) for (const rid in w.res) if (!_cmp(st.snap ? st.snap[rid] : st.res[rid], w.res[rid])) return false;
+        if (w.target) {
+          const tv = _targetView(targetState);
+          for (const k in w.target) if (!_cmp(tv[k], w.target[k])) return false;
+        }
+        return true;
+      }
+      // 事件命中后：target / take / append / emit / log
+      function post(map, ev2, sd, t, targetState, nowActive) {
+        const st = map.get(chrCN(ev2.chr));
+        if (!st) return null;
+        const rules = st.def.rules || [];
+        const appends = [];
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i];
+          if (rule.on !== "hit" || _phaseOf(rule) !== "after") continue;
+          if (!_match(rule, st, sd, ev2)) continue;
+          const env = _env(st.res, targetState, t, { chain: st.chain });
+          if (rule.if && !_num(rule.if, env)) continue;
+          if (rule.gate) {
+            const g = rule.gate, v = Number(st.res[g.res]) || 0;
+            if (g.min != null && !(v >= g.min)) continue;
+            if (g.max != null && !(v <= g.max)) continue;
+            if (g.eq != null && v !== g.eq) continue;
+          }
+          if (rule.icd) {
+            const last = (st.last[i] == null) ? -1e9 : st.last[i];
+            if ((t - last) < rule.icd) continue;
+            st.last[i] = t;
+          }
+          const removed = _steps(st, rule, env, t, targetState);
+          if (rule.append) {
+            const buffs = (nowActive || []).slice();
+            for (const e2 of (rule.emit || [])) {
+              if (e2.if && !_num(e2.if, env)) continue;
+              const b = { id: e2.id, zone: e2.zone, value: Number(_num(e2.value, env)) };
+              if (e2.onlySkills) b.onlySkills = e2.onlySkills.slice();
+              if (e2.name) b.name = _tpl(e2.name, env);
+              buffs.push(b);
+            }
+            let log = null;
+            if (rule.log) {
+              const fields = {};
+              for (const k in (rule.log.fields || {})) fields[k] = _num(rule.log.fields[k], env);
+              log = { key: rule.log.key, value: fields };
+            }
+            appends.push({ skill: rule.append.skill, times: rule.append.times == null ? 1 : rule.append.times, buffs: buffs, log: log });
+          }
+        }
+        return appends.length ? { appends: appends } : null;
+      }
+      // 处决/震谐/集谐结算后
+      function harm(map, t, targetState, details) {
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "harm") continue;
+            if (rule.whenDetail && !(details || []).some(function (d) { return String((d && d.kind) || "").indexOf(rule.whenDetail) >= 0; })) continue;
+            const env = _env(st.res, targetState, t, { chain: st.chain });
+            _steps(st, rule, env, t, targetState);
+          }
+        }
+      }
+      // 声明 ↔ 静态 BUFFS 一致性（链条目全落在静态数据上的角色用它当契约；C179 / schema-check 都读它）
+      function audit() {
+        const bad = [];
+        const S = window.DATA_STATES || {};
+        const B = window.DATA_BUFFS || [];
+        for (const cn in S) {
+          if (cn.charAt(0) === "_") continue;
+          for (const ref of (S[cn].chainRefs || [])) {
+            const b = B.filter(function (x) { return x.id === ref.buff; })[0];
+            if (!b) { bad.push(cn + " C" + ref.chain + " → 缺条目 " + ref.buff); continue; }
+            if (b.chr !== cn) bad.push(ref.buff + " chr=" + b.chr + "（应 " + cn + "）");
+            if (Number(b.chain) !== Number(ref.chain)) bad.push(ref.buff + " chain=" + b.chain + "（应 " + ref.chain + "）");
+            if (ref.zone && b.zone !== ref.zone) bad.push(ref.buff + " zone=" + b.zone + "（应 " + ref.zone + "）");
+            if (ref.value != null && Math.abs(Number(b.value) - Number(ref.value)) > 1e-12) bad.push(ref.buff + " value=" + b.value + "（应 " + ref.value + "）");
+            if (!!b.needFlag !== !!ref.needFlag) bad.push(ref.buff + " needFlag=" + !!b.needFlag + "（应 " + !!ref.needFlag + "）");
+          }
+        }
+        return bad;
+      }
+      return {
+        initTeam: initTeam, pre: pre, post: post, harm: harm, manual: manual,
+        hitAdds: hitAdds, modSets: modSets, audit: audit,
+        isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
+      };
+    })();
+
     // ===== Engine.Damage：直伤计算（P1a · 纯搬迁，逻辑未改）=====
     // 约束：此命名空间内不得出现 document / echarts / localStorage
     window.Engine = window.Engine || {};
@@ -3094,6 +3451,15 @@
         sdTypes = ["共鸣解放"];
         castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : ["共鸣解放"];
         multAdd += 1200;
+      }
+      // 声明式「命中属性改写」（B0 · Mech）：DATA_MODS 的 set.types / set.castTypes
+      //   （opts.mech 只在 FEATURES.legacyRoleBranches[该角色] === false 时由 runSimulation 挂上）
+      if (opts && opts.mech && window.Mech) {
+        const _mset = Mech.modSets(opts.mech, chr, sd, opts.targetState, resLayers);
+        if (_mset) {
+          if (_mset.types) sdTypes = _mset.types.slice();
+          if (_mset.castTypes) castTypes = _mset.castTypes.slice();
+        }
       }
       const appliedBuffIds = [];
       const activeStates = new Set();
@@ -3174,8 +3540,46 @@
       //   这里只剩声骸/套装/首位/武器副词条；gndeep / defIgnore 已无来源，不再并入。
       atkPct += ec.atkPct; elem += ec.elem; skillType += ec.skill;
       crit += ec.crit; cdm += ec.cdm;
+      // 声明式命中修正（B0 · v362 · Mech）：FEATURES.legacyRoleBranches[该角色] === false 时，
+      //   下面 4 段旧内联「清宵」分支整段跳过，改由 data\机制-状态.js 的 before 规则求值。
+      //   ★ 位置故意与旧「心识锁定加深」那一行对齐：deep/mult 的累加起点一致（逐位等价的前提）。
+      const _legacyQing = legacyOn("清宵");
+      if (!_legacyQing && opts && opts.mech && window.Mech) {
+        const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
+        for (const _mz in _ma) {
+          const _mv = _ma[_mz];
+          if (typeof _mv !== "number" || _mv !== _mv) continue;   // 声明写错（NaN）时不要静默污染数字
+          switch (_mz) {
+            case "atk": atkPct += _mv; break;
+            case "dmg": dmg += _mv; break;
+            case "elem": elem += _mv; break;
+            case "skill": skillType += _mv; break;
+            case "hpPct": hpPct += _mv; break;
+            case "defPct": defPct += _mv; break;
+            case "defMult": defMult += _mv; break;
+            case "deep": deep += _mv; break;
+            case "gndeep": gndeep += _mv; break;
+            case "elemdeep": elemdeep += _mv; break;
+            case "skilldeep": skilldeep += _mv; break;
+            case "def": defIgn += _mv; break;
+            case "fixAtk": fixAtkBuff += _mv; break;
+            case "vuln": vuln += _mv; break;
+            case "crit": crit += _mv; break;
+            case "cdm": cdm += _mv; break;
+            case "res": res += _mv; break;
+            case "fixDmg": fixDmg += _mv; break;
+            case "mult": multBoost += _mv; break;
+            case "multAdd": multAdd += _mv; break;
+            case "final": fin += _mv; break;
+            case "harm": harm += _mv; break;
+            case "er": break;
+            default: break;
+          }
+        }
+      }
       // 清宵【心识锁定】：目标每层使指定技能加深 2%，前 7 层每层额外 +5%
-      if (chrCN(chr) === "清宵" && opts && opts.targetState) {
+      //   ★ v362：整段是旧内联分支，legacyRoleBranches["清宵"]=false 时由上面的 Mech 接管
+      if (_legacyQing && chrCN(chr) === "清宵" && opts && opts.targetState) {
         const _qs = opts.targetState["心识锁定"];
         const _qst = _qs ? (_qs.stacks || 0) : 0;
         if (_qst > 0 && ["z01", "a11", "a12", "a13", "a14", "s11", "z11", "r1"].indexOf(String(sd.id)) >= 0) {
@@ -3184,7 +3588,8 @@
       }
       // 清宵3链【万物和鸣】：施放重击·弦剑期间按心识锁定层数获得，每层使天钧荡煞·昙体仙身（z11）倍率 +3%
       //   （v357：此前是固定 0.03 的静态 buff 近似，现按实际层数动态计算，用完即移除）
-      if (chrCN(chr) === "清宵" && String(sd.id) === "z11" && opts && (opts.qingWanwu || 0) > 0
+      //   ★ v362：旧内联分支，legacy 关时由 Mech（DATA_STATES 清宵 before 规则）接管
+      if (_legacyQing && chrCN(chr) === "清宵" && String(sd.id) === "z11" && opts && (opts.qingWanwu || 0) > 0
         && (((ECHO_CONFIG[chr] || {}).chain) || 0) >= 3) {
         multBoost += 0.03 * Math.min(25, opts.qingWanwu);
       }
@@ -3221,12 +3626,12 @@
         multBoost += 1.0;
         cdm += 1.0;
       }
-      if (chrCN(chr) === "清宵" && !(opts && opts.qingTianUsed)
+      if (_legacyQing && chrCN(chr) === "清宵" && !(opts && opts.qingTianUsed)
         && ["a11", "a12", "a13", "a14", "s11"].indexOf(String(sd.id)) >= 0) {
         multBoost += 1.0;
       }
       // 清宵：重击·弦剑（z01）后，下一次天钧荡煞（z11）倍率 +100%
-      if (chrCN(chr) === "清宵" && String(sd.id) === "z11" && opts && opts.qingZ01Boost) {
+      if (_legacyQing && chrCN(chr) === "清宵" && String(sd.id) === "z11" && opts && opts.qingZ01Boost) {
         multBoost += 1.0;
       }
       // 陆·赫斯【终局之释义】：每层使共鸣解放·于永冻中释义倍率 +25%；6链每层额外+40%
@@ -3851,12 +4256,15 @@
       const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
       const suoRes = suoKey ? { wangzhi: 0, phase: "念起", jinsuoUntil: 0, xieqiUntil: 0, outroReadyUntil: 0 } : null;   // 妄执 / 念起·念深 / 禁锁契主 / 协契
       const qingKey = [...axisChrs].find(function (c) { return chrCN(c) === "清宵"; });
-      const qingRes = qingKey ? { qin: 0, jian: 0, jinsheng: false, xinjian: 0 } : null;   // 琴心/剑韵/金声玉振/心剑意
+      // ★ v362 B0：FEATURES.legacyRoleBranches["清宵"] === false 时，下面这套 qingRes/qingState 不再创建，
+      //   清宵的资源/层数/章节窗口改由 data\机制-状态.js 的声明 + window.Mech 解释器驱动（_mech 里）。
+      const _legacyQ = legacyOn("清宵");
+      const qingRes = (qingKey && _legacyQ) ? { qin: 0, jian: 0, jinsheng: false, xinjian: 0 } : null;   // 琴心/剑韵/金声玉振/心剑意
       // 清宵（v357 P0）：【清邪剑诀】层数、【万物和鸣】层数、【巨阙灭迹】触发时刻进入状态，
       //   替掉 C1/C3/C6 以前「固定按 1 层估」的写法（原文见 appfeng 1413.json 的 mingzuo）
       const qingChain = qingKey ? ((ECHO_CONFIG[qingKey] || {}).chain || 0) : 0;
       const qingLockMax = qingChain >= 2 ? 25 : 15;   // 2链：心识锁定层数上限 15 → 25
-      const qingState = qingKey ? {
+      const qingState = (qingKey && _legacyQ) ? {
         tianUsed: false, z01Boost: false, tianxin: true,   // 天钧解锁 / 弦剑强化 / 天心空明
         jue: qingChain >= 1 ? 25 : 0,   // 【清邪剑诀】1链进战斗 25 层（上限 25）；0 链没有这个资源
         lastJue: -999,  // 上次【巨阙灭迹】时刻（每秒至多触发 1 次）
@@ -3864,6 +4272,8 @@
       } : null;
       // 触发【巨阙灭迹】的技能：普攻·弦剑 a01-a04 / 空中攻击·弦剑 空1-空4 / 普攻·昙体仙身 a11-a14
       const QING_JE_TRIGGER = ["a01", "a02", "a03", "a04", "空1", "空2", "空3", "空4", "a11", "a12", "a13", "a14"];
+      // 声明式角色状态（B0 · v362）：只为「有 DATA_STATES 声明 + legacy 已关」的角色建，其余为空 Map。
+      const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();
       const luKey = [...axisChrs].find(function (c) { return chrCN(c) === "陆·赫斯"; });
       const luState = luKey ? { layers: 0, golden: false, energy: 0 } : null;   // 终局之释义 / 黄金裁量 / 日髓能流
       const daniaRes = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
@@ -4025,6 +4435,8 @@
           if (aimSync && _skPre === "r31") aimSync.value = _pre > 0 ? _pre : 100;
           if (aimReso && _skPre === "r31") aimReso.value = _pre > 0 ? _pre : 100;
           if (qingRes && _skPre === "z11") qingRes.xinjian = _pre > 0 ? _pre : 100;
+          // 声明式「前置/满足」（B0 · v362）：legacy 关掉的角色由 Mech 的 on:"manual" 规则顶资源
+          if (_mech.size && window.Mech) Mech.manual(_mech, ev, (ev.t || 0), _pre, _flag);
           if (xinRes && _skPre === "z04") xinRes.ying = _pre > 0 ? _pre : 100;
           if (xinRes && _skPre === "z06") xinRes.zhao = 0;
           if (suoRes && (_skPre === "e03" || _skPre === "e04")) suoRes.wangzhi = _pre > 0 ? _pre : 800;
@@ -4177,7 +4589,13 @@
             nowActive.push({ id: "da_c6_elem_dyn", zone: "elem", elemType: "热熔", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变热熔+60%" });
           }
         }
+        // 声明式机制（B0 · v362）：命中前快照资源 + 施加 pre 规则（顺序同旧内联：先快照，再改状态）
+        //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
+        if (_mech.size && window.Mech) {
+          _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState);
+        }
         // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）
+        //   ★ v362：旧内联分支，legacy 关时由上面的 Mech 接管（qingRes 此时为 null）
         if (qingRes && chrCN(ev.chr) === "清宵") {
           const _skQ = String(ev.skill);
           if (_hitOpts) {
@@ -4296,8 +4714,13 @@
           }
         }
         const _hs = (_isHarm && _execOK) ? TL.harmStep(sd, ev, targetState, axisChrs, nowActive) : { dmg: 0, details: [] };   // P3c
+        // 声明式 harm 规则（B0 · v362）：处决/震谐/集谐结算后按 details[].kind 匹配（清宵心识锁定就走这条）
+        if (_mech.size && window.Mech && _hs.details && _hs.details.length) {
+          Mech.harm(_mech, _tEv, targetState, _hs.details);
+        }
         // 清宵【心识锁定】：队伍每次附加【集谐·干涉】→ 目标 +1 层（上限 15；2链 25；3链每次 +2 层）
-        if (_hs.details && _hs.details.some(function (d) { return /集谐·干涉/.test(String(d.kind || "")); })) {
+        //   ★ v362：旧内联分支，legacy 关时由上面的 Mech harm 规则接管
+        if (_legacyQ && _hs.details && _hs.details.some(function (d) { return /集谐·干涉/.test(String(d.kind || "")); })) {
           const _q0 = targetState["心识锁定"] || { stacks: 0, until: 0 };
           const _qAdd = qingChain >= 3 ? 2 : 1;   // 3链：凝识附加的集谐干涉升为 2 层
           targetState["心识锁定"] = { stacks: Math.min(qingLockMax, (_q0.stacks || 0) + _qAdd), until: _tEv + 30 };
@@ -4730,6 +5153,7 @@
         if (suoRes && (String(ev.skill) === "a10" || String(ev.skill) === "a11")) suoRes.phase = "念起";   // 刻心念结束→念起
         // 清宵【天心空明】：施放重击·弦剑（z01）→ 目标附加心识锁定（默认 3 层；2链强化为 6 层）
         //   3链【万物和鸣】/6链【清邪剑诀】都取「施放弦剑期间目标心识锁定的最高层数」作为层数
+        //   ★ v362：整段是旧内联分支，legacyRoleBranches["清宵"]=false 时由下面的 Mech post 规则接管
         if (qingState && chrCN(ev.chr) === "清宵") {
           const _skQ2 = String(ev.skill);
           if (_skQ2 === "z01") {
@@ -4757,6 +5181,19 @@
             ledger.hits[ledger.hits.length - 1].qingJue = { removed: _jeN, lock: _lockJ, left: qingState.jue };
           }
           if (_skQ2 === "z11") qingState.wanwu = 0;   // 3链：施放天钧荡煞后移除万物和鸣
+        }
+        // 声明式「命中后」（B0 · v362 · Mech）：target / take / append / emit / log
+        //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
+        if (_mech.size && window.Mech) {
+          const _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive);
+          if (_mp && _mp.appends) {
+            for (const _ap2 of _mp.appends) {
+              const _sdA = skillDef(ev.chr, _ap2.skill);
+              const _rA = Engine.Damage.hit(ev.chr, _ap2.skill, _ap2.buffs, whiteAtk, null, _ap2.times, 0, _hitOpts);
+              TL.record(ledger, { t: _tEv, chr: ev.chr, skill: _ap2.skill, times: _ap2.times, mechAppend: true }, _sdA, _rA, _ap2.buffs, targetState);
+              if (_ap2.log && _ap2.log.key) ledger.hits[ledger.hits.length - 1][_ap2.log.key] = _ap2.log.value;
+            }
+          }
         }
         if (zf) ledger.hits[ledger.hits.length - 1].zf = { yan: zf.yan, embers: zf.embers.length, conv: zf.conv, spent: zf.spent, res: _resUse };    // 偏谐值累积：每段命中 +gain × 累积效率（莫宁谐振场 +50%）；处决后 lockout 秒内不累积
         if (_hitOpts && _hitOpts.suoJinjie) ledger.hits[ledger.hits.length - 1].detail.suoPhase = "念劫";
@@ -4952,6 +5389,9 @@
       const duration = endT - (ledger.startT ?? 0);
       return {
         hits: ledger.hits, cum: ledger.cum, cumSeries: ledger.cumSeries, duration: Math.max(0.001, duration), startT: ledger.startT, buffs: [...buffMap.values()], effTotal, effDetail,
+        // B0 · v362：声明式角色的资源真身在 Mech 状态里 → 这里给一份只读视图，诊断面板/测试沿用旧字段名
+        //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
+        mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
         hg: { v: hg.v, peak: hg.peak, exec: hg.exec, blocked: hg.blocked, max: HARM_GAUGE.max, lockUntil: hg.lockUntil },   // 偏谐值槽终态
         jx: { layers: jxLayers, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数
         aim: aimMode ? {
@@ -4971,7 +5411,10 @@
         energy: Object.fromEntries(energyState),
         xin: xinRes,
         suo: suoRes,
-        qing: qingRes,
+        qing: qingRes || (function () {
+          const _st = _mech.get("清宵");
+          return _st ? _st.res : null;    // legacy 关：返回 Mech 状态（字段名与旧 qingRes/qingState 兼容）
+        })(),
         dania: daniaRes,
         aimSync: aimSync ? aimSync.value : null,
         aimReso: aimReso ? aimReso.value : null,
