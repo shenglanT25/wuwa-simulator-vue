@@ -2302,6 +2302,7 @@
         crit: w.k === "crit" ? w.v : 0,
         cdm: w.k === "cdm" ? w.v : 0,
         atkPct: w.k === "atkStat" ? w.v : 0,
+        er: w.k === "er" ? w.v : 0,          // v366：副词条「共鸣效率」→ 面板 ER（panelEROf）
         reso: w.reso || w.r || {},     // 新库字段 reso；兼容旧 r
         desc: `${w.s}★ ${wt} · 副词条 ${SUBNAME[w.k] || w.k} +${(w.v * 100).toFixed(1)}%（谐振按档案解析）`
       };
@@ -2513,7 +2514,13 @@
       const DEF_WN = {
         zan: "焰光裁定", fei: "和光回唱", chun: "裁春", lok: "万物持存的注释", qing: "云琅",
         da: "赝作的矮星", mo: "宙算仪轨", jin: "时和岁稔", zhe: "掣傀之手", shou: "星序协响",
-        "心": "玉阙玄华", xin: "玉阙玄华", "锁暝": "沉冥", suo: "沉冥"
+        "心": "玉阙玄华", xin: "玉阙玄华", "锁暝": "沉冥", suo: "沉冥",
+        // v366 §32 批：B3 报告 Q1/Q2 —— 两个人的专武此前完全没映射（白值/副词条/谐振全 0）
+        //   爱弥斯：appfeng 1210.json official.weapon[0] = 永远的启明星（迅刀 5★），31 号文档已核
+        //   琳奈：appfeng 1509.json official.weapon[0] = 溢彩荧辉（**佩枪** 5★）
+        //     —— 同批把 data\角色-面板.js 里她的武器类型从「迅刀」改成「佩枪」（官方 weaponType=佩枪），
+        //        否则 wpOf() 会在迅刀库里找不到这把枪，白值恒 375
+        "爱弥斯": "永远的启明星", "琳奈": "溢彩荧辉"
       };
       const o = {};
       const pick = (nm) => {
@@ -2524,6 +2531,7 @@
             crit: w.k === "crit" ? w.v : 0,
             cdm: w.k === "cdm" ? w.v : 0,
             atkPct: w.k === "atkStat" ? w.v : 0,
+            er: w.k === "er" ? w.v : 0,          // v366：副词条「共鸣效率」→ 面板 ER（panelEROf）
             reso: w.reso || w.r || {}
           };
         }
@@ -2849,17 +2857,27 @@
           // 无 dur 的「普攻/重击」类：限制到该技能类型（如焰光裁定「普攻无视防御」）
           const _onlyTypes = (e.onlyTypes && e.onlyTypes.length) ? e.onlyTypes
             : ((!e.dur && (e.z === "defIgnore" || e.z === "skilldeep")) ? trigToTypes(trig) : null);
+          // ★ v366：三种新触发/过滤写法（都是通用词，不认角色名）
+          //   e.effect = "虚湮效应"   → 只在该效应被附加时触发（onEffect 指定效应名，替掉旧的「附加效应」通配）
+          //   e.on     = ["offset:骇破·偏移", "effect:聚爆效应"]
+          //                            → 「任一满足」触发（偏移≠异常效应，不能混进「附加效应」那条通路）
+          //   e.el     = "热熔"        → 属性过滤（res/def/deep 等乘区也能按属性限定，不只 elem/elemdeep）
+          //   e.pair   = {a:"霜渐效应", b:"heal", win:6}
+          //                            → 双条件窗口：a 与 b 都还在 win 秒内才生效（栖霞饮露【染雪色】+【生漪】）
+          const _elemT = e.el || ((e.z === "elem" || e.z === "elemdeep" || e.z === "res") ? keyOk : null);
           out.push({
             id: "wp:" + chr + ":" + i,
             owner: chr, team: isTeam, chr: chr,
             skill: trigToSkill(trig),
-            onEffect: (/附加效应/.test(trig)) ? "*" : null,
-            dur: e.dur || 999,
+            onEffect: e.effect ? String(e.effect) : ((/附加效应/.test(trig)) ? "*" : null),
+            onAny: (e.on && e.on.length) ? e.on.slice() : null,
+            pairWin: e.pair || null,
+            dur: e.pair ? (e.pair.win || 6) : (e.dur || 999),
             zone: (e.z === "defIgnore" ? "def" : (e.z === "def" ? "defPct" : (e.z === "hp" ? "hpPct" : e.z))),   // defIgnore=无视防御；def=防御%；hp=生命%
             value: val,
             type: keyOk,                       // null = 全属性/全类型（skilldeep/vuln 用）
             skillTypes: (e.z === "skill" && keyOk) ? [keyOk] : undefined,   // 技能类型过滤
-            elemType: ((e.z === "elem" || e.z === "elemdeep") && keyOk) ? keyOk : undefined,        // 属性过滤
+            elemType: ((e.z === "elem" || e.z === "elemdeep" || e.z === "res" || e.z === "def" || e.z === "defIgnore" || e.z === "deep" || e.z === "vuln") && _elemT) ? _elemT : undefined,        // 属性过滤
             onlyTypes: (e.z === "defIgnore" ? undefined : ((_onlyTypes && _onlyTypes.length) ? _onlyTypes : undefined)),
             onlyCastTypes: (e.z === "defIgnore" && _onlyTypes && _onlyTypes.length) ? _onlyTypes : undefined,
             triggerTypes: _tt.length ? _tt : undefined,
@@ -2908,8 +2926,93 @@
       return out;
     }
 
+    /* ============================================================
+       panelEROf(chr, activeBuffs) —— 角色面板「共鸣效率」（v366）
+       ------------------------------------------------------------
+       口径（与 机制交流\术语约定.md §9.5.2 的长期待办对齐）：
+         ER = 角色基础 100%
+            + 声骸副词条「共鸣效率」（echoBonus().erPct）
+            + 武器**副词条**共鸣效率（wpOf(chr).er，如 宙算仪轨/栖霞饮露/星序协响 77.04%）
+            + 武器谐振顶层 reso.er 与所有 `zone:"er"` 增益（这两类都走 buff 通路，故扫 activeBuffs）
+            + 手动值 ECHO_CONFIG[chr].er（单位：%，老口径，兼容既有方案）
+       ★ ER 本身**不进直伤乘区**（Engine.Damage.hit 里 `case "er": break`）。
+         它只喂「按共鸣效率换算」的效果：莫宁 干涉标记 0.25%/1%（上限 40%）、
+         莫宁 C2 暴伤 0.2%/1%（上限 32%）、临界协议 暴击 0.5%/1%（上限 80%）+ 暴伤 1%/1%（上限 160%）。
+       ============================================================ */
+    function panelEROf(chr, activeBuffs) {
+      let v = 1;
+      const cfg = ECHO_CONFIG[chr] || ECHO_CONFIG[chrCN(chr)] || {};
+      if (cfg.er != null && isFinite(Number(cfg.er))) v += Number(cfg.er) / 100;
+      const w = (typeof wpOf === "function") ? wpOf(chr) : null;
+      if (w && w.er) v += w.er;
+      try { const ec = echoBonus(chr); v += (ec.erPct || 0); } catch (e) { /* 早期探针没有 echoBonus */ }
+      for (const b of (activeBuffs || [])) {
+        if (b.zone !== "er") continue;
+        // 归属过滤：套装条目只给穿了那套的角色；角色专属只给本人；"*"/team 给全队
+        if (b.fromSet && cfg.set !== b.fromSet) continue;
+        if (b.chr && b.chr !== "*" && !b.team && !chrSame(b.chr, chr)) continue;
+        if (b.forChr && !(Array.isArray(b.forChr) ? b.forChr : [b.forChr]).some(function (c) { return chrSame(c, chr); })) continue;
+        v += b.value;
+      }
+      return v;
+    }
+    window.panelEROf = panelEROf;
+
     // 双爆口径：expect=期望值（含双爆加权，默认）｜crit=全暴击（对齐实战伤害数字）
     var CRIT_MODE = "expect";
+
+    /* ============================================================
+       skillEffectNames(sd, chr) —— 「本次技能」会给目标附加的效应/偏移名单
+       ------------------------------------------------------------
+       为什么需要：旧的 `onEffect:"*"`（trig 写「附加效应」）只判「这个角色能附加任意效应」，
+       粒度太粗 —— 蜃影/碎骨/永远的启明星的触发条件其实是**附加【骇破·偏移】/【震谐·偏移】/【聚爆效应】**，
+       而偏移不属于异常效应，混进「附加效应」通路就会误触发。
+       这里按技能的 applyEffect / applyOffset / offsetMode(ModeIn) / effectMode 门 / 角色级 effects 求值，
+       是「这一次命中的技能到底附加了什么」，不认角色名。
+       ============================================================ */
+    function skillEffectNames(sd, chr) {
+      const out = [];
+      if (!sd) return out;
+      const md = (typeof modeOfChr === "function") ? (modeOfChr(chr) || "") : "";
+      // effectMode：技能自带效应只在指定【共鸣模态】下附加（与 TL.applyEffects 同一口径）
+      const gate = !sd.effectMode || (md && md === sd.effectMode);
+      if (gate) {
+        if (sd.eff) out.push(String(sd.eff));
+        if (sd.applyEffect) out.push(String(sd.applyEffect));
+      }
+      if (sd.applyOffset) out.push(String(sd.applyOffset));
+      if (sd.offsetMode) out.push((md === "集谐") ? "集谐·偏移" : "震谐·偏移");
+      if (sd.offsetModeIn && md === sd.offsetModeIn) out.push(sd.offsetModeIn + "·偏移");
+      const ce = (CHARS[chr] && CHARS[chr].effects) || [];
+      for (let i = 0; i < ce.length; i++) out.push(String(ce[i]));
+      return out;
+    }
+    // 「本次命中是否属于某个触发条件」——onAny 的每一项都是 "kind:名字"
+    //   effect:虚湮效应 → 本技能附加该效应（或目标身上已有，含角色级 effects）
+    //   offset:骇破·偏移 → 本技能附加该偏移（或目标身上该偏移仍未过期）
+    //   heal            → 本技能造成治疗
+    function _trigHit(b, sd, chr, ctx) {
+      const evT = ((ctx && ctx.ev) || {}).t || 0;
+      const names = skillEffectNames(sd, chr);
+      for (let i = 0; i < b.onAny.length; i++) {
+        const spec = String(b.onAny[i] || "");
+        const cut = spec.indexOf(":");
+        const kind = cut < 0 ? spec : spec.slice(0, cut);
+        const nm = cut < 0 ? "" : spec.slice(cut + 1);
+        if (kind === "heal") {
+          if (sd && sd.heal) return true;
+          continue;
+        }
+        if (names.indexOf(nm) >= 0) return true;
+        if (kind === "offset") {
+          const st = ctx && ctx.targetState && ctx.targetState[nm];
+          if (st && st.offset && (st.until || 0) >= evT) return true;
+        } else if (kind === "effect") {
+          if (ctx && ctx.appliedEffects && ctx.appliedEffects.has(nm)) return true;
+        }
+      }
+      return false;
+    }
 
     // ===== Engine.Buff：buff 生效判定（P1c）=====
     // 五步短路：链数 → 套装 → 归属 → 触发条件；返回 {on, why}，why 给人看
@@ -2951,6 +3054,12 @@
       }
       const ev = ctx.ev;
       if (!chrSame(b.chr, ev.chr)) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
+      // ★ v366：onAny = 「任一满足」的触发条件（偏移 / 指定效应 / 治疗），先用精确的「本技能附加了什么」判定
+      if (b.onAny && b.onAny.length) {
+        const _sd0 = skillDef(ev.chr, ev.skill);
+        return _trigHit(b, _sd0, ev.chr, ctx) ? { on: true, why: '' }
+          : { on: false, why: '未满足触发条件（需 ' + b.onAny.join(' 或 ') + '）' };
+      }
       if (b.onEffect === "*") {        // 武器「附加效应」：任意效应已施加即可
         return (ctx.appliedEffects && ctx.appliedEffects.size) ? { on: true, why: '' } : { on: false, why: '尚未附加任何效应' };
       }
@@ -3627,7 +3736,7 @@
           case "effectdeep": elemAcc.effectdeep[b.effect || ""] = (elemAcc.effectdeep[b.effect || ""] || 0) + b.value; break;
           case "effect": elemAcc.effect[b.effect || ""] = (elemAcc.effect[b.effect || ""] || 0) + b.value; break;
           case "elemdeep": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elemdeep += b.value; break;
-          case "def": defIgn += b.value; break;
+          case "def": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; defIgn += b.value; break;
           case "fixAtk": fixAtkBuff += b.value; break;          // 全队固定攻击（如洛可可解放）
           case "skilldeep": {
             const _sdT = b.skillTypes || (b.type ? [b.type] : null);
@@ -3805,6 +3914,20 @@
         const _jrK = _jrLife / 1000;                                           // 每 1000 生命 = 1 个单位
         fixAtkBuff += (opts && opts.jrYinYang) ? Math.min(2500, 50 * _jrK) : Math.min(1800, 36 * _jrK);
         elem += Math.min(0.75, 0.015 * _jrK);
+        // ★ v366 §32 批 —— C2【命火】倍率（**口径已由用户选定 2026-11-15，待实机验证**）
+        //   原文（_scripts\_appfeng-cache\1212.json mingzuo C2）：
+        //     「若景燃处于荧惑状态且【命火】不为 0 时，施放重击·劫魄或踏罡消耗 25 点【命火】，
+        //       并使本次伤害倍率基于生命上限增加：景燃自身生命上限大于 25000 点时，
+        //       每超过 1000 点生命上限增加伤害倍率，最多计入 25000 点生命上限。」
+        //   原文两种读法差一个数量级（字面读法下景燃 15,375 生命永远拿不到），用户 2026-11-15 选定：
+        //     **每 1000 点生命都算，最多计入 25000 点** → 单位数 = min(25, 生命/1000)，
+        //     单位倍率取技能库那两条「每 1000 最大生命增加伤害」的分段行：z01（重击·劫魄）21.1%、
+        //     z11（重击·踏罡）21.65% —— 它们本来就是按这个口径录的，只是从未接线。
+        //   接入方式：z01/z11 的 mult 是「每 1000 生命」的单价，实际倍率 = 单价 × 单位数。
+        //   入口：轴行「资源」列 > 0 = 处于荧惑且【命火】≠0（与爱弥斯 C1「资源>0 = 处于即刻响应」同款口径）。
+        if ((String(sd.id) === "z01" || String(sd.id) === "z11") && (resLayers || 0) > 0) {
+          multAdd += sd.mult * (Math.min(25, _jrK) - 1);
+        }
       }
       const _scale = (opts && opts.scale) || sd.scale;
       const baseVal = _scale === "life" ? (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct))
@@ -4055,10 +4178,10 @@
       return n;
     };
     // 效应 DOT 结算：返回本步结算的伤害与明细（层数变化由 dotTicks 内部处理）
-    TL.dotStep = function (ev, targetState, nowActive) {
+    TL.dotStep = function (ev, targetState, nowActive, opts) {
       var dmgSum = 0, details = [];
       for (var n in targetState) {
-        var ticks = dotTicks(targetState, n, ev.t || 0);
+        var ticks = dotTicks(targetState, n, ev.t || 0, opts);
         if (!ticks.length) continue;
         var lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
         var boost = effBoostOf(nowActive, n);
@@ -4377,8 +4500,21 @@
     function runSimulation(axis, seed) {
       const buffMap = new Map(); // id -> {…b, start, end}
       // 武器谐振 buff（按当前配装动态生成），与常驻 BUFFS 合并
-      const _allBuffs = (typeof weaponResoBuffs === "function")
-        ? BUFFS.concat(weaponResoBuffs()) : BUFFS;
+      // ★ v366：带 `pair`（双条件窗口）的武器条目**不进** _allBuffs —— 它们不是「某技能触发 → 生效 dur 秒」，
+      //   而是「两个标记各自还剩多久」的状态窗口，由下面的 _wpPairList 在每次事件按时间判活。
+      const _wpResoAll = (typeof weaponResoBuffs === "function") ? weaponResoBuffs() : [];
+      const _wpPairList = [];
+      const _wpPairState = {};
+      const _wpResoPlain = [];
+      for (const _wb of _wpResoAll) {
+        if (_wb.pairWin && _wb.owner) {
+          _wpPairList.push({
+            id: _wb.id, cn: chrCN(_wb.owner), a: String(_wb.pairWin.a || ""), win: Number(_wb.pairWin.win) || 6,
+            zone: _wb.zone, value: _wb.value, name: _wb.name, who: _wb.who
+          });
+        } else _wpResoPlain.push(_wb);
+      }
+      const _allBuffs = BUFFS.concat(_wpResoPlain);
       const ledger = { hits: [], cum: 0, cumSeries: [], startT: null };   // P3d：账本
 
       // 「战斗满buff」口径：常驻类加成（dur>=999）在该角色登场前也已计入，从轴起点即生效
@@ -4418,6 +4554,19 @@
       const suoKey = [...axisChrs].find(function (c) { return chrCN(c) === "锁暝"; });
       const xinChain = xinKey ? ((ECHO_CONFIG[xinKey] || {}).chain || 0) : 0;
       const xinRes = xinKey ? { ying: 0, zhao: 0, tongyu: false } : null;   // 应世心 / 照世心 / 统御众机
+      // 心【霆心域】（v366 · 电磁模态）：上限 100 层
+      //   原文（_scripts\_appfeng-cache\1311.json 共鸣回路·共鸣模态·电磁）：
+      //     「队伍中的角色为目标添加【电磁爆发】后，每添加 1 层【电磁爆发】使心获得 1 层霆心域，可叠加 100 层，
+      //       并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
+      //     「施放共鸣技能·踏月归心一定时间后，消耗全部霆心域。」
+      //   C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次。」
+      //   ★ 转化链条的**上一环（电磁爆发层数从哪来）在本项目没有建模**：原文对「电磁效应叠满 → 电磁爆发」
+      //     只给了千咲延1 的「上限 +3」，没给产生规则；EFFECT_MECH 里电磁效应是 dot 型（每次结算层数减半），
+      //     没有 burst 分支，技能数据里也没有任何一条标「添加电磁爆发」。所以本轮：
+      //       ① 霆心域本体建成真资源（上限 100 / 进战补到 50(C1) / 踏月归心后清空）；
+      //       ② 入口两条 —— C1 的进战补 50，和**轴行「资源」列手填层数**（用户强调的轴编辑自由度，保留）；
+      //       ③ 转化那一步（电磁爆发 → 霆心域）留空并在 32 号报告写清卡在哪。
+      const xinTxy = xinKey ? { v: 0, max: 100 } : null;
       // 穗穗共鸣链（v363 B1）：C2 的触发口径要读链数
       const ssKey = [...axisChrs].find(function (c) { return chrCN(c) === "穗穗"; });
       const ssChain = ssKey ? ((ECHO_CONFIG[ssKey] || {}).chain || 0) : 0;
@@ -4474,6 +4623,9 @@
         feiState.fuyin = Math.max(0, Math.min(100, _fr.fy == null ? 0 : Number(_fr.fy)));
       }
       const xinMode = xinKey ? modeOfChr(xinKey) : null;
+      // 心 C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次」
+      //   → 轴起点（进战）即 50 层；12 秒的重复触发在单轴内不重复建模（进战只有一次）。
+      if (xinTxy && xinMode === "电磁" && ((((ECHO_CONFIG[xinKey] || {}).chain) || 0) >= 1)) xinTxy.v = 50;
       // 景燃（v363 B1）：C3【阴阳交错】窗口——施放共鸣解放·万鬼同葬（r1）后 15 秒内替换【阳变阴合】
       let jrYinYangUntil = -1;
       let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
@@ -4725,9 +4877,57 @@
           }
         }
         // 常驻 buff（dur>=999）补全：若整个轴内从未有该角色技能，则从轴起点算起
+        // ★ v366：武器「双条件窗口」（数据驱动，栖霞饮露【染雪色】+【生漪】）——
+        //   原文：「每次附加霜渐效应获得【染雪色】(6s)；每次造成治疗获得【生漪】(6s)。
+        //          自身同时持有【染雪色】和【生漪】时，附近队伍中所有角色攻击提升 20%~40%。」
+        //   两个标记各自 6 秒，所以只要「最后一次附加霜渐」与「最后一次造成治疗」都还在 win 秒内就成立。
+        if (_wpPairList.length) {
+          for (const _pp of _wpPairList) {
+            const _tP = ev.t || 0;
+            const _stP = _wpPairState[_pp.id] || (_wpPairState[_pp.id] = { a: -1e9, b: -1e9 });
+            if (chrCN(ev.chr) === _pp.cn) {
+              const _sdP = skillDef(ev.chr, ev.skill);
+              if (_sdP && skillEffectNames(_sdP, ev.chr).indexOf(_pp.a) >= 0) _stP.a = _tP;
+              if (_sdP && _sdP.heal) _stP.b = _tP;
+            }
+            if (_tP <= _stP.a + _pp.win && _tP <= _stP.b + _pp.win) {
+              buffMap.set(_pp.id, {
+                id: _pp.id, name: _pp.name, zone: _pp.zone, value: _pp.value, team: true,
+                scope: "team", who: _pp.who, start: Math.max(_stP.a, _stP.b), end: Math.min(_stP.a, _stP.b) + _pp.win
+              });
+            } else if (buffMap.has(_pp.id)) {
+              buffMap.delete(_pp.id);
+            }
+          }
+        }
         const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0));
-        const _dot = TL.dotStep(ev, targetState, nowActive);   // P3c
-        if (_dot.dmg) { effTotal += _dot.dmg; for (const _dd of _dot.details) effDetail.push(_dd); }
+        // 莫宁·共鸣解放·临界协议（r11）：「莫宁自身共鸣效率大于 100% 时，每超过 1% 的共鸣效率使该技能
+        //   造成伤害的暴击提升 0.5%（上限 80%），并使造成的暴击伤害提升 1%（上限 160%）」（1209.json skill[3]）
+        //   ★ v366（B3 报告 Q10）：随「共鸣效率进面板」一起接上；ER 口径见 panelEROf()
+        if (_moLive && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "r11") {
+          const _erP = Math.max(0, (panelEROf(moKey, nowActive) - 1) * 100);
+          const _crP = Math.min(0.80, _erP * 0.005), _cdP = Math.min(1.60, _erP * 0.01);
+          if (_crP > 0) nowActive.push({ id: "mo_crit_proto", zone: "crit", value: _crP, name: "莫宁·临界协议·暴击+" + (_crP * 100).toFixed(1) + "%(ER" + (100 + _erP).toFixed(0) + "%)" });
+          if (_cdP > 0) nowActive.push({ id: "mo_cdm_proto", zone: "cdm", value: _cdP, name: "莫宁·临界协议·暴伤+" + (_cdP * 100).toFixed(1) + "%" });
+        }
+        // 心【霆心域】·电磁模态：目标【电磁效应】每次触发时不再减少层数（1311.json 共鸣回路）
+        //   → dotStep 传 noDecay（只对电磁模态生效，别的效应照旧扣层）
+        const _dot = TL.dotStep(ev, targetState, nowActive, (xinTxy && xinMode === "电磁") ? { noDecay: true } : null);   // P3c
+        if (_dot.dmg) {
+          // 心 6 链·电磁模态：「处于战斗状态时，心附近一定范围内的目标受到【电磁效应】的伤害可暴击，
+          //   暴击固定为 80%，暴击伤害固定为 230%」（1311.json mingzuo[5]）
+          //   → 期望倍率 = 1 + 0.80×(2.30−1) = 2.04（与全局双爆口径 CRIT_MODE=expect 一致）
+          const _xinC6Elec = !!(xinTxy && xinMode === "电磁" && ((((ECHO_CONFIG[xinKey] || {}).chain) || 0) >= 6));
+          if (_xinC6Elec) {
+            let _s6 = 0;
+            for (const _dd of _dot.details) {
+              if (_dd.name === "电磁效应") _dd.dmg = _dd.dmg * (1 + 0.80 * 1.30);
+              _s6 += _dd.dmg;
+            }
+            _dot.dmg = _s6;
+          }
+          effTotal += _dot.dmg; for (const _dd of _dot.details) effDetail.push(_dd);
+        }
         const sd = skillDef(ev.chr, ev.skill);
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
         // 爱弥斯：二段蓄力 +100 同步率；光翼共奏/终结消耗
@@ -4886,8 +5086,7 @@
           if (["变5", "变6"].indexOf(_skX) >= 0) xinRes.zhao = Math.min(300, xinRes.zhao + 300);
           if (_skX === "e03") xinRes.tongyu = true;    // 万阙连衡 → 统御众机
           if (_skX === "z06") xinRes.tongyu = false;   // 临寰宇结束统御
-        }
-        // 景燃（v363 B1）：C3【阴阳交错】——施放共鸣解放·万鬼同葬（r1）后 15 秒内，阳变阴合替换为阴阳交错
+        }        // 景燃（v363 B1）：C3【阴阳交错】——施放共鸣解放·万鬼同葬（r1）后 15 秒内，阳变阴合替换为阴阳交错
         if (chrCN(ev.chr) === "景燃") {
           if (String(ev.skill) === "r1") jrYinYangUntil = (ev.t || 0) + 15;
           if (_hitOpts) _hitOpts.jrYinYang = (ev.t || 0) < jrYinYangUntil;
@@ -4898,6 +5097,30 @@
         //   （同奏模态那半条「灯同辉角色全伤害加深20%」需要记录谁拿到过灯同辉 → 未建模，见 23 号文档）
         if (xinKey && chrCN(ev.chr) === "心") {
           const _skX3 = String(ev.skill), _tX3 = ev.t || 0;
+          // ---- v366【霆心域】：轴行「资源」列 = 手动入口（用户强调的轴编辑自由度，与自动口径并存）----
+          if (xinTxy && Number(ev.res) > 0) xinTxy.v = Math.min(xinTxy.max, Number(ev.res));
+          // C1【授以舟楫渡潮生】·电磁模态：踏月归心（e01）最后一段主动触发一次【电磁效应】伤害
+          //   倍率 = 42% × 自身霆心域层数 × 目标当前电磁效应层数对应的电磁效应伤害倍率
+          // C3（溪山深处留归梦）·电磁模态：万阙垂天（r01）最后一段命中带电磁效应的目标 → 1500% × 同一倍率
+          if (xinTxy && xinMode === "电磁") {
+            const _xCh = ((ECHO_CONFIG[xinKey] || {}).chain) || 0;
+            const _elecSt = (targetState["电磁效应"] && targetState["电磁效应"].stacks) || 0;
+            const _lvX = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+            const _boostX = effBoostOf(nowActive, "电磁效应");
+            const _elecCrit = _xCh >= 6 ? (1 + 0.80 * 1.30) : 1;   // C6：电磁伤害可暴击（固定 80%/230%）
+            if (_xCh >= 1 && _skX3 === "e01" && _elecSt > 0 && xinTxy.v > 0) {
+              const _dX = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 0.42 * xinTxy.v) * _elecCrit;
+              effTotal += _dX;
+              effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX, boost: _boostX, xinC1: true, txy: xinTxy.v });
+            }
+            if (_xCh >= 3 && _skX3 === "r01" && _elecSt > 0) {
+              const _dX3 = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15.0) * _elecCrit;
+              effTotal += _dX3;
+              effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX3, boost: _boostX, xinC3: true });
+            }
+            // 消耗：踏月归心打完清空霆心域（原文「施放共鸣技能·踏月归心一定时间后，消耗全部霆心域」）
+            if (_skX3 === "e01") xinTxy.v = 0;
+          }
           if (xinMode === "同奏" && (_skX3 === "变3" || _skX3 === "变6")) {
             buffMap.set("xin_gy_atk", {
               id: "xin_gy_atk", name: "心固有·诸相同奏后自身攻击+50%(8s)", zone: "atk", value: 0.50,
@@ -4986,20 +5209,48 @@
           const _qAdd = qingChain >= 3 ? 2 : 1;   // 3链：凝识附加的集谐干涉升为 2 层
           targetState["心识锁定"] = { stacks: Math.min(qingLockMax, (_q0.stacks || 0) + _qAdd), until: _tEv + 30 };
         }
-        // 莫宁：对观测标记目标处决 → 干涉标记 8s + 全队暴伤（按莫宁共鸣效率，每超过100% 1点=0.2%，上限32%）
-        //   ★ v365 B3：这条属于**跨系统桥**（目标状态 + 面板共鸣效率换算成队伍 buff），不进 DATA_STATES；
-        //     guard 从 `mo` 改成 `_moLive`，这样 legacy 关了也照旧生效（26 号台账 §4.3 记录）
-        if (_moLive && _isHarm && _execOK && targetState["观测标记"] && (targetState["观测标记"].until || 0) > _tEv) {
-          targetState["干涉标记"] = { stacks: 1, until: _tEv + 8 };
-          const _mbE = echoBonus(moKey);
-          const _erManual = (ECHO_CONFIG[moKey] || {}).er;
-          const _er = 100 + ((_erManual != null) ? _erManual : ((_mbE.erPct || 0) * 100));
-          const _cdm = Math.min(0.32, Math.max(0, (_er - 100) * 0.002));
-          if (_cdm > 0) {
-            buffMap.set("mo_interfere_cdm", {
-              id: "mo_interfere_cdm", name: "莫宁干涉标记·全队暴伤+" + (_cdm * 100).toFixed(1) + "%",
-              zone: "cdm", value: _cdm, team: true, start: _tEv, end: _tEv + 8, who: "莫宁"
-            });
+        // 莫宁【观测标记】→【干涉标记】（共鸣回路 + C1 + C2）
+        //   回路原文（_scripts\_appfeng-cache\1209.json skill[2]）：
+        //     「队伍中的角色对拥有观测标记的目标造成【谐度破坏】伤害后，莫宁为目标附加干涉标记，持续 8 秒。
+        //       【干涉标记】若目标处于【震谐·干涉】或【集谐·干涉】状态，则附近队伍中所有角色对其造成的伤害提升：
+        //       莫宁自身共鸣效率大于 100% 时，每超过 1% 的共鸣效率计算为 0.25% 的伤害提升，上限 40%。」
+        //   C1【缄默的观测者】：干涉标记持续 +150%（→20 秒）；伤害提升效果不再需要目标处于干涉状态；
+        //                     莫宁为目标附加观测标记时，将同时附加干涉标记。
+        //   C2【熵增的启明星】：附近队伍中所有角色对拥有干涉标记的目标造成的**暴击伤害**提升 0.2%/1% ER（上限 32%）。
+        //   ★ v366 §32 批（B3 报告 Q7）：三处一起修 ——
+        //     ① 数值改走 panelEROf()（以前只有声骸副词条 + 手动能进面板 → 实际恒 0）；
+        //     ② 乘区按原文分开：回路那条原文写「造成的伤害提升」→ zone:"dmg"，
+        //        C2 那条才是「暴击伤害」→ zone:"cdm"（旧实现把回路那条错放进 cdm）；
+        //     ③ 补状态门：两条都要求目标身上有【干涉标记】（C1 起不再额外要求干涉状态）。
+        //   这条属**跨系统桥**（目标状态 + 面板共鸣效率换算成队伍 buff），不进 DATA_STATES；
+        //   guard 用 `_moLive`，legacy 关了也照旧生效（26 号台账 §4.3 记录）。
+        if (_moLive) {
+          const _moChain = ((ECHO_CONFIG[moKey] || {}).chain) || 0;
+          const _ifDur = _moChain >= 1 ? 20 : 8;                 // C1：8s × 2.5 = 20s
+          if (_isHarm && _execOK && targetState["观测标记"] && (targetState["观测标记"].until || 0) > _tEv) {
+            targetState["干涉标记"] = { stacks: 1, until: _tEv + _ifDur };
+          }
+          const _ifSt = targetState["干涉标记"];
+          if (_ifSt && (_ifSt.until || 0) > _tEv) {
+            const _erOver = Math.max(0, (panelEROf(moKey, [...buffMap.values()]) - 1) * 100);   // 超过 100% 的百分点
+            const _needInter = (_moChain < 1);                    // C1 之后不再需要「目标处于干涉状态」
+            const _hasInter = !!(targetState["震谐·干涉"] || targetState["集谐·干涉"]);
+            const _dmgUp = Math.min(0.40, _erOver * 0.0025);
+            if (_dmgUp > 0 && (!_needInter || _hasInter)) {
+              buffMap.set("mo_interfere_dmg", {
+                id: "mo_interfere_dmg", name: "莫宁干涉标记·全队伤害+" + (_dmgUp * 100).toFixed(1) + "%",
+                zone: "dmg", value: _dmgUp, team: true, start: _tEv, end: _ifSt.until, who: "莫宁"
+              });
+            }
+            if (_moChain >= 2) {
+              const _cdm = Math.min(0.32, _erOver * 0.002);
+              if (_cdm > 0) {
+                buffMap.set("mo_interfere_cdm", {
+                  id: "mo_interfere_cdm", name: "莫宁2链·对干涉标记目标暴伤+" + (_cdm * 100).toFixed(1) + "%",
+                  zone: "cdm", value: _cdm, team: true, start: _tEv, end: _ifSt.until, who: "莫宁"
+                });
+              }
+            }
           }
         }
         // 爱弥斯·震谐轨迹：队友响应震谐干涉 → +10 层；r21 星屑共振 + 下一次光翼共奏免消耗
@@ -5339,8 +5590,13 @@
           }
         }
         // 莫宁重击·反演命中 → 观测标记 30s
-        if (mo && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "z21" && _moOK) {
-          targetState["观测标记"] = { stacks: 1, until: (ev.t || 0) + 30 };
+        //   v366（B3 报告 Q7）：C1【缄默的观测者】「莫宁为目标附加观测标记时，将同时附加干涉标记」→ 一条挂上两条
+        if ((mo || _moLive) && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "z21" && _moOK) {
+          const _tZ = ev.t || 0;
+          targetState["观测标记"] = { stacks: 1, until: _tZ + 30 };
+          if ((((ECHO_CONFIG[moKey] || {}).chain) || 0) >= 1) {
+            targetState["干涉标记"] = { stacks: 1, until: _tZ + 20 };   // C1：8s × 2.5
+          }
         }
         // 达妮娅·集谐延奏：下一位角色在窗口内附加【集谐·偏移】→ 自身全伤加深 15%→40%
         if (dyMode === "集谐") {
@@ -5736,6 +5992,7 @@
         utility: utilityState,
         energy: Object.fromEntries(energyState),
         xin: xinRes,
+        xinTxy: xinTxy ? { v: xinTxy.v, max: xinTxy.max } : null,   // v366：【霆心域】终态（层数 / 上限 100）
         suo: suoRes || (function () {
           const _st = _mech.get("锁暝");
           if (!_st) return null;
@@ -7589,17 +7846,22 @@
       }
     }
     // DOT 结算：从 state[name].nextTick 起，每到点结算一次；返回 [{stacks, times}]
-    function dotTicks(state, name, now) {
+    //   opts.noDecay（v366）：本次结算不扣层 —— 心的「共鸣模态·电磁：一定范围内的目标【电磁效应】
+    //   每次触发时不再减少层数」（1311.json 共鸣回路）。缺省照旧。
+    function dotTicks(state, name, now, opts) {
       const m = EFFECT_MECH[name] || {};
       const st = state[name];
       if (!st || !st.stacks || m.kind !== "dot" || !m.interval) return [];
       if (st.nextTick == null) st.nextTick = (st.firstTick != null ? st.firstTick : now) + m.interval;
+      const _noDecay = !!(opts && opts.noDecay);
       const out = [];
       let guard = 0;
       while (st.nextTick <= now && guard++ < 200) {
         out.push(st.stacks);                       // 该次结算用的层数（结算前的值）
-        if (m.tickDelta) st.stacks = Math.max(0, st.stacks + m.tickDelta);
-        if (m.halveOnTick) st.stacks = Math.floor(st.stacks / 2);
+        if (!_noDecay) {
+          if (m.tickDelta) st.stacks = Math.max(0, st.stacks + m.tickDelta);
+          if (m.halveOnTick) st.stacks = Math.floor(st.stacks / 2);
+        }
         st.nextTick += m.interval;
         if (!st.stacks) break;
       }
@@ -7663,7 +7925,7 @@
 
     // 单跳/单次伤害
     //   enemyLv 传 null → 取目标配置等级；elemRes 传 null → 按该效应自身属性从目标配置取抗性
-    function effectHitDamage(name, stacks, lv, enemyLv, elemRes, boost, defIgn) {
+    function effectHitDamage(name, stacks, lv, enemyLv, elemRes, boost, defIgn, multScale) {
       const m = EFFECT_MECH[name] || {};
       if (!stacks) return 0;
       const lvB = effLvBase(lv || 90);
@@ -7673,7 +7935,10 @@
       const _baseRes = (elemRes == null && m.elem) ? targetResistOf(m.elem)
         : (elemRes == null ? 0.10 : elemRes);
       const resF = Math.max(0.1, 1 - _baseRes);
-      return lvB * coef * mult * (1 + (boost || 0)) * defF * resF * (1 - targetDmgRed());
+      // multScale（v366，可选，默认 1）：把「一次效应伤害」整体缩放 —— 心的 C1（42%×霆心域层数）
+      //   与 C3（1500%）都是「效应伤害倍率 × 自身/目标层数」，没有它就表达不了。
+      const _ms = (multScale == null || !isFinite(multScale)) ? 1 : multScale;
+      return lvB * coef * mult * (1 + (boost || 0)) * defF * resF * (1 - targetDmgRed()) * _ms;
     }
 
 

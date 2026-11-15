@@ -331,7 +331,11 @@ window.DATA_BUFFS = [
   //        C3 +80% 只对 r31；C5 +100% 只对 r21；C6 攻击/热熔只在熵变强化窗口内由动态 buff 给。
   { id:"da_c5_dmg",   chr:"da", chain:5, skill:"r21", onlySkills:["r21"], dur:999, zone:"dmg",  value:1.00, name:"达妮娅5链·帷幕终景·布景之形伤害提升100%", who:"达妮娅" },
   // —— 莫宁共鸣链（官方 6 链）——
-  { id:"mo_c2_cdm",   chr:"mo", chain:2, skill:"任意", dur:999, zone:"cdm",  value:0.32, name:"莫宁2链·对干涉标记目标爆伤提升(共鸣效率>100%时每1%→0.2%,上限32%)", who:"莫宁", scope:"team" },
+  // ★ v366 §32 批（B3 报告 Q7）：删掉 mo_c2_cdm 的「常驻 +32% 暴伤」——
+  //   原文 C2【熵增的启明星】是「附近队伍中所有角色对拥有**干涉标记**的目标造成的暴击伤害提升：
+  //   莫宁自身共鸣效率大于 100% 时，每超过 1% 计算为 0.2%，上限 32%」：
+  //   ① 必须目标有【干涉标记】；② 数值由 ER 换算（不是满值 32%）；③ 队伍向。
+  //   现改由 runSimulation 的莫宁段按 panelEROf() 动态生成（mo_interfere_cdm），静态条目删除以免白送 32%。
   { id:"mo_c5_mult",  chr:"mo", chain:5, skill:"a01", onlySkills:["r11"], dur:999, zone:"mult", value:0.40, name:"莫宁5链·共鸣解放·临界协议倍率提升40%", who:"莫宁" },
   { id:"mo_c6_dmg",   chr:"mo", chain:6, skill:"a01", onlySkills:["r11"], dur:999, zone:"dmg",  value:4.00, name:"莫宁6链·共鸣解放·临界协议造成的伤害提升400%", who:"莫宁" },
   // —— 清宵共鸣链（官方 6 链，逐条判读）——
@@ -351,10 +355,16 @@ window.DATA_BUFFS = [
   // —— 莫宁（偏谐加速奶妈）——
   { id:"mo_echo_atk", chr:"mo", skill:"任意", dur:999, zone:"atk", value:0.10, name:"莫宁声骸·全队攻击+10%(常驻)", who:"莫宁", scope:"team" },
   // v356 去双算：隐世回光 p5 由 sd.heal 动态 set_yin_atk_* 统一产生，静态副本已删。
-  { id:"mo_r1_crit",  chr:"mo", skill:"r01", dur:30, zone:"crit", value:0.125, name:"莫宁谐振场·全队暴击+12.5%(30s)", who:"莫宁", scope:"team" },
-  { id:"mo_r1_cdm",   chr:"mo", skill:"r01", dur:30, zone:"cdm",  value:0.25, name:"莫宁谐振场·全队爆伤+25%(30s)", who:"莫宁", scope:"team" },
+  // ★ v366 §32 批（B3 报告 Q8）：删除 mo_r1_crit / mo_r1_cdm / mo_r1_fix 三条。
+  //   核对原文（_scripts\_appfeng-cache\1209.json「谐振场」段）：谐振场只有 5 条效果 ——
+  //   ① 持续 25 秒 ② 展开时造成热熔伤害（共鸣解放伤害）③ 每 3 秒回复范围内登场角色生命
+  //   ④ 范围内所有角色偏谐值累积效率 +50% ⑤ 范围内登场角色抗打断提升。
+  //   **没有**「全队暴击 +12.5% / 爆伤 +25% / +200 固定攻击」——这三条在原文里查无出处（且 dur 30 与 25s 也对不上），
+  //   此前每次进广域都白送，现删除。偏谐值累积 +50%/25s 走 `field:{harm:"t+25"}` 那条（C201 守），不受影响。
   { id:"mo_yy_deep",  chr:"mo", skill:"延1", dur:30, zone:"deep", value:0.15, name:"莫宁延奏·全队全伤加深15%(30s)", who:"莫宁", scope:"team" },
-  { id:"mo_r1_fix",   chr:"mo", skill:"r01", dur:30, zone:"fixAtk", value:200, name:"莫宁谐振场·全队+200固定攻击(30s)", who:"莫宁", scope:"team" },
+  // v366（B3 报告 Q10）：固有【蓝图】「莫宁的共鸣效率提升 10%」→ 面板 ER 的来源之一
+  //   （panelEROf 汇总 zone:"er"；ER 本身不进直伤乘区，只喂「按共鸣效率换算」的效果）
+  { id:"mo_passive_er", chr:"mo", skill:"任意", dur:999, zone:"er", value:0.10, name:"莫宁固有·蓝图·共鸣效率+10%", who:"莫宁" },
   // ===== P6：共鸣链 buff（自动解析 + 人工复核，非 mult 类 87 条）=====
   { id:"ch__5_cdm_1", chr:"漂泊者-导电", chain:5, dur:999, needFlag:true, zone:"cdm", value:0.2, name:"漂泊者-导电5链·临界共鸣状态爆伤+20%(勾选满足)", who:"漂泊者-导电" },
   { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:999, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },

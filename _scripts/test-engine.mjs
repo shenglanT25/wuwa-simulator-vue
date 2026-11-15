@@ -742,7 +742,7 @@ export async function runAll() {
           z11:{ dmg:Math.round(z11.dmg), mo:z11.mo, peak:r1.hg.peak },
           z21:{ dmg:Math.round(z21.dmg), mo:z21.mo, obs:a11b.stateSnap['观测标记'] || 0 },
           under:{ dmg:Math.round(z11u.dmg), mo:z11u.mo },
-          varWide:{ jing:v1.mo.jing, mode:v1.mo.mode, xiang:a11v.mo.xiang, buff:(a11v.buffIds||[]).indexOf('mo_r1_crit') >= 0 },
+          varWide:{ jing:v1.mo.jing, mode:v1.mo.mode, xiang:a11v.mo.xiang, buff:BUFFS.filter(function(b){ return /^mo_r1_/.test(b.id); }).length === 0 },
           exp:{ mode:a11e.mo.mode },
           final:r2.mo
         };
@@ -1819,26 +1819,52 @@ export async function runAll() {
     n71 = "锁暝 r01 + 变1 → 妄执 " + o.wangzhi;
   } catch (e) { n71 = String(e.message); }
   add("C71", "锁暝妄执（r01/变奏+200）", c71, n71);
-  // C72 莫宁：对观测标记目标处决 → 干涉标记 + 全队暴伤（按共鸣效率）
+  // C72 莫宁干涉标记：目标有【观测标记】→ 处决附加【干涉标记】→ 全队伤害提升（回路 0.25%/1% ER，上限 40%）
+  //     与 C2 暴击伤害提升（0.2%/1% ER，上限 32%）——v366 按原文分成两个乘区、数值统一走 panelEROf()
   let c72 = false, n72 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('莫宁');
       var cfg=ECHO_CONFIG['莫宁']=ECHO_CONFIG['莫宁']||{};
-      var old=cfg.er, out={};
-      try{
-        cfg.er=20;   // ER 120%
-        var a=runSimulation([{t:1,chr:'莫宁',skill:'谐1',mult:null,times:1,res:0,note:''}],
+      var old=cfg.er, oc=cfg.chain, out={};
+      function sim(){
+        return runSimulation([{t:1,chr:'莫宁',skill:'谐1',mult:null,times:1,res:0,note:''}],
           { targetState:{ '观测标记':{stacks:1,until:999} }, hgV:100 });
+      }
+      try{
+        cfg.chain=2; cfg.er=20;   // 手动 ER +20%（面板 ER = 100% + 声骸 + 武器副词条 + zone:"er" + 手动，见术语约定 §9.5.2）
+        var er = panelEROf('莫宁', BUFFS.filter(function(b){ return b.zone==='er' && b.dur>=999; }));
+        var a=sim();
         out.interfere=a.mo && a.mo.interfere;
-        out.buff=(a.buffs||[]).filter(function(b){return b.id==='mo_interfere_cdm';})[0];
-      } finally { cfg.er=old; }
+        out.er=er;
+        var dm=(a.buffs||[]).filter(function(b){return b.id==='mo_interfere_dmg';})[0];
+        var cd=(a.buffs||[]).filter(function(b){return b.id==='mo_interfere_cdm';})[0];
+        out.dmg=dm&&dm.value; out.cdm=cd&&cd.value; out.zoneD=dm&&dm.zone; out.zoneC=cd&&cd.zone;
+        cfg.er=200;               // 拉高 ER 验上限
+        var b=sim();
+        var dm2=(b.buffs||[]).filter(function(x){return x.id==='mo_interfere_dmg';})[0];
+        var cd2=(b.buffs||[]).filter(function(x){return x.id==='mo_interfere_cdm';})[0];
+        out.dmgCap=dm2&&dm2.value; out.cdmCap=cd2&&cd2.value;
+        // 0 链：回路那条要求「目标处于震谐/集谐干涉」（C1 才取消该要求）；这里目标没有干涉状态 → 不给增伤
+        cfg.chain=0;
+        var c=sim();
+        out.c0dmg=(c.buffs||[]).filter(function(x){return x.id==='mo_interfere_dmg';})[0];
+        out.c0cdm=(c.buffs||[]).filter(function(x){return x.id==='mo_interfere_cdm';})[0];
+      } finally { cfg.er=old; cfg.chain=oc; }
       return JSON.stringify(out);
     })()`));
-    c72 = o.interfere === true && o.buff && Math.abs(o.buff.value - 0.04) < 1e-6;
-    n72 = "莫宁 ER120% → 干涉标记暴伤 +" + (o.buff && o.buff.value);
+    const over = Math.max(0, (o.er - 1) * 100);
+    const eD = Math.min(0.40, over * 0.0025), eC = Math.min(0.32, over * 0.002);
+    c72 = o.interfere === true && o.zoneD === 'dmg' && o.zoneC === 'cdm'
+      && Math.abs(o.dmg - eD) < 1e-9 && Math.abs(o.cdm - eC) < 1e-9
+      && Math.abs(o.dmgCap - 0.40) < 1e-9 && Math.abs(o.cdmCap - 0.32) < 1e-9
+      && !o.c0dmg && !o.c0cdm;
+    n72 = "ER " + (o.er * 100).toFixed(1) + "% → 干涉标记 全队伤害+" + (o.dmg * 100).toFixed(2)
+      + "%（dmg 区）／C2 暴伤+" + (o.cdm * 100).toFixed(2) + "%（cdm 区）｜高 ER 封顶 "
+      + (o.dmgCap * 100).toFixed(0) + "%/" + (o.cdmCap * 100).toFixed(0) + "%｜0 链无干涉状态不给 "
+      + (o.c0dmg ? "给了" : "没给");
   } catch (e) { n72 = String(e.message); }
-  add("C72", "莫宁干涉标记→全队暴伤", c72, n72);
+  add("C72", "莫宁干涉标记（两乘区+ER）", c72, n72);
   // C73 清宵心识锁定：每层 +2%，前7层每层额外+5%
   let c73 = false, n73 = "";
   try {
@@ -4373,6 +4399,250 @@ export async function runAll() {
       + "（旧 3529.02）｜增伤区 ×" + (o.dmgMult == null ? "?" : o.dmgMult.toFixed(3)) + "（含 C6 +120%）｜静态条目 " + o.staticLeft;
   } catch (e) { n203 = String(e.message); }
   add("C203", "陆·赫斯C1空中/ C6增伤区", c203, n203);
+
+  // ===== v366 §32 欠账修正批 =====
+  // C204 景燃 C2【命火】：z01/z11 是「每 1000 生命」的分段行，实际倍率 = 单价 × min(25, 生命/1000)
+  //      口径已由用户选定（2026-11-15）：每 1000 点都算、上限 25000 点
+  let c204 = false, n204 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');
+      var w = whiteAtkOf('景燃');
+      function m(sid, res){ return Engine.Damage.hit('景燃', sid, [], w, null, 1, res).mult; }
+      var ec = echoBonus('景燃');
+      var life = ((CHARS['景燃'].life||0) + (ec.flatLife||0)) * (1 + (ec.lifePct||0));
+      var out = { baseZ01:m('z01',0), hitZ01:m('z01',1), baseZ11:m('z11',0), hitZ11:m('z11',1),
+                  life:life, units:Math.min(25, life/1000) };
+      var oldLife = CHARS['景燃'].life;
+      try { CHARS['景燃'].life = 60000; out.capZ01 = m('z01',1); } finally { CHARS['景燃'].life = oldLife; }
+      return JSON.stringify(out);
+    })()`));
+    const u = o.units;
+    c204 = Math.abs(o.baseZ01 - 21.1) < 1e-6 && Math.abs(o.baseZ11 - 21.65) < 1e-6
+      && Math.abs(o.hitZ01 - 21.1 * u) < 1e-6 && Math.abs(o.hitZ11 - 21.65 * u) < 1e-6
+      && Math.abs(o.capZ01 - 21.1 * 25) < 1e-6;
+    n204 = "生命 " + o.life.toFixed(0) + " → " + u.toFixed(3) + " 单位｜z01 倍率 " + o.baseZ01.toFixed(2)
+      + " → " + o.hitZ01.toFixed(2) + "（×" + (o.hitZ01 / o.baseZ01).toFixed(3) + "）｜z11 "
+      + o.baseZ11.toFixed(2) + " → " + o.hitZ11.toFixed(2) + "｜6 万生命封顶 " + o.capZ01.toFixed(2) + "（=21.1×25）";
+  } catch (e) { n204 = String(e.message); }
+  add("C204", "景燃C2命火按生命换算", c204, n204);
+
+  // C205 心【霆心域】：上限 100 / C1 进战补 50 / 轴行手填 / 踏月归心后清空 / C1 42%×层数 / C3 1500%
+  let c205 = false, n205 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode, oc = cfg.chain, out = {};
+      var seed = { targetState:{ '电磁效应':{ stacks:10, until:999 } } };
+      function row(t, sk, res){ return { t:t, chr:'心', skill:sk, mult:null, times:1, res:(res||0), note:'' }; }
+      try {
+        cfg.mode = '电磁';
+        cfg.chain = 1;
+        var a = runSimulation([row(1,'e01')], seed);
+        out.initTxy = a.xinTxy && a.xinTxy.v;                       // e01 打完 = 已清空
+        var c1a = (a.effDetail||[]).filter(function(d){ return d.xinC1; })[0];
+        out.dmg50 = c1a && c1a.dmg;
+        var b = runSimulation([row(1,'e01',100)], seed);
+        var c1b = (b.effDetail||[]).filter(function(d){ return d.xinC1; })[0];
+        out.dmg100 = c1b && c1b.dmg;
+        var c = runSimulation([row(1,'e01')], seed);
+        cfg.chain = 0;
+        var c0 = runSimulation([row(1,'e01')], seed);
+        out.c0 = (c0.effDetail||[]).filter(function(d){ return d.xinC1; }).length;
+        cfg.chain = 3;
+        var d3 = runSimulation([row(1,'r01')], seed);
+        var c3 = (d3.effDetail||[]).filter(function(x){ return x.xinC3; })[0];
+        out.c3 = c3 && c3.dmg;
+        // C6：电磁效应伤害可暴击（固定 80%/230%）→ 期望 ×2.04
+        function dotDmg(ch){
+          cfg.chain = ch;
+          var sd2 = { targetState:{ '电磁效应':{ stacks:10, until:999 } } };   // 每次用新种子（runSimulation 会改它）
+          var r = runSimulation([row(1,'a01'), row(5,'a01')], sd2);
+          var ds = (r.effDetail||[]).filter(function(x){ return x.name==='电磁效应'; });
+          return ds.reduce(function(s,x){ return s + x.dmg; }, 0);
+        }
+        out.dot3 = dotDmg(3);
+        out.dot6 = dotDmg(6);
+      } finally { cfg.mode = om; cfg.chain = oc; }
+      return JSON.stringify(out);
+    })()`));
+    const ratio = o.dmg50 ? o.dmg100 / o.dmg50 : 0;
+    const dotRatio = o.dot3 ? o.dot6 / o.dot3 : 0;
+    c205 = Math.abs(ratio - 2) < 1e-6 && o.c0 === 0 && o.c3 > 0 && o.initTxy === 0
+      && Math.abs(dotRatio - 2.04) < 1e-6;
+    n205 = "C1 50 层 " + (o.dmg50 || 0).toFixed(0) + " → 手填 100 层 " + (o.dmg100 || 0).toFixed(0)
+      + "（×" + ratio.toFixed(3) + "）｜0 链无 C1 " + o.c0 + " 条｜C3 " + (o.c3 || 0).toFixed(0)
+      + "｜e01 后霆心域 " + o.initTxy + "｜C6 电磁可暴击 ×" + dotRatio.toFixed(3);
+  } catch (e) { n205 = String(e.message); }
+  add("C205", "心霆心域（层数/清空/C1C3）", c205, n205);
+
+  // C206 武器数据 5 处按原文改：栖霞饮露双条件 / 碎骨两条偏移条件 / 蜃影·天之苍苍·昭日译注 触发与限定
+  //   这 5 把武器的持有者（穗穗/丽贝卡/露西/秧秧·玄翎/西格莉卡）本轮**没有**加进 DEF_WN（专武归属仍待用户拍板），
+  //   所以测试用「临时挂到 WEAPONS 上再调 weaponResoBuffs()」的方式验数据→引擎的映射，跑完立刻还原。
+  let c206 = false, n206 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['穗穗','丽贝卡','露西','秧秧·玄翎','西格莉卡'].forEach(function(n){ try{ ensureChar(n); }catch(e){} });
+      function recOf(name){
+        for (var t in WEAPON_DB) { var w = WEAPON_DB[t].filter(function(x){ return x.n===name; })[0]; if (w) return w; }
+        return null;
+      }
+      function attach(chr, name){
+        var w = recOf(name); if (!w) return null;
+        var had = Object.prototype.hasOwnProperty.call(WEAPONS, chr), prev = WEAPONS[chr];
+        WEAPONS[chr] = { name:w.n, star:w.s, white:w.w,
+          crit: w.k==='crit'?w.v:0, cdm: w.k==='cdm'?w.v:0,
+          atkPct: w.k==='atkStat'?w.v:0, er: w.k==='er'?w.v:0, reso: w.reso || {} };
+        return function(){ if (had) WEAPONS[chr] = prev; else delete WEAPONS[chr]; };
+      }
+      var out = {};
+      function probe(chr, name, pickFn){
+        var undo = attach(chr, name);
+        try { return pickFn(weaponResoBuffs().filter(function(b){ return b.owner===chr; })); }
+        finally { if (undo) undo(); }
+      }
+      out.pair = probe('穗穗','栖霞饮露', function(a){
+        var p = a.filter(function(b){ return !!b.pairWin; });
+        return { n:p.length, zone:p[0]&&p[0].zone, val:p[0]&&p[0].value,
+                 a:p[0]&&p[0].pairWin.a, b:p[0]&&p[0].pairWin.b, win:p[0]&&p[0].pairWin.win,
+                 plainN: a.filter(function(b){ return b.zone==='atk' && !b.pairWin; }).length };
+      });
+      out.reb = probe('丽贝卡','碎骨', function(a){
+        return a.filter(function(b){ return (b.onAny||[]).indexOf('offset:骇破·偏移')>=0; })
+                .map(function(b){ return [b.zone, b.value, b.team?1:0, b.skillTypes?b.skillTypes.join('/'):'']; });
+      });
+      out.lux = probe('露西','蜃影', function(a){
+        return { off: a.filter(function(b){ return (b.onAny||[]).indexOf('offset:骇破·偏移')>=0; }).length,
+                 eff: a.filter(function(b){ return b.onEffect; }).length };
+      });
+      out.yy = probe('秧秧·玄翎','天之苍苍', function(a){
+        return a.filter(function(b){ return b.onEffect==='虚湮效应'; })
+                .map(function(b){ return [b.zone, b.value]; });
+      });
+      out.zr = probe('西格莉卡','昭日译注', function(a){
+        return { def: a.filter(function(b){ return b.zone==='def'; }).map(function(b){ return [b.value,b.elemType,b.dur]; }),
+                 top: a.filter(function(b){ return /:top:def$/.test(b.id); }).length };
+      });
+      return JSON.stringify(out);
+    })()`));
+    c206 = o.pair.n === 1 && o.pair.zone === 'atk' && o.pair.a === '霜渐效应' && o.pair.b === 'heal' && o.pair.win === 6
+      && o.pair.plainN === 0
+      && o.reb.length === 2 && o.reb[0][0] === 'skill' && o.reb[0][3] === '普攻' && o.reb[1][0] === 'atk' && o.reb[1][2] === 1
+      && o.lux.off === 2 && o.lux.eff === 0
+      && o.yy.length === 2
+      && o.zr.def.length === 1 && o.zr.def[0][1] === '气动' && o.zr.def[0][2] === 6 && o.zr.top === 0;
+    n206 = "栖霞饮露 双条件 " + o.pair.a + "+" + o.pair.b + "／" + o.pair.win + "s（" + (o.pair.val * 100).toFixed(0)
+      + "% 攻击；常驻攻击条目 " + o.pair.plainN + " 条）｜碎骨 偏移条目 " + JSON.stringify(o.reb)
+      + "｜蜃影 偏移 " + o.lux.off + " 条（旧「附加效应」剩 " + o.lux.eff + " 条）｜天之苍苍 虚湮 " + JSON.stringify(o.yy)
+      + " 条｜昭日译注 气动穿防 " + JSON.stringify(o.zr.def) + "（顶层常驻 " + o.zr.top + " 条）";
+  } catch (e) { n206 = String(e.message); }
+  add("C206", "武器5处按原文修正", c206, n206);
+
+  // C207 Q1：爱弥斯专武映射 + 「无视热熔抗性」方向（旧数据写成正数 res = 加抗性）
+  let c207 = false, n207 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var w = wpOf('爱弥斯');
+      var all = weaponResoBuffs().filter(function(b){ return b.owner==='爱弥斯'; });
+      var resB = all.filter(function(b){ return b.zone==='res'; })[0];
+      var top = all.filter(function(b){ return /:top:res$/.test(b.id); });
+      var wa = whiteAtkOf('爱弥斯');
+      var base = Engine.Damage.hit('爱弥斯','a01',[],wa,null,1,0);
+      var withR = resB ? Engine.Damage.hit('爱弥斯','a01',[resB],wa,null,1,0) : null;
+      return JSON.stringify({
+        name:w && w.name, white:w && w.white, res:resB && resB.value, elem:resB && resB.elemType,
+        onlyTypes:resB && resB.onlyTypes, dur:resB && resB.dur, topRes:top.length,
+        resF0:base.resF, resF1:withR && withR.resF
+      });
+    })()`));
+    c207 = o.name === '永远的启明星' && o.white === 587 && o.res < 0 && o.elem === '热熔'
+      && (o.onlyTypes || []).indexOf('共鸣解放') >= 0 && o.dur === 8 && o.topRes === 0
+      && o.resF1 > o.resF0;
+    n207 = "专武 " + o.name + "（白值 " + o.white + "）｜抗性条目 " + o.res + "／" + o.elem + "／"
+      + JSON.stringify(o.onlyTypes) + "／" + o.dur + "s｜顶层常驻 res " + o.topRes + " 条｜抗性区 "
+      + o.resF0.toFixed(3) + " → " + o.resF1.toFixed(3);
+  } catch (e) { n207 = String(e.message); }
+  add("C207", "爱弥斯专武+抗性方向", c207, n207);
+
+  // C208 Q2：琳奈武器类型 迅刀 → 佩枪（官方 weaponType=佩枪），专武 溢彩荧辉
+  let c208 = false, n208 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('琳奈');
+      var d = CHAR_DB.filter(function(x){ return x.k==='琳奈'; })[0] || {};
+      var funcD = (window.DATA_CHAR_DB||[]).filter(function(x){ return x.k==='琳奈'; })[0] || {};
+      var w = wpOf('琳奈');
+      return JSON.stringify({ wt:d.wt, funcWt:funcD.wt, name:w && w.name, white:w && w.white,
+        crit:w && w.crit, whiteAtk:whiteAtkOf('琳奈'), atk:(CHARS['琳奈']||{}).atk });
+    })()`));
+    c208 = o.wt === '佩枪' && o.name === '溢彩荧辉' && o.white === 587
+      && Math.abs(o.whiteAtk - (o.atk + 587)) < 1e-6;
+    n208 = "武器类型 " + o.wt + "｜专武 " + o.name + "（白值 " + o.white + "，暴击 " + (o.crit * 100).toFixed(1)
+      + "%）｜攻击白值 " + o.atk + " + 587 = " + o.whiteAtk.toFixed(0);
+  } catch (e) { n208 = String(e.message); }
+  add("C208", "琳奈佩枪+专武映射", c208, n208);
+
+  // C209 Q8/Q10：mo_r1_* 三条查无出处已删；共鸣效率面板口径（100% + 声骸 + 武器 + zone:"er" + 手动），且不进直伤
+  let c209 = false, n209 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var gone = BUFFS.filter(function(b){ return /^mo_r1_/.test(b.id); }).map(function(b){ return b.id; });
+      var erBuff = BUFFS.filter(function(b){ return b.id==='mo_passive_er'; })[0];
+      var er0 = panelEROf('莫宁', []);
+      var er1 = panelEROf('莫宁', [erBuff]);
+      var wa = whiteAtkOf('莫宁');
+      var d0 = Engine.Damage.hit('莫宁','a01',[],wa,null,1,0).dmgVal;
+      var d1 = Engine.Damage.hit('莫宁','a01',[{ id:'t_er', zone:'er', value:0.5 }],wa,null,1,0).dmgVal;
+      var erManual = (ECHO_CONFIG['莫宁'] || {}).er;
+      return JSON.stringify({ gone:gone, er0:er0, er1:er1, d0:d0, d1:d1, erManual:erManual });
+    })()`));
+    c209 = o.gone.length === 0 && Math.abs((o.er1 - o.er0) - 0.10) < 1e-9
+      && Math.abs(o.d1 - o.d0) < 1e-6;
+    n209 = "mo_r1_* 残留 " + o.gone.length + " 条｜面板 ER " + (o.er0 * 100).toFixed(1)
+      + "%（+固有 10% → " + (o.er1 * 100).toFixed(1) + "%）｜ER 改 0.5 后直伤 "
+      + o.d0.toFixed(1) + " → " + o.d1.toFixed(1) + "（应相等）";
+  } catch (e) { n209 = String(e.message); }
+  add("C209", "莫宁Q8删条目/ER面板", c209, n209);
+
+  // C210 栖霞饮露「同时持有【染雪色】【生漪】」双条件窗口（live）：只有霜渐 → 不给；霜渐 + 治疗 同一 6s 内 → 给
+  //   ⚠ 现状说明：穗穗自己的技能库里**没有一条 heal 标记**（治疗事件建模是长期缺口，见术语约定 §9.5.2 / 16 号文档），
+  //     所以真实轴里「生漪」这半边目前永远不成立 = 这条全队攻击暂时不会白给。本测试临时给 a14 打上 heal 标记来验窗口逻辑。
+  let c210 = false, n210 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('穗穗');
+      var w = null;
+      for (var t in WEAPON_DB) { var x = WEAPON_DB[t].filter(function(y){ return y.n==='栖霞饮露'; })[0]; if (x) { w = x; break; } }
+      var had = Object.prototype.hasOwnProperty.call(WEAPONS,'穗穗'), prev = WEAPONS['穗穗'];
+      WEAPONS['穗穗'] = { name:w.n, star:w.s, white:w.w, crit:0, cdm:0, atkPct:0, er:(w.k==='er'?w.v:0), reso:w.reso };
+      var sk = (SKILLS['穗穗']||[]).filter(function(s){ return s.id==='a14'; })[0];
+      var oldHeal = sk && sk.heal;
+      function atkOf(res){
+        var r = runSimulation([{t:1,chr:'穗穗',skill:'a14',mult:null,times:1,res:0,note:''},
+                               {t:2,chr:'穗穗',skill:'a01',mult:null,times:1,res:0,note:''}]);
+        var b = (r.buffs||[]).filter(function(x){ return /pairWin|wp:穗穗/.test(x.id) && x.zone==='atk'; })[0];
+        return b ? b.value : 0;
+      }
+      var out = {};
+      try {
+        if (sk) sk.heal = false;
+        out.noHeal = atkOf();           // 只有霜渐
+        if (sk) sk.heal = true;
+        out.withHeal = atkOf();         // 霜渐 + 治疗
+      } finally {
+        if (sk) sk.heal = oldHeal;
+        if (had) WEAPONS['穗穗'] = prev; else delete WEAPONS['穗穗'];
+      }
+      return JSON.stringify(out);
+    })()`));
+    c210 = o.noHeal === 0 && Math.abs(o.withHeal - 0.20) < 1e-9;
+    n210 = "只有霜渐（无治疗）→ 全队攻击 +" + (o.noHeal * 100).toFixed(1)
+      + "%｜霜渐+治疗 → +" + (o.withHeal * 100).toFixed(1) + "%（1 阶 20%）";
+  } catch (e) { n210 = String(e.message); }
+  add("C210", "栖霞饮露双条件窗口", c210, n210);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
