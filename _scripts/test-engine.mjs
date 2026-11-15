@@ -4803,6 +4803,111 @@ export async function runAll() {
   } catch (e) { n214 = String(e.message); }
   add("C214", "陆·赫斯专武白昼之脊+谐振", c214, n214);
 
+  // C215 施放类型批1~2（v368）：判定顺序 = 技能名/原文前缀 > 分支默认；只补数据，不猜规则未定的
+  //   分支默认（用户规则①）：常态攻击→普攻、共鸣技能→共鸣技能、共鸣解放→共鸣解放、
+  //                          变奏技能→变奏、延奏技能→延奏、谐度破坏→谐度破坏；共鸣回路无默认值（125 条❓不补）
+  //   例外白名单 7 条 = 规则②「技能文本特别说明」：弗洛洛 a11（重击替换为谱曲终末）、相里要 r2~r5、
+  //                          长离 a11/a21（普攻·心眼·征／冲）
+  let c215 = false, n215 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var LEGAL = ['普攻','重击','共鸣技能','共鸣解放','变奏','延奏','声骸','谐度破坏'];
+      var DEF = {'常态攻击':'普攻','共鸣技能':'共鸣技能','共鸣解放':'共鸣解放','变奏技能':'变奏','延奏技能':'延奏','谐度破坏':'谐度破坏'};
+      var PRE = ['谐度破坏','共鸣技能','共鸣解放','变奏技能','延奏技能','声骸技能','普攻','重击'];
+      var PRE2VAL = {'变奏技能':'变奏','延奏技能':'延奏','声骸技能':'声骸'};
+      var EXC = {'弗洛洛|a11':1,'相里要|r2':1,'相里要|r3':1,'相里要|r4':1,'相里要|r5':1,'长离|a11':1,'长离|a21':1};
+      function prefixOf(name){ for (var i=0;i<PRE.length;i++){ if (name.indexOf(PRE[i])===0) return PRE[i]; } return null; }
+      var db = window.DATA_SKILLS_DB||{}, br = window.DATA_SKILL_BRANCH||{};
+      var illegal=[], nameBad=[], branchBad=[], outroBad=[], outroN=0, byName=0, byBranch=0, withCast=0;
+      Object.keys(db).forEach(function(chr){
+        (db[chr]||[]).forEach(function(s){
+          var ct = (s.castTypes&&s.castTypes.length)? s.castTypes : null;
+          if(!ct) return;
+          withCast++;
+          var branch = (br[chr]||{})[s.code] || null;
+          ct.forEach(function(v){ if (LEGAL.indexOf(v)<0) illegal.push(chr+'|'+s.code+'|'+v); });
+          if (branch==='延奏技能'){ outroN++; if (ct.indexOf('延奏')<0) outroBad.push(chr+'|'+s.code); }
+          var p = prefixOf(s.name||''), pv = p ? (PRE2VAL[p]||p) : null;
+          if (p){ byName++; if (ct[0]!==pv) nameBad.push(chr+'|'+s.code+'|'+ct[0]+'≠'+pv); return; }
+          var d = DEF[branch] || null;
+          if (!d) return;
+          byBranch++;
+          if (ct[0]!==d && !EXC[chr+'|'+s.code]) branchBad.push(chr+'|'+s.code+'|'+ct[0]+'≠'+d);
+        });
+      });
+      function get(chr, code){ return ((db[chr]||[]).filter(function(s){ return s.code===code; })[0])||{}; }
+      var pick = {'坎特蕾拉|a41':['共鸣解放'],'尤诺|a11':['普攻'],'弗洛洛|e21':['变奏'],'心|r01':['共鸣解放'],
+                  '折枝|延1':['延奏'],'爱弥斯|z01':['重击'],'心|z04':['重击'],'露西|a11':['普攻'],
+                  '丽贝卡|z31':['重击'],'卜灵|e11':['共鸣解放'],'守岸人|r1':['变奏'],'秧秧·玄翎|z44':['普攻'],
+                  '赞妮|z11':['普攻'],'仇远|e1':['重击']};
+      var pickBad=[];
+      Object.keys(pick).forEach(function(k){
+        var a=k.split('|'), sk=get(a[0],a[1]);
+        if (JSON.stringify(sk.castTypes||null)!==JSON.stringify(pick[k])) pickBad.push(k+'='+JSON.stringify(sk.castTypes||null));
+      });
+      // 规则未定 / 判不出的必须保持「没写」（引擎兜底=伤害类型），本轮不许猜
+      var pending = {'相里要|空11':1,'嘉贝莉娜|空01':1,'今汐|e26':1,'漂泊者-导电|e11':1,'千咲|e21':1};
+      var pendingBad=[];
+      Object.keys(pending).forEach(function(k){
+        var a=k.split('|'), sk=get(a[0],a[1]);
+        if (sk.castTypes && sk.castTypes.length) pendingBad.push(k+'='+JSON.stringify(sk.castTypes));
+      });
+      return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
+        illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
+    })()`));
+    c215 = o.withCast === 251 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0
+      && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
+    n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
+      + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
+      + "｜与名字前缀矛盾 " + o.nameBad.length + "｜与分支默认矛盾（例外外）" + o.branchBad.length
+      + "｜抽查不符 " + (o.pickBad.join(",") || 0) + "｜未决项被猜了 " + (o.pendingBad.join(",") || 0);
+  } catch (e) { n215 = String(e.message); }
+  add("C215", "施放类型·分支默认判定", c215, n215);
+
+  // C216 施放类型只加字段、不改伤害类型：type 分布 / 8 条双类型 / 251 条覆盖 逐项守
+  let c216 = false, n216 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var TYPE = {'协奏':61,'普攻':607,'共鸣技能':208,'共鸣解放':124,'变奏':70,'谐度破坏':60,'重击':190,'声骸':22,'共鸣回路':1};
+      var TYPES8 = {'卡提希娅|空01':['普攻','风蚀效应'],'赞妮|延1':['协奏','光噪效应'],'赞妮|e11':['共鸣技能','光噪效应'],
+        '赞妮|e12':['共鸣技能','光噪效应'],'赞妮|z11':['重击','光噪效应'],'赞妮|z12':['重击','光噪效应'],
+        '赞妮|z13':['重击','光噪效应'],'赞妮|z15':['重击','光噪效应']};
+      var PAIR = {'赞妮|z11':['重击',['普攻']],'坎特蕾拉|a41':['普攻',['共鸣解放']],'爱弥斯|a01':['共鸣解放',['普攻']],
+        '弗洛洛|a21':['共鸣技能',['普攻']],'长离|a11':['共鸣技能',['普攻']],'丽贝卡|z31':['普攻',['重击']],
+        '卜灵|e11':['共鸣技能',['共鸣解放']],'尤诺|r31':['共鸣解放',['共鸣技能']]};
+      var db = window.DATA_SKILLS_DB||{};
+      var dist={}, n=0, withCast=0, typesBad=[], pairBad=[], castBad=[];
+      var BADVALS = ['协奏','光噪效应','风蚀效应'];
+      Object.keys(db).forEach(function(chr){
+        (db[chr]||[]).forEach(function(s){
+          n++;
+          dist[s.type]=(dist[s.type]||0)+1;
+          var ct=(s.castTypes&&s.castTypes.length)?s.castTypes:null;
+          if (ct){ withCast++; ct.forEach(function(v){ if (BADVALS.indexOf(v)>=0) castBad.push(chr+'|'+s.code+'|'+v); }); }
+        });
+      });
+      Object.keys(TYPES8).forEach(function(k){
+        var a=k.split('|'), sk=((db[a[0]]||[]).filter(function(s){ return s.code===a[1]; })[0])||{};
+        if (JSON.stringify(sk.types||null)!==JSON.stringify(TYPES8[k])) typesBad.push(k+'='+JSON.stringify(sk.types||null));
+      });
+      Object.keys(PAIR).forEach(function(k){
+        var a=k.split('|'), sk=((db[a[0]]||[]).filter(function(s){ return s.code===a[1]; })[0])||{};
+        if (sk.type!==PAIR[k][0] || JSON.stringify(sk.castTypes||null)!==JSON.stringify(PAIR[k][1]))
+          pairBad.push(k+'='+sk.type+'/'+JSON.stringify(sk.castTypes||null));
+      });
+      return JSON.stringify({n:n,dist:dist,withCast:withCast,typesBad:typesBad,pairBad:pairBad,castBad:castBad});
+    })()`));
+    const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 607, '共鸣技能': 208, '共鸣解放': 124, '变奏': 70, '谐度破坏': 60, '重击': 190, '声骸': 22, '共鸣回路': 1 });
+    c216 = o.n === 1343 && distOk && o.withCast === 251 && o.typesBad.length === 0
+      && o.pairBad.length === 0 && o.castBad.length === 0;
+    n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
+      + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
+      + "｜castTypes 混进伤害类型值 " + (o.castBad.join(",") || 0)
+      + "｜覆盖 " + o.withCast + "/" + o.n + " = " + (o.withCast / o.n * 100).toFixed(2) + "%";
+  } catch (e) { n216 = String(e.message); }
+  add("C216", "施放类型不改 type", c216, n216);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
