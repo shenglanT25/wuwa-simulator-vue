@@ -35,8 +35,25 @@ const BASELINE = {
   //   等价性证明（探针 .jxai/tmp/probe-verify.mjs，逐命中行比对）：
   //     「修完」与「旧引擎只保留 hpPct/defPct」= 174 行全等、累加值逐位相同；
   //     「修完」与「v223 武器逻辑」= 赞菲光逐位相同，今折守只差守岸人 2 行（= 生命% 真实补算）。
-  plan_jin: 1228397,
-  plan_zanfei: 2336010,
+  // v361（2026-11-15）：修「属性增伤的属性过滤失效」后重定基线。
+  //   起因：引擎判「这条属性增伤该不该给本次命中」只读 `elemType`，而数据里 `elemType` 0 条：
+  //         15 条把属性写在 `type`（引擎在 elem/elemdeep 分支不读 type）、37 条属性只写在中文 name 里
+  //         → 全部退化成「全属性」，跨属性配队会多算。
+  //   修法：逐条对原文定性后补 `elemType`（52 条 elem ＋ 5 条 res ＋ 1 条 elemdeep，共 58 条；
+  //         其中 8 条确认原文是「全属性」→ 写 `elemType:"ALL"`，引擎按不过滤处理，数字零变化）；
+  //         15 条误写在 `type` 上的属性名删掉。2 条 elemdeep 判不准 → 保持原状标「待核原文」。
+  //   旧值 → 新值：plan_jin 1,228,397 → 1,205,425（−22,972）｜ plan_zanfei 2,336,010 → 2,334,779（−1,231）
+  //   拆分归因（探针 .jxai/tmp/probe-elem.mjs：逐条摘掉 elemType 看哪条改变数字 ＋ 逐命中行比对）：
+  //     今折守 −22,972 = 折枝 7 行冷凝命中不再吃「今汐 浮星祛暗5件套·衍射+30%」（`jin_set5` 带 team:true，
+  //       此前把衍射增伤串给了冷凝的折枝）：a11 −8,226 ｜ e01 −6,608 ｜ e02 −4,405 ｜ 变1 −1,928
+  //       ｜ z01 −841 ｜ a01 −623 ｜ q −340，合计 −22,971（1 的尾差=四舍五入）
+  //     赞菲光 −1,231 = 漂泊者-衍射 的声骸技能（q，属性=首位声骸的**热熔**）1 行不再吃
+  //       「此间永驻之光2件套·衍射+10%」「5件套·衍射+15%」「告解延奏·衍射抗−10%」；
+  //       三人直伤都是衍射，其余 0 行变化。
+  //   附带确认：8 条 `elemType:"ALL"`（爱弥斯/露西/丽贝卡/景燃/嘉贝莉娜/弗洛洛/卡提希娅 C4 全属性、
+  //     千咲 2链全属性）与修前逐位相同 —— 即「补 elemType 不改变原本正确的全属性条目」。
+  plan_jin: 1205425,
+  plan_zanfei: 2334779,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -3449,6 +3466,81 @@ export async function runAll() {
     }
   } catch (e) { n174 = String(e.message); }
   add("C174", "武器生命%/防御%通路保留", c174, n174);
+
+  // C175 v361 属性过滤三条分支都生效（elem / elemdeep / res）
+  //   同一 value 只换 elemType：属性不符的必须**一点不加**，写 "ALL" 的必须与不写过滤等价。
+  let c175 = false, n175 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var hit=function(buffs){ return Engine.Damage.hit('卡卡罗','e1',buffs,1000,null,1,0).dmgVal; };
+      var base=hit([]);
+      var one=function(zone,et,v){ return hit([{zone:zone,elemType:et,value:(v===undefined?0.5:v)}]); };
+      return JSON.stringify({
+        base:base,
+        elem_match:one('elem','导电'), elem_miss:one('elem','热熔'), elem_all:one('elem','ALL'),
+        deep_match:one('elemdeep','导电'), deep_miss:one('elemdeep','热熔'),
+        res_match:one('res','导电',-0.5), res_miss:one('res','热熔',-0.5),
+        res_none:hit([{zone:'res',value:-0.5}])
+      });
+    })()`));
+    const near2 = (x, y, e = 1e-9) => Math.abs(x - y) < e;
+    const ok =
+      o.elem_match > o.base * 1.2 && near2(o.elem_miss, o.base) && near2(o.elem_all, o.elem_match)
+      && o.deep_match > o.base * 1.2 && near2(o.deep_miss, o.base)
+      && o.res_match > o.base * 1.4 && near2(o.res_miss, o.base) && near2(o.res_none, o.res_match);
+    c175 = ok;
+    n175 = "elem 导电/热熔/ALL " + Math.round(o.elem_match) + "/" + Math.round(o.elem_miss) + "/" + Math.round(o.elem_all)
+      + "（基 " + Math.round(o.base) + "）｜ elemdeep " + Math.round(o.deep_match) + "/" + Math.round(o.deep_miss)
+      + "｜ res 导电/热熔/无过滤 " + Math.round(o.res_match) + "/" + Math.round(o.res_miss) + "/" + Math.round(o.res_none);
+  } catch (e) { n175 = String(e.message); }
+  add("C175", "属性过滤三区（elem/elemdeep/res）", c175, n175);
+
+  // C176 v361 数据契约：属性增伤必须写明属性（elem/elemdeep/res 三区），且不能写在 type 上
+  //   只允许「判不准、标待核」的两条例外；任何新条目漏写都会在这里挂掉（等于 schema-check 的引擎侧守门）。
+  let c176 = false, n176 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var ELEM=['热熔','气动','导电','冷凝','衍射','湮灭','物理','ALL','全属性'];
+      var PENDING=['shou_edeep','ls_c2_gndeep'];   // 待核原文（见 机制交流\\24-去双算与死引用审计.md K 类）
+      var bad=[], pending=[], n=0;
+      DATA_BUFFS.forEach(function(b){
+        if(['elem','elemdeep','res'].indexOf(b.zone)<0) return;
+        n++;
+        if(b.type) bad.push(b.id+' 把属性写在 type='+b.type);
+        if(!b.elemType){ if(PENDING.indexOf(b.id)>=0) pending.push(b.id); else bad.push(b.id+' 漏 elemType'); return; }
+        if(ELEM.indexOf(b.elemType)<0) bad.push(b.id+' elemType='+b.elemType);
+      });
+      var cnt={};
+      DATA_BUFFS.forEach(function(b){ if(b.elemType) cnt[b.elemType]=(cnt[b.elemType]||0)+1; });
+      return JSON.stringify({n:n,bad:bad,pending:pending,cnt:cnt});
+    })()`));
+    c176 = o.bad.length === 0 && o.pending.length === 2;
+    n176 = o.n + " 条（elem/elemdeep/res）漏写 " + o.bad.length + " 条 ｜ 待核 " + o.pending.join("/")
+      + " ｜ 分布 " + Object.keys(o.cnt).map(k => k + " " + o.cnt[k]).join(" ");
+  } catch (e) { n176 = String(e.message); }
+  add("C176", "属性增伤都写明属性（待核 2 条）", c176, n176);
+
+  // C177 v361 定性抽样：这 12 条是本轮逐条对原文定性的代表（改回旧写法/猜错属性都会挂）
+  let c177 = false, n177 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var want={ zan_dmg:'衍射', chun_t_elem:'湮灭', lok_c2_elem:'湮灭', jin_t_elem:'衍射',
+        ch__3_elem_3:'衍射', ch__6_elem_26:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
+        ch__2_elem_71:'冷凝', suo_outro_elem:'导电', ch__6_elemdeep_14:'热熔', ch__2_elem_7:'ALL',
+        ams_c4_elem:'ALL', fei_res:'衍射', lupa_c3_res:'热熔' };
+      var bad=[], got={};
+      Object.keys(want).forEach(function(id){
+        var b=DATA_BUFFS.filter(function(x){return x.id===id;})[0];
+        var v=b?b.elemType:'(缺)';
+        got[id]=v;
+        if(v!==want[id]) bad.push(id+':'+v+'(应'+want[id]+')');
+      });
+      return JSON.stringify({bad:bad,got:got});
+    })()`));
+    c177 = o.bad.length === 0;
+    n177 = Object.keys(o.got).length + " 条抽样" + (o.bad.length ? " 错 " + o.bad.join("，") : " 全部与原文一致");
+  } catch (e) { n177 = String(e.message); }
+  add("C177", "属性定性抽样（15 条）", c177, n177);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

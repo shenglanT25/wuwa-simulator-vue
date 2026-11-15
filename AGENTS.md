@@ -16,26 +16,42 @@
 
 ---
 
-## 最新进度（2026-11-15 · v360）
+## 最新进度（2026-11-15 · v361）
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
-| P0 测试脚手架 | OK | _scripts/test-engine.mjs，**176 项**，跑法：node _scripts/test-engine.mjs |
+| P0 测试脚手架 | OK | _scripts/test-engine.mjs，**179 项**，跑法：node _scripts/test-engine.mjs |
 | P1 引擎抽离 | OK | Engine.Damage / Engine.Harm / Engine.Buff |
-| P2 数据契约 | OK | BUFFS 外置（**445 条**，生效条目/唯一 id；口径见 `_memory\MEMORY.md` 一.dj，旧写 460/323 均作废）、6 处数据修复、hits/concerto/unlock、双类型 8 条（`types` 数组） |
+| P2 数据契约 | OK | BUFFS 外置（**445 条**，生效条目/唯一 id；口径见 `_memory\MEMORY.md` 一.dj，旧写 460/323 均作废）、6 处数据修复、hits/concerto/unlock、双类型 8 条（`types` 数组）、属性过滤 58 条（v361） |
 | P3a~P3d 时间轴 | OK | TL.preloadBuffs / triggerBuffs / dotStep / harmStep / applyEffects / record |
 | P8 可视化 | OK | 伤害点带、过滤（直伤/协同/主C/副C）、点与色带联动、按号位分道 |
 | P9 源数据写回 | OK | serve.py + POST /api/save，保存直接落盘并自动备份 |
 | P10 收尾 | OK | computeHit 适配器已物理删除（grep=0）；60 角色 1343 条技能全部可算 |
 
-**基线（测试 C5）**：今折守 **1,228,397** ｜ 赞菲光 **2,336,010**（**v360：修武器谐振顶层属性双算后重定**；旧 1,293,924 / 2,429,079 作废，逐人归因见 `_memory\MEMORY.md` 一.dl）
+**基线（测试 C5）**：今折守 **1,205,425** ｜ 赞菲光 **2,334,779**（**v361：修属性过滤后重定**；旧 1,228,397 / 2,336,010 与更早的 1,293,924 / 2,429,079 均作废，逐条归因见 `_memory\MEMORY.md` 一.dn）
 
 **当前两个方案**：今折守 / 赞菲光（帧轴实测）。
 
 **跑法**
-    node _scripts/test-engine.mjs        # 或 pwsh 起 node，176 项
+    node _scripts/test-engine.mjs        # 或 pwsh 起 node，179 项
     python serve.py                      # 再打开 http://127.0.0.1:8777/
     （file:// 直接打开也能用，只是保存会退回"下载文件"）
+
+**v361 本轮改动（2026-11-15）—— 修属性增伤的属性过滤失效（52 条逐条定性）**
+- **根因**：引擎判「这条属性增伤该不该给本次命中」只读 `elemType`（`case "elem"`/`"elemdeep"`/`"res"` 三处），
+  而数据里 `elemType` **0 条**：15 条把属性写在 `type`（elem 分支不读 `type`）、37 条属性只写在中文 `name` 里
+  → 一律退化成「全属性增伤」，跨属性配队会多算且静默无提示。
+- **修法（逐条定性，不批量替换）**：依据 `_scripts\_appfeng-cache` 的共鸣链/固有技能原文 ＋ `data\声骸-套装.js` 的 p2/p5，
+  补 **58 条** `elemType`（elem 52 ＋ res 5 ＋ elemdeep 1）：50 条具体属性（衍射 16 / 气动 8 / 热熔 8 / 导电 6 / 湮灭 7 / 冷凝 5）、
+  8 条原文确认「全属性」写 `"ALL"`（引擎按不过滤处理，数字零变化）；15 条 `type` 上的属性名清空。
+- **待核原文 2 条**（**不改**，清单见 `机制交流\24-去双算与死引用审计.md` §3/§4.1）：`shou_edeep`（守岸人「衍射加深15%」，
+  原文只有延奏「全伤害加深15%」）、`ls_c2_gndeep`（洛瑟菈「【霜渐效应】伤害加深80%」，应属 `effectdeep`）。
+- **武器侧**：`wp:*:top:elem*` 的 `elemType` 是现成的（取自 `reso.elem` 的键，只有 `ALL` 与 `导电`），55 条 eff 全带 `k` → 无需改。
+- **基线**：今折守 1,228,397 → **1,205,425**（−22,972＝折枝 7 行冷凝不再吃今汐「浮星祛暗5件套·衍射+30%」，该条带 `team:true`）；
+  赞菲光 2,336,010 → **2,334,779**（−1,231＝漂泊者-衍射的**声骸技能 q 是热熔**，不再吃 3 条衍射增伤/减抗）。
+- 新增测试 **C175**（属性过滤三区）/ **C176**（属性增伤必须写明 elemType，待核 2 例外）/ **C177**（15 条定性抽样）。
+  `schema-check` 白名单 `ALLOW["elem:typeField"]` **清零**，S3 规则扩到 `res` 并新增「elemType 必须是 7 属性/ALL」硬错误；H=0 / W=67。
+- 扫出未修的 5 条（登记在 24 号 §4）：`jin_set5`/`xmzs_p5b` 的「自身 vs 队伍」、`suo_outro_elem` 增伤/加深、`qing_4c_trig` 疑似双算、千咲 C2 缺湮灭减抗。
 
 **v360 本轮改动（2026-11-15）—— 修武器谐振顶层属性双算 + 基线重定 + 逐人归因**
 - **根因**：`reso[阶]` 的顶层属性（`atk/crit/cdm/elem/skill/deep/defIgnore/er/...`）自 v224 起被算两遍——
@@ -311,7 +327,7 @@ recalc()
 ## 验证清单（每次改代码后必跑）
 
 ```powershell
-node _scripts/test-engine.mjs      # 176 项，全绿才算没退化
+node _scripts/test-engine.mjs      # 179 项，全绿才算没退化
 ```
 
 探针覆盖：引擎启动 errN=0 / 60 角色 1343 技能 / BUFFS 匹配与去重 / 两个方案 KPI /
@@ -320,7 +336,7 @@ node _scripts/test-engine.mjs      # 176 项，全绿才算没退化
 
 **当前基线（v360：修武器顶层双算后重定）**：
 ```
-今折守 1,228,397 ｜ 赞菲光 2,336,010
+今折守 1,205,425 ｜ 赞菲光 2,334,779
 ```
 
 历史数量级（仅作参照）：v357 1,293,924 / 2,429,079（含武器顶层双算）；
@@ -333,7 +349,7 @@ v355 1,361,450 / 2,692,615；v163 今折守 1,225,406 ｜ 赞菲守 1,420,258。
 
 ## 下一步建议（给接手的 agent）
 
-1. **先跑 `node _scripts/test-engine.mjs`**，确认 176 项全绿、基线仍是 1,228,397 / 2,336,010（v360 重定）。
+1. **先跑 `node _scripts/test-engine.mjs`**，确认 179 项全绿、基线仍是 1,205,425 / 2,334,779（v361 重定）。
 2. **按 `机制交流/23-未完成核查-v356.md` 的待做清单做**：达妮娅剩 C2 聚爆/简并 + C6 引爆（缺【聚爆效应】来源）→
    嘉贝莉娜 C2/余火 → 丽贝卡 C6 → 卡提希娅 C6 → 白芷治疗量。清宵层数已在 v357 完成。
 3. **改链前先查旧条目**：静态 BUFFS、武器 `wp:*`、动态 `set_*` 三处都可能同源；C141 只查同值重复，查不出跨来源双算。
@@ -349,7 +365,7 @@ v355 1,361,450 / 2,692,615；v163 今折守 1,225,406 ｜ 赞菲守 1,420,258。
 - **`python`（非 `python3`）**：`D:\2.pyexe\python.exe`
 - **禁用 `&&` / `||`** —— 含 `||` 或中文的脚本用 `write_file` 写 `.py` 再 `python` 执行
 - **node 可用**：`C:\Program Files\nodejs\node.exe`（v26）；npm / git / rg 没有
-- 跑测试：`node _scripts/test-engine.mjs`（176 项，约 20~40 秒）
+- 跑测试：`node _scripts/test-engine.mjs`（179 项，约 20~40 秒）
 - **`msedge.exe` 在 DSH 沙箱里起不来**（见"运行 / 调试"），探针改用 Node 桩 DOM
 - 沙箱是 workspace-write：写工作区没问题，写系统目录/改 ACL 需要审批
 - **起新会话时若 `SetNamedSecurityInfoW failed (Win32 5)` 或「文件写不进 / `mkdir` Access denied」**：

@@ -27,18 +27,20 @@ const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "�
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
 const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "after", "post"];
 const SENT_SKILL = new Set(["任意", "", "*", "q"]);
+// 属性枚举（elemType 的合法值；"ALL"/"全属性" = 不分属性，引擎按「不过滤」处理）
+const ELEM_VALUES = ["热熔", "气动", "导电", "冷凝", "衍射", "湮灭", "物理", "ALL", "全属性"];
+// 会把 elemType 当属性过滤用的乘区（引擎 Engine.Damage.hit 里只有这三处读 b.elemType）
+const ELEM_FILTER_ZONES = ["elem", "elemdeep", "res"];
 // 已知例外（新增条目必须写明理由，否则算硬错误）
 const ALLOW = {
   "onlySkills:missing": ["qs_c6_heavy"],          // 秋水数据里没有「重击」技能（C163 白名单）
   "zone:mult:noOnlySkills": [],                    // 目前无：mult/multAdd 必须锁技能，否则全技能加成
   "dur999:withTrigger": [],                        // v227 后已全部补 dur；若新增需说明原文
   "dup:semantic": ["ch__5_elem_81|dj_c5_low", "tq_c6_na|tq_c6_hv", "blt_c6_mult|blt_c6_ignite", "mu_12|mu_13", "mu_18|mu_19"],
-  // v358 新发现（H 类）：zone:"elem" 把属性写在 type 上，而引擎只读 elemType → 属性过滤静默失效。
-  // 修法：数据改 `elemType:"衍射"`（并删掉 type），按批次修；修完把 id 从这里删掉。
-  "elem:typeField": ["ch__3_elem_3", "ch__6_elem_26", "ch__2_elem_27", "ch__2_elem_28", "ch__3_elem_45",
-    "ch__4_elem_51", "ake_c1_elem", "ch__4_elem_54", "ch__4_elem_57", "ch__2_elem_59",
-    "ch__2_elem_71", "ch__6_elem_72", "ch__5_elem_78", "ch__5_elem_81", "dj_c5_low",
-    "ch__6_elemdeep_14"],
+  // v361（2026-11-15）：`elem:typeField` 白名单**已清零**——52 条 elem ＋ 5 条 res ＋ 1 条 elemdeep 全部
+  //   逐条对原文定性后补上了 `elemType`（其中 8 条确认是「全属性」→ 写 "ALL"）。这条白名单以后不要再塞东西：
+  //   属性写错了就按 S3 硬错误逐条改，不要再开口子。
+  "elem:typeField": [],
 };
 
 // ---------------------------------------------------------------- 载入
@@ -89,8 +91,6 @@ for (const b of BUFFS) {
   for (const tk of ["type", "skillTypes", "onlyTypes", "onlyCastTypes"]) {
     const v = b[tk];
     if (v === undefined) continue;
-    // zone 为 elem/elemdeep/effectdeep 时，type 装的是**属性名**（衍射/热熔…），不是技能类型 —— 在 S3 判（v358 新发现）
-    if (tk === "type" && (b.zone === "elem" || b.zone === "elemdeep" || b.zone === "effectdeep")) continue;
     for (const t of (Array.isArray(v) ? v : [v])) {
       if (!TYPES.includes(t)) warn("S1", `${where} ${tk}="${t}" 不在类型枚举里（可能是新词，需登记）`);
     }
@@ -182,13 +182,16 @@ for (const b of BUFFS) {
     }
   }
   if (b.skill && Array.isArray(b.skills) && b.skills.length) warn("S3", `${b.id} 同时写了 skill 与 skills（冗余，取并集）`);
-  // v358 新发现：elem / elemdeep / effectdeep 的属性过滤只认 elemType，写在 type 上等于没写（静默不过滤）
-  if ((b.zone === "elem" || b.zone === "elemdeep" || b.zone === "effectdeep") && b.type && !b.elemType) {
-    if (!ALLOW["elem:typeField"].includes(b.id)) {
-      hard("S3", `${b.id} zone=${b.zone} 把属性写在 type="${b.type}"（引擎只读 elemType，过滤失效）`);
-    }
+  // v361：属性增伤的属性过滤（引擎只读 elemType，elem/elemdeep/res 三处都读它）
+  //   ① 属性写在 type 上 = 过滤永远失效（写错字段）→ 硬错误，且不再给白名单口子；
+  //   ② elem/elemdeep 没写 elemType = 等同「全属性」（跨属性队伍会多算）→ 警告，确认原文真不分属性就写 "ALL"；
+  //   ③ elemType 写成枚举外的值 = 这条永远不生效（静默）→ 硬错误。
+  if (ELEM_FILTER_ZONES.includes(b.zone)) {
+    if (b.type) hard("S3", `${b.id} zone=${b.zone} 把属性写在 type="${b.type}"（引擎只读 elemType，过滤失效）`);
+    if (!b.elemType) warn("S3", `${b.id} zone=${b.zone} 没写 elemType → 等同全属性（确认原文真的不分属性就写 "ALL"）`);
+    else if (!ELEM_VALUES.includes(b.elemType)) hard("S3", `${b.id} elemType="${b.elemType}" 不是 7 属性/ALL 之一（这条永远不生效）`);
   }
-  if (b.elemType && b.zone !== "elem" && b.zone !== "res" && b.zone !== "elemdeep" && b.zone !== "effectdeep") {
+  if (b.elemType && !ELEM_FILTER_ZONES.includes(b.zone) && b.zone !== "effectdeep") {
     warn("S3", `${b.id} 带 elemType 但 zone=${b.zone}（引擎只在 elem/res/elemdeep 读它）`);
   }
 }
