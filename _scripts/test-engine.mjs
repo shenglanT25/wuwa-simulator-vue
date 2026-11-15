@@ -4809,13 +4809,15 @@ export async function runAll() {
   } catch (e) { n214 = String(e.message); }
   add("C214", "陆·赫斯专武白昼之脊+谐振", c214, n214);
 
-  // C215 施放类型批1~2（v368）/ 批3（v370）：判定顺序 = 技能名/原文前缀 > 原文施放说明 > 分支默认；规则未定的不猜
+  // C215 施放类型批1~2（v368）/ 批3（v370）/ 批4（v372）：判定顺序 = 技能名/原文前缀 > 原文施放说明 > 分支默认；规则未定的不猜
   //   分支默认（用户规则①）：常态攻击→普攻、共鸣技能→共鸣技能、共鸣解放→共鸣解放、
   //                          变奏技能→变奏、延奏技能→延奏、谐度破坏→谐度破坏；共鸣回路无默认值（逐条读原文）
   //   例外白名单 11 条 = 规则②「技能文本特别说明」：弗洛洛 a11（重击替换为谱曲终末）、相里要 r2~r5、
   //                          长离 a11/a21（普攻·心眼·征／冲）、
   //                          v370 用户拍板「空中攻击/闪避反击 一律算普攻」→ 卡卡罗 s2、爱弥斯 空11/s11、相里要 r6
   //                          （这 4 条分支默认是共鸣解放/共鸣技能，按动作类型落普攻）
+  //   v372 批4：批3 的 19 条待裁定已全部裁定（13 条写入 → C224、6 条留空 → 本函数的 FROZEN 冻结断言），
+  //             所以「待裁定白名单」在本函数里清零，只剩「已裁定留空不许填值」的冻结名单。
   let c215 = false, n215 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4856,37 +4858,39 @@ export async function runAll() {
                   '千咲|e21':['普攻'],'千咲|r21':['普攻'],'鉴心|e21':['重击'],'散华|z21':['重击'],
                   '灯灯|a32':['延奏'],'西格莉卡|q21':['共鸣技能'],'莫宁|r01':['重击'],'釉瑚|e11':['重击'],
                   '椿|a32':['共鸣技能'],'洛可可|z11':['普攻'],'守岸人|e11':['普攻'],'秧秧·玄翎|e12':['普攻'],
-                  '露帕|e21':['共鸣技能'],'漂泊者-湮灭|z11':['重击'],'漂泊者-导电|e11':['共鸣技能']};
+                  '露帕|e21':['共鸣技能'],'漂泊者-湮灭|z11':['重击'],'漂泊者-导电|e11':['共鸣技能'],
+                  // v372 批4：19 条裁定落地后抽查（10 条千声翻涌族＝共鸣技能 / 3 条按闪避·跳跃键＝普攻）
+                  '漂泊者-导电|空12':['共鸣技能'],'漂泊者-导电|空16':['共鸣技能'],'漂泊者-导电|e29':['共鸣技能'],
+                  '漂泊者-导电|e214':['共鸣技能'],'卡提希娅|e11':['普攻'],'嘉贝莉娜|a11':['普攻'],
+                  '陆·赫斯|a31':['普攻']};
       var pickBad=[];
       Object.keys(pick).forEach(function(k){
         var a=k.split('|'), sk=get(a[0],a[1]);
         if (JSON.stringify(sk.castTypes||null)!==JSON.stringify(pick[k])) pickBad.push(k+'='+JSON.stringify(sk.castTypes||null));
       });
-      // 规则未定 / 判不出的必须保持「没写」（引擎兜底=伤害类型），本轮不许猜
-      //   v370 批3：待裁定换成「批3 判不出的 19 条」（详见 机制交流/39-施放类型批3报告.md §待裁定）
-      var pending = {'漂泊者-导电|空12':1,'漂泊者-导电|空13':1,'漂泊者-导电|空14':1,'漂泊者-导电|空15':1,
-                     '漂泊者-导电|空16':1,'漂泊者-导电|e29':1,'漂泊者-导电|e211':1,'漂泊者-导电|e212':1,
-                     '漂泊者-导电|e213':1,'漂泊者-导电|e214':1,
-                     '卡提希娅|e11':1,'吟霖|e41':1,'嘉贝莉娜|a11':1,'爱弥斯|e21':1,'琳奈|e21':1,
-                     '白芷|c01':1,'莫宁|e21':1,'陆·赫斯|a31':1,'露帕|e23':1};
+      // 「已裁定：留空」的冻结名单 —— v372 批4 用户拍板后，批3 的 19 条待裁定已全部清零：
+      //   13 条写入了 castTypes（见 C224），余下 6 条**裁定为留空**（无施放动作 3 条 / 纯被动 3 条）。
+      //   留空不是「还没判」，所以不再叫 pending —— 这 6 条**永远不许有人猜着填值**：
+      //   一旦非空就 FAIL（要新增也必须是用户重新拍板 + 附原文依据，并同步改这里与 41 号报告 §3）。
+      var FROZEN = {'爱弥斯|e21':1,'琳奈|e21':1,'莫宁|e21':1,'吟霖|e41':1,'白芷|c01':1,'露帕|e23':1};
       var pendingBad=[];
-      Object.keys(pending).forEach(function(k){
+      Object.keys(FROZEN).forEach(function(k){
         var a=k.split('|'), sk=get(a[0],a[1]);
-        if (sk.castTypes && sk.castTypes.length) pendingBad.push(k+'='+JSON.stringify(sk.castTypes));
+        if (sk.castTypes && sk.castTypes.length) pendingBad.push(k+'='+JSON.stringify(sk.castTypes)+'（已裁定留空，若新增请附原文依据并更新白名单）');
       });
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 426 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0
+    c215 = o.withCast === 439 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
       + "｜与名字前缀矛盾 " + o.nameBad.length + "｜与分支默认矛盾（例外外）" + o.branchBad.length
-      + "｜抽查不符 " + (o.pickBad.join(",") || 0) + "｜未决项被猜了 " + (o.pendingBad.join(",") || 0);
+      + "｜抽查不符 " + (o.pickBad.join(",") || 0) + "｜已裁定留空被填值 " + (o.pendingBad.join(",") || 0);
   } catch (e) { n215 = String(e.message); }
   add("C215", "施放类型·分支默认判定", c215, n215);
 
-  // C216 施放类型只加字段、不改伤害类型：type 分布 / 8 条双类型 / 426 条覆盖 逐项守
+  // C216 施放类型只加字段、不改伤害类型：type 分布 / 8 条双类型 / 439 条覆盖 逐项守
   let c216 = false, n216 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4899,7 +4903,10 @@ export async function runAll() {
         '卜灵|e11':['共鸣技能',['共鸣解放']],'尤诺|r31':['共鸣解放',['共鸣技能']],
         // v370 批3：双施放类型（原类型 + 声骸）与动作类型 → 普攻
         '仇远|e1':['共鸣技能',['重击','声骸']],'弗洛洛|a11':['共鸣技能',['重击','声骸']],
-        '坎特蕾拉|e11':['共鸣技能',['共鸣技能','声骸']],'洛瑟菈|a11':['普攻',['普攻','声骸']]};
+        '坎特蕾拉|e11':['共鸣技能',['共鸣技能','声骸']],'洛瑟菈|a11':['普攻',['普攻','声骸']],
+        // v372 批4：施放类型与伤害类型**不同**的 4 条（正是「只加字段不改 type」要守的地方）
+        '漂泊者-导电|空12':['普攻',['共鸣技能']],'卡提希娅|e11':['共鸣技能',['普攻']],
+        '陆·赫斯|a31':['普攻',['普攻']],'漂泊者-导电|e29':['共鸣技能',['共鸣技能']]};
       var db = window.DATA_SKILLS_DB||{};
       var dist={}, n=0, withCast=0, typesBad=[], pairBad=[], castBad=[];
       var BADVALS = ['协奏','光噪效应','风蚀效应'];
@@ -4924,7 +4931,7 @@ export async function runAll() {
     })()`));
     const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
     const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 607, '共鸣技能': 208, '共鸣解放': 124, '变奏': 70, '谐度破坏': 60, '重击': 190, '声骸': 22, '共鸣回路': 1 });
-    c216 = o.n === 1343 && distOk && o.withCast === 426 && o.typesBad.length === 0
+    c216 = o.n === 1343 && distOk && o.withCast === 439 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5006,9 +5013,9 @@ export async function runAll() {
   } catch (e) { n218 = String(e.message); }
   add("C218", "轴行中文名/拼音键单技能伤害相同", c218, n218);
 
-  // ======================= v370 施放类型批3 =======================
+  // ======================= v370 施放类型批3 / v372 批4 =======================
   //  C219 批3 四类落地守卫：25 条动作类型 = 普攻；8 条双施放类型含「声骸」；
-  //       共鸣回路无前缀行必须「判出 or 在待裁定白名单里」；覆盖 426/1343
+  //       共鸣回路无前缀行必须「判出 or 在留空冻结名单里」；覆盖 439/1343
   let c219 = false, n219 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -5022,16 +5029,14 @@ export async function runAll() {
       var DUAL = {'仇远|z11':['普攻','声骸'],'仇远|z21':['重击','声骸'],'仇远|e1':['重击','声骸'],
         '坎特蕾拉|e11':['共鸣技能','声骸'],'坎特蕾拉|a31':['共鸣技能','声骸'],'坎特蕾拉|a41':['共鸣解放','声骸'],
         '弗洛洛|a11':['重击','声骸'],'洛瑟菈|a11':['普攻','声骸']};
-      // ③ 批3 判不出的 19 条：必须仍然没写（引擎兜底=伤害类型）
-      var PEND = {'漂泊者-导电|空12':1,'漂泊者-导电|空13':1,'漂泊者-导电|空14':1,'漂泊者-导电|空15':1,
-        '漂泊者-导电|空16':1,'漂泊者-导电|e29':1,'漂泊者-导电|e211':1,'漂泊者-导电|e212':1,
-        '漂泊者-导电|e213':1,'漂泊者-导电|e214':1,'卡提希娅|e11':1,'吟霖|e41':1,'嘉贝莉娜|a11':1,
-        '爱弥斯|e21':1,'琳奈|e21':1,'白芷|c01':1,'莫宁|e21':1,'陆·赫斯|a31':1,'露帕|e23':1};
+      // ③ v372 批4：「已裁定：留空」的 6 条（批3 判不出的 19 条里，用户裁定不写施放类型的）
+      //    这 6 条**不是待裁定**，是裁完了才留空 —— 冻结：谁填了就 FAIL（理由见 C224 的注释与 41 号报告 §3）
+      var FROZEN = {'爱弥斯|e21':1,'琳奈|e21':1,'莫宁|e21':1,'吟霖|e41':1,'白芷|c01':1,'露帕|e23':1};
       var get = function(k){ var a=k.split('|'); return (((db[a[0]]||[]).filter(function(s){return s.code===a[1];}))[0])||{}; };
       var actBad=[], dualBad=[], pendBad=[], loopBad=[], dupVal=[], withCast=0, loopEmpty=0;
       Object.keys(ACT).forEach(function(k){ var sk=get(k); if (JSON.stringify(sk.castTypes||null)!=='["普攻"]') actBad.push(k+'='+JSON.stringify(sk.castTypes||null)); });
       Object.keys(DUAL).forEach(function(k){ var sk=get(k); if (JSON.stringify(sk.castTypes||null)!==JSON.stringify(DUAL[k])) dualBad.push(k+'='+JSON.stringify(sk.castTypes||null)); });
-      Object.keys(PEND).forEach(function(k){ var sk=get(k); if (sk.castTypes && sk.castTypes.length) pendBad.push(k+'='+JSON.stringify(sk.castTypes)); });
+      Object.keys(FROZEN).forEach(function(k){ var sk=get(k); if (sk.castTypes && sk.castTypes.length) pendBad.push(k+'='+JSON.stringify(sk.castTypes)); });
       // ④ 结构与去重：castTypes 必须是非空、无重复的数组；首元素必须在合法域内
       var LEGAL = ['普攻','重击','共鸣技能','共鸣解放','变奏','延奏','声骸','谐度破坏'];
       Object.keys(db).forEach(function(chr){
@@ -5044,7 +5049,7 @@ export async function runAll() {
           if (LEGAL.indexOf(ct[0]) < 0) loopBad.push(chr+'|'+s.code+'=非法首值' + ct[0]);
         });
       });
-      // ⑤ 共鸣回路分支 + 名字没有施放类型前缀 的行：要么有值，要么在待裁定白名单里
+      // ⑤ 共鸣回路分支 + 名字没有施放类型前缀 的行：要么有值，要么在「已裁定留空」冻结名单里
       var PRE = ['谐度破坏','共鸣技能','共鸣解放','变奏技能','延奏技能','声骸技能','普攻','重击'];
       Object.keys(db).forEach(function(chr){
         (db[chr]||[]).forEach(function(s){
@@ -5052,18 +5057,18 @@ export async function runAll() {
           var hasPre = PRE.some(function(w){ return (s.name||'').indexOf(w)===0; });
           if (hasPre) return;
           if (s.castTypes && s.castTypes.length) return;
-          if (PEND[chr+'|'+s.code]) return;
+          if (FROZEN[chr+'|'+s.code]) return;
           loopEmpty++;
         });
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 426 && o.actBad.length === 0 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 439 && o.actBad.length === 0 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
-      + (o.dualBad.join(",") || 0) + "）｜待裁定 19 条仍为空（被猜了 " + (o.pendBad.join(",") || 0) + "）"
+      + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且非待裁定 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1343";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1343";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -5261,6 +5266,63 @@ export async function runAll() {
       + "｜霜渐 " + g.sj.burst + "/清零" + (g.sj.stacks === 0);
   } catch (e) { n223 = String(e.message); }
   add("C223", "其他异常效应未被改动", c223, n223);
+
+  // ======================= v372 施放类型批4 =======================
+  //  C224 批4：批3 留下的 19 条「待裁定」已按用户 2026-11-15 拍板全部裁定（报告：机制交流\41-施放类型批4报告.md）
+  //   ① 漂泊者-导电「千声翻涌」整族 10 条（原文「空中**短按共鸣技能**进行至多 6 段的空中攻击」）
+  //      → 用户裁定按**施放输入**算 → `["共鸣技能"]`（注意：这 5 条 空12~空16 的**伤害类型**仍是普攻，
+  //        施放类型与伤害类型在这里第一次明确分叉 —— 引擎兜底 `castTypes || sdTypes` 会给错的那个就是它）
+  //   ② 按闪避键 / 跳跃键施放的 3 条（嘉贝莉娜 a11 地狱穿行 / 卡提希娅 e11 上挑攻击 / 陆·赫斯 a31 日髓碎刃）
+  //      → 用户裁定「归释放普攻」→ `["普攻"]`
+  //   ③ 震谐响应 3 条（爱弥斯 e21 / 琳奈 e21 / 莫宁 e21）→ **留空**：那是状态结算，没有施放动作
+  //   ④ 纯被动 3 条（吟霖 e41 审判之雷 / 白芷 c01 溯生环复 / 露帕 e23 此刻，让火焰延燃赛场）→ **留空**：纯被动触发/空壳行
+  //   ★ 冻结断言：③④ 这 6 条是「裁完了才留空」，不是「还没判」。以后谁给它们填了 `castTypes`，
+  //     本测试必须 FAIL，并提示「此条已裁定留空，若新增请附原文依据并更新白名单」——
+  //     因为留空是用户的裁定结果，要改只能再拍一次板（同时更新本名单 + 41 号报告 §3）。
+  let c224 = false, n224 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var db = window.DATA_SKILLS_DB||{};
+      var get = function(k){ var a=k.split('|'); return (((db[a[0]]||[]).filter(function(s){return s.code===a[1];}))[0])||{}; };
+      // ① 千声翻涌族 10 条 → 共鸣技能（按施放输入：空中短按/长按共鸣技能）
+      var E = ['空12','空13','空14','空15','空16','e29','e211','e212','e213','e214'];
+      // ② 按闪避/跳跃键施放 3 条 → 普攻（用户拍板归释放普攻）
+      var A = ['卡提希娅|e11','嘉贝莉娜|a11','陆·赫斯|a31'];
+      // ③④ 已裁定留空 6 条（震谐响应 3 + 纯被动 3）
+      var FREEZE = ['爱弥斯|e21','琳奈|e21','莫宁|e21','吟霖|e41','白芷|c01','露帕|e23'];
+      var bad=[], frozenBad=[], diverge=[], withCast=0, n=0;
+      E.forEach(function(c){ var sk=get('漂泊者-导电|'+c);
+        if (JSON.stringify(sk.castTypes||null)!=='["共鸣技能"]') bad.push('漂泊者-导电|'+c+'='+JSON.stringify(sk.castTypes||null)); });
+      A.forEach(function(k){ var sk=get(k);
+        if (JSON.stringify(sk.castTypes||null)!=='["普攻"]') bad.push(k+'='+JSON.stringify(sk.castTypes||null)); });
+      FREEZE.forEach(function(k){ var sk=get(k);
+        if (sk.castTypes && sk.castTypes.length)
+          frozenBad.push(k+'='+JSON.stringify(sk.castTypes)+'（此条已裁定留空，若新增请附原文依据并更新白名单）'); });
+      // 施放类型 ≠ 伤害类型：全库只在「类型名相同」的两类（普攻/重击）之间比，批4 本组的逐条列出便于人眼核
+      var T2C = {'普攻':'普攻','重击':'重击'};
+      var nDiverge = 0;
+      Object.keys(db).forEach(function(chr){
+        (db[chr]||[]).forEach(function(s){
+          n++;
+          var ct = (s.castTypes&&s.castTypes.length)?s.castTypes:null;
+          if (!ct) return;
+          withCast++;
+          if (T2C[s.type] && T2C[s.type] !== ct[0]) nDiverge++;
+          // 本组 19 条里「伤害类型 ≠ 施放类型」的逐条列出（批4 第一次出现这个分叉，人眼要能核）
+          var mine = (chr==='漂泊者-导电' && E.indexOf(s.code)>=0) || A.indexOf(chr+'|'+s.code)>=0;
+          if (mine && s.type !== ct[0]) diverge.push(chr+'|'+s.code+'='+s.type+'伤害→'+ct[0]+'施放');
+        });
+      });
+      return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
+    })()`));
+    c224 = o.n === 1343 && o.withCast === 439 && o.bad.length === 0 && o.frozenBad.length === 0;
+    n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
+      + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
+      + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
+      + "（全库同类分叉共 " + o.nDiverge + " 条）"
+      + "｜覆盖 " + o.withCast + "/" + o.n + " = " + (o.withCast / o.n * 100).toFixed(2) + "%";
+  } catch (e) { n224 = String(e.message); }
+  add("C224", "施放类型批4·19条裁定", c224, n224);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
