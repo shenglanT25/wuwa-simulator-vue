@@ -3058,6 +3058,8 @@
       "炽霞": false,   // v362 B0 样板：无状态机 → 纯声明 + 静态 BUFFS（关闭对她无影响，C179 守）
       "锁暝": false,   // v363 B1：suoRes → DATA_STATES.锁暝（逐位等价，证据见 26 号台账）
       "秧秧·玄翎": false,   // v363 B1：无引擎分支，C1 的【玄翎之影】由 DATA_STATES 的 append 规则接管
+      "露西": false,   // v364 B2：SQL 状态机（DATA_STATES.露西）；C2 追加/骇破体系仍在引擎里跑（两处不重叠）
+      "西格莉卡": false,   // v364 B2：无引擎分支，天赋？层数 → 逐层加深/无视防御由 DATA_STATES 接管
     }, FEATURES.legacyRoleBranches || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
@@ -3471,6 +3473,10 @@
          defIgn 无视防御   fixAtkBuff 固定攻击     fixDmg 固定伤害
          hpPct 生命%       defPct 防御%            defMult 防御倍率 */
       let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, gndeep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, harm = 0, crit = 0, cdm = 0, res = 0, multBoost = 0, multAdd = 0, defIgn = 0, fixAtkBuff = 0, fixDmg = 0, hpPct = 0, defPct = 0, defMult = 0;
+      // v364 B2：按「技能类型」拆开记的增伤（zone:"skill" 里带 type/skillTypes 的那些），
+      //   以及「该类型的增伤整体乘一个系数」的声明（zone:"skillBoostMult"，丽贝卡 6 链用）。
+      //   只有 data 里出现 skillBoostMult 时才参与结算；没有时这两个对象都是空的 → 数字一位不变。
+      const skillTypeByType = {}, skillBoostMult = {};
       const elemAcc = { effectdeep: {}, effect: {} };   // 按效应名累计的加深/加成
       let sdTypes = sd.types || [sd.type];          // 技能类型（提前：multType 等需要）
       let castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : sdTypes;   // 施放类型（如赞妮重斩=普攻施放/重击伤害）
@@ -3504,6 +3510,8 @@
         if (b.onlySkills && b.onlySkills.indexOf(sid) < 0) continue;
         // 前台/后台区分：后台伤害（协同攻击等）吃不到"仅登场角色"类 buff
         if (sd.backstage && b.scope === "onfield") continue;
+        // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
+        if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
         // 武器谐振归属：非队伍类只作用于装该武器的角色
         if (b.owner && !b.team && b.owner !== chr) continue;
         // forChr：只对指定角色生效（如【同奏增益】只给「可响应同奏」的角色）
@@ -3533,7 +3541,10 @@
           case "skill": {
             const _st = b.skillTypes || (b.type ? [b.type] : null);
             if (_st && !_st.some(function (t) { return sdTypes.indexOf(t) >= 0; })) break;
-            skillType += b.value; break;
+            skillType += b.value;
+            // 按类型留账（供 skillBoostMult 把「该类型的增伤」整体放大；无乘区声明时不影响任何数字）
+            if (_st) for (let _i = 0; _i < _st.length; _i++) skillTypeByType[_st[_i]] = (skillTypeByType[_st[_i]] || 0) + b.value;
+            break;
           }
           case "hpPct": hpPct += b.value; break;
           case "utility": break;   // 仅用于状态/开关记录，不进入伤害乘区
@@ -3561,10 +3572,22 @@
             if (!b.skillTypes || b.skillTypes.some(t => sdTypes.indexOf(t) >= 0)) multBoost += b.value;
             break;
           case "multAdd": multAdd += b.value; break;   // 加性倍率提升（百分点），如"共鸣解放倍率+1200%"
+          case "skillBoostMult":                       // v364 B2：「<type> 增伤」这一桶整体 ×(1+value)
+            if (b.type) skillBoostMult[b.type] = (skillBoostMult[b.type] || 0) + b.value;
+            break;
           case "final": fin += b.value; break;          // 最终伤害区（集谐干涉：增幅×0.12%×层数）
           case "harm": harm += b.value; break;         // 谐度破坏增幅（点数），供处决/震谐/集谐用
           case "er": break;                            // 共鸣效率：仅影响循环手感，不直接进伤害乘区
         }
+      }
+      // v364 B2：skillBoostMult —— 把「某技能类型的增伤」这一桶整体 ×(1+value)。
+      //   丽贝卡 6 链原文「从所有来源中获得的普攻伤害加成数值提升 40%」：加成的来源含套装/武器/队友，
+      //   只能在本条命中上汇总后放大。等价于把该桶 ×1.4（在加算区里 = 加上该桶 × value）。
+      //   注意：只算 zone:"skill" 里带 type/skillTypes 的条目（那才是「普攻伤害加成」这个 stat）；
+      //   声骸/武器的无类型技能增伤（skillType 里无 type 的部分）不计入。
+      for (const _bt in skillBoostMult) {
+        if (sdTypes.indexOf(_bt) < 0) continue;
+        skillType += skillBoostMult[_bt] * (skillTypeByType[_bt] || 0);
       }
       // 技能类型增伤/加深：按多类型匹配（sdTypes 已在循环前定义）
       // 技能所属效应：sf.effect 或 旧的 gn:true（=光噪）
@@ -3998,6 +4021,10 @@
             }
             var kind = (inter === "骇破·干涉") ? "hack" : "harm";
             var mult = (hr[kind] != null) ? hr[kind] : (hr.mult || 0);
+            // v364 B2：露西 3 链「骇破响应·数据崩解的伤害倍率提升 65%」。
+            //   ★ 倍率基数（hr.hack = 12.0）是**占位值**（官方未公开数据崩解的等级表），
+            //   这里只按原文的 +65% 缩放该占位基数，不另造绝对数值（29 号报告已登记）。
+            if (chrCN(c) === "露西" && (((ECHO_CONFIG[c] || {}).chain) || 0) >= 3) mult = mult * 1.65;
             var d = harmResponseDamage(mult, 90, null, null, hb);
             dmgSum += d;
             details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter });
@@ -4021,6 +4048,13 @@
       if (sd.offsetMode) {
         var _md = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "震谐";
         list.push([(_md === "集谐") ? "集谐·偏移" : "震谐·偏移", 1]);
+      }
+      // v364 B2：只在指定模态下附加对应偏移（达妮娅：共鸣模态·集谐 → 【集谐·偏移】，
+      //   原文 1211.json 共鸣回路「处于共鸣模态·集谐时，以下技能造成伤害时可为目标附加【集谐·偏移】」
+      //   —— 聚爆模态下不能附加，所以不能用琳奈那种「二选一」的 offsetMode）
+      if (sd.offsetModeIn) {
+        var _mdIn = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "";
+        if (_mdIn === sd.offsetModeIn) list.push([sd.offsetModeIn + "·偏移", 1]);
       }
       var ce = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
       for (var i = 0; i < ce.length; i++) list.push([ce[i], 1]);
@@ -4339,7 +4373,7 @@
       const luKey = [...axisChrs].find(function (c) { return chrCN(c) === "陆·赫斯"; });
       const luState = luKey ? { layers: 0, golden: false, energy: 0 } : null;   // 终局之释义 / 黄金裁量 / 日髓能流
       const daniaRes = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
-        ? { cores: 0, entropyUntil: 0, lastCore: 0, conformal: 0, vpor: 0, mode: "", jian: 0, jianUntil: 0, jianHarmUntil: -1, lastVpor: 0 } : null;   // 黯核 / 熵变 / 共形 / 虚质粒子 / 简并虚质 / 偏谐
+        ? { cores: 0, entropyUntil: 0, lastCore: 0, conformal: 0, vpor: 0, mode: "", jian: 0, jianUntil: 0, jianHarmUntil: -1, lastVpor: 0, pbBurstUsed: false } : null;   // 黯核 / 熵变 / 共形 / 虚质粒子 / 简并虚质 / 偏谐 / 6链引爆已用
       // 技能自带护盾：命中/施放后自动产生 shield 状态（供景燃4链等 requires 使用）
       const SHIELD_GRANT = {
         "布兰特": { a11: 15 },
@@ -4369,6 +4403,7 @@
       // 集谐干涉层数 = 1 + 队伍中「集谐响应」角色数（官方：每名响应者使层数上限 +1）
       const jxRespCount = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).jxResp; }).length;
       const jxLayers = 1 + jxRespCount;
+      let _jxLayersLive = jxLayers;
       const _hitOpts = { jxLayers: jxLayers, targetState: targetState };
       // 爱弥斯【共鸣模态】：延1「不可见的守候」→ 除自己外全队 +10% 全伤 20s；
       //   窗口内该角色附加【震谐·偏移】/【聚爆效应】后，自己的这份加深提升到 20%。
@@ -4383,6 +4418,14 @@
       // 达妮娅·未竟的谎言：聚爆模态 → 聚爆效应加深60%/30s；集谐模态 → 下一位登场 15%/16s（附加集谐偏移后 40%）
       const dyKey = [...axisChrs].find(function (c) { return chrCN(c) === "达妮娅"; });
       const dyMode = dyKey ? modeOfChr(dyKey) : null;
+      // 达妮娅 6 链（集谐）：「队伍中的角色对拥有【集谐·偏移】的【失谐】目标造成谐度破坏伤害时，
+      //   将额外附加 1 层【集谐·干涉】」→ 层数 +1。
+      //   近似：原文是「每次谐度破坏时附加」（按次），引擎里干涉层数只参与 0.12%/层 的最终伤害区，
+      //   所以按「常驻 +1 层」处理（29 号报告已登记）。
+      if (dyKey && (((ECHO_CONFIG[dyKey] || {}).chain) || 0) >= 6 && dyMode === "集谐") {
+        _jxLayersLive = jxLayers + 1;
+        _hitOpts.jxLayers = _jxLayersLive;
+      }
       const dyNext = new Map();   // chr -> { until, up }（仅集谐模态）
       // 安可1链：普攻命中叠热熔+3%×4（6s）
       const anKey = [...axisChrs].find(function (c) { return chrCN(c) === "安可"; });
@@ -4882,7 +4925,8 @@
           const _isPb = _apD2.indexOf("聚爆效应") >= 0;
           const _isJxOff = (sd && String(sd.applyOffset || "") === "集谐·偏移")
             || _apD2.indexOf("集谐·偏移") >= 0
-            || !!(sd && sd.offsetMode && (typeof modeOfChr === "function") && modeOfChr(ev.chr) === "集谐");
+            || !!(sd && sd.offsetMode && (typeof modeOfChr === "function") && modeOfChr(ev.chr) === "集谐")
+            || !!(sd && sd.offsetModeIn === "集谐" && (typeof modeOfChr === "function") && modeOfChr(ev.chr) === "集谐");
           if (_mdD === "聚爆") {
             if (_isPb) {
               buffMap.set("da_c2_elem_" + ev.chr, {
@@ -4903,6 +4947,28 @@
             if (_tD2 >= daniaRes.jianHarmUntil) {
               hg.v = HARM_GAUGE.max;
               daniaRes.jianHarmUntil = _tD2 + 300;
+            }
+          }
+        }
+        // 达妮娅 6 链（v364 B2）：聚爆模态下，蚀域（r11）对目标造成伤害后，按【聚爆效应】**层数上限**引爆一次；
+        //   本次引爆对主目标的伤害倍率 +200%（= 效应伤害公式里的加成 +2.0，即 ×3），且**不移除**层数。
+        //   原文（1211.json C6）：同一目标最多受到 1 次该效果，目标受到共鸣解放·帷幕终景·幻灭之形(r31)
+        //   的伤害后重置；「重置 2 秒内只能触发 1 次」未建模（单目标轴里重置只发生在 r31 命中那一行）。
+        if (daniaRes && chrCN(ev.chr) === "达妮娅") {
+          const _d6ch = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
+          const _d6t = ev.t || 0;
+          const _d6mode = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "聚爆";
+          if (String(ev.skill) === "r31") daniaRes.pbBurstUsed = false;      // r31 命中 → 重置引爆次数
+          if (_d6ch >= 6 && _d6mode === "聚爆" && String(ev.skill) === "r11"
+            && !daniaRes.pbBurstUsed && stateStacks(targetState, "聚爆效应") > 0) {
+            const _d6cap = effectMaxStacks("聚爆效应", teamHasQX, _effCap);
+            const _d6lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+            const _d6boost = effBoostOf(nowActive, "聚爆效应") + 2.0;   // 伤害倍率 +200%
+            const _d6dmg = effectHitDamage("聚爆效应", _d6cap, _d6lv, null, null, _d6boost, 0);
+            if (_d6dmg > 0) {
+              effTotal += _d6dmg;
+              effDetail.push({ t: _d6t, name: "聚爆效应", stacks: _d6cap, ticks: 1, dmg: _d6dmg, boost: _d6boost, burst: true, daniaC6: true });
+              daniaRes.pbBurstUsed = true;
             }
           }
         }
@@ -5513,7 +5579,7 @@
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
         hg: { v: hg.v, peak: hg.peak, exec: hg.exec, blocked: hg.blocked, max: HARM_GAUGE.max, lockUntil: hg.lockUntil },   // 偏谐值槽终态
-        jx: { layers: jxLayers, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数
+        jx: { layers: _jxLayersLive, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数（6 链集谐 +1）
         aim: aimMode ? {
           mode: aimMode, targets: [...aimDeep.keys()],
           trail: aimState ? aimState.trail : 0, peak: aimState ? aimState.peak : 0,
@@ -6238,6 +6304,7 @@
           applyStacks: it.applyStacks || 0,
           applyOffset: it.applyOffset || "",
           offsetMode: !!it.offsetMode,       // 琳奈：光致变染按共鸣模态附加 震谐/集谐·偏移
+          offsetModeIn: it.offsetModeIn || "",  // v364：只在指定【共鸣模态】下附加对应偏移（达妮娅 集谐）
           eff: it.eff || "",
           backstage: !!it.backstage,
           auto: it.auto || null,
@@ -6377,7 +6444,7 @@
       renderHarmPanel(); recalc();
     }
     // 共鸣模态（已接：爱弥斯 震谐/聚爆、琳奈 震谐/集谐、达妮娅 聚爆/集谐）
-    const CHAR_MODES = { "爱弥斯": ["震谐", "聚爆"], "琳奈": ["震谐", "集谐"], "达妮娅": ["聚爆", "集谐"], "心": ["同奏", "电磁"] };
+    const CHAR_MODES = { "爱弥斯": ["震谐", "聚爆"], "琳奈": ["震谐", "集谐"], "达妮娅": ["聚爆", "集谐"], "心": ["同奏", "电磁"], "洛瑟菈": ["霜渐", "声骸"] };
     /* ============================================================
        共鸣模态（v306 暴露到轴行）
        ------------------------------------------------------------

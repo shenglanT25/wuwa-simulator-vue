@@ -54,7 +54,7 @@ const out = run(`(function(){
   // ⑥ zone 未处理：引擎 switch 不认的 zone 会静默不生效
   var HANDLED = ["atk","dmg","elem","skill","hpPct","utility","defPct","defMult","deep","gndeep",
     "effectdeep","effect","elemdeep","def","fixAtk","skilldeep","vuln","crit","cdm","res","fixDmg",
-    "mult","multType","multAdd","final","harm","er","effCap"];
+    "mult","multType","multAdd","final","harm","er","effCap","skillBoostMult"];
   var badZone = [];
   BUFFS.forEach(function(b){ if (b.zone && HANDLED.indexOf(b.zone) < 0) badZone.push(b.id + "/" + b.zone); });
 

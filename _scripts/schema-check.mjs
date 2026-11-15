@@ -22,7 +22,7 @@ const AS_MD = process.argv.includes("--md");
 // ---------------------------------------------------------------- 枚举
 const ZONES = ["atk", "dmg", "elem", "skill", "hpPct", "defPct", "defMult", "deep", "gndeep", "effectdeep", "effect",
   "elemdeep", "def", "fixAtk", "skilldeep", "vuln", "crit", "cdm", "res", "fixDmg", "mult", "multType",
-  "multAdd", "final", "harm", "er", "effCap", "utility", "fixLife", "fixDef"];
+  "multAdd", "final", "harm", "er", "effCap", "utility", "fixLife", "fixDef", "skillBoostMult"];
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
 const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "after", "post"];
@@ -36,7 +36,12 @@ const ALLOW = {
   "onlySkills:missing": ["qs_c6_heavy"],          // 秋水数据里没有「重击」技能（C163 白名单）
   "zone:mult:noOnlySkills": [],                    // 目前无：mult/multAdd 必须锁技能，否则全技能加成
   "dur999:withTrigger": [],                        // v227 后已全部补 dur；若新增需说明原文
-  "dup:semantic": ["ch__5_elem_81|dj_c5_low", "tq_c6_na|tq_c6_hv", "blt_c6_mult|blt_c6_ignite", "mu_12|mu_13", "mu_18|mu_19"],
+  "dup:semantic": ["ch__5_elem_81|dj_c5_low", "tq_c6_na|tq_c6_hv", "blt_c6_mult|blt_c6_ignite", "mu_12|mu_13", "mu_18|mu_19",
+    // v364 B2（丽贝卡 4 链）：同链同乘区同值，但**技能集合互斥**——
+    //   lbk_c4_cdm/def 是「同模式技能」的 30%×0.6 / 15%×0.6 增量；
+    //   lbk_xhzx_c4_cdm/def 是「小孩子才做选择窗口内、跨模式」的那份额外加成（needFlag 手动门，
+    //   技能集合与上一条恰好互补：铁胆技能↔猎手技能）。不是双算。
+    "lbk_c4_cdm|lbk_xhzx_c4_cdm", "lbk_c4_def|lbk_xhzx_c4_def"],
   // v361（2026-11-15）：`elem:typeField` 白名单**已清零**——52 条 elem ＋ 5 条 res ＋ 1 条 elemdeep 全部
   //   逐条对原文定性后补上了 `elemType`（其中 8 条确认是「全属性」→ 写 "ALL"）。这条白名单以后不要再塞东西：
   //   属性写错了就按 S3 硬错误逐条改，不要再开口子。

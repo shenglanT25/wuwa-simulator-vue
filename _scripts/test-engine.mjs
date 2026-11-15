@@ -3505,7 +3505,10 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       var ELEM=['热熔','气动','导电','冷凝','衍射','湮灭','物理','ALL','全属性'];
-      var PENDING=['shou_edeep','ls_c2_gndeep'];   // 待核原文（见 机制交流\\24-去双算与死引用审计.md K 类）
+      var PENDING=['shou_edeep'];   // 待核原文（见 机制交流\\24-去双算与死引用审计.md K 类）
+                                    // ★ v364 B2：'ls_c2_gndeep' 已结案——洛瑟菈 2 链那条原文是「目标受到
+                                    //   【霜渐效应】伤害加深 80%」，旧条目误挂在 elemdeep/a21 上，本轮直接删除
+                                    //   （引擎里霜渐本体不结算伤害 → 该条无落点），所以不再进待核名单。
       var bad=[], pending=[], n=0;
       DATA_BUFFS.forEach(function(b){
         if(['elem','elemdeep','res'].indexOf(b.zone)<0) return;
@@ -3518,7 +3521,7 @@ export async function runAll() {
       DATA_BUFFS.forEach(function(b){ if(b.elemType) cnt[b.elemType]=(cnt[b.elemType]||0)+1; });
       return JSON.stringify({n:n,bad:bad,pending:pending,cnt:cnt});
     })()`));
-    c176 = o.bad.length === 0 && o.pending.length === 2;
+    c176 = o.bad.length === 0 && o.pending.length === 1;
     n176 = o.n + " 条（elem/elemdeep/res）漏写 " + o.bad.length + " 条 ｜ 待核 " + o.pending.join("/")
       + " ｜ 分布 " + Object.keys(o.cnt).map(k => k + " " + o.cnt[k]).join(" ");
   } catch (e) { n176 = String(e.message); }
@@ -3942,6 +3945,199 @@ export async function runAll() {
       + "｜2链 " + (o.c2.has ? o.c2.v + " 只给 " + o.c2.forChr + "（team=" + o.c2.team + "）" : "无");
   } catch (e) { n189 = String(e.message); }
   add("C189", "穗穗2链爆伤只给触发者", c189, n189);
+
+  // ============================================================
+  //  B2 · v364：丽贝卡 / 达妮娅 / 露西 / 西格莉卡
+  // ============================================================
+
+  // C190 丽贝卡 6 链：原文「从所有来源中获得的普攻伤害加成数值提升40%」= 乘算
+  //   守的方式：把 6 链那条（zone:skillBoostMult）单独关掉，伤害差必须**恰好等于**该桶的 40%，
+  //   而不是旧实现的「固定 +0.40」。桶里只有 5 链的「普攻伤害加成+20%」（要先让目标带【骇破·偏移】）。
+  let c190 = false, n190 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丽贝卡');
+      var cfg=ECHO_CONFIG['丽贝卡']=ECHO_CONFIG['丽贝卡']||{}; var old=cfg.chain;
+      cfg.chain=6;
+      var ax=[{t:1,chr:'丽贝卡',skill:'z31',mult:null,times:1,res:0,note:''},
+              {t:2,chr:'丽贝卡',skill:'a11',mult:null,times:1,res:0,note:''}];
+      var axOff=[{t:1,chr:'丽贝卡',skill:'z31',mult:null,times:1,res:0,note:''},
+              {t:2,chr:'丽贝卡',skill:'a11',mult:null,times:1,res:0,note:'',buffStates:{lbk_c6_skl:'off'}}];
+      function pick(r){ var h=r.hits.filter(function(x){return x.sid==='a11';})[0]; return {dmg:h.dmg, dm:h.detail.dmgMult}; }
+      var A=pick(runSimulation(ax,null)), B=pick(runSimulation(axOff,null));
+      cfg.chain=5;
+      var C=pick(runSimulation(ax,null));
+      cfg.chain=old;
+      return JSON.stringify({on:A, off:B, c5:C});
+    })()`));
+    const d = o.on.dm - o.off.dm;
+    c190 = Math.abs(d - 0.08) < 1e-9                     // 0.4 × 0.20（5 链那条普攻加成）
+      && Math.abs(o.c5.dm - o.off.dm) < 1e-12            // 5 链 == 6 链关掉 C6（证明 C6 只加这一份）
+      && Math.abs(o.c5.dmg - o.off.dmg) < 1e-9;
+    n190 = "a11 增伤区 6链 " + o.on.dm.toFixed(3) + " / 关掉C6 " + o.off.dm.toFixed(3)
+      + "（差 " + d.toFixed(3) + " = 0.4×普攻加成0.20，不是固定0.40）｜5链 " + o.c5.dm.toFixed(3)
+      + " = 6链关C6 " + o.off.dm.toFixed(3) + "｜伤害 " + o.on.dmg.toFixed(1) + " / " + o.off.dmg.toFixed(1);
+  } catch (e) { n190 = String(e.message); }
+  add("C190", "丽贝卡6链普攻加成乘算", c190, n190);
+
+  // C191 丽贝卡 共鸣回路（猎手暴伤+30% / 铁胆无视15%防御）+ 4 链 ×1.6
+  let c191 = false, n191 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丽贝卡');
+      var cfg=ECHO_CONFIG['丽贝卡']=ECHO_CONFIG['丽贝卡']||{}; var old=cfg.chain;
+      function go(ch,sid){ cfg.chain=ch;
+        var r=runSimulation([{t:1,chr:'丽贝卡',skill:sid,mult:null,times:1,res:0,note:''}],null);
+        var h=r.hits[0]; return {critExp:h.detail.critExp, defF:h.detail.defF, dmg:h.dmg}; }
+      var out={a01_0:go(0,'a01'), a01_4:go(4,'a01'), a11_0:go(0,'a11'), a11_4:go(4,'a11')};
+      cfg.chain=old;
+      return JSON.stringify(out);
+    })()`));
+    const dCrit = o.a01_4.critExp - o.a01_0.critExp;       // 4 链那条 = 暴击率 × 18%（30%×0.6）
+    const dDef = o.a11_4.defF - o.a11_0.defF;              // 4 链那条 = 无视防御 15%×0.6 = 9%
+    c191 = Math.abs(o.a01_0.critExp - 1.062) < 1e-9         // 0 链已有回路那 30%（+0.015）
+      && Math.abs(dCrit - 0.009) < 1e-9
+      && Math.abs(o.a11_0.defF - 0.5290268689962412) < 1e-9
+      && Math.abs(o.a11_4.defF - 0.5567928730512249) < 1e-9;
+    n191 = "猎手 a01 双爆期望 0链 " + o.a01_0.critExp.toFixed(3) + "（回路暴伤+30%）→ 4链 " + o.a01_4.critExp.toFixed(3)
+      + "（Δ" + dCrit.toFixed(3) + " = 暴击率0.05 × C4增量18%）｜铁胆 a11 防御区 0链 " + o.a11_0.defF.toFixed(4)
+      + "（无视15%）→ 4链 " + o.a11_4.defF.toFixed(4) + "（无视24%）";
+  } catch (e) { n191 = String(e.message); }
+  add("C191", "丽贝卡回路模式+C4", c191, n191);
+
+  // C192 达妮娅 2 链【聚爆效应】来源：共鸣回路按模态给「2 次 / 1 次」，聚爆模态才附加
+  let c192 = false, n192 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg=ECHO_CONFIG['达妮娅']=ECHO_CONFIG['达妮娅']||{}; var om=cfg.mode;
+      function go(mode,sid){
+        cfg.mode=mode;
+        var r=runSimulation([{t:1,chr:'达妮娅',skill:sid,mult:null,times:1,res:0,note:''}],null);
+        var ts=r.targetState||{};
+        return {pb:(ts['聚爆效应']||{}).stacks||0, jx:(ts['集谐·偏移']||{}).stacks||0};
+      }
+      var out={a03_pb:go('聚爆','a03'), b01_pb:go('聚爆','变01'), r11_pb:go('聚爆','r11'),
+               a03_jx:go('集谐','a03')};
+      cfg.mode=om;
+      return JSON.stringify(out);
+    })()`));
+    c192 = o.a03_pb.pb === 1 && o.b01_pb.pb === 2 && o.r11_pb.pb === 2
+      && o.a03_jx.pb === 0 && o.a03_jx.jx === 1;
+    n192 = "聚爆模态：普攻第3段 " + o.a03_pb.pb + " 层 / 变奏·久疏问候 " + o.b01_pb.pb + " 层 / 蚀域 " + o.r11_pb.pb + " 层"
+      + "｜集谐模态：普攻第3段 聚爆 " + o.a03_jx.pb + " 层、集谐·偏移 " + o.a03_jx.jx + " 层（互斥，与原文一致）";
+  } catch (e) { n192 = String(e.message); }
+  add("C192", "达妮娅2链聚爆来源", c192, n192);
+
+  // C193 达妮娅 6 链：蚀域引爆【聚爆效应】→ 按层数上限结算、倍率 +200%（×3）、不移除层数
+  let c193 = false, n193 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg=ECHO_CONFIG['达妮娅']=ECHO_CONFIG['达妮娅']||{}; var om=cfg.mode, oc=cfg.chain;
+      cfg.mode='聚爆';
+      function go(ch){
+        cfg.chain=ch;
+        var r=runSimulation([{t:1,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,pre:100,note:''}],null);
+        var c6=(r.effDetail||[]).filter(function(d){return d.daniaC6;})[0]||null;
+        var base=(r.effDetail||[]).filter(function(d){return d.name==='聚爆效应' && !d.daniaC6;})[0]||null;
+        return {has:!!c6, stacks:c6?c6.stacks:0, dmg:c6?c6.dmg:0, baseDmg:base?base.dmg:0,
+                pb:(r.targetState['聚爆效应']||{}).stacks||0};
+      }
+      var out={c0:go(0), c6:go(6)};
+      cfg.mode=om; cfg.chain=oc;
+      return JSON.stringify(out);
+    })()`));
+    const ratio = o.c6.baseDmg ? o.c6.dmg / o.c6.baseDmg : 0;
+    c193 = !o.c0.has && o.c6.has && Math.abs(ratio - 3) < 1e-6 && o.c6.stacks === 10 && o.c6.pb > 0;
+    n193 = "0链 无引爆｜6链 引爆 1 次：层数上限 " + o.c6.stacks + "、伤害 " + o.c6.dmg.toFixed(0)
+      + " / 同样层数的普通引爆 " + o.c6.baseDmg.toFixed(0) + " = ×" + ratio.toFixed(3)
+      + "（+200%）｜爆完目标仍留 " + o.c6.pb + " 层（原文「不移除层数」）";
+  } catch (e) { n193 = String(e.message); }
+  add("C193", "达妮娅6链聚爆引爆", c193, n193);
+
+  // C194 露西：共鸣回路 SQL（重击·多线程倍率 270%，2 链 560%，用完移除）
+  let c194 = false, n194 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var cfg=ECHO_CONFIG['露西']=ECHO_CONFIG['露西']||{}; var old=cfg.chain;
+      function go(ch){
+        cfg.chain=ch;
+        var r=runSimulation([{t:1,chr:'露西',skill:'e21',mult:null,times:1,res:0,note:''},
+                             {t:3,chr:'露西',skill:'z31',mult:null,times:1,res:0,note:''},
+                             {t:5,chr:'露西',skill:'z31',mult:null,times:1,res:0,note:''}],null);
+        var z=r.hits.filter(function(h){return h.sid==='z31';});
+        return {m1:z[0]?z[0].mult:0, m2:z[1]?z[1].mult:0};
+      }
+      var out={c0:go(0), c2:go(2), base:(function(){ cfg.chain=0;
+        var q=runSimulation([{t:1,chr:'露西',skill:'z31',mult:null,times:1,res:0,note:''}],null); return q.hits[0].mult; })()};
+      cfg.chain=old;
+      return JSON.stringify(out);
+    })()`));
+    c194 = Math.abs(o.c0.m1 - 882.82) < 0.01 && Math.abs(o.c0.m2 - 238.6) < 0.01
+      && Math.abs(o.c2.m1 - 1574.76) < 0.01 && Math.abs(o.base - 238.6) < 0.01;
+    n194 = "z31 倍率 基准 " + o.base + "｜0链 死锁后有SQL " + o.c0.m1 + "（×(1+2.7)），第二次（SQL已消耗）" + o.c0.m2
+      + "｜2链 " + o.c2.m1 + "（×(1+5.6)）";
+  } catch (e) { n194 = String(e.message); }
+  add("C194", "露西共鸣回路SQL", c194, n194);
+
+  // C195 西格莉卡「天赋？」层数：C3 上限 4（否则 2）、逐层加深 30%（C6 再 15%+无视 7.5% 防御）、
+  //      「我即语义」后清零（C3 起不再清零）
+  let c195 = false, n195 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('西格莉卡');
+      var cfg=ECHO_CONFIG['西格莉卡']=ECHO_CONFIG['西格莉卡']||{}; var old=cfg.chain;
+      function go(ch,pre){
+        cfg.chain=ch;
+        var r=runSimulation([{t:1,chr:'西格莉卡',skill:'z11',mult:null,times:1,res:0,pre:pre,note:''},
+                             {t:2,chr:'西格莉卡',skill:'q21',mult:null,times:1,res:0,note:''},
+                             {t:3,chr:'西格莉卡',skill:'q21',mult:null,times:1,res:0,note:''}],null);
+        var q=r.hits.filter(function(h){return h.sid==='q21';});
+        return {d1:q[0].dmg, d2:q[1].dmg, deep1:q[0].detail.deepMult};
+      }
+      var out={c2p2:go(2,2), c2p4:go(2,4), c3p4:go(3,4), c6p4:go(6,4), p0:go(3,0)};
+      cfg.chain=old;
+      return JSON.stringify(out);
+    })()`));
+    c195 = Math.abs(o.c2p2.d1 - o.c2p4.d1) < 1e-6            // 2 链：前置填 4 也只到 2 层
+      && o.c3p4.d1 > o.c2p4.d1 * 1.3                          // 3 链：4 层生效
+      && o.c6p4.d1 > o.c3p4.d1                                 // 6 链：每层再加 15%+无视防御
+      && Math.abs(o.c2p2.d2 - o.c2p2.d1 / 1.6) < 1.0          // 2 链：q21 后清零（第二段回到无层数）
+      && Math.abs(o.c3p4.d2 - o.c3p4.d1) < 1e-6;              // 3 链：不再清零
+    n195 = "q21 首次伤害 2链(2层) " + o.c2p2.d1.toFixed(0) + " / 2链(前置4) " + o.c2p4.d1.toFixed(0)
+      + "（封顶2层）｜3链(4层) " + o.c3p4.d1.toFixed(0) + "｜6链(4层) " + o.c6p4.d1.toFixed(0)
+      + "｜清零：2链第二段 " + o.c2p2.d2.toFixed(0) + "，3链第二段 " + o.c3p4.d2.toFixed(0);
+  } catch (e) { n195 = String(e.message); }
+  add("C195", "西格莉卡3链天赋上限", c195, n195);
+
+  // C196 洛瑟菈：共鸣模态互斥（霜渐 / 声骸）—— 2 链的声骸 +40% 与固有【慢镜头】两条按模态二选一
+  //   引擎新增通用字段 onlyMode（BUFFS）；CHAR_MODES 里补了洛瑟菈 ["霜渐","声骸"]（[0]=默认）
+  let c196 = false, n196 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('洛瑟菈');
+      var cfg=ECHO_CONFIG['洛瑟菈']=ECHO_CONFIG['洛瑟菈']||{}; var om=cfg.mode, oc=cfg.chain;
+      cfg.chain=2;
+      function go(md){
+        cfg.mode=md;
+        var r=runSimulation([{t:1,chr:'洛瑟菈',skill:'e21',mult:null,times:1,res:0,note:''},
+                             {t:2,chr:'洛瑟菈',skill:'a41',mult:null,times:1,res:0,note:''}],null);
+        var ids=(r.hits[1].buffIds||[]);
+        return {c2skl:ids.indexOf('ls_c2_skl')>=0, gyskl:ids.indexOf('ls_gy_skl')>=0,
+                gyres:ids.indexOf('ls_gy_res')>=0, dmg:r.hits[1].dmg};
+      }
+      var out={sh:go('声骸'), sj:go('霜渐')};
+      cfg.mode=om; cfg.chain=oc;
+      return JSON.stringify(out);
+    })()`));
+    c196 = o.sh.c2skl && o.sh.gyskl && !o.sh.gyres && !o.sj.c2skl && !o.sj.gyskl && o.sj.gyres;
+    n196 = "声骸模态：2链声骸+40% " + (o.sh.c2skl ? "在" : "缺") + " / 慢镜头声骸+25% " + (o.sh.gyskl ? "在" : "缺")
+      + " / 冷凝抗-8% " + (o.sh.gyres ? "在" : "不在") + "｜霜渐模态：2链声骸+40% " + (o.sj.c2skl ? "在" : "不在")
+      + " / 冷凝抗-8% " + (o.sj.gyres ? "在" : "缺");
+  } catch (e) { n196 = String(e.message); }
+  add("C196", "洛瑟菈模态互斥（onlyMode）", c196, n196);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

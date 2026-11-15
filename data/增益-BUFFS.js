@@ -159,15 +159,31 @@ window.DATA_BUFFS = [
   // 露西3链：覆写篡改倍率+50%/爆伤+100%；运动失能倍率+65%；数据崩解倍率+65%
   { id:"lx_c3_mult", chr:"露西", chain:3, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"mult", value:0.50, name:"露西3链·覆写篡改倍率+50%", who:"露西" },
   { id:"lx_c3_cdm",  chr:"露西", chain:3, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"cdm", value:1.00, name:"露西3链·覆写篡改暴击伤害+100%", who:"露西" },
+  // v364 B2：3链第三条「欺骗程式·运动失能的伤害倍率提升65%」此前漏条目（r11b = 运动失能伤害）
+  { id:"lx_c3_r11b", chr:"露西", chain:3, skill:"任意", onlySkills:["r11b"], dur:999, zone:"mult", value:0.65, name:"露西3链·欺骗程式·运动失能倍率+65%", who:"露西" },
+  // v364 B2：5链 = 光学欺骗层数上限 1→2 + 受击获得 1 层（180s 冷却）+ 触发时获得 150% 攻击力护盾（10s）。
+  //   三条都不产生伤害 → 只登记为 utility「不进伤害」（1511.json C5 原文）
+  { id:"lx_c5_util", chr:"露西", chain:5, skill:"任意", dur:999, zone:"utility", value:0, name:"露西5链·光学欺骗上限2层/受击获得/触发时护盾（不进伤害，手动标记）", who:"露西" },
   // 露西4链：附加骇破偏移后 全队全属性+20%(20s)
   { id:"lx_c4_elem", chr:"露西", chain:4, onEffect:"骇破·偏移", dur:20, zone:"elem", elemType:"ALL", value:0.20, name:"露西4链·附加骇破偏移后全队全属性伤害+20%(20s)", who:"露西", scope:"team" },
   // 露西6链：目标（有骇破偏移/干涉）受到重击伤害+40%、骇破伤害+60%
   { id:"lx_c6_vulnZ",chr:"露西", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"露西6链·目标受到重击伤害提升40%", who:"露西" },
   { id:"lx_c6_vulnH",chr:"露西", chain:6, skill:"任意", dur:999, zone:"vuln", value:0.60, name:"露西6链·目标受到骇破伤害提升60%", who:"露西" },
   // 丽贝卡1链：猎手/铁胆系技能倍率+50%
-  { id:"lbk_c1_mult",chr:"丽贝卡", chain:1, skill:"任意", onlySkills:["a01","a02","a03","z01","z21","s01","s11","s12","s21","s31","s32","空01","空11","a11","a12","a13"], dur:999, zone:"mult", value:0.50, name:"丽贝卡1链·猎手/铁胆系技能倍率+50%", who:"丽贝卡" },
+  //   v364 B2：按 1308.json C1 原文收窄——只列「普攻·猎手/重击·猎手/战术闪避·猎手/闪避反击·猎手」
+  //   与「普攻·铁胆/战术闪避·铁胆/闪避反击·铁胆」。旧表多算了 z21（重击·铁胆）、空01/空11（空中攻击），
+  //   原文 C1 没有这两个（空中攻击不在四条里）。
+  { id:"lbk_c1_mult",chr:"丽贝卡", chain:1, skill:"任意", onlySkills:["a01","a02","a03","z01","s11","s12","s01","a11","a12","a13","s31","s32","s21"], dur:999, zone:"mult", value:0.50, name:"丽贝卡1链·猎手/铁胆系技能倍率+50%", who:"丽贝卡" },
+  // 丽贝卡·共鸣回路（非链，按模式）：猎手模式暴击伤害+30%；铁胆模式造成伤害无视15%防御。
+  //   原文两种模式互斥，而技能本身决定模式（猎手系技能只能在猎手模式施放）→ 直接按技能列表挂，
+  //   不需要状态机。共鸣技能/变奏「同时用两把枪」（e01/e11/变01/变11）→ 两把加成一起给。
+  //   近似点：共鸣技能中途切模式的瞬时性未区分（写进 29 号报告）。
+  { id:"lbk_mod_cdm", chr:"丽贝卡", skill:"任意", onlySkills:["a01","a02","a03","z01","s11","s12","s01","e01","e11","变01","变11"], dur:999, zone:"cdm", value:0.30, name:"丽贝卡·共鸣回路猎手模式暴击伤害+30%", who:"丽贝卡" },
+  { id:"lbk_mod_def", chr:"丽贝卡", skill:"任意", onlySkills:["a11","a12","a13","s31","s32","s21","e01","e11","变01","变11"], dur:999, zone:"def", value:0.15, name:"丽贝卡·共鸣回路铁胆模式无视15%防御", who:"丽贝卡" },
   // 丽贝卡2链：全队全属性+20%(30s)；附加骇破偏移后全伤害加深15%(30s)
-  { id:"lbk_c2_elem",chr:"丽贝卡", chain:2, skill:"变01", dur:30, zone:"elem", elemType:"ALL", value:0.20, name:"丽贝卡2链·变奏/解放后全队全属性+20%(30s)", who:"丽贝卡", scope:"team" },
+  //   v364 B2：触发技能按原文补齐——「施放变奏技能·呜呼，来发大的！/蠢货，有本事来抓我！或共鸣解放·狂欢时间！」= 变01/变11/r01
+  //   （旧条只挂了 变01 一个）
+  { id:"lbk_c2_elem",chr:"丽贝卡", chain:2, skills:["变01","变11","r01"], dur:30, zone:"elem", elemType:"ALL", value:0.20, name:"丽贝卡2链·变奏/解放后全队全属性+20%(30s)", who:"丽贝卡", scope:"team" },
   { id:"lbk_c2_deep",chr:"丽贝卡", chain:2, onEffect:"骇破·偏移", dur:30, zone:"deep", value:0.15, name:"丽贝卡2链·附加骇破偏移后全伤害加深15%(30s)", who:"丽贝卡", scope:"team" },
   // 丽贝卡3链：狂欢时间/大烟花 倍率+60%
   // v356 去重：原 lbk_c3_mult 用 onlySkills ["r1","r2"]，但丽贝卡没有 r1/r2（实际是 r01/r02），
@@ -176,20 +192,40 @@ window.DATA_BUFFS = [
   { id:"lbk_c5_skl", chr:"丽贝卡", chain:5, onEffect:"骇破·偏移", dur:8, zone:"skill", type:"普攻", value:0.20, name:"丽贝卡5链·附加骇破偏移后普攻伤害加成+20%(8s)", who:"丽贝卡" },
   // 丽贝卡：队伍附加【骇破·偏移】时 谐度破坏增幅 +30 点(30s)（非链，角色固有）
   { id:"lbk_hb30",  chr:"丽贝卡", onEffect:"骇破·偏移", dur:30, zone:"harm", value:30, name:"丽贝卡·附加骇破偏移后谐度破坏增幅+30点(30s)", who:"丽贝卡" },
-  // 丽贝卡6链：普攻伤害加成数值+40%；重击期间额外900%导电伤害(普攻)
-  { id:"lbk_c6_skl", chr:"丽贝卡", chain:6, skill:"任意", dur:999, zone:"skill", type:"普攻", value:0.40, name:"丽贝卡6链·普攻伤害加成数值提升40%", who:"丽贝卡" },
+  // 丽贝卡6链：普攻伤害加成数值提升40%；重击期间额外900%导电伤害(普攻)
+  //   v364 B2：原文「从所有来源中获得的普攻伤害加成数值提升40%」= **乘算**（其它来源之和 ×1.4），
+  //   旧条目是「固定 +0.40」的加算近似。改成新乘区 skillBoostMult：引擎把「普攻技能增伤」这一桶 ×1.4
+  //   （加成来源含套装/武器/队友，必须命中时才算得出来，所以给的是乘区声明而不是静态值）。
+  { id:"lbk_c6_skl", chr:"丽贝卡", chain:6, skill:"任意", dur:999, zone:"skillBoostMult", type:"普攻", value:0.40, name:"丽贝卡6链·所有来源的普攻伤害加成数值×1.4（乘算）", who:"丽贝卡" },
+  // 丽贝卡4链：小孩子才做选择！的属性加成效果额外提升60%（共鸣回路 30%→48% / 15%→24%）
+  //   做法：C4 = 在两条回路的数值上再 +60%（18% / 9%），与基础条同技能表 → 合计 48% / 24%。
+  { id:"lbk_c4_cdm", chr:"丽贝卡", chain:4, skill:"任意", onlySkills:["a01","a02","a03","z01","s11","s12","s01","e01","e11","变01","变11"], dur:999, zone:"cdm", value:0.18, name:"丽贝卡4链·猎手模式暴伤+30%×1.6 的增量+18%", who:"丽贝卡" },
+  { id:"lbk_c4_def", chr:"丽贝卡", chain:4, skill:"任意", onlySkills:["a11","a12","a13","s31","s32","s21","e01","e11","变01","变11"], dur:999, zone:"def", value:0.09, name:"丽贝卡4链·铁胆模式无视防御15%×1.6 的增量+9%", who:"丽贝卡" },
+  // 丽贝卡·小孩子才做选择！窗口（12s，手感火热 120 点触发）：「无论哪种模式，同时获得猎手与铁胆的属性加成」
+  //   窗口内 猎手技能 额外吃到铁胆的回无视防御、铁胆技能 额外吃到猎手的暴伤；C4 再多 60%。
+  //   手感火热每秒回 10 点（时间驱动，声明式状态机没有 tick 事件）→ 用 needFlag 手动门（轴行勾「满足」）。
+  { id:"lbk_xhzx_def",    chr:"丽贝卡", skill:"任意", needFlag:true, onlySkills:["a01","a02","a03","z01","s11","s12","s01"], dur:999, zone:"def", value:0.15, name:"丽贝卡·小孩子才做选择：猎手技能额外无视15%防御(勾选满足)", who:"丽贝卡" },
+  { id:"lbk_xhzx_cdm",    chr:"丽贝卡", skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.30, name:"丽贝卡·小孩子才做选择：铁胆技能额外暴伤+30%(勾选满足)", who:"丽贝卡" },
+  { id:"lbk_xhzx_c4_def", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a01","a02","a03","z01","s11","s12","s01"], dur:999, zone:"def", value:0.09, name:"丽贝卡4链·小孩子才做选择：猎手技能额外无视9%防御(勾选满足)", who:"丽贝卡" },
+  { id:"lbk_xhzx_c4_cdm", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.18, name:"丽贝卡4链·小孩子才做选择：铁胆技能额外暴伤+18%(勾选满足)", who:"丽贝卡" },
+  // 丽贝卡·固有【该你了！】：获得小孩子才做选择 或 施放哒哒哒/砰砰砰 → 攻击+10%/12s，可叠2层
+  //   近似：按满 2 层记 +20%（层数未逐次建模），触发用 z31/z41（「获得小孩子才做选择」那条等窗口建模后再补）
+  { id:"lbk_gy_atk",  chr:"丽贝卡", skills:["z31","z41"], dur:12, zone:"atk", value:0.20, name:"丽贝卡固有·该你了！攻击+10%×2层(12s)", who:"丽贝卡" },
+  // 丽贝卡·固有【有破绽！】：施放共鸣解放·狂欢时间（r01）→ 附近队伍角色攻击+20%/30s
+  { id:"lbk_gy_atk2", chr:"丽贝卡", skill:"r01", dur:30, zone:"atk", value:0.20, name:"丽贝卡固有·有破绽！解放后全队攻击+20%(30s)", who:"丽贝卡", scope:"team" },
   // 西格莉卡1链：明悟/解读/大嘭嘭/日灵帮帮忙 倍率+70%
   { id:"xg_c1_mult", chr:"西格莉卡", chain:1, skill:"任意", onlySkills:["a11","s21","q01","q11"], dur:999, zone:"mult", value:0.70, name:"西格莉卡1链·明悟/解读/大嘭嘭/日灵帮帮忙倍率+70%", who:"西格莉卡" },
   // 西格莉卡2链：共鸣回路·我即语义倍率+120%
-  { id:"xg_c2_mult", chr:"西格莉卡", chain:2, skill:"任意", onlySkills:["e11"], dur:999, zone:"mult", value:1.20, name:"西格莉卡2链·共鸣回路·我即语义倍率+120%", who:"西格莉卡" },
+  //   v364 B2 修：旧条 onlySkills 写的是 e11（符语爆破），而原文这条是「共鸣回路·我即语义」= q21 → 改 q21
+  { id:"xg_c2_mult", chr:"西格莉卡", chain:2, skill:"任意", onlySkills:["q21"], dur:999, zone:"mult", value:1.20, name:"西格莉卡2链·共鸣回路·我即语义倍率+120%", who:"西格莉卡" },
   // 西格莉卡4链：声骸技能后 全队攻击+20%(20s)
   { id:"xg_c4_atk",  chr:"西格莉卡", chain:4, skill:"q", dur:20, zone:"atk", value:0.20, name:"西格莉卡4链·声骸技能后全队攻击+20%(20s)", who:"西格莉卡", scope:"team" },
   // 西格莉卡5链：共鸣解放如那期望般 倍率+30%
   { id:"xg_c5_mult", chr:"西格莉卡", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.30, name:"西格莉卡5链·共鸣解放如那期望般倍率+30%", who:"西格莉卡" },
-  // 西格莉卡6链：目标受其伤害+30%；符语系伤害加深15%×4层、无视防御7.5%×4层
+  // 西格莉卡6链：目标受其伤害+30%；符语系伤害加深15%×层、无视防御7.5%×层
+  //   v364 B2：后两条改成随「天赋？」层数逐层计算（DATA_STATES.西格莉卡），旧条目固定按 4 层记，
+  //   而 4 层需要 3 链才开放 → 0~2 链时会多算。这里只保留「目标受到伤害+30%」这条与层数无关的。
   { id:"xg_c6_vuln", chr:"西格莉卡", chain:6, skill:"任意", dur:999, zone:"vuln", value:0.30, name:"西格莉卡6链·目标受到西格莉卡的伤害提升30%", who:"西格莉卡" },
-  { id:"xg_c6_deep", chr:"西格莉卡", chain:6, skill:"任意", onlySkills:["e11","e21","e31"], dur:999, zone:"deep", value:0.60, name:"西格莉卡6链·4层天赋使符语系伤害加深60%", who:"西格莉卡" },
-  { id:"xg_c6_def",  chr:"西格莉卡", chain:6, skill:"任意", onlySkills:["e11","e21","e31"], dur:999, zone:"def", value:0.30, name:"西格莉卡6链·4层天赋使符语系无视30%防御", who:"西格莉卡" },
   // ══════ 第 2 批：秧秧·玄翎 / 洛瑟菈 ══════
   // 秧秧·玄翎2链：苍剑式/羽剑式/释羽风落/湮象风华 伤害+100%
   { id:"yy_c2_dmg",  chr:"秧秧·玄翎", chain:2, skill:"任意", onlySkills:["z21","z31","空21","z41","z42","z43","z44","z45","z46"], dur:999, zone:"dmg", value:1.00, name:"秧秧·玄翎2链·苍剑式/羽剑式等伤害提升100%", who:"秧秧·玄翎" },
@@ -201,14 +237,27 @@ window.DATA_BUFFS = [
   // 秧秧·玄翎6链：目标受到其重击伤害+40%
   { id:"yy_c6_vuln", chr:"秧秧·玄翎", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"秧秧·玄翎6链·目标受到其重击伤害提升40%", who:"秧秧·玄翎" },
   // 洛瑟菈1链：追光后暴击+20%(10s)
-  { id:"ls_c1_crit", chr:"洛瑟菈", chain:1, skill:"e21", onlySkills:["e21"], dur:10, zone:"crit", value:0.20, name:"洛瑟菈1链·施放追光后暴击+20%(10s)", who:"洛瑟菈" },
+  //   v364 B2 修：旧条多写了 onlySkills:["e21"]，把 10 秒暴击只锁在「追光」这一击上；
+  //   原文是「施放追光时，洛瑟菈的暴击提升20%，持续10秒」→ 10 秒内所有伤害都吃，去掉 onlySkills。
+  { id:"ls_c1_crit", chr:"洛瑟菈", chain:1, skill:"e21", dur:10, zone:"crit", value:0.20, name:"洛瑟菈1链·施放追光后暴击+20%(10s)", who:"洛瑟菈" },
   // 洛瑟菈2链：霜渐模态→目标受到霜渐效应伤害加深80%；声骸模态→声骸技能伤害加成+40%
-  { id:"ls_c2_gndeep",chr:"洛瑟菈", chain:2, skill:"任意", onlySkills:["a21"], dur:999, zone:"elemdeep", value:0.80, name:"洛瑟菈2链·霜渐模态下目标受霜渐效应伤害加深80%", who:"洛瑟菈" },
-  { id:"ls_c2_skl",  chr:"洛瑟菈", chain:2, skill:"任意", zone:"skill", type:"声骸", dur:999, value:0.40, name:"洛瑟菈2链·声骸模态下声骸技能伤害加成+40%", who:"洛瑟菈" },
+  //   v364 B2：删掉旧的 `ls_c2_gndeep`（zone:elemdeep + onlySkills:["a21"]）。原文这条是「目标受到
+  //   【霜渐效应】伤害加深80%」= 异常效应本体加深，而 a21（历历在目）不是霜渐伤害，旧条属误挂。
+  //   引擎里【霜渐效应】本体不结算伤害（EFFECT_MECH 霜渐 = 满层冰冻清零，无 dot/burst）
+  //   → 本条**无落点**，登记「未建模（缺霜渐本体伤害）」而不是拿别的乘区顶。
+  //   另：模态是互斥的，本轮给引擎加了 `onlyMode`（BUFFS 通用字段）→ 这条只在声骸模态生效。
+  { id:"ls_c2_skl",  chr:"洛瑟菈", chain:2, skill:"任意", zone:"skill", type:"声骸", dur:999, value:0.40, onlyMode:"声骸", name:"洛瑟菈2链·声骸模态下声骸技能伤害加成+40%", who:"洛瑟菈" },
+  // 洛瑟菈·固有【慢镜头】（v364 B2 补，原文全文见 1109.json 固有技能）：
+  //   施放共鸣技能·追光(e21) 后按模态二选一 —— 霜渐模态：范围内目标冷凝抗性降低 8%/30s；
+  //   声骸模态：队伍中角色声骸技能伤害加成 +25%/30s。两条互斥 → 用 onlyMode 卡。
+  { id:"ls_gy_res", chr:"洛瑟菈", skill:"e21", dur:30, zone:"res", elemType:"冷凝", value:-0.08, onlyMode:"霜渐", scope:"team", name:"洛瑟菈固有·慢镜头：霜渐模态下冷凝抗性-8%(30s)", who:"洛瑟菈" },
+  { id:"ls_gy_skl", chr:"洛瑟菈", skill:"e21", dur:30, zone:"skill", type:"声骸", value:0.25, onlyMode:"声骸", scope:"team", name:"洛瑟菈固有·慢镜头：声骸模态下声骸技能伤害+25%(30s)", who:"洛瑟菈" },
   // 洛瑟菈3链：断舍离倍率+100%
   { id:"ls_c3_mult", chr:"洛瑟菈", chain:3, skill:"任意", onlySkills:["a41"], dur:999, zone:"mult", value:1.00, name:"洛瑟菈3链·断舍离伤害倍率提升100%", who:"洛瑟菈" },
   // 洛瑟菈4链：遗忘后攻击+10%×3层(6s)
-  { id:"ls_c4_atk",  chr:"洛瑟菈", chain:4, skill:"a11", onlySkills:["a11"], dur:6, zone:"atk", value:0.30, name:"洛瑟菈4链·遗忘后攻击+10%×3层(6s)", who:"洛瑟菈" },
+  //   v364 B2 修：旧条多写了 onlySkills:["a11"]，把 6 秒攻击加成只锁在「遗忘」那一击上；
+  //   原文是攻击提升（叠 3 层、6 秒后清零）→ 去掉 onlySkills（满层 +30% 的近似保留）。
+  { id:"ls_c4_atk",  chr:"洛瑟菈", chain:4, skill:"a11", dur:6, zone:"atk", value:0.30, name:"洛瑟菈4链·遗忘后攻击+10%×3层(6s)", who:"洛瑟菈" },
   // 洛瑟菈5链：遗忘倍率+50%
   { id:"ls_c5_mult", chr:"洛瑟菈", chain:5, skill:"任意", onlySkills:["a11"], dur:999, zone:"mult", value:0.50, name:"洛瑟菈5链·遗忘伤害倍率提升50%", who:"洛瑟菈" },
   // 洛瑟菈6链：每层铭记使断舍离伤害+200%(至多600%)
@@ -240,6 +289,10 @@ window.DATA_BUFFS = [
   // 绯雪6链：见心/归刃爆伤+500%；持2层雪锈时自身爆伤+40%
   { id:"bx_c6_cdm",  chr:"绯雪", chain:6, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"cdm", value:5.00, name:"绯雪6链·见心/归刃暴击伤害+500%", who:"绯雪" },
   { id:"bx_c6_cdm2", chr:"绯雪", chain:6, skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪6链·持2层雪锈时爆伤+40%(勾选满足)", who:"绯雪" },
+  // 绯雪·固有【细雪】1层【雪锈】：自身为队伍中登场角色时，一定范围内目标受到【霜冻效应】伤害加深30%；
+  //   绯雪的暴击伤害提升40%。→ 爆伤这条有落点（雪锈 1 层即生效，每名角色只能贡献 1 层，最多 3 层）。
+  //   近似：「霜冻效应伤害加深30%」与 3 层的额外加深需要【霜冻效应】本体（引擎未建）→ 未建模。
+  { id:"bx_gy_cdm1", chr:"绯雪", skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪固有·细雪：1层雪锈时爆伤+40%(勾选满足)", who:"绯雪" },
   // 穗穗2链：山水境内触发异常效应后 爆伤+50%(30s)
   // 穗穗2链：v363 改成引擎按「触发该效果的角色」给（原条目 scope:team 会把爆伤串给全队）
   //   → 见 鸣潮伤害模拟器.html 里 ssChain 那段；原文见 1110.json 的 mingzuo C2
