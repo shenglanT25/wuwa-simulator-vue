@@ -2063,19 +2063,25 @@ export async function runAll() {
   } catch (e) { n84 = String(e.message); }
   add("C84", "爱弥斯即刻响应（重击暴伤+300%）", c84, n84);
   // C85 清宵：天钧荡煞解锁前，昙体普攻/闪避反击 +100% 倍率
+  //   v369：断言从「伤害比」改成「倍率比」。原因（归因写清，见 37 号报告 §五）：
+  //     这条机制的原文就是「**倍率** +100%」，本来就该比 mult；
+  //     而 v369 之前轴行写『清宵』读到的是空壳面板（无武器），所以「解锁后」那一趟没有武器谐振 buff；
+  //     v369 双键统一后两趟都用真面板（云琅），z11 会触发云琅的 wp:qing:0 谐振 → 只作用于「解锁后」那一次命中，
+  //     把伤害比从 2.000 压到 1.566。倍率比仍是 179.58 / 89.79 = ×2.000，机制没变。
   let c85 = false, n85 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('清宵');
-      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
-      var before=runSimulation([{t:1,chr:'清宵',skill:'a11',mult:null,times:1,res:0,note:''}]);
-      var after=runSimulation([{t:1,chr:'清宵',skill:'z11',mult:null,times:1,res:0,note:''},
-                               {t:2,chr:'清宵',skill:'a11',mult:null,times:1,res:0,note:''}]);
-      return JSON.stringify({before:dmg(before),after:dmg(after)});
+      function pick(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?{m:h.detail.mult,d:h.detail.dmgVal}:{m:0,d:0};}
+      var before=pick(runSimulation([{t:1,chr:'清宵',skill:'a11',mult:null,times:1,res:0,note:''}]));
+      var after=pick(runSimulation([{t:1,chr:'清宵',skill:'z11',mult:null,times:1,res:0,note:''},
+                               {t:2,chr:'清宵',skill:'a11',mult:null,times:1,res:0,note:''}]));
+      return JSON.stringify({bm:before.m,am:after.m,bd:before.d,ad:after.d});
     })()`));
-    const ratio = o.before / o.after;
-    c85 = ratio > 1.8;
-    n85 = "清宵 a11 解锁前/后 → ×" + ratio.toFixed(3);
+    const ratio = o.bm / o.am;
+    c85 = Math.abs(ratio - 2) < 1e-6;
+    n85 = "清宵 a11 解锁前/后 倍率 " + o.bm.toFixed(2) + " → " + o.am.toFixed(2) + "（×" + ratio.toFixed(3) + "）"
+        + "｜伤害 " + Math.round(o.bd) + " → " + Math.round(o.ad) + "（解锁后吃云琅谐振，故非 ×2）";
   } catch (e) { n85 = String(e.message); }
   add("C85", "清宵天钧前普攻+100%", c85, n85);
   // C86 陆·赫斯终局之释义：每层使共鸣解放r1 +25%
@@ -4907,6 +4913,79 @@ export async function runAll() {
       + "｜覆盖 " + o.withCast + "/" + o.n + " = " + (o.withCast / o.n * 100).toFixed(2) + "%";
   } catch (e) { n216 = String(e.message); }
   add("C216", "施放类型不改 type", c216, n216);
+
+  // ======================= v369 双键统一 =======================
+  //  背景（机制交流\37-双键统一报告.md）：DATA_CHARS 里有 10 个角色是拼音键，ensureChar 按中文名注册时会
+  //  再建一条中文键；两条键各自是独立对象 → 面板按轴行 key 读、共鸣链判定按 BUFFS[].chr（拼音）读，
+  //  同一个角色换个写法能差到 2.06 倍且全程不报错。v369 起 canonKey 归一，三张表（ECHO_CONFIG / CHARS / SKILLS）
+  //  都用 Proxy 让两种写法指向同一份对象；中文名只保留「显示 + 声明表键名」两种用途。
+  // C217 同一角色「拼音键 / 中文名键」的配置读取结果必须逐项相同（面板 / 武器 / 声骸 / ER / 写穿 / 无双键残留）
+  let c217 = false, n217 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      // 只取「拼音键」的那 10 个（DATA_CHARS 会被 ensureChar 添上其余 50 个中文键，必须过滤掉）
+      var PAIRS = Object.keys(window.DATA_CHARS || {}).filter(function(k){
+        return /^[a-z]+$/.test(k) && (window.DATA_CHARS[k] || {}).name;
+      }).map(function(py){ return [py, window.DATA_CHARS[py].name]; });
+      var bad = [], same = 0, keyBad = [];
+      PAIRS.forEach(function(p){
+        ensureChar(p[1]); ensureChar(p[0]);
+        if (ECHO_CONFIG[p[0]] === ECHO_CONFIG[p[1]]) same++;
+        if (CHARS[p[0]] === CHARS[p[1]]) same++;
+        if (canonKey(p[1]) !== p[0]) keyBad.push(p[0] + '<-' + p[1]);
+        var snap = function(k){ return JSON.stringify([whiteAtkOf(k), echoBonus(k, '衍射', '普攻'), panelEROf(k),
+          (wpOf(k) || {}).name || '', (ECHO_CONFIG[k] || {}).set, (ECHO_CONFIG[k] || {}).slots, (CHARS[k] || {}).effects]); };
+        if (snap(p[0]) !== snap(p[1])) bad.push(p[0]);
+        if (!(whiteAtkOf(p[0]) > 0)) bad.push(p[0] + ':白值0');
+      });
+      // 写穿：往中文键写链数，拼音键必须同值（反之亦然）；最后还原
+      var bak = {};
+      PAIRS.forEach(function(p){ bak[p[0]] = (ECHO_CONFIG[p[0]] || {}).chain || 0; });
+      var thru = 0;
+      PAIRS.forEach(function(p){
+        ECHO_CONFIG[p[1]].chain = 3; if (ECHO_CONFIG[p[0]].chain === 3) thru++;
+        ECHO_CONFIG[p[0]].chain = 5; if (ECHO_CONFIG[p[1]].chain === 5) thru++;
+        ECHO_CONFIG[p[0]].chain = bak[p[0]];
+      });
+      // 全库不允许再有「同角色两条配置键」
+      var g = {}, dup = [];
+      Object.keys(ECHO_CONFIG).forEach(function(k){ var cn = chrCN(k); (g[cn] = g[cn] || []).push(k); });
+      Object.keys(g).forEach(function(cn){ if (g[cn].length > 1) dup.push(cn + ':' + g[cn].join('/')); });
+      return JSON.stringify({ pairs: PAIRS.length, same: same, keyBad: keyBad, bad: bad, thru: thru, dup: dup });
+    })()`));
+    c217 = o.pairs === 10 && o.same === 20 && o.keyBad.length === 0 && o.bad.length === 0 && o.thru === 20 && o.dup.length === 0;
+    n217 = "双键组 " + o.pairs + "｜同对象 " + o.same + "/20｜canonKey 反查错 " + o.keyBad.length
+      + "｜面板不一致 " + (o.bad.join(",") || 0) + "｜写穿 " + o.thru + "/20｜残留双键 " + (o.dup.join(",") || 0);
+  } catch (e) { n217 = String(e.message); }
+  add("C217", "同角色拼音键/中文键配置一致", c217, n217);
+
+  // C218 轴行写中文名 / 写拼音键，单技能伤害必须逐命中行相同（含 expandAuto 多命中的技能）
+  let c218 = false, n218 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var CASES = [['赞妮','zan','z13',6,0],['清宵','qing','a11',0,0],['今汐','jin','e42',0,50],
+                   ['达妮娅','da','r31',6,0],['莫宁','mo','a11',2,0]];
+      var out = [];
+      CASES.forEach(function(c){
+        ensureChar(c[0]); ensureChar(c[1]);
+        var old = (ECHO_CONFIG[c[1]] || {}).chain || 0;
+        ECHO_CONFIG[c[1]].chain = c[3];                       // 链数只写一次，写在拼音键上
+        var one = function(k){
+          var r = runSimulation([{t:1, chr:k, skill:c[2], mult:null, times:1, res:c[4], note:''}]);
+          return r.hits.map(function(h){ return [String(h.sid), h.idx, +h.dmg.toFixed(6)]; });
+        };
+        var a = one(c[1]), b = one(c[0]);
+        ECHO_CONFIG[c[1]].chain = old;
+        var sum = a.reduce(function(s, x){ return s + x[2]; }, 0);
+        out.push([c[0], c[2], JSON.stringify(a) === JSON.stringify(b), +sum.toFixed(3), a.length]);
+      });
+      return JSON.stringify(out);
+    })()`));
+    const bad = o.filter(x => !x[2] || !(x[3] > 0));
+    c218 = bad.length === 0;
+    n218 = o.map(x => x[0] + '/' + x[1] + ' ' + Math.round(x[3]) + '(' + x[4] + '行)' + (x[2] ? '' : ' ✗不一致')).join(' ｜ ');
+  } catch (e) { n218 = String(e.message); }
+  add("C218", "轴行中文名/拼音键单技能伤害相同", c218, n218);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -2427,3 +2427,58 @@ migrate-fingerprint 1089 行 0 差异
 - `机制交流\23-未完成核查-v356.md` §10；`27-覆盖矩阵.md` 重跑（数据指纹 角色-技能.js=981637）
 - 备份 `_backup\v368-casttypes\pre\`（角色-技能.js / test-engine.mjs / 鸣潮伤害模拟器.html）；
   逐行指纹 `.jxai\tmp\cast\before.json` / `after.json`；落地脚本 `.jxai\tmp\cast\patch.mjs`
+
+### 一.dv 2026-11-15 · v369 双键统一：`canonKey` 单一口径（**两条基线一位没动**，引擎+测试改动，data 一字未动）
+
+```
+errN = 0 ｜ 60 角色 ｜ 1343 技能 ｜ 静态 BUFFS 448 ｜ castTypes 251 条
+今折守 1,190,900 ｜ 赞菲光 2,334,779（与 v368 完全一致，一位没动）
+测试 220 项全绿（v368 是 218，新增 C217/C218）｜ schema-check H=0（S3 W63 / S4 W1，与 v368 逐行一致）
+audit ⑥=0 ⑦ 仅 qs_c6_heavy ｜ migrate-fingerprint 1089 行 0 差异 ｜ SAVE_VER 仍 2（存储格式未变）
+```
+
+**缺陷是什么**（33 号 §6.1 实测、本轮复现）：`data\角色-面板.js` 的 `DATA_CHARS` 里 10 个角色是**拼音键**
+（zan/fei/shou/chun/lok/jin/qing/da/mo/zhe），`ensureChar` 按中文名注册时会再建一条中文键 —— **拼音键那份是真面板，
+中文键那份是 `buildDefaultEchoConfig` 造的空壳**（无副词条、无武器、套装按属性猜）。而**面板按轴行 key 读、
+共鸣链判定按 `BUFFS[].chr`（数据里写拼音）读** → 两条键各走一半。赞妮 `z13` 四种写法组合实测
+**100,267.799 / 69,215.109 / 54,865.916 / 48,764.662（2.056×）**，且全程不报错；不人工对齐面板时差到 **21.017×**。
+
+**修法（单一入口，三张表 Proxy）**
+- `canonKey(x)`：**配置键**归一 —— 拼音键原样；中文名 → 对应拼音键；只有中文键的 50 个角色原样。
+  映射表从 `window.DATA_CHARS` **静态**建（不依赖注册顺序，也不依赖 `CHAR_DB` 是否已赋值 → trap 里加 typeof 守卫防 TDZ）。
+- `chrCN/chrSame`：**显示与声明表**归一（中文名）——`DATA_STATES` / `CHAR_MODES` / `MANUAL_HINTS` / `DUET` /
+  `SHIELD_GRANT` / `HARBOR_RESP_DEFAULT` / `ZANFEI_PASSIVE.key` 一律中文名，**保留不动**。
+- `ECHO_CONFIG`（2539 行起）、`CHARS`（2085）、`SKILLS`（2670）改成 **Proxy**：两种写法 get/set/delete 都落到同一个对象
+  → 全量注册后 `Object.keys(ECHO_CONFIG)` = **60**（v368 是 70），双键从结构上消失。
+  `ECHO_CONFIG` 的 set 陷阱额外加一条 **空壳守卫**：`autoConfig:true` 不许覆盖已有真面板（老存档里两条键并存时，
+  面板不再取决于 `loadState` 的写入顺序）。
+- 非 Proxy 的表加显式兜底：`wpOf`（`WEAPONS[canonKey(chr)]`）、`echo4cKeyOf`、`echoBonus`/`panelEROf`（`echoCfg`）、
+  `harmCfg`/`modeOfChr`、UI 4 处 `WEAPONS[...]`、`ECHO_PRESETS` 归属、加成明细 `isMain`。
+- **顺带修掉的同类缺陷三处**：① `hit()` 的 `b.owner !== chr`（严格比较 → 严格比较丢掉整组武器谐振 buff，改 `chrSame`）；
+  ② `SKILLS[另一种写法]` 为空 → **伤害静默 0**（`skillDef` 落到默认 `mult:0`）；③ `weaponResoBuffs()` 遍历
+  `Object.keys(CHARS)` 70 键 → 同一角色吐两套 `wp:*` buff（= 33 号 §6.4「菲比 +170,178」、全库配专武 `plan_jin +59,223` 的根因，修后同实验 **0 变化**）。
+- `hit()` 里 40 处内联 `(ECHO_CONFIG[x]||{}).chain` **没逐行改**（随 Proxy 自动归一）；**新代码请用 `canonKey`/`echoCfg`**，
+  不要直读 `ECHO_CONFIG_SRC`。
+
+**验收（全部实测，探针在 `.jxai\tmp\probe-dualkey-*.mjs`）**
+- 赞妮 z13 四组合：修前 100,267.799 / 69,215.109 / 54,865.916 / 48,764.662（**2.056×**）→ 修后**四条全 100,267.799（1.000×）**。
+  「两键各写不同链数」在修后是「后写胜」（同一对象），确定性、不再有读一半。
+- **规范写法（拼音键优先）60 角色 × 3 技能 = 180 行，v368 备份件 vs 当前件逐位相同，0 行差异**；
+  10 个双键角色 × 3 技能 × 链 3 的「拼音写法 vs 中文写法」30 条全部一致（1 条是莫宁 z21 被资源门挡下的 0，属预期）。
+- 存档：新存档 60 个规范键无双键；模拟 v368 旧存档（`zan` 真面板 chain=5 + `赞妮` 空壳 chain=6）读回仍是真面板
+  （chain 5 / 副词条 5 条/槽 / set yongzhu / whiteAtk 1024），读档后 0 组双键。
+- 新增 **C217**（10 组双键 × 同对象 / canonKey 反查 / 面板快照 / 写穿 / 无残留双键，20 项子断言）与
+  **C218**（5 个案例逐命中行相同：赞妮 z13、清宵 a11、今汐 e42(资源50)、达妮娅 r31（展开 8 行）、莫宁 a11）。
+- **反向自证**：把同一判定放到 v368 备份件上跑 → 同对象 0/10、面板 10/10 不一致、双键 10 组、四组合 21.017×、C217/C218 都 FAIL。
+- **C85 改了断言（唯一既有测试改动）**：`清宵天钧前普攻+100%` 从「伤害比>1.8」改成「倍率比==2」。
+  归因：旧值 2.000 是巧合 —— 修前轴行写 `清宵` 读空壳面板（无武器），「解锁后」那趟没有武器谐振；修后两趟都用真面板（云琅），
+  z11 触发 `wp:qing:0` 只作用于解锁后那次命中 → 伤害比 1.566，但倍率仍是 179.58/89.79 = 2.000（机制没变）。
+
+**未动 / 待清理（已登记 37 号 §六）**：`DEF_WN` 的 `xin`/`suo` 是死键（CHARS 无此键）——没删；`BUFFS` 里 `shou`/`守岸人`、
+`mo`/`莫宁` 两种写法并存（`chrCN` 早已归一，正确）；`DATA_CHARS` 与 `CHAR_DB` 的 `multi`/`role` 内容不同（不进伤害）。
+**10 组双键逐组核过：没有任何一组是「同名不同形态」**；真正的「同名不同形态」是 `漂泊者-衍射/导电/气动/湮灭` 四个不同角色，
+键本就是不同全称，`canonKey` 不会合并。
+
+**文档 / 备份**：`机制交流\37-双键统一报告.md`（盘点表 / 方案 / 四组合数字 / 等价性 / 未合并清单）；
+`33-角色基准测试体系设计.md` §0 与 §6.1 标「已修（v369）」；备份 `_backup\v369-双键统一\pre\`（改前 HTML + test-engine）
+与 `v369-dualkey.html` / `test-engine.v369.mjs`（改后），`_backup\LATEST.html` 已同步。

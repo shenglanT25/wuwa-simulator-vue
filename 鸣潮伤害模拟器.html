@@ -2077,7 +2077,32 @@
     // 一、数据层
     // ============================================================
     // 角色基础面板（90级，来自角色档案）
-    const CHARS = window.DATA_CHARS;   // 只读源文件
+    // v369（双键统一）：CHARS 用 Proxy 包一层，让「拼音键」与「中文名键」指向**同一个对象**。
+    //   背景：DATA_CHARS 里 10 个角色是拼音键（zan/fei/…），ensureChar 按中文名注册时会另建一条
+    //   中文键；两条键各自是独立对象，`effects` / `jxResp` / `harmResp` 等字段会一边有一边没有
+    //   → 同一个角色换个写法算出来的数字就不一样（详见 机制交流\37-双键统一报告.md）。
+    //   归一化入口 = canonKey()（定义在 chrCN 旁边）：拼音键优先，中文名只用于显示与声明表。
+    const CHARS_SRC = window.DATA_CHARS;   // 只读源文件（仍是唯一数据源，只被读，不被改）
+    const CHARS = new Proxy(CHARS_SRC, {
+      get: function (t, k) {
+        if (typeof k !== "string") return t[k];
+        if (k in t) return t[k];
+        var c = canonKey(k);
+        return (c !== k && (c in t)) ? t[c] : t[k];
+      },
+      set: function (t, k, v) {
+        if (typeof k !== "string") { t[k] = v; return true; }
+        t[canonKey(k)] = v; return true;
+      },
+      has: function (t, k) {
+        if (typeof k !== "string") return k in t;
+        return (k in t) || (canonKey(k) in t);
+      },
+      deleteProperty: function (t, k) {
+        if (typeof k !== "string") { delete t[k]; return true; }
+        delete t[canonKey(k)]; return true;
+      }
+    });
     // 基础攻击 = 角色90级白值 + 武器90级白值（数据来源：鸣潮wiki目录 角色/武器档案）
     // zan 438+588=1026 ｜ fei 420+500=920 ｜ shou 350+412.5=762.5
     // 基础攻击改为动态计算：whiteAtkOf(chr) = CHARS[chr].atk + wpOf(chr).white（换武器实时变化）
@@ -2256,6 +2281,8 @@
     // 取当前角色实际使用的首位声骸（默认取专配；可用面板切换；列表按当前套装过滤）
     // 手写精配库 ECHO_4C 用拼音 key；中文名角色需先映射回拼音
     function echo4cKeyOf(chr) {
+      const ck = canonKey(chr);                           // v369：拼音键优先（ECHO_4C 只有拼音键）
+      if (ECHO_4C[ck]) return ck;
       if (ECHO_4C[chr]) return chr;                        // chr 本身就是拼音键
       for (const k in ECHO_4C) {                            // 用中文名反查（CHARS[k].name 是中文名）
         if (CHARS[k] && CHARS[k].name === chr) return k;
@@ -2289,7 +2316,9 @@
     function charWType(chr) { return (CHARS[chr] && CHARS[chr].wtype) || ""; }
     function wpOf(chr) {
       const cfg = ECHO_CONFIG[chr] || {};
-      const base = WEAPONS[chr] || {};
+      // v369：武器表（DEF_WN/WEAPONS）历史上也是两套键（8 个拼音 + 心/锁暝/爱弥斯/琳奈/陆·赫斯 中文）
+      //   → 先按 canonKey 取，再退回原写法，保证「清宵」与「qing」拿到同一把武器。
+      const base = WEAPONS[canonKey(chr)] || WEAPONS[chr] || {};
       const wt = charWType(chr);
       const list = (typeof WEAPON_DB !== "undefined" && WEAPON_DB[wt]) || [];
       const nm = cfg && cfg.weaponName;
@@ -2321,7 +2350,11 @@
     //   fixedAtk = 是否计入各槽「第二主条」（4★+150攻 / 3★+100攻 / 1★+2280生命）
     //   其余：set / first4c / echo4c / weaponName / weapon / chain / subTier / harm*
     // ============================================================
-    const ECHO_CONFIG = {
+    // v369（双键统一）：字面量改名 *_SRC，外面用 Proxy 包成 ECHO_CONFIG。
+    //   所有 `ECHO_CONFIG[任意写法]` 都经 canonKey 归一到同一个键，因此
+    //   「面板按轴行 key 读、共鸣链按 BUFFS[].chr 读」不再可能读到两份不同的配置。
+    //   本改动不删任何一方的数据：键仍在，只是比较口径唯一。
+    const ECHO_CONFIG_SRC = {
       "漂泊者-衍射": {
         set: "cjyd",
         // 2026-11-08 按用户截图逐件录入：无归的谬误(4★) / 磐石守卫(3★) / 坚岩斗士(3★) / 呼咻咻(1★) / 鸣咻咻(1★)
@@ -2502,6 +2535,31 @@
         fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
       }
     };
+    // v369：配置对象的唯一入口（canonKey 归一 + 空壳不许覆盖真面板）
+    const ECHO_CONFIG = new Proxy(ECHO_CONFIG_SRC, {
+      get: function (t, k) {
+        if (typeof k !== "string") return t[k];
+        if (k in t) return t[k];
+        var c = canonKey(k);
+        return (c !== k && (c in t)) ? t[c] : t[k];
+      },
+      set: function (t, k, v) {
+        if (typeof k !== "string") { t[k] = v; return true; }
+        var c = canonKey(k);
+        // 自动生成的空壳（ensureChar / buildDefaultEchoConfig，带 autoConfig:true）不许覆盖真面板：
+        //   老存档里同时有 `zan`（手写）与 `赞妮`（空壳）两条键时，loadState 的写入顺序不该决定面板。
+        if ((c in t) && v && v.autoConfig === true && !(t[c] && t[c].autoConfig === true)) return true;
+        t[c] = v; return true;
+      },
+      has: function (t, k) {
+        if (typeof k !== "string") return k in t;
+        return (k in t) || (canonKey(k) in t);
+      },
+      deleteProperty: function (t, k) {
+        if (typeof k !== "string") { delete t[k]; return true; }
+        delete t[canonKey(k)]; return true;
+      }
+    });
     // 2026-11-08：三把武器按用户截图显式指定（literal 里批量替换会误伤，这里点名设置）
 
     ECHO_CONFIG.zan.weaponName = "焰光裁定";
@@ -2606,7 +2664,21 @@
     // 不再手写；技能 id 直接使用源文件的 code（各角色按各自命名，不做统一）
     // ============================================================
     const DATA_SKILLS_RAW = window.DATA_SKILLS || {};   // 已弃用（保留引用兼容）
-    const SKILLS = {};                                  // 由 ensureChar 填充
+    // v369（双键统一）：技能库同样会按「拼音键 / 中文名」两套名字被读（SKILLS['qing'] 与 SKILLS['清宵']），
+    //   而 loadSkillsFor 只注册在调用时传进来的那个名字上 → 另一种写法会静默返回「没有技能」= 伤害 0。
+    //   这里用 Proxy 让「另一种写法」也能取到同一份技能表（写仍写在传入的名字上，不改注册行为）。
+    const SKILLS_SRC = {};                              // 由 ensureChar 填充
+    const SKILLS = new Proxy(SKILLS_SRC, {
+      get: function (t, k) {
+        if (typeof k !== "string") return t[k];
+        if (k in t) return t[k];
+        var a = canonKey(k);
+        if (a !== k && (a in t)) return t[a];
+        var b = chrCN(k);
+        if (b !== k && (b in t)) return t[b];
+        return t[k];
+      }
+    });
 
     // Buff 库：触发者(chr) + 触发技能(skill) + 持续时间(sec) + 乘区(zone) + 数值(value)
     // zone: atk(基础攻击%) dmg(增伤区-全伤) elem(增伤区-衍射) skill(增伤区-技能类型)
@@ -2736,7 +2808,7 @@
          套装 5 件的「触发型」buff 在 runSimulation 的 echoSetBuffs 里。
        ============================================================ */
     function echoBonus(chr, elem, type) {
-      const cfg = ECHO_CONFIG[chr] || {};
+      const cfg = echoCfg(chr);   // v369：canonKey 归一（同一角色拼音键/中文键读到同一份面板）
       const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0 };
       const slots = cfgSlots(cfg);
       // 主词条：按槽星级决定进入哪个乘区；同时累加该槽「第二主条」的固定攻/生命
@@ -2947,7 +3019,9 @@
        ============================================================ */
     function panelEROf(chr, activeBuffs) {
       let v = 1;
-      const cfg = ECHO_CONFIG[chr] || ECHO_CONFIG[chrCN(chr)] || {};
+      // v369：读配置一律走 echoCfg（= ECHO_CONFIG + canonKey）。旧写法 `ECHO_CONFIG[chr] || ECHO_CONFIG[chrCN(chr)]`
+      //   方向是反的：chr 已是中文名时先命中空壳键，永远读不到拼音键上的真面板。
+      const cfg = echoCfg(chr);
       if (cfg.er != null && isFinite(Number(cfg.er))) v += Number(cfg.er) / 100;
       const w = (typeof wpOf === "function") ? wpOf(chr) : null;
       if (w && w.er) v += w.er;
@@ -3095,7 +3169,7 @@
         return hitSkill ? { on: true, why: '' } : { on: false, why: '通配：本次技能 ' + ev.skill + ' 不在触发列表' };
       }
       if (b.onEffect) {
-        const ok = (b.chr === ev.chr) && (canApplyEffect(ev.chr, b.onEffect) || ctx.appliedEffects.has(b.onEffect));
+        const ok = chrSame(b.chr, ev.chr) && (canApplyEffect(ev.chr, b.onEffect) || ctx.appliedEffects.has(b.onEffect));   // v369：chrSame
         return ok ? { on: true, why: '' } : { on: false, why: '未施加效应 ' + b.onEffect };
       }
       if (b.onStack) {
@@ -3700,7 +3774,8 @@
         // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
         if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
         // 武器谐振归属：非队伍类只作用于装该武器的角色
-        if (b.owner && !b.team && b.owner !== chr) continue;
+        // v369：owner 也是角色键（weaponResoBuffs 用拼音键写）→ 必须 chrSame，不能直接 !== 比
+        if (b.owner && !b.team && !chrSame(b.owner, chr)) continue;
         // forChr：只对指定角色生效（如【同奏增益】只给「可响应同奏」的角色）
         if (b.forChr && !(Array.isArray(b.forChr) ? b.forChr : [b.forChr]).some(function (c) { return chrSame(c, chr); })) continue;
         // 角色专属：没有 team/forChr/scope:team|onfield 的 buff，只作用于归属角色
@@ -3711,7 +3786,7 @@
         // 自身型套装 buff（chr:"*" + fromSet，且没有 team/forChr/scope）→ 只作用于「装备该套装的角色」。
         // v356：此前 此间永驻之光 5 件套（cjyd_p5a/b）会加到没穿这套的赞妮/菲比身上，和各自的套装双算。
         if (b.fromSet && b.chr === "*" && !b.team && !b.forChr && b.scope !== "team" && b.scope !== "onfield") {
-          const _ownCfg = ECHO_CONFIG[chr] || ECHO_CONFIG[chrCN(chr)] || {};
+          const _ownCfg = echoCfg(chr);   // v369：canonKey 归一（旧写法会先命中空壳中文键）
           if (_ownCfg.set !== b.fromSet) continue;
         }
         // onlyTypes：只对该技能类型生效（如武器「普攻无视防御」）
@@ -4130,6 +4205,51 @@
       return chrCN(a) === chrCN(b);
     }
 
+    // ============================================================
+    // v369【双键统一】canonKey(x) —— 配置键的唯一归一化入口
+    // ------------------------------------------------------------
+    // 为什么要有它：同一个角色历史上会有两套键 ——
+    //   `data\角色-面板.js` 的 DATA_CHARS 用拼音键（zan/fei/shou/chun/lok/jin/qing/da/mo/zhe，10 个），
+    //   其余 50 个角色只以中文名为键（CHAR_DB.k / DATA_SKILLS_DB / BUFFS[].chr 都是中文名）。
+    //   ensureChar 全量注册后，那 10 个角色会再多出一条中文键（ECHO_CONFIG / CHARS 各一份），
+    //   而面板按轴行 key 读、共鸣链判定按 BUFFS[].chr（拼音）读 → 同角色同技能能差到 2 倍且不报错。
+    //
+    // 口径（唯一）：
+    //   · canonKey(x)：拼音键 → 原样返回；中文名 → 返回对应的拼音键；两者都没有（50 个角色）→ 原样返回。
+    //     **所有「配置对象 / 武器 / 声骸精配」的读写都必须走它**（ECHO_CONFIG 与 CHARS 的 Proxy 已经内置）。
+    //   · 中文名只用于两件事：界面显示（chrCN）、数据声明表的键（DATA_STATES / CHAR_MODES /
+    //     MANUAL_HINTS / DUET / SHIELD_GRANT 一律中文名，由 chrCN 归一）。
+    //   · 轴行、存档、内置方案里的键**不变**（用户存档不坏）；SAVE_VER 不升（存储格式没变）。
+    // 实现细节：映射表从 window.DATA_CHARS 建（静态数据，不依赖 CHARS 是否已注册），
+    //   加 typeof 守卫是因为 Proxy 的 trap 可能在 CHAR_DB 赋值前就被调用（TDZ）。
+    // ============================================================
+    let _KEY_PY2CN = null, _KEY_CN2PY = null;
+    function _keyMaps() {
+      if (_KEY_PY2CN) return;
+      _KEY_PY2CN = {}; _KEY_CN2PY = {};
+      const DC = (typeof window !== "undefined" && window.DATA_CHARS) || null;
+      if (!DC) return;
+      for (const k in DC) {
+        const nm = DC[k] && DC[k].name;
+        if (!nm) continue;
+        _KEY_PY2CN[k] = nm;
+        if (!_KEY_CN2PY[nm]) _KEY_CN2PY[nm] = k;   // 中文名 → 拼音键（一名一键；重名的取第一个）
+      }
+    }
+    function canonKey(x) {
+      if (!x) return x;
+      if (x === "*") return "*";
+      if (typeof x !== "string") return x;
+      _keyMaps();
+      if (_KEY_PY2CN[x]) return x;              // 已是拼音键
+      if (_KEY_CN2PY[x]) return _KEY_CN2PY[x];  // 中文名 → 拼音键
+      return x;                                  // 只有中文键的角色：原样
+    }
+    // 读取角色的声骸/面板配置（唯一读点）：ECHO_CONFIG 本身已带 canonKey，这里只是让调用点更好读
+    function echoCfg(chr) {
+      return ECHO_CONFIG[chr] || {};
+    }
+
     // ===== TL：时间轴编排（P3a 起步；后续逐步把调度器/账本搬进来） =====
     window.TL = window.TL || {};
     // 常驻 buff（dur>=999）预加载：从轴起点即生效，但仍校验链数 / 套装
@@ -4140,8 +4260,9 @@
         var inAxis = (b.chr === "*") || axisChrs.has(b.chr) || axisCNs.has(chrCN(b.chr));
         if (b.needFlag) continue;   // 条件链：不预加载，等本行勾选「满足」后触发
         if (b.dur >= 999 && !b.once && inAxis && !b.skills) {
-          if (b.chain) { var c1 = ECHO_CONFIG[b.chr] || {}; if ((c1.chain || 0) < b.chain) continue; }
-          if (b.fromSet) { var c2 = ECHO_CONFIG[b.chr] || {}; if (c2.set !== b.fromSet) continue; }
+          // v369：链数/套装判定按 buff 归属角色的配置读 —— 走 canonKey（数据里 10 个角色写的是拼音键）
+          if (b.chain) { var c1 = echoCfg(b.chr); if ((c1.chain || 0) < b.chain) continue; }
+          if (b.fromSet) { var c2 = echoCfg(b.chr); if (c2.set !== b.fromSet) continue; }
           buffMap.set(b.id, Object.assign({}, b, { start: 0, end: 1e4 }));
           n++;
         }
@@ -6232,7 +6353,7 @@
     function editWeaponSource() {
       const ch = echoCur || TEAM.main;
       const cfg = ECHO_CONFIG[ch] || {};
-      const cur = cfg.weaponName || (WEAPONS[ch] && WEAPONS[ch].name) || "";
+      const cur = cfg.weaponName || (WEAPONS[canonKey(ch)] && WEAPONS[canonKey(ch)].name) || "";   // v369：canonKey
       if (!cur) { alert("未找到当前武器"); return; }
       if (!weaponTypeOfName(cur)) {
         alert("该武器不在 武器-数据.js（WEAPON_DB）中： " + cur); return;
@@ -6817,8 +6938,9 @@
     //   官方来源：3.0 起「偏谐值→失谐→谐度破坏→偏移转干涉」体系
     // ============================================================
     function harmCfg(chr) {
-      ECHO_CONFIG[chr] = ECHO_CONFIG[chr] || {};
-      const c = ECHO_CONFIG[chr];
+      const k = canonKey(chr);      // v369：偏谐参数也写在同一个（归一后的）配置对象上
+      ECHO_CONFIG[k] = ECHO_CONFIG[k] || {};
+      const c = ECHO_CONFIG[k];
       if (c.harmBoost === undefined) c.harmBoost = 10;   // 3.0+ 新角色基础 10，3.0 前为 0
       if (c.jxLayers === undefined) c.jxLayers = 0;      // 集谐干涉层数
       if (c.harmCount === undefined) c.harmCount = 0;    // 谐度破坏触发次数
@@ -6864,7 +6986,9 @@
          不是所有技能都按模态重算。
        ============================================================ */
     function modeOfChr(chr) {
-      const c = ECHO_CONFIG[chr] || {};
+      // v369：canonKey 归一后 `ECHO_CONFIG[chr]` 就是唯一那份配置，下面那层「遍历找同角色」的兜底
+      //   已无必要（留着也无害，防手写对象绕过 Proxy 直接塞进来）。
+      const c = echoCfg(chr);
       if (c.mode) return c.mode;
       for (const k in ECHO_CONFIG) {
         if (ECHO_CONFIG[k] && ECHO_CONFIG[k].mode && chrSame(k, chr)) return ECHO_CONFIG[k].mode;
@@ -8031,7 +8155,7 @@
       if (!el) return;
       const chr = echoCur || TEAM.main;
       const cfg = ECHO_CONFIG[chr] || {};
-      const wpBase = WEAPONS[chr] || {};
+      const wpBase = WEAPONS[canonKey(chr)] || WEAPONS[chr] || {};   // v369：canonKey
       const wp = wpOf(chr) || {};
       const wt = charWType(chr);
       const list = (typeof WEAPON_DB !== "undefined" && WEAPON_DB[wt]) || [];
@@ -8274,7 +8398,7 @@
       const totStars = totalStars(cfg);
       const starBad = totStars > ECHO_STAR_MAX;
       // 预设模板下拉（当前角色的模板 + 通用"自定义"）
-      const presets = ECHO_PRESETS.filter(t => t.forChr === echoCur || t.forChr === "all");
+      const presets = ECHO_PRESETS.filter(t => chrSame(t.forChr, echoCur) || t.forChr === "all");   // v369：canonKey/chrSame（预设归属也按角色比较）
       const presetOpts = `<option value="">— 选择预设模板 —</option>` + presets.map(t => `<option value="${t.id}">${t.name}</option>`).join("") + `<option value="__custom">＋ 保存当前为自定义模板</option>`;
       const subOpts = ECHO_SUB.map(x => `<button class="sub-add" onclick="addEchoSubTo('${x.k}')">＋ ${x.k}</button>`).join("");
       const slotBlocks = slots.map((s, si) => {
@@ -8318,7 +8442,7 @@
       const _wt = charWType(echoCur);
       const _wlist = (typeof WEAPON_DB !== "undefined" && WEAPON_DB[_wt]) || [];
       const _SUBNAME = { crit: "暴击率", cdm: "暴击伤害", atkStat: "攻击力%", er: "共鸣效率", hp: "生命值" };
-      const _curWn = cfg.weaponName || (WEAPONS[echoCur] && WEAPONS[echoCur].name) || "";
+      const _curWn = cfg.weaponName || (WEAPONS[canonKey(echoCur)] && WEAPONS[canonKey(echoCur)].name) || "";   // v369：canonKey
       const wpSelOpts = _wlist.map(x => `<option value="${x.n}" ${x.n === _curWn ? "selected" : ""}>${x.n} · ${x.s}★ · 白值${x.w} · ${_SUBNAME[x.k] || x.k}+${(x.v * 100).toFixed(1)}%</option>`).join("");
       const chainOpts = [0, 1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${cfg.chain === n ? "selected" : ""}>${n === 0 ? "0(无)" : n + "链"}</option>`).join("");
       // 副词条档位下拉（8 档，含该档各词条数值）
@@ -8340,7 +8464,7 @@
       const base = CHARS[echoCur] || {};
       const wpw = (wpOf(echoCur) && wpOf(echoCur).white) || 0;
       const totalWhite = whiteAtkOf(echoCur);
-      const wpStat = WEAPONS[echoCur] || {};
+      const wpStat = WEAPONS[canonKey(echoCur)] || WEAPONS[echoCur] || {};   // v369：canonKey
       const charBase = `
     <div class="char-panel">
       <div class="cp-item"><span class="cp-k">角色白值</span><span class="cp-v">${base.atk || 0}</span></div>
@@ -8598,9 +8722,9 @@
       const inTeam = k => (k === TEAM.main || k === TEAM.sub1 || k === TEAM.sub2);
       for (const b of BUFFS) {
         if (!inTeam(b.chr)) continue;   // 只列当前配队成员的 buff
-        if (b.chain) { const ccfg = ECHO_CONFIG[b.chr] || {}; if ((ccfg.chain || 0) < b.chain) continue; }
-        if (b.fromSet) { const ccfg = ECHO_CONFIG[b.chr] || {}; if (ccfg.set !== b.fromSet) continue; }   // 套装效果跟随
-        const isMain = (b.chr === chr);
+        if (b.chain) { const ccfg = echoCfg(b.chr); if ((ccfg.chain || 0) < b.chain) continue; }   // v369：canonKey
+        if (b.fromSet) { const ccfg = echoCfg(b.chr); if (ccfg.set !== b.fromSet) continue; }   // 套装效果跟随（v369：canonKey）
+        const isMain = chrSame(b.chr, chr);   // v369：拼音键/中文名键都算「本次角色」
         const row = { n: slotOf(b.chr) + b.name, add: {}, fixed: (b.dur >= 999), d: `${b.who || ""} ｜ ${b.zone} ｜ ${b.dur >= 999 ? "常驻（穿戴即生效）" : b.dur + "s（触发）"}` };
         switch (b.zone) {
           case "atk": row.atk = b.value; break;
