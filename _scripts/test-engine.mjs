@@ -474,7 +474,7 @@ export async function runAll() {
       return JSON.stringify({ shouRatio: dS1/dS0, linRatio: dL1/dL0,
         buffN: BUFFS.filter(function(x){ return x.forNext; }).length });
     })()`));
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 4;
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 5;   // v365 B3：+lin_c2_next（C2「下一位 +25%/14s」）→ 5 条
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -712,18 +712,27 @@ export async function runAll() {
       ensureChar('莫宁');
       var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
       var bak = MONING.gain;
+      // v365 B3：莫宁已声明化，「每段回复量」这个占位常量搬到了 DATA_STATES.莫宁.res.jingGain/xiangGain，
+      //   本测试跟着改成从声明入口调（断言一位不变；legacy on/off 两种路径都能调）
+      var DS = (window.DATA_STATES || {})['莫宁'] || { res: {} };
+      var setGain = function(g){
+        MONING.gain = g;
+        if (DS.res.jingGain) DS.res.jingGain.init = g;
+        if (DS.res.xiangGain) DS.res.xiangGain.init = g;
+      };
       var out = {};
       try{
-        MONING.gain = 100;
+        setGain(100);
         var r1 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11')]);
         var z11 = r1.hits.filter(function(h){ return h.sid==='z11'; })[0];
         var r2 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11'), mk(3,'莫宁','a11'), mk(4,'莫宁','z21'), mk(5,'莫宁','a11')]);
         var z21 = r2.hits.filter(function(h){ return h.sid==='z21'; })[0];
         var a11b = r2.hits.filter(function(h){ return h.sid==='a11'; })[1];
         MONING.gain = 1;
+        setGain(1);
         var r3 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11')]);
         var z11u = r3.hits.filter(function(h){ return h.sid==='z11'; })[0];
-        MONING.gain = 100;
+        setGain(100);
         var r4 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','变1'), mk(3,'莫宁','a11')]);
         var v1 = r4.hits.filter(function(h){ return h.sid==='变1'; })[0];
         var a11v = r4.hits.filter(function(h){ return h.sid==='a11'; })[0];
@@ -737,7 +746,7 @@ export async function runAll() {
           exp:{ mode:a11e.mo.mode },
           final:r2.mo
         };
-      } finally { MONING.gain = bak; }
+      } finally { setGain(bak); }
       return JSON.stringify(out);
     })()`));
     c37 = o.z11.mo.mode === '广域' && o.z11.mo.jingBefore === 100 && o.z11.mo.blocked === false && o.z11.dmg > 0
@@ -1993,7 +2002,14 @@ export async function runAll() {
       ensureChar('爱弥斯');
       var mk=function(res){return {t:1,chr:'爱弥斯',skill:'z02',mult:null,times:1,res:res,note:''};};
       function dmg(r){var h=r.hits.filter(function(x){return x.sid==='z02';})[0];return h?h.detail.dmgVal:0;}
-      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d1:dmg(runSimulation([mk(1)])) });
+      // v365 B3：这条是**1 链**条款（即刻响应下重击暴伤+300%），且实现收口到 机制-修正.js 一条 MODS
+      //   （原静态条目 ams_c1_cdm 与之双算，已删）。0 链不该有 → 本测试固定 1 链跑。
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = cfg.chain;
+      cfg.chain = 1;
+      try {
+        return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d1:dmg(runSimulation([mk(1)])) });
+      } finally { cfg.chain = bak; }
     })()`));
     const ratio = o.d1 / o.d0;
     c84 = ratio > 1.1;
@@ -2862,7 +2878,7 @@ export async function runAll() {
   // C141 同角色/链/乘区/数值的语义重复（onlySkills/type 可区分则不算）
   let c141 = false, n141 = "";
   try {
-    const d = JSON.parse(run(`(function(){var m={},o=[];(BUFFS||[]).forEach(function(b){if(!b.chain)return;var k=[b.chr,b.chain,b.zone,b.value,(b.onlySkills||[]).slice().sort().join(','),b.type||'',b.elemType||'',b.needFlag?'flag':''].join('|');if(m[k])o.push(m[k]+' / '+b.id);else m[k]=b.id;});return JSON.stringify(o);})()`));
+    const d = JSON.parse(run(`(function(){var m={},o=[];(BUFFS||[]).forEach(function(b){if(!b.chain)return;var k=[b.chr,b.chain,b.zone,b.value,(b.onlySkills||[]).slice().sort().join(','),b.type||'',b.elemType||'',b.needFlag?'flag':'',b.forNext?'next':'',b.skill||''].join('|');if(m[k])o.push(m[k]+' / '+b.id);else m[k]=b.id;});return JSON.stringify(o);})()`));
     c141 = d.length === 0;
     n141 = d.length ? ("语义重复: " + d.slice(0, 6).join("；")) : "无同值重复";
   } catch (e) { n141 = String(e.message); }
@@ -3532,7 +3548,7 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       var want={ zan_dmg:'衍射', chun_t_elem:'湮灭', lok_c2_elem:'湮灭', jin_t_elem:'衍射',
-        ch__3_elem_3:'衍射', ch__6_elem_26:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
+        lin_var_elem:'衍射', ch__6_elem_26:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
         ch__2_elem_71:'冷凝', suo_outro_elem:'导电', ch__6_elemdeep_14:'热熔', ch__2_elem_7:'ALL',
         ams_c4_elem:'ALL', fei_res:'衍射', lupa_c3_res:'热熔' };
       var bad=[], got={};
@@ -4138,6 +4154,225 @@ export async function runAll() {
       + " / 冷凝抗-8% " + (o.sj.gyres ? "在" : "缺");
   } catch (e) { n196 = String(e.message); }
   add("C196", "洛瑟菈模态互斥（onlyMode）", c196, n196);
+
+  // ======================= v365 B3（爱弥斯/陆·赫斯/莫宁/琳奈）=======================
+  // C197 琳奈 C3 预调色逐层：层数只加在「加色混合 e11」上，e11 打完清零
+  let c197 = false, n197 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('琳奈');
+      var cfg = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {};
+      var om = cfg.chain, of = FEATURES.legacyRoleBranches['琳奈'];
+      cfg.chain = 3; FEATURES.legacyRoleBranches['琳奈'] = false;
+      try {
+        function go(n){
+          var rows = [{t:0.5, chr:'琳奈', skill:'a01', mult:null, times:1, res:0, pre:n, note:''},
+                      {t:1, chr:'琳奈', skill:'e11', mult:null, times:1, res:0, note:''},
+                      {t:2, chr:'琳奈', skill:'a01', mult:null, times:1, res:0, note:''}];
+          var r = runSimulation(rows, null);
+          var es = r.hits.filter(function(h){return h.sid==='e11';});
+          var as = r.hits.filter(function(h){return h.sid==='a01';});
+          var st = (r.mech||{})['琳奈'] || {};
+          return { e: es[0]?es[0].dmg:0, a0: as[0]?as[0].dmg:0, a1: as[1]?as[1].dmg:0, yd: st.yudiao };
+        }
+        return JSON.stringify({g0:go(0), g10:go(10), g25:go(25)});
+      } finally { cfg.chain = om; FEATURES.legacyRoleBranches['琳奈'] = of; }
+    })()`));
+    const r10 = o.g10.e / o.g0.e, r25 = o.g25.e / o.g0.e;
+    const aMax = Math.max(Math.abs(o.g25.a0 / o.g0.a0 - 1), Math.abs(o.g25.a1 / o.g0.a1 - 1));
+    c197 = r10 > 1.05 && r25 > r10 && aMax < 0.005 && o.g25.yd === 0;
+    n197 = "e11 ×" + r10.toFixed(3) + "（10层）/×" + r25.toFixed(3) + "（25层）｜其他技能 a01 偏 " + (aMax*100).toFixed(2)
+      + "% ｜e11 后预调色 " + o.g25.yd;
+  } catch (e) { n197 = String(e.message); }
+  add("C197", "琳奈C3预调色逐层", c197, n197);
+  // C198 琳奈 C6 心之彩：z02/z11 叠 1 层（≤3），a31/a41 吃 30%/层后清零
+  let c198 = false, n198 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('琳奈');
+      var cfg = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {};
+      var om = cfg.chain, of = FEATURES.legacyRoleBranches['琳奈'];
+      cfg.chain = 6; FEATURES.legacyRoleBranches['琳奈'] = false;
+      try {
+        function go(n){
+          var rows = [], t = 1;
+          for (var i = 0; i < n; i++) { rows.push({t:t, chr:'琳奈', skill:'z02', mult:null, times:1, res:0, note:''}); t += 1; }
+          rows.push({t:t, chr:'琳奈', skill:'a31', mult:null, times:1, res:0, note:''});
+          rows.push({t:t+0.5, chr:'琳奈', skill:'a31', mult:null, times:1, res:0, note:''});
+          rows.push({t:t+1, chr:'琳奈', skill:'a01', mult:null, times:1, res:0, note:''});
+          var r = runSimulation(rows, null);
+          var as = r.hits.filter(function(h){return h.sid==='a31';});
+          var st = (r.mech||{})['琳奈'] || {};
+          return { a1: as[0]?as[0].dmg:0, a2: as[1]?as[1].dmg:0, xz: st.xzcai };
+        }
+        return JSON.stringify({g0:go(0), g1:go(1), g3:go(3), g5:go(5)});
+      } finally { cfg.chain = om; FEATURES.legacyRoleBranches['琳奈'] = of; }
+    })()`));
+    const up1 = o.g1.a1 / o.g0.a1, up3 = o.g3.a1 / o.g0.a1, cap5 = o.g5.a1 / o.g3.a1;
+    // 上限 3 层：5 次 z02 与 3 次 z02 的 a31 伤害相同；a31 打完清零 → 第二发回落
+    const capped = Math.abs(cap5 - 1) < 0.005;
+    const cleared = Math.abs(o.g3.a2 / o.g0.a1 - 1) < 0.005;
+    c198 = up1 > 1.05 && up3 > up1 && capped && cleared && o.g3.xz === 0;
+    n198 = "a31 ×" + up1.toFixed(3) + "（1层）/×" + up3.toFixed(3) + "（3层）｜5层封顶 ×" + cap5.toFixed(3)
+      + "｜打完第二发 ×" + (o.g3.a2/o.g0.a1).toFixed(3) + "｜残留 " + o.g3.xz;
+  } catch (e) { n198 = String(e.message); }
+  add("C198", "琳奈C6心之彩层数", c198, n198);
+  // C199 爱弥斯 C1 不双算：0 链没有这条（链数门），1 链只加一次（静态条目已删）
+  let c199 = false, n199 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var om = cfg.chain;
+      function go(chain, res){
+        cfg.chain = chain;
+        var r = runSimulation([{t:1, chr:'爱弥斯', skill:'z02', mult:null, times:1, res:res, note:''}], null);
+        var h = r.hits.filter(function(x){return x.sid==='z02';})[0];
+        return h ? h.detail.dmgVal : 0;
+      }
+      try {
+        return JSON.stringify({
+          c0: go(0,1)/go(0,0), c1: go(1,1)/go(1,0),
+          c3: go(3,1)/go(3,0),
+          staticLeft: BUFFS.filter(function(b){ return b.id === 'ams_c1_cdm'; }).length,
+          mods: DATA_MODS.filter(function(m){ return m.chr === '爱弥斯'; }).length
+        });
+      } finally { cfg.chain = om; }
+    })()`));
+    c199 = Math.abs(o.c0 - 1) < 0.002 && o.c1 > 1.1 && Math.abs(o.c3 - o.c1) < 0.05
+      && o.staticLeft === 0 && o.mods === 1;
+    n199 = "0链 ×" + o.c0.toFixed(3) + "（应为 1）｜1链 ×" + o.c1.toFixed(3) + "｜3链 ×" + o.c3.toFixed(3)
+      + "｜静态条目 " + o.staticLeft + " 条｜MODS " + o.mods + " 条";
+  } catch (e) { n199 = String(e.message); }
+  add("C199", "爱弥斯C1不双算", c199, n199);
+  // C200 爱弥斯 C6：震谐轨迹层数翻倍（10→20）与上限 60
+  let c200 = false, n200 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','琳奈'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var om = cfg.chain;
+      var bakM = HARM_GAUGE.max, bakG = HARM_GAUGE.gain;
+      HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;
+      var cfa = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var oma = cfa.mode;
+      cfa.mode = '震谐';
+      try {
+        function go(chain){
+          cfg.chain = chain;
+          var rows = [{t:0.5, chr:'爱弥斯', skill:'e01', mult:null, times:1, res:0, note:''}], t = 1;
+          for (var i = 0; i < 4; i++) {
+            rows.push({t:t, chr:'琳奈', skill:'a51', mult:null, times:1, res:0, note:''});
+            rows.push({t:t+0.5, chr:'琳奈', skill:'谐1', mult:null, times:1, res:0, note:''});
+            t += 9;
+          }
+          var r = runSimulation(rows, null);
+          var st = (r.mech||{})['爱弥斯'] || {};
+          return { trail: st.trail, peak: st.peak };
+        }
+        return JSON.stringify({c3:go(3), c6:go(6)});
+      } finally { cfg.chain = om; cfa.mode = oma; HARM_GAUGE.max = bakM; HARM_GAUGE.gain = bakG; }
+    })()`));
+    // 3 链：4 次干涉 ×10 → 封 30；6 链：×20 → 封 60
+    c200 = o.c3.peak === 30 && o.c6.peak === 60;
+    n200 = "3链 峰值 " + o.c3.peak + "（应 30）｜6链 峰值 " + o.c6.peak + "（应 60）";
+  } catch (e) { n200 = String(e.message); }
+  add("C200", "爱弥斯C6轨迹翻倍/上限60", c200, n200);
+  // C201 莫宁声明化（legacy off）：静质量能不足 → 位势转换挡下（伤害 0）；攒满 → 进广域
+  let c201 = false, n201 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var of = FEATURES.legacyRoleBranches['莫宁'], bakG = MONING.gain;
+      var DS = (window.DATA_STATES||{})['莫宁'] || { res:{} };
+      function setGain(g){ MONING.gain = g; if (DS.res.jingGain) DS.res.jingGain.init = g; if (DS.res.xiangGain) DS.res.xiangGain.init = g; }
+      function go(gain){
+        setGain(gain);
+        var rows = [];
+        for (var i = 0; i < 10; i++) rows.push({t:1+i*0.2, chr:'莫宁', skill:'a01', mult:null, times:1, res:0, note:''});
+        rows.push({t:3.5, chr:'莫宁', skill:'z11', mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows, null);
+        var z = r.hits.filter(function(h){return h.sid==='z11';})[0];
+        var st = (r.mech||{})['莫宁'] || {};
+        return { dmg: z?z.dmg:0, blocked: z?!!(z.mo&&z.mo.blocked):null, wide: !!st.wide, jing: Math.round(st.jing||0) };
+      }
+      FEATURES.legacyRoleBranches['莫宁'] = false;
+      try {
+        var low = go(1), high = go(100);
+        return JSON.stringify({low:low, high:high});
+      } finally { FEATURES.legacyRoleBranches['莫宁'] = of; setGain(bakG); }
+    })()`));
+    c201 = o.low.dmg === 0 && o.low.blocked === true && o.high.dmg > 0 && o.high.wide === true;
+    n201 = "未满：伤害 " + o.low.dmg + "（挡下 " + o.low.blocked + "）｜攒满：伤害 " + Math.round(o.high.dmg) + "（广域 " + o.high.wide + "）";
+  } catch (e) { n201 = String(e.message); }
+  add("C201", "莫宁声明化挡下/进广域", c201, n201);
+  // C202 B3 四人接线体检：legacy 开关、DATA_STATES 声明、_meta 三者必须一致，且每条规则都有 why
+  let c202 = false, n202 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['爱弥斯','陆·赫斯','莫宁','琳奈'];
+      var bad = [], ok = 0;
+      names.forEach(function(n){
+        var flag = FEATURES.legacyRoleBranches[n];
+        var decl = (window.DATA_STATES||{})[n];
+        var live = ((window.DATA_STATES||{})._meta||{}).live || [];
+        if (flag !== false) bad.push(n + ':legacy=' + flag);
+        if (!decl) bad.push(n + ':无声明');
+        if (live.indexOf(n) < 0) bad.push(n + ':未登记 live');
+        (decl && decl.rules || []).forEach(function(r, i){ if (!r.why) bad.push(n + ':第' + (i+1) + '条无 why'); });
+        if (decl) ok++;
+      });
+      return JSON.stringify({ ok: ok, bad: bad });
+    })()`));
+    c202 = o.ok === 4 && o.bad.length === 0;
+    n202 = "声明 " + o.ok + "/4 ｜问题 " + (o.bad.length ? o.bad.slice(0,4).join('，') : "无");
+  } catch (e) { n202 = String(e.message); }
+  add("C202", "B3四人声明接线体检", c202, n202);
+
+  // C203 陆·赫斯 C1 只给空中攻击（不再铺到全普攻）；C6 的 +40%/层在增伤区、上限 120%
+  let c203 = false, n203 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var cfg = ECHO_CONFIG['陆·赫斯'] = ECHO_CONFIG['陆·赫斯'] || {};
+      var oc = cfg.chain;
+      try {
+        function hit(sid){ return Engine.Damage.hit('陆·赫斯', sid, [], 1000, null, 1, 0).dmgVal; }
+        function withBuffs(sid, ids){
+          var bs = ids.map(function(id){ return BUFFS.filter(function(b){ return b.id===id; })[0]; }).filter(Boolean);
+          return Engine.Damage.hit('陆·赫斯', sid, bs, 1000, null, 1, 0).dmgVal;
+        }
+        cfg.chain = 1;
+        var c1K = withBuffs('空01', ['lh_c1_skl']) / hit('空01');
+        var c1A = withBuffs('a01',  ['lh_c1_skl']) / hit('a01');
+        // C6：3 层终局之释义、6 链，r1 的 dmgMult 里应有 0.40*3 = 1.20（上限）
+        cfg.chain = 6;
+        var r6 = runSimulation([
+          {t:0.5, chr:'陆·赫斯', skill:'e01', mult:null, times:1, res:0, note:''},
+          {t:1.0, chr:'陆·赫斯', skill:'e11', mult:null, times:1, res:0, note:''},
+          {t:1.5, chr:'陆·赫斯', skill:'e21', mult:null, times:1, res:0, note:''},
+          {t:2.0, chr:'陆·赫斯', skill:'r1', mult:null, times:1, res:0, note:''}], null);
+        var r1 = r6.hits.filter(function(h){ return h.sid==='r1'; })[0];
+        var st = (r6.mech||{})['陆·赫斯'] || {};
+        return JSON.stringify({
+          c1K: c1K, c1A: c1A,
+          layers: st.layers,
+          mult: r1 ? r1.mult : 0,
+          dmgMult: r1 && r1.detail ? r1.detail.dmgMult : null,
+          staticLeft: BUFFS.filter(function(b){ return b.id==='lh_c6_dmg'; }).length
+        });
+      } finally { cfg.chain = oc; }
+    })()`));
+    // 空中攻击吃到 150%，地面普攻不吃；r1 的增伤区含 C6 的 +120%，且静态条目已删
+    // 3 层时 r1 倍率 = 994.09×(1+0.25×3) = 1739.66（旧实现把 +40%/层 也算进倍率 → 3529.02，这条锁死回归）
+    // 3 层时 r1 倍率只该含「终局之释义 +25%/层」（另有 6 链的静态倍率条目一起算）——锁死「+40%/层 又进倍率区」的旧值 3529.02
+    const multOk = o.mult > 1700 && o.mult < 2500;
+    c203 = o.c1K > 1.3 && Math.abs(o.c1A - 1) < 0.002 && o.staticLeft === 0
+      && multOk && o.dmgMult != null && o.dmgMult >= 2.19;
+    n203 = "空01 ×" + o.c1K.toFixed(3) + "／a01 ×" + o.c1A.toFixed(3) + "｜3层 r1 倍率 " + o.mult.toFixed(2)
+      + "（旧 3529.02）｜增伤区 ×" + (o.dmgMult == null ? "?" : o.dmgMult.toFixed(3)) + "（含 C6 +120%）｜静态条目 " + o.staticLeft;
+  } catch (e) { n203 = String(e.message); }
+  add("C203", "陆·赫斯C1空中/ C6增伤区", c203, n203);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

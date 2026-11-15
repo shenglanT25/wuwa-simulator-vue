@@ -40,13 +40,13 @@
 window.DATA_STATES = {
   _meta: {
     schemaVer: 2,
-    build: "v364",
+    build: "v365",
     status: "live（已接线：FEATURES.legacyRoleBranches 为 false 的角色由本文件驱动）",
     updated: "2026-11-15",
     // 已声明（且已接线）/ 待声明（对应 _scripts/audit-coverage.mjs 的 STATES 表）
-    live: ["清宵", "炽霞", "锁暝", "秧秧·玄翎", "露西", "西格莉卡"],
-    declared: ["清宵", "炽霞", "锁暝", "秧秧·玄翎", "露西", "西格莉卡"],
-    pending: ["赞妮", "达妮娅", "爱弥斯", "莫宁", "心", "菲比", "千咲", "陆·赫斯", "丹瑾"],
+    live: ["清宵", "炽霞", "锁暝", "秧秧·玄翎", "露西", "西格莉卡", "爱弥斯", "陆·赫斯", "莫宁", "琳奈"],
+    declared: ["清宵", "炽霞", "锁暝", "秧秧·玄翎", "露西", "西格莉卡", "爱弥斯", "陆·赫斯", "莫宁", "琳奈"],
+    pending: ["赞妮", "达妮娅", "心", "菲比", "千咲", "丹瑾"],
     source: "_scripts/_appfeng-cache/{id}.json → mingzuo（C1~C6 原文）+ skillInfo（Lv10 倍率）",
     interpreter: "鸣潮伤害模拟器.html → window.Mech（9 原语 / 5 事件阶段；schema 校验见 _scripts/schema-check.mjs S5）",
   },
@@ -375,5 +375,293 @@ window.DATA_STATES = {
     ],
     note: "C3 的两条都落在上面（上限 2→4、q21 后不再清零）；「非战斗 30 秒清除全部层数」是脱战行为，不进模拟。" +
       "C6 的「符语系 + 我即语义」四种技能 = e11/e21/e31/q21（旧静态条目漏了 q21，已并入本条）。",
+  },
+
+  // ============================================================
+  //  爱弥斯（appfeng 1210）—— B3（v365）
+  //  原文依据：1210.json 共鸣回路【震谐轨迹】/ 技能 desc（光翼共奏·登台/降临、星辉破界而来）/ mingzuo C6
+  //  迁移范围 = 原 `aimState`（trail / until / starUntil / freeNext / extra / peak）+ e01/e11 的光翼共奏追加段。
+  //  ★ 只在【震谐】模态下存在（旧代码 aimState 为 null）→ 每条规则都带 `if:"mode === '震谐'"`。
+  //  ★ 留在引擎里的：aimSync / aimReso（同步率 / 共鸣率，不属于 aimState）、
+  //    即刻响应的重击暴伤 +300%（= 机制-修正.js 的一条 MODS，旧内联分支已按 legacyOn("爱弥斯") 关掉）。
+  //  ★ 新用到的原语（v365 加，通用不认角色名）：append.mult / append.times 表达式 / append.log.idx / mainLog
+  // ============================================================
+  "爱弥斯": {
+    appfengId: 1210,
+    status: "live（v365 B3 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"爱弥斯\"]）",
+    res: {
+      trail: { label: "震谐轨迹", max: 60, init: 0, note: "响应【震谐·干涉】+10 层（6 链 +20、上限 60）；30 秒内没有新增就归零" },
+      trailUntil: { label: "震谐轨迹截止时刻", max: 1e9, init: -1, note: "存时间戳；每次 +10 时刷新为 t+30" },
+      starUntil: { label: "星屑共振窗口截止时刻", max: 1e9, init: -1, note: "r21（星辉破界而来）后 30 秒内光翼共奏追加 10 段" },
+      free: { label: "下一次光翼共奏免消耗轨迹", flag: true, init: false, note: "r21 给的，用一次就消" },
+      extra: { label: "光翼共奏追加段累计", max: 99999, init: 0, note: "只做诊断统计（旧 aim.extra）" },
+      peak: { label: "震谐轨迹峰值", max: 60, init: 0, note: "只做诊断统计（旧 aim.peak；6 链上限 60）" },
+    },
+    rules: [
+      // ---------- 轨迹过期（旧代码在每次事件开头做，这里挂在自己的事件前） ----------
+      {
+        on: "hit", phase: "pre", if: "mode === '震谐' && t > res.trailUntil", set: { trail: 0 },
+        why: "共鸣回路【震谐轨迹】—— 30 秒内未再次响应【震谐·干涉】则轨迹清空",
+      },
+      // ---------- 响应【震谐·干涉】→ +10 层（上限 30，窗口 30s） ----------
+      //   处决/震谐结算可能发生在**队友**的事件里（琳奈·谐1 等），所以 harm 侧也要先做过期判定
+      {
+        on: "harm", whenDetail: "震谐·干涉", if: "mode === '震谐' && t > res.trailUntil", set: { trail: 0 },
+        why: "同上（过期判定在 harm 侧再判一次：响应来自队友事件）",
+      },
+      {
+        on: "harm", whenDetail: "震谐·干涉", if: "mode === '震谐'",
+        // v365 B3：C6 两条按原文接上 ——「层数翻倍」（6 链）与「层数上限提升至 60 层」（6 链；否则 30）
+        set: { trail: "min(chain >= 6 ? 60 : 30, res.trail + (chain >= 6 ? 20 : 10))", trailUntil: "t + 30", peak: "max(res.peak, res.trail)" },
+        why: "共鸣回路【震谐轨迹】—— 队伍中角色响应【震谐·干涉】时，爱弥斯获得 10 层【震谐轨迹】（上限 30，持续 30 秒）；" +
+          "mingzuo C6 —— 共鸣回路为寂静赋形使震谐轨迹层数翻倍（10→20）、层数上限提升至 60 层",
+      },
+      // ---------- r21 星屑共振：30s 内追加段 5→10，并给下一次免消耗 ----------
+      {
+        on: "hit", phase: "after", when: { skill: "r21" }, if: "mode === '震谐'",
+        set: { starUntil: "t + 30", free: true },
+        why: "技能 desc / mingzuo C6 —— 施放共鸣解放·星辉破界而来后 30 秒内，光翼共奏追加段数提升至 10 段，并使下一次光翼共奏不消耗轨迹",
+      },
+      // ---------- 光翼共奏：追加 n 段（每层轨迹 +4% 倍率） ----------
+      {
+        on: "hit", phase: "after", when: { skills: ["e01", "e11"] }, if: "mode === '震谐'",
+        mainLog: { key: "aimMain", fields: { trail: "res.trail", n: "t < res.starUntil ? 10 : 5", star: "t < res.starUntil", free: "res.free" } },
+        append: {
+          skill: "e31", times: "t < res.starUntil ? 10 : 5", mult: "109.35*(1+0.04*res.trail)",
+          log: { key: "aim", idx: true, fields: { trail: "res.trail", n: "t < res.starUntil ? 10 : 5", star: "t < res.starUntil", free: "res.free" } },
+        },
+        gain: { extra: "t < res.starUntil ? 10 : 5" },
+        why: "技能 desc —— 光翼共奏·登台/降临造成伤害时追加 5 段【光翼共奏追加伤害】（每段 109.35%）；星屑共振期间追加 10 段；每层【震谐轨迹】使追加伤害倍率 +4%",
+      },
+      // ---------- 消耗轨迹（顺序：先判「不是免消耗」再清 free，否则同一轮里会把轨迹也清掉） ----------
+      {
+        on: "hit", phase: "after", when: { skills: ["e01", "e11"] }, if: "mode === '震谐' && !res.free",
+        set: { trail: 0, trailUntil: -1 },
+        why: "技能 desc —— 光翼共奏消耗全部【震谐轨迹】",
+      },
+      {
+        on: "hit", phase: "after", when: { skills: ["e01", "e11"] }, if: "mode === '震谐' && res.free",
+        set: { free: false },
+        why: "技能 desc —— 星屑共振使「下一次光翼共奏不消耗轨迹」，用掉即失效",
+      },
+    ],
+    note: "震谐轨迹（trail）只在本角色是【震谐】模态时存在；【聚爆】模态下旧代码 aimState 为 null，本声明也一律不触发（C38 覆盖）。" +
+      "同步率/共鸣率（aimSync/aimReso）仍是引擎对象，本轮不动（26 号台账 §2 的「未迁移」列）。",
+  },
+
+  // ============================================================
+  //  陆·赫斯（appfeng 1510）—— B3（v365）
+  //  原文依据：1510.json 技能 desc（斩杀日冕·环/破/曜、共鸣解放·于永冻中释义）+ mingzuo C1/C6
+  //  迁移范围 = 原 `luState`（layers / golden / energy）。
+  //  三条命中内乘区（r1 每层 +25%/6链 +40%、空11·a21 黄金裁量 +110%/6链 +136%、
+  //  斩杀日冕 e11/e21/e31 日髓满 300 的 +110%）→ 机制-修正.js 的 DATA_MODS；引擎里那 3 段内联
+  //  已按 legacyOn("陆·赫斯") 卡口关掉（否则 legacy 一关就双算）。
+  // ============================================================
+  "陆·赫斯": {
+    appfengId: 1510,
+    status: "live（v365 B3 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"陆·赫斯\"]）",
+    res: {
+      layers: { label: "终局之释义", max: 3, init: 0, note: "施放斩杀日冕·环/破/曜各 +1 层（上限 3）；共鸣解放·于永冻中释义消耗全部" },
+      golden: { label: "黄金的裁量", flag: true, init: false, note: "日髓能流满 300 时进入；只强化下一次判决大地裂响 / 日髓阵列" },
+      energy: { label: "日髓能流", max: 300, init: 0, note: "变奏技能 +100；施放斩杀日冕·环/破/曜 消耗 100" },
+    },
+    rules: [
+      {
+        on: "manual", when: { skills: ["e11", "e21", "e31"] }, set: { energy: "pre > 0 ? pre : 300" },
+        why: "轴行「前置/满足」顶【日髓能流】（原文未给单次获得量 → 手动入口，与旧实现一致）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "变1" }, gain: { energy: 100 },
+        why: "技能 desc —— 施放变奏技能使【日髓能流】+100（上限 300）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skills: ["e11", "e21", "e31"] }, gain: { layers: 1 },
+        why: "技能 desc —— 施放斩杀日冕·环/破/曜 时获得 1 层【终局之释义】（上限 3 层）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "e31" },
+        set: { golden: "resCol >= 300 || res.energy >= 300" },
+        why: "技能 desc —— 斩杀日冕·曜：若【日髓能流】已满 300，则进入【黄金的裁量】状态（强化下一次判决大地裂响 / 日髓阵列）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skills: ["e11", "e21", "e31"] },
+        take: { energy: "res.energy >= 100 ? 100 : 0" },
+        why: "技能 desc —— 施放斩杀日冕·环/破/曜 消耗 100 点【日髓能流】",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "r1" }, clear: ["layers"],
+        why: "技能 desc —— 共鸣解放·于永冻中释义消耗全部【终局之释义】",
+      },
+      {
+        on: "hit", phase: "after", when: { skills: ["空11", "a21"] }, set: { golden: false },
+        why: "技能 desc —— 【黄金的裁量】只强化「下一次」判决大地裂响 / 日髓阵列",
+      },
+    ],
+    note: "【日髓能流】的每次获得量原文未给（只有「变奏 +100」这一条有数），轴行「前置」是兜底入口。" +
+      "6 链的「集谐·干涉目标视为 +2 层」仍在引擎（_hitOpts 之外的独立分支），本轮不动。",
+  },
+
+  // ============================================================
+  //  莫宁（appfeng 1209）—— B3（v365）
+  //  原文依据：1209.json 共鸣回路【质能等价】+ 技能 desc（重击·位势转换 / 重击·反演 / 谐振场）+ mingzuo
+  //  迁移范围 = 原 `mo`（mode / jing / xiang / wideUntil / z11 / z21 / blocked）+ 观测标记。
+  //  ★ 本文档新用到的两个通用原语（v365）：
+  //    rules[].block / blockWhy —— 本条命中不可施放（旧代码的「静质量能未满」「广域下不能位势转换」），
+  //                                引擎据此把伤害置 0，并把原因写进账本（hits[].mo.blocked/why）
+  //    rules[].field:{harm:"t+25"} —— 写跨系统窗口（这里是偏谐值槽的累积效率窗口 = 谐振场）
+  //    rules[].buff:[{from:"<静态条目 id>"}] —— 把静态 BUFFS 的定义补上 start/end 写进生效表（旧 moFieldBuffs）
+  //  ★ 留在引擎里的（跨系统桥，26 号台账 §4.3）：干涉标记（目标状态 + 按面板共鸣效率换算的全队暴伤）。
+  //  ★ jingGain / xiangGain 是**占位常量**：原文没给「每次命中回复多少点」（旧 MONING.gain=10），
+  //    它们做成资源就是为了能在面板/测试里调，不是官方数值。
+  // ============================================================
+  "莫宁": {
+    appfengId: 1209,
+    status: "live（v365 B3 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"莫宁\"]）",
+    res: {
+      wide: { label: "广域观测模式", flag: true, init: false, note: "变1 或 位势转换成功 → 打开 30 秒；到点回基准并清空相对动能" },
+      wideUntil: { label: "广域观测截止时刻", max: 1e9, init: -1, note: "存时间戳" },
+      jing: { label: "静质量能", max: 100, init: 0 },
+      xiang: { label: "相对动能", max: 100, init: 0 },
+      jingGain: { label: "静质量能每段获取（原文未给·占位）", max: 1000, init: 10, note: "旧 MONING.gain = 10，非官方数值" },
+      xiangGain: { label: "相对动能每段获取（原文未给·占位）", max: 1000, init: 10, note: "旧 MONING.gain = 10，非官方数值" },
+      z11: { label: "位势转换次数", max: 999, init: 0 },
+      z21: { label: "反演次数", max: 999, init: 0 },
+      blocked: { label: "未满被挡次数", max: 999, init: 0 },
+      z21ok: { label: "本次反演成功", flag: true, init: false },
+    },
+    rules: [
+      // ---------- 轴行「前置/满足」----------
+      {
+        on: "manual", when: { skill: "z11" }, set: { jing: "pre > 0 ? pre : 100" },
+        why: "轴行「前置/满足」顶【静质量能】（原文未给每次回复量 → 手动入口）",
+      },
+      {
+        on: "manual", when: { skill: "z21" }, set: { xiang: "pre > 0 ? pre : 100" },
+        why: "轴行「前置/满足」顶【相对动能】（同上）",
+      },
+      // ---------- 广域观测到点回基准 ----------
+      {
+        on: "hit", phase: "pre", if: "res.wide && t > res.wideUntil", set: { wide: false, xiang: 0 },
+        why: "共鸣回路【质能等价】—— 广域观测模式持续 30 秒，结束后回到基准模式（相对动能清空）",
+      },
+      // ---------- 变奏技能 → 直接进入广域观测（顺带开谐振场） ----------
+      {
+        on: "hit", phase: "pre", when: { skill: "变1" },
+        set: { wide: true, wideUntil: "t + 30", jing: 0, xiang: 0 },
+        field: { harm: "t + 25" },
+        buff: [{ from: "mo_r1_crit" }, { from: "mo_r1_cdm" }, { from: "mo_r1_fix" }],
+        why: "共鸣回路【质能等价】—— 变奏技能直接进入【广域观测】模式（30 秒），并展开【谐振场】（全队偏谐值累积效率 +50%/25 秒；谐振场的三条队伍加成 r01 同源）",
+      },
+      // ---------- 基准模式：静质量能累积 ----------
+      {
+        on: "hit", phase: "pre", when: { skills: ["a01", "a02", "a03", "a04", "z01", "s01", "e01"] }, if: "!res.wide",
+        gain: { jing: "res.jingGain * max(1,segs)" },
+        why: "共鸣回路【质能等价】—— 基准模式下，普攻/重击/闪避反击/最优求解命中获得【静质量能】（每次回复量原文未给）",
+      },
+      // ---------- 位势转换（z11）：满 100 才能放，放完进广域 ----------
+      //   ★ 顺序必须「先判挡、再判成功」：规则是按数组顺序跑的，success 那条会把 wide/jing 改掉，
+      //     排在它后面的挡规则就会误判（B3 踩过：同一事件里先成功再被挡，dmg 被清 0）。
+      {
+        on: "hit", phase: "pre", when: { skill: "z11" }, if: "res.wide",
+        block: true, blockWhy: "广域观测模式下无法施放位势转换", gain: { blocked: 1 },
+        why: "共鸣回路【质能等价】—— 广域观测模式下不能施放重击·位势转换",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "z11" }, if: "!res.wide && res.jing < 100",
+        block: true, blockWhy: "静质量能未满 {Math.round(res.jing)}/100", gain: { blocked: 1 },
+        why: "共鸣回路【质能等价】—— 【静质量能】未满时无法施放重击·位势转换",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "z11" }, if: "!res.wide && res.jing >= 100",
+        set: { jing: 0, wide: true, wideUntil: "t + 30", xiang: 0 }, gain: { z11: 1 },
+        field: { harm: "t + 25" },
+        buff: [{ from: "mo_r1_crit" }, { from: "mo_r1_cdm" }, { from: "mo_r1_fix" }],
+        why: "共鸣回路【质能等价】—— 【静质量能】满 100 时施放重击·位势转换，进入【广域观测】并展开【谐振场】",
+      },
+      // ---------- 广域观测：相对动能累积 ----------
+      {
+        on: "hit", phase: "pre", when: { skills: ["a11", "a12", "a13", "s11", "e11"] }, if: "res.wide",
+        gain: { xiang: "res.xiangGain * max(1,segs)" },
+        why: "共鸣回路【质能等价】—— 广域观测模式下，普攻·广域/闪避反击·广域/分布式阵列命中获得【相对动能】（每次回复量原文未给）",
+      },
+      // ---------- 反演（z21）：满 100 才能放，成功给观测标记 ----------
+      {
+        on: "hit", phase: "pre", when: { skill: "z21" }, set: { z21ok: false },
+        why: "每次反演先重置「本次是否成功」标记（下面三条按模态/满槽判定）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "z21" }, if: "!res.wide",
+        block: true, blockWhy: "基准模式下无法施放重击·反演", gain: { blocked: 1 },
+        why: "共鸣回路【质能等价】—— 基准模式下不能施放重击·反演",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "z21" }, if: "res.wide && res.xiang < 100",
+        block: true, blockWhy: "相对动能未满 {Math.round(res.xiang)}/100", gain: { blocked: 1 },
+        why: "共鸣回路【质能等价】—— 【相对动能】未满时无法施放重击·反演",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "z21" }, if: "res.wide && res.xiang >= 100",
+        set: { xiang: 0, z21ok: true }, gain: { z21: 1 },
+        why: "共鸣回路【质能等价】—— 【相对动能】满 100 时施放重击·反演",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "z21" }, if: "res.z21ok",
+        target: { name: "观测标记", add: 1, max: 1, dur: 30 },
+        why: "共鸣回路【质能等价】—— 反演命中后对目标施加【观测标记】，持续 30 秒（后续对带标记目标处决 → 干涉标记）",
+      },
+    ],
+    note: "【干涉标记】（对带观测标记的目标处决 → 8 秒干涉标记 + 按莫宁共鸣效率换算的全队暴伤）仍在引擎里：" +
+      "它要读**面板共鸣效率**（ECHO_CONFIG.er / 声骸副词条），属「目标状态 + 面板」的跨系统桥，不是 mo 状态。" +
+      "谐振场对偏谐值槽的 +50% 由 field:{harm} 写入（与 r01/r11 那条老分支同一口径）。",
+  },
+  // ============================================================
+  //  琳奈（appfeng 1509）—— B3（v365）
+  //  原文依据：1509.json 的 mingzuo C3（预调色）/ C6（心之彩）+ 共鸣回路·色光混合律
+  //  ★ 只声明两条「按层数线性变化」的：
+  //    · C3【预调色】：战斗状态下【流光】≥120 时每秒 +1 层（上限 25），每层使**加色混合(e11)** 的衍射伤害加成 +55%，
+  //      e11 结束移除全部。层数由轴行「前置」给（【流光】存量与 1 秒节拍原文给了，但引擎没有「时间驱动资源」原语），
+  //      这也是替换旧 `ch__3_elem_3`（25 层满层 +1375% 的 needFlag 手动门、且没锁技能）的地方。
+  //    · C6【心之彩】：施放 z02（跃动集束）/ z11（空中重击）+1 层（上限 3），每层使目标受到 a31/a41 的伤害 +30%，
+  //      施放 a31/a41 后移除全部。替换旧 `ch__6_vuln_5`（全技能常驻 +30%）。
+  //  ★ 她**没有引擎内联分支**（翻转 legacy 零风险）；静态 BUFFS 仍承担 C1/C2/C4/C5 与延奏/回路那几条。
+  // ============================================================
+  "琳奈": {
+    appfengId: 1509,
+    status: "live（v365 B3：预调色逐层 + 心之彩层数；无引擎分支）",
+    res: {
+      yudiao: { label: "预调色", max: 25, init: 0, note: "C3：上限 25 层；轴行「前置」填 0~25（原文的战斗态每秒 +1 需要【流光】存量，引擎无时间驱动原语）" },
+      xzcai: { label: "心之彩", max: 3, init: 0, note: "C6：z02/z11 各 +1 层（上限 3）；a31/a41 施放后移除全部" },
+    },
+    rules: [
+      {
+        on: "manual", set: { yudiao: "chain >= 3 ? min(pre, 25) : 0" },
+        why: "mingzuo C3 —— 预调色上限 25 层；战斗状态【流光】≥120 时每 1 秒获得一层（原文给了节拍，缺【流光】存量 → 轴行手填层数）",
+      },
+      {
+        on: "hit", phase: "before", when: { skill: "e11" }, if: "res.yudiao > 0",
+        add: { elem: "0.55*res.yudiao" },
+        why: "mingzuo C3 —— 每层预调色使加色混合(e11)的衍射伤害加成提升 55%（只作用于加色混合）",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "e11" }, chainMin: 3, clear: ["yudiao"],
+        why: "mingzuo C3 —— 加色混合结束时移除所有预调色",
+      },
+      {
+        on: "hit", phase: "pre", when: { skills: ["z02", "z11"] }, chainMin: 6, gain: { xzcai: 1 },
+        why: "mingzuo C6 —— 每次施放绮彩巡游·跃动集束(z02) 或 绮彩巡游·空中重击(z11) 时，为自身叠加 1 层心之彩（最多 3 层）",
+      },
+      {
+        on: "hit", phase: "before", when: { skills: ["a31", "a41"] }, chainMin: 6, if: "res.xzcai > 0",
+        add: { vuln: "0.30*res.xzcai" },
+        why: "mingzuo C6 —— 每层心之彩使目标受到普攻·虹彩飞溅(a31) 与普攻·视觉冲击(a41) 的伤害提升 30%",
+      },
+      {
+        on: "hit", phase: "after", when: { skills: ["a31", "a41"] }, chainMin: 6, clear: ["xzcai"],
+        why: "mingzuo C6 —— 施放普攻·虹彩飞溅或普攻·视觉冲击后，移除所有心之彩",
+      },
+    ],
+    note: "C1（幻光折跃 +120% / 颜料+牵引+免打断 / 回溢彩）、C2（全伤 +25% 与「下一位 +25%/14s」）、C4（攻击 +20%）、" +
+      "C5（爆炸喷涂 +70%）都在静态 BUFFS；未建模：颜料本体、【溢彩】/【流光】/【本色】三条资源、" +
+      "C6 的另外 5 条（刷新次数/免打断减伤/延奏不退巡游/流光上限 360/变奏回 120 流光）——都不进伤害。",
   },
 };

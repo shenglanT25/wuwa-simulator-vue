@@ -131,16 +131,24 @@ window.DATA_BUFFS = [
   // { id:"da_set_atk", chr:"da", fromSet:"jianxin", skill:"变1", dur:20, zone:"atk", value:0.20, name:"剪心辑梦之影5件套·谐度破坏增幅+20点(30s)", who:"达妮娅" },
   { id:"da_echo_atk", chr:"da", skill:"任意", dur:999, zone:"atk", value:0.10, name:"剪心辑梦之影2件套·攻击+10%(常驻)", who:"达妮娅" },
   // ══════ 第 4 批：陆·赫斯 / 爱弥斯 ══════
-  { id:"lh_c1_skl",  chr:"陆·赫斯", chain:1, skill:"任意", dur:999, zone:"skill", type:"普攻", value:1.50, name:"陆·赫斯1链·空中攻击伤害加成提升150%", who:"陆·赫斯" },
+  // v365 B3：C1 原文只给「空中攻击伤害加成提升150%」，原来只写 type:"普攻" → 全部普攻类（a01/空01/a21/r1…）齐吃 +150%（实测各 +82%）。
+  //   收窄到 onlySkills（空01~空06 = 空中攻击各段；空11 = 空中重击若存在）。
+  { id:"lh_c1_skl",  chr:"陆·赫斯", chain:1, skill:"任意", onlySkills:["空01","空02","空03","空04","空05","空06"], dur:999, zone:"skill", type:"普攻", value:1.50, name:"陆·赫斯1链·空中攻击伤害加成提升150%", who:"陆·赫斯" },
   { id:"lh_c2_mult", chr:"陆·赫斯", chain:2, skill:"s1", onlySkills:["r1"], dur:999, zone:"mult", value:0.60, name:"陆·赫斯2链·共鸣解放于永冻中释义倍率+60%", who:"陆·赫斯" },
   { id:"lh_c3_mult", chr:"陆·赫斯", chain:3, skill:"s1", onlySkills:["e11","e21","e31","空11","a21"], dur:999, zone:"mult", value:1.36, name:"陆·赫斯3链·斩杀日冕系/判决大地裂响/日髓阵列倍率+136%", who:"陆·赫斯" },
-  { id:"lh_c4_dmg",  chr:"陆·赫斯", chain:4, skill:"谐1", onlySkills:["谐1"], dur:20, zone:"dmg", value:0.20, name:"陆·赫斯4链·造成谐度破坏后全队伤害+20%(20s)", who:"陆·赫斯", scope:"team" },
+  // v365 B3：原 onlySkills:["谐1"] 把 +20% 只挂在谐度破坏那一次命中上（而谐1 是固定公式伤害、不吃增伤）→ 实际等于没生效，已删 onlySkills。
+  //   残余缺口：触发仍限「陆·赫斯本人造成谐度破坏」（chr 门），原文是「队伍中的角色」——改为 chr:"*" 会撞引擎的链数门（ECHO_CONFIG["*"] 不存在 → 4 链判不通过），已记入 23 号欠账。
+  { id:"lh_c4_dmg",  chr:"陆·赫斯", chain:4, skill:"谐1", dur:20, zone:"dmg", value:0.20, name:"陆·赫斯4链·造成谐度破坏后全队伤害+20%(20s)", who:"陆·赫斯", scope:"team" },
   { id:"lh_c5_skl",  chr:"陆·赫斯", chain:5, skill:"s1", onlySkills:["变1","延1"], dur:999, zone:"skill", value:0.80, name:"陆·赫斯5链·变奏注入黎明以前/延奏致濒死以答伤害加成+80%", who:"陆·赫斯" },
   { id:"lh_c5_mult", chr:"陆·赫斯", chain:5, skill:"s1", onlySkills:["e01"], dur:999, zone:"mult", value:0.50, name:"陆·赫斯5链·共鸣技能流金回潮倍率+50%", who:"陆·赫斯" },
   { id:"lh_c6_vuln", chr:"陆·赫斯", chain:6, skill:"谐1", onlySkills:["e11","e21","e31","a21","空11"], dur:25, zone:"vuln", value:0.30, name:"陆·赫斯6链·造成谐度破坏后目标受斩杀日冕系伤害+30%(25s)", who:"陆·赫斯" },
-  { id:"lh_c6_dmg",  chr:"陆·赫斯", chain:6, skill:"s1", onlySkills:["r1"], dur:999, zone:"dmg", value:1.20, name:"陆·赫斯6链·3层终局之释义使于永冻中释义伤害加成+120%", who:"陆·赫斯" },
+  // v365 B3：原 lh_c6_dmg（zone dmg +120%，按满 3 层常驻）与 机制-修正.js 的「0.40×层」双算（3 层时 r1 倍率 3529.02，原文只该 2336）。
+  //   已删除本条，C6 的「每层 +40%、上限 120%」改由 机制-修正.js 一条动态条目放在**增伤区**（按实际层数、min(3,层)）。
+
   // 爱弥斯
-  { id:"ams_c1_cdm", chr:"爱弥斯", chain:1, skill:"任意", onlySkills:["z01","z02","z11","z12"], dur:999, zone:"cdm", value:3.00, name:"爱弥斯1链·即刻响应下重击·爱弥斯/机兵爆伤+300%", who:"爱弥斯" },
+  // v365 B3：原 ams_c1_cdm（C1 即刻响应下重击暴伤 +300%，chain:1、常驻、不看即刻响应）已删除 ——
+  //   它与 机制-修正.js 里同一条 MODS（z02/z12 + 轴行资源>0）同时在跑 → 双算 +600%，0 链也白拿。
+  //   现在只留 MODS，并补上 chainMin:1 与四个重击技能（z01/z02/z11/z12），见 机制-修正.js。
   { id:"ams_c2_mult",chr:"爱弥斯", chain:2, skill:"任意", onlySkills:["e01","e11"], dur:999, zone:"mult", value:1.00, name:"爱弥斯2链·光翼共奏·登台/降临倍率+100%", who:"爱弥斯" },
   { id:"ams_c3_mult",chr:"爱弥斯", chain:3, skill:"任意", onlySkills:["r31"], dur:999, zone:"mult", value:1.00, name:"爱弥斯3链·星辉破界而来·终结倍率+100%", who:"爱弥斯" },
   { id:"ams_c3_m2",  chr:"爱弥斯", chain:3, skill:"任意", onlySkills:["r21"], dur:999, zone:"mult", value:0.40, name:"爱弥斯3链·星辉破界而来·过载倍率+40%", who:"爱弥斯" },
@@ -349,10 +357,15 @@ window.DATA_BUFFS = [
   { id:"mo_r1_fix",   chr:"mo", skill:"r01", dur:30, zone:"fixAtk", value:200, name:"莫宁谐振场·全队+200固定攻击(30s)", who:"莫宁", scope:"team" },
   // ===== P6：共鸣链 buff（自动解析 + 人工复核，非 mult 类 87 条）=====
   { id:"ch__5_cdm_1", chr:"漂泊者-导电", chain:5, dur:999, needFlag:true, zone:"cdm", value:0.2, name:"漂泊者-导电5链·临界共鸣状态爆伤+20%(勾选满足)", who:"漂泊者-导电" },
-  { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:14, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },
-  { id:"ch__3_elem_3", chr:"琳奈", chain:3, dur:999, needFlag:true, zone:"elem", elemType:"衍射", value:13.75, name:"琳奈3链·预调色25层满层衍射+1375%(勾选满足)", who:"琳奈" },
+  { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:999, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },
+  // v365 B3：C3 的预调色改为**逐层**（原 ch__3_elem_3 是「25 层满层 +1375%」的 needFlag 手动门，且没锁技能，
+  //   1375% 会加到琳奈**所有**衍射技能上；原文只管「加色混合 e11」）→ 该条已删除，改由 DATA_STATES.琳奈 驱动：
+  //   轴行「前置」填 0~25 层 → 每层 55% 只给 e11，e11 打完清零（C199 守）。
   { id:"ch__4_atk_4", chr:"琳奈", chain:4, dur:999, zone:"atk", value:0.2, name:"琳奈4链·攻击+20.0%", who:"琳奈" },
-  { id:"ch__6_vuln_5", chr:"琳奈", chain:6, dur:999, zone:"vuln", value:0.3, name:"琳奈6链·易伤+30.0%", who:"琳奈" },
+  // v365 B3：C6 的「易伤 30%」原文是「每层心之彩使目标受到 a31/a41 的伤害提升 30%，至多 3 层」，
+  //   原 ch__6_vuln_5 是「全技能常驻 +30%」→ 已删除，改由 DATA_STATES.琳奈 逐层驱动（C200 守）。
+  // v365 B3：C2 的「施放延奏技能时，使下一个登场的角色全伤害加深 25%，持续 14 秒」
+  { id:"lin_c2_next", chr:"琳奈", chain:2, skill:"延1", dur:14, zone:"deep", value:0.25, forNext:true, name:"琳奈2链·下一位登场角色全伤害加深25%(14s)", who:"琳奈" },
   // v356 修：zone 必须写 "def"（引擎 switch 只认 def）；"defIgnore" 会静默不生效
   { id:"ch__2_defIgnore_6", chr:"千咲", chain:2, dur:999, zone:"def", value:0.1, name:"千咲2链·破防+10.0%", who:"千咲" },
   // 千咲1链：施加虚无绞痕时，附加 61803 点固定湮灭伤害（不受伤害加成影响，每战1次）
