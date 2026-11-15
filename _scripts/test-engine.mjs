@@ -487,7 +487,9 @@ export async function runAll() {
       return JSON.stringify({ shouRatio: dS1/dS0, linRatio: dL1/dL0,
         buffN: BUFFS.filter(function(x){ return x.forNext; }).length });
     })()`));
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 5;   // v365 B3：+lin_c2_next（C2「下一位 +25%/14s」）→ 5 条
+    // v374 B4：+cy_outro_skilldeep（仇远延1「下一位声骸技能伤害加深50%」）与 ags_outro_deep（奥古斯塔延1「全伤害加深15%」）
+    //           → 5 条变 7 条。这两条都是**原文里明写、原来整条缺失**的队伍增益，不是把近似条数放宽。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 7;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -3601,7 +3603,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var want={ zan_dmg:'衍射', chun_t_elem:'湮灭', lok_c2_elem:'湮灭', jin_t_elem:'衍射',
         lin_var_elem:'衍射', ch__6_elem_26:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
-        ch__2_elem_71:'冷凝', suo_outro_elem:'导电', ch__6_elemdeep_14:'热熔', ch__2_elem_7:'ALL',
+        ch__2_elem_71:'冷凝', suo_outro_elem:'导电', ch__2_elem_27:'热熔', ch__2_elem_7:'ALL',
         ams_c4_elem:'ALL', fei_res:'衍射', lupa_c3_res:'热熔' };
       var bad=[], got={};
       Object.keys(want).forEach(function(id){
@@ -5323,6 +5325,285 @@ export async function runAll() {
       + "｜覆盖 " + o.withCast + "/" + o.n + " = " + (o.withCast / o.n * 100).toFixed(2) + "%";
   } catch (e) { n224 = String(e.message); }
   add("C224", "施放类型批4·19条裁定", c224, n224);
+
+  // ============================================================
+  //  v374 B4：奥古斯塔 / 千咲 / 嘉贝莉娜 / 仇远 / 尤诺 五人的三件套收口
+  // ============================================================
+
+  // C225 嘉贝莉娜【余火】做成真实状态：声骸技能 +8（含队友）/ 上限 40 / 恶魔位格后不再获取 / 退出清零
+  let c225 = false, n225 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('嘉贝莉娜'); ensureChar('赞妮');
+      var cfg = ECHO_CONFIG['嘉贝莉娜'] = ECHO_CONFIG['嘉贝莉娜'] || {};
+      var oc = cfg.chain; cfg.chain = 0;
+      try {
+        // ① 余火：赞妮放 6 次声骸技能（q）→ +8/次，上限 40（嘉贝莉娜要在队伍里才会建状态）
+        var ax1 = [];
+        for (var i = 0; i < 6; i++) ax1.push({ t: 1 + i * 0.5, chr: '赞妮', skill: 'q', mult: null, times: 1, res: 0, note: '' });
+        ax1.push({ t: 4.5, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: 0, note: '' });
+        var r1 = runSimulation(ax1, null);
+        var yu1 = r1.mech && r1.mech['嘉贝莉娜'] ? r1.mech['嘉贝莉娜'].yu : null;
+        // ② 不是声骸技能（普攻）→ 不加
+        var r2 = runSimulation([{ t: 1, chr: '赞妮', skill: 'a01', mult: null, times: 1, res: 0, note: '' },
+                                { t: 2, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: 0, note: '' }], null);
+        var yu2 = r2.mech && r2.mech['嘉贝莉娜'] ? r2.mech['嘉贝莉娜'].yu : null;
+        // ③ 恶魔位格（e11）后不再获取；且 e11 把 emo/ember 置上
+        var ax3 = [{ t: 1, chr: '嘉贝莉娜', skill: 'e11', mult: null, times: 1, res: 0, note: '' },
+                   { t: 2, chr: '赞妮', skill: 'q', mult: null, times: 1, res: 0, note: '' }];
+        var r3 = runSimulation(ax3, null);
+        var m3 = (r3.mech && r3.mech['嘉贝莉娜']) || {};
+        // ④ 退出恶魔位格（> 50 秒）→ 余火清零
+        var ax4 = [{ t: 1, chr: '赞妮', skill: 'q', mult: null, times: 1, res: 0, note: '' },
+                   { t: 1.5, chr: '嘉贝莉娜', skill: 'e11', mult: null, times: 1, res: 0, note: '' },
+                   { t: 60, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: 0, note: '' }];
+        var r4 = runSimulation(ax4, null);
+        var m4 = (r4.mech && r4.mech['嘉贝莉娜']) || {};
+        return JSON.stringify({ yu1: yu1, yu2: yu2, emo: m3.emo, ember: m3.ember, yu3: m3.yu,
+          emoAfter: m4.emo, yuAfter: m4.yu, keys: Object.keys(m3) });
+      } finally { cfg.chain = oc; }
+    })()`));
+    c225 = o.yu1 === 40 && o.yu2 === 0 && o.emo === true && o.ember === 100 && o.yu3 === 0
+      && o.emoAfter === false && o.yuAfter === 0;
+    n225 = "5 次声骸技能 → 余火 " + o.yu1 + "（上限 40）｜普攻 → " + o.yu2
+      + "｜e11 后 恶魔位格 " + o.emo + " / 净炼火 " + o.ember + " / 余火不再获取 " + o.yu3
+      + "｜50 秒后 恶魔位格 " + o.emoAfter + " / 余火清零 " + o.yuAfter;
+  } catch (e) { n225 = String(e.message); }
+  add("C225", "嘉贝莉娜余火状态", c225, n225);
+
+  // C226 嘉贝莉娜 C1/C6 按余火逐点（不是手动门）+ 恶魔位格基础 1.5%/点 + C2 内燃烧 20%→90%
+  let c226 = false, n226 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('嘉贝莉娜');
+      var cfg = ECHO_CONFIG['嘉贝莉娜'] = ECHO_CONFIG['嘉贝莉娜'] || {};
+      var oc = cfg.chain;
+      try {
+        function ratio(chain, yu, skill, second){
+          cfg.chain = chain;
+          var ax = [];
+          if (yu > 0) ax.push({ t: 0.5, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: yu, pre: yu, note: '' });
+          ax.push({ t: 1, chr: '嘉贝莉娜', skill: 'e11', mult: null, times: 1, res: 0, note: '' });
+          ax.push({ t: 1.5, chr: '嘉贝莉娜', skill: skill, mult: null, times: 1, res: 0, note: '' });
+          var r = runSimulation(ax, null);
+          return r.hits[r.hits.length - 1].dmg;
+        }
+        // 0 层 vs 40 层（同一技能 a23：恶魔位格强化普攻，吃基础 1.5%/点）
+        var d0 = ratio(0, 0, 'a23'), d40 = ratio(0, 40, 'a23');
+        // C1：z11 吃 cdm（期望暴击率模式 → cdm 会改变期望伤害）
+        var c1a = ratio(1, 0, 'z11'), c1b = ratio(1, 40, 'z11');
+        var c0a = ratio(0, 40, 'z11');
+        // C6：热熔加深（elemdeep）
+        var c6a = ratio(6, 0, 'z11'), c6b = ratio(6, 40, 'z11');
+        // C2 内燃烧：变1（变奏）触发；2 链 90% vs 0 链 20%
+        cfg.chain = 0;
+        var i0 = runSimulation([{ t: 1, chr: '嘉贝莉娜', skill: '变1', mult: null, times: 1, res: 0, note: '' },
+                                { t: 1.2, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: 0, note: '' }], null);
+        cfg.chain = 2;
+        var i2 = runSimulation([{ t: 1, chr: '嘉贝莉娜', skill: '变1', mult: null, times: 1, res: 0, note: '' },
+                                { t: 1.2, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: 0, note: '' }], null);
+        var nr0 = i0.hits.filter(function(h){ return (h.buffIds||[]).indexOf('gbl_nrs_atk') >= 0; })[0];
+        var b0 = (i0.buffs||[]).filter(function(b){ return b.id === 'gbl_nrs_atk'; })[0];
+        var b2 = (i2.buffs||[]).filter(function(b){ return b.id === 'gbl_nrs_atk'; })[0];
+        function dynOf(chain, yu){
+          cfg.chain = chain;
+          var r3 = runSimulation([
+            { t: 0.5, chr: '嘉贝莉娜', skill: 'a01', mult: null, times: 1, res: yu, pre: yu, note: '' },
+            { t: 1, chr: '嘉贝莉娜', skill: 'e11', mult: null, times: 1, res: 0, note: '' }], null);
+          var c1 = (r3.buffs||[]).filter(function(b){ return b.id === 'gbl_c1_cdm_dyn'; })[0];
+          var c6 = (r3.buffs||[]).filter(function(b){ return b.id === 'gbl_c6_deep_dyn'; })[0];
+          return { c1: c1 ? c1.value : null, c6: c6 ? c6.value : null };
+        }
+        var d1 = dynOf(1, 40), d6 = dynOf(6, 40), d0c = dynOf(0, 40), d1half = dynOf(1, 20);
+        return JSON.stringify({ d0: d0, d40: d40, c1a: c1a, c1b: c1b, c0a: c0a, c6a: c6a, c6b: c6b,
+          nrsOn: nr0 ? true : false,
+          nrsVal0: b0 ? b0.value : null, nrsVal2: b2 ? b2.value : null,
+          d1: d1, d6: d6, d0c: d0c, d1half: d1half,
+          staticNeed: (window.DATA_BUFFS||[]).filter(function(x){ return x.chr === '嘉贝莉娜' && x.needFlag; }).length,
+          staticIds: (window.DATA_BUFFS||[]).filter(function(x){ return x.chr === '嘉贝莉娜'; }).map(function(x){ return x.id; }) });
+      } finally { cfg.chain = oc; }
+    })()`));
+    // 基础 1.5%/点 ×40 = +60%（vuln）：d40/d0 应 ≈ 1.6（另有其它乘区稀释 → 区间判据）
+    const baseOK = o.d40 / o.d0 > 1.35 && o.d40 / o.d0 < 1.75;
+    c226 = baseOK && o.c1b > o.c1a
+      && Math.abs(o.d1.c1 - 0.80) < 1e-9 && Math.abs(o.d1half.c1 - 0.40) < 1e-9
+      && Math.abs(o.d6.c6 - 0.35) < 1e-9 && o.d0c.c1 === null && o.d0c.c6 === null && o.d1.c6 === null
+      && o.c6b > o.c6a && Math.abs(o.nrsVal0 - 0.20) < 1e-9 && Math.abs(o.nrsVal2 - 0.90) < 1e-9
+      && o.staticNeed === 0 && o.staticIds.indexOf('gbl_c1_cdm') < 0 && o.staticIds.indexOf('gbl_c6_deep') < 0
+      && o.staticIds.indexOf('ch__6_elemdeep_14') < 0;
+    n226 = "恶魔位格基础加深 ×" + (o.d40 / o.d0).toFixed(3) + "（0层→40层）｜C1 爆伤 buff 20层 " + o.d1half.c1
+      + " / 40层 " + o.d1.c1 + " / 0链 " + o.d0c.c1 + "｜C6 加深 buff 40层 " + o.d6.c6 + " / 1链 " + o.d1.c6
+      + " / 0链 " + o.d0c.c6 + "｜内燃烧 攻击 " + o.nrsVal0 + " → " + o.nrsVal2
+      + "（命中行带上 " + o.nrsOn + "）｜嘉贝莉娜静态 needFlag " + o.staticNeed + " 条、旧 3 条已删 "
+      + (o.staticIds.indexOf('gbl_c1_cdm') < 0 && o.staticIds.indexOf('gbl_c6_deep') < 0 && o.staticIds.indexOf('ch__6_elemdeep_14') < 0);
+  } catch (e) { n226 = String(e.message); }
+  add("C226", "嘉贝莉娜余火逐点/C2内燃烧", c226, n226);
+
+  // C227 千咲：虚湮效应 ICD（0 链 2 秒 / 4 链 1 秒）、30 秒窗口、每层 2% 无视防御（defPerStack）
+  let c227 = false, n227 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('千咲'); ensureChar('赞妮');
+      var cfg = ECHO_CONFIG['千咲'] = ECHO_CONFIG['千咲'] || {};
+      var oc = cfg.chain;
+      try {
+        function run(chain, rows){
+          cfg.chain = chain;
+          var ax = rows.map(function(r){ return { t: r[0], chr: r[1], skill: r[2], mult: null, times: 1, res: 0, note: '' }; });
+          var r2 = runSimulation(ax, null);
+          return { stacks: (r2.targetState['虚湮效应'] || { stacks: 0 }).stacks,
+                   dmg: r2.hits.map(function(h){ return h.dmg; }) };
+        }
+        // 0 链：2 秒 ICD —— 2.0 / 2.4 / 4.1 三次队友命中 → 只有 2.0 与 4.1 各加 1 层
+        var a = run(0, [[1,'千咲','e01'], [2.0,'赞妮','a01'], [2.4,'赞妮','a01'], [4.1,'赞妮','a01']]);
+        // 4 链：1 秒 ICD —— 同样三次 → 2.0 / 4.1 加，2.4 仍在 1 秒内不加；把第三次挪到 3.1 就能加
+        var b = run(4, [[1,'千咲','e01'], [2.0,'赞妮','a01'], [2.4,'赞妮','a01'], [3.1,'赞妮','a01']]);
+        // 30 秒窗口：千咲 t=1 命中后，队友 t=40 命中 → 不再加
+        var c = run(0, [[1,'千咲','e01'], [40,'赞妮','a01']]);
+        // 每层 2% 无视防御：有 1 层 vs 无层（先不挂绞痕）同技能的伤害
+        var d1 = run(0, [[1,'千咲','e01'], [1.5,'千咲','a01']]);
+        var d0 = run(0, [[1,'千咲','a01']]);
+        var cfgq = (window.DATA_EFFECT_MECH||{}).x;
+        return JSON.stringify({ a: a.stacks, b: b.stacks, c: c.stacks,
+          d1: d1.dmg[d1.dmg.length - 1], d0: d0.dmg[d0.dmg.length - 1],
+          defPerStack: (typeof EFFECT_MECH !== 'undefined' && EFFECT_MECH['虚湮效应'] ? EFFECT_MECH['虚湮效应'].defPerStack : null),
+          maxStacks: (typeof EFFECT_MECH !== 'undefined' && EFFECT_MECH['虚湮效应'] ? EFFECT_MECH['虚湮效应'].maxStacks : null) });
+      } finally { cfg.chain = oc; }
+    })()`));
+    c227 = o.a === 2 && o.b === 3 && o.c === 0 && o.defPerStack === 0.02 && o.d1 > o.d0;
+    n227 = "0链 2s ICD → " + o.a + " 层（3 次机会只加 2）｜4链 1s ICD → " + o.b + " 层（3 次全吃到）"
+      + "｜30s 窗口外 → " + o.c + " 层｜每层无视防御 " + o.defPerStack + " → 同技能 " + o.d1.toFixed(1) + " > " + o.d0.toFixed(1);
+  } catch (e) { n227 = String(e.message); }
+  add("C227", "千咲虚湮效应（ICD/窗口/每层）", c227, n227);
+
+  // C228 仇远：挑灯问剑累积 → 竹照（400 点）给队伍声骸技能加成 +30%/30s；C4 不再需要手动勾
+  let c228 = false, n228 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('仇远'); ensureChar('赞妮');
+      var cfg = ECHO_CONFIG['仇远'] = ECHO_CONFIG['仇远'] || {};
+      var oc = cfg.chain;
+      try {
+        cfg.chain = 0;
+        function run(rows){
+          var ax = rows.map(function(r){ return { t: r[0], chr: '仇远', skill: r[1], mult: null, times: 1, res: 0, note: '' }; });
+          var r2 = runSimulation(ax, null);
+          return { mech: (r2.mech && r2.mech['仇远']) || {}, buffs: (r2.buffs||[]) };
+        }
+        // 答剑四段 a11~a14 → 400 点 → 竹照
+        var A = run([[1,'a11'],[1.4,'a12'],[1.8,'a13'],[2.2,'a14']]);
+        // 只打两段 → 200 点 → 没有竹照
+        var B = run([[1,'a11'],[1.4,'a12']]);
+        // 三段 → 300 点：**仍未到 400 门槛**（这一档专门守「门槛不许被写成 300」）
+        var B3 = run([[1,'a11'],[1.4,'a12'],[1.8,'a13']]);
+        // 变奏 +400 → 直接竹照
+        var C = run([[1,'z31']]);
+        // 挑灯问剑满 600 → 淋漓醉墨（再用 a11 两段补到 600）
+        var D = run([[1,'a11'],[1.4,'a12'],[1.8,'a13'],[2.2,'a14'],[2.6,'a11'],[3.0,'a12']]);
+        var zz = C.buffs.filter(function(b){ return b.id === 'cy_zhuzhao_skill'; })[0] || null;
+        var c4 = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ch__4_atk_11'; })[0] || {};
+        return JSON.stringify({ A: A.mech.tiandeng, Azz: !!A.mech.zhuzhao, B: B.mech.tiandeng, Bzz: !!B.mech.zhuzhao,
+          B3: B3.mech.tiandeng, B3zz: !!B3.mech.zhuzhao,
+          C: C.mech.tiandeng, Czz: !!C.mech.zhuzhao, zzVal: zz ? zz.value : null, zzType: zz ? zz.type : null,
+          zzTeam: zz ? !!zz.team : null, D: D.mech.tiandeng, Dlzzy: !!D.mech.lzzy,
+          c4need: !!c4.needFlag, c4val: c4.value });
+      } finally { cfg.chain = oc; }
+    })()`));
+    c228 = o.A === 400 && o.Azz && o.B === 200 && !o.Bzz && o.B3 === 300 && !o.B3zz && o.C === 400 && o.Czz
+      && Math.abs(o.zzVal - 0.30) < 1e-9 && o.zzType === '声骸技能' && o.zzTeam
+      && o.c4need === false && Math.abs(o.c4val - 0.20) < 1e-9;
+    n228 = "四段答剑 → 挑灯问剑 " + o.A + "、竹照 " + o.Azz + "｜两段 → " + o.B + "、竹照 " + o.Bzz
+      + "｜三段 → " + o.B3 + "、竹照 " + o.B3zz + "（未到 400 门槛）"
+      + "｜变奏 +400 → " + o.C + "、竹照 " + o.Czz + "（" + o.zzType + " +" + o.zzVal + "，队伍 " + o.zzTeam + "）"
+      + "｜六段 → " + o.D + "、淋漓醉墨 " + o.Dlzzy + "｜C4 needFlag " + o.c4need + "（攻击 " + o.c4val + "）";
+  } catch (e) { n228 = String(e.message); }
+  add("C228", "仇远挑灯问剑/竹照", c228, n228);
+
+  // C229 奥古斯塔：【怒霆】改成「z21/z31 各追加 2 段 100%」而不是所有重击 +100%；以众愿为冕 导电 15/30/60
+  let c229 = false, n229 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('奥古斯塔');
+      var cfg = ECHO_CONFIG['奥古斯塔'] = ECHO_CONFIG['奥古斯塔'] || {};
+      var oc = cfg.chain;
+      try {
+        function rowsAt(chain){
+          cfg.chain = chain;
+          var r = runSimulation([{ t: 1, chr: '奥古斯塔', skill: 'z21', mult: null, times: 1, res: 0, note: '' },
+                                 { t: 2, chr: '奥古斯塔', skill: 'z01', mult: null, times: 1, res: 0, note: '' },
+                                 { t: 3, chr: '奥古斯塔', skill: 'r1', mult: null, times: 1, res: 0, note: '' }], null);
+          return r.hits.map(function(h){ return [h.sid, Math.round(h.dmg*1000)/1000, h.detail && h.detail.mult, (h.detail && h.detail.times) || 1]; });
+        }
+        var c0 = rowsAt(0), c6 = rowsAt(6);
+        var crown = (window.DATA_BUFFS||[]).filter(function(x){ return x.id && x.id.indexOf('ags_crown_elem')>=0 || x.id==='ags_c1_crownElem' || x.id==='ags_c6_crownElem'; })
+          .map(function(x){ return [x.id, x.chain, x.zone, x.elemType, x.value]; });
+        var old = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ags_c6_lei'; }).length;
+        var outro = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ags_outro_deep'; })[0] || null;
+        return JSON.stringify({ c0: c0, c6: c6, crown: crown, old: old, outro: outro ? [outro.value, outro.zone, !!outro.forNext, outro.dur] : null });
+      } finally { cfg.chain = oc; }
+    })()`));
+    const z21c0 = o.c0.filter(h => h[0] === 'z21').length, z21c6 = o.c6.filter(h => h[0] === 'z21').length;
+    const z01c6 = o.c6.filter(h => h[0] === 'z01').length, r1c6 = o.c6.filter(h => h[0] === 'r1').length;
+    // 追加的【怒霆】= 多出 1 行（times=2，倍率 100）→ 合计 2 段 100%
+    const nT = o.c6.filter(h => h[0] === 'z21' && Math.abs(h[2] - 100) < 1e-9 && Number(h[3]) === 2).length;
+    const crownSum = o.crown.reduce((a, c) => a + c[4], 0);   // 0链=0.15；1链 +0.15；6链再 +0.30
+    c229 = z21c0 === 1 && z21c6 === 2 && nT === 1 && z01c6 === 1 && r1c6 === 1 && o.old === 0
+      && Math.abs(crownSum - 0.60) < 1e-9 && o.outro && Math.abs(o.outro[0] - 0.15) < 1e-9 && o.outro[2] === true;
+    n229 = "z21 行数 0链 " + z21c0 + " → 6链 " + z21c6 + "（多出 " + nT + " 行 times=2 倍率 100 = 怒霆 2 段）｜z01/r1 未被加行 "
+      + z01c6 + "/" + r1c6 + "｜旧 ags_c6_lei 残留 " + o.old + "｜以众愿为冕 导电合计 " + crownSum.toFixed(2)
+      + "（0/1/6 链逐级 +0.15/+0.15/+0.30）｜延奏全伤加深 " + (o.outro ? o.outro[0] : '缺') + "/" + (o.outro ? o.outro[3] : '') + "s forNext";
+  } catch (e) { n229 = String(e.message); }
+  add("C229", "奥古斯塔C6怒霆/以众愿为冕", c229, n229);
+
+  // C230 尤诺 C3 覆盖「越限的弦引 / 月弓普攻·闪避反击（含强化版）」；五人声明接线体检
+  let c230 = false, n230 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ch__3_deep_16'; })[0] || {};
+      var need = ['a11','a12','a13','a21','a22','a23','s11','s21','r31','e3'];
+      var miss = need.filter(function(c){ return (b.onlySkills||[]).indexOf(c) < 0; });
+      var names = ['千咲','嘉贝莉娜','仇远','奥古斯塔'];
+      var bad = [], ok = 0, nres = 0, nrules = 0;
+      var live = ((window.DATA_STATES||{})._meta||{}).live || [];
+      names.forEach(function(n){
+        var flag = FEATURES.legacyRoleBranches[n];
+        var decl = (window.DATA_STATES||{})[n];
+        if (flag !== false) bad.push(n + ':legacy=' + flag);
+        if (!decl) { bad.push(n + ':无声明'); return; }
+        if (live.indexOf(n) < 0) bad.push(n + ':未登记 live');
+        (decl.rules || []).forEach(function(r, i){ if (!r.why) bad.push(n + ':第' + (i+1) + '条无 why'); });
+        ok++; nres += Object.keys(decl.res || {}).length; nrules += (decl.rules || []).length;
+      });
+      return JSON.stringify({ miss: miss, only: (b.onlySkills||[]).length, bad: bad, ok: ok, nres: nres, nrules: nrules });
+    })()`));
+    c230 = o.miss.length === 0 && o.only === 10 && o.ok === 4 && o.bad.length === 0;
+    n230 = "尤诺 C3 未覆盖技能 " + (o.miss.join(",") || 0) + "（共 " + o.only + " 条）｜四人声明 " + o.ok + "/4 ｜资源 "
+      + o.nres + " / 规则 " + o.nrules + " ｜问题 " + (o.bad.slice(0,4).join('，') || "无");
+  } catch (e) { n230 = String(e.message); }
+  add("C230", "尤诺C3覆盖/五人声明体检", c230, n230);
+
+  // C231 技能类型词表归一：data 里的 type:"声骸技能" 必须能对上 sdTypes 的「声骸」
+  //   （v374 B4 发现的静默失效：此前 5 条里 3 条（弗洛洛 C3 +80% / 仇远 C2 +30% / 仇远延奏 +50%）全是死过滤）
+  let c231 = false, n231 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('弗洛洛'); ensureChar('仇远');
+      var fb = DATA_BUFFS.filter(function(b){return b.id==='ch__3_skilldeep_23';})[0];
+      var cy = DATA_BUFFS.filter(function(b){return b.id==='ch__2_skilldeep_10';})[0];
+      function hit(chr,sid,buffs){ return Engine.Damage.hit(chr,sid,buffs,1000,null,1,0).dmgVal; }
+      var f31 = hit('弗洛洛','a31',[fb]) / hit('弗洛洛','a31',[]);
+      var f11 = hit('弗洛洛','a11',[fb]) / hit('弗洛洛','a11',[]);
+      var cyR1 = hit('仇远','r1',[cy]) / hit('仇远','r1',[]);
+      var cyA01 = hit('仇远','a01',[cy]) / hit('仇远','a01',[]);
+      var n = DATA_BUFFS.filter(function(b){ return b.type && /声骸技能/.test(b.type); }).length;
+      return JSON.stringify({ f31:f31, f11:f11, cyR1:cyR1, cyA01:cyA01, n:n });
+    })()`));
+    c231 = Math.abs(o.f31 - 1.8) < 1e-6 && Math.abs(o.f11 - 1) < 1e-9
+      && Math.abs(o.cyR1 - 1.3) < 1e-6 && Math.abs(o.cyA01 - 1) < 1e-9 && o.n === 3;
+    n231 = "弗洛洛 C3 声骸技能 a31 ×" + o.f31.toFixed(3) + "（非声骸 a11 ×" + o.f11.toFixed(3) + "）｜仇远 C2 r1 ×"
+      + o.cyR1.toFixed(3) + "（非声骸 a01 ×" + o.cyA01.toFixed(3) + "）｜type 写「声骸技能」的条目 " + o.n + " 条全部生效";
+  } catch (e) { n231 = String(e.message); }
+  add("C231", "技能类型归一（声骸技能→声骸）", c231, n231);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

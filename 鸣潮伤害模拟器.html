@@ -3253,6 +3253,10 @@
       "陆·赫斯": false,   // v365 B3：luState（终局之释义/黄金裁量/日髓能流）→ DATA_STATES + MODS
       "莫宁": false,   // v365 B3：mo（静质量能/相对动能/广域观测/挡下）→ DATA_STATES.莫宁
       "琳奈": false,   // v365 B3：预调色逐层（C3）+ 心之彩层数（C6）→ DATA_STATES.琳奈（她无引擎分支）
+      "千咲": false,   // v374 B4：qxState（虚无绞痕窗口 + 虚湮效应 ICD）→ DATA_STATES.千咲（anyChr 跨角色规则）
+      "嘉贝莉娜": false,   // v374 B4：余火/恶魔位格/内燃烧 → DATA_STATES.嘉贝莉娜（她无引擎分支，翻转零风险）
+      "仇远": false,   // v374 B4：挑灯问剑 → 竹照窗口 → DATA_STATES.仇远（他无引擎分支）
+      "奥古斯塔": false,   // v374 B4：C6【怒霆】追加 2 段 → DATA_STATES.奥古斯塔（他无引擎分支）
     }, FEATURES.legacyRoleBranches || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
@@ -3293,7 +3297,13 @@
         if (!f) {
           f = new Function("env",
             "var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,flag=env.flag,t=env.t,duet=env.duet,min=Math.min,max=Math.max,"
-            + "segs=env.segs,mode=env.mode,resCol=env.resCol;"
+            + "segs=env.segs,mode=env.mode,resCol=env.resCol,"
+            // v374 B4：本次命中的施放信息（通用，不认识角色名）——
+            //   auto   : 是否自动派生命中（周期性召唤/后台协同 = 非「角色直接造成的伤害」）
+            //   stype  : 技能伤害类型（sd.type，如 "声骸" / "重击"）
+            //   cast   : 施放类型数组（sd.castTypes||[]，如 ["共鸣技能","声骸"]）
+            //   code   : 技能 code（与 when.skill 同源，便于声明里做等价比较）
+            + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'';"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3319,9 +3329,19 @@
         //   segs   = 本次技能的段数（sd.hits.length，没有就是 1）——「每段 +N」类资源获取要用
         //   mode   = 当前角色的【共鸣模态】（modeOfChr；没有模态的角色是默认值）
         //   resCol = 轴行「资源」列的值（Engine.Damage.hit 的 resLayers 同源）
-        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0 };
+        // v374 B4：再新增 4 个（auto/stype/cast/code）—— 见 _fn 上面那段注释
+        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "" };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
+      }
+      // 本次命中的施放信息（pre / post / postAny 共用；表达式里的 auto/stype/cast/code 都从这里来）
+      function _evInfo(sd, ev2) {
+        return {
+          auto: !!(ev2 && ev2.auto),
+          stype: String((sd && sd.type) || ""),
+          cast: (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes.slice() : [],
+          code: String((sd && (sd.code || sd.id)) || (ev2 && ev2.skill) || ""),
+        };
       }
       function _segsOf(sd) { return (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1; }
       // 写「生效 buff 表」（= 旧内联的 buffMap.set）。pre / post 共用。
@@ -3347,6 +3367,7 @@
             who: bf.who || st.cn,
           };
           if (bf.elemType) o.elemType = bf.elemType;
+          if (bf.type) o.type = bf.type;        // v374：zone:"skill"/"skilldeep" 的技能类型过滤（如 "声骸技能"）
           if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
           if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
           if (bf.scope) o.scope = bf.scope;
@@ -3431,7 +3452,7 @@
         return (rule.add || rule.use) ? "before" : "pre";
       }
       // 状态推进：take → gain → set → clear → target（顺序固定，写声明时按这个顺序想）
-      function _steps(st, rule, env, t, targetState) {
+      function _steps(st, rule, env, t, targetState, hooks) {
         let removed = 0;
         if (rule.take) {
           for (const rid in rule.take) {
@@ -3451,6 +3472,24 @@
         }
         if (rule.target && targetState) {
           const name = rule.target.name;
+          // v374 B4：target.effect —— 走引擎的异常效应叠加口径（EFFECT_MECH 上限 / 千咲在队 +3 /
+          //   zone:"effCap" 的额外层数 / 满层引爆 / 首次挂上的 nextTick），等价于旧代码直接调 stackAdd()。
+          //   写法：target:{ name:"虚湮效应", add:"1", effect:true }。hooks.teff 由调用方传
+          //   { hasQX, cap }（= runSimulation 里的 teamHasQX / _effCap）。
+          if (rule.target.effect) {
+            const add = Number(_num(rule.target.add == null ? 1 : rule.target.add, env)) || 0;
+            const teff = (hooks && hooks.teff) || null;
+            if (typeof stackAdd === "function") {
+              stackAdd(targetState, name, add, t || 0,
+                teff ? !!teff.hasQX : false, teff ? teff.cap : null);
+            } else {
+              const cur = (targetState[name] && targetState[name].stacks) || 0;
+              targetState[name] = { stacks: cur + add, until: t + 15 };
+            }
+            // 与旧内联一致：记进 appliedEffects（buffs 的 onEffect 门槛要用）
+            if (hooks && hooks.applied && hooks.applied.add) hooks.applied.add(name);
+            return removed;
+          }
           const cur = (targetState[name] && targetState[name].stacks) || 0;
           const add = Number(_num(rule.target.add == null ? 0 : rule.target.add, env)) || 0;
           const max = rule.target.max == null ? Infinity : (Number(_num(rule.target.max, env)) || 0);
@@ -3465,10 +3504,10 @@
         const st = map.get(cn);
         if (!st) return null;
         const snap = Object.assign({}, st.res);
-        const env = _env(st.res, targetState, t, {
+        const env = _env(st.res, targetState, t, Object.assign({
           chain: st.chain, duet: (hooks && hooks.duet) || null,
           segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
-        });
+        }, _evInfo(sd, ev2)));
         // token 上额外带三个「本次命中」的结论（B3 · v365）：
         //   blocked/blockWhy —— 本条命中被判为不可施放（旧代码 mo 的「未满挡下」），引擎据此把伤害置 0
         //   field            —— 跨系统窗口（如偏谐值槽的累积效率窗口），引擎按 key 写回对应系统
@@ -3477,6 +3516,7 @@
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
           if (rule.on !== "hit" || _phaseOf(rule) !== "pre") continue;
+          if (rule.anyChr) continue;     // v374 B4：跨角色规则只在 preAny 里跑（避免双算）
           if (!_match(rule, st, sd, ev2)) continue;
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
@@ -3494,9 +3534,44 @@
             for (const fk in rule.field) token.field[fk] = Number(_num(rule.field[fk], env));
           }
           _writeBuffs(rule, env, hooks, t, st);
-          _steps(st, rule, env, t, targetState);
+          _steps(st, rule, env, t, targetState, hooks);
         }
         return token;
+      }
+      // v374 B4：跨角色的「命中前」规则（rule.anyChr:true + phase:"pre"）—— 队友的事件也要推进我的状态。
+      //   与 pre() 的分工：pre() 只跑「本角色自己」的 pre 规则（并且返回 token 给命中内用）；
+      //   这里对**所有**已声明角色逐个跑它们的 anyChr pre 规则，不返回 token（block/field 是单角色语义，这里不用）。
+      //   调用点：runSimulation 阶段 2/3 紧跟 Mech.pre 之后（必须在命中计算之前，否则同一击读不到新状态）。
+      function preAny(map, ev2, sd, t, targetState, hooks) {
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          const snap = Object.assign({}, st.res);
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (!rule.anyChr) continue;
+            if (rule.on !== "hit" || _phaseOf(rule) !== "pre") continue;
+            if (!_match(rule, st, sd, ev2)) continue;
+            const env = _env(snap, targetState, t, Object.assign({
+              chain: st.chain, duet: (hooks && hooks.duet) || null,
+              segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+            }, _evInfo(sd, ev2)));
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            if (rule.icd) {
+              const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+              const last = (st.last[i] == null) ? -1e9 : st.last[i];
+              if ((t - last) < _icd) continue;
+              st.last[i] = t;
+            }
+            _writeBuffs(rule, env, hooks, t, st);
+            _steps(st, rule, env, t, targetState, hooks);
+          }
+        }
       }
       // 轴行「前置/满足」
       function manual(map, ev2, t, preVal, flag) {
@@ -3579,23 +3654,21 @@
         }
         return true;
       }
-      // 事件命中后：target / take / append / emit / log / buff
-      //   hooks（可选）：{ buffMap, duet, next } —— buff 写生效 buff 表（= 旧内联的 buffMap.set），
-      //   forNext:true 由调用方给的 next（下一位登场角色）解析，与静态 BUFFS 的 forNext 同义
-      function post(map, ev2, sd, t, targetState, nowActive, hooks) {
-        const st = map.get(chrCN(ev2.chr));
-        if (!st) return null;
+      // 事件命中后：target / take / append / emit / log / buff（单个角色的状态）
+      //   onlyAnyChr: false = 只跑「本角色的普通规则」；true = 只跑 rule.anyChr 的跨角色规则（v374）
+      function _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, onlyAnyChr) {
         const rules = st.def.rules || [];
         const appends = [];
         let mainLog = null;
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
           if (rule.on !== "hit" || _phaseOf(rule) !== "after") continue;
+          if (!!rule.anyChr !== !!onlyAnyChr) continue;
           if (!_match(rule, st, sd, ev2)) continue;
-          const env = _env(st.res, targetState, t, {
+          const env = _env(st.res, targetState, t, Object.assign({
             chain: st.chain, duet: (hooks && hooks.duet) || null,
             segs: _segsOf(sd), mode: _modeOf(st),
-          });
+          }, _evInfo(sd, ev2)));
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
             const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -3604,8 +3677,10 @@
             if (g.eq != null && v !== g.eq) continue;
           }
           if (rule.icd) {
+            // v374：icd 允许写表达式（千咲「4 链 1 秒 / 基础 2 秒」那种随链变化的间隔）
+            const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
             const last = (st.last[i] == null) ? -1e9 : st.last[i];
-            if ((t - last) < rule.icd) continue;
+            if ((t - last) < _icd) continue;
             st.last[i] = t;
           }
           // 主命中的账本字段（写在「本条事件的主命中」上；必须在 append 之前，索引才对）
@@ -3614,7 +3689,7 @@
             for (const k in (rule.mainLog.fields || {})) mf[k] = _num(rule.mainLog.fields[k], env);
             mainLog = { key: rule.mainLog.key, value: mf };
           }
-          const removed = _steps(st, rule, env, t, targetState);
+          const removed = _steps(st, rule, env, t, targetState, hooks);
           // 生效 buff（= 旧内联的 buffMap.set）；bf.from 拷贝静态 BUFFS 的定义
           _writeBuffs(rule, env, hooks, t, st);
           if (rule.append) {
@@ -3646,6 +3721,29 @@
         }
         return (appends.length || mainLog) ? { appends: appends, mainLog: mainLog } : null;
       }
+      // 事件命中后：本角色的普通规则
+      //   hooks（可选）：{ buffMap, duet, next, teff } —— buff 写生效 buff 表（= 旧内联的 buffMap.set），
+      //   forNext:true 由调用方给的 next（下一位登场角色）解析，与静态 BUFFS 的 forNext 同义
+      function post(map, ev2, sd, t, targetState, nowActive, hooks) {
+        const st = map.get(chrCN(ev2.chr));
+        if (!st) return null;
+        return _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, false);
+      }
+      // v374 B4：跨角色规则（rule.anyChr:true）—— 对**任何角色**的命中都跑（含本角色自己）。
+      //   千咲「拥有虚无绞痕的目标受到角色直接造成的伤害时附加虚湮效应」、
+      //   嘉贝莉娜「附近队伍中所有角色施放声骸技能时回复余火」这类「队友事件驱动我的资源」用它。
+      //   与 post 互补：任一规则只会被其中一边执行（靠 anyChr 开关二选一），不会双算。
+      function postAny(map, ev2, sd, t, targetState, nowActive, hooks) {
+        let out = null;
+        for (const st of map.values()) {
+          const r = _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, true);
+          if (!r) continue;
+          out = out || { appends: [], mainLog: null };
+          if (r.appends && r.appends.length) out.appends = out.appends.concat(r.appends);
+          if (r.mainLog && !out.mainLog) out.mainLog = r.mainLog;
+        }
+        return out;
+      }
       // 处决/震谐/集谐结算后
       //   v365 B3：补 if / gate 支持（与 pre/post 同语义）——爱弥斯「震谐轨迹过期归零」要用 if 判时间窗，
       //   不判的话这条规则会在每次响应时都无条件清零（B3 踩过：轨迹永远只剩 +10）
@@ -3664,7 +3762,7 @@
               if (g.max != null && !(v <= g.max)) continue;
               if (g.eq != null && v !== g.eq) continue;
             }
-            _steps(st, rule, env, t, targetState);
+            _steps(st, rule, env, t, targetState, null);
           }
         }
       }
@@ -3688,7 +3786,7 @@
         return bad;
       }
       return {
-        initTeam: initTeam, pre: pre, post: post, harm: harm, manual: manual,
+        initTeam: initTeam, pre: pre, preAny: preAny, post: post, harm: harm, manual: manual, postAny: postAny,
         hitAdds: hitAdds, modSets: modSets, audit: audit,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
       };
@@ -3740,6 +3838,11 @@
       const skillTypeByType = {}, skillBoostMult = {};
       const elemAcc = { effectdeep: {}, effect: {} };   // 按效应名累计的加深/加成
       let sdTypes = sd.types || [sd.type];          // 技能类型（提前：multType 等需要）
+      // v374 B4：技能类型词表归一 —— data 里写「声骸技能」的条目必须能对上 sdTypes 的「声骸」。
+      //   （与第 2998 行武器 reso 的 k 归一同一口径；此前 BUFFS/DATA_MODS 里 type:"声骸技能" 的条目
+      //    全部是**静默失效的死过滤**：弗洛洛 C3 skilldeep+80%、仇远 C2 skilldeep+30% 都从没生效过。）
+      const typeOf = function (t) { return t === "声骸技能" ? "声骸" : t; };
+      const typeHit = function (t) { return !t || sdTypes.indexOf(typeOf(t)) >= 0; };
       let castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : sdTypes;   // 施放类型（如赞妮重斩=普攻施放/重击伤害）
       // 达妮娅：幻灭普攻消耗虚质粒子后，伤害视为共鸣解放（施放类型仍为普攻）
       const _daniaVpor = (opts && opts.daniaVpor) || resLayers || 0;
@@ -3801,7 +3904,7 @@
           case "dmg": dmg += b.value; break;
           case "elem": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elem += b.value; break;
           case "skill": {
-            const _st = b.skillTypes || (b.type ? [b.type] : null);
+            const _st = b.skillTypes ? b.skillTypes.map(typeOf) : (b.type ? [typeOf(b.type)] : null);
             if (_st && !_st.some(function (t) { return sdTypes.indexOf(t) >= 0; })) break;
             skillType += b.value;
             // 按类型留账（供 skillBoostMult 把「该类型的增伤」整体放大；无乘区声明时不影响任何数字）
@@ -3820,7 +3923,7 @@
           case "def": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; defIgn += b.value; break;
           case "fixAtk": fixAtkBuff += b.value; break;          // 全队固定攻击（如洛可可解放）
           case "skilldeep": {
-            const _sdT = b.skillTypes || (b.type ? [b.type] : null);
+            const _sdT = b.skillTypes ? b.skillTypes.map(typeOf) : (b.type ? [typeOf(b.type)] : null);
             if (_sdT && !_sdT.some(function (t) { return sdTypes.indexOf(t) >= 0; })) break;
             skilldeep += b.value; break;
           }
@@ -3835,7 +3938,7 @@
             break;
           case "multAdd": multAdd += b.value; break;   // 加性倍率提升（百分点），如"共鸣解放倍率+1200%"
           case "skillBoostMult":                       // v364 B2：「<type> 增伤」这一桶整体 ×(1+value)
-            if (b.type) skillBoostMult[b.type] = (skillBoostMult[b.type] || 0) + b.value;
+            if (b.type) skillBoostMult[typeOf(b.type)] = (skillBoostMult[typeOf(b.type)] || 0) + b.value;
             break;
           case "final": fin += b.value; break;          // 最终伤害区（集谐干涉：增幅×0.12%×层数）
           case "harm": harm += b.value; break;         // 谐度破坏增幅（点数），供处决/震谐/集谐用
@@ -4044,12 +4147,12 @@
       if (effectDeep) deepMult = 1 + deep + effectDeep;
       else if (!sdEffect) deepMult = 1 + deep + elemdeep;  // 无效应的技能吃属性加深
       for (const b of activeBuffs) {
-        if (b.zone === "skilldeep" && b.type && sdTypes.indexOf(b.type) >= 0) deepMult += b.value;
+        if (b.zone === "skilldeep" && b.type && typeHit(b.type)) deepMult += b.value;
       }
       if (noBuff) { deepMult = 1; }
       // 易伤区（官方「目标受到…伤害提升/加深」）：全局 + 按技能类型（b.type 存在时需匹配 sdTypes）
       for (const b of activeBuffs) {
-        if (b.zone === "vuln" && b.type && sdTypes.indexOf(b.type) >= 0) vuln += b.value;
+        if (b.zone === "vuln" && b.type && typeHit(b.type)) vuln += b.value;
       }
       const vulnMult = noBuff ? 1 : (1 + vuln);
       // 双爆期望
@@ -5159,6 +5262,13 @@
           if (_hitOpts.mech && _hitOpts.mech.field && _hitOpts.mech.field.harm != null) {
             hg.fieldUntil = _hitOpts.mech.field.harm;
           }
+          // v374 B4：跨角色的「命中前」规则（其他角色的事件也要推进我的状态 / 目标效应）
+          //   —— 千咲「队友直接伤害 → 附加虚湮效应」必须在本击算伤害**之前**落层（虚湮效应有 defPerStack，
+          //      落层时机不同会让同一击的防御区不同；旧内联代码就写在命中之前）。
+          if (Mech.preAny) Mech.preAny(_mech, ev, sd, (ev.t || 0), targetState, {
+            duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
+            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+          });
         }
         // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）
         //   ★ v362：旧内联分支，legacy 关时由上面的 Mech 接管（qingRes 此时为 null）
@@ -5616,7 +5726,9 @@
           }
         }
         // 千咲：虚无绞痕 + 直接伤害附加虚湮效应
-        if (qxState && !ev.auto) {
+        //   ★ v374 B4：整段已搬到 data\机制-状态.js（DATA_STATES.千咲，规则带 anyChr:true 走 Mech.postAny），
+        //     这里保留旧内联分支作回退：FEATURES.legacyRoleBranches["千咲"]=true 时才会跑。
+        if (qxState && !ev.auto && legacyOn("千咲")) {
           const _tQ = ev.t || 0;
           if (chrCN(ev.chr) === "千咲") qxState.until = _tQ + 30;
           if (_tQ <= qxState.until) {
@@ -5911,14 +6023,26 @@
         // 声明式「命中后」（B0 · v362 · Mech）：target / take / append / emit / log
         //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
         if (_mech.size && window.Mech) {
-          const _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev) });
+          let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects });
+          // v374 B4：跨角色规则（rule.anyChr）—— 队友的命中也能驱动我的资源/目标状态（千咲·虚湮效应、嘉贝莉娜·余火）
+          const _mpA = (Mech.postAny ? Mech.postAny(_mech, ev, sd, _tEv, targetState, nowActive,
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects }) : null);
+          if (_mpA) {
+            if (_mpA.mainLog && !(_mp && _mp.mainLog)) ledger.hits[ledger.hits.length - 1][_mpA.mainLog.key] = _mpA.mainLog.value;
+            if (_mpA.appends && _mpA.appends.length) {
+              if (!_mp) _mp = { appends: [] };
+              _mp.appends = (_mp.appends || []).concat(_mpA.appends);
+            }
+          }
           // 主命中的账本字段（如爱弥斯的 aimMain）——必须写在 append 之前，索引才落在主命中上
           if (_mp && _mp.mainLog) {
             ledger.hits[ledger.hits.length - 1][_mp.mainLog.key] = _mp.mainLog.value;
           }
           if (_mp && _mp.appends) {
             for (const _ap2 of _mp.appends) {
+              // v374：append.skill 允许写 null = 沿用本次命中的技能条（奥古斯塔 C6【怒霆】两段 100% 同型伤害）
+              if (!_ap2.skill) _ap2.skill = ev.skill;
               const _sdA = skillDef(ev.chr, _ap2.skill);
               // logIdx = 每段自己记一条（旧「光翼共奏」的 hits[].aim.idx）；否则整条只记一次（清宵巨阙灭迹）
               const _apN = _ap2.logIdx ? Math.max(1, _ap2.times | 0) : 1;

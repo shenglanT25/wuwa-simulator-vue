@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-15T10:48:36.696Z",
+ "generatedAt": "2026-11-15T11:20:43.454Z",
  "engine": {
-  "git": "dbed78e",
+  "git": "d534b7c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "858b4cce91e6393c6852702831e63e59bbc15c2f10b31629d0fb3b677848f8c1",
+  "htmlSha": "e3076e30391c775bdb0a715c7365c8d87808c6c85651e9ac4d42e572f9349dfc",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -16,40 +16,57 @@
  "roles": [
   "清宵",
   "锁暝",
-  "赞妮"
+  "赞妮",
+  "嘉贝莉娜",
+  "千咲",
+  "仇远",
+  "奥古斯塔",
+  "尤诺"
  ],
  "counts": {
-  "panels": 3,
-  "cases": 15,
-  "comps": 14,
-  "units": 15,
+  "panels": 8,
+  "cases": 40,
+  "comps": 28,
+  "units": 40,
   "exempt": 1,
-  "rotations": 5
+  "rotations": 10
  },
  "files": [
   {
-   "path": "_scripts/baseline/rotations/清宵.json",
-   "sha256": "b2c988045636d66221c2cbb431d4ed426a6ee49b51db0bd053719dc343ffb1ee"
+   "path": "_scripts/baseline/cards/仇远.json",
+   "sha256": "ea8601696eea4c1e38b7c47621f2103d15c78edb765de65a4b028b0f4b4a0d34"
+  },
+  {
+   "path": "_scripts/baseline/cards/千咲.json",
+   "sha256": "2618938dee9801140b025e370131720e273ff11795d779b2ad0093e043ba7fb6"
+  },
+  {
+   "path": "_scripts/baseline/cards/嘉贝莉娜.json",
+   "sha256": "a8d9a339db0faff078ad700322ece9aab46a58aba83e861e1eeae6988e4ef4ef"
+  },
+  {
+   "path": "_scripts/baseline/cards/奥古斯塔.json",
+   "sha256": "4b53ef9c2a4d5c5adbf68b24b543ccdc52c39b7dce7af2fe58821392ce1f4c0d"
+  },
+  {
+   "path": "_scripts/baseline/cards/尤诺.json",
+   "sha256": "5759a2418856e7dc6cbd413f0c947ea6678b73988e3fbdb4faa34c9a8c2da81b"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "6684ddf290f9419d6611989580724dd5c71c87b2a3ace41dd51e932a7d3b4dbe"
-  },
-  {
-   "path": "_scripts/baseline/rotations/锁暝.json",
-   "sha256": "29a370d5e7f371596df32939272460d35b146d926417e80f9cfbc228aa9af63f"
-  },
-  {
-   "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "cbaeeffa9f5d6d8b37f14f1c2c8342fa9f2e8776be69c1f46b8635508cb317ac"
-  },
-  {
-   "path": "_scripts/baseline/rotations/赞妮.json",
-   "sha256": "ccb7f53cff117413c4f7fcbfc0a1c4a7f9f331f14f85d31060768e8568b0e4c8"
+   "sha256": "df1463e8fa1c1871c2fb9466a37cfd213e3f2c7a0b714f5b4a48d267974a0824"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "e1535908108c81d661483b6f863cdf993f885d88fef82e6a7a69bd5f5c77bd5e"
+   "sha256": "94c998817644346fcac3dcc61fcb5765a62e3438ef874d667e5acfadcce8146a"
+  },
+  {
+   "path": "_scripts/baseline/cards/锁暝.json",
+   "sha256": "c1be97b5b1369668c824b1fe94c60cc8f0bec258c305e0271e46e7da40687b6a"
+  },
+  {
+   "path": "_scripts/baseline/manifest.json",
+   "sha256": "a279ce7a92bfb0e76ef769fd3f9e40d06579d8fbecb6cdc7d8bfa1f9f9df20e8"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -58,11 +75,43 @@
   {
    "path": "_scripts/baseline/rotations/plan_zanfei.json",
    "sha256": "b892996947e9c9a328c687ea75bfe9df2269d3215d1df14ef86df86b832c6756"
+  },
+  {
+   "path": "_scripts/baseline/rotations/仇远.json",
+   "sha256": "4bc6231bbe7b78f6b24b4e497e245f9d59a3fe9f196d86bc2c8fbcb19395d204"
+  },
+  {
+   "path": "_scripts/baseline/rotations/千咲.json",
+   "sha256": "418d4c5d7358d17e7d9598397256276bdb4366cacfef9c677a15c5e343e6962b"
+  },
+  {
+   "path": "_scripts/baseline/rotations/嘉贝莉娜.json",
+   "sha256": "81e28d8cc3fc01b561f0b0ce390d903380da9d0a0ce506340c77edb9e5ef1562"
+  },
+  {
+   "path": "_scripts/baseline/rotations/奥古斯塔.json",
+   "sha256": "1dc19ce1b8d2845d2dfc127530e14cc22cc26477722d104c16d45bb04d47f07d"
+  },
+  {
+   "path": "_scripts/baseline/rotations/尤诺.json",
+   "sha256": "9a443e4696bd9716dd698a321fe6ea07352e553da593064096ab7b616777f346"
+  },
+  {
+   "path": "_scripts/baseline/rotations/清宵.json",
+   "sha256": "b2c988045636d66221c2cbb431d4ed426a6ee49b51db0bd053719dc343ffb1ee"
+  },
+  {
+   "path": "_scripts/baseline/rotations/赞妮.json",
+   "sha256": "ccb7f53cff117413c4f7fcbfc0a1c4a7f9f331f14f85d31060768e8568b0e4c8"
+  },
+  {
+   "path": "_scripts/baseline/rotations/锁暝.json",
+   "sha256": "29a370d5e7f371596df32939272460d35b146d926417e80f9cfbc228aa9af63f"
   }
  ],
  "relock": {
   "mode": "pending",
   "reason": "",
-  "at": "2026-11-15T10:48:36.701Z"
+  "at": "2026-11-15T11:20:43.465Z"
  }
 }

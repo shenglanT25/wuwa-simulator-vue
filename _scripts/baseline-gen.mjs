@@ -25,6 +25,9 @@ const arg = (k, d = null) => {
 const ONLY = (arg("chars") || "").split(",").filter(Boolean);
 const RELOCK = arg("relock", "pending");
 const REASON = arg("reason", "");
+// v374 B4：生成新角色的卡时把「注入卡」也标成 pending（默认注入卡是 verified，因为它由公式推导核对过）。
+//   用途：新加的基准卡一律等人工核，只有人工核过才用 --relock=verified 提级。
+const PENDING_ALL = !!arg("pendingAll", null) || argv.includes("--pending-all");
 
 // ============================================================
 // 三样板的「卡定义」——改这里就改基准的范围
@@ -221,6 +224,263 @@ const ROLES = [
         { t: 1.0, chr: "赞妮", skill: "r01" },
         { t: 2.0, chr: "赞妮", skill: "z13" },
         { t: 3.0, chr: "赞妮", skill: "r11" }
+      ]
+    }
+  },
+
+  // ============================================================
+  //  v374 B4：2.6~2.8 段五人（奥古斯塔 / 千咲 / 嘉贝莉娜 / 仇远 / 尤诺）
+  //  面板仍走「官方 WIKI 套装 + 官方主词条 + appfeng official.weapon[0] 专武 + 抄赞妮副词条」；
+  //  五人的官方 4C 首选都是「暴击」、次选「暴击伤害」→ 暴击率溢出时 resolvePanel 会自动落次选（暴伤）。
+  //  新卡一律 verified:"pending"（等人工核）；注入卡按 --pending-all 也标 pending（本次用该开关生成）。
+  // ============================================================
+  {
+    chr: "嘉贝莉娜",
+    why: "抓「【余火】层数做成真实状态后 C1/C6 是否按层吃」+「C2 内燃烧 20%→90%」+「C4 队友向全属性（声骸技能触发）」",
+    cases: ["a21", "a23", "z13", "r1", "e11"],
+    comps: [
+      {
+        id: "comp/嘉贝莉娜~赞妮/z13/withMate-c4",
+        target: "赞妮", targetSkill: "z13", panels: ["嘉贝莉娜", "赞妮"], chains: { 嘉贝莉娜: 4, zan: 0 },
+        axis: [{ t: 0.5, chr: "嘉贝莉娜", skill: "q" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.22, 1.28],
+        note: "维度②「吃」：嘉贝莉娜 4 链「队伍中的角色施放声骸技能时，全队全属性伤害加成 +20%/20s」（ch__4_elem_13）—— 前置是她的声骸技能 q。" +
+          "实测 ×1.2518：赞妮面板属性增伤 e0≈0.594 → (1+e0+0.20)/(1+e0)"
+      },
+      {
+        id: "comp/嘉贝莉娜~赞妮/z13/noTrigger",
+        target: "赞妮", targetSkill: "z13", panels: ["嘉贝莉娜", "赞妮"], chains: { 嘉贝莉娜: 4, zan: 0 },
+        axis: [{ t: 0.5, chr: "嘉贝莉娜", skill: "a01" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」：前置换成她的普攻（不施放声骸技能）→ 赞妮必须一位不变"
+      },
+      {
+        id: "comp/嘉贝莉娜/z13/afterSelf-c6",
+        target: "嘉贝莉娜", targetSkill: "z13", panels: ["嘉贝莉娜"], chains: { 嘉贝莉娜: 6 },
+        axis: [
+          { t: 0.2, chr: "嘉贝莉娜", skill: "q" }, { t: 0.4, chr: "嘉贝莉娜", skill: "q" },
+          { t: 0.6, chr: "嘉贝莉娜", skill: "q" }, { t: 0.8, chr: "嘉贝莉娜", skill: "q" },
+          { t: 1.0, chr: "嘉贝莉娜", skill: "q" }, { t: 1.2, chr: "嘉贝莉娜", skill: "e11" },
+          { t: 1.6, chr: "嘉贝莉娜", skill: "z13" }
+        ],
+        soloAxis: [{ t: 1.6, chr: "嘉贝莉娜", skill: "z13" }],
+        expectRange: [3.7, 4.2],
+        note: "维度③：5 次声骸技能把【余火】顶到 40 → 恶翼扬升进恶魔位格。实测 ×3.9538，参与项（目标 z13 的 buff 表）：" +
+          "gbl_nrs_atk（内燃烧 攻击+90%）｜gbl_c1_cdm_dyn（C1 爆伤+80%）｜gbl_c6_deep_dyn（C6 热熔加深+35%）｜" +
+          "ch__4_elem_13（4 链全属性+20%）＋**不入 buff 表**的恶魔位格基础加深（vuln 1.5%×40=60%，走 DATA_STATES 的 add）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z13", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z13", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z13", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z13", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z13", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chain: 0,
+      rows: [
+        { t: 0.5, chr: "嘉贝莉娜", skill: "变1" },
+        { t: 1.0, chr: "嘉贝莉娜", skill: "e01" },
+        { t: 2.0, chr: "嘉贝莉娜", skill: "a21" },
+        { t: 3.0, chr: "嘉贝莉娜", skill: "r1" }
+      ]
+    }
+  },
+  {
+    chr: "千咲",
+    why: "抓「虚湮效应（每层 2% 无视防御）真的进防御区」+「2 链队友向全属性 +50% 的吃/不吃」+「电锯模式技能链」",
+    cases: ["r31", "r21", "e11", "e21", "a01"],
+    comps: [
+      {
+        id: "comp/千咲~赞妮/z13/withMate-c2",
+        target: "赞妮", targetSkill: "z13", panels: ["千咲", "赞妮"], chains: { 千咲: 2, zan: 0 },
+        axis: [{ t: 0.5, chr: "千咲", skill: "a01" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.18, 1.25],
+        note: "维度②「吃」：千咲 2 链「附近队伍中的角色处于虚湮之线状态时，全属性伤害加成 +50%」（ch__2_elem_7，team:true）。实测 ×1.2107"
+      },
+      {
+        id: "comp/千咲~赞妮/z13/withMate-c0",
+        target: "赞妮", targetSkill: "z13", panels: ["千咲", "赞妮"], chains: { 千咲: 0, zan: 0 },
+        axis: [{ t: 0.5, chr: "千咲", skill: "a01" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.02],
+        note: "维度②对照组：同轴但千咲 0 链 → ch__2_elem_7（全属性+50%）不再给；**残余 ×1.0108 是虚湮效应本身**" +
+          "（EFFECT_MECH.虚湮效应 defPerStack=0.02/层，千咲 a01 命中即挂 1 层 → 赞妮无视防御 +2%），" +
+          "这条机制与链无关，所以这一档的正确预期是「1.000 附近、只差虚湮效应的 2%」，不是精确 ×1"
+      },
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r31", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r31", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r31", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r31", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r31", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chain: 0,
+      rows: [
+        { t: 0.5, chr: "千咲", skill: "变1" },
+        { t: 1.0, chr: "千咲", skill: "e11" },
+        { t: 2.0, chr: "千咲", skill: "e21" },
+        { t: 3.0, chr: "千咲", skill: "r31" }
+      ]
+    }
+  },
+  {
+    chr: "仇远",
+    why: "抓「挑灯问剑 → 竹照（队伍声骸技能加成 +30%）是否真的给队友」+「延奏下一位声骸技能加深 50%」+「C4 攻击 20% 不再需要手动勾」",
+    cases: ["r1", "z11", "z21", "e1", "q11"],
+    comps: [
+      {
+        id: "comp/仇远~弗洛洛/a33/zhuzhao",
+        target: "弗洛洛", targetSkill: "a33", panels: ["仇远", "弗洛洛"], chains: { 仇远: 0 },
+        axis: [
+          { t: 0.3, chr: "仇远", skill: "a11" }, { t: 0.6, chr: "仇远", skill: "a12" },
+          { t: 0.9, chr: "仇远", skill: "a13" }, { t: 1.2, chr: "仇远", skill: "a14" },
+          { t: 2.0, chr: "弗洛洛", skill: "a33" }
+        ],
+        soloAxis: [{ t: 2.0, chr: "弗洛洛", skill: "a33" }],
+        expectRange: [1.15, 1.20],
+        note: "维度②「吃」：仇远答剑四段把【挑灯问剑】打到 400 → 【竹照】给「附近队伍中的登场角色」声骸技能伤害加成 +30%（cy_zhuzhao_skill）；" +
+          "弗洛洛 a33 是声骸技能（伤害类型「声骸」）。实测 ×1.1744（弗洛洛面板 skill 桶 e0≈1.42 → (1+e0+0.30)/(1+e0)）"
+      },
+      {
+        id: "comp/仇远~弗洛洛/a33/noTrigger",
+        target: "弗洛洛", targetSkill: "a33", panels: ["仇远", "弗洛洛"], chains: { 仇远: 0 },
+        axis: [{ t: 0.3, chr: "仇远", skill: "a01" }, { t: 2.0, chr: "弗洛洛", skill: "a33" }],
+        soloAxis: [{ t: 2.0, chr: "弗洛洛", skill: "a33" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」：前置换成仇远普攻第一段（不涨挑灯问剑）→ 弗洛洛必须一位不变"
+      },
+      {
+        id: "comp/仇远~弗洛洛/a33/outro",
+        target: "弗洛洛", targetSkill: "a33", panels: ["仇远", "弗洛洛"], chains: { 仇远: 0 },
+        axis: [{ t: 0.5, chr: "仇远", skill: "延1" }, { t: 1.5, chr: "弗洛洛", skill: "a33" }],
+        soloAxis: [{ t: 1.5, chr: "弗洛洛", skill: "a33" }],
+        expectRange: [1.48, 1.52],
+        note: "维度②「吃」：仇远延1【出其不趋】「下一个登场角色声骸技能伤害加深 50%/14s」（cy_outro_skilldeep，本轮新补的缺失条目）。" +
+          "实测 ×1.5000 = 加深区 1+0.50（空面板 base deep=0，比值就是纯公式）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r1", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chain: 0,
+      rows: [
+        { t: 0.5, chr: "仇远", skill: "变1" },
+        { t: 1.0, chr: "仇远", skill: "q01" },
+        { t: 2.0, chr: "仇远", skill: "a11" },
+        { t: 3.0, chr: "仇远", skill: "r1" }
+      ]
+    }
+  },
+  {
+    chr: "奥古斯塔",
+    why: "抓「C6【怒霆】是额外 2 段 100% 而不是所有重击 +100%」+「以众愿为冕 导电 15%/层（1/2/4 层）」+「延奏全伤害加深 15%」",
+    cases: ["z21", "z31", "e31", "r1", "z51"],
+    comps: [
+      {
+        id: "comp/奥古斯塔~赞妮/z13/outro",
+        target: "赞妮", targetSkill: "z13", panels: ["奥古斯塔", "赞妮"], chains: { 奥古斯塔: 0, zan: 0 },
+        axis: [{ t: 0.5, chr: "奥古斯塔", skill: "延1" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.08, 1.12],
+        note: "维度②「吃」：奥古斯塔延1【不屈的战歌】「下一位登场角色全伤害加深 15%/14s」（ags_outro_deep，本轮新补）。实测 ×1.1000"
+      },
+      {
+        id: "comp/奥古斯塔~赞妮/z13/withMate-c4",
+        target: "赞妮", targetSkill: "z13", panels: ["奥古斯塔", "赞妮"], chains: { 奥古斯塔: 4, zan: 0 },
+        axis: [{ t: 0.5, chr: "奥古斯塔", skill: "变1" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.06, 1.10],
+        note: "维度②「吃」：4 链「施放变奏技能·灼金的巡行时，队伍中的角色攻击 +20%/30s」（ch__4_atk_20）；攻击% 被赞妮面板攻击稀释，实测 ×1.0818"
+      },
+      {
+        id: "comp/奥古斯塔~赞妮/z13/withMate-c0",
+        target: "赞妮", targetSkill: "z13", panels: ["奥古斯塔", "赞妮"], chains: { 奥古斯塔: 0, zan: 0 },
+        axis: [{ t: 0.5, chr: "奥古斯塔", skill: "变1" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」：同轴 0 链（ch__4_atk_20 要 chain≥4）→ 赞妮必须一位不变"
+      },
+      {
+        id: "comp/奥古斯塔/z31/c6nuting",
+        target: "奥古斯塔", targetSkill: "z31", panels: ["奥古斯塔"], chains: { 奥古斯塔: 6 },
+        axis: [{ t: 1, chr: "奥古斯塔", skill: "z31" }],
+        soloAxis: [{ t: 1, chr: "奥古斯塔", skill: "z31" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "对照组（同轴同链）——C6【怒霆】的那 2 段是**追加命中**，不在 z31 这一行里，所以本行必须一位不变；" +
+          "追加行由 C229 断言（z21 在 6 链多 1 行 times=2 倍率 100）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z21", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z21", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chain: 6,
+      rows: [
+        { t: 0.5, chr: "奥古斯塔", skill: "变1" },
+        { t: 1.0, chr: "奥古斯塔", skill: "z21" },
+        { t: 2.0, chr: "奥古斯塔", skill: "z31" },
+        { t: 3.0, chr: "奥古斯塔", skill: "r1" }
+      ]
+    }
+  },
+  {
+    chr: "尤诺",
+    why: "抓「C3 的 65% 加深覆盖越限的弦引/月弓闪避反击（本轮补的 6 条 onlySkills）」+「6 链至臻的完满 +1600% 倍率」+「2 链苍白死光 10 层 +40%」",
+    cases: ["a11", "a13", "r31", "e4", "r41"],
+    comps: [
+      {
+        id: "comp/尤诺/a11/afterSelf-pledge",
+        target: "尤诺", targetSkill: "a11", panels: ["尤诺"], chains: { 尤诺: 3 },
+        axis: [{ t: 0.5, chr: "尤诺", skill: "r11" }, { t: 1, chr: "尤诺", skill: "a11" }],
+        soloAxis: [{ t: 1, chr: "尤诺", skill: "a11" }],
+        expectRange: [1.10, 1.14],
+        note: "维度③（**注意口径**）：这条比的是【苍白死光的祝颂】层数（yn_c1_deep = 0.04×层，engine 内联 ynState），" +
+          "不是 C3 —— C3 的 65%（ch__3_deep_16）是 dur:999 常驻条目、两边都吃。实测 ×1.1212 = (1+0.65+0.20)/(1+0.65)，即 5 层 ×4% = +20%"
+      },
+      {
+        id: "comp/尤诺/r31/afterSelf-pledge",
+        target: "尤诺", targetSkill: "r31", panels: ["尤诺"], chains: { 尤诺: 3 },
+        axis: [
+          { t: 0.5, chr: "尤诺", skill: "r11" }, { t: 1.0, chr: "尤诺", skill: "e2" },
+          { t: 1.5, chr: "尤诺", skill: "r31" }
+        ],
+        soloAxis: [{ t: 1.5, chr: "尤诺", skill: "r31" }],
+        expectRange: [1.10, 1.14],
+        note: "维度③：同口径（苍白死光 5 层 = +20% deep，实测 ×1.1212）。" +
+          "本轮对 C3 的改动是 onlySkills 补齐（越限的弦引 r31 / 强化月弓 a21~a23 / 月弓闪避反击 s21 / e3），" +
+          "由 C230 逐条断言，不由本卡比值证明"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r31", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r31", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r31", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r31", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r31", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chain: 0,
+      rows: [
+        { t: 0.5, chr: "尤诺", skill: "r11" },
+        { t: 1.0, chr: "尤诺", skill: "a11" },
+        { t: 2.0, chr: "尤诺", skill: "r31" },
+        { t: 3.0, chr: "尤诺", skill: "e4" }
       ]
     }
   }
@@ -421,7 +681,7 @@ for (const role of ROLES) {
         base: { dmg: +base.dmg.toFixed(6), dmgMult: +base.dmgMult.toFixed(6), deepMult: +base.deepMult.toFixed(6), critExp: +base.critExp.toFixed(6), defF: +base.defF.toFixed(6) },
         dmg: +inj.dmg.toFixed(6)
       },
-      verified: "verified",
+      verified: PENDING_ALL ? "pending" : "verified",
       verifyNote: `公式推导核对：${formula.text}；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡`
     });
   }
@@ -481,16 +741,25 @@ const manifest = {
   generatedAt: new Date().toISOString(),
   engine: engineInfo,
   generator: "baseline-gen.mjs",
-  roles: ROLES.filter((r) => !ONLY.length || ONLY.includes(r.chr)).map((r) => r.chr),
+  // v374：manifest 永远登记**全部**已有角色（用 --chars 只重生成一部分时不缩表）
+  roles: ROLES.map((r) => r.chr),
   counts: {
-    panels: ROLES.filter((r) => !ONLY.length || ONLY.includes(r.chr)).length,
+    panels: readAllCards().length,
     cases: readAllCards().reduce((a, c) => a + (c.cases || []).length, 0),
     comps: readAllCards().reduce((a, c) => a + (c.comps || []).length, 0),
     units: readAllCards().reduce((a, c) => a + (c.units || []).length, 0),
     exempt: readAllCards().reduce((a, c) => a + (c.exempt || []).length, 0),
     rotations: fs.readdirSync(ROT_DIR).filter((f) => f.endsWith(".json")).length
   },
-  files: written.map((p) => ({ path: path.relative(WS, p).replace(/\\/g, "/"), sha256: sha256File(p) })),
+  files: (function () {
+    // 覆盖「本次写的 + 磁盘上已有的全部卡」（--chars 局部重生成时也要给全套指纹）
+    const all = new Set(written);
+    for (const f of fs.readdirSync(CARDS_DIR).filter((x) => x.endsWith(".json"))) all.add(path.join(CARDS_DIR, f));
+    for (const f of fs.readdirSync(ROT_DIR).filter((x) => x.endsWith(".json"))) all.add(path.join(ROT_DIR, f));
+    all.add(path.join(BASE_DIR, "manifest.json"));
+    return [...all].filter((p) => fs.existsSync(p)).sort()
+      .map((p) => ({ path: path.relative(WS, p).replace(/\\/g, "/"), sha256: sha256File(p) }));
+  })(),
   relock: { mode: RELOCK, reason: REASON, at: new Date().toISOString() }
 };
 writeJson(path.join(BASE_DIR, "manifest.json"), manifest);
@@ -524,8 +793,15 @@ function detectedMainType(engine, cn, cases) {
   return best ? best.type : "";
 }
 
-/** 维度④ 的解析基座：双爆基数 + 防御常数 + 目标等级（全部从引擎读出，写进卡里当断言依据） */
+/** 维度④ 的解析基座：双爆基数 + 防御常数 + 目标等级（全部从引擎读出，写进卡里当断言依据）
+ *  ★ v374 B4 修正：注入卡跑的是 installBare 的**空面板**（武器也清掉了），所以基数只能用角色自身
+ *    的 crit/cdm；旧版把「默认专武副词条 wpCrit/wpCdm」加了进去 → 有专武暴击的角色（嘉贝莉娜/奥古斯塔/
+ *    尤诺/千咲）公式比值必然对不上（实测 18 张 unit 卡报漂移，全是这个原因，不是引擎错）。
+ */
 function unitBasis(engine, cn, key) {
+  // ★ v374 B4：注入卡跑的是 installBare 的**空面板**，武器的 crit/cdm 是否还算进去由 wpOf() 决定，
+  //   而 wpOf 读的就是 ECHO_CONFIG → **必须在 installBare 之后**取基数（否则会拿到装面板时的武器）。
+  engine.installBare([key]);
   const o = JSON.parse(engine.run(`(function(key){
     var wp = wpOf(key) || {};
     var c = CHARS[key] || {};
@@ -536,8 +812,8 @@ function unitBasis(engine, cn, key) {
   const cd = +(o.baseCdm + o.wpCdm).toFixed(6);
   return {
     cr, cd,
-    critTotal: `${cr}（角色 90 级基础 ${o.baseCrit} + 专武副词条 ${o.wpCrit}；空面板无词条）`,
-    cdmTotal: `${cd}（基础 ${o.baseCdm} + 专武副词条 ${o.wpCdm}）`,
+    critTotal: `${cr}（角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit}）`,
+    cdmTotal: `${cd}（基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm}）`,
     charTerm: o.charTerm,
     defTerm: +(o.defTerm100 * ((o.targetLevel + 120) / 220) * (1 + o.targetDefUp)).toFixed(6),
     targetLevel: o.targetLevel,

@@ -1,0 +1,2051 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "嘉贝莉娜",
+ "key": "嘉贝莉娜",
+ "canonKey": "嘉贝莉娜",
+ "elem": "热熔",
+ "role": "主C（重击+",
+ "generatedAt": "2026-11-15T11:20:43.302Z",
+ "engine": {
+  "git": "d534b7c",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e3076e30391c775bdb0a715c7365c8d87808c6c85651e9ac4d42e572f9349dfc",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「【余火】层数做成真实状态后 C1/C6 是否按层吃」+「C2 内燃烧 20%→90%」+「C4 队友向全属性（声骸技能触发）」",
+ "panel": {
+  "spec": {
+   "key": "嘉贝莉娜",
+   "set": "fylmzy",
+   "setName": "焚羽猎魔之影",
+   "setAlt": [
+    "奔狼燎原之焰",
+    "熔山裂谷"
+   ],
+   "weaponName": "光影双生",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★热熔增伤",
+    "3★热熔增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": "引擎未建模混搭（2+2）：官方备选 奔狼燎原之焰 / 熔山裂谷",
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1421534166769135616",
+   "update": "2025-12-17",
+   "set": "焚羽猎魔之影"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：34311（3焚羽+2奔狼/熔山，声骸首位推荐选择蚀脊龙）",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双热熔伤害加成 \\热熔伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害>攻击>重击> 共鸣效率（推荐效率120%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "声骸",
+  "expect": {
+   "whiteAtk": 1050,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 1.356,
+   "critTotal": 0.699,
+   "cdmTotal": 2.856
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/嘉贝莉娜/a21",
+   "kind": "skill",
+   "skill": "a21",
+   "skillName": "普攻·炽天猎杀第一段伤害",
+   "skillType": "普攻",
+   "mult": 58.99,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 2599.109,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 58.99,
+       "dmg": 2599.109,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 2599.109,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 58.99,
+       "dmg": 2599.109,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 2599.109,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 58.99,
+       "dmg": 2599.109,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 2599.109,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 58.99,
+       "dmg": 2599.109,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 2599.109,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 58.99,
+       "dmg": 2599.109,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 2599.109,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 58.99,
+       "dmg": 2599.109,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 4158.574,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 94.384,
+       "dmg": 4158.574,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=4158.574（共 2 档）"
+  },
+  {
+   "id": "case/嘉贝莉娜/a23",
+   "kind": "skill",
+   "skill": "a23",
+   "skillName": "普攻·炽天猎杀第三段伤害",
+   "skillType": "普攻",
+   "mult": 243.17,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 10714.11,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 243.17,
+       "dmg": 10714.11,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 10714.11,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 243.17,
+       "dmg": 10714.11,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 10714.11,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 243.17,
+       "dmg": 10714.11,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 10714.11,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 243.17,
+       "dmg": 10714.11,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 10714.11,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 243.17,
+       "dmg": 10714.11,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 10714.11,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 243.17,
+       "dmg": 10714.11,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 17142.576,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 389.072,
+       "dmg": 17142.576,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=17142.576（共 2 档）"
+  },
+  {
+   "id": "case/嘉贝莉娜/z13",
+   "kind": "skill",
+   "skill": "z13",
+   "skillName": "重击·炼羽裁决第三段伤害",
+   "skillType": "声骸",
+   "mult": 176.84,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 9661.583,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 176.84,
+       "dmg": 9661.583,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 9661.583,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 176.84,
+       "dmg": 9661.583,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 9661.583,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 176.84,
+       "dmg": 9661.583,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 9661.583,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 176.84,
+       "dmg": 9661.583,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 9661.583,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 176.84,
+       "dmg": 9661.583,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 9661.583,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 176.84,
+       "dmg": 9661.583,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 15458.533,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 282.944,
+       "dmg": 15458.533,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=15458.533（共 2 档）"
+  },
+  {
+   "id": "case/嘉贝莉娜/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "共鸣解放·炼净伤害",
+   "skillType": "声骸",
+   "mult": 1109.04,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 48864.483,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1109.04,
+       "dmg": 48864.483,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 48864.483）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/嘉贝莉娜/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "共鸣技能·恶翼扬升伤害",
+   "skillType": "重击",
+   "mult": 103.14,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 6018.642,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 103.14,
+       "dmg": 6018.642,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 6018.642,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 103.14,
+       "dmg": 6018.642,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6018.642,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 103.14,
+       "dmg": 6018.642,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6018.642,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 103.14,
+       "dmg": 6018.642,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6018.642,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 103.14,
+       "dmg": 6018.642,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 15046.605,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 257.85,
+       "dmg": 15046.605,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 15046.605,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 257.85,
+       "dmg": 15046.605,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=15046.605（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/嘉贝莉娜~赞妮/z13/withMate-c4",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "嘉贝莉娜",
+     "spec": {
+      "key": "嘉贝莉娜",
+      "set": "fylmzy",
+      "setName": "焚羽猎魔之影",
+      "setAlt": [
+       "奔狼燎原之焰",
+       "熔山裂谷"
+      ],
+      "weaponName": "光影双生",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1050,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 奔狼燎原之焰 / 熔山裂谷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "嘉贝莉娜": 4,
+    "zan": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "嘉贝莉娜",
+     "skill": "q"
+    },
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 68679.626,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 68679.626,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1.251772157,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.22,
+     1.28
+    ]
+   },
+   "note": "维度②「吃」：嘉贝莉娜 4 链「队伍中的角色施放声骸技能时，全队全属性伤害加成 +20%/20s」（ch__4_elem_13）—— 前置是她的声骸技能 q。实测 ×1.2518：赞妮面板属性增伤 e0≈0.594 → (1+e0+0.20)/(1+e0)",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/嘉贝莉娜~赞妮/z13/noTrigger",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "嘉贝莉娜",
+     "spec": {
+      "key": "嘉贝莉娜",
+      "set": "fylmzy",
+      "setName": "焚羽猎魔之影",
+      "setAlt": [
+       "奔狼燎原之焰",
+       "熔山裂谷"
+      ],
+      "weaponName": "光影双生",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1050,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 奔狼燎原之焰 / 熔山裂谷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "嘉贝莉娜": 4,
+    "zan": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "嘉贝莉娜",
+     "skill": "a01"
+    },
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 54865.916,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 54865.916,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度②「不吃」：前置换成她的普攻（不施放声骸技能）→ 赞妮必须一位不变",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/嘉贝莉娜/z13/afterSelf-c6",
+   "kind": "source",
+   "target": "嘉贝莉娜",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "嘉贝莉娜",
+     "spec": {
+      "key": "嘉贝莉娜",
+      "set": "fylmzy",
+      "setName": "焚羽猎魔之影",
+      "setAlt": [
+       "奔狼燎原之焰",
+       "熔山裂谷"
+      ],
+      "weaponName": "光影双生",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1050,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 奔狼燎原之焰 / 熔山裂谷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "嘉贝莉娜": 6
+   },
+   "axis": [
+    {
+     "t": 0.2,
+     "chr": "嘉贝莉娜",
+     "skill": "q"
+    },
+    {
+     "t": 0.4,
+     "chr": "嘉贝莉娜",
+     "skill": "q"
+    },
+    {
+     "t": 0.6,
+     "chr": "嘉贝莉娜",
+     "skill": "q"
+    },
+    {
+     "t": 0.8,
+     "chr": "嘉贝莉娜",
+     "skill": "q"
+    },
+    {
+     "t": 1,
+     "chr": "嘉贝莉娜",
+     "skill": "q"
+    },
+    {
+     "t": 1.2,
+     "chr": "嘉贝莉娜",
+     "skill": "e11"
+    },
+    {
+     "t": 1.6,
+     "chr": "嘉贝莉娜",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1.6,
+     "chr": "嘉贝莉娜",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 61119.724,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 7,
+      "mult": 282.944,
+      "dmg": 61119.724,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 15458.533,
+    "soloHits": 1,
+    "ratio": 3.953785524,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     3.7,
+     4.2
+    ]
+   },
+   "note": "维度③：5 次声骸技能把【余火】顶到 40 → 恶翼扬升进恶魔位格。实测 ×3.9538，参与项（目标 z13 的 buff 表）：gbl_nrs_atk（内燃烧 攻击+90%）｜gbl_c1_cdm_dyn（C1 爆伤+80%）｜gbl_c6_deep_dyn（C6 热熔加深+35%）｜ch__4_elem_13（4 链全属性+20%）＋**不入 buff 表**的恶魔位格基础加深（vuln 1.5%×40=60%，走 DATA_STATES 的 add）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/嘉贝莉娜/z13/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 796.802853,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 876.483139
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/嘉贝莉娜/z13/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 796.802853,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 876.483139
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/嘉贝莉娜/z13/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.048780488,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.048780488,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 796.802853,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 835.671285
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/嘉贝莉娜/z13/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009756098,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.009756098,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 796.802853,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 804.57654
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/嘉贝莉娜/z13/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 796.802853,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 839.762422
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

@@ -388,21 +388,25 @@ window.DATA_BUFFS = [
   { id:"ch__6_effectdeep_8", chr:"千咲", chain:6, dur:999, zone:"effectdeep", value:0.3, name:"千咲6链·异常效应 效应加深+30.0%", who:"千咲" },
   { id:"ch__6_effectdeep_9", chr:"千咲", chain:6, dur:999, zone:"effectdeep", value:0.4, name:"千咲6链·异常效应 效应加深+40.0%", who:"千咲" },
   { id:"ch__2_skilldeep_10", chr:"仇远", chain:2, dur:999, zone:"skilldeep", value:0.3, type:"声骸技能", team:1, name:"仇远2链·声骸技能 技能加深+30.0%", who:"仇远" },
-  { id:"ch__4_atk_11", chr:"仇远", chain:4, dur:999, needFlag:true, zone:"atk", value:0.2, name:"仇远4链·攻击+20%(勾选满足)", who:"仇远" },
+  { id:"ch__4_atk_11", chr:"仇远", chain:4, dur:999, zone:"atk", value:0.2, name:"仇远4链·攻击+20%", who:"仇远" },
   { id:"cy_c1_crit", chr:"仇远", chain:1, dur:999, zone:"crit", value:0.20, name:"仇远1链·暴击+20%", who:"仇远" },
   { id:"cy_c3_r1", chr:"仇远", chain:3, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:5.00, name:"仇远3链·万钧一断倍率+500%", who:"仇远" },
   { id:"cy_c3_an", chr:"仇远", chain:3, skill:"任意", onlySkills:["z11","z21","e1"], dur:999, needFlag:true, zone:"mult", value:6.00, name:"仇远3链·荷蓑后答剑倍率+600%(勾选满足)", who:"仇远" },
   { id:"cy_c6_cdm", chr:"仇远", chain:6, skill:"e11", dur:6, zone:"cdm", value:1.00, name:"仇远6链·荷蓑出林后暴伤+100%(6s)", who:"仇远" },
+  // ★ v374 B4：延1【出其不趋】的「下一个登场角色声骸技能伤害加深50%(14s)」原来整条缺失（技能倍率那条在技能库里，队伍增益没落点）
+  { id:"cy_outro_skilldeep", chr:"仇远", skill:"延1", dur:14, zone:"skilldeep", type:"声骸技能", value:0.50, forNext:true,
+    name:"仇远延奏·下一位登场角色声骸技能伤害加深50%(14s)", who:"仇远" },
   // v356 去双算：丽贝卡 C1/C2/C5 的 `lbk_*` 动态条目已覆盖同一效果，`reb_*` 手动副本删除。
   //             C3 保留 reb_c3_mult（onlySkills r01/r02 是真实技能；lbk_c3_mult 的 r1/r2 不存在）。
   { id:"reb_c3_mult", chr:"丽贝卡", chain:3, skill:"任意", onlySkills:["r01","r02"], dur:999, zone:"mult", value:0.60, name:"丽贝卡3链·狂欢时间/大烟花倍率+60%", who:"丽贝卡" },
   { id:"ch__5_defIgnore_12", chr:"仇远", chain:5, dur:999, zone:"def", value:0.15, name:"仇远5链·破防+15.0%", who:"仇远" },
   { id:"ch__4_elem_13", chr:"嘉贝莉娜", chain:4, skill:"q", dur:20, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"嘉贝莉娜4链·声骸技能后全队全属性+20%(20s)", who:"嘉贝莉娜" },
-  { id:"ch__6_elemdeep_14", chr:"嘉贝莉娜", chain:6, dur:999, zone:"elemdeep", elemType:"热熔", value:0.35, name:"嘉贝莉娜6链·热熔 属性加深+35.0%", who:"嘉贝莉娜" },
-  { id:"gbl_c1_cdm", chr:"嘉贝莉娜", chain:1, dur:999, needFlag:true, zone:"cdm", value:0.80, name:"嘉贝莉娜1链·余火满层爆伤+80%(勾选满足)", who:"嘉贝莉娜" },
-  { id:"gbl_c6_deep", chr:"嘉贝莉娜", chain:6, dur:999, needFlag:true, zone:"deep", value:0.35, name:"嘉贝莉娜6链·永恒位格余火满层热熔加深+35%(勾选满足)", who:"嘉贝莉娜" },
+  // ★ v374 B4：嘉贝莉娜 1 链 / 6 链的【余火】两条从 needFlag 手动门改成**逐点动态**（data\机制-状态.js 的 e11 规则写 buff），
+  //   顺带删掉 6 链热熔加深的重复条目 ch__6_elemdeep_14（与 gbl_c6_deep 同值 35%，同时生效就是双算）：
+  //   · C1：gbl_c1_cdm_dyn（cdm 0.02×余火，至多 80%）
+  //   · C6：gbl_c6_deep_dyn（elemdeep 热熔 0.00875×余火，至多 35%）
   { id:"ch__1_atk_15", chr:"尤诺", chain:1, dur:999, needFlag:true, zone:"atk", value:0.4, name:"尤诺1链·月相流转攻击+40%(勾选满足)", who:"尤诺" },
-  { id:"ch__3_deep_16", chr:"尤诺", chain:3, onlySkills:["a11","a12","a13","s11"], dur:999, zone:"deep", value:0.65, name:"尤诺3链·月弓普攻/闪避反击加深65.0%", who:"尤诺" },
+  { id:"ch__3_deep_16", chr:"尤诺", chain:3, onlySkills:["a11","a12","a13","a21","a22","a23","s11","s21","r31","e3"], dur:999, zone:"deep", value:0.65, name:"尤诺3链·月弓普攻/越限的弦引/月弓闪避反击 加深65%", who:"尤诺" },
   { id:"ch__5_skill_17", chr:"尤诺", chain:5, dur:999, zone:"skill", value:0.2, type:"共鸣解放", name:"尤诺5链·共鸣解放 技能增伤+20.0%", who:"尤诺" },
   // —— 奥古斯塔（按官方原文手写，2026 重做）——
   // 1链：以众愿为冕 上限2层，每层爆伤+15%
@@ -421,8 +425,18 @@ window.DATA_BUFFS = [
   { id:"ags_c3_mult", chr:"奥古斯塔", chain:3, dur:999, zone:"mult", value:0.25,
     onlySkills:["z11","s31","z21","z31","e31","z41","z51"], name:"奥古斯塔3链·烁雷系/不败恒阳·落袭/赫日威临系倍率+25%", who:"奥古斯塔" },
   // 6链：额外【怒霆】2段×100%（视为重击）
-  { id:"ags_c6_lei", chr:"奥古斯塔", chain:6, dur:999, zone:"multType", value:1.00, skillTypes:["重击"],
-    name:"奥古斯塔6链·额外【怒霆】2段×100%（重击伤害）", who:"奥古斯塔" },
+  //   ★ v374 B4：原来写的是 zone:"multType" +100% skillTypes:["重击"] —— 等于**所有重击技能倍率 +100%**，
+  //     与原文「施放旋切/升拳时额外引发怒霆，造成两次 100% 导电伤害（重击伤害）」不符（会波及 r1/z01/e31 等一切重击）。
+  //     已改成 data\机制-状态.js 里奥古斯塔的 append 规则（z21/z31 各追加 2 段 100%，沿用原技能的伤害类型/属性）。
+  // 以众愿为冕：每层导电伤害加成 +15%（基础 1 层；C1 上限 2 层；C6 上限 4 层）
+  { id:"ags_crown_elem", chr:"奥古斯塔", chain:0, dur:999, zone:"elem", elemType:"导电", value:0.15,
+    name:"奥古斯塔·【以众愿为冕】1层×导电+15%（基础上限1层）", who:"奥古斯塔" },
+  { id:"ags_c1_crownElem", chr:"奥古斯塔", chain:1, dur:999, zone:"elem", elemType:"导电", value:0.15,
+    name:"奥古斯塔1链·【以众愿为冕】上限2层（导电+15%增量，合计+30%）", who:"奥古斯塔" },
+  { id:"ags_c6_crownElem", chr:"奥古斯塔", chain:6, dur:999, zone:"elem", elemType:"导电", value:0.30,
+    name:"奥古斯塔6链·【以众愿为冕】上限4层（导电+30%增量，合计+60%）", who:"奥古斯塔" },
+  { id:"ags_outro_deep", chr:"奥古斯塔", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true,
+    name:"奥古斯塔延奏·下一位登场角色全伤害加深15%(14s)", who:"奥古斯塔" },
   { id:"ch__4_atk_20", chr:"奥古斯塔", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"奥古斯塔4链·变奏后全队攻击+20%(30s)", who:"奥古斯塔" },
   { id:"kk_c3_elem", chr:"卡卡罗", chain:3, dur:999, needFlag:true, zone:"elem", elemType:"导电", value:0.25, name:"卡卡罗3链·杀戮武装期间导电+25%(勾选满足)", who:"卡卡罗" },
   { id:"ch__3_skilldeep_23", chr:"弗洛洛", chain:3, skill:"任意", dur:999, zone:"skilldeep", value:0.8, type:"声骸技能", name:"弗洛洛3链·声骸技能加深+80%", who:"弗洛洛" },

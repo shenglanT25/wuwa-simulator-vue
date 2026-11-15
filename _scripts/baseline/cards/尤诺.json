@@ -1,0 +1,1460 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "尤诺",
+ "key": "尤诺",
+ "canonKey": "尤诺",
+ "elem": "气动",
+ "role": "主C/辅助（",
+ "generatedAt": "2026-11-15T11:20:43.429Z",
+ "engine": {
+  "git": "d534b7c",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e3076e30391c775bdb0a715c7365c8d87808c6c85651e9ac4d42e572f9349dfc",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「C3 的 65% 加深覆盖越限的弦引/月弓闪避反击（本轮补的 6 条 onlySkills）」+「6 链至臻的完满 +1600% 倍率」+「2 链苍白死光 10 层 +40%」",
+ "panel": {
+  "spec": {
+   "key": "尤诺",
+   "set": "rdzfzg",
+   "setName": "荣斗铸锋之冠",
+   "setAlt": [
+    "啸谷长风",
+    "流云逝尽之空",
+    "愿戴荣光之旅"
+   ],
+   "weaponName": "万物持存的注释",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★气动增伤",
+    "3★气动增伤",
+    "4★暴击伤害"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "气动增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "气动增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击伤害",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": "引擎未建模混搭（2+2）：官方备选 啸谷长风 / 流云逝尽之空 / 愿戴荣光之旅",
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1416782136509804544",
+   "update": "2026-03-03",
+   "set": "荣斗铸锋之冠"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311（3荣斗+2啸谷/流云/愿戴，4C选海之女）",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双气动伤害加成 \\ 气动伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害>攻击>共鸣解放> 共鸣效率（推荐效率120%以上）"
+  },
+  "mainsChoice": {
+   "taken": "4C 次选项",
+   "why": "首选项 4C=暴击率 时暴击率合计 105.9%（主词条+抄赞妮副词条+专武副词条）已溢出 100%，按「溢出则取该行次选项」规则改取 4C=暴击伤害（暴击率合计 83.9%）",
+   "primaryWouldBe": "1★攻击%,1★攻击%,3★气动增伤,3★气动增伤,4★暴击率"
+  },
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 950,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.789,
+   "cdm": 1.31,
+   "critTotal": 0.839,
+   "cdmTotal": 2.81
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/尤诺/a11",
+   "kind": "skill",
+   "skill": "a11",
+   "skillName": "月弓·普攻第一段伤害",
+   "skillType": "共鸣解放",
+   "mult": 126.45,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 7371.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 7371.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 7371.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 7371.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 7371.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 7371.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 12162.418,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 12162.418,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 12162.418,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 12162.418,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 13429.336,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 13429.336,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 13429.336,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 126.45,
+       "dmg": 13429.336,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=12162.418 / c5=13429.336（共 3 档）"
+  },
+  {
+   "id": "case/尤诺/a13",
+   "kind": "skill",
+   "skill": "a13",
+   "skillName": "月弓·普攻第三段伤害",
+   "skillType": "共鸣解放",
+   "mult": 334.02,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 19471.061,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 19471.061,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 19471.061,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 19471.061,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 19471.061,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 19471.061,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 32127.25,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 32127.25,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 32127.25,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 32127.25,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 35473.839,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 35473.839,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 35473.839,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 334.02,
+       "dmg": 35473.839,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=32127.250 / c5=35473.839（共 3 档）"
+  },
+  {
+   "id": "case/尤诺/r31",
+   "kind": "skill",
+   "skill": "r31",
+   "skillName": "越限的弦引伤害",
+   "skillType": "共鸣解放",
+   "mult": 439.58,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 25624.48,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 25624.48,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 25624.48,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 25624.48,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 25624.48,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 25624.48,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 42280.393,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 42280.393,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 42280.393,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 42280.393,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 46684.6,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 46684.6,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 46684.6,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 439.58,
+       "dmg": 46684.6,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=42280.393 / c5=46684.600（共 3 档）"
+  },
+  {
+   "id": "case/尤诺/e4",
+   "kind": "skill",
+   "skill": "e4",
+   "skillName": "至臻的完满伤害",
+   "skillType": "共鸣技能",
+   "mult": 159.05,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 8687.219,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 159.05,
+       "dmg": 8687.219,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8687.219,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 159.05,
+       "dmg": 8687.219,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8687.219,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 159.05,
+       "dmg": 8687.219,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8687.219,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 159.05,
+       "dmg": 8687.219,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8687.219,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 159.05,
+       "dmg": 8687.219,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8687.219,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 159.05,
+       "dmg": 8687.219,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 96078.289,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1759.05,
+       "dmg": 96078.289,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=96078.289（共 2 档）"
+  },
+  {
+   "id": "case/尤诺/r41",
+   "kind": "skill",
+   "skill": "r41",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 1093.46,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 63741.172,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 63741.172,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 63741.172,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 63741.172,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 63741.172,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 63741.172,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 63741.172,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 63741.172,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 63741.172,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 63741.172,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 70380.877,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 70380.877,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 70380.877,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1093.46,
+       "dmg": 70380.877,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=70380.877（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/尤诺/a11/afterSelf-pledge",
+   "kind": "source",
+   "target": "尤诺",
+   "targetSkill": "a11",
+   "panels": [
+    {
+     "chr": "尤诺",
+     "spec": {
+      "key": "尤诺",
+      "set": "rdzfzg",
+      "setName": "荣斗铸锋之冠",
+      "setAlt": [
+       "啸谷长风",
+       "流云逝尽之空",
+       "愿戴荣光之旅"
+      ],
+      "weaponName": "万物持存的注释",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动增伤",
+       "3★气动增伤",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 950,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 啸谷长风 / 流云逝尽之空 / 愿戴荣光之旅",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "尤诺": 3
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "尤诺",
+     "skill": "r11"
+    },
+    {
+     "t": 1,
+     "chr": "尤诺",
+     "skill": "a11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "尤诺",
+     "skill": "a11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 13636.65,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 126.45,
+      "dmg": 13636.65,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 12162.418,
+    "soloHits": 1,
+    "ratio": 1.121212081,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.1,
+     1.14
+    ]
+   },
+   "note": "维度③（**注意口径**）：这条比的是【苍白死光的祝颂】层数（yn_c1_deep = 0.04×层，engine 内联 ynState），不是 C3 —— C3 的 65%（ch__3_deep_16）是 dur:999 常驻条目、两边都吃。实测 ×1.1212 = (1+0.65+0.20)/(1+0.65)，即 5 层 ×4% = +20%",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/尤诺/r31/afterSelf-pledge",
+   "kind": "source",
+   "target": "尤诺",
+   "targetSkill": "r31",
+   "panels": [
+    {
+     "chr": "尤诺",
+     "spec": {
+      "key": "尤诺",
+      "set": "rdzfzg",
+      "setName": "荣斗铸锋之冠",
+      "setAlt": [
+       "啸谷长风",
+       "流云逝尽之空",
+       "愿戴荣光之旅"
+      ],
+      "weaponName": "万物持存的注释",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动增伤",
+       "3★气动增伤",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 950,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 啸谷长风 / 流云逝尽之空 / 愿戴荣光之旅",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "尤诺": 3
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "尤诺",
+     "skill": "r11"
+    },
+    {
+     "t": 1,
+     "chr": "尤诺",
+     "skill": "e2"
+    },
+    {
+     "t": 1.5,
+     "chr": "尤诺",
+     "skill": "r31"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1.5,
+     "chr": "尤诺",
+     "skill": "r31"
+    }
+   ],
+   "expect": {
+    "targetDmg": 47405.289,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 3,
+      "mult": 439.58,
+      "dmg": 47405.289,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 42280.393,
+    "soloHits": 1,
+    "ratio": 1.121212118,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.1,
+     1.14
+    ]
+   },
+   "note": "维度③：同口径（苍白死光 5 层 = +20% deep，实测 ×1.1212）。本轮对 C3 的改动是 onlySkills 补齐（越限的弦引 r31 / 强化月弓 a21~a23 / 月弓闪避反击 s21 / e3），由 C230 逐条断言，不由本卡比值证明",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/尤诺/r31/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 1980.652558,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 2178.717814
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/尤诺/r31/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 1980.652558,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 2178.717814
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/尤诺/r31/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.048780488,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.048780488,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 1980.652558,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 2077.269756
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/尤诺/r31/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009756098,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.009756098,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 1980.652558,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 1999.975997
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/尤诺/r31/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 1980.652558,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 2087.439298
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}
