@@ -132,7 +132,20 @@ const BASELINE = {
   //        e42 −235.018 / r1 −58.443 / e31 −45.984 / e11 −17.463 / 变1 −16.232 / e23 −15.126 / e22 −11.860 /
   //        q −8.532 / e21 −8.088 / a1 −4.662）
   //     其余本批改动（Q1 相里要追击 / Q2 衍构模体随动 / Q3 三条伤害类型）**都不在两支预设轴里** → 赞菲光 0 行。
-  plan_jin: 1126149,
+  // v387（2026-11-17）：今汐「惊龙破空」按原文合成「一次施放两段」后重定基线。
+  //   原文（1304.json skill[2] 共鸣回路·万物一心）：「共鸣技能替换为共鸣技能惊龙破空，**形成【熠日】攻击目标，
+  //     并在短暂时间后引爆【炳星】**」→ 熠日(e41) + 炳星(e42) = 同一次施放的两段（57 号报告 §2 方案）。
+  //   改法：`e42.attach = [{skill:"e41",delay:0.2}]`（数据侧只加字段，两条技能都保留）；
+  //     轴里只写 e42 一行 → 引擎按 delay 追加 e41 命中；**轴一行没加**（plan_jin 仍是 40 行）。
+  //   旧值 → 新值：plan_jin 1,126,149 → **1,151,568**（+25,419.760）｜plan_zanfei 2,334,779（**一位没动**，赞菲光没有今汐）
+  //   逐命中行归因：今折守 61 行 → 63 行，**只有 2 行是新增**，其余 61 行逐位不变：
+  //     · 14.0s 熠日 119.34% → 12,709.880（由 13.8s 炳星 e42 追加）
+  //     · 26.4s 熠日 119.34% → 12,709.880（由 26.2s 炳星 e42 追加）
+  //     两行相加 25,419.760 = 总差**逐位相同**。
+  //   同批「延奏算切人信号」的修复对本轴 **0 行**：今汐延1【驭时】倍率 0，只记「施放」+ 开窗口，不产生伤害行
+  //     （她的延奏现在能被识别了 —— 见 duet.outros，但数字不变）；赞菲光不在受影响面。
+  //   ★ 同批 rotation/今汐@c0/c1/c3/c6 也各漂 +1 行（8.2s 熠日），见 57 号报告 §10。
+  plan_jin: 1151568,
   plan_zanfei: 2334779,
 };
 
@@ -7840,9 +7853,11 @@ export async function runAll() {
       ensureChar('jin');
       ECHO_CONFIG['jin'].chain = 0;
       var sd = SKILLS['jin'].filter(function(s){ return s.code==='e42'; })[0];
+      // ★ v387：e42 现在带 attach（熠日 e41 +0.2s）→ 命中表末尾是追加的 e41，必须按 skill 取 e42 那一行
       function m(res){
         var r = runSimulation([{t:1, chr:'jin', skill:'e42', mult:null, times:1, res:res, note:''}]);
-        return +r.hits[r.hits.length-1].mult.toFixed(4);
+        var h = r.hits.filter(function(x){ return x.sid === 'e42'; })[0];
+        return +h.mult.toFixed(4);
       }
       return JSON.stringify({ resPerPoint: sd.resPerPoint, resMax: sd.resMax, resName: sd.resName,
         m0: m(0), m10: m(10), m50: m(50), m60: m(60), base: sd.mult });
@@ -8234,6 +8249,193 @@ export async function runAll() {
       + "｜秋水 C6 两个窗口 dur = " + o.crit + "s / " + o.heavy + "s（原文「虚实之门 10 秒」）";
   } catch (e) { n287 = String(e.message); }
   add("C287", "莫特斐延奏38%+秋水C6窗口", c287, n287);
+
+  // C288 今汐「惊龙破空」= 同一次施放的两段（v387 · 用户 2026-11-17 派单 · 57 号 §2/§10）
+  //   原文（1304.json skill[2]）：「共鸣技能替换为共鸣技能惊龙破空，形成【熠日】攻击目标，
+  //     并在短暂时间后引爆【炳星】」→ 熠日(e41) + 炳星(e42) 是同一次施放的两段。
+  //   数据侧 `e42.attach = [{skill:"e41",delay:0.2}]`；轴里只写 e42 一行 → 引擎按 delay 追加 e41。
+  //   守 4 件：① 单发 e42 产出 2 段（e41 @ +0.2s，倍率 119.34、带 attachedOf）
+  //            ② 轴里手写了这一手的 e41（|Δt| ≤ 1 秒）→ 不重复追加（不双算）
+  //            ③ e41/e42 两条技能都还在，`onlySkills:["e41"]` 仍只作用于熠日（炳星不吃）
+  //            ④ 预设轴「一行不加」：今折守 e42 两行 → 各产出 1 段熠日（合计 2 段）
+  let c288 = false, n288 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin'); ECHO_CONFIG['jin'].chain = 0;
+      function sim(rows){ return runSimulation(rows.map(function(r){ return {t:r.t, chr:'jin', skill:r.skill, mult:null, times:1, res:r.res||0, note:''}; })); }
+      var one = sim([{t:1, skill:'e42', res:0}]);
+      var dup = sim([{t:0.4, skill:'e41'}, {t:1, skill:'e42', res:0}]);          // 手写 e41 在 e42 前 0.6s
+      // onlySkills:["e41"] 只作用于熠日
+      var b41 = {id:'tmp_only41', name:'tmp', zone:'mult', value:1, onlySkills:['e41'], start:0, end:100};
+      ensureChar('jin');
+      var w = whiteAtkOf('jin');
+      var e41_no = Engine.Damage.hit('jin','e41',[],w,null,1,0).dmgVal;
+      var e41_yes = Engine.Damage.hit('jin','e41',[b41],w,null,1,0).dmgVal;
+      var e42_no = Engine.Damage.hit('jin','e42',[],w,null,1,0).dmgVal;
+      var e42_yes = Engine.Damage.hit('jin','e42',[b41],w,null,1,0).dmgVal;
+      var sd42 = SKILLS['jin'].filter(function(s){return s.code==='e42';})[0];
+      var sd41 = SKILLS['jin'].filter(function(s){return s.code==='e41';})[0];
+      return JSON.stringify({
+        one: one.hits.map(function(h){return {t:h.t, sid:h.sid, mult:h.mult, att:h.attachedOf||null};}),
+        dupN: dup.hits.filter(function(h){return h.sid==='e41';}).length,
+        dup41: dup.hits.filter(function(h){return h.sid==='e41';}).map(function(h){return h.t;}),
+        attach: sd42.attach, keep41: !!sd41, keep42: !!sd42,
+        r41: e41_yes/e41_no, r42: e42_yes/e42_no
+      });
+    })()`));
+    const one = o.one.filter(h => h.sid === 'e42' || h.sid === 'e41');
+    const add41 = o.one.filter(h => h.sid === 'e41');
+    c288 = o.one.length === 2 && add41.length === 1 && Math.abs(add41[0].t - 1.2) < 1e-9
+      && Math.abs(add41[0].mult - 119.34) < 1e-9 && add41[0].att === 'e42'
+      && o.dupN === 1 && o.dup41[0] === 0.4
+      && o.attach && o.attach[0].skill === 'e41' && Math.abs(o.attach[0].delay - 0.2) < 1e-9
+      && o.keep41 && o.keep42
+      && Math.abs(o.r41 - 2) < 1e-6 && Math.abs(o.r42 - 1) < 1e-9;
+    n288 = "单发 e42 → " + o.one.length + " 段（" + one.map(h => h.sid + "@" + h.t + "×" + h.mult).join("、") + "）"
+      + "｜手写 e41@0.4 + e42@1 → 熠日只 1 段（" + o.dup41.join(",") + "，去重 ✓）"
+      + "｜两条技能都在（e41/e42 " + (o.keep41 && o.keep42 ? "✓" : "✗") + "），onlySkills:['e41'] → 熠日 ×" + o.r41.toFixed(3) + "（应 2）、炳星 ×" + o.r42.toFixed(3) + "（应 1）";
+  } catch (e) { n288 = String(e.message); }
+  add("C288", "惊龙破空：一次施放两段", c288, n288);
+
+  // C289 延奏技能也算「角色切换」信号（v387 修 57 号 §8-Q2 的 bug）
+  //   旧实现两个问题：① 切人只认「变奏技能」事件；② 找延奏时用 `mult > 0` 过滤，
+  //     把今汐 延1【驭时】（倍率 0）整个筛掉了（全库 62 条延* 技能里 42 条倍率是 0）。
+  //   新判据：branch = 延奏技能 / castTypes 含延奏 / 代码前缀「延」——**不看倍率**。
+  //   守 4 件：① 预设轴里今汐 15.4s 拿同奏后折枝登场 → 今汐施放延1（倍率 0，只记施放不产生伤害行）
+  //            ② 倍率 0 的延奏不产生 0 伤害行（ledger 里没有 延1 行）
+  //            ③ 心 队：队友用**普攻**登场（不是变奏）→ 心 延1（倍率 100）真的打出来（旧引擎这里是 0）
+  //            ④ 反向自证：今汐拿同奏后 5 秒内没有切人 → 不施放延奏（outros 空）
+  let c289 = false, n289 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      var pre = { duet: LAST_RES.duet.outros,
+        jinYan: LAST_RES.hits.filter(function(h){return h.sid==='延1' && chrCN(h.chr)==='今汐';}).length,
+        shouYan: LAST_RES.hits.filter(function(h){return h.sid==='延1' && chrCN(h.chr)==='守岸人';}).length };
+      // ③ 心：队友普攻登场
+      ensureChar('心'); ensureChar('卡卡罗');
+      var r3 = runSimulation([
+        {t:1, chr:'心', skill:'变1', mult:null, times:1, res:0, note:''},
+        {t:2, chr:'心', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:3, chr:'卡卡罗', skill:'a01', mult:null, times:1, res:0, note:''}
+      ]);
+      var xin = r3.hits.filter(function(h){ return h.sid === '延1' && h.chr === '心'; });
+      // ④ 反向自证：今汐拿同奏后 5 秒内不切人（只有自己继续打）
+      var r4 = runSimulation([
+        {t:1, chr:'jin', skill:'e42', mult:null, times:1, res:30, note:''},
+        {t:3, chr:'jin', skill:'a1', mult:null, times:1, res:0, note:''}
+      ]);
+      return JSON.stringify({ pre: pre, xinN: xin.length, xinMult: xin[0] ? xin[0].mult : null,
+        xinT: xin[0] ? xin[0].t : null, r4: r4.duet.outros });
+    })()`));
+    const preOut = o.pre.duet || [];
+    const jinOut = preOut.filter(x => x.chr === '今汐' && x.skill === '延1');
+    c289 = jinOut.length === 1 && jinOut[0].mult === 0 && jinOut[0].hit === false && Math.abs(jinOut[0].t - 15.4) < 1e-9
+      && o.pre.jinYan === 0 && o.pre.shouYan === 1     // 引擎代施的今汐延1 不产生伤害行；轴上手写的守岸人延1 照旧 1 行（mult 0）
+      && o.xinN === 1 && Math.abs(o.xinMult - 100) < 1e-9 && Math.abs(o.xinT - 3) < 1e-9
+      && (o.r4 || []).length === 0;
+    n289 = "预设轴：今汐 " + jinOut[0].t + "s 施放延1（倍率 " + jinOut[0].mult + "，hit=" + jinOut[0].hit
+      + "，不产生伤害行 " + (o.pre.jinYan === 0 ? "✓" : "✗") + "；轴上手写的守岸人延1 仍 " + o.pre.shouYan + " 行/倍率0）"
+      + "｜心 队队友普攻登场 → 心延1 打出 " + o.xinN + " 段 ×" + o.xinMult + "（" + o.xinT + "s，旧引擎此处为 0）"
+      + "｜反向自证：拿同奏后不切人 → outros 空 " + ((o.r4 || []).length === 0 ? "✓" : "✗");
+  } catch (e) { n289 = String(e.message); }
+  add("C289", "延奏识别为切人信号", c289, n289);
+
+  // C290 今汐【韶光】自动积累（v387 · FEATURES.resAuto · 默认关闭）
+  //   原文：「造成属性伤害时 +1（同类属性每3秒1次）」「协同攻击造成伤害时 +2（同上）」
+  //        「延奏【驭时】：间隔缩短为每1秒1次，持续20秒」；用户 Q3：两条效果**叠加**（协同那一击 +2 与 +1 都吃）
+  //   守 5 件：① 开关默认 false，预设轴（手填 50）逐位不变
+  //            ② 开关开 + 轴行留空 → 预设计算 17 / 33 层（每轮 4 点：冷凝协同 3 + 衍射 1）
+  //            ③ 驭时窗口内间隔 = 1 秒（窗口 15.4~35.4 为例）；关掉窗口 → 全程 3 秒，层数显著变少
+  //            ④ 上限 50：池子不会超过 50
+  //            ⑤ 反向自证：把窗口 icd 改成 0（每击都触发）→ 层数暴涨
+  let c290 = false, n290 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      var defOn = !!FEATURES.resAuto['今汐'];
+      function norm(dropRes){ return DEFAULT_AXIS_JIN.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; if(dropRes && o.skill==='e42') delete o.res; return o; }); }
+      function sim(rows, on){
+        FEATURES.resAuto['今汐'] = !!on;
+        var r = runSimulation(rows);
+        var ra = r.resAuto[0];
+        var sp = r.hits.filter(function(h){return h.shgSpend;}).map(function(h){return h.shgSpend.use;});
+        return { kpi: Math.round(r.cum), gained: ra.gained, pool: ra.pool, spends: sp, wins: ra.wins,
+                 trace: ra.trace, maxPool: ra.trace.reduce(function(a,t){return Math.max(a,t.pool);},0) };
+      }
+      var res = {};
+      res.off = sim(norm(false), false);
+      res.on = sim(norm(true), true);
+      var bakW = JSON.parse(JSON.stringify(window.DATA_RES_GAIN['今汐'].window));
+      window.DATA_RES_GAIN['今汐'].window.on = ['__none__'];         // ③ 关掉驭时窗口 → 全程 3 秒
+      res.noWin = sim(norm(true), true);
+      window.DATA_RES_GAIN['今汐'].window = bakW;
+      window.DATA_RES_GAIN['今汐'].window.icd = 0;                    // ⑤ 反向自证
+      res.badIcd = sim(norm(true), true);
+      window.DATA_RES_GAIN['今汐'].window = bakW;
+      FEATURES.resAuto['今汐'] = false;
+      // ③ 窗口内间隔抽样：on 口径下 冷凝/衍射每条 +层的时间差
+      var ct = res.on.trace.filter(function(t){return t.add>0 && t.kind==='normal';}).map(function(t){return t.t;});
+      return JSON.stringify({ defOn: defOn, off: {kpi:res.off.kpi, spends:res.off.spends, n:res.off.trace.length},
+        on: {kpi:res.on.kpi, gained:res.on.gained, spends:res.on.spends, wins:res.on.wins, maxPool:res.on.maxPool},
+        noWin: {kpi:res.noWin.kpi, gained:res.noWin.gained, spends:res.noWin.spends},
+        badIcd: {kpi:res.badIcd.kpi, spends:res.badIcd.spends},
+        normTimes: ct });
+    })()`));
+    const gaps = [];
+    for (let i = 1; i < o.normTimes.length; i++) {
+      const d = o.normTimes[i] - o.normTimes[i - 1];
+      gaps.push(+d.toFixed(3));
+    }
+    const has1 = gaps.some(g => Math.abs(g - 1) < 1e-6);
+    c290 = o.defOn === false
+      && o.off.kpi === 1151568 && o.off.n === 0
+      && o.on.kpi === 914390 && o.on.spends[0] === 17 && o.on.spends[1] === 33 && o.on.maxPool <= 50
+      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 819518
+      && o.badIcd.spends[1] === 43 && o.badIcd.kpi === 961825 && has1;
+    n290 = "开关默认 " + o.defOn + "（关 → 手填 50 不变 " + o.off.kpi + " ✓）"
+      + "｜开 + 轴行留空 → KPI " + o.on.kpi + "，层数 " + o.on.spends.join("/") + "（冷凝协同 3 + 衍射 1 = 每轮 4 点）"
+      + "｜池峰值 " + o.on.maxPool + "（≤50 ✓）｜驭时窗 " + JSON.stringify(o.on.wins)
+      + "｜关窗口（全程3秒）→ " + o.noWin.spends.join("/") + " / KPI " + o.noWin.kpi
+      + "｜反向自证 窗口icd=0 → " + o.badIcd.spends.join("/") + "（" + o.badIcd.kpi + "）";
+  } catch (e) { n290 = String(e.message); }
+  add("C290", "韶光自动积累(3s/驭时1s/叠加)", c290, n290);
+
+  // C291 手填与自动并存（用户 Q4）：轴行填了值 = 手填生效（以手填为起点，本次施放消耗掉）
+  //   守 3 件：① 开关开 + 轴行填 50 → 与开关关逐位相同（1,151,568，use=50 且 manual=true）
+  //            ② 同一轴里「第一手手填 30 / 第二手留空」→ 第一手用 30、第二手用自动攒到的层数
+  //            ③ 每步留痕：hits[].shgSpend 与 trace 里的 +2/+1/消耗都带「当前层数」
+  let c291 = false, n291 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      function norm(rows, dropRes){ return rows.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; if(dropRes && o.skill==='e42') delete o.res; return o; }); }
+      FEATURES.resAuto['今汐'] = true;
+      var manual = runSimulation(norm(DEFAULT_AXIS_JIN, false));
+      var mixed = norm(DEFAULT_AXIS_JIN, true);
+      mixed.forEach(function(r){ if (r.t === 13.8) r.res = 30; });   // 第一手手填 30、第二手留空
+      var mix = runSimulation(mixed);
+      FEATURES.resAuto['今汐'] = false;
+      var base = runSimulation(norm(DEFAULT_AXIS_JIN, false));
+      return JSON.stringify({
+        manualKpi: Math.round(manual.cum), baseKpi: Math.round(base.cum),
+        manualSpend: manual.hits.filter(function(h){return h.shgSpend;}).map(function(h){return {use:h.shgSpend.use, manual:h.shgSpend.manual};}),
+        mixSpend: mix.hits.filter(function(h){return h.shgSpend;}).map(function(h){return {use:h.shgSpend.use, manual:h.shgSpend.manual};}),
+        mixKpi: Math.round(mix.cum),
+        traceSample: mix.resAuto[0].trace.filter(function(t){return t.add>0 || t.kind==='spend';}).slice(0,6).map(function(t){return t.kind+'@'+t.t+':'+t.add+'→'+t.pool;}),
+        hitShg: (function(){ var h = mix.hits.filter(function(x){return x.shg;})[0]; return h ? h.shg : null; })()
+      });
+    })()`));
+    c291 = o.manualKpi === o.baseKpi && o.manualKpi === 1151568
+      && o.manualSpend.length === 2 && o.manualSpend.every(s => s.use === 50 && s.manual === true)
+      && o.mixSpend.length === 2 && o.mixSpend[0].use === 30 && o.mixSpend[0].manual === true
+      && o.mixSpend[1].manual === false && o.mixSpend[1].use > 0 && o.mixSpend[1].use <= 50
+      && o.traceSample.length > 0 && o.hitShg && o.hitShg.length > 0;
+    n291 = "开自动 + 轴行手填 50 → " + o.manualKpi + "（= 关自动 " + o.baseKpi + " ✓，use=" + o.manualSpend.map(s => s.use + (s.manual ? "手填" : "")).join("/") + "）"
+      + "｜混合轴（第一手填 30、第二手留空）→ 第一手 use=" + o.mixSpend[0].use + "(手填)、第二手 use=" + o.mixSpend[1].use + "(自动)，KPI " + o.mixKpi
+      + "｜留痕样例 " + JSON.stringify(o.traceSample) + "｜命中行 shg " + JSON.stringify(o.hitShg);
+  } catch (e) { n291 = String(e.message); }
+  add("C291", "韶光手填与自动并存", c291, n291);
 
 
 

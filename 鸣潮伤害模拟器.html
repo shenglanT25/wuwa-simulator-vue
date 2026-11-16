@@ -3303,6 +3303,10 @@
       "赞妮": false,   // v378 B6：zf（焰光/烈阳余烬/灼焰）+ ZANFEI_PASSIVE（3/6 链焰光加成、斩棘）→ DATA_STATES.赞妮
       "菲比": false,   // v378 B6：feiState（祈愿/福音/赦罪·告解 + 1/3 链倍率 + 光噪附加）→ DATA_STATES.菲比
     }, FEATURES.legacyRoleBranches || {});
+    // ★ v387：资源「获取侧」总开关（默认关闭 = 保持旧口径：轴行「资源」列手填）
+    //   规则/间隔/窗口一律读 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处），引擎不写死数值。
+    //   打开方式（控制台）：FEATURES.resAuto["今汐"] = true; recalc();
+    FEATURES.resAuto = Object.assign({ "今汐": false }, FEATURES.resAuto || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
       if (FEATURES.legacyRoleBranches[cn] !== false) return true;
@@ -4965,7 +4969,17 @@
         perStack: Number(src.perStack) || 0.03,
       };
     })();
-    function duetInit() { return { hold: new Map(), icd: new Map(), provided: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, suoExtra: -1, xinPending: false, suoGiven: 0 }; }
+    function duetInit() { return { hold: new Map(), icd: new Map(), provided: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, suoExtra: -1, xinPending: false, suoGiven: 0, outros: [] }; }
+    // 「是不是延奏技能」：数据里的类型标记优先（data\角色-技能.js 的 DATA_SKILL_BRANCH → branch="延奏技能"，
+    //   或 castTypes 含「延奏」），其次按技能代码前缀「延」兜底。
+    //   ★ v387（修 57 号 §8-Q2 的 bug）：判定**不再看倍率**。旧写法在 duetOnSwitch 里用 `s.mult > 0` 过滤，
+    //     把今汐 延1【驭时】（倍率 0、只加窗口不造成伤害）整个筛掉了 —— 全库 62 条延* 技能里 42 条倍率是 0。
+    function isOutroSkill(s) {
+      if (!s) return false;
+      if (s.branch === "延奏技能") return true;
+      if (Array.isArray(s.castTypes) && s.castTypes.indexOf("延奏") >= 0) return true;
+      return /^延/.test(String(s.id || s.code || ""));
+    }
     function duetHolder(duet, chr, t) {
       const u = duet.hold.get(chr);
       return u != null && t <= u;
@@ -4977,7 +4991,9 @@
       const _hadDuet = duetHolder(duet, prevChr, t);   // 切换前「登场角色是否拥有同奏」
       if (_hadDuet) {
         duet.consumed = true; duet.hold.delete(prevChr);
-        const outro = (SKILLS[prevChr] || []).filter(function (s) { return s.branch === "延奏技能" && s.mult > 0; })[0];
+        // ★ v387：离场方施放自身延奏技能 —— 找「延奏技能」只认类型标记/代码前缀，**不再用 mult>0 过滤**
+        //   （今汐 延1【驭时】倍率 0，旧过滤器让她永远找不到 → 引擎识别不到她的延奏）
+        const outro = (SKILLS[prevChr] || []).filter(isOutroSkill)[0];
         if (outro && !axis.some(function (r) { return chrSame(r.chr, prevChr) && r.skill === outro.id && Math.abs((r.t || 0) - t) < 0.3; })) {
           out.extra = { chr: prevChr, skill: outro.id };
         }
@@ -5132,6 +5148,110 @@
       const duetRespChrs = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).duetResp; });
       const duetCanHold = [...axisChrs].some(function (c) { return !!DUET.gainOn[chrCN(c)] || !!DUET.gainCond[chrCN(c)]; });
       const duet = (duetRespChrs.length || duetCanHold) ? duetInit() : null;
+      // ============================================================
+      //  【韶光】获取侧（v387 · 数据驱动 · 默认关闭）
+      // ------------------------------------------------------------
+      //  规则/间隔/窗口全部来自 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处）；
+      //  本段只做解释，不写死数值。原文摘要：
+      //    「【韶光】上限50点。当今汐处于队伍中时，附近队伍中所有角色获得效果【韶华共济】。
+      //      【韶华共济】包含两个独立效果：
+      //       · 造成属性伤害时，为今汐提供1点【韶光】，同类属性伤害每3秒可触发1次。
+      //       · 协同攻击造成伤害时，为今汐提供2点【韶光】，同类属性伤害每3秒可触发1次。」
+      //    延奏【驭时】：「触发间隔缩短为同类属性伤害每1秒可触发1次，该效果持续20秒。」
+      //  口径（用户 2026-11-17 裁定）：① 间隔按原文（3 秒 / 驭时窗口内 1 秒×20 秒）；
+      //    ② 两条独立效果**叠加**（协同那一击同时 +2 与 +1，各桶按属性分）；③ 手填与自动并存。
+      //  开关：FEATURES.resAuto["今汐"]（默认 false = 保持旧口径，轴行「资源」列手填）。
+      // ============================================================
+      const RES_AUTO = (function () {
+        const tbl = window.DATA_RES_GAIN || {};
+        const list = [];
+        for (const _own in tbl) {
+          if (_own.charAt(0) === "_") continue;
+          const _cfg = tbl[_own] || {};
+          const _key = [...axisChrs].find(function (c) { return chrCN(c) === _own; });
+          if (!_key) continue;                                  // 该角色不在队 → 零影响
+          list.push({
+            own: _own, key: _key, cfg: _cfg,
+            on: !!(FEATURES.resAuto && FEATURES.resAuto[_own]),
+            pool: 0, last: new Map(), winUntil: -1, flushed: 0,
+            gained: 0, spent: 0, trig: 0, wins: [], trace: []
+          });
+        }
+        return list;
+      })();
+      // 把「已记账、还没折算」的命中按时间顺序换成层数（每一条都留痕：何时 +几 / 当前池）
+      function resAutoFlush() {
+        for (const st of RES_AUTO) {
+          if (!st.on) continue;
+          const cap = Number(st.cfg.cap) || 50;
+          const win = st.cfg.window || null;
+          for (; st.flushed < ledger.hits.length; st.flushed++) {
+            const h = ledger.hits[st.flushed];
+            if (!(Number(h.mult) > 0)) continue;              // 原文「造成属性伤害时」——0 倍率不算伤害
+            const t = Number(h.t) || 0;
+            const elem = h.elem || "-";
+            const coop = !!h.auto;                            // 协同攻击 = expandAuto 排的协同/后台命中
+            const inWin = !!win && t < st.winUntil - 1e-9;
+            for (const ru of (st.cfg.rules || [])) {
+              if (ru.kind === "coop" && !coop) continue;      // 协同桶只认协同命中
+              // 属性桶对协同命中**同样生效**（用户 Q3：两条独立效果叠加 → 冷凝协同每轮 2+1=3 点）
+              const k = ru.kind + "|" + elem;                 // 桶按属性分（不按角色）
+              const icd = inWin ? Number(win.icd) : Number(ru.icd);
+              const last = st.last.has(k) ? st.last.get(k) : -Infinity;
+              if (t - last < icd - 1e-9) continue;
+              st.last.set(k, t);
+              if (st.pool >= cap) {                           // 原文「上限50点」：满了就丢弃
+                st.trace.push({ t: t, kind: ru.kind, elem: elem, add: 0, pool: st.pool, by: chrCN(h.chr), skill: h.sid, win: inWin, full: true });
+                continue;
+              }
+              const add = Math.min(Number(ru.gain) || 0, cap - st.pool);
+              st.pool += add; st.gained += add; st.trig++;
+              st.trace.push({ t: t, kind: ru.kind, elem: elem, add: add, pool: st.pool, by: chrCN(h.chr), skill: h.sid, win: inWin });
+              if (!h.shg) h.shg = [];
+              h.shg.push({ kind: ru.kind, elem: elem, add: add, pool: st.pool, win: inWin });   // 明细行可见（+2/+1 与当前层数）
+            }
+          }
+        }
+      }
+      // 延奏【驭时】：开一个「间隔缩到 1 秒」的窗口（只有声明里 window.on 列到的技能）
+      function resAutoOnCast(chr, sid, t) {
+        for (const st of RES_AUTO) {
+          if (!st.on) continue;
+          if (chrCN(chr) !== st.own) continue;
+          const win = st.cfg.window;
+          if (!win) continue;
+          const list = Array.isArray(win.on) ? win.on : [win.on];
+          if (list.indexOf(String(sid)) < 0) continue;
+          st.winUntil = Math.max(st.winUntil, t + (Number(win.dur) || 20));
+          st.wins.push({ t: t, until: st.winUntil });
+          st.trace.push({ t: t, kind: "win", elem: "-", add: 0, pool: st.pool, by: chrCN(chr), skill: String(sid) });
+        }
+      }
+      // 消耗：轴行「资源」填了值 = 手填生效（以手填为起点）；留空 = 用池子里的层数
+      function resAutoSpend(ev, sd, t) {
+        for (const st of RES_AUTO) {
+          if (!st.on) continue;
+          if (!(Number(sd.resPerPoint) > 0)) continue;        // 只有带「每层倍率」的技能条才消耗
+          if (chrCN(ev.chr) !== st.own) continue;
+          const cap = Number(sd.resMax) || Number(st.cfg.cap) || 50;
+          const manual = Number(ev.res) > 0;
+          if (manual) {
+            // 手填生效：以手填层数为**起点**（本资源无逐层递减/失效机制 → 起点即本次可用层数），
+            //   随后按本次施放消耗掉（池子归零），之后的命中继续按原文节奏累积。
+            st.pool = Math.min(cap, Number(ev.res));
+            st.trace.push({ t: t, kind: "manual", elem: "-", add: 0, pool: st.pool, by: chrCN(ev.chr), skill: String(ev.skill) });
+            const _u = Math.min(cap, st.pool);
+            st.pool -= _u; st.spent += _u;
+            st.trace.push({ t: t, kind: "spend", elem: "-", add: -_u, pool: st.pool, by: chrCN(ev.chr), skill: String(ev.skill), use: _u, manual: true });
+            return { st: st, use: _u, manual: true };
+          }
+          const use = Math.min(cap, st.pool);
+          st.pool -= use; st.spent += use;
+          st.trace.push({ t: t, kind: "spend", elem: "-", add: -use, pool: st.pool, by: chrCN(ev.chr), skill: String(ev.skill), use: use });
+          return { st: st, use: use, manual: false };
+        }
+        return null;
+      }
       // 心 / 锁暝 共鸣链（v220）：同奏相关链需要读 chain；心还有 同奏/电磁 模态
       const xinKey = [...axisChrs].find(function (c) { return chrCN(c) === "心"; });
       const suoKey = [...axisChrs].find(function (c) { return chrCN(c) === "锁暝"; });
@@ -6495,7 +6615,17 @@
             if (_apD.indexOf("集谐·偏移") >= 0) _stD.up = true;
           }
         }
+        // ---- ★ v387：【韶光】获取侧（FEATURES.resAuto，默认关闭 → 全段空转）----
+        //   ① 本行若是延奏技能（如轴里手写的「今汐 延1」）→ 开【驭时】窗口
+        //   ② 把已记账、还没折算的命中换成层数（留痕在 hits[].shg）
+        //   ③ 本行若消耗资源（e42 的 resPerPoint）→ 得出本次用几层
+        if (RES_AUTO.length) {
+          if (isOutroSkill(sd)) resAutoOnCast(ev.chr, ev.skill, _tEv);
+          resAutoFlush();
+        }
         let _resUse = ev.res;
+        const _raSpend = RES_AUTO.length ? resAutoSpend(ev, sd, _tEv) : null;
+        if (_raSpend) _resUse = _raSpend.use;
         const _spendManual = (ev.spend !== undefined && ev.spend !== null && ev.spend !== "");
         if (sd.resMax && _resUse > sd.resMax) _resUse = sd.resMax;   // 层数上限（如焰光单次至多40）——旧存档填过大也不会越界
         if (zf) {
@@ -6581,6 +6711,8 @@
           : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
         TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         ledger.hits[ledger.hits.length - 1].manual = { pre: _pre, flag: _flag };
+        // ★ v387：【韶光】本次消耗了多少层（手填 or 自动）、消耗后池子里剩多少 —— 明细行可见
+        if (_raSpend) ledger.hits[ledger.hits.length - 1].shgSpend = { use: _raSpend.use, manual: !!_raSpend.manual, pool: _raSpend.st.pool };
         // ★ v376 Q4：卡提希娅 C2 第二半 ——【effectSettleOnce】「下一次直接造成伤害后，附加 N 层 + 立刻结算 1 次（不消耗层数）」
         //   与 C6 的 `zone:"effectSettle"`（满层**再附加**才结算，在 TL.applyEffects 里）是两套窗口，互不干扰：
         //     · effectSettle   = 被动看层数（附加前已满 → 结算）
@@ -6726,6 +6858,32 @@
             jingBefore: Math.round(_moJingBefore), xiangBefore: Math.round(_moXiangBefore),
             wideUntil: _mv2.wideUntil, blocked: !_moOK, why: _moWhy
           };
+        }
+        // ---- ★ v387：同一次施放产出多段伤害（今汐「惊龙破空」= 熠日 + 炳星）----
+        //   原文（1304.json skill[2] 共鸣回路·万物一心）：
+        //     「共鸣技能替换为共鸣技能惊龙破空，形成【熠日】攻击目标，并在短暂时间后引爆【炳星】」
+        //   → 同一次施放的两段；数据侧 `e42.attach = [{skill:"e41", delay:0.2}]`（只加字段，
+        //     e41/e42 两条技能都保留 → onlySkills:["e41"] / ["e42"] 照旧各自可引用）。
+        //   轴里只写 e42 一行就产出两段；若轴里已经手写了这次施放的 e41（同一手：|Δt| ≤ 1.0s），
+        //     本段不重复追加（原文「短暂时间后引爆炳星」，同一手的熠日/炳星必然在 1 秒内 ——
+        //     今汐输出轴卡里手写的那一手实测在 e42 前 0.6 秒）。
+        //   口径：追加命中吃同一个 nowActive（乘区照算）、不吃资源层（e41 没有 resPerPoint），
+        //     偏谐槽仍按主命中那一次累积（不在本段另加，保守）。
+        if (sd.attach && sd.attach.length) {
+          for (const _at of sd.attach) {
+            const _atSid = String(_at.skill || "");
+            const _atSd = skillDef(ev.chr, _atSid);
+            if (!_atSd || _atSd.id !== _atSid) continue;                     // 数据里没有这条技能 → 不追加
+            const _atT = _tEv + (Number(_at.delay) || 0);
+            const _dup = fullAxis.some(function (r) {
+              return !r.auto && chrSame(r.chr, ev.chr) && String(r.skill) === _atSid
+                && Math.abs((Number(r.t) || 0) - _tEv) <= 1.0;
+            });
+            if (_dup) continue;                                             // 轴里手写过了 → 不双算
+            const _rAt = Engine.Damage.hit(ev.chr, _atSid, nowActive, whiteAtk, null, 1, 0, _hitOpts);
+            TL.record(ledger, { t: _atT, chr: ev.chr, skill: _atSid, times: 1, attachOf: String(ev.skill) }, _atSd, _rAt, nowActive, targetState);
+            ledger.hits[ledger.hits.length - 1].attachedOf = String(ev.skill);
+          }
         }
         // 爱弥斯·光翼共奏（震谐模态）：额外 5 段；星屑共振 10 段；每层震谐轨迹 +4% 倍率
         if (aimState && chrCN(ev.chr) === "爱弥斯" && (String(ev.skill) === "e01" || String(ev.skill) === "e11")) {
@@ -6899,16 +7057,37 @@
               forChr: [_nx], scope: "team", who: "锁暝"
             });
           }
-          if (sd.branch === "变奏技能") {
-            const sw = duetOnSwitch(duet, prevChr, ev.chr, ev.t || 0, axis, duetStacksCap);
+          // ★ v387：切人信号识别（修 57 号 §8-Q2「引擎识别不到今汐的延奏」）
+          //   ① 变奏技能（branch = 变奏技能）：登场方施放变奏（既有口径，未改）
+          //   ② 延奏技能（延*，含倍率 0 的延奏）：原文「拥有【同奏】时，切换其他角色时，登场角色将施放自身
+          //      变奏技能，持有者则施放自身延奏技能」→ **延奏本身就是一次切人信号**；
+          //      旧实现只认 ①，延奏这条完全没走。
+          //   ③ 同奏持有者离场：持有同奏时，任何角色登场（本行 chr ≠ 上一条 chr）都算一次切人
+          //      —— 预设轴里今汐 13.8s 拿到同奏、15.4s 折枝登场（轴上没有「今汐 延1」这一行）走这条。
+          const _isVarEv = sd.branch === "变奏技能";
+          const _isYanEv = isOutroSkill(sd);
+          const _holderLeft = !!prevChr && !chrSame(prevChr, ev.chr) && duetHolder(duet, prevChr, _tEv);
+          if (_isVarEv || _isYanEv || _holderLeft) {
+            let _swPrev = prevChr, _swNext = ev.chr;
+            if (!_isVarEv && _isYanEv) { _swPrev = ev.chr; _swNext = nextChrMap.get(ev) || null; }
+            const sw = (_swPrev && _swNext)
+              ? duetOnSwitch(duet, _swPrev, _swNext, _tEv, axis, duetStacksCap)
+              : { extra: null, responded: false };
             if (sw.extra) {
               const _sd2 = skillDef(sw.extra.chr, sw.extra.skill);
-              const _na2 = [...buffMap.values()].filter(function (b) { return (ev.t || 0) >= b.start && (ev.t || 0) <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0); });
-              const _r2 = Engine.Damage.hit(sw.extra.chr, sw.extra.skill, _na2, whiteAtkOf(sw.extra.chr), null, 1, 0, _hitOpts);
-              const _ev2 = { t: ev.t || 0, chr: sw.extra.chr, skill: sw.extra.skill, times: 1, duet: true };
-              TL.record(ledger, _ev2, _sd2, _r2, _na2, targetState);
-              ledger.hits[ledger.hits.length - 1].duetOutro = true;
-              duet.extraDmg += _r2.dmgVal;
+              const _m2 = Number(_sd2.mult) || 0;
+              // 延奏【驭时】→ 打开资源获取间隔窗口（FEATURES.resAuto 关闭时是空操作）
+              resAutoOnCast(sw.extra.chr, sw.extra.skill, _tEv);
+              duet.outros.push({ t: _tEv, chr: chrCN(sw.extra.chr), skill: sw.extra.skill, mult: _m2, hit: _m2 > 0 });
+              // 有倍率的延奏生成命中；倍率 0 的延奏（今汐【驭时】/锁暝等）只记「施放」+ 开窗口，不产生 0 伤害行
+              if (_m2 > 0) {
+                const _na2 = [...buffMap.values()].filter(function (b) { return (ev.t || 0) >= b.start && (ev.t || 0) <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0); });
+                const _r2 = Engine.Damage.hit(sw.extra.chr, sw.extra.skill, _na2, whiteAtkOf(sw.extra.chr), null, 1, 0, _hitOpts);
+                const _ev2 = { t: ev.t || 0, chr: sw.extra.chr, skill: sw.extra.skill, times: 1, duet: true };
+                TL.record(ledger, _ev2, _sd2, _r2, _na2, targetState);
+                ledger.hits[ledger.hits.length - 1].duetOutro = true;
+                duet.extraDmg += _r2.dmgVal;
+              }
             }
             if (sw.responded) {
               duet.since = ev.t || 0;
@@ -6989,8 +7168,18 @@
           // v384 B9：把「持有窗口何时结束 / 获取冷却到何时」分开暴露，测试与诊断面板都读这两个
           holdEnd: duet.hold.size ? Math.max(...duet.hold.values()) : null,
           icd: Object.fromEntries(duet.icd), holdDur: DUET.holdDur,
-          provided: Object.fromEntries(duet.provided)
+          provided: Object.fromEntries(duet.provided),
+          // ★ v387：本次模拟里「持有者离场时施放的自身延奏」（含倍率 0 的延奏 —— 只记施放、不产生伤害行）
+          outros: duet.outros || []
         } : null,
+        // ★ v387：【韶光】获取侧终态与逐步留痕（FEATURES.resAuto 关闭时为 on:false、pool 恒 0）
+        resAuto: RES_AUTO.length ? RES_AUTO.map(function (st) {
+          return {
+            owner: st.own, on: st.on, pool: st.pool, cap: Number(st.cfg.cap) || 50,
+            gained: st.gained, spent: st.spent, trig: st.trig,
+            winUntil: st.winUntil, wins: st.wins, trace: st.trace
+          };
+        }) : null,
         utility: utilityState,
         energy: Object.fromEntries(energyState),
         xin: xinRes,
@@ -7718,6 +7907,8 @@
           auto: it.auto || null,
           // ★ v385 B8补丁批 Q1：延奏【链式】跨角色追击的声明（只有相里要 延1 有；其余技能 null）
           chase: it.chase || null,
+          // ★ v387：同一次施放产出多段伤害的声明（只有今汐 e42 有：熠日 e41 +0.2s）
+          attach: it.attach || null,
           tag: it.tag || "",
           dps: it.dps || null,
           resPerPoint: it.resPerPoint || 0,   // 资源机制：每层为该技能增加的倍率%（今汐韶光）
@@ -8079,6 +8270,15 @@
     <b>满足</b><span>${row.flag ? "✔ 已勾选" : "—"}</span>
   </div></div>`);
       // 2. 手动列是否生效
+      // ★ v387：【韶光】层数留痕（FEATURES.resAuto 打开时才有；关闭时本段不出现）
+      if (hit && ((hit.shg && hit.shg.length) || hit.shgSpend)) {
+        const _pts = [];
+        (hit.shg || []).forEach(function (g) {
+          _pts.push("+" + g.add + "（" + (g.kind === "coop" ? "协同" : "属性") + "·" + g.elem + (g.win ? "·驭时1秒" : "") + "）→ " + g.pool);
+        });
+        if (hit.shgSpend) _pts.push("消耗 " + hit.shgSpend.use + "（" + (hit.shgSpend.manual ? "手填" : "自动累积") + "）→ 剩 " + hit.shgSpend.pool);
+        pieces.push(`<div class="diag-sec"><h4>韶光层数（本次命中）</h4><div class="diag-ok">${diagEsc(_pts.join("　｜　"))}</div></div>`);
+      }
       if (row.pre || row.flag) {
         if (isMapped) {
           pieces.push(`<div class="diag-ok">本行手动前置已接入：${diagEsc(hint.note)}。${row.flag ? "同时把「满足」视为真。" : ""}</div>`);
@@ -8602,7 +8802,7 @@
              style="width:56px;font-size:11px;padding:2px 4px;${(r.res && r.res > 0) ? "border-color:var(--gold);color:var(--gold);font-weight:bold" : ""}"
              title="${sd.resName || '资源'}层数（0~${sd.resMax || 50}，留空=自动）：每层使该技能倍率 +${sd.resPerPoint}%（当前倍率 ${sd.mult}${r.res ? (" + " + sd.resPerPoint + "×" + r.res + " = " + (sd.mult + sd.resPerPoint * r.res).toFixed(2)) : ""}）"
              onchange="axisState[${idx}].res=Math.max(0,Math.min(${sd.resMax || 50},parseInt(this.value)||0));renderAxisTable();recalc()">`
-            + `<div style="font-size:9px;color:var(--gold);white-space:nowrap">${sd.resName || ''}${r.res > 0 ? (" 倍率→" + (sd.mult + sd.resPerPoint * r.res).toFixed(0)) : (_h && _h.zf && _h.zf.res > 0 ? (" 自动" + _h.zf.res + "→" + (sd.mult + sd.resPerPoint * _h.zf.res).toFixed(0)) : "")}</div>`
+            + `<div style="font-size:9px;color:var(--gold);white-space:nowrap">${sd.resName || ''}${r.res > 0 ? (" 倍率→" + (sd.mult + sd.resPerPoint * r.res).toFixed(0)) : (_h && _h.shgSpend && !_h.shgSpend.manual ? (" 自动" + _h.shgSpend.use + "→" + (sd.mult + sd.resPerPoint * _h.shgSpend.use).toFixed(0)) : (_h && _h.zf && _h.zf.res > 0 ? (" 自动" + _h.zf.res + "→" + (sd.mult + sd.resPerPoint * _h.zf.res).toFixed(0)) : ""))}</div>`
             : `<span style="font-size:10px;color:var(--txt3)">—</span>`}</td>
       <td><input type="number" step="1" min="0" value="${r.spend == null ? '' : r.spend}"
            style="width:46px;font-size:11px;padding:2px 4px;${r.spend != null ? "border-color:#e8a33d;color:#ffe1a6" : ""}"

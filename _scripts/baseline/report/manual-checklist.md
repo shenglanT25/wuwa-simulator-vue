@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-16T23:05:43.180Z ｜ 引擎 a84d083
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-16T23:36:35.179Z ｜ 引擎 85250f3
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），
 > 再跑 `node _scripts\baseline-run.mjs`；如果数字变了，先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
@@ -769,10 +769,10 @@
 - `rotation/丹瑾@c3`（输出轴 8 步 / 链 3）：整轴 66759，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c6`（输出轴 8 步 / 链 6）：整轴 75544，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/仇远`（输出轴 4 步 / 链 0）：整轴 47430，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/今汐@c0`（输出轴 15 步 / 链 0）：整轴 486403，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/今汐@c1`（输出轴 15 步 / 链 1）：整轴 562880，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/今汐@c3`（输出轴 15 步 / 链 3）：整轴 678623，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/今汐@c6`（输出轴 15 步 / 链 6）：整轴 1070016，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/今汐@c0`（输出轴 15 步 / 链 0）：整轴 494754，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/今汐@c1`（输出轴 15 步 / 链 1）：整轴 573551，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/今汐@c3`（输出轴 15 步 / 链 3）：整轴 691579，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/今汐@c6`（输出轴 15 步 / 链 6）：整轴 1089824，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/凌阳@c0`（输出轴 8 步 / 链 0）：整轴 90509，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/凌阳@c1`（输出轴 8 步 / 链 1）：整轴 90509，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/凌阳@c3`（输出轴 8 步 / 链 3）：整轴 90509，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -895,7 +895,7 @@
 - `rotation/长离@c3`（输出轴 12 步 / 链 3）：整轴 285761，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/长离@c6`（输出轴 12 步 / 链 6）：整轴 457031，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/露帕`（输出轴 5 步 / 链 0）：整轴 139044，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/plan_jin`（预设方案镜像 1126149）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
+- `rotation/plan_jin`（预设方案镜像 1151568）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei`（预设方案镜像 2334779）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 
 **合计待人工核 687 条**

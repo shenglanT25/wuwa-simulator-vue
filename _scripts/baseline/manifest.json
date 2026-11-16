@@ -1,12 +1,12 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-16T23:05:43.180Z",
+ "generatedAt": "2026-11-16T23:36:35.179Z",
  "engine": {
-  "git": "a84d083",
+  "git": "85250f3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "f2d7c8b676dd220620f748838ba3325fe6e0cb43388ad47a2367ca25c812165c",
+  "htmlSha": "bb6d1314cc725d403aa04e2b3feeb609da2f35319606ca2a5f5acb429e8a2a61",
   "testBaseline": {
-   "plan_jin": 1121524,
+   "plan_jin": 1151568,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -75,7 +75,7 @@
   },
   {
    "path": "_scripts/baseline/cards/今汐.json",
-   "sha256": "3261ac312c732a9e3912607f3cc50fd9bce5fca3e131060a386fb4898ad0ebe0"
+   "sha256": "0ed8b95af9e2a1950c8d117dde547ca1aaa9a93c5ca957cd2042c5ff8ba7cbd5"
   },
   {
    "path": "_scripts/baseline/cards/凌阳.json",
@@ -231,7 +231,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "2cb1ed4ed39795db58081f30cfe9764fe39da70aa8100ef38da5b7bdfff4635c"
+   "sha256": "95527506976b38da6577b48366dd767437a244d1e2d22ce95ef7e9984dbe3c47"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -263,19 +263,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/今汐@c0.json",
-   "sha256": "e0d9f24c6301baa13ed33265b976395e4df071546d7a7df64362af0e26f1bdb2"
+   "sha256": "743fc7d2e022af030735225357c3d2115d8d119fffdefe19def6913e2fde1a47"
   },
   {
    "path": "_scripts/baseline/rotations/今汐@c1.json",
-   "sha256": "2da1186dc9c77169893a86ea521a2f9dd61d9fe6bb46380be43714630a9dbd21"
+   "sha256": "4630663511c445f8aeb05b46b09db64f762eef78f47c6d11e1a137c96809d3b9"
   },
   {
    "path": "_scripts/baseline/rotations/今汐@c3.json",
-   "sha256": "c588329ebef2fa7d4d72f5612ce5ea7bb5f46a8f6b09102984d79b917219648a"
+   "sha256": "8970dd3c8fd0815842010788471d0b55c8168acf2c30059b5bdcec1f91951cdd"
   },
   {
    "path": "_scripts/baseline/rotations/今汐@c6.json",
-   "sha256": "858fe6ff137ef190926c9b83093e56817566615a7caed3e54c017fb9bc9616f2"
+   "sha256": "23515846b81fee61cfbf90b63e3427d7ffde8271e624cc80b36936b417d9bc61"
   },
   {
    "path": "_scripts/baseline/rotations/凌阳@c0.json",
@@ -769,184 +769,273 @@
  "relock": {
   "mode": "pending",
   "reason": "",
-  "at": "2026-11-16T23:05:43.234Z",
+  "at": "2026-11-16T23:36:35.230Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/白芷@c6.json",
-    "id": "rotation/白芷@c6",
-    "changed": 8,
+    "file": "_scripts/baseline/rotations/今汐@c0.json",
+    "id": "rotation/今汐@c0",
+    "changed": 5,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 30633,
-      "to": 33292
+      "from": 486403,
+      "to": 494754
      },
      {
       "path": "expect.cumRaw",
-      "from": 30633.473,
-      "to": 33292.008
+      "from": 486402.978,
+      "to": 494754.116
      },
      {
-      "path": "expect.hits[4].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hits[13].dmg",
+      "from": 98807.66,
+      "to": 8351.138
      },
      {
-      "path": "expect.hits[7].dmg",
-      "from": 1544.672,
-      "to": 2000.103
+      "path": "expect.hits[14].dmg",
+      "from": 0,
+      "to": 98807.66
      },
      {
-      "path": "expect.hits[9].dmg",
-      "from": 1544.672,
-      "to": 2000.103
-     },
-     {
-      "path": "expect.hits[10].dmg",
-      "from": 1544.672,
-      "to": 2000.103
-     },
-     {
-      "path": "expect.hits[11].dmg",
-      "from": 1544.672,
-      "to": 2000.103
-     },
-     {
-      "path": "expect.hits[12].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hitCount",
+      "from": 15,
+      "to": 16
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/白芷.json",
-    "id": "panel/白芷",
-    "changed": 39,
+    "file": "_scripts/baseline/rotations/今汐@c1.json",
+    "id": "rotation/今汐@c1",
+    "changed": 5,
     "changes": [
      {
-      "path": "cases[1].rows[4].dmg",
-      "from": 8514.531,
-      "to": 11024.958
+      "path": "expect.cum",
+      "from": 562880,
+      "to": 573551
      },
      {
-      "path": "cases[1].rows[4].parts[0].mult",
-      "from": 4.07,
-      "to": 5.27
+      "path": "expect.cumRaw",
+      "from": 562879.776,
+      "to": 573551.481
      },
      {
-      "path": "cases[1].rows[4].parts[0].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hits[13].dmg",
+      "from": 98807.66,
+      "to": 10671.705
      },
      {
-      "path": "cases[1].rows[4].parts[1].mult",
-      "from": 4.07,
-      "to": 5.27
+      "path": "expect.hits[14].dmg",
+      "from": 0,
+      "to": 98807.66
      },
      {
-      "path": "cases[1].rows[4].parts[1].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hitCount",
+      "from": 15,
+      "to": 16
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/今汐@c3.json",
+    "id": "rotation/今汐@c3",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 678623,
+      "to": 691579
      },
      {
-      "path": "cases[1].rows[4].parts[2].mult",
-      "from": 4.07,
-      "to": 5.27
+      "path": "expect.cumRaw",
+      "from": 678622.881,
+      "to": 691579.375
      },
      {
-      "path": "cases[1].rows[4].parts[2].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hits[13].dmg",
+      "from": 119962.171,
+      "to": 12956.494
      },
      {
-      "path": "cases[1].rows[4].parts[3].mult",
-      "from": 4.07,
-      "to": 5.27
+      "path": "expect.hits[14].dmg",
+      "from": 0,
+      "to": 119962.171
      },
      {
-      "path": "cases[1].rows[4].parts[3].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hitCount",
+      "from": 15,
+      "to": 16
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/今汐@c6.json",
+    "id": "rotation/今汐@c6",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1070016,
+      "to": 1089824
      },
      {
-      "path": "cases[1].rows[4].parts[4].mult",
-      "from": 4.07,
-      "to": 5.27
+      "path": "expect.cumRaw",
+      "from": 1070016.18,
+      "to": 1089824.402
      },
      {
-      "path": "cases[1].rows[4].parts[4].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hits[13].dmg",
+      "from": 285549.299,
+      "to": 19808.222
      },
      {
-      "path": "cases[1].rows[4].parts[5].mult",
-      "from": 4.07,
-      "to": 5.27
+      "path": "expect.hits[14].dmg",
+      "from": 0,
+      "to": 285549.299
      },
      {
-      "path": "cases[1].rows[4].parts[5].dmg",
-      "from": 1419.089,
-      "to": 1837.493
-     },
-     {
-      "path": "cases[1].rows[5].dmg",
-      "from": 8514.531,
-      "to": 11024.958
-     },
-     {
-      "path": "cases[1].rows[5].parts[0].mult",
-      "from": 4.07,
-      "to": 5.27
-     },
-     {
-      "path": "cases[1].rows[5].parts[0].dmg",
-      "from": 1419.089,
-      "to": 1837.493
-     },
-     {
-      "path": "cases[1].rows[5].parts[1].mult",
-      "from": 4.07,
-      "to": 5.27
-     },
-     {
-      "path": "cases[1].rows[5].parts[1].dmg",
-      "from": 1419.089,
-      "to": 1837.493
-     },
-     {
-      "path": "cases[1].rows[5].parts[2].mult",
-      "from": 4.07,
-      "to": 5.27
-     },
-     {
-      "path": "cases[1].rows[5].parts[2].dmg",
-      "from": 1419.089,
-      "to": 1837.493
-     },
-     {
-      "path": "cases[1].rows[5].parts[3].mult",
-      "from": 4.07,
-      "to": 5.27
-     },
-     {
-      "path": "cases[1].rows[5].parts[3].dmg",
-      "from": 1419.089,
-      "to": 1837.493
-     },
-     {
-      "path": "cases[1].rows[5].parts[4].mult",
-      "from": 4.07,
-      "to": 5.27
-     },
-     {
-      "path": "cases[1].rows[5].parts[4].dmg",
-      "from": 1419.089,
-      "to": 1837.493
+      "path": "expect.hitCount",
+      "from": 15,
+      "to": 16
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-16T23:36:35.232Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/今汐@c0.json",
+      "id": "rotation/今汐@c0",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 486403,
+        "to": 494754
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 486402.978,
+        "to": 494754.116
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 98807.66,
+        "to": 8351.138
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 0,
+        "to": 98807.66
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 15,
+        "to": 16
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/今汐@c1.json",
+      "id": "rotation/今汐@c1",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 562880,
+        "to": 573551
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 562879.776,
+        "to": 573551.481
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 98807.66,
+        "to": 10671.705
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 0,
+        "to": 98807.66
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 15,
+        "to": 16
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/今汐@c3.json",
+      "id": "rotation/今汐@c3",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 678623,
+        "to": 691579
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 678622.881,
+        "to": 691579.375
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 119962.171,
+        "to": 12956.494
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 0,
+        "to": 119962.171
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 15,
+        "to": 16
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/今汐@c6.json",
+      "id": "rotation/今汐@c6",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1070016,
+        "to": 1089824
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1070016.18,
+        "to": 1089824.402
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 285549.299,
+        "to": 19808.222
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 0,
+        "to": 285549.299
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 15,
+        "to": 16
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-16T23:05:43.236Z",
     "mode": "pending",
@@ -2930,25 +3019,6 @@
         "path": "expect.kpi",
         "from": 1134156,
         "to": 1126149
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-16T21:51:53.818Z",
-    "mode": "pending",
-    "reason": "v384 B9 今汐固有凝神（变奏蟠龙清辉倍率×1.5）→ plan_jin 1,121,524 → 1,134,156；同批新增今汐/长离 26 张卡（全 pending）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/plan_jin.json",
-      "id": "rotation/plan_jin",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 1121524,
-        "to": 1134156
        }
       ]
      }
