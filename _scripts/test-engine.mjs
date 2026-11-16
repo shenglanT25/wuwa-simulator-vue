@@ -110,7 +110,18 @@ const BASELINE = {
   //     ·三段递进单独 = **−2,760.470** = 5.2 墨鹤 −266.913（窗口提前也吃不到，因为还是浅析）
   //        + 6.2 墨鹤 −306.949 + 6.4 今汐变1 −788.302 + 7.0 今汐 e11 −1,272.095 + 7.2 墨鹤 −126.211
   //     两项相加 −16,671.178（与总差 −16,671.179 差 0.001 = 浮点末位取整）
-  plan_jin: 1121524,
+  // v384（2026-11-17）B9 收口：今汐补上**固有【凝神】**（原文「变奏技能蟠龙清辉伤害倍率提升50%」）后重定基线。
+  //   依据：1304.json skill[7] 凝神；数据侧 `变1` 的 mult 一直是原文 Lv10 的 159.05%（没把固有乘进去），
+  //         全库也从来没有这条条目（今汐只有 沐光/突破/链/套装 9 条）→ 这是**漏接**，不是近似。
+  //   旧值 → 新值：plan_jin 1,121,524 → **1,134,156**（+12,632.107）｜plan_zanfei 2,334,779（**一位没动**）
+  //   逐命中行归因（探针 .jxai/tmp/b9/probe-plan.mjs，今折守 61 行里**只有 2 行**变，都是今汐的变奏蟠龙清辉）：
+  //     · 6.4s  今汐 变1 12,237.956 → 18,356.934（+6,118.978）
+  //     · 20.6s 今汐 变1 13,026.258 → 19,539.387（+6,513.129）
+  //     两行相加 +12,632.107 = 总差**逐位相同**；倍率 159.05 → 238.575（×1.5，与原文一致）。
+  //   同批其余改动都不进这两条轴：今汐 C4 触发点 +r1 / C5 由 e41 改正到 r1 / C6 拆两半（链 4/5/6 起才生效，
+  //   预设队 chain=0）、同奏持续时间 25→5 秒 + 获取冷却拆分（预设轴两次 e42 到下一次切人都 ≤5 秒，同奏归属不变）、
+  //   心/锁暝「响应同奏」改为要求场上确实有人持有同奏（她俩都不在预设队）、长离整批（不在预设队）→ 赞菲光 0 行。
+  plan_jin: 1134156,
   plan_zanfei: 2334779,
 };
 
@@ -1130,8 +1141,10 @@ export async function runAll() {
         chain('秧秧',4); var a4=hit('秧秧','空11',[mk(1,'秧秧','空11')]);
         chain('长离',0); var d0=hit('长离','e1',[mk(1,'长离','e1')]);
         chain('长离',6); var d6=hit('长离','e1',[mk(1,'长离','e1')]);
-        chain('长离',0); var c2a=hit('长离','a1',[mk(1,'长离','e1'),mk(2,'长离','a1')]);
-        chain('长离',2); var c2b=hit('长离','a1',[mk(1,'长离','e1'),mk(2,'长离','a1')]);
+        // ★ v384 B9：C2「获得【离火】时暴击+25%」的触发点按原文改成 心眼·征 a11 / 心眼·冲 a21 / 共鸣解放 r1
+        //   （心眼·劫 e1 **不给离火**，旧轴用 e1 当前置 = 用错了触发点）
+        chain('长离',0); var c2a=hit('长离','a1',[mk(1,'长离','a11'),mk(2,'长离','a1')]);
+        chain('长离',2); var c2b=hit('长离','a1',[mk(1,'长离','a11'),mk(2,'长离','a1')]);
         chain('釉瑚',0); var h0=hit('釉瑚','a1',[mk(1,'釉瑚','变1'),mk(2,'釉瑚','a1')]);
         chain('釉瑚',5); var h1=hit('釉瑚','a1',[mk(1,'釉瑚','变1'),mk(2,'釉瑚','a1')]);
         out={ yl:y1.detail.mult/y0.detail.mult, xly:x1.detail.mult/x0.detail.mult,
@@ -1991,17 +2004,24 @@ export async function runAll() {
   } catch (e) { n74 = String(e.message); }
   add("C74", "清宵琴心/剑韵", c74, n74);
   // C75 锁暝自身同奏增益上限 1 层（重复获得刷新持续时间）
+  //   ★ v384 B9：响应同奏的触发口径按原文收紧 —— 必须「场上登场角色拥有【同奏】」才响应，
+  //     所以本测试先给「心」挂上同奏（hold），再切到锁暝两次（模拟「心持有同奏 → 切锁暝」两次）。
   let c75 = false, n75 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('锁暝');
       var d=duetInit();
-      duetOnSwitch(d,'心','锁暝',1,[],2);
-      duetOnSwitch(d,'心','锁暝',2,[],2);
-      return JSON.stringify({stacks:d.stacks,suoGiven:d.suoGiven,until:d.until,responded:d.responded});
+      d.hold.set('心', 5); duetOnSwitch(d,'心','锁暝',1,[],2);
+      d.hold.set('心', 5); duetOnSwitch(d,'心','锁暝',2,[],2);
+      // 反向自证：场上没人有同奏时 → 不响应、不叠层
+      var d2=duetInit(); duetOnSwitch(d2,'心','锁暝',1,[],2);
+      return JSON.stringify({stacks:d.stacks,suoGiven:d.suoGiven,until:d.until,responded:d.responded,
+                             noHoldStacks:d2.stacks, noHoldResponded:d2.responded});
     })()`));
-    c75 = o.stacks === 1 && o.suoGiven === 1 && o.until === 32 && o.responded === 2;
-    n75 = "锁暝两次响应：层数 " + o.stacks + "（上限1）/ 刷新到 " + o.until + "s";
+    c75 = o.stacks === 1 && o.suoGiven === 1 && o.until === 32 && o.responded === 2
+      && o.noHoldStacks === 0 && o.noHoldResponded === 0;
+    n75 = "锁暝两次响应：层数 " + o.stacks + "（上限1）/ 刷新到 " + o.until + "s"
+      + "｜反向自证 场上无同奏 → 层数 " + o.noHoldStacks + " / 响应次数 " + o.noHoldResponded + "（应 0/0）";
   } catch (e) { n75 = String(e.message); }
   add("C75", "锁暝同奏增益自身上限1层", c75, n75);
   // C76 陆·赫斯黄金的裁量：日髓能流满300 → 斩杀日冕倍率 +110%
@@ -7464,6 +7484,272 @@ export async function runAll() {
       + "｜生效条目 " + o.r1.ids.filter(id => /^wp:相里要/.test(id)).join(",");
   } catch (e) { n268 = String(e.message); }
   add("C268", "相里要专武诸方玄枢", c268, n268);
+
+
+  // ======================= B9 收口（v384）：今汐 / 长离 =======================
+  // 报告：机制交流\54-B9收口报告.md｜原文：_scripts\_appfeng-cache\1304.json（今汐）/ 1205.json（长离）
+  // 今汐在预设队（今折守）里：本批唯一进轴改动 = 固有【凝神】→ 基线 1,121,524 → 1,134,156（C5 守，归因见上）。
+
+  // C269 今汐固有【凝神】：原文 1304.json skill[7]「变奏技能蟠龙清辉伤害倍率提升50%」
+  //   数据侧 变1.mult 一直是原文 Lv10 的 159.05（没乘固有）→ 补 `jin_pass_ning`（zone:"mult" 0.5）= ×1.5
+  //   守 3 件：① 链 0 的变1 倍率 = 238.575（159.05×1.5）② 该条目只锁变1（a1/e11 不吃）
+  //            ③ 反向自证：把条目摘掉 → 倍率退回 159.05
+  let c269 = false, n269 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin');
+      ECHO_CONFIG['jin'].chain = 0;
+      function mult(sid){
+        var r = runSimulation([{t:1, chr:'jin', skill:sid, mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { mult: h.length? +h[h.length-1].mult.toFixed(4) : null,
+                 ids: h.length? (h[h.length-1].buffIds||[]).filter(function(i){ return /^jin_/.test(i); }).sort() : [] };
+      }
+      var bian = mult('变1'), a1 = mult('a1'), e11 = mult('e11');
+      // 反向自证：摘掉【凝神】
+      var idx = -1;
+      for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id==='jin_pass_ning') idx=i;
+      var bak = idx>=0 ? BUFFS.splice(idx,1)[0] : null;
+      var bianNo = mult('变1');
+      if (bak) BUFFS.splice(idx,0,bak);
+      return JSON.stringify({ bian: bian, a1: a1, e11: e11, bianNo: bianNo,
+        base: (SKILLS['jin'].filter(function(s){return s.code==='变1';})[0]||{}).mult });
+    })()`));
+    const has = (x, id) => x.ids.indexOf(id) >= 0;
+    const ok = Math.abs(o.bian.mult - (o.base * 1.5)) < 1e-3 && has(o.bian, 'jin_pass_ning')
+      && !has(o.a1, 'jin_pass_ning') && !has(o.e11, 'jin_pass_ning')
+      && Math.abs(o.bianNo.mult - o.base) < 1e-6;
+    c269 = ok;
+    n269 = "变奏蟠龙清辉倍率 " + o.base + " → " + o.bian.mult + "（×1.5 = 原文「倍率提升50%」）"
+      + "｜只锁变1（普攻 a1 " + (has(o.a1,'jin_pass_ning') ? "✗白吃" : "✓不吃") + " / 共鸣技能 e11 " + (has(o.e11,'jin_pass_ning') ? "✗白吃" : "✓不吃") + "）"
+      + "｜反向自证 摘掉凝神 → " + o.bianNo.mult + "（退回原文基准 ✓）";
+  } catch (e) { n269 = String(e.message); }
+  add("C269", "今汐固有凝神（蟠龙清辉×1.5）", c269, n269);
+
+  // C270 今汐 C4 / C5 / C6 逐条对 1304.json mingzuo
+  //   C4「施放共鸣解放移岁诛邪**或**共鸣技能惊龙破空时，附近队伍中所有角色全属性伤害加成提升20%/20s」→ 触发点补 r1
+  //   C5「共鸣解放移岁诛邪伤害倍率提升120%」→ 锁 r1（旧条目挂在 e41 = 挂错技能），倍率 ×2.2
+  //   C6「惊龙破空伤害倍率提升45%」+「消耗【韶光】时带来的倍率增加效果额外提升45%」→ 两条：mult +45% / resBoost +45%
+  let c270 = false, n270 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin');
+      function cast(sid, chain, res, pre){
+        ECHO_CONFIG['jin'].chain = chain;
+        var rows = (pre||[]).map(function(x){ return {t:x[0], chr:'jin', skill:x[1], mult:null, times:1, res:x[2]||0, note:''}; });
+        rows.push({t:9, chr:'jin', skill:sid, mult:null, times:1, res:res||0, note:''});
+        var r = runSimulation(rows);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        var hh = h.length? h[h.length-1] : null;
+        return { mult: hh? +hh.mult.toFixed(4) : null, ids: hh? (hh.buffIds||[]).filter(function(i){ return /^jin_/.test(i); }).sort() : [] };
+      }
+      var out = {};
+      out.r1_c0 = cast('r1',0,0); out.r1_c5 = cast('r1',5,0); out.e41_c5 = cast('e41',5,0);
+      out.e41_c0 = cast('e41',0,0); out.e41_c6 = cast('e41',6,0);
+      out.e42_c0_r50 = cast('e42',0,50); out.e42_c6_r50 = cast('e42',6,50); out.e42_c0_r0 = cast('e42',0,0);
+      // C4：r1 之后 8 秒的队友命中要吃 20% 全属性增伤
+      function mateAfter(sid){
+        ECHO_CONFIG['jin'].chain = 4;
+        var rows = [{t:1, chr:'jin', skill:sid, mult:null, times:1, res:0, note:''},
+                    {t:9, chr:'zhe', skill:'a01', mult:null, times:1, res:0, note:''}];
+        var r = runSimulation(rows);
+        var h = r.hits.filter(function(x){ return x.chr==='zhe'; });
+        return +h[h.length-1].dmg.toFixed(4);
+      }
+      out.mate_r1 = mateAfter('r1'); out.mate_e41 = mateAfter('e41');
+      ECHO_CONFIG['jin'].chain = 0;
+      var r0 = runSimulation([{t:9, chr:'zhe', skill:'a01', mult:null, times:1, res:0, note:''}]);
+      out.mate_base = +r0.hits[0].dmg.toFixed(4);
+      return JSON.stringify(out);
+    })()`));
+    const has = (x, id) => x.ids.indexOf(id) >= 0;
+    // C6 期望：e41 倍率 119.34×1.45 = 173.043；e42 = 347.92×1.45 + 44.54×50×1.45
+    const e42want = (347.92 * 1.45) + (44.54 * 50 * 1.45);
+    const ok = Math.abs(o.r1_c5.mult - 1666.03 * 2.2) < 1e-2 && has(o.r1_c5, 'jin_c5_mult')
+      && Math.abs(o.e41_c5.mult - o.e41_c0.mult) < 1e-6 && !has(o.e41_c5, 'jin_c5_mult')   // C5 不再污染 e41
+      && Math.abs(o.e41_c6.mult - 119.34 * 1.45) < 1e-2
+      && Math.abs(o.e42_c6_r50.mult - e42want) < 1e-2 && has(o.e42_c6_r50, 'jin_c6_res')
+      && Math.abs(o.e42_c0_r50.mult - (347.92 + 44.54 * 50)) < 1e-2
+      && Math.abs(o.e42_c0_r0.mult - 347.92) < 1e-2
+      && has(o.r1_c5, 'jin_c4_dmg') && has(o.e41_c5 === o.e41_c5 ? o.e41_c6 : o.e41_c6, 'jin_c4_dmg')
+      && o.mate_r1 > o.mate_base * 1.02 && Math.abs(o.mate_e41 - o.mate_r1) < 1e-6;
+    c270 = ok;
+    n270 = "C5 r1 倍率 " + o.r1_c5.mult + "（应 ×2.2 = " + (1666.03*2.2).toFixed(2) + "）/ e41 不受影响 " + (Math.abs(o.e41_c5.mult-o.e41_c0.mult)<1e-6 ? "✓" : "✗")
+      + "｜C6 e41 " + o.e41_c6.mult + "（应 " + (119.34*1.45).toFixed(3) + "）、e42@50层韶光 " + o.e42_c6_r50.mult + "（应 " + e42want.toFixed(3) + "；链0 " + o.e42_c0_r50.mult + "）"
+      + "｜C4 触发 r1 ✓（队友 a01 " + o.mate_base + " → " + o.mate_r1 + "）、e41 ✓（" + o.mate_e41 + "）";
+  } catch (e) { n270 = String(e.message); }
+  add("C270", "今汐 C4触发点 / C5挂r1 / C6两半", c270, n270);
+
+  // C271 今汐【韶光】：核原文的 获取 / 上限 / 消耗（1304.json skill[2] 共鸣回路）
+  //   原文：「【韶光】上限50点」｜「造成属性伤害时，为今汐提供1点（同类属性伤害每3秒1次）」+「协同攻击造成伤害时 +2（每3秒1次）」
+  //        「惊龙破空…施放时可以消耗今汐至多50点【韶光】，每消耗1点使炳星倍率增加」（Lv10 = 44.54%）
+  //        「驭时（延1）：韶华共济触发间隔缩短为每1秒可触发1次，持续20秒」；C2「非战斗状态>4秒回复50点」
+  //   现状口径（本批核清、不改）：韶光走轴行「资源」列手填（0~50，引擎按 resMax 夹紧）+ 技能级 resPerPoint = 原文的每点加成。
+  //   → 守 4 件：① resMax=50 / resPerPoint=44.54 = 原文 Lv10 ② 填 60 会被夹到 50（至多 50 点）
+  //            ③ 每点增量 = 44.54（10 层 vs 0 层差 = 445.4） ④ 填 0 层 = 原文基准倍率 347.92
+  let c271 = false, n271 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin');
+      ECHO_CONFIG['jin'].chain = 0;
+      var sd = SKILLS['jin'].filter(function(s){ return s.code==='e42'; })[0];
+      function m(res){
+        var r = runSimulation([{t:1, chr:'jin', skill:'e42', mult:null, times:1, res:res, note:''}]);
+        return +r.hits[r.hits.length-1].mult.toFixed(4);
+      }
+      return JSON.stringify({ resPerPoint: sd.resPerPoint, resMax: sd.resMax, resName: sd.resName,
+        m0: m(0), m10: m(10), m50: m(50), m60: m(60), base: sd.mult });
+    })()`));
+    const ok = o.resMax === 50 && Math.abs(o.resPerPoint - 44.54) < 1e-9 && o.resName === '韶光'
+      && Math.abs(o.m0 - o.base) < 1e-6
+      && Math.abs((o.m10 - o.m0) - 44.54 * 10) < 1e-3
+      && Math.abs(o.m60 - o.m50) < 1e-9;          // 60 层被 resMax 夹到 50
+    c271 = ok;
+    n271 = "韶光 上限 " + o.resMax + " ✓｜每点 +" + o.resPerPoint + "%（原文 Lv10 44.54%）｜0 层 " + o.m0 + " = 基准 " + o.base
+      + "｜10 层增量 " + (o.m10 - o.m0).toFixed(3) + "（应 445.4）｜填 60 层 → " + o.m60 + " = 填 50 层 " + o.m50 + "（至多50点 ✓）";
+  } catch (e) { n271 = String(e.message); }
+  add("C271", "今汐韶光 resPerPoint/上限/消耗", c271, n271);
+
+  // C272【同奏】声明化（B9 跨角色完成标志）+ 两处口径修正
+  //   ① data\机制-状态.js 有 window.DATA_DUET（三家：今汐/锁暝/心），引擎里不再有 gainOn/gainCond 的字面量
+  //   ② 同奏**持续时间 = 原文 5 秒**（旧实现把「每25秒只能获得一次」当成持续时间 → hold 25 秒）
+  //   ③ 获取冷却单独按角色：今汐 25 秒（原文）；心/锁暝原文未给 → 沿用 25 秒（见 54 号 Q4）
+  //   ④ 响应同奏收紧：必须「场上登场角色拥有同奏」才响应（三家原文同一条）
+  //   反向自证：把今汐 icd 改成 0 → 1/10/30 三次惊龙破空都能获得同奏（fired 3）
+  let c272 = false, n272 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const hardCoded = html.indexOf('gainOn: { "今汐"') >= 0 || html.indexOf('gainCd: 25') >= 0;
+    const o = JSON.parse(run(`(function(){
+      ensureChar('jin'); ensureChar('心'); ensureChar('锁暝');
+      ECHO_CONFIG['jin'].chain = 0; ECHO_CONFIG['心'].chain = 0; ECHO_CONFIG['锁暝'].chain = 0;
+      function run3(ts){
+        var rows = ts.map(function(t){ return {t:t, chr:'jin', skill:'e42', mult:null, times:1, res:50, note:''}; });
+        var r = runSimulation(rows);
+        return r.duet;
+      }
+      var d = run3([1,10,30]);
+      var d2 = run3([1,30]);
+      // 反向自证：icd 归零
+      var bak = DUET.icd;
+      DUET.icd = {};
+      var d3 = run3([1,10,30]);
+      DUET.icd = bak;
+      // 响应门槛：无同奏时切到心 → 不叠层；同奏成立时 → 叠 1 层
+      var rNo = runSimulation([{t:1, chr:'jin', skill:'变1', mult:null, times:1, res:0, note:''},
+                               {t:4, chr:'心', skill:'变1', mult:null, times:1, res:0, note:''}]);
+      var rYes = runSimulation([{t:1, chr:'jin', skill:'e42', mult:null, times:1, res:50, note:''},
+                                {t:4, chr:'心', skill:'变1', mult:null, times:1, res:0, note:''}]);
+      // 持有窗：锁暝 1s 获得同奏（窗到 6s）→ 4s 切人应消耗（hold 清空）、10s 切人时已过期（hold 保留）
+      function holdProbe(gap){
+        var r = runSimulation([{t:1, chr:'锁暝', skill:'r01', mult:null, times:1, res:0, note:''},
+                               {t:1+gap, chr:'jin', skill:'变1', mult:null, times:1, res:0, note:''}]);
+        return r.duet;
+      }
+      var h3 = holdProbe(3), h9 = holdProbe(9);
+      return JSON.stringify({ decl: !!(window.DATA_DUET && window.DATA_DUET.chars && window.DATA_DUET.chars['今汐']),
+        dur: window.DATA_DUET && window.DATA_DUET.dur,
+        holdDur: d.holdDur, fired_1_10_30: d.fired, fired_1_30: d2.fired, icdNow: d.icd,
+        firedNoIcd: d3.fired,
+        respNo: rNo.duet.responded, stacksNo: rNo.duet.stacks,
+        respYes: rYes.duet.responded, stacksYes: rYes.duet.stacks,
+        hold3: h3.hold, hold3End: h3.holdEnd, hold9: h9.hold, hold9End: h9.holdEnd });
+    })()`));
+    const ok = !hardCoded && o.decl === true && o.dur === 5 && o.holdDur === 5
+      && o.fired_1_10_30 === 2 && o.fired_1_30 === 2 && o.firedNoIcd === 3
+      && o.respNo === 0 && o.stacksNo === 0 && o.respYes === 1 && o.stacksYes === 1
+      && o.hold3.indexOf('锁暝') < 0 && o.hold9.indexOf('锁暝') >= 0;
+    c272 = ok;
+    n272 = "DATA_DUET 在位 " + (o.decl ? "✓" : "✗") + "（同奏持续 " + o.dur + " 秒）/ 引擎里无 gainOn·gainCd 字面量 " + (hardCoded ? "✗" : "✓")
+      + "｜1/10/30s 三次惊龙破空 → 获得 " + o.fired_1_10_30 + " 次（25 秒冷却 ✓）｜反向自证 icd=0 → " + o.firedNoIcd + " 次"
+      + "｜响应门槛 无同奏 " + o.stacksNo + " 层/响应 " + o.respNo + "、有同奏 " + o.stacksYes + " 层/"
+      + "｜持有窗（锁暝 r01 后）3s 切人已消耗：" + (o.hold3.indexOf('锁暝') < 0 ? "✓" : "✗") + "、9s 切人已过期仍留：" + (o.hold9.indexOf('锁暝') >= 0 ? "✓" : "✗");
+  } catch (e) { n272 = String(e.message); }
+  add("C272", "同奏声明化 + 5秒窗/25秒ICD/响应门槛", c272, n272);
+
+  // C273 长离专武【赫奕流明】登记（此前 DEF_WN 没这一行 → 白值/副词条/谐振全 0，27 号「专武=通」）
+  //   原文 json/weapon/21020016.json：白值 587 / 副词条 暴击伤害 48.6% / 谐振「丹煌灼羽」
+  //     攻击 +12%；造成伤害获得1层【灼羽】（每0.5秒1层、共鸣技能额外+5层），每层共鸣技能伤害加成 +4%，可叠 14 层
+  //   数据侧 武器-数据.js 本来就对（atk 0.12 / skill 共鸣技能 0.04×14 层）→ 本批只补映射 + 白值/副词条随之上线
+  let c273 = false, n273 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('长离'); ensureChar('jin');
+      ECHO_CONFIG['长离'].chain = 0;
+      var w = WEAPONS['长离'] || null;
+      function dmgOf(sid){
+        var r = runSimulation([{t:1, chr:'长离', skill:sid, mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3), ids: h.length? h[h.length-1].buffIds : [] };
+      }
+      var z21 = dmgOf('z21'), a01 = dmgOf('a01');
+      var bak = WEAPONS['长离'], bakName = ECHO_CONFIG['长离'].weaponName;
+      delete WEAPONS['长离']; ECHO_CONFIG['长离'].weaponName = "";
+      var z21no = dmgOf('z21');
+      WEAPONS['长离'] = bak; ECHO_CONFIG['长离'].weaponName = bakName;
+      return JSON.stringify({ name: w && w.name, type: w && w.type, white: w && w.white,
+        cdm: w && w.cdm, crit: w && w.crit, z21: z21, a01: a01, z21no: z21no });
+    })()`));
+    const ok = o.name === '赫奕流明' && o.type === '迅刀' && Math.abs(o.white - 587) < 1e-9
+      && Math.abs(o.cdm - 0.486) < 1e-9 && Math.abs(o.crit) < 1e-9
+      && o.z21.ids.some(id => /^wp:长离/.test(id))
+      && o.z21.dmg > o.z21no.dmg * 1.05;
+    c273 = ok;
+    n273 = "专武 " + o.name + "（" + o.type + " / 白值 " + o.white + " / 副词条暴伤 " + o.cdm + " / 暴击 " + o.crit + "）"
+      + "｜焚身以火 z21 吃谐振 " + o.z21.dmg + "（摘掉专武 " + o.z21no.dmg + "，×" + (o.z21.dmg/o.z21no.dmg).toFixed(3) + "）"
+      + "｜生效条目 " + o.z21.ids.filter(id => /^wp:长离/.test(id)).join(",");
+  } catch (e) { n273 = String(e.message); }
+  add("C273", "长离专武赫奕流明首次登记", c273, n273);
+
+  // C274 长离 C1/C2 触发点 + 延奏【奇正相生】+ 焰羽（1205.json mingzuo / skill[3][5]）
+  //   C1「施放共鸣技能赫羽三相或重击焚身以火时…造成的伤害提升10%」→ 赫羽三相 = e1/征 a11/冲 a21（旧条目漏了征与冲）
+  //   C2「获得【离火】时暴击提升25%/8秒」→ 离火来源 = 征 a11 / 冲 a21 / 解放 r1（e1 心眼·劫不给离火）
+  //   延奏「下一位登场角色热熔加深20%、共鸣解放加深25%，10秒」→ 两条 diff（elemdeep 热熔 / skilldeep 共鸣解放）
+  //   焰羽（r1）「10秒内施放重击焚身以火时攻击提升25%，施放后提前结束」→ atk +25%，只锁 z21
+  let c274 = false, n274 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('长离'); ensureChar('jin');
+      function hit(sid, chain, pre){
+        ECHO_CONFIG['长离'].chain = chain || 0;
+        var rows = (pre||[]).map(function(x){ return {t:x[0], chr:'长离', skill:x[1], mult:null, times:1, res:0, note:''}; });
+        rows.push({t:9, chr:'长离', skill:sid, mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows);
+        var h = r.hits.filter(function(x){ return x.chr==='长离' && x.sid===sid; });
+        var hh = h[h.length-1];
+        return { dmg: +hh.dmg.toFixed(4), ids: (hh.buffIds||[]).filter(function(i){ return /^cl_|^ch__/.test(i); }).sort() };
+      }
+      var out = {};
+      out.c1_e1 = hit('e1',1); out.c1_a11 = hit('a11',1); out.c1_a21 = hit('a21',1); out.c1_z21 = hit('z21',1);
+      out.c2_e1 = hit('e1',2); out.c2_a11 = hit('a11',2); out.c2_a21 = hit('a21',2); out.c2_r1 = hit('r1',2); out.c2_z21 = hit('z21',2);
+      out.yanfei_in  = hit('z21',0,[[1,'r1']]);
+      out.yanfei_out = hit('z21',0);
+      // 延奏：延1 之后 5 秒 / 15 秒的队友命中
+      ECHO_CONFIG['长离'].chain = 0;
+      function mate(dt, sid){
+        var r = runSimulation([{t:1, chr:'长离', skill:'延1', mult:null, times:1, res:0, note:''},
+                               {t:1+dt, chr:'jin', skill:sid, mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.chr==='jin' && x.sid===sid; });
+        return h.length? +h[h.length-1].dmg.toFixed(4) : null;
+      }
+      out.out_r1_in = mate(5,'r1'); out.out_r1_out = mate(15,'r1');
+      out.out_e11_in = mate(5,'e11'); out.out_e11_out = mate(15,'e11');
+      return JSON.stringify(out);
+    })()`));
+    const has = (x, id) => x.ids.indexOf(id) >= 0;
+    const ok = ['c1_e1','c1_a11','c1_a21','c1_z21'].every(k => has(o[k], 'ch__1_deep_36'))
+      && !has(o.c2_e1, 'cl_c2_crit') && has(o.c2_a11, 'cl_c2_crit') && has(o.c2_a21, 'cl_c2_crit')
+      && has(o.c2_r1, 'cl_c2_crit') && !has(o.c2_z21, 'cl_c2_crit')
+      && has(o.yanfei_in, 'cl_r1_yanfei') && !has(o.yanfei_out, 'cl_r1_yanfei')
+      && o.out_r1_in > o.out_r1_out * 1.2 && Math.abs(o.out_e11_in - o.out_e11_out) < 1e-9;
+    c274 = ok;
+    n274 = "C1 赫羽三相(劫/征/冲)+焚身以火 全吃 " + (ok ? "✓" : "✗")
+      + "｜C2 触发 征 " + (has(o.c2_a11,'cl_c2_crit')?"✓":"✗") + " / 冲 " + (has(o.c2_a21,'cl_c2_crit')?"✓":"✗")
+      + " / 解放 " + (has(o.c2_r1,'cl_c2_crit')?"✓":"✗") + " / 劫·焚身 " + (!has(o.c2_e1,'cl_c2_crit') && !has(o.c2_z21,'cl_c2_crit') ? "✓不吃" : "✗白吃")
+      + "｜延奏 共鸣解放 +5s " + o.out_r1_in + " vs +15s " + o.out_r1_out + "（加深 25% ✓）、热熔 衍射不受影响 " + o.out_e11_in + " = " + o.out_e11_out
+      + "｜焰羽 窗内 " + o.yanfei_in.dmg + " / 窗外 " + o.yanfei_out.dmg;
+  } catch (e) { n274 = String(e.message); }
+  add("C274", "长离 C1/C2触发点 + 延奏 + 焰羽", c274, n274);
 
 
 

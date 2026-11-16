@@ -56,9 +56,11 @@ const out = run(`(function(){
   //   本身不参与任何乘区计算），卡提希娅 C6 风蚀用
   //   v376：+effectSettleOnce —— 「布防 → 下一次直接伤害后一次性结算」的标记（引擎 runSimulation 的
   //   _settleOnce 读它），卡提希娅 C2 用；同样不参与任何乘区计算
+  //   v384 B9：+resBoost —— 「资源层数带来的倍率加成整体放大」（引擎 Engine.Damage.hit 的 resBoost，
+  //   只放大 resPerPoint×层数 那一项），今汐 6 链用
   var HANDLED = ["atk","dmg","elem","skill","hpPct","utility","defPct","defMult","deep","gndeep",
     "effectdeep","effect","elemdeep","def","fixAtk","skilldeep","vuln","crit","cdm","res","fixDmg",
-    "mult","multType","multAdd","final","harm","er","effCap","skillBoostMult","effectSettle","effectSettleOnce"];
+    "mult","multType","multAdd","resBoost","final","harm","er","effCap","skillBoostMult","effectSettle","effectSettleOnce"];
   var badZone = [];
   BUFFS.forEach(function(b){ if (b.zone && HANDLED.indexOf(b.zone) < 0) badZone.push(b.id + "/" + b.zone); });
 

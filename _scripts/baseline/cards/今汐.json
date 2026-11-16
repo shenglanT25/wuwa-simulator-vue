@@ -1,0 +1,2446 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "今汐",
+ "key": "今汐",
+ "canonKey": "jin",
+ "elem": "衍射",
+ "role": "主C",
+ "generatedAt": "2026-11-16T21:51:53.638Z",
+ "engine": {
+  "git": "83911cc",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "testBaseline": {
+   "plan_jin": 1121524,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "韶光 resPerPoint（每点 44.54%）+ 上限 50 + 固有凝神 ×1.5 + C4 r1 触发 + C5 挂 r1 + C6 两半",
+ "panel": {
+  "spec": {
+   "key": "今汐",
+   "set": "fuxing",
+   "setName": "浮星祛暗",
+   "setAlt": [],
+   "weaponName": "时和岁稔",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★衍射增伤",
+    "3★衍射增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1331088925953253376",
+   "update": "2026-03-03",
+   "set": "浮星祛暗"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：暴击 / 暴击伤害",
+   "cost3": "COST3：双衍射伤害加成 / 衍射伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害＞大攻击>共鸣技能伤害加成>小攻击>共鸣解放伤害（推荐共鸣效率110%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 999.5,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.82,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.438,
+   "共鸣技能": 0.199,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": true,
+   "set": "fuxing",
+   "weaponName": "(空 → 走 DEF_WN 默认专武)",
+   "sameSet": true,
+   "sameWeapon": false,
+   "samePanelNumbers": false,
+   "identical": false,
+   "handPanel": {
+    "whiteAtk": 999.5,
+    "atkPct": 0.873,
+    "fixAtk": 400,
+    "lifePct": 0,
+    "flatLife": 4560,
+    "defPct": 0,
+    "erPct": 0,
+    "elem": 0.52,
+    "skill": 0,
+    "crit": 0.657,
+    "cdm": 1.268
+   },
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": null,
+    "weapon": "(空) → 时和岁稔",
+    "numbers": "面板合计不同（主词条/副词条口径不同）"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case/今汐/e42",
+   "kind": "skill",
+   "skill": "e42",
+   "skillName": "惊龙破空·炳星伤害",
+   "skillType": "共鸣技能",
+   "mult": 347.92,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 21818.788,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 347.92,
+       "dmg": 21818.788,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 28586.927,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 347.92,
+       "dmg": 28586.927,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 28586.927,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 347.92,
+       "dmg": 28586.927,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 28586.927,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 347.92,
+       "dmg": 28586.927,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 28586.927,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 347.92,
+       "dmg": 28586.927,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 28586.927,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 347.92,
+       "dmg": 28586.927,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 41451.045,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 504.484,
+       "dmg": 41451.045,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=28586.927 / c6=41451.045（共 3 档）"
+  },
+  {
+   "id": "case/今汐/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "神霓飞芒伤害",
+   "skillType": "共鸣技能",
+   "mult": 197.29,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 12372.467,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 197.29,
+       "dmg": 12372.467,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 12372.467）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/今汐/e31",
+   "kind": "skill",
+   "skill": "e31",
+   "skillName": "逐天取月技能伤害",
+   "skillType": "共鸣技能",
+   "mult": 503.8,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 31594.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 503.8,
+       "dmg": 31594.348,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 31594.348）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/今汐/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 1666.03,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 86695.486,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1666.03,
+       "dmg": 86695.486,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 86695.486,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1666.03,
+       "dmg": 86695.486,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 86695.486,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1666.03,
+       "dmg": 86695.486,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 86695.486,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1666.03,
+       "dmg": 86695.486,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 94797.868,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1666.03,
+       "dmg": 94797.868,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 208555.309,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 3665.266,
+       "dmg": 208555.309,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 208555.309,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 3665.266,
+       "dmg": 208555.309,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=94797.868 / c5=208555.309（共 3 档）"
+  },
+  {
+   "id": "case/今汐/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 238.575,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 14155.156,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 14155.156,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 14155.156,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 14155.156,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 14155.156,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 14155.156,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 17185.992,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 17185.992,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 17185.992,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 17185.992,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 17185.992,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 17185.992,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 17185.992,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.575,
+       "dmg": 17185.992,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=17185.992（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/今汐/e42/韶光0-vs-50",
+   "kind": "source",
+   "target": "今汐",
+   "targetSkill": "e42",
+   "panels": [
+    {
+     "chr": "今汐",
+     "spec": {
+      "key": "今汐",
+      "set": "fuxing",
+      "setName": "浮星祛暗",
+      "setAlt": [],
+      "weaponName": "时和岁稔",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 999.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "今汐": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "今汐",
+     "skill": "e42",
+     "res": 50
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "今汐",
+     "skill": "e42",
+     "res": 0
+    }
+   ],
+   "expect": {
+    "targetDmg": 161478.6,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 1,
+      "mult": 2574.92,
+      "dmg": 161478.6,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 21818.788,
+    "soloHits": 1,
+    "ratio": 7.400896878,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     7.3,
+     7.5
+    ]
+   },
+   "note": "【韶光】吃不吃：原文「消耗至多50点，每消耗1点使炳星倍率增加」（Lv10 = 44.54%/点）→ 50 层 = 347.92 + 2227 = 2574.92，比值 2574.92/347.92 ≈ 7.400",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/今汐~折枝/a01/C4-r1",
+   "kind": "source",
+   "target": "折枝",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "今汐",
+     "spec": {
+      "key": "今汐",
+      "set": "fuxing",
+      "setName": "浮星祛暗",
+      "setAlt": [],
+      "weaponName": "时和岁稔",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 999.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "折枝",
+     "spec": {
+      "key": "折枝",
+      "set": "gtgzzq",
+      "setName": "高天共奏之曲",
+      "setAlt": [
+       "高天共奏之曲 ",
+       "轻云出月"
+      ],
+      "weaponName": "琼枝冰绡",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 875,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.7,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.59
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 高天共奏之曲  / 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "今汐": 4,
+    "zhe": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "今汐",
+     "skill": "r1"
+    },
+    {
+     "t": 9,
+     "chr": "折枝",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 9,
+     "chr": "折枝",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 3588.909,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 83.52,
+      "dmg": 3588.909,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 3211.129,
+    "soloHits": 1,
+    "ratio": 1.117647095,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.05,
+     1.3
+    ]
+   },
+   "note": "4 链 C4 触发点：原文「施放共鸣解放移岁诛邪**或**共鸣技能惊龙破空时，附近队伍中所有角色全属性伤害加成提升20%」→ r1 也开窗（旧实现只认 e41）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/今汐~折枝/a01/C4-e41",
+   "kind": "source",
+   "target": "折枝",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "今汐",
+     "spec": {
+      "key": "今汐",
+      "set": "fuxing",
+      "setName": "浮星祛暗",
+      "setAlt": [],
+      "weaponName": "时和岁稔",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 999.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "折枝",
+     "spec": {
+      "key": "折枝",
+      "set": "gtgzzq",
+      "setName": "高天共奏之曲",
+      "setAlt": [
+       "高天共奏之曲 ",
+       "轻云出月"
+      ],
+      "weaponName": "琼枝冰绡",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 875,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.7,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.59
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 高天共奏之曲  / 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "今汐": 4,
+    "zhe": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "今汐",
+     "skill": "e41"
+    },
+    {
+     "t": 9,
+     "chr": "折枝",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 9,
+     "chr": "折枝",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 3588.909,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 83.52,
+      "dmg": 3588.909,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 3211.129,
+    "soloHits": 1,
+    "ratio": 1.117647095,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.05,
+     1.3
+    ]
+   },
+   "note": "同一批的「另一条触发」对照：e41（惊龙破空·熠日）本来就能开窗 → 两条比值必须一致（都是 20% 全属性加深量级）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/今汐~折枝/a01/C4-off",
+   "kind": "source",
+   "target": "折枝",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "今汐",
+     "spec": {
+      "key": "今汐",
+      "set": "fuxing",
+      "setName": "浮星祛暗",
+      "setAlt": [],
+      "weaponName": "时和岁稔",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 999.5,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "折枝",
+     "spec": {
+      "key": "折枝",
+      "set": "gtgzzq",
+      "setName": "高天共奏之曲",
+      "setAlt": [
+       "高天共奏之曲 ",
+       "轻云出月"
+      ],
+      "weaponName": "琼枝冰绡",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 875,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.7,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.59
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 高天共奏之曲  / 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "今汐": 4,
+    "zhe": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "今汐",
+     "skill": "a1"
+    },
+    {
+     "t": 9,
+     "chr": "折枝",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 9,
+     "chr": "折枝",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 3211.129,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 83.52,
+      "dmg": 3211.129,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 3211.129,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组：前置换成普攻 a1（不触发 C4 任何一条）→ 折枝必须一位不变",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/今汐/e42/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e42",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 1753.476552,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1928.824207
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/今汐/e42/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e42",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 1753.476552,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1928.824207
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/今汐/e42/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e42",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.04361099,
+    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04361099,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 1753.476552,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1829.947401
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/今汐/e42/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e42",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.05111208,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.05111208,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 1753.476552,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1843.100386
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/今汐/e42/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e42",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 1753.476552,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1848.015115
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

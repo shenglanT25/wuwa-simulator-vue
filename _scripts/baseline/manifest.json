@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-16T21:30:16.816Z",
+ "generatedAt": "2026-11-16T21:51:53.769Z",
  "engine": {
-  "git": "e360e19",
+  "git": "83911cc",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3ca4bb10abbcde0fe59bd457299ddc3da099787e50d1d76b2d49a003b5e3929b",
+  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -37,120 +37,130 @@
   "椿",
   "灯灯",
   "折枝",
-  "相里要"
+  "相里要",
+  "今汐",
+  "长离"
  ],
  "counts": {
-  "panels": 24,
-  "cases": 118,
-  "comps": 78,
-  "units": 109,
+  "panels": 26,
+  "cases": 128,
+  "comps": 86,
+  "units": 118,
   "exempt": 1,
-  "rotations": 65
+  "rotations": 73
  },
  "files": [
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "20d8edd609855771fd5d71fb30799db33011c046997f361cfd8aba93ca4e2d1e"
+   "sha256": "453f7e97e3942e8739a21a8c2823e5938c89d0eea672307c0e388dde54f02c89"
+  },
+  {
+   "path": "_scripts/baseline/cards/今汐.json",
+   "sha256": "c8bbf8b65d435a2f6ce65fe828ba53556d28f72e2ae6f7876fafe985b6f53e78"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "adb850dec887d4cea2c4c43525919006479d2b1e3fe084240cf2cb5e365acd97"
+   "sha256": "11dd46a3c31fb39d282d39b9143bccb0b3276e157b1f3bccf336e233c1f492eb"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "f724b24fc31733717f63652825f0db9602b13d21f516c3f13b4a0bd1ac2e746b"
+   "sha256": "00a043e98bcbd576a1c8249a7c08daa0623aef95b4c70eb97f1059c3079d2e2c"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "6bb8f0583d78a0291a57e841dbcde430d24a06db57e1547f2682d06bd9dc6ec0"
+   "sha256": "780e453d3ebd1be186b3002f09046f7ed6e3b0911bfcc638bc0d1e41101db13a"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "e5f93a9d36dcfba5dc097b3110bd8602d227ede038627bfd7eb1035cef1b6164"
+   "sha256": "d3be0d32b1f84bb429d4172cb8ce0e2b26365f9512f5c503a550a531e60dad7a"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "78f6401e3c135c065f9a7b355a37f11320f136627694ed0644a2ce4dde7e37a9"
+   "sha256": "cd74c5091d7b0fc6ee16efaae67714f0773a00ba4834421451aa44f92b4948a6"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "3045545831a235e85d53087481a8c4ac6e3d9e36725cc0529e664c8b8d180656"
+   "sha256": "99ff7f2f3f535f96edefb26aaaa06d884f4a7aab72b7150e83985f20141059f5"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "253fc2cfaa2fb62d4ef629ac3189bd94950f4dbb5938a184255843ab1dbb0ccb"
+   "sha256": "98ee732d4aa04a0675e461a3c205ac634992cecff04cfd735d629305a29acb5b"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "f8d8057c11ba7a90e0a9d1772c62454508624a7778a5a60b0fb73379ed7fd199"
+   "sha256": "5edcae8a63f520c261ac0aa47e55940241598280aa84e56043b9eb07466b6263"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "ddbb21d86b46adfd5a33119a19cc6078b235614968164681940f51adc785db9a"
+   "sha256": "9dedf9724f9860c1787c56753983b47a56fc2b9858f32789591b338369fecdd5"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "6c43dda6d5ca8042523b1d5609802ebbf5be0eeee8059bac440bda79b4a35a23"
+   "sha256": "001bceb0781ba470c1495882d8d052715a45b14f0a21e73f3f48ad7b0971c239"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "2d5c17eefa45420775baadb49f1609b55486f7277a6ceab67f8fd1a53f31e885"
+   "sha256": "fc4b0494553f9a43dc1a3543bb71eb35ef04ad3f6e1c7a11b636d4203a7c76b6"
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "744c4624126f5e73b638325920c1f54586c129726078e0b8d24a7a269da8f2fa"
+   "sha256": "f8d1103d0ac42faebed5bbe4e3d5d64e45b6084f361598b93b884c7d36f10b8f"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "8bea2e6a9c71466eb5b368a206a3df4080196aca8342b824517f7b461225daf1"
+   "sha256": "76b42d694a7b21332d7610d04f20d35b2eb5b18b7779ec840f3f5a8876fa53c6"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "3f246104637a0f4ec98f403460d50aa624f71e6cf1e68fcb39d07654dfed597a"
+   "sha256": "a0a2295ea275117c409709ea2c3085a4e1bc977890dd93beb914cb8eaf05320d"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "c82a61f1649da668f04ea0912bcdb556bf80cc4d65ae64f4611b3a1614f3deb9"
+   "sha256": "4bd6f577782f7d8445690a679b562da63f79cbc70804b1d5a69c0c2b42f98c29"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "497b8e2b1ca3450fc52ee9c21693d268c56662dcbf29f6a6f0c3a5aaabf4fa08"
+   "sha256": "09931235c978f9e2e3cad73994877e17d13e355cc5feeed46a1b08ed0d6a40d9"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "394d7d605b866eb4d512fcd7eabd7308a79834e8051fa2bf5e4ad4edab0442ef"
+   "sha256": "901d4f460570f27376fdb718d34fbf7075c0b32042245c15e4fee1a368138bd7"
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "3c828594258efb6a0255c700683e22c6c7f57e0f3e35ca679edc118c45dd7574"
+   "sha256": "ed07479ad376c74737efdb6946b45696a111727ae2650387001ef49127fb505f"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "1232ac6a700c3d280ddfcca6493b601219011e1533f223d9e6c286cbf58803fa"
+   "sha256": "47e39a410275516b43cda64b51211f218bb9e8acec363f351063d36f23d81ff1"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "67e844c65b9d7e63b756fe1d712c59229d7fed8a3d11b3bb71e8680ea68f68b8"
+   "sha256": "2dc32f0d73be0eeeafbc663f9096c5eac840f30b391080ba5d8bc19e1da69281"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "96f588da48f1b26d02f89a58dd20ba74a97fa21e1c1124534a84702f4f328f3b"
+   "sha256": "c90028fee07641aed9e5ef1bfd487a1ef82f7995bd584acf6ced107095a1a228"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "5332224421c75ee6b8e29ecf5adadb0fe1d6aa0538ad99253b2b79c3cffd2242"
+   "sha256": "12b9482c16c6b5f8cad525be388602a78c58f4c28d6c5a4783300b403a868707"
+  },
+  {
+   "path": "_scripts/baseline/cards/长离.json",
+   "sha256": "ced831090da8ee78615cc1f3446d71f84424c9e6d3d30fe88847191a67f18e93"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "14529b14868e8472686a77dcf21e6edfda5672b75ea96d69d7b3861c64d57afb"
+   "sha256": "2da9e36f32ebe2edbf42fd4be0745cd212e7aad5cbfd86422ac9977108ed5b30"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "e96f3b40e0b3d05a3bdb340aef804232541b528e9f59e04b78e9b54c2a31b1aa"
+   "sha256": "84df7ba0055db8150eccdc097bff9cfabcf69ee13ce0e350a663be31a5bbbd8e"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
-   "sha256": "72850520225a0f1c0da1ec7a69f3c11d7ee90b2cbe5450acc33d0caf8e733fb3"
+   "sha256": "05e612710b201a8077f37b978f13b70a1050de8914adbe3e3241e2f07c2f388e"
   },
   {
    "path": "_scripts/baseline/rotations/plan_zanfei.json",
@@ -159,6 +169,22 @@
   {
    "path": "_scripts/baseline/rotations/仇远.json",
    "sha256": "4dae05b387e8ee3e81d5586182d66bc6551738443ceb3fb7d761f53cf186f22a"
+  },
+  {
+   "path": "_scripts/baseline/rotations/今汐@c0.json",
+   "sha256": "0ae5ddb86ce3da65b26f338f0463496b08e5b5badd8d8a984528be480593e04a"
+  },
+  {
+   "path": "_scripts/baseline/rotations/今汐@c1.json",
+   "sha256": "337331f8666b461238e3be51a22b597292158893d7805146722505c38b81d322"
+  },
+  {
+   "path": "_scripts/baseline/rotations/今汐@c3.json",
+   "sha256": "fda732dc285309a979cbcb07dbd22a9de3a382a1dd452495693ce51ea4efc336"
+  },
+  {
+   "path": "_scripts/baseline/rotations/今汐@c6.json",
+   "sha256": "00c87d7e2c08e796a997e12e696484bb8a0b65d8ef4279d1dbd7a8176fbc871e"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.json",
@@ -405,144 +431,70 @@
    "sha256": "b79add2dcfaf056be811238964ba98b1552277730a2487cb8ae7a02058f5dc9e"
   },
   {
+   "path": "_scripts/baseline/rotations/长离@c0.json",
+   "sha256": "f642cec31f67875765477def76c3c180a79dc615451f8b1dd4949b6c31b78cda"
+  },
+  {
+   "path": "_scripts/baseline/rotations/长离@c1.json",
+   "sha256": "da68d37e78d52822aab7312770c6ddb426570eea2a40c6dd65bd0b7090ce27d2"
+  },
+  {
+   "path": "_scripts/baseline/rotations/长离@c3.json",
+   "sha256": "e96f140a00f128a8782eb5f54667ae56911dedb9f379872448abe049419c93bb"
+  },
+  {
+   "path": "_scripts/baseline/rotations/长离@c6.json",
+   "sha256": "f432796971736dca627b0f46e451e9294afd13874dc3eaba661e6398ad73582d"
+  },
+  {
    "path": "_scripts/baseline/rotations/露帕.json",
    "sha256": "6de7dfd048ca86f257d746b5839129579177bef261ff52d55f293a0bf69f3045"
   }
  ],
  "relock": {
   "mode": "pending",
-  "reason": "",
-  "at": "2026-11-16T21:30:16.846Z",
+  "reason": "v384 B9 今汐固有凝神（变奏蟠龙清辉倍率×1.5）→ plan_jin 1,121,524 → 1,134,156；同批新增今汐/长离 26 张卡（全 pending）",
+  "at": "2026-11-16T21:51:53.801Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/折枝.json",
-    "id": "panel/折枝",
-    "changed": 29,
+    "file": "_scripts/baseline/rotations/plan_jin.json",
+    "id": "rotation/plan_jin",
+    "changed": 1,
     "changes": [
      {
-      "path": "cases[4].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[0].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[0].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[1].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[1].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[1].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[2].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[2].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[2].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[3].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[3].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[3].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[4].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[4].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[4].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[5].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[5].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[5].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[6].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "cases[4].rows[6].parts[0].mult",
-      "from": 0,
-      "to": 249.03
-     },
-     {
-      "path": "cases[4].rows[6].parts[0].dmg",
-      "from": 0,
-      "to": 12041.421
-     },
-     {
-      "path": "comps[0].expect.expectRange[0]",
-      "from": 1.75,
-      "to": 1.4
-     },
-     {
-      "path": "comps[0].expect.expectRange[1]",
-      "from": 1.9,
-      "to": 1.5
+      "path": "expect.kpi",
+      "from": 1121524,
+      "to": 1134156
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-16T21:51:53.818Z",
+    "mode": "pending",
+    "reason": "v384 B9 今汐固有凝神（变奏蟠龙清辉倍率×1.5）→ plan_jin 1,121,524 → 1,134,156；同批新增今汐/长离 26 张卡（全 pending）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/plan_jin.json",
+      "id": "rotation/plan_jin",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.kpi",
+        "from": 1121524,
+        "to": 1134156
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-16T21:51:33.073Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-11-16T21:30:16.848Z",
     "mode": "pending",
@@ -1443,193 +1395,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-11-16T13:34:17.290Z",
-    "mode": "pending",
-    "reason": "v380 B7：守岸人/椿 对比卡口径修正（守岸人两臂都要出手；椿 C5 自触发行换成 4 链队伍向吃/不吃对）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/守岸人.json",
-      "id": "panel/守岸人",
-      "changed": 32,
-      "changes": [
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/椿.json",
-      "id": "panel/椿",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "comps[2].chains.椿",
-        "from": 5,
-        "to": 4
-       },
-       {
-        "path": "comps[2].expect.targetDmg",
-        "from": 38042.914,
-        "to": 54865.916
-       },
-       {
-        "path": "comps[2].expect.targetParts[0].mult",
-        "from": 552.72,
-        "to": 447.38
-       },
-       {
-        "path": "comps[2].expect.targetParts[0].dmg",
-        "from": 38042.914,
-        "to": 54865.916
-       },
-       {
-        "path": "comps[2].expect.soloDmg",
-        "from": 33015.216,
-        "to": 54865.916
-       },
-       {
-        "path": "comps[2].expect.ratio",
-        "from": 1.152284,
-        "to": 1
-       },
-       {
-        "path": "comps[2].expect.expectRange[0]",
-        "from": 1.6,
-        "to": 1
-       },
-       {
-        "path": "comps[2].expect.expectRange[1]",
-        "from": 1.8,
-        "to": 1
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-16T13:33:06.992Z",
-    "mode": "pending",
-    "reason": "v380 B7：椿注入卡 zone=skill 的公式补齐",
-    "oldValues": []
    }
   ]
  }

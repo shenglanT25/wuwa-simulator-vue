@@ -1397,6 +1397,144 @@ const ROLES = [
         { t: 11.0, chr: "相里要", skill: "q" }
       ]
     }
+  },
+  // ============================================================
+  //  v384 B9（今汐 / 长离）—— 两人都是 1.1 段
+  //   今汐在预设队（今折守）里：本批唯一进轴改动 = 固有【凝神】→ C5 基线 1,121,524 → 1,134,156
+  //   长离不在预设两队：本批补专武 + 链触发点 + 延奏/焰羽 → 只动她自己这几张卡
+  //   ★ 两张卡都要守得住「本批新接的那几条」：
+  //     今汐 → 韶光（e42 的资源列 0/50 对比卡）、C4 触发点（r1 也给队友）、C5 挂 r1、C6 两半、凝神（常驻，靠单技能卡倍率）
+  //     长离 → 专武赫奕流明（白值/暴伤/谐振全部从 0 起来）、C1/C2 触发点、延奏两条、焰羽
+  // ============================================================
+  {
+    chr: "今汐",
+    pending: true,
+    why: "韶光 resPerPoint（每点 44.54%）+ 上限 50 + 固有凝神 ×1.5 + C4 r1 触发 + C5 挂 r1 + C6 两半",
+    cases: ["e42", "e11", "e31", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/今汐/e42/韶光0-vs-50",
+        target: "今汐", targetSkill: "e42", panels: ["今汐"], chains: { 今汐: 0 },
+        axis: [{ t: 1.0, chr: "今汐", skill: "e42", res: 50 }],
+        soloAxis: [{ t: 1.0, chr: "今汐", skill: "e42", res: 0 }],
+        expectRange: [7.3, 7.5],
+        note: "【韶光】吃不吃：原文「消耗至多50点，每消耗1点使炳星倍率增加」（Lv10 = 44.54%/点）→ 50 层 = 347.92 + 2227 = 2574.92，比值 2574.92/347.92 ≈ 7.400"
+      },
+      {
+        id: "comp/今汐~折枝/a01/C4-r1",
+        target: "折枝", targetSkill: "a01", panels: ["今汐", "折枝"], chains: { 今汐: 4, zhe: 0 },
+        axis: [{ t: 1.0, chr: "今汐", skill: "r1" }, { t: 9.0, chr: "折枝", skill: "a01" }],
+        soloAxis: [{ t: 9.0, chr: "折枝", skill: "a01" }],
+        expectRange: [1.05, 1.30],
+        note: "4 链 C4 触发点：原文「施放共鸣解放移岁诛邪**或**共鸣技能惊龙破空时，附近队伍中所有角色全属性伤害加成提升20%」→ r1 也开窗（旧实现只认 e41）"
+      },
+      {
+        id: "comp/今汐~折枝/a01/C4-e41",
+        target: "折枝", targetSkill: "a01", panels: ["今汐", "折枝"], chains: { 今汐: 4, zhe: 0 },
+        axis: [{ t: 1.0, chr: "今汐", skill: "e41" }, { t: 9.0, chr: "折枝", skill: "a01" }],
+        soloAxis: [{ t: 9.0, chr: "折枝", skill: "a01" }],
+        expectRange: [1.05, 1.30],
+        note: "同一批的「另一条触发」对照：e41（惊龙破空·熠日）本来就能开窗 → 两条比值必须一致（都是 20% 全属性加深量级）"
+      },
+      {
+        id: "comp/今汐~折枝/a01/C4-off",
+        target: "折枝", targetSkill: "a01", panels: ["今汐", "折枝"], chains: { 今汐: 4, zhe: 0 },
+        axis: [{ t: 1.0, chr: "今汐", skill: "a1" }, { t: 9.0, chr: "折枝", skill: "a01" }],
+        soloAxis: [{ t: 9.0, chr: "折枝", skill: "a01" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：前置换成普攻 a1（不触发 C4 任何一条）→ 折枝必须一位不变"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e42", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e42", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e42", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e42", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e42", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "今汐", skill: "a1" },
+        { t: 0.8, chr: "今汐", skill: "a2" },
+        { t: 1.2, chr: "今汐", skill: "a3" },
+        { t: 1.8, chr: "今汐", skill: "a4" },
+        { t: 2.6, chr: "今汐", skill: "变1" },
+        { t: 3.2, chr: "今汐", skill: "e11" },
+        { t: 4.0, chr: "今汐", skill: "e21" },
+        { t: 4.4, chr: "今汐", skill: "e22" },
+        { t: 4.8, chr: "今汐", skill: "e23" },
+        { t: 5.4, chr: "今汐", skill: "e31" },
+        { t: 6.2, chr: "今汐", skill: "e41" },
+        { t: 6.8, chr: "今汐", skill: "e42", res: 50 },
+        { t: 8.0, chr: "今汐", skill: "e42", res: 20 },
+        { t: 9.2, chr: "今汐", skill: "r1" },
+        { t: 10.4, chr: "今汐", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "长离",
+    pending: true,
+    why: "专武赫奕流明首次登记（白值/暴伤/谐振）+ C1/C2 触发点 + 延奏【奇正相生】两条 + 焰羽；离火资源未建模",
+    cases: ["e1", "a11", "a21", "z21", "r1"],
+    comps: [
+      {
+        id: "comp/长离~今汐/r1/延奏",
+        target: "今汐", targetSkill: "r1", panels: ["长离", "今汐"], chains: { 长离: 0, jin: 0 },
+        axis: [{ t: 1.0, chr: "长离", skill: "延1" }, { t: 5.0, chr: "今汐", skill: "r1" }],
+        soloAxis: [{ t: 5.0, chr: "今汐", skill: "r1" }],
+        expectRange: [1.15, 1.35],
+        note: "延奏【奇正相生】「下一位登场角色共鸣解放伤害加深25%，10秒」→ 今汐移岁诛邪吃（热熔那半 20% 对衍射不生效）"
+      },
+      {
+        id: "comp/长离~今汐/e11/延奏属性过滤",
+        target: "今汐", targetSkill: "e11", panels: ["长离", "今汐"], chains: { 长离: 0, jin: 0 },
+        axis: [{ t: 1.0, chr: "长离", skill: "延1" }, { t: 5.0, chr: "今汐", skill: "e11" }],
+        soloAxis: [{ t: 5.0, chr: "今汐", skill: "e11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：延奏的热熔加深只对热熔生效（今汐是衍射、e11 也不是共鸣解放）→ 必须一位不变（防热熔条目串属性）"
+      },
+      {
+        id: "comp/长离/z21/焰羽",
+        target: "长离", targetSkill: "z21", panels: ["长离"], chains: { 长离: 0 },
+        axis: [{ t: 1.0, chr: "长离", skill: "r1" }, { t: 3.0, chr: "长离", skill: "z21" }],
+        soloAxis: [{ t: 3.0, chr: "长离", skill: "z21" }],
+        expectRange: [1.05, 1.20],
+        note: "焰羽：原文「10秒内施放重击焚身以火时攻击提升25%，施放后效果提前结束」→ r1 后 3 秒的焚身以火吃 25% 攻击"
+      },
+      {
+        id: "comp/长离/z21/焰羽过期",
+        target: "长离", targetSkill: "z21", panels: ["长离"], chains: { 长离: 0 },
+        axis: [{ t: 1.0, chr: "长离", skill: "r1" }, { t: 15.0, chr: "长离", skill: "z21" }],
+        soloAxis: [{ t: 15.0, chr: "长离", skill: "z21" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "焰羽 10 秒窗口：r1 之后 15 秒才施放焚身以火 → 必须一位不变"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z21", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "长离", skill: "a01" },
+        { t: 0.8, chr: "长离", skill: "a02" },
+        { t: 1.2, chr: "长离", skill: "a03" },
+        { t: 1.8, chr: "长离", skill: "a04" },
+        { t: 2.6, chr: "长离", skill: "e1" },
+        { t: 3.2, chr: "长离", skill: "a11" },
+        { t: 3.8, chr: "长离", skill: "a21" },
+        { t: 4.6, chr: "长离", skill: "z21" },
+        { t: 5.6, chr: "长离", skill: "r1" },
+        { t: 6.6, chr: "长离", skill: "z21" },
+        { t: 7.6, chr: "长离", skill: "变1" },
+        { t: 8.4, chr: "长离", skill: "延1" }
+      ]
+    }
   }
 
 ];
@@ -1777,7 +1915,7 @@ function roundNums(p) {
     crit: round4(p.crit), cdm: round4(p.cdm)
   };
 }
-function fullRow(r) { return { ...r, mult: null, times: 1, res: 0, note: r.note || "" }; }
+function fullRow(r) { return { ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" }; }
 function sameChr(a, b) { return a === b || String(a) === String(b); }
 function readAllCards() {
   if (!fs.existsSync(CARDS_DIR)) return [];

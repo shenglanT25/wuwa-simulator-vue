@@ -26,7 +26,9 @@ const ZONES = ["atk", "dmg", "elem", "skill", "hpPct", "defPct", "defMult", "dee
   // v375 B5：满层再附加 → 立即结算一次的窗口（引擎 settleWindowOf；卡提希娅 C6 风蚀）
   "effectSettle",
   // v376 Q4：布防式一次性结算（引擎 runSimulation 的 _settleOnce；卡提希娅 C2「下一次直接伤害后附加3层+结算1次」）
-  "effectSettleOnce"];
+  "effectSettleOnce",
+  // v384 B9：资源层数带来的倍率加成整体放大（今汐 6 链「消耗【韶光】时带来的倍率增加效果额外提升45%」）
+  "resBoost"];
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
 const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "beforeHit", "after", "post"];

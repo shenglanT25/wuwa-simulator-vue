@@ -183,7 +183,7 @@ if (!SELFTEST_ONLY) {
       eng.installPanels(cmp.panels.map((p) => p.spec));
       for (const [k, v] of Object.entries(cmp.chains || {})) eng.setChain(k, v);
       const pick = (res) => res.hits.filter((h) => h.sid === cmp.targetSkill && sameChr(h.chr, cmp.target));
-      const full = (r) => ({ ...r, mult: null, times: 1, res: 0, note: r.note || "" });
+      const full = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
       const w = sum(pick(eng.runAxis(cmp.axis.map(full))));
       const s = sum(pick(eng.runAxis(cmp.soloAxis.map(full))));
       if (!eq3(w.dmg, cmp.expect.targetDmg)) diffs.push(`吃/中 伤害 ${fmt(cmp.expect.targetDmg)} → ${fmt(w.dmg)}`);
@@ -222,7 +222,7 @@ if (!SELFTEST_ONLY) {
     const diffs = [];
     eng.installPanels(r.panels.map((p) => p.spec));
     eng.setChain(r.key, r.chain);
-    const res = eng.runAxis(r.rows.map((x) => ({ ...x, mult: null, times: 1, res: 0, note: x.note || "" })));
+    const res = eng.runAxis(r.rows.map((x) => ({ ...x, mult: null, times: 1, res: x.res || 0, note: x.note || "" })));
     const cum = Math.round(res.cum);
     if (cum !== r.expect.cum) diffs.push(`整轴累计 期望 ${r.expect.cum} 实际 ${cum}（差 ${cum - r.expect.cum} / ${pct(cum - r.expect.cum, r.expect.cum)}）`);
     if (res.hits.length !== r.expect.hitCount) diffs.push(`命中行数 ${r.expect.hitCount} → ${res.hits.length}`);
@@ -295,7 +295,7 @@ async function verifyCardDetected(card, tamperFn, label) {
     const cmp = bad.comps.find((x) => x.expect.compare === "ratio-exact") || bad.comps[0];
     engX.installPanels(cmp.panels.map((p) => p.spec));
     for (const [k, v] of Object.entries(cmp.chains || {})) engX.setChain(k, v);
-    const full = (r) => ({ ...r, mult: null, times: 1, res: 0, note: r.note || "" });
+    const full = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
     const w = sum(engX.runAxis(cmp.axis.map(full)).hits.filter((h) => h.sid === cmp.targetSkill));
     ok = !eq3(w.dmg, cmp.expect.targetDmg);
     how = `期望 ${cmp.expect.targetDmg} vs 实际 ${w.dmg.toFixed(3)}`;
@@ -309,7 +309,7 @@ async function verifyCardDetected(card, tamperFn, label) {
   } else if (label === "rotation") {
     engX.installPanels(bad.panels.map((p) => p.spec));
     engX.setChain(bad.key, bad.chain);
-    const res = engX.runAxis(bad.rows.map((x) => ({ ...x, mult: null, times: 1, res: 0, note: "" })));
+    const res = engX.runAxis(bad.rows.map((x) => ({ ...x, mult: null, times: 1, res: x.res || 0, note: "" })));
     ok = Math.round(res.cum) !== bad.expect.cum;
     how = `期望 ${bad.expect.cum} vs 实际 ${Math.round(res.cum)}`;
   }

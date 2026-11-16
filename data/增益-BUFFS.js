@@ -97,14 +97,27 @@ window.DATA_BUFFS = [
   { id:"lok_c1_interrupt", chr:"lok", chain:1, skill:"e1", dur:999, zone:"utility", state:"interrupt", who:"洛可可",
     name:"洛可可1链·共鸣技能后普攻幻想照进现实免疫打断(原文未给时长，常驻近似)" },
   // —— 今汐（衍射主C·共鸣技能）——
+  // ★ v384 B9：逐条对 1304.json 原文核（见 机制交流\54-B9收口报告.md §2）
+  //   · C5「共鸣解放移岁诛邪伤害倍率提升120%」→ 原文指的是**移岁诛邪 r1**，
+  //     旧条目挂在 e41（惊龙破空·熠日 = 共鸣技能）上 ⇒ 挂错技能（本批改正，行为无变化：链 5 起才生效，
+  //     预设队 chain=0）; zone:"mult" = mult ×(1+1.2) = ×2.2（「倍率提升120%」的正确语义）
+  //   · C4「施放共鸣解放移岁诛邪**或**共鸣技能惊龙破空时，附近队伍中所有角色全属性伤害加成提升20%」
+  //     → 触发点补 r1；「全属性伤害加成」是属性增伤（不是全伤），按 elemType:"ALL" 写（加算池同一格，数字不变）
+  //   · C6「共鸣技能惊龙破空伤害倍率提升45%，**消耗【韶光】时带来的倍率增加效果额外提升45%**」
+  //     → 拆两条：e41/e42 的 mult +45%；`resBoost` 0.45 把「每点韶光 +44.54%」整体 ×1.45
   { id:"jin_t_elem",  chr:"jin", skill:"任意", dur:999, zone:"elem", elemType:"衍射",  value:0.20, name:"今汐固有·沐光 衍射+20%(常驻)", who:"今汐" },
+  { id:"jin_pass_ning", chr:"jin", skill:"变1", onlySkills:["变1"], dur:999, zone:"mult", value:0.50, name:"今汐固有·凝神 变奏·蟠龙清辉伤害倍率+50%(常驻)", who:"今汐" },
   { id:"jin_c1_skl",  chr:"jin", chain:1, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"skill", type:"共鸣技能", value:0.80, name:"今汐1链·惊蛰4层使惊龙破空伤害+80%", who:"今汐" },
-  { id:"jin_c3_atk",  chr:"jin", chain:3, skill:"变1", dur:20, zone:"atk", value:0.50, name:"今汐3链·变奏后攻击+50%(20s)", who:"今汐" },
-  { id:"jin_c4_dmg",  chr:"jin", chain:4, skill:"e41", dur:20, zone:"dmg", value:0.20, team:true, name:"今汐4链·惊龙破空后全队全伤害+20%(20s)", who:"今汐" },
-  { id:"jin_c5_mult", chr:"jin", chain:5, skill:"e41", onlySkills:["e41"], dur:999, zone:"mult", value:1.20, name:"今汐5链·惊龙破空/炳星倍率+120%（乘算）", who:"今汐" },
-  { id:"jin_c6_skl",  chr:"jin", chain:6, skill:"e41", onlySkills:["e41"], dur:999, zone:"skill", type:"共鸣技能", value:0.45, name:"今汐6链·惊龙破空伤害+45%", who:"今汐" },
-  { id:"jin_bp_atk",  chr:"jin", skill:"任意", dur:999, zone:"atk",  value:0.12, name:"今汐突破·攻击+12%(常驻)", who:"今汐" },
-  { id:"jin_bp_crit", chr:"jin", skill:"任意", dur:999, zone:"crit", value:0.08, name:"今汐突破·暴击+8%(常驻)", who:"今汐" },
+  { id:"jin_c3_atk",  chr:"jin", chain:3, skill:"变1", dur:20, zone:"atk", value:0.50, name:"今汐3链·谪仙2层 变奏后攻击+50%(20s)", who:"今汐" },
+  { id:"jin_c4_dmg",  chr:"jin", chain:4, skills:["e41","r1"], dur:20, zone:"elem", elemType:"ALL", value:0.20, team:true, name:"今汐4链·移岁诛邪/惊龙破空后全队全属性伤害加成+20%(20s)", who:"今汐" },
+  { id:"jin_c5_mult", chr:"jin", chain:5, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:1.20, name:"今汐5链·移岁诛邪伤害倍率+120%（×2.2）", who:"今汐" },
+  { id:"jin_c6_mult", chr:"jin", chain:6, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"mult", value:0.45, name:"今汐6链·惊龙破空(熠日/炳星)伤害倍率+45%（×1.45）", who:"今汐" },
+  { id:"jin_c6_res",  chr:"jin", chain:6, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"resBoost", value:0.45, name:"今汐6链·消耗韶光的每点倍率加成额外+45%", who:"今汐" },
+  // C2「绒雪凝屏息：处于非战斗状态大于4秒时，回复50点【韶光】，每4秒只生效1次」——**非战斗**回复，
+  //   不进任何伤害乘区（与洛可可 C1 同口径：登记 utility，matrix 里 C2 由「缺」变「条」）
+  { id:"jin_c2_util", chr:"jin", chain:2, skill:"任意", dur:999, zone:"utility", state:"resource", who:"今汐",
+    name:"今汐2链·非战斗>4秒回50点韶光(不进伤害)" },
+  { id:"jin_bp_atk",  chr:"jin", skill:"任意", dur:999, zone:"atk",  value:0.12, name:"今汐突破·攻击+12%(常驻)", who:"今汐" },  { id:"jin_bp_crit", chr:"jin", skill:"任意", dur:999, zone:"crit", value:0.08, name:"今汐突破·暴击+8%(常驻)", who:"今汐" },
   { id:"jin_set5",    chr:"jin", fromSet:"fuxing", skill:"变1", dur:15, zone:"elem", elemType:"衍射", value:0.30, team:true, name:"浮星祛暗5件套·变奏登场衍射+30%(15s)", who:"今汐" },
   // —— 漂泊者-衍射 6链·长路归鸣 ——
   { id:"lum_c1_crit", chr:"漂泊者-衍射", chain:1, skills:["e11","e12"], dur:7, zone:"crit", value:0.15, name:"光主1链·始源纪行·暴击+15%(7s)", who:"漂泊者-衍射" },
@@ -562,11 +575,24 @@ window.DATA_BUFFS = [
   //     → 触发点补 e01（基本推衍）与 r5（一相万殊，施放类型=共鸣技能）：原文是「施放共鸣技能」，四条共鸣技能 + 思维矩阵全算。
   { id:"ch__2_cdm_34", chr:"相里要", chain:2, skills:["e01","e11","e21","r5","r1"], dur:8, zone:"cdm", value:0.3, name:"相里要2链·共鸣技能/思维矩阵后爆伤+30%(8s)", who:"相里要" },
   { id:"ch__4_skill_35", chr:"相里要", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"共鸣解放", team:1, name:"相里要4链·思维矩阵后全队共鸣解放+25%(30s)", who:"相里要" },
-  { id:"ch__1_deep_36", chr:"长离", chain:1, onlySkills:["e1","z21"], dur:999, zone:"dmg", value:0.1, name:"长离1链·赫羽三相/焚身以火伤害+10%", who:"长离" },
+  // ★ v384 B9：长离 C1/C2 触发点 + 延奏【奇正相生】+ 焰羽，逐条对 1205.json 原文核（见 54 号报告 §3）
+  //   · C1「施放共鸣技能【赫羽三相】或重击【焚身以火】时…造成的伤害提升10%」
+  //     赫羽三相 = 心眼·劫 e1 + 普攻·心眼·征 a11 + 普攻·心眼·冲 a21（原文 skill[1] 三段同属一个技能）
+  //     → onlySkills 由 ["e1","z21"] 补成 ["e1","a11","a21","z21"]（旧写法漏了征/冲两条）
+  //   · C2「获得【离火】时暴击提升25%/8秒」→ 离火来源 = 心眼·征 a11 / 心眼·冲 a21 / 共鸣解放 r1（+4 层）；
+  //     e1（心眼·劫）**不给离火**（原文只写征/冲/解放）→ 触发点由 ["e1","a11","a21"] 改成 ["a11","a21","r1"]
+  { id:"ch__1_deep_36", chr:"长离", chain:1, onlySkills:["e1","a11","a21","z21"], dur:999, zone:"dmg", value:0.1, name:"长离1链·赫羽三相(劫/征/冲)/焚身以火伤害+10%", who:"长离" },
   { id:"ch__3_deep_37", chr:"长离", chain:3, onlySkills:["r1"], dur:999, zone:"dmg", value:0.8, name:"长离3链·离火照丹心伤害+80%", who:"长离" },
   { id:"ch__4_atk_38", chr:"长离", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"长离4链·变奏后全队攻击+20%(30s)", who:"长离" },
   { id:"ch__5_deep_39", chr:"长离", chain:5, onlySkills:["z21"], dur:999, zone:"mult", value:0.5, name:"长离5链·焚身以火倍率+50%(伤害+50%另计)", who:"长离" },
   { id:"cl_c5_dmg", chr:"长离", chain:5, onlySkills:["z21"], dur:999, zone:"dmg", value:0.5, name:"长离5链·焚身以火伤害+50%", who:"长离" },
+  // 延奏【奇正相生】原文：「下一位登场角色热熔伤害加深20%，共鸣解放伤害加深25%，效果持续10秒，
+  //   若切换至其他角色则该效果提前结束」→ 加深区（elemdeep/skilldeep）+ scope:"onfield"（= 只给登场那位）
+  { id:"cl_yy_elemdeep", chr:"长离", skill:"延1", dur:10, zone:"elemdeep", elemType:"热熔", value:0.20, scope:"onfield", name:"长离延奏·奇正相生 下一位热熔伤害加深20%(10s)", who:"长离" },
+  { id:"cl_yy_skdeep", chr:"长离", skill:"延1", dur:10, zone:"skilldeep", type:"共鸣解放", value:0.25, scope:"onfield", name:"长离延奏·奇正相生 下一位共鸣解放伤害加深25%(10s)", who:"长离" },
+  // 焰羽（共鸣解放 r1 附带）：「10秒内施放重击焚身以火时攻击提升25%，施放后效果提前结束」
+  //   → 攻击 +25%/10s，且只挂在焚身以火 z21 上（「施放后提前结束」= 它就是被它自己消耗掉的，故只锁 z21）
+  { id:"cl_r1_yanfei", chr:"长离", skill:"r1", onlySkills:["z21"], dur:10, zone:"atk", value:0.25, name:"长离焰羽·10秒内焚身以火攻击+25%", who:"长离" },
   { id:"ch__4_atk_40", chr:"吟霖", chain:4, skill:"e41", dur:12, zone:"atk", value:0.2, team:1, name:"吟霖4链·审判之雷后全队攻击+20%(12s)", who:"吟霖" },
   { id:"ch__2_atk_41", chr:"忌炎", chain:2, skill:"变1", dur:15, zone:"atk", value:0.28, name:"忌炎2链·变奏后攻击+28%(15s)", who:"忌炎" },
   { id:"ch__3_cdm_42", chr:"忌炎", chain:3, skills:["e1","r1","变1"], dur:8, zone:"cdm", value:0.32, name:"忌炎3链·技能后爆伤+32%(8s)", who:"忌炎" },
@@ -745,7 +771,8 @@ window.DATA_BUFFS = [
   { id:"suo_c5_mult", chr:"锁暝", chain:5, skill:"r01", onlySkills:["r01"], dur:999, zone:"mult", value:0.40, name:"锁暝5链·重锁狱瘴倍率+40%", who:"锁暝" },
   { id:"suo_c6_a10", chr:"锁暝", chain:6, skills:["a10","a11"], onlySkills:["a10","a11"], dur:999, zone:"mult", value:0.50, name:"锁暝6链·刻心念倍率+50%", who:"锁暝" },
   // —— v221：长离/吟霖/相里要/秋水/露帕/穗穗/尤诺/炽霞/秧秧/釉瑚 共鸣链 ——
-  { id:"cl_c2_crit", chr:"长离", chain:2, skills:["e1","a11","a21"], forChr:["长离"], dur:8, zone:"crit", value:0.25, name:"长离2链·获得离火暴击+25%(8s)", who:"长离" },
+  // ★ v384 B9：C2 触发点按离火来源改（原文只写 心眼·征 / 心眼·冲 / 共鸣解放）
+  { id:"cl_c2_crit", chr:"长离", chain:2, skills:["a11","a21","r1"], forChr:["长离"], dur:8, zone:"crit", value:0.25, name:"长离2链·获得离火时暴击+25%(8s)", who:"长离" },
   { id:"cl_c6_def", chr:"长离", chain:6, skill:"任意", forChr:["长离"], dur:999, zone:"def", value:0.40, onlySkills:["e1","a11","a21","z21","r1"], name:"长离6链·赫羽/焚身/离火无视40%防御", who:"长离" },
   { id:"yl_c1_mult", chr:"吟霖", chain:1, skills:["e01","e11"], onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.70, name:"吟霖1链·磁殛咆哮/召雷磁爆倍率+70%", who:"吟霖" },
   // ★ v383 B8：相里要 3 链【邃古的遗墟】「施放共鸣解放【思维矩阵】后，获得效果：共鸣技能【应刃】、【基本推衍】、

@@ -2611,7 +2611,13 @@
         //   白值 587.5 / 副词条 暴击 24.3% / 谐振「全属性伤害加成 +12%；施放共鸣解放时自身共鸣解放伤害加成 +48%，持续 8 秒；
         //   施放共鸣技能时该效果延长 5 秒，最多延长 3 次」——数据里已有 8 秒那半，「延长」未建模，见 53 号 §2.4）。
         //   他不在预设两队 → 两条基线不动。
-        "相里要": "诸方玄枢"
+        "相里要": "诸方玄枢",
+        // v384 B9：长离 1205 的专武此前**完全没登记**（wpOf 拿不到 → 白值/副词条/谐振全 0；27 号「专武=通」）。
+        //   按 appfeng 1205.json official.weapon[0] = **赫奕流明**（迅刀 5★；原文 `json/weapon/21020016.json`：
+        //   白值 587 / 副词条 暴击伤害 48.6% / 谐振「丹煌灼羽」攻击 +12%；造成伤害获得 1 层【灼羽】（每 0.5 秒 1 层）、
+        //   施放共鸣技能额外 +5 层，每层共鸣技能伤害加成 +4%，可叠 14 层，满 14 层的 12 秒后清空）。
+        //   数据侧 武器-数据.js 早就对（ly:14 / 0.04×14），缺的只是这张映射表 → 本批只补一行。
+        "长离": "赫奕流明"
       };
       const o = {};
       const pick = (nm) => {
@@ -4016,7 +4022,7 @@
          res 减抗          multBoost 倍率乘算     multAdd 倍率加算
          defIgn 无视防御   fixAtkBuff 固定攻击     fixDmg 固定伤害
          hpPct 生命%       defPct 防御%            defMult 防御倍率 */
-      let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, gndeep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, harm = 0, crit = 0, cdm = 0, res = 0, multBoost = 0, multAdd = 0, defIgn = 0, fixAtkBuff = 0, fixDmg = 0, hpPct = 0, defPct = 0, defMult = 0;
+      let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, gndeep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, harm = 0, crit = 0, cdm = 0, res = 0, multBoost = 0, multAdd = 0, defIgn = 0, fixAtkBuff = 0, fixDmg = 0, hpPct = 0, defPct = 0, defMult = 0, resBoost = 0;
       // v364 B2：按「技能类型」拆开记的增伤（zone:"skill" 里带 type/skillTypes 的那些），
       //   以及「该类型的增伤整体乘一个系数」的声明（zone:"skillBoostMult"，丽贝卡 6 链用）。
       //   只有 data 里出现 skillBoostMult 时才参与结算；没有时这两个对象都是空的 → 数字一位不变。
@@ -4116,6 +4122,9 @@
           case "crit": crit += b.value; break;
           case "cdm": cdm += b.value; break;
           case "res": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; res += b.value; break;
+          // v384 B9：资源层数带来的倍率加成整体放大（今汐 C6「消耗韶光时带来的倍率增加效果额外提升45%」）
+          //   只放大 `resPerPoint × 层数` 那一项（_resAdd），不动 sd.mult 本体。
+          case "resBoost": resBoost += b.value; break;
           case "fixDmg": fixDmg += b.value; break;      // 固定伤害：不进任何乘区
           case "mult": multBoost += b.value; break;
           case "multType":                              // 按技能类型匹配的倍率提升（如"共鸣解放倍率+130%"）
@@ -4313,7 +4322,7 @@
       // 倍率区（multOverride 为输出轴中自定义的倍率，优先使用）
       // 资源层数加成（如今汐【韶光】：每层使技能倍率 +resPerPoint%）
       const _resLv = (resLayers == null || !(resLayers > 0)) ? 0 : resLayers;
-      const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv) : 0;
+      const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv * (1 + resBoost)) : 0;
       const mult = ((multOverride != null && multOverride >= 0) ? multOverride : (sd.mult * (1 + multBoost) + multAdd)) + _resAdd
         + (defMult > 0 ? (defMult * ((cSelf.def || 0)) / atk) * 100 : 0);
       // 增伤区（属性增伤 + 技能类型增伤 + 全伤，内部加算）
@@ -4894,19 +4903,42 @@
     //  同奏增益：仅可响应同奏的角色可获得；每层使其造成的最终伤害提升 3%，可叠加 2 层。
     //        （心·信步拾清欢：队伍中【同奏增益】层数上限 +1；锁暝自身至多提供 1 层）
     // ------------------------------------------------------------
-    //  本文件实现：① 谁持有同奏（目前：今汐 施放惊龙破空 e41/e42 获得，25s 一次）
+    //  本文件实现：① 谁持有同奏（由 data\机制-状态.js 的 window.DATA_DUET 声明）
     //              ② 切人时消耗同奏 + 持有者补一次延奏（轴里已经写了同一次延奏则不重复加）
     //              ③ 切到「可响应同奏」的角色（CHARS[chr].duetResp）→ 全队叠【同奏增益】
     //  未实现：协奏能量（引擎没有能量系统），所以「只消耗同奏」这条无差别
-    const DUET = {
-      gainOn: { "今汐": ["e41", "e42"], "锁暝": ["r01"] },   // 今汐惊龙破空/锁暝共鸣解放获得同奏
-      gainCond: { "心": ["r01", "r02"] },                    // 心：变奏应世相后，下一次转相获得同奏
-      gainCd: 25,                              // 每 25 秒只能获得一次
-      stacksMax: 2,                            // 同奏增益基础层数上限
-      stackDur: 30,                            // 每层持续 30 秒
-      perStack: 0.03,                          // 每层 +3% 最终伤害
+    //  ★ v384 B9（2026-11-17）：本段从「引擎硬编码角色名 + 把 25 秒冷却当持续时间」改成
+    //    「读 data\机制-状态.js 的 window.DATA_DUET」：持续时间 = 原文 5 秒（dur），
+    //    获取冷却按角色（今汐 25 秒；心/锁暝 原文未给 → 沿用 25 秒），两者彻底拆开。
+    //    表缺失时回落到 _DUET_FALLBACK（与 v383 行为同值），失败安全。
+    const _DUET_FALLBACK = {
+      dur: 25, stacksMax: 2, stackDur: 30, perStack: 0.03,
+      chars: {
+        "今汐": { gainOn: ["e41", "e42"], icd: 25 },
+        "锁暝": { gainOn: ["r01"], icd: 25, maxProvide: 1 },
+        "心": { gainCond: ["r01", "r02"], icd: 25, maxProvide: 1, selfCapBoost: true },
+      },
     };
-    function duetInit() { return { hold: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, suoExtra: -1, xinPending: false, suoGiven: 0 }; }
+    const DUET = (function () {
+      const src = (window.DATA_DUET && window.DATA_DUET.chars) ? window.DATA_DUET : _DUET_FALLBACK;
+      const gainOn = {}, gainCond = {}, icd = {}, maxProvide = {}, capBoost = {};
+      for (const nm in src.chars) {
+        const c = src.chars[nm] || {};
+        if (c.gainOn) gainOn[nm] = c.gainOn.slice();
+        if (c.gainCond) gainCond[nm] = c.gainCond.slice();
+        icd[nm] = Number(c.icd) || 0;
+        if (c.maxProvide != null) maxProvide[nm] = Number(c.maxProvide);
+        if (c.selfCapBoost) capBoost[nm] = 1;
+      }
+      return {
+        gainOn: gainOn, gainCond: gainCond, icd: icd, maxProvide: maxProvide, capBoost: capBoost,
+        holdDur: Number(src.dur) || 25,        // 【同奏】持续时间（原文 5 秒）
+        stacksMax: Number(src.stacksMax) || 2,
+        stackDur: Number(src.stackDur) || 30,
+        perStack: Number(src.perStack) || 0.03,
+      };
+    })();
+    function duetInit() { return { hold: new Map(), icd: new Map(), provided: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, suoExtra: -1, xinPending: false, suoGiven: 0 }; }
     function duetHolder(duet, chr, t) {
       const u = duet.hold.get(chr);
       return u != null && t <= u;
@@ -4915,7 +4947,8 @@
     function duetOnSwitch(duet, prevChr, nextChr, t, axis, stacksCap) {
       const out = { extra: null, responded: false, consumed: false };
       if (!prevChr || !nextChr || chrSame(prevChr, nextChr)) return out;
-      if (duetHolder(duet, prevChr, t)) {
+      const _hadDuet = duetHolder(duet, prevChr, t);   // 切换前「登场角色是否拥有同奏」
+      if (_hadDuet) {
         duet.consumed = true; duet.hold.delete(prevChr);
         const outro = (SKILLS[prevChr] || []).filter(function (s) { return s.branch === "延奏技能" && s.mult > 0; })[0];
         if (outro && !axis.some(function (r) { return chrSame(r.chr, prevChr) && r.skill === outro.id && Math.abs((r.t || 0) - t) < 0.3; })) {
@@ -4923,14 +4956,19 @@
         }
       }
       const nc = CHARS[nextChr] || {};
-      if (nc.duetResp) {
-        const _isSuo = chrCN(nextChr) === "锁暝";
-        const _allow = !_isSuo || (duet.suoGiven || 0) < 1;   // 锁暝自身至多提供 1 层
+      // ★ v384 B9：响应同奏的**触发口径**按原文收紧 —— 三家原文都写
+      //   「队伍中的登场角色**拥有【同奏】时**，若切换至心/锁暝，该角色施放变奏技能后响应同奏」，
+      //   旧实现只要切到「可响应」的角色就叠层（哪怕场上没人有同奏）→ 现在要求本次切换确实消耗了同奏。
+      if (nc.duetResp && _hadDuet) {
+        const _nmN = chrCN(nextChr);
+        const _maxP = (DUET.maxProvide[_nmN] != null) ? DUET.maxProvide[_nmN] : Infinity;
+        const _allow = (duet.provided.get(_nmN) || 0) < _maxP;   // 可提供层数上限（锁暝/心 各 1 层）
         if (_allow) {
           const cap = (nc.duetCapBoost ? DUET.stacksMax + 1 : DUET.stacksMax);
           if (duet.stacks < cap) duet.stacks++;
           else duet.stacks = Math.min(stacksCap || cap, duet.stacks);
-          if (_isSuo) duet.suoGiven = (duet.suoGiven || 0) + 1;
+          duet.provided.set(_nmN, (duet.provided.get(_nmN) || 0) + 1);
+          if (_nmN === "锁暝") duet.suoGiven = (duet.suoGiven || 0) + 1;
         }
         duet.until = t + DUET.stackDur;   // 重复获得时刷新持续时间
         duet.responded++;
@@ -6694,9 +6732,16 @@
           const _cn = chrCN(ev.chr);
           if (_cn === "心" && ["变1", "变2", "变3"].indexOf(String(ev.skill)) >= 0) duet.xinPending = true;
           const _gain = DUET.gainOn[_cn] || (DUET.gainCond[_cn] && duet.xinPending ? DUET.gainCond[_cn] : null);
-          if (_gain && _gain.indexOf(String(ev.skill)) >= 0 && !duetHolder(duet, ev.chr, ev.t || 0)) {
+          const _icdUntil = duet.icd.get(ev.chr) || -1;
+          // ★ v384 B9：原文「施放惊龙破空后获得同奏，每25秒内只能获得一次」+「同奏持续时间 5 秒」
+          //   → 持有窗口 = 5 秒（DUET.holdDur），获取冷却 = 按角色（今汐 25 秒，DUET.icd）。
+          //   旧写法把两者合成一个 25 秒 hold，导致「同奏能挂 25 秒」——与原文不符。
+          if (_gain && _gain.indexOf(String(ev.skill)) >= 0 && (ev.t || 0) >= _icdUntil
+            && !duetHolder(duet, ev.chr, ev.t || 0)) {
             if (_cn === "心") duet.xinPending = false;
-            duet.hold.set(ev.chr, (ev.t || 0) + DUET.gainCd); duet.fired++;
+            duet.hold.set(ev.chr, (ev.t || 0) + DUET.holdDur);
+            if ((DUET.icd[_cn] || 0) > 0) duet.icd.set(ev.chr, (ev.t || 0) + DUET.icd[_cn]);
+            duet.fired++;
             // 心4链：未拥有并获得同奏 → 全队全属性伤害+20%/30s
             if (xinChain >= 4) {
               buffMap.set("xin_c4_elem", {
@@ -6802,7 +6847,11 @@
         })() : null),   // 赞妮焰光终态（null = 队伍里没有赞妮）
         duet: duet ? {
           fired: duet.fired, responded: duet.responded, stacks: duet.stacks, extraDmg: duet.extraDmg,
-          hold: [...duet.hold.keys()], until: duet.until
+          hold: [...duet.hold.keys()], until: duet.until,
+          // v384 B9：把「持有窗口何时结束 / 获取冷却到何时」分开暴露，测试与诊断面板都读这两个
+          holdEnd: duet.hold.size ? Math.max(...duet.hold.values()) : null,
+          icd: Object.fromEntries(duet.icd), holdDur: DUET.holdDur,
+          provided: Object.fromEntries(duet.provided)
         } : null,
         utility: utilityState,
         energy: Object.fromEntries(energyState),
@@ -7826,6 +7875,7 @@
       atk: "攻击", dmg: "增伤", elem: "属性增伤", skill: "技能增伤", deep: "全伤加深",
       gndeep: "普攻/重击加深", effectdeep: "效应加深", elemdeep: "属性加深", skilldeep: "技能加深",
       vuln: "易伤", def: "防御区", fixAtk: "固定攻击", final: "最终", mult: "倍率", multAdd: "倍率加算",
+      resBoost: "资源倍率",
       crit: "暴击率", cdm: "暴击伤害", res: "抗性", harm: "谐度破坏增幅", hpPct: "生命%", defPct: "防御%", defMult: "防御倍率"
     };
     function diagEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -8937,7 +8987,7 @@
         vuln: "易伤", er: "共鸣效率", skillE: "技能类型",
         skill: "技能增伤", skilldeep: "技能加深", effect: "效应加成",
         effectdeep: "效应加深", res: "减抗", def: "防御", hp: "生命", fixAtk: "固定攻击",
-        mult: "倍率", multAdd: "倍率(加算)", final: "最终伤害", harm: "谐度增幅"
+        mult: "倍率", multAdd: "倍率(加算)", resBoost: "资源倍率", final: "最终伤害", harm: "谐度增幅"
       };
       const SCOPE_N = { self: "自身", team: "全队" };
       const fmtOne = (k, v) => {
