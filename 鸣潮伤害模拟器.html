@@ -4065,6 +4065,10 @@
         if (b.onlySkills && b.onlySkills.indexOf(sid) < 0) continue;
         // 前台/后台区分：后台伤害（协同攻击等）吃不到"仅登场角色"类 buff
         if (sd.backstage && b.scope === "onfield") continue;
+        // ★ v385 B8补丁批 Q6：scope:"backstage" —— 只给「后台/协同」造成的伤害（原文「自身不在场时」）。
+        //   与上面的 scope:"onfield" 是镜像判据：引擎没有独立的在场/不在场时钟，
+        //   统一用 `sd.backstage`（协同/后台伤害）代表「不在场」，这是就近代口径（见 55 号报告 §Q6）。
+        if (!sd.backstage && b.scope === "backstage") continue;
         // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
         if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
         // 武器谐振归属：非队伍类只作用于装该武器的角色
@@ -4323,7 +4327,14 @@
       // 资源层数加成（如今汐【韶光】：每层使技能倍率 +resPerPoint%）
       const _resLv = (resLayers == null || !(resLayers > 0)) ? 0 : resLayers;
       const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv * (1 + resBoost)) : 0;
-      const mult = ((multOverride != null && multOverride >= 0) ? multOverride : (sd.mult * (1 + multBoost) + multAdd)) + _resAdd
+      // ★ v385 B8补丁批 Q2：`opts.overrideIsBase` —— 传进来的 multOverride 当「基础倍率」用，
+      //   仍然乘 (1 + 倍率乘算 multBoost)。用途：相里要 C1 的 6 段衍构模体「伤害倍率为万方法则的 8%」，
+      //   万方法则倍率被 C6 放大 76% 后这 6 段要跟着放大；延奏【链式】追击要跟着 C5 的 +222%。
+      //   不带该开关时行为与以前**逐位一致**（override 直接生效，不看倍率乘区）。
+      const _ovBase = (multOverride != null && multOverride >= 0);
+      const mult = (_ovBase
+        ? ((opts && opts.overrideIsBase) ? multOverride * (1 + multBoost) : multOverride)
+        : (sd.mult * (1 + multBoost) + multAdd)) + _resAdd
         + (defMult > 0 ? (defMult * ((cSelf.def || 0)) / atk) * 100 : 0);
       // 增伤区（属性增伤 + 技能类型增伤 + 全伤，内部加算）
       // noBuff（如景燃「潜影」）：游戏内「不受伤害加成影响」-> 跳过增伤/加深/易伤区
@@ -5240,6 +5251,34 @@
       // 莫特斐：1链浮翼狂想期间队友放共鸣技能→2发加强音；5链 e01/e11→4发（伤害减半）
       const mtKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫特斐"; });
       const mtState = mtKey ? { until: 0, chain: ((ECHO_CONFIG[mtKey] || {}).chain || 0) } : null;
+      // ★ v385 B8补丁批 Q1：相里要 延奏【链式】的**跨角色追击**（原文与数值全部声明在数据里）
+      //   原文（_appfeng-cache\1305.json 延奏技能·链式 / 官方 wiki 逐字一致）：
+      //   「下一位登场角色【普攻】命中目标时，相里要将攻击目标，造成相里要 237.63% 攻击的导电伤害，
+      //     持续 8 秒，每 2 秒可触发 1 次，最多可触发 3 次。」
+      //   → 延奏技能自己**没有伤害**（数据 mult 0）；伤害由「下一位登场角色的普攻命中」逐次触发。
+      //   触发者是 nextChrMap 记的「下一位登场角色」（原文限定），伤害算在**相里要**头上
+      //   （他的白值/增伤/暴击，`Engine.Damage.hit(相里要, "延1", …)`），c5 的 +222% 按 onlySkills:["延1"] 自动吃到。
+      const xlyLoKey = [...axisChrs].find(function (c) { return chrCN(c) === "相里要"; });
+      const xlyLoDef = xlyLoKey ? ((skillDef(xlyLoKey, "延1") || {}).chase || null) : null;
+      const xlyLo = (xlyLoKey && xlyLoDef) ? {
+        key: xlyLoKey, def: xlyLoDef,
+        mult: Number(xlyLoDef.mult) || 0,
+        win: (xlyLoDef.win != null) ? Number(xlyLoDef.win) : 8,
+        icd: (xlyLoDef.icd != null) ? Number(xlyLoDef.icd) : 2,
+        max: (xlyLoDef.max != null) ? Number(xlyLoDef.max) : 3,
+        until: -1, last: -99, n: 0, next: null
+      } : null;
+      // ★ v385 B8补丁批 Q6：武器谐振的「层数门 + 在场/不在场」通用口径
+      //   数据：`data\武器-数据.js` 的 `reso[n].dyn`（琼枝冰绡）。原文（官方 wiki 武器页 / appfeng 逐字一致）：
+      //   「攻击提升12%。施放共鸣技能时，**自身在场时**普攻伤害加成提升12%，可叠加3层，持续6秒。
+      //     施放延奏技能时，**若已累计3层效果**，则移除全部层数，使自身**不在场时**普攻伤害加成提升52%，持续27秒。」
+      const wpDyn = [];
+      for (const _c of axisChrs) {
+        const _wp = (typeof wpOf === "function") ? wpOf(_c) : null;
+        if (!_wp || !_wp.reso) continue;
+        const _rs = _wp.reso[(ECHO_CONFIG[_c] || {}).weapon || 1] || _wp.reso[1] || {};
+        if (_rs.dyn) wpDyn.push({ key: _c, cn: chrCN(_c), d: _rs.dyn, stacks: [], offUntil: -1, offStart: -1, wpName: _wp.n || "" });
+      }
       // 秋水3链：e01/e11 后雾气，下一次普攻/空中额外 2 颗子弹（共 50%）
       const qsKey = [...axisChrs].find(function (c) { return chrCN(c) === "秋水"; });
       const qsState = qsKey ? { mistUntil: 0, chain: ((ECHO_CONFIG[qsKey] || {}).chain || 0) } : null;
@@ -6078,6 +6117,50 @@
         }
         // 莫特斐/秋水状态推进
         if (mtState && chrCN(ev.chr) === "莫特斐" && String(ev.skill) === "r01") mtState.until = (ev.t || 0) + 30;
+        // ★ v385 B8补丁批 Q1：相里要 延奏【链式】—— 施放延1 开窗（原文见状态声明处的逐字引文）
+        if (xlyLo && chrCN(ev.chr) === "相里要" && String(ev.skill) === "延1") {
+          xlyLo.until = (ev.t || 0) + xlyLo.win;
+          xlyLo.last = -99; xlyLo.n = 0;
+          xlyLo.next = nextChrMap.get(ev) || null;   // 「下一位登场角色」= 轴上的下一个不同角色
+        }
+        // ★ v385 B8补丁批 Q6：琼枝冰绡 —— 共鸣技能叠层（每层 6 秒，最多 3 层）
+        //   → 延奏时「需已累计 3 层」才换成「不在场时 +52%/27 秒」；两条都由数据 `reso[n].dyn` 声明。
+        for (const _w of wpDyn) {
+          if (!chrSame(ev.chr, _w.key)) continue;
+          const _d = _w.d;
+          const _ctsD = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : (sd.types || [sd.type]);
+          const _tD = ev.t || 0;
+          const _sdur = Number(_d.stackDur) || 6;
+          _w.stacks = _w.stacks.filter(function (x) { return _tD - x < _sdur; });
+          if (_d.onCast && _ctsD.indexOf(_d.onCast) >= 0) {
+            _w.stacks.push(_tD);
+            const _mx = Number(_d.maxStacks) || 3;
+            if (_w.stacks.length > _mx) _w.stacks = _w.stacks.slice(_w.stacks.length - _mx);
+          }
+          if (_d.gate && _ctsD.indexOf(_d.gate) >= 0 && _w.stacks.length >= (Number(_d.gateStacks) || 3)) {
+            _w.stacks = [];                                  // 原文「移除全部层数」
+            _w.offStart = _tD;
+            _w.offUntil = _tD + (Number(_d.offDur) || 27);
+          }
+          if (_w.stacks.length) {
+            const _lastS = _w.stacks[_w.stacks.length - 1];
+            buffMap.set("wp_dyn_on_" + _w.key, {
+              id: "wp_dyn_on_" + _w.key,
+              name: _w.wpName + "·" + (_d.onCast || "") + "后普攻+" + (Number(_d.per) * 100).toFixed(0) + "%×" + _w.stacks.length + "层(在场时)",
+              zone: _d.zone || "skill", type: _d.type || null,
+              value: Number(_d.per) * _w.stacks.length,
+              scope: "onfield", start: _lastS, end: _lastS + _sdur, owner: _w.key, who: _w.cn
+            });
+          } else if (buffMap.has("wp_dyn_on_" + _w.key)) buffMap.delete("wp_dyn_on_" + _w.key);
+          if (_w.offUntil > _tD) {
+            buffMap.set("wp_dyn_off_" + _w.key, {
+              id: "wp_dyn_off_" + _w.key,
+              name: _w.wpName + "·延奏后不在场普攻+" + (Number(_d.offValue) * 100).toFixed(0) + "%",
+              zone: _d.zone || "skill", type: _d.type || null, value: Number(_d.offValue),
+              scope: "backstage", start: _w.offStart, end: _w.offUntil, owner: _w.key, who: _w.cn
+            });
+          } else if (buffMap.has("wp_dyn_off_" + _w.key)) buffMap.delete("wp_dyn_off_" + _w.key);
+        }
         if (qsState && chrCN(ev.chr) === "秋水" && (String(ev.skill) === "e01" || String(ev.skill) === "e11")) qsState.mistUntil = (ev.t || 0) + 8;
         // 卜灵：飞雷诀·归一 → 五雷荡煞阵；两次变奏 → 两仪交泰/三才合一
         if (blState && chrCN(ev.chr) === "卜灵" && String(ev.skill) === "e11") {
@@ -6645,12 +6728,20 @@
           aimState.extra += _n;
         }
         // 相里要1链：万方法则额外 6 个衍构模体，每个 8% 倍率（共鸣解放）
+        //   ★ v385 B8补丁批 Q2：原文（1305.json mingzuo C1 / 官方 wiki 逐字一致）「额外生成 6 个衍构模体
+        //   攻击目标，**伤害倍率为共鸣技能万方法则的 8%**」——「万方法则的倍率」被 C6 放大 76% 之后，
+        //   这 6 段要跟着放大（用户 2026-11-17 判断「应该是随的」；appfeng 与官方 wiki 同文，未另有反例说明）。
+        //   写法：基础倍率 = 万方法则**数据倍率** × 8%（= 638.2 × 8% = 51.056），
+        //   再靠 `overrideIsBase` 让它吃到同一条技能上的倍率乘区 → 链 6 时 51.056 × 1.76 = 89.8586。
+        //   链 0~5 没有倍率乘区 ⇒ 逐位不变（51.056）。
         if (chrCN(ev.chr) === "相里要" && String(ev.skill) === "e21" && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 1)) {
           const _sd21 = skillDef(ev.chr, "e21");
+          const _m21base = (Number(_sd21.mult) || 0) * 0.08;
+          const _opts21 = Object.assign({}, _hitOpts, { overrideIsBase: true });
           for (let _i = 0; _i < 6; _i++) {
-            const _r21 = Engine.Damage.hit(ev.chr, "e21", nowActive, whiteAtk, 51.056, 1, 0, _hitOpts);
+            const _r21 = Engine.Damage.hit(ev.chr, "e21", nowActive, whiteAtk, _m21base, 1, 0, _opts21);
             TL.record(ledger, { t: _tEv, chr: ev.chr, skill: "e21", times: 1, xly: true }, _sd21, _r21, nowActive, targetState);
-            ledger.hits[ledger.hits.length - 1].xly = { idx: _i + 1, mult: 51.056 };
+            ledger.hits[ledger.hits.length - 1].xly = { idx: _i + 1, mult: _r21.mult || _m21base };
           }
         }
         // 额外命中类共鸣链（v223）：卡卡罗6 / 凌阳5 / 露西2 / 夏空6
@@ -6726,6 +6817,31 @@
             ledger.hits[ledger.hits.length - 1].chainHit = { tag: "秋水3·穿雾子弹", i: _i + 1, mult: _qM };
           }
           qsState.mistUntil = 0;
+        }
+        // ---- ★ v385 B8补丁批 Q1：相里要 延奏【链式】的跨角色追击 ----
+        //   原文（1305.json 延奏技能·链式 / 官方 wiki 逐字一致）：
+        //   「下一位登场角色【普攻】命中目标时，相里要将攻击目标，造成相里要 237.63% 攻击的导电伤害，
+        //     持续 8 秒，每 2 秒可触发 1 次，最多可触发 3 次。」
+        //   口径（逐条对着原文）：
+        //     · 触发者 = 施放延奏时记下的「下一位登场角色」（xlyLo.next，来自 nextChrMap），不是任意队友；
+        //     · 触发动作 = **施放类型普攻**命中（`castTypes ∪ 伤害类型` 里的「普攻」）——神来之笔那类
+        //       「共鸣技能施放、普攻伤害」的技能不算（原文限定的是普攻这个动作）；
+        //     · 伤害算在**相里要**头上：他的白值与他的增伤/双暴（Engine.Damage.hit 传相里要）；
+        //       5 链「延奏技能链式伤害倍率+222%」挂在 onlySkills:["延1"]，所以追击自动 ×3.22
+        //       （走 overrideIsBase：把 237.63 当基础倍率，乘区照算）；
+        //     · 8 秒窗 + 2 秒 ICD + 最多 3 次，全部由数据 `延1.chase` 给；协同/后台命中（ev.auto）不触发。
+        if (xlyLo && xlyLo.n < xlyLo.max && !ev.auto && xlyLo.next && chrSame(ev.chr, xlyLo.next)
+          && _tEv <= xlyLo.until && (_tEv - xlyLo.last) >= xlyLo.icd) {
+          const _ctsL = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : (sd.types || [sd.type]);
+          if (_ctsL.indexOf(xlyLo.def.cast || "普攻") >= 0) {
+            xlyLo.n += 1;
+            xlyLo.last = _tEv;
+            const _sdL = skillDef(xlyLo.key, "延1");
+            const _rL = Engine.Damage.hit(xlyLo.key, "延1", nowActive, whiteAtkOf(xlyLo.key), xlyLo.mult, 1, 0,
+              Object.assign({}, _hitOpts, { overrideIsBase: true }));
+            TL.record(ledger, { t: _tEv, chr: xlyLo.key, skill: "延1", times: 1, chainHit: true }, _sdL, _rL, nowActive, targetState);
+            ledger.hits[ledger.hits.length - 1].chainHit = { tag: "相里要延奏·链式追击", i: xlyLo.n, mult: xlyLo.mult, by: chrCN(ev.chr) };
+          }
         }
         // ---- 【同奏】/【响应同奏】（官方原文见上方 DUET 注释）----
         if (duet && !ev.auto) {
@@ -7572,6 +7688,8 @@
           eff: it.eff || "",
           backstage: !!it.backstage,
           auto: it.auto || null,
+          // ★ v385 B8补丁批 Q1：延奏【链式】跨角色追击的声明（只有相里要 延1 有；其余技能 null）
+          chase: it.chase || null,
           tag: it.tag || "",
           dps: it.dps || null,
           resPerPoint: it.resPerPoint || 0,   // 资源机制：每层为该技能增加的倍率%（今汐韶光）

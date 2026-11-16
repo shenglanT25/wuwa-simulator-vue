@@ -5,11 +5,11 @@
  "canonKey": "jin",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-16T21:51:53.638Z",
+ "generatedAt": "2026-11-16T22:23:51.148Z",
  "engine": {
-  "git": "83911cc",
+  "git": "097dc94",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -191,7 +191,7 @@
   "mainsChoice": null,
   "skillType": "共鸣解放",
   "expect": {
-   "whiteAtk": 999.5,
+   "whiteAtk": 999,
    "atkPct": 0.835,
    "fixAtk": 380,
    "lifePct": 0.236,
@@ -225,7 +225,7 @@
    "samePanelNumbers": false,
    "identical": false,
    "handPanel": {
-    "whiteAtk": 999.5,
+    "whiteAtk": 999,
     "atkPct": 0.873,
     "fixAtk": 400,
     "lifePct": 0,
@@ -264,98 +264,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 21818.788,
+     "dmg": 21809.651,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 21818.788,
+       "dmg": 21809.651,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 28586.927,
+     "dmg": 28574.955,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28586.927,
+       "dmg": 28574.955,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 28586.927,
+     "dmg": 28574.955,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28586.927,
+       "dmg": 28574.955,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 28586.927,
+     "dmg": 28574.955,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28586.927,
+       "dmg": 28574.955,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 28586.927,
+     "dmg": 28574.955,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28586.927,
+       "dmg": 28574.955,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 28586.927,
+     "dmg": 28574.955,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28586.927,
+       "dmg": 28574.955,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 41451.045,
+     "dmg": 41433.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 504.484,
-       "dmg": 41451.045,
+       "dmg": 41433.685,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=28586.927 / c6=41451.045（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=28574.955 / c6=41433.685（共 3 档）"
   },
   {
    "id": "case/今汐/e11",
@@ -375,98 +376,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 12372.467,
+     "dmg": 12367.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 197.29,
-       "dmg": 12372.467,
+       "dmg": 12367.285,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 12372.467）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 12367.285）——按口径只存 1 条断言"
   },
   {
    "id": "case/今汐/e31",
@@ -486,98 +488,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 31594.348,
+     "dmg": 31581.116,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 503.8,
-       "dmg": 31594.348,
+       "dmg": 31581.116,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 31594.348）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 31581.116）——按口径只存 1 条断言"
   },
   {
    "id": "case/今汐/r1",
@@ -597,98 +600,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 86695.486,
+     "dmg": 86659.177,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1666.03,
-       "dmg": 86695.486,
+       "dmg": 86659.177,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 86695.486,
+     "dmg": 86659.177,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1666.03,
-       "dmg": 86695.486,
+       "dmg": 86659.177,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 86695.486,
+     "dmg": 86659.177,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1666.03,
-       "dmg": 86695.486,
+       "dmg": 86659.177,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 86695.486,
+     "dmg": 86659.177,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1666.03,
-       "dmg": 86695.486,
+       "dmg": 86659.177,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 94797.868,
+     "dmg": 94758.166,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1666.03,
-       "dmg": 94797.868,
+       "dmg": 94758.166,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 208555.309,
+     "dmg": 208467.965,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3665.266,
-       "dmg": 208555.309,
+       "dmg": 208467.965,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 208555.309,
+     "dmg": 208467.965,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3665.266,
-       "dmg": 208555.309,
+       "dmg": 208467.965,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=94797.868 / c5=208555.309（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=94758.166 / c5=208467.965（共 3 档）"
   },
   {
    "id": "case/今汐/变1",
@@ -708,98 +712,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 14155.156,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 14155.156,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 14155.156,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 14155.156,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 14155.156,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 14155.156,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 17185.992,
+     "dmg": 17178.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17185.992,
+       "dmg": 17178.547,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 17185.992,
+     "dmg": 17178.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17185.992,
+       "dmg": 17178.547,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 17185.992,
+     "dmg": 17178.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17185.992,
+       "dmg": 17178.547,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 17185.992,
+     "dmg": 17178.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17185.992,
+       "dmg": 17178.547,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=17185.992（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=17178.547（共 2 档）"
   }
  ],
  "comps": [
@@ -961,7 +966,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 999.5,
+      "whiteAtk": 999,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1003,19 +1008,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 161478.6,
+    "targetDmg": 161410.972,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 1,
       "mult": 2574.92,
-      "dmg": 161478.6,
+      "dmg": 161410.972,
       "auto": 0
      }
     ],
-    "soloDmg": 21818.788,
+    "soloDmg": 21809.651,
     "soloHits": 1,
-    "ratio": 7.400896878,
+    "ratio": 7.400896603,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1185,7 +1190,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 999.5,
+      "whiteAtk": 999,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1589,7 +1594,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 999.5,
+      "whiteAtk": 999,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1993,7 +1998,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 999.5,
+      "whiteAtk": 999,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,

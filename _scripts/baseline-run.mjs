@@ -75,7 +75,11 @@ for (const c of cards) {
     need(!!cs.skill && !!cs.skillType && typeof cs.mult === "number", cs.id, "skill/skillType/mult 缺失");
     const chains = (cs.rows || []).map((r) => r.chain);
     for (const c0 of CHAIN_ASSERT) need(chains.includes(c0), cs.id, `缺链 ${c0} 的断言行`);
-    need((cs.rows || []).every((r) => Number.isFinite(r.dmg) && r.dmg > 0), cs.id, "存在 0/NaN/负值伤害（如语义就是 0 需显式 expectZero）");
+    // ★ v385：`expectZero` —— 语义就是 0 伤害的技能卡（相里要 延1：原文延奏自身无伤害，伤害由跨角色追击产生）
+    need(cs.expectZero
+      ? (cs.rows || []).every((r) => Number.isFinite(r.dmg) && r.dmg === 0)
+      : (cs.rows || []).every((r) => Number.isFinite(r.dmg) && r.dmg > 0),
+      cs.id, cs.expectZero ? "声明了 expectZero 却出现非 0 伤害" : "存在 0/NaN/负值伤害（如语义就是 0 需显式 expectZero）");
     need(typeof cs.chainSensitive === "boolean", cs.id, "chainSensitive 缺失");
     need(cs.deterministic === true, cs.id, "生成时两次跑结果不一致（确定性探针未通过）");
   }
@@ -168,7 +172,9 @@ if (!SELFTEST_ONLY) {
         }
       }
       // 闸1 补充：链不敏感、但数据里有 chain>0 的条目点名了该技能 → 疑似机制没接（真缺陷）
-      if (!cs.chainSensitive) {
+      //   ★ v385：`expectZero` 的卡（语义就是 0 伤害，如相里要 延1 = 延奏自身无伤害、倍率走跨角色追击）
+      //   不适用这条启发式 —— 它的链加成（C5 +222%）落在追击那一击上，由 test-engine C275 守。
+      if (!cs.chainSensitive && !cs.expectZero) {
         const need = (chainDecl[c.chr] || {})[cs.skill];
         if (need) diffs.push(`链不敏感（7 链同值），但 BUFFS 里有 chain≥${need} 的条目点名了 ${cs.skill} → 疑似链机制没接（真缺陷，不是面板问题）`);
       }

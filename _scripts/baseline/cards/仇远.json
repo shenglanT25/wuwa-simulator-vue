@@ -5,11 +5,11 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-16T21:51:52.990Z",
+ "generatedAt": "2026-11-16T22:23:50.488Z",
  "engine": {
-  "git": "83911cc",
+  "git": "097dc94",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -332,6 +332,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=32243.470 / c2=41916.511 / c3=251499.068 / c4=272906.886 / c5=295588.970（共 6 档）"
   },
@@ -443,6 +444,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=31017.881 / c4=33658.150 / c5=36455.576（共 4 档）"
   },
@@ -554,6 +556,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=11259.138 / c4=12217.525 / c5=13232.959（共 4 档）"
   },
@@ -665,6 +668,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=9232.189 / c4=10018.041 / c5=10850.670（共 4 档）"
   },
@@ -776,6 +780,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=8738.790 / c2=11360.427 / c4=12327.436 / c5=13352.005（共 5 档）"
   }

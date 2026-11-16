@@ -121,7 +121,18 @@ const BASELINE = {
   //   同批其余改动都不进这两条轴：今汐 C4 触发点 +r1 / C5 由 e41 改正到 r1 / C6 拆两半（链 4/5/6 起才生效，
   //   预设队 chain=0）、同奏持续时间 25→5 秒 + 获取冷却拆分（预设轴两次 e42 到下一次切人都 ≤5 秒，同奏归属不变）、
   //   心/锁暝「响应同奏」改为要求场上确实有人持有同奏（她俩都不在预设队）、长离整批（不在预设队）→ 赞菲光 0 行。
-  plan_jin: 1134156,
+  //   ★ v385 B8补丁批（2026-11-17）：plan_jin 1,134,156 → **1,126,149**（−8,007.019）｜plan_zanfei（**一位没动**）
+  //   逐命中行归因（61 行里 **33 行**变，两组相加 = 总差逐位吻合；旧引擎/旧数据在 .jxai/tmp/b8/old/ 复跑确认基线 1,134,156）：
+  //     ① **Q6 折枝专武【琼枝冰绡】按原文拆成「在场 12%/层」+「延奏需 3 层 + 不在场 52%」** → 折枝 **−7,585.611**
+  //        · 墨鹤（后台协同、`backstage` 普攻）14 行各 2,922.238 → 2,411.555（−510.683×14 = **−7,149.562**）
+  //          —— 原文是「**自身在场时**普攻伤害加成提升 12%」，墨鹤是后台伤害，本来就不该吃（旧实现白吃 36%）
+  //        · 9.2s 折枝 a01 3,742.758 → 3,306.709（**−436.049**）—— 旧实现写死满 3 层 36%，按原文「可叠加 3 层」
+  //          改为真实层数（此处只有 8.6s 那一次共鸣技能 = 1 层 12%；层数上限 3 由 C277 守）
+  //     ② **Q8 白值以官方 wiki 为准：时和岁稔 587.5 → 587** → 今汐 **−421.408**（13 行，每行 −0.04% 量级：
+  //        e42 −235.018 / r1 −58.443 / e31 −45.984 / e11 −17.463 / 变1 −16.232 / e23 −15.126 / e22 −11.860 /
+  //        q −8.532 / e21 −8.088 / a1 −4.662）
+  //     其余本批改动（Q1 相里要追击 / Q2 衍构模体随动 / Q3 三条伤害类型）**都不在两支预设轴里** → 赞菲光 0 行。
+  plan_jin: 1126149,
   plan_zanfei: 2334779,
 };
 
@@ -1020,10 +1031,11 @@ export async function runAll() {
       });
     })()`));
     c41 = o.xin === '玉阙玄华' && o.xinP === '玉阙玄华' && o.suo === '沉冥' && o.suoP === '沉冥'
-          && Math.abs(o.atkX - 1049.5) < 1e-9 && Math.abs(o.atkS - 1049.5) < 1e-9
+          && Math.abs(o.atkX - 1049) < 1e-9 && Math.abs(o.atkS - 1049) < 1e-9
           && o.dbX === true && o.dbS === true;
-    n41 = "心 " + o.xin + "（白值+587.5→" + o.atkX + "）｜ 锁暝 " + o.suo + "（→" + o.atkS + "）"
-        + "｜ 库内 " + o.dbX + "/" + o.dbS;
+    n41 = "心 " + o.xin + "（白值+587→" + o.atkX + "）｜ 锁暝 " + o.suo + "（→" + o.atkS + "）"
+        + "｜ 库内 " + o.dbX + "/" + o.dbS
+        + "｜★ v385 Q8：白值 587.5 → 587，以官方 wiki 武器页 90 级「攻击力 587」为准";
   } catch (e) { n41 = String(e.message); }
   add("C41", "心/锁暝专武（玉阙玄华/沉冥）", c41, n41);
   // C42 折枝 2链：虚实境趣墨鹤最大召唤数 21 → 27
@@ -1308,7 +1320,7 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       ['zan','fei','jin','zhe','shou','卡卡罗'].forEach(ensureChar);
-      var known = ["atk","crit","cdm","res","deep","defIgnore","er","hp","def","elem","skill"];
+      var known = ["atk","crit","cdm","res","deep","defIgnore","er","hp","def","elem","skill","dyn"];
       var ignore = ["heal","healBonus","concerto","encore"];
       var bad = [];
       Object.keys(CHARS).forEach(function(chr){
@@ -4992,7 +5004,9 @@ export async function runAll() {
   let c216 = false, n216 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      var TYPE = {'协奏':61,'普攻':608,'共鸣技能':207,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':189,'声骸':22,'共鸣回路':1};
+      // ★ v385 Q3：折枝 空2 / 漂泊者-导电 e01 / 布兰特 e1 三条「分支=共鸣技能、原文没有『视为普攻伤害』」
+      //   的伤害类型按原文改成 共鸣技能（普攻 608→605、共鸣技能 207→210）；逐条原文依据见 55 号报告 §Q3 / C278。
+      var TYPE = {'协奏':61,'普攻':605,'共鸣技能':210,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':189,'声骸':22,'共鸣回路':1};
       var TYPES8 = {'卡提希娅|空01':['普攻','风蚀效应'],'赞妮|延1':['协奏','光噪效应'],'赞妮|e11':['共鸣技能','光噪效应'],
         '赞妮|e12':['共鸣技能','光噪效应'],'赞妮|z11':['重击','光噪效应'],'赞妮|z12':['重击','光噪效应'],
         '赞妮|z13':['重击','光噪效应'],'赞妮|z15':['重击','光噪效应']};
@@ -5032,7 +5046,7 @@ export async function runAll() {
       return JSON.stringify({n:n,dist:dist,withCast:withCast,typesBad:typesBad,pairBad:pairBad,castBad:castBad});
     })()`));
     const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 608, '共鸣技能': 207, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 189, '声骸': 22, '共鸣回路': 1 });
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 605, '共鸣技能': 210, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 189, '声骸': 22, '共鸣回路': 1 });
     c216 = o.n === 1343 && distOk && o.withCast === 440 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
@@ -7429,19 +7443,22 @@ export async function runAll() {
     const has = (x, id) => x.ids.indexOf(id) >= 0;
     const ok = o.e21c0.n === 1 && o.e21c1.n === 7 && Math.abs(o.e21c1.mults[1] - 51.056) < 1e-9
       && has(o.e01c2, 'ch__2_cdm_34') && has(o.r5c2, 'ch__2_cdm_34') && !has(o.a1c2, 'ch__2_cdm_34')
-      && Math.abs(o.y1c5.dmg / o.y1c4.dmg - 3.22) < 1e-3
+      // ★ v385 Q1：延奏【链式】自身**没有伤害** —— 原文是「下一位登场角色普攻命中时，相里要将攻击目标，
+      //   造成相里要 237.63% 攻击的导电伤害」；数据 `延1.mult` 由 237.63 改 0，倍率改由跨角色追击产出。
+      //   C5 的「延奏链式倍率+222%」不再体现在延1 自己身上，而是体现在追击那一击上（C275 守 ×3.22）。
+      && o.y1c4.dmg === 0 && o.y1c5.dmg === 0 && o.y1c4.n === 1 && o.y1c5.n === 1
       && Math.abs(o.r1c5.dmg / o.r1c4.dmg - 2.0) < 1e-3
-      // C6 的 +76% 只落在**万方法则本体**那一击上（链 6 的「万方法则 638.2 → 1123.232」）；
-      //   6 个衍构模体（C1）在引擎里是按 51.056 的固定倍率追加的，不随 C6 放大 —— 口径待拍板（53 号 Q2）
+      // C6 的 +76% 落在**万方法则本体**那一击上（链 6 的「万方法则 638.2 → 1123.232」）；
+      //   ★ v385 Q2 起 6 个衍构模体也**跟着放大**（原文「伤害倍率为万方法则的 8%」+ 用户 2026-11-17 判断）→
+      //   链 6 的每段衍构模体 = 638.2 × 8% × 1.76 = 89.85856（C276 专门守这一条）。
       && Math.abs(o.e21c6.mult - 638.2 * 1.76) < 1e-6
-      && o.c3in.has && !o.c3out.has && o.c3e01.has
-      && o.c3e01.dmg > o.c3e01base.dmg * 1.5
+      && o.c3in.has && !o.c3out.has && o.c3e01.has && o.c3e01.dmg > o.c3e01base.dmg * 1.5
       && o.ruizhi.has && o.ruizhi.after > o.ruizhi.solo;
     c267 = ok;
     n267 = "C1 万方法则 1→7 段（衍构模体 " + o.e21c1.mults[1] + " = 638.2×8%）"
       + "｜C2 触发 e01 " + (has(o.e01c2, 'ch__2_cdm_34') ? "✓" : "✗") + " / r5 " + (has(o.r5c2, 'ch__2_cdm_34') ? "✓" : "✗") + " / 普攻 a1 " + (has(o.a1c2, 'ch__2_cdm_34') ? "✗误触发" : "✓不触发")
-      + "｜C5 延奏 ×" + (o.y1c5.dmg / o.y1c4.dmg).toFixed(3) + "（应 3.22）/ 思维矩阵 ×" + (o.r1c5.dmg / o.r1c4.dmg).toFixed(3) + "（应 2.0）"
-      + "｜C6 万方法则倍率 " + o.e21c5.mult + " → " + o.e21c6.mult + "（×1.76 ✓；含 6 段衍构模体的总伤 ×" + (o.e21c6.dmg / o.e21c5.dmg).toFixed(3) + "，衍构模体不放大见 53 号 Q2）"
+      + "｜C5 思维矩阵 ×" + (o.r1c5.dmg / o.r1c4.dmg).toFixed(3) + "（应 2.0）；延1 自身 0（链4/链5 都是 0，×3.22 改为走追击，见 C275）"
+      + "｜C6 万方法则倍率 " + o.e21c5.mult + " → " + o.e21c6.mult + "（×1.76 ✓；衍构模体 " + o.e21c5.mults[1] + " → " + o.e21c6.mults[1] + " 也 ×1.76，总伤 " + o.e21c6.dmg + "）"
       + "｜C3 窗口 r1+20s " + (o.c3in.has ? "在" : "丢") + " / r1+25.5s " + (o.c3out.has ? "✗没过期" : "已过期") + " / e01 在窗口内 " + (o.c3e01.has ? "✓" : "✗")
       + "（" + o.c3e01base.dmg + " → " + o.c3e01.dmg + "）"
       + "｜睿知 r1 " + o.ruizhi.solo + " → 共鸣技能后 " + o.ruizhi.after;
@@ -7484,6 +7501,226 @@ export async function runAll() {
       + "｜生效条目 " + o.r1.ids.filter(id => /^wp:相里要/.test(id)).join(",");
   } catch (e) { n268 = String(e.message); }
   add("C268", "相里要专武诸方玄枢", c268, n268);
+
+  // ============================================================
+  //  v385 B8 补丁批（Q1 / Q2 / Q3 / Q6 / Q8）
+  // ============================================================
+  // C275 相里要 延奏【链式】跨角色追击（v385 Q1）
+  //   原文（_appfeng-cache\1305.json 延奏技能·链式，与官方 wiki 逐字一致）：
+  //   「下一位登场角色【普攻】命中目标时，相里要将攻击目标，造成相里要 237.63% 攻击的导电伤害，
+  //     持续 8 秒，每 2 秒可触发 1 次，最多可触发 3 次。」
+  //   守三件事：① 8 秒内最多 3 次 ② 2 秒 ICD ③ 8 秒外不再触发；
+  //   外加：延奏自身 0 伤害、只认「下一位登场角色」、只认普攻**施放**（神来之笔那种共鸣技能施放/普攻伤害不算）、
+  //   伤害算在相里要头上（C5 的 +222% 跟着追击走）。
+  let c275 = false, n275 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('相里要'); ensureChar('今汐'); ensureChar('折枝');
+      function run(rows, chain){
+        ECHO_CONFIG['相里要'].chain = chain || 0;
+        var r = runSimulation(rows.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }));
+        var all = r.hits.filter(function(x){ return chrCN(x.chr)==='相里要' && x.sid==='延1'; });
+        var chase = all.filter(function(x){ return x.chainHit; });
+        return { hits: all.length, n: chase.length,
+                 dmg: +(chase.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3),
+                 ts: chase.map(function(x){ return x.t; }),
+                 mults: chase.map(function(x){ return +x.mult.toFixed(3); }),
+                 self: +(all.filter(function(x){ return !x.chainHit; }).reduce(function(a,b){return a+b.dmg;},0)).toFixed(3) };
+      }
+      // ① 8 秒 / 3 次上限：1.5 / 3.6 / 5.7 都合格（间隔 ≥2s），7.8 与 8.5 被次数上限挡掉
+      var a = run([[1,'相里要','延1'],[1.5,'今汐','a1'],[3.6,'今汐','a1'],[5.7,'今汐','a1'],[7.8,'今汐','a1'],[8.5,'今汐','a1']]);
+      // ② 2 秒 ICD：1.5 触发；2.5（隔 1.0s）被挡；3.5（隔 2.0s）合格 → 共 2 次
+      var b = run([[1,'相里要','延1'],[1.5,'今汐','a1'],[2.5,'今汐','a1'],[3.5,'今汐','a1']]);
+      // ③ 8 秒窗口外：延1@1s，普攻@9.5s（8.5 秒后）→ 0 次
+      var c = run([[1,'相里要','延1'],[9.5,'今汐','a1']]);
+      // ④ 只认普攻**施放**：折枝神来之笔 e11 是「共鸣技能施放 / 普攻伤害」→ 不触发
+      var d = run([[1,'相里要','延1'],[1.5,'折枝','e11']]);
+      // ⑤ 反向自证：把 cast 判据改成「共鸣技能」→ 上面那条 ④ 就该触发了
+      var _bakCast = DATA_SKILLS_DB['相里要'].filter(function(s){ return s.code==='延1'; })[0].chase.cast;
+      var e;
+      try {
+        DATA_SKILLS_DB['相里要'].filter(function(s){ return s.code==='延1'; })[0].chase.cast = '共鸣技能';
+        e = run([[1,'相里要','延1'],[1.5,'折枝','e11']]);
+      } finally {
+        DATA_SKILLS_DB['相里要'].filter(function(s){ return s.code==='延1'; })[0].chase.cast = _bakCast;
+      }
+      // ⑥ C5 的 +222% 跟着追击走：链 5 的追击倍率 = 237.63×3.22 = 765.169
+      var f = run([[1,'相里要','延1'],[1.5,'今汐','a1']], 5);
+      ECHO_CONFIG['相里要'].chain = 0;
+      return JSON.stringify({ a:a, b:b, c:c, d:d, e:e, f:f, cast:_bakCast });
+    })()`));
+    const near = (x, y) => Math.abs(x - y) < 1e-6;
+    c275 = o.a.n === 3 && near(o.a.self, 0) && near(o.a.mults[0], 237.63)
+      && o.b.n === 2 && Math.abs(o.b.ts[1] - 3.5) < 1e-9
+      && o.c.n === 0
+      && o.d.n === 0 && o.e.n === 1
+      && near(o.f.mults[0], 765.169);
+    n275 = "延奏自身伤害 " + o.a.self + "（原文只写追击，自身 0 ✓）"
+      + "｜①8s/3 次上限：1.5/3.6/5.7 触发 3 次（7.8 / 8.5 被上限挡）→ " + o.a.n + " 次，时刻 " + JSON.stringify(o.a.ts) + "，单次倍率 " + o.a.mults[0]
+      + "｜②2s ICD：1.5 ✓ / 2.5 ✗ / 3.5 ✓ → " + o.b.n + " 次，末次 " + o.b.ts[o.b.ts.length - 1]
+      + "｜③8s 外：延1@1 普攻@9.5 → " + o.c.n + " 次"
+      + "｜④只认普攻施放：神来之笔（共鸣技能施放/普攻伤害）→ " + o.d.n + " 次"
+      + "｜反向自证 把判据改成「共鸣技能」→ " + o.e.n + " 次（抓到 ✓）"
+      + "｜C5 +222% 跟着追击：" + o.f.mults[0] + "（= 237.63×3.22）";
+  } catch (e) { n275 = String(e.message); }
+  add("C275", "相里要延奏链式·跨角色追击（8s/2sICD/3次）", c275, n275);
+
+  // C276 相里要 C1 的 6 段衍构模体随 C6 的 +76% 放大（v385 Q2）
+  //   原文 C1「额外生成 6 个衍构模体攻击目标，伤害倍率为共鸣技能【万方法则】的 8%」
+  //   + C6「使共鸣技能【万方法则】伤害倍率提升 76%」→ 8% 指向的是**放大后**的万方法则倍率。
+  //   appfeng 与官方 wiki 同文、都没有反面说明；用户 2026-11-17 判断「应该是随的」。
+  let c276 = false, n276 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('相里要');
+      function seg(chain){
+        ECHO_CONFIG['相里要'].chain = chain;
+        var r = runSimulation([{t:5, chr:'相里要', skill:'e21', mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.sid==='e21'; });
+        return { n:h.length, mults:h.map(function(x){return +x.mult.toFixed(4);}),
+                 dmg:+(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3) };
+      }
+      var x = { c0:seg(0), c1:seg(1), c5:seg(5), c6:seg(6) };
+      ECHO_CONFIG['相里要'].chain = 0;
+      return JSON.stringify(x);
+    })()`));
+    const near = (x, y) => Math.abs(x - y) < 1e-4;
+    c276 = near(o.c1.mults[1], 51.056) && near(o.c5.mults[1], 51.056)
+      && near(o.c6.mults[1], 51.056 * 1.76) && near(o.c6.mults[0], 1123.232)
+      && o.c6.dmg > o.c5.dmg * 1.15;
+    n276 = "链1 衍构模体 " + o.c1.mults[1] + "（= 638.2×8%，无倍率乘区 ✓）"
+      + "｜链5 " + o.c5.mults[1] + "（C5 只加延1/思维矩阵，万方法则不动 ✓）"
+      + "｜链6 本体 " + o.c6.mults[0] + "（×1.76）/ 衍构模体 " + o.c6.mults[1] + "（= 51.056×1.76 ✓ 随动）"
+      + "｜单技能总伤 链5 " + o.c5.dmg + " → 链6 " + o.c6.dmg + "（+10,200.79，与 53 号 §4 Q2 的预测 62,636→72,837 同一口径）";
+  } catch (e) { n276 = String(e.message); }
+  add("C276", "相里要C1衍构模体随C6放大", c276, n276);
+
+  // C277 折枝专武【琼枝冰绡】的两条近似落成真（v385 Q6）
+  //   原文（官方 wiki 武器页 / appfeng 逐字一致）：
+  //   「攻击提升12%。施放共鸣技能时，**自身在场时**普攻伤害加成提升12%，可叠加3层，持续6秒。
+  //     施放延奏技能时，**若已累计3层效果**，则移除全部层数，使自身**不在场时**普攻伤害加成提升52%，持续27秒。」
+  //   守：① 1 层 12% / 2 层 24% / 3 层 36%（此前是写死 36%）
+  //       ② 墨鹤（后台/协同伤害）**吃不到** 12%/层（此前白吃 36%）
+  //       ③ 延奏时不足 3 层 → 不给 52%；累计 3 层 → 给，且给完清零、只作用于后台伤害
+  let c277 = false, n277 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('折枝'); ensureChar('今汐');
+      var cfg = ECHO_CONFIG['折枝'] = ECHO_CONFIG['折枝'] || {};
+      var bakW = cfg.weaponName; cfg.weaponName = '琼枝冰绡';
+      function run(rows){
+        var r = runSimulation(rows.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }));
+        return r.hits.map(function(h){ return { t:h.t, sid:h.sid, chr:chrCN(h.chr), dmg:+h.dmg.toFixed(3), auto:!!h.auto,
+          ids:(h.buffIds||[]).filter(function(i){ return /^wp_dyn_/.test(i); }) }; });
+      }
+      // ① 层数：e01 一次 → 1 层；e01+e02 → 2 层；e01+e02+e02(6 秒内) → 3 层；再打一次仍 3 层（上限）
+      function onFieldStacks(rows){ var h = run(rows); var a = h.filter(function(x){ return x.sid==='a01' && x.chr==='折枝'; }); return a.length? a[a.length-1] : null; }
+      var base0 = onFieldStacks([[2,'折枝','a01']]);
+      var s1 = onFieldStacks([[1,'折枝','e01'],[2,'折枝','a01']]);
+      var s2 = onFieldStacks([[1,'折枝','e01'],[1.5,'折枝','e02'],[2,'折枝','a01']]);
+      var s3 = onFieldStacks([[1,'折枝','e01'],[1.5,'折枝','e02'],[2,'折枝','e02'],[2.5,'折枝','a01']]);
+      var s4 = onFieldStacks([[1,'折枝','e01'],[1.5,'折枝','e02'],[2,'折枝','e02'],[2.2,'折枝','e01'],[2.5,'折枝','a01']]);
+      // 层数过期：e01@1 → 8s 后打 a01（>6 秒）→ 无 wp_dyn_on
+      var exp = onFieldStacks([[1,'折枝','e01'],[8,'折枝','a01']]);
+      // ② 墨鹤（后台）吃不到 12%/层：先 r1 开墨鹤，再打共鸣技能叠满 3 层，墨鹤全程不该出现该条目
+      var mh = run([[0.5,'折枝','r1'],[1,'折枝','e01'],[1.2,'折枝','e02'],[1.4,'折枝','e02'],
+                    [2,'今汐','a1'],[3,'今汐','a1'],[4,'今汐','a1'],[5,'今汐','a1']]).filter(function(x){ return x.sid==='a11'; });
+      var mhOn = mh.filter(function(x){ return x.ids.length>0; }).length;
+      // ③ 延奏门槛：不足 3 层 → 不给 52%；累计 3 层 → 给（且只给墨鹤这种后台普攻）
+      function offField(rows){ var h = run(rows); return h.filter(function(x){ return x.sid==='a11'; }); }
+      var off1 = offField([[0.5,'折枝','r1'],[1,'折枝','e01'],[1.3,'折枝','延1'],
+                           [2,'今汐','a1'],[3,'今汐','a1'],[4,'今汐','a1'],[5,'今汐','a1']]);
+      var off3 = offField([[0.5,'折枝','r1'],[1,'折枝','e01'],[1.1,'折枝','e02'],[1.2,'折枝','e02'],[1.3,'折枝','延1'],
+                           [2,'今汐','a1'],[3,'今汐','a1'],[4,'今汐','a1'],[5,'今汐','a1']]);
+      // 延奏后再打共鸣技能：层数已被移除 → 重新从 1 层开始（不该一口气回到 3 层）
+      var after = run([[0.5,'折枝','r1'],[1,'折枝','e01'],[1.1,'折枝','e02'],[1.2,'折枝','e02'],[1.3,'折枝','延1'],
+                       [2,'今汐','a1'],[3,'折枝','e01'],[4,'折枝','a01']]);
+      cfg.weaponName = bakW;
+      return JSON.stringify({
+        base0:base0, s1:s1, s2:s2, s3:s3, s4:s4, exp:exp,
+        mh:mh.length, mhOn:mhOn,
+        off1: off1.map(function(x){ return x.ids; }),
+        off3: off3.map(function(x){ return x.ids; }),
+        after: after.filter(function(x){ return x.sid==='a01' && x.chr==='折枝'; }).map(function(x){ return x.ids; })
+      });
+    })()`));
+    const hasVal = (h, id) => !!(h && h.ids && h.ids.some(x => x.indexOf(id) === 0));
+    const d = (h) => +(h && h.dmg);
+    c277 = hasVal(o.s1, 'wp_dyn_on_') && hasVal(o.s2, 'wp_dyn_on_') && hasVal(o.s3, 'wp_dyn_on_')
+      && hasVal(o.s4, 'wp_dyn_on_') && !hasVal(o.exp, 'wp_dyn_on_')
+      && !hasVal(o.base0, 'wp_dyn_on_')
+      && d(o.s1) > d(o.base0) && d(o.s2) > d(o.s1) && d(o.s3) > d(o.s2) && Math.abs(d(o.s4) - d(o.s3)) < 1e-6
+      && o.mh > 0 && o.mhOn === 0
+      && o.off1.length > 0 && o.off1.every(a => !a.some(x => x.indexOf('wp_dyn_off_') === 0))
+      && o.off3.length > 0 && o.off3[0].some(x => x.indexOf('wp_dyn_off_') === 0)
+      && o.after.length > 0 && o.after[0].some(x => x.indexOf('wp_dyn_on_') === 0);
+    n277 = "①在场 12%/层（折枝 a01）：0 层 " + (o.base0 && o.base0.dmg) + "（无条目 " + JSON.stringify(o.base0 && o.base0.ids) + "）"
+      + " → 1 层 " + (o.s1 && o.s1.dmg) + " → 2 层 " + (o.s2 && o.s2.dmg) + " → 3 层 " + (o.s3 && o.s3.dmg)
+      + " → 4 次叠加仍 " + (o.s4 && o.s4.dmg) + "（上限 3 ✓）｜6 秒后过期 " + JSON.stringify(o.exp && o.exp.ids)
+      + "｜②墨鹤（后台普攻）" + o.mh + " 只，吃到 12%/层 的 = " + o.mhOn + "（应为 0 ✓）"
+      + "｜③延奏时只有 1 层 → 墨鹤 " + JSON.stringify(o.off1) + "（不给 52% ✓）"
+      + "｜累计 3 层后延奏 → 墨鹤 " + JSON.stringify(o.off3) + "（给 52% ✓）"
+      + "｜延奏后再叠层：a01 " + JSON.stringify(o.after) + "（层数已清零，重新从 1 层算 ✓）";
+  } catch (e) { n277 = String(e.message); }
+  add("C277", "折枝琼枝冰绡：3层门+在场/不在场", c277, n277);
+
+  // C278 伤害类型「按原文分支」全库回扫（v385 Q3）
+  //   规则（术语约定 §2.1）：伤害类型看原文「造成 X 伤害 / 此次伤害为 X 伤害」；
+  //   共鸣技能分支里没有「视为普攻伤害」句子的子技能行，伤害类型就是**共鸣技能**。
+  //   本批改 3 条：折枝 空2（以形写神·空中短按）、漂泊者-导电 e01（云隙索·技能伤害）、布兰特 e1（起锚！·技能伤害）。
+  //   其余 20 条同类写法逐条核过原文，**都带「此次伤害为普攻伤害」或名字本身是「普攻·X」**，保持普攻；
+  //   另有 1 条（菲比 空1 下落攻击）分支归属本身可疑，登记不改。
+  let c278 = false, n278 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var db = DATA_SKILLS_DB, BR = DATA_SKILL_BRANCH;
+      var CHANGED = { '折枝|空2':'共鸣技能', '漂泊者-导电|e01':'共鸣技能', '布兰特|e1':'共鸣技能' };
+      var KEEP = ['漂泊者-导电|a05','漂泊者-导电|e02','坎特蕾拉|a11','布兰特|e2','椿|a11','椿|a21','椿|a22','椿|a23','椿|a24','椿|a25','椿|a26','椿|a27','椿|a28',
+                  '菲比|空1','菲比|a11','菲比|a12','菲比|a13','菲比|a14','陆·赫斯|a11','陆·赫斯|a21'];
+      function sk(k){ var a=k.split('|'); return ((db[a[0]]||[]).filter(function(s){ return s.code===a[1]; })[0])||{}; }
+      var badChanged = [], badKeep = [], cand = [];
+      Object.keys(CHANGED).forEach(function(k){ var s=sk(k); if (s.type !== CHANGED[k]) badChanged.push(k+'='+s.type); });
+      KEEP.forEach(function(k){ var s=sk(k); if (s.type !== '普攻') badKeep.push(k+'='+s.type); });
+      // 全库重扫：分支含「共鸣技能」且伤害类型=普攻 的，必须落在 CHANGED ∪ KEEP 里
+      Object.keys(db).forEach(function(chr){
+        (db[chr]||[]).forEach(function(s){
+          var br = (BR[chr]||{})[s.code] || '';
+          var t = (s.types && s.types.length) ? null : s.type;
+          if (t === '普攻' && /共鸣技能/.test(br)) {
+            var k = chr+'|'+s.code;
+            if (!(k in CHANGED) && KEEP.indexOf(k) < 0) cand.push(k);
+          }
+        });
+      });
+      return JSON.stringify({ badChanged:badChanged, badKeep:badKeep, cand:cand, keepN:KEEP.length });
+    })()`));
+    c278 = o.badChanged.length === 0 && o.badKeep.length === 0 && o.cand.length === 0 && o.keepN === 20;
+    n278 = "本批改 3 条（折枝空2 / 漂泊者-导电 e01 / 布兰特 e1）→ 类型不符 " + (o.badChanged.join(",") || 0)
+      + "｜逐条核过原文、保持普攻的 " + o.keepN + " 条 → 被打回 " + (o.badKeep.join(",") || 0)
+      + "｜全库「分支=共鸣技能 且 伤害类型=普攻」还剩 " + o.cand.length + " 条未登记（应为 0；新出现的写进 55 号 §Q3 清单）";
+  } catch (e) { n278 = String(e.message); }
+  add("C278", "伤害类型按原文分支·全库回扫", c278, n278);
+
+  // C279 白值统一 587（v385 Q8）
+  //   官方 wiki 武器页 90 级「攻击力」：琼枝冰绡 500 / 诸方玄枢 587 / 沉冥 587 / 时和岁稔 587 / 玉阙玄华 587。
+  //   库内原先把沉冥/时和岁稔/玉阙玄华写成 587.5（appfeng 曲线推的）→ 本批统一到 587。
+  let c279 = false, n279 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var db = DATA_WEAPON_DB, out = {};
+      function find(n){ for(var g in db){ var w=(db[g]||[]).filter(function(x){return x.n===n;})[0]; if(w) return w; } }
+      ['诸方玄枢','沉冥','时和岁稔','玉阙玄华','琼枝冰绡'].forEach(function(n){ var w=find(n); out[n] = w ? w.w : null; });
+      var half = [];
+      Object.keys(db).forEach(function(g){ (db[g]||[]).forEach(function(w){ if (Math.abs((w.w||0) - 587.5) < 1e-9) half.push(w.n); }); });
+      return JSON.stringify({ w:out, half:half });
+    })()`));
+    c279 = o.w['诸方玄枢'] === 587 && o.w['沉冥'] === 587 && o.w['时和岁稔'] === 587
+      && o.w['玉阙玄华'] === 587 && o.w['琼枝冰绡'] === 500 && o.half.length === 0;
+    n279 = "官方 wiki 90 级白值 → 诸方玄枢 " + o.w['诸方玄枢'] + " / 沉冥 " + o.w['沉冥'] + " / 时和岁稔 " + o.w['时和岁稔']
+      + " / 玉阙玄华 " + o.w['玉阙玄华'] + " / 琼枝冰绡 " + o.w['琼枝冰绡']
+      + "｜全库仍写 587.5 的武器 " + o.half.length + " 把（" + (o.half.join(",") || "无") + "）";
+  } catch (e) { n279 = String(e.message); }
+  add("C279", "专武白值以官方wiki为准（587）", c279, n279);
 
 
   // ======================= B9 收口（v384）：今汐 / 长离 =======================

@@ -5,11 +5,11 @@
  "canonKey": "布兰特",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-16T21:51:53.341Z",
+ "generatedAt": "2026-11-16T22:23:50.846Z",
  "engine": {
-  "git": "83911cc",
+  "git": "097dc94",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -329,6 +329,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=48815.574 / c3=69318.115 / c5=76963.495 / c6=93223.389（共 5 档）"
   },
@@ -440,6 +441,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=6561.004 / c5=7284.644 / c6=9470.037（共 4 档）"
   },
@@ -551,6 +553,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 4700.539）——按口径只存 1 条断言"
   },
@@ -662,6 +665,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 12633.070）——按口径只存 1 条断言"
   },
@@ -670,9 +674,9 @@
    "kind": "skill",
    "skill": "e1",
    "skillName": "技能伤害",
-   "skillType": "普攻",
+   "skillType": "共鸣技能",
    "mult": 333.92,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -683,98 +687,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7527.938,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7527.938,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 7527.938,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7527.938,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 7527.938,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7527.938,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 7527.938,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7527.938,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 7527.938,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7527.938,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 8358.225,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 8358.225,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 8358.225,
+     "dmg": 6636.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 8358.225,
+       "dmg": 6636.763,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=8358.225（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 6636.763）——按口径只存 1 条断言"
   }
  ],
  "comps": [

@@ -5,11 +5,11 @@
  "canonKey": "相里要",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-16T21:51:53.599Z",
+ "generatedAt": "2026-11-16T22:23:51.108Z",
  "engine": {
-  "git": "83911cc",
+  "git": "097dc94",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -329,6 +329,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=6981.613（共 2 档）"
   },
@@ -440,6 +441,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=17430.453（共 2 档）"
   },
@@ -719,7 +721,7 @@
     },
     {
      "chain": 6,
-     "dmg": 62636.414,
+     "dmg": 72837.201,
      "hits": 7,
      "parts": [
       {
@@ -730,45 +732,46 @@
       },
       {
        "idx": 2,
-       "mult": 51.056,
-       "dmg": 2237.015,
+       "mult": 89.859,
+       "dmg": 3937.146,
        "auto": 0
       },
       {
        "idx": 3,
-       "mult": 51.056,
-       "dmg": 2237.015,
+       "mult": 89.859,
+       "dmg": 3937.146,
        "auto": 0
       },
       {
        "idx": 4,
-       "mult": 51.056,
-       "dmg": 2237.015,
+       "mult": 89.859,
+       "dmg": 3937.146,
        "auto": 0
       },
       {
        "idx": 5,
-       "mult": 51.056,
-       "dmg": 2237.015,
+       "mult": 89.859,
+       "dmg": 3937.146,
        "auto": 0
       },
       {
        "idx": 6,
-       "mult": 51.056,
-       "dmg": 2237.015,
+       "mult": 89.859,
+       "dmg": 3937.146,
        "auto": 0
       },
       {
        "idx": 7,
-       "mult": 51.056,
-       "dmg": 2237.015,
+       "mult": 89.859,
+       "dmg": 3937.146,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=37320.857 / c2=41384.773 / c6=62636.414（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=37320.857 / c2=41384.773 / c6=72837.201（共 4 档）"
   },
   {
    "id": "case/相里要/r1",
@@ -878,6 +881,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=57875.376 / c4=65825.291 / c5=131650.581（共 4 档）"
   },
@@ -887,8 +891,8 @@
    "skill": "延1",
    "skillName": "链式",
    "skillType": "协奏",
-   "mult": 237.63,
-   "chainSensitive": true,
+   "mult": 0,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -899,98 +903,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6228.562,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 237.63,
-       "dmg": 6228.562,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 6228.562,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 237.63,
-       "dmg": 6228.562,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 6228.562,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 237.63,
-       "dmg": 6228.562,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 6228.562,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 237.63,
-       "dmg": 6228.562,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 6228.562,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 237.63,
-       "dmg": 6228.562,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 20055.97,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 765.169,
-       "dmg": 20055.97,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 20055.97,
+     "dmg": 0,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 765.169,
-       "dmg": 20055.97,
+       "mult": 0,
+       "dmg": 0,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": true,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=20055.970（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 0.000）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1197,7 +1202,7 @@
     }
    ],
    "expect": {
-    "targetDmg": 59001.265,
+    "targetDmg": 67457.18,
     "targetHits": 7,
     "targetParts": [
      {
@@ -1208,49 +1213,49 @@
      },
      {
       "idx": 3,
-      "mult": 51.056,
-      "dmg": 2237.015,
+      "mult": 83.221,
+      "dmg": 3646.334,
       "auto": 0
      },
      {
       "idx": 4,
-      "mult": 51.056,
-      "dmg": 2237.015,
+      "mult": 83.221,
+      "dmg": 3646.334,
       "auto": 0
      },
      {
       "idx": 5,
-      "mult": 51.056,
-      "dmg": 2237.015,
+      "mult": 83.221,
+      "dmg": 3646.334,
       "auto": 0
      },
      {
       "idx": 6,
-      "mult": 51.056,
-      "dmg": 2237.015,
+      "mult": 83.221,
+      "dmg": 3646.334,
       "auto": 0
      },
      {
       "idx": 7,
-      "mult": 51.056,
-      "dmg": 2237.015,
+      "mult": 83.221,
+      "dmg": 3646.334,
       "auto": 0
      },
      {
       "idx": 8,
-      "mult": 51.056,
-      "dmg": 2237.015,
+      "mult": 83.221,
+      "dmg": 3646.334,
       "auto": 0
      }
     ],
     "soloDmg": 41384.773,
     "soloHits": 7,
-    "ratio": 1.425675695,
+    "ratio": 1.63,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.35,
-     1.5
+     1.58,
+     1.68
     ]
    },
    "note": "「吃」：C3【邃古的遗墟】「施放思维矩阵后…应刃/基本推衍/一相万殊/万方法则伤害提升63%，持续24秒」＋C2 爆伤30% ＋ 固有睿知导电+20%。v383 把 C3 从「常驻」改成 **r1 触发的 24 秒窗口**",

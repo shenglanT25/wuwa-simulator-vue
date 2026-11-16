@@ -1298,7 +1298,9 @@ const ROLES = [
         target: "折枝", targetSkill: "e11", panels: ["折枝"], chains: { 折枝: 0 },
         axis: [{ t: 1.0, chr: "折枝", skill: "e21" }, { t: 5.0, chr: "折枝", skill: "e11" }],
         soloAxis: [{ t: 5.0, chr: "折枝", skill: "e11" }],
-        expectRange: [1.06, 1.09],
+        // v385 Q6：琼枝冰绡的 12%/层 改成「施放共鸣技能后 6 秒内的真实层数 + 只在自身在场时」之后，
+        //   这条臂（e21 后在 12% 窗口内）比「只有 e11 的 solo 臂」多出 1 层 12% → 比值 1.0874 → **1.176471**
+        expectRange: [1.16, 1.19],
         note: "共鸣回路原文「极意·神来之笔…并且让折枝的普攻伤害加成提升18%，持续27秒」→ 神来之笔（伤害类型=普攻）吃；18% 进**加算池**所以比值是 ×1.0874 而不是 ×1.18"
       },
       {
@@ -1341,6 +1343,8 @@ const ROLES = [
   {
     chr: "相里要",
     pending: true,
+    // ★ v385 Q1：延1（链式）按原文改成跨角色追击后，延奏**自身没有伤害** → 单技能卡语义就是 0（expectZero）
+    zeroCases: ["延1"],
     why: "抓「C1 万方法则 6 段衍构模体」+「C2/C3 触发点与 24 秒窗口」+「C5/C6 倍率」+「固有睿知 导电+5%×4层」+「专武 诸方玄枢（v383 新登记）」",
     cases: ["e01", "e11", "e21", "r1", "延1"],
     comps: [
@@ -1349,7 +1353,9 @@ const ROLES = [
         target: "相里要", targetSkill: "e21", panels: ["相里要"], chains: { 相里要: 3 },
         axis: [{ t: 0.5, chr: "相里要", skill: "r1" }, { t: 3.0, chr: "相里要", skill: "e21" }],
         soloAxis: [{ t: 3.0, chr: "相里要", skill: "e21" }],
-        expectRange: [1.35, 1.50],
+        // v385 Q2：C1 的 6 段衍构模体改为「随万方法则倍率放大」后，C3 的 +63% 也落到这 6 段上
+        //   → 比值 1.40 → **1.63**（实测 ×1.630000，53 号 §4 Q2 的预测 +10,200.8 同源）
+        expectRange: [1.58, 1.68],
         note: "「吃」：C3【邃古的遗墟】「施放思维矩阵后…应刃/基本推衍/一相万殊/万方法则伤害提升63%，持续24秒」＋C2 爆伤30% ＋ 固有睿知导电+20%。v383 把 C3 从「常驻」改成 **r1 触发的 24 秒窗口**"
       },
       {
@@ -1730,6 +1736,8 @@ for (const role of ROLES) {
       chainAssert: CHAIN_ASSERT,
       deterministic,
       rows: rows.map((r) => ({ chain: r.chain, dmg: r.dmg, hits: r.hits, parts: r.parts })),
+      // ★ v385：语义为 0 的技能卡（见 role.zeroCases）—— 结构校验要求显式声明
+      expectZero: !!(role.zeroCases && role.zeroCases.indexOf(sid) >= 0),
       verified: "pending",
       verifyNote: ChainNote(rows)
     });

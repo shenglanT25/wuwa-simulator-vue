@@ -5,11 +5,11 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-11-16T21:51:53.556Z",
+ "generatedAt": "2026-11-16T22:23:51.062Z",
  "engine": {
-  "git": "83911cc",
+  "git": "097dc94",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -357,6 +357,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c3=14116.920（共 2 档）"
   },
@@ -378,104 +379,105 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 14940.553,
+     "dmg": 12329.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 14940.553,
+       "dmg": 12329.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 14940.553,
+     "dmg": 12329.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 14940.553,
+       "dmg": 12329.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 14940.553,
+     "dmg": 12329.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 14940.553,
+       "dmg": 12329.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 17557.331,
+     "dmg": 14489.059,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 17557.331,
+       "dmg": 14489.059,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 17557.331,
+     "dmg": 14489.059,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 17557.331,
+       "dmg": 14489.059,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 17557.331,
+     "dmg": 14489.059,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 17557.331,
+       "dmg": 14489.059,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 38626.128,
+     "dmg": 31875.931,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 17557.331,
+       "dmg": 14489.059,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 357.864,
-       "dmg": 21068.797,
+       "dmg": 17386.871,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=17557.331 / c6=38626.128（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=14489.059 / c6=31875.931（共 3 档）"
   },
   {
    "id": "case/折枝/e21",
@@ -495,98 +497,99 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 19495.573,
+     "dmg": 16362.356,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 19495.573,
+       "dmg": 16362.356,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 21151.292,
+     "dmg": 17751.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 21151.292,
+       "dmg": 17751.977,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 21151.292,
+     "dmg": 17751.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 21151.292,
+       "dmg": 17751.977,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 24855.855,
+     "dmg": 20861.164,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 24855.855,
+       "dmg": 20861.164,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 24855.855,
+     "dmg": 20861.164,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 24855.855,
+       "dmg": 20861.164,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 24855.855,
+     "dmg": 20861.164,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 24855.855,
+       "dmg": 20861.164,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 24855.855,
+     "dmg": 20861.164,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.87,
-       "dmg": 24855.855,
+       "dmg": 20861.164,
        "auto": 0
       }
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=21151.292 / c3=24855.855（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=17751.977 / c3=20861.164（共 3 档）"
   },
   {
    "id": "case/折枝/a11",
@@ -696,6 +699,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c5=3677.247（共 2 档）"
   },
@@ -807,6 +811,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 12041.421）——按口径只存 1 条断言"
   }
@@ -1830,24 +1835,24 @@
     }
    ],
    "expect": {
-    "targetDmg": 16246.039,
+    "targetDmg": 14505.392,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 298.22,
-      "dmg": 16246.039,
+      "dmg": 14505.392,
       "auto": 0
      }
     ],
-    "soloDmg": 14940.553,
+    "soloDmg": 12329.583,
     "soloHits": 1,
-    "ratio": 1.087378693,
+    "ratio": 1.176470607,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.06,
-     1.09
+     1.16,
+     1.19
     ]
    },
    "note": "共鸣回路原文「极意·神来之笔…并且让折枝的普攻伤害加成提升18%，持续27秒」→ 神来之笔（伤害类型=普攻）吃；18% 进**加算池**所以比值是 ×1.0874 而不是 ×1.18",

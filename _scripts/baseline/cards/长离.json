@@ -5,11 +5,11 @@
  "canonKey": "长离",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-16T21:51:53.683Z",
+ "generatedAt": "2026-11-16T22:23:51.192Z",
  "engine": {
-  "git": "83911cc",
+  "git": "097dc94",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3bbbdbba59731c15ee66896f8b82571868e28ae8bb7e58413e99909167665d76",
+  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -331,6 +331,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=25718.107 / c6=32334.659（共 3 档）"
   },
@@ -442,6 +443,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=18514.650 / c2=22254.098 / c6=27979.457（共 4 档）"
   },
@@ -553,6 +555,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=11414.216 / c2=13719.572 / c6=17249.236（共 4 档）"
   },
@@ -664,6 +667,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=41089.921 / c5=73677.649 / c6=92632.855（共 4 档）"
   },
@@ -775,6 +779,7 @@
      ]
     }
    ],
+   "expectZero": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=65126.543 / c3=93753.595 / c6=117873.783（共 4 档）"
   }
@@ -1113,7 +1118,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 999.5,
+      "whiteAtk": 999,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1159,19 +1164,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 108369.357,
+    "targetDmg": 108323.972,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1666.03,
-      "dmg": 108369.357,
+      "dmg": 108323.972,
       "auto": 0
      }
     ],
-    "soloDmg": 86695.486,
+    "soloDmg": 86659.177,
     "soloHits": 1,
-    "ratio": 1.249999994,
+    "ratio": 1.250000009,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1516,7 +1521,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 999.5,
+      "whiteAtk": 999,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1562,17 +1567,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 12372.467,
+    "targetDmg": 12367.285,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 197.29,
-      "dmg": 12372.467,
+      "dmg": 12367.285,
       "auto": 0
      }
     ],
-    "soloDmg": 12372.467,
+    "soloDmg": 12367.285,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
