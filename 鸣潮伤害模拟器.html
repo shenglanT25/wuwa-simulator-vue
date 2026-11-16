@@ -2336,6 +2336,13 @@
         desc: `${w.s}★ ${wt} · 副词条 ${SUBNAME[w.k] || w.k} +${(w.v * 100).toFixed(1)}%（谐振按档案解析）`
       };
     }
+    // ★ v386 B10（白芷）：治疗量累计器（D1 口径 —— 治疗不进伤害/不进 KPI，只做事件与数值累计）
+    //   数据侧写法：技能上 `heal:{flat, lifePct}` = 原文「治疗量 X + 生命上限 Y%」的两段；
+    //   引擎侧：在 Engine.Damage.hit 里用**与 scale:"life" 完全相同**的生命面板算一次并累加，
+    //   由 runSimulation 每次开跑清零、结果里以 `healTotal:{角色名: 累计量}` 返回。
+    const HEAL_ACC = new Map();
+    function healAccAdd(chrName, v) { if (!(v > 0)) return; HEAL_ACC.set(chrName, (HEAL_ACC.get(chrName) || 0) + v); }
+
     // 基础攻击 = 角色90级白值 + 当前武器90级白值（换武器实时变化）
     function whiteAtkOf(chr) {
       const c = CHARS[chr] || {}, w = wpOf(chr) || {};
@@ -4322,6 +4329,15 @@
       //   2026-11-08 与椰果工具箱 computeAll 逐段对撞时发现此处此前误乘 atkPct，
       //   影响 5 条生命缩放 + 17 条防御缩放技能（守岸人/白芷/穗穗/桃祈/渊武）
       const _scaledBase = (_scale === "life" || _scale === "def");
+      // ★ v386 B10：治疗量累计（白芷）—— 与上面 `baseVal` 的生命面板同一条算式（含突破12%/声骸/增益 hpPct）
+      if (sd.heal && typeof sd.heal === "object") {
+        const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
+        // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
+        let _healMul = 1;
+        const _hChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
+        for (const _hc of (sd.healChain || [])) if (_hChain >= (Number(_hc.chain) || 0)) _healMul *= (Number(_hc.mul) || 1);
+        healAccAdd(chrCN(chr), ((sd.heal.flat || 0) + (sd.heal.lifePct || 0) * _lifeH) * _healMul);
+      }
       const atk = _scaledBase ? baseVal : (baseVal * (1 + atkPct) + ec.fixAtk + fixAtkBuff);
       // 倍率区（multOverride 为输出轴中自定义的倍率，优先使用）
       // 资源层数加成（如今汐【韶光】：每层使技能倍率 +resPerPoint%）
@@ -5055,6 +5071,8 @@
        ============================================================ */
     function runSimulation(axis, seed) {
       const buffMap = new Map(); // id -> {…b, start, end}
+      // ★ v386 B10（白芷）：治疗量累计清零 —— 口径见 HEAL_ACC 定义处（D1：不进伤害，只做事件累计）
+      HEAL_ACC.clear();
       // 武器谐振 buff（按当前配装动态生成），与常驻 BUFFS 合并
       // ★ v366：带 `pair`（双条件窗口）的武器条目**不进** _allBuffs —— 它们不是「某技能触发 → 生效 dur 秒」，
       //   而是「两个标记各自还剩多久」的状态窗口，由下面的 _wpPairList 在每次事件按时间判活。
@@ -6934,6 +6952,10 @@
       const duration = endT - (ledger.startT ?? 0);
       return {
         hits: ledger.hits, cum: ledger.cum, cumSeries: ledger.cumSeries, duration: Math.max(0.001, duration), startT: ledger.startT, buffs: [...buffMap.values()], effTotal, effDetail,
+        // ★ v386 B10（白芷）：治疗量累计（按角色）—— 数据 `heal:{flat,lifePct}`（原文「固定值＋生命上限X%」），
+        //   生命面板与 `scale:"life"` 完全同一条算式（含突破12%/声骸/增益 hpPct）。
+        //   口径遵守 25 号 §8-D1：治疗**不进伤害、不进 KPI**，只提供事件/数值累计给测试与界面。
+        healTotal: Object.fromEntries(HEAL_ACC),
         // v382：星域三段递进状态（测试/诊断/UI 用；守岸人不在队时 null）
         starField: shouXY ? { stage: shouXY.stage, peak: shouXY.peak, start: shouXY.start, until: shouXY.until,
           chain: shouXY.chain, dur: shouXY.dur, opens: shouXY.opens, vars: shouXY.vars, endedBy: shouXY.endedBy } : null,
@@ -7673,7 +7695,13 @@
         return {
           id: cd, code: cd,                       // id 直接用 code，与源文件一致
           branch: _brMap[cd] || "",                // ★游戏技能页分支（常态攻击/共鸣技能/共鸣回路/共鸣解放/变奏技能/延奏技能）
-          name: it.name, type: it.type, castTypes: it.castTypes || null, shield: it.shield || null, heal: !!it.heal, utility: it.utility || null, energy: it.energy || null, elem: it.elem || (c && c.elem) || "", mult: it.mult, group: it.group || "", sname: it.sname || "", desc: it.desc || "",
+          name: it.name, type: it.type, castTypes: it.castTypes || null, shield: it.shield || null,
+          // v386 B10（白芷）：`heal` 以前只有布尔型（=「本技能造成治疗」）；治疗量做成对象后必须原样带过来，
+          //   否则引擎里拿不到 `{flat, lifePct}`（白名单式拷贝会把它压回 true）。布尔型照旧兼容。
+          //   同批新增 `healChain`（治疗倍率的链加成，白芷 C4 +20%）也必须原样带过。
+          heal: (it.heal && typeof it.heal === "object") ? it.heal : !!it.heal,
+          healChain: it.healChain || null,
+          utility: it.utility || null, energy: it.energy || null, elem: it.elem || (c && c.elem) || "", mult: it.mult, group: it.group || "", sname: it.sname || "", desc: it.desc || "",
           noBuff: !!it.noBuff, scale: it.scale || "",
           chain: it.chain || 0,
           effect: it.effect || "",

@@ -174,7 +174,8 @@ if (!SELFTEST_ONLY) {
       // 闸1 补充：链不敏感、但数据里有 chain>0 的条目点名了该技能 → 疑似机制没接（真缺陷）
       //   ★ v385：`expectZero` 的卡（语义就是 0 伤害，如相里要 延1 = 延奏自身无伤害、倍率走跨角色追击）
       //   不适用这条启发式 —— 它的链加成（C5 +222%）落在追击那一击上，由 test-engine C275 守。
-      if (!cs.chainSensitive && !cs.expectZero) {
+      //   ★ v386 B10：`cs.chainWindow` 的卡（链加成靠「先触发再窗口」，如鉴心 C4）单行必然 7 链同值 → 放行
+      if (!cs.chainSensitive && !cs.expectZero && !cs.chainWindow) {
         const need = (chainDecl[c.chr] || {})[cs.skill];
         if (need) diffs.push(`链不敏感（7 链同值），但 BUFFS 里有 chain≥${need} 的条目点名了 ${cs.skill} → 疑似链机制没接（真缺陷，不是面板问题）`);
       }

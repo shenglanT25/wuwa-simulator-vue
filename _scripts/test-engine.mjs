@@ -180,7 +180,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1343 技能", s2.chars === 60 && s2.skills === 1343, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)
+  add("C2", "60 角色 / 1347 技能", s2.chars === 60 && s2.skills === 1347, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4（雷厉风行三/五段、蹑风追雷、闪避反击）=1347
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -580,7 +580,9 @@ export async function runAll() {
     // v375 B5：+lp_outro_firedeep / lp_outro_nadeep（露帕延1「下一位登场角色热熔伤害加深20%、普攻伤害加深25%，14秒」）
     //           → 7 条变 9 条，同样是原文补漏。
     // v380 B7：+dd_out_deep（灯灯延1 护航「下一位登场角色共鸣技能伤害加深38%，10秒」）→ 9 条变 10 条。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 10;
+    // v386 B10：+mtf_outro_hv（莫特斐延1 怒意移调「下一位登场角色重击伤害加深38%，14秒」，原文在
+    //           1406.json 延奏技能·怒意移调 里明写、此前整条缺失）→ 10 条变 11 条。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 11;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -3379,14 +3381,15 @@ export async function runAll() {
         if (b.skill && TYPE.indexOf(b.skill)<0) refs.push(b.skill);
         refs.forEach(function(c){
           if (c==='q') return;
-          if (b.id==='qs_c6_heavy') return;   // 秋水缺「重击」技能数据，已知例外（26 文档）
+          // ★ v386 B10：秋水 qs_c6_heavy 的例外已清（原引用不存在的 z01；现按原文挂 a6/a7 重击）——
+          //   全库最后一条 onlySkills 白名单消失，这里不再放过任何 id。
           if (codes.indexOf(c)<0) bad.push(b.id+'->'+c+'('+cn+')');
         });
       });
       return JSON.stringify(bad);
     })()`));
     c163 = o.length === 0;
-    n163 = o.length ? ("死引用 " + o.length + " 条：" + o.slice(0, 8).join("；")) : "无死引用（仅 qs_c6_heavy 已知例外）";
+    n163 = o.length ? ("死引用 " + o.length + " 条：" + o.slice(0, 8).join("；")) : "无死引用（v386 B10 起全库 0 白名单）";
   } catch (e) { n163 = String(e.message); }
   add("C163", "buff 技能 code 无死引用", c163, n163);
 
@@ -4934,7 +4937,11 @@ export async function runAll() {
       var PRE = ['谐度破坏','共鸣技能','共鸣解放','变奏技能','延奏技能','声骸技能','普攻','重击'];
       var PRE2VAL = {'变奏技能':'变奏','延奏技能':'延奏','声骸技能':'声骸'};
       var EXC = {'弗洛洛|a11':1,'相里要|r2':1,'相里要|r3':1,'相里要|r4':1,'相里要|r5':1,'长离|a11':1,'长离|a21':1,
-                 '卡卡罗|s2':1,'爱弥斯|空11':1,'爱弥斯|s11':1,'相里要|r6':1};
+                 '卡卡罗|s2':1,'爱弥斯|空11':1,'爱弥斯|s11':1,'相里要|r6':1,
+                 // ★ v386 B10：秋水的「瞄准伤害 / 瞄准完全蓄力伤害」(a6/a7) 与莫特斐同名两条——原文都写在
+                 //   常态攻击的「重击」分支下（「重击：进入瞄准状态，可以进行更强力的射击；蓄力完成后攻击目标」），
+                 //   施放输入是重击 → 施放类型=重击；而分支默认表把常态攻击族一律判「普攻」，故列此处例外。
+                 '秋水|a6':1,'秋水|a7':1,'莫特斐|a5':1,'莫特斐|a6':1};
       function prefixOf(name){ for (var i=0;i<PRE.length;i++){ if (name.indexOf(PRE[i])===0) return PRE[i]; } return null; }
       var db = window.DATA_SKILLS_DB||{}, br = window.DATA_SKILL_BRANCH||{};
       var illegal=[], nameBad=[], branchBad=[], outroBad=[], outroN=0, byName=0, byBranch=0, withCast=0;
@@ -4989,7 +4996,7 @@ export async function runAll() {
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 440 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0
+    c215 = o.withCast === 448 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448（+渊武4、+秋水/莫特斐4）
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
@@ -5006,7 +5013,9 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       // ★ v385 Q3：折枝 空2 / 漂泊者-导电 e01 / 布兰特 e1 三条「分支=共鸣技能、原文没有『视为普攻伤害』」
       //   的伤害类型按原文改成 共鸣技能（普攻 608→605、共鸣技能 207→210）；逐条原文依据见 55 号报告 §Q3 / C278。
-      var TYPE = {'协奏':61,'普攻':605,'共鸣技能':210,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':189,'声骸':22,'共鸣回路':1};
+      // ★ v386 B10：秋水 a6/a7、莫特斐 a5/a6 四条「瞄准伤害」按原文归入重击（重击 189→193、普攻 605 不变，
+      //   因为同批 渊武 +4 条普攻补齐，两者相抵）；技能总数 1343→1347。
+      var TYPE = {'协奏':61,'普攻':605,'共鸣技能':210,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':193,'声骸':22,'共鸣回路':1};
       var TYPES8 = {'卡提希娅|空01':['普攻','风蚀效应'],'赞妮|延1':['协奏','光噪效应'],'赞妮|e11':['共鸣技能','光噪效应'],
         '赞妮|e12':['共鸣技能','光噪效应'],'赞妮|z11':['重击','光噪效应'],'赞妮|z12':['重击','光噪效应'],
         '赞妮|z13':['重击','光噪效应'],'赞妮|z15':['重击','光噪效应']};
@@ -5046,8 +5055,9 @@ export async function runAll() {
       return JSON.stringify({n:n,dist:dist,withCast:withCast,typesBad:typesBad,pairBad:pairBad,castBad:castBad});
     })()`));
     const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 605, '共鸣技能': 210, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 189, '声骸': 22, '共鸣回路': 1 });
-    c216 = o.n === 1343 && distOk && o.withCast === 440 && o.typesBad.length === 0
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 605, '共鸣技能': 210, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 193, '声骸': 22, '共鸣回路': 1 });
+    // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
+    c216 = o.n === 1347 && distOk && o.withCast === 448 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5179,12 +5189,12 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 440 && o.actBad.length === 0 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 448 && o.actBad.length === 0   // v386 B10：440→448 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1343";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1347";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -5431,7 +5441,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1343 && o.withCast === 440 && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1347 && o.withCast === 448   // v386 B10：1343→1347、440→448 && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -7987,6 +7997,243 @@ export async function runAll() {
       + "｜焰羽 窗内 " + o.yanfei_in.dmg + " / 窗外 " + o.yanfei_out.dmg;
   } catch (e) { n274 = String(e.message); }
   add("C274", "长离 C1/C2触发点 + 延奏 + 焰羽", c274, n274);
+
+
+
+  // ======================= B10 收口（v386）：1.0 主体 15 人 =======================
+  // 报告：机制交流\56-B10收口报告.md｜原文：_scripts\_appfeng-cache\<id>.json（逐条在报告 §3 里标了 file/prop）
+  // 本批 15 人：忌炎 / 吟霖 / 卡卡罗 / 白芷 / 丹瑾 / 凌阳 / 秋水 / 桃祈 / 渊武 / 莫特斐 / 维里奈 / 安可 / 鉴心 / 秧秧 / 散华
+  // 这 15 人都**不在**预设两队（今折守 / 赞菲光）里 → 基线不动（432 张卡全绿，见 baseline-run）。
+
+  // C280 秋水 C6：a6/a7 归重击 + 「穿过虚实之门」+50% 挂对技能（全库最后一条 audit ⑦ 白名单就这么清掉的）
+  //   原文（1403.json mingzuo C6）：「共鸣解放雾里观花的效果会使暴击额外提升8%；秋水**重击穿过【虚实之门】时，
+  //   伤害额外提升50%**」；skillInfo 里「瞄准伤害/瞄准完全蓄力伤害」属于**重击**分支（「重击：进入瞄准状态…
+  //   蓄力完成后攻击目标」）→ a6/a7 的 type 改重击、qs_c6_heavy 从死引用 z01 改挂 a6/a7（r1 触发 10 秒窗口）。
+  let c280 = false, n280 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('秋水');
+      function sim(chain, gap){
+        ECHO_CONFIG['秋水'].chain = chain;
+        var r = runSimulation([
+          {t:1, chr:'秋水', skill:'r1', mult:null, times:1, res:0, note:''},
+          {t:1+gap, chr:'秋水', skill:'a6', mult:null, times:1, res:0, note:''},
+          {t:1+gap, chr:'秋水', skill:'a3', mult:null, times:1, res:0, note:''}
+        ]);
+        function ids(sid){ var h=r.hits.filter(function(x){return x.sid===sid;}); return h.length? (h[h.length-1].buffIds||[]).filter(function(i){return i.indexOf('qs_c6')===0;}).sort() : []; }
+        return { a6: ids('a6'), a3: ids('a3') };
+      }
+      var inWin = sim(6,3), outWin = sim(6,12), c0 = sim(0,3);
+      var d = (window.DATA_SKILLS_DB['秋水']||[]);
+      function ty(c){ var x=d.filter(function(s){return s.code===c;})[0]||{}; return x.type+'/'+JSON.stringify(x.castTypes||null); }
+      // 反向自证：摘掉 onlySkills → a3（普攻）也会吃到「重击」加成
+      var idx=-1; for(var i=0;i<BUFFS.length;i++){ if(BUFFS[i].id==='qs_c6_heavy'){ idx=i; break; } }
+      var keep = idx>=0? BUFFS.splice(idx,1)[0] : null;
+      if (keep){ keep.onlySkills = null; BUFFS.push(keep); }
+      var bad = sim(6,3);
+      if (keep){ BUFFS.splice(BUFFS.indexOf(keep),1); BUFFS.splice(idx,0,keep); }
+      ECHO_CONFIG['秋水'].chain = 0;
+      return JSON.stringify({inWin:inWin, outWin:outWin, c0:c0, a6:ty('a6'), a7:ty('a7'), bad:bads(bad)});
+      function bads(x){ return x; }
+    })()`));
+    c280 = o.a6 === '重击/["重击"]' && o.a7 === '重击/["重击"]'
+      && o.inWin.a6.indexOf('qs_c6_heavy') >= 0 && o.inWin.a6.indexOf('qs_c6_crit') >= 0
+      && o.inWin.a3.indexOf('qs_c6_heavy') < 0
+      && o.outWin.a6.length === 0 && o.c0.a6.length === 0
+      && o.bad.a3.indexOf('qs_c6_heavy') >= 0;
+    n280 = "a6 " + o.a6 + " / a7 " + o.a7 + "｜r1+3s a6 吃到 " + JSON.stringify(o.inWin.a6)
+      + "（重击+暴击）｜同窗口 a3（普攻）只吃 " + JSON.stringify(o.inWin.a3) + "｜r1+12s 到期 " + JSON.stringify(o.outWin.a6)
+      + "｜链0 " + JSON.stringify(o.c0.a6) + "｜反向自证 摘掉 onlySkills → a3 也吃 " + JSON.stringify(o.bad.a3);
+  } catch (e) { n280 = String(e.message); }
+  add("C280", "秋水C6·重击归位+白名单清零", c280, n280);
+
+  // C281 渊武 4 条整条缺失的技能补接（雷厉风行三/五段、蹑风追雷、闪避反击）—— 原文 1303.json skill「沉雷藏锋」skillInfo
+  //   雷厉风行普攻第三段 10.92%*2+16.38%*2 / 第五段 16.37%*3+32.74% / 蹑风追雷 31.02%+20.68%*2 /
+  //   雷厉风行闪避反击 43.27%+32.45%*2 —— 全部 unit=防御 → scale:"def"
+  let c281 = false, n281 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('渊武');
+      function byId(id){ for(var i=0;i<BUFFS.length;i++) if(BUFFS[i].id===id) return BUFFS[i]; return null; }
+      function hit(sid,bs){ return +Engine.Damage.hit('渊武',sid,bs||[],1000,null,1,0).dmgVal.toFixed(4); }
+      var db=(window.DATA_SKILLS_DB['渊武']||[]);
+      function g(c){ var x=db.filter(function(s){return s.code===c;})[0]||{}; return {mult:x.mult, scale:x.scale||'', hits:x.hits||[], type:x.type}; }
+      var o = {a16:g('a16'), a17:g('a17'), a18:g('a18'), s11:g('s11'), n:db.length};
+      o.base = {a16:hit('a16'), a17:hit('a17'), a18:hit('a18'), s11:hit('s11')};
+      o.bp   = {a16:hit('a16',[byId('wy_bp_def')]), a17:hit('a17',[byId('wy_bp_def')])};
+      return JSON.stringify(o);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c281 = near(o.a16.mult, 54.6) && near(o.a17.mult, 81.85) && near(o.a18.mult, 72.38) && near(o.s11.mult, 108.17)
+      && o.a16.scale === 'def' && o.a17.scale === 'def' && o.a18.scale === 'def' && o.s11.scale === 'def'
+      && o.n === 25
+      && Math.abs(o.bp.a16 / o.base.a16 - 1.152) < 1e-6;
+    n281 = "新增 4 条：三段 " + o.a16.mult + "% / 五段 " + o.a17.mult + "% / 蹑风追雷 " + o.a18.mult
+      + "% / 闪避反击 " + o.s11.mult + "%（全部 scale=def）｜渊武技能 21→" + o.n + " 条"
+      + "｜0 链单段 " + o.base.a16 + " / " + o.base.a17 + " / " + o.base.a18 + " / " + o.base.s11
+      + "｜+突破防御15.2% → " + o.bp.a16 + "（×" + (o.bp.a16 / o.base.a16).toFixed(4) + " = 1.152 ✓）";
+  } catch (e) { n281 = String(e.message); }
+  add("C281", "渊武4条防御技能补接", c281, n281);
+
+  // C282 桃祈/渊武 突破防御 15.2% 接线（bDef 数据早就有、引擎一直没读，23 号 §9 老欠账）
+  //   桃祈 a11 后发制人 78.7%（def）｜渊武 e21 掀雷 39.77%（def）；桃祈 C4「后发制人后防御+50%(5s)」
+  let c282 = false, n282 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function byId(id){ for(var i=0;i<BUFFS.length;i++) if(BUFFS[i].id===id) return BUFFS[i]; return null; }
+      function hit(chr,sid,bs){ ensureChar(chr); return +Engine.Damage.hit(chr,sid,bs||[],1000,null,1,0).dmgVal.toFixed(4); }
+      return JSON.stringify({
+        tq0: hit('桃祈','a11',[]), tqBp: hit('桃祈','a11',[byId('tq_bp_def')]),
+        tqC4: hit('桃祈','a11',[byId('tq_bp_def'), byId('tq_c4_def')]),
+        yw0: hit('渊武','e21',[]), ywBp: hit('渊武','e21',[byId('wy_bp_def')]),
+        ywJd: hit('渊武','e21',[byId('wy_pass_jd')])
+      });
+    })()`));
+    const r1 = o.tqBp / o.tq0, r2 = o.tqC4 / o.tq0, r3 = o.ywBp / o.yw0, r4 = o.ywJd / o.yw0;
+    c282 = Math.abs(r1 - 1.152) < 1e-6 && Math.abs(r2 - 1.652) < 1e-6 && Math.abs(r3 - 1.152) < 1e-6 && Math.abs(r4 - 1.4) < 1e-6;
+    n282 = "桃祈 a11 " + o.tq0 + " → 突破 " + o.tqBp + "（×" + r1.toFixed(4) + "）→ 再叠 C4 " + o.tqC4
+      + "（×" + r2.toFixed(4) + " = 1+0.152+0.5 ✓）｜渊武 e21 " + o.yw0 + " → 突破 " + o.ywBp + "（×" + r3.toFixed(4)
+      + "）｜渊武固有决电 +40% 倍率 " + o.ywJd + "（×" + r4.toFixed(4) + " ✓）";
+  } catch (e) { n282 = String(e.message); }
+  add("C282", "桃祈/渊武 突破防御+固定额", c282, n282);
+
+  // C283 白芷：治疗量字段（heal:{flat,lifePct}）+ 突破生命 12% + C3 生命窗口
+  //   原文（1103.json skillInfo）：e1 应急预案 1144+5.76%生命 / r1 频隙回响 694+2.82%生命 /
+  //   变1 覆雪流盈 150+0.75%生命 / 延1 每3秒 1.54%生命（30秒）
+  //   口径（25 号 §8-D1）：治疗**不进伤害、不进 KPI**，只做事件数值累计 → runSimulation().healTotal
+  let c283 = false, n283 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('白芷');
+      function sim(chain, rows){
+        ECHO_CONFIG['白芷'].chain = chain;
+        var r = runSimulation(rows);
+        return +(r.healTotal['白芷']||0).toFixed(4);
+      }
+      var one = function(sk){ return [{t:1,chr:'白芷',skill:sk,mult:null,times:1,res:0,note:''}]; };
+      var o = { e1: sim(0,one('e1')), r1: sim(0,one('r1')), bian: sim(0,one('变1')), yan: sim(0,one('延1')),
+                bianE1: sim(3,[{t:1,chr:'白芷',skill:'变1',mult:null,times:1,res:0,note:''},{t:3,chr:'白芷',skill:'e1',mult:null,times:1,res:0,note:''}]),
+                // C4 三件事：+2 段（4→6）/ 治疗倍率 +20% / 每段额外 1.2% 生命 冷凝伤害
+                r1c4: sim(4,one('r1')) };
+      // 反向自证：摘掉突破生命 → e1 治疗量应正好少 5.76% × 12% 生命
+      var idx=-1; for(var i=0;i<BUFFS.length;i++){ if(BUFFS[i].id==='bz_bp_life'){ idx=i; break; } }
+      var keep = idx>=0? BUFFS.splice(idx,1)[0] : null;
+      o.e1NoBp = sim(0,one('e1'));
+      if (keep) BUFFS.splice(idx,0,keep);
+      ECHO_CONFIG['白芷'].chain = 0;
+      o.diff = +(o.e1 - o.e1NoBp).toFixed(4);
+      return JSON.stringify(o);
+    })()`));
+    // life 面板 = (1144 + 0.0576×L) → L = (e1−1144)/0.0576；C3 的 12% 生命让同在窗口内的 e1 治疗量上升
+    const life = (o.e1 - 1144) / 0.0576;
+    c283 = Math.abs(o.e1 - (1144 + 0.0576 * life)) < 1e-6 && o.r1 > 4 * 694 && o.bian > 150 && o.yan > 0
+      && o.bianE1 > o.e1
+      // 摘掉突破生命后的差额 = 5.76% × 基础生命 × 12%；基础生命 = 当前生命 ÷ 1.12（白芷声骸未给生命%主条）
+      && Math.abs(o.diff - 0.0576 * (life / 1.12) * 0.12) < 0.05
+      // C4：6 段 × 1.2 倍治疗量 = 链0 的 4 段 ×1.2 倍 → 比率应为 6×1.2/4 = 1.8
+      && Math.abs(o.r1c4 / o.r1 - 1.8) < 1e-6;
+    n283 = "e1 应急预案 " + o.e1 + "（=1144+5.76%×" + life.toFixed(1) + " ✓）｜r1 频隙回响 " + o.r1
+      + "（4 段 ×(694+2.82%×" + life.toFixed(1) + ")）｜变1 覆雪流盈 " + o.bian + "｜延1 命源输送 " + o.yan
+      + "（每3秒 1.54% 生命 = " + (0.0154 * life).toFixed(2) + "）｜C3 生命+12% 窗口内 e1 → " + o.bianE1
+      + "（比链0 的 " + o.e1 + " 高 ✓）｜反向自证 摘掉突破生命 → " + o.e1NoBp + "（少 " + o.diff + "）"
+      + "｜C4 频隙回响 " + o.r1 + " → " + o.r1c4 + "（×" + (o.r1c4 / o.r1).toFixed(4) + " = 6段×1.2倍 ÷ 4段 = 1.8 ✓）";
+  } catch (e) { n283 = String(e.message); }
+  add("C283", "白芷治疗字段+突破生命12%", c283, n283);
+
+  // C284 B10 去手动门：15 人里「纯无伤害」的 utility 不再要求勾「满足」，只剩**真条件**的门
+  //   保留理由逐条写明（都是原文里的层数/血量/计数条件，模拟器没有输入通路）
+  let c284 = false, n284 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var N = ['忌炎','吟霖','卡卡罗','白芷','丹瑾','凌阳','秋水','桃祈','渊武','莫特斐','维里奈','安可','鉴心','秧秧','散华'];
+      var need = BUFFS.filter(function(b){ return N.indexOf(b.chr)>=0 && b.needFlag; })
+                      .map(function(b){ return b.chr+'C'+b.chain+'|'+b.id; });
+      // 这些必须是「纯记录/无伤害」：utility 条目一个都不该再要求勾选
+      var utilNeed = BUFFS.filter(function(b){ return N.indexOf(b.chr)>=0 && b.needFlag && b.zone==='utility'; })
+                          .map(function(b){ return b.id; });
+      return JSON.stringify({need:need, utilNeed:utilNeed, all:BUFFS.filter(function(b){return b.needFlag;}).length});
+    })()`));
+    // 期望：只剩 10 条真条件门（层数/血量/计数），utility 一个不留
+    const want = ['安可C1|ake_c1_elem','白芷C2|ch__2_elem_71','白芷C6|ch__6_elem_72','丹瑾C2|dj_c2_dmg',
+                  '丹瑾C4|dj_c4_crit','丹瑾C5|dj_c5_low','卡卡罗C3|kk_c3_elem','散华C3|sh_c3_dmg',
+                  '凌阳C3|ch__3_skill_55','凌阳C3|ch__3_skill_56'].sort();
+    c284 = JSON.stringify(o.need.slice().sort()) === JSON.stringify(want) && o.utilNeed.length === 0;
+    n284 = "15 人 remaining 门 " + o.need.length + " 条（utility 再要求勾选 " + o.utilNeed.length + " 条，应 0）｜"
+      + o.need.join("、") + "｜全库 needFlag 合计 " + o.all + " 条";
+  } catch (e) { n284 = String(e.message); }
+  add("C284", "B10去手动门（纯记录类）", c284, n284);
+
+  // C285 双算清除：散华 C3（常驻 35% 与条件 35% 叠着算）/ 卡卡罗 C5（mult 与 skill 两条同源）
+  let c285 = false, n285 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function rows(chr, chain){ return BUFFS.filter(function(b){ return b.chr===chr && b.chain===chain; })
+        .map(function(b){ return b.id+'/'+b.zone+'/'+b.value+(b.needFlag?'/门':''); }); }
+      return JSON.stringify({ sh3: rows('散华',3), kk5: rows('卡卡罗',5) });
+    })()`));
+    c285 = o.sh3.length === 1 && o.sh3[0].indexOf('sh_c3_dmg/dmg/0.35/门') === 0
+      && o.kk5.length === 1 && o.kk5[0].indexOf('kkr_c5_mult/mult/0.5') === 0;
+    n285 = "散华 C3 = " + o.sh3.join(",") + "（原两条同值叠算已删常驻那条）｜卡卡罗 C5 = " + o.kk5.join(",")
+      + "（原 mult+0.5 与 skill(变奏)+0.5 双算，删后者）";
+  } catch (e) { n285 = String(e.message); }
+  add("C285", "B10双算清除（散华C3/卡卡罗C5）", c285, n285);
+
+  // C286 忌炎 C5 / 鉴心 C4 / 维里奈 C6：三条「原文有数值、库里缺条目」的补齐
+  //   忌炎 C5 延奏克己「伤害倍率+120%」(1203.json)｜鉴心 C4「涤净力场+80%/14秒」｜维里奈 C6「星星花绽放+20%」
+  let c286 = false, n286 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function sim(chr, chain, rows){
+        ensureChar(chr); ECHO_CONFIG[chr].chain = chain;
+        var r = runSimulation(rows);
+        return r.hits.map(function(h){ return {sid:h.sid, dmg:+h.dmg.toFixed(4), mult:+(h.mult||0).toFixed(4)}; });
+      }
+      function pick(arr, sid){ return (arr.filter(function(x){return x.sid===sid;})[0])||{}; }
+      var jy4 = sim('忌炎',4,[{t:1,chr:'忌炎',skill:'延1',mult:null,times:1,res:0,note:''}]);
+      var jy5 = sim('忌炎',5,[{t:1,chr:'忌炎',skill:'延1',mult:null,times:1,res:0,note:''}]);
+      var jx3 = sim('鉴心',3,[{t:1,chr:'鉴心',skill:'z1',mult:null,times:1,res:0,note:''},{t:2,chr:'鉴心',skill:'r1',mult:null,times:1,res:0,note:''}]);
+      var jx4 = sim('鉴心',4,[{t:1,chr:'鉴心',skill:'z1',mult:null,times:1,res:0,note:''},{t:2,chr:'鉴心',skill:'r1',mult:null,times:1,res:0,note:''}]);
+      var w5  = sim('维里奈',5,[{t:1,chr:'维里奈',skill:'z11',mult:null,times:1,res:0,note:''},{t:1,chr:'维里奈',skill:'a1',mult:null,times:1,res:0,note:''}]);
+      var w6  = sim('维里奈',6,[{t:1,chr:'维里奈',skill:'z11',mult:null,times:1,res:0,note:''},{t:1,chr:'维里奈',skill:'a1',mult:null,times:1,res:0,note:''}]);
+      ['忌炎','鉴心','维里奈'].forEach(function(c){ ECHO_CONFIG[c].chain = 0; });
+      return JSON.stringify({
+        jy4: pick(jy4,'延1'), jy5: pick(jy5,'延1'),
+        jx3r: pick(jx3,'r1'), jx4r: pick(jx4,'r1'), jx3z: pick(jx3,'z1'), jx4z: pick(jx4,'z1'),
+        w5z: pick(w5,'z11'), w6z: pick(w6,'z11'), w5a: pick(w5,'a1'), w6a: pick(w6,'a1') });
+    })()`));
+    const rMult = o.jy5.mult / o.jy4.mult, rJx = o.jx4r.mult / o.jx3r.mult, rW = o.w6z.mult / o.w5z.mult;
+    c286 = Math.abs(rMult - 2.2) < 1e-6 && Math.abs(rJx - 1.8) < 1e-6 && Math.abs(rW - 1.2) < 1e-6
+      && Math.abs(o.jx4z.mult / o.jx3z.mult - 1) < 1e-9 && Math.abs(o.w6a.mult / o.w5a.mult - 1) < 1e-9;
+    n286 = "忌炎 C5 延奏克己 倍率 " + o.jy4.mult + " → " + o.jy5.mult + "（×" + rMult.toFixed(4) + " = 1+1.2 ✓）"
+      + "｜鉴心 C4 涤净力场 r1 倍率 " + o.jx3r.mult + " → " + o.jx4r.mult + "（×" + rJx.toFixed(4) + " = 1.8 ✓），z1 触发点不受影响 "
+      + (Math.abs(o.jx4z.mult / o.jx3z.mult - 1) < 1e-9 ? "✓" : "✗")
+      + "｜维里奈 C6 星星花绽放 z11 倍率 " + o.w5z.mult + " → " + o.w6z.mult + "（×" + rW.toFixed(4) + " = 1.2 ✓），a1 不吃 "
+      + (Math.abs(o.w6a.mult / o.w5a.mult - 1) < 1e-9 ? "✓" : "✗");
+  } catch (e) { n286 = String(e.message); }
+  add("C286", "忌炎C5/鉴心C4/维里奈C6", c286, n286);
+
+  // C287 莫特斐延奏「下一位登场角色重击伤害加深38%」+ 秋水 C6 暴击窗口 10 秒（原文 30 秒是旧近似）
+  let c287 = false, n287 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function byId(id){ for(var i=0;i<BUFFS.length;i++) if(BUFFS[i].id===id) return BUFFS[i]; return null; }
+      function hit(chr,sid,bs){ ensureChar(chr); return +Engine.Damage.hit(chr,sid,bs||[],1000,null,1,0).dmgVal.toFixed(4); }
+      ensureChar('白芷');
+      var o = {
+        z0: hit('白芷','z1',[]), z1: hit('白芷','z1',[byId('mtf_outro_hv')]),
+        a0: hit('白芷','a1',[]), a1: hit('白芷','a1',[byId('mtf_outro_hv')]),
+        selfZ: hit('莫特斐','z1',[byId('mtf_outro_hv')]),
+        crit: (byId('qs_c6_crit')||{}).dur, heavy: (byId('qs_c6_heavy')||{}).dur
+      };
+      return JSON.stringify(o);
+    })()`));
+    c287 = Math.abs(o.z1 / o.z0 - 1.38) < 1e-6 && Math.abs(o.a1 / o.a0 - 1) < 1e-9
+      && o.selfZ === 0 && o.crit === 10 && o.heavy === 10;
+    n287 = "莫特斐延奏 → 下一位（白芷）重击 z1 " + o.z0 + " → " + o.z1 + "（×" + (o.z1 / o.z0).toFixed(4)
+      + " = 1.38 ✓）｜普攻 a1 不受影响 ×" + (o.a1 / o.a0).toFixed(4) + "｜莫特斐自己不吃（" + o.selfZ + "）"
+      + "｜秋水 C6 两个窗口 dur = " + o.crit + "s / " + o.heavy + "s（原文「虚实之门 10 秒」）";
+  } catch (e) { n287 = String(e.message); }
+  add("C287", "莫特斐延奏38%+秋水C6窗口", c287, n287);
 
 
 

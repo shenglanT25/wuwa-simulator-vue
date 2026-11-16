@@ -614,7 +614,9 @@ window.DATA_BUFFS = [
   { id:"ch__3_skill_55", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.2, type:"普攻", name:"凌阳3链·狮子奋迅期间普攻+20%(勾选满足)", who:"凌阳" },
   { id:"ch__3_skill_56", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.1, type:"共鸣技能", name:"凌阳3链·狮子奋迅期间共鸣技能+10%(勾选满足)", who:"凌阳" },
   { id:"ch__4_elem_57", chr:"凌阳", chain:4, skill:"延1", dur:30, zone:"elem", elemType:"冷凝", value:0.2, team:1, name:"凌阳4链·延奏后全队冷凝+20%(30s)", who:"凌阳" },
-  { id:"ch__6_skill_58", chr:"凌阳", chain:6, dur:3, needFlag:true, zone:"skill", value:1.0, type:"普攻", name:"凌阳6链·翻山越涧后下一次普攻+100%(勾选满足)", who:"凌阳" },
+  // ★ v386 B10：凌阳 C6 原文「处于行狮状态时，每次施放共鸣技能**飞身式·翻山越涧**（z14）后 **3 秒内**，
+  //   下 1 次普攻的普攻伤害加成提升100%」→ 原来是无条件的手动门，改成 z14 触发的 3 秒窗口（去掉 needFlag）。
+  { id:"ch__6_skill_58", chr:"凌阳", chain:6, skill:"z14", dur:3, zone:"skill", value:1.0, type:"普攻", name:"凌阳6链·翻山越涧后3秒内下一次普攻+100%", who:"凌阳" },
   { id:"ch__2_elem_59", chr:"漂泊者-衍射", chain:2, dur:999, zone:"elem", elemType:"衍射", value:0.2, name:"漂泊者-衍射2链·衍射 属性增伤+20.0%", who:"漂泊者-衍射" },
   { id:"ch__3_er_60", chr:"漂泊者-衍射", chain:3, dur:999, zone:"er", value:0.2, name:"漂泊者-衍射3链·共鸣效率+20.0%", who:"漂泊者-衍射" },
   { id:"ch__5_skill_61", chr:"漂泊者-衍射", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"漂泊者-衍射5链·共鸣解放 技能增伤+40.0%", who:"漂泊者-衍射" },
@@ -639,9 +641,15 @@ window.DATA_BUFFS = [
   { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", elemType:"冷凝", value:0.15, name:"白芷2链·4念意冷凝+15%(勾选满足)", who:"白芷" },
   { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", elemType:"冷凝", value:0.12, team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(勾选满足)", who:"白芷" },
   { id:"ch__6_skill_73", chr:"炽霞", chain:6, skill:"e21", dur:15, zone:"skill", value:0.25, type:"普攻", team:1, name:"炽霞6链·轰轰后全队普攻+25%(15s)", who:"炽霞" },
-  { id:"ch__3_deep_74", chr:"散华", chain:3, dur:999, zone:"deep", value:0.35, name:"散华3链·全伤加深+35.0%", who:"散华" },
+  // ★ v386 B10：散华 3 链原有一条「全伤加深+35%（常驻）」，与同链的 `sh_c3_dmg`（dmg+0.35，手动门）**叠着算**。
+  //   原文（1102.json mingzuo C3）：「散华攻击**生命低于70%的目标**时，造成的伤害提升35%」——是**条件**加成，
+  //   目标血量在本模拟器里没有输入通路 → 只能走手动门。常驻那条等于「无条件白吃 35%」，属口径错误 → 删
+  //   （那一条本身保留在下面的 `sh_c3_dmg`：dmg+0.35 + needFlag，audit ④ 该组随之结案）。
   { id:"ch__5_cdm_75", chr:"散华", chain:5, dur:999, zone:"cdm", value:1.0, name:"散华5链·爆伤+100.0%", who:"散华" },
-  { id:"ch__6_atk_76", chr:"散华", chain:6, dur:20, zone:"atk", value:0.2, team:1, name:"散华6链·攻击+20.0%", who:"散华" },
+  // ★ v386 B10：散华 C6 原文「**引爆【冰棱】或【冰川】后**，队伍中的角色攻击提升10%，持续20秒，可叠加2层」
+  //   → 触发点按原文补上（冰棱爆 z22 / 冰川爆 z21 / 冰棘爆 z23 是同族，原文只点前两个，按原文锁 z21/z22）；
+  //   2 层满层近似 20%（旧条目就是 0.2，数字不变，只是把「无条件常驻」改成「引爆后 20 秒窗口」）。
+  { id:"ch__6_atk_76", chr:"散华", chain:6, skills:["z21","z22"], dur:20, zone:"atk", value:0.2, team:1, name:"散华6链·引爆冰川/冰棱后全队攻击+20%(20s，满2层)", who:"散华" },
   { id:"ch__2_atk_77", chr:"秋水", chain:2, dur:999, zone:"atk", value:0.15, name:"秋水2链·攻击+15.0%", who:"秋水" },
   { id:"ch__5_elem_78", chr:"秋水", chain:5, dur:6, zone:"elem", elemType:"气动", value:0.25, name:"秋水5链·气动 属性增伤+25.0%", who:"秋水" },
   { id:"ch__1_atk_79", chr:"丹瑾", chain:1, dur:6, zone:"atk", value:0.3, name:"丹瑾1链·攻击+30.0%", who:"丹瑾" },
@@ -650,10 +658,12 @@ window.DATA_BUFFS = [
   { id:"dj_c5_low", chr:"丹瑾", chain:5, dur:999, needFlag:true, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·生命<60%湮灭再+15%(勾选满足)", who:"丹瑾" },
   { id:"dj_c4_crit", chr:"丹瑾", chain:4, dur:999, needFlag:true, zone:"crit", value:0.15, name:"丹瑾4链·彤华≥60暴击+15%(勾选满足)", who:"丹瑾" },
   { id:"dj_c2_dmg", chr:"丹瑾", chain:2, dur:999, needFlag:true, zone:"dmg", value:0.20, name:"丹瑾2链·攻击朱蚀之刻目标伤害+20%(勾选满足)", who:"丹瑾" },
-  { id:"ch__6_atk_83", chr:"丹瑾", chain:6, dur:20, needFlag:true, zone:"atk", value:0.2, team:1, name:"丹瑾6链·缭乱后全队攻击+20%(勾选满足)", who:"丹瑾" },
+  // ★ v386 B10：丹瑾 C6 原文「施放**重击缭乱**时，队伍中的角色的攻击提升20%，持续20秒」
+  //   → 触发点补上（缭乱 z11 / 满能缭乱 z12），去掉手动门（旧条目是「无条件常驻」的手动门，等于白吃）。
+  { id:"ch__6_atk_83", chr:"丹瑾", chain:6, skills:["z11","z12"], dur:20, zone:"atk", value:0.2, team:1, name:"丹瑾6链·重击缭乱后全队攻击+20%(20s)", who:"丹瑾" },
   { id:"ch__3_cdm_84", chr:"莫特斐", chain:3, skill:"r01", dur:20, zone:"cdm", value:0.3, name:"莫特斐3链·浮翼狂想期间加强音爆伤+30%", who:"莫特斐" },
   { id:"ch__6_atk_85", chr:"莫特斐", chain:6, skill:"r01", dur:20, zone:"atk", value:0.2, team:1, name:"莫特斐6链·暴烈终曲后全队攻击+20%(20s)", who:"莫特斐" },
-  { id:"ch__5_skill_86", chr:"渊武", chain:5, dur:999, zone:"skill", value:0.5, type:"共鸣解放", name:"渊武5链·共鸣解放 技能增伤+50.0%", who:"渊武" },
+  { id:"ch__5_skill_86", chr:"渊武", chain:5, skill:"e01", dur:12, zone:"skill", value:0.5, type:"共鸣解放", name:"渊武5链·雷之楔在场时共鸣解放+50%(12s)", who:"渊武" },
   { id:"ch__2_cdm_87", chr:"桃祈", chain:2, skill:"r1", dur:999, zone:"cdm", value:0.2, name:"桃祈2链·不动如山爆伤+20%", who:"桃祈" },
   { id:"tq_c2_crit", chr:"桃祈", chain:2, skill:"r1", dur:999, zone:"crit", value:0.2, name:"桃祈2链·不动如山暴击+20%", who:"桃祈" },
   { id:"tq_c6_na", chr:"桃祈", chain:6, dur:999, requires:"shield", zone:"skill", type:"普攻", value:0.40, name:"桃祈6链·护盾期间普攻+40%", who:"桃祈" },
@@ -781,8 +791,14 @@ window.DATA_BUFFS = [
   //   「最多可触发5次」是否=可叠 5 层 63%（上限 315%）原文没写清 → **列待拍板（Q4）**，当前仍按单层 0.63。
   { id:"xly_c3_mult", chr:"相里要", chain:3, skill:"r1", onlySkills:["e01","e11","e21","r5"], dur:24, zone:"mult", value:0.63, name:"相里要3链·应刃/基本推衍/一相万殊/万方法则倍率+63%(思维矩阵后24s)", who:"相里要" },
   { id:"qs_c4_mult", chr:"秋水", chain:4, skill:"任意", onlySkills:["e11"], dur:999, zone:"mult", value:0.30, name:"秋水4链·雾化子弹倍率+30%", who:"秋水" },
-  { id:"qs_c6_crit", chr:"秋水", chain:6, skill:"r1", forChr:["秋水"], dur:30, zone:"crit", value:0.08, name:"秋水6链·雾里观花暴击+8%(30s)", who:"秋水" },
-  { id:"qs_c6_heavy", chr:"秋水", chain:6, onlySkills:["z01"], dur:999, zone:"dmg", value:0.50, name:"秋水6链·重击穿过虚实之门伤害+50%", who:"秋水" },
+  // ★ v386 B10：秋水 6 链两条按原文重写（1403.json mingzuo C6：「共鸣解放雾里观花的效果会使暴击额外提升8%，
+  //   秋水的**重击**穿过【虚实之门】时，伤害额外提升50%」）：
+  //   ① `qs_c6_crit` 的 30 秒是旧近似 → 按原文 r1 的【虚实之门】「持续10秒」收成 10 秒窗口；
+  //   ② `qs_c6_heavy` 原来挂 `onlySkills:["z01"]` —— 秋水**没有 z01 这条技能**（全库最后一条 audit ⑦ 白名单就是它）。
+  //      核原文 + `skillInfo`：「瞄准伤害 / 瞄准完全蓄力伤害」属于**重击**（常态攻击里「重击 进入瞄准状态…蓄力完成后攻击目标」）
+  //      → 本批把 `a6`/`a7` 的伤害类型改成「重击」（见 data\角色-技能.js），本条改挂 a6/a7 + r1 触发的 10 秒窗口。
+  { id:"qs_c6_crit", chr:"秋水", chain:6, skill:"r1", forChr:["秋水"], dur:10, zone:"crit", value:0.08, name:"秋水6链·雾里观花(虚实之门)暴击+8%(10s)", who:"秋水" },
+  { id:"qs_c6_heavy", chr:"秋水", chain:6, skill:"r1", onlySkills:["a6","a7"], dur:10, zone:"dmg", value:0.50, name:"秋水6链·重击(瞄准/完全蓄力)穿过虚实之门伤害+50%(10s)", who:"秋水" },
   { id:"lupa_c3_mult", chr:"露帕", chain:3, skill:"任意", onlySkills:["r21"], dur:999, zone:"mult", value:1.00, name:"露帕3链·你无法逃离！倍率+100%", who:"露帕" },
   { id:"ss_c5_mult", chr:"穗穗", chain:5, skill:"任意", onlySkills:["a11","a12","a13","a14","z1"], dur:999, zone:"mult", value:1.00, name:"穗穗5链·濯雨普攻/重击倍率+100%", who:"穗穗" },
   { id:"ss_c6_cdm", chr:"穗穗", chain:6, skill:"任意", forChr:["穗穗"], onlySkills:["变1","e11"], dur:999, zone:"cdm", value:5.00, name:"穗穗6链·泠泠/醒春潮爆伤+500%", who:"穗穗" },
@@ -843,7 +859,9 @@ window.DATA_BUFFS = [
   { id:"sh_c4_mult", chr:"散华", chain:4, skill:"r1", onlySkills:["z11"], dur:5, zone:"mult", value:1.20, name:"散华4链·下次重击爆裂倍率+120%(5s)", who:"散华" },
   { id:"kk_c2_skill", chr:"卡卡罗", chain:2, skills:["变01","变02"], dur:15, zone:"skill", type:"共鸣技能", value:0.30, name:"卡卡罗2链·变奏后共鸣技能伤害+30%(15s)", who:"卡卡罗" },
   { id:"kk_c4_team", chr:"卡卡罗", chain:4, skill:"延1", dur:30, zone:"elem", elemType:"导电", value:0.20, team:true, name:"卡卡罗4链·延奏后全队导电+20%(30s)", who:"卡卡罗" },
-  { id:"kk_c5_skill", chr:"卡卡罗", chain:5, skills:["变01","变02"], dur:999, zone:"skill", type:"变奏", value:0.50, name:"卡卡罗5链·变奏技能伤害+50%", who:"卡卡罗" },
+  // ★ v386 B10：卡卡罗 C5 原文只有一句「变奏技能全境通缉及变奏技能「必要的手段」的**伤害提升50%**」
+  //   → 原来同时挂了 `kkr_c5_mult`（mult+0.5）与 `kk_c5_skill`（skill 类型变奏 +0.5）**两条**，属双算
+  //   （audit ④ 报的就是这一组）。按「倍率类统一走 mult」（与吟霖 C5、相里要 C5 同口径）保留 mult 那条，删本条。
   // —— v318：吟霖/卡提希娅3链已在旧条目，避免双算 ——
   // —— v321：条件链（勾选本行「满足」才生效） ——
   { id:"sh_c3_dmg", chr:"散华", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.35, name:"散华3链·目标<70%生命伤害+35%(勾选满足)", who:"散华" },
@@ -899,22 +917,46 @@ window.DATA_BUFFS = [
   { id:"st_bl_c4", chr:"卜灵", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"卜灵4链·治疗加成（手动）", who:"卜灵" },
   // ★ v375 B5：`st_bl_c5`（"卜灵5链·6层电磁（手动）"）已删 —— 电磁来源按原文接进引擎
   //   （五雷荡煞阵生成时立即 6 层，见 1307.json mingzuo C5），不再需要手动勾选；留着会与自动口径**双算**
-  { id:"st_tq_c1", chr:"桃祈", chain:1, skill:"任意", dur:999, needFlag:true, state:"shield", zone:"utility", name:"桃祈1链·护盾量（手动）", who:"桃祈" },
-  { id:"st_tq_c3", chr:"桃祈", chain:3, skill:"任意", dur:30, needFlag:true, state:"shield", zone:"utility", name:"桃祈3链·护盾持续30s（手动）", who:"桃祈" },
-  { id:"st_tq_c4", chr:"桃祈", chain:4, skill:"任意", dur:5, needFlag:true, zone:"utility", name:"桃祈4链·回血/防御5s（手动）", who:"桃祈" },
-  { id:"st_yw_c1", chr:"渊武", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"渊武1链·攻速（手动）", who:"渊武" },
-  { id:"st_yw_c2", chr:"渊武", chain:2, skill:"任意", dur:15, needFlag:true, state:"shield", zone:"utility", name:"渊武2链·护盾（手动）", who:"渊武" },
-  { id:"st_yw_c4", chr:"渊武", chain:4, skill:"任意", dur:10, needFlag:true, state:"shield", zone:"utility", name:"渊武4链·护盾（手动）", who:"渊武" },
-  { id:"st_yw_c6", chr:"渊武", chain:6, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"渊武6链·防御（手动）", who:"渊武" },
-  { id:"st_jx_c1", chr:"鉴心", chain:1, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"鉴心1链·回能（手动）", who:"鉴心" },
-  { id:"st_jx_c2", chr:"鉴心", chain:2, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"鉴心2链·技能次数（手动）", who:"鉴心" },
-  { id:"st_jx_c3", chr:"鉴心", chain:3, skill:"任意", dur:12, needFlag:true, zone:"utility", name:"鉴心3链·架势（手动）", who:"鉴心" },
-  { id:"st_jx_c4", chr:"鉴心", chain:4, skill:"任意", dur:14, needFlag:true, zone:"utility", name:"鉴心4链·范围（手动）", who:"鉴心" },
-  { id:"st_jx_c5", chr:"鉴心", chain:5, skill:"任意", dur:14, needFlag:true, zone:"utility", name:"鉴心5链·范围（手动）", who:"鉴心" },
-  { id:"st_bz_c1", chr:"白芷", chain:1, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"白芷1链·回能（手动）", who:"白芷" },
-  { id:"st_bz_c3", chr:"白芷", chain:3, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"白芷3链·生命上限10s（手动）", who:"白芷" },
-  { id:"st_bz_c5", chr:"白芷", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"白芷5链·免死（手动）", who:"白芷" },
-  { id:"st_yy_c2", chr:"秧秧", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"秧秧2链·回能（手动）", who:"秧秧" },
+  // ============================================================
+  // v386 B10（桃祈 / 渊武）——防御倍率二人组
+  //   ① 突破防御 +15.2%（`bDef`）此前**完全没接线**（23 号 §9 老欠账：`bDef` 3 人有、引擎没读）。
+  //      本批按 25 号 §7.2-② 的口径「突破补成常驻增益（一条一人）」补上，只做本批两人（莫宁留给 B12）。
+  //      `zone:"defPct"` 会进「按防御缩放」的技能基准（引擎 `_scale==="def"` 那一路），所以只影响
+  //      桃祈 6 条 / 渊武 15 条防御倍率技能。
+  //   ② 去手动门：护盾量/护盾时长/回血/攻速/回能这些**不进伤害**的，改成普通 utility（原文无伤害数值），
+  //      不再需要勾「满足」；真正给防御的（桃祈 C4 +50%、渊武 C6 +32%）改成 `zone:"defPct"` 的窗口。
+  // ============================================================
+  { id:"tq_bp_def", chr:"桃祈", dur:999, zone:"defPct", value:0.152, name:"桃祈突破·防御+15.2%(常驻)", who:"桃祈" },
+  { id:"wy_bp_def", chr:"渊武", dur:999, zone:"defPct", value:0.152, name:"渊武突破·防御+15.2%(常驻)", who:"渊武" },
+  { id:"tq_c4_def", chr:"桃祈", chain:4, skill:"a11", forChr:["桃祈"], dur:5, zone:"defPct", value:0.50, name:"桃祈4链·后发制人后防御+50%(5s)", who:"桃祈" },
+  { id:"wy_c6_def", chr:"渊武", chain:6, skill:"e01", dur:12, zone:"defPct", value:0.32, team:1, name:"渊武6链·雷之楔范围内全队防御+32%(12s)", who:"渊武" },
+  { id:"wy_pass_jd", chr:"渊武", skill:"任意", onlySkills:["e21"], dur:999, zone:"mult", value:0.40, name:"渊武固有·决电 掀雷倍率+40%", who:"渊武" },
+  { id:"st_tq_c1", chr:"桃祈", chain:1, skill:"任意", dur:999, state:"shield", zone:"utility", name:"桃祈1链·攻防转换护盾量+40%（无伤害数值）", who:"桃祈" },
+  { id:"st_tq_c3", chr:"桃祈", chain:3, skill:"e1", dur:30, state:"shield", zone:"utility", name:"桃祈3链·磐岩护壁持续时间30秒（无伤害数值）", who:"桃祈" },
+  { id:"st_tq_c4", chr:"桃祈", chain:4, skill:"a11", dur:5, zone:"utility", name:"桃祈4链·后发制人回25%生命（防御+50%已由 tq_c4_def 实算）", who:"桃祈" },
+  { id:"st_yw_c1", chr:"渊武", chain:1, skill:"任意", dur:10, zone:"utility", name:"渊武1链·雷厉风行期间普攻/重击攻速+20%（无伤害数值）", who:"渊武" },
+  { id:"st_yw_c2", chr:"渊武", chain:2, skill:"变1", dur:1, zone:"utility", name:"渊武2链·轰雷后回15共鸣能量（无伤害数值）", who:"渊武" },
+  { id:"st_yw_c4", chr:"渊武", chain:4, skill:"r1", dur:10, state:"shield", zone:"utility", name:"渊武4链·寂土重明给200%防御护盾(10s)（无伤害数值）", who:"渊武" },
+  { id:"st_yw_c6", chr:"渊武", chain:6, skill:"e01", dur:12, zone:"utility", name:"渊武6链·防御+32%已由 wy_c6_def 实算（本条仅记录原文）", who:"渊武" },
+  // ============================================================
+  // v386 B10（白芷）——治疗字段 + 突破生命 12% 接线
+  //   ① 突破生命 +12%（`bLife`）此前**引擎没读**（她少 12% 生命基准 → e1/r1 两条生命倍率技能一起少算）。
+  //      按 25 号 §7.2-② 口径补成常驻增益 `zone:"hpPct"`（只做本批相关三人：白芷/桃祈/渊武；其余留给 B12）。
+  //   ② C3 原文「施放变奏技能覆雪流盈时，白芷的**生命上限提升12%**，持续10秒」——原来只是 utility 手动门，
+  //      现在按原文做成 10 秒窗口的 hpPct（会进 e1/r1 的生命基准）。
+  //   ③ C1/C5 是纯回能/免死（原文无伤害数值）→ 去掉 needFlag，保留 utility 记录。
+  //   ④ C2 的「4 点【念意】」条件依赖资源层数（念意 上限4/普攻命中+1），本轮未建模 → 保留手动门（已登记报告）。
+  // ============================================================
+  { id:"bz_bp_life", chr:"白芷", dur:999, zone:"hpPct", value:0.12, name:"白芷突破·生命上限+12%(常驻)", who:"白芷" },
+  { id:"bz_c3_life", chr:"白芷", chain:3, skill:"变1", forChr:["白芷"], dur:10, zone:"hpPct", value:0.12, name:"白芷3链·覆雪流盈后生命上限+12%(10s)", who:"白芷" },
+  { id:"st_bz_c1", chr:"白芷", chain:1, skill:"e1", dur:1, zone:"utility", name:"白芷1链·每消耗1点念意回2.5共鸣能量（无伤害数值）", who:"白芷" },
+  { id:"st_bz_c3", chr:"白芷", chain:3, skill:"变1", dur:10, zone:"utility", name:"白芷3链·生命上限+12%已由 bz_c3_life 实算（本条仅记录原文）", who:"白芷" },
+  { id:"st_bz_c5", chr:"白芷", chain:5, skill:"任意", dur:999, zone:"utility", name:"白芷5链·队友失去意识时立刻救回（10 分钟一次，无伤害数值）", who:"白芷" },
+  // ★ v386 B10：白芷 C4 原文（1103.json mingzuo C4）「施放共鸣解放刹那合弥时，频隙回响获得强化：
+  //   ·增加2段（引擎 expandAuto 已按 chain>=4 做，4→6 段）·治疗倍率提升20%（数据 r1.healChain，配 C283 守）
+  //   ·额外造成白芷 1.20% 生命值上限的冷凝伤害」→ 第三条用 multAdd 表示（r1 是 scale:"life"，
+  //   倍率单位就是「生命上限的百分比」，加 1.2 即每段多 1.2% 生命）。
+  { id:"bz_c4_multadd", chr:"白芷", chain:4, dur:999, zone:"multAdd", value:1.2, onlySkills:["r1"], name:"白芷4链·频隙回响额外造成1.2%生命冷凝伤害(每段)", who:"白芷" },
   // v380 B7 核过：釉瑚 C2 与「诗中物组合」**引擎里已经真算**（`yhState`：凑满 4 个吉兆判 对偶+70%／联珠+175%／合说=联珠，
   //   `chain>=2` 时 ×2 = 「额外生效一次」，只作用于 e11）→ 本条只是手册记录，**不带数值也不双算**（utility 不进乘区）。
   { id:"st_yh_c1", chr:"釉瑚", chain:1, skill:"任意", dur:5, needFlag:true, zone:"utility", name:"釉瑚1链·免伤5s（手动）", who:"釉瑚" },
@@ -927,15 +969,42 @@ window.DATA_BUFFS = [
   // ★ v379 B6 补丁批：C5「共鸣解放弥漫的织梦水母的最大召唤数增加5」**已在引擎落地**
   //   → `expandAuto()` 里按 `chain>=5` 给 a41.auto.times 21 → 26（与折枝 2 链 +6 同一处写法）。
   //   原占位条目 st_ktrl_c5（utility + needFlag，「召唤数（手动）」）删除：它从来不影响任何数字，留着只会误导。
-  { id:"st_ake_c2", chr:"安可", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"安可2链·回能（手动）", who:"安可" },
-  { id:"st_ly_c1", chr:"凌阳", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"凌阳1链·抗打断（手动）", who:"凌阳" },
-  { id:"st_ly_c2", chr:"凌阳", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"凌阳2链·回能（手动）", who:"凌阳" },
   { id:"st_chx_c2", chr:"炽霞", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"炽霞2链·回能（手动）", who:"炽霞" },
   { id:"st_chx_c4", chr:"炽霞", chain:4, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"炽霞4链·热压弹（手动）", who:"炽霞" },
-  { id:"st_sh_c2", chr:"散华", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"散华2链·耐力/抗打断（手动）", who:"散华" },
+  // ★ v386 B10：散华 C2（净雪明心）原文「重击爆裂耐力-10；施放共鸣技能朔雪永冻时抗打断 5 秒」—— 纯无伤害 → 去门
+  { id:"st_sh_c2", chr:"散华", chain:2, skill:"e1", dur:5, zone:"utility", name:"散华2链·朔雪永冻后抗打断5秒/爆裂耐力-10（无伤害数值）", who:"散华" },
   { id:"st_mu_c5", chr:"弗洛洛", chain:5, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"弗洛洛5链·领域停滞/减伤（手动）", who:"弗洛洛" },
-  { id:"st_jy_c1", chr:"忌炎", chain:1, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"忌炎1链·技能次数/破阵值（手动）", who:"忌炎" },
-  { id:"st_qs_c1", chr:"秋水", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"秋水1链·冷却（手动）", who:"秋水" },
+  // ============================================================
+  // v386 B10：忌炎 / 吟霖 / 卡卡罗 / 凌阳 —— 补漏 + 去手动门
+  //   忌炎 C5 前半（延奏克己「伤害倍率增加120%」）**全库一直 0 条目** → 补 `jy_c5_mult`（走 mult，与今汐 C5 同一口径 ×2.2）；
+  //   吟霖 C2 / 卡卡罗 C1 / 凌阳 C1+C2 / 安可 C2 / 维里奈 C1~C5 / 鉴心 C1~C3+C5 / 秧秧 C2 / 莫特斐 C2+C4 / 秋水 C1
+  //     —— 原文都是回能·回资源·抗打断·冷却·护盾，**不带任何伤害数字** → 去掉 needFlag，改普通 utility 记录；
+  //   凌阳 C6（翻山越涧后 3 秒内下一次普攻 +100%）原来也是手动门 → 按原文改成 z14 触发的 3 秒窗口；
+  //   鉴心 C4（涤净力场 +80%/14s）与维里奈 C6（星星花绽放 +20%）是**真数值**，此前只有 utility 占位 → 补 mult 条目。
+  // ============================================================
+  { id:"jy_c5_mult", chr:"忌炎", chain:5, skill:"任意", onlySkills:["延1"], dur:999, zone:"mult", value:1.20, name:"忌炎5链·延奏克己倍率+120%", who:"忌炎" },
+  { id:"jx_c4_mult", chr:"鉴心", chain:4, skill:"z1", onlySkills:["r1","r2"], dur:14, zone:"mult", value:0.80, name:"鉴心4链·混元气旋后涤净力场倍率+80%(14s)", who:"鉴心" },
+  { id:"wln_c6_mult", chr:"维里奈", chain:6, skill:"任意", onlySkills:["z11","空11","空12","空13"], dur:999, zone:"mult", value:0.20, name:"维里奈6链·星星花绽放(重击/空中)倍率+20%", who:"维里奈" },
+  { id:"mtf_outro_hv", chr:"莫特斐", skill:"延1", dur:14, zone:"skilldeep", type:"重击", value:0.38, forNext:true, scope:"onfield", name:"莫特斐延奏·怒意移调 下一位重击伤害加深38%(14s)", who:"莫特斐" },
+  { id:"st_jy_c1", chr:"忌炎", chain:1, skill:"e1", dur:999, zone:"utility", name:"忌炎1链·枪扫风定次数+1/破阵值消耗-15（无伤害数值）", who:"忌炎" },
+  { id:"st_yl_c2", chr:"吟霖", chain:2, skill:"e21", dur:1, zone:"utility", name:"吟霖2链·磁殛爆发命中额外回5审判值+5共鸣能量（无伤害数值）", who:"吟霖" },
+  { id:"st_kk_c1", chr:"卡卡罗", chain:1, skill:"e1", dur:1, zone:"utility", name:"卡卡罗1链·灭杀指令命中额外回10共鸣能量(20s ICD)（无伤害数值）", who:"卡卡罗" },
+  { id:"st_ly_c1", chr:"凌阳", chain:1, skill:"r1", dur:999, zone:"utility", name:"凌阳1链·狮子奋迅期间抗打断（无伤害数值）", who:"凌阳" },
+  { id:"st_ly_c2", chr:"凌阳", chain:2, skill:"变1", dur:1, zone:"utility", name:"凌阳2链·出洞·睡狮蛰醒额外回10共鸣能量(20s ICD)（无伤害数值）", who:"凌阳" },
+  { id:"st_ake_c2", chr:"安可", chain:2, skill:"e11", dur:1, zone:"utility", name:"安可2链·咩咩/热情欢迎式额外回10共鸣能量(10s ICD)（无伤害数值）", who:"安可" },
+  { id:"st_wln_c1", chr:"维里奈", chain:1, skill:"延1", dur:30, zone:"utility", name:"维里奈1链·延奏后每5秒回生命(30s)（无伤害数值）", who:"维里奈" },
+  { id:"st_wln_c2", chr:"维里奈", chain:2, skill:"e1", dur:1, zone:"utility", name:"维里奈2链·扩繁试验额外+1光合能量+10协奏（无伤害数值）", who:"维里奈" },
+  { id:"st_wln_c3", chr:"维里奈", chain:3, skill:"r1", dur:999, zone:"utility", name:"维里奈3链·光合标记治疗加成+12%（无伤害数值）", who:"维里奈" },
+  { id:"st_wln_c5", chr:"维里奈", chain:5, skill:"任意", dur:999, zone:"utility", name:"维里奈5链·治疗<50%生命角色时治疗加成+20%（无伤害数值）", who:"维里奈" },
+  { id:"st_jx_c1", chr:"鉴心", chain:1, skill:"变1", dur:10, zone:"utility", name:"鉴心1链·变奏后普攻获得【气】+100%(10s)（无伤害数值）", who:"鉴心" },
+  { id:"st_jx_c2", chr:"鉴心", chain:2, skill:"任意", dur:999, zone:"utility", name:"鉴心2链·静气循行次数+1（无伤害数值）", who:"鉴心" },
+  { id:"st_jx_c3", chr:"鉴心", chain:3, skill:"任意", dur:999, zone:"utility", name:"鉴心3链·架势2.5秒后可直接行气反击（无伤害数值）", who:"鉴心" },
+  { id:"st_jx_c4", chr:"鉴心", chain:4, skill:"z1", dur:14, zone:"utility", name:"鉴心4链·涤净力场+80%已由 jx_c4_mult 实算（本条仅记录原文）", who:"鉴心" },
+  { id:"st_jx_c5", chr:"鉴心", chain:5, skill:"任意", dur:999, zone:"utility", name:"鉴心5链·涤净力场范围+33%（无伤害数值）", who:"鉴心" },
+  { id:"st_yy_c2", chr:"秧秧", chain:2, skill:"z01", dur:1, zone:"utility", name:"秧秧2链·重击命中额外回10共鸣能量(20s ICD)（无伤害数值）", who:"秧秧" },
+  { id:"st_mtf_c2", chr:"莫特斐", chain:2, skill:"任意", dur:1, zone:"utility", name:"莫特斐2链·声骸技能后额外回10共鸣能量(20s ICD)（无伤害数值）", who:"莫特斐" },
+  { id:"st_mtf_c4", chr:"莫特斐", chain:4, skill:"r01", dur:27, zone:"utility", name:"莫特斐4链·浮翼狂想持续时间+7秒（无伤害数值）", who:"莫特斐" },
+  { id:"st_qs_c1", chr:"秋水", chain:1, skill:"任意", dur:999, zone:"utility", name:"秋水1链·移位戏法冷却-4秒（无伤害数值）", who:"秋水" },
   { id:"st_mca_c1", chr:"漂泊者-气动", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"漂气1链·抗打断（手动）", who:"漂泊者-气动" },
   { id:"st_mca_c2", chr:"漂泊者-气动", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂气2链·治疗（手动）", who:"漂泊者-气动" },
   { id:"st_mch_c2", chr:"漂泊者-湮灭", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂湮2链·冷却（手动）", who:"漂泊者-湮灭" },
@@ -944,15 +1013,9 @@ window.DATA_BUFFS = [
   { id:"st_mcs_c4", chr:"漂泊者-衍射", chain:4, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂衍4链·治疗（手动）", who:"漂泊者-衍射" },
   { id:"st_mce_c1", chr:"漂泊者-导电", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"漂电1链·抗打断（手动）", who:"漂泊者-导电" },
   { id:"st_mce_c2", chr:"漂泊者-导电", chain:2, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"漂电2链·5层电磁（手动）", who:"漂泊者-导电" },
-  { id:"st_wln_c1", chr:"维里奈", chain:1, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈1链·治疗/辅助（手动）", who:"维里奈" },
-  { id:"st_wln_c2", chr:"维里奈", chain:2, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈2链·治疗/辅助（手动）", who:"维里奈" },
-  { id:"st_wln_c3", chr:"维里奈", chain:3, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈3链·治疗/辅助（手动）", who:"维里奈" },
-  { id:"st_wln_c5", chr:"维里奈", chain:5, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"维里奈5链·治疗/辅助（手动）", who:"维里奈" },
   { id:"st_mn_c1", chr:"莫宁", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁1链·标记（手动）", who:"莫宁" },
   { id:"st_mn_c3", chr:"莫宁", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"莫宁3链·回能（手动）", who:"莫宁" },
   { id:"st_mn_c4", chr:"莫宁", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁4链·治疗（手动）", who:"莫宁" },
-  { id:"st_mtf_c2", chr:"莫特斐", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"莫特斐2链·回能（手动）", who:"莫特斐" },
-  { id:"st_mtf_c4", chr:"莫特斐", chain:4, skill:"任意", dur:7, needFlag:true, zone:"utility", name:"莫特斐4链·浮翼延长7s（手动）", who:"莫特斐" },
   { id:"st_xin_c5", chr:"心", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"心5链·照世相受伤-20%/免死（不进伤害，手动标记）", who:"心" },
   // 秧秧·玄翎1链：伤害部分（【玄翎之影】337.98%）已由 DATA_STATES 的 append 规则接管（v363），
   //   「停滞周围目标 / 免疫打断」不产生伤害 → 不再挂 utility 占位（27 号矩阵该链显示「擎」）

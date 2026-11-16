@@ -1541,13 +1541,666 @@ const ROLES = [
         { t: 8.4, chr: "长离", skill: "延1" }
       ]
     }
-  }
+  },
 
+  // ============================================================
+  //  v386 B10：1.0 主体 15 人（忌炎/吟霖/卡卡罗/白芷/丹瑾/凌阳/秋水/桃祈/渊武/莫特斐/维里奈/安可/鉴心/秧秧/散华）
+  //  这 15 人**不在**预设两队里，所以本批唯一会动基线的路子就是「把他们塞进今折守/赞菲光」——没有；
+  //  baseline-run 432/432 逐位不变即证明。卡面口径同 B4~B9：官方套装 + 官方主词条 + appfeng 专武 + 抄赞妮副词条；
+  //  一律 verified:"pending"（等人工核）。
+  // ============================================================
+  {
+    chr: "秋水",
+    why: "抓「C6 重击穿过虚实之门 +50%（本轮把 a6/a7 按原文归入重击、清掉全库最后一条 onlySkills 白名单）」",
+    cases: ["a6", "a7", "e11", "r1", "s1"],
+    comps: [
+      {
+        id: "comp/秋水~莫特斐/r1/withMate",
+        target: "秋水", targetSkill: "r1", panels: ["秋水", "莫特斐"], chains: { 秋水: 6, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "秋水", skill: "r1" }],
+        soloAxis: [{ t: 1, chr: "秋水", skill: "r1" }],
+        expectRange: [0.98, 1.02],
+        note: "维度②「不吃」对照：莫特斐延奏只给**重击**加深38%，秋水 r1 是共鸣解放 → 必须基本一位不变（只有基础 deep 之外无重击加成）"
+      },
+      {
+        id: "comp/秋水~莫特斐/a6/withMate",
+        target: "秋水", targetSkill: "a6", panels: ["秋水", "莫特斐"], chains: { 秋水: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "秋水", skill: "a6" }],
+        soloAxis: [{ t: 1, chr: "秋水", skill: "a6" }],
+        expectRange: [1.2, 1.5],
+        note: "维度②「吃」：a6 是重击 → 吃莫特斐延奏的重击加深38%（同一组卡的另一半）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a6", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a6", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "a6", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a6", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a6", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "秋水", skill: "a1" },
+        { t: 0.9, chr: "秋水", skill: "a2" },
+        { t: 1.4, chr: "秋水", skill: "e01" },
+        { t: 2.0, chr: "秋水", skill: "a6" },
+        { t: 2.6, chr: "秋水", skill: "r1" },
+        { t: 3.6, chr: "秋水", skill: "a7" },
+        { t: 4.6, chr: "秋水", skill: "变1" },
+        { t: 5.4, chr: "秋水", skill: "延1" }
+      ]
+    }
+  }
+,
+  {
+    chr: "忌炎",
+    why: "C3 爆伤32%/暴击16% 双压 + C5 延奏克己倍率+120%（本轮新补）+ C6 multAdd + R1 按原文属重击",
+    cases: ["r1", "z01", "z11", "e1", "变1"],
+    comps: [
+      {
+        id: "comp/忌炎~莫特斐/z01/withMate",
+        target: "忌炎", targetSkill: "z01", panels: ["忌炎", "莫特斐"], chains: { 忌炎: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "忌炎", skill: "z01" }],
+        soloAxis: [{ t: 1, chr: "忌炎", skill: "z01" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/忌炎~莫特斐/e1/noEat",
+        target: "忌炎", targetSkill: "e1", panels: ["忌炎", "莫特斐"], chains: { 忌炎: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "忌炎", skill: "e1" }],
+        soloAxis: [{ t: 1, chr: "忌炎", skill: "e1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z01", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z01", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z01", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z01", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z01", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "忌炎", skill: "a1" },
+        { t: 0.9, chr: "忌炎", skill: "a2" },
+        { t: 1.4, chr: "忌炎", skill: "e1" },
+        { t: 2.0, chr: "忌炎", skill: "z01" },
+        { t: 2.6, chr: "忌炎", skill: "r1" },
+        { t: 3.6, chr: "忌炎", skill: "z11" },
+        { t: 4.4, chr: "忌炎", skill: "变1" },
+        { t: 5.2, chr: "忌炎", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "吟霖",
+    why: "1/3/5 链倍率（磁殛咆哮70% / 审判之雷55% / 破天雷100%）+ C4 全队攻击20%",
+    cases: ["e21", "e41", "r1", "z1", "变1"],
+    comps: [
+      {
+        id: "comp/吟霖~莫特斐/z1/withMate",
+        target: "吟霖", targetSkill: "z1", panels: ["吟霖", "莫特斐"], chains: { 吟霖: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "吟霖", skill: "z1" }],
+        soloAxis: [{ t: 1, chr: "吟霖", skill: "z1" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/吟霖~莫特斐/e21/noEat",
+        target: "吟霖", targetSkill: "e21", panels: ["吟霖", "莫特斐"], chains: { 吟霖: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "吟霖", skill: "e21" }],
+        soloAxis: [{ t: 1, chr: "吟霖", skill: "e21" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e21", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e21", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "吟霖", skill: "e01" },
+        { t: 0.9, chr: "吟霖", skill: "e11" },
+        { t: 1.4, chr: "吟霖", skill: "e21" },
+        { t: 2.0, chr: "吟霖", skill: "z1" },
+        { t: 2.6, chr: "吟霖", skill: "e41" },
+        { t: 3.4, chr: "吟霖", skill: "r1" },
+        { t: 4.2, chr: "吟霖", skill: "变1" },
+        { t: 5.0, chr: "吟霖", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "卡卡罗",
+    why: "C5 倍率+50%（本轮删掉与其双算的 skill 类型那条）+ 变奏/共鸣解放两类伤害",
+    cases: ["z11", "z21", "e1", "e2", "变02"],
+    comps: [
+      {
+        id: "comp/卡卡罗~莫特斐/z11/withMate",
+        target: "卡卡罗", targetSkill: "z11", panels: ["卡卡罗", "莫特斐"], chains: { 卡卡罗: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "卡卡罗", skill: "z11" }],
+        soloAxis: [{ t: 1, chr: "卡卡罗", skill: "z11" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/卡卡罗~莫特斐/e1/noEat",
+        target: "卡卡罗", targetSkill: "e1", panels: ["卡卡罗", "莫特斐"], chains: { 卡卡罗: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "卡卡罗", skill: "e1" }],
+        soloAxis: [{ t: 1, chr: "卡卡罗", skill: "e1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z11", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z11", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "卡卡罗", skill: "a01" },
+        { t: 0.9, chr: "卡卡罗", skill: "a02" },
+        { t: 1.4, chr: "卡卡罗", skill: "e1" },
+        { t: 2.0, chr: "卡卡罗", skill: "z11" },
+        { t: 2.6, chr: "卡卡罗", skill: "z21" },
+        { t: 3.4, chr: "卡卡罗", skill: "变02" },
+        { t: 4.2, chr: "卡卡罗", skill: "变01" },
+        { t: 5.0, chr: "卡卡罗", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "白芷",
+    why: "生命倍率 e1/r1 + 突破生命12%（本轮接线）+ C3 生命上限12%/10秒 + 治疗量 healTotal",
+    cases: ["e1", "r1", "变1", "z1", "a1"],
+    comps: [
+      {
+        id: "comp/白芷~莫特斐/z1/withMate",
+        target: "白芷", targetSkill: "z1", panels: ["白芷", "莫特斐"], chains: { 白芷: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "白芷", skill: "z1" }],
+        soloAxis: [{ t: 1, chr: "白芷", skill: "z1" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/白芷~莫特斐/e1/noEat",
+        target: "白芷", targetSkill: "e1", panels: ["白芷", "莫特斐"], chains: { 白芷: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "白芷", skill: "e1" }],
+        soloAxis: [{ t: 1, chr: "白芷", skill: "e1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e1", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e1", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "白芷", skill: "a1" },
+        { t: 0.9, chr: "白芷", skill: "a2" },
+        { t: 1.4, chr: "白芷", skill: "e1" },
+        { t: 2.0, chr: "白芷", skill: "z1" },
+        { t: 2.6, chr: "白芷", skill: "r1" },
+        { t: 3.6, chr: "白芷", skill: "变1" },
+        { t: 4.4, chr: "白芷", skill: "e1" },
+        { t: 5.2, chr: "白芷", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "丹瑾",
+    why: "C6 全队攻击20%（本轮按原文补触发点、去手动门）+ 生命<60%/彤华层数两条真条件门",
+    cases: ["e11", "e21", "r1", "z11", "变1"],
+    comps: [
+      {
+        id: "comp/丹瑾~莫特斐/z11/withMate",
+        target: "丹瑾", targetSkill: "z11", panels: ["丹瑾", "莫特斐"], chains: { 丹瑾: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "丹瑾", skill: "z11" }],
+        soloAxis: [{ t: 1, chr: "丹瑾", skill: "z11" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/丹瑾~莫特斐/e11/noEat",
+        target: "丹瑾", targetSkill: "e11", panels: ["丹瑾", "莫特斐"], chains: { 丹瑾: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "丹瑾", skill: "e11" }],
+        soloAxis: [{ t: 1, chr: "丹瑾", skill: "e11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e21", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e21", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "丹瑾", skill: "a1" },
+        { t: 0.9, chr: "丹瑾", skill: "e01" },
+        { t: 1.4, chr: "丹瑾", skill: "e11" },
+        { t: 2.0, chr: "丹瑾", skill: "e21" },
+        { t: 2.6, chr: "丹瑾", skill: "z11" },
+        { t: 3.2, chr: "丹瑾", skill: "r1" },
+        { t: 4.2, chr: "丹瑾", skill: "变1" },
+        { t: 5.0, chr: "丹瑾", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "凌阳",
+    why: "C6 普攻+100%（本轮改成 z14 后 3 秒窗口、去手动门）+ 行狮状态两套普攻",
+    cases: ["z12", "z14", "e01", "r1", "a11"],
+    comps: [
+      {
+        id: "comp/凌阳~莫特斐/z01/withMate",
+        target: "凌阳", targetSkill: "z01", panels: ["凌阳", "莫特斐"], chains: { 凌阳: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "凌阳", skill: "z01" }],
+        soloAxis: [{ t: 1, chr: "凌阳", skill: "z01" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/凌阳~莫特斐/e01/noEat",
+        target: "凌阳", targetSkill: "e01", panels: ["凌阳", "莫特斐"], chains: { 凌阳: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "凌阳", skill: "e01" }],
+        soloAxis: [{ t: 1, chr: "凌阳", skill: "e01" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z12", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z12", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z12", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z12", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z12", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "凌阳", skill: "z11" },
+        { t: 1.0, chr: "凌阳", skill: "z12" },
+        { t: 1.6, chr: "凌阳", skill: "z14" },
+        { t: 2.2, chr: "凌阳", skill: "a11" },
+        { t: 2.8, chr: "凌阳", skill: "e01" },
+        { t: 3.6, chr: "凌阳", skill: "r1" },
+        { t: 4.4, chr: "凌阳", skill: "变1" },
+        { t: 5.2, chr: "凌阳", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "桃祈",
+    why: "防御倍率 6 条 + 突破防御15.2%（本轮接线）+ C4 防御+50%/5秒 + C5 倍率+50%",
+    cases: ["a11", "e1", "r1", "a21", "变1"],
+    comps: [
+      {
+        id: "comp/桃祈~莫特斐/z1/withMate",
+        target: "桃祈", targetSkill: "z1", panels: ["桃祈", "莫特斐"], chains: { 桃祈: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "桃祈", skill: "z1" }],
+        soloAxis: [{ t: 1, chr: "桃祈", skill: "z1" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/桃祈~莫特斐/a11/noEat",
+        target: "桃祈", targetSkill: "a11", panels: ["桃祈", "莫特斐"], chains: { 桃祈: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "桃祈", skill: "a11" }],
+        soloAxis: [{ t: 1, chr: "桃祈", skill: "a11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a11", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "a11", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "桃祈", skill: "a01" },
+        { t: 0.9, chr: "桃祈", skill: "a11" },
+        { t: 1.5, chr: "桃祈", skill: "e1" },
+        { t: 2.1, chr: "桃祈", skill: "a21" },
+        { t: 2.7, chr: "桃祈", skill: "r1" },
+        { t: 3.5, chr: "桃祈", skill: "变1" },
+        { t: 4.3, chr: "桃祈", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "渊武",
+    why: "防御倍率 15 条 + 本轮补接 4 条（雷厉风行三/五段、蹑风追雷、闪避反击）+ 固有决电+40% + C6 全队防御32%",
+    cases: ["e13", "e21", "a16", "a18", "r1"],
+    comps: [
+      {
+        id: "comp/渊武~莫特斐/z1/withMate",
+        target: "渊武", targetSkill: "z1", panels: ["渊武", "莫特斐"], chains: { 渊武: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "渊武", skill: "z1" }],
+        soloAxis: [{ t: 1, chr: "渊武", skill: "z1" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/渊武~莫特斐/e21/noEat",
+        target: "渊武", targetSkill: "e21", panels: ["渊武", "莫特斐"], chains: { 渊武: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "渊武", skill: "e21" }],
+        soloAxis: [{ t: 1, chr: "渊武", skill: "e21" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e13", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e13", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e13", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e13", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e13", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "渊武", skill: "e01" },
+        { t: 0.9, chr: "渊武", skill: "e11" },
+        { t: 1.4, chr: "渊武", skill: "e13" },
+        { t: 2.0, chr: "渊武", skill: "a16" },
+        { t: 2.6, chr: "渊武", skill: "a17" },
+        { t: 3.2, chr: "渊武", skill: "r1" },
+        { t: 4.0, chr: "渊武", skill: "变1" },
+        { t: 4.8, chr: "渊武", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "维里奈",
+    why: "C6 星星花绽放+20%（本轮新补）+ C4 全队衍射15% + 星星花三条（重击/空中）",
+    cases: ["z11", "r1", "r2", "e1", "变1"],
+    comps: [
+      {
+        id: "comp/维里奈~莫特斐/z11/withMate",
+        target: "维里奈", targetSkill: "z11", panels: ["维里奈", "莫特斐"], chains: { 维里奈: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "维里奈", skill: "z11" }],
+        soloAxis: [{ t: 1, chr: "维里奈", skill: "z11" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/维里奈~莫特斐/a1/noEat",
+        target: "维里奈", targetSkill: "a1", panels: ["维里奈", "莫特斐"], chains: { 维里奈: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "维里奈", skill: "a1" }],
+        soloAxis: [{ t: 1, chr: "维里奈", skill: "a1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z11", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z11", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "维里奈", skill: "a1" },
+        { t: 0.9, chr: "维里奈", skill: "e1" },
+        { t: 1.4, chr: "维里奈", skill: "z11" },
+        { t: 2.0, chr: "维里奈", skill: "空11" },
+        { t: 2.6, chr: "维里奈", skill: "r1" },
+        { t: 3.4, chr: "维里奈", skill: "r2" },
+        { t: 4.2, chr: "维里奈", skill: "变1" },
+        { t: 5.0, chr: "维里奈", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "安可",
+    why: "黑咩/白咩两套技能 + C3 重击倍率40% + C4 全队热熔20%",
+    cases: ["r01", "r11", "a21", "e11", "变1"],
+    comps: [
+      {
+        id: "comp/安可~莫特斐/z01/withMate",
+        target: "安可", targetSkill: "z01", panels: ["安可", "莫特斐"], chains: { 安可: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "安可", skill: "z01" }],
+        soloAxis: [{ t: 1, chr: "安可", skill: "z01" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/安可~莫特斐/e01/noEat",
+        target: "安可", targetSkill: "e01", panels: ["安可", "莫特斐"], chains: { 安可: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "安可", skill: "e01" }],
+        soloAxis: [{ t: 1, chr: "安可", skill: "e01" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a21", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "a21", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "安可", skill: "a01" },
+        { t: 0.9, chr: "安可", skill: "e01" },
+        { t: 1.4, chr: "安可", skill: "r01" },
+        { t: 2.2, chr: "安可", skill: "a21" },
+        { t: 2.8, chr: "安可", skill: "a22" },
+        { t: 3.4, chr: "安可", skill: "z11" },
+        { t: 4.0, chr: "安可", skill: "r11" },
+        { t: 4.8, chr: "安可", skill: "变1" },
+        { t: 5.6, chr: "安可", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "鉴心",
+    why: "C4 涤净力场+80%/14秒（本轮新补）+ 行气/降气/冲拳三族 + C1~C5 去手动门",
+    windowCases: ["r1", "r2"],
+    cases: ["r1", "r2", "e01", "z1", "变1"],
+    comps: [
+      {
+        id: "comp/鉴心~莫特斐/z1/withMate",
+        target: "鉴心", targetSkill: "z1", panels: ["鉴心", "莫特斐"], chains: { 鉴心: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "鉴心", skill: "z1" }],
+        soloAxis: [{ t: 1, chr: "鉴心", skill: "z1" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/鉴心~莫特斐/e01/noEat",
+        target: "鉴心", targetSkill: "e01", panels: ["鉴心", "莫特斐"], chains: { 鉴心: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "鉴心", skill: "e01" }],
+        soloAxis: [{ t: 1, chr: "鉴心", skill: "e01" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r1", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "鉴心", skill: "a1" },
+        { t: 0.9, chr: "鉴心", skill: "z1" },
+        { t: 1.4, chr: "鉴心", skill: "e01" },
+        { t: 2.0, chr: "鉴心", skill: "e11" },
+        { t: 2.6, chr: "鉴心", skill: "r1" },
+        { t: 3.4, chr: "鉴心", skill: "r2" },
+        { t: 4.2, chr: "鉴心", skill: "变1" },
+        { t: 5.0, chr: "鉴心", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "秧秧",
+    why: "C4 释羽倍率+95% / C5 朔风旋涌+85% + C6 全队攻击20%（去手动门）",
+    cases: ["r1", "z11", "e1", "空11", "变1"],
+    comps: [
+      {
+        id: "comp/秧秧~莫特斐/z01/withMate",
+        target: "秧秧", targetSkill: "z01", panels: ["秧秧", "莫特斐"], chains: { 秧秧: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "秧秧", skill: "z01" }],
+        soloAxis: [{ t: 1, chr: "秧秧", skill: "z01" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/秧秧~莫特斐/e1/noEat",
+        target: "秧秧", targetSkill: "e1", panels: ["秧秧", "莫特斐"], chains: { 秧秧: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "秧秧", skill: "e1" }],
+        soloAxis: [{ t: 1, chr: "秧秧", skill: "e1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r1", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "秧秧", skill: "a1" },
+        { t: 0.9, chr: "秧秧", skill: "e1" },
+        { t: 1.4, chr: "秧秧", skill: "z11" },
+        { t: 2.0, chr: "秧秧", skill: "空11" },
+        { t: 2.6, chr: "秧秧", skill: "r1" },
+        { t: 3.4, chr: "秧秧", skill: "变1" },
+        { t: 4.2, chr: "秧秧", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "散华",
+    why: "C3 目标<70%生命+35%（本轮删掉与其叠算的常驻那条）+ C4 爆裂倍率+120% + C6 引爆冰棱/冰川后全队攻击20%",
+    cases: ["z21", "z11", "r1", "e1", "变1"],
+    comps: [
+      {
+        id: "comp/散华~莫特斐/z01/withMate",
+        target: "散华", targetSkill: "z01", panels: ["散华", "莫特斐"], chains: { 散华: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "散华", skill: "z01" }],
+        soloAxis: [{ t: 1, chr: "散华", skill: "z01" }],
+        expectRange: [1.25, 1.5],
+        note: "维度②「吃」：莫特斐延奏怒意移调给下一位登场角色**重击**伤害加深38%（14 秒）→ 目标是重击，必须吃到。"
+      },
+      {
+        id: "comp/散华~莫特斐/e1/noEat",
+        target: "散华", targetSkill: "e1", panels: ["散华", "莫特斐"], chains: { 散华: 0, 莫特斐: 0 },
+        axis: [{ t: 0.5, chr: "莫特斐", skill: "延1" }, { t: 1, chr: "散华", skill: "e1" }],
+        soloAxis: [{ t: 1, chr: "散华", skill: "e1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z21", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z21", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "散华", skill: "a1" },
+        { t: 0.9, chr: "散华", skill: "e1" },
+        { t: 1.4, chr: "散华", skill: "z11" },
+        { t: 2.0, chr: "散华", skill: "z22" },
+        { t: 2.6, chr: "散华", skill: "z21" },
+        { t: 3.2, chr: "散华", skill: "r1" },
+        { t: 4.0, chr: "散华", skill: "变1" },
+        { t: 4.8, chr: "散华", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "莫特斐",
+    why: "自己的延奏怒意移调「下一位重击加深38%」（本轮新补，forNext）+ C3 加强音爆伤30% + 瞄准两条按原文归重击",
+    cases: ["r01", "r11", "e11", "a5", "变1"],
+    comps: [
+      {
+        id: "comp/莫特斐~忌炎/a5/withMate",
+        target: "莫特斐", targetSkill: "a5", panels: ["莫特斐", "忌炎"], chains: { 莫特斐: 0, 忌炎: 4 },
+        axis: [{ t: 0.5, chr: "忌炎", skill: "r1" }, { t: 1, chr: "莫特斐", skill: "a5" }],
+        soloAxis: [{ t: 1, chr: "莫特斐", skill: "a5" }],
+        expectRange: [1.1, 1.35],
+        note: "维度②「吃」：忌炎 4 链「解放后全队重击伤害+25%」（team:true）→ 莫特斐的瞄准 a5 是重击，必须吃到"
+      },
+      {
+        id: "comp/莫特斐~忌炎/e11/noEat",
+        target: "莫特斐", targetSkill: "e11", panels: ["莫特斐", "忌炎"], chains: { 莫特斐: 0, 忌炎: 4 },
+        axis: [{ t: 0.5, chr: "忌炎", skill: "r1" }, { t: 1, chr: "莫特斐", skill: "e11" }],
+        soloAxis: [{ t: 1, chr: "莫特斐", skill: "e11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照：同一条全队重击加深 → e11 是共鸣技能，必须一位不变"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a5", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a5", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "a5", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a5", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a5", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "莫特斐", skill: "a1" },
+        { t: 0.9, chr: "莫特斐", skill: "e01" },
+        { t: 1.4, chr: "莫特斐", skill: "a5" },
+        { t: 2.0, chr: "莫特斐", skill: "r01" },
+        { t: 3.0, chr: "莫特斐", skill: "r11" },
+        { t: 3.8, chr: "莫特斐", skill: "e11" },
+        { t: 4.4, chr: "莫特斐", skill: "变1" },
+        { t: 5.2, chr: "莫特斐", skill: "延1" }
+      ]
+    }
+  }
 ];
 
 const PLANS = [
   { id: "plan_jin", note: "预设队·今折守（与 test-engine.mjs C5 同口径；权威仍是 C5 的 BASELINE 常量）" },
-  { id: "plan_zanfei", note: "预设队·赞菲光（同上）" }
+  { id: "plan_zanfei", note: "预设队·赞菲光（同上）" },
+
 ];
 
 // ============================================================
@@ -1738,6 +2391,10 @@ for (const role of ROLES) {
       rows: rows.map((r) => ({ chain: r.chain, dmg: r.dmg, hits: r.hits, parts: r.parts })),
       // ★ v385：语义为 0 的技能卡（见 role.zeroCases）—— 结构校验要求显式声明
       expectZero: !!(role.zeroCases && role.zeroCases.indexOf(sid) >= 0),
+      // ★ v386 B10：见 role.windowCases —— 链加成是「先触发、后窗口」型（如鉴心 C4：z1 之后 14 秒内 r1/r2 +80%），
+      //   单技能卡只跑这一行、没有前置，所以「7 链同值」是**正确行为**，不是机制没接。
+      //   baseline-run 的「链不敏感但被 chain≥N 条目点名」启发式据此放行；机制本身由同角色的输出轴卡（z1→r1）守。
+      chainWindow: !!(role.windowCases && role.windowCases.indexOf(sid) >= 0),
       verified: "pending",
       verifyNote: ChainNote(rows)
     });
