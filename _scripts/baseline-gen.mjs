@@ -200,6 +200,31 @@ const ROLES = [
         soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
         expectRange: [2.8, 3.5],
         note: "6 链：焰光动态倍率（zan_c6_dyn）叠 C6 倍率，比值应远高于 0 链"
+      },
+      // ---- v378 B6：声明化（zf → DATA_STATES.赞妮）后的「机制落点」卡 ----
+      {
+        id: "comp/赞妮/z13/noBurn-c0",
+        target: "赞妮", targetSkill: "z13", panels: ["赞妮"], chains: { zan: 0 },
+        axis: [{ t: 0.5, chr: "赞妮", skill: "z11" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.4],
+        note: "对照组（比 afterSelf-c0 低）：z11 只给 10 点焰光、不进灼焰形态 → z13 的焰光倍率增幅必须**明显小于** r01 那条"
+      },
+      {
+        id: "comp/菲比~赞妮/z13/lightNoise",
+        target: "赞妮", targetSkill: "z13", panels: ["菲比", "赞妮"], chains: { zan: 0, fei: 0 },
+        axis: [{ t: 0.5, chr: "菲比", skill: "z11" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.25],
+        note: "跨角色「附加即结算」：菲比 z11 叠 1 层光噪 → 赞妮在编队时立刻结算并转化为烈阳余烬、每层汲取 5 点焰光 → z13 略高"
+      },
+      {
+        id: "comp/菲比~赞妮/z13/noLightNoise",
+        target: "赞妮", targetSkill: "z13", panels: ["菲比", "赞妮"], chains: { zan: 0, fei: 0 },
+        axis: [{ t: 0.5, chr: "菲比", skill: "a11" }, { t: 1, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照：菲比 a11（普攻，原文明确不叠光噪）→ 赞妮必须一位不变"
       }
     ],
     units: [
@@ -218,12 +243,16 @@ const ROLES = [
       }
     ],
     rotation: {
-      chain: 6,
+      // ★ v378 B6：一轴多链（0/1/3/6）—— 赞妮的焰光上限、3 链终绝倍率、6 链重斩倍率都按链号变，单链卡守不住
+      chains: [0, 1, 3, 6],
       rows: [
         { t: 0.5, chr: "赞妮", skill: "变1" },
         { t: 1.0, chr: "赞妮", skill: "r01" },
-        { t: 2.0, chr: "赞妮", skill: "z13" },
-        { t: 3.0, chr: "赞妮", skill: "r11" }
+        { t: 2.0, chr: "赞妮", skill: "z11" },
+        { t: 3.0, chr: "赞妮", skill: "z12" },
+        { t: 4.0, chr: "赞妮", skill: "z13" },
+        { t: 5.0, chr: "赞妮", skill: "r11" },
+        { t: 6.0, chr: "赞妮", skill: "延1" }
       ]
     }
   },
@@ -681,12 +710,17 @@ const ROLES = [
       { zone: "def", value: 0.1, skill: "a11", label: "无视防御 +10%" }
     ],
     rotation: {
-      chain: 0,
+      // ★ v378 B6：弗洛洛改成「一轴多链」—— 起因是 25 号计划 §5.2／v377 报告：
+      //   「6 链才触发的【重世幻象·赫卡忒】216.42%」以前只有 C242 一条测试守着，基准卡全在链 0。
+      //   现在 C0/C1/C3/C6 各一张：C6 那张必然多出一行 a31（声骸技能）与 8 层余响，正好把这条机制钉住。
+      chains: [0, 1, 3, 6],
       rows: [
-        { t: 0.3, chr: "弗洛洛", skill: "a33" },
-        { t: 0.6, chr: "弗洛洛", skill: "a34" },
-        { t: 0.9, chr: "弗洛洛", skill: "a35" },
+        { t: 0.3, chr: "弗洛洛", skill: "a21" },   // 「亡与死的乐章」—— C6 赫卡忒的触发点之一（原文「施放…期间」）
+        { t: 0.6, chr: "弗洛洛", skill: "a33" },
+        { t: 0.9, chr: "弗洛洛", skill: "a34" },
+        { t: 1.2, chr: "弗洛洛", skill: "a35" },
         { t: 1.5, chr: "弗洛洛", skill: "a11" },
+        { t: 1.9, chr: "弗洛洛", skill: "e11" },   // 「永不消逝的梦呓」—— 另一个触发点
         { t: 2.5, chr: "弗洛洛", skill: "r1" }
       ]
     }
@@ -734,6 +768,268 @@ const ROLES = [
         { t: 2.8, chr: "卜灵", skill: "z01" },
         { t: 3.5, chr: "卜灵", skill: "变1" },
         { t: 4.5, chr: "卜灵", skill: "延1" }
+      ]
+    }
+  },
+
+  // ============================================================
+  //  v378 B6（2.0~2.2 段六人）
+  //   ★ 「多链输出轴卡」新能力：`rotation.chains = [0,1,3,6]` —— 同一套轴按四条链各出一张
+  //     （文件 `rotation/<角色>@c<链>.json`）。起因见 25 号计划 §5.2：
+  //     弗洛洛的赫卡忒 216.42% 只在 6 链触发，旧体系「单技能卡 + 链 0 输出轴」守不住它
+  //     → 多链轴卡让「整条轴在 C6 才出现的伤害」也有基准卡看着。
+  //     老角色不写 `chains` 就还是原来那一张 `rotation/<角色>.json`（行为不变）。
+  // ============================================================
+  {
+    chr: "菲比",
+    pending: true,
+    why: "★预设队成员（赞菲光）——抓「祈愿满→圣祷赦罪/显明告解二选一」「福音 60 点消耗（星辉 -15/-30）」「1 链 480% 与告解 90%」「3 链星辉 +91%/+249%」「光噪叠层与上限 10」",
+    cases: ["z11", "e11", "z21", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/菲比/r1/atone-c1",
+        target: "菲比", targetSkill: "r1", panels: ["菲比"], chains: { 菲比: 1 },
+        axis: [{ t: 0.5, chr: "菲比", skill: "z11" }, { t: 1.0, chr: "菲比", skill: "r1" }],
+        soloAxis: [{ t: 1.0, chr: "菲比", skill: "r1" }],
+        expectRange: [2.0, 6.0],
+        note: "「吃」组：先 z11 进【赦罪】→ 启明之誓愿(r1) 吃赦罪倍率（0 链 255% / 1 链 480%，见 C1）"
+      },
+      {
+        id: "comp/菲比/r1/noState",
+        target: "菲比", targetSkill: "r1", panels: ["菲比"], chains: { 菲比: 0 },
+        axis: [{ t: 0.5, chr: "菲比", skill: "a11" }, { t: 1.0, chr: "菲比", skill: "r1" }],
+        soloAxis: [{ t: 1.0, chr: "菲比", skill: "r1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：没进赦罪/告解 → r1 不许有任何倍率加成"
+      },
+      {
+        id: "comp/菲比/z21/confess-c3",
+        target: "菲比", targetSkill: "z21", panels: ["菲比"], chains: { 菲比: 3 },
+        axis: [{ t: 0.5, chr: "菲比", skill: "e11" }, { t: 1.0, chr: "菲比", skill: "z21" }],
+        soloAxis: [{ t: 1.0, chr: "菲比", skill: "z21" }],
+        expectRange: [1.0, 4.0],
+        note: "「吃」组：e11 进【告解】→ 重击·星辉(z21) 吃 3 链 +249% 与告解叠 5 层光噪"
+      },
+      {
+        id: "comp/赞妮~菲比/z13/lightNoise",
+        target: "赞妮", targetSkill: "z13", panels: ["菲比", "赞妮"], chains: { 菲比: 1, 赞妮: 0 },
+        axis: [{ t: 0.5, chr: "菲比", skill: "e11" }, { t: 1.0, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1.0, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.2],
+        note: "预设队真实的两人交互：菲比 e11（1 链告解）→ 赞妮 z13 吃焰光（每层转化 +5）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "菲比", skill: "z11" },
+        { t: 1.2, chr: "菲比", skill: "z21" },
+        { t: 2.0, chr: "菲比", skill: "r1" },
+        { t: 3.0, chr: "菲比", skill: "e11" },
+        { t: 3.8, chr: "菲比", skill: "z21" },
+        { t: 4.6, chr: "菲比", skill: "r1" },
+        { t: 5.4, chr: "菲比", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "洛可可",
+    pending: true,
+    why: "抓「C4 共鸣技能后普攻 +60%」「C6 解放开场 12s 只锁普攻幻想照进现实的无视防御」「C1 非伤害型（utility）」",
+    cases: ["e1", "z11", "z13", "r1", "s1"],
+    comps: [
+      {
+        id: "comp/洛可可/z13/afterE1-c4",
+        target: "洛可可", targetSkill: "z13", panels: ["洛可可"], chains: { 洛可可: 4 },
+        axis: [{ t: 0.5, chr: "洛可可", skill: "e1" }, { t: 1.0, chr: "洛可可", skill: "z13" }],
+        soloAxis: [{ t: 1.0, chr: "洛可可", skill: "z13" }],
+        expectRange: [1.2, 2.2],
+        note: "「吃」组：e1（共鸣技能）→ C4 给普攻幻想照进现实 +60% 倍率（12 秒）"
+      },
+      {
+        id: "comp/洛可可/z13/noE1",
+        target: "洛可可", targetSkill: "z13", panels: ["洛可可"], chains: { 洛可可: 4 },
+        axis: [{ t: 0.5, chr: "洛可可", skill: "a1" }, { t: 1.0, chr: "洛可可", skill: "z13" }],
+        soloAxis: [{ t: 1.0, chr: "洛可可", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：前置换普攻 a1（不触发 C4）→ z13 必须一位不变"
+      },
+      {
+        id: "comp/洛可可/z11/vs-r1-c6def",
+        target: "洛可可", targetSkill: "z11", panels: ["洛可可"], chains: { 洛可可: 6 },
+        axis: [{ t: 0.5, chr: "洛可可", skill: "r1" }, { t: 1.0, chr: "洛可可", skill: "z11" }],
+        soloAxis: [{ t: 1.0, chr: "洛可可", skill: "z11" }],
+        expectRange: [1.0, 1.6],
+        note: "C6：共鸣解放开场后 12 秒内「普攻幻想照进现实」无视 60% 防御（onlySkills 只锁 z11/z12/z13）"
+      },
+      {
+        id: "comp/洛可可/e1/vs-r1-c6def",
+        target: "洛可可", targetSkill: "e1", panels: ["洛可可"], chains: { 洛可可: 6 },
+        axis: [{ t: 0.5, chr: "洛可可", skill: "z01" }, { t: 1.0, chr: "洛可可", skill: "e1" }],
+        soloAxis: [{ t: 1.0, chr: "洛可可", skill: "e1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组（v378 D02 修的正是这条）：C6 的无视防御**只锁普攻幻想照进现实**，共鸣技能 e1 不许吃"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z13", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z13", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z13", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z13", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "洛可可", skill: "e1" },
+        { t: 1.5, chr: "洛可可", skill: "z11" },
+        { t: 2.2, chr: "洛可可", skill: "z12" },
+        { t: 2.9, chr: "洛可可", skill: "z13" },
+        { t: 3.6, chr: "洛可可", skill: "r1" },
+        { t: 4.4, chr: "洛可可", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "珂莱塔",
+    pending: true,
+    why: "抓「C4 队伍共鸣技能 +25%（对照：队友是否真吃）」「C3 的延2 追加」「专武死与舞的变奏/解放窗口（v378 才挂上）」",
+    cases: ["e11", "空11", "z21", "e22", "延1"],
+    comps: [
+      {
+        id: "comp/珂莱塔~洛可可/e1/teamSkill-c4",
+        target: "洛可可", targetSkill: "e1", panels: ["珂莱塔", "洛可可"], chains: { 珂莱塔: 4, 洛可可: 0 },
+        axis: [{ t: 0.5, chr: "珂莱塔", skill: "z01" }, { t: 1.0, chr: "洛可可", skill: "e1" }],
+        soloAxis: [{ t: 1.0, chr: "洛可可", skill: "e1" }],
+        expectRange: [1.0, 1.3],
+        note: "C4 原文是「队伍中的角色共鸣技能伤害加成提升25%」——本卡量队友是否真吃（47 号报告 §7-Q1 登记的偏差）"
+      },
+      {
+        id: "comp/珂莱塔/z21/selfSkill-c4",
+        target: "珂莱塔", targetSkill: "z21", panels: ["珂莱塔"], chains: { 珂莱塔: 4 },
+        axis: [{ t: 0.5, chr: "珂莱塔", skill: "z01" }, { t: 1.5, chr: "珂莱塔", skill: "z21" }],
+        soloAxis: [{ t: 1.5, chr: "珂莱塔", skill: "z21" }],
+        expectRange: [1.0, 1.4],
+        note: "「吃」组：她自己施放重击 → C4 的 25% 共鸣技能加成（onlySkills 里含 z01）"
+      },
+      {
+        id: "comp/珂莱塔/e22/noChain",
+        target: "珂莱塔", targetSkill: "e22", panels: ["珂莱塔"], chains: { 珂莱塔: 0 },
+        axis: [{ t: 0.5, chr: "珂莱塔", skill: "e11" }, { t: 1.0, chr: "珂莱塔", skill: "e22" }],
+        soloAxis: [{ t: 1.0, chr: "珂莱塔", skill: "e22" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：0 链下没有链加成，e22 只受固有技能影响 → 前后必须一位不变"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e11", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "珂莱塔", skill: "e11" },
+        { t: 1.4, chr: "珂莱塔", skill: "z11" },
+        { t: 2.2, chr: "珂莱塔", skill: "z21" },
+        { t: 3.0, chr: "珂莱塔", skill: "e21" },
+        { t: 4.0, chr: "珂莱塔", skill: "e22" },
+        { t: 5.0, chr: "珂莱塔", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "布兰特",
+    pending: true,
+    why: "抓「C2 空中攻击↔暴击（onlySkills 只锁空1~空10 的口径）」「a11 火焰归亡曲」「专武不灭航路（共鸣效率副词条，v378 才挂上）」",
+    cases: ["a11", "空10", "z11", "r1", "e1"],
+    comps: [
+      {
+        id: "comp/布兰特/a11/vs-air-c2",
+        target: "布兰特", targetSkill: "a11", panels: ["布兰特"], chains: { 布兰特: 2 },
+        axis: [{ t: 0.5, chr: "布兰特", skill: "空1" }, { t: 1.0, chr: "布兰特", skill: "a11" }],
+        soloAxis: [{ t: 1.0, chr: "布兰特", skill: "a11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组（v378 登记）：C2 的 onlySkills 只有空1~空10，火焰归亡曲 a11 吃不到 —— 与原文「队伍中的角色…」是否一致待拍板"
+      },
+      {
+        id: "comp/布兰特/空10/vs-air-c2",
+        target: "布兰特", targetSkill: "空10", panels: ["布兰特"], chains: { 布兰特: 2 },
+        axis: [{ t: 0.5, chr: "布兰特", skill: "空1" }, { t: 1.0, chr: "布兰特", skill: "空10" }],
+        soloAxis: [{ t: 1.0, chr: "布兰特", skill: "空10" }],
+        expectRange: [1.0, 1.4],
+        note: "「吃」组：空中攻击命中 → C2 的暴击/爆伤窗口，空10 在 onlySkills 里"
+      },
+      {
+        id: "comp/布兰特/r1/noChain",
+        target: "布兰特", targetSkill: "r1", panels: ["布兰特"], chains: { 布兰特: 0 },
+        axis: [{ t: 0.5, chr: "布兰特", skill: "空1" }, { t: 1.0, chr: "布兰特", skill: "r1" }],
+        soloAxis: [{ t: 1.0, chr: "布兰特", skill: "r1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：0 链 r1 与空中攻击窗口无关"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "布兰特", skill: "空1" },
+        { t: 1.2, chr: "布兰特", skill: "空2" },
+        { t: 2.0, chr: "布兰特", skill: "e1" },
+        { t: 2.8, chr: "布兰特", skill: "a11" },
+        { t: 3.6, chr: "布兰特", skill: "r1" },
+        { t: 4.4, chr: "布兰特", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "坎特蕾拉",
+    pending: true,
+    why: "抓「声骸双施放类型 e11/a31/a41」「C5 召唤数 +5 未落地」「专武海的呢喃第 2 层抗性口径（v378 挂上）」",
+    cases: ["e11", "a31", "a41", "a51", "变01"],
+    comps: [
+      {
+        id: "comp/坎特蕾拉/a41/vs-e11-c5",
+        target: "坎特蕾拉", targetSkill: "a41", panels: ["坎特蕾拉"], chains: { 坎特蕾拉: 5 },
+        axis: [{ t: 0.5, chr: "坎特蕾拉", skill: "e11" }, { t: 1.0, chr: "坎特蕾拉", skill: "a41" }],
+        soloAxis: [{ t: 1.0, chr: "坎特蕾拉", skill: "a41" }],
+        expectRange: [1.0, 1.3],
+        note: "C5「共鸣解放弥漫的织梦水母的最大召唤数增加 5」目前没有落点（见 47 号报告 §7-Q3）——本卡把现状钉住，改口径时它会变。"
+      },
+      {
+        id: "comp/坎特蕾拉/a31/noChain",
+        target: "坎特蕾拉", targetSkill: "a31", panels: ["坎特蕾拉"], chains: { 坎特蕾拉: 0 },
+        axis: [{ t: 0.5, chr: "坎特蕾拉", skill: "a01" }, { t: 1.0, chr: "坎特蕾拉", skill: "a31" }],
+        soloAxis: [{ t: 1.0, chr: "坎特蕾拉", skill: "a31" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：0 链普攻前置 → 共鸣回路 a31 一位不变"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e11", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "坎特蕾拉", skill: "e11" },
+        { t: 1.3, chr: "坎特蕾拉", skill: "a31" },
+        { t: 2.1, chr: "坎特蕾拉", skill: "a41" },
+        { t: 2.9, chr: "坎特蕾拉", skill: "a51" },
+        { t: 3.7, chr: "坎特蕾拉", skill: "变01" }
       ]
     }
   }
@@ -835,6 +1131,7 @@ for (const role of ROLES) {
   const pv = panelOf(cn);
   const key = pv.spec.key;                       // 轴行写法（canonKey 已统一，key = 中文名）
   const canon = eng.run(`canonKey(${JSON.stringify(cn)})`);
+  const rotPrinted = [];
 
   // ---- 面板卡 ----
   const caseLists = role.cases.map((sid) => role.cases.indexOf(sid));
@@ -989,38 +1286,52 @@ for (const role of ROLES) {
         base: { dmg: +base.dmg.toFixed(6), dmgMult: +base.dmgMult.toFixed(6), deepMult: +base.deepMult.toFixed(6), critExp: +base.critExp.toFixed(6), defF: +base.defF.toFixed(6) },
         dmg: +inj.dmg.toFixed(6)
       },
-      verified: PENDING_ALL ? "pending" : "verified",
+      // v378：`role.pending = true` 的新角色，注入卡也标 pending（老角色不受影响，不会被「降级」）
+      verified: (PENDING_ALL || role.pending) ? "pending" : "verified",
       verifyNote: `公式推导核对：${formula.text}；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡`
     });
   }
 
-  // ---- 输出轴卡 ----
+  // ---- 输出轴卡（v378：支持 `rotation.chains = [0,1,3,6]` 一轴多链） ----
   eng.installPanels([pv.spec]);
-  eng.setChain(key, role.rotation.chain);
-  const rot = eng.runAxis(role.rotation.rows.map(fullRow));
-  const rotCard = {
-    schema: "ww-baseline/1",
-    id: `rotation/${cn}`,
-    chr: cn, key, chain: role.rotation.chain,
-    panels: [{ chr: cn, spec: pv.spec }],
-    rows: role.rotation.rows,
-    why: `最短输出轴（${role.rotation.rows.length} 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」`,
-    expect: {
-      cum: Math.round(rot.cum),
-      cumRaw: +rot.cum.toFixed(3),
-      hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3) })),
-      hitCount: rot.hits.length,
-      effTotal: +(rot.effTotal || 0).toFixed(3)
-    },
-    verified: "pending",
-    verifyNote: "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比"
-  };
-  writeJson(path.join(ROT_DIR, cn + ".json"), rotCard);
-  written.push(path.join(ROT_DIR, cn + ".json"));
+  const rotSpecs = (Array.isArray(role.rotation.chains) && role.rotation.chains.length)
+    ? role.rotation.chains.map((c) => ({ chain: c, file: `${cn}@c${c}.json`, id: `rotation/${cn}@c${c}` }))
+    : [{ chain: role.rotation.chain, file: `${cn}.json`, id: `rotation/${cn}` }];
+  for (const rs of rotSpecs) {
+    eng.installPanels([pv.spec]);
+    eng.setChain(key, rs.chain);
+    const rot = eng.runAxis(role.rotation.rows.map(fullRow));
+    const rotCard = {
+      schema: "ww-baseline/1",
+      id: rs.id,
+      chr: cn, key, chain: rs.chain,
+      multiChain: rotSpecs.length > 1,
+      panels: [{ chr: cn, spec: pv.spec }],
+      rows: role.rotation.rows,
+      why: rotSpecs.length > 1
+        ? `多链输出轴（同一套轴 × 链 ${rs.chain}）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）`
+        : `最短输出轴（${role.rotation.rows.length} 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」`,
+      expect: {
+        cum: Math.round(rot.cum),
+        cumRaw: +rot.cum.toFixed(3),
+        hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3) })),
+        hitCount: rot.hits.length,
+        effTotal: +(rot.effTotal || 0).toFixed(3)
+      },
+      // ★ 新卡一律 pending（本轮只「钉住现状」，不宣称已核）
+      verified: "pending",
+      verifyNote: rotSpecs.length > 1
+        ? "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+        : "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比"
+    };
+    writeJson(path.join(ROT_DIR, rs.file), rotCard);
+    written.push(path.join(ROT_DIR, rs.file));
+    rotPrinted.push(`${rs.id}（链 ${rs.chain}，${rotCard.expect.hitCount} 命中 / ${rotCard.expect.cum}）`);
+  }
 
   writeJson(path.join(CARDS_DIR, cn + ".json"), card);
   written.push(path.join(CARDS_DIR, cn + ".json"));
-  console.log(`✔ ${cn}：面板 1 张 ｜ 单技能 ${card.cases.length} 张（${card.cases.filter(c => c.chainSensitive).length} 条链敏感）｜ 对比 ${card.comps.length} ｜ 注入 ${card.units.length} ｜ 输出轴 1 条（链 ${role.rotation.chain}，${rotCard.expect.hitCount} 命中 / ${rotCard.expect.cum}）`);
+  console.log(`✔ ${cn}：面板 1 张 ｜ 单技能 ${card.cases.length} 张（${card.cases.filter(c => c.chainSensitive).length} 条链敏感）｜ 对比 ${card.comps.length} ｜ 注入 ${card.units.length} ｜ 输出轴 ${rotPrinted.length} 条（${rotPrinted.join("、")}）`);
 }
 
 // ---- 预设方案卡（两条既有基线的只读镜像） ----

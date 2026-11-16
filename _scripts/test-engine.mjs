@@ -6153,6 +6153,210 @@ export async function runAll() {
   } catch (e) { n243 = String(e.message); }
   add("C243", "露帕荣光封顶写法（数字不变）", c243, n243);
 
+  // ============================================================
+  // v378 B6：赞妮 / 菲比 声明化 + 多链输出轴卡
+  // ============================================================
+
+  // C244 赞妮【焰光】声明化：`zf` 旧内联 vs `DATA_STATES.赞妮` 必须**逐位相同**
+  //   原文（1507.json）：共鸣回路【烈阳余烬】「赞妮处于编队时…对目标附加【光噪效应】时，将立刻结算全部层数伤害
+  //   并转化为相同层数的【烈阳余烬】。每次发生转化，赞妮根据转化层数汲取【焰光】」
+  //   【焰光获取规则】「未处于灼焰形态时上限 100；处于灼焰形态时上限 150 …每 1 层光噪转化为烈阳余烬时获得 5 点」
+  //   【引燃明灯】「重斩·终夜命中时可以消耗至多 40 点【焰光】，每消耗 1 点使本次伤害倍率额外增加」
+  //   【重燃】「进入灼焰形态…上限从 100 提升为 150，立即获得 50 点」
+  //   mingzuo C3「处于灼焰形态时每消耗 1 点焰光，本次终绝将至之刻最后一段倍率 +8%，最多 +1200%」
+  //   守 3 件事：
+  //     ① 两态（旧内联 zf / 声明 DATA_STATES.赞妮）逐位相同 —— hits / 合计 / 结算明细 / 焰光四元组投影
+  //     ② 上限确实是**表达式**（"t <= res.blazeUntil ? 150 : 100"），不是写死的常量
+  //     ③ 反向自证：把 C3 那条声明（multAdd = min(1200, 8×灼焰内累计消耗)）清零 → 终绝那一行必须掉下来
+  let c244 = false, n244 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      var CFG = ECHO_CONFIG['赞妮'] = ECHO_CONFIG['赞妮'] || {};
+      var AX = [
+        {t:0.6,chr:'赞妮',skill:'e11'},              // 集中压制 → +10 焰光，并附加 1 层光噪 → 立刻结算转化（+5）
+        {t:1.4,chr:'赞妮',skill:'z11'},              // 重斩·破晓
+        {t:2.2,chr:'赞妮',skill:'r01'},              // 重燃 → 灼焰 8s、+50、上限 100→150
+        {t:3.0,chr:'赞妮',skill:'z13'},              // 重斩·终夜（自动吃满 40）
+        {t:3.8,chr:'赞妮',skill:'z13', spend:20},    // 手填消耗 20
+        {t:4.6,chr:'赞妮',skill:'z13', res:40},      // 资源列 40（走技能 resPerPoint，不吃自动消耗）
+        {t:6.0,chr:'赞妮',skill:'z11'},              // 灼焰内再一刀
+        {t:12.0,chr:'赞妮',skill:'z13'},             // 灼焰已结束（8s）
+        {t:13.0,chr:'赞妮',skill:'r11'},             // 终绝将至之刻（C3 按灼焰内累计消耗加最后一段）
+        {t:14.0,chr:'赞妮',skill:'延1'}
+      ];
+      function snap(r){
+        return {
+          hits: r.hits.map(function(h){ return [h.sid, Math.round(h.dmg*1e6)/1e6, h.buffIds.filter(function(x){return /^zan/.test(x);}).sort().join(',')]; }),
+          cum: Math.round(r.cum),
+          // 只投影语义完全一致的三项：焰光 / 转化层数 / 已消耗焰光
+          // （旧 zf.embers 是「每次转化的层数数组」，声明里是「当前烈阳余烬层数」——两者语义不同，
+          //   等价性已由 migrate-fingerprint 的 1418 行逐位比对覆盖，这里只比「有没有余烬」）
+          zf: (function(z){ return z ? [Math.round(z.yan), Math.round(z.conv), Math.round(z.spent), (z.embers && (Array.isArray(z.embers) ? z.embers.length : z.embers)) ? 1 : 0] : null; })(r.zf || null),
+          eff: (r.effDetail||[]).map(function(d){ return [d.t, d.name, d.stacks||0, Math.round((d.dmg||0)*1e6)/1e6, !!d.convert]; })
+        };
+      }
+      function one(legacy){ FEATURES.legacyRoleBranches['赞妮'] = legacy; CFG.chain = 6; return snap(runSimulation(JSON.parse(JSON.stringify(AX)))); }
+      var A = one(true), B = one(false);
+      var capExpr = window.DATA_STATES['赞妮'].res.yan.max;
+      // 反向自证：C3 那条（r11 的 multAdd）清零
+      var st = window.DATA_STATES['赞妮'];
+      var bak = JSON.stringify(st.rules);
+      var hit = 0;
+      st.rules.forEach(function(r){
+        if (r.on === 'hit' && r.when && r.when.skill === 'r11' && r.add && r.add.multAdd != null) { r.add.multAdd = '0'; hit++; }
+      });
+      FEATURES.legacyRoleBranches['赞妮'] = false;
+      var M = snap(runSimulation(JSON.parse(JSON.stringify(AX))));
+      st.rules = JSON.parse(bak);
+      var changed = 0;
+      for (var i=0;i<Math.max(M.hits.length,B.hits.length);i++){
+        var a = M.hits[i]||[], b = B.hits[i]||[];
+        if (a[0] !== b[0] || Math.round((a[1]||0)*1e6) !== Math.round((b[1]||0)*1e6)) changed++;
+      }
+      return JSON.stringify({
+        B: B,
+        sameHits: JSON.stringify(A.hits) === JSON.stringify(B.hits),
+        sameCum: A.cum === B.cum,
+        sameZf: JSON.stringify(A.zf) === JSON.stringify(B.zf),
+        sameEff: JSON.stringify(A.eff) === JSON.stringify(B.eff),
+        zfA: A.zf, zfB: B.zf,
+        capExpr: capExpr, hasCapExpr: typeof capExpr === 'string' && /150/.test(capExpr),
+        c3Rules: hit, changed: changed
+      });
+    })()`));
+    const sameAll = o.sameHits && o.sameCum && o.sameZf && o.sameEff;
+    c244 = sameAll && o.hasCapExpr && o.c3Rules >= 1 && o.changed >= 1;
+    n244 = "两态逐位相同 " + (sameAll ? "✓" : "✗") + "（" + o.B.hits.length + " 行 / 合计 " + o.B.cum
+      + "，焰光投影 " + JSON.stringify(o.zfB) + "，结算明细 " + o.B.eff.length + " 条）"
+      + "｜上限是表达式 " + (o.hasCapExpr ? "✓" : "✗") + "（" + o.capExpr + "）"
+      + "｜C3 声明 " + o.c3Rules + " 条，清零后变了 " + o.changed + " 行 " + (o.changed >= 1 ? "✓" : "✗");
+  } catch (e) { n244 = String(e.message); }
+  add("C244", "赞妮焰光声明化（逐位等价）", c244, n244);
+
+  // C245 菲比【祈愿/福音/赦罪·告解】声明化：`feiState` 旧内联 vs `DATA_STATES.菲比` 逐位相同
+  //   原文（1506.json 共鸣回路）：「若菲比【祈愿】满时，可消耗所有【祈愿】，选择两个技能中的一个施放：
+  //     重击圣祷赦罪(z11)…进入更擅长输出的赦罪状态。共鸣技能显明告解(e11)…进入更擅长运用【光噪效应】的告解状态。
+  //     ·赦罪状态、告解状态不能同时存在，进入新状态时将取代旧状态。」
+  //   重击·星辉(z21)「消耗 30 点【福音】…赦罪状态：施放时所消耗的【福音】减少 15 点…告解状态：为命中的目标附加 5 层光噪」
+  //   mingzuo C1「赦罪状态下…255% → 480%。告解状态下…提升 90%，并且附加层数提升至上限」
+  let c245 = false, n245 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('菲比');
+      var CFG = ECHO_CONFIG['菲比'] = ECHO_CONFIG['菲比'] || {};
+      var AX = [
+        {t:0.5,chr:'菲比',skill:'z21'},   // 无状态：-30 福音
+        {t:1.0,chr:'菲比',skill:'z11'},   // 祈愿满 + 福音空 → 进赦罪
+        {t:1.6,chr:'菲比',skill:'z21'},   // 赦罪：-15
+        {t:2.2,chr:'菲比',skill:'r1'},    // 赦罪 r1：255%(C0)/480%(C1+)
+        {t:2.8,chr:'菲比',skill:'e11'},   // 福音没耗完 → 进不了告解（反例）
+        {t:3.4,chr:'菲比',skill:'z21'},
+        {t:4.0,chr:'菲比',skill:'g11'},   // 走一圈耗掉福音
+        {t:4.6,chr:'菲比',skill:'z21'},
+        {t:5.2,chr:'菲比',skill:'e11'},   // 祈愿满 + 福音空 → 进告解（取代赦罪）
+        {t:5.8,chr:'菲比',skill:'z21'},   // 告解：-30 + 叠 5 层光噪
+        {t:6.4,chr:'菲比',skill:'r1'},    // 告解 r1：+90% 且光噪补到上限（C1+）
+        {t:7.0,chr:'菲比',skill:'延1'}
+      ];
+      function one(chain, legacy){
+        FEATURES.legacyRoleBranches['菲比'] = legacy;
+        CFG.chain = chain;
+        var r = runSimulation(JSON.parse(JSON.stringify(AX)));
+        return {
+          hits: r.hits.map(function(h){ return [h.sid, Math.round(h.dmg*1e6)/1e6, h.buffIds.filter(function(x){return /^fei/.test(x);}).sort().join(',')]; }),
+          eff: (r.effDetail||[]).map(function(d){ return [d.t, d.name, d.stacks||0]; }),
+          cum: Math.round(r.cum)
+        };
+      }
+      var out = { pairs: [] };
+      [0,1,3,6].forEach(function(c){
+        var A = one(c, true), B = one(c, false);
+        out.pairs.push({ chain: c, same: JSON.stringify(A)===JSON.stringify(B), cum: A.cum, n: A.hits.length });
+      });
+      // 反向自证：把「告解 r1 的 +90%」那条声明删掉 → 1 链那根 r1 必须变
+      var st = window.DATA_STATES['菲比'];
+      var bak = JSON.stringify(st.rules);
+      st.rules = st.rules.filter(function(r){ return !(r.on==='hit' && r.if==='res.gaojie' && r.when && r.when.skill==='r1' && r.add); });
+      FEATURES.legacyRoleBranches['菲比'] = false;
+      CFG.chain = 1;
+      var M = runSimulation(JSON.parse(JSON.stringify(AX)));
+      st.rules = JSON.parse(bak);
+      FEATURES.legacyRoleBranches['菲比'] = false;
+      var B1 = one(1, false);
+      var changed = 0;
+      for (var i=0;i<Math.max(M.hits.length,B1.hits.length);i++){
+        var a = M.hits[i]||[], b = B1.hits[i]||[];
+        if (Math.round((a[1]||0)*1e6) !== Math.round((b[1]||0)*1e6)) changed++;
+      }
+      return JSON.stringify({ pairs: out.pairs, changed: changed, nRules: (window.DATA_STATES['菲比'].rules||[]).length });
+    })()`));
+    const allSame = o.pairs.length === 4 && o.pairs.every(p => p.same);
+    c245 = allSame && o.changed >= 1;
+    n245 = "4 条链逐位相同 " + (allSame ? "✓" : "✗") + "（" + o.pairs.map(p => "C" + p.chain + " " + p.cum).join(" / ")
+      + "）｜反向自证（删告解 r1 声明）变了 " + o.changed + " 行｜规则 " + o.nRules + " 条";
+  } catch (e) { n245 = String(e.message); }
+  add("C245", "菲比状态机声明化（逐位等价）", c245, n245);
+
+  // C246 多链输出轴卡（v378 新能力）：同一套轴按 0/1/3/6 各出一张，且「链专属伤害」必须在高链那张出现
+  //   起因：v377 报告 §5.2 —— 弗洛洛「6 链才触发的赫卡忒 216.42%」以前只有 C242 一条测试守着。
+  //   守：①6 个新角色 + 弗洛洛都有 4 张卡 ②每张卡 chain 字段与文件名一致、verified=pending
+  //       ③弗洛洛 C6 卡比 C3 卡**多出 2 行 a31**（a21/e11 各召唤一次赫卡忒），且 C6 累计 > C3
+  let c246 = false, n246 = "";
+  try {
+    const rotDir = path.join(WS, "_scripts", "baseline", "rotations");
+    const need = ["赞妮", "菲比", "洛可可", "珂莱塔", "布兰特", "坎特蕾拉", "弗洛洛"];
+    const rows = [];
+    for (const cn of need) {
+      const per = [];
+      for (const c of [0, 1, 3, 6]) {
+        const f = path.join(rotDir, `${cn}@c${c}.json`);
+        let j = null;
+        try { j = JSON.parse(await fs.readFile(f, "utf8")); } catch (e) { per.push(`C${c}:缺`); continue; }
+        const ok = j.chain === c && j.multiChain === true && j.verified === "pending" && j.chr === cn;
+        per.push(`C${c}${ok ? "✓" : "✗"}`);
+      }
+      rows.push(cn + "[" + per.join(" ") + "]");
+    }
+    const fll6 = JSON.parse(await fs.readFile(path.join(rotDir, "弗洛洛@c6.json"), "utf8"));
+    const fll3 = JSON.parse(await fs.readFile(path.join(rotDir, "弗洛洛@c3.json"), "utf8"));
+    const a31c6 = fll6.expect.hits.filter(h => h.sid === "a31").length;
+    const a31c3 = fll3.expect.hits.filter(h => h.sid === "a31").length;
+    const hecOk = a31c6 === 2 && a31c3 === 0 && fll6.expect.cum > fll3.expect.cum;
+    const allOk = rows.every(r => !/缺|✗/.test(r));
+    c246 = allOk && hecOk;
+    n246 = "7 角色 × 4 链 = 28 张 " + (allOk ? "✓" : "✗") + "｜弗洛洛 a31 行数 C6=" + a31c6 + " / C3=" + a31c3
+      + "（=重世幻象·赫卡忒 216.42%，每施放 a21/e11 各 1 次）｜累计 C6 " + fll6.expect.cum + " > C3 " + fll3.expect.cum
+      + " " + (hecOk ? "✓" : "✗");
+  } catch (e) { n246 = String(e.message); }
+  add("C246", "多链输出轴卡（链专属伤害有卡守）", c246, n246);
+
+  // C247 基准体系「多链轴卡」口径：chains 列表必须是 0/1/3/6 的子集，且不允许同一角色重复链
+  let c247 = false, n247 = "";
+  try {
+    const rotDir = path.join(WS, "_scripts", "baseline", "rotations");
+    const files = (await fs.readdir(rotDir)).filter(f => f.endsWith(".json"));
+    const bad = [];
+    const seen = {};
+    for (const f of files) {
+      const j = JSON.parse(await fs.readFile(path.join(rotDir, f), "utf8"));
+      if (!j.chr) continue;                       // 预设方案卡（plan_*）没有 chr
+      const m = /@c(\d+)$/.exec(f.replace(/\.json$/, ""));
+      if (m) {
+        const c = Number(m[1]);
+        if (![0, 1, 3, 6].includes(c)) bad.push(f + " 链不在 0/1/3/6 里");
+        if (j.chain !== c) bad.push(f + " chain=" + j.chain + " 与文件名 " + c + " 不符");
+        const k = j.chr + "@" + c;
+        if (seen[k]) bad.push(f + " 与 " + seen[k] + " 同角色同链重复");
+        seen[k] = f;
+      } else if (!j.chain && j.chain !== 0) bad.push(f + " 缺 chain");
+    }
+    c247 = bad.length === 0;
+    n247 = "轴卡 " + files.length + " 张（多链 " + Object.keys(seen).length + " 张）｜问题 " + bad.length + (bad.length ? "：" + bad.slice(0, 3).join("；") : "");
+  } catch (e) { n247 = String(e.message); }
+  add("C247", "轴卡链号口径（0/1/3/6 且不重复）", c247, n247);
+
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

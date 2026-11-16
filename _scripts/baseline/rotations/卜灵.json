@@ -4,6 +4,7 @@
  "chr": "卜灵",
  "key": "卜灵",
  "chain": 5,
+ "multiChain": false,
  "panels": [
   {
    "chr": "卜灵",

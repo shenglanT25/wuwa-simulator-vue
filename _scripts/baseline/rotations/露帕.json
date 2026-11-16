@@ -4,6 +4,7 @@
  "chr": "露帕",
  "key": "露帕",
  "chain": 0,
+ "multiChain": false,
  "panels": [
   {
    "chr": "露帕",

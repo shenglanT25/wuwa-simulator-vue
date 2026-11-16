@@ -1,0 +1,2066 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "菲比",
+ "key": "菲比",
+ "canonKey": "fei",
+ "elem": "衍射",
+ "role": "辅助",
+ "generatedAt": "2026-11-16T12:42:48.734Z",
+ "engine": {
+  "git": "d89e137",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "★预设队成员（赞菲光）——抓「祈愿满→圣祷赦罪/显明告解二选一」「福音 60 点消耗（星辉 -15/-30）」「1 链 480% 与告解 90%」「3 链星辉 +91%/+249%」「光噪叠层与上限 10」",
+ "panel": {
+  "spec": {
+   "key": "菲比",
+   "set": "yongzhu",
+   "setName": "此间永驻之光",
+   "setAlt": [
+    "轻云出月"
+   ],
+   "weaponName": "和光回唱",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★衍射伤害加成 > 衍射伤害加成+攻击",
+    "3★衍射伤害加成 > 衍射伤害加成+攻击",
+    "4★暴击伤害"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击伤害",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1339337894194933760",
+   "update": "2026-03-03",
+   "set": "此间永驻之光"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：暴击 / 暴击伤害",
+   "cost3": "COST3：双衍射伤害加成 > 衍射伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害＞攻击>重击>共鸣解放＞常态攻击（推荐效率120%以上）"
+  },
+  "mainsChoice": {
+   "taken": "4C 次选项",
+   "why": "首选项 4C=暴击率 时暴击率合计 105.9%（主词条+抄赞妮副词条+专武副词条）已溢出 100%，按「溢出则取该行次选项」规则改取 4C=暴击伤害（暴击率合计 83.9%）",
+   "primaryWouldBe": "1★攻击%,1★攻击%,3★衍射伤害加成 > 衍射伤害加成+攻击,3★衍射伤害加成 > 衍射伤害加成+攻击,4★暴击率"
+  },
+  "skillType": "重击",
+  "expect": {
+   "whiteAtk": 912,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.22,
+   "skill": 0,
+   "crit": 0.789,
+   "cdm": 1.31,
+   "critTotal": 0.839,
+   "cdmTotal": 2.81
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.438,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": true,
+   "set": "qingyun",
+   "weaponName": "和光回唱",
+   "sameSet": false,
+   "sameWeapon": true,
+   "samePanelNumbers": false,
+   "identical": false,
+   "handPanel": {
+    "whiteAtk": 912,
+    "atkPct": 0.446,
+    "fixAtk": 390,
+    "lifePct": 0.236,
+    "flatLife": 5350,
+    "defPct": 0,
+    "erPct": 0.1,
+    "elem": 0.72,
+    "skill": 0.101,
+    "crit": 0.753,
+    "cdm": 1.214
+   },
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": "qingyun → yongzhu",
+    "weapon": null,
+    "numbers": "面板合计不同（主词条/副词条口径不同）"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case/菲比/z11",
+   "kind": "skill",
+   "skill": "z11",
+   "skillName": "圣祷赦罪伤害",
+   "skillType": "重击",
+   "mult": 638.19,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 33285.903,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 638.19,
+       "dmg": 33285.903,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 33285.903）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/菲比/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "显明告解伤害",
+   "skillType": "共鸣技能",
+   "mult": 187.88,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 6294.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 187.88,
+       "dmg": 6294.348,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 6294.348）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/菲比/z21",
+   "kind": "skill",
+   "skill": "z21",
+   "skillName": "重击·星辉伤害",
+   "skillType": "重击",
+   "mult": 248.07,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 12938.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 248.07,
+       "dmg": 12938.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 12938.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 248.07,
+       "dmg": 12938.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 12938.52,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 248.07,
+       "dmg": 12938.52,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 45155.434,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 865.764,
+       "dmg": 45155.434,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 45155.434,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 865.764,
+       "dmg": 45155.434,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 45155.434,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 865.764,
+       "dmg": 45155.434,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 45155.434,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 865.764,
+       "dmg": 45155.434,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=45155.434（共 2 档）"
+  },
+  {
+   "id": "case/菲比/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 401.6,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 12694.632,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 401.6,
+       "dmg": 12694.632,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 24119.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 763.04,
+       "dmg": 24119.8,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 24119.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 763.04,
+       "dmg": 24119.8,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 24119.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 763.04,
+       "dmg": 24119.8,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 24119.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 763.04,
+       "dmg": 24119.8,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 24119.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 763.04,
+       "dmg": 24119.8,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 24119.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 763.04,
+       "dmg": 24119.8,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=24119.800（共 2 档）"
+  },
+  {
+   "id": "case/菲比/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 198.81,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 6284.412,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6284.412,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 6284.412,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6284.412,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6284.412,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6284.412,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6284.412,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6284.412,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6284.412,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6284.412,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 6855.722,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6855.722,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 6855.722,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 6855.722,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=6855.722（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/菲比/r1/atone-c1",
+   "kind": "source",
+   "target": "菲比",
+   "targetSkill": "r1",
+   "panels": [
+    {
+     "chr": "菲比",
+     "spec": {
+      "key": "菲比",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [
+       "轻云出月"
+      ],
+      "weaponName": "和光回唱",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 912,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "菲比": 1
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "菲比",
+     "skill": "z11"
+    },
+    {
+     "t": 1,
+     "chr": "菲比",
+     "skill": "r1"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "菲比",
+     "skill": "r1"
+    }
+   ],
+   "expect": {
+    "targetDmg": 85054.033,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 2690.72,
+      "dmg": 85054.033,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 24119.8,
+    "soloHits": 1,
+    "ratio": 3.526315848,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     2,
+     6
+    ]
+   },
+   "note": "「吃」组：先 z11 进【赦罪】→ 启明之誓愿(r1) 吃赦罪倍率（0 链 255% / 1 链 480%，见 C1）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/菲比/r1/noState",
+   "kind": "source",
+   "target": "菲比",
+   "targetSkill": "r1",
+   "panels": [
+    {
+     "chr": "菲比",
+     "spec": {
+      "key": "菲比",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [
+       "轻云出月"
+      ],
+      "weaponName": "和光回唱",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 912,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "菲比": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "菲比",
+     "skill": "a11"
+    },
+    {
+     "t": 1,
+     "chr": "菲比",
+     "skill": "r1"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "菲比",
+     "skill": "r1"
+    }
+   ],
+   "expect": {
+    "targetDmg": 12694.632,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 401.6,
+      "dmg": 12694.632,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 12694.632,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组：没进赦罪/告解 → r1 不许有任何倍率加成",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/菲比/z21/confess-c3",
+   "kind": "source",
+   "target": "菲比",
+   "targetSkill": "z21",
+   "panels": [
+    {
+     "chr": "菲比",
+     "spec": {
+      "key": "菲比",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [
+       "轻云出月"
+      ],
+      "weaponName": "和光回唱",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 912,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "菲比": 3
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "菲比",
+     "skill": "e11"
+    },
+    {
+     "t": 1,
+     "chr": "菲比",
+     "skill": "z21"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "菲比",
+     "skill": "z21"
+    }
+   ],
+   "expect": {
+    "targetDmg": 77372.348,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 1483.459,
+      "dmg": 77372.348,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 45155.434,
+    "soloHits": 1,
+    "ratio": 1.713467044,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1,
+     4
+    ]
+   },
+   "note": "「吃」组：e11 进【告解】→ 重击·星辉(z21) 吃 3 链 +249% 与告解叠 5 层光噪",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/赞妮~菲比/z13/lightNoise",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "菲比",
+     "spec": {
+      "key": "菲比",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [
+       "轻云出月"
+      ],
+      "weaponName": "和光回唱",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 912,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "菲比": 1,
+    "赞妮": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "菲比",
+     "skill": "e11"
+    },
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 60967.171,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 497.13,
+      "dmg": 60967.171,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1.11120301,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1,
+     1.2
+    ]
+   },
+   "note": "预设队真实的两人交互：菲比 e11（1 链告解）→ 赞妮 z13 吃焰光（每层转化 +5）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/菲比/r1/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.5,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 2127.292751,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.205,
+     "defF": 0.488432
+    },
+    "dmg": 2340.022026
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/菲比/r1/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.5,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 2127.292751,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.205,
+     "defF": 0.488432
+    },
+    "dmg": 2340.022026
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/菲比/r1/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.5,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.068049793,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.068049793,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 2127.292751,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.205,
+     "defF": 0.488432
+    },
+    "dmg": 2272.054581
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/菲比/r1/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.5,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 2127.292751,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.205,
+     "defF": 0.488432
+    },
+    "dmg": 2241.985587
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

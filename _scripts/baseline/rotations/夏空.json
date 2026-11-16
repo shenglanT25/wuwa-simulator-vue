@@ -4,6 +4,7 @@
  "chr": "夏空",
  "key": "夏空",
  "chain": 0,
+ "multiChain": false,
  "panels": [
   {
    "chr": "夏空",

@@ -5,11 +5,11 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-11-15T11:20:43.399Z",
+ "generatedAt": "2026-11-16T12:42:48.537Z",
  "engine": {
-  "git": "d534b7c",
+  "git": "d89e137",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e3076e30391c775bdb0a715c7365c8d87808c6c85651e9ac4d42e572f9349dfc",
+  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -2270,7 +2270,7 @@
     },
     "dmg": 2107.247067
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -2310,7 +2310,7 @@
     },
     "dmg": 2107.247067
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -2350,7 +2350,7 @@
     },
     "dmg": 2009.126915
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -2390,7 +2390,7 @@
     },
     "dmg": 1934.368704
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -2430,7 +2430,7 @@
     },
     "dmg": 2018.962856
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   }
  ],

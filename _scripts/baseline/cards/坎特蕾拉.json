@@ -1,0 +1,1417 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "坎特蕾拉",
+ "key": "坎特蕾拉",
+ "canonKey": "坎特蕾拉",
+ "elem": "湮灭",
+ "role": "主C/副C（",
+ "generatedAt": "2026-11-16T12:42:48.863Z",
+ "engine": {
+  "git": "d89e137",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「声骸双施放类型 e11/a31/a41」「C5 召唤数 +5 未落地」「专武海的呢喃第 2 层抗性口径（v378 挂上）」",
+ "panel": {
+  "spec": {
+   "key": "坎特蕾拉",
+   "set": "yyynzw",
+   "setName": "幽夜隐匿之帷",
+   "setAlt": [
+    "输出声骸",
+    "辅助声骸",
+    "高天共奏之曲",
+    "轻云出月",
+    "隐世回光"
+   ],
+   "weaponName": "海的呢喃",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★湮灭增伤",
+    "3★湮灭增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "湮灭增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "湮灭增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": "引擎未建模混搭（2+2）：官方备选 输出声骸 / 辅助声骸 / 高天共奏之曲 / 轻云出月 / 隐世回光",
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1352323980757827584",
+   "update": "2025-12-18",
+   "set": "幽夜隐匿之帷"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：暴击 / 暴击伤害",
+   "cost3": "COST3：湮灭伤害加成 / 攻击 / 充能",
+   "cost1": "COST1：攻击",
+   "subs": "暴击>暴击伤害＞充能≈攻击>普攻伤害>（推荐效率135%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "普攻",
+  "expect": {
+   "whiteAtk": 900,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.82,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 1.59,
+   "critTotal": 0.699,
+   "cdmTotal": 3.09
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/坎特蕾拉/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "斑驳幻梦伤害",
+   "skillType": "共鸣技能",
+   "mult": 196.23,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 9188.802,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 196.23,
+       "dmg": 9188.802,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 13783.203,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 294.345,
+       "dmg": 13783.203,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 13783.203,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 294.345,
+       "dmg": 13783.203,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 13783.203,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 294.345,
+       "dmg": 13783.203,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 13783.203,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 294.345,
+       "dmg": 13783.203,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 13783.203,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 294.345,
+       "dmg": 13783.203,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 13783.203,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 294.345,
+       "dmg": 13783.203,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=13783.203（共 2 档）"
+  },
+  {
+   "id": "case/坎特蕾拉/a31",
+   "kind": "skill",
+   "skill": "a31",
+   "skillName": "感知汲取伤害",
+   "skillType": "普攻",
+   "mult": 1335.98,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 73134.356,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1335.98,
+       "dmg": 73134.356,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 109701.534,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2003.97,
+       "dmg": 109701.534,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 109701.534,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2003.97,
+       "dmg": 109701.534,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 109701.534,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2003.97,
+       "dmg": 109701.534,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 109701.534,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2003.97,
+       "dmg": 109701.534,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 109701.534,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2003.97,
+       "dmg": 109701.534,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 109701.534,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2003.97,
+       "dmg": 109701.534,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=109701.534（共 2 档）"
+  },
+  {
+   "id": "case/坎特蕾拉/a41",
+   "kind": "skill",
+   "skill": "a41",
+   "skillName": "陷溺伤害",
+   "skillType": "普攻",
+   "mult": 376,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 20583.031,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 376,
+       "dmg": 20583.031,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 20583.031,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 376,
+       "dmg": 20583.031,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 20583.031,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 376,
+       "dmg": 20583.031,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 96740.246,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1767.2,
+       "dmg": 96740.246,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 96740.246,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1767.2,
+       "dmg": 96740.246,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 96740.246,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1767.2,
+       "dmg": 96740.246,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 115649.92,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1767.2,
+       "dmg": 115649.92,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=96740.246 / c6=115649.920（共 3 档）"
+  },
+  {
+   "id": "case/坎特蕾拉/a51",
+   "kind": "skill",
+   "skill": "a51",
+   "skillName": "弥漫伤害",
+   "skillType": "普攻",
+   "mult": 305.34,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 16714.954,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 305.34,
+       "dmg": 16714.954,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 16714.954）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/坎特蕾拉/变01",
+   "kind": "skill",
+   "skill": "变01",
+   "skillName": "点水伤害",
+   "skillType": "变奏",
+   "mult": 169,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 7584.494,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 169,
+       "dmg": 7584.494,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 7584.494）——按口径只存 1 条断言"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/坎特蕾拉/a41/vs-e11-c5",
+   "kind": "source",
+   "target": "坎特蕾拉",
+   "targetSkill": "a41",
+   "panels": [
+    {
+     "chr": "坎特蕾拉",
+     "spec": {
+      "key": "坎特蕾拉",
+      "set": "yyynzw",
+      "setName": "幽夜隐匿之帷",
+      "setAlt": [
+       "输出声骸",
+       "辅助声骸",
+       "高天共奏之曲",
+       "轻云出月",
+       "隐世回光"
+      ],
+      "weaponName": "海的呢喃",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 900,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.59
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 输出声骸 / 辅助声骸 / 高天共奏之曲 / 轻云出月 / 隐世回光",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "坎特蕾拉": 5
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "坎特蕾拉",
+     "skill": "e11"
+    },
+    {
+     "t": 1,
+     "chr": "坎特蕾拉",
+     "skill": "a41"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "坎特蕾拉",
+     "skill": "a41"
+    }
+   ],
+   "expect": {
+    "targetDmg": 96740.246,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 1767.2,
+      "dmg": 96740.246,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 96740.246,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1,
+     1.3
+    ]
+   },
+   "note": "C5「共鸣解放弥漫的织梦水母的最大召唤数增加 5」目前没有落点（见 47 号报告 §7-Q3）——本卡把现状钉住，改口径时它会变。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/坎特蕾拉/a31/noChain",
+   "kind": "source",
+   "target": "坎特蕾拉",
+   "targetSkill": "a31",
+   "panels": [
+    {
+     "chr": "坎特蕾拉",
+     "spec": {
+      "key": "坎特蕾拉",
+      "set": "yyynzw",
+      "setName": "幽夜隐匿之帷",
+      "setAlt": [
+       "输出声骸",
+       "辅助声骸",
+       "高天共奏之曲",
+       "轻云出月",
+       "隐世回光"
+      ],
+      "weaponName": "海的呢喃",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 900,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.59
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 输出声骸 / 辅助声骸 / 高天共奏之曲 / 轻云出月 / 隐世回光",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "坎特蕾拉": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "坎特蕾拉",
+     "skill": "a01"
+    },
+    {
+     "t": 1,
+     "chr": "坎特蕾拉",
+     "skill": "a31"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "坎特蕾拉",
+     "skill": "a31"
+    }
+   ],
+   "expect": {
+    "targetDmg": 73134.356,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 1335.98,
+      "dmg": 73134.356,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 73134.356,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组：0 链普攻前置 → 共鸣回路 a31 一位不变",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/坎特蕾拉/e11/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 2.22,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "2.22（基础 1.5 + 武器副词条 0.72）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 915.223782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.061,
+     "defF": 0.488432
+    },
+    "dmg": 1006.74616
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/坎特蕾拉/e11/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 2.22,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "2.22（基础 1.5 + 武器副词条 0.72）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 915.223782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.061,
+     "defF": 0.488432
+    },
+    "dmg": 1006.74616
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/坎特蕾拉/e11/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 2.22,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "2.22（基础 1.5 + 武器副词条 0.72）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009425071,
+    "formula": "critExp(2.22+0.2)/critExp(2.22)",
+    "formulaValue": 1.009425071,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 915.223782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.061,
+     "defF": 0.488432
+    },
+    "dmg": 923.849831
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(2.22+0.2)/critExp(2.22)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/坎特蕾拉/e11/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e11",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 2.22,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "2.22（基础 1.5 + 武器副词条 0.72）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 915.223782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.061,
+     "defF": 0.488432
+    },
+    "dmg": 964.568007
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

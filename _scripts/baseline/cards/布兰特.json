@@ -1,0 +1,1626 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "布兰特",
+ "key": "布兰特",
+ "canonKey": "布兰特",
+ "elem": "热熔",
+ "role": "主C",
+ "generatedAt": "2026-11-16T12:42:48.834Z",
+ "engine": {
+  "git": "d89e137",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「C2 空中攻击↔暴击（onlySkills 只锁空1~空10 的口径）」「a11 火焰归亡曲」「专武不灭航路（共鸣效率副词条，v378 才挂上）」",
+ "panel": {
+  "spec": {
+   "key": "布兰特",
+   "set": "wjltzy",
+   "setName": "无惧浪涛之勇",
+   "setAlt": [],
+   "weaponName": "不灭航路",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★共鸣效率",
+    "3★共鸣效率",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "共鸣效率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "共鸣效率",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1345395094353739776",
+   "update": "2025-12-17",
+   "set": "无惧浪涛之勇"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双共鸣效率 \\ 共鸣效率+热熔伤害加成",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害> 共鸣效率＞普攻伤害＞攻击（推荐效率250%-280%）"
+  },
+  "mainsChoice": null,
+  "skillType": "普攻",
+  "expect": {
+   "whiteAtk": 787,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.12,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 0.87,
+   "critTotal": 0.699,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/布兰特/a11",
+   "kind": "skill",
+   "skill": "a11",
+   "skillName": "火焰归亡曲伤害",
+   "skillType": "普攻",
+   "mult": 1888.71,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 42579.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1888.71,
+       "dmg": 42579.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 42579.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1888.71,
+       "dmg": 42579.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 42579.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1888.71,
+       "dmg": 42579.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 60462.653,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2681.968,
+       "dmg": 60462.653,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 60462.653,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2681.968,
+       "dmg": 60462.653,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 67131.328,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2681.968,
+       "dmg": 67131.328,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 81314.003,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 3248.581,
+       "dmg": 81314.003,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=60462.653 / c5=67131.328 / c6=81314.003（共 4 档）"
+  },
+  {
+   "id": "case/布兰特/空10",
+   "kind": "skill",
+   "skill": "空10",
+   "skillName": "空中攻击第四段伤害",
+   "skillType": "普攻",
+   "mult": 253.85,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5722.829,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 5722.829,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5722.829,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 5722.829,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6561.004,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 6561.004,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6561.004,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 6561.004,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6561.004,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 6561.004,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 7284.644,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 7284.644,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 9470.037,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 330.005,
+       "dmg": 9470.037,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=6561.004 / c5=7284.644 / c6=9470.037（共 4 档）"
+  },
+  {
+   "id": "case/布兰特/z11",
+   "kind": "skill",
+   "skill": "z11",
+   "skillName": "重击·狂想即兴伤害",
+   "skillType": "重击",
+   "mult": 168.99,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 4700.539,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 4700.539,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 4700.539）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/布兰特/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 680.45,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 12633.07,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 680.45,
+       "dmg": 12633.07,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 12633.070）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/布兰特/e1",
+   "kind": "skill",
+   "skill": "e1",
+   "skillName": "技能伤害",
+   "skillType": "普攻",
+   "mult": 333.92,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 7527.938,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 7527.938,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 7527.938,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 7527.938,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 7527.938,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 7527.938,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 7527.938,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 7527.938,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 7527.938,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 7527.938,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8358.225,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 8358.225,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 8358.225,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 333.92,
+       "dmg": 8358.225,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=8358.225（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/布兰特/a11/vs-air-c2",
+   "kind": "source",
+   "target": "布兰特",
+   "targetSkill": "a11",
+   "panels": [
+    {
+     "chr": "布兰特",
+     "spec": {
+      "key": "布兰特",
+      "set": "wjltzy",
+      "setName": "无惧浪涛之勇",
+      "setAlt": [],
+      "weaponName": "不灭航路",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率",
+       "3★共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 787,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "布兰特": 2
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "布兰特",
+     "skill": "空1"
+    },
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "a11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "a11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 42579.333,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 1888.71,
+      "dmg": 42579.333,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 42579.333,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组（v378 登记）：C2 的 onlySkills 只有空1~空10，火焰归亡曲 a11 吃不到 —— 与原文「队伍中的角色…」是否一致待拍板",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/布兰特/空10/vs-air-c2",
+   "kind": "source",
+   "target": "布兰特",
+   "targetSkill": "空10",
+   "panels": [
+    {
+     "chr": "布兰特",
+     "spec": {
+      "key": "布兰特",
+      "set": "wjltzy",
+      "setName": "无惧浪涛之勇",
+      "setAlt": [],
+      "weaponName": "不灭航路",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率",
+       "3★共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 787,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "布兰特": 2
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "布兰特",
+     "skill": "空1"
+    },
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "空10"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "空10"
+    }
+   ],
+   "expect": {
+    "targetDmg": 6561.004,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 253.85,
+      "dmg": 6561.004,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 6561.004,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1,
+     1.4
+    ]
+   },
+   "note": "「吃」组：空中攻击命中 → C2 的暴击/爆伤窗口，空10 在 onlySkills 里",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/布兰特/r1/noChain",
+   "kind": "source",
+   "target": "布兰特",
+   "targetSkill": "r1",
+   "panels": [
+    {
+     "chr": "布兰特",
+     "spec": {
+      "key": "布兰特",
+      "set": "wjltzy",
+      "setName": "无惧浪涛之勇",
+      "setAlt": [],
+      "weaponName": "不灭航路",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率",
+       "3★共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 787,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "布兰特": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "布兰特",
+     "skill": "空1"
+    },
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "r1"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "r1"
+    }
+   ],
+   "expect": {
+    "targetDmg": 12633.07,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 680.45,
+      "dmg": 12633.07,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 12633.07,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组：0 链 r1 与空中攻击窗口无关",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/布兰特/r1/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 3065.960765,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3372.556841
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/布兰特/r1/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 3065.960765,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3372.556841
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/布兰特/r1/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009756098,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.009756098,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 3065.960765,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3095.872577
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/布兰特/r1/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 3065.960765,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 3231.261819
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

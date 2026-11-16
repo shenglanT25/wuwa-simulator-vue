@@ -54,6 +54,11 @@ window.DATA_BUFFS = [
   { id:"lok_yy_skdeep",chr:"lok",  skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, name:"洛可可延奏·普攻加深25%(14s)", who:"洛可可" , scope:"onfield"},
   { id:"lok_set_atk",  chr:"lok",  fromSet:"qingyun", skill:"延1", dur:15, zone:"atk",   value:0.225, name:"轻云出月5件套·延奏后主C攻击+22.5%(15s)", who:"洛可可" , scope:"onfield"},
   { id:"lok_c2_elem",  chr:"lok",  chain:2, skills:["z11", "z12", "z13"], dur:30, zone:"elem", elemType:"湮灭", value:0.40, team:true, name:"洛可可2链·全队湮灭伤害加成+40%(30s)", who:"洛可可"},
+  // ★ v378 B6：C1 全条**没有伤害数值**（回 100 点【想象力】/ 回 10 点协奏能量 / 免疫打断）——
+  //   只登记「免疫打断」，且只能用 utility+state（引擎在 onlySkills 过滤**之前**收 utility state，
+  //   写 onlySkills 完全无效，别加）。另两项没有任何通道：想象力未建模、BUFFS 无协奏能量乘区 → 登记未建模。
+  { id:"lok_c1_interrupt", chr:"lok", chain:1, skill:"e1", dur:999, zone:"utility", state:"interrupt", who:"洛可可",
+    name:"洛可可1链·共鸣技能后普攻幻想照进现实免疫打断(原文未给时长，常驻近似)" },
   // —— 今汐（衍射主C·共鸣技能）——
   { id:"jin_t_elem",  chr:"jin", skill:"任意", dur:999, zone:"elem", elemType:"衍射",  value:0.20, name:"今汐固有·沐光 衍射+20%(常驻)", who:"今汐" },
   { id:"jin_c1_skl",  chr:"jin", chain:1, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"skill", type:"共鸣技能", value:0.80, name:"今汐1链·惊蛰4层使惊龙破空伤害+80%", who:"今汐" },
@@ -318,9 +323,9 @@ window.DATA_BUFFS = [
   { id:"lok_c3_crit", chr:"lok", chain:3, skill:"变1", dur:15, zone:"crit", value:0.10, name:"洛可可3链·变奏后暴击+10%(15s)", who:"洛可可" },
   { id:"lok_c3_cdm",  chr:"lok", chain:3, skill:"变1", dur:15, zone:"cdm",  value:0.30, name:"洛可可3链·变奏后爆伤+30%(15s)", who:"洛可可" },
   { id:"lok_c4_mult", chr:"lok", chain:4, skill:"e1", onlySkills:["z11", "z12", "z13"], dur:12, zone:"mult", value:0.60, name:"洛可可4链·共鸣技能后普攻幻想照进现实倍率+60%(12s)", who:"洛可可" },
-  { id:"lok_c5_mult", chr:"lok", chain:5, skill:"s1", onlySkills:["r1"], dur:999, zone:"mult", value:0.20, name:"洛可可5链·共鸣解放即兴喜剧开场倍率+20%", who:"洛可可" },
-  { id:"lok_c5_z",    chr:"lok", chain:5, skill:"s1", onlySkills:["z01"], dur:999, zone:"mult", value:0.80, name:"洛可可5链·重击伤害倍率+80%", who:"洛可可" },
-  { id:"lok_c6_def",  chr:"lok", chain:6, skill:"r1", dur:12, zone:"def", value:0.60, name:"洛可可6链·解放开场12s内普攻无视60%防御", who:"洛可可" },
+  { id:"lok_c5_mult", chr:"lok", chain:5, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:0.20, name:"洛可可5链·共鸣解放即兴喜剧开场倍率+20%", who:"洛可可" },
+  { id:"lok_c5_z",    chr:"lok", chain:5, skill:"r1", onlySkills:["z01"], dur:999, zone:"mult", value:0.80, name:"洛可可5链·重击伤害倍率+80%", who:"洛可可" },
+  { id:"lok_c6_def",  chr:"lok", chain:6, skill:"r1", dur:12, zone:"def", value:0.60, onlySkills:["z11","z12","z13"], name:"洛可可6链·解放开场12s内普攻幻想照进现实无视60%防御", who:"洛可可" },
   { id:"zhe_c1_crit", chr:"zhe", chain:1, skill:"e01", dur:27, zone:"crit", value:0.10, name:"折枝1链·极意·神来之笔后暴击+10%(27s)", who:"折枝" },
   { id:"zhe_c3_atk",  chr:"zhe", chain:3, skill:"e01", dur:27, zone:"atk", value:0.45, name:"折枝3链·技能后攻击+15%×3层(27s)", who:"折枝" },
   // 折枝5链：解放持续期间每召唤3只墨鹤额外召唤1只协同攻击（造成墨鹤140%伤害，普攻伤害）

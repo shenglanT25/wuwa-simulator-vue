@@ -1,0 +1,1888 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "洛可可",
+ "key": "洛可可",
+ "canonKey": "lok",
+ "elem": "湮灭",
+ "role": "副C",
+ "generatedAt": "2026-11-16T12:42:48.772Z",
+ "engine": {
+  "git": "d89e137",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "testBaseline": {
+   "plan_jin": 1190900,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓「C4 共鸣技能后普攻 +60%」「C6 解放开场 12s 只锁普攻幻想照进现实的无视防御」「C1 非伤害型（utility）」",
+ "panel": {
+  "spec": {
+   "key": "洛可可",
+   "set": "qingyun",
+   "setName": "轻云出月",
+   "setAlt": [
+    "幽夜隐匿之帷"
+   ],
+   "weaponName": "悲喜剧",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★湮灭增伤",
+    "3★湮灭增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "湮灭增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "湮灭增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": "官方WIKI=轻云出月 ／ appfeng缓存=幽夜隐匿之帷（取 WIKI）",
+   "setAltNote": "引擎未建模混搭（2+2）：官方备选 幽夜隐匿之帷",
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1331351166612799488",
+   "update": "2025-12-17",
+   "set": "轻云出月"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311 / 44111",
+   "cost4": "COST4：暴击 / 暴击伤害",
+   "cost3": "COST3：双湮灭伤害加成 / 湮灭伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击>暴击伤害＞攻击>重击伤害>共鸣效率（推荐效率125%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "重击",
+  "expect": {
+   "whiteAtk": 963,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.438,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": true,
+   "set": "qingyun",
+   "weaponName": "(空 → 走 DEF_WN 默认专武)",
+   "sameSet": true,
+   "sameWeapon": false,
+   "samePanelNumbers": false,
+   "identical": false,
+   "handPanel": {
+    "whiteAtk": 963,
+    "atkPct": 0.502,
+    "fixAtk": 350,
+    "lifePct": 0,
+    "flatLife": 4560,
+    "defPct": 0,
+    "erPct": 0,
+    "elem": 0.72,
+    "skill": 0,
+    "crit": 0.67,
+    "cdm": 0.414
+   },
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": null,
+    "weapon": "(空) → 悲喜剧",
+    "numbers": "面板合计不同（主词条/副词条口径不同）"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case/洛可可/e1",
+   "kind": "skill",
+   "skill": "e1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣技能",
+   "mult": 491.76,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 20155.288,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 491.76,
+       "dmg": 20155.288,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 20155.288）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/洛可可/z11",
+   "kind": "skill",
+   "skill": "z11",
+   "skillName": "第一段伤害",
+   "skillType": "重击",
+   "mult": 322.08,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 19357.229,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 19357.229,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 19357.229,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 19357.229,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 22292.367,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 22292.367,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 22292.367,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 22292.367,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 22292.367,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 22292.367,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 22292.367,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 22292.367,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 22292.367,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 322.08,
+       "dmg": 22292.367,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=22292.367（共 2 档）"
+  },
+  {
+   "id": "case/洛可可/z13",
+   "kind": "skill",
+   "skill": "z13",
+   "skillName": "第三段伤害",
+   "skillType": "重击",
+   "mult": 357.86,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 21507.632,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 21507.632,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 21507.632,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 21507.632,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 24768.835,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 24768.835,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 24768.835,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 24768.835,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 24768.835,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 24768.835,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 24768.835,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 24768.835,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 24768.835,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 357.86,
+       "dmg": 24768.835,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=24768.835（共 2 档）"
+  },
+  {
+   "id": "case/洛可可/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "重击",
+   "mult": 835.02,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 44682.56,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.02,
+       "dmg": 44682.56,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 44682.56,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.02,
+       "dmg": 44682.56,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 44682.56,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.02,
+       "dmg": 44682.56,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 44682.56,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.02,
+       "dmg": 44682.56,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 44682.56,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.02,
+       "dmg": 44682.56,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 53619.072,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1002.024,
+       "dmg": 53619.072,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 53619.072,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1002.024,
+       "dmg": 53619.072,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=53619.072（共 2 档）"
+  },
+  {
+   "id": "case/洛可可/s1",
+   "kind": "skill",
+   "skill": "s1",
+   "skillName": "闪避反击伤害",
+   "skillType": "普攻",
+   "mult": 206.7,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 8099.787,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 206.7,
+       "dmg": 8099.787,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 8099.787）——按口径只存 1 条断言"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/洛可可/z13/afterE1-c4",
+   "kind": "source",
+   "target": "洛可可",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "洛可可",
+     "spec": {
+      "key": "洛可可",
+      "set": "qingyun",
+      "setName": "轻云出月",
+      "setAlt": [
+       "幽夜隐匿之帷"
+      ],
+      "weaponName": "悲喜剧",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 963,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": "官方WIKI=轻云出月 ／ appfeng缓存=幽夜隐匿之帷（取 WIKI）",
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 幽夜隐匿之帷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "洛可可": 4
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "洛可可",
+     "skill": "e1"
+    },
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 39630.136,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 572.576,
+      "dmg": 39630.136,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 24768.835,
+    "soloHits": 1,
+    "ratio": 1.6,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.2,
+     2.2
+    ]
+   },
+   "note": "「吃」组：e1（共鸣技能）→ C4 给普攻幻想照进现实 +60% 倍率（12 秒）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/洛可可/z13/noE1",
+   "kind": "source",
+   "target": "洛可可",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "洛可可",
+     "spec": {
+      "key": "洛可可",
+      "set": "qingyun",
+      "setName": "轻云出月",
+      "setAlt": [
+       "幽夜隐匿之帷"
+      ],
+      "weaponName": "悲喜剧",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 963,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": "官方WIKI=轻云出月 ／ appfeng缓存=幽夜隐匿之帷（取 WIKI）",
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 幽夜隐匿之帷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "洛可可": 4
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "洛可可",
+     "skill": "a1"
+    },
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 24768.835,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 357.86,
+      "dmg": 24768.835,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 24768.835,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组：前置换普攻 a1（不触发 C4）→ z13 必须一位不变",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/洛可可/z11/vs-r1-c6def",
+   "kind": "source",
+   "target": "洛可可",
+   "targetSkill": "z11",
+   "panels": [
+    {
+     "chr": "洛可可",
+     "spec": {
+      "key": "洛可可",
+      "set": "qingyun",
+      "setName": "轻云出月",
+      "setAlt": [
+       "幽夜隐匿之帷"
+      ],
+      "weaponName": "悲喜剧",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 963,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": "官方WIKI=轻云出月 ／ appfeng缓存=幽夜隐匿之帷（取 WIKI）",
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 幽夜隐匿之帷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "洛可可": 6
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "洛可可",
+     "skill": "r1"
+    },
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "z11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "z11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 35008.296,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 322.08,
+      "dmg": 35008.296,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 22292.367,
+    "soloHits": 1,
+    "ratio": 1.570416277,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1,
+     1.6
+    ]
+   },
+   "note": "C6：共鸣解放开场后 12 秒内「普攻幻想照进现实」无视 60% 防御（onlySkills 只锁 z11/z12/z13）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/洛可可/e1/vs-r1-c6def",
+   "kind": "source",
+   "target": "洛可可",
+   "targetSkill": "e1",
+   "panels": [
+    {
+     "chr": "洛可可",
+     "spec": {
+      "key": "洛可可",
+      "set": "qingyun",
+      "setName": "轻云出月",
+      "setAlt": [
+       "幽夜隐匿之帷"
+      ],
+      "weaponName": "悲喜剧",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 963,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": "官方WIKI=轻云出月 ／ appfeng缓存=幽夜隐匿之帷（取 WIKI）",
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 幽夜隐匿之帷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "洛可可": 6
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "洛可可",
+     "skill": "z01"
+    },
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "e1"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "洛可可",
+     "skill": "e1"
+    }
+   ],
+   "expect": {
+    "targetDmg": 20155.288,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 491.76,
+      "dmg": 20155.288,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 20155.288,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "「不吃」对照组（v378 D02 修的正是这条）：C6 的无视防御**只锁普攻幻想照进现实**，共鸣技能 e1 不许吃",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/洛可可/z13/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 1803.573002,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1983.930303
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/洛可可/z13/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 1803.573002,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1983.930303
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/洛可可/z13/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.05111208,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.05111208,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 1803.573002,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1895.75737
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/洛可可/z13/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z13",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 1803.573002,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1900.812511
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

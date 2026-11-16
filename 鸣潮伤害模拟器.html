@@ -2570,7 +2570,7 @@
     // 角色的默认专武（只存名字，数据从 WEAPON_DB 取；不再手写数据）
     const WEAPONS = (function () {
       const DEF_WN = {
-        zan: "焰光裁定", fei: "和光回唱", chun: "裁春", lok: "万物持存的注释", qing: "云琅",
+        zan: "焰光裁定", fei: "和光回唱", chun: "裁春", lok: "悲喜剧", qing: "云琅",
         da: "赝作的矮星", mo: "宙算仪轨", jin: "时和岁稔", shou: "星序协响",
         // v367（用户拍板）：折枝「掣傀之手」是 1.0 的音感仪，不是她的专武 ——
         //   appfeng 1105.json official.weapon[0] = 琼枝冰绡（音感仪 5★），按官方首位改正。
@@ -2590,7 +2590,14 @@
         //   露帕 1207 → 焰痕（长刃 5★）；弗洛洛 1608 → 幽冥的忘忧章（音感仪 5★）；卜灵 1307 → 漪澜浮录（音感仪 5★）
         //   ★ 同批把 data\角色-面板.js 的武器类型改正：夏空 迅刀→佩枪、露帕 臂铠→长刃（官方 weaponType）
         "夏空": "林间的咏叹调", "卡提希娅": "不屈命定之冠", "露帕": "焰痕",
-        "弗洛洛": "幽冥的忘忧章", "卜灵": "漪澜浮录"
+        "弗洛洛": "幽冥的忘忧章", "卜灵": "漪澜浮录",
+        // v378 B6：2.0~2.2 段四人的专武 —— 按 appfeng official.weapon[0]（官方首发位）登记。
+        //   洛可可 1606：此前挂「万物持存的注释」（= 护盾流武器，她没有护盾来源；数据侧「悲喜剧」本来就对）
+        //     → 官方首位 **悲喜剧**（臂铠 5★）；白值 375+500 → 375+588 = 963
+        //   珂莱塔 1107 → **死与舞**（佩枪 5★，暴伤 72%）／布兰特 1206 → **不灭航路**（迅刀 5★，共鸣效率 77.04%）
+        //   坎特蕾拉 1607 → **海的呢喃**（音感仪 5★，暴伤 72%）
+        //   实测：三条挂上后两条基线一位没动（都不在预设两队里，见 47 号报告 §5.4）。
+        "珂莱塔": "死与舞", "布兰特": "不灭航路", "坎特蕾拉": "海的呢喃"
       };
       const o = {};
       const pick = (nm) => {
@@ -3266,6 +3273,8 @@
       // ★ v375 B5：卡提希娅**不需要**声明（风蚀来源是「技能命中附加 N 层」= 技能级静态字段 applyEffect/applyStacks
       //   + applyChainMin 链数门；C6 的形态门是 onlySkills、满层再附加走 zone:"effectSettle"）→ 她保持 legacy 缺省
       "弗洛洛": false,   // v375 B5：余响（上限24/每层谱曲终末倍率/八重奏爆伤/溢出）→ DATA_STATES.弗洛洛（她无引擎分支）
+      "赞妮": false,   // v378 B6：zf（焰光/烈阳余烬/灼焰）+ ZANFEI_PASSIVE（3/6 链焰光加成、斩棘）→ DATA_STATES.赞妮
+      "菲比": false,   // v378 B6：feiState（祈愿/福音/赦罪·告解 + 1/3 链倍率 + 光噪附加）→ DATA_STATES.菲比
     }, FEATURES.legacyRoleBranches || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
@@ -3312,7 +3321,9 @@
             //   stype  : 技能伤害类型（sd.type，如 "声骸" / "重击"）
             //   cast   : 施放类型数组（sd.castTypes||[]，如 ["共鸣技能","声骸"]）
             //   code   : 技能 code（与 when.skill 同源，便于声明里做等价比较）
-            + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'';"
+            + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'',"
+            // v378 B6：spend = 轴行「消耗」列（null = 没填）；effName/effStacks = 附加即结算的效应名与层数
+            + "spend=env.spend,effName=env.effName||'',effStacks=env.effStacks||0;"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3339,7 +3350,11 @@
         //   mode   = 当前角色的【共鸣模态】（modeOfChr；没有模态的角色是默认值）
         //   resCol = 轴行「资源」列的值（Engine.Damage.hit 的 resLayers 同源）
         // v374 B4：再新增 4 个（auto/stype/cast/code）—— 见 _fn 上面那段注释
-        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "" };
+        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "",
+          // ★ v378 B6：两个通用变量
+          //   spend    = 轴行「消耗」列（没填 = null，表达式里用 `spend != null` 判「玩家手填了」）
+          //   effName / effStacks = 本次「附加即结算」的效应名与结算层数（on:"effectAdd" 规则里读）
+          spend: null, effName: "", effStacks: 0 };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3437,14 +3452,20 @@
         }
         return map;
       }
-      function _max(st, rid) {
+      // ★ v378 B6：`res.<id>.max` 允许写**表达式**（读 res.* / t / chain）
+      //   用例：赞妮【焰光】上限随【灼焰形态】变化（100 / 150）——上限本身是状态量，不是常量。
+      //   兼容：数字照旧；只有字符串才求值（既有声明全是数字，行为不变）。
+      function _max(st, rid, env) {
         const r = (st.def.res || {})[rid];
-        return (r && !r.flag && r.max) ? r.max : Infinity;
+        if (!r || r.flag || r.max == null) return Infinity;
+        if (typeof r.max === "number") return r.max;
+        const v = Number(_num(r.max, env || _env(st.res, null, 0, { chain: st.chain })));
+        return isFinite(v) ? v : Infinity;
       }
-      function _set(st, rid, v) {
+      function _set(st, rid, v, env) {
         const r = (st.def.res || {})[rid];
         const isFlag = !!(r && r.flag);
-        st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid), Number(v) || 0);
+        st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid, env), Number(v) || 0);
       }
       function _match(rule, st, sd, ev2) {
         if (rule.chainMin && st.chain < rule.chainMin) return false;
@@ -3468,16 +3489,16 @@
             const cur = Number(st.res[rid]) || 0;
             const spec = rule.take[rid];
             const amt = (spec === "all") ? cur : (Number(_num(spec, env)) || 0);
-            _set(st, rid, cur - amt);
+            _set(st, rid, cur - amt, env);
             removed = amt;
           }
           env.removed = removed;
         }
-        if (rule.gain) for (const rid in rule.gain) _set(st, rid, (Number(st.res[rid]) || 0) + (Number(_num(rule.gain[rid], env)) || 0));
-        if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env));
+        if (rule.gain) for (const rid in rule.gain) _set(st, rid, (Number(st.res[rid]) || 0) + (Number(_num(rule.gain[rid], env)) || 0), env);
+        if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env), env);
         if (Array.isArray(rule.clear)) for (const rid of rule.clear) {
           const r = (st.def.res || {})[rid];
-          _set(st, rid, r && r.flag ? false : 0);
+          _set(st, rid, r && r.flag ? false : 0, env);
         }
         if (rule.target && targetState) {
           const name = rule.target.name;
@@ -3520,7 +3541,10 @@
         // token 上额外带三个「本次命中」的结论（B3 · v365）：
         //   blocked/blockWhy —— 本条命中被判为不可施放（旧代码 mo 的「未满挡下」），引擎据此把伤害置 0
         //   field            —— 跨系统窗口（如偏谐值槽的累积效率窗口），引擎按 key 写回对应系统
-        const token = { cn: cn, st: st, snap: snap, t: t, blocked: false, blockWhy: "", field: null };
+        const token = { cn: cn, st: st, snap: snap, t: t, blocked: false, blockWhy: "", field: null,
+          // ★ v378 B6：命中内 beforeHit 阶段要读的两个值（轴行「消耗」列 / 生效 buff 表等 hooks 原样带给它）
+          spend: (ev2.spend === undefined || ev2.spend === null || ev2.spend === "") ? null : Number(ev2.spend),
+          hooks: hooks || null, bhDone: false };
         const rules = st.def.rules || [];
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
@@ -3595,6 +3619,25 @@
           _steps(st, rule, env, t, null);
         }
       }
+      // ★ v378 B6：资源初值取「轴行某一列」—— 写法 `DATA_STATES[x].initFromAxis = { <资源>: "<轴行字段>" }`
+      //   （菲比的【祈愿】/【福音】允许在轴行手填 qy/fy；不填就用声明的 init，与旧代码 `_fr.qy == null ? 100` 一致）
+      function seedAxis(map, axis) {
+        for (const st of map.values()) {
+          const spec = st.def.initFromAxis;
+          if (!spec) continue;
+          const row = (axis || []).filter(function (r) { return chrCN(r.chr) === st.cn; })[0] || {};
+          for (const rid in spec) {
+            const def = (st.def.res || {})[rid] || {};
+            const raw = row[spec[rid]];
+            if (raw === undefined || raw === null || raw === "") {
+              st.res[rid] = def.flag ? !!def.init : (Number(def.init) || 0);
+              continue;
+            }
+            const cap = (typeof def.max === "number") ? def.max : Infinity;
+            st.res[rid] = Math.max(0, Math.min(cap, Number(raw) || 0));
+          }
+        }
+      }
       // 命中的「条件乘区」：DATA_STATES 的 before 规则 + DATA_MODS 的 add
       function hitAdds(token, chr, sd, targetState, resLayers) {
         const out = {};
@@ -3620,6 +3663,64 @@
             const cut = spec.indexOf(":");
             const z = spec.slice(0, cut);
             out[z] = (out[z] || 0) + Number(_num(spec.slice(cut + 1), env)) * (Number(token.snap[rid]) || 0);
+          }
+        }
+        // ★ v378 B6：phase:"beforeHit" —— 「命中内、附加效应之后、读**实时**资源」，并且允许结算资源
+        //   （take/gain/set 与 add/use 在同一条规则里按 add → take → gain → set 执行）。
+        //   为什么需要这一档：旧内联代码里有些结算发生在 `TL.applyEffects` **之后**（同一击刚附加的效应
+        //   会改善本次结算读到的资源），而 `before` 用的是命中前快照（token.snap）读不到。
+        //   第一个用户：赞妮重斩·终夜「命中时至多消耗 40 点【焰光】，每消耗 1 点使本次倍率额外增加」——
+        //   消耗量与加成必须在「光噪附加即结算（+焰光）」之后才算。**只在本事件跑一次**（追加/协同命中复用 token）。
+        if (!token.bhDone) {
+          token.bhDone = true;
+          const envB = _env(st.res, targetState, token.t, {
+            chain: st.chain, spend: token.spend, resCol: resLayers || 0,
+          });
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "hit" || rule.phase !== "beforeHit") continue;
+            if (!_match(rule, st, sd)) continue;
+            if (rule.if && !_num(rule.if, envB)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            if (rule.icd) {
+              const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, envB)) || 0);
+              const last = (st.last["bh" + i] == null) ? -1e9 : st.last["bh" + i];
+              if ((token.t - last) < _icd) continue;
+              st.last["bh" + i] = token.t;
+            }
+            if (rule.add) for (const z in rule.add) out[z] = (out[z] || 0) + Number(_num(rule.add[z], envB));
+            if (rule.use) for (const rid in rule.use) {
+              const spec = String(rule.use[rid]);
+              const cut = spec.indexOf(":");
+              const z = spec.slice(0, cut);
+              out[z] = (out[z] || 0) + Number(_num(spec.slice(cut + 1), envB)) * (Number(st.res[rid]) || 0);
+            }
+            // buff 声明：只进诊断账本（见 runSimulation 里 nowActive 那一行的说明）
+            if (rule.buff && token.nowActive) {
+              for (const bf of rule.buff) {
+                if (bf.if && !_num(bf.if, envB)) continue;
+                const o = {
+                  id: bf.id,
+                  name: bf.name ? _tpl(bf.name, envB) : bf.id,
+                  zone: bf.zone,
+                  value: Number(_num(bf.value == null ? 0 : bf.value, envB)),
+                  start: token.t, end: token.t + (bf.dur == null ? 0 : bf.dur),
+                  who: bf.who || st.cn, ledgerOnly: true,
+                };
+                if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
+                if (bf.elemType) o.elemType = bf.elemType;
+                if (bf.type) o.type = bf.type;
+                token.nowActive.push(o);
+                // appliedBuffIds 已经在 hitAdds 之前跑完了 → 手工补进去（否则 TL.record 会把它滤掉）
+                if (token.appliedIds && token.appliedIds.indexOf(o.id) < 0) token.appliedIds.push(o.id);
+              }
+            }
+            _steps(st, rule, envB, token.t, targetState, token.hooks);
           }
         }
         for (const m of st.mods) {
@@ -3785,7 +3886,8 @@
           for (const ref of (S[cn].chainRefs || [])) {
             const b = B.filter(function (x) { return x.id === ref.buff; })[0];
             if (!b) { bad.push(cn + " C" + ref.chain + " → 缺条目 " + ref.buff); continue; }
-            if (b.chr !== cn) bad.push(ref.buff + " chr=" + b.chr + "（应 " + cn + "）");
+            // v378 B6：chr 比较走 chrSame（BUFFS 里赞妮/菲比 等 10 个角色用拼音键 zan/fei，声明用中文名）
+            if (!chrSame(b.chr, cn)) bad.push(ref.buff + " chr=" + b.chr + "（应 " + cn + "）");
             if (Number(b.chain) !== Number(ref.chain)) bad.push(ref.buff + " chain=" + b.chain + "（应 " + ref.chain + "）");
             if (ref.zone && b.zone !== ref.zone) bad.push(ref.buff + " zone=" + b.zone + "（应 " + ref.zone + "）");
             if (ref.value != null && Math.abs(Number(b.value) - Number(ref.value)) > 1e-12) bad.push(ref.buff + " value=" + b.value + "（应 " + ref.value + "）");
@@ -3794,9 +3896,69 @@
         }
         return bad;
       }
+      // ★ v378 B6：声明式「附加效应」—— 旧内联里有些角色在 `TL.applyEffects` 里往目标身上加效应
+      //   （菲比：共鸣技能集中压制 z11 / 共鸣技能 e11 各叠 1 层【光噪效应】，告解态的 z21 叠 5 层）。
+      //   写法：`{ on:"effects", when:{skill:"z11"}, say:{effect:"光噪效应", stacks:1} }`
+      //   返回值 [(效应名, 层数), ...]，由 TL.applyEffects 拼进它自己的 list（顺序与旧 list.push 一致 → 附加顺序不变）。
+      function effects(map, ev2, sd, t) {
+        const out = [];
+        const st = map.get(chrCN(ev2.chr));
+        if (!st) return out;
+        const rules = st.def.rules || [];
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i];
+          if (rule.on !== "effects") continue;
+          if (!_match(rule, st, sd, ev2)) continue;
+          const env = _env(st.res, null, t, { chain: st.chain, code: _codes(sd, ev2) });
+          if (rule.if && !_num(rule.if, env)) continue;
+          if (!rule.say) continue;
+          out.push([String(_tpl(rule.say.effect, env)), Number(_num(rule.say.stacks == null ? 1 : rule.say.stacks, env)) || 0]);
+        }
+        return out;
+      }
+      // ★ v378 B6：声明式「附加即结算」—— 谁声明了 `effectConvert`（效应层数转资源），谁的 `on:"effectAdd"`
+      //   规则就在「任何角色把该效应附加到目标之后」跑一次。伤害与清层仍在引擎里（那是效应系统的口径），
+      //   这里只做资源账（赞妮：转化层数 → 【烈阳余烬】层数、【焰光】+5/层）。
+      function convertOf(map, effName) {
+        for (const st of map.values()) {
+          const list = st.def.effectConvert || [];
+          for (let i = 0; i < list.length; i++) if (list[i].effect === effName) return list[i];
+        }
+        return null;
+      }
+      function effectAdd(map, t, effName, stacks, targetState, hooks) {
+        for (const st of map.values()) {
+          const list = st.def.effectConvert || [];
+          if (!list.some(function (c) { return c.effect === effName; })) continue;
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "effectAdd") continue;
+            if (rule.when && rule.when.effect && rule.when.effect !== effName) continue;
+            const env = _env(st.res, targetState, t, { chain: st.chain, effName: effName, effStacks: stacks });
+            if (rule.if && !_num(rule.if, env)) continue;
+            _steps(st, rule, env, t, targetState, hooks || null);
+          }
+        }
+      }
+      // ★ v378 B6：声明式「资源快照进账本」—— 旧代码每条命中都写 `hits[].zf`（诊断面板/曲线/测试都读它）。
+      //   写法：`DATA_STATES[x].logView = { key:"zf", fields:{ yan:"res.yan", ... } }`
+      //   队伍里第一个声明了 logView 的角色生效（= 旧代码「有 zf 就写」的语义），返回 {key, value}。
+      function logView(map, targetState, t, code, resCol) {
+        for (const st of map.values()) {
+          const lv = st.def.logView;
+          if (!lv || !lv.key) continue;
+          const env = _env(st.res, targetState, t, { chain: st.chain, code: code || "", resCol: Number(resCol) || 0 });
+          const fields = {};
+          for (const k in (lv.fields || {})) fields[k] = _num(lv.fields[k], env);
+          return { key: lv.key, value: fields };
+        }
+        return null;
+      }
       return {
         initTeam: initTeam, pre: pre, preAny: preAny, post: post, harm: harm, manual: manual, postAny: postAny,
         hitAdds: hitAdds, modSets: modSets, audit: audit,
+        effects: effects, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
       };
     })();
@@ -3980,6 +4142,8 @@
       //   opts.mech 只在「该角色 legacy 已关 + 有声明」时由 Mech.pre 返回非 null，
       //   所以这里不再看清宵的开关——否则把清宵改回 true 会顺带关掉所有其他角色的声明。
       if (opts && opts.mech && window.Mech) {
+        // v378 B6：把「已生效 buff id 清单」交给声明 —— beforeHit 阶段补写的账本条目要能一起记进去
+        opts.mech.appliedIds = appliedBuffIds;
         const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
         for (const _mz in _ma) {
           const _mv = _ma[_mz];
@@ -4480,7 +4644,7 @@
     };
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
     //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
-    TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, zf) {
+    TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, zf, mechMap) {
       var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
       // effectMode：技能自带效应只在指定【共鸣模态】下才附加（心的电磁效应只在电磁模态；原文见 1311.json 共鸣回路）
@@ -4509,9 +4673,17 @@
       var ce = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
       for (var i = 0; i < ce.length; i++) list.push([ce[i], 1]);
       // 菲比：只有明确写了的技能才叠光噪（a12/a13/a14 等普攻不叠）
-      if (chrCN(ev.chr) === "菲比") {
+      //   ★ v378 B6：整段是旧内联分支，FEATURES.legacyRoleBranches["菲比"]=false 时由
+      //     DATA_STATES.菲比 的 `on:"effects"` 声明接管（下面那段 `_declEff`）。位置故意对齐：
+      //     旧代码就是在 ce 之后 list.push，声明版也拼在同一位置 → 附加顺序不变。
+      if (legacyOn("菲比") && chrCN(ev.chr) === "菲比") {
         if (["z11","e11"].indexOf(String(ev.skill)) >= 0) list.push(["光噪效应", 1]);
         if (String(ev.skill) === "z21" && ev._feiMode === "告解") list.push(["光噪效应", 5]);
+      }
+      // ★ v378 B6：声明式附加效应（通用，不认角色名）—— `on:"effects"` + `say:{effect, stacks}`
+      if (mechMap && window.Mech && Mech.effects) {
+        var _declEff = Mech.effects(mechMap, ev, sd, ev.t || 0) || [];
+        for (var _de = 0; _de < _declEff.length; _de++) list.push([_declEff[_de][0], _declEff[_de][1]]);
       }
       for (var k = 0; k < list.length; k++) {
         var eff = list[k][0], n = list[k][1];
@@ -4537,15 +4709,24 @@
           });
         }
         // ★ 赞妮·共鸣回路：赞妮在编队时，队友对目标附加【光噪效应】→ **立刻结算全部层数伤害**并转化为同层数【烈阳余烬】
-        //   只对光噪生效，且只在赞妮在场时（zf 非空）；其它异常效应（风蚀/聚爆/电磁/霜渐/虚湮）完全不受影响。
-        if (zf && eff === "光噪效应" && targetState[eff] && targetState[eff].stacks > 0) {
+        //   只对光噪生效，且只在队伍里有「把它转成资源」的角色时；其它异常效应（风蚀/聚爆/电磁/霜渐/虚湮）完全不受影响。
+        //   ★ v378 B6：卡口从「zf 非空」改成「本效应有没有声明式转换器」——
+        //     旧内联（zf 非空）与 data\机制-状态.js 的 `effectConvert` 二选一，不会双算。
+        //     伤害与清层仍在这里算（效应系统口径），转化出来的资源账由 Mech.effectAdd 跑 on:"effectAdd" 规则。
+        var _convSpec = null;
+        if (eff === "光噪效应") {
+          if (zf) _convSpec = { cn: ZANFEI_PASSIVE.key, legacy: true };
+          else if (mechMap && window.Mech && Mech.convertOf) _convSpec = Mech.convertOf(mechMap, eff);
+        }
+        if (_convSpec && targetState[eff] && targetState[eff].stacks > 0) {
           var st = targetState[eff].stacks;
           var lvC = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
           var boostC = effBoostOf(nowActive, eff);
           var dC = effectHitDamage(eff, st, lvC, null, null, boostC, 0);
           dmgSum += dC;
           details.push({ t: ev.t || 0, name: eff, stacks: st, ticks: 1, dmg: dC, boost: boostC, convert: true });
-          zanfeiConvert(zf, st, ev.t || 0);
+          if (zf) zanfeiConvert(zf, st, ev.t || 0);
+          else Mech.effectAdd(mechMap, ev.t || 0, eff, st, targetState, null);
           targetState[eff].stacks = 0;
           targetState[eff].until = ev.t || 0;
           targetState[eff].nextTick = null;      // 清零后重新挂上时再起跳字计时，避免残留 tick
@@ -4824,12 +5005,15 @@
       let effTotal = 0;                                 // 效应自身伤害累计
       const effDetail = [];                             // 效应伤害明细
       // 赞妮在队才开【焰光】追踪（不在队就不产生任何影响）；chain 决定 3/6 链的动态加成
+      //   ★ v378 B6：FEATURES.legacyRoleBranches["赞妮"] === false 时 zf 不再创建 ——
+      //     焰光/烈阳余烬/灼焰/斩棘/3&6 链全部由 data\机制-状态.js 的 DATA_STATES.赞妮 驱动（_mech 里）。
+      const _legacyZan = legacyOn(ZANFEI_PASSIVE.key);
       const zanKey = [...axisChrs].find(function (c) { return chrCN(c) === ZANFEI_PASSIVE.key; });
       let _zanCfg = zanKey ? (ECHO_CONFIG[zanKey] || null) : null;
       if (!_zanCfg && zanKey) {
         for (const _k in ECHO_CONFIG) { if (chrSame(_k, zanKey)) { _zanCfg = ECHO_CONFIG[_k]; break; } }
       }
-      const zf = zanKey ? zanfeiInit(_zanCfg ? (_zanCfg.chain || 0) : 0) : null;
+      const zf = (zanKey && _legacyZan) ? zanfeiInit(_zanCfg ? (_zanCfg.chain || 0) : 0) : null;
       // 【同奏】：只在队伍里确实有人能持有/响应时才跑
       const duetRespChrs = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).duetResp; });
       const duetCanHold = [...axisChrs].some(function (c) { return !!DUET.gainOn[chrCN(c)] || !!DUET.gainCond[chrCN(c)]; });
@@ -4880,6 +5064,8 @@
       const QING_JE_TRIGGER = ["a01", "a02", "a03", "a04", "空1", "空2", "空3", "空4", "a11", "a12", "a13", "a14"];
       // 声明式角色状态（B0 · v362）：只为「有 DATA_STATES 声明 + legacy 已关」的角色建，其余为空 Map。
       const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();
+      // ★ v378 B6：声明式资源的「轴行初值」（菲比【祈愿】/【福音】可在轴行 qy/fy 手填）
+      if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);
       const luKey = [...axisChrs].find(function (c) { return chrCN(c) === "陆·赫斯"; });
       // ★ v365 B3：legacy 关时 luState 不再创建，终局之释义/黄金裁量/日髓能流改由 DATA_STATES.陆·赫斯 驱动
       const _legacyLu = legacyOn("陆·赫斯");
@@ -4902,7 +5088,10 @@
       };
       const feiKey = [...axisChrs].find(function (c) { return chrCN(c) === "菲比"; });
       const feiChain = feiKey ? ((ECHO_CONFIG[feiKey] || {}).chain || 0) : 0;
-      const feiState = feiKey ? { mode: null, qiyuan: 0, fuyin: 0 } : null;   // 祈愿/福音 + 赦罪/告解（z11 / e11 进入）
+      // ★ v378 B6：FEATURES.legacyRoleBranches["菲比"] === false 时 feiState 不再创建 ——
+      //   祈愿/福音/赦罪·告解/1·3 链动态倍率全部由 data\机制-状态.js 的 DATA_STATES.菲比 驱动。
+      const _legacyFei = legacyOn("菲比");
+      const feiState = (feiKey && _legacyFei) ? { mode: null, qiyuan: 0, fuyin: 0 } : null;   // 祈愿/福音 + 赦罪/告解（z11 / e11 进入）
       if (feiState) {
         const _fr = axis.filter(function (r) { return chrCN(r.chr) === "菲比"; })[0] || {};
         feiState.qiyuan = Math.max(0, Math.min(100, _fr.qy == null ? 100 : Number(_fr.qy)));
@@ -5322,6 +5511,10 @@
           _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
           });
+          // ★ v378 B6：把「本次命中生效表」交给声明 token —— `phase:"beforeHit"` 的 `buff` 声明会往里 push。
+          //   ⚠ 口径：这次 push 只进**诊断账本**（buffIds/buffs），不进乘区 —— Engine.Damage.hit 的 buff 循环
+          //   已经在 hitAdds 之前跑完了。数值必须另用 `add` / `use` 写（两者相加不会双算，见 26 号台账 §4.7）。
+          if (_hitOpts.mech) _hitOpts.mech.nowActive = nowActive;
           // 声明里 block:true 的规则 = 本条命中不可施放（旧代码「静质量能未满」那种），伤害置 0
           _mechBlocked = !!(_hitOpts.mech && _hitOpts.mech.blocked);
           // 声明里的 field:{harm:"t+25"} = 写跨系统窗口（偏谐值槽的累积效率窗口）
@@ -5600,10 +5793,12 @@
         }
         // zf 传进 applyEffects：赞妮在场时「光噪附加即结算」（只对光噪，其它异常效应不受影响）
         // 菲比：把当前赦罪/告解态传给效应层（z21 只有告解才加5层光噪）
-        if (feiState && chrCN(ev.chr) === "菲比") ev._feiMode = feiState.mode;
-        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, zf);   // P3d
+        //   ★ v378 B6：这句与下面那条 C1 都是旧内联分支，legacyRoleBranches["菲比"]=false 时由
+        //     DATA_STATES.菲比 的 `on:"effects"` / `phase:"after"` 声明接管（见 26 号台账 §4.7）。
+        if (legacyOn("菲比") && feiState && chrCN(ev.chr) === "菲比") ev._feiMode = feiState.mode;
+        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, zf, _mech);   // P3d
         // 菲比1链·告解：共鸣解放启明之誓愿把光噪附加至目标上限（10层）
-        if (feiState && feiChain >= 1 && feiState.mode === "告解" && String(ev.skill) === "r1" && !ev.skipEffects) {
+        if (legacyOn("菲比") && feiState && feiChain >= 1 && feiState.mode === "告解" && String(ev.skill) === "r1" && !ev.skipEffects) {
           targetState["光噪效应"] = { stacks: 10, until: (ev.t || 0) + 30 };
           appliedEffects.add("光噪效应");
         }
@@ -6256,6 +6451,11 @@
           }
         }
         if (zf) ledger.hits[ledger.hits.length - 1].zf = { yan: zf.yan, embers: zf.embers.length, conv: zf.conv, spent: zf.spent, res: _resUse };    // 偏谐值累积：每段命中 +gain × 累积效率（莫宁谐振场 +50%）；处决后 lockout 秒内不累积
+        // ★ v378 B6：声明版资源快照进账本（旧代码上面那一行；两边二选一，不会双写）
+        else if (_mech.size && window.Mech && Mech.logView) {
+          const _lv = Mech.logView(_mech, targetState, _tEv, (sd && (sd.code || sd.id)) || ev.skill, _resUse);
+          if (_lv) ledger.hits[ledger.hits.length - 1][_lv.key] = _lv.value;
+        }
         if (_hitOpts && _hitOpts.suoJinjie) ledger.hits[ledger.hits.length - 1].detail.suoPhase = "念劫";
         if (!_isHarm && _execOK && _tEv >= hg.lockUntil) {
           const _segs = (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1;
@@ -6475,7 +6675,11 @@
           return { mode: _mv.mode, jing: Math.round(_mv.jing), xiang: Math.round(_mv.xiang), z11: _mv.z11, z21: _mv.z21, blocked: _mv.blocked, wideUntil: _mv.wideUntil, interfere: !!targetState["干涉标记"] };
         })(),   // 莫宁资源终态
         dy: dyMode ? { mode: dyMode, targets: [...dyNext.keys()] } : null,   // 达妮娅延奏模态
-        zf,   // 赞妮焰光终态（null = 队伍里没有赞妮）
+        zf: zf ? zf : ((_mech.size && window.Mech && Mech.logView) ? (function () {
+          // ★ v378 B6：声明版焰光终态（旧代码返回 zf 对象；这里把 logView 的字段摊平，测试读 .yan/.conv/.spent 同上）
+          const _lv = Mech.logView(_mech, targetState, prevT, "", 0);
+          return _lv ? _lv.value : null;
+        })() : null),   // 赞妮焰光终态（null = 队伍里没有赞妮）
         duet: duet ? {
           fired: duet.fired, responded: duet.responded, stacks: duet.stacks, extraDmg: duet.extraDmg,
           hold: [...duet.hold.keys()], until: duet.until

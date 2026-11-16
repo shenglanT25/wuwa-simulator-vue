@@ -29,7 +29,7 @@ const ZONES = ["atk", "dmg", "elem", "skill", "hpPct", "defPct", "defMult", "dee
   "effectSettleOnce"];
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
-const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "after", "post"];
+const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "beforeHit", "after", "post"];
 const SENT_SKILL = new Set(["任意", "", "*", "q"]);
 // 属性枚举（elemType 的合法值；"ALL"/"全属性" = 不分属性，引擎按「不过滤」处理）
 const ELEM_VALUES = ["热熔", "气动", "导电", "冷凝", "衍射", "湮灭", "物理", "ALL", "全属性"];
@@ -71,6 +71,16 @@ const STATES = W.DATA_STATES || {};
 const MODS = W.DATA_MODS || [];
 
 const CHARS = new Set(CHAR_DB.map(c => c.k));
+// ★ v378 B6：角色键归一（拼音键 ↔ 中文名）—— BUFFS 的 chr 是拼音（zan/fei/…），DATA_STATES 的键是中文名。
+//   口径与引擎 canonKey 一致：数据源 = window.DATA_CHARS 的 {拼音键: {name: 中文名}}。
+const _PY2CN = {}, _CN2PY = {};
+for (const k in (W.DATA_CHARS || {})) {
+  const nm = W.DATA_CHARS[k] && W.DATA_CHARS[k].name;
+  if (!nm) continue;
+  _PY2CN[k] = nm;
+  if (!_CN2PY[nm]) _CN2PY[nm] = k;
+}
+const canonKey = x => (!x || x === "*") ? x : (_PY2CN[x] ? x : (_CN2PY[x] || x));
 const codeCache = {};
 const codesOf = chr => (codeCache[chr] = codeCache[chr] || ((SKILLS_DB[chr] || []).map(s => s.code)));
 const setIds = new Set(ECHOES.map(s => s.id));
@@ -147,16 +157,21 @@ for (const chr of Object.keys(STATES)) {
   const st = STATES[chr] || {};
   for (const [rid, r] of Object.entries(st.res || {})) {
     if (r.flag) continue;                                  // 标志位不需要 max
-    if (!isNum(r.max) || r.max <= 0) hard("S2", `DATA_STATES.${chr}.res.${rid} 缺 max 或 max<=0`);
+    // ★ v378 B6：max 允许写表达式（如赞妮【焰光】100/150 随灼焰形态变）——
+    //   字符串时只校验「不是空的」，数字时仍要求 > 0。
+    if (typeof r.max === "string") {
+      if (!r.max.trim()) hard("S2", `DATA_STATES.${chr}.res.${rid} max 表达式为空`);
+    } else if (!isNum(r.max) || r.max <= 0) hard("S2", `DATA_STATES.${chr}.res.${rid} 缺 max 或 max<=0`);
     if (r.chainMin !== undefined && !(r.chainMin >= 0 && r.chainMin <= 6)) hard("S2", `DATA_STATES.${chr}.res.${rid} chainMin 越界`);
   }
   // v362：chainRefs = 「链条目全落在静态 BUFFS 上」的角色（如炽霞）的契约，条目必须存在且岗位一致。
   //   改数据没同步声明 → 这里直接挂（与引擎侧 Mech.audit() / C179 同一套判据）。
+  //   ★ v378 B6：chr 比对走 canonKey（BUFFS 里 10 个角色用拼音键 zan/fei/…，声明用中文名）
   for (const ref of (st.chainRefs || [])) {
     const b = BUFFS.find(x => x.id === ref.buff);
     const tag = `DATA_STATES.${chr}.chainRefs(C${ref.chain} → ${ref.buff})`;
     if (!b) { hard("S2", `${tag} 指向不存在的条目`); continue; }
-    if (b.chr !== chr) hard("S2", `${tag} 条目的 chr=${b.chr}`);
+    if (canonKey(b.chr) !== canonKey(chr)) hard("S2", `${tag} 条目的 chr=${b.chr}`);
     if (Number(b.chain) !== Number(ref.chain)) hard("S2", `${tag} 条目 chain=${b.chain}`);
     if (ref.zone && b.zone !== ref.zone) hard("S2", `${tag} 条目 zone=${b.zone}（声明 ${ref.zone}）`);
     if (ref.value != null && Math.abs(Number(b.value) - Number(ref.value)) > 1e-12) hard("S2", `${tag} 条目 value=${b.value}（声明 ${ref.value}）`);
