@@ -6034,6 +6034,125 @@ export async function runAll() {
   } catch (e) { n241 = String(e.message); }
   add("C241", "卡提希娅C2一次性结算（新原语）", c241, n241);
 
+  // ======================= v377：赫卡忒 216.42% 声明化 + 荣光封顶写法 =======================
+  // C242 弗洛洛 C6【重世幻象·赫卡忒】216.42%（46 号报告 §2）
+  //   原文（1608.json mingzuo C6）：「施放亡与死的乐章、永不消逝的梦呓期间，将召唤赫卡忒施放 1 次重世幻象·赫卡忒，
+  //   造成弗洛洛攻击 216.42% 的湮灭伤害，命中目标时获得 8 层余响。本次伤害为声骸技能伤害。」
+  //   守 4 件事：① 触发点是 a21/e11（不再是 r1 近似）② 每次施放 1 次、无 CD ③ 追加条是「声骸技能·湮灭」216.42%
+  //   ④ 命中得 8 层余响（满 24 后转溢出）
+  let c242 = false, n242 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('弗洛洛');
+      function solo(cn, sk){
+        ECHO_CONFIG['弗洛洛'].chain = cn;
+        var r = runSimulation([{t:0,chr:'弗洛洛',skill:sk,res:0}]);
+        var ap = r.hits.filter(function(h){ return h.muHex; });
+        var m = (r.mech && r.mech['弗洛洛']) || {};
+        return { n: r.hits.length, ap: ap.length,
+                 mult: ap[0] ? ap[0].muHex.mult : null, ysLog: ap[0] ? ap[0].muHex.ys : null,
+                 allMult: r.hits.map(function(h){ return h.detail ? h.detail.mult : null; }),
+                 ys: m.ys, over: m.over };
+      }
+      var o = {};
+      o.c0 = solo(0,'a21'); o.c5 = solo(5,'a21'); o.c6 = solo(6,'a21');
+      o.e11 = solo(6,'e11');
+      o.r1  = solo(6,'r1');      // ★ 旧实现在这里追加，原文不是它 → 必须为 0
+      o.a11 = solo(6,'a11');
+      o.a33 = solo(6,'a33');
+      ECHO_CONFIG['弗洛洛'].chain = 6;
+      var twice = runSimulation([{t:0,chr:'弗洛洛',skill:'a21',res:0},{t:6,chr:'弗洛洛',skill:'a21',res:0}]);
+      var mm = (twice.mech && twice.mech['弗洛洛']) || {};
+      o.twice = { ap: twice.hits.filter(function(h){ return h.muHex; }).length, ys: mm.ys, over: mm.over };
+      // 追加条用的技能条 = a31（普攻・赫卡忒第一段：type=声骸 / elem=湮灭），只为拿「声骸技能」这个类型
+      var sd31 = (SKILLS['弗洛洛']||[]).filter(function(x){ return x.id==='a31'; })[0] || {};
+      var fb = (window.DATA_BUFFS||[]).filter(function(x){ return x.id==='ch__3_skilldeep_23'; })[0] || {};
+      function hit(sid, bs){ return Engine.Damage.hit('弗洛洛', sid, bs||[], 1000, null, 1, 0).dmgVal; }
+      o.sd31 = { type: sd31.type, elem: sd31.elem };
+      o.c3Ratio = +(hit('a31', [fb]) / hit('a31', [])).toFixed(6);     // C3 声骸技能加深 80% → ×1.8
+      o.c3Ratio11 = +(hit('a11', [fb]) / hit('a11', [])).toFixed(6);   // 对照：共鸣技能不吃
+      // 声明形态（守「数据里怎么写」，不是只在引擎里）
+      var st = DATA_STATES['弗洛洛'] || {};
+      o.rules = (st.rules||[]).filter(function(r){ return r.when && (r.when.skills||[]).indexOf('a21')>=0; })
+        .map(function(r){ return [r.when.skills.join('+'), r.chainMin||0,
+          r.append ? [r.append.skill, r.append.mult, r.append.times] : null, r.gain || null, r.if || '']; });
+      ECHO_CONFIG['弗洛洛'].chain = 0;
+      return JSON.stringify(o);
+    })()`));
+    const trigOk = o.c6.ap === 1 && o.e11.ap === 1;                  // 两条触发技能各 1 次
+    const notR1 = o.r1.ap === 0 && o.r1.n === 1;                     // 旧近似已撤：r1 不再追加
+    const otherNo = o.a11.ap === 0 && o.a33.ap === 0;                // 别的技能不追加
+    const chainOk = o.c0.ap === 0 && o.c5.ap === 0 && o.c6.ap === 1; // 6 链才有
+    const onceOk = o.c6.n === 2 && o.twice.ap === 2;                 // 每次施放 1 次；两次施放 2 次（无 CD）
+    const multOk = o.c6.mult === 216.42 && o.c6.ysLog === 8 && o.e11.mult === 216.42;
+    const ysOk = o.c6.ys === 18 && o.c5.ys === 10 && o.c0.ys === 10;  // 8 层余响：10 → 18
+    const overOk = o.twice.ys === 24 && o.twice.over === 2;           // 10 →(18)→ 24 + 溢出 2
+    const typeOk = o.sd31.type === '声骸' && o.sd31.elem === '湮灭'
+      && Math.abs(o.c3Ratio - 1.8) < 1e-6 && Math.abs(o.c3Ratio11 - 1) < 1e-6;
+    const defOk = o.rules.length === 3
+      && o.rules.every(r => r[0] === 'a21+e11' && r[1] === 6)
+      && o.rules.some(r => r[2] && r[2][0] === 'a31' && r[2][1] === 216.42 && r[2][2] === 1)
+      && o.rules.some(r => r[3] && r[3].ys) && o.rules.some(r => r[3] && r[3].over);
+    c242 = trigOk && notR1 && otherNo && chainOk && onceOk && multOk && ysOk && overOk && typeOk && defOk;
+    n242 = "触发 a21 " + o.c6.ap + " 次 / e11 " + o.e11.ap + " 次（r1 " + o.r1.ap + " 次 —— 旧近似已撤）"
+      + "｜链 0/5/6 = " + o.c0.ap + "/" + o.c5.ap + "/" + o.c6.ap
+      + "｜每次施放 1 次，两次施放 " + o.twice.ap + " 次（原文无 CD/每场上限）"
+      + "｜追加条 倍率 " + o.c6.mult + "%、声骸技能·" + o.sd31.elem + "（C3 加深 ×" + o.c3Ratio + "，共鸣技能对照 ×" + o.c3Ratio11 + "）"
+      + "｜余响 10 → " + o.c6.ys + "（+8），两次施放 " + o.twice.ys + " 层 + 溢出 " + o.twice.over;
+  } catch (e) { n242 = String(e.message); }
+  add("C242", "弗洛洛C6重世幻象·赫卡忒", c242, n242);
+
+  // C243 露帕【荣光】封顶写法 = 按百分比封顶（46 号报告 §3）
+  //   原文（1207.json 固有【胜利为我呼嚎】·共鸣解放·荣光）：「…队伍中的角色攻击时无视 3% 热熔抗性，并且队伍中
+  //   每有一名除露帕外的热熔属性角色，无视热熔抗性效果增加 3%，**上限为 9%**，当队伍中的热熔属性角色达到 3 名时，
+  //   无视热熔抗性的效果额外增加 6%。」
+  //   守 2 件事：① 3 人队的数字一位不变（1/2/3 名热熔 → 3%/6%/15%）② 写法是 `Math.min(0.09, …)` 而不是 `min(3, 人数)`
+  let c243 = false, n243 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露帕'); ensureChar('长离'); ensureChar('布兰特'); ensureChar('卡提希娅');
+      function team(names, chain){
+        ECHO_CONFIG['露帕'].chain = chain;
+        var ax = [{t:0,chr:'露帕',skill:'r01',res:0}];
+        names.forEach(function(n,i){ ax.push({t:1+i, chr:n, skill:'a01', res:0}); });
+        var r = runSimulation(ax);
+        var nm = [];
+        r.hits.forEach(function(h){ (h.buffs||[]).forEach(function(n){ if(/荣光·无视/.test(n) && nm.indexOf(n)<0) nm.push(n); }); });
+        var hot = ax.map(function(x){return x.chr;}).filter(function(v,i,a){return a.indexOf(v)===i;})
+          .filter(function(c){ return ((CHARS[c]||{}).elem==='热熔'); }).length;
+        return { hot: hot, name: nm[0] || '' };
+      }
+      var o = {};
+      o.hot1 = team(['卡提希娅'], 0);
+      o.hot2 = team(['长离'], 0);
+      o.hot3 = team(['长离','布兰特'], 0);
+      o.c3 = team(['长离','布兰特'], 3);         // 3 链：荣光换成「无视 15% 热熔抗」，不走本条
+      ECHO_CONFIG['露帕'].chain = 0;
+      // 两种写法的取值表（n = 除露帕外的热熔人数）
+      o.tbl = [];
+      for (var n = 0; n <= 5; n++) {
+        o.tbl.push([n, Math.round((0.03 + 0.03*Math.min(3,n))*1000)/1000, Math.round(Math.min(0.09, 0.03 + 0.03*n)*1000)/1000]);
+      }
+      return JSON.stringify(o);
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const hasNew = /const _rongRes = Math\.min\(0\.09, 0\.03 \+ 0\.03 \* _others\)/.test(html);
+    const hasOld = /const _rongRes = 0\.03 \+ 0\.03 \* Math\.min\(3, _others\)/.test(html);
+    const valOk = /无视3%热熔抗/.test(o.hot1.name) && /无视6%热熔抗/.test(o.hot2.name)
+      && /无视15%热熔抗/.test(o.hot3.name) && o.hot1.hot === 1 && o.hot2.hot === 2 && o.hot3.hot === 3;
+    const capSame = o.tbl[0][1] === o.tbl[0][2] && o.tbl[1][1] === o.tbl[1][2] && o.tbl[2][1] === o.tbl[2][2];   // n≤2（3 人队）两写法相同
+    const capNew  = o.tbl[3][2] === 0.09 && o.tbl[4][2] === 0.09 && o.tbl[5][2] === 0.09;                        // 新写法恒封 9%
+    const capOld  = o.tbl[3][1] === 0.12 && o.tbl[4][1] === 0.12 && o.tbl[5][1] === 0.12;                        // 旧写法按人数封顶 → n≥3 恒 12%（4 人队隐患）
+    const c3Fixed = !/荣光·无视/.test(o.c3.name);                                                                // 3 链换写法，本条不生效
+    c243 = hasNew && !hasOld && valOk && capSame && capNew && capOld && c3Fixed;
+    n243 = "3 人队实测：" + o.hot1.hot + " 名热熔 " + o.hot1.name.replace(/（.*/, '') + " / " + o.hot2.hot + " 名 "
+      + o.hot2.name.replace(/（.*/, '') + " / " + o.hot3.hot + " 名 " + o.hot3.name.replace(/（.*/, '')
+      + "（数字一位未变）｜写法 min(0.09, 0.03+0.03n) " + (hasNew ? "✓" : "✗") + "、旧 min(3,n) 残留 " + (hasOld ? "有" : "0")
+      + "｜n=0~5 新写法：" + o.tbl.map(t => t[2]).join("/") + "；旧写法：" + o.tbl.map(t => t[1]).join("/")
+      + "（n≤2 相同，n≥3 旧写法会超上限）｜3 链换「无视 15%」：" + (c3Fixed ? "本条不生效" : "仍生效（错）");
+  } catch (e) { n243 = String(e.message); }
+  add("C243", "露帕荣光封顶写法（数字不变）", c243, n243);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

@@ -5825,7 +5825,11 @@
         }
         if (lpState && lpState.chain < 3 && (ev.t || 0) <= lpState.rongUntil) {
           const _others = Math.max(0, lpState.fireN - 1);
-          const _rongRes = 0.03 + 0.03 * Math.min(3, _others) + (lpState.fireN >= 3 ? 0.06 : 0);
+          // ★ v377：封顶写在**百分比**上（原文「上限为 9%」），不是按人数封顶。
+          //   旧写法 `0.03 + 0.03 * Math.min(3, _others)` 在 3 人队里结果相同（最多 2 名除露帕外热熔 → 9%），
+          //   但语义是把「人数」封在 3 → 若将来出现 4 人队会算到 12%（超上限）。
+          //   现写法：3% + 每名除露帕外热熔角色 +3%，**合计封顶 9%**；那 +6% 是上限之外的额外项（原文「额外增加」）。
+          const _rongRes = Math.min(0.09, 0.03 + 0.03 * _others) + (lpState.fireN >= 3 ? 0.06 : 0);
           buffMap.set("lp_rong_res", {
             id: "lp_rong_res", name: "荣光·无视" + Math.round(_rongRes * 1000) / 10 + "%热熔抗（热熔角色" + lpState.fireN + "名）",
             zone: "res", elemType: "热熔", value: -_rongRes,
@@ -6332,8 +6336,10 @@
           if (_chE >= 6 && _cnE === "丽贝卡" && (String(ev.skill) === "z31" || String(ev.skill) === "z41")) _mkE(String(ev.skill), 900, "丽贝卡6·额外900%", 1);
           // 仇远6链：退出淋漓醉墨时 600% 气动（视为声骸技能伤害）
           if (_chE >= 6 && _cnE === "仇远" && String(ev.skill) === "变1") _mkE("变1", 600, "仇远6·退出醉墨600%", 1);
-          // 弗洛洛6链：重世幻象·赫卡忒 216.42% 湮灭额外 hit
-          if (_chE >= 6 && _cnE === "弗洛洛" && String(ev.skill) === "r1") _mkE("r1", 216.42, "弗洛洛6·赫卡忒216.42%", 1);
+          // ★ v377：弗洛洛 C6【重世幻象·赫卡忒】216.42% 从引擎内联搬进声明
+          //   data\机制-状态.js → DATA_STATES.弗洛洛 的 `append` 规则（触发技能 a21/e11、追加条 a31 = 声骸技能·湮灭）。
+          //   旧内联写的是「按 r1 触发近似」：触发点错（原文是施放亡与死的乐章/永不消逝的梦呓期间）、
+          //   伤害条也错（借 r1 = 共鸣解放，原文「本次伤害为声骸技能伤害」）。原文与实现见 46 号报告。
           // 白芷4链的额外 2 段由 expandAuto 的频隙回响时间表统一排，不在此处重复加
           // 技能自带护盾 → 给后续 hit 一个可失效的 shield 状态
           const _sg = SHIELD_GRANT[_cnE] && SHIELD_GRANT[_cnE][String(ev.skill)];

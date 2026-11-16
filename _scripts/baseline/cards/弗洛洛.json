@@ -5,11 +5,11 @@
  "canonKey": "弗洛洛",
  "elem": "湮灭",
  "role": "主C/后台副",
- "generatedAt": "2026-11-16T11:28:56.744Z",
+ "generatedAt": "2026-11-16T11:44:59.339Z",
  "engine": {
-  "git": "984ad41",
+  "git": "8ad11d3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9e369954faa2bcba3c5feb0a5d40b611904b1576e77492d4b2f60a8ad4036a21",
+  "htmlSha": "f0c89659d1ea9e967da18521fdd80ab4eed6f3d83f32eb70be0421f77124df40",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -763,26 +763,20 @@
     },
     {
      "chain": 6,
-     "dmg": 61056.601,
-     "hits": 2,
+     "dmg": 41671.193,
+     "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
        "dmg": 41671.193,
        "auto": 0
-      },
-      {
-       "idx": 2,
-       "mult": 216.42,
-       "dmg": 19385.408,
-       "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=61056.601（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=41671.193（共 2 档）"
   }
  ],
  "comps": [

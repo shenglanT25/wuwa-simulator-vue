@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-16T11:28:56.794Z",
+ "generatedAt": "2026-11-16T11:44:59.374Z",
  "engine": {
-  "git": "984ad41",
+  "git": "8ad11d3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9e369954faa2bcba3c5feb0a5d40b611904b1576e77492d4b2f60a8ad4036a21",
+  "htmlSha": "f0c89659d1ea9e967da18521fdd80ab4eed6f3d83f32eb70be0421f77124df40",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -71,7 +71,7 @@
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "a13cfc392cfd41058c2f7fe9472585a6217eb042128c18cf7cf84bf51bacd88b"
+   "sha256": "f21514186271534c20fcb48f92e0339161b2085a20c5cc49feb7b872727d941d"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
@@ -91,7 +91,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "88046d2dd07ce06f9ce94197c40df57aaef03602b099b5dd7dcd149df3cca1b2"
+   "sha256": "39b7520f1efaf01df0e70198f98f3a23c1378bac0b13421324c1127c1047b124"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -156,478 +156,92 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v376 B5 补丁批（44 号 §7 拍板 Q1/Q2/Q3/Q4）：①Q3 卡提希娅 30 条技能改按生命上限（scale:life）→ 她 14 张卡全部重锁（含 2 条对比卡、输出轴 7,180 → 222,354）；②Q2 夏空 C2 从 dur:999 常驻改成「r01 开窗 → 到夏空下次登场闭合」→ 她的单技能卡在链 2~6 失去那 +40% 气动；③以卡提希娅为目标的对比卡（卜灵~卡提希娅/a01/outro 1.2094 → 1.1250、露帕~卡提希娅/a01/hunt 1.06001 → 1.000000 等）随 Q3 变化；④Q4 新增 effectSettleOnce，不改既有卡。verified 0 张受影响。",
-  "at": "2026-11-16T11:28:56.809Z",
+  "reason": "v377 弗洛洛 C6【重世幻象·赫卡忒】216.42% 从「按 r1 触发近似」改成原文触发点（a21 亡与死的乐章 / e11 永不消逝的梦呓）＋伤害条改声骸技能：r1 单技能卡 6 链不再带那行 216.42 追加，合计 61056.601 → 41671.193（-19385.408，-31.75%）",
+  "at": "2026-11-16T11:44:59.387Z",
   "oldValues": [
-   {
-    "file": "_scripts/baseline/cards/夏空.json",
-    "id": "panel/夏空",
-    "changed": 47,
-    "changes": [
-     {
-      "path": "cases[0].rows[2].dmg",
-      "from": 48239.86,
-      "to": 42424.326
-     },
-     {
-      "path": "cases[0].rows[2].parts[0].dmg",
-      "from": 48239.86,
-      "to": 42424.326
-     },
-     {
-      "path": "cases[0].rows[3].dmg",
-      "from": 48239.86,
-      "to": 42424.326
-     },
-     {
-      "path": "cases[0].rows[3].parts[0].dmg",
-      "from": 48239.86,
-      "to": 42424.326
-     },
-     {
-      "path": "cases[0].rows[4].dmg",
-      "from": 62665.906,
-      "to": 55111.246
-     },
-     {
-      "path": "cases[0].rows[4].parts[0].dmg",
-      "from": 62665.906,
-      "to": 55111.246
-     },
-     {
-      "path": "cases[0].rows[5].dmg",
-      "from": 62665.906,
-      "to": 55111.246
-     },
-     {
-      "path": "cases[0].rows[5].parts[0].dmg",
-      "from": 62665.906,
-      "to": 55111.246
-     },
-     {
-      "path": "cases[0].rows[6].dmg",
-      "from": 62665.906,
-      "to": 55111.246
-     },
-     {
-      "path": "cases[0].rows[6].parts[0].dmg",
-      "from": 62665.906,
-      "to": 55111.246
-     },
-     {
-      "path": "cases[2].rows[2].dmg",
-      "from": 6969.42,
-      "to": 5836.181
-     },
-     {
-      "path": "cases[2].rows[2].parts[0].dmg",
-      "from": 6969.42,
-      "to": 5836.181
-     },
-     {
-      "path": "cases[2].rows[3].dmg",
-      "from": 6969.42,
-      "to": 5836.181
-     },
-     {
-      "path": "cases[2].rows[3].parts[0].dmg",
-      "from": 6969.42,
-      "to": 5836.181
-     },
-     {
-      "path": "cases[2].rows[4].dmg",
-      "from": 9053.613,
-      "to": 7581.481
-     },
-     {
-      "path": "cases[2].rows[4].parts[0].dmg",
-      "from": 9053.613,
-      "to": 7581.481
-     },
-     {
-      "path": "cases[2].rows[5].dmg",
-      "from": 10525.745,
-      "to": 9053.613
-     },
-     {
-      "path": "cases[2].rows[5].parts[0].dmg",
-      "from": 10525.745,
-      "to": 9053.613
-     },
-     {
-      "path": "cases[2].rows[6].dmg",
-      "from": 10525.745,
-      "to": 9053.613
-     },
-     {
-      "path": "cases[2].rows[6].parts[0].dmg",
-      "from": 10525.745,
-      "to": 9053.613
-     },
-     {
-      "path": "cases[3].rows[2].dmg",
-      "from": 9494.6,
-      "to": 7998.798
-     },
-     {
-      "path": "cases[3].rows[2].parts[0].dmg",
-      "from": 9494.6,
-      "to": 7998.798
-     },
-     {
-      "path": "cases[3].rows[3].dmg",
-      "from": 9494.6,
-      "to": 7998.798
-     },
-     {
-      "path": "cases[3].rows[3].parts[0].dmg",
-      "from": 9494.6,
-      "to": 7998.798
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/卡提希娅.json",
-    "id": "rotation/卡提希娅",
-    "changed": 8,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 7180,
-      "to": 222354
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 7180.246,
-      "to": 222353.866
-     },
-     {
-      "path": "expect.hits[0].dmg",
-      "from": 356.049,
-      "to": 11025.939
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 501.419,
-      "to": 15527.676
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 661.854,
-      "to": 20495.917
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 5459.781,
-      "to": 169075.44
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 201.143,
-      "to": 6228.895
-     },
-     {
-      "path": "expect.effTotal",
-      "from": 0,
-      "to": 10089.154
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/卡提希娅.json",
-    "id": "panel/卡提希娅",
-    "changed": 88,
-    "changes": [
-     {
-      "path": "cases[0].rows[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[0].parts[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[1].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[1].parts[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[2].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[2].parts[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[3].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[3].parts[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[4].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[4].parts[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[5].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[5].parts[0].dmg",
-      "from": 123.438,
-      "to": 3822.561
-     },
-     {
-      "path": "cases[0].rows[6].dmg",
-      "from": 172.813,
-      "to": 5351.586
-     },
-     {
-      "path": "cases[0].rows[6].parts[0].dmg",
-      "from": 172.813,
-      "to": 5351.586
-     },
-     {
-      "path": "cases[1].rows[0].dmg",
-      "from": 354.794,
-      "to": 10987.065
-     },
-     {
-      "path": "cases[1].rows[0].parts[0].dmg",
-      "from": 354.794,
-      "to": 10987.065
-     },
-     {
-      "path": "cases[1].rows[1].dmg",
-      "from": 354.794,
-      "to": 10987.065
-     },
-     {
-      "path": "cases[1].rows[1].parts[0].dmg",
-      "from": 354.794,
-      "to": 10987.065
-     },
-     {
-      "path": "cases[1].rows[2].dmg",
-      "from": 532.191,
-      "to": 16480.598
-     },
-     {
-      "path": "cases[1].rows[2].parts[0].dmg",
-      "from": 532.191,
-      "to": 16480.598
-     },
-     {
-      "path": "cases[1].rows[3].dmg",
-      "from": 532.191,
-      "to": 16480.598
-     },
-     {
-      "path": "cases[1].rows[3].parts[0].dmg",
-      "from": 532.191,
-      "to": 16480.598
-     },
-     {
-      "path": "cases[1].rows[4].dmg",
-      "from": 532.191,
-      "to": 16480.598
-     },
-     {
-      "path": "cases[1].rows[4].parts[0].dmg",
-      "from": 532.191,
-      "to": 16480.598
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/露帕.json",
-    "id": "panel/露帕",
-    "changed": 16,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 96.37,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 96.37,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 90.914,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.060013,
-      "to": 1
-     },
-     {
-      "path": "comps[0].expect.expectRange[0]",
-      "from": 1.04,
-      "to": 1
-     },
-     {
-      "path": "comps[0].expect.expectRange[1]",
-      "from": 1.08,
-      "to": 1
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 96.37,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 96.37,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 90.914,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[1].expect.ratio",
-      "from": 1.060013,
-      "to": 1
-     },
-     {
-      "path": "comps[1].expect.expectRange[0]",
-      "from": 1.04,
-      "to": 1
-     },
-     {
-      "path": "comps[1].expect.expectRange[1]",
-      "from": 1.08,
-      "to": 1
-     },
-     {
-      "path": "comps[2].expect.targetDmg",
-      "from": 109.855,
-      "to": 3401.922
-     },
-     {
-      "path": "comps[2].expect.targetParts[0].dmg",
-      "from": 109.855,
-      "to": 3401.922
-     },
-     {
-      "path": "comps[2].expect.soloDmg",
-      "from": 90.914,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[2].expect.ratio",
-      "from": 1.20834,
-      "to": 1.208333
-     }
-    ]
-   },
    {
     "file": "_scripts/baseline/cards/弗洛洛.json",
     "id": "panel/弗洛洛",
-    "changed": 4,
+    "changed": 6,
     "changes": [
      {
-      "path": "comps[1].expect.targetDmg",
-      "from": 105.818,
-      "to": 3276.922
+      "path": "cases[4].rows[6].dmg",
+      "from": 61056.601,
+      "to": 41671.193
      },
      {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 105.818,
-      "to": 3276.922
+      "path": "cases[4].rows[6].hits",
+      "from": 2,
+      "to": 1
      },
      {
-      "path": "comps[1].expect.soloDmg",
-      "from": 90.914,
-      "to": 2815.384
+      "path": "cases[4].rows[6].parts[1].idx",
+      "from": 2,
+      "to": null
      },
      {
-      "path": "comps[1].expect.ratio",
-      "from": 1.163935,
-      "to": 1.163934
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/卜灵.json",
-    "id": "panel/卜灵",
-    "changed": 9,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 109.95,
-      "to": 3167.307
+      "path": "cases[4].rows[6].parts[1].mult",
+      "from": 216.42,
+      "to": null
      },
      {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 109.95,
-      "to": 3167.307
+      "path": "cases[4].rows[6].parts[1].dmg",
+      "from": 19385.408,
+      "to": null
      },
      {
-      "path": "comps[0].expect.soloDmg",
-      "from": 90.914,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.209385,
-      "to": 1.125
-     },
-     {
-      "path": "comps[0].expect.expectRange[0]",
-      "from": 1.19,
-      "to": 1.1
-     },
-     {
-      "path": "comps[0].expect.expectRange[1]",
-      "from": 1.23,
-      "to": 1.13
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 90.914,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 90.914,
-      "to": 2815.384
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 90.914,
-      "to": 2815.384
+      "path": "cases[4].rows[6].parts[1].auto",
+      "from": 0,
+      "to": null
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-16T11:44:59.388Z",
+    "mode": "pending",
+    "reason": "v377 弗洛洛 C6【重世幻象·赫卡忒】216.42% 从「按 r1 触发近似」改成原文触发点（a21 亡与死的乐章 / e11 永不消逝的梦呓）＋伤害条改声骸技能：r1 单技能卡 6 链不再带那行 216.42 追加，合计 61056.601 → 41671.193（-19385.408，-31.75%）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/弗洛洛.json",
+      "id": "panel/弗洛洛",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "cases[4].rows[6].dmg",
+        "from": 61056.601,
+        "to": 41671.193
+       },
+       {
+        "path": "cases[4].rows[6].hits",
+        "from": 2,
+        "to": 1
+       },
+       {
+        "path": "cases[4].rows[6].parts[1].idx",
+        "from": 2,
+        "to": null
+       },
+       {
+        "path": "cases[4].rows[6].parts[1].mult",
+        "from": 216.42,
+        "to": null
+       },
+       {
+        "path": "cases[4].rows[6].parts[1].dmg",
+        "from": 19385.408,
+        "to": null
+       },
+       {
+        "path": "cases[4].rows[6].parts[1].auto",
+        "from": 0,
+        "to": null
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-16T11:28:56.812Z",
     "mode": "pending",
