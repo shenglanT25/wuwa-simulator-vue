@@ -6356,6 +6356,248 @@ export async function runAll() {
   } catch (e) { n247 = String(e.message); }
   add("C247", "轴卡链号口径（0/1/3/6 且不重复）", c247, n247);
 
+  // ============================================================
+  // v379 B6 补丁批：47 号 §7「原文数值齐全、可直接补」的四项
+  // ============================================================
+
+  // C248 珂莱塔两条固有【揭幕者】【解离】（此前全库 0 条目）
+  //   原文（1107.json）：
+  //     共鸣回路【揭幕者】「【灵萃】达到上限时，获得揭幕者效果。共鸣解放新浪潮时代、共鸣解放死兆、
+  //       共鸣解放致死以终的伤害倍率提升80%，枪花轮舞状态时若切换至其他角色或枪花轮舞状态结束时，效果结束。」
+  //     固有【艺术至上】+【解离】「…可以为命中的目标附加解离效果」／「解离：珂莱塔攻击携带解离效果的目标，
+  //       造成伤害时忽视目标18%防御。」
+  //   守 3 件事：① 两条条目在位且字段对（onlySkills 三条 / zone 对）
+  //             ② e21 / e31 / e22 各 ×1.8（402.71→724.88 倍率口径），解离让 e31 变 +10.14%
+  //             ③ 反向自证：把揭幕者的 onlySkills 收成 ["e21"] → e31 必须掉回未生效的值
+  let c248 = false, n248 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('珂莱塔');
+      var CFG = ECHO_CONFIG['珂莱塔'] = ECHO_CONFIG['珂莱塔'] || {};
+      CFG.chain = 0;
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      function snap(i){ return i>=0 ? JSON.parse(JSON.stringify(BUFFS[i])) : null; }
+      function dmg(sid){
+        var r = runSimulation([{t:1, chr:'珂莱塔', skill:sid, mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid === sid; })[0];
+        return h ? Math.round(h.dmg*1000)/1000 : 0;
+      }
+      function off(id, sid){
+        var i = find(id), bak = snap(i);
+        if (i >= 0) BUFFS.splice(i, 1);
+        var v = dmg(sid);
+        if (bak) BUFFS.push(bak);
+        return v;
+      }
+      var on = { e21: dmg('e21'), e31: dmg('e31'), e22: dmg('e22'), e01: dmg('e01') };
+      var not = { e21: off('kl_pass_mult','e21'), e31: off('kl_pass_mult','e31'), e22: off('kl_pass_mult','e22'), e01: off('kl_pass_mult','e01') };
+      var jOn = dmg('e31'), jOff = off('kl_jl_def','e31');
+      // 反向自证：揭幕者只锁 e21
+      var iM = find('kl_pass_mult'), bakM = snap(iM);
+      BUFFS[iM].onlySkills = ['e21'];
+      var rev = { e31: dmg('e31'), e21: dmg('e21') };
+      BUFFS.splice(find('kl_pass_mult'), 1, bakM);
+      var back = { e31: dmg('e31') };
+      var b1 = snap(find('kl_pass_mult')), b2 = snap(find('kl_jl_def'));
+      return JSON.stringify({
+        on: on, not: not, jOn: jOn, jOff: jOff, rev: rev, back: back,
+        b1: b1 ? { zone: b1.zone, value: b1.value, onlySkills: b1.onlySkills, dur: b1.dur, chr: b1.chr } : null,
+        b2: b2 ? { zone: b2.zone, value: b2.value, dur: b2.dur, team: !!b2.team } : null
+      });
+    })()`));
+    const r1 = x => Math.round(x * 100) / 100;
+    const rat = (a, b) => Math.round((a / b) * 1e4) / 1e4;
+    const three = o.b1 && JSON.stringify(o.b1.onlySkills) === JSON.stringify(["e21", "e31", "e22"]);
+    const okRat = rat(o.on.e21, o.not.e21) === 1.8 && rat(o.on.e31, o.not.e31) === 1.8 && rat(o.on.e22, o.not.e22) === 1.8;
+    const ctrlSame = o.on.e01 === o.not.e01;                       // 非共鸣解放不受影响
+    const jlOk = o.jOn > o.jOff && rat(o.jOn, o.jOff) === 1.1014;  // 忽视 18% 防御 ≈ +10.14%
+    const revOk = o.rev.e31 === o.not.e31 && o.rev.e21 > o.not.e21; // 收窄 onlySkills → e31 掉回去、e21 仍吃
+    const backOk = o.back.e31 === o.on.e31;
+    c248 = !!o.b1 && !!o.b2 && three && o.b1.zone === "mult" && o.b1.value === 0.8
+      && o.b2.zone === "def" && o.b2.value === 0.18 && !o.b2.team
+      && okRat && ctrlSame && jlOk && revOk && backOk;
+    n248 = "揭幕者：e21 " + o.not.e21 + "→" + o.on.e21 + " / e31 " + o.not.e31 + "→" + o.on.e31
+      + " / e22 " + o.not.e22 + "→" + o.on.e22 + "（各 ×" + rat(o.on.e21, o.not.e21) + "）；对照 e01 "
+      + o.not.e01 + "→" + o.on.e01 + "（不变 " + (ctrlSame ? "✓" : "✗") + "）｜解离 e31 " + o.jOff + "→" + o.jOn
+      + "（×" + rat(o.jOn, o.jOff) + " = 忽视18%防御）｜反向自证 onlySkills 收成 e21 → e31 掉回 "
+      + o.rev.e31 + "（" + (revOk ? "✓" : "✗") + "）、还原后 " + o.back.e31 + "（" + (backOk ? "✓" : "✗") + "）";
+  } catch (e) { n248 = String(e.message); }
+  add("C248", "珂莱塔固有【揭幕者】+【解离】", c248, n248);
+
+  // C249 珂莱塔 C4 队伍向：原文「珂莱塔施放重击、重击限制性策略、重击末路见行时，**队伍中的角色**
+  //   共鸣技能伤害加成提升25%，持续30秒」→ ① 三条触发技能都能开窗 ② 队友真的吃到（原来只有她自己 z21 吃）
+  let c249 = false, n249 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('珂莱塔'); ensureChar('fei');
+      var CK = ECHO_CONFIG['珂莱塔'] = ECHO_CONFIG['珂莱塔'] || {};
+      var CF = ECHO_CONFIG['fei'] = ECHO_CONFIG['fei'] || {};
+      CK.chain = 4; CF.chain = 0;
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      function run(trig){
+        var ax = [{t:1, chr:'珂莱塔', skill:trig, mult:null, times:1, res:0},
+                  {t:2, chr:'fei', skill:'e01', mult:null, times:1, res:0},
+                  {t:3, chr:'珂莱塔', skill:'e11', mult:null, times:1, res:0},
+                  {t:4, chr:'珂莱塔', skill:'z21', mult:null, times:1, res:0}];
+        var r = runSimulation(ax);
+        var g = function(sid){ var h = r.hits.filter(function(x){ return x.sid===sid; })[0]; return h ? Math.round(h.dmg*1000)/1000 : 0; };
+        return { fei: g('e01'), e11: g('e11'), z21: g('z21') };
+      }
+      var on = { z01: run('z01'), z11: run('z11'), z21: run('z21') };
+      var i = find('kl_c4_skl'), bak = i>=0 ? JSON.parse(JSON.stringify(BUFFS[i])) : null;
+      if (i >= 0) BUFFS.splice(i, 1);
+      var no = { z01: run('z01'), z11: run('z11'), z21: run('z21') };
+      if (bak) BUFFS.push(bak);
+      var b = bak;
+      return JSON.stringify({ on: on, no: no,
+        b: b ? { skills: b.skills, hasOnly: !!b.onlySkills, scope: b.scope, type: b.type, value: b.value, dur: b.dur } : null });
+    })()`));
+    const same3 = o.on.z01.fei === o.on.z11.fei && o.on.z11.fei === o.on.z21.fei;
+    const teammate = o.b && o.on.z01.fei > o.no.z01.fei;
+    const self = o.on.z01.e11 > o.no.z01.e11 && o.on.z01.z21 > o.no.z01.z21;
+    const trigOk = o.b && JSON.stringify(o.b.skills) === JSON.stringify(["z01", "z11", "z21"]) && !o.b.hasOnly;
+    c249 = !!(o.b && o.b.scope === "team" && o.b.type === "共鸣技能" && o.b.value === 0.25 && o.b.dur === 30)
+      && trigOk && same3 && teammate && self;
+    n249 = "三条触发 z01/z11/z21 开窗后队友菲比 e01 = " + o.on.z01.fei + " / " + o.on.z11.fei + " / " + o.on.z21.fei
+      + "（一致 " + (same3 ? "✓" : "✗") + "，不触发时 " + o.no.z01.fei + "）｜她自己 e11 "
+      + o.no.z01.e11 + "→" + o.on.z01.e11 + "、z21 " + o.no.z01.z21 + "→" + o.on.z01.z21
+      + "｜onlySkills 已删 " + (o.b && !o.b.hasOnly ? "✓" : "✗");
+  } catch (e) { n249 = String(e.message); }
+  add("C249", "珂莱塔C4队伍向（队友吃25%）", c249, n249);
+
+  // C250 布兰特 C1（整条缺→按原文补）与 C2 补 a11
+  //   C1 原文「施放变奏技能为我！后或每次空中攻击空翻时，布兰特造成伤害提升20%，持续5秒，可叠加3层」
+  //     → zone:"dmg" 满层近似 0.60、触发 变1/空3/空7/空9、窗口 5 秒
+  //   C2 原文「施放空中攻击**和火焰归亡曲**时暴击提升30%」→ onlySkills 必须含 a11
+  let c250 = false, n250 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('布兰特');
+      var C = ECHO_CONFIG['布兰特'] = ECHO_CONFIG['布兰特'] || {};
+      C.chain = 2;
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      function dmg(ax){
+        var r = runSimulation(ax);
+        var out = {};
+        r.hits.forEach(function(h){ out[h.sid] = (out[h.sid]||0) + h.dmg; });
+        for (var k in out) out[k] = Math.round(out[k]*1000)/1000;
+        return out;
+      }
+      // C1：空3（空翻）触发 → 同窗口内 空1 也吃；5 秒窗口外的下一行不吃
+      var ax1 = [{t:1, chr:'布兰特', skill:'空3', mult:null, times:1, res:0},
+                 {t:2, chr:'布兰特', skill:'空1', mult:null, times:1, res:0},
+                 {t:9, chr:'布兰特', skill:'空1', mult:null, times:1, res:0}];
+      function c1snap(){
+        var r = runSimulation(ax1.map(function(x){ return Object.assign({}, x); }));
+        var a = [];
+        r.hits.forEach(function(h){ a.push([h.sid, Math.round(h.dmg*1000)/1000]); });
+        return a;
+      }
+      var c1on = c1snap();
+      var i1 = find('blt_c1_dmg'), bak1 = i1>=0 ? JSON.parse(JSON.stringify(BUFFS[i1])) : null;
+      if (i1>=0) BUFFS.splice(i1,1);
+      var c1off = c1snap();
+      if (bak1) BUFFS.push(bak1);
+      // C2：a11 与 空1（原本就在名单里）
+      function one(sid){ var r = runSimulation([{t:1, chr:'布兰特', skill:sid, mult:null, times:1, res:0}]);
+        return Math.round(r.hits.filter(function(h){ return h.sid===sid; })[0].dmg*1000)/1000; }
+      var a11on = one('a11'), k1on = one('空1');
+      var i2 = find('blt_c2_crit'), bak2 = i2>=0 ? JSON.parse(JSON.stringify(BUFFS[i2])) : null;
+      if (i2>=0) BUFFS.splice(i2,1);
+      var a11off = one('a11'), k1off = one('空1');
+      if (bak2) BUFFS.push(bak2);
+      return JSON.stringify({ c1on: c1on, c1off: c1off, a11on: a11on, a11off: a11off, k1on: k1on, k1off: k1off,
+        b1: bak1 ? { zone: bak1.zone, value: bak1.value, dur: bak1.dur, skills: bak1.skills } : null,
+        b2only: bak2 ? bak2.onlySkills : null });
+    })()`));
+    const g = (arr, i) => arr[i] ? arr[i][1] : 0;
+    const c1winOk = g(o.c1on, 0) > g(o.c1off, 0) && g(o.c1on, 1) > g(o.c1off, 1);   // 触发行 + 窗口内
+    const c1outOk = g(o.c1on, 2) === g(o.c1off, 2);                                   // 5 秒窗口外不吃
+    const c2Ok = o.a11on > o.a11off && o.k1on > o.k1off;
+    const cardOk = !!(o.b1 && o.b1.zone === "dmg" && Math.abs(o.b1.value - 0.6) < 1e-9 && o.b1.dur === 5)
+      && Array.isArray(o.b2only) && o.b2only.indexOf("a11") >= 0;
+    c250 = cardOk && c1winOk && c1outOk && c2Ok;
+    n250 = "C1（满层近似 +60%，5s）：空3 " + g(o.c1off,0) + "→" + g(o.c1on,0) + "、窗口内空1 "
+      + g(o.c1off,1) + "→" + g(o.c1on,1) + "、窗口外空1 " + g(o.c1off,2) + "→" + g(o.c1on,2)
+      + "（" + (c1outOk ? "不吃 ✓" : "仍吃 ✗") + "）｜C2：a11 " + o.a11off + "→" + o.a11on + "、空1 "
+      + o.k1off + "→" + o.k1on;
+  } catch (e) { n250 = String(e.message); }
+  add("C250", "布兰特C1补齐 + C2 补 a11", c250, n250);
+
+  // C251 坎特蕾拉 C5「最大召唤数 +5」：a41.auto.times 21 → 26（与折枝 2 链 +6 同一处写法）
+  let c251 = false, n251 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('坎特蕾拉');
+      var C = ECHO_CONFIG['坎特蕾拉'] = ECHO_CONFIG['坎特蕾拉'] || {};
+      var ax = [{t:1, chr:'坎特蕾拉', skill:'a41', mult:null, times:1, res:0}];
+      for (var i=0;i<100;i++) ax.push({t:1.2+i*0.29, chr:'坎特蕾拉', skill:'z01', mult:null, times:1, res:0});
+      function go(chain){
+        C.chain = chain;
+        var r = runSimulation(ax.map(function(x){ return Object.assign({}, x); }));
+        var n = 0, s = 0, one = 0;
+        r.hits.forEach(function(h){ if (h.sid==='mq1'){ n++; s += h.dmg; one = h.dmg; } });
+        return { n: n, dmg: Math.round(s*1000)/1000, unit: Math.round(one*1000)/1000 };
+      }
+      return JSON.stringify({ c0: go(0), c4: go(4), c5: go(5), c6: go(6),
+        times: (skillDef('坎特蕾拉','a41')||{}).auto.times,
+        placeholder: !!BUFFS.filter(function(b){ return b.id==='st_ktrl_c5'; }).length });
+    })()`));
+    const up = o.c5.n === o.c4.n + 5;
+    const plus = Math.round((o.c5.dmg - o.c4.dmg) * 1000) / 1000;
+    const unit5 = Math.round(o.c4.unit * 5 * 1000) / 1000;
+    c251 = o.times === 21 && !o.placeholder && o.c4.n === 21 && o.c5.n === 26 && up
+      && Math.abs(plus - unit5) < 0.02;
+    n251 = "a41.auto.times=" + o.times + "｜链 0 " + o.c0.n + " 只 / 链 4 " + o.c4.n + " 只 / 链 5 "
+      + o.c5.n + " 只 / 链 6 " + o.c6.n + " 只｜链 5 多出的 5 只 = " + plus
+      + "（单只 " + o.c4.unit + " × 5 = " + unit5 + "）｜旧占位条目 st_ktrl_c5 "
+      + (o.placeholder ? "仍在（应删）" : "已删 ✓");
+  } catch (e) { n251 = String(e.message); }
+  add("C251", "坎特蕾拉C5召唤数21→26", c251, n251);
+
+  // C252 洛可可 C5「重击伤害倍率+80%」的指代（47 号 §7 Q6-18 的歧义销账）
+  //   判据：`术语约定.md` §6.15「重击伤害 = 伤害类型 type:"重击"」＋ 她自己的技能文案三次明写
+  //   「此次伤害为重击伤害」（幻想照进现实 z11~z13 / 构筑现实 a32 / 即兴喜剧开场 r1）＋ 常态攻击·重击 z01
+  //   守：① 六条 onlySkills ② z01/z11/z12/z13 ×1.8 ③ r1 同时吃 +20% 与 +80%（×1.6667）
+  //       ④ 非重击类（共鸣技能 e1）不受影响 ⑤ 0 链不吃
+  let c252 = false, n252 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('lok');
+      var C = ECHO_CONFIG['lok'] = ECHO_CONFIG['lok'] || {};
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      function one(sid, chain){
+        C.chain = chain;
+        var r = runSimulation([{t:1, chr:'lok', skill:sid, mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid === sid; })[0];
+        return h ? Math.round(h.dmg*1000)/1000 : 0;
+      }
+      var sids = ['z01','z11','z12','z13','r1','e1'];
+      var on = {}, off = {};
+      sids.forEach(function(s){ on[s] = one(s, 5); });
+      var i = find('lok_c5_z'), bak = i>=0 ? JSON.parse(JSON.stringify(BUFFS[i])) : null;
+      if (i>=0) BUFFS.splice(i,1);
+      sids.forEach(function(s){ off[s] = one(s, 5); });
+      if (bak) BUFFS.push(bak);
+      var c0 = one('z11', 0), c5 = one('z11', 5);
+      return JSON.stringify({ on: on, off: off, c0: c0, c5: c5, only: bak ? bak.onlySkills : null,
+        trig: bak ? (bak.skill || null) : null, dur: bak ? bak.dur : null });
+    })()`));
+    const rat = (a, b) => Math.round((a / b) * 1e4) / 1e4;
+    const four = ["z01", "z11", "z12", "z13"].every(s => rat(o.on[s], o.off[s]) === 1.8);
+    const r1 = rat(o.on.r1, o.off.r1) === 1.6667;
+    const e1 = o.on.e1 === o.off.e1;
+    const sixOk = o.only && JSON.stringify(o.only) === JSON.stringify(["z01", "z11", "z12", "z13", "r1", "a32"]);
+    const c0Ok = o.c0 < o.c5;
+    c252 = !!sixOk && four && r1 && e1 && c0Ok && o.dur === 999 && !o.trig;
+    n252 = "onlySkills 六条 " + (sixOk ? "✓" : "✗") + "｜z01 " + o.off.z01 + "→" + o.on.z01
+      + " / z11 " + o.off.z11 + "→" + o.on.z11 + " / z12 " + o.off.z12 + "→" + o.on.z12
+      + " / z13 " + o.off.z13 + "→" + o.on.z13 + "（各 ×1.8）｜r1 " + o.off.r1 + "→" + o.on.r1
+      + "（×" + rat(o.on.r1, o.off.r1) + " = 开场+20% 与 重击+80% 都吃）｜共鸣技能 e1 "
+      + o.off.e1 + "→" + o.on.e1 + "（" + (e1 ? "不受影响 ✓" : "变了 ✗") + "）｜0 链 " + o.c0 + " < 5 链 " + o.c5;
+  } catch (e) { n252 = String(e.message); }
+  add("C252", "洛可可C5重击口径（按伤害类型）", c252, n252);
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

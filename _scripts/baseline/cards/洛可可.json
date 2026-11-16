@@ -5,11 +5,11 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-11-16T12:42:48.772Z",
+ "generatedAt": "2026-11-16T13:02:16.543Z",
  "engine": {
-  "git": "d89e137",
+  "git": "13cf482",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "htmlSha": "71f146a2c3e2dc11101c86b865a9ab02b42fd8ed77dac458004e2ac911e499d4",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -17,7 +17,7 @@
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
  },
- "why": "抓「C4 共鸣技能后普攻 +60%」「C6 解放开场 12s 只锁普攻幻想照进现实的无视防御」「C1 非伤害型（utility）」",
+ "why": "抓「C4 共鸣技能后普攻 +60%」「C6 解放开场 12s 只锁普攻幻想照进现实的无视防御」「C1 非伤害型（utility）」「C5 的重击类 +80%（v379 按伤害类型口径落地：z01/z11/z12/z13/r1/a32）」",
  "panel": {
   "spec": {
    "key": "洛可可",
@@ -442,33 +442,33 @@
     },
     {
      "chain": 5,
-     "dmg": 22292.367,
+     "dmg": 40126.26,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 322.08,
-       "dmg": 22292.367,
+       "mult": 579.744,
+       "dmg": 40126.26,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 22292.367,
+     "dmg": 40126.26,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 322.08,
-       "dmg": 22292.367,
+       "mult": 579.744,
+       "dmg": 40126.26,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=22292.367（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=22292.367 / c5=40126.260（共 3 档）"
   },
   {
    "id": "case/洛可可/z13",
@@ -553,33 +553,33 @@
     },
     {
      "chain": 5,
-     "dmg": 24768.835,
+     "dmg": 44583.903,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 357.86,
-       "dmg": 24768.835,
+       "mult": 644.148,
+       "dmg": 44583.903,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 24768.835,
+     "dmg": 44583.903,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 357.86,
-       "dmg": 24768.835,
+       "mult": 644.148,
+       "dmg": 44583.903,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=24768.835（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=24768.835 / c5=44583.903（共 3 档）"
   },
   {
    "id": "case/洛可可/r1",
@@ -664,33 +664,33 @@
     },
     {
      "chain": 5,
-     "dmg": 53619.072,
+     "dmg": 89365.12,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1002.024,
-       "dmg": 53619.072,
+       "mult": 1670.04,
+       "dmg": 89365.12,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 53619.072,
+     "dmg": 89365.12,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1002.024,
-       "dmg": 53619.072,
+       "mult": 1670.04,
+       "dmg": 89365.12,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=53619.072（共 2 档）"
+   "verifyNote": "链敏感：断点 c5=89365.120（共 2 档）"
   },
   {
    "id": "case/洛可可/s1",
@@ -1468,19 +1468,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 35008.296,
+    "targetDmg": 63014.932,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 322.08,
-      "dmg": 35008.296,
+      "mult": 579.744,
+      "dmg": 63014.932,
       "auto": 0
      }
     ],
-    "soloDmg": 22292.367,
+    "soloDmg": 40126.26,
     "soloHits": 1,
-    "ratio": 1.570416277,
+    "ratio": 1.570416281,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

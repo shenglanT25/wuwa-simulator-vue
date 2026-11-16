@@ -165,9 +165,25 @@ window.DATA_BUFFS = [
   { id:"kl_c1_crit", chr:"珂莱塔", chain:1, skill:"任意", dur:999, needFlag:true, zone:"crit", value:0.125, name:"珂莱塔1链·对解离目标暴击+12.5%(勾选满足)", who:"珂莱塔" },
   { id:"kl_c2_mult", chr:"珂莱塔", chain:2, skill:"s1", onlySkills:["e22"], dur:999, zone:"mult", value:1.26, name:"珂莱塔2链·共鸣解放致死以终倍率+126%", who:"珂莱塔" },
   { id:"kl_c3_mult", chr:"珂莱塔", chain:3, skill:"s1", onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.93, name:"珂莱塔3链·暴力美学/示我璀璨倍率+93%", who:"珂莱塔" },
-  { id:"kl_c4_skl",  chr:"珂莱塔", chain:4, skill:"z01", onlySkills:["z01","z11","z21"], dur:30, zone:"skill", type:"共鸣技能", value:0.25, name:"珂莱塔4链·重击后全队共鸣技能伤害加成+25%(30s)", who:"珂莱塔", scope:"team" },
+  // ★ v379 B6 补丁批：C4 两处按原文改正 —— ①触发是**三条**重击系（z01 重击 / z11 限制性策略 / z21 末路见行），
+  //   原来只写 skill:"z01"；②原文是「**队伍中的角色**共鸣技能伤害加成提升25%」，原来的 onlySkills 把队伍加成
+  //   锁成她自己那 3 条技能（队友 0 收益，实测菲比 e01 加不加都是 1.877）→ 删掉 onlySkills，只留 scope:"team"。
+  { id:"kl_c4_skl",  chr:"珂莱塔", chain:4, skills:["z01","z11","z21"], dur:30, zone:"skill", type:"共鸣技能", value:0.25, name:"珂莱塔4链·重击/限制性策略/末路见行→全队共鸣技能伤害+25%(30s)", who:"珂莱塔", scope:"team" },
   { id:"kl_c5_mult", chr:"珂莱塔", chain:5, skill:"s1", onlySkills:["z21"], dur:999, zone:"mult", value:0.47, name:"珂莱塔5链·重击末路见行倍率+47%", who:"珂莱塔" },
   { id:"kl_c6_mult", chr:"珂莱塔", chain:6, skill:"s1", onlySkills:["e31"], dur:999, zone:"mult", value:1.866, name:"珂莱塔6链·共鸣解放死兆倍率+186.6%", who:"珂莱塔" },
+  // ★ v379 B6 补丁批：两条「原文数值齐全、此前全库 0 条目」的固有按原文接上（47 号报告 §7 Q6-10 / 审计 KL-3、KL-4）
+  //   ① 共鸣回路【揭幕者】「【灵萃】达到上限时，获得揭幕者效果。共鸣解放新浪潮时代、共鸣解放死兆、
+  //      共鸣解放致死以终的伤害倍率提升80%，枪花轮舞状态时若切换至其他角色或枪花轮舞状态结束时，效果结束。」
+  //      → 三条共鸣解放（e21 新浪潮时代 / e31 死兆 / e22 致死以终）各 +80% 倍率。
+  //      近似口径：灵萃资源体系**未建模**（上限 120 / 获取规则 5 条），这里按「爆发期常驻」= 轴里她一放共鸣解放
+  //      就是灵萃满的那一刻（填充 → 重击末路见行 → 共鸣解放 是她自己的循环）。如需更保守可改成 needFlag 手动门。
+  { id:"kl_pass_mult", chr:"珂莱塔", dur:999, zone:"mult", value:0.80, onlySkills:["e21","e31","e22"],
+    name:"珂莱塔固有·揭幕者：共鸣解放新浪潮时代/死兆/致死以终倍率+80%(灵萃满·常驻近似)", who:"珂莱塔" },
+  //   ② 固有【艺术至上】+【解离】「变奏技能入冬叹调、共鸣技能示我璀璨、共鸣解放死兆、重击末路见行可以为命中的目标
+  //      附加解离效果。」／「解离：珂莱塔攻击携带解离效果的目标，造成伤害时忽视目标18%防御。」
+  //      解离由她自己 4 条技能施加（变1 / e11 / e31 / z21）→ 按常驻近似（她自己的账，不给队伍）。
+  { id:"kl_jl_def",   chr:"珂莱塔", dur:999, zone:"def", value:0.18,
+    name:"珂莱塔固有·解离：攻击携带解离的目标时忽视18%防御(自身·常驻近似)", who:"珂莱塔" },
   // ══════ 第 3 批：露西 / 丽贝卡 / 西格莉卡 ══════
   // 露西1链：变奏后攻击+20%(14s)
   { id:"lx_c1_atk",  chr:"露西", chain:1, skill:"变1", dur:14, zone:"atk", value:0.20, name:"露西1链·变奏·过时幻觉后攻击+20%(14s)", who:"露西" },
@@ -324,7 +340,19 @@ window.DATA_BUFFS = [
   { id:"lok_c3_cdm",  chr:"lok", chain:3, skill:"变1", dur:15, zone:"cdm",  value:0.30, name:"洛可可3链·变奏后爆伤+30%(15s)", who:"洛可可" },
   { id:"lok_c4_mult", chr:"lok", chain:4, skill:"e1", onlySkills:["z11", "z12", "z13"], dur:12, zone:"mult", value:0.60, name:"洛可可4链·共鸣技能后普攻幻想照进现实倍率+60%(12s)", who:"洛可可" },
   { id:"lok_c5_mult", chr:"lok", chain:5, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:0.20, name:"洛可可5链·共鸣解放即兴喜剧开场倍率+20%", who:"洛可可" },
-  { id:"lok_c5_z",    chr:"lok", chain:5, skill:"r1", onlySkills:["z01"], dur:999, zone:"mult", value:0.80, name:"洛可可5链·重击伤害倍率+80%", who:"洛可可" },
+  // ★ v379 B6 补丁批：C5「重击伤害倍率提升80%」的**指代**按原文＋项目口径定死（47 号 §7 Q6-18 的歧义销账）
+  //   原文（1606.json mingzuo C5）「共鸣解放即兴喜剧，开场伤害倍率提升20%，重击伤害倍率提升80%。」
+  //   判据（不是猜）：
+  //     ① `机制交流\术语约定.md` §6.15 口径：「重击伤害」= **伤害类型 `type:"重击"`**（190 条同口径），
+  //        与「施放重击」（castTypes）严格分开；
+  //     ② 她自己的技能文案把「此次伤害为重击伤害」明写了三处：普攻·幻想照进现实（z11~z13）、
+  //        普攻·构筑现实（a32）、共鸣解放·即兴喜剧开场（r1）；
+  //     ③ 常态攻击·重击（z01）本身就是重击伤害。
+  //   → 因此 80% 覆盖 z01 / z11 / z12 / z13 / r1 / a32 六条（= 她全部「重击伤害」落点）。
+  //   ★ 唯一有争议的子项：r1 同时吃 前半 +20% 与 后半 +80%（合计 +100%），因为它既是「开场」又是「重击伤害」。
+  //     若用户认为两句互斥（开场不再吃重击那半），把 "r1" 从下面 onlySkills 里删掉即可（一行），报告 §3.4 已列。
+  //   · 触发：C5 是**常驻倍率**（不是窗口），因此不带 skill 触发 → dur:999 由 preloadBuffs 从轴起点生效。
+  { id:"lok_c5_z",    chr:"lok", chain:5, onlySkills:["z01","z11","z12","z13","r1","a32"], dur:999, zone:"mult", value:0.80, name:"洛可可5链·重击类伤害倍率+80%(幻想照进现实/构筑现实/常态重击/开场)", who:"洛可可" },
   { id:"lok_c6_def",  chr:"lok", chain:6, skill:"r1", dur:12, zone:"def", value:0.60, onlySkills:["z11","z12","z13"], name:"洛可可6链·解放开场12s内普攻幻想照进现实无视60%防御", who:"洛可可" },
   { id:"zhe_c1_crit", chr:"zhe", chain:1, skill:"e01", dur:27, zone:"crit", value:0.10, name:"折枝1链·极意·神来之笔后暴击+10%(27s)", who:"折枝" },
   { id:"zhe_c3_atk",  chr:"zhe", chain:3, skill:"e01", dur:27, zone:"atk", value:0.45, name:"折枝3链·技能后攻击+15%×3层(27s)", who:"折枝" },
@@ -643,9 +671,20 @@ window.DATA_BUFFS = [
   { id:"ktrl_c6_mult", chr:"坎特蕾拉", chain:6, skill:"任意", onlySkills:["a21","a22","a23"], dur:999, zone:"mult", value:0.80, name:"坎特蕾拉6链·蛰幻三段倍率+80%", who:"坎特蕾拉" },
   { id:"ktrl_c6_def", chr:"坎特蕾拉", chain:6, skill:"a41", forChr:["坎特蕾拉"], dur:10, zone:"def", value:0.30, name:"坎特蕾拉6链·陷溺后无视30%防御(10s)", who:"坎特蕾拉" },
   { id:"kkr_c5_mult", chr:"卡卡罗", chain:5, skill:"任意", onlySkills:["变01","变02"], dur:999, zone:"mult", value:0.50, name:"卡卡罗5链·全境通缉/必要的手段倍率+50%", who:"卡卡罗" },
-  { id:"blt_c2_crit", chr:"布兰特", chain:2, skill:"任意", forChr:["布兰特"], onlySkills:["空1","空2","空3","空4","空5","空6","空7","空8","空9","空10"], dur:999, zone:"crit", value:0.30, name:"布兰特2链·空中攻击暴击+30%", who:"布兰特" },
+  // ★ v379 B6 补丁批：C2 原文「施放空中攻击**和火焰归亡曲**时暴击提升30%」→ 原 onlySkills 只有 空1~空10，
+  //   漏了 a11（火焰归亡曲），实测 a11 加不加暴击都一样（47 号 §7 Q6-14）。此处补上 "a11"。
+  { id:"blt_c2_crit", chr:"布兰特", chain:2, skill:"任意", forChr:["布兰特"], onlySkills:["a11","空1","空2","空3","空4","空5","空6","空7","空8","空9","空10"], dur:999, zone:"crit", value:0.30, name:"布兰特2链·空中攻击/火焰归亡曲暴击+30%", who:"布兰特" },
   { id:"blt_c6_mult", chr:"布兰特", chain:6, skill:"任意", forChr:["布兰特"], onlySkills:["空1","空2","空3","空4","空5","空6","空7","空8","空9","空10"], dur:999, zone:"mult", value:0.30, name:"布兰特6链·空中攻击倍率+30%", who:"布兰特" },
   { id:"blt_c6_ignite", chr:"布兰特", chain:6, skill:"a11", forChr:["布兰特"], onlySkills:["a11"], dur:999, zone:"mult", value:0.30, name:"布兰特6链·火焰归亡曲再燃(+30%倍率)", who:"布兰特" },
+  // ★ v379 B6 补丁批：C1 整条此前**全库 0 条目**（47 号 §7 Q6-13）。
+  //   原文（1206.json mingzuo C1）「施放变奏技能为我！后**或**每次空中攻击空翻时，布兰特造成伤害提升20%，
+  //   持续5秒，**可叠加3层**。」
+  //   · 触发 = 变1（为我！）／空3、空7、空9（三段空翻伤害，原文「空中攻击每次空翻」）
+  //   · 「造成伤害提升」= 全伤害区 → zone:"dmg"
+  //   · 层数：引擎没有「自己身上的层数」原语（DATA_STATES 也没有层衰减）→ 按**满层近似 0.60**（20%×3），
+  //     窗口 5 秒并随每次空翻/变奏刷新。保守替代：把 value 改成 0.20（按 1 层算）或改 needFlag 手动门。
+  { id:"blt_c1_dmg", chr:"布兰特", chain:1, skills:["变1","空3","空7","空9"], forChr:["布兰特"], dur:5, zone:"dmg", value:0.60,
+    name:"布兰特1链·变奏/空翻后造成伤害+20%×3层(满层近似·5s)", who:"布兰特" },
   { id:"lp_c5_skdeep", chr:"露帕", chain:5, skills:["r11","r21"], dur:10, zone:"skilldeep", type:"共鸣解放", value:0.15, name:"露帕5链·变奏后共鸣解放加深+15%(10s)", who:"露帕" },
   { id:"lupa_c1_crit", chr:"露帕", chain:1, skill:"r01", dur:10, zone:"crit", value:0.20, name:"露帕1链·荣光后暴击+20%(10s)", who:"露帕" },
   { id:"lupa_c3_res", chr:"露帕", chain:3, skill:"r01", dur:35, zone:"res", elemType:"热熔", value:-0.15, team:true, name:"露帕3链·荣光期间全队无视15%热熔抗(35s)", who:"露帕" },
@@ -732,7 +771,9 @@ window.DATA_BUFFS = [
   { id:"st_yh_c2", chr:"釉瑚", chain:2, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"釉瑚2链·诗中物效果额外一次（手动）", who:"釉瑚" },
   { id:"st_yh_c4", chr:"釉瑚", chain:4, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"釉瑚4链·冷却（手动）", who:"釉瑚" },
   { id:"st_ktrl_c4", chr:"坎特蕾拉", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"坎特蕾拉4链·治疗加成（手动）", who:"坎特蕾拉" },
-  { id:"st_ktrl_c5", chr:"坎特蕾拉", chain:5, skill:"任意", dur:999, needFlag:true, zone:"utility", name:"坎特蕾拉5链·召唤数（手动）", who:"坎特蕾拉" },
+  // ★ v379 B6 补丁批：C5「共鸣解放弥漫的织梦水母的最大召唤数增加5」**已在引擎落地**
+  //   → `expandAuto()` 里按 `chain>=5` 给 a41.auto.times 21 → 26（与折枝 2 链 +6 同一处写法）。
+  //   原占位条目 st_ktrl_c5（utility + needFlag，「召唤数（手动）」）删除：它从来不影响任何数字，留着只会误导。
   { id:"st_ake_c2", chr:"安可", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"安可2链·回能（手动）", who:"安可" },
   { id:"st_ly_c1", chr:"凌阳", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"凌阳1链·抗打断（手动）", who:"凌阳" },
   { id:"st_ly_c2", chr:"凌阳", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"凌阳2链·回能（手动）", who:"凌阳" },

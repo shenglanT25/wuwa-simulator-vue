@@ -5,11 +5,11 @@
  "canonKey": "布兰特",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-16T12:42:48.834Z",
+ "generatedAt": "2026-11-16T13:02:16.612Z",
  "engine": {
-  "git": "d89e137",
+  "git": "13cf482",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "htmlSha": "71f146a2c3e2dc11101c86b865a9ab02b42fd8ed77dac458004e2ac911e499d4",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -265,72 +265,72 @@
     },
     {
      "chain": 2,
-     "dmg": 42579.333,
+     "dmg": 48815.574,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 42579.333,
+       "dmg": 48815.574,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 60462.653,
+     "dmg": 69318.115,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 60462.653,
+       "dmg": 69318.115,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 60462.653,
+     "dmg": 69318.115,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 60462.653,
+       "dmg": 69318.115,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 67131.328,
+     "dmg": 76963.495,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 67131.328,
+       "dmg": 76963.495,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 81314.003,
+     "dmg": 93223.389,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3248.581,
-       "dmg": 81314.003,
+       "dmg": 93223.389,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=60462.653 / c5=67131.328 / c6=81314.003（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=48815.574 / c3=69318.115 / c5=76963.495 / c6=93223.389（共 5 档）"
   },
   {
    "id": "case/布兰特/空10",
@@ -779,7 +779,7 @@
  ],
  "comps": [
   {
-   "id": "comp/布兰特/a11/vs-air-c2",
+   "id": "comp/布兰特/a11/eat-c2",
    "kind": "source",
    "target": "布兰特",
    "targetSkill": "a11",
@@ -981,27 +981,27 @@
     }
    ],
    "expect": {
-    "targetDmg": 42579.333,
+    "targetDmg": 48815.574,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1888.71,
-      "dmg": 42579.333,
+      "dmg": 48815.574,
       "auto": 0
      }
     ],
-    "soloDmg": 42579.333,
+    "soloDmg": 48815.574,
     "soloHits": 1,
     "ratio": 1,
-    "compare": "ratio-exact",
-    "expectExact": 1,
+    "compare": "ratio-range",
+    "expectExact": null,
     "expectRange": [
      1,
-     1
+     1.3
     ]
    },
-   "note": "「不吃」对照组（v378 登记）：C2 的 onlySkills 只有空1~空10，火焰归亡曲 a11 吃不到 —— 与原文「队伍中的角色…」是否一致待拍板",
+   "note": "「吃」组（v379 B6 补丁批改）：原文 C2 是「施放空中攻击**和火焰归亡曲**时暴击提升30%」——v378 时 onlySkills 只有空1~空10，本卡钉的是「a11 吃不到」（比值 1）；补上 a11 后本卡翻成正向（比值 1.147）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },

@@ -5,11 +5,11 @@
  "canonKey": "珂莱塔",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-16T12:42:48.805Z",
+ "generatedAt": "2026-11-16T13:02:16.582Z",
  "engine": {
-  "git": "d89e137",
+  "git": "13cf482",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "45e8b4a6081b7d562dce6ddc8fc756f9dc9ee60504c99d7a746ab2b2bee405a6",
+  "htmlSha": "71f146a2c3e2dc11101c86b865a9ab02b42fd8ed77dac458004e2ac911e499d4",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779
@@ -241,98 +241,98 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 24798.195,
+     "dmg": 27313.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 563.64,
-       "dmg": 24798.195,
+       "dmg": 27313.262,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 24798.195,
+     "dmg": 27313.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 563.64,
-       "dmg": 24798.195,
+       "dmg": 27313.262,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 24798.195,
+     "dmg": 27313.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 563.64,
-       "dmg": 24798.195,
+       "dmg": 27313.262,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 47860.516,
+     "dmg": 52714.595,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 47860.516,
+       "dmg": 52714.595,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 47860.516,
+     "dmg": 52714.595,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 47860.516,
+       "dmg": 52714.595,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 47860.516,
+     "dmg": 52714.595,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 47860.516,
+       "dmg": 52714.595,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 47860.516,
+     "dmg": 52714.595,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 47860.516,
+       "dmg": 52714.595,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=47860.516（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=52714.595（共 2 档）"
   },
   {
    "id": "case/珂莱塔/空11",
@@ -352,98 +352,98 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 10094.634,
+     "dmg": 11118.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 239.98,
-       "dmg": 10094.634,
+       "dmg": 11118.446,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 10094.634）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 11118.446）——按口径只存 1 条断言"
   },
   {
    "id": "case/珂莱塔/z21",
@@ -463,98 +463,98 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 36752.927,
+     "dmg": 40480.46,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 36752.927,
+       "dmg": 40480.46,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 36752.927,
+     "dmg": 40480.46,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 36752.927,
+       "dmg": 40480.46,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 36752.927,
+     "dmg": 40480.46,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 36752.927,
+       "dmg": 40480.46,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 36752.927,
+     "dmg": 40480.46,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 36752.927,
+       "dmg": 40480.46,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 36752.927,
+     "dmg": 46105.871,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 36752.927,
+       "dmg": 46105.871,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 54026.803,
+     "dmg": 67775.63,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1227.979,
-       "dmg": 54026.803,
+       "dmg": 67775.63,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 54026.803,
+     "dmg": 67775.63,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1227.979,
-       "dmg": 54026.803,
+       "dmg": 67775.63,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=54026.803（共 2 档）"
+   "verifyNote": "链敏感：断点 c4=46105.871 / c5=67775.630（共 3 档）"
   },
   {
    "id": "case/珂莱塔/e22",
@@ -562,7 +562,7 @@
    "skill": "e22",
    "skillName": "致死以终伤害",
    "skillType": "共鸣技能",
-   "mult": 644.33,
+   "mult": 1159.794,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -574,98 +574,98 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 35912.015,
+     "dmg": 71197.669,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 644.33,
-       "dmg": 35912.015,
+       "mult": 1159.794,
+       "dmg": 71197.669,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 35912.015,
+     "dmg": 71197.669,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 644.33,
-       "dmg": 35912.015,
+       "mult": 1159.794,
+       "dmg": 71197.669,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 81161.154,
+     "dmg": 121036.038,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1456.186,
-       "dmg": 81161.154,
+       "mult": 1971.65,
+       "dmg": 121036.038,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 81161.154,
+     "dmg": 121036.038,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1456.186,
-       "dmg": 81161.154,
+       "mult": 1971.65,
+       "dmg": 121036.038,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 81161.154,
+     "dmg": 121036.038,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1456.186,
-       "dmg": 81161.154,
+       "mult": 1971.65,
+       "dmg": 121036.038,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 81161.154,
+     "dmg": 121036.038,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1456.186,
-       "dmg": 81161.154,
+       "mult": 1971.65,
+       "dmg": 121036.038,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 81161.154,
+     "dmg": 121036.038,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1456.186,
-       "dmg": 81161.154,
+       "mult": 1971.65,
+       "dmg": 121036.038,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=81161.154（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=121036.038（共 2 档）"
   },
   {
    "id": "case/珂莱塔/延1",
@@ -685,122 +685,122 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 33407.611,
+     "dmg": 36795.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 33407.611,
+     "dmg": 36795.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 33407.611,
+     "dmg": 36795.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 76825.728,
+     "dmg": 84617.499,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 1032.18,
-       "dmg": 43418.117,
+       "dmg": 47821.642,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 76825.728,
+     "dmg": 84617.499,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 1032.18,
-       "dmg": 43418.117,
+       "dmg": 47821.642,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 76825.728,
+     "dmg": 84617.499,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 1032.18,
-       "dmg": 43418.117,
+       "dmg": 47821.642,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 76825.728,
+     "dmg": 84617.499,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 794.2,
-       "dmg": 33407.611,
+       "dmg": 36795.857,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 1032.18,
-       "dmg": 43418.117,
+       "dmg": 47821.642,
        "auto": 0
       }
      ]
     }
    ],
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=76825.728（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=84617.499（共 2 档）"
   }
  ],
  "comps": [
@@ -1185,19 +1185,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 20155.288,
+    "targetDmg": 22956.19,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 491.76,
-      "dmg": 20155.288,
+      "dmg": 22956.19,
       "auto": 0
      }
     ],
     "soloDmg": 20155.288,
     "soloHits": 1,
-    "ratio": 1,
+    "ratio": 1.138966112,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1205,15 +1205,15 @@
      1.3
     ]
    },
-   "note": "C4 原文是「队伍中的角色共鸣技能伤害加成提升25%」——本卡量队友是否真吃（47 号报告 §7-Q1 登记的偏差）",
+   "note": "C4「队伍中的角色共鸣技能伤害加成提升25%」——队友是否真吃。v378 时比值是 1（onlySkills 把她自己锁死），v379 删掉 onlySkills 后队友 e1 吃到 25% → 比值 1.139",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
   {
-   "id": "comp/珂莱塔/z21/selfSkill-c4",
+   "id": "comp/珂莱塔/e11/selfSkill-c4",
    "kind": "source",
    "target": "珂莱塔",
-   "targetSkill": "z21",
+   "targetSkill": "e11",
    "panels": [
     {
      "chr": "珂莱塔",
@@ -1403,30 +1403,30 @@
     {
      "t": 1.5,
      "chr": "珂莱塔",
-     "skill": "z21"
+     "skill": "e11"
     }
    ],
    "soloAxis": [
     {
      "t": 1.5,
      "chr": "珂莱塔",
-     "skill": "z21"
+     "skill": "e11"
     }
    ],
    "expect": {
-    "targetDmg": 41860.338,
+    "targetDmg": 60040.136,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 835.36,
-      "dmg": 41860.338,
+      "mult": 1087.825,
+      "dmg": 60040.136,
       "auto": 0
      }
     ],
-    "soloDmg": 36752.927,
+    "soloDmg": 52714.595,
     "soloHits": 1,
-    "ratio": 1.138966102,
+    "ratio": 1.138966087,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1434,7 +1434,7 @@
      1.4
     ]
    },
-   "note": "「吃」组：她自己施放重击 → C4 的 25% 共鸣技能加成（onlySkills 里含 z01）",
+   "note": "「吃 vs 不吃」：她自己施放重击(z01) → C4 的 25% 共鸣技能加成 → 自己的共鸣技能 e11 吃到（v378 时只有 z21 能看到，因为 onlySkills 里写的是 z01/z11/z21）。★注意：z21 本身就是三条触发技能之一，单独放 z21 时两臂都吃 → 不能拿它当对照",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1643,17 +1643,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 35912.015,
+    "targetDmg": 71197.669,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 644.33,
-      "dmg": 35912.015,
+      "mult": 1159.794,
+      "dmg": 71197.669,
       "auto": 0
      }
     ],
-    "soloDmg": 35912.015,
+    "soloDmg": 71197.669,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -1663,7 +1663,7 @@
      1
     ]
    },
-   "note": "「不吃」对照组：0 链下没有链加成，e22 只受固有技能影响 → 前后必须一位不变",
+   "note": "「不吃」对照组：0 链时 e22 没有任何链加成 → 前置 e11（变彩/示我璀璨）不许影响 e22 的伤害，比值必须一位不变。★v379 起【揭幕者】(+80%) 与【解离】(+10.14%) 已接上，两臂都吃 → 本条守的是「别串算/双算」，不要再按「固有不存在」理解",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

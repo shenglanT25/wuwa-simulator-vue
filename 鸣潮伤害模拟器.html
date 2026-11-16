@@ -4425,7 +4425,13 @@
         const iv = sd.auto.interval || 1;     // 召唤间隔（秒/只）
         const win = sd.auto.win || 30;       // 总窗口
         const burst = sd.auto.burst || 3;        // 每次触发后可持续召唤的秒数
-        const times = sd.auto.times + ((chrCN(ev.chr) === "折枝" && ((ECHO_CONFIG[ev.chr] || {}).chain || 0) >= 2) ? 6 : 0);
+        // 召唤数上限：原文字段 auto.times + 共鸣链加成
+        //   · 折枝 2 链「墨鹤数量 +6」（v220）
+        //   · 坎特蕾拉 5 链「共鸣解放弥漫的织梦水母的最大召唤数增加5」（v379 B6 补丁批：21 → 26）
+        const _autoChain = ((ECHO_CONFIG[ev.chr] || {}).chain || 0);
+        const times = sd.auto.times
+          + ((chrCN(ev.chr) === "折枝" && _autoChain >= 2) ? 6 : 0)
+          + ((chrCN(ev.chr) === "坎特蕾拉" && _autoChain >= 5) ? 5 : 0);
         // 触发源：窗口内、非本协同的伤害事件
         const triggers = base.filter(e => e !== ev && !e.auto && e.t > ev.t && e.t <= ev.t + win);
         // 候选时间点：每个触发源之后 burst 秒内、按 iv 步进
@@ -5079,8 +5085,11 @@
       const daniaRes = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
         ? { cores: 0, entropyUntil: 0, lastCore: 0, conformal: 0, vpor: 0, mode: "", jian: 0, jianUntil: 0, jianHarmUntil: -1, lastVpor: 0, pbBurstUsed: false } : null;   // 黯核 / 熵变 / 共形 / 虚质粒子 / 简并虚质 / 偏谐 / 6链引爆已用
       // 技能自带护盾：命中/施放后自动产生 shield 状态（供景燃4链等 requires 使用）
+      //   v379 B6 补丁批：布兰特 a11 火焰归亡曲的**护盾持续时间**按原文 skillInfo 改成 30 秒（原来是 15）。
+      //   原文（1206.json 共鸣回路 海中戏剧）：「施放火焰归亡曲时…**附近队伍中所有角色获得护盾**…切换至其他角色不会继承该护盾」
+      //   ＋ skillInfo「护盾持续时间 30」。C4「护盾量提升20%」与治疗量引擎未建模（见 48 号报告 §3.2），这条时长是唯一有落点的部分。
       const SHIELD_GRANT = {
-        "布兰特": { a11: 15 },
+        "布兰特": { a11: 30 },
         "千咲": { r21: 30 },
         "尤诺": { e1: 15, e2: 15, a21: 15, a22: 15, a23: 15, s21: 15, e3: 15, e4: 15 },
         "桃祈": { a21: 30, a22: 30, a23: 30 },

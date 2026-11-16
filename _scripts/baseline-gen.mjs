@@ -841,7 +841,8 @@ const ROLES = [
   {
     chr: "洛可可",
     pending: true,
-    why: "抓「C4 共鸣技能后普攻 +60%」「C6 解放开场 12s 只锁普攻幻想照进现实的无视防御」「C1 非伤害型（utility）」",
+    why: "抓「C4 共鸣技能后普攻 +60%」「C6 解放开场 12s 只锁普攻幻想照进现实的无视防御」「C1 非伤害型（utility）」" +
+      "「C5 的重击类 +80%（v379 按伤害类型口径落地：z01/z11/z12/z13/r1/a32）」",
     cases: ["e1", "z11", "z13", "r1", "s1"],
     comps: [
       {
@@ -907,15 +908,17 @@ const ROLES = [
         axis: [{ t: 0.5, chr: "珂莱塔", skill: "z01" }, { t: 1.0, chr: "洛可可", skill: "e1" }],
         soloAxis: [{ t: 1.0, chr: "洛可可", skill: "e1" }],
         expectRange: [1.0, 1.3],
-        note: "C4 原文是「队伍中的角色共鸣技能伤害加成提升25%」——本卡量队友是否真吃（47 号报告 §7-Q1 登记的偏差）"
+        note: "C4「队伍中的角色共鸣技能伤害加成提升25%」——队友是否真吃。v378 时比值是 1（onlySkills 把她自己锁死），" +
+          "v379 删掉 onlySkills 后队友 e1 吃到 25% → 比值 1.139"
       },
       {
-        id: "comp/珂莱塔/z21/selfSkill-c4",
-        target: "珂莱塔", targetSkill: "z21", panels: ["珂莱塔"], chains: { 珂莱塔: 4 },
-        axis: [{ t: 0.5, chr: "珂莱塔", skill: "z01" }, { t: 1.5, chr: "珂莱塔", skill: "z21" }],
-        soloAxis: [{ t: 1.5, chr: "珂莱塔", skill: "z21" }],
+        id: "comp/珂莱塔/e11/selfSkill-c4",
+        target: "珂莱塔", targetSkill: "e11", panels: ["珂莱塔"], chains: { 珂莱塔: 4 },
+        axis: [{ t: 0.5, chr: "珂莱塔", skill: "z01" }, { t: 1.5, chr: "珂莱塔", skill: "e11" }],
+        soloAxis: [{ t: 1.5, chr: "珂莱塔", skill: "e11" }],
         expectRange: [1.0, 1.4],
-        note: "「吃」组：她自己施放重击 → C4 的 25% 共鸣技能加成（onlySkills 里含 z01）"
+        note: "「吃 vs 不吃」：她自己施放重击(z01) → C4 的 25% 共鸣技能加成 → 自己的共鸣技能 e11 吃到（v378 时只有 z21 能看到，" +
+          "因为 onlySkills 里写的是 z01/z11/z21）。★注意：z21 本身就是三条触发技能之一，单独放 z21 时两臂都吃 → 不能拿它当对照"
       },
       {
         id: "comp/珂莱塔/e22/noChain",
@@ -923,7 +926,8 @@ const ROLES = [
         axis: [{ t: 0.5, chr: "珂莱塔", skill: "e11" }, { t: 1.0, chr: "珂莱塔", skill: "e22" }],
         soloAxis: [{ t: 1.0, chr: "珂莱塔", skill: "e22" }],
         expectRange: [1.0, 1.0], expectExact: 1,
-        note: "「不吃」对照组：0 链下没有链加成，e22 只受固有技能影响 → 前后必须一位不变"
+        note: "「不吃」对照组：0 链时 e22 没有任何链加成 → 前置 e11（变彩/示我璀璨）不许影响 e22 的伤害，比值必须一位不变。" +
+          "★v379 起【揭幕者】(+80%) 与【解离】(+10.14%) 已接上，两臂都吃 → 本条守的是「别串算/双算」，不要再按「固有不存在」理解"
       }
     ],
     units: [
@@ -951,12 +955,13 @@ const ROLES = [
     cases: ["a11", "空10", "z11", "r1", "e1"],
     comps: [
       {
-        id: "comp/布兰特/a11/vs-air-c2",
+        id: "comp/布兰特/a11/eat-c2",
         target: "布兰特", targetSkill: "a11", panels: ["布兰特"], chains: { 布兰特: 2 },
         axis: [{ t: 0.5, chr: "布兰特", skill: "空1" }, { t: 1.0, chr: "布兰特", skill: "a11" }],
         soloAxis: [{ t: 1.0, chr: "布兰特", skill: "a11" }],
-        expectRange: [1.0, 1.0], expectExact: 1,
-        note: "「不吃」对照组（v378 登记）：C2 的 onlySkills 只有空1~空10，火焰归亡曲 a11 吃不到 —— 与原文「队伍中的角色…」是否一致待拍板"
+        expectRange: [1.0, 1.3],
+        note: "「吃」组（v379 B6 补丁批改）：原文 C2 是「施放空中攻击**和火焰归亡曲**时暴击提升30%」——" +
+          "v378 时 onlySkills 只有空1~空10，本卡钉的是「a11 吃不到」（比值 1）；补上 a11 后本卡翻成正向（比值 1.147）"
       },
       {
         id: "comp/布兰特/空10/vs-air-c2",
@@ -996,7 +1001,7 @@ const ROLES = [
   {
     chr: "坎特蕾拉",
     pending: true,
-    why: "抓「声骸双施放类型 e11/a31/a41」「C5 召唤数 +5 未落地」「专武海的呢喃第 2 层抗性口径（v378 挂上）」",
+    why: "抓「声骸双施放类型 e11/a31/a41」「C5 召唤数 +5（v379 落地：times 21→26）」「专武海的呢喃第 2 层抗性口径（v378 挂上）」",
     cases: ["e11", "a31", "a41", "a51", "变01"],
     comps: [
       {
@@ -1005,7 +1010,8 @@ const ROLES = [
         axis: [{ t: 0.5, chr: "坎特蕾拉", skill: "e11" }, { t: 1.0, chr: "坎特蕾拉", skill: "a41" }],
         soloAxis: [{ t: 1.0, chr: "坎特蕾拉", skill: "a41" }],
         expectRange: [1.0, 1.3],
-        note: "C5「共鸣解放弥漫的织梦水母的最大召唤数增加 5」目前没有落点（见 47 号报告 §7-Q3）——本卡把现状钉住，改口径时它会变。"
+        note: "C5「共鸣解放弥漫的织梦水母的最大召唤数增加 5」：v379 起由 expandAuto() 按 chain>=5 给 a41.auto.times 21→26，" +
+          "召唤数本身由 rotation/坎特蕾拉@c{3,6} 与 test-engine C251 守（本卡只量「前置 e11 是否改变 a41 自身伤害」）"
       },
       {
         id: "comp/坎特蕾拉/a31/noChain",
@@ -1024,12 +1030,15 @@ const ROLES = [
     ],
     rotation: {
       chains: [0, 1, 3, 6],
+      // v379：把「弥漫」整段 25 秒窗口铺开（a41 开窗 → 之后每 1 秒一次有效伤害），
+      //   否则引擎的协同召唤排不满 21/26 只，C5 的 +5 在卡上看不出来。
       rows: [
         { t: 0.5, chr: "坎特蕾拉", skill: "e11" },
         { t: 1.3, chr: "坎特蕾拉", skill: "a31" },
         { t: 2.1, chr: "坎特蕾拉", skill: "a41" },
         { t: 2.9, chr: "坎特蕾拉", skill: "a51" },
-        { t: 3.7, chr: "坎特蕾拉", skill: "变01" }
+        ...Array.from({ length: 25 }, (_, i) => ({ t: 3.0 + i * 1.0, chr: "坎特蕾拉", skill: (i % 3 === 0 ? "a01" : (i % 3 === 1 ? "a02" : "a03")) })),
+        { t: 28.5, chr: "坎特蕾拉", skill: "变01" }
       ]
     }
   }
