@@ -5835,6 +5835,205 @@ export async function runAll() {
   } catch (e) { n236 = String(e.message); }
   add("C236", "夏空/露帕 B级核对落点", c236, n236);
 
+  // ======================= v376 B5 补丁批（44 号 §7 拍板：Q1/Q2/Q3/Q4） =======================
+  // C237 卡提希娅 30 条技能全部按**生命上限**（scale:"life"）—— 用户 2026-11-16 拍板（44 号 §7-Q3）
+  //   原文口径：`Engine.Damage.hit` 的 scale==="life" 分支
+  //     生命基准 = (角色 life + 声骸固定生命) × (1 + 声骸生命% + hpPct)，**攻击% 与固定攻击一律不进**
+  let c237 = false, n237 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卡提希娅');
+      var list = SKILLS['卡提希娅'] || [];
+      var lifeN = list.filter(function(s){ return s.scale === 'life'; }).length;
+      var noScale = list.filter(function(s){ return s.scale !== 'life'; }).map(function(s){ return s.id; });
+      var eb = echoBonus('卡提希娅', '气动', '普攻');
+      var lifeBase = ((CHARS['卡提希娅'].life||0) + (eb.flatLife||0)) * (1 + (eb.lifePct||0));
+      var atkBase = whiteAtkOf('卡提希娅') * (1 + (eb.atkPct||0)) + eb.fixAtk;
+      function one(sid){ var r = Engine.Damage.hit('卡提希娅', sid, [], whiteAtkOf('卡提希娅'), null, 1, 0);
+        return { atk: r.atk, dmg: r.dmgVal, mult: r.mult }; }
+      var res = {};
+      ['a01','e01','r1','空13'].forEach(function(s){ res[s] = one(s); });
+      // 对照组：非生命倍率的角色（夏空 a1）必须仍按攻击 —— atk = 白值 ×(1+攻击%) + 固定攻击
+      var xeb = echoBonus('夏空', '气动', '普攻');
+      var xkAtkBase = whiteAtkOf('夏空') * (1 + (xeb.atkPct || 0)) + xeb.fixAtk;
+      var xk = Engine.Damage.hit('夏空', 'a1', [], whiteAtkOf('夏空'), null, 1, 0);
+      return JSON.stringify({ total: list.length, lifeN: lifeN, noScale: noScale,
+        life: CHARS['卡提希娅'].life, flatLife: eb.flatLife || 0, lifePct: eb.lifePct || 0,
+        lifeBase: lifeBase, atkBase: atkBase, res: res,
+        xkAtk: xk.atk, xkAtkBase: xkAtkBase });
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+    const allLife = o.lifeN === 30 && JSON.stringify(o.noScale) === '["q"]';   // q = 运行时声骸技能（无倍率，不参与）
+    const atkIsLife = Object.values(o.res).every(r => near(r.atk, o.lifeBase));
+    const notAtk = Object.values(o.res).every(r => Math.abs(r.atk - o.atkBase) > 1);
+    c237 = allLife && atkIsLife && notAtk && near(o.xkAtk, o.xkAtkBase);
+    n237 = "scale:\"life\" " + o.lifeN + "/30 条（只有 q 声骸技能无倍率）｜生命基准 " + Math.round(o.lifeBase).toLocaleString()
+      + "（= (" + o.life.toLocaleString() + " + " + o.flatLife.toLocaleString() + ") × (1 + " + (o.lifePct * 100).toFixed(1) + "%)）"
+      + " vs 攻击基准 " + Math.round(o.atkBase).toLocaleString()
+      + "｜a01/e01/r1/空13 的 atk 全部 = 生命基准 ✓｜对照：夏空 a1 仍按攻击（" + Math.round(o.xkAtk) + " = 白值 + 攻击% + 固定攻击）";
+  } catch (e) { n237 = String(e.message); }
+  add("C237", "卡提希娅30条技能按生命上限", c237, n237);
+
+  // C238 生命上限变化 → 她的技能伤害同比变化；攻击变化 → 一位不动（证明「按生命而不是按攻击」）
+  let c238 = false, n238 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卡提希娅');
+      var L0 = CHARS['卡提希娅'].life, A0 = CHARS['卡提希娅'].atk;
+      var eb = echoBonus('卡提希娅', '气动', '普攻');
+      var flat = eb.flatLife || 0;
+      // 生命基准只翻倍「角色基础生命」，声骸固定生命不动 → 期望比值 = (2L+flat)/(L+flat)
+      var expectRatio = (2 * L0 + flat) / (L0 + flat);
+      var atk0 = CHARS['卡提希娅'].atk;
+      function dmg(sid){ return Engine.Damage.hit('卡提希娅', sid, [], whiteAtkOf('卡提希娅'), null, 1, 0).dmgVal; }
+      var base = {}; ['a01','a02','e01','r1','变01'].forEach(function(s){ base[s] = dmg(s); });
+      CHARS['卡提希娅'].life = L0 * 2;
+      var dbl = {}; ['a01','a02','e01','r1','变01'].forEach(function(s){ dbl[s] = dmg(s); });
+      CHARS['卡提希娅'].life = L0;
+      // 攻击翻倍（应无影响：生命倍率的技能不吃攻击）
+      CHARS['卡提希娅'].atk = A0 * 2;
+      var atkUp = {}; ['a01','a02','e01','r1'].forEach(function(s){ atkUp[s] = dmg(s); });
+      CHARS['卡提希娅'].atk = A0;
+      // 对照组：夏空的生命翻倍 → 她的技能不该变（她按攻击）
+      var xL0 = CHARS['夏空'].life;
+      var x0 = Engine.Damage.hit('夏空','a1',[],whiteAtkOf('夏空'),null,1,0).dmgVal;
+      CHARS['夏空'].life = xL0 * 2;
+      var x1 = Engine.Damage.hit('夏空','a1',[],whiteAtkOf('夏空'),null,1,0).dmgVal;
+      CHARS['夏空'].life = xL0;
+      return JSON.stringify({ expectRatio: expectRatio, base: base, dbl: dbl, atkUp: atkUp, x0: x0, x1: x1 });
+    })()`));
+    const ratio2 = Object.keys(o.base).every(k => Math.abs(o.dbl[k] / o.base[k] - o.expectRatio) < 1e-9);
+    const atkFree = Object.keys(o.atkUp).every(k => Math.abs(o.atkUp[k] - o.base[k]) < 1e-6);
+    const xSame = Math.abs(o.x1 - o.x0) < 1e-9;
+    c238 = ratio2 && atkFree && xSame;
+    n238 = "生命上限 ×2 → a01/a02/e01/r1/变01 伤害全部 ×" + (o.dbl.a01 / o.base.a01).toFixed(6)
+      + "（= (2×14,800 + 4,560)/(14,800 + 4,560)，声骸固定生命不翻倍 → " + o.expectRatio.toFixed(6) + "；"
+      + o.base.a01.toFixed(3) + " → " + o.dbl.a01.toFixed(3) + "）"
+      + "｜攻击 ×2 → 一位不动（a01 仍 " + o.atkUp.a01.toFixed(3) + "）｜对照：夏空生命 ×2 → a1 不变（她按攻击）";
+  } catch (e) { n238 = String(e.message); }
+  add("C238", "生命上限变化→伤害同比（攻击则不动）", c238, n238);
+
+  // C239 夏空【音律独奏】= 常驻（用户 2026-11-16 确认，44 号 §7-Q1 结案）—— 冻结断言，改了就 FAIL
+  let c239 = false, n239 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('夏空'); ensureChar('卡提希娅');
+      var b = DATA_BUFFS.filter(function(x){ return x.id === 'xk_yinlv_elem'; })[0] || {};
+      ECHO_CONFIG['夏空'].chain = 0;
+      // 行为：a4 触发后**一直**有效（轴尾 12 秒仍生效），且只由 a4 触发
+      var r = runSimulation([{t:1,chr:'夏空',skill:'a4',res:0},{t:12,chr:'卡提希娅',skill:'a01',res:0}]);
+      var on = (r.hits||[]).filter(function(h){ return chrCN(h.chr)==='卡提希娅'; })
+        .map(function(h){ return (h.buffs||[]).some(function(n){ return /音律独奏/.test(n); }); })[0];
+      var r2 = runSimulation([{t:1,chr:'夏空',skill:'e1',res:0},{t:12,chr:'卡提希娅',skill:'a01',res:0}]);
+      var off = (r2.hits||[]).filter(function(h){ return chrCN(h.chr)==='卡提希娅'; })
+        .map(function(h){ return (h.buffs||[]).some(function(n){ return /音律独奏/.test(n); }); })[0];
+      return JSON.stringify({ dur: b.dur, skills: b.skills, zone: b.zone, elemType: b.elemType, value: b.value, team: !!b.team, on: on, off: off });
+    })()`));
+    c239 = o.dur === 999 && JSON.stringify(o.skills) === '["a4"]' && o.zone === 'elem'
+      && o.elemType === '气动' && Math.abs(o.value - 0.24) < 1e-9 && o.team === true
+      && o.on === true && o.off === false;
+    n239 = "dur=" + o.dur + "（常驻，用户 2026-11-16 确认）｜skills=" + JSON.stringify(o.skills)
+      + "（只 a4）｜气动 +" + (o.value * 100) + "% 全队｜行为：a4 后 11 秒仍生效=" + o.on + "；换 e1 触发=" + o.off;
+  } catch (e) { n239 = String(e.message); }
+  add("C239", "夏空音律独奏常驻（冻结）", c239, n239);
+
+  // C240 夏空 C2 窗口 = 「r01 之后，直到夏空下次登场」（用户 2026-11-16 拍板，44 号 §7-Q2）
+  //   口径：轴行的 chr 就是登场信息；别的角色登场 = 她离场（窗口继续），她再次登场那一刻闭合。
+  let c240 = false, n240 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('夏空'); ensureChar('卡提希娅');
+      var b = DATA_BUFFS.filter(function(x){ return x.id === 'ch__2_elem_28'; })[0] || {};
+      function probe(ch){
+        ECHO_CONFIG['夏空'].chain = ch;
+        var r = runSimulation([
+          {t:0.5,chr:'夏空',skill:'r01',res:0},
+          {t:1.0,chr:'夏空',skill:'a1',res:0},
+          {t:2.0,chr:'卡提希娅',skill:'a01',res:0},
+          {t:3.0,chr:'卡提希娅',skill:'a02',res:0},
+          {t:4.0,chr:'夏空',skill:'a1',res:0},
+          {t:5.0,chr:'卡提希娅',skill:'a03',res:0}
+        ]);
+        var rows = (r.hits||[]).filter(function(h){ return chrCN(h.chr)==='卡提希娅'; }).map(function(h){
+          return { t: h.t, on: (h.buffs||[]).some(function(n){ return /歌者的三重华彩/.test(n); }) };
+        });
+        return rows;
+      }
+      var c2 = probe(2), c0 = probe(0);
+      // 没施放 r01 时不该开窗
+      ECHO_CONFIG['夏空'].chain = 2;
+      var rNo = runSimulation([{t:1.0,chr:'夏空',skill:'a1',res:0},{t:2.0,chr:'卡提希娅',skill:'a01',res:0}]);
+      var noR01 = (rNo.hits||[]).filter(function(h){ return chrCN(h.chr)==='卡提希娅'; })
+        .map(function(h){ return (h.buffs||[]).some(function(n){ return /歌者的三重华彩/.test(n); }); })[0];
+      ECHO_CONFIG['夏空'].chain = 0;
+      return JSON.stringify({ b: { dur: b.dur, untilLeave: !!b.untilLeave, skills: b.skills, zone: b.zone, value: b.value },
+        c2: c2, c0: c0, noR01: noR01 });
+    })()`));
+    const t2 = o.c2.filter(r => r.t === 2)[0], t3 = o.c2.filter(r => r.t === 3)[0], t5 = o.c2.filter(r => r.t === 5)[0];
+    const c2Ok = o.b.untilLeave === true && JSON.stringify(o.b.skills) === '["r01"]'
+      && Math.abs(o.b.value - 0.4) < 1e-9 && o.b.zone === 'elem'
+      && t2 && t2.on === true && t3 && t3.on === true      // 夏空离场期间：一直有效
+      && t5 && t5.on === false                              // 切回夏空之后：立刻失效
+      && o.noR01 === false                                  // 没施放 r01 → 从来没有
+      && o.c0.every(r => r.on === false);                   // 0 链没有这条
+    c240 = c2Ok;
+    n240 = "窗口口径：施放 r01 开窗 → 别的角色登场算夏空离场（继续有效）→ 夏空再次登场闭合"
+      + "｜实测 2 链：t=2 生效=" + (t2 && t2.on) + "、t=3 生效=" + (t3 && t3.on)
+      + "、t=5（夏空 t=4 已回来）生效=" + (t5 && t5.on) + "｜没放 r01=" + o.noR01 + "｜0 链恒 false";
+  } catch (e) { n240 = String(e.message); }
+  add("C240", "夏空C2窗口=到夏空下次登场", c240, n240);
+
+  // C241 卡提希娅 C2 第二半（44 号 §7-Q4）：`zone:"effectSettleOnce"` 无条件一次性结算
+  //   · 与 C6 的 `zone:"effectSettle"`（满层再附加才结算）**两条各记各的**：链数只开 C6 时 C6 出现而 once 不出现，反之亦然
+  //   · 「不消耗层数」：结算后目标层数 == 结算时用的层数
+  let c241 = false, n241 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卡提希娅');
+      function probe(ch, axis){
+        ECHO_CONFIG['卡提希娅'].chain = ch;
+        var r = runSimulation(axis);
+        var eff = (r.effDetail||[]).map(function(d){ return { t:d.t, stacks:d.stacks, dmg:Math.round(d.dmg||0),
+          settle:!!d.settle, once:!!d.settleOnce, by:d.settleBy||'' }; });
+        var once = eff.filter(function(d){ return d.once; });
+        var c6 = eff.filter(function(d){ return d.settle; });
+        var last = (r.hits||[]).filter(function(h){ return chrCN(h.chr)==='卡提希娅'; }).pop() || {};
+        var stAfter = (last.targetState && last.targetState['风蚀效应']) ? last.targetState['风蚀效应'].stacks : 0;
+        return { once: once, c6: c6, stAfter: stAfter, hitT: last.t };
+      }
+      // 轴：r1（布防）→ a04（+1 层，看「下一击」消费）
+      var ax = [{t:1,chr:'卡提希娅',skill:'r1',res:0},{t:2,chr:'卡提希娅',skill:'a04',res:0}];
+      var out = {};
+      [0,1,2,5,6].forEach(function(ch){ out['C'+ch] = probe(ch, ax); });
+      // 布防技能自己那一击不消费：只放 r1 一击
+      out.onlyR1 = probe(2, [{t:1,chr:'卡提希娅',skill:'r1',res:0}]);
+      // 没布防（r1 之前先打 a04）→ 不该有一次性结算
+      out.noArm = probe(2, [{t:1,chr:'卡提希娅',skill:'a04',res:0},{t:2,chr:'卡提希娅',skill:'e01',res:0}]);
+      ECHO_CONFIG['卡提希娅'].chain = 0;
+      var b = DATA_BUFFS.filter(function(x){ return x.zone === 'effectSettleOnce'; })[0] || {};
+      return JSON.stringify({ out: out, def: { id:b.id, skills:b.skills, stacks:b.stacks, effect:b.effect, chain:b.chain, dur:b.dur } });
+    })()`));
+    const C0 = o.out.C0, C1 = o.out.C1, C2 = o.out.C2, C5 = o.out.C5, C6 = o.out.C6;
+    const defOk = o.def.id === 'kty_c2_settleOnce' && JSON.stringify(o.def.skills) === '["r1"]'
+      && o.def.stacks === 3 && o.def.effect === '风蚀效应' && o.def.chain === 2;
+    const onceOnce = C2.once.length === 1 && C2.once[0].t === 2 && C2.once[0].dmg > 0
+      && C2.once[0].by === 'kty_c2_settleOnce';
+    const noOnceLow = C0.once.length === 0 && C1.once.length === 0;      // 0/1 链没有这条
+    const notOnArm = o.out.onlyR1.once.length === 0;                     // 布防那一击不消费
+    const noArmNo = o.out.noArm.once.length === 0;                       // 没布防就没有
+    const c6OnlyAt6 = C2.c6.length === 0 && C5.c6.length === 0 && C6.c6.length === 1;   // C6 满层才结算
+    const onceAt6 = C6.once.length === 1;                                // 6 链一次性结算照旧
+    const noConsume = C2.once[0] && C2.stAfter === C2.once[0].stacks;    // 结算不消耗层数
+    c241 = defOk && onceOnce && noOnceLow && notOnArm && noArmNo && c6OnlyAt6 && onceAt6 && noConsume;
+    n241 = "effectSettleOnce 定义：skills=" + JSON.stringify(o.def.skills) + "、+3 层、" + o.def.effect + "、2 链起"
+      + "｜2 链：t=2 一次性结算 1 次（" + (C2.once[0] ? C2.once[0].stacks + " 层 " + C2.once[0].dmg.toLocaleString() : "—")
+      + "），结算后层数仍 " + C2.stAfter + "（不消耗）"
+      + "｜0/1 链一次性结算 " + (C0.once.length + C1.once.length) + " 次"
+      + "｜C6（满层才结算）次数：2 链 " + C2.c6.length + " / 5 链 " + C5.c6.length + " / 6 链 " + C6.c6.length
+      + "｜6 链同一轴上一次性结算 " + C6.once.length + " 次 —— 两套窗口各记各的，互不顶替";
+  } catch (e) { n241 = String(e.message); }
+  add("C241", "卡提希娅C2一次性结算（新原语）", c241, n241);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

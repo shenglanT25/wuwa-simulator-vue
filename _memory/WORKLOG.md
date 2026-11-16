@@ -2380,3 +2380,18 @@ KPI 未变（四把不在当前两方案），**51 项全绿**（新增 C49）�
    并把理由写进报告。**反模式**：为了让 `baseline-run.mjs` 变绿而重锁 —— 与「数字变了必须归因」的纪律直接冲突。
 4. **套装口径以官方 WIKI 为准**（`_scripts\_appfeng-cache` 的 `official.echo` 有旧值，如清宵=隐世回光）；
    4C 主词条取官方首选项，**若暴击率合计 >100% 取该行次选项**（这条规则待用户最终拍板）。
+
+---
+
+## v376（2026-11-16）B5 补丁批（44 号 §7 拍板：Q1/Q2/Q3/Q4 落地，Q5/Q6 只核）
+
+- 会话：数字助理派发的编程子会话（单会话，无并行冲突）。报告：`机制交流\45-B5补丁批报告.md`。
+- 动了哪些文件：`鸣潮伤害模拟器.html`（2 处原语：`untilLeave` 闭合、`effectSettleOnce` 布防/消费）、
+  `data\角色-技能.js`（卡提希娅 30 条 `scale:"life"`）、`data\增益-BUFFS.js`（3 条：`xk_yinlv_elem` 注明 / `ch__2_elem_28` 改窗口 / 新增 `kty_c2_settleOnce`）、
+  `_scripts\test-engine.mjs`（+C237~C241）、`_scripts\baseline-gen.mjs`（重锁旧值留痕）、
+  `_scripts\schema-check.mjs` 与 `audit-duplicates.mjs`（白名单 +`effectSettleOnce`）、`audit-coverage.mjs`（缺口文案）、
+  基准 4 张卡 + 1 条轴 + `manifest.json`。
+- 收工实测：**244 项全绿** ｜ 基线 **1,190,900 / 2,334,779 一位没动** ｜ 基准 **198/198** ｜ schema **H=0** ｜
+  audit **⑥=0、⑦ 仅 `qs_c6_heavy`** ｜ `migrate-fingerprint` **1240 行 0 差异**。
+- 给后续会话：**两个新原语** —— `untilLeave`（窗口开到归属角色下次登场）与 `zone:"effectSettleOnce"`（布防式一次性结算，
+  **别和 `effectSettle` 混用**：前者不看层数，后者必须满层）。台账见 `26-声明化迁移台账.md` §4.6。

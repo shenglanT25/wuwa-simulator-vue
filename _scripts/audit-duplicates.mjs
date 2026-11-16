@@ -54,9 +54,11 @@ const out = run(`(function(){
   // ⑥ zone 未处理：引擎 switch 不认的 zone 会静默不生效
   //   v375 B5：+effectSettle —— 「满层再附加 → 立即结算一次」的窗口标记（引擎 settleWindowOf 读它，
   //   本身不参与任何乘区计算），卡提希娅 C6 风蚀用
+  //   v376：+effectSettleOnce —— 「布防 → 下一次直接伤害后一次性结算」的标记（引擎 runSimulation 的
+  //   _settleOnce 读它），卡提希娅 C2 用；同样不参与任何乘区计算
   var HANDLED = ["atk","dmg","elem","skill","hpPct","utility","defPct","defMult","deep","gndeep",
     "effectdeep","effect","elemdeep","def","fixAtk","skilldeep","vuln","crit","cdm","res","fixDmg",
-    "mult","multType","multAdd","final","harm","er","effCap","skillBoostMult","effectSettle"];
+    "mult","multType","multAdd","final","harm","er","effCap","skillBoostMult","effectSettle","effectSettleOnce"];
   var badZone = [];
   BUFFS.forEach(function(b){ if (b.zone && HANDLED.indexOf(b.zone) < 0) badZone.push(b.id + "/" + b.zone); });
 

@@ -597,9 +597,11 @@ const ROLES = [
           { t: 1.0, chr: "卡提希娅", skill: "a01" }
         ],
         soloAxis: [{ t: 1.0, chr: "卡提希娅", skill: "a01" }],
-        expectRange: [1.04, 1.08],
-        note: "维度②「吃」：露帕 r01 开追猎 → 全队攻击 +6%（卡提希娅那次变奏把追猎强化到 +12%，见 buffIds 的「追猎·攻击+12%」）；" +
-          "荣光的「无视 3% 热熔抗」对气动目标无效，追猎的「热熔伤害 +10%」也不吃 → 比值只剩攻击那一档（攻击是加算池，稀释到 ≈1.06）"
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②（v376 口径变更）：露帕 r01 开追猎 → 全队**攻击 +6%**（这次变奏把追猎强化到 +12%），" +
+          "但 **卡提希娅从 v376 起是生命倍率角色**（30 条技能 scale:\"life\"）→ 攻击% 与固定攻击都不进乘区 → 对她是零收益，比值精确 ×1。" +
+          "★ 这张卡因此从「吃」变成**护栏**：守「生命倍率角色不会把攻击% 错吃进去」；追猎真的给队友的证据由 C236 与露帕自己的卡负责。" +
+          "荣光「无视 3% 热熔抗」对气动目标无效、追猎的「热熔伤害 +10%」也不吃 → 整条轴确实一位不动"
       },
       {
         id: "comp/露帕~卡提希娅/a01/hunt-c3",
@@ -609,10 +611,10 @@ const ROLES = [
           { t: 1.0, chr: "卡提希娅", skill: "a01" }
         ],
         soloAxis: [{ t: 1.0, chr: "卡提希娅", skill: "a01" }],
-        expectRange: [1.04, 1.08],
+        expectRange: [1.0, 1.0], expectExact: 1,
         note: "维度②（链门对照，轴与 C0 那条逐行相同，只差链数）：3 链把荣光换成「无视 15% 热熔抗」（lupa_c3_res）" +
-          "+ 追猎的热熔额外 +10% 免「3 名热熔」条件，但卡提希娅是气动 → 抗性/热熔都不生效；本条验证「追猎攻击那一档不因链数变化」，" +
-          "两条卡比值应相同（实测都是 1.06001）"
+          "+ 追猎的热熔额外 +10% 免「3 名热熔」条件，但卡提希娅是气动 → 抗性/热熔都不生效；" +
+          "加上 v376 起她按生命倍率（攻击% 不进乘区）→ 两条卡比值都精确 ×1，验证「链数变化也不该动她一个数」"
       },
       {
         id: "comp/露帕~卡提希娅/a01/outro",
@@ -700,9 +702,11 @@ const ROLES = [
         target: "卡提希娅", targetSkill: "a01", panels: ["卜灵", "卡提希娅"], chains: { 卜灵: 0, 卡提希娅: 0 },
         axis: [{ t: 0.3, chr: "卜灵", skill: "延1" }, { t: 1.0, chr: "卡提希娅", skill: "a01" }],
         soloAxis: [{ t: 1.0, chr: "卡提希娅", skill: "a01" }],
-        expectRange: [1.19, 1.23],
-        note: "维度②「吃」（两层叠）：①卜灵延1【役将驱邪】「附近队伍中所有角色全伤害加深 15%，持续 30 秒」（bl_outro_deep，team）；" +
-          "②同一条延1 还为队伍回血 → 卜灵套装【隐世回光】5 件「自身为友方提供治疗时，全队攻击 +15%，30 秒」。两项不同乘区 → 实测 1.2094"
+        expectRange: [1.10, 1.13],
+        note: "维度②「吃」（v376 起只剩一层）：①卜灵延1【役将驱邪】「附近队伍中所有角色全伤害加深 15%，持续 30 秒」（bl_outro_deep，team）" +
+          "②同一条延1 还为队伍回血 → 卜灵套装【隐世回光】5 件「自身为友方提供治疗时，全队攻击 +15%，30 秒」。" +
+          "★ **卡提希娅 v376 起是生命倍率角色**（scale:\"life\"）→ ②那条攻击 +15% 对她是零收益 → 比值从 1.2094 降到 1.1250" +
+          "（= (1+0.20+0.15)/(1+0.20)，只剩全伤加深那一层）；这条也顺带守住「攻击% 不会串进生命倍率」"
       },
       {
         id: "comp/卜灵~卡提希娅/a01/zhenOnly",
@@ -739,6 +743,61 @@ const PLANS = [
   { id: "plan_jin", note: "预设队·今折守（与 test-engine.mjs C5 同口径；权威仍是 C5 的 BASELINE 常量）" },
   { id: "plan_zanfei", note: "预设队·赞菲光（同上）" }
 ];
+
+// ============================================================
+// 重锁留痕（v376）：把「改前 → 改后」的数值变化写进 manifest.relock.oldValues
+//   ★ 为什么要它：`--relock` 只记「何时/为什么」，看不到「旧值是多少」。
+//     44 号 §7-Q3 的重锁要求「manifest 里写明原因**与旧值**」→ 生成器在覆盖前把旧卡里的
+//     可比数值抽出来（只抽数字路径，不含 generatedAt / 引擎指纹 / 人工备注这类会自然变动的字段）。
+// ============================================================
+const RELOCK_OLD = {};   // absPath -> { id, values: {path: value} }
+
+function numPaths(obj, prefix, out) {
+  if (obj == null) return out;
+  if (typeof obj === "number") { out[prefix] = obj; return out; }
+  if (Array.isArray(obj)) { obj.forEach((v, i) => numPaths(v, prefix + "[" + i + "]", out)); return out; }
+  if (typeof obj === "object") {
+    for (const k of Object.keys(obj)) {
+      // 只抽「期望值/实测值」这几类字段
+      if (/^(generatedAt|engine|verified|verifyNote|note|why|buffIds|deterministic)$/.test(k)) continue;
+      numPaths(obj[k], prefix ? prefix + "." + k : k, out);
+    }
+  }
+  return out;
+}
+
+function snapshotOld(file) {
+  const j = readJson(file);
+  if (!j) return;
+  const id = j.id || (j.chr ? "panel/" + j.chr : path.basename(file, ".json"));
+  RELOCK_OLD[file] = { id, values: numPaths(j, "", {}) };
+}
+for (const f of fs.readdirSync(CARDS_DIR).filter((x) => x.endsWith(".json"))) snapshotOld(path.join(CARDS_DIR, f));
+for (const f of fs.readdirSync(ROT_DIR).filter((x) => x.endsWith(".json"))) snapshotOld(path.join(ROT_DIR, f));
+
+function relockDiff(file) {
+  const old = RELOCK_OLD[file];
+  if (!old) return null;                       // 全新文件不算「重锁」
+  const now = readJson(file);
+  if (!now) return null;
+  const id = now.id || (now.chr ? "panel/" + now.chr : path.basename(file, ".json"));
+  const vals = numPaths(now, "", {});
+  const changes = [];
+  for (const k of Object.keys(vals)) {
+    if (!(k in old.values)) continue;
+    const a = old.values[k], b = vals[k];
+    if (Math.abs(a - b) > 1e-9) changes.push({ path: k, from: a, to: b });
+  }
+  for (const k of Object.keys(old.values)) if (!(k in vals)) changes.push({ path: k, from: old.values[k], to: null });
+  if (!changes.length) return null;
+  return {
+    file: path.relative(WS, file).replace(/\\/g, "/"), id,
+    changed: changes.length,
+    // 只保留前 24 条最上游的变化（面板/单技能/比值），避免 manifest 爆掉
+    changes: changes.slice(0, 24)
+  };
+}
+
 
 // ============================================================
 // 主流程
@@ -1009,7 +1068,21 @@ const manifest = {
     return [...all].filter((p) => fs.existsSync(p)).sort()
       .map((p) => ({ path: path.relative(WS, p).replace(/\\/g, "/"), sha256: sha256File(p) }));
   })(),
-  relock: { mode: RELOCK, reason: REASON, at: new Date().toISOString() }
+  relock: {
+    mode: RELOCK, reason: REASON, at: new Date().toISOString(),
+    // v376：重锁留痕 —— 每张**已存在**的卡在被覆盖前后的数值差异（只抽数字路径）
+    oldValues: [...written].map(relockDiff).filter(Boolean)
+      .map((d) => ({ ...d, changes: d.changes.map((c) => ({ ...c, from: +c.from.toFixed(6), to: c.to == null ? null : +c.to.toFixed(6) })) })),
+    // 历史：保留最近 10 次重锁的（时间/原因/旧值），不会被下一次重锁覆盖
+    history: [
+      {
+        at: new Date().toISOString(), mode: RELOCK, reason: REASON,
+        oldValues: [...written].map(relockDiff).filter(Boolean)
+          .map((d) => ({ ...d, changes: d.changes.map((c) => ({ ...c, from: +c.from.toFixed(6), to: c.to == null ? null : +c.to.toFixed(6) })) }))
+      },
+      ...((readJson(path.join(BASE_DIR, "manifest.json")) || {}).relock || {}).history || []
+    ].slice(0, 10)
+  }
 };
 writeJson(path.join(BASE_DIR, "manifest.json"), manifest);
 fs.writeFileSync(path.join(BASE_DIR, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n", "utf8");

@@ -4812,6 +4812,12 @@
       // 已施加的效应集合（角色技能为敌人添加效应后，onEffect 类 buff 才可触发）
       const appliedEffects = new Set();                 // 兼容旧逻辑（有/无）
       const targetState = {};                           // 目标状态：{效应名:{stacks,until}}
+      // ★ v376 Q4：`zone:"effectSettleOnce"` 的「布防表」——每个角色最多一条待命的一次性结算
+      //   数据来源：BUFFS 里 zone==="effectSettleOnce" 的条目（当前只有卡提希娅 C2 一条，不认角色名）
+      const _settleOnce = {
+        defs: _allBuffs.filter(function (b) { return b.zone === "effectSettleOnce"; }),
+        pend: new Map()      // chrCN -> {id, effect, stacks, t}
+      };
       if (seed && seed.targetState) { for (const _k in seed.targetState) targetState[_k] = seed.targetState[_k]; }
       const teamHasQX = axisChrs.has("千咲") || axisChrs.has("qianxiao");   // 千咲 -> 效应上限+3
       let prevT = 0;                                    // 上一步时间（用于 stateTick）
@@ -5109,6 +5115,21 @@
         stateTick(targetState, _dt, ev.t || 0, teamHasQX);
         prevT = ev.t || 0;
         // 触发 buff：该技能触发的 buff 从当前时刻起生效 dur 秒；同 id 重复触发则刷新窗口
+        // ★ v376 Q2：`untilLeave:true` 的窗口先做「闭合」判断（必须在 triggerBuffs 之前 —— 否则夏空一登场就重开
+        //   会被这一步立刻删掉）。口径（用户 2026-11-16）：「只要夏空切到其他角色、没切回夏空，就可以视为一直在这个状态」
+        //   → 别的角色登场 = 她离场（窗口继续）；她**自己再次登场**的那一刻窗口闭合。
+        //   轴行的 `chr` 就是登场信息（与 nextChrMap 同一套口径，不另造事件模型）。
+        if (buffMap.size) {
+          for (const [_bidL, _bL] of [...buffMap]) {
+            if (!_bL.untilLeave) continue;
+            const _ownL = chrCN(_bL.chr);
+            if (!_bL._left) {
+              if (chrCN(ev.chr) !== _ownL) _bL._left = true;
+            } else if (chrCN(ev.chr) === _ownL) {
+              buffMap.delete(_bidL);
+            }
+          }
+        }
         if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; } });   // P3b
         // 三态·强制生效：不等触发条件，本行直接把该 buff 注入生效列表（dur>=999 视为常驻）
         if (_onIds3.length) {
@@ -6111,6 +6132,40 @@
           : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
         TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         ledger.hits[ledger.hits.length - 1].manual = { pre: _pre, flag: _flag };
+        // ★ v376 Q4：卡提希娅 C2 第二半 ——【effectSettleOnce】「下一次直接造成伤害后，附加 N 层 + 立刻结算 1 次（不消耗层数）」
+        //   与 C6 的 `zone:"effectSettle"`（满层**再附加**才结算，在 TL.applyEffects 里）是两套窗口，互不干扰：
+        //     · effectSettle   = 被动看层数（附加前已满 → 结算）
+        //     · effectSettleOnce = 主动布防（施放某技能后挂上 → **下一击**直接伤害后消费一次，不看层数）
+        //   口径：布防技能那一击自己**不消费**（原文是「下一次」）；结算前先按 `stacks` 追加层数（原文「附加3层…并立刻结算」）。
+        (function (_so1) {
+          const _own = chrCN(ev.chr);
+          const _pend = _so1.pend.get(_own);
+          // ① 先消费（上一击布防的）
+          if (_pend && _tEv > _pend.t && r && r.dmgVal > 0 && !_isHarm) {
+            const _pre2 = (targetState[_pend.effect] && targetState[_pend.effect].stacks) || 0;
+            stackAdd(targetState, _pend.effect, _pend.stacks, _tEv, teamHasQX, _effCap);
+            const _st2 = (targetState[_pend.effect] && targetState[_pend.effect].stacks) || 0;
+            appliedEffects.add(_pend.effect);
+            if (_st2 > 0) {
+              const _lv2 = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+              const _bo2 = effBoostOf(nowActive, _pend.effect);
+              const _d2 = effectHitDamage(_pend.effect, _st2, _lv2, null, null, _bo2, 0);
+              effTotal += _d2;
+              effDetail.push({
+                t: _tEv, name: _pend.effect, stacks: _st2, ticks: 1, dmg: _d2, boost: _bo2,
+                settleOnce: true, settleBy: _pend.id, added: _pend.stacks, before: _pre2
+              });
+            }
+            _so1.pend.delete(_own);
+          }
+          // ② 再布防（本击是布防技能 → 给「下一次」用）
+          for (const _d of _so1.defs) {
+            if (chrCN(_d.chr) !== _own) continue;
+            if (!(_d.skills || []).some(function (c) { return String(c) === String(ev.skill); })) continue;
+            if (!buffMap.has(_d.id)) continue;      // 三态「强制不触发」/ 链数不足 → 没挂上，不布防
+            _so1.pend.set(_own, { id: _d.id, effect: _d.effect || "风蚀效应", stacks: Number(_d.stacks) || 3, t: _tEv });
+          }
+        })(_settleOnce);
         (function () {
           const _ts = {};
           for (const _k in targetState) {
