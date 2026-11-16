@@ -7190,6 +7190,283 @@ export async function runAll() {
 
 
 
+  // ======================= B8 收口（v383）：折枝 / 相里要 =======================
+  // 报告：机制交流\53-B8收口报告.md｜原文：_scripts\_appfeng-cache\1105.json（折枝）/ 1305.json（相里要）
+  // 折枝在预设队（今折守）里：本批所有改动都**不进**预设轴的命中路径 → 基线一位没动（C5 守）。
+
+  // C264 折枝墨鹤 `auto` 声明化（B8 完成标志）：共鸣链加层从「引擎里的角色名分支」搬进数据 `auto.timesAdd`
+  //   守 4 件：① 数据字段在（折枝 chain 2 +6 / 坎特蕾拉 chain 5 +5）② 引擎 HTML 里再没有这两个角色名的 auto 分支
+  //           ③ 行为不变：折枝 链 0/1 = 21 只、链 2/3/6 = 27 只，且**前 21 个召唤时刻逐位相同**；坎特蕾拉 链 4 = 21 / 链 5/6 = 26
+  //           ④ 反向自证：把 timesAdd 清空 → 链 2 立刻退回 21 只（证明只数真的是数据驱动的）
+  let c264 = false, n264 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const branchGone = html.indexOf('chrCN(ev.chr) === "折枝"') < 0 && html.indexOf('chrCN(ev.chr) === "坎特蕾拉"') < 0;
+    const o = JSON.parse(run(`(function(){
+      ensureChar('zhe'); ensureChar('坎特蕾拉');
+      function birds(chr, opener, chain){
+        ECHO_CONFIG[chr].chain = chain;
+        var rows = [{t:0.2, chr:chr, skill:opener, mult:null, times:1, res:0, note:''}];
+        for (var i=0;i<110;i++) rows.push({t:+(0.6+i*0.3).toFixed(2), chr:chr, skill:'a01', mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows);
+        var sid = (chr==='zhe') ? 'a11' : 'mq1';
+        return r.hits.filter(function(x){ return x.sid===sid; }).map(function(x){ return +x.t.toFixed(2); });
+      }
+      var out = { zhe: {}, ktrl: {} };
+      [0,1,2,3,6].forEach(function(c){ out.zhe[c] = birds('zhe','r1',c); });
+      [4,5,6].forEach(function(c){ out.ktrl[c] = birds('坎特蕾拉','a41',c); });
+      out.timesAdd = {
+        zhe: JSON.stringify(SKILLS['zhe'].filter(function(s){ return s.code==='r1'; })[0].auto.timesAdd || null),
+        ktrl: JSON.stringify(SKILLS['坎特蕾拉'].filter(function(s){ return s.code==='a41'; })[0].auto || null)
+      };
+      // 反向自证：清空 timesAdd → 链 2 回到 21
+      var a = SKILLS['zhe'].filter(function(s){ return s.code==='r1'; })[0].auto;
+      var bak = a.timesAdd; a.timesAdd = [];
+      out.zheNoAdd = birds('zhe','r1',2).length;
+      a.timesAdd = bak;
+      ECHO_CONFIG['zhe'].chain = 0; ECHO_CONFIG['坎特蕾拉'].chain = 0;
+      return JSON.stringify(out);
+    })()`));
+    const same21 = JSON.stringify(o.zhe[0]) === JSON.stringify(o.zhe[2].slice(0, 21));
+    const ok = branchGone
+      && o.zhe[0].length === 21 && o.zhe[1].length === 21
+      && o.zhe[2].length === 27 && o.zhe[3].length === 27 && o.zhe[6].length === 27
+      && same21 && o.zheNoAdd === 21
+      && o.ktrl[4].length === 21 && o.ktrl[5].length === 26 && o.ktrl[6].length === 26
+      && o.timesAdd.zhe.indexOf('"chain":2') >= 0 && o.timesAdd.ktrl.indexOf('"chain":5') >= 0;
+    c264 = ok;
+    n264 = "引擎里已无 `chrCN(ev.chr)===\"折枝\"/\"坎特蕾拉\"` 分支" + (branchGone ? " ✓" : " ✗")
+      + "｜折枝墨鹤只数 链0/1 = " + o.zhe[0].length + "/" + o.zhe[1].length + "、链2/3/6 = " + o.zhe[2].length + "/" + o.zhe[3].length + "/" + o.zhe[6].length
+      + "（前 21 个时刻与链 0 逐位相同 " + (same21 ? "✓" : "✗") + "）"
+      + "｜坎特蕾拉水母 链4/5/6 = " + o.ktrl[4].length + "/" + o.ktrl[5].length + "/" + o.ktrl[6].length
+      + "｜反向自证 清空折枝 timesAdd → 链2 " + o.zheNoAdd + " 只（变了 ✓）";
+  } catch (e) { n264 = String(e.message); }
+  add("C264", "折枝墨鹤auto声明化（21/27不变）", c264, n264);
+
+  // C265 折枝 1 链 / 3 链 / 固有【挥毫】/ 极意「普攻伤害加成18%」的**触发点**逐条按 1105.json 原文
+  //   原文：C1「施放共鸣技能【极意·神来之笔】时…暴击提升10%」→ 只在 e21（旧条目挂在 e01 上 = 错）
+  //         固有【挥毫】「施放共鸣技能【神来之笔】或【极意·神来之笔】时，攻击提升6%×3层」→ 只在 e11/e21（**不含**以形写神 e01）
+  //         C3「施放以形写神 / 神来之笔 / 极意·神来之笔 时，攻击提升15%×3层」→ 以形写神也算（按施放类型「共鸣技能」）
+  //         极意·神来之笔本体「让折枝的普攻伤害加成提升18%，持续27秒」→ zone:skill+type 普攻（只对普攻类型生效）
+  let c265 = false, n265 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('zhe');
+      function hit(sid, chain, pre){
+        ECHO_CONFIG['zhe'].chain = chain;
+        var rows = (pre||[]).map(function(x){ return {t:x[0], chr:'zhe', skill:x[1], mult:null, times:1, res:0, note:''}; });
+        rows.push({t:5, chr:'zhe', skill:sid, mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { ids: (h.length? h[h.length-1].buffIds : []).filter(function(i){ return /^zhe_|^st_zhe/.test(i); }).sort(),
+                 dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3) };
+      }
+      var preE = [[1,'e01'],[2,'e01']];
+      var out = {};
+      out.e21c1 = hit('e21', 1, preE);
+      out.e01c1 = hit('e01', 1, []);
+      out.e11c0 = hit('e11', 0, []);
+      out.e01c0 = hit('e01', 0, []);
+      out.e01c3 = hit('e01', 3, preE);
+      out.a11c3 = hit('a11', 3, [[0.2,'r1']]);
+      // 极意 18% 普攻：只该对**普攻类型**生效 → 数值法验证（buffIds 不能当证据：
+      //   Engine.Damage.hit 在 switch 之前就 push appliedBuffIds，被类型过滤跳过的条目也会出现在清单里）
+      //   → 临时摘掉【挥毫】（它也是 e21 触发的攻击%，会盖住差异），再比 e11 / e01 在「有 e21 前置」与「无前置」下的差
+      var hui = BUFFS.filter(function(x){ return x.id==='zhe_huihao_atk'; })[0];
+      var hidx = BUFFS.indexOf(hui); if (hidx >= 0) BUFFS.splice(hidx, 1);
+      if (window.DATA_BUFFS) { var di = window.DATA_BUFFS.indexOf(hui); if (di >= 0) window.DATA_BUFFS.splice(di, 1); }
+      out.e11_after21 = hit('e11', 0, [[1,'e21']]);
+      out.e11_solo = hit('e11', 0, []);
+      out.e01_after21 = hit('e01', 0, [[1,'e21']]);
+      out.e01_solo = hit('e01', 0, []);
+      if (window.DATA_BUFFS) window.DATA_BUFFS.splice(hidx, 0, hui);
+      BUFFS.splice(hidx, 0, hui);
+      ECHO_CONFIG['zhe'].chain = 0;
+      return JSON.stringify(out);
+    })()`));
+    const has = (x, id) => x.ids.indexOf(id) >= 0;
+    const pgBoost = o.e11_after21.dmg / o.e11_solo.dmg;      // 普攻：吃 18%
+    const skBoost = o.e01_after21.dmg / o.e01_solo.dmg;      // 共鸣技能：不该吃
+    const ok = has(o.e21c1, 'zhe_c1_crit') && !has(o.e01c1, 'zhe_c1_crit')
+      && has(o.e11c0, 'zhe_huihao_atk') && !has(o.e01c0, 'zhe_huihao_atk')
+      && has(o.e01c3, 'zhe_c3_atk') && !has(o.a11c3, 'zhe_c3_atk')
+      // 「普攻伤害加成 18%」进的是**加算池**（skillType），不是独立乘区 → 实测 ×1.0874（池子 ≈2.07）。
+      //   守的是「只对普攻类型生效」：e11 变、e01 一位不变。
+      && pgBoost > 1.05 && Math.abs(skBoost - 1) < 1e-9;
+    c265 = ok;
+    n265 = "C1 触发 e21 " + (has(o.e21c1, 'zhe_c1_crit') ? "✓" : "✗") + " / e01 " + (has(o.e01c1, 'zhe_c1_crit') ? "✗白吃" : "✓不吃")
+      + "｜挥毫 e11 " + (has(o.e11c0, 'zhe_huihao_atk') ? "✓" : "✗") + " / e01 " + (has(o.e01c0, 'zhe_huihao_atk') ? "✗白吃" : "✓不吃")      + "｜C3 以形写神 e01 " + (has(o.e01c3, 'zhe_c3_atk') ? "✓" : "✗") + " / 墨鹤 a11 " + (has(o.a11c3, 'zhe_c3_atk') ? "✗误开" : "✓不误开")
+      + "｜极意18%普攻（摘掉挥毫后比数值）：神来之笔 e11 ×" + pgBoost.toFixed(4) + "（进加算池，池≈2.07 → 应 >1.05）、以形写神 e01 ×" + skBoost.toFixed(4) + "（应 ×1，按类型过滤 ✓）";
+  } catch (e) { n265 = String(e.message); }
+  add("C265", "折枝 C1/C3/挥毫/极意 触发点", c265, n265);
+
+  // C266 折枝 5 链【经营位置】/ 6 链【传移摹写】
+  //   原文 C5「每召唤3只墨鹤，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害」
+  //     → 21 只里每 3 只多 1 只（7 只 × 140%）⇒ 墨鹤伤害 ×1.4667；**只数与排程不变**（由 C264 守）
+  //     旧条目挂在 `onlySkills:["r1"]` 上而 r1 倍率 = 0 ⇒ 从来没生效过（本次修正的正是它）
+  //   原文 C6「施放神来之笔或极意·神来之笔时，额外召唤一只白鹤，能造成等同于神来之笔120%的伤害」
+  //     → 追加 1 次命中，倍率 298.22% × 120% = 357.864%，走 e11（伤害类型=普攻）
+  let c266 = false, n266 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('zhe');
+      function one(sid, chain, pre){
+        ECHO_CONFIG['zhe'].chain = chain;
+        var rows = (pre||[]).map(function(x){ return {t:x[0], chr:'zhe', skill:x[1], mult:null, times:1, res:0, note:''}; });
+        rows.push({t:5, chr:'zhe', skill:sid, mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { n: h.length, dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3),
+                 ids: (h.length? h[h.length-1].buffIds : []).filter(function(i){ return /^zhe_/.test(i); }),
+                 crane: r.hits.filter(function(x){ return x.chainHit && /白鹤/.test(x.chainHit.tag); })
+                   .map(function(x){ return { tag: x.chainHit.tag, mult: x.chainHit.mult, dmg: +x.dmg.toFixed(3) }; }) };
+      }
+      var out = {};
+      out.a11c4 = one('a11', 4, [[0.2,'r1']]);
+      out.a11c5 = one('a11', 5, [[0.2,'r1']]);
+      out.e11c5 = one('e11', 5, [[1,'e01']]);
+      out.e11c6 = one('e11', 6, [[1,'e01']]);
+      out.e21c6 = one('e21', 6, [[1,'e01']]);
+      out.e01c6 = one('e01', 6, [[1,'e01']]);
+      // 反向自证：把 C5 挂回旧的 onlySkills:["r1"]（r1 倍率 0）→ 5 链与 4 链必须一模一样
+      var b = BUFFS.filter(function(x){ return x.id==='zhe_c5_mh'; })[0];
+      var bak = b.onlySkills.slice(); b.onlySkills = ['r1'];
+      var back = one('a11', 5, [[0.2,'r1']]);
+      b.onlySkills = bak;
+      out.backToR1 = back.dmg;
+      ECHO_CONFIG['zhe'].chain = 0;
+      return JSON.stringify(out);
+    })()`));
+    const ratio = o.a11c5.dmg / o.a11c4.dmg;
+    const craneMult = o.e11c6.crane.length === 1 ? o.e11c6.crane[0].mult : 0;
+    const ok = Math.abs(ratio - 1.4667) < 1e-3
+      && o.a11c5.ids.indexOf('zhe_c5_mh') >= 0 && o.a11c4.ids.indexOf('zhe_c5_mh') < 0
+      && o.e11c6.crane.length === 1 && Math.abs(craneMult - 357.864) < 1e-9
+      && o.e11c5.crane.length === 0 && o.e21c6.crane.length === 1 && o.e01c6.crane.length === 0
+      && Math.abs(o.backToR1 - o.a11c4.dmg) < 1e-6;
+    c266 = ok;
+    n266 = "C5 墨鹤 链4 " + o.a11c4.dmg + " → 链5 " + o.a11c5.dmg + "（×" + ratio.toFixed(4) + "，应 1.4667）"
+      + "｜反向自证 挂回 onlySkills:[\"r1\"] → " + o.backToR1 + "（与链4 相同 = 旧实现确实没生效 ✓）"
+      + "｜C6 白鹤 神来之笔 " + (o.e11c6.crane.length ? o.e11c6.crane[0].dmg + "（倍率 " + craneMult + "）" : "缺失")
+      + " / 极意 " + (o.e21c6.crane.length ? "有" : "缺") + " / 以形写神 " + (o.e01c6.crane.length ? "✗误触发" : "✓不触发");
+  } catch (e) { n266 = String(e.message); }
+  add("C266", "折枝 C5墨鹤140% / C6白鹤120%", c266, n266);
+
+  // C267 相里要 C1~C6 + 固有【睿知】（1305.json mingzuo 逐条）
+  //   C1「万方法则额外 6 个衍构模体，倍率 = 万方法则的 8%」→ 638.2 × 8% = 51.056 × 6 段（引擎动态）
+  //   C2「施放共鸣技能或共鸣解放思维矩阵时 爆伤+30%/8s」→ 4 条共鸣技能（e01/e11/e21/r5）+ r1 都要触发
+  //   C3「思维矩阵后 应刃/基本推衍/一相万殊/万方法则 +63%，24 秒」→ **r1 触发的 24 秒窗口**（旧实现是常驻）
+  //   C5「延奏链式 +222% / 思维矩阵 +100%」、C6「万方法则 +76%」
+  //   固有【睿知】「施放共鸣技能时 导电伤害加成+5%×4层」→ 满层 20%，共鸣技能之后打出去的伤害都吃
+  let c267 = false, n267 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('相里要');
+      function one(sid, chain, pre){
+        ECHO_CONFIG['相里要'].chain = chain;
+        var rows = (pre||[]).map(function(x){ return {t:x[0], chr:'相里要', skill:x[1], mult:null, times:1, res:0, note:''}; });
+        rows.push({t:5, chr:'相里要', skill:sid, mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { n: h.length, dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3),
+                 mult: h.length ? +h[0].mult.toFixed(4) : 0,
+                 mults: h.map(function(x){ return +x.mult.toFixed(3); }),
+                 ids: (h.length? h[h.length-1].buffIds : []).filter(function(i){ return /^xly_|^ch__2/.test(i); }).sort() };
+      }
+      var out = {};
+      out.e21c0 = one('e21', 0, []);
+      out.e21c1 = one('e21', 1, []);
+      out.e01c2 = one('e01', 2, []);
+      out.r5c2 = one('r5', 2, []);
+      out.a1c2 = one('a1', 2, []);
+      out.y1c4 = one('延1', 4, []);
+      out.y1c5 = one('延1', 5, []);
+      out.r1c4 = one('r1', 4, []);
+      out.r1c5 = one('r1', 5, []);
+      out.e21c5 = one('e21', 5, []);
+      out.e21c6 = one('e21', 6, []);
+      // C3 窗口：r1 后 20 秒仍在窗口 / 25.5 秒已过期；e01（基本推衍）也在 onlySkills 里
+      function inWin(t, sid){
+        ECHO_CONFIG['相里要'].chain = 3;
+        var r = runSimulation([{t:0.5, chr:'相里要', skill:'r1', mult:null, times:1, res:0, note:''},
+                               {t:t, chr:'相里要', skill:sid, mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3),
+                 has: h.length ? h[h.length-1].buffIds.indexOf('xly_c3_mult') >= 0 : false };
+      }
+      out.c3in = inWin(20, 'e11');
+      out.c3out = inWin(25.5, 'e11');
+      out.c3e01 = inWin(3, 'e01');
+      out.c3e01base = one('e01', 3, []);
+      // 睿知：e01 之后 5 秒打 r1（共鸣解放）→ 吃 20% 导电
+      ECHO_CONFIG['相里要'].chain = 0;
+      var solo = one('r1', 0, []);
+      var after = one('r1', 0, [[1,'e01']]);
+      out.ruizhi = { solo: solo.dmg, after: after.dmg, has: after.ids.indexOf('xly_ruizhi_elem') >= 0 };
+      ECHO_CONFIG['相里要'].chain = 0;
+      return JSON.stringify(out);
+    })()`));
+    const has = (x, id) => x.ids.indexOf(id) >= 0;
+    const ok = o.e21c0.n === 1 && o.e21c1.n === 7 && Math.abs(o.e21c1.mults[1] - 51.056) < 1e-9
+      && has(o.e01c2, 'ch__2_cdm_34') && has(o.r5c2, 'ch__2_cdm_34') && !has(o.a1c2, 'ch__2_cdm_34')
+      && Math.abs(o.y1c5.dmg / o.y1c4.dmg - 3.22) < 1e-3
+      && Math.abs(o.r1c5.dmg / o.r1c4.dmg - 2.0) < 1e-3
+      // C6 的 +76% 只落在**万方法则本体**那一击上（链 6 的「万方法则 638.2 → 1123.232」）；
+      //   6 个衍构模体（C1）在引擎里是按 51.056 的固定倍率追加的，不随 C6 放大 —— 口径待拍板（53 号 Q2）
+      && Math.abs(o.e21c6.mult - 638.2 * 1.76) < 1e-6
+      && o.c3in.has && !o.c3out.has && o.c3e01.has
+      && o.c3e01.dmg > o.c3e01base.dmg * 1.5
+      && o.ruizhi.has && o.ruizhi.after > o.ruizhi.solo;
+    c267 = ok;
+    n267 = "C1 万方法则 1→7 段（衍构模体 " + o.e21c1.mults[1] + " = 638.2×8%）"
+      + "｜C2 触发 e01 " + (has(o.e01c2, 'ch__2_cdm_34') ? "✓" : "✗") + " / r5 " + (has(o.r5c2, 'ch__2_cdm_34') ? "✓" : "✗") + " / 普攻 a1 " + (has(o.a1c2, 'ch__2_cdm_34') ? "✗误触发" : "✓不触发")
+      + "｜C5 延奏 ×" + (o.y1c5.dmg / o.y1c4.dmg).toFixed(3) + "（应 3.22）/ 思维矩阵 ×" + (o.r1c5.dmg / o.r1c4.dmg).toFixed(3) + "（应 2.0）"
+      + "｜C6 万方法则倍率 " + o.e21c5.mult + " → " + o.e21c6.mult + "（×1.76 ✓；含 6 段衍构模体的总伤 ×" + (o.e21c6.dmg / o.e21c5.dmg).toFixed(3) + "，衍构模体不放大见 53 号 Q2）"
+      + "｜C3 窗口 r1+20s " + (o.c3in.has ? "在" : "丢") + " / r1+25.5s " + (o.c3out.has ? "✗没过期" : "已过期") + " / e01 在窗口内 " + (o.c3e01.has ? "✓" : "✗")
+      + "（" + o.c3e01base.dmg + " → " + o.c3e01.dmg + "）"
+      + "｜睿知 r1 " + o.ruizhi.solo + " → 共鸣技能后 " + o.ruizhi.after;
+  } catch (e) { n267 = String(e.message); }
+  add("C267", "相里要 C1~C6 + 固有睿知", c267, n267);
+
+  // C268 相里要 专武【诸方玄枢】登记（此前 wpOf 拿不到 → 白值/副词条/谐振全 0；27 号「专武=通」）
+  //   原文 mc.appfeng.com/json/weapon/21040016.json：白值 587.5 / 副词条 暴击 24.3% /
+  //   谐振「全属性伤害加成 +12%；施放共鸣解放时自身共鸣解放伤害加成 +48%，持续 8 秒」
+  let c268 = false, n268 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('相里要');
+      var cfg = ECHO_CONFIG['相里要'];
+      var w = WEAPONS['相里要'] || null;
+      var base = whiteAtkOf('相里要');
+      function dmgOf(sid){
+        var r = runSimulation([{t:1, chr:'相里要', skill:sid, mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; });
+        return { dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3), ids: h.length? h[h.length-1].buffIds : [] };
+      }
+      var r1 = dmgOf('r1');
+      // 反向自证：摘掉专武映射（wpOf 在 weaponName 查不到时会回退 base，所以这里直接改 WEAPONS）→ r1 必须掉
+      var bak = WEAPONS['相里要'];
+      delete WEAPONS['相里要'];
+      var bakName = cfg.weaponName; cfg.weaponName = "";
+      var r1no = dmgOf('r1');
+      cfg.weaponName = bakName || "";
+      WEAPONS['相里要'] = bak;
+      return JSON.stringify({ name: w && w.name, white: w && w.white, crit: w && w.crit,
+        defWn: (cfg.weaponName || "(空 → 走 DEF_WN 默认)"), atk: base, r1: r1, r1no: r1no });
+    })()`));
+    const ok = o.name === '诸方玄枢' && Math.abs(o.crit - 0.243) < 1e-9
+      && o.white >= 586 && o.white <= 588 && Math.abs(o.atk - (425 + o.white)) < 1e-9
+      && o.r1.dmg > o.r1no.dmg * 1.2
+      && o.r1.ids.some(id => /^wp:相里要/.test(id));
+    c268 = ok;
+    n268 = "专武 " + o.name + "（白值 " + o.white + " / 副词条暴击 " + o.crit + "）｜面板白值攻击 " + o.atk + "（角色 425 + 武器 " + o.white + "）"
+      + "｜r1 吃谐振 " + o.r1.dmg + "（摘掉专武 " + o.r1no.dmg + "）"
+      + "｜生效条目 " + o.r1.ids.filter(id => /^wp:相里要/.test(id)).join(",");
+  } catch (e) { n268 = String(e.message); }
+  add("C268", "相里要专武诸方玄枢", c268, n268);
+
+
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

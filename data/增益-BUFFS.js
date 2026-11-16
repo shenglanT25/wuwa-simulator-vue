@@ -394,12 +394,33 @@ window.DATA_BUFFS = [
   //   · 触发：C5 是**常驻倍率**（不是窗口），因此不带 skill 触发 → dur:999 由 preloadBuffs 从轴起点生效。
   { id:"lok_c5_z",    chr:"lok", chain:5, onlySkills:["z01","z11","z12","z13","r1","a32"], dur:999, zone:"mult", value:0.80, name:"洛可可5链·重击类伤害倍率+80%(幻想照进现实/构筑现实/常态重击/开场)", who:"洛可可" },
   { id:"lok_c6_def",  chr:"lok", chain:6, skill:"r1", dur:12, zone:"def", value:0.60, onlySkills:["z11","z12","z13"], name:"洛可可6链·解放开场12s内普攻幻想照进现实无视60%防御", who:"洛可可" },
-  { id:"zhe_c1_crit", chr:"zhe", chain:1, skill:"e01", dur:27, zone:"crit", value:0.10, name:"折枝1链·极意·神来之笔后暴击+10%(27s)", who:"折枝" },
-  { id:"zhe_c3_atk",  chr:"zhe", chain:3, skill:"e01", dur:27, zone:"atk", value:0.45, name:"折枝3链·技能后攻击+15%×3层(27s)", who:"折枝" },
-  // 折枝5链：解放持续期间每召唤3只墨鹤额外召唤1只协同攻击（造成墨鹤140%伤害，普攻伤害）
-  { id:"zhe_c5_mh",   chr:"zhe", chain:5, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:0.4667, name:"折枝5链·每3只墨鹤额外1只协同(等效+46.7%墨鹤伤害)", who:"折枝" },
-  // 折枝6链：施放神来之笔/极意时额外召唤白鹤（造成神来之笔120%伤害，普攻伤害）
-  { id:"zhe_c6_bh",   chr:"zhe", chain:6, skill:"e01", onlySkills:["e01"], dur:999, zone:"mult", value:1.20, name:"折枝6链·额外召唤白鹤(造成神来之笔120%伤害)", who:"折枝" },
+  // ★ v383 B8：折枝 1/3/5/6 链 + 固有【挥毫】+ 延奏【提白】逐条按 1105.json 原文核（见 机制交流\53-B8收口报告.md §1）
+  //   · C1「折枝施放共鸣技能【极意·神来之笔】时，回复15点共鸣能量，且自身暴击提升10%，持续27秒」
+  //     → 触发点由 e01（以形写神）改成 **e21（极意·神来之笔）**；回 15 点能量属 utility，不进伤害（登记）。
+  { id:"zhe_c1_crit", chr:"zhe", chain:1, skill:"e21", dur:27, zone:"crit", value:0.10, name:"折枝1链·极意·神来之笔后暴击+10%(27s)", who:"折枝" },
+  //   · C3「施放共鸣技能【以形写神】、共鸣技能【神来之笔】或共鸣技能【极意·神来之笔】时，攻击提升15%，可叠加3层，持续27秒」
+  //     → 触发点由「只 e01」改成**按施放类型「共鸣技能」**（e01/e02/空2/e11/e21 全命中，墨鹤 a11 是共鸣解放施放不会误吃）；
+  //       3 层 × 15% 按项目口径取满层 **0.45**（与武器 eff 的 `ly` 同口径：满层近似）。
+  { id:"zhe_c3_atk",  chr:"zhe", chain:3, skill:"共鸣技能", dur:27, zone:"atk", value:0.45, name:"折枝3链·以形写神/神来之笔/极意后攻击+15%×3层(27s)", who:"折枝" },
+  //   · 固有【挥毫】「施放共鸣技能【神来之笔】或共鸣技能【极意·神来之笔】时，攻击提升6%，可叠加3层，持续27秒」
+  //     → 此前全库 0 条目（真缺口）；3 层 × 6% = 满层 0.18。
+  //     ★ 触发点只到 **e11 / e21**（原文只写「神来之笔」与「极意·神来之笔」，**不含**以形写神 e01/e02）——
+  //       与 C3【应物象形】不同，别写成「施放类型共鸣技能」，否则 e01 白吃 18% 攻击。
+  { id:"zhe_huihao_atk", chr:"zhe", skills:["e11","e21"], dur:27, zone:"atk", value:0.18, name:"折枝固有·挥毫 攻击+6%×3层(27s)", who:"折枝" },
+  //   · 共鸣回路·极意·神来之笔（1105.json skill「妙笔丹青」原文）「…并且让折枝的**普攻伤害加成提升18%，持续27秒**」
+  //     → 此前全库 0 条目（真缺口）。这是**普攻伤害加成**（zone:"skill"+type 普攻），不是攻击%，与挥毫分开计。
+  { id:"zhe_e21_pugong", chr:"zhe", skill:"e21", dur:27, zone:"skill", type:"普攻", value:0.18, name:"折枝·极意·神来之笔后自身普攻伤害加成+18%(27s)", who:"折枝" },
+  //   · 延奏【提白】「下一位登场角色冷凝伤害加深20%，共鸣技能伤害加深25%，持续14秒」
+  //     → 25% 那条早就在（`zhe_yy_skdeep`），**20% 冷凝加深此前缺条目**（真缺口）；同上给「下一位登场角色」。
+  { id:"zhe_yy_deep", chr:"zhe", skill:"延1", dur:14, zone:"elemdeep", elemType:"冷凝", value:0.20, scope:"onfield", name:"折枝延奏·下一位登场角色冷凝加深+20%(14s)", who:"折枝" },
+  //   · C5「共鸣解放虚实境趣持续期间，每召唤3只墨鹤，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害」
+  //     → 旧条目挂在 `onlySkills:["r1"]` 上，而 r1 的倍率是 0（只开状态）⇒ **从来没生效过**（静默失效）。
+  //       改成挂**墨鹤 a11**：21 只里每 3 只多 1 只 ×140% = 7×1.4 = 9.8 只 ⇒ 等效 +9.8/21 = **+46.67% 墨鹤伤害**
+  //       （2 链 27 只时 9×1.4/27 = 46.67% 同值）。召唤**只数与排程不变**（B8 完成标志），只放大单只伤害。
+  { id:"zhe_c5_mh",   chr:"zhe", chain:5, skill:"r1", onlySkills:["a11"], dur:999, zone:"mult", value:0.4667, name:"折枝5链·每3只墨鹤额外1只(140%) ⇒ 墨鹤伤害+46.67%", who:"折枝" },
+  //   · C6「施放共鸣技能【神来之笔】或【极意·神来之笔】时，会额外召唤一只【白鹤】，能造成等同于共鸣技能
+  //     【神来之笔】120%的伤害，此次伤害为普攻伤害」→ 旧条目（触发 e01、把 e01 乘 2.2）整条**删除**，
+  //     改为引擎的独立追加命中（`_mkE("e11", 357.864, …)`：神来之笔 lv10 298.22% × 120%）。
   // —— 达妮娅共鸣链（官方 6 链）——
   { id:"da_c1_cdm",   chr:"da", chain:1, skill:"任意", dur:999, zone:"cdm",  value:0.30, name:"达妮娅1链·暴击伤害提升30%", who:"达妮娅" },
   // v356：C2 聚爆 +50% 改由 runSimulation 动态挂给「施加聚爆的角色」（原静态只给达妮娅自己）；
@@ -536,7 +557,10 @@ window.DATA_BUFFS = [
     onlySkills:["a11","a12","a13","a14","a15","s11","z11","z21","e11","空21","空22","空23","e21","e31","r1","变11"],
     name:"卡提希娅6链·目标受到【芙露德莉斯】的伤害提升40%", who:"卡提希娅" },
   { id:"ch__5_skill_33", chr:"布兰特", chain:5, dur:10, zone:"skill", value:0.15, type:"普攻", name:"布兰特5链·普攻 技能增伤+15.0%", who:"布兰特" },
-  { id:"ch__2_cdm_34", chr:"相里要", chain:2, skills:["e11","e21","r1"], dur:8, zone:"cdm", value:0.3, name:"相里要2链·技能/解放后爆伤+30%(8s)", who:"相里要" },
+  // ★ v383 B8：相里要 C1~C6 逐条按 1305.json mingzuo 原文核（见 机制交流\53-B8收口报告.md §2）
+  //   · C2【前人的行迹】「施放**共鸣技能**或共鸣解放【思维矩阵】时，自身暴击伤害提升30%，持续8秒」
+  //     → 触发点补 e01（基本推衍）与 r5（一相万殊，施放类型=共鸣技能）：原文是「施放共鸣技能」，四条共鸣技能 + 思维矩阵全算。
+  { id:"ch__2_cdm_34", chr:"相里要", chain:2, skills:["e01","e11","e21","r5","r1"], dur:8, zone:"cdm", value:0.3, name:"相里要2链·共鸣技能/思维矩阵后爆伤+30%(8s)", who:"相里要" },
   { id:"ch__4_skill_35", chr:"相里要", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"共鸣解放", team:1, name:"相里要4链·思维矩阵后全队共鸣解放+25%(30s)", who:"相里要" },
   { id:"ch__1_deep_36", chr:"长离", chain:1, onlySkills:["e1","z21"], dur:999, zone:"dmg", value:0.1, name:"长离1链·赫羽三相/焚身以火伤害+10%", who:"长离" },
   { id:"ch__3_deep_37", chr:"长离", chain:3, onlySkills:["r1"], dur:999, zone:"dmg", value:0.8, name:"长离3链·离火照丹心伤害+80%", who:"长离" },
@@ -662,9 +686,15 @@ window.DATA_BUFFS = [
   { id:"kty_c2_ground", chr:"卡提希娅", chain:2, skill:"任意", onlySkills:["a01","a02","a03","a04","a15","z01","z11","z21","s01","s11","变01","变11"], dur:999, zone:"mult", value:0.50, name:"卡提希娅2链·普攻/重击/闪避/变奏倍率+50%", who:"卡提希娅" },
   { id:"kty_c2_air", chr:"卡提希娅", chain:2, skill:"任意", onlySkills:["空01","空11","空12","空13","空21","空22","空23"], dur:999, zone:"mult", value:2.00, name:"卡提希娅2链·空中攻击倍率+200%", who:"卡提希娅" },
   { id:"mu_17", chr:"布兰特", chain:3, dur:999, zone:"mult", value:0.42, onlySkills:["a11"], name:"布兰特3链·倍率+42%(s21)", who:"布兰特" },
-  { id:"mu_18", chr:"相里要", chain:5, dur:999, zone:"mult", value:2.22, onlySkills:["延1"], name:"相里要5链·倍率+222%(s1)", who:"相里要" },
-  { id:"mu_19", chr:"相里要", chain:5, dur:999, zone:"mult", value:1.0, onlySkills:["r1"], name:"相里要5链·倍率+100%(s14)", who:"相里要" },
-  { id:"mu_20", chr:"相里要", chain:6, dur:999, zone:"mult", value:0.76, onlySkills:["e21"], name:"相里要6链·倍率+76%(s12)", who:"相里要" },
+  // ★ v383 B8：相里要 5/6 链（原文 1305.json mingzuo C5「群星的止境」「延奏技能【链式】伤害倍率增加222%，
+  //   共鸣解放【思维矩阵】伤害倍率提升100%」／C6「坊市的烟火」「强化…获得的幻方，使共鸣技能【万方法则】伤害倍率提升76%」）
+  //   → 数值与挂点都对，只把名字从旧的自动提取串（"(s1)/(s14)/(s12)"）改成原文说法，便于核对。
+  { id:"mu_18", chr:"相里要", chain:5, dur:999, zone:"mult", value:2.22, onlySkills:["延1"], name:"相里要5链·延奏【链式】倍率+222%", who:"相里要" },
+  { id:"mu_19", chr:"相里要", chain:5, dur:999, zone:"mult", value:1.0, onlySkills:["r1"], name:"相里要5链·共鸣解放【思维矩阵】倍率+100%", who:"相里要" },
+  { id:"mu_20", chr:"相里要", chain:6, dur:999, zone:"mult", value:0.76, onlySkills:["e21"], name:"相里要6链·共鸣技能【万方法则】倍率+76%", who:"相里要" },
+  // ★ v383 B8：相里要 固有【睿知】「施放共鸣技能时，导电伤害加成提升5%，持续8秒，可叠加4层」→ 此前**全库 0 条目**（真缺口）。
+  //   4 层 × 5% = 满层 0.20（同项目满层近似口径）；触发按原文「施放共鸣技能」→ 用施放类型（e01/e11/e21/r5 都算）。
+  { id:"xly_ruizhi_elem", chr:"相里要", skill:"共鸣技能", dur:8, zone:"elem", elemType:"导电", value:0.20, name:"相里要固有·睿知 导电伤害加成+5%×4层(8s)", who:"相里要" },
   { id:"yl_c3_mult", chr:"吟霖", chain:3, skill:"任意", onlySkills:["e41"], dur:999, zone:"mult", value:0.55, name:"吟霖3链·审判之雷倍率+55%", who:"吟霖" },
   { id:"mu_22", chr:"漂泊者-气动", chain:5, dur:999, zone:"multType", value:0.2, skillTypes:["共鸣解放"], name:"漂泊者-气动5链·共鸣解放倍率+20%", who:"漂泊者-气动" },
   { id:"mu_23", chr:"漂泊者-气动", chain:6, dur:999, zone:"mult", value:0.3, onlySkills:["e21"], name:"漂泊者-气动6链·倍率+30%(s15)", who:"漂泊者-气动" },
@@ -718,7 +748,11 @@ window.DATA_BUFFS = [
   { id:"cl_c2_crit", chr:"长离", chain:2, skills:["e1","a11","a21"], forChr:["长离"], dur:8, zone:"crit", value:0.25, name:"长离2链·获得离火暴击+25%(8s)", who:"长离" },
   { id:"cl_c6_def", chr:"长离", chain:6, skill:"任意", forChr:["长离"], dur:999, zone:"def", value:0.40, onlySkills:["e1","a11","a21","z21","r1"], name:"长离6链·赫羽/焚身/离火无视40%防御", who:"长离" },
   { id:"yl_c1_mult", chr:"吟霖", chain:1, skills:["e01","e11"], onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.70, name:"吟霖1链·磁殛咆哮/召雷磁爆倍率+70%", who:"吟霖" },
-  { id:"xly_c3_mult", chr:"相里要", chain:3, skill:"任意", onlySkills:["e11","e21","r5"], dur:24, zone:"mult", value:0.63, name:"相里要3链·应刃/万方法则/一相万殊倍率+63%(24s)", who:"相里要" },
+  // ★ v383 B8：相里要 3 链【邃古的遗墟】「施放共鸣解放【思维矩阵】后，获得效果：共鸣技能【应刃】、【基本推衍】、
+  //   【一相万殊】或【万方法则】伤害提升63%，持续24秒，该效果最多可触发5次」→ 旧条目 `skill:"任意"`（常驻，没有窗口）
+  //   与原文不符（23 号 P2 挂着的欠账）：改成 **r1 触发 + 24 秒窗口**，并把漏掉的【基本推衍】e01 补进 onlySkills。
+  //   「最多可触发5次」是否=可叠 5 层 63%（上限 315%）原文没写清 → **列待拍板（Q4）**，当前仍按单层 0.63。
+  { id:"xly_c3_mult", chr:"相里要", chain:3, skill:"r1", onlySkills:["e01","e11","e21","r5"], dur:24, zone:"mult", value:0.63, name:"相里要3链·应刃/基本推衍/一相万殊/万方法则倍率+63%(思维矩阵后24s)", who:"相里要" },
   { id:"qs_c4_mult", chr:"秋水", chain:4, skill:"任意", onlySkills:["e11"], dur:999, zone:"mult", value:0.30, name:"秋水4链·雾化子弹倍率+30%", who:"秋水" },
   { id:"qs_c6_crit", chr:"秋水", chain:6, skill:"r1", forChr:["秋水"], dur:30, zone:"crit", value:0.08, name:"秋水6链·雾里观花暴击+8%(30s)", who:"秋水" },
   { id:"qs_c6_heavy", chr:"秋水", chain:6, onlySkills:["z01"], dur:999, zone:"dmg", value:0.50, name:"秋水6链·重击穿过虚实之门伤害+50%", who:"秋水" },
@@ -826,6 +860,13 @@ window.DATA_BUFFS = [
   //   同批：固有 自我引力（星域内守岸人共鸣效率 +10%）只影响面板 ER，星域暴击/爆伤已按上限取值（见 49 号 §6 拍板项 P1）；
   //         固有 巧手烹调 是烹饪，非战斗 → 两者都不建条目。
   { id:"st_shou_pass1", chr:"守岸人", skill:"任意", dur:999, zone:"utility", name:"守岸人固有·死生流溢 免死（无伤害数值）", who:"守岸人" },
+  // ★ v383 B8：折枝 / 相里要 的「有原文、但数值不进伤害乘区」条目（只做事件/状态登记，不计 KPI）
+  //   折枝 固有【点睛】「施放延奏技能后，为下一位登场角色回复15点共鸣能量」→ 回能，不进伤害；
+  //   折枝 1 链「回复15点共鸣能量」同上（暴击那半在 zhe_c1_crit）；
+  //   相里要 固有【潜心】「共鸣解放【洞见】期间抗打断能力提升」→ 无伤害数值。
+  { id:"st_zhe_pass2", chr:"zhe", skill:"任意", dur:999, zone:"utility", name:"折枝固有·点睛 延奏后为下一位回15共鸣能量（无伤害数值）", who:"折枝" },
+  { id:"st_zhe_c1", chr:"zhe", chain:1, skill:"e21", dur:1, zone:"utility", name:"折枝1链·极意·神来之笔后回15共鸣能量（无伤害数值）", who:"折枝" },
+  { id:"st_xly_pass2", chr:"相里要", skill:"任意", dur:999, zone:"utility", name:"相里要固有·潜心 洞见期间抗打断（无伤害数值）", who:"相里要" },
   { id:"st_bl_c2", chr:"卜灵", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵2链·回能（手动）", who:"卜灵" },
   { id:"st_bl_c3", chr:"卜灵", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵3链·治疗（手动）", who:"卜灵" },
   { id:"st_bl_c4", chr:"卜灵", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"卜灵4链·治疗加成（手动）", who:"卜灵" },

@@ -1270,6 +1270,133 @@ const ROLES = [
         { t: 8.8, chr: "灯灯", skill: "a32" }
       ]
     }
+  },
+  {
+    chr: "折枝",
+    pending: true,
+    why: "抓「墨鹤协同 auto（21/27 只、排程不变）」+「C1/C3/挥毫/极意普攻 的触发点」+「C5 墨鹤140% / C6 白鹤120%」+「延奏 提白：冷凝加深20% + 共鸣技能加深25%」+「专武 琼枝冰绡」",
+    cases: ["e01", "e11", "e21", "a11", "z11"],
+    comps: [
+      {
+        id: "comp/折枝~凌阳/e01/withOutro",
+        target: "凌阳", targetSkill: "e01", panels: ["折枝", "凌阳"], chains: { 折枝: 0, 凌阳: 0 },
+        axis: [{ t: 0.5, chr: "折枝", skill: "延1" }, { t: 1.5, chr: "凌阳", skill: "e01" }],
+        soloAxis: [{ t: 1.5, chr: "凌阳", skill: "e01" }],
+        expectRange: [1.40, 1.50],
+        note: "「吃」：延奏【提白】「下一位登场角色冷凝伤害加深20%，共鸣技能伤害加深25%，持续14秒」——凌阳 e01 是冷凝+共鸣技能，两条都吃。v383 B8 补的就是那 20% 冷凝加深（此前全库 0 条目）。★ 面板按官方套装「高天共奏之曲」出（项目手写配装是轻云出月，见 panel.handConfig）"
+      },
+      {
+        id: "comp/折枝~凌阳/a01/withOutro",
+        target: "凌阳", targetSkill: "a01", panels: ["折枝", "凌阳"], chains: { 折枝: 0, 凌阳: 0 },
+        axis: [{ t: 0.5, chr: "折枝", skill: "延1" }, { t: 1.5, chr: "凌阳", skill: "a01" }],
+        soloAxis: [{ t: 1.5, chr: "凌阳", skill: "a01" }],
+        expectRange: [1.19, 1.21],
+        note: "「少吃」对照组：普攻只吃冷凝加深 20%，**不吃**「共鸣技能伤害加深25%」（实测 ×1.2000 —— 守「按技能类型过滤」，别写成全伤加深）"
+      },
+      {
+        id: "comp/折枝/e11/afterE21",
+        target: "折枝", targetSkill: "e11", panels: ["折枝"], chains: { 折枝: 0 },
+        axis: [{ t: 1.0, chr: "折枝", skill: "e21" }, { t: 5.0, chr: "折枝", skill: "e11" }],
+        soloAxis: [{ t: 5.0, chr: "折枝", skill: "e11" }],
+        expectRange: [1.06, 1.09],
+        note: "共鸣回路原文「极意·神来之笔…并且让折枝的普攻伤害加成提升18%，持续27秒」→ 神来之笔（伤害类型=普攻）吃；18% 进**加算池**所以比值是 ×1.0874 而不是 ×1.18"
+      },
+      {
+        id: "comp/折枝/e01/afterE21",
+        target: "折枝", targetSkill: "e01", panels: ["折枝"], chains: { 折枝: 0 },
+        axis: [{ t: 1.0, chr: "折枝", skill: "e21" }, { t: 5.0, chr: "折枝", skill: "e01" }],
+        soloAxis: [{ t: 5.0, chr: "折枝", skill: "e01" }],
+        expectRange: [1.05, 1.09],
+        note: "「不吃」对照：以形写神是**共鸣技能**，极意那 18% 普攻加成按类型不该落到它身上；这里涨的只是固有【挥毫】的攻击 18%（C265 用「摘掉挥毫后 ×1.0000」把两条分开）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e11", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e11", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e11", label: "暴击伤害 +20%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.2, chr: "折枝", skill: "r1" },
+        { t: 1.6, chr: "折枝", skill: "a01" },
+        { t: 2.2, chr: "折枝", skill: "a02" },
+        { t: 2.8, chr: "折枝", skill: "a03" },
+        { t: 3.6, chr: "折枝", skill: "e01" },
+        { t: 4.4, chr: "折枝", skill: "e01" },
+        { t: 5.2, chr: "折枝", skill: "a01" },
+        { t: 7.0, chr: "折枝", skill: "变1" },
+        { t: 8.0, chr: "折枝", skill: "e11" },
+        { t: 9.0, chr: "折枝", skill: "e21" },
+        { t: 10.0, chr: "折枝", skill: "q" },
+        { t: 11.0, chr: "折枝", skill: "z01" },
+        { t: 12.0, chr: "折枝", skill: "a01" },
+        { t: 13.0, chr: "折枝", skill: "e01" },
+        { t: 14.0, chr: "折枝", skill: "a02" },
+        { t: 15.0, chr: "折枝", skill: "a03" }
+      ]
+    }
+  },
+  {
+    chr: "相里要",
+    pending: true,
+    why: "抓「C1 万方法则 6 段衍构模体」+「C2/C3 触发点与 24 秒窗口」+「C5/C6 倍率」+「固有睿知 导电+5%×4层」+「专武 诸方玄枢（v383 新登记）」",
+    cases: ["e01", "e11", "e21", "r1", "延1"],
+    comps: [
+      {
+        id: "comp/相里要/e21/afterR1",
+        target: "相里要", targetSkill: "e21", panels: ["相里要"], chains: { 相里要: 3 },
+        axis: [{ t: 0.5, chr: "相里要", skill: "r1" }, { t: 3.0, chr: "相里要", skill: "e21" }],
+        soloAxis: [{ t: 3.0, chr: "相里要", skill: "e21" }],
+        expectRange: [1.35, 1.50],
+        note: "「吃」：C3【邃古的遗墟】「施放思维矩阵后…应刃/基本推衍/一相万殊/万方法则伤害提升63%，持续24秒」＋C2 爆伤30% ＋ 固有睿知导电+20%。v383 把 C3 从「常驻」改成 **r1 触发的 24 秒窗口**"
+      },
+      {
+        id: "comp/相里要/e01/afterR1Expired",
+        target: "相里要", targetSkill: "e01", panels: ["相里要"], chains: { 相里要: 3 },
+        axis: [{ t: 0.5, chr: "相里要", skill: "r1" }, { t: 30.0, chr: "相里要", skill: "e01" }],
+        soloAxis: [{ t: 30.0, chr: "相里要", skill: "e01" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照：r1 之后 30 秒，C3（24s）/C2（8s）/睿知（8s）三个窗口全部过期 → 基本推衍必须一位不变"
+      },
+      {
+        id: "comp/相里要/r1/afterE01",
+        target: "相里要", targetSkill: "r1", panels: ["相里要"], chains: { 相里要: 0 },
+        axis: [{ t: 1.0, chr: "相里要", skill: "e01" }, { t: 5.0, chr: "相里要", skill: "r1" }],
+        soloAxis: [{ t: 5.0, chr: "相里要", skill: "r1" }],
+        expectRange: [1.05, 1.14],
+        note: "固有【睿知】「施放共鸣技能时，导电伤害加成提升5%，持续8秒，可叠加4层」→ 满层 20%（此前全库 0 条目）；思维矩阵是导电伤害所以吃"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "相里要", skill: "a1" },
+        { t: 1.0, chr: "相里要", skill: "a2" },
+        { t: 1.6, chr: "相里要", skill: "a3" },
+        { t: 2.2, chr: "相里要", skill: "a5" },
+        { t: 2.8, chr: "相里要", skill: "z1" },
+        { t: 3.4, chr: "相里要", skill: "e01" },
+        { t: 4.0, chr: "相里要", skill: "e11" },
+        { t: 4.6, chr: "相里要", skill: "r1" },
+        { t: 5.4, chr: "相里要", skill: "r2" },
+        { t: 6.0, chr: "相里要", skill: "r3" },
+        { t: 6.6, chr: "相里要", skill: "r5" },
+        { t: 7.2, chr: "相里要", skill: "r6" },
+        { t: 7.8, chr: "相里要", skill: "e21" },
+        { t: 8.6, chr: "相里要", skill: "空11" },
+        { t: 9.4, chr: "相里要", skill: "变1" },
+        { t: 10.2, chr: "相里要", skill: "延1" },
+        { t: 11.0, chr: "相里要", skill: "q" }
+      ]
+    }
   }
 
 ];

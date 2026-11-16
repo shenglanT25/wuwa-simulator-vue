@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-16T21:00:30.947Z",
+ "generatedAt": "2026-11-16T21:30:16.816Z",
  "engine": {
-  "git": "37acebb",
+  "git": "e360e19",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "b399bfc02467ab0c20a5952c29ade135ed9a1a9001cd561bc548a7fa0a66d861",
+  "htmlSha": "3ca4bb10abbcde0fe59bd457299ddc3da099787e50d1d76b2d49a003b5e3929b",
   "testBaseline": {
    "plan_jin": 1121524,
    "plan_zanfei": 2334779
@@ -35,15 +35,17 @@
   "守岸人",
   "釉瑚",
   "椿",
-  "灯灯"
+  "灯灯",
+  "折枝",
+  "相里要"
  ],
  "counts": {
-  "panels": 22,
-  "cases": 108,
-  "comps": 71,
-  "units": 101,
+  "panels": 24,
+  "cases": 118,
+  "comps": 78,
+  "units": 109,
   "exempt": 1,
-  "rotations": 57
+  "rotations": 65
  },
  "files": [
   {
@@ -95,6 +97,10 @@
    "sha256": "2d5c17eefa45420775baadb49f1609b55486f7277a6ceab67f8fd1a53f31e885"
   },
   {
+   "path": "_scripts/baseline/cards/折枝.json",
+   "sha256": "744c4624126f5e73b638325920c1f54586c129726078e0b8d24a7a269da8f2fa"
+  },
+  {
    "path": "_scripts/baseline/cards/椿.json",
    "sha256": "8bea2e6a9c71466eb5b368a206a3df4080196aca8342b824517f7b461225daf1"
   },
@@ -113,6 +119,10 @@
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
    "sha256": "394d7d605b866eb4d512fcd7eabd7308a79834e8051fa2bf5e4ad4edab0442ef"
+  },
+  {
+   "path": "_scripts/baseline/cards/相里要.json",
+   "sha256": "3c828594258efb6a0255c700683e22c6c7f57e0f3e35ca679edc118c45dd7574"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
@@ -136,7 +146,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "f17df2283985f137546783f37192e64a58f8ddc3de9ced2bdc0f48091e8764ca"
+   "sha256": "e96f3b40e0b3d05a3bdb340aef804232541b528e9f59e04b78e9b54c2a31b1aa"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -243,6 +253,22 @@
    "sha256": "6b76c0e0210e926314db829c26cdabde546098947f0edacf037f6849ba54337f"
   },
   {
+   "path": "_scripts/baseline/rotations/折枝@c0.json",
+   "sha256": "eba950c9a3d956404155f0ae3a22a0141037feccd32ab3527c1f0f5d63ca2c9f"
+  },
+  {
+   "path": "_scripts/baseline/rotations/折枝@c1.json",
+   "sha256": "fa262870eab5de180fd84e15c06aa493765324f49cdcbb85aa8d366105bb69cf"
+  },
+  {
+   "path": "_scripts/baseline/rotations/折枝@c3.json",
+   "sha256": "30ea5dcdf4460df3daa975ebe4d1650c54cdb0d70624011313b26d80112f7736"
+  },
+  {
+   "path": "_scripts/baseline/rotations/折枝@c6.json",
+   "sha256": "1c466baa43c2a35fd88c7e8ee546d21079149402f61c24c3ab7dfd0a5af644e0"
+  },
+  {
    "path": "_scripts/baseline/rotations/椿@c0.json",
    "sha256": "d8168c274b3c9461c7cb9a1b227cbf2573edca7a621c6eedd85103b6d677651c"
   },
@@ -311,6 +337,22 @@
    "sha256": "d0360888b99b384455b564762536777ff6091585c3932248624198a3086fd222"
   },
   {
+   "path": "_scripts/baseline/rotations/相里要@c0.json",
+   "sha256": "3c1f8d232ddd4e732a0fe45e9862edd47f23a51d1dd1f43126b413ba8b0cda27"
+  },
+  {
+   "path": "_scripts/baseline/rotations/相里要@c1.json",
+   "sha256": "d582b53b2495f7188a3afbbce0d643139fcd2289bad2abd3b736a6d99c73e543"
+  },
+  {
+   "path": "_scripts/baseline/rotations/相里要@c3.json",
+   "sha256": "f7eb31f5cb891b0faa155fc36d321c186a7b5564c5c51ab4b30394dfb11cb0ac"
+  },
+  {
+   "path": "_scripts/baseline/rotations/相里要@c6.json",
+   "sha256": "c94eb6a2b481be72b02afc90cc350c74db2674dd0ed5eef06d00d598dad018ea"
+  },
+  {
    "path": "_scripts/baseline/rotations/菲比@c0.json",
    "sha256": "824ee26e6f61488282f28d6362544afeb6363c2cb043cc81ccf2b4eeda8152a2"
   },
@@ -369,150 +411,278 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v382 守岸人星域三段递进（浅析→深潜→解限，由队伍变奏次数推进；duration 原文30秒+1链10秒；星域只由共鸣解放 r01 展开，延1 不再触发）+ 预设轴 4.8s shou r1(洞悉)→r01(共鸣解放·终末回环)：今折守 1,138,195→1,121,524（逐命中行归因见 test-engine.mjs BASELINE 注释与 机制交流/52 号 §3）",
-  "at": "2026-11-16T21:00:30.974Z",
+  "reason": "",
+  "at": "2026-11-16T21:30:16.846Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/守岸人.json",
-    "id": "panel/守岸人",
-    "changed": 24,
+    "file": "_scripts/baseline/cards/折枝.json",
+    "id": "panel/折枝",
+    "changed": 29,
     "changes": [
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-      "from": 7,
-      "to": 5
+      "path": "cases[4].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-      "from": 8,
-      "to": 1
+      "path": "cases[4].rows[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-      "from": 3,
-      "to": 8
+      "path": "cases[4].rows[0].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-      "from": 1,
-      "to": 3
+      "path": "cases[4].rows[0].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-      "from": 6,
-      "to": 3
+      "path": "cases[4].rows[1].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-      "from": 5,
-      "to": 7
+      "path": "cases[4].rows[1].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-      "from": 1,
-      "to": 8
+      "path": "cases[4].rows[1].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-      "from": 7,
-      "to": 1
+      "path": "cases[4].rows[2].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-      "from": 4,
-      "to": 6
+      "path": "cases[4].rows[2].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-      "from": 8,
-      "to": 3
+      "path": "cases[4].rows[2].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-      "from": 3,
-      "to": 7
+      "path": "cases[4].rows[3].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-      "from": 3,
-      "to": 4
+      "path": "cases[4].rows[3].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-      "from": 7,
-      "to": 5
+      "path": "cases[4].rows[3].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-      "from": 8,
-      "to": 1
+      "path": "cases[4].rows[4].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-      "from": 3,
-      "to": 8
+      "path": "cases[4].rows[4].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-      "from": 1,
-      "to": 3
+      "path": "cases[4].rows[4].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-      "from": 6,
-      "to": 3
+      "path": "cases[4].rows[5].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-      "from": 5,
-      "to": 7
+      "path": "cases[4].rows[5].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-      "from": 1,
-      "to": 8
+      "path": "cases[4].rows[5].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-      "from": 7,
-      "to": 1
+      "path": "cases[4].rows[6].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-      "from": 4,
-      "to": 6
+      "path": "cases[4].rows[6].parts[0].mult",
+      "from": 0,
+      "to": 249.03
      },
      {
-      "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-      "from": 8,
-      "to": 3
+      "path": "cases[4].rows[6].parts[0].dmg",
+      "from": 0,
+      "to": 12041.421
      },
      {
-      "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-      "from": 3,
-      "to": 7
+      "path": "comps[0].expect.expectRange[0]",
+      "from": 1.75,
+      "to": 1.4
      },
      {
-      "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-      "from": 3,
-      "to": 4
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/plan_jin.json",
-    "id": "rotation/plan_jin",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.kpi",
-      "from": 1138195,
-      "to": 1121524
+      "path": "comps[0].expect.expectRange[1]",
+      "from": 1.9,
+      "to": 1.5
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-16T21:30:16.848Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/折枝.json",
+      "id": "panel/折枝",
+      "changed": 29,
+      "changes": [
+       {
+        "path": "cases[4].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[0].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[0].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[1].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[1].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[1].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[2].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[2].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[2].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[3].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[3].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[3].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[4].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[4].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[4].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[5].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[5].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[5].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[6].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "cases[4].rows[6].parts[0].mult",
+        "from": 0,
+        "to": 249.03
+       },
+       {
+        "path": "cases[4].rows[6].parts[0].dmg",
+        "from": 0,
+        "to": 12041.421
+       },
+       {
+        "path": "comps[0].expect.expectRange[0]",
+        "from": 1.75,
+        "to": 1.4
+       },
+       {
+        "path": "comps[0].expect.expectRange[1]",
+        "from": 1.9,
+        "to": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-16T21:29:26.633Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-11-16T21:00:30.990Z",
     "mode": "pending",
@@ -1459,285 +1629,6 @@
     "at": "2026-11-16T13:33:06.992Z",
     "mode": "pending",
     "reason": "v380 B7：椿注入卡 zone=skill 的公式补齐",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-16T13:32:24.791Z",
-    "mode": "pending",
-    "reason": "v380 B7：plan_jin 镜像随基线重定 1,190,900→1,186,847（删无据 shou_edeep，归因见 49 号报告§3）；四人新卡全部 pending",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/守岸人.json",
-      "id": "panel/守岸人",
-      "changed": 24,
-      "changes": [
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/灯灯.json",
-      "id": "panel/灯灯",
-      "changed": 24,
-      "changes": [
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/plan_jin.json",
-      "id": "rotation/plan_jin",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 1190900,
-        "to": 1186847
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-16T13:32:11.112Z",
-    "mode": "pending",
-    "reason": "v380 B7：四人新卡（面板/单技能/对比/注入/多链输出轴），本轮只钉住现状、一律 pending",
     "oldValues": []
    }
   ]
