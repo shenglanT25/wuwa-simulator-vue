@@ -5,13 +5,13 @@
  "canonKey": "shou",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-11-16T19:45:43.428Z",
+ "generatedAt": "2026-11-16T21:00:30.754Z",
  "engine": {
-  "git": "d636ef6",
+  "git": "37acebb",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9394c14d65fd397df864dd60f8fa433e273a3274372546e6c5c3aca03a0646e4",
+  "htmlSha": "b399bfc02467ab0c20a5952c29ade135ed9a1a9001cd561bc548a7fa0a66d861",
   "testBaseline": {
-   "plan_jin": 1138195,
+   "plan_jin": 1121524,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -1071,19 +1071,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 5715.724,
+    "targetDmg": 5029.406,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 125.26,
-      "dmg": 5715.724,
+      "dmg": 5029.406,
       "auto": 0
      }
     ],
     "soloDmg": 4196.455,
     "soloHits": 1,
-    "ratio": 1.36203629,
+    "ratio": 1.198489201,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1479,19 +1479,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 5715.724,
+    "targetDmg": 5029.406,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 125.26,
-      "dmg": 5715.724,
+      "dmg": 5029.406,
       "auto": 0
      }
     ],
     "soloDmg": 4373.396,
     "soloHits": 1,
-    "ratio": 1.306930358,
+    "ratio": 1.150000137,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1706,19 +1706,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 450.011,
+    "targetDmg": 394.051,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 31.78,
-      "dmg": 450.011,
+      "dmg": 394.051,
       "auto": 0
      }
     ],
     "soloDmg": 342.653,
     "soloHits": 1,
-    "ratio": 1.313314052,
+    "ratio": 1.150000146,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

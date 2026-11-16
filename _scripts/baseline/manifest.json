@@ -1,12 +1,12 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-16T19:45:43.617Z",
+ "generatedAt": "2026-11-16T21:00:30.947Z",
  "engine": {
-  "git": "d636ef6",
+  "git": "37acebb",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9394c14d65fd397df864dd60f8fa433e273a3274372546e6c5c3aca03a0646e4",
+  "htmlSha": "b399bfc02467ab0c20a5952c29ade135ed9a1a9001cd561bc548a7fa0a66d861",
   "testBaseline": {
-   "plan_jin": 1138195,
+   "plan_jin": 1121524,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -48,99 +48,99 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "fb5d406d28fdfd4c64cc71023236d9af6aa1a6d62f0ec09bbc265f69874f80ec"
+   "sha256": "20d8edd609855771fd5d71fb30799db33011c046997f361cfd8aba93ca4e2d1e"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "b52ac2bedc901cf42506e430ebf7c1c5550e162f61c98d8b54e0d6ee33f0365c"
+   "sha256": "adb850dec887d4cea2c4c43525919006479d2b1e3fe084240cf2cb5e365acd97"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "788d70a83f77487d5ce8474d5d421c836325fce20d8bcb7ab1172089a372c953"
+   "sha256": "f724b24fc31733717f63652825f0db9602b13d21f516c3f13b4a0bd1ac2e746b"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "782eddb1cde2b1527f508f1466497833e4fc1d65d8e8347a82c2aa002478b834"
+   "sha256": "6bb8f0583d78a0291a57e841dbcde430d24a06db57e1547f2682d06bd9dc6ec0"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "da56a0a87e6a36092a1de45e08c4cb0d4dbe0e4cb7045be5a4b4269828137790"
+   "sha256": "e5f93a9d36dcfba5dc097b3110bd8602d227ede038627bfd7eb1035cef1b6164"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "764f7d96c91d9baa5a8c44ee80ce07ac201d7cf8d21e67f20008ade6b46487e8"
+   "sha256": "78f6401e3c135c065f9a7b355a37f11320f136627694ed0644a2ce4dde7e37a9"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "34912d71c55a1b75680fe672e1383bc01593a78d5c0595afd6cda628ee562837"
+   "sha256": "3045545831a235e85d53087481a8c4ac6e3d9e36725cc0529e664c8b8d180656"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "4eb1b0b493d0522f9139505a63011254ef48d63be74147b1d0a0a646a178b75e"
+   "sha256": "253fc2cfaa2fb62d4ef629ac3189bd94950f4dbb5938a184255843ab1dbb0ccb"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "77ea6d1ff991d1cc4edef527b4635d24dabf8f23ad0352e13d720c154002338a"
+   "sha256": "f8d8057c11ba7a90e0a9d1772c62454508624a7778a5a60b0fb73379ed7fd199"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "adf180b86282607a525d631f8c29a6b73f560d657f95fb4ed43101370cd63550"
+   "sha256": "ddbb21d86b46adfd5a33119a19cc6078b235614968164681940f51adc785db9a"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "ea6339960cdb949e3023dc497ac7534d4cfe4d9bf8bc2958b90008cd2e5e0b13"
+   "sha256": "6c43dda6d5ca8042523b1d5609802ebbf5be0eeee8059bac440bda79b4a35a23"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "7d5781197eff3a7a7e3f6fbce7f774f6a4f08fdfdb5121c3af32dadb137f7d6d"
+   "sha256": "2d5c17eefa45420775baadb49f1609b55486f7277a6ceab67f8fd1a53f31e885"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "2850e7c253ccfa6f0957f8eb51c2662ce6a7b69d52bad3c86748ebe423680379"
+   "sha256": "8bea2e6a9c71466eb5b368a206a3df4080196aca8342b824517f7b461225daf1"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "25d7bb57f572669ece2cd98c73147851ab247b0b11e3bf22935774e4adcfb082"
+   "sha256": "3f246104637a0f4ec98f403460d50aa624f71e6cf1e68fcb39d07654dfed597a"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "3700401dba7eac1e2e12e1859e4c35b05f9e1e6b675295cbc5939029952db722"
+   "sha256": "c82a61f1649da668f04ea0912bcdb556bf80cc4d65ae64f4611b3a1614f3deb9"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "ce4f53121e2404e420973ff5d9f3e1bec4bd0898e9e1879c77009dccab2a8186"
+   "sha256": "497b8e2b1ca3450fc52ee9c21693d268c56662dcbf29f6a6f0c3a5aaabf4fa08"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "0941a49b64fdd034f03fb398c86e4b974d3da0330ae53b13137f974ee8b46e21"
+   "sha256": "394d7d605b866eb4d512fcd7eabd7308a79834e8051fa2bf5e4ad4edab0442ef"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "c6b629209196cb0e2ec4f0dc6101aa2561a8e095ef3e6d6d6709e83ce0ed496e"
+   "sha256": "1232ac6a700c3d280ddfcca6493b601219011e1533f223d9e6c286cbf58803fa"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "87dd9167bc3af5cbedf600f0d61328eb465bea44cad8477ce9d51522428c10a4"
+   "sha256": "67e844c65b9d7e63b756fe1d712c59229d7fed8a3d11b3bb71e8680ea68f68b8"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "28a3ed2e123fabf9e8b7a44d8099464063d56cc4fe8f81e0894447c52d2410c2"
+   "sha256": "96f588da48f1b26d02f89a58dd20ba74a97fa21e1c1124534a84702f4f328f3b"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "df9b635162d6f76f9d5b1f307d766afd2cafd299aaec906ff23fe7f9b20d89ad"
+   "sha256": "5332224421c75ee6b8e29ecf5adadb0fe1d6aa0538ad99253b2b79c3cffd2242"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "06f76954bc9530e98b0a7e216682378c400e0f461b31673ceca855cb04f423d4"
+   "sha256": "14529b14868e8472686a77dcf21e6edfda5672b75ea96d69d7b3861c64d57afb"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "019ad76c8f260284ef77ee5f6c817a867b3426e0fee3a38209cec19b9bbe703f"
+   "sha256": "f17df2283985f137546783f37192e64a58f8ddc3de9ced2bdc0f48091e8764ca"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
-   "sha256": "6108f10a9f0d684de7359598fa8cad29999e61d3d384aeb3849b4bdd96b11b27"
+   "sha256": "72850520225a0f1c0da1ec7a69f3c11d7ee90b2cbe5450acc33d0caf8e733fb3"
   },
   {
    "path": "_scripts/baseline/rotations/plan_zanfei.json",
@@ -192,19 +192,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c0.json",
-   "sha256": "a27eb8b5f31511e895622c092f5c287d37fcb725a8dd55803fc1bf43ce8fe553"
+   "sha256": "90962ee564ccc0e24fe36c790db468b82676211206e3689cc5c48772a44368a7"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c1.json",
-   "sha256": "4119f0000b6bdb50106fe57e9e367bcf80f9f2a9033448feebc12bf734d6c61d"
+   "sha256": "2f4c890415f8d61446f3fe00e7e873783b3b25ee3acb196334ad81e150c83bc2"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c3.json",
-   "sha256": "df678cd6fdab85cef9ae3b5b0edd0d18dd19f479c1d47699dcbde27c6046e7cc"
+   "sha256": "bb6e1bce12c1a50d35e84e5334e48073eed69ef873cecb0ab15260441d4928f2"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c6.json",
-   "sha256": "d3d9d1c8b307e8befa4b64930c3ce5a85ee3a0b5e51604497abe134b36d1a8ea"
+   "sha256": "1bc106c82fd5faa0e738b6f03e60ce55af8410485a921980871eed1c35537fb7"
   },
   {
    "path": "_scripts/baseline/rotations/尤诺.json",
@@ -369,186 +369,133 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v381 P1：守岸人星域双暴按共鸣效率换算（守岸人 ER 187.04% → 暴击 12.5→9.35%、爆伤 25→18.70%）+ 引擎 htmlSha 更新 → 8 张卡重锁（comp/守岸人~菲比/e01 两臂、comp/守岸人/a1/afterOutro、rotation/守岸人@c0/@c1/@c3/@c6、rotation/plan_jin 1,186,847→1,138,195）。依据与逐行归因见 机制交流\\50-守岸人P1P2与倍率基准审计报告.md §2",
-  "at": "2026-11-16T19:45:43.645Z",
+  "reason": "v382 守岸人星域三段递进（浅析→深潜→解限，由队伍变奏次数推进；duration 原文30秒+1链10秒；星域只由共鸣解放 r01 展开，延1 不再触发）+ 预设轴 4.8s shou r1(洞悉)→r01(共鸣解放·终末回环)：今折守 1,138,195→1,121,524（逐命中行归因见 test-engine.mjs BASELINE 注释与 机制交流/52 号 §3）",
+  "at": "2026-11-16T21:00:30.974Z",
   "oldValues": [
-   {
-    "file": "_scripts/baseline/rotations/守岸人@c0.json",
-    "id": "rotation/守岸人@c0",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 25100,
-      "to": 24098
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 25100.432,
-      "to": 24098.281
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 494.687,
-      "to": 472.923
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 3578.622,
-      "to": 3421.18
-     },
-     {
-      "path": "expect.hits[7].dmg",
-      "from": 18705.379,
-      "to": 17882.434
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/守岸人@c1.json",
-    "id": "rotation/守岸人@c1",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 25100,
-      "to": 24098
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 25100.432,
-      "to": 24098.281
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 494.687,
-      "to": 472.923
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 3578.622,
-      "to": 3421.18
-     },
-     {
-      "path": "expect.hits[7].dmg",
-      "from": 18705.379,
-      "to": 17882.434
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/守岸人@c3.json",
-    "id": "rotation/守岸人@c3",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 25777,
-      "to": 24745
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 25776.884,
-      "to": 24744.972
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 576.839,
-      "to": 551.461
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 4172.921,
-      "to": 3989.332
-     },
-     {
-      "path": "expect.hits[7].dmg",
-      "from": 18705.379,
-      "to": 17882.434
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/守岸人@c6.json",
-    "id": "rotation/守岸人@c6",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 74177,
-      "to": 70687
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 74177.474,
-      "to": 70686.787
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 576.839,
-      "to": 551.461
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 4172.921,
-      "to": 3989.332
-     },
-     {
-      "path": "expect.hits[7].dmg",
-      "from": 67105.97,
-      "to": 63824.249
-     }
-    ]
-   },
    {
     "file": "_scripts/baseline/cards/守岸人.json",
     "id": "panel/守岸人",
-    "changed": 9,
+    "changed": 24,
     "changes": [
      {
-      "path": "comps[0].expect.targetDmg",
-      "from": 5962.464,
-      "to": 5715.724
+      "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
+      "from": 7,
+      "to": 5
      },
      {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 5962.464,
-      "to": 5715.724
+      "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
+      "from": 8,
+      "to": 1
      },
      {
-      "path": "comps[0].expect.ratio",
-      "from": 1.420834,
-      "to": 1.362036
+      "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
+      "from": 3,
+      "to": 8
      },
      {
-      "path": "comps[1].expect.targetDmg",
-      "from": 5962.464,
-      "to": 5715.724
+      "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
+      "from": 1,
+      "to": 3
      },
      {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 5962.464,
-      "to": 5715.724
+      "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
+      "from": 6,
+      "to": 3
      },
      {
-      "path": "comps[1].expect.ratio",
-      "from": 1.363349,
-      "to": 1.30693
+      "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
+      "from": 5,
+      "to": 7
      },
      {
-      "path": "comps[2].expect.targetDmg",
-      "from": 470.72,
-      "to": 450.011
+      "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
+      "from": 1,
+      "to": 8
      },
      {
-      "path": "comps[2].expect.targetParts[0].dmg",
-      "from": 470.72,
-      "to": 450.011
+      "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
+      "from": 7,
+      "to": 1
      },
      {
-      "path": "comps[2].expect.ratio",
-      "from": 1.373751,
-      "to": 1.313314
+      "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
+      "from": 4,
+      "to": 6
+     },
+     {
+      "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
+      "from": 8,
+      "to": 3
+     },
+     {
+      "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
+      "from": 3,
+      "to": 7
+     },
+     {
+      "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
+      "from": 3,
+      "to": 4
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
+      "from": 7,
+      "to": 5
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
+      "from": 8,
+      "to": 1
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
+      "from": 3,
+      "to": 8
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
+      "from": 1,
+      "to": 3
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
+      "from": 6,
+      "to": 3
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
+      "from": 5,
+      "to": 7
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
+      "from": 1,
+      "to": 8
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
+      "from": 7,
+      "to": 1
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
+      "from": 4,
+      "to": 6
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
+      "from": 8,
+      "to": 3
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
+      "from": 3,
+      "to": 7
+     },
+     {
+      "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
+      "from": 3,
+      "to": 4
      }
     ]
    },
@@ -559,13 +506,407 @@
     "changes": [
      {
       "path": "expect.kpi",
-      "from": 1186847,
-      "to": 1138195
+      "from": 1138195,
+      "to": 1121524
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-16T21:00:30.990Z",
+    "mode": "pending",
+    "reason": "v382 守岸人星域三段递进（浅析→深潜→解限，由队伍变奏次数推进；duration 原文30秒+1链10秒；星域只由共鸣解放 r01 展开，延1 不再触发）+ 预设轴 4.8s shou r1(洞悉)→r01(共鸣解放·终末回环)：今折守 1,138,195→1,121,524（逐命中行归因见 test-engine.mjs BASELINE 注释与 机制交流/52 号 §3）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/守岸人.json",
+      "id": "panel/守岸人",
+      "changed": 24,
+      "changes": [
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
+        "from": 7,
+        "to": 5
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
+        "from": 8,
+        "to": 1
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
+        "from": 3,
+        "to": 8
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
+        "from": 1,
+        "to": 3
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
+        "from": 6,
+        "to": 3
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
+        "from": 5,
+        "to": 7
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
+        "from": 1,
+        "to": 8
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
+        "from": 7,
+        "to": 1
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
+        "from": 4,
+        "to": 6
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
+        "from": 8,
+        "to": 3
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
+        "from": 3,
+        "to": 7
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
+        "from": 3,
+        "to": 4
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
+        "from": 7,
+        "to": 5
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
+        "from": 8,
+        "to": 1
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
+        "from": 3,
+        "to": 8
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
+        "from": 1,
+        "to": 3
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
+        "from": 6,
+        "to": 3
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
+        "from": 5,
+        "to": 7
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
+        "from": 1,
+        "to": 8
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
+        "from": 7,
+        "to": 1
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
+        "from": 4,
+        "to": 6
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
+        "from": 8,
+        "to": 3
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
+        "from": 3,
+        "to": 7
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
+        "from": 3,
+        "to": 4
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/plan_jin.json",
+      "id": "rotation/plan_jin",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.kpi",
+        "from": 1138195,
+        "to": 1121524
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-16T20:59:21.153Z",
+    "mode": "pending",
+    "reason": "v382 星域三段递进 + 预设轴 4.8s 守岸人 r1(洞悉)→r01(共鸣解放·终末回环)：今折守 1,138,195→1,121,524（逐命中行归因见 test-engine.mjs BASELINE 注释）",
+    "oldValues": []
+   },
+   {
+    "at": "2026-11-16T20:58:49.280Z",
+    "mode": "pending",
+    "reason": "v382 星域三段递进（浅析/深潜/解限随队伍变奏推进，不再一步给满）+ 星域只由共鸣解放 r01 展开（延1 不再触发、窗口 5.8~35.8→4.8~34.8）；守岸人不带 r01 的单技能卡（a1/e01/e41）与 comp 卡跟着回落",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c0.json",
+      "id": "rotation/守岸人@c0",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 24098,
+        "to": 23846
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 24098.281,
+        "to": 23845.781
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 472.923,
+        "to": 414.114
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 3421.18,
+        "to": 3227.489
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c1.json",
+      "id": "rotation/守岸人@c1",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 24098,
+        "to": 23846
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 24098.281,
+        "to": 23845.781
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 472.923,
+        "to": 414.114
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 3421.18,
+        "to": 3227.489
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c3.json",
+      "id": "rotation/守岸人@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 24745,
+        "to": 24451
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 24744.972,
+        "to": 24450.539
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 551.461,
+        "to": 482.885
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 3989.332,
+        "to": 3763.475
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c6.json",
+      "id": "rotation/守岸人@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 70687,
+        "to": 70392
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 70686.787,
+        "to": 70392.354
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 551.461,
+        "to": 482.885
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 3989.332,
+        "to": 3763.475
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/守岸人.json",
+      "id": "panel/守岸人",
+      "changed": 33,
+      "changes": [
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
+        "from": 5,
+        "to": 7
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
+        "from": 1,
+        "to": 8
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
+        "from": 8,
+        "to": 3
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
+        "from": 3,
+        "to": 1
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
+        "from": 3,
+        "to": 6
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
+        "from": 7,
+        "to": 5
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
+        "from": 8,
+        "to": 1
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
+        "from": 1,
+        "to": 7
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
+        "from": 6,
+        "to": 4
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
+        "from": 3,
+        "to": 8
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
+        "from": 7,
+        "to": 3
+       },
+       {
+        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
+        "from": 4,
+        "to": 3
+       },
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 5715.724,
+        "to": 5029.406
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 5715.724,
+        "to": 5029.406
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.362036,
+        "to": 1.198489
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
+        "from": 5,
+        "to": 7
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
+        "from": 1,
+        "to": 8
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
+        "from": 8,
+        "to": 3
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
+        "from": 3,
+        "to": 1
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
+        "from": 3,
+        "to": 6
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
+        "from": 7,
+        "to": 5
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
+        "from": 8,
+        "to": 1
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
+        "from": 1,
+        "to": 7
+       },
+       {
+        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
+        "from": 6,
+        "to": 4
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-16T19:45:43.660Z",
     "mode": "pending",
@@ -1397,784 +1738,6 @@
     "at": "2026-11-16T13:32:11.112Z",
     "mode": "pending",
     "reason": "v380 B7：四人新卡（面板/单技能/对比/注入/多链输出轴），本轮只钉住现状、一律 pending",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-16T13:02:16.664Z",
-    "mode": "pending",
-    "reason": "v379 B6 补丁批：按 47 号 §7 补齐原文数值一致的缺口 —— 珂莱塔【揭幕者】+80%(e21/e31/e22) 与【解离】忽视18%防御、C4 由「只给自己」改成「队伍中的角色」；布兰特 C1 补齐(+20%×3层,满层近似)、C2 的 onlySkills 补 a11；洛可可 C5「重击伤害+80%」按伤害类型口径覆盖 z01/z11/z12/z13/r1/a32；坎特蕾拉 C5 召唤数 21→26（输出轴铺开 25 秒窗口后才有卡守）。这些卡 v378 建卡时全部是 pending，本轮按新数据重锁，旧值见 oldValues。",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/洛可可@c6.json",
-      "id": "rotation/洛可可@c6",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 208586,
-        "to": 315382
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 208586.296,
-        "to": 315382.487
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 35667.786,
-        "to": 53501.68
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 37648.961,
-        "to": 56473.442
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 39630.136,
-        "to": 59445.203
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 75484.124,
-        "to": 125806.874
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/洛可可.json",
-      "id": "panel/洛可可",
-      "changed": 23,
-      "changes": [
-       {
-        "path": "cases[1].rows[5].dmg",
-        "from": 22292.367,
-        "to": 40126.26
-       },
-       {
-        "path": "cases[1].rows[5].parts[0].mult",
-        "from": 322.08,
-        "to": 579.744
-       },
-       {
-        "path": "cases[1].rows[5].parts[0].dmg",
-        "from": 22292.367,
-        "to": 40126.26
-       },
-       {
-        "path": "cases[1].rows[6].dmg",
-        "from": 22292.367,
-        "to": 40126.26
-       },
-       {
-        "path": "cases[1].rows[6].parts[0].mult",
-        "from": 322.08,
-        "to": 579.744
-       },
-       {
-        "path": "cases[1].rows[6].parts[0].dmg",
-        "from": 22292.367,
-        "to": 40126.26
-       },
-       {
-        "path": "cases[2].rows[5].dmg",
-        "from": 24768.835,
-        "to": 44583.903
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].mult",
-        "from": 357.86,
-        "to": 644.148
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].dmg",
-        "from": 24768.835,
-        "to": 44583.903
-       },
-       {
-        "path": "cases[2].rows[6].dmg",
-        "from": 24768.835,
-        "to": 44583.903
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].mult",
-        "from": 357.86,
-        "to": 644.148
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].dmg",
-        "from": 24768.835,
-        "to": 44583.903
-       },
-       {
-        "path": "cases[3].rows[5].dmg",
-        "from": 53619.072,
-        "to": 89365.12
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].mult",
-        "from": 1002.024,
-        "to": 1670.04
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].dmg",
-        "from": 53619.072,
-        "to": 89365.12
-       },
-       {
-        "path": "cases[3].rows[6].dmg",
-        "from": 53619.072,
-        "to": 89365.12
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].mult",
-        "from": 1002.024,
-        "to": 1670.04
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].dmg",
-        "from": 53619.072,
-        "to": 89365.12
-       },
-       {
-        "path": "comps[2].expect.targetDmg",
-        "from": 35008.296,
-        "to": 63014.932
-       },
-       {
-        "path": "comps[2].expect.targetParts[0].mult",
-        "from": 322.08,
-        "to": 579.744
-       },
-       {
-        "path": "comps[2].expect.targetParts[0].dmg",
-        "from": 35008.296,
-        "to": 63014.932
-       },
-       {
-        "path": "comps[2].expect.soloDmg",
-        "from": 22292.367,
-        "to": 40126.26
-       },
-       {
-        "path": "comps[2].expect.ratio",
-        "from": 1.570416,
-        "to": 1.570416
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/珂莱塔@c0.json",
-      "id": "rotation/珂莱塔@c0",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 166028,
-        "to": 234288
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 166028.099,
-        "to": 234287.619
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 12712.132,
-        "to": 14001.414
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 36752.927,
-        "to": 40480.46
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22445.218,
-        "to": 44498.958
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 35912.015,
-        "to": 71197.669
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 33407.611,
-        "to": 36795.857
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/珂莱塔@c1.json",
-      "id": "rotation/珂莱塔@c1",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 166028,
-        "to": 234288
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 166028.099,
-        "to": 234287.619
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 12712.132,
-        "to": 14001.414
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 36752.927,
-        "to": 40480.46
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22445.218,
-        "to": 44498.958
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 35912.015,
-        "to": 71197.669
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 33407.611,
-        "to": 36795.857
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/珂莱塔@c3.json",
-      "id": "rotation/珂莱塔@c3",
-      "changed": 9,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 277758,
-        "to": 357349
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 277757.675,
-        "to": 357348.963
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 12712.132,
-        "to": 14001.414
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 36752.927,
-        "to": 40480.46
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22445.218,
-        "to": 44498.958
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 81161.154,
-        "to": 121036.038
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 33407.611,
-        "to": 36795.857
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 43418.117,
-        "to": 47821.642
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/珂莱塔@c6.json",
-      "id": "rotation/珂莱塔@c6",
-      "changed": 9,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 295032,
-        "to": 402803
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 295031.551,
-        "to": 402802.865
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 12712.132,
-        "to": 14001.414
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 54026.803,
-        "to": 67775.63
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22445.218,
-        "to": 49380.37
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 81161.154,
-        "to": 134313.357
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 33407.611,
-        "to": 36795.857
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 43418.117,
-        "to": 47821.642
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/珂莱塔.json",
-      "id": "panel/珂莱塔",
-      "changed": 94,
-      "changes": [
-       {
-        "path": "cases[0].rows[0].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "cases[0].rows[0].parts[0].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "cases[0].rows[1].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "cases[0].rows[1].parts[0].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "cases[0].rows[2].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "cases[0].rows[2].parts[0].dmg",
-        "from": 24798.195,
-        "to": 27313.262
-       },
-       {
-        "path": "cases[0].rows[3].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[3].parts[0].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[4].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[4].parts[0].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 47860.516,
-        "to": 52714.595
-       },
-       {
-        "path": "cases[1].rows[0].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[0].parts[0].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[1].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[1].parts[0].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[2].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[2].parts[0].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[3].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[3].parts[0].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[4].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       },
-       {
-        "path": "cases[1].rows[4].parts[0].dmg",
-        "from": 10094.634,
-        "to": 11118.446
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/布兰特@c3.json",
-      "id": "rotation/布兰特@c3",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 92392,
-        "to": 101248
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 92392.372,
-        "to": 101247.834
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 60462.653,
-        "to": 69318.115
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/布兰特@c6.json",
-      "id": "rotation/布兰特@c6",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 119292,
-        "to": 131201
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 119292.048,
-        "to": 131201.434
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 81314.003,
-        "to": 93223.389
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/布兰特.json",
-      "id": "panel/布兰特",
-      "changed": 15,
-      "changes": [
-       {
-        "path": "cases[0].rows[2].dmg",
-        "from": 42579.333,
-        "to": 48815.574
-       },
-       {
-        "path": "cases[0].rows[2].parts[0].dmg",
-        "from": 42579.333,
-        "to": 48815.574
-       },
-       {
-        "path": "cases[0].rows[3].dmg",
-        "from": 60462.653,
-        "to": 69318.115
-       },
-       {
-        "path": "cases[0].rows[3].parts[0].dmg",
-        "from": 60462.653,
-        "to": 69318.115
-       },
-       {
-        "path": "cases[0].rows[4].dmg",
-        "from": 60462.653,
-        "to": 69318.115
-       },
-       {
-        "path": "cases[0].rows[4].parts[0].dmg",
-        "from": 60462.653,
-        "to": 69318.115
-       },
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 67131.328,
-        "to": 76963.495
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 67131.328,
-        "to": 76963.495
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 81314.003,
-        "to": 93223.389
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 81314.003,
-        "to": 93223.389
-       },
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 42579.333,
-        "to": 48815.574
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 42579.333,
-        "to": 48815.574
-       },
-       {
-        "path": "comps[0].expect.soloDmg",
-        "from": 42579.333,
-        "to": 48815.574
-       },
-       {
-        "path": "comps[0].expect.expectRange[1]",
-        "from": 1,
-        "to": 1.3
-       },
-       {
-        "path": "comps[0].expect.expectExact",
-        "from": 1,
-        "to": null
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-16T13:01:56.078Z",
-    "mode": "pending",
-    "reason": "v379 B6 补丁批：坎特蕾拉 C5「弥漫的织梦水母最大召唤数 +5」落地（expandAuto 里 chain>=5 → a41.auto.times 21→26）＋ 输出轴把 25 秒弥漫窗口铺开（原来 5 行轴排不满 21 只，C5 看不出来）→ 4 张 @c{0,1,3,6} 轴卡重锁。旧值见 oldValues / history（本条原因由脚本回填：生成器每条记录只带本次 --reason，首次生成时漏传）。",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/坎特蕾拉@c0.json",
-      "id": "rotation/坎特蕾拉@c0",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "rows[4].t",
-        "from": 3.7,
-        "to": 3
-       },
-       {
-        "path": "expect.cum",
-        "from": 129593,
-        "to": 310499
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 129593.487,
-        "to": 310499.17
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 7584.494,
-        "to": 4353.64
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 795.95,
-        "to": 7979.209
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 8,
-        "to": 51
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/坎特蕾拉@c1.json",
-      "id": "rotation/坎特蕾拉@c1",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "rows[4].t",
-        "from": 3.7,
-        "to": 3
-       },
-       {
-        "path": "expect.cum",
-        "from": 170755,
-        "to": 351661
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 170755.066,
-        "to": 351660.749
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 7584.494,
-        "to": 4353.64
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 795.95,
-        "to": 7979.209
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 8,
-        "to": 51
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/坎特蕾拉@c3.json",
-      "id": "rotation/坎特蕾拉@c3",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "rows[4].t",
-        "from": 3.7,
-        "to": 3
-       },
-       {
-        "path": "expect.cum",
-        "from": 246912,
-        "to": 427818
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 246912.281,
-        "to": 427817.964
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 7584.494,
-        "to": 4353.64
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 795.95,
-        "to": 7979.209
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 8,
-        "to": 51
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/坎特蕾拉@c6.json",
-      "id": "rotation/坎特蕾拉@c6",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "rows[4].t",
-        "from": 3.7,
-        "to": 3
-       },
-       {
-        "path": "expect.cum",
-        "from": 271038,
-        "to": 468117
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 271038.482,
-        "to": 468117.087
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 9067.024,
-        "to": 5204.639
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 951.533,
-        "to": 9538.893
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 8,
-        "to": 56
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-16T12:42:48.971Z",
-    "mode": "pending",
-    "reason": "",
     "oldValues": []
    }
   ]

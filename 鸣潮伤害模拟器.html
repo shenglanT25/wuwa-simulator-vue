@@ -2729,7 +2729,7 @@
       { t: 3.0, chr: "zhe", skill: "a03", note: "折枝·普攻3" },
       { t: 3.6, chr: "shou", skill: "z1", note: "守岸人·重击" },
       { t: 4.2, chr: "shou", skill: "q", note: "守岸人·声骸技能" },
-      { t: 4.8, chr: "shou", skill: "r1", note: "守岸人·解放(星域:暴击+12.5/爆伤+25)" },
+      { t: 4.8, chr: "shou", skill: "r01", note: "守岸人·解放·终末回环(展开浅析星域;深潜/解限随队伍变奏逐段递进)" },
       { t: 5.8, chr: "shou", skill: "延1", note: "守岸人·协奏延奏(全伤加深15%·触发隐世回光+星序)" },
       // ===== 第一喷 =====
       { t: 6.4, chr: "jin", skill: "变1", note: "今汐·变奏·蟠龙清辉" },
@@ -5228,6 +5228,36 @@
       const setStack = new Map();   // chr|set -> {stacks,until,last}
       const utilityState = { interruptUntil: 0, pullUntil: 0, noDeathUntil: 0 };
       const energyState = new Map();   // chr -> 协奏能量累计
+      // ★ v382：守岸人 共鸣解放·终末回环 —— 【星域】三段递进状态（浅析 → 深潜 → 解限）
+      //   原文（`_scripts\_appfeng-cache\1505.json` → `skill[3]` 共鸣解放 终末回环，逐字见 机制交流\52 号 §1）：
+      //     ① 浅析星域：「展开浅析星域，持续为处于星域生效范围内的附近队伍中登场角色回复生命值，每3秒可触发1次。」
+      //     ② 深潜星域：「浅析星域**持续期间，当附近队伍中的角色使用变奏技能时**，将进入深潜星域。
+      //                  …附近队伍中所有角色暴击提升：守岸人自身每0.2%共鸣效率计算为0.01%暴击提升，上限12.5%。」
+      //     ③ 解限星域：「深潜星域持续期间，当附近队伍中的角色使用变奏技能时，将进入解限星域。
+      //                  …附近队伍中所有角色暴击伤害提升：守岸人自身每0.1%共鸣效率计算为0.01%暴击伤害提升，上限25%。」
+      //   → **一次队伍变奏 = 进一段**（原文只写「队伍中的角色」，没要求不同角色、也不消耗任何资源）；
+      //     三段是继承关系（深潜继承浅析、解限继承前两段）⇒ 效果逐段累加，不是一步给满。
+      //   持续时间：原文 skillInfo「星域持续时间 30 秒」；1 链【不语者假想】「持续时间增加10秒」→ 40 秒。
+      //   结束条件：共鸣解放窗口到期；**0 链时守岸人施放变奏技能洞悉（r1）会立刻结束星域**
+      //     （skill[4] 故此证明 · 洞悉：「施放时对应星域状态结束」）；1 链【不语者假想】
+      //     「施放变奏技能洞悉后不再结束星域」→ chain≥1 时不结束。
+      const shouXYKey = [...axisChrs].find(function (c) { return chrCN(c) === "守岸人"; });
+      const SHOU_XY_DUR = 30;           // 原文 skillInfo「星域持续时间 30 秒」（20 级全程 30，不是可成长项）
+      const SHOU_XY_C1_DUR = 10;        // 1 链【不语者假想】「持续时间增加10秒」
+      const _shouXYChain = shouXYKey ? ((ECHO_CONFIG[shouXYKey] || {}).chain || 0) : 0;
+      const shouXY = shouXYKey ? {
+        stage: 0, start: -1, until: -1, peak: 0, opens: 0, vars: 0, endedBy: null,
+        chain: _shouXYChain,
+        dur: SHOU_XY_DUR + (_shouXYChain >= 1 ? SHOU_XY_C1_DUR : 0)
+      } : null;
+      // 「是不是变奏技能」：数据里变奏技有两种写法 —— type:"变奏"（常态）与 castTypes 含「变奏」
+      //   （守岸人的 启迪 e41 / 洞悉 r1 都写在 故此证明·变奏技能 底下，type 分别是 共鸣技能/共鸣解放）
+      function _isVarSkill(chr, sid) {
+        var _s = skillDef(chr, sid);
+        if (!_s) return false;
+        if (_s.type === "变奏") return true;
+        return !!(Array.isArray(_s.castTypes) && _s.castTypes.indexOf("变奏") >= 0);
+      }
       // 护盾事件 → 荣斗/冥途套装（技能护盾与受击护盾共用）
       function applyShieldSets(t) {
         for (const _c of axisChrs) {
@@ -5360,7 +5390,38 @@
             }
           }
         }
+        // ★ v382：【星域】三段递进（守岸人 共鸣解放·终末回环）—— 必须在 triggerBuffs 之前算好，
+        //   否则本轮 r01 打开的星域窗口/段位还没定，条目会按旧窗口计算。
+        if (shouXY) {
+          const _tXY = ev.t || 0;
+          if (shouXY.stage > 0 && _tXY > shouXY.until) { shouXY.stage = 0; shouXY.start = -1; shouXY.endedBy = "窗口到期"; }
+          const _stageBefore = shouXY.stage;      // 本行施放前处于第几段（决定这一手变奏是「启迪」还是「洞悉」）
+          if (String(ev.skill) === "r01" && chrCN(ev.chr) === "守岸人") {
+            // 共鸣解放·终末回环：展开浅析星域（重复施放 = 回到浅析重新递进）
+            shouXY.stage = 1; shouXY.start = _tXY; shouXY.until = _tXY + shouXY.dur;
+            shouXY.opens++; shouXY.endedBy = null;
+          } else if (_stageBefore > 0 && _stageBefore < 3 && _isVarSkill(ev.chr, ev.skill)) {
+            // 队伍中（任意）角色使用变奏技能 → 递进一段：浅析 →(1次) 深潜 →(再1次) 解限
+            shouXY.stage = _stageBefore + 1; shouXY.vars++;
+          }
+          if (_stageBefore >= 3 && chrCN(ev.chr) === "守岸人" && String(ev.skill) === "r1" && shouXY.chain < 1) {
+            // 解限段里守岸人的变奏技能才是「洞悉」（skill[4] 故此证明）：0 链「施放时对应星域状态结束」；
+            //   1 链【不语者假想】「施放变奏技能洞悉后不再结束星域」→ chain≥1 不结束。
+            //   ★ 深潜/浅析段的 r1 是「启迪」（原文洞悉只存在于解限段）→ 按普通变奏技能递进，不结束星域。
+            shouXY.stage = 0; shouXY.start = -1; shouXY.endedBy = "洞悉";
+          }
+          if (shouXY.stage > shouXY.peak) shouXY.peak = shouXY.stage;
+        }
         if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; } });   // P3b
+        // ★ v382：带 `starStage` 的条目（守岸人星域那些）窗口 = 星域窗口；段位不够就「挂着但不生效」
+        //   —— 原文是逐段继承，所以「深潜(暴击)」要等第 1 次变奏、「解限(爆伤)」要等第 2 次变奏。
+        if (shouXY) {
+          for (const [_bidX, _bX] of buffMap) {
+            if (_bX.starStage == null) continue;
+            if (shouXY.start >= 0) { _bX.start = shouXY.start; _bX.end = shouXY.until; }
+            _bX.gated = (shouXY.stage < _bX.starStage);
+          }
+        }
         // 三态·强制生效：不等触发条件，本行直接把该 buff 注入生效列表（dur>=999 视为常驻）
         if (_onIds3.length) {
           for (const _fid of _onIds3) {
@@ -5445,7 +5506,7 @@
             }
           }
         }
-        const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0));
+        const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated);
         // 莫宁·共鸣解放·临界协议（r11）：「莫宁自身共鸣效率大于 100% 时，每超过 1% 的共鸣效率使该技能
         //   造成伤害的暴击提升 0.5%（上限 80%），并使造成的暴击伤害提升 1%（上限 160%）」（1209.json skill[3]）
         //   ★ v366（B3 报告 Q10）：随「共鸣效率进面板」一起接上；ER 口径见 panelEROf()
@@ -6697,6 +6758,9 @@
       const duration = endT - (ledger.startT ?? 0);
       return {
         hits: ledger.hits, cum: ledger.cum, cumSeries: ledger.cumSeries, duration: Math.max(0.001, duration), startT: ledger.startT, buffs: [...buffMap.values()], effTotal, effDetail,
+        // v382：星域三段递进状态（测试/诊断/UI 用；守岸人不在队时 null）
+        starField: shouXY ? { stage: shouXY.stage, peak: shouXY.peak, start: shouXY.start, until: shouXY.until,
+          chain: shouXY.chain, dur: shouXY.dur, opens: shouXY.opens, vars: shouXY.vars, endedBy: shouXY.endedBy } : null,
         // B0 · v362：声明式角色的资源真身在 Mech 状态里 → 这里给一份只读视图，诊断面板/测试沿用旧字段名
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
@@ -6785,9 +6849,10 @@
     }
 
     // 计算 buff 覆盖率（每个 buff 生效区间 + 区间内释放的技能 + 覆盖伤害占比）
+    //   ★ v382：`gated` 的条目（星域深潜/解限还没到段位）不算覆盖 —— 它们「挂着但不生效」。
     function buffCoverage(res) {
       const axis = currentAxis();
-      const rows = res.buffs.map(b => {
+      const rows = (res.buffs || []).filter(b => !b.gated).map(b => {
         const inSkills = axis.filter(ev => ev.t >= b.start && ev.t <= b.end);
         const covHits = res.hits.filter(h => h.t >= b.start && h.t <= b.end);
         const covDmg = covHits.reduce((s, h) => s + h.dmg, 0);

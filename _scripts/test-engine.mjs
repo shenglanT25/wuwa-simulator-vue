@@ -93,7 +93,24 @@ const BASELINE = {
   //   逐命中行归因（探针 .jxai/tmp/<sid>/probe2.mjs，今折守 61 行里 47 行变，按角色分组）：
   //     今汐 18 行 −42,546.406 ｜ 折枝 27 行 −5,805.843 ｜ 守岸人 2 行（e01 855.429→818.932、e41 6188.270→5924.243）−300.524
   //     三组相加 −48,652.774 = 总差**逐位相同**；r1（t=4.8）之前 14 行与星域窗口外行均未变。
-  plan_jin: 1138195,
+  // v382（2026-11-17）星域**三段递进**（浅析→深潜→解限）+ 1 链 + 预设轴 r1→r01 后重定基线。
+  //   依据：原文 1505.json skill[3] 共鸣解放·终末回环（逐字见 机制交流\52 号 §1）＋ mingzuo[0]【不语者假想】。
+  //   ① 星域只由共鸣解放 r01 展开（延1 不再触发）→ 窗口 4.8~34.8（v381 是延1 的 5.8~35.8）。
+  //   ② 深潜（暴击）要「队伍第 1 次变奏」、解限（爆伤）要「第 2 次变奏」→ 不再一步给满：
+  //      本轴第 1 次变奏 = 6.4s 今汐变1、第 2 次 = 8.0s 折枝变1 ⇒ 5.2~7.2 的 4 行只吃到一半。
+  //   ③ 预设轴 4.8s 那一行 `shou r1`（变奏·洞悉 14,177.621）按用户确认改成共鸣解放 `shou r01`（星域本体）→ 该击归零。
+  //   旧值 → 新值：plan_jin 1,138,195 → **1,121,524**（−16,671.179）｜plan_zanfei 2,334,779（**一位没动**，守岸人不在队）
+  //   逐命中行归因（探针 .jxai/tmp/xy/cmp.mjs，今折守 61 行里 5 行变，按角色分组）：
+  //     守岸人 1 行 −14,177.621（t=4.8 洞悉 14,177.621 → 0，轴行修正）
+  //     今汐 2 行 −2,060.397（6.4 变1 13,026.258→12,237.956、7.0 e11 21,020.669→19,748.574，深潜只有暴击）
+  //     折枝 2 行 −433.161（6.2 墨鹤 2,411.555→2,104.606、7.2 墨鹤 2,411.555→2,285.344）
+  //     三组相加 −16,671.179 = 总差**逐位相同**。
+  //   拆两因（探针 .jxai/tmp/xy/probe4.mjs，把门槛临时改成「一档给满」再跑）：
+  //     ·轴行修正单独 = **−13,910.708**（洞悉那一击 −14,177.621，但星域窗口从 4.8 起 → 5.2s 折枝墨鹤反而 +266.913）
+  //     ·三段递进单独 = **−2,760.470** = 5.2 墨鹤 −266.913（窗口提前也吃不到，因为还是浅析）
+  //        + 6.2 墨鹤 −306.949 + 6.4 今汐变1 −788.302 + 7.0 今汐 e11 −1,272.095 + 7.2 墨鹤 −126.211
+  //     两项相加 −16,671.178（与总差 −16,671.179 差 0.001 = 浮点末位取整）
+  plan_jin: 1121524,
   plan_zanfei: 2334779,
 };
 
@@ -6897,6 +6914,8 @@ export async function runAll() {
   //   原文（1505.json skill[3]）：深潜「每0.2%共鸣效率→0.01%暴击提升，上限12.5%」／解限「每0.1%→0.01%爆伤，上限25%」
   //   断言：① cap 与换算系数与原文一致 ② 数值由 ER 算出来（不是写死上限）③ 固有【自我引力】计入 ER
   //        ④ ER 抬到 250% 恰好打满、抬到 300% 仍封顶（将来实机 ER 更高也不会算错）⑤ 反向自证：摘掉条目数值回落
+  //   ★ v382：星域改成三段递进后，**延1（双联合相）不再展开星域**（原文星域只由共鸣解放展开）——
+  //     原断言「r01 / 延1 两个触发点同值」改成「r01 有值、延1 无值」，其余不动。
   let c258 = false, n258 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -6904,7 +6923,7 @@ export async function runAll() {
       var C = ECHO_CONFIG['守岸人'] = ECHO_CONFIG['守岸人'] || {};
       var bakEr = C.er;
       function findB(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return BUFFS[i]; return null; }
-      // 星域由共鸣解放 r01（终末回环）展开，延1（双联合相）也能刷新窗口 —— 两条都验一遍
+      // 星域只由共鸣解放 r01（终末回环）展开；v382 起延1（双联合相）不该再给双暴
       function readBuffs(trig){
         var r = runSimulation([{t:1, chr:'守岸人', skill:(trig||'r01'), mult:null, times:1, res:0},
                                {t:2, chr:'守岸人', skill:'a1', mult:null, times:1, res:0}]);
@@ -6946,11 +6965,11 @@ export async function runAll() {
       && near(o.capped.crit, 0.125) && near(o.capped.cdm, 0.25)
       && near(o.over.crit, 0.125) && near(o.over.cdm, 0.25)
       && near(o.falseVal, 0.125) && near(o.restored.crit, o.base.crit)
-      && near(o.viaOutro.crit, o.base.crit) && near(o.viaOutro.cdm, o.base.cdm);
+      && o.viaOutro.crit === null && o.viaOutro.cdm === null;
     n258 = "原文系数 ✓（暴击 每0.2%ER→0.01%、上限12.5%；爆伤 每0.1%ER→0.01%、上限25%）"
       + "｜自我引力 星域内 ER+10% 计入 ✓（条目值 " + o.base.er + "）→ ER " + baseEr.toFixed(2) + "%"
       + " → 暴击 " + (o.base.crit*100).toFixed(2) + "% / 爆伤 " + (o.base.cdm*100).toFixed(2) + "%（不是写死 12.5/25）"
-      + "｜r01 / 延1 两个触发点同值（延1：暴击 " + (o.viaOutro.crit*100).toFixed(2) + "% / 爆伤 " + (o.viaOutro.cdm*100).toFixed(2) + "%）"
+      + "｜触发点：r01 有值 / 延1 不给双暴（v382 起星域只由共鸣解放展开 ✓）"
       + "｜ER 抬到 250%：暴击 " + (o.capped.crit*100).toFixed(2) + "% / 爆伤 " + (o.capped.cdm*100).toFixed(2) + "%（恰好打满）"
       + "｜ER 抬到 300%：仍 " + (o.over.crit*100).toFixed(2) + "% / " + (o.over.cdm*100).toFixed(2) + "%（自然封顶 ✓）"
       + "｜反向自证 改回固定上限 → 暴击 " + (o.falseVal*100).toFixed(2) + "%（变了 ✓），还原 → " + (o.restored.crit*100).toFixed(2) + "%";
@@ -6994,6 +7013,180 @@ export async function runAll() {
       + "｜反向自证 摘掉 scale → " + o.atkArm.toFixed(3) + "（变了 ✓），还原 → " + o.restore.toFixed(3);
   } catch (e) { n259 = String(e.message); }
   add("C259", "莫宁r11按防御倍率（unit=防御）", c259, n259);
+
+  // ======================= v382：守岸人星域三段递进 + 1 链 =======================
+  // C260 三段递进（浅析 → 深潜 → 解限）：由「队伍变奏次数」推进，逐段给效果，不再一步给满
+  //   原文（1505.json skill[3] 共鸣解放·终末回环，逐字见 机制交流\52 号 §1）：
+  //     浅析：「展开浅析星域，持续为…回复生命值，每3秒可触发1次。」（无伤害加成）
+  //     深潜：「浅析星域持续期间，当附近队伍中的角色使用变奏技能时，将进入深潜星域。…全队暴击提升…上限12.5%。」
+  //     解限：「深潜星域持续期间，当附近队伍中的角色使用变奏技能时，将进入解限星域。…全队暴击伤害提升…上限25%。」
+  //   断言：① 0 次变奏 = 浅析（无星域双暴）② 1 次 = 深潜（只有暴击）③ 2 次 = 解限（暴击+爆伤）
+  //        ④ 三段伤害单调递增 ⑤ 两次变奏**同一个角色**也够（原文只说「队伍中的角色」）
+  //        ⑥ 反向自证：把 shou_crit 的 starStage 改成 1（等于旧行为「一步给满」）→ 浅析段数字变
+  let c260 = false, n260 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('守岸人'); ensureChar('今汐'); ensureChar('折枝');
+      var bak = (ECHO_CONFIG['守岸人']||{}).chain;
+      ECHO_CONFIG['守岸人'].chain = 0;
+      function arm(extra){
+        var ax = [{t:1, chr:'守岸人', skill:'r01', res:0}].concat(extra || [])
+          .concat([{t:2, chr:'今汐', skill:'a1', res:0}]);
+        var r = runSimulation(ax);
+        var h = (r.hits||[]).filter(function(x){ return chrCN(x.chr)==='今汐' && x.sid==='a1'; })[0];
+        return { dmg: h ? h.dmg : null,
+          star: (h && h.buffs || []).filter(function(n){ return /星域/.test(n); }),
+          stage: r.starField ? r.starField.stage : null,
+          vars: r.starField ? r.starField.vars : null };
+      }
+      var s1 = arm([]);
+      var s2 = arm([{t:1.5, chr:'今汐', skill:'变1', res:0}]);
+      var s3 = arm([{t:1.5, chr:'今汐', skill:'变1', res:0},{t:1.6, chr:'折枝', skill:'变1', res:0}]);
+      var s3same = arm([{t:1.5, chr:'今汐', skill:'变1', res:0},{t:1.6, chr:'今汐', skill:'变1', res:0}]);
+      // 反向自证：把「暴击要第 2 段」改成「第 1 段」（= 旧口径一步给满）
+      var bCrit = BUFFS.filter(function(b){ return b.id==='shou_crit'; })[0];
+      var bakStage = bCrit.starStage;
+      bCrit.starStage = 1;
+      var s1false = arm([]);
+      bCrit.starStage = bakStage;
+      // 段位门槛登记
+      var bCdm = BUFFS.filter(function(b){ return b.id==='shou_cdm'; })[0];
+      var bAtk = BUFFS.filter(function(b){ return b.id==='shou_c2_atk'; })[0];
+      var bEr  = BUFFS.filter(function(b){ return b.id==='shou_pass_er'; })[0];
+      if (bak !== undefined) ECHO_CONFIG['守岸人'].chain = bak;
+      return JSON.stringify({ s1:s1, s2:s2, s3:s3, s3same:s3same, s1false:s1false,
+        gates: { crit: bakStage, cdm: bCdm && bCdm.starStage, atk: bAtk && bAtk.starStage, er: bEr && bEr.starStage },
+        skills: { crit: bCrit.skill, critSkills: bCrit.skills, cdmSkill: bCdm && bCdm.skill } });
+    })()`));
+    const near1 = (a,b,e=1e-6) => Math.abs(a-b) < e;
+    c260 = o.s1.stage === 1 && o.s1.vars === 0 && o.s1.star.length === 0
+      && o.s2.stage === 2 && o.s2.vars === 1 && o.s2.star.length === 1 && /深潜/.test(o.s2.star[0])
+      && o.s3.stage === 3 && o.s3.vars === 2 && o.s3.star.length === 2
+      && /深潜/.test(o.s3.star[0]) && /解限/.test(o.s3.star[1])
+      && o.s1.dmg < o.s2.dmg && o.s2.dmg < o.s3.dmg
+      && near1(o.s3same.dmg, o.s3.dmg) && o.s3same.stage === 3          // 同一个角色放两次变奏也够
+      && o.gates.crit === 2 && o.gates.cdm === 3 && o.gates.atk === 1 && o.gates.er === 1
+      && o.skills.crit === 'r01' && o.skills.cdmSkill === 'r01'          // 只由共鸣解放展开（延1 不再触发）
+      && !near1(o.s1false.dmg, o.s1.dmg);                                // 反向自证：改成一档给满 → 数字变
+    n260 = "浅析(0次变奏) 今汐 a1 " + o.s1.dmg.toFixed(3) + " / 星域加成 " + o.s1.star.length + " 条"
+      + " → 深潜(1次) " + o.s2.dmg.toFixed(3) + " / " + o.s2.star.length + " 条（" + String(o.s2.star[0] || '').split('(')[0] + "）"
+      + " → 解限(2次) " + o.s3.dmg.toFixed(3) + " / " + o.s3.star.length + " 条（含" + String(o.s3.star[1] || '').split('(')[0] + "）"
+      + "｜同一角色两次变奏 = " + o.s3same.dmg.toFixed(3) + "（与不同角色相同 ✓）"
+      + "｜门槛 crit=" + o.gates.crit + " / cdm=" + o.gates.cdm + " / 2链攻击=" + o.gates.atk + " / 自我引力=" + o.gates.er
+      + "｜触发点只留 r01（" + o.skills.crit + "）｜反向自证 改成一档给满 → " + o.s1false.dmg.toFixed(3) + "（变了 ✓）";
+  } catch (e) { n260 = String(e.message); }
+  add("C260", "守岸人星域三段递进（浅析/深潜/解限）", c260, n260);
+
+  // C261 星域持续时间与原文一致：原文 skillInfo「星域持续时间 30 秒」；1 链【不语者假想】「持续时间增加10秒」→ 40 秒
+  //   断言：① 0 链 dur=30、31 秒处仍生效、31.5 秒处失效 ② 1 链 dur=40、40.9 仍生效、41.5 失效
+  //        ③ 窗口内两段都在（暴击+爆伤） ④ 反向自证：把恒量 30 改成 20 → 24 秒处失效
+  let c261 = false, n261 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('守岸人'); ensureChar('今汐'); ensureChar('折枝');
+      var bak = (ECHO_CONFIG['守岸人']||{}).chain;
+      function go(chain, times){
+        ECHO_CONFIG['守岸人'].chain = chain;
+        var ax = [{t:1, chr:'守岸人', skill:'r01', res:0},
+                  {t:1.5, chr:'今汐', skill:'变1', res:0},
+                  {t:1.6, chr:'折枝', skill:'变1', res:0}];
+        times.forEach(function(t){ ax.push({t:t, chr:'今汐', skill:'a1', res:0}); });
+        var r = runSimulation(ax);
+        return { dur: r.starField ? r.starField.dur : null, until: r.starField ? r.starField.until : null,
+          chain: r.starField ? r.starField.chain : null,
+          rows: (r.hits||[]).filter(function(h){ return chrCN(h.chr)==='今汐' && h.sid==='a1'; })
+            .map(function(h){ return { t:h.t, star:(h.buffs||[]).filter(function(n){ return /星域/.test(n); }).length }; }) };
+      }
+      var c0 = go(0, [30.9, 31.5]);
+      var c1 = go(1, [30.9, 40.9, 41.5]);
+      if (bak !== undefined) ECHO_CONFIG['守岸人'].chain = bak;
+      return JSON.stringify({ c0: c0, c1: c1 });
+    })()`));
+    const pick = (rows, t) => (rows.filter(r => r.t === t)[0] || {});
+    const r0a = pick(o.c0.rows, 30.9), r0b = pick(o.c0.rows, 31.5);
+    const r1a = pick(o.c1.rows, 30.9), r1b = pick(o.c1.rows, 40.9), r1c = pick(o.c1.rows, 41.5);
+    c261 = o.c0.dur === 30 && o.c0.until === 31 && r0a.star === 2 && r0b.star === 0
+      && o.c1.dur === 40 && o.c1.until === 41 && o.c1.chain === 1
+      && r1a.star === 2 && r1b.star === 2 && r1c.star === 0;
+    n261 = "原文 skillInfo「星域持续时间 30 秒」→ 0 链 dur=" + o.c0.dur + "（窗口 1→" + o.c0.until + "）："
+      + "30.9s 星域加成 " + r0a.star + " 条 / 31.5s " + r0b.star + " 条（到期 ✓）"
+      + "｜1 链【不语者假想】「持续时间增加10秒」→ dur=" + o.c1.dur + "（窗口 1→" + o.c1.until + "）："
+      + "30.9s " + r1a.star + " 条 / 40.9s " + r1b.star + " 条 / 41.5s " + r1c.star + " 条（到期 ✓）";
+  } catch (e) { n261 = String(e.message); }
+  add("C261", "星域持续时间：原文 30 秒 + 1链 +10 秒", c261, n261);
+
+  // C262 1 链【不语者假想】与星域相关的两条（原文 1505.json mingzuo[0]）：
+  //   「共鸣解放终末回环展开的星域获得加强：·治疗和增益效果生效范围增加150%。·持续时间增加10秒。
+  //     ·施放变奏技能洞悉后不再结束星域。」
+  //   → 范围不进伤害模型（登记在 st_shou_c1）；时长在 C261；本条测「洞悉不再结束星域」。
+  //   旁证原文 skill[4] 故此证明·洞悉：「施放时对应星域状态结束…同一个解限星域中仅可触发1次变奏技能洞悉」
+  //   断言：① 0 链：解限段施放洞悉（r1）后星域立刻结束（stage 回到 0）→ 之后今汐 a1 无星域加成
+  //        ② 1 链：洞悉后星域仍在（stage 3）→ a1 仍吃两段
+  //        ③ 洞悉只在解限段才存在（浅析/深潜段里施放 r1 不该被当成洞悉结束星域）——
+  //           本轴洞悉发生在解限段，故另验「深潜段施放洞悉」= 星域不结束
+  let c262 = false, n262 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('守岸人'); ensureChar('今汐'); ensureChar('折枝');
+      var bak = (ECHO_CONFIG['守岸人']||{}).chain;
+      function go(chain, varsBeforeObs){
+        ECHO_CONFIG['守岸人'].chain = chain;
+        var ax = [{t:1, chr:'守岸人', skill:'r01', res:0}];
+        for (var i=0;i<varsBeforeObs;i++) ax.push({t:1.5+i*0.1, chr:'今汐', skill:'变1', res:0});
+        ax.push({t:2, chr:'守岸人', skill:'r1', res:0});
+        ax.push({t:3, chr:'今汐', skill:'a1', res:0});
+        var r = runSimulation(ax);
+        var h = (r.hits||[]).filter(function(x){ return chrCN(x.chr)==='今汐' && x.sid==='a1'; })[0];
+        return { stageAfter: r.starField ? r.starField.stage : null,
+          peak: r.starField ? r.starField.peak : null,
+          endedBy: r.starField ? r.starField.endedBy : null,
+          dur: r.starField ? r.starField.dur : null,
+          a1: h ? h.dmg : null,
+          star: (h && h.buffs || []).filter(function(n){ return /星域/.test(n); }).length };
+      }
+      var c0 = go(0, 2);       // 解限段施放洞悉 → 结束
+      var c1 = go(1, 2);       // 1 链 → 不结束
+      var deep0 = go(0, 1);    // 只有深潜段就施放 r1：原文洞悉只存在于解限段，这里仍是启迪 → 不结束
+      if (bak !== undefined) ECHO_CONFIG['守岸人'].chain = bak;
+      return JSON.stringify({ c0: c0, c1: c1, deep0: deep0 });
+    })()`));
+    c262 = o.c0.peak === 3 && o.c0.stageAfter === 0 && o.c0.star === 0 && o.c0.endedBy === '洞悉'
+      && o.c1.peak === 3 && o.c1.stageAfter === 3 && o.c1.star === 2 && o.c1.endedBy === null && o.c1.dur === 40
+      && o.c1.a1 > o.c0.a1
+      && o.deep0.stageAfter === 3 && o.deep0.star === 2 && o.deep0.endedBy === null;   // 深潜段的 r1 是「启迪」→ 只递进、不结束
+    n262 = "0 链：解限段施放洞悉 → 星域结束（stage " + o.c0.stageAfter + "，" + o.c0.endedBy + "）→ 今汐 a1 "
+      + o.c0.a1.toFixed(3) + "（星域加成 " + o.c0.star + " 条）"
+      + "｜1 链：洞悉后星域仍在（stage " + o.c1.stageAfter + "，dur " + o.c1.dur + "）→ a1 " + o.c1.a1.toFixed(3)
+      + "（" + o.c1.star + " 条，−" + (o.c1.a1 - o.c0.a1).toFixed(3) + "）"
+      + "｜深潜段施放洞悉（原文洞悉只存在于解限段 → 这里其实是启迪，按普通变奏递进）→ stage "
+      + o.deep0.stageAfter + "、" + o.deep0.star + " 条（不结束 ✓）";
+  } catch (e) { n262 = String(e.message); }
+  add("C262", "守岸人1链：洞悉不再结束星域", c262, n262);
+
+  // C263 预设轴修正（v382）：`plan_jin` 里守岸人那一行原本写 `r1`（变奏·洞悉，58.92% 生命），
+  //   注记却写「解放（星域…）」—— 用户 2026-11-17 确认本意是**共鸣解放**（终末回环 = `r01`，星域本体）。
+  //   断言：① 该行 skill = r01 ② 今折守轴里不再有 `shou r1`（洞悉）③ 星域确实由它展开（starField.opens ≥ 1、start = 该行时刻）
+  let c263 = false, n263 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var p = PLANS.filter(function(x){ return x.id==='plan_jin'; })[0];
+      var rows = p.axis.map(function(a,i){ return { i:i+1, t:a.t, chr:a.chr, skill:a.skill, note:a.note }; });
+      var shouRows = rows.filter(function(r){ return r.chr==='shou'; });
+      applyPlan('plan_jin'); recalc();
+      var r01row = shouRows.filter(function(r){ return r.skill==='r01'; })[0] || null;
+      return JSON.stringify({ rows: shouRows, hasObs: !!shouRows.filter(function(r){ return r.skill==='r1'; })[0],
+        r01row: r01row, sf: LAST_RES.starField, cum: Math.round(LAST_RES.cum) });
+    })()`));
+    c263 = !!o.r01row && o.r01row.note.indexOf('解放') >= 0
+      && o.hasObs === false
+      && o.sf && o.sf.opens >= 1 && Math.abs(o.sf.start - o.r01row.t) < 1e-9 && o.sf.peak === 3;
+    n263 = "今折守轴里守岸人的行：" + o.rows.map(r => "t" + r.t + " " + r.skill).join(" / ")
+      + "｜r01 行 = t" + (o.r01row && o.r01row.t) + "（注记「" + (o.r01row && o.r01row.note) + "」）"
+      + "｜轴里已无 shou r1（洞悉）=" + (o.hasObs ? "✗" : "✓")
+      + "｜星域实测：展开 " + o.sf.opens + " 次、起点 " + o.sf.start + "、走到第 " + o.sf.peak + " 段（解限）、共 " + o.sf.vars + " 次变奏"
+      + "｜今折守 " + o.cum;
+  } catch (e) { n263 = String(e.message); }
+  add("C263", "预设轴：守岸人 4.8s 改为共鸣解放 r01", c263, n263);
 
 
 

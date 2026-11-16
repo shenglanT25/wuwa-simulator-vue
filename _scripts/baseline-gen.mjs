@@ -1356,8 +1356,9 @@ const engineInfo = {
   gitNote: "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   htmlSha: sha256File(htmlPath),
   // v381：这里的数字**跟着 test-engine.mjs 的 BASELINE 走**（权威仍是 C5 常量）。
-  //   v380 起忘了同步（一直写着 v379 的 1,190,900），本轮一并改成 1,138,195。
-  testBaseline: { plan_jin: 1138195, plan_zanfei: 2334779 },
+  //   v380 起忘了同步（一直写着 v379 的 1,190,900），v381 一并改成 1,138,195。
+  //   v382（星域三段递进 + 轴行 r1→r01）→ 1,121,524。
+  testBaseline: { plan_jin: 1121524, plan_zanfei: 2334779 },
   critMode: eng.run(`CRIT_MODE`),
   isolation: "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
 };
