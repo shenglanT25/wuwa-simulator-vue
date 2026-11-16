@@ -65,7 +65,24 @@ const BASELINE = {
   //     白值两把都是 500 → 不变。
   //   同批：陆·赫斯挂专武（白昼之脊）只动他自己的固定轴（不在预设队）；莫宁 1 链/延奏 25%、琳奈延1 100%
   //     也都不在两个预设队里 → 基线只由折枝这一条决定。
-  plan_jin: 1190900,
+  // v380（2026-11-16）B7：删掉无原文依据的 `shou_edeep`（守岸人「衍射加深15%·常驻」）后重定基线。
+  //   起因（24 号 §3「待核原文」条、34 号同记）：逐字核 _scripts\_appfeng-cache\1505.json 的 16 条技能
+  //     + mingzuo C1~C6 + 3 条固有，**没有一句「衍射伤害加深」**；唯一带「加深」的是延奏技能 双联合相——
+  //     「队伍中的角色**全伤害**加深15%」，那条早已由 `shou_deep`（zone:"deep", team）实现。
+  //     → `shou_edeep` 同时犯了三件事：无原文依据、把「全伤害加深」算了第二遍、属性写成衍射
+  //       （elemdeep 且没写 elemType → 等于全属性）。判定：**删**（不是改 zone：改 zone 仍是无据）。
+  //   旧值 → 新值：plan_jin 1,190,900 → **1,186,847**（−4,052.642）｜plan_zanfei 2,334,779（**一位没动**）
+  //   逐命中行归因（探针 .jxai/tmp/b7/probe-shou-edeep.mjs，今折守 61 行里只有守岸人 8 行变）：
+  //     · 延1 之前那 6 行只吃这一条常驻 elemdeep → 加深 1.15 → 1.00（÷1.15）：
+  //         a1 542.530→471.765（−70.765）／a2 814.648→708.390（−106.258）／a3 1194.317→1038.536（−155.780）
+  //         ／z1 782.042→680.036（−102.005）／q 4388.758→3816.311（−572.447）／r1 16304.264→14177.621（−2126.643）
+  //     · 延1 之后那 2 行同时吃 shou_deep(0.15)+本条的 0.15 → 加深 1.30 → 1.15（÷1.1304）：
+  //         e01 967.007→855.429（−111.578）／e41 6995.435→6188.270（−807.166）
+  //     8 行相加 = −4,052.642，与总差**逐位相同**（没有乘区交织、没有第三处受影响）。
+  //   同批其余改动都**不进**这两条轴：守岸人 C6 两条从 e41 改挂 r1（只有 chain≥6 才生效，预设队 chain=0）、
+  //     灯灯 C3 收窄/新增固有/延奏（灯灯不在预设队）、椿 C3/C5 倍率与 z1 类型（椿不在预设队）、
+  //     釉瑚（不在预设队）＋两人专武（不在预设队）→ 赞菲光 0 行变化、今折守只有上面 8 行。
+  plan_jin: 1186847,
   plan_zanfei: 2334779,
 };
 
@@ -512,7 +529,8 @@ export async function runAll() {
     //           → 5 条变 7 条。这两条都是**原文里明写、原来整条缺失**的队伍增益，不是把近似条数放宽。
     // v375 B5：+lp_outro_firedeep / lp_outro_nadeep（露帕延1「下一位登场角色热熔伤害加深20%、普攻伤害加深25%，14秒」）
     //           → 7 条变 9 条，同样是原文补漏。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 9;
+    // v380 B7：+dd_out_deep（灯灯延1 护航「下一位登场角色共鸣技能伤害加深38%，10秒」）→ 9 条变 10 条。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 10;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -1482,7 +1500,10 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
-    c53 = near(o.aDeep, 1.55) && near(o.bDeep, 1.95) && o.ratio > 1.2
+    // v380 B7：守岸人 e01 在这条轴里同时吃 `yn_c2_deep`(0.40) 与 `shou_deep`——但 shou_deep 要 延1 触发，本轴没有；
+    //   改前的 1.55 里那 0.15 其实来自**已删除**的 `shou_edeep`（守岸人常驻 elemdeep 15%，无原文依据）
+    //   → 删掉后加深回到 1.40 / 1.80，比值 1.8/1.4 = 1.2857（判据仍 > 1.2）。这条测的是尤诺 2 链，不受影响。
+    c53 = near(o.aDeep, 1.40) && near(o.bDeep, 1.80) && o.ratio > 1.2
           && o.aC2 === undefined && near(o.bC2, 0.40);
     n53 = "苍白死光10层 deep " + o.aDeep + "→" + o.bDeep + "（伤害×" + o.ratio.toFixed(3) + "）"
         + "｜2链buff " + o.aC2 + "→" + o.bC2;
@@ -3599,10 +3620,11 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       var ELEM=['热熔','气动','导电','冷凝','衍射','湮灭','物理','ALL','全属性'];
-      var PENDING=['shou_edeep'];   // 待核原文（见 机制交流\\24-去双算与死引用审计.md K 类）
-                                    // ★ v364 B2：'ls_c2_gndeep' 已结案——洛瑟菈 2 链那条原文是「目标受到
-                                    //   【霜渐效应】伤害加深 80%」，旧条目误挂在 elemdeep/a21 上，本轮直接删除
-                                    //   （引擎里霜渐本体不结算伤害 → 该条无落点），所以不再进待核名单。
+      var PENDING=[];   // v380 B7：'shou_edeep' 已结案删除（守岸人原文没有「衍射加深」；延奏的全伤加深 15%
+                        //   由 shou_deep 实现）→ 待核名单清零，此后再有漏写属性的条目一律 FAIL。
+                        // ★ v364 B2：'ls_c2_gndeep' 已结案——洛瑟菈 2 链那条原文是「目标受到
+                        //   【霜渐效应】伤害加深 80%」，旧条目误挂在 elemdeep/a21 上，本轮直接删除
+                        //   （引擎里霜渐本体不结算伤害 → 该条无落点），所以不再进待核名单。
       var bad=[], pending=[], n=0;
       DATA_BUFFS.forEach(function(b){
         if(['elem','elemdeep','res'].indexOf(b.zone)<0) return;
@@ -3615,7 +3637,7 @@ export async function runAll() {
       DATA_BUFFS.forEach(function(b){ if(b.elemType) cnt[b.elemType]=(cnt[b.elemType]||0)+1; });
       return JSON.stringify({n:n,bad:bad,pending:pending,cnt:cnt});
     })()`));
-    c176 = o.bad.length === 0 && o.pending.length === 1;
+    c176 = o.bad.length === 0 && o.pending.length === 0;
     n176 = o.n + " 条（elem/elemdeep/res）漏写 " + o.bad.length + " 条 ｜ 待核 " + o.pending.join("/")
       + " ｜ 分布 " + Object.keys(o.cnt).map(k => k + " " + o.cnt[k]).join(" ");
   } catch (e) { n176 = String(e.message); }
@@ -4907,7 +4929,7 @@ export async function runAll() {
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 439 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0
+    c215 = o.withCast === 440 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
@@ -4916,11 +4938,13 @@ export async function runAll() {
   } catch (e) { n215 = String(e.message); }
   add("C215", "施放类型·分支默认判定", c215, n215);
 
-  // C216 施放类型只加字段、不改伤害类型：type 分布 / 8 条双类型 / 439 条覆盖 逐项守
+  // C216 施放类型只加字段、不改伤害类型：type 分布 / 8 条双类型 / 440 条覆盖 逐项守
+  //   v380 B7：椿 z1（重击·修枝「伤害视为普攻伤害」）→ type 普攻(607→608)/重击(190→189) + castTypes ["重击"]
+  //             → castTypes 覆盖 439→440（其余 1342 条一位未动）
   let c216 = false, n216 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      var TYPE = {'协奏':61,'普攻':607,'共鸣技能':207,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':190,'声骸':22,'共鸣回路':1};
+      var TYPE = {'协奏':61,'普攻':608,'共鸣技能':207,'共鸣解放':125,'变奏':70,'谐度破坏':60,'重击':189,'声骸':22,'共鸣回路':1};
       var TYPES8 = {'卡提希娅|空01':['普攻','风蚀效应'],'赞妮|延1':['协奏','光噪效应'],'赞妮|e11':['共鸣技能','光噪效应'],
         '赞妮|e12':['共鸣技能','光噪效应'],'赞妮|z11':['重击','光噪效应'],'赞妮|z12':['重击','光噪效应'],
         '赞妮|z13':['重击','光噪效应'],'赞妮|z15':['重击','光噪效应']};
@@ -4934,7 +4958,9 @@ export async function runAll() {
         '坎特蕾拉|e11':['共鸣技能',['共鸣技能','声骸']],'洛瑟菈|a11':['普攻',['普攻','声骸']],
         // v372 批4：施放类型与伤害类型**不同**的 4 条（正是「只加字段不改 type」要守的地方）
         '漂泊者-导电|空12':['普攻',['共鸣技能']],'卡提希娅|e11':['共鸣技能',['普攻']],
-        '陆·赫斯|a31':['普攻',['普攻']],'漂泊者-导电|e29':['共鸣技能',['共鸣技能']]};
+        '陆·赫斯|a31':['普攻',['普攻']],'漂泊者-导电|e29':['共鸣技能',['共鸣技能']],
+        // v380 B7：椿 z1 重击·修枝「此次伤害视为普攻伤害」（1603.json skill 1001301）→ 伤害类型 普攻、施放类型 重击
+        '椿|z1':['普攻',['重击']]};
       var db = window.DATA_SKILLS_DB||{};
       var dist={}, n=0, withCast=0, typesBad=[], pairBad=[], castBad=[];
       var BADVALS = ['协奏','光噪效应','风蚀效应'];
@@ -4958,8 +4984,8 @@ export async function runAll() {
       return JSON.stringify({n:n,dist:dist,withCast:withCast,typesBad:typesBad,pairBad:pairBad,castBad:castBad});
     })()`));
     const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 607, '共鸣技能': 207, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 190, '声骸': 22, '共鸣回路': 1 });
-    c216 = o.n === 1343 && distOk && o.withCast === 439 && o.typesBad.length === 0
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 608, '共鸣技能': 207, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 189, '声骸': 22, '共鸣回路': 1 });
+    c216 = o.n === 1343 && distOk && o.withCast === 440 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5043,7 +5069,7 @@ export async function runAll() {
 
   // ======================= v370 施放类型批3 / v372 批4 =======================
   //  C219 批3 四类落地守卫：25 条动作类型 = 普攻；8 条双施放类型含「声骸」；
-  //       共鸣回路无前缀行必须「判出 or 在留空冻结名单里」；覆盖 439/1343
+  //       共鸣回路无前缀行必须「判出 or 在留空冻结名单里」；覆盖 440/1343（v380 B7 +椿 z1）
   let c219 = false, n219 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -5091,7 +5117,7 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 439 && o.actBad.length === 0 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 440 && o.actBad.length === 0 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
@@ -5343,7 +5369,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1343 && o.withCast === 439 && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1343 && o.withCast === 440 && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -6597,6 +6623,265 @@ export async function runAll() {
       + o.off.e1 + "→" + o.on.e1 + "（" + (e1 ? "不受影响 ✓" : "变了 ✗") + "）｜0 链 " + o.c0 + " < 5 链 " + o.c5;
   } catch (e) { n252 = String(e.message); }
   add("C252", "洛可可C5重击口径（按伤害类型）", c252, n252);
+
+  // ======================= v380 B7：守岸人 / 釉瑚 / 椿 / 灯灯 =======================
+  // C253 守岸人：`shou_edeep` 删除（原文没有衍射加深）+ 延奏全伤加深 15% 仍在（shou_deep）+ C6 挂 r1
+  let c253 = false, n253 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('守岸人');
+      var C = ECHO_CONFIG['守岸人'] = ECHO_CONFIG['守岸人'] || {};
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      // ① 条目是否存在
+      var hasEdeep = find('shou_edeep') >= 0, hasDeep = find('shou_deep') >= 0;
+      // ② 延奏前 / 后 的加深区（深潜星域是 crit/cdm，不进 deepMult → 只由 shou_deep 决定）
+      C.chain = 0;
+      function deep(ax){ var r = runSimulation(ax); var h = r.hits.filter(function(x){ return x.sid==='a1'; })[0]; return h ? h.detail.deepMult : null; }
+      var before = deep([{t:1, chr:'守岸人', skill:'a1', mult:null, times:1, res:0}]);
+      var after  = deep([{t:1, chr:'守岸人', skill:'延1', mult:null, times:1, res:0},
+                         {t:2, chr:'守岸人', skill:'a1', mult:null, times:1, res:0}]);
+      // ③ C6：chain 6 时 洞悉(r1) 吃倍率 42%，启迪(e41) 不吃；0 链两边都不吃
+      function one(sid, chain){
+        C.chain = chain;
+        var r = runSimulation([{t:1, chr:'守岸人', skill:sid, mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; })[0];
+        return h ? Math.round(h.dmg*1000)/1000 : 0;
+      }
+      var r1c0 = one('r1',0), r1c6 = one('r1',6), e41c0 = one('e41',0), e41c6 = one('e41',6);
+      C.chain = 0;
+      var b = BUFFS.filter(function(x){ return x.id==='shou_c6_mult'; })[0] || {};
+      var b2 = BUFFS.filter(function(x){ return x.id==='shou_c6_cdm'; })[0] || {};
+      return JSON.stringify({hasEdeep:hasEdeep, hasDeep:hasDeep, before:before, after:after,
+        r1c0:r1c0, r1c6:r1c6, e41c0:e41c0, e41c6:e41c6, bSkill:b.skill, bOnly:b.onlySkills, b2Skill:b2.skill});
+    })()`));
+    const near = (a,b,e=1e-6) => Math.abs(a-b) < e;
+    c253 = o.hasEdeep === false && o.hasDeep === true
+      && near(o.before, 1.0) && near(o.after, 1.15)
+      && o.bSkill === 'r1' && JSON.stringify(o.bOnly) === JSON.stringify(['r1']) && o.b2Skill === 'r1'
+      && o.r1c6 > o.r1c0 * 1.4 && near(o.e41c6, o.e41c0);
+    n253 = "shou_edeep 已删 " + (o.hasEdeep ? "✗" : "✓") + "（shou_deep 在位 " + (o.hasDeep ? "✓" : "✗") + "）"
+      + "｜守岸人 a1 加深 延1前 " + o.before + " → 延1后 " + o.after + "（只由延奏 15% 决定）"
+      + "｜C6 挂 r1：" + o.bSkill + JSON.stringify(o.bOnly) + "/" + o.b2Skill
+      + "｜r1 " + o.r1c0 + "→" + o.r1c6 + "（×" + (o.r1c6/o.r1c0).toFixed(3) + "，倍率 42% × 爆伤）"
+      + "、e41 " + o.e41c0 + "→" + o.e41c6 + "（" + (near(o.e41c6,o.e41c0) ? "不变 ✓" : "变了 ✗") + "）";
+  } catch (e) { n253 = String(e.message); }
+  add("C253", "守岸人：删无据衍射加深 + C6 挂 r1", c253, n253);
+
+  // C254 釉瑚：固有【珠玑】冷凝+15%/14s（变奏触发）+ C6 千秋一枕 去手动门（奇珍赏触发 满 4 层 60%）
+  let c254 = false, n254 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('釉瑚');
+      var C = ECHO_CONFIG['釉瑚'] = ECHO_CONFIG['釉瑚'] || {};
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      function snap(ax){
+        var r = runSimulation(ax);
+        var h = r.hits[r.hits.length-1];
+        return { sid:h.sid, dmg:Math.round(h.dmg*1000)/1000, dm:Math.round(h.detail.dmgMult*1e6)/1e6, cdm:h.detail.cdmDmg || null, detail:h.detail };
+      }
+      C.chain = 0;
+      // 珠玑：变1 之后 a1 吃 +15% 冷凝增伤
+      var axT = [{t:1, chr:'釉瑚', skill:'变1', mult:null, times:1, res:0},
+                 {t:2, chr:'釉瑚', skill:'a1', mult:null, times:1, res:0}];
+      var axN = [{t:2, chr:'釉瑚', skill:'a1', mult:null, times:1, res:0}];
+      var withT = snap(axT).dmg, withoutT = snap(axN).dmg;
+      var i1 = find('yh_t_elem'), bak1 = i1>=0 ? JSON.parse(JSON.stringify(BUFFS[i1])) : null;
+      if (i1>=0) BUFFS.splice(i1,1);
+      var withRemoved = snap(axT).dmg;
+      if (bak1) BUFFS.push(bak1);
+      // C6：奇珍赏（e02）触发 → 后续 e11 吃 60% 爆伤；非奇珍赏（r1 共鸣解放）不触发。
+      //   ★ 别用 a1 当「不触发」对照：她的专武擎渊怒涛谐振「普攻伤害→共鸣技能增伤」会让 a1 之后
+      //     e11 的增伤区自己变高（实测 1.82→1.92），噪声盖过 60% 爆伤 → 对照改用 buffIds 判有无。
+      C.chain = 6;
+      function c6(trig){
+        var r = runSimulation([{t:1, chr:'釉瑚', skill:trig, mult:null, times:1, res:0},
+                               {t:2, chr:'釉瑚', skill:'e11', mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid==='e11'; })[0];
+        return { dmg:Math.round(h.dmg*1000)/1000, has: (h.buffIds||[]).indexOf('ch__6_cdm_70') >= 0 };
+      }
+      var onE02 = c6('e02'), onA1 = c6('r1');
+      var i2 = find('ch__6_cdm_70'), bak2 = i2>=0 ? JSON.parse(JSON.stringify(BUFFS[i2])) : null;
+      if (i2>=0) BUFFS.splice(i2,1);
+      var offE02 = c6('e02');
+      if (bak2) BUFFS.push(bak2);
+      C.chain = 0;
+      return JSON.stringify({withT:withT, withoutT:withoutT, removed:withRemoved,
+        onE02:onE02, onA1:onA1, offE02:offE02,
+        b1: bak1 ? {zone:bak1.zone, value:bak1.value, dur:bak1.dur, skill:bak1.skill, elemType:bak1.elemType} : null,
+        b2: bak2 ? {skills:bak2.skills, value:bak2.value, dur:bak2.dur, needFlag:!!bak2.needFlag} : null});
+    })()`));
+    const zhujiOk = !!(o.b1 && o.b1.zone === "elem" && o.b1.elemType === "冷凝" && Math.abs(o.b1.value - 0.15) < 1e-9
+      && o.b1.dur === 14 && o.b1.skill === "变1")
+      && o.withT > o.withoutT && Math.abs(o.removed - o.withoutT) < 1e-6;   // 摘掉条目 → 回到「不触发」那一档
+    const c6Ok = !!(o.b2 && JSON.stringify(o.b2.skills) === JSON.stringify(["e02","e03","e04","e05"])
+      && Math.abs(o.b2.value - 0.6) < 1e-9 && o.b2.dur === 7 && o.b2.needFlag === false)
+      && o.onE02.has === true && o.onA1.has === false && o.onE02.dmg > o.offE02.dmg;
+    c254 = zhujiOk && c6Ok;
+    n254 = "珠玑：a1 无触发 " + o.withoutT + " → 变1 后 " + o.withT + " → 摘条目 " + o.removed
+      + "（" + (zhujiOk ? "冷凝+15%（增伤区 1.82 池内 +0.15 ✓）" : "✗") + "）"
+      + "｜C6 奇珍赏触发 e11 " + o.offE02.dmg + "→" + o.onE02.dmg + "（buff 在位 " + o.onE02.has
+      + "）、非奇珍赏(r1)触发 buff 在位 " + o.onA1.has
+      + "（" + (o.onA1.has === false ? "不吃 ✓" : "误吃 ✗") + "）"
+      + "｜条目 triggers " + JSON.stringify(o.b2 && o.b2.skills) + " needFlag=" + (o.b2 && o.b2.needFlag);
+  } catch (e) { n254 = String(e.message); }
+  add("C254", "釉瑚：【珠玑】+ C6 去手动门", c254, n254);
+
+  // C255 椿：z1「重击·修枝 伤害视为普攻伤害」+ C3 芳华绽烬倍率 50% + C5 延奏缠绕倍率 68%
+  let c255 = false, n255 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('椿');
+      var C = ECHO_CONFIG['椿'] = ECHO_CONFIG['椿'] || {};
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      C.chain = 0;
+      var sk = (window.DATA_SKILLS_DB['椿']||[]).filter(function(s){ return s.code==='z1'; })[0] || {};
+      function one(sid, chain){
+        C.chain = chain;
+        var r = runSimulation([{t:1, chr:'椿', skill:sid, mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; })[0];
+        return h ? Math.round(h.dmg*1000)/1000 : 0;
+      }
+      // 类型口径：普攻 加成该吃、重击 加成不该吃（直接注入两条 type 过滤的增伤）
+      function injected(sid, type){
+        var base = null, add = { zone:'skill', type:type, value:0.5, id:'bl_t_'+type, name:'注入'+type };
+        var h0 = Engine.Damage.hit('椿', sid, [], 1000, null, 1, 0);
+        var h1 = Engine.Damage.hit('椿', sid, [add], 1000, null, 1, 0);
+        return { base: Math.round(h0.dmgVal*1000)/1000, inj: Math.round(h1.dmgVal*1000)/1000 };
+      }
+      var pAtk = injected('z1','普攻'), pHeavy = injected('z1','重击');   // z1：普攻吃、重击不吃
+      var ctrlHeavy = injected('a21','重击');                            // 对照：蔓舞一段（普攻伤害）
+      // C3：r1 倍率 50%（摘条目对照）
+      var r1c3 = one('r1',3);
+      var i3 = find('chun_c3_mult'), b3 = i3>=0 ? JSON.parse(JSON.stringify(BUFFS[i3])) : null;
+      if (i3>=0) BUFFS.splice(i3,1);
+      var r1c3no = one('r1',3);
+      if (b3) BUFFS.push(b3);
+      // C5：延1 倍率 68%
+      var yc5 = one('延1',5);
+      var i5 = find('chun_c5_out'), b5 = i5>=0 ? JSON.parse(JSON.stringify(BUFFS[i5])) : null;
+      if (i5>=0) BUFFS.splice(i5,1);
+      var yc5no = one('延1',5);
+      if (b5) BUFFS.push(b5);
+      C.chain = 0;
+      return JSON.stringify({type:sk.type, cast:sk.castTypes, pAtk:pAtk, pHeavy:pHeavy, ctrlHeavy:ctrlHeavy,
+        r1c3:r1c3, r1c3no:r1c3no, yc5:yc5, yc5no:yc5no,
+        b3: b3 ? {zone:b3.zone, value:b3.value, only:b3.onlySkills} : null,
+        b5: b5 ? {zone:b5.zone, value:b5.value, only:b5.onlySkills} : null});
+    })()`));
+    const zh = Math.abs(o.pHeavy.inj - o.pHeavy.base) < 1e-6 && o.pAtk.inj > o.pAtk.base * 1.2   // +50% 落在增伤区（已有 82% 池）→ 实测 ×1.26
+      && Math.abs(o.ctrlHeavy.inj - o.ctrlHeavy.base) < 1e-6;   // 对照：a21 也不吃「重击」
+    const typeOk = o.type === '普攻' && JSON.stringify(o.cast) === JSON.stringify(['重击']);
+    const c3Ok = !!(o.b3 && o.b3.zone === 'mult' && Math.abs(o.b3.value-0.5) < 1e-9 && JSON.stringify(o.b3.only)===JSON.stringify(['r1']))
+      && Math.abs(o.r1c3 / o.r1c3no - 1.5) < 0.01;
+    const c5Ok = !!(o.b5 && o.b5.zone === 'mult' && Math.abs(o.b5.value-0.68) < 1e-9 && JSON.stringify(o.b5.only)===JSON.stringify(['延1']))
+      && Math.abs(o.yc5 / o.yc5no - 1.68) < 0.01;
+    c255 = zh && typeOk && c3Ok && c5Ok;
+    n255 = "z1 type=" + o.type + "/cast=" + JSON.stringify(o.cast)
+      + "｜注入普攻+50% " + o.pAtk.base + "→" + o.pAtk.inj + "、注入重击+50% " + o.pHeavy.base + "→" + o.pHeavy.inj
+      + "（" + (zh ? "普攻吃/重击不吃 ✓" : "✗") + "）｜C3 r1 " + o.r1c3no + "→" + o.r1c3
+      + "（×" + (o.r1c3/o.r1c3no).toFixed(3) + "）｜C5 延1 " + o.yc5no + "→" + o.yc5
+      + "（×" + (o.yc5/o.yc5no).toFixed(3) + "）";
+  } catch (e) { n255 = String(e.message); }
+  add("C255", "椿：修枝视为普攻 + C3/C5 倍率", c255, n255);
+
+  // C256 灯灯：C3 收窄到 r1 + 固有【寻路】【奔赴】+ C2 破防 + 延奏「下一位登场角色共鸣技能加深38%」
+  let c256 = false, n256 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('灯灯'); ensureChar('菲比');
+      var C = ECHO_CONFIG['灯灯'] = ECHO_CONFIG['灯灯'] || {};
+      var CF = ECHO_CONFIG['菲比'] = ECHO_CONFIG['菲比'] || {};
+      function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
+      function one(sid, chain){
+        C.chain = chain;
+        var r = runSimulation([{t:1, chr:'灯灯', skill:sid, mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; })[0];
+        return h ? Math.round(h.dmg*1000)/1000 : 0;
+      }
+      function without(id, fn){
+        var i = find(id), bak = i>=0 ? JSON.parse(JSON.stringify(BUFFS[i])) : null;
+        if (i>=0) BUFFS.splice(i,1);
+        var v = fn();
+        if (bak) BUFFS.push(bak);
+        return v;
+      }
+      // C3：3 链 r1 ×1.3，a01 不变
+      var r1c0 = one('r1',0), r1c3 = one('r1',3), a01c3 = one('a01',3);
+      var r1c3no = without('ch__3_deep_63', function(){ return one('r1',3); });
+      var a01c3no = without('ch__3_deep_63', function(){ return one('a01',3); });
+      // 固有寻路：a21（红灯普攻）×1.1，a01（黄灯普攻）不吃
+      C.chain = 0;
+      var a21 = one('a21',0), a01 = one('a01',0);
+      var a21no = without('dd_t_elem', function(){ return one('a21',0); });
+      var a01no = without('dd_t_elem', function(){ return one('a01',0); });
+      // 固有奔赴：a41 之后 5 秒内 a01 吃攻击+10%
+      var atkAx = [{t:1, chr:'灯灯', skill:'a41', mult:null, times:1, res:0},
+                   {t:2, chr:'灯灯', skill:'a01', mult:null, times:1, res:0},
+                   {t:9, chr:'灯灯', skill:'a01', mult:null, times:1, res:0}];
+      function atkSnap(){ var r = runSimulation(atkAx.map(function(x){return Object.assign({},x);}));
+        return r.hits.filter(function(h){ return h.sid==='a01'; }).map(function(h){ return Math.round(h.dmg*1000)/1000; }); }
+      var atkOn = atkSnap(), atkOff = without('dd_t_atk', atkSnap);
+      // C2 破防：a41 ×>1，a01 不变
+      var a41c2 = one('a41',2);
+      var a41c2no = without('dd_c2_def', function(){ return one('a41',2); });
+      var a01c2no = without('dd_c2_def', function(){ return one('a01',2); });
+      // 延奏：下一个登场角色的「共鸣技能」加深 38%，普攻不吃
+      var CS = ECHO_CONFIG['菲比'];
+      function nextDeep(sid){
+        var r = runSimulation([{t:1, chr:'灯灯', skill:'延1', mult:null, times:1, res:0},
+                               {t:2, chr:'菲比', skill:sid, mult:null, times:1, res:0}]);
+        var h = r.hits.filter(function(x){ return x.sid===sid; })[0];
+        return h ? Math.round(h.detail.deepMult*1e6)/1e6 : null;
+      }
+      var deepSkill = nextDeep('e01'), deepAtk = nextDeep('a01');
+      var deepSkillNo = without('dd_out_deep', function(){ return nextDeep('e01'); });
+      var deepAtkNo = without('dd_out_deep', function(){ return nextDeep('a01'); });
+      C.chain = 0;
+      return JSON.stringify({r1c0:r1c0, r1c3:r1c3, r1c3no:r1c3no, a01c3:a01c3, a01c3no:a01c3no,
+        a21:a21, a21no:a21no, a01:a01, a01no:a01no, atkOn:atkOn, atkOff:atkOff,
+        a41c2:a41c2, a41c2no:a41c2no, a01c2no:a01c2no,
+        deepSkill:deepSkill, deepAtk:deepAtk, deepSkillNo:deepSkillNo, deepAtkNo:deepAtkNo});
+    })()`));
+    const near3 = (a,b,e=1e-3) => Math.abs(a-b) < e;
+    const c3Ok = Math.abs(o.r1c3/o.r1c3no - 1.3) < 0.01 && near3(o.a01c3, o.a01c3no);
+    const xunluOk = o.a21 > o.a21no * 1.03 && near3(o.a01, o.a01no);   // +10% 落在已有导电增伤池（实测 ×1.055）
+    const benfuOk = o.atkOn[0] > o.atkOff[0] && near3(o.atkOn[1], o.atkOff[1]);
+    const c2Ok = o.a41c2 > o.a41c2no * 1.05;
+    const deepOk = Math.abs(o.deepSkill - 1.38) < 1e-6 && Math.abs(o.deepAtk - 1.0) < 1e-6
+      && Math.abs(o.deepSkillNo - 1.0) < 1e-6;
+    c256 = c3Ok && xunluOk && benfuOk && c2Ok && deepOk;
+    n256 = "C3：r1 " + o.r1c3no + "→" + o.r1c3 + "（×" + (o.r1c3/o.r1c3no).toFixed(3) + "）、a01 " + o.a01c3no + "→" + o.a01c3
+      + "（" + (c3Ok ? "未被误伤 ✓" : "✗") + "）｜寻路：a21 " + o.a21no + "→" + o.a21
+      + "（×" + (o.a21/o.a21no).toFixed(3) + "）、a01 " + o.a01no + "→" + o.a01
+      + "｜奔赴：a01 " + o.atkOff[0] + "→" + o.atkOn[0] + "、窗口外 " + o.atkOn[1]
+      + "｜C2 破防 a41 " + o.a41c2no + "→" + o.a41c2
+      + "｜延奏 共鸣技能加深 " + o.deepSkillNo + "→" + o.deepSkill + "、普攻 " + o.deepAtkNo + "→" + o.deepAtk;
+  } catch (e) { n256 = String(e.message); }
+  add("C256", "灯灯：C3收窄+两条固有+C2+延奏", c256, n256);
+
+  // C257 四人专武登记（B7 补 釉瑚 擎渊怒涛 / 灯灯 浩境粼光；守岸人 星序协响、椿 裁春 只核对）
+  let c257 = false, n257 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      [['釉瑚','擎渊怒涛'],['灯灯','浩境粼光'],['守岸人','星序协响'],['椿','裁春']].forEach(function(p){
+        ensureChar(p[0]);
+        var w = wpOf(p[0]) || {};
+        out[p[0]] = { want:p[1], name:w.name, white:w.white||0, star:w.star||0,
+          crit:w.crit||0, cdm:w.cdm||0, atkPct:w.atkPct||0, er:w.er||0,
+          resoN:Object.keys(w.reso||{}).length };
+      });
+      return JSON.stringify(out);
+    })()`));
+    const okAll = Object.keys(o).every(k => o[k].name === o[k].want && o[k].white > 0 && o[k].star === 5 && o[k].resoN >= 5
+      && (o[k].crit || o[k].cdm || o[k].atkPct || o[k].er));
+    c257 = okAll;
+    n257 = Object.keys(o).map(k => k + "=" + o[k].name + "(" + o[k].star + "★ 白值" + o[k].white
+      + " 副词条 c" + o[k].crit + "/b" + o[k].cdm + "/a" + o[k].atkPct + "/e" + o[k].er
+      + " 谐振" + o[k].resoN + "阶)").join(" ｜ ");
+  } catch (e) { n257 = String(e.message); }
+  add("C257", "四人专武登记（白值/副词条/谐振）", c257, n257);
+
 
 
   const failed = checks.filter(c => !c.pass);

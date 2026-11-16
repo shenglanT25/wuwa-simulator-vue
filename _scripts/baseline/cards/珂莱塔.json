@@ -5,11 +5,11 @@
  "canonKey": "珂莱塔",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-16T13:02:16.582Z",
+ "generatedAt": "2026-11-16T13:37:30.070Z",
  "engine": {
-  "git": "13cf482",
+  "git": "57f3cec",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "71f146a2c3e2dc11101c86b865a9ab02b42fd8ed77dac458004e2ac911e499d4",
+  "htmlSha": "9efc8c83290ea5869e817f2270c59dbb601a97ddb51feb17c5cc3c38e2c30aea",
   "testBaseline": {
    "plan_jin": 1190900,
    "plan_zanfei": 2334779

@@ -32,7 +32,13 @@ window.DATA_BUFFS = [
   { id:"shou_c2_atk",     chr:"shou", chain:2, skills:["r01", "延1"], dur:30, zone:"atk", value:0.40, team:true, name:"守岸人2链·星域内全队攻击+40%", who:"守岸人" },
   // v356 去双算：隐世回光 p5 / 星序协响「治疗时」由 ①sd.heal 动态 set_yin_atk_*（全治疗技能）
   // 与 ②weaponResoBuffs() 的 wp:shou:0 统一产生；这两条静态副本会各多算一次，已删除。
-  { id:"shou_edeep",      chr:"shou", skill:"任意", dur:999, zone:"elemdeep", value:0.15, name:"守岸人天赋·衍射加深15%(常驻)", who:"守岸人" },
+  // v380 B7 **删除** `shou_edeep`（原名「守岸人天赋·衍射加深15%(常驻)」）—— 24 号 §3 的待核疑点结案：
+  //   逐字核 _scripts\_appfeng-cache\1505.json 全部 16 条技能 + mingzuo C1~C6 + 3 条固有，
+  //   **没有任何一条写「衍射伤害加深」**；唯一带「加深」的是延奏技能 双联合相：
+  //   「队伍中的角色全伤害加深15%」→ 那条已由 `shou_deep`（zone:"deep"，team）实现。
+  //   → 本条既无原文依据、又把「全伤害加深」重复算了第二次、属性还写成了衍射（elemdeep 且无 elemType 过滤，等于全属性）。
+  //   实测：今折守 1,190,900 → 1,186,847（−4,052.642），只有守岸人自己 8 行变（逐条见 49 号 §3）。
+  //   详见 机制交流\49-B7收口报告.md §3 与 24 号 §3。
   { id:"fei_echo_elem",   chr:"fei",  skill:"任意", dur:999, zone:"elem", elemType:"衍射",  value:0.10,  name:"菲比声骸·衍射+10%(常驻)", who:"菲比" },
   { id:"fei_set_atk",     chr:"fei",  fromSet:"qingyun", skill:"延1",   dur:15,  zone:"atk",   value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"菲比", scope:"onfield"},
   // v356 去双算：和光回唱「延奏后光噪加深」由 weaponResoBuffs() 的 wp:fei:1 产生，静态副本已删。
@@ -48,6 +54,16 @@ window.DATA_BUFFS = [
   { id:"chun_c2_mult",chr:"chun", chain:2, skill:"a31", onlySkills:["a31"], dur:999, zone:"mult", value:1.20, name:"椿2链·一日花倍率+120%（乘算 → 1262.45×2.2=2777.39）", who:"椿" },
   { id:"chun_c5_mult",chr:"chun", chain:5, skill:"变1", onlySkills:["变1"], dur:999, zone:"mult", value:3.03, name:"椿5链·变奏倍率+303%（乘算 → 198.81×4.03=801.24）", who:"椿" },
   { id:"chun_c6_mult",chr:"chun", chain:6, skill:"a01", onlySkills:["a01", "a02", "a03", "a04", "a05", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28"], dur:999, zone:"mult", value:1.50, name:"椿6链·酣梦倍率额外+150%", who:"椿" },
+  // —— v380 B7：椿 C3 / C5 按 1603.json mingzuo 原文补齐「倍率」那半 ——
+  //   C3「一根荆棘胜过千颗花种」：「共鸣解放**芳华绽烬**伤害倍率提升50%；含苞状态期间，椿的攻击提升58%」
+  //     攻击那半早就有（chun_c3_atk 0.58），**芳华绽烬（r1）倍率 +50% 一直缺**。
+  { id:"chun_c3_mult",chr:"chun", chain:3, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.50, name:"椿3链·共鸣解放芳华绽烬倍率+50%（r1）", who:"椿" },
+  //   C5「将那无限置于你的手掌」：「变奏技能八千春秋伤害倍率提升303%；**延奏技能缠绕伤害倍率提升68%**」
+  //     变奏那半早就有（chun_c5_mult），延奏缠绕 +68% 缺（延1 基础 329% → 552.72%）。
+  { id:"chun_c5_out", chr:"chun", chain:5, skill:"任意", onlySkills:["延1"], dur:999, zone:"mult", value:0.68, name:"椿5链·延奏缠绕倍率+68%（延1 329→552.72）", who:"椿" },
+  // ⚠ 仍未建模（拍板项 P4/P5，见 49 号 §6）：①【含苞状态】酣梦「常态攻击/蔓舞/烬华/旋舞/偿赎/红椿盛绽/黯蕊猎心
+  //   伤害倍率提升50%，红椿·蕾每层再+5%（上限+50%）」—— 数据里没有这条基础 50%，6 链的 +150% 只覆盖「额外」那半；
+  //   ②C6 永生花之后「酣梦提升至250%」的抬升未建（同样缺含苞状态窗口 + 蕾层数）。
   // —— 洛可可（湮灭副C：全队固定攻击 + 延奏加深）——
   { id:"lok_q_atkfix", chr:"lok",  skill:"r1", dur:30, zone:"fixAtk", value:200, team:true, name:"洛可可解放·全队+200固定攻击(30s)", who:"洛可可" },
   { id:"lok_yy_deep",  chr:"lok",  skill:"延1", dur:14, zone:"deep",  value:0.20, name:"洛可可延奏·湮灭加深20%(14s)", who:"洛可可" , scope:"onfield"},
@@ -334,8 +350,11 @@ window.DATA_BUFFS = [
   // —— 菲比 / 守岸人 / 洛可可 / 折枝 的缺失链 buff（技能 id 已查实）——
   { id:"fei_c1_mult", chr:"fei", chain:1, skill:"延1", onlySkills:["r1"], dur:999, zone:"mult", value:0.90, name:"菲比1链·启明之誓愿倍率提升90%(赦罪态 255%→480%)", who:"菲比" },
   { id:"fei_c3_mult", chr:"fei", chain:3, skill:"任意", onlySkills:["z21"], dur:999, zone:"mult", value:2.49, name:"菲比3链·重击星辉倍率提升249%(告解态;赦罪态91%)", who:"菲比" },
-  { id:"shou_c6_mult",chr:"shou", chain:6, skill:"e41", onlySkills:["e41"], dur:999, zone:"mult", value:0.42, name:"守岸人6链·变奏技能洞悉倍率提升42%", who:"守岸人" },
-  { id:"shou_c6_cdm", chr:"shou", chain:6, skill:"e41", dur:15, zone:"cdm", value:5.00, name:"守岸人6链·施放洞悉时爆伤提升500%", who:"守岸人" },
+  // v380 B7 修正（挂错技能）：原文 1505.json mingzuo C6 ——「变奏技能**洞悉**伤害倍率提升42%。施放变奏技能**洞悉**时，
+  //   守岸人的暴击伤害提升500%。」数据里 洞悉 = `r1`（名称「洞悉伤害」，type 共鸣解放），`e41` 是**启迪**
+  //   （普攻/共鸣技能 分支里的「启迪伤害」，洞悉在解限星域内**替换**启迪）→ 两条一直挂在 e41 上，从没在洞悉上生效过。
+  { id:"shou_c6_mult",chr:"shou", chain:6, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:0.42, name:"守岸人6链·变奏技能洞悉倍率提升42%（r1=洞悉）", who:"守岸人" },
+  { id:"shou_c6_cdm", chr:"shou", chain:6, skill:"r1", dur:15, zone:"cdm", value:5.00, name:"守岸人6链·施放洞悉时爆伤提升500%（触发 r1）", who:"守岸人" },
   { id:"lok_c3_crit", chr:"lok", chain:3, skill:"变1", dur:15, zone:"crit", value:0.10, name:"洛可可3链·变奏后暴击+10%(15s)", who:"洛可可" },
   { id:"lok_c3_cdm",  chr:"lok", chain:3, skill:"变1", dur:15, zone:"cdm",  value:0.30, name:"洛可可3链·变奏后爆伤+30%(15s)", who:"洛可可" },
   { id:"lok_c4_mult", chr:"lok", chain:4, skill:"e1", onlySkills:["z11", "z12", "z13"], dur:12, zone:"mult", value:0.60, name:"洛可可4链·共鸣技能后普攻幻想照进现实倍率+60%(12s)", who:"洛可可" },
@@ -531,13 +550,21 @@ window.DATA_BUFFS = [
   { id:"ch__1_skill_62", chr:"漂泊者-湮灭", chain:1, dur:999, zone:"skill", value:0.3, type:"共鸣技能", name:"漂泊者-湮灭1链·共鸣技能 技能增伤+30.0%", who:"漂泊者-湮灭" },
   { id:"mch_c4_res", chr:"漂泊者-湮灭", chain:4, skills:["z11","r1"], dur:20, zone:"res", elemType:"湮灭", value:-0.10, team:true, name:"漂泊者-湮灭4链·灭音/临渊死寂后湮灭抗-10%(20s)", who:"漂泊者-湮灭" },
   { id:"mch_c6_crit", chr:"漂泊者-湮灭", chain:6, dur:999, needFlag:true, zone:"crit", value:0.25, name:"漂泊者-湮灭6链·暗涌状态暴击+25%(勾选满足)", who:"漂泊者-湮灭" },
-  { id:"ch__3_deep_63", chr:"灯灯", chain:3, dur:999, zone:"deep", value:0.3, name:"灯灯3链·全伤加深+30.0%", who:"灯灯" },
+  { id:"ch__3_deep_63", chr:"灯灯", chain:3, onlySkills:["r1"], zone:"deep", value:0.3, dur:999, name:"灯灯3链·共鸣解放啾啾专送 全伤加深+30%", who:"灯灯" },
+  // ★ v380 B7 修正：原文（1504.json mingzuo C3）「**共鸣解放啾啾专送**造成的伤害提升30%」—— 原条目没有 onlySkills，
+  //   等于把她**全部技能**都 +30% 加深（偏高）。按原文收窄到 `r1`（共鸣解放·啾啾专送）。灯灯不在预设两队，基线 0 变化。
   { id:"ch__4_skill_64", chr:"灯灯", chain:4, dur:999, zone:"skill", value:0.3, type:"普攻", name:"灯灯4链·普攻 技能增伤+30.0%", who:"灯灯" },
   { id:"ch__6_atk_65", chr:"灯灯", chain:6, dur:20, zone:"atk", value:0.2, team:1, name:"灯灯6链·攻击+20.0%", who:"灯灯" },
   { id:"ch__3_skill_66", chr:"秧秧", chain:3, dur:999, zone:"skill", value:0.4, type:"共鸣技能", name:"秧秧3链·共鸣技能 技能增伤+40.0%", who:"秧秧" },
   { id:"ch__6_atk_68", chr:"秧秧", chain:6, skill:"空11", dur:20, zone:"atk", value:0.2, team:1, name:"秧秧6链·释羽后全队攻击+20%(20s)", who:"秧秧" },
   { id:"ch__3_atk_69", chr:"釉瑚", chain:3, dur:999, zone:"atk", value:0.2, name:"釉瑚3链·攻击+20.0%", who:"釉瑚" },
-  { id:"ch__6_cdm_70", chr:"釉瑚", chain:6, dur:7, needFlag:true, zone:"cdm", value:0.6, name:"釉瑚6链·霁青4层爆伤+60%(勾选满足)", who:"釉瑚" },
+  // ★ v380 B7：釉瑚 6 链「千秋一枕」——原文（1106.json mingzuo C6）「施放共鸣技能**奇珍赏**时，获得 1 层霁青效果，
+  //   最多可叠加 4 层，持续 7 秒，每层霁青使釉瑚的暴击伤害提升 15%」。
+  //   去手动门：奇珍赏 = `e02` 编钟 / `e03` 如意 / `e04` 鼎 / `e05` 面具（原文 共鸣技能·奇珍赏 四式）→ 触发可自动判定。
+  //   仍保留的近似：引擎没有「按层计时衰减」的资源原语 → 取**满 4 层**（4×15% = 60%，全部数值来自原文），
+  //   写法与布兰特 C1（v379 满层近似）一致；层数逐增那一档已登记 23 号 §6 与 49 号 §6 拍板项 P3。
+  { id:"ch__6_cdm_70", chr:"釉瑚", chain:6, skills:["e02","e03","e04","e05"], dur:7, zone:"cdm", value:0.6,
+    name:"釉瑚6链·霁青4层爆伤+60%(满层近似/7s，奇珍赏触发)", who:"釉瑚" },
   { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", elemType:"冷凝", value:0.15, name:"白芷2链·4念意冷凝+15%(勾选满足)", who:"白芷" },
   { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", elemType:"冷凝", value:0.12, team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(勾选满足)", who:"白芷" },
   { id:"ch__6_skill_73", chr:"炽霞", chain:6, skill:"e21", dur:15, zone:"skill", value:0.25, type:"普攻", team:1, name:"炽霞6链·轰轰后全队普攻+25%(15s)", who:"炽霞" },
@@ -622,6 +649,26 @@ window.DATA_BUFFS = [
   { id:"mu_23", chr:"漂泊者-气动", chain:6, dur:999, zone:"mult", value:0.3, onlySkills:["e21"], name:"漂泊者-气动6链·倍率+30%(s15)", who:"漂泊者-气动" },
   { id:"ake_c3_hv", chr:"安可", chain:3, dur:999, zone:"multType", skillTypes:["重击"], value:0.40, name:"安可3链·白咩/黑咩重击倍率+40%", who:"安可" },
   { id:"mu_25", chr:"灯灯", chain:5, dur:999, zone:"mult", value:1.0, onlySkills:["a32"], name:"灯灯5链·倍率+100%(s13)", who:"灯灯" },
+  // —— v380 B7：灯灯 两条固有 + C2 + 延奏 按 1504.json 原文补齐（此前全库 0 条）——
+  //   固有【寻路】（skill 1002604）：「**红灯模式期间**，灯灯导电伤害加成提升10%」→ 无形态状态可用，
+  //     用「红灯族技能」当作用域（红灯普攻 a21/a22/a23、红灯重击 z01、红灯下落 a13、红灯闪避反击 s1、
+  //     红灯聚光 a14/a15/a16/z11 —— 聚光模式本身就是红灯模式的加强态，同样属红灯）。
+  { id:"dd_t_elem", chr:"灯灯", dur:999, zone:"elem", elemType:"导电", value:0.10,
+    skills:["a21","a22","a23","z01","a13","s1","a14","a15","a16","z11"],
+    name:"灯灯固有·寻路 红灯模式导电伤害加成+10%(按红灯族技能)", who:"灯灯" },
+  //   固有【奔赴】（skill 1002605）：「施放强化·前扑或强化·后撤时，5秒内灯灯攻击力提升10%」→ a41/a51。
+  { id:"dd_t_atk", chr:"灯灯", dur:5, zone:"atk", value:0.10, skills:["a41","a51"],
+    name:"灯灯固有·奔赴 强化前扑/后撤后攻击+10%(5s)", who:"灯灯" },
+  //   C2「呜呜物流已收件」：「强化·前扑和强化·后撤攻击敌人时，无视对方20%的防御」→ a41/a51 上挂 def 20%。
+  { id:"dd_c2_def", chr:"灯灯", chain:2, skill:"任意", dur:999, zone:"def", value:0.20, onlySkills:["a41","a51"],
+    name:"灯灯2链·强化前扑/后撤 无视20%防御", who:"灯灯" },
+  //   延奏【护航】（skill 1002609）：「下一位登场角色**共鸣技能**伤害加深38%，效果持续10秒」→ 加深区按技能类型
+  //     （引擎里「按伤害类型加深」走 zone:"skilldeep"，deep 本身不吃 type 过滤，别写成 deep）。
+  { id:"dd_out_deep", chr:"灯灯", skill:"延1", dur:10, zone:"skilldeep", type:"共鸣技能", value:0.38, forNext:true,
+    name:"灯灯延奏·下一位登场角色共鸣技能加深38%(10s)", who:"灯灯" },
+  //   C1「包裹正等待揽收」（mingzuo C1）：「施放强化·后撤后3秒内，逐渐回复60点耐力」→ 耐力不进伤害（「无」标注）。
+  { id:"st_dd_c1", chr:"灯灯", chain:1, skill:"任意", dur:3, zone:"utility",
+    name:"灯灯1链·强化后撤后3秒回60点耐力（无伤害数值）", who:"灯灯" },
 
   // —— 延奏「下一位登场角色」类（v216：forNext 由 runSimulation 的 nextChrMap 定位）——
   { id:"lin_outro_deep", chr:"琳奈", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true, name:"琳奈延奏·下一位登场角色全伤害加深15%(14s)", who:"琳奈" },
@@ -663,6 +710,10 @@ window.DATA_BUFFS = [
   { id:"yy_c4_mult", chr:"秧秧", chain:4, skill:"任意", onlySkills:["空11"], dur:999, zone:"mult", value:0.95, name:"秧秧4链·释羽倍率+95%", who:"秧秧" },
   { id:"yy_c5_mult", chr:"秧秧", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.85, name:"秧秧5链·朔风旋涌倍率+85%", who:"秧秧" },
   { id:"yh_c5_crit", chr:"釉瑚", chain:5, skill:"变1", forChr:["釉瑚"], dur:14, zone:"crit", value:0.15, name:"釉瑚5链·遂心匣后暴击+15%(14s)", who:"釉瑚" },
+  // —— v380 B7：釉瑚固有【珠玑】——原文（1106.json skill 1002405）「施放变奏技能遂心匣时，釉瑚的冷凝伤害加成提升15%，
+  //   持续14秒」。此前**全库没有这条**（她的冷凝直伤一直少算 15%）→ 按原文补，触发 = 变1（遂心匣）。
+  { id:"yh_t_elem", chr:"釉瑚", skill:"变1", dur:14, zone:"elem", elemType:"冷凝", value:0.15,
+    name:"釉瑚固有·珠玑 冷凝+15%(变奏遂心匣后14s)", who:"釉瑚" },
   // —— v222：千咲/坎特蕾拉/卡卡罗/布兰特/露帕/忌炎 共鸣链 ——
   { id:"qx_c5_mult", chr:"千咲", chain:5, skill:"任意", onlySkills:["r31"], dur:999, zone:"mult", value:1.00, name:"千咲5链·即刻·归无倍率+100%", who:"千咲" },
   { id:"ktrl_c2_mult", chr:"坎特蕾拉", chain:2, skill:"a41", onlySkills:["a11"], dur:999, zone:"mult", value:2.45, name:"坎特蕾拉2链·惊醒倍率+245%(陷溺后)", who:"坎特蕾拉" },
@@ -746,6 +797,11 @@ window.DATA_BUFFS = [
   { id:"st_shou_c3", chr:"守岸人", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"守岸人3链·回能（手动）", who:"守岸人" },
   { id:"st_shou_c4", chr:"守岸人", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"守岸人4链·治疗（手动）", who:"守岸人" },
   { id:"st_shou_c5", chr:"守岸人", chain:5, skill:"任意", dur:12, needFlag:true, zone:"utility", name:"守岸人5链·牵引（手动）", who:"守岸人" },
+  // v380 B7：固有技能 死生流溢（1505.json skill 1002504）——「队伍中有守岸人自身以外的角色受到致死伤害时，
+  //   此次伤害不会使该角色倒下并获得守岸人当前 50% 生命值…每 10 分钟 1 次」→ 免死，**不进伤害**（「无」标注）。
+  //   同批：固有 自我引力（星域内守岸人共鸣效率 +10%）只影响面板 ER，星域暴击/爆伤已按上限取值（见 49 号 §6 拍板项 P1）；
+  //         固有 巧手烹调 是烹饪，非战斗 → 两者都不建条目。
+  { id:"st_shou_pass1", chr:"守岸人", skill:"任意", dur:999, zone:"utility", name:"守岸人固有·死生流溢 免死（无伤害数值）", who:"守岸人" },
   { id:"st_bl_c2", chr:"卜灵", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵2链·回能（手动）", who:"卜灵" },
   { id:"st_bl_c3", chr:"卜灵", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"卜灵3链·治疗（手动）", who:"卜灵" },
   { id:"st_bl_c4", chr:"卜灵", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"卜灵4链·治疗加成（手动）", who:"卜灵" },
@@ -767,8 +823,13 @@ window.DATA_BUFFS = [
   { id:"st_bz_c3", chr:"白芷", chain:3, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"白芷3链·生命上限10s（手动）", who:"白芷" },
   { id:"st_bz_c5", chr:"白芷", chain:5, skill:"任意", dur:600, needFlag:true, zone:"utility", name:"白芷5链·免死（手动）", who:"白芷" },
   { id:"st_yy_c2", chr:"秧秧", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"秧秧2链·回能（手动）", who:"秧秧" },
+  // v380 B7 核过：釉瑚 C2 与「诗中物组合」**引擎里已经真算**（`yhState`：凑满 4 个吉兆判 对偶+70%／联珠+175%／合说=联珠，
+  //   `chain>=2` 时 ×2 = 「额外生效一次」，只作用于 e11）→ 本条只是手册记录，**不带数值也不双算**（utility 不进乘区）。
   { id:"st_yh_c1", chr:"釉瑚", chain:1, skill:"任意", dur:5, needFlag:true, zone:"utility", name:"釉瑚1链·免伤5s（手动）", who:"釉瑚" },
-  { id:"st_yh_c2", chr:"釉瑚", chain:2, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"釉瑚2链·诗中物效果额外一次（手动）", who:"釉瑚" },
+  { id:"st_yh_c2", chr:"釉瑚", chain:2, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"釉瑚2链·对偶/联珠/合说额外生效一次（引擎 yhState 已动态实现，本条仅记录）", who:"釉瑚" },
+  // v380 B7：釉瑚固有【片玉】（1106.json skill 1002404）——「施放共鸣技能奇珍赏时，回复附近队伍中所有角色的生命值，
+  //   回复量为共鸣技能匣中问祯治疗量的 30%」→ 纯治疗，不进伤害（「无」标注）。
+  { id:"st_yh_pass1", chr:"釉瑚", skill:"任意", dur:999, zone:"utility", name:"釉瑚固有·片玉 奇珍赏治疗30%（无伤害数值）", who:"釉瑚" },
   { id:"st_yh_c4", chr:"釉瑚", chain:4, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"釉瑚4链·冷却（手动）", who:"釉瑚" },
   { id:"st_ktrl_c4", chr:"坎特蕾拉", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"坎特蕾拉4链·治疗加成（手动）", who:"坎特蕾拉" },
   // ★ v379 B6 补丁批：C5「共鸣解放弥漫的织梦水母的最大召唤数增加5」**已在引擎落地**

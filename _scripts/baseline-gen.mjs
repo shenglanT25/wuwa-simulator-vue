@@ -1041,7 +1041,237 @@ const ROLES = [
         { t: 28.5, chr: "坎特蕾拉", skill: "变01" }
       ]
     }
+  },
+  {
+    chr: "守岸人",
+    pending: true,
+    why: "抓「延奏双联合相 全队全伤加深15%」+「星域 暴击/爆伤 按上限近似」+「C6 洞悉挂 r1（v380 从 e41 改正）」+「shou_edeep 删除后不留残留」",
+    cases: ["a1", "e01", "e41", "r1"],
+    comps: [
+      {
+        id: "comp/守岸人~菲比/e01/withOutro",
+        target: "菲比", targetSkill: "e01", panels: ["守岸人", "菲比"], chains: { 守岸人: 0, 菲比: 0 },
+        axis: [{ t: 0.5, chr: "守岸人", skill: "延1" }, { t: 1.5, chr: "菲比", skill: "e01" }],
+        soloAxis: [{ t: 1.5, chr: "菲比", skill: "e01" }],
+        expectRange: [1.15, 1.6],
+        note: "延奏 双联合相「队伍中的角色全伤害加深15%/30s」→ 队友菲比吃；同一条 延1 还会开星域（全队暴击+12.5%/爆伤+25% 按上限近似）→ 比值上限高于 1.15"
+      },
+      {
+        id: "comp/守岸人~菲比/e01/noOutro",
+        target: "菲比", targetSkill: "e01", panels: ["守岸人", "菲比"], chains: { 守岸人: 0, 菲比: 0 },
+        // ★ 两臂都让守岸人「动一次」：她的声骸常驻是全队攻击+10%（`shou_echo_atk`，触发条件「任意」技能），
+        //   若对照臂让守岸人完全不出手，那个 +10% 会消失 → 比值会假高 1.042（v380 第一版就踩了）。
+        //   改成「延1 前置 vs a1 前置」，两臂只差「延奏 15% 全伤加深 + 星域双暴」。
+        axis: [{ t: 0.5, chr: "守岸人", skill: "延1" }, { t: 1.5, chr: "菲比", skill: "e01" }],
+        soloAxis: [{ t: 0.5, chr: "守岸人", skill: "a1" }, { t: 1.5, chr: "菲比", skill: "e01" }],
+        expectRange: [1.15, 1.8],
+        note: "「吃/不吃」对照组：延奏前置换普攻 a1 → 全队攻击+10% 两臂都有（抵消），只剩「延奏15%加深 + 星域暴击/爆伤」这一档，比值下限必须是 1.15"
+      },
+      {
+        id: "comp/守岸人/a1/afterOutro",
+        target: "守岸人", targetSkill: "a1", panels: ["守岸人"], chains: { 守岸人: 0 },
+        axis: [{ t: 0.5, chr: "守岸人", skill: "延1" }, { t: 1.5, chr: "守岸人", skill: "a1" }],
+        soloAxis: [{ t: 1.5, chr: "守岸人", skill: "a1" }],
+        expectRange: [1.15, 1.6],
+        note: "她自己也要吃延奏那 15% 加深（deepMult 1.15），以及星域的双暴"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a1", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "守岸人", skill: "a1" },
+        { t: 1.0, chr: "守岸人", skill: "a2" },
+        { t: 1.5, chr: "守岸人", skill: "a3" },
+        { t: 2.0, chr: "守岸人", skill: "z1" },
+        { t: 3.0, chr: "守岸人", skill: "r01" },
+        { t: 3.5, chr: "守岸人", skill: "e01" },
+        { t: 4.5, chr: "守岸人", skill: "e41" },
+        { t: 5.5, chr: "守岸人", skill: "r1" },
+        { t: 6.5, chr: "守岸人", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "釉瑚",
+    pending: true,
+    why: "抓「固有珠玑 冷凝+15%/14s」+「C6 千秋一枕 去手动门（奇珍赏触发 满4层60%）」+「诗中物组合 yhState（对偶/联珠，2链×2）」+「专武 擎渊怒涛」",
+    cases: ["e11", "e02", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/釉瑚/e11/vs-noCharm",
+        target: "釉瑚", targetSkill: "e11", panels: ["釉瑚"], chains: { 釉瑚: 0 },
+        axis: [{ t: 0.5, chr: "釉瑚", skill: "e02" }, { t: 1.0, chr: "釉瑚", skill: "e03" },
+                { t: 1.5, chr: "釉瑚", skill: "e02" }, { t: 2.0, chr: "釉瑚", skill: "e02" },
+                { t: 3.0, chr: "釉瑚", skill: "e11" }],
+        soloAxis: [{ t: 3.0, chr: "釉瑚", skill: "e11" }],
+        expectRange: [2.0, 3.2],
+        note: "四个吉兆（三同一异 → 联珠 +175%）→ 诗中物 e11 倍率 ×(1+1.75)，0 链不含 C2 的「额外一次」"
+      },
+      {
+        id: "comp/釉瑚/e11/vs-noCharm-c2",
+        target: "釉瑚", targetSkill: "e11", panels: ["釉瑚"], chains: { 釉瑚: 2 },
+        axis: [{ t: 0.5, chr: "釉瑚", skill: "e02" }, { t: 1.0, chr: "釉瑚", skill: "e03" },
+                { t: 1.5, chr: "釉瑚", skill: "e02" }, { t: 2.0, chr: "釉瑚", skill: "e02" },
+                { t: 3.0, chr: "釉瑚", skill: "e11" }],
+        soloAxis: [{ t: 3.0, chr: "釉瑚", skill: "e11" }],
+        expectRange: [3.4, 5.0],
+        note: "2 链「对偶/联珠/合说 额外生效一次」→ 联珠 1.75×2 = 3.5 → 倍率 ×4.5（比 0 链那档再高一截，链门对照）"
+      },
+      {
+        id: "comp/釉瑚/a1/vs-noCharm",
+        target: "釉瑚", targetSkill: "a1", panels: ["釉瑚"], chains: { 釉瑚: 0 },
+        axis: [{ t: 0.5, chr: "釉瑚", skill: "e02" }, { t: 1.0, chr: "釉瑚", skill: "e03" },
+                { t: 1.5, chr: "釉瑚", skill: "e02" }, { t: 2.0, chr: "釉瑚", skill: "e02" },
+                { t: 3.0, chr: "釉瑚", skill: "a1" }],
+        soloAxis: [{ t: 3.0, chr: "釉瑚", skill: "a1" }],
+        expectRange: [1.0, 1.2],
+        note: "「不吃」对照组：组合加成只作用于诗中物 e11（onlySkills），普攻 a1 不该吃 175%（只可能吃奇珍赏触发的其它窗口）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e11", label: "全伤加深 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "釉瑚", skill: "e02" },
+        { t: 1.0, chr: "釉瑚", skill: "e03" },
+        { t: 1.5, chr: "釉瑚", skill: "e02" },
+        { t: 2.0, chr: "釉瑚", skill: "e04" },
+        { t: 2.8, chr: "釉瑚", skill: "e11" },
+        { t: 3.6, chr: "釉瑚", skill: "r1" },
+        { t: 4.4, chr: "釉瑚", skill: "变1" },
+        { t: 5.2, chr: "釉瑚", skill: "a1" },
+        { t: 5.8, chr: "釉瑚", skill: "z1" }
+      ]
+    }
+  },
+  {
+    chr: "椿",
+    pending: true,
+    why: "抓「重击·修枝 视为普攻伤害（type 普攻 / 施放 重击）」+「C3 芳华绽烬倍率+50%」+「C5 延奏缠绕倍率+68%」+「C2 一日花倍率+120%」+「专武 裁春」",
+    cases: ["z1", "a21", "a31", "r1", "延1"],
+    comps: [
+      {
+        id: "comp/椿/z1/afterBianzou-c4",
+        target: "椿", targetSkill: "z1", panels: ["椿"], chains: { 椿: 4 },
+        axis: [{ t: 0.5, chr: "椿", skill: "变1" }, { t: 1.5, chr: "椿", skill: "z1" }],
+        soloAxis: [{ t: 1.5, chr: "椿", skill: "z1" }],
+        expectRange: [1.2, 1.7],
+        note: "4 链「施放变奏后队伍普攻伤害+25%/30s」：修枝是**普攻伤害**（v380 改 type 普攻）→ 必须吃到；另有 1 链变奏后爆伤+28% 同时开"
+      },
+      {
+        id: "comp/椿/z1/afterBianzou-c0",
+        target: "椿", targetSkill: "z1", panels: ["椿"], chains: { 椿: 0 },
+        axis: [{ t: 0.5, chr: "椿", skill: "变1" }, { t: 1.5, chr: "椿", skill: "z1" }],
+        soloAxis: [{ t: 1.5, chr: "椿", skill: "z1" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：0 链没有 1 链爆伤/4 链普攻 → 变奏前置不该改修枝一个数"
+      },
+      {
+        id: "comp/椿~赞妮/z13/withBianzou-c4",
+        target: "赞妮", targetSkill: "z13", panels: ["椿", "赞妮"], chains: { 椿: 4, 赞妮: 0 },
+        axis: [{ t: 0.5, chr: "椿", skill: "变1" }, { t: 1.5, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 1.5, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：椿 4 链给的是**普攻**伤害+25%（全队），赞妮 z13 是重击伤害 → 一位不变（守的是「按伤害类型过滤」）"
+      },
+      {
+        id: "comp/椿~赞妮/a1/withBianzou-c4",
+        target: "赞妮", targetSkill: "a1", panels: ["椿", "赞妮"], chains: { 椿: 4, 赞妮: 0 },
+        axis: [{ t: 0.5, chr: "椿", skill: "变1" }, { t: 1.5, chr: "赞妮", skill: "a1" }],
+        soloAxis: [{ t: 1.5, chr: "赞妮", skill: "a1" }],
+        expectRange: [1.1, 1.3],
+        note: "同上但目标换成**普攻** a1（赞妮的普攻 code 是 a1/a2/a3…，a01 不是技能）→ 必须吃到 +25%（与上一条配成吃/不吃一对）"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z1", label: "属性增伤 +10%" },
+      { zone: "skill", value: 0.15, skill: "z1", label: "普攻技能增伤 +15%" },
+      { zone: "cdm", value: 0.2, skill: "z1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "椿", skill: "z1" },
+        { t: 1.2, chr: "椿", skill: "a01" },
+        { t: 1.9, chr: "椿", skill: "a02" },
+        { t: 2.6, chr: "椿", skill: "a11" },
+        { t: 3.4, chr: "椿", skill: "a21" },
+        { t: 4.2, chr: "椿", skill: "a31" },
+        { t: 5.0, chr: "椿", skill: "a32" },
+        { t: 6.0, chr: "椿", skill: "r1" },
+        { t: 7.0, chr: "椿", skill: "变1" },
+        { t: 8.0, chr: "椿", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "灯灯",
+    pending: true,
+    why: "抓「C3 收窄到共鸣解放啾啾专送（v380 修正）」+「固有寻路 红灯导电+10%」+「固有奔赴」+「C2 无视20%防御」+「延奏 下一位共鸣技能加深38%」+「专武 浩境粼光」",
+    cases: ["a21", "a01", "a41", "r1", "a32"],
+    comps: [
+      {
+        id: "comp/灯灯~菲比/e01/withOutro",
+        target: "菲比", targetSkill: "e01", panels: ["灯灯", "菲比"], chains: { 灯灯: 0, 菲比: 0 },
+        axis: [{ t: 0.5, chr: "灯灯", skill: "延1" }, { t: 1.5, chr: "菲比", skill: "e01" }],
+        soloAxis: [{ t: 1.5, chr: "菲比", skill: "e01" }],
+        expectRange: [1.3, 1.45],
+        note: "延奏 护航「下一位登场角色共鸣技能伤害加深38%/10s」→ 菲比 e01 是共鸣技能，deepMult 应为 1.38"
+      },
+      {
+        id: "comp/灯灯~菲比/a01/withOutro",
+        target: "菲比", targetSkill: "a01", panels: ["灯灯", "菲比"], chains: { 灯灯: 0, 菲比: 0 },
+        axis: [{ t: 0.5, chr: "灯灯", skill: "延1" }, { t: 1.5, chr: "菲比", skill: "a01" }],
+        soloAxis: [{ t: 1.5, chr: "菲比", skill: "a01" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "「不吃」对照组：延奏只加深**共鸣技能**，普攻 a01 必须一位不变（这条守的就是「按技能类型过滤」别写成全伤加深）"
+      },
+      {
+        id: "comp/灯灯/a01/afterA41",
+        target: "灯灯", targetSkill: "a01", panels: ["灯灯"], chains: { 灯灯: 0 },
+        axis: [{ t: 0.5, chr: "灯灯", skill: "a41" }, { t: 1.0, chr: "灯灯", skill: "a01" }],
+        soloAxis: [{ t: 1.0, chr: "灯灯", skill: "a01" }],
+        expectRange: [1.02, 1.12],
+        note: "固有 奔赴「施放强化·前扑/强化·后撤时 5 秒内攻击+10%」→ 紧随的 a01 吃"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a21", label: "全伤加深 +10%" },
+      { zone: "def", value: 0.1, skill: "a21", label: "无视防御 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a21", label: "暴击伤害 +20%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "灯灯", skill: "a01" },
+        { t: 1.2, chr: "灯灯", skill: "a11" },
+        { t: 2.0, chr: "灯灯", skill: "a21" },
+        { t: 2.7, chr: "灯灯", skill: "a22" },
+        { t: 3.4, chr: "灯灯", skill: "a23" },
+        { t: 4.2, chr: "灯灯", skill: "z01" },
+        { t: 5.0, chr: "灯灯", skill: "a41" },
+        { t: 5.8, chr: "灯灯", skill: "a51" },
+        { t: 6.6, chr: "灯灯", skill: "r1" },
+        { t: 7.4, chr: "灯灯", skill: "变1" },
+        { t: 8.2, chr: "灯灯", skill: "延1" },
+        { t: 8.8, chr: "灯灯", skill: "a32" }
+      ]
+    }
   }
+
 ];
 
 const PLANS = [
@@ -1470,8 +1700,10 @@ function unitBasis(engine, cn, key) {
  *   无视防御：defF = C/(D·(1−defIgn)+C) → ratio = defF(Δ)/defF(0)
  */
 function unitFormula(zone, value, b, base) {
-  if (zone === "elem" || zone === "deep") {
-    const x0 = zone === "elem" ? base.dmgMult - 1 : base.deepMult - 1;
+  // v380 B7：`skill`（技能类型增伤）与 elem 在同一个「增伤区」桶里（dmgMult = 1 + 全伤 + 属性 + 技能类型 + 效应），
+  //   所以公式与 elem 完全相同；注入卡不带 type（对所有技能生效），故 x0 就取 base.dmgMult − 1。
+  if (zone === "elem" || zone === "deep" || zone === "skill") {
+    const x0 = zone === "deep" ? base.deepMult - 1 : base.dmgMult - 1;
     return { text: `(1+${fmt(x0)}+${value})/(1+${fmt(x0)})`, value: +((1 + x0 + value) / (1 + x0)).toFixed(9) };
   }
   if (zone === "crit") {
