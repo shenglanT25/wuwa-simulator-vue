@@ -4564,6 +4564,10 @@
     TL.triggerBuffs = function (ev, allBuffs, buffMap, ctx) {
       if (ev.auto) return 0;
       var n = 0;
+      // ★ v381（P1）：`erConv` = 「按施放者面板共鸣效率换算」的条目（守岸人星域双暴）。
+      //   换算必须在**本轮全部 zone:"er" 条目都进 buffMap 之后**做 —— 固有【自我引力】+10% ER 与星域双暴
+      //   由同一个技能触发，第一遍循环里谁先谁后取决于数据数组顺序，所以先记 id、循环结束统一算。
+      var _erConvIds = [];
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // v356 三态：强制不触发
@@ -4590,7 +4594,27 @@
         } else {
           buffMap.set(b.id, Object.assign({}, b, { start: ev.t, end: ev.t + b.dur }));
         }
+        if (b.erConv) _erConvIds.push(b.id);
         n++;
+      }
+      // ★ v381：`erConv` 换算（按原文「每 X% 共鸣效率换算 Y%，上限 Z%」）——
+      //   ER 口径唯一来源是 panelEROf()（基础 100% + 武器副词条 + 声骸副词条 + 套装/`zone:"er"` 增益 + 手动值）；
+      //   ER 超过上限所需时由 min(cap) 自然封顶，将来 ER 再涨（实机 250% 以上）也不会算错，不写死数值。
+      for (var _ei = 0; _ei < _erConvIds.length; _ei++) {
+        var _eb = buffMap.get(_erConvIds[_ei]);
+        if (!_eb || !_eb.erConv) continue;
+        var _erPct = (typeof panelEROf === "function")
+          ? panelEROf(_eb.who || _eb.chr, Array.from(buffMap.values())) * 100
+          : 100;
+        if (!isFinite(_erPct)) continue;
+        var _cv = _eb.erConv;
+        var _newVal = Math.min(_cv.cap, (_erPct / _cv.per) * _cv.gain) / 100;
+        _eb.value = _newVal;
+        if (_eb.nameTpl) {
+          _eb.name = String(_eb.nameTpl)
+            .replace(/\{v\}/g, (_newVal * 100).toFixed(2))
+            .replace(/\{er\}/g, _erPct.toFixed(2));
+        }
       }
       return n;
     };

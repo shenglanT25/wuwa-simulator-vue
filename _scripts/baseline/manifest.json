@@ -1,12 +1,12 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-16T13:37:30.356Z",
+ "generatedAt": "2026-11-16T19:45:43.617Z",
  "engine": {
-  "git": "57f3cec",
+  "git": "d636ef6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9efc8c83290ea5869e817f2270c59dbb601a97ddb51feb17c5cc3c38e2c30aea",
+  "htmlSha": "9394c14d65fd397df864dd60f8fa433e273a3274372546e6c5c3aca03a0646e4",
   "testBaseline": {
-   "plan_jin": 1190900,
+   "plan_jin": 1138195,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -48,99 +48,99 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "ce2e4a44e521636e855de5b82c5e72d3a4343bbc0cf6a31a829e670e5db1ca16"
+   "sha256": "fb5d406d28fdfd4c64cc71023236d9af6aa1a6d62f0ec09bbc265f69874f80ec"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "04b10c593e43d02b28bd73f4848e8e3733e9b5dd0e2d343c62196902d4dd0a89"
+   "sha256": "b52ac2bedc901cf42506e430ebf7c1c5550e162f61c98d8b54e0d6ee33f0365c"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "2bbce8fd3a20bffbef853c3f69c3eb7272aedd911d2d2d867d039e54d0a6b7f2"
+   "sha256": "788d70a83f77487d5ce8474d5d421c836325fce20d8bcb7ab1172089a372c953"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "545c531a3e72c82f1a0d97731022369ca549a06d648466feb957c69f85a4419e"
+   "sha256": "782eddb1cde2b1527f508f1466497833e4fc1d65d8e8347a82c2aa002478b834"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "6d5f5f71de09f33b73e7403115b8d21409c6d03ab9ee11f707b9c527ee31b810"
+   "sha256": "da56a0a87e6a36092a1de45e08c4cb0d4dbe0e4cb7045be5a4b4269828137790"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "003ac3239605b3b5661e479b811e8f1522d80777a778a0537f0402ec3b94595e"
+   "sha256": "764f7d96c91d9baa5a8c44ee80ce07ac201d7cf8d21e67f20008ade6b46487e8"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "fa4a256f0c03e5ee22857696a70e473effae73b055d8f19e761b09687910a51d"
+   "sha256": "34912d71c55a1b75680fe672e1383bc01593a78d5c0595afd6cda628ee562837"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "cd96e3ef59931bd20b441bb6bc7a44ae96e8c5f4da7c636925a0ee7a9be2d0ab"
+   "sha256": "4eb1b0b493d0522f9139505a63011254ef48d63be74147b1d0a0a646a178b75e"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "9390cc8e66c79b80bffd71ff6e2497b2b40c9152ed622125dd1e398b7fee2c56"
+   "sha256": "77ea6d1ff991d1cc4edef527b4635d24dabf8f23ad0352e13d720c154002338a"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "2e337c3c5b7feccbfd778169c21743ae92682b9fb816fbf7000099286110da9b"
+   "sha256": "adf180b86282607a525d631f8c29a6b73f560d657f95fb4ed43101370cd63550"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "15e03f095f02fc693a916bc2171fd565878d6b9ee62115c4210a91f726336aba"
+   "sha256": "ea6339960cdb949e3023dc497ac7534d4cfe4d9bf8bc2958b90008cd2e5e0b13"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "02a72d199e92237b63142f1fd2134f1cbb25d6f1fc59acd2f7f79b8853842b27"
+   "sha256": "7d5781197eff3a7a7e3f6fbce7f774f6a4f08fdfdb5121c3af32dadb137f7d6d"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "5569f6b0a8424d0c5bb5959a07fa1a9d222caf30b1558269ad0dceed86f8ce02"
+   "sha256": "2850e7c253ccfa6f0957f8eb51c2662ce6a7b69d52bad3c86748ebe423680379"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "515c5a17fafd3641b80701c5924e51099e992c55cc931dd7a592eec6abc28a9d"
+   "sha256": "25d7bb57f572669ece2cd98c73147851ab247b0b11e3bf22935774e4adcfb082"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "6becd06122b2c2bfcd38479095a65cc01ea86c5d8fb70277f80b2bf3cd15488d"
+   "sha256": "3700401dba7eac1e2e12e1859e4c35b05f9e1e6b675295cbc5939029952db722"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "1cd8970ce98e3a925c4658dd208696e92d54071cfd13b243f29a921799048aad"
+   "sha256": "ce4f53121e2404e420973ff5d9f3e1bec4bd0898e9e1879c77009dccab2a8186"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "c1009ebcbb9eaf32113d9d6c2110b4f9182b3fb74f8fc0747beac85754abc92e"
+   "sha256": "0941a49b64fdd034f03fb398c86e4b974d3da0330ae53b13137f974ee8b46e21"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "abd3c09bb6c1b300a88f269e66c4ca251aa3233f3bf67e9128fed0971fb484c5"
+   "sha256": "c6b629209196cb0e2ec4f0dc6101aa2561a8e095ef3e6d6d6709e83ce0ed496e"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "3505d1fe869d216943b8e162c8002c5eab64e1fe958f3512a223188cf4bac040"
+   "sha256": "87dd9167bc3af5cbedf600f0d61328eb465bea44cad8477ce9d51522428c10a4"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "f5b7cd78a5b357f1de424c11855d6ef82c1d373d62e650bd7e7e753901da7a4a"
+   "sha256": "28a3ed2e123fabf9e8b7a44d8099464063d56cc4fe8f81e0894447c52d2410c2"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "2dda8237a8e6eebbe743ca780b444f68b3a313a38a359f12b3a5fae1a228d3e4"
+   "sha256": "df9b635162d6f76f9d5b1f307d766afd2cafd299aaec906ff23fe7f9b20d89ad"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "eee4ce93e4928ac18c840ca5caae0d57dd706a52da5d508147e2081dc8455f17"
+   "sha256": "06f76954bc9530e98b0a7e216682378c400e0f461b31673ceca855cb04f423d4"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "1962f0d8d4a31c85fd671632f07b0c4352acf1c203cc322a717507053ad76fe5"
+   "sha256": "019ad76c8f260284ef77ee5f6c817a867b3426e0fee3a38209cec19b9bbe703f"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
-   "sha256": "f6556269ba05362724564d83dcaad9a6a811552da94b7bdf1e3d14af710ccac0"
+   "sha256": "6108f10a9f0d684de7359598fa8cad29999e61d3d384aeb3849b4bdd96b11b27"
   },
   {
    "path": "_scripts/baseline/rotations/plan_zanfei.json",
@@ -192,19 +192,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c0.json",
-   "sha256": "09352dfa292fd1812a4ef60c59c77af914272ef0836219c352371df3ed52a20b"
+   "sha256": "a27eb8b5f31511e895622c092f5c287d37fcb725a8dd55803fc1bf43ce8fe553"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c1.json",
-   "sha256": "4b9bbe9fc29866c0b9b1b1ddebefe99d99104c386e57a1cf6ee261259c262670"
+   "sha256": "4119f0000b6bdb50106fe57e9e367bcf80f9f2a9033448feebc12bf734d6c61d"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c3.json",
-   "sha256": "76dcf974dfeed3b75e96a7a132fb7d16ad6873af1c19d43e963466f2f672f396"
+   "sha256": "df678cd6fdab85cef9ae3b5b0edd0d18dd19f479c1d47699dcbde27c6046e7cc"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c6.json",
-   "sha256": "306a3bf5cdbb1ae14b3df79c1bbfbefe71452ce27fc61dc12d958b27237c5575"
+   "sha256": "d3d9d1c8b307e8befa4b64930c3ce5a85ee3a0b5e51604497abe134b36d1a8ea"
   },
   {
    "path": "_scripts/baseline/rotations/尤诺.json",
@@ -369,138 +369,402 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v380 B7（守岸人/釉瑚/椿/灯灯）：① plan_jin 镜像随基线重定 1,190,900 → 1,186,847（删无据 shou_edeep，逐条归因见 机制交流\\49-B7收口报告.md §3 与 test-engine BASELINE 注释）② 四人新卡 66 张全部 pending ③ 守岸人/椿 对比卡口径两处修正（守岸人两臂都要出手；椿 C5 自触发行换成 4 链队伍向吃/不吃对）",
-  "at": "2026-11-16T13:37:30.384Z",
+  "reason": "v381 P1：守岸人星域双暴按共鸣效率换算（守岸人 ER 187.04% → 暴击 12.5→9.35%、爆伤 25→18.70%）+ 引擎 htmlSha 更新 → 8 张卡重锁（comp/守岸人~菲比/e01 两臂、comp/守岸人/a1/afterOutro、rotation/守岸人@c0/@c1/@c3/@c6、rotation/plan_jin 1,186,847→1,138,195）。依据与逐行归因见 机制交流\\50-守岸人P1P2与倍率基准审计报告.md §2",
+  "at": "2026-11-16T19:45:43.645Z",
   "oldValues": [
+   {
+    "file": "_scripts/baseline/rotations/守岸人@c0.json",
+    "id": "rotation/守岸人@c0",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 25100,
+      "to": 24098
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 25100.432,
+      "to": 24098.281
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 494.687,
+      "to": 472.923
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 3578.622,
+      "to": 3421.18
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 18705.379,
+      "to": 17882.434
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/守岸人@c1.json",
+    "id": "rotation/守岸人@c1",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 25100,
+      "to": 24098
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 25100.432,
+      "to": 24098.281
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 494.687,
+      "to": 472.923
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 3578.622,
+      "to": 3421.18
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 18705.379,
+      "to": 17882.434
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/守岸人@c3.json",
+    "id": "rotation/守岸人@c3",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 25777,
+      "to": 24745
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 25776.884,
+      "to": 24744.972
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 576.839,
+      "to": 551.461
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 4172.921,
+      "to": 3989.332
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 18705.379,
+      "to": 17882.434
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/守岸人@c6.json",
+    "id": "rotation/守岸人@c6",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 74177,
+      "to": 70687
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 74177.474,
+      "to": 70686.787
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 576.839,
+      "to": 551.461
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 4172.921,
+      "to": 3989.332
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 67105.97,
+      "to": 63824.249
+     }
+    ]
+   },
    {
     "file": "_scripts/baseline/cards/守岸人.json",
     "id": "panel/守岸人",
-    "changed": 24,
+    "changed": 9,
     "changes": [
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-      "from": 7,
-      "to": 5
+      "path": "comps[0].expect.targetDmg",
+      "from": 5962.464,
+      "to": 5715.724
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-      "from": 8,
-      "to": 1
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 5962.464,
+      "to": 5715.724
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-      "from": 3,
-      "to": 8
+      "path": "comps[0].expect.ratio",
+      "from": 1.420834,
+      "to": 1.362036
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-      "from": 1,
-      "to": 3
+      "path": "comps[1].expect.targetDmg",
+      "from": 5962.464,
+      "to": 5715.724
      },
      {
-      "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-      "from": 6,
-      "to": 3
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 5962.464,
+      "to": 5715.724
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-      "from": 5,
-      "to": 7
+      "path": "comps[1].expect.ratio",
+      "from": 1.363349,
+      "to": 1.30693
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-      "from": 1,
-      "to": 8
+      "path": "comps[2].expect.targetDmg",
+      "from": 470.72,
+      "to": 450.011
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-      "from": 7,
-      "to": 1
+      "path": "comps[2].expect.targetParts[0].dmg",
+      "from": 470.72,
+      "to": 450.011
      },
      {
-      "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-      "from": 4,
-      "to": 6
-     },
+      "path": "comps[2].expect.ratio",
+      "from": 1.373751,
+      "to": 1.313314
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/plan_jin.json",
+    "id": "rotation/plan_jin",
+    "changed": 1,
+    "changes": [
      {
-      "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-      "from": 8,
-      "to": 3
-     },
-     {
-      "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-      "from": 3,
-      "to": 7
-     },
-     {
-      "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-      "from": 3,
-      "to": 4
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-      "from": 7,
-      "to": 5
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-      "from": 8,
-      "to": 1
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-      "from": 3,
-      "to": 8
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-      "from": 1,
-      "to": 3
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-      "from": 6,
-      "to": 3
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-      "from": 5,
-      "to": 7
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-      "from": 1,
-      "to": 8
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-      "from": 7,
-      "to": 1
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-      "from": 4,
-      "to": 6
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-      "from": 8,
-      "to": 3
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-      "from": 3,
-      "to": 7
-     },
-     {
-      "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-      "from": 3,
-      "to": 4
+      "path": "expect.kpi",
+      "from": 1186847,
+      "to": 1138195
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-16T19:45:43.660Z",
+    "mode": "pending",
+    "reason": "v381 P1：守岸人星域双暴按共鸣效率换算（守岸人 ER 187.04% → 暴击 12.5→9.35%、爆伤 25→18.70%）+ 引擎 htmlSha 更新 → 8 张卡重锁（comp/守岸人~菲比/e01 两臂、comp/守岸人/a1/afterOutro、rotation/守岸人@c0/@c1/@c3/@c6、rotation/plan_jin 1,186,847→1,138,195）。依据与逐行归因见 机制交流\\50-守岸人P1P2与倍率基准审计报告.md §2",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c0.json",
+      "id": "rotation/守岸人@c0",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 25100,
+        "to": 24098
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 25100.432,
+        "to": 24098.281
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 494.687,
+        "to": 472.923
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 3578.622,
+        "to": 3421.18
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 18705.379,
+        "to": 17882.434
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c1.json",
+      "id": "rotation/守岸人@c1",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 25100,
+        "to": 24098
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 25100.432,
+        "to": 24098.281
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 494.687,
+        "to": 472.923
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 3578.622,
+        "to": 3421.18
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 18705.379,
+        "to": 17882.434
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c3.json",
+      "id": "rotation/守岸人@c3",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 25777,
+        "to": 24745
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 25776.884,
+        "to": 24744.972
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 576.839,
+        "to": 551.461
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 4172.921,
+        "to": 3989.332
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 18705.379,
+        "to": 17882.434
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/守岸人@c6.json",
+      "id": "rotation/守岸人@c6",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 74177,
+        "to": 70687
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 74177.474,
+        "to": 70686.787
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 576.839,
+        "to": 551.461
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 4172.921,
+        "to": 3989.332
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 67105.97,
+        "to": 63824.249
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/守岸人.json",
+      "id": "panel/守岸人",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 5962.464,
+        "to": 5715.724
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 5962.464,
+        "to": 5715.724
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.420834,
+        "to": 1.362036
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 5962.464,
+        "to": 5715.724
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 5962.464,
+        "to": 5715.724
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.363349,
+        "to": 1.30693
+       },
+       {
+        "path": "comps[2].expect.targetDmg",
+        "from": 470.72,
+        "to": 450.011
+       },
+       {
+        "path": "comps[2].expect.targetParts[0].dmg",
+        "from": 470.72,
+        "to": 450.011
+       },
+       {
+        "path": "comps[2].expect.ratio",
+        "from": 1.373751,
+        "to": 1.313314
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/plan_jin.json",
+      "id": "rotation/plan_jin",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.kpi",
+        "from": 1186847,
+        "to": 1138195
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-16T13:37:30.399Z",
     "mode": "pending",
@@ -1909,12 +2173,6 @@
    },
    {
     "at": "2026-11-16T12:42:48.971Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-16T12:36:47.936Z",
     "mode": "pending",
     "reason": "",
     "oldValues": []

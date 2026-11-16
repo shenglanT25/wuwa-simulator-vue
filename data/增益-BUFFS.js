@@ -17,8 +17,22 @@ window.DATA_BUFFS = [
   { id:"fei_deep",chr:"fei", skill:"延1",     dur:30,  zone:"gndeep",value:1.00, team:true,name:"菲比告解延奏·光噪加深100%(仅光噪效应,30s)", who:"菲比" },
   { id:"fei_elem",chr:"fei", chain:5, skill:"变1",     dur:15,  zone:"elem", elemType:"衍射", value:0.12, name:"菲比5链·衍射+12%(变奏后15s)", who:"菲比" },
   // —— 守岸人 ——
-  { id:"shou_crit",chr:"shou",skills:["r01", "延1"], dur:30, zone:"crit", value:0.125,team:true,name:"守岸人星域·全队暴击+12.5%(R/延奏后30s)", who:"守岸人" },
-  { id:"shou_cdm", chr:"shou",skills:["r01", "延1"], dur:30, zone:"cdm", value:0.25, team:true,name:"守岸人星域·全队爆伤+25%(R/延奏后30s)", who:"守岸人" },
+  // ★ v381（50 号 P1，用户 2026-11-17 拍板「按原文」）：星域双暴改为**按共鸣效率换算**，不再直接给上限。
+  //   原文逐字（_scripts\_appfeng-cache\1505.json skill[3] 共鸣解放·终末回环）：
+  //     深潜星域：「…附近队伍中所有角色暴击提升：守岸人自身每0.2%共鸣效率计算为0.01%暴击提升，上限12.5%。」
+  //     解限星域：「…附近队伍中所有角色暴击伤害提升：守岸人自身每0.1%共鸣效率计算为0.01%暴击伤害提升，上限25%。」
+  //   换算方向 = 越高越好：暴击% = ER%/0.2×0.01 = ER%×0.05（上面两个上限在 ER=250% 时才打满）；
+  //     爆伤% = ER%/0.1×0.01 = ER%×0.1（同样 ER=250% 打满）。
+  //   → 数值不写死：引擎（TL.triggerBuffs 的 erConv 分支）在触发时刻读 panelEROf() 换算并 min(上限)，
+  //     口径 = 基础100% + 武器副词条 + 声骸副词条 + 套装/`zone:"er"` 增益（含下面那条【自我引力】）+ 手动值。
+  { id:"shou_crit",chr:"shou",skills:["r01", "延1"], dur:30, zone:"crit", value:0, erConv:{per:0.2, gain:0.01, cap:12.5},team:true,name:"守岸人星域(深潜)·全队暴击+{v}%(每0.2%ER→0.01%,上限12.5%;守岸人ER{er}%)",nameTpl:"守岸人星域(深潜)·全队暴击+{v}%(每0.2%ER→0.01%,上限12.5%;守岸人ER{er}%)", who:"守岸人" },
+  { id:"shou_cdm", chr:"shou",skills:["r01", "延1"], dur:30, zone:"cdm", value:0, erConv:{per:0.1, gain:0.01, cap:25}, team:true,name:"守岸人星域(解限)·全队爆伤+{v}%(每0.1%ER→0.01%,上限25%;守岸人ER{er}%)",nameTpl:"守岸人星域(解限)·全队爆伤+{v}%(每0.1%ER→0.01%,上限25%;守岸人ER{er}%)", who:"守岸人" },
+  // 固有【自我引力】（1505.json skill[7]）：「队伍中登场角色处于星域生效范围内时，守岸人共鸣效率提升10%，
+  //   若漂泊者处于同一编队中，漂泊者共鸣效率提升10%。」→ 只记守岸人自己那条（漂泊者那条只影响漂泊者，不进本模型伤害）；
+  //   走 zone:"er"（面板 ER 专用，不进直伤乘区），窗口与星域一致（r01/延1 触发 30s）——
+  //   深潜/解限 只存在于星域期间，所以换算时这条必然同时在生效列表里。49 号 §6 P1「算不算自我引力」的分歧：
+  //   按原文「守岸人自身每 0.2% 共鸣效率」= 当时的实际面板 ER → **算**。
+  { id:"shou_pass_er", chr:"shou", skills:["r01", "延1"], dur:30, zone:"er", value:0.10, name:"守岸人固有·自我引力 星域内共鸣效率+10%", who:"守岸人" },
   { id:"shou_deep",chr:"shou",skill:"延1",    dur:30,  zone:"deep", value:0.15, team:true,name:"守岸人延奏·全队全伤加深15%(30s)", who:"守岸人" },
   // —— 菲比共鸣链（对齐 Excel 3号位链数加成：2链加深+120%、4链减抗+10%）——
   { id:"fei_c2_deep", chr:"fei", chain:2, skill:"延1", dur:30, zone:"gndeep", value:1.20, team:true, name:"菲比2链·光噪效应伤害加深额外+120%(30s)", who:"菲比" },

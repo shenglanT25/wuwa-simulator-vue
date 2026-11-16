@@ -82,7 +82,18 @@ const BASELINE = {
   //   同批其余改动都**不进**这两条轴：守岸人 C6 两条从 e41 改挂 r1（只有 chain≥6 才生效，预设队 chain=0）、
   //     灯灯 C3 收窄/新增固有/延奏（灯灯不在预设队）、椿 C3/C5 倍率与 z1 类型（椿不在预设队）、
   //     釉瑚（不在预设队）＋两人专武（不在预设队）→ 赞菲光 0 行变化、今折守只有上面 8 行。
-  plan_jin: 1186847,
+  // v381（2026-11-17）P1：守岸人**星域双暴按共鸣效率换算**（用户拍板「按原文」）后重定基线。
+  //   原文逐字（1505.json skill[3] 共鸣解放·终末回环）：
+  //     深潜星域「…附近队伍中所有角色暴击提升：守岸人自身每0.2%共鸣效率计算为0.01%暴击提升，上限12.5%。」
+  //     解限星域「…附近队伍中所有角色暴击伤害提升：守岸人自身每0.1%共鸣效率计算为0.01%暴击伤害提升，上限25%。」
+  //   旧做法：直接给上限（crit 0.125 / cdm 0.25），等于假设她 ER 打满 250%。
+  //   新做法：数据写 `erConv:{per,gain,cap}`，引擎在触发时刻读 panelEROf() 换算并 min(cap)（TL.triggerBuffs 第二遍）。
+  //   实测 ER = 187.04%（基础 100 + 星序协响副词条 77.04 + 固有【自我引力】10）→ crit 9.352% / cdm 18.704%。
+  //   旧值 → 新值：plan_jin 1,186,847 → **1,138,195**（−48,652.774）｜plan_zanfei 2,334,779（**一位没动**，守岸人不在队）
+  //   逐命中行归因（探针 .jxai/tmp/<sid>/probe2.mjs，今折守 61 行里 47 行变，按角色分组）：
+  //     今汐 18 行 −42,546.406 ｜ 折枝 27 行 −5,805.843 ｜ 守岸人 2 行（e01 855.429→818.932、e41 6188.270→5924.243）−300.524
+  //     三组相加 −48,652.774 = 总差**逐位相同**；r1（t=4.8）之前 14 行与星域窗口外行均未变。
+  plan_jin: 1138195,
   plan_zanfei: 2334779,
 };
 
@@ -6881,6 +6892,108 @@ export async function runAll() {
       + " 谐振" + o[k].resoN + "阶)").join(" ｜ ");
   } catch (e) { n257 = String(e.message); }
   add("C257", "四人专武登记（白值/副词条/谐振）", c257, n257);
+
+  // C258 守岸人星域双暴：按共鸣效率换算（v381 P1，用户 2026-11-17 拍板「按原文」）
+  //   原文（1505.json skill[3]）：深潜「每0.2%共鸣效率→0.01%暴击提升，上限12.5%」／解限「每0.1%→0.01%爆伤，上限25%」
+  //   断言：① cap 与换算系数与原文一致 ② 数值由 ER 算出来（不是写死上限）③ 固有【自我引力】计入 ER
+  //        ④ ER 抬到 250% 恰好打满、抬到 300% 仍封顶（将来实机 ER 更高也不会算错）⑤ 反向自证：摘掉条目数值回落
+  let c258 = false, n258 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('守岸人');
+      var C = ECHO_CONFIG['守岸人'] = ECHO_CONFIG['守岸人'] || {};
+      var bakEr = C.er;
+      function findB(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return BUFFS[i]; return null; }
+      // 星域由共鸣解放 r01（终末回环）展开，延1（双联合相）也能刷新窗口 —— 两条都验一遍
+      function readBuffs(trig){
+        var r = runSimulation([{t:1, chr:'守岸人', skill:(trig||'r01'), mult:null, times:1, res:0},
+                               {t:2, chr:'守岸人', skill:'a1', mult:null, times:1, res:0}]);
+        var o = {crit:null, cdm:null, er:null, erPct:null};
+        (r.buffs||[]).forEach(function(b){
+          if (b.id==='shou_crit') o.crit = b.value;
+          if (b.id==='shou_cdm')  o.cdm  = b.value;
+          if (b.id==='shou_pass_er') o.er = b.value;
+        });
+        o.erPct = panelEROf('守岸人', (r.buffs||[])) * 100;
+        return o;
+      }
+      delete C.er; var base = readBuffs('r01');
+      var viaOutro = readBuffs('延1');
+      C.er = 62.96;  var capped = readBuffs();     // 187.04 + 62.96 = 250.00 → 恰好打满
+      C.er = 112.96; var over = readBuffs();       // 300.00 → 仍应封顶
+      delete C.er;
+      // 反向自证：临时摘掉 shou_crit / shou_cdm 的 erConv（改回固定上限）→ 数字必须变
+      var b1 = findB('shou_crit'), b2 = findB('shou_cdm');
+      var k1 = b1.erConv, k2 = b2.erConv, v1 = b1.value, v2 = b2.value;
+      b1.erConv = null; b1.value = 0.125; b2.erConv = null; b2.value = 0.25;
+      var rFalse = runSimulation([{t:1, chr:'守岸人', skill:'r01', mult:null, times:1, res:0},
+                                  {t:2, chr:'守岸人', skill:'a1', mult:null, times:1, res:0}]);
+      var falseVal = null;
+      (rFalse.buffs||[]).forEach(function(b){ if (b.id==='shou_crit') falseVal = b.value; });
+      b1.erConv = k1; b1.value = v1; b2.erConv = k2; b2.value = v2;
+      var restored = readBuffs();
+      if (bakEr !== undefined) C.er = bakEr;
+      return JSON.stringify({base:base, viaOutro:viaOutro, capped:capped, over:over, falseVal:falseVal, restored:restored,
+        k1:k1, k2:k2, hasPass:!!findB('shou_pass_er')});
+    })()`));
+    const near = (a,b,e=2e-4) => Math.abs(a-b) < e;
+    const baseEr = o.base.erPct;                                    // 187.04
+    c258 = near(o.k1.cap, 12.5) && near(o.k1.per, 0.2) && near(o.k1.gain, 0.01)
+      && near(o.k2.cap, 25) && near(o.k2.per, 0.1) && near(o.k2.gain, 0.01)
+      && o.hasPass === true && near(o.base.er, 0.10)
+      && near(o.base.crit, Math.min(0.125, baseEr / 0.2 * 0.01 / 100))
+      && near(o.base.cdm,  Math.min(0.25,  baseEr / 0.1 * 0.01 / 100))
+      && near(o.capped.crit, 0.125) && near(o.capped.cdm, 0.25)
+      && near(o.over.crit, 0.125) && near(o.over.cdm, 0.25)
+      && near(o.falseVal, 0.125) && near(o.restored.crit, o.base.crit)
+      && near(o.viaOutro.crit, o.base.crit) && near(o.viaOutro.cdm, o.base.cdm);
+    n258 = "原文系数 ✓（暴击 每0.2%ER→0.01%、上限12.5%；爆伤 每0.1%ER→0.01%、上限25%）"
+      + "｜自我引力 星域内 ER+10% 计入 ✓（条目值 " + o.base.er + "）→ ER " + baseEr.toFixed(2) + "%"
+      + " → 暴击 " + (o.base.crit*100).toFixed(2) + "% / 爆伤 " + (o.base.cdm*100).toFixed(2) + "%（不是写死 12.5/25）"
+      + "｜r01 / 延1 两个触发点同值（延1：暴击 " + (o.viaOutro.crit*100).toFixed(2) + "% / 爆伤 " + (o.viaOutro.cdm*100).toFixed(2) + "%）"
+      + "｜ER 抬到 250%：暴击 " + (o.capped.crit*100).toFixed(2) + "% / 爆伤 " + (o.capped.cdm*100).toFixed(2) + "%（恰好打满）"
+      + "｜ER 抬到 300%：仍 " + (o.over.crit*100).toFixed(2) + "% / " + (o.over.cdm*100).toFixed(2) + "%（自然封顶 ✓）"
+      + "｜反向自证 改回固定上限 → 暴击 " + (o.falseVal*100).toFixed(2) + "%（变了 ✓），还原 → " + (o.restored.crit*100).toFixed(2) + "%";
+  } catch (e) { n258 = String(e.message); }
+  add("C258", "守岸人星域双暴按共鸣效率换算", c258, n258);
+
+  // C259 莫宁 r11【临界协议】按防御倍率（v381 倍率基准审计的 1 条真漏标）
+  //   证据：appfeng `/json/avatar/1209.json` skill[3]「技能伤害」行的 `unit:"防御"`（同一页的 治疗量 也是 防御）；
+  //   固有【有界】原文「队伍中登场角色回复莫宁150%防御的生命值」→ 她的整套数值按防御。
+  //   断言：① scale=def 在位 ② 防御 ×2 → r11 同比翻倍 ③ 攻击 ×2 → r11 一位不动
+  //        ④ 对照：变1（202.79%，按攻击）→ 攻击×2 会变、防御×2 不变 ⑤ 反向自证：摘掉 scale → 数字回落
+  let c259 = false, n259 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      function hit(){ return Engine.Damage.hit('莫宁','r11',[],whiteAtkOf('莫宁'),null,1,0).dmgVal; }
+      function hit2(sid){ return Engine.Damage.hit('莫宁',sid,[],whiteAtkOf('莫宁'),null,1,0).dmgVal; }
+      var sk = SKILLS['莫宁'].filter(function(s){ return s.id==='r11'; })[0];
+      var bak = sk.scale;
+      var defArm = hit(), b1 = hit2('变1');
+      var D0 = CHARS['莫宁'].def, A0 = CHARS['莫宁'].atk;
+      CHARS['莫宁'].def = D0 * 2; var defX2 = hit(), defX2_b1 = hit2('变1'); CHARS['莫宁'].def = D0;
+      CHARS['莫宁'].atk = A0 * 2; var atkX2 = hit(), atkX2_b1 = hit2('变1'); CHARS['莫宁'].atk = A0;
+      sk.scale = null; var atkArm = hit(); sk.scale = bak;
+      var restore = hit();
+      return JSON.stringify({scale:bak, defArm:defArm, atkArm:atkArm, defX2:defX2, atkX2:atkX2,
+        b1:b1, defX2_b1:defX2_b1, atkX2_b1:atkX2_b1, restore:restore});
+    })()`));
+    const near = (a,b,e=1e-6) => Math.abs(a-b) < e;
+    c259 = o.scale === 'def'
+      && near(o.defX2 / o.defArm, 2)                 // 防御 ×2 → 翻倍
+      && near(o.atkX2, o.defArm)                     // 攻击 ×2 → 不动
+      && Math.abs(o.atkX2_b1 - o.b1) > 1             // 对照：变1 按攻击，会变
+      && near(o.defX2_b1, o.b1)                      // 对照：变1 不吃防御
+      && Math.abs(o.atkArm - o.defArm) > 1           // 反向自证：摘 scale 数字变
+      && near(o.restore, o.defArm);
+    n259 = "scale=def " + (o.scale === 'def' ? "✓" : "✗") + "｜r11 防御臂 " + o.defArm.toFixed(3)
+      + "（攻击臂 " + o.atkArm.toFixed(3) + "，比 ×" + (o.defArm / o.atkArm).toFixed(4) + "）"
+      + "｜防御 ×2 → " + o.defX2.toFixed(3) + "（×" + (o.defX2 / o.defArm).toFixed(4) + "）｜攻击 ×2 → " + o.atkX2.toFixed(3) + "（" + (near(o.atkX2, o.defArm) ? "不动 ✓" : "变了 ✗") + "）"
+      + "｜对照 变1（按攻击）" + o.b1.toFixed(3) + "：攻击×2 → " + o.atkX2_b1.toFixed(3) + "、防御×2 → " + o.defX2_b1.toFixed(3)
+      + "｜反向自证 摘掉 scale → " + o.atkArm.toFixed(3) + "（变了 ✓），还原 → " + o.restore.toFixed(3);
+  } catch (e) { n259 = String(e.message); }
+  add("C259", "莫宁r11按防御倍率（unit=防御）", c259, n259);
 
 
 
