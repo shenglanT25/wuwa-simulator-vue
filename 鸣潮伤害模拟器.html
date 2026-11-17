@@ -3323,6 +3323,12 @@
       "赞妮": false,   // v378 B6：zf（焰光/烈阳余烬/灼焰）+ ZANFEI_PASSIVE（3/6 链焰光加成、斩棘）→ DATA_STATES.赞妮
       "菲比": false,   // v378 B6：feiState（祈愿/福音/赦罪·告解 + 1/3 链倍率 + 光噪附加）→ DATA_STATES.菲比
       "漂泊者-湮灭": false,   // v389 B11：C5「暗涌第5段普攻额外一次50%」→ DATA_STATES.漂泊者-湮灭 的 append（他无引擎分支）
+      // ★ v391 B12b：追击/协同/召唤七条（56 号 §6-Q2）——7 人原地**都没有** legacy 内联分支，
+      //   只在「额外命中类共鸣链」那一串 `_mkE(...)` 与两段协同内联里有各自的一行/一块，本批全部删除后
+      //   改由 DATA_STATES 的 append 规则驱动（卡卡罗 C6 / 凌阳 C5 / 吟霖 C6 / 鉴心 C6 / 莫特斐 C5 /
+      //   莫特斐 C1 / 秋水 C3 / 维里奈 C6）。
+      "吟霖": false, "卡卡罗": false, "凌阳": false, "秋水": false,
+      "莫特斐": false, "维里奈": false, "鉴心": false,
     }, FEATURES.legacyRoleBranches || {});
     // ★ v388：资源「获取侧」总开关（**默认打开** = 按原文自动积累；轴行「资源」填了值 = 手填优先）
     //   规则/间隔/窗口一律读 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处），引擎不写死数值。
@@ -3373,7 +3379,7 @@
             //   stype  : 技能伤害类型（sd.type，如 "声骸" / "重击"）
             //   cast   : 施放类型数组（sd.castTypes||[]，如 ["共鸣技能","声骸"]）
             //   code   : 技能 code（与 when.skill 同源，便于声明里做等价比较）
-            + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'',"
+            + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'',mainMult=env.mainMult||0,"
             // v378 B6：spend = 轴行「消耗」列（null = 没填）；effName/effStacks = 附加即结算的效应名与层数
             + "spend=env.spend,effName=env.effName||'',effStacks=env.effStacks||0;"
             + "return (" + expr + ");");
@@ -3402,7 +3408,7 @@
         //   mode   = 当前角色的【共鸣模态】（modeOfChr；没有模态的角色是默认值）
         //   resCol = 轴行「资源」列的值（Engine.Damage.hit 的 resLayers 同源）
         // v374 B4：再新增 4 个（auto/stype/cast/code）—— 见 _fn 上面那段注释
-        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "",
+        const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "", mainMult: 0,
           // ★ v378 B6：两个通用变量
           //   spend    = 轴行「消耗」列（没填 = null，表达式里用 `spend != null` 判「玩家手填了」）
           //   effName / effStacks = 本次「附加即结算」的效应名与结算层数（on:"effectAdd" 规则里读）
@@ -3417,6 +3423,9 @@
           stype: String((sd && sd.type) || ""),
           cast: (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes.slice() : [],
           code: String((sd && (sd.code || sd.id)) || (ev2 && ev2.skill) || ""),
+          // ★ v391 B12b：本次命中的**技能倍率**（sd.mult）——「额外伤害 = 触发那一段的 N%」类声明要用
+          //   （秋水 C3「额外 2 颗子弹共造成普攻/空中攻击的 50% 伤害」）。只读，不改任何乘区。
+          mainMult: Number((sd && sd.mult) || 0),
         };
       }
       function _segsOf(sd) { return (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1; }
@@ -3526,6 +3535,16 @@
         if (w) {
           if (w.skill && String(w.skill) !== code) return false;
           if (w.skills && w.skills.indexOf(code) < 0) return false;
+          // ★ v391 B12b：按「伤害类型」/「施放类型」触发（不认角色名，只认数据里的 type / castTypes）
+          //   w.stype  : 本次命中的伤害类型（sd.type）——莫特斐 C1「队伍中登场角色施放共鸣技能时」
+          //   w.cast   : 本次命中的施放类型包含该值（sd.castTypes，缺省回落 [sd.type]）——
+          //              秋水 C3「普攻或空中攻击穿过【雾气】」、吟霖 C6「普攻命中」用它收窄口径
+          if (w.stype && String(w.stype) !== String((sd && sd.type) || "")) return false;
+          if (w.cast) {
+            const _cts = (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes : [String((sd && sd.type) || "")];
+            const _want = Array.isArray(w.cast) ? w.cast : [w.cast];
+            if (!_want.some(function (x) { return _cts.indexOf(String(x)) >= 0; })) return false;
+          }
         }
         return true;
       }
@@ -3878,6 +3897,18 @@
               buffs: buffs, log: log,
               // log.idx：每段自己记一条（旧代码「光翼共奏」的 hits[].aim.idx）；否则整条只记一次
               logIdx: !!(_lg && _lg.idx),
+              // ★ v391 B12b：`split:true` = 每段一条账本行（times 1），缺省 = 1 行 × times。
+              //   用途：召唤物/多发协同（卡卡罗 2 个猎杀影、莫特斐 2/4 发加强音、秋水 2 颗子弹）——
+              //   诊断面板与测试要能逐发取证（旧内联 `_mkE(...,n)` 就是一条一段）。
+              split: !!rule.append.split,
+              // ★ v391 B12b：两个通用选项（都不认角色名）
+              //   by:"owner"  —— 这一击算**声明者**头上（跨角色协同/追击：用声明者的白值与乘区，
+              //                  账本里 chr 也是声明者）。缺省 = 算在本次命中的角色头上。
+              //                  用例：莫特斐 C1「队伍中登场角色施放共鸣技能时，莫特斐进行协同攻击」
+              //   tag         —— 账本 hits[].chainHit.tag（诊断面板 🔍 与测试取证用）
+              byOwner: rule.append.by === "owner",
+              key: st.key, cn: st.cn,
+              tag: rule.append.tag ? _tpl(rule.append.tag, env) : null,
             });
           }
         }
@@ -5416,9 +5447,9 @@
       // 安可1链：普攻命中叠热熔+3%×4（6s）
       const anKey = [...axisChrs].find(function (c) { return chrCN(c) === "安可"; });
       const anState = anKey ? { stacks: 0, until: 0, start: 0, chain: ((ECHO_CONFIG[anKey] || {}).chain || 0) } : null;
-      // 莫特斐：1链浮翼狂想期间队友放共鸣技能→2发加强音；5链 e01/e11→4发（伤害减半）
-      const mtKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫特斐"; });
-      const mtState = mtKey ? { until: 0, chain: ((ECHO_CONFIG[mtKey] || {}).chain || 0) } : null;
+      // 莫特斐 / 秋水：C1·C5 加强音 与 C3 穿雾子弹已全部搬到 data\机制-状态.js（v391 B12b：
+      //   DATA_STATES.莫特斐 / DATA_STATES.秋水，walk `Mech.post` 的 append 原语），
+      //   这里的 mtState / qsState 两个状态对象与它们的窗口赋值一并删除（原来只服务这两条机制）。
       // ★ v385 B8补丁批 Q1：相里要 延奏【链式】的**跨角色追击**（原文与数值全部声明在数据里）
       //   原文（_appfeng-cache\1305.json 延奏技能·链式 / 官方 wiki 逐字一致）：
       //   「下一位登场角色【普攻】命中目标时，相里要将攻击目标，造成相里要 237.63% 攻击的导电伤害，
@@ -5447,9 +5478,10 @@
         const _rs = _wp.reso[(ECHO_CONFIG[_c] || {}).weapon || 1] || _wp.reso[1] || {};
         if (_rs.dyn) wpDyn.push({ key: _c, cn: chrCN(_c), d: _rs.dyn, stacks: [], offUntil: -1, offStart: -1, wpName: _wp.n || "" });
       }
-      // 秋水3链：e01/e11 后雾气，下一次普攻/空中额外 2 颗子弹（共 50%）
-      const qsKey = [...axisChrs].find(function (c) { return chrCN(c) === "秋水"; });
-      const qsState = qsKey ? { mistUntil: 0, chain: ((ECHO_CONFIG[qsKey] || {}).chain || 0) } : null;
+      // 秋水3链（穿雾额外 2 颗子弹）已搬到 data\机制-状态.js → DATA_STATES.秋水（v391 B12b）
+      //   ★ 顺手按原文补齐【雾气】来源：a4「普攻第4段会向前方扩散出【雾气】，【雾气】持续1.5秒」+
+      //     e01/e11「施放【雾气】和1个【雾化分身】」（雾气本身时长原文未给 → 取 skillInfo「雾化幻影
+      //     持续时间 8 秒」，可调常量，见数据里的 QS_MIST）
       // 卜灵：五雷荡煞阵 → 雷法·一气初动/两仪交泰/三才合一（6链 25%→50%）
       const blKey = [...axisChrs].find(function (c) { return chrCN(c) === "卜灵"; });
       const blState = blKey ? { stage: 0, until: 0, start: 0, zhenLast: null, lastVar: null, chain: ((ECHO_CONFIG[blKey] || {}).chain || 0) } : null;
@@ -6283,8 +6315,8 @@
             });
           } else if (buffMap.has("an_c1_elem")) buffMap.delete("an_c1_elem");
         }
-        // 莫特斐/秋水状态推进
-        if (mtState && chrCN(ev.chr) === "莫特斐" && String(ev.skill) === "r01") mtState.until = (ev.t || 0) + 30;
+        // 莫特斐/秋水状态推进 → 已删（v391 B12b：两条都改由 DATA_STATES 的 pre 规则写窗口）
+
         // ★ v385 B8补丁批 Q1：相里要 延奏【链式】—— 施放延1 开窗（原文见状态声明处的逐字引文）
         if (xlyLo && chrCN(ev.chr) === "相里要" && String(ev.skill) === "延1") {
           xlyLo.until = (ev.t || 0) + xlyLo.win;
@@ -6329,7 +6361,7 @@
             });
           } else if (buffMap.has("wp_dyn_off_" + _w.key)) buffMap.delete("wp_dyn_off_" + _w.key);
         }
-        if (qsState && chrCN(ev.chr) === "秋水" && (String(ev.skill) === "e01" || String(ev.skill) === "e11")) qsState.mistUntil = (ev.t || 0) + 8;
+        // 秋水【雾气】窗口 / 莫特斐【浮翼狂想】窗口 都由 DATA_STATES 的 pre 规则写（v391 B12b）
         // 卜灵：飞雷诀·归一 → 五雷荡煞阵；两次变奏 → 两仪交泰/三才合一
         if (blState && chrCN(ev.chr) === "卜灵" && String(ev.skill) === "e11") {
           blState.stage = 1; blState.until = (ev.t || 0) + 24; blState.start = ev.t || 0;
@@ -6846,17 +6878,25 @@
             for (const _ap2 of _mp.appends) {
               // v374：append.skill 允许写 null = 沿用本次命中的技能条（奥古斯塔 C6【怒霆】两段 100% 同型伤害）
               if (!_ap2.skill) _ap2.skill = ev.skill;
-              const _sdA = skillDef(ev.chr, _ap2.skill);
+              // ★ v391 B12b：`append.by:"owner"` —— 这一击算声明者头上（跨角色协同，如莫特斐 C1）。
+              //   白值/技能条/账本 chr 全用声明者；`_hitOpts` 是整条模拟共享对象，但 Mech 的
+              //   hitAdds/modSets 都会校验 token.cn === chrCN(chr) → 不会把被触发者的乘区串过来。
+              const _apKey = _ap2.byOwner ? _ap2.key : ev.chr;
+              const _apWhite = _ap2.byOwner ? whiteAtkOf(_ap2.key) : whiteAtk;
+              const _sdA = skillDef(_apKey, _ap2.skill);
               // logIdx = 每段自己记一条（旧「光翼共奏」的 hits[].aim.idx）；否则整条只记一次（清宵巨阙灭迹）
-              const _apN = _ap2.logIdx ? Math.max(1, _ap2.times | 0) : 1;
-              const _apT = _ap2.logIdx ? 1 : _ap2.times;
+              const _apN = (_ap2.logIdx || _ap2.split) ? Math.max(1, _ap2.times | 0) : 1;
+              const _apT = (_ap2.logIdx || _ap2.split) ? 1 : _ap2.times;
               for (let _apI = 0; _apI < _apN; _apI++) {
-                const _rA = Engine.Damage.hit(ev.chr, _ap2.skill, _ap2.buffs, whiteAtk, _ap2.mult, _apT, 0, _hitOpts);
-                TL.record(ledger, { t: _tEv, chr: ev.chr, skill: _ap2.skill, times: _apT, mechAppend: true }, _sdA, _rA, _ap2.buffs, targetState);
+                const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _ap2.buffs, _apWhite, _ap2.mult, _apT, 0, _hitOpts);
+                TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true }, _sdA, _rA, _ap2.buffs, targetState);
+                const _lhA = ledger.hits[ledger.hits.length - 1];
+                _lhA.mechAppend = true;
+                if (_ap2.tag) _lhA.chainHit = { tag: _ap2.tag, i: _apI + 1, mult: (_rA && _rA.mult) };
                 if (_ap2.log && _ap2.log.key) {
                   const _lv = Object.assign({}, _ap2.log.value);
                   if (_ap2.logIdx) _lv.idx = _apI + 1;
-                  ledger.hits[ledger.hits.length - 1][_ap2.log.key] = _lv;
+                  _lhA[_ap2.log.key] = _lv;
                 }
               }
             }
@@ -6961,14 +7001,14 @@
               ledger.hits[ledger.hits.length - 1].chainHit = { tag: tag, i: _i + 1, mult: mult };
             }
           };
-          if (_chE >= 6 && _cnE === "卡卡罗" && String(ev.skill) === "z21") _mkE("z21", 100, "卡卡罗6·猎杀影", 2);
+          // ★ v391 B12b：卡卡罗 C6 / 凌阳 C5 / 吟霖 C6 / 鉴心 C6 / 莫特斐 C5 已从下面这一串内联
+          //   `_mkE(...)` 搬到 data\机制-状态.js 的 DATA_STATES（同一套 append 原语，参数化），见 61 号报告。
           // ★ v383 B8：折枝 6 链【传移摹写】（1105.json mingzuo C6）——
           //   「施放共鸣技能【神来之笔】或共鸣技能【极意·神来之笔】时，会额外召唤一只【白鹤】，
           //     能造成等同于共鸣技能【神来之笔】**120%** 的伤害，此次伤害为普攻伤害。」
           //   → 追加 1 次独立命中：倍率 = 神来之笔(lv10) 298.22% × 120% = **357.864%**，走 e11 技能条（伤害类型=普攻 ✓）。
           //   旧实现是 BUFFS 里的 `zhe_c6_bh`（触发挂在 e01「以形写神」上、且乘的是 e01 本身 ×2.2）→ 本批删除该条目。
           if (_chE >= 6 && _cnE === "折枝" && (String(ev.skill) === "e11" || String(ev.skill) === "e21")) _mkE("e11", 357.864, "折枝6·白鹤(神来之笔120%)", 1);
-          if (_chE >= 5 && _cnE === "凌阳" && String(ev.skill) === "r1") _mkE("r1", 200, "凌阳5·解放追加", 1);
           if (_chE >= 2 && _cnE === "露西" && String(ev.skill) === "e11") _mkE("z21", 450, "露西2·脉冲干扰追加", 1);
           // ★ v375 B5：夏空 C6 的触发点是「夏空或合奏音影**进入音律独奏状态**时」（= 普攻第 4 段 a4 结束后），
           //   原来挂在 r01（共鸣解放）上，与原文不符 —— 原文（1407.json C6）：
@@ -6977,11 +7017,8 @@
           if (_chE >= 6 && _cnE === "夏空" && String(ev.skill) === "a4") _mkE("r01", 220, "夏空6·音律独奏", 1);
           // 菲比6链：召唤镜之环时附带一次重击星辉（独立 hit，不消耗福音、不视为重击）
           if (_chE >= 6 && _cnE === "菲比" && String(ev.skill) === "e01") _mkE("z21", null, "菲比6·额外星辉", 1);
-          if (_chE >= 6 && _cnE === "吟霖" && String(ev.skill) === "r1") _mkE("e01", 419.59, "吟霖6·疾霆昭彰×4(近似)", 4);
           // 珂莱塔3链：施放延奏致辞后额外一次 1032.18% 冷凝攻击
           if (_chE >= 3 && _cnE === "珂莱塔" && String(ev.skill) === "延1") _mkE("延1", 1032.18, "珂莱塔3·碎璃镜花", 1);
-          // 鉴心6链：冲拳获得特殊行气反击，556.67% 重击
-          if (_chE >= 6 && _cnE === "鉴心" && String(ev.skill) === "e21") _mkE("e21", 556.67, "鉴心6·特殊行气反击", 1);
           // 漂泊者-湮灭5链：暗涌第5段普攻额外 50% 湮灭
           if (_chE >= 5 && _cnE === "漂泊者-湮灭" && String(ev.skill) === "a5") _mkE("a5", 50, "漂湮5·暗涌追加", 1);
           // 丽贝卡6链：哒哒哒/砰砰砰期间额外 900% 导电（普攻伤害）
@@ -7002,28 +7039,11 @@
               scope: "team", who: _cnE
             });
           }
-          if (_chE >= 5 && _cnE === "莫特斐" && (String(ev.skill) === "e01" || String(ev.skill) === "e11")) _mkE("r11", 15.905, "莫特斐5·加强音×4(减半)", 4);
         }
-        // 莫特斐1链：浮翼狂想期间队友放共鸣技能 → 2 发加强音
-        if (mtState && mtState.chain >= 1 && _tEv <= mtState.until && chrCN(ev.chr) !== "莫特斐" && sd.type === "共鸣技能") {
-          const _mtW = whiteAtkOf(mtKey);
-          const _sdM = skillDef(mtKey, "r11");
-          for (let _i = 0; _i < 2; _i++) {
-            const _rM = Engine.Damage.hit(mtKey, "r11", nowActive, _mtW, 31.81, 1, 0, _hitOpts);
-            TL.record(ledger, { t: _tEv, chr: mtKey, skill: "r11", times: 1, chainHit: true }, _sdM, _rM, nowActive, targetState);
-            ledger.hits[ledger.hits.length - 1].chainHit = { tag: "莫特斐1·加强音", i: _i + 1, mult: 31.81 };
-          }
-        }
-        // 秋水3链：雾气中普攻/空中 → 额外 2 颗子弹（共 50%）
-        if (qsState && qsState.chain >= 3 && _tEv <= qsState.mistUntil && sd.type === "普攻" && Number(sd.mult) > 0) {
-          const _qM = Number(sd.mult) * 0.25;
-          for (let _i = 0; _i < 2; _i++) {
-            const _rQ = Engine.Damage.hit(qsKey, ev.skill, nowActive, whiteAtk, _qM, 1, 0, _hitOpts);
-            TL.record(ledger, { t: _tEv, chr: qsKey, skill: ev.skill, times: 1, chainHit: true }, sd, _rQ, nowActive, targetState);
-            ledger.hits[ledger.hits.length - 1].chainHit = { tag: "秋水3·穿雾子弹", i: _i + 1, mult: _qM };
-          }
-          qsState.mistUntil = 0;
-        }
+        // ★ v391 B12b：莫特斐 C1（浮翼狂想期间 · 队伍中登场角色施放共鸣技能 → 2 发加强音）
+        //   与秋水 C3（穿雾额外 2 颗子弹）已搬到 data\机制-状态.js 的 DATA_STATES，
+        //   走 `append.by:"owner"`（跨角色协同，算在莫特斐头上）+ `when.cast/stype` 触发词，
+        //   引擎里不再有这两段角色名分支（原文与口径见 61 号报告）。
         // ---- ★ v385 B8补丁批 Q1：相里要 延奏【链式】的跨角色追击 ----
         //   原文（1305.json 延奏技能·链式 / 官方 wiki 逐字一致）：
         //   「下一位登场角色【普攻】命中目标时，相里要将攻击目标，造成相里要 237.63% 攻击的导电伤害，

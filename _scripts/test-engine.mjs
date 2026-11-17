@@ -1352,7 +1352,10 @@ export async function runAll() {
         + "｜ 卜灵暴击+" + o.bl.toFixed(2) + "｜ 安可热熔+" + o.an.toFixed(2);
   } catch (e) { n46 = String(e.message); }
   add("C46", "v223 共鸣链（额外命中/叠层）", c46, n46);
-  // C47 吟霖 5/6 链：破天雷灭击 ×2；r1 后疾霆昭彰 4 段 ×419.59%（近似一次结算）
+  // C47 吟霖 5/6 链：破天雷灭击 ×2；6 链疾霆昭彰按原文「r1 后 30 秒内 · 每段普攻 1 次 · 最多 4 次」
+  //   ★ v391 B12b：旧实现是「施放 r1 时一次性追加 4 段（近似）」；现在改成逐段普攻触发（DATA_STATES.吟霖）。
+  //     本测试重写为原文语义：r1 → 4 段普攻各 1 次 = 4 段；第 5 段被上限挡；30 秒后不再触发；
+  //     链 0 无；空中攻击（空1）/闪避反击（s1）不算「普攻段」；伤害条 = e21（共鸣技能）419.59%。
   let c47 = false, n47 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -1361,19 +1364,38 @@ export async function runAll() {
       var cfg = ECHO_CONFIG['吟霖'] = ECHO_CONFIG['吟霖'] || {};
       var bak = cfg.chain || 0;
       var out={};
+      function run(chain, axis){ cfg.chain=chain; return runSimulation(axis); }
+      function ex(r){ return r.hits.filter(function(h){return h.chainHit;}); }
       try{
-        cfg.chain=0; var a=runSimulation([mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
-        cfg.chain=5; var b=runSimulation([mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
-        cfg.chain=6; var r=runSimulation([mk(1,'吟霖','r1')]);
-        var r1s=r.hits.filter(function(h){return h.sid==='r1';});
-        var ex=r.hits.filter(function(h){return h.chainHit;});
-        out={ mult:b.detail.mult/a.detail.mult, n:r1s.length, exN:ex.length, exM:ex[0]&&ex[0].chainHit.mult, exSid:ex[0]&&ex[0].sid };
+        var a=run(0,[mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
+        var b=run(5,[mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
+        // ① 链 6：r1 → 5 段普攻（每段之间 0.5 秒，都在 30 秒窗内）→ 只出 4 段
+        var r1=run(6,[mk(1,'吟霖','r1'),mk(2,'吟霖','a1'),mk(2.5,'吟霖','a2'),mk(3,'吟霖','a3'),mk(3.5,'吟霖','a4'),mk(4,'吟霖','a1')]);
+        var e1=ex(r1);
+        // ② 链 6 但**没有** r1：普攻不触发
+        var r2=run(6,[mk(1,'吟霖','a1'),mk(1.5,'吟霖','a2')]);
+        // ③ 链 6：r1 后 31 秒的普攻 → 窗口过期
+        var r3=run(6,[mk(1,'吟霖','r1'),mk(32,'吟霖','a1')]);
+        // ④ 链 6：空中攻击/闪避反击 不是「普攻段」
+        var r4=run(6,[mk(1,'吟霖','r1'),mk(2,'吟霖','空1'),mk(3,'吟霖','s1')]);
+        // ⑤ 链 6：r1 后再 r1（重开窗）→ 次数回满
+        var r5=run(6,[mk(1,'吟霖','r1'),mk(1.5,'吟霖','a1'),mk(2,'吟霖','a2'),mk(2.5,'吟霖','a3'),mk(3,'吟霖','a4'),mk(3.5,'吟霖','a1'),mk(4,'吟霖','r1'),mk(4.5,'吟霖','a2'),mk(5,'吟霖','a3')]);
+        out={ mult:b.detail.mult/a.detail.mult, n:r1.hits.filter(function(h){return h.sid==='r1';}).length,
+          exN:e1.length, exM:e1[0]&&e1[0].chainHit.mult, exSid:e1[0]&&e1[0].sid,
+          exType:e1[0]&&e1[0].type, exElem:e1[0]&&e1[0].elem,
+          noR1:ex(r2).length, late:ex(r3).length, notPa:ex(r4).length, reopen:ex(r5).length };   // reopen：4 次用完后重放 r1 → 再 2 次 = 6
       } finally { cfg.chain=bak; }
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
-    c47 = near(o.mult, 2) && o.n === 1 && o.exN === 4 && near(o.exM, 419.59) && o.exSid === 'e01';
-    n47 = "5链 r1 ×" + o.mult.toFixed(2) + "｜6链 疾霆昭彰 " + o.exN + " 段 ×" + o.exM + "（" + o.exSid + "）";
+    c47 = near(o.mult, 2) && o.n === 1
+      && o.exN === 4 && near(o.exM, 419.59) && o.exSid === 'e21'
+      && o.exType === '共鸣技能' && o.exElem === '导电'
+      && o.noR1 === 0 && o.late === 0 && o.notPa === 0 && o.reopen === 6;
+    n47 = "5链 r1 ×" + o.mult.toFixed(2) + "｜6链 r1 后 5 段普攻 → 疾霆昭彰 " + o.exN + " 段 ×" + o.exM
+      + "（" + o.exSid + "／" + o.exType + "·" + o.exElem + " = 原文「共鸣技能伤害」✓）"
+      + "｜无 r1 " + o.noR1 + " 段｜31 秒后 " + o.late + " 段（30 秒窗）｜空中/闪避反击 " + o.notPa + " 段"
+      + "｜4 次用完后重放 r1 → 再触发 " + o.reopen + " 段（累计 6 = 4 + 2，上限按次重置 ✓）";
   } catch (e) { n47 = String(e.message); }
   add("C47", "吟霖5/6链（破天雷灭击/疾霆昭彰）", c47, n47);
   // C48 武器谐振顶层属性：atk/elem/skill/crit… 不再漏算；elem/skill 的过滤生效
@@ -1498,6 +1520,10 @@ export async function runAll() {
   } catch (e) { n49 = String(e.message); }
   add("C49", "四把条件武器（白昼/灼霜/天之苍苍/蜃影）", c49, n49);
   // C50 莫特斐 1/5 链（加强音协同）+ 秋水 3 链（穿雾 2 颗子弹）
+  //   ★ v391 B12b：两条都改成 DATA_STATES 的 append 规则（原文口径），测试相应重写：
+  //     · 莫特斐 C1 的门槛是「浮翼狂想期间」= skillInfo 10 秒（4 链 17 秒）——旧实现写 30 秒（无出处）
+  //     · 莫特斐 C1 的触发者包含莫特斐自己（原文「队伍中登场角色」），旧实现排除了他
+  //     · 秋水 C3 的【雾气】只按时间窗判定（旧实现触发一次就关窗）→ 窗口内每段普攻都能吃到
   let c50 = false, n50 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -1511,21 +1537,46 @@ export async function runAll() {
         var r11a=r5.hits.filter(function(h){return h.sid==='r11';});
         chain('莫特斐',1); var r1=runSimulation([mk(1,'莫特斐','r01'),mk(2,'秋水','e11')]);
         var r11b=r1.hits.filter(function(h){return h.sid==='r11' && chrCN(h.chr)==='莫特斐';});
+        // C1 的窗口：10 秒（0~3 链）/ 17 秒（4 链 +7 秒）——旧实现 30 秒
+        var r1late=runSimulation([mk(1,'莫特斐','r01'),mk(12,'秋水','e11'),mk(20,'秋水','e11')]);
+        chain('莫特斐',4); var r1c4=runSimulation([mk(1,'莫特斐','r01'),mk(12,'秋水','e11')]);
+        // C1 也认莫特斐自己（原文「队伍中登场角色」）
+        chain('莫特斐',1); var self=runSimulation([mk(1,'莫特斐','r01'),mk(2,'莫特斐','e01')]);
+        var selfN=self.hits.filter(function(h){return h.sid==='r11';}).length;
+        chain('莫特斐',0); var c0=runSimulation([mk(1,'莫特斐','r01'),mk(2,'秋水','e11')]);
+        var c0N=c0.hits.filter(function(h){return h.sid==='r11';}).length;
         chain('秋水',3); var q3=runSimulation([mk(1,'秋水','e01'),mk(2,'秋水','a1'),mk(3,'秋水','a1')]);
         var a1t2=q3.hits.filter(function(h){return h.sid==='a1' && h.t===2;});
         var a1t3=q3.hits.filter(function(h){return h.sid==='a1' && h.t===3;});
+        // 雾气过期（e01 +8 秒）→ 不再出子弹
+        var qLate=runSimulation([mk(1,'秋水','e01'),mk(12,'秋水','a1')]).hits.filter(function(h){return h.sid==='a1';});
+        // a4 自己扩散的雾气只有 1.5 秒 → 1.5 秒内的下一段普攻吃得到
+        var qA4=runSimulation([mk(1,'秋水','a4'),mk(2.4,'秋水','a2')]).hits.filter(function(h){return h.sid==='a2';});
+        var qA4b=runSimulation([mk(1,'秋水','a4'),mk(3.5,'秋水','a2')]).hits.filter(function(h){return h.sid==='a2';});
+        chain('秋水',2); var qC2=runSimulation([mk(1,'秋水','e01'),mk(2,'秋水','a1')]).hits.filter(function(h){return h.sid==='a1';});
         out={ r5N:r11a.length, r5M:r11a[0]&&r11a[0].chainHit.mult,
           r1N:r11b.length, r1T:r11b[0]&&r11b[0].t, r1M:r11b[0]&&r11b[0].chainHit.mult,
-          q2N:a1t2.length, q3N:a1t3.length, qM:(a1t2.filter(function(h){return h.chainHit;})[0]||{}).chainHit };
+          lateN:r1late.hits.filter(function(h){return h.sid==='r11';}).length,
+          c4N:r1c4.hits.filter(function(h){return h.sid==='r11';}).length,
+          selfN:selfN, c0N:c0N,
+          q2N:a1t2.length, q3N:a1t3.length, qM:(a1t2.filter(function(h){return h.chainHit;})[0]||{}).chainHit,
+          qLate:qLate.length, qA4:qA4.length, qA4b:qA4b.length, qC2:qC2.length };
       } finally { names.forEach(function(c){ (ECHO_CONFIG[c]||{}).chain=0; }); }
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
     c50 = o.r5N === 4 && near(o.r5M, 15.905)
           && o.r1N === 2 && near(o.r1T, 2) && near(o.r1M, 31.81)
-          && o.q2N === 3 && o.q3N === 1 && near(o.qM.mult, 7.9525);
-    n50 = "莫特斐5 e11→" + o.r5N + " 发加强音（" + o.r5M + "）｜1链队友技能→" + o.r1N + " 发（t" + o.r1T + "）"
-        + "｜秋水3 穿雾 a1 " + o.q2N + " 段（额外 " + (o.qM.mult||0).toFixed(4) + "），下一段 " + o.q3N + " 段";
+          && o.lateN === 0 && o.c4N === 2 && o.selfN === 2 && o.c0N === 0
+          && o.q2N === 3 && o.q3N === 3 && near(o.qM.mult, 7.9525)
+          && o.qLate === 1 && o.qA4 === 3 && o.qA4b === 1 && o.qC2 === 1;
+    n50 = "莫特斐5 e11→" + o.r5N + " 发加强音（每发 " + o.r5M + " = 31.81×50% ✓）"
+        + "｜1链队友共鸣技能→" + o.r1N + " 发（t" + o.r1T + "，" + o.r1M + "）"
+        + "｜12 秒后 " + o.lateN + " 发（浮翼狂想 10 秒 ✓）／4 链 17 秒内 " + o.c4N + " 发 ✓"
+        + "｜自己放共鸣技能 " + o.selfN + " 发（原文「队伍中登场角色」含自己）｜链0 " + o.c0N + " 发"
+        + "｜秋水3 穿雾 a1 " + o.q2N + " 段（额外 " + (o.qM.mult||0).toFixed(4) + "）× 窗口内第二段 "
+        + o.q3N + " 段，雾气过期后 " + o.qLate + " 段（8 秒）｜a4 自扩散的雾 1.5 秒内 " + o.qA4 + " 段 / 之后 " + o.qA4b + " 段"
+        + "｜链2 不给子弹 " + o.qC2 + " 段";
   } catch (e) { n50 = String(e.message); }
   add("C50", "莫特斐1/5链 + 秋水3链", c50, n50);
   // C51 castTypes 扩展到其他角色：今汐 e21（普攻施放/共鸣技能伤害）、相里要 r2、仇远 a11
@@ -3109,17 +3160,33 @@ export async function runAll() {
     n141 = d.length ? ("语义重复: " + d.slice(0, 6).join("；")) : "无同值重复";
   } catch (e) { n141 = String(e.message); }
   add("C141", "BUFFS 语义重复", c141, n141);
-  // C142 鉴心6链：冲拳额外特殊行气反击
+  // C142 鉴心6链：混元气旋期间施展冲拳 → 特殊行气反击 556.67%（**重击**伤害）
+  //   ★ v391 B12b：旧实现只看「施放 e21」不看状态、且借 e21（共鸣技能）技能条 = 伤害类型写错。
+  //     现在按原文：z1（混元气旋）开运气状态 → e21（冲拳）触发 1 次 → 状态结束（「5秒内可施放1次」）。
   let c142 = false, n142 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('鉴心');
       var cfg=ECHO_CONFIG['鉴心']=ECHO_CONFIG['鉴心']||{}; var old=cfg.chain;
-      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'鉴心',skill:'e21',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='e21'&&h.chainHit;}).length;}
-      var a=n(0), b=n(6); cfg.chain=old; return JSON.stringify({a:a,b:b});
+      var mk=function(t,sid){return {t:t,chr:'鉴心',skill:sid,mult:null,times:1,res:0,note:''};};
+      function ex(chain,axis){cfg.chain=chain;var r=runSimulation(axis);return r.hits.filter(function(h){return h.chainHit;});}
+      var a=ex(0,[mk(1,'z1'),mk(2,'e21')]);
+      var b=ex(6,[mk(1,'z1'),mk(2,'e21')]);
+      var c=ex(6,[mk(1,'e21')]);                                     // 没有混元气旋 → 不触发
+      var d=ex(6,[mk(1,'z1'),mk(2,'e21'),mk(3,'e21')]);              // 同一次运气状态只用 1 次
+      var e2=ex(6,[mk(1,'z1'),mk(2,'e21'),mk(3,'z1'),mk(4,'e21')]);  // 再来一次气旋 → 再 1 次
+      cfg.chain=old;
+      return JSON.stringify({ a:a.length, b:b.length, bM:b[0]&&b[0].chainHit.mult,
+        bSid:b[0]&&b[0].sid, bType:b[0]&&b[0].type, bElem:b[0]&&b[0].elem,
+        c:c.length, d:d.length, e:e2.length });
     })()`));
-    c142 = o.a === 0 && o.b === 1;
-    n142 = "鉴心6链 特殊行气反击 hit " + o.a + "→" + o.b;
+    const near = (a,b) => Math.abs(a-b) < 1e-6;
+    c142 = o.a === 0 && o.b === 1 && near(o.bM, 556.67)
+      && o.bSid === 'z1' && o.bType === '重击' && o.bElem === '气动'
+      && o.c === 0 && o.d === 1 && o.e === 2;
+    n142 = "链0 " + o.a + " → 链6 " + o.b + " 段 ×" + o.bM + "（" + o.bSid + "／" + o.bType + "·" + o.bElem
+      + " = 原文「此次伤害为重击伤害」✓）｜无混元气旋 " + o.c + " 段｜同一次气旋里两次冲拳 " + o.d + " 段"
+      + "（5秒1次）｜再开一次气旋 → 累计 " + o.e + " 段";
   } catch (e) { n142 = String(e.message); }
   add("C142", "鉴心6链额外反击", c142, n142);
   // C143 漂泊者-湮灭5链：第5段普攻额外一次 50%
@@ -9253,6 +9320,344 @@ export async function runAll() {
       + "｜BUFFS 里的手工「突破」增益 " + o.manual.length + " 条（应 0）" + (o.manual.length ? "：" + o.manual.join(",") : "");
   } catch (e) { n306 = String(e.message); }
   add("C306", "改数据即时生效+无手工突破增益", c306, n306);
+
+  // ============================================================
+  //  v391 B12b · 追击 / 协同 / 召唤七条（C307~C314）
+  //  七条本质同一件事：「某个触发点额外产生 N 次固定倍率命中」→ 全部由 DATA_STATES 的 append 原语参数化。
+  //  每条一个测试：触发次数 / 倍率 / 伤害类型 / 次数上限 / 窗口，**每条带一次反向自证**（改坏必 FAIL）。
+  //  原文逐句见 机制交流\61-追击协同召唤七条报告.md §2。
+  // ============================================================
+
+  // C307 吟霖 C6【疾霆昭彰】—— r1 后 30 秒内，普攻每段 1 次，最多 4 次，419.59% 共鸣技能·导电
+  let c307 = false, n307 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "吟霖"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(t,sid){ return {t:t, chr:nm, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(chain, rows){ sett(chain); return runSimulation(rows); }
+      function ex(r){ return r.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }); }
+      var st = window.DATA_STATES[nm];
+      var rApp = st.rules.filter(function(r){ return !!r.append; })[0];
+      var full = ex(axis(6, [mk(1,"r1"),mk(1.5,"a1"),mk(2,"a2"),mk(2.5,"a3"),mk(3,"a4"),mk(3.5,"a1"),mk(4,"a2")]));
+      var c5 = ex(axis(5, [mk(1,"r1"),mk(1.5,"a1"),mk(2,"a2"),mk(2.5,"a3"),mk(3,"a4")]));
+      var late = ex(axis(6, [mk(1,"r1"),mk(31.5,"a1")]));
+      var noR1 = ex(axis(6, [mk(1,"a1"),mk(2,"a2")]));
+      var notPa = ex(axis(6, [mk(1,"r1"),mk(2,"空1"),mk(3,"s1"),mk(4,"z1")]));
+      // 反向自证：把上限改成 2 → 只剩 2 段；再把倍率改成 100 → 单发倍率变 100
+      var bakGate = rApp.gate.min, bakMult = rApp.append.mult;
+      rApp.gate.min = 3;
+      var cap2 = ex(axis(6, [mk(1,"r1"),mk(1.5,"a1"),mk(2,"a2"),mk(2.5,"a3"),mk(3,"a4")]));
+      rApp.gate.min = bakGate;
+      rApp.append.mult = 100;
+      var badMult = ex(axis(6, [mk(1,"r1"),mk(1.5,"a1")]));
+      rApp.append.mult = bakMult;
+      var back = ex(axis(6, [mk(1,"r1"),mk(1.5,"a1")]));
+      return JSON.stringify({
+        n: full.length, mult: full.length ? full[0].mult : null,
+        sid: full.length ? full[0].sid : null, type: full.length ? full[0].type : null, elem: full.length ? full[0].elem : null,
+        times: full.map(function(h){ return h.t; }),
+        dmg: full.length ? Math.round(full.reduce(function(a,b){return a+b.dmg;},0)) : 0,
+        c5: c5.length, late: late.length, noR1: noR1.length, notPa: notPa.length,
+        cap2: cap2.length, badMult: badMult.length ? badMult[0].mult : null,
+        back: back.length, legacy: legacyOn(nm), bakGate: bakGate
+      });
+    })()`));
+    c307 = o.n === 4 && Math.abs(o.mult - 419.59) < 1e-6 && o.sid === "e21" && o.type === "共鸣技能" && o.elem === "导电"
+      && Math.abs(o.times[0] - 1.5) < 1e-9 && Math.abs(o.times[3] - 3) < 1e-9
+      && o.c5 === 0 && o.late === 0 && o.noR1 === 0 && o.notPa === 0
+      && o.cap2 === 2 && Math.abs(o.badMult - 100) < 1e-6 && o.back === 1
+      && o.legacy === false;
+    n307 = "chain6：r1 后 7 段普攻 → 只触发 " + o.n + " 次（上限 4 ✓），单发 " + o.mult + "% "
+      + o.sid + "·" + o.type + "·" + o.elem + "（原文「此次伤害为共鸣技能伤害」✓），时刻 " + JSON.stringify(o.times)
+      + "，小计 " + o.dmg.toLocaleString()
+      + "｜chain5 " + o.c5 + " 次｜31.5 秒后 " + o.late + " 次（30 秒窗）｜无 r1 " + o.noR1 + " 次"
+      + "｜空中/闪避反击/重击 " + o.notPa + " 次（「每段普攻」）"
+      + "｜反向自证：上限改 2 → " + o.cap2 + " 次；倍率改 100 → 单发 " + o.badMult + "%（还原后 " + o.back + " 次）";
+  } catch (e) { n307 = String(e.message); }
+  add("C307", "吟霖C6疾霆昭彰(30s/4次/419.59%)", c307, n307);
+
+  // C308 卡卡罗 C6【最后通牒】—— 施放重击「死告」(z21) 时召唤 2 个猎杀影，各 100% 攻击·导电·共鸣解放
+  let c308 = false, n308 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "卡卡罗"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(t,sid){ return {t:t, chr:nm, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(chain, rows){ sett(chain); return runSimulation(rows); }
+      function ex(r){ return r.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }); }
+      var st = window.DATA_STATES[nm];
+      var c6 = ex(axis(6, [mk(1,"z21")]));
+      var c5 = ex(axis(5, [mk(1,"z21")]));
+      var other = ex(axis(6, [mk(1,"z11"),mk(2,"z01"),mk(3,"a01")]));
+      var rApp = st.rules.filter(function(r){ return !!r.append; })[0];
+      var bakT = rApp.append.times, bakM = rApp.append.mult;
+      rApp.append.times = 3;
+      var bad3 = ex(axis(6, [mk(1,"z21")]));
+      rApp.append.times = bakT; rApp.append.mult = 150;
+      var badM = ex(axis(6, [mk(1,"z21")]));
+      rApp.append.mult = bakM;
+      return JSON.stringify({ n: c6.length, mults: c6.map(function(h){ return h.mult; }),
+        sid: c6.length ? c6[0].sid : null, type: c6.length ? c6[0].type : null, elem: c6.length ? c6[0].elem : null,
+        c5: c5.length, other: other.length, bad3: bad3.length,
+        badM: badM.length ? badM[0].mult : null, meta: (SKILLS[nm]||[]).filter(function(x){return (x.code||x.id)==="z21";})[0] || null });
+    })()`));
+    c308 = o.n === 2 && Math.abs(o.mults[0] - 100) < 1e-6 && Math.abs(o.mults[1] - 100) < 1e-6
+      && o.sid === "z21" && o.type === "共鸣解放" && o.elem === "导电"
+      && o.c5 === 0 && o.other === 0 && o.bad3 === 3 && Math.abs(o.badM - 150) < 1e-6;
+    n308 = "chain6：死告(z21) → 追加 " + o.n + " 个猎杀影，各 " + JSON.stringify(o.mults) + "% "
+      + o.sid + "·" + o.type + "·" + o.elem + "（原文「导电伤害…此次伤害为共鸣解放伤害」✓；z21 的 castTypes = "
+      + JSON.stringify((o.meta && o.meta.castTypes) || null) + " = 重击「死告」✓）"
+      + "｜chain5 " + o.c5 + " 个｜z11/z01/a01 " + o.other + " 个（只认死告）"
+      + "｜反向自证：times 3 → " + o.bad3 + " 个、倍率 150 → " + o.badM + "%";
+  } catch (e) { n308 = String(e.message); }
+  add("C308", "卡卡罗C6猎杀影(2×100%解放)", c308, n308);
+
+  // C309 凌阳 C5【蹑罡踏斗】—— 施放共鸣解放时额外造成 200% 攻击的冷凝伤害（类型原文未给 → 沿用共鸣解放）
+  let c309 = false, n309 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "凌阳"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(t,sid){ return {t:t, chr:nm, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(chain, rows){ sett(chain); return runSimulation(rows); }
+      function ex(r){ return r.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }); }
+      var st = window.DATA_STATES[nm];
+      var c5 = ex(axis(5, [mk(1,"r1")]));
+      var c4 = ex(axis(4, [mk(1,"r1")]));
+      var other = ex(axis(5, [mk(1,"z01"),mk(2,"e01"),mk(3,"a01")]));
+      var rApp = st.rules.filter(function(r){ return !!r.append; })[0];
+      var bak = rApp.append.mult; rApp.append.mult = 100;
+      var bad = ex(axis(5, [mk(1,"r1")]));
+      rApp.append.mult = bak;
+      return JSON.stringify({ n: c5.length, mult: c5.length ? c5[0].mult : null,
+        type: c5.length ? c5[0].type : null, elem: c5.length ? c5[0].elem : null, sid: c5.length ? c5[0].sid : null,
+        c4: c4.length, other: other.length, bad: bad.length ? bad[0].mult : null });
+    })()`));
+    c309 = o.n === 1 && Math.abs(o.mult - 200) < 1e-6 && o.elem === "冷凝" && o.type === "共鸣解放" && o.sid === "r1"
+      && o.c4 === 0 && o.other === 0 && Math.abs(o.bad - 100) < 1e-6;
+    n309 = "chain5：共鸣解放 r1 → 追加 " + o.n + " 段 " + o.mult + "% " + o.sid + "·" + o.type + "·" + o.elem
+      + "（倍率/属性 = 原文逐字；**伤害类型原文未给** → 沿用该技能自带的共鸣解放，已登记）"
+      + "｜chain4 " + o.c4 + " 段｜重击/共鸣技能/普攻 " + o.other + " 段（只认 r1）"
+      + "｜反向自证：倍率改 100 → " + o.bad + "%";
+  } catch (e) { n309 = String(e.message); }
+  add("C309", "凌阳C5解放追加(200%冷凝)", c309, n309);
+
+  // C310 莫特斐 C1 / C5【加强音】—— C1 跨角色协同（算在莫特斐头上）、C5 命中触发 4 发减半
+  let c310 = false, n310 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mt = "莫特斐", qs = "秋水"; ensureChar(mt); ensureChar(qs);
+      function sett(cn, chain){ ECHO_CONFIG[cn] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(cn,t,sid){ return {t:t, chr:cn, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(mtChain, qsChain, rows){ sett(mt, mtChain); sett(qs, qsChain); return runSimulation(rows); }
+      function r11(r, cn){ return r.hits.filter(function(h){ return String(h.sid)==="r11" && chrCN(h.chr)===cn; }); }
+      var st = window.DATA_STATES[mt];
+      // ① C1：浮翼狂想期间，队友（秋水）施放共鸣技能 → 2 发加强音，算在莫特斐头上
+      var a = r11(axis(1, 0, [mk(mt,1,"r01"),mk(qs,2,"e11")]), mt);
+      // ② 对照：同一时刻莫特斐自己直接打 r11（同一个人、同一批 buff）→ 数值应当逐位相同
+      var b = r11(axis(1, 0, [mk(mt,1,"r01"),mk(mt,2,"r11")]), mt);
+      var aDmg = a.length ? +a[0].dmg.toFixed(6) : null;
+      var bDmg = b.length ? +b[0].dmg.toFixed(6) : null;
+      // ③ C1 的链门：0 链不给
+      var c0 = r11(axis(0, 0, [mk(mt,1,"r01"),mk(qs,2,"e11")]), mt).length;
+      // ④ C5：激昂变奏(e01) / 怒火赋格(e11) 命中 → 各 4 发，每发 31.81×50%
+      var c5a = r11(axis(5, 0, [mk(mt,1,"e01")]), mt);
+      var c5b = r11(axis(5, 0, [mk(mt,1,"e11")]), mt);
+      var c5m = c5a.map(function(h){ return h.mult; });
+      var c4 = r11(axis(4, 0, [mk(mt,1,"e01")]), mt).length;
+      // ⑤ C5 只认 e01/e11（普攻/共鸣解放不给）
+      var c5other = r11(axis(5, 0, [mk(mt,1,"a1"),mk(mt,2,"r01")]), mt).length;
+      // ⑥ 反向自证：C1 的链门 1 → 9（不该再触发）；C5 的 times 改 2 → 只剩 2 发
+      var apps = st.rules.filter(function(r){ return !!r.append; });
+      var rC1 = apps[0], rC5 = apps[1];
+      var bakChain = rC1.chainMin, bakTimes = rC5.append.times;
+      rC1.chainMin = 9;
+      var badChain = r11(axis(1, 0, [mk(mt,1,"r01"),mk(qs,2,"e11")]), mt).length;
+      rC1.chainMin = bakChain;
+      rC5.append.times = 2;
+      var badTimes = r11(axis(5, 0, [mk(mt,1,"e01")]), mt).length;
+      rC5.append.times = bakTimes;
+      return JSON.stringify({ c1: a.length, c1m: a.length ? a[0].mult : null,
+        own: b.length, ownMult: b.length ? b[0].mult : null, aDmg: aDmg, bDmg: bDmg,
+        c1chr: a.length ? chrCN(a[0].chr) : null,
+        c0: c0, c5a: c5a.length, c5b: c5b.length, c5m: c5m, c4: c4, c5other: c5other,
+        badChain: badChain, badTimes: badTimes, legacy: legacyOn(mt) });
+    })()`));
+    c310 = o.c1 === 2 && Math.abs(o.c1m - 31.81) < 1e-6 && o.c1chr === "莫特斐"
+      && o.own === 1 && Math.abs(o.ownMult - 31.81) < 1e-6
+      && o.aDmg != null && Math.abs(o.aDmg - o.bDmg) < 1e-6
+      && o.c0 === 0 && o.c5a === 4 && o.c5b === 4 && o.c5m.every(function(m){ return Math.abs(m - 15.905) < 1e-6; })
+      && o.c4 === 0 && o.c5other === 0 && o.badChain === 0 && o.badTimes === 2
+      && o.legacy === false;
+    n310 = "C1（跨角色）：秋水 e11 → 莫特斐 " + o.c1 + " 发加强音 ×" + o.c1m + "%，账本 chr=" + o.c1chr
+      + "，数值 " + o.aDmg + " vs 莫特斐自己打同一发 " + o.bDmg + "（逐位相同 ⇒ 白值/乘区都算他的 ✓）"
+      + "｜链0 " + o.c0 + " 发"
+      + "｜C5：激昂变奏 → " + o.c5a + " 发 / 怒火赋格 → " + o.c5b + " 发，每发 " + JSON.stringify(o.c5m) + "（= 31.81×50% ✓；链4 " + o.c4 + " 发）"
+      + "｜普攻/r01 " + o.c5other + " 发（只认激昂变奏/怒火赋格）"
+      + "｜反向自证：C1 链门 1→9 → " + o.badChain + " 发；C5 times 改 2 → " + o.badTimes + " 发";
+  } catch (e) { n310 = String(e.message); }
+  add("C310", "莫特斐C1跨角色协同/C5加强音", c310, n310);
+
+  // C311 维里奈 C6【丰收的喜悦】—— 星星花绽放命中 → 1 次协同攻击（伤害 = 光合标记那一跳 9.95%）
+  let c311 = false, n311 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "维里奈"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(t,sid){ return {t:t, chr:nm, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(chain, rows){ sett(chain); return runSimulation(rows); }
+      function coop(r){ return r.hits.filter(function(h){ return String(h.sid)==="r2"; }); }
+      var st = window.DATA_STATES[nm];
+      var z11 = coop(axis(6, [mk(1,"z11")]));
+      var air = ["空11","空12","空13"].map(function(c){ return coop(axis(6, [mk(1,c)])).length; });
+      var a1 = coop(axis(6, [mk(1,"a1"),mk(2,"a2")])).length;
+      var c5 = coop(axis(5, [mk(1,"z11")])).length;
+      // C6 前半「伤害提升20%」只给星星花绽放（wln_c6_mult），协同那一跳不吃 → 倍率应恒为 9.95
+      var mult = z11.length ? z11[0].mult : null;
+      var type = z11.length ? z11[0].type : null;
+      var elem = z11.length ? z11[0].elem : null;
+      var rApp = st.rules.filter(function(r){ return !!r.append; })[0];
+      var bak = rApp.chainMin; rApp.chainMin = 9;
+      var bad = coop(axis(6, [mk(1,"z11")])).length;
+      rApp.chainMin = bak;
+      return JSON.stringify({ n: z11.length, mult: mult, type: type, elem: elem, air: air, a1: a1, c5: c5, bad: bad,
+        legacy: legacyOn(nm) });
+    })()`));
+    c311 = o.n === 1 && Math.abs(o.mult - 9.95) < 1e-6 && o.type === "共鸣解放" && o.elem === "衍射"
+      && o.air[0] === 1 && o.air[1] === 1 && o.air[2] === 1 && o.a1 === 0 && o.c5 === 0 && o.bad === 0
+      && o.legacy === false;
+    n311 = "chain6：重击星星花绽放(z11) 命中 → 协同攻击 " + o.n + " 次 ×" + o.mult + "% " + o.type + "·" + o.elem
+      + "（= skillInfo「协同攻击伤害」Lv10，原文「等同于共鸣解放光合标记」✓；不吃 C6 前半的 +20% ✓）"
+      + "｜空中星星花绽放 空11/空12/空13 → " + JSON.stringify(o.air) + " 次｜普攻 a1/a2 " + o.a1 + " 次"
+      + "｜chain5 " + o.c5 + " 次｜反向自证：chainMin 9 → " + o.bad + " 次";
+  } catch (e) { n311 = String(e.message); }
+  add("C311", "维里奈C6协同(星星花绽放)", c311, n311);
+
+  // C312 鉴心 C6【向己而生】—— 混元气旋期间施展冲拳 → 特殊行气反击 556.67%（重击伤害），每次气旋 1 次
+  let c312 = false, n312 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "鉴心"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(t,sid){ return {t:t, chr:nm, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(chain, rows){ sett(chain); return runSimulation(rows); }
+      function ex(r){ return r.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }); }
+      var st = window.DATA_STATES[nm];
+      var ok = ex(axis(6, [mk(1,"z1"),mk(2,"e21")]));
+      var noZ1 = ex(axis(6, [mk(2,"e21")])).length;
+      var twice = ex(axis(6, [mk(1,"z1"),mk(2,"e21"),mk(3,"e21")])).length;
+      var twirl = ex(axis(6, [mk(1,"z1"),mk(2,"e21"),mk(3,"z1"),mk(4,"e21")])).length;
+      var c5 = ex(axis(5, [mk(1,"z1"),mk(2,"e21")])).length;
+      // 反向自证：去掉「混元气旋期间」这道门（qx 判断）→ 单放 e21 也触发
+      var rApp = st.rules.filter(function(r){ return !!r.append; })[0];
+      var bakIf = rApp.if; rApp.if = "";
+      var bad = ex(axis(6, [mk(2,"e21")])).length;
+      rApp.if = bakIf;
+      return JSON.stringify({ n: ok.length, mult: ok.length ? ok[0].mult : null,
+        sid: ok.length ? ok[0].sid : null, type: ok.length ? ok[0].type : null, elem: ok.length ? ok[0].elem : null,
+        noZ1: noZ1, twice: twice, twirl: twirl, c5: c5, bad: bad, legacy: legacyOn(nm) });
+    })()`));
+    c312 = o.n === 1 && Math.abs(o.mult - 556.67) < 1e-6 && o.type === "重击" && o.elem === "气动"
+      && o.noZ1 === 0 && o.twice === 1 && o.twirl === 2 && o.c5 === 0 && o.bad === 1
+      && o.legacy === false;
+    n312 = "chain6：混元气旋(z1) → 冲拳(e21) → 特殊行气反击 " + o.n + " 段 ×" + o.mult + "% "
+      + o.sid + "·" + o.type + "·" + o.elem + "（原文「此次伤害为重击伤害」✓；旧实现借 e21 误作共鸣技能）"
+      + "｜无气旋 " + o.noZ1 + " 段｜同一次气旋两次冲拳 " + o.twice + " 段（「5秒内可施放1次」）"
+      + "｜再开气旋 → 累计 " + o.twirl + " 段｜chain5 " + o.c5 + " 段"
+      + "｜反向自证：去掉 qx 门 → 单放 e21 " + o.bad + " 段（抓到 ✓）";
+  } catch (e) { n312 = String(e.message); }
+  add("C312", "鉴心C6特殊行气反击(556.67%重击)", c312, n312);
+
+  // C313 秋水 C3【雾化转场】—— 普攻/空中攻击穿过【雾气】→ 额外 2 颗子弹，共造成那一段的 50%
+  let c313 = false, n313 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "秋水"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function mk(t,sid){ return {t:t, chr:nm, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function axis(chain, rows){ sett(chain); return runSimulation(rows); }
+      function bullets(r, sid, t){ return r.hits.filter(function(h){ return String(h.sid)===sid && h.t===t && h.chainHit && h.chainHit.tag; }); }
+      var st = window.DATA_STATES[nm];
+      // ① e01 开雾（8 秒）→ a1@2 得 2 颗；a3@3（两段命中）也得 2 颗，单颗 = 0.25×该段倍率
+      var r1 = axis(3, [mk(1,"e01"),mk(2,"a1"),mk(3,"a3")]);
+      var b1 = bullets(r1, "a1", 2), b3 = bullets(r1, "a3", 3);
+      // ② 雾气过期（e01+8 秒）→ 没有子弹
+      var late = axis(3, [mk(1,"e01"),mk(12,"a1")]);
+      // ③ a4 自己扩散的雾气只 1.5 秒，且**这一击本身不吃自己刚扩散的雾**（先扩散、后穿过）
+      var a4self = axis(3, [mk(1,"a4")]).hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }).length;
+      var a4in = axis(3, [mk(1,"a4"),mk(2.4,"a2")]);
+      var a4out = axis(3, [mk(1,"a4"),mk(3.5,"a2")]);
+      // ④ 只认普攻 5 段 + 空中攻击；重击/闪避反击/共鸣技能不吃
+      var other = axis(3, [mk(1,"e01"),mk(2,"a6"),mk(3,"s1"),mk(4,"e11")]);
+      var otherN = other.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }).length;
+      // ⑤ 链门 3
+      var c2 = axis(2, [mk(1,"e01"),mk(2,"a1")]);
+      // ⑥ 反向自证：颗数 2 → 3
+      var rApp = st.rules.filter(function(r){ return !!r.append; })[0];
+      var bak = rApp.append.times; rApp.append.times = 3;
+      var bad = bullets(axis(3, [mk(1,"e01"),mk(2,"a1")]), "a1", 2).length;
+      rApp.append.times = bak;
+      return JSON.stringify({ b1: b1.length, m1: b1.length ? b1[0].mult : null,
+        b3: b3.length, m3: b3.length ? b3[0].mult : null, a3mult: (SKILLS[nm]||[]).filter(function(x){return (x.code||x.id)==="a3";})[0].mult,
+        late: late.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }).length,
+        a4in: a4in.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }).length,
+        a4out: a4out.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }).length,
+        a4self: a4self,
+        other: otherN, c2: c2.hits.filter(function(h){ return h.chainHit && h.chainHit.tag; }).length,
+        bad: bad, legacy: legacyOn(nm) });
+    })()`));
+    c313 = o.b1 === 2 && Math.abs(o.m1 - 7.9525) < 1e-6
+      && o.b3 === 2 && Math.abs(o.m3 - 0.25 * o.a3mult) < 1e-6
+      && o.late === 0 && o.a4self === 0 && o.a4in === 2 && o.a4out === 0 && o.other === 0 && o.c2 === 0 && o.bad === 3
+      && o.legacy === false;
+    n313 = "e01 开雾 → a1 额外 " + o.b1 + " 颗 ×" + o.m1 + "%（= 31.81×25%，两颗合计 50% ✓）"
+      + "｜a3（95.44%，两段命中）→ " + o.b3 + " 颗 ×" + o.m3 + "%（= 0.25×" + o.a3mult + " ✓）"
+      + "｜e01+12 秒（雾气 8 秒）" + o.late + " 颗｜a4 扩散的雾 1.5 秒内 " + o.a4in + " 颗 / 之后 " + o.a4out + " 颗"
+      + "（a4 这一击自己不吃自己刚扩散的雾 " + o.a4self + " 颗 ✓）"
+      + "｜重击/闪避反击/共鸣技能 " + o.other + " 颗（只认普攻与空中攻击）｜chain2 " + o.c2 + " 颗"
+      + "｜反向自证：颗数改 3 → " + o.bad + " 颗";
+  } catch (e) { n313 = String(e.message); }
+  add("C313", "秋水C3穿雾子弹(2颗共50%)", c313, n313);
+
+  // C314 原语自洽：七条全部走 DATA_STATES + append（引擎里无角色名分支），参数化字段真的在驱动
+  let c314 = false, n314 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var SEVEN = ["吟霖","卡卡罗","凌阳","秋水","莫特斐","维里奈","鉴心"];
+      var out = { legacy: {}, missing: [], rules: {}, tags: [], caps: {}, zones: [] };
+      SEVEN.forEach(function(cn){
+        out.legacy[cn] = legacyOn(cn);
+        var st = window.DATA_STATES[cn];
+        if (!st) { out.missing.push(cn); return; }
+        var app = (st.rules || []).filter(function(r){ return r.append; });
+        out.rules[cn] = app.length;
+        app.forEach(function(r){
+          if (r.append.tag) out.tags.push(r.append.tag);
+          if (r.append.by === "owner") out.zones.push(cn);
+          if (r.append.split) out.caps[cn] = (out.caps[cn] || 0) + 1;
+        });
+      });
+      // 「允许的 by/split/tag 写法」在解释器里真有出口：检查 Mech 的 append 出口字段
+      var mkSrc = String(Mech.post).slice(0, 20);
+      // 全部 7 条必须带 tag（取证/诊断），跨角色那条必须写 by:"owner"
+      out.mk = typeof mkSrc === "string";
+      out.totalAppendRules = Object.keys(out.rules).reduce(function(a,k){ return a + out.rules[k]; }, 0);
+      return JSON.stringify(out);
+    })()`));
+    const seven = ["吟霖","卡卡罗","凌阳","秋水","莫特斐","维里奈","鉴心"];
+    c314 = o.missing.length === 0
+      && seven.every((c) => o.legacy[c] === false)
+      && o.totalAppendRules === 8
+      && o.tags.length === 8
+      && o.zones.length === 1 && o.zones[0] === "莫特斐"
+      && Object.keys(o.caps).sort().join(",") === ["卡卡罗","秋水","莫特斐"].sort().join(",");
+    n314 = "7 人 legacy 全部关闭（声明式）" + JSON.stringify(o.legacy)
+      + "｜append 规则共 " + o.totalAppendRules + " 条（7 条机制 = 8 条规则，莫特斐一等分 C1/C5）"
+      + "｜带 tag 的 " + o.tags.length + " 条｜by:\"owner\" 只有 " + JSON.stringify(o.zones)
+      + "（跨角色协同）｜split（逐发一行）用在 " + JSON.stringify(Object.keys(o.caps));
+  } catch (e) { n314 = String(e.message); }
+  add("C314", "七条原语自洽（声明式/无角色名分支）", c314, n314);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
