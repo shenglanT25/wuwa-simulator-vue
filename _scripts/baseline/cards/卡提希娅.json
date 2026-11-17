@@ -5,14 +5,14 @@
  "canonKey": "卡提希娅",
  "elem": "气动",
  "role": "主C（生命倍",
- "generatedAt": "2026-11-17T15:14:41.328Z",
+ "generatedAt": "2026-11-17T23:38:04.790Z",
  "engine": {
-  "git": "035c1f7",
+  "git": "d63fd0f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "18242894fe5e2340b818b2fa25c01dae14b3e5d08dedeaa777b9bf58d88ed163",
+  "htmlSha": "d88f6aca67c9411b8ef4b0cff3cd95ed8c3dcff251f008054632b939ad55e296",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2393655
+   "plan_zanfei": 2392877
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"

@@ -196,8 +196,14 @@ const BASELINE = {
   //     起点从「施放当行 t=4.8」推到「首跳 t=7.8」（t=5.2/6.2/7.2 三行折枝 a11、6.4 今汐变1、7.0 今汐 e11
   //     共 5 行不再吃这 15% 攻击）→ 逐行 −236.200 / −271.630 / −1,911.773 / −2,056.705 / −293.361
   //     相加 = −4,769.670 逐位吻合（探针 .jxai\tmp\b12d\probe_heal.mjs）。
+  // v394（2026-11-18）：异常效应倍率换成用户给的**权威公式**（3674 × f(n) …）后重定基线。
+  //   旧值 → 新值：plan_jin 1,091,342（**一位没动**）｜plan_zanfei 2,393,655 → **2,392,877**（−778）
+  //   唯一动因：光噪效应 f(1) 从旧近似 1133.4（= 3674×0.30849）变成公式 3674×0.30 = 1102.2，
+  //     比值 0.972473；赞菲光的 22 条效应伤害全是「光噪附加即结算」（赞妮焰光转化，层数都是 1），
+  //     Σ效应伤害 28,249.41 → 27,471.98（−777.43）⇒ KPI −778（四舍五入）。
+  //   今折守队里没有任何异常效应（effTotal = 0），所以一位不动；探针 .jxai\tmp\probe65.mjs。
   plan_jin: 1091342,
-  plan_zanfei: 2393655,
+  plan_zanfei: 2392877,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -5397,7 +5403,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ensureChar('心');
       var out = {};
-      out.consts = [ELEC_BURST_BASE_CAP, ELEC_BURST_UP_EXTRA, ELEC_BURST_PER_STACK];
+      out.consts = [ELEC_BURST_BASE_CAP, ELEC_BURST_UP_EXTRA, ELEC_BURST_GAIN_PER_STACK];
       out.cap = [burstCapOf('电磁效应', false), burstCapOf('电磁效应', true), burstCapOf('光噪效应', false)];
       // ① 满层（10）+ 附加 5 → 5 层爆发；再附加 5 → 封顶 10
       var s1 = { '电磁效应': { stacks: 10, until: 999 } };
@@ -5440,17 +5446,19 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const r4 = o.t4.dmg / o.t0.dmg, r10 = o.t10.dmg / o.t0.dmg;
-    c221 = o.consts[0] === 10 && o.consts[1] === 3 && o.consts[2] === 0.81
+    // v394：提升值改由权威公式给出 —— 电磁 f(n,m) = (0.1587n + 0.0367)(1 + 0.1m)，即每层爆发 +10%
+    const GAIN = 0.1;
+    c221 = o.consts[0] === 10 && o.consts[1] === 3 && o.consts[2] === GAIN
       && o.cap[0] === 10 && o.cap[1] === 13 && o.cap[2] === 0
       && o.overflow.add1 === 5 && o.overflow.bst1 === 5 && o.overflow.add2 === 5 && o.overflow.bst2 === 10
       && o.overflow.eff === 10
       && o.qx.effCap === 13 && o.qx.bst === 13
-      && o.t0.mult === 1 && o.t4.mult === (1 + 0.81 * 4) && o.t10.mult === (1 + 0.81 * 10)
+      && o.t0.mult === 1 && o.t4.mult === (1 + GAIN * 4) && o.t10.mult === (1 + GAIN * 10)
       && o.t0.left === 0 && o.t4.left === 0 && o.t10.left === 0
       && Math.abs(r4 - o.t4.mult) < 1e-9 && Math.abs(r10 - o.t10.mult) < 1e-9
       && o.xin.txy === 5 && o.xin.gain === 5 && o.xin.eaten === 5
       && o.xinKeep === 3;
-    n221 = "上限 " + o.cap[0] + "（千咲 " + o.cap[1] + "）｜每层提升常量 " + o.consts[2] + "（★原文未给·占位）"
+    n221 = "上限 " + o.cap[0] + "（千咲 " + o.cap[1] + "）｜每层提升 " + (o.consts[2] * 100) + "%（公式 (1+0.1m)，v394 结案）"
       + "｜满层+5 → 爆发 " + o.overflow.bst1 + "、再+5 → " + o.overflow.bst2 + "（主效应仍 " + o.overflow.eff + " 层）"
       + "｜千咲在队 效应上限 " + o.qx.effCap + " → 爆发 " + o.qx.bst
       + "｜下一次触发 4 层 ×" + r4.toFixed(3) + "／10 层 ×" + r10.toFixed(3) + "（触发后剩 " + o.t4.left + "）"
@@ -9946,7 +9954,7 @@ export async function runAll() {
       ];
       var out = {};
       out.defOn = FEATURES.xiangjianBody;
-      out.ratio = XIANGJIAN_BODY.ratio;
+      out.f10 = XIANGJIAN_BODY.f10;
       var rOff = runSimulation(rows);
       out.offN = (rOff.effDetail||[]).filter(function(d){ return d.applyDmg; }).length;
       out.offEff = rOff.effTotal || 0;
@@ -9968,13 +9976,13 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a, b) => Math.abs(a - b) < 1e-6;
-    c321 = o.defOn === false && o.ratio === 1.0
+    c321 = o.defOn === false && o.f10 === 2.0377
       && o.offN === 0 && o.offEff === 0 && o.backN === 0
       && o.onN === 6 && o.onStacks.join(",") === "1,2,3,4,5,6"
       && o.onSum > 0 && near(o.onEff, o.onSum)
       && o.byName.every(x => x === '霜渐效应')
       && near(o.onKpi, o.offKpi) && near(o.backKpi, o.offKpi) && near(o.backEff, 0);
-    n321 = "开关默认 " + o.defOn + "（XIANGJIAN_BODY.ratio = " + o.ratio + "，标「原文未给」）"
+    n321 = "开关默认 " + o.defOn + "（XIANGJIAN_BODY.f10 = " + o.f10 + " = 截图 10 层 203.77%，待裁定口径）"
       + "｜关：霜渐附加 6 次 → 本体伤害条目 " + o.offN + " 条、效应伤害 " + o.offEff
       + "｜开：条目 " + o.onN + " 条（3 次附加 → 每次一条），层数 " + o.onStacks.join("→")
       + "，合计 " + o.onSum.toFixed(4) + "（= effTotal " + o.onEff.toFixed(4) + " ✓）"
@@ -10004,29 +10012,34 @@ export async function runAll() {
       out.stateAfter = (r.targetState['霜渐效应'] || {}).stacks || 0;
       // 每层 +0.81（= effectLayerMult，与光噪/电磁同斜率）：dmg(n)/dmg(1) 必须逐位等于 1+(n-1)*0.81
       out.ratios = dd.map(function(d){ return +(d.dmg / dd[0].dmg).toFixed(9); });
-      var bakRatio = XIANGJIAN_BODY.ratio;
-      XIANGJIAN_BODY.ratio = 2;                     // 反向自证：倍率常量 ×2 → 每条伤害必须 ×2
+      var bakRatio = XIANGJIAN_BODY.f10;
+      XIANGJIAN_BODY.f10 = 2 * 2.0377;              // 反向自证：归一化常量（10 层倍率）×2 → 非零条目必须 ×2
       var r2 = runSimulation(rows);
       var d2 = (r2.effDetail||[]).filter(function(d){ return d.applyDmg; });
       out.dmg2 = d2.map(function(d){ return +d.dmg.toFixed(9); });
-      XIANGJIAN_BODY.ratio = bakRatio;
+      XIANGJIAN_BODY.f10 = bakRatio;
       var r3 = runSimulation(rows);
       out.dmgBack = (r3.effDetail||[]).filter(function(d){ return d.applyDmg; }).map(function(d){ return +d.dmg.toFixed(9); });
       FEATURES.xiangjianBody = bak;
       return JSON.stringify(out);
     })()`));
     const near = (a, b) => Math.abs(a - b) < 1e-6;
-    const expectRatio = (n) => 1 + (n - 1) * 0.81;
-    const ratioOk = o.stacks.every((n, i) => near(o.ratios[i], expectRatio(n)));
+    // v394：层数倍率改由权威公式给 —— f(n) = f_10 × (0.01795n² − 0.0795n)，f_10 = 2.0377（截图 10 层）
+    const F10 = 2.0377;
+    const fOf = (n) => { const v = F10 * (0.01795 * n * n - 0.0795 * n); return v > 0 ? v : 0; };
+    const zeroOk = o.stacks.every((n, i) => (fOf(n) === 0) === (o.dmg[i] === 0));   // n≤4 公式为负 → 必须恰为 0
+    const i10 = o.stacks.indexOf(10), base10 = o.dmg[i10];
+    const ratioOk = o.stacks.every((n, i) => fOf(n) === 0 ? o.dmg[i] === 0 : near(o.dmg[i] / base10, fOf(n) / F10));
     const dblOk = o.dmg.every((d, i) => near(o.dmg2[i], d * 2));
     const backOk = o.dmg.every((d, i) => near(o.dmgBack[i], d));
     c322 = o.stacks.join(",") === "1,2,3,4,5,6,7,8,9,10,1,2,1"
-      && ratioOk && o.stateAfter === 1 && dblOk && backOk;
+      && zeroOk && ratioOk && o.stateAfter === 1 && dblOk && backOk;
     n322 = "3 次见心（各附加 4 次）+ 1 次普攻第3段 → 层数 " + o.stacks.join("→")
       + "（满 10 层后冰冻清零，下一次附加从 1 重来 ✓，末态 " + o.stateAfter + "）"
-      + "｜单层伤害 " + o.dmg[0].toFixed(6) + "，层数倍率逐条 = 1+(n-1)×0.81 → "
-      + o.ratios.slice(0, 5).map((r, i) => (i + 1) + "层×" + r).join(" / ") + " …（全 11 条对上 " + ratioOk + "）"
-      + "｜反向自证：XIANGJIAN_BODY.ratio 改 2 → 每条 ×2 " + dblOk + "，还原后逐位复原 " + backOk;
+      + "｜逐条伤害 " + o.dmg.map((d, i) => o.stacks[i] + "层=" + d.toFixed(4)).join(" / ")
+      + "（n≤4 公式为负 → 夹 0 " + zeroOk + "；其余逐条 = f(n)/f(10) " + ratioOk + "）"
+      + "｜10 层那条（归一化点）" + base10.toFixed(6)
+      + "｜反向自证：XIANGJIAN_BODY.f10 改 2 倍 → 非零条目逐条 ×2 " + dblOk + "，还原后逐位复原 " + backOk;
   } catch (e) { n322 = String(e.message); }
   add("C322", "霜渐本体·层数缩放与满层清零", c322, n322);
 
@@ -10039,13 +10052,17 @@ export async function runAll() {
       var bakChain = cfg.chain, bakMode = cfg.mode;
       var rows = [
         {t:1, chr:'洛瑟菈', skill:'延1', mult:null, times:1, res:0, note:''},
-        {t:2, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''}
+        {t:2, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:3, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''}
       ];
-      var rowsNoLs = [ {t:2, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''} ];
+      // ★ v394：n≤4 层时霜渐公式为负 → 夹 0，所以轴必须叠到 ≥5 层才有伤害可比（两次见心 = 8 层）
+      var rowsNoLs = [ {t:2, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
+                       {t:3, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''} ];
       var out = {};
       var bakOn = FEATURES.xiangjianBody;
       FEATURES.xiangjianBody = true;
-      function dmgOf(r){ var d=(r.effDetail||[]).filter(function(x){ return x.applyDmg; })[0]; return d ? +d.dmg.toFixed(9) : 0; }
+      function dmgOf(r){ var ds=(r.effDetail||[]).filter(function(x){ return x.applyDmg; });
+        return +ds.reduce(function(s,d){ return s + d.dmg; }, 0).toFixed(9); }
       cfg.chain = 0; cfg.mode = '霜渐';
       var r0 = runSimulation(rowsNoLs); out.base = dmgOf(r0); out.kpiBase = Math.round(r0.cum);
       cfg.chain = 0;
@@ -10131,6 +10148,259 @@ export async function runAll() {
       + "｜卜灵延1 跳数 " + o.bl[0] + "、治疗量 " + o.bl[1] + "（原文按攻击%，引擎 heal 不含攻击结算 → 登记）";
   } catch (e) { n324 = String(e.message); }
   add("C324", "四条持续治疗补跳数", c324, n324);
+
+  // ============================================================
+  //  v394（65 号）—— 异常效应倍率的**权威公式**落地：一张表 + 一个求值函数
+  //    最终异常伤害 = 3674 × f(n) × 防御修正 × 抗性修正 × (1+异常伤害提升) × (1−目标减伤)
+  //    用户 2026-11-18 给的六条：
+  //      聚爆（热熔）  f = 0.1254n² − 0.5554n
+  //      霜渐（冷凝）  f = f_10 × (0.01795n² − 0.0795n)，f_10 = 2.0377（截图 10 层 203.77%）
+  //      光噪（衍射）  f = 0.2439n + 0.0561
+  //      风蚀（气动）  n=1 → 0.45；n≥2 → 1.125n − 1.125
+  //      电磁（导电）  f = (0.1587n + 0.0367)(1 + 0.1m)
+  //      虚湮（湮灭）  无直接伤害，减防 0.02n
+  //    C325~C330 逐条钉数值，C331 钉「唯一入口」与「未登记效应 = 0」。
+  // ============================================================
+
+  // C325 光噪效应公式：0.2439n + 0.0561（n=1 → 0.30、n=5 → 1.2756、n=10 → 2.4951）
+  let c325 = false, n325 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      out.f = [1,2,5,9,10].map(function(n){ return +effectF('光噪效应', n).toFixed(10); });
+      // 绝对伤害：3674 × f(n) × 防御 × 抗性 × (1+异常伤害提升) × (1−减伤)，与 effectHitDamage 逐位对齐
+      var lv = 90, enemyLv = targetLevel(), red = targetDmgRed(), res = targetResistOf('衍射');
+      var defF = (lv + 100) / (lv + enemyLv + 199), resF = Math.max(0.1, 1 - res);
+      out.want10 = 3674 * (0.2439 * 10 + 0.0561) * defF * resF * (1 - red);
+      out.got10 = effectHitDamage('光噪效应', 10, lv, null, null, 0, 0);
+      out.got10b = effectHitDamage('光噪效应', 10, lv, null, null, 0.5, 0);   // +50% 异常伤害提升
+      out.ratioBoost = out.got10b / out.got10;
+      out.ratio55 = effectHitDamage('光噪效应', 5, lv, null, null, 0, 0) / effectHitDamage('光噪效应', 1, lv, null, null, 0, 0);
+      // 反向自证：把 EFFECT_F_MULT 的光噪函数换成旧近似（0.3085×(1+0.81(n-1))）→ 必须变
+      var bak = EFFECT_F_MULT['光噪效应'].f;
+      EFFECT_F_MULT['光噪效应'].f = function(n){ return 0.30849 * (1 + 0.81 * (n - 1)); };
+      out.oldApprox = +effectHitDamage('光噪效应', 10, lv, null, null, 0, 0).toFixed(6);
+      EFFECT_F_MULT['光噪效应'].f = bak;
+      out.back = +effectHitDamage('光噪效应', 10, lv, null, null, 0, 0).toFixed(6);
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    c325 = near(o.f[0], 0.30, 1e-9) && near(o.f[1], 0.5439, 1e-9) && near(o.f[2], 1.2756, 1e-9)
+      && near(o.f[3], 2.2512, 1e-9) && near(o.f[4], 2.4951, 1e-9)
+      && near(o.got10, o.want10, 1e-6) && near(o.ratioBoost, 1.5, 1e-9)
+      && near(o.ratio55, 1.2756 / 0.30, 1e-9)
+      && !near(o.oldApprox, o.back, 1e-3) && o.back > 0;
+    n325 = "f(n) = 0.2439n + 0.0561 → n=1 " + o.f[0] + " / 2 " + o.f[1] + " / 5 " + o.f[2]
+      + " / 9 " + o.f[3] + " / 10 " + o.f[4] + "（公式值 0.30 / 0.5439 / 1.2756 / 2.2512 / 2.4951 ✓）"
+      + "｜n=10 绝对伤害 = 3674×2.4951×防御×抗性×减伤 = " + o.want10.toFixed(6) + "，引擎 " + o.got10.toFixed(6)
+      + "｜(1+异常伤害提升) 50% → ×" + o.ratioBoost.toFixed(6)
+      + "｜n=5 / n=1 = " + o.ratio55.toFixed(6) + "（= 1.2756/0.30 ✓）"
+      + "｜反向自证：把表里的函数换回旧近似（×0.3085×(1+0.81(n-1))）→ " + o.oldApprox.toFixed(2)
+      + "（≠ " + o.back.toFixed(2) + "），还原后逐位复原";
+  } catch (e) { n325 = String(e.message); }
+  add("C325", "光噪效应公式 0.2439n+0.0561", c325, n325);
+
+  // C326 风蚀效应公式：n=1 → 0.45；n≥2 → 1.125n − 1.125（n=3 → 2.25、n=6 → 5.625、n=9 → 9.0）
+  let c326 = false, n326 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      out.f = [1,2,3,6,9].map(function(n){ return +effectF('风蚀效应', n).toFixed(10); });
+      // 与数值上限无关：3 层（基础上限）/ 6 层（千咲在队 +3）/ 9 层都要能算
+      out.cap = [effectMaxStacks('风蚀效应', false, null), effectMaxStacks('风蚀效应', true, null)];
+      var lv = 90;
+      out.d1 = +effectHitDamage('风蚀效应', 1, lv, null, null, 0, 0).toFixed(9);
+      out.d6 = +effectHitDamage('风蚀效应', 6, lv, null, null, 0, 0).toFixed(9);
+      out.r61 = +(out.d6 / out.d1).toFixed(9);
+      // 反向自证：风蚀不再有 elemCoef 1.5 这条旧系数（公式已把它吸收进 0.45 / 1.125n−1.125）
+      out.coef = EFFECT_MECH['风蚀效应'].elemCoef;
+      var bak = EFFECT_F_MULT['风蚀效应'].f;
+      EFFECT_F_MULT['风蚀效应'].f = function(n){ return 1 + (n - 1) * 2.5; };
+      out.oldApprox = +effectHitDamage('风蚀效应', 6, lv, null, null, 0, 0).toFixed(6);
+      EFFECT_F_MULT['风蚀效应'].f = bak;
+      out.back = +effectHitDamage('风蚀效应', 6, lv, null, null, 0, 0).toFixed(6);
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    c326 = near(o.f[0], 0.45) && near(o.f[1], 1.125) && near(o.f[2], 2.25) && near(o.f[3], 5.625) && near(o.f[4], 9)
+      && near(o.r61, 5.625 / 0.45, 1e-6)
+      && !near(o.oldApprox, o.back, 1e-3);
+    n326 = "f(n)：1 层 " + o.f[0] + "、2 层 " + o.f[1] + "、3 层 " + o.f[2] + "、6 层 " + o.f[3] + "、9 层 " + o.f[4]
+      + "（公式 0.45 / 1.125 / 2.25 / 5.625 / 9.0 ✓）｜层数上限 基础 " + o.cap[0] + " / 千咲在队 " + o.cap[1]
+      + "（公式覆盖到 9 层，上限只决定能叠到几层）"
+      + "｜6 层 / 1 层 = " + o.r61 + "（= 5.625/0.45 ✓）"
+      + "｜反向自证：换回旧近似 1+2.5(n−1) → " + o.oldApprox.toFixed(2) + "（≠ " + o.back.toFixed(2) + "），还原后复原";
+  } catch (e) { n326 = String(e.message); }
+  add("C326", "风蚀效应公式 1.125n−1.125", c326, n326);
+
+  // C327 电磁效应公式：(0.1587n + 0.0367)(1 + 0.1m) —— n=10,m=10 → 3.2474；爆发每层 +10%
+  let c327 = false, n327 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      out.f = [[1,0],[5,0],[10,0],[10,10],[5,5],[10,13]].map(function(a){
+        return +effectF('电磁效应', a[0], a[1]).toFixed(10);
+      });
+      out.gain = ELEC_BURST_GAIN_PER_STACK;
+      var lv = 90;
+      // 走真实 TL.dotStep：10 层 + 0/4/10 层爆发 → 第一跳的比值必须 = 1+0.1m，第二跳不吃爆发
+      function tick(st, burstN) {
+        if (burstN > 0) st['电磁爆发'] = { stacks: burstN, until: 999 };
+        var r = TL.dotStep({ t: 4, chr: '卡卡罗' }, st, []);
+        var ds = (r.details || []).filter(function (x) { return x.name === '电磁效应'; });
+        return { sum: r.dmg, first: ds[0] ? +ds[0].dmg.toFixed(9) : 0, n: ds.length,
+                 bs: ds[0] ? (ds[0].burstStacks || 0) : 0, left: (st['电磁爆发'] && st['电磁爆发'].stacks) || 0 };
+      }
+      out.t0 = tick({ '电磁效应': { stacks: 10, until: 999, nextTick: 3 } }, 0);
+      out.t4 = tick({ '电磁效应': { stacks: 10, until: 999, nextTick: 3 } }, 4);
+      out.t10 = tick({ '电磁效应': { stacks: 10, until: 999, nextTick: 3 } }, 10);
+      // 反向自证：每层提升改 0.2 → 比值变 1.8（还原后 1.4）
+      out.back = effectHitDamage('电磁效应', 10, lv, null, null, 0, 0, 1, 4) / effectHitDamage('电磁效应', 10, lv, null, null, 0, 0, 1, 0);
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    const r4 = o.t4.first / o.t0.first, r10 = o.t10.first / o.t0.first;
+    c327 = near(o.f[0], 0.1954) && near(o.f[1], 0.8302) && near(o.f[2], 1.6237)
+      && near(o.f[3], 3.2474) && near(o.f[4], 1.2453) && near(o.f[5], 3.73451)
+      && o.gain === 0.1
+      && near(o.back, 1.4, 1e-9)
+      && near(r4, 1.4, 1e-9) && near(r10, 2.0, 1e-9)
+      && o.t4.bs === 4 && o.t10.bs === 10 && o.t0.bs === 0
+      && o.t4.left === 0 && o.t10.left === 0 && o.t0.left === 0;
+    n327 = "f(n,m) = (0.1587n + 0.0367)(1 + 0.1m)：n=1 " + o.f[0] + " / n=5 " + o.f[1] + " / n=10,m=0 " + o.f[2]
+      + " / **n=10,m=10 " + o.f[3] + "** / n=5,m=5 " + o.f[4] + " / n=10,m=13 " + o.f[5]
+      + "（公式 0.1954 / 0.8302 / 1.6237 / 3.2474 / 1.2453 / 3.7335 ✓）"
+      + "｜真实 DOT：第一跳 0→4→10 层爆发 = ×" + r4.toFixed(4) + " / ×" + r10.toFixed(4)
+      + "（= 1+0.1m，即每层 +10%），触发后爆发清零 " + o.t4.left + "/" + o.t10.left
+      + "｜反向自证：直接给 4 层爆发 → ×" + o.back.toFixed(4) + "（= 1.4）";
+  } catch (e) { n327 = String(e.message); }
+  add("C327", "电磁效应公式 (0.1587n+0.0367)(1+0.1m)", c327, n327);
+
+  // C328 聚爆效应公式：0.1254n² − 0.5554n（10 层 6.986 / 13 层 13.9724；n≤4 为负 → 夹 0）
+  let c328 = false, n328 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      out.raw = [1,4,5,10,13].map(function(n){ return +(0.1254*n*n - 0.5554*n).toFixed(10); });
+      out.f = [1,4,5,6,10,13].map(function(n){ return +effectF('聚爆效应', n).toFixed(10); });
+      out.cap = effectMaxStacks('聚爆效应', false, null);
+      // 满层引爆：10 层（上限）那一次结算 = 3674×6.986×…；低层数不进账（负 → 0）
+      var lv = 90;
+      out.d10 = +effectHitDamage('聚爆效应', 10, lv, null, null, 0, 0).toFixed(6);
+      out.d1 = +effectHitDamage('聚爆效应', 1, lv, null, null, 0, 0).toFixed(6);
+      out.d13 = +effectHitDamage('聚爆效应', 13, lv, null, null, 0, 0).toFixed(6);
+      out.r1310 = +(out.d13 / out.d10).toFixed(9);
+      // 真实轴：达妮娅【聚爆效应】来源打满 → 引爆一次、清空层数
+      var bak = EFFECT_F_MULT['聚爆效应'].f;
+      EFFECT_F_MULT['聚爆效应'].f = function(n){ return 0.81 * n; };   // 反向自证：换斜率
+      out.oldApprox = +effectHitDamage('聚爆效应', 10, lv, null, null, 0, 0).toFixed(6);
+      EFFECT_F_MULT['聚爆效应'].f = bak;
+      out.back = +effectHitDamage('聚爆效应', 10, lv, null, null, 0, 0).toFixed(6);
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    c328 = o.cap === 10
+      && near(o.f[0], 0) && near(o.f[1], 0) && near(o.f[2], 0.358) && near(o.f[3], 1.182)
+      && near(o.f[4], 6.986, 1e-9) && near(o.f[5], 13.9724, 1e-9)
+      && near(o.raw[0], -0.43) && near(o.raw[1], -0.2152)
+      && o.d1 === 0 && near(o.r1310, 13.9724 / 6.986, 1e-6)
+      && !near(o.oldApprox, o.back, 1e-3);
+    n328 = "f(n) = 0.1254n² − 0.5554n：n=5 " + o.f[2] + " / n=6 " + o.f[3] + " / **n=10 " + o.f[4] + "（698.6%）** / n=13 " + o.f[5]
+      + "（公式 0.358 / 1.182 / 6.986 / 13.9724 ✓）｜n=1 原始值 " + o.raw[0] + "、n=4 " + o.raw[1] + " 为负 → 夹 0（" + o.f[0] + "/" + o.f[1] + "）"
+      + "｜上限 " + o.cap + " 层：10 层引爆结算 " + o.d10.toFixed(2) + "，13 层 / 10 层 = " + o.r1310
+      + "（= 13.9724/6.986 ✓）｜反向自证：换回 0.81n 斜率 → " + o.oldApprox.toFixed(2) + "（≠ " + o.back.toFixed(2) + "）";
+  } catch (e) { n328 = String(e.message); }
+  add("C328", "聚爆效应公式 0.1254n²−0.5554n", c328, n328);
+
+  // C329 霜渐效应公式：f_10 × (0.01795n² − 0.0795n)，f_10 = 2.0377（截图 10 层）；n≤4 为负 → 夹 0
+  let c329 = false, n329 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      out.f10 = XIANGJIAN_BODY.f10;
+      out.poly = [1,4,5,9,10].map(function(n){ return +(0.01795*n*n - 0.0795*n).toFixed(10); });
+      out.f = [1,4,5,6,9,10].map(function(n){ return +effectF('霜渐效应', n).toFixed(10); });
+      out.on = FEATURES.xiangjianBody === undefined ? XIANGJIAN_BODY.on : FEATURES.xiangjianBody;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    const F = (n) => { const v = 2.0377 * (0.01795 * n * n - 0.0795 * n); return v > 0 ? v : 0; };
+    c329 = o.f10 === 2.0377 && near(o.poly[0], -0.06155) && near(o.poly[1], -0.0308)
+      && near(o.poly[2], 0.05125) && near(o.poly[3], 0.73845) && near(o.poly[4], 1.0)
+      && [1,4,5,6,9,10].every((n, i) => near(o.f[i], F(n), 1e-10))
+      && o.on === false;
+    n329 = "f(n) = f_10 × (0.01795n² − 0.0795n)，f_10 = " + o.f10 + "（截图 10 层 203.77%）"
+      + "｜多项式 n=1 " + o.poly[0] + "、n=4 " + o.poly[1] + "（负 → 夹 0）、n=5 " + o.poly[2]
+      + "、n=9 " + o.poly[3] + "、n=10 " + o.poly[4] + "（归一化点 = 1 ✓）"
+      + "｜逐层 f：" + o.f.join(" / ") + "（= 0 / 0 / " + F(5).toFixed(4) + " / " + F(6).toFixed(4) + " / " + F(9).toFixed(4) + " / " + F(10).toFixed(4) + "）"
+      + "｜本体伤害开关默认 " + o.on + "（截图与公式 n=1..9 冲突，等裁定；65 号 §2 两条并列）";
+  } catch (e) { n329 = String(e.message); }
+  add("C329", "霜渐效应公式 f_10×(0.01795n²−0.0795n)", c329, n329);
+
+  // C330 虚湮效应：无直接伤害，减防 0.02n（3 层 −6%、6 层 −12%）
+  let c330 = false, n330 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      out.f = effectF('虚湮效应', 3);
+      out.dmg = effectHitDamage('虚湮效应', 3, 90, null, null, 0, 0);
+      out.per = EFFECT_MECH['虚湮效应'].defPerStack;
+      out.cap = [effectMaxStacks('虚湮效应', false, null), effectMaxStacks('虚湮效应', true, null)];
+      // 走真实命中：种子 3 / 6 层虚湮 → 命中伤害必须等于「防御项按 −6% / −12% 削减」后的值
+      //   ★ 用散华 a1 做观测点：她这条命中不带任何「无视防御」，defIgn 可以取 0（赞妮 z13 自带 8%，会把期望搅浑）
+      ensureChar('散华');
+      var rows = [{t:1, chr:'散华', skill:'a1', mult:null, times:1, res:0, note:''}];
+      var r0 = runSimulation(rows, {});
+      var r3 = runSimulation(rows, { targetState: { '虚湮效应': { stacks: 3, until: 999 } } });
+      var r6 = runSimulation(rows, { targetState: { '虚湮效应': { stacks: 6, until: 999 } } });
+      var h = function(r){ return r.hits[0].dmg; };
+      out.h0 = +h(r0).toFixed(6); out.h3 = +h(r3).toFixed(6); out.h6 = +h(r6).toFixed(6);
+      out.r3 = +(out.h3 / out.h0).toFixed(9); out.r6 = +(out.h6 / out.h0).toFixed(9);
+      // 期望值：虚湮走「无视/削减防御」这条路 —— defF = charTerm / (defTerm×(1−defStack) + charTerm)
+      var charTerm = 800 + 8 * 90;
+      var defTerm = 1592 * ((targetLevel() + 120) / 220) * (1 + targetDefenseUp());
+      out.want3 = +((defTerm + charTerm) / (defTerm * (1 - 0.02 * 3) + charTerm)).toFixed(9);
+      out.want6 = +((defTerm + charTerm) / (defTerm * (1 - 0.02 * 6) + charTerm)).toFixed(9);
+      out.defTerm = +defTerm.toFixed(4);
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    c330 = o.f === 0 && o.dmg === 0 && o.per === 0.02
+      && near(o.r3, o.want3, 1e-7) && near(o.r6, o.want6, 1e-7);
+    n330 = "无直接伤害（f = " + o.f + "、effectHitDamage = " + o.dmg + "）｜减防 每层 " + (o.per * 100) + "%"
+      + "（3 层 −6% / 6 层 −12%）｜层数上限 基础 " + o.cap[0] + " / 千咲在队 " + o.cap[1]
+      + "｜真实命中（防御项 " + o.defTerm + "）：无层数 " + o.h0 + " → 3 层 ×" + o.r3 + "（期望 " + o.want3
+      + "）→ 6 层 ×" + o.r6 + "（期望 " + o.want6 + "）";
+  } catch (e) { n330 = String(e.message); }
+  add("C330", "虚湮效应减防 0.02n（无伤害）", c330, n330);
+
+  // C331 统一入口：六种效应全在表里；未登记效应 = 0（不再兜底 0.81）；不再有 effectLayerMult
+  let c331 = false, n331 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['光噪效应','风蚀效应','聚爆效应','虚湮效应','霜渐效应','电磁效应'];
+      return JSON.stringify({
+        inTable: names.map(function(n){ return !!EFFECT_F_MULT[n] && typeof EFFECT_F_MULT[n].f === 'function'; }),
+        tableOnly: Object.keys(EFFECT_F_MULT).filter(function(n){ return names.indexOf(n) < 0; }),
+        names: names,
+        unknown: effectF('不存在效应', 5),
+        zeroStack: effectF('光噪效应', 0),
+        base: ANOM_BASE_90,
+        noOldFn: (typeof effectLayerMult === 'undefined') && (typeof EFF_LV_BASE === 'undefined'),
+        why: names.map(function(n){ return EFFECT_F_MULT[n].why || ''; }),
+        nodeDamage: names.map(function(n){ return +effectHitDamage(n, 10, 90, null, null, 0, 0).toFixed(4); })
+      });
+    })()`));
+    c331 = o.inTable.every(Boolean) && o.tableOnly.length === 0
+      && o.unknown === 0 && o.zeroStack === 0 && o.base === 3674
+      && o.noOldFn === true && o.why.every(s => s.length > 0)
+      && o.nodeDamage[3] === 0;      // 虚湮 第 4 个 = 无伤害
+    n331 = "表内六种效应 " + o.names.join("/") + " 全有 f 函数 ✓（表内没有多余键 " + o.tableOnly.length + "）"
+      + "｜基础值 ANOM_BASE_90 = " + o.base + "｜未登记效应 " + o.unknown + "、0 层 " + o.zeroStack + "（不再兜底斜率）"
+      + "｜旧入口已删（effectLayerMult / EFF_LV_BASE 未定义）" + o.noOldFn
+      + "｜10 层一次伤害（无加成）：" + o.names.map((n, i) => n + " " + o.nodeDamage[i]).join("｜");
+  } catch (e) { n331 = String(e.message); }
+  add("C331", "倍率表唯一入口/未登记=0", c331, n331);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

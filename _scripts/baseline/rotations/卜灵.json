@@ -223,7 +223,7 @@
    }
   ],
   "hitCount": 6,
-  "effTotal": 4130.325
+  "effTotal": 2622.355
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比"
