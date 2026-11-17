@@ -2521,7 +2521,9 @@ const engineInfo = {
   //   v382（星域三段递进 + 轴行 r1→r01）→ 1,121,524。
   //   v387（惊龙破空合成）→ 1,151,568 ｜ v388（今折守排密 + 韶光改自动）→ 1,079,476。
   //   v390（B12 突破属性六项接线）→ **1,096,112 ｜ 2,393,655**。
-  testBaseline: { plan_jin: 1096112, plan_zanfei: 2393655 },
+  //   v393（B12-D 霜渐本体 + 四条持续治疗补跳数）→ **1,091,342 ｜ 2,393,655**（守岸人 r01 治疗 10 跳 →
+  //     隐世回光窗口从「施放当行」推到「首跳 t+3」，−4,769.670，逐行见 63 号报告 §3）。
+  testBaseline: { plan_jin: 1091342, plan_zanfei: 2393655 },
   critMode: eng.run(`CRIT_MODE`),
   isolation: "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
 };

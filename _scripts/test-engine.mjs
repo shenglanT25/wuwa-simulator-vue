@@ -189,7 +189,14 @@ const BASELINE = {
   //   单项边际（探针 .jxai/tmp/b12/probe-split.mjs，一次只清一项）：折枝 atk 6,971 / crit 9,722（交互 −466）；
   //     菲比 atk 7,674 / cdm 6,933（−393）；漂衍 atk 13,590 / elem 15,563（−721）；守岸人 life 409。
   //   为什么数字只涨不跌：这是**补齐漏项**（原文/官方面板一直写着，引擎没读），不是改口径 → 只允许上升。
-  plan_jin: 1096112,
+  // v393（B12-D，2026-11-17）：【霜渐效应】本体伤害接线 + 4 条「持续治疗只算 1 跳」按原文补跳数后重定基线。
+  //   旧值 → 新值：plan_jin 1,096,112 → **1,091,342**（−4,769.670）｜plan_zanfei 2,393,655（**一位没动**）
+  //   只有「治疗跳数」会动预设队（霜渐本体默认关、洛瑟菈两条加深只作用于霜渐伤害，都不许碰直伤 KPI）：
+  //     守岸人 r01「每 3 秒可触发 1 次 × 星域 30 秒」= 10 跳 ⇒ 隐世回光「治疗→全队攻击+15%」窗口
+  //     起点从「施放当行 t=4.8」推到「首跳 t=7.8」（t=5.2/6.2/7.2 三行折枝 a11、6.4 今汐变1、7.0 今汐 e11
+  //     共 5 行不再吃这 15% 攻击）→ 逐行 −236.200 / −271.630 / −1,911.773 / −2,056.705 / −293.361
+  //     相加 = −4,769.670 逐位吻合（探针 .jxai\tmp\b12d\probe_heal.mjs）。
+  plan_jin: 1091342,
   plan_zanfei: 2393655,
 };
 
@@ -8570,11 +8577,13 @@ export async function runAll() {
     }
     const has1 = gaps.some(g => Math.abs(g - 1) < 1e-6);
     c290 = o.defOn === true
-      && o.off.kpi === 726113 && o.off.n === 0
-      && o.on.kpi === 1096112 && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
-      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 868421
+      && o.off.kpi === 721344 && o.off.n === 0
+      && o.on.kpi === 1091342 && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
+      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 863651
       && o.badIcd.spends[0] === 50 && o.badIcd.spends[1] === 50 && o.badIcd.maxPool === 50 && o.badIcd.full > 0
-      && o.badIcd.kpi === 1200471 && has1;
+      && o.badIcd.kpi === 1195701 && has1;
+    // v393 B12-D：四个 KPI 再随「守岸人 r01 治疗 10 跳」下移 −4,769.670（同一条今折守轴、层数与驭时窗口一位没变）——
+    //   上一档 726113 / 1096112 / 868421 / 1200471 → 本档 721344 / 1091342 / 863651 / 1195701
     // v390 B12：上面四个 KPI 全部随「突破属性六项接线」上升（同一条今折守轴，层数/窗口一位没变）——
     //   旧值 709477 / 1079476 / 851785 / 1183835 → 新 726113 / 1096112 / 868421 / 1200471
     //   （折枝 bAtk12%+bCrit8%、守岸人 bLife12%；层数与驭时窗口不受突破影响，所以 spends/wins 全同）
@@ -8686,9 +8695,9 @@ export async function runAll() {
     // v390 B12：KPI 随突破属性上移 1079476 → 1096112（层数/勾选状态一位没变）
     c294 = o.hasAuto && o.hasShg && o.bar
       && o.oneRes === 41 && o.oneKpi === o.k0
-      && o.backRes === 0 && o.backKpi === 1096112
+      && o.backRes === 0 && o.backKpi === 1091342
       && o.allRes.join("/") === "41/37" && o.allKpi === o.k0
-      && o.allRes2.join("/") === "0/0" && o.allKpi2 === 1096112
+      && o.allRes2.join("/") === "0/0" && o.allKpi2 === 1091342
       && o.diagAuto && o.diagMult;
     n294 = "轴表「自动/韶光」✓ 全局条「自动积累」✓ ｜行内切手填 → 资源=" + o.oneRes + "（KPI " + o.oneKpi + " 不变）→ 切回自动资源=" + o.backRes + "（" + o.backKpi + "）"
       + "｜全局切手填 → 两行 " + o.allRes.join("/") + "（" + o.allKpi + "）→ 切回自动 " + o.allRes2.join("/") + "（" + o.allKpi2 + "）"
@@ -8724,7 +8733,7 @@ export async function runAll() {
     })()`));
     // v390 B12：手填/自动两种口径的 KPI 同步上移（同一条今折守轴）：1183835 → 1200471
     //   （折枝 bAtk12%+bCrit8%、守岸人 bLife12%；层数 use/maxPool 与「手填优先」判据一位没变）
-    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1200471
+    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1195701
       && o.manualSpend.length === 2 && o.manualSpend.every(s => s.use === 50 && s.manual === true)
       && o.mixSpend.length === 2 && o.mixSpend[0].use === 30 && o.mixSpend[0].manual === true
       && o.mixSpend[1].manual === false && o.mixSpend[1].use === 37
@@ -9916,6 +9925,212 @@ export async function runAll() {
       + "，都不填 = 空（旧档行为）" + JSON.stringify(o.ui4) + "｜SAVE_VER = " + o.saveVer + "（不升：cond 是可选字段）";
   } catch (e) { n320 = String(e.message); }
   add("C320", "条件列·兼容/界面映射/SAVE_VER", c320, n320);
+
+  // ============================================================
+  //  v393 B12-D（霜渐本体 + 四条持续治疗跳数）—— C321~C324
+  //  官方原文（kurobbs WIKI 名词注释 1525587819479330816 / 教程百科 1540120654313078784）：
+  //    「【霜渐效应】附加时，会对目标造成冷凝伤害」「层数越高，其造成的伤害越高」
+  //  倍率官方**没给** → 唯一可调常量 XIANGJIAN_BODY.ratio 标「原文未给」，整条机制走开关
+  //  FEATURES.xiangjianBody（**默认关**）。这 4 条测试就是守「关=0 / 开=按效力结算 / 层数缩放 / 反向自证」。
+  // ============================================================
+
+  // C321 霜渐本体·附加即结算（开关关闭时 0）
+  let c321 = false, n321 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪');
+      var rows = [
+        {t:1, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''},
+        {t:2, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''},
+        {t:3, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''}
+      ];
+      var out = {};
+      out.defOn = FEATURES.xiangjianBody;
+      out.ratio = XIANGJIAN_BODY.ratio;
+      var rOff = runSimulation(rows);
+      out.offN = (rOff.effDetail||[]).filter(function(d){ return d.applyDmg; }).length;
+      out.offEff = rOff.effTotal || 0;
+      out.offKpi = Math.round(rOff.cum);
+      FEATURES.xiangjianBody = true;
+      var rOn = runSimulation(rows);
+      var dd = (rOn.effDetail||[]).filter(function(d){ return d.applyDmg; });
+      out.onN = dd.length;
+      out.onStacks = dd.map(function(d){ return d.stacks; });
+      out.onSum = +dd.reduce(function(s,d){ return s + d.dmg; }, 0).toFixed(6);
+      out.onEff = +(rOn.effTotal||0).toFixed(6);
+      out.onKpi = Math.round(rOn.cum);
+      out.byName = dd.map(function(d){ return d.name; });
+      FEATURES.xiangjianBody = false;
+      var rBack = runSimulation(rows);
+      out.backN = (rBack.effDetail||[]).filter(function(d){ return d.applyDmg; }).length;
+      out.backKpi = Math.round(rBack.cum);
+      out.backEff = rBack.effTotal || 0;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c321 = o.defOn === false && o.ratio === 1.0
+      && o.offN === 0 && o.offEff === 0 && o.backN === 0
+      && o.onN === 6 && o.onStacks.join(",") === "1,2,3,4,5,6"
+      && o.onSum > 0 && near(o.onEff, o.onSum)
+      && o.byName.every(x => x === '霜渐效应')
+      && near(o.onKpi, o.offKpi) && near(o.backKpi, o.offKpi) && near(o.backEff, 0);
+    n321 = "开关默认 " + o.defOn + "（XIANGJIAN_BODY.ratio = " + o.ratio + "，标「原文未给」）"
+      + "｜关：霜渐附加 6 次 → 本体伤害条目 " + o.offN + " 条、效应伤害 " + o.offEff
+      + "｜开：条目 " + o.onN + " 条（3 次附加 → 每次一条），层数 " + o.onStacks.join("→")
+      + "，合计 " + o.onSum.toFixed(4) + "（= effTotal " + o.onEff.toFixed(4) + " ✓）"
+      + "｜直伤 KPI 一位不动 " + o.offKpi + " → " + o.onKpi + "（效应伤害不进直伤账 ✓）"
+      + "｜反向自证：再关掉 → 条目 " + o.backN + " 条、效应伤害 " + o.backEff + "、KPI " + o.backKpi;
+  } catch (e) { n321 = String(e.message); }
+  add("C321", "霜渐本体·附加即结算(开关默认关)", c321, n321);
+
+  // C322 霜渐本体·层数缩放（官方「层数越高伤害越高」）+ 满层清零 + 反向自证（ratio ×2）
+  let c322 = false, n322 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪');
+      var rows = [
+        {t:1, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:2, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:3, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:4, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''}
+      ];
+      var out = {};
+      var bak = FEATURES.xiangjianBody;
+      FEATURES.xiangjianBody = true;
+      var r = runSimulation(rows);
+      var dd = (r.effDetail||[]).filter(function(d){ return d.applyDmg; });
+      out.stacks = dd.map(function(d){ return d.stacks; });
+      out.dmg = dd.map(function(d){ return +d.dmg.toFixed(9); });
+      out.stateAfter = (r.targetState['霜渐效应'] || {}).stacks || 0;
+      // 每层 +0.81（= effectLayerMult，与光噪/电磁同斜率）：dmg(n)/dmg(1) 必须逐位等于 1+(n-1)*0.81
+      out.ratios = dd.map(function(d){ return +(d.dmg / dd[0].dmg).toFixed(9); });
+      var bakRatio = XIANGJIAN_BODY.ratio;
+      XIANGJIAN_BODY.ratio = 2;                     // 反向自证：倍率常量 ×2 → 每条伤害必须 ×2
+      var r2 = runSimulation(rows);
+      var d2 = (r2.effDetail||[]).filter(function(d){ return d.applyDmg; });
+      out.dmg2 = d2.map(function(d){ return +d.dmg.toFixed(9); });
+      XIANGJIAN_BODY.ratio = bakRatio;
+      var r3 = runSimulation(rows);
+      out.dmgBack = (r3.effDetail||[]).filter(function(d){ return d.applyDmg; }).map(function(d){ return +d.dmg.toFixed(9); });
+      FEATURES.xiangjianBody = bak;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    const expectRatio = (n) => 1 + (n - 1) * 0.81;
+    const ratioOk = o.stacks.every((n, i) => near(o.ratios[i], expectRatio(n)));
+    const dblOk = o.dmg.every((d, i) => near(o.dmg2[i], d * 2));
+    const backOk = o.dmg.every((d, i) => near(o.dmgBack[i], d));
+    c322 = o.stacks.join(",") === "1,2,3,4,5,6,7,8,9,10,1,2,1"
+      && ratioOk && o.stateAfter === 1 && dblOk && backOk;
+    n322 = "3 次见心（各附加 4 次）+ 1 次普攻第3段 → 层数 " + o.stacks.join("→")
+      + "（满 10 层后冰冻清零，下一次附加从 1 重来 ✓，末态 " + o.stateAfter + "）"
+      + "｜单层伤害 " + o.dmg[0].toFixed(6) + "，层数倍率逐条 = 1+(n-1)×0.81 → "
+      + o.ratios.slice(0, 5).map((r, i) => (i + 1) + "层×" + r).join(" / ") + " …（全 11 条对上 " + ratioOk + "）"
+      + "｜反向自证：XIANGJIAN_BODY.ratio 改 2 → 每条 ×2 " + dblOk + "，还原后逐位复原 " + backOk;
+  } catch (e) { n322 = String(e.message); }
+  add("C322", "霜渐本体·层数缩放与满层清零", c322, n322);
+
+  // C323 洛瑟菈两条「霜渐效应伤害加深」的落点（延奏 60% / C2 80%）—— 只放霜渐伤害，不碰直伤
+  let c323 = false, n323 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪'); ensureChar('洛瑟菈');
+      var cfg = ECHO_CONFIG['洛瑟菈'];
+      var bakChain = cfg.chain, bakMode = cfg.mode;
+      var rows = [
+        {t:1, chr:'洛瑟菈', skill:'延1', mult:null, times:1, res:0, note:''},
+        {t:2, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''}
+      ];
+      var rowsNoLs = [ {t:2, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''} ];
+      var out = {};
+      var bakOn = FEATURES.xiangjianBody;
+      FEATURES.xiangjianBody = true;
+      function dmgOf(r){ var d=(r.effDetail||[]).filter(function(x){ return x.applyDmg; })[0]; return d ? +d.dmg.toFixed(9) : 0; }
+      cfg.chain = 0; cfg.mode = '霜渐';
+      var r0 = runSimulation(rowsNoLs); out.base = dmgOf(r0); out.kpiBase = Math.round(r0.cum);
+      cfg.chain = 0;
+      var r1 = runSimulation(rows);    out.yy = dmgOf(r1);   out.kpiYy = Math.round(r1.cum);   // 延奏 60%
+      cfg.chain = 2;
+      var r2 = runSimulation(rows);    out.c2 = dmgOf(r2);   out.kpiC2 = Math.round(r2.cum);   // 延奏 60% + C2 80%
+      cfg.mode = '声骸';
+      var r3 = runSimulation(rows);    out.otherMode = dmgOf(r3);   // 声骸模态 → 两条都不给
+      cfg.mode = '霜渐'; cfg.chain = 0;
+      var r4 = runSimulation(rowsNoLs); out.baseBack = dmgOf(r4);
+      cfg.chain = bakChain; cfg.mode = bakMode;
+      FEATURES.xiangjianBody = bakOn;
+      out.buffIds = (r2.buffs||[]).filter(function(b){ return b.id.indexOf('ls_')===0; }).map(function(b){ return b.id; });
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    const r60 = o.yy / o.base, r140 = o.c2 / o.base;
+    c323 = near(r60, 1.6) && near(r140, 2.4) && near(o.otherMode, o.base)
+      && o.kpiBase === o.kpiYy && o.kpiYy === o.kpiC2
+      && near(o.baseBack, o.base)
+      && o.buffIds.indexOf('ls_yy_gndeep') >= 0 && o.buffIds.indexOf('ls_c2_gndeep') >= 0;
+    n323 = "霜渐单次附加本体伤害：无人加成 " + o.base.toFixed(6)
+      + "｜洛瑟菈延奏【蒙太奇】+60% → ×" + r60.toFixed(4)
+      + "｜再叠 C2 酣睡的月光 +80% → ×" + r140.toFixed(4) + "（1.6+0.8 加算 ✓）"
+      + "｜切到声骸模态 → ×" + (o.otherMode / o.base).toFixed(4) + "（两条都不给 ✓）"
+      + "｜直伤 KPI 三种情形一位不动 " + o.kpiBase + "/" + o.kpiYy + "/" + o.kpiC2
+      + "｜生效条目 " + o.buffIds.join(",");
+  } catch (e) { n323 = String(e.message); }
+  add("C323", "洛瑟菈霜渐加深落点(60%/80%)", c323, n323);
+
+  // C324 四条「持续治疗只算 1 跳」按原文补跳数（卜灵 延1 / 守岸人 r01 / 维里奈 延1 / 莫宁 r01）
+  //   维里奈 r2（光合标记）是**标记驱动**：每次命中带标记的目标触发一次协同+回血，没有固定跳数 → 不补，
+  //   登记在 63 号报告 §2（与「无治疗量的事件标记」同一档）。
+  let c324 = false, n324 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      var sk = function(chr, sid){ return skillDef(chr, sid).heal || {}; };
+      out.data = {
+        '卜灵延1': [sk('卜灵','延1').per, sk('卜灵','延1').ticks],
+        '守岸人r01': [sk('守岸人','r01').per, sk('守岸人','r01').ticks],
+        '维里奈延1': [sk('维里奈','延1').per, sk('维里奈','延1').ticks],
+        '莫宁r01': [sk('莫宁','r01').per, sk('莫宁','r01').ticks],
+        '维里奈r2': [sk('维里奈','r2').per || 0, sk('维里奈','r2').ticks || 1]
+      };
+      // 守岸人 r01 的「治疗时」窗口：首跳 t+3 → 末跳 t+30 + 30 秒
+      ensureChar('守岸人');
+      var cfg = ECHO_CONFIG['守岸人'];
+      var bakSet = cfg.set; cfg.set = 'yinshi';
+      var rows = [{t:2, chr:'守岸人', skill:'r01', mult:null, times:1, res:0, note:''}];
+      var sd = skillDef('守岸人','r01');
+      var bakHeal = sd.heal;
+      var r10 = runSimulation(rows);
+      var b10 = (r10.buffs||[]).filter(function(b){ return b.id.indexOf('set_yin_atk_') === 0; })[0] || null;
+      out.w10 = b10 ? [+b10.start.toFixed(6), +b10.end.toFixed(6)] : null;
+      out.jumps10 = r10.healJumps['守岸人'] || 0;
+      sd.heal = true;                                  // 反向自证：退回「只算 1 跳」
+      var r1 = runSimulation(rows);
+      var b1 = (r1.buffs||[]).filter(function(b){ return b.id.indexOf('set_yin_atk_') === 0; })[0] || null;
+      out.w1 = b1 ? [+b1.start.toFixed(6), +b1.end.toFixed(6)] : null;
+      out.jumps1 = r1.healJumps['守岸人'] || 0;
+      sd.heal = bakHeal; cfg.set = bakSet;
+      // 卜灵 延1 16 跳：healJumps 计数（治疗量仍 0 —— 原文按「攻击%」，引擎 heal 只有固定值/生命%，登记待办）
+      ensureChar('卜灵');
+      var rb = runSimulation([{t:1, chr:'卜灵', skill:'延1', mult:null, times:1, res:0, note:''}]);
+      out.bl = [rb.healJumps['卜灵'] || 0, +(rb.healTotal['卜灵'] || 0).toFixed(6)];
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    const D = o.data;
+    c324 = D['卜灵延1'].join("/") === "1/16" && D['守岸人r01'].join("/") === "3/10"
+      && D['维里奈延1'].join("/") === "1/6" && D['莫宁r01'].join("/") === "3/8"
+      && D['维里奈r2'].join("/") === "0/1"
+      && o.w10 && near(o.w10[0], 5) && near(o.w10[1], 62) && o.jumps10 === 10
+      && o.w1 && near(o.w1[0], 2) && near(o.w1[1], 32) && o.jumps1 === 0
+      && o.bl[0] === 16 && near(o.bl[1], 0);
+    n324 = "数据跳数（每跳秒/跳数）：卜灵延1 " + D['卜灵延1'].join("/") + "｜守岸人r01 " + D['守岸人r01'].join("/")
+      + "｜维里奈延1 " + D['维里奈延1'].join("/") + "｜莫宁r01 " + D['莫宁r01'].join("/")
+      + "｜维里奈r2 " + D['维里奈r2'].join("/") + "（光合标记驱动，不补跳数）"
+      + "｜守岸人 r01（t=2）隐世回光窗口 " + JSON.stringify(o.w10) + "（首跳 t+3=5 → 末跳 t+30 + 30 秒 = 62）"
+      + "，healJumps " + o.jumps10
+      + "｜反向自证 ticks=1（退回只算 1 跳）→ 窗口 " + JSON.stringify(o.w1) + "、跳数 " + o.jumps1 + "（0 = 无多跳事件）"
+      + "｜卜灵延1 跳数 " + o.bl[0] + "、治疗量 " + o.bl[1] + "（原文按攻击%，引擎 heal 不含攻击结算 → 登记）";
+  } catch (e) { n324 = String(e.message); }
+  add("C324", "四条持续治疗补跳数", c324, n324);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

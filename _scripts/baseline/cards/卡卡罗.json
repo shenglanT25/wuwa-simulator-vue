@@ -5,13 +5,13 @@
  "canonKey": "卡卡罗",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-17T12:53:07.115Z",
+ "generatedAt": "2026-11-17T15:14:42.129Z",
  "engine": {
-  "git": "7ecd572",
+  "git": "035c1f7",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
+  "htmlSha": "18242894fe5e2340b818b2fa25c01dae14b3e5d08dedeaa777b9bf58d88ed163",
   "testBaseline": {
-   "plan_jin": 1096112,
+   "plan_jin": 1091342,
    "plan_zanfei": 2393655
   },
   "critMode": "expect",

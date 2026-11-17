@@ -2347,9 +2347,12 @@
     const HEAL_ACC = new Map();
     const HEAL_JUMPS = new Map();
     function healAccAdd(chrName, v, jumps) {
-      if (!(v > 0)) return;
-      HEAL_ACC.set(chrName, (HEAL_ACC.get(chrName) || 0) + v);
-      HEAL_JUMPS.set(chrName, (HEAL_JUMPS.get(chrName) || 0) + (Number(jumps) || 1));
+      // v393：治疗量可以是 0（原文按「攻击%」结算、引擎 heal 只有固定值/生命% 两条通路，如守岸人 r01），
+      //   但**跳数仍然要记** —— 否则「每 3 秒 1 跳 × 30 秒」这类持续治疗在诊断里会显示 0 跳。
+      const _j = Number(jumps) || 1;
+      if (!(v > 0) && _j <= 1) return;           // 无治疗量、也不是多跳 → 不记（与 v392 逐位一致）
+      if (v > 0) HEAL_ACC.set(chrName, (HEAL_ACC.get(chrName) || 0) + v);
+      HEAL_JUMPS.set(chrName, (HEAL_JUMPS.get(chrName) || 0) + _j);
     }
 
     // 基础攻击 = 角色90级白值 + 当前武器90级白值（换武器实时变化）
@@ -3446,6 +3449,12 @@
     //   规则/间隔/窗口一律读 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处），引擎不写死数值。
     //   开关（控制台/界面）：FEATURES.resAuto["今汐"] = false; recalc();  ← 关掉即回到「轴行手填」的旧口径
     FEATURES.resAuto = Object.assign({ "今汐": true }, FEATURES.resAuto || {});
+    // ★ v393（B12-D）：【霜渐效应】本体伤害「附加时造成冷凝伤害」总开关 —— **默认关闭**。
+    //   为什么默认关：官方原文只写了「附加时会对目标造成冷凝伤害 / 层数越高伤害越高」，
+    //   **没给每次附加的伤害倍率**（来源核对见 机制交流\63-霜渐本体与治疗跳数报告.md §1）。
+    //   按项目纪律不拍数字 → 机制与开关先落地，倍率常量 XIANGJIAN_BODY.ratio 标「原文未给」，
+    //   等用户给数值再打开：FEATURES.xiangjianBody = true; recalc();
+    FEATURES.xiangjianBody = (FEATURES.xiangjianBody === undefined) ? false : FEATURES.xiangjianBody;
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
       if (FEATURES.legacyRoleBranches[cn] !== false) return true;
@@ -4984,9 +4993,30 @@
         var _preSt = (targetState[eff] && targetState[eff].stacks) || 0;
         var _settleWin = settleWindowOf(nowActive, eff);
         var rr = stackAdd(targetState, eff, n, ev.t || 0, teamHasQX, effCap);
+        // ★ v393（B12-D）【霜渐效应】本体：「【霜渐效应】附加时，会对目标造成冷凝伤害」（官方原文）
+        //   开关 `FEATURES.xiangjianBody` **默认关** → 整段不执行，引擎行为与 v392 逐位一致。
+        //   关着也能算：把开关打开（控制台 `FEATURES.xiangjianBody = true; recalc();`）即按下面口径结算，
+        //   口径与光噪/风蚀/电磁的【效应伤害】完全一致（等级依存 × 层数倍率 × 效应加成 × 防御 × 抗性），
+        //   只有绝对倍率常量 XIANGJIAN_BODY.ratio 标「原文未给」。
+        if (eff === "霜渐效应" && xiangjianOn()) {
+          var _xjCap = effectMaxStacks(eff, teamHasQX, effCap);
+          var _xjLv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+          var _xjBo = effBoostOf(nowActive, eff, ev.chr);
+          var _xjCur = _preSt;                       // 附加前层数（上面已取）
+          for (var _xjI = 0; _xjI < n; _xjI++) {
+            _xjCur = Math.min(_xjCap, _xjCur + 1);   // 本次附加到达的层数
+            var _xjD = xiangjianApplyDamage(_xjCur, _xjLv, _xjBo);
+            dmgSum += _xjD;
+            details.push({
+              t: ev.t || 0, name: eff, stacks: _xjCur, ticks: 1, dmg: _xjD, boost: _xjBo,
+              applyDmg: true                       // 明细标记：霜渐本体「附加时」伤害
+            });
+            if (_xjCur >= _xjCap) _xjCur = 0;        // 满层 → 冰冻并移除层数（官方原文）
+          }
+        }
         if (_settleWin && _preSt > 0 && _preSt >= effectMaxStacks(eff, teamHasQX, effCap)) {
           var _lvS = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
-          var _boS = effBoostOf(nowActive, eff);
+          var _boS = effBoostOf(nowActive, eff, ev.chr);
           var _dS = effectHitDamage(eff, _preSt, _lvS, null, null, _boS, 0);
           dmgSum += _dS;
           details.push({
@@ -5007,7 +5037,7 @@
         if (_convSpec && targetState[eff] && targetState[eff].stacks > 0) {
           var st = targetState[eff].stacks;
           var lvC = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
-          var boostC = effBoostOf(nowActive, eff);
+          var boostC = effBoostOf(nowActive, eff, ev.chr);
           var dC = effectHitDamage(eff, st, lvC, null, null, boostC, 0);
           dmgSum += dC;
           details.push({ t: ev.t || 0, name: eff, stacks: st, ticks: 1, dmg: dC, boost: boostC, convert: true });
@@ -5022,7 +5052,7 @@
           var m = EFFECT_MECH[eff] || {};
           if (m.kind === "burst" || m.elemCoef) {
             var lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
-            var boost = effBoostOf(nowActive, eff);
+            var boost = effBoostOf(nowActive, eff, ev.chr);
             var d = effectHitDamage(eff, rr.cap, lv, null, null, boost, 0);
             dmgSum += d;
             details.push({ t: ev.t || 0, name: eff, stacks: rr.cap, ticks: 1, dmg: d, burst: true, boost: boost });
@@ -6729,27 +6759,34 @@
           if (sd.utility.noDeath) utilityState.noDeathUntil = Math.max(utilityState.noDeathUntil, _tU + sd.utility.noDeath);
         }
         // 治疗事件：触发「提供治疗」类套装
+        //   ★ v393（B12-D）：持续治疗（`heal.ticks > 1`）的窗口按原文落在**首跳 → 末跳 + 套装时长**。
+        //     例：守岸人 r01「每3秒可触发1次、星域持续30秒」= 10 跳 → 窗口 t+3 → t+30+30；
+        //     瞬时治疗（缺 `ticks` / `ticks:1`）首尾都还是 t 本身 → 与 v392 逐位一致（C322 反向自证）。
         if (sd.heal && !ev.skipUtility) {
           const _tH = ev.t || 0;
+          const _hTk3 = Math.max(1, Math.min(60, Number(sd.heal.ticks) || 1));
+          const _hPer3 = Math.max(0.1, Number(sd.heal.per) || 3);
+          const _hFirst = _tH + (_hTk3 > 1 ? _hPer3 : 0);            // 首跳时刻
+          const _hLast = _tH + (_hTk3 > 1 ? _hPer3 * _hTk3 : 0);     // 末跳时刻
           for (const _c of axisChrs) {
             const _set = (ECHO_CONFIG[_c] || {}).set;
             const _who = (CHARS[_c] || {}).name || _c;
             if (_set === "yinshi") {
               const _pk = "set_yin_atk_" + _c, _pv = buffMap.get(_pk);
               // 窗口内再次治疗 → 续窗但保留首次触发时刻（色带应显示 5.8~57.8，而不是最后一次 27.8~57.8）
-              const _st0 = (_pv && _tH <= _pv.end) ? _pv.start : _tH;
+              const _st0 = (_pv && _hFirst <= _pv.end) ? _pv.start : _hFirst;
               buffMap.set(_pk, {
                 id: _pk, name: "隐世回光·治疗→全队攻击+15%(30s)",
-                zone: "atk", value: 0.15, start: _st0, end: _tH + 30, team: true, who: _who
+                zone: "atk", value: 0.15, start: _st0, end: _hLast + 30, team: true, who: _who
               });
             } else if (_set === "xgxhz") {
               const _hb = (ECHO_CONFIG[_c] || {}).harmBoost;
               const _v = Math.min(0.25, 0.002 * ((_hb === undefined) ? 10 : _hb));
               const _pk = "set_xg_atk_" + _c, _pv = buffMap.get(_pk);
-              const _st0 = (_pv && _tH <= _pv.end) ? _pv.start : _tH;
+              const _st0 = (_pv && _hFirst <= _pv.end) ? _pv.start : _hFirst;
               buffMap.set(_pk, {
                 id: _pk, name: "星构寻辉·治疗→全队攻击+" + (_v * 100).toFixed(1) + "%(4s)",
-                zone: "atk", value: _v, start: _st0, end: _tH + 4, team: true, who: _who
+                zone: "atk", value: _v, start: _st0, end: _hLast + 4, team: true, who: _who
               });
             }
           }
@@ -9544,6 +9581,43 @@
       return had;
     }
 
+    // ============================================================
+    //  【霜渐效应】本体伤害（B12-D · v393）
+    // ------------------------------------------------------------
+    //  官方原文（库街区 WIKI，逐字）：
+    //    名词注释「霜渐效应」`1525587819479330816`：
+    //      ·「【霜渐效应】附加时，会对目标造成冷凝伤害。」
+    //      ·「随【霜渐效应】的层数增加，目标自身的移动速度将逐渐降低。」
+    //      ·「【霜渐效应】达到最大层数时，目标自身将被冰冻并移除自身的【霜渐效应】层数…」
+    //      ·「【霜渐效应】基础最大层数为10层，层数越高，其造成的伤害越高，冰冻时间也越长。」
+    //    教程百科「霜渐效应·一 / 二」`1540120654313078784`（2026-08-26 更新）逐字相同。
+    //  ★ 倍率：官方两版原文、「霜冻效应」条目（`1529963922940780544`）、绯雪/洛瑟菈角色数据、
+    //    社区（游侠 2025-02 / 百度百科 / wuthering.gg）**都没有给**「每次附加造成多少冷凝伤害」
+    //    → 按项目纪律**不拍数字**：机制与开关先落地，唯一可调常量 `XIANGJIAN_BODY.ratio` 标「原文未给」。
+    //  口径（全部沿用既有【效应伤害】口径，不新造公式）：
+    //    · 结算时机 = **每次附加**（`applyStacks:4` 这类一次附加 N 层 → 结算 N 次，逐层报层数）
+    //    · 层数缩放 = 官方明写「层数越高伤害越高」→ 沿用 effectLayerMult（每层 +0.81，与光噪/电磁同斜率）
+    //    · 属性增伤 **不吃**（效应伤害不吃属性增伤；官方口径「伤害由等级/防御/抗性/层数决定」）
+    //    · 暴击 **不能**（效应伤害不参与双爆）
+    //    · 计入**效应伤害**（进 effTotal / 明细 `applyDmg`，与光噪/风蚀同账，不进直伤 KPI）
+    //    · 吃效应加成/加深与武器易伤（洛瑟菈 延1 60% / C2 80%、灼霜 40%）→ 走 effBoostOf
+    //    · 满层那一次按「达成的层数」结算，随后按官方原文冰冻并移除层数
+    // ============================================================
+    const XIANGJIAN_BODY = {
+      on: false,       // 默认关（FEATURES.xiangjianBody 未显式设为 true 时用这个）
+      ratio: 1.0,      // ★ 原文未给：相对「引擎既有【效应伤害】」的倍数（1.0 = 与光噪/电磁同口径）
+      elem: "冷凝",
+    };
+    function xiangjianOn() {
+      const v = FEATURES.xiangjianBody;
+      return (v === undefined || v === null) ? !!XIANGJIAN_BODY.on : !!v;
+    }
+    // 单次「附加」的冷凝伤害：层数 = 本次附加**到达**的层数（含满层那一次）
+    function xiangjianApplyDamage(stacks, lv, boost) {
+      if (!(stacks > 0)) return 0;
+      return effectHitDamage("霜渐效应", stacks, lv, null, null, boost, 0, XIANGJIAN_BODY.ratio);
+    }
+
     // 异常效应层数上限
     //   teamHasQianxiao：千咲在队 -> 全体效应 +upExtra
     //   extraMap：{效应名: 额外层数}（来自 zone:"effCap" 的 buff，如秧秧·玄翎/卡提希娅）
@@ -9679,9 +9753,17 @@
     //   zone:"effect"     效应伤害加成
     //   zone:"effectdeep" 效应伤害加深
     //   zone:"gndeep"     旧字段=光噪加深
-    function effBoostOf(buffs, effectName) {
+    function effBoostOf(buffs, effectName, actChr) {
       let add = 0, deep = 0;
       for (const b of (buffs || [])) {
+        // ★ v393（B12-D）：`onlyMode`（共鸣模态互斥）在**效应加深/加成**这条路上也要卡。
+        //   此前只有直伤 buff 在 Engine.Damage.hit 的循环里卡过 onlyMode，而 effBoostOf 直接吃 nowActive
+        //   （nowActive 只按时间窗筛）→ 洛瑟菈「霜渐模态才给霜渐加深」在声骸模态下会被误给。
+        //   霜渐本体开关默认关时这条路恒为 0，所以此修只在新机制打开后才有数字意义。
+        if (b.onlyMode) {
+          const _mc = (b.chr && b.chr !== "*") ? b.chr : actChr;
+          if ((typeof modeOfChr === "function") && (!_mc || modeOfChr(_mc) !== b.onlyMode)) continue;
+        }
         if (b.zone === "effect" && b.effect === effectName) add += b.value;
         if (b.zone === "effectdeep" && b.effect === effectName) deep += b.value;
         if (b.zone === "gndeep" && effectName === "光噪效应") deep += b.value;
