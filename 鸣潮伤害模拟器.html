@@ -1753,6 +1753,7 @@
             🔍 点行号旁的放大镜看本行：吃到哪些 buff / 乘区 / 目标状态 / 手动列是否生效 ｜
             角色下方的徽章可切换共鸣模态 ｜「前置/满足」只对已接资源逻辑的技能生效，未接会红字提示
           </div>
+          <div id="resAutoBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div class="axis-scroll">
             <table class="axis-table" id="axisTable">
               <thead>
@@ -1764,7 +1765,7 @@
                   <th style="width:100px">伤害类型(可改)</th>
                   <th style="width:56px" title="勾选后该技能跳过 增伤区/加深区/易伤区（对应游戏内「不受伤害加成影响」）">不吃增伤</th>
                   <th style="width:74px">倍率(%)</th>
-                  <th style="width:62px" title="资源层数（如今汐【韶光】）：每层使该技能倍率 +resPerPoint%">资源</th>
+                  <th style="width:62px" title="资源（如今汐【韶光】）：勾「自动」= 按原文自动积累（属性/协同各按属性 3 秒 1 次；延奏【驭时】窗口内 1 秒 1 次、持续 20 秒）；取消勾选 = 手填层数（以手填为起点，本次施放消耗掉）。每层使该技能倍率 +resPerPoint%">资源</th>
                   <th style="width:54px" title="本行手动消耗（焰光等）。留空=按自动规则；填 0=明确不消耗。赞妮 z13 填 0/40 可控制倍率加成；z11/z12 只扣焰光、不加倍率。">消耗</th>
                   <th style="width:52px" title="伤害次数：实际伤害 = 单次伤害 × 次数（今汐韶光这类「倍率×次数」用）">次数</th>
                   <th style="width:54px" title="前置资源量：释放该技能前，手动填入能量/层数（留空=0）；释放时按技能文本消耗/清零">前置</th>
@@ -2738,14 +2739,20 @@
 
 
     const DEFAULT_AXIS_JIN = [
+      // ★ v388：循环边界行（不产生伤害）——27.8 秒的轴首尾相接，上一轮末尾今汐换下场时施放的
+      //   延奏【驭时】把「韶华共济」的触发间隔从 3 秒缩到 1 秒、持续 20 秒 → 盖住本轮的 0~20 秒。
+      //   不写这一行，韶光在轴前半段只能按 3 秒 ICD 攒（实测 13.8 秒内最多 17~18 点）。
+      { t: 0.0, chr: "jin", skill: "延1", note: "今汐·延奏·驭时（循环边界：上一轮末尾换下场，韶光间隔 3 秒→1 秒·20 秒）" },
       // ===== 启动：守AAA → 折RAAA → 守AZQR协奏 =====
       { t: 0.0, chr: "shou", skill: "a1", note: "守岸人·普攻1" },
       { t: 0.4, chr: "shou", skill: "a2", note: "守岸人·普攻2" },
       { t: 0.8, chr: "shou", skill: "a3", note: "守岸人·普攻3" },
+      { t: 1.2, chr: "shou", skill: "a4", note: "守岸人·普攻4（守AAA 连段收尾）" },
       { t: 1.4, chr: "zhe", skill: "r1", note: "折枝·共鸣解放·墨鹤(协同叠韶光)" },
       { t: 2.2, chr: "zhe", skill: "a01", note: "折枝·普攻1" },
       { t: 2.6, chr: "zhe", skill: "a02", note: "折枝·普攻2" },
       { t: 3.0, chr: "zhe", skill: "a03", note: "折枝·普攻3" },
+      { t: 3.3, chr: "shou", skill: "a1", note: "守岸人·普攻1（守AZQR 的 A）" },
       { t: 3.6, chr: "shou", skill: "z1", note: "守岸人·重击" },
       { t: 4.2, chr: "shou", skill: "q", note: "守岸人·声骸技能" },
       { t: 4.8, chr: "shou", skill: "r01", note: "守岸人·解放·终末回环(展开浅析星域;深潜/解限随队伍变奏逐段递进)" },
@@ -2762,25 +2769,30 @@
       { t: 11.4, chr: "jin", skill: "q", note: "今汐·声骸技能" },
       { t: 12.2, chr: "jin", skill: "e31", note: "今汐·E3 逐天取月" },
       { t: 13.2, chr: "jin", skill: "a1", note: "今汐·普攻" },
-      { t: 13.8, chr: "jin", skill: "e42", res: 50, note: "今汐·E4 惊龙破空·喷①" },
+      { t: 13.8, chr: "jin", skill: "e42", note: "今汐·E4 惊龙破空·喷①（韶光按原文自动积累，轴行留空=自动）" },
       // ===== 过渡（折枝续协同 / 守岸人补治疗）=====
       { t: 15.4, chr: "zhe", skill: "e01", note: "折枝·共鸣技能" },
       { t: 16.0, chr: "zhe", skill: "e02", note: "折枝·共鸣技能·进阶" },
       { t: 16.8, chr: "shou", skill: "e01", note: "守岸人·共鸣技能(治疗·触发隐世回光+星序)" },
+      { t: 17.2, chr: "shou", skill: "e11", note: "守岸人·耀星·蝶（守E 派生1）" },
       { t: 17.6, chr: "zhe", skill: "e02", note: "折枝·E3" },
+      { t: 17.6, chr: "shou", skill: "e21", note: "守岸人·演绎（守E 派生2）" },
+      { t: 18.0, chr: "shou", skill: "e31", note: "守岸人·衍变（守E 派生3）" },
       { t: 18.4, chr: "zhe", skill: "q", note: "折枝·声骸技能" },
       { t: 19.2, chr: "zhe", skill: "e01", note: "折枝·E" },
       { t: 19.8, chr: "zhe", skill: "z01", note: "折枝·重击" },
       // ===== 第二喷 =====
       { t: 20.6, chr: "jin", skill: "变1", note: "今汐·变奏" },
       { t: 21.2, chr: "jin", skill: "e11", note: "今汐·E2 神霓飞芒" },
+      { t: 21.6, chr: "jin", skill: "a1", note: "今汐·普攻1（变奏E2 之后）" },
       { t: 22.2, chr: "jin", skill: "e21", note: "今汐·凌霄普攻1" },
       { t: 22.6, chr: "jin", skill: "e22", note: "今汐·凌霄普攻2" },
       { t: 23.0, chr: "jin", skill: "e23", note: "今汐·凌霄普攻3" },
+      { t: 23.4, chr: "jin", skill: "e24", note: "今汐·凌霄普攻4" },
       { t: 23.6, chr: "jin", skill: "e31", note: "今汐·E3 逐天取月" },
       { t: 24.6, chr: "jin", skill: "a1", note: "今汐·普攻" },
       { t: 25.2, chr: "jin", skill: "r1", note: "今汐·共鸣解放" },
-      { t: 26.2, chr: "jin", skill: "e42", res: 50, note: "今汐·E4 惊龙破空·喷②" },
+      { t: 26.2, chr: "jin", skill: "e42", note: "今汐·E4 惊龙破空·喷②（韶光自动）" },
       { t: 27.8, chr: "shou", skill: "e41", note: "守岸人·变奏(回循环)" }
     ];
 
@@ -3303,10 +3315,10 @@
       "赞妮": false,   // v378 B6：zf（焰光/烈阳余烬/灼焰）+ ZANFEI_PASSIVE（3/6 链焰光加成、斩棘）→ DATA_STATES.赞妮
       "菲比": false,   // v378 B6：feiState（祈愿/福音/赦罪·告解 + 1/3 链倍率 + 光噪附加）→ DATA_STATES.菲比
     }, FEATURES.legacyRoleBranches || {});
-    // ★ v387：资源「获取侧」总开关（默认关闭 = 保持旧口径：轴行「资源」列手填）
+    // ★ v388：资源「获取侧」总开关（**默认打开** = 按原文自动积累；轴行「资源」填了值 = 手填优先）
     //   规则/间隔/窗口一律读 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处），引擎不写死数值。
-    //   打开方式（控制台）：FEATURES.resAuto["今汐"] = true; recalc();
-    FEATURES.resAuto = Object.assign({ "今汐": false }, FEATURES.resAuto || {});
+    //   开关（控制台/界面）：FEATURES.resAuto["今汐"] = false; recalc();  ← 关掉即回到「轴行手填」的旧口径
+    FEATURES.resAuto = Object.assign({ "今汐": true }, FEATURES.resAuto || {});
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
       if (FEATURES.legacyRoleBranches[cn] !== false) return true;
@@ -5149,7 +5161,7 @@
       const duetCanHold = [...axisChrs].some(function (c) { return !!DUET.gainOn[chrCN(c)] || !!DUET.gainCond[chrCN(c)]; });
       const duet = (duetRespChrs.length || duetCanHold) ? duetInit() : null;
       // ============================================================
-      //  【韶光】获取侧（v387 · 数据驱动 · 默认关闭）
+      //  【韶光】获取侧（v387 建 / v388 默认打开 · 数据驱动）
       // ------------------------------------------------------------
       //  规则/间隔/窗口全部来自 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处）；
       //  本段只做解释，不写死数值。原文摘要：
@@ -5160,7 +5172,7 @@
       //    延奏【驭时】：「触发间隔缩短为同类属性伤害每1秒可触发1次，该效果持续20秒。」
       //  口径（用户 2026-11-17 裁定）：① 间隔按原文（3 秒 / 驭时窗口内 1 秒×20 秒）；
       //    ② 两条独立效果**叠加**（协同那一击同时 +2 与 +1，各桶按属性分）；③ 手填与自动并存。
-      //  开关：FEATURES.resAuto["今汐"]（默认 false = 保持旧口径，轴行「资源」列手填）。
+      //  开关：FEATURES.resAuto["今汐"]（**v388 起默认 true**；关掉 = 回到「轴行资源手填」的旧口径）。
       // ============================================================
       const RES_AUTO = (function () {
         const tbl = window.DATA_RES_GAIN || {};
@@ -8264,7 +8276,20 @@
     <b>施放类型</b><span>${diagEsc(sd.type || "—")}${hit && hit.detail && hit.detail.castTypes ? " · 实际 " + diagEsc((hit.detail.castTypes || []).join("/")) : ""}</span>
     <b>伤害类型</b><span>${diagEsc(sd.elem || "—")} · ${hit && hit.detail && hit.detail.types ? diagEsc((hit.detail.types || []).join("/")) : diagEsc(sd.type || "—")}</span>
     <b>倍率</b><span>${row.mult != null && row.mult !== "" ? row.mult + "%（自定义）" : (sd.mult + "%（库）")} × 次数 ${row.times || 1}</span>
-    <b>资源层数</b><span>${sd.resPerPoint ? `${sd.resName || "资源"} ${row.res || 0}/${sd.resMax || 50}，每层 +${sd.resPerPoint}%` : "该技能无 resPerPoint"}</span>
+    <b>资源层数</b><span>${sd.resPerPoint ? (function () {
+      // ★ v388：明确区分「自动 / 手填」，并给出「N 层 → 倍率」
+      const cap = sd.resMax || 50;
+      const per = sd.resPerPoint;
+      const cn2 = chrCN(row.chr);
+      const raOn = !!(FEATURES.resAuto && FEATURES.resAuto[cn2]);
+      const manual = Number(row.res) > 0;
+      const autoUse = (hit && hit.shgSpend && !hit.shgSpend.manual) ? hit.shgSpend.use : null;
+      const use = manual ? Number(row.res) : autoUse;
+      const nm = sd.resName || resNameOfChr(row.chr);
+      const head = manual ? (nm + " 手填 " + use + "/" + cap)
+        : (raOn ? (nm + " 自动 " + (use == null ? "—" : use) + "/" + cap) : (nm + " 未启用（开关已关，按轴行手填）"));
+      return head + (use ? ("，每层 +" + per + "% ⇒ 倍率 " + (sd.mult + per * use).toFixed(2) + "%") : ("，每层 +" + per + "%"));
+    })() : "该技能无 resPerPoint"}</span>
     <b>前置</b><span>${row.pre || 0} ${hint.what ? ("（" + diagEsc(hint.what) + "）") : ""}</span>
     <b>消耗</b><span>${row.spend == null ? "自动（留空）" : row.spend + "（手动）"}</span>
     <b>满足</b><span>${row.flag ? "✔ 已勾选" : "—"}</span>
@@ -8277,7 +8302,12 @@
           _pts.push("+" + g.add + "（" + (g.kind === "coop" ? "协同" : "属性") + "·" + g.elem + (g.win ? "·驭时1秒" : "") + "）→ " + g.pool);
         });
         if (hit.shgSpend) _pts.push("消耗 " + hit.shgSpend.use + "（" + (hit.shgSpend.manual ? "手填" : "自动累积") + "）→ 剩 " + hit.shgSpend.pool);
-        pieces.push(`<div class="diag-sec"><h4>韶光层数（本次命中）</h4><div class="diag-ok">${diagEsc(_pts.join("　｜　"))}</div></div>`);
+        const _nm = sd.resName || resNameOfChr(row.chr);
+        const _use = hit.shgSpend ? hit.shgSpend.use : 0;
+        const _sum = sd.resPerPoint
+          ? `<div class="diag-ok" style="margin-top:4px"><b>${diagEsc(_nm)} ${_use} 层 → 倍率 ${(sd.mult + sd.resPerPoint * _use).toFixed(2)}%</b>（基础 ${sd.mult}% + ${sd.resPerPoint}%×${_use}，上限 ${sd.resMax || 50}）</div>`
+          : "";
+        pieces.push(`<div class="diag-sec"><h4>${diagEsc(_nm)}层数（本行命中时的加减）</h4><div class="diag-ok">${diagEsc(_pts.join("　｜　"))}</div>${_sum}</div>`);
       }
       if (row.pre || row.flag) {
         if (isMapped) {
@@ -8741,6 +8771,57 @@
       return null;
     }
     /* ============================================================
+       ★ v388：资源（韶光）自动 / 手填切换 —— 界面入口
+       ------------------------------------------------------------
+       两条通道共用同一份数据：
+         · FEATURES.resAuto[角色名]  = 该资源的获取侧总开关（默认 true，按 data\机制-状态.js 的 DATA_RES_GAIN）
+         · 轴行 r.res > 0            = 手填层数（**优先**：以手填为起点，本次施放消耗掉）
+       所以「自动」= 开关开 + 该行留空；「手填」= 该行填了值（开关关掉时全部按手填走）。
+       ============================================================ */
+    function resNameOfChr(chr) {
+      const tbl = window.DATA_RES_GAIN || {};
+      const n = Object.keys(tbl).find(function (k) { return k.charAt(0) !== "_" && chrCN(chr) === k; });
+      return n ? (tbl[n].resName || "资源") : "资源";
+    }
+    function setRowResAuto(idx, on) {
+      const r = axisState[idx];
+      if (!r) return;
+      const sd = skillDef(r.chr, r.skill);
+      const cap = sd.resMax || (Number((window.DATA_RES_GAIN || {})[chrCN(r.chr)] && (window.DATA_RES_GAIN || {})[chrCN(r.chr)].cap) || 50);
+      if (on) {
+        r.res = 0;                       // 0 = 留空 = 自动累积
+        if (FEATURES.resAuto) FEATURES.resAuto[chrCN(r.chr)] = true;
+      } else {
+        const h = hitOfAxisRow(r, idx);
+        let v = (h && h.shgSpend && h.shgSpend.use) || 0;   // 以上一轮自动用掉的层数起填
+        if (!(v > 0)) v = cap;
+        r.res = Math.max(1, Math.min(cap, v));
+      }
+      renderAxisTable();
+      recalc();
+    }
+    function setResAutoGlobal(chr, on) {
+      FEATURES.resAuto = FEATURES.resAuto || {};
+      FEATURES.resAuto[chr] = !!on;
+      axisState.forEach(function (r, idx) {
+        if (!r || chrCN(r.chr) !== chr) return;
+        const sd = skillDef(r.chr, r.skill);
+        if (!sd.resPerPoint) return;
+        const cap = sd.resMax || 50;
+        if (on) { r.res = 0; return; }                        // 自动：清空手填值
+        const h = hitOfAxisRow(r, idx);
+        let v = (h && h.shgSpend && h.shgSpend.use) || 0;
+        if (!(v > 0)) v = cap;
+        r.res = Math.max(1, Math.min(cap, v));                // 手填：以刚才自动的层数起填
+      });
+      renderAxisTable();
+      recalc();
+    }
+    window.setRowResAuto = setRowResAuto;
+    window.setResAutoGlobal = setResAutoGlobal;
+    window.resNameOfChr = resNameOfChr;
+
+    /* ============================================================
        renderAxisTable() —— 输出轴表格渲染
        ------------------------------------------------------------
        数据源：axisState（全局，行对象）
@@ -8769,6 +8850,24 @@
         if (r) normalizeBuffStates(r);            // v356：offBuffs → buffStates 三态
         if (r && r.flag === undefined) r.flag = false;
       }
+      // ★ v388：资源（韶光）总开关条 —— 与「资源」列的行内勾选同步，文案用游戏术语
+      (function () {
+        const bar = document.getElementById("resAutoBar");
+        if (!bar) return;
+        const tbl = window.DATA_RES_GAIN || {};
+        const inTeam = Object.keys(tbl).filter(function (k) { return k.charAt(0) !== "_"; })
+          .filter(function (n) { return axisState.some(function (r) { return r && chrCN(r.chr) === n; }); });
+        if (!inTeam.length) { bar.innerHTML = ""; return; }
+        bar.innerHTML = inTeam.map(function (n) {
+          const on = !!(FEATURES.resAuto && FEATURES.resAuto[n]);
+          const nm = tbl[n].resName || "资源";
+          return '<label style="cursor:pointer;color:' + (on ? "var(--gold)" : "var(--txt3)") + '">'
+            + '<input type="checkbox" ' + (on ? "checked" : "") + ' style="width:13px;height:13px;accent-color:var(--gold);cursor:pointer;vertical-align:-2px"'
+            + ' onchange="setResAutoGlobal(\'' + n + '\', this.checked)"'
+            + ' title="勾选=按原文自动积累（同类属性 3 秒 1 次；延奏【驭时】窗口内 1 秒 1 次、持续 20 秒）；取消=改为手填层数">'
+            + " " + n + "·" + nm + "：" + (on ? "自动积累" : "手填层数") + "</label>";
+        }).join("　");
+      })();
       const body = document.getElementById("axisBody");
       body.innerHTML = axisState.map((r, idx) => {
         const opts = skillOptionsFor(r.chr, r.skill);
@@ -8798,11 +8897,28 @@
            style="${isCustom ? "border-color:var(--gold);color:var(--gold)" : ""}" title="留空 = 用技能库默认倍率 ${sd.mult}%"
            onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));renderAxisTable();recalc()"></td>
       <td>${sd.resPerPoint
-            ? `<input type="number" step="1" min="0" max="${sd.resMax || 50}" value="${r.res || 0}"
-             style="width:56px;font-size:11px;padding:2px 4px;${(r.res && r.res > 0) ? "border-color:var(--gold);color:var(--gold);font-weight:bold" : ""}"
-             title="${sd.resName || '资源'}层数（0~${sd.resMax || 50}，留空=自动）：每层使该技能倍率 +${sd.resPerPoint}%（当前倍率 ${sd.mult}${r.res ? (" + " + sd.resPerPoint + "×" + r.res + " = " + (sd.mult + sd.resPerPoint * r.res).toFixed(2)) : ""}）"
-             onchange="axisState[${idx}].res=Math.max(0,Math.min(${sd.resMax || 50},parseInt(this.value)||0));renderAxisTable();recalc()">`
-            + `<div style="font-size:9px;color:var(--gold);white-space:nowrap">${sd.resName || ''}${r.res > 0 ? (" 倍率→" + (sd.mult + sd.resPerPoint * r.res).toFixed(0)) : (_h && _h.shgSpend && !_h.shgSpend.manual ? (" 自动" + _h.shgSpend.use + "→" + (sd.mult + sd.resPerPoint * _h.shgSpend.use).toFixed(0)) : (_h && _h.zf && _h.zf.res > 0 ? (" 自动" + _h.zf.res + "→" + (sd.mult + sd.resPerPoint * _h.zf.res).toFixed(0)) : ""))}</div>`
+            ? (function () {
+                // ★ v388：资源列 = 「自动 / 手填」切换 + 层数输入（自动时输入框只读）
+                const _raOn = !!(FEATURES.resAuto && FEATURES.resAuto[chrCN(r.chr)]);
+                const _isAuto = _raOn && !(r.res > 0);
+                const _cap = sd.resMax || 50;
+                const _useAuto = (_h && _h.shgSpend && !_h.shgSpend.manual) ? _h.shgSpend.use
+                  : (_h && _h.zf && _h.zf.res > 0) ? _h.zf.res : null;
+                const _used = (r.res > 0) ? r.res : _useAuto;
+                const _modeTip = "勾选=按原文自动积累（" + (sd.resName || "资源") + "：属性/协同各按属性 3 秒 1 次，延奏【驭时】窗口内 1 秒 1 次、持续 20 秒）；取消=手填层数（以手填为起点，本次施放消耗掉）";
+                return `<label style="display:flex;align-items:center;gap:3px;font-size:9px;cursor:pointer;white-space:nowrap;color:${_isAuto ? "var(--gold)" : "var(--txt3)"}" title="${_modeTip}">`
+                  + `<input type="checkbox" ${_isAuto ? "checked" : ""} style="width:12px;height:12px;accent-color:var(--gold);cursor:pointer"`
+                  + ` onchange="setRowResAuto(${idx}, this.checked)">${_isAuto ? "自动" : "手填"}</label>`
+                  + `<input type="number" step="1" min="0" max="${_cap}" value="${r.res || 0}" ${_isAuto ? "disabled" : ""}
+             style="width:56px;font-size:11px;padding:2px 4px;${_isAuto ? "opacity:.45" : ""}${(r.res > 0) ? ";border-color:var(--gold);color:var(--gold);font-weight:bold" : ""}"
+             title="${sd.resName || '资源'}层数（0~${_cap}；勾「自动」时留空=自动累积）：每层使该技能倍率 +${sd.resPerPoint}%（本行倍率 ${sd.mult}${r.res ? (" + " + sd.resPerPoint + "×" + r.res + " = " + (sd.mult + sd.resPerPoint * r.res).toFixed(2)) : ""}）"
+             onchange="axisState[${idx}].res=Math.max(0,Math.min(${_cap},parseInt(this.value)||0));renderAxisTable();recalc()">`
+                  + `<div style="font-size:9px;color:${_used ? "var(--gold)" : "var(--txt3)"};white-space:nowrap">`
+                  + (_used
+                    ? ((sd.resName || "") + " " + (_isAuto ? "自动 " : "手填 ") + _used + " → 倍率 " + (sd.mult + sd.resPerPoint * _used).toFixed(0))
+                    : ((sd.resName || "") + " 自动（本行未消耗）"))
+                  + `</div>`;
+              })()
             : `<span style="font-size:10px;color:var(--txt3)">—</span>`}</td>
       <td><input type="number" step="1" min="0" value="${r.spend == null ? '' : r.spend}"
            style="width:46px;font-size:11px;padding:2px 4px;${r.spend != null ? "border-color:#e8a33d;color:#ffe1a6" : ""}"

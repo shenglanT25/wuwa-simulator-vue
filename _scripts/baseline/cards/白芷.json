@@ -5,13 +5,13 @@
  "canonKey": "白芷",
  "elem": "冷凝",
  "role": "治疗辅助",
- "generatedAt": "2026-11-16T23:05:43.136Z",
+ "generatedAt": "2026-11-17T11:36:24.603Z",
  "engine": {
-  "git": "a84d083",
+  "git": "e3829d0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "f2d7c8b676dd220620f748838ba3325fe6e0cb43388ad47a2367ca25c812165c",
+  "htmlSha": "05ca8567df00d458bccfedaa0bbc32703aa8e80d0a75ffd497dbe7b99be27222",
   "testBaseline": {
-   "plan_jin": 1121524,
+   "plan_jin": 1079476,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -1781,7 +1781,7 @@
     },
     "dmg": 1012.2046
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1821,7 +1821,7 @@
     },
     "dmg": 1012.2046
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1861,7 +1861,7 @@
     },
     "dmg": 965.073122
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1901,7 +1901,7 @@
     },
     "dmg": 929.163424
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1941,7 +1941,7 @@
     },
     "dmg": 969.797762
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   }
  ],

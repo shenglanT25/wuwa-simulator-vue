@@ -5,13 +5,13 @@
  "canonKey": "尤诺",
  "elem": "气动",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-16T22:23:50.554Z",
+ "generatedAt": "2026-11-17T11:36:23.809Z",
  "engine": {
-  "git": "097dc94",
+  "git": "e3829d0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "43c772dea547ad5872bcd736145f50d4b78b34cb9a23e3a43bde4f9646ba2d83",
+  "htmlSha": "05ca8567df00d458bccfedaa0bbc32703aa8e80d0a75ffd497dbe7b99be27222",
   "testBaseline": {
-   "plan_jin": 1121524,
+   "plan_jin": 1079476,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -338,6 +338,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c3=12162.418 / c5=13429.336（共 3 档）"
   },
@@ -450,6 +451,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c3=32127.250 / c5=35473.839（共 3 档）"
   },
@@ -562,6 +564,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c3=42280.393 / c5=46684.600（共 3 档）"
   },
@@ -674,6 +677,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c6=96078.289（共 2 档）"
   },
@@ -786,6 +790,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c5=70380.877（共 2 档）"
   }

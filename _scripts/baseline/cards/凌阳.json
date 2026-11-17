@@ -5,13 +5,13 @@
  "canonKey": "凌阳",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-16T23:00:41.001Z",
+ "generatedAt": "2026-11-17T11:36:24.668Z",
  "engine": {
-  "git": "a84d083",
+  "git": "e3829d0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "300148a0a7a7292ece62c2ecb95e5b0909f8e9be2517412d4b62a7997270fabf",
+  "htmlSha": "05ca8567df00d458bccfedaa0bbc32703aa8e80d0a75ffd497dbe7b99be27222",
   "testBaseline": {
-   "plan_jin": 1121524,
+   "plan_jin": 1079476,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -332,6 +332,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 11966.966）——按口径只存 1 条断言"
   },
@@ -444,6 +445,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 7130.422）——按口径只存 1 条断言"
   },
@@ -556,6 +558,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 5704.424）——按口径只存 1 条断言"
   },
@@ -680,6 +683,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c5=24638.090（共 2 档）"
   },
@@ -792,6 +796,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 6557.569）——按口径只存 1 条断言"
   }
@@ -1642,7 +1647,7 @@
     },
     "dmg": 1438.683334
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1682,7 +1687,7 @@
     },
     "dmg": 1438.683334
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1722,7 +1727,7 @@
     },
     "dmg": 1371.693644
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1762,7 +1767,7 @@
     },
     "dmg": 1320.65388
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
@@ -1802,7 +1807,7 @@
     },
     "dmg": 1378.408947
    },
-   "verified": "pending",
+   "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   }
  ],

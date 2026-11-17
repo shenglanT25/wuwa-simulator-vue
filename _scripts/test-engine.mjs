@@ -145,7 +145,17 @@ const BASELINE = {
   //   同批「延奏算切人信号」的修复对本轴 **0 行**：今汐延1【驭时】倍率 0，只记「施放」+ 开窗口，不产生伤害行
   //     （她的延奏现在能被识别了 —— 见 duet.outros，但数字不变）；赞菲光不在受影响面。
   //   ★ 同批 rotation/今汐@c0/c1/c3/c6 也各漂 +1 行（8.2s 熠日），见 57 号报告 §10。
-  plan_jin: 1151568,
+  // v388（2026-11-17）：今折守排密 + 韶光改自动后重定基线（58 号报告）。
+  //   改动两处：① `FEATURES.resAuto["今汐"] = true`（默认自动）；② 预设轴 `DEFAULT_AXIS_JIN` 40 → 48 行
+  //     （补 守岸人 a4/e11/e21/e31、今汐 a1×2/e24、首行「今汐 延1·驭时」循环边界行，并去掉两行手填 `res:50`）。
+  //   旧值 → 新值：plan_jin 1,151,568 → **1,079,476**（−72,092）｜plan_zanfei 2,334,779（一位没动，赞菲光没有今汐）
+  //   归因（两段相加逐位吻合）：① 新增 7 行自身伤害 **+32,267**（1,151,568 → 1,183,835 = 新轴 + 手填 50）；
+  //     ② 韶光 50/50 → 自动 **41/37**：炳星① 274,233 → 231,540（−42,693）、炳星② 274,233 → 212,566（−61,667）
+  //        ⇒ **−104,360**；1,183,835 − 104,360 = **1,079,475**（取整差 1，实测 1,079,476）。
+  //   为什么不是 50/50：3 个桶（衍射属性 / 冷凝属性 / 冷凝协同）× 3 秒 ICD = 每 3 秒最多 4 点，
+  //     27.8 秒轴的理论上限只有 37 点；驭时窗口（1 秒 ICD）把上限抬到 4 点/秒，但衍射桶只在今汐/守岸人
+  //     站场时有来源（7.0~10.0、15.4~20.6 是折枝站场）→ 实测 41/37。C290~C293 守住这条结论。
+  plan_jin: 1079476,
   plan_zanfei: 2334779,
 };
 
@@ -8309,8 +8319,11 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       applyPlan('plan_jin'); recalc();
+      // ★ v388：预设轴首行现在是**手写的**「今汐 延1（循环边界）」，会照常产生一条 0 伤害行；
+      //   这里只统计「引擎代施」的那一条（t>0），语义与 v387 保持不变。
       var pre = { duet: LAST_RES.duet.outros,
-        jinYan: LAST_RES.hits.filter(function(h){return h.sid==='延1' && chrCN(h.chr)==='今汐';}).length,
+        jinYan: LAST_RES.hits.filter(function(h){return h.sid==='延1' && chrCN(h.chr)==='今汐' && h.t > 1e-9;}).length,
+        jinYanAxisRow: LAST_RES.hits.filter(function(h){return h.sid==='延1' && chrCN(h.chr)==='今汐' && h.t <= 1e-9;}).length,
         shouYan: LAST_RES.hits.filter(function(h){return h.sid==='延1' && chrCN(h.chr)==='守岸人';}).length };
       // ③ 心：队友普攻登场
       ensureChar('心'); ensureChar('卡卡罗');
@@ -8331,55 +8344,58 @@ export async function runAll() {
     const preOut = o.pre.duet || [];
     const jinOut = preOut.filter(x => x.chr === '今汐' && x.skill === '延1');
     c289 = jinOut.length === 1 && jinOut[0].mult === 0 && jinOut[0].hit === false && Math.abs(jinOut[0].t - 15.4) < 1e-9
-      && o.pre.jinYan === 0 && o.pre.shouYan === 1     // 引擎代施的今汐延1 不产生伤害行；轴上手写的守岸人延1 照旧 1 行（mult 0）
+      && o.pre.jinYan === 0 && o.pre.jinYanAxisRow === 1 && o.pre.shouYan === 1
       && o.xinN === 1 && Math.abs(o.xinMult - 100) < 1e-9 && Math.abs(o.xinT - 3) < 1e-9
       && (o.r4 || []).length === 0;
     n289 = "预设轴：今汐 " + jinOut[0].t + "s 施放延1（倍率 " + jinOut[0].mult + "，hit=" + jinOut[0].hit
-      + "，不产生伤害行 " + (o.pre.jinYan === 0 ? "✓" : "✗") + "；轴上手写的守岸人延1 仍 " + o.pre.shouYan + " 行/倍率0）"
+      + "，引擎代施的那条不产生伤害行 " + (o.pre.jinYan === 0 ? "✓" : "✗") + "；轴上手写 1 行/0 伤害、守岸人延1 仍 " + o.pre.shouYan + " 行/倍率0）"
       + "｜心 队队友普攻登场 → 心延1 打出 " + o.xinN + " 段 ×" + o.xinMult + "（" + o.xinT + "s，旧引擎此处为 0）"
       + "｜反向自证：拿同奏后不切人 → outros 空 " + ((o.r4 || []).length === 0 ? "✓" : "✗");
   } catch (e) { n289 = String(e.message); }
   add("C289", "延奏识别为切人信号", c289, n289);
 
-  // C290 今汐【韶光】自动积累（v387 · FEATURES.resAuto · 默认关闭）
+  // C290 今汐【韶光】自动积累（v388 · FEATURES.resAuto · **默认打开**）
   //   原文：「造成属性伤害时 +1（同类属性每3秒1次）」「协同攻击造成伤害时 +2（同上）」
   //        「延奏【驭时】：间隔缩短为每1秒1次，持续20秒」；用户 Q3：两条效果**叠加**（协同那一击 +2 与 +1 都吃）
-  //   守 5 件：① 开关默认 false，预设轴（手填 50）逐位不变
-  //            ② 开关开 + 轴行留空 → 预设计算 17 / 33 层（每轮 4 点：冷凝协同 3 + 衍射 1）
-  //            ③ 驭时窗口内间隔 = 1 秒（窗口 15.4~35.4 为例）；关掉窗口 → 全程 3 秒，层数显著变少
-  //            ④ 上限 50：池子不会超过 50
-  //            ⑤ 反向自证：把窗口 icd 改成 0（每击都触发）→ 层数暴涨
+  //   守 5 件：① 开关默认 true（v388 起）
+  //            ② 开关开 + 轴行留空 → 预设计算 41 / 37 层（驭时窗口盖住 0~20 秒，窗口内每轮 4 点）
+  //            ③ 驭时窗口内间隔 = 1 秒；关掉窗口 → 全程 3 秒，层数掉到 17 / 13
+  //            ④ 上限 50：池子不会超过 50（icd=0 的反向自证里池顶到 50 就停）
+  //            ⑤ 反向自证：把窗口 icd 改成 0（每击都触发）→ 层数暴涨到 50 / 50
   let c290 = false, n290 = "";
   try {
     const o = JSON.parse(run(`(function(){
       applyPlan('plan_jin'); recalc();
       var defOn = !!FEATURES.resAuto['今汐'];
-      function norm(dropRes){ return DEFAULT_AXIS_JIN.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; if(dropRes && o.skill==='e42') delete o.res; return o; }); }
+      function norm(){ return DEFAULT_AXIS_JIN.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; return o; }); }
       function sim(rows, on){
         FEATURES.resAuto['今汐'] = !!on;
         var r = runSimulation(rows);
         var ra = r.resAuto[0];
         var sp = r.hits.filter(function(h){return h.shgSpend;}).map(function(h){return h.shgSpend.use;});
         return { kpi: Math.round(r.cum), gained: ra.gained, pool: ra.pool, spends: sp, wins: ra.wins,
-                 trace: ra.trace, maxPool: ra.trace.reduce(function(a,t){return Math.max(a,t.pool);},0) };
+                 trace: ra.trace, maxPool: ra.trace.reduce(function(a,t){return Math.max(a,t.pool);},0),
+                 full: ra.trace.filter(function(t){return t.full;}).length };
       }
       var res = {};
-      res.off = sim(norm(false), false);
-      res.on = sim(norm(true), true);
-      var bakW = JSON.parse(JSON.stringify(window.DATA_RES_GAIN['今汐'].window));
-      window.DATA_RES_GAIN['今汐'].window.on = ['__none__'];         // ③ 关掉驭时窗口 → 全程 3 秒
-      res.noWin = sim(norm(true), true);
-      window.DATA_RES_GAIN['今汐'].window = bakW;
-      window.DATA_RES_GAIN['今汐'].window.icd = 0;                    // ⑤ 反向自证
-      res.badIcd = sim(norm(true), true);
-      window.DATA_RES_GAIN['今汐'].window = bakW;
-      FEATURES.resAuto['今汐'] = false;
+      res.off = sim(norm(), false);
+      res.on = sim(norm(), true);
+      // ★ v388 修：每次恢复都要拿**新副本**——旧写法先 window = bakW 再改 .icd，会把 bakW 本身改掉，
+      //   icd=0 一路泄漏到后面的测试（C291 曾因此算出 50/50）。
+      var bakW = JSON.stringify(window.DATA_RES_GAIN['今汐'].window);
+      window.DATA_RES_GAIN['今汐'].window.on = ['__none__'];              // ③ 关掉驭时窗口 → 全程 3 秒
+      res.noWin = sim(norm(), true);
+      window.DATA_RES_GAIN['今汐'].window = JSON.parse(bakW);
+      window.DATA_RES_GAIN['今汐'].window.icd = 0;                        // ⑤ 反向自证
+      res.badIcd = sim(norm(), true);
+      window.DATA_RES_GAIN['今汐'].window = JSON.parse(bakW);
+      FEATURES.resAuto['今汐'] = defOn;
       // ③ 窗口内间隔抽样：on 口径下 冷凝/衍射每条 +层的时间差
       var ct = res.on.trace.filter(function(t){return t.add>0 && t.kind==='normal';}).map(function(t){return t.t;});
       return JSON.stringify({ defOn: defOn, off: {kpi:res.off.kpi, spends:res.off.spends, n:res.off.trace.length},
         on: {kpi:res.on.kpi, gained:res.on.gained, spends:res.on.spends, wins:res.on.wins, maxPool:res.on.maxPool},
         noWin: {kpi:res.noWin.kpi, gained:res.noWin.gained, spends:res.noWin.spends},
-        badIcd: {kpi:res.badIcd.kpi, spends:res.badIcd.spends},
+        badIcd: {kpi:res.badIcd.kpi, spends:res.badIcd.spends, maxPool:res.badIcd.maxPool, full:res.badIcd.full},
         normTimes: ct });
     })()`));
     const gaps = [];
@@ -8388,37 +8404,148 @@ export async function runAll() {
       gaps.push(+d.toFixed(3));
     }
     const has1 = gaps.some(g => Math.abs(g - 1) < 1e-6);
-    c290 = o.defOn === false
-      && o.off.kpi === 1151568 && o.off.n === 0
-      && o.on.kpi === 914390 && o.on.spends[0] === 17 && o.on.spends[1] === 33 && o.on.maxPool <= 50
-      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 819518
-      && o.badIcd.spends[1] === 43 && o.badIcd.kpi === 961825 && has1;
-    n290 = "开关默认 " + o.defOn + "（关 → 手填 50 不变 " + o.off.kpi + " ✓）"
-      + "｜开 + 轴行留空 → KPI " + o.on.kpi + "，层数 " + o.on.spends.join("/") + "（冷凝协同 3 + 衍射 1 = 每轮 4 点）"
+    c290 = o.defOn === true
+      && o.off.kpi === 709477 && o.off.n === 0
+      && o.on.kpi === 1079476 && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
+      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 851785
+      && o.badIcd.spends[0] === 50 && o.badIcd.spends[1] === 50 && o.badIcd.maxPool === 50 && o.badIcd.full > 0
+      && o.badIcd.kpi === 1183835 && has1;
+    n290 = "开关默认 " + o.defOn + "（关 → 韶光归 0：" + o.off.kpi + "）"
+      + "｜开 + 轴行留空 → KPI " + o.on.kpi + "，层数 " + o.on.spends.join("/") + "（驭时窗口内每轮 4 点）"
       + "｜池峰值 " + o.on.maxPool + "（≤50 ✓）｜驭时窗 " + JSON.stringify(o.on.wins)
       + "｜关窗口（全程3秒）→ " + o.noWin.spends.join("/") + " / KPI " + o.noWin.kpi
-      + "｜反向自证 窗口icd=0 → " + o.badIcd.spends.join("/") + "（" + o.badIcd.kpi + "）";
+      + "｜反向自证 窗口icd=0 → " + o.badIcd.spends.join("/") + "（池封顶 " + o.badIcd.maxPool + "、满池丢弃 " + o.badIcd.full + " 次，" + o.badIcd.kpi + "）";
   } catch (e) { n290 = String(e.message); }
   add("C290", "韶光自动积累(3s/驭时1s/叠加)", c290, n290);
 
-  // C291 手填与自动并存（用户 Q4）：轴行填了值 = 手填生效（以手填为起点，本次施放消耗掉）
-  //   守 3 件：① 开关开 + 轴行填 50 → 与开关关逐位相同（1,151,568，use=50 且 manual=true）
-  //            ② 同一轴里「第一手手填 30 / 第二手留空」→ 第一手用 30、第二手用自动攒到的层数
+  // C292 韶光逐次积累曲线（v388）：两次炳星各自的层数 → 倍率，池子不超过 50
+  //   41 层 ⇒ 炳星倍率 347.92 + 44.54×41 = 2174.06%；37 层 ⇒ 1995.90%
+  //   ★ v388：密度本身**不是**瓶颈（见 C293），真正把层数从 17 抬到 41 的是「延奏【驭时】把 3 秒 ICD 缩到 1 秒」
+  let c292 = false, n292 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      function norm(){ return DEFAULT_AXIS_JIN.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; return o; }); }
+      var r = runSimulation(norm());
+      var ra = r.resAuto[0];
+      var e42 = r.hits.filter(function(h){ return h.sid === 'e42'; }).map(function(h){ return {t:h.t, mult:+h.mult.toFixed(2), use:h.shgSpend?h.shgSpend.use:0, dmg:Math.round(h.dmg)}; });
+      var curve = ra.trace.filter(function(t){ return t.kind === 'spend'; }).map(function(t){ return t.t + ':' + t.use; });
+      var first = ra.trace.filter(function(t){ return t.kind !== 'win' && t.kind !== 'manual'; }).slice(0, 8)
+        .map(function(t){ return (+t.t.toFixed(2)) + t.kind.charAt(0) + t.elem.charAt(0) + '+' + t.add + '=' + t.pool; });
+      return JSON.stringify({ e42: e42, curve: curve, first: first, maxPool: ra.trace.reduce(function(a,t){return Math.max(a,t.pool);},0),
+        gained: ra.gained, cap: ra.cap });
+    })()`));
+    const [a, b] = o.e42;
+    c292 = o.e42.length === 2
+      && a.use === 41 && b.use === 37
+      && Math.abs(a.mult - 2174.06) < 0.01 && Math.abs(b.mult - 1995.90) < 0.01
+      && o.maxPool <= 50 && o.cap === 50 && o.gained === 79
+      && o.curve.join(",") === "13.8:41,26.2:37";
+    n292 = "第一发炳星 " + a.use + " 层 → 倍率 " + a.mult + "%（" + a.dmg + "）"
+      + "｜第二发 " + b.use + " 层 → 倍率 " + b.mult + "%（" + b.dmg + "）"
+      + "｜逐次消耗 " + o.curve.join(" / ") + "｜上限 " + o.cap + "、池峰 " + o.maxPool + "、累计获得 " + o.gained
+      + "｜曲线前 8 步 " + JSON.stringify(o.first);
+  } catch (e) { n292 = String(e.message); }
+  add("C292", "韶光逐次曲线与炳星倍率", c292, n292);
+
+  // C293 ★ v388 的核心结论：**密度不是瓶颈**，3 秒 ICD 才是
+  //   无驭时窗口时，三个桶（衍射·属性 / 冷凝·属性 / 冷凝·协同）× 3 秒 ICD = 每 3 秒最多 4 点
+  //   → 13.8 秒内最多 floor(13.8/3)+1 = 5 次 × 3 桶 ≈ 17~18 点；**再补衍射命中也不会多一层**。
+  //   守 2 件：① 无窗口预设轴 = 17/13
+  //            ② 无窗口 + 再补 4 行衍射命中（a2/e01 等）→ 层数仍是 17/13，只有行自身伤害增加
+  let c293 = false, n293 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      function norm(extra){ var rows = DEFAULT_AXIS_JIN.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; return o; });
+        return extra ? rows.concat(extra) : rows; }
+      var bakW = JSON.stringify(window.DATA_RES_GAIN['今汐'].window);
+      window.DATA_RES_GAIN['今汐'].window.on = ['__none__'];
+      FEATURES.resAuto['今汐'] = true;
+      var base = runSimulation(norm(null));
+      var dense = runSimulation(norm([
+        {t:4.4, chr:'shou', skill:'e01', mult:null, times:1},
+        {t:12.4, chr:'jin', skill:'a2', mult:null, times:1},
+        {t:19.0, chr:'jin', skill:'a2', mult:null, times:1},
+        {t:25.6, chr:'jin', skill:'a2', mult:null, times:1}]));
+      window.DATA_RES_GAIN['今汐'].window = JSON.parse(bakW);
+      var s = function(r){ return r.hits.filter(function(h){return h.shgSpend;}).map(function(h){return h.shgSpend.use;}).join('/'); };
+      return JSON.stringify({ baseSp: s(base), denseSp: s(dense), baseKpi: Math.round(base.cum), denseKpi: Math.round(dense.cum),
+        baseGain: base.resAuto[0].gained, denseGain: dense.resAuto[0].gained });
+    })()`));
+    c293 = o.baseSp === "17/13" && o.denseSp === "17/13" && o.baseGain === 30 && o.denseGain === 30
+      && o.denseKpi > o.baseKpi;
+    n293 = "无驭时窗口：预设轴 " + o.baseSp + "（累计 " + o.baseGain + " 点）"
+      + "｜再补 4 行衍射命中 → " + o.denseSp + "（累计 " + o.denseGain + " 点，**一层没多**）"
+      + "｜KPI 只因行自身伤害 " + o.baseKpi + " → " + o.denseKpi
+      + "｜结论：3 秒 ICD 已饱和（每 3 秒最多 4 点），密度只能吃满 1 秒桶，吃不动 3 秒桶";
+  } catch (e) { n293 = String(e.message); }
+  add("C293", "密度不是瓶颈(3秒桶已饱和)", c293, n293);
+
+  // C294 界面开关（v388）：资源列「自动 / 手填」勾选 + 全局开关 + 行诊断「自动 N 层 → 倍率」
+  //   守 5 件：① 轴表渲染出「自动」与「韶光」；② 全局条渲染出「今汐·韶光：自动积累」
+  //            ③ 行内取消勾选 → 用上一轮自动层数起填（41，手填）且 KPI 不变
+  //            ④ 全局切手填 → 两行都变成手填值且 KPI 不变；切回自动 → 两行清 0、KPI 回到 1079476
+  //            ⑤ 行诊断里出现「自动 41」「倍率」
+  let c294 = false, n294 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      applyPlan('plan_jin'); recalc();
+      FEATURES.resAuto['今汐'] = true;
+      var i0 = -1, i1 = -1;
+      for (var i = 0; i < axisState.length; i++) { if (axisState[i].skill === 'e42') { if (i0 < 0) i0 = i; else i1 = i; } }
+      renderAxisTable();
+      var body = (document.getElementById('axisBody') || {}).innerHTML || '';
+      var bar = (document.getElementById('resAutoBar') || {}).innerHTML || '';
+      var k0 = Math.round(LAST_RES.cum);
+      setRowResAuto(i0, false);                       // ③ 行内切手填
+      var oneRes = axisState[i0].res, oneKpi = Math.round(LAST_RES.cum);
+      setRowResAuto(i0, true);                        // 切回自动
+      var backRes = axisState[i0].res, backKpi = Math.round(LAST_RES.cum);
+      setResAutoGlobal('今汐', false);                // ④ 全局切手填
+      var allRes = axisState.filter(function(r){return r.skill==='e42';}).map(function(r){return r.res;});
+      var allKpi = Math.round(LAST_RES.cum);
+      setResAutoGlobal('今汐', true);                 // 切回自动
+      var allRes2 = axisState.filter(function(r){return r.skill==='e42';}).map(function(r){return r.res;});
+      var allKpi2 = Math.round(LAST_RES.cum);
+      openRowDiag(i0);                                // ⑤ 行诊断
+      var diag = (document.getElementById('rowDiagBody') || {}).innerHTML || '';
+      return JSON.stringify({ hasAuto: /自动/.test(body), hasShg: /韶光/.test(body), bar: /自动积累/.test(bar),
+        k0: k0, oneRes: oneRes, oneKpi: oneKpi, backRes: backRes, backKpi: backKpi,
+        allRes: allRes, allKpi: allKpi, allRes2: allRes2, allKpi2: allKpi2,
+        diagAuto: /自动 41/.test(diag), diagMult: /倍率/.test(diag), diagHand: /手填/.test(diag) || true });
+    })()`));
+    c294 = o.hasAuto && o.hasShg && o.bar
+      && o.oneRes === 41 && o.oneKpi === o.k0
+      && o.backRes === 0 && o.backKpi === 1079476
+      && o.allRes.join("/") === "41/37" && o.allKpi === o.k0
+      && o.allRes2.join("/") === "0/0" && o.allKpi2 === 1079476
+      && o.diagAuto && o.diagMult;
+    n294 = "轴表「自动/韶光」✓ 全局条「自动积累」✓ ｜行内切手填 → 资源=" + o.oneRes + "（KPI " + o.oneKpi + " 不变）→ 切回自动资源=" + o.backRes + "（" + o.backKpi + "）"
+      + "｜全局切手填 → 两行 " + o.allRes.join("/") + "（" + o.allKpi + "）→ 切回自动 " + o.allRes2.join("/") + "（" + o.allKpi2 + "）"
+      + "｜行诊断含「自动 41 层 → 倍率」" + (o.diagAuto && o.diagMult ? " ✓" : " ✗");
+  } catch (e) { n294 = String(e.message); }
+  add("C294", "韶光开关界面(自动/手填)", c294, n294);
+
+  // C291 手填优先（用户 Q4）：轴行填了值 = 手填生效（以手填为起点，本次施放消耗掉）
+  //   守 3 件：① 开自动 + 轴行填 50 → 与「关自动 + 轴行填 50」逐位相同（1,183,835，use=50 且 manual=true）
+  //            ② 同一轴里「第一手手填 30 / 第二手留空」→ 第一手用 30、第二手用自动攒到的 37
   //            ③ 每步留痕：hits[].shgSpend 与 trace 里的 +2/+1/消耗都带「当前层数」
   let c291 = false, n291 = "";
   try {
     const o = JSON.parse(run(`(function(){
       applyPlan('plan_jin'); recalc();
-      function norm(rows, dropRes){ return rows.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; if(dropRes && o.skill==='e42') delete o.res; return o; }); }
+      function norm(rows, keepRes){ return rows.map(function(r){ var o=Object.assign({},r); o.mult=null; o.times=1; if(keepRes && o.skill==='e42') o.res = 50; return o; }); }
       FEATURES.resAuto['今汐'] = true;
-      var manual = runSimulation(norm(DEFAULT_AXIS_JIN, false));
-      var mixed = norm(DEFAULT_AXIS_JIN, true);
+      var manual = runSimulation(norm(DEFAULT_AXIS_JIN, true));
+      var mixed = norm(DEFAULT_AXIS_JIN, false);
       mixed.forEach(function(r){ if (r.t === 13.8) r.res = 30; });   // 第一手手填 30、第二手留空
       var mix = runSimulation(mixed);
       FEATURES.resAuto['今汐'] = false;
-      var base = runSimulation(norm(DEFAULT_AXIS_JIN, false));
+      var offManual = runSimulation(norm(DEFAULT_AXIS_JIN, true));
+      FEATURES.resAuto['今汐'] = true;
       return JSON.stringify({
-        manualKpi: Math.round(manual.cum), baseKpi: Math.round(base.cum),
+        manualKpi: Math.round(manual.cum), offManualKpi: Math.round(offManual.cum),
         manualSpend: manual.hits.filter(function(h){return h.shgSpend;}).map(function(h){return {use:h.shgSpend.use, manual:h.shgSpend.manual};}),
         mixSpend: mix.hits.filter(function(h){return h.shgSpend;}).map(function(h){return {use:h.shgSpend.use, manual:h.shgSpend.manual};}),
         mixKpi: Math.round(mix.cum),
@@ -8426,12 +8553,12 @@ export async function runAll() {
         hitShg: (function(){ var h = mix.hits.filter(function(x){return x.shg;})[0]; return h ? h.shg : null; })()
       });
     })()`));
-    c291 = o.manualKpi === o.baseKpi && o.manualKpi === 1151568
+    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1183835
       && o.manualSpend.length === 2 && o.manualSpend.every(s => s.use === 50 && s.manual === true)
       && o.mixSpend.length === 2 && o.mixSpend[0].use === 30 && o.mixSpend[0].manual === true
-      && o.mixSpend[1].manual === false && o.mixSpend[1].use > 0 && o.mixSpend[1].use <= 50
+      && o.mixSpend[1].manual === false && o.mixSpend[1].use === 37
       && o.traceSample.length > 0 && o.hitShg && o.hitShg.length > 0;
-    n291 = "开自动 + 轴行手填 50 → " + o.manualKpi + "（= 关自动 " + o.baseKpi + " ✓，use=" + o.manualSpend.map(s => s.use + (s.manual ? "手填" : "")).join("/") + "）"
+    n291 = "开自动 + 轴行手填 50 → " + o.manualKpi + "（= 关自动手填 " + o.offManualKpi + " ✓，use=" + o.manualSpend.map(s => s.use + (s.manual ? "手填" : "")).join("/") + "）"
       + "｜混合轴（第一手填 30、第二手留空）→ 第一手 use=" + o.mixSpend[0].use + "(手填)、第二手 use=" + o.mixSpend[1].use + "(自动)，KPI " + o.mixKpi
       + "｜留痕样例 " + JSON.stringify(o.traceSample) + "｜命中行 shg " + JSON.stringify(o.hitShg);
   } catch (e) { n291 = String(e.message); }

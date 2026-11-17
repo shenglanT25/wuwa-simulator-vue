@@ -5,13 +5,13 @@
  "canonKey": "锁暝",
  "elem": "导电",
  "role": "副C（同奏体",
- "generatedAt": "2026-11-16T22:59:58.176Z",
+ "generatedAt": "2026-11-17T11:36:23.595Z",
  "engine": {
-  "git": "a84d083",
+  "git": "e3829d0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "300148a0a7a7292ece62c2ecb95e5b0909f8e9be2517412d4b62a7997270fabf",
+  "htmlSha": "05ca8567df00d458bccfedaa0bbc32703aa8e80d0a75ffd497dbe7b99be27222",
   "testBaseline": {
-   "plan_jin": 1121524,
+   "plan_jin": 1079476,
    "plan_zanfei": 2334779
   },
   "critMode": "expect",
@@ -330,6 +330,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=122041.880 / c4=132575.219 / c6=198862.828（共 4 档）"
   },
@@ -442,6 +443,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=54741.496 / c4=59466.191 / c5=83252.667（共 4 档）"
   },
@@ -554,6 +556,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c1=67117.082 / c2=78158.023 / c4=84903.780（共 4 档）"
   },
@@ -666,6 +669,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=30515.780 / c4=33149.573 / c6=49724.359（共 4 档）"
   },
@@ -778,6 +782,7 @@
     }
    ],
    "expectZero": false,
+   "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=20319.823 / c4=22073.611（共 3 档）"
   }
@@ -2262,6 +2267,412 @@
     ]
    },
    "note": "维度②「不吃」：同一个延奏对**衍射**角色赞妮必须零收益 —— 这是 v361「属性增伤串属性」那类病的护栏",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/心~卡卡罗/延1/duetSwitch",
+   "kind": "source",
+   "target": "心",
+   "targetSkill": "延1",
+   "panels": [
+    {
+     "chr": "心",
+     "spec": {
+      "key": "心",
+      "set": "xmzs",
+      "setName": "衔梦照世之心",
+      "setAlt": [],
+      "weaponName": "玉阙玄华",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1049,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "卡卡罗",
+     "spec": {
+      "key": "卡卡罗",
+      "set": "ckml",
+      "setName": "彻空冥雷",
+      "setAlt": [],
+      "weaponName": "浩境粼光",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 1.1995,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "心": 0,
+    "卡卡罗": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "心",
+     "skill": "变1"
+    },
+    {
+     "t": 2,
+     "chr": "心",
+     "skill": "r01"
+    },
+    {
+     "t": 3,
+     "chr": "卡卡罗",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 3,
+     "chr": "心",
+     "skill": "延1"
+    }
+   ],
+   "expect": {
+    "targetDmg": 4745.113,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 4,
+      "mult": 100,
+      "dmg": 4745.113,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 4745.113,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "同奏切人路径：心持【同奏】→ 卡卡罗登场 → 心延1 ×100 打出 2,036.603/次（v387 之前为 0 行）。对拍口径 = 与「轴里直接写一行 心 延1」逐位相同（比值 1.000）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }
