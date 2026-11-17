@@ -155,8 +155,22 @@ const BASELINE = {
   //   为什么不是 50/50：3 个桶（衍射属性 / 冷凝属性 / 冷凝协同）× 3 秒 ICD = 每 3 秒最多 4 点，
   //     27.8 秒轴的理论上限只有 37 点；驭时窗口（1 秒 ICD）把上限抬到 4 点/秒，但衍射桶只在今汐/守岸人
   //     站场时有来源（7.0~10.0、15.4~20.6 是折枝站场）→ 实测 41/37。C290~C293 守住这条结论。
+  // v389（2026-11-17）B11：漂泊者-衍射 补上两条**原本整条缺失**的固有后重定基线（59 号报告）。
+  //   起因：逐字核 _scripts\_appfeng-cache\1501.json（10 条技能 + mingzuo C1~C6 + 固有）——
+  //     ① 固有【屏息】「普攻**浮声千斩·回声**的伤害提升60%」→ 回声两段 a11/a12 应 ×1.6，全库 0 条目；
+  //     ② 固有【静聆】「施放重击**鸣奏**后，漂泊者的攻击提升15%，持续5秒」→ 触发点 z11（重击·鸣奏），全库 0 条目。
+  //   旧值 → 新值：plan_zanfei 2,334,779 → **2,351,009**（+16,230）｜plan_jin 1,079,476（一位没动，今折守没有漂泊者）
+  //   拆分归因（探针 .jxai/tmp/b11/probe-zanfei.mjs：逐条把 value/触发点还原成旧值再跑，两组相加逐位吻合）：
+  //     · 屏息 **+8,480.41** —— 赞菲光轴里只有两行回声：5.09s a11 4,711.54 → 7,538.46、5.13s a12 9,422.49 → 15,075.98
+  //     · 静聆 **+7,749.68** —— z11(16.54) 之后 5 秒内 5 行 + z11(22.25) 之后 5 秒内 3 行：
+  //         z11 +286.86、z21 +478.11、e11 +1,038.56、e12 +159.99、变1 +600.84、r1 +3,381.79
+  //         ＋ z11 +286.86、z21 +478.11、e11 +1,038.56
+  //     8,480.41 + 7,749.68 = 16,230.09 = 2,351,009 − 2,334,779 **逐位吻合**。
+  //   同批其余改动对两条基线 **0 影响**（探针逐条验证）：C1/C6 触发点补 `e01`（预设轴没打 e01）、
+  //     变1 的 `castTypes` 由 ["共鸣技能"] 改 ["变奏"]（两者对预设轴数字 0 元差别，`castBack` 实测同值）、
+  //     另三人（导电/气动/湮灭）不在预设队。
   plan_jin: 1079476,
-  plan_zanfei: 2334779,
+  plan_zanfei: 2351009,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -605,7 +619,9 @@ export async function runAll() {
     // v380 B7：+dd_out_deep（灯灯延1 护航「下一位登场角色共鸣技能伤害加深38%，10秒」）→ 9 条变 10 条。
     // v386 B10：+mtf_outro_hv（莫特斐延1 怒意移调「下一位登场角色重击伤害加深38%，14秒」，原文在
     //           1406.json 延奏技能·怒意移调 里明写、此前整条缺失）→ 10 条变 11 条。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 11;
+    // v389 B11：+mce_yy_diemi（漂泊者-导电 延奏·电髓「下一位登场角色…获得全伤害加深25%，持续14秒」，
+    //           1501/1309.json 延奏技能·殷殷其雷 原文逐字；此前整条缺失）→ 11 条变 12 条。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 12;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -5078,7 +5094,14 @@ export async function runAll() {
       return JSON.stringify({n:n,dist:dist,withCast:withCast,typesBad:typesBad,pairBad:pairBad,castBad:castBad});
     })()`));
     const norm = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 605, '共鸣技能': 210, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 193, '声骸': 22, '共鸣回路': 1 });
+    // ★ v389 B11：type 分布按**原文**改正 14 条后重定（不是「放宽」）：
+    //   漂泊者-湮灭 暗流族 11 条（a6~a10 强化普攻 / z22 下落攻击 / s2 闪避反击 / 重复码 z24/z25/z28/z29）
+    //     重击 → **普攻**（原文 1001707「普攻替换为强化普攻」＋术语约定「空中/下落/闪避反击 → 普攻」）
+    //   漂泊者-湮灭 z23/z210（暗流·破命）重击 → **共鸣技能**（原文「共鸣技能行刃替换为共鸣技能破命」）
+    //   漂泊者-导电 e211/e212/e213（千声翻涌空中攻击，与 空14/空15/空16 同一伤害的重复 code）
+    //     共鸣技能 → **普攻**（原文「空中短按共鸣技能进行至多6段的空中攻击」→ 动作类型 = 普攻）
+    //   净变化：普攻 605→619（+14）、重击 193→180（−13）、共鸣技能 210→209（−1，另 +2 自 z23/z210）
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 619, '共鸣技能': 209, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
     c216 = o.n === 1347 && distOk && o.withCast === 448 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
@@ -8565,6 +8588,295 @@ export async function runAll() {
   add("C291", "韶光手填与自动并存", c291, n291);
 
 
+  // ============================================================
+  //  v389 B11（1.0 段 · 漂泊者四形态）—— C295~C300
+  //  四人共用一套面板与一套「声之容器」天赋，但**是四个不同角色**（键 = 中文全称，互不合并）；
+  //  每条都带反向自证（把改动还原成旧值 → 必须 FAIL）。
+  // ============================================================
+
+  // C295 四形态互不合并（canonKey / chrCN / 配置对象三处都不许混）
+  //   守 4 件：① canonKey 原样返回四个中文键（不折成一个「漂泊者」）；
+  //            ② CHARS/CHAR_DB 里四条记录各自独立（elem 分别 导电/气动/湮灭/衍射）；
+  //            ③ ECHO_CONFIG 四份对象互不相同、给一个挂 chain=6/专武不串给另外三个；
+  //            ④ 技能库四份互不相同（气动的 空11 不能在湮灭身上找到）。
+  let c295 = false, n295 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var ROV = ["漂泊者-导电","漂泊者-气动","漂泊者-湮灭","漂泊者-衍射"];
+      ROV.forEach(function(n){ ensureChar(n); });
+      var keys = ROV.map(function(n){ return [n, canonKey(n), chrCN(n)]; });
+      var elems = ROV.map(function(n){ return (CHARS[n]||{}).elem || (CHAR_DB.filter(function(x){return x.k===n;})[0]||{}).elem; });
+      var cfgs = ROV.map(function(n){ return ECHO_CONFIG[n]; });
+      var distinctCfg = cfgs.length === new Set(cfgs).size;
+      // ③ 只给「导电」挂 6 链 + 一个**谁都没有的**武器名标记，看另外三个有没有被带走
+      ECHO_CONFIG["漂泊者-导电"].chain = 6;
+      ECHO_CONFIG["漂泊者-导电"].weaponName = "__B11_MARK__";
+      var others = ["漂泊者-气动","漂泊者-湮灭","漂泊者-衍射"].map(function(n){
+        return [n, (ECHO_CONFIG[n]||{}).chain || 0, (ECHO_CONFIG[n]||{}).weaponName || ""];
+      });
+      ECHO_CONFIG["漂泊者-导电"].chain = 0;
+      ECHO_CONFIG["漂泊者-导电"].weaponName = "";
+      // ④ 技能库互不串
+      var skA = (SKILLS["漂泊者-气动"]||[]).map(function(s){ return s.code||s.id; });
+      var skB = (SKILLS["漂泊者-湮灭"]||[]).map(function(s){ return s.code||s.id; });
+      var crossOk = skA.indexOf("空11") >= 0 && skB.indexOf("空11") < 0
+                  && skB.indexOf("a10") >= 0 && skA.indexOf("a10") < 0;
+      return JSON.stringify({ keys: keys, elems: elems, distinctCfg: distinctCfg, others: others, crossOk: crossOk,
+        hasSingleKey: ('漂泊者' in CHARS) });
+    })()`));
+    c295 = o.keys.every(k => k[0] === k[1] && k[1] === k[2])
+      && JSON.stringify(o.elems) === JSON.stringify(["导电","气动","湮灭","衍射"])
+      && o.distinctCfg === true
+      && o.others.every(r => r[1] === 0 && r[2] !== "__B11_MARK__")
+      && o.crossOk === true && o.hasSingleKey === false;
+    n295 = "四键 " + o.keys.map(k => k[1]).join(" / ") + "（canonKey 不改写 ✓）"
+      + "｜属性 " + o.elems.join("/") + "｜配置对象互异 " + o.distinctCfg
+      + "｜给导电挂 6 链+专武 → 另三人 " + JSON.stringify(o.others)
+      + "｜技能库不串 " + o.crossOk + "｜不存在合并键「漂泊者」" + (o.hasSingleKey === false ? " ✓" : " ✗");
+  } catch (e) { n295 = String(e.message); }
+  add("C295", "漂泊者四形态互不合并", c295, n295);
+
+  // C296 漂泊者-导电：电磁来源按原文接通（固有【解明】10 层 + C2 5 层 + 满层溢出→【电磁爆发】）
+  //   原文：固有【解明】「共鸣技能**超负荷**对目标造成伤害后附加10层【电磁效应】」（1005504）；
+  //         mingzuo C2「共鸣解放**最终战略**造成伤害后给目标附加5层【电磁效应】」（无链数门以外的条件）。
+  //   守 4 件：① e11 之后 4.5 秒的命中结算到 **10 层**电磁 DOT；
+  //            ② r1 在 0/1 链 → **一层没有**；2 链 → 5 层；
+  //            ③ 连打两次 e11（20 层量）→ 溢出进【电磁爆发】，下一次电磁触发按 1+0.81×层 放大；
+  //            ④ 反向自证：把 e11 的 applyStacks 改成 1 → 层数与伤害都变（证明数字确实来自这条声明）。
+  let c296 = false, n296 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "漂泊者-导电"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
+      function eff(r){ return (r.effDetail||[]).filter(function(d){ return String(d.name).indexOf("电磁")>=0; })
+        .map(function(d){ return [d.t, d.name, d.stacks, +(d.dmg||0).toFixed(1), d.burstStacks||0]; }); }
+      var e11dot = axis(0, [{t:1,chr:nm,skill:"e11"},{t:4.5,chr:nm,skill:"a01"}]);
+      var r1c0 = axis(0, [{t:1,chr:nm,skill:"r1"},{t:4.5,chr:nm,skill:"a01"}]);
+      var r1c1 = axis(1, [{t:1,chr:nm,skill:"r1"},{t:4.5,chr:nm,skill:"a01"}]);
+      var r1c2 = axis(2, [{t:1,chr:nm,skill:"r1"},{t:4.5,chr:nm,skill:"a01"}]);
+      var burst = axis(0, [{t:1,chr:nm,skill:"e11"},{t:2,chr:nm,skill:"e11"},{t:5,chr:nm,skill:"a01"}]);
+      // 反向自证：e11 的层数改成 1
+      var sd = (SKILLS[nm]||[]).filter(function(x){ return (x.code||x.id)==="e11"; })[0];
+      var bak = sd.applyStacks; sd.applyStacks = 1;
+      var bad = axis(0, [{t:1,chr:nm,skill:"e11"},{t:4.5,chr:nm,skill:"a01"}]);
+      sd.applyStacks = bak;
+      return JSON.stringify({ e11: eff(e11dot), r1c0: eff(r1c0), r1c1: eff(r1c1), r1c2: eff(r1c2),
+        burst: eff(burst), bad: eff(bad), bak: bak,
+        sdE11: { eff: sd.applyEffect, n: sd.applyStacks } });
+    })()`));
+    const e11 = o.e11[0] || [];
+    const burstHit = (o.burst || []).filter(x => x[1] === "电磁效应")[0] || [];
+    const burstStack = (o.burst || []).filter(x => x[1] === "电磁爆发")[0] || [];
+    c296 = e11[1] === "电磁效应" && e11[2] === 10 && e11[3] > 0
+      && (o.r1c0 || []).length === 0 && (o.r1c1 || []).length === 0
+      && (o.r1c2 || []).length === 1 && o.r1c2[0][2] === 5
+      && burstStack[1] === "电磁爆发" && burstStack[2] === 10
+      && burstHit[2] === 10 && burstHit[4] === 10 && burstHit[3] > e11[3]
+      && (o.bad[0] || [])[2] !== 10;
+    n296 = "e11(解明) → 4.5s 结算 " + e11[2] + " 层 " + e11[3] + " 伤害"
+      + "｜r1 层数 0链:" + (o.r1c0||[]).length + " / 1链:" + (o.r1c1||[]).length + " / 2链:" + ((o.r1c2[0]||[])[2] || 0)
+      + "｜连打两次 e11 → 溢出【电磁爆发】" + (burstStack[2] || 0) + " 层，下一次触发 " + burstHit[2] + " 层打 " + burstHit[3]
+      + "（爆发 " + (burstHit[4] || 0) + " 层，×" + (1 + 0.81 * (burstHit[4] || 0)).toFixed(2) + "）"
+      + "｜反向自证 applyStacks=1 → " + ((o.bad[0]||[])[2] ?? 0) + " 层";
+  } catch (e) { n296 = String(e.message); }
+  add("C296", "漂电电磁来源(解明/C2/电磁爆发)", c296, n296);
+
+  // C297 漂泊者-导电：固有【归枢】+ 延奏电髓 + C5 临界共鸣窗口
+  //   原文：固有【归枢】「长按施放共鸣技能**超负荷**后，自身共鸣技能伤害加成提升20%，持续20秒」（1005505）
+  //         延奏【殷殷其雷】「下一位登场角色…持有电髓的角色附加异常效应后…全伤害加深25%，持续14秒」（1005509）
+  //         mingzuo C5「**临界共鸣**状态期间暴击伤害提升20%」（霆怒上限100 ÷ 每秒10点 = 10 秒）
+  //   守 3 件：① e11 之后的共鸣技能 ×1.20，普通攻击不吃；② 延1 之后「下一位」×1.25，自己 ×1.00；
+  //            ③ C5 只覆盖 10 秒（+1s 命中 ≠ +12s 命中）。
+  let c297 = false, n297 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "漂泊者-导电"; ensureChar(nm); ensureChar("菲比");
+      function sett(k, chain){ ECHO_CONFIG[k] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function axis(cfgs, rows){ for (var k in cfgs) sett(k, cfgs[k]); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
+      function one(r, sid, chr){ var h=r.hits.filter(function(x){ return String(x.sid)===sid && (!chr || x.chr===chr); }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
+      var g0 = axis({[nm]:0},[{t:2,chr:nm,skill:"e01"}]);
+      var g1 = axis({[nm]:0},[{t:1,chr:nm,skill:"e11"},{t:2,chr:nm,skill:"e01"}]);
+      var n0 = axis({[nm]:0},[{t:2,chr:nm,skill:"a01"}]);
+      var n1 = axis({[nm]:0},[{t:1,chr:nm,skill:"e11"},{t:2,chr:nm,skill:"a01"}]);
+      // 「普通攻击不吃归枢」：把归枢 value 置 0 再跑同一轴 —— 普攻那一行必须一位不变（不受电磁 DOT 干扰）
+      var gb = BUFFS.filter(function(x){ return x.id === "mce_pass_guishu"; })[0];
+      var gv = gb.value; gb.value = 0;
+      var n1off = axis({[nm]:0},[{t:1,chr:nm,skill:"e11"},{t:2,chr:nm,skill:"a01"}]);
+      gb.value = gv;
+      // 电髓：延1 → 下一位 菲比（z11 附光噪）→ 菲比 e11
+      var y1 = axis({[nm]:0,"菲比":0},[{t:1,chr:nm,skill:"延1"},{t:2,chr:"菲比",skill:"z11"},{t:3,chr:"菲比",skill:"e11"}]);
+      var y0 = axis({[nm]:0,"菲比":0},[{t:2,chr:"菲比",skill:"z11"},{t:3,chr:"菲比",skill:"e11"}]);
+      var self1 = axis({[nm]:0},[{t:1,chr:nm,skill:"延1"},{t:2,chr:nm,skill:"e21"}]);
+      var self0 = axis({[nm]:0},[{t:2,chr:nm,skill:"e21"}]);
+      // C5：e11 之后 +1s / +12s 的 e21
+      var w1 = axis({[nm]:5},[{t:1,chr:nm,skill:"e11"},{t:2,chr:nm,skill:"e21"}]);
+      var w2 = axis({[nm]:5},[{t:1,chr:nm,skill:"e11"},{t:12,chr:nm,skill:"e21"}]);
+      var w0 = axis({[nm]:0},[{t:1,chr:nm,skill:"e11"},{t:2,chr:nm,skill:"e21"}]);
+      return JSON.stringify({
+        guishu: { skill: one(g1,"e01"), base: one(g0,"e01") },
+        guishuBuff: { normal: gb.value, sameNormal: one(n1,"a01") === one(n1off,"a01") },
+        normal: { skill: one(n1,"a01"), base: one(n0,"a01") },
+        diemi: { mate: one(y1,"e11","菲比"), solo: one(y0,"e11","菲比") },
+        diemiSelf: { self: one(self1,"e21"), solo: one(self0,"e21") },
+        c5: { w1: one(w1,"e21"), w2: one(w2,"e21"), w0: one(w0,"e21") }
+      });
+    })()`));
+    const rGuishu = o.guishu.skill / o.guishu.base;
+    const rDiemi = o.diemi.mate / o.diemi.solo;
+    const rSelf = o.diemiSelf.self / o.diemiSelf.solo;
+    c297 = Math.abs(rGuishu - 1.20) < 0.005
+      && o.guishuBuff.sameNormal === true
+      && Math.abs(rDiemi - 1.25) < 0.005 && Math.abs(rSelf - 1) < 0.0005
+      && o.c5.w1 > o.c5.w2 && o.c5.w2 === o.c5.w0;
+    n297 = "归枢：e11 后共鸣技能 ×" + rGuishu.toFixed(3)
+      + "（普通攻击同轴 value 置 0 前后一位不变 " + o.guishuBuff.sameNormal + " ✓）"
+      + "｜电髓：下一位 ×" + rDiemi.toFixed(3) + "（自己 ×" + rSelf.toFixed(3) + " ✓）"
+      + "｜C5 临界共鸣：+1s " + o.c5.w1 + " / +12s " + o.c5.w2 + "（0 链 " + o.c5.w0 + "，窗 10 秒 ✓）";
+  } catch (e) { n297 = String(e.message); }
+  add("C297", "漂电归枢/电髓/C5窗口", c297, n297);
+
+  // C298 漂泊者-气动：C4 触发点收窄 + C6 补第二段 + 固有【空渡浮尘】
+  //   原文：C4「施放空中攻击**抃风儛润**时，共鸣技能伤害加成提升15%，持续5秒」（空11/空12）
+  //         C6「共鸣技能**缥缈无相**伤害倍率提升30%」= 两段 e21/e22（旧 onlySkills 只有 e21）
+  //         固有【空渡浮尘】「施放变奏技能**狂岚未尽**时，攻击提升20%，持续10秒」
+  //   守 3 件：① 空11 触发 C4（×1.15）、z01 不触发（×1.00）；② e22 在 6 链 ×1.30；③ 变1 之后 ×1.20。
+  let c298 = false, n298 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "漂泊者-气动"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
+      function one(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
+      var c4 = BUFFS.filter(function(x){ return x.id === "ch__4_skill_46"; })[0];
+      var v0 = c4.value;
+      var kongOn = one(axis(4, [{t:1,chr:nm,skill:"空11"},{t:2,chr:nm,skill:"e21"}]), "e21");
+      var zOn = one(axis(4, [{t:1,chr:nm,skill:"z01"},{t:2,chr:nm,skill:"e21"}]), "e21");
+      var solo = one(axis(4, [{t:2,chr:nm,skill:"e21"}]), "e21");
+      c4.value = 0;
+      var kongOff = one(axis(4, [{t:1,chr:nm,skill:"空11"},{t:2,chr:nm,skill:"e21"}]), "e21");
+      var zOff = one(axis(4, [{t:1,chr:nm,skill:"z01"},{t:2,chr:nm,skill:"e21"}]), "e21");
+      // 反向自证：C4 触发点还原成「任意」（去掉 skills）→ z01 也会触发
+      var bak = c4.skills; c4.value = v0; delete c4.skills;
+      var zBad = one(axis(4, [{t:1,chr:nm,skill:"z01"},{t:2,chr:nm,skill:"e21"}]), "e21");
+      c4.skills = bak;
+      var e22c6 = one(axis(6, [{t:1,chr:nm,skill:"e22"}]), "e22");
+      var e22c5 = one(axis(5, [{t:1,chr:nm,skill:"e22"}]), "e22");
+      var a1after = one(axis(0, [{t:1,chr:nm,skill:"变1"},{t:2,chr:nm,skill:"a1"}]), "a1");
+      var a1base = one(axis(0, [{t:2,chr:nm,skill:"a1"}]), "a1");
+      return JSON.stringify({ c4: { on: kongOn, off: kongOff, zOn: zOn, zOff: zOff, solo: solo, bad: zBad },
+        c6: { c6: e22c6, c5: e22c5 }, kongdu: { after: a1after, base: a1base }, bak: bak });
+    })()`));
+    const rC4 = o.c4.on / o.c4.off;
+    c298 = rC4 > 1.10 && rC4 < 1.16 && o.c4.zOn === o.c4.zOff && o.c4.bad > o.c4.zOff
+      && Math.abs(o.c6.c6 / o.c6.c5 - 1.30) < 0.005
+      && Math.abs(o.kongdu.after / o.kongdu.base - 1.20) < 0.005;
+    n298 = "C4：空11 触发后共鸣技能 " + o.c4.off + " → " + o.c4.on + "（×" + rC4.toFixed(3) + "）"
+      + "｜z01 触发 " + o.c4.zOff + " → " + o.c4.zOn + "（一位不变 = 不吃 ✓）"
+      + "｜反向自证 去掉 skills → z01 " + o.c4.zOff + " → " + o.c4.bad
+      + "｜C6：e22 6链/5链 ×" + (o.c6.c6 / o.c6.c5).toFixed(3)
+      + "｜空渡浮尘 ×" + (o.kongdu.after / o.kongdu.base).toFixed(3);
+  } catch (e) { n298 = String(e.message); }
+  add("C298", "漂气C4触发点/C6两段/空渡浮尘", c298, n298);
+
+  // C299 漂泊者-湮灭：C5 追加 50% 一段 + 暗流族类型按原文 + 暗涌窗口
+  //   原文 C5「处于【暗涌】状态时**第5段普攻**可额外造成一次湮灭伤害，此次伤害为第5段普攻伤害的50%」
+  //   → a10 五段 = 228.15%，额外一段 = 114.075%（DATA_STATES.漂泊者-湮灭 的 append，链 5 起）
+  //   守 4 件：① 5 链 a10 = 2 段、第二段倍率 114.075；4 链 = 1 段；
+  //            ② 类型按原文：a10/z22/s2 = 普攻、z23 = 共鸣技能（旧值全是重击）；
+  //            ③ z11 之后 a6 吃「暗涌」窗口（C6 暴击 + 固有变格湮灭+20%），0 链只吃变格；
+  //            ④ 反向自证：把 chainMin 改成 9 → 追加段消失。
+  let c299 = false, n299 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "漂泊者-湮灭"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
+      function hits(r, sid){ return r.hits.filter(function(x){ return String(x.sid)===String(sid); }).map(function(h){ return +h.mult.toFixed(3); }); }
+      var c5 = axis(5, [{t:1,chr:nm,skill:"a10"}]);
+      var c4 = axis(4, [{t:1,chr:nm,skill:"a10"}]);
+      var types = {};
+      ["a6","a10","z22","s2","z23","z11","z02"].forEach(function(c){
+        var sd = (SKILLS[nm]||[]).filter(function(x){ return (x.code||x.id)===c; })[0];
+        types[c] = sd ? sd.type : null;
+      });
+      var anyong6 = axis(6, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"a6"}]);
+      var anyong0 = axis(0, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"a6"}]);
+      var plain6 = axis(6, [{t:2,chr:nm,skill:"a6"}]);
+      var plain0 = axis(0, [{t:2,chr:nm,skill:"a6"}]);
+      function one(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
+      // 反向自证：chainMin 9
+      var st = window.DATA_STATES[nm];
+      var bak = st.rules[0].chainMin; st.rules[0].chainMin = 9;
+      var bad = axis(5, [{t:1,chr:nm,skill:"a10"}]);
+      st.rules[0].chainMin = bak;
+      return JSON.stringify({ c5: hits(c5,"a10"), c4: hits(c4,"a10"), bad: hits(bad,"a10"),
+        types: types, anyong: { c6: one(anyong6,"a6"), c0: one(anyong0,"a6"), plain6: one(plain6,"a6"), plain0: one(plain0,"a6") },
+        legacy: legacyOn(nm), bak: bak });
+    })()`));
+    c299 = o.c5.length === 2 && Math.abs(o.c5[1] - 114.075) < 0.01 && o.c4.length === 1
+      && o.bad.length === 1
+      && o.types.a6 === "普攻" && o.types.a10 === "普攻" && o.types.z22 === "普攻" && o.types.s2 === "普攻"
+      && o.types.z23 === "共鸣技能" && o.types.z11 === "重击" && o.types.z02 === "重击"
+      && o.anyong.c0 > o.anyong.plain0 && o.anyong.c6 > o.anyong.c0 && o.anyong.plain6 === o.anyong.plain0
+      && o.legacy === false;
+    n299 = "C5 5链 a10 两段 " + JSON.stringify(o.c5) + "（4 链 1 段；反向自证 chainMin=9 → " + o.bad.length + " 段）"
+      + "｜类型 a6/a10/z22/s2=" + [o.types.a6,o.types.a10,o.types.z22,o.types.s2].join("/") + "、z23=" + o.types.z23
+      + "、z11/z02=" + o.types.z11 + "/" + o.types.z02
+      + "｜暗涌：a6 0链 z11后 " + o.anyong.c0 + " / 无 z11 " + o.anyong.plain0
+      + "（×" + (o.anyong.c0 / o.anyong.plain0).toFixed(3) + " = 变格+20%）；6链 z11后 " + o.anyong.c6
+      + " / 无 z11 " + o.anyong.plain6;
+  } catch (e) { n299 = String(e.message); }
+  add("C299", "漂湮C5追加段/暗流类型/暗涌窗", c299, n299);
+
+  // C300 漂泊者-衍射：C1/C6 触发点补 e01 + 固有【屏息】+ 固有【静聆】
+  //   原文：C1「施放共鸣技能**浮声千斩**或**浮声千斩·旋音**时，暴击+15%/7秒」
+  //         C6「共鸣技能**浮声千斩**或**浮声千斩·旋音**命中时，目标衍射抗-10%/20秒」
+  //         固有【屏息】「普攻**浮声千斩·回声**（a11/a12）伤害提升60%」｜【静聆】「重击**鸣奏**(z11) 后攻击+15%/5秒」
+  //   守 4 件：① e01 之后 e01 在 1 链吃到暴击（×>1），0 链 = ×1；6 链同时吃到减抗；
+  //            ② 屏息 a11 ×1.6、a12 ×1.6；③ 静聆 z11 之后 e01 ×1.15 的近似倍率；
+  //            ④ 反向自证：把 C1 的 skills 去掉 e01 → 1 链不再涨。
+  let c300 = false, n300 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = "漂泊者-衍射"; ensureChar(nm);
+      function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
+      function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
+      function one(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
+      var c1pre = function(ch, on){
+        var b = BUFFS.filter(function(x){ return x.id==="lum_c1_crit"; })[0];
+        var bak = b.skills; if (!on) b.skills = ["e11","e12"];
+        var v = one(axis(ch, [{t:1,chr:nm,skill:"e01"},{t:2,chr:nm,skill:"e01"}]), "e01");
+        b.skills = bak; return v;
+      };
+      var e01c0 = c1pre(0, true), e01c1 = c1pre(1, true), e01c6 = c1pre(6, true), e01c1off = c1pre(1, false);
+      // 屏息：a11/a12 各一次，对照 = 把条目 value 置 0
+      var px = BUFFS.filter(function(x){ return x.id==="lum_pass_pingxi"; })[0];
+      var a11 = one(axis(0, [{t:1,chr:nm,skill:"a11"}]), "a11");
+      var a12 = one(axis(0, [{t:1,chr:nm,skill:"a12"}]), "a12");
+      px.value = 0;
+      var a11b = one(axis(0, [{t:1,chr:nm,skill:"a11"}]), "a11");
+      var a12b = one(axis(0, [{t:1,chr:nm,skill:"a12"}]), "a12");
+      px.value = 0.6;
+      // 静聆
+      var jl1 = one(axis(0, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"e01"}]), "e01");
+      var jl0 = one(axis(0, [{t:2,chr:nm,skill:"e01"}]), "e01");
+      return JSON.stringify({ c1: { c0: e01c0, c1: e01c1, c6: e01c6, c1off: e01c1off },
+        pingxi: { a11: a11, a11b: a11b, a12: a12, a12b: a12b },
+        jingling: { after: jl1, base: jl0 } });
+    })()`));
+    const rC1 = o.c1.c1 / o.c1.c0, rC1off = o.c1.c1off / o.c1.c0, rC6 = o.c1.c6 / o.c1.c1;
+    const rA11 = o.pingxi.a11 / o.pingxi.a11b, rA12 = o.pingxi.a12 / o.pingxi.a12b;
+    const rJl = o.jingling.after / o.jingling.base;
+    c300 = Math.abs(rC1 - 1) > 0.01 && Math.abs(rC1off - 1) < 0.0005 && rC6 > 1
+      && Math.abs(rA11 - 1.6) < 0.01 && Math.abs(rA12 - 1.6) < 0.01
+      && rJl > 1.10 && rJl < 1.16;
+    n300 = "C1 触发点：e01 之后 e01  1链/0链 ×" + rC1.toFixed(3) + "（反向自证 去掉 e01 → ×" + rC1off.toFixed(3) + "）"
+      + "｜C6 减抗 6链/1链 ×" + rC6.toFixed(3)
+      + "｜屏息 a11 ×" + rA11.toFixed(3) + "、a12 ×" + rA12.toFixed(3)
+      + "｜静聆 z11 后 e01 ×" + rJl.toFixed(3);
+  } catch (e) { n300 = String(e.message); }
+  add("C300", "漂衍C1/C6补e01/屏息/静聆", c300, n300);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

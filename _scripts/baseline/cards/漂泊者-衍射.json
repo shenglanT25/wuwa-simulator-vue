@@ -1,0 +1,1464 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "漂泊者-衍射",
+ "key": "漂泊者-衍射",
+ "canonKey": "漂泊者-衍射",
+ "elem": "衍射",
+ "role": "主C",
+ "generatedAt": "2026-11-17T12:17:53.834Z",
+ "engine": {
+  "git": "4e39077",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "testBaseline": {
+   "plan_jin": 1079476,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "赞菲光队成员。抓 B11 的四处：C1/C6 触发点补 e01（原文两个技能都写）、固有【屏息】回声 ×1.6、固有【静聆】鸣奏后攻击 +15%/5s、变1 施放类型改「变奏」；声骸技能 q 是热熔（属性过滤复核点）。",
+ "panel": {
+  "spec": {
+   "key": "漂泊者-衍射",
+   "set": null,
+   "setName": null,
+   "setAlt": [],
+   "weaponName": "",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★衍射增伤",
+    "3★衍射增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "template",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "missing",
+   "mains": "template:T-STD",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": null,
+  "mainRaw": null,
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 962,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": true,
+   "set": "cjyd",
+   "weaponName": "千古洑流",
+   "sameSet": false,
+   "sameWeapon": false,
+   "samePanelNumbers": false,
+   "identical": false,
+   "handPanel": {
+    "whiteAtk": 962,
+    "atkPct": 0.705,
+    "fixAtk": 490,
+    "lifePct": 0,
+    "flatLife": 5030,
+    "defPct": 0.237,
+    "erPct": 0,
+    "elem": 0.72,
+    "skill": 0,
+    "crit": 0.648,
+    "cdm": 1.238
+   },
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": "cjyd → null",
+    "weapon": "千古洑流 → ",
+    "numbers": "面板合计不同（主词条/副词条口径不同）"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case/漂泊者-衍射/e01",
+   "kind": "skill",
+   "skill": "e01",
+   "skillName": "技能伤害",
+   "skillType": "共鸣技能",
+   "mult": 236.19,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 9672.125,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 9672.125,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 10007.656,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 10007.656,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 11120.236,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 11120.236,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 11120.236,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 11120.236,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 11120.236,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 11120.236,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 11120.236,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 11120.236,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 12355.818,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 236.19,
+       "dmg": 12355.818,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=10007.656 / c2=11120.236 / c6=12355.818（共 4 档）"
+  },
+  {
+   "id": "case/漂泊者-衍射/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "浮声千斩·旋音伤害",
+   "skillType": "共鸣技能",
+   "mult": 258.16,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 10571.81,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 10571.81,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 10938.552,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 10938.552,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 12154.622,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 12154.622,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 12154.622,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 12154.622,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 12154.622,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 12154.622,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 12154.622,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 12154.622,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 13505.136,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.16,
+       "dmg": 13505.136,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=10938.552 / c2=12154.622 / c6=13505.136（共 4 档）"
+  },
+  {
+   "id": "case/漂泊者-衍射/a11",
+   "kind": "skill",
+   "skill": "a11",
+   "skillName": "浮声千斩·回声一段伤害",
+   "skillType": "共鸣技能",
+   "mult": 127.248,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5210.884,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5210.884,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5210.884,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5210.884,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 5790.193,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5790.193,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 5790.193,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5790.193,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 5790.193,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5790.193,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 5790.193,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5790.193,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 5790.193,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 127.248,
+       "dmg": 5790.193,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=5790.193（共 2 档）"
+  },
+  {
+   "id": "case/漂泊者-衍射/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 874.77,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 32500.398,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 32500.398,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 32500.398,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 32500.398,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 36279.514,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 36279.514,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 36279.514,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 36279.514,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 36279.514,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 36279.514,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 43837.746,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 43837.746,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 43837.746,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 874.77,
+       "dmg": 43837.746,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=36279.514 / c5=43837.746（共 3 档）"
+  },
+  {
+   "id": "case/漂泊者-衍射/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 168.99,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 6278.499,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 6278.499,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 6278.499,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 6278.499,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 7008.557,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 7008.557,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 7008.557,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 7008.557,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 7008.557,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 7008.557,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 7008.557,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 7008.557,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 7008.557,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 168.99,
+       "dmg": 7008.557,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=7008.557（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/漂泊者-衍射/a01/afterE11C6",
+   "kind": "source",
+   "target": "漂泊者-衍射",
+   "targetSkill": "a01",
+   "panels": [
+    {
+     "chr": "漂泊者-衍射",
+     "spec": {
+      "key": "漂泊者-衍射",
+      "set": null,
+      "setName": null,
+      "setAlt": [],
+      "weaponName": "",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 962,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "template",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "missing",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "漂泊者-衍射": 6
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "漂泊者-衍射",
+     "skill": "e11"
+    },
+    {
+     "t": 2,
+     "chr": "漂泊者-衍射",
+     "skill": "a01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "漂泊者-衍射",
+     "skill": "a01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 2972.03,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 59.15,
+      "dmg": 2972.03,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 2453.14,
+    "soloHits": 1,
+    "ratio": 1.211520745,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.19,
+     1.23
+    ]
+   },
+   "note": "维度③：同一次 e11（旋音）同时开两扇窗 —— C1「暴击 +15%/7 秒」与 C6「目标衍射抗 −10%/20 秒」，a01（衍射普攻）两样都吃 → 实测 ×1.2115（抗性区 0.9→1.0 = ×1.111 叠暴击期望 ×1.0903）。★ 观测量必须用**不触发这两条链**的衍射技能（a01 普攻）：拿 e01 自己当观测量时，它本身就在 C6 的触发列表里，自己给自己开窗 → 两臂都吃减抗，比值恒为 1（本批踩过）。★ C1 单独生效由 C300 的裸面板断言守（那里 1链/0链 = ×1.065）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/漂泊者-衍射/e01/afterZ11",
+   "kind": "source",
+   "target": "漂泊者-衍射",
+   "targetSkill": "e01",
+   "panels": [
+    {
+     "chr": "漂泊者-衍射",
+     "spec": {
+      "key": "漂泊者-衍射",
+      "set": null,
+      "setName": null,
+      "setAlt": [],
+      "weaponName": "",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 962,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "template",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "missing",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "漂泊者-衍射": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "漂泊者-衍射",
+     "skill": "z11"
+    },
+    {
+     "t": 2,
+     "chr": "漂泊者-衍射",
+     "skill": "e01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "漂泊者-衍射",
+     "skill": "e01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 10289.492,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 236.19,
+      "dmg": 10289.492,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 9672.125,
+    "soloHits": 1,
+    "ratio": 1.06382951,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.05,
+     1.08
+    ]
+   },
+   "note": "维度③：固有【静聆】「施放重击鸣奏后攻击 +15%/5s」→ e01 涨。实测 ×1.064 = 攻击区加算池（(1+0.15+基础攻击%)/(1+基础攻击%)），不是 1.15",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/漂泊者-衍射/e01/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e01",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 1190.370277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1309.407305
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-衍射/e01/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e01",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 1190.370277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1309.407305
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-衍射/e01/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e01",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.04361099,
+    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04361099,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 1190.370277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1242.283503
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-衍射/e01/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e01",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.05111208,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.05111208,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 1190.370277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1251.212578
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-衍射/e01/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e01",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 1190.370277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 1254.549005
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

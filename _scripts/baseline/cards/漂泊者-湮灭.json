@@ -1,0 +1,1446 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "漂泊者-湮灭",
+ "key": "漂泊者-湮灭",
+ "canonKey": "漂泊者-湮灭",
+ "elem": "湮灭",
+ "role": "主C",
+ "generatedAt": "2026-11-17T12:17:53.797Z",
+ "engine": {
+  "git": "4e39077",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "testBaseline": {
+   "plan_jin": 1079476,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓 B11 的三条：C5「暗涌第5段普攻追加一次 50%」（DATA_STATES append，链 5 起）、暗流族 14 条类型按原文改正（a6~a10/下落/闪避反击 = 普攻、破命 = 共鸣技能）、暗涌窗口（C6 暴击 + 固有【变格】湮灭 +20%，untilLeave 近似）。",
+ "panel": {
+  "spec": {
+   "key": "漂泊者-湮灭",
+   "set": null,
+   "setName": null,
+   "setAlt": [],
+   "weaponName": "",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★湮灭增伤",
+    "3★湮灭增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "湮灭增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "湮灭增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "template",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "missing",
+   "mains": "template:T-STD",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": null,
+  "mainRaw": null,
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 999,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/漂泊者-湮灭/a10",
+   "kind": "skill",
+   "skill": "a10",
+   "skillName": "暗流·普攻第五段伤害",
+   "skillType": "普攻",
+   "mult": 228.15,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 8744.744,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8744.744,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8744.744,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8744.744,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8744.744,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 13117.116,
+     "hits": 2,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      },
+      {
+       "idx": 2,
+       "mult": 114.075,
+       "dmg": 4372.372,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 13117.116,
+     "hits": 2,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.15,
+       "dmg": 8744.744,
+       "auto": 0
+      },
+      {
+       "idx": 2,
+       "mult": 114.075,
+       "dmg": 4372.372,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=13117.116（共 2 档）"
+  },
+  {
+   "id": "case/漂泊者-湮灭/z11",
+   "kind": "skill",
+   "skill": "z11",
+   "skillName": "灭音伤害",
+   "skillType": "重击",
+   "mult": 228.14,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 12597.98,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 12597.98,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 12597.98,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 12597.98,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 12597.98,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 12597.98,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 12597.98,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 12597.98,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 13997.756,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 13997.756,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 13997.756,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 13997.756,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 14483.345,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 228.14,
+       "dmg": 14483.345,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=13997.756 / c6=14483.345（共 3 档）"
+  },
+  {
+   "id": "case/漂泊者-湮灭/z23",
+   "kind": "skill",
+   "skill": "z23",
+   "skillName": "暗流·破命伤害",
+   "skillType": "共鸣技能",
+   "mult": 592.5,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 25039.579,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 25039.579,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 29215.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 29215.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 29215.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 29215.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 29215.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 29215.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 29215.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 29215.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 29215.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 29215.162,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 29215.162,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 592.5,
+       "dmg": 29215.162,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=29215.162（共 2 档）"
+  },
+  {
+   "id": "case/漂泊者-湮灭/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 1520.9,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 58294.461,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 58294.461,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 58294.461,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 58294.461,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 58294.461,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 58294.461,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 58294.461,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 58294.461,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 64771.623,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 64771.623,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 64771.623,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 64771.623,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 64771.623,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1520.9,
+       "dmg": 64771.623,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=64771.623（共 2 档）"
+  },
+  {
+   "id": "case/漂泊者-湮灭/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 198.81,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 7620.173,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 198.81,
+       "dmg": 7620.173,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 7620.173）——按口径只存 1 条断言"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/漂泊者-湮灭/a6/insideAnyong",
+   "kind": "source",
+   "target": "漂泊者-湮灭",
+   "targetSkill": "a6",
+   "panels": [
+    {
+     "chr": "漂泊者-湮灭",
+     "spec": {
+      "key": "漂泊者-湮灭",
+      "set": null,
+      "setName": null,
+      "setAlt": [],
+      "weaponName": "",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 999,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "template",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "missing",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "漂泊者-湮灭": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "漂泊者-湮灭",
+     "skill": "z11"
+    },
+    {
+     "t": 2,
+     "chr": "漂泊者-湮灭",
+     "skill": "a6"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "漂泊者-湮灭",
+     "skill": "a6"
+    }
+   ],
+   "expect": {
+    "targetDmg": 2411.834,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 56.37,
+      "dmg": 2411.834,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 2160.601,
+    "soloHits": 1,
+    "ratio": 1.11627922,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.1,
+     1.13
+    ]
+   },
+   "note": "维度③：固有【变格】「处于暗涌状态时湮灭伤害加成 +20%」→ z11（灭音）之后 a6 涨。实测 ×1.116 = 属性增伤加算池口径（(1+0.20+基础湮灭增伤)/(1+基础湮灭增伤)）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/漂泊者-湮灭/a6/noAnyong",
+   "kind": "source",
+   "target": "漂泊者-湮灭",
+   "targetSkill": "a6",
+   "panels": [
+    {
+     "chr": "漂泊者-湮灭",
+     "spec": {
+      "key": "漂泊者-湮灭",
+      "set": null,
+      "setName": null,
+      "setAlt": [],
+      "weaponName": "",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★湮灭增伤",
+       "3★湮灭增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "湮灭增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 999,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "template",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "missing",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "漂泊者-湮灭": 6
+   },
+   "axis": [
+    {
+     "t": 2,
+     "chr": "漂泊者-湮灭",
+     "skill": "a6"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "漂泊者-湮灭",
+     "skill": "a6"
+    }
+   ],
+   "expect": {
+    "targetDmg": 2160.601,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 1,
+      "mult": 56.37,
+      "dmg": 2160.601,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 2160.601,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度③对照：6 链但没有 z11（没进暗涌）→ 暴击/变格都不该生效，比值必须 1（自比自）。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/漂泊者-湮灭/a6/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a6",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 284.098279,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 312.508107
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-湮灭/a6/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a6",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 284.098279,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 312.508107
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-湮灭/a6/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a6",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.04361099,
+    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04361099,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 284.098279,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 296.488086
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-湮灭/a6/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a6",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.05111208,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.05111208,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 284.098279,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 298.619133
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-湮灭/a6/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "a6",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 284.098279,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 299.415417
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

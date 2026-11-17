@@ -119,9 +119,18 @@ window.DATA_BUFFS = [
     name:"今汐2链·非战斗>4秒回50点韶光(不进伤害)" },
   { id:"jin_bp_atk",  chr:"jin", skill:"任意", dur:999, zone:"atk",  value:0.12, name:"今汐突破·攻击+12%(常驻)", who:"今汐" },  { id:"jin_bp_crit", chr:"jin", skill:"任意", dur:999, zone:"crit", value:0.08, name:"今汐突破·暴击+8%(常驻)", who:"今汐" },
   { id:"jin_set5",    chr:"jin", fromSet:"fuxing", skill:"变1", dur:15, zone:"elem", elemType:"衍射", value:0.30, team:true, name:"浮星祛暗5件套·变奏登场衍射+30%(15s)", who:"今汐" },
-  // —— 漂泊者-衍射 6链·长路归鸣 ——
-  { id:"lum_c1_crit", chr:"漂泊者-衍射", chain:1, skills:["e11","e12"], dur:7, zone:"crit", value:0.15, name:"光主1链·始源纪行·暴击+15%(7s)", who:"漂泊者-衍射" },
-  { id:"lum_c6_res", chr:"漂泊者-衍射", chain:6, skills:["e11","e12"], dur:20, zone:"res", elemType:"衍射", value:-0.10, team:true, name:"光主6链·长路归鸣·衍射抗-10%(20s)", who:"漂泊者-衍射" },
+  // —— 漂泊者-衍射（光主）· B11 收口 v389 ——
+  //   原文（_scripts\_appfeng-cache\1501.json）：
+  //     C1【始源纪行】「施放共鸣技能**浮声千斩**或共鸣技能**浮声千斩·旋音**时，漂泊者的暴击提升15%，持续7秒。」
+  //     C6【长路归鸣】「共鸣技能**浮声千斩**或共鸣技能**浮声千斩·旋音**命中目标时，目标衍射伤害抗性降低10%，持续20秒。」
+  //   ★ 两条原文都点名两个技能：浮声千斩 = e01（共鸣技能本体）；浮声千斩·旋音 = e11（旋音本体）+ e12（旋音飞轮·
+  //     同一次施放的两跳）。旧条目只写 e11/e12 → **e01 从来没吃到过**（B11 补）。
+  { id:"lum_c1_crit", chr:"漂泊者-衍射", chain:1, skills:["e01","e11","e12"], dur:7, zone:"crit", value:0.15, name:"光主1链·始源纪行·暴击+15%(7s)", who:"漂泊者-衍射" },
+  { id:"lum_c6_res", chr:"漂泊者-衍射", chain:6, skills:["e01","e11","e12"], dur:20, zone:"res", elemType:"衍射", value:-0.10, team:true, name:"光主6链·长路归鸣·衍射抗-10%(20s)", who:"漂泊者-衍射" },
+  //   固有【屏息】「普攻**浮声千斩·回声**的伤害提升60%」→ 回声两段 a11/a12 ×1.6（此前全库 0 条目）
+  { id:"lum_pass_pingxi", chr:"漂泊者-衍射", skill:"任意", dur:999, zone:"mult", value:0.60, onlySkills:["a11","a12"], name:"光主固有·屏息·回声伤害倍率+60%", who:"漂泊者-衍射" },
+  //   固有【静聆】「施放重击**鸣奏**后，漂泊者的攻击提升15%，持续5秒。」→ 触发点 z11（重击·鸣奏）
+  { id:"lum_pass_jingling", chr:"漂泊者-衍射", skill:"z11", dur:5, zone:"atk", value:0.15, name:"光主固有·静聆·鸣奏后攻击+15%(5s)", who:"漂泊者-衍射" },
   // —— v311：光主6链 ——
 
   // —— 守岸人（共用，见上方 shou_* 条目）——
@@ -476,7 +485,20 @@ window.DATA_BUFFS = [
   //   （panelEROf 汇总 zone:"er"；ER 本身不进直伤乘区，只喂「按共鸣效率换算」的效果）
   { id:"mo_passive_er", chr:"mo", skill:"任意", dur:999, zone:"er", value:0.10, name:"莫宁固有·蓝图·共鸣效率+10%", who:"莫宁" },
   // ===== P6：共鸣链 buff（自动解析 + 人工复核，非 mult 类 87 条）=====
-  { id:"ch__5_cdm_1", chr:"漂泊者-导电", chain:5, dur:999, needFlag:true, zone:"cdm", value:0.2, name:"漂泊者-导电5链·临界共鸣状态爆伤+20%(勾选满足)", who:"漂泊者-导电" },
+  // ★ v389 B11：漂泊者-导电 C5「**临界共鸣**状态期间暴击伤害提升20%」——
+  //   临界共鸣 = 长按施放共鸣技能【超负荷】(e11) 进入；「处于战斗状态时每秒消耗10%上限的【霆怒】」，
+  //   霆怒上限 100 点 ⇒ 至少 10 秒（原文未给千声翻涌的霆怒回复量，故取 10 秒窗，见 59 号 §6 待拍板）。
+  //   旧条目是 needFlag 常驻手动门 → 去门 + 收窗。
+  { id:"ch__5_cdm_1", chr:"漂泊者-导电", chain:5, skill:"e11", dur:10, zone:"cdm", value:0.2, name:"漂泊者-导电5链·临界共鸣爆伤+20%(超负荷后10s)", who:"漂泊者-导电" },
+  //   固有【归枢】「长按施放共鸣技能**超负荷**后，自身共鸣技能伤害加成提升20%，持续20秒，若切换至其他角色则该效果提前结束。」
+  //   ★ 「切换则提前结束」没有对应原语（`scope:"onfield"` 只挡后台伤害、不关窗）→ 用 20 秒窗近似，已登记待拍板。
+  { id:"mce_pass_guishu", chr:"漂泊者-导电", skill:"e11", dur:20, zone:"skill", value:0.20, type:"共鸣技能", name:"漂电固有·归枢·超负荷后共鸣技能增伤+20%(20s)", who:"漂泊者-导电" },
+  //   延奏【殷殷其雷】「下一位登场角色获得**电髓**…持有电髓的角色**附加异常效应**后，消耗电髓并获得**全伤害加深25%**，
+  //   持续14秒，切换至其他角色时该效果提前结束。」
+  //   ★ 引擎的 forNext 条目只能在**施放者自己的事件**上触发（isActive 先判 chrSame）→ 取「延奏时刻起 14 秒窗」，
+  //     「要等下一名角色真的附加了异常效应才开始」这一层未建模（已登记待拍板，59 号 §6 Q4）。
+  { id:"mce_yy_diemi", chr:"漂泊者-导电", skill:"延1", forNext:true, dur:14, zone:"deep", value:0.25, scope:"onfield",
+    name:"漂电延奏·电髓·下一位登场角色全伤加深+25%(14s)", who:"漂泊者-导电" },
   { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:999, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },
   // v365 B3：C3 的预调色改为**逐层**（原 ch__3_elem_3 是「25 层满层 +1375%」的 needFlag 手动门，且没锁技能，
   //   1375% 会加到琳奈**所有**衍射技能上；原文只管「加色混合 e11」）→ 该条已删除，改由 DATA_STATES.琳奈 驱动：
@@ -600,7 +622,12 @@ window.DATA_BUFFS = [
   { id:"ch__4_skill_43", chr:"忌炎", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"重击", team:1, name:"忌炎4链·解放后全队重击+25%(30s)", who:"忌炎" },
   { id:"ch__5_atk_44", chr:"忌炎", chain:5, dur:8, zone:"atk", value:0.45, name:"忌炎5链·攻击+45.0%", who:"忌炎" },
   { id:"ch__3_elem_45", chr:"漂泊者-气动", chain:3, dur:999, zone:"elem", elemType:"气动", value:0.15, name:"漂泊者-气动3链·气动 属性增伤+15.0%", who:"漂泊者-气动" },
-  { id:"ch__4_skill_46", chr:"漂泊者-气动", chain:4, dur:5, zone:"skill", value:0.15, type:"共鸣技能", name:"漂泊者-气动4链·共鸣技能 技能增伤+15.0%", who:"漂泊者-气动" },
+  // ★ v389 B11：漂泊者-气动 C4 原文「施放空中攻击**抃风儛润**时，共鸣技能伤害加成提升15%，持续5秒。」
+  //   旧条目没有触发技能 → 引擎按 `skill:"任意"` 处理 = 第一次命中后就一直挂着（近似成常驻）。
+  //   按原文收窄到 空11/空12（抃风儛润两段）。
+  { id:"ch__4_skill_46", chr:"漂泊者-气动", chain:4, skills:["空11","空12"], dur:5, zone:"skill", value:0.15, type:"共鸣技能", name:"漂泊者-气动4链·抃风儛润后共鸣技能+15%(5s)", who:"漂泊者-气动" },
+  //   固有【空渡浮尘】「施放变奏技能**狂岚未尽**时，攻击提升20%，持续10秒。」→ 此前全库 0 条目
+  { id:"mca_pass_kongdu", chr:"漂泊者-气动", skill:"变1", dur:10, zone:"atk", value:0.20, name:"漂气固有·空渡浮尘·变奏后攻击+20%(10s)", who:"漂泊者-气动" },
   // 鉴心4链为涤净力场范围+33%，无伤害倍率，不再保留占位增伤
   // 卡卡罗2/4链由 kk_c2_skill / kk_c4_team 承担（带触发）
   // v356 去双算：卡卡罗3链「杀戮武装期间导电+25%」保留手动门 kk_c3_elem；
@@ -622,7 +649,14 @@ window.DATA_BUFFS = [
   { id:"ch__5_skill_61", chr:"漂泊者-衍射", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"漂泊者-衍射5链·共鸣解放 技能增伤+40.0%", who:"漂泊者-衍射" },
   { id:"ch__1_skill_62", chr:"漂泊者-湮灭", chain:1, dur:999, zone:"skill", value:0.3, type:"共鸣技能", name:"漂泊者-湮灭1链·共鸣技能 技能增伤+30.0%", who:"漂泊者-湮灭" },
   { id:"mch_c4_res", chr:"漂泊者-湮灭", chain:4, skills:["z11","r1"], dur:20, zone:"res", elemType:"湮灭", value:-0.10, team:true, name:"漂泊者-湮灭4链·灭音/临渊死寂后湮灭抗-10%(20s)", who:"漂泊者-湮灭" },
-  { id:"mch_c6_crit", chr:"漂泊者-湮灭", chain:6, dur:999, needFlag:true, zone:"crit", value:0.25, name:"漂泊者-湮灭6链·暗涌状态暴击+25%(勾选满足)", who:"漂泊者-湮灭" },
+  { id:"mch_c6_crit", chr:"漂泊者-湮灭", chain:6, skill:"z11", dur:600, untilLeave:true, zone:"crit", value:0.25, name:"漂泊者-湮灭6链·暗涌状态暴击+25%", who:"漂泊者-湮灭" },
+  // ★ v389 B11：漂泊者-湮灭 的【暗涌】三条（C6 暴击 / 固有【变格】湮灭+20%）统一用 `untilLeave` 窗口表达：
+  //   触发 = z11（重击·灭音「施放灭音后，进入暗涌状态」原文 1001707 skill）；
+  //   闭合 = 他离场后再登场（引擎 v376 原语）。**原文未给暗涌的结束条件**（只写「施放灭音后进入暗涌状态」），
+  //   所以这是近似，已登记 23 号 §12 待拍板；去掉了旧条目的 needFlag 手动门。
+  //   ★ `dur` 必须 **< 999**：`TL.preloadBuffs` 只放过带 `skills`（数组）的条目，写 `skill:"z11" + dur:999`
+  //     会被当成常驻 buff 从 0 秒预加载（= 暗涌永远生效），这也是本批踩到并修掉的坑。
+  { id:"mch_pass_biange", chr:"漂泊者-湮灭", skill:"z11", dur:600, untilLeave:true, zone:"elem", elemType:"湮灭", value:0.20, name:"漂泊者-湮灭固有·变格·暗涌状态湮灭伤害+20%", who:"漂泊者-湮灭" },
   { id:"ch__3_deep_63", chr:"灯灯", chain:3, onlySkills:["r1"], zone:"deep", value:0.3, dur:999, name:"灯灯3链·共鸣解放啾啾专送 全伤加深+30%", who:"灯灯" },
   // ★ v380 B7 修正：原文（1504.json mingzuo C3）「**共鸣解放啾啾专送**造成的伤害提升30%」—— 原条目没有 onlySkills，
   //   等于把她**全部技能**都 +30% 加深（偏高）。按原文收窄到 `r1`（共鸣解放·啾啾专送）。灯灯不在预设两队，基线 0 变化。
@@ -733,7 +767,7 @@ window.DATA_BUFFS = [
   { id:"xly_ruizhi_elem", chr:"相里要", skill:"共鸣技能", dur:8, zone:"elem", elemType:"导电", value:0.20, name:"相里要固有·睿知 导电伤害加成+5%×4层(8s)", who:"相里要" },
   { id:"yl_c3_mult", chr:"吟霖", chain:3, skill:"任意", onlySkills:["e41"], dur:999, zone:"mult", value:0.55, name:"吟霖3链·审判之雷倍率+55%", who:"吟霖" },
   { id:"mu_22", chr:"漂泊者-气动", chain:5, dur:999, zone:"multType", value:0.2, skillTypes:["共鸣解放"], name:"漂泊者-气动5链·共鸣解放倍率+20%", who:"漂泊者-气动" },
-  { id:"mu_23", chr:"漂泊者-气动", chain:6, dur:999, zone:"mult", value:0.3, onlySkills:["e21"], name:"漂泊者-气动6链·倍率+30%(s15)", who:"漂泊者-气动" },
+  { id:"mu_23", chr:"漂泊者-气动", chain:6, dur:999, zone:"mult", value:0.3, onlySkills:["e21","e22"], name:"漂泊者-气动6链·缥缈无相倍率+30%", who:"漂泊者-气动" },
   { id:"ake_c3_hv", chr:"安可", chain:3, dur:999, zone:"multType", skillTypes:["重击"], value:0.40, name:"安可3链·白咩/黑咩重击倍率+40%", who:"安可" },
   { id:"mu_25", chr:"灯灯", chain:5, dur:999, zone:"mult", value:1.0, onlySkills:["a32"], name:"灯灯5链·倍率+100%(s13)", who:"灯灯" },
   // —— v380 B7：灯灯 两条固有 + C2 + 延奏 按 1504.json 原文补齐（此前全库 0 条）——
@@ -1005,14 +1039,30 @@ window.DATA_BUFFS = [
   { id:"st_mtf_c2", chr:"莫特斐", chain:2, skill:"任意", dur:1, zone:"utility", name:"莫特斐2链·声骸技能后额外回10共鸣能量(20s ICD)（无伤害数值）", who:"莫特斐" },
   { id:"st_mtf_c4", chr:"莫特斐", chain:4, skill:"r01", dur:27, zone:"utility", name:"莫特斐4链·浮翼狂想持续时间+7秒（无伤害数值）", who:"莫特斐" },
   { id:"st_qs_c1", chr:"秋水", chain:1, skill:"任意", dur:999, zone:"utility", name:"秋水1链·移位戏法冷却-4秒（无伤害数值）", who:"秋水" },
-  { id:"st_mca_c1", chr:"漂泊者-气动", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"漂气1链·抗打断（手动）", who:"漂泊者-气动" },
-  { id:"st_mca_c2", chr:"漂泊者-气动", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂气2链·治疗（手动）", who:"漂泊者-气动" },
-  { id:"st_mch_c2", chr:"漂泊者-湮灭", chain:2, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂湮2链·冷却（手动）", who:"漂泊者-湮灭" },
-  { id:"st_mch_c3", chr:"漂泊者-湮灭", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂湮3链·回血（手动）", who:"漂泊者-湮灭" },
-  { id:"st_mcs_c3", chr:"漂泊者-衍射", chain:3, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"漂衍3链·共鸣效率20s（手动）", who:"漂泊者-衍射" },
-  { id:"st_mcs_c4", chr:"漂泊者-衍射", chain:4, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"漂衍4链·治疗（手动）", who:"漂泊者-衍射" },
-  { id:"st_mce_c1", chr:"漂泊者-导电", chain:1, skill:"任意", dur:10, needFlag:true, zone:"utility", name:"漂电1链·抗打断（手动）", who:"漂泊者-导电" },
-  { id:"st_mce_c2", chr:"漂泊者-导电", chain:2, skill:"任意", dur:15, needFlag:true, zone:"utility", name:"漂电2链·5层电磁（手动）", who:"漂泊者-导电" },
+  // ===== v389 B11：漂泊者四形态的 utility 条目（原文条件明确 → 去掉 needFlag 手动门）=====
+  //   漂气 C1「施放空中攻击**抃风儛润**时，获得抗打断提升效果，持续3秒」→ 触发 空11/空12、3 秒
+  { id:"st_mca_c1", chr:"漂泊者-气动", chain:1, skills:["空11","空12"], dur:3, zone:"utility", name:"漂气1链·抃风儛润抗打断3秒（进伤害=无）", who:"漂泊者-气动" },
+  //   漂气 C2「施放共鸣技能**缥缈无相**时，队伍中登场角色获得持续回复生命效果，每3秒回复漂泊者20%攻击的生命值，持续30秒…」
+  //   → 治疗量按**攻击**结算，引擎 heal 字段只支持生命%（见 23 号 §2），故只登记事件不写数值
+  { id:"st_mca_c2", chr:"漂泊者-气动", chain:2, skills:["e21","e22"], dur:30, zone:"utility", name:"漂气2链·缥缈无相后登场角色每3秒回20%攻击(30s)（治疗不进伤害）", who:"漂泊者-气动" },
+  //   漂湮 C2「施放重击**灭音**进入暗涌状态时，重置共鸣技能的冷却时间」→ 触发 z11（无伤害数值）
+  { id:"st_mch_c2", chr:"漂泊者-湮灭", chain:2, skill:"z11", dur:1, zone:"utility", name:"漂湮2链·灭音后重置共鸣技能冷却（无伤害数值）", who:"漂泊者-湮灭" },
+  //   漂湮 C3「暗涌状态时，**第5段普攻**命中敌人时，可回复已损失生命值10%」→ 触发 a10
+  { id:"st_mch_c3", chr:"漂泊者-湮灭", chain:3, skills:["a10"], dur:1, zone:"utility", name:"漂湮3链·暗涌第5段普攻回血10%已损失（治疗不进伤害）", who:"漂泊者-湮灭" },
+  //   漂湮 固有【拢音】「暗涌状态时，**普攻**命中目标时额外回复1点共鸣能量，该效果每秒可触发1次」→ 此前全库 0 条目
+  { id:"st_mch_longyin", chr:"漂泊者-湮灭", skills:["a6","a7","a8","a9","a10"], dur:999, zone:"utility", name:"漂湮固有·拢音·暗涌普攻命中+1共鸣能量(1s ICD)（回能不建模）", who:"漂泊者-湮灭" },
+  //   漂衍 C3 的 `st_mcs_c3` **已删**（v389 B11）：它与 `ch__3_er_60`（共鸣效率+20%）完全重复，
+  //     且 er 不进直伤乘区 → 原来在 audit ⑤ 里一直挂着「同角色同链两条」。原文「漂泊者的共鸣效率提升20%」只有一条。
+  //   漂衍 C4「施放共鸣解放**回响奏鸣**时，为队伍中的角色持续回复生命值，每秒回复量相当于自身攻击的20%，持续5秒」→ 触发 r1
+  { id:"st_mcs_c4", chr:"漂泊者-衍射", chain:4, skill:"r1", dur:5, zone:"utility", name:"漂衍4链·回响奏鸣后每秒回20%攻击(5s)（治疗不进伤害）", who:"漂泊者-衍射" },
+  //   漂电 C1「施放**常态攻击**和共鸣技能**千声翻涌**时，获得抗打断提升效果，持续0.5秒」→ 按原文两支收窄（e01/r1 不吃）
+  { id:"st_mce_c1", chr:"漂泊者-导电", chain:1,
+    skills:["a01","a02","a03","a04","a05","a11","a12","空01","空02","空03","空11","s1","s2",
+            "e21","e22","e23","e24","e25","e26","e27","e28","e29","e210","e211","e212","e213","e214","e215",
+            "空12","空13","空14","空15","空16"],
+    dur:0.5, zone:"utility", name:"漂电1链·常态攻击/千声翻涌抗打断0.5秒（进伤害=无）", who:"漂泊者-导电" },
+  //   漂电 C2 的 `st_mce_c2`（"5层电磁（手动）"）**已删**（v389 B11）：电磁来源改成 r1 的真实 `applyEffect`
+  //     （原文 mingzuo C2「共鸣解放**最终战略**造成伤害后给目标附加5层【电磁效应】」）。
   { id:"st_mn_c1", chr:"莫宁", chain:1, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁1链·标记（手动）", who:"莫宁" },
   { id:"st_mn_c3", chr:"莫宁", chain:3, skill:"任意", dur:1, needFlag:true, zone:"utility", name:"莫宁3链·回能（手动）", who:"莫宁" },
   { id:"st_mn_c4", chr:"莫宁", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"莫宁4链·治疗（手动）", who:"莫宁" },

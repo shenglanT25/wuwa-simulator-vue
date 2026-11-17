@@ -2211,6 +2211,199 @@ const ROLES = [
         { t: 5.2, chr: "莫特斐", skill: "延1" }
       ]
     }
+  },
+  // ============================================================
+  //  v389 B11（1.0 段 · 漂泊者四形态）—— 四个不同角色，四条独立定义
+  //  四人共用「声之容器」天赋面板与迅刀，机制完全不同（导电=超负荷/千声翻涌/电磁来源；
+  //  气动=抃风儛润/缥缈无相/弦风息；湮灭=暗涌/灭音/第5段普攻追加；衍射=浮声千斩/回声/光噪）。
+  // ============================================================
+  {
+    chr: "漂泊者-导电",
+    pending: true,
+    why: "抓 B11 新接的三条：固有【解明】电磁来源（e11 附加 10 层）、C2【电磁效应】5 层、"
+      + "固有【归枢】共鸣技能 +20%/20s、延奏电髓（下一位 +25% 全伤加深）。电磁满层溢出→【电磁爆发】也在这条轴上跑。",
+    cases: ["e11", "e210", "e01", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/漂泊者-导电/e01/afterE11",
+        target: "漂泊者-导电", targetSkill: "e01", panels: ["漂泊者-导电"], chains: { "漂泊者-导电": 0 },
+        axis: [{ t: 1, chr: "漂泊者-导电", skill: "e11" }, { t: 2, chr: "漂泊者-导电", skill: "e01" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-导电", skill: "e01" }],
+        expectRange: [1.10, 1.13],
+        note: "维度③：固有【归枢】「长按超负荷后共鸣技能增伤 +20%/20 秒」→ e01（共鸣技能）必须涨。"
+          + "实测 ×1.111 = 加算池口径（(1+0.20+基础技能增伤)/(1+基础技能增伤)），不是 1.20 —— 区间按加算池写"
+      },
+      {
+        id: "comp/漂泊者-导电~菲比/e11/withOutro",
+        target: "菲比", targetSkill: "e11", panels: ["漂泊者-导电", "菲比"], chains: { "漂泊者-导电": 0, "菲比": 0 },
+        axis: [{ t: 1, chr: "漂泊者-导电", skill: "延1" }, { t: 2, chr: "菲比", skill: "z11" }, { t: 3, chr: "菲比", skill: "e11" }],
+        soloAxis: [{ t: 2, chr: "菲比", skill: "z11" }, { t: 3, chr: "菲比", skill: "e11" }],
+        expectRange: [1.24, 1.26],
+        note: "维度②「吃」：延奏【殷殷其雷】电髓 → 下一位登场角色全伤害加深 25%（14 秒）→ 菲比 e11 ×1.25"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e210", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e210", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e210", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e210", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e210", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "漂泊者-导电", skill: "a01" },
+        { t: 0.9, chr: "漂泊者-导电", skill: "e01" },
+        { t: 1.6, chr: "漂泊者-导电", skill: "e11" },
+        { t: 2.4, chr: "漂泊者-导电", skill: "e21" },
+        { t: 3.2, chr: "漂泊者-导电", skill: "e210" },
+        { t: 4.0, chr: "漂泊者-导电", skill: "r1" },
+        { t: 5.0, chr: "漂泊者-导电", skill: "变1" },
+        { t: 5.8, chr: "漂泊者-导电", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "漂泊者-气动",
+    pending: true,
+    why: "抓 B11 的三条：C4 触发点收窄到【抃风儛润】（空11/空12）、C6 的缥缈无相补第二段 e22、"
+      + "固有【空渡浮尘】变奏后攻击 +20%/10s；专武血誓盟约（治疗触发）首次登记。",
+    cases: ["e21", "e22", "空11", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/漂泊者-气动/e21/afterKong11",
+        target: "漂泊者-气动", targetSkill: "e21", panels: ["漂泊者-气动"], chains: { "漂泊者-气动": 4 },
+        axis: [{ t: 1, chr: "漂泊者-气动", skill: "空11" }, { t: 2, chr: "漂泊者-气动", skill: "e21" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-气动", skill: "e21" }],
+        expectRange: [1.1, 1.16],
+        note: "维度③「吃」：C4「施放空中攻击抃风儛润时共鸣技能增伤 +15%/5s」→ e21（共鸣技能）要涨"
+      },
+      {
+        id: "comp/漂泊者-气动/e21/afterZ01",
+        target: "漂泊者-气动", targetSkill: "e21", panels: ["漂泊者-气动"], chains: { "漂泊者-气动": 4 },
+        axis: [{ t: 1, chr: "漂泊者-气动", skill: "z01" }, { t: 2, chr: "漂泊者-气动", skill: "e21" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-气动", skill: "e21" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度③「不吃」对照：同一 C4 只认抃风儛润 → 前置换 z01（重击）必须一位不变"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e21", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e21", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e21", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e21", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e21", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "漂泊者-气动", skill: "a1" },
+        { t: 0.9, chr: "漂泊者-气动", skill: "a3" },
+        { t: 1.6, chr: "漂泊者-气动", skill: "空11" },
+        { t: 2.3, chr: "漂泊者-气动", skill: "e21" },
+        { t: 3.2, chr: "漂泊者-气动", skill: "e22" },
+        { t: 4.0, chr: "漂泊者-气动", skill: "r1" },
+        { t: 5.0, chr: "漂泊者-气动", skill: "变1" },
+        { t: 5.8, chr: "漂泊者-气动", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "漂泊者-湮灭",
+    pending: true,
+    why: "抓 B11 的三条：C5「暗涌第5段普攻追加一次 50%」（DATA_STATES append，链 5 起）、"
+      + "暗流族 14 条类型按原文改正（a6~a10/下落/闪避反击 = 普攻、破命 = 共鸣技能）、"
+      + "暗涌窗口（C6 暴击 + 固有【变格】湮灭 +20%，untilLeave 近似）。",
+    cases: ["a10", "z11", "z23", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/漂泊者-湮灭/a6/insideAnyong",
+        target: "漂泊者-湮灭", targetSkill: "a6", panels: ["漂泊者-湮灭"], chains: { "漂泊者-湮灭": 0 },
+        axis: [{ t: 1, chr: "漂泊者-湮灭", skill: "z11" }, { t: 2, chr: "漂泊者-湮灭", skill: "a6" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-湮灭", skill: "a6" }],
+        expectRange: [1.10, 1.13],
+        note: "维度③：固有【变格】「处于暗涌状态时湮灭伤害加成 +20%」→ z11（灭音）之后 a6 涨。"
+          + "实测 ×1.116 = 属性增伤加算池口径（(1+0.20+基础湮灭增伤)/(1+基础湮灭增伤)）"
+      },
+      {
+        id: "comp/漂泊者-湮灭/a6/noAnyong",
+        target: "漂泊者-湮灭", targetSkill: "a6", panels: ["漂泊者-湮灭"], chains: { "漂泊者-湮灭": 6 },
+        axis: [{ t: 2, chr: "漂泊者-湮灭", skill: "a6" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-湮灭", skill: "a6" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度③对照：6 链但没有 z11（没进暗涌）→ 暴击/变格都不该生效，比值必须 1（自比自）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a6", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a6", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "a6", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a6", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a6", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "漂泊者-湮灭", skill: "a1" },
+        { t: 0.9, chr: "漂泊者-湮灭", skill: "z11" },
+        { t: 1.6, chr: "漂泊者-湮灭", skill: "a10" },
+        { t: 2.4, chr: "漂泊者-湮灭", skill: "z23" },
+        { t: 3.2, chr: "漂泊者-湮灭", skill: "a4" },
+        { t: 4.0, chr: "漂泊者-湮灭", skill: "r1" },
+        { t: 5.0, chr: "漂泊者-湮灭", skill: "变1" },
+        { t: 5.8, chr: "漂泊者-湮灭", skill: "延1" }
+      ]
+    }
+  },
+  {
+    chr: "漂泊者-衍射",
+    pending: true,
+    why: "赞菲光队成员。抓 B11 的四处：C1/C6 触发点补 e01（原文两个技能都写）、固有【屏息】回声 ×1.6、"
+      + "固有【静聆】鸣奏后攻击 +15%/5s、变1 施放类型改「变奏」；声骸技能 q 是热熔（属性过滤复核点）。",
+    cases: ["e01", "e11", "a11", "r1", "变1"],
+    comps: [
+      {
+        id: "comp/漂泊者-衍射/a01/afterE11C6",
+        target: "漂泊者-衍射", targetSkill: "a01", panels: ["漂泊者-衍射"], chains: { "漂泊者-衍射": 6 },
+        axis: [{ t: 1, chr: "漂泊者-衍射", skill: "e11" }, { t: 2, chr: "漂泊者-衍射", skill: "a01" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-衍射", skill: "a01" }],
+        expectRange: [1.19, 1.23],
+        note: "维度③：同一次 e11（旋音）同时开两扇窗 —— C1「暴击 +15%/7 秒」与 C6「目标衍射抗 −10%/20 秒」，"
+          + "a01（衍射普攻）两样都吃 → 实测 ×1.2115（抗性区 0.9→1.0 = ×1.111 叠暴击期望 ×1.0903）。"
+          + "★ 观测量必须用**不触发这两条链**的衍射技能（a01 普攻）：拿 e01 自己当观测量时，它本身就在 C6 的触发列表里，"
+          + "自己给自己开窗 → 两臂都吃减抗，比值恒为 1（本批踩过）。"
+          + "★ C1 单独生效由 C300 的裸面板断言守（那里 1链/0链 = ×1.065）"
+      },
+      {
+        id: "comp/漂泊者-衍射/e01/afterZ11",
+        target: "漂泊者-衍射", targetSkill: "e01", panels: ["漂泊者-衍射"], chains: { "漂泊者-衍射": 0 },
+        axis: [{ t: 1, chr: "漂泊者-衍射", skill: "z11" }, { t: 2, chr: "漂泊者-衍射", skill: "e01" }],
+        soloAxis: [{ t: 2, chr: "漂泊者-衍射", skill: "e01" }],
+        expectRange: [1.05, 1.08],
+        note: "维度③：固有【静聆】「施放重击鸣奏后攻击 +15%/5s」→ e01 涨。"
+          + "实测 ×1.064 = 攻击区加算池（(1+0.15+基础攻击%)/(1+基础攻击%)），不是 1.15"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "e01", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "e01", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "e01", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "e01", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "e01", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.4, chr: "漂泊者-衍射", skill: "a01" },
+        { t: 0.9, chr: "漂泊者-衍射", skill: "z11" },
+        { t: 1.6, chr: "漂泊者-衍射", skill: "e01" },
+        { t: 2.4, chr: "漂泊者-衍射", skill: "e11" },
+        { t: 3.2, chr: "漂泊者-衍射", skill: "a11" },
+        { t: 4.0, chr: "漂泊者-衍射", skill: "r1" },
+        { t: 5.0, chr: "漂泊者-衍射", skill: "变1" },
+        { t: 5.8, chr: "漂泊者-衍射", skill: "延1" }
+      ]
+    }
   }
 ];
 
@@ -2300,7 +2493,7 @@ const engineInfo = {
   //   v380 起忘了同步（一直写着 v379 的 1,190,900），v381 一并改成 1,138,195。
   //   v382（星域三段递进 + 轴行 r1→r01）→ 1,121,524。
   //   v387（惊龙破空合成）→ 1,151,568 ｜ v388（今折守排密 + 韶光改自动）→ **1,079,476**。
-  testBaseline: { plan_jin: 1079476, plan_zanfei: 2334779 },
+  testBaseline: { plan_jin: 1079476, plan_zanfei: 2351009 },
   critMode: eng.run(`CRIT_MODE`),
   isolation: "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
 };

@@ -1,0 +1,1625 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "漂泊者-导电",
+ "key": "漂泊者-导电",
+ "canonKey": "漂泊者-导电",
+ "elem": "导电",
+ "role": "主C",
+ "generatedAt": "2026-11-17T12:17:53.727Z",
+ "engine": {
+  "git": "4e39077",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "testBaseline": {
+   "plan_jin": 1079476,
+   "plan_zanfei": 2334779
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "抓 B11 新接的三条：固有【解明】电磁来源（e11 附加 10 层）、C2【电磁效应】5 层、固有【归枢】共鸣技能 +20%/20s、延奏电髓（下一位 +25% 全伤加深）。电磁满层溢出→【电磁爆发】也在这条轴上跑。",
+ "panel": {
+  "spec": {
+   "key": "漂泊者-导电",
+   "set": null,
+   "setName": null,
+   "setAlt": [],
+   "weaponName": "",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★导电增伤",
+    "3★导电增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "导电增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "导电增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "template",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "missing",
+   "mains": "template:T-STD",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": null,
+  "mainRaw": null,
+  "mainsChoice": null,
+  "skillType": "共鸣技能",
+  "expect": {
+   "whiteAtk": 1025,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/漂泊者-导电/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "超负荷伤害",
+   "skillType": "共鸣技能",
+   "mult": 1412.58,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 67778.775,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1412.58,
+       "dmg": 67778.775,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 67778.775,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1412.58,
+       "dmg": 67778.775,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 67778.775,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1412.58,
+       "dmg": 67778.775,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 81334.53,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1695.096,
+       "dmg": 81334.53,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 81334.53,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1695.096,
+       "dmg": 81334.53,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 88024.405,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1695.096,
+       "dmg": 88024.405,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 88024.405,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1695.096,
+       "dmg": 88024.405,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=81334.530 / c5=88024.405（共 3 档）"
+  },
+  {
+   "id": "case/漂泊者-导电/e210",
+   "kind": "skill",
+   "skill": "e210",
+   "skillName": "雷陨伤害",
+   "skillType": "共鸣技能",
+   "mult": 39.77,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 1717.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 39.77,
+       "dmg": 1717.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 1717.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 39.77,
+       "dmg": 1717.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 1717.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 39.77,
+       "dmg": 1717.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 1717.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 39.77,
+       "dmg": 1717.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 1717.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 39.77,
+       "dmg": 1717.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 1717.333,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 39.77,
+       "dmg": 1717.333,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 2060.8,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 47.724,
+       "dmg": 2060.8,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=2060.800（共 2 档）"
+  },
+  {
+   "id": "case/漂泊者-导电/e01",
+   "kind": "skill",
+   "skill": "e01",
+   "skillName": "技能伤害",
+   "skillType": "共鸣技能",
+   "mult": 200.4,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 8653.599,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 200.4,
+       "dmg": 8653.599,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 8653.599）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/漂泊者-导电/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 1192.86,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 46706.666,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1192.86,
+       "dmg": 46706.666,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 46706.666,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1192.86,
+       "dmg": 46706.666,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 46706.666,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1192.86,
+       "dmg": 46706.666,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 46706.666,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1192.86,
+       "dmg": 46706.666,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 56047.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 56047.999,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 56047.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 56047.999,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 56047.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 56047.999,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=56047.999（共 2 档）"
+  },
+  {
+   "id": "case/漂泊者-导电/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 167.03,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 6540.092,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 167.03,
+       "dmg": 6540.092,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 6540.092）——按口径只存 1 条断言"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/漂泊者-导电/e01/afterE11",
+   "kind": "source",
+   "target": "漂泊者-导电",
+   "targetSkill": "e01",
+   "panels": [
+    {
+     "chr": "漂泊者-导电",
+     "spec": {
+      "key": "漂泊者-导电",
+      "set": null,
+      "setName": null,
+      "setAlt": [],
+      "weaponName": "",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1025,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "template",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "missing",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "漂泊者-导电": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "漂泊者-导电",
+     "skill": "e11"
+    },
+    {
+     "t": 2,
+     "chr": "漂泊者-导电",
+     "skill": "e01"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "漂泊者-导电",
+     "skill": "e01"
+    }
+   ],
+   "expect": {
+    "targetDmg": 9615.644,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 200.4,
+      "dmg": 9615.644,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 8653.599,
+    "soloHits": 1,
+    "ratio": 1.11117282,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.1,
+     1.13
+    ]
+   },
+   "note": "维度③：固有【归枢】「长按超负荷后共鸣技能增伤 +20%/20 秒」→ e01（共鸣技能）必须涨。实测 ×1.111 = 加算池口径（(1+0.20+基础技能增伤)/(1+基础技能增伤)），不是 1.20 —— 区间按加算池写",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/漂泊者-导电~菲比/e11/withOutro",
+   "kind": "source",
+   "target": "菲比",
+   "targetSkill": "e11",
+   "panels": [
+    {
+     "chr": "漂泊者-导电",
+     "spec": {
+      "key": "漂泊者-导电",
+      "set": null,
+      "setName": null,
+      "setAlt": [],
+      "weaponName": "",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1025,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "template",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "missing",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "菲比",
+     "spec": {
+      "key": "菲比",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [
+       "轻云出月"
+      ],
+      "weaponName": "和光回唱",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "3★衍射伤害加成 > 衍射伤害加成+攻击",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 912,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 轻云出月",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "漂泊者-导电": 0,
+    "菲比": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "漂泊者-导电",
+     "skill": "延1"
+    },
+    {
+     "t": 2,
+     "chr": "菲比",
+     "skill": "z11"
+    },
+    {
+     "t": 3,
+     "chr": "菲比",
+     "skill": "e11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "菲比",
+     "skill": "z11"
+    },
+    {
+     "t": 3,
+     "chr": "菲比",
+     "skill": "e11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 7867.935,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 3,
+      "mult": 187.88,
+      "dmg": 7867.935,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 6294.348,
+    "soloHits": 1,
+    "ratio": 1.25,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.24,
+     1.26
+    ]
+   },
+   "note": "维度②「吃」：延奏【殷殷其雷】电髓 → 下一位登场角色全伤害加深 25%（14 秒）→ 菲比 e11 ×1.25",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/漂泊者-导电/e210/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e210",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 200.436199,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 220.479819
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-导电/e210/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e210",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 200.436199,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 220.479819
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-导电/e210/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e210",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.04361099,
+    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04361099,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 200.436199,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 209.17742
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-导电/e210/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e210",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.05111208,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.05111208,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 200.436199,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 210.68091
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/漂泊者-导电/e210/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e210",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.293,
+    "cd": 1.5,
+    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 200.436199,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1465,
+     "defF": 0.488432
+    },
+    "dmg": 211.242703
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}
