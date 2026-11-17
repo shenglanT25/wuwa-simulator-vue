@@ -5,14 +5,14 @@
  "canonKey": "莫特斐",
  "elem": "热熔",
  "role": "副C/协同攻",
- "generatedAt": "2026-11-17T12:26:53.300Z",
+ "generatedAt": "2026-11-17T12:53:07.490Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -229,91 +229,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5277.378,
+     "dmg": 5941.534,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 5277.378,
+       "dmg": 5941.534,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 5277.378,
+     "dmg": 5941.534,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 5277.378,
+       "dmg": 5941.534,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 5277.378,
+     "dmg": 5941.534,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 5277.378,
+       "dmg": 5941.534,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 5928.485,
+     "dmg": 6674.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 5928.485,
+       "dmg": 6674.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 5928.485,
+     "dmg": 6674.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 5928.485,
+       "dmg": 6674.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 5928.485,
+     "dmg": 6674.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 5928.485,
+       "dmg": 6674.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 6446.483,
+     "dmg": 7228.719,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 6446.483,
+       "dmg": 7228.719,
        "auto": 0
       }
      ]
@@ -322,7 +322,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=5928.485 / c6=6446.483（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=6674.583 / c6=7228.719（共 3 档）"
   },
   {
    "id": "case/莫特斐/r11",
@@ -342,91 +342,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 1055.476,
+     "dmg": 1188.307,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 31.81,
-       "dmg": 1055.476,
+       "dmg": 1188.307,
        "auto": 0
       }
      ]
@@ -435,7 +435,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 1055.476）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 1188.307）——按口径只存 1 条断言"
   },
   {
    "id": "case/莫特斐/e11",
@@ -455,91 +455,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 11315.44,
+     "dmg": 12702.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 326.05,
-       "dmg": 11315.44,
+       "dmg": 12702.999,
        "auto": 0
       }
      ]
@@ -548,7 +548,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 11315.440）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 12702.999）——按口径只存 1 条断言"
   },
   {
    "id": "case/莫特斐/a5",
@@ -568,91 +568,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 4293.43,
+     "dmg": 4756.536,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 97.7,
-       "dmg": 4293.43,
+       "dmg": 4756.536,
        "auto": 0
       }
      ]
@@ -661,7 +661,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 4293.430）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 4756.536）——按口径只存 1 条断言"
   },
   {
    "id": "case/莫特斐/变1",
@@ -681,91 +681,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 5607.194,
+     "dmg": 6312.856,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5607.194,
+       "dmg": 6312.856,
        "auto": 0
       }
      ]
@@ -774,7 +774,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 5607.194）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 6312.856）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1155,19 +1155,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 4764.614,
+    "targetDmg": 5252.422,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 97.7,
-      "dmg": 4764.614,
+      "dmg": 5252.422,
       "auto": 0
      }
     ],
-    "soloDmg": 4293.43,
+    "soloDmg": 4756.536,
     "soloHits": 1,
-    "ratio": 1.109745355,
+    "ratio": 1.1042536,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1556,17 +1556,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 11315.44,
+    "targetDmg": 12702.999,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 326.05,
-      "dmg": 11315.44,
+      "dmg": 12702.999,
       "auto": 0
      }
     ],
-    "soloDmg": 11315.44,
+    "soloDmg": 12702.999,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -1596,31 +1596,31 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.1,
-    "formula": "(1+0+0.1)/(1+0)",
-    "formulaValue": 1.1,
+    "ratio": 1.089285714,
+    "formula": "(1+0.12+0.1)/(1+0.12)",
+    "formulaValue": 1.089285714,
     "applied": [
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 440.215103,
-     "dmgMult": 1,
+     "dmg": 552.205825,
+     "dmgMult": 1.12,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 484.236613
+    "dmg": 601.509917
    },
    "verified": "verified",
-   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：(1+0.12+0.1)/(1+0.12)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/莫特斐/a5/deep+0.1",
@@ -1636,8 +1636,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1651,13 +1651,13 @@
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 440.215103,
-     "dmgMult": 1,
+     "dmg": 552.205825,
+     "dmgMult": 1.12,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 484.236613
+    "dmg": 607.426407
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1676,8 +1676,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1691,13 +1691,13 @@
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 440.215103,
-     "dmgMult": 1,
+     "dmg": 552.205825,
+     "dmgMult": 1.12,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 461.68901
+    "dmg": 579.142694
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1716,8 +1716,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1731,13 +1731,13 @@
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 440.215103,
-     "dmgMult": 1,
+     "dmg": 552.205825,
+     "dmgMult": 1.12,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 444.509884
+    "dmg": 557.593199
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1756,8 +1756,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1771,13 +1771,13 @@
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 440.215103,
-     "dmgMult": 1,
+     "dmg": 552.205825,
+     "dmgMult": 1.12,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 463.949268
+    "dmg": 581.977962
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"

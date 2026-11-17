@@ -5,14 +5,14 @@
  "canonKey": "嘉贝莉娜",
  "elem": "热熔",
  "role": "主C（重击+",
- "generatedAt": "2026-11-17T12:26:51.976Z",
+ "generatedAt": "2026-11-17T12:53:06.166Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -242,91 +242,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 2599.109,
+     "dmg": 2866.809,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.99,
-       "dmg": 2599.109,
+       "dmg": 2866.809,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 2599.109,
+     "dmg": 2866.809,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.99,
-       "dmg": 2599.109,
+       "dmg": 2866.809,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 2599.109,
+     "dmg": 2866.809,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.99,
-       "dmg": 2599.109,
+       "dmg": 2866.809,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 2599.109,
+     "dmg": 2866.809,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.99,
-       "dmg": 2599.109,
+       "dmg": 2866.809,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 2599.109,
+     "dmg": 2866.809,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.99,
-       "dmg": 2599.109,
+       "dmg": 2866.809,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 2599.109,
+     "dmg": 2866.809,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.99,
-       "dmg": 2599.109,
+       "dmg": 2866.809,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 4158.574,
+     "dmg": 4586.895,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 94.384,
-       "dmg": 4158.574,
+       "dmg": 4586.895,
        "auto": 0
       }
      ]
@@ -335,7 +335,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=4158.574（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=4586.895（共 2 档）"
   },
   {
    "id": "case/嘉贝莉娜/a23",
@@ -355,91 +355,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 10714.11,
+     "dmg": 11817.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 243.17,
-       "dmg": 10714.11,
+       "dmg": 11817.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 10714.11,
+     "dmg": 11817.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 243.17,
-       "dmg": 10714.11,
+       "dmg": 11817.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 10714.11,
+     "dmg": 11817.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 243.17,
-       "dmg": 10714.11,
+       "dmg": 11817.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 10714.11,
+     "dmg": 11817.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 243.17,
-       "dmg": 10714.11,
+       "dmg": 11817.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 10714.11,
+     "dmg": 11817.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 243.17,
-       "dmg": 10714.11,
+       "dmg": 11817.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 10714.11,
+     "dmg": 11817.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 243.17,
-       "dmg": 10714.11,
+       "dmg": 11817.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 17142.576,
+     "dmg": 18908.209,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 389.072,
-       "dmg": 17142.576,
+       "dmg": 18908.209,
        "auto": 0
       }
      ]
@@ -448,7 +448,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=17142.576（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=18908.209（共 2 档）"
   },
   {
    "id": "case/嘉贝莉娜/z13",
@@ -468,91 +468,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 9661.583,
+     "dmg": 10656.697,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 176.84,
-       "dmg": 9661.583,
+       "dmg": 10656.697,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 9661.583,
+     "dmg": 10656.697,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 176.84,
-       "dmg": 9661.583,
+       "dmg": 10656.697,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 9661.583,
+     "dmg": 10656.697,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 176.84,
-       "dmg": 9661.583,
+       "dmg": 10656.697,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 9661.583,
+     "dmg": 10656.697,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 176.84,
-       "dmg": 9661.583,
+       "dmg": 10656.697,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 9661.583,
+     "dmg": 10656.697,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 176.84,
-       "dmg": 9661.583,
+       "dmg": 10656.697,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 9661.583,
+     "dmg": 10656.697,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 176.84,
-       "dmg": 9661.583,
+       "dmg": 10656.697,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 15458.533,
+     "dmg": 17050.715,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 282.944,
-       "dmg": 15458.533,
+       "dmg": 17050.715,
        "auto": 0
       }
      ]
@@ -561,7 +561,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=15458.533（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=17050.715（共 2 档）"
   },
   {
    "id": "case/嘉贝莉娜/r1",
@@ -581,91 +581,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 48864.483,
+     "dmg": 53897.376,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1109.04,
-       "dmg": 48864.483,
+       "dmg": 53897.376,
        "auto": 0
       }
      ]
@@ -674,7 +674,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 48864.483）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 53897.376）——按口径只存 1 条断言"
   },
   {
    "id": "case/嘉贝莉娜/e11",
@@ -694,91 +694,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6018.642,
+     "dmg": 6638.544,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 103.14,
-       "dmg": 6018.642,
+       "dmg": 6638.544,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 6018.642,
+     "dmg": 6638.544,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 103.14,
-       "dmg": 6018.642,
+       "dmg": 6638.544,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 6018.642,
+     "dmg": 6638.544,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 103.14,
-       "dmg": 6018.642,
+       "dmg": 6638.544,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 6018.642,
+     "dmg": 6638.544,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 103.14,
-       "dmg": 6018.642,
+       "dmg": 6638.544,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 6018.642,
+     "dmg": 6638.544,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 103.14,
-       "dmg": 6018.642,
+       "dmg": 6638.544,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 15046.605,
+     "dmg": 16596.359,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.85,
-       "dmg": 15046.605,
+       "dmg": 16596.359,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 15046.605,
+     "dmg": 16596.359,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.85,
-       "dmg": 15046.605,
+       "dmg": 16596.359,
        "auto": 0
       }
      ]
@@ -787,7 +787,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=15046.605（共 2 档）"
+   "verifyNote": "链敏感：断点 c5=16596.359（共 2 档）"
   }
  ],
  "comps": [
@@ -1830,19 +1830,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 61119.724,
+    "targetDmg": 65881.907,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 7,
       "mult": 282.944,
-      "dmg": 61119.724,
+      "dmg": 65881.907,
       "auto": 0
      }
     ],
-    "soloDmg": 15458.533,
+    "soloDmg": 17050.715,
     "soloHits": 1,
-    "ratio": 3.953785524,
+    "ratio": 3.863879433,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1869,9 +1869,9 @@
    },
    "basis": {
     "cr": 0.05,
-    "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "cd": 1.66,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1885,13 +1885,13 @@
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 796.802853,
+     "dmg": 899.384419,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.025,
+     "critExp": 1.033,
      "defF": 0.488432
     },
-    "dmg": 876.483139
+    "dmg": 989.322861
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1909,9 +1909,9 @@
    },
    "basis": {
     "cr": 0.05,
-    "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "cd": 1.66,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1925,13 +1925,13 @@
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 796.802853,
+     "dmg": 899.384419,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.025,
+     "critExp": 1.033,
      "defF": 0.488432
     },
-    "dmg": 876.483139
+    "dmg": 989.322861
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1949,32 +1949,32 @@
    },
    "basis": {
     "cr": 0.05,
-    "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "cd": 1.66,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.048780488,
-    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
-    "formulaValue": 1.048780488,
+    "ratio": 1.063891578,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.66−1)",
+    "formulaValue": 1.063891578,
     "applied": [
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 796.802853,
+     "dmg": 899.384419,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.025,
+     "critExp": 1.033,
      "defF": 0.488432
     },
-    "dmg": 835.671285
+    "dmg": 956.847509
    },
    "verified": "verified",
-   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.66−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/嘉贝莉娜/z13/cdm+0.2",
@@ -1989,32 +1989,32 @@
    },
    "basis": {
     "cr": 0.05,
-    "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "cd": 1.66,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.009756098,
-    "formula": "critExp(1.5+0.2)/critExp(1.5)",
-    "formulaValue": 1.009756098,
+    "ratio": 1.009680542,
+    "formula": "critExp(1.66+0.2)/critExp(1.66)",
+    "formulaValue": 1.009680542,
     "applied": [
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 796.802853,
+     "dmg": 899.384419,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.025,
+     "critExp": 1.033,
      "defF": 0.488432
     },
-    "dmg": 804.57654
+    "dmg": 908.090948
    },
    "verified": "verified",
-   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：critExp(1.66+0.2)/critExp(1.66)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/嘉贝莉娜/z13/def+0.1",
@@ -2029,9 +2029,9 @@
    },
    "basis": {
     "cr": 0.05,
-    "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "cd": 1.66,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -2045,13 +2045,13 @@
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 796.802853,
+     "dmg": 899.384419,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.025,
+     "critExp": 1.033,
      "defF": 0.488432
     },
-    "dmg": 839.762422
+    "dmg": 947.874665
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"

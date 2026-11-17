@@ -5,14 +5,14 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-17T12:26:51.917Z",
+ "generatedAt": "2026-11-17T12:53:06.114Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1590,19 +1590,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 36092.866,
+    "targetDmg": 39790.547,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 638.19,
-      "dmg": 36092.866,
+      "dmg": 39790.547,
       "auto": 0
      }
     ],
-    "soloDmg": 33285.903,
+    "soloDmg": 36833.974,
     "soloHits": 1,
-    "ratio": 1.084328882,
+    "ratio": 1.080267554,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1993,17 +1993,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 33285.903,
+    "targetDmg": 36833.974,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 638.19,
-      "dmg": 33285.903,
+      "dmg": 36833.974,
       "auto": 0
      }
     ],
-    "soloDmg": 33285.903,
+    "soloDmg": 36833.974,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -3518,10 +3518,10 @@
     "id": "bl_unit_elem"
    },
    "basis": {
-    "cr": 0.05,
+    "cr": 0.13,
     "cd": 1.986,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -3535,13 +3535,13 @@
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 1834.109773,
+     "dmg": 2208.625446,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.0493,
+     "critExp": 1.12818,
      "defF": 0.488432
     },
-    "dmg": 2017.520751
+    "dmg": 2429.48799
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -3558,10 +3558,10 @@
     "id": "bl_unit_deep"
    },
    "basis": {
-    "cr": 0.05,
+    "cr": 0.13,
     "cd": 1.986,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -3575,13 +3575,13 @@
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 1834.109773,
+     "dmg": 2208.625446,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.0493,
+     "critExp": 1.12818,
      "defF": 0.488432
     },
-    "dmg": 2017.520751
+    "dmg": 2429.48799
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -3598,33 +3598,33 @@
     "id": "bl_unit_crit"
    },
    "basis": {
-    "cr": 0.05,
+    "cr": 0.13,
     "cd": 1.986,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.093967407,
-    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.986−1)",
-    "formulaValue": 1.093967407,
+    "ratio": 1.087397401,
+    "formula": "critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.986−1)",
+    "formulaValue": 1.087397401,
     "applied": [
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 1834.109773,
+     "dmg": 2208.625446,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.0493,
+     "critExp": 1.12818,
      "defF": 0.488432
     },
-    "dmg": 2006.456313
+    "dmg": 2401.65357
    },
    "verified": "verified",
-   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.986−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.986−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/赞妮/z13/cdm+0.2",
@@ -3638,30 +3638,30 @@
     "id": "bl_unit_cdm"
    },
    "basis": {
-    "cr": 0.05,
+    "cr": 0.13,
     "cd": 1.986,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.009530163,
+    "ratio": 1.023045968,
     "formula": "critExp(1.986+0.2)/critExp(1.986)",
-    "formulaValue": 1.009530163,
+    "formulaValue": 1.023045968,
     "applied": [
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 1834.109773,
+     "dmg": 2208.625446,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.0493,
+     "critExp": 1.12818,
      "defF": 0.488432
     },
-    "dmg": 1851.589139
+    "dmg": 2259.525357
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.986+0.2)/critExp(1.986)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -3678,10 +3678,10 @@
     "id": "bl_unit_def"
    },
    "basis": {
-    "cr": 0.05,
+    "cr": 0.13,
     "cd": 1.986,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486）",
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.986（基础 1.5 + 武器副词条 0.486 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -3695,13 +3695,13 @@
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 1834.109773,
+     "dmg": 2208.625446,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.0493,
+     "critExp": 1.12818,
      "defF": 0.488432
     },
-    "dmg": 1932.99567
+    "dmg": 2327.703328
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"

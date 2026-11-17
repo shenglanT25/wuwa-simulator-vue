@@ -4,7 +4,7 @@
  "plan": "plan_zanfei",
  "why": "预设队·赞菲光（同上）",
  "expect": {
-  "kpi": 2351009,
+  "kpi": 2393655,
   "hitCount": 67
  },
  "authoritative": "test-engine.mjs 的 BASELINE 常量（本卡只是镜像，方便一眼看到是否漂）",

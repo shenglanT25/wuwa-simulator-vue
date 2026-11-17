@@ -2,8 +2,8 @@
 // 字段说明见 重构设计\02-数据契约.md 第 2 节
 window.DATA_BUFFS = [
   // —— 赞妮自身 ——
-  { id:"zan_bp",  chr:"zan", skill:"任意",   dur:999, zone:"atk",  value:0.12, name:"赞妮突破·攻击+12%", who:"赞妮" },
-  { id:"zan_bc",  chr:"zan", skill:"任意",   dur:999, zone:"crit", value:0.08, name:"赞妮突破·暴击+8%", who:"赞妮" },
+  // ★ v390 B12：`zan_bp`（攻击+12%）/ `zan_bc`（暴击+8%）已删 —— 突破属性改由引擎 `brkOf()` 统一读
+  //   `data\角色-面板.js` 的 `CHAR_DB`（bAtk/bCrit/bCdm/bEl/bLife/bDef），不再按角色写增益（否则双算）。
   { id:"zan_dmg", chr:"zan", chain:1, skills:["e11", "e12"], forChr:["zan"], dur:14, zone:"elem", elemType:"衍射", value:0.50, name:"赞妮1链·衍射+50%(集中压制/破袭反击后14s)", who:"赞妮" },
   { id:"zan_deep",chr:"zan", skills:["e11"], dur:14, zone:"gndeep",value:0.20, name:"赞妮斩棘·光噪加深20%(仅光噪效应,集中压制后14s)", who:"赞妮" },
   { id:"zan_aa",  chr:"zan", chain:2, skill:"任意", forChr:["zan"], dur:999, zone:"crit", value:0.20, name:"赞妮2链·暴击+20%", who:"赞妮" },
@@ -117,7 +117,7 @@ window.DATA_BUFFS = [
   //   不进任何伤害乘区（与洛可可 C1 同口径：登记 utility，matrix 里 C2 由「缺」变「条」）
   { id:"jin_c2_util", chr:"jin", chain:2, skill:"任意", dur:999, zone:"utility", state:"resource", who:"今汐",
     name:"今汐2链·非战斗>4秒回50点韶光(不进伤害)" },
-  { id:"jin_bp_atk",  chr:"jin", skill:"任意", dur:999, zone:"atk",  value:0.12, name:"今汐突破·攻击+12%(常驻)", who:"今汐" },  { id:"jin_bp_crit", chr:"jin", skill:"任意", dur:999, zone:"crit", value:0.08, name:"今汐突破·暴击+8%(常驻)", who:"今汐" },
+  // ★ v390 B12：`jin_bp_atk` / `jin_bp_crit`（今汐突破·攻击+12%/暴击+8%）已删 → 引擎 `brkOf()` 统一接线
   { id:"jin_set5",    chr:"jin", fromSet:"fuxing", skill:"变1", dur:15, zone:"elem", elemType:"衍射", value:0.30, team:true, name:"浮星祛暗5件套·变奏登场衍射+30%(15s)", who:"今汐" },
   // —— 漂泊者-衍射（光主）· B11 收口 v389 ——
   //   原文（_scripts\_appfeng-cache\1501.json）：
@@ -176,10 +176,10 @@ window.DATA_BUFFS = [
   { id:"bbfs_p5a", chr:"*", fromSet:"bbfs", onEffect:"聚爆效应", dur:15, zone:"elem", elemType:"热熔", value:0.10, name:"斑驳粉饰之沫5件套·自身热熔+10%(15s)", who:"套装" },
   { id:"bbfs_p5b", chr:"*", fromSet:"bbfs", skill:"延1", dur:15, zone:"elem", elemType:"热熔", value:0.25, name:"斑驳粉饰之沫5件套·延奏后下一位登场热熔+25%", who:"套装", scope:"onfield" },
   // —— 清宵/达妮娅/莫宁 突破加成（此前漏加）——
-  { id:"qing_bp",  chr:"qing", skill:"任意", dur:999, zone:"atk", value:0.12, name:"清宵突破·攻击+12%(常驻)", who:"清宵" },
-  { id:"qing_bc",  chr:"qing", skill:"任意", dur:999, zone:"cdm", value:0.16, name:"清宵突破·爆伤+16%(常驻)", who:"清宵" },
-  { id:"da_bp",    chr:"da",   skill:"任意", dur:999, zone:"atk", value:0.12, name:"达妮娅突破·攻击+12%(常驻)", who:"达妮娅" },
-  { id:"da_bc",    chr:"da",   skill:"任意", dur:999, zone:"crit", value:0.08, name:"达妮娅突破·暴击+8%(常驻)", who:"达妮娅" },
+  // ★ v390 B12：这四人（清宵/达妮娅 及上面的赞妮/今汐）的突破已改由引擎 `brkOf()` 统一读 CHAR_DB，四条手工增益删除。
+  //   ⚠ 顺带改正一处原文错：达妮娅真突破是「攻击 12% + **暴击伤害 16%**」（1211.json skillprop =
+  //     暴击伤害提升 2.40%+2.40%+5.60%+5.60%），旧增益 `da_bc` 写成了「暴击+8%」→ 已按原文换掉。
+  //   ⚠ 清宵的爆伤 16% 原本只在这里，现在写在 CHAR_DB 的 `bCdm`（数据补回），数字不变。
   // —— 清宵 4C 天傀劫煞首位触发（附加集谐偏移后气动+10%，15s）——
   { id:"qing_4c_trig", chr:"qing", onEffect:"集谐·偏移", dur:15, zone:"elem", elemType:"气动", value:0.10,
     name:"天傀劫煞首位触发·气动+10%(附加集谐偏移后15s)", who:"清宵" },
@@ -953,15 +953,11 @@ window.DATA_BUFFS = [
   //   （五雷荡煞阵生成时立即 6 层，见 1307.json mingzuo C5），不再需要手动勾选；留着会与自动口径**双算**
   // ============================================================
   // v386 B10（桃祈 / 渊武）——防御倍率二人组
-  //   ① 突破防御 +15.2%（`bDef`）此前**完全没接线**（23 号 §9 老欠账：`bDef` 3 人有、引擎没读）。
-  //      本批按 25 号 §7.2-② 的口径「突破补成常驻增益（一条一人）」补上，只做本批两人（莫宁留给 B12）。
-  //      `zone:"defPct"` 会进「按防御缩放」的技能基准（引擎 `_scale==="def"` 那一路），所以只影响
-  //      桃祈 6 条 / 渊武 15 条防御倍率技能。
+  //   ① 突破防御 +15.2%：v386 曾补成常驻增益 `tq_bp_def`/`wy_bp_def`，**v390 B12 已删** ——
+  //      六项突破改由引擎 `brkOf()` 统一读 `CHAR_DB.bDef`（单一口径，避免逐角色硬编码与双算）。
   //   ② 去手动门：护盾量/护盾时长/回血/攻速/回能这些**不进伤害**的，改成普通 utility（原文无伤害数值），
   //      不再需要勾「满足」；真正给防御的（桃祈 C4 +50%、渊武 C6 +32%）改成 `zone:"defPct"` 的窗口。
   // ============================================================
-  { id:"tq_bp_def", chr:"桃祈", dur:999, zone:"defPct", value:0.152, name:"桃祈突破·防御+15.2%(常驻)", who:"桃祈" },
-  { id:"wy_bp_def", chr:"渊武", dur:999, zone:"defPct", value:0.152, name:"渊武突破·防御+15.2%(常驻)", who:"渊武" },
   { id:"tq_c4_def", chr:"桃祈", chain:4, skill:"a11", forChr:["桃祈"], dur:5, zone:"defPct", value:0.50, name:"桃祈4链·后发制人后防御+50%(5s)", who:"桃祈" },
   { id:"wy_c6_def", chr:"渊武", chain:6, skill:"e01", dur:12, zone:"defPct", value:0.32, team:1, name:"渊武6链·雷之楔范围内全队防御+32%(12s)", who:"渊武" },
   { id:"wy_pass_jd", chr:"渊武", skill:"任意", onlySkills:["e21"], dur:999, zone:"mult", value:0.40, name:"渊武固有·决电 掀雷倍率+40%", who:"渊武" },
@@ -974,14 +970,13 @@ window.DATA_BUFFS = [
   { id:"st_yw_c6", chr:"渊武", chain:6, skill:"e01", dur:12, zone:"utility", name:"渊武6链·防御+32%已由 wy_c6_def 实算（本条仅记录原文）", who:"渊武" },
   // ============================================================
   // v386 B10（白芷）——治疗字段 + 突破生命 12% 接线
-  //   ① 突破生命 +12%（`bLife`）此前**引擎没读**（她少 12% 生命基准 → e1/r1 两条生命倍率技能一起少算）。
-  //      按 25 号 §7.2-② 口径补成常驻增益 `zone:"hpPct"`（只做本批相关三人：白芷/桃祈/渊武；其余留给 B12）。
+  //   ① 突破生命 +12%：v386 曾补成 `bz_bp_life` 常驻增益，**v390 B12 已删** —— 六项突破改由引擎
+  //      `brkOf()` 统一读 `CHAR_DB.bLife`（单一口径，避免逐角色硬编码与双算）。
   //   ② C3 原文「施放变奏技能覆雪流盈时，白芷的**生命上限提升12%**，持续10秒」——原来只是 utility 手动门，
   //      现在按原文做成 10 秒窗口的 hpPct（会进 e1/r1 的生命基准）。
   //   ③ C1/C5 是纯回能/免死（原文无伤害数值）→ 去掉 needFlag，保留 utility 记录。
   //   ④ C2 的「4 点【念意】」条件依赖资源层数（念意 上限4/普攻命中+1），本轮未建模 → 保留手动门（已登记报告）。
   // ============================================================
-  { id:"bz_bp_life", chr:"白芷", dur:999, zone:"hpPct", value:0.12, name:"白芷突破·生命上限+12%(常驻)", who:"白芷" },
   { id:"bz_c3_life", chr:"白芷", chain:3, skill:"变1", forChr:["白芷"], dur:10, zone:"hpPct", value:0.12, name:"白芷3链·覆雪流盈后生命上限+12%(10s)", who:"白芷" },
   { id:"st_bz_c1", chr:"白芷", chain:1, skill:"e1", dur:1, zone:"utility", name:"白芷1链·每消耗1点念意回2.5共鸣能量（无伤害数值）", who:"白芷" },
   { id:"st_bz_c3", chr:"白芷", chain:3, skill:"变1", dur:10, zone:"utility", name:"白芷3链·生命上限+12%已由 bz_c3_life 实算（本条仅记录原文）", who:"白芷" },

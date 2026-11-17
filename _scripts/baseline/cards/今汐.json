@@ -5,14 +5,14 @@
  "canonKey": "jin",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-17T12:26:52.728Z",
+ "generatedAt": "2026-11-17T12:53:06.927Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1417,19 +1417,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 3588.909,
+    "targetDmg": 4025.245,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 83.52,
-      "dmg": 3588.909,
+      "dmg": 4025.245,
       "auto": 0
      }
     ],
-    "soloDmg": 3211.129,
+    "soloDmg": 3601.535,
     "soloHits": 1,
-    "ratio": 1.117647095,
+    "ratio": 1.117647059,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1821,19 +1821,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 3588.909,
+    "targetDmg": 4025.245,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 83.52,
-      "dmg": 3588.909,
+      "dmg": 4025.245,
       "auto": 0
      }
     ],
-    "soloDmg": 3211.129,
+    "soloDmg": 3601.535,
     "soloHits": 1,
-    "ratio": 1.117647095,
+    "ratio": 1.117647059,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2225,17 +2225,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 3211.129,
+    "targetDmg": 3601.535,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 83.52,
-      "dmg": 3211.129,
+      "dmg": 3601.535,
       "auto": 0
      }
     ],
-    "soloDmg": 3211.129,
+    "soloDmg": 3601.535,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -2263,10 +2263,10 @@
     "id": "bl_unit_elem"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -2280,13 +2280,13 @@
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 1753.476552,
+     "dmg": 2032.411619,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 1928.824207
+    "dmg": 2235.65278
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -2303,10 +2303,10 @@
     "id": "bl_unit_deep"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -2320,13 +2320,13 @@
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 1753.476552,
+     "dmg": 2032.411619,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 1928.824207
+    "dmg": 2235.65278
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -2343,33 +2343,33 @@
     "id": "bl_unit_crit"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.04361099,
-    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
-    "formulaValue": 1.04361099,
+    "ratio": 1.04214075,
+    "formula": "critExp(0.373+0.1)/critExp(0.373)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04214075,
     "applied": [
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 1753.476552,
+     "dmg": 2032.411619,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 1829.947401
+    "dmg": 2118.058969
    },
    "verified": "pending",
-   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：critExp(0.373+0.1)/critExp(0.373)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/今汐/e42/cdm+0.2",
@@ -2383,30 +2383,30 @@
     "id": "bl_unit_cdm"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.05111208,
+    "ratio": 1.062873999,
     "formula": "critExp(1.5+0.2)/critExp(1.5)",
-    "formulaValue": 1.05111208,
+    "formulaValue": 1.062873999,
     "applied": [
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 1753.476552,
+     "dmg": 2032.411619,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 1843.100386
+    "dmg": 2160.197465
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -2423,10 +2423,10 @@
     "id": "bl_unit_def"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -2440,13 +2440,13 @@
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 1753.476552,
+     "dmg": 2032.411619,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 1848.015115
+    "dmg": 2141.988945
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"

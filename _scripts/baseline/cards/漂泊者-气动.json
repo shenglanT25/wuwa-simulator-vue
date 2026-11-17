@@ -5,14 +5,14 @@
  "canonKey": "漂泊者-气动",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-11-17T12:26:53.372Z",
+ "generatedAt": "2026-11-17T12:53:07.565Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -229,91 +229,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6597.646,
+     "dmg": 6956.524,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.5,
-       "dmg": 6597.646,
+       "dmg": 6956.524,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 6597.646,
+     "dmg": 6956.524,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.5,
-       "dmg": 6597.646,
+       "dmg": 6956.524,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 6597.646,
+     "dmg": 6956.524,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.5,
-       "dmg": 6597.646,
+       "dmg": 6956.524,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 7147.756,
+     "dmg": 7536.556,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.5,
-       "dmg": 7147.756,
+       "dmg": 7536.556,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 7147.756,
+     "dmg": 7536.556,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.5,
-       "dmg": 7147.756,
+       "dmg": 7536.556,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 7147.756,
+     "dmg": 7536.556,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.5,
-       "dmg": 7147.756,
+       "dmg": 7536.556,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 9292.082,
+     "dmg": 9797.523,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 222.95,
-       "dmg": 9292.082,
+       "dmg": 9797.523,
        "auto": 0
       }
      ]
@@ -322,7 +322,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=7147.756 / c6=9292.082（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=7536.556 / c6=9797.523（共 3 档）"
   },
   {
    "id": "case/漂泊者-气动/e22",
@@ -342,91 +342,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 27815.137,
+     "dmg": 29328.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 723.03,
-       "dmg": 27815.137,
+       "dmg": 29328.136,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 27815.137,
+     "dmg": 29328.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 723.03,
-       "dmg": 27815.137,
+       "dmg": 29328.136,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 27815.137,
+     "dmg": 29328.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 723.03,
-       "dmg": 27815.137,
+       "dmg": 29328.136,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 30134.354,
+     "dmg": 31773.506,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 723.03,
-       "dmg": 30134.354,
+       "dmg": 31773.506,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 30134.354,
+     "dmg": 31773.506,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 723.03,
-       "dmg": 30134.354,
+       "dmg": 31773.506,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 30134.354,
+     "dmg": 31773.506,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 723.03,
-       "dmg": 30134.354,
+       "dmg": 31773.506,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 39174.66,
+     "dmg": 41305.557,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 939.939,
-       "dmg": 39174.66,
+       "dmg": 41305.557,
        "auto": 0
       }
      ]
@@ -435,7 +435,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=30134.354 / c6=39174.660（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=31773.506 / c6=41305.557（共 3 档）"
   },
   {
    "id": "case/漂泊者-气动/空11",
@@ -455,91 +455,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5230.396,
+     "dmg": 5514.902,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5230.396,
+       "dmg": 5514.902,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 5230.396,
+     "dmg": 5514.902,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5230.396,
+       "dmg": 5514.902,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 5230.396,
+     "dmg": 5514.902,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5230.396,
+       "dmg": 5514.902,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 5643.539,
+     "dmg": 5950.518,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5643.539,
+       "dmg": 5950.518,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 6056.683,
+     "dmg": 6386.135,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 6056.683,
+       "dmg": 6386.135,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 6056.683,
+     "dmg": 6386.135,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 6056.683,
+       "dmg": 6386.135,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 6056.683,
+     "dmg": 6386.135,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 6056.683,
+       "dmg": 6386.135,
        "auto": 0
       }
      ]
@@ -548,7 +548,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=5643.539 / c4=6056.683（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=5950.518 / c4=6386.135（共 3 档）"
   },
   {
    "id": "case/漂泊者-气动/r1",
@@ -568,91 +568,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 17948.737,
+     "dmg": 18925.055,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 536.79,
-       "dmg": 17948.737,
+       "dmg": 18925.055,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 17948.737,
+     "dmg": 18925.055,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 536.79,
-       "dmg": 17948.737,
+       "dmg": 18925.055,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 17948.737,
+     "dmg": 18925.055,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 536.79,
-       "dmg": 17948.737,
+       "dmg": 18925.055,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 19514.034,
+     "dmg": 20575.496,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 536.79,
-       "dmg": 19514.034,
+       "dmg": 20575.496,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 19514.034,
+     "dmg": 20575.496,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 536.79,
-       "dmg": 19514.034,
+       "dmg": 20575.496,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 23416.841,
+     "dmg": 24690.595,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 644.148,
-       "dmg": 23416.841,
+       "dmg": 24690.595,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 23416.841,
+     "dmg": 24690.595,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 644.148,
-       "dmg": 23416.841,
+       "dmg": 24690.595,
        "auto": 0
       }
      ]
@@ -661,7 +661,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=19514.034 / c5=23416.841（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=20575.496 / c5=24690.595（共 3 档）"
   },
   {
    "id": "case/漂泊者-气动/变1",
@@ -681,91 +681,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7250.67,
+     "dmg": 7612.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7250.67,
+       "dmg": 7612.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 7250.67,
+     "dmg": 7612.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7250.67,
+       "dmg": 7612.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 7250.67,
+     "dmg": 7612.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7250.67,
+       "dmg": 7612.285,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 7882.996,
+     "dmg": 8276.147,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7882.996,
+       "dmg": 8276.147,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 7882.996,
+     "dmg": 8276.147,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7882.996,
+       "dmg": 8276.147,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 7882.996,
+     "dmg": 8276.147,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7882.996,
+       "dmg": 8276.147,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 7882.996,
+     "dmg": 8276.147,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.82,
-       "dmg": 7882.996,
+       "dmg": 8276.147,
        "auto": 0
       }
      ]
@@ -774,7 +774,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=7882.996（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=8276.147（共 2 档）"
   }
  ],
  "comps": [
@@ -981,19 +981,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 8064.605,
+    "targetDmg": 8503.277,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 171.5,
-      "dmg": 8064.605,
+      "dmg": 8503.277,
       "auto": 0
      }
     ],
-    "soloDmg": 7147.756,
+    "soloDmg": 7536.556,
     "soloHits": 1,
-    "ratio": 1.128270887,
+    "ratio": 1.128270924,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1208,17 +1208,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 7147.756,
+    "targetDmg": 7536.556,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 171.5,
-      "dmg": 7147.756,
+      "dmg": 7536.556,
       "auto": 0
      }
     ],
-    "soloDmg": 7147.756,
+    "soloDmg": 7536.556,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -1248,8 +1248,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1263,13 +1263,13 @@
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 772.741967,
+     "dmg": 865.471003,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 850.016163
+    "dmg": 952.018103
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1288,8 +1288,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1303,13 +1303,13 @@
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 772.741967,
+     "dmg": 865.471003,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 850.016163
+    "dmg": 952.018103
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1328,8 +1328,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1343,13 +1343,13 @@
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 772.741967,
+     "dmg": 865.471003,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 810.436697
+    "dmg": 907.6891
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1368,8 +1368,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1383,13 +1383,13 @@
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 772.741967,
+     "dmg": 865.471003,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 780.280913
+    "dmg": 873.914622
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1408,8 +1408,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1423,13 +1423,13 @@
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 772.741967,
+     "dmg": 865.471003,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 814.404294
+    "dmg": 912.13281
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"

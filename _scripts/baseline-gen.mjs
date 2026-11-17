@@ -1183,8 +1183,10 @@ const ROLES = [
         target: "椿", targetSkill: "z1", panels: ["椿"], chains: { 椿: 4 },
         axis: [{ t: 0.5, chr: "椿", skill: "变1" }, { t: 1.5, chr: "椿", skill: "z1" }],
         soloAxis: [{ t: 1.5, chr: "椿", skill: "z1" }],
-        expectRange: [1.2, 1.7],
-        note: "4 链「施放变奏后队伍普攻伤害+25%/30s」：修枝是**普攻伤害**（v380 改 type 普攻）→ 必须吃到；另有 1 链变奏后爆伤+28% 同时开"
+        expectRange: [1.15, 1.7],
+        note: "4 链「施放变奏后队伍普攻伤害+25%/30s」：修枝是**普攻伤害**（v380 改 type 普攻）→ 必须吃到；另有 1 链变奏后爆伤+28% 同时开。" +
+          "★ v390 B12：椿的突破（攻击 12% + 爆伤 16%）现在真进加算池 → 这两个「+25%/+28%」的相对增量被稀释，" +
+          "实测 ×1.1935（改前 ×1.2127），人工区间下界由 1.20 放宽到 1.15（判据仍是「明显 > 1 = 确实吃到了」，0 链对照组仍精确 =1）"
       },
       {
         id: "comp/椿/z1/afterBianzou-c0",
@@ -2492,8 +2494,9 @@ const engineInfo = {
   // v381：这里的数字**跟着 test-engine.mjs 的 BASELINE 走**（权威仍是 C5 常量）。
   //   v380 起忘了同步（一直写着 v379 的 1,190,900），v381 一并改成 1,138,195。
   //   v382（星域三段递进 + 轴行 r1→r01）→ 1,121,524。
-  //   v387（惊龙破空合成）→ 1,151,568 ｜ v388（今折守排密 + 韶光改自动）→ **1,079,476**。
-  testBaseline: { plan_jin: 1079476, plan_zanfei: 2351009 },
+  //   v387（惊龙破空合成）→ 1,151,568 ｜ v388（今折守排密 + 韶光改自动）→ 1,079,476。
+  //   v390（B12 突破属性六项接线）→ **1,096,112 ｜ 2,393,655**。
+  testBaseline: { plan_jin: 1096112, plan_zanfei: 2393655 },
   critMode: eng.run(`CRIT_MODE`),
   isolation: "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
 };
@@ -2821,15 +2824,19 @@ function unitBasis(engine, cn, key) {
   const o = JSON.parse(engine.run(`(function(key){
     var wp = wpOf(key) || {};
     var c = CHARS[key] || {};
+    var b = (typeof brkOf === 'function') ? brkOf(key) : {crit:0, cdm:0};
     return JSON.stringify({ baseCrit: c.crit, baseCdm: c.cdm, wpCrit: wp.crit || 0, wpCdm: wp.cdm || 0,
+      brkCrit: b.crit || 0, brkCdm: b.cdm || 0,
       targetLevel: targetLevel(), targetDefUp: targetDefenseUp(), charTerm: 800 + 8 * 90, defTerm100: 1592 });
   })(${JSON.stringify(key)})`));
-  const cr = +(o.baseCrit + o.wpCrit).toFixed(6);
-  const cd = +(o.baseCdm + o.wpCdm).toFixed(6);
+  // ★ v390 B12：突破属性六项里的「暴击 8% / 爆伤 16%」也进 Engine.Damage.hit 的双爆累加器
+  //   → 注入卡的公式基数必须跟着算进去（否则 critExp(cr+Δ)/critExp(cr) 与实测比值对不上，49 张卡报漂移）
+  const cr = +(o.baseCrit + o.wpCrit + o.brkCrit).toFixed(6);
+  const cd = +(o.baseCdm + o.wpCdm + o.brkCdm).toFixed(6);
   return {
     cr, cd,
-    critTotal: `${cr}（角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit}）`,
-    cdmTotal: `${cd}（基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm}）`,
+    critTotal: `${cr}（角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit} + 突破 ${o.brkCrit}）`,
+    cdmTotal: `${cd}（基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm} + 突破 ${o.brkCdm}）`,
     charTerm: o.charTerm,
     defTerm: +(o.defTerm100 * ((o.targetLevel + 120) / 220) * (1 + o.targetDefUp)).toFixed(6),
     targetLevel: o.targetLevel,

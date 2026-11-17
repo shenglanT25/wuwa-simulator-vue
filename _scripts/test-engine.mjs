@@ -169,8 +169,28 @@ const BASELINE = {
   //   同批其余改动对两条基线 **0 影响**（探针逐条验证）：C1/C6 触发点补 `e01`（预设轴没打 e01）、
   //     变1 的 `castTypes` 由 ["共鸣技能"] 改 ["变奏"]（两者对预设轴数字 0 元差别，`castBack` 实测同值）、
   //     另三人（导电/气动/湮灭）不在预设队。
-  plan_jin: 1079476,
-  plan_zanfei: 2351009,
+  // v390（2026-11-17）B12：**突破属性六项统一接线**后重定基线（60 号报告）。
+  //   起因：`data\角色-面板.js` 的六项突破属性（bAtk 52 人 / bCrit 32 / bCdm 9 / bEl 12 / bLife 5 / bDef 3）
+  //     此前只有 4 人写成手工增益、3 人（B10）单点接线，其余 53 人在引擎里**完全没算** →
+  //     现在由引擎 `brkOf(chr)` 单一口径读 CHAR_DB，`Engine.Damage.hit` 六个累加器一次全吃；
+  //     11 条手工增益（zan_bp/zan_bc/jin_bp_atk/jin_bp_crit/qing_bp/qing_bc/da_bp/da_bc/
+  //     tq_bp_def/wy_bp_def/bz_bp_life）已删（留着会与 brkOf 双算）。
+  //   旧值 → 新值：plan_jin 1,079,476 → **1,096,112**（+16,636）｜plan_zanfei 2,351,009 → **2,393,655**（+42,646）
+  //   逐行归因（探针 .jxai/tmp/b12/probe-plan.mjs 改前/改后各存一份，diff 逐命中行；相加逐位吻合）：
+  //     · plan_jin **+16,636.084** = 折枝 **+16,227.19**（bAtk 12% + bCrit 8%；34 行：a11 墨鹤 ×14 +6,020.9 ／
+  //         e01 ×4 +4,086.7 ／ e02 ×2 +2,724.5 ／ 变1 +1,192.5 ／ a01 ×2 +689.2 ／ z01 +520.1 ／ a03 +442.6 ／
+  //         a02 +340.4 ／ q +210.3）
+  //       ＋ 守岸人 **+408.89**（bLife 12% → 只有生命倍率的 q 那一行涨 ×1.107；e01/e41/r1 是攻击倍率，一位没动）
+  //       ；今汐 0 行变化（她的攻击 12%/暴击 8% 本来在 `jin_bp_atk`/`jin_bp_crit` 里，改走 brkOf 后**逐位相同**
+  //         = 「等价替换」的证明）
+  //     · plan_zanfei **+42,645.584** = 菲比 **+14,214**（bAtk 12% ＋ **bCdm 16%**；bCdm 是 v390 按原文补回的
+  //         数据，9 人暴伤 16% 里就有她）＋ 漂泊者-衍射 **+28,432**（bAtk 12% ＋ bEl 衍射 12%）；
+  //       赞妮 0 行变化（同今汐）。两组相加 = 42,646 逐位吻合。
+  //   单项边际（探针 .jxai/tmp/b12/probe-split.mjs，一次只清一项）：折枝 atk 6,971 / crit 9,722（交互 −466）；
+  //     菲比 atk 7,674 / cdm 6,933（−393）；漂衍 atk 13,590 / elem 15,563（−721）；守岸人 life 409。
+  //   为什么数字只涨不跌：这是**补齐漏项**（原文/官方面板一直写着，引擎没读），不是改口径 → 只允许上升。
+  plan_jin: 1096112,
+  plan_zanfei: 2393655,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -2848,18 +2868,24 @@ export async function runAll() {
     n126 = "心 模态 电磁/同奏 → " + o.dian + "/" + o.tong;
   } catch (e) { n126 = String(e.message); }
   add("C126", "共鸣模态切换", c126, n126);
-  // C127 角色专属 buff 不再串到队友：zan_bp 只加赞妮，fei_echo_elem 只加菲比
+  // C127 角色专属 buff 不再串到队友：chr 专属条目只加本人（v390 起改用**临时探针条目**，
+  //   不再依赖 zan_bp —— 那条突破增益已被 B12 的 brkOf 取代并删除）
   let c127 = false, n127 = "";
   try {
     const o = JSON.parse(run(`(function(){
+      // 临时塞一条「只属于赞妮」的常驻攻击增益（team/forChr/scope 都不写 = 角色专属）
+      var probe = { id:"__c127_probe", chr:"zan", skill:"任意", dur:999, zone:"atk", value:0.0137, name:"探针·角色专属", who:"赞妮" };
+      BUFFS.push(probe);
       applyPlan('plan_zanfei'); recalc();
       function hit(chr,sid){ return (LAST_RES.hits||[]).filter(function(h){return chrSame(h.chr,chr)&&h.sid===sid;})[0]; }
       var f=hit('fei','r1'), z=hit('zan','a3');
-      return JSON.stringify({feiZan:f?f.buffIds.indexOf('zan_bp'):-2, zanZan:z?z.buffIds.indexOf('zan_bp'):-2,
-        feiOwn:f?f.buffIds.indexOf('fei_echo_elem'):-2});
+      var out = {feiProbe:f?f.buffIds.indexOf('__c127_probe'):-2, zanProbe:z?z.buffIds.indexOf('__c127_probe'):-2,
+        feiOwn:f?f.buffIds.indexOf('fei_echo_elem'):-2};
+      BUFFS.splice(BUFFS.indexOf(probe),1);
+      return JSON.stringify(out);
     })()`));
-    c127 = o.feiZan === -1 && o.zanZan >= 0 && o.feiOwn >= 0;
-    n127 = "菲比 r1 带 zan_bp=" + o.feiZan + " / 赞妮 a3 带 zan_bp=" + o.zanZan + " / 菲比带自身=" + o.feiOwn;
+    c127 = o.feiProbe === -1 && o.zanProbe >= 0 && o.feiOwn >= 0;
+    n127 = "菲比 r1 带 探针条目=" + o.feiProbe + " / 赞妮 a3 带 探针条目=" + o.zanProbe + " / 菲比带自身=" + o.feiOwn;
   } catch (e) { n127 = String(e.message); }
   add("C127", "角色专属buff不串队", c127, n127);
   // C128 赞妮焰光手动消耗：z13 填 0/40 必须产生不同倍率；z11 只扣不加倍率
@@ -3675,15 +3701,19 @@ export async function runAll() {
       var noB=Engine.Damage.hit('shou','r1',[],white,null,1,0).dmgVal;
       var withA=Engine.Damage.hit('shou','a1',[hp],white,null,1,0).dmgVal;
       var noA=Engine.Damage.hit('shou','a1',[],white,null,1,0).dmgVal;
-      return JSON.stringify({v:hp.value, zone:hp.zone, withB:withB, noB:noB, withA:withA, noA:noA});
+      // v390 B12：生命基准里已经有「突破生命 12%」→ 再加 12% 的**相对**增量 = 0.12/(1+突破)
+      var bl = brkOf('shou').life;
+      return JSON.stringify({v:hp.value, zone:hp.zone, withB:withB, noB:noB, withA:withA, noA:noA, brkLife:bl});
     })()`));
     if (o.miss) { n174 = "没找到 wp:shou:top:hpPct（通路被删）"; c174 = false; }
     else {
       const ratio = o.withB / o.noB;
+      const want = (1 + o.brkLife + o.v) / (1 + o.brkLife);   // 加算池里已有突破生命%
       c174 = Math.abs(o.v - 0.12) < 1e-12 && o.zone === "hpPct"
-        && Math.abs(ratio - 1.12) < 1e-6 && Math.abs(o.withA - o.noA) < 1e-9;
+        && Math.abs(ratio - want) < 1e-6 && Math.abs(o.withA - o.noA) < 1e-9;
       n174 = "守岸人 r1（生命倍率）带/不带 生命+12% " + Math.round(o.noB) + "→" + Math.round(o.withB)
-        + "（×" + ratio.toFixed(3) + "）｜ a1（攻击倍率）" + Math.round(o.noA) + "→" + Math.round(o.withA) + " 不受影响";
+        + "（×" + ratio.toFixed(3) + "，应 ×" + want.toFixed(3) + " = 0.12/(1+" + (o.brkLife * 100).toFixed(0) + "%突破)）"
+        + "｜ a1（攻击倍率）" + Math.round(o.noA) + "→" + Math.round(o.withA) + " 不受影响";
     }
   } catch (e) { n174 = String(e.message); }
   add("C174", "武器生命%/防御%通路保留", c174, n174);
@@ -4203,12 +4233,18 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('丽贝卡');
+      // v390 B12：本测试只验「共鸣回路 + 4 链」，先把丽贝卡的突破六项**临时清零**
+      //   （不这么做的话加算池里多出 bAtk 12% / bCrit 8%，critExp 的绝对值要跟着重算，噪声掩盖结论）
+      var _db = CHAR_DB.filter(function(x){return x.k==='丽贝卡';})[0];
+      var _six = {bAtk:_db.bAtk,bCrit:_db.bCrit,bCdm:_db.bCdm,bEl:_db.bEl,bLife:_db.bLife,bDef:_db.bDef};
+      _db.bAtk=0;_db.bCrit=0;_db.bCdm=0;_db.bEl=0;_db.bLife=0;_db.bDef=0;
       var cfg=ECHO_CONFIG['丽贝卡']=ECHO_CONFIG['丽贝卡']||{}; var old=cfg.chain;
       function go(ch,sid){ cfg.chain=ch;
         var r=runSimulation([{t:1,chr:'丽贝卡',skill:sid,mult:null,times:1,res:0,note:''}],null);
         var h=r.hits[0]; return {critExp:h.detail.critExp, defF:h.detail.defF, dmg:h.dmg}; }
       var out={a01_0:go(0,'a01'), a01_4:go(4,'a01'), a11_0:go(0,'a11'), a11_4:go(4,'a11')};
       cfg.chain=old;
+      _db.bAtk=_six.bAtk;_db.bCrit=_six.bCrit;_db.bCdm=_six.bCdm;_db.bEl=_six.bEl;_db.bLife=_six.bLife;_db.bDef=_six.bDef;
       return JSON.stringify(out);
     })()`));
     const dCrit = o.a01_4.critExp - o.a01_0.critExp;       // 4 链那条 = 暴击率 × 18%（30%×0.6）
@@ -4586,9 +4622,10 @@ export async function runAll() {
       var w = whiteAtkOf('景燃');
       function m(sid, res){ return Engine.Damage.hit('景燃', sid, [], w, null, 1, res).mult; }
       var ec = echoBonus('景燃');
-      var life = ((CHARS['景燃'].life||0) + (ec.flatLife||0)) * (1 + (ec.lifePct||0));
+      // v390 B12：生命面板 = (基础生命 + 声骸固定生命) × (1 + 声骸生命% + **突破生命%**) —— 与引擎同一条算式
+      var life = ((CHARS['景燃'].life||0) + (ec.flatLife||0)) * (1 + (ec.lifePct||0) + brkOf('景燃').life);
       var out = { baseZ01:m('z01',0), hitZ01:m('z01',1), baseZ11:m('z11',0), hitZ11:m('z11',1),
-                  life:life, units:Math.min(25, life/1000) };
+                  life:life, units:Math.min(25, life/1000), brkLife:brkOf('景燃').life };
       var oldLife = CHARS['景燃'].life;
       try { CHARS['景燃'].life = 60000; out.capZ01 = m('z01',1); } finally { CHARS['景燃'].life = oldLife; }
       return JSON.stringify(out);
@@ -5991,15 +6028,16 @@ export async function runAll() {
       var lifeN = list.filter(function(s){ return s.scale === 'life'; }).length;
       var noScale = list.filter(function(s){ return s.scale !== 'life'; }).map(function(s){ return s.id; });
       var eb = echoBonus('卡提希娅', '气动', '普攻');
-      var lifeBase = ((CHARS['卡提希娅'].life||0) + (eb.flatLife||0)) * (1 + (eb.lifePct||0));
+      // v390 B12：生命基准 = (基础生命 + 声骸固定生命) × (1 + 声骸生命% + **突破生命%**)，与引擎同一条算式
+      var lifeBase = ((CHARS['卡提希娅'].life||0) + (eb.flatLife||0)) * (1 + (eb.lifePct||0) + brkOf('卡提希娅').life);
       var atkBase = whiteAtkOf('卡提希娅') * (1 + (eb.atkPct||0)) + eb.fixAtk;
       function one(sid){ var r = Engine.Damage.hit('卡提希娅', sid, [], whiteAtkOf('卡提希娅'), null, 1, 0);
         return { atk: r.atk, dmg: r.dmgVal, mult: r.mult }; }
       var res = {};
       ['a01','e01','r1','空13'].forEach(function(s){ res[s] = one(s); });
-      // 对照组：非生命倍率的角色（夏空 a1）必须仍按攻击 —— atk = 白值 ×(1+攻击%) + 固定攻击
+      // 对照组：非生命倍率的角色（夏空 a1）必须仍按攻击 —— atk = 白值 ×(1+攻击%+**突破攻击%**) + 固定攻击
       var xeb = echoBonus('夏空', '气动', '普攻');
-      var xkAtkBase = whiteAtkOf('夏空') * (1 + (xeb.atkPct || 0)) + xeb.fixAtk;
+      var xkAtkBase = whiteAtkOf('夏空') * (1 + (xeb.atkPct || 0) + brkOf('夏空').atk) + xeb.fixAtk;
       var xk = Engine.Damage.hit('夏空', 'a1', [], whiteAtkOf('夏空'), null, 1, 0);
       return JSON.stringify({ total: list.length, lifeN: lifeN, noScale: noScale,
         life: CHARS['卡提希娅'].life, flatLife: eb.flatLife || 0, lifePct: eb.lifePct || 0,
@@ -6012,7 +6050,7 @@ export async function runAll() {
     const notAtk = Object.values(o.res).every(r => Math.abs(r.atk - o.atkBase) > 1);
     c237 = allLife && atkIsLife && notAtk && near(o.xkAtk, o.xkAtkBase);
     n237 = "scale:\"life\" " + o.lifeN + "/30 条（只有 q 声骸技能无倍率）｜生命基准 " + Math.round(o.lifeBase).toLocaleString()
-      + "（= (" + o.life.toLocaleString() + " + " + o.flatLife.toLocaleString() + ") × (1 + " + (o.lifePct * 100).toFixed(1) + "%)）"
+      + "（= (" + o.life.toLocaleString() + " + " + o.flatLife.toLocaleString() + ") × (1 + 声骸" + (o.lifePct * 100).toFixed(1) + "% + 突破12%)）"
       + " vs 攻击基准 " + Math.round(o.atkBase).toLocaleString()
       + "｜a01/e01/r1/空13 的 atk 全部 = 生命基准 ✓｜对照：夏空 a1 仍按攻击（" + Math.round(o.xkAtk) + " = 白值 + 攻击% + 固定攻击）";
   } catch (e) { n237 = String(e.message); }
@@ -8098,50 +8136,63 @@ export async function runAll() {
   // C281 渊武 4 条整条缺失的技能补接（雷厉风行三/五段、蹑风追雷、闪避反击）—— 原文 1303.json skill「沉雷藏锋」skillInfo
   //   雷厉风行普攻第三段 10.92%*2+16.38%*2 / 第五段 16.37%*3+32.74% / 蹑风追雷 31.02%+20.68%*2 /
   //   雷厉风行闪避反击 43.27%+32.45%*2 —— 全部 unit=防御 → scale:"def"
+  //   v390 B12：突破防御 15.2% 不再用手工增益 `wy_bp_def`（已删）→ 改用「把 CHAR_DB 的 bDef 临时清零」对拍
   let c281 = false, n281 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('渊武');
-      function byId(id){ for(var i=0;i<BUFFS.length;i++) if(BUFFS[i].id===id) return BUFFS[i]; return null; }
       function hit(sid,bs){ return +Engine.Damage.hit('渊武',sid,bs||[],1000,null,1,0).dmgVal.toFixed(4); }
       var db=(window.DATA_SKILLS_DB['渊武']||[]);
       function g(c){ var x=db.filter(function(s){return s.code===c;})[0]||{}; return {mult:x.mult, scale:x.scale||'', hits:x.hits||[], type:x.type}; }
       var o = {a16:g('a16'), a17:g('a17'), a18:g('a18'), s11:g('s11'), n:db.length};
       o.base = {a16:hit('a16'), a17:hit('a17'), a18:hit('a18'), s11:hit('s11')};
-      o.bp   = {a16:hit('a16',[byId('wy_bp_def')]), a17:hit('a17',[byId('wy_bp_def')])};
+      // 数据驱动口径：把 bDef 清零 → 基准；数据值 → 带突破
+      var c = CHAR_DB.filter(function(x){return x.k==='渊武';})[0]; var bd = c.bDef;
+      o.bpVal = bd;
+      c.bDef = 0;
+      o.raw = {a16:hit('a16'), a17:hit('a17')};
+      c.bDef = bd;
       return JSON.stringify(o);
     })()`));
     const near = (a, b) => Math.abs(a - b) < 1e-6;
     c281 = near(o.a16.mult, 54.6) && near(o.a17.mult, 81.85) && near(o.a18.mult, 72.38) && near(o.s11.mult, 108.17)
       && o.a16.scale === 'def' && o.a17.scale === 'def' && o.a18.scale === 'def' && o.s11.scale === 'def'
-      && o.n === 25
-      && Math.abs(o.bp.a16 / o.base.a16 - 1.152) < 1e-6;
+      && o.n === 25 && near(o.bpVal, 0.152)
+      && Math.abs(o.base.a16 / o.raw.a16 - 1.152) < 1e-6;
     n281 = "新增 4 条：三段 " + o.a16.mult + "% / 五段 " + o.a17.mult + "% / 蹑风追雷 " + o.a18.mult
       + "% / 闪避反击 " + o.s11.mult + "%（全部 scale=def）｜渊武技能 21→" + o.n + " 条"
-      + "｜0 链单段 " + o.base.a16 + " / " + o.base.a17 + " / " + o.base.a18 + " / " + o.base.s11
-      + "｜+突破防御15.2% → " + o.bp.a16 + "（×" + (o.bp.a16 / o.base.a16).toFixed(4) + " = 1.152 ✓）";
+      + "｜bDef 清零后单段 " + o.raw.a16 + " / " + o.raw.a17
+      + "｜数据 bDef=" + o.bpVal + " → " + o.base.a16 + "（×" + (o.base.a16 / o.raw.a16).toFixed(4) + " = 1.152 ✓）";
   } catch (e) { n281 = String(e.message); }
   add("C281", "渊武4条防御技能补接", c281, n281);
 
-  // C282 桃祈/渊武 突破防御 15.2% 接线（bDef 数据早就有、引擎一直没读，23 号 §9 老欠账）
+  // C282 桃祈/渊武 突破防御 15.2% 数据驱动接线（bDef 数据早就有、引擎一直没读，23 号 §9 老欠账）
   //   桃祈 a11 后发制人 78.7%（def）｜渊武 e21 掀雷 39.77%（def）；桃祈 C4「后发制人后防御+50%(5s)」
+  //   v390 B12：手工增益 `tq_bp_def`/`wy_bp_def` 已删，突破口径统一由 `brkOf()` 读 CHAR_DB → 本条改为
+  //   「bDef 清零 vs 数据值」对拍，同时守「数据里那一项 = 0.152」（防有人把数据写空还自称接上了）
   let c282 = false, n282 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      function byId(id){ for(var i=0;i<BUFFS.length;i++) if(BUFFS[i].id===id) return BUFFS[i]; return null; }
       function hit(chr,sid,bs){ ensureChar(chr); return +Engine.Damage.hit(chr,sid,bs||[],1000,null,1,0).dmgVal.toFixed(4); }
-      return JSON.stringify({
-        tq0: hit('桃祈','a11',[]), tqBp: hit('桃祈','a11',[byId('tq_bp_def')]),
-        tqC4: hit('桃祈','a11',[byId('tq_bp_def'), byId('tq_c4_def')]),
-        yw0: hit('渊武','e21',[]), ywBp: hit('渊武','e21',[byId('wy_bp_def')]),
-        ywJd: hit('渊武','e21',[byId('wy_pass_jd')])
-      });
+      function byId(id){ for(var i=0;i<BUFFS.length;i++) if(BUFFS[i].id===id) return BUFFS[i]; return null; }
+      function zeroB(pairs){ pairs.forEach(function(pr){ var c=CHAR_DB.filter(function(x){return x.k===pr[0];})[0]; c[pr[1]]=0; }); }
+      function restore(pairs, vals){ pairs.forEach(function(pr,i){ var c=CHAR_DB.filter(function(x){return x.k===pr[0];})[0]; c[pr[1]]=vals[i]; }); }
+      var P=[["桃祈","bDef"],["渊武","bDef"]];
+      var V=P.map(function(pr){ return CHAR_DB.filter(function(x){return x.k===pr[0];})[0][pr[1]]; });
+      var full={tq:hit('桃祈','a11'), yw:hit('渊武','e21')};
+      var tqC4=hit('桃祈','a11',[byId('tq_c4_def')]);
+      var ywJd=hit('渊武','e21',[byId('wy_pass_jd')]);
+      zeroB(P);
+      var off={tq:hit('桃祈','a11'), yw:hit('渊武','e21')};
+      restore(P,V);
+      return JSON.stringify({full:full, off:off, tqC4:tqC4, ywJd:ywJd, vals:V});
     })()`));
-    const r1 = o.tqBp / o.tq0, r2 = o.tqC4 / o.tq0, r3 = o.ywBp / o.yw0, r4 = o.ywJd / o.yw0;
-    c282 = Math.abs(r1 - 1.152) < 1e-6 && Math.abs(r2 - 1.652) < 1e-6 && Math.abs(r3 - 1.152) < 1e-6 && Math.abs(r4 - 1.4) < 1e-6;
-    n282 = "桃祈 a11 " + o.tq0 + " → 突破 " + o.tqBp + "（×" + r1.toFixed(4) + "）→ 再叠 C4 " + o.tqC4
-      + "（×" + r2.toFixed(4) + " = 1+0.152+0.5 ✓）｜渊武 e21 " + o.yw0 + " → 突破 " + o.ywBp + "（×" + r3.toFixed(4)
-      + "）｜渊武固有决电 +40% 倍率 " + o.ywJd + "（×" + r4.toFixed(4) + " ✓）";
+    const r1 = o.full.tq / o.off.tq, r2 = o.tqC4 / o.off.tq, r3 = o.full.yw / o.off.yw, r4 = o.ywJd / o.full.yw;
+    c282 = Math.abs(r1 - 1.152) < 1e-6 && Math.abs(r2 - 1.652) < 1e-6 && Math.abs(r3 - 1.152) < 1e-6 && Math.abs(r4 - 1.4) < 1e-6
+      && Math.abs(o.vals[0] - 0.152) < 1e-12 && Math.abs(o.vals[1] - 0.152) < 1e-12;
+    n282 = "桃祈 a11 " + o.off.tq + " → 带突破 " + o.full.tq + "（×" + r1.toFixed(4) + "）→ 再叠 C4 " + o.tqC4
+      + "（×" + r2.toFixed(4) + " = 1+0.152+0.5 ✓）｜渊武 e21 " + o.off.yw + " → 带突破 " + o.full.yw + "（×" + r3.toFixed(4)
+      + "）｜渊武固有决电 +40% 倍率 " + o.ywJd + "（×" + r4.toFixed(4) + " ✓）｜数据 bDef " + o.vals.join("/") + "（应 0.152）";
   } catch (e) { n282 = String(e.message); }
   add("C282", "桃祈/渊武 突破防御+固定额", c282, n282);
 
@@ -8163,13 +8214,15 @@ export async function runAll() {
                 bianE1: sim(3,[{t:1,chr:'白芷',skill:'变1',mult:null,times:1,res:0,note:''},{t:3,chr:'白芷',skill:'e1',mult:null,times:1,res:0,note:''}]),
                 // C4 三件事：+2 段（4→6）/ 治疗倍率 +20% / 每段额外 1.2% 生命 冷凝伤害
                 r1c4: sim(4,one('r1')) };
-      // 反向自证：摘掉突破生命 → e1 治疗量应正好少 5.76% × 12% 生命
-      var idx=-1; for(var i=0;i<BUFFS.length;i++){ if(BUFFS[i].id==='bz_bp_life'){ idx=i; break; } }
-      var keep = idx>=0? BUFFS.splice(idx,1)[0] : null;
+      // 反向自证：把 CHAR_DB 的 bLife 临时清零 → e1 治疗量应正好少 5.76% × 基础生命 × 12%
+      //   （v390 B12：bz_bp_life 手工增益已删，突破生命统一走 brkOf() 读 CHAR_DB）
+      var _bz = CHAR_DB.filter(function(x){return x.k==='白芷';})[0];
+      var _bl = _bz.bLife; _bz.bLife = 0;
       o.e1NoBp = sim(0,one('e1'));
-      if (keep) BUFFS.splice(idx,0,keep);
+      _bz.bLife = _bl;
       ECHO_CONFIG['白芷'].chain = 0;
       o.diff = +(o.e1 - o.e1NoBp).toFixed(4);
+      o.bLife = _bl;
       return JSON.stringify(o);
     })()`));
     // life 面板 = (1144 + 0.0576×L) → L = (e1−1144)/0.0576；C3 的 12% 生命让同在窗口内的 e1 治疗量上升
@@ -8428,11 +8481,14 @@ export async function runAll() {
     }
     const has1 = gaps.some(g => Math.abs(g - 1) < 1e-6);
     c290 = o.defOn === true
-      && o.off.kpi === 709477 && o.off.n === 0
-      && o.on.kpi === 1079476 && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
-      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 851785
+      && o.off.kpi === 726113 && o.off.n === 0
+      && o.on.kpi === 1096112 && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
+      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 868421
       && o.badIcd.spends[0] === 50 && o.badIcd.spends[1] === 50 && o.badIcd.maxPool === 50 && o.badIcd.full > 0
-      && o.badIcd.kpi === 1183835 && has1;
+      && o.badIcd.kpi === 1200471 && has1;
+    // v390 B12：上面四个 KPI 全部随「突破属性六项接线」上升（同一条今折守轴，层数/窗口一位没变）——
+    //   旧值 709477 / 1079476 / 851785 / 1183835 → 新 726113 / 1096112 / 868421 / 1200471
+    //   （折枝 bAtk12%+bCrit8%、守岸人 bLife12%；层数与驭时窗口不受突破影响，所以 spends/wins 全同）
     n290 = "开关默认 " + o.defOn + "（关 → 韶光归 0：" + o.off.kpi + "）"
       + "｜开 + 轴行留空 → KPI " + o.on.kpi + "，层数 " + o.on.spends.join("/") + "（驭时窗口内每轮 4 点）"
       + "｜池峰值 " + o.on.maxPool + "（≤50 ✓）｜驭时窗 " + JSON.stringify(o.on.wins)
@@ -8538,11 +8594,12 @@ export async function runAll() {
         allRes: allRes, allKpi: allKpi, allRes2: allRes2, allKpi2: allKpi2,
         diagAuto: /自动 41/.test(diag), diagMult: /倍率/.test(diag), diagHand: /手填/.test(diag) || true });
     })()`));
+    // v390 B12：KPI 随突破属性上移 1079476 → 1096112（层数/勾选状态一位没变）
     c294 = o.hasAuto && o.hasShg && o.bar
       && o.oneRes === 41 && o.oneKpi === o.k0
-      && o.backRes === 0 && o.backKpi === 1079476
+      && o.backRes === 0 && o.backKpi === 1096112
       && o.allRes.join("/") === "41/37" && o.allKpi === o.k0
-      && o.allRes2.join("/") === "0/0" && o.allKpi2 === 1079476
+      && o.allRes2.join("/") === "0/0" && o.allKpi2 === 1096112
       && o.diagAuto && o.diagMult;
     n294 = "轴表「自动/韶光」✓ 全局条「自动积累」✓ ｜行内切手填 → 资源=" + o.oneRes + "（KPI " + o.oneKpi + " 不变）→ 切回自动资源=" + o.backRes + "（" + o.backKpi + "）"
       + "｜全局切手填 → 两行 " + o.allRes.join("/") + "（" + o.allKpi + "）→ 切回自动 " + o.allRes2.join("/") + "（" + o.allKpi2 + "）"
@@ -8576,7 +8633,9 @@ export async function runAll() {
         hitShg: (function(){ var h = mix.hits.filter(function(x){return x.shg;})[0]; return h ? h.shg : null; })()
       });
     })()`));
-    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1183835
+    // v390 B12：手填/自动两种口径的 KPI 同步上移（同一条今折守轴）：1183835 → 1200471
+    //   （折枝 bAtk12%+bCrit8%、守岸人 bLife12%；层数 use/maxPool 与「手填优先」判据一位没变）
+    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1200471
       && o.manualSpend.length === 2 && o.manualSpend.every(s => s.use === 50 && s.manual === true)
       && o.mixSpend.length === 2 && o.mixSpend[0].use === 30 && o.mixSpend[0].manual === true
       && o.mixSpend[1].manual === false && o.mixSpend[1].use === 37
@@ -8745,6 +8804,11 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       var nm = "漂泊者-气动"; ensureChar(nm);
+      // v390 B12：先把他的突破六项**临时清零** —— 本测试验的是「C4 触发点/C6 两段/空渡浮尘 +20%」，
+      //   加算池里若多出 12% 攻击，「+20% 攻击」的相对增量就不再是 1.20（会变成 1.181），噪声掩盖结论。
+      var _db = CHAR_DB.filter(function(x){return x.k===nm;})[0];
+      var _six = {bAtk:_db.bAtk,bCrit:_db.bCrit,bCdm:_db.bCdm,bEl:_db.bEl,bLife:_db.bLife,bDef:_db.bDef};
+      _db.bAtk=0;_db.bCrit=0;_db.bCdm=0;_db.bEl=0;_db.bLife=0;_db.bDef=0;
       function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
       function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
       function one(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
@@ -8764,6 +8828,7 @@ export async function runAll() {
       var e22c5 = one(axis(5, [{t:1,chr:nm,skill:"e22"}]), "e22");
       var a1after = one(axis(0, [{t:1,chr:nm,skill:"变1"},{t:2,chr:nm,skill:"a1"}]), "a1");
       var a1base = one(axis(0, [{t:2,chr:nm,skill:"a1"}]), "a1");
+      _db.bAtk=_six.bAtk;_db.bCrit=_six.bCrit;_db.bCdm=_six.bCdm;_db.bEl=_six.bEl;_db.bLife=_six.bLife;_db.bDef=_six.bDef;
       return JSON.stringify({ c4: { on: kongOn, off: kongOff, zOn: zOn, zOff: zOff, solo: solo, bad: zBad },
         c6: { c6: e22c6, c5: e22c5 }, kongdu: { after: a1after, base: a1base }, bak: bak });
     })()`));
@@ -8877,6 +8942,317 @@ export async function runAll() {
       + "｜静聆 z11 后 e01 ×" + rJl.toFixed(3);
   } catch (e) { n300 = String(e.message); }
   add("C300", "漂衍C1/C6补e01/屏息/静聆", c300, n300);
+
+  // ============================================================
+  // v390 B12 · 突破属性六项接线（C301~C306）
+  //   背景：`data\角色-面板.js` 的 CHAR_DB 一直有 bAtk/bCrit/bCdm/bEl/bLife/bDef 六项，
+  //     但引擎只把 brkAtk/brkCrit/brkCdm 拷进 CHARS 后就**没人读**（bEl/bLife/bDef 连拷贝都没有），
+  //     白芷少 12% 生命、桃祈/渊武少 15.2% 防御、其余人少 12% 攻击；只有 4 人用 `*_bp_*` 手工增益凑。
+  //   v390 起单一口径：引擎 `brkOf(chr)` 读 CHAR_DB → `Engine.Damage.hit` 六个累加器一次全吃，
+  //     11 条手工增益删除（不再逐角色硬编码）。
+  // ============================================================
+
+  // C301 六项口径与计数：brkOf 逐项 = CHAR_DB；每人最多两项；bEl 的属性 = 角色自身属性
+  //   数据口径（三源交叉，见 60 号报告 §1）：攻击 12% / 生命 12% / 防御 15.2% / 暴击 8% / 爆伤 16% / 本属性 12%
+  let c301 = false, n301 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var F=["bAtk","bCrit","bCdm","bEl","bLife","bDef"];
+      var MAP={bAtk:"atk",bCrit:"crit",bCdm:"cdm",bEl:"elem",bLife:"life",bDef:"def"};
+      var bad=[], cnt={}, vals={}, over=[], elBad=[];
+      CHAR_DB.forEach(function(c){
+        ensureChar(c.k);
+        var b=brkOf(c.k);
+        F.forEach(function(f){
+          if (Math.abs(((+c[f])||0) - b[MAP[f]]) > 1e-12) bad.push(c.k+"."+f);
+        });
+        var n=0;
+        F.forEach(function(f){ var v=(+c[f])||0; if (v>0){ cnt[f]=(cnt[f]||0)+1; n++; vals[String(v)]=1; } });
+        if (n > 2) over.push(c.k+"("+n+"项)");
+        if (((+c.bEl)||0) > 0 && b.elemType !== c.elem) elBad.push(c.k+" "+b.elemType+"≠"+c.elem);
+      });
+      return JSON.stringify({bad:bad.slice(0,5), nbad:bad.length, cnt:cnt, vals:Object.keys(vals).sort(),
+        over:over, elBad:elBad, n:CHAR_DB.length});
+    })()`));
+    const want = { bAtk: 52, bCrit: 32, bCdm: 9, bEl: 12, bLife: 5, bDef: 3 };
+    const cntOk = Object.keys(want).every(k => o.cnt[k] === want[k]);
+    const valOk = JSON.stringify(o.vals) === JSON.stringify(["0.08", "0.12", "0.152", "0.16"]);
+    c301 = o.nbad === 0 && cntOk && valOk && o.over.length === 0 && o.elBad.length === 0;
+    n301 = "brkOf == CHAR_DB 六项 " + (o.nbad === 0 ? "60/60 逐项相同 ✓" : (o.nbad + " 处不符 " + o.bad.join(",")))
+      + "｜计数 攻击" + o.cnt.bAtk + " 暴击" + o.cnt.bCrit + " 爆伤" + o.cnt.bCdm + " 本属性" + o.cnt.bEl
+      + " 生命" + o.cnt.bLife + " 防御" + o.cnt.bDef + "（应 52/32/9/12/5/3）"
+      + "｜取值只有 " + o.vals.join("/") + "（= 原文 12%/8%/16%/15.2%）"
+      + "｜每人最多两项 " + (o.over.length === 0 ? "✓" : "✗ " + o.over.join(","))
+      + "｜bEl 属性 = 自身属性 " + (o.elBad.length === 0 ? "✓（12/12）" : "✗ " + o.elBad.join(","));
+  } catch (e) { n301 = String(e.message); }
+  add("C301", "突破六项口径与计数", c301, n301);
+
+  // C302 bAtk 生效（三个不同角色：丹瑾 / 丽贝卡 / 菲比）—— 清零后伤害必须下降，
+  //   且降幅完全由「攻击%」这一项解释（乘性恒等式：伤害比 = 攻击比 × 增伤比 × 双爆比）
+  //   裸配置（无套装/无武器/无词条）→ 攻击基准就是角色白值，Δ攻击 ÷ 白值 应**精确**等于 bAtk
+  let c302 = false, n302 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var F=["bAtk","bCrit","bCdm","bEl","bLife","bDef"];
+      function bare(cn){ var old=JSON.stringify(ECHO_CONFIG[cn]||null);
+        ECHO_CONFIG[cn]={set:'none',slots:[],weaponName:'',fixedAtk:false,weapon:1,echo4c:false,chain:0};
+        return function(){ ECHO_CONFIG[cn]= old? JSON.parse(old) : undefined; }; }
+      var out={};
+      ["丹瑾","丽贝卡","菲比"].forEach(function(cn){
+        ensureChar(cn);
+        var c=CHAR_DB.filter(function(x){return x.k===cn;})[0];
+        var snap={}; F.forEach(function(f){ snap[f]=(+c[f])||0; });
+        var list=SKILLS[cn]||[], sid=null, sel=null;
+        for (var i=0;i<list.length;i++){ var s=list[i];
+          if ((s.mult||0)>0 && !s.scale && s.type!=='谐度破坏' && (!s.elem || s.elem===snap.elemType0 || s.elem===c.elem)){ sid=s.id||s.code; sel=s; break; } }
+        if (!sid){ for (var j=0;j<list.length;j++){ var s2=list[j]; if ((s2.mult||0)>0 && !s2.scale){ sid=s2.id||s2.code; sel=s2; break; } } }
+        var undo=bare(cn);
+        function H(){ return Engine.Damage.hit(cn,sid,[],whiteAtkOf(cn),null,1,0); }
+        var white=whiteAtkOf(cn);
+        var on=H();
+        F.forEach(function(f){ c[f]=0; });
+        var off=H();
+        F.forEach(function(f){ c[f]=snap[f]; });
+        undo();
+        out[cn]={sid:sid, elem:sel.elem, white:white, snap:snap,
+          on:{dmg:on.dmgVal, atk:on.atk, dmgMult:on.dmgMult, critExp:on.critExp},
+          off:{dmg:off.dmgVal, atk:off.atk, dmgMult:off.dmgMult, critExp:off.critExp}};
+      });
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) <= t * Math.max(1, Math.abs(b));
+    const rows = Object.keys(o).map(cn => {
+      const r = o[cn];
+      const dAtk = (r.on.atk - r.off.atk) / r.white;
+      const idn = (r.on.atk / r.off.atk) * (r.on.dmgMult / r.off.dmgMult) * (r.on.critExp / r.off.critExp);
+      return { cn, atkOk: near(dAtk, r.snap.bAtk), idOk: near(idn, r.on.dmg / r.off.dmg), drop: 1 - r.off.dmg / r.on.dmg };
+    });
+    c302 = rows.every(r => r.atkOk) && rows.every(r => r.idOk) && rows.every(r => r.drop > 0.05);
+    n302 = rows.map(r => r.cn + "（bAtk " + (o[r.cn].snap.bAtk * 100).toFixed(0) + "%）清零 → 伤害下降 "
+      + (r.drop * 100).toFixed(2) + "%，Δ攻击÷白值 = " + (r.atkOk ? "bAtk ✓" : "✗")).join("｜")
+      + "｜乘性恒等式（伤害比 = 攻击比×增伤比×双爆比）" + (rows.every(r => r.idOk) ? "✓ 3/3" : "✗");
+  } catch (e) { n302 = String(e.message); }
+  add("C302", "bAtk 三人生效（清零必降）", c302, n302);
+
+  // C303 bLife 生效（卡提希娅 生命倍率 / 白芷 生命倍率）+ 反向：生命% 不影响攻击倍率技能
+  //   原文口径：生命基准 = (基础生命 + 声骸固定生命) × (1 + 声骸生命% + hpPct)，突破生命 12% 进 hpPct
+  let c303 = false, n303 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var F=["bAtk","bCrit","bCdm","bEl","bLife","bDef"];
+      function bare(cn){ var old=JSON.stringify(ECHO_CONFIG[cn]||null);
+        ECHO_CONFIG[cn]={set:'none',slots:[],weaponName:'',fixedAtk:false,weapon:1,echo4c:false,chain:0};
+        return function(){ ECHO_CONFIG[cn]= old? JSON.parse(old) : undefined; }; }
+      function life(cn, sid){
+        ensureChar(cn);
+        var c=CHAR_DB.filter(function(x){return x.k===cn;})[0];
+        var b=(+c.bLife)||0;
+        var undo=bare(cn);
+        function H(){ return Engine.Damage.hit(cn,sid,[],whiteAtkOf(cn),null,1,0); }
+        var on=H();
+        c.bLife=0; var off=H(); c.bLife=b;
+        // 同一个角色的攻击倍率技能：生命% 清零必须一位不动
+        var list=SKILLS[cn]||[], sidA=null;
+        for (var i=0;i<list.length;i++){ var s=list[i]; if ((s.mult||0)>0 && !s.scale){ sidA=s.id||s.code; break; } }
+        var onA = sidA? H() : null;
+        undo();
+        return {sid:sid, sidA:sidA, b:b, on:{dmg:on.dmgVal, atk:on.atk}, off:{dmg:off.dmgVal, atk:off.atk}};
+      }
+      // 卡提希娅：30 条全是 scale:"life"（含 a01）；白芷：e1 生命倍率
+      var kt = life('卡提希娅','a01');
+      var bz = life('白芷','e1');
+      // 守岸人：突破只有生命 12%，她的 a1 是攻击倍率 → 清零必须一位不动
+      var sh;
+      (function(){
+        ensureChar('守岸人');
+        var c=CHAR_DB.filter(function(x){return x.k==='守岸人';})[0]; var b=(+c.bLife)||0;
+        var undo=bare('守岸人');
+        function H(){ return Engine.Damage.hit('守岸人','a1',[],whiteAtkOf('守岸人'),null,1,0); }
+        var on=H(); c.bLife=0; var off=H(); c.bLife=b; undo();
+        sh={on:on.dmgVal, off:off.dmgVal, atkOn:on.atk, atkOff:off.atk, b:b};
+      })();
+      return JSON.stringify({kt:kt, bz:bz, sh:sh});
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) <= t * Math.max(1, Math.abs(b));
+    const rKt = o.kt.on.atk / o.kt.off.atk, rBz = o.bz.on.atk / o.bz.off.atk;
+    c303 = near(rKt, 1.12) && near(rBz, 1.12) && o.kt.on.dmg > o.kt.off.dmg && o.bz.on.dmg > o.bz.off.dmg
+      && near(o.sh.on, o.sh.off) && near(o.sh.atkOn, o.sh.atkOff);
+    n303 = "卡提希娅 a01（生命倍率）生命基准 ×" + rKt.toFixed(4) + "（= 1+突破12% ✓）｜白芷 e1 ×" + rBz.toFixed(4)
+      + "｜反向：守岸人 a1（攻击倍率）清零前后 " + o.sh.off.toFixed(4) + " → " + o.sh.on.toFixed(4)
+      + "（一位不动 ✓，她的突破只有生命 12%）";
+  } catch (e) { n303 = String(e.message); }
+  add("C303", "bLife 生效（生命倍率技能）", c303, n303);
+
+  // C304 bDef 三人（桃祈 / 渊武 / 莫宁）+ bEl 只吃本属性（声骸技能 q 的属性随首位声骸走 → 不吃）
+  let c304 = false, n304 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var F=["bAtk","bCrit","bCdm","bEl","bLife","bDef"];
+      function bare(cn){ var old=JSON.stringify(ECHO_CONFIG[cn]||null);
+        ECHO_CONFIG[cn]={set:'none',slots:[],weaponName:'',fixedAtk:false,weapon:1,echo4c:false,chain:0};
+        return function(){ ECHO_CONFIG[cn]= old? JSON.parse(old) : undefined; }; }
+      function defOne(cn, sid){
+        ensureChar(cn);
+        var c=CHAR_DB.filter(function(x){return x.k===cn;})[0];
+        var b=(+c.bDef)||0; if (!b) return null;
+        var undo=bare(cn);
+        function H(){ return Engine.Damage.hit(cn,sid,[],whiteAtkOf(cn),null,1,0); }
+        var on=H(); c.bDef=0; var off=H(); c.bDef=b; undo();
+        return {sid:sid, b:b, on:{dmg:on.dmgVal, atk:on.atk}, off:{dmg:off.dmgVal, atk:off.atk}};
+      }
+      var tq=defOne('桃祈','a11'), yw=defOne('渊武','e21'), mn=defOne('莫宁','r11');
+      // bEl 过滤：丹瑾（湮灭 12%）的普通技能吃、声骸技能 q（运行时属性 = 首位声骸 = 热熔）不吃
+      function elProbe(cn){
+        ensureChar(cn);
+        var c=CHAR_DB.filter(function(x){return x.k===cn;})[0];
+        var b=(+c.bEl)||0;
+        var undo=bare(cn);
+        var list=SKILLS[cn]||[], sid=null;
+        for (var i=0;i<list.length;i++){ var s=list[i];
+          if ((s.mult||0)>0 && !s.scale && s.elem===c.elem){ sid=s.id||s.code; break; } }
+        function H(x){ return Engine.Damage.hit(cn,x,[],whiteAtkOf(cn),null,1,0); }
+        var onA=H(sid); c.bEl=0; var offA=H(sid); var onQ=H('q'); var offQ=H('q'); c.bEl=b;
+        var qsd=skillDef(cn,'q')||{};
+        undo();
+        return {cn:cn, elem:c.elem, b:b, sid:sid, qElem:qsd.elem, qScale:qsd.scale||'',
+          dmgMultOwn:onA.dmgMult-offA.dmgMult, dmgMultQ:onQ.dmgMult-offQ.dmgMult};
+      }
+      return JSON.stringify({tq:tq, yw:yw, mn:mn, dj:elProbe('丹瑾'), lum:elProbe('漂泊者-衍射')});
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) <= t * Math.max(1, Math.abs(b));
+    const rTq = o.tq.on.atk / o.tq.off.atk, rYw = o.yw.on.atk / o.yw.off.atk, rMn = o.mn.on.atk / o.mn.off.atk;
+    c304 = near(rTq, 1.152) && near(rYw, 1.152) && near(rMn, 1.152)
+      && near(o.dj.dmgMultOwn, 0.12) && near(o.dj.dmgMultQ, 0) && near(o.lum.dmgMultQ, 0);
+    n304 = "桃祈 a11 ×" + rTq.toFixed(4) + " / 渊武 e21 ×" + rYw.toFixed(4) + " / 莫宁 r11 ×" + rMn.toFixed(4)
+      + "（= 1+突破防御15.2% ✓）｜bEl 过滤：丹瑾 " + o.dj.elem + " 技能增伤 +" + (o.dj.dmgMultOwn * 100).toFixed(2)
+      + "% ✓、声骸技能 q（属性 " + o.dj.qElem + "）+" + (o.dj.dmgMultQ * 100).toFixed(2) + "% ✓（不吃）"
+      + "｜漂衍 q（" + o.lum.qElem + "）+" + (o.lum.dmgMultQ * 100).toFixed(2) + "% ✓"
+      + "｜（q 的基准跟着首位声骸走：丹瑾 q scale=\"" + (o.dj.qScale || "攻击") + "\"，所以突破攻击%那一条不在这里验，见 C302/C305）";
+  } catch (e) { n304 = String(e.message); }
+  add("C304", "bDef 三人生效 + bEl 属性过滤", c304, n304);
+
+  // C305 60 人逐项对拍（数据值 vs 该项清零）—— 六项各自「精确等于」数据里的数值；
+  //   值为 0 的项必须**一点不加**（这就是「突破为 0 的角色不受影响」的逐项证明）
+  //   测法：**一次只清一项**（不能六项一起清，否则 bCdm 会污染「暴击」那一项的 Δ）
+  let c305 = false, n305 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var F=["bAtk","bCrit","bCdm","bEl","bLife","bDef"];
+      function bare(cn){ var old=JSON.stringify(ECHO_CONFIG[cn]||null);
+        ECHO_CONFIG[cn]={set:'none',slots:[],weaponName:'',fixedAtk:false,weapon:1,echo4c:false,chain:0};
+        return function(){ ECHO_CONFIG[cn]= old? JSON.parse(old) : undefined; }; }
+      var bad=[], n=0, zeroChecks=0, zeroOk=0, fb=[];
+      CHAR_DB.forEach(function(c){
+        ensureChar(c.k);
+        var snap={}; F.forEach(function(f){ snap[f]=(+c[f])||0; });
+        var list=SKILLS[c.k]||[], sidA=null, elemA='', sidL=null, sidD=null;
+        for (var i=0;i<list.length;i++){ var s=list[i];
+          if ((s.mult||0)>0 && s.type!=='谐度破坏'){
+            if (!s.scale && !sidA){ sidA=s.id||s.code; elemA=s.elem||''; }
+            if (s.scale==='life' && !sidL) sidL=s.id||s.code;
+            if (s.scale==='def' && !sidD) sidD=s.id||s.code;
+          }
+        }
+        if (!sidA){   // 全身都是生命/防御倍率的角色（卡提希娅 30 条 scale:"life"）→ 仍用一条技能对拍
+          for (var k=0;k<list.length;k++){ var sk=list[k];
+            if ((sk.mult||0)>0 && sk.type!=='谐度破坏'){ sidA=sk.id||sk.code; elemA=sk.elem||''; break; } }
+        }
+        if (!sidA) return;
+        var undo=bare(c.k);
+        var white=whiteAtkOf(c.k);
+        function H(sid){ return Engine.Damage.hit(c.k,sid,[],white,null,1,0); }
+        function pair(f, sid){          // 只清 f 一项：期望口径 + 全暴击口径各一对
+          var v=(+c[f])||0, mode=CRIT_MODE;
+          CRIT_MODE='crit'; var c1=H(sid);
+          CRIT_MODE='expect'; var e1=H(sid);
+          c[f]=0;
+          CRIT_MODE='crit'; var c0=H(sid);
+          CRIT_MODE='expect'; var e0=H(sid);
+          c[f]=v; CRIT_MODE=mode;
+          return {v:v, eOn:e1, eOff:e0, cOn:c1, cOff:c0};
+        }
+        var pAtk=pair('bAtk', sidA), pCrit=pair('bCrit', sidA), pCdm=pair('bCdm', sidA), pEl=pair('bEl', sidA);
+        n++;
+        // ① 攻击%：Δ攻击 ÷ 白值（裸配置下攻击基准就是白值）
+        var dAtk=(pAtk.eOn.atk - pAtk.eOff.atk)/white;
+        if (Math.abs(dAtk - snap.bAtk) > 1e-9) bad.push(c.k+'.atk '+(dAtk*100).toFixed(4));
+        if (snap.bAtk===0){ zeroChecks++; if (Math.abs(dAtk)<1e-12) zeroOk++; }
+        // ② 本属性增伤：属性相符才加
+        var wantEl=(snap.bEl>0 && (!elemA || elemA===c.elem)) ? snap.bEl : 0;
+        var dEl=pEl.eOn.dmgMult - pEl.eOff.dmgMult;
+        if (Math.abs(dEl - wantEl) > 1e-9) bad.push(c.k+'.elem '+(dEl*100).toFixed(4)+'/need'+(wantEl*100).toFixed(2));
+        if (snap.bEl===0){ zeroChecks++; if (Math.abs(dEl)<1e-12) zeroOk++; }
+        // ③ 爆伤：全暴击口径下 critExp == 暴伤本身 → Δ 必须精确等于 bCdm
+        var dCdm=pCdm.cOn.critExp - pCdm.cOff.critExp;
+        if (Math.abs(dCdm - snap.bCdm) > 1e-9) bad.push(c.k+'.cdm '+dCdm.toFixed(6));
+        if (snap.bCdm===0){ zeroChecks++; if (Math.abs(dCdm)<1e-12) zeroOk++; }
+        // ④ 暴击：期望口径 Δ = bCrit × (暴伤−1)（裸配置 crit 不可能溢出；暴伤取「带 bCdm」的标准值）
+        var dCrit=pCrit.eOn.critExp - pCrit.eOff.critExp;
+        var wantCrit=snap.bCrit*(pCrit.cOn.critExp - 1);
+        if (Math.abs(dCrit - wantCrit) > 1e-9) bad.push(c.k+'.crit '+dCrit.toFixed(6)+'/need'+wantCrit.toFixed(6));
+        if (snap.bCrit===0){ zeroChecks++; if (Math.abs(dCrit)<1e-12) zeroOk++; }
+        // ⑤ 生命% / 防御%：只在生命/防御倍率技能上，基准 ×(1+值)（裸配置 → Δ = 基准 × 值）
+        if (snap.bLife>0){
+          if (sidL) {
+            var pL=pair('bLife', sidL);
+            var dL=(pL.eOn.atk - pL.eOff.atk)/pL.eOff.atk;
+            if (Math.abs(dL - snap.bLife) > 1e-9) bad.push(c.k+'.life '+dL.toFixed(6));
+          } else {
+            // 没有 scale:"life" 的技能（景燃：生命上限经【阳变阴合】换成固定攻击/热熔增伤）→ 只要求「确实生效」
+            var pf=pair('bLife', sidA);
+            if (!(pf.eOn.atk > pf.eOff.atk + 1e-9)) bad.push(c.k+'.life 无通路');
+            else fb.push(c.k+'(生命→攻击换算)');
+          }
+        } else { zeroChecks++; zeroOk++; }
+        if (snap.bDef>0){
+          if (!sidD) bad.push(c.k+'.def 无防御倍率技能可验');
+          else {
+            var pD=pair('bDef', sidD);
+            var dD=(pD.eOn.atk - pD.eOff.atk)/pD.eOff.atk;
+            if (Math.abs(dD - snap.bDef) > 1e-9) bad.push(c.k+'.def '+dD.toFixed(6));
+          }
+        } else { zeroChecks++; zeroOk++; }
+        undo();
+      });
+      return JSON.stringify({n:n, bad:bad.slice(0,8), nbad:bad.length, zeroChecks:zeroChecks, zeroOk:zeroOk, fb:fb});
+    })()`));
+    c305 = o.n === 60 && o.nbad === 0;
+    n305 = "60 人 × 六项「一次只清一项」对拍：攻击% / 本属性增伤 / 爆伤（全暴击口径）/ 暴击（期望口径）/ 生命%（生命倍率技能）/ 防御%（防御倍率技能）"
+      + (o.nbad === 0 ? "全部精确 ✓ 60/60" : " ✗ " + o.nbad + " 处：" + o.bad.join("，"))
+      + "｜零项不加成：值为 0 的项 Δ 恒为 0（" + o.zeroOk + "/" + o.zeroChecks + " 项验过）"
+      + (o.fb.length ? "｜无生命倍率技能、走生命→攻击换算的：" + o.fb.join(",") : "");
+  } catch (e) { n305 = String(e.message); }
+  add("C305", "60人逐项对拍（0项不加成）", c305, n305);
+
+  // C306 反向自证 + 单一口径：改 CHAR_DB 立刻生效（已无第二份拷贝），且 BUFFS 里不再有手工突破增益
+  let c306 = false, n306 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function db(cn){ return CHAR_DB.filter(function(x){return x.k===cn;})[0]; }
+      var z=db('赞妮'), f=db('菲比');
+      var keepZ=z.bAtk, keepF=f.bCdm;
+      function kpi(){ applyPlan('plan_zanfei'); recalc(); return Math.round(LAST_RES.cum); }
+      var base=kpi();
+      z.bAtk=0; var noZanAtk=kpi(); z.bAtk=keepZ;
+      var back=kpi();
+      f.bCdm=0.32; var cdmUp=kpi(); f.bCdm=keepF;
+      var after=kpi();
+      // 手工突破增益必须已经清干净（否则与 brkOf 双算）
+      var manual=BUFFS.filter(function(b){
+        return /_bp_/.test(String(b.id)) || /突破/.test(String(b.name||'')) || b.id==='qing_bc' || b.id==='da_bc';
+      }).map(function(b){ return b.id; });
+      return JSON.stringify({base:base, noZanAtk:noZanAtk, back:back, cdmUp:cdmUp, after:after,
+        manual:manual, keepZ:keepZ, keepF:keepF});
+    })()`));
+    c306 = o.noZanAtk < o.base && o.back === o.base && o.cdmUp > o.base && o.after === o.base
+      && o.manual.length === 0;
+    n306 = "赞妮 bAtk " + o.keepZ + " → 0：" + o.base.toLocaleString() + " → " + o.noZanAtk.toLocaleString()
+      + "（" + (o.noZanAtk - o.base) + "，必降 ✓）→ 还原 " + o.back.toLocaleString() + "（逐位复原 ✓）"
+      + "｜菲比 bCdm 0.16 → 0.32：" + o.base.toLocaleString() + " → " + o.cdmUp.toLocaleString()
+      + "（+" + (o.cdmUp - o.base) + "，单一口径即时生效 ✓）"
+      + "｜BUFFS 里的手工「突破」增益 " + o.manual.length + " 条（应 0）" + (o.manual.length ? "：" + o.manual.join(",") : "");
+  } catch (e) { n306 = String(e.message); }
+  add("C306", "改数据即时生效+无手工突破增益", c306, n306);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -5,14 +5,14 @@
  "canonKey": "shou",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-11-17T12:26:52.494Z",
+ "generatedAt": "2026-11-17T12:53:06.692Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -603,91 +603,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 15658.693,
+     "dmg": 16753.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 15658.693,
+       "dmg": 16753.706,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 15658.693,
+     "dmg": 16753.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 15658.693,
+       "dmg": 16753.706,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 15658.693,
+     "dmg": 16753.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 15658.693,
+       "dmg": 16753.706,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 15658.693,
+     "dmg": 16753.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 15658.693,
+       "dmg": 16753.706,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 15658.693,
+     "dmg": 16753.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 15658.693,
+       "dmg": 16753.706,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 15658.693,
+     "dmg": 16753.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 15658.693,
+       "dmg": 16753.706,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 54388.878,
+     "dmg": 58192.296,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.666,
-       "dmg": 54388.878,
+       "dmg": 58192.296,
        "auto": 0
       }
      ]
@@ -696,7 +696,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=54388.878（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=58192.296（共 2 档）"
   }
  ],
  "comps": [
@@ -1079,19 +1079,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 5029.406,
+    "targetDmg": 5554.665,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 125.26,
-      "dmg": 5029.406,
+      "dmg": 5554.665,
       "auto": 0
      }
     ],
-    "soloDmg": 4196.455,
+    "soloDmg": 4643.771,
     "soloHits": 1,
-    "ratio": 1.198489201,
+    "ratio": 1.196153945,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1487,19 +1487,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 5029.406,
+    "targetDmg": 5554.665,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 125.26,
-      "dmg": 5029.406,
+      "dmg": 5554.665,
       "auto": 0
      }
     ],
-    "soloDmg": 4373.396,
+    "soloDmg": 4830.143,
     "soloHits": 1,
-    "ratio": 1.150000137,
+    "ratio": 1.150000114,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1754,8 +1754,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1794,8 +1794,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1834,8 +1834,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1874,8 +1874,8 @@
    "basis": {
     "cr": 0.05,
     "cd": 1.5,
-    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,

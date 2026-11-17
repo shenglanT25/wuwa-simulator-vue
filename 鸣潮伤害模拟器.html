@@ -4193,6 +4193,15 @@
       //   这里只剩声骸/套装/首位/武器副词条；gndeep / defIgnore 已无来源，不再并入。
       atkPct += ec.atkPct; elem += ec.elem; skillType += ec.skill;
       crit += ec.crit; cdm += ec.cdm;
+      // ★ v390 B12：突破属性六项统一接线（数据驱动，单一口径 brkOf → 不再逐角色硬编码）
+      //   ① 攻击% / 暴击 / 爆伤 → 直接进对应累加器（与声骸、武器、增益同一条加算路径）；
+      //   ② 生命% / 防御% → 进 hpPct / defPct（只影响 scale:"life" / "def" 的技能基准，与声骸% 同一算式）；
+      //   ③ 本属性伤害% → 只对「本次命中属性 = 角色自身属性」生效（原文 12 人全部写的是自己那个属性，
+      //      声骸技能 q 的属性可能是首位声骸的属性 → 属性不符就不给，与 elemType 过滤同一口径）。
+      const _brk = brkOf(chr);
+      atkPct += _brk.atk; crit += _brk.crit; cdm += _brk.cdm;
+      hpPct += _brk.life; defPct += _brk.def;
+      if (_brk.elem && (!sd.elem || sd.elem === _brk.elemType)) elem += _brk.elem;
       // 声明式命中修正（B0 · v362 · Mech）：FEATURES.legacyRoleBranches[该角色] === false 时，
       //   下面 4 段旧内联「清宵」分支整段跳过，改由 data\机制-状态.js 的 before 规则求值。
       //   ★ 位置故意与旧「心识锁定加深」那一行对齐：deep/mult 的累加起点一致（逐位等价的前提）。
@@ -7986,6 +7995,40 @@
       return name;
     }
 
+    /* ============================================================
+       v390 B12 · 突破属性六项（角色等级突破的固定加成）—— 全库单一口径
+       ------------------------------------------------------------
+       数据源：`data\角色-面板.js` 的 `DATA_CHAR_DB[]`：
+               bAtk 攻击% ｜ bCrit 暴击 ｜ bCdm 暴伤 ｜ bEl 本属性伤害%（与 elem 同属性）
+               ｜ bLife 生命% ｜ bDef 防御%     （全是小数：0.12 = +12%）
+       口径核对（三源一致，见 机制交流\60-突破属性接线报告.md §1）：
+               ① `_scripts\_appfeng-cache\*.json` 的 `skillprop` 汇总（60/60）；
+               ② `data\角色-技能.js` 各技能 desc「分支强化：属性加成」逐行数值 ×2；
+               ③ `data\角色-官方面板.js`（官方 wiki 90 级）。
+       谁读它（三条，别再加第四条）：
+               ① Engine.Damage.hit —— 攻击/双暴/属性增伤/生命%/防御% 六个累加器；
+               ② buildCfgSrc —— 单刀面板「① 固定加成」里的「突破属性」来源行（面板可见）；
+               ③ _scripts/baseline/core.mjs 的 panelNumbers —— 面板卡断言（brk 字段）。
+       ★ 不要再按角色写成 `*_bp_*` 常驻增益：v390 已把 11 条手工增益（zan_bp/zan_bc/jin_bp_atk/
+         jin_bp_crit/qing_bp/qing_bc/da_bp/da_bc/tq_bp_def/wy_bp_def/bz_bp_life）全部删除，
+         现在改 CHAR_DB 的六项就直接生效（此前 bAtk/bCrit/bCdm 拷进 CHARS 后**从没人读**）。
+       ============================================================ */
+    function brkOf(chr) {
+      const out = { atk: 0, crit: 0, cdm: 0, elem: 0, life: 0, def: 0, elemType: "" };
+      if (typeof CHAR_DB === "undefined" || !CHAR_DB) return out;
+      const cn = chrCN(chr);
+      const c = CHAR_DB.find(x => x.k === cn) || CHAR_DB.find(x => x.k === chr);
+      if (!c) return out;
+      out.atk = +c.bAtk || 0;
+      out.crit = +c.bCrit || 0;
+      out.cdm = +c.bCdm || 0;
+      out.elem = +c.bEl || 0;
+      out.life = +c.bLife || 0;
+      out.def = +c.bDef || 0;
+      out.elemType = c.elem || (CHARS[chr] || {}).elem || "";
+      return out;
+    }
+
     function buildDefaultEchoConfig(elem, wtype) {
       // 各属性优先套装（效应体系优先）
       const SET_BY_ELEM = {
@@ -9994,6 +10037,24 @@
       R.push(wrow);
 
       // ⑧ 天赋/突破/链 + 队友：来自 BUFFS（战斗满buff口径，链数不满足的自动跳过）
+      // ★ v390 B12：突破属性六项单列一行（数据来自 `CHAR_DB` 的 bAtk/bCrit/bCdm/bEl/bLife/bDef，
+      //   引擎口径 = `brkOf()`，与 Engine.Damage.hit 完全同一条；不再是 BUFFS 里的 `*_bp_*` 手工条目）
+      {
+        const bk = brkOf(chr);
+        const row = { n: "突破属性（角色等级突破·常驻）", add: {}, fixed: true, d: [] };
+        if (bk.atk) { row.atk = bk.atk; row.d.push("攻击+" + (bk.atk * 100).toFixed(1) + "%"); }
+        if (bk.crit) { row.crit = bk.crit; row.d.push("暴击+" + (bk.crit * 100).toFixed(1) + "%"); }
+        if (bk.cdm) { row.cdm = bk.cdm; row.d.push("爆伤+" + (bk.cdm * 100).toFixed(1) + "%"); }
+        if (bk.elem) {
+          if (bk.elemType === elem) { row.add[elem] = (row.add[elem] || 0) + bk.elem; row.d.push(bk.elemType + "伤害+" + (bk.elem * 100).toFixed(1) + "%"); }
+          else row.d.push(bk.elemType + "伤害+" + (bk.elem * 100).toFixed(1) + "%（本角色属性不符→不计）");
+        }
+        if (bk.life) row.d.push("生命上限+" + (bk.life * 100).toFixed(1) + "%（只影响生命倍率技能）");
+        if (bk.def) row.d.push("防御+" + (bk.def * 100).toFixed(1) + "%（只影响防御倍率技能）");
+        row.d = row.d.length ? (row.d.join(" ／ ") + " ｜ 来源 CHAR_DB（六项，原文=技能「分支强化：属性加成」）")
+                             : "本角色无突破加成";
+        R.push(row);
+      }
       const slotOf = k => k === chr ? "" : (k === TEAM.sub1 ? "副C1" : k === TEAM.sub2 ? "副C2" : "队友") + "(" + (((CHARS[k] || {}).name || k).charAt(0)) + ") ";
       const inTeam = k => (k === TEAM.main || k === TEAM.sub1 || k === TEAM.sub2);
       for (const b of BUFFS) {

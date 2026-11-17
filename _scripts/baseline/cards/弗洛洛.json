@@ -5,14 +5,14 @@
  "canonKey": "弗洛洛",
  "elem": "湮灭",
  "role": "主C/后台副",
- "generatedAt": "2026-11-17T12:26:52.226Z",
+ "generatedAt": "2026-11-17T12:53:06.423Z",
  "engine": {
-  "git": "b9ca113",
+  "git": "7ecd572",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
+  "htmlSha": "bfcabeba58e143402f8661a72322ea108e40c476e3eb68b98ba2e765c2867add",
   "testBaseline": {
-   "plan_jin": 1079476,
-   "plan_zanfei": 2351009
+   "plan_jin": 1096112,
+   "plan_zanfei": 2393655
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -241,91 +241,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 86818.429,
+     "dmg": 94693.218,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1485.66,
-       "dmg": 86818.429,
+       "dmg": 94693.218,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 86818.429,
+     "dmg": 94693.218,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1485.66,
-       "dmg": 86818.429,
+       "dmg": 94693.218,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 151932.251,
+     "dmg": 165713.131,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 151932.251,
+       "dmg": 165713.131,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 151932.251,
+     "dmg": 165713.131,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 151932.251,
+       "dmg": 165713.131,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 151932.251,
+     "dmg": 165713.131,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 151932.251,
+       "dmg": 165713.131,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 151932.251,
+     "dmg": 165713.131,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 151932.251,
+       "dmg": 165713.131,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 272933.132,
+     "dmg": 297689.29,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 272933.132,
+       "dmg": 297689.29,
        "auto": 0
       }
      ]
@@ -334,7 +334,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=151932.251 / c6=272933.132（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=165713.131 / c6=297689.290（共 3 档）"
   },
   {
    "id": "case/弗洛洛/a33",
@@ -354,91 +354,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 16503.721,
+     "dmg": 18000.676,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 16503.721,
+       "dmg": 18000.676,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 16503.721,
+     "dmg": 18000.676,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 16503.721,
+       "dmg": 18000.676,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 16503.721,
+     "dmg": 18000.676,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 16503.721,
+       "dmg": 18000.676,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 29706.697,
+     "dmg": 32401.217,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 29706.697,
+       "dmg": 32401.217,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 29706.697,
+     "dmg": 32401.217,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 29706.697,
+       "dmg": 32401.217,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 29706.697,
+     "dmg": 32401.217,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 29706.697,
+       "dmg": 32401.217,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 69560.649,
+     "dmg": 75870.086,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 431.433,
-       "dmg": 69560.649,
+       "dmg": 75870.086,
        "auto": 0
       }
      ]
@@ -447,7 +447,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=29706.697 / c6=69560.649（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=32401.217 / c6=75870.086（共 3 档）"
   },
   {
    "id": "case/弗洛洛/a21",
@@ -467,91 +467,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 29511.581,
+     "dmg": 32188.402,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 505.01,
-       "dmg": 29511.581,
+       "dmg": 32188.402,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 53120.845,
+     "dmg": 57939.124,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 909.018,
-       "dmg": 53120.845,
+       "dmg": 57939.124,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 53120.845,
+     "dmg": 57939.124,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 909.018,
-       "dmg": 53120.845,
+       "dmg": 57939.124,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 53120.845,
+     "dmg": 57939.124,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 909.018,
-       "dmg": 53120.845,
+       "dmg": 57939.124,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 53120.845,
+     "dmg": 57939.124,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 909.018,
-       "dmg": 53120.845,
+       "dmg": 57939.124,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 53120.845,
+     "dmg": 57939.124,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 909.018,
-       "dmg": 53120.845,
+       "dmg": 57939.124,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 95426.998,
+     "dmg": 104082.62,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 909.018,
-       "dmg": 95426.998,
+       "dmg": 104082.62,
        "auto": 0
       }
      ]
@@ -560,7 +560,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=53120.845 / c6=95426.998（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=57939.124 / c6=104082.620（共 3 档）"
   },
   {
    "id": "case/弗洛洛/e31",
@@ -580,91 +580,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 34853.948,
+     "dmg": 38015.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 34853.948,
+       "dmg": 38015.344,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 34853.948,
+     "dmg": 38015.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 34853.948,
+       "dmg": 38015.344,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 34853.948,
+     "dmg": 38015.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 34853.948,
+       "dmg": 38015.344,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 34853.948,
+     "dmg": 38015.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 34853.948,
+       "dmg": 38015.344,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 34853.948,
+     "dmg": 38015.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 34853.948,
+       "dmg": 38015.344,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 34853.948,
+     "dmg": 38015.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 34853.948,
+       "dmg": 38015.344,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 62612.099,
+     "dmg": 68291.273,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 596.43,
-       "dmg": 62612.099,
+       "dmg": 68291.273,
        "auto": 0
       }
      ]
@@ -673,7 +673,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=62612.099（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=68291.273（共 2 档）"
   },
   {
    "id": "case/弗洛洛/r1",
@@ -693,91 +693,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 22067.257,
+     "dmg": 24068.848,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 22067.257,
+       "dmg": 24068.848,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 22067.257,
+     "dmg": 24068.848,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 22067.257,
+       "dmg": 24068.848,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 22067.257,
+     "dmg": 24068.848,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 22067.257,
+       "dmg": 24068.848,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 22067.257,
+     "dmg": 24068.848,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 22067.257,
+       "dmg": 24068.848,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 22067.257,
+     "dmg": 24068.848,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 22067.257,
+       "dmg": 24068.848,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 22067.257,
+     "dmg": 24068.848,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 22067.257,
+       "dmg": 24068.848,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 41671.193,
+     "dmg": 45450.942,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.22,
-       "dmg": 41671.193,
+       "dmg": 45450.942,
        "auto": 0
       }
      ]
@@ -786,7 +786,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=41671.193（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=45450.942（共 2 档）"
   }
  ],
  "comps": [
@@ -1005,19 +1005,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 104123.466,
+    "targetDmg": 113640.508,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 4,
       "mult": 1733.31,
-      "dmg": 104123.466,
+      "dmg": 113640.508,
       "auto": 0
      }
     ],
-    "soloDmg": 86818.429,
+    "soloDmg": 94693.218,
     "soloHits": 1,
-    "ratio": 1.199324466,
+    "ratio": 1.20009131,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1408,19 +1408,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 3276.922,
+    "targetDmg": 3639.679,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 4.78,
-      "dmg": 3276.922,
+      "dmg": 3639.679,
       "auto": 0
      }
     ],
-    "soloDmg": 2815.384,
+    "soloDmg": 3127.048,
     "soloHits": 1,
-    "ratio": 1.163934298,
+    "ratio": 1.163934484,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1446,10 +1446,10 @@
     "id": "bl_unit_elem"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1463,13 +1463,13 @@
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 3327.130032,
+     "dmg": 3856.394729,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 3659.843035
+    "dmg": 4242.034202
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1486,10 +1486,10 @@
     "id": "bl_unit_deep"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1503,13 +1503,13 @@
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 3327.130032,
+     "dmg": 3856.394729,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 3659.843035
+    "dmg": 4242.034202
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1526,33 +1526,33 @@
     "id": "bl_unit_crit"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.04361099,
-    "formula": "critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)",
-    "formulaValue": 1.04361099,
+    "ratio": 1.04214075,
+    "formula": "critExp(0.373+0.1)/critExp(0.373)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04214075,
     "applied": [
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 3327.130032,
+     "dmg": 3856.394729,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 3472.229466
+    "dmg": 4018.906096
    },
    "verified": "verified",
-   "verifyNote": "公式推导核对：critExp(0.293+0.1)/critExp(0.293)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：critExp(0.373+0.1)/critExp(0.373)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/弗洛洛/a11/cdm+0.2",
@@ -1566,30 +1566,30 @@
     "id": "bl_unit_cdm"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.05111208,
+    "ratio": 1.062873999,
     "formula": "critExp(1.5+0.2)/critExp(1.5)",
-    "formulaValue": 1.05111208,
+    "formulaValue": 1.062873999,
     "applied": [
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 3327.130032,
+     "dmg": 3856.394729,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 3497.186569
+    "dmg": 4098.861688
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1606,10 +1606,10 @@
     "id": "bl_unit_def"
    },
    "basis": {
-    "cr": 0.293,
+    "cr": 0.373,
     "cd": 1.5,
-    "critTotal": "0.293（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243）",
-    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0）",
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
     "targetLevel": 100,
@@ -1623,13 +1623,13 @@
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 3327.130032,
+     "dmg": 3856.394729,
      "dmgMult": 1,
      "deepMult": 1,
-     "critExp": 1.1465,
+     "critExp": 1.1865,
      "defF": 0.488432
     },
-    "dmg": 3506.512009
+    "dmg": 4064.311974
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
