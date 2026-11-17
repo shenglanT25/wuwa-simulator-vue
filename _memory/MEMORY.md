@@ -3414,4 +3414,4 @@ needFlag：四人 10 → 0（全库 −10）
 - ② 漂湮的 `untilLeave` 是**近似**（暗涌结束条件原文未给，Q2）；漂电 C5 的 10 秒窗按「霆怒 100 ÷ 每秒 10」推（Q3）。
 - ③ 漂电 6 组、漂湮 7 组「同一伤害两个 code」已把 elem/type 对齐但**没删**（删会动技能表 + onlySkills 列表）—— 要清理请单开一批，并同步 C216 的分布断言。
 - ④ `baseline-gen.mjs` 的 `engineInfo.testBaseline` 仍写着 `plan_zanfei: 2334779`？**本批已改成 2351009**（v380 起这条一直靠手工同步，改基线时别忘）。
-**⑧ 提交**：见 `_memory\WORKLOG.md` 的 v389 行。备份 `_backup\v389-B11收口\pre\`（7 个文件）。
+**⑧ 提交**：**`a645a26`**（79 files）。备份 `_backup\v389-B11收口\{pre,post}\`（7 + 6 个文件）。
