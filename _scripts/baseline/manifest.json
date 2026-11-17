@@ -1,13 +1,13 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-17T12:17:53.931Z",
+ "generatedAt": "2026-11-17T12:26:53.548Z",
  "engine": {
-  "git": "4e39077",
+  "git": "b9ca113",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "e748c60a204140f2601aa8a1af53dd04e0107752fb8dc5266bd9001f379ae3fa",
   "testBaseline": {
    "plan_jin": 1079476,
-   "plan_zanfei": 2334779
+   "plan_zanfei": 2351009
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -71,187 +71,187 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "c300933524e7c4c8e9b28cf613bb13a910ddf6a43ec57b87869e22a9d0fdfebc"
+   "sha256": "04973742638836c01d73682c1ca01cc5ed58f75a857ba2ba67844bd0329bf56c"
   },
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "cdd2c95a9f94aaabf3da1d0e02d1b3788878ef922081b4ae546d5e3615dbd694"
+   "sha256": "80781bb6f8e66df3f7e2ecea1e47cc733b8439a7bc8e59c6b13d3851c01cf27f"
   },
   {
    "path": "_scripts/baseline/cards/今汐.json",
-   "sha256": "d77b26e261dbaf112aef9f0488319ae4e1f26c08c12699c098a4e121b35847d5"
+   "sha256": "5abb4cd5a6af4fe4b962267b4db6250a75993a7b468eed24b969f8f54f5e0e56"
   },
   {
    "path": "_scripts/baseline/cards/凌阳.json",
-   "sha256": "0cc2cb0fbd2f3b849d7a9030ac5421915685ed39650a684cc7f705dc1fc43e9d"
+   "sha256": "762957555bdfff15f09290bc56cf67e628d2a8dceb690be50dee4caab805092e"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "dc49a95fc59317db54a1228f97d1c67ccd577bac0c53e39302182cb48d0f71d3"
+   "sha256": "fa126c236e5c45db53d33bbb481f754e6b73eedae33739ab843fd1ea74d89ac1"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "ff4578309f8e19444705e9d477b819e5b444c0897ff894bfff934dfbccda740b"
+   "sha256": "a353764f196fcec38f8f03cb38fbf027247128a780b23c2baa095b2089f584ca"
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "1d509d783569783156045d7d0fafa2a549cc6adde6f8563d3916c27875883174"
+   "sha256": "081ca7de7a575d5b7f7637b87dd0f0dbab777d6fa1ef8200e2bd7c7798d9a0cf"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "73c1a0679d27f841f0bff493de1c8b4d9702c34d602ff3ea0049ca3bbdefbe51"
+   "sha256": "2a4becb24c34f623e00d97bded1de22f88671675e47a6431abb6ff2b8fc26205"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
-   "sha256": "6592dc3e4e96778e5595a7bbf3f416fc7b093ef9d22b54230e124c58c6d2f0b4"
+   "sha256": "e185170d1f3b88923199b80f912d98a3d72a25a244f31507d783fcf4324c7c7d"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "ad56c2e001ff9ec1c1226ada32fb1d1523e9395d43f32086dd3cb7a173a936d3"
+   "sha256": "aca95a7d470c26dd050cc633439396dd35ff071ed15565bfe398fc886841f289"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "475a202e3ed6b655c5afe8e0d18d817a40c9f227d77fea28aef9ed7c9ad9e582"
+   "sha256": "ae7d5f3992b9659ce77f1b1c053638106a849f747d558d0492002a9d939bf446"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "1699ae9233ee8c9eaa8c38d6d80b2f0bc7a8c5a2bdb3029f7a00537fb4fe2021"
+   "sha256": "0c8ba10bc2dd7d43f45eb592aeba2efbb32292d0fe2e1da25d03e866bf6977d3"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "53fff144a069650e801938f7054de3887e0bed91ac26fbd373262a606e7a5da3"
+   "sha256": "e8213756c42320421de7c7e45b0f4b4b73fd98d903c801d9d7448a9b11ad4656"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "c593ba40aad7b984da82067a7b5c064a2c4940a648abcfa86c765d233536bc5f"
+   "sha256": "67ba3f187168a75b4a2cab0f8badee2b59721fd5233c086c6ddc9fc1bf015dd3"
   },
   {
    "path": "_scripts/baseline/cards/安可.json",
-   "sha256": "6499d33c88326926b054182d141df4931c1241761a5300c2a6a0640e10dd83c3"
+   "sha256": "032da2a55991b673f87ff3f4c6071142425eb90c8b9ad73929f093f9afe2a7e0"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "e664936b38fc68a5ccda64b5a3a7c8cbebf8ae8e0ae88bcac0d09a09a1cddbd0"
+   "sha256": "7d7053bf8b2aa30473a57eb98862d9c084e9b41bb6699d014257c1c4cabc1667"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "ed0cb88ca90e90d3a643a90ae005e055b947c9115c054c0fb191014a4c5d61cf"
+   "sha256": "91352314da4f5154fca1ffc28b220a1c805cefb30f6540efc2e4a421dc3ee515"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "c9ef96eabbdcb25c2525fffaf23fa5dddab5586f432420c5cda233e087550d30"
+   "sha256": "4ba5ef1fc67ad8432ebecf40c26f2bb2625f03a1438a204dcf674c17bfa65138"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
-   "sha256": "4391603875fe02a859f322a8934e336fd6b4fa04fbd3b3a8693256813ebc3812"
+   "sha256": "f5355aefc8adf4b07d4892fefefaf7b54d292f6c45db8644adf8179c926ab39a"
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "6d4e3f667eadca70a0a997dd9736b7c67c3828b6a9188ea2f18603ff6876bde6"
+   "sha256": "19c494879667ddb43db922dccf310256134a788e2d1e2612be255d089216bc65"
   },
   {
    "path": "_scripts/baseline/cards/散华.json",
-   "sha256": "a1e9820464b3d2686c585b1e054a2ef819c6c7e14e24ae76862d4850f81a3f1e"
+   "sha256": "930914674a6893993f2bd7f2e4c60dde0bf1f6abe91d11534a0f942a33f0ec40"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
-   "sha256": "45522fb42be6dbc0c333714ac6da16456906ab0298c158e83b26e87d4f4cdecd"
+   "sha256": "6a0c137f9df4aec921b2553e86722a144c88d61d6fd0e96855e14a2c2a4dc71e"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "61f288e0f98ef8f08d34fdc003f389bf948a5f088f161386aa54b5ac9ffec88f"
+   "sha256": "a139cee9cf6867f8e250fdc5cc04b025e7376a8ffb9a6a244a0145375c481c73"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "9295f4c3f62ef4e77b5646d46de681863ef8e0f213513037c0eb2e3ed3a868c5"
+   "sha256": "7092b4358b611175fb7b4d7a84e74ef56bbe79c84dcccc3de642a165a3b49f80"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "a6a0eb11d757ea6e008c77ec005e35e0944e8459c6d7659e9d8a99e471f38bf3"
+   "sha256": "4eb5fd41b0320f6cc145739b6a13a6350b0b667784e94cdac958aaf68a8e33c2"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
-   "sha256": "bb99fe49346293d5ba9098484a2a3321903316052fc2a98dbdfc885901e4bb27"
+   "sha256": "9508e6e7edfaf0bd9d71152256c94b0630b12279a71d5eff28e8414ed815ceae"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "66b8a35cf9a94b70fd8550d7f707e2fb945eeac9e8e925a59180a75d26cd94ed"
+   "sha256": "b5e7ed966afcb6b26fbaaaac430c0a67623c4609a40b4e076647dd8b75436929"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "5b23ac81e54047bd377ee309f25f545833e9e1d473d2727039d02da7f3af8f3d"
+   "sha256": "e843a560c5998e17e0b97c6788245b97b92740a3d53ba4ecae943250e4634e88"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
-   "sha256": "f6342e7af26bef83ea132fbab5a491e4bff1d4d7f8f3ac815dc7f44ba554eefd"
+   "sha256": "94f4719a0be3c8c3bf86c44417c6f80ca73f4e918c06863bc1766f5b22e207fe"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "d2d78586ffddde3442e99287728e10ad8d344998a1daee54f7309baf237d247a"
+   "sha256": "42ddda2fd757b52e32a2687e3e8d707a4973122ff570db97524ec1a9336ce2a8"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "20d071e19b13601c7ee22f28f2f7e135cbaf1a597622416c0521a8969ec2802d"
+   "sha256": "f3ba8ef145a387fd68bb35c76df1df7c4ec8d0ccf193b61439c73f8710ab3501"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "85fb92e5c9e622f0de5ff73f25cfd04551c0a4ea1ecdefdf44bf1cc858153112"
+   "sha256": "a669fbb46297a9e55252aec17d2cd300c24af5a18bfe0ebe87c29ca230ac0733"
   },
   {
    "path": "_scripts/baseline/cards/白芷.json",
-   "sha256": "c764d1ac07f99b8efd2408e562884c7963d5ab78f8365333526d0f1373a91e1a"
+   "sha256": "821ba00b0100539db16793f58585a781ec72ae54d1da88fc30441e2b0b6da006"
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "032bb658e3ce6628e973cb2f9b9cfff6be76e396a356304375418058a34d6a5d"
+   "sha256": "95d2d7b3b9929191ee87131a97aacd17e63a24b3eac134d6f8e35abcd3aad0db"
   },
   {
    "path": "_scripts/baseline/cards/秋水.json",
-   "sha256": "711ffb979dbaeb8851c065d04533938f7be792d4d6027104b234ea0429f869aa"
+   "sha256": "9d27ae1d8e37bafd94b72227ae4583903e222f02d0dea0c72674d85117394faa"
   },
   {
    "path": "_scripts/baseline/cards/秧秧.json",
-   "sha256": "b37d5c830368a57730f2fcd8e4654b830440f55a316805b2825af3be98ceb6c3"
+   "sha256": "b60ddda498eac8fee4c0902fe4c67954da0872411169004de9df3c832278a098"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
-   "sha256": "1718c816244b6baeb16c0b96d60dee765c6a3423e38fb5c83ae6954b823ca05e"
+   "sha256": "07ea67caa0b4cd46791e4d8695bee04c9acfdaf1239f7539bbb9ea57edcd958f"
   },
   {
    "path": "_scripts/baseline/cards/莫特斐.json",
-   "sha256": "d56fc20198f9e026cd94b26f0d761ba12b143412702163abc58642eb1720a859"
+   "sha256": "7518e9d8a037aa43b2faa9c7dbced70221ae4e50438dcd9651103a5b9f5ca984"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "af159d52c467e8f9aa71dd87e8a67f5adf9cd57393908583295e9994d64415b3"
+   "sha256": "f670930798a122007097cad593914192f1a4ca651284a3eee30d12f072be06d6"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "3b01054c739bc108d71b02114abab6d32722d7420d6b0ec6b897d5e0cb305e93"
+   "sha256": "418ff2ca7c36b520c2e5432e077da6fa57d6d254febeebe661f156eb8c4a0025"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "068b085a1e4c16663c3e506ae0433be92f731b55b01005fffcf4958a8d7f2a96"
+   "sha256": "db880981fb650bf513b52978b0a825394d951a401d5896a899f19d17ce954c2b"
   },
   {
    "path": "_scripts/baseline/cards/鉴心.json",
-   "sha256": "f84f154fb007f8e4c2e432d881f2ad970073d30ad6031f3583f16eb445c6c679"
+   "sha256": "8c4a9d08ed9b9a9ed28ada6d65d7f4b437b1a41e2e82c4290d9bb0739e71047a"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "b749e4e67010bba8b97f7e51d5f9f2904476940208f9d81fbe912d299cdbe66b"
+   "sha256": "9abb928a0f6b877ac0d343352cf45de6a4e282caa7fb71025d6e4022c79ab35e"
   },
   {
    "path": "_scripts/baseline/cards/长离.json",
-   "sha256": "5269585ad8f00f53f1c7e7531bcddbea4a7e22ba6f17d3406b514b991f69ed6d"
+   "sha256": "27a23bb62ddb82938d8df5024c7ab7b40778dd33dadeeb795ad3cd1e27b1bf96"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "a151f3f3fbfe48095f1a33c753795159e5d492756469941448a0b661be35946e"
+   "sha256": "fad18f655e25af38b33b13e0c298a2c14fb93edaef836bc99dbcef075d37417f"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "8a95afa78426e66236c010b8cb345ae3b201d75e02e8e9869006ff20a6a6e707"
+   "sha256": "e6c2493cfbd7d604e18ec24624115a2d10498cbb286ac7e30bc5facc49226140"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -853,22 +853,15 @@
  "relock": {
   "mode": "pending",
   "reason": "v389 B11：漂泊者-衍射 补两条原文固有（屏息：回声 a11/a12 ×1.6；静聆：z11 后攻击+15%/5s）→ 赞菲光 2,334,779 → 2,351,009（+16,230 = 屏息 +8,480.41 + 静聆 +7,749.68，逐命中行归因见 机制交流\\59-B11收口报告.md §4）",
-  "at": "2026-11-17T12:17:53.986Z",
-  "oldValues": [
-   {
-    "file": "_scripts/baseline/rotations/plan_zanfei.json",
-    "id": "rotation/plan_zanfei",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.kpi",
-      "from": 2334779,
-      "to": 2351009
-     }
-    ]
-   }
-  ],
+  "at": "2026-11-17T12:26:53.602Z",
+  "oldValues": [],
   "history": [
+   {
+    "at": "2026-11-17T12:26:53.633Z",
+    "mode": "pending",
+    "reason": "v389 B11：漂泊者-衍射 补两条原文固有（屏息：回声 a11/a12 ×1.6；静聆：z11 后攻击+15%/5s）→ 赞菲光 2,334,779 → 2,351,009（+16,230 = 屏息 +8,480.41 + 静聆 +7,749.68，逐命中行归因见 机制交流\\59-B11收口报告.md §4）",
+    "oldValues": []
+   },
    {
     "at": "2026-11-17T12:17:54.016Z",
     "mode": "pending",
@@ -1917,12 +1910,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-11-16T23:03:09.605Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
    }
   ]
  }
