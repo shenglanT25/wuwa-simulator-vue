@@ -1368,7 +1368,14 @@ export async function runAll() {
       function ex(r){ return r.hits.filter(function(h){return h.chainHit;}); }
       try{
         var a=run(0,[mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
-        var b=run(5,[mk(1,'吟霖','r1')]).hits.filter(function(h){return h.sid==='r1';})[0];
+        // ★ v392：C5「目标带缚罪标记/惩罚印记」改为条件门 —— 四态各跑一次（行上带 flag / cond）
+        var mk5=function(extra){ var r={t:1, chr:'吟霖', skill:'r1', mult:null, times:1, res:0, note:''};
+          if(extra) for(var _k in extra) r[_k]=extra[_k]; return [r]; };
+        var pick=function(r){ return r.hits.filter(function(h){return h.sid==='r1';})[0]; };
+        var b=run(5,mk5());                                   // 不填条件、不勾满足 → 不生效
+        var bf=run(5,mk5({flag:true}));                        // 勾「满足」→ 旧口径生效
+        var bc=run(5,mk5({cond:{'缚罪标记':1}}));               // 条件列填 1 → 数值判定生效
+        var b0=run(5,mk5({cond:{'缚罪标记':0}, flag:true}));    // 填 0 + 勾满足 → 数值优先，不生效
         // ① 链 6：r1 → 5 段普攻（每段之间 0.5 秒，都在 30 秒窗内）→ 只出 4 段
         var r1=run(6,[mk(1,'吟霖','r1'),mk(2,'吟霖','a1'),mk(2.5,'吟霖','a2'),mk(3,'吟霖','a3'),mk(3.5,'吟霖','a4'),mk(4,'吟霖','a1')]);
         var e1=ex(r1);
@@ -1380,7 +1387,9 @@ export async function runAll() {
         var r4=run(6,[mk(1,'吟霖','r1'),mk(2,'吟霖','空1'),mk(3,'吟霖','s1')]);
         // ⑤ 链 6：r1 后再 r1（重开窗）→ 次数回满
         var r5=run(6,[mk(1,'吟霖','r1'),mk(1.5,'吟霖','a1'),mk(2,'吟霖','a2'),mk(2.5,'吟霖','a3'),mk(3,'吟霖','a4'),mk(3.5,'吟霖','a1'),mk(4,'吟霖','r1'),mk(4.5,'吟霖','a2'),mk(5,'吟霖','a3')]);
-        out={ mult:b.detail.mult/a.detail.mult, n:r1.hits.filter(function(h){return h.sid==='r1';}).length,
+        out={ mult:pick(b).detail.mult/a.detail.mult, n:r1.hits.filter(function(h){return h.sid==='r1';}).length,
+          multFlag:pick(bf).detail.mult/a.detail.mult, multCond:pick(bc).detail.mult/a.detail.mult,
+          multCond0:pick(b0).detail.mult/a.detail.mult,
           exN:e1.length, exM:e1[0]&&e1[0].chainHit.mult, exSid:e1[0]&&e1[0].sid,
           exType:e1[0]&&e1[0].type, exElem:e1[0]&&e1[0].elem,
           noR1:ex(r2).length, late:ex(r3).length, notPa:ex(r4).length, reopen:ex(r5).length };   // reopen：4 次用完后重放 r1 → 再 2 次 = 6
@@ -1388,11 +1397,15 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
-    c47 = near(o.mult, 2) && o.n === 1
+    // ★ v392：C5 从「近似常驻」改成条件门 —— 不填/不勾 = ×1.00；勾满足或填「缚罪标记=1」= ×2.00；
+    //   填 0 时即使勾了满足也不生效（数值判定优先于勾选）；勾选仍是旧口径 ×2.00（向后兼容自证）
+    c47 = near(o.mult, 1) && near(o.multFlag, 2) && near(o.multCond, 2) && near(o.multCond0, 1) && o.n === 1
       && o.exN === 4 && near(o.exM, 419.59) && o.exSid === 'e21'
       && o.exType === '共鸣技能' && o.exElem === '导电'
       && o.noR1 === 0 && o.late === 0 && o.notPa === 0 && o.reopen === 6;
-    n47 = "5链 r1 ×" + o.mult.toFixed(2) + "｜6链 r1 后 5 段普攻 → 疾霆昭彰 " + o.exN + " 段 ×" + o.exM
+    n47 = "C5 条件门：不填 ×" + o.mult.toFixed(2) + "｜勾满足 ×" + o.multFlag.toFixed(2)
+      + "｜填「缚罪标记=1」×" + o.multCond.toFixed(2) + "｜填 0+勾满足 ×" + o.multCond0.toFixed(2) + "（数值优先）"
+      + "｜6链 r1 后 5 段普攻 → 疾霆昭彰 " + o.exN + " 段 ×" + o.exM
       + "（" + o.exSid + "／" + o.exType + "·" + o.exElem + " = 原文「共鸣技能伤害」✓）"
       + "｜无 r1 " + o.noR1 + " 段｜31 秒后 " + o.late + " 段（30 秒窗）｜空中/闪避反击 " + o.notPa + " 段"
       + "｜4 次用完后重放 r1 → 再触发 " + o.reopen + " 段（累计 6 = 4 + 2，上限按次重置 ✓）";
@@ -8290,11 +8303,17 @@ export async function runAll() {
       ECHO_CONFIG['白芷'].chain = 0;
       o.diff = +(o.e1 - o.e1NoBp).toFixed(4);
       o.bLife = _bl;
+      // ★ v392：延1 的跳数（原文「每 3 秒 × 30 秒」= 10 跳）
+      o.yanTicks = (skillDef('白芷','延1').heal || {}).ticks || 1;
       return JSON.stringify(o);
     })()`));
     // life 面板 = (1144 + 0.0576×L) → L = (e1−1144)/0.0576；C3 的 12% 生命让同在窗口内的 e1 治疗量上升
     const life = (o.e1 - 1144) / 0.0576;
+    // ★ v392：延1 是「每 3 秒 1 跳 × 30 秒 = 10 跳」，累计量 = 单跳 × 10（单跳 = 1.54% 生命）
+    const perTick = 0.0154 * life;
+    const ticks = o.yanTicks || 1;
     c283 = Math.abs(o.e1 - (1144 + 0.0576 * life)) < 1e-6 && o.r1 > 4 * 694 && o.bian > 150 && o.yan > 0
+      && ticks === 10 && Math.abs(o.yan - perTick * ticks) < 0.1
       && o.bianE1 > o.e1
       // 摘掉突破生命后的差额 = 5.76% × 基础生命 × 12%；基础生命 = 当前生命 ÷ 1.12（白芷声骸未给生命%主条）
       && Math.abs(o.diff - 0.0576 * (life / 1.12) * 0.12) < 0.05
@@ -8302,7 +8321,8 @@ export async function runAll() {
       && Math.abs(o.r1c4 / o.r1 - 1.8) < 1e-6;
     n283 = "e1 应急预案 " + o.e1 + "（=1144+5.76%×" + life.toFixed(1) + " ✓）｜r1 频隙回响 " + o.r1
       + "（4 段 ×(694+2.82%×" + life.toFixed(1) + ")）｜变1 覆雪流盈 " + o.bian + "｜延1 命源输送 " + o.yan
-      + "（每3秒 1.54% 生命 = " + (0.0154 * life).toFixed(2) + "）｜C3 生命+12% 窗口内 e1 → " + o.bianE1
+      + "（单跳 1.54% 生命 = " + (0.0154 * life).toFixed(2) + " × " + ticks + " 跳 = " + (0.0154 * life * ticks).toFixed(2) + " ✓）"
+      + "｜C3 生命+12% 窗口内 e1 → " + o.bianE1
       + "（比链0 的 " + o.e1 + " 高 ✓）｜反向自证 摘掉突破生命 → " + o.e1NoBp + "（少 " + o.diff + "）"
       + "｜C4 频隙回响 " + o.r1 + " → " + o.r1c4 + "（×" + (o.r1c4 / o.r1).toFixed(4) + " = 6段×1.2倍 ÷ 4段 = 1.8 ✓）";
   } catch (e) { n283 = String(e.message); }
@@ -8321,10 +8341,12 @@ export async function runAll() {
                           .map(function(b){ return b.id; });
       return JSON.stringify({need:need, utilNeed:utilNeed, all:BUFFS.filter(function(b){return b.needFlag;}).length});
     })()`));
-    // 期望：只剩 10 条真条件门（层数/血量/计数），utility 一个不留
+    // 期望：只剩真条件门（层数/血量/计数/印记），utility 一个不留
+    //   ★ v392：吟霖 C5（破天雷灭击 ×2，原文「命中带有缚罪标记/惩罚印记的目标」）从「近似常驻」改成
+    //     条件门 → 由 10 条变 **11 条**（这正是 62 号的第二项）。
     const want = ['安可C1|ake_c1_elem','白芷C2|ch__2_elem_71','白芷C6|ch__6_elem_72','丹瑾C2|dj_c2_dmg',
                   '丹瑾C4|dj_c4_crit','丹瑾C5|dj_c5_low','卡卡罗C3|kk_c3_elem','散华C3|sh_c3_dmg',
-                  '凌阳C3|ch__3_skill_55','凌阳C3|ch__3_skill_56'].sort();
+                  '凌阳C3|ch__3_skill_55','凌阳C3|ch__3_skill_56','吟霖C5|yl_c5_mult'].sort();
     c284 = JSON.stringify(o.need.slice().sort()) === JSON.stringify(want) && o.utilNeed.length === 0;
     n284 = "15 人 remaining 门 " + o.need.length + " 条（utility 再要求勾选 " + o.utilNeed.length + " 条，应 0）｜"
       + o.need.join("、") + "｜全库 needFlag 合计 " + o.all + " 条";
@@ -9658,6 +9680,242 @@ export async function runAll() {
       + "（跨角色协同）｜split（逐发一行）用在 " + JSON.stringify(Object.keys(o.caps));
   } catch (e) { n314 = String(e.message); }
   add("C314", "七条原语自洽（声明式/无角色名分支）", c314, n314);
+
+  // ============================================================
+  // ★ v392（B12-C1）条件列 —— 数值判定 / 不填默认行为 / 反向自证（62 号 §2）
+  // ============================================================
+  // C315 条件列·数值判定（端到端：散华 C3「目标生命低于 70% → 伤害 +35%」）
+  let c315 = false, n315 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('散华');
+      var cfg = ECHO_CONFIG['散华'] = ECHO_CONFIG['散华'] || {};
+      var bak = cfg.chain || 0; cfg.chain = 3;
+      var mk = function(extra){ var r={t:1, chr:'散华', skill:'a1', mult:null, times:1, res:0, note:''};
+        if(extra) for(var k in extra) r[k]=extra[k]; return [r]; };
+      var d = function(extra){ return runSimulation(mk(extra)).cum; };
+      var out = {};
+      try {
+        out.none      = d();                                   // 行上完全没有条件字段（旧存档形态）
+        out.empty     = d({cond:{}});                           // 有条件字段但没填
+        out.met       = d({cond:{'目标生命':60}});               // 60 < 70 → 生效
+        out.metEdge   = d({cond:{'目标生命':69.9}});             // 边界内
+        out.unmet     = d({cond:{'目标生命':70}});               // 70 不 < 70 → 不生效
+        out.unmet999  = d({cond:{'目标生命':100}});
+        out.flagOnly  = d({flag:true});                         // 不填条件 + 勾「满足」→ 旧口径生效
+        out.flagButNo = d({cond:{'目标生命':95}, flag:true});    // 填了不满足 + 勾满足 → 数值优先，不生效
+      } finally { cfg.chain = bak; }
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c315 = eq(o.none, o.empty) && eq(o.met, o.flagOnly) && eq(o.met, o.metEdge)
+      && o.met > o.none * 1.2
+      && eq(o.unmet, o.none) && eq(o.unmet999, o.none) && eq(o.flagButNo, o.none);
+    n315 = "不填/空条件 " + o.none.toFixed(3) + "（条件门不生效，与加机制之前逐位相同）"
+      + "｜填「目标生命=60」" + o.met.toFixed(3) + "（×" + (o.met / o.none).toFixed(4) + "）"
+      + "｜填 69.9 " + o.metEdge.toFixed(3) + "（边界内）｜填 70 " + o.unmet.toFixed(3) + " / 填 100 " + o.unmet999.toFixed(3) + "（不 < 70 → 不生效）"
+      + "｜不填 + 勾「满足」" + o.flagOnly.toFixed(3) + "（旧口径，与数值满足逐位相同 ✓）"
+      + "｜填 95 + 勾「满足」" + o.flagButNo.toFixed(3) + "（数值优先于勾选 ✓）";
+  } catch (e) { n315 = String(e.message); }
+  add("C315", "条件列·数值判定", c315, n315);
+
+  // C316 条件门清点：56 号 §6 的 10 条 + 吟霖 C5 / 炽霞 C3·C5 / 状态类全部改成 cond
+  let c316 = false, n316 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var T = window.DATA_COND_TERMS || {};
+      var gated = BUFFS.filter(function(b){ return !!b.cond; });
+      var missText = gated.filter(function(b){ return !b.condText; }).map(function(b){ return b.id; });
+      var badTerm = [], badOp = [];
+      gated.forEach(function(b){
+        Object.keys(b.cond).forEach(function(k){
+          if(!T[k]) badTerm.push(b.id + ':' + k);
+          var sp = b.cond[k] || {};
+          if(sp.op && ['>=','>','<=','<','=='].indexOf(sp.op) < 0) badOp.push(b.id + ':' + sp.op);
+        });
+      });
+      var ten = ['kk_c3_elem','ake_c1_elem','ch__3_skill_55','ch__3_skill_56','ch__2_elem_71',
+                 'ch__6_elem_72','dj_c2_dmg','dj_c4_crit','dj_c5_low','sh_c3_dmg'];
+      var tenOk = ten.filter(function(id){ var b = BUFFS.filter(function(x){ return x.id === id; })[0]; return !!(b && b.cond && b.needFlag); });
+      var stillFlag = BUFFS.filter(function(b){ return b.needFlag && b.zone !== 'utility' && !b.cond; }).map(function(b){ return b.id; });
+      var utilFlag = BUFFS.filter(function(b){ return b.needFlag && b.zone === 'utility'; }).length;
+      return JSON.stringify({ terms: Object.keys(T).length, gated: gated.length, missText: missText,
+        badTerm: badTerm, badOp: badOp, ten: tenOk.length, stillFlag: stillFlag, utilFlag: utilFlag,
+        yl: (function(){ var b = BUFFS.filter(function(x){ return x.id === 'yl_c5_mult'; })[0];
+          return b ? { flag: !!b.needFlag, cond: b.cond || null, text: b.condText || '' } : null; })() });
+    })()`));
+    c316 = o.badTerm.length === 0 && o.badOp.length === 0 && o.missText.length === 0
+      && o.ten === 10 && o.stillFlag.length === 0
+      && o.gated >= 20 && o.terms >= 17
+      && !!o.yl && o.yl.flag === true && !!o.yl.cond && !!o.yl.cond["缚罪标记"] && /缚罪标记/.test(o.yl.text);
+    n316 = "术语表 " + o.terms + " 个术语｜带条件门的条目 " + o.gated + " 条（全部写了 condText、术语/比较符都合法）"
+      + "｜56 号 §6 的 10 条真条件门 " + o.ten + "/10 已改成 cond｜" +
+      "「有伤害/乘区却只靠勾选」的残留 " + o.stillFlag.length + " 条（应 0）｜utility 记录类仍带勾选 " + o.utilFlag + " 条（不进伤害，保持原样）"
+      + "｜吟霖 C5 = needFlag:" + o.yl.flag + " + cond「缚罪标记≥1」（" + o.yl.text + "）";
+  } catch (e) { n316 = String(e.message); }
+  add("C316", "条件门清点（10条+全部乘区门）", c316, n316);
+
+  // C317 反向自证：阈值改了必须判不出来 + 全部条件门的边界（v 与 v∓1）自推
+  let c317 = false, n317 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var b = BUFFS.filter(function(x){ return x.id === 'dj_c4_crit'; })[0];
+      var spec0 = JSON.stringify(b.cond);
+      var out = {};
+      out.at60 = Engine.Cond.gate(b, { '彤华': 60 });
+      out.at59 = Engine.Cond.gate(b, { '彤华': 59 });
+      out.nofill = Engine.Cond.gate(b, {});
+      b.cond = { '彤华': { op: '>=', v: 61 } };          // 故意把阈值改大 1
+      out.flip = Engine.Cond.gate(b, { '彤华': 60 });     // 必须变成 false（抓到）
+      b.cond = JSON.parse(spec0);                        // 还原
+      out.back = Engine.Cond.gate(b, { '彤华': 60 });
+      out.backSpec = JSON.stringify(b.cond) === spec0;
+      // 全部门按数据自推边界：允许侧 = 阈值本身（== 用同值），另一侧必须 false、不填必须 null
+      var bad = [], n = 0;
+      BUFFS.filter(function(x){ return !!x.cond; }).forEach(function(x){
+        Object.keys(x.cond).forEach(function(k){
+          n++;
+          var sp = x.cond[k] || {}, v = Number(sp.v), op = sp.op || '>=';
+          var okv = {}, badv = {};
+          if (op === '>=') { okv[k] = v; badv[k] = v - 1; }
+          else if (op === '>') { okv[k] = v + 1; badv[k] = v; }
+          else if (op === '<=') { okv[k] = v; badv[k] = v + 1; }
+          else if (op === '<') { okv[k] = v - 1; badv[k] = v; }
+          else { okv[k] = v; badv[k] = v + 1; }
+          var g1 = Engine.Cond.gate(x, okv), g2 = Engine.Cond.gate(x, badv), g0 = Engine.Cond.gate(x, {});
+          if (!(g1 === true && g2 === false && g0 === null)) bad.push(x.id + ':' + k + '(' + op + v + ')');
+        });
+      });
+      out.bad = bad; out.pairs = n;
+      return JSON.stringify(out);
+    })()`));
+    c317 = o.at60 === true && o.at59 === false && o.nofill === null
+      && o.flip === false && o.back === true && o.backSpec === true
+      && o.bad.length === 0 && o.pairs >= 20;
+    n317 = "丹瑾 C4「彤华≥60」：填 60 → 真／填 59 → 假／不填 → 交回勾选（null）"
+      + "｜反向自证：阈值改 61 → 填 60 变假（抓到 ✓）→ 还原后逐位复原 " + o.backSpec
+      + "｜全部 " + o.pairs + " 个条件项按「阈值侧真 / 阈值±1 侧假 / 不填 null」自推，异常 " + o.bad.length + " 项";
+  } catch (e) { n317 = String(e.message); }
+  add("C317", "条件列·反向自证（阈值+边界）", c317, n317);
+
+  // ============================================================
+  // C318 白芷 延1 治疗 10 跳（原文「每 3 秒 1 跳 × 30 秒」）
+  // ============================================================
+  let c318 = false, n318 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('白芷');
+      var mk = function(sid){ return [{ t:1, chr:'白芷', skill:sid, mult:null, times:1, res:0, note:'' }]; };
+      var sd = skillDef('白芷','延1');
+      var bak = sd.heal.ticks;
+      var out = {};
+      var r10 = runSimulation(mk('延1'));
+      out.total10 = r10.healTotal['白芷'] || 0;
+      out.jumps10 = r10.healJumps['白芷'] || 0;
+      out.ticks = sd.heal.ticks;
+      sd.heal.ticks = 1;                                  // 反向自证：退回「只算 1 跳」
+      var r1 = runSimulation(mk('延1'));
+      out.total1 = r1.healTotal['白芷'] || 0;
+      out.jumps1 = r1.healJumps['白芷'] || 0;
+      sd.heal.ticks = bak;                                // 还原
+      var back = runSimulation(mk('延1'));
+      out.back = back.healTotal['白芷'] || 0;
+      // 瞬时治疗不受影响（e1 没有 ticks → 1 跳）
+      var re = runSimulation(mk('e1'));
+      out.e1 = re.healTotal['白芷'] || 0;
+      out.e1j = re.healJumps['白芷'] || 0;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c318 = o.ticks === 10 && o.jumps10 === 10 && near(o.total10, o.total1 * 10)
+      && o.jumps1 === 1 && near(o.back, o.total10) && o.e1j === 1;
+    n318 = "延1：ticks=" + o.ticks + " → 累计治疗 " + o.total10.toFixed(3) + " / " + o.jumps10 + " 跳"
+      + "（单跳 " + (o.total10 / 10).toFixed(3) + "）｜反向自证 ticks=1 → " + o.total1.toFixed(3) + " / " + o.jumps1 + " 跳（正好 1/10 ✓）"
+      + "｜还原后逐位复原 " + o.back.toFixed(3) + "｜瞬时治疗 e1 仍是 " + o.e1j + " 跳（" + o.e1.toFixed(3) + "，不受影响 ✓）";
+  } catch (e) { n318 = String(e.message); }
+  add("C318", "白芷延1治疗10跳(每3秒×30秒)", c318, n318);
+
+  // C319 「治疗时」触发类条目的窗口要覆盖整段治疗（用户理由：只算 1 跳会少触发 9 次）
+  let c319 = false, n319 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('白芷');
+      var tmp = { id:'__t_heal_win', chr:'白芷', skill:'任意', triggerTypes:['治疗'], dur:4, zone:'atk', value:0.1,
+        name:'临时·治疗时攻击+10%(4s)', who:'白芷' };
+      BUFFS.push(tmp);
+      var mk = function(){ return [{ t:1, chr:'白芷', skill:'延1', mult:null, times:1, res:0, note:'' }]; };
+      var sd = skillDef('白芷','延1');
+      var bak = sd.heal.ticks;
+      var out = {};
+      try {
+        var r = runSimulation(mk());
+        var b = r.buffs.filter(function(x){ return x.id === '__t_heal_win'; })[0];
+        out.s10 = b ? b.start : null; out.e10 = b ? b.end : null;
+        out.trig1 = Engine.Cond.trigByHeal(tmp);
+        sd.heal.ticks = 1;
+        var r2 = runSimulation(mk());
+        var b2 = r2.buffs.filter(function(x){ return x.id === '__t_heal_win'; })[0];
+        out.s1 = b2 ? b2.start : null; out.e1 = b2 ? b2.end : null;
+        sd.heal.ticks = bak;
+      } finally {
+        sd.heal.ticks = bak;
+        var i = BUFFS.indexOf(tmp); if (i >= 0) BUFFS.splice(i, 1);
+      }
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c319 = o.trig1 === true && near(o.s10, 4) && near(o.e10, 35) && near(o.s1, 1) && near(o.e1, 5);
+    n319 = "10 跳：「治疗时」条目窗口 " + o.s10 + " → " + o.e10 + "（首跳 t+3、末跳 t+30、+4 秒时长）"
+      + "｜反向自证 ticks=1 → " + o.s1 + " → " + o.e1 + "（只覆盖 4 秒 ⇒ 正是用户说的「少触发 9 次」）"
+      + "｜trigByHeal 识别治疗触发 = " + o.trig1;
+  } catch (e) { n319 = String(e.message); }
+  add("C319", "持续治疗→治疗触发窗口覆盖", c319, n319);
+
+  // ============================================================
+  // C320 条件列·兼容性与界面映射（顶部条件条打底 / 行内覆盖 / 简称与裸数字）
+  // ============================================================
+  let c320 = false, n320 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      // ① 解析器：全名 / 简称 / 裸数字（单术语时）/ 认不出的写法
+      out.full = Engine.Cond.parse('彤华=60').values;
+      out.short = Engine.Cond.parse('生命=45').values;
+      out.bare = Engine.Cond.parse('60', '彤华').values;
+      out.multi = Engine.Cond.parse('彤华=60 目标生命=65').values;
+      out.bad = Engine.Cond.parse('乱写=1').bad;
+      // ② UI 映射：顶部条件条打底、行内覆盖、老行（没有 cond 字段）不受影响
+      var bakAxis = axisState, bakG = COND_GLOBAL;
+      try {
+        ensureChar('散华');
+        COND_GLOBAL = { '目标生命': 45 };
+        axisState = [{ t:1, chr:'散华', skill:'a1', mult:null, times:1, res:0, note:'', flag:false }];
+        out.ui1 = currentAxis()[0].cond;
+        axisState[0].cond = { '目标生命': 80 };
+        out.ui2 = currentAxis()[0].cond;
+        axisState[0].cond = {};
+        out.ui3 = currentAxis()[0].cond;
+        COND_GLOBAL = {};
+        out.ui4 = currentAxis()[0].cond;
+      } finally { axisState = bakAxis; COND_GLOBAL = bakG; renderAxisTable(); }
+      // ③ 存档版本：轴行 cond 是**可选字段**（旧档缺它 = {} = 旧行为）→ SAVE_VER 不升
+      out.saveVer = SAVE_VER;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    c320 = o.full['彤华'] === 60 && o.short['自身生命'] === 45 && o.bare['彤华'] === 60
+      && o.multi['彤华'] === 60 && o.multi['目标生命'] === 65 && o.bad.length === 1
+      && near(o.ui1['目标生命'], 45) && near(o.ui2['目标生命'], 80)
+      && near(o.ui3['目标生命'], 45) && Object.keys(o.ui3).length === 1
+      && o.ui4 && Object.keys(o.ui4).length === 0
+      && o.saveVer === 2;
+    n320 = "解析：「彤华=60」" + JSON.stringify(o.full) + "｜简称「生命=45」" + JSON.stringify(o.short)
+      + "｜裸数字 60（单术语行）" + JSON.stringify(o.bare) + "｜多个 " + JSON.stringify(o.multi)
+      + "｜乱写抓出 " + o.bad.length + " 处｜界面映射：顶部条件条 45 → " + JSON.stringify(o.ui1)
+      + "，行内覆盖 80 → " + JSON.stringify(o.ui2) + "，行内清空回落到条款 → " + JSON.stringify(o.ui3)
+      + "，都不填 = 空（旧档行为）" + JSON.stringify(o.ui4) + "｜SAVE_VER = " + o.saveVer + "（不升：cond 是可选字段）";
+  } catch (e) { n320 = String(e.message); }
+  add("C320", "条件列·兼容/界面映射/SAVE_VER", c320, n320);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

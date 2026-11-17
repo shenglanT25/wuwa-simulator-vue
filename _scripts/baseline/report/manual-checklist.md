@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-17T13:32:08.425Z ｜ 引擎 38dd12e
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-17T14:34:09.769Z ｜ 引擎 270c08b
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），
 > 再跑 `node _scripts\baseline-run.mjs`；如果数字变了，先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
@@ -860,7 +860,7 @@
 - `rotation/吟霖@c0`（输出轴 12 步 / 链 0）：整轴 104498，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/吟霖@c1`（输出轴 12 步 / 链 1）：整轴 125297，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/吟霖@c3`（输出轴 12 步 / 链 3）：整轴 127691，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/吟霖@c6`（输出轴 12 步 / 链 6）：整轴 279096，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/吟霖@c6`（输出轴 12 步 / 链 6）：整轴 232631，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/嘉贝莉娜`（输出轴 4 步 / 链 0）：整轴 82486，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/坎特蕾拉@c0`（输出轴 30 步 / 链 0）：整轴 348334，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/坎特蕾拉@c1`（输出轴 30 步 / 链 1）：整轴 394511，pending —— 核「这条轴是不是这个角色的正常打法」

@@ -36,6 +36,17 @@ const PENDING_ALL = !!arg("pendingAll", null) || argv.includes("--pending-all");
 //   units    : 维度④（增伤/加深/暴击/爆伤/无视防御 单乘区注入）
 //   rotation : 输出轴卡（3~6 步）
 // ============================================================
+// ★ v392（B12-C1）条件门基线：带条件门的技能卡必须把「条件」填上再跑，
+//   否则卡上的门关着 → 7 链同值（会被 baseline-run 的「链不敏感但被 chain≥N 条目点名」启发式判成缺陷）。
+//   写法："角色|技能" → { cond:{术语:值}, why:"原文依据" }；生成的卡会带 `cond` 字段，
+//   跑测器按同一个 cond 复跑（见 baseline-run.mjs 的闸2）。
+const COND_CASES = {
+  "吟霖|r1": {
+    cond: { "缚罪标记": 1 },
+    why: "5 链「破天雷灭击命中带有缚罪标记/惩罚印记的目标时，伤害提升100%」→ 卡上填「缚罪标记=1」把门打开",
+  },
+};
+
 const ROLES = [
   {
     chr: "清宵",
@@ -2596,14 +2607,17 @@ for (const role of ROLES) {
   // ---- 单技能卡（链 0~6 全扫，断言 0/1/3/6） ----
   for (const sid of role.cases) {
     const rows = [];
+    // ★ v392：带条件门的卡（COND_CASES）先把条件写进轴行再跑
+    const _cc = COND_CASES[cn + "|" + sid] || null;
+    const _extra = _cc ? { cond: _cc.cond } : null;
     for (const c of CHAIN_LEVELS) {
       eng.installPanels([pv.spec]);
-      const r = eng.runSkill(key, sid, c);
+      const r = eng.runSkill(key, sid, c, _extra);
       rows.push({ chain: c, hits: r.hits, dmg: r.dmg, parts: r.parts, buffIds: r.buffIds });
     }
     // 确定性探针：同一张卡再跑一次，必须逐位相同（§3.4 闸1 末条）
     eng.installPanels([pv.spec]);
-    const again = eng.runSkill(key, sid, 0);
+    const again = eng.runSkill(key, sid, 0, _extra);
     const deterministic = Math.abs(again.dmg - rows[0].dmg) < 1e-9 && again.hits === rows[0].hits;
     const sweep = rows.map((r) => r.dmg);
     card.cases.push({
@@ -2619,6 +2633,8 @@ for (const role of ROLES) {
       rows: rows.map((r) => ({ chain: r.chain, dmg: r.dmg, hits: r.hits, parts: r.parts })),
       // ★ v385：语义为 0 的技能卡（见 role.zeroCases）—— 结构校验要求显式声明
       expectZero: !!(role.zeroCases && role.zeroCases.indexOf(sid) >= 0),
+      // ★ v392 条件列：本卡把哪个条件门打开了（复跑时按同一个 cond，否则数字对不上）
+      ...(_cc ? { cond: _cc.cond, condWhy: _cc.why } : {}),
       // ★ v386 B10：见 role.windowCases —— 链加成是「先触发、后窗口」型（如鉴心 C4：z1 之后 14 秒内 r1/r2 +80%），
       //   单技能卡只跑这一行、没有前置，所以「7 链同值」是**正确行为**，不是机制没接。
       //   baseline-run 的「链不敏感但被 chain≥N 条目点名」启发式据此放行；机制本身由同角色的输出轴卡（z1→r1）守。

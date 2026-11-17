@@ -161,7 +161,8 @@ if (!SELFTEST_ONLY) {
       const diffs = [];
       for (const row of cs.rows) {
         eng.installPanels([cp.spec]);
-        const got = eng.runSkill(c.key, cs.skill, row.chain);
+        // ★ v392：带条件门的卡按卡上记的 cond 复跑（否则门关着，数字与生成时不一致）
+        const got = eng.runSkill(c.key, cs.skill, row.chain, cs.cond ? { cond: cs.cond } : null);
         if (!eq3(got.dmg, row.dmg)) diffs.push(`c${row.chain} 期望 ${fmt(row.dmg)} 实际 ${fmt(got.dmg)}（差 ${fmt(got.dmg - row.dmg)} / ${pct(got.dmg - row.dmg, row.dmg)}）`);
         else if (got.hits !== row.hits) diffs.push(`c${row.chain} 命中行数 ${row.hits} → ${got.hits}（少一条 = 机制丢了）`);
         else {
@@ -181,7 +182,7 @@ if (!SELFTEST_ONLY) {
       }
       record("case", {
         id: cs.id, state: cs.verified, ok: diffs.length === 0, diffs,
-        detail: cs.chainSensitive ? "链敏感" : "链不敏感（7 链同值）"
+        detail: (cs.chainSensitive ? "链敏感" : "链不敏感（7 链同值）") + (cs.cond ? "｜条件门已填 " + JSON.stringify(cs.cond) : "")
       });
     }
     // ---- 对比卡（维度②③） ----
@@ -295,7 +296,7 @@ async function verifyCardDetected(card, tamperFn, label) {
   } else if (label === "case") {
     engX.installPanels([cp.spec]);
     const cs = bad.cases[0], row = cs.rows[1];
-    const got = engX.runSkill(bad.key, cs.skill, row.chain);
+    const got = engX.runSkill(bad.key, cs.skill, row.chain, cs.cond ? { cond: cs.cond } : null);
     ok = !eq3(got.dmg, row.dmg);
     how = `c${row.chain} 期望 ${row.dmg} vs 实际 ${got.dmg.toFixed(3)}`;
   } else if (label === "comp") {

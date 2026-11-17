@@ -221,7 +221,7 @@ window.DATA_BUFFS = [
   { id:"ams_c4_elem",chr:"爱弥斯", chain:4, skill:"变01", dur:30, zone:"elem", elemType:"ALL", value:0.20, name:"爱弥斯4链·变奏/合击/光翼后全队全属性+20%(30s)", who:"爱弥斯", scope:"team" },
   { id:"ams_c6_vuln",chr:"爱弥斯", chain:6, skill:"任意", type:"共鸣解放", dur:999, zone:"vuln", value:0.40, name:"爱弥斯6链·目标受到其共鸣解放伤害提升40%", who:"爱弥斯" },
   // ══════ 珂莱塔（技能 id 已查实）══════
-  { id:"kl_c1_crit", chr:"珂莱塔", chain:1, skill:"任意", dur:999, needFlag:true, zone:"crit", value:0.125, name:"珂莱塔1链·对解离目标暴击+12.5%(勾选满足)", who:"珂莱塔" },
+  { id:"kl_c1_crit", chr:"珂莱塔", chain:1, skill:"任意", dur:999, needFlag:true, zone:"crit", value:0.125, name:"珂莱塔1链·对解离目标暴击+12.5%(条件)", cond:{"解离":{op:">=",v:1}}, condText:"目标拥有【解离】效果", who:"珂莱塔" },
   { id:"kl_c2_mult", chr:"珂莱塔", chain:2, skill:"s1", onlySkills:["e22"], dur:999, zone:"mult", value:1.26, name:"珂莱塔2链·共鸣解放致死以终倍率+126%", who:"珂莱塔" },
   { id:"kl_c3_mult", chr:"珂莱塔", chain:3, skill:"s1", onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.93, name:"珂莱塔3链·暴力美学/示我璀璨倍率+93%", who:"珂莱塔" },
   // ★ v379 B6 补丁批：C4 两处按原文改正 —— ①触发是**三条**重击系（z01 重击 / z11 限制性策略 / z21 末路见行），
@@ -297,10 +297,10 @@ window.DATA_BUFFS = [
   // 丽贝卡·小孩子才做选择！窗口（12s，手感火热 120 点触发）：「无论哪种模式，同时获得猎手与铁胆的属性加成」
   //   窗口内 猎手技能 额外吃到铁胆的回无视防御、铁胆技能 额外吃到猎手的暴伤；C4 再多 60%。
   //   手感火热每秒回 10 点（时间驱动，声明式状态机没有 tick 事件）→ 用 needFlag 手动门（轴行勾「满足」）。
-  { id:"lbk_xhzx_def",    chr:"丽贝卡", skill:"任意", needFlag:true, onlySkills:["a01","a02","a03","z01","s11","s12","s01"], dur:999, zone:"def", value:0.15, name:"丽贝卡·小孩子才做选择：猎手技能额外无视15%防御(勾选满足)", who:"丽贝卡" },
-  { id:"lbk_xhzx_cdm",    chr:"丽贝卡", skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.30, name:"丽贝卡·小孩子才做选择：铁胆技能额外暴伤+30%(勾选满足)", who:"丽贝卡" },
-  { id:"lbk_xhzx_c4_def", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a01","a02","a03","z01","s11","s12","s01"], dur:999, zone:"def", value:0.09, name:"丽贝卡4链·小孩子才做选择：猎手技能额外无视9%防御(勾选满足)", who:"丽贝卡" },
-  { id:"lbk_xhzx_c4_cdm", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.18, name:"丽贝卡4链·小孩子才做选择：铁胆技能额外暴伤+18%(勾选满足)", who:"丽贝卡" },
+  { id:"lbk_xhzx_def",    chr:"丽贝卡", skill:"任意", needFlag:true, onlySkills:["a01","a02","a03","z01","s11","s12","s01"], dur:999, zone:"def", value:0.15, name:"丽贝卡·小孩子才做选择：猎手技能额外无视15%防御(条件)", cond:{"小孩子才做选择":{op:">=",v:1}}, condText:"已获得【小孩子才做选择】效果", who:"丽贝卡" },
+  { id:"lbk_xhzx_cdm",    chr:"丽贝卡", skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.30, name:"丽贝卡·小孩子才做选择：铁胆技能额外暴伤+30%(条件)", cond:{"小孩子才做选择":{op:">=",v:1}}, condText:"已获得【小孩子才做选择】效果", who:"丽贝卡" },
+  { id:"lbk_xhzx_c4_def", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a01","a02","a03","z01","s11","s12","s01"], dur:999, zone:"def", value:0.09, name:"丽贝卡4链·小孩子才做选择：猎手技能额外无视9%防御(条件)", cond:{"小孩子才做选择":{op:">=",v:1}}, condText:"已获得【小孩子才做选择】效果", who:"丽贝卡" },
+  { id:"lbk_xhzx_c4_cdm", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.18, name:"丽贝卡4链·小孩子才做选择：铁胆技能额外暴伤+18%(条件)", cond:{"小孩子才做选择":{op:">=",v:1}}, condText:"已获得【小孩子才做选择】效果", who:"丽贝卡" },
   // 丽贝卡·固有【该你了！】：获得小孩子才做选择 或 施放哒哒哒/砰砰砰 → 攻击+10%/12s，可叠2层
   //   近似：按满 2 层记 +20%（层数未逐次建模），触发用 z31/z41（「获得小孩子才做选择」那条等窗口建模后再补）
   { id:"lbk_gy_atk",  chr:"丽贝卡", skills:["z31","z41"], dur:12, zone:"atk", value:0.20, name:"丽贝卡固有·该你了！攻击+10%×2层(12s)", who:"丽贝卡" },
@@ -381,11 +381,11 @@ window.DATA_BUFFS = [
   { id:"bx_c5_mult", chr:"绯雪", chain:5, skill:"任意", onlySkills:["e01","e11","e21"], dur:999, zone:"mult", value:0.80, name:"绯雪5链·常世身/白玉切/落华倍率+80%", who:"绯雪" },
   // 绯雪6链：见心/归刃爆伤+500%；持2层雪锈时自身爆伤+40%
   { id:"bx_c6_cdm",  chr:"绯雪", chain:6, skill:"任意", onlySkills:["r01","r11"], dur:999, zone:"cdm", value:5.00, name:"绯雪6链·见心/归刃暴击伤害+500%", who:"绯雪" },
-  { id:"bx_c6_cdm2", chr:"绯雪", chain:6, skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪6链·持2层雪锈时爆伤+40%(勾选满足)", who:"绯雪" },
+  { id:"bx_c6_cdm2", chr:"绯雪", chain:6, skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪6链·持2层雪锈时爆伤+40%(条件)", cond:{"雪锈":{op:">=",v:2}}, condText:"持有 2 层【雪锈】", who:"绯雪" },
   // 绯雪·固有【细雪】1层【雪锈】：自身为队伍中登场角色时，一定范围内目标受到【霜冻效应】伤害加深30%；
   //   绯雪的暴击伤害提升40%。→ 爆伤这条有落点（雪锈 1 层即生效，每名角色只能贡献 1 层，最多 3 层）。
   //   近似：「霜冻效应伤害加深30%」与 3 层的额外加深需要【霜冻效应】本体（引擎未建）→ 未建模。
-  { id:"bx_gy_cdm1", chr:"绯雪", skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪固有·细雪：1层雪锈时爆伤+40%(勾选满足)", who:"绯雪" },
+  { id:"bx_gy_cdm1", chr:"绯雪", skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪固有·细雪：1层雪锈时爆伤+40%(条件)", cond:{"雪锈":{op:">=",v:1}}, condText:"持有 1 层【雪锈】", who:"绯雪" },
   // 穗穗2链：山水境内触发异常效应后 爆伤+50%(30s)
   // 穗穗2链：v363 改成引擎按「触发该效果的角色」给（原条目 scope:team 会把爆伤串给全队）
   //   → 见 鸣潮伤害模拟器.html 里 ssChain 那段；原文见 1110.json 的 mingzuo C2
@@ -520,7 +520,7 @@ window.DATA_BUFFS = [
   { id:"ch__4_atk_11", chr:"仇远", chain:4, dur:999, zone:"atk", value:0.2, name:"仇远4链·攻击+20%", who:"仇远" },
   { id:"cy_c1_crit", chr:"仇远", chain:1, dur:999, zone:"crit", value:0.20, name:"仇远1链·暴击+20%", who:"仇远" },
   { id:"cy_c3_r1", chr:"仇远", chain:3, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:5.00, name:"仇远3链·万钧一断倍率+500%", who:"仇远" },
-  { id:"cy_c3_an", chr:"仇远", chain:3, skill:"任意", onlySkills:["z11","z21","e1"], dur:999, needFlag:true, zone:"mult", value:6.00, name:"仇远3链·荷蓑后答剑倍率+600%(勾选满足)", who:"仇远" },
+  { id:"cy_c3_an", chr:"仇远", chain:3, skill:"任意", onlySkills:["z11","z21","e1"], dur:999, needFlag:true, zone:"mult", value:6.00, name:"仇远3链·荷蓑后答剑倍率+600%(条件)", cond:{"荷蓑出林":{op:">=",v:1}}, condText:"已施放共鸣技能【荷蓑出林】", who:"仇远" },
   { id:"cy_c6_cdm", chr:"仇远", chain:6, skill:"e11", dur:6, zone:"cdm", value:1.00, name:"仇远6链·荷蓑出林后暴伤+100%(6s)", who:"仇远" },
   // ★ v374 B4：延1【出其不趋】的「下一个登场角色声骸技能伤害加深50%(14s)」原来整条缺失（技能倍率那条在技能库里，队伍增益没落点）
   { id:"cy_outro_skilldeep", chr:"仇远", skill:"延1", dur:14, zone:"skilldeep", type:"声骸技能", value:0.50, forNext:true,
@@ -534,7 +534,7 @@ window.DATA_BUFFS = [
   //   顺带删掉 6 链热熔加深的重复条目 ch__6_elemdeep_14（与 gbl_c6_deep 同值 35%，同时生效就是双算）：
   //   · C1：gbl_c1_cdm_dyn（cdm 0.02×余火，至多 80%）
   //   · C6：gbl_c6_deep_dyn（elemdeep 热熔 0.00875×余火，至多 35%）
-  { id:"ch__1_atk_15", chr:"尤诺", chain:1, dur:999, needFlag:true, zone:"atk", value:0.4, name:"尤诺1链·月相流转攻击+40%(勾选满足)", who:"尤诺" },
+  { id:"ch__1_atk_15", chr:"尤诺", chain:1, dur:999, needFlag:true, zone:"atk", value:0.4, name:"尤诺1链·月相流转攻击+40%(条件)", cond:{"月相流转":{op:">=",v:1}}, condText:"处于【月相流转】状态", who:"尤诺" },
   { id:"ch__3_deep_16", chr:"尤诺", chain:3, onlySkills:["a11","a12","a13","a21","a22","a23","s11","s21","r31","e3"], dur:999, zone:"deep", value:0.65, name:"尤诺3链·月弓普攻/越限的弦引/月弓闪避反击 加深65%", who:"尤诺" },
   { id:"ch__5_skill_17", chr:"尤诺", chain:5, dur:999, zone:"skill", value:0.2, type:"共鸣解放", name:"尤诺5链·共鸣解放 技能增伤+20.0%", who:"尤诺" },
   // —— 奥古斯塔（按官方原文手写，2026 重做）——
@@ -567,7 +567,7 @@ window.DATA_BUFFS = [
   { id:"ags_outro_deep", chr:"奥古斯塔", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true,
     name:"奥古斯塔延奏·下一位登场角色全伤害加深15%(14s)", who:"奥古斯塔" },
   { id:"ch__4_atk_20", chr:"奥古斯塔", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"奥古斯塔4链·变奏后全队攻击+20%(30s)", who:"奥古斯塔" },
-  { id:"kk_c3_elem", chr:"卡卡罗", chain:3, dur:999, needFlag:true, zone:"elem", elemType:"导电", value:0.25, name:"卡卡罗3链·杀戮武装期间导电+25%(勾选满足)", who:"卡卡罗" },
+  { id:"kk_c3_elem", chr:"卡卡罗", chain:3, dur:999, needFlag:true, zone:"elem", elemType:"导电", value:0.25, name:"卡卡罗3链·杀戮武装期间导电+25%(条件)", cond:{"杀戮武装":{op:">=",v:1}}, condText:"共鸣解放【杀戮武装】状态持续期间", who:"卡卡罗" },
   { id:"ch__3_skilldeep_23", chr:"弗洛洛", chain:3, skill:"任意", dur:999, zone:"skilldeep", value:0.8, type:"声骸技能", name:"弗洛洛3链·声骸技能加深+80%", who:"弗洛洛" },
   { id:"ch__4_elem_24", chr:"弗洛洛", chain:4, skill:"q", dur:30, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"弗洛洛4链·声骸技能后全队全属性+20%(30s)", who:"弗洛洛" },
   { id:"ch__6_vuln_25", chr:"弗洛洛", chain:6, dur:999, zone:"vuln", value:0.4, team:1, name:"弗洛洛6链·易伤+40.0%", who:"弗洛洛" },
@@ -582,7 +582,7 @@ window.DATA_BUFFS = [
   { id:"ch__2_elem_28", chr:"夏空", chain:2, skills:["r01"], untilLeave:true, dur:999, zone:"elem", elemType:"气动", value:0.4, team:1,
     name:"夏空2链·歌者的三重华彩期间 全队气动+40%（到夏空下次登场为止）", who:"夏空" },
   { id:"ch__5_skill_29", chr:"夏空", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"夏空5链·共鸣解放 技能增伤+40.0%", who:"夏空" },
-  { id:"ch__1_cdm_30", chr:"卡提希娅", chain:1, dur:10, needFlag:true, zone:"cdm", value:1.0, name:"卡提希娅1链·决意4层爆伤+100%(勾选满足)", who:"卡提希娅" },
+  { id:"ch__1_cdm_30", chr:"卡提希娅", chain:1, dur:10, needFlag:true, zone:"cdm", value:1.0, name:"卡提希娅1链·决意4层爆伤+100%(条件)", cond:{"决意":{op:">=",v:120}}, condText:"【决意】积攒至 120（4 层）", who:"卡提希娅" },
   { id:"ch__4_elem_31", chr:"卡提希娅", chain:4, onEffect:"*", dur:20, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"卡提希娅4链·队友附加效应后全队全属性+20%(20s)", who:"卡提希娅" },
   // ★ v375 B5：卡提希娅 C6 的「目标受到【芙露德莉斯】的伤害提升 40%」是**形态相关**的，不是通用易伤
   //   —— 按原文改成「只看芙露德莉斯形态的 16 条技能」（这 16 条只能在芙露德莉斯形态下使用，
@@ -636,10 +636,10 @@ window.DATA_BUFFS = [
   { id:"ch__4_elem_51", chr:"安可", chain:4, skill:"r11", dur:30, zone:"elem", elemType:"热熔", value:0.2, team:1, name:"安可4链·黑咩暴走之炎后全队热熔+20%(30s)", who:"安可" },
   { id:"ch__5_skill_52", chr:"安可", chain:5, dur:999, zone:"skill", value:0.35, type:"共鸣技能", name:"安可5链·共鸣技能 技能增伤+35.0%", who:"安可" },
   { id:"ch__6_atk_53", chr:"安可", chain:6, dur:10, zone:"atk", value:0.25, name:"安可6链·迷失羔羊5层攻击+25%(10s)", who:"安可" },
-  { id:"ake_c1_elem", chr:"安可", chain:1, dur:6, needFlag:true, zone:"elem", elemType:"热熔", value:0.12, name:"安可1链·普攻4层热熔+12%(勾选满足)", who:"安可" },
+  { id:"ake_c1_elem", chr:"安可", chain:1, dur:6, needFlag:true, zone:"elem", elemType:"热熔", value:0.12, name:"安可1链·普攻4层热熔+12%(条件)", cond:{"普攻叠层":{op:">=",v:4}}, condText:"普攻命中叠满 4 层", who:"安可" },
   { id:"ch__4_elem_54", chr:"维里奈", chain:4, dur:24, zone:"elem", elemType:"衍射", value:0.15, team:1, name:"维里奈4链·衍射 属性增伤+15.0%", who:"维里奈" },
-  { id:"ch__3_skill_55", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.2, type:"普攻", name:"凌阳3链·狮子奋迅期间普攻+20%(勾选满足)", who:"凌阳" },
-  { id:"ch__3_skill_56", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.1, type:"共鸣技能", name:"凌阳3链·狮子奋迅期间共鸣技能+10%(勾选满足)", who:"凌阳" },
+  { id:"ch__3_skill_55", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.2, type:"普攻", name:"凌阳3链·狮子奋迅期间普攻+20%(条件)", cond:{"狮子奋迅":{op:">=",v:1}}, condText:"共鸣解放【狮子奋迅】状态持续期间", who:"凌阳" },
+  { id:"ch__3_skill_56", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.1, type:"共鸣技能", name:"凌阳3链·狮子奋迅期间共鸣技能+10%(条件)", cond:{"狮子奋迅":{op:">=",v:1}}, condText:"共鸣解放【狮子奋迅】状态持续期间", who:"凌阳" },
   { id:"ch__4_elem_57", chr:"凌阳", chain:4, skill:"延1", dur:30, zone:"elem", elemType:"冷凝", value:0.2, team:1, name:"凌阳4链·延奏后全队冷凝+20%(30s)", who:"凌阳" },
   // ★ v386 B10：凌阳 C6 原文「处于行狮状态时，每次施放共鸣技能**飞身式·翻山越涧**（z14）后 **3 秒内**，
   //   下 1 次普攻的普攻伤害加成提升100%」→ 原来是无条件的手动门，改成 z14 触发的 3 秒窗口（去掉 needFlag）。
@@ -672,8 +672,8 @@ window.DATA_BUFFS = [
   //   写法与布兰特 C1（v379 满层近似）一致；层数逐增那一档已登记 23 号 §6 与 49 号 §6 拍板项 P3。
   { id:"ch__6_cdm_70", chr:"釉瑚", chain:6, skills:["e02","e03","e04","e05"], dur:7, zone:"cdm", value:0.6,
     name:"釉瑚6链·霁青4层爆伤+60%(满层近似/7s，奇珍赏触发)", who:"釉瑚" },
-  { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", elemType:"冷凝", value:0.15, name:"白芷2链·4念意冷凝+15%(勾选满足)", who:"白芷" },
-  { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", elemType:"冷凝", value:0.12, team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(勾选满足)", who:"白芷" },
+  { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", elemType:"冷凝", value:0.15, name:"白芷2链·4念意冷凝+15%(条件)", cond:{"念意":{op:">=",v:4}}, condText:"施放时有 4 点【念意】", who:"白芷" },
+  { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", elemType:"冷凝", value:0.12, team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(条件)", cond:{"天籁":{op:">=",v:1}}, condText:"拾取固有【天籁】后", who:"白芷" },
   { id:"ch__6_skill_73", chr:"炽霞", chain:6, skill:"e21", dur:15, zone:"skill", value:0.25, type:"普攻", team:1, name:"炽霞6链·轰轰后全队普攻+25%(15s)", who:"炽霞" },
   // ★ v386 B10：散华 3 链原有一条「全伤加深+35%（常驻）」，与同链的 `sh_c3_dmg`（dmg+0.35，手动门）**叠着算**。
   //   原文（1102.json mingzuo C3）：「散华攻击**生命低于70%的目标**时，造成的伤害提升35%」——是**条件**加成，
@@ -689,9 +689,9 @@ window.DATA_BUFFS = [
   { id:"ch__1_atk_79", chr:"丹瑾", chain:1, dur:6, zone:"atk", value:0.3, name:"丹瑾1链·攻击+30.0%", who:"丹瑾" },
   { id:"ch__3_skill_80", chr:"丹瑾", chain:3, dur:999, zone:"skill", value:0.3, type:"共鸣解放", name:"丹瑾3链·共鸣解放 技能增伤+30.0%", who:"丹瑾" },
   { id:"ch__5_elem_81", chr:"丹瑾", chain:5, dur:999, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·湮灭+15%", who:"丹瑾" },
-  { id:"dj_c5_low", chr:"丹瑾", chain:5, dur:999, needFlag:true, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·生命<60%湮灭再+15%(勾选满足)", who:"丹瑾" },
-  { id:"dj_c4_crit", chr:"丹瑾", chain:4, dur:999, needFlag:true, zone:"crit", value:0.15, name:"丹瑾4链·彤华≥60暴击+15%(勾选满足)", who:"丹瑾" },
-  { id:"dj_c2_dmg", chr:"丹瑾", chain:2, dur:999, needFlag:true, zone:"dmg", value:0.20, name:"丹瑾2链·攻击朱蚀之刻目标伤害+20%(勾选满足)", who:"丹瑾" },
+  { id:"dj_c5_low", chr:"丹瑾", chain:5, dur:999, needFlag:true, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·生命<60%湮灭再+15%(条件)", cond:{"自身生命":{op:"<",v:60}}, condText:"自身生命低于 60%", who:"丹瑾" },
+  { id:"dj_c4_crit", chr:"丹瑾", chain:4, dur:999, needFlag:true, zone:"crit", value:0.15, name:"丹瑾4链·彤华≥60暴击+15%(条件)", cond:{"彤华":{op:">=",v:60}}, condText:"【彤华】积攒 60 点以上", who:"丹瑾" },
+  { id:"dj_c2_dmg", chr:"丹瑾", chain:2, dur:999, needFlag:true, zone:"dmg", value:0.20, name:"丹瑾2链·攻击朱蚀之刻目标伤害+20%(条件)", cond:{"朱蚀之刻":{op:">=",v:1}}, condText:"目标携带【朱蚀之刻】", who:"丹瑾" },
   // ★ v386 B10：丹瑾 C6 原文「施放**重击缭乱**时，队伍中的角色的攻击提升20%，持续20秒」
   //   → 触发点补上（缭乱 z11 / 满能缭乱 z12），去掉手动门（旧条目是「无条件常驻」的手动门，等于白吃）。
   { id:"ch__6_atk_83", chr:"丹瑾", chain:6, skills:["z11","z12"], dur:20, zone:"atk", value:0.2, team:1, name:"丹瑾6链·重击缭乱后全队攻击+20%(20s)", who:"丹瑾" },
@@ -884,7 +884,7 @@ window.DATA_BUFFS = [
   // ★ v375 B5：`bl_c6_skl`（"卜灵6链·三才合一期间共鸣技能加成提升至50%(+25%,勾选满足)"）已删 ——
   //   引擎里 blState 的 `_blVal` 已经在三才合一 + 6 链时给 0.50 / 否则 0.25（把加成**提升至**50%，不是再加 25%），
   //   这条 needFlag 手动条目一旦被勾上就是**双算**，属 D10「静态条目与引擎重复」类，按原文删掉
-  { id:"yl_c5_mult", chr:"吟霖", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:1.00, name:"吟霖5链·破天雷灭击伤害+100%(近似默认带印记)", who:"吟霖" },
+  { id:"yl_c5_mult", chr:"吟霖", chain:5, skill:"任意", onlySkills:["r1"], dur:999, needFlag:true, zone:"mult", value:1.00, name:"吟霖5链·破天雷灭击伤害+100%(条件：目标带印记)", cond:{"缚罪标记":{op:">=",v:1}}, condText:"目标带【缚罪标记】或【惩罚印记】", who:"吟霖" },
   { id:"wy_c3_def", chr:"渊武", chain:3, skill:"任意", forChr:["渊武"], onlySkills:["e11"], dur:999, zone:"defMult", value:0.20, name:"渊武3链·雷之楔协同+20%防御", who:"渊武" },
   // —— v316：达妮娅2/莫宁5/散华4 明确倍率 ——
   { id:"da_c2_r01", chr:"da", chain:2, skill:"任意", onlySkills:["r01","r02"], dur:999, zone:"mult", value:0.40, name:"达妮娅2链·放逐·幻灭之形倍率+40%", who:"达妮娅" },
@@ -898,9 +898,9 @@ window.DATA_BUFFS = [
   //   （audit ④ 报的就是这一组）。按「倍率类统一走 mult」（与吟霖 C5、相里要 C5 同口径）保留 mult 那条，删本条。
   // —— v318：吟霖/卡提希娅3链已在旧条目，避免双算 ——
   // —— v321：条件链（勾选本行「满足」才生效） ——
-  { id:"sh_c3_dmg", chr:"散华", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.35, name:"散华3链·目标<70%生命伤害+35%(勾选满足)", who:"散华" },
-  { id:"chx_c3_dmg", chr:"炽霞", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.40, name:"炽霞3链·目标<50%生命伤害+40%(勾选满足)", who:"炽霞" },
-  { id:"chx_c5_atk", chr:"炽霞", chain:5, skill:"任意", dur:999, needFlag:true, zone:"atk", value:0.30, name:"炽霞5链·加麻加辣满层攻击+30%(勾选满足)", who:"炽霞" },
+  { id:"sh_c3_dmg", chr:"散华", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.35, name:"散华3链·目标<70%生命伤害+35%(条件)", cond:{"目标生命":{op:"<",v:70}}, condText:"目标生命低于 70%", who:"散华" },
+  { id:"chx_c3_dmg", chr:"炽霞", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.40, name:"炽霞3链·目标<50%生命伤害+40%(条件)", cond:{"目标生命":{op:"<",v:50}}, condText:"目标生命低于 50%", who:"炽霞" },
+  { id:"chx_c5_atk", chr:"炽霞", chain:5, skill:"任意", dur:999, needFlag:true, zone:"atk", value:0.30, name:"炽霞5链·加麻加辣满层攻击+30%(条件)", cond:{"加麻加辣":{op:">=",v:30}}, condText:"【加麻加辣】叠加至满 30 层", who:"炽霞" },
   // —— v322：属性过滤、夏空/凌阳 ——
   // ★ v375 B5：夏空 C1「施放普攻时，夏空的攻击提升 35%，持续 10 秒」——原文是「施放**普攻**」而不是「普攻第 1 段」，
   //   原来写成 skill:"a1"（只有第一段能触发）→ 改成按技能类型触发（引擎 SKILL_TRIG_TYPES 认「普攻」，

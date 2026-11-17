@@ -5,11 +5,11 @@
  "canonKey": "吟霖",
  "elem": "导电",
  "role": "副C/辅助",
- "generatedAt": "2026-11-17T13:30:12.857Z",
+ "generatedAt": "2026-11-17T14:34:09.719Z",
  "engine": {
-  "git": "38dd12e",
+  "git": "270c08b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "b011e02ccc8e2d202c62e68a2365f019f22864512ddd284b7afe633c1c84ecd8",
+  "htmlSha": "b6c643149517983a3ba61148ae38dfad77acf4d49336ecd8be4409eabe72d84f",
   "testBaseline": {
    "plan_jin": 1096112,
    "plan_zanfei": 2393655
@@ -563,6 +563,10 @@
     }
    ],
    "expectZero": false,
+   "cond": {
+    "缚罪标记": 1
+   },
+   "condWhy": "5 链「破天雷灭击命中带有缚罪标记/惩罚印记的目标时，伤害提升100%」→ 卡上填「缚罪标记=1」把门打开",
    "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c5=86602.262（共 2 档）"

@@ -95,6 +95,9 @@ const warn = (group, msg) => Wn.push(`[W/${group}] ${msg}`);
 const isNum = v => typeof v === "number" && Number.isFinite(v);
 
 // ---------------------------------------------------------------- S1 结构
+// ★ v392 条件列：术语表与比较符（BUFFS 条目的 cond 只能引用这里的术语）
+const TERMS = W.DATA_COND_TERMS || {};
+const COND_OPS = [">=", "<=", "==", ">", "<"];
 const zoneSeen = {};
 for (const b of BUFFS) {
   const where = b.id || "(无 id)";
@@ -116,6 +119,24 @@ for (const b of BUFFS) {
       if (!TYPES.includes(t)) warn("S1", `${where} ${tk}="${t}" 不在类型枚举里（可能是新词，需登记）`);
     }
   }
+  // ★ v392 条件列：cond 的术语/比较符/阈值，以及人话文案 condText
+  if (b.cond !== undefined) {
+    if (!b.cond || typeof b.cond !== "object" || Array.isArray(b.cond)) {
+      hard("S1", `${where} cond 必须是对象（如 {"彤华":{op:">=",v:60}}）`);
+    } else {
+      const ck = Object.keys(b.cond);
+      if (!ck.length) hard("S1", `${where} cond 是空对象（要么删掉该字段，要么写一条判定）`);
+      for (const k of ck) {
+        const spec = b.cond[k] || {};
+        if (!TERMS[k]) hard("S1", `${where} cond 的术语「${k}」不在 DATA_COND_TERMS（写错就永远判不出来）`);
+        if (spec.op !== undefined && !COND_OPS.includes(spec.op)) hard("S1", `${where} cond["${k}"].op="${spec.op}" 不是 >= > <= < == 之一`);
+        if (!isNum(Number(spec.v))) hard("S1", `${where} cond["${k}"].v 不是数字（阈值必填）`);
+        for (const extra of Object.keys(spec)) if (!["op", "v", "note"].includes(extra)) warn("S1", `${where} cond["${k}"] 有未知键 "${extra}"（引擎不读）`);
+      }
+      if (!b.condText) warn("S1", `${where} 有 cond 但缺 condText（人话文案，界面/报告要用）`);
+    }
+  }
+  if (b.condText && !b.cond) warn("S1", `${where} 写了 condText 但没有 cond（判定不会发生）`);
 }
 // id 唯一
 const dupId = {};

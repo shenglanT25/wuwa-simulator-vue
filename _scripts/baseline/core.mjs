@@ -110,15 +110,19 @@ export async function openEngine() {
     })(${L(key)}, ${L(elem)}, ${L(types)})`));
   }
 
-  /** 单技能：返回该 skill 自己的命中行 */
-  function runSkill(key, sid, chain) {
+  /** 单技能：返回该 skill 自己的命中行
+   *  ★ v392：`extra` = 轴行附加字段（目前只用于「条件列」：{cond:{彤华:60}} / {flag:true}）——
+   *    带条件门的技能卡必须把条件填上，否则卡上的门是关着的（吟霖 C5 就是这种情况）。 */
+  function runSkill(key, sid, chain, extra) {
     setChain(key, chain);
-    const hits = JSON.parse(run(`(function(key, sid){
-      var r = runSimulation([{t:1, chr:key, skill:sid, mult:null, times:1, res:0, note:""}]);
+    const hits = JSON.parse(run(`(function(key, sid, extra){
+      var row = {t:1, chr:key, skill:sid, mult:null, times:1, res:0, note:""};
+      if (extra && typeof extra === "object") { for (var k in extra) row[k] = extra[k]; }
+      var r = runSimulation([row]);
       return JSON.stringify(r.hits.map(function(h){
         return {sid:h.sid, idx:h.idx, dmg:h.dmg, mult:h.mult, type:h.type, auto:!!h.auto, buffIds:h.buffIds};
       }));
-    })(${L(key)}, ${L(sid)})`));
+    })(${L(key)}, ${L(sid)}, ${L(extra || null)})`));
     return summarize(hits.filter((h) => h.sid === sid));
   }
 

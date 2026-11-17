@@ -1754,6 +1754,7 @@
             角色下方的徽章可切换共鸣模态 ｜「前置/满足」只对已接资源逻辑的技能生效，未接会红字提示
           </div>
           <div id="resAutoBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
+          <div id="condBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div class="axis-scroll">
             <table class="axis-table" id="axisTable">
               <thead>
@@ -1770,6 +1771,7 @@
                   <th style="width:52px" title="伤害次数：实际伤害 = 单次伤害 × 次数（今汐韶光这类「倍率×次数」用）">次数</th>
                   <th style="width:54px" title="前置资源量：释放该技能前，手动填入能量/层数（留空=0）；释放时按技能文本消耗/清零">前置</th>
                   <th style="width:44px" title="前置满足：勾选后视为该技能所需的能量/同奏响应/延奏等前置条件已满足（用于无法建模的获取量）">满足</th>
+                  <th style="width:76px" title="条件（v392）：把「真条件门」（杀戮武装期间 / 彤华≥60 / 自身生命&lt;60% / 目标&lt;70% …）按数值判定。写法「彤华=60」，多个用空格隔开；顶部条件条填的值对全轴生效、行内优先。不填 = 回落「满足」勾选（旧口径）">条件</th>
                   <th style="min-width:190px">简称 / 完整描述</th>
                   <th style="min-width:150px">备注</th>
                   <th style="width:32px"></th>
@@ -2339,10 +2341,16 @@
     }
     // ★ v386 B10（白芷）：治疗量累计器（D1 口径 —— 治疗不进伤害/不进 KPI，只做事件与数值累计）
     //   数据侧写法：技能上 `heal:{flat, lifePct}` = 原文「治疗量 X + 生命上限 Y%」的两段；
-    //   引擎侧：在 Engine.Damage.hit 里用**与 scale:"life" 完全相同**的生命面板算一次并累加，
-    //   由 runSimulation 每次开跑清零、结果里以 `healTotal:{角色名: 累计量}` 返回。
+    //   `heal.ticks`（v392）= 原文「每 N 秒一跳 × 持续 M 秒」的跳数（白芷 延1 = 10 跳），缺字段 = 1 跳；
+    //   引擎侧：在 Engine.Damage.hit 里用**与 scale:"life" 完全相同**的生命面板算每跳并乘跳数，
+    //   由 runSimulation 每次开跑清零、结果里以 `healTotal:{角色名: 累计量}` / `healJumps:{角色名: 跳数}` 返回。
     const HEAL_ACC = new Map();
-    function healAccAdd(chrName, v) { if (!(v > 0)) return; HEAL_ACC.set(chrName, (HEAL_ACC.get(chrName) || 0) + v); }
+    const HEAL_JUMPS = new Map();
+    function healAccAdd(chrName, v, jumps) {
+      if (!(v > 0)) return;
+      HEAL_ACC.set(chrName, (HEAL_ACC.get(chrName) || 0) + v);
+      HEAL_JUMPS.set(chrName, (HEAL_JUMPS.get(chrName) || 0) + (Number(jumps) || 1));
+    }
 
     // 基础攻击 = 角色90级白值 + 当前武器90级白值（换武器实时变化）
     function whiteAtkOf(chr) {
@@ -3154,6 +3162,103 @@
       return false;
     }
 
+    // ============================================================
+    // Engine.Cond —— 轴行「条件」列的统一判定（v392 · B12-C1）
+    // ------------------------------------------------------------
+    // 为什么要有它（56 号 §6-Q3 / 62 号）：
+    //   一批「真条件门」（杀戮武装期间 / 彤华≥60 / 自身生命<60% / 目标<70% …）此前只能
+    //   靠 `needFlag` 打勾 —— 勾上就等于「条件恒成立」，用户没法按数值判定。
+    //
+    // 数据口径（`data\增益-BUFFS.js` 的条目）：
+    //   cond:{ "彤华":{op:">=",v:60} }     判定规则；术语表见 `data\机制-状态.js` 的 DATA_COND_TERMS
+    //   condText:"【彤华】积攒 60 点以上"   原文措辞（界面 / 报告 / 诊断都用它）
+    // 轴行口径：`axisState[i].cond = { "彤华": 60 }`（稀疏，只存填过的术语）；
+    //   顶部条件条（COND_GLOBAL）先垫底、行内覆盖，`currentAxis()` 合并成 `ev.cond`。
+    //
+    // 三态判定（向后兼容的关键）：
+    //   ① 填了数值   → 按数值判定（满足即生效 / 不满足即不生效，「满足」勾选此时不参与）
+    //   ② 没填       → 回落旧口径：`needFlag` 勾了才生效（旧存档 / 内置方案一字不改照样能用）
+    //   ③ 条目没有 cond → 与加这个机制之前完全一致
+    // ★ 判定只看数值，不认识任何角色名 —— 新增条件只在数据里写 cond，不要在引擎加分支。
+    // ============================================================
+    window.Engine = window.Engine || {};
+    Engine.Cond = (function () {
+      var OPS = [">=", "<=", "==", ">", "<"];
+      function terms() { return (typeof window !== "undefined" && window.DATA_COND_TERMS) || {}; }
+      // 术语归一：全名 / 简称 → 全名；未知返回 null
+      function lookup(key) {
+        var T = terms(), k0 = String(key == null ? "" : key).trim();
+        if (!k0) return null;
+        if (T[k0]) return k0;
+        for (var k in T) if (k.charAt(0) !== "_" && (T[k].short || "") === k0) return k;
+        return null;
+      }
+      function keys() { var T = terms(), o = []; for (var k in T) if (k.charAt(0) !== "_") o.push(k); return o; }
+      function num(v) {
+        if (v === null || v === undefined || v === "") return null;
+        var n = Number(v);
+        return isFinite(n) ? n : null;
+      }
+      // 文本 → {values, bad}：支持 "彤华=60" / "彤华>=60" / "生命 45" / 只写 "60"（该行只引用一个术语时）
+      function parse(text, fallbackKey) {
+        var out = {}, bad = [];
+        String(text == null ? "" : text).split(/[;；,，、\s]+/).forEach(function (tok) {
+          if (!tok) return;
+          var m = tok.match(/^([^=<>:=：]+?)\s*(>=|<=|==|>|<|=|：|:)\s*(-?\d+(?:\.\d+)?)$/);
+          if (m) {
+            var k = lookup(m[1]);
+            if (k) out[k] = Number(m[3]); else bad.push(m[1]);
+            return;
+          }
+          var n = tok.match(/^-?\d+(?:\.\d+)?$/);
+          if (n && fallbackKey) { out[fallbackKey] = Number(n[0]); return; }
+          bad.push(tok);
+        });
+        return { values: out, bad: bad };
+      }
+      // 单个条件项比较
+      function one(spec, have) {
+        var s = spec || {}, op = OPS.indexOf(s.op) >= 0 ? s.op : ">=";
+        var want = num(s.v);
+        if (want === null) return true;             // 阈值没写 = 只要有值就算满足（容错）
+        if (op === ">=") return have >= want;
+        if (op === ">") return have > want;
+        if (op === "<=") return have <= want;
+        if (op === "<") return have < want;
+        return have === want;
+      }
+      // 条目判定：true = 满足（生效）｜false = 不满足（不生效）｜null = 未填（交回 needFlag）
+      function gate(b, values) {
+        if (!b || !b.cond) return null;
+        var vals = values || {}, decided = false, ok = true;
+        for (var k in b.cond) {
+          var have = num(vals[k]);
+          if (have === null) continue;               // 这个术语没填 → 这一项不下结论
+          decided = true;
+          if (!one(b.cond[k], have)) ok = false;
+        }
+        return decided ? ok : null;
+      }
+      // 人话：把判定过程写成 "彤华 = 60 >= 60"，诊断面板 / 账本用
+      function why(b, values) {
+        if (!b || !b.cond) return "";
+        var vals = values || {}, out = [];
+        for (var k in b.cond) {
+          var spec = b.cond[k] || {}, have = num(vals[k]);
+          out.push(k + (have === null ? "（未填）" : " = " + have) + " " + (OPS.indexOf(spec.op) >= 0 ? spec.op : ">=") + " " + spec.v);
+        }
+        return out.join(" 且 ");
+      }
+      // 该条目是否「治疗触发」（v392 治疗跳数用：治疗触发的条目窗口要覆盖到最后一跳）
+      function trigByHeal(b) {
+        if (!b) return false;
+        if (Array.isArray(b.onAny) && b.onAny.some(function (x) { return String(x).indexOf("heal") === 0; })) return true;
+        var tt = (b.triggerTypes && b.triggerTypes.length) ? b.triggerTypes : (b.skill === "治疗" ? ["治疗"] : null);
+        return !!(tt && tt.indexOf("治疗") >= 0);
+      }
+      return { terms: terms, keys: keys, lookup: lookup, parse: parse, gate: gate, why: why, trigByHeal: trigByHeal, OPS: OPS };
+    })();
+
     // ===== Engine.Buff：buff 生效判定（P1c）=====
     // 五步短路：链数 → 套装 → 归属 → 触发条件；返回 {on, why}，why 给人看
     window.Engine = window.Engine || {};
@@ -3173,6 +3278,7 @@
          1. 链数：b.chain > 当前角色 ECHO_CONFIG[chr].chain → 不生效
          2. 套装：b.fromSet 与当前角色套装不一致 → 不生效
          3. 归属：b.chr 不是本角色/队伍/通配 → 不生效
+         3.5 条件列（v392）：b.cond 的术语在本行填了数值且不满足 → 不生效（没填则交回 needFlag）
          4. 技能触发：b.skill / b.skills 必须匹配 ev.skill 或技能类型
          5. 条件：目标状态、已挂效应、forChr 等
        ★ 加新 buff 时优先只填数据字段；只有「条件」无法用数据表达时才改这里。
@@ -3194,6 +3300,12 @@
       }
       const ev = ctx.ev;
       if (!chrSame(b.chr, ev.chr)) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
+      // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定；
+      //   没填 → 回落 needFlag（调用方 TL.triggerBuffs 负责，这里只挡「明确不满足」）。
+      if (b.cond) {
+        const _cg = Engine.Cond.gate(b, ev && ev.cond);
+        if (_cg === false) return { on: false, why: '条件不满足（' + Engine.Cond.why(b, ev && ev.cond) + '）' };
+      }
       // ★ v366：onAny = 「任一满足」的触发条件（偏移 / 指定效应 / 治疗），先用精确的「本技能附加了什么」判定
       if (b.onAny && b.onAny.length) {
         const _sd0 = skillDef(ev.chr, ev.skill);
@@ -4395,13 +4507,18 @@
       //   影响 5 条生命缩放 + 17 条防御缩放技能（守岸人/白芷/穗穗/桃祈/渊武）
       const _scaledBase = (_scale === "life" || _scale === "def");
       // ★ v386 B10：治疗量累计（白芷）—— 与上面 `baseVal` 的生命面板同一条算式（含突破12%/声骸/增益 hpPct）
+      //   ★ v392 治疗跳数：`heal.ticks` = 原文「每 N 秒一跳 × 持续 M 秒」的跳数（白芷 延1 = 30÷3 = 10 跳）；
+      //     缺字段 = 1 跳（瞬时治疗，行为与以前逐位一致）。治疗量本身仍不进伤害（25 号 §8-D1），
+      //     但「治疗了才生效」的 buff 需要治疗**持续发生** → 跳数同时决定 TL.triggerBuffs 里的窗口覆盖。
       if (sd.heal && typeof sd.heal === "object") {
         const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
         // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
         let _healMul = 1;
         const _hChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
         for (const _hc of (sd.healChain || [])) if (_hChain >= (Number(_hc.chain) || 0)) _healMul *= (Number(_hc.mul) || 1);
-        healAccAdd(chrCN(chr), ((sd.heal.flat || 0) + (sd.heal.lifePct || 0) * _lifeH) * _healMul);
+        const _hTicks = Math.max(1, Math.min(60, Number(sd.heal.ticks) || 1));
+        const _perTick = ((sd.heal.flat || 0) + (sd.heal.lifePct || 0) * _lifeH) * _healMul;
+        healAccAdd(chrCN(chr), _perTick * _hTicks, _hTicks);
       }
       const atk = _scaledBase ? baseVal : (baseVal * (1 + atkPct) + ec.fixAtk + fixAtkBuff);
       // 倍率区（multOverride 为输出轴中自定义的倍率，优先使用）
@@ -4658,7 +4775,7 @@
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
         var inAxis = (b.chr === "*") || axisChrs.has(b.chr) || axisCNs.has(chrCN(b.chr));
-        if (b.needFlag) continue;   // 条件链：不预加载，等本行勾选「满足」后触发
+        if (b.needFlag || b.cond) continue;   // 条件链：不预加载，等轴行判定（数值条件 / 勾选「满足」）
         if (b.dur >= 999 && !b.once && inAxis && !b.skills) {
           // v369：链数/套装判定按 buff 归属角色的配置读 —— 走 canonKey（数据里 10 个角色写的是拼音键）
           if (b.chain) { var c1 = echoCfg(b.chr); if ((c1.chain || 0) < b.chain) continue; }
@@ -4678,10 +4795,25 @@
       //   换算必须在**本轮全部 zone:"er" 条目都进 buffMap 之后**做 —— 固有【自我引力】+10% ER 与星域双暴
       //   由同一个技能触发，第一遍循环里谁先谁后取决于数据数组顺序，所以先记 id、循环结束统一算。
       var _erConvIds = [];
+      // ★ v392：持续治疗跳数（白芷 延1「每 3 秒 1 跳 × 30 秒」= 10 跳）——
+      //   「治疗时」触发的条目（如隐世回光/星构寻辉）该在**整段治疗期间**都成立，
+      //   只算 1 跳会让长窗口的「每次治疗」类效果少覆盖 9 跳的时间。口径：窗口起点 = 首跳、
+      //   终点 = 末跳 + 条目自身时长（逐跳刷新等效覆盖，不重复叠条数）。
+      var _evSd = (typeof skillDef === "function") ? (skillDef(ev.chr, ev.skill) || null) : null;
+      var _hSpan = null;
+      if (_evSd && _evSd.heal && typeof _evSd.heal === "object") {
+        var _hTk = Math.max(1, Math.min(60, Number(_evSd.heal.ticks) || 1));
+        if (_hTk > 1) {
+          var _hPer = Math.max(0.1, Number(_evSd.heal.per) || 3);
+          _hSpan = { first: _hPer, last: _hPer * _hTk, ticks: _hTk };
+        }
+      }
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // v356 三态：强制不触发
-        if (b.needFlag && !ev.flag) continue;   // 条件链：本行勾选「满足」才触发
+        // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
+        //   没填 → 回落旧口径（勾「满足」才触发）。
+        if (b.needFlag && !ev.flag && Engine.Cond.gate(b, ev.cond) !== true) continue;
         var act = Engine.Buff.isActive(b, {
           ev: ev, axisChrs: ctx.axisChrs, targetState: ctx.targetState,
           appliedEffects: ctx.appliedEffects, cfg: ctx.cfg
@@ -4692,6 +4824,12 @@
           if (!_nx) continue;
           b = Object.assign({}, b, { forChr: _nx });
         }
+        // 治疗跳数 → 治疗触发的条目把窗口拉到最后一跳（其余条目一位不变）
+        var _winS = ev.t, _winE = ev.t + b.dur;
+        if (_hSpan && !b.once && Engine.Cond.trigByHeal(b)) {
+          _winS = ev.t + _hSpan.first;
+          _winE = ev.t + _hSpan.last + b.dur;
+        }
         if (b.once) {
           if (buffMap.has(b.id)) continue;
           buffMap.set(b.id, Object.assign({}, b, { start: ev.t, end: ev.t }));
@@ -4699,10 +4837,10 @@
         }
         var existed = buffMap.get(b.id);
         if (existed) {
-          if (ev.t <= existed.end) { existed.end = ev.t + b.dur; }
-          else { existed.start = ev.t; existed.end = ev.t + b.dur; }
+          if (ev.t <= existed.end) { existed.end = Math.max(existed.end, _winE); }
+          else { existed.start = _winS; existed.end = _winE; }
         } else {
-          buffMap.set(b.id, Object.assign({}, b, { start: ev.t, end: ev.t + b.dur }));
+          buffMap.set(b.id, Object.assign({}, b, { start: _winS, end: _winE }));
         }
         if (b.erConv) _erConvIds.push(b.id);
         n++;
@@ -5150,6 +5288,7 @@
       const buffMap = new Map(); // id -> {…b, start, end}
       // ★ v386 B10（白芷）：治疗量累计清零 —— 口径见 HEAL_ACC 定义处（D1：不进伤害，只做事件累计）
       HEAL_ACC.clear();
+      HEAL_JUMPS.clear();          // v392：治疗跳数（与 HEAL_ACC 同源，一起清零）
       // 武器谐振 buff（按当前配装动态生成），与常驻 BUFFS 合并
       // ★ v366：带 `pair`（双条件窗口）的武器条目**不进** _allBuffs —— 它们不是「某技能触发 → 生效 dur 秒」，
       //   而是「两个标记各自还剩多久」的状态窗口，由下面的 _wpPairList 在每次事件按时间判活。
@@ -7185,6 +7324,8 @@
         //   生命面板与 `scale:"life"` 完全同一条算式（含突破12%/声骸/增益 hpPct）。
         //   口径遵守 25 号 §8-D1：治疗**不进伤害、不进 KPI**，只提供事件/数值累计给测试与界面。
         healTotal: Object.fromEntries(HEAL_ACC),
+        // v392：治疗跳数累计（白芷 延1 = 10 跳；缺 ticks 的瞬时治疗 = 1 跳）
+        healJumps: Object.fromEntries(HEAL_JUMPS),
         // v382：星域三段递进状态（测试/诊断/UI 用；守岸人不在队时 null）
         starField: shouXY ? { stage: shouXY.stage, peak: shouXY.peak, start: shouXY.start, until: shouXY.until,
           chain: shouXY.chain, dur: shouXY.dur, opens: shouXY.opens, vars: shouXY.vars, endedBy: shouXY.endedBy } : null,
@@ -7527,15 +7668,34 @@
     }
 
     let axisState = [];
+    // ★ v392 条件列：顶部「条件」条（全轴共用）—— 术语 → 数值；空 = 未填（回落「满足」勾选）。
+    //   轴行 cond 覆盖这里的值（currentAxis() 合并），判定在 Engine.Cond。
+    let COND_GLOBAL = {};
     /* ============================================================
        currentAxis() —— UI 轴 → 引擎轴的唯一桥
        ------------------------------------------------------------
        axisState 里每行至少要带：
-         t, chr, skill, mult, times, res, pre, flag, note
+         t, chr, skill, mult, times, res, pre, flag, note, cond（v392）
        历史大坑：曾漏掉 times/res，导致 UI 改次数/资源不生效。
        ★ 以后给轴行加任何影响计算的字段，必须在这里映射；否则引擎收不到。
        ============================================================ */
     function currentAxis() {
+      // 条件列（v392）：顶部条件条打底 + 行内覆盖（稀疏，只有填过的术语才进对象）
+      const _mergeCond = (r) => {
+        const o = {};
+        const put = (src) => {
+          if (!src || typeof src !== "object") return;
+          for (const k in src) {
+            const v = src[k];
+            if (v === null || v === undefined || v === "") continue;
+            const n = Number(v);
+            if (isFinite(n)) o[k] = n;
+          }
+        };
+        put(COND_GLOBAL);
+        put(r && r.cond);
+        return o;
+      };
       // 注意：必须把 UI 上所有影响计算的字段都带过去（times/res）
       return axisState.map((r, _rowIdx) => {
         // v356：逐条 buff 三态。旧档只有 offBuffs[] → 迁移成 {id:"off"}
@@ -7563,6 +7723,7 @@
           buffStates: _bs,
           _rowIdx: _rowIdx,
           flag: !!r.flag,
+          cond: _mergeCond(r),
           note: r.note || ""
         };
       });
@@ -8365,6 +8526,14 @@
     <b>前置</b><span>${row.pre || 0} ${hint.what ? ("（" + diagEsc(hint.what) + "）") : ""}</span>
     <b>消耗</b><span>${row.spend == null ? "自动（留空）" : row.spend + "（手动）"}</span>
     <b>满足</b><span>${row.flag ? "✔ 已勾选" : "—"}</span>
+    <b>条件</b><span>${(() => {
+        // ★ v392：条件列 —— 本行填了什么、按数值判定成不成立
+        const _own = condTextOfRow(row) || "（未填）";
+        const _gl = (COND_GLOBAL && Object.keys(COND_GLOBAL).length)
+          ? Object.keys(COND_GLOBAL).map(k => k + "=" + COND_GLOBAL[k]).join(" ") : "（未填）";
+        const _st = condStateOfRow(row);
+        return diagEsc(_own + " ｜ 顶部条款：" + _gl + (_st ? " ｜ " + _st : ""));
+      })()}</span>
   </div></div>`);
       // 2. 手动列是否生效
       // ★ v387：【韶光】层数留痕（FEATURES.resAuto 打开时才有；关闭时本段不出现）
@@ -8894,15 +9063,124 @@
     window.resNameOfChr = resNameOfChr;
 
     /* ============================================================
+       条件列（v392 · B12-C1）—— 轴行「条件」= 把真条件门按数值判定
+       ------------------------------------------------------------
+       数据结构：
+         轴行 `axisState[i].cond = { "彤华": 60, "目标生命": 65 }`（稀疏，只存填过的术语）
+         顶部条件条 `COND_GLOBAL = { "自身生命": 45 }`（全轴共用；行内优先）
+         条目侧 `DATA_BUFFS[].cond = { "彤华": {op:">=", v:60} }` + `condText`（原文措辞）
+       判定：`Engine.Cond.gate()` —— 填了 → 数值判定；没填 → 回落「满足」勾选（向后兼容）。
+       界面文案一律用游戏术语（DATA_COND_TERMS 的 label/hint），不暴露英文字段名。
+       ============================================================ */
+    // 该角色（本行）用得到哪些条件术语：来自「会作用到他」的条目（含通配条目）
+    function condKeysOf(chr) {
+      const out = [];
+      const B = (window.DATA_BUFFS || []);
+      const cn = chrCN(chr);
+      for (let i = 0; i < B.length; i++) {
+        const b = B[i];
+        if (!b || !b.cond) continue;
+        if (!(b.chr === "*" || chrSame(b.chr, chr) || chrCN(b.chr) === cn)) continue;
+        for (const k in b.cond) if (out.indexOf(k) < 0) out.push(k);
+      }
+      return out;
+    }
+    // 该行「条件」的可写术语（含顶部条件条已填的 + 本行已填的，便于显示/解析裸数字）
+    function condKeysOfRow(r) {
+      const keys = condKeysOf(r && r.chr);
+      const add = (o) => { if (!o) return; for (const k in o) if (keys.indexOf(k) < 0) keys.push(k); };
+      add(COND_GLOBAL);
+      add(r && r.cond);
+      return keys;
+    }
+    function condTextOfRow(r) {
+      if (!r || !r.cond) return "";
+      const parts = [];
+      for (const k in r.cond) parts.push(k + "=" + r.cond[k]);
+      return parts.join(" ");
+    }
+    // 该行条件命中/未命中（给单元格下面的小字用）
+    function condStateOfRow(r) {
+      if (!COND_GLOBAL && !(r && r.cond)) return "";
+      const vals = {};
+      const put = (o) => { if (!o) return; for (const k in o) { const v = Number(o[k]); if (isFinite(v)) vals[k] = v; } };
+      put(COND_GLOBAL); put(r && r.cond);
+      const B = (window.DATA_BUFFS || []);
+      const cn = chrCN(r && r.chr);
+      const hit = [], miss = [], open = [];
+      for (let i = 0; i < B.length; i++) {
+        const b = B[i];
+        if (!b || !b.cond) continue;
+        if (!(b.chr === "*" || chrSame(b.chr, r.chr) || chrCN(b.chr) === cn)) continue;
+        const g = Engine.Cond.gate(b, vals);
+        const txt = Engine.Cond.why(b, vals);
+        if (g === true) hit.push(txt); else if (g === false) miss.push(txt); else open.push(txt);
+      }
+      const bits = [];
+      if (hit.length) bits.push("✔ " + hit[0]);
+      if (miss.length) bits.push("✘ " + miss[0]);
+      if (!hit.length && !miss.length && open.length) bits.push("未填→按「满足」");
+      return bits.join(" ｜ ");
+    }
+    function setRowCond(idx, text) {
+      const r = axisState[idx];
+      if (!r) return;
+      const keys = condKeysOfRow(r);
+      const parsed = Engine.Cond.parse(text, keys.length === 1 ? keys[0] : null);
+      r.cond = parsed.values;
+      if (parsed.bad && parsed.bad.length) {
+        const el = document.getElementById("saveHint");
+        if (el) el.textContent = "条件里这些写法没认出来：" + parsed.bad.join("、") + "（写法：彤华=60）";
+      }
+      renderAxisTable();
+      recalc();
+    }
+    function setCondGlobal(key, val) {
+      COND_GLOBAL = COND_GLOBAL || {};
+      const v = (val === null || val === undefined || val === "") ? "" : Number(val);
+      if (v === "" || !isFinite(v)) delete COND_GLOBAL[key];
+      else COND_GLOBAL[key] = v;
+      renderAxisTable();
+      recalc();
+    }
+    // 顶部条件条：只列「当前轴里角色真的会用到」的术语，避免一大片空输入框
+    function renderCondBar() {
+      const bar = document.getElementById("condBar");
+      if (!bar) return;
+      const keys = [];
+      (axisState || []).forEach(function (r) {
+        if (!r) return;
+        condKeysOfRow(r).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+      });
+      if (!keys.length) { bar.innerHTML = ""; return; }
+      const T = Engine.Cond.terms();
+      const parts = keys.map(function (k) {
+        const meta = T[k] || {};
+        const cur = (COND_GLOBAL && COND_GLOBAL[k] != null) ? COND_GLOBAL[k] : "";
+        return '<label style="margin-right:10px;white-space:nowrap;cursor:help" title="' + diagEsc(meta.hint || k) + '">'
+          + (cur !== "" ? '<b style="color:var(--gold)">' + diagEsc(k) + '</b>' : diagEsc(k))
+          + '<input type="number" step="1" value="' + cur + '" style="width:58px;margin-left:3px;font-size:11px;padding:1px 4px' + (cur !== "" ? ";border-color:var(--gold);color:var(--gold)" : "") + '"'
+          + ' placeholder="未填" onchange="setCondGlobal(\'' + k + '\', this.value)">'
+          + '<span style="opacity:.7">' + diagEsc(meta.unit || "") + '</span></label>';
+      });
+      bar.innerHTML = '<span style="color:var(--txt3)">条件（全轴共用，行内优先）：</span>' + parts.join("")
+        + '<span style="opacity:.75">　留空 = 该条不按数值判定，回落轴行「满足」勾选（旧口径）</span>';
+    }
+    window.setRowCond = setRowCond;
+    window.setCondGlobal = setCondGlobal;
+    window.condKeysOf = condKeysOf;
+
+    /* ============================================================
        renderAxisTable() —— 输出轴表格渲染
        ------------------------------------------------------------
        数据源：axisState（全局，行对象）
        每行读取：
-         r.t / r.chr / r.skill / r.mult / r.times / r.res / r.spend / r.pre / r.flag / r.note
+         r.t / r.chr / r.skill / r.mult / r.times / r.res / r.spend / r.pre / r.flag / r.cond / r.note
        展示分支：
          sd.resPerPoint → 显示资源列；否则显示 —
          _mapped        → 该技能已接手动前置；否则前置框变灰
          _h             → hitOfAxisRow(r) 的实际命中，用于焰光/偏谐/轨迹小标签
+         condKeysOfRow  → v392 条件列：该角色用得上的条件术语（没条件门的行显示 —）
        编辑入口：
          onchange 直接改 axisState[i]，随后 recalc()
          🔍 调 openRowDiag(i)
@@ -8921,6 +9199,8 @@
         if (r && r.skipUtility === undefined) r.skipUtility = false;
         if (r) normalizeBuffStates(r);            // v356：offBuffs → buffStates 三态
         if (r && r.flag === undefined) r.flag = false;
+        // ★ v392 条件列：旧档 / 旧方案没有 cond 字段 → 补空对象（不填 = 回落「满足」，行为不变）
+        if (r && (r.cond === undefined || r.cond === null || typeof r.cond !== "object")) r.cond = {};
       }
       // ★ v388：资源（韶光）总开关条 —— 与「资源」列的行内勾选同步，文案用游戏术语
       (function () {
@@ -8941,6 +9221,7 @@
         }).join("　");
       })();
       const body = document.getElementById("axisBody");
+      renderCondBar();   // v392：顶部条件条（全轴共用）随轴刷新
       body.innerHTML = axisState.map((r, idx) => {
         const opts = skillOptionsFor(r.chr, r.skill);
         const sd = skillDef(r.chr, r.skill);
@@ -9010,6 +9291,20 @@
            style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer"
            title="${_mapped ? ("勾选=把「" + (_mh.what || "前置") + "」视为满足；" + (_mh.note || "")) : "该技能未接入前置逻辑；勾选只会给 1 层同奏"}"
            onchange="axisState[${idx}].flag=this.checked;recalc()"></td>
+      <td>${(() => {
+            // ★ v392 条件列：本行填的数值条件（行内优先于顶部条件条）；只列该角色真的会用到的术语
+            const _keys = condKeysOfRow(r);
+            if (!_keys.length) return `<span style="font-size:10px;color:var(--txt3)" title="该角色没有需要按数值判定的条件门">—</span>`;
+            const _txt = condTextOfRow(r);
+            const _T = Engine.Cond.terms();
+            const _hint = _keys.map(function (k) { return k + "=" + ((_T[k] && _T[k].unit === "%") ? "60" : "4"); }).join(" ");
+            const _st = condStateOfRow(r);
+            return `<input type="text" value="${_txt}" placeholder="${_hint}"
+               style="width:120px;font-size:11px;padding:2px 4px;${_st.indexOf("✘") >= 0 ? "border-color:#e26d5c;color:#e26d5c" : (_st.indexOf("✔") >= 0 ? "border-color:var(--gold);color:var(--gold)" : "")}"
+               title="条件（可写多个，空格隔开）：${_keys.map(function (k) { return k + "（" + ((_T[k] || {}).hint || "") + "）"; }).join("；")}。不填 = 回落右边「满足」勾选"
+               onchange="setRowCond(${idx}, this.value)">
+             <div style="font-size:9px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">${diagEsc(_st)}</div>`;
+          })()}</td>
       <td title="${(sd.desc || '').replace(/"/g, '&quot;')}">
         <div style="font-size:12px;color:var(--txt2)">${sd.name || sd.sname || "—"}</div>
         <div style="font-size:7px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${(sd.desc || "—").slice(0, 40)}</div>
@@ -10704,6 +10999,7 @@
             v: SAVE_VER, ts: Date.now(),
             TEAM: { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 },
             axisState, ECHO_CONFIG, PLANS, CUR_PLAN,
+            COND: COND_GLOBAL,        // v392：顶部条件条（轴行 cond 覆盖它；缺字段 = 空 = 旧口径）
             CRIT_MODE, echoCur, calcStep, calcSid, FOLD,
             HG: { max: HARM_GAUGE.max, gain: HARM_GAUGE.gain, lockout: HARM_GAUGE.lockout },
             TARGET: TARGET_CFG
@@ -10786,6 +11082,11 @@
         } catch (e) { }
         if (d.TEAM) { TEAM.main = d.TEAM.main; TEAM.sub1 = d.TEAM.sub1 || null; TEAM.sub2 = d.TEAM.sub2 || null; }
         if (Array.isArray(d.axisState)) axisState = d.axisState.map(r => ({ ...r }));
+        // v392 条件列：顶部条件条（旧档没有该字段 → 空对象，行为与加这个机制之前一致）
+        COND_GLOBAL = {};
+        if (d.COND && typeof d.COND === "object") {
+          for (const _k in d.COND) { const _v = Number(d.COND[_k]); if (isFinite(_v)) COND_GLOBAL[_k] = _v; }
+        }
         if (d.ECHO_CONFIG && typeof d.ECHO_CONFIG === "object") {
           // 旧档（v205 及以前）的 c1a/... 在这里一次性搬成 slots
           for (const k in d.ECHO_CONFIG) ECHO_CONFIG[k] = migrateEchoCfg(d.ECHO_CONFIG[k]);
