@@ -245,6 +245,11 @@ const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
 const htmlLines = html.split("\n");
 const engineChars = [...new Set([...html.matchAll(/chrCN\([^)]*\)\s*===\s*"([^"]+)"/g)].map(m => m[1]))];
 const ENGINE_COUNT = (html.match(/chrCN\([^)]*\)\s*===\s*"/g) || []).length;
+// ★ v398 迁移批 2-1：第二类角色硬编码 —— 「额外命中」那一族用的是 `_cnE === "角色"`
+//   （`const _cnE = chrCN(ev.chr)` 的简写），原正则抓不到它，所以 27 号一直少算这一类。
+//   单独统计、单独成行，不改上面那两行的历史口径（v391 的 79→54 处是同一个正则算的）。
+const engineChars2 = [...new Set([...html.matchAll(/_cnE\s*===\s*"([^"]+)"/g)].map(m => m[1]))];
+const ENGINE_COUNT2 = (html.match(/_cnE\s*===\s*"/g) || []).length;
 const dynBuffSets = (html.match(/buffMap\.set\(/g) || []).length;
 const dynPush = (html.match(/nowActive\.push/g) || []).length;
 const hitOptsAssign = (html.match(/_hitOpts\.[A-Za-z]+\s*=/g) || []).length;
@@ -300,7 +305,7 @@ const rows = [];
 for (const chr of CHAR_NAMES) {
   const sk = SKILLS_DB[chr] || [];
   const b = byWho[chr] || { chain: 0, utility: 0, all: 0, needFlag: 0, dur999: 0, fixed: 0 };
-  const engBranch = engineChars.includes(chr);
+  const engBranch = engineChars.includes(chr) || engineChars2.includes(chr);
   const st = STATES_DATA[chr];
   const mods = MODS_DATA.filter(m => m.chr === chr).length;
   const chains = [1, 2, 3, 4, 5, 6].map(n => chainStatus(chr, n, engBranch));
@@ -348,6 +353,7 @@ push(`| utility 条目 | ${num("utility")} |`);
 push(`| needFlag 手动门 | ${num("needFlag")} |`);
 push(`| dur>=999 常驻 | ${num("dur999")} |`);
 push(`| 引擎内联角色分支的角色数 | ${engineChars.length}（共 ${ENGINE_COUNT} 处 chrCN(...)===） |`);
+push(`| 引擎内联角色分支·额外命中族 | ${engineChars2.length} 角色（共 ${ENGINE_COUNT2} 处 \`_cnE ===\`，v398 起单列：${engineChars2.join("、") || "无"}） |`);
 push(`| 引擎动态注入 buff | buffMap.set ${dynBuffSets} ｜ nowActive.push ${dynPush} ｜ _hitOpts 赋值 ${hitOptsAssign} |`);
 push(`| 状态机（引擎） | ${Object.values(STATES).filter(v => v.length).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（v397 删掉 9 个已声明化旧对象；另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
 push(`| 状态机（已声明 DATA_STATES） | ${rows.filter(r => r.declared).length} 角色已声明（其中 ${rows.filter(r => r.declStates).length} 个有资源/规则，其余为「声明为空=确认无状态机」）｜ DATA_MODS ${MODS_DATA.length} 条 |`);
@@ -375,6 +381,7 @@ for (const b of BUFFS.filter(x => x.zone === "utility")) push(`| ${b.who || b.ch
 
 push("", `## 3. 引擎硬编码盘点`, "");
 push(`角色名比较出现在这些角色上（共 ${ENGINE_COUNT} 处）：${engineChars.join("、")}`, "");
+push(`额外命中族 \`_cnE === "角色"\`（共 ${ENGINE_COUNT2} 处）：${engineChars2.join("、") || "无"}`, "");
 push(`状态对象（人工表，见脚本 STATES）：`, "");
 push(`| 角色 | 状态对象 |`, `|---|---|`);
 for (const [k, v] of Object.entries(STATES)) push(`| ${k} | ${v.join(" ／ ")} |`);

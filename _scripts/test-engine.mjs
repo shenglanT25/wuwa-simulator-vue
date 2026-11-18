@@ -4027,7 +4027,8 @@ export async function runAll() {
       delete FEATURES.legacyRoleBranches['清宵'];
       var dflt = cum();
       var dfltFlag = legacyOn('qing') === false && legacyOn('清宵') === false;   // 有声明 → 声明侧
-      var unmigFlag = legacyOn('丹瑾') === true && legacyOn('达妮娅') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v398 迁移批 2-1：这里的「未迁移角色」样例从 丹瑾 换成 达妮娅 / 尤诺（丹瑾本批已有 DATA_STATES）
+      var unmigFlag = legacyOn('达妮娅') === true && legacyOn('尤诺') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -10539,6 +10540,94 @@ export async function runAll() {
       + "｜基础上限 " + o.capNoExtra + " / 千咲在队 " + o.capQx + "（不写死 12，新来源可继续超）";
   } catch (e) { n332 = String(e.message); }
   add("C332", "风蚀上限·来源叠加到12层", c332, n332);
+
+  // ============================================================
+  //  C333（v398 迁移批 2-1）5 处 D2 已声明化：菲比 C6 / 折枝 C6 / 夏空 C6 / 珂莱塔 C3（append）
+  //                          ＋ 丹瑾 C4（DATA_MODS 的 crit）
+  //   守 5 件：
+  //    ① 5 条声明都在位（`DATA_STATES[角色]` 存在 → `legacyOn` 必须全 false = 旧内联已不是通路）；
+  //    ② 声明规格逐条对上（追加条 / 倍率 / 链数门 / 触发技能 / 账本 tag）；
+  //    ③ 行为：触发技能命中时真的多一段 chainHit（倍率与规格一致），链数不足时不多；
+  //    ④ 丹瑾 C4 走 DATA_MODS（不是 append）：4 链 + 彤华 60 > 4 链 0 > 0 链 60；
+  //    ⑤ **反向自证**：清空 `DATA_STATES.夏空.rules` → 追加段消失（证明是声明在驱动，不是别处又算了一次）。
+  //   逐位等价证据在 `_scripts\migrate-fingerprint.mjs`（删前存档 vs 删后，339 行 0 差异，见 69 号 §3）。
+  // ============================================================
+  let c333 = false, n333 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['菲比','折枝','夏空','珂莱塔','丹瑾'];
+      names.forEach(function(c){ ensureChar(c); });
+      var decl = {}, legacy = {}, specs = {};
+      names.forEach(function(cn){
+        decl[cn] = !!DATA_STATES[cn];
+        legacy[cn] = legacyOn(cn);
+        specs[cn] = ((DATA_STATES[cn] || {}).rules || []).filter(function(r){ return r.append; })
+          .map(function(r){ return [String(r.append.skill), r.append.mult == null ? null : Number(r.append.mult),
+            r.chainMin || 0, (r.when && (r.when.skill || (r.when.skills || []).join('|'))) || '',
+            String(r.append.tag || '')]; });
+      });
+      function one(cn, chain, skill){
+        var cfg = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {};
+        var bak = cfg.chain; cfg.chain = chain;
+        var r = runSimulation([{t:1, chr:cn, skill:skill, mult:null, times:1, res:0, note:''}]);
+        cfg.chain = bak;
+        return r.hits.filter(function(h){ return h.chainHit; })
+          .map(function(h){ return [String(h.sid), +Number(h.mult).toFixed(3), String((h.chainHit||{}).tag||'')]; });
+      }
+      var segs = {
+        fei6: one('菲比', 6, 'e01'),
+        zhe6: one('折枝', 6, 'e11'), zhe6b: one('折枝', 6, 'e21'), zhe0: one('折枝', 0, 'e11'),
+        xk6: one('夏空', 6, 'a4'), xk0: one('夏空', 0, 'a4'),
+        kl3: one('珂莱塔', 3, '延1'), kl0: one('珂莱塔', 0, '延1')
+      };
+      function dj(chain, res){
+        var cfg = ECHO_CONFIG['丹瑾'] = ECHO_CONFIG['丹瑾'] || {};
+        var bak = cfg.chain; cfg.chain = chain;
+        var r = runSimulation([{t:1, chr:'丹瑾', skill:'z11', mult:null, times:1, res:res, note:''}]);
+        cfg.chain = bak;
+        return +r.hits[0].dmg.toFixed(6);
+      }
+      var djv = { c4r60: dj(4, 60), c4r0: dj(4, 0), c0r60: dj(0, 60) };
+      var bakR = DATA_STATES['夏空'].rules;
+      DATA_STATES['夏空'].rules = [];
+      var xkNoRule = one('夏空', 6, 'a4');
+      DATA_STATES['夏空'].rules = bakR;
+      var mods = (window.DATA_MODS || []).filter(function(m){ return m.chr === '丹瑾'; })
+        .map(function(m){ return [m.chainMin || 0, (m.when && m.when.skills || []).join('|'),
+          (m.when && m.when.resLayers) || '', (m.add && m.add.crit) || 0]; });
+      return JSON.stringify({ decl: decl, legacy: legacy, specs: specs, segs: segs,
+        dj: djv, xkNoRule: xkNoRule, mods: mods });
+    })()`));
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const allDecl = ["菲比", "折枝", "夏空", "珂莱塔", "丹瑾"].every((c) => o.decl[c] === true && o.legacy[c] === false);
+    const specOk = eq(o.specs["菲比"], [["z21", null, 6, "e01", "菲比6·额外星辉"]])
+      && eq(o.specs["折枝"], [["e11", 357.864, 6, "e11|e21", "折枝6·白鹤(神来之笔120%)"]])
+      && eq(o.specs["夏空"], [["r01", 220, 6, "a4", "夏空6·音律独奏"]])
+      && eq(o.specs["珂莱塔"], [["延1", 1032.18, 3, "延1", "珂莱塔3·碎璃镜花"]])
+      && o.specs["丹瑾"].length === 0;                                      // 丹瑾走 MODS，没有 append
+    const segOk = o.segs.fei6.length === 1 && o.segs.fei6[0][0] === "z21"
+      && o.segs.zhe6.length === 1 && o.segs.zhe6[0][0] === "e11" && Math.abs(o.segs.zhe6[0][1] - 357.864) < 1e-9
+      && o.segs.zhe6b.length === 1 && o.segs.zhe0.length === 0
+      && o.segs.xk6.length === 1 && o.segs.xk6[0][0] === "r01" && Math.abs(o.segs.xk6[0][1] - 220) < 1e-9
+      && o.segs.xk0.length === 0
+      && o.segs.kl3.length === 1 && o.segs.kl3[0][0] === "延1" && Math.abs(o.segs.kl3[0][1] - 1032.18) < 1e-9
+      && o.segs.kl0.length === 0;
+    const djOk = o.mods.length === 1 && o.mods[0][0] === 4 && o.mods[0][1] === "z11|z12" && o.mods[0][2] === ">=60"
+      && Math.abs(o.mods[0][3] - 0.15) < 1e-12
+      && o.dj.c4r60 > o.dj.c4r0 && o.dj.c4r60 > o.dj.c0r60;
+    c333 = allDecl && specOk && segOk && djOk && o.xkNoRule.length === 0;
+    n333 = "5 条声明在位 + legacyOn 全 false " + allDecl
+      + " ｜规格 菲比 " + JSON.stringify(o.specs["菲比"]) + " / 折枝 " + JSON.stringify(o.specs["折枝"])
+      + " / 夏空 " + JSON.stringify(o.specs["夏空"]) + " / 珂莱塔 " + JSON.stringify(o.specs["珂莱塔"])
+      + " ｜行为 菲比 e01@6链 " + JSON.stringify(o.segs.fei6)
+      + "；折枝 e11/e21 " + JSON.stringify(o.segs.zhe6) + "/" + JSON.stringify(o.segs.zhe6b) + "（0 链 " + o.segs.zhe0.length + " 段）"
+      + "；夏空 a4 " + JSON.stringify(o.segs.xk6) + "（0 链 " + o.segs.xk0.length + " 段）"
+      + "；珂莱塔 延1 " + JSON.stringify(o.segs.kl3) + "（0 链 " + o.segs.kl0.length + " 段）"
+      + " ｜丹瑾 C4 走 MODS " + JSON.stringify(o.mods) + "：4链/60 " + o.dj.c4r60 + " > 4链/0 " + o.dj.c4r0
+      + " ＞ 0链/60 " + o.dj.c0r60
+      + " ｜反向自证：清空 DATA_STATES.夏空.rules → 追加段 " + o.xkNoRule.length + "（应 0）";
+  } catch (e) { n333 = String(e.message); }
+  add("C333", "迁移批2-1·5处D2声明化（append/条件乘区）", c333, n333);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
