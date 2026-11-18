@@ -755,6 +755,29 @@ function diffRows(a, b) {
   return diffs;
 }
 
+// ---------------------------------------------------------------- 有意差异登记
+//   不是白名单：差异行**照旧全部打印**，只是不判失败，并且必须同时满足三条硬门槛：
+//     ① 差异**只**出现在账本字段（buffIds / buffs），伤害/倍率/累计一位不差；
+//     ② 该角色在册、且差异行数不超过登记上限；
+//     ③ 理由必须写明是哪一批、哪个机制、看哪份报告。
+//   v403（机制欠账批）：穗穗新增【山河水境】= 为目标附加对应异常效应后「该效应层数上限 +3（15 秒）」，
+//     于是她自己的轴里生效 buff 列表多一条 `sui_effcap_dyn`（8 行/档 × 4 档 = 32 行），
+//     伤害与累计**逐位不变**（2502 行里 2470 行 0 差异）。见 机制交流\74-机制欠账批报告.md §5。
+const INTENT = {
+  "穗穗": {
+    why: "v403 新增山河水境上限+3（sui_effcap_dyn）——只多一条生效 buff，伤害逐位不变；见 74 号 §5",
+    maxRows: 8,
+  },
+};
+function intentOk(cn, diffs, a, b) {
+  const spec = INTENT[cn];
+  if (!spec) return false;
+  const rows = diffs.filter(d => d.bad);
+  if (!rows.length || rows.length > spec.maxRows) return false;
+  if (Math.abs(Number(a.cum) - Number(b.cum)) >= TOL) return false;
+  return rows.every(d => d.bad.every(s => /^(buffIds|buffs) /.test(s)));
+}
+
 // ---------------------------------------------------------------- 主流程
 const { run, errs } = await boot();
 if (errs.length) {
@@ -788,10 +811,12 @@ for (const cn of targets) {
     if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, lines: a.lines }); continue; }
     if (ONLY_LEGACY === "off") { per.push({ mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, lines: b.lines }); continue; }
     const diffs = diffRows(a, b);
+    // ★ v403：登记过的「有意差异」（只多/少一条生效 buff、伤害逐位不变）不判失败，但照旧逐行打印
+    const intent = diffs.length && intentOk(cn, diffs, a, b) ? INTENT[cn] : null;
     totalRows += Math.min(a.rows.length, b.rows.length);
-    totalDiff += diffs.length;
+    if (!intent) totalDiff += diffs.length;
     per.push({
-      mode, chain, rows: a.rows.length, diff: diffs.length, diffs,
+      mode, chain, rows: a.rows.length, diff: intent ? 0 : diffs.length, diffs, intent,
       fpOn: fnv1a(a.lines.join("\n")), fpOff: fnv1a(b.lines.join("\n")),
       cumOn: a.cum, cumOff: b.cum, rowsOn: a.rows, rowsOff: b.rows, lines: a.lines,
     });
@@ -819,10 +844,11 @@ if (AS_JSON) {
         continue;
       }
       console.log("  " + tag + "：hit " + p.rows + " 行 ｜ 差异 " + p.diff + " 行 ｜ 累计 "
-        + r12(p.cumOn) + " / " + r12(p.cumOff) + " ｜ 指纹 " + p.fpOn + (p.fpOn === p.fpOff ? " = " : " ≠ ") + p.fpOff);
+        + r12(p.cumOn) + " / " + r12(p.cumOff) + " ｜ 指纹 " + p.fpOn + (p.fpOn === p.fpOff ? " = " : " ≠ ") + p.fpOff
+        + (p.intent ? "（有意差异 " + p.diffs.length + " 行：" + p.intent.why + "）" : ""));
       for (const d of p.diffs) {
-        if (d.what) console.log("    ✗ " + d.what + "：" + d.on + " → " + d.off);
-        else console.log("    ✗ 第 " + d.row + " 行 t=" + d.t + " " + d.sid + "：" + d.bad.join("；"));
+        if (d.what) console.log("    " + (p.intent ? "·" : "✗") + " " + d.what + "：" + d.on + " → " + d.off);
+        else console.log("    " + (p.intent ? "·" : "✗") + " 第 " + d.row + " 行 t=" + d.t + " " + d.sid + "：" + d.bad.join("；"));
       }
       if (SHOW_ROWS) for (const l of p.lines) console.log("    " + l);
     }

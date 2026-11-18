@@ -3499,7 +3499,14 @@
         if (typeof v === "number") return v;
         if (typeof v === "boolean") return v;
         const out = _fn(String(v))(env);
-        return (typeof out === "number" || typeof out === "boolean") ? out : Number(out);
+        if (typeof out === "number" || typeof out === "boolean") return out;
+        if (typeof out === "string") {
+          // ★ v403：字符串结果（如 `{effName}` = 「光噪效应」）原样返回，不再强行 Number() 成 NaN；
+          //   纯数字串（"3"）仍旧转成数字，保证既有数值表达式逐位不变。
+          const n = Number(out);
+          return isNaN(n) ? out : n;
+        }
+        return Number(out);
       }
       function _tpl(str, env) {
         return String(str).replace(/\{([^}]+)\}/g, function (_, e) { return String(_num(e, env)); });
@@ -3578,6 +3585,10 @@
           };
           if (bf.elemType) o.elemType = bf.elemType;
           if (bf.type) o.type = bf.type;        // v374：zone:"skill"/"skilldeep" 的技能类型过滤（如 "声骸技能"）
+          // ★ v403：`effect` 透传（可写 `{effName}` 模板）—— zone:"effCap" / "effectdeep" / "effect" / "final"
+          //   都要按效应名过滤（例：千咲延1 的「使目标【异常效应】层数上限增加3层」= effect:"*"；
+          //   穗穗「山河水境」按本次附加的效应名逐条写 = effect:"{effName}"；雪锈的霜冻加深 = effect:"霜冻效应"）
+          if (bf.effect) o.effect = String(_tpl(bf.effect, env));
           if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
           if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
           if (bf.scope) o.scope = bf.scope;
@@ -3629,7 +3640,13 @@
           for (const rid in (def.res || {})) {
             const r = def.res[rid];
             if (r.chainMin && chain < r.chainMin) { res[rid] = r.flag ? false : 0; continue; }
-            res[rid] = r.flag ? !!r.init : (Number(r.init) || 0);
+            if (r.flag) { res[rid] = !!r.init; continue; }
+            // ★ v403：`res.<id>.init` 也允许写**表达式**（与 v378 的 `max` 同一口径；只读 chain/t 常量）
+            //   第一个用户：绯雪 3 链「角色编入队伍…2 秒后绯雪获得 1 层【雪锈】」→ `init:"chain >= 3 ? 1 : 0"`
+            //   兼容：数字照旧（既有声明全是数字或省略 → 行为不变）。
+            res[rid] = (typeof r.init === "string")
+              ? (Number(_num(r.init, _env({}, null, 0, { chain: chain }))) || 0)
+              : (Number(r.init) || 0);
           }
           map.set(cn, {
             cn: cn, key: c, chain: chain, def: def, res: res, last: {},
@@ -3697,31 +3714,38 @@
           _set(st, rid, r && r.flag ? false : 0, env);
         }
         if (rule.target && targetState) {
-          const name = rule.target.name;
-          // v374 B4：target.effect —— 走引擎的异常效应叠加口径（EFFECT_MECH 上限 / 千咲在队 +3 /
-          //   zone:"effCap" 的额外层数 / 满层引爆 / 首次挂上的 nextTick），等价于旧代码直接调 stackAdd()。
-          //   写法：target:{ name:"虚湮效应", add:"1", effect:true }。hooks.teff 由调用方传
-          //   { hasQX, cap }（= runSimulation 里的 teamHasQX / _effCap）。
-          if (rule.target.effect) {
-            const add = Number(_num(rule.target.add == null ? 1 : rule.target.add, env)) || 0;
-            const teff = (hooks && hooks.teff) || null;
-            if (typeof stackAdd === "function") {
-              stackAdd(targetState, name, add, t || 0,
-                teff ? !!teff.hasQX : false, teff ? teff.cap : null);
-            } else {
-              const cur = (targetState[name] && targetState[name].stacks) || 0;
-              targetState[name] = { stacks: cur + add, until: t + 15 };
-            }
-            // 与旧内联一致：记进 appliedEffects（buffs 的 onEffect 门槛要用）
-            if (hooks && hooks.applied && hooks.applied.add) hooks.applied.add(name);
-            return removed;
-          }
-          const cur = (targetState[name] && targetState[name].stacks) || 0;
-          const add = Number(_num(rule.target.add == null ? 0 : rule.target.add, env)) || 0;
-          const max = rule.target.max == null ? Infinity : (Number(_num(rule.target.max, env)) || 0);
-          targetState[name] = { stacks: Math.min(max, cur + add), until: t + (rule.target.dur || 30) };
+          _applyTargetStep(rule.target, st, t, targetState, hooks, env);
+          return removed;
+        }
+        // ★ v403：`rule.targets` = 多条目标状态改动（按数组顺序执行）——
+        //   第一个用户：绯雪「见心/居合命中且霜冻≥10层 → 消耗 10 层 + 施加【霜结】」是同一刻的两步，
+        //   拆成两条规则时第二条的 `if` 会读到已经被扣掉的层数 → 必须放在一条规则里按序执行。
+        if (Array.isArray(rule.targets) && targetState) {
+          for (const spec of rule.targets) _applyTargetStep(spec, st, t, targetState, hooks, env);
+          return removed;
         }
         return removed;
+      }
+      // 单条「目标状态」改动（effect:true 走引擎的 stackAdd 全参数通路；否则直接写层数）
+      function _applyTargetStep(spec, st, t, targetState, hooks, env) {
+        const name = spec.name;
+        const cur = (targetState[name] && targetState[name].stacks) || 0;
+        const add = Number(_num(spec.add == null ? 0 : spec.add, env)) || 0;
+        if (spec.effect) {
+          const teff = (hooks && hooks.teff) || null;
+          if (typeof stackAdd === "function") {
+            stackAdd(targetState, name, add, t || 0,
+              teff ? !!teff.hasQX : false, teff ? teff.cap : null);
+          } else {
+            targetState[name] = { stacks: cur + add, until: (t || 0) + 15 };
+          }
+          // 与旧内联一致：记进 appliedEffects（buffs 的 onEffect 门槛要用）
+          if (hooks && hooks.applied && hooks.applied.add) hooks.applied.add(name);
+          return;
+        }
+        const max = spec.max == null ? Infinity : (Number(_num(spec.max, env)) || 0);
+        const nv = Math.max(0, Math.min(max, cur + add));
+        targetState[name] = { stacks: nv, until: (t || 0) + (spec.dur || 30) };
       }
       // 事件命中前：先快照（命中内修正读「本次命中开始时」的资源，与旧内联分支一致），再施加 pre 规则
       //   hooks（可选）：{ duet } —— 同奏是跨角色系统，声明里的表达式可以只读引用 duet.stacks / duet.until
@@ -4138,7 +4162,106 @@
         }
         return out;
       }
+      // ★ v403（机制欠账批）：声明式「跨角色追加附加」—— 队伍里**别人**附加某效应时，我这边要跟着追加几层。
+      //   第一个用户：洛瑟菈【胶卷】（1109.json 共鸣回路）——
+      //     「队伍中除洛瑟菈以外的登场角色为目标附加【霜渐效应】时，洛瑟菈将消耗 1 层【胶卷】，
+      //       为周围的目标附加 2 次【霜渐效应】，每 0.5 秒可触发 1 次。」
+      //   写法：`{ on:"effects", anyChr:true, when:{effect:"霜渐效应"}, iec:0.5, take:{ juan:1 },
+      //            say:{effect:"霜渐效应", stacks:2} }`
+      //   返回 [(效应名, 层数), ...]；由 TL.applyEffects 直接 append 进它自己的附加表（会被同一条
+      //   上限/结算/替换通路处理 → 绯雪在队时这 2 次也会变成霜冻并各自结算）。
+      //   `iec`（间隔，秒）= 「每 N 秒可触发 1 次」；ICD 按声明者自己的时钟记（st.last）。
+      function effectsAny(map, ev2, appliedNames, t) {
+        const out = [];
+        const caster = chrCN(ev2.chr);
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "effects" || !rule.anyChr) continue;
+            if (rule.when && rule.when.effect) {
+              const want = Array.isArray(rule.when.effect) ? rule.when.effect : [rule.when.effect];
+              if (!want.some(function (x) { return appliedNames.indexOf(x) >= 0; })) continue;
+            }
+            // 「除自己以外」：原文点名「除洛瑟菈以外」→ 声明里写 `excludeSelf:true`（通用语义）
+            if (rule.excludeSelf && st.cn === caster) continue;
+            const env = _env(st.res, null, t, { chain: st.chain, effName: appliedNames[0] || "" });
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.iec) {
+              const _icd = Number(_num(rule.iec, env)) || 0;
+              const last = (st.last["ie" + i] == null) ? -1e9 : st.last["ie" + i];
+              if ((t - last) < _icd) continue;
+              st.last["ie" + i] = t;
+            }
+            if (rule.take) _steps(st, rule, env, t, null, null);
+            if (rule.say) {
+              // 「附加 N 次」要当成 N 次**各自独立**的附加事件（例：洛瑟菈【胶卷】「为周围的目标附加2次
+              //   【霜渐效应】」→ 绯雪在队时每次附加都各结算一次霜冻伤害），所以按 times 展开成多条。
+              const _nm = String(_tpl(rule.say.effect, env));
+              const _stk = Number(_num(rule.say.stacks == null ? 1 : rule.say.stacks, env)) || 0;
+              const _times = Math.max(1, Math.min(20, Number(_num(rule.say.times == null ? 1 : rule.say.times, env)) || 1));
+              for (let _k2 = 0; _k2 < _times; _k2++) out.push([_nm, _stk]);
+            }
+          }
+        }
+        return out;
+      }
+      // ★ v403：声明式「某效应被附加之后」—— 谁声明了 `on:"effectNotice"` 规则，就在
+      //   「任何角色把该效应附加到目标之后」跑一次（跨角色、不认角色名）。两类用途：
+      //     ① 资源账：gain / take / set / target（`_steps` 同一套原语）
+      //        例：绯雪固有【细雪】——「队伍中的角色附加【霜渐效应】或【虚湮效应】时，绯雪获得 1 层【雪锈】…
+      //            每名角色仅可通过上述方式使绯雪获得 1 层」→ `oncePerChr:true`
+      //     ② 追加伤害：`dmgMult:{ effect:"霜冻效应", f:"1.02 + (chain>=3 ? 4.88 : 0)" }`
+      //        —— 按**异常倍率**直接结算一段（共用 `3674 × f × 防御 × 抗性 × (1+提升) × (1−减伤)`）
+      //   返回 { dmg, details }（本轮追加的伤害合计，仅供 applyEffects 汇总）。
+      function effectNotice(map, ev2, names, stacks, targetState, nowActive, lv, t, hooks) {
+        let dmgSum = 0;
+        const details = [];
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "effectNotice") continue;
+            if (rule.when && rule.when.effect) {
+              const want = Array.isArray(rule.when.effect) ? rule.when.effect : [rule.when.effect];
+              if (!want.some(function (x) { return names.indexOf(x) >= 0; })) continue;
+            }
+            if (!rule.anyChr && st.cn !== chrCN(ev2.chr)) continue;      // 缺省 = 只有自己附加才算
+            if (rule.onlyCaster && st.cn !== chrCN(ev2.chr)) continue;
+            // 「每名角色仅可触发 1 次」：按**施放者**去重（存进 st.last，与 icd 同一套账）
+            if (rule.oncePerChr) {
+              const key = "oc" + i + ":" + chrCN(ev2.chr);
+              if (st.last[key]) continue;
+            }
+            const env = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks });
+            if (rule.chainMin && st.chain < rule.chainMin) continue;
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.oncePerChr) st.last["oc" + i + ":" + chrCN(ev2.chr)] = 1;
+            // ★ v403：buff 声明在这里也要写进生效 buff 表（否则「附加后给上限 +3」这类声明只算是摆设）
+            _writeBuffs(rule, env, hooks, t || 0, st);
+            _steps(st, rule, env, t || 0, targetState, hooks || null);
+            // 追加伤害（资源先结算，再读结算后的值算倍率 —— 与「同一刻先涨层再结算」一致）
+            if (rule.dmgMult) {
+              const env2 = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks });
+              const _eff = rule.dmgMult.effect || names[0];
+              const _f = Number(_num(rule.dmgMult.f, env2)) || 0;
+              const _bo = (typeof effBoostOf === "function" && nowActive) ? effBoostOf(nowActive, _eff) : 0;
+              const _fin = (typeof effFinalOf === "function" && nowActive) ? (1 + effFinalOf(nowActive, _eff)) : 1;
+              const _d = (typeof effectMultDamage === "function") ? effectMultDamage(_eff, _f, lv || 90, _bo, 0) * _fin : 0;
+              if (_d > 0) {
+                dmgSum += _d;
+                details.push({
+                  t: t || 0, name: _eff, stacks: 0, ticks: 1, dmg: _d, boost: _bo, finalMult: _fin,
+                  multPct: _f, applyDmg: true, noticeBy: st.cn,
+                });
+              }
+            }
+          }
+        }
+        return { dmg: dmgSum, details: details };
+      }
       // ★ v378 B6：声明式「附加即结算」—— 谁声明了 `effectConvert`（效应层数转资源），谁的 `on:"effectAdd"`
+
       //   规则就在「任何角色把该效应附加到目标之后」跑一次。伤害与清层仍在引擎里（那是效应系统的口径），
       //   这里只做资源账（赞妮：转化层数 → 【烈阳余烬】层数、【焰光】+5/层）。
       function convertOf(map, effName) {
@@ -4180,7 +4303,7 @@
       return {
         initTeam: initTeam, pre: pre, preAny: preAny, post: post, harm: harm, manual: manual, postAny: postAny,
         hitAdds: hitAdds, modSets: modSets, audit: audit,
-        effects: effects, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
+        effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
       };
     })();
@@ -4513,21 +4636,30 @@
       //   2026-11-08 与椰果工具箱 computeAll 逐段对撞时发现此处此前误乘 atkPct，
       //   影响 5 条生命缩放 + 17 条防御缩放技能（守岸人/白芷/穗穗/桃祈/渊武）
       const _scaledBase = (_scale === "life" || _scale === "def");
-      // ★ v386 B10：治疗量累计（白芷）—— 与上面 `baseVal` 的生命面板同一条算式（含突破12%/声骸/增益 hpPct）
-      //   ★ v392 治疗跳数：`heal.ticks` = 原文「每 N 秒一跳 × 持续 M 秒」的跳数（白芷 延1 = 30÷3 = 10 跳）；
-      //     缺字段 = 1 跳（瞬时治疗，行为与以前逐位一致）。治疗量本身仍不进伤害（25 号 §8-D1），
-      //     但「治疗了才生效」的 buff 需要治疗**持续发生** → 跳数同时决定 TL.triggerBuffs 里的窗口覆盖。
+      const atk = _scaledBase ? baseVal : (baseVal * (1 + atkPct) + ec.fixAtk + fixAtkBuff);
+      // ★ v386 B10 / v392 跳数 / v403 三档基准：治疗量累计（不进伤害，25 号 §8-D1）
+      //   数据写法（`heal` 对象，四档可并存，按原文给的基准取用）：
+      //     `flat`    固定值（原文「治疗量 1144」）
+      //     `lifePct` × 生命上限（原文「+5.76% 生命」，单一来源：角色面板+声骸+HP 增益）
+      //     `atkPct`  × **面板攻击**（v403 新增 —— 原文「每秒回复卜灵18%攻击的生命值」这类；此前一律算成 0）
+      //     `defPct`  × 面板防御（v403 新增 —— 莫宁【谐振场】原文的 skillInfo `unit` 是「防御」）
+      //   `ticks` = 原文「每 N 秒一跳 × 持续 M 秒」的跳数（白芷 延1 = 30÷3 = 10 跳）；缺字段 = 1 跳。
+      //   口径：攻击/防御都取**当前面板**（含增益 buff，与伤害计算同一条 `atk` / 防御式），
+      //     生命取与 `scale:"life"` 技能完全同一条算式 → 与「治疗不进伤害」不冲突，也不影响任何乘区。
       if (sd.heal && typeof sd.heal === "object") {
         const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
+        const _defH = (cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct);
         // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
         let _healMul = 1;
         const _hChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
         for (const _hc of (sd.healChain || [])) if (_hChain >= (Number(_hc.chain) || 0)) _healMul *= (Number(_hc.mul) || 1);
         const _hTicks = Math.max(1, Math.min(60, Number(sd.heal.ticks) || 1));
-        const _perTick = ((sd.heal.flat || 0) + (sd.heal.lifePct || 0) * _lifeH) * _healMul;
+        const _perTick = ((sd.heal.flat || 0)
+          + (sd.heal.lifePct || 0) * _lifeH
+          + (sd.heal.atkPct || 0) * atk
+          + (sd.heal.defPct || 0) * _defH) * _healMul;
         healAccAdd(chrCN(chr), _perTick * _hTicks, _hTicks);
       }
-      const atk = _scaledBase ? baseVal : (baseVal * (1 + atkPct) + ec.fixAtk + fixAtkBuff);
       // 倍率区（multOverride 为输出轴中自定义的倍率，优先使用）
       // 资源层数加成（如今汐【韶光】：每层使技能倍率 +resPerPoint%）
       const _resLv = (resLayers == null || !(resLayers > 0)) ? 0 : resLayers;
@@ -4950,9 +5082,13 @@
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
     //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
     // ★ v397 迁移批 1：第 8 参 `zf`（赞妮旧焰光状态对象）已删除 —— 现在只剩 mechMap（声明侧）。
-    TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap) {
+    TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap, teamHasFX, hooksExt) {
       var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
+      // ★ v403：绯雪在队 → 「附加霜渐」改写为「附加霜冻」（原文见 SHUANGFROST 注释块）
+      var _fxOn = !!(teamHasFX && shuangfrostOn());
+      var _sfNoted = {};   // 同一次 event 内同名效应只跑一次 effectNotice（一次附加 N 层 != N 次触发）
+
       // effectMode：技能自带效应只在指定【共鸣模态】下才附加（心的电磁效应只在电磁模态；原文见 1311.json 共鸣回路）
       var _effGate = !sd.effectMode || (typeof modeOfChr === "function" && modeOfChr(ev.chr) === sd.effectMode);
       if (_effGate) {
@@ -4988,6 +5124,10 @@
       }
       for (var k = 0; k < list.length; k++) {
         var eff = list[k][0], n = list[k][1];
+        // ★ v403：霜冻替换（原文「绯雪处于编队时…对目标附加【霜渐效应】时，改为附加【霜冻效应】」）
+        //   `appliedEffects` 两个名字都记（霜冻「可同时视为霜渐」→ 霜渐类套装/武器触发照旧成立）。
+        var _origEff = eff;
+        if (eff === "霜渐效应" && _fxOn) { appliedEffects.add(eff); eff = "霜冻效应"; }
         appliedEffects.add(eff);
         if (OFFSET_MECH[eff]) { targetState[eff] = { stacks: 1, until: (ev.t || 0) + (OFFSET_MECH[eff].offsetDur || 1e4), offset: true }; continue; }
         // ★ v375 B5：「满层后再附加 → 立即结算一次」窗口（通用，不认角色名）
@@ -5029,6 +5169,23 @@
           details.push({
             t: ev.t || 0, name: eff, stacks: _preSt, ticks: 1, dmg: _dS, boost: _boS,
             settle: true, settleBy: _settleWin.id
+          });
+        }
+        // ★ v403【霜冻效应】本体（绯雪【万世霜天】）：
+        //   「【霜冻效应】被附加在目标上时，会按照目标当前【霜冻效应】上限层数结算一次【霜冻效应】伤害」
+        //   → 每次附加**都**按 `effectMaxStacks("霜冻效应")` 结算 1 次（不是当前层数、不是逐层）；
+        //     层数本身照常按 cap 夹（不 clearsOnMax = 冰冻期间也能继续附加）。
+        //   倍率共用霜渐公式（见 EFFECT_F_MULT["霜冻效应"] 的 alias），口径仍是 3674 × f(上限层数) × …
+        if (eff === "霜冻效应" && shuangfrostOn()) {
+          var _sfCap = effectMaxStacks(eff, teamHasQX, effCap);
+          var _sfLv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+          var _sfBo = effBoostOf(nowActive, eff, ev.chr);
+          var _sfFin = 1 + effFinalOf(nowActive, eff);      // C6 3层雪锈「目标受到霜冻效应最终伤害提升25%」
+          var _sfD = effectHitDamage(eff, _sfCap, _sfLv, null, null, _sfBo, 0) * _sfFin;
+          dmgSum += _sfD;
+          details.push({
+            t: ev.t || 0, name: eff, stacks: _sfCap, ticks: 1, dmg: _sfD, boost: _sfBo,
+            finalMult: _sfFin, applyDmg: true, capSettle: true
           });
         }
         // ★ 赞妮·共鸣回路：赞妮在编队时，队友对目标附加【光噪效应】→ **立刻结算全部层数伤害**并转化为同层数【烈阳余烬】
@@ -5075,6 +5232,30 @@
             t: ev.t || 0, name: _bn, from: eff, stacks: (targetState[_bn] && targetState[_bn].stacks) || 0,
             ticks: 0, dmg: 0, burstGain: rr.burst, overflow: true
           });
+        }
+        // ★ v403：洛瑟菈【胶卷】—— 队伍中**除她以外**的登场角色为目标附加【霜渐效应】时，洛瑟菈消耗
+        //   1 层【胶卷】、为周围的目标**追加 2 次**【霜渐效应】（每 0.5 秒最多 1 次）。
+        //   走 `Mech.effectsAny`（声明式、跨角色，见 1109.json 共鸣回路）；追加项直接 push 进 list，
+        //   由**同一条通路**继续处理 —— 既吃层数上限，也会在绯雪在队时被改写成【霜冻效应】并按上限层数结算。
+        //   第 3 位 `true` = 这一条不再触发 effectsAny（防止胶卷自己触发自己）。
+        if (mechMap && window.Mech && Mech.effectsAny && !list[k][2]) {
+          if (_origEff === "霜渐效应" || eff === "霜渐效应" || eff === "霜冻效应") {
+            var _extraAp = Mech.effectsAny(mechMap, ev, ["霜渐效应"], ev.t || 0) || [];
+            for (var _ea = 0; _ea < _extraAp.length; _ea++) {
+              list.push([_extraAp[_ea][0], _extraAp[_ea][1], true]);
+            }
+          }
+        }
+        // ★ v403：声明式「某效应被附加之后」（跨角色）—— 绯雪【细雪】的【雪锈】获取
+        //   与「2 层雪锈：每次附加霜渐时额外附加一段 102%（3 链 +488%）异常倍率的霜冻伤害」。
+        //   **每次附加都跑一次**（一次附加 N 层仍只是 1 次「附加」）；雪锈本身靠 `oncePerChr` 每名角色只给 1 层。
+        if (mechMap && window.Mech && Mech.effectNotice) {
+          var _nt = Mech.effectNotice(mechMap, ev, [_origEff, eff], n, targetState, nowActive,
+            (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90, ev.t || 0, hooksExt || null);
+          if (_nt && _nt.dmg) {
+            dmgSum += _nt.dmg;
+            for (var _nd = 0; _nd < _nt.details.length; _nd++) details.push(_nt.details[_nd]);
+          }
         }
       }
       return { dmg: dmgSum, details: details, burst: burstTotal };
@@ -5357,7 +5538,11 @@
         pend: new Map()      // chrCN -> {id, effect, stacks, t}
       };
       if (seed && seed.targetState) { for (const _k in seed.targetState) targetState[_k] = seed.targetState[_k]; }
-      const teamHasQX = axisChrs.has("千咲") || axisChrs.has("qianxiao");   // 千咲 -> 效应上限+3
+      // ★ v403：千咲那 +3 改成「延奏窗口内攻击命中后才给」（数据声明），旧「在队即给」只剩反证开关
+      //   `FEATURES.qianxiaoInTeam = true` 才回到 v395~v402 的近似口径。
+      const teamHasQX = !!FEATURES.qianxiaoInTeam && (axisChrs.has("千咲") || axisChrs.has("qianxiao"));
+      // ★ v403：绯雪在队 → 所有「附加霜渐」改写为「附加霜冻」（原文见 SHUANGFROST 注释块）
+      const teamHasFX = axisChrs.has("绯雪") || axisChrs.has("feixue");
       let prevT = 0;                                    // 上一步时间（用于 stateTick）
       let effTotal = 0;                                 // 效应自身伤害累计
       const effDetail = [];                             // 效应伤害明细
@@ -6187,7 +6372,7 @@
         //   ★ v397 迁移批 1：zf（赞妮焰光/烈阳余烬/灼焰）与 feiState（菲比祈愿/福音/赦罪·告解）
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
         //   pre/post/effects 规则跑（Mech.pre / Mech.post / Mech.convertOf 在各自位置）。
-        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech);   // P3d
+        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });   // P3d
         // ★ v371：`_ap.dmg` 为 0 但仍有明细 = 本次只有【电磁爆发】溢出（无伤害）→ 也要进明细，
         //   否则「溢出了几层」在诊断面板/测试里看不到（此前 v370 及以前不会出现 0 伤害明细）
         if (_ap.dmg || (_ap.details && _ap.details.length)) { effTotal += _ap.dmg; for (const _ad of _ap.details) effDetail.push(_ad); }
@@ -9188,6 +9373,14 @@
       "聚爆效应": { kind: "burst", elem: "热熔", maxStacks: 10, dur: 15, decay: 1, base: 1.0, upExtra: 3, elemCoef: 1.0 },
       "虚湮效应": { kind: "debuff", elem: "湮灭", maxStacks: 3, dur: 25, defPerStack: 0.02, base: 1.0, upExtra: 3 },
       "霜渐效应": { kind: "debuff", elem: "冷凝", maxStacks: 10, dur: 15, clearsOnMax: true, base: 1.0, upExtra: 3 },   // 满层冰冻并清零
+      // ★ v403 机制欠账批：【霜冻效应】（术语 110809）= 绯雪【万世霜天】把「附加霜渐」改成「附加霜冻」。
+      //   与霜渐的三处差别（全部按 1108.json 共鸣回路原文）：
+      //     ① **不** clearsOnMax —— 原文「目标被冰冻期间，可以继续为目标附加【霜冻效应】」；
+      //     ② 结算时机 = **每次附加**，但层数固定取「目标当前上限层数」（不是当前层数）；
+      //     ③ 可同时视为【霜渐效应】（连伤害也视为霜渐伤害）→ 倍率共用霜渐那条公式，不另起一套。
+      //   ★ 基础最大层数：原文只写「按照目标当前【霜冻效应】上限层数结算」，**没给基础层数** →
+      //     按与霜渐同源取 10（项目值，登记在 74 号 §1），可调常量见 SHUANGFROST.baseCap。
+      "霜冻效应": { kind: "debuff", elem: "冷凝", maxStacks: 10, dur: 15, base: 1.0, upExtra: 3 },
       // ★ v395：结算间隔按用户 2026-11-18 修订表改成 **5 秒**（v394 及以前是 3 秒 = 40 号报告 §2 的旧口径）。
       //   同一张表里的公式与间隔现在**同源**（用户的权威表），65 号 §5-Q2 的冲突登记随之结案。
       "电磁效应": { kind: "dot", elem: "导电", interval: 5, halveOnTick: true, maxStacks: 10, dur: 15, base: 1.0, upExtra: 3, elemCoef: 1.0 },
@@ -9213,19 +9406,28 @@
     const ELEC_BURST_BASE_CAP = 10;                    // 原文：基础最大层数为 10 层
     const ELEC_BURST_UP_EXTRA = 3;                     // 千咲延1：上限 +3（同 upExtra）
     function burstNameOf(name) { return ELEC_BURST_OF[name] || ""; }
-    function burstCapOf(parentName, teamHasQianxiao) {
+    // ★ v403：爆发上限同样吃 `zone:"effCap"` 的声明（千咲延1 原文点名了【电磁爆发】
+    //   ——「使目标【异常效应】、【电磁爆发】层数上限增加3层」→ 她那条声明写成 effect:"*"，
+    //   这里把 "*" 与 "电磁爆发" 两个 key 都算进来；旧 `teamHasQianxiao` 近似保留给反证开关）。
+    function burstCapOf(parentName, teamHasQianxiao, extraMap) {
       if (!burstNameOf(parentName)) return 0;
-      return ELEC_BURST_BASE_CAP + (teamHasQianxiao ? ELEC_BURST_UP_EXTRA : 0);
+      let v = ELEC_BURST_BASE_CAP + (teamHasQianxiao ? ELEC_BURST_UP_EXTRA : 0);
+      const bn = burstNameOf(parentName);
+      if (extraMap) {
+        if (extraMap["*"]) v += extraMap["*"];
+        if (extraMap[bn]) v += extraMap[bn];
+      }
+      return v;
     }
     function burstStacks(state, parentName) {
       const bn = burstNameOf(parentName);
       return (bn && state && state[bn] && state[bn].stacks) || 0;
     }
     // 附加【电磁爆发】层数（**只**由「满层溢出」这条路径调用，不提供凭空入口）；返回实际新增层数
-    function burstAdd(state, parentName, n, now, teamHasQianxiao) {
+    function burstAdd(state, parentName, n, now, teamHasQianxiao, extraMap) {
       const bn = burstNameOf(parentName);
       if (!bn || !(n > 0)) return 0;
-      const cap = burstCapOf(parentName, teamHasQianxiao);
+      const cap = burstCapOf(parentName, teamHasQianxiao, extraMap);
       const cur = state[bn] || { stacks: 0, until: now };
       const before = cur.stacks || 0;
       cur.stacks = Math.min(cap, before + n);
@@ -9284,27 +9486,80 @@
     }
 
     // ============================================================
-    //  异常效应层数上限 = **基础上限 + 各来源的加层**（v395 按用户 2026-11-18 口径重写）
+    //  【霜冻效应】= 绯雪【万世霜天】的「霜渐改写版」（v403 机制欠账批）
+    // ------------------------------------------------------------
+    //  原文（`_scripts\_appfeng-cache\1108.json` 共鸣回路【万世霜天】第 1 条，逐字）：
+    //    「绯雪处于编队时，附近队伍的角色对目标附加【霜渐效应】时，改为附加【霜冻效应】。
+    //      【霜冻效应】被附加在目标上时，会按照目标当前【霜冻效应】上限层数结算一次【霜冻效应】伤害，
+    //      且目标被冰冻期间，可以继续为目标附加【霜冻效应】。
+    //      【霜冻效应】可同时视为【霜渐效应】。【霜冻效应】伤害可同时视为【霜渐效应】伤害。」
+    //  三条口径（不另起公式，全部挂在既有【效应伤害】通路上）：
+    //    ① **替换**：绯雪在队 → 任何「附加霜渐」都改挂霜冻（含她自己的 9 条霜渐来源）。
+    //    ② **结算**：每次附加 → 按**上限层数**（effectMaxStacks）结算 1 次；层数本身照常叠（不 clearsOnMax）。
+    //    ③ **倍率**：视为霜渐 → 共用 `EFFECT_F_MULT["霜渐效应"]` 与 `ANOM_BASE_90 = 3674`。
+    //  另：固有【细雪】2 层【雪锈】的「额外附加一段 102% 异常倍率的霜冻伤害」、3 链「倍率提升 488%」
+    //    是**直接给倍率**（不是层数）→ 共用 `effectMultDamage()` 这条同公式入口。
+    // ============================================================
+    const SHUANGFROST = {
+      on: true,             // 默认开（原文完整、无需拍板）；`FEATURES.shuangfrost=false` 可整体回退
+      name: "霜冻效应",
+      alias: "霜渐效应",     // 视为霜渐：倍率 / 加深 / 触发条件都走霜渐那一套
+      baseCap: 10,          // ★ 原文未给「基础最大层数」→ 项目值 10（与霜渐同名基础值），可调
+      // 固有【细雪】2 层【雪锈】：「额外附加一段 102% 异常倍率的【霜冻效应】伤害」
+      extraMult: 1.02,
+      // 3 链：「持有 2 层【雪锈】时…额外附加的异常倍率提升 488%」
+      //   ★ 读法：原文是「提升 488%」（提升量），按**加算**进异常倍率 → 102% + 488% = 590%。
+      //     另一种读法（×5.88 = 599.76%）差 1.66%，原文无算例可判 → 常量，登记 74 号 §1。
+      extraMultC3: 4.88,
+    };
+    function shuangfrostOn() {
+      const v = FEATURES.shuangfrost;
+      return (v === undefined || v === null) ? !!SHUANGFROST.on : !!v;
+    }
+    // 「按异常倍率直接结算一次」—— f 是原文给的倍率本身（如 1.02 = 102%），
+    //   公式与 effectHitDamage 完全相同（3674 × f × 防御 × 抗性 × (1+提升) × (1−减伤)），只是不经层数表。
+    function effectMultDamage(name, f, lv, boost, defIgn) {
+      if (!(f > 0)) return 0;
+      const m = EFFECT_MECH[name] || {};
+      const dF = (lv + 100) / (lv + targetLevel() + 199);
+      const _r = (m.elem ? targetResistOf(m.elem) : 0.10);
+      const rF = Math.max(0.1, 1 - _r);
+      return anomBase(lv) * f * (1 + (boost || 0)) * dF * rF * (1 - targetDmgRed());
+    }
+
+
+    //  ============================================================
+    //  异常效应层数上限 = **基础上限 + 各来源的加层**（v395 按用户 2026-11-18 口径重写；v403 扩口径）
     // ------------------------------------------------------------
     //  用户原话（2026-11-18）：「风蚀效应最高能叠 3 ＋ 卡提 2 链 3 ＋ 风主延奏 3 ＋ 千咲 3 = 12 层，
     //    如果还能叠且无限制的话，这个上限是无限制的。」
     //  → 上限**不写死**、也不封顶到 12：`基础 + Σ来源`，谁在队就加谁的。
     //  来源清单（三类，同一口径相加，**互不重复**）：
     //   ① 基础：`EFFECT_MECH[效应].maxStacks`（原文「基础最大层数」，风蚀 = 3）
-    //   ② 千咲：`EFFECT_MECH[效应].upExtra`，**队伍里有千咲即给**（引擎近似常驻，见下）
-    //   ③ data\增益-BUFFS.js 的 `zone:"effCap"` 条目（可多条叠加，按条目各自的时间窗/链数）：
-    //        · 秧秧·玄翎 → 虚湮效应 +3
-    //        · 卡提希娅 2 链 → 风蚀效应 +3
-    //        · 漂泊者-气动（风主）延奏【流风回响】→ 风蚀效应 +3（v395 新增，此前是缺口）
-    //  所以「卡提2链 + 风主延奏 + 千咲」同队时 = 3 + 3 + 3 + 3 = **12**，与用户口径逐位一致；
-    //  数据里若再出现新的加层来源，上限自然超过 12（不夹）。
+    //   ② data\增益-BUFFS.js / DATA_STATES 声明的 `zone:"effCap"` 条目（可多条叠加，按条目各自的时间窗）：
+    //        · `effect:"<效应名>"` = 只加那一种效应
+    //        · `effect:"*"`        = 加**全部**异常效应（v403 新增：千咲延1「使目标【异常效应】、
+    //          【电磁爆发】层数上限增加3层」是全体效应，原文没逐条点名）
+    //        · 当前来源：秧秧·玄翎→虚湮 +3；卡提希娅 2 链→风蚀 +3；
+    //          漂泊者-气动（风主）延奏【流风回响】→风蚀 +3；千咲延1【拖曳终焉之弦】→全效应 +3
+    //  所以「卡提2链 + 风主延奏 + 千咲」同队时 = 3 + 3 + 3 + 3 = **12**，与用户口径逐位一致。
+    //  ★ v403（机制欠账批）口径变化：千咲那 +3 从「在队即给（teamHasQianxiao）」改成
+    //    **「延奏窗口内、真的攻击命中之后才给，持续 15 秒、不可叠加」**（原文逐字），
+    //    由 `DATA_STATES.千咲` 的声明写 effCap buff；为避免旧口径被悄悄丢掉，
+    //    `FEATURES.qianxiaoInTeam=true` 可回到 v395~v402 的近似（测试用它做反证）。
     // ============================================================
-    //   teamHasQianxiao：千咲在队 -> 全体效应 +upExtra
-    //   extraMap：{效应名: 额外层数}（来自 zone:"effCap" 的 buff，已按效应名求和）
+    //   teamHasQianxiao：v403 起默认 false（千咲改走声明）；置 true = 旧近似（只在反证测试里用）
+    //   extraMap：{效应名: 额外层数, "*": 全体效应层数}（来自 zone:"effCap" 的 buff，已按 key 求和）
     function effectMaxStacks(name, teamHasQianxiao, extraMap) {
       const m = EFFECT_MECH[name]; if (!m) return 99;
       let v = (m.maxStacks || 99) + (teamHasQianxiao && m.upExtra ? m.upExtra : 0);
-      if (extraMap && extraMap[name]) v += extraMap[name];
+      if (extraMap) {
+        if (extraMap[name]) v += extraMap[name];
+        if (extraMap["*"]) v += extraMap["*"];       // v403：全体效应来源（千咲延1）
+        // ★ v403：霜冻「可同时视为【霜渐效应】」→ 加霜渐上限的来源同样抬霜冻上限
+        //   （原文没单列霜冻的来源清单，社区口径也是「吃千咲的 +3 → 10 层变 13 层」）
+        if (name === "霜冻效应" && extraMap["霜渐效应"]) v += extraMap["霜渐效应"];
+      }
       return v;
     }
     // 上限的「来源拆解」（只给测试/报告/诊断用，不参与计算）：
@@ -9314,15 +9569,15 @@
       const out = { name: name, base: m.maxStacks || 99, qianxiao: 0, items: [], effCap: 0, total: 0 };
       if (teamHasQianxiao && m.upExtra) { out.qianxiao = m.upExtra; out.items.push({ id: "千咲(在队近似常驻)", value: m.upExtra }); }
       for (const b of (activeBuffs || [])) {
-        if (b.zone === "effCap" && b.effect === name) {
+        if (b.zone === "effCap" && (b.effect === name || b.effect === "*")) {
           out.effCap += (b.value || 0);
-          out.items.push({ id: b.id, value: b.value || 0 });
+          out.items.push({ id: b.id + (b.effect === "*" ? "(全效应)" : ""), value: b.value || 0 });
         }
       }
       out.total = out.base + out.qianxiao + out.effCap;
       return out;
     }
-    // 从生效 buff 里收集「效应层数上限提升」
+    // 从生效 buff 里收集「效应层数上限提升」（key = 效应名；"*" = 全体效应，v403）
     function effCapOf(activeBuffs) {
       const out = {};
       for (const b of (activeBuffs || [])) {
@@ -9367,7 +9622,7 @@
       //   不满层时保持 v370 及以前的行为（Math.min 夹住、不产生爆发）→ 非电磁效应/非满层路径一位不变。
       let burst = 0;
       if (wasFull && !full && n > 0 && burstNameOf(name)) {
-        burst = burstAdd(state, name, n, now, hasQianxiao);
+        burst = burstAdd(state, name, n, now, hasQianxiao, extraMap);
       }
       return { full, cap, burst };
     }
@@ -9441,6 +9696,14 @@
         apply: true,     // 结算时机 = 每次「附加」（不是周期 DOT），由 TL.applyEffects 调用
         why: "1≤n≤10 → 0.1992n + 0.0458；n≥11 → 0.6792n − 4.7543（n=1 24.50% / n=10 203.78% / n=11 271.69% / n=13 407.53%，与截图逐层吻合）",
       },
+      // 霜冻（冷凝）：绯雪【万世霜天】的改写版（v403）。原文「【霜冻效应】可同时视为【霜渐效应】。
+      //   【霜冻效应】伤害可同时视为【霜渐效应】伤害」→ **倍率共用霜渐那条公式**（同一张表、同一个 3674），
+      //   差别只在结算时机：每次附加 → 按「当前**上限**层数」结算一次（见 TL.applyEffects 的霜冻分支）。
+      "霜冻效应": {
+        f: function (n) { return EFFECT_F_MULT["霜渐效应"].f(n); },
+        alias: "霜渐效应",
+        why: "视为霜渐 → 同 0.1992n + 0.0458（1~10 层）／0.6792n − 4.7543（≥11 层），只把结算层数换成「上限层数」",
+      },
       // 光噪（衍射）：每 3 秒结算 1 次，结算后 −1 层。1 层 0.30／10 层 2.4951
       "光噪效应": {
         f: function (n) { return 0.2439 * n + 0.0561; },
@@ -9500,6 +9763,9 @@
     //   zone:"gndeep"     旧字段=光噪加深
     function effBoostOf(buffs, effectName, actChr) {
       let add = 0, deep = 0;
+      // ★ v403：霜冻「伤害可同时视为霜渐效应伤害」→ 霜冻伤害**同时吃**霜渐的加成/加深（洛瑟菈 延1 60% / C2 80%）。
+      //   反向不成立：霜渐伤害不吃「霜冻效应加深」（雪锈那 30% 只属于霜冻伤害）。
+      const _names = (effectName === "霜冻效应") ? ["霜冻效应", "霜渐效应"] : [effectName];
       for (const b of (buffs || [])) {
         // ★ v393（B12-D）：`onlyMode`（共鸣模态互斥）在**效应加深/加成**这条路上也要卡。
         //   此前只有直伤 buff 在 Engine.Damage.hit 的循环里卡过 onlyMode，而 effBoostOf 直接吃 nowActive
@@ -9509,12 +9775,26 @@
           const _mc = (b.chr && b.chr !== "*") ? b.chr : actChr;
           if ((typeof modeOfChr === "function") && (!_mc || modeOfChr(_mc) !== b.onlyMode)) continue;
         }
-        if (b.zone === "effect" && b.effect === effectName) add += b.value;
-        if (b.zone === "effectdeep" && b.effect === effectName) deep += b.value;
+        if (b.zone === "effect" && _names.indexOf(b.effect) >= 0) add += b.value;
+        if (b.zone === "effectdeep" && _names.indexOf(b.effect) >= 0) deep += b.value;
         if (b.zone === "gndeep" && effectName === "光噪效应") deep += b.value;
-        if (b.zone === "vuln" && b.type === effectName) add += b.value;   // 武器「目标受到X效应伤害提升」
+        if (b.zone === "vuln" && _names.indexOf(b.type) >= 0) add += b.value;   // 武器「目标受到X效应伤害提升」
       }
       return add + deep;
+    }
+
+    // ★ v403：收集「该效应的最终伤害提升」（`zone:"final"` + `effect:"<效应名>"`，加算后作为独立乘区）
+    //   第一个用户：绯雪 6 链「持有3层【雪锈】时，队伍中登场角色一定范围内的目标受到【霜冻效应】的最终伤害提升25%」
+    function effFinalOf(buffs, effectName) {
+      let v = 0;
+      for (const b of (buffs || [])) {
+        if (b.zone !== "final") continue;
+        if (b.effect && b.effect !== effectName) continue;
+        if (!b.effect && b.type && b.type !== effectName) continue;
+        if (!b.effect && !b.type) continue;          // 不带效应名的 final（直伤用）不算进效应伤害
+        v += (b.value || 0);
+      }
+      return v;
     }
 
     // 单跳/单次伤害 —— 权威公式：3674 × f(n) × 防御 × 抗性 × (1+异常伤害提升) × (1−目标减伤) × 整体缩放

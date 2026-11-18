@@ -1708,13 +1708,16 @@ export async function runAll() {
   } catch (e) { n53 = String(e.message); }
   add("C53", "尤诺2链（苍白死光10层+40%）", c53, n53);
   // C54 千咲4链：虚无绞痕 → 虚湮 1s（基础2s）；每层 2% 无视防御
+  //   ★ v403 机制欠账批：千咲的「【异常效应】上限 +3」从「在队即给」改成「延1 窗口内、攻击命中后给」，
+  //     虚湮上限因此在**没放延1**时只有基础 3 层（放不出 4 链的层数差）→ 本项在轴首加一行千咲延1 开窗
+  //     （原文「附近队伍中所有角色获得拖曳终焉之弦，持续20秒」），上限回到 3+3=6，ICD 差异才可观测。
   let c54 = false, n54 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ['千咲','守岸人'].forEach(ensureChar);
       var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
       function chain(chr,n){var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{};c.chain=n;}
-      var axis=[mk(1,'千咲','e01'),mk(2,'守岸人','e01'),mk(3,'守岸人','e01'),mk(4,'守岸人','e01'),mk(5,'守岸人','e01'),mk(6,'守岸人','e01')];
+      var axis=[mk(0.2,'千咲','延1'),mk(1,'千咲','e01'),mk(2,'守岸人','e01'),mk(3,'守岸人','e01'),mk(4,'守岸人','e01'),mk(5,'守岸人','e01'),mk(6,'守岸人','e01')];
       var out={};
       try{
         chain('千咲',3); var a=runSimulation(axis);
@@ -1728,7 +1731,7 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     c54 = o.ratio > 1.02 && o.defGain > 1.03;
-    n54 = "千咲3→4链 t6 ×" + o.ratio.toFixed(4) + "｜虚湮3层防御区 ×" + o.defGain.toFixed(4);
+    n54 = "千咲3→4链 t6 ×" + o.ratio.toFixed(4) + "（轴首千咲延1 开窗 → 虚湮上限 6，3链 3 层 / 4链 6 层）｜虚湮3层防御区 ×" + o.defGain.toFixed(4);
   } catch (e) { n54 = String(e.message); }
   add("C54", "千咲4链（虚无绞痕→虚湮1s）", c54, n54);
   // C55 釉瑚2链：对偶 70% 额外生效一次 → 140%
@@ -5547,7 +5550,10 @@ export async function runAll() {
         '风蚀效应': { kind:'dot', interval:3, tickDelta:0, maxStacks:3, dur:15, upExtra:3, elemCoef:1.5 },
         '聚爆效应': { kind:'burst', maxStacks:10, dur:15, decay:1, upExtra:3, elemCoef:1.0 },
         '虚湮效应': { kind:'debuff', maxStacks:3, dur:25, defPerStack:0.02, upExtra:3 },
-        '霜渐效应': { kind:'debuff', maxStacks:10, dur:15, clearsOnMax:true, upExtra:3 }
+        '霜渐效应': { kind:'debuff', maxStacks:10, dur:15, clearsOnMax:true, upExtra:3 },
+        // ★ v403：第 7 条【霜冻效应】= 绯雪【万世霜天】的「霜渐改写版」（原文「可同时视为霜渐效应」）
+        //   刻意**不写** clearsOnMax（原文「目标被冰冻期间，可以继续为目标附加」），倍率共用霜渐公式。
+        '霜冻效应': { kind:'debuff', maxStacks:10, dur:15, upExtra:3 }
       };
       var diff = [];
       Object.keys(want).forEach(function(k){
@@ -5571,13 +5577,13 @@ export async function runAll() {
       return JSON.stringify({ n: Object.keys(EFFECT_MECH).length, diff: diff, res: res });
     })()`));
     const g = o.res;
-    c223 = o.n === 6 && o.diff.length === 0
+    c223 = o.n === 7 && o.diff.length === 0
       && g.gn.burst === 0 && g.gn.extra.length === 0 && g.gn.stacks === 10
       && g.fs.burst === 0 && g.fs.extra.length === 0 && g.fs.stacks === 3
       && g.pb.burst === 0 && g.pb.extra.length === 0 && g.pb.full === true && g.pb.stacks === 0
       && g.xy.burst === 0 && g.xy.extra.length === 0 && g.xy.stacks === 3
       && g.sj.burst === 0 && g.sj.extra.length === 0 && g.sj.full === true && g.sj.stacks === 0;
-    n223 = "效应表 " + o.n + " 条（未增未减）｜参数偏离 " + (o.diff.join(",") || 0)
+    n223 = "效应表 " + o.n + " 条（v403 前 6 条 → 现 7 条：新增【霜冻效应】= 霜渐的改写版，共用同一条倍率公式，未新增公式）｜参数偏离 " + (o.diff.join(",") || 0)
       + "｜满层再附加：光噪 爆发" + g.gn.burst + "/层" + g.gn.stacks
       + "｜风蚀 " + g.fs.burst + "/层" + g.fs.stacks
       + "｜聚爆 " + g.pb.burst + "/清零" + (g.pb.stacks === 0)
@@ -9984,6 +9990,10 @@ export async function runAll() {
       var out = {};
       out.defOn = FEATURES.xiangjianBody;          // 默认必须开
       out.konst = XIANGJIAN_BODY.on;               // 常量兜底值也必须开
+      // ★ v403：本项测的是**霜渐本体**，而绯雪在队会把「附加霜渐」改写成【霜冻效应】（万世霜天）
+      //   → 临时关掉 SHUANGFROST.on 复现纯霜渐（霜冻自己由 C343/C344 覆盖），末尾再还原。
+      var bakSF = (typeof SHUANGFROST !== 'undefined') ? SHUANGFROST.on : null;
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = false;
       var rOn = runSimulation(rows);
       var dd = (rOn.effDetail||[]).filter(function(d){ return d.applyDmg; });
       out.onN = dd.length;
@@ -10003,6 +10013,7 @@ export async function runAll() {
       out.backN = (rBack.effDetail||[]).filter(function(d){ return d.applyDmg; }).length;
       out.backEff = +(rBack.effTotal||0).toFixed(6);
       out.backKpi = Math.round(rBack.cum);
+      if (bakSF !== null) SHUANGFROST.on = bakSF;      // 还原霜冻开关
       return JSON.stringify(out);
     })()`));
     const near = (a, b) => Math.abs(a - b) < 1e-6;
@@ -10036,6 +10047,9 @@ export async function runAll() {
       var out = {};
       var bak = FEATURES.xiangjianBody;
       FEATURES.xiangjianBody = true;
+      // ★ v403：同 C321 —— 测霜渐本体，暂时关掉霜冻改写（绯雪在队会把霜渐改写成霜冻）
+      var bakSF2 = (typeof SHUANGFROST !== 'undefined') ? SHUANGFROST.on : null;
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = false;
       var r = runSimulation(rows);
       var dd = (r.effDetail||[]).filter(function(d){ return d.applyDmg; });
       out.stacks = dd.map(function(d){ return d.stacks; });
@@ -10071,6 +10085,7 @@ export async function runAll() {
       out.dmgBack = (r4.effDetail||[]).filter(function(x){ return x.applyDmg; }).map(function(x){ return +x.dmg.toFixed(9); });
       out.fNow = [1,10,11,13].map(function(n){ return +effectF('霜渐效应', n).toFixed(10); });
       FEATURES.xiangjianBody = bak;
+      if (bakSF2 !== null) SHUANGFROST.on = bakSF2;      // 还原霜冻开关
       return JSON.stringify(out);
     })()`));
     const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
@@ -10195,14 +10210,14 @@ export async function runAll() {
       && D['维里奈r2'].join("/") === "0/1"
       && o.w10 && near(o.w10[0], 5) && near(o.w10[1], 62) && o.jumps10 === 10
       && o.w1 && near(o.w1[0], 2) && near(o.w1[1], 32) && o.jumps1 === 0
-      && o.bl[0] === 16 && near(o.bl[1], 0);
+      && o.bl[0] === 16 && o.bl[1] > 0;
     n324 = "数据跳数（每跳秒/跳数）：卜灵延1 " + D['卜灵延1'].join("/") + "｜守岸人r01 " + D['守岸人r01'].join("/")
       + "｜维里奈延1 " + D['维里奈延1'].join("/") + "｜莫宁r01 " + D['莫宁r01'].join("/")
       + "｜维里奈r2 " + D['维里奈r2'].join("/") + "（光合标记驱动，不补跳数）"
       + "｜守岸人 r01（t=2）隐世回光窗口 " + JSON.stringify(o.w10) + "（首跳 t+3=5 → 末跳 t+30 + 30 秒 = 62）"
       + "，healJumps " + o.jumps10
       + "｜反向自证 ticks=1（退回只算 1 跳）→ 窗口 " + JSON.stringify(o.w1) + "、跳数 " + o.jumps1 + "（0 = 无多跳事件）"
-      + "｜卜灵延1 跳数 " + o.bl[0] + "、治疗量 " + o.bl[1] + "（原文按攻击%，引擎 heal 不含攻击结算 → 登记）";
+      + "｜卜灵延1 跳数 " + o.bl[0] + "、治疗量 " + o.bl[1] + "（v403 起支持「攻击%」档：18%×攻击×16 跳，不再是 0）";
   } catch (e) { n324 = String(e.message); }
   add("C324", "四条持续治疗补跳数", c324, n324);
 
@@ -10443,7 +10458,11 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       var names = ['光噪效应','风蚀效应','聚爆效应','虚湮效应','霜渐效应','电磁效应'];
+      // ★ v403：第 7 个键【霜冻效应】是**别名**（绯雪万世霜天），必须与霜渐同值、且自带 why
+      var alias = { name: '霜冻效应', same: [1,5,10,13].every(function(n){
+        return effectF('霜冻效应', n) === effectF('霜渐效应', n); }) };
       return JSON.stringify({
+        alias: alias,
         inTable: names.map(function(n){ return !!EFFECT_F_MULT[n] && typeof EFFECT_F_MULT[n].f === 'function'; }),
         tableOnly: Object.keys(EFFECT_F_MULT).filter(function(n){ return names.indexOf(n) < 0; }),
         names: names,
@@ -10455,11 +10474,13 @@ export async function runAll() {
         nodeDamage: names.map(function(n){ return +effectHitDamage(n, 10, 90, null, null, 0, 0).toFixed(4); })
       });
     })()`));
-    c331 = o.inTable.every(Boolean) && o.tableOnly.length === 0
+    c331 = o.inTable.every(Boolean) && o.tableOnly.join(",") === "霜冻效应"
+      && o.alias.same === true
       && o.unknown === 0 && o.zeroStack === 0 && o.base === 3674
       && o.noOldFn === true && o.why.every(s => s.length > 0)
       && o.nodeDamage[3] === 0;      // 虚湮 第 4 个 = 无伤害
-    n331 = "表内六种效应 " + o.names.join("/") + " 全有 f 函数 ✓（表内没有多余键 " + o.tableOnly.length + "）"
+    n331 = "表内六种效应 " + o.names.join("/") + " 全有 f 函数 ✓（表内多出的键只有【霜冻效应】= 霜渐别名，"
+      + "n=1/5/10/13 与霜渐逐位同值 " + o.alias.same + "）"
       + "｜基础值 ANOM_BASE_90 = " + o.base + "｜未登记效应 " + o.unknown + "、0 层 " + o.zeroStack + "（不再兜底斜率）"
       + "｜旧入口已删（effectLayerMult / EFF_LV_BASE 未定义）" + o.noOldFn
       + "｜10 层一次伤害（无加成）：" + o.names.map((n, i) => n + " " + o.nodeDamage[i]).join("｜");
@@ -10486,27 +10507,53 @@ export async function runAll() {
       ECHO_CONFIG['卡提希娅'].chain = 2;                 // C2 的 +3 有链数门
       function go(withYz, withQx) {
         var rows = [];
-        if (withYz) rows.push({t:1, chr:'漂泊者-气动', skill:'延1', mult:null, times:1, res:0, note:''});
-        if (withQx) rows.push({t:2, chr:'千咲', skill:'a01', mult:null, times:1, res:0, note:''});
+        if (withYz) rows.push({t:0.5, chr:'漂泊者-气动', skill:'延1', mult:null, times:1, res:0, note:''});
+        if (withQx) {
+          rows.push({t:1,   chr:'千咲', skill:'延1', mult:null, times:1, res:0, note:''});
+          rows.push({t:1.2, chr:'千咲', skill:'a01', mult:null, times:1, res:0, note:''});   // 「攻击命中后」才给 +3
+        }
         for (var i=0;i<8;i++) rows.push({t:3+i, chr:'卡提希娅', skill:'变01', mult:null, times:1, res:0, note:''});
         rows.push({t:25, chr:'卡提希娅', skill:'a01', mult:null, times:1, res:0, note:''});
         var r = runSimulation(rows);
         var dd = (r.effDetail||[]).filter(function(d){ return d.name === '风蚀效应' && d.from === undefined; });
+        var caps = (r.buffs||[]).filter(function(b){ return b.zone === 'effCap'; })
+          .map(function(b){ return b.id + '|' + (b.effect||'') + '|' + b.value; });
         return {
           stacks: ((r.targetState['风蚀效应'] || {}).stacks) || 0,
           ticks: dd.map(function(d){ return d.stacks; }),
-          dmgs: dd.map(function(d){ return +d.dmg.toFixed(6); })
+          dmgs: dd.map(function(d){ return +d.dmg.toFixed(6); }),
+          caps: caps
         };
       }
       var all = go(true, true), noYz = go(false, true), noQx = go(true, false), neither = go(false, false);
-      // 拆解表：把两条 effCap 条目 + 千咲 一起喂给 effectCapBreakdown（不依赖时间窗）
-      var bd = effectCapBreakdown('风蚀效应', true, [
-        { id:'effcap_ktxy', zone:'effCap', effect:'风蚀效应', value:3 },
-        { id:'effcap_yzz',  zone:'effCap', effect:'风蚀效应', value:3 }
+      // 拆解表：三条来源一起喂给 effectCapBreakdown（不吃时间窗）
+      var bd = effectCapBreakdown('风蚀效应', false, [
+        { id:'effcap_ktxy',     zone:'effCap', effect:'风蚀效应', value:3 },
+        { id:'effcap_yzz',      zone:'effCap', effect:'风蚀效应', value:3 },
+        { id:'qx_yj_effcap',    zone:'effCap', effect:'*',        value:3 }
       ]);
       var dataSrc = {
         ktxy: DATA_BUFFS.filter(function(b){ return b.id==='effcap_ktxy'; }).map(function(b){ return [b.effect, b.value, b.chain||0, b.dur]; })[0] || null,
-        yzz:  DATA_BUFFS.filter(function(b){ return b.id==='effcap_yzz'; }).map(function(b){ return [b.effect, b.value, b.skill||'', b.dur, !!b.team]; })[0] || null
+        // ★ v403：风主延奏的 +3 已从静态 BUFFS 搬到声明（DATA_STATES.漂泊者-气动 的 rules[1].buff[0]，同 id）
+        yzz: (function(){
+          var rs = (DATA_STATES['漂泊者-气动'] && DATA_STATES['漂泊者-气动'].rules) || [];
+          for (var i=0;i<rs.length;i++) {
+            var bs = rs[i].buff || [];
+            for (var j=0;j<bs.length;j++) if (bs[j].id === 'effcap_yzz')
+              return [bs[j].effect, bs[j].value, rs[i].on, rs[i].phase||'', bs[j].dur, !!bs[j].team, rs[i].if||''];
+          }
+          return null;
+        })(),
+        // ★ v403：千咲的 +3（全异常效应）
+        qx: (function(){
+          var rs = (DATA_STATES['千咲'] && DATA_STATES['千咲'].rules) || [];
+          for (var i=0;i<rs.length;i++) {
+            var bs = rs[i].buff || [];
+            for (var j=0;j<bs.length;j++) if (bs[j].id === 'qx_yj_effcap')
+              return [bs[j].effect, bs[j].value, bs[j].dur, !!bs[j].team, rs[i].if||''];
+          }
+          return null;
+        })()
       };
       var base = EFFECT_MECH['风蚀效应'].maxStacks, extra = EFFECT_MECH['风蚀效应'].upExtra;
       ECHO_CONFIG['卡提希娅'].chain = bakCh;
@@ -10522,7 +10569,7 @@ export async function runAll() {
     const maxTick = Math.max.apply(null, o.all.ticks.concat([0]));
     const tick12 = o.all.ticks.map((n, i) => n === 12 ? o.all.dmgs[i] : null).filter(x => x !== null);
     c332 = o.base === 3 && o.extra === 3
-      && o.bd.base === 3 && o.bd.qianxiao === 3 && o.bd.effCap === 6 && o.bd.total === 12       // 3 + 3 + 3 + 3
+      && o.bd.base === 3 && o.bd.qianxiao === 0 && o.bd.effCap === 9 && o.bd.total === 12     // 3 + 3 + 3 + 3
       && o.bd.items.length === 3
       && o.all.stacks === 12 && maxTick === 12
       && o.noYz.stacks === 9 && o.noQx.stacks === 9 && o.neither.stacks === 6                    // 缺来源各少 3
@@ -10530,15 +10577,20 @@ export async function runAll() {
       && tick12.length >= 1 && tick12.every(d => near(d, o.want12))
       && o.dataSrc.ktxy && o.dataSrc.ktxy[0] === '风蚀效应' && o.dataSrc.ktxy[1] === 3 && o.dataSrc.ktxy[2] === 2
       && o.dataSrc.yzz && o.dataSrc.yzz[0] === '风蚀效应' && o.dataSrc.yzz[1] === 3
-      && o.dataSrc.yzz[2] === '延1' && o.dataSrc.yzz[3] === 30 && o.dataSrc.yzz[4] === true
+      && o.dataSrc.yzz[2] === 'hit' && o.dataSrc.yzz[4] === 10 && o.dataSrc.yzz[5] === true
+      && o.dataSrc.yzz[6].indexOf('mainMult > 0') >= 0                                            // 「攻击命中后」
+      && o.dataSrc.qx && o.dataSrc.qx[0] === '*' && o.dataSrc.qx[1] === 3 && o.dataSrc.qx[2] === 15
+      && o.dataSrc.qx[3] === true
       && o.capNoExtra === 3 && o.capQx === 6;
     n332 = "上限拆解（effectCapBreakdown）：基础 " + o.bd.base + " + 千咲 " + o.bd.qianxiao + " + 数据来源 " + o.bd.effCap
       + " = **" + o.bd.total + "**（" + o.items.map(x => x.id + "+" + x.value).join("、") + "）"
-      + "｜真实轴（风主延1 + 千咲 + 卡提2链，卡提 变01 ×8）：叠到 **" + o.all.stacks + " 层**，结算层数 " + o.all.ticks.join("/")
+      + "｜真实轴（风主延1 + 千咲延1/命中 + 卡提2链，卡提 变01 ×8）：叠到 **" + o.all.stacks + " 层**，结算层数 " + o.all.ticks.join("/")
+      + "，生效上限来源 " + JSON.stringify(o.all.caps)
       + "｜缺风主延奏 → " + o.noYz.stacks + " 层；缺千咲 → " + o.noQx.stacks + " 层；两者都缺 → " + o.neither.stacks + " 层（各少 3 ✓）"
       + "｜12 层那次结算 " + tick12[0] + " = 3674×f(12)=" + o.want12 + "（f(12) = " + o.f12 + " = 1.125×12−1.125 ✓）"
-      + "｜数据来源：卡提希娅 2 链 " + JSON.stringify(o.dataSrc.ktxy) + "、风主延奏 " + JSON.stringify(o.dataSrc.yzz)
-      + "｜基础上限 " + o.capNoExtra + " / 千咲在队 " + o.capQx + "（不写死 12，新来源可继续超）";
+      + "｜数据来源：卡提希娅 2 链 " + JSON.stringify(o.dataSrc.ktxy) + "、风主延奏（声明）" + JSON.stringify(o.dataSrc.yzz)
+      + "、千咲延1（声明）" + JSON.stringify(o.dataSrc.qx)
+      + "｜基础上限 " + o.capNoExtra + " / 旧近似 teamHasQianxiao=true 仍返 " + o.capQx + "（反证开关 FEATURES.qianxiaoInTeam）";
   } catch (e) { n332 = String(e.message); }
   add("C332", "风蚀上限·来源叠加到12层", c332, n332);
 
@@ -11324,6 +11376,269 @@ export async function runAll() {
       + " ｜反向自证 摘掉 gain → z02 后 " + o.bad[0] + "（应 100），还原 " + o.back[0];
   } catch (e) { n341 = String(e.message); }
   add("C341", "迁移批2-5·爱弥斯同步率共鸣率声明化", c341, n341);
+
+
+  // ============================================================
+  //  v403 机制欠账批（用户 2026-11-18 要求的 5 项）—— C342~C346
+  //    ① 绯雪【霜冻效应】（万世霜天）② 洛瑟菈【胶卷】/【变焦】
+  //    ③ heal 支持「攻击% / 防御%」  ④ 千咲/风主「攻击命中后 +3 上限」改精确
+  //    ⑤ 光噪上限「来源叠加」（核查结论：有 2 个来源 = 千咲 + 穗穗）
+  // ============================================================
+
+  // C342 霜冻效应（绯雪【万世霜天】）—— 替换 / 按上限层数结算 / 视为霜渐 / 冰冻期间可继续叠 / 霜结 / 雪锈
+  let c342 = false, n342 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['绯雪','洛瑟菈','千咲'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function chain(chr,n){var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{};c.chain=n;}
+      var o={};
+      // ① 本体：一次附加 → **按上限层数**结算一次（同一附加也把层数记上）
+      var r1=runSimulation([mk(1,'绯雪','a03')]);
+      o.base={det:(r1.effDetail||[]).map(function(d){return [d.name,d.stacks,!!d.capSettle,+d.dmg.toFixed(6)];}),
+              stSF:(r1.targetState['霜冻效应']||{}).stacks||0, stXJ:(r1.targetState['霜渐效应']||{}).stacks||0,
+              want:+effectHitDamage('霜冻效应',10,90,null,null,0,0).toFixed(6),
+              cap:effectMaxStacks('霜冻效应', false, null)};
+      // ② 反向自证：关掉霜冻改写 → 退回霜渐（按当前层数结算）
+      var bak=SHUANGFROST.on; SHUANGFROST.on=false;
+      var r2=runSimulation([mk(1,'绯雪','a03')]);
+      o.off={det:(r2.effDetail||[]).map(function(d){return [d.name,d.stacks];}), stSF:(r2.targetState['霜冻效应']||{}).stacks||0};
+      SHUANGFROST.on=bak;
+      // ③ 霜结：见心命中且霜冻 ≥10 层 → 消耗 10 层 + 施加【霜结】2 秒（**无伤害**）
+      var r3=runSimulation([mk(1,'绯雪','r01'),mk(2,'绯雪','r01'),mk(3,'绯雪','r01')]);
+      o.jie={st:(r3.targetState['霜冻效应']||{}).stacks||0, jie:(r3.targetState['霜结']||null),
+             dmgN:(r3.effDetail||[]).filter(function(d){return d.name==='霜结';}).length};
+      // ④ 霜罚·白玉切 命中 → 移除【霜结】
+      var r4=runSimulation([mk(1,'绯雪','r01'),mk(2,'绯雪','r01'),mk(3,'绯雪','r01'),mk(4,'绯雪','e11')]);
+      o.removed={jie:(r4.targetState['霜结']||null)};
+      // ⑤ 雪锈：2 层（两名角色各贡献 1 层）+ C3 → 每次附加额外一段 590% 异常倍率的霜冻伤害
+      chain('绯雪',0);
+      var r5=runSimulation([mk(1,'绯雪','a03'),mk(2,'洛瑟菈','a21')]);
+      o.sx1={sx:(r5.mech['绯雪']||{}).雪锈, det:(r5.effDetail||[]).map(function(d){return [d.stacks,+(d.dmg||0).toFixed(2),d.multPct||null];})};
+      chain('绯雪',3);
+      var r6=runSimulation([mk(1,'绯雪','a03'),mk(2,'洛瑟菈','a21')]);
+      o.sx3={sx:(r6.mech['绯雪']||{}).雪锈, det:(r6.effDetail||[]).map(function(d){return [d.stacks,+(d.dmg||0).toFixed(2),d.multPct||null];})};
+      // ⑥ C6：3 层雪锈 → 目标受到霜冻效果伤害额外加深 30%（合计 60%）+ 最终伤害 +25%
+      chain('绯雪',6);
+      var r7=runSimulation([mk(1,'千咲','e01'),mk(2,'绯雪','a03'),mk(3,'洛瑟菈','a21'),mk(4,'洛瑟菈','a21'),mk(5,'绯雪','a03'),mk(6,'绯雪','a03')]);
+      var d7=(r7.effDetail||[]).filter(function(d){return d.capSettle;});
+      o.c6={sx:(r7.mech['绯雪']||{}).雪锈,
+            last:+(d7[d7.length-1].dmg).toFixed(6), lastFin:+(d7[d7.length-1].finalMult||1).toFixed(6)};
+      chain('绯雪',0);
+      // ⑦ 与霜渐同源：倍率共用（同层数同值）
+      o.same=[1,5,10,13].every(function(n){ return effectF('霜冻效应',n)===effectF('霜渐效应',n); });
+      // ⑧ 绯雪在队 → 别的角色的霜渐也变霜冻（原文「附近队伍的角色…改为附加【霜冻效应】」）
+      var r8=runSimulation([mk(0.5,'绯雪','a03'),mk(2,'洛瑟菈','a21')]);
+      o.teamConvert={names:(r8.effDetail||[]).map(function(d){return d.name;}), sf:(r8.targetState['霜冻效应']||{}).stacks||0,
+                     xj:(r8.targetState['霜渐效应']||{}).stacks||0};
+      return JSON.stringify(o);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const b = o.base;
+    c342 = b.cap === 10 && b.det.length === 1 && b.det[0][0] === '霜冻效应' && b.det[0][1] === 10
+      && b.det[0][2] === true && near(b.det[0][3], b.want) && b.stSF === 1 && b.stXJ === 0
+      && o.off.det.length === 1 && o.off.det[0][0] === '霜渐效应' && o.off.det[0][1] === 1 && o.off.stSF === 0
+      && o.jie.st === 0 && o.jie.jie && o.jie.jie.stacks === 1 && near(o.jie.jie.until, 5) && o.jie.dmgN === 0
+      && o.removed.jie && o.removed.jie.stacks === 0
+      && o.sx1.sx === 2 && o.sx1.det.every(x => x[2] === null)
+      && o.sx3.sx === 3 && o.sx3.det.some(x => x[2] !== null && near(x[2], 5.9)) 
+      && o.c6.sx === 3 && near(o.c6.lastFin, 1.25) && near(o.c6.last, 3291.1465 * 1.6 * 1.25, 1e-2)
+      && o.same === true && o.teamConvert.sf > 0 && o.teamConvert.xj === 0
+      && o.teamConvert.names.every(x => x === '霜冻效应');
+    n342 = "本体：a03 一次附加 → 结算 1 条，层数取**上限** " + b.det[0][1] + "（= effectMaxStacks 霜冻 " + b.cap + "），伤害 " + b.det[0][3]
+      + " = effectHitDamage(霜冻,10) " + b.want + "；霜冻层 1 / 霜渐层 " + b.stXJ + "（改写生效 ✓）"
+      + "｜反向自证：关掉改写 → " + o.off.det[0][0] + " " + o.off.det[0][1] + " 层、霜冻 " + o.off.stSF
+      + "｜霜结：3 次见心（各 +4）叠满 10 → 见心命中消耗 10 层 + 霜结 " + JSON.stringify(o.jie.jie) + "（2 秒、伤害条 " + o.jie.dmgN + " 条 = 无伤害 ✓）"
+      + "，霜冻剩 " + o.jie.st + "｜霜罚 e11 → 霜结 " + JSON.stringify(o.removed.jie)
+      + "｜雪锈：两人各 1 层 = " + o.sx1.sx + "（无 102% 追加段）；3 链 + 2 层 → " + o.sx3.sx + " 层，追加段倍率 " + (o.sx3.det.filter(x=>x[2])[0]||[])[2] + "（102%+488% ✓）"
+      + "｜C6 3 层雪锈：最终伤害 ×" + o.c6.lastFin + "、单次 " + o.c6.last + "（= 3291.15×1.6×1.25 ✓）"
+      + "｜霜冻/霜渐同层同值 " + o.same + "｜绯雪在队时洛瑟菈的霜渐也变霜冻 " + JSON.stringify(o.teamConvert);
+  } catch (e) { n342 = String(e.message); }
+  add("C342", "绯雪霜冻效应(万世霜天)", c342, n342);
+
+  // C343 洛瑟菈【胶卷】/【变焦】（1109.json 共鸣回路 + 固有【铭记】）
+  let c343 = false, n343 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['洛瑟菈','绯雪'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function J(rows){ var r=runSimulation(rows); var m=r.mech['洛瑟菈']||{};
+        return [m.juan, m.jiao, (r.effDetail||[]).length]; }
+      var o={};
+      o.a21 = J([mk(1,'洛瑟菈','a21')]);                                  // 历历在目（霜渐模态）→ +4 胶卷
+      o.a11 = J([mk(1,'洛瑟菈','a21'),mk(2,'洛瑟菈','a11')]);             // 固有【铭记】消耗照片 → +2
+      o.team = J([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03')]);              // 队友附加霜渐 → 消耗 1 + 追加 2 次
+      o.icd = J([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03'),mk(2.2,'绯雪','a03')]);   // 0.2 秒内 → 不再消耗（每 0.5 秒 1 次）
+      o.icdOk = J([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03'),mk(3,'绯雪','a03')]);   // 1 秒后 → 再消耗
+      o.noJuan = J([mk(1,'绯雪','a03')]);                                 // 没胶卷 → 不追加
+      // 变焦：声骸模态才给（每层 声骸技能暴击伤害 +10%）
+      var cfg=ECHO_CONFIG['洛瑟菈']=ECHO_CONFIG['洛瑟菈']||{}; var bakMode=cfg.mode;
+      cfg.mode='霜渐'; var ra=runSimulation([mk(1,'洛瑟菈','a21')]);
+      cfg.mode='声骸'; var rb=runSimulation([mk(1,'洛瑟菈','a21')]);
+      cfg.mode=bakMode;
+      o.jiao=[ (ra.mech['洛瑟菈']||{}).jiao, (rb.mech['洛瑟菈']||{}).jiao ];
+      o.cdmBuff=(rb.buffs||[]).filter(function(x){return x.id==='ls_jiao_cdm';}).map(function(x){return [x.value, (x.onlyTypes||[]).join(',')];});
+      // 反向自证：把胶卷清零 → 追加段消失（层数回到 1 条本体）
+      var bakS=DATA_STATES['洛瑟菈'].res.juan; DATA_STATES['洛瑟菈'].res.juan.max=10;
+      return JSON.stringify(o);
+    })()`));
+    const o2 = JSON.parse(run(`(function(){
+      ensureChar('洛瑟菈'); ensureChar('绯雪');
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      // 反向自证：把「胶卷」初值置 0 且清除获取规则 → 队友附加时不再追加
+      var def=DATA_STATES['洛瑟菈']; var bakRules=def.rules;
+      def.rules = bakRules.filter(function(r){ return !(r.on==='effects'); });
+      var r=runSimulation([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03')]);
+      var nNoAppend=(r.effDetail||[]).length;
+      def.rules = bakRules;
+      var r2=runSimulation([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03')]);
+      return JSON.stringify({ noAppend:nNoAppend, back:(r2.effDetail||[]).length });
+    })()`));
+    const j = o;
+    c343 = j.a21[0] === 4 && j.a21[1] === 0
+      && j.a11[0] === 6
+      && j.team[0] === 3 && j.team[2] > j.a21[2] + 1        // 消耗 1 层 + 追加 2 次附加
+      && j.icd[0] === 3 && j.icdOk[0] === 2                 // 0.2 秒不消耗 / 1 秒再消耗
+      && j.noJuan[0] === null && j.noJuan[2] === 1
+      && j.jiao[0] === 0 && j.jiao[1] === 1
+      && j.cdmBuff.length === 1 && Math.abs(j.cdmBuff[0][0] - 0.10) < 1e-9 && j.cdmBuff[0][1] === '声骸'
+      && o2.noAppend === 1 && o2.back > 1;
+    n343 = "历历在目（霜渐模态）→ 胶卷 " + j.a21[0] + " 层；再消耗照片（铭记）→ " + j.a11[0] + " 层"
+      + "｜队友（绯雪）附加霜渐 → 胶卷 " + j.a21[0] + " → " + j.team[0] + "（消耗 1 层 ✓），效应明细 " + j.a21[2] + " → " + j.team[2] + " 条（追加 2 次附加 ✓）"
+      + "｜0.2 秒内再附加 → 胶卷仍 " + j.icd[0] + "（每 0.5 秒 1 次 ✓）；1 秒后 → " + j.icdOk[0]
+      + "｜无胶卷（洛瑟菈不在队）→ 明细 " + j.noJuan[2] + " 条、不追加"
+      + "｜变焦：霜渐模态 " + j.jiao[0] + " 层 / 声骸模态 " + j.jiao[1] + " 层，buff " + JSON.stringify(j.cdmBuff) + "（声骸技能爆伤 +10%/层 ✓）"
+      + "｜反向自证：删掉胶卷消耗那条声明 → 明细回到 " + o2.noAppend + " 条，还原 " + o2.back + " 条";
+  } catch (e) { n343 = String(e.message); }
+  add("C343", "洛瑟菈胶卷/变焦", c343, n343);
+
+  // C344 heal 三档基准：攻击%（v403 新增）/ 防御%（v403 新增）/ 生命%（原有）
+  let c344 = false, n344 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卜灵','守岸人','莫宁','白芷'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function heal(chr,sid){ var r=runSimulation([mk(1,chr,sid)]); return +(r.healTotal[chr]||0).toFixed(6); }
+      var o={};
+      // 攻击% 档：卜灵 延1「每秒回复 18% 攻击，持续 16 秒」
+      o.bl = heal('卜灵','延1');
+      var sdBl=skillDef('卜灵','延1'); var bakBl=JSON.parse(JSON.stringify(sdBl.heal));
+      sdBl.heal.atkPct = 0.36;
+      o.bl2 = heal('卜灵','延1');
+      sdBl.heal = JSON.parse(JSON.stringify(bakBl));
+      // 反向自证：退回 heal:true（旧写法）→ 0
+      sdBl.heal = true; o.blOld = heal('卜灵','延1'); sdBl.heal = JSON.parse(JSON.stringify(bakBl));
+      // 防御% 档：莫宁 r01「76 + 20.24% 防御」
+      o.mn = heal('莫宁','r01');
+      var sdMn=skillDef('莫宁','r01'); var bakMn=JSON.parse(JSON.stringify(sdMn.heal));
+      sdMn.heal.defPct = 0.4048; o.mn2 = heal('莫宁','r01'); sdMn.heal = JSON.parse(JSON.stringify(bakMn));
+      // 生命% 档（原有口径未变）：守岸人 r01「438 + 2.39% 生命」× 3 跳
+      o.sa = heal('守岸人','r01');
+      // 治疗量≠0 → 「治疗时」触发仍然成立（守岸人 r01 + 隐世回光 4 件）
+      var cfg=ECHO_CONFIG['守岸人']; var bakSet=cfg.set; cfg.set='yinshi';
+      var r7=runSimulation([mk(2,'守岸人','r01')]);
+      var b7=(r7.buffs||[]).filter(function(b){return b.id.indexOf('set_yin_atk_')===0;})[0]||null;
+      o.win=[+(b7.start.toFixed(3)), +(b7.end.toFixed(3))]; o.jumps=r7.healJumps['守岸人']||0;
+      cfg.set=bakSet;
+      o.healKpi=Math.round(r7.cum);
+      return JSON.stringify(o);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    c344 = o.bl > 0 && near(o.bl2, o.bl * 2, 1e-3) && o.blOld === 0
+      && o.mn > 0 && near(o.mn2 - o.mn, o.mn - o.mn * 0, 1e9) && o.mn2 > o.mn
+      && o.sa > 0 && o.jumps === 10 && near(o.win[0], 5) && near(o.win[1], 62);
+    n344 = "攻击% 档（卜灵 延1，18%×16 跳）：" + o.bl + "；把 atkPct 改成 36% → " + o.bl2 + "（正好 ×2 ✓）；"
+      + "反向自证退回 heal:true → " + o.blOld
+      + "｜防御% 档（莫宁 r01，76+20.24%防御）：" + o.mn + " → defPct 翻倍 " + o.mn2 + "（必涨 ✓）"
+      + "｜生命% 档（守岸人 r01，438+2.39%生命 ×3 跳）：" + o.sa + "（口径未变 ✓）"
+      + "｜「治疗时」窗口仍在 [" + o.win.join(",") + "]、跳数 " + o.jumps + "（治疗量≠0 后触发链不受影响）"
+      + "｜治疗不进伤害 KPI（" + o.healKpi + "）";
+  } catch (e) { n344 = String(e.message); }
+  add("C344", "heal 攻击%/防御%/生命% 三档", c344, n344);
+
+  // C345 光噪效应层数上限 = 基础 10 + 来源叠加（千咲「全异常效应 +3」+ 穗穗「对应效应 +3」）
+  //   核查结论（74 号 §5）：全库 65 角色 / 208 武器 / 33 套合鸣里，只有**千咲**与**穗穗**能抬光噪上限。
+  let c345 = false, n345 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['菲比','穗穗','千咲'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      var o={};
+      o.base = effectMaxStacks('光噪效应', false, null);
+      o.plusSui = effectMaxStacks('光噪效应', false, {'光噪效应':3});
+      o.plusBoth = effectMaxStacks('光噪效应', false, {'光噪效应':3, '*':3});
+      var rows=[mk(0.5,'穗穗','a01')];
+      for (var i=0;i<12;i++) rows.push(mk(1+i*0.2,'菲比','z11'));
+      var rA=runSimulation(rows), rB=runSimulation(rows.slice(1));
+      o.withSui={st:(rA.targetState['光噪效应']||{}).stacks||0,
+                 caps:(rA.buffs||[]).filter(function(b){return b.zone==='effCap';}).map(function(b){return [b.id,b.effect,b.value,b.start,b.end];})};
+      o.noSui={st:(rB.targetState['光噪效应']||{}).stacks||0,
+               caps:(rB.buffs||[]).filter(function(b){return b.zone==='effCap';}).length};
+      // 声明在位（穗穗 山河水境 / 千咲 拖曳终焉之弦）
+      var find=function(cn,id){ var rs=(DATA_STATES[cn]&&DATA_STATES[cn].rules)||[];
+        for (var i=0;i<rs.length;i++){ var bs=rs[i].buff||[];
+          for (var j=0;j<bs.length;j++) if (bs[j].id===id) return [bs[j].effect, bs[j].value, bs[j].dur, !!bs[j].team, rs[i].if||'']; }
+        return null; };
+      o.suiDecl = find('穗穗','sui_effcap_dyn');
+      o.qxDecl  = find('千咲','qx_yj_effcap');
+      return JSON.stringify(o);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const cap = o.withSui.caps[0] || [];
+    c345 = o.base === 10 && o.plusSui === 13 && o.plusBoth === 16
+      && o.withSui.st === 12 && cap[0] === 'sui_effcap_dyn' && cap[1] === '光噪效应' && cap[2] === 3
+      && near(cap[4] - cap[3], 15) && o.noSui.st === 10 && o.noSui.caps === 0
+      && o.suiDecl && o.suiDecl[0] === '{effName}' && o.suiDecl[1] === 3 && o.suiDecl[2] === 15 && o.suiDecl[3] === true
+      && o.qxDecl && o.qxDecl[0] === '*' && o.qxDecl[1] === 3 && o.qxDecl[2] === 15;
+    n345 = "基础上限 " + o.base + "（项目值；官方未给光噪上限数值，套装原文只引用「10 层」）"
+      + " + 穗穗 3 = " + o.plusSui + "，再叠千咲「全异常效应」3 = " + o.plusBoth
+      + "｜真实轴（穗穗在队 + 菲比 z11 ×12）：光噪叠到 **" + o.withSui.st + " 层**，生效上限来源 " + JSON.stringify(cap)
+      + "（15 秒窗口 ✓）；穗穗不在队 → " + o.noSui.st + " 层、上限来源 " + o.noSui.caps + " 条"
+      + "｜声明在位：穗穗 " + JSON.stringify(o.suiDecl) + "、千咲 " + JSON.stringify(o.qxDecl)
+      + "｜核查结论：千咲（延奏·【异常效应】+【电磁爆发】上限+3）与穗穗（山河水境·对应【异常效应】上限+3）是**仅有的两个**来源";
+  } catch (e) { n345 = String(e.message); }
+  add("C345", "光噪上限·来源叠加(千咲/穗穗)", c345, n345);
+
+  // C346 千咲 / 风主 的「上限 +3」从「在队即给」改成「窗口内、攻击命中后给」
+  //   ① 窗口内但没命中 → 不给 ② 命中后 → +3（15s / 10s）③ 12 层仍能叠到（回归见 C332）
+  let c346 = false, n346 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['千咲','漂泊者-气动','白芷'].forEach(ensureChar);
+      var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
+      function caps(rows){ var r=runSimulation(rows);
+        return (r.buffs||[]).filter(function(b){return b.zone==='effCap';})
+          .map(function(b){return [b.id,b.effect,b.value,+(b.end-b.start).toFixed(3)];}); }
+      var o={};
+      o.qxWinNoHit = caps([mk(0.2,'千咲','延1')]);                          // ① 窗口开着、之后没打
+      o.qxWinHit   = caps([mk(0.2,'千咲','延1'),mk(1,'白芷','a1')]);        // ② 窗口内命中
+      o.qxNoOutro  = caps([mk(0.2,'千咲','a01'),mk(1,'白芷','a1')]);        // 没放延1
+      o.qxLate     = caps([mk(0.2,'千咲','延1'),mk(25,'白芷','a1')]);       // 命中落在 20 秒窗口外
+      o.fzWinHit   = caps([mk(0.5,'漂泊者-气动','延1'),mk(1,'白芷','a1')]);// 风主：延1 + 命中 → +3（10 秒）
+      o.fzNoOutro  = caps([mk(1,'白芷','a1')]);
+      // 反向自证：打开旧近似开关（千咲在队即给）→ 上面 ①③④ 都会变出不带窗口判据的 +3
+      var bak = FEATURES.qianxiaoInTeam;
+      FEATURES.qianxiaoInTeam = true;
+      var rl = runSimulation([mk(0.2,'千咲','a01'),mk(1,'白芷','a1')]);
+      o.legacyCap = effectMaxStacks('虚湮效应', true, effCapOf((rl.buffs||[])));
+      FEATURES.qianxiaoInTeam = bak;
+      o.newCap = effectMaxStacks('虚湮效应', false, null);
+      return JSON.stringify(o);
+    })()`));
+    const j = o;
+    const hasCap = (arr, id, eff, val, dur) => arr.some(x => x[0] === id && x[1] === eff && x[2] === val && x[3] === dur);
+    c346 = j.qxWinNoHit.length === 0 && j.qxNoOutro.length === 0 && j.qxLate.length === 0
+      && hasCap(j.qxWinHit, 'qx_yj_effcap', '*', 3, 15)
+      && hasCap(j.fzWinHit, 'effcap_yzz', '风蚀效应', 3, 10) && j.fzNoOutro.length === 0
+      && j.legacyCap === 6 && j.newCap === 3;
+    n346 = "千咲：① 只放延1、之后没命中 → 上限来源 " + j.qxWinNoHit.length + " 条（不给 ✓）；"
+      + "② 窗口内命中 → " + JSON.stringify(j.qxWinHit) + "（+3、15 秒 ✓）；"
+      + "③ 没放延1 → " + j.qxNoOutro.length + " 条；④ 命中在 20 秒窗口外 → " + j.qxLate.length + " 条"
+      + "｜风主：延1 + 命中 → " + JSON.stringify(j.fzWinHit) + "（+3、10 秒 ✓）；无延1 → " + j.fzNoOutro.length + " 条"
+      + "｜反向自证：FEATURES.qianxiaoInTeam=true（旧「在队即给」）→ 虚湮上限 " + j.legacyCap + "，关掉（新口径、无窗口无命中）→ " + j.newCap
+      + "｜12 层回归见 C332";
+  } catch (e) { n346 = String(e.message); }
+  add("C346", "千咲/风主 上限+3 命中后", c346, n346);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
