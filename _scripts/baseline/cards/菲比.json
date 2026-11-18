@@ -5,11 +5,11 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-11-18T12:13:24.772Z",
+ "generatedAt": "2026-11-18T19:54:26.539Z",
  "engine": {
-  "git": "9c1d6f3",
+  "git": "20018f2",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "cc3120ef5de9c9801149b337d874f277e621afd72e9f275131290edb7719d086",
+  "htmlSha": "41e3eb731dd825fffbf57912680c341103fc88fcbdda0ad693f142cda239eae5",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -225,9 +225,9 @@
   "handConfig": {
    "exists": true,
    "set": "qingyun",
-   "weaponName": "和光回唱",
+   "weaponName": "(空 → 走 DEF_WN 默认专武)",
    "sameSet": false,
-   "sameWeapon": true,
+   "sameWeapon": false,
    "samePanelNumbers": false,
    "identical": false,
    "handPanel": {
@@ -246,7 +246,7 @@
    "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
    "diff": {
     "set": "qingyun → yongzhu",
-    "weapon": null,
+    "weapon": "(空) → 和光回唱",
     "numbers": "面板合计不同（主词条/副词条口径不同）"
    }
   }

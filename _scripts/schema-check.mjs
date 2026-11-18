@@ -940,6 +940,55 @@ for (const chr of Object.keys(STATES)) {
   }
 }
 
+// ---------------------------------------------------------------- v417 迁移批 4-3：技能护盾的**唯一来源**
+//   背景（88 号 §7-Q2）：以前「技能护盾」有两份数据 —— `data\机制-状态.js` 的 DATA_SHIELD_GRANT（只喂
+//   「持续窗口 buff」）与 `data\角色-技能.js` 的技能级 `shield:{dur,...}`（只喂 shieldState +「获得护盾」类套装）
+//   → 4 组数值不一致（尤诺 / 桃祈 / 鉴心 / 千咲）。本批合并成一份、技能级字段物理删除，这里把「再写一次」拦死：
+//     ① 任何技能还带 `shield` 字段 = 硬错误；
+//     ② 表的形状：角色名必须在技能库里、技能 code 必须属于该角色、`dur>0`、键在白名单；
+//     ③ 写了护盾量（pct/flat）就必须有 `stat`（否则引擎按生命算 = 静默错）。
+const SHIELD_TBL = W.DATA_SHIELD_GRANT || {};
+const SHIELD_KEYS = ["dur", "team", "stat", "pct", "flat", "why"];
+{
+  for (const chr of Object.keys(SKILLS_DB)) {
+    for (const s of (SKILLS_DB[chr] || [])) {
+      if (s && s.shield) {
+        hard("S5", `技能 ${chr}/${s.code} 还带技能级 shield 字段 —— 技能护盾只认 DATA_SHIELD_GRANT（两套 = 必然再分叉）`);
+      }
+    }
+  }
+  if (!Object.keys(SHIELD_TBL).length) hard("S5", "DATA_SHIELD_GRANT 是空的（技能护盾的唯一来源没了）");
+  for (const [chr, skills] of Object.entries(SHIELD_TBL)) {
+    if (!SKILLS_DB[chr]) {
+      hard("S5", `DATA_SHIELD_GRANT 的角色 "${chr}" 不在技能库里（拼错 = 永远不生效）`);
+      continue;
+    }
+    for (const [code, spec] of Object.entries(skills || {})) {
+      const tag = `DATA_SHIELD_GRANT.${chr}.${code}`;
+      if (!codesOf(chr).includes(String(code))) hard("S5", `${tag} 的技能 code 不在 ${chr} 的技能库里（永不触发）`);
+      if (!spec || typeof spec !== "object" || Array.isArray(spec)) {
+        hard("S5", `${tag} 必须是对象（旧写法「直接写秒数」已废弃）`);
+        continue;
+      }
+      for (const k of Object.keys(spec)) {
+        if (!SHIELD_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${SHIELD_KEYS.join(" / ")}）`);
+      }
+      if (!(Number(spec.dur) > 0)) hard("S5", `${tag}.dur 必须是正数（秒）`);
+      if (spec.team !== undefined && typeof spec.team !== "boolean") hard("S5", `${tag}.team 必须是布尔`);
+      if (spec.stat !== undefined && !["atk", "def", "life"].includes(String(spec.stat))) {
+        hard("S5", `${tag}.stat="${spec.stat}" 必须是 atk / def / life`);
+      }
+      for (const k of ["pct", "flat"]) {
+        if (spec[k] !== undefined && !(Number(spec[k]) >= 0)) hard("S5", `${tag}.${k} 必须是非负数字`);
+      }
+      if ((spec.pct !== undefined || spec.flat !== undefined) && spec.stat === undefined) {
+        hard("S5", `${tag} 写了护盾量（pct/flat）却没写 stat —— 引擎会按生命算，静默错`);
+      }
+      if (!spec.why) warn("S5", `${tag} 没写 why（原文出处），以后复核只能猜`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- 报告
 const out = [];
 const P = s => out.push(s);

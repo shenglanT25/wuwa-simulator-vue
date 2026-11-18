@@ -5,11 +5,11 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-18T12:13:24.394Z",
+ "generatedAt": "2026-11-18T19:54:26.128Z",
  "engine": {
-  "git": "9c1d6f3",
+  "git": "20018f2",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "cc3120ef5de9c9801149b337d874f277e621afd72e9f275131290edb7719d086",
+  "htmlSha": "41e3eb731dd825fffbf57912680c341103fc88fcbdda0ad693f142cda239eae5",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -219,11 +219,11 @@
   "handConfig": {
    "exists": true,
    "set": "yongzhu",
-   "weaponName": "焰光裁定",
+   "weaponName": "(空 → 走 DEF_WN 默认专武)",
    "sameSet": true,
-   "sameWeapon": true,
+   "sameWeapon": false,
    "samePanelNumbers": true,
-   "identical": true,
+   "identical": false,
    "handPanel": {
     "whiteAtk": 1024,
     "atkPct": 0.835,
@@ -237,7 +237,12 @@
     "crit": 0.649,
     "cdm": 1.356
    },
-   "note": "标准面板与项目手写配置**逐位相同**（就是两条预设基线用的那套面板）"
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": null,
+    "weapon": "(空) → 焰光裁定",
+    "numbers": null
+   }
   }
  },
  "cases": [

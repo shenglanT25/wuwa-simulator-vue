@@ -5441,9 +5441,12 @@
         //        蚀域**每4秒发动1次攻击**，牵引周围的目标，对目标造成热熔伤害。该技能伤害为共鸣解放伤害。」
         //       mingzuo C4【从远方，回到远方】：「蚀域攻击间隔缩短至3秒。」
         //     → `repeat:[{skill:"r11", interval:4, byChain:[{chain:4, interval:3}], window:30,
-        //                start:0, count:7, note:"蚀域"}]`
-        //   ★ `count:7` 是**等价迁移**（旧内联 `for k = 1..7` 对 4 链也硬编码 7 次）；原文口径（4 链起
-        //     窗口内排满 = 10 次）已量化并登记为待拍板（见 `机制交流\85-迁移批3e达妮娅收尾.md` §5-Q1）。
+        //                start:0, count:"auto", note:"蚀域"}]`
+        //   ★ v417 迁移批 4-3（用户 2026-11-19 拍板「按原文」）：`count` 从写死的 `7` 改成 **`"auto"`**
+        //     —— 0~3 链 `floor(30/4)` = **7 次**（与旧实现一位相同），4~6 链 `floor(30/3)` = **10 次**
+        //     （旧实现硬编码 7 次 = 少 3 跳）。术语约定 §7「按窗口自动排满」：**次数由「窗口 ÷ 间隔」
+        //     决定的机制一律写 `"auto"`**，只有「原文明确写了次数」才写数字（白芷频隙回响 3/5 段）。
+        //     量化：链 4/5/6 每轮 r31 +17,782.121 直伤 / effTotal +9,286.531（85 号 §5-Q1 预测，本批实测吻合）。
         if (_fuSd && Array.isArray(_fuSd.repeat)) {
           const _rpChain = ((ECHO_CONFIG[ev.chr] || {}).chain || 0);
           for (const _rp of _fuSd.repeat) {
@@ -6456,13 +6459,27 @@
       //   ★ v413 迁移批 3e：引擎里**已无达妮娅专属机制**（蚀域 → `repeat`、C3 协奏能量 → `write.concerto`），
       //   连 `daniaInTeam` 那个布尔也删了 —— `_mech.get("达妮娅")` 本身就是「在队且已声明」的判据，
       //   达妮娅只剩 `dyKey` 一处**角色查找**（C6 集谐的「额外附加 1 层干涉」，跨系统桥，归批 4）。
-      // 技能自带护盾：命中/施放后自动产生 shield 状态（供景燃4链等 requires 使用）
-      //   v379 B6 补丁批：布兰特 a11 火焰归亡曲的**护盾持续时间**按原文 skillInfo 改成 30 秒（原来是 15）。
-      //   原文（1206.json 共鸣回路 海中戏剧）：「施放火焰归亡曲时…**附近队伍中所有角色获得护盾**…切换至其他角色不会继承该护盾」
-      //   ＋ skillInfo「护盾持续时间 30」。C4「护盾量提升20%」与治疗量引擎未建模（见 48 号报告 §3.2），这条时长是唯一有落点的部分。
-      //   ★ v416 迁移批 4-2：这张角色键表搬进 `data\机制-状态.js` 的 `DATA_SHIELD_GRANT`（逐字节搬家，
-      //   数字一位没改）。⚠ 与技能级 `shield:{dur}` 是两套口径，不一致项登记在 88 号 §7-Q2。
+      // 技能护盾：**唯一来源** = `data\机制-状态.js` 的 `DATA_SHIELD_GRANT`（v417 迁移批 4-3 收口）
+      //   形状：{ "<中文名>": { "<技能 code>": { dur, team?, stat?, pct?, flat?, why } } }
+      //   同一张表喂**两条**通路（以前是两套数据，4 组数值不一致 —— 88 号 §7-Q2）：
+      //     ① 施放当刻 → `shieldState`（吸收量/到期）+ `applyShieldSets()`（「获得护盾」类套装）
+      //     ② 持续窗口 buff `auto_shield_<角色>`（utility/shield）→ 景燃 4 链等「有护盾时」判据
+      //   技能级 `shield:{dur,...}`（原来住 `data\角色-技能.js`）已物理删除，`schema-check` S5 拦新增。
+      //   v379 B6 补丁批的原文出处（布兰特 a11 = 30 秒）已随表搬进数据侧 `why` 字段。
       const SHIELD_GRANT = window.DATA_SHIELD_GRANT || {};
+      function shieldSpecOf(chrKey, sid) {
+        const t = SHIELD_GRANT[chrCN(chrKey)];
+        if (!t) return null;
+        const s = t[String(sid)];
+        return (s && Number(s.dur) > 0) ? s : null;
+      }
+      function shieldAmountOf(spec, chrKey) {
+        if (!spec) return 0;
+        const stat = spec.stat === "atk" ? whiteAtkOf(chrKey)
+          : spec.stat === "def" ? ((CHARS[chrKey] || {}).def || 0)
+            : ((CHARS[chrKey] || {}).life || 0);
+        return (Number(spec.flat) || 0) + (Number(spec.pct) || 0) * stat;
+      }
       // 菲比（v378 B6 声明化）：祈愿/福音/赦罪·告解/1·3 链动态倍率 + 光噪附加全部由
       //   data\机制-状态.js 的 DATA_STATES.菲比 驱动；feiState 旧状态对象
       //   ★ v397 迁移批 1：已物理删除（轴行 qy/fy 初值由 Mech.seedAxis 直接读）。
@@ -7302,13 +7319,14 @@
           }
         }
         // 护盾：记录护盾量，并触发「获得护盾」类套装
-        if (sd.shield && !ev.skipUtility) {
-          const _sh = sd.shield;
-          const _stat = _sh.stat === "atk" ? whiteAtkOf(ev.chr)
-            : _sh.stat === "def" ? ((CHARS[ev.chr] || {}).def || 0)
-              : ((CHARS[ev.chr] || {}).life || 0);
-          shieldState.amount = (_sh.pct || 0) * _stat;
-          shieldState.until = (ev.t || 0) + (_sh.dur || 10);
+        //   ★ v417 迁移批 4-3：数据来源从技能级 shield 字段改成唯一表 DATA_SHIELD_GRANT（shieldSpecOf）；
+        //     覆盖的技能集合因此**扩大**到表里全部条目（夏空 r01 / 渊武 r1 之前只在技能级、布兰特 a11 /
+        //     千咲 r21 / 桃祈 / 鉴心之前只走窗口 buff）—— 这正是「同一件事只写一份」的代价与收益，
+        //     量化见 `机制交流\89-迁移批4-3蚀域次数与护盾时长.md` §4。
+        const _shSpec = shieldSpecOf(ev.chr, ev.skill);
+        if (_shSpec && !ev.skipUtility) {
+          shieldState.amount = shieldAmountOf(_shSpec, ev.chr);
+          shieldState.until = (ev.t || 0) + (_shSpec.dur || 10);
           shieldState.source = ev.chr;
           const _tS = ev.t || 0;
           applyShieldSets(_tS);   // v356：护盾套统一走这里，删掉此前复制的一份（start 也统一成首次叠层时刻）
@@ -7346,7 +7364,8 @@
         //   DATA_STATES.赞妮 / DATA_STATES.菲比 的 pre·after·beforeHit 规则与 机制-修正.js 的 MODS 求值。
         const whiteAtk = whiteAtkOf(ev.chr);
         // 本技能自带护盾：本次 hit 也视为“获护盾后”，供景燃4链等价判断
-        const _sgNow = SHIELD_GRANT[chrCN(ev.chr)] && SHIELD_GRANT[chrCN(ev.chr)][String(ev.skill)];
+        //   ★ v417：判据改成唯一表 `DATA_SHIELD_GRANT`（`shieldSpecOf`），技能级 `shield` 字段已删除。
+        const _sgNow = shieldSpecOf(ev.chr, ev.skill);
         if (_sgNow) nowActive.push({ id:"auto_shield_now", zone:"utility", state:"shield", value:0, name:"本技能护盾" });
         const r = (_execOK && _moOK)
           ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
@@ -7572,12 +7591,18 @@
           //   伤害条也错（借 r1 = 共鸣解放，原文「本次伤害为声骸技能伤害」）。原文与实现见 46 号报告。
           // 白芷4链的额外 2 段由 expandAuto 的频隙回响时间表统一排，不在此处重复加
           // 技能自带护盾 → 给后续 hit 一个可失效的 shield 状态
-          const _sg = SHIELD_GRANT[_cnE] && SHIELD_GRANT[_cnE][String(ev.skill)];
+          //   ★ v417 迁移批 4-3：唯一来源 `DATA_SHIELD_GRANT`（技能级 `shield` 字段已删除）；时长/是否队伍
+          //     都读表里的 `dur` / `team`（以前这张表只给秒数、队伍写死 `scope:"team"`）。
+          const _sg = shieldSpecOf(ev.chr, ev.skill);
           if (_sg) {
+            // ★ 判据口径（本批未改，已登记）：`requires:"shield"`（景燃 4 链 / 桃祈 6 链）读的是
+            //   `Engine.Damage.hit` 里的队伍级 `activeStates`，**不区分是谁的护盾** —— 所以 `team:false`
+            //   的条目（尤诺/桃祈/鉴心的自身护盾）今天一样会点亮队友的判据。表里照样写 `team`，
+            //   因为它是原文事实（谁获得护盾），要接「只算自己的」是另一条口径（89 号 §5-Q3）。
             buffMap.set("auto_shield_" + _cnE, {
-              id: "auto_shield_" + _cnE, name: _cnE + "·技能护盾(" + _sg + "s)",
-              zone: "utility", state: "shield", value: 0, start: (ev.t || 0), end: (ev.t || 0) + _sg,
-              scope: "team", who: _cnE
+              id: "auto_shield_" + _cnE, name: _cnE + "·技能护盾(" + _sg.dur + "s)",
+              zone: "utility", state: "shield", value: 0, start: (ev.t || 0), end: (ev.t || 0) + _sg.dur,
+              scope: _sg.team ? "team" : "self", who: _cnE
             });
           }
         }
@@ -8467,7 +8492,9 @@
         return {
           id: cd, code: cd,                       // id 直接用 code，与源文件一致
           branch: _brMap[cd] || "",                // ★游戏技能页分支（常态攻击/共鸣技能/共鸣回路/共鸣解放/变奏技能/延奏技能）
-          name: it.name, type: it.type, castTypes: it.castTypes || null, shield: it.shield || null,
+          name: it.name, type: it.type, castTypes: it.castTypes || null,
+          // ★ v417 迁移批 4-3：`shield` **不再从技能级拷贝**（唯一来源 = DATA_SHIELD_GRANT，见 runSimulation 里
+          //   `shieldSpecOf`）；技能级 `shield` 字段已从 data\角色-技能.js 物理删除，schema-check S5 拦新增。
           // v386 B10（白芷）：`heal` 以前只有布尔型（=「本技能造成治疗」）；治疗量做成对象后必须原样带过来，
           //   否则引擎里拿不到 `{flat, lifePct}`（白名单式拷贝会把它压回 true）。布尔型照旧兼容。
           //   同批新增 `healChain`（治疗倍率的链加成，白芷 C4 +20%）也必须原样带过。

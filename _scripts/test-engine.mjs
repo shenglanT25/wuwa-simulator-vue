@@ -1771,8 +1771,8 @@ export async function runAll() {
         cx.set='mtyxzd';
         var b=runSimulation([mk(1,'夏空','r01'),mk(2,'夏空','r01'),mk(3,'夏空','r01'),mk(4,'夏空','r01'),mk(5,'夏空','a1')]);
         out.mt=(b.buffs||[]).filter(function(b){return b.id.indexOf('set_mt_')===0;}).map(function(b){return {id:b.id,v:b.value};});
-        out.yShield=!!(skillDef('渊武','r1').shield);
-        out.xShield=!!(skillDef('夏空','r01').shield);
+        out.yShield=!!((window.DATA_SHIELD_GRANT['渊武']||{}).r1);
+        out.xShield=!!((window.DATA_SHIELD_GRANT['夏空']||{}).r01);
       } finally { cy.set=oy; cx.set=ox; }
       return JSON.stringify(out);
     })()`));
@@ -1874,7 +1874,7 @@ export async function runAll() {
         cfg.set='rdzfzg';
         var a=runSimulation([{t:1,chr:'布兰特',skill:'a11',mult:null,times:1,res:0,note:''}]);
         out.buff=(a.buffs||[]).filter(function(b){return b.id==='set_rd_布兰特';})[0];
-        out.shield=!!skillDef('布兰特','a11').shield;
+        out.shield=!!((window.DATA_SHIELD_GRANT['布兰特']||{}).a11);
       } finally { cfg.set=old; }
       return JSON.stringify(out);
     })()`));
@@ -1896,8 +1896,8 @@ export async function runAll() {
         ct.set='rdzfzg';
         var b=runSimulation([{t:1,chr:'桃祈',skill:'a21',mult:null,times:1,res:0,note:''}]);
         out.t=(b.buffs||[]).filter(function(b){return b.id==='set_rd_桃祈';})[0];
-        out.jShield=!!skillDef('鉴心','e31').shield;
-        out.tShield=!!skillDef('桃祈','a21').shield;
+        out.jShield=!!((window.DATA_SHIELD_GRANT['鉴心']||{}).e31);
+        out.tShield=!!((window.DATA_SHIELD_GRANT['桃祈']||{}).a21);
       } finally { cj.set=oj; ct.set=ot; }
       return JSON.stringify(out);
     })()`));
@@ -2212,7 +2212,7 @@ export async function runAll() {
     n77 = "达妮娅 r02 黯核3/0 → ×" + ratio.toFixed(3);
   } catch (e) { n77 = String(e.message); }
   add("C77", "达妮娅放逐第2段（黯核+150%/枚）", c77, n77);
-  // C78 达妮娅蚀域：r31 后每4s一次r11，共7次
+  // C78 达妮娅蚀域：0~3 链 r31 后每4s一次r11，共7次（4 链起的 10 次见 C380）
   let c78 = false, n78 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -12992,8 +12992,10 @@ export async function runAll() {
   //   断言：
   //     ① 链 2 聚爆：a14×10 → 满层引爆**1 次** → 简并虚质 **1 层**、buff value −0.01、窗口 [10,10]（只本击）
   //     ② 引爆**当刻那一击**就带着新层数（前 9 击都不带）—— 说明「结算之后、命中之前」的档位是对的
-  //     ③ 链 6 聚爆（r31+蚀域）：满层引爆 3 次 + **主动引爆 2 次** → 简并虚质 **3 层**（主动引爆不喂 C2，
-  //        照旧内联口径 = 84 号 §5 的 Q1）
+  //     ③ 链 6 聚爆（r31+蚀域）：满层引爆 **5 次** + **主动引爆 2 次** → 简并虚质 **5 层**（主动引爆不喂 C2，
+  //        照旧内联口径 = 84 号 §5 的 Q1）。★ v417 迁移批 4-3：蚀域 4~6 链从 7 跳改成 10 跳（按原文），
+  //        这条轴上的满层引爆从 3 次变成 **5 次**（t=9/16/22/31/43）—— 期望值是**跟着次数变**的，
+  //        不是被改坏（前后对照见 `机制交流\89-迁移批4-3蚀域次数与护盾时长.md` §3）。
   //     ④ 链 5 聚爆：满层引爆 2 次 → 2 层（与链数无关，C2 只要 2 链）
   //     ⑤ **反向自证**：把 `when.burst` 的效应名改成「风蚀效应」→ 一次都不触发（层数 0、无 buff）
   let c368 = false, n368 = "";
@@ -13051,7 +13053,7 @@ export async function runAll() {
       && /简并虚质×1/.test(A.buff.name)
       && hit10 && hit10.jian === true && preA === 0 && hA === 1          // ② 只引爆那一击带
       && hit10.dmg > hit9.dmg                                          // ③ 抗性区真的变好
-      && C.auto === 3 && C.forced === 2 && C.jian === 3                // ④ 主动引爆不喂 C2（3 而不是 5）
+      && C.auto === 5 && C.forced === 2 && C.jian === 5                // ④ 主动引爆不喂 C2（5 层 = 满层引爆次数）
       && D.auto === 2 && D.forced === 0 && D.jian === 2
       && o.rev.auto === 1 && o.rev.jian === 0 && o.rev.buff === null   // ⑤ 反向自证
       && o.back.jian === 1 && !!o.back.buff;                            // 还原
@@ -13076,6 +13078,7 @@ export async function runAll() {
   //     ③ r31@13 命中 → 重置 → 16s 再引爆 1 次（**总 2 次**）
   //     ④ 链5 / 集谐模态 → 0 次（原文两个前置条件）
   //     ⑤ 参数化反向：临时 `layers:"6"` → 明细层数变 6、伤害低于上限那一下；临时 `remove:true` → 爆完层数清零
+  //     ★ v417：「爆完还剩几层」按**引爆那一击之后的账本 targetState** 判（轴末状态会被后续蚀域叠满再引爆，恒 0）
   let c369 = false, n369 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -13089,11 +13092,15 @@ export async function runAll() {
         var eff = (r.effDetail||[]).filter(function(d){ return d.name === '聚爆效应' && d.forced === true; });
         var base = (r.effDetail||[]).filter(function(d){ return d.name === '聚爆效应' && d.forced !== true; })[0] || null;
         var mech = (r.mech && r.mech['达妮娅']) || {};
+        // ★ v417：st 取「**引爆那一击之后**目标身上的层数」（账本逐击的 targetState），不再用轴末状态 ——
+        //   蚀域 10 跳之后轴末会再叠满并自然引爆一次（末态恒 0），测不出「是否移除层数」。
+        var _b0 = eff.length ? eff[0].t : null;
+        var _hit0 = (r.hits||[]).filter(function(h){ return h.t === _b0 && h.targetState; }).pop() || null;
         return { n: eff.length, ts: eff.map(function(d){ return d.t; }),
           layers: eff.length ? eff[0].stacks : 0, dmg: eff.length ? eff[0].dmg : 0,
           boost: eff.length ? eff[0].boost : 0, by: eff.length ? String(eff[0].burstBy||'') : '',
           baseDmg: base ? base.dmg : 0, pb: mech.pbBurst,
-          st: (r.targetState && r.targetState['聚爆效应'] ? r.targetState['聚爆效应'].stacks : 0) };
+          st: _hit0 ? (_hit0.targetState['聚爆效应'] || {}).stacks : 0 };
       }
       var ax = [mk(1,'r31'), mk(5,'r11'), mk(9,'r11'), mk(13,'r31'), mk(17,'r11')];
       var out = {};
@@ -13128,7 +13135,7 @@ export async function runAll() {
       && o.lay6.n >= 1 && o.lay6.layers === 6 && o.lay6.dmg < C.dmg     // ⑤ layers 参数化
       && o.rem.n >= 1 && o.rem.st === 0                          // ⑤ remove 参数化（原文不移除 → 爆完仍有层数）
       && C.st > 0
-      && o.back.n === 2 && o.back.st > 0;                        // 还原
+      && o.back.n === 2 && o.back.st > 0;                        // 还原（st = 引爆那一击之后的层数）
     n369 = "链6 聚爆：主动引爆 " + C.n + " 次（t=" + C.ts.join("/") + "）、层数 " + C.layers
       + "（上限，不是当前层数）、boost " + C.boost + "、伤害 " + C.dmg.toFixed(3)
       + " = 普通引爆 " + C.baseDmg.toFixed(3) + " 的 ×" + ratio.toFixed(3) + "（原文 +200%）"
@@ -13242,9 +13249,10 @@ export async function runAll() {
   //     「蚀域攻击间隔缩短至3秒」（4 链）
   //   ★ 这条机制是「时序型」——最容易错的不是数值而是**次数与每一跳的时刻**，所以逐条钉：
   //     ① 链 0 / 3：4 秒间隔 → **7 次**，时刻 = t+4×k（5,9,…,29），`auto:true`、`srcSkill:"r31"`、note 带「蚀域第k次」
-  //     ② 链 4 / 6：`byChain` 生效 → 3 秒间隔 → 7 次，时刻 t+3×k（4,7,…,22）
+  //     ② 链 4 / 6：`byChain` 生效 → 3 秒间隔 → **10 次**（v417 按原文改：`count:"auto"` = 窗口内排满），
+  //        时刻 t+3×k（4,7,10,13,16,19,22,25,28,31 —— 第 10 跳正好在 30 秒窗口边界上）
   //     ③ 参数化：count=3 → 3 次；interval=10（窗口 30）→ 3 次；start=2 → 首跳 t+7
-  //     ④ 原文口径量化：count="auto"（= 窗口内排满）→ 0/3 链仍 7 次、**4 链 10 次**（末跳 t+30）
+  //     ④ `count:"auto"`（= 数据现状）与 0/3 链的 7 次一致（0/3 链写数字与自动排满**等价**）
   //     ⑤ **反向自证**：摘掉 `r31.repeat` → 0 次；还原 → 7 次
   let c371 = false, n371 = "";
   try {
@@ -13282,16 +13290,16 @@ export async function runAll() {
     })()`));
     const eqT = (arr, exp) => arr.length === exp.length && exp.every((v, i) => Math.abs(arr[i] - v) < 1e-9);
     const E4 = [5, 9, 13, 17, 21, 25, 29];
-    const E3 = [4, 7, 10, 13, 16, 19, 22];
+    const E3 = [4, 7, 10, 13, 16, 19, 22, 25, 28, 31];
     c371 = o.bakOk && o.c0.n === 7 && eqT(o.c0.ts, E4) && o.c0.chrOk === true && o.c0.sidOk === true
       && o.c3.n === 7 && eqT(o.c3.ts, E4)
-      && o.c4.n === 7 && eqT(o.c4.ts, E3)
-      && o.c6.n === 7 && eqT(o.c6.ts, E3)
+      && o.c4.n === 10 && eqT(o.c4.ts, E3)                              // ② v417：4 链起 10 次（原文口径）
+      && o.c6.n === 10 && eqT(o.c6.ts, E3)
       && o.n3.n === 3 && eqT(o.n3.ts, [5, 9, 13])                    // ③ count 上限
       && o.iv10.n === 3 && eqT(o.iv10.ts, [11, 21, 31])               // ③ interval（窗口内只排得下 3 次）
       && o.off2.n === 7 && Math.abs(o.off2.ts[0] - 7) < 1e-9          // ③ 起始偏移 2 → 首跳 t+2+4
       && o.auto0.n === 7 && eqT(o.auto0.ts, E4)                       // ④ 等价口径（count:"auto"）
-      && o.auto4.n === 10 && Math.abs(o.auto4.ts[9] - 31) < 1e-9      // ④ 原文口径：4 链窗口内 10 次
+      && o.auto4.n === 10 && Math.abs(o.auto4.ts[9] - 31) < 1e-9      // ④ 4 链 10 次（末跳 t+30）
       && o.rev.n === 0                                                // ⑤ 反向自证
       && o.back.n === 7 && eqT(o.back.ts, E4);
     n371 = "链0/3：r11 **" + o.c0.n + " 次**（t=" + o.c3.ts.join("/") + "，同为达妮娅的自动 r11 ✓）"
@@ -13880,7 +13888,10 @@ export async function runAll() {
     })()`));
     c379 = goneOk && inDataOk && o.wnCount === 33 && o.wnZhe === '琼枝冰绡' && o.wnDiff === '千古洑流'
       && o.wlDiff === 5 && o.hints === 24 && o.modes === '同奏/电磁'
-      && o.jin === 48 && o.zanfei === 67 && o.shieldKeys === '千咲/尤诺/布兰特/桃祈/鉴心'
+      && o.jin === 48 && o.zanfei === 67
+      // ★ v417 迁移批 4-3：护盾表从「5 人 18 条纯秒数」扩成「7 人统一表」（合并了技能级 shield 的
+      //   夏空 r01 / 渊武 r1 两条），排序按 JS 默认（码点）—— 键集合变动本身就是要守的契约。
+      && o.shieldKeys === '千咲/夏空/尤诺/布兰特/桃祈/渊武/鉴心'
       && o.cnMap === '赞妮/菲比/守岸人';
     n379 = "引擎里旧文本：" + Object.keys(gone).map(k => k + (gone[k] ? "✓" : "✗")).join(" ")
       + "｜数据侧：" + Object.keys(inData).map(k => k + (inData[k] ? "✓" : "✗")).join(" ")
@@ -13889,6 +13900,150 @@ export async function runAll() {
       + "｜护盾表 " + o.shieldKeys + "｜charFull 三键 → chrCN：" + o.cnMap;
   } catch (e) { n379 = String(e.message); }
   add("C379", "9张角色键表搬进data(引擎0字面量表)", c379, n379);
+
+  // C380 迁移批 4-3（v417）：蚀域「按原文改 10 次」（用户 2026-11-19 拍板）
+  //   原文（1211.json 共鸣回路 天衣无缝 + mingzuo C4）：「生成蚀域，持续30秒…蚀域每4秒发动1次攻击」
+  //     ／ C4「蚀域攻击间隔缩短至3秒」→ 0~3 链 floor(30/4) = **7 次**、4~6 链 floor(30/3) = **10 次**。
+  //   断言：
+  //     ① 数据侧写法：`r31.repeat[0].count === "auto"`（「窗口 ÷ 间隔」决定的次数一律交给窗口算，
+  //        写死数字就会像 85 号 §5-Q1 那样少 3 跳）
+  //     ② 0/1/2/3 链：7 跳（t+4k），逐跳时刻一位不动（与 v413 的等价迁移完全相同）
+  //     ③ 4/5/6 链：10 跳（t+3k），第 10 跳正好落在 30 秒窗口边界（t+30）
+  //     ④ 归因（同一轴、同一套 buff）：count=7 → "auto" 的差 = 新增那 3 跳的直伤之和；
+  //        0~3 链的差必须**恰好 0**（一位不许变）
+  //     ⑤ 反向自证：把 count 写回 7 → 4 链回到 7 跳；还原 → 10 跳
+  let c380 = false, n380 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      cfg.mode = '聚爆';
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      // 一条小轮转：r31 在 t=3 施放 → 蚀域从 3 起排（0~3 链 7/11/…/31、4~6 链 6/9/…/33）
+      var axis = [mk(1,'r21'), mk(2,'a11'), mk(3,'r31'), mk(20,'a12'), mk(26,'a13'), mk(34,'a14')];
+      function go(chain){
+        cfg.chain = chain;
+        var r = runSimulation(axis, null);
+        var rep = (r.hits||[]).filter(function(h){ return h.sid === 'r11' && h.auto; });
+        return { n: rep.length, ts: rep.map(function(h){ return +h.t.toFixed(3); }),
+          cum: +r.cum.toFixed(6), eff: +r.effTotal.toFixed(6),
+          sum: +rep.reduce(function(a,h){ return a + h.detail.dmgVal; }, 0).toFixed(6) };
+      }
+      var sdR = SKILLS['达妮娅'].filter(function(x){ return x.code === 'r31'; })[0];
+      var cnt = sdR.repeat[0].count;
+      var bak = JSON.parse(JSON.stringify(sdR.repeat));
+      var out = { cnt: String(cnt), c: {}, d: {} };
+      [0,1,2,3,4,5,6].forEach(function(c){ out.c['c'+c] = go(c); });
+      // 归因：同轴 count=7 的那一版
+      [0,3,4,6].forEach(function(c){
+        sdR.repeat[0].count = 7; var a = go(c);
+        sdR.repeat[0].count = 'auto'; var b = go(c);
+        out.d['c'+c] = { sevenN:a.n, autoN:b.n, dCum:+(b.cum-a.cum).toFixed(6),
+          dEff:+(b.eff-a.eff).toFixed(6), dSum:+(b.sum-a.sum).toFixed(6),
+          extraTs:b.ts.filter(function(t){ return a.ts.indexOf(t) < 0; }) };
+      });
+      sdR.repeat = bak;
+      out.back = go(4);
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const eqT = (arr, exp) => arr.length === exp.length && exp.every((v, i) => Math.abs(arr[i] - v) < 1e-9);
+    const T7 = [7, 11, 15, 19, 23, 27, 31];
+    const T10 = [6, 9, 12, 15, 18, 21, 24, 27, 30, 33];
+    c380 = o.cnt === "auto"
+      && [0,1,2,3].every(c => o.c['c'+c].n === 7 && eqT(o.c['c'+c].ts, T7))
+      && [4,5,6].every(c => o.c['c'+c].n === 10 && eqT(o.c['c'+c].ts, T10))
+      && Math.abs(o.c.c4.ts[9] - (3 + 30)) < 1e-9                      // 第 10 跳在窗口边界（t+30）
+      && o.d.c0.sevenN === o.d.c0.autoN && o.d.c0.dCum === 0 && o.d.c0.dEff === 0   // 0 链一位不动
+      && o.d.c3.sevenN === o.d.c3.autoN && o.d.c3.dCum === 0 && o.d.c3.dEff === 0   // 3 链一位不动
+      && o.d.c4.extraTs.length === 3 && o.d.c4.dCum > 0                // 4 链多 3 跳、直伤增加
+      && o.d.c6.extraTs.length === 3 && o.d.c6.dCum > 0
+      && o.back.n === 10;                                              // 还原
+    n380 = '数据写法 count="' + o.cnt + '"（窗口算次数）'
+      + "｜0~3 链 **" + o.c.c0.n + " 跳**（" + o.c.c0.ts.join("/") + "）一位不动"
+      + "｜4~6 链 **" + o.c.c4.n + " 跳**（" + o.c.c4.ts.join("/") + "，第 10 跳 " + o.c.c4.ts[9] + " = 施放后 30s）"
+      + "｜归因（同轴 count=7 → auto）：链0 " + o.d.c0.dCum.toFixed(3) + " / 链3 " + o.d.c3.dCum.toFixed(3)
+      + " / **链4 +" + o.d.c4.dCum.toFixed(3) + "**（新增 " + o.d.c4.extraTs.join("/") + "，效应 +" + o.d.c4.dEff.toFixed(3) + "）"
+      + " / **链6 +" + o.d.c6.dCum.toFixed(3) + "**（新增 " + o.d.c6.extraTs.join("/") + "）"
+      + "｜反向自证（count 写回 7）：4 链 7 跳；还原 → " + o.back.n + " 跳";
+  } catch (e) { n380 = String(e.message); }
+  add("C380", "蚀域次数按原文(4~6链10跳)", c380, n380);
+
+  // C381 迁移批 4-3（v417）：技能护盾的**唯一来源**（88 号 §7-Q2 收口）
+  //   背景：以前「技能护盾」有两份 —— `DATA_SHIELD_GRANT`（只喂窗口 buff）+ 技能级 `shield:{dur}`（只喂
+  //     shieldState/护盾套），4 组数值不一致。本批按原文 skillInfo 核定后合并成一份、技能级字段物理删除。
+  //   逐组原文（`_scripts\_appfeng-cache\*.json`）：
+  //     · 尤诺 1410 固有【盈昇】「每次施放…获得1个基于自身攻击32%的护盾，持续**15秒**」＋ mingzuo C4
+  //       「施放重击·至臻的完满时，队伍中的角色获得…160%的护盾，持续时间**30秒**」→ e4 取 C4 的 30 秒
+  //     · 桃祈 1601 共鸣回路 skillInfo「护盾持续时间 **18**」（旧表 30 秒是误读 C3「磐岩护壁 30 秒」）
+  //     · 鉴心 1405 共鸣回路 skillInfo「护盾持续时间 **30**」（旧值 12/15 两边都无据）
+  //     · 千咲 1508 共鸣回路「锯环·终结…附近队伍中所有角色获得护盾，持续**30秒**」＋ 护盾量 2000+80%攻击
+  //   断言：
+  //     ① 表值（4 组 + 原有 3 组）；② 运行时窗口时长与表一致；③ 覆盖面：夏空 r01 / 渊武 r1 从技能级
+  //     搬进表后**也有窗口了**（以前只触发护盾套）；④ 引擎/数据里技能级 `shield` 0 命中；
+  //     ⑤ 反向自证：改表里桃祈 a21 的 dur → 窗口跟着变；删掉该条 → 无窗口；还原 → 18 秒
+  let c381 = false, n381 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dSkills = await fs.readFile(path.join(WS, "data", "角色-技能.js"), "utf8");
+    const o = JSON.parse(run(`(function(){
+      var G = window.DATA_SHIELD_GRANT || {};
+      var out = { tbl: {}, win: {} };
+      function pick(cn, sid){ var t = G[cn] || {}; var s = t[sid]; return s ? { dur:s.dur, team:!!s.team, stat:s.stat||'', pct:s.pct, flat:s.flat } : null; }
+      out.tbl.yn_e4 = pick('尤诺','e4'); out.tbl.yn_e1 = pick('尤诺','e1');
+      out.tbl.tq_a21 = pick('桃祈','a21');
+      out.tbl.jx_e21 = pick('鉴心','e21'); out.tbl.jx_e31 = pick('鉴心','e31'); out.tbl.jx_e34 = pick('鉴心','e34');
+      out.tbl.qx_r21 = pick('千咲','r21');
+      out.tbl.xk_r01 = pick('夏空','r01'); out.tbl.yw_r1 = pick('渊武','r1'); out.tbl.bl_a11 = pick('布兰特','a11');
+      out.keys = Object.keys(G).sort().join('/');
+      out.skShield = 0;
+      for (var cn in SKILLS) { var arr = SKILLS[cn] || []; for (var i=0;i<arr.length;i++) if (arr[i] && arr[i].shield) out.skShield++; }
+      function mk(t, chr, sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function win(cn, sid){
+        ensureChar(cn);
+        var r = runSimulation([mk(1,cn,sid)], null);
+        var b = (r.buffs||[]).filter(function(x){ return String(x.id).indexOf('auto_shield_') === 0; })[0] || null;
+        return b ? +(b.end - b.start).toFixed(3) : null;
+      }
+      [['尤诺','e4'],['尤诺','e1'],['桃祈','a21'],['桃祈','a23'],['鉴心','e21'],['鉴心','e31'],['鉴心','e34'],
+       ['千咲','r21'],['夏空','r01'],['渊武','r1'],['布兰特','a11']].forEach(function(p){
+        out.win[p[0]+':'+p[1]] = win(p[0], p[1]);
+      });
+      // ⑤ 反向自证：改 / 删表项
+      var bak = JSON.parse(JSON.stringify(G['桃祈']));
+      G['桃祈'].a21.dur = 5;
+      out.mut5 = win('桃祈','a21');
+      delete G['桃祈'].a21;
+      out.del = win('桃祈','a21');
+      window.DATA_SHIELD_GRANT['桃祈'] = bak;
+      out.back = win('桃祈','a21');
+      return JSON.stringify(out);
+    })()`));
+    const t = o.tbl;
+    c381 = o.keys === '千咲/夏空/尤诺/布兰特/桃祈/渊武/鉴心'
+      && t.yn_e4.dur === 30 && t.yn_e4.team === true && t.yn_e1.dur === 15 && t.yn_e1.team === false
+      && t.tq_a21.dur === 18 && t.tq_a21.stat === 'def'
+      && t.jx_e21.dur === 30 && t.jx_e31.dur === 30 && t.jx_e34.dur === 30
+      && t.qx_r21.dur === 30 && t.qx_r21.team === true && t.qx_r21.flat === 2000 && Math.abs(t.qx_r21.pct - 0.8) < 1e-9
+      && t.xk_r01.dur === 4 && t.yw_r1.dur === 10 && t.bl_a11.dur === 30
+      && o.skShield === 0 && !/\.shield\b/.test(html) && !/"shield"\s*:/.test(dSkills)
+      && o.win['尤诺:e4'] === 30 && o.win['尤诺:e1'] === 15
+      && o.win['桃祈:a21'] === 18 && o.win['桃祈:a23'] === 18
+      && o.win['鉴心:e21'] === 30 && o.win['鉴心:e31'] === 30 && o.win['鉴心:e34'] === 30
+      && o.win['千咲:r21'] === 30 && o.win['夏空:r01'] === 4 && o.win['渊武:r1'] === 10 && o.win['布兰特:a11'] === 30
+      && o.mut5 === 5 && o.del === null && o.back === 18;
+    n381 = "唯一表 " + o.keys + " ｜尤诺 e4 " + t.yn_e4.dur + "s/C4·队伍（e1 " + t.yn_e1.dur + "s 固有）"
+      + "｜桃祈 18s×3（防御盾）｜鉴心 30s×5｜千咲 30s/2000+" + (t.qx_r21.pct * 100) + "%攻击·队伍"
+      + "｜夏空 4s｜渊武 10s｜布兰特 30s"
+      + "｜运行时窗口：尤诺 e4=" + o.win['尤诺:e4'] + " / 桃祈 a21=" + o.win['桃祈:a21']
+      + " / 鉴心 e31=" + o.win['鉴心:e31'] + " / 千咲 r21=" + o.win['千咲:r21']
+      + " / 夏空 r01=" + o.win['夏空:r01'] + "（新增覆盖）/ 渊武 r1=" + o.win['渊武:r1'] + "（新增覆盖）"
+      + "｜技能级 shield：" + o.skShield + " 处（引擎 `sd.shield` " + (/\.shield\b/.test(html) ? "仍在 ✗" : "0 ✓")
+      + "、数据 \"shield\": " + (/"shield"\s*:/.test(dSkills) ? "仍在 ✗" : "0 ✓") + "）"
+      + "｜反向自证：dur=5 → " + o.mut5 + "s；删表项 → " + o.del + "；还原 → " + o.back + "s";
+  } catch (e) { n381 = String(e.message); }
+  add("C381", "技能护盾唯一来源(DATA_SHIELD_GRANT)", c381, n381);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
