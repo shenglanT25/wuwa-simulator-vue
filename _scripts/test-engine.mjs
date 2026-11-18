@@ -11704,6 +11704,166 @@ export async function runAll() {
   } catch (e) { n347 = String(e.message); }
   add("C347", "露西C2/C3迁移(450/×1.65)", c347, n347);
 
+  // C348 迁移批 2a-2（v405）：陆·赫斯 空11【判决大地裂响】落地 → 引爆日髓阵列 a21
+  //   迁移方式：`expandAuto()` 里 `chrCN(ev.chr) === "陆·赫斯" && String(ev.skill) === "空11"` 内联**删除**，
+  //             改由 `data\角色-技能.js` 的 `空11.followUp = [{skill:"a21", delay:0.01, note:"日髓阵列引爆"}]` 驱动
+  //             （与折枝/坎特蕾拉的 `auto.timesAdd` 同族：数据声明、引擎通用循环，不认角色名）。
+  //   断言：① 一行 空11 展开成两行：a21 在 +0.01 秒、auto:true、note 末尾「日髓阵列引爆」
+  //         ② 真跑一遍：空11 之后存在 a21 命中，倍率是 a21 自己的 153.45（不是 空11 的 306.9）
+  //         ③ 反向自证：清空 followUp → 只剩 1 行（a21 消失）；还原 → 2 行
+  //         ④ 引擎源码里 `chrCN(ev.chr) === "陆·赫斯"` 0 命中
+  let c348 = false, n348 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var mk = function(t,sid){ return {t:t, chr:'陆·赫斯', skill:sid, mult:null, times:1, res:0, note:''}; };
+      var ax = expandAuto([mk(5.0,'空11')]);
+      var sd = skillDef('陆·赫斯','空11');
+      var bak = sd.followUp;
+      var r0 = runSimulation([mk(5.0,'空11')], null);
+      var a21 = (r0.hits||[]).filter(function(h){ return h.sid === 'a21'; })[0] || {};
+      sd.followUp = [];
+      var r1 = runSimulation([mk(5.0,'空11')], null);
+      var a21off = (r1.hits||[]).filter(function(h){ return h.sid === 'a21'; })[0] || null;
+      sd.followUp = bak;
+      var r2 = runSimulation([mk(5.0,'空11')], null);
+      var a21back = (r2.hits||[]).filter(function(h){ return h.sid === 'a21'; })[0] || null;
+      return JSON.stringify({
+        rows: ax.map(function(e){ return [e.t, e.skill, !!e.auto, e.note||'']; }),
+        mult: a21.mult, t: a21.t, n0: (r0.hits||[]).length,
+        off: !!a21off, back: !!a21back, n1: (r1.hits||[]).length, n2: (r2.hits||[]).length
+      });
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const noBranch = !/chrCN\(ev\.chr\)\s*===\s*"陆·赫斯"/.test(html);
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    c348 = o.rows.length === 2 && o.rows[1][1] === 'a21' && o.rows[1][2] === true
+      && near(o.rows[1][0], 5.01) && /日髓阵列引爆/.test(o.rows[1][3])
+      && near(o.mult, 153.45) && near(o.t, 5.01)
+      && o.off === false && o.n1 === 1 && o.back === true && o.n2 === 2
+      && noBranch;
+    n348 = "expandAuto：空11 1 行 → " + o.rows.length + " 行（第二行 t=" + o.rows[1][0] + " " + o.rows[1][1]
+      + " auto=" + o.rows[1][2] + " note=「" + o.rows[1][3] + "」）｜命中：a21 倍率 " + o.mult + "、t=" + o.t
+      + "｜反向自证：清空 followUp → a21 " + (o.off ? "仍在 ✗" : "消失 ✓") + "（" + o.n1 + " 行），还原 → "
+      + (o.back ? "回来 ✓" : "没回来 ✗") + "（" + o.n2 + " 行）｜引擎源码 陆·赫斯 内联：" + (noBranch ? "0 处 ✓" : "仍存在 ✗");
+  } catch (e) { n348 = String(e.message); }
+  add("C348", "陆·赫斯空11→a21(followUp)", c348, n348);
+
+  // C349 迁移批 2a-2（v405）：穗穗 C2「触发异常效应者爆伤 +50%/30s」—— **事件驱动归属**
+  //   原文（1110 mingzuo C2）：「…队伍中的角色为目标附加【光噪/聚爆/霜渐/风蚀/电磁效应】后，
+  //   使**触发该效果的角色**暴击伤害提升50%，持续30秒」。
+  //   ★ 67 号 §6-E8 的坑：静态 BUFFS 按「技能所有者」归属，这条要按「谁触发了事件」归属。
+  //     迁移方式：`DATA_STATES.穗穗` 的 pre 规则 + `forChr:["{evChr}"]`（`_writeBuffs` 对 forChr 做 `{}` 模板求值，
+  //     `evChr` = 本次事件的角色）。**不是** `forChr:["穗穗"]`、也不是 `chr:"穗穗"`。
+  //   断言：① 0/1 链无这条；2 链有（value 0.5、窗口 30 秒、team 未置）
+  //         ② 归属 = **触发者达妮娅**（`forChr == 达妮娅`），且达妮娅的 a1 伤害因它变高
+  //         ③ 反向自证：清空穗穗的 rules → 2 链也没有这条，伤害回到 0 链的值；还原后回来
+  //         ④ 引擎源码里穗穗已无内联（`chrCN(ev.chr) === "穗穗"`、`buffMap.set("ss_c2_cdm")`、
+  //            `const ssChain` / `const ssKey` 全部 0 命中）
+  let c349 = false, n349 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['穗穗','达妮娅'].forEach(ensureChar);
+      var s = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {};
+      var d = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var os = s.chain, od = d.chain;
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function go(ch){
+        s.chain = ch; d.chain = 0;
+        // 达妮娅 a14 附加【聚爆效应】→ 触发者 = 达妮娅（队友，不是穗穗自己）；a1 看她吃到的伤害
+        var r = runSimulation([mk(1,'达妮娅','a14'), mk(2,'达妮娅','a01'), mk(3,'穗穗','a01')], null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'ss_c2_cdm'; })[0] || null;
+        var hd = (r.hits||[]).filter(function(h){ return h.sid === 'a01' && h.chr === '达妮娅'; })[0] || {};
+        return { has: !!b, forChr: b ? b.forChr.join('/') : '', v: b ? b.value : null,
+          win: b ? +(b.end - b.start).toFixed(3) : null, team: !!(b && b.team), dmg: hd.dmg || 0 };
+      }
+      var c0 = go(0), c1 = go(1), c2 = go(2);
+      var S = window.DATA_STATES['穗穗'], bak = S.rules;
+      S.rules = [];
+      var rev = go(2);
+      S.rules = bak;
+      var after = go(2);
+      s.chain = os; d.chain = od;
+      return JSON.stringify({ c0: c0, c1: c1, c2: c2, rev: rev, after: after });
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const noBranch = !/chrCN\(ev\.chr\)\s*===\s*"穗穗"/.test(html)
+      && !/buffMap\.set\(\s*"ss_c2_cdm"/.test(html)
+      && !/const ssChain\s*=/.test(html) && !/const ssKey\s*=/.test(html);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c349 = !o.c0.has && !o.c1.has && o.c2.has && o.c2.v === 0.5 && near(o.c2.win, 30) && !o.c2.team
+      && o.c2.forChr === '达妮娅' && o.c2.dmg > o.c0.dmg
+      && !o.rev.has && near(o.rev.dmg, o.c0.dmg) && o.after.has && near(o.after.dmg, o.c2.dmg)
+      && noBranch;
+    n349 = "0/1/2 链：" + (o.c0.has ? "有" : "无") + "/" + (o.c1.has ? "有" : "无") + "/"
+      + (o.c2.has ? "有" : "无") + "｜2 链：value " + o.c2.v + "、窗口 " + o.c2.win + " 秒、team=" + o.c2.team
+      + "、**归属 forChr = " + o.c2.forChr + "**（触发者，不是穗穗）"
+      + "｜达妮娅 a1 伤害 " + o.c0.dmg.toFixed(6) + " → " + o.c2.dmg.toFixed(6)
+      + "｜反向自证：清空穗穗 rules → 无这条、" + o.rev.dmg.toFixed(6) + "（回到 0 链值）；还原 → "
+      + o.after.dmg.toFixed(6) + "｜引擎源码穗穗内联：" + (noBranch ? "0 处 ✓" : "仍存在 ✗");
+  } catch (e) { n349 = String(e.message); }
+  add("C349", "穗穗C2给触发者(事件驱动)", c349, n349);
+
+  // C350 迁移批 2a-2（v405）：丹瑾 C2「目标带【朱蚀之刻】时，丹瑾伤害 +20%」—— 写 + 撤销
+  //   迁移方式：`DATA_STATES.丹瑾` 两条互补规则（`phase:"after"`，条件成立写 `dj_c2_dmg`、
+  //   不成立 `buff:{id:"dj_c2_dmg", off:true}` 撤销）。撤销原语 = v400 的 `buff[].off`（26 号 §4.9 D26）。
+  //   断言：① 0 链无这条、2 链有；e12（附加朱蚀之刻）之后的 a1 吃到 ×1.2 区
+  //         ② **撤销半边**：直接走 Mech.post —— 目标带朱蚀之刻 → 写出 `dj_c2_dmg`；再没有 → buff 被删
+  //         ③ 反向自证：把撤销那条规则摘掉 → 第二击后 buff 仍留着（证明删除来自这条规则）
+  //         ④ 引擎源码里 `chrCN(ev.chr) === "丹瑾"` 与 `dj_c2_dmg` 双 0 命中
+  let c350 = false, n350 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丹瑾');
+      var cfg = ECHO_CONFIG['丹瑾'] = ECHO_CONFIG['丹瑾'] || {};
+      var oc = cfg.chain;
+      var mk = function(t,sid){ return {t:t, chr:'丹瑾', skill:sid, mult:null, times:1, res:0, note:''}; };
+      function go(ch){
+        cfg.chain = ch;
+        var r = runSimulation([mk(1,'e12'), mk(2,'a1')], null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'dj_c2_dmg'; })[0] || null;
+        var h = (r.hits||[]).filter(function(x){ return x.sid === 'a1'; })[0] || {};
+        return { has: !!b, v: b ? b.value : null, dmg: h.dmg || 0, mul: (h.detail && h.detail.dmgMult) || 0 };
+      }
+      var c0 = go(0), c2 = go(2);
+      cfg.chain = 2;
+      var sd = skillDef('丹瑾','a1'), ev = {t:2, chr:'丹瑾', skill:'a1'};
+      var m = Mech.initTeam(['丹瑾'], function(){ return false; });
+      var bm = new Map();
+      Mech.post(m, ev, sd, 2, {'朱蚀之刻':{stacks:1, until:99}}, [], {buffMap: bm});
+      var wrote = bm.has('dj_c2_dmg');
+      var vWrite = (bm.get('dj_c2_dmg')||{}).value;
+      Mech.post(m, ev, sd, 3, {}, [], {buffMap: bm});
+      var removed = !bm.has('dj_c2_dmg');
+      var S = window.DATA_STATES['丹瑾'], bak = S.rules.slice();
+      S.rules = [bak[0]];
+      var m2 = Mech.initTeam(['丹瑾'], function(){ return false; });
+      var bm2 = new Map();
+      Mech.post(m2, ev, sd, 2, {'朱蚀之刻':{stacks:1, until:99}}, [], {buffMap: bm2});
+      Mech.post(m2, ev, sd, 3, {}, [], {buffMap: bm2});
+      var stayed = bm2.has('dj_c2_dmg');
+      S.rules = bak;
+      cfg.chain = oc;
+      return JSON.stringify({ c0: c0, c2: c2, wrote: wrote, vWrite: vWrite,
+        removed: removed, stayed: stayed, rules: S.rules.length });
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const noBranch = !/chrCN\(ev\.chr\)\s*===\s*"丹瑾"/.test(html)
+      && !/buffMap\.set\(\s*"dj_c2_dmg"/.test(html) && !/buffMap\.delete\(\s*"dj_c2_dmg"/.test(html);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c350 = !o.c0.has && o.c2.has && o.c2.v === 0.2 && o.c2.dmg > o.c0.dmg
+      && near(o.c2.mul - o.c0.mul, 0.2)
+      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 2
+      && noBranch;
+    n350 = "0 链：" + (o.c0.has ? "有 ✗" : "无 ✓") + "｜2 链：value " + o.c2.v + "，e12 之后的 a1 伤害 "
+      + o.c0.dmg.toFixed(6) + " → " + o.c2.dmg.toFixed(6) + "（倍率区 ×" + (o.c2.mul / o.c0.mul).toFixed(4) + "）"
+      + "｜撤销半边（Mech.post）：带朱蚀之刻 → 写出 dj_c2_dmg（" + o.vWrite + " ✓）；再没有 → "
+      + (o.removed ? "buff 已删 ✓" : "还在 ✗")
+      + "｜反向自证：摘掉撤销规则 → 第二击后 " + (o.stayed ? "仍留着 ✓" : "被删 ✗（说明删除另有来源）")
+      + "｜引擎源码丹瑾内联：" + (noBranch ? "0 处 ✓" : "仍存在 ✗");
+  } catch (e) { n350 = String(e.message); }
+  add("C350", "丹瑾C2写/撤(buff.off)", c350, n350);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

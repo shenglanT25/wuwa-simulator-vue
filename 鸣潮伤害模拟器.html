@@ -3486,6 +3486,11 @@
             + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'',mainMult=env.mainMult||0,"
             // v378 B6：spend = 轴行「消耗」列（null = 没填）；effName/effStacks = 附加即结算的效应名与层数
             + "spend=env.spend,effName=env.effName||'',effStacks=env.effStacks||0,"
+            // ★ v405 迁移批 2a-2：`evChr` = **本次事件是谁施放的**（轴行 chr 原样，可能是拼音键）。
+            //   与「声明者自己」刻意分开：`forChr` / 名字模板里可以写 `{evChr}`，用来表达
+            //   「把这条 buff 给**触发者**」——事件驱动语义，不认角色名。
+            //   第一个用户：穗穗 C2（触发异常效应者暴伤 +50%，触发者可能是队友达妮娅）。
+            + "evChr=env.evChr||'',"
             // ★ v402 迁移批 2-5：`harmBoost` = 本角色的【谐度破坏增幅】（ECHO_CONFIG.harmBoost，缺省 10）。
             //   通用变量、不认角色名；第一个用户是陆·赫斯 C6「对拥有【集谐·干涉】的目标视为额外 +2 层」
             //   （每层 = 谐度破坏增幅 × 0.12% 最终伤害 —— 旧内联直接把 ECHO_CONFIG.harmBoost 硬编码在这一条里）。
@@ -3536,6 +3541,8 @@
       function _evInfo(sd, ev2) {
         return {
           auto: !!(ev2 && ev2.auto),
+          // ★ v405：本次事件的角色（`forChr:"{evChr}"` / 名字模板 {evChr} 用；事件驱动归属的唯一来源）
+          evChr: String((ev2 && ev2.chr) || ""),
           stype: String((sd && sd.type) || ""),
           cast: (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes.slice() : [],
           code: String((sd && (sd.code || sd.id)) || (ev2 && ev2.skill) || ""),
@@ -3596,7 +3603,17 @@
           if (bf.forNext) {
             if (!hooks.next) continue;          // 没有下一位登场角色 → 不给（与静态 forNext 一致）
             o.forChr = [hooks.next];
-          } else if (bf.forChr) o.forChr = bf.forChr.slice();
+          } else if (bf.forChr) {
+            // ★ v405 迁移批 2a-2：`forChr` 的**元素可以写 `{表达式}` 模板**（与 `name`/`effect` 同一套 `_tpl`）——
+            //   唯一用途是「把这条 buff 发给**事件触发者**」：`forChr:["{evChr}"]`。
+            //   为什么必须走模板而不是照抄静态 BUFFS 的归属判据：静态条目按「技能所有者」归属
+            //   （`b.chr` 对 `ev.chr`），而这条要按**谁触发了事件**归属（67 号 §6-E8）。
+            //   兼容：不含 `{` 的字符串 / 数组一字不改（既有 33 个声明的 `forChr:["丹瑾"]` 行为不变）。
+            const _fc = Array.isArray(bf.forChr) ? bf.forChr : [bf.forChr];
+            o.forChr = _fc.map(function (c) {
+              return (typeof c === "string" && c.indexOf("{") >= 0) ? String(_tpl(c, env)) : c;
+            });
+          }
           hooks.buffMap.set(o.id, o);
         }
       }
@@ -3686,6 +3703,20 @@
             const _cts = (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes : [String((sd && sd.type) || "")];
             const _want = Array.isArray(w.cast) ? w.cast : [w.cast];
             if (!_want.some(function (x) { return _cts.indexOf(String(x)) >= 0; })) return false;
+          }
+          // ★ v405 迁移批 2a-2：`when.effAny` = 本次命中「**声明附加的效应**」与给定列表有交集。
+          //   收集口径与旧内联逐字一致（不认角色名）：`sd.applyEffect` + `sd.eff` + `CHARS[角色的].effects`。
+          //   第一个用户：穗穗 C2「队伍角色为目标附加【光噪/聚爆/霜渐/风蚀/电磁效应】后…」。
+          //   ★ 注意它只看「技能声明了要附加什么」，不看目标身上最终有几层（旧内联也是这么判的）——
+          //     所以顶到上限、被替换（霜渐→霜冻）都照样算「触发」。
+          if (w.effAny) {
+            const _ap = [];
+            if (sd && sd.applyEffect) _ap.push(String(sd.applyEffect));
+            if (sd && sd.eff) _ap.push(String(sd.eff));
+            const _ce = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
+            for (const _e of _ce) _ap.push(String(_e));
+            const _wantEff = Array.isArray(w.effAny) ? w.effAny : [w.effAny];
+            if (!_wantEff.some(function (x) { return _ap.indexOf(String(x)) >= 0; })) return false;
           }
         }
         return true;
@@ -4764,12 +4795,23 @@
       const base = axis.slice().sort((a, b) => a.t - b.t);
       for (const ev of axis) {
         out.push(ev);
-        // 陆·赫斯【判决大地裂响】落地 → 引爆日髓阵列（a21）
-        if (chrCN(ev.chr) === "陆·赫斯" && String(ev.skill) === "空11") {
-          out.push({
-            t: +(ev.t + 0.01).toFixed(3), chr: ev.chr, skill: "a21", auto: true, srcSkill: "空11",
-            note: (ev.note || "") + " · 日髓阵列引爆"
-          });
+        // 技能级「落地追加事件」（★ v405 迁移批 2a-2：数据驱动，引擎不再认角色名）
+        //   `data\角色-技能.js` 的 `sd.followUp = [{skill, delay, note}]` —— 施放该技能后 delay 秒
+        //   自动追加一次同角色的技能事件（进入 fullAxis，与手写轴行同等对待：会触发 buff、会走效应附加）。
+        //   第一个用户 = 陆·赫斯 空11【判决大地裂响】：原文（1510.json 空中攻击）
+        //     「一跃而下，造成衍射伤害，此伤害为普攻伤害，**落地时立即引爆日髓阵列**，并回复全部耐力」
+        //     → `followUp:[{skill:"a21", delay:0.01, note:"日髓阵列引爆"}]`（a21 = 日髓阵列伤害）。
+        //   与 `auto.timesAdd`（B8 折枝/坎特蕾拉）同一族：数据声明、引擎通用循环。
+        const _fuSd = skillDef(ev.chr, ev.skill);
+        if (_fuSd && Array.isArray(_fuSd.followUp)) {
+          for (const _fu of _fuSd.followUp) {
+            if (!_fu || !_fu.skill) continue;
+            const _fuDelay = (_fu.delay == null) ? 0.01 : Number(_fu.delay);
+            out.push({
+              t: +(ev.t + _fuDelay).toFixed(3), chr: ev.chr, skill: String(_fu.skill), auto: true,
+              srcSkill: String(ev.skill), note: (ev.note || "") + " · " + (_fu.note || "追加")
+            });
+          }
         }
         // 白芷【频隙回响】：基础 4 段，每 2.5 秒消耗 1 段；4 链额外 +2 段
         if (chrCN(ev.chr) === "白芷" && String(ev.skill) === "r1") {
@@ -5687,8 +5729,8 @@
       //       ③ 转化那一步（电磁爆发 → 霆心域）留空并在 32 号报告写清卡在哪。
       const xinTxy = xinKey ? { v: 0, max: 100 } : null;
       // 穗穗共鸣链（v363 B1）：C2 的触发口径要读链数
-      const ssKey = [...axisChrs].find(function (c) { return chrCN(c) === "穗穗"; });
-      const ssChain = ssKey ? ((ECHO_CONFIG[ssKey] || {}).chain || 0) : 0;
+      //   ★ v405 迁移批 2a-2：C2 已搬进 `DATA_STATES.穗穗`（`chainMin:2` 由声明侧判），这两个常量（ssKey/ssChain）
+      //   在引擎里已无读者 —— 按批 1「只做减法」的约定**物理删除**（27 号「角色查找族」同时少 1 处）。
       const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
       // ★ v397 迁移批 1：锁暝的 suoRes 旧状态对象已物理删除（妄执/念相/禁锁契主/协契/延奏窗口
       //   全部由 data\机制-状态.js 的 DATA_STATES.锁暝 驱动，_mech 里）。
@@ -6475,24 +6517,15 @@
             });
           }
         }
-        // 穗穗2链（v363 B1）：山河水境内队伍角色附加【光噪/聚爆/霜渐/风蚀/电磁效应】后，
-        //   使**触发该效果的角色**暴击伤害 +50%，30 秒（1110.json mingzuo C2）
+        // 穗穗2链：山河水境内队伍角色附加【光噪/聚爆/霜渐/风蚀/电磁效应】后，使**触发该效果的角色**暴击伤害 +50%，30 秒
+        //   ★ v405 迁移批 2a-2：整段旧内联已物理删除 —— 现由 `data\机制-状态.js` 的 `DATA_STATES.穗穗`
+        //   第 1 条规则承担（`on:"hit", phase:"pre", anyChr:true, chainMin:2, when:{effAny:[…5 个效应…]}` +
+        //   `buff:{id:"ss_c2_cdm", zone:"cdm", value:0.5, dur:30, forChr:["{evChr}"]}`）。
+        //   ★ 事件驱动语义的保留方式：`forChr:["{evChr}"]` —— `evChr` = 本次事件的角色（v405 新增通用表达式变量），
+        //     引擎 `_writeBuffs` 对 `forChr` 元素做 `{}` 模板求值。这不是照搬静态 BUFFS 的「技能所有者」归属，
+        //     而是「谁触发了这次事件就发给谁」（触发者可能是队友，轴里就是达妮娅 a14）。
         //   原文两条限制未建模（已在 23 号文档登记）：① 山河水境场地（穗穗在队即视为生效）；
-        //   ② 「造成对应异常效应伤害 / 消耗目标虚湮层数」这两种触发源（现在只认「附加」）
-        if (ssChain >= 2) {
-          const _apS = [];
-          if (sd.applyEffect) _apS.push(String(sd.applyEffect));
-          if (sd.eff) _apS.push(String(sd.eff));
-          const _ceS = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
-          for (const _e of _ceS) _apS.push(String(_e));
-          const SS_EFFS = ["光噪效应", "聚爆效应", "霜渐效应", "风蚀效应", "电磁效应"];
-          if (_apS.some(function (x) { return SS_EFFS.indexOf(x) >= 0; })) {
-            buffMap.set("ss_c2_cdm", {
-              id: "ss_c2_cdm", name: "穗穗2链·触发异常效应者爆伤+50%(30s)", zone: "cdm", value: 0.50,
-              start: (ev.t || 0), end: (ev.t || 0) + 30, forChr: [ev.chr], scope: "team", who: "穗穗"
-            });
-          }
-        }
+        //   ② 「造成对应异常效应伤害 / 消耗目标虚湮层数」这两种触发源（现在只认「附加」）。
         // 安可1链（普攻命中 → 热熔伤害 +3%/层，≤4 层 / 6 秒）
         //   ★ v400 迁移批 2-3：旧内联已物理删除 —— 现由 DATA_STATES.安可 的三条 pre 规则求值
         //   （过期清零 / 普攻叠层 / 写 or 撤 `an_c1_elem`），见 71 号 §1.1 的逐位证据。
@@ -6655,13 +6688,11 @@
           });
         } else if (buffMap.has("bl_sanji")) buffMap.delete("bl_sanji");
         // 丹瑾2链：目标带【朱蚀之刻】时，丹瑾伤害+20%
-        if (chrCN(ev.chr) === "丹瑾" && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 2)
-          && stateStacks(targetState, "朱蚀之刻") > 0) {
-          buffMap.set("dj_c2_dmg", {
-            id: "dj_c2_dmg", name: "丹瑾2链·对朱蚀之刻目标伤害+20%", zone: "dmg",
-            value: 0.20, forChr: ["丹瑾"], start: 0, end: 1e4, scope: "self", who: "丹瑾"
-          });
-        } else if (buffMap.has("dj_c2_dmg")) buffMap.delete("dj_c2_dmg");
+        //   ★ v405 迁移批 2a-2：整段旧内联已物理删除 —— 现由 `data\机制-状态.js` 的 `DATA_STATES.丹瑾`
+        //   两条互补规则承担（`phase:"after"` + `if:"target['朱蚀之刻'] > 0"` 写 `dj_c2_dmg` /
+        //   `<= 0` 时 `buff:{id:"dj_c2_dmg", off:true}` 撤销）。撤销原语是 v400 补的 `buff[].off`（26 号 §4.9 D26）。
+        //   ★ `phase:"after"` 是**照抄旧位置**：旧内联在 `TL.applyEffects` 之后，所以「附加朱蚀之刻的那一击自己不吃」
+        //     这个细节必须保留（写成 `pre` 每档差 1 行，76 号 §2.3）。等价证据：丹瑾轴 0/2/4/6 链 76 行 0 差异。
         // 尤诺：苍白死光的祝颂 / 满月领域
         //   ★ v400 迁移批 2-3：这三段旧内联（开窗 / e4 领域 / tick+写 buff）已物理删除 ——
         //   全部由 `DATA_STATES.尤诺` 的 7 条规则驱动（①②③ 是 pre、④⑤⑥⑦ 是 anyChr 跨角色）。
@@ -8014,6 +8045,10 @@
           chase: it.chase || null,
           // ★ v387：同一次施放产出多段伤害的声明（只有今汐 e42 有：熠日 e41 +0.2s）
           attach: it.attach || null,
+          // ★ v405 迁移批 2a-2：施放后「落地追加事件」的声明（只有陆·赫斯 空11 有：落地引爆日髓阵列 a21）
+          //   与 attach 的区别：attach 在记账阶段追加一条 hits（不进轴），followUp 在 `expandAuto`
+          //   阶段插一条**轴事件**（会触发 buff、会走效应附加）—— 旧内联就是插轴事件，逐位等价靠这一条。
+          followUp: it.followUp || null,
           tag: it.tag || "",
           dps: it.dps || null,
           resPerPoint: it.resPerPoint || 0,   // 资源机制：每层为该技能增加的倍率%（今汐韶光）
