@@ -6443,18 +6443,24 @@ export async function runAll() {
       return JSON.stringify(o);
     })()`));
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
-    const hasNew = /const _rongRes = Math\.min\(0\.09, 0\.03 \+ 0\.03 \* _others\)/.test(html);
-    const hasOld = /const _rongRes = 0\.03 \+ 0\.03 \* Math\.min\(3, _others\)/.test(html);
+    const dataSt = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
+    // ★ v409 迁移批 3a：公式已搬进 `DATA_STATES.露帕`（`team.countOf('热熔', self)`），
+    //   引擎里那条内联整段删除 → 断言改成「数据侧是新写法、两边都没有旧写法、引擎里没有残留」。
+    const hasNew = /Math\.min\(0\.09, 0\.03 \+ 0\.03 \* team\.countOf\('热熔', self\)\)/.test(dataSt);
+    const hasOld = /Math\.min\(3, _others\)/.test(html) || /Math\.min\(3, _others\)/.test(dataSt)
+      || /0\.03 \+ 0\.03 \* Math\.min\(3/.test(dataSt);
+    const noInline = !/const _rongRes/.test(html) && !/lpState/.test(html) && !/lp_hunt_atk/.test(html);
     const valOk = /无视3%热熔抗/.test(o.hot1.name) && /无视6%热熔抗/.test(o.hot2.name)
       && /无视15%热熔抗/.test(o.hot3.name) && o.hot1.hot === 1 && o.hot2.hot === 2 && o.hot3.hot === 3;
     const capSame = o.tbl[0][1] === o.tbl[0][2] && o.tbl[1][1] === o.tbl[1][2] && o.tbl[2][1] === o.tbl[2][2];   // n≤2（3 人队）两写法相同
     const capNew  = o.tbl[3][2] === 0.09 && o.tbl[4][2] === 0.09 && o.tbl[5][2] === 0.09;                        // 新写法恒封 9%
     const capOld  = o.tbl[3][1] === 0.12 && o.tbl[4][1] === 0.12 && o.tbl[5][1] === 0.12;                        // 旧写法按人数封顶 → n≥3 恒 12%（4 人队隐患）
     const c3Fixed = !/荣光·无视/.test(o.c3.name);                                                                // 3 链换写法，本条不生效
-    c243 = hasNew && !hasOld && valOk && capSame && capNew && capOld && c3Fixed;
+    c243 = hasNew && !hasOld && noInline && valOk && capSame && capNew && capOld && c3Fixed;
     n243 = "3 人队实测：" + o.hot1.hot + " 名热熔 " + o.hot1.name.replace(/（.*/, '') + " / " + o.hot2.hot + " 名 "
       + o.hot2.name.replace(/（.*/, '') + " / " + o.hot3.hot + " 名 " + o.hot3.name.replace(/（.*/, '')
-      + "（数字一位未变）｜写法 min(0.09, 0.03+0.03n) " + (hasNew ? "✓" : "✗") + "、旧 min(3,n) 残留 " + (hasOld ? "有" : "0")
+      + "（数字一位未变）｜数据侧写法 min(0.09, 0.03+0.03n) " + (hasNew ? "✓" : "✗")
+      + "、旧 min(3,n) 残留 " + (hasOld ? "有" : "0") + "、引擎内联残留 " + (noInline ? "0" : "有")
       + "｜n=0~5 新写法：" + o.tbl.map(t => t[2]).join("/") + "；旧写法：" + o.tbl.map(t => t[1]).join("/")
       + "（n≤2 相同，n≥3 旧写法会超上限）｜3 链换「无视 15%」：" + (c3Fixed ? "本条不生效" : "仍生效（错）");
   } catch (e) { n243 = String(e.message); }
@@ -12234,45 +12240,48 @@ export async function runAll() {
   } catch (e) { n356 = String(e.message); }
   add("C356", "心资源机+固有+C4(声明化)", c356, n356);
 
-  // C357 迁移批 2b-2（v408）：心的「内联宿量」边界 —— 搬走 5 段、留 4 段（全部是通用能力缺失）
+  // C357 迁移批 2b-2（v408）＋ v409 批 3a：心的「内联宿量」边界 —— 搬走 6 段、留 3 段 + 同奏 3 段
   //   搬走：状态对象 xinRes/xinTxy、应世/照世/统御推进、前置手填、霆心域手填入列、固有 buff、C4 的附加效应半条
-  //   留下：① 延奏【身作千灯】「除心以外」（缺 team.except(self)）② C1/C3 主动结算电磁效应伤害
-  //        ③ 电磁 dot 不衰减 + C6 电磁可暴击 ④ 电磁爆发 → 霆心域（要 applyEffects 的返回值）
+  //         ★ v409 批 3a 又搬走 1 段：延奏【身作千灯】「除心以外」（改用 `team.except(self)`）
+  //   留下：① C1/C3 主动结算电磁效应伤害 ② 电磁 dot 不衰减 + C6 电磁可暴击 ③ 电磁爆发 → 霆心域（要 applyEffects 返回值）
   //        另有同奏系统内 3 段（C4 的获得/响应同奏、C1/C3 同奏模态 buff、6 链同奏上限）归批 4
   let c357 = false, n357 = "";
   try {
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dataSt = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
     const cnt = (re) => (html.match(re) || []).length;
     const noObj = cnt(/const xinRes/g) === 0 && cnt(/const xinTxy/g) === 0 && cnt(/xinRes\./g) === 0;
-    // 留下一段「机制分支」：`chrCN(ev.chr) === "心"`（延奏 + C1/C3 效应伤害同块）
+    // 留下一段「机制分支」：`chrCN(ev.chr) === "心"`（C1/C3 效应伤害同块）
     const branchSelf = cnt(/chrCN\(ev\.chr\)\s*===\s*"心"/g);
-    // 延奏「除心以外」：`chrCN(c) !== "心"`
+    // ★ v409：延奏「除心以外」的 `chrCN(c) !== "心"` 已随内联删除 → 应为 0
     const branchOther = cnt(/chrCN\(c\)\s*!==\s*"心"/g);
     // 同奏 pending 两处：`_cn === "心"`
     const branchDuet = cnt(/_cn === "心"/g);
     // 角色查找族（跨系统桥，不参与「机制分支」口径）：xinKey
     const findKey = cnt(/chrCN\(c\)\s*===\s*"心"/g);
-    // 留引擎的四个标记
+    // 留引擎的四个标记 + 延奏现在只在数据侧
     const kept = {
       noDecay: /\(xinKey && xinMode === "电磁"\) \? \{ noDecay: true \}/.test(html),
       c1dmg: /0\.42 \* _xTxy/.test(html),
       c3dmg: /effectHitDamage\("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15\.0\)/.test(html),
       burst: /_ap\.burst > 0/.test(html) && /burstConsume\(targetState, "电磁效应"/.test(html),
-      outro: /xin_outro_elem/.test(html),
+      outroMoved: !/xin_outro_elem/.test(html) && /xin_outro_elem/.test(dataSt)
+        && /team\.except\(self\)/.test(dataSt),
     };
     const S = run(`JSON.stringify({ res: Object.keys(window.DATA_STATES['心'].res), rules: window.DATA_STATES['心'].rules.length })`);
     const st = JSON.parse(S);
-    c357 = noObj && branchSelf === 1 && branchOther === 1 && branchDuet === 2 && findKey === 1
-      && kept.noDecay && kept.c1dmg && kept.c3dmg && kept.burst && kept.outro
-      && st.res.length === 4 && st.rules === 11;
+    c357 = noObj && branchSelf === 1 && branchOther === 0 && branchDuet === 2 && findKey === 1
+      && kept.noDecay && kept.c1dmg && kept.c3dmg && kept.burst && kept.outroMoved
+      && st.res.length === 4 && st.rules === 12;
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
-      + "｜机制分支 `=== 「心」` " + branchSelf + " 处（延奏+C1·C3 同块）/ `!== 「心」` " + branchOther
-      + " 处（延奏除自己）/ `_cn === 「心」` " + branchDuet + " 处（同奏 pending）｜角色查找族 " + findKey + " 处（xinKey）"
+      + "｜机制分支 `=== 「心」` " + branchSelf + " 处（C1·C3 同块）/ `!== 「心」` " + branchOther
+      + " 处（延奏除自己，v409 已搬走）/ `_cn === 「心」` " + branchDuet + " 处（同奏 pending）｜角色查找族 " + findKey + " 处（xinKey）"
       + "｜留引擎标记：不衰减 " + kept.noDecay + " / C1 42% " + kept.c1dmg + " / C3 1500% " + kept.c3dmg
-      + " / 爆发转化 " + kept.burst + " / 延奏除自己 " + kept.outro
+      + " / 爆发转化 " + kept.burst
+      + "｜延奏已搬到数据侧（引擎 0 命中 + `team.except(self)`）：" + kept.outroMoved
       + "｜DATA_STATES.心：res " + st.res.length + " 个（" + st.res.join("/") + "）、规则 " + st.rules + " 条";
   } catch (e) { n357 = String(e.message); }
-  add("C357", "心内联宿量(5删4留边界)", c357, n357);
+  add("C357", "心内联宿量(6删3留边界)", c357, n357);
 
   // C358 迁移批 2b-2（v408）：通用能力 —— `res.<id>.init` 的表达式环境可以读 `mode`（26 号 §4.18 D61）
   //   第一个用户：心 C1「心进入战斗状态时，若霆心域层数不足 50 层则增加至 50 层」（只在【电磁】模态成立）。
@@ -12310,6 +12319,209 @@ export async function runAll() {
       + "、常量 9 → " + o.c['电磁'] + "/" + o.c['同奏'] + "（不认模态）｜临时资源已还原 " + o.restored;
   } catch (e) { n358 = String(e.message); }
   add("C358", "res.init可读mode(通用能力)", c358, n358);
+
+  // C359 迁移批 3a（v409）：队伍向原语 `team.except(self)` 的第一个用户 —— 心 延奏【身作千灯】
+  //   原文（1311.json 延奏）：「队伍中除心以外的角色导电伤害加深20%，持续20秒」
+  //   断言（正向 + 反向，缺一不可）：
+  //     ① 受益者拿到：丽贝卡（导电）那一击 buffIds 含 xin_outro_elem，且伤害比无这条 buff 时高（给出差额）
+  //     ② **声明者自己拿不到**：心 延奏之后自己打的导电一击不含这条 buff —— 整个能力存在的理由
+  //     ③ 模态门：同奏模态下不亮（这条只在电磁成立）
+  //     ④ 反向自证 A：把 `forChr` 换成 `{team.all}`（= 旧错法 `scope:"team"`，连自己一起给）→ 心自己也会拿到
+  //     ⑤ 反向自证 B：摘掉这条规则 → 丽贝卡也拿不到（差额 = 这条 buff 的实际贡献）
+  let c359 = false, n359 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心'); ensureChar('丽贝卡');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      var S = window.DATA_STATES['心'];
+      var idx = -1;
+      S.rules.forEach(function(r,i){ if (r.buff && r.buff[0] && r.buff[0].id === 'xin_outro_elem') idx = i; });
+      function row(t, chr, sid){ return { t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:'' }; }
+      function go(mode, rows){
+        cfg.mode = mode; cfg.chain = 0;
+        var r = runSimulation(rows, null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'xin_outro_elem'; })[0] || null;
+        function hb(chr, sid){
+          var h = r.hits.filter(function(x){ return x.chr === chr && x.sid === sid; })[0];
+          return h ? { dmg: h.dmg, has: (h.buffIds||[]).indexOf('xin_outro_elem') >= 0 } : null;
+        }
+        return {
+          buff: b ? { v: b.value, win: +(b.end - b.start).toFixed(3), forChr: (b.forChr||[]).join('/'),
+            zone: b.zone, elem: b.elemType, name: b.name } : null,
+          lib: hb('丽贝卡','z31'), xin: hb('心','a08')
+        };
+      }
+      var base = [row(1,'心','延1'), row(2,'丽贝卡','z31'), row(3,'心','a08')];
+      var out = { idx: idx };
+      out.ok = go('电磁', base);
+      out.duet = go('同奏', base);
+      if (idx >= 0) {
+        var bakFc = S.rules[idx].buff[0].forChr;
+        S.rules[idx].buff[0].forChr = ['{team.all}'];
+        out.all = go('电磁', base);
+        S.rules[idx].buff[0].forChr = bakFc;
+        var bakRules = S.rules;
+        S.rules = S.rules.filter(function(r,i){ return i !== idx; });
+        out.none = go('电磁', base);
+        S.rules = bakRules;
+        out.back = go('电磁', base);
+      }
+      cfg.mode = om; if (oc === undefined) delete cfg.chain; else cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const libGain = (o.ok.lib.dmg - o.none.lib.dmg);
+    c359 = o.idx >= 0
+      && !!o.ok.buff && eq(o.ok.buff.v, 0.2) && eq(o.ok.buff.win, 20) && o.ok.buff.zone === 'elemdeep'
+      && o.ok.buff.elem === '导电' && o.ok.buff.forChr === '丽贝卡'
+      && o.ok.lib.has === true && o.ok.xin.has === false           // ① 受益者拿到 / ② 自己拿不到
+      && o.ok.lib.dmg > o.none.lib.dmg + 1                      // 有 buff 比没 buff 高
+      && !o.duet.buff                                            // ③ 同奏模态不亮
+      && !!o.all.buff && o.all.xin.has === true                   // ④ 旧错法（含自己）确实会多给自己
+      && !o.none.buff && o.none.lib.has === false                 // ⑤ 摘掉规则 → 受益者也拿不到
+      && !!o.back.buff && o.back.xin.has === false;               // 还原后回到正确状态
+    n359 = "电磁模态：buff = " + (o.ok.buff ? o.ok.buff.name + "／value " + o.ok.buff.v + "／" + o.ok.buff.zone + "·"
+        + o.ok.buff.elem + "／" + o.ok.buff.win + "s／归属 [" + o.ok.buff.forChr + "]" : "无 ✗")
+      + "｜受益者 丽贝卡 z31：吃到 " + o.ok.lib.has + "（" + o.ok.lib.dmg.toFixed(3) + "）"
+      + "／声明者 心 a08：吃到 " + o.ok.xin.has + (o.ok.xin.has ? " ✗" : " ✓")
+      + "｜同奏模态：" + (o.duet.buff ? "亮 ✗" : "不亮 ✓")
+      + "｜反向自证 A（forChr=team.all，等于旧错法）：心自己 " + o.all.xin.has + "（应 true）"
+      + "｜反向自证 B（摘规则）：buff " + (o.none.buff ? "在 ✗" : "无 ✓") + "、丽贝卡 " + o.none.lib.has
+      + "、这条 buff 的实际贡献 = " + libGain.toFixed(3) + "（" + (o.none.lib.dmg > 0 ? (libGain / o.none.lib.dmg * 100).toFixed(2) + "%" : "-") + "）"
+      + "｜还原后 " + (o.back.buff ? "恢复 ✓" : "未恢复 ✗");
+  } catch (e) { n359 = String(e.message); }
+  add("C359", "team.except(self)·心延奏除自己", c359, n359);
+
+  // C360 迁移批 3a（v409）：露帕【追猎】/【荣光】的「队伍构成 − 自己」走 `team.countOf('热熔', self)`
+  //   原文：「队伍中每有一名**除露帕外**的热熔属性角色 +3%（上限 9%）」＋「队伍中热熔属性角色达到 3 名时额外 +6%」
+  //   断言：
+  //     ① 3 名热熔（露帕+安可+炽霞）→ 荣光 15%（9% + 6%）、追猎热熔 20%（10% + 10%）
+  //     ② 2 名热熔 → 荣光 6%（**这里能分辨「含自己」的错法**：错法会算到 9%）、追猎热熔 10%
+  //     ③ 1 名热熔（只有露帕）→ 荣光 3%
+  //     ④ 追猎强化：每次队伍变奏 +6%，第三次起封顶 24%（0.06 + 3×0.06）
+  //     ⑤ 窗口过期（>35s）→ 两条追猎 buff 与荣光都被撤销
+  //     ⑥ 反向自证：把 `team.countOf('热熔', self)` 换成 `team.countOf('热熔')`（含自己）→ 2 名热熔那档从 6% 变 9%
+  let c360 = false, n360 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['露帕','安可','炽霞','卡提希娅','折枝'].forEach(function(n){ ensureChar(n); });
+      var cfg = ECHO_CONFIG['露帕'] = ECHO_CONFIG['露帕'] || {};
+      var oc = cfg.chain;
+      var S = window.DATA_STATES['露帕'];
+      var idxRong = -1;
+      S.rules.forEach(function(r,i){
+        if (r.buff && r.buff[0] && r.buff[0].id === 'lp_rong_res' && r.buff[0].off !== true) idxRong = i;
+      });
+      function row(t, chr, sid){ return { t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:'' }; }
+      function go(names, chain, extra){
+        cfg.chain = chain;
+        var ax = [row(1,'露帕','r01'), row(2,'露帕','a01')];
+        (extra||[]).forEach(function(x){ ax.push(row(x[0], x[1], x[2])); });
+        names.forEach(function(n){ if (n !== '露帕') ax.push(row(ax[ax.length-1].t + 5, n, 'a01')); });
+        var r = runSimulation(ax, null);
+        function pick(id){ return (r.buffs||[]).filter(function(b){ return b.id === id; })[0] || null; }
+        var hunt = pick('lp_hunt_atk'), elem = pick('lp_hunt_elem'), rong = pick('lp_rong_res');
+        return {
+          hunt: hunt ? { v: hunt.value, name: hunt.name } : null,
+          elem: elem ? elem.value : null,
+          rong: rong ? { v: rong.value, name: rong.name } : null,
+          lv: (r.mech && r.mech['露帕']) ? r.mech['露帕'].huntLv : null
+        };
+      }
+      var out = {};
+      out.t3 = go(['露帕','安可','炽霞'], 0, null);
+      out.t2 = go(['露帕','安可','卡提希娅'], 0, null);
+      out.t1 = go(['露帕','卡提希娅','折枝'], 0, null);
+      // 追猎强化：露帕 r01 之后，队伍里 3 次变奏（安可/炽霞/安可），第 4 次不再涨
+      out.lv = go(['露帕','安可','炽霞'], 0, [[3,'安可','变1'], [4,'炽霞','变1'], [5,'安可','变1'], [6,'炽霞','变1']]);
+      // 窗口过期：露帕 r01 后 40 秒再打一下 → 三条 buff 都应被撤销
+      out.exp = (function(){
+        cfg.chain = 0;
+        var r = runSimulation([row(1,'露帕','r01'), row(40,'露帕','a01')], null);
+        var ids = (r.buffs||[]).map(function(b){ return b.id; });
+        return { hunt: ids.indexOf('lp_hunt_atk') >= 0, elem: ids.indexOf('lp_hunt_elem') >= 0, rong: ids.indexOf('lp_rong_res') >= 0 };
+      })();
+      // 反向自证：含自己（旧错法）
+      var bak = S.rules[idxRong].buff[0].value;
+      S.rules[idxRong].buff[0].value = bak.replace("team.countOf('热熔', self)", "team.countOf('热熔')");
+      out.bad2 = go(['露帕','安可','卡提希娅'], 0, null);
+      S.rules[idxRong].buff[0].value = bak;
+      out.back2 = go(['露帕','安可','卡提希娅'], 0, null);
+      if (oc === undefined) delete cfg.chain; else cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c360 = !!o.t3.rong && eq(o.t3.rong.v, -0.15) && /无视15%热熔抗（热熔角色3名）/.test(o.t3.rong.name)
+      && eq(o.t3.elem, 0.20)
+      && !!o.t2.rong && eq(o.t2.rong.v, -0.06) && /无视6%热熔抗（热熔角色2名）/.test(o.t2.rong.name)
+      && eq(o.t2.elem, 0.10)
+      && !!o.t1.rong && eq(o.t1.rong.v, -0.03) && /无视3%热熔抗（热熔角色1名）/.test(o.t1.rong.name)
+      && o.lv.lv === 3 && !!o.lv.hunt && eq(o.lv.hunt.v, 0.24) && /变奏强化×3/.test(o.lv.hunt.name)
+      && o.exp.hunt === false && o.exp.elem === false && o.exp.rong === false
+      && !!o.bad2.rong && eq(o.bad2.rong.v, -0.09)
+      && !!o.back2.rong && eq(o.back2.rong.v, -0.06);
+    n360 = "3 名热熔（露帕+安可+炽霞）：荣光 " + (o.t3.rong && o.t3.rong.name) + "（value " + (o.t3.rong && o.t3.rong.v) + "）"
+      + "、追猎热熔 " + o.t3.elem
+      + "｜2 名热熔：" + (o.t2.rong && o.t2.rong.name) + "（" + (o.t2.rong && o.t2.rong.v) + "）、追猎热熔 " + o.t2.elem
+      + "｜1 名热熔：" + (o.t1.rong && o.t1.rong.name) + "（" + (o.t1.rong && o.t1.rong.v) + "）"
+      + "｜追猎强化：4 次队伍变奏 → 层数 " + o.lv.lv + "（封顶）、" + (o.lv.hunt && o.lv.hunt.name)
+      + "｜40s 后撤销：追猎 " + (o.exp.hunt ? "还在 ✗" : "已撤 ✓") + "、荣光 " + (o.exp.rong ? "还在 ✗" : "已撤 ✓")
+      + "｜反向自证（countOf 含自己）：2 名热熔那档 " + (o.bad2.rong && o.bad2.rong.v) + "（应 -0.09）→ 还原 "
+      + (o.back2.rong && o.back2.rong.v);
+  } catch (e) { n360 = String(e.message); }
+  add("C360", "team.countOf·露帕除自己热熔人数", c360, n360);
+
+  // C361 迁移批 3a（v409）：通用原语 `team.*` 本身的契约（不认角色名）——
+  //   `all` / `count` / `except(x)` / `countOf(elem, except)` / `has(x)` / `elem(k)` 各一条正例，
+  //   外加一条反向自证：把 `except(self)` 换成 `except('丽贝卡')` → 名单随参数变（证明是参数化、不是写死）。
+  //   ★ 声明者刻意用**热熔**角色露帕：这样 `countOf('热熔')`（2）与 `countOf('热熔', self)`（1）才分得开。
+  let c361 = false, n361 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['露帕','心','安可','丽贝卡'].forEach(function(n){ ensureChar(n); });
+      var S = window.DATA_STATES['露帕'];
+      var bak = S.rules.slice();
+      function probe(exprExcept){
+        S.rules = bak.concat([{ on:'hit', phase:'after', when:{skill:'a01'}, buff: [
+          { id:'tp_count',   zone:'utility', value:'team.count',                        name:'队伍人数' },
+          { id:'tp_all',     zone:'utility', value:'team.all.length',                   name:'全员数' },
+          { id:'tp_except',  zone:'utility', value: exprExcept + '.length',             name:'除某人' },
+          { id:'tp_exceptN', zone:'utility', value:'1', name:"除某人：{" + exprExcept + ".join('+')}" },
+          { id:'tp_hot',     zone:'utility', value:"team.countOf('热熔')",               name:'热熔人数' },
+          { id:'tp_hotEx',   zone:'utility', value:"team.countOf('热熔', self)",         name:'除自己热熔' },
+          { id:'tp_has',     zone:'utility', value:"team.has('安可') ? 1 : 0",           name:'有安可' },
+          { id:'tp_elem',    zone:'utility', value:"team.elem('安可') === '热熔' ? 1 : 0", name:'安可属性' }
+        ]}]);
+        var r = runSimulation([
+          {t:1, chr:'露帕', skill:'a01', mult:null, times:1, res:0, note:''},
+          {t:2, chr:'心', skill:'a01', mult:null, times:1, res:0, note:''},
+          {t:3, chr:'安可', skill:'a01', mult:null, times:1, res:0, note:''},
+          {t:4, chr:'丽贝卡', skill:'a01', mult:null, times:1, res:0, note:''}
+        ], null);
+        var out = {};
+        (r.buffs||[]).forEach(function(b){
+          if (b.id.indexOf('tp_') === 0) out[b.id] = (b.id === 'tp_exceptN') ? b.name : b.value;
+        });
+        return out;
+      }
+      var a = probe('team.except(self)');
+      var b = probe("team.except('丽贝卡')");
+      S.rules = bak;
+      return JSON.stringify({ a:a, b:b, restored: S.rules.length === bak.length });
+    })()`));
+    const A = o.a, B = o.b;
+    c361 = A.tp_count === 4 && A.tp_all === 4 && A.tp_except === 3 && A.tp_exceptN === '除某人：心+安可+丽贝卡'
+      && A.tp_hot === 2 && A.tp_hotEx === 1 && A.tp_has === 1 && A.tp_elem === 1
+      && B.tp_except === 3 && B.tp_exceptN === '除某人：露帕+心+安可'   // 反向：参数变了 → 名单跟着变
+      && o.restored === true;
+    n361 = "队伍 = 露帕（声明者）+ 心 + 安可 + 丽贝卡（2 名热熔）：count " + A.tp_count + " ｜ all " + A.tp_all
+      + " ｜ except(self) " + A.tp_except + " → 「" + A.tp_exceptN + "」"
+      + " ｜ countOf('热熔') " + A.tp_hot + " ｜ countOf('热熔', self) " + A.tp_hotEx
+      + " ｜ has('安可') " + A.tp_has + " ｜ elem('安可')=热熔 " + A.tp_elem
+      + "｜反向自证（except('丽贝卡')）→ 「" + B.tp_exceptN + "」（参数化，不是写死）｜临时规则已还原 " + o.restored;
+  } catch (e) { n361 = String(e.message); }
+  add("C361", "team.*通用原语契约", c361, n361);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

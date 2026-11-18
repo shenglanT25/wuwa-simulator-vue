@@ -3494,7 +3494,13 @@
             // ★ v402 迁移批 2-5：`harmBoost` = 本角色的【谐度破坏增幅】（ECHO_CONFIG.harmBoost，缺省 10）。
             //   通用变量、不认角色名；第一个用户是陆·赫斯 C6「对拥有【集谐·干涉】的目标视为额外 +2 层」
             //   （每层 = 谐度破坏增幅 × 0.12% 最终伤害 —— 旧内联直接把 ECHO_CONFIG.harmBoost 硬编码在这一条里）。
-            + "harmBoost=env.harmBoost||0;"
+            + "harmBoost=env.harmBoost||0,"
+            // ★ v409 迁移批 3a（26 号 §4.19 D64）：**「队伍向」原语** —— 通用、不认角色名。
+            //   `team`  = 队伍构成视图（`all` / `except(x)` / `count` / `countOf(elem, except)` / `elem(k)` / `has(x)`）
+            //   `self`  = **声明者自己**（= 该 DATA_STATES 的轴行键，`chrCN` 归一前的原值）
+            //   第一个用户：心 延奏【身作千灯】「队伍中除心以外的角色导电伤害加深20%」
+            //   → `forChr:["{team.except(self)}"]`（此前声明侧只能写死名单或给全队，后者会多给心自己一份）。
+            + "team=env.team,self=env.self;"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3522,18 +3528,56 @@
         for (const k in (ts || {})) o[k] = (ts[k] && ts[k].stacks) || 0;
         return new Proxy(o, { get(t, k) { return (k in t) ? t[k] : 0; } });
       }
-      function _env(res, ts, t, extra) {
+      // ★ v409 迁移批 3a（26 号 §4.19 D64）：**队伍构成视图** —— 「给队伍中除自己以外的角色」的唯一入口。
+      //   为什么要有：`scope:"team"` 会把声明者自己也算进去，而受益者往往是「别人」；（旧写法只能
+      //   在引擎里 `[...axisChrs].filter(c => chrCN(c) !== "XX")` 硬编码角色名）。
+      //   口径：
+      //     team.all              → 队伍成员数组（轴里出现过的角色键，含声明者自己）
+      //     team.count            → 队伍人数
+      //     team.except(x)        → 除 x 以外的成员数组（`x` 一般写 `self`；比较走 chrCN，拼音/中文都行）
+      //     team.countOf(elem, x) → 按属性计数：`elem` 为空/省略 = 不过滤属性；`x` 给了就排除该角色
+      //     team.elem(k)          → 该角色的属性（CHARS[k].elem）
+      //     team.has(x)           → 队伍里有没有这个角色
+      //   用例：心 延奏 `forChr:["{team.except(self)}"]`；露帕 荣光 `team.countOf('热熔', self)`。
+      //   实现：每次 `Mech.initTeam` 重建一份（队伍在一次模拟里固定），环境里只挂引用，不重复分配。
+      let _TEAM_KEYS = [];
+      let _TEAM_VIEW = null;
+      function _mkTeamView() {
+        const all = _TEAM_KEYS.slice();
+        const cn = function (k) { return String(chrCN(k) || ""); };
+        const elemOf = function (k) { return String((CHARS[k] || {}).elem || ""); };
+        return {
+          all: all,
+          count: all.length,
+          except: function (x) {
+            const xs = x ? cn(x) : "";
+            return all.filter(function (k) { return cn(k) !== xs; });
+          },
+          countOf: function (elem, x) {
+            const es = (elem === undefined || elem === null) ? "" : String(elem);
+            const xs = x ? cn(x) : "";
+            return all.filter(function (k) {
+              return (!es || elemOf(k) === es) && (!xs || cn(k) !== xs);
+            }).length;
+          },
+          elem: elemOf,
+          has: function (x) { const xs = cn(x); return all.some(function (k) { return cn(k) === xs; }); },
+        };
+      }
+      function _env(res, ts, t, extra, st) {
         // v365 B3：新增 3 个通用变量（都不认角色名）
         //   segs   = 本次技能的段数（sd.hits.length，没有就是 1）——「每段 +N」类资源获取要用
         //   mode   = 当前角色的【共鸣模态】（modeOfChr；没有模态的角色是默认值）
         //   resCol = 轴行「资源」列的值（Engine.Damage.hit 的 resLayers 同源）
         // v374 B4：再新增 4 个（auto/stype/cast/code）—— 见 _fn 上面那段注释
+        // ★ v409：再新增 2 个（team/self）—— 第 5 参 `st` = 声明者状态（`self` 从这里取）
         const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "", mainMult: 0,
           // ★ v378 B6：两个通用变量
           //   spend    = 轴行「消耗」列（没填 = null，表达式里用 `spend != null` 判「玩家手填了」）
           //   effName / effStacks = 本次「附加即结算」的效应名与结算层数（on:"effectAdd" 规则里读）
           //   harmBoost = 本角色的【谐度破坏增幅】（v402 迁移批 2-5；缺省 0，由调用方从 ECHO_CONFIG 取，兜底 10）
-          spend: null, effName: "", effStacks: 0, harmBoost: 0 };
+          //   team/self = 队伍构成视图 + 声明者自己（v409；`self` 缺省空串 = 没有声明者上下文）
+          spend: null, effName: "", effStacks: 0, harmBoost: 0, team: _TEAM_VIEW, self: (st && st.key) || "" };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3609,10 +3653,23 @@
             //   为什么必须走模板而不是照抄静态 BUFFS 的归属判据：静态条目按「技能所有者」归属
             //   （`b.chr` 对 `ev.chr`），而这条要按**谁触发了事件**归属（67 号 §6-E8）。
             //   兼容：不含 `{` 的字符串 / 数组一字不改（既有 33 个声明的 `forChr:["丹瑾"]` 行为不变）。
+            // ★ v409 迁移批 3a：**整串就是一个表达式时取原值**，并且**数组会被展开**成多名成员 ——
+            //   这是「队伍向」原语的落地口：`forChr:["{team.except(self)}"]`
+            //   （= 队伍中除声明者以外的所有在场角色）。旧的 `{evChr}` 是字符串结果，行为一字不改。
             const _fc = Array.isArray(bf.forChr) ? bf.forChr : [bf.forChr];
-            o.forChr = _fc.map(function (c) {
-              return (typeof c === "string" && c.indexOf("{") >= 0) ? String(_tpl(c, env)) : c;
-            });
+            const _out = [];
+            for (const c of _fc) {
+              if (typeof c !== "string" || c.indexOf("{") < 0) { _out.push(c); continue; }
+              const _whole = c.trim().match(/^\{([^}]+)\}$/);
+              if (_whole) {
+                const v = _fn(_whole[1])(env);
+                if (Array.isArray(v)) { for (const x of v) _out.push(x); }
+                else _out.push(String(v));
+              } else {
+                _out.push(String(_tpl(c, env)));
+              }
+            }
+            o.forChr = _out;
           }
           hooks.buffMap.set(o.id, o);
         }
@@ -3646,6 +3703,10 @@
         const map = new Map();
         const S = window.DATA_STATES || {};
         const MODS = window.DATA_MODS || [];
+        // ★ v409 迁移批 3a：队伍构成视图（`team.*`）—— 每次模拟重建一份（队伍在一次模拟里固定）。
+        //   与下面建状态的循环同一口径：`_` 开头的内部键不算队伍成员。
+        _TEAM_KEYS = [...axisChrs].filter(function (c) { return String(chrCN(c)).charAt(0) !== "_"; });
+        _TEAM_VIEW = _mkTeamView();
         for (const c of axisChrs) {
           const cn = chrCN(c);
           if (cn.charAt(0) === "_") continue;
@@ -3665,7 +3726,7 @@
             //   「心进入战斗状态时，若霆心域层数不足 50 层则增加至 50 层」（只在【电磁】模态成立）。
             //   与 `pre`/`post` 的口径一致（`_modeOf(st)`），不认角色名。
             res[rid] = (typeof r.init === "string")
-              ? (Number(_num(r.init, _env({}, null, 0, { chain: chain, mode: _modeOf({ key: c }) }))) || 0)
+              ? (Number(_num(r.init, _env({}, null, 0, { chain: chain, mode: _modeOf({ key: c }) }, { key: c }))) || 0)
               : (Number(r.init) || 0);
           }
           map.set(cn, {
@@ -3682,7 +3743,7 @@
         const r = (st.def.res || {})[rid];
         if (!r || r.flag || r.max == null) return Infinity;
         if (typeof r.max === "number") return r.max;
-        const v = Number(_num(r.max, env || _env(st.res, null, 0, { chain: st.chain, mode: _modeOf(st) })));
+        const v = Number(_num(r.max, env || _env(st.res, null, 0, { chain: st.chain, mode: _modeOf(st) }, st)));
         return isFinite(v) ? v : Infinity;
       }
       function _set(st, rid, v, env) {
@@ -3791,7 +3852,7 @@
         const env = _env(st.res, targetState, t, Object.assign({
           chain: st.chain, duet: (hooks && hooks.duet) || null,
           segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
-        }, _evInfo(sd, ev2)));
+        }, _evInfo(sd, ev2)), st);
         // token 上额外带三个「本次命中」的结论（B3 · v365）：
         //   blocked/blockWhy —— 本条命中被判为不可施放（旧代码 mo 的「未满挡下」），引擎据此把伤害置 0
         //   field            —— 跨系统窗口（如偏谐值槽的累积效率窗口），引擎按 key 写回对应系统
@@ -3847,7 +3908,7 @@
             const env = _env(st.res, targetState, t, Object.assign({
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
-            }, _evInfo(sd, ev2)));
+            }, _evInfo(sd, ev2)), st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
               const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -3871,7 +3932,7 @@
         const st = map.get(chrCN(ev2.chr));
         if (!st) return;
         const rules = st.def.rules || [];
-        const env = _env(st.res, null, t, { chain: st.chain, pre: preVal, flag: !!flag });
+        const env = _env(st.res, null, t, { chain: st.chain, pre: preVal, flag: !!flag }, st);
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
           if (rule.on !== "manual") continue;
@@ -3906,7 +3967,7 @@
         const st = token.st;
         // v402 迁移批 2-5：`harmBoost` 走通用 env 变量（缺省 10，与 Engine.Damage.hit 里 `_hb` 同一口径）
         const _hbz = _harmBoostOf(chr);
-        const env = _env(token.snap, targetState, token.t, { chain: st.chain, harmBoost: _hbz });
+        const env = _env(token.snap, targetState, token.t, { chain: st.chain, harmBoost: _hbz }, st);
         const rules = st.def.rules || [];
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
@@ -3937,7 +3998,7 @@
           token.bhDone = true;
           const envB = _env(st.res, targetState, token.t, {
             chain: st.chain, spend: token.spend, resCol: resLayers || 0,
-          });
+          }, st);
           for (let i = 0; i < rules.length; i++) {
             const rule = rules[i];
             if (rule.on !== "hit" || rule.phase !== "beforeHit") continue;
@@ -3990,7 +4051,7 @@
         for (const m of st.mods) {
           if (!m.add) continue;
           if (!_modMatch(m, st, sd, resLayers, targetState, token.t)) continue;
-          const e2 = _env(token.snap, targetState, token.t, { chain: st.chain });
+          const e2 = _env(token.snap, targetState, token.t, { chain: st.chain }, st);
           for (const z in m.add) out[z] = (out[z] || 0) + Number(_num(m.add[z], e2));
         }
         return out;
@@ -4023,7 +4084,7 @@
         }
         // w.expr：通用布尔表达式（资源窗口那种「t < res.xxx」比较式写不进 _cmp 的量词，用这个当闸门）
         if (w.expr) {
-          const env = _env(st.snap ? st.snap : st.res, targetState, t || 0, { chain: st.chain });
+          const env = _env(st.snap ? st.snap : st.res, targetState, t || 0, { chain: st.chain }, st);
           if (!_num(w.expr, env)) return false;
         }
         return true;
@@ -4042,7 +4103,7 @@
           const env = _env(st.res, targetState, t, Object.assign({
             chain: st.chain, duet: (hooks && hooks.duet) || null,
             segs: _segsOf(sd), mode: _modeOf(st),
-          }, _evInfo(sd, ev2)));
+          }, _evInfo(sd, ev2)), st);
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
             const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -4144,7 +4205,7 @@
             const rule = rules[i];
             if (rule.on !== "harm") continue;
             if (rule.whenDetail && !(details || []).some(function (d) { return String((d && d.kind) || "").indexOf(rule.whenDetail) >= 0; })) continue;
-            const env = _env(st.res, targetState, t, { chain: st.chain, mode: _modeOf(st) });
+            const env = _env(st.res, targetState, t, { chain: st.chain, mode: _modeOf(st) }, st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
               const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -4189,7 +4250,7 @@
           const rule = rules[i];
           if (rule.on !== "effects") continue;
           if (!_match(rule, st, sd, ev2)) continue;
-          const env = _env(st.res, null, t, { chain: st.chain, code: _codes(sd, ev2) });
+          const env = _env(st.res, null, t, { chain: st.chain, code: _codes(sd, ev2) }, st);
           if (rule.if && !_num(rule.if, env)) continue;
           if (!rule.say) continue;
           out.push([String(_tpl(rule.say.effect, env)), Number(_num(rule.say.stacks == null ? 1 : rule.say.stacks, env)) || 0]);
@@ -4219,7 +4280,7 @@
             }
             // 「除自己以外」：原文点名「除洛瑟菈以外」→ 声明里写 `excludeSelf:true`（通用语义）
             if (rule.excludeSelf && st.cn === caster) continue;
-            const env = _env(st.res, null, t, { chain: st.chain, effName: appliedNames[0] || "" });
+            const env = _env(st.res, null, t, { chain: st.chain, effName: appliedNames[0] || "" }, st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.iec) {
               const _icd = Number(_num(rule.iec, env)) || 0;
@@ -4267,7 +4328,7 @@
               const key = "oc" + i + ":" + chrCN(ev2.chr);
               if (st.last[key]) continue;
             }
-            const env = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks });
+            const env = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks }, st);
             if (rule.chainMin && st.chain < rule.chainMin) continue;
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.oncePerChr) st.last["oc" + i + ":" + chrCN(ev2.chr)] = 1;
@@ -4276,7 +4337,7 @@
             _steps(st, rule, env, t || 0, targetState, hooks || null);
             // 追加伤害（资源先结算，再读结算后的值算倍率 —— 与「同一刻先涨层再结算」一致）
             if (rule.dmgMult) {
-              const env2 = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks });
+              const env2 = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks }, st);
               const _eff = rule.dmgMult.effect || names[0];
               const _f = Number(_num(rule.dmgMult.f, env2)) || 0;
               const _bo = (typeof effBoostOf === "function" && nowActive) ? effBoostOf(nowActive, _eff) : 0;
@@ -4314,7 +4375,7 @@
             const rule = rules[i];
             if (rule.on !== "effectAdd") continue;
             if (rule.when && rule.when.effect && rule.when.effect !== effName) continue;
-            const env = _env(st.res, targetState, t, { chain: st.chain, effName: effName, effStacks: stacks });
+            const env = _env(st.res, targetState, t, { chain: st.chain, effName: effName, effStacks: stacks }, st);
             if (rule.if && !_num(rule.if, env)) continue;
             _steps(st, rule, env, t, targetState, hooks || null);
           }
@@ -4327,7 +4388,7 @@
         for (const st of map.values()) {
           const lv = st.def.logView;
           if (!lv || !lv.key) continue;
-          const env = _env(st.res, targetState, t, { chain: st.chain, code: code || "", resCol: Number(resCol) || 0 });
+          const env = _env(st.res, targetState, t, { chain: st.chain, code: code || "", resCol: Number(resCol) || 0 }, st);
           const fields = {};
           for (const k in (lv.fields || {})) fields[k] = _num(lv.fields[k], env);
           return { key: lv.key, value: fields };
@@ -5865,13 +5926,10 @@
           ticks: 0, dmg: 0, burstGain: n, from: from, srcBl: true });
       };
       // 露帕：追猎 / 荣光（施放共鸣解放·荣光欢酣于火 r01 → 队伍 35 秒）
-      //   ★ v375 B5：原文 1207.json 同时依赖「队伍里热熔属性角色有几名」→ 只能在引擎里算（声明式拿不到队伍构成）
-      const lpKey = [...axisChrs].find(function (c) { return chrCN(c) === "露帕"; });
-      const lpState = lpKey ? {
-        huntStart: 0, huntUntil: -1, huntLv: 0, rongUntil: -1,
-        fireN: [...axisChrs].filter(function (c) { return ((CHARS[c] || {}).elem === "热熔"); }).length,
-        chain: ((ECHO_CONFIG[lpKey] || {}).chain || 0),
-      } : null;
+      //   ★ v409 迁移批 3a：露帕的旧状态对象与整段内联**已物理删除** ——
+      //   追猎/荣光的窗口、变奏强化、两条队伍 buff 与「除露帕外的热熔角色人数」
+      //   全部由 `DATA_STATES.露帕` 驱动（「队伍构成 − 自己」= 通用原语 `team.countOf('热熔', self)`，
+      //   26 号 §4.19 D64）。等价证据：指纹 3 链 × 17 行 = 51 行 0 差异（81 号 §3）。
       // 尤诺【苍白死光的祝颂】+【满月领域】
       //   ★ v400 迁移批 2-3：`ynState` 旧状态对象已物理删除 —— 开窗（变奏/共鸣解放）/
       //   满月领域窗口（e4）/每 0.5 秒涨层/那条 4%/层 全队加深 buff 全部由 `DATA_STATES.尤诺` 驱动
@@ -6269,8 +6327,8 @@
         //   ① 固有【循流引兴替】·同奏模态：施放变奏技能·应世相/照世相·诸相同奏（变3/变6）→ 自身攻击 +50%，8 秒
         //      ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（`if: mode === '同奏'` + `when.skills:[变3,变6]` + buff）
         //   ② 延奏【身作千灯】·电磁模态：队伍中除心之外的角色导电伤害加深 20%，20 秒
-        //      ★ v408：**留在引擎** —— 「除心以外」需要「队伍构成 − 自己」这个能力（`team.except(self)`），
-        //      声明侧目前只能写死名单或给全队（含自己），写成后者会多给心自己一份导电加深（64 号 §3 批 3d）。
+        //      ★ v409 迁移批 3a：**已搬进 `DATA_STATES.心` 第 ⑫ 条** —— 「队伍 − 自己」不再需要在引擎里
+        //      写死角色名，改用通用原语 `team.except(self)`（26 号 §4.19 D64）。
         //   （同奏模态那半条「灯同辉角色全伤害加深20%」需要记录谁拿到过灯同辉 → 未建模，见 23 号文档）
         if (xinKey && chrCN(ev.chr) === "心") {
           const _skX3 = String(ev.skill), _tX3 = ev.t || 0;
@@ -6301,13 +6359,11 @@
             // 消耗：踏月归心打完清空霆心域（原文「施放共鸣技能·踏月归心一定时间后，消耗全部霆心域」）
             if (_skX3 === "e01") { const _rX = _xinMech(); if (_rX) _rX.txy = 0; }
           }
-          if (xinMode === "电磁" && _skX3 === "延1") {
-            const _others = [...axisChrs].filter(function (c) { return chrCN(c) !== "心"; });
-            if (_others.length) buffMap.set("xin_outro_elem", {
-              id: "xin_outro_elem", name: "心延奏·队伍导电伤害加深20%(20s)", zone: "elemdeep", elemType: "导电",
-              value: 0.20, start: _tX3, end: _tX3 + 20, forChr: _others, scope: "team", who: "心"
-            });
-          }
+          // 延奏【身作千灯】·电磁模态「队伍中除心以外的角色导电伤害加深20%/20s」
+          //   ★ v409 迁移批 3a：整段已搬进 `DATA_STATES.心` 第 ⑫ 条规则 ——
+          //   `forChr:["{team.except(self)}"]`（通用原语 `team.except`，26 号 §4.19 D64）替掉了
+          //   这里的「队伍成员列表减去心」硬编码。引擎不再持有这条 buff。
+          //   逐位等价：指纹 8 趟 136 行 0 差异（删内联前/后同一轴逐字节相同，见 81 号 §3）。
         }
         // 莫宁：静质量能 / 相对动能 / 广域观测（官方原文见 MONING 注释）
         //   ★ v397 迁移批 1：mo 旧状态对象与整段旧内联已物理删除 ——
@@ -6606,54 +6662,15 @@
         if (blState && blState.stage > 0 && (ev.t || 0) <= blState.until && sd.type === "变奏" && blState.stage < 3) {
           blState.stage++;
         }
-        // ★ v375 B5：露帕【追猎】/【荣光】—— 施放共鸣解放·荣光欢酣于火（r01）后 35 秒
-        //   原文依据（1307 之外：1207.json 共鸣解放 desc + 固有技能【胜利为我呼嚎】）：
-        //     追猎：持有追猎的角色攻击提升 6%；攻击怒涛级或海啸级目标时热熔伤害加成提升 10%；
-        //           队伍中热熔属性角色达到 3 名时，该热熔伤害加成额外增加 10%；
-        //           队伍中登场角色施放变奏技能时强化追猎（攻击提升额外 +6%，上限 18%）
-        //     荣光：队伍中的角色攻击时无视 3% 热熔抗性，队伍中每有一名除露帕外的热熔属性角色 +3%（上限 9%），
-        //           队伍中热熔属性角色达到 3 名时额外 +6%；mingzuo C3 —— 荣光替换为「无视 15% 热熔抗性」
-        //   ★ 口径：目标阶级（怒涛级/海啸级）引擎没有字段 → 按「目标为怒涛/海啸级」计入（44 号报告 §4 已登记）
-        if (lpState && chrCN(ev.chr) === "露帕" && String(ev.skill) === "r01") {
-          lpState.huntStart = ev.t || 0;
-          lpState.huntUntil = (ev.t || 0) + 35;
-          lpState.rongUntil = (ev.t || 0) + 35;
-          lpState.huntLv = 0;
-        }
-        if (lpState && (ev.t || 0) <= lpState.huntUntil && sd.type === "变奏" && lpState.huntLv < 3) {
-          lpState.huntLv++;    // 变奏强化追猎：+6%/次，上限 +18%
-        }
-        if (lpState && (ev.t || 0) <= lpState.huntUntil) {
-          // C3：「共鸣解放追猎额外效果不再需要队伍中的热熔属性角色达到 3 名」→ 3 链起那 +10% 恒给
-          const _fire3 = lpState.fireN >= 3 || lpState.chain >= 3;
-          buffMap.set("lp_hunt_atk", {
-            id: "lp_hunt_atk", name: "追猎·攻击+" + (6 + 6 * lpState.huntLv) + "%" + (lpState.huntLv ? "（变奏强化×" + lpState.huntLv + "）" : ""),
-            zone: "atk", value: 0.06 + 0.06 * lpState.huntLv,
-            start: lpState.huntStart, end: lpState.huntUntil, team: true, scope: "team", who: "露帕"
-          });
-          buffMap.set("lp_hunt_elem", {
-            id: "lp_hunt_elem", name: "追猎·热熔+" + (10 + (_fire3 ? 10 : 0)) + "%（怒涛/海啸级目标）",
-            zone: "elem", elemType: "热熔", value: 0.10 + (_fire3 ? 0.10 : 0),
-            start: lpState.huntStart, end: lpState.huntUntil, team: true, scope: "team", who: "露帕"
-          });
-        } else if (buffMap.has("lp_hunt_atk")) {
-          buffMap.delete("lp_hunt_atk"); buffMap.delete("lp_hunt_elem");
-        }
-        if (lpState && lpState.chain < 3 && (ev.t || 0) <= lpState.rongUntil) {
-          const _others = Math.max(0, lpState.fireN - 1);
-          // ★ v377：封顶写在**百分比**上（原文「上限为 9%」），不是按人数封顶。
-          //   旧写法 `0.03 + 0.03 * Math.min(3, _others)` 在 3 人队里结果相同（最多 2 名除露帕外热熔 → 9%），
-          //   但语义是把「人数」封在 3 → 若将来出现 4 人队会算到 12%（超上限）。
-          //   现写法：3% + 每名除露帕外热熔角色 +3%，**合计封顶 9%**；那 +6% 是上限之外的额外项（原文「额外增加」）。
-          const _rongRes = Math.min(0.09, 0.03 + 0.03 * _others) + (lpState.fireN >= 3 ? 0.06 : 0);
-          buffMap.set("lp_rong_res", {
-            id: "lp_rong_res", name: "荣光·无视" + Math.round(_rongRes * 1000) / 10 + "%热熔抗（热熔角色" + lpState.fireN + "名）",
-            zone: "res", elemType: "热熔", value: -_rongRes,
-            start: lpState.huntStart, end: lpState.rongUntil, team: true, scope: "team", who: "露帕"
-          });
-        } else if (buffMap.has("lp_rong_res")) {
-          buffMap.delete("lp_rong_res");
-        }
+        // 露帕【追猎】/【荣光】
+        //   ★ v409 迁移批 3a：整段旧内联（追猎窗口 / 变奏强化 / 两条追猎 buff / 荣光封顶 / 两条撤销）
+        //   与旧状态对象**已物理删除** —— 原文（1207.json 共鸣解放 + 固有【胜利为我呼嚎】）：
+        //     追猎：攻击 +6%；热熔 +10%（3 名热熔额外 +10%）；队伍变奏技能强化追猎 +6%/次（上限 18%）
+        //     荣光：无视 3% 热熔抗，每有一名**除露帕外**的热熔角色 +3%（上限 9%），3 名热熔额外 +6%；
+        //           C3「荣光替换为无视 15% 热熔抗性」
+        //   现由 `data\机制-状态.js` 的 `DATA_STATES.露帕` 6 条规则承担：
+        //     「除露帕外的热熔人数」= 通用原语 `team.countOf('热熔', self)`、「队伍热熔人数」= `team.countOf('热熔')`
+        //     （26 号 §4.19 D64）。逐位等价：指纹 3 链 × 17 行 = 51 行 0 差异（81 号 §3）。
         if (blState && blState.stage >= 2 && (ev.t || 0) <= blState.until) {
           const _blVal = blState.stage >= 3 ? (blState.chain >= 6 ? 0.50 : 0.25) : 0.10;
           buffMap.set("bl_sanji", {

@@ -2287,6 +2287,23 @@ window.DATA_STATES = {
         why: "C4【浮灯照水藏微愿】——「队伍中的角色…为目标附加【电磁效应】、【电磁爆发】后，"
           + "使队伍中所有角色全属性伤害加成提升20%，持续30秒」（另两条触发＝获得/响应同奏，在同奏系统里，归批 4）",
       },
+      // ---------- ⑫ 延奏【身作千灯】·电磁模态：队伍中**除心以外**的角色导电伤害加深 20%/20s ----------
+      //   原文（`_scripts\_appfeng-cache\1311.json` → `skill` 延奏：「队伍中除心以外的角色导电伤害加深20%，持续20秒」）
+      //   ★ 声明侧此前写不出「队伍 − 自己」：`scope:"team"` 会把心自己也算上，而受益者明确不含她
+      //     → v409 批 3a 新增通用原语 **`team.except(self)`**（26 号 §4.19 D64），本条是第一个用户。
+      //   ★ `phase:"after"` 照抄旧内联的位置：旧代码在 `nowActive` 快照之后写 buff → 延奏这一击自己不吃，
+      //     下一个事件起生效。等价证据：指纹 8 趟 136 行 0 差异（含「心自己不吃 / 丽贝卡吃到」两行数字）。
+      {
+        on: "hit", phase: "after", when: { skill: "延1" }, if: "mode === '电磁' && team.count > 1",
+        buff: [{
+          id: "xin_outro_elem", zone: "elemdeep", elemType: "导电", value: 0.20, dur: 20,
+          forChr: ["{team.except(self)}"], scope: "team", who: "心",
+          name: "心延奏·队伍导电伤害加深20%(20s)",
+        }],
+        why: "延奏【身作千灯】——「队伍中除心以外的角色导电伤害加深20%，持续20秒」；"
+          + "`forChr:\"{team.except(self)}\"` = 队伍构成本身减去声明者，不写死任何角色名；"
+          + "`team.count > 1` 对应旧内联「队伍里没有别人就不写这条 buff」",
+      },
     ],
     note: "★ 与旧内联的**输入口径**（26 号 D57）：应世心/照世心/统御/霆心域都是「本角色自己的资源」→ 无口径分歧；"
       + "C4 那条按「实际附加」判（effectNotice），旧内联是「声明 + 电磁模态门」，两者在 5 个技能上都等价（见 79 号 §3）。"
@@ -2556,6 +2573,101 @@ window.DATA_STATES = {
       "山河水境窗口按「在队近似」（技能库无该技能 code，写死会成死亡引用）。" +
       "★ v405 迁移批 2a-2：C2（触发异常效应者爆伤 +50%/30s）已从引擎内联搬进本表（第 1 条规则），" +
       "穗穗进 `migrate-fingerprint` 的 `LEGACY_GONE`（回退只能 git revert）。",
+  },
+
+  // ============================================================
+  //  露帕（appfeng 1207）—— v409 迁移批 3a：【追猎】/【荣光】的「队伍向」两处
+  // ------------------------------------------------------------
+  //  原文依据（`_scripts\_appfeng-cache\1207.json` → 共鸣解放·荣光欢酣于火 的 `skillInfo` + 固有【胜利为我呼嚎】）：
+  //    · 追猎：持有【追猎】的角色攻击提升 6%；攻击怒涛级或海啸级目标时热熔伤害加成提升 10%；
+  //            **队伍中热熔属性角色达到 3 名时，该热熔伤害加成额外增加 10%**；
+  //            队伍中登场角色施放变奏技能时强化追猎（攻击提升额外 +6%，上限 18%）
+  //    · 荣光：队伍中的角色攻击时无视 3% 热熔抗性，**队伍中每有一名除露帕外的热熔属性角色 +3%（上限 9%）**，
+  //            队伍中热熔属性角色达到 3 名时额外 +6%；mingzuo C3 —— 荣光替换为「无视 15% 热熔抗性」
+  //  ★ 本批收的就是这两处「队伍构成 − 自己」：
+  //      `fireN`（队伍热熔人数，含露帕）→ `team.countOf('热熔')`
+  //      `fireN - 1`（**除露帕外**的热熔人数）→ `team.countOf('热熔', self)`
+  //    统一走 v409 新增的通用原语 `team.*`（26 号 §4.19 D64），引擎里不再出现露帕的机制分支。
+  //  ★ 阶段/顺序：`phase:"after"` + 除「r01 开窗」外全部 `anyChr:true` ——
+  //     旧内联那段写在 `nowActive` 快照之后、`Engine.Damage.hit` 之前，且**没有角色判断**
+  //     （队友的事件也要刷新/撤销这两条队伍 buff）→ 声明侧必须跨角色跑，否则队友事件时 buff 不刷新。
+  //     「r01 开窗」保留非跨角色（只有露帕施放 r01 才开窗）。
+  //  等价证据：指纹 3 链 × 17 行 = 51 行 0 差异（`--legacy on` 迁前存档 vs 删后声明侧，见 81 号 §3）。
+  // ============================================================
+  "露帕": {
+    appfengId: 1207,
+    status: "live（v409 迁移批 3a：追猎/荣光整段声明化，「队伍里除露帕外的热熔角色人数」走 team.countOf）",
+    res: {
+      huntStart: { label: "追猎起点", max: 1e9, init: 0,
+        note: "施放共鸣解放·荣光欢酣于火（r01）的时刻（两条追猎 buff 的 start）；时间戳，max 只是契约占位" },
+      huntUntil: { label: "追猎截止", max: 1e9, init: -1, note: "= r01 时刻 + 35；-1 = 窗口未开（旧内联的初值）" },
+      huntLv: { label: "追猎强化", max: 3, init: 0,
+        note: "队伍中登场角色每次施放变奏技能 +1（上限 3）→ 攻击 +6%/+12%/+18%/+24%" },
+      rongUntil: { label: "荣光截止", max: 1e9, init: -1, note: "= r01 时刻 + 35；3 链起荣光被 C3 替换 → 整条不生效" },
+    },
+    rules: [
+      // ---------- ① r01：开 35 秒窗（追猎 + 荣光）----------
+      {
+        on: "hit", phase: "after", when: { skill: "r01" },
+        set: { huntStart: "t", huntUntil: "t + 35", rongUntil: "t + 35", huntLv: 0 },
+        why: "共鸣解放·荣光欢酣于火「施放后获得【追猎】与【荣光】，持续35秒」；"
+          + "非 anyChr = 只有露帕自己施放 r01 才开窗（队友的 r01 是别人的技能，不能开她的窗）",
+      },
+      // ---------- ② 变奏强化追猎：任何角色施放变奏技能 +1（上限 3）----------
+      {
+        on: "hit", phase: "after", anyChr: true, when: { stype: "变奏" },
+        if: "t <= res.huntUntil && res.huntLv < 3", gain: { huntLv: 1 },
+        why: "「队伍中登场角色施放变奏技能时强化追猎，攻击提升额外 +6%，上限 18%」——"
+          + "旧内联没有角色判断（队友的变奏也算），故本规则跨角色",
+      },
+      // ---------- ③④ 两条追猎 buff（窗口内写、窗口外撤销）----------
+      {
+        on: "hit", phase: "after", anyChr: true, if: "t <= res.huntUntil",
+        buff: [
+          {
+            id: "lp_hunt_atk", zone: "atk", value: "0.06 + 0.06 * res.huntLv",
+            start: "res.huntStart", end: "res.huntUntil", team: true, scope: "team", who: "露帕",
+            name: "{'追猎·攻击+' + (6 + 6 * res.huntLv) + '%' + (res.huntLv ? '（变奏强化×' + res.huntLv + '）' : '')}",
+          },
+          {
+            id: "lp_hunt_elem", zone: "elem", elemType: "热熔",
+            value: "0.10 + ((team.countOf('热熔') >= 3 || chain >= 3) ? 0.10 : 0)",
+            start: "res.huntStart", end: "res.huntUntil", team: true, scope: "team", who: "露帕",
+            name: "追猎·热熔+{10 + ((team.countOf('热熔') >= 3 || chain >= 3) ? 10 : 0)}%（怒涛/海啸级目标）",
+          },
+        ],
+        why: "原文「持有【追猎】的角色攻击提升6%；…热熔伤害加成提升10%，队伍中热熔属性角色达到 3 名时额外增加 10%」；"
+          + "C3「追猎额外效果不再需要 3 名热熔」→ 表达式里的 `chain >= 3`；"
+          + "口径（44 号 §4 已登记）：目标阶级引擎没有字段 → 按「目标是怒涛/海啸级」计入",
+      },
+      {
+        on: "hit", phase: "after", anyChr: true, if: "!(t <= res.huntUntil)",
+        buff: [{ id: "lp_hunt_atk", off: true }, { id: "lp_hunt_elem", off: true }],
+        why: "窗口外撤销两条追猎 buff（= 旧内联的 `else buffMap.delete(...)`；`off` 是 v400 的撤销原语）",
+      },
+      // ---------- ⑤⑥ 荣光（3 链起整条被 C3 替换 → 只走撤销）----------
+      {
+        on: "hit", phase: "after", anyChr: true, if: "chain < 3 && t <= res.rongUntil",
+        buff: [{
+          id: "lp_rong_res", zone: "res", elemType: "热熔",
+          value: "-(Math.min(0.09, 0.03 + 0.03 * team.countOf('热熔', self)) + (team.countOf('热熔') >= 3 ? 0.06 : 0))",
+          start: "res.huntStart", end: "res.rongUntil", team: true, scope: "team", who: "露帕",
+          name: "荣光·无视{Math.round((Math.min(0.09, 0.03 + 0.03 * team.countOf('热熔', self)) + (team.countOf('热熔') >= 3 ? 0.06 : 0)) * 1000) / 10}%热熔抗（热熔角色{team.countOf('热熔')}名）",
+        }],
+        why: "原文「队伍中的角色攻击时无视3%热熔抗性，队伍中每有一名**除露帕外**的热熔属性角色 +3%（上限 9%），"
+          + "队伍中热熔属性角色达到 3 名时额外 +6%」→ `team.countOf('热熔', self)` = 除声明者外的热熔人数；"
+          + "封顶写在百分比上（原文「上限为9%」），不按人数封顶（v377 已改正）",
+      },
+      {
+        on: "hit", phase: "after", anyChr: true, if: "chain >= 3 || t > res.rongUntil",
+        buff: [{ id: "lp_rong_res", off: true }],
+        why: "3 链（C3「荣光替换为无视15%热熔抗性」）或窗口外 → 撤销荣光（= 旧内联的 else 分支）",
+      },
+    ],
+    note: "★ 留下不迁的两件事（都是跨系统，不是角色特例）：" +
+      "① 【追猎】/【荣光的 6%/15% 本体】里的「怒涛级/海啸级目标」判据引擎没有字段（44 号 §4 已登记为近似）；" +
+      "② 荣光「队伍中的角色攻击时无视3%热熔抗性」中的 3% 基线已含在上面的公式里（v377 口径），无独立通路。" +
+      "★ 回退：露帕已进 `migrate-fingerprint` 的 `LEGACY_GONE`，`FEATURES.legacyRoleBranches` 里写 true 只是关掉声明侧，不会回到旧内联 → 回退只能 git revert。",
   },
 };
 

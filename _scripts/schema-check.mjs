@@ -32,6 +32,24 @@ const SENT_SKILL = new Set(["任意", "", "*", "q"]);
 const ELEM_VALUES = ["热熔", "气动", "导电", "冷凝", "衍射", "湮灭", "物理", "ALL", "全属性"];
 // 会把 elemType 当属性过滤用的乘区（引擎 Engine.Damage.hit 里只有这三处读 b.elemType）
 const ELEM_FILTER_ZONES = ["elem", "elemdeep", "res"];
+// ★ v409 迁移批 3a（26 号 §4.19 D64）：队伍向原语 `team.*` 的成员表（与引擎 `Mech` 的 `_mkTeamView` 逐字对应）。
+//   声明里写别的成员名 = 运行时 TypeError（整条模拟静默失效）→ 这里按硬错误拦。
+const TEAM_API = ["all", "count", "except", "countOf", "elem", "has"];
+// buff 声明里可以写表达式的字符串字段（S5 的 res/team 扫描都要看它们）
+function _buffStrs(rule) {
+  const out = [];
+  const each = (bf) => {
+    for (const k of ["value", "start", "end", "name", "if", "effect", "id"]) {
+      if (bf && bf[k] != null) out.push(bf[k]);
+    }
+    if (bf && bf.forChr != null) {
+      for (const c of (Array.isArray(bf.forChr) ? bf.forChr : [bf.forChr])) out.push(c);
+    }
+  };
+  for (const bf of (rule.buff || [])) each(bf);
+  for (const e of (rule.emit || [])) each(e);
+  return out;
+}
 // 已知例外（新增条目必须写明理由，否则算硬错误）
 const ALLOW = {
   "onlySkills:missing": ["qs_c6_heavy"],          // 秋水数据里没有「重击」技能（C163 白名单）
@@ -474,6 +492,20 @@ for (const chr of Object.keys(STATES)) {
           if (!resIds.includes(m[1])) hard("S5", `${tag} 表达式引用了未声明的资源 res.${m[1]}`);
           else used.add(m[1]);
         }
+      }
+    }
+    // ★ v409 迁移批 3a（26 号 §4.19 D64）：**「队伍向」原语 `team.*` 的拼写校验** + buff 里的表达式也要登记资源。
+    //   `team.xxx` 写错（如 `team.exceptt`）= 运行时 TypeError，会让整条模拟静默失效，必须在契约层拦住。
+    for (const s of [rule.if].concat(_buffStrs(rule))) {
+      if (typeof s !== "string") continue;
+      for (const m of s.matchAll(/\bteam\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (TEAM_API.indexOf(m[1]) < 0) {
+          hard("S5", `${tag} 用了不存在的队伍向原语 team.${m[1]}（可用：${TEAM_API.join(" / ")}）`);
+        }
+      }
+      for (const m of s.matchAll(/res\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (!resIds.includes(m[1])) hard("S5", `${tag} 表达式引用了未声明的资源 res.${m[1]}`);
+        else used.add(m[1]);
       }
     }
   }
