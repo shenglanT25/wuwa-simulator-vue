@@ -4400,6 +4400,9 @@ export async function runAll() {
   add("C192", "达妮娅2链聚爆来源", c192, n192);
 
   // C193 达妮娅 6 链：蚀域引爆【聚爆效应】→ 按层数上限结算、倍率 +200%（×3）、不移除层数
+  //   ★ v412 迁移批 3d：明细里的「主动引爆」标记从旧内联私有的 `daniaC6` 改成通用两个字段
+  //     （`forced:true` + `burstBy:"<声明者>"`，引擎不认识角色名）—— 断言随之改用通用字段，
+  //     并补上原文「同一目标最多 1 次」的**次数断言**（C369 里还有更细的 6 种情形的次数）。
   let c193 = false, n193 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4409,19 +4412,22 @@ export async function runAll() {
       function go(ch){
         cfg.chain=ch;
         var r=runSimulation([{t:1,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,pre:100,note:''}],null);
-        var c6=(r.effDetail||[]).filter(function(d){return d.daniaC6;})[0]||null;
-        var base=(r.effDetail||[]).filter(function(d){return d.name==='聚爆效应' && !d.daniaC6;})[0]||null;
-        return {has:!!c6, stacks:c6?c6.stacks:0, dmg:c6?c6.dmg:0, baseDmg:base?base.dmg:0,
-                pb:(r.targetState['聚爆效应']||{}).stacks||0};
+        var forced=(r.effDetail||[]).filter(function(d){return d.forced === true && d.burst === true;});
+        var c6=forced[0]||null;
+        var base=(r.effDetail||[]).filter(function(d){return d.name==='聚爆效应' && !d.forced;})[0]||null;
+        return {has:!!c6, n:forced.length, by:c6?String(c6.burstBy||''):'', stacks:c6?c6.stacks:0, dmg:c6?c6.dmg:0,
+                baseDmg:base?base.dmg:0, pb:(r.targetState['聚爆效应']||{}).stacks||0};
       }
       var out={c0:go(0), c6:go(6)};
       cfg.mode=om; cfg.chain=oc;
       return JSON.stringify(out);
     })()`));
     const ratio = o.c6.baseDmg ? o.c6.dmg / o.c6.baseDmg : 0;
-    c193 = !o.c0.has && o.c6.has && Math.abs(ratio - 3) < 1e-6 && o.c6.stacks === 10 && o.c6.pb > 0;
-    n193 = "0链 无引爆｜6链 引爆 1 次：层数上限 " + o.c6.stacks + "、伤害 " + o.c6.dmg.toFixed(0)
-      + " / 同样层数的普通引爆 " + o.c6.baseDmg.toFixed(0) + " = ×" + ratio.toFixed(3)
+    c193 = !o.c0.has && o.c0.n === 0
+      && o.c6.has && o.c6.n === 1 && o.c6.by === '达妮娅'      // 次数断言：只有 1 次
+      && Math.abs(ratio - 3) < 1e-6 && o.c6.stacks === 10 && o.c6.pb > 0;
+    n193 = "0链 无引爆（0 次）｜6链 引爆 " + o.c6.n + " 次（burstBy " + o.c6.by + "）：层数上限 " + o.c6.stacks
+      + "、伤害 " + o.c6.dmg.toFixed(0) + " / 同样层数的普通引爆 " + o.c6.baseDmg.toFixed(0) + " = ×" + ratio.toFixed(3)
       + "（+200%）｜爆完目标仍留 " + o.c6.pb + " 层（原文「不移除层数」）";
   } catch (e) { n193 = String(e.message); }
   add("C193", "达妮娅6链聚爆引爆", c193, n193);
@@ -11997,8 +12003,12 @@ export async function runAll() {
     const eq = (a, b) => Math.abs(a - b) < 1e-9;
     // ★ v410 迁移批 3b：延1 的三条新资源（jxStart / jxUntil）与 5 条延1 规则进表 → 19 → 24 条
     // ★ v411 迁移批 3c：C6「每击」缓冲（⑮）进表 → 24 → **25 条**
-    c352 = o.rules === 25 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v412 迁移批 3d：C2 / C6 引爆的 7 条规则 + 4 个资源（jian / jianUntil / jianHarmUntil / pbBurst）
+    //   → 25 → **32 条**、14 → **18 个资源**
+    c352 = o.rules === 32 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
+      && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
+      && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
       && eq(o.k3.cores, 2) && eq(o.k0.cores, 1)
       // 上限：3 链 30 秒窗 / 6 秒 → 5 枚（顶满）；0 链 30 秒窗 / 12 秒 → 只有 2 枚（**窗内**到不了上限 3）
       && eq(o.cap3.cores, 5) && eq(o.cap0.cores, 2)
@@ -12081,10 +12091,13 @@ export async function runAll() {
   //        / C6「每击」buff 的 nowActive 推送 / C3 的协奏能量 +30（跨系统写）
   //   ★ v410 迁移批 3b：**延1 模态延奏已搬净**（`buff[].id` 模板 + `hasBuff` + `buff[].thisHit`）→ 只剩 4 段
   //   ★ v411 迁移批 3c：**C6「每击」buff 已搬净**（⑮ 规则 + `buff[].thisHit`）→ 只剩 3 段
+  //   ★ v412 迁移批 3d：**C2 与 C6 引爆已搬净**（`phase:"afterEffects"` + `when.burst` + `burst` + `write`）
+  //     → 只剩 2 段，且 `daniaExtra` 这个 4 字段的状态对象**整块删除**（只剩 `daniaInTeam` 布尔）
   //   断言：① `daniaRes` 0 命中、`_hitOpts.dania*` 0 命中、`const _daniaVpor` 0 命中
-  //         ② `daniaExtra` 存在（剩下 3 段共用的小状态）
-  //         ③ 27 号口径：引擎里 `=== "达妮娅"` 的机制分支数 = **3**（C2 / C6 引爆 / C3 协奏能量）
+  //         ② `daniaExtra` **0 命中**（v412 起整块删掉），`daniaInTeam` 在（C3 协奏能量那一段用它）
+  //         ③ 27 号口径：引擎里 `=== "达妮娅"` 的机制分支数 = **2**（蚀域 expandAuto / C3 协奏能量）
   //         ④ 引擎里不再有「本击现算」的 nowActive 推送（`da_c6_atk_dyn` / `da_c6_elem_dyn` 只该出现在 data 侧）
+  //         ⑤ 引擎里不再有引爆的旧写法（`pbBurstUsed` / `jianHarmUntil` 只在 data 侧）
   let c354 = false, n354 = "";
   try {
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -12092,22 +12105,27 @@ export async function runAll() {
     const noRes = cnt(/daniaRes\./g) === 0 && cnt(/dania:\s*daniaRes/g) === 0;
     const noOpts = cnt(/_hitOpts\.dania\w*\s*=/g) === 0 && cnt(/const _daniaVpor/g) === 0
       && cnt(/multBoost \+= 1\.5 \* Math\.min\(3, _dc\)/g) === 0;
-    const hasExtra = /const daniaExtra =/.test(html);
+    const hasExtra = /const daniaInTeam =/.test(html) && cnt(/\bdaniaExtra\b/g) === 0;
     const noDyn = cnt(/nowActive\.push\(\{\s*id:\s*"da_c6_(atk|elem)_dyn"/g) === 0;   // ★ v411：整段 nowActive.push 已删
+    // ⑤ 引爆旧写法：`pbBurstUsed` 0 命中；`jianHarmUntil` 只允许「输出视图里读声明态」那一种出现（赋值=0）
+    const noBurstOld = cnt(/pbBurstUsed/g) === 0 && cnt(/jianHarmUntil\s*=[^=]/g) === 0
+      && cnt(/daniaExtra\.jian/g) === 0;
     const branches = cnt(/chrCN\(ev\.chr\)\s*===\s*"达妮娅"/g);
     const findKey = cnt(/chrCN\(c\)\s*===\s*"达妮娅"/g);
     // ★ v410 迁移批 3b：旧内联里的延1（`dyMode` 那一段，含 `chrCN(ev.chr) === "达妮娅" && skill === "延1"`）已物理删除
     //   → 机制分支 **5 → 4 处**；`dyKey` 那两处角色查找族不变（C6 集谐 +1 层 / 延1 模态判据都还用它）
     // ★ v411 迁移批 3c：C6「每击」那段也物理删除 → 机制分支 **4 → 3 处**
-    c354 = noRes && noOpts && hasExtra && noDyn && branches === 3 && findKey === 2;
+    // ★ v412 迁移批 3d：C2（1 处）+ C6 引爆（1 处）两段物理删除 → 机制分支 **3 → 2 处**
+    c354 = noRes && noOpts && hasExtra && noDyn && noBurstOld && branches === 2 && findKey === 2;
     n354 = "旧状态对象 daniaRes：" + (noRes ? "0 命中 ✓" : "仍在 ✗")
       + "｜`_hitOpts.dania*` / `_daniaVpor`：" + (noOpts ? "0 命中 ✓" : "仍在 ✗")
-      + "｜daniaExtra（剩下 3 段共用）：" + (hasExtra ? "在 ✓" : "缺 ✗")
+      + "｜`daniaExtra`（v412 整块删除）：" + (hasExtra ? "0 命中 ✓（daniaInTeam 在）" : "缺 ✗")
       + "｜C6 每击 buffer 的 nowActive 推送：" + (noDyn ? "0 命中 ✓" : "仍在 ✗")
+      + "｜引爆旧写法（pbBurstUsed/jianHarmUntil/daniaExtra.jian）：" + (noBurstOld ? "0 命中 ✓" : "仍在 ✗")
       + "｜`=== \"达妮娅\"` 分支 " + branches + " 处 / 角色查找族 " + findKey + " 处"
-      + "（留：C2 / C6 引爆 / C3 协奏能量；查：dyKey×2；延1 在 v410、C6 每击在 v411 搬净）";
+      + "（留：蚀域 expandAuto / C3 协奏能量；查：dyKey×2；延1 在 v410、C6 每击在 v411、C2+C6 引爆在 v412 搬净）";
   } catch (e) { n354 = String(e.message); }
-  add("C354", "达妮娅内联宿量(9删3留边界)", c354, n354);
+  add("C354", "达妮娅内联宿量(9删2留边界)", c354, n354);
 
   // C355 迁移批 2b-1（v407）：熵变强化的两条 buff（r21 攻击 +30/90% 12 秒 / C6 每击 +60%+60%）
   //   原文：帷幕终景·布景之形「施放时获得熵变强化·幻灭之形…持续12秒」＝ 攻击提升 30%；
@@ -12921,6 +12939,258 @@ export async function runAll() {
       + "｜菲比输入块（批 4）" + (feiLeft ? "仍在（已登记）" : "已不在");
   } catch (e) { n367 = String(e.message); }
   add("C367", "UI诊断块数据驱动(DATA_DIAG)", c367, n367);
+
+  // C368 迁移批 3d（v412）：「引爆」事件原语 + 达妮娅 C2 的简并虚质（**次数断言**）
+  //   原文（1211.json C2·聚爆）：「登场角色附近的敌人触发【聚爆效应】引爆后，达妮娅获得1层简并虚质，
+  //   持续15秒，上限10层。每层简并虚质使达妮娅造成伤害无视目标1%热熔伤害抗性。」
+  //   ★ 为什么要单独测「次数」：这条机制跨系统（效应层数 → 角色资源 → 抗性乘区），
+  //     「数字对了但触发次数不对」是本类迁移最容易犯的错（可能一次引爆给两层、也可能满层引爆给两次）。
+  //   断言：
+  //     ① 链 2 聚爆：a14×10 → 满层引爆**1 次** → 简并虚质 **1 层**、buff value −0.01、窗口 [10,10]（只本击）
+  //     ② 引爆**当刻那一击**就带着新层数（前 9 击都不带）—— 说明「结算之后、命中之前」的档位是对的
+  //     ③ 链 6 聚爆（r31+蚀域）：满层引爆 3 次 + **主动引爆 2 次** → 简并虚质 **3 层**（主动引爆不喂 C2，
+  //        照旧内联口径 = 84 号 §5 的 Q1）
+  //     ④ 链 5 聚爆：满层引爆 2 次 → 2 层（与链数无关，C2 只要 2 链）
+  //     ⑤ **反向自证**：把 `when.burst` 的效应名改成「风蚀效应」→ 一次都不触发（层数 0、无 buff）
+  let c368 = false, n368 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(mode, chain, rows){
+        cfg.mode = mode; cfg.chain = chain;
+        var r = runSimulation(rows, null);
+        var eff = (r.effDetail||[]).filter(function(d){ return d.name === '聚爆效应'; });
+        var forced = eff.filter(function(d){ return d.forced === true; });
+        var auto = eff.filter(function(d){ return d.forced !== true; });
+        var jb = (r.buffs||[]).filter(function(b){ return b.id === 'da_c2_jian_res'; })[0] || null;
+        var hits = (r.hits||[]).map(function(h){
+          return { t:h.t, sid:h.sid, dmg:h.dmg, jian:(h.buffIds||[]).indexOf('da_c2_jian_res') >= 0 };
+        });
+        var mech = (r.mech && r.mech['达妮娅']) || {};
+        return { jian: mech.jian, jianUntil: mech.jianUntil, forced: forced.length, auto: auto.length,
+          autoT: auto.map(function(d){ return d.t; }), forcedT: forced.map(function(d){ return d.t; }),
+          buff: jb ? { v: jb.value, s: jb.start, e: jb.end, name: jb.name } : null, hits: hits };
+      }
+      var rows = []; for (var i = 1; i <= 10; i++) rows.push(mk(i, 'a14'));
+      var out = { idx: -1 };
+      out.c2 = go('聚爆', 2, rows);
+      out.c6 = go('聚爆', 6, [mk(1,'r31'), mk(5,'r11'), mk(9,'r11'), mk(13,'r31'), mk(17,'r11')]);
+      out.c5 = go('聚爆', 5, [mk(1,'r31'), mk(5,'r11'), mk(9,'r11')]);
+      // ⑤ 反向自证：把 C2 的「引爆事件」效应名写错 → 一次都不触发
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules.slice();
+      S.rules.forEach(function(r,i){ if (r.on === 'hit' && r.phase === 'afterEffects') return; });
+      var iBurst = -1;
+      bak.forEach(function(r,i){ if (r.when && r.when.burst) iBurst = i; });
+      out.idx = iBurst;
+      if (iBurst >= 0) {
+        var bkBurst = S.rules[iBurst].when.burst;
+        S.rules[iBurst].when.burst = ['风蚀效应'];
+        out.rev = go('聚爆', 2, rows);
+        S.rules[iBurst].when.burst = bkBurst;
+      }
+      var back = go('聚爆', 2, rows);
+      out.back = back;
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, tol) => Math.abs(a - b) <= (tol || 1e-9);
+    const A = o.c2, C = o.c6, D = o.c5;
+    const hA = A.hits.filter(h => h.jian).length;
+    const preA = A.hits.filter(h => h.t < 10 && h.jian).length;
+    const hit9 = A.hits.filter(h => h.t === 9)[0], hit10 = A.hits.filter(h => h.t === 10)[0];
+    c368 = o.idx >= 0
+      && A.auto === 1 && A.forced === 0 && A.jian === 1 && !!A.buff
+      && near(A.buff.v, -0.01) && near(A.buff.s, 10) && near(A.buff.e, 10)
+      && /简并虚质×1/.test(A.buff.name)
+      && hit10 && hit10.jian === true && preA === 0 && hA === 1          // ② 只引爆那一击带
+      && hit10.dmg > hit9.dmg                                          // ③ 抗性区真的变好
+      && C.auto === 3 && C.forced === 2 && C.jian === 3                // ④ 主动引爆不喂 C2（3 而不是 5）
+      && D.auto === 2 && D.forced === 0 && D.jian === 2
+      && o.rev.auto === 1 && o.rev.jian === 0 && o.rev.buff === null   // ⑤ 反向自证
+      && o.back.jian === 1 && !!o.back.buff;                            // 还原
+    n368 = "链2 聚爆 a14×10：满层引爆 " + A.auto + " 次 → 简并虚质 " + A.jian + " 层"
+      + (A.buff ? "（buff " + A.buff.name + "、value " + A.buff.v + "、窗口 " + A.buff.s + "~" + A.buff.e + "）" : "（无 buff ✗）")
+      + "｜引爆那一击带着它：" + hA + " 击（10s 前 " + preA + " 击，引爆前/后 " + (hit9 && hit9.dmg.toFixed(3)) + " → " + (hit10 && hit10.dmg.toFixed(3)) + "）"
+      + "｜链6（满层 " + C.auto + " + 主动 " + C.forced + "）→ 简并虚质 " + C.jian + " 层（Q1：主动引爆不计入 ✓）"
+      + "｜链5 → " + D.jian + " 层（满层 " + D.auto + " 次）"
+      + "｜反向自证（when.burst 写成风蚀效应）：引爆 " + o.rev.auto + " 次（引擎仍会炸）、层数 " + o.rev.jian
+      + "、buff " + (o.rev.buff ? "在 ✗" : "无 ✓") + "；还原 → " + o.back.jian + " 层";
+  } catch (e) { n368 = String(e.message); }
+  add("C368", "引爆事件原语·C2简并虚质次数", c368, n368);
+
+  // C369 迁移批 3d（v412）：C6「主动引爆」原语（层数 / 是否移除 / 倍率 / 次数上限，全部参数化）
+  //   原文（1211.json C6·聚爆）：「处于共鸣模态·聚爆时，蚀域对目标造成伤害后，根据【聚爆效应】**层数上限**
+  //   引爆【聚爆效应】，本次引爆对【聚爆效应】主目标的伤害倍率提升200%，且**不移除**层数。
+  //   同一目标最多可受到1次该效果，目标受到共鸣解放·帷幕终景·幻灭之形的伤害后，重置该次数」
+  //   断言：
+  //     ① 链6 聚爆：蚀域 r11 在 4s 引爆 **1 次**，layer = **层数上限 10**（不是当前层数）、boost = 2.0、
+  //        伤害 = 同样层数普通引爆的 **×3**（100% + 200%）
+  //     ② 「同一目标最多 1 次」：随后 5s/7s 的 r11 不再引爆（计数仍是 1）、旗标 pbBurst = true
+  //     ③ r31@13 命中 → 重置 → 16s 再引爆 1 次（**总 2 次**）
+  //     ④ 链5 / 集谐模态 → 0 次（原文两个前置条件）
+  //     ⑤ 参数化反向：临时 `layers:"6"` → 明细层数变 6、伤害低于上限那一下；临时 `remove:true` → 爆完层数清零
+  let c369 = false, n369 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(mode, chain, rows){
+        cfg.mode = mode; cfg.chain = chain;
+        var r = runSimulation(rows, null);
+        var eff = (r.effDetail||[]).filter(function(d){ return d.name === '聚爆效应' && d.forced === true; });
+        var base = (r.effDetail||[]).filter(function(d){ return d.name === '聚爆效应' && d.forced !== true; })[0] || null;
+        var mech = (r.mech && r.mech['达妮娅']) || {};
+        return { n: eff.length, ts: eff.map(function(d){ return d.t; }),
+          layers: eff.length ? eff[0].stacks : 0, dmg: eff.length ? eff[0].dmg : 0,
+          boost: eff.length ? eff[0].boost : 0, by: eff.length ? String(eff[0].burstBy||'') : '',
+          baseDmg: base ? base.dmg : 0, pb: mech.pbBurst,
+          st: (r.targetState && r.targetState['聚爆效应'] ? r.targetState['聚爆效应'].stacks : 0) };
+      }
+      var ax = [mk(1,'r31'), mk(5,'r11'), mk(9,'r11'), mk(13,'r31'), mk(17,'r11')];
+      var out = {};
+      out.c6 = go('聚爆', 6, ax);
+      out.c5 = go('聚爆', 5, ax);
+      out.jx = go('集谐', 6, ax);
+      // ⑤ 参数化反向
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules.slice();
+      var iB = -1;
+      bak.forEach(function(r,i){ if (r.burst) iB = i; });
+      out.idx = iB;
+      if (iB >= 0) {
+        S.rules[iB].burst.layers = '6';
+        out.lay6 = go('聚爆', 6, ax);
+        S.rules[iB].burst.layers = 'cap';
+        S.rules[iB].burst.remove = true;
+        out.rem = go('聚爆', 6, ax);
+        S.rules[iB].burst.remove = false;
+      }
+      out.back = go('聚爆', 6, ax);
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, tol) => Math.abs(a - b) <= (tol || 1e-9);
+    const C = o.c6;
+    const ratio = C.baseDmg ? C.dmg / C.baseDmg : 0;
+    c369 = o.idx >= 0
+      && C.n === 2 && near(C.ts[0], 4) && near(C.ts[1], 16)      // ①③ 两次，且 5s/7s 没有再爆
+      && C.layers === 10 && near(C.boost, 2.0) && near(ratio, 3) && C.by === '达妮娅'
+      && C.pb === true
+      && o.c5.n === 0 && o.jx.n === 0                            // ④ 链5 / 集谐 → 不引爆
+      && o.lay6.n >= 1 && o.lay6.layers === 6 && o.lay6.dmg < C.dmg     // ⑤ layers 参数化
+      && o.rem.n >= 1 && o.rem.st === 0                          // ⑤ remove 参数化（原文不移除 → 爆完仍有层数）
+      && C.st > 0
+      && o.back.n === 2 && o.back.st > 0;                        // 还原
+    n369 = "链6 聚爆：主动引爆 " + C.n + " 次（t=" + C.ts.join("/") + "）、层数 " + C.layers
+      + "（上限，不是当前层数）、boost " + C.boost + "、伤害 " + C.dmg.toFixed(3)
+      + " = 普通引爆 " + C.baseDmg.toFixed(3) + " 的 ×" + ratio.toFixed(3) + "（原文 +200%）"
+      + "｜爆完目标仍有 " + C.st + " 层（不移除 ✓）、旗标 pbBurst " + C.pb
+      + "｜链5 " + o.c5.n + " 次 / 集谐模态 " + o.jx.n + " 次（前置条件 ✓）"
+      + "｜参数化反向：layers=6 → 层数 " + o.lay6.layers + "、伤害 " + o.lay6.dmg.toFixed(3) + "（低于上限那一下）"
+      + "；remove=true → 爆完 " + o.rem.st + " 层；还原 → " + o.back.n + " 次 / " + o.back.st + " 层";
+  } catch (e) { n369 = String(e.message); }
+  add("C369", "C6主动引爆(层数/移除/倍率/次数上限)", c369, n369);
+
+  // C370 迁移批 3d（v412）：跨系统写「偏谐值槽」（**写入次数断言**）+ 新档位的两个护栏
+  //   原文（1211.json C2·集谐）：「队伍中的角色施加【集谐·偏移】后，该角色谐度破坏增幅提升20点…
+  //   目标将积累偏谐值上限100%的【偏谐值】，积累【偏谐值】效果对同一目标300秒内只能触发1次。」
+  //   断言：
+  //     ① 集谐链2：a14（`offsetModeIn` **按模态自动**附加集谐偏移）→ 偏谐槽被写满（100）→ 谐1 处决成功
+  //     ② 300 秒冷却：同一轴里第二次施加（t=10）不再写满（槽只有正常的 3.2）→ 谐1 被挡
+  //     ③ 链 0 对照：C2 不成立 → 一次都不写 → 谐1 被挡
+  //     ④ **写入次数**：包装 `Mech.afterEffects` 累计 `harm.length` —— 短轴 **1 次**、跨过 300 秒的长轴 **2 次**
+  //     ⑤ 反向自证 A：摘掉 `write` 规则 → 谐1 被挡；B：把 `CHARS.达妮娅.effects` 清空（= 没有角色级
+  //        「附加集谐·偏移」声明）后 —— 带 `appliedAuto` 仍然写满（走 `offsetModeIn` 自动附加那一路），
+  //        摘掉 `appliedAuto` 就一次都不写（这就是这个开关存在的理由：旧内联 `_isJxOff` 的最后两个或项）
+  //     ⑥ 引擎护栏：临时注入 `write:{harmGuage:"max"}`（拼错）→ `window.__WRITE_MISS` 记一条
+  let c370 = false, n370 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      var orig = Mech.afterEffects, writes = 0;
+      Mech.afterEffects = function(){ var r = orig.apply(null, arguments); if (r && r.harm) writes += r.harm.length; return r; };
+      function go(mode, chain, rows){
+        cfg.mode = mode; cfg.chain = chain;
+        writes = 0;
+        var r = runSimulation(rows, null);
+        var hits = (r.hits||[]).map(function(h){
+          return { t:h.t, sid:h.sid, dmg:h.dmg, hg:(h.hg||{}).v, ex:(h.hg||{}).exec, blocked:!!((h.hg||{}).blocked),
+            harm:(h.buffIds||[]).indexOf('da_c2_harm_达妮娅') >= 0 };
+        });
+        var mech = (r.mech && r.mech['达妮娅']) || {};
+        return { hits: hits, writes: writes, hg: r.hg, jhu: mech.jianHarmUntil, peak: r.hg.peak };
+      }
+      var out = {};
+      out.c2 = go('集谐', 2, [mk(1,'a14'), mk(3,'谐1'), mk(10,'a14'), mk(12,'谐1')]);
+      out.c0 = go('集谐', 0, [mk(1,'a14'), mk(3,'谐1')]);
+      out.long = go('集谐', 2, [mk(1,'a14'), mk(305,'a14')]);                 // 跨过 300 秒 → 第二次写满
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules.slice();
+      var iW = -1;
+      var iAs = [];
+      bak.forEach(function(r,i){
+        if (r.write && r.write.harmGauge) iW = i;
+        if (r.when && r.when.appliedAuto) iAs.push(i);
+      });
+      out.iW = iW; out.iA = iAs.length;
+      if (iW >= 0) { S.rules = bak.filter(function(r,i){ return i !== iW; }); out.noWrite = go('集谐', 2, [mk(1,'a14'), mk(3,'谐1')]); S.rules = bak; }
+      // ⑤B：清空角色级 effects（= 没有「附加集谐·偏移」的角色级声明），只留技能级的 offsetModeIn 自动附加
+      var bakEff = CHARS['达妮娅'].effects;
+      CHARS['达妮娅'].effects = [];
+      out.autoOn = go('集谐', 2, [mk(1,'a14'), mk(3,'谐1')]);
+      if (iAs.length) {
+        iAs.forEach(function(i){ delete S.rules[i].when.appliedAuto; });
+        out.autoOff = go('集谐', 2, [mk(1,'a14'), mk(3,'谐1')]);
+        iAs.forEach(function(i){ S.rules[i].when.appliedAuto = true; });
+      }
+      CHARS['达妮娅'].effects = bakEff;
+      // ⑥ 护栏：拼错的 write 目标
+      window.__WRITE_MISS = [];
+      var bakRules = S.rules.slice();
+      S.rules = bakRules.concat([{ on:'hit', phase:'afterEffects', when:{ skill:'a01' }, write:{ harmGuage:'max' }, why:'临时：护栏自证' }]);
+      go('集谐', 2, [mk(1,'a01')]);
+      out.miss = (window.__WRITE_MISS||[]).slice();
+      S.rules = bakRules;
+      window.__WRITE_MISS = [];
+      out.back = go('集谐', 2, [mk(1,'a14'), mk(3,'谐1')]);
+      Mech.afterEffects = orig;
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, tol) => Math.abs(a - b) <= (tol || 1e-9);
+    const A = o.c2, G = o.c0;
+    const h1 = A.hits[0], h3 = A.hits.filter(h => h.sid === '谐1')[0];
+    const h6 = A.hits.filter(h => h.t === 10)[0], h7 = A.hits.filter(h => h.t === 12)[0];
+    c370 = o.iW >= 0 && o.iA === 2
+      && near(h1.hg, 100) && h1.harm === true                  // ① 写满 + 谐度+20 本击
+      && A.writes === 1 && near(A.jhu, 301)                    // ④ 短轴只写 1 次
+      && h3.ex === 1 && !h3.blocked                            // ① 处决成功
+      && near(h6.hg, 3.2) && h7.blocked === true               // ② 300 秒冷却内不再写满
+      && o.long.writes === 2                                   // ④ 跨过 300 秒 → 第 2 次
+      && G.writes === 0 && G.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ③ 链 0 不写
+      && o.noWrite.writes === 0 && o.noWrite.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ⑤A
+      && o.autoOn.writes === 1 && o.autoOn.hits.filter(h => h.sid === '谐1')[0].ex === 1               // ⑤B 带 appliedAuto
+      && o.autoOff.writes === 0 && o.autoOff.hits[0].harm === false
+      && o.autoOff.hits.filter(h => h.sid === '谐1')[0].blocked === true                              // ⑤B 摘 appliedAuto
+      && o.miss.join('/') === 'write:harmGuage'                // ⑥ 运行时护栏
+      && o.back.writes === 1 && o.back.hits.filter(h => h.sid === '谐1')[0].ex === 1;                // 还原
+    n370 = "集谐链2：a14 → 偏谐槽 " + h1.hg + "（写满）、谐度+20 本击 " + h1.harm
+      + "｜谐1@3 处决 " + (h3.ex ? "成功" : "被挡") + "｜300s 内第二次（t=10）槽只有 " + h6.hg + " → 谐1@12 " + (h7.blocked ? "被挡 ✓" : "还能放 ✗")
+      + "｜**写入次数**：短轴 " + A.writes + " 次、跨 300 秒长轴 " + o.long.writes + " 次、链0 " + G.writes + " 次"
+      + "｜反向自证 A（摘 write 规则）：写 " + o.noWrite.writes + " 次 → 谐1 " + (o.noWrite.hits.filter(h => h.sid === '谐1')[0].blocked ? "被挡 ✓" : "还能放 ✗")
+      + "｜反向自证 B（清空 CHARS.effects 后比对 appliedAuto）：带上 → 写 " + o.autoOn.writes + " 次 / 处决 "
+      + (o.autoOn.hits.filter(h => h.sid === '谐1')[0].ex ? "成功 ✓" : "被挡 ✗")
+      + "；摘掉 → 写 " + o.autoOff.writes + " 次、谐度+20 " + o.autoOff.hits[0].harm
+      + " → 谐1 " + (o.autoOff.hits.filter(h => h.sid === '谐1')[0].blocked ? "被挡 ✓" : "还能放 ✗")
+      + "｜护栏 __WRITE_MISS " + (o.miss.join('/') || '空') + "｜还原 " + o.back.writes + " 次 / 处决 " + (o.back.hits.filter(h => h.sid === '谐1')[0].ex ? "成功 ✓" : "失败 ✗");
+  } catch (e) { n370 = String(e.message); }
+  add("C370", "跨系统写偏谐值槽(次数/冷却/护栏)", c370, n370);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

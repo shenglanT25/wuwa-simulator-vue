@@ -3888,7 +3888,10 @@
         const isFlag = !!(r && r.flag);
         st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid, env), Number(v) || 0);
       }
-      function _match(rule, st, sd, ev2) {
+      //   ★ v412 迁移批 3d（26 号 §4.21 D78）：第 5 参 `burstNames` = 本次**效应结算**里发生的「引爆」效应名数组。
+      //     只有 `phase:"afterEffects"` 这一档传得进来（别的档在效应结算之前/之后，拿不到这份清单）——
+      //     所以 `when.burst` 写在别的 phase 里等于永不触发，schema-check 把它当硬错误拦。
+      function _match(rule, st, sd, ev2, burstNames) {
         if (rule.chainMin && st.chain < rule.chainMin) return false;
         const code = _codes(sd, ev2);
         const w = rule.when;
@@ -3933,8 +3936,27 @@
             if (sd && sd.eff) _ap2.push(String(sd.eff));
             const _ce2 = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
             for (const _e of _ce2) _ap2.push(String(_e));
+            // ★ v412 迁移批 3d（D78）：`appliedAuto:true` —— 再把「按**共鸣模态**自动附加的偏移」算进来
+            //   （`offsetMode` 二选一 / `offsetModeIn` 指定模态，两者都要求**施放者**的模态相符）。
+            //   为什么要单独一个开关：v410 的 `when.applied` 刻意**不认**这两种（爱弥斯延1 的旧内联不认，
+            //   多认会凭空点亮）；但达妮娅 C2 的旧内联**是认的**（`_isJxOff` 最后两个或项逐字如此）——
+            //   同一份「附加了什么」在不同机制里口径不同，所以做成开关，缺省维持 v410 口径。
+            if (w.appliedAuto) {
+              const _mdA = (typeof modeOfChr === "function") ? modeOfChr(ev2 && ev2.chr) : "";
+              if (sd && sd.offsetMode) _ap2.push(_mdA === "集谐" ? "集谐·偏移" : "震谐·偏移");
+              if (sd && sd.offsetModeIn && _mdA === String(sd.offsetModeIn)) _ap2.push(String(sd.offsetModeIn) + "·偏移");
+            }
             const _wantAp = Array.isArray(w.applied) ? w.applied : [w.applied];
             if (!_wantAp.some(function (x) { return _ap2.indexOf(String(x)) >= 0; })) return false;
+          }
+          // ★ v412 迁移批 3d（D78）：`when.burst` = 本次效应结算里**发生过该效应的引爆**。
+          //   「引爆」有两个来源，都在本轮结算的 details 里带 `burst:true`：
+          //     ① 效应叠满时自动引爆（`TL.applyEffects` 的 `m.kind === "burst"` 分支）；
+          //     ② 声明侧 `burst` 原语主动引爆（本批新增，`_doBurst` 产出；`notify:true` 才会回流成事件）。
+          //   拿不到清单（burstNames === undefined，即不在 afterEffects 档）→ 一律不成立。
+          if (w.burst) {
+            const _wantB = Array.isArray(w.burst) ? w.burst : [w.burst];
+            if (!burstNames || !burstNames.some(function (x) { return _wantB.indexOf(String(x)) >= 0; })) return false;
           }
         }
         return true;
@@ -4371,6 +4393,140 @@
           }
         }
       }
+      // ============================================================
+      //  ★ v412 迁移批 3d（26 号 §4.21 D78）：「引爆」原语 + 「效应结算之后」的规则档
+      // ------------------------------------------------------------
+      //  为什么需要这一档（其它五个档都写不出来）：
+      //    · 「引爆」是**效应结算的产物**：`TL.applyEffects` 的 details 里带 `burst:true` 的那几行。
+      //      `pre` 在结算之前跑、`post` 在命中算完之后跑，都读不到它；
+      //    · 「本击生效、且要读**本击结算结果**的 buff」（达妮娅 C2 的简并虚质：引爆 → +1 层 → 本击就要吃）
+      //      必须在 applyEffects 之后、命中计算之前落进 nowActive —— 这个位置只有本档有。
+      //  语法（`on:"hit", phase:"afterEffects"`）：
+      //    when          通用（skill/skills/stype/cast/effAny/applied[+appliedAuto]）
+      //                  ＋ **when.burst:["聚爆效应"]** = 本次结算里引爆过它（「引爆」事件）
+      //    burst         { effect, layers:"cap"|表达式, remove:bool, multAdd:表达式, notify:bool }
+      //                  主动引爆：按 effect 的**当前层数**（封顶 cap）结算一次效应伤害
+      //    write         { harmGauge:"max"|表达式 } 跨系统写（偏谐值槽；未知键记进 `window.__WRITE_MISS`）
+      //    buff / gain / take / set / clear / target / if / gate / icd / anyChr —— 与别的档同一套原语
+      //  顺序（与本解释器其它档一致）：burst（没层数就整条不做）→ _steps → _writeBuffs → write
+      // ============================================================
+      // 主动引爆一次：返回 { dmg, detail } 或 null（没层数 = 什么都不做，连旗标都不置）
+      //   口径与旧内联 C6（v364 B2）逐字同源：层数取 **effectMaxStacks（层数上限）**、
+      //   加成 = effBoostOf(nowActive, effect) + multAdd、走 `effectHitDamage`（防御/抗性/减伤同一套）。
+      function _doBurst(rule, env, t, targetState, nowActive, st, hooks) {
+        const spec = rule.burst || {};
+        const eff = String(_tpl(spec.effect == null ? "" : spec.effect, env));
+        if (!eff || !targetState) return null;
+        const cur = Number((targetState[eff] && targetState[eff].stacks) || 0);
+        if (!(cur > 0)) return null;                       // 目标身上没有这个效应 → 不引爆
+        const teff = (hooks && hooks.teff) || null;
+        const cap = (typeof effectMaxStacks === "function")
+          ? Number(effectMaxStacks(eff, teff ? !!teff.hasQX : false, teff ? teff.cap : null)) : cur;
+        const capU = (isFinite(cap) && cap > 0) ? cap : cur;
+        let layers;
+        if (spec.layers == null || spec.layers === "cap") layers = capU;
+        else layers = Number(_num(spec.layers, env)) || 0;
+        // ★ 不按「当前层数」夹：原文 C6 是「根据【聚爆效应】**层数上限**引爆」——
+        //   目标身上只有 4 层时，引爆的仍然是上限层数（10）那一下。照抄旧内联（它直接用了 cap）。
+        layers = Math.max(1, Math.min(capU, layers || 0));
+        const lv = (CHARS[st.key] && CHARS[st.key].lv) || 90;
+        const boost = ((typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0)
+          + (Number(_num(spec.multAdd == null ? 0 : spec.multAdd, env)) || 0);
+        const dmg = (typeof effectHitDamage === "function")
+          ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
+        if (!(dmg > 0)) return null;
+        // 移除层数：原文写「引爆后移除层数」的效应（本批第一个用户是**不移除**的 C6）→ `remove:true`
+        if (spec.remove) {
+          const left = Math.max(0, cur - layers);
+          targetState[eff] = { stacks: left, until: (targetState[eff] && targetState[eff].until) || (t + 15) };
+        }
+        return {
+          dmg: dmg,
+          detail: {
+            t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: dmg, boost: boost,
+            burst: true, burstBy: st.cn, forced: true,
+          },
+        };
+      }
+      // 「效应结算之后、命中计算之前」的规则档
+      //   effDetails = `TL.applyEffects` 返回的 details（引爆事件从这里的 burst:true 行读）
+      //   返回值：{ dmg, details, harm }（harm = 要写进偏谐值槽的值，由调用方写 `hg.v`）
+      function afterEffects(map, ev2, sd, t, targetState, effDetails, nowActive, hooks) {
+        let dmgSum = 0;
+        const details = [];
+        const harm = [];
+        const bursts = (effDetails || []).filter(function (d) { return d && d.burst && d.name; })
+          .map(function (d) { return String(d.name); });
+        const cnEv = chrCN(ev2 && ev2.chr);
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "hit" || rule.phase !== "afterEffects") continue;
+            if (!rule.anyChr && st.cn !== cnEv) continue;      // 缺省 = 只跑声明者自己的事件（与 effectNotice 同口径）
+            if (!_match(rule, st, sd, ev2, bursts)) continue;
+            if (rule.icd) {
+              const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, _env(st.res, targetState, t, { chain: st.chain }, st))) || 0);
+              const last = (st.last["ae" + i] == null) ? -1e9 : st.last["ae" + i];
+              if ((t - last) < _icd) continue;
+              st.last["ae" + i] = t;
+            }
+            const env = _env(st.res, targetState, t, Object.assign({
+              chain: st.chain, duet: (hooks && hooks.duet) || null,
+              segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+            }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            // ① 主动引爆（没层数就整条不做 —— 与旧内联「全在 if 里」等价，旗标不会白置）
+            if (rule.burst) {
+              const b = _doBurst(rule, env, t, targetState, nowActive, st, hooks);
+              if (!b) continue;
+              dmgSum += b.dmg;
+              details.push(b.detail);
+              // `notify:true` = 这次主动引爆也回流成「引爆事件」给别的角色响应（缺省关闭：
+              //   旧内联的 C6 引爆**不**喂 C2 的简并虚质，等价迁移按旧口径，原文口径登记为待拍板 Q1）
+              if (rule.burst.notify) bursts.push(String(b.detail.name));
+            }
+            // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写
+            _steps(st, rule, env, t, targetState, hooks);
+            _writeBuffs(rule, env, hooks, t, st);
+            if (rule.write) {
+              for (const wk in rule.write) {
+                if (wk === "harmGauge") {
+                  const raw = rule.write[wk];
+                  const v = (raw === "max") ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100)
+                    : Number(_num(raw, env));
+                  if (isFinite(v)) harm.push(v);
+                } else {
+                  window.__WRITE_MISS = window.__WRITE_MISS || [];
+                  if (window.__WRITE_MISS.indexOf("write:" + wk) < 0) window.__WRITE_MISS.push("write:" + wk);
+                }
+              }
+            }
+          }
+        }
+        // `buff[].thisHit`：本档写的 buff 要作用于**本击**（nowActive 在本档之前就快照好了）
+        //   ★ 同一时刻可能有**两个事件**（如 t=16 两个蚀域 r11）：窗口 `[t,t]` 的 buff 在两次事件里
+        //   都命中 nowActive，而本档会按当前资源**重写**它（简并虚质从 1 层变 2 层）——
+        //   所以这里必须**替换**同 id 的旧实例（用 buffMap 里的最新值），不能因为「已经有同 id 了」就跳过。
+        //   （旧内联是 `nowActive.push` 直推、buffMap 里没有这条，所以不存在这个问题。）
+        if (hooks && hooks.thisHit && hooks.buffMap && nowActive) {
+          for (const id of hooks.thisHit) {
+            const b = hooks.buffMap.get(id);
+            if (!b) continue;
+            if (b.start > t || b.end < t) continue;
+            let _at = -1;
+            for (let _k = 0; _k < nowActive.length; _k++) if (nowActive[_k].id === id) { _at = _k; break; }
+            if (_at >= 0) nowActive[_at] = b; else nowActive.push(b);
+          }
+        }
+        return { dmg: dmgSum, details: details, harm: harm };
+      }
       // 声明 ↔ 静态 BUFFS 一致性（链条目全落在静态数据上的角色用它当契约；C179 / schema-check 都读它）
       function audit() {
         const bad = [];
@@ -4551,6 +4707,9 @@
       }
       return {
         initTeam: initTeam, pre: pre, preAny: preAny, post: post, harm: harm, manual: manual, postAny: postAny,
+        // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
+        //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
+        afterEffects: afterEffects,
         hitAdds: hitAdds, modSets: modSets, audit: audit,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
@@ -5968,11 +6127,13 @@
       };
       const _xinTxyV = function () { const r = _xinMech(); return r ? (Number(r.txy) || 0) : 0; };
       // 达妮娅：黯核 / 熵变 / 共形 / 虚质粒子 已全部搬进 `DATA_STATES.达妮娅`（v407 迁移批 2b-1）。
-      //   这里只剩**仍留在引擎的两段机制**（C2 简并虚质 / C6 聚爆引爆）独占的 4 个字段
-      //   （67 号 §6-E7 之外的另两条：C2 要「引爆」事件与跨系统写偏谐值满、C6 引爆要跨系统效应结算）。
+      //   这里只剩**仍留在引擎的一段机制**（蚀域 expandAuto 的「每 4 秒一次 r11」，要 `repeat` 原语，归批 3e）
+      //   与 C3 的「r31 +30 协奏能量」（跨系统写协奏能量，声明侧还没有该通路）。
+      //   ★ v412 迁移批 3d：C2（引爆 → 简并虚质 / 集谐偏移 → 谐度+20 + 偏谐值写满）与 C6（按层数上限
+      //   主动引爆）两段已搬进 `DATA_STATES.达妮娅` 的 `phase:"afterEffects"` 规则，那个 4 字段的旧状态对象
+      //   拥有 4 个字段的状态对象**已物理删除**，只剩下面这个「在不在队」的布尔。
       //   `dyKey` 就是「达妮娅在不在队」的唯一判据（下面延1 模态与 C6 集谐干涉仍用它）。
-      const daniaExtra = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
-        ? { jian: 0, jianUntil: 0, jianHarmUntil: -1, pbBurstUsed: false } : null;
+      const daniaInTeam = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; });
       // 技能自带护盾：命中/施放后自动产生 shield 状态（供景燃4链等 requires 使用）
       //   v379 B6 补丁批：布兰特 a11 火焰归亡曲的**护盾持续时间**按原文 skillInfo 改成 30 秒（原来是 15）。
       //   原文（1206.json 共鸣回路 海中戏剧）：「施放火焰归亡曲时…**附近队伍中所有角色获得护盾**…切换至其他角色不会继承该护盾」
@@ -6372,9 +6533,11 @@
         //   现由 `data\机制-状态.js` 的 `DATA_STATES.达妮娅` ①~⑭ 条规则求值（黯核 tick / 熵变窗口 /
         //   共形 / 布景 4 点每秒 / 变奏 +25 / C3 满核旗标 / 手填入口 / 熵变攻击 buff / C6 每击 buff）。
         //   逐位等价：指纹 8 趟 224 行 on/off 0 差异 + 删前存档 0 差异（78 号 §3）。
-        //   仅在引擎的：C2、C6 引爆、蚀域 expandAuto（延1 模态延奏已在 v410 批 3b 搬净）—— 见 daniaExtra。
+        //   仅在引擎的：蚀域 expandAuto（要 `repeat`）+ 下面的 r31 协奏能量（跨系统写）—— 见 daniaInTeam。
         // 达妮娅 C3：施放帷幕终景·幻灭之形（r31）额外回复 30 点协奏能量（跨系统写「协奏能量」，声明侧没有通路）
-        if (daniaExtra && chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r31"
+        //   ★ v412 迁移批 3d：仍留引擎（本批只做「效应结算侧」的两种跨系统写：引爆 + 偏谐值槽；
+        //   协奏能量的写入通路登记为批 3e 的候选）。
+        if (daniaInTeam && chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r31"
           && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 3)) {
           energyState.set(ev.chr, (energyState.get(ev.chr) || 0) + 30);
         }
@@ -6608,64 +6771,28 @@
             txyGain: _txyAdd, txy: _curTx + _txyAdd, eaten: _eaten, xinRes: true
           });
         }
-        // 达妮娅2链（v356）：聚爆 → 施加者热熔+50%/15s；引爆 → 简并虚质+1（上限10，每层无视1%热熔抗）
-        //                   集谐 → 施加者谐度+20/15s；目标积累满偏谐值（同一目标 300s 一次）
-        if (daniaExtra && (((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 2) {
-          const _tD2 = ev.t || 0;
-          const _mdD = (typeof modeOfChr === "function") ? modeOfChr("达妮娅") : "聚爆";
-          const _apD2 = [];
-          if (sd && sd.applyEffect) _apD2.push(String(sd.applyEffect));
-          if (sd && sd.eff) _apD2.push(String(sd.eff));
-          const _ceD2 = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
-          for (const _e of _ceD2) _apD2.push(String(_e));
-          const _isPb = _apD2.indexOf("聚爆效应") >= 0;
-          const _isJxOff = (sd && String(sd.applyOffset || "") === "集谐·偏移")
-            || _apD2.indexOf("集谐·偏移") >= 0
-            || !!(sd && sd.offsetMode && (typeof modeOfChr === "function") && modeOfChr(ev.chr) === "集谐")
-            || !!(sd && sd.offsetModeIn === "集谐" && (typeof modeOfChr === "function") && modeOfChr(ev.chr) === "集谐");
-          if (_mdD === "聚爆") {
-            if (_isPb) {
-              buffMap.set("da_c2_elem_" + ev.chr, {
-                id: "da_c2_elem_" + ev.chr, name: "达妮娅2链·聚爆后热熔+50%(15s)",
-                zone: "elem", elemType: "热熔", value: 0.5, forChr: [ev.chr], start: _tD2, end: _tD2 + 15, scope: "team", who: "达妮娅"
-              });
-            }
-            if ((_ap.details || []).some(function (d) { return d.name === "聚爆效应" && d.burst; })) {
-              daniaExtra.jian = Math.min(10, daniaExtra.jian + 1);
-              daniaExtra.jianUntil = _tD2 + 15;
-            }
+        // ★ v412 迁移批 3d（26 号 §4.21 D78）：「效应结算之后、命中计算之前」的声明式规则档 ——
+        //   达妮娅 C2（聚爆后热熔+50% / **引爆** → 简并虚质 / 集谐偏移 → 谐度+20 + **偏谐值写满**）
+        //   与 C6（**按层数上限主动引爆** 聚爆效应、+200%、不移除层数、r31 重置次数）两段旧内联
+        //   已物理删除，全部搬进 `data\机制-状态.js` 的 `DATA_STATES.达妮娅`。
+        //   ★ 为什么必须是这个位置（别的档写不出来）：
+        //     ① 「引爆」是 `TL.applyEffects` 的产物（details 里 burst:true），pre 在它之前、post 在命中之后；
+        //     ② 简并虚质要「引爆当刻 +1 层、**本击**就吃」→ 必须在本档写 buff 并补进 nowActive。
+        //   等价性：删前 `--legacy off --rows` 存档（8 趟 224 行）+ 探针 6 组（hit/effDetail/偏谐槽）
+        //   逐字节相同，见 84 号报告 §3。
+        let _aeOut = null;
+        if (_mech.size && window.Mech && Mech.afterEffects) {
+          _aeOut = Mech.afterEffects(_mech, ev, sd, _tEv, targetState, (_ap && _ap.details) || [], nowActive, {
+            buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
+            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
+          });
+          if (_aeOut && _aeOut.dmg) {
+            effTotal += _aeOut.dmg;
+            for (const _aed of _aeOut.details) effDetail.push(_aed);
           }
-          if (daniaExtra.jian > 0 && _tD2 <= daniaExtra.jianUntil) {
-            nowActive.push({ id: "da_c2_jian_res", zone: "res", value: -0.01 * daniaExtra.jian, elemType: "热熔", forChr: ["达妮娅"], name: "达妮娅2链·简并虚质×" + daniaExtra.jian });
-          }
-          if (_mdD === "集谐" && _isJxOff) {
-            nowActive.push({ id: "da_c2_harm_" + ev.chr, zone: "harm", value: 20, forChr: [ev.chr], name: "达妮娅2链·集谐偏移后谐度+20" });
-            if (_tD2 >= daniaExtra.jianHarmUntil) {
-              hg.v = HARM_GAUGE.max;
-              daniaExtra.jianHarmUntil = _tD2 + 300;
-            }
-          }
-        }
-        // 达妮娅 6 链（v364 B2）：聚爆模态下，蚀域（r11）对目标造成伤害后，按【聚爆效应】**层数上限**引爆一次；
-        //   本次引爆对主目标的伤害倍率 +200%（= 效应伤害公式里的加成 +2.0，即 ×3），且**不移除**层数。
-        //   原文（1211.json C6）：同一目标最多受到 1 次该效果，目标受到共鸣解放·帷幕终景·幻灭之形(r31)
-        //   的伤害后重置；「重置 2 秒内只能触发 1 次」未建模（单目标轴里重置只发生在 r31 命中那一行）。
-        if (daniaExtra && chrCN(ev.chr) === "达妮娅") {
-          const _d6ch = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
-          const _d6t = ev.t || 0;
-          const _d6mode = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "聚爆";
-          if (String(ev.skill) === "r31") daniaExtra.pbBurstUsed = false;      // r31 命中 → 重置引爆次数
-          if (_d6ch >= 6 && _d6mode === "聚爆" && String(ev.skill) === "r11"
-            && !daniaExtra.pbBurstUsed && stateStacks(targetState, "聚爆效应") > 0) {
-            const _d6cap = effectMaxStacks("聚爆效应", teamHasQX, _effCap);
-            const _d6lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
-            const _d6boost = effBoostOf(nowActive, "聚爆效应") + 2.0;   // 伤害倍率 +200%
-            const _d6dmg = effectHitDamage("聚爆效应", _d6cap, _d6lv, null, null, _d6boost, 0);
-            if (_d6dmg > 0) {
-              effTotal += _d6dmg;
-              effDetail.push({ t: _d6t, name: "聚爆效应", stacks: _d6cap, ticks: 1, dmg: _d6dmg, boost: _d6boost, burst: true, daniaC6: true });
-              daniaExtra.pbBurstUsed = true;
-            }
+          // 跨系统写「偏谐值槽」（原文：集谐偏移 → 目标积累偏谐值上限 100%，同一目标 300 秒 1 次）
+          if (_aeOut && _aeOut.harm && _aeOut.harm.length) {
+            for (const _hv of _aeOut.harm) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, Number(_hv)));
           }
         }
         // 心4链：附加【电磁效应】/【电磁爆发】→ 全队全属性伤害+20%/30s
@@ -7418,16 +7545,16 @@
           return _st ? _st.res : null;
         })(),
         // 达妮娅资源终态（c58 迁移批 2b-1：黯核 / 虚质粒子 / 共形 / 熵变窗口 已由 DATA_STATES 保管；
-        //   简并虚质三层与「C6 引爆已用」仍留在引擎的 daniaExtra）
+        //   ★ v412 迁移批 3d：简并虚质三层与「C6 引爆已用」旗标也搬进声明态 → 这里全部只读 `_mech`）
         dania: (function () {
           const _dst = _mech.get("达妮娅");
-          if (!_dst || !daniaExtra) return null;
+          if (!_dst || !daniaInTeam) return null;
           return {
             cores: _dst.res.cores, entropyUntil: _dst.res.entropyUntil, lastCore: _dst.res.lastCore,
             conformal: _dst.res.conformal, vpor: _dst.res.vpor,
             mode: _dst.res.huan ? "幻灭" : (_dst.res.bu ? "布景" : ""),
-            jian: daniaExtra.jian, jianUntil: daniaExtra.jianUntil, jianHarmUntil: daniaExtra.jianHarmUntil,
-            lastVpor: _dst.res.lastVpor, pbBurstUsed: daniaExtra.pbBurstUsed
+            jian: _dst.res.jian, jianUntil: _dst.res.jianUntil, jianHarmUntil: _dst.res.jianHarmUntil,
+            lastVpor: _dst.res.lastVpor, pbBurst: !!_dst.res.pbBurst
           };
         })(),
         // ★ v402 迁移批 2-5：同步率/共鸣率改读声明态（旧 `aimSync.value` / `aimReso.value`）；

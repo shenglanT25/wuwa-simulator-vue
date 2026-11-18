@@ -26,7 +26,8 @@ const AS_MD = process.argv.includes("--md");
 //   而 DATA_STATES 的 `add` 实际只认 23 个 —— 于是「声明侧写 effectdeep」这种会静默丢弃却校验通过（70 号 §5.5）。
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
-const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "beforeHit", "after", "post"];
+const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "beforeHit", "after", "post",
+  "afterEffects"];
 const SENT_SKILL = new Set(["任意", "", "*", "q"]);
 // 属性枚举（elemType 的合法值；"ALL"/"全属性" = 不分属性，引擎按「不过滤」处理）
 const ELEM_VALUES = ["热熔", "气动", "导电", "冷凝", "衍射", "湮灭", "物理", "ALL", "全属性"];
@@ -53,6 +54,12 @@ function _buffStrs(rule) {
   };
   for (const bf of (rule.buff || [])) each(bf);
   for (const e of (rule.emit || [])) each(e);
+  // ★ v412 迁移批 3d（26 号 §4.21 D78）：`burst` / `write` 的表达式字符串也要过同一套
+  //   `res.*` / `team.*` 拼写校验（写错 = 运行时 TypeError = 整条模拟静默失效）。
+  for (const k of ["effect", "layers", "multAdd"]) {
+    if (rule.burst && rule.burst[k] != null) out.push(rule.burst[k]);
+  }
+  if (rule.write && rule.write.harmGauge != null) out.push(rule.write.harmGauge);
   return out;
 }
 // 已知例外（新增条目必须写明理由，否则算硬错误）
@@ -89,6 +96,8 @@ const ECHOES = W.DATA_ECHOES || [];
 const WEAPON_DB = W.DATA_WEAPON_DB || {};
 const STATES = W.DATA_STATES || {};
 const MODS = W.DATA_MODS || [];
+// ★ v412 迁移批 3d（26 号 §4.21 D78）：效应名白名单（`when.burst` / `burst.effect` 只能写这里的名字）
+const EFFECTS = Object.keys(W.DATA_EFFECTS || {});
 
 const CHARS = new Set(CHAR_DB.map(c => c.k));
 // ★ v378 B6：角色键归一（拼音键 ↔ 中文名）—— BUFFS 的 chr 是拼音（zan/fei/…），DATA_STATES 的键是中文名。
@@ -298,6 +307,25 @@ for (const chr of Object.keys(STATES)) {
   }
   for (const [i, rule] of (st.rules || []).entries()) {
     if (rule.phase && !PHASES.includes(rule.phase)) hard("S2", `DATA_STATES.${chr}.rules[${i}] phase="${rule.phase}" 非法`);
+    // ★ v412 迁移批 3d（26 号 §4.21 D78）：「引爆」事件与「效应结算之后」档的两条引用契约
+    //   ① `when.burst` 只有在 `phase:"afterEffects"` 才拿得到引爆清单（别的档 burstNames 是 undefined
+    //      → `_match` 直接 false），写错档位 = 永不触发却看不出问题；
+    //   ② 效应名必须来自 `data\枚举-效应.js`（写错 = 永不触发）。
+    if (rule.when && rule.when.burst != null) {
+      const _tagB = `DATA_STATES.${chr}.rules[${i}]`;
+      if (rule.phase !== "afterEffects") {
+        hard("S2", `${_tagB} when.burst 只能写在 phase:"afterEffects"（「引爆」是效应结算的产物，别的档拿不到 → 永不触发）`);
+      }
+      for (const _bx of (Array.isArray(rule.when.burst) ? rule.when.burst : [rule.when.burst])) {
+        if (!EFFECTS.includes(String(_bx))) {
+          hard("S2", `${_tagB} when.burst="${_bx}" 不是枚举里的效应名（可用：${EFFECTS.join(" / ")}；写错 = 永不触发）`);
+        }
+      }
+    }
+    // `when.appliedAuto` 只是给 `when.applied` 多算两项（模式自动附加的偏移）—— 单独写等于没写
+    if (rule.when && rule.when.appliedAuto && !rule.when.applied) {
+      hard("S2", `DATA_STATES.${chr}.rules[${i}] 写了 when.appliedAuto 却没有 when.applied（前者只给后者加两项）`);
+    }
     for (const s of (rule.append ? [rule.append.skill] : [])) {
       if (s && !codesOf(chr).includes(s)) hard("S2", `DATA_STATES.${chr}.rules[${i}] append.skill="${s}" 不存在`);
     }
@@ -543,6 +571,50 @@ for (const chr of Object.keys(STATES)) {
         if (b && typeof b.id === "string" && _rx.test(b.id)) {
           hard("S5", `${tag} buff.id="${idTpl}" 模板生成的名字与静态条目 "${b.id}" 撞名（换一个前缀，别和静态 BUFFS 同名）`);
         }
+      }
+    }
+    // ★ v412 迁移批 3d（26 号 §4.21 D78）：**主动引爆 `rule.burst`** 与 **跨系统写 `rule.write`** 的形状契约。
+    //   参数拼错（`layer` / `removeStacks` / `harmGuage`）在运行时是「静默不生效」或「静默丢弃」——
+    //   这一档就是把它变成硬错误。三条：
+    //     ① 两个原语都只能挂在 `phase:"afterEffects"`（引擎只有这一档会执行它们）；
+    //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
+    //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式；
+    //     ③ `write` 的键必须在白名单里（目前只有 harmGauge），值只能是 "max" 或数字表达式。
+    if (rule.burst || rule.write) {
+      const _isExprLike = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
+      if (rule.phase !== "afterEffects") {
+        hard("S5", `${tag} burst / write 只能写在 phase:"afterEffects"（引擎只有这一档执行它们，别的档写了等于没写）`);
+      }
+      if (rule.burst) {
+        for (const k of Object.keys(rule.burst)) {
+          if (!["effect", "layers", "remove", "multAdd", "notify"].includes(k)) {
+            hard("S5", `${tag} burst 有未知参数 "${k}"（可用：effect / layers / remove / multAdd / notify）`);
+          }
+        }
+        if (!rule.burst.effect) hard("S5", `${tag} burst 缺 effect（要引爆哪个效应）`);
+        else if (!EFFECTS.includes(String(rule.burst.effect))) {
+          hard("S5", `${tag} burst.effect="${rule.burst.effect}" 不是枚举里的效应名（可用：${EFFECTS.join(" / ")}）`);
+        }
+        if (rule.burst.layers != null && String(rule.burst.layers) !== "cap" && !_isExprLike(rule.burst.layers)) {
+          hard("S5", `${tag} burst.layers="${rule.burst.layers}" 只能写 "cap" 或数字/表达式`);
+        }
+        for (const bk of ["remove", "notify"]) {
+          if (rule.burst[bk] != null && typeof rule.burst[bk] !== "boolean") {
+            hard("S5", `${tag} burst.${bk} 必须是布尔（写 "${rule.burst[bk]}" 会被当成真值，语义含混）`);
+          }
+        }
+        if (rule.burst.multAdd != null && !_isExprLike(rule.burst.multAdd)) {
+          hard("S5", `${tag} burst.multAdd 必须是数字/表达式`);
+        }
+      }
+      if (rule.write) {
+        for (const k of Object.keys(rule.write)) {
+          if (!["harmGauge"].includes(k)) {
+            hard("S5", `${tag} write 有未知目标 "${k}"（跨系统写只有 harmGauge = 偏谐值槽；新增通路要先在引擎里实现）`);
+          }
+        }
+        const hv = rule.write.harmGauge;
+        if (hv != null && String(hv) !== "max" && !_isExprLike(hv)) hard("S5", `${tag} write.harmGauge 只能写 "max" 或数字/表达式`);
       }
     }
   }
