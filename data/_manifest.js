@@ -11,8 +11,8 @@
 //    接线方式见 机制交流/25-全角色收口计划.md §2.1（B0 下半 / B12）。
 window.DATA_MANIFEST = {
   schemaVer: 1,
-  build: "v362",
-  updated: "2026-11-15",
+  build: "v421",
+  updated: "2026-11-19",
   workspace: "C:\\002START\\鸣朝伤害模拟器2",
   // status: live = 引擎已 <script> 载入；draft = 已建但未接线（改它不影响计算）
   files: [
@@ -23,12 +23,14 @@ window.DATA_MANIFEST = {
     { file: "声骸-套装.js", vars: ["DATA_ECHOES"], layer: "echo", status: "live", note: "36 套 + 无套装" },
     { file: "声骸-首位.js", vars: ["DATA_ECHO_4C", "DATA_ECHO_4C_DB", "DATA_ECHO_3C_DB", "DATA_SET_4C", "DATA_SET_3C"], layer: "echo", status: "live", note: "首位声骸（4C/3C）" },
     { file: "枚举-声骸.js", vars: ["DATA_ECHO_MAIN", "DATA_ECHO_SUB", "DATA_SUB_TIERS", "DATA_SUB_ATK_FLAT", "DATA_SUB_DEFAULT_TIER", "DATA_SUB_FIX_ATK", "DATA_ECHO_FIX_ATK", "DATA_CFG_COLS", "DATA_ROLE_LABEL", "DATA_CHAR_TAG"], layer: "enum", status: "live", note: "主副词条池与档位" },
-    { file: "枚举-效应.js", vars: ["DATA_EFFECTS"], layer: "enum", status: "live", note: "8 个异常效应的属性/套装/武器映射（机制本体 EFFECT_MECH 仍硬编码在 HTML，待搬入）" },
+    { file: "枚举-效应.js", vars: ["DATA_EFFECTS", "DATA_EFFECT_MECH", "DATA_OFFSET_MECH", "DATA_EFFECT_PARAMS"], layer: "enum", status: "live", note: "8 个异常效应的属性/套装/武器映射 + ★ v421 起：机制表 DATA_EFFECT_MECH（kind/interval/maxStacks/dur/decay/defPerStack/upExtra）、偏移↔干涉映射 DATA_OFFSET_MECH、全局基础参数 DATA_EFFECT_PARAMS（3674 / 电磁爆发三参数 / 霜渐本体开关 / 霜冻改写参数）" },
     { file: "枚举-乘区.js", vars: ["DATA_ZONES"], layer: "enum", status: "live", note: "★ v400：**乘区词表的唯一来源**（add 23 / buff 29 / 旁路 3 / all 32）。引擎运行时按它记 `window.__ZONE_MISS`；`_scripts\\schema-check.mjs` 的 S0 段按它断言并反查引擎源码里的两张 switch；测试 C335 守。改乘区必须从这个文件开始。" },
     { file: "机制-状态.js", vars: ["DATA_STATES", "DATA_DUET", "DATA_RES_GAIN", "DATA_COND_TERMS", "DATA_DIAG", "DATA_BRIDGES", "DATA_SHIELD_GRANT", "DATA_AXIS_HINTS", "DATA_FIELDS"], layer: "mech", status: "live", note: "声明式角色状态机（v362 接线：FEATURES.legacyRoleBranches=false 的角色由 window.Mech 解释执行）；★ v416 新增三张角色键表：DATA_BRIDGES（跨系统桥「谁拥有」）/ DATA_SHIELD_GRANT（技能护盾时长）/ DATA_AXIS_HINTS（轴行诊断文案）" },
     { file: "机制-修正.js", vars: ["DATA_MODS"], layer: "mech", status: "live", note: "条件乘区修正声明（v362 接线；把 Engine.Damage.hit 里的内联角色分支搬走，同样只对 legacy 已关的角色生效）" },
     // ★ v416 迁移批 4-2：两张新登记 / 新搬入的表
-    { file: "方案-预设.js", vars: ["DATA_PRESET_AXES"], layer: "meta", status: "live", note: "预设轴：今折守 48 行 / 赞菲光 67 行（v416 从 HTML 搬出，行键与存档口径一致）" },
+    { file: "方案-预设.js", vars: ["DATA_PRESET_AXES", "DATA_PLANS", "DATA_TEAM"], layer: "meta", status: "live", note: "预设轴：今折守 48 行 / 赞菲光 67 行（v416 从 HTML 搬出，行键与存档口径一致）；★ v421 起还含**方案表** DATA_PLANS（2 个方案，axisFrom 指向预设轴键）+ DATA_TEAM（启动默认队伍）" },
+    { file: "方案-配装.js", vars: ["DATA_ECHO_CONFIG", "DATA_ECHO_PRESETS"], layer: "char", status: "live", note: "★ v421：配装源表（11 角色 × 声骸 5 槽 / 套装 / 首位 / 专武与精炼 / 默认共鸣链 / subTier）+ 声骸预设模板 DATA_ECHO_PRESETS（3 套）。**P9 源数据写回的目标** → 必须登记在引擎 DATA_FILES 且每个全局都进 vars()，否则保存丢数据；已登记（含预设）" },
+    { file: "效应-倍率.js", vars: ["DATA_EFFECT_F_MULT"], layer: "enum", status: "live", note: "★ v421：异常效应倍率表（6 条 f(n[,m]) + 霜冻别名）。**刻意不进 DATA_FILES**：表里是函数，JSON 化会丢（保存一次 = 效应伤害全 0），按 88 号 §6 先例当只读声明文件" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
   ],
   // 角色在各文件里的定位锚点（认领粒度 = 一个角色的一个块，避免多会话改整文件）

@@ -27,7 +27,8 @@ const want = (id) => !onlyArg || onlyArg.includes(id);
 
 // ---------------------------------------------------------------- 载入
 const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js",
-  "声骸-首位.js", "枚举-声骸.js", "枚举-效应.js", "机制-状态.js", "机制-修正.js", "_manifest.js"];
+  "声骸-首位.js", "枚举-声骸.js", "枚举-效应.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js",
+  "方案-预设.js", "方案-配装.js", "_manifest.js"];
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 const loaded = [];

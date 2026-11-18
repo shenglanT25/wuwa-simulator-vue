@@ -2078,6 +2078,9 @@
   <script src="data/机制-修正.js"></script>
   <!-- ★ v416 迁移批 4-2：预设轴（两条内置方案）—— 以角色为键的静态配置，改方案不改 HTML -->
   <script src="data/方案-预设.js"></script>
+  <!-- ★ v421 迁移批 4-7：配装源表（11 角色 / 181 行，P9 写回目标）+ 效应倍率表（函数表，刻意不进 DATA_FILES） -->
+  <script src="data/方案-配装.js"></script>
+  <script src="data/效应-倍率.js"></script>
 
   <script>
     // ============================================================
@@ -2118,7 +2121,9 @@
     // ============================================================
     // 配队槽位（可自由切换 主C / 副C1 / 副C2）
     // ============================================================
-    const TEAM = { main: "zan", sub1: "shou", sub2: "fei" };
+    // ★ v421 迁移批 4-7：默认队伍从 `data\方案-预设.js` 的 `window.DATA_TEAM` 读（**拷贝一份再用**）：
+    //   界面切槽 / 应用方案改的是引擎里这份，不回写数据表；要改「启动时的默认三人」就改数据。
+    const TEAM = Object.assign({}, window.DATA_TEAM || { main: "zan", sub1: "shou", sub2: "fei" });
     const ROLE_LABEL = { main: "主C", sub1: "副C1", sub2: "副C2" };
     function teamKeys() {
       const k = [TEAM.main, TEAM.sub1, TEAM.sub2].filter(Boolean);
@@ -2377,187 +2382,12 @@
     //   所有 `ECHO_CONFIG[任意写法]` 都经 canonKey 归一到同一个键，因此
     //   「面板按轴行 key 读、共鸣链按 BUFFS[].chr 读」不再可能读到两份不同的配置。
     //   本改动不删任何一方的数据：键仍在，只是比较口径唯一。
-    const ECHO_CONFIG_SRC = {
-      "漂泊者-衍射": {
-        set: "cjyd",
-        // 2026-11-08 按用户截图逐件录入：无归的谬误(4★) / 磐石守卫(3★) / 坚岩斗士(3★) / 呼咻咻(1★) / 鸣咻咻(1★)
-        slots: [
-          {
-            star: 4, main: "暴击伤害", subs: [
-              { k: "暴击率", t: 3 }, { k: "攻击%", t: 4 }, { k: "共鸣解放增伤", t: 5 }, { k: "防御%", t: 3 }, { k: "暴击伤害", t: 6 }]
-          },
-          {
-            star: 3, main: "衍射增伤", subs: [
-              { k: "攻击%", t: 6 }, { k: "共鸣技能增伤", t: 4 }, { k: "暴击率", t: 8 }, { k: "暴击伤害", t: 5 }, { k: "攻击固定", t: 3 }]
-          },
-          {
-            star: 3, main: "衍射增伤", subs: [
-              { k: "共鸣技能增伤", t: 5 }, { k: "暴击率", t: 3 }, { k: "防御%", t: 5 }, { k: "暴击伤害", t: 5 }, { k: "共鸣解放增伤", t: 5 }]
-          },
-          {
-            star: 1, main: "攻击%", subs: [
-              { k: "攻击固定", t: 3 }, { k: "攻击%", t: 5 }, { k: "暴击率", t: 8 }, { k: "暴击伤害", t: 3 }, { k: "共鸣技能增伤", t: 6 }]
-          },
-          {
-            star: 1, main: "攻击%", subs: [
-              { k: "攻击%", t: 5 }, { k: "生命固定", t: 4 }, { k: "暴击率", t: 3 }, { k: "暴击伤害", t: 7 }, { k: "攻击固定", t: 1 }]
-          }
-        ],
-        fixedAtk: true, weaponName: "千古洑流", weapon: 5, echo4c: true, chain: 0
-      },
-      zan: {
-        set: "yongzhu",
-        // 2026-11-08 按用户截图逐件录入：荣光节使(3★) / 凝水贵胄(3★) / 梦魇·哀声鸷(4★) / 雷鬃狼(1★) / 幽翎火(1★)
-        slots: [
-          {
-            star: 4, main: "暴击率", subs: [
-              { k: "生命%", t: 3 }, { k: "重击增伤", t: 5 }, { k: "暴击伤害", t: 5 }, { k: "暴击率", t: 2 }, { k: "攻击%", t: 5 }]
-          },
-          {
-            star: 3, main: "衍射增伤", subs: [
-              { k: "攻击%", t: 5 }, { k: "暴击伤害", t: 1 }, { k: "暴击率", t: 3 }, { k: "生命%", t: 7 }, { k: "重击增伤", t: 4 }]
-          },
-          {
-            star: 3, main: "衍射增伤", subs: [
-              { k: "暴击伤害", t: 5 }, { k: "暴击率", t: 1 }, { k: "生命%", t: 8 }, { k: "重击增伤", t: 3 }, { k: "攻击%", t: 3 }]
-          },
-          {
-            star: 1, main: "攻击%", subs: [
-              { k: "重击增伤", t: 7 }, { k: "暴击率", t: 8 }, { k: "攻击%", t: 3 }, { k: "暴击伤害", t: 1 }, { k: "共鸣技能增伤", t: 6 }]
-          },
-          {
-            star: 1, main: "攻击%", subs: [
-              { k: "攻击%", t: 3 }, { k: "攻击固定", t: 4 }, { k: "暴击伤害", t: 8 }, { k: "重击增伤", t: 5 }, { k: "暴击率", t: 7 }]
-          }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      fei: {
-        set: "qingyun",
-        // 2026-11-08 按用户截图逐件录入：无常凶鹭(4★) / 雪鬃狼(3★) / 车刃镰(3★) / 冷凝棱镜(1★) / 呼咻咻(1★)
-        slots: [
-          {
-            star: 4, main: "暴击伤害", subs: [
-              { k: "共鸣技能增伤", t: 5 }, { k: "暴击率", t: 5 }, { k: "生命%", t: 6 }, { k: "共鸣解放增伤", t: 3 }, { k: "暴击伤害", t: 8 }]
-          },
-          {
-            star: 3, main: "衍射增伤", subs: [
-              { k: "生命%", t: 7 }, { k: "暴击伤害", t: 1 }, { k: "暴击率", t: 2 }, { k: "共鸣技能增伤", t: 7 }, { k: "共鸣解放增伤", t: 5 }]
-          },
-          {
-            star: 3, main: "衍射增伤", subs: [
-              { k: "暴击伤害", t: 8 }, { k: "生命%", t: 5 }, { k: "共鸣效率", t: 4 }, { k: "攻击固定", t: 3 }, { k: "暴击率", t: 7 }]
-          },
-          {
-            star: 1, main: "攻击%", subs: [
-              { k: "重击增伤", t: 4 }, { k: "暴击伤害", t: 6 }, { k: "暴击率", t: 6 }, { k: "攻击%", t: 5 }, { k: "生命固定", t: 8 }]
-          },
-          {
-            star: 1, main: "攻击%", subs: [
-              { k: "暴击伤害", t: 5 }, { k: "暴击率", t: 7 }, { k: "生命固定", t: 4 }, { k: "普攻增伤", t: 3 }, { k: "重击增伤", t: 6 }]
-          }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      shou: {
-        set: "yinshi",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击率", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      // 椿：按说明书 v3.2 规则（0链1阶·普攻主C）推得——沉日劫明 / 首位梦魇·无冠者 / 4★暴击 + 3★一攻一湮灭 + 1★双攻
-      //     副词条 暴6 爆6 攻3 普攻4 固攻1（⑦档 → 暴41.4/爆82.8/攻21.3/普攻28.4/固攻50）
-      chun: {
-        set: "chenri",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击率", "暴击伤害"] },
-          { star: 3, main: "攻击%", subs: ["暴击率", "暴击伤害", "普攻增伤", "普攻增伤"] },
-          { star: 3, main: "湮灭增伤", subs: ["暴击率", "暴击伤害", "普攻增伤", "普攻增伤"] },
-          { star: 4, main: "暴击率", subs: ["攻击%", "攻击%", "攻击%", "攻击固定"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
-      },
-      // 洛可可：轻云出月（延奏给主C攻击+22.5%）/ 首位梦魇·无常凶鹭
-      lok: {
-        set: "qingyun",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "湮灭增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "湮灭增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击率", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      // 今汐：按 v3.2 规则（0链1阶·共鸣技能主C）—— 浮星祛暗 / 首位无归的谬误 / 4★爆伤 + 3★一攻一衍射 + 1★双攻
-      //     副词条 暴6 爆6 攻3 技能4 固攻1（⑦档）
-      jin: {
-        set: "fuxing",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击率", "暴击伤害"] },
-          { star: 3, main: "攻击%", subs: ["暴击率", "暴击伤害", "共鸣技能增伤", "共鸣技能增伤"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击率", "暴击伤害", "共鸣技能增伤", "共鸣技能增伤"] },
-          { star: 4, main: "暴击伤害", subs: ["攻击%", "攻击%", "攻击%", "攻击固定"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
-      },
-      // 折枝（副C2·协同/共鸣技能辅助）：轻云出月 + 首位鸣钟之龟
-      zhe: {
-        set: "qingyun",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "冷凝增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "冷凝增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击率", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      // 清宵（气动·集谐主C）：清邪荡煞之心 / 首位天傀劫煞 / 4★爆伤 + 3★一属一攻 + 1★双攻
-      // 毕业面板配比（⑦档 暴击6.9%/爆伤13.8%/攻击7.1%）：暴击×6 + 爆伤×6 + 攻击%×12 + 攻击固定×1
-      qing: {
-        set: "qingxie",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击伤害", "攻击%", "攻击%"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击伤害", "攻击%", "攻击%"] },
-          { star: 3, main: "气动增伤", subs: ["暴击率", "暴击伤害", "暴击伤害", "攻击%", "攻击%"] },
-          { star: 3, main: "攻击%", subs: ["暴击率", "暴击伤害", "暴击伤害", "攻击%", "攻击%"] },
-          { star: 4, main: "暴击伤害", subs: ["暴击率", "暴击率", "暴击伤害", "攻击%", "攻击固定"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
-      },
-      // 达妮娅（集谐核心副C）：剪心辑梦之影 / 首位共鸣回响·达妮娅（原写「迷胧幻蛾」，3C、无首位效果，已更正）
-      da: {
-        set: "jianxin",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "热熔增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "热熔增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击率", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
-      },
-      // 莫宁（偏谐加速奶妈）：隐世回光
-      mo: {
-        set: "yinshi",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "热熔增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "热熔增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击率", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
-      }
-    };
+    // ★ v421 迁移批 4-7：**配装源表搬进 `data\方案-配装.js`**（`window.DATA_ECHO_CONFIG`，181 行 / 11 角色）。
+    //   为什么必须登记进 `DATA_FILES`：它同时是 **P9 源数据写回**的目标 —— 界面上改声骸 5 槽 / 套装 / 首位 /
+    //   专武精炼 / 默认共鸣链之后，「保存」要把它写回磁盘；不在清单里 = 改动只活在 localStorage，
+    //   在清单里但全局没进 `vars()` = 保存会用空文本覆盖它。两条都已接线（见 DATA_FILES 的 `方案-配装.js`）。
+    //   引擎侧只剩这一行读取 + 下面的 Proxy（canonKey 归一 / 空壳不许覆盖真面板的口径仍住引擎）。
+    const ECHO_CONFIG_SRC = window.DATA_ECHO_CONFIG || {};
     // v369：配置对象的唯一入口（canonKey 归一 + 空壳不许覆盖真面板）
     const ECHO_CONFIG = new Proxy(ECHO_CONFIG_SRC, {
       get: function (t, k) {
@@ -2623,44 +2453,10 @@
     const SKILLS_DB = window.DATA_SKILLS_DB;   // 只读源文件
     // 预设声骸模板（下拉选择自动填入，可再手动修改；可增删自定义模板）
     // 基于《主C声骸配装计算说明书 v3.2》：1★×2=攻击%、3★×2=属性增伤、4★=暴击/爆伤、副词条按说明
-    let ECHO_PRESETS = [
-      {
-        id: "preset_zanyongzhu", name: "赞妮·此间永驻之光(毕业推荐)", forChr: "zan",
-        set: "yongzhu",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "攻击%", "重击增伤"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害", "攻击%", "重击增伤"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击率", "暴击伤害", "攻击%", "重击增伤"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击率", "暴击伤害", "攻击%", "重击增伤"] },
-          { star: 4, main: "暴击率", subs: ["暴击率", "暴击伤害", "攻击%", "重击增伤"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      {
-        id: "preset_feiyongzhu", name: "菲比·轻云出月(辅助)", forChr: "fei",
-        set: "qingyun",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击伤害", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      },
-      {
-        id: "preset_shouqingyun", name: "守岸人·隐世回光(辅助)", forChr: "shou",
-        set: "yinshi",
-        slots: [
-          { star: 1, main: "攻击%", subs: ["暴击率", "暴击伤害"] },
-          { star: 1, main: "攻击%", subs: ["暴击率", "攻击%"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击伤害", "攻击%"] },
-          { star: 3, main: "衍射增伤", subs: ["暴击率"] },
-          { star: 4, main: "暴击率", subs: ["暴击伤害"] }
-        ],
-        fixedAtk: true, weapon: 1, echo4c: true, chain: 0
-      }
-    ]
+    // ★ v421 迁移批 4-7：**声骸预设模板搬进 `data\方案-配装.js`**（`window.DATA_ECHO_PRESETS`，3 套）。
+    //   `let` 是因为界面能新建/删除模板（`ECHO_PRESETS = ECHO_PRESETS.filter(...)` 会重新绑变量）；
+    //   写回时 `DATA_FILES["方案-配装.js"].vars()` 读的是这个绑定本身 —— 所以每次保存拿到的都是**当前那份**。
+    let ECHO_PRESETS = window.DATA_ECHO_PRESETS || [];
 
     // ============================================================
     // 技能知识库（完整段位 · Lv10 真实倍率，来自鸣潮Wiki数据/角色_Characters.json）
@@ -8230,16 +8026,25 @@
     // ★ v416 迁移批 4-2：轴行搬进 `data\方案-预设.js` 的 `DATA_PRESET_AXES.zanfei`（67 行，逐行逐字搬家）。
     //   t = 120 − 帧轴读数（说明见数据文件头注释）。
     const AXIS_ZANFEI = (window.DATA_PRESET_AXES || {}).zanfei || [];
-    let PLANS = [
-      {
-        id: "plan_jin", name: "今折守（今汐主C）", team: { main: "jin", sub1: "shou", sub2: "zhe" },
-        axis: DEFAULT_AXIS_JIN.map(r => ({ ...r })), echo: null
-      },
-      {
-        id: "plan_zanfei", name: "赞菲光（帧轴实测）", team: { main: "zan", sub1: "fei", sub2: "漂泊者-衍射" },
-        axis: AXIS_ZANFEI.map(r => ({ ...r })), echo: null
-      }
-    ];
+    // ★ v421 迁移批 4-7：**方案表搬进 `data\方案-预设.js`**（`window.DATA_PLANS` / `window.DATA_TEAM`）。
+    //   原来这 11 行写在 HTML 里 → 「加一个配队方案要动 HTML」。现在：
+    //     · 数据侧一条 = `{id, name, team, axisFrom, echo}`（`axisFrom` 指向 `DATA_PRESET_AXES` 的键）
+    //     · 引擎这里把「轴从哪来」解析成真的行（copy 一份），与迁前 `DEFAULT_AXIS_JIN.map(...)` 同一件事；
+    //     · 一旦用户在界面上「保存当前(轴+声骸)」，该方案的 `axis` 变成数组 → 下面 `planAxisOf` 优先用数组，
+    //       所以「保存 → 重新加载」不丢轴，两种写法都吃得下。
+    function planAxisOf(p) {
+      if (!p) return [];
+      if (Array.isArray(p.axis)) return p.axis.map(r => ({ ...r }));       // 已固化的轴（界面保存过）
+      const key = p.axisFrom ? String(p.axisFrom) : "";
+      const pre = (window.DATA_PRESET_AXES || {})[key] || [];
+      return pre.map(r => ({ ...r }));
+    }
+    let PLANS = (Array.isArray(window.DATA_PLANS) ? window.DATA_PLANS : []).map(p => Object.assign({}, p, {
+      team: Object.assign({}, p.team || {}),
+      axis: planAxisOf(p),
+      echo: p.echo || null
+    }));
+    if (!PLANS.length) PLANS = [{ id: "plan_jin", name: "今折守（今汐主C）", team: { main: "jin", sub1: "shou", sub2: "zhe" }, axis: DEFAULT_AXIS_JIN.map(r => ({ ...r })), echo: null }];
     let CUR_PLAN = "plan_zanfei";
     function curPlan() { return PLANS.find(x => x.id === CUR_PLAN) || PLANS[0]; }
     // 旧存档（v205 及以前）存的声骸配置是 c1a/c1b/c3a/c3b/c4 + subsEcho，这里一次性搬成 slots 并删旧字段。
@@ -10274,24 +10079,11 @@
     //   interval: 结算间隔(s) | tickDelta: 每次结算层数变化 | halveOnTick: 结算后层数减半
     //   maxStacks: 上限 | dur: 持续时间(s) | decay: 超时衰减
     // ============================================================
-    const EFFECT_MECH = window.DATA_EFFECT_MECH || {
-      "光噪效应": { kind: "dot", elem: "衍射", interval: 3, tickDelta: -1, maxStacks: 10, dur: 3, base: 1.0, upExtra: 3, elemCoef: 1.0 },
-      "风蚀效应": { kind: "dot", elem: "气动", interval: 3, tickDelta: 0, maxStacks: 3, dur: 15, base: 1.0, upExtra: 3, elemCoef: 1.5 },
-      "聚爆效应": { kind: "burst", elem: "热熔", maxStacks: 10, dur: 15, decay: 1, base: 1.0, upExtra: 3, elemCoef: 1.0 },
-      "虚湮效应": { kind: "debuff", elem: "湮灭", maxStacks: 3, dur: 25, defPerStack: 0.02, base: 1.0, upExtra: 3 },
-      "霜渐效应": { kind: "debuff", elem: "冷凝", maxStacks: 10, dur: 15, clearsOnMax: true, base: 1.0, upExtra: 3 },   // 满层冰冻并清零
-      // ★ v403 机制欠账批：【霜冻效应】（术语 110809）= 绯雪【万世霜天】把「附加霜渐」改成「附加霜冻」。
-      //   与霜渐的三处差别（全部按 1108.json 共鸣回路原文）：
-      //     ① **不** clearsOnMax —— 原文「目标被冰冻期间，可以继续为目标附加【霜冻效应】」；
-      //     ② 结算时机 = **每次附加**，但层数固定取「目标当前上限层数」（不是当前层数）；
-      //     ③ 可同时视为【霜渐效应】（连伤害也视为霜渐伤害）→ 倍率共用霜渐那条公式，不另起一套。
-      //   ★ 基础最大层数：原文只写「按照目标当前【霜冻效应】上限层数结算」，**没给基础层数** →
-      //     按与霜渐同源取 10（项目值，登记在 74 号 §1），可调常量见 SHUANGFROST.baseCap。
-      "霜冻效应": { kind: "debuff", elem: "冷凝", maxStacks: 10, dur: 15, base: 1.0, upExtra: 3 },
-      // ★ v395：结算间隔按用户 2026-11-18 修订表改成 **5 秒**（v394 及以前是 3 秒 = 40 号报告 §2 的旧口径）。
-      //   同一张表里的公式与间隔现在**同源**（用户的权威表），65 号 §5-Q2 的冲突登记随之结案。
-      "电磁效应": { kind: "dot", elem: "导电", interval: 5, halveOnTick: true, maxStacks: 10, dur: 15, base: 1.0, upExtra: 3, elemCoef: 1.0 },
-    };
+    // ★ v421 迁移批 4-7：**异常效应机制表搬进 `data\枚举-效应.js`**（`window.DATA_EFFECT_MECH`，6 条）——
+    //   kind / interval / tickDelta / halveOnTick / maxStacks / dur / decay / defPerStack / upExtra 全在数据里，
+    //   判据与文案（哪个效应是 DOT、几秒结算、上限多少、满层清除）都在数据文件里注释。
+    //   引擎只剩下面这行读取：漏加载 = 效应层数与伤害全 0（测试 C325~C332 会立刻红）。
+    const EFFECT_MECH = window.DATA_EFFECT_MECH || {};
     // ============================================================
     //  【电磁爆发】—— 官方异常效应的「二级状态」（v371）
     // ------------------------------------------------------------
@@ -10309,9 +10101,11 @@
     //    即每层【电磁爆发】**+10%** → 常量 `ELEC_BURST_GAIN_PER_STACK = 0.1`（定义在 EFFECT_F_MULT 上方），
     //    v371 的占位 `ELEC_BURST_PER_STACK = 0.81`（整体 ×(1+0.81m)）已删除。
     // ============================================================
-    const ELEC_BURST_OF = { "电磁效应": "电磁爆发" };   // 主效应 → 满层溢出后的二级状态
-    const ELEC_BURST_BASE_CAP = 10;                    // 原文：基础最大层数为 10 层
-    const ELEC_BURST_UP_EXTRA = 3;                     // 千咲延1：上限 +3（同 upExtra）
+    // ★ v421 迁移批 4-7：三个参数搬进 `data\枚举-效应.js` 的 `DATA_EFFECT_PARAMS.elecBurst`。
+    const _EB = (window.DATA_EFFECT_PARAMS || {}).elecBurst || {};
+    const ELEC_BURST_OF = _EB.of || {};              // 主效应 → 满层溢出后的二级状态
+    const ELEC_BURST_BASE_CAP = _EB.baseCap;         // 原文：基础最大层数为 10 层
+    const ELEC_BURST_UP_EXTRA = _EB.upExtra;         // 千咲延1：上限 +3（同 upExtra）
     function burstNameOf(name) { return ELEC_BURST_OF[name] || ""; }
     // ★ v403：爆发上限同样吃 `zone:"effCap"` 的声明（千咲延1 原文点名了【电磁爆发】
     //   ——「使目标【异常效应】、【电磁爆发】层数上限增加3层」→ 她那条声明写成 effect:"*"，
@@ -10377,10 +10171,8 @@
     //    · 吃效应加成/加深与武器易伤（洛瑟菈 延1 60% / C2 80%、灼霜 40%）→ 走 effBoostOf
     //    · 满层那一次按「达成的层数」结算，随后按官方原文冰冻并移除层数
     // ============================================================
-    const XIANGJIAN_BODY = {
-      on: true,        // ★ v395：默认开（用户 2026-11-18「倍率已有明确值 → 霜渐本体正式开启」）
-      elem: "冷凝",
-    };
+    // ★ v421 迁移批 4-7：开关/属性搬进 `data\枚举-效应.js` 的 `DATA_EFFECT_PARAMS.xiangjianBody`。
+    const XIANGJIAN_BODY = (window.DATA_EFFECT_PARAMS || {}).xiangjianBody || {};
     function xiangjianOn() {
       const v = FEATURES.xiangjianBody;
       return (v === undefined || v === null) ? !!XIANGJIAN_BODY.on : !!v;
@@ -10407,18 +10199,8 @@
     //  另：固有【细雪】2 层【雪锈】的「额外附加一段 102% 异常倍率的霜冻伤害」、3 链「倍率提升 488%」
     //    是**直接给倍率**（不是层数）→ 共用 `effectMultDamage()` 这条同公式入口。
     // ============================================================
-    const SHUANGFROST = {
-      on: true,             // 默认开（原文完整、无需拍板）；`FEATURES.shuangfrost=false` 可整体回退
-      name: "霜冻效应",
-      alias: "霜渐效应",     // 视为霜渐：倍率 / 加深 / 触发条件都走霜渐那一套
-      baseCap: 10,          // ★ 原文未给「基础最大层数」→ 项目值 10（与霜渐同名基础值），可调
-      // 固有【细雪】2 层【雪锈】：「额外附加一段 102% 异常倍率的【霜冻效应】伤害」
-      extraMult: 1.02,
-      // 3 链：「持有 2 层【雪锈】时…额外附加的异常倍率提升 488%」
-      //   ★ 读法：原文是「提升 488%」（提升量），按**加算**进异常倍率 → 102% + 488% = 590%。
-      //     另一种读法（×5.88 = 599.76%）差 1.66%，原文无算例可判 → 常量，登记 74 号 §1。
-      extraMultC3: 4.88,
-    };
+    // ★ v421 迁移批 4-7：参数搬进 `data\枚举-效应.js` 的 `DATA_EFFECT_PARAMS.shuangfrost`。
+    const SHUANGFROST = (window.DATA_EFFECT_PARAMS || {}).shuangfrost || {};
     function shuangfrostOn() {
       const v = FEATURES.shuangfrost;
       return (v === undefined || v === null) ? !!SHUANGFROST.on : !!v;
@@ -10588,51 +10370,14 @@
     //    负伤害无物理意义 → `effectF()` 夹到 0（65 号 §2 已登记）。聚爆实际只在「叠满引爆」
     //    那一次结算（层数 = 上限 ≥10），夹取不影响任何轴；霜渐改分段线性后**不再有负值**（n=1 = 0.245）。
     // ============================================================
-    const ANOM_BASE_90 = 3674;                     // 90 级异常效应基础值（权威公式）；其他等级按等级线性外推
-    const ELEC_BURST_GAIN_PER_STACK = 0.1;         // 【电磁爆发】每层 +10%（公式 (1+0.1m)）
-    // 一张表：效应 → 倍率函数。n = 结算时的效应层数；m = 【电磁爆发】层数（只有电磁用）
-    const EFFECT_F_MULT = {
-      // 聚爆（热熔）：叠满上限 → 一次性范围爆炸，清空层数。10 层 5.75（575%）／13 层 11.4998（≈1150%）
-      "聚爆效应": {
-        f: function (n) { return 0.1032 * n * n - 0.457 * n; },
-        why: "0.1032n² − 0.457n（n≥1）；n=10 → 5.75、n=13 → 11.4998（≈1150%）",
-      },
-      // 霜渐（冷凝）：**每叠 1 层即时结算 1 次「当前层数」伤害**；满层清空并冰冻。**分段线性**（v395）
-      "霜渐效应": {
-        f: function (n) { return n <= 10 ? (0.1992 * n + 0.0458) : (0.6792 * n - 4.7543); },
-        apply: true,     // 结算时机 = 每次「附加」（不是周期 DOT），由 TL.applyEffects 调用
-        why: "1≤n≤10 → 0.1992n + 0.0458；n≥11 → 0.6792n − 4.7543（n=1 24.50% / n=10 203.78% / n=11 271.69% / n=13 407.53%，与截图逐层吻合）",
-      },
-      // 霜冻（冷凝）：绯雪【万世霜天】的改写版（v403）。原文「【霜冻效应】可同时视为【霜渐效应】。
-      //   【霜冻效应】伤害可同时视为【霜渐效应】伤害」→ **倍率共用霜渐那条公式**（同一张表、同一个 3674），
-      //   差别只在结算时机：每次附加 → 按「当前**上限**层数」结算一次（见 TL.applyEffects 的霜冻分支）。
-      "霜冻效应": {
-        f: function (n) { return EFFECT_F_MULT["霜渐效应"].f(n); },
-        alias: "霜渐效应",
-        why: "视为霜渐 → 同 0.1992n + 0.0458（1~10 层）／0.6792n − 4.7543（≥11 层），只把结算层数换成「上限层数」",
-      },
-      // 光噪（衍射）：每 3 秒结算 1 次，结算后 −1 层。1 层 0.30／10 层 2.4951
-      "光噪效应": {
-        f: function (n) { return 0.2439 * n + 0.0561; },
-        why: "0.2439n + 0.0561；n=1 → 0.30、n=10 → 2.4951",
-      },
-      // 风蚀（气动）：每 3 秒结算 1 次，层数不变，重复叠加刷新时长。n=1 → 0.45；n≥2 → 1.125n − 1.125
-      "风蚀效应": {
-        f: function (n) { return n <= 1 ? 0.45 : 1.125 * n - 1.125; },
-        why: "n=1 → 0.45；n≥2 → 1.125n − 1.125（n=3→2.25、n=6→5.625、n=9→9.0）",
-      },
-      // 电磁（导电）：每 5 秒结算 1 次，结算后层数**向下取整减半**；满层溢流转【电磁爆发】(1+0.1m)
-      "电磁效应": {
-        f: function (n, m) { return (0.1587 * n + 0.0367) * (1 + ELEC_BURST_GAIN_PER_STACK * (m || 0)); },
-        why: "(0.1587n + 0.0367) × (1 + 0.1m)；n=10,m=0 → 1.6237；n=10,m=10 → 3.2474",
-      },
-      // 虚湮（湮灭）：无直接伤害，只减防 0.02n（3 层 −6%、6 层 −12%）
-      "虚湮效应": {
-        f: function () { return 0; },
-        noDamage: true,  // 不进伤害账，减防在 EFFECT_MECH.defPerStack 那条路上
-        why: "无直接伤害；减防 0.02n",
-      },
-    };
+    // ★ v421 迁移批 4-7：**倍率表整张搬进 `data\效应-倍率.js`**（`window.DATA_EFFECT_F_MULT`），
+    //   基础值与【电磁爆发】参数搬进 `data\枚举-效应.js` 的 `DATA_EFFECT_PARAMS`。
+    //   ⚠ 倍率表是**函数表**（每效应一条 f(n[,m])），JSON 化会把函数丢掉 → 它**刻意不进** `DATA_FILES`：
+    //     「保存」永远不重写它，所以不可能被序列化冲掉（与 `机制-状态.js` 同一处理，见 88 号 §6 / D96）。
+    const _EFF = window.DATA_EFFECT_PARAMS || {};
+    const ANOM_BASE_90 = _EFF.anomBase90;                                   // 90 级异常效应基础值（权威公式）；其他等级按等级线性外推
+    const ELEC_BURST_GAIN_PER_STACK = (_EFF.elecBurst || {}).gainPerStack;   // 【电磁爆发】每层 +10%（公式 (1+0.1m)）
+    const EFFECT_F_MULT = window.DATA_EFFECT_F_MULT || {};
     // 求值：f(n[, m])。未登记的效应 = 不造成伤害（不再兜底斜率）
     function effectF(name, stacks, burstStacks) {
       const t = EFFECT_F_MULT[name];
@@ -10646,11 +10391,8 @@
     //  偏谐体系（震谐 / 集谐）：偏移 -> 处决 -> 干涉 -> 响应
     //    与「异常效应」是两套机制，独立字段
     // ============================================================
-    const OFFSET_MECH = {
-      "震谐·偏移": { toInterfere: "震谐·干涉", dur: 8, offsetDur: 25 },   // 干涉持续 / 偏移持续
-      "集谐·偏移": { toInterfere: "集谐·干涉", dur: 30, offsetDur: 25 },
-      "骇破·偏移": { toInterfere: "骇破·干涉", dur: 8, resp: true },   // 骇破体系（露西/丽贝卡）
-    };
+    // ★ v421 迁移批 4-7：**「偏移 → 干涉」映射搬进 `data\枚举-效应.js`**（`window.DATA_OFFSET_MECH`）。
+    const OFFSET_MECH = window.DATA_OFFSET_MECH || {};
     // 骇破响应伤害：与震谐同构（固定值 × 响应技能倍率 × 防御 × 抗性 × 增幅）
     //   丽贝卡·熔触  Lv.10 倍率 2358.89%  -> 23.5889
     //   露西·数据崩解 倍率随共鸣回路等级，具体表未公开 -> 暂用占位 12.0（待补）
@@ -12164,14 +11906,21 @@
       "声骸-首位.js": { note: "首位声骸（3C/4C）（子）", vars: () => [["DATA_ECHO_4C", ECHO_4C], ["DATA_ECHO_4C_DB", ECHO_4C_DB], ["DATA_SET_4C", SET_4C], ["DATA_ECHO_3C_DB", window.DATA_ECHO_3C_DB], ["DATA_SET_3C", window.DATA_SET_3C]] },
       "武器-数据.js": { note: "武器库（母）", vars: () => [["DATA_WEAPONS", WEAPONS], ["DATA_WEAPON_DB", WEAPON_DB], ["DATA_WEAPON_DB2", window.DATA_WEAPON_DB2]] },
       "枚举-声骸.js": { note: "声骸词条/档位枚举", vars: () => [["DATA_ECHO_MAIN", ECHO_MAIN], ["DATA_ECHO_SUB", ECHO_SUB], ["DATA_SUB_TIERS", SUB_TIERS], ["DATA_SUB_ATK_FLAT", SUB_ATK_FLAT], ["DATA_SUB_DEFAULT_TIER", SUB_DEFAULT_TIER], ["DATA_SUB_FIX_ATK", SUB_FIX_ATK], ["DATA_ECHO_FIX_ATK", ECHO_FIX_ATK], ["DATA_CFG_COLS", window.DATA_CFG_COLS], ["DATA_ROLE_LABEL", window.DATA_ROLE_LABEL], ["DATA_CHAR_TAG", window.DATA_CHAR_TAG]] },
-      "枚举-效应.js": { note: "效应体系", vars: () => [["DATA_EFFECTS", EFFECTS]] },
+      "枚举-效应.js": { note: "效应体系（效应表 + 机制表 + 偏移映射 + 全局参数）", vars: () => [["DATA_EFFECTS", EFFECTS], ["DATA_EFFECT_MECH", window.DATA_EFFECT_MECH], ["DATA_OFFSET_MECH", window.DATA_OFFSET_MECH], ["DATA_EFFECT_PARAMS", window.DATA_EFFECT_PARAMS]] },
       "增益-BUFFS.js": { note: "增益库 323 条", vars: () => [["DATA_BUFFS", window.DATA_BUFFS]] },
       "角色-官方面板.js": { note: "官方角色面板（比对源）", vars: () => [["OFFICIAL_CHAR_PANEL", window.OFFICIAL_CHAR_PANEL]] },
       // ★ v416 迁移批 4-2：新增的预设轴文件（只读常量；加进清单是为了「整包历史/整包快照」能带上它）
       //   ⚠ `机制-状态.js` 刻意**不在**这里 —— 它是注释密集的声明文件，走「保存」会被 JSON 化冲掉注释；
       //     本批搬进去的三张表（DATA_SHIELD_GRANT / DATA_AXIS_HINTS / DATA_BRIDGES）都是**只读声明**，
       //     界面不编辑它们，所以不写回 = 不会丢数据。
-      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES]] },
+      // ★ v421 迁移批 4-7：`方案-预设.js` 多了**方案表**（DATA_PLANS / DATA_TEAM），一并写回。
+      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）+ 方案表（PLANS/TEAM）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES], ["DATA_PLANS", PLANS], ["DATA_TEAM", TEAM]] },
+      // ★ v421 迁移批 4-7：**配装源表**（11 角色 / 181 行）。它同时是 P9 源数据写回的目标 →
+      //   必须在这里登记（否则界面上的配装改动只活 localStorage），而且全局必须进 vars()
+      //   （否则「保存」会用空文本把文件覆盖掉）。`ECHO_CONFIG_SRC` 就是 `window.DATA_ECHO_CONFIG` 本体
+      //   （引擎只 `const ECHO_CONFIG_SRC = window.DATA_ECHO_CONFIG || {}`），所以面板改动直接可序列化。
+      "方案-配装.js": { note: "配装源表（11 角色声骸 5 槽 / 套装 / 首位 / 专武 / 共鸣链）+ 声骸预设模板", vars: () => [["DATA_ECHO_CONFIG", ECHO_CONFIG_SRC], ["DATA_ECHO_PRESETS", ECHO_PRESETS]] },
+      // ⚠ `效应-倍率.js` 同样**不在**这里：表里装的是**函数**（f(n[,m])），JSON.stringify 会丢 → 见数据文件头注释。
     };
 
     const HIST_PREFIX = "ww_hist:";

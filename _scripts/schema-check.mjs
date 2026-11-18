@@ -96,7 +96,8 @@ const ALLOW = {
 };
 
 // ---------------------------------------------------------------- 载入
-const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "_manifest.js"];
+// ★ v421 迁移批 4-7：+`方案-配装.js`（配装源表）、+`效应-倍率.js`（倍率函数表）
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "_manifest.js"];
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 const loaded = [], missing = [];
@@ -1371,6 +1372,196 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
     if (!d.owner) hard("S5", `${tag}.views.${k} 缺 owner`);
     else if (!CHARS.has(String(d.owner))) hard("S5", `${tag}.views.${k}.owner="${d.owner}" 不是已知角色`);
     else if (!STATES[String(d.owner)]) hard("S5", `${tag}.views.${k}.owner=${d.owner} 没有 DATA_STATES 声明（_mech 里没有 token → 视图恒 null）`);
+  }
+}
+
+
+// ---------------------------------------------------------------- S5 · 数据表搬迁契约（v421 迁移批 4-7）
+// 这三张表（配装源表 / 方案表 / 效应用数值表）搬进 data\ 之后，**「保存」会把它们序列化写回**，
+// 所以契约的重点不是「有没有数据」，而是「有没有登记成可写回的形状」：
+//   · 文件在 `DATA_FILES` 里、**全局在 vars() 里** —— 少任何一个，保存要么丢改动、要么用空文本覆盖文件；
+//   · 装着**函数**的表（效应倍率）反过来：必须**不在** DATA_FILES（否则保存一次 = 函数全变 null = 效应伤害归 0）。
+{
+  const MECH = W.DATA_EFFECT_MECH || {};
+  // 角色键两套（DATA_CHAR_DB 用中文名、DATA_CHARS 用拼音键）→ 校验「是不是已知角色」用并集
+  const CHR_ALL = new Set([...CHARS].concat(Object.keys(W.DATA_CHARS || {})));
+  const OFFM = W.DATA_OFFSET_MECH || {};
+  const EPAR = W.DATA_EFFECT_PARAMS || {};
+  const FMULT = W.DATA_EFFECT_F_MULT || {};
+  const PLANS = W.DATA_PLANS;
+  const TEAM = W.DATA_TEAM;
+  const ECFG = W.DATA_ECHO_CONFIG || {};
+  const EFF_NAMES = ["光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应"];
+  const MECH_KEYS = ["kind", "elem", "interval", "tickDelta", "halveOnTick", "maxStacks", "dur", "decay",
+    "defPerStack", "base", "upExtra", "elemCoef", "clearsOnMax"];
+
+  // ① 异常效应机制表：六种效应齐、形状对、DOT 必须有 interval
+  if (!Object.keys(MECH).length) hard("S5", "DATA_EFFECT_MECH 不存在或为空（异常效应机制表没有数据来源）");
+  for (const nm of EFF_NAMES) {
+    const m = MECH[nm];
+    if (!m) { hard("S5", `DATA_EFFECT_MECH 缺「${nm}」（这种效应会变成：上限 99、不结算）`); continue; }
+    for (const k of Object.keys(m)) if (!MECH_KEYS.includes(k)) hard("S5", `DATA_EFFECT_MECH["${nm}"] 有未知参数 "${k}"（可用：${MECH_KEYS.join(" / ")}）`);
+    if (!["dot", "burst", "debuff"].includes(m.kind)) hard("S5", `DATA_EFFECT_MECH["${nm}"].kind="${m.kind}" 只能是 dot / burst / debuff`);
+    if (!(Number(m.maxStacks) >= 1)) hard("S5", `DATA_EFFECT_MECH["${nm}"].maxStacks 必须是 ≥1 的整数（层数上限）`);
+    if (!(Number(m.dur) > 0)) hard("S5", `DATA_EFFECT_MECH["${nm}"].dur 必须是正数（秒）`);
+    if (m.kind === "dot" && !(Number(m.interval) > 0)) hard("S5", `DATA_EFFECT_MECH["${nm}"] 是 DOT，必须给正数 interval（秒）`);
+    if (m.kind !== "dot" && m.interval != null) warn("S5", `DATA_EFFECT_MECH["${nm}"] 不是 DOT 却写了 interval（不会被读）`);
+    if (m.defPerStack != null && !(Number(m.defPerStack) >= 0)) hard("S5", `DATA_EFFECT_MECH["${nm}"].defPerStack 必须 ≥ 0`);
+  }
+  for (const nm of Object.keys(MECH)) if (!EFF_NAMES.includes(nm) && nm !== "霜冻效应") warn("S5", `DATA_EFFECT_MECH 多了「${nm}」—— 不在 6 种效应里（新增效应要同步 DATA_EFFECTS / 倍率表 / 引擎口径）`);
+
+  // ② 偏移 → 干涉映射（3 条，键必须是 DATA_EFFECTS 里登记过的偏移名）
+  const OFF_KEYS = ["toInterfere", "dur", "offsetDur", "resp"];
+  if (!Object.keys(OFFM).length) hard("S5", "DATA_OFFSET_MECH 不存在或为空（偏移永远不变干涉 → 骇破/震谐/集谐全断）");
+  for (const k of Object.keys(OFFM)) {
+    const o = OFFM[k] || {};
+    // ★ 骇破·偏移 是 v124 的第三套体系，套装/武器原文从不点名它（只点名震谐/集谐）→ 允许不在 DATA_EFFECTS
+    if (!(W.DATA_EFFECTS || {})[k] && k !== "骇破·偏移") hard("S5", `DATA_OFFSET_MECH 的键 "${k}" 没在 DATA_EFFECTS 里登记（套装/武器按名字匹配 → 永不触发）`);
+    for (const kk of Object.keys(o)) if (!OFF_KEYS.includes(kk)) hard("S5", `DATA_OFFSET_MECH["${k}"] 有未知参数 "${kk}"（可用：${OFF_KEYS.join(" / ")}）`);
+    if (!o.toInterfere) hard("S5", `DATA_OFFSET_MECH["${k}"].toInterfere 缺（转成哪个干涉）`);
+    if (!(Number(o.dur) > 0)) hard("S5", `DATA_OFFSET_MECH["${k}"].dur 必须是正数（干涉持续秒数）`);
+    if (o.offsetDur != null && !(Number(o.offsetDur) >= 0)) hard("S5", `DATA_OFFSET_MECH["${k}"].offsetDur 必须 ≥ 0`);
+    if (o.resp != null && typeof o.resp !== "boolean") hard("S5", `DATA_OFFSET_MECH["${k}"].resp 必须是布尔`);
+  }
+
+  // ③ 效应全局基础参数（3674 / 电磁爆发 / 霜渐本体 / 霜冻改写）
+  if (!(Number(EPAR.anomBase90) > 0)) hard("S5", "DATA_EFFECT_PARAMS.anomBase90 必须是正数（90 级异常效应基础值）");
+  const EB = EPAR.elecBurst || {};
+  if (!EB.of || !Object.keys(EB.of).length) hard("S5", "DATA_EFFECT_PARAMS.elecBurst.of 缺（哪个效应满层溢出成【电磁爆发】）");
+  else for (const k of Object.keys(EB.of)) if (!MECH[k]) hard("S5", `DATA_EFFECT_PARAMS.elecBurst.of 的键 "${k}" 不在 DATA_EFFECT_MECH 里`);
+  for (const k of ["baseCap", "upExtra", "gainPerStack"]) if (!(Number(EB[k]) >= 0)) hard("S5", `DATA_EFFECT_PARAMS.elecBurst.${k} 必须 ≥ 0`);
+  if (!(Number(EB.baseCap) >= 1)) hard("S5", "DATA_EFFECT_PARAMS.elecBurst.baseCap 必须是 ≥1 的整数");
+  if (typeof (EPAR.xiangjianBody || {}).on !== "boolean") hard("S5", "DATA_EFFECT_PARAMS.xiangjianBody.on 必须是布尔（霜渐本体总开关）");
+  const SF = EPAR.shuangfrost || {};
+  for (const k of ["on", "name", "alias", "baseCap", "extraMult", "extraMultC3"]) {
+    if (SF[k] === undefined) hard("S5", `DATA_EFFECT_PARAMS.shuangfrost 缺 ${k}（霜冻改写参数）`);
+  }
+  if (SF.on != null && typeof SF.on !== "boolean") hard("S5", "DATA_EFFECT_PARAMS.shuangfrost.on 必须是布尔");
+  if (SF.alias && !MECH[SF.alias]) hard("S5", `DATA_EFFECT_PARAMS.shuangfrost.alias="${SF.alias}" 不在 DATA_EFFECT_MECH 里（倍率共用会取空）`);
+  if (SF.baseCap != null && !(Number(SF.baseCap) >= 1)) hard("S5", "DATA_EFFECT_PARAMS.shuangfrost.baseCap 必须是 ≥1 的整数");
+  if (SF.name && MECH[SF.name] && SF.alias && MECH[SF.name].clearsOnMax) hard("S5", `DATA_EFFECT_MECH["${SF.name}"] 不该 clearsOnMax（原文：冰冻期间可继续附加）`);
+
+  // ④ 效应倍率表（函数表）：6 种 + 别名都要有 f，why 不许空；别名必须指向表内的效应
+  if (!Object.keys(FMULT).length) hard("S5", "DATA_EFFECT_F_MULT 不存在或为空（data\\效应-倍率.js 没载入 → 所有效应伤害 = 0）");
+  for (const nm of EFF_NAMES) {
+    const t = FMULT[nm];
+    if (!t) { hard("S5", `DATA_EFFECT_F_MULT 缺「${nm}」→ effectF 返回 0（这种效应彻底不造成伤害）`); continue; }
+    if (typeof t.f !== "function") hard("S5", `DATA_EFFECT_F_MULT["${nm}"].f 必须是函数（缺了 = 该效应不造成伤害）`);
+    if (!t.why) hard("S5", `DATA_EFFECT_F_MULT["${nm}"] 没写 why（公式出处），以后复核只能猜`);
+    if (t.alias && !FMULT[t.alias]) hard("S5", `DATA_EFFECT_F_MULT["${nm}"].alias="${t.alias}" 不在表里（别名倍率取空 → 0 伤害）`);
+  }
+  for (const nm of Object.keys(FMULT)) if (!EFF_NAMES.includes(nm)) {
+    if (!FMULT[nm].alias) warn("S5", `DATA_EFFECT_F_MULT 多了「${nm}」却不是别名 —— 新增效应要同步 DATA_EFFECTS / 机制表 / 引擎`);
+  }
+
+  // ⑤ 方案表 + 默认队伍（axisFrom 必须指向预设轴；两者都写 = axis 优先，axisFrom 只留溯源）
+  if (!Array.isArray(PLANS) || !PLANS.length) hard("S5", "DATA_PLANS 不存在或为空（配队方案没有默认值了）");
+  else {
+    const seen = new Set();
+    for (const p of PLANS) {
+      const tag = `DATA_PLANS[${p && p.id}]`;
+      if (!p || typeof p !== "object" || Array.isArray(p)) { hard("S5", "DATA_PLANS 的条目必须是对象"); continue; }
+      if (!p.id) hard("S5", `${tag} 缺 id（方案的主键，切方案靠它）`);
+      else if (seen.has(p.id)) hard("S5", `${tag} id 重复`);
+      else seen.add(p.id);
+      if (!p.name) hard("S5", `${tag} 缺 name（下拉里显示这个）`);
+      const tm = p.team || {};
+      for (const sl of ["main", "sub1", "sub2"]) {
+        if (!tm[sl]) hard("S5", `${tag}.team 缺 ${sl}`);
+        else if (!CHR_ALL.has(String(tm[sl]))) hard("S5", `${tag}.team.${sl}="${tm[sl]}" 不是已知角色（DATA_CHAR_DB / DATA_CHARS 里都没有 → 切到该方案会报错）`);
+      }
+      if (!Array.isArray(p.axis) && !p.axisFrom) hard("S5", `${tag} 既没 axis 也没 axisFrom（切到这个方案 = 空轴）`);
+      if (p.axisFrom && !(W.DATA_PRESET_AXES || {})[p.axisFrom]) hard("S5", `${tag}.axisFrom="${p.axisFrom}" 不在 DATA_PRESET_AXES 里（轴的来路断了）`);
+      if (p.axis != null && !Array.isArray(p.axis)) hard("S5", `${tag}.axis 必须是数组（行 = {t, chr, skill, …}）`);
+      if (p.echo != null && (typeof p.echo !== "object" || Array.isArray(p.echo))) hard("S5", `${tag}.echo 必须是对象或 null`);
+    }
+  }
+  if (!TEAM || typeof TEAM !== "object" || Array.isArray(TEAM)) hard("S5", "DATA_TEAM 不存在（启动时的默认三人没有来源）");
+  else for (const sl of ["main", "sub1", "sub2"]) {
+    if (!TEAM[sl]) hard("S5", `DATA_TEAM 缺 ${sl}`);
+    else if (!CHR_ALL.has(String(TEAM[sl]))) hard("S5", `DATA_TEAM.${sl}="${TEAM[sl]}" 不是已知角色`);
+  }
+
+  // ⑥ 配装源表：11 个手写角色、5 槽、星级/主词条/链数合法
+  const EC_KEYS = ["set", "slots", "fixedAtk", "first4c", "echo4c", "weaponName", "weapon", "chain", "subTier", "harmBoost", "mode"];
+  const EC_HAND = ["漂泊者-衍射", "zan", "fei", "shou", "chun", "lok", "jin", "zhe", "qing", "da", "mo"];
+  if (!Object.keys(ECFG).length) hard("S5", "DATA_ECHO_CONFIG 不存在或为空（配装面板全部变空壳）");
+  for (const k of Object.keys(ECFG)) {
+    const c = ECFG[k] || {};
+    for (const kk of Object.keys(c)) if (!EC_KEYS.includes(kk) && kk !== "autoConfig") warn("S5", `DATA_ECHO_CONFIG["${k}"] 有未知参数 "${kk}"（引擎不读；确认不是拼错）`);
+    if (!Array.isArray(c.slots) || c.slots.length !== 5) { hard("S5", `DATA_ECHO_CONFIG["${k}"] 必须正好 5 个槽（现在 ${(c.slots || []).length}）`); continue; }
+    let star = 0;
+    c.slots.forEach((s, i) => {
+      star += Number(s.star) || 0;
+      if ([1, 3, 4].indexOf(Number(s.star)) < 0) hard("S5", `DATA_ECHO_CONFIG["${k}"].slots[${i}].star=${s.star} 只能是 1/3/4`);
+    });
+    if (star > 12) hard("S5", `DATA_ECHO_CONFIG["${k}"] 总星数 ${star} > 12`);
+    if (c.chain != null && !(Number.isInteger(Number(c.chain)) && Number(c.chain) >= 0 && Number(c.chain) <= 6)) hard("S5", `DATA_ECHO_CONFIG["${k}"].chain=${c.chain} 必须是 0~6 的整数`);
+  }
+  for (const k of EC_HAND) if (!ECFG[k]) hard("S5", `DATA_ECHO_CONFIG 缺手写角色「${k}」（配置丢了这个角色的声骸就变空壳）`);
+
+  // ⑥b 声骸预设模板（v421 一起搬出 HTML：界面「预设」下拉一键填槽、可新建/删除）
+  const PRESETS = W.DATA_ECHO_PRESETS;
+  if (!Array.isArray(PRESETS) || !PRESETS.length) hard("S5", "DATA_ECHO_PRESETS 不存在或为空（配装面板的预设下拉会空）");
+  else {
+    const pseen = new Set();
+    for (const p of PRESETS) {
+      const tag = `DATA_ECHO_PRESETS[${(p && p.id) || "?"}]`;
+      if (!p || typeof p !== "object" || Array.isArray(p)) { hard("S5", "DATA_ECHO_PRESETS 的条目必须是对象"); continue; }
+      if (!p.id) hard("S5", `${tag} 缺 id（下拉回填按 id 找）`);
+      else if (pseen.has(p.id)) hard("S5", `${tag} id 重复`);
+      else pseen.add(p.id);
+      if (!p.name) hard("S5", `${tag} 缺 name（下拉里显示这个）`);
+      if (!p.forChr) hard("S5", `${tag} 缺 forChr（挂给谁；全部角色用 "all"）`);
+      else if (p.forChr !== "all" && !CHR_ALL.has(String(p.forChr))) warn("S5", `${tag}.forChr="${p.forChr}" 不是已知角色（这个预设永远不会出现在任何人的下拉里）`);
+      if (!Array.isArray(p.slots) || p.slots.length !== 5) hard("S5", `${tag}.slots 必须正好 5 个槽`);
+      else {
+        let st = 0;
+        p.slots.forEach((sl, i) => {
+          st += Number(sl.star) || 0;
+          if ([1, 3, 4].indexOf(Number(sl.star)) < 0) hard("S5", `${tag}.slots[${i}].star=${sl.star} 只能是 1/3/4`);
+        });
+        if (st > 12) hard("S5", `${tag} 总星数 ${st} > 12`);
+      }
+      if (p.chain != null && !(Number.isInteger(Number(p.chain)) && Number(p.chain) >= 0 && Number(p.chain) <= 6)) hard("S5", `${tag}.chain=${p.chain} 必须是 0~6 的整数`);
+    }
+  }
+
+  // ⑦ 清单一致性（最要命的一条：登记错 = 保存丢数据 / 保存冲掉函数）
+  const htmlPath = WS + "鸣潮伤害模拟器.html";
+  let dfBlock = "";
+  try {
+    const htmlText = await fs.readFile(htmlPath, "utf8");
+    dfBlock = htmlText.slice(htmlText.indexOf("const DATA_FILES = {"), htmlText.indexOf("const HIST_PREFIX"));
+    if (dfBlock.length < 100) hard("S5", "读不到引擎里的 DATA_FILES 清单（搬迁契约无法核对）");
+  } catch (e) { hard("S5", "读不到 鸣潮伤害模拟器.html：" + e.message); }
+  const dfVars = {};
+  if (dfBlock) {
+    // 条目是「一行一个文件」（多行的话把续行也接上，直到以 `},` 收尾）
+    const lines = dfBlock.split("\n");
+    let cur = null;
+    for (const ln of lines) {
+      const m = /^\s{6}"([^"]+\.js)":\s*\{(.*)$/.exec(ln);
+      if (m) { cur = m[1]; dfVars[cur] = (dfVars[cur] || "") + m[2]; continue; }
+      if (cur && ln.trim()) dfVars[cur] += ln;
+    }
+    // 必须登记（会被保存重写 / 整包快照要带上）
+    const mustListed = {
+      "方案-配装.js": ["DATA_ECHO_CONFIG", "DATA_ECHO_PRESETS"],
+      "方案-预设.js": ["DATA_PRESET_AXES", "DATA_PLANS", "DATA_TEAM"],
+      "枚举-效应.js": ["DATA_EFFECTS", "DATA_EFFECT_MECH", "DATA_OFFSET_MECH", "DATA_EFFECT_PARAMS"],
+    };
+    for (const f of Object.keys(mustListed)) {
+      const cfg = dfVars[f];
+      if (cfg == null) { hard("S5", `DATA_FILES 清单里没有 ${f} —— 界面上改它保存会丢（只活 localStorage）`); continue; }
+      for (const g of mustListed[f]) {
+        if (cfg.indexOf('"' + g + '"') < 0) hard("S5", `DATA_FILES["${f}"].vars() 里没有 ${g} —— 保存会用空文本覆盖文件（比「没登记」更糟）`);
+      }
+    }
+    // 必须**不**登记（含函数 / 注释密集的只读声明文件）
+    for (const f of ["效应-倍率.js", "机制-状态.js"]) {
+      if (dfVars[f] != null) hard("S5", `DATA_FILES 清单里出现了 ${f} —— 这个文件装着函数/注释，JSON 化会把内容冲掉（保存一次就废）`);
+    }
   }
 }
 

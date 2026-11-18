@@ -14,6 +14,9 @@
 // ⚠ 本文件是**只读常量**：界面上的「保存当前方案」写的是 localStorage 的 PLANS 快照，
 //   不会回写这里（所以 `DATA_FILES` 里给的是同一个全局，保存时按 JSON 重写也仍可用）。
 // ⚠ 行的键必须与存档口径一致（SAVE_VER 不升）：t/chr/skill/mult/times/res/note。
+//
+// ★ v421 迁移批 4-7：本文件新增**方案表** `window.DATA_PLANS`（2 个方案）+ `window.DATA_TEAM`（默认队伍）——
+//   原来写在 HTML 里，「加一个配队方案要改 HTML」；现在加方案 = 在本文件追加一条（`axisFrom` 指向上面的轴）。
 window.DATA_PRESET_AXES = {
   // ===== 今折守（今汐主C）48 行 =====
   jin: [
@@ -137,3 +140,32 @@ window.DATA_PRESET_AXES = {
     {"t": 24.9, "chr": "zan", "skill": "r11", "mult": null, "times": 1, "res": 0, "note": "实测 113153"},
   ],
 };
+
+// ============================================================
+// ★ v421 迁移批 4-7：**方案表 `PLANS` + 默认队伍 `TEAM`**（原来写在 `鸣潮伤害模拟器.html` 8233/2121 行）
+// ------------------------------------------------------------
+// 一张方案 = 元数据（id / 显示名 / 三人队伍）+ **轴从哪来**（`axisFrom` = 指向上面的预设轴键）
+//   + 各自的声骸快照（`echo`，老存档里通常为 null）。
+//
+// `axisFrom` 的口径 = 「默认轴跟着预设轴走」：
+//   · 引擎读档/启动时 `PLANS[i].axis = DATA_PRESET_AXES[axisFrom].map(r => ({...r}))`
+//     —— 与迁前 `DEFAULT_AXIS_JIN.map(...)` / `AXIS_ZANFEI.map(...)` **同一件事、同一份行**；
+//     所以改 `DATA_PRESET_AXES.jin` 立刻反映到「今折守」方案（改数据即生效，不用再动本文件）。
+//   · 用户在界面上「💾 保存当前(轴+声骸)」之后，这一条方案的 `axis` 变成**数组**（轴被固化进方案）；
+//     此时引擎优先用 `axis`，`axisFrom` 留作溯源 —— 两写法都支持，所以「保存 → 重新加载」不丢轴。
+//
+// ⚠ `DATA_TEAM` 只是**启动默认值**：引擎 `const TEAM = Object.assign({}, window.DATA_TEAM || {})`
+//   拷贝一份再用，界面切槽/切方案改的是引擎里的那份，不会回写本表（要改默认队伍就改这里）。
+// ⚠ 方案顺序 = 界面下拉顺序（第一个是**默认打开**的方案由引擎的 `CUR_PLAN` 决定，不在数据里）。
+window.DATA_TEAM = { main: "zan", sub1: "shou", sub2: "fei" };
+
+window.DATA_PLANS = [
+  {
+    id: "plan_jin", name: "今折守（今汐主C）", team: { main: "jin", sub1: "shou", sub2: "zhe" },
+    axisFrom: "jin", echo: null
+  },
+  {
+    id: "plan_zanfei", name: "赞菲光（帧轴实测）", team: { main: "zan", sub1: "fei", sub2: "漂泊者-衍射" },
+    axisFrom: "zanfei", echo: null
+  }
+];

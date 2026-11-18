@@ -14526,6 +14526,244 @@ export async function runAll() {
   } catch (e) { n386 = String(e.message); }
   add("C386", "同奏10处门槛声明化+只读视图归属", c386, n386);
 
+  // ============================================================
+  //  C387（v421 迁移批 4-7）：**最后 3 张「数据住在 HTML 里」的表搬进 `data\`**
+  //    ① `ECHO_CONFIG_SRC` 配装源表（181 行 / 11 角色）→ `data\方案-配装.js`（DATA_ECHO_CONFIG）
+  //    ② `PLANS` + `TEAM` 方案表 → `data\方案-预设.js`（DATA_PLANS / DATA_TEAM）
+  //    ③ 效应用数值表 → `data\枚举-效应.js`（DATA_EFFECT_MECH / DATA_OFFSET_MECH / DATA_EFFECT_PARAMS）
+  //       + 倍率表 → `data\效应-倍率.js`（DATA_EFFECT_F_MULT，函数表 → 刻意不进 DATA_FILES）
+  //    守四件：① 引擎里旧字面量 0 命中（不止「读数据」，是**字面量真的没了**）；
+  //           ② 数据侧逐张在位且条数对（配装 11 键 / 方案 2 条 / 机制 6 条 / 偏移 3 条 / 倍率 7 键）；
+  //           ③ 运行时对象与数据**同一份引用**（不是又抄了一遍）；
+  //           ④ 方案轴解析与预设轴逐位相同（48 / 67 行，axisFrom 口径）；
+  //           ⑤ 反向自证：改数据 → 引擎读到的是新值（配装 chain / 效应 interval / 方案名）。
+  // ============================================================
+  let c387 = false, n387 = "";
+  try {
+    const html387 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dEcho = await fs.readFile(path.join(WS, "data", "方案-配装.js"), "utf8");
+    const dPlan = await fs.readFile(path.join(WS, "data", "方案-预设.js"), "utf8");
+    const dEff = await fs.readFile(path.join(WS, "data", "枚举-效应.js"), "utf8");
+    const dMult = await fs.readFile(path.join(WS, "data", "效应-倍率.js"), "utf8");
+    // ① 引擎里旧字面量 0 命中（注释里的历史说明允许保留 → 只在「赋值/声明」形态上断言）
+    const gone = {
+      echoSrc: !/const ECHO_CONFIG_SRC = \{\s*\n\s*"漂泊者-衍射": \{/.test(html387),
+      plans: !/let PLANS = \[\s*\n\s*\{\s*\n\s*id: "plan_jin"/.test(html387),
+      team: !/const TEAM = \{ main: "zan"/.test(html387),
+      mech: !/const EFFECT_MECH = window\.DATA_EFFECT_MECH \|\| \{\s*\n\s*"光噪效应"/.test(html387)
+        && /const EFFECT_MECH = window\.DATA_EFFECT_MECH/.test(html387),
+      fmult: !/const EFFECT_F_MULT = \{/.test(html387),
+      offset: !/const OFFSET_MECH = \{/.test(html387),
+      anom: !/const ANOM_BASE_90 = 3674;/.test(html387),
+      sf: !/const SHUANGFROST = \{\s*\n\s*on: true/.test(html387),
+      presets: !/let ECHO_PRESETS = \[\s*\n\s*\{\s*\n\s*id: "preset_zanyongzhu"/.test(html387),
+    };
+    // ② 数据侧在位
+    const inData = {
+      echo: /window\.DATA_ECHO_CONFIG = \{/.test(dEcho),
+      plans: /window\.DATA_PLANS = \[/.test(dPlan) && /window\.DATA_TEAM = \{/.test(dPlan),
+      mech: /window\.DATA_EFFECT_MECH = \{/.test(dEff) && /window\.DATA_OFFSET_MECH = \{/.test(dEff)
+        && /window\.DATA_EFFECT_PARAMS = \{/.test(dEff),
+      mult: /window\.DATA_EFFECT_F_MULT = \{/.test(dMult),
+      presets: /window\.DATA_ECHO_PRESETS = \[/.test(dEcho),
+    };
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      // ③ 同一份引用（不是抄一遍）：引擎 const 应当 === 数据全局
+      out.sameRef = {
+        echo: (ECHO_CONFIG_SRC === window.DATA_ECHO_CONFIG),
+        mech: (EFFECT_MECH === window.DATA_EFFECT_MECH),
+        fmult: (EFFECT_F_MULT === window.DATA_EFFECT_F_MULT),
+        offset: (OFFSET_MECH === window.DATA_OFFSET_MECH),
+        planTable: (window.DATA_PLANS && PLANS.length === window.DATA_PLANS.length)
+      };
+      // 条数
+      out.n = {
+        echo: ['漂泊者-衍射','zan','fei','shou','chun','lok','jin','zhe','qing','da','mo']
+          .filter(function(k){ return !!ECHO_CONFIG_SRC[k] && (ECHO_CONFIG_SRC[k].slots||[]).length === 5; }).length,
+        echoTotal: Object.keys(ECHO_CONFIG_SRC).length,   // 运行期 = 11 手写 + ensureChar 自动空壳
+        plans: PLANS.length,
+        mech: Object.keys(EFFECT_MECH).length,   // 7 = 6 效应 + 【霜冻效应】（霜渐别名，同一张机制表）
+        offset: Object.keys(OFFSET_MECH).length,
+        fmult: Object.keys(EFFECT_F_MULT).length,
+        params: [ANOM_BASE_90, ELEC_BURST_BASE_CAP, ELEC_BURST_UP_EXTRA, ELEC_BURST_GAIN_PER_STACK]
+      };
+      // ④ 方案轴 = 预设轴（axisFrom 口径）：逐行 JSON 相同
+      out.axis = PLANS.map(function(p){
+        return { id: p.id, name: p.name, team: [p.team.main, p.team.sub1, p.team.sub2].join('/'),
+          rows: p.axis.length, sameAsPreset: JSON.stringify(p.axis) === JSON.stringify(DATA_PRESET_AXES[p.axisFrom] || null) };
+      });
+      out.team = [TEAM.main, TEAM.sub1, TEAM.sub2].join('/');
+      out.teamInit = [window.DATA_TEAM.main, window.DATA_TEAM.sub1, window.DATA_TEAM.sub2].join('/');
+      out.presets = (window.DATA_ECHO_PRESETS || []).length;
+      out.presetsRef = (ECHO_PRESETS === window.DATA_ECHO_PRESETS);
+      out.teamCopied = (TEAM !== window.DATA_TEAM);       // 引擎拷一份（界面改动不回写数据）
+      // ⑤ 反向自证：改数据 → 引擎读到新值（改完立刻还原）
+      var bakChain = ECHO_CONFIG['zan'].chain, bakIv = EFFECT_MECH['电磁效应'].interval, bakName = PLANS[0].name;
+      ECHO_CONFIG['zan'].chain = 4;
+      var chRead = ECHO_CONFIG['zan'].chain === 4 && ECHO_CONFIG_SRC['zan'].chain === 4;
+      ECHO_CONFIG['zan'].chain = bakChain;
+      EFFECT_MECH['电磁效应'].interval = 4;
+      var ivRead = (EFFECT_MECH['电磁效应'].interval === 4) && (window.DATA_EFFECT_MECH['电磁效应'].interval === 4);
+      EFFECT_MECH['电磁效应'].interval = bakIv;
+      PLANS[0].name = '改个名字试试';       // 方案名只进 UI/下拉，不进计算 → 只验「数据能改、引擎读到」
+      var nmRead = (PLANS[0].name === '改个名字试试') && (window.DATA_PLANS[0].name !== '改个名字试试');
+      PLANS[0].name = bakName;
+      out.rev = { chRead: chRead, ivRead: ivRead, nmRead: nmRead, chBack: ECHO_CONFIG_SRC['zan'].chain === bakChain,
+        ivBack: EFFECT_MECH['电磁效应'].interval === bakIv };
+      return JSON.stringify(out);
+    })()`));
+    // 配装表的**结构断言在数据文件本体上做**（运行期对象会被 ensureChar 追加 49 个空壳、也会被别的测试改，
+    //   所以不在活对象上数）→ 把文件文本丢进全新沙箱求值（= 模拟一次「重新加载」）
+    const _sbEcho = {}; new Function("window", dEcho)(_sbEcho);
+    const _echoObj = _sbEcho.DATA_ECHO_CONFIG || {};
+    const echoFileKeys = Object.keys(_echoObj).length;
+    const echoFullSlots = Object.keys(_echoObj).filter(k => ((_echoObj[k] || {}).slots || []).length === 5).length;
+    const goneOk = Object.keys(gone).every(k => gone[k]);
+    const inDataOk = Object.keys(inData).every(k => inData[k]);
+    c387 = goneOk && inDataOk
+      && o.sameRef.echo && o.sameRef.mech && o.sameRef.fmult && o.sameRef.offset && o.sameRef.planTable
+      && o.n.plans === 2 && o.n.mech === 7 && o.n.offset === 3 && o.n.fmult === 7
+      && o.n.params.join(',') === '3674,10,3,0.1'
+      && echoFileKeys === 11 && echoFullSlots === 11 && o.teamInit === 'zan/shou/fei' && o.teamCopied
+      && o.presets === 3 && o.presetsRef
+      && o.axis.length === 2 && o.axis[0].id === 'plan_jin' && o.axis[0].rows === 48 && o.axis[0].sameAsPreset
+      && o.axis[1].id === 'plan_zanfei' && o.axis[1].rows === 67 && o.axis[1].sameAsPreset
+      && o.axis[0].team === 'jin/shou/zhe' && o.axis[1].team === 'zan/fei/漂泊者-衍射'
+      && o.rev.chRead && o.rev.ivRead && o.rev.nmRead && o.rev.chBack && o.rev.ivBack;
+    n387 = "引擎旧字面量：" + Object.keys(gone).map(k => k + (gone[k] ? "✓" : "✗")).join(" ")
+      + "｜数据侧：" + Object.keys(inData).map(k => k + (inData[k] ? "✓" : "✗")).join(" ")
+      + "｜同一份引用 配装/机制/倍率/偏移/方案 " + [o.sameRef.echo, o.sameRef.mech, o.sameRef.fmult, o.sameRef.offset, o.sameRef.planTable].map(b => b ? "✓" : "✗").join("")
+      + "｜条数 配装 文件 " + echoFileKeys + " 键 / 5 槽齐全 " + echoFullSlots + "（运行期 " + o.n.echoTotal + " 键 = 11 手写 + ensureChar 空壳）"
+      + " / 声骸预设 " + o.presets + " 套（与数据同一份引用 " + o.presetsRef + "）"
+      + " / 方案 " + o.n.plans + " / 机制 " + o.n.mech + "（6 + 霜冻别名） / 偏移 " + o.n.offset + " / 倍率 " + o.n.fmult + " 键"
+      + "｜基础参数 " + o.n.params.join(" · ")
+      + "｜方案轴 = 预设轴：" + o.axis.map(a => a.id + " " + a.rows + " 行 " + (a.sameAsPreset ? "逐行相同" : "✗")).join("、")
+      + "（" + o.axis.map(a => a.team).join(" ｜ ") + "；DATA_TEAM " + o.teamInit + " 拷贝给引擎 " + o.teamCopied + "，运行期 TEAM " + o.team + "）"
+      + "｜反向自证：配装 chain 改 4 → 读到 " + o.rev.chRead + "、还原 " + o.rev.chBack
+      + "；效应 interval 改 4 → 读到 " + o.rev.ivRead + "、还原 " + o.rev.ivBack
+      + "；方案名改数据 → 引擎读到 " + o.rev.nmRead + "（数据表本体不被内存改动回写：" + o.rev.nmRead + "）";
+  } catch (e) { n387 = String(e.message); }
+  add("C387", "三张表搬进 data\\（配装/方案/效应）", c387, n387);
+
+  // ============================================================
+  //  C388（v421）：**源数据写回实测 —— UI 保存 → 重新加载不丢、不被序列化成空**
+  //    为什么单独一条：C23 只验「每个文件能序列化、语法正确」，验不出「值真的回来了」。
+  //    这里的口径是**真往返**：
+  //      ① 用引擎自己的 `serializeDataFile()`（= 点「保存」时写盘的那段）拿到文件文本；
+  //      ② 在**全新沙箱**（`new Function("window", text)`，模拟「重新加载这个 data 文件」）里跑一遍；
+  //      ③ 把沙箱里的全局与保存前的活对象做**规范化 JSON 深比**（顺序、数值逐位都要一样）；
+  //      ④ 并且先做一次「UI 编辑」：配装改 chain+主词条（界面就是这个写法）、方案走真实
+  //         `applyPlan() + savePlanFromCurrent()`、效应改间隔 —— 改完的值得在重新加载后**还在**；
+  //      ⑤ 最后还原，其它测试不受影响（还原后逐位一致）。
+  //    ★ 反面口径：`效应-倍率.js` 不在 DATA_FILES → 保存不会重写它（函数保不住），这条也断言一遍。
+  // ============================================================
+  let c388 = false, n388 = "";
+  try {
+    const canon = (x) => JSON.stringify(x);
+    const reload = (text) => { const sb = {}; new Function("window", text)(sb); return sb; };
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      var bak = {
+        chain: ECHO_CONFIG['zan'].chain,
+        main: ECHO_CONFIG['zan'].slots[0].main,
+        iv: EFFECT_MECH['电磁效应'].interval,
+        plans: JSON.stringify(PLANS),
+        team: JSON.stringify(TEAM)
+      };
+      try {
+        // ---- ① UI 编辑（界面上的真实写法：直接改 ECHO_CONFIG / 走方案按钮 / 改效应参数）----
+        ECHO_CONFIG['zan'].chain = 4;                       // 共鸣链下拉
+        ECHO_CONFIG['zan'].slots[0].main = '攻击%';          // 主词条下拉（zan 0 号槽原来是暴击率）
+        applyPlan('plan_jin');                              // 切方案（把轴换成「今折守」）
+        savePlanFromCurrent();                              // 「💾 保存当前(轴+声骸)」= 轴固化进方案
+        EFFECT_MECH['电磁效应'].interval = 4;               // 效应参数（改数据文件的入口）
+        // ---- ② 保存：三个文件逐个序列化 ----
+        var files = ['方案-配装.js', '方案-预设.js', '枚举-效应.js'];
+        out.text = {};
+        files.forEach(function(n){ out.text[n] = serializeDataFile(n); });
+        // 倍率表刻意不在清单里 → serializeDataFile 返回 null（保存永远不碰它）
+        out.multListed = (typeof DATA_FILES['效应-倍率.js'] !== 'undefined');
+        out.multNull = (serializeDataFile('效应-倍率.js') === null);
+        // ---- ③ 保存前的活对象快照（规范化 JSON）----
+        out.live = {
+          echo: JSON.stringify(ECHO_CONFIG_SRC),
+          plans: JSON.stringify(PLANS),
+          team: JSON.stringify(TEAM),
+          mech: JSON.stringify(EFFECT_MECH),
+          offset: JSON.stringify(OFFSET_MECH),
+          params: JSON.stringify(window.DATA_EFFECT_PARAMS),
+          effects: JSON.stringify(EFFECTS)
+        };
+        out.bak = { chain: bak.chain, main: bak.main, iv: bak.iv };
+        out.liveAfterEdit = {
+          chain: ECHO_CONFIG['zan'].chain,
+          main: ECHO_CONFIG['zan'].slots[0].main,
+          iv: EFFECT_MECH['电磁效应'].interval,
+          planRows: PLANS[0].axis.length,
+          planName: PLANS[0].name
+        };
+      } finally {
+        // ---- ⑤ 还原 ----
+        ECHO_CONFIG['zan'].chain = bak.chain;
+        ECHO_CONFIG['zan'].slots[0].main = bak.main;
+        EFFECT_MECH['电磁效应'].interval = bak.iv;
+        PLANS = JSON.parse(bak.plans);
+        var t = JSON.parse(bak.team); TEAM.main = t.main; TEAM.sub1 = t.sub1; TEAM.sub2 = t.sub2;
+        out.back = {
+          chain: ECHO_CONFIG['zan'].chain, main: ECHO_CONFIG['zan'].slots[0].main,
+          iv: EFFECT_MECH['电磁效应'].interval,
+          plans: JSON.stringify(PLANS) === bak.plans,
+          team: JSON.stringify(TEAM) === bak.team
+        };
+      }
+      return JSON.stringify(out);
+    })()`));
+    // ---- ② 重新加载：在全新沙箱里跑保存出来的文本 ----
+    const sbEcho = reload(o.text["方案-配装.js"]);
+    const sbPlan = reload(o.text["方案-预设.js"]);
+    const sbEff = reload(o.text["枚举-效应.js"]);
+    const r = {
+      echoSame: canon(sbEcho.DATA_ECHO_CONFIG) === o.live.echo,
+      echoKeys: Object.keys(sbEcho.DATA_ECHO_CONFIG || {}).length,
+      echoHand: ["漂泊者-衍射","zan","fei","shou","chun","lok","jin","zhe","qing","da","mo"].filter(k => ((sbEcho.DATA_ECHO_CONFIG || {})[k] || {}).slots && (((sbEcho.DATA_ECHO_CONFIG || {})[k] || {}).slots || []).length === 5).length,
+      echoEmpty: Object.values(sbEcho.DATA_ECHO_CONFIG || {}).filter(v => !v || typeof v !== "object").length,
+      echoHasSlots: (sbEcho.DATA_ECHO_CONFIG && sbEcho.DATA_ECHO_CONFIG["zan"] && (sbEcho.DATA_ECHO_CONFIG["zan"].slots || []).length),
+      editKept: (sbEcho.DATA_ECHO_CONFIG["zan"] || {}).chain === o.liveAfterEdit.chain
+        && ((sbEcho.DATA_ECHO_CONFIG["zan"] || {}).slots || [{}])[0].main === o.liveAfterEdit.main,
+      planSame: canon(sbPlan.DATA_PLANS) === o.live.plans,
+      planRows: (sbPlan.DATA_PLANS || []).map(p => (p.axis || []).length).join("/"),
+      planName: (sbPlan.DATA_PLANS || [{}])[0].name,
+      teamSame: canon(sbPlan.DATA_TEAM) === o.live.team,
+      axesSame: canon(sbPlan.DATA_PRESET_AXES) !== "{}" && Array.isArray(sbPlan.DATA_PRESET_AXES.jin),
+      mechSame: canon(sbEff.DATA_EFFECT_MECH) === o.live.mech,
+      offSame: canon(sbEff.DATA_OFFSET_MECH) === o.live.offset,
+      paramSame: canon(sbEff.DATA_EFFECT_PARAMS) === o.live.params,
+      mechEditKept: (sbEff.DATA_EFFECT_MECH["电磁效应"] || {}).interval === o.liveAfterEdit.iv,
+      effectsSame: canon(sbEff.DATA_EFFECTS) === o.live.effects,
+      noUndef: !/undefined/.test(o.text["方案-配装.js"] + o.text["方案-预设.js"] + o.text["枚举-效应.js"]),
+      // 反向：倍率表不在清单里、serialize 返回 null → 保存不会把它写成空
+      multSafe: o.multListed === false && o.multNull === true,
+      restore: o.back.chain === o.bak.chain && o.back.main === o.bak.main && o.back.iv === o.bak.iv
+        && o.back.plans && o.back.team,
+    };
+    c388 = r.echoSame && r.echoKeys >= 11 && r.echoHand >= 9 && r.echoEmpty === 0 && r.echoHasSlots === 5 && r.editKept
+      && r.planSame && r.planRows === "48/67" && r.planName === "今折守（今汐主C）" && r.teamSame && r.axesSame
+      && r.mechSame && r.offSame && r.paramSame && r.mechEditKept && r.effectsSame && r.noUndef
+      && r.multSafe && r.restore;
+    n388 = "保存→重新加载（全新沙箱跑 save 出来的文本）：配装 " + r.echoKeys + " 键（5 槽齐全的手写配置 " + r.echoHand + "/11，其余是本轮前面测试跑出来的派生键）" + (r.echoSame ? "逐字节相同" : "✗")
+      + "（每槽 " + r.echoHasSlots + " 个、无空壳 " + r.echoEmpty + "）；"
+      + "UI 编辑（chain=4 / 0 号槽主词条=攻击%）重新加载后仍在 " + r.editKept + "；"
+      + "方案 " + r.planRows + " 行 " + (r.planSame ? "逐字节相同" : "✗") + "（" + r.planName + "）+ TEAM 相同 " + r.teamSame + "、预设轴同文件 " + r.axesSame + "；"
+      + "效应 机制/偏移/参数 " + [r.mechSame, r.offSame, r.paramSame].map(b => b ? "✓" : "✗").join("")
+      + "（改间隔 4 重新加载后仍在 " + r.mechEditKept + "）；三个文件里 undefined 字样 " + (r.noUndef ? "0" : "有")
+      + "｜倍率表不在 DATA_FILES " + (r.multSafe ? "✓（serialize 返回 null → 保存永远不碰它，函数不会被冲成 null）" : "✗")
+      + "｜测试末还原：" + (r.restore ? ("✓（chain " + o.bak.chain + " / 主词条 " + o.bak.main + " / 间隔 " + o.bak.iv + " / PLANS / TEAM 逐位复原）") : "✗ 还原失败");
+    n388 += "｜DATA_EFFECTS 往返相同 " + r.effectsSame;
+  } catch (e) { n388 = String(e.message); }
+  add("C388", "源数据写回实测(保存→重载不丢)", c388, n388);
+
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
