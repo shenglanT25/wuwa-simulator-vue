@@ -430,6 +430,9 @@ window.DATA_STATES = {
       //     `Math.min(100, aimSync.value + 100)` 逐字同源；写成 100 会让「轴行前置手填 >100」被静默夹掉。
       sync: { label: "同步率", max: 1e6, init: 0, note: "上限 100 由 z02/z12 的 min(100, …) 自己夹；e01/e11 满 100 消耗 100；r31 清零" },
       reso: { label: "共鸣率", max: 1e6, init: 0, note: "原文未给获取侧；只有 r31 终结会清零，轴行前置可手填" },
+      // ★ v410 迁移批 3b：延1【不可见的守候】的 20 秒窗口（旧内联 `aimDeep` 里那份 until/start）
+      aimStart: { label: "延1窗口·开始", max: 1e6, init: 0, note: "延1 写入 t；`aim_mode_{forChr}` 的 start 读它" },
+      aimUntil: { label: "延1窗口·截止", max: 1e6, init: 0, note: "延1 写入 t + 20；升级与过期清理都按 `t <= / > aimUntil` 判" },
     },
     rules: [
       // ---------- 轨迹过期（旧代码在每次事件开头做，这里挂在自己的事件前） ----------
@@ -504,11 +507,58 @@ window.DATA_STATES = {
         on: "hit", phase: "pre", when: { skill: "r31" }, set: { sync: 0, reso: 0 },
         why: "技能 desc —— 共鸣解放·星辉破界而来（终结）同时清空【同步率】与【共鸣率】",
       },
+      // ==========================================================
+      //  ★ v410 迁移批 3b（26 号 §4.20 D69）：延1【不可见的守候】全队加深 ——
+      //    旧内联是引擎里 `aimDeep = new Map()`（`Map<角色,{until,up,start}>`）+ 两段代码，
+      //    它卡在两件事上：① 「除自己以外」= `team.except(self)`（v409 已落地）；
+      //    ② **每人一条独立 id 的 buff**（`aim_mode_` + 角色名）→ 本批的 `buff[].id` 模板。
+      //    原文（`_scripts\_appfeng-cache\1210.json` 延奏）：共鸣模态·震谐 →「使队伍中
+      //    **除爱弥斯以外**的角色造成的伤害提升10%，持续20秒，该角色附加【震谐·偏移】后提升至20%」；
+      //    共鸣模态·聚爆 → 同句式，判定改为【聚爆效应】。
+      //    ★ 「每成员状态」（谁已经升过级）不再需要 Map：**同 id 重写**（值 10%→20%/30%…、窗口不变），
+      //      状态就是 buff 表里那条实例自己的值（C363 用两条受益者互不干扰守着）。
+      // ==========================================================
+      {
+        on: "hit", phase: "pre", when: { skill: "延1" },
+        set: { aimStart: "t", aimUntil: "t + 20" },
+        buff: [{ id: "aim_mode_{forChr}", off: true, forChr: ["{team.all}"] }],
+        why: "延1 开窗（20 秒）+ 清掉上一轮每人那条（旧内联 `aimDeep.clear()` + 按前缀删 buffMap）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "延1" },
+        buff: [{ id: "aim_mode_{forChr}", zone: "deep", value: 0.10, start: "res.aimStart", end: "res.aimUntil",
+          forChr: ["{team.except(self)}"], scope: "team", who: "爱弥斯",
+          name: "爱弥斯·共鸣模态({mode})·全伤加深10%" }],
+        why: "「使队伍中除爱弥斯以外的角色造成的伤害提升10%，持续20秒」—— 每人一条独立 id（`aim_mode_<角色>`）",
+      },
+      {
+        on: "hit", phase: "pre", anyChr: true, when: { applied: ["震谐·偏移"] },
+        if: "mode === '震谐' && res.aimUntil > 0 && t <= res.aimUntil && hasBuff('aim_mode_' + evChr)",
+        buff: [{ id: "aim_mode_{forChr}", zone: "deep", value: 0.20, start: "res.aimStart", end: "res.aimUntil",
+          forChr: ["{evChr}"], scope: "team", who: "爱弥斯",
+          name: "爱弥斯·共鸣模态({mode})·全伤加深20%" }],
+        why: "震谐模态 ——「该角色附加【震谐·偏移】后提升至20%」；`when.applied` 只认 `applyOffset`"
+          + "（旧代码的收集口径 —— 琳奈那种 `offsetMode` 自动附加的不算，实测不升级）",
+      },
+      {
+        on: "hit", phase: "pre", anyChr: true, when: { applied: ["聚爆效应"] },
+        if: "mode === '聚爆' && res.aimUntil > 0 && t <= res.aimUntil && hasBuff('aim_mode_' + evChr)",
+        buff: [{ id: "aim_mode_{forChr}", zone: "deep", value: 0.20, start: "res.aimStart", end: "res.aimUntil",
+          forChr: ["{evChr}"], scope: "team", who: "爱弥斯",
+          name: "爱弥斯·共鸣模态({mode})·全伤加深20%" }],
+        why: "聚爆模态 ——「该角色附加【聚爆效应】后提升至20%」",
+      },
+      {
+        on: "hit", phase: "pre", anyChr: true, if: "res.aimUntil > 0 && t > res.aimUntil",
+        buff: [{ id: "aim_mode_{forChr}", off: true, forChr: ["{team.all}"] }],
+        why: "旧内联每事件都跑一遍过期清理（`if (t > _st.until) { aimDeep.delete; buffMap.delete }`）",
+      },
     ],
     note: "震谐轨迹（trail）只在本角色是【震谐】模态时存在；【聚爆】模态下旧代码 aimState 为 null，本声明也一律不触发（C38 覆盖）。" +
       "★ v402 迁移批 2-5：【同步率】/【共鸣率】（旧 aimSync/aimReso 两个引擎对象）也搬进本条目（res.sync / res.reso），" +
-      "五条规则**不带模态门**（旧对象只要她在队就存在）。到此 `DATA_STATES.爱弥斯` 覆盖了她全部的引擎内联分支，" +
-      "剩下在引擎里的只有「延1【不可见的守候】除自己外全队 +10%/20%」（aimDeep，属 D3 跨角色族，不是本角色专属状态）。",
+      "五条规则**不带模态门**（旧对象只要她在队就存在）。★ v410 迁移批 3b：**延1【不可见的守候】也搬净了** ——" +
+      "每人一条独立 id 的 buff（`buff[].id` 模板）+ 同 id 重写的 10%→20% 升级；引擎里 爱弥斯 的机制分支 **0 处**" +
+      "（`aimDeep` 那个 Map 与两段内联已物理删除）。",
   },
 
   // ============================================================
@@ -2031,7 +2081,7 @@ window.DATA_STATES = {
   // ============================================================
   "达妮娅": {
     appfengId: 1211,
-    status: "live（v407 迁移批 2b-1；旧内联 7 段已删，剩 4 段留在引擎并已登记）",
+    status: "live（v407 迁移批 2b-1 + v410 批 3b：延1 模态延奏已搬净；剩 4 段留在引擎并已登记）",
     res: {
       cores: { label: "黯核", max: "chain >= 3 ? 5 : 3", init: 0,
         note: "共鸣回路「上限3枚」；C3「上限提升至5枚、获取间隔缩短至6秒」" },
@@ -2053,6 +2103,11 @@ window.DATA_STATES = {
       huan: { label: "幻灭之形", flag: true, init: false },
       full: { label: "黯核满·本次消耗", flag: true, init: false,
         note: "= 旧 _hitOpts.daniaFullCore：只服务 DATA_MODS 的 C3 条目（+1200% 且视为共鸣解放）" },
+      // ★ v410 迁移批 3b：集谐模态延奏的 16 秒窗口（旧内联的 `dyNext` 里那条 until/start）
+      jxStart: { label: "延奏窗口·开始（集谐）", max: 1e6, init: 0,
+        note: "延1·集谐 写入 t；集谐延奏那条 `da_yy_jx_{forChr}` 的 start 读它" },
+      jxUntil: { label: "延奏窗口·截止（集谐）", max: 1e6, init: 0,
+        note: "延1·集谐 写入 t + 16；升级与过期清理都按 `t <= / > jxUntil` 判" },
     },
     rules: [
       // ---------- ① 黯核：熵变强化期间按间隔累积 ----------
@@ -2166,10 +2221,65 @@ window.DATA_STATES = {
         }],
         why: "旧内联 r21 段落的 `buffMap.set(\"dania_c6_elem\", …12s)`（C6 的熵变强化热熔 +60%）",
       },
+      // ==========================================================
+      //  ★ v410 迁移批 3b（26 号 §4.20 D69/D70）：延1【未竟的谎言】的模态延奏 ——
+      //    旧内联是引擎里 `if (dyMode) {…}` 那两段（阶段 2 写 buffMap / 事件里翻 up 标记），
+      //    它要两件事：① 「下一位登场角色」= 轴里下一行（`forNext` 早就可写）；
+      //    ② **按受益者各建一条独立 id 的 buff**（旧代码 `da_yy_jx_` + 角色名）→ 本批新增 `buff[].id` 模板。
+      //    原文（`_scripts\_appfeng-cache\1211.json` 延奏 + mingzuo）：
+      //      聚爆：「使队伍中的角色对目标造成的【聚爆效应】伤害加深60%，持续30秒」
+      //      集谐：「使下一位登场角色造成的伤害加深15%，持续16秒；该角色附加【集谐·偏移】后，加深提升至40%」
+      //    ★ 「升级」在声明侧怎么写：**同 id 重写**（值 15→40、窗口不变），不新增 Map 资源 ——
+      //      受「每成员状态」约束的那点状态（谁已经升过级）就存在 buff 表自己身上（C363 守着）。
+      // ==========================================================
+      {
+        on: "hit", phase: "pre", when: { skill: "延1" }, if: "mode === '聚爆'",
+        buff: [
+          // 旧内联的 `for (k of buffMap.keys()) if (k.startsWith("da_yy_jx_")) delete`（切模态/重放清场）
+          { id: "da_yy_jx_{forChr}", off: true, forChr: ["{team.all}"] },
+          // ★ `thisHit:true`：旧代码在**阶段 2**（nowActive 快照之前）写这条，所以延奏那一击的账本就带着它
+          //   （`daniaExtra` 里的 C6「每击」buff 还欠同一个原语，本批只补了声明侧这一半）
+          { id: "da_yy_pb", zone: "effectdeep", effect: "聚爆效应", value: 0.60, start: "t", end: "t + 30",
+            scope: "team", who: "达妮娅", name: "达妮娅延奏·聚爆效应伤害加深60%(30s)", thisHit: true },
+        ],
+        why: "延奏【未竟的谎言】·聚爆模态 ——「使队伍中的角色对目标造成的【聚爆效应】伤害加深60%，持续30秒」",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "延1" }, if: "mode === '集谐'",
+        set: { jxStart: "t", jxUntil: "t + 16" },
+        buff: [
+          { id: "da_yy_pb", off: true },
+          { id: "da_yy_jx_{forChr}", off: true, forChr: ["{team.all}"] },
+        ],
+        why: "延奏·集谐模态的两个前置：另一模态的那条 buff 要撤掉；本模态的窗口重开（旧内联 `dyNext.clear()`）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "延1" }, if: "mode === '集谐'",
+        buff: [{ id: "da_yy_jx_{forChr}", zone: "deep", value: 0.15, start: "res.jxStart", end: "res.jxUntil",
+          forNext: true, scope: "team", who: "达妮娅", name: "达妮娅延奏·下一位全伤加深15%(16s)" }],
+        why: "延奏·集谐模态 ——「使**下一位登场角色**造成的伤害加深15%，持续16秒」（`forNext` = 轴里下一行）",
+      },
+      {
+        on: "hit", phase: "pre", anyChr: true, when: { applied: ["集谐·偏移"] },
+        if: "mode === '集谐' && res.jxUntil > 0 && t <= res.jxUntil && hasBuff('da_yy_jx_' + evChr)",
+        buff: [{ id: "da_yy_jx_{forChr}", zone: "deep", value: 0.40, start: "res.jxStart", end: "res.jxUntil",
+          forChr: ["{evChr}"], scope: "team", who: "达妮娅", name: "达妮娅延奏·下一位全伤加深40%(16s)" }],
+        why: "同一句原文的后半 ——「该角色附加【集谐·偏移】后，伤害加深提升至40%」。"
+          + "★ `hasBuff('da_yy_jx_' + evChr)` = 「这次附加偏移的人是不是我发出去的那位」"
+          + "（旧内联是 `dyNext.get(ev.chr)`，身份只认轴里记着的那一个）；`when.applied` 只认 `applyOffset`"
+          + "（旧代码的收集口径，琳奈那种按模态自动附加的不算）",
+      },
+      {
+        on: "hit", phase: "pre", anyChr: true, if: "mode === '集谐' && res.jxUntil > 0 && t > res.jxUntil",
+        buff: [{ id: "da_yy_jx_{forChr}", off: true, forChr: ["{team.all}"] }],
+        why: "旧内联每事件都跑一遍过期清理（`if (_tD > _st.until) { dyNext.delete; buffMap.delete }`）",
+      },
     ],
-    note: "★ 本表只搬「资源机 + 2 条 MODS + r02 倍率 + 熵变 buff」。仍留在引擎的 5 段"
-      + "（延1 模态延奏 / C2 / C6 引爆 / 蚀域 / C6『每击』动态 buff 的 nowActive 推送）"
+    note: "★ 本表搬「资源机 + 2 条 MODS + r02 倍率 + 熵变 buff + 延1 模态延奏（⑮~⑲）」。仍留在引擎的 4 段"
+      + "（C2 / C6 引爆 / 蚀域 / C6『每击』动态 buff 的 nowActive 推送）"
       + "见 status 与 78 号 §5；它们连带的 4 个字段（jian / jianUntil / jianHarmUntil / pbBurstUsed）由引擎 daniaExtra 保管。"
+      + "★ v410 批 3b：延1 的两条模态分支照**旧内联**的分工搬 —— 聚爆 = 一条静态 id（`da_yy_pb`，`thisHit:true`）；"
+      + "集谐 = 下一位登场角色每人一条 `da_yy_jx_{forChr}`（15% → 附加【集谐·偏移】后同 id 重写成 40%）。"
       + "★ 待拍板（78 号 §7）：① 虚质粒子/黯核「按真实累积资源」读（现按手填入口，照旧内联）；"
       + "② 原文「消耗【虚质粒子】」未建模；③ 固有【伪物弥留】（进战斗补 2 枚黯核 / 20 点虚质粒子）未建模；"
       + "④ 固有【蚀刻繁彩】（熵变期间队伍热熔 +30% 或谐度破坏增幅 +10/+40）未建模。",

@@ -35,6 +35,11 @@ const ELEM_FILTER_ZONES = ["elem", "elemdeep", "res"];
 // ★ v409 迁移批 3a（26 号 §4.19 D64）：队伍向原语 `team.*` 的成员表（与引擎 `Mech` 的 `_mkTeamView` 逐字对应）。
 //   声明里写别的成员名 = 运行时 TypeError（整条模拟静默失效）→ 这里按硬错误拦。
 const TEAM_API = ["all", "count", "except", "countOf", "elem", "has"];
+// ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板里允许出现的变量（引擎 `Mech._fn` 的绑定表）
+//   写法：id 里可以嵌 `{forChr}`（当前受益者）等表达式；拼错（`{forChrr}`）= 运行时 ReferenceError
+//   = 整条模拟静默失效 → 必须在契约层拦住。
+const ID_TPL_VARS = ["forChr", "evChr", "self", "chain", "t", "mode", "resCol", "segs", "flag", "pre", "removed",
+  "duet", "min", "max", "floor", "ceil", "round", "abs", "harmBoost", "hasBuff", "true", "false", "null"];
 // buff 声明里可以写表达式的字符串字段（S5 的 res/team 扫描都要看它们）
 function _buffStrs(rule) {
   const out = [];
@@ -506,6 +511,38 @@ for (const chr of Object.keys(STATES)) {
       for (const m of s.matchAll(/res\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
         if (!resIds.includes(m[1])) hard("S5", `${tag} 表达式引用了未声明的资源 res.${m[1]}`);
         else used.add(m[1]);
+      }
+    }
+    // ★ v410 迁移批 3b（26 号 §4.20 D69）：**`buff[].id` 模板**的三条契约（与引擎 `Mech.buffIdIssues` 同一套判据）
+    //   ① 模板必须与「按受益者建实例」的归属（`forChr` / `forNext`）一起写 —— 否则 `{forChr}` 是空串；
+    //   ② 模板里的变量必须在白名单里（拼错 = 运行时 ReferenceError = 整条模拟静默失效）；
+    //   ③ 生成的 id **不能与静态 BUFFS 撞名**（本仓库口径：把模板的 `{…}` 当通配 `.+` 与静态 id 比 ——
+    //      宁可保守拦截，也不让「同名不同义」的条目混进账本）。
+    for (const bf of (rule.buff || [])) {
+      const idTpl = bf && bf.id;
+      if (typeof idTpl !== "string" || idTpl.indexOf("{") < 0) continue;
+      if (!bf.forChr && !bf.forNext) {
+        hard("S5", `${tag} buff.id="${idTpl}" 用了模板但没写 forChr / forNext（按受益者建实例）→ {forChr} 会是空串`);
+      }
+      const _stripped = idTpl.replace(/'[^']*'/g, "''").replace(/"[^"]*"/g, '""');
+      for (const bm of _stripped.matchAll(/\{([^}]+)\}/g)) {
+        const expr = bm[1]
+          .replace(/\bres\.[A-Za-z_][A-Za-z0-9_]*/g, " 0 ")
+          .replace(/\bteam\.[A-Za-z_][A-Za-z0-9_]*/g, " 0 ");
+        for (const im of expr.matchAll(/(?<![.\w])([A-Za-z_][A-Za-z0-9_]*)/g)) {
+          if (ID_TPL_VARS.indexOf(im[1]) < 0) {
+            hard("S5", `${tag} buff.id 模板里的变量 "${im[1]}" 不存在（可用：${ID_TPL_VARS.slice(0, 10).join(" / ")} …）`);
+          }
+        }
+      }
+      const _parts = idTpl.split(/(\{[^}]*\})/);
+      const _rx = new RegExp("^" + _parts.map(function (p) {
+        return p.charAt(0) === "{" ? ".+" : p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }).join("") + "$");
+      for (const b of BUFFS) {
+        if (b && typeof b.id === "string" && _rx.test(b.id)) {
+          hard("S5", `${tag} buff.id="${idTpl}" 模板生成的名字与静态条目 "${b.id}" 撞名（换一个前缀，别和静态 BUFFS 同名）`);
+        }
       }
     }
   }

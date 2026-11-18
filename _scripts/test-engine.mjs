@@ -11995,7 +11995,9 @@ export async function runAll() {
         res: Object.keys(S.res), rules: bak.length });
     })()`));
     const eq = (a, b) => Math.abs(a - b) < 1e-9;
-    c352 = o.rules === 19 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v410 迁移批 3b：延1 的三条新资源（jxStart / jxUntil）与 5 条延1 规则进表 → 19 → 24 条
+    c352 = o.rules === 24 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+      && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && eq(o.k3.cores, 2) && eq(o.k0.cores, 1)
       // 上限：3 链 30 秒窗 / 6 秒 → 5 枚（顶满）；0 链 30 秒窗 / 12 秒 → 只有 2 枚（**窗内**到不了上限 3）
       && eq(o.cap3.cores, 5) && eq(o.cap0.cores, 2)
@@ -12074,8 +12076,9 @@ export async function runAll() {
   // C354 迁移批 2b-1（v407）：引擎里达妮娅的宿量 —— 删了 7 段、留了 5 段（**边界必须被断言住**）
   //   删掉：3 段命中内乘区（`_daniaVpor` / `daniaFullCore` / `multBoost += 1.5*Math.min(3,_dc)`）
   //        + `daniaRes` 状态对象 + 熵变/黯核/共形/虚质 的大块 + r21 熵变 buff + r02 消耗 + 输出视图
-  //   留下（各有明确的阻塞原语，见 78 号 §5）：延1 模态延奏（dyNext）/ C2 / C6 引爆 / 蚀域 expandAuto
+  //   留下（各有明确的阻塞原语，见 78 号 §5）：C2 / C6 引爆 / 蚀域 expandAuto
   //        / C6「每击」buff 的 nowActive 推送 / C3 的协奏能量 +30（跨系统写）
+  //   ★ v410 迁移批 3b：**延1 模态延奏已搬净**（`buff[].id` 模板 + `hasBuff` + `buff[].thisHit`）→ 只剩 4 段
   //   断言：① `daniaRes` 0 命中、`_hitOpts.dania*` 0 命中、`const _daniaVpor` 0 命中
   //         ② `daniaExtra` 存在（剩下 5 段共用的小状态）
   //         ③ 27 号口径：引擎里 `=== "达妮娅"` 的机制分支数 = **3**（C2 / C6 引爆 / C6 每击 + 能量块合并计 3）
@@ -12089,14 +12092,16 @@ export async function runAll() {
     const hasExtra = /const daniaExtra =/.test(html);
     const branches = cnt(/chrCN\(ev\.chr\)\s*===\s*"达妮娅"/g);
     const findKey = cnt(/chrCN\(c\)\s*===\s*"达妮娅"/g);
-    c354 = noRes && noOpts && hasExtra && branches === 5 && findKey === 2;
+    // ★ v410 迁移批 3b：旧内联里的延1（`dyMode` 那一段，含 `chrCN(ev.chr) === "达妮娅" && skill === "延1"`）已物理删除
+    //   → 机制分支 **5 → 4 处**；`dyKey` 那两处角色查找族不变（C6 集谐 +1 层 / 延1 模态判据都还用它）
+    c354 = noRes && noOpts && hasExtra && branches === 4 && findKey === 2;
     n354 = "旧状态对象 daniaRes：" + (noRes ? "0 命中 ✓" : "仍在 ✗")
       + "｜`_hitOpts.dania*` / `_daniaVpor`：" + (noOpts ? "0 命中 ✓" : "仍在 ✗")
       + "｜daniaExtra（剩下 5 段共用）：" + (hasExtra ? "在 ✓" : "缺 ✗")
       + "｜`=== \"达妮娅\"` 分支 " + branches + " 处 / 角色查找族 " + findKey + " 处"
-      + "（留：C2 / C6 引爆 / C6 每击 buff / C3 协奏能量；查：dyKey×2）";
+      + "（留：C2 / C6 引爆 / C6 每击 buff / C3 协奏能量；查：dyKey×2；延1 已在 v410 搬净）";
   } catch (e) { n354 = String(e.message); }
-  add("C354", "达妮娅内联宿量(7删5留边界)", c354, n354);
+  add("C354", "达妮娅内联宿量(8删4留边界)", c354, n354);
 
   // C355 迁移批 2b-1（v407）：熵变强化的两条 buff（r21 攻击 +30/90% 12 秒 / C6 每击 +60%+60%）
   //   原文：帷幕终景·布景之形「施放时获得熵变强化·幻灭之形…持续12秒」＝ 攻击提升 30%；
@@ -12522,6 +12527,191 @@ export async function runAll() {
       + "｜反向自证（except('丽贝卡')）→ 「" + B.tp_exceptN + "」（参数化，不是写死）｜临时规则已还原 " + o.restored;
   } catch (e) { n361 = String(e.message); }
   add("C361", "team.*通用原语契约", c361, n361);
+
+  // C362 迁移批 3b（v410）：通用能力 **`buff[].id` 模板** —— 同一个规则给多个受益者各建一条独立 id 的实例
+  //   用户故事（爱弥斯 延1【不可见的守候】，1210.json 延奏）：「使队伍中除爱弥斯以外的角色造成的伤害提升10%，
+  //   持续20秒」→ 两名队友必须**各吃自己那一条**（窗口 / 归属 / 后续升级互不干扰）。
+  //   断言：
+  //     ① 一次延1 → buff 账本里出现 `aim_mode_琳奈` 与 `aim_mode_达妮娅` 两条（id 各自独立、值 0.10）
+  //     ② 两条的 forChr 各是自己、窗口都是 [1, 21]
+  //     ③ 每位受益者的命中只带**自己那条**（琳奈的 buffIds 里没有 `aim_mode_达妮娅`，反之亦然）
+  //     ④ **反向自证**：把 id 模板换成固定 id（`aim_mode_x`）→ 只剩 1 条实例（互相覆盖），
+  //        先写的那位**吃不到**自己的加深 —— 这就是「没有 id 模板就写不出这个机制」的直接证据
+  let c362 = false, n362 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','琳奈','达妮娅'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      cfg.mode = '震谐'; cfg.chain = 0;
+      var S = window.DATA_STATES['爱弥斯'];
+      var idx = -1;
+      S.rules.forEach(function(r,i){
+        var b = (r.buff||[])[0];
+        if (b && b.off !== true && String(b.id).indexOf('{forChr}') >= 0 && b.value === 0.1) idx = i;
+      });
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(){
+        var r = runSimulation([mk(1,'爱弥斯','延1'), mk(2,'琳奈','a01'), mk(3,'达妮娅','a01')], null);
+        var bs = (r.buffs||[]).filter(function(b){ return String(b.id).indexOf('aim_mode_') === 0; })
+          .map(function(b){ return { id:b.id, v:b.value, forChr:(b.forChr||[]).join('/'), start:b.start, end:b.end }; })
+          .sort(function(a,b){ return a.id < b.id ? -1 : 1; });
+        function hb(chr){
+          var h = (r.hits||[]).filter(function(x){ return x.chr === chr; })[0] || { buffIds: [] };
+          return (h.buffIds||[]).filter(function(x){ return x.indexOf('aim_mode_') === 0; });
+        }
+        return { bs: bs, lin: hb('琳奈'), da: hb('达妮娅'), linDmg: ((r.hits||[]).filter(function(x){ return x.chr === '琳奈'; })[0]||{}).dmg || 0 };
+      }
+      var base = go();
+      // ④ 反向自证：固定 id（= 没有 id 模板时的写法）
+      var bakId = idx >= 0 ? S.rules[idx].buff[0].id : null;
+      if (idx >= 0) S.rules[idx].buff[0].id = 'aim_mode_x';
+      var flat = go();
+      if (idx >= 0) S.rules[idx].buff[0].id = bakId;
+      var back = go();
+      cfg.mode = om; if (oc === undefined) delete cfg.chain; else cfg.chain = oc;
+      return JSON.stringify({ idx: idx, base: base, flat: flat, back: back });
+    })()`));
+    const B = o.base, F = o.flat;
+    const ids = (B.bs || []).map(b => b.id);
+    c362 = o.idx >= 0
+      && ids.length === 2 && ids.indexOf('aim_mode_琳奈') >= 0 && ids.indexOf('aim_mode_达妮娅') >= 0
+      && B.bs.every(b => Math.abs(b.v - 0.10) < 1e-9 && b.start === 1 && b.end === 21)
+      && B.bs.filter(b => b.id === 'aim_mode_琳奈')[0].forChr === '琳奈'
+      && B.bs.filter(b => b.id === 'aim_mode_达妮娅')[0].forChr === '达妮娅'
+      && B.lin.join('/') === 'aim_mode_琳奈' && B.da.join('/') === 'aim_mode_达妮娅'   // ③ 各带自己那条
+      // ④ 固定 id：只剩一条实例、两名队友**共用**它（没有 per-member 身份 → 窗口/值/升级都绑在一起）
+      && F.bs.length === 1 && F.bs[0].id === 'aim_mode_x' && F.bs[0].forChr === '琳奈/达妮娅'
+      && F.lin.join('/') === 'aim_mode_x' && F.da.join('/') === 'aim_mode_x'
+      && o.back.bs.length === 2;                                                       // 还原
+    n362 = "两名受益者 → " + (B.bs || []).map(b => b.id + "（" + b.v + "，" + b.start + "-" + b.end + "，归属 " + b.forChr + "）").join(" + ")
+      + "｜琳奈命中只带 " + (B.lin.join('/') || '无') + "、达妮娅只带 " + (B.da.join('/') || '无')
+      + "｜反向自证（id 写成固定 aim_mode_x）→ 实例 " + F.bs.length + " 条、两人**共用**（归属 " + (F.bs[0] && F.bs[0].forChr) + "）"
+      + "｜还原后 " + o.back.bs.length + " 条";
+  } catch (e) { n362 = String(e.message); }
+  add("C362", "buff[].id模板·多受益者独立id", c362, n362);
+
+  // C363 迁移批 3b（v410）：模板实例的**刷新 / 升级**语义 —— 「每成员状态」写在 buff 实例自己身上
+  //   用户故事（达妮娅 延1·集谐，1211.json）：「使**下一位登场角色**造成的伤害加深15%，持续16秒；
+  //   该角色附加【集谐·偏移】后，伤害加深提升至40%」。
+  //   旧实现是引擎里 `dyNext = Map<角色,{until,up,start}>`；新实现 = 同 id **重写**（值 15→40、窗口不动）。
+  //   断言：
+  //     ① 升级前 `da_yy_jx_陆·赫斯` = 0.15、窗口 [1, 17]
+  //     ② 那位附加【集谐·偏移】的那一击仍是 15%（旧口径：升级从**下一击**起），下一击变 40%
+  //     ③ 升级后 **同一条 id** 变成 0.40 且窗口两端不变（[1, 17]）—— 这就是「同 id 重写」
+  //     ④ 重新延1 换受体（→ 赞妮）→ 陆·赫斯那条**撤掉**、赞妮那条 0.15
+  //     ⑤ **反向自证**：摘掉 `hasBuff('da_yy_jx_' + evChr)` 身份判定 → 「不是记着的那位」也被升到 40%（旧实现的 bug 形态）
+  let c363 = false, n363 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅','陆·赫斯','赞妮'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      cfg.mode = '集谐'; cfg.chain = 0;
+      var S = window.DATA_STATES['达妮娅'];
+      var idxUp = -1;
+      S.rules.forEach(function(r,i){
+        var b = (r.buff||[])[0];
+        if (b && r.anyChr && r.when && r.when.applied && b.value === 0.4) idxUp = i;
+      });
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function nmOf(r, t, chr){
+        var h = (r.hits||[]).filter(function(x){ return x.t === t && x.chr === chr; })[0] || { buffs: [] };
+        return (h.buffs||[]).filter(function(x){ return x.indexOf('达妮娅延奏') >= 0; }).join('|');
+      }
+      function probe(){
+        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'陆·赫斯','空02'), mk(3,'陆·赫斯','a11')], null);
+        var b = (r.buffs||[]).filter(function(x){ return String(x.id).indexOf('da_yy_jx_') === 0; })[0] || null;
+        return { b: b ? { id:b.id, v:b.value, start:b.start, end:b.end } : null,
+          up: nmOf(r, 2, '陆·赫斯'), after: nmOf(r, 3, '陆·赫斯') };
+      }
+      var base = probe();
+      // ④ 换受体
+      var recast = (function(){
+        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'达妮娅','延1'), mk(3,'赞妮','z13'), mk(4,'陆·赫斯','a11')], null);
+        var ids = (r.buffs||[]).map(function(x){ return x.id + '=' + x.value; }).filter(function(x){ return x.indexOf('da_yy_jx_') === 0; });
+        var h = (r.hits||[]).filter(function(x){ return x.chr === '陆·赫斯'; })[0] || { buffIds: [] };
+        return { ids: ids, lu: (h.buffIds||[]).filter(function(x){ return x.indexOf('da_yy_jx_') === 0; }) };
+      })();
+      // ⑤ 反向自证
+      var bakIf = idxUp >= 0 ? S.rules[idxUp].if : null;
+      if (idxUp >= 0) S.rules[idxUp].if = "mode === '集谐' && res.jxUntil > 0 && t <= res.jxUntil";
+      var rev = (function(){
+        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'赞妮','z13'), mk(3,'陆·赫斯','空02'), mk(4,'陆·赫斯','a11')], null);
+        var lu = (r.buffs||[]).filter(function(x){ return x.id === 'da_yy_jx_陆·赫斯'; })[0] || null;
+        var zan = (r.buffs||[]).filter(function(x){ return x.id === 'da_yy_jx_赞妮'; })[0] || null;
+        return { lu: lu ? lu.value : null, zan: zan ? zan.value : null };
+      })();
+      if (idxUp >= 0) S.rules[idxUp].if = bakIf;
+      var back = probe();
+      cfg.mode = om; if (oc === undefined) delete cfg.chain; else cfg.chain = oc;
+      return JSON.stringify({ idxUp: idxUp, base: base, recast: recast, rev: rev, back: back });
+    })()`));
+    const B = o.base;
+    c363 = o.idxUp >= 0
+      && !!B.b && B.b.id === 'da_yy_jx_陆·赫斯' && Math.abs(B.b.v - 0.40) < 1e-9
+      && B.b.start === 1 && B.b.end === 17
+      && B.up.indexOf('15%') >= 0 && B.after.indexOf('40%') >= 0          // ② 升级从下一击起
+      && o.recast.ids.length === 1 && o.recast.ids[0] === 'da_yy_jx_赞妮=0.15' && o.recast.lu.length === 0
+      && o.rev.lu !== null && Math.abs(o.rev.lu - 0.40) < 1e-9 && Math.abs(o.rev.zan - 0.15) < 1e-9
+      && !!o.back.b && Math.abs(o.back.b.v - 0.40) < 1e-9;
+    n363 = "升级前/后同一条 id：" + (B.b && B.b.id) + " = " + (B.b && B.b.v) + "（窗口 " + (B.b && B.b.start) + "-" + (B.b && B.b.end) + "）"
+      + "｜附加【集谐·偏移】那一击「" + B.up + "」→ 下一击「" + B.after + "」"
+      + "｜换受体后账本只剩 " + (o.recast.ids.join('、') || '无') + "、陆·赫斯吃到 " + o.recast.lu.length + " 条"
+      + "｜反向自证（摘掉 hasBuff 身份判定）：不是记着的那位 → da_yy_jx_陆·赫斯 = " + o.rev.lu + "（应 null/0.15）"
+      + "、赞妮那条 " + o.rev.zan + "｜还原后 " + (o.back.b && o.back.b.v);
+  } catch (e) { n363 = String(e.message); }
+  add("C363", "buff[].id模板·同id刷新与升级", c363, n363);
+
+  // C364 迁移批 3b（v410）：`buff[].id` 模板的**契约层**（撞名 / 变量拼错 = 硬错误）
+  //   ① 真声明干净：`Mech.buffIdIssues(DATA_STATES.达妮娅 / 爱弥斯)` = 0 条
+  //   ② 变量拼错（`{forChrr}`）→ 报「求值失败」
+  //   ③ 撞名：模板求值结果落在静态 BUFFS 上（`zan_dmg{forChr ? '' : ''}` 恒等于 `zan_dmg`）→ 报「撞名」
+  //   ④ 模板没配归属（没有 forChr / forNext）→ 报「需要 forChr / forNext」
+  //   ⑤ 运行时现场：临时给达妮娅加一条会撞名的规则 → `Mech.buffIdCollide()` 抓到；还原后清空
+  //   ★ schema-check 的 S5 段用同一套判据（本批实测：改坏声明 → 退出码 1；改回 → H=0，见 82 号 §5）
+  let c364 = false, n364 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅'); ensureChar('陆·赫斯');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain; cfg.chain = 0; cfg.mode = '聚爆';
+      var out = { real: [], realAim: [] };
+      out.real = Mech.buffIdIssues(window.DATA_STATES['达妮娅'], '达妮娅');
+      out.realAim = Mech.buffIdIssues(window.DATA_STATES['爱弥斯'], '爱弥斯');
+      // ② 变量拼错
+      out.misspell = Mech.buffIdIssues({ rules: [{ buff: [{ id: '{forChrr}_mark', zone: 'utility', value: 1, forChr: ['{evChr}'] }] }] }, '测试');
+      // ③ 撞名（zan_dmg 是静态 BUFFS 的 id）
+      out.collide = Mech.buffIdIssues({ rules: [{ buff: [{ id: "{forChr === 'PROBE' ? 'zan_dmg' : 'zz_' + forChr}", zone: 'utility', value: 1, forChr: ['{evChr}'] }] }] }, '测试');
+      // ④ 没写归属
+      out.noRecip = Mech.buffIdIssues({ rules: [{ buff: [{ id: 'x_{forChr}', zone: 'utility', value: 1 }] }] }, '测试');
+      // ⑤ 运行时撞名现场
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules.slice();
+      Mech.resetBuffIdCollide();
+      S.rules = bak.concat([{ on: 'hit', phase: 'pre', when: { skill: 'a11' },
+        buff: [{ id: "{forChr === 'PROBE' ? 'x' : 'da_echo_atk'}", zone: 'utility', value: 1, forChr: ['{team.all}'] }] }]);
+      var r = runSimulation([{t:1, chr:'达妮娅', skill:'a11', mult:null, times:1, res:0, note:''}], null);
+      out.collideRun = Mech.buffIdCollide().map(function(x){ return x.id; });
+      S.rules = bak;
+      Mech.resetBuffIdCollide();
+      var r2 = runSimulation([{t:1, chr:'达妮娅', skill:'a11', mult:null, times:1, res:0, note:''}], null);
+      out.collideAfter = Mech.buffIdCollide().length;
+      out.restored = S.rules.length === bak.length;
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    c364 = Array.isArray(o.real) && o.real.length === 0 && Array.isArray(o.realAim) && o.realAim.length === 0
+      && o.misspell.length === 1 && /求值失败/.test(o.misspell[0])
+      && o.collide.length === 1 && /撞名/.test(o.collide[0]) && /zan_dmg/.test(o.collide[0])
+      && o.noRecip.length === 1 && /需要 forChr \/ forNext/.test(o.noRecip[0])
+      && o.collideRun.join('/') === 'da_echo_atk' && o.collideAfter === 0 && o.restored === true;
+    n364 = "真声明（达妮娅 / 爱弥斯）→ " + (o.real.length + o.realAim.length) + " 条契约问题（应 0）"
+      + "｜变量拼错 `{forChrr}` → " + (o.misspell[0] || '无 ✗')
+      + "｜撞名 `zan_dmg{…}` → " + (o.collide[0] || '无 ✗')
+      + "｜没写归属 → " + (o.noRecip[0] || '无 ✗')
+      + "｜运行时现场：" + (o.collideRun.join('/') || '无') + "（还原后 " + o.collideAfter + " 条，规则已还原 " + o.restored + "）";
+  } catch (e) { n364 = String(e.message); }
+  add("C364", "buff[].id模板契约(撞名/拼错硬错误)", c364, n364);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

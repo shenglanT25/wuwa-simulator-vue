@@ -3469,6 +3469,14 @@
     // ============================================================
     window.Mech = (function () {
       const _fns = new Map();
+      // ★ v410 迁移批 3b（26 号 §4.20 D69）：`hasBuff` 的缺省实现 —— 没有生效 buff 表时恒为 false
+      function _noBuff() { return false; }
+      // 把 hooks.buffMap 包成表达式里的 `hasBuff(id)`（「这条 id 现在生效吗」）
+      function _buffHas(hooks) {
+        const bm = hooks && hooks.buffMap;
+        if (!bm) return _noBuff;
+        return function (id) { return bm.has(String(id)); };
+      }
       function _fn(expr) {
         let f = _fns.get(expr);
         if (!f) {
@@ -3500,7 +3508,12 @@
             //   `self`  = **声明者自己**（= 该 DATA_STATES 的轴行键，`chrCN` 归一前的原值）
             //   第一个用户：心 延奏【身作千灯】「队伍中除心以外的角色导电伤害加深20%」
             //   → `forChr:["{team.except(self)}"]`（此前声明侧只能写死名单或给全队，后者会多给心自己一份）。
-            + "team=env.team,self=env.self;"
+            + "team=env.team,self=env.self,"
+            // ★ v410 迁移批 3b（26 号 §4.20 D69）：**`buff[].id` 模板**的两个配套变量 ——
+            //   `forChr`  = 当前正在为哪个受益者建这条实例（`buff[].id` / `name` / `value` / `start` / `end` 里可写 `{forChr}`）
+            //   `hasBuff` = `hasBuff(id)` → 这条 id 现在在生效 buff 表里吗（「这条 buff 的受益者是谁」的通用判据，
+            //               达妮娅集谐延奏用它把「升级 40%」只发给**记着的那位**下一位登场角色）
+            + "forChr=env.forChr||'',hasBuff=env.hasBuff||_noBuff;"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3577,7 +3590,11 @@
           //   effName / effStacks = 本次「附加即结算」的效应名与结算层数（on:"effectAdd" 规则里读）
           //   harmBoost = 本角色的【谐度破坏增幅】（v402 迁移批 2-5；缺省 0，由调用方从 ECHO_CONFIG 取，兜底 10）
           //   team/self = 队伍构成视图 + 声明者自己（v409；`self` 缺省空串 = 没有声明者上下文）
-          spend: null, effName: "", effStacks: 0, harmBoost: 0, team: _TEAM_VIEW, self: (st && st.key) || "" };
+          spend: null, effName: "", effStacks: 0, harmBoost: 0, team: _TEAM_VIEW, self: (st && st.key) || "",
+          // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板 / `hasBuff` 的缺省值
+          //   forChr  = 当前收益者（缺省空串 = 不在「按受益者建实例」的过程中）
+          //   hasBuff = 读生效 buff 表的谓词（缺省恒 false；pre/post/preAny 会从 hooks 里接真实现）
+          forChr: "", hasBuff: _noBuff };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3609,70 +3626,160 @@
         const ALL = window.DATA_BUFFS || [];
         for (const bf of rule.buff) {
           if (bf.if && !_num(bf.if, env)) continue;
+          // ★ v410 迁移批 3b（26 号 §4.20 D69）：先解析「归属名单」，再决定建几条实例 ——
+          //   `forNext` 有下一位 → 1 名；`forChr`（含 `{…}` 整串求值 + 数组展开）→ N 名；
+          //   两者都没写 → null（老语义：不给 forChr，老声明一字不改）。
+          const _recips = _recipsOf(bf, env, hooks);
           // ★ v400 迁移批 2-3：`{ id:"xxx", off:true }` = **撤销**一条 buff（= 旧内联的 `buffMap.delete(id)`）。
           //   为什么需要：有条机制在「条件不成立」时必须把这行 buff 撤掉，否则原始 buff 快照
           //   （`runSimulation().buffs` → 覆盖率面板 / ⚙ 三态面板）会留一条**已过期**的条目，
           //   数字虽然不受影响（nowActive 按 start/end 过滤），但账本与界面对不上。
           //   通用原语、不认角色名；不带 `off` 的声明行为一字不改。
-          if (bf.off) { hooks.buffMap.delete(bf.id); continue; }
+          //   ★ v410：`off` 现在也吃 id 模板 —— `{ id:"aim_mode_{forChr}", off:true, forChr:["{team.all}"] }`
+          //     就是旧内联那句 `for (const k of buffMap.keys()) if (k.indexOf("aim_mode_") === 0) buffMap.delete(k)`。
+          const _tplId = (typeof bf.id === "string") && bf.id.indexOf("{") >= 0;
+          if (_recips && !_recips.length) continue;   // `forNext` 却没有下一位 → 整条不给（与静态 forNext 一致）
+          if (bf.off) {
+            if (_tplId && _recips) { for (const r of _recips) hooks.buffMap.delete(_idOf(bf, env, r)); }
+            else hooks.buffMap.delete(bf.id);
+            continue;
+          }
           if (bf.from) {
             const src = ALL.filter(function (x) { return x.id === bf.from; })[0];
             if (!src) continue;
             hooks.buffMap.set(src.id, Object.assign({}, src, { start: t, end: t + (src.dur || 30) }));
             continue;
           }
-          const o = {
-            id: bf.id,
-            name: bf.name ? _tpl(bf.name, env) : bf.id,
-            zone: bf.zone,
-            value: Number(_num(bf.value, env)),
-            // ★ v400 迁移批 2-3：窗口两端允许写**表达式**（默认仍是 t / t+dur，老声明一字不改）——
-            //   用途：声明的 buff 窗口要跟「资源里记着的窗口」同步（安可 C1 的 6 秒窗、
-            //   尤诺【苍白死光的祝颂】每 0.5 秒续命的 10 秒窗）。写法：`start:"res.start", end:"res.until"`。
-            start: (bf.start == null) ? t : Number(_num(bf.start, env)),
-            end: (bf.end != null) ? Number(_num(bf.end, env))
-              : ((bf.start == null ? t : Number(_num(bf.start, env))) + (bf.dur == null ? 999 : Number(_num(bf.dur, env)))),
-            who: bf.who || st.cn,
-          };
-          if (bf.elemType) o.elemType = bf.elemType;
-          if (bf.type) o.type = bf.type;        // v374：zone:"skill"/"skilldeep" 的技能类型过滤（如 "声骸技能"）
-          // ★ v403：`effect` 透传（可写 `{effName}` 模板）—— zone:"effCap" / "effectdeep" / "effect" / "final"
-          //   都要按效应名过滤（例：千咲延1 的「使目标【异常效应】层数上限增加3层」= effect:"*"；
-          //   穗穗「山河水境」按本次附加的效应名逐条写 = effect:"{effName}"；雪锈的霜冻加深 = effect:"霜冻效应"）
-          if (bf.effect) o.effect = String(_tpl(bf.effect, env));
-          if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
-          if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
-          if (bf.scope) o.scope = bf.scope;
-          if (bf.team) o.team = true;
-          if (bf.forNext) {
-            if (!hooks.next) continue;          // 没有下一位登场角色 → 不给（与静态 forNext 一致）
-            o.forChr = [hooks.next];
-          } else if (bf.forChr) {
-            // ★ v405 迁移批 2a-2：`forChr` 的**元素可以写 `{表达式}` 模板**（与 `name`/`effect` 同一套 `_tpl`）——
-            //   唯一用途是「把这条 buff 发给**事件触发者**」：`forChr:["{evChr}"]`。
-            //   为什么必须走模板而不是照抄静态 BUFFS 的归属判据：静态条目按「技能所有者」归属
-            //   （`b.chr` 对 `ev.chr`），而这条要按**谁触发了事件**归属（67 号 §6-E8）。
-            //   兼容：不含 `{` 的字符串 / 数组一字不改（既有 33 个声明的 `forChr:["丹瑾"]` 行为不变）。
-            // ★ v409 迁移批 3a：**整串就是一个表达式时取原值**，并且**数组会被展开**成多名成员 ——
-            //   这是「队伍向」原语的落地口：`forChr:["{team.except(self)}"]`
-            //   （= 队伍中除声明者以外的所有在场角色）。旧的 `{evChr}` 是字符串结果，行为一字不改。
-            const _fc = Array.isArray(bf.forChr) ? bf.forChr : [bf.forChr];
-            const _out = [];
-            for (const c of _fc) {
-              if (typeof c !== "string" || c.indexOf("{") < 0) { _out.push(c); continue; }
-              const _whole = c.trim().match(/^\{([^}]+)\}$/);
-              if (_whole) {
-                const v = _fn(_whole[1])(env);
-                if (Array.isArray(v)) { for (const x of v) _out.push(x); }
-                else _out.push(String(v));
-              } else {
-                _out.push(String(_tpl(c, env)));
-              }
+          if (_tplId && _recips && _recips.length) {
+            // ★ v410（D69）：**按受益者各建一条独立 id 的实例** —— 同一个规则给多个受益者发效果时，
+            //   每人一条 buff（各带自己的窗口与值），互不覆盖。模板里的 `{forChr}` = 当前受益者。
+            for (const r of _recips) {
+              const envR = Object.assign({}, env, { forChr: String(r) });
+              const o = _mkBuff(bf, envR, t, st, [r], _tpl(bf.id, envR));
+              if (_staticIds().has(o.id)) _noteIdCollide(st, o.id);
+              hooks.buffMap.set(o.id, o);
+              if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(o.id);
             }
-            o.forChr = _out;
+          } else {
+            const o = _mkBuff(bf, env, t, st, _recips, null);
+            hooks.buffMap.set(o.id, o);
+            if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(o.id);
           }
-          hooks.buffMap.set(o.id, o);
         }
+      }
+      // ★ v410（D69）：`forChr` / `forNext` → 归属名单；null = 这条 buff 没写归属（老语义）
+      function _recipsOf(bf, env, hooks) {
+        if (bf.forNext) return hooks.next ? [hooks.next] : [];
+        if (!bf.forChr) return null;
+        // ★ v405 迁移批 2a-2：`forChr` 的**元素可以写 `{表达式}` 模板**（与 `name`/`effect` 同一套 `_tpl`）——
+        //   唯一用途是「把这条 buff 发给**事件触发者**」：`forChr:["{evChr}"]`。
+        //   为什么必须走模板而不是照抄静态 BUFFS 的归属判据：静态条目按「技能所有者」归属
+        //   （`b.chr` 对 `ev.chr`），而这条要按**谁触发了事件**归属（67 号 §6-E8）。
+        //   兼容：不含 `{` 的字符串 / 数组一字不改（既有 33 个声明的 `forChr:["丹瑾"]` 行为不变）。
+        // ★ v409 迁移批 3a：**整串就是一个表达式时取原值**，并且**数组会被展开**成多名成员 ——
+        //   这是「队伍向」原语的落地口：`forChr:["{team.except(self)}"]`
+        //   （= 队伍中除声明者以外的所有在场角色）。旧的 `{evChr}` 是字符串结果，行为一字不改。
+        const _fc = Array.isArray(bf.forChr) ? bf.forChr : [bf.forChr];
+        const _out = [];
+        for (const c of _fc) {
+          if (typeof c !== "string" || c.indexOf("{") < 0) { _out.push(c); continue; }
+          const _whole = c.trim().match(/^\{([^}]+)\}$/);
+          if (_whole) {
+            const v = _fn(_whole[1])(env);
+            if (Array.isArray(v)) { for (const x of v) _out.push(x); }
+            else _out.push(String(v));
+          } else {
+            _out.push(String(_tpl(c, env)));
+          }
+        }
+        return _out;
+      }
+      // ★ v410（D69）：模板 id 求值（`{…}` 段走 `_num`：数字自动去掉多余小数、字符串原样）
+      function _idOf(bf, env, recip) {
+        const envX = Object.assign({}, env, { forChr: String(recip) });
+        return String(_tpl(bf.id, envX));
+      }
+      // ★ v410（D69）：一条 buff 实例（所有字符串字段都在 envX 里求值；`recips` = 归属名单）
+      function _mkBuff(bf, envX, t, st, recips, idOverride) {
+        const _id = (idOverride != null) ? String(idOverride) : bf.id;
+        const o = {
+          id: _id,
+          name: bf.name ? _tpl(bf.name, envX) : _id,
+          zone: bf.zone,
+          value: Number(_num(bf.value, envX)),
+          // ★ v400 迁移批 2-3：窗口两端允许写**表达式**（默认仍是 t / t+dur，老声明一字不改）——
+          //   用途：声明的 buff 窗口要跟「资源里记着的窗口」同步（安可 C1 的 6 秒窗、
+          //   尤诺【苍白死光的祝颂】每 0.5 秒续命的 10 秒窗）。写法：`start:"res.start", end:"res.until"`。
+          start: (bf.start == null) ? t : Number(_num(bf.start, envX)),
+          end: (bf.end != null) ? Number(_num(bf.end, envX))
+            : ((bf.start == null ? t : Number(_num(bf.start, envX))) + (bf.dur == null ? 999 : Number(_num(bf.dur, envX)))),
+          who: bf.who || st.cn,
+        };
+        if (bf.elemType) o.elemType = bf.elemType;
+        if (bf.type) o.type = bf.type;        // v374：zone:"skill"/"skilldeep" 的技能类型过滤（如 "声骸技能"）
+        // ★ v403：`effect` 透传（可写 `{effName}` 模板）—— zone:"effCap" / "effectdeep" / "effect" / "final"
+        //   都要按效应名过滤（例：千咲延1 的「使目标【异常效应】层数上限增加3层」= effect:"*"；
+        //   穗穗「山河水境」按本次附加的效应名逐条写 = effect:"{effName}"；雪锈的霜冻加深 = effect:"霜冻效应"）
+        if (bf.effect) o.effect = String(_tpl(bf.effect, envX));
+        if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
+        if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
+        if (bf.scope) o.scope = bf.scope;
+        if (bf.team) o.team = true;
+        if (recips) o.forChr = recips.slice();
+        return o;
+      }
+      // ★ v410（D69）：静态 BUFFS 的 id 集合（撞名检测用；一次缓存）
+      let _STATIC_IDS = null;
+      function _staticIds() {
+        if (!_STATIC_IDS) {
+          _STATIC_IDS = new Set();
+          for (const b of (window.DATA_BUFFS || [])) if (b && b.id) _STATIC_IDS.add(String(b.id));
+        }
+        return _STATIC_IDS;
+      }
+      // ★ v410（D69）：撞名 = 硬错误。运行时把现场记进 `window.__BUFF_ID_COLLIDE`（C364 断言它）；
+      //   契约层由 `schema-check` 的 S5 段在**静态**阶段拦住（H 错误）。
+      function _noteIdCollide(st, id) {
+        window.__BUFF_ID_COLLIDE = window.__BUFF_ID_COLLIDE || [];
+        window.__BUFF_ID_COLLIDE.push({ chr: (st && st.cn) || "", id: String(id) });
+      }
+      // ★ v410（D69）：`buff[].id` 模板的静态契约（`schema-check` S5 与 C364 用同一套判据）——
+      //   ① 模板必须与「按受益者建实例」的归属一起写（`forChr` / `forNext`），否则 `{forChr}` 是空串；
+      //   ② 模板里引用的变量必须存在（求值一次，抛错即硬错误：`{forChrr}` 之类）；
+      //   ③ 生成的 id 不能与静态 BUFFS 撞名（对所有角色键 + 中文名各求值一次）。
+      function buffIdIssues(def, cn) {
+        const out = [];
+        const STATIC = _staticIds();
+        const probeTeam = { all: ["A", "B"], count: 2, except: function () { return ["B"]; },
+          countOf: function () { return 1; }, elem: function () { return ""; }, has: function () { return false; } };
+        const probeRes = new Proxy({}, { get: function (t, k) { return (typeof k === "string") ? 0 : undefined; } });
+        function probeEnv(fc) {
+          return { res: probeRes, target: _targetView(null), chain: 0, removed: 0, pre: 0, flag: false, t: 0, duet: null,
+            segs: 1, mode: "", resCol: 0, auto: false, evChr: "PROBE", stype: "", cast: [], code: "", mainMult: 0,
+            spend: null, effName: "", effStacks: 0, harmBoost: 10, team: probeTeam, self: "SELF", forChr: fc, hasBuff: _noBuff };
+        }
+        const cands = ["PROBE"];
+        try { for (const k of Object.keys(window.CHARS || {})) { cands.push(k); const c = chrCN(k); if (c && cands.indexOf(c) < 0) cands.push(c); } } catch (e) { /* 早期探针 */ }
+        const rules = (def && def.rules) || [];
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i] || {};
+          const list = rule.buff || [];
+          for (let k = 0; k < list.length; k++) {
+            const bf = list[k] || {};
+            if (typeof bf.id !== "string" || bf.id.indexOf("{") < 0) continue;
+            const tag = "DATA_STATES." + (cn || "?") + ".rules[" + i + "].buff[" + k + "]";
+            if (!bf.forChr && !bf.forNext) {
+              out.push(tag + " id 模板需要 forChr / forNext（按受益者建实例），否则 {forChr} 是空串");
+            }
+            for (const r of cands) {
+              let id = null;
+              try { id = String(_tpl(bf.id, probeEnv(String(r)))); }
+              catch (e) { out.push(tag + " id 模板求值失败（变量不存在？）：" + String(e && e.message || e)); break; }
+              if (id && STATIC.has(id)) out.push(tag + " 生成的 id \"" + id + "\" 与静态 BUFFS 撞名");
+            }
+          }
+        }
+        return out;
       }
       // 比较式（"≥60"/">0"/"=3"…）：只认 < > <= >= = eq，字符串写的都是数字比较
       function _cmp(v, spec) {
@@ -3782,6 +3889,23 @@
             const _wantEff = Array.isArray(w.effAny) ? w.effAny : [w.effAny];
             if (!_wantEff.some(function (x) { return _ap.indexOf(String(x)) >= 0; })) return false;
           }
+          // ★ v410 迁移批 3b（26 号 §4.20 D69）：`when.applied` = 与 `effAny` 同一份「技能声明附加了什么」清单，
+          //   但**多一项 `sd.applyOffset`**（偏谐偏移：震谐·偏移 / 集谐·偏移 / 骇破·偏移）。
+          //   为什么要单独一个子句：旧内联的「附加对应状态后 10%→20%」收集口径就是
+          //   `applyOffset + applyEffect + eff + CHARS[].effects` 四项（爱弥斯 aimMode 的 `_applied` /
+          //   达妮娅 dyNext 的 `_apD` 逐字如此）—— 少了 `applyOffset` 就永远升不了级；
+          //   多了 `offsetMode` / `offsetModeIn`（琳奈/达妮娅按模态**自动**附加的那种）就会**凭空点亮**
+          //   （旧代码不认这两种，实测：琳奈 a51 不触发爱弥斯延1的升级）。
+          if (w.applied) {
+            const _ap2 = [];
+            if (sd && sd.applyOffset) _ap2.push(String(sd.applyOffset));
+            if (sd && sd.applyEffect) _ap2.push(String(sd.applyEffect));
+            if (sd && sd.eff) _ap2.push(String(sd.eff));
+            const _ce2 = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
+            for (const _e of _ce2) _ap2.push(String(_e));
+            const _wantAp = Array.isArray(w.applied) ? w.applied : [w.applied];
+            if (!_wantAp.some(function (x) { return _ap2.indexOf(String(x)) >= 0; })) return false;
+          }
         }
         return true;
       }
@@ -3852,7 +3976,7 @@
         const env = _env(st.res, targetState, t, Object.assign({
           chain: st.chain, duet: (hooks && hooks.duet) || null,
           segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
-        }, _evInfo(sd, ev2)), st);
+        }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
         // token 上额外带三个「本次命中」的结论（B3 · v365）：
         //   blocked/blockWhy —— 本条命中被判为不可施放（旧代码 mo 的「未满挡下」），引擎据此把伤害置 0
         //   field            —— 跨系统窗口（如偏谐值槽的累积效率窗口），引擎按 key 写回对应系统
@@ -3908,7 +4032,7 @@
             const env = _env(st.res, targetState, t, Object.assign({
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
-            }, _evInfo(sd, ev2)), st);
+            }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
               const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -4103,7 +4227,7 @@
           const env = _env(st.res, targetState, t, Object.assign({
             chain: st.chain, duet: (hooks && hooks.duet) || null,
             segs: _segsOf(sd), mode: _modeOf(st),
-          }, _evInfo(sd, ev2)), st);
+          }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
             const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -4400,6 +4524,10 @@
         hitAdds: hitAdds, modSets: modSets, audit: audit,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
+        // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板的契约与撞名现场
+        buffIdIssues: buffIdIssues,
+        buffIdCollide: function () { return (window.__BUFF_ID_COLLIDE || []).slice(); },
+        resetBuffIdCollide: function () { window.__BUFF_ID_COLLIDE = []; },
       };
     })();
 
@@ -5624,6 +5752,8 @@
       TL.preloadBuffs(_allBuffs, axisChrs, axisCNs, buffMap);   // P3a：搬到 TL
 
       const fullAxis = expandAuto(axis);
+      // ★ v410 迁移批 3b：`buff[].thisHit` 的收集器（每事件清空；见 Mech.pre 那一处）
+      const _mechThisHit = [];
       // 「下一个登场角色」前瞻：给「下一位登场角色获得…」类延奏 buff 定位（琳奈/锁暝等）
       const nextChrMap = new Map();
       for (let _i = 0; _i < fullAxis.length; _i++) {
@@ -5853,8 +5983,9 @@
       // ★ v402 迁移批 2-5：aimSync / aimReso 两个引擎对象已删除 ——【同步率】/【共鸣率】搬进
       //   `DATA_STATES.爱弥斯` 的 res.sync / res.reso（规则见数据侧：manual 手填 / z02·z12 +100 /
       //   e01·e11 满 100 消耗 100 / r31 清零；都不带模态门，与旧对象「只要她在队就存在」一致）。
-      //   下面的 aimDeep 是延1【不可见的守候】的表，与同步率无关，仍留在引擎。
-      const aimDeep = new Map();   // chr -> { until, up }
+      //   延1【不可见的守候】的「每人一条 buff + 10%→20% 升级」在 v410 迁移批 3b 搬进声明侧
+      //   （`buff[].id` 模板），`aimDeep` 这个 Map 已物理删除；诊断视图 `aim.targets` 改成读 buff 账本里的
+      //   `aim_mode_<角色>` 条目（见下面的 `_aimTargets()`）。
       // 爱弥斯·震谐轨迹：响应【震谐·干涉】→ +10 层（上限 30 / 30s）；
       //   光翼共奏（e01/e11）额外 5 段，星屑共振（r21）后 10 段；每层使追加伤害倍率 +4%
       //   ★ v397 迁移批 1：aimState 旧状态对象已物理删除 —— 震谐轨迹/星屑窗口/免消耗
@@ -5876,7 +6007,8 @@
         _jxLayersLive = jxLayers + 1;
         _hitOpts.jxLayers = _jxLayersLive;
       }
-      const dyNext = new Map();   // chr -> { until, up }（仅集谐模态）
+      // 达妮娅延1·集谐的 `dyNext` Map 已在 v410 迁移批 3b 删除（同上：每位受益者一条 `da_yy_jx_<角色>` buff，
+      // 升级 = 同 id 重写）；诊断视图 `dy.targets` 改成读 buff 账本里的 `da_yy_jx_` 条目（`_dyTargets()`）。
       // 安可 C1（普攻命中 → 热熔 +3%/层，≤4 层 / 6 秒）
       //   ★ v400 迁移批 2-3：`anState` 旧状态对象已物理删除 —— 层数/窗口/那条 buff 全部由
       //   `DATA_STATES.安可` 驱动（pre 规则：过期清零 → 普攻叠层 → 写/撤 buff）。
@@ -6138,56 +6270,12 @@
             buffMap.set(_fid, Object.assign({}, _fd, { start: (ev.t || 0), end: _fend, forced: true }));
           }
         }
-        // 爱弥斯共鸣模态：延1 施放时重置窗口；每次事件刷新/清理「除自己外」的加深 buff
-        if (aimMode) {
-          if (chrCN(ev.chr) === "爱弥斯" && String(ev.skill) === "延1") {
-            for (const _k of [...buffMap.keys()]) if (_k.indexOf("aim_mode_") === 0) buffMap.delete(_k);
-            aimDeep.clear();
-            for (const _c of axisChrs) {
-              if (chrCN(_c) === "爱弥斯") continue;
-              aimDeep.set(_c, { until: (ev.t || 0) + 20, up: false, start: (ev.t || 0) });
-            }
-          }
-          for (const [_c, _st] of [...aimDeep]) {
-            if ((ev.t || 0) > _st.until) { aimDeep.delete(_c); buffMap.delete("aim_mode_" + _c); continue; }
-            buffMap.set("aim_mode_" + _c, {
-              id: "aim_mode_" + _c,
-              name: "爱弥斯·共鸣模态(" + aimMode + ")·全伤加深" + (_st.up ? 20 : 10) + "%",
-              zone: "deep", value: _st.up ? 0.20 : 0.10, start: _st.start, end: _st.until,
-              forChr: [_c], scope: "team", who: "爱弥斯", desc: "除爱弥斯外；附加对应偏移/效应后 10%→20%"
-            });
-          }
-        }
-        // 达妮娅·未竟的谎言（模态延奏）：聚爆 → 聚爆效应加深60%/30s；集谐 → 下一位 15%/16s（附加集谐偏移后40%）
-        if (dyMode) {
-          const _tD = ev.t || 0;
-          if (chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "延1") {
-            if (dyMode === "聚爆") {
-              for (const _k of [...buffMap.keys()]) if (_k.indexOf("da_yy_jx_") === 0) buffMap.delete(_k);
-              dyNext.clear();
-              buffMap.set("da_yy_pb", {
-                id: "da_yy_pb", name: "达妮娅延奏·聚爆效应伤害加深60%(30s)",
-                zone: "effectdeep", effect: "聚爆效应", value: 0.60, start: _tD, end: _tD + 30, scope: "team", who: "达妮娅"
-              });
-            } else {
-              buffMap.delete("da_yy_pb");
-              for (const _k of [...buffMap.keys()]) if (_k.indexOf("da_yy_jx_") === 0) buffMap.delete(_k);
-              dyNext.clear();
-              const _nx = nextChrMap.get(ev);
-              if (_nx) dyNext.set(_nx, { until: _tD + 16, up: false, start: _tD });
-            }
-          }
-          if (dyMode === "集谐") {
-            for (const [_c, _st] of [...dyNext]) {
-              if (_tD > _st.until) { dyNext.delete(_c); buffMap.delete("da_yy_jx_" + _c); continue; }
-              buffMap.set("da_yy_jx_" + _c, {
-                id: "da_yy_jx_" + _c,
-                name: "达妮娅延奏·下一位全伤加深" + (_st.up ? 40 : 15) + "%(16s)",
-                zone: "deep", value: _st.up ? 0.40 : 0.15, start: _st.start, end: _st.until, forChr: [_c], scope: "team", who: "达妮娅"
-              });
-            }
-          }
-        }
+        // 爱弥斯·延1【不可见的守候】/ 达妮娅·延1【未竟的谎言】的「按受益者各一条 buff」
+        //   ★ v410 迁移批 3b：这两段旧内联（`aimDeep` / `dyNext` 两个 Map + 每事件刷新/清理）已物理删除，
+        //     改由 `DATA_STATES.爱弥斯` / `DATA_STATES.达妮娅` 的规则驱动 —— 靠本批新增的
+        //     **`buff[].id` 模板**（`aim_mode_{forChr}` / `da_yy_jx_{forChr}`）给每个受益者建一条独立 id 的实例，
+        //     「升级」（10%→20% / 15%→40%）写成**同 id 重写**，所以不再需要「每成员一份状态」的容器。
+        //     逐位等价：探针 5 组 0 差异（含 buff 账本的 id / 窗口 / 归属 / 名称），见 82 号报告 §3。
         // 常驻 buff（dur>=999）补全：若整个轴内从未有该角色技能，则从轴起点算起
         // ★ v366：武器「双条件窗口」（数据驱动，栖霞饮露【染雪色】+【生漪】）——
         //   原文：「每次附加霜渐效应获得【染雪色】(6s)；每次造成治疗获得【生漪】(6s)。
@@ -6254,7 +6342,7 @@
         //   现由 `data\机制-状态.js` 的 `DATA_STATES.达妮娅` ①~⑭ 条规则求值（黯核 tick / 熵变窗口 /
         //   共形 / 布景 4 点每秒 / 变奏 +25 / C3 满核旗标 / 手填入口 / 熵变攻击 buff / C6 每击 buff）。
         //   逐位等价：指纹 8 趟 224 行 on/off 0 差异 + 删前存档 0 差异（78 号 §3）。
-        //   仍在引擎的：延1 模态延奏（dyKey/dyMode/dyNext）、C2、C6 引爆 —— 见 daniaExtra。
+        //   仅在引擎的：C2、C6 引爆、蚀域 expandAuto（延1 模态延奏已在 v410 批 3b 搬净）—— 见 daniaExtra。
         // 达妮娅 C3：施放帷幕终景·幻灭之形（r31）额外回复 30 点协奏能量（跨系统写「协奏能量」，声明侧没有通路）
         if (daniaExtra && chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r31"
           && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 3)) {
@@ -6264,8 +6352,11 @@
         //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
         let _mechBlocked = false;   // v365 B3：声明判定「本条不可施放」时为 true（替代旧 mo 的 _moOK）
         if (_mech.size && window.Mech) {
+          _mechThisHit.length = 0;   // ★ v410：本事件「声明侧要求作用于本击」的 buff id 收集器（`buff[].thisHit`）
           _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
-            duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
+            duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
+            // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
+            next: nextChrMap.get(ev) || null,
           });
           // ★ v378 B6：把「本次命中生效表」交给声明 token —— `phase:"beforeHit"` 的 `buff` 声明会往里 push。
           //   ⚠ 口径：这次 push 只进**诊断账本**（buffIds/buffs），不进乘区 —— Engine.Damage.hit 的 buff 循环
@@ -6282,8 +6373,21 @@
           //      落层时机不同会让同一击的防御区不同；旧内联代码就写在命中之前）。
           if (Mech.preAny) Mech.preAny(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
-            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, thisHit: _mechThisHit,
+            next: nextChrMap.get(ev) || null,
           });
+          // ★ v410 迁移批 3b（26 号 §4.20 D69 结案 D60 的一半）：`buff[].thisHit:true` ——
+          //   声明侧在 `pre` 阶段写的 buff **默认不影响本击**（`nowActive` 在 Mech.pre 之前就快照好了）。
+          //   标了 `thisHit` 的那几条，在这里补进本击生效表（= 旧内联「在阶段 2 写 buffMap」的等价写法）：
+          //   `nowActive` 按 start/end + forChr 过滤，所以补进来只会作用于本来该生效的那些行。
+          //   第一个用户：达妮娅延1·聚爆（`da_yy_pb` 在旧代码里是阶段 2 写的，延奏那一击的账本就带着它）。
+          for (const _thId of _mechThisHit) {
+            const _thB = buffMap.get(_thId);
+            if (!_thB) continue;
+            if (_thB.start > (ev.t || 0) || _thB.end < (ev.t || 0)) continue;
+            if (nowActive.some(function (b) { return b.id === _thId; })) continue;
+            nowActive.push(_thB);
+          }
         }
         // ★ C6：熵变强化期间 攻击 +60% / 热熔 +60%（**每击重算** —— 旧实现是 `nowActive.push(...)`，
         //   只作用于本击；声明侧没有「pre 阶段写本击生效 buff」这条通路 → 本批**留在引擎**
@@ -6797,42 +6901,20 @@
           const _tS = ev.t || 0;
           applyShieldSets(_tS);   // v356：护盾套统一走这里，删掉此前复制的一份（start 也统一成首次叠层时刻）
         }
-        // 爱弥斯共鸣模态：该角色在窗口内附加了对应状态 → 自己那份加深 10%→20%（下一次命中起）
-        if (aimMode) {
-          const _st = aimDeep.get(ev.chr);
-          if (_st && !_st.up) {
-            const _applied = [];
-            if (sd.applyOffset) _applied.push(String(sd.applyOffset));
-            if (sd.applyEffect) _applied.push(String(sd.applyEffect));
-            if (sd.eff) _applied.push(String(sd.eff));
-            const _ce = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
-            for (const _e of _ce) _applied.push(String(_e));
-            const _need = (aimMode === "震谐") ? "震谐·偏移" : "聚爆效应";
-            if (_applied.indexOf(_need) >= 0) _st.up = true;
-          }
-        }
-        // 达妮娅 r21 的熵变强化 buff（攻击 +30%/12s；6 链 +90% 与热熔 +60%）
-        //   ★ v407 迁移批 2b-1：这段旧内联已物理删除 —— 现由 DATA_STATES.达妮娅 的 ⑬⑭ 条规则写
-        //   （`buff:{id:"dania_entropy_atk", …, start:"t", end:"t + 12"}`），逐位等价见 78 号 §3。
+        // 爱弥斯 延1 的「附加对应状态 → 10%→20%」
+        //   ★ v410 迁移批 3b：旧内联（`aimDeep` 的 up 标记）已物理删除 —— 现在是 `DATA_STATES.爱弥斯` 里
+        //     两条 `when:{applied:["震谐·偏移" | "聚爆效应"]}` 的 `anyChr` 规则，用 `hasBuff('aim_mode_' + evChr)`
+        //     判定「这次附加的人是不是我发出去的那位」。
         // 莫宁重击·反演命中 → 观测标记 30s
         //   v366（B3 报告 Q7）：C1【缄默的观测者】「莫宁为目标附加观测标记时，将同时附加干涉标记」→ 一条挂上两条
         //   ★ v401 迁移批 2-4：这段内联已删除 —— 两条目标状态改由 DATA_STATES.莫宁 的两条
         //   `on:"hit", phase:"after"` 规则写（`target:{name:"观测标记", dur:30}` /
         //   `chainMin:1 → target:{name:"干涉标记", dur:20}`），位置在下面的 Mech.post。
         //   跨系统桥的边界见该声明的 note（谁写目标状态 / 谁读面板共鸣效率）。
-        // 达妮娅·集谐延奏：下一位角色在窗口内附加【集谐·偏移】→ 自身全伤加深 15%→40%
-        if (dyMode === "集谐") {
-          const _stD = dyNext.get(ev.chr);
-          if (_stD && !_stD.up) {
-            const _apD = [];
-            if (sd.applyOffset) _apD.push(String(sd.applyOffset));
-            if (sd.applyEffect) _apD.push(String(sd.applyEffect));
-            if (sd.eff) _apD.push(String(sd.eff));
-            const _ceD = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
-            for (const _e of _ceD) _apD.push(String(_e));
-            if (_apD.indexOf("集谐·偏移") >= 0) _stD.up = true;
-          }
-        }
+        // 达妮娅·集谐延奏的「附加【集谐·偏移】→ 15%→40%」
+        //   ★ v410 迁移批 3b：旧内联（`dyNext` 的 up 标记）已物理删除 —— 现在是 `DATA_STATES.达妮娅` 里
+        //     一条 `when:{applied:["集谐·偏移"]}` 的 `anyChr` 规则，用 `hasBuff('da_yy_jx_' + evChr)`
+        //     判定「这次附加的人是不是**延奏时记下的那位**下一位登场角色」。
         // ---- ★ v387：【韶光】获取侧（FEATURES.resAuto，默认关闭 → 全段空转）----
         //   ① 本行若是延奏技能（如轴里手写的「今汐 延1」）→ 开【驭时】窗口
         //   ② 把已记账、还没折算的命中换成层数（留痕在 hits[].shg）
@@ -7226,6 +7308,17 @@
       }
       const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;
       const duration = endT - (ledger.startT ?? 0);
+      // ★ v410 迁移批 3b：诊断视图 ——「本轮延1 把加深发给了谁」直接读生效 buff 表的 id 前缀。
+      //   此前读的是引擎里的 `aimDeep` / `dyNext` 两个 Map（已随内联物理删除）；
+      //   现在 buff 的 id 由声明里的模板决定（`aim_mode_{forChr}` / `da_yy_jx_{forChr}`），账本本身就是唯一真身。
+      function _aimTargets() {
+        return [...buffMap.keys()].filter(function (k) { return k.indexOf("aim_mode_") === 0; })
+          .map(function (k) { return k.slice("aim_mode_".length); });
+      }
+      function _dyTargets() {
+        return [...buffMap.keys()].filter(function (k) { return k.indexOf("da_yy_jx_") === 0; })
+          .map(function (k) { return k.slice("da_yy_jx_".length); });
+      }
       return {
         hits: ledger.hits, cum: ledger.cum, cumSeries: ledger.cumSeries, duration: Math.max(0.001, duration), startT: ledger.startT, buffs: [...buffMap.values()], effTotal, effDetail,
         // ★ v386 B10（白芷）：治疗量累计（按角色）—— 数据 `heal:{flat,lifePct}`（原文「固定值＋生命上限X%」），
@@ -7244,7 +7337,7 @@
         jx: { layers: _jxLayersLive, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数（6 链集谐 +1）
         aim: aimMode ? (function (_av) {
           return {
-            mode: aimMode, targets: [...aimDeep.keys()],
+            mode: aimMode, targets: _aimTargets(),
             trail: _av ? _av.trail : 0, peak: _av ? _av.peak : 0,
             extra: _av ? _av.extra : 0,
             star: _av ? (endT < _av.starUntil) : false
@@ -7255,7 +7348,7 @@
           if (!_mv) return null;
           return { mode: _mv.mode, jing: Math.round(_mv.jing), xiang: Math.round(_mv.xiang), z11: _mv.z11, z21: _mv.z21, blocked: _mv.blocked, wideUntil: _mv.wideUntil, interfere: !!targetState["干涉标记"] };
         })(),   // 莫宁资源终态
-        dy: dyMode ? { mode: dyMode, targets: [...dyNext.keys()] } : null,   // 达妮娅延奏模态
+        dy: dyMode ? { mode: dyMode, targets: _dyTargets() } : null,   // 达妮娅延奏模态（读 buff 账本，见 v410）
         zf: ((_mech.size && window.Mech && Mech.logView) ? (function () {
           // ★ v378 B6 / v397：声明版焰光终态（旧代码返回 zf 对象；这里把 logView 的字段摊平，
           // 测试读 .yan/.conv/.spent 同上）。zf 旧对象已在迁移批 1 物理删除。
