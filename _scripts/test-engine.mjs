@@ -4039,7 +4039,8 @@ export async function runAll() {
       // ★ v400 迁移批 2-3：尤诺本批已声明化 → 样例换成 达妮娅 / 心（_meta.pending 就剩这两个）
       // ★ v407 迁移批 2b-1：达妮娅本批已声明化 → 样例换成 心 / 景燃（见下一行）
       // ★ v408 迁移批 2b-2：心本批已声明化 → 样例换成 守岸人 / 景燃（两人都还有引擎内联、无 DATA_STATES）
-      var unmigFlag = legacyOn('守岸人') === true && legacyOn('景燃') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v414 迁移批 3f：景燃本批已声明化 → 样例换成 守岸人 / 今汐（两人都还有引擎内联、无 DATA_STATES）
+      var unmigFlag = legacyOn('守岸人') === true && legacyOn('今汐') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -4738,12 +4739,18 @@ export async function runAll() {
   // ===== v366 §32 欠账修正批 =====
   // C204 景燃 C2【命火】：z01/z11 是「每 1000 生命」的分段行，实际倍率 = 单价 × min(25, 生命/1000)
   //      口径已由用户选定（2026-11-15）：每 1000 点都算、上限 25000 点
+  //   ★ v414 迁移批 3f：景燃的两处内联（生命换算 + C2）已搬进 `DATA_STATES.景燃` 的 beforeHit 规则，
+  //     **只有带 mech token 的命中才读得到**（直接 `Engine.Damage.hit(...)` 没有 token）→
+  //     本测试改成「跑单技能轴」，从 `hits[].mult` 读实际倍率（数值口径不变）。
   let c204 = false, n204 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('景燃');
-      var w = whiteAtkOf('景燃');
-      function m(sid, res){ return Engine.Damage.hit('景燃', sid, [], w, null, 1, res).mult; }
+      function m(sid, res){
+        var r = runSimulation([{t:1, chr:'景燃', skill:sid, mult:null, times:1, res:(res||0), note:''}]);
+        var h = (r.hits||[]).filter(function(x){ return String(x.sid)===String(sid); })[0] || {};
+        return h.mult;
+      }
       var ec = echoBonus('景燃');
       // v390 B12：生命面板 = (基础生命 + 声骸固定生命) × (1 + 声骸生命% + **突破生命%**) —— 与引擎同一条算式
       var life = ((CHARS['景燃'].life||0) + (ec.flatLife||0)) * (1 + (ec.lifePct||0) + brkOf('景燃').life);
@@ -4759,7 +4766,8 @@ export async function runAll() {
       && Math.abs(o.capZ01 - 21.1 * 25) < 1e-6;
     n204 = "生命 " + o.life.toFixed(0) + " → " + u.toFixed(3) + " 单位｜z01 倍率 " + o.baseZ01.toFixed(2)
       + " → " + o.hitZ01.toFixed(2) + "（×" + (o.hitZ01 / o.baseZ01).toFixed(3) + "）｜z11 "
-      + o.baseZ11.toFixed(2) + " → " + o.hitZ11.toFixed(2) + "｜6 万生命封顶 " + o.capZ01.toFixed(2) + "（=21.1×25）";
+      + o.baseZ11.toFixed(2) + " → " + o.hitZ11.toFixed(2) + "｜6 万生命封顶 " + o.capZ01.toFixed(2) + "（=21.1×25）"
+      + "｜（v414 起走声明侧 beforeHit，用跑轴取数）";
   } catch (e) { n204 = String(e.message); }
   add("C204", "景燃C2命火按生命换算", c204, n204);
 
@@ -9319,7 +9327,16 @@ export async function runAll() {
         if (!sidA) return;
         var undo=bare(c.k);
         var white=whiteAtkOf(c.k);
-        function H(sid){ return Engine.Damage.hit(c.k,sid,[],white,null,1,0); }
+        // ★ v414 迁移批 3f：景燃的「生命上限 → 攻击/热熔」换算与 C2 命火已搬进声明侧
+        //   （DATA_STATES.景燃 的 beforeHit + panel.life）—— 直接 Engine.Damage.hit（不带 mech token）
+        //   读不到声明 → 这些角色改用「跑单技能轴」取数（数值口径不变，只是走真事件通路）。
+        var SIMCH = {'景燃':1};
+        function H(sid){
+          if (!SIMCH[c.k]) return Engine.Damage.hit(c.k,sid,[],white,null,1,0);
+          var r = runSimulation([{t:1,chr:c.k,skill:sid,mult:null,times:1,res:0,note:''}]);
+          var h = (r.hits||[]).filter(function(x){ return String(x.sid)===String(sid); })[0] || {};
+          return h.detail || {atk:0,dmgMult:0,critExp:0};
+        }
         function pair(f, sid){          // 只清 f 一项：期望口径 + 全暴击口径各一对
           var v=(+c[f])||0, mode=CRIT_MODE;
           CRIT_MODE='crit'; var c1=H(sid);
@@ -13350,6 +13367,274 @@ export async function runAll() {
       + "｜还原 " + o.back.energy;
   } catch (e) { n372 = String(e.message); }
   add("C372", "跨系统写协奏能量(次数/门槛/护栏)", c372, n372);
+
+  // ==========================================================================
+  //  ★ v414 迁移批 3f：四个原语的契约测试（86 号 §4）
+  //   共同口径：每个原语都要「次数/时刻」级别的断言 + **反向自证**（把原语摘掉/改坏 → 断言必须 FAIL）
+  // ==========================================================================
+
+  // C373 白芷 4645【频隙回响】→ 技能级 `repeat` + `byChain[].count`（本批补的第二个 byChain 用法）
+  //   原文：r1「频隙回响会跟随队伍中登场角色，**每2.5秒会消耗1段**频隙回响攻击目标」= 本体 1 段 + 追加 3 段；
+  //        mingzuo C4「【频隙回响】的段数增加2段」→ 追加 5 段。
+  //   断言：① 链 0/3 = 本体 + **3 次**（t+2.5/5/7.5）
+  //        ② 链 4/5/6 = 本体 + **5 次**（t+2.5…12.5，byChain 换的是**次数**不是间隔）
+  //        ③ 参数化：byChain.count=1 → 链 4 只 1 次；摘掉 repeat → 0 次；还原 → 3/5 次
+  let c373 = false, n373 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('白芷');
+      var cfg = ECHO_CONFIG['白芷'] = ECHO_CONFIG['白芷'] || {};
+      var oc = cfg.chain;
+      function mk(t,sid){ return {t:t, chr:'白芷', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(chain){
+        cfg.chain = chain;
+        var r = runSimulation([mk(1,'r1')], null);
+        var rep = (r.hits||[]).filter(function(h){ return h.sid==='r1' && h.auto; });
+        return { n: rep.length, ts: rep.map(function(h){ return +h.t.toFixed(3); }),
+          chrOk: rep.every(function(h){ return String(h.chr)==='白芷'; }) };
+      }
+      var sdR = SKILLS['白芷'].filter(function(x){ return x.code==='r1'; })[0];
+      var out = { c0: go(0), c3: go(3), c4: go(4), c6: go(6) };
+      var bak = JSON.parse(JSON.stringify(sdR.repeat));
+      sdR.repeat[0].byChain[0].count = 1;   out.c4n1 = go(4);
+      sdR.repeat = null;                    out.rev = go(0);
+      sdR.repeat = bak;                     out.back0 = go(0); out.back4 = go(4);
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const eqT = (arr, exp) => arr.length === exp.length && exp.every((v, i) => Math.abs(arr[i] - v) < 1e-9);
+    const E3 = [3.5, 6, 8.5];
+    const E5 = [3.5, 6, 8.5, 11, 13.5];
+    c373 = o.c0.n === 3 && eqT(o.c0.ts, E3) && o.c0.chrOk === true
+      && o.c3.n === 3 && eqT(o.c3.ts, E3)
+      && o.c4.n === 5 && eqT(o.c4.ts, E5)
+      && o.c6.n === 5 && eqT(o.c6.ts, E5)
+      && o.c4n1.n === 1 && eqT(o.c4n1.ts, [3.5])
+      && o.rev.n === 0
+      && o.back0.n === 3 && o.back4.n === 5;
+    n373 = "链 0/3：追加 **" + o.c0.n + " 次**（t=" + o.c0.ts.join("/") + "）｜链 4/6（byChain.count=5）：追加 "
+      + o.c4.n + " 次（t=" + o.c4.ts.join("/") + "）｜参数化 byChain.count=1 → " + o.c4n1.n + " 次"
+      + "｜反向自证（摘 repeat）：" + o.rev.n + " 次；还原 → " + o.back0.n + " / " + o.back4.n + " 次";
+  } catch (e) { n373 = String(e.message); }
+  add("C373", "repeat.byChain.count（白芷频隙回响）", c373, n373);
+
+  // C374 卜灵 5655·6535·6577【五雷荡煞阵】→ `tick` 原语（窗口内每 2 秒一跳，按事件补齐欠账）
+  //   原文（e11 desc）：「生成【五雷荡煞阵】，**每2秒**对范围内所有目标造成导电伤害，并添加**2层**【电磁效应】，
+  //        **持续24秒**」；C5「阵生成时立即附加6层」；固有【我名地上仙】「变1 造成伤害时 +4 层，每 10 秒 1 次」。
+  //   断言（**次数 + 每一次的时刻**，时序型机制必须钉死）：
+  //     ① 12 跳：t = 2.2 / 4.4 / 6.6 / 10×2 / 12 / 20×4 / 24×2；26（过窗口）**不跳**
+  //     ② 链 5：阵生成 +6 层（effDetail from「卜灵C5·阵生成」）；链 0 没有这条
+  //     ③ 固有 +4 层只 1 次（10.6 在 6.6+10 的 ICD 内 → 不给）
+  //     ④ 段位 3（两次变奏：6.6 与 10.6 各进一段）+ 三才 buff 值（6 链 0.50 / 0/5 链 0.25）
+  //     ⑤ 反向自证：摘掉 tick → 0 跳；还原 → 12
+  let c374 = false, n374 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卜灵');
+      var cfg = ECHO_CONFIG['卜灵'] = ECHO_CONFIG['卜灵'] || {};
+      var oc = cfg.chain;
+      function mk(t,sid){ return {t:t, chr:'卜灵', skill:sid, mult:null, times:1, res:0, note:''}; }
+      var axis = [mk(0,'e11'), mk(2.2,'a1'), mk(4.4,'a1'), mk(6.6,'变1'), mk(10,'a1'), mk(10.6,'变1'),
+                  mk(12,'a1'), mk(20,'a1'), mk(24,'a1'), mk(26,'a1')];
+      function go(chain){
+        cfg.chain = chain;
+        var r = runSimulation(axis, null);
+        var tk = (r.hits||[]).filter(function(h){ return h.sid==='e21'; });
+        // ★ bl_sanji 要在**窗口内**读：主轴的最后一个事件在 26s（已过 24s 窗口）→ 规则 ⑦ 会把它撤掉。
+        //   所以三才 buff 用一条「停在窗口内」的短轴单独读（同一条规则、同样的段位）。
+        var rs = runSimulation([mk(0,'e11'), mk(6.6,'变1'), mk(10.6,'变1'), mk(12,'a1')], null);
+        var san = (rs.buffs||[]).filter(function(b){ return b.id==='bl_sanji'; })[0] || null;
+        return { n: tk.length, ts: tk.map(function(h){ return +h.t.toFixed(3); }),
+          c5: (r.effDetail||[]).filter(function(d){ return String(d.from||'').indexOf('卜灵C5') >= 0; }).map(function(d){ return d.stacks; }),
+          gu: (r.effDetail||[]).filter(function(d){ return String(d.from||'').indexOf('我名地上仙') >= 0; }).length,
+          san: san ? { value: san.value, name: san.name } : null,
+          stage: rs.mech && rs.mech['卜灵'] ? rs.mech['卜灵'].stage : null };
+      }
+      var out = { c0: go(0), c5: go(5), c6: go(6) };
+      // 反向自证：摘掉 tick 规则
+      var S = window.DATA_STATES['卜灵'], bak = S.rules.slice();
+      var iT = -1;
+      bak.forEach(function(r,i){ if (r.tick) iT = i; });
+      out.iT = iT;
+      if (iT >= 0) {
+        S.rules = bak.filter(function(r,i){ return i !== iT; });
+        out.rev = go(0);
+        S.rules = bak;
+        out.back = go(0);
+        // 参数化：every 改成 4 → 跳数减半（次数断言要能随参数动）
+        bak[iT].tick.every = 4;
+        out.ev4 = go(0);
+        bak[iT].tick.every = 2;
+        S.rules = bak;
+      }
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const eqT = (arr, exp) => arr.length === exp.length && exp.every((v, i) => Math.abs(arr[i] - v) < 1e-9);
+    const EXP = [2.2, 4.4, 6.6, 10, 10, 12, 20, 20, 20, 20, 24, 24];
+    c374 = o.iT >= 0
+      && o.c0.n === 12 && eqT(o.c0.ts, EXP)
+      && o.c5.n === 12 && eqT(o.c5.ts, EXP)
+      && o.c6.n === 12 && eqT(o.c6.ts, EXP)
+      && o.c0.c5.length === 0                     // 链 0：没有 C5 的 +6
+      && o.c5.c5.length === 1 && o.c5.c5[0] === 6 // 链 5：+6 层
+      && o.c0.gu === 1 && o.c5.gu === 1           // 固有只 1 次（10.6 在 ICD 内）
+      && o.c0.stage === 3 && o.c6.stage === 3
+      && Math.abs(o.c0.san.value - 0.25) < 1e-9 && /三才合一/.test(o.c0.san.name)
+      && Math.abs(o.c6.san.value - 0.50) < 1e-9
+      && (!o.c5.san || Math.abs(o.c5.san.value - 0.25) < 1e-9)
+      && o.rev.n === 0                            // ⑤ 反向自证
+      && o.back.n === 12
+      && o.ev4.n === 6;                           // 参数化：every 4 秒 → 6 跳
+    n374 = "12 跳（t=" + o.c0.ts.join("/") + "，26s 过窗口不跳）｜C5 阵生成 +" + (o.c5.c5[0] || 0)
+      + " 层（链0 无）｜固有 +4 层 ×" + o.c0.gu + "（10.6s 在 ICD 内 ✓）｜段位 " + o.c0.stage
+      + "｜三才合一 " + (o.c0.san && o.c0.san.name) + " = " + (o.c0.san && o.c0.san.value)
+      + "（6 链 " + (o.c6.san && o.c6.san.value) + "）"
+      + "｜反向自证（摘 tick）：" + o.rev.n + " 跳；还原 → " + o.back.n + "；every=4 → " + o.ev4.n + " 跳";
+  } catch (e) { n374 = String(e.message); }
+  add("C374", "tick原语（卜灵五雷荡煞阵 次数/时刻）", c374, n374);
+
+  // C375 釉瑚 5678·6721「诗中物」吉兆组合 → `seq` 序列窗口原语
+  //   原文：诗中物 e11「使用最近演奏过的4个吉兆的组合效果」；C2「组合效果额外生效一次」。
+  //   四种组合全覆盖（旧内联的四种分支）：
+  //     ① 对偶（一组两同）0.70 ／ ② 联珠（三个同）1.75 ／ ③ 合说·联珠（四个全同）1.75
+  //     ④ 双关（两组两同）= 不给（并且撤掉上一条）／⑤ 四个全不同 = 不给
+  //     ⑥ 2 链 → 值 ×2；⑦ e11 施放后清空序列（下一次重新数 4 个）
+  //     ⑧ 反向自证：把 seqPush 摘掉 → 一次都不判（无 buff）
+  let c375 = false, n375 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('釉瑚');
+      var cfg = ECHO_CONFIG['釉瑚'] = ECHO_CONFIG['釉瑚'] || {};
+      var oc = cfg.chain;
+      function mk(t,sid){ return {t:t, chr:'釉瑚', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function run4(chain, codes, withE11){
+        cfg.chain = chain;
+        var rows = [], t = 1;
+        codes.forEach(function(c){ rows.push(mk(t, c)); t += 1; });
+        if (withE11 !== false) rows.push(mk(t, 'e11'));
+        var r = runSimulation(rows, null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id==='yh_combo'; })[0] || null;
+        var h = (r.hits||[]).filter(function(x){ return x.sid==='e11'; })[0] || {};
+        return { value: b ? b.value : null, name: b ? b.name : null,
+          dmg: +(h.dmg||0).toFixed(6), hasBuff: !!b,
+          e11Got: !!(h.buffIds || []).some(function(x){ return x === 'yh_combo'; }) };
+      }
+      var out = {};
+      // 值/名字用「不含 e11」的轴读（e11 会把组合撤掉 —— 那是另一条口径，见 ⑦）
+      out.dui = run4(0, ['e02','e03','e04','e03'], false);
+      out.dui2 = run4(2, ['e02','e03','e04','e03'], false);
+      out.lian = run4(0, ['e02','e02','e02','e03'], false);
+      out.heshuo = run4(0, ['e02','e02','e02','e02'], false);
+      out.shuang = run4(0, ['e02','e02','e03','e03'], false);
+      out.diff = run4(0, ['e02','e03','e04','e05'], false);
+      // e11 是否真的吃到了这条 buff（撤掉发生在命中快照之后 → e11 那一击仍带它）
+      out.duiE11 = run4(0, ['e02','e03','e04','e03'], true);
+      out.diffE11 = run4(0, ['e02','e03','e04','e05'], true);
+      // ⑦ e11 清空：两轮组合之间必须重新数 4 个
+      cfg.chain = 0;
+      var rows = [mk(1,'e02'),mk(2,'e03'),mk(3,'e04'),mk(4,'e03'),mk(5,'e11'),
+                  mk(6,'e02'),mk(7,'e03'),mk(8,'e04'),mk(9,'e11')];
+      var r2 = runSimulation(rows, null);
+      var h2 = (r2.hits||[]).filter(function(x){ return x.sid==='e11'; });
+      out.clear = { n: h2.length, buffs: (r2.buffs||[]).filter(function(x){ return x.id==='yh_combo'; }).length,
+        // 第二发 e11 之前只数了 3 个吉兆 → 不该有组合
+        }
+      ;
+      // ⑧ 反向自证：摘掉 seqPush
+      var S = window.DATA_STATES['釉瑚'], bak = S.rules.slice();
+      var iS = -1;
+      bak.forEach(function(r,i){ if (r.seqPush) iS = i; });
+      out.iS = iS;
+      if (iS >= 0) {
+        S.rules = bak.filter(function(r,i){ return i !== iS; });
+        out.rev = run4(0, ['e02','e03','e04','e03'], false);
+        S.rules = bak;
+      }
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    c375 = o.iS >= 0
+      && near(o.dui.value, 0.70) && /对偶/.test(o.dui.name)
+      && near(o.dui2.value, 1.40) && /2链额外一次/.test(o.dui2.name)   // ⑥ 2 链 ×2
+      && near(o.lian.value, 1.75) && /联珠/.test(o.lian.name) && !/合说/.test(o.lian.name)
+      && near(o.heshuo.value, 1.75) && /合说·联珠/.test(o.heshuo.name)
+      && o.shuang.hasBuff === false                                  // ④ 双关：不给
+      && o.diff.hasBuff === false                                    // ⑤ 全不同：不给
+      && o.duiE11.e11Got === true && o.diffE11.e11Got === false      // ⑥ e11 真的吃到（对偶）／吃不到（全不同）
+      && o.duiE11.dmg > o.diffE11.dmg                                // 对偶真的加伤
+      && o.clear.buffs === 0                                         // ⑦ 第二发 e11 只数到 3 个 → 无组合
+      && o.rev.hasBuff === false;                                    // ⑧ 反向自证
+    n375 = "对偶 " + o.dui.value + "（" + o.dui.name + "）→ 2 链 " + o.dui2.value + "（×2 ✓）"
+      + "｜联珠 " + o.lian.value + "（" + o.lian.name + "）｜合说·联珠 " + o.heshuo.value + "（" + o.heshuo.name + "）"
+      + "｜双关 " + (o.shuang.hasBuff ? "有 buff ✗" : "不给 ✓") + "｜四个全不同 " + (o.diff.hasBuff ? "有 buff ✗" : "不给 ✓")
+      + "｜e11 吃到：" + (o.duiE11.e11Got ? "对偶 ✓" : "✗") + " / " + (o.diffE11.e11Got ? "全不同也吃到 ✗" : "全不同不给 ✓")
+      + "（" + o.duiE11.dmg + " vs " + o.diffE11.dmg + "）"
+      + "｜e11 后清空：" + (o.clear.buffs === 0 ? "第二发只数到 3 个 → 无组合 ✓" : "仍有 buff ✗")
+      + "｜反向自证（摘 seqPush）：" + (o.rev.hasBuff ? "仍有 buff ✗" : "无 buff ✓");
+  } catch (e) { n375 = String(e.message); }
+  add("C375", "seq原语（釉瑚吉兆组合 四种判定）", c375, n375);
+
+  // C376 景燃 4489·6162「每 1000 点生命上限」换算 → `panel.*` 面板快照原语
+  //   原文：共鸣回路【阳变阴合】每 1000 生命 +36 攻击（上限1800）｜C3【阴阳交错】15 秒内换成 +50（上限2500）｜
+  //        固有【幽而复明】每 1000 生命 +1.5% 热熔（上限75%）｜C2【命火】倍率按「每 1000 生命」分段行（上限 25 单位）
+  //   断言：① `panel.life` 与 `scale:"life"` **同一条算式**（用 CHARS + echoBonus + brkOf 复算，1e-6 对齐）
+  //        ② C3 窗口把 fixAtk 从 min(1800,36u) 换成 min(2500,50u)（用同一技能的 `detail.atk` 差值验）
+  //        ③ C2：z01 的 mult = 21.1 × u（u = min(25, 生命/1000)），res=0 时 = 21.1
+  //        ④ 反向自证：把两条 fixAtk 表达式里的 panel.life 改成 0 → 窗口差值归零（抓到）
+  let c376 = false, n376 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');
+      var cfg = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {};
+      var oc = cfg.chain; cfg.chain = 0;
+      function mk(t,sid,res){ return {t:t, chr:'景燃', skill:sid, mult:null, times:1, res:(res||0), note:''}; }
+      var ec = echoBonus('景燃');
+      var life = ((CHARS['景燃'].life||0) + (ec.flatLife||0)) * (1 + (ec.lifePct||0) + brkOf('景燃').life);
+      var u = life / 1000;
+      // ② 窗口内 / 窗口外：同一技能 z02 各打一次（中间插 r1 开窗）
+      var r = runSimulation([mk(1,'z02'), mk(2,'r1'), mk(3,'z02'), mk(40,'z02')], null);
+      var z = (r.hits||[]).filter(function(h){ return h.sid==='z02'; });
+      var out = { life: life, u: u,
+        atkBefore: z[0].detail.atk, atkInWin: z[1].detail.atk, atkOut: z[2].detail.atk,
+        // ③ 命火
+        z01res0: (runSimulation([mk(1,'z01',0)], null).hits||[])[0].mult,
+        z01res1: (runSimulation([mk(1,'z01',1)], null).hits||[])[0].mult };
+      // ④ 反向自证：把 fixAtk 里的 panel.life 换成 0
+      var S = window.DATA_STATES['景燃'], bak = S.rules.slice();
+      var iFix = -1;
+      bak.forEach(function(r,i){ if (r.add && r.add.fixAtk && String(r.add.fixAtk).indexOf('panel.life') >= 0) iFix = i; });
+      out.iFix = iFix;
+      if (iFix >= 0) {
+        var oldExpr = bak[iFix].add.fixAtk;
+        bak[iFix].add.fixAtk = 'min(1800, 36 * 0)';
+        var rB = runSimulation([mk(1,'z02'), mk(2,'r1'), mk(3,'z02')], null);
+        var zB = (rB.hits||[]).filter(function(h){ return h.sid==='z02'; });
+        out.revAtk = zB[0].detail.atk;
+        bak[iFix].add.fixAtk = oldExpr;
+        S.rules = bak;
+      }
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t) => Math.abs(a - b) < (t || 1e-9);
+    const u = o.u;
+    const capN = Math.min(1800, 36 * u), capW = Math.min(2500, 50 * u);
+    // ② 窗口内 atk − 窗口外 atk 必须正好是 (capW − capN)（同一技能、同一批 buff 之外只有这一项差）
+    const dIn = o.atkInWin - o.atkOut;
+    c376 = o.iFix >= 0
+      && near(o.z01res0, 21.1) && near(o.z01res1, 21.1 * Math.min(25, u), 1e-6)
+      && near(dIn, capW - capN, 1e-6)
+      && near(o.atkInWin - o.atkBefore, capW - capN, 1e-6)      // r1 前后：+50 口径替换 +36 口径
+      && near(o.atkBefore - o.revAtk, capN, 1e-6);               // ④ panel.life→0 = 换算整条消失（差 = capN）
+    n376 = "panel.life = " + o.life.toFixed(3) + "（= scale:\"life\" 同式）→ " + u.toFixed(3) + " 单位"
+      + "｜【阳变阴合】fixAtk min(1800,36u) = " + capN.toFixed(2) + " → C3 窗口 min(2500,50u) = " + capW.toFixed(2)
+      + "（实测 atk 差 " + dIn.toFixed(2) + " ✓）"
+      + "｜C2 命火 z01 " + o.z01res0 + " → " + o.z01res1.toFixed(3) + "（=21.1×" + Math.min(25, u).toFixed(3) + "）"
+      + "｜反向自证：panel.life→0 时 atk 回到 " + o.revAtk.toFixed(2) + "（与窗口外同值 ✓）";
+  } catch (e) { n376 = String(e.message); }
+  add("C376", "panel.* 面板快照（景燃每1000生命换算）", c376, n376);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

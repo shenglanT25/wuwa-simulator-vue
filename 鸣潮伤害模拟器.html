@@ -3539,6 +3539,13 @@
             //   第一个用户：心 延奏【身作千灯】「队伍中除心以外的角色导电伤害加深20%」
             //   → `forChr:["{team.except(self)}"]`（此前声明侧只能写死名单或给全队，后者会多给心自己一份）。
             + "team=env.team,self=env.self,"
+            // ★ v414 迁移批 3f（26 号 §4.24 D87）：两个新原语的表达式侧变量 ——
+            //   `panel` = **本次命中的面板快照**（life/atk/def/crit/cdm/er，见 `_env` 上方 _PANEL_CTX 注释）；
+            //             只在「命中内」的两档（before / beforeHit）有真值，别处是 0（schema-check S5 拦）。
+            //   `seq`   = **【最近 N 次事件】的有序窗口**（`n` / `max`（最多重复几次）/ `pairs`（重复 ≥2 的值有几组）/
+            //             `count(x)` / `codes`，以及按名单访问 `seq.<名单>.n|max|pairs|count|codes`）。
+            //             第一个用户：釉瑚「诗中物」吉兆组合（最近 4 次 e02~e05 → 联珠/对偶/双关）。
+            + "panel=env.panel,seq=env.seq,"
             // ★ v410 迁移批 3b（26 号 §4.20 D69）：**`buff[].id` 模板**的两个配套变量 ——
             //   `forChr`  = 当前正在为哪个受益者建这条实例（`buff[].id` / `name` / `value` / `start` / `end` 里可写 `{forChr}`）
             //   `hasBuff` = `hasBuff(id)` → 这条 id 现在在生效 buff 表里吗（「这条 buff 的受益者是谁」的通用判据，
@@ -3557,6 +3564,9 @@
         if (typeof out === "string") {
           // ★ v403：字符串结果（如 `{effName}` = 「光噪效应」）原样返回，不再强行 Number() 成 NaN；
           //   纯数字串（"3"）仍旧转成数字，保证既有数值表达式逐位不变。
+          // ★ v414 迁移批 3f：**空串也是字符串**（`{cond ? '…' : ''}` 这种「条件后缀」）——
+          //   Number("") 是 0（不是 NaN），会被当成数字 0 拼进名字里（釉瑚的 buff 名一度变成「诗中物·对偶0」）。
+          if (out === "") return "";
           const n = Number(out);
           return isNaN(n) ? out : n;
         }
@@ -3607,6 +3617,73 @@
           has: function (x) { const xs = cn(x); return all.some(function (k) { return cn(k) === xs; }); },
         };
       }
+      // ★ v414 迁移批 3f（26 号 §4.24 D87）：**面板快照**（表达式变量 `panel.*`）—— 通用、不认角色名。
+      //   来历：景燃的两处内联（`Engine.Damage.hit` 里的「每 1000 生命上限」换算）只能在引擎里手算，
+      //   因为解释器的表达式环境**没有任何面板值**（64 号 §3.5）。
+      //   口径（与 hit 里的算式逐字同源，逐位等价的前提）：
+      //     panel.life     = (角色基础生命 + 声骸固定生命) × (1 + 声骸生命% + 已生效生命%增益)  ← 与 scale:"life" 同式
+      //     panel.lifeBase = 角色基础生命 + 声骸固定生命（不含 %）
+      //     panel.atk      = 白值攻击 × (1 + 攻击%) + 声骸固定攻击 + 固定攻击增益（**不含本次命中的声明修正** ——
+      //                      那些正是 `add:{fixAtk}` 要写的东西，先算再读会自指）
+      //     panel.def      = 角色基础防御 × (1 + 声骸防御% + 已生效防御%增益)
+      //     panel.crit/cdm = 面板暴击率 / 暴击伤害（CHARS 基础 + 已生效增益）
+      //     panel.er       = 面板共鸣效率（panelEROf 同一口径；没有该函数时为 0）
+      //   ★ 只在 `Engine.Damage.hit` 内部有真值（命中内的 `before` / `beforeHit` 两档读得到）；
+      //     其它档（pre/post/afterEffects/manual）读到的恒为 0 —— schema-check S5 把「panel.* 写在别的档」当硬错误。
+      let _PANEL_CTX = null;
+      const _ZERO_PANEL = { life: 0, lifeBase: 0, atk: 0, def: 0, crit: 0, cdm: 0, er: 0 };
+      // 面板快照的入口（`Engine.Damage.hit` 在模块外，碰不到这里的闭包变量 → 走这个 setter）
+      function setPanel(p) { _PANEL_CTX = p || null; }
+      // ★ v414 迁移批 3f（26 号 §4.24 D88）：**【最近 N 次事件】的有序窗口**（表达式变量 `seq.*`）—— 通用、不认角色名。
+      //   来历：`res` 只能存数字，存不了「最近 4 次技能的序列」（64 号 §3.5 的 `seq`）；
+      //   釉瑚「诗中物」的吉兆组合（联珠/合说·联珠/对偶/双关）就是「最近 4 次 e02~e05 的序列判定」。
+      //   数据侧：`DATA_STATES.<角色>.seq = { <名单名>: { max: N } }`；规则里 `seqPush:{list, value}` / `seqClear:[…]`。
+      //   表达式侧：`seq.n` / `seq.max` / `seq.pairs` / `seq.count(x)` / `seq.codes`，
+      //     以及按名单访问 `seq.<名单>.n|max|pairs|count|codes`（`n/max/pairs` 等短名 = **第一张名单**）。
+      function _seqOf(st) {
+        const specs = (st && st.def && st.def.seq) || {};
+        const out = {};
+        const mk = function (name) {
+          const arr = ((st && st.seq && st.seq[name]) || []).slice();
+          const cnt = Object.create(null);
+          for (const x of arr) cnt[x] = (cnt[x] || 0) + 1;
+          const vals = Object.keys(cnt).map(function (k) { return cnt[k]; });
+          const mx = vals.length ? Math.max.apply(null, vals) : 0;
+          const pairs = vals.filter(function (v) { return v >= 2; }).length;
+          return {
+            n: arr.length, max: mx, pairs: pairs, codes: arr,
+            count: function (v) { return cnt[String(v)] || 0; },
+          };
+        };
+        let first = null;
+        for (const name in specs) { out[name] = mk(name); if (first == null) first = name; }
+        const base = (first != null) ? out[first] : { n: 0, max: 0, pairs: 0, codes: [], count: function () { return 0; } };
+        out.n = base.n; out.max = base.max; out.pairs = base.pairs; out.codes = base.codes; out.count = base.count;
+        return out;
+      }
+      // ★ v414：序列窗口的初始化（`def.seq` 声明的名单各建一条空列表）
+      function _seqInit(def) {
+        const out = {};
+        const specs = (def && def.seq) || {};
+        for (const name in specs) out[name] = [];
+        return out;
+      }
+      // ★ v414：入栈 / 清空（与 `res` 的 take/gain/set/clear 同一档次，写在 `_steps` 里按序执行）
+      function _seqPush(st, spec, env) {
+        if (!spec || !spec.list) return;
+        const list = String(spec.list);
+        if (!st.seq) st.seq = {};
+        if (!st.seq[list]) st.seq[list] = [];
+        const specs = (st.def && st.def.seq) || {};
+        const max = Math.max(1, Number((specs[list] || {}).max) || 4);
+        const v = (spec.value == null) ? ((env && env.code) || "") : String(_num(spec.value, env));
+        st.seq[list].push(String(v));
+        while (st.seq[list].length > max) st.seq[list].shift();
+      }
+      function _seqClear(st, names) {
+        if (!st.seq || !Array.isArray(names)) return;
+        for (const n of names) st.seq[String(n)] = [];
+      }
       function _env(res, ts, t, extra, st) {
         // v365 B3：新增 3 个通用变量（都不认角色名）
         //   segs   = 本次技能的段数（sd.hits.length，没有就是 1）——「每段 +N」类资源获取要用
@@ -3624,7 +3701,9 @@
           // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板 / `hasBuff` 的缺省值
           //   forChr  = 当前收益者（缺省空串 = 不在「按受益者建实例」的过程中）
           //   hasBuff = 读生效 buff 表的谓词（缺省恒 false；pre/post/preAny 会从 hooks 里接真实现）
-          forChr: "", hasBuff: _noBuff };
+          forChr: "", hasBuff: _noBuff,
+          // ★ v414 迁移批 3f（26 号 §4.24 D87/D88）：面板快照 + 序列窗口 —— 见 _PANEL_CTX / _seqOf 的注释
+          panel: _PANEL_CTX || _ZERO_PANEL, seq: _seqOf(st) };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3753,6 +3832,10 @@
         if (bf.effect) o.effect = String(_tpl(bf.effect, envX));
         if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
         if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
+        // ★ v414 迁移批 3f：`buff[].skillTypes`（按**多个**技能伤害类型过滤的增伤）——
+        //   旧内联（卜灵 雷法·两仪交泰/三才合一）写的是 `zone:"skill", skillTypes:["共鸣技能"]`。
+        //   与 `bf.type`（单个类型）同一乘区，只是这里允许写数组；不写的声明行为不变。
+        if (bf.skillTypes) o.skillTypes = bf.skillTypes.slice();
         if (bf.scope) o.scope = bf.scope;
         if (bf.team) o.team = true;
         if (recips) o.forChr = recips.slice();
@@ -3868,6 +3951,8 @@
           }
           map.set(cn, {
             cn: cn, key: c, chain: chain, def: def, res: res, last: {},
+            // ★ v414 迁移批 3f：序列窗口（`def.seq` 声明的名单各一条空列表；见 _seqOf）
+            seq: _seqInit(def),
             mods: MODS.filter(function (m) { return chrCN(m.chr) === cn; }),
           });
         }
@@ -3984,6 +4069,9 @@
           const r = (st.def.res || {})[rid];
           _set(st, rid, r && r.flag ? false : 0, env);
         }
+        // ★ v414 迁移批 3f（26 号 §4.24 D88）：序列窗口 —— 入栈 / 清空（与 take/gain/set/clear 同序）
+        if (rule.seqPush) _seqPush(st, rule.seqPush, env);
+        if (rule.seqClear) _seqClear(st, rule.seqClear);
         if (rule.target && targetState) {
           _applyTargetStep(rule.target, st, t, targetState, hooks, env);
           return removed;
@@ -4004,14 +4092,38 @@
         const add = Number(_num(spec.add == null ? 0 : spec.add, env)) || 0;
         if (spec.effect) {
           const teff = (hooks && hooks.teff) || null;
+          let r = null;
           if (typeof stackAdd === "function") {
-            stackAdd(targetState, name, add, t || 0,
+            r = stackAdd(targetState, name, add, t || 0,
               teff ? !!teff.hasQX : false, teff ? teff.cap : null);
           } else {
             targetState[name] = { stacks: cur + add, until: (t || 0) + 15 };
           }
           // 与旧内联一致：记进 appliedEffects（buffs 的 onEffect 门槛要用）
           if (hooks && hooks.applied && hooks.applied.add) hooks.applied.add(name);
+          // ★ v414 迁移批 3f（26 号 §4.24 D89）：**效应附加的账本明细**（可选，`target.log` 声明了才写）——
+          //   旧内联（卜灵的阵 / C5 / 固有）在附加之后会往 `effDetail` 里推一条「谁加的、加到几层」，
+          //   而 `target` 步此前只有层数、不写账本 → 迁移会丢 `effDetail.from`（C235 就是靠它验的）。
+          //   写法：`target:{ name:"电磁效应", add:6, effect:true, log:{from:"…"} }`
+          //     ① 一条「效应附加」明细：`{t, name, stacks(附加后的层数), ticks:0, dmg:0, from, srcTick:true}`
+          //     ② 若本次把该效应顶到上限、溢出层转成二级状态（如【电磁爆发】）→ 再补一条
+          //        `{t, name:"电磁爆发", stacks, ticks:0, dmg:0, burstGain:溢出层数, from, srcTick:true}`
+          //   ★ 不声明 `log` 的 `target` 步行为一字不改（既有的 40 个角色都不写这个键）。
+          if (spec.log && hooks && hooks.effLog) {
+            const _from = String(_tpl(spec.log.from == null ? "" : spec.log.from, env));
+            hooks.effLog.push({
+              t: t || 0, name: name, stacks: (targetState[name] && targetState[name].stacks) || 0,
+              ticks: 0, dmg: 0, from: _from, srcTick: true,
+            });
+            if (r && r.burst) {
+              hooks.effLog.push({
+                t: t || 0, name: "电磁爆发", stacks: (targetState["电磁爆发"] || {}).stacks || 0,
+                ticks: 0, dmg: 0, burstGain: r.burst,
+                from: String(_tpl(spec.log.burstFrom == null ? (spec.log.from == null ? "" : spec.log.from) : spec.log.burstFrom, env)),
+                srcTick: true,
+              });
+            }
+          }
           return;
         }
         const max = spec.max == null ? Infinity : (Number(_num(spec.max, env)) || 0);
@@ -4494,6 +4606,11 @@
         let dmgSum = 0;
         const details = [];
         const harm = [];
+        // ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` 产出的「追加命中」清单（由引擎按序记账）——
+        //   [{ chr, skill, times, tag, note }]，`times` = 本次补齐了几跳。
+        const hits = [];
+        // 本档的账本明细就是 `details`：`target.log` / `tick.effect.log` 往里推（= 旧内联的 effDetail.push）
+        const hk = Object.assign({}, hooks || {}, { effLog: details });
         const bursts = (effDetails || []).filter(function (d) { return d && d.burst && d.name; })
           .map(function (d) { return String(d.name); });
         const cnEv = chrCN(ev2 && ev2.chr);
@@ -4532,9 +4649,47 @@
               if (rule.burst.notify) bursts.push(String(b.detail.name));
             }
             // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写
-            _steps(st, rule, env, t, targetState, hooks);
-            _writeBuffs(rule, env, hooks, t, st);
-            _writeDo(rule, env, hooks, { harm: harm });
+            _steps(st, rule, env, t, targetState, hk);
+            _writeBuffs(rule, env, hk, t, st);
+            _writeDo(rule, env, hk, { harm: harm });
+            // ⑤ ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` —— 窗口内「每 N 秒触发一次」的时间驱动规则
+            //    与 `repeat` 的分界（**报告里必须写清，别再混用**）：
+            //      · `repeat`（技能级字段）= 按**施放时刻**固定排程（第 k 跳 = t + start + interval×k），
+            //        不依赖任何别的事件 → 蚀域 / 白芷频隙回响；
+            //      · `tick`（规则级字段）= 没有独立时钟，靠**别的事件**把欠账补齐：
+            //        每来一个事件，就把「距上次补齐 ≥ every 秒」的整跳补出来（一次补 N 跳），
+            //        窗口起止由声明自己写进资源（`untilRes`），本原语只负责补欠账 + 写回 `lastRes`。
+            //        第一个用户 = 卜灵【五雷荡煞阵】「生成后每 2 秒造成一次伤害并 +2 层【电磁效应】，持续 24 秒」
+            //        （旧内联是「按事件时刻补齐欠账」，时刻近似、段数精确 —— 换不成绩 `repeat` 的固定排程）。
+            if (rule.tick) {
+              const _tk = rule.tick;
+              const _tB = t || 0;
+              const _every = Number(_num(_tk.every, env)) || 0;
+              const _last = Number(st.res[_tk.lastRes]) || 0;
+              const _until = Number(st.res[_tk.untilRes]) || 0;
+              const _skipAuto = (_tk.skipAuto === undefined) ? true : !!_tk.skipAuto;
+              // ★ 与旧内联**逐字同源**：不给任何 epsilon（浮点边界上「刚好差一个跳」的取整必须一致，
+              //   否则 2.8−0.8 = 1.9999999999999998 这种值会被四舍五入成「补 1 跳」= 多打一下，见 86 号 §6-坑①）。
+              if (_every > 0 && _until > 0 && _tB <= _until && (_tB - _last) >= _every
+                && !(_skipAuto && env.auto)) {
+                const _n = Math.floor((_tB - _last) / _every);
+                if (_tk.effect && _tk.effect.name) {
+                  const _per = Number(_num(_tk.effect.per, env)) || 0;
+                  const _from = String(_tpl((_tk.effect.log && _tk.effect.log.from) || "", env));
+                  _applyTargetStep({
+                    name: String(_tk.effect.name), add: _per * _n, effect: true,
+                    log: { from: _from + (_n > 1 ? "×" + _n : ""), burstFrom: _from },
+                  }, st, _tB, targetState, hk, env);
+                }
+                st.res[_tk.lastRes] = _tB - ((_tB - _last) % _every);
+                if (_tk.hit && _tk.hit.skill) {
+                  hits.push({
+                    chr: st.key, skill: String(_tk.hit.skill), times: _n,
+                    tag: _tk.hit.tag ? String(_tk.hit.tag) : "", note: _tk.hit.note ? String(_tk.hit.note) : "",
+                  });
+                }
+              }
+            }
           }
         }
         // `buff[].thisHit`：本档写的 buff 要作用于**本击**（nowActive 在本档之前就快照好了）
@@ -4552,7 +4707,7 @@
             if (_at >= 0) nowActive[_at] = b; else nowActive.push(b);
           }
         }
-        return { dmg: dmgSum, details: details, harm: harm };
+        return { dmg: dmgSum, details: details, harm: harm, hits: hits };
       }
       // 声明 ↔ 静态 BUFFS 一致性（链条目全落在静态数据上的角色用它当契约；C179 / schema-check 都读它）
       function audit() {
@@ -4737,7 +4892,7 @@
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
         //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
         afterEffects: afterEffects,
-        hitAdds: hitAdds, modSets: modSets, audit: audit,
+        hitAdds: hitAdds, modSets: modSets, audit: audit, setPanel: setPanel,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板的契约与撞名现场
@@ -4949,6 +5104,20 @@
       if (opts && opts.mech && window.Mech) {
         // v378 B6：把「已生效 buff id 清单」交给声明 —— beforeHit 阶段补写的账本条目要能一起记进去
         opts.mech.appliedIds = appliedBuffIds;
+        // ★ v414 迁移批 3f（26 号 §4.24 D87）：面板快照（表达式 `panel.*`）—— **只在这里**有真值。
+        //   口径与下面的 scale/atk 算式逐字同源（逐位等价的前提）；`hpPct/defPct/atkPct/crit/cdm`
+        //   此时都已经把「生效 buff + 声骸 + 突破属性」加完了，所以不需要再走一遍 buff 循环。
+        //   ★ 不含本次命中的声明修正（`add:{fixAtk}` 之类正是要写进来的东西，先算再读会自指）。
+        const _pSelf = CHARS[chr] || {};
+        if (Mech.setPanel) Mech.setPanel({
+          life: (((_pSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct)),
+          lifeBase: ((_pSelf.life || 0) + (ec.flatLife || 0)),
+          atk: (whiteAtk * (1 + atkPct) + (ec.fixAtk || 0) + fixAtkBuff),
+          def: ((_pSelf.def || 0) * (1 + (ec.defPct || 0) + defPct)),
+          crit: ((_pSelf.crit || 0) + crit),
+          cdm: ((_pSelf.cdm || 0) + cdm),
+          er: (typeof panelEROf === "function") ? Number(panelEROf(chr)) || 0 : 0,
+        });
         const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
         // ★ v400（校验盲区 2）：加算侧乘区**按词表白名单**核对 —— 词表在 data\枚举-乘区.js（唯一来源）。
         //   以前这一步是 `switch` 的 `default: break;`：写错/写了 buff 侧专属的乘区（effectdeep 等）
@@ -4992,6 +5161,9 @@
             default: break;
           }
         }
+        // ★ v414：面板快照用完即清 —— 别的档（pre/post/afterEffects/manual）读 `panel.*` 必须回到 0，
+        //   否则会把「上一击的面板」当成「本事件的面板」（schema-check S5 只允许 before/beforeHit 写 panel）。
+        if (Mech.setPanel) Mech.setPanel(null);
       }
       // 清宵【心识锁定】加深 2%/层 + 前 7 层额外 5% —— ★ v397 迁移批 1：旧内联已物理删除，
       //   现由 DATA_STATES.清宵 的 before 规则在这同一个位置求值（上面的 Mech 块）。
@@ -5032,27 +5204,13 @@
       //   · 共鸣回路【阳变阴合】：每 1000 生命上限 +36 攻击（上限 1800）
       //   · 固有【幽而复明】：每 1000 生命上限 +1.5% 热熔伤害加成（上限 75%）
       //   · C3【阴阳交错】（施放共鸣解放·万鬼同葬后 15s 内**替换**阳变阴合）：每 1000 生命上限 +50 攻击（上限 2500）
-      //   旧实现是 BUFFS 里一条固定 +2500 的 fixAtk（既没按生命算、也没有 15s 窗口）→ v363 删掉改这里算。
-      if (chrCN(chr) === "景燃") {
-        const _jrLife = (((CHARS[chr] || {}).life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct);
-        const _jrK = _jrLife / 1000;                                           // 每 1000 生命 = 1 个单位
-        fixAtkBuff += (opts && opts.jrYinYang) ? Math.min(2500, 50 * _jrK) : Math.min(1800, 36 * _jrK);
-        elem += Math.min(0.75, 0.015 * _jrK);
-        // ★ v366 §32 批 —— C2【命火】倍率（**口径已由用户选定 2026-11-15，待实机验证**）
-        //   原文（_scripts\_appfeng-cache\1212.json mingzuo C2）：
-        //     「若景燃处于荧惑状态且【命火】不为 0 时，施放重击·劫魄或踏罡消耗 25 点【命火】，
-        //       并使本次伤害倍率基于生命上限增加：景燃自身生命上限大于 25000 点时，
-        //       每超过 1000 点生命上限增加伤害倍率，最多计入 25000 点生命上限。」
-        //   原文两种读法差一个数量级（字面读法下景燃 15,375 生命永远拿不到），用户 2026-11-15 选定：
-        //     **每 1000 点生命都算，最多计入 25000 点** → 单位数 = min(25, 生命/1000)，
-        //     单位倍率取技能库那两条「每 1000 最大生命增加伤害」的分段行：z01（重击·劫魄）21.1%、
-        //     z11（重击·踏罡）21.65% —— 它们本来就是按这个口径录的，只是从未接线。
-        //   接入方式：z01/z11 的 mult 是「每 1000 生命」的单价，实际倍率 = 单价 × 单位数。
-        //   入口：轴行「资源」列 > 0 = 处于荧惑且【命火】≠0（与爱弥斯 C1「资源>0 = 处于即刻响应」同款口径）。
-        if ((String(sd.id) === "z01" || String(sd.id) === "z11") && (resLayers || 0) > 0) {
-          multAdd += sd.mult * (Math.min(25, _jrK) - 1);
-        }
-      }
+      //   ★ v414 迁移批 3f：**整段内联已物理删除** —— 现在由 `data\机制-状态.js` 的 `DATA_STATES.景燃`
+      //   三条 `phase:"beforeHit"` 规则承担（`panel.life` + `res.yinYangUntil`）：
+      //     ② 窗口内 fixAtk = min(2500, 50×单位数)、③ 窗口外 min(1800, 36×单位数)（两条都带固有 elem = min(0.75, 0.015×单位数)）、
+      //     ④ C2 命火 `mult = min(25, 单位数) − 1`（= 旧内联的 `multAdd += sd.mult × (单位数−1)`，写成乘算等价）。
+      //   ★ 为什么必须用 `beforeHit` 而不是 `before`：C3 的窗口是**本事件**（r1 自己那一击）写进去的，
+      //     `before` 读的是命中前快照（token.snap）→ r1 自己那一击会少 1 行（差 1,000+ 攻击）。
+      //   ★ 等价证据：景燃指纹 4 链 × 18 行 = 72 行 0 差异（86 号 §3）。
       const _scale = (opts && opts.scale) || sd.scale;
       const baseVal = _scale === "life" ? (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct))
         : _scale === "def" ? ((cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct))
@@ -5208,16 +5366,14 @@
             });
           }
         }
-        // 白芷【频隙回响】：基础 4 段，每 2.5 秒消耗 1 段；4 链额外 +2 段
-        if (chrCN(ev.chr) === "白芷" && String(ev.skill) === "r1") {
-          const _bzN = 3 + ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 4 ? 2 : 0);
-          for (let k = 1; k <= _bzN; k++) {
-            out.push({
-              t: +(ev.t + 2.5 * k).toFixed(3), chr: ev.chr, skill: "r1", auto: true, srcSkill: "r1",
-              note: (ev.note || "") + " · 频隙回响第" + (k + 1) + "段"
-            });
-          }
-        }
+        // 白芷【频隙回响】（★ v414 迁移批 3f：旧内联已物理删除 → 技能级 `repeat`，数据驱动）
+        //   原文（1307 之外的 1305.json 共鸣解放·频隙回响；数值见 `data\角色-技能.js` 的 r1.mult/scale）
+        //   「施放后 4 秒内每 2.5 秒对目标造成一次共鸣解放伤害」→ 本体 1 段 + 追加 3 段；
+        //   mingzuo C4「【频隙回响】的段数增加 2 段」→ 追加 5 段。
+        //   现在写在 `r1.repeat = [{skill:"r1", interval:2.5, window:12.5, count:3,
+        //                          byChain:[{chain:4, count:5}], note:"频隙回响第{k1}段"}]`
+        //   （`byChain` 的 `count` 是本批补的：段数随链变、间隔不变）。
+        //   ★ 与达妮娅蚀域的差别：那条 `byChain` 换的是**间隔**，这条换的是**次数** —— 同一个键两种用法。
         // 技能级「窗口内按固定间隔重复」（★ v413 迁移批 3e：`repeat` 原语，数据驱动、引擎不认角色名）
         //   `data\角色-技能.js` 的 `sd.repeat = [{skill, interval, window, start, count, byChain, note}]`：
         //   从施放时刻 t 起、在窗口 window 秒内按 interval 秒的固定间隔**重复施放同一技能**；每一跳都是
@@ -5241,20 +5397,33 @@
           for (const _rp of _fuSd.repeat) {
             if (!_rp || !_rp.skill) continue;
             let _rpIv = Number(_rp.interval) || 0;
+            // ★ v414 迁移批 3f：`byChain` 现在**既能换间隔、也能换次数**（`count`）——
+            //   第一个用户：白芷【频隙回响】「基础 4 段 / 4 链额外 +2 段」（段数变、间隔不变）。
+            //   兼容：只写 `interval` 的老声明（达妮娅蚀域）行为一字不改。
+            let _rpCount = _rp.count;
             for (const _rb of (_rp.byChain || [])) {
               if (!_rb) continue;
-              if (_rpChain >= (Number(_rb.chain) || 0) && Number(_rb.interval) > 0) _rpIv = Number(_rb.interval);
+              if (_rpChain >= (Number(_rb.chain) || 0)) {
+                if (Number(_rb.interval) > 0) _rpIv = Number(_rb.interval);
+                if (_rb.count !== undefined && _rb.count !== null) _rpCount = _rb.count;
+              }
             }
             if (!(_rpIv > 0)) continue;
             const _rpWin = (_rp.window == null) ? 30 : Number(_rp.window);
             const _rpOff = Number(_rp.start || 0);
             const _rpFit = Math.max(0, Math.floor((_rpWin - _rpOff) / _rpIv + 1e-9));
-            const _rpN = (_rp.count == null || String(_rp.count) === "auto") ? _rpFit
-              : Math.min(_rpFit, Math.max(0, Math.round(Number(_rp.count) || 0)));
+            const _rpN = (_rpCount == null || String(_rpCount) === "auto") ? _rpFit
+              : Math.min(_rpFit, Math.max(0, Math.round(Number(_rpCount) || 0)));
             for (let k = 1; k <= _rpN; k++) {
+              // ★ v414：`note` 里可以写 `{k}` / `{k1}`（第几跳 / 第几段）—— 白芷要与旧内联的
+              //   「频隙回响第2段…」逐字相同（本体算第 1 段，所以从 2 起）。不含这两个占位符时原样追加「第k次」。
+              const _tplNote = String(_rp.note || "重复");
+              const _noteTxt = (_tplNote.indexOf("{k") >= 0)
+                ? _tplNote.replace(/\{k1\}/g, String(k + 1)).replace(/\{k\}/g, String(k))
+                : _tplNote + "第" + k + "次";
               out.push({
                 t: +(ev.t + _rpOff + _rpIv * k).toFixed(3), chr: ev.chr, skill: String(_rp.skill), auto: true,
-                srcSkill: String(ev.skill), note: (ev.note || "") + " · " + (_rp.note || "重复") + "第" + k + "次"
+                srcSkill: String(ev.skill), note: (ev.note || "") + " · " + _noteTxt
               });
             }
           }
@@ -6208,7 +6377,8 @@
       //   ★ v408 迁移批 2b-2：搬进声明侧 `DATA_STATES.心` 的 `res.txy.init`（表达式读 mode/chain，
       //   见 26 号 §4.18 D61「`res.init` / `res.max` 的表达式环境补 `mode`」），引擎不再写这一行。
       // 景燃（v363 B1）：C3【阴阳交错】窗口——施放共鸣解放·万鬼同葬（r1）后 15 秒内替换【阳变阴合】
-      let jrYinYangUntil = -1;
+      //   ★ v414 迁移批 3f：`jrYinYangUntil` 这个本地变量**已删除**（窗口改记在 `DATA_STATES.景燃` 的
+      //   `res.yinYangUntil`，由 pre 规则写、beforeHit 规则读）。
       let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
       if (xinChain >= 6) _duetCap += 1;
       if (suoChain >= 6) _duetCap = Math.max(_duetCap, 4);
@@ -6294,14 +6464,11 @@
       //     e01/e11「施放【雾气】和1个【雾化分身】」（雾气本身时长原文未给 → 取 skillInfo「雾化幻影
       //     持续时间 8 秒」，可调常量，见数据里的 QS_MIST）
       // 卜灵：五雷荡煞阵 → 雷法·一气初动/两仪交泰/三才合一（6链 25%→50%）
-      const blKey = [...axisChrs].find(function (c) { return chrCN(c) === "卜灵"; });
-      const blState = blKey ? { stage: 0, until: 0, start: 0, zhenLast: null, lastVar: null, chain: ((ECHO_CONFIG[blKey] || {}).chain || 0) } : null;
-      // v375 B5：卜灵的【电磁效应】来源真正接上后，会把「满层溢出 → 电磁爆发」这条 v371 建好的链条用起来；
-      //   溢出发生时补一条明细（层数记在目标状态上，dot 结算时由 burstStacks 自动吃公式里的 (1+0.1×层数)）
-      const _blBurstLog = function (t, n, from) {
-        effDetail.push({ t: t, name: "电磁爆发", stacks: (targetState["电磁爆发"] || {}).stacks || 0,
-          ticks: 0, dmg: 0, burstGain: n, from: from, srcBl: true });
-      };
+      // 卜灵：五雷荡煞阵 / C5 / 固有【我名地上仙】/ 雷法三段
+      //   ★ v414 迁移批 3f：`blKey` / `blState` / `_blBurstLog` **全部物理删除** —— 现由
+      //   `data\机制-状态.js` 的 `DATA_STATES.卜灵` 7 条规则承担（`tick` 原语 + `target.log` 账本 + `buff[].off`）。
+      //   旧内联 3 段（e11 生成阵 / 阵本体补齐欠账 / 变1 固有）+ 段位递进 + 三才 buff 已在数据侧按同一顺序排好。
+      //   等价证据：卜灵指纹 3 链 × 26 行 = 78 行 0 差异 + 次数断言（86 号 §3/§4）。
       // 露帕：追猎 / 荣光（施放共鸣解放·荣光欢酣于火 r01 → 队伍 35 秒）
       //   ★ v409 迁移批 3a：露帕的旧状态对象与整段内联**已物理删除** ——
       //   追猎/荣光的窗口、变奏强化、两条队伍 buff 与「除露帕外的热熔角色人数」
@@ -6316,8 +6483,9 @@
       //   ★ v397 迁移批 1：qxState 旧状态对象已物理删除（窗口/ICD 由 DATA_STATES.千咲 的
       //   anyChr 跨角色规则驱动，见 Mech.preAny）。
       // 釉瑚：4 个吉兆（e02-e05）→ 诗中物 e11 的对偶/联珠/合说加成
-      const yhKey = [...axisChrs].find(function (c) { return chrCN(c) === "釉瑚"; });
-      const yhState = yhKey ? { charms: [], chain: ((ECHO_CONFIG[yhKey] || {}).chain || 0) } : null;
+      //   ★ v414 迁移批 3f：`yhKey` / `yhState` 两个旧对象与整段内联**已物理删除** —— 现由
+      //   `data\机制-状态.js` 的 `DATA_STATES.釉瑚` 4 条规则承担（`seq` 序列窗口原语：入栈 / 满 4 判定 /
+      //   撤销 / e11 清空；见 26 号 §4.24 D88）。第二个潜在用户 = 守岸人【星域】三段递进（2d 批）。
       // 护盾/套装状态：护盾存在时触发「获得护盾」类套装
       const shieldState = { amount: 0, until: 0, source: "", lastSoh: -99 };
       const sohWindow = new Map();   // chr -> 画地类被动窗口
@@ -6663,10 +6831,10 @@
         //   ★ v408 迁移批 2b-2：整段已搬进 `DATA_STATES.心`（变1/2/3 → 应世心 +60 上限 100；
         //   变5/变6 → 照世心 +300 上限 300；e03 进统御 / z06 退统御），引擎不再持有这份状态。
         // 景燃（v363 B1）：C3【阴阳交错】——施放共鸣解放·万鬼同葬（r1）后 15 秒内，阳变阴合替换为阴阳交错
-        if (chrCN(ev.chr) === "景燃") {
-          if (String(ev.skill) === "r1") jrYinYangUntil = (ev.t || 0) + 15;
-          if (_hitOpts) _hitOpts.jrYinYang = (ev.t || 0) < jrYinYangUntil;
-        }
+        //   ★ v414 迁移批 3f：两行旧内联（`jrYinYangUntil` 赋值 + `_hitOpts.jrYinYang` 透传）**已物理删除**，
+        //   现由 `DATA_STATES.景燃` 的第 ① 条 pre 规则（`when:{skill:"r1"}` → `set:{yinYangUntil:"t + 15"}`）+
+        //   ②③ 两条 beforeHit 规则（读 `res.yinYangUntil` 选 50/36 口径）承担。
+        //   ★ r1 自己那一击也要吃 +50 口径（旧内联是先赋值再比较）→ 必须用读**实时资源**的 beforeHit 档。
         // 心（v363 B1）：模态相关的两条动态 BUFF（1311.json 原文）
         //   ① 固有【循流引兴替】·同奏模态：施放变奏技能·应世相/照世相·诸相同奏（变3/变6）→ 自身攻击 +50%，8 秒
         //      ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（`if: mode === '同奏'` + `when.skills:[变3,变6]` + buff）
@@ -6839,9 +7007,26 @@
             buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
           });
-          if (_aeOut && _aeOut.dmg) {
+          if (_aeOut && (_aeOut.dmg || (_aeOut.details && _aeOut.details.length))) {
             effTotal += _aeOut.dmg;
             for (const _aed of _aeOut.details) effDetail.push(_aed);
+          }
+          // ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` 产出的追加命中 —— 交回引擎记账。
+          //   口径与旧内联逐字一致：每跳一次 `Engine.Damage.hit`（倍率 0 覆盖、次数 1），
+          //   读 `nowActive` / `_hitOpts` 与旧代码同一份。
+          //   `times` = 本次补齐了几跳（一次事件可能补 2~4 跳，时刻都是补齐时刻 —— 段数精确、时刻近似）。
+          //   `tag`（数据里写的 `hit.tag`，如卜灵的 `blZhen`）= 数据侧语义标记；`TL.record` 只拷固定字段，
+          //   所以它**不落账本**（旧内联的 `blZhen:true` 也从未落过），只用于「这条 tick 属于谁」的自证。
+          if (_aeOut && _aeOut.hits && _aeOut.hits.length) {
+            for (const _hk of _aeOut.hits) {
+              const _waT = (typeof whiteAtkOf === "function") ? whiteAtkOf(_hk.chr) : whiteAtk;
+              for (let _iT = 0; _iT < _hk.times; _iT++) {
+                const _rT = Engine.Damage.hit(_hk.chr, _hk.skill, nowActive, _waT, null, 1, 0, _hitOpts);
+                const _recT = { t: _tEv, chr: _hk.chr, skill: _hk.skill, times: 1 };
+                if (_hk.tag) _recT[_hk.tag] = true;
+                TL.record(ledger, _recT, skillDef(_hk.chr, _hk.skill), _rT, nowActive, targetState);
+              }
+            }
           }
           // 跨系统写「偏谐值槽」（原文：集谐偏移 → 目标积累偏谐值上限 100%，同一目标 300 秒 1 次）
           if (_aeOut && _aeOut.harm && _aeOut.harm.length) {
@@ -6916,60 +7101,10 @@
         }
         // 秋水【雾气】窗口 / 莫特斐【浮翼狂想】窗口 都由 DATA_STATES 的 pre 规则写（v391 B12b）
         // 卜灵：飞雷诀·归一 → 五雷荡煞阵；两次变奏 → 两仪交泰/三才合一
-        if (blState && chrCN(ev.chr) === "卜灵" && String(ev.skill) === "e11") {
-          blState.stage = 1; blState.until = (ev.t || 0) + 24; blState.start = ev.t || 0;
-          blState.zhenLast = ev.t || 0;
-          // ★ v375 B5：五雷荡煞阵的【电磁效应】来源之一 —— mingzuo C5
-          //   「【五雷荡煞阵】生成时，立即对范围内所有目标附加 6 层【电磁效应】」
-          //   （原文 1307.json C5；阵本体每 2 秒 +2 层见下面那段）
-          if (blState.chain >= 5) {
-            var _blC5 = stackAdd(targetState, "电磁效应", 6, ev.t || 0, teamHasQX, _effCap);
-            appliedEffects.add("电磁效应");
-            effDetail.push({ t: ev.t || 0, name: "电磁效应", stacks: (targetState["电磁效应"] || {}).stacks || 0,
-              ticks: 0, dmg: 0, from: "卜灵C5·阵生成", srcBl: true });
-            // 满层再附加 → 溢出层转【电磁爆发】（v371 溢出口径，卜灵这条来源首次真正用上）
-            if (_blC5 && _blC5.burst) _blBurstLog(ev.t || 0, _blC5.burst, "卜灵C5·阵生成");
-          }
-        }
-        // ★ v375 B5：卜灵【五雷荡煞阵】本体 —— 原文 1307.json 共鸣回路「飞雷诀·归一」：
-        //   「在目标位置生成【五雷荡煞阵】，每 2 秒对范围内所有目标造成导电伤害，并添加 2 层【电磁效应】，持续 24 秒」
-        //   实现口径：阵是时间驱动的（不是命中驱动），引擎没有「定时器」，用与尤诺苍白死光同一套
-        //   「按事件时刻补齐欠账」的写法 —— 每次事件把 (t - zhenLast) 里满 2 秒的部分补成 2 层/次。
-        //   ★ 只在卜灵在队（blState 非空）时推进；阵层数走 stackAdd（含电磁爆发溢出语义）。
-        if (blState && blState.stage > 0 && blState.zhenLast != null) {
-          const _tB = ev.t || 0;
-          if (_tB <= blState.until && _tB - blState.zhenLast >= 2 && !ev.auto) {
-            const _nTick = Math.floor((_tB - blState.zhenLast) / 2);
-            const _blAdd = stackAdd(targetState, "电磁效应", 2 * _nTick, _tB, teamHasQX, _effCap);
-            appliedEffects.add("电磁效应");
-            blState.zhenLast = _tB - ((_tB - blState.zhenLast) % 2);
-            effDetail.push({ t: _tB, name: "电磁效应", stacks: (targetState["电磁效应"] || {}).stacks || 0,
-              ticks: 0, dmg: 0, from: "五雷荡煞阵" + (_nTick > 1 ? "×" + _nTick : ""), srcBl: true });
-            if (_blAdd && _blAdd.burst) _blBurstLog(_tB, _blAdd.burst, "五雷荡煞阵");
-            // 阵本体伤害：原文「每 2 秒对范围内所有目标造成导电伤害」→ 技能库 e21「五雷荡煞阵持续伤害」（Lv10 19.89%）
-            //   ★ 欠账式补齐：一次补 _nTick 段，全部记在「补齐时刻」(_tB) —— 与尤诺苍白死光同一口径（时刻近似，段数精确）
-            const _waB = (typeof whiteAtkOf === "function") ? whiteAtkOf(blKey) : whiteAtk;
-            for (let _iB = 0; _iB < _nTick; _iB++) {
-              const _rB = Engine.Damage.hit(blKey, "e21", nowActive, _waB, null, 1, 0, _hitOpts);
-              TL.record(ledger, { t: _tB, chr: blKey, skill: "e21", times: 1, blZhen: true },
-                skillDef(blKey, "e21"), _rB, nowActive, targetState);
-            }
-          }
-        }
-        // ★ v375 B5：卜灵固有技能【我名地上仙】——「变奏技能·召劾鬼神造成伤害时为目标附加 4 层【电磁效应】，
-        //   该效果每 10 秒可生效 1 次」（原文 1307.json skill[1004305]）
-        if (blState && chrCN(ev.chr) === "卜灵" && String(ev.skill) === "变1"
-          && (blState.lastVar == null || (ev.t || 0) - blState.lastVar >= 10)) {
-          const _blV = stackAdd(targetState, "电磁效应", 4, ev.t || 0, teamHasQX, _effCap);
-          appliedEffects.add("电磁效应");
-          if (_blV && _blV.burst) _blBurstLog(ev.t || 0, _blV.burst, "卜灵固有·我名地上仙");
-          blState.lastVar = ev.t || 0;
-          effDetail.push({ t: ev.t || 0, name: "电磁效应", stacks: (targetState["电磁效应"] || {}).stacks || 0,
-            ticks: 0, dmg: 0, from: "卜灵固有·我名地上仙", srcBl: true });
-        }
-        if (blState && blState.stage > 0 && (ev.t || 0) <= blState.until && sd.type === "变奏" && blState.stage < 3) {
-          blState.stage++;
-        }
+        //   ★ v414 迁移批 3f：**整段旧内联已物理删除**（e11 生成阵 / C5 +6 层 / 阵本体按事件补齐欠账 /
+        //   变1 固有 +4 层 / 段位递进 / 三才 buff 与撤销，共 6 段）—— 现由 `DATA_STATES.卜灵` 的 7 条规则
+        //   在 `phase:"afterEffects"` 档按声明顺序执行（tick 原语 + `target.log` 账本 + `buff[].off`）。
+        //   阵本体的伤害行由 `Mech.afterEffects` 返回的 `hits` 交给引擎记账（见上面 `_aeOut.hits` 那段）。
         // 露帕【追猎】/【荣光】
         //   ★ v409 迁移批 3a：整段旧内联（追猎窗口 / 变奏强化 / 两条追猎 buff / 荣光封顶 / 两条撤销）
         //   与旧状态对象**已物理删除** —— 原文（1207.json 共鸣解放 + 固有【胜利为我呼嚎】）：
@@ -6979,14 +7114,8 @@
         //   现由 `data\机制-状态.js` 的 `DATA_STATES.露帕` 6 条规则承担：
         //     「除露帕外的热熔人数」= 通用原语 `team.countOf('热熔', self)`、「队伍热熔人数」= `team.countOf('热熔')`
         //     （26 号 §4.19 D64）。逐位等价：指纹 3 链 × 17 行 = 51 行 0 差异（81 号 §3）。
-        if (blState && blState.stage >= 2 && (ev.t || 0) <= blState.until) {
-          const _blVal = blState.stage >= 3 ? (blState.chain >= 6 ? 0.50 : 0.25) : 0.10;
-          buffMap.set("bl_sanji", {
-            id: "bl_sanji", name: "雷法·" + (blState.stage >= 3 ? "三才合一" : "两仪交泰")
-              + " 共鸣技能+" + (_blVal * 100) + "%", zone: "skill", skillTypes: ["共鸣技能"], value: _blVal,
-            start: blState.start, end: blState.until, team: true, scope: "onfield", who: "卜灵"
-          });
-        } else if (buffMap.has("bl_sanji")) buffMap.delete("bl_sanji");
+        // ★ v414 迁移批 3f：卜灵的「雷法·两仪交泰/三才合一」buff 与撤销**已物理删除** —— 现由
+        //   `DATA_STATES.卜灵` ⑥⑦ 两条 anyChr 规则写（`buff[].skillTypes` 是本批给 `_mkBuff` 补的字段）。
         // 丹瑾2链：目标带【朱蚀之刻】时，丹瑾伤害+20%
         //   ★ v405 迁移批 2a-2：整段旧内联已物理删除 —— 现由 `data\机制-状态.js` 的 `DATA_STATES.丹瑾`
         //   两条互补规则承担（`phase:"after"` + `if:"target['朱蚀之刻'] > 0"` 写 `dj_c2_dmg` /
@@ -7020,34 +7149,10 @@
           }
         }
         // 釉瑚：吉兆组合 → 诗中物伤害加成（2链额外生效一次）
-        if (yhState && chrCN(ev.chr) === "釉瑚") {
-          const _sidY = String(ev.skill);
-          if (["e02", "e03", "e04", "e05"].indexOf(_sidY) >= 0) {
-            yhState.charms.push(_sidY);
-            if (yhState.charms.length > 4) yhState.charms.shift();
-            if (yhState.charms.length === 4) {
-              const _cnt = {};
-              yhState.charms.forEach(function (c) { _cnt[c] = (_cnt[c] || 0) + 1; });
-              const _vals = Object.keys(_cnt).map(function (k) { return _cnt[k]; });
-              const _max = Math.max.apply(null, _vals);
-              let _combo = 0, _comboName = "";
-              if (_max >= 3) { _combo = 1.75; _comboName = _max === 4 ? "合说·联珠" : "联珠"; }
-              else if (_max === 2 && _vals.filter(function (v) { return v === 2; }).length >= 2) { _combo = 0; _comboName = "双关"; }
-              else if (_max === 2) { _combo = 0.70; _comboName = "对偶"; }
-              if (_combo > 0) {
-                buffMap.set("yh_combo", {
-                  id: "yh_combo", name: "诗中物·" + _comboName + (yhState.chain >= 2 ? "（2链额外一次）" : ""),
-                  zone: "mult", value: _combo * (yhState.chain >= 2 ? 2 : 1), onlySkills: ["e11"],
-                  start: (ev.t || 0), end: (ev.t || 0) + 10, forChr: ["釉瑚"], scope: "self", who: "釉瑚"
-                });
-              } else if (buffMap.has("yh_combo")) buffMap.delete("yh_combo");
-            }
-          }
-          if (_sidY === "e11") {
-            yhState.charms = [];
-            if (buffMap.has("yh_combo")) buffMap.delete("yh_combo");
-          }
-        }
+        //   ★ v414 迁移批 3f：整段旧内联已物理删除 —— 现由 `DATA_STATES.釉瑚` 的 4 条规则承担：
+        //     ① 入栈（e02~e05 → `seq.charms`，满 4 条挤掉最旧的）② 满 4 判定 → 写 `yh_combo`（mult/onlySkills e11/10 秒）
+        //     ③ 双关 / 四个全不同 → `buff.off` 撤销 ④ e11 → 清空序列 + 撤销。
+        //   等价性：釉瑚指纹 2 链 × 31 行 = 62 行 0 差异（86 号 §3），四种组合全覆盖。
         // 能量回复：协奏能量（数据 energy.concerto）
         if (sd.energy && sd.energy.concerto) {
           const _cVal = Number(sd.energy.concerto) || 0;

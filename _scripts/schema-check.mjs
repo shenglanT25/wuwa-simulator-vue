@@ -446,29 +446,51 @@ for (const chr of Object.keys(SKILLS_DB)) {
       if (!(win > 0)) hard("S5", `${t2} window 必须是正数（秒）`);
       const off = (rp.start == null) ? 0 : Number(rp.start);
       if (!(off >= 0) || !(off < win)) hard("S5", `${t2} start=${rp.start} 越界（要 0 ≤ start < window）`);
-      // byChain：按共鸣链换间隔（取 ≤ 当前链数的最大门槛）
+      // byChain：按共鸣链换间隔 / 换次数（取 ≤ 当前链数的最大门槛）
+      //   ★ v414 迁移批 3f：`count` 也能按链换（第一个用户 = 白芷【频隙回响】「基础 4 段 / 4 链 +2 段」）——
+      //     与达妮娅蚀域的「换间隔」是同一个键的两种用法。
       const ivs = [iv];
+      // 每个「链门槛 → 间隔/次数」档位各算一次「窗口里排得下几次」，count 的越界按**该档自己的间隔**判
+      const branches = [{ chain: -1, iv: iv, count: rp.count }];
       for (const [bi, rb] of ((rp.byChain || [])).entries()) {
         const t3 = `${t2}.byChain[${bi}]`;
-        if (!rb || typeof rb !== "object" || Array.isArray(rb)) { hard("S5", `${t3} 必须是对象 {chain, interval}`); continue; }
+        if (!rb || typeof rb !== "object" || Array.isArray(rb)) { hard("S5", `${t3} 必须是对象 {chain, interval, count}`); continue; }
         for (const k of Object.keys(rb)) {
-          if (!["chain", "interval", "note"].includes(k)) hard("S5", `${t3} 有未知参数 "${k}"（可用：chain / interval / note）`);
+          if (!["chain", "interval", "count", "note"].includes(k)) hard("S5", `${t3} 有未知参数 "${k}"（可用：chain / interval / count / note）`);
         }
         if (!(Number(rb.chain) >= 0 && Number(rb.chain) <= 6)) hard("S2", `${t3} chain=${rb.chain} 越界（0..6）`);
-        if (!(Number(rb.interval) > 0)) hard("S5", `${t3} interval 必须是正数（秒）`);
-        else ivs.push(Number(rb.interval));
+        const _hasIv = rb.interval != null;
+        if (_hasIv && !(Number(rb.interval) > 0)) hard("S5", `${t3} interval 必须是正数（秒）`);
+        if (!_hasIv && rb.count == null) hard("S5", `${t3} 至少写 interval 或 count 之一（否则这一档等于没写）`);
+        if (_hasIv) ivs.push(Number(rb.interval));
+        if (rb.count != null && String(rb.count) !== "auto") {
+          const n = Number(rb.count);
+          if (!(Number.isInteger(n) && n >= 1)) hard("S5", `${t3} count=${rb.count} 必须是正整数或 "auto"`);
+        }
+        branches.push({ chain: Number(rb.chain) || 0, iv: _hasIv ? Number(rb.interval) : null, count: rb.count });
       }
       // 次数：正整数 或 "auto"（= 窗口内排得下几次就几次）；显式次数超过窗口容量的部分会被截断 = 白写
       const fitOf = (x) => (x > 0 && win > off) ? Math.floor((win - off) / x + 1e-9) : 0;
       const fitMax = Math.max.apply(null, ivs.map(fitOf));
-      if (rp.count != null && String(rp.count) !== "auto") {
-        const n = Number(rp.count);
-        if (!(Number.isInteger(n) && n >= 1)) hard("S5", `${t2} count=${rp.count} 必须是正整数或 "auto"`);
-        else if (n > fitMax) {
-          hard("S5", `${t2} count=${n} 超过「窗口内排得下的次数」（window ${win}s / interval ${iv}s → 最多 ${fitMax} 次；`
-            + `多写的会被窗口截断 = 白写；想让窗口决定次数就写 count:"auto"）`);
+      const _chkCount = (cnt, ivOf, where) => {
+        if (cnt != null && String(cnt) !== "auto") {
+          const n = Number(cnt);
+          if (!(Number.isInteger(n) && n >= 1)) hard("S5", `${where} count=${cnt} 必须是正整数或 "auto"`);
+          else if (n > fitOf(ivOf)) {
+            hard("S5", `${where} count=${n} 超过「窗口内排得下的次数」（window ${win}s / interval ${ivOf}s → 最多 ${fitOf(ivOf)} 次；`
+              + `多写的会被窗口截断 = 白写；想让窗口决定次数就写 count:"auto"）`);
+          }
         }
-      } else if (fitMax < 1) {
+      };
+      _chkCount(rp.count, iv, t2);
+      for (const br of branches) {
+        if (br.chain < 0) continue;
+        const _iv = (br.iv == null) ? iv : br.iv;
+        const _cnt = (br.count == null) ? rp.count : br.count;
+        _chkCount(_cnt, _iv, `${t2}.byChain(chain≥${br.chain})`);
+      }
+      if ((rp.count == null || String(rp.count) === "auto")
+        && branches.every(b => (b.count == null || String(b.count) === "auto")) && fitMax < 1) {
         hard("S5", `${t2} 窗口内一次都排不下（window ${win}s / interval ${iv}s / start ${off}s）`);
       }
     }
@@ -696,6 +718,132 @@ for (const chr of Object.keys(STATES)) {
   for (const id of resIds) {
     if (flags.includes(id)) { if (!flagsUsed.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 是标志位但没有任何规则 set/clear 它`); continue; }
     if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
+  }
+}
+
+// ---------------------------------------------------------------- v414 迁移批 3f 的四个原语契约
+//   ★ 为什么都放在契约层：这四个原语**写错了都不报错，只是数字悄悄变**（`tick` 少跳、`seq` 判不出组合、
+//     `panel.*` 在别的档恒为 0、`repeat.byChain.count` 拼错 = 段数不涨）—— 正是「时序/序列型机制」
+//     最容易「数字看着对、机制其实没跑」的地方（26 号 §4.24 D87~D90）。
+//   ① `panel.*`：只在 `before` / `beforeHit` 两档有真值（引擎 `_PANEL_CTX` 只在 `Engine.Damage.hit` 里设），
+//      写在别的档 = 恒 0 → 硬错误；引用的成员也必须在白名单里（`panel.lif` 拼错 = NaN = 静默）。
+//   ② `seq`：`def.seq` 是「名单 → {max}」的字典；规则的 `seqPush.list` 必须是已声明名单，
+//      `seqClear` 里的名字同样；表达式里的 `seq.<成员>` 必须在白名单（`seq.n/max/pairs/count/codes` 或某张名单）。
+//   ③ `tick`：键白名单 + `every>0` + `untilRes`/`lastRes` 必须是**数字资源** + `hit.skill` 必须在技能库里
+//      （S2）。写错 = 永不跳或跳在错的地方。
+//   ④ `target.log` / `targets[].log`：账本明细（旧内联的 `effDetail.push`）形状 —— `from` 必填。
+const PANEL_API = ["life", "lifeBase", "atk", "def", "crit", "cdm", "er"];
+const SEQ_API = ["n", "max", "pairs", "codes", "count"];
+const TICK_KEYS = ["every", "untilRes", "lastRes", "skipAuto", "effect", "hit", "note"];
+for (const chr of Object.keys(STATES)) {
+  if (chr.startsWith("_")) continue;
+  const st = STATES[chr] || {};
+  const resIds = Object.keys(st.res || {});
+  const numRes = resIds.filter(k => !(st.res[k] || {}).flag);
+  const seqNames = Object.keys(st.seq || {});
+  const tagR = `DATA_STATES.${chr}`;
+  // ② `def.seq` 的形状
+  for (const nm of seqNames) {
+    const spec = st.seq[nm] || {};
+    if (!(Number(spec.max) >= 1)) hard("S5", `${tagR}.seq.${nm}.max 必须是 ≥1 的整数（窗口长度）`);
+    for (const k of Object.keys(spec)) {
+      if (!["max", "note"].includes(k)) hard("S5", `${tagR}.seq.${nm} 有未知参数 "${k}"（可用：max / note）`);
+    }
+  }
+  for (const [i, rule] of (st.rules || []).entries()) {
+    const tag = `${tagR}.rules[${i}]`;
+    // ③ `tick`
+    if (rule.tick) {
+      const tk = rule.tick;
+      for (const k of Object.keys(tk)) {
+        if (!TICK_KEYS.includes(k)) hard("S5", `${tag}.tick 有未知参数 "${k}"（可用：${TICK_KEYS.join(" / ")}；拼错 = 静默不跳）`);
+      }
+      if (!(Number(tk.every) > 0)) hard("S5", `${tag}.tick.every 必须是正数（秒）`);
+      for (const rk of ["untilRes", "lastRes"]) {
+        if (!tk[rk]) hard("S5", `${tag}.tick 缺 ${rk}（窗口截止时刻 / 上次补齐时刻的资源名）`);
+        else if (!numRes.includes(String(tk[rk]))) hard("S5", `${tag}.tick.${rk}="${tk[rk]}" 不是已声明的数字资源`);
+      }
+      if (tk.untilRes && tk.lastRes && String(tk.untilRes) === String(tk.lastRes)) {
+        hard("S5", `${tag}.tick 的 untilRes 与 lastRes 不能是同一个资源（一是窗口、一是补齐游标）`);
+      }
+      if (tk.effect) {
+        for (const k of Object.keys(tk.effect)) {
+          if (!["name", "per", "log"].includes(k)) hard("S5", `${tag}.tick.effect 有未知参数 "${k}"（可用：name / per / log）`);
+        }
+        if (!tk.effect.name) hard("S5", `${tag}.tick.effect 缺 name（附加哪个效应）`);
+        else if (!EFFECTS.includes(String(tk.effect.name))) {
+          hard("S2", `${tag}.tick.effect.name="${tk.effect.name}" 不是枚举里的效应名（可用：${EFFECTS.join(" / ")}）`);
+        }
+        if (tk.effect.per == null) hard("S5", `${tag}.tick.effect 缺 per（每跳附加几层）`);
+      }
+      if (tk.hit) {
+        for (const k of Object.keys(tk.hit)) {
+          if (!["skill", "tag", "note"].includes(k)) hard("S5", `${tag}.tick.hit 有未知参数 "${k}"（可用：skill / tag / note）`);
+        }
+        if (!tk.hit.skill) hard("S5", `${tag}.tick.hit 缺 skill（每跳打哪个技能）`);
+        else if (!codesOf(chr).includes(String(tk.hit.skill))) {
+          hard("S2", `${tag}.tick.hit.skill="${tk.hit.skill}" 不在 ${chr} 的技能库里（永不施放）`);
+        }
+      }
+      if (rule.phase !== "afterEffects") {
+        warn("S5", `${tag}.tick 建议写在 phase:"afterEffects"（旧内联的位置；写在别的档结算顺序会变）`);
+      }
+    }
+    // ② `seqPush` / `seqClear`
+    if (rule.seqPush) {
+      if (!rule.seqPush.list) hard("S5", `${tag}.seqPush 缺 list（推到哪张名单）`);
+      else if (!seqNames.includes(String(rule.seqPush.list))) {
+        hard("S5", `${tag}.seqPush.list="${rule.seqPush.list}" 没在 ${tagR}.seq 里声明（可用：${seqNames.join(" / ") || "（无）"}）`);
+      }
+      for (const k of Object.keys(rule.seqPush)) {
+        if (!["list", "value"].includes(k)) hard("S5", `${tag}.seqPush 有未知参数 "${k}"（可用：list / value）`);
+      }
+    }
+    if (rule.seqClear) {
+      if (!Array.isArray(rule.seqClear)) hard("S5", `${tag}.seqClear 必须是数组（要清空的名单名）`);
+      else for (const nm of rule.seqClear) {
+        if (!seqNames.includes(String(nm))) hard("S5", `${tag}.seqClear 里的 "${nm}" 没在 ${tagR}.seq 里声明`);
+      }
+    }
+    // ① `panel.*` 的档位 + 成员
+    const _panelStrs = [rule.if].concat(_buffStrs(rule));
+    for (const bag of [rule.add, rule.use]) for (const v of Object.values(bag || {})) _panelStrs.push(v);
+    for (const s of _panelStrs) {
+      if (typeof s !== "string" || s.indexOf("panel.") < 0) continue;
+      const ph = rule.phase || ((rule.add || rule.use) ? "before" : "pre");
+      if (ph !== "before" && ph !== "beforeHit") {
+        hard("S5", `${tag} 用了 panel.* 但 phase="${ph}"：面板快照只在命中内（before / beforeHit）有真值，别的档恒为 0`);
+      }
+      for (const m of s.matchAll(/\bpanel\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (PANEL_API.indexOf(m[1]) < 0) hard("S5", `${tag} 用了不存在的面板成员 panel.${m[1]}（可用：${PANEL_API.join(" / ")}）`);
+      }
+    }
+    // ② `seq.*` 的成员
+    for (const s of _panelStrs) {
+      if (typeof s !== "string" || s.indexOf("seq.") < 0) continue;
+      for (const m of s.matchAll(/\bseq\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        const nm = m[1];
+        if (SEQ_API.indexOf(nm) < 0 && !seqNames.includes(nm)) {
+          hard("S5", `${tag} 用了不存在的序列成员 seq.${nm}（可用：${SEQ_API.join(" / ")}${seqNames.length ? " / " + seqNames.join(" / ") : ""}）`);
+        }
+      }
+    }
+    // ④ `target.log`
+    const _tgtList = (rule.target ? [rule.target] : []).concat(Array.isArray(rule.targets) ? rule.targets : []);
+    for (const sp of _tgtList) {
+      if (!sp || !sp.log) continue;
+      if (!sp.log.from) hard("S5", `${tag} target.log 缺 from（账本明细要写清是谁加的）`);
+      for (const k of Object.keys(sp.log)) {
+        if (!["from", "burstFrom"].includes(k)) hard("S5", `${tag} target.log 有未知参数 "${k}"（可用：from / burstFrom）`);
+      }
+      if (!sp.effect) warn("S5", `${tag} target.log 只对 effect:true 的附加生效（直接写层数没有「附加」这一步）`);
+    }
+    // `buff[].skillTypes` 必须是类型枚举
+    for (const bf of (rule.buff || [])) {
+      for (const t of (bf.skillTypes || [])) {
+        if (TYPES.indexOf(t) < 0) hard("S5", `${tag} buff.skillTypes 含未知类型 "${t}"（可用：${TYPES.join(" / ")}）`);
+      }
+    }
   }
 }
 

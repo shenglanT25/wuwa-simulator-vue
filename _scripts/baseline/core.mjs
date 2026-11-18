@@ -147,9 +147,40 @@ export async function openEngine() {
     })(${L(planId)})`));
   }
 
-  /** 纯乘区注入（维度④）：whiteAtk 固定 1000、activeBuffs 只有注入条目 */
+  /** 纯乘区注入（维度④）：whiteAtk 固定 1000、activeBuffs 只有注入条目
+   *  ★ v414 迁移批 3f：**声明侧的「面板换算」类机制**（规则里出现 `panel.`，如景燃的每 1000 生命上限
+   *    换算成攻击/热熔）只在「带 mech token 的命中」里生效 → 直接调 `Engine.Damage.hit` 读不到它，
+   *    基座会因为「机制不算」而与公式推导对不上（`unit/景燃/r1/elem+0.1` 一度报漂移）。
+   *    做法（数据驱动、不认角色名）：这类角色的注入卡改走**一次真实模拟** ——
+   *    把注入条目临时 push 进静态 BUFFS（`chr:"*"` + `dur:999` = 常驻），跑完立刻移除。
+   *    其余角色仍走原来的直调路径（行为一字不改）。 */
   function hitDirect(key, sid, buffs) {
     return JSON.parse(run(`(function(key, sid, buffs){
+      var _panelCh = false;
+      try {
+        var S = window.DATA_STATES || {};
+        var def = S[chrCN(key)] || S[key];
+        if (def) _panelCh = JSON.stringify(def).indexOf("panel.") >= 0;
+      } catch (e) { }
+      if (_panelCh) {
+        var inj = (buffs || []).map(function (b) {
+          return Object.assign({}, b, { chr: "*", dur: 999, skill: "任意", team: false, who: b.who || "注入" });
+        });
+        for (var i = 0; i < inj.length; i++) DATA_BUFFS.push(inj[i]);
+        var rs;
+        try { rs = runSimulation([{ t: 1, chr: key, skill: sid, mult: null, times: 1, res: 0, note: "" }], null); }
+        finally {
+          for (var j = 0; j < inj.length; j++) {
+            var k = DATA_BUFFS.lastIndexOf(inj[j]);
+            if (k >= 0) DATA_BUFFS.splice(k, 1);
+          }
+        }
+        var h = (rs.hits || []).filter(function (x) { return String(x.sid) === String(sid); })[0] || {};
+        var d = h.detail || {};
+        return JSON.stringify({ dmg: h.dmg, mult: h.mult, critExp: d.critExp, defF: d.defF,
+          dmgMult: d.dmgMult, deepMult: d.deepMult, finalMult: d.finalMult,
+          applied: d.appliedBuffIds, types: d.types });
+      }
       var r = Engine.Damage.hit(key, sid, buffs, 1000, null, 1, 0);
       return JSON.stringify({ dmg: r.dmgVal, mult: r.mult, critExp: r.critExp, defF: r.defF,
         dmgMult: r.dmgMult, deepMult: r.deepMult, finalMult: r.finalMult,
