@@ -2076,6 +2076,8 @@
   <!-- B0 · v362：声明式机制（window.DATA_STATES / window.DATA_MODS，由引擎里的 window.Mech 解释） -->
   <script src="data/机制-状态.js"></script>
   <script src="data/机制-修正.js"></script>
+  <!-- ★ v416 迁移批 4-2：预设轴（两条内置方案）—— 以角色为键的静态配置，改方案不改 HTML -->
+  <script src="data/方案-预设.js"></script>
 
   <script>
     // ============================================================
@@ -2581,73 +2583,16 @@
         delete t[canonKey(k)]; return true;
       }
     });
-    // 2026-11-08：三把武器按用户截图显式指定（literal 里批量替换会误伤，这里点名设置）
-
-    ECHO_CONFIG.zan.weaponName = "焰光裁定";
-    ECHO_CONFIG.zan.weapon = 1;
-    ECHO_CONFIG.fei.weaponName = "和光回唱";
-    ECHO_CONFIG.fei.weapon = 1;
-    if (ECHO_CONFIG["漂泊者-衍射"]) { ECHO_CONFIG["漂泊者-衍射"].weaponName = "千古洑流"; ECHO_CONFIG["漂泊者-衍射"].weapon = 5; }
-    // 角色的默认专武（只存名字，数据从 WEAPON_DB 取；不再手写数据）
+    // ★ v416 迁移批 4-2：三把武器（zan / fei / 漂泊者-衍射）的**名字与精炼等级**全部搬进
+    //   `data\角色-面板.js`（`DATA_DEFAULT_WEAPON` / `DATA_DEFAULT_WEAPON_LEVEL`）—— 名字与
+    //   WEAPONS 的默认专武同名，所以这里只需要按数据把「精炼等级」写进 ECHO_CONFIG；
+    //   `wpOf()` 拿到的仍是同一把武器、同一副词条、同一谐振阶（逐位等价，见 88 号 §4）。
+    for (const _wk in (window.DATA_DEFAULT_WEAPON_LEVEL || {})) {
+      if (ECHO_CONFIG[_wk]) ECHO_CONFIG[_wk].weapon = window.DATA_DEFAULT_WEAPON_LEVEL[_wk];
+    }
+    // 角色的默认专武（只存名字，数据从 WEAPON_DB 取；"谁拿哪把"在 data\角色-面板.js 的 DATA_DEFAULT_WEAPON）
     const WEAPONS = (function () {
-      const DEF_WN = {
-        zan: "焰光裁定", fei: "和光回唱", chun: "裁春", lok: "悲喜剧", qing: "云琅",
-        da: "赝作的矮星", mo: "宙算仪轨", jin: "时和岁稔", shou: "星序协响",
-        // v367（用户拍板）：折枝「掣傀之手」是 1.0 的音感仪，不是她的专武 ——
-        //   appfeng 1105.json official.weapon[0] = 琼枝冰绡（音感仪 5★），按官方首位改正。
-        zhe: "琼枝冰绡",
-        "心": "玉阙玄华", xin: "玉阙玄华", "锁暝": "沉冥", suo: "沉冥",
-        // v366 §32 批：B3 报告 Q1/Q2 —— 两个人的专武此前完全没映射（白值/副词条/谐振全 0）
-        //   爱弥斯：appfeng 1210.json official.weapon[0] = 永远的启明星（迅刀 5★），31 号文档已核
-        //   琳奈：appfeng 1509.json official.weapon[0] = 溢彩荧辉（**佩枪** 5★）
-        //     —— 同批把 data\角色-面板.js 里她的武器类型从「迅刀」改成「佩枪」（官方 weaponType=佩枪），
-        //        否则 wpOf() 会在迅刀库里找不到这把枪，白值恒 375
-        "爱弥斯": "永远的启明星", "琳奈": "溢彩荧辉",
-        // v367（用户拍板）：陆·赫斯专武 —— appfeng 1510.json official.weapon[0] = 白昼之脊（臂铠 5★，V3.1 ↔ 陆·赫斯 V3.1）。
-        //   谐振「缝合晨昏」按原文接（见 data\武器-数据.js 同名条目的 reso）。
-        "陆·赫斯": "白昼之脊",
-        // v375 B5：2.3~2.5 段五人的专武此前**完全没登记**（白值/副词条/谐振全 0）→ 按 appfeng official.weapon[0] 补：
-        //   夏空 1407 → 林间的咏叹调（佩枪 5★）；卡提希娅 1409 → 不屈命定之冠（迅刀 5★）
-        //   露帕 1207 → 焰痕（长刃 5★）；弗洛洛 1608 → 幽冥的忘忧章（音感仪 5★）；卜灵 1307 → 漪澜浮录（音感仪 5★）
-        //   ★ 同批把 data\角色-面板.js 的武器类型改正：夏空 迅刀→佩枪、露帕 臂铠→长刃（官方 weaponType）
-        "夏空": "林间的咏叹调", "卡提希娅": "不屈命定之冠", "露帕": "焰痕",
-        "弗洛洛": "幽冥的忘忧章", "卜灵": "漪澜浮录",
-        // v378 B6：2.0~2.2 段四人的专武 —— 按 appfeng official.weapon[0]（官方首发位）登记。
-        //   洛可可 1606：此前挂「万物持存的注释」（= 护盾流武器，她没有护盾来源；数据侧「悲喜剧」本来就对）
-        //     → 官方首位 **悲喜剧**（臂铠 5★）；白值 375+500 → 375+588 = 963
-        //   珂莱塔 1107 → **死与舞**（佩枪 5★，暴伤 72%）／布兰特 1206 → **不灭航路**（迅刀 5★，共鸣效率 77.04%）
-        //   坎特蕾拉 1607 → **海的呢喃**（音感仪 5★，暴伤 72%）
-        //   实测：三条挂上后两条基线一位没动（都不在预设两队里，见 47 号报告 §5.4）。
-        "珂莱塔": "死与舞", "布兰特": "不灭航路", "坎特蕾拉": "海的呢喃"
-        ,
-        // v380 B7：1.3~1.4 段 —— 釉瑚 / 灯灯 的专武此前**完全没登记**（wpOf 拿不到 → 白值/副词条/谐振全 0）。
-        //   按 appfeng official.weapon[0]（官方首发位）：釉瑚 1106 → **擎渊怒涛**（臂铠 5★，副词条攻击% 36.45%，
-        //   谐振「共鸣技能/普攻互相增伤 10%~20%」）；灯灯 1504 → **浩境粼光**（长刃 5★，副词条攻击% 36.45%，
-        //   谐振「共鸣技能后共鸣解放增伤 7%~14%，叠 3 层」）。
-        //   守岸人（shou 星序协响）与椿（chun 裁春）早就在表里，本轮只核对不改。
-        //   实测：两人都不在预设两队 → 两条基线一位没动（49 号 §5）。
-        "釉瑚": "擎渊怒涛", "灯灯": "浩境粼光",
-        // v383 B8：相里要 1305 的专武此前**完全没登记**（wpOf 拿不到 → 白值/副词条/谐振全 0；27 号「专武=通」）。
-        //   按 appfeng 1305.json official.weapon[0] = **诸方玄枢**（臂铠 5★；原文 `mc.appfeng.com/json/weapon/21040016.json`：
-        //   白值 587.5 / 副词条 暴击 24.3% / 谐振「全属性伤害加成 +12%；施放共鸣解放时自身共鸣解放伤害加成 +48%，持续 8 秒；
-        //   施放共鸣技能时该效果延长 5 秒，最多延长 3 次」——数据里已有 8 秒那半，「延长」未建模，见 53 号 §2.4）。
-        //   他不在预设两队 → 两条基线不动。
-        "相里要": "诸方玄枢",
-        // v384 B9：长离 1205 的专武此前**完全没登记**（wpOf 拿不到 → 白值/副词条/谐振全 0；27 号「专武=通」）。
-        //   按 appfeng 1205.json official.weapon[0] = **赫奕流明**（迅刀 5★；原文 `json/weapon/21020016.json`：
-        //   白值 587 / 副词条 暴击伤害 48.6% / 谐振「丹煌灼羽」攻击 +12%；造成伤害获得 1 层【灼羽】（每 0.5 秒 1 层）、
-        //   施放共鸣技能额外 +5 层，每层共鸣技能伤害加成 +4%，可叠 14 层，满 14 层的 12 秒后清空）。
-        //   数据侧 武器-数据.js 早就对（ly:14 / 0.04×14），缺的只是这张映射表 → 本批只补一行。
-        "长离": "赫奕流明",
-        // v389 B11（1.0 段漂泊者四形态）：按 appfeng `official.weapon[0]`（官方首发位）补映射 ——
-        //   此前**只有衍射**挂上了（引擎按用户截图显式指定 `ECHO_CONFIG["漂泊者-衍射"].weaponName`），
-        //   另外三个形态 wpOf() 拿到空 → 白值 0 / 无副词条 / 无谐振（27 号「专武=通」）。
-        //   导电 1309 · 千古洑流（迅刀 5★，暴击 24.3%，谐振「共鸣技能后攻击 +6%/10s 叠 2 层」）
-        //   气动 1406 · 血誓盟约（迅刀 5★，共鸣效率 38.88%，谐振「治疗时共鸣技能增伤 6 秒 / 缥缈无相后全队气动加深 30 秒」）
-        //   湮灭 1604 · 千古洑流（同上）｜衍射 1501 · 千古洑流（与显式指定同一把，这里只让 DEF_WN 与之一致）
-        "漂泊者-导电": "千古洑流", "漂泊者-气动": "血誓盟约",
-        "漂泊者-湮灭": "千古洑流", "漂泊者-衍射": "千古洑流"
-      };
+      const DEF_WN = window.DATA_DEFAULT_WEAPON || {};
       const o = {};
       const pick = (nm) => {
         for (const t in WEAPON_DB) {
@@ -2759,63 +2704,9 @@
     //   （A=普攻 E=共鸣技能 R=共鸣解放 Q=声骸 Z=重击 F=处决）
 
 
-    const DEFAULT_AXIS_JIN = [
-      // ★ v388：循环边界行（不产生伤害）——27.8 秒的轴首尾相接，上一轮末尾今汐换下场时施放的
-      //   延奏【驭时】把「韶华共济」的触发间隔从 3 秒缩到 1 秒、持续 20 秒 → 盖住本轮的 0~20 秒。
-      //   不写这一行，韶光在轴前半段只能按 3 秒 ICD 攒（实测 13.8 秒内最多 17~18 点）。
-      { t: 0.0, chr: "jin", skill: "延1", note: "今汐·延奏·驭时（循环边界：上一轮末尾换下场，韶光间隔 3 秒→1 秒·20 秒）" },
-      // ===== 启动：守AAA → 折RAAA → 守AZQR协奏 =====
-      { t: 0.0, chr: "shou", skill: "a1", note: "守岸人·普攻1" },
-      { t: 0.4, chr: "shou", skill: "a2", note: "守岸人·普攻2" },
-      { t: 0.8, chr: "shou", skill: "a3", note: "守岸人·普攻3" },
-      { t: 1.2, chr: "shou", skill: "a4", note: "守岸人·普攻4（守AAA 连段收尾）" },
-      { t: 1.4, chr: "zhe", skill: "r1", note: "折枝·共鸣解放·墨鹤(协同叠韶光)" },
-      { t: 2.2, chr: "zhe", skill: "a01", note: "折枝·普攻1" },
-      { t: 2.6, chr: "zhe", skill: "a02", note: "折枝·普攻2" },
-      { t: 3.0, chr: "zhe", skill: "a03", note: "折枝·普攻3" },
-      { t: 3.3, chr: "shou", skill: "a1", note: "守岸人·普攻1（守AZQR 的 A）" },
-      { t: 3.6, chr: "shou", skill: "z1", note: "守岸人·重击" },
-      { t: 4.2, chr: "shou", skill: "q", note: "守岸人·声骸技能" },
-      { t: 4.8, chr: "shou", skill: "r01", note: "守岸人·解放·终末回环(展开浅析星域;深潜/解限随队伍变奏逐段递进)" },
-      { t: 5.8, chr: "shou", skill: "延1", note: "守岸人·协奏延奏(全伤加深15%·触发隐世回光+星序)" },
-      // ===== 第一喷 =====
-      { t: 6.4, chr: "jin", skill: "变1", note: "今汐·变奏·蟠龙清辉" },
-      { t: 7.0, chr: "jin", skill: "e11", note: "今汐·E2 神霓飞芒(进乘岁凌霄)" },
-      { t: 8.0, chr: "zhe", skill: "变1", note: "折枝·变奏" },
-      { t: 8.6, chr: "zhe", skill: "e01", note: "折枝·共鸣技能" },
-      { t: 9.2, chr: "zhe", skill: "a01", note: "折枝·普攻" },
-      { t: 10.0, chr: "jin", skill: "e21", note: "今汐·凌霄普攻1" },
-      { t: 10.4, chr: "jin", skill: "e22", note: "今汐·凌霄普攻2" },
-      { t: 10.8, chr: "jin", skill: "e23", note: "今汐·凌霄普攻3" },
-      { t: 11.4, chr: "jin", skill: "q", note: "今汐·声骸技能" },
-      { t: 12.2, chr: "jin", skill: "e31", note: "今汐·E3 逐天取月" },
-      { t: 13.2, chr: "jin", skill: "a1", note: "今汐·普攻" },
-      { t: 13.8, chr: "jin", skill: "e42", note: "今汐·E4 惊龙破空·喷①（韶光按原文自动积累，轴行留空=自动）" },
-      // ===== 过渡（折枝续协同 / 守岸人补治疗）=====
-      { t: 15.4, chr: "zhe", skill: "e01", note: "折枝·共鸣技能" },
-      { t: 16.0, chr: "zhe", skill: "e02", note: "折枝·共鸣技能·进阶" },
-      { t: 16.8, chr: "shou", skill: "e01", note: "守岸人·共鸣技能(治疗·触发隐世回光+星序)" },
-      { t: 17.2, chr: "shou", skill: "e11", note: "守岸人·耀星·蝶（守E 派生1）" },
-      { t: 17.6, chr: "zhe", skill: "e02", note: "折枝·E3" },
-      { t: 17.6, chr: "shou", skill: "e21", note: "守岸人·演绎（守E 派生2）" },
-      { t: 18.0, chr: "shou", skill: "e31", note: "守岸人·衍变（守E 派生3）" },
-      { t: 18.4, chr: "zhe", skill: "q", note: "折枝·声骸技能" },
-      { t: 19.2, chr: "zhe", skill: "e01", note: "折枝·E" },
-      { t: 19.8, chr: "zhe", skill: "z01", note: "折枝·重击" },
-      // ===== 第二喷 =====
-      { t: 20.6, chr: "jin", skill: "变1", note: "今汐·变奏" },
-      { t: 21.2, chr: "jin", skill: "e11", note: "今汐·E2 神霓飞芒" },
-      { t: 21.6, chr: "jin", skill: "a1", note: "今汐·普攻1（变奏E2 之后）" },
-      { t: 22.2, chr: "jin", skill: "e21", note: "今汐·凌霄普攻1" },
-      { t: 22.6, chr: "jin", skill: "e22", note: "今汐·凌霄普攻2" },
-      { t: 23.0, chr: "jin", skill: "e23", note: "今汐·凌霄普攻3" },
-      { t: 23.4, chr: "jin", skill: "e24", note: "今汐·凌霄普攻4" },
-      { t: 23.6, chr: "jin", skill: "e31", note: "今汐·E3 逐天取月" },
-      { t: 24.6, chr: "jin", skill: "a1", note: "今汐·普攻" },
-      { t: 25.2, chr: "jin", skill: "r1", note: "今汐·共鸣解放" },
-      { t: 26.2, chr: "jin", skill: "e42", note: "今汐·E4 惊龙破空·喷②（韶光自动）" },
-      { t: 27.8, chr: "shou", skill: "e41", note: "守岸人·变奏(回循环)" }
-    ];
+    // ★ v416 迁移批 4-2：轴行搬进 `data\方案-预设.js` 的 `DATA_PRESET_AXES.jin`（48 行，逐行逐字搬家）。
+    //   首行的「循环边界行」说明见数据文件头注释与 58 号报告 §3。
+    const DEFAULT_AXIS_JIN = (window.DATA_PRESET_AXES || {}).jin || [];
 
 
 
@@ -6166,16 +6057,11 @@
     //    「读 data\机制-状态.js 的 window.DATA_DUET」：持续时间 = 原文 5 秒（dur），
     //    获取冷却按角色（今汐 25 秒；心/锁暝 原文未给 → 沿用 25 秒），两者彻底拆开。
     //    表缺失时回落到 _DUET_FALLBACK（与 v383 行为同值），失败安全。
-    const _DUET_FALLBACK = {
-      dur: 25, stacksMax: 2, stackDur: 30, perStack: 0.03,
-      chars: {
-        "今汐": { gainOn: ["e41", "e42"], icd: 25 },
-        "锁暝": { gainOn: ["r01"], icd: 25, maxProvide: 1 },
-        "心": { gainCond: ["r01", "r02"], icd: 25, maxProvide: 1, selfCapBoost: true },
-      },
-    };
+    //  ★ v416 迁移批 4-2：HTML 里的兜底副本 `_DUET_FALLBACK` 已**物理删除** —— 同奏的角色键数据
+    //    只有 `data\机制-状态.js` 的 `window.DATA_DUET` 一份（源数据写回 / 版本回滚都按那一个文件走）。
+    //    表缺失时 = 同奏系统休眠（没有任何角色能获得/响应），不再有第二份「看起来一样」的角色名副本。
     const DUET = (function () {
-      const src = (window.DATA_DUET && window.DATA_DUET.chars) ? window.DATA_DUET : _DUET_FALLBACK;
+      const src = (window.DATA_DUET && window.DATA_DUET.chars) ? window.DATA_DUET : { chars: {} };
       const gainOn = {}, gainCond = {}, icd = {}, maxProvide = {}, capBoost = {};
       for (const nm in src.chars) {
         const c = src.chars[nm] || {};
@@ -6187,6 +6073,9 @@
       }
       return {
         gainOn: gainOn, gainCond: gainCond, icd: icd, maxProvide: maxProvide, capBoost: capBoost,
+        // ★ v416：逐角色的其它同奏参数（provideFlag / pendingOn / pendingFlag / clearPendingOnGain…）
+        //   原样透传 —— 引擎按字段读，不按角色名读。
+        chars: src.chars,
         holdDur: Number(src.dur) || 25,        // 【同奏】持续时间（原文 5 秒）
         stacksMax: Number(src.stacksMax) || 2,
         stackDur: Number(src.stackDur) || 30,
@@ -6235,7 +6124,10 @@
           if (duet.stacks < cap) duet.stacks++;
           else duet.stacks = Math.min(stacksCap || cap, duet.stacks);
           duet.provided.set(_nmN, (duet.provided.get(_nmN) || 0) + 1);
-          if (_nmN === "锁暝") duet.suoGiven = (duet.suoGiven || 0) + 1;
+          // ★ v416 迁移批 4-2：谁提供同奏时打哪条计数标记，由数据声明（`DATA_DUET.chars[<谁>].provideFlag`）
+          //   旧内联是 `if (_nmN === "锁暝") duet.suoGiven++` —— 引擎不再认角色名。
+          const _pf = (DUET.chars[_nmN] || {}).provideFlag;
+          if (_pf) duet[_pf] = (duet[_pf] || 0) + 1;
         }
         duet.until = t + DUET.stackDur;   // 重复获得时刷新持续时间
         duet.responded++;
@@ -6348,11 +6240,45 @@
         pend: new Map()      // chrCN -> {id, effect, stacks, t}
       };
       if (seed && seed.targetState) { for (const _k in seed.targetState) targetState[_k] = seed.targetState[_k]; }
-      // ★ v403：千咲那 +3 改成「延奏窗口内攻击命中后才给」（数据声明），旧「在队即给」只剩反证开关
-      //   `FEATURES.qianxiaoInTeam = true` 才回到 v395~v402 的近似口径。
-      const teamHasQX = !!FEATURES.qianxiaoInTeam && (axisChrs.has("千咲") || axisChrs.has("qianxiao"));
-      // ★ v403：绯雪在队 → 所有「附加霜渐」改写为「附加霜冻」（原文见 SHUANGFROST 注释块）
-      const teamHasFX = axisChrs.has("绯雪") || axisChrs.has("feixue");
+      // ============================================================
+      //  ★ v416 迁移批 4-2：**跨系统桥**（`data\机制-状态.js` 的 `window.DATA_BRIDGES`）
+      // ------------------------------------------------------------
+      //  引擎里不再出现这些角色名的**比较**：「谁在队 → 全队某系统改口径」按 `team[]` 逐条判，
+      //  「谁拥有这条跨系统桥」按**能力名**取槽位（`slots.<能力>.owner`）→ 取到的轴键再归一成中文名。
+      //  这些桥的**逻辑**必须留引擎（跨角色时序 / 全局能量 / 目标效应结算 / 队伍级注入），
+      //  只是**名字**下沉到数据（64 号 §3.1 的 D4 桶 → §5 批 4）。等价性 = 全量指纹 0 差异（88 号 §3）。
+      const _BRIDGES = (window.DATA_BRIDGES) || {};
+      // 别名容忍：owner 之外还可以登记历史上的拼音写法（`also`），比较一律走中文名
+      const _brHas = function (e) {
+        const names = [e.owner].concat(e.also || []);
+        for (const c of axisChrs) {
+          const cn = chrCN(c);
+          for (const n of names) { if (cn === chrCN(n)) return true; }
+        }
+        return false;
+      };
+      const _bridgeSlot = function (cap) {
+        const e = (_BRIDGES.slots || {})[cap];
+        if (!e || !e.owner) return null;
+        const k = [...axisChrs].find(function (c) { return chrCN(c) === chrCN(e.owner); });
+        return k ? { key: k, cn: chrCN(k), def: e } : null;
+      };
+      const _teamFx = (function () {
+        const out = { effectCapAdd: 0, flags: Object.create(null), owners: [] };
+        for (const e of (_BRIDGES.team || [])) {
+          if (!e || !e.owner) continue;
+          if (!_brHas(e)) continue;                          // 不在队 → 这条队伍级副作用不生效
+          if (e.feature && !FEATURES[e.feature]) continue;    // 反证开关没开 → 旧口径不生效
+          if (e.flag) out.flags[e.flag] = true;
+          out.effectCapAdd += Number(e.effectCapAdd) || 0;
+          out.owners.push(e.owner);
+        }
+        return out;
+      })();
+      // ① 队伍级「效应层数上限 +3（在队即给）」的旧口径（v403 起的正规实现是声明侧 zone:"effCap"）
+      const teamHasQX = _teamFx.effectCapAdd > 0;
+      // ② 队伍级「附加霜渐 → 附加霜冻」改写（绯雪在队）
+      const teamHasFX = !!_teamFx.flags.shuangfrost;
       let prevT = 0;                                    // 上一步时间（用于 stateTick）
       let effTotal = 0;                                 // 效应自身伤害累计
       const effDetail = [];                             // 效应伤害明细
@@ -6468,8 +6394,11 @@
         return null;
       }
       // 心 / 锁暝 共鸣链（v220）：同奏相关链需要读 chain；心还有 同奏/电磁 模态
-      const xinKey = [...axisChrs].find(function (c) { return chrCN(c) === "心"; });
-      const suoKey = [...axisChrs].find(function (c) { return chrCN(c) === "锁暝"; });
+      //   ★ v416 迁移批 4-2：**不再按角色名 find** —— 「谁拥有电磁侧 / 同奏侧的跨系统桥」由
+      //   `data\机制-状态.js` 的 `DATA_BRIDGES.slots.xinElec / duetSide` 声明（角色名只在数据里）。
+      const _xinSlot = _bridgeSlot("xinElec");
+      const xinKey = _xinSlot ? _xinSlot.key : null;
+      const xinName = _xinSlot ? _xinSlot.cn : "";        // 账本/展示用的中文名（来自数据，不是字面量）
       const xinChain = xinKey ? ((ECHO_CONFIG[xinKey] || {}).chain || 0) : 0;
       // ★ v408 迁移批 2b-2：心的两个状态对象已物理删除 ——
       //   `xinRes`（应世心 100 / 照世心 300 / 统御众机旗标）与 `xinTxy`（霆心域 100 层）
@@ -6491,6 +6420,11 @@
       // 穗穗共鸣链（v363 B1）：C2 的触发口径要读链数
       //   ★ v405 迁移批 2a-2：C2 已搬进 `DATA_STATES.穗穗`（`chainMin:2` 由声明侧判），这两个常量（ssKey/ssChain）
       //   在引擎里已无读者 —— 按批 1「只做减法」的约定**物理删除**（27 号「角色查找族」同时少 1 处）。
+      // ★ v416 迁移批 4-2：锁暝侧的槽位（`DATA_BRIDGES.slots.duetSide`）—— suoChain 决定同奏的
+      //   6 链上限 / 每层收益 / 3·2 链队伍 buff；角色名只在数据里。
+      const _suoSlot = _bridgeSlot("duetSide");
+      const suoKey = _suoSlot ? _suoSlot.key : null;
+      const suoName = _suoSlot ? _suoSlot.cn : "";
       const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
       // ★ v397 迁移批 1：锁暝的 suoRes 旧状态对象已物理删除（妄执/念相/禁锁契主/协契/延奏窗口
       //   全部由 data\机制-状态.js 的 DATA_STATES.锁暝 驱动，_mech 里）。
@@ -6526,13 +6460,9 @@
       //   v379 B6 补丁批：布兰特 a11 火焰归亡曲的**护盾持续时间**按原文 skillInfo 改成 30 秒（原来是 15）。
       //   原文（1206.json 共鸣回路 海中戏剧）：「施放火焰归亡曲时…**附近队伍中所有角色获得护盾**…切换至其他角色不会继承该护盾」
       //   ＋ skillInfo「护盾持续时间 30」。C4「护盾量提升20%」与治疗量引擎未建模（见 48 号报告 §3.2），这条时长是唯一有落点的部分。
-      const SHIELD_GRANT = {
-        "布兰特": { a11: 30 },
-        "千咲": { r21: 30 },
-        "尤诺": { e1: 15, e2: 15, a21: 15, a22: 15, a23: 15, s21: 15, e3: 15, e4: 15 },
-        "桃祈": { a21: 30, a22: 30, a23: 30 },
-        "鉴心": { e21: 12, e31: 12, e32: 12, e33: 12, e34: 12 }
-      };
+      //   ★ v416 迁移批 4-2：这张角色键表搬进 `data\机制-状态.js` 的 `DATA_SHIELD_GRANT`（逐字节搬家，
+      //   数字一位没改）。⚠ 与技能级 `shield:{dur}` 是两套口径，不一致项登记在 88 号 §7-Q2。
+      const SHIELD_GRANT = window.DATA_SHIELD_GRANT || {};
       // 菲比（v378 B6 声明化）：祈愿/福音/赦罪·告解/1·3 链动态倍率 + 光噪附加全部由
       //   data\机制-状态.js 的 DATA_STATES.菲比 驱动；feiState 旧状态对象
       //   ★ v397 迁移批 1：已物理删除（轴行 qy/fy 初值由 Mech.seedAxis 直接读）。
@@ -6558,7 +6488,9 @@
       const _hitOpts = { jxLayers: jxLayers, targetState: targetState };
       // 爱弥斯【共鸣模态】：延1「不可见的守候」→ 除自己外全队 +10% 全伤 20s；
       //   窗口内该角色附加【震谐·偏移】/【聚爆效应】后，自己的这份加深提升到 20%。
-      const aimChr = [...axisChrs].find(function (c) { return chrCN(c) === "爱弥斯"; });
+      //   ★ v416 迁移批 4-2：不再按角色名 find —— 槽位来自 `DATA_BRIDGES.slots.aimMode`。
+      const _aimSlot = _bridgeSlot("aimMode");
+      const aimChr = _aimSlot ? _aimSlot.key : null;
       const aimMode = aimChr ? modeOfChr(aimChr) : null;
       // ★ v402 迁移批 2-5：aimSync / aimReso 两个引擎对象已删除 ——【同步率】/【共鸣率】搬进
       //   `DATA_STATES.爱弥斯` 的 res.sync / res.reso（规则见数据侧：manual 手填 / z02·z12 +100 /
@@ -6577,7 +6509,9 @@
           sync: _st.res.sync, reso: _st.res.reso };   // ★ v402：同步率/共鸣率也由声明保管
       };
       // 达妮娅·未竟的谎言：聚爆模态 → 聚爆效应加深60%/30s；集谐模态 → 下一位登场 15%/16s（附加集谐偏移后 40%）
-      const dyKey = [...axisChrs].find(function (c) { return chrCN(c) === "达妮娅"; });
+      //   ★ v416 迁移批 4-2：不再按角色名 find —— 槽位来自 `DATA_BRIDGES.slots.daBridge`。
+      const _daSlot = _bridgeSlot("daBridge");
+      const dyKey = _daSlot ? _daSlot.key : null;
       const dyMode = dyKey ? modeOfChr(dyKey) : null;
       // 达妮娅 6 链（集谐）：「队伍中的角色对拥有【集谐·偏移】的【失谐】目标造成谐度破坏伤害时，
       //   将额外附加 1 层【集谐·干涉】」→ 层数 +1。
@@ -6603,16 +6537,33 @@
       //   → 延奏技能自己**没有伤害**（数据 mult 0）；伤害由「下一位登场角色的普攻命中」逐次触发。
       //   触发者是 nextChrMap 记的「下一位登场角色」（原文限定），伤害算在**相里要**头上
       //   （他的白值/增伤/暴击，`Engine.Damage.hit(相里要, "延1", …)`），c5 的 +222% 按 onlySkills:["延1"] 自动吃到。
-      const xlyLoKey = [...axisChrs].find(function (c) { return chrCN(c) === "相里要"; });
-      const xlyLoDef = xlyLoKey ? ((skillDef(xlyLoKey, "延1") || {}).chase || null) : null;
-      const xlyLo = (xlyLoKey && xlyLoDef) ? {
-        key: xlyLoKey, def: xlyLoDef,
-        mult: Number(xlyLoDef.mult) || 0,
-        win: (xlyLoDef.win != null) ? Number(xlyLoDef.win) : 8,
-        icd: (xlyLoDef.icd != null) ? Number(xlyLoDef.icd) : 2,
-        max: (xlyLoDef.max != null) ? Number(xlyLoDef.max) : 3,
-        until: -1, last: -99, n: 0, next: null
-      } : null;
+      //   ★ v416 迁移批 4-2（D4 去名）：**不再按角色名 find** ——
+      //     ① 「谁拥有这条追击桥」= `DATA_BRIDGES.slots.chase.owner`（数据），**它是权威**：
+      //        声明了槽位就只认那一格（owner 不在队 = 本队没有追击），没声明槽位才退回「技能级 chase 谁有算谁」；
+      //     ② 「追多久 / 几秒一次 / 几次 / 倍率 / 触发动作 / 账本 tag」= 技能级 `chase`（data\角色-技能.js）；
+      //     引擎只保留跨角色时序那部分（开窗 / 记「下一位登场角色」/ 逐次命中结算）。
+      const _chaseDecl = (_BRIDGES.slots || {}).chase;
+      const xlyLo = (function () {
+        const _want = _bridgeSlot("chase");
+        const _order = _want ? [_want.key] : (_chaseDecl ? [] : [...axisChrs]);
+        for (const _c of _order) {
+          const _list = SKILLS[_c] || [];
+          for (const _s of _list) {
+            if (!_s || !_s.chase) continue;
+            const _d = _s.chase;
+            return {
+              key: _c, cn: chrCN(_c), sid: _s.id, def: _d,
+              mult: Number(_d.mult) || 0,
+              win: (_d.win != null) ? Number(_d.win) : 8,
+              icd: (_d.icd != null) ? Number(_d.icd) : 2,
+              max: (_d.max != null) ? Number(_d.max) : 3,
+              tag: _d.tag || (chrCN(_c) + "延奏·链式追击"),
+              until: -1, last: -99, n: 0, next: null
+            };
+          }
+        }
+        return null;
+      })();
       // ★ v385 B8补丁批 Q6：武器谐振的「层数门 + 在场/不在场」通用口径
       //   数据：`data\武器-数据.js` 的 `reso[n].dyn`（琼枝冰绡）。原文（官方 wiki 武器页 / appfeng 逐字一致）：
       //   「攻击提升12%。施放共鸣技能时，**自身在场时**普攻伤害加成提升12%，可叠加3层，持续6秒。
@@ -6722,8 +6673,11 @@
       // 莫宁：静质量能 / 相对动能 / 广域观测模式
       //   ★ v397 迁移批 1：mo 旧状态对象已物理删除，整条质能等价链由 DATA_STATES.莫宁 驱动
       //     （block:true 的规则 = 旧代码的「未满挡下」，经 token.blocked 传回本函数）
-      const moKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫宁"; });
-      const _moLive = !!moKey && !!(window.Mech && Mech.isLive && Mech.isLive("莫宁"));
+      //   ★ v416 迁移批 4-2：不再按角色名 find —— 槽位来自 `DATA_BRIDGES.slots.moBridge`；
+      //   `_moLive` 的判据仍是「她在队 + 有 DATA_STATES 声明」（`Mech.isLive` 用槽位名，不吃字面量）。
+      const _moSlot = _bridgeSlot("moBridge");
+      const moKey = _moSlot ? _moSlot.key : null;
+      const _moLive = !!moKey && !!(window.Mech && Mech.isLive && Mech.isLive(_moSlot.cn));
       // 只读视图（诊断面板/测试沿用旧 mo 字段名）：读 DATA_STATES.莫宁
       const _moView = function () {
         const _st = _mech.get("莫宁");
@@ -6956,14 +6910,20 @@
         //   原文「锁暝拥有同奏时，若施放共鸣技能·拢伞形·破隙则移除同奏及自身的【同奏增益】，
         //        消耗20点协奏能量…」——这两条不属于 suoRes（同奏是跨角色系统、协奏能量是 energyState），
         //   所以 v363 声明化时留在这里：无论 legacy 开关都不该少。
-        if (chrCN(ev.chr) === "锁暝" && String(ev.skill) === "e01") {
-          if (duet) { duet.stacks = 0; duet.until = (ev.t || 0); }        // 移除同奏/同奏增益
-          energyState.set("锁暝", Math.max(0, (energyState.get("锁暝") || 0) - 20));   // 消耗20协奏
+        //   ★ v416 迁移批 4-2（D4 去名）：**角色名下沉到技能数据** ——
+        //     触发技能由 `data\角色-技能.js` 的 `duetReset:true`（清同奏）与 `energy.concertoSpend:20`
+        //     （扣协奏能量）声明；引擎只做「谁声明了就跑」的通用处理，不再比较角色名。
+        if (sd && sd.duetReset && duet) { duet.stacks = 0; duet.until = (ev.t || 0); }        // 移除同奏/同奏增益
+        const _cSpend = Number((sd && sd.energy && sd.energy.concertoSpend) || 0);
+        if (_cSpend) {
+          const _ck = chrCN(ev.chr);
+          energyState.set(_ck, Math.max(0, (energyState.get(_ck) || 0) - _cSpend));             // 消耗协奏能量
         }
-        // 锁暝：妄执（共鸣解放/变奏 +200；上限800）
+        // 妄执（共鸣解放/变奏 +200；上限800）
         //   念劫的账本标记（hits[].detail.suoJinjie）在声明侧也要写：它是纯展示字段，按技能判定不涉状态
-        if (chrCN(ev.chr) === "锁暝" && (String(ev.skill) === "a10" || String(ev.skill) === "a11") && _hitOpts) {
-          _hitOpts.suoJinjie = true;
+        //   ★ v416 迁移批 4-2（D4 去名）：技能级 `hitTag` 声明（锁暝 a10/a11 = "suoJinjie"）。
+        if (sd && sd.hitTag && _hitOpts) {
+          _hitOpts[sd.hitTag] = true;
         }
         //   ★ v397 迁移批 1：suoRes 旧内联（妄执/念劫/禁锁契主/协契窗口）已物理删除 ——
         //   全部由 DATA_STATES.锁暝 的 pre/after 规则接管（含协契 buff 的 emit 声明）。
@@ -6982,7 +6942,9 @@
         //      ★ v409 迁移批 3a：**已搬进 `DATA_STATES.心` 第 ⑫ 条** —— 「队伍 − 自己」不再需要在引擎里
         //      写死角色名，改用通用原语 `team.except(self)`（26 号 §4.19 D64）。
         //   （同奏模态那半条「灯同辉角色全伤害加深20%」需要记录谁拿到过灯同辉 → 未建模，见 23 号文档）
-        if (xinKey && chrCN(ev.chr) === "心") {
+        //   ★ v416 迁移批 4-2（D4 去名）：这段的 gate 改成「施放者 = 电磁侧槽位的 owner」（来自
+        //   `DATA_BRIDGES.slots.xinElec`），引擎里不再有「施放者是不是心」这种角色名比较（改比槽位中文名）。
+        if (_xinSlot && chrCN(ev.chr) === _xinSlot.cn) {
           const _skX3 = String(ev.skill), _tX3 = ev.t || 0;
           // ---- v366【霆心域】：轴行「资源」列 = 手动入口（用户强调的轴编辑自由度，与自动口径并存）----
           //   ★ v408：已搬进 `DATA_STATES.心`（pre 规则 `if: resCol > 0` → `set: txy`），引擎不再写这一行。
@@ -7086,7 +7048,7 @@
             if (_dmgUp > 0 && (!_needInter || _hasInter)) {
               buffMap.set("mo_interfere_dmg", {
                 id: "mo_interfere_dmg", name: "莫宁干涉标记·全队伤害+" + (_dmgUp * 100).toFixed(1) + "%",
-                zone: "dmg", value: _dmgUp, team: true, start: _tEv, end: _ifSt.until, who: "莫宁"
+                zone: "dmg", value: _dmgUp, team: true, start: _tEv, end: _ifSt.until, who: _moSlot.cn
               });
             }
             if (_moChain >= 2) {
@@ -7094,7 +7056,7 @@
               if (_cdm > 0) {
                 buffMap.set("mo_interfere_cdm", {
                   id: "mo_interfere_cdm", name: "莫宁2链·对干涉标记目标暴伤+" + (_cdm * 100).toFixed(1) + "%",
-                  zone: "cdm", value: _cdm, team: true, start: _tEv, end: _ifSt.until, who: "莫宁"
+                  zone: "cdm", value: _cdm, team: true, start: _tEv, end: _ifSt.until, who: _moSlot.cn
                 });
               }
             }
@@ -7195,8 +7157,9 @@
         //   （过期清零 / 普攻叠层 / 写 or 撤 `an_c1_elem`），见 71 号 §1.1 的逐位证据。
         // 莫特斐/秋水状态推进 → 已删（v391 B12b：两条都改由 DATA_STATES 的 pre 规则写窗口）
 
-        // ★ v385 B8补丁批 Q1：相里要 延奏【链式】—— 施放延1 开窗（原文见状态声明处的逐字引文）
-        if (xlyLo && chrCN(ev.chr) === "相里要" && String(ev.skill) === "延1") {
+        // ★ v385 B8补丁批 Q1 / ★ v416 D4 去名：延奏【链式】—— 施放「声明了 chase 的那个技能」开窗
+        //   角色名不在这里：`xlyLo` 的 owner + 技能 id 都来自数据（DATA_BRIDGES.slots.chase / 技能级 chase）。
+        if (xlyLo && chrSame(ev.chr, xlyLo.key) && String(ev.skill) === xlyLo.sid) {
           xlyLo.until = (ev.t || 0) + xlyLo.win;
           xlyLo.last = -99; xlyLo.n = 0;
           xlyLo.next = nextChrMap.get(ev) || null;   // 「下一位登场角色」= 轴上的下一个不同角色
@@ -7640,25 +7603,29 @@
           if (_ctsL.indexOf(xlyLo.def.cast || "普攻") >= 0) {
             xlyLo.n += 1;
             xlyLo.last = _tEv;
-            const _sdL = skillDef(xlyLo.key, "延1");
-            const _rL = Engine.Damage.hit(xlyLo.key, "延1", nowActive, whiteAtkOf(xlyLo.key), xlyLo.mult, 1, 0,
+            const _sdL = skillDef(xlyLo.key, xlyLo.sid);
+            const _rL = Engine.Damage.hit(xlyLo.key, xlyLo.sid, nowActive, whiteAtkOf(xlyLo.key), xlyLo.mult, 1, 0,
               Object.assign({}, _hitOpts, { overrideIsBase: true }));
-            TL.record(ledger, { t: _tEv, chr: xlyLo.key, skill: "延1", times: 1, chainHit: true }, _sdL, _rL, nowActive, targetState);
-            ledger.hits[ledger.hits.length - 1].chainHit = { tag: "相里要延奏·链式追击", i: xlyLo.n, mult: xlyLo.mult, by: chrCN(ev.chr) };
+            TL.record(ledger, { t: _tEv, chr: xlyLo.key, skill: xlyLo.sid, times: 1, chainHit: true }, _sdL, _rL, nowActive, targetState);
+            ledger.hits[ledger.hits.length - 1].chainHit = { tag: xlyLo.tag, i: xlyLo.n, mult: xlyLo.mult, by: chrCN(ev.chr) };
           }
         }
         // ---- 【同奏】/【响应同奏】（官方原文见上方 DUET 注释）----
         if (duet && !ev.auto) {
           const _cn = chrCN(ev.chr);
-          if (_cn === "心" && ["变1", "变2", "变3"].indexOf(String(ev.skill)) >= 0) duet.xinPending = true;
-          const _gain = DUET.gainOn[_cn] || (DUET.gainCond[_cn] && duet.xinPending ? DUET.gainCond[_cn] : null);
+          // ★ v416 迁移批 4-2（D4 去名）：**同奏前置状态**由数据声明（`DATA_DUET.chars[<谁>].pendingOn/
+          //   pendingFlag/clearPendingOnGain`）—— 旧内联是「谁施放变1/变2/变3 就置条标志位」，角色名写死在引擎里。
+          const _dcn = DUET.chars[_cn] || {};
+          if (_dcn.pendingOn && _dcn.pendingFlag && _dcn.pendingOn.indexOf(String(ev.skill)) >= 0) duet[_dcn.pendingFlag] = true;
+          const _gain = DUET.gainOn[_cn] || (DUET.gainCond[_cn] && (!_dcn.pendingFlag || duet[_dcn.pendingFlag]) ? DUET.gainCond[_cn] : null);
           const _icdUntil = duet.icd.get(ev.chr) || -1;
           // ★ v384 B9：原文「施放惊龙破空后获得同奏，每25秒内只能获得一次」+「同奏持续时间 5 秒」
           //   → 持有窗口 = 5 秒（DUET.holdDur），获取冷却 = 按角色（今汐 25 秒，DUET.icd）。
           //   旧写法把两者合成一个 25 秒 hold，导致「同奏能挂 25 秒」——与原文不符。
           if (_gain && _gain.indexOf(String(ev.skill)) >= 0 && (ev.t || 0) >= _icdUntil
             && !duetHolder(duet, ev.chr, ev.t || 0)) {
-            if (_cn === "心") duet.xinPending = false;
+            // ★ v416：拿到同奏的那一刻清掉「前置状态」（旧内联按角色名清同一标志位）
+            if (_dcn.pendingFlag && _dcn.clearPendingOnGain !== false) duet[_dcn.pendingFlag] = false;
             duet.hold.set(ev.chr, (ev.t || 0) + DUET.holdDur);
             if ((DUET.icd[_cn] || 0) > 0) duet.icd.set(ev.chr, (ev.t || 0) + DUET.icd[_cn]);
             duet.fired++;
@@ -7666,23 +7633,24 @@
             if (xinChain >= 4) {
               buffMap.set("xin_c4_elem", {
                 id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem",
-                value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: "心"
+                value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: xinName
               });
             }
           }
           // 锁暝3链：施放变奏·闪裂/碎霆 → 额外 1 层同奏增益（每 25s 一次）
-          if (_cn === "锁暝" && suoChain >= 3 && (String(ev.skill) === "变1" || String(ev.skill) === "变2")
+          //   ★ v416：门槛「谁的链」来自 `DATA_BRIDGES.slots.duetSide`（`_suoSlot`），引擎里没有角色名。
+          if (_suoSlot && _cn === _suoSlot.cn && suoChain >= 3 && (String(ev.skill) === "变1" || String(ev.skill) === "变2")
             && (duet.suoExtra == null || (ev.t || 0) >= duet.suoExtra)) {
             if (duet.stacks < duetStacksCap) { duet.stacks++; duet.until = (ev.t || 0) + DUET.stackDur; }
             duet.suoExtra = (ev.t || 0) + 25;
           }
           // 锁暝2链：延奏 → 下一位登场角色爆伤 +10% +6%/同奏层（最多+24%），30s
-          if (_cn === "锁暝" && suoChain >= 2 && String(ev.skill) === "延1") {
+          if (_suoSlot && _cn === _suoSlot.cn && suoChain >= 2 && String(ev.skill) === "延1") {
             const _nx = nextChrMap.get(ev);
             if (_nx) buffMap.set("suo_c2_cdm_next", {
               id: "suo_c2_cdm_next", name: "锁暝2链·下一位爆伤+10%+6%/层(30s)",
               zone: "cdm", value: 0.10 + 0.06 * Math.min(4, duet.stacks), start: (ev.t || 0), end: (ev.t || 0) + 30,
-              forChr: [_nx], scope: "team", who: "锁暝"
+              forChr: [_nx], scope: "team", who: suoName
             });
           }
           // ★ v387：切人信号识别（修 57 号 §8-Q2「引擎识别不到今汐的延奏」）
@@ -7723,7 +7691,7 @@
               if (xinChain >= 4) {
                 buffMap.set("xin_c4_elem", {
                   id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem",
-                  value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: "心"
+                  value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: xinName
                 });
               }
               // 心6链：响应同奏额外 +1 层（上限内）
@@ -7739,16 +7707,17 @@
               forChr: duetRespChrs, scope: "team", who: "同奏", desc: "仅可响应同奏的角色获得：每层+" + (_per * 100).toFixed(1) + "%最终伤害"
             });
             // 心1/3链（同奏模态）：诸相同奏 +10%/层；万阙垂天爆伤 +20%+15%/层
+            //   ★ v416：`forChr` / `who` 用槽位名（`xinName`，来自 DATA_BRIDGES.slots.xinElec）而非字面量
             if (xinChain >= 1 && xinMode === "同奏" && duet.stacks > 0) {
               buffMap.set("xin_c1_dyn", {
                 id: "xin_c1_dyn", name: "心1链·诸相同奏+10%/层", zone: "mult",
-                value: 0.10 * Math.min(4, duet.stacks), onlySkills: ["变3", "变6"], forChr: ["心"], start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until, scope: "self", who: "心"
+                value: 0.10 * Math.min(4, duet.stacks), onlySkills: ["变3", "变6"], forChr: [xinName], start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until, scope: "self", who: xinName
               });
             } else if (buffMap.has("xin_c1_dyn")) buffMap.delete("xin_c1_dyn");
             if (xinChain >= 3 && xinMode === "同奏") {
               buffMap.set("xin_c3_cdm", {
                 id: "xin_c3_cdm", name: "心3链·万阙垂天爆伤+20%+15%/层", zone: "cdm",
-                value: 0.20 + 0.15 * Math.min(4, duet.stacks), onlySkills: ["r01"], forChr: ["心"], start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until, scope: "self", who: "心"
+                value: 0.20 + 0.15 * Math.min(4, duet.stacks), onlySkills: ["r01"], forChr: [xinName], start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until, scope: "self", who: xinName
               });
             }
           } else if (buffMap.has("duet_gain")) buffMap.delete("duet_gain");
@@ -7921,75 +7890,9 @@
     // ============================================================
     // 赞菲光（帧轴实测）—— 用户给的读数是【02:00 倒计时】：t = 120 - 读数
     //   01,59,82 → 0.18s ｜ 01,35,10 → 24.90s（2026-11-08 修正：旧版按「最早一行归零」，整体差了 0.18s）
-    const AXIS_ZANFEI = [
-      { t: 0.18, chr: "fei", skill: "r1", mult: null, times: 1, res: 0, note: "实测 15900b" },
-      { t: 0.18, chr: "fei", skill: "e11", mult: null, times: 1, res: 0, note: "实测 25636" },
-      { t: 0.21, chr: "fei", skill: "q", mult: null, times: 1, res: 0, note: "实测 15419" },
-      { t: 0.88, chr: "fei", skill: "a12", mult: null, times: 1, res: 0, note: "实测 3942" },
-      { t: 0.88, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "实测 2436" },
-      { t: 0.96, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 0.96, chr: "漂泊者-衍射", skill: "r1", mult: null, times: 1, res: 0, note: "实测 52424+9404b" },
-      { t: 1.01, chr: "漂泊者-衍射", skill: "q", mult: null, times: 1, res: 0, note: "实测 523b" },
-      { t: 1.42, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "" },
-      { t: 1.83, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 1.83, chr: "zan", skill: "e01", mult: null, times: 1, res: 0, note: "" },
-      { t: 2.25, chr: "漂泊者-衍射", skill: "a02", mult: null, times: 1, res: 0, note: "" },
-      { t: 2.57, chr: "zan", skill: "a3", mult: null, times: 1, res: 0, note: "" },
-      { t: 2.99, chr: "漂泊者-衍射", skill: "a03", mult: null, times: 1, res: 0, note: "" },
-      { t: 3.09, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "" },
-      { t: 3.73, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 4.26, chr: "zan", skill: "a4", mult: null, times: 1, res: 0, note: "" },
-      { t: 4.44, chr: "漂泊者-衍射", skill: "e11", mult: null, times: 1, res: 0, note: "" },
-      { t: 4.83, chr: "漂泊者-衍射", skill: "e12", mult: null, times: 1, res: 0, note: "" },
-      { t: 5.09, chr: "漂泊者-衍射", skill: "a11", mult: null, times: 1, res: 0, note: "" },
-      { t: 5.13, chr: "漂泊者-衍射", skill: "a12", mult: null, times: 1, res: 0, note: "" },
-      { t: 5.4, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "" },
-      { t: 5.76, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 6.28, chr: "zan", skill: "e11", mult: null, times: 1, res: 0, note: "" },
-      { t: 6.57, chr: "漂泊者-衍射", skill: "a02", mult: null, times: 1, res: 0, note: "" },
-      { t: 6.82, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "" },
-      { t: 7.5, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 7.86, chr: "fei", skill: "延1", mult: null, times: 1, res: 0, note: "" },
-      { t: 7.86, chr: "zan", skill: "变1", mult: null, times: 1, res: 0, note: "" },
-      { t: 9.13, chr: "zan", skill: "q", mult: null, times: 1, res: 0, note: "" },
-      { t: 9.13, chr: "zan", skill: "r01", mult: null, times: 1, res: 0, note: "实测 40043" },
-      { t: 9.24, chr: "zan", skill: "z11", mult: null, times: 1, res: 0, note: "" },
-      { t: 10.09, chr: "漂泊者-衍射", skill: "谐1", mult: null, times: 1, res: 0, note: "" },
-      { t: 10.12, chr: "zan", skill: "z12", mult: null, times: 1, res: 0, note: "" },
-      { t: 11.12, chr: "zan", skill: "z13", mult: null, times: 1, res: 0, note: "" },
-      { t: 11.23, chr: "漂泊者-衍射", skill: "e11", mult: null, times: 1, res: 0, note: "" },
-      { t: 11.5, chr: "漂泊者-衍射", skill: "e12", mult: null, times: 1, res: 0, note: "" },
-      { t: 12.93, chr: "fei", skill: "z21", mult: null, times: 1, res: 0, note: "" },
-      { t: 13.25, chr: "zan", skill: "z13", mult: null, times: 1, res: 0, note: "" },
-      { t: 13.76, chr: "zan", skill: "z11", mult: null, times: 1, res: 0, note: "" },
-      { t: 14.31, chr: "漂泊者-衍射", skill: "a02", mult: null, times: 1, res: 0, note: "" },
-      { t: 14.54, chr: "fei", skill: "变1", mult: null, times: 1, res: 0, note: "" },
-      { t: 16.05, chr: "zan", skill: "z12", mult: null, times: 1, res: 0, note: "" },
-      { t: 16.19, chr: "漂泊者-衍射", skill: "a03", mult: null, times: 1, res: 0, note: "" },
-      { t: 16.54, chr: "漂泊者-衍射", skill: "z11", mult: null, times: 1, res: 0, note: "" },
-      { t: 16.85, chr: "漂泊者-衍射", skill: "z21", mult: null, times: 1, res: 0, note: "" },
-      { t: 17.16, chr: "漂泊者-衍射", skill: "e11", mult: null, times: 1, res: 0, note: "" },
-      { t: 17.25, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "" },
-      { t: 17.65, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 18.24, chr: "漂泊者-衍射", skill: "e12", mult: null, times: 1, res: 0, note: "" },
-      { t: 18.46, chr: "zan", skill: "z13", mult: null, times: 1, res: 0, note: "" },
-      { t: 18.74, chr: "zan", skill: "z11", mult: null, times: 1, res: 0, note: "" },
-      { t: 19.27, chr: "zan", skill: "延1", mult: null, times: 1, res: 0, note: "" },
-      { t: 19.27, chr: "漂泊者-衍射", skill: "变1", mult: null, times: 1, res: 0, note: "" },
-      { t: 20.04, chr: "fei", skill: "a14", mult: null, times: 1, res: 0, note: "" },
-      { t: 20.51, chr: "fei", skill: "a13", mult: null, times: 1, res: 0, note: "" },
-      { t: 21.16, chr: "zan", skill: "z12", mult: null, times: 1, res: 0, note: "" },
-      { t: 21.5, chr: "漂泊者-衍射", skill: "q", mult: null, times: 1, res: 0, note: "" },
-      { t: 21.5, chr: "漂泊者-衍射", skill: "r1", mult: null, times: 1, res: 0, note: "实测 51309" },
-      { t: 21.69, chr: "漂泊者-衍射", skill: "z01", mult: null, times: 1, res: 0, note: "" },
-      { t: 22.25, chr: "漂泊者-衍射", skill: "z11", mult: null, times: 1, res: 0, note: "" },
-      { t: 22.99, chr: "漂泊者-衍射", skill: "z21", mult: null, times: 1, res: 0, note: "" },
-      { t: 23.19, chr: "漂泊者-衍射", skill: "e11", mult: null, times: 1, res: 0, note: "" },
-      { t: 23.26, chr: "zan", skill: "z13", mult: null, times: 1, res: 0, note: "实测 164114" },
-      { t: 23.37, chr: "zan", skill: "z11", mult: null, times: 1, res: 0, note: "" },
-      { t: 23.93, chr: "zan", skill: "z12", mult: null, times: 1, res: 0, note: "实测 63689+14559" },
-      { t: 24.9, chr: "zan", skill: "r11", mult: null, times: 1, res: 0, note: "实测 113153" }
-    ];
+    // ★ v416 迁移批 4-2：轴行搬进 `data\方案-预设.js` 的 `DATA_PRESET_AXES.zanfei`（67 行，逐行逐字搬家）。
+    //   t = 120 − 帧轴读数（说明见数据文件头注释）。
+    const AXIS_ZANFEI = (window.DATA_PRESET_AXES || {}).zanfei || [];
     let PLANS = [
       {
         id: "plan_jin", name: "今折守（今汐主C）", team: { main: "jin", sub1: "shou", sub2: "zhe" },
@@ -8586,7 +8489,14 @@
           backstage: !!it.backstage,
           auto: it.auto || null,
           // ★ v385 B8补丁批 Q1：延奏【链式】跨角色追击的声明（只有相里要 延1 有；其余技能 null）
+          //   v416 迁移批 4-2：`tag`（账本标记）也一起带过来 —— 引擎不再写死「相里要延奏·链式追击」。
           chase: it.chase || null,
+          // ★ v416 迁移批 4-2（D4 去名）：两个**跨系统副作用**的技能级声明（白名单拷贝必须加，否则数据写了引擎读不到 → D83）
+          //   · `duetReset:true`     施放本技能 → 清空同奏层数（锁暝 e01「破隙移除同奏及自身同奏增益」）
+          //   · `energy.concertoSpend` 施放本技能 → 从**施放者**的协奏能量里扣 N 点（锁暝 e01「消耗20点协奏能量」）
+          //   · `hitTag:"<标记>"`     本技能的账本标记（锁暝 a10/a11 = "suoJinjie" → hits[].detail.suoPhase = 念劫）
+          duetReset: !!it.duetReset,
+          hitTag: it.hitTag || "",
           // ★ v387：同一次施放产出多段伤害的声明（只有今汐 e42 有：熠日 e41 +0.2s）
           attach: it.attach || null,
           // ★ v405 迁移批 2a-2：施放后「落地追加事件」的声明（只有陆·赫斯 空11 有：落地引爆日髓阵列 a21）
@@ -8767,8 +8677,10 @@
       else if (key === "lockout") HARM_GAUGE.lockout = Math.max(0, Math.min(60, n));
       renderHarmPanel(); recalc();
     }
-    // 共鸣模态（已接：爱弥斯 震谐/聚爆、琳奈 震谐/集谐、达妮娅 聚爆/集谐）
-    const CHAR_MODES = { "爱弥斯": ["震谐", "聚爆"], "琳奈": ["震谐", "集谐"], "达妮娅": ["聚爆", "集谐"], "心": ["同奏", "电磁"], "洛瑟菈": ["霜渐", "声骸"] };
+    // 共鸣模态（已接：爱弥斯 震谐/聚爆、琳奈 震谐/集谐、达妮娅 聚爆/集谐、心 同奏/电磁、洛瑟菈 霜渐/声骸）
+    //   ★ v416 迁移批 4-2：「角色 → 可选模态」这张角色键表搬进 `data\角色-面板.js` 的 `DATA_CHAR_MODES`
+    //   —— 加角色/改模态只改数据，不改 HTML。表缺失时退化为「无模态」（modeOfChr 兜底「震谐」）。
+    const CHAR_MODES = window.DATA_CHAR_MODES || {};
     /* ============================================================
        共鸣模态（v306 暴露到轴行）
        ------------------------------------------------------------
@@ -8912,33 +8824,9 @@
     // 轴行 → 该行的命中记录（expandAuto 会插入协同/后台命中，下标不再一一对应，必须按 t+角色+技能 找）
     // ===== 本行机制诊断（轴行 🔍）=====
     // 手动前置提示：只列出已接逻辑的技能；没有条目的技能填了也不会走资源逻辑
-    const MANUAL_HINTS = {
-      "赞妮|z13": { what: "焰光", pre: "焰光点数", flag: "按上限40", note: "释放时消耗40焰光，超出转烈阳" },
-      "陆·赫斯|e11": { what: "日髓能流", pre: "日髓点数", flag: "按300", note: "释放消耗100；300以上e31才触发黄金裁量" },
-      "陆·赫斯|e21": { what: "日髓能流", pre: "日髓点数", flag: "按300", note: "释放消耗100" },
-      "陆·赫斯|e31": { what: "日髓能流", pre: "日髓点数", flag: "按300", note: "消耗100；满足300→黄金裁量" },
-      "达妮娅|r02": { what: "黯核", pre: "黯核枚数", flag: "按3枚", note: "第2段消耗全部黯核，每枚+150%倍率" },
-      // ★ v407 迁移批 2b-1（67 号 §6-E7 结案）：a04/e01 的「资源」列 = **黯核枚数**（上限满核时才开门）
-      "达妮娅|a04": { what: "黯核", pre: "黯核枚数", flag: "按上限", note: "黯核满（3 链起 5 枚 / 0-1 链 3 枚）时消耗全部 → 本次 +1200% 且视为共鸣解放" },
-      "达妮娅|e01": { what: "黯核", pre: "黯核枚数", flag: "按上限", note: "同上（拟态泡泡也吃 C3 的满核 +1200%）" },
-      "达妮娅|r31": { what: "共形能量", pre: "共形点数", flag: "按100", note: "释放清空共形" },
-      "达妮娅|a11": { what: "虚质粒子", pre: "虚质点数", flag: "按1点", note: "本次+50%倍率、伤害类型转共鸣解放" },
-      "达妮娅|a12": { what: "虚质粒子", pre: "虚质点数", flag: "按1点", note: "本次+50%倍率、伤害类型转共鸣解放" },
-      "达妮娅|a13": { what: "虚质粒子", pre: "虚质点数", flag: "按1点", note: "本次+50%倍率、伤害类型转共鸣解放" },
-      "达妮娅|a14": { what: "虚质粒子", pre: "虚质点数", flag: "按1点", note: "本次+50%倍率、伤害类型转共鸣解放" },
-      "爱弥斯|e01": { what: "同步率", pre: "同步率点数", flag: "按100", note: "释放清空同步率" },
-      "爱弥斯|e11": { what: "同步率", pre: "同步率点数", flag: "按100", note: "释放清空同步率" },
-      "爱弥斯|r31": { what: "同步率+共鸣率", pre: "同步率点数", flag: "按100", note: "释放同时清空同步率/共鸣率" },
-      "清宵|z11": { what: "心剑意", pre: "心剑意点数", flag: "按100", note: "释放清空心剑意" },
-      "心|z04": { what: "应世心", pre: "应世心点数", flag: "按100", note: "释放消耗100应世心" },
-      "心|z06": { what: "照世心", pre: "照世心点数", flag: "按耗尽", note: "照世心耗尽才可放；释放后清零" },
-      "锁暝|e03": { what: "妄执", pre: "妄执点数", flag: "按800", note: "满800替换；释放清空并进念深" },
-      "锁暝|e04": { what: "妄执", pre: "妄执点数", flag: "按800", note: "满800替换；释放清空并回念起" },
-      "锁暝|e01": { what: "同奏", pre: "—", flag: "视为有同奏", note: "破隙移除同奏、清空妄执、耗20协奏" },
-      "莫宁|z11": { what: "静质量能", pre: "质能点数", flag: "按100", note: "满100才可放；释放清空" },
-      "莫宁|z21": { what: "相对动能", pre: "动能点数", flag: "按100", note: "满100才可放；释放清空" },
-      "*|*": { what: "同奏", pre: "—", flag: "获得1层同奏", note: "任意技能都可用来模拟同奏前置" }
-    };
+    //   ★ v416 迁移批 4-2：这张「角色|技能 → 提示文案」表搬进 `data\机制-状态.js` 的 `DATA_AXIS_HINTS`
+    //   （纯文案、不进任何计算；搬家验收 = 24 条逐条逐字相同，见 88 号 §4-T6）。
+    const MANUAL_HINTS = window.DATA_AXIS_HINTS || {};
     const ZONE_LABEL = {
       atk: "攻击", dmg: "增伤", elem: "属性增伤", skill: "技能增伤", deep: "全伤加深",
       gndeep: "普攻/重击加深", effectdeep: "效应加深", elemdeep: "属性加深", skilldeep: "技能加深",
@@ -10352,7 +10240,9 @@
     // 骇破响应伤害：与震谐同构（固定值 × 响应技能倍率 × 防御 × 抗性 × 增幅）
     //   丽贝卡·熔触  Lv.10 倍率 2358.89%  -> 23.5889
     //   露西·数据崩解 倍率随共鸣回路等级，具体表未公开 -> 暂用占位 12.0（待补）
-    const HARBOR_RESP_DEFAULT = { "露西": 12.0, "丽贝卡": 23.5889 };
+    // ★ v416 迁移批 4-2：`HARBOR_RESP_DEFAULT`（露西 12.0 / 丽贝卡 23.5889）**物理删除** ——
+    //   它从 v368 起就没有读者（骇破响应倍率真身在 `data\角色-面板.js` 的 CHAR_DB[].harmResp，
+    //   `harmResponseDamage` 的调用点读 CHARS[chr].harmResp），属「HTML 里的死副本」。
     // 震谐响应伤害：固定值(同处决) × 响应角色技能倍率 × 防御区 × 抗性区 × (1 + 0.01×该角色增幅)
     //   enemyLv/elemRes 传 null 时取「目标（敌人）」配置
     function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost) {
@@ -11390,7 +11280,8 @@
       const totalT = Math.max(maxT, 1);
       const evByT = {};
       for (const ev of currentAxis()) { evByT[ev.t.toFixed(2)] = ev; }
-      const charFull = { zan: "赞妮", fei: "菲比", shou: "守岸人" };
+      // ★ v416 迁移批 4-2：`charFull`（{zan,fei,shou} 三个角色名映射）**物理删除** —— 与 `chrCN()` 完全重复，
+    //   显示处直接用 `chrCN()`（它对 60 个角色都成立，不再只有三个人）。
       const shortName = n => {
         const m = n.match(/^([^·]+)/);
         let head = m ? m[1] : n;
@@ -11467,7 +11358,7 @@
         const width = Math.max(0.5, (b.end - b.start) / totalT * 100).toFixed(1);
         const color = (b.chr === "*") ? "#9aa9bd" : (_teamColsCN[chrCN(b.chr)] || zoneColor[b.zone] || "#5ec8e6");
         const trig = evByT[b.start.toFixed(2)];
-        const trigTxt = trig ? `${charFull[trig.chr] || trig.chr}·${skillDef(trig.chr, trig.skill).name}` : `${b.start.toFixed(1)}s`;
+        const trigTxt = trig ? `${chrCN(trig.chr) || trig.chr}·${skillDef(trig.chr, trig.skill).name}` : `${b.start.toFixed(1)}s`;
         const zone = zoneLabel[b.zone] || "";
         return `<div class="cb-row" data-start="${b.start}" data-end="${b.end}" title="${b.name} | 触发：${trigTxt} | 覆盖 ${b.start.toFixed(1)}s~${b.end.toFixed(1)}s">
       <span class="cb-name">${shortName(b.name)}</span>
@@ -11853,7 +11744,7 @@
     //  三层备份：① localStorage 历史(每文件 5 版) ② 版本面板回滚 ③ 磁盘副本
     // ============================================================
     const DATA_FILES = {
-      "角色-面板.js": { note: "角色面板 + 已接入角色", vars: () => [["DATA_CHARS", CHARS], ["DATA_CHAR_DB", CHAR_DB]] },
+      "角色-面板.js": { note: "角色面板 + 已接入角色 + 专武/模态表", vars: () => [["DATA_CHARS", CHARS], ["DATA_CHAR_DB", CHAR_DB], ["DATA_DEFAULT_WEAPON", window.DATA_DEFAULT_WEAPON], ["DATA_DEFAULT_WEAPON_LEVEL", window.DATA_DEFAULT_WEAPON_LEVEL], ["DATA_CHAR_MODES", window.DATA_CHAR_MODES]] },
       "角色-技能.js": { note: "技能库（伤害类型/倍率/分支/能量）", vars: () => [["DATA_SKILLS_DB", SKILLS_DB], ["DATA_SKILL_BRANCH", window.DATA_SKILL_BRANCH], ["DATA_SKILLS", window.DATA_SKILLS], ["DATA_CHAR_ENERGY", window.DATA_CHAR_ENERGY]] },
       "声骸-套装.js": { note: "声骸套装（母）", vars: () => [["DATA_ECHOES", ECHOES]] },
       "声骸-首位.js": { note: "首位声骸（3C/4C）（子）", vars: () => [["DATA_ECHO_4C", ECHO_4C], ["DATA_ECHO_4C_DB", ECHO_4C_DB], ["DATA_SET_4C", SET_4C], ["DATA_ECHO_3C_DB", window.DATA_ECHO_3C_DB], ["DATA_SET_3C", window.DATA_SET_3C]] },
@@ -11862,6 +11753,11 @@
       "枚举-效应.js": { note: "效应体系", vars: () => [["DATA_EFFECTS", EFFECTS]] },
       "增益-BUFFS.js": { note: "增益库 323 条", vars: () => [["DATA_BUFFS", window.DATA_BUFFS]] },
       "角色-官方面板.js": { note: "官方角色面板（比对源）", vars: () => [["OFFICIAL_CHAR_PANEL", window.OFFICIAL_CHAR_PANEL]] },
+      // ★ v416 迁移批 4-2：新增的预设轴文件（只读常量；加进清单是为了「整包历史/整包快照」能带上它）
+      //   ⚠ `机制-状态.js` 刻意**不在**这里 —— 它是注释密集的声明文件，走「保存」会被 JSON 化冲掉注释；
+      //     本批搬进去的三张表（DATA_SHIELD_GRANT / DATA_AXIS_HINTS / DATA_BRIDGES）都是**只读声明**，
+      //     界面不编辑它们，所以不写回 = 不会丢数据。
+      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES]] },
     };
 
     const HIST_PREFIX = "ww_hist:";

@@ -25,8 +25,10 @@ window.DATA_MANIFEST = {
     { file: "枚举-声骸.js", vars: ["DATA_ECHO_MAIN", "DATA_ECHO_SUB", "DATA_SUB_TIERS", "DATA_SUB_ATK_FLAT", "DATA_SUB_DEFAULT_TIER", "DATA_SUB_FIX_ATK", "DATA_ECHO_FIX_ATK", "DATA_CFG_COLS", "DATA_ROLE_LABEL", "DATA_CHAR_TAG"], layer: "enum", status: "live", note: "主副词条池与档位" },
     { file: "枚举-效应.js", vars: ["DATA_EFFECTS"], layer: "enum", status: "live", note: "8 个异常效应的属性/套装/武器映射（机制本体 EFFECT_MECH 仍硬编码在 HTML，待搬入）" },
     { file: "枚举-乘区.js", vars: ["DATA_ZONES"], layer: "enum", status: "live", note: "★ v400：**乘区词表的唯一来源**（add 23 / buff 29 / 旁路 3 / all 32）。引擎运行时按它记 `window.__ZONE_MISS`；`_scripts\\schema-check.mjs` 的 S0 段按它断言并反查引擎源码里的两张 switch；测试 C335 守。改乘区必须从这个文件开始。" },
-    { file: "机制-状态.js", vars: ["DATA_STATES"], layer: "mech", status: "live", note: "声明式角色状态机（v362 接线：FEATURES.legacyRoleBranches=false 的角色由 window.Mech 解释执行）" },
+    { file: "机制-状态.js", vars: ["DATA_STATES", "DATA_DUET", "DATA_RES_GAIN", "DATA_COND_TERMS", "DATA_DIAG", "DATA_BRIDGES", "DATA_SHIELD_GRANT", "DATA_AXIS_HINTS", "DATA_FIELDS"], layer: "mech", status: "live", note: "声明式角色状态机（v362 接线：FEATURES.legacyRoleBranches=false 的角色由 window.Mech 解释执行）；★ v416 新增三张角色键表：DATA_BRIDGES（跨系统桥「谁拥有」）/ DATA_SHIELD_GRANT（技能护盾时长）/ DATA_AXIS_HINTS（轴行诊断文案）" },
     { file: "机制-修正.js", vars: ["DATA_MODS"], layer: "mech", status: "live", note: "条件乘区修正声明（v362 接线；把 Engine.Damage.hit 里的内联角色分支搬走，同样只对 legacy 已关的角色生效）" },
+    // ★ v416 迁移批 4-2：两张新登记 / 新搬入的表
+    { file: "方案-预设.js", vars: ["DATA_PRESET_AXES"], layer: "meta", status: "live", note: "预设轴：今折守 48 行 / 赞菲光 67 行（v416 从 HTML 搬出，行键与存档口径一致）" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
   ],
   // 角色在各文件里的定位锚点（认领粒度 = 一个角色的一个块，避免多会话改整文件）

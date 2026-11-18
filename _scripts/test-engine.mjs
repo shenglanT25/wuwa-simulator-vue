@@ -12122,6 +12122,7 @@ export async function runAll() {
   let c354 = false, n354 = "";
   try {
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dataSt416 = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
     const cnt = (re) => (html.match(re) || []).length;
     const noRes = cnt(/daniaRes\./g) === 0 && cnt(/dania:\s*daniaRes/g) === 0;
     const noOpts = cnt(/_hitOpts\.dania\w*\s*=/g) === 0 && cnt(/const _daniaVpor/g) === 0
@@ -12143,9 +12144,13 @@ export async function runAll() {
     // ★ v413 迁移批 3e：蚀域（expandAuto 的 `chrCN(ev.chr)==="达妮娅"`）+ C3 协奏能量两段物理删除
     //   → 机制分支 **2 → 0 处**（「达妮娅归零」）；角色查找族仍是 2 处，但两处都**只服务只读视图**
     //   （`daniaInTeam` 判「在不在队」给输出字段、`dyKey` 取她的 key 给输出字段），不再是机制判据。
+    // ★ v416 迁移批 4-2（D4 去名）：`dyKey` 那处**角色查找**也改成 `DATA_BRIDGES.slots.daBridge` 槽位
+    //   → 查找族 **1 → 0 处**，引擎里再没有 `chrCN(c) === "达妮娅"` 这种比较。
     const noRepUI = cnt(/chrCN\(ev\.chr\)\s*===\s*"达妮娅"\s*&&\s*String\(ev\.skill\)\s*===\s*"r31"/g) === 0
-      && cnt(/expandAuto[\s\S]{0,4000}蚀域第/g) === 0;
-    c354 = noRes && noOpts && hasExtra && noDyn && noBurstOld && branches === 0 && findKey === 1 && noRepUI;
+      && cnt(/expandAuto[\s\S]{0,4000}蚀域第/g) === 0
+      && findKey === 0
+      && /daBridge\s*:\s*\{\s*\n?\s*owner:\s*"达妮娅"/.test(dataSt416);
+    c354 = noRes && noOpts && hasExtra && noDyn && noBurstOld && branches === 0 && noRepUI;
     n354 = "旧状态对象 daniaRes：" + (noRes ? "0 命中 ✓" : "仍在 ✗")
       + "｜`_hitOpts.dania*` / `_daniaVpor`：" + (noOpts ? "0 命中 ✓" : "仍在 ✗")
       + "｜`daniaExtra` / `daniaInTeam`（v412/v413 删除）：" + (hasExtra ? "0 命中 ✓（只读视图直接读 `_mech`）" : "仍在 ✗")
@@ -12153,7 +12158,7 @@ export async function runAll() {
       + "｜引爆旧写法（pbBurstUsed/jianHarmUntil/daniaExtra.jian）：" + (noBurstOld ? "0 命中 ✓" : "仍在 ✗")
       + "｜蚀域旧内联（r31 → 「蚀域第k次」）：" + (noRepUI ? "0 命中 ✓" : "仍在 ✗")
       + "｜`=== \"达妮娅\"` 分支 " + branches + " 处 / 角色查找族 " + findKey + " 处"
-      + "（v413 起机制分支清零；查找族只剩 dyKey×1 = C6 集谐「额外附加1层干涉」的跨系统桥，归批 4；"
+      + "（★ v416 批 4-2：查找族也清零 —— 「谁拥有集谐桥」改由 DATA_BRIDGES.slots.daBridge 声明；"
       + "蚀域→`repeat`、C3→`write.concerto`）";
   } catch (e) { n354 = String(e.message); }
   add("C354", "达妮娅内联宿量(全部搬净,0处)", c354, n354);
@@ -12327,15 +12332,23 @@ export async function runAll() {
       burst: /_ap\.burst > 0/.test(html) && /burstConsume\(targetState, "电磁效应"/.test(html),
       outroMoved: !/xin_outro_elem/.test(html) && /xin_outro_elem/.test(dataSt)
         && /team\.except\(self\)/.test(dataSt),
+      // ★ v416 批 4-2：槽位与同奏前置状态都在数据里声明（引擎里 0 处角色名比较）
+      slotMoved: /xinElec\s*:\s*\{[\s\S]{0,120}owner:\s*"心"/.test(dataSt)
+        && /pendingOn:\s*\["变1", "变2", "变3"\]/.test(dataSt)
+        && /provideFlag:\s*"suoGiven"/.test(dataSt),
     };
     const S = run(`JSON.stringify({ res: Object.keys(window.DATA_STATES['心'].res), rules: window.DATA_STATES['心'].rules.length })`);
     const st = JSON.parse(S);
-    c357 = noObj && branchSelf === 1 && branchOther === 0 && branchDuet === 2 && findKey === 1
+    c357 = noObj && branchSelf === 0 && branchOther === 0 && branchDuet === 0 && findKey === 0
       && kept.noDecay && kept.c1dmg && kept.c3dmg && kept.burst && kept.outroMoved
+      && kept.slotMoved
       && st.res.length === 4 && st.rules === 12;
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
-      + "｜机制分支 `=== 「心」` " + branchSelf + " 处（C1·C3 同块）/ `!== 「心」` " + branchOther
+      + "｜机制分支 `=== 「心」` " + branchSelf + " 处 / `!== 「心」` " + branchOther
       + " 处（延奏除自己，v409 已搬走）/ `_cn === 「心」` " + branchDuet + " 处（同奏 pending）｜角色查找族 " + findKey + " 处（xinKey）"
+      + "（★ v416 批 4-2：三处全清零 —— 机制分支门改读槽位 `_xinSlot.cn`、同奏 pending 改读 "
+      + "DATA_DUET.chars 的 pendingOn/pendingFlag、查找族改读 DATA_BRIDGES.slots.xinElec："
+      + (kept.slotMoved ? "数据侧已声明 ✓" : "数据侧缺声明 ✗") + "）"
       + "｜留引擎标记：不衰减 " + kept.noDecay + " / C1 42% " + kept.c1dmg + " / C3 1500% " + kept.c3dmg
       + " / 爆发转化 " + kept.burst
       + "｜延奏已搬到数据侧（引擎 0 命中 + `team.except(self)`）：" + kept.outroMoved
@@ -13741,6 +13754,141 @@ export async function runAll() {
       + "｜反向自证 advance.who=owner → 队友变奏后段位 " + o.revStage + "（进段 " + o.revVars + "）";
   } catch (e) { n377 = String(e.message); }
   add("C377", "声明式场地 + 段位门（DATA_FIELDS）", c377, n377);
+
+  // C378 迁移批 4-2（v416）：**D4 去名** —— 引擎里不再按角色名判断跨系统桥（数据里声明「谁拥有」）
+  //   背景（64 号 §3.1 D4 / §5 批 4）：同奏切换顺序 / 下一位登场追击 / 协奏能量 / 队伍级规则注入 /
+  //     目标效应被谁主动结算 —— 逻辑只能留引擎，但「谁拥有这条桥」必须是数据。
+  //   本批 8 处：千咲（在队 → 效应上限 +3）/ 相里要（延奏【链式】开窗 + 追击结算）/ 锁暝 3 处
+  //     （e01 清同奏+扣 20 协奏 / a10·a11 念劫标记 / 响应同奏的 suoGiven 计数）/ 心 2 处（变1/2/3 → pending 置位、拿到同奏时清位）
+  //   断言：① 引擎里这 4 个角色的**比较** 0 处（`chrCN(...)===` / `_cn ===` / `_nmN ===` / `axisChrs.has("…")`）
+  //         ② 数据侧 4 张声明在位（slots / team / provideFlag / pendingOn / skill 级 duetReset·hitTag·chase.tag）
+  //         ③ 行为在位（不是「删了就完事」）：追击仍触发 3 次且 tag 正确、锁暝 e01 清空同奏、心 拿到同奏后 pending 清位
+  //         ④ 反向自证：把 `DATA_BRIDGES.slots.chase.owner` 改成不存在的名字 → 追击消失；改回 → 恢复
+  let c378 = false, n378 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dataSt = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
+    const dataSk = await fs.readFile(path.join(WS, "data", "角色-技能.js"), "utf8");
+    // ① 引擎里 0 处「按角色名比较」（只允许注释；UI 的菲比诊断块不在本批范围）
+    const code = html.split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n");
+    const roleCmp = ["千咲", "相里要", "锁暝", "心"].filter(function (nm) {
+      const pats = [
+        new RegExp('chrCN\\([^)]*\\)\\s*[!=]==\\s*"' + nm + '"'),
+        new RegExp('_cn\\s*[!=]==\\s*"' + nm + '"'),
+        new RegExp('_nmN\\s*[!=]==\\s*"' + nm + '"'),
+        new RegExp('axisChrs\\.has\\("' + nm + '"\\)'),
+      ];
+      return pats.some(p => p.test(code));
+    });
+    // ② 数据侧声明
+    const decl = {
+      slots: /xinElec\s*:\s*\{[\s\S]{0,160}?owner:\s*"心"/.test(dataSt)
+        && /duetSide\s*:\s*\{[\s\S]{0,160}?owner:\s*"锁暝"/.test(dataSt)
+        && /chase\s*:\s*\{[\s\S]{0,200}?owner:\s*"相里要"/.test(dataSt),
+      team: /team:\s*\[[\s\S]{0,300}?owner:\s*"千咲"[\s\S]{0,120}?effectCapAdd:\s*3/.test(dataSt),
+      duet: /provideFlag:\s*"suoGiven"/.test(dataSt) && /pendingOn:\s*\["变1", "变2", "变3"\]/.test(dataSt)
+        && /pendingFlag:\s*"xinPending"/.test(dataSt),
+      skill: /"tag":"相里要延奏·链式追击"/.test(dataSk) && /"duetReset":true/.test(dataSk)
+        && /"hitTag":"suoJinjie"/.test(dataSk) && /"concertoSpend":20/.test(dataSk),
+    };
+    // ③ 行为在位 + ④ 反向自证（追击 owner 改错 → 不触发）
+    const o = JSON.parse(run(`(function(){
+      ensureChar('相里要'); ensureChar('今汐'); ensureChar('锁暝'); ensureChar('心');
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var chaseAxis = [ mk(1,'相里要','延1'), mk(2,'今汐','a1'), mk(2.5,'今汐','a2'), mk(4.5,'今汐','a3'), mk(7,'今汐','a1') ];
+      function countChase(){
+        var r = runSimulation(chaseAxis, null);
+        return (r.hits||[]).filter(function(h){ return h.chainHit && h.chainHit.tag === '相里要延奏·链式追击'; }).length;
+      }
+      var base = countChase();
+      var B = window.DATA_BRIDGES, bak = B.slots.chase.owner;
+      B.slots.chase.owner = '并不存在的角色';
+      var broken = countChase();
+      B.slots.chase.owner = bak;
+      var back = countChase();
+      // 锁暝 e01：清同奏（duet.stacks 归零 + 扣协奏能量走通用通路）
+      var cfg = ECHO_CONFIG['锁暝'] = ECHO_CONFIG['锁暝'] || {};
+      var ch = cfg.chain; cfg.chain = 0;
+      var rSuo = runSimulation([ mk(1,'锁暝','r01'), mk(2,'锁暝','a10'), mk(3,'锁暝','a11'), mk(4,'锁暝','e01') ], null);
+      cfg.chain = ch;
+      var suoRows = (rSuo.hits||[]).filter(function(h){ return h.detail && h.detail.suoPhase === '念劫'; }).length;
+      // 心：变1 → r01 拿同奏（pending 清位）；同奏系统确实跑起来（fired>=1）
+      var cfgX = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var cx = cfgX.chain, mx = cfgX.mode; cfgX.chain = 0; cfgX.mode = '同奏';
+      var rXin = runSimulation([ mk(1,'心','变1'), mk(2,'心','r01') ], null);
+      cfgX.chain = cx; cfgX.mode = mx;
+      return JSON.stringify({ chase: base, broken: broken, back: back,
+        suoStacks: rSuo.duet ? rSuo.duet.stacks : -1, suoRows: suoRows,
+        xinFired: rXin.duet ? rXin.duet.fired : -1 });
+    })()`));
+    c378 = roleCmp.length === 0 && decl.slots && decl.team && decl.duet && decl.skill
+      && o.chase === 3 && o.broken === 0 && o.back === 3 && o.suoStacks === 0 && o.suoRows >= 1 && o.xinFired >= 1;
+    n378 = "引擎里 4 个角色的角色名比较：" + (roleCmp.length ? roleCmp.join("/") + " 仍在 ✗" : "0 处 ✓")
+      + "｜数据声明：slots " + (decl.slots ? "✓" : "✗") + " / team +3 " + (decl.team ? "✓" : "✗")
+      + " / 同奏 provideFlag+pendingOn " + (decl.duet ? "✓" : "✗") + " / 技能级 chase.tag·duetReset·hitTag·concertoSpend " + (decl.skill ? "✓" : "✗")
+      + "｜行为：延奏【链式】追击 " + o.chase + " 次（tag 逐字）；锁暝 e01 后同奏层数 " + o.suoStacks
+      + "、念劫标记行 " + o.suoRows + "；心 变1→r01 拿到同奏 " + o.xinFired + " 次"
+      + "｜反向自证：槽位 owner 改错 → 追击 " + o.broken + " 次；改回 → " + o.back + " 次";
+  } catch (e) { n378 = String(e.message); }
+  add("C378", "D4去名(跨系统桥 owner 在数据里)", c378, n378);
+
+  // C379 迁移批 4-2（v416）：**9 张角色键数据表搬进 `data\`** —— 引擎里 0 处字面量表
+  //   清单（64 号 §3.3 的 9 行）：① 专武名表 ② ECHO_CONFIG 里点名指定武器的 5 行 ③ 技能护盾时长
+  //     ④ 同奏兜底副本 ⑤ 共鸣模态 ⑥ 轴行诊断提示 ⑦ 骇破响应基数（死表）⑧ charFull（显示映射）⑨ 预设轴
+  //   断言：① 引擎里这些「角色键字面量表」的旧文本 0 命中；② 数据侧逐张在位；
+  //         ③ 关键表**逐字节等价**（专武组装结果 WEAPONS 与迁前同；提示表 24 条同；预设轴 48+67 行同）
+  let c379 = false, n379 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dPanel = await fs.readFile(path.join(WS, "data", "角色-面板.js"), "utf8");
+    const dState = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
+    const dPlan = await fs.readFile(path.join(WS, "data", "方案-预设.js"), "utf8");
+    const gone = {
+      defWn: !/const DEF_WN = \{/.test(html),                            // ① 专武名表
+      weaponLines: !/ECHO_CONFIG\.zan\.weaponName/.test(html) && !/ECHO_CONFIG\.fei\.weaponName/.test(html)
+        && !/ECHO_CONFIG\["漂泊者-衍射"\]\.weapon/.test(html),          // ② 点名指定武器
+      shield: !/const SHIELD_GRANT = \{\s*\n\s*"布兰特"/.test(html),     // ③ 护盾时长表
+      duetFallback: !/const _DUET_FALLBACK = \{/.test(html),             // ④ 同奏兜底副本（注释里的历史说明保留）
+      modes: !/const CHAR_MODES = \{/.test(html),                        // ⑤ 共鸣模态
+      hints: !/const MANUAL_HINTS = \{/.test(html),                      // ⑥ 轴行提示
+      harbor: !/const HARBOR_RESP_DEFAULT = \{/.test(html),              // ⑦ 死表
+      charFull: !/const charFull = \{/.test(html),                       // ⑧ 显示映射
+      presets: !/const DEFAULT_AXIS_JIN = \[/.test(html) && !/const AXIS_ZANFEI = \[/.test(html),  // ⑨ 预设轴
+    };
+    const goneOk = Object.keys(gone).every(k => gone[k]);
+    const inData = {
+      panel: /window\.DATA_DEFAULT_WEAPON = \{/.test(dPanel) && /window\.DATA_DEFAULT_WEAPON_LEVEL = \{/.test(dPanel)
+        && /window\.DATA_CHAR_MODES = \{/.test(dPanel),
+      state: /window\.DATA_SHIELD_GRANT = \{/.test(dState) && /window\.DATA_AXIS_HINTS = \{/.test(dState),
+      plan: /window\.DATA_PRESET_AXES = \{/.test(dPlan),
+    };
+    const inDataOk = inData.panel && inData.state && inData.plan;
+    const o = JSON.parse(run(`(function(){
+      var w = Object.keys(WEAPONS).sort();
+      return JSON.stringify({
+        wnCount: w.length,
+        wnZhe: (WEAPONS['zhe']||{}).name,           // 折枝 → 琼枝冰绡（v367 拍板）
+        wnDiff: (WEAPONS['漂泊者-衍射']||{}).name,   // 漂泊者-衍射 → 千古洑流
+        wlDiff: (window.DATA_DEFAULT_WEAPON_LEVEL['漂泊者-衍射'] || 0),
+        hints: Object.keys(window.DATA_AXIS_HINTS).length,
+        modes: (window.DATA_CHAR_MODES['心'] || []).join('/'),
+        jin: (window.DATA_PRESET_AXES.jin || []).length,
+        zanfei: (window.DATA_PRESET_AXES.zanfei || []).length,
+        shieldKeys: Object.keys(window.DATA_SHIELD_GRANT).sort().join('/'),
+        cnMap: chrCN('zan') + '/' + chrCN('fei') + '/' + chrCN('shou')   // charFull 的三个键改由 chrCN 承担
+      });
+    })()`));
+    c379 = goneOk && inDataOk && o.wnCount === 33 && o.wnZhe === '琼枝冰绡' && o.wnDiff === '千古洑流'
+      && o.wlDiff === 5 && o.hints === 24 && o.modes === '同奏/电磁'
+      && o.jin === 48 && o.zanfei === 67 && o.shieldKeys === '千咲/尤诺/布兰特/桃祈/鉴心'
+      && o.cnMap === '赞妮/菲比/守岸人';
+    n379 = "引擎里旧文本：" + Object.keys(gone).map(k => k + (gone[k] ? "✓" : "✗")).join(" ")
+      + "｜数据侧：" + Object.keys(inData).map(k => k + (inData[k] ? "✓" : "✗")).join(" ")
+      + "｜专武组装 " + o.wnCount + " 人（折枝=" + o.wnZhe + " / 漂衍=" + o.wnDiff + "，精炼 " + o.wlDiff + "）"
+      + "｜轴行提示 " + o.hints + " 条｜模态表 心=" + o.modes + "｜预设轴 " + o.jin + "+" + o.zanfei + " 行"
+      + "｜护盾表 " + o.shieldKeys + "｜charFull 三键 → chrCN：" + o.cnMap;
+  } catch (e) { n379 = String(e.message); }
+  add("C379", "9张角色键表搬进data(引擎0字面量表)", c379, n379);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
