@@ -3,6 +3,8 @@
 //   const { runAll, print } = await import(pathToFileURL("./_scripts/test-engine.mjs").href);
 //   print(await runAll());
 import { boot } from "./回归探针.mjs";
+// ★ v419 迁移批 4-5：与 `audit-role-branches.mjs` 共用同一个扫描内核（口径必须一致，否则"报告里的数字"与"测试守的"会分家）
+import { scanRoleBranches } from "./role-branch-scan.mjs";
 import fs from "node:fs/promises";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
@@ -898,12 +900,12 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ensureChar('莫宁');
       var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
-      var bak = MONING.gain;
       // v365 B3：莫宁已声明化，「每段回复量」这个占位常量搬到了 DATA_STATES.莫宁.res.jingGain/xiangGain，
       //   本测试跟着改成从声明入口调（断言一位不变；legacy on/off 两种路径都能调）
+      // ★ v419 迁移批 4-5: MONING 这个死常量对象已物理删除（自 v401 起无人读）→ 这里只剩声明入口
       var DS = (window.DATA_STATES || {})['莫宁'] || { res: {} };
+      var bak = DS.res.jingGain ? DS.res.jingGain.init : 10;   // 旧代码备份的是 MONING.gain，v419 起备份声明入口
       var setGain = function(g){
-        MONING.gain = g;
         if (DS.res.jingGain) DS.res.jingGain.init = g;
         if (DS.res.xiangGain) DS.res.xiangGain.init = g;
       };
@@ -915,7 +917,6 @@ export async function runAll() {
         var r2 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11'), mk(3,'莫宁','a11'), mk(4,'莫宁','z21'), mk(5,'莫宁','a11')]);
         var z21 = r2.hits.filter(function(h){ return h.sid==='z21'; })[0];
         var a11b = r2.hits.filter(function(h){ return h.sid==='a11'; })[1];
-        MONING.gain = 1;
         setGain(1);
         var r3 = runSimulation([mk(1,'莫宁','a01'), mk(2,'莫宁','z11')]);
         var z11u = r3.hits.filter(function(h){ return h.sid==='z11'; })[0];
@@ -4644,9 +4645,11 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('莫宁');
-      var of = FEATURES.legacyRoleBranches['莫宁'], bakG = MONING.gain;
+      var of = FEATURES.legacyRoleBranches['莫宁'];
       var DS = (window.DATA_STATES||{})['莫宁'] || { res:{} };
-      function setGain(g){ MONING.gain = g; if (DS.res.jingGain) DS.res.jingGain.init = g; if (DS.res.xiangGain) DS.res.xiangGain.init = g; }
+      var bakG = 10;
+      // ★ v419 迁移批 4-5: MONING 已删（死常量）→ 回复量只从声明入口调
+      function setGain(g){ if (DS.res.jingGain) DS.res.jingGain.init = g; if (DS.res.xiangGain) DS.res.xiangGain.init = g; }
       function go(gain){
         setGain(gain);
         var rows = [];
@@ -12966,7 +12969,9 @@ export async function runAll() {
     })()`));
     const htmlHasData = /window\.DATA_DIAG/.test(o.hasFn ? html : "") && /_diagStatusHtml\(cn\)/.test(html);
     const noMoBranch = !/\(\s*cn\s*===\s*"莫宁"/.test(html) && !/\(\s*cn\s*===\s*"爱弥斯"/.test(html);
-    const feiLeft = /chrCN\(row\.chr\)\s*===\s*"菲比"/.test(html);   // 有意保留（批 4）
+    // ★ v419 迁移批 4-5：菲比输入块已改「数据声明 + 通用写回」→ 这里改成断言**执行代码里 0 命中**
+    //   （注释里还有一句历史说明，所以不能再用裸正则 —— 那样它永远是 true，测试等于没守）
+    const feiLeft = scanRoleBranches(html).b1.code.some(h => h.name === "菲比");
     const hasRaw = function (h, s) { return h.indexOf(s) >= 0; };
     c367 = o.keys.join("/") === "mo/aim" && o.who.join("/") === "莫宁/爱弥斯"
       && o.miss.length === 0
@@ -12977,7 +12982,7 @@ export async function runAll() {
       && hasRaw(o.hAim, "星屑共振 <b>" + (o.aim.star ? "是" : "否") + "</b>")
       && o.hOther === "" && o.hNull === ""
       && hasRaw(o.hTmp, "达妮娅：虚质粒子 <b>") && hasRaw(o.hTmpMo, "莫宁：") && o.hBack === ""
-      && o.hasFn && htmlHasData && noMoBranch && feiLeft;
+      && o.hasFn && htmlHasData && noMoBranch && !feiLeft;
     n367 = "数据表 " + o.keys.join("/") + "（who " + o.who.join("/") + "）｜字段契约缺 " + o.miss.length + " 个"
       + "｜莫宁行「静质量能 <b>" + o.mo.jing + "</b>/100、位势转换 <b>" + o.mo.z11 + "</b>」"
       + "｜爱弥斯行「震谐轨迹 <b>" + o.aim.trail + "</b>/30（峰值 " + o.aim.peak + "）、星屑共振 "
@@ -12987,7 +12992,7 @@ export async function runAll() {
       + "；还原 → " + (o.hBack === "" ? "空 ✓" : "仍在 ✗")
       + "｜UI 里 `cn === \"莫宁\"/\"爱弥斯\"` " + (noMoBranch ? "0 命中 ✓" : "仍在 ✗")
       + "、通用渲染调用 " + (/_diagStatusHtml\(cn\)/.test(html) ? "在 ✓" : "缺 ✗")
-      + "｜菲比输入块（批 4）" + (feiLeft ? "仍在（已登记）" : "已不在");
+      + "｜菲比输入块：执行代码里 " + (feiLeft ? "仍在 ✗" : "0 命中 ✓（v419 改数据声明）");
   } catch (e) { n367 = String(e.message); }
   add("C367", "UI诊断块数据驱动(DATA_DIAG)", c367, n367);
 
@@ -14197,6 +14202,138 @@ export async function runAll() {
       + "｜`__WRITE_MISS` " + o.miss.length + " 条";
   } catch (e) { n383 = String(e.message); }
   add("C383", "settle主动结算+applyEffects返回值通路", c383, n383);
+
+  // ---------------------------------------------------------------------------
+  // C384 迁移批 4-5（v419）：**轴行手填字段 = 数据声明 + 通用渲染 + 通用写回**
+  //   旧写法（64 号 §6.1 第 1 项）：`chrCN(row.chr) === "菲比"` 的专用块 + 两个写死的输入框 id
+  //   （`manFeiQy` / `manFeiFy`）→ 加一个角色的手填字段就要动 HTML。现在只剩数据表
+  //   `window.DATA_AXIS_FIELDS` + 三个纯函数（axisFieldsDecl / AxisFieldsHtml / AxisFieldsApply）。
+  //   守 5 件：① 声明形状；② 与 DATA_STATES 逐项对账；③ 渲染（含"轴行没填 → 用 def"）；
+  //   ④ 写回（夹区间 / 清空 = 0 / 输入框不在 = 不改）；⑤ **加字段只改数据**（合成一份声明 → 立刻能渲染+写回，删掉即消失）。
+  // ---------------------------------------------------------------------------
+  let c384 = false, n384 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var F = window.DATA_AXIS_FIELDS || {};
+      var decl = F['菲比'] || null;
+      var S = (window.DATA_STATES || {})['菲比'] || { res: {}, initFromAxis: {} };
+      var out = { has: !!decl, n: decl ? decl.fields.length : 0, fields: [] };
+      if (decl) decl.fields.forEach(function(f){
+        var r = (S.res || {})[f.key] || {};
+        out.fields.push({ key: f.key, row: f.row, label: f.label, type: f.type, min: f.min, max: f.max, def: f.def,
+          resMax: r.max, resInit: r.init, resLabel: r.label, axisRow: (S.initFromAxis || {})[f.key] });
+      });
+      out.html = AxisFieldsHtml({ chr: 'fei', qy: 80 });
+      out.htmlDef = AxisFieldsHtml({ chr: '菲比' });
+      out.htmlOther = AxisFieldsHtml({ chr: '今汐' });
+      var row1 = { chr: '菲比' };
+      var n1 = AxisFieldsApply(row1, function(f){ return f.key === 'qy' ? '130' : '-5'; });
+      var row2 = { chr: '菲比', qy: 42, fy: 7 };
+      var n2 = AxisFieldsApply(row2, function(){ return undefined; });
+      var row3 = { chr: '菲比' };
+      var n3 = AxisFieldsApply(row3, function(f){ return f.key === 'qy' ? 'abc' : ''; });
+      var row4 = { chr: '今汐' };
+      var n4 = AxisFieldsApply(row4, function(){ return '5'; });
+      F['测试轴字段'] = { title: '合成', fields: [{ key: 'k1', row: 'r1', label: '测试量', type: 'int', min: 0, max: 10, def: 5 }] };
+      var htmlSyn = AxisFieldsHtml({ chr: '测试轴字段', r1: 7 });
+      var htmlSynDef = AxisFieldsHtml({ chr: '测试轴字段' });
+      var row5 = { chr: '测试轴字段' };
+      var n5 = AxisFieldsApply(row5, function(){ return '12'; });
+      delete F['测试轴字段'];
+      var htmlGone = AxisFieldsHtml({ chr: '测试轴字段' });
+      var bakAxis = axisState;
+      axisState = [{ t: 0, chr: 'fei', skill: 'z21', qy: 77, fy: 3, res: 0 }];
+      var mapped = currentAxis()[0];
+      axisState = bakAxis;
+      return JSON.stringify({ out: out, n1: n1, row1: row1, n2: n2, row2: row2, n3: n3, row3: row3,
+        n4: n4, row4: row4, htmlSyn: htmlSyn, htmlSynDef: htmlSynDef, n5: n5, row5: row5, htmlGone: htmlGone,
+        mapped: mapped });
+    })()`));
+    const d = o.out, f0 = d.fields[0], f1 = d.fields[1];
+    const has = (h, t) => String(h).indexOf(t) >= 0;
+    c384 = d.has && d.n === 2
+      && f0.key === "qy" && f0.row === "qy" && f0.label === "祈愿" && f0.type === "int" && f0.min === 0 && f0.max === 100
+      && f0.def === 100 && f0.resMax === 100 && f0.resInit === 100 && f0.resLabel === "祈愿" && f0.axisRow === "qy"
+      && f1.key === "fy" && f1.row === "fy" && f1.label === "福音" && f1.def === 0 && f1.resInit === 0 && f1.axisRow === "fy"
+      && has(d.html, 'id="axf_qy"') && has(d.html, 'value="80"') && has(d.html, "祈愿")
+      && has(d.html, 'id="axf_fy"') && has(d.html, 'value="0"') && has(d.html, "福音")
+      && has(d.htmlDef, 'value="100"')            // 轴行没填 → 用声明里的 def（旧内联 row.qy == null ? 100）
+      && d.htmlOther === ""                        // 没有声明的角色 → 不渲染
+      && o.n1 === 2 && o.row1.qy === 100 && o.row1.fy === 0     // 130 → 夹到 100；-5 → 夹到 0
+      && o.n2 === 0 && o.row2.qy === 42 && o.row2.fy === 7      // 输入框不在 → 不改（旧代码 if (_fq)）
+      && o.n3 === 2 && o.row3.qy === 0 && o.row3.fy === 0        // 清空/非数字 = 0（旧口径 parseFloat||0）
+      && o.n4 === 0 && o.row4.qy === undefined                   // 没声明 → 一个字段也不碰
+      && has(o.htmlSyn, 'id="axf_r1"') && has(o.htmlSyn, 'value="7"') && has(o.htmlSyn, "测试量")
+      && has(o.htmlSynDef, 'value="5"')
+      && o.n5 === 1 && o.row5.r1 === 10                          // 合成声明立刻生效（12 → 夹到 10）
+      && o.htmlGone === ""                                       // 删掉声明 → 立刻不渲染
+      && o.mapped.qy === 77 && o.mapped.fy === 3;                // currentAxis() 也按声明拷贝（不是写死的 qy/fy）
+    n384 = "声明 " + (d.has ? d.n + " 字段（" + f0.label + " " + f0.min + "~" + f0.max + " def " + f0.def
+        + " → row." + f0.row + " ｜ " + f1.label + " def " + f1.def + " → row." + f1.row + "）" : "缺失")
+      + "｜与 DATA_STATES 对账：max/init/label/row 全对齐（" + f0.resMax + "/" + f0.resInit + "/" + f0.resLabel + "/" + f0.axisRow + "）"
+      + "｜渲染 qy=80 ✓ 默认 def=100 ✓ 无声明角色空串 ✓"
+      + "｜写回：130→" + o.row1.qy + "、-5→" + o.row1.fy + "、输入框不在→不变(" + o.n2 + ")、清空→" + o.row3.qy
+      + "、无声明→" + o.n4 + " 字段"
+      + "｜加字段只改数据：合成 r1 → HTML ✓ 写回 12→" + o.row5.r1 + "；删掉 → 空串 ✓"
+      + "｜currentAxis() 带出 qy/fy = " + o.mapped.qy + "/" + o.mapped.fy;
+  } catch (e) { n384 = String(e.message); }
+  add("C384", "轴行字段schema+通用写回(零角色名)", c384, n384);
+
+  // ---------------------------------------------------------------------------
+  // C385 迁移批 4-5（v419）：**偏谐值槽参数下沉 + 「按角色名的机制分支」真实清零**
+  //   ① `DATA_HARM_GAUGE` 是唯一来源：`harmGaugeDefaults()` 从数据拷贝（缺省值兜底、max≤0 回 100）
+  //   ② 谐振场「谁的效果 + 多强 + 多久」都在数据（owner / boost / dur + DATA_STATES 的 field:{harm}）
+  //   ③ 引擎+UI 的**执行代码**里 `chrCN(...)==="角色"` = 0（旧口径会把 1 行历史注释算进去 → 本测试用剥注释口径）
+  //   ④ 替代量化：`_mech.get("<字面量>")` 6 处 = 数据键只读视图（登记在 64 号 §6.1，不是分支）
+  // ---------------------------------------------------------------------------
+  let c385 = false, n385 = "";
+  try {
+    // 口径与 `_scripts\audit-role-branches.mjs` 完全一致（同一个内核 `role-branch-scan.mjs`）：
+    //   只扫内联 <script> 块；行首 `//` / `/*` 与块内行视为注释，不计；代码行行尾的注释保守计为代码。
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const scan = scanRoleBranches(html);
+    // 合成一段假源码自证「扫描器真能抓到分支」（否则 0 可能只是正则写错）
+    const synScan = scanRoleBranches('<script>\n// chrCN(a) === "假角色"\nif (chrCN(r.chr) === "假角色") {}\n</script>');
+    const synCnt = synScan.b1.code.length;
+    const synCmt = synScan.b1.raw.length - synScan.b1.code.length;
+
+    const hg = JSON.parse(run(`(function(){
+      var D = window.DATA_HARM_GAUGE || {};
+      var def = harmGaugeDefaults(D);
+      var syn = harmGaugeDefaults({ max: 200, gain: 1.5, lockout: 0, field: { boost: 2, dur: 5 } });
+      var fb = harmGaugeDefaults({ max: 0, gain: -1 });          // 非法值兜底
+      var none = harmGaugeDefaults(null);
+      var S = (window.DATA_STATES || {})['莫宁'] || {};
+      var fieldRules = (S.rules || []).filter(function(r){ return r.field && r.field.harm != null; }).length;
+      return JSON.stringify({ data: { max: D.max, gain: D.gain, lockout: D.lockout,
+          owner: (D.field||{}).owner, boost: (D.field||{}).boost, dur: (D.field||{}).dur },
+        def: def, syn: syn, fb: fb, none: none, fieldRules: fieldRules,
+        live: { max: HARM_GAUGE.max, gain: HARM_GAUGE.gain, lockout: HARM_GAUGE.lockout, fieldBoost: HARM_GAUGE.fieldBoost } });
+    })()`));
+    const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    c385 = hg.data.owner === "莫宁" && hg.fieldRules >= 1
+      && near(hg.def.max, hg.data.max) && near(hg.def.gain, hg.data.gain) && near(hg.def.lockout, hg.data.lockout)
+      && near(hg.def.fieldBoost, hg.data.boost) && near(hg.def.fieldDur, hg.data.dur)
+      && near(hg.live.max, hg.def.max) && near(hg.live.gain, hg.def.gain) && near(hg.live.fieldBoost, hg.def.fieldBoost)
+      && near(hg.syn.max, 200) && near(hg.syn.gain, 1.5) && near(hg.syn.lockout, 0)
+      && near(hg.syn.fieldBoost, 2) && near(hg.syn.fieldDur, 5)
+      && near(hg.fb.max, 100) && near(hg.fb.gain, -1)               // max=0 → 回 100（否则处决永远不可能）
+      && near(hg.none.max, 100) && near(hg.none.gain, 3.2) && near(hg.none.fieldBoost, 0.5)
+      && scan.b1.code.length === 0 && scan.b2.code.length === 0 && scan.b3.code.length === 0 && scan.b4.code.length === 0
+      && scan.n1.code.length === 6 && synCnt === 1 && synCmt === 1;
+    n385 = "数据 DATA_HARM_GAUGE：max " + hg.data.max + " / gain " + hg.data.gain + " / lockout " + hg.data.lockout
+      + " / 谐振场 owner " + hg.data.owner + " +" + hg.data.boost + "·" + hg.data.dur + "s（DATA_STATES.莫宁 的 field:{harm} 规则 "
+      + hg.fieldRules + " 条）"
+      + "｜运行时与数据一致（max " + hg.live.max + " / gain " + hg.live.gain + " / fieldBoost " + hg.live.fieldBoost + "）"
+      + "｜参数化：200/1.5/0/boost2/dur5 全生效；max=0 → " + hg.fb.max + "；无数据 → " + hg.none.max + "/" + hg.none.gain + "/" + hg.none.fieldBoost
+      + "｜执行代码里的角色名机制分支：chrCN===" + scan.b1.code.length + "（原始文本 " + scan.b1.raw.length
+      + " = 全在注释里）、_cnE===" + scan.b2.code.length + "、查找族 " + scan.b3.code.length + "、axisChrs.has " + scan.b4.code.length
+      + "｜`_mech.get(字面量)` " + scan.n1.code.length + " 处（数据键只读视图：" + scan.n1.names.join("/") + "）"
+      + "、槽位派生常量 " + scan.n2.code.length + " 处（不是分支）"
+      + "｜扫描器自证：合成源码 代码 " + synCnt + " 处 / 注释 " + synCmt + " 处" + (scan.commentOnly.length ? "；真源码里只在注释中的 " + scan.commentOnly.length + " 条" : "");
+  } catch (e) { n385 = String(e.message); }
+  add("C385", "偏谐槽参数下沉+角色分支真实清零", c385, n385);
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

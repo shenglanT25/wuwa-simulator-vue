@@ -1135,6 +1135,143 @@ const SHIELD_KEYS = ["dur", "team", "stat", "pct", "flat", "why"];
   }
 }
 
+// ---------------------------------------------------------------- v419 迁移批 4-5：轴行手填字段契约（DATA_AXIS_FIELDS）
+//   ★ 为什么在契约层：这张表是「UI 渲染 + 写回 + 引擎取初值」三方共用的**唯一声明**，
+//     任何一处漂移都**不报错、只是静默错**：
+//       · `key` 拼错          → `Mech.seedAxis` 取不到初值（祈愿永远是默认值，进不了赦罪/告解）
+//       · `row` 与 initFromAxis 不一致 → 输入框写回 `row.X`，引擎却从 `row.Y` 取 → 填了等于没填
+//       · `max` 与 res.max 不一致     → 界面允许填 120，声明侧夹到 100（或反过来界面上限比资源上限小）
+//       · 两个字段写同一个 `row`      → 后写的覆盖先写的（前一个输入框永远无效）
+//     五条契约（改数据忘了同步 = 硬错误）：
+//       ① 角色名必须是已知角色；键白名单 {title,hint,fields}；`fields` 非空；
+//       ② 字段键白名单 {key,row,label,type,min,max,def,note}；`key` 必须是 DATA_STATES[角色].res 的键；
+//       ③ `row` 必须**等于** DATA_STATES[角色].initFromAxis[key]（引擎按它 seedAxis）；
+//       ④ `label`/`max`/`def` 必须与 res[key] 的 label/max/init 逐项相同（同一件事只能有一处数字）；
+//       ⑤ `type` ∈ {int,number}；min/max 是数字且 min ≤ def ≤ max；同角色内 `row` 不重复。
+//   反向自证（本批实测）：把 max 改成 120 / row 改成 "qy2" / 加一个 `row` 重复的字段 / key 写成 `qyy`，
+//     四种改法各跑一次 `node _scripts\schema-check.mjs` → 退出码均为 1。
+const AXIS_FIELDS = W.DATA_AXIS_FIELDS || {};
+const statesDeclared = (cn) => !!STATES[cn];   // v419：轴行字段必须有资源可写
+const AF_KEYS = ["title", "hint", "fields"];
+const AF_FIELD_KEYS = ["key", "row", "label", "type", "min", "max", "def", "note"];
+let afCount = 0;
+if (!Object.keys(AXIS_FIELDS).length) hard("S5", "DATA_AXIS_FIELDS 是空的（轴行手填字段的唯一声明没了）");
+for (const [cn, decl] of Object.entries(AXIS_FIELDS)) {
+  const tag = `DATA_AXIS_FIELDS.${cn}`;
+  if (cn.startsWith("_")) continue;
+  if (!CHARS.has(cn)) { hard("S5", `${tag} 不是已知角色（DATA_CHAR_DB 里没有）`); continue; }
+  const st = STATES[cn] || {};
+  if (!statesDeclared(cn)) hard("S5", `${tag} 该角色没有 DATA_STATES 声明 —— 轴行字段没有资源可写`);
+  if (!decl || typeof decl !== "object" || Array.isArray(decl)) { hard("S5", `${tag} 必须是对象 {title,hint,fields}`); continue; }
+  for (const k of Object.keys(decl)) if (!AF_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${AF_KEYS.join(" / ")}）`);
+  if (!Array.isArray(decl.fields) || !decl.fields.length) { hard("S5", `${tag}.fields 必须是非空数组`); continue; }
+  const rowsUsed = [];
+  for (const [i, f] of decl.fields.entries()) {
+    const ftag = `${tag}.fields[${i}]`;
+    afCount++;
+    if (!f || typeof f !== "object" || Array.isArray(f)) { hard("S5", `${ftag} 必须是对象`); continue; }
+    for (const k of Object.keys(f)) if (!AF_FIELD_KEYS.includes(k)) hard("S5", `${ftag} 有未知参数 "${k}"（可用：${AF_FIELD_KEYS.join(" / ")}）`);
+    const res = (st.res || {})[f.key];
+    if (!f.key) hard("S5", `${ftag} 缺 key（字段名 = DATA_STATES 的资源键）`);
+    else if (!res) hard("S5", `${ftag}.key="${f.key}" 不在 DATA_STATES.${cn}.res 里（可用：${Object.keys(st.res || {}).join(" / ") || "（无）"}）`);
+    if (!f.row) hard("S5", `${ftag} 缺 row（写回哪个轴行属性）`);
+    else if (statesDeclared(cn)) {
+      const map = st.initFromAxis || {};
+      if (map[f.key] === undefined) hard("S5", `${ftag} 资源 "${f.key}" 没写进 DATA_STATES.${cn}.initFromAxis —— 引擎 seedAxis 取不到轴行初值`);
+      else if (map[f.key] !== f.row) hard("S5", `${ftag}.row="${f.row}" 与 DATA_STATES.${cn}.initFromAxis.${f.key}="${map[f.key]}" 不一致（填了等于没填）`);
+    }
+    if (!["int", "number"].includes(String(f.type))) hard("S5", `${ftag}.type="${f.type}" 必须是 int 或 number`);
+    for (const k of ["min", "max", "def"]) {
+      if (!isNum(Number(f[k]))) hard("S5", `${ftag}.${k} 必须是数字`);
+    }
+    if (isNum(Number(f.min)) && isNum(Number(f.max)) && Number(f.min) > Number(f.max)) hard("S5", `${ftag} 的 min 大于 max`);
+    if (isNum(Number(f.def)) && (Number(f.def) < Number(f.min) || Number(f.def) > Number(f.max))) {
+      hard("S5", `${ftag}.def=${f.def} 不在 [${f.min}, ${f.max}] 区间内`);
+    }
+    if (!f.label) hard("S5", `${ftag} 缺 label（界面要显示中文标签）`);
+    if (res) {
+      if (res.label && f.label && res.label !== f.label) hard("S5", `${ftag}.label="${f.label}" 与 res.${f.key}.label="${res.label}" 不一致`);
+      if (res.max !== undefined && Number(res.max) !== Number(f.max)) hard("S5", `${ftag}.max=${f.max} 与 res.${f.key}.max=${res.max} 不一致（界面与声明两把尺子）`);
+      if (res.init !== undefined && isNum(Number(res.init)) && Number(res.init) !== Number(f.def)) {
+        hard("S5", `${ftag}.def=${f.def} 与 res.${f.key}.init=${res.init} 不一致（轴行没填时的初值两处不同）`);
+      }
+    }
+    if (f.row) {
+      if (rowsUsed.includes(f.row)) hard("S5", `${ftag}.row="${f.row}" 与前面的字段写同一个轴行属性（后写覆盖前写）`);
+      rowsUsed.push(f.row);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- v419 迁移批 4-5：资源列命名契约（DATA_AXIS_RES_COL）
+//   ★ 为什么在契约层：轴行「资源」列是**行级输入**（→ 声明侧 `resCol` / DATA_MODS 的 `when.resLayers`），
+//     引擎不认识角色名，这一列「填的是什么」只能靠数据命名。命名写错不会改数字（纯展示），
+//     但会让界面把一个角色的资源名错标到另一个角色头上 → 键必须是已知角色、label 非空。
+//   ③ 顺带**提示**覆盖缺口：读了 `resCol` / `when.resLayers` 却既没有 DATA_RES_GAIN.resName、
+//     也没有本表 label 的角色（界面上只会显示「资源」）→ 警告，不阻断。
+const AXIS_RES_COL = W.DATA_AXIS_RES_COL || {};
+const RC_KEYS = ["label", "unit", "hint", "why"];
+for (const [cn, spec] of Object.entries(AXIS_RES_COL)) {
+  if (cn.startsWith("_")) continue;
+  const tag = `DATA_AXIS_RES_COL.${cn}`;
+  if (!CHARS.has(cn)) { hard("S5", `${tag} 不是已知角色（DATA_CHAR_DB 里没有）`); continue; }
+  if (!spec || typeof spec !== "object" || Array.isArray(spec)) { hard("S5", `${tag} 必须是对象 {label,unit,hint,why}`); continue; }
+  for (const k of Object.keys(spec)) if (!RC_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${RC_KEYS.join(" / ")}）`);
+  if (!spec.label) hard("S5", `${tag} 缺 label（界面就用这个中文名）`);
+  if (!spec.why) warn("S5", `${tag} 没写 why（原文出处），以后复核只能猜`);
+}
+{
+  const gainNames = new Set(Object.keys(W.DATA_RES_GAIN || {}).filter(k => !k.startsWith("_") && (W.DATA_RES_GAIN || {})[k].resName));
+  const noName = [];
+  for (const cn of Object.keys(STATES)) {
+    if (cn.startsWith("_")) continue;
+    const st = STATES[cn] || {};
+    let reads = false;
+    for (const r of (st.rules || [])) {
+      const strs = [r.if, JSON.stringify(r.set || null), JSON.stringify(r.take || null), JSON.stringify(r.add || null), JSON.stringify(r.gain || null)];
+      if (strs.some(s => typeof s === "string" && /\bresCol\b/.test(s))) reads = true;
+    }
+    if (MODS.some(m => m.chr === cn && m.when && m.when.resLayers)) reads = true;
+    if (!reads) continue;
+    if (gainNames.has(cn) || (AXIS_RES_COL[cn] && AXIS_RES_COL[cn].label)) continue;
+    noName.push(cn);
+  }
+  if (noName.length) warn("S5", `这些角色读了轴行「资源」列，却没有资源名（界面只显示「资源」）：${noName.join("、")} —— 在 DATA_AXIS_RES_COL 补一行`);
+}
+
+// ---------------------------------------------------------------- v419 迁移批 4-5：偏谐值槽参数契约（DATA_HARM_GAUGE）
+//   ★ 为什么在契约层：`field.boost` / `max` / `gain` 写错都不会报错 —— `max=0` 让处决永远不可能
+//     （`hg.v < max - 1e-9` 恒真 → 全部「未满被挡」），`gain=0` 让槽永不累积，
+//     `field.dur<=0` 让谐振场窗口退化成 0 秒（莫宁的 +50% 静默消失）。四条：
+//     ① 键白名单 {max,gain,lockout,field,why}；
+//     ② max>0 / gain≥0 / lockout≥0 / field.boost≥0 / field.dur>0；
+//     ③ `field.owner` 必须是已知角色（它只是**归属登记**，开窗时机在 DATA_STATES 的 `field:{harm}`）；
+//     ④ 至少有一个角色声明了 `field:{harm}`（否则这一格参数永远没人用 = 声明与参数脱节）。
+const HG = W.DATA_HARM_GAUGE || {};
+const HG_KEYS = ["max", "gain", "lockout", "field", "why"];
+{
+  const tag = "DATA_HARM_GAUGE";
+  if (!Object.keys(HG).length) hard("S5", `${tag} 不存在（偏谐值槽参数的唯一来源没了，引擎只能回落硬编码默认值）`);
+  for (const k of Object.keys(HG)) if (!HG_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${HG_KEYS.join(" / ")}）`);
+  if (!(Number(HG.max) > 0)) hard("S5", `${tag}.max 必须是正数（0 = 处决永远不可能）`);
+  if (!(Number(HG.gain) >= 0)) hard("S5", `${tag}.gain 必须 ≥ 0`);
+  if (!(Number(HG.lockout) >= 0)) hard("S5", `${tag}.lockout 必须 ≥ 0`);
+  const fld = HG.field;
+  if (!fld || typeof fld !== "object" || Array.isArray(fld)) hard("S5", `${tag}.field 必须是对象 {owner,boost,dur,why}`);
+  else {
+    for (const k of Object.keys(fld)) if (!["owner", "boost", "dur", "why"].includes(k)) hard("S5", `${tag}.field 有未知参数 "${k}"（可用：owner / boost / dur / why）`);
+    if (!(Number(fld.boost) >= 0)) hard("S5", `${tag}.field.boost 必须 ≥ 0`);
+    if (!(Number(fld.dur) > 0)) hard("S5", `${tag}.field.dur 必须是正数（秒）`);
+    if (!fld.owner) hard("S5", `${tag}.field 缺 owner（谁的效果开这个窗口）`);
+    else if (!CHARS.has(String(fld.owner))) hard("S5", `${tag}.field.owner="${fld.owner}" 不是已知角色`);
+    if (fld.owner && CHARS.has(String(fld.owner))) {
+      const owner = String(fld.owner);
+      const hasField = ((STATES[owner] || {}).rules || []).some(r => r.field && r.field.harm != null);
+      if (!hasField) hard("S5", `${tag}.field.owner=${owner} 的 DATA_STATES 里没有任何 \`field:{harm}\` 规则 —— 参数与开窗时机脱节（+${fld.boost} 永远不生效）`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- 报告
 const out = [];
 const P = s => out.push(s);

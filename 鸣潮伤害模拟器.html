@@ -4467,6 +4467,9 @@
       }
       // ★ v378 B6：资源初值取「轴行某一列」—— 写法 `DATA_STATES[x].initFromAxis = { <资源>: "<轴行字段>" }`
       //   （菲比的【祈愿】/【福音】允许在轴行手填 qy/fy；不填就用声明的 init，与旧代码 `_fr.qy == null ? 100` 一致）
+      //   ★ v419 迁移批 4-5：**这一头是引擎侧、不认识角色名**；UI 那头（渲染输入框 + 写回轴行）
+      //   由 `window.DATA_AXIS_FIELDS` 声明驱动（`AxisFieldsHtml` / `AxisFieldsApply`）。
+      //   两处共用 `initFromAxis` 这一个键（schema-check S5 逐项对账，改歪 = 硬错误）。
       function seedAxis(map, axis) {
         for (const st of map.values()) {
           const spec = st.def.initFromAxis;
@@ -6237,25 +6240,30 @@
     //    所以这里用归一化槽（上限、每段累积都可调），只判定「处决时机」，
     //    不代表游戏内精确数值。默认上限 100；每段 +3.2 是由赞菲光实测轴反推的：
     //    该轴 10.09s 的处决行之前共 32 段命中，32×3.2≈102 → 刚好满槽（面板可改）。
-    // ============================================================
-    const HARM_GAUGE = { max: 100, gain: 3.2, lockout: 5, fieldBoost: 0.5, fieldDur: 25 };
-    // 莫宁【质能等价】资源（v218）
-    //   基准模式：普攻/重击/闪避反击/最优求解 命中 → 静质量能；满 100 → 重击·位势转换(z11) → 广域观测 30s
-    //   广域观测：普攻·广域/闪避反击·广域/分布式阵列 命中 → 相对动能；满 100 → 重击·反演(z21) + 观测标记 30s
-    //   ★ appfeng 没给「每次命中回复多少点」，这里默认每段 +10（可调常量，不是官方数值）
-    const MONING = {
-      jingMax: 100, xiangMax: 100, gain: 10, wideDur: 30, fieldDur: 25,
-      jingSkills: ["a01", "a02", "a03", "a04", "z01", "s01", "e01"],
-      xiangSkills: ["a11", "a12", "a13", "s11", "e11"]
-    };
-    // 莫宁进入广域 → 展开谐振场：补上 r01 的那三条场地 buff（在本次命中之后生效，下一次命中才吃到）
-    function moFieldBuffs(buffMap, t) {
-      const ids = ["mo_r1_crit", "mo_r1_cdm", "mo_r1_fix"];
-      for (const id of ids) {
-        const b = (typeof BUFFS !== "undefined") ? BUFFS.find(function (x) { return x.id === id; }) : null;
-        if (b) buffMap.set(id, Object.assign({}, b, { start: t, end: t + (b.dur || 30) }));
-      }
+    //
+    //   ★ v419 迁移批 4-5：这 5 个数字**下沉到数据**（`data\机制-状态.js` 的 `window.DATA_HARM_GAUGE`）——
+    //   其中 `fieldBoost` / `fieldDur` 本来就是莫宁【谐振场】的参数（原文「+50%，25 秒」），
+    //   留在引擎等于「改莫宁要动 HTML」。引擎只留一个纯函数 `harmGaugeDefaults(def)`：
+    //   把数据**拷贝**成运行时对象（界面面板 / 存档 `harmGaugeRestore` 改的是这份副本，不回写数据）。
+    //   宿主对象 `hg`（处决/锁定/谐振场窗口）仍留引擎 —— 它是目标级共享状态，不属于任何角色。
+    function harmGaugeDefaults(def) {
+      const d = (def && typeof def === "object") ? def : {};
+      const fdef = (d.field && typeof d.field === "object") ? d.field : {};
+      const pick = function (v, alt) { const n = Number(v); return isFinite(n) ? n : alt; };
+      const max = pick(d.max, 100);
+      return {
+        max: max > 0 ? max : 100,
+        gain: pick(d.gain, 3.2),
+        lockout: pick(d.lockout, 5),
+        fieldBoost: pick(fdef.boost, 0.5),
+        fieldDur: pick(fdef.dur, 25),
+      };
     }
+    const HARM_GAUGE = harmGaugeDefaults(window.DATA_HARM_GAUGE);
+    // ★ v419 迁移批 4-5：`MONING`（质能等价常量对象）与 `moFieldBuffs()` 两个死代码**物理删除** ——
+    //   前者自 v401 起无人读（静质量能/相对动能的每段回复量早已在 `DATA_STATES.莫宁` 的
+    //   `res.jingGain` / `res.xiangGain` 里，测试 C37 也改成从声明入口调），
+    //   后者的三条条目 `mo_r1_*` 在 v366 已删（`DATA_STATES.莫宁` 的 `field:{harm}` 接管谐振场窗口）。
     function harmGaugeRestore(d) {
       if (!d || typeof d !== "object") return;
       if (d.max > 0) HARM_GAUGE.max = d.max;
@@ -8288,7 +8296,20 @@
          t, chr, skill, mult, times, res, pre, flag, note, cond（v392）
        历史大坑：曾漏掉 times/res，导致 UI 改次数/资源不生效。
        ★ 以后给轴行加任何影响计算的字段，必须在这里映射；否则引擎收不到。
+       ★ v419 迁移批 4-5：**角色专属的手填字段**（以前写死的 qy/fy）不再逐个映射 ——
+         字段清单来自 `data\机制-状态.js` 的 `window.DATA_AXIS_FIELDS`，这里只做通用拷贝。
+         加字段 = 只改数据；`Mech.seedAxis` 按 `DATA_STATES[角色].initFromAxis` 同一张声明取值。
        ============================================================ */
+    function _axisRowFieldValues(r) {
+      const o = {};
+      const decl = axisFieldsDecl(r && r.chr);
+      if (!decl) return o;
+      for (const f of decl.fields) {
+        const v = r[f.row];
+        o[f.row] = (v == null || v === "" ? null : Number(v));
+      }
+      return o;
+    }
     function currentAxis() {
       // 条件列（v392）：顶部条件条打底 + 行内覆盖（稀疏，只有填过的术语才进对象）
       const _mergeCond = (r) => {
@@ -8317,13 +8338,11 @@
         } else if (Array.isArray(r.offBuffs)) {
           for (const _id of r.offBuffs) _bs[String(_id)] = "off";
         }
-        return {
+        return Object.assign({
           t: Number(r.t) || 0, chr: r.chr, skill: r.skill,
           mult: (r.mult == null || r.mult === "" ? null : Number(r.mult)),
           times: (r.times == null || r.times === "" ? 1 : Number(r.times)),
           res: (r.res == null || r.res === "" ? 0 : Number(r.res)),
-          qy: (r.qy == null || r.qy === "" ? null : Number(r.qy)),
-          fy: (r.fy == null || r.fy === "" ? null : Number(r.fy)),
           spend: (r.spend == null || r.spend === "" ? null : Number(r.spend)),
           pre: (r.pre == null || r.pre === "" ? 0 : Number(r.pre)),
           skipBuffs: !!r.skipBuffs,
@@ -8335,7 +8354,9 @@
           flag: !!r.flag,
           cond: _mergeCond(r),
           note: r.note || ""
-        };
+        // ★ v419 迁移批 4-5：轴行「手填字段」按数据声明（`DATA_AXIS_FIELDS`）通用拷贝 ——
+        //   以前这里写死了 `qy: …` / `fy: …` 两个键（只有菲比有）。加字段只改数据，本函数不认识角色名。
+        }, _axisRowFieldValues(r));
       });
     }
 
@@ -9053,8 +9074,9 @@
     //   UI 只负责逐条渲染：字段 = [标签, 取值 key, 可选尾缀]，布尔渲染「是/否」，
     //   尾缀里的 `{key}` 用同一条目的其它字段替换（如「/30（峰值 {peak}）」）。
     //   渲染器本体在引擎段（`window.DiagStatusHtml`，加载即注册）→ 测试可以直接喂假 LAST_RES 断言 HTML。
-    //   菲比那块（输入框 + 写回 row.qy/fy）**不在本批**：要「字段输入 schema + 通用写回」两件能力，
-    //   83 号报告 §4 已登记到批 4。
+    //   ★ v419 迁移批 4-5：**菲比那块（输入框 + 写回 row.qy/fy）也搬完了** —— 现在由
+    //   `window.DATA_AXIS_FIELDS` 声明 + `AxisFieldsHtml/AxisFieldsApply` 通用渲染/写回，
+    //   UI 里再也没有 `chrCN(row.chr) === "角色"`（见 91 号报告 §2，测试 C384 守）。
     function _diagStatusHtml(cn) {
       if (typeof window.DiagStatusHtml !== "function") return "";
       return window.DiagStatusHtml(cn, (typeof LAST_RES !== "undefined") ? LAST_RES : null);
@@ -9078,13 +9100,72 @@
     function manualHintFor(chr, sid) {
       const k = chrCN(chr) + "|" + String(sid);
       return MANUAL_HINTS[k] || MANUAL_HINTS["*|*"];
-    }
-    function diagBuffVal(b) {
+    }    function diagBuffVal(b) {
       if (b.zone === "harm") return (b.value || 0) + "点";
       if (b.zone === "crit") return ((b.value || 0) * 100).toFixed(1) + "%";
       if (b.zone === "fixAtk") return (b.value || 0) + "";
       return ((b.value || 0) * 100).toFixed(1) + "%";
     }
+    /* ============================================================
+       ★ v419 迁移批 4-5：轴行「可手填字段」—— 数据声明 + 通用渲染 / 通用写回
+       ------------------------------------------------------------
+       唯一数据来源：`data\机制-状态.js` 的 `window.DATA_AXIS_FIELDS`
+         { "<中文名>": { title, hint, fields:[{ key, row, label, type, min, max, def, note }] } }
+       三个纯函数（`axisFieldsDecl` 也挂到 window，其余两个用大写开头，与 `DiagStatusHtml` 同风格）：
+         axisFieldsDecl(chr)          取该角色的字段声明（没有 = null）
+         AxisFieldsHtml(row)          按声明渲染输入块（以前只有菲比会出这一块）
+         AxisFieldsApply(row, get)    按声明写回轴行（get(f) 给输入框原值；返回 null/undefined = 不改）
+       ★ 本段**不认识任何角色名**。替换掉的旧代码（88 号 §7-Q2 / 64 号 §6.1 第 1 项）：
+         `const feiHtml = chrCN(row.chr) === "菲比" ? \`…两个 input id=manFeiQy/manFeiFy…\` : "";`
+         + `applyManualModal()` 里 `if (_fq) row.qy = …; if (_ff) row.fy = …;`
+       ★ 写回语义与旧内联**逐字一致**：夹在 [min,max]；输入框清空 = 0（旧代码 `parseFloat(v) || 0`）。
+         别「顺手」改成「清空 = 回落默认值」—— 那会让「祈愿清零」变成「祈愿满 100」。
+       ============================================================ */
+    function axisFieldsDecl(chr) {
+      const tbl = window.DATA_AXIS_FIELDS || {};
+      const decl = tbl[chrCN(chr)];
+      if (!decl || !Array.isArray(decl.fields) || !decl.fields.length) return null;
+      return decl;
+    }
+    function axisFieldId(f) { return "axf_" + String(f.row); }
+    function AxisFieldsHtml(row) {
+      if (!row) return "";
+      const decl = axisFieldsDecl(row.chr);
+      if (!decl) return "";
+      const inputs = decl.fields.map(function (f) {
+        const raw = row[f.row];
+        const val = (raw === null || raw === undefined || raw === "") ? f.def : Number(raw);
+        const lo = (typeof f.min === "number") ? f.min : 0;
+        const hi = (typeof f.max === "number") ? f.max : "";
+        const step = (f.type === "int") ? 1 : "any";
+        return `<label style="display:block;font-size:12px;margin:4px 0">${diagEsc(f.label)} ${lo}~${hi}
+            <input type="number" id="${axisFieldId(f)}" min="${lo}" max="${hi}" step="${step}" value="${diagEsc(val == null ? "" : val)}" style="width:80px"></label>`;
+      }).join("");
+      return `<div class="diag-sec"><h4>${diagEsc(decl.title || "本行手填字段")}</h4>${inputs}`
+        + (decl.hint ? `<div style="font-size:11px;color:#8fa6c2">${diagEsc(decl.hint)}</div>` : "")
+        + `</div>`;
+    }
+    function AxisFieldsApply(row, get) {
+      if (!row) return 0;
+      const decl = axisFieldsDecl(row.chr);
+      if (!decl) return 0;
+      let n = 0;
+      for (const f of decl.fields) {
+        const raw = get ? get(f) : null;
+        if (raw === null || raw === undefined) continue;   // 输入框不在（旧代码 `if (_fq)`）= 本字段不改
+        let v = parseFloat(raw);
+        if (!isFinite(v)) v = 0;                           // 清空 = 0（旧口径）
+        if (f.type === "int") v = Math.round(v);
+        const lo = (typeof f.min === "number") ? f.min : -Infinity;
+        const hi = (typeof f.max === "number") ? f.max : Infinity;
+        row[f.row] = Math.max(lo, Math.min(hi, v));
+        n++;
+      }
+      return n;
+    }
+    window.axisFieldsDecl = axisFieldsDecl;
+    window.AxisFieldsHtml = AxisFieldsHtml;
+    window.AxisFieldsApply = AxisFieldsApply;
     /* ============================================================
        openRowDiag(idx) —— 轴行 🔍 诊断弹窗（v306）
        ------------------------------------------------------------
@@ -9517,14 +9598,9 @@
         ｜ 武器 ${_col.hidden.weapons.size} 组${_col.hidden.weapons.size ? "（" + diagEsc(_namesOf(_col.hidden.weapons, 6)) + "）" : ""}
         ${_col.hidden.selfOnly ? "<br>另有 " + _col.hidden.selfOnly + " 条只作用于队友自身（本行吃不到），已折叠。" : ""}
       </div>` : (_col.hidden.selfOnly ? `<div class="mb-hidden">另有 ${_col.hidden.selfOnly} 条只作用于队友自身（本行吃不到），已折叠。</div>` : "");
-      const feiHtml = chrCN(row.chr) === "菲比" ? `
-        <div class="diag-sec"><h4>菲比资源（本行起始值；进入赦罪/告解会消耗祈愿）</h4>
-          <label style="display:block;font-size:12px;margin:4px 0">祈愿 0~100
-            <input type="number" id="manFeiQy" min="0" max="100" step="1" value="${row.qy == null ? 100 : row.qy}" style="width:80px"></label>
-          <label style="display:block;font-size:12px;margin:4px 0">福音 0~100
-            <input type="number" id="manFeiFy" min="0" max="100" step="1" value="${row.fy == null ? 0 : row.fy}" style="width:80px"></label>
-          <div style="font-size:11px;color:#8fa6c2">祈愿：普攻/闪避反击/共鸣技能命中获取；福音：共鸣解放回复；z21 消耗 30（赦罪 15）。</div>
-        </div>` : "";
+      // ★ v419 迁移批 4-5：轴行手填字段（以前这里是 `chrCN(row.chr) === "菲比"` 的专用块）
+      //   现在按 `DATA_AXIS_FIELDS` 声明渲染 —— 没有声明的角色返回空串，加字段只改数据。
+      const afHtml = AxisFieldsHtml(row);
       body.innerHTML = `
         <div class="diag-sec"><h4>原始技能文本（data/角色-技能.js）</h4>
           <div style="font-size:12px;color:#cfe0f7;line-height:1.7;white-space:pre-wrap;max-height:240px;overflow:auto;background:#121826;border:1px solid #2a3344;border-radius:6px;padding:10px">${diagEsc(sd.desc || "（该技能没有 desc 文本）")}</div>
@@ -9545,7 +9621,7 @@
         <div class="diag-sec"><h4>共鸣链绑定（当前 ${_chainNow} 链）</h4>
           <div class="diag-buffs" style="max-height:260px;overflow:auto">${chainHtml}</div>
         </div>
-        ${feiHtml}
+        ${afHtml}
         <div class="diag-sec">
           <h4 style="display:flex;align-items:center;gap:8px">逐条 buff 开关（三态）
             <button class="echo-add" style="margin-left:auto;font-size:11px" onclick="resetManualStates()">本行全部恢复自动</button>
@@ -9577,9 +9653,11 @@
       row.skipBuffs = cb("manSkipBuffs");
       row.skipEffects = cb("manSkipEffects");
       row.skipUtility = cb("manSkipUtility");
-      const _fq = document.getElementById("manFeiQy"), _ff = document.getElementById("manFeiFy");
-      if (_fq) row.qy = Math.max(0, Math.min(100, parseFloat(_fq.value) || 0));
-      if (_ff) row.fy = Math.max(0, Math.min(100, parseFloat(_ff.value) || 0));
+      // ★ v419 迁移批 4-5：轴行手填字段按声明写回（旧写法只认菲比的 manFeiQy / manFeiFy 两个 id）
+      AxisFieldsApply(row, function (f) {
+        const el = document.getElementById(axisFieldId(f));
+        return el ? el.value : undefined;
+      });
       const st = {};
       const nodes = document.querySelectorAll(".manState");
       for (let i = 0; i < nodes.length; i++) {
@@ -9636,7 +9714,12 @@
     function resNameOfChr(chr) {
       const tbl = window.DATA_RES_GAIN || {};
       const n = Object.keys(tbl).find(function (k) { return k.charAt(0) !== "_" && chrCN(chr) === k; });
-      return n ? (tbl[n].resName || "资源") : "资源";
+      if (n && tbl[n].resName) return tbl[n].resName;
+      // ★ v419 迁移批 4-5：资源列「这一列对这个角色是什么」→ `data\机制-状态.js` 的 DATA_AXIS_RES_COL
+      //   （丹瑾 彤华 / 赞妮 焰光 / 达妮娅 黯核 / 心 霆心域 / 景燃 命火；纯展示，不进计算）
+      const col = window.DATA_AXIS_RES_COL || {};
+      const c = col[chrCN(chr)];
+      return (c && c.label) ? c.label : "资源";
     }
     function setRowResAuto(idx, on) {
       const r = axisState[idx];

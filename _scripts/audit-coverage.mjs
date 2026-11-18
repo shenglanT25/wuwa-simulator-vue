@@ -16,6 +16,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+// ★ v419 迁移批 4-5：引擎/UI 角色名的计数口径搬到这里（与 audit-role-branches.mjs / 测试 C385 共用同一内核）
+import { scanRoleBranches } from "./role-branch-scan.mjs";
 
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..") + path.sep;
 const OUT_MD = WS + "机制交流\\27-覆盖矩阵.md";
@@ -31,14 +33,18 @@ const STATES = {
   清宵: [],   // v397：qingState/qingRes 已删（全部在 DATA_STATES.清宵）
   达妮娅: [],   // v413 迁移批 3e：daniaExtra 与 dyNext 两个旧对象早已删除（v412 / v410）→ 引擎里已无达妮娅状态对象
   爱弥斯: [],   // v365 B3：aimState 已迁进 DATA_STATES.爱弥斯（同步率/共鸣率仍在内联 aimSync/aimReso，属引擎常量）
-  莫宁: ["hg(偏谐值槽·谐振场)"],   // v365 B3：mo 已迁进 DATA_STATES.莫宁；hg 留引擎（跨系统窗口）
+  // v419 迁移批 4-5：hg 的**参数**已下沉到 `DATA_HARM_GAUGE`（max/gain/lockout + 谐振场 +50%·25s，
+  //   owner=莫宁），宿主对象 hg 属于「目标级共享状态」（处决/锁定/窗口），不是角色专属 → 本表清零。
+  莫宁: [],
   锁暝: [],   // v397：suoRes 已删（妄执/念相/禁锁契主/协契全在 DATA_STATES.锁暝；剩 C2/C3 同奏侧写在同奏系统里）
   心: [],   // v408 迁移批 2b-2：xinRes/xinTxy 两个旧对象已删（应世心/照世心/统御众机/霆心域全在 DATA_STATES.心）
   露西: [],   // v364 已迁 DATA_STATES：SQL 一层；v404 批 2a-1：C2 追加 450% 也进 DATA_STATES、C3 落数据侧 harmResp.chainMult → 引擎机制分支 0 处
   西格莉卡: [],   // v364 已迁 DATA_STATES：天赋？层数；无引擎分支
   菲比: [],   // v397：feiState 已删（祈愿/福音/赦罪·告解全在 DATA_STATES.菲比）
   千咲: [],   // v397：qxState 已删（窗口/ICD 在 DATA_STATES.千咲；teamHasQX 等跨系统仍在引擎）
-  丹瑾: ["resLayers(彤华，走轴列)"],
+  // v419 迁移批 4-5：resLayers 一直是**行级输入**（→ 声明侧 resCol / DATA_MODS 的 when.resLayers），
+  //   引擎里从来没有丹瑾的名字；「这一列填的是什么」改由 `DATA_AXIS_RES_COL` 命名（丹瑾=彤华）。
+  丹瑾: [],
   陆·赫斯: [],   // v365 B3：luState 已迁进 DATA_STATES.陆·赫斯（v397 已物理删除）
 };
 // GAPS：已知未精确项（来源：机制交流/23-未完成核查-v356.md + 22 审核表，v357 复核）
@@ -248,6 +254,12 @@ const BRANCH = W.DATA_SKILL_BRANCH || {};
 const STATES_DATA = W.DATA_STATES || {};
 const MODS_DATA = W.DATA_MODS || [];
 const ECHOES = W.DATA_ECHOES || [];
+// v419 迁移批 4-5 的三张新表（只读声明）
+const AXIS_FIELDS_DATA = W.DATA_AXIS_FIELDS || {};
+const AF_ROWS = Object.keys(AXIS_FIELDS_DATA).filter(k => !k.startsWith("_") && Array.isArray((AXIS_FIELDS_DATA[k] || {}).fields) && AXIS_FIELDS_DATA[k].fields.length);
+const AF_FIELDS = AF_ROWS.reduce((a, k) => a + AXIS_FIELDS_DATA[k].fields.length, 0);
+const RES_COL_ROWS = Object.keys(W.DATA_AXIS_RES_COL || {}).filter(k => !k.startsWith("_"));
+const HG = W.DATA_HARM_GAUGE || {};
 const WEAPON_DB = W.DATA_WEAPON_DB || {};
 const CHAR_NAMES = CHAR_DB.map(c => c.k);
 
@@ -272,27 +284,29 @@ try {
 } catch (e) { cacheErr = String(e.message); }
 
 // 引擎（HTML）里的角色硬编码盘点
+//   ★ v419 迁移批 4-5：**口径换成「执行代码」**（只扫内联 <script>、注释行不计），并统一到
+//   `_scripts\role-branch-scan.mjs`（`audit-role-branches.mjs` 与测试 C385 用的是同一个函数）。
+//   为什么换：旧口径按字面量全文匹配，会把 1 行**历史注释**（`原来这里两行 chrCN(...)==="折枝"…`）
+//   算成 1 处分支 → 「清零」永远差 1；同时它看不见「槽位门后面的内联」（90 号 §2）。
 const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
 const htmlLines = html.split("\n");
-const engineChars = [...new Set([...html.matchAll(/chrCN\([^)]*\)\s*===\s*"([^"]+)"/g)].map(m => m[1]))];
-const ENGINE_COUNT = (html.match(/chrCN\([^)]*\)\s*===\s*"/g) || []).length;
+const SCAN = scanRoleBranches(html);
+const engineChars = [...new Set(SCAN.b1.code.map(h => h.name))];
+const ENGINE_COUNT = SCAN.b1.code.length;
 // ★ v401 迁移批 2-4：把「角色**查找**」从「机制**分支**」里拆出来单独计数。
 //   起因：莫宁的三处机制分支搬净后，正则仍抓到她 —— 剩下的那一处是
 //   `const moKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫宁"; })`（跨系统桥要知道「本队在队的那一格」），
 //   它不是「只在她是某角色时才生效的机制分支」，混在一起会让「引擎分支」这个指标失准。
-const ENGINE_FIND = htmlLines.filter((l) => /chrCN\([^)]*\)\s*===\s*"/.test(l) && /\.find\(/.test(l));
-const ENGINE_FIND_COUNT = ENGINE_FIND.length;
-const engineFindChars = [...new Set(ENGINE_FIND.map((l) => (l.match(/chrCN\([^)]*\)\s*===\s*"([^"]+)"/) || [])[1]).filter(Boolean))];
+// 角色查找族（`.find(function… chrCN(…) === "X" )`，跨系统桥用）：v419 起由扫描器的 B3 单列
+const ENGINE_FIND_COUNT = SCAN.b3.code.length;
+const engineFindChars = [...new Set(SCAN.b3.code.map(h => h.name))];
 const ENGINE_BRANCH_COUNT = ENGINE_COUNT - ENGINE_FIND_COUNT;
-const engineBranchChars = engineChars.filter((c) => {
-  // 该角色是否还有「非 find 行」上的分支
-  return htmlLines.some((l) => /chrCN\([^)]*\)\s*===\s*"/.test(l) && !/\.find\(/.test(l) && l.indexOf('"' + c + '"') >= 0);
-});
+const engineBranchChars = engineChars.filter((c) => !engineFindChars.includes(c));
 // ★ v398 迁移批 2-1：第二类角色硬编码 —— 「额外命中」那一族用的是 `_cnE === "角色"`
 //   （`const _cnE = chrCN(ev.chr)` 的简写），原正则抓不到它，所以 27 号一直少算这一类。
 //   单独统计、单独成行，不改上面那两行的历史口径（v391 的 79→54 处是同一个正则算的）。
-const engineChars2 = [...new Set([...html.matchAll(/_cnE\s*===\s*"([^"]+)"/g)].map(m => m[1]))];
-const ENGINE_COUNT2 = (html.match(/_cnE\s*===\s*"/g) || []).length;
+const engineChars2 = [...new Set(SCAN.b2.code.map(h => h.name))];
+const ENGINE_COUNT2 = SCAN.b2.code.length;
 const dynBuffSets = (html.match(/buffMap\.set\(/g) || []).length;
 const dynPush = (html.match(/nowActive\.push/g) || []).length;
 const hitOptsAssign = (html.match(/_hitOpts\.[A-Za-z]+\s*=/g) || []).length;
@@ -328,6 +342,19 @@ function chainStatus(chr, cnum, engHas) {
     if (st.rules.some(r => !r.chain && !r.chainMin)) return "擎";
   }
   if (MODS_DATA.some(m => (m.chr === chr) && String(m.chain || "") === String(cnum))) return "擎";
+  // ★ v419 迁移批 4-5：**技能级链门槛**也算落点 —— 折枝 C2「墨鹤 +6 只」v383 起就在
+  //   `data\角色-技能.js` 的 `r1.auto.timesAdd[{chain:2,add:6}]`（不是 BUFFS / DATA_STATES / MODS）。
+  //   以前它显示成「擎」是因为「引擎分支」的假阳性（一行注释提到了折枝），v419 换成执行代码口径后
+  //   会掉成「缺」—— 那才是真错。这条补上，技能级声明也能被矩阵看见。
+  const _sk = SKILLS_DB[chr] || [];
+  const _skChain = _sk.some(s2 => {
+    const ta = Array.isArray(s2.timesAdd) ? s2.timesAdd : (s2.auto && Array.isArray(s2.auto.timesAdd) ? s2.auto.timesAdd : []);
+    if (ta.some(x => Number(x.chain) === Number(cnum))) return true;
+    const rp = Array.isArray(s2.repeat) ? s2.repeat : [];
+    if (rp.some(x => (x.byChain || []).some(b => Number(b.chain) === Number(cnum)))) return true;
+    return false;
+  });
+  if (_skChain) return "擎";
   return "缺";
 }
 
@@ -399,6 +426,13 @@ push(`| 引擎内联角色分支的角色数 | ${engineBranchChars.length}（共
 push(`| 引擎内联·角色查找族（跨系统桥用，**不算机制分支**） | ${engineFindChars.length} 角色 / ${ENGINE_FIND_COUNT} 处（v401 起单列：${engineFindChars.join("、") || "无"}） |`);
 push(`| 引擎内联角色分支·额外命中族 | ${engineChars2.length} 角色（共 ${ENGINE_COUNT2} 处 \`_cnE ===\`，v398 起单列：${engineChars2.join("、") || "无"}） |`);
 push(`| 引擎动态注入 buff | buffMap.set ${dynBuffSets} ｜ nowActive.push ${dynPush} ｜ _hitOpts 赋值 ${hitOptsAssign} |`);
+// ★ v419 迁移批 4-5：替代量化（口径 = 执行代码；内核 `_scripts\role-branch-scan.mjs`，与 audit-role-branches / 测试 C385 同一份）
+push(`| **执行代码·按角色名机制分支**（B1 机制分支 + B2 额外命中族 + B3 查找族 + B4 axisChrs.has） | **${SCAN.branchTotal} 处**（B1 ${SCAN.b1.code.length} / B2 ${SCAN.b2.code.length} / B3 ${SCAN.b3.code.length} / B4 ${SCAN.b4.code.length}）｜原始文本口径 ${SCAN.b1.raw.length + SCAN.b2.raw.length + SCAN.b3.raw.length + SCAN.b4.raw.length} 处 = 全在注释里 |`);
+push(`| 其中「数据键只读视图」\`_mech.get("<字面量>")\`（N1，不是分支） | ${SCAN.n1.code.length} 处：${SCAN.n1.names.join("、") || "无"} |`);
+push(`| 槽位派生常量（N2：xinKey/xinName/xinChain/suoKey/suoName/suoChain，owner 在 DATA_BRIDGES） | ${SCAN.n2.code.length} 处 |`);
+push(`| 轴行手填字段声明（DATA_AXIS_FIELDS） | ${AF_ROWS.length} 角色 / ${AF_FIELDS} 个字段（${AF_ROWS.join("、") || "无"}） |`);
+push(`| 资源列命名（DATA_AXIS_RES_COL） | ${RES_COL_ROWS.length} 角色：${RES_COL_ROWS.join("、") || "无"} |`);
+push(`| 偏谐值槽参数（DATA_HARM_GAUGE） | max ${HG.max} ／ gain ${HG.gain} ／ lockout ${HG.lockout} ／ 谐振场 +${(HG.field || {}).boost}·${(HG.field || {}).dur}s（owner ${(HG.field || {}).owner}） |`);
 push(`| 状态机（引擎） | ${Object.values(STATES).filter(v => v.length).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（v397 删掉 9 个已声明化旧对象；另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
 push(`| 状态机（已声明 DATA_STATES） | ${rows.filter(r => r.declared).length} 角色已声明（其中 ${rows.filter(r => r.declStates).length} 个有资源/规则，其余为「声明为空=确认无状态机」）｜ DATA_MODS ${MODS_DATA.length} 条 |`);
 push(`| 原文（mingzuo）可核 | ${rows.filter(r => r.mz >= 6).length}/${rows.length} 角色 |`);
@@ -424,7 +458,9 @@ push(`| 角色 | id | 名称 | 占位 dur |`, `|---|---|---|---|`);
 for (const b of BUFFS.filter(x => x.zone === "utility")) push(`| ${b.who || b.chr} | \`${b.id}\` | ${b.name || ""} | ${b.dur} |`);
 
 push("", `## 3. 引擎硬编码盘点`, "");
-push(`角色名比较出现在这些角色上（��� ${ENGINE_COUNT} 处：机制分支 ${ENGINE_BRANCH_COUNT} + 角色查找 ${ENGINE_FIND_COUNT}）：${engineChars.join("、")}`, "");
+push(`角色名比较出现在这些角色上（${ENGINE_COUNT} 处执行代码：机制分支 ${ENGINE_BRANCH_COUNT} + 角色查找 ${ENGINE_FIND_COUNT}）：${engineChars.join("、") || "无"}`, "");
+push(`> 口径（v419 起）：**只算执行代码** —— 只扫内联 \`<script>\`、行首 \`//\` 与 \`/* … */\` 块内的行不计；`, "");
+push(`> 原始文本口径还有 ${SCAN.b1.raw.length + SCAN.b2.raw.length + SCAN.b3.raw.length + SCAN.b4.raw.length} 处，全部落在注释里（历史说明），逐条见 \`node _scripts\\audit-role-branches.mjs\`。`, "");
 push(`额外命中族 \`_cnE === "角色"\`（共 ${ENGINE_COUNT2} 处）：${engineChars2.join("、") || "无"}`, "");
 push(`状态对象（人工表，见脚本 STATES）：`, "");
 push(`| 角色 | 状态对象 |`, `|---|---|`);
