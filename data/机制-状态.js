@@ -3317,11 +3317,12 @@ window.DATA_FIELDS = [
 // ============================================================
 window.DATA_DUET = {
   _meta: {
-    build: "v384",
-    updated: "2026-11-17",
+    build: "v420",
+    updated: "2026-11-19",
     source: "_scripts/_appfeng-cache/1304.json（今汐 skill[2] + skillInfo）／1311.json（心）／1312.json（锁暝）",
     note: "同奏持续时间 5 秒 = 三家原文一致；获取冷却 25 秒只有今汐原文给了（「每25秒内只能获得一次」），" +
-      "心/锁暝沿用现行 25 秒（原文未给，见 54 号报告 §6-Q4）",
+      "心/锁暝沿用现行 25 秒（原文未给，见 54 号报告 §6-Q4）。" +
+      "★ v420：`gates`（链数门槛 10 条）也进了本表 —— 引擎里不再有 `xinChain >= 4` 这种字面量。",
   },
   dur: 5,            // 【同奏】持续时间（秒）——原文「同奏持续时间 5」
   stacksMax: 2,      // 【同奏增益】基础层数上限（每层 30 秒、每层 +3% 最终伤害）
@@ -3356,6 +3357,98 @@ window.DATA_DUET = {
       why: "1311.json skill[2]：「使下一次施放共鸣解放·转相时，心获得【同奏】，持续5秒」",
     },
   },
+
+  // ============================================================
+  //  ★ v420 迁移批 4-6：**同奏链数门槛**（gates）—— 「哪个角色的同奏在第几链解锁什么」
+  // ------------------------------------------------------------
+  //  为什么要有这一段：v419 之后引擎里已经没有按角色名的分支，但同奏系统还留着 10 处
+  //    「按槽位取链数再比字面量」（`xinChain >= 4` / `suoChain >= 6` …）——那是**数值**没进数据。
+  //    本表把它们全部收成一族声明：**threshold（第几链）+ 效果**；引擎只解释（`_gatesAt / _gateBuff / _gateStack`）。
+  //
+  //  一条 = {
+  //    id       唯一名（ICD 记账用，别和别的门槛重名）
+  //    on       作用点：cap（循环前算层数上限）/ gain（获得同奏）/ respond（响应同奏）
+  //                     / cast（拥有者施放技能、切人解析之前）/ stacks（同奏增益生效处）/ perStack（每层收益）
+  //    slot     = `DATA_BRIDGES.slots` 的**能力名**：「谁的共鸣链」决定这条门槛（换角色只改 DATA_BRIDGES）
+  //    chainMin 需要第几共鸣链（0~6）
+  //    when     可选过滤器：{ skills:[技能 code], mode:"同奏", stacksActive:true（层数>0 且有可响应者） }
+  //    icd      可选：同一个 id 的冷却秒数（跨事件，`duet.gateIcd` 记账）
+  //    capAdd   层数上限 +N ｜ capFloor 层数上限至少 N ｜ stackAdd 同奏增益 +N 层
+  //    mul      每层收益倍率（多条连乘）
+  //    buff     写一条生效 buff：{ id, name, zone, base, per?, perCap?, dur?, window:"duet"?, scope?,
+  //              forNext?（给下一位登场角色）, forSelf?（给 owner 自己）, onlySkills? }
+  //              value = base + per × min(perCap, 同奏层数)；`window:"duet"` = 窗口跟着【同奏增益】
+  //    offOnFail 可选：条件不成立时撤销 buff（= 旧内联的 `else if (buffMap.has(id)) delete`）
+  //    why      原文出处
+  //  ★ 顺序即结算顺序（同一作用点内按本表声明顺序执行）—— 别乱调。
+  // ============================================================
+  gates: [
+    // ---------- ① 同奏增益层数上限（循环前算一次）----------
+    {
+      id: "xin_c6_cap", on: "cap", slot: "xinElec", chainMin: 6, capAdd: 1,
+      why: "1311.json mingzuo C6【不教朝月负今人】·同奏：「队伍中的角色【同奏增益】效果的层数上限额外增加1层」",
+    },
+    {
+      id: "suo_c6_cap", on: "cap", slot: "duetSide", chainMin: 6, capFloor: 4,
+      why: "1312.json mingzuo C6·同奏：「队伍中的角色每层【同奏增益】的效果提升50%，最多对4层【同奏增益】生效」" +
+        "→ 上限至少 4 层（旧内联 `_duetCap = Math.max(_duetCap, 4)`）",
+    },
+    // ---------- ② 心 C4：未拥有并获得同奏 / 响应同奏 → 全队全属性 +20%/30s ----------
+    {
+      id: "xin_c4_gain", on: "gain", slot: "xinElec", chainMin: 4,
+      buff: { id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem", base: 0.20, dur: 30, scope: "team" },
+      why: "1311.json mingzuo C4【浮灯照水藏微愿】第 2 条：「未拥有并获得同奏时」" +
+        "→ 队伍中所有角色全属性伤害加成提升20%，持续30秒（第 1 条「附加电磁效应/爆发」在 DATA_STATES.心 ⑪ 条）",
+    },
+    {
+      id: "xin_c4_respond", on: "respond", slot: "xinElec", chainMin: 4,
+      buff: { id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem", base: 0.20, dur: 30, scope: "team" },
+      why: "1311.json mingzuo C4 第 3 条：「响应同奏时」→ 同上（与第 2 条同 id，重复触发即刷新窗口）",
+    },
+    // ---------- ③ 心 C6：响应同奏额外 +1 层 ----------
+    {
+      id: "xin_c6_respond", on: "respond", slot: "xinElec", chainMin: 6, stackAdd: 1,
+      why: "1311.json mingzuo C6·同奏：「队伍中的角色响应同奏时，队伍中的角色额外获得1层【同奏增益】，持续30秒，" +
+        "该效果无法叠加」（引擎按「上限内 +1 层」建模）",
+    },
+    // ---------- ④ 锁暝 C3：施放变1/变2 → 额外 1 层（25 秒一次）----------
+    {
+      id: "suo_c3_cast", on: "cast", slot: "duetSide", chainMin: 3, when: { skills: ["变1", "变2"] },
+      icd: 25, stackAdd: 1,
+      why: "1312.json mingzuo C3：「施放变奏技能·拢伞形·闪裂或变奏技能·解伞形·碎霆时，获得1层【同奏增益】，" +
+        "持续30秒，该效果每25秒生效一次」；★ 「仅刷新持续时间」那条由 `duet.stacks` 的同一口径近似（见 92 号 §6-Q2）",
+    },
+    // ---------- ⑤ 锁暝 C2：延奏 → 下一位登场角色爆伤 ----------
+    {
+      id: "suo_c2_cast", on: "cast", slot: "duetSide", chainMin: 2, when: { skills: ["延1"] },
+      buff: { id: "suo_c2_cdm_next", name: "锁暝2链·下一位爆伤+10%+6%/层(30s)", zone: "cdm",
+        base: 0.10, per: 0.06, perCap: 4, dur: 30, forNext: true, scope: "team" },
+      why: "1312.json mingzuo C2：「施放延奏技能时，下一位登场的角色暴击伤害提升10%，每拥有一层【同奏增益】，" +
+        "暴击伤害额外提升6%，最多额外提升24%，持续30秒」（24% = 4 层 × 6% → `perCap:4`）",
+    },
+    // ---------- ⑥ 锁暝 C6：每层同奏增益的效果 +50% ----------
+    {
+      id: "suo_c6_per", on: "perStack", slot: "duetSide", chainMin: 6, mul: 1.5,
+      why: "1312.json mingzuo C6·同奏：「队伍中的角色每层【同奏增益】的效果提升50%」（旧内联 `DUET.perStack * 1.5`）",
+    },
+    // ---------- ⑦ 心 C1 / C3（同奏模态的自身 buff，挂在「同奏增益生效」处）----------
+    {
+      id: "xin_c1_stacks", on: "stacks", slot: "xinElec", chainMin: 1, when: { mode: "同奏" },
+      offOnFail: true,
+      buff: { id: "xin_c1_dyn", name: "心1链·诸相同奏+10%/层", zone: "mult",
+        base: 0, per: 0.10, perCap: 4, window: "duet", onlySkills: ["变3", "变6"], forSelf: true, scope: "self" },
+      why: "1311.json mingzuo C1【授以舟楫渡潮生】·同奏：「变奏技能·应世相·诸相同奏、变奏技能·照世相·诸相同奏的" +
+        "伤害倍率提升15%。且每有1层【同奏增益】…额外提升10%，至多叠加4层」" +
+        "★ 旧实现只有「每层 +10%」这半边（15% 平段未建模，登记 92 号 §6-Q1，改动会动数字故本批不动）",
+    },
+    {
+      id: "xin_c3_stacks", on: "stacks", slot: "xinElec", chainMin: 3, when: { mode: "同奏" },
+      buff: { id: "xin_c3_cdm", name: "心3链·万阙垂天爆伤+20%+15%/层", zone: "cdm",
+        base: 0.20, per: 0.15, perCap: 4, window: "duet", onlySkills: ["r01"], forSelf: true, scope: "self" },
+      why: "1311.json mingzuo C3【溪山深处留归梦】·同奏：「共鸣解放·万阙垂天的暴击伤害提升20%。" +
+        "且每有1层【同奏增益】额外使其暴击伤害提升15%，至多叠加4层」",
+    },
+  ],
 };
 
 // ============================================================
@@ -3441,6 +3534,37 @@ window.DATA_BRIDGES = {
       why: "延奏【链式】的跨角色追击：触发者是「下一位登场角色的普攻命中」（轴拓扑），只能由引擎持有；" +
         "倍率/窗口/间隔/次数/账本 tag 全部在技能级 `chase`（data\\角色-技能.js 相里要 延1），本槽位只登记「是谁」。",
     },
+  },
+};
+
+// ============================================================
+//  window.DATA_MECH_VIEW —— 【诊断只读视图】的归属登记（v420 · 迁移批 4-6）
+// ------------------------------------------------------------
+//  为什么要有它：引擎末尾要给诊断面板/测试一份**旧字段名**的只读视图（`res.lu` / `res.aim` / `res.mo` /
+//    `res.suo` / `res.qing` / `res.dania` / `res.xin`），这些视图的「形状」是输出契约（旧字段名兼容层），
+//    但「**是谁**」不该以角色名字面量的形式留在引擎里（那是批 4 剩下 6 处 `_mech.get("<字面量>")`）。
+//    本表就是那 6 个视图的 owner 登记：引擎按 `views.<键>.owner` 去 `_mech` 取声明态 token。
+//
+//  ★ 边界（D110）：**视图形状仍住引擎**，因为它是「输出字段名」的契约（改它等于改 UI/测试读法）；
+//    本表只负责「谁的状态」。（对比：`hg` 的**参数**进了 DATA_HARM_GAUGE、**宿主**留引擎，同一个口径。）
+//  ★ 加一个角色的诊断视图 = 在这里加一行（引擎那边若字段形状正好一样，连代码都不用加）。
+// ============================================================
+window.DATA_MECH_VIEW = {
+  _meta: {
+    build: "v420",
+    updated: "2026-11-19",
+    source: "机制交流/92-迁移批4-6同奏门槛与收尾.md（64 号 §6.1 剩余项 ②：6 处 `_mech.get(\"<字面量>\")`）",
+    note: "键 = runSimulation 返回值里的输出字段名；owner = 哪个角色的 DATA_STATES 声明态。"
+      + "视图只读、不参与任何计算（都在事件循环之后构造），所以改它不会动数字。",
+  },
+  views: {
+    lu: { owner: "陆·赫斯", why: "日髓 / 终局之释义 / 黄金裁量（DATA_STATES.陆·赫斯 的 res）" },
+    aim: { owner: "爱弥斯", why: "震谐轨迹 / 星屑窗口 / 同步率 / 共鸣率（DATA_STATES.爱弥斯 的 res）" },
+    mo: { owner: "莫宁", why: "质能等价链：静质量能 / 相对动能 / 广域观测（DATA_STATES.莫宁 的 res）" },
+    suo: { owner: "锁暝", why: "妄执 / 念相 / 禁锁契主 / 协契 / 延奏窗口（DATA_STATES.锁暝 的 res）" },
+    qing: { owner: "清宵", why: "琴心 / 剑韵 / 心剑意 / 天钧 / 万物和鸣（DATA_STATES.清宵 的 res）" },
+    dania: { owner: "达妮娅", why: "黯核 / 熵变 / 共形 / 虚质粒子 / 简并虚质（DATA_STATES.达妮娅 的 res）" },
+    xin: { owner: "心", why: "应世心 / 照世心 / 统御众机 / 霆心域（DATA_STATES.心 的 res —— `res.xin` / `res.xinTxy` 两个输出字段）" },
   },
 };
 
@@ -3575,14 +3699,19 @@ window.DATA_AXIS_HINTS = {
 // ============================================================
 window.DATA_RES_GAIN = {
   _meta: {
-    build: "v387",
-    updated: "2026-11-17",
+    build: "v420",
+    updated: "2026-11-19",
     source: "_scripts/_appfeng-cache/1304.json（今汐 skill[2] 共鸣回路·万物一心 / skill[5] 延奏技能·驭时）",
-    note: "两条效果叠加（用户 2026-11-17 Q3 确认）；间隔 3 秒、驭时窗口 1 秒×20 秒 = 原文逐字",
+    note: "两条效果叠加（用户 2026-11-17 Q3 确认）；间隔 3 秒、驭时窗口 1 秒×20 秒 = 原文逐字。" +
+      "★ v420：「获取侧默认打开/关闭」也在这里声明（`auto:true`），引擎里不再写 `FEATURES.resAuto = {\"今汐\": true}` 这种角色键默认值。",
   },
   "今汐": {
     resName: "韶光",     // 技能条上的 resName（每条 e42 自带，本表只做核对/说明）
     cap: 50,             // 原文「【韶光】上限50点」
+    // ★ v420 迁移批 4-6：**获取侧的总开关默认值**（= 旧内联 `FEATURES.resAuto = {"今汐": true}` 的那个 true）
+    //   语义：本资源的获取侧「默认打开」→ 轴行「资源」列留空时按自动积累；填了值仍以手填为起点。
+    //   运行期仍可用界面勾选 / `setResAutoGlobal(角色, false)` 覆盖（那只是运行时开关，不是数据）。
+    auto: true,
     // 两条独立效果：属性桶（所有有伤害的命中）+ 协同桶（协同/后台命中，ev.auto）
     rules: [
       { kind: "normal", gain: 1, icd: 3,

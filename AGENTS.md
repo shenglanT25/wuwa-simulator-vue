@@ -16,7 +16,11 @@
 
 ---
 
-## 最新进度（2026-11-19 · v419）
+## 最新进度（2026-11-19 · v420）
+
+| 阶段 | 状态 | 说明 |
+|---|---|---|
+| **迁移批 4-6 · 同奏 10 处链数门槛 + 6 处 `_mech.get` 只读视图 + 29 处槽位派生常量（三个「不是分支」的收尾全部清零 ✅）** | OK v420 | 64 号 §6.1 的**剩余 3 项**一次做完。**一、同奏链数门槛 → `DATA_DUET.gates`（10 条）**：`{id, on, slot, chainMin, when?, icd?, capAdd?/capFloor?/stackAdd?/mul?/buff?, offOnFail?, why}`，「谁的链」（`slot` = `DATA_BRIDGES.slots` 的能力名）+「第几链」+「做什么」全部进数据；引擎只剩 4 个纯函数 `_gateMatch / _gatesAt / _gateBuff / _gateStack` 和 **六个作用点**（`cap` 循环前 / `gain` / `cast` 切人解析之前 / `respond` / `stacks` 写 `duet_gain` 之后 / `perStack`）——**作用点即结算位置、声明顺序即结算顺序**。10 段旧内联（`xinChain>=6/>=4/>=1/>=3`、`suoChain>=6/>=3/>=2`、每层 ×1.5、两条 C4）逐字照抄成声明。**二、6 处 `_mech.get("<字面量>")` → `DATA_MECH_VIEW.views`（7 条归属表）**：`_mechOf(键)` 一个函数 + 7 个视图各改一行；**形状留引擎（旧字段名 = 输出契约）、owner 进数据**。**三、29 处槽位派生常量**：`xinKey/xinName/xinChain/suoKey/suoName/suoChain` **能收敛，全部物理删除**（门槛进数据后 6 个常量 29 处引用全失去读者），连带 `_xinSlot/_suoSlot/xinMode`。**四、顺带**：引擎里最后一个角色键默认值 `FEATURES.resAuto = { "今汐": true }` → `DATA_RES_GAIN.今汐.auto: true`。**★ 等价证据**：全量指纹 **2928 行 0 差异且迁前/迁后输出文本逐字节相同**（SHA256 `bc347ab1…`）｜**定向探针 28 组场景 0 差异**（迁前 `_work\pre420` 与当前根各跑一次、JSON 全精度比；覆盖心 2 模态×7 链 / 锁暝 7 链 / 上限 6 档 / 7 条视图）｜两条基线**一位没动（1,091,342 ｜ 2,392,877）**｜基准卡 **860/860 零重锁**。**★ 校验**：**389 项全绿**（+C386，改写 C385）、schema **S0~S5 全 H=0**（S5 W0，**9 条新契约反向实测全部退出码 1**）、audit ⑥=0 ⑦=0、scale-basis 0、27 号重生成（执行代码分支 0；`buffMap.set` 25→21）。**★ 扫描口径旧值→新值**：B1 **0 → 0**（原始文本 5 全注释）、**N1 6 → 0**、**N2 29 → 0**、`--strict` 也退出码 0。**★ 4 条纪律**：**D108** 「第 N 链解锁 X」是数值，不是角色名、也不该在引擎里（派生常量一失去读者就删）；**D109** 作用点 = 结算位置、声明顺序 = 结算顺序，ICD 挂门槛 id 别写角色字段；**D110** 只读视图「形状是输出契约（住引擎）/ 归属是数据」；**D111** 指纹 0 差异 ≠ 等价证明完毕（门槛/档位类必须另做定向探针）。见 `机制交流\92-迁移批4-6同奏门槛与收尾.md`；**目标达成度**：「引擎/UI 执行代码里按角色名的机制分支 = 0」已达成，但「改角色只动 `data\`」还差 3 张**数据住在 HTML 里**的表（`ECHO_CONFIG_SRC` 181 行/11 角色、`PLANS`+`TEAM`、效应用数值表，约 7~11 h，92 号 §8） |
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
@@ -100,15 +104,28 @@
 **当前两个方案**：今折守 / 赞菲光（帧轴实测）。
 
 **跑法**
-    node _scripts/test-engine.mjs        # 或 pwsh 起 node（项数以最后一行实测为准；v418 实测 386 项）
+    node _scripts/test-engine.mjs        # 或 pwsh 起 node（项数以最后一行实测为准；v420 实测 389 项）
+    node _scripts/audit-role-branches.mjs # 「按角色名的机制分支」真实计数（v420 起 B1~B4 = 0 且 N1/N2 = 0；默认与 --strict 都退出码 0）
     node _scripts/baseline-run.mjs       # 角色基准（51 角色 / 860 项，约 2.0 s；退出码 1 = 有漂移，见 42/44/47/49/53/56/59/60/67 号报告）
     node _scripts/migrate-fingerprint.mjs # 声明化等价指纹（legacy on/off 逐位比对，2928 行；退出码 1=有差异；LEGACY_GONE 28 人只跑单侧；达妮娅/心 会按两个共鸣模态各跑一遍；AXES[].ensure = 轴里的队友也要注册（★ 爱弥斯轴 v411 起 ensure 琳奈，否则受益者行是 0 伤害的空对空；★ 守岸人轴 v415 起 ensure 今汐/折枝，否则「队伍变奏进段」测不出来））
-    node _scripts/schema-check.mjs       # 数据契约（S0 乘区词表 / S1 结构（★ v415 起：静态条目带 starStage = 硬错误，段位门已搬 DATA_FIELDS.gate）/ S2 引用（含单数 when.skill 与 buff[].from 死引用、when.burst 的档位与效应名）/ S3 互斥 / S4 双算 / S5 声明自洽（含 burst / write 的形状契约、v415 的**场地契约**（DATA_FIELDS 结构 / gate 引用 / who / 技能归属 / field.* 拼写）、以及 v418 的**效应结算契约**（settleMod / settle / logEff / write.targetClear 的形状 + settle.* 只能在 afterEffects 档读 + gained.* 必须是已声明资源）；硬错误退出码 1，见 71 号 §2、73 号 §3、84 号 §2.3、87 号 §8、90 号 §3.5）
+    node _scripts/schema-check.mjs       # 数据契约（S0 乘区词表 / S1 结构（★ v415 起：静态条目带 starStage = 硬错误，段位门已搬 DATA_FIELDS.gate）/ S2 引用（含单数 when.skill 与 buff[].from 死引用、when.burst 的档位与效应名）/ S3 互斥 / S4 双算 / S5 声明自洽（含 burst / write 的形状契约、v415 的**场地契约**、v418 的**效应结算契约**、v420 的**同奏门槛契约**（DATA_DUET.gates 的 on/slot/chainMin/动作/when.skills/when.mode/buff 形状）与**只读视图归属契约**（DATA_MECH_VIEW.views.owner ∈ 已知角色且有 DATA_STATES）；硬错误退出码 1，见 71 号 §2、73 号 §3、84 号 §2.3、87 号 §8、90 号 §3.5、92 号 §7）
     node _scripts/audit-duplicates.mjs   # 重复条目 7 段审计（⑥=0 ⑦=0 是常态，见 24 号）
     node _scripts/audit-coverage.mjs      # 覆盖矩阵（重生成 机制交流\27-覆盖矩阵.md）
     node _scripts/audit-scale-basis.mjs   # 倍率基准台账核对（appfeng unit vs data scale；退出码 1 = 有漏标/缺条目，见 51 号）
     python serve.py                      # 再打开 http://127.0.0.1:8777/
     （file:// 直接打开也能用，只是保存会退回"下载文件"）
+
+**v420 本轮改动（2026-11-19）—— 迁移批 4-6：同奏链数门槛声明化 + 只读视图归属 + 槽位派生常量收敛**
+- **依据**：数字助理 2026-11-19 05:08 派单（64 号 §6.1 剩余 3 项、91 号 §7）。报告 `机制交流\92-迁移批4-6同奏门槛与收尾.md`；纪律 26 号 **§4.30 D108~D111**。
+- **性质**：**等价迁移**（一位数字没动）+ 一件「默认值也是数据」的顺手收口。
+- **一、同奏 10 处链数门槛 → `DATA_DUET.gates`（10 条）**：cap 2（心6 +1 / 锁暝6 至少 4）｜gain 1（心 C4 第 2 条）｜respond 2（心 C4 第 3 条 / 心 C6 +1 层）｜cast 2（锁暝 C3 +1 层·25s ICD / C2 下一位爆伤）｜stacks 2（心 C1 / C3，含 `offOnFail`）｜perStack 1（锁暝 C6 ×1.5）。引擎：删 10 段内联 + 4 处派生常量，新增 `_gateMatch / _gatesAt / _gateBuff / _gateStack`。
+- **二、6 处 `_mech.get("<字面量>")` → `DATA_MECH_VIEW.views`（7 条）**：`lu/aim/mo/suo/qing/dania/xin`；形状留引擎、owner 进数据（D110）。schema-check 强制 `owner ∈ 已知角色` 且**有 `DATA_STATES` 声明**。
+- **三、29 处槽位派生常量**：评估结论 = **能收敛**，六个常量 29 处引用**物理删除**（详表见 92 号 §5）。
+- **四、顺带**：`FEATURES.resAuto` 初值改读 `DATA_RES_GAIN[*].auto`（引擎里再无 `{ "今汐": true }`）。
+- **等价证据**：指纹 **2928 行 0 差异 + 文本逐字节相同**（SHA256 `bc347ab11ac266379f6e889dc1e44bca879924ac3c844e9855ae29ece7d275c5`）｜**定向探针 28 组 0 差异**（`_backup\v420-…\probe\`）｜两条基线一位没动｜基准卡 860/860 零重锁。
+- **校验**：**389 项全绿**（+C386：声明形状 / 12 档门槛行为 / 5 组反向自证 / 7 条视图归属 / 资源默认开关）；schema **S0~S5 全 H=0**（9 条新契约反向实测退出码 1）；audit ⑥=0 ⑦=0；scale-basis 0；27 号重生成。
+- **扫描口径**：B1 0（raw 5 全注释）｜**N1 6 → 0**｜**N2 29 → 0**｜`--strict` 也退出码 0。
+- **备份**：`_backup\v420-迁移批4-6同奏门槛与收尾\`（pre 7 / post 7 / fp 4 / probe 3）＋ `_work\pre420\`（迁前工作副本）｜**提交**：见下一条
 
 **v419 本轮改动（2026-11-19）—— 迁移批 4-5：UI 字段 schema + 两个状态机对象（执行代码按角色名机制分支清零 ✅）**
 - **依据**：数字助理 2026-11-19 04:34 派单（64 号 §6.1 剩余 4 项的第 1、2 项）。报告 `机制交流\91-迁移批4-5UI字段schema与状态机收尾.md`；纪律 26 号 **§4.29 D104~D107**。

@@ -1272,6 +1272,108 @@ const HG_KEYS = ["max", "gain", "lockout", "field", "why"];
   }
 }
 
+// ---------------------------------------------------------------- v420 迁移批 4-6：同奏链数门槛契约（DATA_DUET.gates）
+//   ★ 为什么在契约层：这 10 条门槛是把「按槽位取链数再比字面量」从引擎搬进数据的产物，
+//     写错的形态全部**静默**：`slot` 拼错 = 这条门槛永远不生效；`when.skills` 写成不存在的 code =
+//     永远打不出来；`buff.zone` 拼错 = 乘区被丢（`__ZONE_MISS` 才有痕迹）；`on` 拼错 = 永不执行。
+//   七条：① 数组非空；② 每条键白名单；③ id 唯一；④ `on` ∈ 六个作用点；⑤ `slot` 必须是 DATA_BRIDGES 的能力名；
+//       ⑥ chainMin 是 0~6 整数；⑦ 至少一个动作（capAdd/capFloor/stackAdd/mul/buff）+ buff 形状/技能 code/乘区。
+const DUET_TBL = W.DATA_DUET || {};
+const DUET_GATES = Array.isArray(DUET_TBL.gates) ? DUET_TBL.gates : [];
+const DUET_ON = ["cap", "gain", "respond", "cast", "stacks", "perStack"];
+const GATE_KEYS = ["id", "on", "slot", "chainMin", "when", "icd", "capAdd", "capFloor", "stackAdd", "mul", "buff", "offOnFail", "why"];
+const GATE_WHEN_KEYS = ["skills", "mode", "stacksActive"];
+const GATE_BUFF_KEYS = ["id", "name", "zone", "base", "per", "perCap", "dur", "window", "scope", "forNext", "forSelf", "onlySkills"];
+const BR_SLOTS = Object.keys(((W.DATA_BRIDGES || {}).slots) || {});
+{
+  const tag = "DATA_DUET.gates";
+  if (!DUET_GATES.length) hard("S5", `${tag} 不存在或为空（同奏的 10 处链数门槛没有数据来源，引擎只能什么门槛都不判）`);
+  const seen = {};
+  for (let i = 0; i < DUET_GATES.length; i++) {
+    const g = DUET_GATES[i] || {};
+    const t = `${tag}[${i}]${g.id ? "（" + g.id + "）" : ""}`;
+    for (const k of Object.keys(g)) if (!GATE_KEYS.includes(k)) hard("S5", `${t} 有未知参数 "${k}"（可用：${GATE_KEYS.join(" / ")}；拼错 = 静默不生效）`);
+    if (!g.id) hard("S5", `${t} 缺 id（ICD 记账要用）`);
+    else if (seen[g.id]) hard("S5", `${t} id="${g.id}" 与前面重复（ICD 会串台）`);
+    else seen[g.id] = true;
+    if (!DUET_ON.includes(g.on)) hard("S5", `${t} on="${g.on}" 不在作用点上（可用：${DUET_ON.join(" / ")}）`);
+    if (!g.slot) hard("S5", `${t} 缺 slot（谁的共鸣链决定这条门槛）`);
+    else if (!BR_SLOTS.includes(g.slot)) hard("S5", `${t} slot="${g.slot}" 不是 DATA_BRIDGES.slots 的能力名（可用：${BR_SLOTS.join(" / ")}）`);
+    if (!(Number.isInteger(g.chainMin) && g.chainMin >= 0 && g.chainMin <= 6)) hard("S5", `${t} chainMin=${g.chainMin} 必须是 0~6 的整数`);
+    const acts = ["capAdd", "capFloor", "stackAdd", "mul", "buff"].filter(k => g[k] != null);
+    if (!acts.length) hard("S5", `${t} 一个动作都没写（capAdd / capFloor / stackAdd / mul / buff 至少一个）`);
+    if (g.icd != null && !(Number(g.icd) > 0)) hard("S5", `${t} icd=${g.icd} 必须是正数（秒）`);
+    if (g.mul != null && !(Number(g.mul) > 0)) hard("S5", `${t} mul=${g.mul} 必须是正数（倍率）`);
+    // slot owner（拿它校验技能 code / 模态白名单）—— owner 不在队时门槛本就不生效，这里只查「写对没写对」
+    const owner = String((((W.DATA_BRIDGES || {}).slots || {})[g.slot] || {}).owner || "");
+    const ownerCodes = owner ? codesOf(owner) : [];
+    const w = g.when;
+    if (w != null) {
+      if (typeof w !== "object" || Array.isArray(w)) hard("S5", `${t} when 必须是对象 {skills, mode, stacksActive}`);
+      else {
+        for (const k of Object.keys(w)) if (!GATE_WHEN_KEYS.includes(k)) hard("S5", `${t} when 有未知参数 "${k}"（可用：${GATE_WHEN_KEYS.join(" / ")}）`);
+        if (w.skills != null) {
+          if (!Array.isArray(w.skills) || !w.skills.length) hard("S5", `${t} when.skills 必须是非空数组`);
+          else if (ownerCodes.length) for (const c of w.skills) {
+            if (!ownerCodes.includes(String(c))) hard("S5", `${t} when.skills 含不存在的 "${c}"（不在 ${owner} 的技能库里 → 永不触发）`);
+          }
+        }
+        if (w.mode != null) {
+          const modes = ((W.DATA_CHAR_MODES || {})[owner] || []);
+          if (modes.length && !modes.includes(String(w.mode))) hard("S5", `${t} when.mode="${w.mode}" 不在 ${owner} 的模态表里（${modes.join(" / ")}）`);
+        }
+        if (w.stacksActive != null && typeof w.stacksActive !== "boolean") hard("S5", `${t} when.stacksActive 必须是布尔`);
+      }
+    }
+    const bf = g.buff;
+    if (bf != null) {
+      if (typeof bf !== "object" || Array.isArray(bf)) hard("S5", `${t}.buff 必须是对象`);
+      else {
+        for (const k of Object.keys(bf)) if (!GATE_BUFF_KEYS.includes(k)) hard("S5", `${t}.buff 有未知参数 "${k}"（可用：${GATE_BUFF_KEYS.join(" / ")}）`);
+        if (!bf.id) hard("S5", `${t}.buff 缺 id`);
+        if (!bf.name) hard("S5", `${t}.buff 缺 name（账本/界面要显示）`);
+        if (!bf.zone) hard("S5", `${t}.buff 缺 zone`);
+        else if (!ZONES_ALL.includes(bf.zone) && !ZONES_BUFF.includes(bf.zone)) hard("S5", `${t}.buff.zone="${bf.zone}" 不在乘区词表（data\\枚举-乘区.js）`);
+        if (bf.base == null) hard("S5", `${t}.buff 缺 base（数值基数；纯按层数给的写 0）`);
+        if (bf.per != null && !(Number(bf.perCap) > 0)) hard("S5", `${t}.buff.per 写了却没给正数 perCap（每层上限）`);
+        if (bf.window != null && bf.window !== "duet") hard("S5", `${t}.buff.window="${bf.window}" 只支持 "duet"（窗口跟着【同奏增益】）`);
+        if (bf.window == null && !(Number(bf.dur) > 0)) hard("S5", `${t}.buff 没写 window:"duet" 时必须给正数 dur（秒）`);
+        if (bf.forNext && bf.forSelf) hard("S5", `${t}.buff 的 forNext（给下一位登场）与 forSelf（给 owner）互斥`);
+        if (bf.onlySkills != null) {
+          if (!Array.isArray(bf.onlySkills) || !bf.onlySkills.length) hard("S5", `${t}.buff.onlySkills 必须是非空数组`);
+          else if (ownerCodes.length) for (const c of bf.onlySkills) {
+            if (!ownerCodes.includes(String(c))) hard("S5", `${t}.buff.onlySkills 含不存在的 "${c}"（不在 ${owner} 的技能库里）`);
+          }
+        }
+      }
+    }
+  }
+  // 反向脱节：声明了门槛却没有任何「按能力名取槽位」的实现会读到它 —— 只查最典型的两个作用点是否都有条目
+  for (const must of ["cap", "cast"]) {
+    if (DUET_GATES.length && !DUET_GATES.some(g => g.on === must)) warn("S5", `${tag} 里一条 on:"${must}" 都没有（引擎该作用点会空转）`);
+  }
+}
+
+// ---------------------------------------------------------------- v420 迁移批 4-6：诊断只读视图归属（DATA_MECH_VIEW）
+//   ★ 为什么在契约层：这 7 条视图是引擎末尾「旧字段名兼容层」的 owner 登记。owner 拼错 = 该视图**永远 null**
+//     （诊断面板少一块、测试读不到值），而引擎不会报错。三条：
+//     ① `views` 非空、每个键的键白名单（owner / why）；
+//     ② owner 必须是已知角色（CHARS）；
+//     ③ owner 必须有 DATA_STATES 声明（否则 `_mech` 里根本没有 token → 视图恒 null）。
+const MV_TBL = W.DATA_MECH_VIEW || {};
+const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
+{
+  const tag = "DATA_MECH_VIEW";
+  if (!Object.keys(MV_VIEWS).length) hard("S5", `${tag}.views 不存在或为空（6+1 处诊断视图会退回硬编码角色名）`);
+  for (const k of Object.keys(MV_VIEWS)) {
+    const d = MV_VIEWS[k] || {};
+    for (const kk of Object.keys(d)) if (!["owner", "why"].includes(kk)) hard("S5", `${tag}.views.${k} 有未知参数 "${kk}"（可用：owner / why）`);
+    if (!d.owner) hard("S5", `${tag}.views.${k} 缺 owner`);
+    else if (!CHARS.has(String(d.owner))) hard("S5", `${tag}.views.${k}.owner="${d.owner}" 不是已知角色`);
+    else if (!STATES[String(d.owner)]) hard("S5", `${tag}.views.${k}.owner=${d.owner} 没有 DATA_STATES 声明（_mech 里没有 token → 视图恒 null）`);
+  }
+}
+
 // ---------------------------------------------------------------- 报告
 const out = [];
 const P = s => out.push(s);

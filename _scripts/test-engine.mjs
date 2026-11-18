@@ -14320,7 +14320,7 @@ export async function runAll() {
       && near(hg.fb.max, 100) && near(hg.fb.gain, -1)               // max=0 → 回 100（否则处决永远不可能）
       && near(hg.none.max, 100) && near(hg.none.gain, 3.2) && near(hg.none.fieldBoost, 0.5)
       && scan.b1.code.length === 0 && scan.b2.code.length === 0 && scan.b3.code.length === 0 && scan.b4.code.length === 0
-      && scan.n1.code.length === 6 && synCnt === 1 && synCmt === 1;
+      && scan.n1.code.length === 0 && scan.n2.code.length === 0 && synCnt === 1 && synCmt === 1;
     n385 = "数据 DATA_HARM_GAUGE：max " + hg.data.max + " / gain " + hg.data.gain + " / lockout " + hg.data.lockout
       + " / 谐振场 owner " + hg.data.owner + " +" + hg.data.boost + "·" + hg.data.dur + "s（DATA_STATES.莫宁 的 field:{harm} 规则 "
       + hg.fieldRules + " 条）"
@@ -14328,11 +14328,203 @@ export async function runAll() {
       + "｜参数化：200/1.5/0/boost2/dur5 全生效；max=0 → " + hg.fb.max + "；无数据 → " + hg.none.max + "/" + hg.none.gain + "/" + hg.none.fieldBoost
       + "｜执行代码里的角色名机制分支：chrCN===" + scan.b1.code.length + "（原始文本 " + scan.b1.raw.length
       + " = 全在注释里）、_cnE===" + scan.b2.code.length + "、查找族 " + scan.b3.code.length + "、axisChrs.has " + scan.b4.code.length
-      + "｜`_mech.get(字面量)` " + scan.n1.code.length + " 处（数据键只读视图：" + scan.n1.names.join("/") + "）"
-      + "、槽位派生常量 " + scan.n2.code.length + " 处（不是分支）"
+      + "｜`_mech.get(字面量)` " + scan.n1.code.length + " 处（数据键只读视图："
+      + (scan.n1.names.length ? scan.n1.names.join("/") : "已清零 → DATA_MECH_VIEW") + "）"
+      + "、槽位派生常量 " + scan.n2.code.length + " 处（不是分支；已清零 → DATA_DUET.gates）"
       + "｜扫描器自证：合成源码 代码 " + synCnt + " 处 / 注释 " + synCmt + " 处" + (scan.commentOnly.length ? "；真源码里只在注释中的 " + scan.commentOnly.length + " 条" : "");
   } catch (e) { n385 = String(e.message); }
   add("C385", "偏谐槽参数下沉+角色分支真实清零", c385, n385);
+
+  // ---------------------------------------------------------------------------
+  // C386 迁移批 4-6（v420）：**同奏系统 10 处链数门槛 = 数据声明 + 6 处只读视图 = 归属表**
+  //   旧写法（64 号 §6.1 剩余项 ①③）：引擎里 `xinChain >= 4` / `suoChain >= 6` 等 10 处「按槽位取链数再比字面量」，
+  //     以及 `_mech.get("陆·赫斯")` 等 6 处数据键字面量。现在门槛 = `DATA_DUET.gates`（10 条），
+  //     视图归属 = `DATA_MECH_VIEW.views`（7 条）。
+  //   守 5 件：① 声明形状（on / slot / 动作）；② 12 档门槛行为（心 C1·C3·C4·C6 / 锁暝 C2·C3·C6 + 上限）；
+  //   ③ **反向自证**（改数据即改行为：摘 gate / 改 icd / 改 when.mode / 改 slot）；④ 只读视图归属（7/7，改 owner 即失效）；
+  //   ⑤ 引擎里 0 处 `xinChain|suoChain|_mech.get("…")`（口径由 C385 的同一个扫描内核守）。
+  // ---------------------------------------------------------------------------
+  let c386 = false, n386 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var D = window.DATA_DUET || {};
+      var G = D.gates || [];
+      var SL = (window.DATA_BRIDGES || {}).slots || {};
+      var MV = (window.DATA_MECH_VIEW || {}).views || {};
+      var out = { n: G.length, ons: {}, badSlot: [], noAct: [], viewKeys: Object.keys(MV).sort() };
+      G.forEach(function(g){
+        out.ons[g.on] = (out.ons[g.on] || 0) + 1;
+        if (!SL[g.slot]) out.badSlot.push(g.id + '→' + g.slot);
+        var acts = ['capAdd','capFloor','stackAdd','mul','buff'].filter(function(k){ return g[k] != null; });
+        if (!acts.length) out.noAct.push(g.id);
+      });
+
+      function mk(t, chr, sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function chainOf(nm, v){ ECHO_CONFIG[nm] = ECHO_CONFIG[nm] || {}; ECHO_CONFIG[nm].chain = v; }
+      function modeOf(nm, v){ ECHO_CONFIG[nm] = ECHO_CONFIG[nm] || {}; if (v === undefined) delete ECHO_CONFIG[nm].mode; else ECHO_CONFIG[nm].mode = v; }
+      function ids(r){ var o2 = {}; (r.buffs||[]).forEach(function(b){ o2[b.id] = b; }); return o2; }
+      function num2(x){ return Math.round(x*1e9)/1e9; }
+      ensureChar('今汐'); ensureChar('心'); ensureChar('锁暝'); ensureChar('守岸人');
+      var oc = {}, omode = {};
+      ['今汐','心','锁暝'].forEach(function(nm){ var c = ECHO_CONFIG[nm] || {}; oc[nm] = c.chain; omode[nm] = c.mode; });
+
+      // ---- ② 门槛行为 ----
+      //  轴 A：今汐得同奏 → 心响应（+1 层）→ 心 变3/转相（C1/C3 的 onlySkills）
+      var axisA = [ mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'守岸人','a1'), mk(4,'心','变3'), mk(5,'心','r01') ];
+      function runA(c){
+        chainOf('心', c); modeOf('心', '同奏');
+        var r = runSimulation(axisA, null), b = ids(r);
+        return { stacks: r.duet ? r.duet.stacks : -1,
+          c1: b['xin_c1_dyn'] ? num2(b['xin_c1_dyn'].value) : null,
+          c1only: b['xin_c1_dyn'] ? (b['xin_c1_dyn'].onlySkills||[]).join('/') : null,
+          c3: b['xin_c3_cdm'] ? num2(b['xin_c3_cdm'].value) : null,
+          c3only: b['xin_c3_cdm'] ? (b['xin_c3_cdm'].onlySkills||[]).join('/') : null,
+          c4: !!b['xin_c4_elem'],
+          c4start: b['xin_c4_elem'] ? num2(b['xin_c4_elem'].start) : null,
+          c4end: b['xin_c4_elem'] ? num2(b['xin_c4_elem'].end) : null };
+      }
+      out.A = {};
+      [0,1,2,3,4,6].forEach(function(c){ out.A['c'+c] = runA(c); });
+      chainOf('心', 6); modeOf('心', '电磁');                 // 模态门：C1/C3 只在「同奏」模态
+      var rElec = runSimulation(axisA, null);
+      out.A.elec = { c1: !!(ids(rElec)['xin_c1_dyn']), c3: !!(ids(rElec)['xin_c3_cdm']) };
+
+      //  轴 B1：锁暝 C3 —— 变1（t=2 叠 1 层）→ 变2（t=3，25 秒 ICD 内不再叠）
+      var axisB1 = [ mk(1,'今汐','e41'), mk(2,'锁暝','变1'), mk(3,'锁暝','变2') ];
+      function runB1(c){
+        chainOf('锁暝', c);
+        var r = runSimulation(axisB1, null), b = ids(r);
+        return { stacks: r.duet ? r.duet.stacks : -1, gain: b['duet_gain'] ? num2(b['duet_gain'].value) : null,
+          provided: (r.duet && r.duet.provided) ? r.duet.provided['锁暝'] : null };
+      }
+      out.B1 = {};
+      [0,1,2,3,6].forEach(function(c){ out.B1['c'+c] = runB1(c); });
+
+      //  轴 B2：锁暝 C2 —— 延1 把「下一位登场角色」的爆伤 buff 发出去（栈数 0 / 2 两档看 per 系数）
+      var axisB2 = [ mk(1,'今汐','e41'), mk(2,'锁暝','延1'), mk(3,'守岸人','a1') ];
+      var axisB3 = [ mk(1,'今汐','e41'), mk(2,'锁暝','变1'), mk(3,'锁暝','延1'), mk(4,'守岸人','a1') ];
+      function runB2(c, axis){
+        chainOf('锁暝', c);
+        var r = runSimulation(axis, null), b = ids(r);
+        return { stacks: r.duet ? r.duet.stacks : -1,
+          c2: b['suo_c2_cdm_next'] ? num2(b['suo_c2_cdm_next'].value) : null,
+          c2to: b['suo_c2_cdm_next'] ? (b['suo_c2_cdm_next'].forChr||[]).join('/') : null,
+          c2start: b['suo_c2_cdm_next'] ? num2(b['suo_c2_cdm_next'].start) : null,
+          c2end: b['suo_c2_cdm_next'] ? num2(b['suo_c2_cdm_next'].end) : null };
+      }
+      out.B2 = { c1: runB2(1, axisB2), c2: runB2(2, axisB2), c2stacked: runB2(3, axisB3) };
+
+      //  上限（cap）：4 次叠层请求（心响应 / 心C6 / 锁暝响应 / 锁暝C3）
+      var axisCap = [ mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'心','r01'), mk(4,'锁暝','变1'), mk(4.5,'守岸人','a1') ];
+      function runCap(xc, sc){
+        chainOf('心', xc); chainOf('锁暝', sc); modeOf('心', '同奏');
+        var r = runSimulation(axisCap, null), b = ids(r);
+        return { stacks: r.duet ? r.duet.stacks : -1, gain: b['duet_gain'] ? num2(b['duet_gain'].value) : null };
+      }
+      out.cap = { c0_0: runCap(0,0), c6_0: runCap(6,0), c0_6: runCap(0,6), c6_6: runCap(6,6) };
+
+      // ---- ③ 反向自证 ----
+      var axisIcd = [ mk(1,'今汐','e41'), mk(2,'锁暝','变1'), mk(3,'锁暝','变1'), mk(4,'守岸人','a1') ];
+      // ★ 用 6 链量 ICD：锁暝 6 链的 cap 是 4（3 链只有 2 层上限，测不出「多叠 1 层」）
+      function stacksIcd(){ chainOf('锁暝', 6); var r = runSimulation(axisIcd, null); return r.duet ? r.duet.stacks : -1; }
+      function c4Has(){ chainOf('心', 4); modeOf('心','同奏'); var r = runSimulation([mk(1,'今汐','e41'), mk(2,'心','变2')], null); return !!ids(r)['xin_c4_elem']; }
+      function c1Now(){ chainOf('心', 4); modeOf('心','同奏'); var r = runSimulation(axisA, null); return !!ids(r)['xin_c1_dyn']; }
+      var gGain = G.filter(function(g){ return g.id === 'xin_c4_gain'; })[0];
+      var gResp = G.filter(function(g){ return g.id === 'xin_c4_respond'; })[0];
+      var gC3 = G.filter(function(g){ return g.id === 'suo_c3_cast'; })[0];
+      var gC1 = G.filter(function(g){ return g.id === 'xin_c1_stacks'; })[0];
+      out.rev = { base4: c4Has(), baseStacks: stacksIcd(), baseC1: c1Now() };
+      var b1 = gGain.chainMin, b2 = gResp.chainMin, b3 = gC3.icd, b4 = gC1.when.mode, b5 = gC3.slot;
+      gGain.chainMin = 6; out.rev.noGain = c4Has();
+      gGain.chainMin = 6; gResp.chainMin = 6; out.rev.noBoth = c4Has();
+      gGain.chainMin = b1; gResp.chainMin = b2; out.rev.back4 = c4Has();
+      gC3.icd = 0; out.rev.noIcd = stacksIcd(); gC3.icd = b3;
+      gC1.when.mode = '电磁'; out.rev.wrongMode = c1Now(); gC1.when.mode = b4;
+      gC3.slot = 'nope'; out.rev.badSlot = stacksIcd(); gC3.slot = b5;
+      out.rev.backStacks = stacksIcd(); out.rev.backC1 = c1Now();
+
+      // ---- ⑤ 顺带：资源获取侧的「默认打开」也由数据声明（v420 收掉最后一个角色键默认值）----
+      out.resAuto = { data: (((window.DATA_RES_GAIN || {})['今汐'] || {}).auto),
+        live: !!(FEATURES.resAuto && FEATURES.resAuto['今汐']) };
+
+      // ---- ④ 只读视图归属 ----
+      ensureChar('陆·赫斯'); ensureChar('爱弥斯'); ensureChar('莫宁'); ensureChar('清宵'); ensureChar('达妮娅');
+      ['陆·赫斯','爱弥斯','莫宁','清宵','达妮娅'].forEach(function(nm){ ECHO_CONFIG[nm] = ECHO_CONFIG[nm] || {}; ECHO_CONFIG[nm].chain = 6; });
+      var rv = runSimulation([ mk(1,'陆·赫斯','a1'), mk(2,'莫宁','z11'), mk(3,'爱弥斯','e01'),
+        mk(4,'清宵','a1'), mk(5,'达妮娅','a11'), mk(5.5,'锁暝','a01'), mk(6,'心','变2') ], null);
+      out.view = { lu: !!rv.lu, aim: !!rv.aim, mo: !!rv.mo, suo: !!rv.suo, qing: !!rv.qing,
+        dania: !!rv.dania, xin: !!rv.xin, xinTxy: rv.xinTxy != null, aimSync: rv.aimSync != null,
+        luLayers: rv.lu ? rv.lu.layers : null };
+      var bLu = MV.lu.owner; MV.lu.owner = '不存在的角色';
+      var rv2 = runSimulation([ mk(1,'陆·赫斯','a1'), mk(6,'心','变2') ], null);
+      out.view.luOff = rv2.lu;
+      MV.lu.owner = bLu;
+      var rv3 = runSimulation([ mk(1,'陆·赫斯','a1'), mk(6,'心','变2') ], null);
+      out.view.luBack = !!rv3.lu;
+
+      ['今汐','心','锁暝'].forEach(function(nm){
+        var c = ECHO_CONFIG[nm] || {};
+        if (oc[nm] === undefined) delete c.chain; else c.chain = oc[nm];
+        if (omode[nm] === undefined) delete c.mode; else c.mode = omode[nm];
+      });
+      return JSON.stringify(out);
+    })()`));
+
+    const A = o.A, B1 = o.B1, B2 = o.B2, cap = o.cap, rev = o.rev, v = o.view;
+    const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    // 声明形状：10 条 / 六个作用点各就位 / slot 全部是 DATA_BRIDGES 的能力名 / 每条至少一个动作
+    const shape = o.n === 10 && o.badSlot.length === 0 && o.noAct.length === 0
+      && o.ons.cap === 2 && o.ons.gain === 1 && o.ons.respond === 2 && o.ons.cast === 2 && o.ons.stacks === 2 && o.ons.perStack === 1
+      && o.viewKeys.join(",") === "aim,dania,lu,mo,qing,suo,xin";
+    // 心 C1：0 链无 / 1 链 0.10×层（onlySkills 变3·变6）；C3：2 链无 / 3 链 0.20+0.15×层（onlySkills r01）
+    //   C4：3 链无 / 4 链有（窗口 30 秒）；电磁模态下 C1/C3 两条都不给
+    const heart = A.c0.c1 === null && A.c1.c1 !== null && A.c2.c3 === null && A.c3.c3 !== null
+      && near(A.c1.c1, 0.10 * Math.min(4, A.c1.stacks)) && near(A.c3.c3, 0.20 + 0.15 * Math.min(4, A.c3.stacks))
+      && A.c1.c1only === "变3/变6" && A.c3.c3only === "r01"
+      && A.c3.c4 === false && A.c4.c4 === true && near(A.c4.c4end - A.c4.c4start, 30)
+      && A.elec.c1 === false && A.elec.c3 === false;
+    // 锁暝 C3：2 链不叠层 / 3 链 +1（25 秒 ICD 内 变1+变2 只算一次）｜C2：1 链无 / 2 链给下一位（10%+6%/层）｜C6：每层 ×1.5
+    const suo = B1.c2.stacks === 1 && B1.c3.stacks === 2 && B1.c6.stacks === 2 && B1.c2.provided === 1
+      && B2.c1.c2 === null && B2.c2.c2 !== null && B2.c2.c2to === "守岸人" && near(B2.c2.c2, 0.10)
+      && near(B2.c2.c2end - B2.c2.c2start, 30)
+      && near(B2.c2stacked.c2, 0.10 + 0.06 * Math.min(4, B2.c2stacked.stacks))
+      && near(B1.c3.gain, 0.03 * B1.c3.stacks) && near(B1.c6.gain, 0.03 * 1.5 * B1.c6.stacks);
+    // 上限：心 6 链 +1 / 锁暝 6 链至少 4（4 次叠层请求 → 2 / 3 / 2 / 4）；双双 6 链时每层 ×1.5
+    const caps = cap.c0_0.stacks === 2 && cap.c6_0.stacks === 3 && cap.c0_6.stacks === 2 && cap.c6_6.stacks === 4
+      && near(cap.c6_6.gain, 0.03 * 1.5 * cap.c6_6.stacks) && near(cap.c0_0.gain, 0.03 * cap.c0_0.stacks);
+    // 反向自证：摘掉 gain 门槛 → 仍在（respond 那条撑着）；两条都摘 → 消失；还原 → 回来；
+    //   icd 改 0 → 多叠 1 层；模态写错 → C1 不给；slot 写错 → C3 整条失效
+    const reverse = rev.base4 === true && rev.noGain === true && rev.noBoth === false && rev.back4 === true
+      && rev.baseStacks === 2 && rev.noIcd === 3 && rev.backStacks === 2
+      && rev.baseC1 === true && rev.wrongMode === false && rev.backC1 === true
+      && rev.badSlot === rev.baseStacks - 1;
+    // 只读视图：7 条全部取到（含心的两个输出字段）；owner 改错 → null；改回 → 回来
+    const views = v.lu && v.aim && v.mo && v.suo && v.qing && v.dania && v.xin && v.xinTxy && v.aimSync
+      && v.luOff === null && v.luBack === true;
+    // 资源获取侧的默认开关：数据声明 auto:true → 运行时 FEATURES.resAuto 为真；引擎源码里不再有那个角色键默认值
+    const _html486 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const resAuto = o.resAuto.data === true && o.resAuto.live === true
+      && _html486.indexOf('Object.assign({ "今汐": true }') < 0;
+    c386 = shape && heart && suo && caps && reverse && views && resAuto;
+    n386 = "声明 " + o.n + " 条门槛（cap " + o.ons.cap + " / gain " + o.ons.gain + " / respond " + o.ons.respond
+      + " / cast " + o.ons.cast + " / stacks " + o.ons.stacks + " / perStack " + o.ons.perStack
+      + "；slot 全部命中 DATA_BRIDGES：" + (o.badSlot.length ? "✗" + o.badSlot.join(",") : "✓") + "）"
+      + "｜心 C1 0链无→1链 " + A.c1.c1 + "（" + A.c1.c1only + "）｜C3 2链无→3链 " + A.c3.c3 + "（" + A.c3.c3only + "）"
+      + "｜C4 3链无→4链有（窗 " + (A.c4.c4end - A.c4.c4start) + "s）｜电磁模态两条都关 ✓"
+      + "｜锁暝 C3 2链 " + B1.c2.stacks + " 层→3链 " + B1.c3.stacks + " 层（25s ICD 内只算一次）"
+      + "｜C2 1链无→2链 " + B2.c2.c2 + "（给 " + B2.c2.c2to + "，窗 " + (B2.c2.c2end - B2.c2.c2start) + "s；叠 2 层时 "
+      + B2.c2stacked.c2 + "）｜C6 每层 ×1.5 → duet_gain " + B1.c6.gain
+      + "｜上限：心0/锁0 " + cap.c0_0.stacks + " 层、心6 " + cap.c6_0.stacks + "、锁6 " + cap.c0_6.stacks + "、双双 6 链 " + cap.c6_6.stacks
+      + "｜反向自证：摘 gain→" + (rev.noGain ? "仍在" : "没了") + "、两条都摘→" + (rev.noBoth ? "仍在" : "没了")
+      + "、还原→" + (rev.back4 ? "回来" : "没回") + "；icd 改 0 → " + rev.noIcd + " 层（原 " + rev.baseStacks + "）"
+      + "；模态写错 → " + (rev.wrongMode ? "仍有" : "没有") + "；slot 写错 → " + rev.badSlot + " 层"
+      + "；还原后 stacks " + rev.backStacks + " / C1 " + (rev.backC1 ? "有" : "无")
+      + "｜只读视图 7/7（lu/aim/mo/suo/qing/dania/xin + xinTxy/aimSync）｜owner 改错 → "
+      + (v.luOff === null ? "null" : "仍有") + "、改回 → " + (v.luBack ? "回来" : "没回")
+      + "｜资源获取侧默认开关：DATA_RES_GAIN.今汐.auto=" + o.resAuto.data + " → FEATURES.resAuto=" + o.resAuto.live
+      + "（引擎里不再有角色键默认值：" + (_html486.indexOf('Object.assign({ "今汐": true }') < 0 ? "✓" : "✗") + "）";
+  } catch (e) { n386 = String(e.message); }
+  add("C386", "同奏10处门槛声明化+只读视图归属", c386, n386);
 
 
   const failed = checks.filter(c => !c.pass);

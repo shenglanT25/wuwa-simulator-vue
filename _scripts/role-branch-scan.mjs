@@ -15,6 +15,8 @@
 //    N1 数据键只读视图       _mech.get("<字面量>")（不是分支：读的是 DATA_STATES 的键）
 //    N2 槽位派生常量         xinKey / xinName / xinChain / suoKey / suoName / suoChain
 //                            （v416 起 owner 在 `DATA_BRIDGES.slots`，引擎按能力名取槽位 → 不是分支）
+//  ★ v420 迁移批 4-6 收尾：N1 **6 → 0**（6 处视图改读 `DATA_MECH_VIEW.views`）、N2 **29 → 0**
+//    （10 处链数门槛改读 `DATA_DUET.gates`，派生常量随之消失）。两行的历史值见本文件末尾的「基线」注释段。
 //
 //  ★ 口径（能复现，不靠"看着像"）：
 //    ① 只扫**内联 `<script>` 块** —— 引擎与 UI 的执行代码都在里面；HTML/CSS 正文里一句 don't

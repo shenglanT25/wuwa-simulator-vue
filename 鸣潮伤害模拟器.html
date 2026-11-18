@@ -3319,7 +3319,19 @@
     // ★ v388：资源「获取侧」总开关（**默认打开** = 按原文自动积累；轴行「资源」填了值 = 手填优先）
     //   规则/间隔/窗口一律读 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处），引擎不写死数值。
     //   开关（控制台/界面）：FEATURES.resAuto["今汐"] = false; recalc();  ← 关掉即回到「轴行手填」的旧口径
-    FEATURES.resAuto = Object.assign({ "今汐": true }, FEATURES.resAuto || {});
+    //   ★ v420 迁移批 4-6：「默认打开」的角色**不再写在这里** —— 哪一格资源的获取侧默认开，
+    //     由 `DATA_RES_GAIN[<角色>].auto: true` 声明（数据）；本行只负责把声明读成运行时开关的初值。
+    //     （运行时勾选仍写 `FEATURES.resAuto[角色]`，那是开关状态、不是数据。）
+    const _resAutoSeed = (function () {
+      const out = {};
+      const tbl = (window.DATA_RES_GAIN) || {};
+      for (const k in tbl) {
+        if (k.charAt(0) === "_") continue;
+        if ((tbl[k] || {}).auto === true) out[k] = true;
+      }
+      return out;
+    })();
+    FEATURES.resAuto = Object.assign({}, _resAutoSeed, FEATURES.resAuto || {});
     // ★ v393（B12-D）/ v394 / v395：【霜渐效应】本体伤害「附加时造成冷凝伤害」总开关 —— **默认打开**。
     //   沿革：v393 官方原文只写「附加时会对目标造成冷凝伤害 / 层数越高伤害越高」，**没给倍率**
     //   （来源核对见 机制交流\63-霜渐本体与治疗跳数报告.md §1）→ 机制先落地、开关默认关；
@@ -6331,7 +6343,17 @@
         perStack: Number(src.perStack) || 0.03,
       };
     })();
-    function duetInit() { return { hold: new Map(), icd: new Map(), provided: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, suoExtra: -1, xinPending: false, suoGiven: 0, outros: [] }; }
+    function duetInit() {
+      const o = { hold: new Map(), icd: new Map(), provided: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, outros: [] };
+      // ★ v420 迁移批 4-6：逐角色的标志位/计数器**由数据声明**（`DATA_DUET.chars[<谁>].pendingFlag / provideFlag`），
+      //   引擎不再写死字段名（旧写法是 `xinPending: false, suoGiven: 0` 两个角色专属键）。
+      for (const nm in DUET.chars) {
+        const c = DUET.chars[nm] || {};
+        if (c.pendingFlag) o[c.pendingFlag] = false;
+        if (c.provideFlag) o[c.provideFlag] = 0;
+      }
+      return o;
+    }
     // 「是不是延奏技能」：数据里的类型标记优先（data\角色-技能.js 的 DATA_SKILL_BRANCH → branch="延奏技能"，
     //   或 castTypes 含「延奏」），其次按技能代码前缀「延」兜底。
     //   ★ v387（修 57 号 §8-Q2 的 bug）：判定**不再看倍率**。旧写法在 duetOnSwitch 里用 `s.mult > 0` 过滤，
@@ -6642,13 +6664,82 @@
         }
         return null;
       }
-      // 心 / 锁暝 共鸣链（v220）：同奏相关链需要读 chain；心还有 同奏/电磁 模态
-      //   ★ v416 迁移批 4-2：**不再按角色名 find** —— 「谁拥有电磁侧 / 同奏侧的跨系统桥」由
-      //   `data\机制-状态.js` 的 `DATA_BRIDGES.slots.xinElec / duetSide` 声明（角色名只在数据里）。
-      const _xinSlot = _bridgeSlot("xinElec");
-      const xinKey = _xinSlot ? _xinSlot.key : null;
-      const xinName = _xinSlot ? _xinSlot.cn : "";        // 账本/展示用的中文名（来自数据，不是字面量）
-      const xinChain = xinKey ? ((ECHO_CONFIG[xinKey] || {}).chain || 0) : 0;
+      // ============================================================
+      //  ★ v420 迁移批 4-6（26 号 §4.30 D108~D111）：**同奏链数门槛声明化**
+      // ------------------------------------------------------------
+      //  「哪个角色的同奏在第几链解锁什么」= `data\机制-状态.js` 的 `DATA_DUET.gates`（数据，10 条）；
+      //  本段只解释，引擎里再没有 `xinChain >= 4` / `suoChain >= 6` 这种「槽位取链数再比字面量」的写法。
+      //  · `slot`  = `DATA_BRIDGES.slots` 的能力名 → 解析出 owner（owner 不在队 = 这条门槛不存在）；
+      //  · 门槛    = owner 的**共鸣链**（`ECHO_CONFIG[owner].chain`）≥ `chainMin`；
+      //  · 命中后按声明里的动作执行：`capAdd` / `capFloor`（上限）、`stackAdd`（层数）、`buff`（生效 buff）、
+      //    `mul`（每层收益倍率）。
+      //  六个作用点（= 旧内联的位置；同一作用点按**声明顺序**执行 —— 改顺序等于改结算顺序）：
+      //    cap       循环前算【同奏增益】层数上限（两条：心 6 链 +1 / 锁暝 6 链至少 4）
+      //    gain      获得【同奏】的那一刻（心 C4 第 2 条）
+      //    respond   响应【同奏】的那一刻（心 C4 第 3 条 / 心 C6 额外 1 层）
+      //    cast      拥有者施放技能时、切人解析之前（锁暝 C3 额外 1 层 / C2 下一位爆伤）
+      //    stacks    「同奏增益生效」处（心 C1 / C3 的自身 buff；条件不成立时 `offOnFail` 撤销）
+      //    perStack  每层收益倍率取值处（锁暝 C6 ×1.5）
+      //  ★ 等价性：这 10 条的字面量、数值、buff id/名字/窗口、执行顺序全部**逐字照抄**旧内联，
+      //    等价证据 = 全量指纹 2928 行 0 差异 + 两条基线一位不动 + C386 的 12 档门槛断言（见 92 号 §3）。
+      const DUET_GATES = (window.DATA_DUET && Array.isArray(window.DATA_DUET.gates)) ? window.DATA_DUET.gates : [];
+      const _duetSlotCache = new Map();          // 能力名 → 槽位（每次模拟解析一次）
+      function _gateSlot(g) {
+        const cap = String((g && g.slot) || "");
+        if (!_duetSlotCache.has(cap)) _duetSlotCache.set(cap, _bridgeSlot(cap));
+        return _duetSlotCache.get(cap) || null;
+      }
+      // 单条门槛判定：返回 {key,cn}（命中）或 null（不命中）；ctx 缺省 = 不判事件维度
+      function _gateMatch(g, ctx) {
+        if (!g) return null;
+        const s = _gateSlot(g);
+        if (!s) return null;                                            // 槽位没声明 / owner 不在队
+        if (ctx && ctx.who != null && !chrSame(ctx.who, s.key)) return null;   // 只认 owner 自己的事件
+        if (Number(((ECHO_CONFIG[s.key] || {}).chain) || 0) < (Number(g.chainMin) || 0)) return null;
+        const w = g.when || {};
+        if (w.skills && w.skills.map(String).indexOf(String((ctx && ctx.skill) || "")) < 0) return null;
+        if (w.mode && String(modeOfChr(s.key) || "") !== String(w.mode)) return null;
+        if (w.stacksActive && !(ctx && ctx.stacksActive)) return null;
+        return s;
+      }
+      // 某作用点上命中的全部门槛（按声明顺序）
+      function _gatesAt(on, ctx) {
+        const out = [];
+        for (let i = 0; i < DUET_GATES.length; i++) {
+          const g = DUET_GATES[i];
+          if (!g || g.on !== on) continue;
+          const s = _gateMatch(g, ctx);
+          if (s) out.push({ g: g, s: s });
+        }
+        return out;
+      }
+      // 门槛的 `buff` 动作：字段顺序与旧内联逐字一致
+      //   （id → name → zone → value → [onlySkills] → [forChr] → start → end → scope → who）
+      //   value = base + per × min(perCap, 同奏层数)；`window:"duet"` = 窗口跟着【同奏增益】，
+      //   否则 start = 施放时刻、end = start + dur。
+      function _gateBuff(hit, duet, buffMap, t, next) {
+        const bf = hit.g.buff, s = hit.s;
+        if (!bf || !buffMap || !bf.id) return;
+        const stk = Number(duet && duet.stacks) || 0;
+        const cap = (bf.perCap == null) ? 4 : Number(bf.perCap);
+        const val = (Number(bf.base) || 0) + (Number(bf.per) || 0) * Math.min(cap, stk);
+        const _duetWin = (bf.window === "duet");
+        const start = _duetWin ? ((duet.since != null) ? duet.since : (t || 0)) : (t || 0);
+        const end = _duetWin ? duet.until : ((t || 0) + (Number(bf.dur) || 30));
+        const o = { id: bf.id, name: bf.name, zone: bf.zone, value: val };
+        if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
+        if (bf.forNext) { if (!next) return; o.forChr = [next]; }
+        else if (bf.forSelf) o.forChr = [s.cn];
+        o.start = start; o.end = end;
+        o.scope = bf.scope || "team";
+        o.who = s.cn;
+        buffMap.set(o.id, o);
+      }
+      // 门槛的 `stackAdd` 动作：+N 层【同奏增益】（上限 duetStacksCap；重复获得刷新 `until`）
+      function _gateStack(duet, t, add) {
+        if (!duet || !add) return;
+        if (duet.stacks < duetStacksCap) { duet.stacks++; duet.until = (t || 0) + DUET.stackDur; }
+      }
       // ★ v408 迁移批 2b-2：心的两个状态对象已物理删除 ——
       //   `xinRes`（应世心 100 / 照世心 300 / 统御众机旗标）与 `xinTxy`（霆心域 100 层）
       //   现在由 `data\机制-状态.js` 的 `DATA_STATES.心` 保管（res + 规则），引擎里只剩**只读视图**：
@@ -6669,12 +6760,8 @@
       // 穗穗共鸣链（v363 B1）：C2 的触发口径要读链数
       //   ★ v405 迁移批 2a-2：C2 已搬进 `DATA_STATES.穗穗`（`chainMin:2` 由声明侧判），这两个常量（ssKey/ssChain）
       //   在引擎里已无读者 —— 按批 1「只做减法」的约定**物理删除**（27 号「角色查找族」同时少 1 处）。
-      // ★ v416 迁移批 4-2：锁暝侧的槽位（`DATA_BRIDGES.slots.duetSide`）—— suoChain 决定同奏的
-      //   6 链上限 / 每层收益 / 3·2 链队伍 buff；角色名只在数据里。
-      const _suoSlot = _bridgeSlot("duetSide");
-      const suoKey = _suoSlot ? _suoSlot.key : null;
-      const suoName = _suoSlot ? _suoSlot.cn : "";
-      const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
+      // ★ v416 迁移批 4-2 / ★ v420 迁移批 4-6：锁暝侧的同奏门槛（6 链上限 / 每层收益 / 3·2 链队伍 buff）
+      //   已全部下沉到 `DATA_DUET.gates`（`slot:"duetSide"` 的四条），引擎里不再有 `suoChain` 这类派生常量。
       // ★ v397 迁移批 1：锁暝的 suoRes 旧状态对象已物理删除（妄执/念相/禁锁契主/协契/延奏窗口
       //   全部由 data\机制-状态.js 的 DATA_STATES.锁暝 驱动，_mech 里）。
       // 声明式角色状态（B0 · v362）：只为「有 DATA_STATES 声明」的角色建，其余为空 Map。
@@ -6687,8 +6774,19 @@
       const _fields = (window.Mech && Mech.initFields) ? Mech.initFields(axisChrs) : [];
       // ★ v378 B6：声明式资源的「轴行初值」（菲比【祈愿】/【福音】可在轴行 qy/fy 手填）
       if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);
+      // ★ v420 迁移批 4-6（26 号 §4.30 D110）：**诊断只读视图的归属表**
+      //   「哪个角色的声明态要暴露成哪个输出字段」= `data\机制-状态.js` 的 `window.DATA_MECH_VIEW`（数据）。
+      //   为什么要有它：这些视图只是给诊断面板/测试的**旧字段名兼容层**（形状即输出契约，故形状仍在本文件），
+      //   但「是谁」不该以角色名字面量的形式写进引擎 —— 换角色只改数据一行。
+      //   ★ 视图只读、不影响任何数字（它们都在 runSimulation 的返回值里，事件循环之后才构造）。
+      const MECH_VIEWS = (window.DATA_MECH_VIEW && window.DATA_MECH_VIEW.views) ? window.DATA_MECH_VIEW.views : {};
+      const _mechOf = function (k) {
+        const d = MECH_VIEWS[k];
+        const nm = (d && d.owner) ? chrCN(d.owner) : "";
+        return nm ? (_mech.get(nm) || null) : null;
+      };
       const _luView = function () {
-        const _st = _mech.get("陆·赫斯");
+        const _st = _mechOf("lu");
         if (!_st) return null;
         return { layers: _st.res.layers, golden: !!_st.res.golden, energy: _st.res.energy };
       };
@@ -6696,8 +6794,8 @@
       //   · `_xinView()`  → 输出视图（旧字段名 `res.xin` 的 {ying,zhao,tongyu}）
       //   · `_xinTxyV()`  → 霆心域层数（留引擎的三段效应侧机制要读它；写回走 `_xinMech()` 的 res.txy）
       //   ★ v418 迁移批 4-4：这里原来写的是 `_mech.get("心")` —— **数据键的字面量**（不是分支，但没必要留）。
-      //     改成从跨系统桥槽位取（`DATA_BRIDGES.slots.xinElec.owner`），换角色只改数据。
-      const _xinMech = function () { const _s = _xinSlot ? _mech.get(_xinSlot.cn) : null; return _s ? _s.res : null; };
+      //   ★ v420 迁移批 4-6：改读 `DATA_MECH_VIEW.views.xin.owner`（数据），引擎里 0 处 `_mech.get("<字面量>")`。
+      const _xinMech = function () { const _s = _mechOf("xin"); return _s ? _s.res : null; };
       const _xinView = function () {
         const r = _xinMech();
         return r ? { ying: Number(r.ying) || 0, zhao: Number(r.zhao) || 0, tongyu: !!r.tongyu } : null;
@@ -6705,8 +6803,9 @@
       const _xinTxyV = function () { const r = _xinMech(); return r ? (Number(r.txy) || 0) : 0; };
       // 达妮娅：黯核 / 熵变 / 共形 / 虚质粒子 已全部搬进 `DATA_STATES.达妮娅`（v407 迁移批 2b-1）。
       //   ★ v413 迁移批 3e：引擎里**已无达妮娅专属机制**（蚀域 → `repeat`、C3 协奏能量 → `write.concerto`），
-      //   连 `daniaInTeam` 那个布尔也删了 —— `_mech.get("达妮娅")` 本身就是「在队且已声明」的判据，
-      //   达妮娅只剩 `dyKey` 一处**角色查找**（C6 集谐的「额外附加 1 层干涉」，跨系统桥，归批 4）。
+      //   连 `daniaInTeam` 那个布尔也删了 —— 声明态 token 本身（`_mech` 里那条）就是「在队且已声明」的判据，
+      //   达妮娅只剩 `dyKey` 一处**角色查找**（C6 集谐的「额外附加 1 层干涉」，跨系统桥）。
+      //   ★ v420：那个 token 现在由 `DATA_MECH_VIEW.views.dania.owner` 指出（不再写 `_mech.get("达妮娅")`）。
       // 技能护盾：**唯一来源** = `data\机制-状态.js` 的 `DATA_SHIELD_GRANT`（v417 迁移批 4-3 收口）
       //   形状：{ "<中文名>": { "<技能 code>": { dur, team?, stat?, pct?, flat?, why } } }
       //   同一张表喂**两条**通路（以前是两套数据，4 组数值不一致 —— 88 号 §7-Q2）：
@@ -6731,7 +6830,8 @@
       // 菲比（v378 B6 声明化）：祈愿/福音/赦罪·告解/1·3 链动态倍率 + 光噪附加全部由
       //   data\机制-状态.js 的 DATA_STATES.菲比 驱动；feiState 旧状态对象
       //   ★ v397 迁移批 1：已物理删除（轴行 qy/fy 初值由 Mech.seedAxis 直接读）。
-      const xinMode = xinKey ? modeOfChr(xinKey) : null;
+      // ★ v420 迁移批 4-6：`xinMode` 这个派生常量已删除 —— 它的两个读者（心 C1/C3 的同奏模态门）
+      //   已下沉到 `DATA_DUET.gates` 的 `when.mode`（引擎按门槛的 slot owner 取模态）。
       // 心 C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次」
       //   → 轴起点（进战）即 50 层；12 秒的重复触发在单轴内不重复建模（进战只有一次）。
       //   ★ v408 迁移批 2b-2：搬进声明侧 `DATA_STATES.心` 的 `res.txy.init`（表达式读 mode/chain，
@@ -6739,10 +6839,18 @@
       // 景燃（v363 B1）：C3【阴阳交错】窗口——施放共鸣解放·万鬼同葬（r1）后 15 秒内替换【阳变阴合】
       //   ★ v414 迁移批 3f：`jrYinYangUntil` 这个本地变量**已删除**（窗口改记在 `DATA_STATES.景燃` 的
       //   `res.yinYangUntil`，由 pre 规则写、beforeHit 规则读）。
+      // 【同奏增益】层数上限：基础 = `DATA_DUET.stacksMax` + 「有角色带 duetCapBoost」（CHARS 数据），
+      //   其余全部来自 `DATA_DUET.gates` 的 `on:"cap"`（v420：以前是 `xinChain>=6` / `suoChain>=6` 两行内联）
       let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
-      if (xinChain >= 6) _duetCap += 1;
-      if (suoChain >= 6) _duetCap = Math.max(_duetCap, 4);
+      for (const _gh of _gatesAt("cap", null)) {
+        const _g = _gh.g;
+        if (_g.capAdd != null) _duetCap += Number(_g.capAdd) || 0;
+        if (_g.capFloor != null) _duetCap = Math.max(_duetCap, Number(_g.capFloor) || 0);
+      }
       const duetStacksCap = Math.min(4, _duetCap);
+      // 每层【同奏增益】的收益倍率（v420：`on:"perStack"` 的 `mul`，声明多条则连乘 —— 旧内联是 ×1.5 一处）
+      let _duetPer = DUET.perStack;
+      for (const _gh of _gatesAt("perStack", null)) if (_gh.g.mul != null) _duetPer *= (Number(_gh.g.mul) || 1);
       // 偏谐值槽：按目标单值（处决时机由它判定）；莫宁谐振场在事件里刷新 fieldUntil
       const hg = { v: 0, lockUntil: 0, fieldUntil: -1, exec: 0, blocked: 0, peak: 0 };
       if (seed && seed.hgV != null) hg.v = seed.hgV;
@@ -6768,7 +6876,7 @@
       //   ★ v397 迁移批 1：aimState 旧状态对象已物理删除 —— 震谐轨迹/星屑窗口/免消耗
       //   全部由 DATA_STATES.爱弥斯 驱动（下面 _aimView 只是给诊断面板/测试的只读视图）。
       const _aimView = function () {
-        const _st = _mech.get("爱弥斯");
+        const _st = _mechOf("aim");
         if (!_st) return null;
         return { trail: _st.res.trail, peak: _st.res.peak, extra: _st.res.extra, starUntil: _st.res.starUntil,
           sync: _st.res.sync, reso: _st.res.reso };   // ★ v402：同步率/共鸣率也由声明保管
@@ -6945,7 +7053,7 @@
       const _moLive = !!moKey && !!(window.Mech && Mech.isLive && Mech.isLive(_moSlot.cn));
       // 只读视图（诊断面板/测试沿用旧 mo 字段名）：读 DATA_STATES.莫宁
       const _moView = function () {
-        const _st = _mech.get("莫宁");
+        const _st = _mechOf("mo");
         if (!_st) return null;
         const r = _st.res;
         return { mode: r.wide ? "广域" : "基准", jing: r.jing, xiang: r.xiang, z11: r.z11, z21: r.z21, blocked: r.blocked, wideUntil: r.wideUntil };
@@ -7875,29 +7983,20 @@
             duet.hold.set(ev.chr, (ev.t || 0) + DUET.holdDur);
             if ((DUET.icd[_cn] || 0) > 0) duet.icd.set(ev.chr, (ev.t || 0) + DUET.icd[_cn]);
             duet.fired++;
-            // 心4链：未拥有并获得同奏 → 全队全属性伤害+20%/30s
-            if (xinChain >= 4) {
-              buffMap.set("xin_c4_elem", {
-                id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem",
-                value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: xinName
-              });
+            // 门槛（v420）：获得【同奏】的那一刻 → 心 C4 第 2 条（全队全属性 +20%/30s）
+            for (const _gh of _gatesAt("gain", { skill: ev.skill })) _gateBuff(_gh, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
+          }
+          // 门槛（v420）：拥有者施放技能时 → 锁暝 C3（变1/变2 额外 1 层，25 秒一次）/ C2（延1 给下一位爆伤）
+          //   ★ 位置照旧内联：在「切人解析」之前（同一次事件里「自己叠的层」先于「响应同奏给的层」）
+          for (const _gh of _gatesAt("cast", { who: ev.chr, skill: ev.skill })) {
+            const _g = _gh.g;
+            if (_g.icd) {
+              const _until = duet.gateIcd.get(_g.id);
+              if (_until != null && (ev.t || 0) < _until) continue;
+              duet.gateIcd.set(_g.id, (ev.t || 0) + (Number(_g.icd) || 0));
             }
-          }
-          // 锁暝3链：施放变奏·闪裂/碎霆 → 额外 1 层同奏增益（每 25s 一次）
-          //   ★ v416：门槛「谁的链」来自 `DATA_BRIDGES.slots.duetSide`（`_suoSlot`），引擎里没有角色名。
-          if (_suoSlot && _cn === _suoSlot.cn && suoChain >= 3 && (String(ev.skill) === "变1" || String(ev.skill) === "变2")
-            && (duet.suoExtra == null || (ev.t || 0) >= duet.suoExtra)) {
-            if (duet.stacks < duetStacksCap) { duet.stacks++; duet.until = (ev.t || 0) + DUET.stackDur; }
-            duet.suoExtra = (ev.t || 0) + 25;
-          }
-          // 锁暝2链：延奏 → 下一位登场角色爆伤 +10% +6%/同奏层（最多+24%），30s
-          if (_suoSlot && _cn === _suoSlot.cn && suoChain >= 2 && String(ev.skill) === "延1") {
-            const _nx = nextChrMap.get(ev);
-            if (_nx) buffMap.set("suo_c2_cdm_next", {
-              id: "suo_c2_cdm_next", name: "锁暝2链·下一位爆伤+10%+6%/层(30s)",
-              zone: "cdm", value: 0.10 + 0.06 * Math.min(4, duet.stacks), start: (ev.t || 0), end: (ev.t || 0) + 30,
-              forChr: [_nx], scope: "team", who: suoName
-            });
+            if (_g.stackAdd) _gateStack(duet, ev.t || 0, _g.stackAdd);
+            _gateBuff(_gh, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
           }
           // ★ v387：切人信号识别（修 57 号 §8-Q2「引擎识别不到今汐的延奏」）
           //   ① 变奏技能（branch = 变奏技能）：登场方施放变奏（既有口径，未改）
@@ -7933,38 +8032,30 @@
             }
             if (sw.responded) {
               duet.since = ev.t || 0;
-              // 心4链：响应同奏 → 全队全属性+20%/30s
-              if (xinChain >= 4) {
-                buffMap.set("xin_c4_elem", {
-                  id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem",
-                  value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: xinName
-                });
+              // 门槛（v420）：响应【同奏】的那一刻 → 心 C4 第 3 条（+20%/30s）/ 心 C6（额外 1 层）
+              //   ★ 顺序照旧内联：先写 buff（链 4），再叠层（链 6）
+              for (const _gh of _gatesAt("respond", { skill: ev.skill })) {
+                if (_gh.g.stackAdd) _gateStack(duet, ev.t || 0, _gh.g.stackAdd);
+                _gateBuff(_gh, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
               }
-              // 心6链：响应同奏额外 +1 层（上限内）
-              if (xinChain >= 6 && duet.stacks < duetStacksCap) { duet.stacks++; duet.until = (ev.t || 0) + DUET.stackDur; }
             }
           }
           if (duet.stacks > 0 && (ev.t || 0) > duet.until) duet.stacks = 0;
           if (duet.stacks > 0 && duetRespChrs.length) {
-            const _per = (suoChain >= 6) ? DUET.perStack * 1.5 : DUET.perStack;
+            // 每层收益倍率（v420：`DATA_DUET.gates` 的 `on:"perStack"`，旧内联是 `suoChain>=6 ? ×1.5`）
+            const _per = _duetPer;
             buffMap.set("duet_gain", {
               id: "duet_gain", name: "同奏增益×" + duet.stacks, zone: "final",
               value: _per * duet.stacks, start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until,
               forChr: duetRespChrs, scope: "team", who: "同奏", desc: "仅可响应同奏的角色获得：每层+" + (_per * 100).toFixed(1) + "%最终伤害"
             });
-            // 心1/3链（同奏模态）：诸相同奏 +10%/层；万阙垂天爆伤 +20%+15%/层
-            //   ★ v416：`forChr` / `who` 用槽位名（`xinName`，来自 DATA_BRIDGES.slots.xinElec）而非字面量
-            if (xinChain >= 1 && xinMode === "同奏" && duet.stacks > 0) {
-              buffMap.set("xin_c1_dyn", {
-                id: "xin_c1_dyn", name: "心1链·诸相同奏+10%/层", zone: "mult",
-                value: 0.10 * Math.min(4, duet.stacks), onlySkills: ["变3", "变6"], forChr: [xinName], start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until, scope: "self", who: xinName
-              });
-            } else if (buffMap.has("xin_c1_dyn")) buffMap.delete("xin_c1_dyn");
-            if (xinChain >= 3 && xinMode === "同奏") {
-              buffMap.set("xin_c3_cdm", {
-                id: "xin_c3_cdm", name: "心3链·万阙垂天爆伤+20%+15%/层", zone: "cdm",
-                value: 0.20 + 0.15 * Math.min(4, duet.stacks), onlySkills: ["r01"], forChr: [xinName], start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until, scope: "self", who: xinName
-              });
+            // 门槛（v420）：'stacks' 作用点 —— 心 C1（诸相同奏 +10%/层，条件不成立时撤销）/ C3（万阙垂天爆伤）
+            for (let _gi = 0; _gi < DUET_GATES.length; _gi++) {
+              const _g = DUET_GATES[_gi];
+              if (!_g || _g.on !== "stacks") continue;
+              const _s = _gateMatch(_g, { stacksActive: true, skill: ev.skill });
+              if (_s) _gateBuff({ g: _g, s: _s }, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
+              else if (_g.offOnFail && _g.buff && _g.buff.id) buffMap.delete(_g.buff.id);
             }
           } else if (buffMap.has("duet_gain")) buffMap.delete("duet_gain");
           prevChr = ev.chr;
@@ -8045,7 +8136,7 @@
         // ★ v397 迁移批 1：suoRes / qingRes 旧对象已删 —— 下面直接给声明态的只读视图
         //   （字段名与旧对象兼容，诊断面板/测试沿用旧字段名）
         suo: (function () {
-          const _st = _mech.get("锁暝");
+          const _st = _mechOf("suo");
           if (!_st) return null;
           const _r = Object.assign({}, _st.res);
           _r.phase = ({ 0: "念起", 1: "念深", 2: "念劫" })[_r.phase] || "念起";
@@ -8055,7 +8146,7 @@
           return _r;
         })(),
         qing: (function () {
-          const _st = _mech.get("清宵");
+          const _st = _mechOf("qing");
           return _st ? _st.res : null;
         })(),
         // 达妮娅资源终态（c58 迁移批 2b-1：黯核 / 虚质粒子 / 共形 / 熵变窗口 已由 DATA_STATES 保管；
@@ -8063,7 +8154,7 @@
         //   ★ v413 迁移批 3e：`daniaInTeam` 那个布尔已删 —— `_mech.get("达妮娅")` 只在她**在队且已声明**时存在
         //     （`Mech.initTeam` 只给轴里出现、且有 DATA_STATES 的角色建 token），它本身就是「在不在队」的判据。
         dania: (function () {
-          const _dst = _mech.get("达妮娅");
+          const _dst = _mechOf("dania");
           if (!_dst) return null;
           return {
             cores: _dst.res.cores, entropyUntil: _dst.res.entropyUntil, lastCore: _dst.res.lastCore,

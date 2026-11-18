@@ -22,6 +22,18 @@
 //    B4 axisChrs.has("…")     0 → 0
 //    N1 _mech.get("<字面量>") 6 → 6   （陆·赫斯/爱弥斯/莫宁/锁暝/清宵/达妮娅；登记为剩余项）
 //    N2 槽位派生常量          6 → 6   （xinKey/xinName/xinChain/suoKey/suoName/suoChain）
+//
+//  v420 基线（迁移批 4-6 收尾，2026-11-19）：
+//    B1~B4 保持 0（本批不动分支）
+//    N1 6 → **0**  —— 6 处只读视图改读 `DATA_MECH_VIEW.views.<键>.owner`（数据），
+//                     另 1 处 `_mech.get("心")` 早在 v418 就改成了槽位；引擎里再无 `_mech.get("<字面量>")`
+//    N2 29 → **0** —— 10 处链数门槛（`xinChain>=…` / `suoChain>=…`）改读 `DATA_DUET.gates`，
+//                     `xinKey/xinName/xinChain/suoKey/suoName/suoChain` 六个派生常量**物理删除**
+//    ★ 因此本 CLI 现在**两种模式都退出码 0**（默认与 `--strict`）；`--strict` 留作回归门：
+//      N1 一旦被写回字面量就会立刻变 1 → 退出码 1。
+//    ★ 另有一个**不归零也不该归零**的口径（本脚本故意不数）：`_bridgeSlot("<能力名>")` 4 处
+//      （aimMode / daBridge / chase / moBridge）——「能力名」是**代码概念**（引擎对它有专门逻辑），
+//      不是角色名；v416 时是 6 处（含 xinElec / duetSide），v420 这两个随门槛下沉而消失。
 // ============================================================================
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -69,7 +81,10 @@ if (AS_JSON) {
   }
   L.push("");
   L.push(s.branchTotal === 0 && (!STRICT || s.n1.code.length === 0)
-    ? "结论：✓ 清零（B1~B4 = 0）" + (STRICT ? "，N1 也为 0" : `；N1 ${s.n1.code.length} 处属「数据键只读视图」，见 64 号 §6.1 剩余项 ④`)
+    ? "结论：✓ 清零（B1~B4 = 0）"
+      + (s.n1.code.length === 0
+        ? "，N1/N2 也为 0（v420：6 处视图 → DATA_MECH_VIEW、10 处门槛 → DATA_DUET.gates）"
+        : `；N1 ${s.n1.code.length} 处属「数据键只读视图」，见 64 号 §6.1 剩余项 ④`)
     : "结论：✗ 仍有 " + (s.branchTotal || s.n1.code.length) + " 处需要处理");
   console.log(L.join("\n"));
 }
