@@ -1,6 +1,6 @@
 # 91 · 迁移批 4-5：UI 字段 schema + 两个状态机对象（引擎按角色名分支清零）
 
-> 版本 **v419**（2026-11-19）｜提交 **见 §9**｜性质：**等价迁移 + 一处「死代码删除」**（一位数字没动）
+> 版本 **v419**（2026-11-19）｜提交 **`e6614fc`**｜性质：**等价迁移 + 一处「死代码删除」**（一位数字没动）
 > 依据：数字助理 2026-11-19 04:34 派单（`机制交流\64-引擎角色分支盘点与迁移方案.md` §6.1「清零剩余 4 项」的第 1、2 项）
 > 前序：`机制交流\90-迁移批4-4声明式效应结算.md`（v418，心的电磁侧四件事）
 > 纪律登记：`机制交流\26-声明化迁移台账.md` **§4.29 D104~D107**
@@ -239,4 +239,4 @@ node _scripts\audit-role-branches.mjs          # 退出码 0 = B1~B4 全 0；--j
 | 新增 | `_scripts\role-branch-scan.mjs`（扫描内核）｜`_scripts\audit-role-branches.mjs`（CLI，退出码 0/1）｜本报告 |
 | 修改 | `鸣潮伤害模拟器.html`（HARM_GAUGE 参数化 + 删死代码 + 三个纯函数 + 菲比块替换 + `currentAxis` 通用拷贝 + `resNameOfChr`）｜`data\机制-状态.js`（+3 张表，+121 行）｜`_scripts\schema-check.mjs`（+6 条契约，+137 行）｜`_scripts\test-engine.mjs`（+C384/+C385，改 C37/C201/C367）｜`_scripts\audit-coverage.mjs`（口径换执行代码 + 3 行汇总 + 技能级链门槛）｜`机制交流\27-覆盖矩阵.md`（重生成）｜`AGENTS.md` / `_memory\MEMORY.md` / `26` / `27` / `25` / `64` / `术语约定.md` |
 | 备份 | `_backup\v419-迁移批4-5UI字段schema与状态机收尾\pre\`（8 个迁前文件）｜`post\`（迁后同一批）｜`fp\fp-pre.txt` / `fp-post.txt` / `baseline-pre.txt` / `baseline-post.txt`（逐位等价存档） |
-| 提交 | `feat(engine): v419 迁移批 4-5 -- UI 字段 schema + 两个状态机对象（执行代码按角色名机制分支清零）` |
+| 提交 | **`e6614fc`** —— `feat(engine): v419 迁移批 4-5 -- UI 字段 schema + 两个状态机对象（执行代码按角色名机制分支清零）`（15 files / +1205 −93） |
