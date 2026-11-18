@@ -11190,6 +11190,141 @@ export async function runAll() {
   } catch (e) { n339 = String(e.message); }
   add("C339", "迁移批2-4·仇远C6退出醉墨600%接通", c339, n339);
 
+  // ============================================================
+  //  C340（v402 迁移批 2-5）陆·赫斯 C6「拥有【集谐·干涉】的目标视为额外 +2 层」声明化
+  //   守 4 件：
+  //    ① 引擎里 `chrCN(...) === "陆·赫斯"` 的机制分支 **0 处**（注释行不算）；
+  //    ② 声明规格：`chainMin:6` + `if:"target['集谐·干涉'] > 0"` + `add.final = "2 * harmBoost * 0.0012"`，无 when；
+  //    ③ 行为（差分法，避开「集谐干涉」通用结算）：6 链「有干涉 − 无干涉」的 final 区
+  //       = 2 × 谐度破坏增幅 × 0.12%（hb=10 → 0.024、hb=25 → 0.06）；0/3 链有干涉 **0 增量**；
+  //    ④ 反向自证：把 chainMin 临时改成 9 → 6 链的增量归 0；还原后逐位复原。
+  // ============================================================
+  let c340 = false, n340 = "";
+  try {
+    const _html340 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // 只允许剩一条：`expandAuto` 里的「空11 落地 → 引爆日髓阵列 a21」= 64 号 §4.2 的 **4638**，
+    //   属 2a（追加型）的待迁项，不在本批范围（73 号 §4 已登记）。
+    const _lhLines = _html340.split("\n").filter((l) => /chrCN\([^)]*\)\s*===\s*"陆·赫斯"/.test(l) && l.trim().indexOf("//") !== 0);
+    const _lhLeft = _lhLines.filter((l) => l.indexOf("空11") < 0);
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var D = DATA_STATES['陆·赫斯'];
+      var R = (D.rules || []).filter(function(r){ return r.add && r.add.final; })[0] || {};
+      var spec = [R.chainMin || 0, String(R.if || ''), String((R.add||{}).final || ''),
+        (R.when == null), String(R.phase || '')];
+      var cfg = ECHO_CONFIG['陆·赫斯'] = ECHO_CONFIG['陆·赫斯'] || {};
+      var bk = { chain: cfg.chain, hb: cfg.harmBoost };
+      function go(chain, hasInter, hb) {
+        cfg.chain = chain;
+        if (hb === undefined) delete cfg.harmBoost; else cfg.harmBoost = hb;
+        var seed = hasInter ? { targetState: { '集谐·干涉': { stacks: 2, until: 9999 } } } : null;
+        var r = runSimulation([{ t: 1, chr: '陆·赫斯', skill: 'e11', res: 0, note: '' }], seed);
+        var h = r.hits.filter(function(x){ return x.sid === 'e11'; })[0] || {};
+        return { fin: +Number(h.detail.finalMult).toFixed(12), dmg: +Number(h.dmg).toFixed(6) };
+      }
+      var r6 = go(6, true), r6n = go(6, false), r0 = go(0, true), r3 = go(3, true);
+      var r25 = go(6, true, 25), r25n = go(6, false, 25);   // 25 档的「无干涉」基线必须同 harmBoost（谐度破坏增幅也进集谐干涉的通用结算）
+      // 反向自证：链门短期失效
+      var bakMin = R.chainMin; R.chainMin = 9;
+      var bad = go(6, true);
+      R.chainMin = bakMin;
+      var back = go(6, true);
+      cfg.chain = bk.chain;
+      if (bk.hb === undefined) delete cfg.harmBoost; else cfg.harmBoost = bk.hb;
+      return JSON.stringify({ spec: spec, r6: r6, r6n: r6n, r0: r0, r3: r3, r25: r25, r25n: r25n, bad: bad, back: back });
+    })()`));
+    const near = (x, y) => Math.abs(x - y) < 1e-9;
+    const specOk = JSON.stringify(o.spec) === JSON.stringify([6, "target['集谐·干涉'] > 0", "2 * harmBoost * 0.0012", true, "before"]);
+    const d6 = o.r6.fin - o.r6n.fin, d0 = o.r0.fin - o.r6n.fin, d3 = o.r3.fin - o.r6n.fin;
+    const d25 = o.r25.fin - o.r25n.fin;
+    const beh = near(d6, 0.024) && near(d25, 0.06) && d0 === 0 && d3 === 0 && o.r6.dmg > o.r6n.dmg;
+    const rev = o.bad.fin === o.r6n.fin && near(o.back.fin, o.r6.fin);
+    c340 = _lhLeft.length === 0 && specOk && beh && rev;
+    n340 = "引擎内联残留 " + _lhLeft.length + " 处（应 0；另 1 处 `expandAuto` 的空11→a21 属 2a 待迁）" + " ｜规格 " + JSON.stringify(o.spec) + "（链门/条件/乘区表达式/无 when/phase）"
+      + " ｜6链 有干涉 final " + o.r6.fin + " vs 无干涉 " + o.r6n.fin + " → Δ" + d6.toFixed(6) + "（=2×10×0.12% ✓）"
+      + " ｜hb=25 → Δ" + d25.toFixed(6) + "（=2×25×0.12% ✓）"
+      + " ｜0链 Δ" + d0 + " ／ 3链 Δ" + d3 + "（应 0）"
+      + " ｜反向自证 chainMin=9 → Δ0（final " + o.bad.fin + "），还原 " + o.back.fin;
+  } catch (e) { n340 = String(e.message); }
+  add("C340", "迁移批2-5·陆赫斯C6集谐干涉+2层", c340, n340);
+
+  // ============================================================
+  //  C341（v402 迁移批 2-5）爱弥斯【同步率】/【共鸣率】从引擎对象搬进声明
+  //   守 4 件：
+  //    ① 引擎里不再有 `aimSync` / `aimReso` 的**变量与读写**（正则查 `const aimSync`、`aimSync.value`、`aimReso.value` 各 0 处）；
+  //    ② 声明：res.sync / res.reso 在位，规则 5 条（manual 手填 2 条 / z02·z12 +100 / e01·e11 满 100 消耗 / r31 清零），
+  //       且这 5 条**不带** `mode === '震谐'` 门（旧 aimSync 只要她在队就存在）；
+  //    ③ 行为（终态 aimSync/aimReso）：z02 → 100、再 e01 → 0、预填 50 的 e01 → 50、预填 100 的 e01 → 0、
+  //       r31 → 同步率与共鸣率都是 0；与迁移前旧 `aimSync.value` 逐位相同（探针 12 组，本测试守 6 个代表点）；
+  //    ④ 反向自证：把 z02/z12 那条 gain 临时摘掉 → z02 后同步率 0（应 100），还原后复原。
+  // ============================================================
+  let c341 = false, n341 = "";
+  try {
+    const _html341 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // 只数**非注释行**里的变量/读写（注释里写历史沿革是允许的，与 C338 的 `_moLines` 同一口径）；
+    //   结果对象里的 `aimSync:` / `aimReso:` **键名**要保留（诊断面板与 C38/C199 都读它），不算残留。
+    const _aimLeft = _html341.split("\n")
+      .filter((l) => l.trim().indexOf("//") !== 0)
+      .reduce((n, l) => n + ["const aimSync", "const aimReso", "aimSync.value", "aimReso.value"]
+        .reduce((m, k) => m + (l.split(k).length - 1), 0), 0);
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var D = DATA_STATES['爱弥斯'];
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bk = { chain: cfg.chain, mode: cfg.mode };
+      cfg.chain = 0; cfg.mode = '震谐';
+      var res = { sync: D.res && D.res.sync, reso: D.res && D.res.reso };
+      var R = (D.rules || []).filter(function(r){
+        return (r.set && (r.set.sync !== undefined || r.set.reso !== undefined)) || (r.gain && r.gain.sync) || (r.take && r.take.sync);
+      });
+      var spec = R.map(function(r){
+        return [String(r.on), String(r.phase || ''), ((r.when && ((r.when.skills||[]).join('|') || r.when.skill)) || ''),
+          (r.set && r.set.sync !== undefined) ? String(r.set.sync) : '', (r.gain && r.gain.sync) ? String(r.gain.sync) : '',
+          (r.take && r.take.sync) ? String(r.take.sync) : '', String(r.if || '')];
+      });
+      function go(rows) {
+        var r = runSimulation(rows.map(function(x){
+          var e = { t: x[1], chr: '爱弥斯', skill: x[0], res: 0, note: '' };
+          if (x[2] != null) e.pre = x[2];
+          if (x[3]) e.flag = true;
+          return e;
+        }));
+        return [r.aimSync, r.aimReso];
+      }
+      var a1 = go([['z02', 1]]);
+      var a2 = go([['z02', 1], ['e01', 2]]);
+      var a3 = go([['e01', 1, 50]]);
+      var a4 = go([['e01', 1, 100]]);
+      var a5 = go([['r31', 1, 100]]);
+      var a6 = go([['e01', 1, null, true]]);          // 勾「满足」→ 顶满 100 → 立刻被 e01 消耗 → 0
+      var a7 = go([['z02', 1], ['z12', 2]]);          // 两次蓄力：100 + 100 必须被 min(100, …) 夹在 100（旧代码同款）
+      // 反向自证：摘掉 z02/z12 那条 gain
+      var gz = (DATA_STATES['爱弥斯'].rules || []).filter(function(r){ return r.gain && r.gain.sync; })[0];
+      var bakGain = gz.gain; gz.gain = {};
+      var bad = go([['z02', 1]]);
+      gz.gain = bakGain;
+      var back = go([['z02', 1]]);
+      cfg.chain = bk.chain;
+      cfg.mode = bk.mode;
+      return JSON.stringify({ res: [!!(res.sync && res.sync.max), !!(res.reso && res.reso.max), (res.sync||{}).init, (res.reso||{}).init],
+        spec: spec, a1: a1, a2: a2, a3: a3, a4: a4, a5: a5, a6: a6, a7: a7, bad: bad, back: back });
+    })()`));
+    const resOk = o.res[0] && o.res[1] && o.res[2] === 0 && o.res[3] === 0;
+    const specOk = o.spec.length === 5 && o.spec.every((s) => s[6] === "" || s[6].indexOf("mode") < 0)
+      && JSON.stringify(o.spec[0].slice(0, 3)) === JSON.stringify(["manual", "", "e01|e11|r31"])
+      && JSON.stringify(o.spec[3].slice(0, 3)) === JSON.stringify(["hit", "pre", "e01|e11"]);
+    const beh = o.a1[0] === 100 && o.a2[0] === 0 && o.a3[0] === 50 && o.a4[0] === 0
+      && o.a5[0] === 0 && o.a5[1] === 0 && o.a6[0] === 0 && o.a7[0] === 100;
+    const rev = o.bad[0] === 0 && o.back[0] === 100;
+    c341 = _aimLeft === 0 && resOk && specOk && beh && rev;
+    n341 = "引擎 aimSync/aimReso 残留 " + _aimLeft + " 处（应 0） ｜声明 res.sync/reso 在位 " + JSON.stringify(o.res)
+      + " ｜规则 " + o.spec.length + " 条 " + JSON.stringify(o.spec.map((s) => s[0] + (s[1] ? "/" + s[1] : "") + ":" + s[2]))
+      + " ｜终态 [z02 " + o.a1[0] + "；z02+e01 " + o.a2[0] + "；pre50 " + o.a3[0] + "；pre100 " + o.a4[0]
+      + "；r31 " + JSON.stringify(o.a5) + "；flag满足 " + o.a6[0] + "；z02+z12 " + o.a7[0] + "]"
+      + " ｜反向自证 摘掉 gain → z02 后 " + o.bad[0] + "（应 100），还原 " + o.back[0];
+  } catch (e) { n341 = String(e.message); }
+  add("C341", "迁移批2-5·爱弥斯同步率共鸣率声明化", c341, n341);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

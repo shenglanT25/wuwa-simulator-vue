@@ -3485,7 +3485,11 @@
             //   code   : 技能 code（与 when.skill 同源，便于声明里做等价比较）
             + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'',mainMult=env.mainMult||0,"
             // v378 B6：spend = 轴行「消耗」列（null = 没填）；effName/effStacks = 附加即结算的效应名与层数
-            + "spend=env.spend,effName=env.effName||'',effStacks=env.effStacks||0;"
+            + "spend=env.spend,effName=env.effName||'',effStacks=env.effStacks||0,"
+            // ★ v402 迁移批 2-5：`harmBoost` = 本角色的【谐度破坏增幅】（ECHO_CONFIG.harmBoost，缺省 10）。
+            //   通用变量、不认角色名；第一个用户是陆·赫斯 C6「对拥有【集谐·干涉】的目标视为额外 +2 层」
+            //   （每层 = 谐度破坏增幅 × 0.12% 最终伤害 —— 旧内联直接把 ECHO_CONFIG.harmBoost 硬编码在这一条里）。
+            + "harmBoost=env.harmBoost||0;"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3516,7 +3520,8 @@
           // ★ v378 B6：两个通用变量
           //   spend    = 轴行「消耗」列（没填 = null，表达式里用 `spend != null` 判「玩家手填了」）
           //   effName / effStacks = 本次「附加即结算」的效应名与结算层数（on:"effectAdd" 规则里读）
-          spend: null, effName: "", effStacks: 0 };
+          //   harmBoost = 本角色的【谐度破坏增幅】（v402 迁移批 2-5；缺省 0，由调用方从 ECHO_CONFIG 取，兜底 10）
+          spend: null, effName: "", effStacks: 0, harmBoost: 0 };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3533,6 +3538,12 @@
         };
       }
       function _segsOf(sd) { return (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1; }
+      // ★ v402 迁移批 2-5：【谐度破坏增幅】的单一取值口径（与 Engine.Damage.hit 里的 `_hb` 逐字同源）：
+      //   ECHO_CONFIG[角色].harmBoost 有值就用它，否则 10。通用、不认角色名。
+      function _harmBoostOf(chr) {
+        const c = ECHO_CONFIG[chr] || {};
+        return (c.harmBoost !== undefined && c.harmBoost !== null) ? Number(c.harmBoost) : 10;
+      }
       // 写「生效 buff 表」（= 旧内联的 buffMap.set）。pre / post 共用。
       //   bf.from = 拷贝静态 BUFFS 里的定义（只改 start/end），与旧代码 moFieldBuffs 逐字段相同
       function _writeBuffs(rule, env, hooks, t, st) {
@@ -3835,7 +3846,9 @@
         // ★ 必须校验角色：_hitOpts 是整条模拟共享的对象，协同攻击/变奏额外命中会拿别人的 token 再走一次
         if (!token || !token.st || token.cn !== chrCN(chr)) return out;
         const st = token.st;
-        const env = _env(token.snap, targetState, token.t, { chain: st.chain });
+        // v402 迁移批 2-5：`harmBoost` 走通用 env 变量（缺省 10，与 Engine.Damage.hit 里 `_hb` 同一口径）
+        const _hbz = _harmBoostOf(chr);
+        const env = _env(token.snap, targetState, token.t, { chain: st.chain, harmBoost: _hbz });
         const rules = st.def.rules || [];
         for (let i = 0; i < rules.length; i++) {
           const rule = rules[i];
@@ -4452,12 +4465,13 @@
       //   ★ v397 迁移批 1：旧内联已物理删除，现由 data\机制-修正.js 的 DATA_MODS 求值。
       // 陆·赫斯【终局之释义】每层 +25%（6 链每层再 +40%）、黄金裁量后下一次空11/a21 +110%（6 链再 +136%）
       //   ★ v397 迁移批 1：这两条旧内联已物理删除，现由 机制-修正.js 的 MODS 求值（luState 对象已删）。
-      // 陆·赫斯6链：对有【集谐·干涉】的目标，视为额外+2层集谐干涉
-      if (chrCN(chr) === "陆·赫斯" && (((ECHO_CONFIG[chr] || {}).chain) || 0) >= 6
-        && opts && opts.targetState && opts.targetState["集谐·干涉"]) {
-        const _hb6 = (ECHO_CONFIG[chr] || {}).harmBoost;
-        fin += 2 * ((_hb6 === undefined ? 10 : _hb6)) * 0.0012;
-      }
+      // 陆·赫斯6链：对有【集谐·干涉】的目标，视为额外 +2 层集谐干涉
+      //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
+      //   DATA_STATES.陆·赫斯 一条 before 规则承担（`chainMin:6` + `if:"target['集谐·干涉'] > 0"`
+      //   + `add:{ final:"2 * harmBoost * 0.0012" }`），`harmBoost` 是表达式环境的通用变量。
+      //   逐位等价见 73 号 §1（探针 8 组、含 harmBoost 0/25/40、0/3/6 链、有/无干涉状态）。
+      //   ★ 口径边界：旧判据是「targetState 里有这个键」，新判据是「层数 > 0」——
+      //    全库写【集谐·干涉】的两处（清宵心识锁定 / 集谐·偏移转换）都至少 +1 层，故等价。
       // 4C 光噪加深并入 gndeep（梦魇哀声鸷对光噪目标+100%已含在 skillE？否，光噪加深单独）
       // 4C 首位属性加成已在 echoBonus 内计入（梦魇·哀声鹫 首位衍射+12%）
       // 基础攻击区（声骸固定攻击加入）
@@ -5280,7 +5294,7 @@
          _mech         声明式角色状态（Mech.initTeam：清宵/锁暝/爱弥斯/陆·赫斯/莫宁/千咲/菲比/赞妮…）
          xinRes        心 应世心/照世心/统御
          daniaRes      达妮娅 黯核/共形/虚质
-         aimSync/aimReso 爱弥斯 同步率/共鸣率（引擎常量，不属于已声明化的 aimState）
+         aimSync/aimReso 爱弥斯 同步率/共鸣率（★ v402 起也在 DATA_STATES.爱弥斯 里，这里只是给面板/测试的只读视图）
          targetState   目标身上的效应/偏移/干涉/CD
          buffMap       当前生效 buff（id→buff 对象）
          ★ v397 迁移批 1：以下 9 个角色专属状态对象已**物理删除**（机制全部在 DATA_STATES 里）：
@@ -5532,8 +5546,10 @@
       //   窗口内该角色附加【震谐·偏移】/【聚爆效应】后，自己的这份加深提升到 20%。
       const aimChr = [...axisChrs].find(function (c) { return chrCN(c) === "爱弥斯"; });
       const aimMode = aimChr ? modeOfChr(aimChr) : null;
-      const aimSync = aimChr ? { value: 0 } : null;   // 爱弥斯【同步率】上限100
-      const aimReso = aimChr ? { value: 0 } : null;   // 爱弥斯【共鸣率】上限100
+      // ★ v402 迁移批 2-5：aimSync / aimReso 两个引擎对象已删除 ——【同步率】/【共鸣率】搬进
+      //   `DATA_STATES.爱弥斯` 的 res.sync / res.reso（规则见数据侧：manual 手填 / z02·z12 +100 /
+      //   e01·e11 满 100 消耗 100 / r31 清零；都不带模态门，与旧对象「只要她在队就存在」一致）。
+      //   下面的 aimDeep 是延1【不可见的守候】的表，与同步率无关，仍留在引擎。
       const aimDeep = new Map();   // chr -> { until, up }
       // 爱弥斯·震谐轨迹：响应【震谐·干涉】→ +10 层（上限 30 / 30s）；
       //   光翼共奏（e01/e11）额外 5 段，星屑共振（r21）后 10 段；每层使追加伤害倍率 +4%
@@ -5542,7 +5558,8 @@
       const _aimView = function () {
         const _st = _mech.get("爱弥斯");
         if (!_st) return null;
-        return { trail: _st.res.trail, peak: _st.res.peak, extra: _st.res.extra, starUntil: _st.res.starUntil };
+        return { trail: _st.res.trail, peak: _st.res.peak, extra: _st.res.extra, starUntil: _st.res.starUntil,
+          sync: _st.res.sync, reso: _st.res.reso };   // ★ v402：同步率/共鸣率也由声明保管
       };
       // 达妮娅·未竟的谎言：聚爆模态 → 聚爆效应加深60%/30s；集谐模态 → 下一位登场 15%/16s（附加集谐偏移后 40%）
       const dyKey = [...axisChrs].find(function (c) { return chrCN(c) === "达妮娅"; });
@@ -5749,9 +5766,8 @@
           if (daniaRes && ["a11", "a12", "a13", "a14"].indexOf(_skPre) >= 0 && _hitOpts) {
             _hitOpts.daniaVpor = _pre > 0 ? _pre : (_flag ? 1 : 0);
           }
-          if (aimSync && ["e01", "e11"].indexOf(_skPre) >= 0) aimSync.value = _pre > 0 ? _pre : 100;
-          if (aimSync && _skPre === "r31") aimSync.value = _pre > 0 ? _pre : 100;
-          if (aimReso && _skPre === "r31") aimReso.value = _pre > 0 ? _pre : 100;
+          // ★ v402 迁移批 2-5：爱弥斯【同步率】/【共鸣率】的「前置」手填已搬进声明
+          //   （DATA_STATES.爱弥斯 的两条 on:"manual" 规则），这里不再有内联。
           // 声明式「前置/满足」（B0 · v362）：有 DATA_STATES 声明的角色由 Mech 的 on:"manual" 规则顶资源
           //   ★ v397 迁移批 1：清宵心剑意 / 锁暝妄执 / 陆·赫斯日髓 / 莫宁静质量能·相对动能 这几条旧内联
           //   的「前置」入口已随状态对象一起删除（声明侧对应规则在位）。
@@ -5925,13 +5941,12 @@
         }
         const sd = skillDef(ev.chr, ev.skill);
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
-        // 爱弥斯：二段蓄力 +100 同步率；光翼共奏/终结消耗
-        if (aimSync && chrCN(ev.chr) === "爱弥斯") {
-          const _skA = String(ev.skill);
-          if (_skA === "z02" || _skA === "z12") aimSync.value = Math.min(100, aimSync.value + 100);
-          if ((_skA === "e01" || _skA === "e11") && aimSync.value >= 100) aimSync.value -= 100;
-          if (_skA === "r31") { aimSync.value = 0; if (aimReso) aimReso.value = 0; }
-        }
+        // 爱弥斯【同步率】/【共鸣率】推进（二段蓄力 +100 / 光翼共奏与终结消耗 / r31 清零）
+        //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
+        //   DATA_STATES.爱弥斯 的五条规则承担（manual 手填 / z02·z12 +100 / e01·e11 满 100 消耗 100 / r31 清零）。
+        //   逐位等价见 73 号 §2（探针 12 组轴，含 pre 手填 0/50/100、flag 满足、两种模态、多链）。
+        //   口径边界：声明侧 `set` 会按 `res.sync.max` 夹上限（本声明写 1e6，上限由 z02/z12 自己的
+        //   `min(100, …)` 夹，与旧代码逐字同源）→ 手填 >100 也不会被静默改小。
         // 陆·赫斯：斩杀日冕 +1 层终局之释义；r1 消耗
         //   ★ v397 迁移批 1：luState 旧内联已物理删除 —— 层数/日髓/黄金裁量全由
         //   DATA_STATES.陆·赫斯 的规则 + 机制-修正.js 的 MODS 驱动（_luView 只读声明态）。
@@ -7070,8 +7085,10 @@
           return _st ? _st.res : null;
         })(),
         dania: daniaRes,
-        aimSync: aimSync ? aimSync.value : null,
-        aimReso: aimReso ? aimReso.value : null,
+        // ★ v402 迁移批 2-5：同步率/共鸣率改读声明态（旧 `aimSync.value` / `aimReso.value`）；
+        //   「她在队但声明 token 不在」这种不可能状态回落 0（与旧对象初值一致）。
+        aimSync: aimChr ? ((_aimView() ? _aimView().sync : 0)) : null,
+        aimReso: aimChr ? ((_aimView() ? _aimView().reso : 0)) : null,
         lu: _luView(),
         targetState: targetState
       };

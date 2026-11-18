@@ -312,9 +312,30 @@ for (const chr of Object.keys(STATES)) {
       if (!e.why) warn("S2", `DATA_STATES.${chr}.rules[${i}] emit 缺 why（写不出原文依据）`);
     }
     // ★ v400：声明里的 `buff` 一律写进生效 buff 表 → zone 必须落在「buff ∪ 旁路」里（= 静态 BUFFS 同一套词表）
-    for (const bf of (rule.buff || [])) {
+    for (const [bi, bf] of (rule.buff || []).entries()) {
       if (bf.off) continue;                       // off:true 只是撤销，不需要 zone
-      if (bf.from) continue;                      // from 拷贝静态条目，zone 由原条目决定
+      if (bf.from) {
+        // ★ v402 迁移批 2-5（72 号 §2.1 的盲区）：`buff[].from` 必须指向**静态 BUFFS 里真的存在**的条目。
+        //   引擎 `_writeBuffs` 的写法是 `const src = ALL.filter(...)[0]; if (!src) continue;` ——
+        //   即「指向已删条目」是**静默跳过**：声明看着有、效果等于不写、没有任何报错。
+        //   实际案例：`DATA_STATES.莫宁` 的两条「进广域」规则里 `from:"mo_r1_crit/cdm/fix"`，
+        //   而那三条静态条目 v366 已按原文删除 → 一直是空写（72 号 §2.1 登记、v402 修）。
+        //   处置办法与单数 `when.skill` 同一套：要么改对/删掉，要么 `fromDeadRef` + `fromDeadWhy` 显式登记
+        //   （双向断言：登记了却真的存在 → 也是硬错误，防登记过期）。
+        const _fid = String(bf.from);
+        const _found = BUFFS.some(x => x.id === bf.from);
+        const _freg = bf.fromDeadRef;
+        const tag = `DATA_STATES.${chr}.rules[${i}].buff[${bi}].from="${_fid}"`;
+        if (_freg != null) {
+          if (String(_freg) !== _fid) hard("S2", `${tag} fromDeadRef="${_freg}" 与 from 不一致`);
+          if (_found) hard("S2", `${tag} 登记了 fromDeadRef，但该条目**存在**了（登记已过期，请删掉）`);
+          if (!bf.fromDeadWhy) warn("S2", `${tag} fromDeadRef 缺 fromDeadWhy（写清为什么明知不生效还留着）`);
+        } else if (!_found) {
+          hard("S2", `${tag} 指向不存在的静态 BUFFS 条目（引擎会静默跳过 = 声明写了等于没写；`
+            + `改对或删掉，确认要留的请补 fromDeadRef/fromDeadWhy 登记）`);
+        }
+        continue;                      // from 拷贝静态条目，zone 由原条目决定
+      }
       if (!bf.zone) hard("S2", `DATA_STATES.${chr}.rules[${i}] buff 缺 zone`);
       else if (!ZONES_ALL.includes(bf.zone)) hard("S2", `DATA_STATES.${chr}.rules[${i}] buff.zone="${bf.zone}" 不在乘区词表（会静默不生效）`);
     }
