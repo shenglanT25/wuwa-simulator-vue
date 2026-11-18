@@ -418,6 +418,63 @@ for (const m of MODS) {
   }
 }
 
+// ---------------------------------------------------------------- 技能级 `repeat`（v413 迁移批 3e）
+//   `data\角色-技能.js` 的 `sd.repeat = [{skill, interval, window, start, count, byChain, note}]`：
+//   引擎 `expandAuto` 从施放时刻起、在 window 秒内每 interval 秒重复施放 `skill`。
+//   ★ 为什么必须硬校验：「时序型」机制错在次数/时刻时**数字看着都对**（少打两下、或窗口外多打一下），
+//     而且参数拼错在运行时是「静默不施放」（`repeat.skil` / `byChian` 这种）—— 全在这里变硬错误。
+//     S5 管形状（未知键 / 非正数 / 次数越界），S2 管引用（技能 code 必须在该角色技能库里）。
+const REPEAT_KEYS = ["skill", "interval", "window", "start", "count", "byChain", "note"];
+for (const chr of Object.keys(SKILLS_DB)) {
+  for (const it of (SKILLS_DB[chr] || [])) {
+    if (!it || !it.repeat) continue;
+    const tag = `技能 ${chr}.${it.code || "?"}.repeat`;
+    if (!Array.isArray(it.repeat)) { hard("S5", `${tag} 必须是数组`); continue; }
+    for (const [ri, rp] of it.repeat.entries()) {
+      const t2 = `${tag}[${ri}]`;
+      if (!rp || typeof rp !== "object" || Array.isArray(rp)) { hard("S5", `${t2} 必须是对象`); continue; }
+      for (const k of Object.keys(rp)) {
+        if (!REPEAT_KEYS.includes(k)) hard("S5", `${t2} 有未知参数 "${k}"（可用：${REPEAT_KEYS.join(" / ")}；拼错 = 静默不施放）`);
+      }
+      if (!rp.skill) hard("S5", `${t2} 缺 skill（要重复施放哪个技能）`);
+      else if (!codesOf(chr).includes(String(rp.skill))) {
+        hard("S2", `${t2} skill="${rp.skill}" 不在 ${chr} 的技能库里（永不施放）`);
+      }
+      const iv = Number(rp.interval);
+      if (!(iv > 0)) hard("S5", `${t2} interval 必须是正数（秒）`);
+      const win = (rp.window == null) ? 30 : Number(rp.window);
+      if (!(win > 0)) hard("S5", `${t2} window 必须是正数（秒）`);
+      const off = (rp.start == null) ? 0 : Number(rp.start);
+      if (!(off >= 0) || !(off < win)) hard("S5", `${t2} start=${rp.start} 越界（要 0 ≤ start < window）`);
+      // byChain：按共鸣链换间隔（取 ≤ 当前链数的最大门槛）
+      const ivs = [iv];
+      for (const [bi, rb] of ((rp.byChain || [])).entries()) {
+        const t3 = `${t2}.byChain[${bi}]`;
+        if (!rb || typeof rb !== "object" || Array.isArray(rb)) { hard("S5", `${t3} 必须是对象 {chain, interval}`); continue; }
+        for (const k of Object.keys(rb)) {
+          if (!["chain", "interval", "note"].includes(k)) hard("S5", `${t3} 有未知参数 "${k}"（可用：chain / interval / note）`);
+        }
+        if (!(Number(rb.chain) >= 0 && Number(rb.chain) <= 6)) hard("S2", `${t3} chain=${rb.chain} 越界（0..6）`);
+        if (!(Number(rb.interval) > 0)) hard("S5", `${t3} interval 必须是正数（秒）`);
+        else ivs.push(Number(rb.interval));
+      }
+      // 次数：正整数 或 "auto"（= 窗口内排得下几次就几次）；显式次数超过窗口容量的部分会被截断 = 白写
+      const fitOf = (x) => (x > 0 && win > off) ? Math.floor((win - off) / x + 1e-9) : 0;
+      const fitMax = Math.max.apply(null, ivs.map(fitOf));
+      if (rp.count != null && String(rp.count) !== "auto") {
+        const n = Number(rp.count);
+        if (!(Number.isInteger(n) && n >= 1)) hard("S5", `${t2} count=${rp.count} 必须是正整数或 "auto"`);
+        else if (n > fitMax) {
+          hard("S5", `${t2} count=${n} 超过「窗口内排得下的次数」（window ${win}s / interval ${iv}s → 最多 ${fitMax} 次；`
+            + `多写的会被窗口截断 = 白写；想让窗口决定次数就写 count:"auto"）`);
+        }
+      } else if (fitMax < 1) {
+        hard("S5", `${t2} 窗口内一次都排不下（window ${win}s / interval ${iv}s / start ${off}s）`);
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- S3 互斥/矛盾
 for (const b of BUFFS) {
   if (!b.id) continue;
@@ -576,14 +633,41 @@ for (const chr of Object.keys(STATES)) {
     // ★ v412 迁移批 3d（26 号 §4.21 D78）：**主动引爆 `rule.burst`** 与 **跨系统写 `rule.write`** 的形状契约。
     //   参数拼错（`layer` / `removeStacks` / `harmGuage`）在运行时是「静默不生效」或「静默丢弃」——
     //   这一档就是把它变成硬错误。三条：
-    //     ① 两个原语都只能挂在 `phase:"afterEffects"`（引擎只有这一档会执行它们）；
+    //     ① `burst` 只能挂在 `phase:"afterEffects"`（引擎只有这一档会执行它；`write` 见 ③）；
     //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
     //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式；
-    //     ③ `write` 的键必须在白名单里（目前只有 harmGauge），值只能是 "max" 或数字表达式。
+    //     ① `burst` 只能挂在 `phase:"afterEffects"`（引擎只有这一档执行它）；
+    //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
+    //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式；
+    //     ③ `write` 的键必须在白名单里（`harmGauge` 偏谐值槽 / `concerto` 协奏能量），
+    //        `harmGauge` 的值只能是 "max" 或数字表达式、且**只能写在 `phase:"afterEffects"`**
+    //        （别的档没有偏谐值槽通路 → 运行时进 `__WRITE_MISS`）；`concerto` 只能是数字表达式，
+    //        可写在 pre / preAny / afterEffects（v413 迁移批 3e：协奏能量是跨角色累计量、与命中结算无关）。
+    const WRITE_ALLOWED = { harmGauge: ["afterEffects"], concerto: ["pre", "preAny", "afterEffects"] };
     if (rule.burst || rule.write) {
       const _isExprLike = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
-      if (rule.phase !== "afterEffects") {
-        hard("S5", `${tag} burst / write 只能写在 phase:"afterEffects"（引擎只有这一档执行它们，别的档写了等于没写）`);
+      // `burst` 只在 afterEffects 有意义（引爆是效应结算的产物）；`write` 按目标分档（见上表）
+      if (rule.burst && rule.phase !== "afterEffects") {
+        hard("S5", `${tag} burst 只能写在 phase:"afterEffects"（引爆是效应结算的产物，别的档拿不到 → 永不执行）`);
+      }
+      if (rule.write) {
+        for (const k of Object.keys(rule.write)) {
+          if (!WRITE_ALLOWED[k]) {
+            hard("S5", `${tag} write 有未知目标 "${k}"（跨系统写只有 harmGauge = 偏谐值槽 / concerto = 协奏能量；新增通路要先在引擎里实现）`);
+            continue;
+          }
+          if (!WRITE_ALLOWED[k].includes(rule.phase)) {
+            hard("S5", `${tag} write.${k} 只能写在 phase:"${WRITE_ALLOWED[k].join(`" / "`)}"（别的档没有这条通路 → 运行时进 __WRITE_MISS）`);
+          }
+          if (k === "harmGauge") {
+            const hv = rule.write[k];
+            if (hv != null && String(hv) !== "max" && !_isExprLike(hv)) hard("S5", `${tag} write.harmGauge 只能写 "max" 或数字/表达式`);
+          } else if (String(rule.write[k]) === "max") {
+            hard("S5", `${tag} write.${k} 不能写 "max"（只有 harmGauge 有「写满」语义）`);
+          } else if (!_isExprLike(rule.write[k])) {
+            hard("S5", `${tag} write.${k} 必须是数字/表达式`);
+          }
+        }
       }
       if (rule.burst) {
         for (const k of Object.keys(rule.burst)) {
@@ -606,15 +690,6 @@ for (const chr of Object.keys(STATES)) {
         if (rule.burst.multAdd != null && !_isExprLike(rule.burst.multAdd)) {
           hard("S5", `${tag} burst.multAdd 必须是数字/表达式`);
         }
-      }
-      if (rule.write) {
-        for (const k of Object.keys(rule.write)) {
-          if (!["harmGauge"].includes(k)) {
-            hard("S5", `${tag} write 有未知目标 "${k}"（跨系统写只有 harmGauge = 偏谐值槽；新增通路要先在引擎里实现）`);
-          }
-        }
-        const hv = rule.write.harmGauge;
-        if (hv != null && String(hv) !== "max" && !_isExprLike(hv)) hard("S5", `${tag} write.harmGauge 只能写 "max" 或数字/表达式`);
       }
     }
   }

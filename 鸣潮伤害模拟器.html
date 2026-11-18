@@ -4059,6 +4059,9 @@
           }
           _writeBuffs(rule, env, hooks, t, st);
           _steps(st, rule, env, t, targetState, hooks);
+          // ★ v413 迁移批 3e：`write`（跨系统写）在 pre 档也执行 —— 本档能写的是 `concerto`
+          //   （`harmGauge` 只回流给 afterEffects 的调用方，写在这里会进 `__WRITE_MISS`）
+          _writeDo(rule, env, hooks, null);
         }
         return token;
       }
@@ -4100,6 +4103,8 @@
             }
             _writeBuffs(rule, env, hooks, t, st);
             _steps(st, rule, env, t, targetState, hooks);
+            // ★ v413 迁移批 3e：与 pre() 同口径（`concerto` 可写；`harmGauge` 进 __WRITE_MISS）
+            _writeDo(rule, env, hooks, null);
           }
         }
       }
@@ -4407,6 +4412,7 @@
       //    burst         { effect, layers:"cap"|表达式, remove:bool, multAdd:表达式, notify:bool }
       //                  主动引爆：按 effect 的**当前层数**（封顶 cap）结算一次效应伤害
       //    write         { harmGauge:"max"|表达式 } 跨系统写（偏谐值槽；未知键记进 `window.__WRITE_MISS`）
+      //                  ★ v413 迁移批 3e：新增 `{ concerto:N|表达式 }`（给施放者加协奏能量，**pre 档也能写**）
       //    buff / gain / take / set / clear / target / if / gate / icd / anyChr —— 与别的档同一套原语
       //  顺序（与本解释器其它档一致）：burst（没层数就整条不做）→ _steps → _writeBuffs → write
       // ============================================================
@@ -4447,6 +4453,39 @@
             burst: true, burstBy: st.cn, forced: true,
           },
         };
+      }
+      // 跨系统写（`rule.write`）—— v413 迁移批 3e：从「只能写在 afterEffects 里」扩成**三个档都能写**，
+      //   并把「写哪个系统」做成一张小表（不认角色名）。
+      //     harmGauge  偏谐值槽：值 = "max" | 数字/表达式。**只有 afterEffects 档能写**（它把值回流给调用方
+      //                写 `hg.v`，别的档拿不到偏谐槽对象 → 记进 `__WRITE_MISS`，不让它静默失效）
+      //     concerto   协奏能量：给**本次事件的施放者**加 N 点（`hooks.addEnergy(ev.chr, N)`）。
+      //                pre / preAny / afterEffects 都可用 —— 协奏能量是跨角色系统的累计量、与命中结算无关。
+      //                第一个用户 = 达妮娅 C3「施放共鸣解放·帷幕终景·幻灭之形时，额外回复30点协奏能量」
+      //   未知键 → `window.__WRITE_MISS`（运行时护栏；schema-check S5 同款白名单，写错 = 硬错误）
+      function _writeDo(rule, env, hooks, sink) {
+        if (!rule.write) return;
+        const _miss = function (what) {
+          window.__WRITE_MISS = window.__WRITE_MISS || [];
+          if (window.__WRITE_MISS.indexOf(what) < 0) window.__WRITE_MISS.push(what);
+        };
+        for (const wk in rule.write) {
+          if (wk === "harmGauge") {
+            const raw = rule.write[wk];
+            const v = (raw === "max") ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100)
+              : Number(_num(raw, env));
+            if (!isFinite(v)) continue;
+            if (sink && sink.harm) sink.harm.push(v);
+            else _miss("write:harmGauge（本档没有偏谐值槽通路，只能写在 phase:\"afterEffects\"）");
+          } else if (wk === "concerto") {
+            const v = Number(_num(rule.write[wk], env)) || 0;
+            if (!v) continue;
+            const ec = (hooks && hooks.evChr) || null;
+            if (ec && typeof hooks.addEnergy === "function") hooks.addEnergy(ec, v);
+            else _miss("write:concerto（本档没拿到 energyState 通路：引擎要把 addEnergy + evChr 传进 hooks）");
+          } else {
+            _miss("write:" + wk);
+          }
+        }
       }
       // 「效应结算之后、命中计算之前」的规则档
       //   effDetails = `TL.applyEffects` 返回的 details（引爆事件从这里的 burst:true 行读）
@@ -4495,19 +4534,7 @@
             // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写
             _steps(st, rule, env, t, targetState, hooks);
             _writeBuffs(rule, env, hooks, t, st);
-            if (rule.write) {
-              for (const wk in rule.write) {
-                if (wk === "harmGauge") {
-                  const raw = rule.write[wk];
-                  const v = (raw === "max") ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100)
-                    : Number(_num(raw, env));
-                  if (isFinite(v)) harm.push(v);
-                } else {
-                  window.__WRITE_MISS = window.__WRITE_MISS || [];
-                  if (window.__WRITE_MISS.indexOf("write:" + wk) < 0) window.__WRITE_MISS.push("write:" + wk);
-                }
-              }
-            }
+            _writeDo(rule, env, hooks, { harm: harm });
           }
         }
         // `buff[].thisHit`：本档写的 buff 要作用于**本击**（nowActive 在本档之前就快照好了）
@@ -5191,14 +5218,45 @@
             });
           }
         }
-        // 达妮娅【蚀域】：r31 后 30s，每 4s 一次 r11（共 7 次）；4 链缩短至 3s
-        if (chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r31") {
-          const _dIv = ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 4) ? 3 : 4;
-          for (let k = 1; k <= 7; k++) {
-            out.push({
-              t: +(ev.t + _dIv * k).toFixed(3), chr: ev.chr, skill: "r11", auto: true, srcSkill: "r31",
-              note: (ev.note || "") + " · 蚀域第" + k + "次"
-            });
+        // 技能级「窗口内按固定间隔重复」（★ v413 迁移批 3e：`repeat` 原语，数据驱动、引擎不认角色名）
+        //   `data\角色-技能.js` 的 `sd.repeat = [{skill, interval, window, start, count, byChain, note}]`：
+        //   从施放时刻 t 起、在窗口 window 秒内按 interval 秒的固定间隔**重复施放同一技能**；每一跳都是
+        //   独立命中事件（进 fullAxis，与手写轴行同等对待：走 buff / 效应附加 / 次数与资源列各自口径）。
+        //     · start    起始偏移（秒，缺省 0）：第 k 跳（k 从 1 起）落在 `t + start + interval × k`
+        //     · count    次数。缺省 / "auto" = **窗口内排得下几次就几次**（floor((window-start)/interval)）；
+        //                写数字 = 上限（仍按窗口截断）。★ 次数是「时序型机制」最容易错的地方，
+        //                迁移时要么钉死数字、要么让窗口算 —— 测试必须断言次数与每一跳的时刻。
+        //     · byChain  [{chain, interval}] 按共鸣链换间隔（取 ≤ 当前链数的最大门槛，与 harmResp.chainMult 同口径）
+        //   第一个用户 = 达妮娅 r31【帷幕终景·幻灭之形】生成的【蚀域】（4655）：
+        //     原文（`_scripts\_appfeng-cache\1211.json` 共鸣回路【天衣无缝】，逐字）
+        //       「施放共鸣解放帷幕终景·幻灭之形后，生成蚀域，**持续30秒**。自身生成的蚀域同时最多存在一个。
+        //        蚀域**每4秒发动1次攻击**，牵引周围的目标，对目标造成热熔伤害。该技能伤害为共鸣解放伤害。」
+        //       mingzuo C4【从远方，回到远方】：「蚀域攻击间隔缩短至3秒。」
+        //     → `repeat:[{skill:"r11", interval:4, byChain:[{chain:4, interval:3}], window:30,
+        //                start:0, count:7, note:"蚀域"}]`
+        //   ★ `count:7` 是**等价迁移**（旧内联 `for k = 1..7` 对 4 链也硬编码 7 次）；原文口径（4 链起
+        //     窗口内排满 = 10 次）已量化并登记为待拍板（见 `机制交流\85-迁移批3e达妮娅收尾.md` §5-Q1）。
+        if (_fuSd && Array.isArray(_fuSd.repeat)) {
+          const _rpChain = ((ECHO_CONFIG[ev.chr] || {}).chain || 0);
+          for (const _rp of _fuSd.repeat) {
+            if (!_rp || !_rp.skill) continue;
+            let _rpIv = Number(_rp.interval) || 0;
+            for (const _rb of (_rp.byChain || [])) {
+              if (!_rb) continue;
+              if (_rpChain >= (Number(_rb.chain) || 0) && Number(_rb.interval) > 0) _rpIv = Number(_rb.interval);
+            }
+            if (!(_rpIv > 0)) continue;
+            const _rpWin = (_rp.window == null) ? 30 : Number(_rp.window);
+            const _rpOff = Number(_rp.start || 0);
+            const _rpFit = Math.max(0, Math.floor((_rpWin - _rpOff) / _rpIv + 1e-9));
+            const _rpN = (_rp.count == null || String(_rp.count) === "auto") ? _rpFit
+              : Math.min(_rpFit, Math.max(0, Math.round(Number(_rp.count) || 0)));
+            for (let k = 1; k <= _rpN; k++) {
+              out.push({
+                t: +(ev.t + _rpOff + _rpIv * k).toFixed(3), chr: ev.chr, skill: String(_rp.skill), auto: true,
+                srcSkill: String(ev.skill), note: (ev.note || "") + " · " + (_rp.note || "重复") + "第" + k + "次"
+              });
+            }
           }
         }
         const sd = skillDef(ev.chr, ev.skill);
@@ -6127,13 +6185,9 @@
       };
       const _xinTxyV = function () { const r = _xinMech(); return r ? (Number(r.txy) || 0) : 0; };
       // 达妮娅：黯核 / 熵变 / 共形 / 虚质粒子 已全部搬进 `DATA_STATES.达妮娅`（v407 迁移批 2b-1）。
-      //   这里只剩**仍留在引擎的一段机制**（蚀域 expandAuto 的「每 4 秒一次 r11」，要 `repeat` 原语，归批 3e）
-      //   与 C3 的「r31 +30 协奏能量」（跨系统写协奏能量，声明侧还没有该通路）。
-      //   ★ v412 迁移批 3d：C2（引爆 → 简并虚质 / 集谐偏移 → 谐度+20 + 偏谐值写满）与 C6（按层数上限
-      //   主动引爆）两段已搬进 `DATA_STATES.达妮娅` 的 `phase:"afterEffects"` 规则，那个 4 字段的旧状态对象
-      //   拥有 4 个字段的状态对象**已物理删除**，只剩下面这个「在不在队」的布尔。
-      //   `dyKey` 就是「达妮娅在不在队」的唯一判据（下面延1 模态与 C6 集谐干涉仍用它）。
-      const daniaInTeam = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; });
+      //   ★ v413 迁移批 3e：引擎里**已无达妮娅专属机制**（蚀域 → `repeat`、C3 协奏能量 → `write.concerto`），
+      //   连 `daniaInTeam` 那个布尔也删了 —— `_mech.get("达妮娅")` 本身就是「在队且已声明」的判据，
+      //   达妮娅只剩 `dyKey` 一处**角色查找**（C6 集谐的「额外附加 1 层干涉」，跨系统桥，归批 4）。
       // 技能自带护盾：命中/施放后自动产生 shield 状态（供景燃4链等 requires 使用）
       //   v379 B6 补丁批：布兰特 a11 火焰归亡曲的**护盾持续时间**按原文 skillInfo 改成 30 秒（原来是 15）。
       //   原文（1206.json 共鸣回路 海中戏剧）：「施放火焰归亡曲时…**附近队伍中所有角色获得护盾**…切换至其他角色不会继承该护盾」
@@ -6533,14 +6587,8 @@
         //   现由 `data\机制-状态.js` 的 `DATA_STATES.达妮娅` ①~⑭ 条规则求值（黯核 tick / 熵变窗口 /
         //   共形 / 布景 4 点每秒 / 变奏 +25 / C3 满核旗标 / 手填入口 / 熵变攻击 buff / C6 每击 buff）。
         //   逐位等价：指纹 8 趟 224 行 on/off 0 差异 + 删前存档 0 差异（78 号 §3）。
-        //   仅在引擎的：蚀域 expandAuto（要 `repeat`）+ 下面的 r31 协奏能量（跨系统写）—— 见 daniaInTeam。
-        // 达妮娅 C3：施放帷幕终景·幻灭之形（r31）额外回复 30 点协奏能量（跨系统写「协奏能量」，声明侧没有通路）
-        //   ★ v412 迁移批 3d：仍留引擎（本批只做「效应结算侧」的两种跨系统写：引爆 + 偏谐值槽；
-        //   协奏能量的写入通路登记为批 3e 的候选）。
-        if (daniaInTeam && chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r31"
-          && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 3)) {
-          energyState.set(ev.chr, (energyState.get(ev.chr) || 0) + 30);
-        }
+        //   仅在引擎的：无（★ v413 迁移批 3e 起 蚀域 走 expandAuto 的 `repeat` 原语、
+        //   C3 的 +30 协奏能量走声明侧 `write:{concerto:30}` —— 见 85 号 §2）。
         // 声明式机制（B0 · v362）：命中前快照资源 + 施加 pre 规则（顺序同旧内联：先快照，再改状态）
         //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
         let _mechBlocked = false;   // v365 B3：声明判定「本条不可施放」时为 true（替代旧 mo 的 _moOK）
@@ -6550,6 +6598,11 @@
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
             next: nextChrMap.get(ev) || null,
+            // ★ v413 迁移批 3e（26 号 §4.23 D83）：跨系统写 `write:{concerto:N}` 的两件通路 ——
+            //   evChr = 本次事件的**施放者键**（协奏能量记在谁头上）；addEnergy = 写 `energyState`。
+            //   旧内联是 `energyState.set(ev.chr, (energyState.get(ev.chr)||0) + 30)`（C3 · 达妮娅 r31）。
+            evChr: ev.chr,
+            addEnergy: function (c, v) { energyState.set(c, (energyState.get(c) || 0) + v); },
           });
           // ★ v378 B6：把「本次命中生效表」交给声明 token —— `phase:"beforeHit"` 的 `buff` 声明会往里 push。
           //   ⚠ 口径：这次 push 只进**诊断账本**（buffIds/buffs），不进乘区 —— Engine.Damage.hit 的 buff 循环
@@ -7546,9 +7599,11 @@
         })(),
         // 达妮娅资源终态（c58 迁移批 2b-1：黯核 / 虚质粒子 / 共形 / 熵变窗口 已由 DATA_STATES 保管；
         //   ★ v412 迁移批 3d：简并虚质三层与「C6 引爆已用」旗标也搬进声明态 → 这里全部只读 `_mech`）
+        //   ★ v413 迁移批 3e：`daniaInTeam` 那个布尔已删 —— `_mech.get("达妮娅")` 只在她**在队且已声明**时存在
+        //     （`Mech.initTeam` 只给轴里出现、且有 DATA_STATES 的角色建 token），它本身就是「在不在队」的判据。
         dania: (function () {
           const _dst = _mech.get("达妮娅");
-          if (!_dst || !daniaInTeam) return null;
+          if (!_dst) return null;
           return {
             cores: _dst.res.cores, entropyUntil: _dst.res.entropyUntil, lastCore: _dst.res.lastCore,
             conformal: _dst.res.conformal, vpor: _dst.res.vpor,
@@ -8292,6 +8347,10 @@
           //   与 attach 的区别：attach 在记账阶段追加一条 hits（不进轴），followUp 在 `expandAuto`
           //   阶段插一条**轴事件**（会触发 buff、会走效应附加）—— 旧内联就是插轴事件，逐位等价靠这一条。
           followUp: it.followUp || null,
+          // ★ v413 迁移批 3e（26 号 §4.23 D84）：窗口内按固定间隔重复施放同一技能的声明
+          //   （只有达妮娅 r31 有：【蚀域】每 4 秒 / 4 链 3 秒一次 r11）。
+          //   ★ 白名单式拷贝必须在这里加一行，否则数据写了引擎**读不到**（本批实测踩过：蚀域一行都不出）。
+          repeat: it.repeat || null,
           tag: it.tag || "",
           dps: it.dps || null,
           resPerPoint: it.resPerPoint || 0,   // 资源机制：每层为该技能增加的倍率%（今汐韶光）

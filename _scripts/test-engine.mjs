@@ -12005,7 +12005,8 @@ export async function runAll() {
     // ★ v411 迁移批 3c：C6「每击」缓冲（⑮）进表 → 24 → **25 条**
     // ★ v412 迁移批 3d：C2 / C6 引爆的 7 条规则 + 4 个资源（jian / jianUntil / jianHarmUntil / pbBurst）
     //   → 25 → **32 条**、14 → **18 个资源**
-    c352 = o.rules === 32 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v413 迁移批 3e：C3 的「r31 +30 协奏能量」（`write:{concerto:30}`）进表 → 32 → **33 条**
+    c352 = o.rules === 33 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
       && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
@@ -12093,11 +12094,14 @@ export async function runAll() {
   //   ★ v411 迁移批 3c：**C6「每击」buff 已搬净**（⑮ 规则 + `buff[].thisHit`）→ 只剩 3 段
   //   ★ v412 迁移批 3d：**C2 与 C6 引爆已搬净**（`phase:"afterEffects"` + `when.burst` + `burst` + `write`）
   //     → 只剩 2 段，且 `daniaExtra` 这个 4 字段的状态对象**整块删除**（只剩 `daniaInTeam` 布尔）
+  //   ★ v413 迁移批 3e：**最后 2 段搬净** —— 蚀域走 `expandAuto` 的 `repeat` 原语（数据侧 `r31.repeat`）、
+  //     C3 的 +30 协奏能量走声明侧 `write:{concerto:30}` → 引擎里**达妮娅专属机制 0 处**（只剩注释）
   //   断言：① `daniaRes` 0 命中、`_hitOpts.dania*` 0 命中、`const _daniaVpor` 0 命中
-  //         ② `daniaExtra` **0 命中**（v412 起整块删掉），`daniaInTeam` 在（C3 协奏能量那一段用它）
-  //         ③ 27 号口径：引擎里 `=== "达妮娅"` 的机制分支数 = **2**（蚀域 expandAuto / C3 协奏能量）
+  //         ② `daniaExtra` **0 命中**（v412 起整块删掉），`daniaInTeam` 在（只服务输出视图）
+  //         ③ 27 号口径：引擎里 `chrCN(ev.chr)==="达妮娅"` 的机制分支数 = **0**（v413 起清零）
   //         ④ 引擎里不再有「本击现算」的 nowActive 推送（`da_c6_atk_dyn` / `da_c6_elem_dyn` 只该出现在 data 侧）
   //         ⑤ 引擎里不再有引爆的旧写法（`pbBurstUsed` / `jianHarmUntil` 只在 data 侧）
+  //         ⑥ 引擎里不再有 `repeat` 的角色名判断（`expandAuto` 只读 `sd.repeat`）
   let c354 = false, n354 = "";
   try {
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -12105,7 +12109,10 @@ export async function runAll() {
     const noRes = cnt(/daniaRes\./g) === 0 && cnt(/dania:\s*daniaRes/g) === 0;
     const noOpts = cnt(/_hitOpts\.dania\w*\s*=/g) === 0 && cnt(/const _daniaVpor/g) === 0
       && cnt(/multBoost \+= 1\.5 \* Math\.min\(3, _dc\)/g) === 0;
-    const hasExtra = /const daniaInTeam =/.test(html) && cnt(/\bdaniaExtra\b/g) === 0;
+    // hasExtra 改名语义：v413 起 `daniaExtra` 与 `daniaInTeam` 两个标识符都**不再出现为代码**
+    //   （只剩注释里的历史说明）—— 引擎里 0 个达妮娅专属状态/判据
+    const hasExtra = /const daniaInTeam =/.test(html) === false && /!daniaInTeam/.test(html) === false
+      && cnt(/\bdaniaExtra\b/g) === 0 && /_mech\.get\("达妮娅"\)/.test(html);
     const noDyn = cnt(/nowActive\.push\(\{\s*id:\s*"da_c6_(atk|elem)_dyn"/g) === 0;   // ★ v411：整段 nowActive.push 已删
     // ⑤ 引爆旧写法：`pbBurstUsed` 0 命中；`jianHarmUntil` 只允许「输出视图里读声明态」那一种出现（赋值=0）
     const noBurstOld = cnt(/pbBurstUsed/g) === 0 && cnt(/jianHarmUntil\s*=[^=]/g) === 0
@@ -12116,16 +12123,23 @@ export async function runAll() {
     //   → 机制分支 **5 → 4 处**；`dyKey` 那两处角色查找族不变（C6 集谐 +1 层 / 延1 模态判据都还用它）
     // ★ v411 迁移批 3c：C6「每击」那段也物理删除 → 机制分支 **4 → 3 处**
     // ★ v412 迁移批 3d：C2（1 处）+ C6 引爆（1 处）两段物理删除 → 机制分支 **3 → 2 处**
-    c354 = noRes && noOpts && hasExtra && noDyn && noBurstOld && branches === 2 && findKey === 2;
+    // ★ v413 迁移批 3e：蚀域（expandAuto 的 `chrCN(ev.chr)==="达妮娅"`）+ C3 协奏能量两段物理删除
+    //   → 机制分支 **2 → 0 处**（「达妮娅归零」）；角色查找族仍是 2 处，但两处都**只服务只读视图**
+    //   （`daniaInTeam` 判「在不在队」给输出字段、`dyKey` 取她的 key 给输出字段），不再是机制判据。
+    const noRepUI = cnt(/chrCN\(ev\.chr\)\s*===\s*"达妮娅"\s*&&\s*String\(ev\.skill\)\s*===\s*"r31"/g) === 0
+      && cnt(/expandAuto[\s\S]{0,4000}蚀域第/g) === 0;
+    c354 = noRes && noOpts && hasExtra && noDyn && noBurstOld && branches === 0 && findKey === 1 && noRepUI;
     n354 = "旧状态对象 daniaRes：" + (noRes ? "0 命中 ✓" : "仍在 ✗")
       + "｜`_hitOpts.dania*` / `_daniaVpor`：" + (noOpts ? "0 命中 ✓" : "仍在 ✗")
-      + "｜`daniaExtra`（v412 整块删除）：" + (hasExtra ? "0 命中 ✓（daniaInTeam 在）" : "缺 ✗")
+      + "｜`daniaExtra` / `daniaInTeam`（v412/v413 删除）：" + (hasExtra ? "0 命中 ✓（只读视图直接读 `_mech`）" : "仍在 ✗")
       + "｜C6 每击 buffer 的 nowActive 推送：" + (noDyn ? "0 命中 ✓" : "仍在 ✗")
       + "｜引爆旧写法（pbBurstUsed/jianHarmUntil/daniaExtra.jian）：" + (noBurstOld ? "0 命中 ✓" : "仍在 ✗")
+      + "｜蚀域旧内联（r31 → 「蚀域第k次」）：" + (noRepUI ? "0 命中 ✓" : "仍在 ✗")
       + "｜`=== \"达妮娅\"` 分支 " + branches + " 处 / 角色查找族 " + findKey + " 处"
-      + "（留：蚀域 expandAuto / C3 协奏能量；查：dyKey×2；延1 在 v410、C6 每击在 v411、C2+C6 引爆在 v412 搬净）";
+      + "（v413 起机制分支清零；查找族只剩 dyKey×1 = C6 集谐「额外附加1层干涉」的跨系统桥，归批 4；"
+      + "蚀域→`repeat`、C3→`write.concerto`）";
   } catch (e) { n354 = String(e.message); }
-  add("C354", "达妮娅内联宿量(9删2留边界)", c354, n354);
+  add("C354", "达妮娅内联宿量(全部搬净,0处)", c354, n354);
 
   // C355 迁移批 2b-1（v407）：熵变强化的两条 buff（r21 攻击 +30/90% 12 秒 / C6 每击 +60%+60%）
   //   原文：帷幕终景·布景之形「施放时获得熵变强化·幻灭之形…持续12秒」＝ 攻击提升 30%；
@@ -13191,6 +13205,151 @@ export async function runAll() {
       + "｜护栏 __WRITE_MISS " + (o.miss.join('/') || '空') + "｜还原 " + o.back.writes + " 次 / 处决 " + (o.back.hits.filter(h => h.sid === '谐1')[0].ex ? "成功 ✓" : "失败 ✗");
   } catch (e) { n370 = String(e.message); }
   add("C370", "跨系统写偏谐值槽(次数/冷却/护栏)", c370, n370);
+
+  // C371 迁移批 3e（v413）：`repeat` 原语（窗口内按固定间隔重复施放同一技能，参数化 间隔/次数/起始偏移）
+  //   原文依据（1211.json 共鸣回路【天衣无缝】+ mingzuo C4）：
+  //     「施放共鸣解放帷幕终景·幻灭之形后，生成蚀域，**持续30秒**…蚀域**每4秒发动1次攻击**」
+  //     「蚀域攻击间隔缩短至3秒」（4 链）
+  //   ★ 这条机制是「时序型」——最容易错的不是数值而是**次数与每一跳的时刻**，所以逐条钉：
+  //     ① 链 0 / 3：4 秒间隔 → **7 次**，时刻 = t+4×k（5,9,…,29），`auto:true`、`srcSkill:"r31"`、note 带「蚀域第k次」
+  //     ② 链 4 / 6：`byChain` 生效 → 3 秒间隔 → 7 次，时刻 t+3×k（4,7,…,22）
+  //     ③ 参数化：count=3 → 3 次；interval=10（窗口 30）→ 3 次；start=2 → 首跳 t+7
+  //     ④ 原文口径量化：count="auto"（= 窗口内排满）→ 0/3 链仍 7 次、**4 链 10 次**（末跳 t+30）
+  //     ⑤ **反向自证**：摘掉 `r31.repeat` → 0 次；还原 → 7 次
+  let c371 = false, n371 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(mode, chain, rows){
+        cfg.mode = mode; cfg.chain = chain;
+        var r = runSimulation(rows, null);
+        var rep = (r.hits||[]).filter(function(h){ return h.sid === 'r11' && h.auto; });
+        return { n: rep.length, ts: rep.map(function(h){ return +h.t.toFixed(3); }),
+          chrOk: rep.every(function(h){ return String(h.chr) === '达妮娅'; }),
+          sidOk: rep.every(function(h){ return String(h.sid) === 'r11' && h.auto === true; }) };
+      }
+      var sdR = SKILLS['达妮娅'].filter(function(x){ return x.code === 'r31'; })[0];
+      var out = {};
+      out.c0 = go('聚爆', 0, [mk(1,'r31')]);
+      out.c3 = go('聚爆', 3, [mk(1,'r31')]);
+      out.c4 = go('聚爆', 4, [mk(1,'r31')]);
+      out.c6 = go('聚爆', 6, [mk(1,'r31')]);
+      var bak = JSON.parse(JSON.stringify(sdR.repeat));
+      sdR.repeat[0].count = 3;                                  out.n3 = go('聚爆', 0, [mk(1,'r31')]);
+      sdR.repeat[0].count = 7; sdR.repeat[0].interval = 10;      out.iv10 = go('聚爆', 0, [mk(1,'r31')]);
+      sdR.repeat[0].interval = 4; sdR.repeat[0].count = 'auto';  out.auto0 = go('聚爆', 0, [mk(1,'r31')]);
+      out.auto4 = go('聚爆', 4, [mk(1,'r31')]);
+      sdR.repeat[0].start = 2;                                   out.off2 = go('聚爆', 0, [mk(1,'r31')]);
+      sdR.repeat[0].start = 0;
+      sdR.repeat = null;                                         out.rev = go('聚爆', 3, [mk(1,'r31')]);
+      sdR.repeat = bak;                                          out.back = go('聚爆', 3, [mk(1,'r31')]);
+      out.bakOk = JSON.stringify(bak[0]);
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const eqT = (arr, exp) => arr.length === exp.length && exp.every((v, i) => Math.abs(arr[i] - v) < 1e-9);
+    const E4 = [5, 9, 13, 17, 21, 25, 29];
+    const E3 = [4, 7, 10, 13, 16, 19, 22];
+    c371 = o.bakOk && o.c0.n === 7 && eqT(o.c0.ts, E4) && o.c0.chrOk === true && o.c0.sidOk === true
+      && o.c3.n === 7 && eqT(o.c3.ts, E4)
+      && o.c4.n === 7 && eqT(o.c4.ts, E3)
+      && o.c6.n === 7 && eqT(o.c6.ts, E3)
+      && o.n3.n === 3 && eqT(o.n3.ts, [5, 9, 13])                    // ③ count 上限
+      && o.iv10.n === 3 && eqT(o.iv10.ts, [11, 21, 31])               // ③ interval（窗口内只排得下 3 次）
+      && o.off2.n === 7 && Math.abs(o.off2.ts[0] - 7) < 1e-9          // ③ 起始偏移 2 → 首跳 t+2+4
+      && o.auto0.n === 7 && eqT(o.auto0.ts, E4)                       // ④ 等价口径（count:"auto"）
+      && o.auto4.n === 10 && Math.abs(o.auto4.ts[9] - 31) < 1e-9      // ④ 原文口径：4 链窗口内 10 次
+      && o.rev.n === 0                                                // ⑤ 反向自证
+      && o.back.n === 7 && eqT(o.back.ts, E4);
+    n371 = "链0/3：r11 **" + o.c0.n + " 次**（t=" + o.c3.ts.join("/") + "，同为达妮娅的自动 r11 ✓）"
+      + "｜链4/6（byChain 3 秒）：" + o.c4.n + " 次（t=" + o.c4.ts.join("/") + "）"
+      + "｜参数化：count=3 → " + o.n3.n + " 次（" + o.n3.ts.join("/") + "）"
+      + "；interval=10 → " + o.iv10.n + " 次（" + o.iv10.ts.join("/") + "）"
+      + "；start=2 → 首跳 " + o.off2.ts[0]
+      + "｜原文口径量化（count=\"auto\"）：0/3 链 " + o.auto0.n + " 次、**4 链 " + o.auto4.n + " 次**（末跳 " + (o.auto4.ts[o.auto4.ts.length - 1] || 0) + "）"
+      + "｜反向自证（摘 repeat）：" + o.rev.n + " 次；还原 → " + o.back.n + " 次";
+  } catch (e) { n371 = String(e.message); }
+  add("C371", "repeat原语(次数/间隔/偏移/窗口)", c371, n371);
+
+  // C372 迁移批 3e（v413）：跨系统写「协奏能量」（`write:{concerto:N}`，pre 档新增通路）
+  //   原文（1211.json mingzuo C3）：「【熵变强化·幻灭之形】效果获得强化：施放共鸣解放帷幕终景·幻灭之形时，
+  //   **额外回复30点协奏能量**。」
+  //   断言：
+  //     ① 链 3 r31 → 达妮娅协奏能量 **50**（技能自带 20 + C3 30）；三次 r31 → **150**（=30 加了 3 次，次数断言）
+  //     ② 链 0/2 → 20（C3 是 3 链条款）；非 r31 技能（r21）→ 20（技能自带，C3 不写）
+  //     ③ **协奏能量不进伤害 KPI**：摘掉 C3 规则后逐命中伤害**逐位相同**（只有 energy 从 50 掉到 20）
+  //     ④ 反向自证 A：摘掉 C3 规则 → energy 20；B：把 30 改成 5 → 25
+  //     ⑤ 护栏：拼错的写目标 `concertoX` → `__WRITE_MISS` 记一条；
+  //        以及**档位护栏** —— pre 档写 `harmGauge`（偏谐值槽只有 afterEffects 有通路）→ 也记一条（不静默丢）
+  let c372 = false, n372 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(mode, chain, rows){
+        cfg.mode = mode; cfg.chain = chain;
+        var r = runSimulation(rows, null);
+        return { energy: (r.energy || {})['达妮娅'] || 0,
+                 dmg: (r.hits || []).map(function(h){ return +h.dmg.toFixed(9); }) };
+      }
+      var out = {};
+      out.c3 = go('聚爆', 3, [mk(1,'r31')]);
+      out.c3x3 = go('聚爆', 3, [mk(1,'r31'), mk(10,'r31'), mk(20,'r31')]);
+      out.c2 = go('聚爆', 2, [mk(1,'r31')]);
+      out.c0 = go('聚爆', 0, [mk(1,'r31')]);
+      out.other = go('聚爆', 3, [mk(1,'r21')]);
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules.slice();
+      var iW = -1;
+      bak.forEach(function(r,i){ if (r.write && r.write.concerto) iW = i; });
+      out.iW = iW;
+      if (iW >= 0) {
+        S.rules = bak.filter(function(r,i){ return i !== iW; });
+        out.noRule = go('聚爆', 3, [mk(1,'r31')]);
+        S.rules = bak;
+        bak[iW].write.concerto = 5;
+        out.w5 = go('聚爆', 3, [mk(1,'r31')]);
+        bak[iW].write.concerto = 30;
+        // ⑤ 护栏：拼错的目标 / pre 档写偏谐值槽
+        window.__WRITE_MISS = [];
+        S.rules = bak.concat([{ on:'hit', phase:'pre', when:{ skill:'r21' }, write:{ concertoX: 30 }, why:'临时：护栏自证' }]);
+        go('聚爆', 3, [mk(1,'r21')]);
+        out.miss1 = (window.__WRITE_MISS || []).slice();
+        window.__WRITE_MISS = [];
+        S.rules = bak.concat([{ on:'hit', phase:'pre', when:{ skill:'r21' }, write:{ harmGauge:'max' }, why:'临时：档位自证' }]);
+        go('聚爆', 3, [mk(1,'r21')]);
+        out.miss2 = (window.__WRITE_MISS || []).slice();
+        S.rules = bak; window.__WRITE_MISS = [];
+        out.back = go('聚爆', 3, [mk(1,'r31')]);
+      }
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const sameArr = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i]);
+    c372 = o.iW >= 0
+      && eq(o.c3.energy, 50) && eq(o.c3x3.energy, 150)      // ① 30 加了 3 次（次数断言）
+      && eq(o.c2.energy, 20) && eq(o.c0.energy, 20)         // ② 链数门槛
+      && eq(o.other.energy, 20)                             // ② 非 r31 不写
+      && !!o.noRule && eq(o.noRule.energy, 20)              // ④ A 反向自证
+      && sameArr(o.noRule.dmg, o.c3.dmg)                    // ③ 不进伤害 KPI（逐位相同）
+      && eq(o.w5.energy, 25)                                // ④ B 参数化
+      && (o.miss1 || []).join('/') === 'write:concertoX'    // ⑤ 拼错目标
+      && (o.miss2 || []).length === 1 && /harmGauge/.test(o.miss2[0])   // ⑤ 档位护栏
+      && eq(o.back.energy, 50);
+    n372 = "链3 r31 → 协奏能量 " + o.c3.energy + "（技能 20 + C3 30）；三次 r31 → " + o.c3x3.energy
+      + "（= 30 加了 3 次 ✓）｜链2 " + o.c2.energy + " / 链0 " + o.c0.energy + " / r21 " + o.other.energy + "（门槛与非目标技能 ✓）"
+      + "｜反向自证 A（摘 C3 规则）：energy " + (o.noRule && o.noRule.energy)
+      + "、逐命中伤害" + (sameArr(o.noRule && o.noRule.dmg, o.c3.dmg) ? "**逐位相同 ✓**（不进 KPI）" : "有差异 ✗")
+      + "；B（30→5）：" + o.w5.energy
+      + "｜护栏：拼错目标 " + ((o.miss1 || []).join('/') || '空') + "；pre 档写 harmGauge → " + ((o.miss2 || []).join(' / ') || '空')
+      + "｜还原 " + o.back.energy;
+  } catch (e) { n372 = String(e.message); }
+  add("C372", "跨系统写协奏能量(次数/门槛/护栏)", c372, n372);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
