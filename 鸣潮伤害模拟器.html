@@ -7046,15 +7046,13 @@
         //   等价性 = 删前 `--legacy on --rows` 存档 vs 删后逐位比对（70 号 §3），实测 29 行 0 差异。
         // 额外命中类共鸣链（v223）：卡卡罗6 / 凌阳5 / 露西2 / 夏空6
         {
-          const _cnE = chrCN(ev.chr), _chE = (((ECHO_CONFIG[ev.chr] || {}).chain) || 0);
-          const _mkE = function (sid, mult, tag, n, eopts) {
-            const _sdE = skillDef(ev.chr, sid);
-            for (let _i = 0; _i < n; _i++) {
-              const _rE = Engine.Damage.hit(ev.chr, sid, nowActive, whiteAtk, mult, 1, 0, eopts ? Object.assign({}, _hitOpts, eopts) : _hitOpts);
-              TL.record(ledger, { t: _tEv, chr: ev.chr, skill: sid, times: 1, chainHit: true }, _sdE, _rE, nowActive, targetState);
-              ledger.hits[ledger.hits.length - 1].chainHit = { tag: tag, i: _i + 1, mult: mult };
-            }
-          };
+          // ★ v406：`_chE`（本角色链数）随漂湮 C5 一起删掉了 —— 这一族内联此后**没有任何链数判断**，
+          //   链门槛全部落在声明侧的 `chainMin` 上。
+          const _cnE = chrCN(ev.chr);
+          // ★ v406：`_mkE(...)` 这个局部工具函数也一并删掉了 —— 它是「额外命中族」专用（等价于声明侧的
+          //   `append` 原语：逐段独立命中 + `hits[].chainHit.tag` 取证）。最后一条用户是漂湮 C5，
+          //   搬进 `DATA_STATES` 之后引擎里**再没有一处**手动追加命中 → 全库「额外命中族」内联 1 → **0 处**
+          //   （26 号 §4.9 的临时闸门纪律从此只对历史批次有效，见 77 号 §2）。
           // ★ v391 B12b：卡卡罗 C6 / 凌阳 C5 / 吟霖 C6 / 鉴心 C6 / 莫特斐 C5 已从下面这一串内联
           //   `_mkE(...)` 搬到 data\机制-状态.js 的 DATA_STATES（同一套 append 原语，参数化），见 61 号报告。
           // ★ v383 B8：折枝 6 链【传移摹写】（1105.json mingzuo C6）——
@@ -7078,8 +7076,16 @@
           //   她在 LEGACY_GONE 里（旧内联主体早已删），等价性由「删前存档 vs 删后逐位比对」证明（69 号 §3.1）。
           // 珂莱塔3链：施放延奏致辞后额外一次 1032.18% 冷凝攻击
           //   ★ v398：已搬进 DATA_STATES.珂莱塔（append 延1 / 1032.18 / 触发 延1）。
-          // 漂泊者-湮灭5链：暗涌第5段普攻额外 50% 湮灭
-          if (_chE >= 5 && _cnE === "漂泊者-湮灭" && String(ev.skill) === "a5") _mkE("a5", 50, "漂湮5·暗涌追加", 1);
+          // ★ v406 迁移批 2a-3：漂泊者-湮灭 C5【万物寂听】的旧内联**已物理删除**（它是这一族最后一条
+          //   `_mkE(...)`，引擎「额外命中族」至此清零）。原文（1604.json mingzuo C5 逐字）：
+          //   「处于【暗涌】状态时**第5段普攻**可额外造成一次湮灭伤害，此次伤害为**第5段普攻伤害的50%**。」
+          //   ★ 旧内联**写错了触发技能**：写的是 `a5`（常态·第五段伤害 188.88%），但【暗涌】状态下普攻被
+          //     替换为强化普攻（a6~a10），第 5 段是 **a10（暗流·普攻第五段 228.15%）** —— `a5` 在暗涌里根本打不出来。
+          //     倍率也错：内联写 50（= 50% of ATK 的绝对值），按原文口径应为 a10 倍率的 50% = **114.075%**
+          //     （与折枝 C6「神来之笔 ×120% = 357.864%」同一读法）。
+          //   → 现由 `data\机制-状态.js` 的 `DATA_STATES.漂泊者-湮灭` 产出：`when.skills:["a10"]` + `chainMin:5`
+          //     + **`gate:{res:"anyong",min:1}`（暗涌状态门，由 z11 灭音写入）** + `append{skill:null,mult:"228.15*0.5"}`。
+          //   逐行归因见 `机制交流\77-迁移批2a-3报告.md`。
           // 丽贝卡6链 / 仇远6链
           //   ★ v399 迁移批 2-2：这两条 `_mkE(...)` 内联**已删除**，现由 data\机制-状态.js 产出 ——
           //     丽贝卡 C6 → DATA_STATES.丽贝卡（append z31/z41 +900%）；仇远 C6 → DATA_STATES.仇远

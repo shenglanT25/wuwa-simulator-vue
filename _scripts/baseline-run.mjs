@@ -162,7 +162,9 @@ if (!SELFTEST_ONLY) {
       for (const row of cs.rows) {
         eng.installPanels([cp.spec]);
         // ★ v392：带条件门的卡按卡上记的 cond 复跑（否则门关着，数字与生成时不一致）
-        const got = eng.runSkill(c.key, cs.skill, row.chain, cs.cond ? { cond: cs.cond } : null);
+        // ★ v406：带状态门的卡按卡上记的 seed 复跑（轴行附加字段 → initFromAxis 读成资源初值）
+        const extra = Object.assign({}, cs.cond ? { cond: cs.cond } : {}, cs.seed || {});
+        const got = eng.runSkill(c.key, cs.skill, row.chain, Object.keys(extra).length ? extra : null);
         if (!eq3(got.dmg, row.dmg)) diffs.push(`c${row.chain} 期望 ${fmt(row.dmg)} 实际 ${fmt(got.dmg)}（差 ${fmt(got.dmg - row.dmg)} / ${pct(got.dmg - row.dmg, row.dmg)}）`);
         else if (got.hits !== row.hits) diffs.push(`c${row.chain} 命中行数 ${row.hits} → ${got.hits}（少一条 = 机制丢了）`);
         else {

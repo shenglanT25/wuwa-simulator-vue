@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-18T12:13:26.334Z",
+ "generatedAt": "2026-11-18T14:18:52.972Z",
  "engine": {
-  "git": "9c1d6f3",
+  "git": "19875f5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "cc3120ef5de9c9801149b337d874f277e621afd72e9f275131290edb7719d086",
+  "htmlSha": "cfcdbb02bb140933eeb721cd87aaf554bfd17e56510adc7d5bf96d28e949495c",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -201,7 +201,7 @@
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
-   "sha256": "d76cdf9065365dac60aa287e479b9951e6f6030a12163d7b1bdcb3ffaf2218d6"
+   "sha256": "17144cfdb0f7c18c784901a75bb7325b508accf57188dc7e6f92bbdfc80e2898"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
@@ -281,7 +281,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "13db94e55388d29a9be792a38ab99cd462ca92557dc62f02c60a21648857fdeb"
+   "sha256": "66eead6413cda9bfabd29f382611f17170fd38182d5762dd673edb8146d68048"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -982,71 +982,16 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "",
-  "at": "2026-11-18T12:13:26.394Z",
-  "oldValues": [
-   {
-    "file": "_scripts/baseline/rotations/卜灵.json",
-    "id": "rotation/卜灵",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.effTotal",
-      "from": 2622.355,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/漂泊者-导电@c0.json",
-    "id": "rotation/漂泊者-导电@c0",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.effTotal",
-      "from": 2622.355,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/漂泊者-导电@c1.json",
-    "id": "rotation/漂泊者-导电@c1",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.effTotal",
-      "from": 2622.355,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/漂泊者-导电@c3.json",
-    "id": "rotation/漂泊者-导电@c3",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.effTotal",
-      "from": 3933.532,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/漂泊者-导电@c6.json",
-    "id": "rotation/漂泊者-导电@c6",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.effTotal",
-      "from": 3933.532,
-      "to": 0
-     }
-    ]
-   }
-  ],
+  "reason": "v406 迁移批 2a-3：漂湮 C5 按原文改正（a5→a10 + 暗涌状态门 res.anyong）；a10 单技能卡加 seed(anyong=1) 把状态门打开，数字不变",
+  "at": "2026-11-18T14:18:53.038Z",
+  "oldValues": [],
   "history": [
+   {
+    "at": "2026-11-18T14:18:53.039Z",
+    "mode": "pending",
+    "reason": "v406 迁移批 2a-3：漂湮 C5 按原文改正（a5→a10 + 暗涌状态门 res.anyong）；a10 单技能卡加 seed(anyong=1) 把状态门打开，数字不变",
+    "oldValues": []
+   },
    {
     "at": "2026-11-18T12:13:26.428Z",
     "mode": "pending",
@@ -1698,50 +1643,6 @@
         "path": "expect.kpi",
         "from": 1096112,
         "to": 1091342
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-17T14:34:09.825Z",
-    "mode": "pending",
-    "reason": "v392 B12-C1：吟霖 C5 从「近似常驻」改成条件门；本卡按 COND_CASES 把条件「缚罪标记=1」填上（门开着跑），因此 r1 单技能卡恢复链敏感（C5 生效时 ×2）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/吟霖.json",
-      "id": "panel/吟霖",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "cases[2].rows[5].dmg",
-        "from": 43301.131,
-        "to": 86602.262
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].mult",
-        "from": 815.92,
-        "to": 1631.84
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].dmg",
-        "from": 43301.131,
-        "to": 86602.262
-       },
-       {
-        "path": "cases[2].rows[6].dmg",
-        "from": 43301.131,
-        "to": 86602.262
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].mult",
-        "from": 815.92,
-        "to": 1631.84
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].dmg",
-        "from": 43301.131,
-        "to": 86602.262
        }
       ]
      }

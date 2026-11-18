@@ -3225,17 +3225,22 @@ export async function runAll() {
       + "（5秒1次）｜再开一次气旋 → 累计 " + o.e + " 段";
   } catch (e) { n142 = String(e.message); }
   add("C142", "鉴心6链额外反击", c142, n142);
-  // C143 漂泊者-湮灭5链：第5段普攻额外一次 50%
+  // C143 漂泊者-湮灭5链：★ v406 迁移批 2a-3 起**反向守**——旧内联（`_mkE("a5", 50, …)`，触发技能写错成常态
+  //   第五段 a5、倍率写成 50% of ATK）已物理删除，按原文改成 a10（暗流·普攻第五段）+ 暗涌状态门。
+  //   所以这条现在断言「**a5 链 0/5 都不再有追加**」，谁把它加回来就 FAIL（新口径由 C299 / C351 守）。
   let c143 = false, n143 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('漂泊者-湮灭');
       var cfg=ECHO_CONFIG['漂泊者-湮灭']=ECHO_CONFIG['漂泊者-湮灭']||{}; var old=cfg.chain;
-      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'漂泊者-湮灭',skill:'a5',mult:null,times:1,res:0,note:''}]);return r.hits.filter(function(h){return h.sid==='a5'&&h.chainHit;}).length;}
-      var a=n(0), b=n(5); cfg.chain=old; return JSON.stringify({a:a,b:b});
+      function n(chain){cfg.chain=chain;var r=runSimulation([{t:1,chr:'漂泊者-湮灭',skill:'a5',mult:null,times:1,res:0,note:''}]);return { rows:r.hits.filter(function(h){return h.sid==='a5';}).length, extra:r.hits.filter(function(h){return h.sid==='a5'&&h.chainHit;}).length };}
+      var a=n(0), b=n(5), c=n(6); cfg.chain=old; return JSON.stringify({a:a,b:b,c:c});
     })()`));
-    c143 = o.a === 0 && o.b === 1;
-    n143 = "漂湮5链 暗涌追加 hit " + o.a + "→" + o.b;
+    c143 = o.a.extra === 0 && o.b.extra === 0 && o.c.extra === 0
+      && o.a.rows === 1 && o.b.rows === 1 && o.c.rows === 1;
+    n143 = "a5（常态第五段）命中行：链 0 " + o.a.rows + " / 5 " + o.b.rows + " / 6 " + o.c.rows
+      + "，其中旧内联追加 " + o.a.extra + "/" + o.b.extra + "/" + o.c.extra
+      + "（v406 按原文改正：暗涌里第 5 段是 a10，a5 不该有追加 → 由 C299/C351 守新口径）";
   } catch (e) { n143 = String(e.message); }
   add("C143", "漂泊者-湮灭5链追加", c143, n143);
   // C144 丽贝卡6链：重击哒哒哒/砰砰砰额外 900%
@@ -8997,8 +9002,8 @@ export async function runAll() {
       function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
       function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
       function hits(r, sid){ return r.hits.filter(function(x){ return String(x.sid)===String(sid); }).map(function(h){ return +h.mult.toFixed(3); }); }
-      var c5 = axis(5, [{t:1,chr:nm,skill:"a10"}]);
-      var c4 = axis(4, [{t:1,chr:nm,skill:"a10"}]);
+      var c5 = axis(5, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"a10"}]);
+      var c4 = axis(4, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"a10"}]);
       var types = {};
       ["a6","a10","z22","s2","z23","z11","z02"].forEach(function(c){
         var sd = (SKILLS[nm]||[]).filter(function(x){ return (x.code||x.id)===c; })[0];
@@ -9009,11 +9014,12 @@ export async function runAll() {
       var plain6 = axis(6, [{t:2,chr:nm,skill:"a6"}]);
       var plain0 = axis(0, [{t:2,chr:nm,skill:"a6"}]);
       function one(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
-      // 反向自证：chainMin 9
+      // 反向自证：把追加规则的 chainMin 改成 9（v406 起 rules[0] 是「暗涌状态门」，要按 append 找）
       var st = window.DATA_STATES[nm];
-      var bak = st.rules[0].chainMin; st.rules[0].chainMin = 9;
-      var bad = axis(5, [{t:1,chr:nm,skill:"a10"}]);
-      st.rules[0].chainMin = bak;
+      var ru = st.rules.filter(function(x){ return !!x.append; })[0];
+      var bak = ru.chainMin; ru.chainMin = 9;
+      var bad = axis(5, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"a10"}]);
+      ru.chainMin = bak;
       return JSON.stringify({ c5: hits(c5,"a10"), c4: hits(c4,"a10"), bad: hits(bad,"a10"),
         types: types, anyong: { c6: one(anyong6,"a6"), c0: one(anyong0,"a6"), plain6: one(plain6,"a6"), plain0: one(plain0,"a6") },
         legacy: legacyOn(nm), bak: bak });
@@ -11863,6 +11869,72 @@ export async function runAll() {
       + "｜引擎源码丹瑾内联：" + (noBranch ? "0 处 ✓" : "仍存在 ✗");
   } catch (e) { n350 = String(e.message); }
   add("C350", "丹瑾C2写/撤(buff.off)", c350, n350);
+
+  // C351 迁移批 2a-3（v406）：漂泊者-湮灭 C5【万物寂听】—— 暗涌第 5 段普攻追加一段 50%
+  //   原文（1604.json mingzuo C5 逐字）：「处于【暗涌】状态时**第5段普攻**可额外造成一次湮灭伤害，
+  //     此次伤害为**第5段普攻伤害的50%**。」→ 触发技能必须是 **a10**（暗流·普攻第五段 228.15%），
+  //     额外一段 = 228.15×50% = **114.075%**（与折枝 C6「神来之笔×120%=357.864%」同一读法）。
+  //   ★ 旧引擎内联写的是 `_mkE("a5", 50, …)`：触发技能 a5 = **常态第五段 188.88%**（暗涌状态下普攻打不出来），
+  //     倍率也写成「50% of ATK」的绝对值 —— 两处都错，本批删除内联、按原文改正（会动数字，D40 三件套）。
+  //   断言：① 链 4 → a10 只有 1 行；链 5/6 → a10 两行，第二段 mult **114.075**、伤害恰为第一段的一半
+  //         ② **暗涌状态门**：不进暗涌（没有 z11 前置）直接打 a10 → 链 5/6 也只有 1 行（门关着）
+  //         ③ 反向自证：把 gate 摘掉 → 不进暗涌也出 2 行；还原 → 回到 1 行
+  //         ④ a5（旧内联的错触发点）链 5/6 → 仍只有 1 行（不再白得 50%）
+  //         ⑤ 引擎源码：`漂泊者-湮灭` 内联 0 处（`_cnE === "漂泊者-湮灭"` / `_mkE("a5"` / `漂湮5·暗涌追加` 全 0 命中）
+  let c351 = false, n351 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('漂泊者-湮灭');
+      var cfg = ECHO_CONFIG['漂泊者-湮灭'] = ECHO_CONFIG['漂泊者-湮灭'] || {};
+      var oc = cfg.chain;
+      var mk = function(t,sid){ return {t:t, chr:'漂泊者-湮灭', skill:sid, mult:null, times:1, res:0, note:''}; };
+      function pick(ch, rows, sid){
+        cfg.chain = ch;
+        var r = runSimulation(rows, null);
+        var hs = (r.hits||[]).filter(function(h){ return h.sid === sid; });
+        return { n: hs.length, dmg: hs.reduce(function(a,h){ return a + (h.dmg||0); }, 0),
+                 parts: hs.map(function(h){ return +(+h.mult).toFixed(4); }) };
+      }
+      var withAn = function(ch, sid){ return pick(ch, [mk(1,'z11'), mk(2,sid)], sid); };   // 先灭音 → 进暗涌
+      var noAn   = function(ch, sid){ return pick(ch, [mk(2,sid)], sid); };                // 不进暗涌
+      var c4a  = withAn(4,'a10'), c5a = withAn(5,'a10'), c6a = withAn(6,'a10');
+      var c5n  = noAn(5,'a10'),   c6n = noAn(6,'a10');
+      var c5a5 = withAn(5,'a5'),  c6a5 = withAn(6,'a5');
+      // 反向自证：摘掉状态门
+      var S = window.DATA_STATES['漂泊者-湮灭'];
+      var rule = S.rules.filter(function(x){ return x.append; })[0];
+      var bakGate = rule.gate;
+      delete rule.gate;
+      var rev5 = noAn(5,'a10');
+      rule.gate = bakGate;
+      var back5 = noAn(5,'a10');
+      cfg.chain = oc;
+      return JSON.stringify({ c4a:c4a, c5a:c5a, c6a:c6a, c5n:c5n, c6n:c6n, c5a5:c5a5, c6a5:c6a5,
+        rev5:rev5, back5:back5, gate: !!bakGate, anyongRes: !!(S.res && S.res.anyong) });
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const noBranch = !/_cnE\s*===\s*"漂泊者-湮灭"/.test(html)
+      && !/_mkE\(\s*"a5"/.test(html) && !/漂湮5·暗涌追加/.test(html);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c351 = o.anyongRes && o.gate
+      && o.c4a.n === 1
+      && o.c5a.n === 2 && near(o.c5a.parts[1], 114.075)
+      && o.c6a.n === 2 && near(o.c6a.parts[1], 114.075)
+      && o.c5n.n === 1 && o.c6n.n === 1
+      && o.rev5.n === 2 && near(o.rev5.parts[1], 114.075) && o.back5.n === 1
+      && o.c5a5.n === 1 && o.c6a5.n === 1
+      && noBranch;
+    // 额外一段必须恰为第一段的一半（原文「此次伤害为第5段普攻伤害的50%」）
+    const half = (o.c5a.parts[1] / o.c5a.parts[0]);
+    c351 = c351 && near(half, 0.5);
+    n351 = "暗涌内 a10：c4 " + o.c4a.n + " 行 → c5 " + o.c5a.n + " 行（倍率 " + o.c5a.parts.join(" + ")
+      + "，第二段 = 第一段 ×" + half.toFixed(6) + "）→ c6 " + o.c6a.n + " 行（" + o.c6a.parts.join(" + ") + "）"
+      + "｜★ 状态门：不进暗涌直接打 a10 → c5 " + o.c5n.n + " 行 / c6 " + o.c6n.n + " 行（门关着 ✓）"
+      + "｜★ 旧内联错触发点 a5（常态第五段）：c5 " + o.c5a5.n + " 行 / c6 " + o.c6a5.n + " 行（不再多 50% ✓）"
+      + "｜反向自证：摘掉 gate → 不进暗涌也 " + o.rev5.n + " 行；还原 → " + o.back5.n + " 行"
+      + "｜引擎源码漂湮内联：" + (noBranch ? "0 处 ✓" : "仍存在 ✗");
+  } catch (e) { n351 = String(e.message); }
+  add("C351", "漂湮C5暗涌追加(按原文改正)", c351, n351);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

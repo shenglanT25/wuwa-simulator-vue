@@ -46,6 +46,15 @@ const COND_CASES = {
     why: "5 链「破天雷灭击命中带有缚罪标记/惩罚印记的目标时，伤害提升100%」→ 卡上填「缚罪标记=1」把门打开",
   },
 };
+// ★ v406（迁移批 2a-3）：单技能卡的**轴行附加字段** —— 用来把「状态门」打开（cond 打不开这类门）。
+//   与 COND_CASES 的区别：cond 走「条件列」（判据写在 BUFFS 条目的 `cond` 上）；seed 走轴行普通字段，
+//   由数据侧的 `DATA_STATES[x].initFromAxis` 读成**资源初值**（菲比手填 qy/fy 用的是同一原语）。
+//   为什么需要：漂湮 C5 的原文前提是「处于【暗涌】状态」，v406 起该门由 `res.anyong` 控制；
+//   而单技能卡只跑一行技能、没有 z11（灭音）前置 → 不 seed 的话卡会 7 链同值、把覆盖丢掉。
+//   写法："角色|技能" → { 轴行字段: 值 }；生成的卡会带 `seed` 字段，跑测器按同一份 seed 复跑。
+const SEED_CASES = {
+  "漂泊者-湮灭|a10": { anyong: 1 },
+};
 
 const ROLES = [
   {
@@ -3002,8 +3011,12 @@ for (const role of ROLES) {
   for (const sid of role.cases) {
     const rows = [];
     // ★ v392：带条件门的卡（COND_CASES）先把条件写进轴行再跑
+    // ★ v406：再加一类「状态门」（SEED_CASES）—— 把轴行字段直接写进去（由 initFromAxis 读成资源初值）
     const _cc = COND_CASES[cn + "|" + sid] || null;
-    const _extra = _cc ? { cond: _cc.cond } : null;
+    const _sd = SEED_CASES[cn + "|" + sid] || null;
+    const _extra = (_cc || _sd)
+      ? Object.assign({}, _cc && _cc.cond ? { cond: _cc.cond } : {}, _sd || {})
+      : null;
     for (const c of CHAIN_LEVELS) {
       eng.installPanels([pv.spec]);
       const r = eng.runSkill(key, sid, c, _extra);
@@ -3029,6 +3042,8 @@ for (const role of ROLES) {
       expectZero: !!(role.zeroCases && role.zeroCases.indexOf(sid) >= 0),
       // ★ v392 条件列：本卡把哪个条件门打开了（复跑时按同一个 cond，否则数字对不上）
       ...(_cc ? { cond: _cc.cond, condWhy: _cc.why } : {}),
+      // ★ v406：本卡把哪个**状态门**打开了（轴行附加字段；复跑时按同一份 seed）
+      ...(_sd ? { seed: _sd, seedWhy: "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）" } : {}),
       // ★ v386 B10：见 role.windowCases —— 链加成是「先触发、后窗口」型（如鉴心 C4：z1 之后 14 秒内 r1/r2 +80%），
       //   单技能卡只跑这一行、没有前置，所以「7 链同值」是**正确行为**，不是机制没接。
       //   baseline-run 的「链不敏感但被 chain≥N 条目点名」启发式据此放行；机制本身由同角色的输出轴卡（z1→r1）守。
