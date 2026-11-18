@@ -5,11 +5,11 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-17T23:38:04.661Z",
+ "generatedAt": "2026-11-18T12:13:24.511Z",
  "engine": {
-  "git": "d63fd0f",
+  "git": "9c1d6f3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d88f6aca67c9411b8ef4b0cff3cd95ed8c3dcff251f008054632b939ad55e296",
+  "htmlSha": "cc3120ef5de9c9801149b337d874f277e621afd72e9f275131290edb7719d086",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877

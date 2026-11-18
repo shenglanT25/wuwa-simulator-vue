@@ -4849,10 +4849,20 @@
           : 100;
         if (!isFinite(_erPct)) continue;
         var _cv = _eb.erConv;
-        var _newVal = Math.min(_cv.cap, (_erPct / _cv.per) * _cv.gain) / 100;
+        // ★ v401（迁移批 2-4）：`erConv.base`（可选）= 「超过多少共鸣效率才开始算」的门槛，缺省 0 = 老口径一位不变。
+        //   为什么需要：莫宁 r11【临界协议】原文是「共鸣效率**大于 100% 时，每超过 1%** 的共鸣效率…」——
+        //   必须扣掉 100% 的基数；守岸人星域那条是「每 0.2% 全算」，不填 base 就是旧行为。
+        var _erOver = Math.max(0, _erPct - (Number(_cv.base) || 0));
+        var _newVal = Math.min(_cv.cap, (_erOver / _cv.per) * _cv.gain) / 100;
         _eb.value = _newVal;
         if (_eb.nameTpl) {
+          // ★ v401：nameTpl 支持小数位写法 `{v:1}` / `{er:0}`（缺省仍是 2 位）——
+          //   用例：莫宁临界协议内联原来是 `(v*100).toFixed(1)` + `(er).toFixed(0)`，
+          //   搬进数据表要做到**逐字同名**（指纹行会比对 buff 名），所以格式必须能写出来。
           _eb.name = String(_eb.nameTpl)
+            .replace(/\{(v|er):(\d)\}/g, function (_m, _k, _d) {
+              return (_k === "v" ? _newVal * 100 : _erPct).toFixed(Number(_d));
+            })
             .replace(/\{v\}/g, (_newVal * 100).toFixed(2))
             .replace(/\{er\}/g, _erPct.toFixed(2));
         }
@@ -5892,13 +5902,9 @@
         const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated);
         // 莫宁·共鸣解放·临界协议（r11）：「莫宁自身共鸣效率大于 100% 时，每超过 1% 的共鸣效率使该技能
         //   造成伤害的暴击提升 0.5%（上限 80%），并使造成的暴击伤害提升 1%（上限 160%）」（1209.json skill[3]）
-        //   ★ v366（B3 报告 Q10）：随「共鸣效率进面板」一起接上；ER 口径见 panelEROf()
-        if (_moLive && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "r11") {
-          const _erP = Math.max(0, (panelEROf(moKey, nowActive) - 1) * 100);
-          const _crP = Math.min(0.80, _erP * 0.005), _cdP = Math.min(1.60, _erP * 0.01);
-          if (_crP > 0) nowActive.push({ id: "mo_crit_proto", zone: "crit", value: _crP, name: "莫宁·临界协议·暴击+" + (_crP * 100).toFixed(1) + "%(ER" + (100 + _erP).toFixed(0) + "%)" });
-          if (_cdP > 0) nowActive.push({ id: "mo_cdm_proto", zone: "cdm", value: _cdP, name: "莫宁·临界协议·暴伤+" + (_cdP * 100).toFixed(1) + "%" });
-        }
+        //   ★ v401 迁移批 2-4：整段内联已删除 —— 两条改由静态条目 mo_crit_proto / mo_cdm_proto 承担
+        //   （`skill:"r11"` + `erConv:{base:100, per:1, gain:0.5/1, cap:0.8/1.6}` + `dur:0` = 只作用于本击），
+        //   经 TL.triggerBuffs 的 erConv 第二遍换算，口径仍是 panelEROf()。逐位等价见 72 号 §3。
         // 心【霆心域】·电磁模态：目标【电磁效应】每次触发时不再减少层数（1311.json 共鸣回路）
         //   → dotStep 传 noDecay（只对电磁模态生效，别的效应照旧扣层）
         const _dot = TL.dotStep(ev, targetState, nowActive, (xinTxy && xinMode === "电磁") ? { noDecay: true } : null);   // P3c
@@ -6086,9 +6092,9 @@
         const _isHarm = !!sd && sd.type === "谐度破坏";
         const _tEv = ev.t || 0;
         // 莫宁【谐振场】/【强谐振场】（r01/r11）25s，范围内全队偏谐值累积效率 +50%
-        if (chrCN(ev.chr) === "莫宁" && (String(ev.skill) === "r01" || String(ev.skill) === "r11")) {
-          hg.fieldUntil = _tEv + HARM_GAUGE.fieldDur;
-        }
+        //   ★ v401 迁移批 2-4：这条内联已删除 —— 改由 DATA_STATES.莫宁 的 `field:{harm:"t + 25"}`
+        //   规则承担（与 变1 / z11 那两条同一口径；25 = HARM_GAUGE.fieldDur）。
+        //   位置在本行上面的 Mech.pre（`hg.fieldUntil = _hitOpts.mech.field.harm`）已经写好了。
         // 处决：偏谐值满才能施放；成功后清零 + 进入锁定（官方 5s 真空期）
         let _execOK = true, _hgWhy = "";
         const _hgBefore = hg.v;
@@ -6588,13 +6594,10 @@
         }
         // 莫宁重击·反演命中 → 观测标记 30s
         //   v366（B3 报告 Q7）：C1【缄默的观测者】「莫宁为目标附加观测标记时，将同时附加干涉标记」→ 一条挂上两条
-        if (_moLive && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "z21" && _moOK) {
-          const _tZ = ev.t || 0;
-          targetState["观测标记"] = { stacks: 1, until: _tZ + 30 };
-          if ((((ECHO_CONFIG[moKey] || {}).chain) || 0) >= 1) {
-            targetState["干涉标记"] = { stacks: 1, until: _tZ + 20 };   // C1：8s × 2.5
-          }
-        }
+        //   ★ v401 迁移批 2-4：这段内联已删除 —— 两条目标状态改由 DATA_STATES.莫宁 的两条
+        //   `on:"hit", phase:"after"` 规则写（`target:{name:"观测标记", dur:30}` /
+        //   `chainMin:1 → target:{name:"干涉标记", dur:20}`），位置在下面的 Mech.post。
+        //   跨系统桥的边界见该声明的 note（谁写目标状态 / 谁读面板共鸣效率）。
         // 达妮娅·集谐延奏：下一位角色在窗口内附加【集谐·偏移】→ 自身全伤加深 15%→40%
         if (dyMode === "集谐") {
           const _stD = dyNext.get(ev.chr);

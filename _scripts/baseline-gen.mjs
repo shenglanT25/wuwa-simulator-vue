@@ -437,7 +437,31 @@ const ROLES = [
         { t: 1.0, chr: "仇远", skill: "q01" },
         { t: 2.0, chr: "仇远", skill: "a11" },
         { t: 3.0, chr: "仇远", skill: "r1" }
-      ]
+      ],
+      // ★ v401 迁移批 2-4：C6【如是我闻、我见、我言】第二段「退出【淋漓醉墨】→ 600% 气动·声骸技能」
+      //   此前挂的是死引用 `变1`（他技能库里没有这个 code）→ 自 v362 起从未生效，全库没有任何卡守它。
+      //   这张**附加输出轴卡（链 6）**就是给它补的守：轴里按原文跑完一整轮状态机 ——
+      //   z31(变奏 +400) → a11(+100) → a12(+100=600 → 进【淋漓醉墨】，至 9.8+8=17.8) →
+      //   4.5 秒打一次 a13（窗口内，**不该**退出）→ 20 秒打 a01（过了 17.8 → 退出 → 追加 600%）→
+      //   再来一轮（a11/a12 又把挑灯问剑顶到 600 → 第二次进状态）→ 30 秒再退一次（第二次追加）。
+      //   两次退出 = 2 × 10,109.1438 = +20,218.2876（70 号 §5.4 的量化，C339 逐段守）。
+      extra: [{
+        chains: [6],
+        why: "C6 第二段「退出【淋漓醉墨】→ 600% 气动（视为声骸技能伤害）」—— 6 链专属窗口卡："
+          + "两轮「攒满 600 → 进状态 → 窗口内不退 → 8 秒后退出」（每次退出追加 1 段，共 2 段）",
+        rows: [
+          { t: 0.5, chr: "仇远", skill: "z31" },     // 变奏 +400（同时开【竹照】）
+          { t: 1.0, chr: "仇远", skill: "a11" },     // +100 → 500
+          { t: 1.5, chr: "仇远", skill: "a12" },     // +100 → 600 → 进入【淋漓醉墨】（至 9.5）
+          { t: 4.5, chr: "仇远", skill: "a13" },     // 窗口内 → 不退出、不追加
+          { t: 10.0, chr: "仇远", skill: "a01" },    // 过了 9.5 → 退出 → ★ C6 追加（第 1 段）
+          { t: 10.6, chr: "仇远", skill: "z31" },    // 第二轮：变奏再 +400
+          { t: 11.2, chr: "仇远", skill: "a11" },    // 500
+          { t: 11.8, chr: "仇远", skill: "a12" },    // 600 → 再次进入（至 19.8）
+          { t: 20.4, chr: "仇远", skill: "a01" },    // 再次退出 → ★ C6 追加（第 2 段）
+          { t: 21.0, chr: "仇远", skill: "r1" }      // 收尾（万钧一断，C3 的落点）
+        ]
+      }]
     }
   },
   {
@@ -3125,6 +3149,47 @@ for (const role of ROLES) {
     writeJson(path.join(ROT_DIR, rs.file), rotCard);
     written.push(path.join(ROT_DIR, rs.file));
     rotPrinted.push(`${rs.id}（链 ${rs.chain}，${rotCard.expect.hitCount} 命中 / ${rotCard.expect.cum}）`);
+  }
+
+  // ---- 附加输出轴卡（v401 迁移批 2-4）：`rotation.extra = [{ chains:[6], rows:[...], why, tag }]` ----
+  //   为什么需要：有些机制**只在某一条链的某一段窗口**上才出现（仇远 C6「退出【淋漓醉墨】→ 600%」要
+  //   先攒满 600 点挑灯问剑、进 8 秒状态、再退出），而角色原来的那条最短轴（链 0）故意不碰它。
+  //   老卡保持不变（不改 `rotation` 就不会重锁），新卡一律 pending。
+  for (const ex of (role.rotation.extra || [])) {
+    if (!ex || !ex.rows || !ex.rows.length) continue;
+    const exSpecBase = ex.mode ? { ...pv.spec, mode: ex.mode } : pv.spec;
+    const exPanels = (ex.extraPanels || []).map((p) => panelOf(p).spec);
+    const exAll = [exSpecBase].concat(exPanels);
+    eng.installPanels(exAll);
+    const exChains = (Array.isArray(ex.chains) && ex.chains.length) ? ex.chains : [ex.chain];
+    const exTag = ex.tag ? "." + ex.tag : "";
+    for (const c of exChains) {
+      eng.installPanels(exAll);
+      eng.setChain(key, c);
+      const rot = eng.runAxis(ex.rows.map(fullRow));
+      const card = {
+        schema: "ww-baseline/1",
+        id: `rotation/${cn}@c${c}${exTag}`,
+        chr: cn, key, chain: c, multiChain: exChains.length > 1, extra: true,
+        panels: [{ chr: cn, spec: exSpecBase }].concat(exPanels.map((s) => ({ chr: s.key, spec: s }))),
+        rows: ex.rows,
+        why: ex.why || `附加输出轴（链 ${c}）—— 专门守「只在链 ${c} 才出现的机制窗口」`,
+        expect: {
+          cum: Math.round(rot.cum),
+          cumRaw: +rot.cum.toFixed(3),
+          hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3) })),
+          hitCount: rot.hits.length,
+          effTotal: +(rot.effTotal || 0).toFixed(3)
+        },
+        verified: "pending",
+        verifyNote: "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。"
+          + "★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+      };
+      const exFile = `${cn}${exTag}@c${c}.json`;
+      writeJson(path.join(ROT_DIR, exFile), card);
+      written.push(path.join(ROT_DIR, exFile));
+      rotPrinted.push(`${card.id}（链 ${c}，${card.expect.hitCount} 命中 / ${card.expect.cum}）`);
+    }
   }
 
   writeJson(path.join(CARDS_DIR, cn + ".json"), card);

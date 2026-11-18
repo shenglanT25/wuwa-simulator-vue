@@ -467,6 +467,21 @@ window.DATA_BUFFS = [
   //   莫宁自身共鸣效率大于 100% 时，每超过 1% 计算为 0.2%，上限 32%」：
   //   ① 必须目标有【干涉标记】；② 数值由 ER 换算（不是满值 32%）；③ 队伍向。
   //   现改由 runSimulation 的莫宁段按 panelEROf() 动态生成（mo_interfere_cdm），静态条目删除以免白送 32%。
+  // ★ v401 迁移批 2-4（D2 2c「残余搬净」）：临界协议（r11）的两条「按共鸣效率换算」从引擎内联搬进本表。
+  //   原文（_scripts\_appfeng-cache\1209.json skill[3] 共识共鸣解放·临界协议）：
+  //   「莫宁自身共鸣效率大于 100% 时，每超过 1% 的共鸣效率使该技能造成伤害的暴击提升 0.5%（上限 80%），
+  //     并使造成的暴击伤害提升 1%（上限 160%）」
+  //   → erConv.base = 100（「大于 100% 的部分才算」，v401 新增的可选门槛）、per = 1（每 1%）、
+  //     gain = 0.5 / 1、cap = 80 / 160 —— ★ 注意 erConv 的 per/gain/cap 全是**百分数口径**（cap 不是小数！
+  //     守岸人那两条是 cap:12.5 / cap:25），最终 value 由引擎除以 100 变成小数。
+  //   `dur:0` = 只作用于**这一次 r11 自己的命中**（旧内联是把两条 push 进本次命中的 nowActive，不写 buffMap）。
+  //   nameTpl 的 `{v:1}` / `{er:0}` = 与旧内联 `toFixed(1)` / `toFixed(0)` 逐字同名（指纹行会比 buff 名）。
+  { id:"mo_crit_proto", chr:"mo", skill:"r11", dur:0, zone:"crit", value:0.005,
+    erConv:{ base:100, per:1, gain:0.5, cap:80 },
+    nameTpl:"莫宁·临界协议·暴击+{v:1}%(ER{er:0}%)", name:"莫宁·临界协议·暴击(按ER换算)", who:"莫宁" },
+  { id:"mo_cdm_proto",  chr:"mo", skill:"r11", dur:0, zone:"cdm", value:0.01,
+    erConv:{ base:100, per:1, gain:1, cap:160 },
+    nameTpl:"莫宁·临界协议·暴伤+{v:1}%", name:"莫宁·临界协议·暴伤(按ER换算)", who:"莫宁" },
   { id:"mo_c5_mult",  chr:"mo", chain:5, skill:"a01", onlySkills:["r11"], dur:999, zone:"mult", value:0.40, name:"莫宁5链·共鸣解放·临界协议倍率提升40%", who:"莫宁" },
   { id:"mo_c6_dmg",   chr:"mo", chain:6, skill:"a01", onlySkills:["r11"], dur:999, zone:"dmg",  value:4.00, name:"莫宁6链·共鸣解放·临界协议造成的伤害提升400%", who:"莫宁" },
   // —— 清宵共鸣链（官方 6 链，逐条判读）——

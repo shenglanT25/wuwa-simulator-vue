@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-18T10:26:14.796Z ｜ 引擎 6b200a2
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-18T12:13:26.334Z ｜ 引擎 9c1d6f3
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），
 > 再跑 `node _scripts\baseline-run.mjs`；如果数字变了，先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
@@ -954,6 +954,7 @@
 - `rotation/丽贝卡@c3`（输出轴 16 步 / 链 3）：整轴 88813，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丽贝卡@c6`（输出轴 16 步 / 链 6）：整轴 142104，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/仇远`（输出轴 4 步 / 链 0）：整轴 51582，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/仇远@c6`（输出轴 10 步 / 链 6）：整轴 607016，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/今汐@c0`（输出轴 15 步 / 链 0）：整轴 494754，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/今汐@c1`（输出轴 15 步 / 链 1）：整轴 573551，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/今汐@c3`（输出轴 15 步 / 链 3）：整轴 691579，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1119,4 +1120,4 @@
 - `rotation/plan_jin`（预设方案镜像 1091342）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei`（预设方案镜像 2392877）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 
-**合计待人工核 858 条**
+**合计待人工核 859 条**

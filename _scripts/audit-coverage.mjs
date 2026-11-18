@@ -245,6 +245,18 @@ const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
 const htmlLines = html.split("\n");
 const engineChars = [...new Set([...html.matchAll(/chrCN\([^)]*\)\s*===\s*"([^"]+)"/g)].map(m => m[1]))];
 const ENGINE_COUNT = (html.match(/chrCN\([^)]*\)\s*===\s*"/g) || []).length;
+// ★ v401 迁移批 2-4：把「角色**查找**」从「机制**分支**」里拆出来单独计数。
+//   起因：莫宁的三处机制分支搬净后，正则仍抓到她 —— 剩下的那一处是
+//   `const moKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫宁"; })`（跨系统桥要知道「本队在队的那一格」），
+//   它不是「只在她是某角色时才生效的机制分支」，混在一起会让「引擎分支」这个指标失准。
+const ENGINE_FIND = htmlLines.filter((l) => /chrCN\([^)]*\)\s*===\s*"/.test(l) && /\.find\(/.test(l));
+const ENGINE_FIND_COUNT = ENGINE_FIND.length;
+const engineFindChars = [...new Set(ENGINE_FIND.map((l) => (l.match(/chrCN\([^)]*\)\s*===\s*"([^"]+)"/) || [])[1]).filter(Boolean))];
+const ENGINE_BRANCH_COUNT = ENGINE_COUNT - ENGINE_FIND_COUNT;
+const engineBranchChars = engineChars.filter((c) => {
+  // 该角色是否还有「非 find 行」上的分支
+  return htmlLines.some((l) => /chrCN\([^)]*\)\s*===\s*"/.test(l) && !/\.find\(/.test(l) && l.indexOf('"' + c + '"') >= 0);
+});
 // ★ v398 迁移批 2-1：第二类角色硬编码 —— 「额外命中」那一族用的是 `_cnE === "角色"`
 //   （`const _cnE = chrCN(ev.chr)` 的简写），原正则抓不到它，所以 27 号一直少算这一类。
 //   单独统计、单独成行，不改上面那两行的历史口径（v391 的 79→54 处是同一个正则算的）。
@@ -305,7 +317,7 @@ const rows = [];
 for (const chr of CHAR_NAMES) {
   const sk = SKILLS_DB[chr] || [];
   const b = byWho[chr] || { chain: 0, utility: 0, all: 0, needFlag: 0, dur999: 0, fixed: 0 };
-  const engBranch = engineChars.includes(chr) || engineChars2.includes(chr);
+  const engBranch = engineBranchChars.includes(chr) || engineChars2.includes(chr);   // v401：角色查找族不算分支
   const st = STATES_DATA[chr];
   const mods = MODS_DATA.filter(m => m.chr === chr).length;
   const chains = [1, 2, 3, 4, 5, 6].map(n => chainStatus(chr, n, engBranch));
@@ -352,7 +364,8 @@ push(`| 链条目 | ${num("chain")} |`);
 push(`| utility 条目 | ${num("utility")} |`);
 push(`| needFlag 手动门 | ${num("needFlag")} |`);
 push(`| dur>=999 常驻 | ${num("dur999")} |`);
-push(`| 引擎内联角色分支的角色数 | ${engineChars.length}（共 ${ENGINE_COUNT} 处 chrCN(...)===） |`);
+push(`| 引擎内联角色分支的角色数 | ${engineBranchChars.length}（共 ${ENGINE_BRANCH_COUNT} 处 chrCN(...)===） |`);
+push(`| 引擎内联·角色查找族（跨系统桥用，**不算机制分支**） | ${engineFindChars.length} 角色 / ${ENGINE_FIND_COUNT} 处（v401 起单列：${engineFindChars.join("、") || "无"}） |`);
 push(`| 引擎内联角色分支·额外命中族 | ${engineChars2.length} 角色（共 ${ENGINE_COUNT2} 处 \`_cnE ===\`，v398 起单列：${engineChars2.join("、") || "无"}） |`);
 push(`| 引擎动态注入 buff | buffMap.set ${dynBuffSets} ｜ nowActive.push ${dynPush} ｜ _hitOpts 赋值 ${hitOptsAssign} |`);
 push(`| 状态机（引擎） | ${Object.values(STATES).filter(v => v.length).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（v397 删掉 9 个已声明化旧对象；另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
@@ -380,7 +393,7 @@ push(`| 角色 | id | 名称 | 占位 dur |`, `|---|---|---|---|`);
 for (const b of BUFFS.filter(x => x.zone === "utility")) push(`| ${b.who || b.chr} | \`${b.id}\` | ${b.name || ""} | ${b.dur} |`);
 
 push("", `## 3. 引擎硬编码盘点`, "");
-push(`角色名比较出现在这些角色上（共 ${ENGINE_COUNT} 处）：${engineChars.join("、")}`, "");
+push(`角色名比较出现在这些角色上（��� ${ENGINE_COUNT} 处：机制分支 ${ENGINE_BRANCH_COUNT} + 角色查找 ${ENGINE_FIND_COUNT}）：${engineChars.join("、")}`, "");
 push(`额外命中族 \`_cnE === "角色"\`（共 ${ENGINE_COUNT2} 处）：${engineChars2.join("、") || "无"}`, "");
 push(`状态对象（人工表，见脚本 STATES）：`, "");
 push(`| 角色 | 状态对象 |`, `|---|---|`);
@@ -395,4 +408,4 @@ const md = L.join("\n");
 if (!stdoutOnly) await fs.writeFile(OUT_MD, md, "utf8");
 console.log(md.split("\n").slice(0, 40).join("\n"));
 console.log(`\n…（共 ${L.length} 行）${stdoutOnly ? "" : "已写入 " + OUT_MD}`);
-console.log(`\n汇总：角色 ${rows.length} ｜ 技能 ${num("skills")} ｜ BUFFS ${BUFFS.length} ｜ 引擎分支角色 ${engineChars.length} ｜ 分级 A${rows.filter(r => r.grade === "A").length}/B${rows.filter(r => r.grade === "B").length}/C${rows.filter(r => r.grade === "C").length}/D${rows.filter(r => r.grade === "D").length} ｜ ≈${sumHours} 人时`);
+console.log(`\n汇总：角色 ${rows.length} ｜ 技能 ${num("skills")} ｜ BUFFS ${BUFFS.length} ｜ 引擎分支角色 ${engineBranchChars.length}（角色查找另 ${ENGINE_FIND_COUNT} 处） ｜ 分级 A${rows.filter(r => r.grade === "A").length}/B${rows.filter(r => r.grade === "B").length}/C${rows.filter(r => r.grade === "C").length}/D${rows.filter(r => r.grade === "D").length} ｜ ≈${sumHours} 人时`);

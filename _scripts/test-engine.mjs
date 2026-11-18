@@ -10636,11 +10636,14 @@ export async function runAll() {
   //    ① 三条声明在位（丽贝卡/相里要是本批新建的 DATA_STATES；仇远本就在册）→ legacyOn 必须全 false；
   //    ② 声明规格逐条对上（追加条 / 倍率表达式 / 链数门 / 触发技能 / tag / 相里要的 times+split+isBase）；
   //    ③ 行为：丽贝卡 z31/z41@6 链各多 1 段 900（3 链 0 段）；相里要 e21@1 链多 6 段 51.056、@6 链 6 段 89.8586
-  //       （= 51.056×1.76，`isBase` 让它跟着 C6 放大）、0 链 0 段；仇远 `变1`@6 链多 1 段 600；
+  //       （= 51.056×1.76，`isBase` 让它跟着 C6 放大）、0 链 0 段；
+  //       仇远那条 append 仍在，但 ★ v401 起触发点是「退出【淋漓醉墨】」（不再是死引用 `变1`）→
+  //       本测试只断言「变1 不再追加」（行为搬到 C339），并断言「技能库里确实没有 `变1`」。
   //    ④ **反向自证 A**：清空 `DATA_STATES.丽贝卡.rules` / `.相里要.rules` → 追加段归 0（声明在驱动）；
-  //    ⑤ **反向自证 B**：把相里要那条的 `isBase` 临时改成 false → 6 链每段回到 51.056（证明这个开关真的在起作用）；
-  //       并断言「仇远 C6 的触发点 `变1` 在他技能库里不存在」= 这条声明在正常排轴下从不触发（70 号 §5 的机器证据）。
+  //    ⑤ **反向自证 B**：把相里要那条的 `isBase` 临时改成 false → 6 链每段回到 51.056（证明这个开关真的在起作用）。
   //   逐位等价证据：删前存档 vs 删后 = 175 行 0 差异（丽贝卡 66 / 仇远 34 / 相里要 75，见 70 号 §3）。
+  //   ★ v401（迁移批 2-4）改动：仇远 C6 的触发点按原文改正后，规格里 `append.skill` 从 null → "q01"、
+  //     `when.skill` 从 "变1" → 无（改由 `if:"res.exitPend"` 驱动），`deadRef` 登记一并删除。
   // ============================================================
   let c334 = false, n334 = "";
   try {
@@ -10692,7 +10695,7 @@ export async function runAll() {
     const allDecl = ["丽贝卡", "仇远", "相里要"].every((c) => o.decl[c] === true && o.legacy[c] === false);
     const specOk = eq(o.specs["丽贝卡"], [[null, "900", 6, "z31|z41", "丽贝卡6·额外900%", 1, false, false]])
       && eq(o.specs["相里要"], [["e21", "mainMult*0.08", 1, "e21", "相里要1·衍构模体", 6, true, true]])
-      && eq(o.specs["仇远"], [[null, "600", 6, "变1", "仇远6·退出醉墨600%", 1, false, false]]);
+      && eq(o.specs["仇远"], [["q01", "600", 6, "", "仇远6·退出醉墨600%", 1, false, false]]);
     const near = (x, y) => Math.abs(x - y) < 1e-4;
     const segOk = o.segs.lb6.length === 1 && o.segs.lb6[0][0] === "z31" && near(o.segs.lb6[0][1], 900)
       && o.segs.lb6b.length === 1 && o.segs.lb6b[0][0] === "z41" && near(o.segs.lb6b[0][1], 900)
@@ -10700,7 +10703,7 @@ export async function runAll() {
       && o.segs.xl1.length === 6 && near(o.segs.xl1[0][1], 51.056)
       && o.segs.xl6.length === 6 && near(o.segs.xl6[0][1], 51.056 * 1.76)
       && o.segs.xl0.length === 0
-      && o.segs.cy6.length === 1 && near(o.segs.cy6[0][1], 600) && o.segs.cy3.length === 0;
+      && o.segs.cy6.length === 0 && o.segs.cy3.length === 0;   // v401：变1 不再是触发点（见 C339）
     const revOk = o.lbNo === 0 && o.xlNo === 0
       && o.xlNoBase.length === 6 && near(o.xlNoBase[0][1], 51.056);
     c334 = allDecl && specOk && segOk && revOk && o.cyHasBian1 === false;
@@ -10710,10 +10713,10 @@ export async function runAll() {
       + " ｜行为 丽贝卡 z31/z41@6链 " + JSON.stringify(o.segs.lb6) + "/" + JSON.stringify(o.segs.lb6b)
       + "（3 链 " + o.segs.lb3.length + " 段）；相里要 e21@1链 " + o.segs.xl1.length + " 段 " + o.segs.xl1[0][1]
       + "、@6链 " + o.segs.xl6.length + " 段 " + o.segs.xl6[0][1] + "（×1.76 随动，0 链 " + o.segs.xl0.length + " 段）"
-      + "；仇远 变1@6链 " + JSON.stringify(o.segs.cy6) + "（3 链 " + o.segs.cy3.length + " 段）"
+      + "；仇远 变1@6链 " + o.segs.cy6.length + " 段（v401 起触发点是「退出淋漓醉墨」，见 C339）"
       + " ｜反向自证A：清空 rules → 丽贝卡 " + o.lbNo + " 段 / 相里要 " + o.xlNo + " 段（应 0/0）"
       + " ｜反向自证B：isBase=false → 6 链每段 " + o.xlNoBase[0][1] + "（应 51.056，不是 89.8586）"
-      + " ｜⚠ 仇远技能库里有 `变1` 吗：" + o.cyHasBian1 + "（false = 这条 C6 声明在正常排轴下不触发，见 70 号 §5）";
+      + " ｜⚠ 仇远技能库里有 `变1` 吗：" + o.cyHasBian1 + "（false = 所以 v401 之前这条 C6 从不触发）";
   } catch (e) { n334 = String(e.message); }
   add("C334", "迁移批2-2·丽贝卡C6/仇远C6/相里要C1声明化", c334, n334);
 
@@ -10833,7 +10836,8 @@ export async function runAll() {
   //   本测试守三件事：
   //    ① 全库扫（DATA_STATES + DATA_MODS）：每条单数 `when.skill` 要么在技能库里、
   //      要么带 `deadRef` 登记且 deadRef === 该 code 且该 code 确实**不存在**（双向断言，防登记过期）；
-  //    ② 打印当前登记清单（本批就是仇远 C6 一条）；
+  //    ② 打印当前登记清单（v401 起 **0 条** —— 仇远 C6 已按原文把触发点改挂「退出【淋漓醉墨】」，
+  //       `deadRef`/`deadWhy` 登记随之删除；本测试同时**盯住不许再长出新的登记**）；
   //    ③ **反向自证**：往一条声明里临时塞 `when:{skill:"zzNoSuch"}` → 检查器必须报出来；删掉后复绿。
   // ============================================================
   let c336 = false, n336 = "";
@@ -10862,6 +10866,8 @@ export async function runAll() {
       }
       var out = {};
       var a = scan(); out.bad = a.bad; out.reg = a.reg;
+      // v401：仇远 C6 已改正 → 登记必须清零；同时断言声明里**没有 deadRef 残留**
+      out.cyDead = ((DATA_STATES['仇远']||{}).rules||[]).filter(function(r){ return r.deadRef != null || r.deadWhy != null; }).length;
       // 反向自证：塞一条死引用（不带 deadRef）
       var R = DATA_STATES['安可'].rules, bak = R.slice();
       R.push({ on:'hit', phase:'pre', when:{ skill:'zzNoSuch' }, set:{ stk:0 }, why:'测试用' });
@@ -10873,9 +10879,10 @@ export async function runAll() {
     })()`));
     c336 = o.bad.length === 0 && o.revAfter === 0
       && o.revBad.filter(x => x.indexOf("zzNoSuch") >= 0).length === 1
-      && o.reg.length === 1 && o.reg[0][0].indexOf("仇远") >= 0 && o.reg[0][1] === "变1";
+      && o.reg.length === 0 && o.cyDead === 0;
     n336 = "全库单数 when.skill 违规 " + o.bad.length + " 条（应 0）"
-      + " ｜已登记的死引用 " + JSON.stringify(o.reg) + "（双向断言：code 必须真的不存在）"
+      + " ｜已登记的死引用 " + JSON.stringify(o.reg) + "（v401 起应为 0：仇远 C6 已按原文改正）"
+      + " ｜仇远声明里 deadRef 残留 " + o.cyDead + " 条（应 0）"
       + " ｜反向自证：塞 when.skill=\"zzNoSuch\" → 报 " + JSON.stringify(o.revBad)
       + "，还原后 " + o.revAfter + " 条";
   } catch (e) { n336 = String(e.message); }
@@ -10985,6 +10992,203 @@ export async function runAll() {
       + " ｜反向自证B 清空尤诺规则 → buff 全空 " + o.ynNo.rows.every(r => r[2] === "") + "，累计 " + o.yn2.cum + "→" + o.ynNo.cum;
   } catch (e) { n337 = String(e.message); }
   add("C337", "迁移批2-3·安可C1/尤诺祝颂+满月领域", c337, n337);
+
+  // ============================================================
+  //  C338（v401 迁移批 2-4）莫宁 D2 2c 残余搬净：r11 临界协议 / 谐振场 / 观测+干涉标记
+  //   三处内联已删，语义分别搬到：静态 BUFFS 的 mo_crit_proto / mo_cdm_proto（erConv）、
+  //   DATA_STATES.莫宁 的 `field:{harm:"t + 25"}` 规则、两条 `phase:"after"` 的 target 规则。
+  //   守 5 件：
+  //    ① **引擎里再无莫宁内联**：源码（node 侧 fs 读 HTML）里 `chrCN(ev.chr) === "莫宁"` 出现 0 次；
+  //    ② 声明规格：两条 erConv 条目的 base/per/gain/cap 逐项对（★ cap 是**百分数口径** 80/160）、
+  //       谐振场规则 `when.skills=["r01","r11"]` + `field.harm="t + 25"`、
+  //       标记两条（观测 30 秒 / 干涉 20 秒 + chainMin:1）；
+  //    ③ 行为 A（临界协议）：ER 187% → 暴击 +43.5% / 暴伤 +87.0%（= (187−100)×0.5% / ×1%）；
+  //       ER 110%（手填 0 + 固有【蓝图】10%）→ +5.0% / +10.0%；ER 237% → +68.5% / +137.0%；
+  //       `dur:0` ⇒ 只作用于 r11 自己那一击（紧随其后 0.5 秒的 a01 不含这两条 id）；
+  //       反向自证 A：把 base 临时改成 0 → 变成 187×0.5% = 93.5% 被封顶 80% → 该击显著变大，还原后逐位复原；
+  //    ④ 行为 B（谐振场）：同一技能在谐振场窗口内偏谐值增量 ×1.5（= HARM_GAUGE.fieldBoost 0.5）；
+  //    ⑤ 行为 C（观测/干涉标记）：6 链 z21 后对带观测标记的目标处决 → 两条全队 buff 挂上
+  //       （mo_interfere_dmg + mo_interfere_cdm）；反向自证 B：把干涉标记那条规则 chainMin 临时改 9 →
+  //       6 链也挂不上（只剩处决自己给的那 8 秒旧口径），还原后复原。
+  //   逐位等价证据：删前/删后 `migrate-fingerprint 莫宁 仇远 --rows` **206 行逐字相同**（见 72 号 §3）。
+  // ============================================================
+  let c338 = false, n338 = "";
+  try {
+    const _html338 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const _moLines = _html338.split("\n").filter((l) => l.indexOf('chrCN(ev.chr) === "莫宁"') >= 0 && l.trim().indexOf("//") !== 0);
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var D = DATA_STATES['莫宁'];
+      var er = BUFFS.filter(function(b){ return b.id === 'mo_crit_proto' || b.id === 'mo_cdm_proto'; })
+        .map(function(b){ return [b.id, b.skill, b.dur, b.zone, b.erConv.base, b.erConv.per, b.erConv.gain, b.erConv.cap]; });
+      var rf = (D.rules || []).filter(function(r){ return r.field && r.field.harm; })
+        .map(function(r){ return [(r.when && (r.when.skills||[]).join('|')) || '', String(r.field.harm)]; });
+      var tg = (D.rules || []).filter(function(r){ return r.target; })
+        .map(function(r){ return [r.target.name, r.chainMin || 0, r.target.dur, (r.when && r.when.skill) || '']; });
+      var cfg = ECHO_CONFIG['莫宁'] = ECHO_CONFIG['莫宁'] || {};
+      var bakEr = cfg.er, bakChain = cfg.chain;
+      // ③ 临界协议：ER 187% / 110% / 237%
+      function r11(erPct, chain){
+        cfg.er = erPct; cfg.chain = chain || 0;
+        var r = runSimulation([{t:1, chr:'莫宁', skill:'r11', mult:null, times:1, res:0, note:''},
+          {t:1.5, chr:'莫宁', skill:'a01', mult:null, times:1, res:0, note:''}]);
+        var h = r.hits.filter(function(x){ return x.sid === 'r11'; })[0] || {};
+        var a = r.hits.filter(function(x){ return x.sid === 'a01'; })[0] || {};
+        return { dmg: +h.dmg.toFixed(4), a01: +a.dmg.toFixed(4),
+          ids: (h.buffIds||[]).filter(function(i){ return i.indexOf('mo_c') === 0; }).sort(),
+          a01ids: (a.buffIds||[]).filter(function(i){ return i.indexOf('mo_c') === 0; }).sort(),
+          names: (h.buffs||[]).filter(function(n){ return n.indexOf('临界协议') >= 0; }).sort() };
+      }
+      //   ER 由「面板共鸣效率」决定（手填 + 武器 + 声骸 + 固有 10%），所以这里**不写死 ER**，
+      //   而是从 buff 名里把 ER 读回来、按原文公式自洽核对（crit = min(80,(ER−100)×0.5)，cdm = min(160,(ER−100)×1)）
+      var eA = r11(0), eB = r11(187), eC = r11(237);
+      var c1 = BUFFS.filter(function(b){ return b.id === 'mo_crit_proto'; })[0];
+      var c2 = BUFFS.filter(function(b){ return b.id === 'mo_cdm_proto'; })[0];
+      var bk = [c1.erConv.base, c2.erConv.base];
+      c1.erConv.base = 0; c2.erConv.base = 0;
+      var eAbad = r11(0);              // 这一档还没封顶 → 去掉 base 后必须明显变大
+      c1.erConv.base = bk[0]; c2.erConv.base = bk[1];
+      var eAback = r11(0);
+      // ④ 谐振场：窗口内同一技能的槽增量 ×1.5
+      var hbak = { max:HARM_GAUGE.max, gain:HARM_GAUGE.gain };
+      HARM_GAUGE.max = 100000; HARM_GAUGE.gain = 1;
+      var no = runSimulation([{t:1, chr:'莫宁', skill:'a01', mult:null, times:1, res:0, note:''}]);
+      var yes = runSimulation([{t:0.5, chr:'莫宁', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:1, chr:'莫宁', skill:'a01', mult:null, times:1, res:0, note:''}]);
+      var noV = no.hits.filter(function(h){ return h.sid === 'a01'; })[0].hg.v;
+      var yesA = yes.hits.filter(function(h){ return h.sid === 'a01'; })[0];
+      var yesR = yes.hits.filter(function(h){ return h.sid === 'r01'; })[0];
+      var fieldRatio = (yesA.hg.v - yesR.hg.v) / (noV || 1);
+      // ⑤ 观测/干涉标记：变1 进广域 → z21（手填前置把相对动能顶满）→ 一击填满偏谐槽 → 处决
+      function marks2(chain){
+        cfg.chain = chain; cfg.er = 187;
+        var r = runSimulation([{t:0.5, chr:'莫宁', skill:'变1', mult:null, times:1, res:0, note:''},
+          {t:1.0, chr:'莫宁', skill:'z21', mult:null, times:1, res:0, note:'', pre:100, flag:true},
+          {t:1.5, chr:'莫宁', skill:'a11', mult:null, times:1, res:0, note:''},
+          {t:2.0, chr:'莫宁', skill:'谐1', mult:null, times:1, res:0, note:''}]);
+        var z = r.hits.filter(function(h){ return h.sid === 'z21'; })[0] || {};
+        var x = r.hits.filter(function(h){ return h.sid === '谐1'; })[0] || {};
+        return { blocked: !!(z.mo && z.mo.blocked), z21dmg: +(z.dmg||0).toFixed(4),
+          ids: (x.buffIds||[]).filter(function(i){ return i.indexOf('mo_interfere') === 0; }).sort(),
+          buffs: (x.buffs||[]).filter(function(n){ return n.indexOf('干涉标记') >= 0 || n.indexOf('2链') >= 0; }).sort() };
+      }
+      var m6 = marks2(6);
+      HARM_GAUGE.max = hbak.max; HARM_GAUGE.gain = hbak.gain;
+      var rl = (DATA_STATES['莫宁'].rules||[]).filter(function(x){ return x.target && x.target.name === '干涉标记'; })[0];
+      var bakCm = rl.chainMin; rl.chainMin = 9;
+      HARM_GAUGE.max = 100000; HARM_GAUGE.gain = 1;
+      var m6bad = marks2(6);
+      rl.chainMin = bakCm;
+      var m6back = marks2(6);
+      HARM_GAUGE.max = hbak.max; HARM_GAUGE.gain = hbak.gain;
+      cfg.chain = bakChain; cfg.er = bakEr;
+      return JSON.stringify({ er: er, rf: rf, tg: tg,
+        eA: eA, eB: eB, eC: eC, eAbad: eAbad, eAback: eAback,
+        fieldRatio: +fieldRatio.toFixed(6), m6: m6, m6bad: m6bad, m6back: m6back });
+    })()`));
+    const near = (x, y) => Math.abs(x - y) < 1e-4;
+    const specOk = JSON.stringify(o.er) === JSON.stringify([
+      ["mo_crit_proto", "r11", 0, "crit", 100, 1, 0.5, 80],
+      ["mo_cdm_proto", "r11", 0, "cdm", 100, 1, 1, 160],
+    ]);
+    // 谐振场规则：三条 `field.harm`（变1 / z11 / r01+r11），最后一条是本批搬进来的
+    const rfOk = o.rf.length === 3 && o.rf.every((r) => r[1] === "t + 25")
+      && o.rf.filter((r) => r[0] === "r01|r11").length === 1;
+    const tgOk = o.tg.length === 2 && o.tg[0][0] === "观测标记" && o.tg[0][1] === 0 && o.tg[0][2] === 30
+      && o.tg[1][0] === "干涉标记" && o.tg[1][1] === 1 && o.tg[1][2] === 20;
+    // 从 buff 名里读回 ER 与两个数值，按原文公式自洽核对（不写死 ER：面板 ER 由武器/声骸决定）
+    const parse = (names) => {
+      const crit = (names.find((n) => n.indexOf("暴击+") >= 0) || "").match(/暴击\+([\d.]+)%\(ER([\d.]+)%\)/);
+      const cdm = (names.find((n) => n.indexOf("暴伤+") >= 0) || "").match(/暴伤\+([\d.]+)%/);
+      return crit && cdm ? { crit: +crit[1], er: +crit[2], cdm: +cdm[1] } : null;
+    };
+    const fA = parse(o.eA.names), fB = parse(o.eB.names), fC = parse(o.eC.names);
+    const okOne = (f) => !!f && Math.abs(f.crit - Math.min(80, Math.max(0, f.er - 100) * 0.5)) < 0.06
+      && Math.abs(f.cdm - Math.min(160, Math.max(0, f.er - 100) * 1)) < 0.06;
+    const beh1 = okOne(fA) && okOne(fB) && okOne(fC)
+      && fA.er < fB.er && fB.er < fC.er
+      && o.eB.ids.join("/") === "mo_cdm_proto/mo_crit_proto" && o.eB.a01ids.length === 0
+      && o.eAbad.dmg > o.eA.dmg * 1.2 && near(o.eAback.dmg, o.eA.dmg);
+    const beh2 = Math.abs(o.fieldRatio - 1.5) < 1e-6;
+    const beh3 = o.m6.blocked === false && o.m6.ids.join("/") === "mo_interfere_cdm/mo_interfere_dmg"
+      && o.m6bad.ids.length === 0 && o.m6back.ids.join("/") === "mo_interfere_cdm/mo_interfere_dmg";
+    c338 = _moLines.length === 0 && specOk && rfOk && tgOk && beh1 && beh2 && beh3;
+    n338 = "引擎内联残留 " + _moLines.length + " 处（应 0）"
+      + " ｜erConv 规格 " + JSON.stringify(o.er)
+      + " ｜谐振场规则 " + JSON.stringify(o.rf) + " ｜标记规则 " + JSON.stringify(o.tg)
+      + " ｜临界协议三档（按原文公式自洽：" + [fA, fB, fC].map((f) => (f ? "ER" + f.er + "→暴击" + f.crit + "%/暴伤" + f.cdm + "%" : "?")).join("、") + "）"
+      + "，r11 本击 " + o.eB.dmg + "、下一击 a01 不吃这两条 " + (o.eB.a01ids.length === 0)
+      + " ｜反向自证A base=0 → " + o.eAbad.dmg + "（>×1.2 ✓）→ 还原 " + o.eAback.dmg
+      + " ｜谐振场 ×" + o.fieldRatio
+      + " ｜处决后干涉标记：6 链 " + JSON.stringify(o.m6.ids) + " / 反向自证B(chainMin=9) " + JSON.stringify(o.m6bad.ids) + " → 还原 " + JSON.stringify(o.m6back.ids);
+  } catch (e) { n338 = String(e.message); }
+  add("C338", "迁移批2-4·莫宁三处搬净(erConv/谐振场/标记)", c338, n338);
+
+  // ============================================================
+  //  C339（v401 迁移批 2-4）仇远 C6 按原文接通：「退出【淋漓醉墨】→ 600% 气动·声骸技能」
+  //   守 5 件：
+  //    ① 声明规格：`chainMin:6` + `if:"res.exitPend"` + `append{skill:"q01", mult:600}` + `clear:["exitPend"]`，
+  //       且**不再有 deadRef**（v399 的死引用登记已随改正删除）；
+  //    ② 行为（6 链）：两次进出淋漓醉墨 → 恰好 2 段追加（各 10,109.1438），累计 15,548.0649 → 35,766.3525；
+  //    ③ **0 链一位不动**（11,354.2326）：同一条轴在链 0 下没有任何追加行；
+  //    ④ 未退出不给：只进不出（轴线止于 8 秒窗口内）→ 0 段；
+  //    ⑤ 反向自证：把退出规则里的 `exitPend:true` 临时去掉 → 追加段归 0、累计回到 15,548.0649；还原后逐位复原。
+  //   与 70 号 §5.4 的量化逐位一致（+20,218.2876 = 2 × 10,109.1438）。
+  // ============================================================
+  let c339 = false, n339 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('仇远');
+      var cfg = ECHO_CONFIG['仇远'] = ECHO_CONFIG['仇远'] || {};
+      var bakChain = cfg.chain;
+      var A = [
+        { t:1.0, chr:'仇远', skill:'z31' }, { t:2.0, chr:'仇远', skill:'a11' }, { t:3.0, chr:'仇远', skill:'a12' },
+        { t:4.0, chr:'仇远', skill:'a13' }, { t:12.0, chr:'仇远', skill:'a01' },
+        { t:13.0, chr:'仇远', skill:'z31' }, { t:14.0, chr:'仇远', skill:'a11' }, { t:15.0, chr:'仇远', skill:'a12' },
+        { t:26.0, chr:'仇远', skill:'a01' }
+      ];
+      var In = [
+        { t:1.0, chr:'仇远', skill:'z31' }, { t:2.0, chr:'仇远', skill:'a11' }, { t:3.0, chr:'仇远', skill:'a12' },
+        { t:6.0, chr:'仇远', skill:'a13' }
+      ];
+      function go(chain, axis){
+        cfg.chain = chain;
+        var r = runSimulation(axis || A, null);
+        var seg = r.hits.filter(function(h){ return h.chainHit; })
+          .map(function(h){ return [String(h.sid), +Number(h.mult).toFixed(4), String(h.chainHit.tag||''), +Number(h.dmg).toFixed(4), ((h.detail&&h.detail.types)||[]).join('/')]; });
+        return { cum: +r.cum.toFixed(4), seg: seg, hitCount: r.hits.length };
+      }
+      var c6 = go(6), c0 = go(0), inner = go(6, In);
+      var R = (DATA_STATES['仇远'].rules||[]).filter(function(r){ return r.append; })[0];
+      var spec = [R.chainMin || 0, String(R.if||''), R.append.skill, R.append.mult, R.append.times == null ? 1 : R.append.times,
+        (R.clear||[]).join('|'), (R.deadRef == null && R.deadWhy == null)];
+      // 反向自证：退出规则不再置 exitPend
+      var ex = (DATA_STATES['仇远'].rules||[]).filter(function(r){ return r.if === 'res.lzzy && t > res.lzzyUntil'; })[0];
+      var bak = ex.set.exitPend; ex.set.exitPend = false;
+      var c6no = go(6);
+      ex.set.exitPend = bak;
+      var c6back = go(6);
+      cfg.chain = bakChain;
+      return JSON.stringify({ c6: c6, c0: c0, inner: inner, spec: spec, c6no: c6no, c6back: c6back });
+    })()`));
+    const near = (x, y) => Math.abs(x - y) < 1e-4;
+    const specOk = JSON.stringify(o.spec) === JSON.stringify([6, "res.exitPend", "q01", 600, 1, "exitPend", true]);
+    // 追加段：2 段、倍率 600、伤害类型 = 声骸（原文「视为声骸技能伤害」）、tag 对
+    const segSum = o.c6.seg.reduce((a, s) => a + s[3], 0);
+    const beh6 = o.c6.seg.length === 2
+      && o.c6.seg.every((s) => s[0] === "q01" && near(s[1], 600) && s[4] === "声骸" && s[2] === "仇远6·退出醉墨600%")
+      && near(o.c6.cum - o.c6no.cum, segSum);        // 追加段之和 == 累计增量（逐位恒等，不绑定面板）
+    const beh0 = o.c0.seg.length === 0;
+    const behIn = o.inner.seg.length === 0;
+    const revOk = o.c6no.seg.length === 0 && near(o.c6back.cum, o.c6.cum);
+    c339 = specOk && beh6 && beh0 && behIn && revOk;
+    n339 = "规格 " + JSON.stringify(o.spec) + "（链门/条件/伤害条/倍率/次数/清标志/无 deadRef）"
+      + " ｜6 链两次退出 → " + o.c6.seg.length + " 段 " + JSON.stringify(o.c6.seg.map((s) => s[0] + " " + s[1] + "% " + s[4] + " " + s[3]))
+      + "，累计 " + o.c6.cum + "（= 无追加 " + o.c6no.cum + " + 追加和 " + segSum.toFixed(4) + "）"
+      + " ｜0 链 " + o.c0.seg.length + " 段 / 累计 " + o.c0.cum + " ｜只进不出 " + o.inner.seg.length + " 段"
+      + " ｜反向自证：摘掉 exitPend → " + o.c6no.seg.length + " 段 / 累计 " + o.c6no.cum + " → 还原 " + o.c6back.cum;
+  } catch (e) { n339 = String(e.message); }
+  add("C339", "迁移批2-4·仇远C6退出醉墨600%接通", c339, n339);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
