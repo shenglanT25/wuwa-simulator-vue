@@ -5067,10 +5067,20 @@
             }
             var kind = (inter === "骇破·干涉") ? "hack" : "harm";
             var mult = (hr[kind] != null) ? hr[kind] : (hr.mult || 0);
-            // v364 B2：露西 3 链「骇破响应·数据崩解的伤害倍率提升 65%」。
-            //   ★ 倍率基数（hr.hack = 12.0）是**占位值**（官方未公开数据崩解的等级表），
+            // ★ v404 迁移批 2a-1：数据侧「按共鸣链放大响应倍率」—— `harmResp.chainMult = { "3": 1.65 }`
+            //   （取 ≤ 当前链数的最大门槛；不认角色名，任何响应倍率随链条目都能用）。
+            //   首位用户：露西 C3【数据崩解】（1511.json mingzuo C3 逐字「骇破响应·数据崩解的伤害倍率提升 65%」）。
+            //   ⚠ 为什么落数据侧而不是 DATA_STATES：`Mech.harm` 在响应**结算之后**跑，改不了倍率
+            //   （26 号 §4.14 D46）。倍率基数（hr.hack = 12）仍是**占位值**（官方未公开数据崩解的等级表），
             //   这里只按原文的 +65% 缩放该占位基数，不另造绝对数值（29 号报告已登记）。
-            if (chrCN(c) === "露西" && (((ECHO_CONFIG[c] || {}).chain) || 0) >= 3) mult = mult * 1.65;
+            if (hr.chainMult) {
+              var _hl = (ECHO_CONFIG[c] || {}), _hlCh = _hl.chain || 0, _hlBest = null;
+              for (var _hk in hr.chainMult) {
+                var _hkn = Number(_hk);
+                if (_hlCh >= _hkn && (_hlBest === null || _hkn > _hlBest)) _hlBest = _hkn;
+              }
+              if (_hlBest !== null) mult = mult * (Number(hr.chainMult[_hlBest]) || 1);
+            }
             var d = harmResponseDamage(mult, 90, null, null, hb);
             dmgSum += d;
             details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter });
@@ -7023,7 +7033,10 @@
           //   旧实现是 BUFFS 里的 `zhe_c6_bh`（触发挂在 e01「以形写神」上、且乘的是 e01 本身 ×2.2）→ 本批删除该条目。
           // ★ v398 迁移批 2-1：折枝 C6 / 夏空 C6 / 珂莱塔 C3 三条 `_mkE(...)` 内联**已删除**，
           //   现由 data\机制-状态.js 的 DATA_STATES（`append` 原语）产出；等价性 = 删前 --rows 存档 vs 删后逐位比对（69 号 §3）。
-          if (_chE >= 2 && _cnE === "露西" && String(ev.skill) === "e11") _mkE("z21", 450, "露西2·脉冲干扰追加", 1);
+          // ★ v404 迁移批 2a-1：露西 C2 的「脉冲干扰后追加 450% 衍射」也搬进 DATA_STATES.露西
+          //   （append z21 / 450 / 触发 e11 / chainMin:2 / tag 逐字保留）。★ 注意这一族内联**从来没有
+          //   legacyOn 闸门**，所以等价性用「删前 --legacy off --rows 存档 vs 删后同轴」+ 探针
+          //   （`.jxai\tmp\b2a1\probe.mjs`，追加行只在 hits 里可见）证明，见 75 号报告 §2/§3。
           // ★ v375 B5：夏空 C6 的触发点是「夏空或合奏音影**进入音律独奏状态**时」（= 普攻第 4 段 a4 结束后），
           //   原来挂在 r01（共鸣解放）上，与原文不符 —— 原文（1407.json C6）：
           //   「夏空或合奏音影在进入音律独奏状态时可以对周围目标造成 220% 的气动伤害，该伤害视为共鸣解放伤害」

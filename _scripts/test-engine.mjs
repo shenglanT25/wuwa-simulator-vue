@@ -11640,6 +11640,70 @@ export async function runAll() {
   } catch (e) { n346 = String(e.message); }
   add("C346", "千咲/风主 上限+3 命中后", c346, n346);
 
+  // C347 迁移批 2a-1（v404）：露西 C2（脉冲干扰后追加 450% 衍射）与 C3（骇破响应·数据崩解倍率 +65%）
+  //   迁移方式：C2 → `DATA_STATES.露西` 的 append 规则（原引擎「额外命中族」内联，已删）；
+  //             C3 → 数据侧 `harmResp.chainMult:{"3":1.65}`（原 `TL.harmStep` 内联，已删；
+  //                  `Mech.harm` 在响应结算之后跑、改不了倍率，见 26 号 §4.14 D46）。
+  //   断言：① C2 链 0/1 无追加、链 2 起 1 段 z21（mult 450）
+  //         ② 骇破响应伤害 链 0/2 = 58,182.376350、链 3/6 = 96,000.920977（= ×1.65 逐位）
+  //         ③ 反向自证：摘掉 `harmResp.chainMult` → 链 3 回落到链 0 的值；还原后回到 96,000.920977
+  //         ④ 引擎源码里露西已无内联分支（`chrCN(c) === "露西"` / `_cnE === "露西"` 双 0 命中）
+  //   ⚠ 骇破响应伤害在 `effTotal`/`effDetail`（效应账），**不在 `hits[].dmg`** —— 谐1 行的 dmg 只是处决伤害，
+  //     所以 migrate-fingerprint 的指纹照不到这条，本测试就是它的守卫（26 号 §4.13 D43）。
+  let c347 = false, n347 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var cfg = ECHO_CONFIG['露西'] = ECHO_CONFIG['露西'] || {};
+      var oldChain = cfg.chain;
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function harmAxis(){
+        var rows = [mk(0.2,'露西','e01')];                 // 附加【骇破·偏移】（8 秒窗口）
+        for (var i=0;i<33;i++) rows.push(mk(+(0.4+i*0.1).toFixed(2),'露西','a01'));   // 偏谐槽 +3.2/行 → 满 100
+        rows.push(mk(4.0,'露西','谐1'));                   // 处决 → 骇破响应
+        return rows;
+      }
+      function harmDmg(ch){
+        cfg.chain = ch;
+        var r = runSimulation(harmAxis(), null);
+        var hs = (r.effDetail||[]).filter(function(e){ return e.kind; });
+        return { n: hs.length, dmg: hs.length ? hs[0].dmg : 0, kind: hs.length ? hs[0].kind : '' };
+      }
+      function c2(ch){
+        cfg.chain = ch;
+        var r = runSimulation([mk(1,'露西','e11')], null);
+        var ap = r.hits.filter(function(h){ return h.chainHit; });
+        return { n: ap.length, sid: ap.length ? ap[0].sid : '', mult: ap.length ? ap[0].chainHit.mult : 0 };
+      }
+      var out = { c2c0: c2(0), c2c1: c2(1), c2c2: c2(2),
+        h0: harmDmg(0), h2: harmDmg(2), h3: harmDmg(3), h6: harmDmg(6) };
+      var hr = CHARS['露西'].harmResp, bakCM = hr.chainMult;
+      delete hr.chainMult;
+      out.rev = harmDmg(3);
+      hr.chainMult = bakCM;
+      out.restore = harmDmg(3);
+      cfg.chain = oldChain;
+      return JSON.stringify(out);
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const noBranch = !/chrCN\(c\)\s*===\s*"露西"/.test(html) && !/_cnE\s*===\s*"露西"/.test(html);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c347 = o.c2c0.n === 0 && o.c2c1.n === 0 && o.c2c2.n === 1 && o.c2c2.sid === 'z21' && near(o.c2c2.mult, 450)
+      && o.h0.n === 1 && o.h2.n === 1 && o.h3.n === 1 && o.h6.n === 1 && o.h3.kind === '骇破·干涉'
+      && near(o.h0.dmg, 58182.376350) && near(o.h2.dmg, 58182.376350)
+      && near(o.h3.dmg, 96000.920977) && near(o.h6.dmg, 96000.920977)
+      && near(o.h3.dmg / o.h0.dmg, 1.65)
+      && near(o.rev.dmg, 58182.376350) && near(o.restore.dmg, 96000.920977)
+      && noBranch;
+    n347 = "C2：链 0/1 追加 " + o.c2c0.n + "/" + o.c2c1.n + " 段、链 2 " + o.c2c2.n + " 段（" + o.c2c2.sid
+      + " × " + o.c2c2.mult + "）｜C3 骇破响应：" + o.h0.dmg.toFixed(6) + "（链 0）/ " + o.h2.dmg.toFixed(6)
+      + "（链 2）/ " + o.h3.dmg.toFixed(6) + "（链 3）/ " + o.h6.dmg.toFixed(6) + "（链 6）＝ ×"
+      + (o.h3.dmg / o.h0.dmg).toFixed(4)
+      + "｜反向自证：摘掉 harmResp.chainMult → " + o.rev.dmg.toFixed(6) + "（回到链 0 值），还原 → " + o.restore.dmg.toFixed(6)
+      + "｜引擎内联分支：露西 " + (noBranch ? "0 处 ✓" : "仍存在 ✗");
+  } catch (e) { n347 = String(e.message); }
+  add("C347", "露西C2/C3迁移(450/×1.65)", c347, n347);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
