@@ -1,0 +1,1797 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "景燃",
+ "key": "景燃",
+ "canonKey": "景燃",
+ "elem": "热熔",
+ "role": "主C",
+ "generatedAt": "2026-11-18T10:26:14.633Z",
+ "engine": {
+  "git": "6b200a2",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "042892a5955a0bb2b598f593c1da212e91688e2d6c665e4a35a7424d086a6e2e",
+  "testBaseline": {
+   "plan_jin": 1091342,
+   "plan_zanfei": 2392877
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "迁移批 0 · 2 处 D3（面板值缩放类）：①技能直伤里按「每 1000 点生命上限」换算的【阳变阴合】+36 攻击 /【幽而复明】+1.5% 热熔 / C3【阴阳交错】替换为 +50 攻击（r1 后 15 秒）；②C2【命火】= z01/z11 的「每 1000 生命」单价 × 单位数（轴行「资源」列 > 0 = 处于荧惑且命火不为 0）。另覆盖 C4「获护盾时全队全属性 +20%/30s」与 C6（重击易伤 40% + z21 倍率 +80%）。",
+ "panel": {
+  "spec": {
+   "key": "景燃",
+   "set": "mtyxzd",
+   "setName": "冥途夜行之灯",
+   "setAlt": [],
+   "weaponName": "千般渡",
+   "mains": [
+    "1★生命%",
+    "1★生命%",
+    "3★热熔增伤",
+    "3★热熔增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "生命%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "生命%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1534547655162875904",
+   "update": "2026-09-09",
+   "set": "冥途夜行之灯"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：44111",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "",
+   "cost1": "COST1：生命",
+   "subs": "暴击=暴击伤害>生命>重击伤害> 共鸣效率（推荐效率120%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "重击",
+  "expect": {
+   "whiteAtk": 724,
+   "atkPct": 0.475,
+   "fixAtk": 380,
+   "lifePct": 0.596,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 0.87,
+   "critTotal": 0.699,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/景燃/z02",
+   "kind": "skill",
+   "skill": "z02",
+   "skillName": "重击·劫魄伤害",
+   "skillType": "重击",
+   "mult": 234.29,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 21177.747,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 234.29,
+       "dmg": 21177.747,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 21177.747,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 234.29,
+       "dmg": 21177.747,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 86574.629,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 342.063,
+       "dmg": 86574.629,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 86574.629,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 342.063,
+       "dmg": 86574.629,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 86574.629,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 342.063,
+       "dmg": 86574.629,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 86574.629,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 342.063,
+       "dmg": 86574.629,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 121204.481,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 342.063,
+       "dmg": 121204.481,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=86574.629 / c6=121204.481（共 3 档）"
+  },
+  {
+   "id": "case/景燃/z12",
+   "kind": "skill",
+   "skill": "z12",
+   "skillName": "重击·踏罡伤害",
+   "skillType": "重击",
+   "mult": 240.38,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 21728.229,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 240.38,
+       "dmg": 21728.229,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 21728.229,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 240.38,
+       "dmg": 21728.229,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 88825,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 350.955,
+       "dmg": 88825,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 88825,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 350.955,
+       "dmg": 88825,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 88825,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 350.955,
+       "dmg": 88825,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 88825,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 350.955,
+       "dmg": 88825,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 124355.001,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 350.955,
+       "dmg": 124355.001,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=88825.000 / c6=124355.001（共 3 档）"
+  },
+  {
+   "id": "case/景燃/e11",
+   "kind": "skill",
+   "skill": "e11",
+   "skillName": "黄泉渡伤害",
+   "skillType": "重击",
+   "mult": 258.47,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 23363.405,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 258.47,
+       "dmg": 23363.405,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 42054.13,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 465.246,
+       "dmg": 42054.13,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 42054.13,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 465.246,
+       "dmg": 42054.13,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 42054.13,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 465.246,
+       "dmg": 42054.13,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 42054.13,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 465.246,
+       "dmg": 42054.13,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 42054.13,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 465.246,
+       "dmg": 42054.13,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 58875.781,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 465.246,
+       "dmg": 58875.781,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=42054.130 / c6=58875.781（共 3 档）"
+  },
+  {
+   "id": "case/景燃/z21",
+   "kind": "skill",
+   "skill": "z21",
+   "skillName": "魑魅魍魉伤害",
+   "skillType": "重击",
+   "mult": 83.51,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 7548.566,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 83.51,
+       "dmg": 7548.566,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 7548.566,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 83.51,
+       "dmg": 7548.566,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 7548.566,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 83.51,
+       "dmg": 7548.566,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 7548.566,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 83.51,
+       "dmg": 7548.566,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 7548.566,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 83.51,
+       "dmg": 7548.566,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 7548.566,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 83.51,
+       "dmg": 7548.566,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 19022.388,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 150.318,
+       "dmg": 19022.388,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=19022.388（共 2 档）"
+  },
+  {
+   "id": "case/景燃/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "万鬼同葬伤害",
+   "skillType": "重击",
+   "mult": 745.2,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 79399.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 79399.377,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 79399.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 79399.377,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 79399.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 79399.377,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 79399.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 79399.377,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 79399.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 79399.377,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 79399.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 79399.377,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 111159.128,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 745.2,
+       "dmg": 111159.128,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=111159.128（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/景燃~布兰特/z02/c4Shield",
+   "kind": "source",
+   "target": "景燃",
+   "targetSkill": "z02",
+   "panels": [
+    {
+     "chr": "布兰特",
+     "spec": {
+      "key": "布兰特",
+      "set": "wjltzy",
+      "setName": "无惧浪涛之勇",
+      "setAlt": [],
+      "weaponName": "不灭航路",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率",
+       "3★共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 787,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "景燃",
+     "spec": {
+      "key": "景燃",
+      "set": "mtyxzd",
+      "setName": "冥途夜行之灯",
+      "setAlt": [],
+      "weaponName": "千般渡",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 0.596,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "景燃": 4,
+    "布兰特": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "a11"
+    },
+    {
+     "t": 2,
+     "chr": "景燃",
+     "skill": "z02"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "景燃",
+     "skill": "z02"
+    }
+   ],
+   "expect": {
+    "targetDmg": 95362.454,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 342.063,
+      "dmg": 95362.454,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 86574.629,
+    "soloHits": 1,
+    "ratio": 1.101505777,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.05,
+     1.25
+    ]
+   },
+   "note": "维度②「吃」·4 链：景燃 C4「获得护盾时，队伍中所有角色全属性伤害加成 +20%/30 秒」；盾由布兰特 a11【火焰归亡曲】提供（SHIELD_GRANT 布兰特 a11 = 30 秒）。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/景燃~布兰特/z02/noShield",
+   "kind": "source",
+   "target": "景燃",
+   "targetSkill": "z02",
+   "panels": [
+    {
+     "chr": "布兰特",
+     "spec": {
+      "key": "布兰特",
+      "set": "wjltzy",
+      "setName": "无惧浪涛之勇",
+      "setAlt": [],
+      "weaponName": "不灭航路",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率",
+       "3★共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 787,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "景燃",
+     "spec": {
+      "key": "景燃",
+      "set": "mtyxzd",
+      "setName": "冥途夜行之灯",
+      "setAlt": [],
+      "weaponName": "千般渡",
+      "mains": [
+       "1★生命%",
+       "1★生命%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "生命%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 724,
+      "atkPct": 0.475,
+      "fixAtk": 380,
+      "lifePct": 0.596,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "景燃": 4,
+    "布兰特": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "布兰特",
+     "skill": "a01"
+    },
+    {
+     "t": 2,
+     "chr": "景燃",
+     "skill": "z02"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "景燃",
+     "skill": "z02"
+    }
+   ],
+   "expect": {
+    "targetDmg": 86574.629,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 342.063,
+      "dmg": 86574.629,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 86574.629,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度②「不吃」对照组：布兰特 a01（不给护盾）→ 景燃必须一位不变。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/景燃/r1/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.079472304,
+    "formula": "(1+0.2583+0.1)/(1+0.2583)",
+    "formulaValue": 1.079472304,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 7111.262776,
+     "dmgMult": 1.2583,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 7676.411213
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0.2583+0.1)/(1+0.2583)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/景燃/r1/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 7111.262776,
+     "dmgMult": 1.2583,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 7822.389054
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/景燃/r1/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.046948357,
+    "formula": "critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.046948357,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 7111.262776,
+     "dmgMult": 1.2583,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 7445.124878
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/景燃/r1/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.024413146,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.024413146,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 7111.262776,
+     "dmgMult": 1.2583,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 7284.871069
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/景燃/r1/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 7111.262776,
+     "dmgMult": 1.2583,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 7494.665998
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

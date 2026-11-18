@@ -2431,6 +2431,372 @@ const ROLES = [
         { t: 5.8, chr: "漂泊者-衍射", skill: "延1" }
       ]
     }
+  },
+
+  // ==========================================================================
+  // ★ v396 迁移批 0（64 号 §5 批 0）：给 6 个「既无基准卡、也无指纹轴」的角色补覆盖。
+  //   这 6 人是引擎里按角色名分支最多的一批（达妮娅 11 处 / 心 6 / 景燃 2 / 露西 2 / 丽贝卡 1 / 穗穗 1），
+  //   迁移前必须先把「迁移前后数字逐位不变」的落点建起来（报告：机制交流\67-迁移批0覆盖补齐报告.md）。
+  //   都**不在预设两队** → 新卡全 pending、C5 基线一位不动。
+  //   ★ 新增能力（只服务本批，不影响老卡）：`comp.modes` / `rotation.mode` —— 给指定角色装共鸣模态
+  //     （心=电磁 才走【霆心域】、达妮娅=集谐 才走「集谐·偏移」那半条）。写进 spec.mode，跑测器按卡复跑同口径。
+  // ==========================================================================
+  {
+    chr: "达妮娅",
+    pending: true,
+    why: "迁移批 0 · 全库引擎角色分支最多（11 处）。抓「聚爆 / 集谐 两条模态分支」「C3 黯核满 +1200% 且视为共鸣解放」"
+      + "「r02 每消耗 1 枚黯核倍率 +150%」「r31 蚀域 7 次 ×（4 秒 / 4 链 3 秒）」「C2 聚爆后热熔 +50% / 集谐后谐度 +20」"
+      + "「C6 熵变期间攻击 +90%、热熔 +60% 与 r11 引爆 +200%」「r21 熵变强化攻击 +30/90%」。",
+    cases: ["r21", "r31", "r02", "e01", "变11"],
+    comps: [
+      {
+        id: "comp/达妮娅~赞妮/z13/jxMode-outro",
+        target: "赞妮", targetSkill: "z13", panels: ["达妮娅", "赞妮"],
+        modes: { 达妮娅: "集谐" }, chains: { 达妮娅: 0, 赞妮: 0 },
+        axis: [{ t: 1, chr: "达妮娅", skill: "延1" }, { t: 2, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 2, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.02, 1.25],
+        note: "维度②「吃」·集谐模态：达妮娅 延1【未竟的谎言】→「下一位登场角色全伤害加深 15%（16 秒）」"
+          + "（原文：附加【集谐·偏移】后该份加深提升到 40%）→ 下一位是赞妮 z13。"
+          + "★ 观测量用赞妮（衍射主 C）而不是达妮娅自己：延1 的受益者是「下一位登场角色」，self 轴里没有下一位。"
+      },
+      {
+        id: "comp/达妮娅~赞妮/z13/jxMode-noTrigger",
+        target: "赞妮", targetSkill: "z13", panels: ["达妮娅", "赞妮"],
+        modes: { 达妮娅: "集谐" }, chains: { 达妮娅: 0, 赞妮: 0 },
+        axis: [{ t: 1, chr: "达妮娅", skill: "e11" }, { t: 2, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 2, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照组：前置换成达妮娅 e11（不施放延1，集谐那半条不触发）→ 赞妮必须一位不变。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r31", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r31", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r31", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r31", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r31", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "达妮娅", skill: "变01" },
+        { t: 1.0, chr: "达妮娅", skill: "a11" },
+        { t: 1.6, chr: "达妮娅", skill: "a12" },
+        { t: 2.2, chr: "达妮娅", skill: "a13" },
+        { t: 2.8, chr: "达妮娅", skill: "a14" },
+        { t: 3.4, chr: "达妮娅", skill: "e01" },
+        { t: 4.0, chr: "达妮娅", skill: "z01" },
+        { t: 4.6, chr: "达妮娅", skill: "r01" },
+        { t: 5.2, chr: "达妮娅", skill: "r02", res: 3 },
+        { t: 6.0, chr: "达妮娅", skill: "r21" },
+        { t: 7.0, chr: "达妮娅", skill: "z11" },
+        { t: 8.0, chr: "达妮娅", skill: "e11" },
+        { t: 9.0, chr: "达妮娅", skill: "延1" },
+        { t: 30.5, chr: "达妮娅", skill: "a04" },
+        { t: 31.0, chr: "达妮娅", skill: "e01" },
+        { t: 32.0, chr: "达妮娅", skill: "r31" },
+        { t: 34.0, chr: "达妮娅", skill: "r11" },
+        { t: 36.0, chr: "达妮娅", skill: "谐1" }
+      ]
+    }
+  },
+  {
+    chr: "心",
+    pending: true,
+    why: "迁移批 0 · 6 处分支（含 2 处跨角色 D4：同奏前置状态、延奏只给「除心以外」）。"
+      + "输出轴走【电磁模态】：C1「进战霆心域补 50 层」+ e01「42% × 霆心域层数 × 电磁倍率」+ r01「1500% × 电磁倍率」"
+      + "（3 链）+ 4 链「附加电磁效应 → 全队全属性 +20%/30s」+ C6「电磁伤害可暴击」。"
+      + "同奏那半条（变3/变6 固有 +50% 攻击、C1 诸相同奏倍率 +15%）由单技能卡与指纹轴覆盖。",
+    cases: ["r01", "z05", "e03", "变3", "变6"],
+    comps: [
+      {
+        id: "comp/心~丽贝卡/z31/dianMode-outro",
+        target: "丽贝卡", targetSkill: "z31", panels: ["心", "丽贝卡"],
+        modes: { 心: "电磁" }, chains: { 心: 0, 丽贝卡: 0 },
+        axis: [{ t: 1, chr: "心", skill: "延1" }, { t: 2, chr: "丽贝卡", skill: "z31" }],
+        soloAxis: [{ t: 2, chr: "丽贝卡", skill: "z31" }],
+        expectRange: [1.05, 1.3],
+        note: "维度②「吃」·电磁模态：心 延1【身作千灯】→「队伍中除心以外的角色导电伤害加深 20%（20 秒）」。"
+          + "观测量取丽贝卡 z31（导电）而不是衍射角色 —— 同一条 buff 对非导电角色必须 0 收益（属性过滤）。"
+      },
+      {
+        id: "comp/心~丽贝卡/z31/dianMode-noTrigger",
+        target: "丽贝卡", targetSkill: "z31", panels: ["心", "丽贝卡"],
+        modes: { 心: "电磁" }, chains: { 心: 0, 丽贝卡: 0 },
+        axis: [{ t: 1, chr: "心", skill: "e02" }, { t: 2, chr: "丽贝卡", skill: "z31" }],
+        soloAxis: [{ t: 2, chr: "丽贝卡", skill: "z31" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照组：前置换成心 e02（不施放延1）→ 丽贝卡必须一位不变。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r01", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r01", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r01", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r01", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r01", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      mode: "电磁",
+      extraPanels: ["丽贝卡"],
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "心", skill: "z05" },
+        { t: 1.5, chr: "心", skill: "e01" },
+        { t: 2.5, chr: "心", skill: "z07" },
+        { t: 3.5, chr: "心", skill: "e03" },
+        { t: 4.5, chr: "心", skill: "r01" },
+        { t: 5.5, chr: "心", skill: "r02" },
+        { t: 6.5, chr: "心", skill: "e02" },
+        { t: 7.5, chr: "心", skill: "变4" },
+        { t: 8.0, chr: "心", skill: "变3" },
+        { t: 9.0, chr: "心", skill: "变6" },
+        { t: 10.0, chr: "心", skill: "变2" },
+        { t: 11.0, chr: "心", skill: "变5" },
+        { t: 12.0, chr: "心", skill: "a08" },
+        { t: 13.0, chr: "心", skill: "延1" },
+        { t: 13.5, chr: "丽贝卡", skill: "z31" },
+        { t: 15.0, chr: "心", skill: "谐1" }
+      ]
+    }
+  },
+  {
+    chr: "景燃",
+    pending: true,
+    why: "迁移批 0 · 2 处 D3（面板值缩放类）：①技能直伤里按「每 1000 点生命上限」换算的"
+      + "【阳变阴合】+36 攻击 /【幽而复明】+1.5% 热熔 / C3【阴阳交错】替换为 +50 攻击（r1 后 15 秒）；"
+      + "②C2【命火】= z01/z11 的「每 1000 生命」单价 × 单位数（轴行「资源」列 > 0 = 处于荧惑且命火不为 0）。"
+      + "另覆盖 C4「获护盾时全队全属性 +20%/30s」与 C6（重击易伤 40% + z21 倍率 +80%）。",
+    cases: ["z02", "z12", "e11", "z21", "r1"],
+    comps: [
+      {
+        id: "comp/景燃~布兰特/z02/c4Shield",
+        target: "景燃", targetSkill: "z02", panels: ["布兰特", "景燃"], chains: { 景燃: 4, 布兰特: 0 },
+        axis: [{ t: 1, chr: "布兰特", skill: "a11" }, { t: 2, chr: "景燃", skill: "z02" }],
+        soloAxis: [{ t: 2, chr: "景燃", skill: "z02" }],
+        expectRange: [1.05, 1.25],
+        note: "维度②「吃」·4 链：景燃 C4「获得护盾时，队伍中所有角色全属性伤害加成 +20%/30 秒」；"
+          + "盾由布兰特 a11【火焰归亡曲】提供（SHIELD_GRANT 布兰特 a11 = 30 秒）。"
+      },
+      {
+        id: "comp/景燃~布兰特/z02/noShield",
+        target: "景燃", targetSkill: "z02", panels: ["布兰特", "景燃"], chains: { 景燃: 4, 布兰特: 0 },
+        axis: [{ t: 1, chr: "布兰特", skill: "a01" }, { t: 2, chr: "景燃", skill: "z02" }],
+        soloAxis: [{ t: 2, chr: "景燃", skill: "z02" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照组：布兰特 a01（不给护盾）→ 景燃必须一位不变。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r1", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r1", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r1", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r1", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r1", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      extraPanels: ["布兰特"],
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "景燃", skill: "z01", res: 1 },
+        { t: 1.0, chr: "景燃", skill: "z02" },
+        { t: 1.6, chr: "景燃", skill: "e01" },
+        { t: 2.2, chr: "景燃", skill: "e11" },
+        { t: 2.8, chr: "景燃", skill: "e21" },
+        { t: 3.4, chr: "景燃", skill: "e31" },
+        { t: 4.0, chr: "景燃", skill: "z11", res: 1 },
+        { t: 4.6, chr: "景燃", skill: "z12" },
+        { t: 5.2, chr: "布兰特", skill: "a11" },
+        { t: 6.0, chr: "景燃", skill: "r1" },
+        { t: 7.0, chr: "景燃", skill: "z01", res: 1 },
+        { t: 8.0, chr: "景燃", skill: "z11", res: 1 },
+        { t: 9.0, chr: "景燃", skill: "z02" },
+        { t: 10.0, chr: "景燃", skill: "z21" },
+        { t: 12.0, chr: "景燃", skill: "变1" },
+        { t: 13.0, chr: "景燃", skill: "延1" },
+        { t: 22.0, chr: "景燃", skill: "z01", res: 1 },
+        { t: 23.0, chr: "景燃", skill: "谐1" }
+      ]
+    }
+  },
+  {
+    chr: "露西",
+    pending: true,
+    why: "迁移批 0 · 2 处 D2（B2 已声明化 SQL 状态机，旧内联仍在）：①C3「骇破响应·数据崩解倍率 +65%」（×1.65）；"
+      + "②C2「脉冲干扰后追加 450% 衍射」+ 共鸣回路 SQL（e21 获得 1 层 → z31 消耗并 +270%／2 链 +560%）。"
+      + "另覆盖 C1（变奏后攻击 +20%/14s）、C3 覆写篡改倍率 +50%/爆伤 +100%、C4（附加骇破偏移 → 全队全属性 +20%）。",
+    cases: ["r01", "r11", "z31", "e11", "变1"],
+    comps: [
+      {
+        // ★「附加【骇破·偏移】」这条触发要**两次事件**：第一次把偏移挂上（applyEffects 阶段），
+        //   第二次露西自己的命中才看得见 appliedEffects（Engine.Buff.isActive 只认「本角色触发」）。
+        //   所以轴 = 露西 e01（挂偏移）→ 露西 a01（触发 C4）→ 赞妮 z13（观测量）。
+        id: "comp/露西~赞妮/z13/c4Hack",
+        target: "赞妮", targetSkill: "z13", panels: ["露西", "赞妮"], chains: { 露西: 4, 赞妮: 0 },
+        axis: [{ t: 1, chr: "露西", skill: "e01" }, { t: 2, chr: "露西", skill: "a01" }, { t: 3, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 3, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.05, 1.3],
+        note: "维度②「吃」·4 链：露西 C4「队伍中角色附加【骇破·偏移】后，全队全属性伤害加成 +20%/20 秒」；"
+          + "露西 e01【有效载荷突进】的 applyOffset = 骇破·偏移（同一份数据也是「骇破响应」的入口）。"
+      },
+      {
+        id: "comp/露西~赞妮/z13/c3NoHack",
+        target: "赞妮", targetSkill: "z13", panels: ["露西", "赞妮"], chains: { 露西: 3, 赞妮: 0 },
+        axis: [{ t: 1, chr: "露西", skill: "e01" }, { t: 2, chr: "露西", skill: "a01" }, { t: 3, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 3, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照组：同一条轴但露西 3 链（C4 是 4 链条款）→ 赞妮必须一位不变（链门对照）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "r01", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "r01", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "r01", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "r01", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "r01", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "露西", skill: "a01" },
+        { t: 1.0, chr: "露西", skill: "a02" },
+        { t: 1.5, chr: "露西", skill: "a03" },
+        { t: 2.0, chr: "露西", skill: "a04" },
+        { t: 2.5, chr: "露西", skill: "z01" },
+        { t: 3.0, chr: "露西", skill: "z02" },
+        { t: 3.5, chr: "露西", skill: "e01" },
+        { t: 4.0, chr: "露西", skill: "e11" },
+        { t: 5.0, chr: "露西", skill: "e21" },
+        { t: 6.0, chr: "露西", skill: "z31" },
+        { t: 7.0, chr: "露西", skill: "r01" },
+        { t: 8.0, chr: "露西", skill: "z41" },
+        { t: 9.0, chr: "露西", skill: "r11" },
+        { t: 10.0, chr: "露西", skill: "r11b" },
+        { t: 11.0, chr: "露西", skill: "变1" },
+        { t: 12.0, chr: "露西", skill: "延1" },
+        { t: 13.0, chr: "露西", skill: "谐1" }
+      ]
+    }
+  },
+  {
+    chr: "丽贝卡",
+    pending: true,
+    why: "迁移批 0 · 1 处 D2（额外命中串 `_mkE`：哒哒哒/砰砰砰额外 900% 导电，6 链）。"
+      + "另覆盖：共鸣回路猎手 / 铁胆双模式（暴伤 +30% / 无视防御 15%）、C1 猎手铁胆系倍率 +50%、"
+      + "C2（变奏/解放后全队全属性 +20%/30s、附加骇破偏移后全伤害加深 15%/30s）、C6（普攻伤害加成 ×1.4 乘算）、"
+      + "固有【有破绽！】解放后全队攻击 +20%/30s、骇破响应 z31b。",
+    cases: ["z31", "z41", "r02", "变01", "a01"],
+    comps: [
+      {
+        id: "comp/丽贝卡~赞妮/z13/gyAtk",
+        target: "赞妮", targetSkill: "z13", panels: ["丽贝卡", "赞妮"], chains: { 丽贝卡: 0, 赞妮: 0 },
+        axis: [{ t: 1, chr: "丽贝卡", skill: "r01" }, { t: 2, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 2, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.05, 1.15],
+        note: "维度②「吃」：丽贝卡固有【有破绽！】「共鸣解放后全队攻击 +20%/30 秒」（lbk_gy_atk2, skill:r01）。"
+          + "观测量赞妮 z13（攻击区加算池，所以不是 1.20 而是 (1+0.2+基础攻击%)/(1+基础攻击%)）。"
+      },
+      {
+        id: "comp/丽贝卡~赞妮/z13/noR01",
+        target: "赞妮", targetSkill: "z13", panels: ["丽贝卡", "赞妮"], chains: { 丽贝卡: 0, 赞妮: 0 },
+        axis: [{ t: 1, chr: "丽贝卡", skill: "e01" }, { t: 2, chr: "赞妮", skill: "z13" }],
+        soloAxis: [{ t: 2, chr: "赞妮", skill: "z13" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照组：前置换成丽贝卡 e01（不施放共鸣解放）→ 赞妮必须一位不变。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "z31", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "z31", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "z31", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "z31", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "z31", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "丽贝卡", skill: "a01" },
+        { t: 1.0, chr: "丽贝卡", skill: "a02" },
+        { t: 1.5, chr: "丽贝卡", skill: "a03" },
+        { t: 2.0, chr: "丽贝卡", skill: "z01" },
+        { t: 2.5, chr: "丽贝卡", skill: "s01" },
+        { t: 3.0, chr: "丽贝卡", skill: "e01" },
+        { t: 3.5, chr: "丽贝卡", skill: "e11" },
+        { t: 4.0, chr: "丽贝卡", skill: "z31" },
+        { t: 5.0, chr: "丽贝卡", skill: "z41" },
+        { t: 6.0, chr: "丽贝卡", skill: "z11" },
+        { t: 7.0, chr: "丽贝卡", skill: "r01" },
+        { t: 8.0, chr: "丽贝卡", skill: "r02" },
+        { t: 9.0, chr: "丽贝卡", skill: "变01" },
+        { t: 10.0, chr: "丽贝卡", skill: "变11" },
+        { t: 11.0, chr: "丽贝卡", skill: "延1" },
+        { t: 12.0, chr: "丽贝卡", skill: "谐1" }
+      ]
+    }
+  },
+  {
+    chr: "穗穗",
+    pending: true,
+    why: "迁移批 0 · 1 处 D2：C2「山河水境内队伍角色附加【光噪/聚爆/霜渐/风蚀/电磁效应】后，"
+      + "使**触发该效果的角色**暴击伤害 +50%（30 秒）」—— 全库唯一「按触发者给 buff」的写法。"
+      + "另覆盖：霜渐来源（a14 附加 1 层 → 霜渐本体伤害，v395 默认开）、C5 濯雨系倍率 +100%、"
+      + "C6（泠泠/醒春潮爆伤 +500%）、e11/变1 的生命倍率口径。",
+    cases: ["a11", "a14", "e11", "z1", "变1"],
+    comps: [
+      {
+        // ★ 观测量必须比「挂效应的那一击」更晚：C2 的 cdm 是**触发那一击之后**才进 buffMap 的，
+        //   所以轴 = 达妮娅 a13（附加聚爆，触发 C2）→ 达妮娅 a14（观测量）。
+        id: "comp/穗穗~达妮娅/a14/c2Cdm",
+        target: "达妮娅", targetSkill: "a14", panels: ["穗穗", "达妮娅"], chains: { 穗穗: 2, 达妮娅: 0 },
+        axis: [{ t: 1, chr: "穗穗", skill: "e01" }, { t: 2, chr: "达妮娅", skill: "a13" }, { t: 3, chr: "达妮娅", skill: "a14" }],
+        soloAxis: [{ t: 2, chr: "达妮娅", skill: "a13" }, { t: 3, chr: "达妮娅", skill: "a14" }],
+        expectRange: [1.1, 1.3],
+        note: "维度②「吃」·2 链：达妮娅 a13 附加【聚爆效应】→ 穗穗 C2 给**触发者**达妮娅暴击伤害 +50%/30 秒。"
+          + "观测量是达妮娅而不是穗穗自己 —— 这正是「只给触发者」这条原文口径的判据（换成穗穗自己观测会恒为 1）。"
+          + "★ 两臂都带 a13：a13 本身会触发达妮娅自己套装（斑驳粉饰之沫）的收益，只留「穗穗在不在队」这一个变量，"
+          + "否则比值里会混进 +15.7% 的套装窗口（本批踩过）。"
+      },
+      {
+        id: "comp/穗穗~达妮娅/a14/c1NoBuff",
+        target: "达妮娅", targetSkill: "a14", panels: ["穗穗", "达妮娅"], chains: { 穗穗: 1, 达妮娅: 0 },
+        axis: [{ t: 1, chr: "穗穗", skill: "e01" }, { t: 2, chr: "达妮娅", skill: "a13" }, { t: 3, chr: "达妮娅", skill: "a14" }],
+        soloAxis: [{ t: 2, chr: "达妮娅", skill: "a13" }, { t: 3, chr: "达妮娅", skill: "a14" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "维度②「不吃」对照组：穗穗 1 链（C2 是 2 链条款）→ 达妮娅必须一位不变（链门对照）。"
+      }
+    ],
+    units: [
+      { zone: "elem", value: 0.1, skill: "a11", label: "属性增伤 +10%" },
+      { zone: "deep", value: 0.1, skill: "a11", label: "全伤加深 +10%" },
+      { zone: "crit", value: 0.1, skill: "a11", label: "暴击率 +10%" },
+      { zone: "cdm", value: 0.2, skill: "a11", label: "暴击伤害 +20%" },
+      { zone: "def", value: 0.1, skill: "a11", label: "无视防御 +10%" }
+    ],
+    rotation: {
+      extraPanels: ["达妮娅"],
+      chains: [0, 1, 3, 6],
+      rows: [
+        { t: 0.5, chr: "穗穗", skill: "a01" },
+        { t: 1.0, chr: "穗穗", skill: "a02" },
+        { t: 1.5, chr: "穗穗", skill: "a03" },
+        { t: 2.0, chr: "穗穗", skill: "a04" },
+        { t: 2.5, chr: "穗穗", skill: "e01" },
+        { t: 3.0, chr: "穗穗", skill: "e21" },
+        { t: 3.5, chr: "穗穗", skill: "a11" },
+        { t: 4.0, chr: "穗穗", skill: "a12" },
+        { t: 4.5, chr: "穗穗", skill: "a13" },
+        { t: 5.0, chr: "穗穗", skill: "a14" },
+        { t: 5.5, chr: "穗穗", skill: "z1" },
+        { t: 6.0, chr: "达妮娅", skill: "a14" },
+        { t: 7.0, chr: "穗穗", skill: "e11" },
+        { t: 7.5, chr: "穗穗", skill: "e31" },
+        { t: 8.0, chr: "穗穗", skill: "e41" },
+        { t: 9.0, chr: "穗穗", skill: "变1" },
+        { t: 10.0, chr: "穗穗", skill: "延1" },
+        { t: 11.0, chr: "穗穗", skill: "谐1" }
+      ]
+    }
   }
 ];
 
@@ -2650,7 +3016,13 @@ for (const role of ROLES) {
 
   // ---- 对比卡（维度②③） ----
   for (const comp of role.comps) {
-    const specs = comp.panels.map((p) => panelOf(p).spec);
+    // ★ v396 批 0：`comp.modes = {角色: 模态}` —— 只给这张对比卡参演的角色装共鸣模态
+    //   （心=电磁 才走【霆心域】/ 延奏导电加深；达妮娅=集谐 才走「集谐·偏移」那半条）。
+    //   模态写进 spec.mode（installPanels 已支持），卡片原样存下来 → 跑测器按同一个模态复跑。
+    const specs = comp.panels.map((p) => {
+      const s = panelOf(p).spec;
+      return (comp.modes && comp.modes[p]) ? { ...s, mode: comp.modes[p] } : s;
+    });
     eng.installPanels(specs);
     for (const [k, v] of Object.entries(comp.chains || {})) eng.setChain(k, v);
     const withMate = eng.runAxis(comp.axis.map(fullRow));
@@ -2663,8 +3035,8 @@ for (const role of ROLES) {
       kind: "source",
       target: comp.target,
       targetSkill: comp.targetSkill,
-      panels: comp.panels.map((p) => ({
-        chr: p, spec: panelOf(p).spec,
+      panels: comp.panels.map((p, i) => ({
+        chr: p, spec: specs[i],
         expect: roundNums(panelOf(p).panel),
         source: panelOf(p).source
       })),
@@ -2713,12 +3085,18 @@ for (const role of ROLES) {
   }
 
   // ---- 输出轴卡（v378：支持 `rotation.chains = [0,1,3,6]` 一轴多链） ----
-  eng.installPanels([pv.spec]);
+  //   ★ v396 批 0：`rotation.mode` —— 整条轴装在某个共鸣模态下跑（心=电磁 → 霆心域那条路才通）；
+  //     `rotation.extraPanels` —— 轴里出现的**非本角色**也要装标准面板（否则她只带 snapshot 的默认配置，
+  //     会随「本次进程里之前装过谁的武器」漂移；丽贝卡 z31 在 心 的轴里就踩过这个坑）。
+  const rotSpecBase = role.rotation.mode ? { ...pv.spec, mode: role.rotation.mode } : pv.spec;
+  const _extraRotSpecs = (role.rotation.extraPanels || []).map((p) => panelOf(p).spec);
+  const rotAllSpecs = [rotSpecBase].concat(_extraRotSpecs);
+  eng.installPanels(rotAllSpecs);
   const rotSpecs = (Array.isArray(role.rotation.chains) && role.rotation.chains.length)
     ? role.rotation.chains.map((c) => ({ chain: c, file: `${cn}@c${c}.json`, id: `rotation/${cn}@c${c}` }))
     : [{ chain: role.rotation.chain, file: `${cn}.json`, id: `rotation/${cn}` }];
   for (const rs of rotSpecs) {
-    eng.installPanels([pv.spec]);
+    eng.installPanels(rotAllSpecs);
     eng.setChain(key, rs.chain);
     const rot = eng.runAxis(role.rotation.rows.map(fullRow));
     const rotCard = {
@@ -2726,7 +3104,7 @@ for (const role of ROLES) {
       id: rs.id,
       chr: cn, key, chain: rs.chain,
       multiChain: rotSpecs.length > 1,
-      panels: [{ chr: cn, spec: pv.spec }],
+      panels: [{ chr: cn, spec: rotSpecBase }].concat(_extraRotSpecs.map((s) => ({ chr: s.key, spec: s }))),
       rows: role.rotation.rows,
       why: rotSpecs.length > 1
         ? `多链输出轴（同一套轴 × 链 ${rs.chain}）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）`

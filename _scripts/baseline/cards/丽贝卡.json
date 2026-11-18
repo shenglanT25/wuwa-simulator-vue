@@ -1,0 +1,1799 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "丽贝卡",
+ "key": "丽贝卡",
+ "canonKey": "丽贝卡",
+ "elem": "导电",
+ "role": "主C（骇破/",
+ "generatedAt": "2026-11-18T10:26:14.715Z",
+ "engine": {
+  "git": "6b200a2",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "042892a5955a0bb2b598f593c1da212e91688e2d6c665e4a35a7424d086a6e2e",
+  "testBaseline": {
+   "plan_jin": 1091342,
+   "plan_zanfei": 2392877
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "迁移批 0 · 1 处 D2（额外命中串 `_mkE`：哒哒哒/砰砰砰额外 900% 导电，6 链）。另覆盖：共鸣回路猎手 / 铁胆双模式（暴伤 +30% / 无视防御 15%）、C1 猎手铁胆系倍率 +50%、C2（变奏/解放后全队全属性 +20%/30s、附加骇破偏移后全伤害加深 15%/30s）、C6（普攻伤害加成 ×1.4 乘算）、固有【有破绽！】解放后全队攻击 +20%/30s、骇破响应 z31b。",
+ "panel": {
+  "spec": {
+   "key": "丽贝卡",
+   "set": "smwgzy",
+   "setName": "碎梦亡鬼之魇",
+   "setAlt": [],
+   "weaponName": "碎骨",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★导电增伤",
+    "3★导电增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "导电增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "导电增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-appfeng",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "template:T-STD",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": null,
+  "mainRaw": null,
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 400,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.72,
+   "skill": 0,
+   "crit": 0.649,
+   "cdm": 0.87,
+   "critTotal": 0.699,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/丽贝卡/z31",
+   "kind": "skill",
+   "skill": "z31",
+   "skillName": "哒哒哒！·猎手伤害",
+   "skillType": "普攻",
+   "mult": 397.66,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 8592.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 8592.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8592.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 8592.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8592.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 8592.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8592.348,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 8592.348,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 9115.971,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 9115.971,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 9115.971,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 9115.971,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 29747.6,
+     "hits": 2,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.66,
+       "dmg": 9115.971,
+       "auto": 0
+      },
+      {
+       "idx": 2,
+       "mult": 900,
+       "dmg": 20631.629,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=9115.971 / c6=29747.600（共 3 档）"
+  },
+  {
+   "id": "case/丽贝卡/z41",
+   "kind": "skill",
+   "skill": "z41",
+   "skillName": "砰砰砰！·铁胆伤害",
+   "skillType": "普攻",
+   "mult": 278.34,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5852.409,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 5852.409,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5852.409,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 5852.409,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 5852.409,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 5852.409,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 5852.409,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 5852.409,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6159.573,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 6159.573,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 6159.573,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 6159.573,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 26076.28,
+     "hits": 2,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 278.34,
+       "dmg": 6159.573,
+       "auto": 0
+      },
+      {
+       "idx": 2,
+       "mult": 900,
+       "dmg": 19916.707,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=6159.573 / c6=26076.280（共 3 档）"
+  },
+  {
+   "id": "case/丽贝卡/r02",
+   "kind": "skill",
+   "skill": "r02",
+   "skillName": "大烟花！伤害",
+   "skillType": "共鸣解放",
+   "mult": 636.2,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 11554.83,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 636.2,
+       "dmg": 11554.83,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 11554.83,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 636.2,
+       "dmg": 11554.83,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 11554.83,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 636.2,
+       "dmg": 11554.83,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 18487.727,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1017.92,
+       "dmg": 18487.727,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 18487.727,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1017.92,
+       "dmg": 18487.727,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 18487.727,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1017.92,
+       "dmg": 18487.727,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 18487.727,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1017.92,
+       "dmg": 18487.727,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=18487.727（共 2 档）"
+  },
+  {
+   "id": "case/丽贝卡/变01",
+   "kind": "skill",
+   "skill": "变01",
+   "skillName": "呜呼，来发大的！伤害",
+   "skillType": "变奏",
+   "mult": 270.4,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5920.589,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 5920.589,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5920.589,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 5920.589,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 6609.029,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 6609.029,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6609.029,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 6609.029,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 7379.802,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 7379.802,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 7379.802,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 7379.802,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 7379.802,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 270.4,
+       "dmg": 7379.802,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=6609.029 / c4=7379.802（共 3 档）"
+  },
+  {
+   "id": "case/丽贝卡/a01",
+   "kind": "skill",
+   "skill": "a01",
+   "skillName": "普攻·猎手第一段伤害",
+   "skillType": "普攻",
+   "mult": 73.52,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 1486.244,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 73.52,
+       "dmg": 1486.244,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 2229.365,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 110.28,
+       "dmg": 2229.365,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 2229.365,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 110.28,
+       "dmg": 2229.365,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 2229.365,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 110.28,
+       "dmg": 2229.365,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 2365.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 110.28,
+       "dmg": 2365.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 2365.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 110.28,
+       "dmg": 2365.224,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 2365.224,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 110.28,
+       "dmg": 2365.224,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=2229.365 / c4=2365.224（共 3 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/丽贝卡~赞妮/z13/gyAtk",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "丽贝卡",
+     "spec": {
+      "key": "丽贝卡",
+      "set": "smwgzy",
+      "setName": "碎梦亡鬼之魇",
+      "setAlt": [],
+      "weaponName": "碎骨",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 400,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-appfeng",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "丽贝卡": 0,
+    "赞妮": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "丽贝卡",
+     "skill": "r01"
+    },
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 59351.919,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 59351.919,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1.08176302,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.05,
+     1.15
+    ]
+   },
+   "note": "维度②「吃」：丽贝卡固有【有破绽！】「共鸣解放后全队攻击 +20%/30 秒」（lbk_gy_atk2, skill:r01）。观测量赞妮 z13（攻击区加算池，所以不是 1.20 而是 (1+0.2+基础攻击%)/(1+基础攻击%)）。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/丽贝卡~赞妮/z13/noR01",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "丽贝卡",
+     "spec": {
+      "key": "丽贝卡",
+      "set": "smwgzy",
+      "setName": "碎梦亡鬼之魇",
+      "setAlt": [],
+      "weaponName": "碎骨",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★导电增伤",
+       "3★导电增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "导电增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 400,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-appfeng",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "丽贝卡": 0,
+    "赞妮": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "丽贝卡",
+     "skill": "e01"
+    },
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 54865.916,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 54865.916,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度②「不吃」对照组：前置换成丽贝卡 e01（不施放共鸣解放）→ 赞妮必须一位不变。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/丽贝卡/z31/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z31",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 2085.095964,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 2293.605561
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/丽贝卡/z31/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z31",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 2085.095964,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 2293.605561
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/丽贝卡/z31/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z31",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.046948357,
+    "formula": "critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.046948357,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 2085.095964,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 2182.987794
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/丽贝卡/z31/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z31",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.024413146,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.024413146,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 2085.095964,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 2135.999715
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/丽贝卡/z31/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "z31",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 2085.095964,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 2197.513763
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

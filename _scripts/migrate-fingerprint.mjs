@@ -258,8 +258,7 @@ const AXES = {
       [16.4, "赞妮", "谐1"],
     ],
   },
-  // ★ 菲比（v378 B6）：feiState（祈愿/福音/赦罪·告解 + 1·3 链倍率 + 光噪附加）的**真迁移**。
-  //   覆盖：祈愿积累 → 圣祷赦罪(z11) 进赦罪 → 星辉(z21) 消耗福音 -15 → 启明之誓愿(r1) 倍率 255%/480%；
+  // ★ 菲比（v378 B6）：feiState（祈愿/福音/赦罪·告解 + 1·3 链倍率 + 光噪附加）的**真迁移**。  //   覆盖：祈愿积累 → 圣祷赦罪(z11) 进赦罪 → 星辉(z21) 消耗福音 -15 → 启明之誓愿(r1) 倍率 255%/480%；
   //   再切显明告解(e11) 进告解 → 星辉 -30 且叠 5 层光噪 → r1 的 90% 与「光噪补到上限」（1 链起）；
   //   还有「福音没耗完进不了状态」「无状态时星辉按 30 扣」两条反例。
   菲比: {
@@ -295,6 +294,172 @@ const AXES = {
       ];
     },
   },
+
+  // ==========================================================================
+  // ★ v396 迁移批 0（64 号 §5 批 0）：给 6 个「既无基准卡、也无指纹轴」的角色补等价轴。
+  //   这 6 人的引擎分支见 64 号 §2：达妮娅 11 处 / 心 6 / 景燃 2 / 露西 2 / 丽贝卡 1 / 穗穗 1。
+  //
+  //   ★ 读法（重要）：`FEATURES.legacyRoleBranches` 里**没有这 5 人的键**（达妮娅 / 心 / 景燃 / 丽贝卡 / 穗穗），
+  //     `legacyOn()` 对它们恒为 true，且它们没有 DATA_STATES 声明 → 引擎的旧内联是**唯一**实现。
+  //     所以这 5 条轴的 on/off 两侧跑的是同一段代码，差异 0 是**构造性**的，不是「另外证明了一次等价」。
+  //     它们的真实用途是：① 锁定一条覆盖全部机制分支的轴（迁移批 2b/3 落地时，用
+  //     `node _scripts\migrate-fingerprint.mjs <角色> --rows > 存档` 先把今天的行存档，
+  //     迁移后拿「迁移后同轴」与它逐位比 —— 这就是 64 号 §5 批 1 里「删前存档」的同款做法）；
+  //     ② 行数进台账，让「这批角色有没有覆盖」在指纹汇总里一眼可见。
+  //     **露西**是例外：`legacyRoleBranches["露西"] = false` 且 DATA_STATES.露西 存在 → 她的轴是真两套实现对拍。
+  //
+  //   `modes`（新能力）：达妮娅要同时覆盖「聚爆」「集谐」两条模态分支，心要覆盖「电磁」（霆心域）与「同奏」，
+  //     所以同一套轴按模态各跑一遍（不传 = 沿用默认模态，老轴不受影响）。
+  // ==========================================================================
+  达妮娅: {
+    key: "达妮娅",
+    modes: ["聚爆", "集谐"],
+    chains: [0, 1, 3, 6],
+    rows: () => [
+      [0.5, "达妮娅", "变01"],          // +25 虚质粒子（入口近似）
+      [1.0, "达妮娅", "a11"],           // 虚质粒子>0 → 倍率 +50% 且视为共鸣解放（4227 / 4435 两段内联）
+      [1.6, "达妮娅", "a12"],
+      [2.2, "达妮娅", "a13"],           // 附加聚爆 + 集谐·偏移（offsetModeIn 只在集谐模态生效）
+      [2.8, "达妮娅", "a14"],
+      [3.4, "达妮娅", "e01"],           // 3 链：黯核满时 a04/e01 消耗全部 +1200%（4232）
+      [4.0, "达妮娅", "z01"],
+      [4.6, "达妮娅", "r01"],
+      [5.2, "达妮娅", "r02", 3],        // 轴行「资源」列 = 黯核数 → 每枚 +150%（4430，上限 3）
+      [6.0, "达妮娅", "r21"],           // 熵变强化·布景 30 秒（攻击 +30%／6 链 +90% + 热熔 +60%）
+      [7.0, "达妮娅", "z11"],
+      [8.0, "达妮娅", "e11"],
+      [9.0, "达妮娅", "延1"],           // 聚爆模态 → 聚爆效应加深 60%；集谐模态 → 下一位全伤加深 15%（附加偏移后 40%）
+      [10.0, "赞妮", "z13"],            // 集谐那半条「下一位登场角色」的受体（聚爆模态下这行只是陪跑）
+      [11.0, "达妮娅", "变11"],
+      [12.0, "达妮娅", "a01"],
+      [36.5, "达妮娅", "a04"],          // 黯核攒满（3 链起 6 秒 1 枚 / 上限 5）→ C3 +1200% 走通
+      [37.0, "达妮娅", "e01"],
+      [38.0, "达妮娅", "r31"],          // 幻灭 12 秒 + 蚀域 7 次 r11（每 4 秒 / 4 链 3 秒，4658 的 expandAuto）
+      [40.0, "达妮娅", "r11"],          // 6 链：聚爆层数上限引爆一次（+200%），每目标 1 次、r31 命中重置
+      [42.0, "达妮娅", "谐1"],
+    ],
+  },
+  心: {
+    key: "心",
+    modes: ["电磁", "同奏"],
+    chains: [0, 1, 3, 6],
+    rows: () => [
+      [0.5, "心", "z05"],               // 附加电磁效应 1 层（电磁模态）
+      [1.5, "心", "e01"],               // C1：42% × 霆心域层数 × 电磁倍率（进战补 50 层，1 链起）
+      [2.5, "心", "z07"],               // 电磁效应 5 层
+      [3.5, "心", "e03"],
+      [4.5, "心", "r01"],               // C3：1500% × 电磁倍率（3 链起）；C6 电磁伤害可暴击
+      [5.5, "心", "r02"],
+      [6.5, "心", "e02"],
+      [7.5, "心", "变4"],               // 电磁模态下的变奏（照世相）
+      [8.0, "心", "变3"],               // 同奏模态：诸相同奏 → 固有攻击 +50%/8s + C1 倍率 +15%
+      [9.0, "心", "变6"],
+      [10.0, "心", "变2"],              // 同奏模态下的变奏（应世相）
+      [11.0, "心", "变5"],
+      [12.0, "心", "a08"],
+      [13.0, "心", "延1"],              // 电磁模态：队伍中「除心以外」导电伤害加深 20%/20s
+      [13.5, "丽贝卡", "z31"],          // 受体（导电）；同奏模态下这行只是陪跑
+      [15.0, "心", "谐1"],
+    ],
+  },
+  景燃: {
+    key: "景燃",
+    chains: [0, 1, 3, 6],
+    rows: () => [
+      [0.5, "景燃", "z01", 1],          // 轴行「资源」>0 = 处于荧惑且【命火】≠0 → 单价 × 单位数（4489~4510）
+      [1.0, "景燃", "z02"],
+      [1.6, "景燃", "e01"],
+      [2.2, "景燃", "e11"],
+      [2.8, "景燃", "e21"],
+      [3.4, "景燃", "e31"],
+      [4.0, "景燃", "z11", 1],
+      [4.6, "景燃", "z12"],
+      [5.2, "布兰特", "a11"],           // 给护盾（景燃 4 链 requires:"shield" → 全队全属性 +20%/30s）
+      [6.0, "景燃", "r1"],              // C3【阴阳交错】：r1 后 15 秒内把【阳变阴合】替换为 +50 攻击/单位
+      [7.0, "景燃", "z01", 1],
+      [8.0, "景燃", "z11", 1],
+      [9.0, "景燃", "z02"],
+      [10.0, "景燃", "z21"],            // 魑魅魍魉（6 链倍率 +80%）
+      [12.0, "景燃", "变1"],
+      [13.0, "景燃", "延1"],
+      [22.0, "景燃", "z01", 1],         // 15 秒窗口已过 → 回到【阳变阴合】口径
+      [23.0, "景燃", "谐1"],
+    ],
+  },
+  露西: {
+    key: "露西",
+    chains: [0, 1, 3, 6],
+    // ★ 为什么 z31（重击·多线程）排在 e21（共鸣回路 SQL +1）**之前**：SQL 的「消耗 → 倍率 +270%／2 链 +560%」
+    //   这条只存在于 DATA_STATES.露西（v364 B2 声明化时写进去的），**旧内联里从来没有**——
+    //   所以 legacy on 侧 z31 拿不到那 270%，两侧必然不等价。这属「迁移留下的不对称」，本批只记录不改
+    //   （见 67 号报告 §4「建轴时发现的实现疑点」E1）。轴里把 z31 放在 SQL 之前，等价性只比两边都有的机制；
+    //   SQL 消耗那半条由单技能卡 case/露西/z31 与输出轴 rotation/露西@c* 守（生成时已含 e21 → z31）。
+    rows: () => [
+      [0.5, "露西", "a01"],
+      [1.0, "露西", "a02"],
+      [1.5, "露西", "a03"],
+      [2.0, "露西", "a04"],
+      [2.4, "露西", "z01"],
+      [2.8, "露西", "z02"],
+      [3.2, "露西", "z31"],             // SQL=0，两侧同值（SQL 消耗版见基准卡）
+      [3.6, "露西", "e01"],             // 附加【骇破·偏移】（C4 全队全属性 +20% 的门槛）
+      [4.0, "露西", "e11"],             // C2：脉冲干扰后追加 450% 衍射（7197 的 _mkE）
+      [5.0, "露西", "e21"],             // 共鸣回路 SQL +1（DATA_STATES.露西 的 after 规则）
+      [6.0, "露西", "r01"],             // C3：覆写篡改倍率 +50% / 爆伤 +100%
+      [7.0, "露西", "z41"],
+      [8.0, "露西", "r11"],
+      [9.0, "露西", "r11b"],            // C3：欺骗程式·运动失能倍率 +65%
+      [10.0, "露西", "变1"],            // C1：变奏后攻击 +20%/14s
+      [11.0, "露西", "延1"],
+      [12.0, "露西", "谐1"],            // 骇破响应（C3 的 ×1.65 在 Engine.Harm 里，4936）
+    ],
+  },
+  丽贝卡: {
+    key: "丽贝卡",
+    chains: [0, 1, 3, 6],
+    rows: () => [
+      [0.5, "丽贝卡", "a01"],
+      [1.0, "丽贝卡", "a02"],
+      [1.5, "丽贝卡", "a03"],
+      [2.0, "丽贝卡", "z01"],
+      [2.5, "丽贝卡", "s01"],
+      [3.0, "丽贝卡", "e01"],
+      [3.5, "丽贝卡", "e11"],
+      [4.0, "丽贝卡", "z31"],           // 附加【骇破·偏移】+ 6 链额外 900%（7210 的 _mkE）+ 固有攻击 +10%×2
+      [5.0, "丽贝卡", "z41"],           // 铁胆模式：6 链额外 900%
+      [6.0, "丽贝卡", "z11"],
+      [7.0, "丽贝卡", "r01"],           // 固有【有破绽！】解放后全队攻击 +20%/30s
+      [8.0, "丽贝卡", "r02"],
+      [9.0, "丽贝卡", "变01"],
+      [10.0, "丽贝卡", "变11"],
+      [11.0, "丽贝卡", "延1"],
+      [12.0, "丽贝卡", "谐1"],
+    ],
+  },
+  穗穗: {
+    key: "穗穗",
+    chains: [0, 1, 3, 6],
+    rows: () => [
+      [0.5, "穗穗", "a01"],
+      [1.0, "穗穗", "a02"],
+      [1.5, "穗穗", "a03"],
+      [2.0, "穗穗", "a04"],
+      [2.5, "穗穗", "e01"],
+      [3.0, "穗穗", "e21"],
+      [3.5, "穗穗", "a11"],
+      [4.0, "穗穗", "a12"],
+      [4.5, "穗穗", "a13"],
+      [5.0, "穗穗", "a14"],             // 霜渐来源（附加 1 层 → 霜渐本体按 f(n) 结算，v395 默认开）
+      [5.5, "穗穗", "z1"],
+      [6.0, "达妮娅", "a14"],           // 2 链：C2 给「触发异常效应者」暴击伤害 +50%/30s（触发者=达妮娅）
+      [7.0, "穗穗", "e11"],             // 生命倍率
+      [7.5, "穗穗", "e31"],
+      [8.0, "穗穗", "e41"],
+      [9.0, "穗穗", "变1"],
+      [10.0, "穗穗", "延1"],
+      [11.0, "穗穗", "谐1"],
+    ],
+  },
 };
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
@@ -321,7 +486,11 @@ const j = (a) => (Array.isArray(a) ? a.join("/") : String(a == null ? "" : a));
 
 // ---------------------------------------------------------------- 跑一遍
 // 返回 { lines: [指纹行], rows: [{t,chr,sid,dmg,mult,types,castTypes,buffIds,buffs}], cum, err }
-function runOnce(run, cn, key, chain, legacy) {
+//   ★ v396 批 0：新增第 6 参 `mode` = 共鸣模态（写进 ECHO_CONFIG[key].mode）。
+//     为什么需要：心 的【霆心域】/延奏导电加深只在「电磁」模态下成立、达妮娅的「集谐·偏移」那半条
+//     只在「集谐」模态下成立，默认模态（CHAR_MODES[0] = 心→同奏 / 达妮娅→聚爆）走不到那些分支。
+//     不传 = 与旧行为完全一致（沿用默认模态），老轴一行不变。
+function runOnce(run, cn, key, chain, legacy, mode) {
   const def = AXES[cn];
   const rawRows = def.rows
     ? def.rows(chain)                              // 多角色轴：[[t, chrKey, skill, res?], ...]（chain 可供轴内条件用）
@@ -335,6 +504,8 @@ function runOnce(run, cn, key, chain, legacy) {
     ensureChar(${JSON.stringify(key)});
     var cfg = ECHO_CONFIG[${JSON.stringify(key)}] = ECHO_CONFIG[${JSON.stringify(key)}] || {};
     cfg.chain = ${chain};
+    cfg.mode = ${JSON.stringify(mode || null)};
+    if (!cfg.mode) delete cfg.mode;
     FEATURES.legacyRoleBranches[${JSON.stringify(cn)}] = ${legacy ? "true" : "false"};
     var r = runSimulation(${axisJson}, null);
     return JSON.stringify({
@@ -393,17 +564,19 @@ for (const cn of targets) {
   const def = AXES[cn];
   if (!def) { console.error("没有内置轴：" + cn + "（可选：" + Object.keys(AXES).join(" / ") + "）"); process.exit(2); }
   const per = [];
-  for (const chain of def.chains) {
+  // ★ v396 批 0：`modes` = 同一套轴按多个共鸣模态各跑一遍（不传 = 沿用默认模态，老轴行数不变）
+  const modes = (def.modes && def.modes.length) ? def.modes : [null];
+  for (const mode of modes) for (const chain of def.chains) {
     let a = null, b = null;
-    if (ONLY_LEGACY !== "on") b = runOnce(run, cn, def.key, chain, false);
-    if (ONLY_LEGACY !== "off") a = runOnce(run, cn, def.key, chain, true);
-    if (ONLY_LEGACY === "on") { per.push({ chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, lines: a.lines }); continue; }
-    if (ONLY_LEGACY === "off") { per.push({ chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, lines: b.lines }); continue; }
+    if (ONLY_LEGACY !== "on") b = runOnce(run, cn, def.key, chain, false, mode);
+    if (ONLY_LEGACY !== "off") a = runOnce(run, cn, def.key, chain, true, mode);
+    if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, lines: a.lines }); continue; }
+    if (ONLY_LEGACY === "off") { per.push({ mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, lines: b.lines }); continue; }
     const diffs = diffRows(a, b);
     totalRows += Math.min(a.rows.length, b.rows.length);
     totalDiff += diffs.length;
     per.push({
-      chain, rows: a.rows.length, diff: diffs.length, diffs,
+      mode, chain, rows: a.rows.length, diff: diffs.length, diffs,
       fpOn: fnv1a(a.lines.join("\n")), fpOff: fnv1a(b.lines.join("\n")),
       cumOn: a.cum, cumOff: b.cum, rowsOn: a.rows, rowsOff: b.rows, lines: a.lines,
     });
@@ -419,12 +592,13 @@ if (AS_JSON) {
     console.log("");
     console.log("=== migrate-fingerprint · " + r.chr + " ===");
     for (const p of r.per) {
+      const tag = (p.mode ? "模态 " + p.mode + " · " : "") + "链 " + p.chain;
       if (ONLY_LEGACY) {
-        console.log("  链 " + p.chain + "：hit " + p.rows + " 行 ｜ 指纹 " + (p.fpOff || p.fpOn));
+        console.log("  " + tag + "：hit " + p.rows + " 行 ｜ 指纹 " + (p.fpOff || p.fpOn));
         if (SHOW_ROWS) for (const l of p.lines) console.log("    " + l);
         continue;
       }
-      console.log("  链 " + p.chain + "：hit " + p.rows + " 行 ｜ 差异 " + p.diff + " 行 ｜ 累计 "
+      console.log("  " + tag + "：hit " + p.rows + " 行 ｜ 差异 " + p.diff + " 行 ｜ 累计 "
         + r12(p.cumOn) + " / " + r12(p.cumOff) + " ｜ 指纹 " + p.fpOn + (p.fpOn === p.fpOff ? " = " : " ≠ ") + p.fpOff);
       for (const d of p.diffs) {
         if (d.what) console.log("    ✗ " + d.what + "：" + d.on + " → " + d.off);

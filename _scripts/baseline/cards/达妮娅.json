@@ -1,0 +1,1837 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "达妮娅",
+ "key": "达妮娅",
+ "canonKey": "da",
+ "elem": "热熔",
+ "role": "副C/辅",
+ "generatedAt": "2026-11-18T10:26:14.528Z",
+ "engine": {
+  "git": "6b200a2",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "042892a5955a0bb2b598f593c1da212e91688e2d6c665e4a35a7424d086a6e2e",
+  "testBaseline": {
+   "plan_jin": 1091342,
+   "plan_zanfei": 2392877
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "迁移批 0 · 全库引擎角色分支最多（11 处）。抓「聚爆 / 集谐 两条模态分支」「C3 黯核满 +1200% 且视为共鸣解放」「r02 每消耗 1 枚黯核倍率 +150%」「r31 蚀域 7 次 ×（4 秒 / 4 链 3 秒）」「C2 聚爆后热熔 +50% / 集谐后谐度 +20」「C6 熵变期间攻击 +90%、热熔 +60% 与 r11 引爆 +200%」「r21 熵变强化攻击 +30/90%」。",
+ "panel": {
+  "spec": {
+   "key": "达妮娅",
+   "set": "bbfs",
+   "setName": "斑驳粉饰之沫",
+   "setAlt": [
+    "剪心辑梦之影",
+    "剪心辑梦之影"
+   ],
+   "weaponName": "赝作的矮星",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★热熔增伤",
+    "3★热熔增伤",
+    "4★暴击伤害"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "热熔增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击伤害",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": "引擎未建模混搭（2+2）：官方备选 剪心辑梦之影 / 剪心辑梦之影",
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1491817998847401984",
+   "update": "2026-08-20",
+   "set": "斑驳粉饰之沫"
+  },
+  "mainRaw": {
+   "costAlloc": "斑驳套：43311",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双热熔伤害加成 \\ 热熔伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害＞攻击>共鸣解放> 共鸣效率（推荐效率120%以上）"
+  },
+  "mainsChoice": {
+   "taken": "4C 次选项",
+   "why": "首选项 4C=暴击率 时暴击率合计 105.9%（主词条+抄赞妮副词条+专武副词条）已溢出 100%，按「溢出则取该行次选项」规则改取 4C=暴击伤害（暴击率合计 83.9%）",
+   "primaryWouldBe": "1★攻击%,1★攻击%,3★热熔增伤,3★热熔增伤,4★暴击率"
+  },
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 925,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.7,
+   "skill": 0,
+   "crit": 0.789,
+   "cdm": 1.31,
+   "critTotal": 0.839,
+   "cdmTotal": 2.81
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.438,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": true,
+   "set": "jianxin",
+   "weaponName": "(空 → 走 DEF_WN 默认专武)",
+   "sameSet": false,
+   "sameWeapon": false,
+   "samePanelNumbers": false,
+   "identical": false,
+   "handPanel": {
+    "whiteAtk": 925,
+    "atkPct": 0.502,
+    "fixAtk": 350,
+    "lifePct": 0,
+    "flatLife": 4560,
+    "defPct": 0,
+    "erPct": 0,
+    "elem": 0.6,
+    "skill": 0,
+    "crit": 0.787,
+    "cdm": 0.414
+   },
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": "jianxin → bbfs",
+    "weapon": "(空) → 赝作的矮星",
+    "numbers": "面板合计不同（主词条/副词条口径不同）"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case/达妮娅/r21",
+   "kind": "skill",
+   "skill": "r21",
+   "skillName": "帷幕终景·布景之形伤害",
+   "skillType": "共鸣解放",
+   "mult": 397.62,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 19306.854,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 19306.854,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 21138.684,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 21138.684,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 21138.684,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 21138.684,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 21138.684,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 21138.684,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 21138.684,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 21138.684,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 33573.205,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 33573.205,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 50555.244,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 50555.244,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=21138.684 / c5=33573.205 / c6=50555.244（共 4 档）"
+  },
+  {
+   "id": "case/达妮娅/r31",
+   "kind": "skill",
+   "skill": "r31",
+   "skillName": "帷幕终景·幻灭之形伤害",
+   "skillType": "共鸣解放",
+   "mult": 795.24,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 38613.708,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 795.24,
+       "dmg": 38613.708,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 42277.369,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 795.24,
+       "dmg": 42277.369,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 42277.369,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 795.24,
+       "dmg": 42277.369,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 76099.264,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 76099.264,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 76099.264,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 76099.264,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 76099.264,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 76099.264,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 126847.702,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1431.432,
+       "dmg": 126847.702,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=42277.369 / c3=76099.264 / c6=126847.702（共 4 档）"
+  },
+  {
+   "id": "case/达妮娅/r02",
+   "kind": "skill",
+   "skill": "r02",
+   "skillName": "放逐·幻灭之形第二段伤害",
+   "skillType": "共鸣解放",
+   "mult": 112.01,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5438.762,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 112.01,
+       "dmg": 5438.762,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5954.791,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 112.01,
+       "dmg": 5954.791,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8336.708,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 156.814,
+       "dmg": 8336.708,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8336.708,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 156.814,
+       "dmg": 8336.708,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8336.708,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 156.814,
+       "dmg": 8336.708,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8336.708,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 156.814,
+       "dmg": 8336.708,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 8336.708,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 156.814,
+       "dmg": 8336.708,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=5954.791 / c2=8336.708（共 3 档）"
+  },
+  {
+   "id": "case/达妮娅/e01",
+   "kind": "skill",
+   "skill": "e01",
+   "skillName": "拟态泡泡·布景之形伤害",
+   "skillType": "共鸣技能",
+   "mult": 104.51,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5310.411,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5310.411,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5814.262,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5814.262,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 5814.262,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5814.262,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 5814.262,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5814.262,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 5814.262,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5814.262,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 5814.262,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5814.262,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 5814.262,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 104.51,
+       "dmg": 5814.262,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=5814.262（共 2 档）"
+  },
+  {
+   "id": "case/达妮娅/变11",
+   "kind": "skill",
+   "skill": "变11",
+   "skillName": "轻叩门扉伤害",
+   "skillType": "变奏",
+   "mult": 155.22,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 7536.869,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 7536.869,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8251.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 8251.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8251.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 8251.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8251.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 8251.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8251.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 8251.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8251.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 8251.966,
+       "auto": 0
+      }
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 8251.966,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 155.22,
+       "dmg": 8251.966,
+       "auto": 0
+      }
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c1=8251.966（共 2 档）"
+  }
+ ],
+ "comps": [
+  {
+   "id": "comp/达妮娅~赞妮/z13/jxMode-outro",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "达妮娅",
+     "spec": {
+      "key": "达妮娅",
+      "set": "bbfs",
+      "setName": "斑驳粉饰之沫",
+      "setAlt": [
+       "剪心辑梦之影",
+       "剪心辑梦之影"
+      ],
+      "weaponName": "赝作的矮星",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ],
+      "mode": "集谐"
+     },
+     "expect": {
+      "whiteAtk": 925,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.7,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 剪心辑梦之影 / 剪心辑梦之影",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "达妮娅": 0,
+    "赞妮": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "达妮娅",
+     "skill": "延1"
+    },
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 60352.508,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 60352.508,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1.100000007,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.02,
+     1.25
+    ]
+   },
+   "note": "维度②「吃」·集谐模态：达妮娅 延1【未竟的谎言】→「下一位登场角色全伤害加深 15%（16 秒）」（原文：附加【集谐·偏移】后该份加深提升到 40%）→ 下一位是赞妮 z13。★ 观测量用赞妮（衍射主 C）而不是达妮娅自己：延1 的受益者是「下一位登场角色」，self 轴里没有下一位。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/达妮娅~赞妮/z13/jxMode-noTrigger",
+   "kind": "source",
+   "target": "赞妮",
+   "targetSkill": "z13",
+   "panels": [
+    {
+     "chr": "达妮娅",
+     "spec": {
+      "key": "达妮娅",
+      "set": "bbfs",
+      "setName": "斑驳粉饰之沫",
+      "setAlt": [
+       "剪心辑梦之影",
+       "剪心辑梦之影"
+      ],
+      "weaponName": "赝作的矮星",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击伤害"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击伤害",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ],
+      "mode": "集谐"
+     },
+     "expect": {
+      "whiteAtk": 925,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.7,
+      "skill": 0,
+      "crit": 0.789,
+      "cdm": 1.31
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 剪心辑梦之影 / 剪心辑梦之影",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "赞妮",
+     "spec": {
+      "key": "赞妮",
+      "set": "yongzhu",
+      "setName": "此间永驻之光",
+      "setAlt": [],
+      "weaponName": "焰光裁定",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★衍射增伤",
+       "3★衍射增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "衍射增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "达妮娅": 0,
+    "赞妮": 0
+   },
+   "axis": [
+    {
+     "t": 1,
+     "chr": "达妮娅",
+     "skill": "e11"
+    },
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 2,
+     "chr": "赞妮",
+     "skill": "z13"
+    }
+   ],
+   "expect": {
+    "targetDmg": 54865.916,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 447.38,
+      "dmg": 54865.916,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 54865.916,
+    "soloHits": 1,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "维度②「不吃」对照组：前置换成达妮娅 e11（不施放延1，集谐那半条不触发）→ 赞妮必须一位不变。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  }
+ ],
+ "units": [
+  {
+   "id": "unit/达妮娅/r31/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.66,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 4974.75388,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.2706,
+     "defF": 0.488432
+    },
+    "dmg": 5472.229268
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/达妮娅/r31/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.66,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 4974.75388,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.2706,
+     "defF": 0.488432
+    },
+    "dmg": 5472.229268
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/达妮娅/r31/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.66,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.051943963,
+    "formula": "critExp(0.41+0.1)/critExp(0.41)，critExp(cr)=1+min(1,cr)×(1.66−1)",
+    "formulaValue": 1.051943963,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 4974.75388,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.2706,
+     "defF": 0.488432
+    },
+    "dmg": 5233.162313
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.41+0.1)/critExp(0.41)，critExp(cr)=1+min(1,cr)×(1.66−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/达妮娅/r31/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.66,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.064536439,
+    "formula": "critExp(1.66+0.2)/critExp(1.66)",
+    "formulaValue": 1.064536439,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 4974.75388,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.2706,
+     "defF": 0.488432
+    },
+    "dmg": 5295.806782
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.66+0.2)/critExp(1.66)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/达妮娅/r31/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r31",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.41,
+    "cd": 1.66,
+    "critTotal": "0.41（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.36 + 突破 0）",
+    "cdmTotal": "1.66（基础 1.5 + 武器副词条 0 + 突破 0.16）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 4974.75388,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.2706,
+     "defF": 0.488432
+    },
+    "dmg": 5242.967378
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}
