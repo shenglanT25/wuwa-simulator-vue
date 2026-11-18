@@ -10629,6 +10629,93 @@ export async function runAll() {
   } catch (e) { n333 = String(e.message); }
   add("C333", "迁移批2-1·5处D2声明化（append/条件乘区）", c333, n333);
 
+  // ============================================================
+  //  C334（v399 迁移批 2-2）3 处纯 append 已声明化：丽贝卡 C6 / 仇远 C6 / 相里要 C1
+  //   守 5 件：
+  //    ① 三条声明在位（丽贝卡/相里要是本批新建的 DATA_STATES；仇远本就在册）→ legacyOn 必须全 false；
+  //    ② 声明规格逐条对上（追加条 / 倍率表达式 / 链数门 / 触发技能 / tag / 相里要的 times+split+isBase）；
+  //    ③ 行为：丽贝卡 z31/z41@6 链各多 1 段 900（3 链 0 段）；相里要 e21@1 链多 6 段 51.056、@6 链 6 段 89.8586
+  //       （= 51.056×1.76，`isBase` 让它跟着 C6 放大）、0 链 0 段；仇远 `变1`@6 链多 1 段 600；
+  //    ④ **反向自证 A**：清空 `DATA_STATES.丽贝卡.rules` / `.相里要.rules` → 追加段归 0（声明在驱动）；
+  //    ⑤ **反向自证 B**：把相里要那条的 `isBase` 临时改成 false → 6 链每段回到 51.056（证明这个开关真的在起作用）；
+  //       并断言「仇远 C6 的触发点 `变1` 在他技能库里不存在」= 这条声明在正常排轴下从不触发（70 号 §5 的机器证据）。
+  //   逐位等价证据：删前存档 vs 删后 = 175 行 0 差异（丽贝卡 66 / 仇远 34 / 相里要 75，见 70 号 §3）。
+  // ============================================================
+  let c334 = false, n334 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var names = ['丽贝卡','仇远','相里要'];
+      names.forEach(function(c){ ensureChar(c); });
+      var decl = {}, legacy = {}, specs = {};
+      names.forEach(function(cn){
+        decl[cn] = !!DATA_STATES[cn];
+        legacy[cn] = legacyOn(cn);
+        specs[cn] = ((DATA_STATES[cn] || {}).rules || []).filter(function(r){ return r.append; })
+          .map(function(r){ return [r.append.skill == null ? null : String(r.append.skill), r.append.mult == null ? null : String(r.append.mult),
+            r.chainMin || 0, (r.when && (r.when.skill || (r.when.skills || []).join('|'))) || '',
+            String(r.append.tag || ''), r.append.times == null ? 1 : Number(r.append.times),
+            !!r.append.split, !!r.append.isBase]; });
+      });
+      function one(cn, chain, skill){
+        var cfg = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {};
+        var bak = cfg.chain; cfg.chain = chain;
+        var r = runSimulation([{t:1, chr:cn, skill:skill, mult:null, times:1, res:0, note:''}]);
+        cfg.chain = bak;
+        return r.hits.filter(function(h){ return h.chainHit; })
+          .map(function(h){ return [String(h.sid), +Number(h.mult).toFixed(4), String((h.chainHit||{}).tag||'')]; });
+      }
+      var segs = {
+        lb6: one('丽贝卡', 6, 'z31'), lb6b: one('丽贝卡', 6, 'z41'), lb3: one('丽贝卡', 3, 'z31'),
+        xl1: one('相里要', 1, 'e21'), xl6: one('相里要', 6, 'e21'), xl0: one('相里要', 0, 'e21'),
+        cy6: one('仇远', 6, '变1'), cy3: one('仇远', 3, '变1')
+      };
+      // 反向自证 A：清掉规则 → 追加段必须消失
+      var b1 = DATA_STATES['丽贝卡'].rules; DATA_STATES['丽贝卡'].rules = [];
+      var lbNo = one('丽贝卡', 6, 'z31');
+      DATA_STATES['丽贝卡'].rules = b1;
+      var b2 = DATA_STATES['相里要'].rules; DATA_STATES['相里要'].rules = [];
+      var xlNo = one('相里要', 6, 'e21');
+      DATA_STATES['相里要'].rules = b2;
+      // 反向自证 B：isBase 关掉 → 6 链不再放大
+      var rl = DATA_STATES['相里要'].rules.filter(function(r){ return r.append; })[0];
+      var bakBase = rl.append.isBase; rl.append.isBase = false;
+      var xlNoBase = one('相里要', 6, 'e21');
+      rl.append.isBase = bakBase;
+      // 仇远 C6 的触发点在他技能库里存不存在？
+      var cyCodes = (DATA_SKILLS_DB['仇远'] || []).map(function(s){ return String(s.id); });
+      return JSON.stringify({ decl: decl, legacy: legacy, specs: specs, segs: segs,
+        lbNo: lbNo.length, xlNo: xlNo.length, xlNoBase: xlNoBase, cyHasBian1: cyCodes.indexOf('变1') >= 0,
+        cyCodes: cyCodes.slice(0, 30) });
+    })()`));
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const allDecl = ["丽贝卡", "仇远", "相里要"].every((c) => o.decl[c] === true && o.legacy[c] === false);
+    const specOk = eq(o.specs["丽贝卡"], [[null, "900", 6, "z31|z41", "丽贝卡6·额外900%", 1, false, false]])
+      && eq(o.specs["相里要"], [["e21", "mainMult*0.08", 1, "e21", "相里要1·衍构模体", 6, true, true]])
+      && eq(o.specs["仇远"], [[null, "600", 6, "变1", "仇远6·退出醉墨600%", 1, false, false]]);
+    const near = (x, y) => Math.abs(x - y) < 1e-4;
+    const segOk = o.segs.lb6.length === 1 && o.segs.lb6[0][0] === "z31" && near(o.segs.lb6[0][1], 900)
+      && o.segs.lb6b.length === 1 && o.segs.lb6b[0][0] === "z41" && near(o.segs.lb6b[0][1], 900)
+      && o.segs.lb3.length === 0
+      && o.segs.xl1.length === 6 && near(o.segs.xl1[0][1], 51.056)
+      && o.segs.xl6.length === 6 && near(o.segs.xl6[0][1], 51.056 * 1.76)
+      && o.segs.xl0.length === 0
+      && o.segs.cy6.length === 1 && near(o.segs.cy6[0][1], 600) && o.segs.cy3.length === 0;
+    const revOk = o.lbNo === 0 && o.xlNo === 0
+      && o.xlNoBase.length === 6 && near(o.xlNoBase[0][1], 51.056);
+    c334 = allDecl && specOk && segOk && revOk && o.cyHasBian1 === false;
+    n334 = "3 条声明在位 + legacyOn 全 false " + allDecl
+      + " ｜规格 丽贝卡 " + JSON.stringify(o.specs["丽贝卡"]) + " / 相里要 " + JSON.stringify(o.specs["相里要"])
+      + " / 仇远 " + JSON.stringify(o.specs["仇远"])
+      + " ｜行为 丽贝卡 z31/z41@6链 " + JSON.stringify(o.segs.lb6) + "/" + JSON.stringify(o.segs.lb6b)
+      + "（3 链 " + o.segs.lb3.length + " 段）；相里要 e21@1链 " + o.segs.xl1.length + " 段 " + o.segs.xl1[0][1]
+      + "、@6链 " + o.segs.xl6.length + " 段 " + o.segs.xl6[0][1] + "（×1.76 随动，0 链 " + o.segs.xl0.length + " 段）"
+      + "；仇远 变1@6链 " + JSON.stringify(o.segs.cy6) + "（3 链 " + o.segs.cy3.length + " 段）"
+      + " ｜反向自证A：清空 rules → 丽贝卡 " + o.lbNo + " 段 / 相里要 " + o.xlNo + " 段（应 0/0）"
+      + " ｜反向自证B：isBase=false → 6 链每段 " + o.xlNoBase[0][1] + "（应 51.056，不是 89.8586）"
+      + " ｜⚠ 仇远技能库里有 `变1` 吗：" + o.cyHasBian1 + "（false = 这条 C6 声明在正常排轴下不触发，见 70 号 §5）";
+  } catch (e) { n334 = String(e.message); }
+  add("C334", "迁移批2-2·丽贝卡C6/仇远C6/相里要C1声明化", c334, n334);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

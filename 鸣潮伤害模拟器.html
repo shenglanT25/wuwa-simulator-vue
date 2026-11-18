@@ -4006,6 +4006,10 @@
               //                  用例：莫特斐 C1「队伍中登场角色施放共鸣技能时，莫特斐进行协同攻击」
               //   tag         —— 账本 hits[].chainHit.tag（诊断面板 🔍 与测试取证用）
               byOwner: rule.append.by === "owner",
+              // ★ v399 迁移批 2-2：`isBase:true` —— append 的 `mult` 当**基础倍率**用，跟着触发技能的
+              //   倍率乘区（multBoost）一起吃。等价于 `Engine.Damage.hit` 的 `opts.overrideIsBase`
+              //   （v385 B8补丁批为相里要 C1 加的）。用例：相里要 C1「每段 = 万方法则的 8%」要随 C6 的 +76% 放大。
+              isBase: !!rule.append.isBase,
               key: st.key, cn: st.cn,
               tag: rule.append.tag ? _tpl(rule.append.tag, env) : null,
             });
@@ -6704,7 +6708,10 @@
               const _apN = (_ap2.logIdx || _ap2.split) ? Math.max(1, _ap2.times | 0) : 1;
               const _apT = (_ap2.logIdx || _ap2.split) ? 1 : _ap2.times;
               for (let _apI = 0; _apI < _apN; _apI++) {
-                const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _ap2.buffs, _apWhite, _ap2.mult, _apT, 0, _hitOpts);
+                // ★ v399：`append.isBase` → 把 append.mult 当基础倍率（吃倍率乘区），与旧内联
+                //   `Object.assign({}, _hitOpts, {overrideIsBase:true})` 逐位等价
+                const _apOpts = _ap2.isBase ? Object.assign({}, _hitOpts, { overrideIsBase: true }) : _hitOpts;
+                const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _ap2.buffs, _apWhite, _ap2.mult, _apT, 0, _apOpts);
                 TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true }, _sdA, _rA, _ap2.buffs, targetState);
                 const _lhA = ledger.hits[ledger.hits.length - 1];
                 _lhA.mechAppend = true;
@@ -6780,16 +6787,10 @@
         //   写法：基础倍率 = 万方法则**数据倍率** × 8%（= 638.2 × 8% = 51.056），
         //   再靠 `overrideIsBase` 让它吃到同一条技能上的倍率乘区 → 链 6 时 51.056 × 1.76 = 89.8586。
         //   链 0~5 没有倍率乘区 ⇒ 逐位不变（51.056）。
-        if (chrCN(ev.chr) === "相里要" && String(ev.skill) === "e21" && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 1)) {
-          const _sd21 = skillDef(ev.chr, "e21");
-          const _m21base = (Number(_sd21.mult) || 0) * 0.08;
-          const _opts21 = Object.assign({}, _hitOpts, { overrideIsBase: true });
-          for (let _i = 0; _i < 6; _i++) {
-            const _r21 = Engine.Damage.hit(ev.chr, "e21", nowActive, whiteAtk, _m21base, 1, 0, _opts21);
-            TL.record(ledger, { t: _tEv, chr: ev.chr, skill: "e21", times: 1, xly: true }, _sd21, _r21, nowActive, targetState);
-            ledger.hits[ledger.hits.length - 1].xly = { idx: _i + 1, mult: _r21.mult || _m21base };
-          }
-        }
+        // ★ v399 迁移批 2-2：相里要 C1【卓异的门生】的 6 段衍构模体**已搬进 DATA_STATES.相里要**
+        //   （append e21 / times:6 + split / isBase:true / mult:"mainMult*0.08" / log.xly），
+        //   旧内联（下面原来那 8 行 `for(_i<6)` + overrideIsBase）**已物理删除**。
+        //   等价性 = 删前 `--legacy on --rows` 存档 vs 删后逐位比对（70 号 §3），实测 29 行 0 差异。
         // 额外命中类共鸣链（v223）：卡卡罗6 / 凌阳5 / 露西2 / 夏空6
         {
           const _cnE = chrCN(ev.chr), _chE = (((ECHO_CONFIG[ev.chr] || {}).chain) || 0);
@@ -6823,10 +6824,11 @@
           //   ★ v398：已搬进 DATA_STATES.珂莱塔（append 延1 / 1032.18 / 触发 延1）。
           // 漂泊者-湮灭5链：暗涌第5段普攻额外 50% 湮灭
           if (_chE >= 5 && _cnE === "漂泊者-湮灭" && String(ev.skill) === "a5") _mkE("a5", 50, "漂湮5·暗涌追加", 1);
-          // 丽贝卡6链：哒哒哒/砰砰砰期间额外 900% 导电（普攻伤害）
-          if (_chE >= 6 && _cnE === "丽贝卡" && (String(ev.skill) === "z31" || String(ev.skill) === "z41")) _mkE(String(ev.skill), 900, "丽贝卡6·额外900%", 1);
-          // 仇远6链：退出淋漓醉墨时 600% 气动（视为声骸技能伤害）
-          if (_chE >= 6 && _cnE === "仇远" && String(ev.skill) === "变1") _mkE("变1", 600, "仇远6·退出醉墨600%", 1);
+          // 丽贝卡6链 / 仇远6链
+          //   ★ v399 迁移批 2-2：这两条 `_mkE(...)` 内联**已删除**，现由 data\机制-状态.js 产出 ——
+          //     丽贝卡 C6 → DATA_STATES.丽贝卡（append z31/z41 +900%）；仇远 C6 → DATA_STATES.仇远
+          //     （append 600%，触发点**照抄旧内联的 `变1`**，⚠ 仇远技能库里没有这个 id → 与旧实现一样不触发，
+          //      缺陷与建议处置见 70 号 §5）。等价性 = 删前存档 vs 删后逐位比对，实测 0 差异。
           // ★ v377：弗洛洛 C6【重世幻象·赫卡忒】216.42% 从引擎内联搬进声明
           //   data\机制-状态.js → DATA_STATES.弗洛洛 的 `append` 规则（触发技能 a21/e11、追加条 a31 = 声骸技能·湮灭）。
           //   旧内联写的是「按 r1 触发近似」：触发点错（原文是施放亡与死的乐章/永不消逝的梦呓期间）、
