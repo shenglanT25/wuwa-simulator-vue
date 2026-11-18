@@ -7310,6 +7310,7 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('守岸人'); ensureChar('今汐'); ensureChar('折枝');
+      var FD = (window.DATA_FIELDS||[]).filter(function(x){ return x.id==='星域'; })[0];
       var bak = (ECHO_CONFIG['守岸人']||{}).chain;
       ECHO_CONFIG['守岸人'].chain = 0;
       function arm(extra){
@@ -7317,29 +7318,24 @@ export async function runAll() {
           .concat([{t:2, chr:'今汐', skill:'a1', res:0}]);
         var r = runSimulation(ax);
         var h = (r.hits||[]).filter(function(x){ return chrCN(x.chr)==='今汐' && x.sid==='a1'; })[0];
+        var f = (r.fields||{})['星域'];
         return { dmg: h ? h.dmg : null,
           star: (h && h.buffs || []).filter(function(n){ return /星域/.test(n); }),
-          stage: r.starField ? r.starField.stage : null,
-          vars: r.starField ? r.starField.vars : null };
+          stage: f ? f.stage : null,
+          vars: f ? f.vars : null };
       }
       var s1 = arm([]);
       var s2 = arm([{t:1.5, chr:'今汐', skill:'变1', res:0}]);
       var s3 = arm([{t:1.5, chr:'今汐', skill:'变1', res:0},{t:1.6, chr:'折枝', skill:'变1', res:0}]);
       var s3same = arm([{t:1.5, chr:'今汐', skill:'变1', res:0},{t:1.6, chr:'今汐', skill:'变1', res:0}]);
-      // 反向自证：把「暴击要第 2 段」改成「第 1 段」（= 旧口径一步给满）
-      var bCrit = BUFFS.filter(function(b){ return b.id==='shou_crit'; })[0];
-      var bakStage = bCrit.starStage;
-      bCrit.starStage = 1;
+      // 反向自证：把「暴击要第 2 段」改成「第 1 段」（= 旧口径一步给满）—— 改的是**场地声明**里的段位门
+      var bakGate = FD.gate.shou_crit;
+      FD.gate.shou_crit = 1;
       var s1false = arm([]);
-      bCrit.starStage = bakStage;
-      // 段位门槛登记
-      var bCdm = BUFFS.filter(function(b){ return b.id==='shou_cdm'; })[0];
-      var bAtk = BUFFS.filter(function(b){ return b.id==='shou_c2_atk'; })[0];
-      var bEr  = BUFFS.filter(function(b){ return b.id==='shou_pass_er'; })[0];
+      FD.gate.shou_crit = bakGate;
       if (bak !== undefined) ECHO_CONFIG['守岸人'].chain = bak;
       return JSON.stringify({ s1:s1, s2:s2, s3:s3, s3same:s3same, s1false:s1false,
-        gates: { crit: bakStage, cdm: bCdm && bCdm.starStage, atk: bAtk && bAtk.starStage, er: bEr && bEr.starStage },
-        skills: { crit: bCrit.skill, critSkills: bCrit.skills, cdmSkill: bCdm && bCdm.skill } });
+        gates: FD.gate, owner: FD.owner, oskill: FD.open.when.skill, closeSkill: FD.close[0].when.skill });
     })()`));
     const near1 = (a,b,e=1e-6) => Math.abs(a-b) < e;
     c260 = o.s1.stage === 1 && o.s1.vars === 0 && o.s1.star.length === 0
@@ -7348,15 +7344,17 @@ export async function runAll() {
       && /深潜/.test(o.s3.star[0]) && /解限/.test(o.s3.star[1])
       && o.s1.dmg < o.s2.dmg && o.s2.dmg < o.s3.dmg
       && near1(o.s3same.dmg, o.s3.dmg) && o.s3same.stage === 3          // 同一个角色放两次变奏也够
-      && o.gates.crit === 2 && o.gates.cdm === 3 && o.gates.atk === 1 && o.gates.er === 1
-      && o.skills.crit === 'r01' && o.skills.cdmSkill === 'r01'          // 只由共鸣解放展开（延1 不再触发）
+      && o.gates.shou_crit === 2 && o.gates.shou_cdm === 3 && o.gates.shou_c2_atk === 1 && o.gates.shou_pass_er === 1
+      && o.owner === '守岸人' && o.oskill === 'r01' && o.closeSkill === 'r1'   // 展开点/结束点都在数据里
       && !near1(o.s1false.dmg, o.s1.dmg);                                // 反向自证：改成一档给满 → 数字变
     n260 = "浅析(0次变奏) 今汐 a1 " + o.s1.dmg.toFixed(3) + " / 星域加成 " + o.s1.star.length + " 条"
       + " → 深潜(1次) " + o.s2.dmg.toFixed(3) + " / " + o.s2.star.length + " 条（" + String(o.s2.star[0] || '').split('(')[0] + "）"
       + " → 解限(2次) " + o.s3.dmg.toFixed(3) + " / " + o.s3.star.length + " 条（含" + String(o.s3.star[1] || '').split('(')[0] + "）"
       + "｜同一角色两次变奏 = " + o.s3same.dmg.toFixed(3) + "（与不同角色相同 ✓）"
-      + "｜门槛 crit=" + o.gates.crit + " / cdm=" + o.gates.cdm + " / 2链攻击=" + o.gates.atk + " / 自我引力=" + o.gates.er
-      + "｜触发点只留 r01（" + o.skills.crit + "）｜反向自证 改成一档给满 → " + o.s1false.dmg.toFixed(3) + "（变了 ✓）";
+      + "｜段位门（DATA_FIELDS.gate）crit=" + o.gates.shou_crit + " / cdm=" + o.gates.shou_cdm
+      + " / 2链攻击=" + o.gates.shou_c2_atk + " / 自我引力=" + o.gates.shou_pass_er
+      + "｜展开/结束都在数据里（" + o.owner + "·" + o.oskill + " → " + o.closeSkill + "）"
+      + "｜反向自证 改成一档给满 → " + o.s1false.dmg.toFixed(3) + "（变了 ✓）";
   } catch (e) { n260 = String(e.message); }
   add("C260", "守岸人星域三段递进（浅析/深潜/解限）", c260, n260);
 
@@ -7375,8 +7373,9 @@ export async function runAll() {
                   {t:1.6, chr:'折枝', skill:'变1', res:0}];
         times.forEach(function(t){ ax.push({t:t, chr:'今汐', skill:'a1', res:0}); });
         var r = runSimulation(ax);
-        return { dur: r.starField ? r.starField.dur : null, until: r.starField ? r.starField.until : null,
-          chain: r.starField ? r.starField.chain : null,
+        var f = (r.fields||{})['星域'];
+        return { dur: f ? f.dur : null, until: f ? f.until : null,
+          chain: f ? f.chain : null,
           rows: (r.hits||[]).filter(function(h){ return chrCN(h.chr)==='今汐' && h.sid==='a1'; })
             .map(function(h){ return { t:h.t, star:(h.buffs||[]).filter(function(n){ return /星域/.test(n); }).length }; }) };
       }
@@ -7420,10 +7419,11 @@ export async function runAll() {
         ax.push({t:3, chr:'今汐', skill:'a1', res:0});
         var r = runSimulation(ax);
         var h = (r.hits||[]).filter(function(x){ return chrCN(x.chr)==='今汐' && x.sid==='a1'; })[0];
-        return { stageAfter: r.starField ? r.starField.stage : null,
-          peak: r.starField ? r.starField.peak : null,
-          endedBy: r.starField ? r.starField.endedBy : null,
-          dur: r.starField ? r.starField.dur : null,
+        var f = (r.fields||{})['星域'];
+        return { stageAfter: f ? f.stage : null,
+          peak: f ? f.peak : null,
+          endedBy: f ? f.endedBy : null,
+          dur: f ? f.dur : null,
           a1: h ? h.dmg : null,
           star: (h && h.buffs || []).filter(function(n){ return /星域/.test(n); }).length };
       }
@@ -7458,7 +7458,7 @@ export async function runAll() {
       applyPlan('plan_jin'); recalc();
       var r01row = shouRows.filter(function(r){ return r.skill==='r01'; })[0] || null;
       return JSON.stringify({ rows: shouRows, hasObs: !!shouRows.filter(function(r){ return r.skill==='r1'; })[0],
-        r01row: r01row, sf: LAST_RES.starField, cum: Math.round(LAST_RES.cum) });
+        r01row: r01row, sf: (LAST_RES.fields||{})['星域'], cum: Math.round(LAST_RES.cum) });
     })()`));
     c263 = !!o.r01row && o.r01row.note.indexOf('解放') >= 0
       && o.hasObs === false
@@ -13635,6 +13635,112 @@ export async function runAll() {
       + "｜反向自证：panel.life→0 时 atk 回到 " + o.revAtk.toFixed(2) + "（与窗口外同值 ✓）";
   } catch (e) { n376 = String(e.message); }
   add("C376", "panel.* 面板快照（景燃每1000生命换算）", c376, n376);
+
+  // ======================= v415 迁移批 4-1：声明式场地 + 段位门（DATA_FIELDS） =======================
+  // 报告：机制交流\87-迁移批4-1守岸人场地原语.md｜纪律：26 号 §4.25 D91~D93
+  // 原语三个部分（都不认角色名）：
+  //   ① 场地：一个「队伍级共享状态」（段位/开始/截止/峰值/展开次数/推进次数/结束原因），
+  //      数据里一条 `DATA_FIELDS`：`{id, owner, dur, open, advance, close[], expire, gate}`；
+  //   ② 段位门：`gate = {<静态条目id>: <需要第几段>}` —— 场地开着时把这些条目的窗口绑到场地窗口，
+  //      段位不够就 `gated`（挂着但本刻不生效）；
+  //   ③ 时序：`open/advance/close/expire` 在 `TL.triggerBuffs` **之前**、`gate` 在**之后**。
+  // C377 的四条断言 + 一条反向自证：
+  //   ① 声明结构（守岸人星域那一条）：owner/open.who/advance.who/close 齐全，gate 的 4 个 id 都在静态 BUFFS 里、
+  //      且那 4 条的触发技能都是 r01（否则场地开不了、门永远挂不上）
+  //   ② 引擎里**没有「守岸人」这个字面量**（旧 shouXY 三段已物理删除）= 原语真的不认角色名
+  //   ③ **第二块场地**（合成、owner = 今汐）与星域同时存在且各自独立工作 —— 证明可多场地共存、不认角色名
+  //   ④ `field.*` 能从 `DATA_STATES` 规则里读到（注入临时声明 → 账本 hits[].场地探针.stage = 当时的段位）
+  //   + 反向自证：把星域的 `advance.who` 从 "any" 改成 "owner" → 队友的变奏不再进段（段位停在 1）
+  let c377 = false, n377 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('守岸人'); ensureChar('今汐'); ensureChar('折枝');
+      var FD = (window.DATA_FIELDS||[]).filter(function(x){ return x.id==='星域'; })[0];
+      var BUFFS = window.DATA_BUFFS || [];
+      // ① 声明结构 + gate 的自洽（4 个 id 都在 BUFFS 里，且触发技能都是 r01）
+      var gateIds = Object.keys(FD.gate || {});
+      var gateOk = gateIds.every(function(id){
+        var b = BUFFS.filter(function(x){ return x.id===id; })[0];
+        return b && b.skill==='r01';
+      });
+      // ② 引擎源码里不该再有旧的星域实现（源码级断言放在 run() 外面，见下）
+      // ③ 第二块场地（合成，owner = 今汐）：与星域同时建、互不干扰
+      window.DATA_FIELDS.push({
+        id: "试炼场", owner: "今汐", dur: "10 + chain * 2",
+        open: { who: "owner", when: { skill: "z1" }, stage: 1 },
+        advance: { who: "any", when: { cast: "变奏" }, add: 1, require: "stage > 0 && stage < 2" },
+        close: [{ who: "owner", when: { skill: "r1" }, require: "stage >= 2", reason: "收场" }],
+        expire: { reason: "到期" }, gate: {}, why: "C377 合成场地（只活在这条测试里）",
+      });
+      var bakChain = (ECHO_CONFIG['今汐']||{}).chain;
+      ECHO_CONFIG['今汐'].chain = 1;
+      var r2 = runSimulation([
+        {t:1, chr:'今汐', skill:'z1'},
+        {t:2, chr:'折枝', skill:'变1'},     // 队友变奏 → 试炼场也进一段（who:"any"）
+        {t:3, chr:'今汐', skill:'r1'},      // 今汐自己的 r1 → 收场
+        {t:4, chr:'守岸人', skill:'r01'},   // 星域同时展开（互不影响）
+        {t:5, chr:'今汐', skill:'a1'}
+      ], null);
+      var two = { trial: (r2.fields||{})['试炼场'], star: (r2.fields||{})['星域'] };
+      if (bakChain !== undefined) ECHO_CONFIG['今汐'].chain = bakChain;
+      window.DATA_FIELDS.pop();                 // 摘掉合成场地
+      // ④ field.* 可被 DATA_STATES 规则读到（临时声明：今汐 a1 上记一条账本 = 当时的星域段位）
+      window.DATA_STATES['今汐'] = { res: {}, rules: [{
+        on: "hit", phase: "after", when: { skill: "a1" },
+        mainLog: { key: "场地探针", fields: { stage: "field.星域.stage", open: "field.星域.open ? 1 : 0" } },
+        why: "C377 临时声明：读场地",
+      }] };
+      var r4 = runSimulation([
+        {t:1, chr:'守岸人', skill:'r01'},
+        {t:1.5, chr:'今汐', skill:'变1'},       // 进深潜
+        {t:2, chr:'今汐', skill:'a1'},
+      ], null);
+      delete window.DATA_STATES['今汐'];
+      var probe = (r4.hits||[]).filter(function(h){ return h.sid==='a1'; })[0];
+      // 反向自证：advance.who "any" → "owner"（队友变奏不再进段）
+      var bakWho = FD.advance.who;
+      FD.advance.who = 'owner';
+      var r5 = runSimulation([{t:1, chr:'守岸人', skill:'r01'}, {t:1.5, chr:'今汐', skill:'变1'}, {t:2, chr:'今汐', skill:'a1'}], null);
+      var rev = (r5.fields||{})['星域'];
+      FD.advance.who = bakWho;
+      return JSON.stringify({ gateIds: gateIds, gateOk: gateOk,
+        owner: FD.owner, owho: FD.open.who, awo: FD.advance.who, cwho: FD.close[0].who,
+        trial: two.trial, star: two.star,
+        probe: probe ? probe['场地探针'] : null,
+        revStage: rev ? rev.stage : null, revVars: rev ? rev.vars : null });
+    })()`));
+    // ② 源码级断言：旧的星域实现（shouXY / SHOU_XY / _isVarSkill / starStage / starField）在**非注释行**里必须 0 命中，
+    //    并且新原语的三步顺序是「推进 → triggerBuffs → 段位门」（顺序就是契约，见 26 号 §4.25 D91）。
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const _codeLines = htmlSrc.split(/\r?\n/).filter(l => !/^\s*\/\//.test(l));
+    const _codeText = _codeLines.join("\n");
+    const oldImpl = ["shouXY", "SHOU_XY", "_isVarSkill", "starStage", "starField"].filter(k => _codeText.indexOf(k) >= 0);
+    const shouCmp = /chrCN\([^)]*\)\s*[!=]==\s*["']守岸人["']/.test(_codeText);
+    const iStep = _codeText.indexOf("Mech.fieldStep(");
+    const iTrig = _codeText.indexOf("TL.triggerBuffs(ev,");
+    const iGate = _codeText.indexOf("Mech.fieldGate(");
+    const orderOk = iStep >= 0 && iTrig > iStep && iGate > iTrig;
+    const near = (a, b, t) => Math.abs(a - b) < (t || 1e-9);
+    c377 = o.gateOk === true && o.gateIds.length === 4
+      && o.owner === '守岸人' && o.owho === 'owner' && o.awo === 'any' && o.cwho === 'owner'
+      && oldImpl.length === 0 && shouCmp === false && orderOk    // ② 旧实现全删 + 三步顺序
+      && o.trial && o.trial.stage === 0 && o.trial.endedBy === '收场' && o.trial.dur === 12 && o.trial.peak === 2
+      && o.trial.vars === 1 && o.trial.opens === 1            // ③ 合成场地：开 → 队友变奏进一段 → 收场
+      && o.star && o.star.stage === 1 && o.star.opens === 1   // ③ 星域同时工作（1s 展开、4s 重新展开 → 只算最后一次）
+      && o.probe && o.probe.stage === 2 && o.probe.open === 1 // ④ 规则里读到场地（深潜段 = 2）
+      && o.revStage === 1 && o.revVars === 0;                 // 反向自证：who=owner → 队友变奏不进段
+    n377 = "声明：" + o.owner + "｜open.who=" + o.owho + " / advance.who=" + o.awo + " / close.who=" + o.cwho
+      + "｜段位门 " + o.gateIds.length + " 条（" + o.gateIds.join(" / ") + "）都挂 r01 = " + (o.gateOk ? "✓" : "✗")
+      + "｜旧实现非注释行命中 " + (oldImpl.length ? oldImpl.join("/") + " ✗" : "0 ✓")
+      + "、角色名比较 " + (shouCmp ? "有 ✗" : "0 ✓")
+      + "、顺序 推进<" + iStep + " < triggerBuffs<" + iTrig + " < 段位门<" + iGate + " = " + (orderOk ? "✓" : "✗")
+      + "｜合成第二块场地（今汐·试炼场 dur" + (o.trial && o.trial.dur) + "）：段位 " + (o.trial && o.trial.stage)
+      + " / 峰值 " + (o.trial && o.trial.peak) + " / 进段 " + (o.trial && o.trial.vars) + " / " + (o.trial && o.trial.endedBy)
+      + "（与星域 stage " + (o.star && o.star.stage) + " 互不干扰 ✓）"
+      + "｜规则里读 field.星域.stage = " + (o.probe && o.probe.stage) + "（open=" + (o.probe && o.probe.open) + "）"
+      + "｜反向自证 advance.who=owner → 队友变奏后段位 " + o.revStage + "（进段 " + o.revVars + "）";
+  } catch (e) { n377 = String(e.message); }
+  add("C377", "声明式场地 + 段位门（DATA_FIELDS）", c377, n377);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

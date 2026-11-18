@@ -242,6 +242,13 @@ for (const b of BUFFS) {
     }
   }
   if (b.condText && !b.cond) warn("S1", `${where} 写了 condText 但没有 cond（判定不会发生）`);
+  // ★ v415 迁移批 4-1：**段位门槛不许写在静态条目上** —— 它已搬到 `window.DATA_FIELDS[].gate`
+  //   （「什么时候算生效」是队伍场地的属性，不是这条 buff 的属性，80 号 §4 的 D65/D67）。
+  //   为什么是硬错误：引擎 `fieldGate()` 只读场地的 `gate`，条目上的 `starStage` 从此**没人读** ——
+  //   写回去 = 门槛静默失效（浅析段就给双暴，数字悄悄变大）。
+  if (b.starStage !== undefined) {
+    hard("S1", `${where} 还带 starStage=${b.starStage} —— 段位门已搬到 data\\机制-状态.js 的 DATA_FIELDS[].gate（写在条目上没人读）`);
+  }
 }
 // id 唯一
 const dupId = {};
@@ -718,6 +725,92 @@ for (const chr of Object.keys(STATES)) {
   for (const id of resIds) {
     if (flags.includes(id)) { if (!flagsUsed.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 是标志位但没有任何规则 set/clear 它`); continue; }
     if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
+  }
+}
+
+// ---------------------------------------------------------------- v415 迁移批 4-1：声明式场地契约（DATA_FIELDS）
+//   ★ 为什么在这层：场地写错一样**不报错、只是数字悄悄变**——
+//     `owner` 拼错 = 场地永远不建（全队拿不到星域双暴）；`open.when.skill` 写错 = 永不展开；
+//     `gate` 里的 id 拼错 = 段位门挂不上去（条目按自己的 dur 走，1 链最后 10 秒静默丢失，见 80 号 §3.3）；
+//     `who` 写错（比如 advance 用了 "owner"）= 队友变奏不再进段（少第 2/3 段）。
+//     这些都必须在契约层变成硬错误。五条：
+//     ① 键白名单 + `id`/`owner`/`dur` 必填，`owner` 必须是已知角色；
+//     ② 触发（open/advance/close）的 `who` 只能是 owner / any，`when` 里的技能 code 必须在**归属角色**的技能库里；
+//     ③ `gate` 的每个 id 必须真的在静态 BUFFS 里，值必须是 ≥1 的整数（段位从 1 起）；
+//     ④ 同一条目不能同时被两块场地门管（两把尺子量同一条 → 后一块静默覆盖前一块）；
+//     ⑤ `DATA_STATES` 规则表达式里的 `field.<id>` 必须是本表声明的场地（拼错 = 读到零值场地）。
+const FIELDS = W.DATA_FIELDS || [];
+const FIELD_API = ["stage", "stageBefore", "open", "peak", "opens", "vars", "endedBy", "start", "until", "chain", "dur"];
+const FIELD_KEYS = ["id", "owner", "dur", "open", "advance", "close", "expire", "gate", "why", "note"];
+const FIELD_TRIG_KEYS = ["who", "when", "stage", "add", "require", "reason"];
+const FIELD_WHEN_KEYS = ["skill", "skills", "stype", "cast"];
+const _fx = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");   // 数字或非空表达式
+const fieldIds = [];
+const gateOwner = {};        // 静态条目 id → 管它的场地 id
+for (const f of FIELDS) {
+  const tag = `DATA_FIELDS["${f.id || "(无 id)"}"]`;
+  for (const k of Object.keys(f)) if (!FIELD_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${FIELD_KEYS.join(" / ")}）`);
+  if (!f.id) { hard("S5", `${tag} 缺 id`); continue; }
+  if (fieldIds.includes(f.id)) hard("S5", `${tag} id 重复（场地名要唯一，表达式按 id 取）`);
+  fieldIds.push(f.id);
+  if (!f.owner) hard("S5", `${tag} 缺 owner（谁的数据 / 谁施放才展开）`);
+  else if (!CHARS.has(f.owner)) hard("S5", `${tag} owner="${f.owner}" 不是已知角色（DATA_CHAR_DB 里没有）`);
+  if (f.dur === undefined || f.dur === null) hard("S5", `${tag} 缺 dur（一次展开持续多少秒）`);
+  else if (!_fx(f.dur)) hard("S5", `${tag} dur="${f.dur}" 不是数字/表达式`);
+  const ownerCodes = f.owner ? codesOf(f.owner) : [];
+  const trigs = [];
+  if (f.open) trigs.push(["open", f.open]);
+  if (f.advance) trigs.push(["advance", f.advance]);
+  if (f.close) for (const c of (Array.isArray(f.close) ? f.close : [f.close])) trigs.push(["close[]", c]);
+  for (const [k, tr] of trigs) {
+    for (const tk of Object.keys(tr)) if (!FIELD_TRIG_KEYS.includes(tk)) hard("S5", `${tag}.${k} 有未知参数 "${tk}"（可用：${FIELD_TRIG_KEYS.join(" / ")}）`);
+    if (tr.who !== undefined && tr.who !== "owner" && tr.who !== "any") {
+      hard("S5", `${tag}.${k}.who="${tr.who}" 只能是 "owner"（只有归属角色施放才算）或 "any"（谁施放都算）`);
+    }
+    if (tr.when) {
+      for (const wk of Object.keys(tr.when)) if (!FIELD_WHEN_KEYS.includes(wk)) hard("S5", `${tag}.${k}.when 有未知键 "${wk}"（可用：${FIELD_WHEN_KEYS.join(" / ")}）`);
+      const refs = [];
+      if (tr.when.skill) refs.push(tr.when.skill);
+      if (Array.isArray(tr.when.skills)) refs.push(...tr.when.skills);
+      for (const c of refs) {
+        if (ownerCodes.length && ownerCodes.indexOf(c) < 0) {
+          hard("S5", `${tag}.${k}.when 的技能 "${c}" 不在 owner（${f.owner}）的技能库里（触发点写错 = 永不触发）`);
+        }
+      }
+      if (tr.when.stype && !TYPES.includes(tr.when.stype)) warn("S5", `${tag}.${k}.when.stype="${tr.when.stype}" 不在类型枚举里`);
+      for (const c of (Array.isArray(tr.when.cast) ? tr.when.cast : (tr.when.cast ? [tr.when.cast] : []))) {
+        if (!TYPES.includes(c)) warn("S5", `${tag}.${k}.when.cast="${c}" 不在类型枚举里`);
+      }
+    }
+  }
+  if (f.advance && f.advance.add !== undefined && !_fx(f.advance.add)) hard("S5", `${tag}.advance.add 必须是数字/表达式`);
+  if (!f.open && !f.advance) warn("S5", `${tag} 既没有 open 也没有 advance（这块场地永远不会动）`);
+  if (f.gate) {
+    for (const [bid, need] of Object.entries(f.gate)) {
+      const b = BUFFS.find(x => x && x.id === bid);
+      if (!b) { hard("S5", `${tag}.gate["${bid}"] 在静态 BUFFS 里不存在（段位门会挂空）`); continue; }
+      if (!(Number.isInteger(Number(need)) && Number(need) >= 1)) hard("S5", `${tag}.gate["${bid}"] = ${need} 必须是 ≥1 的整数（段位从 1 起）`);
+      if (gateOwner[bid] && gateOwner[bid] !== f.id) {
+        hard("S5", `静态条目 "${bid}" 同时被两块场地门管（${gateOwner[bid]} / ${f.id}）—— 后一块会静默覆盖前一块`);
+      }
+      gateOwner[bid] = f.id;
+    }
+  }
+}
+// ⑤ 规则表达式里的 `field.<id>` 必须是已声明的场地，成员也必须在白名单里（拼错 = 零值场地，静默）
+for (const chr of Object.keys(STATES)) {
+  if (chr.startsWith("_")) continue;
+  for (const [i, rule] of ((STATES[chr] || {}).rules || []).entries()) {
+    for (const s of [rule.if, rule.set && JSON.stringify(rule.set), ..._buffStrs(rule)]) {
+      if (typeof s !== "string") continue;
+      for (const m of s.matchAll(/\bfield\.([^.\s,)\]}]+)\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (fieldIds.indexOf(m[1]) < 0) {
+          hard("S5", `DATA_STATES.${chr}.rules[${i}] 引用了不存在的场地 field.${m[1]}（已声明：${fieldIds.join(" / ") || "无"}）`);
+        } else if (FIELD_API.indexOf(m[2]) < 0) {
+          hard("S5", `DATA_STATES.${chr}.rules[${i}] 读了场地的不存在成员 field.${m[1]}.${m[2]}（可用：${FIELD_API.slice(0, 8).join(" / ")} …）`);
+        }
+      }
+    }
   }
 }
 

@@ -30,16 +30,21 @@ window.DATA_BUFFS = [
   //   ⇒ 暴击要第 2 段（1 次队伍变奏）、爆伤要第 3 段（2 次队伍变奏），不再由共鸣解放一步给满。
   //   窗口不再由本条目自己的 dur 决定 —— 引擎把它们绑在星域窗口上（r01 展开，30 秒；1 链 +10 秒 = 40 秒），
   //   段位不到则「挂着但不生效」（gated），详见引擎 v382 段与 机制交流\52 号。
+  //   ★ v415 迁移批 4-1：**段位门槛已从本文件搬走**（条目不再带 `starStage`）——
+  //     现在由 `data\机制-状态.js` 的 `window.DATA_FIELDS` 声明（`gate:{shou_crit:2, shou_cdm:3, …, shou_c2_atk:1}`），
+  //     引擎 = `Mech.fieldGate()`（窗口改写 + gated）。本文件只剩「数值 + 触发技能」（`erConv` 的换算也在这里）。
+  //     为什么要搬：门槛是**队伍场地的属性**，不是这条 buff 的属性（80 号 §4 的 D65/D67）。
   //   ★ 触发点只留 `r01`（共鸣解放·终末回环）：原文星域**只**由共鸣解放展开，延奏（延1 双联合相）
   //     不展开星域（它的「全伤害加深15%」是另一条 `shou_deep`）→ v382 起延1 不再触发这几条。
-  { id:"shou_crit",chr:"shou",skill:"r01", dur:30, zone:"crit", value:0, erConv:{per:0.2, gain:0.01, cap:12.5},team:true,starStage:2,name:"守岸人星域(深潜)·全队暴击+{v}%(每0.2%ER→0.01%,上限12.5%;守岸人ER{er}%)",nameTpl:"守岸人星域(深潜)·全队暴击+{v}%(每0.2%ER→0.01%,上限12.5%;守岸人ER{er}%)", who:"守岸人" },
-  { id:"shou_cdm", chr:"shou",skill:"r01", dur:30, zone:"cdm", value:0, erConv:{per:0.1, gain:0.01, cap:25}, team:true,starStage:3,name:"守岸人星域(解限)·全队爆伤+{v}%(每0.1%ER→0.01%,上限25%;守岸人ER{er}%)",nameTpl:"守岸人星域(解限)·全队爆伤+{v}%(每0.1%ER→0.01%,上限25%;守岸人ER{er}%)", who:"守岸人" },
+  { id:"shou_crit",chr:"shou",skill:"r01", dur:30, zone:"crit", value:0, erConv:{per:0.2, gain:0.01, cap:12.5},team:true,name:"守岸人星域(深潜)·全队暴击+{v}%(每0.2%ER→0.01%,上限12.5%;守岸人ER{er}%)",nameTpl:"守岸人星域(深潜)·全队暴击+{v}%(每0.2%ER→0.01%,上限12.5%;守岸人ER{er}%)", who:"守岸人" },
+  { id:"shou_cdm", chr:"shou",skill:"r01", dur:30, zone:"cdm", value:0, erConv:{per:0.1, gain:0.01, cap:25}, team:true,name:"守岸人星域(解限)·全队爆伤+{v}%(每0.1%ER→0.01%,上限25%;守岸人ER{er}%)",nameTpl:"守岸人星域(解限)·全队爆伤+{v}%(每0.1%ER→0.01%,上限25%;守岸人ER{er}%)", who:"守岸人" },
   // 固有【自我引力】（1505.json skill[7]）：「队伍中登场角色处于星域生效范围内时，守岸人共鸣效率提升10%，
   //   若漂泊者处于同一编队中，漂泊者共鸣效率提升10%。」→ 只记守岸人自己那条（漂泊者那条只影响漂泊者，不进本模型伤害）；
   //   走 zone:"er"（面板 ER 专用，不进直伤乘区），窗口与星域一致（r01 展开 30 秒，1 链 40 秒）——
   //   深潜/解限 只存在于星域期间，所以换算时这条必然同时在生效列表里。49 号 §6 P1「算不算自我引力」的分歧：
   //   按原文「守岸人自身每 0.2% 共鸣效率」= 当时的实际面板 ER → **算**。星域第一段（浅析）就已生效 → starStage:1。
-  { id:"shou_pass_er", chr:"shou", skill:"r01", dur:30, zone:"er", value:0.10, starStage:1, name:"守岸人固有·自我引力 星域内共鸣效率+10%", who:"守岸人" },
+  //   ★ 段位门槛（原 `starStage:1`）v415 起在 `window.DATA_FIELDS` 的 `gate` 里声明。
+  { id:"shou_pass_er", chr:"shou", skill:"r01", dur:30, zone:"er", value:0.10, name:"守岸人固有·自我引力 星域内共鸣效率+10%", who:"守岸人" },
   { id:"shou_deep",chr:"shou",skill:"延1",    dur:30,  zone:"deep", value:0.15, team:true,name:"守岸人延奏·全队全伤加深15%(30s)", who:"守岸人" },
   // —— 菲比共鸣链（对齐 Excel 3号位链数加成：2链加深+120%、4链减抗+10%）——
   { id:"fei_c2_deep", chr:"fei", chain:2, skill:"延1", dur:30, zone:"gndeep", value:1.20, team:true, name:"菲比2链·光噪效应伤害加深额外+120%(30s)", who:"菲比" },
@@ -50,7 +55,7 @@ window.DATA_BUFFS = [
   { id:"zan_set5_elem",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(附加光噪后15s)", who:"赞妮"},
   { id:"zan_set5_crit",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(附加光噪后15s)", who:"赞妮"},
   { id:"shou_echo_atk",   chr:"shou", skill:"任意", dur:999, zone:"atk",   value:0.10, team:true, name:"守岸人声骸·全队攻击+10%(常驻)", who:"守岸人" },
-  { id:"shou_c2_atk",     chr:"shou", chain:2, skill:"r01", dur:30, zone:"atk", value:0.40, team:true, starStage:1, name:"守岸人2链·浅析星域内全队攻击+40%", who:"守岸人" },
+  { id:"shou_c2_atk",     chr:"shou", chain:2, skill:"r01", dur:30, zone:"atk", value:0.40, team:true, name:"守岸人2链·浅析星域内全队攻击+40%", who:"守岸人" },
   // v356 去双算：隐世回光 p5 / 星序协响「治疗时」由 ①sd.heal 动态 set_yin_atk_*（全治疗技能）
   // 与 ②weaponResoBuffs() 的 wp:shou:0 统一产生；这两条静态副本会各多算一次，已删除。
   // v380 B7 **删除** `shou_edeep`（原名「守岸人天赋·衍射加深15%(常驻)」）—— 24 号 §3 的待核疑点结案：

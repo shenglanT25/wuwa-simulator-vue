@@ -3550,7 +3550,15 @@
             //   `forChr`  = 当前正在为哪个受益者建这条实例（`buff[].id` / `name` / `value` / `start` / `end` 里可写 `{forChr}`）
             //   `hasBuff` = `hasBuff(id)` → 这条 id 现在在生效 buff 表里吗（「这条 buff 的受益者是谁」的通用判据，
             //               达妮娅集谐延奏用它把「升级 40%」只发给**记着的那位**下一位登场角色）
-            + "forChr=env.forChr||'',hasBuff=env.hasBuff||_noBuff;"
+            + "forChr=env.forChr||'',hasBuff=env.hasBuff||_noBuff,"
+            // ★ v415 迁移批 4-1：**声明式场地**的表达式侧变量（`DATA_FIELDS` 的 open/advance/close 触发条件用）
+            //   `stage`/`stageBefore` = **本次事件开始时**的段位（推进前 —— 旧实现的判据就是 `_stageBefore`）；
+            //   `field` = 场地只读视图（`field.<场地id>.stage / until / open / …`，见 `_fieldMap`）；
+            //   其余（`dur` / `start` / `until` / `peak` / `opens` / `vars` / `skill` / `chr`）与场地状态同源。
+            //   在别的档（`DATA_STATES` 的普通规则）里读 `field.<id>.*` 也是同一份数据 —— 场地是队伍共享量。
+            + "stage=env.stage||0,stageBefore=env.stageBefore||0,dur=env.dur||0,field=env.field,"
+            + "start=env.start,until=env.until,peak=env.peak||0,opens=env.opens||0,vars=env.vars||0,"
+            + "skill=env.skill||'',chr=env.chr||'';"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -3703,7 +3711,11 @@
           //   hasBuff = 读生效 buff 表的谓词（缺省恒 false；pre/post/preAny 会从 hooks 里接真实现）
           forChr: "", hasBuff: _noBuff,
           // ★ v414 迁移批 3f（26 号 §4.24 D87/D88）：面板快照 + 序列窗口 —— 见 _PANEL_CTX / _seqOf 的注释
-          panel: _PANEL_CTX || _ZERO_PANEL, seq: _seqOf(st) };
+          panel: _PANEL_CTX || _ZERO_PANEL, seq: _seqOf(st),
+          // ★ v415 迁移批 4-1：`field` = **声明式场地的只读视图**（`field.<场地id>.stage / start / until / open / …`）。
+          //   场地是「队伍共享量」：归属角色开它、任何队员的事件推进它、所有规则都能读它。
+          //   第一个用户 = 守岸人【星域】（本批）；规则侧写错场地 id 读到的是零值场地（schema-check S5 拦）。
+          field: _fieldMap() };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -3916,6 +3928,150 @@
           if (typeof modeOfChr === "function" && st && st.key) return modeOfChr(st.key) || "";
         } catch (e) { /* 早期探针里可能没有 ECHO_CONFIG */ }
         return "";
+      }
+
+      // ============================================================
+      //  ★ v415 迁移批 4-1：**声明式场地**（`data\机制-状态.js` → `window.DATA_FIELDS`）
+      // ------------------------------------------------------------
+      //  来历：64 号 §5 批 2d / 80 号 §5 的唯一 0 差异路线。守岸人【星域】原本是引擎里三段内联：
+      //    ① 建 `shouXY` 状态对象（段位/开始/截止/峰值/展开次数/变奏次数/结束原因）
+      //    ② 每行事件推进段位（r01 重新展开 / 任意队员的变奏进一段 / 0 链解限段 r1 结束）
+      //    ③ 把 4 条静态条目的窗口改写成星域窗口，并按段位打 `gated` 门
+      //  这三段**原样泛化**成「队伍级场地 + 段位门」两个原语，角色参数全部下沉到数据：
+      //    · **场地**：一条 `DATA_FIELDS` = 一个与角色无关的「队伍共享状态」，
+      //      带 `stage/start/until/peak/opens/vars/endedBy` 七件（多人可读写：归属角色的技能开它，
+  //      任何队员的事件都能推进它，规则表达式里用 `field.<id>.*` 读它）。
+  //    · **段位门**：`gate = { <静态条目id>: <需要第几段> }` —— 场地开着时把这些条目的
+  //      `start/end` 绑到场地窗口，段位不够就打 `gated`（挂着但本刻不生效）。
+  //  ★ 钩子位置是**契约**（不是实现细节）：`fieldStep` 必须在 `TL.triggerBuffs` **之前**、
+  //    `fieldGate` 在**之后**。80 号 §3.2 量化过：任何晚一拍的推进（比如放进 `pre`/`preAny`）
+  //    会让今折守 −1,661.793、5 张基准卡漂移 —— 因为「推进段位的那一手变奏自己就吃到新段位」。
+  //  字段形状（全部键都校验，见 `_scripts/schema-check.mjs` 的 S5 场地段）：
+  //    { id, owner, dur, open:{who,when,stage,require}, advance:{who,when,add,require},
+  //      close:[{who,when,require,reason}], expire:{reason}, gate:{条目id:段位}, why, note }
+  //  `who`：`"owner"` = 只有归属角色施放才算；`"any"` = 队伍里谁施放都算（旧内联「队伍中的角色」）。
+  // ============================================================
+      let _FIELDS = [];                       // 本次模拟的场地状态（`initFields` 重建）
+      const _ZERO_FIELD = { stage: 0, start: -1, until: -1, open: false, peak: 0, opens: 0, vars: 0, endedBy: null, chain: 0, dur: 0 };
+      // 表达式里的 `field.<id>`：字段随事件变化 → 每次 `_env` 现建一份快照（拼错读取到的是零值场地）
+      function _fieldMap() {
+        const o = Object.create(null);
+        for (const f of _FIELDS) {
+          o[f.id] = { stage: f.stage, start: f.start, until: f.until, open: (f.stage > 0), peak: f.peak,
+            opens: f.opens, vars: f.vars, endedBy: f.endedBy, chain: f.chain, dur: f.dur };
+        }
+        return new Proxy(o, { get(t, k) { return (k in t) ? t[k] : _ZERO_FIELD; } });
+      }
+      // 「施放类型含 want」—— 与 `_match` 的 `when.cast` 同一口径（castTypes 优先、空缺回落 type）。
+      function _castIs(sd, want) {
+        const cts = (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes : [String((sd && sd.type) || "")];
+        const list = Array.isArray(want) ? want : [want];
+        return list.some(function (x) { return cts.indexOf(String(x)) >= 0; });
+      }
+      // 建场地：只给「归属角色在队」的场地建状态；引擎不认识任何角色名（`owner` 来自数据）
+      function initFields(axisChrs) {
+        const out = [];
+        _FIELDS = out;
+        const defs = window.DATA_FIELDS || [];
+        if (!defs.length) return out;
+        const keys = [...axisChrs].filter(function (c) { return String(chrCN(c)).charAt(0) !== "_"; });
+        for (const def of defs) {
+          if (!def || !def.id || !def.owner) continue;
+          const ownerKey = keys.find(function (k) { return String(chrCN(k)) === String(def.owner); });
+          if (!ownerKey) continue;
+          const chain = ((ECHO_CONFIG[ownerKey] || {}).chain || 0);
+          const env = _env({}, null, 0, { chain: chain, chr: ownerKey, evChr: ownerKey, skill: "", cast: [], stype: "" }, { key: ownerKey });
+          const dur = (def.dur == null) ? 0 : Number(_num(def.dur, env));
+          out.push({ id: String(def.id), def: def, ownerKey: ownerKey, owner: String(def.owner), chain: chain,
+            dur: isFinite(dur) ? dur : 0, stage: 0, start: -1, until: -1, peak: 0, opens: 0, vars: 0, endedBy: null });
+        }
+        return out;
+      }
+      // 一条场地触发（open / advance / close）是否成立：`who` + `when` + `require` 三关
+      function _fieldTrigOk(trig, isOwner, env, sd) {
+        if (!trig) return false;
+        if (String(trig.who || "owner") === "owner" && !isOwner) return false;
+        const w = trig.when;
+        if (w) {
+          if (w.skill && String(w.skill) !== String(env.skill)) return false;
+          if (w.skills && w.skills.indexOf(String(env.skill)) < 0) return false;
+          if (w.stype && String(w.stype) !== String(env.stype)) return false;
+          if (w.cast && !_castIs(sd, w.cast)) return false;
+        }
+        if (trig.require && !_num(trig.require, env)) return false;
+        return true;
+      }
+      // 每事件推进（**必须在 TL.triggerBuffs 之前**）：到期 → 展开 / 递进 → 结束 → 峰值
+      //   顺序与旧内联（v382 的星域段、6041~6062）逐行同序；`require` 一律看**本次事件开始时的段位**
+      //   （env.stage = stageBefore），因为旧实现的 close 判据就是 `_stageBefore >= 3`。
+      function fieldStep(fields, ev) {
+        if (!fields || !fields.length || !ev) return;
+        const t = ev.t || 0;
+        const sd = skillDef(ev.chr, ev.skill);
+        const code = String((sd && (sd.code || sd.id)) || ev.skill || "");
+        const evChr = String(ev.chr || "");
+        for (const f of fields) {
+          const def = f.def || {};
+          const isOwner = (String(chrCN(ev.chr)) === f.owner);
+          const env = _env({}, null, t, {
+            t: t, chain: f.chain, dur: f.dur, chr: evChr, evChr: evChr, skill: code,
+            stype: String((sd && sd.type) || ""),
+            cast: (sd && sd.castTypes && sd.castTypes.length) ? sd.castTypes.slice() : [String((sd && sd.type) || "")],
+            stage: f.stage, stageBefore: f.stage, peak: f.peak, opens: f.opens, vars: f.vars,
+            start: f.start, until: f.until, field: f.id,
+          }, { key: f.ownerKey });
+          // ① 窗口到期 → 段位归 0（峰值不清，与旧实现一致）
+          if (f.stage > 0 && t > f.until) {
+            f.stage = 0; f.start = -1;
+            f.endedBy = String((def.expire && def.expire.reason) || "窗口到期");
+          }
+          const stageBefore = f.stage;
+          env.stage = stageBefore; env.stageBefore = stageBefore;
+          // ② 重新展开（重复施放 = 回到 open.stage 并重新计时）
+          if (_fieldTrigOk(def.open, isOwner, env, sd)) {
+            f.stage = (def.open.stage == null) ? 1 : Number(_num(def.open.stage, env));
+            f.start = t; f.until = t + f.dur; f.opens++; f.endedBy = null;
+          } else if (_fieldTrigOk(def.advance, isOwner, env, sd)) {
+            // ③ 递进一段（谁施放都算 = `who:"any"`；不消耗任何资源）
+            const add = (def.advance.add == null) ? 1 : Number(_num(def.advance.add, env));
+            f.stage = stageBefore + add; f.vars++;
+          }
+          // ④ 结束条件（照抄旧位置：展开/递进之后仍按「开始时的段位」判）
+          const closes = def.close ? (Array.isArray(def.close) ? def.close : [def.close]) : [];
+          for (const cl of closes) {
+            if (!_fieldTrigOk(cl, isOwner, env, sd)) continue;
+            f.stage = 0; f.start = -1;
+            f.endedBy = String((cl && cl.reason) || "结束");
+            break;
+          }
+          if (f.stage > f.peak) f.peak = f.stage;
+        }
+      }
+      // 段位门 + 窗口改写（**必须在 TL.triggerBuffs 之后** —— 这一轮才把静态条目写进 buffMap）
+      //   `gate = { <条目id>: <需要第几段> }`：场地开着 → 条目窗口 = 场地窗口；段位不够 → `gated`
+      function fieldGate(fields, buffMap) {
+        if (!fields || !fields.length || !buffMap) return;
+        for (const f of fields) {
+          const gate = (f.def || {}).gate;
+          if (!gate) continue;
+          for (const pair of buffMap) {
+            const b = pair[1] || {};
+            const bid = String(b.id == null ? "" : b.id);
+            if (!bid || !Object.prototype.hasOwnProperty.call(gate, bid)) continue;
+            const need = Number(gate[bid]) || 0;
+            if (f.start >= 0) { b.start = f.start; b.end = f.until; }
+            b.gated = (f.stage < need);
+          }
+        }
+      }
+      // 只读视图（测试/诊断/UI）：{ <场地id>: {stage, peak, start, until, chain, dur, opens, vars, endedBy} }
+      function fieldView() {
+        const out = {};
+        for (const f of _FIELDS) {
+          out[f.id] = { stage: f.stage, peak: f.peak, start: f.start, until: f.until, chain: f.chain,
+            dur: f.dur, opens: f.opens, vars: f.vars, endedBy: f.endedBy, owner: f.owner };
+        }
+        return out;
       }
 
       // ---- 建队伍状态（只给「有声明 + legacy 已关」的角色建，其余一律 null）----
@@ -4889,6 +5045,11 @@
       }
       return {
         initTeam: initTeam, pre: pre, preAny: preAny, post: post, harm: harm, manual: manual, postAny: postAny,
+        // ★ v415 迁移批 4-1：**声明式场地**的四个入口（`DATA_FIELDS`）
+        //   initFields → runSimulation 开头建场地；fieldStep → 每事件、在 TL.triggerBuffs **之前**；
+        //   fieldGate → 每事件、在 TL.triggerBuffs **之后**（段位门 + 静态条目窗口改写）；
+        //   fieldView → 只读视图（测试/诊断/UI，替代旧 `starField`）。
+        initFields: initFields, fieldStep: fieldStep, fieldGate: fieldGate, fieldView: fieldView,
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
         //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
         afterEffects: afterEffects,
@@ -6337,6 +6498,10 @@
       //   ★ v397 迁移批 1：清宵的 qingRes/qingState（琴心/剑韵/心剑意/天钧/万物和鸣/清邪剑诀）与
       //   陆·赫斯的 luState（日髓/终局之释义/黄金裁量）同样已物理删除 —— 现在只有声明侧一条通路。
       const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();
+      // ★ v415 迁移批 4-1：**声明式场地**（`data\机制-状态.js` 的 `window.DATA_FIELDS`）——
+      //   只给「归属角色在队」的场地建状态；引擎不认识任何角色名（owner 是数据）。
+      //   位置与 `_mech` 同级：两者都要在事件循环之前建好（chain 决定场地时长）。
+      const _fields = (window.Mech && Mech.initFields) ? Mech.initFields(axisChrs) : [];
       // ★ v378 B6：声明式资源的「轴行初值」（菲比【祈愿】/【福音】可在轴行 qy/fy 手填）
       if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);
       const _luView = function () {
@@ -6505,23 +6670,13 @@
       //   结束条件：共鸣解放窗口到期；**0 链时守岸人施放变奏技能洞悉（r1）会立刻结束星域**
       //     （skill[4] 故此证明 · 洞悉：「施放时对应星域状态结束」）；1 链【不语者假想】
       //     「施放变奏技能洞悉后不再结束星域」→ chain≥1 时不结束。
-      const shouXYKey = [...axisChrs].find(function (c) { return chrCN(c) === "守岸人"; });
-      const SHOU_XY_DUR = 30;           // 原文 skillInfo「星域持续时间 30 秒」（20 级全程 30，不是可成长项）
-      const SHOU_XY_C1_DUR = 10;        // 1 链【不语者假想】「持续时间增加10秒」
-      const _shouXYChain = shouXYKey ? ((ECHO_CONFIG[shouXYKey] || {}).chain || 0) : 0;
-      const shouXY = shouXYKey ? {
-        stage: 0, start: -1, until: -1, peak: 0, opens: 0, vars: 0, endedBy: null,
-        chain: _shouXYChain,
-        dur: SHOU_XY_DUR + (_shouXYChain >= 1 ? SHOU_XY_C1_DUR : 0)
-      } : null;
-      // 「是不是变奏技能」：数据里变奏技有两种写法 —— type:"变奏"（常态）与 castTypes 含「变奏」
-      //   （守岸人的 启迪 e41 / 洞悉 r1 都写在 故此证明·变奏技能 底下，type 分别是 共鸣技能/共鸣解放）
-      function _isVarSkill(chr, sid) {
-        var _s = skillDef(chr, sid);
-        if (!_s) return false;
-        if (_s.type === "变奏") return true;
-        return !!(Array.isArray(_s.castTypes) && _s.castTypes.indexOf("变奏") >= 0);
-      }
+      //   ★ v415 迁移批 4-1：上面这三段（建状态 / 推进段位 / 改写静态条目窗口）**已原样泛化**成
+      //     与角色无关的「声明式场地」原语 —— 状态对象由 `Mech.initFields()` 按 `data\机制-状态.js`
+      //     的 `window.DATA_FIELDS` 建，推进走 `Mech.fieldStep()`（仍在 `TL.triggerBuffs` **之前**）、
+      //     段位门/窗口改写走 `Mech.fieldGate()`（在 `triggerBuffs` **之后**）。
+      //     守岸人的参数（owner / r01 / r1 / 30 秒 / 1 链 +10 秒 / 四条静态条目的段位门槛）全部在数据里；
+      //     引擎只剩解释器，一处角色名都没有。逐位等价：指纹轴 65 行 0 差异（见 87 号 §3）。
+
       // 护盾事件 → 荣斗/冥途套装（技能护盾与受击护盾共用）
       function applyShieldSets(t) {
         for (const _c of axisChrs) {
@@ -6641,38 +6796,23 @@
             }
           }
         }
-        // ★ v382：【星域】三段递进（守岸人 共鸣解放·终末回环）—— 必须在 triggerBuffs 之前算好，
-        //   否则本轮 r01 打开的星域窗口/段位还没定，条目会按旧窗口计算。
-        if (shouXY) {
-          const _tXY = ev.t || 0;
-          if (shouXY.stage > 0 && _tXY > shouXY.until) { shouXY.stage = 0; shouXY.start = -1; shouXY.endedBy = "窗口到期"; }
-          const _stageBefore = shouXY.stage;      // 本行施放前处于第几段（决定这一手变奏是「启迪」还是「洞悉」）
-          if (String(ev.skill) === "r01" && chrCN(ev.chr) === "守岸人") {
-            // 共鸣解放·终末回环：展开浅析星域（重复施放 = 回到浅析重新递进）
-            shouXY.stage = 1; shouXY.start = _tXY; shouXY.until = _tXY + shouXY.dur;
-            shouXY.opens++; shouXY.endedBy = null;
-          } else if (_stageBefore > 0 && _stageBefore < 3 && _isVarSkill(ev.chr, ev.skill)) {
-            // 队伍中（任意）角色使用变奏技能 → 递进一段：浅析 →(1次) 深潜 →(再1次) 解限
-            shouXY.stage = _stageBefore + 1; shouXY.vars++;
-          }
-          if (_stageBefore >= 3 && chrCN(ev.chr) === "守岸人" && String(ev.skill) === "r1" && shouXY.chain < 1) {
-            // 解限段里守岸人的变奏技能才是「洞悉」（skill[4] 故此证明）：0 链「施放时对应星域状态结束」；
-            //   1 链【不语者假想】「施放变奏技能洞悉后不再结束星域」→ chain≥1 不结束。
-            //   ★ 深潜/浅析段的 r1 是「启迪」（原文洞悉只存在于解限段）→ 按普通变奏技能递进，不结束星域。
-            shouXY.stage = 0; shouXY.start = -1; shouXY.endedBy = "洞悉";
-          }
-          if (shouXY.stage > shouXY.peak) shouXY.peak = shouXY.stage;
-        }
+        // ★ v382【星域】三段递进 / ★ v415 声明式场地：**段位推进必须在 `TL.triggerBuffs` 之前**。
+        //   为什么：《星域》的段位一推进，本轮就可能有静态条目要「当刻生效」——
+        //   旧实现（v382）把推进放在这里、把窗口/段位门写在 triggerBuffs 之后，
+        //   于是「推进段位的那一手变奏自己就吃到新段位的双暴」。80 号 §3.2 已量化：
+        //   任何晚一拍的方案（推进放到 `Mech.pre`/`preAny`）都会让今折守 −1,661.793、5 张卡漂移。
+        //   ⇒ 场地推进**只能**在这个位置，这是原语的硬约束（26 号 §4.25 D91），不是实现细节。
+        //   语义全在数据里（`window.DATA_FIELDS` 的 open / advance / close / expire）：
+        //     ① 窗口到期 → 段位归 0；② 归属角色施放 open.when → 回到 open.stage 并重新计时；
+        //     ③ 任一队员施放 advance.when（谁施放都算）→ 段位 +advance.add；④ close 条件成立 → 段位归 0。
+        if (_fields.length) Mech.fieldStep(_fields, ev);
         if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; } });   // P3b
-        // ★ v382：带 `starStage` 的条目（守岸人星域那些）窗口 = 星域窗口；段位不够就「挂着但不生效」
-        //   —— 原文是逐段继承，所以「深潜(暴击)」要等第 1 次变奏、「解限(爆伤)」要等第 2 次变奏。
-        if (shouXY) {
-          for (const [_bidX, _bX] of buffMap) {
-            if (_bX.starStage == null) continue;
-            if (shouXY.start >= 0) { _bX.start = shouXY.start; _bX.end = shouXY.until; }
-            _bX.gated = (shouXY.stage < _bX.starStage);
-          }
-        }
+        // ★ v415 声明式场地的第二半：**段位门 + 窗口改写**（必须在 triggerBuffs 之后 —— 这一轮
+        //   triggerBuffs 才把静态条目写进 buffMap）。字段 `DATA_FIELDS[].gate = { <条目id>: 需要第几段 }`：
+        //   · 窗口改写：场地开着时，这些条目的 start/end = 场地窗口
+        //     （守岸人 1 链星域 40 秒、条目自身 dur=30 → 不改写就丢掉最后 10 秒，每次 −493.392，见 80 号 §3.3）；
+        //   · 段位门：场地段位 < 条目要求的段位 → `gated`（挂着但这个时刻不生效，账本里仍可见）。
+        if (_fields.length) Mech.fieldGate(_fields, buffMap);
         // 三态·强制生效：不等触发条件，本行直接把该 buff 注入生效列表（dur>=999 视为常驻）
         if (_onIds3.length) {
           for (const _fid of _onIds3) {
@@ -7636,9 +7776,10 @@
         healTotal: Object.fromEntries(HEAL_ACC),
         // v392：治疗跳数累计（白芷 延1 = 10 跳；缺 ticks 的瞬时治疗 = 1 跳）
         healJumps: Object.fromEntries(HEAL_JUMPS),
-        // v382：星域三段递进状态（测试/诊断/UI 用；守岸人不在队时 null）
-        starField: shouXY ? { stage: shouXY.stage, peak: shouXY.peak, start: shouXY.start, until: shouXY.until,
-          chain: shouXY.chain, dur: shouXY.dur, opens: shouXY.opens, vars: shouXY.vars, endedBy: shouXY.endedBy } : null,
+        // v382 星域三段递进 → ★ v415 泛化成「声明式场地」的只读视图（测试/诊断/UI 用）：
+        //   `fields: { <场地id>: {stage, peak, start, until, chain, dur, opens, vars, endedBy} }`；
+        //   队伍里没有该场地的归属角色 → 空对象（老写法返回 null，测试已同步改成 `fields["星域"]`）。
+        fields: (window.Mech && Mech.fieldView) ? Mech.fieldView() : {},
         // B0 · v362：声明式角色的资源真身在 Mech 状态里 → 这里给一份只读视图，诊断面板/测试沿用旧字段名
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
