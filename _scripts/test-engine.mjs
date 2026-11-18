@@ -4038,8 +4038,8 @@ export async function runAll() {
       // ★ v398 迁移批 2-1：这里的「未迁移角色」样例从 丹瑾 换成 达妮娅 / 尤诺（丹瑾本批已有 DATA_STATES）
       // ★ v400 迁移批 2-3：尤诺本批已声明化 → 样例换成 达妮娅 / 心（_meta.pending 就剩这两个）
       // ★ v407 迁移批 2b-1：达妮娅本批已声明化 → 样例换成 心 / 景燃（见下一行）
-      // ★ v407 迁移批 2b-1：达妮娅本批已声明化 → 样本换成 心 / 景燃（_meta.pending 只剩 心；景燃未声明）
-      var unmigFlag = legacyOn('心') === true && legacyOn('景燃') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v408 迁移批 2b-2：心本批已声明化 → 样例换成 守岸人 / 景燃（两人都还有引擎内联、无 DATA_STATES）
+      var unmigFlag = legacyOn('守岸人') === true && legacyOn('景燃') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -12145,6 +12145,171 @@ export async function runAll() {
       + "｜反向自证：停掉 r21 规则 → 无 dania_entropy_atk、每击 buff " + o.rev.dyn + " 条；还原 → " + (o.back.e && o.back.e.v);
   } catch (e) { n355 = String(e.message); }
   add("C355", "达妮娅熵变buff(r21攻击/C6每击)", c355, n355);
+
+  // C356 迁移批 2b-2（v408）：心 声明化 —— 应世心/照世心/统御众机/霆心域 + 固有【循流引兴替】+ C4 的附加效应那半条
+  //   原文：1311.json skill[2] 共鸣回路（应世心 100 / 照世心 300 / 统御众机 / 霆心域 100 层）
+  //         skill[6] 固有【循流引兴替】（同奏模态：变奏·诸相同奏 → 自身攻击 +50%/8s）
+  //         mingzuo C1（电磁：进战斗若霆心域不足 50 则补到 50）/ C4（附加电磁效应 → 全队全属性 +20%/30s）
+  //   ★ 模态是输入条件：默认模态是「同奏」，C1 与 C4 的电磁口径必须显式给 mode
+  let c356 = false, n356 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      var mk = function(t, sid, res, extra){ return Object.assign({ t:t, chr:'心', skill:sid, mult:null, times:1, res:(res||0), note:'' }, extra||{}); };
+      function go(mode, ch, rows){
+        cfg.mode = mode; cfg.chain = ch;
+        var r = runSimulation(rows, null);
+        var ids = (r.buffs||[]).map(function(b){ return b.id; });
+        var gy = (r.buffs||[]).filter(function(b){ return b.id === 'xin_gy_atk'; })[0] || null;
+        var c4 = (r.buffs||[]).filter(function(b){ return b.id === 'xin_c4_elem'; })[0] || null;
+        return {
+          ying: r.xin && r.xin.ying, zhao: r.xin && r.xin.zhao, tongyu: r.xin && r.xin.tongyu,
+          txy: r.xinTxy ? r.xinTxy.v : null,
+          gy: gy ? { v: gy.value, win: +(gy.end - gy.start).toFixed(3), forChr: (gy.forChr||[]).join('/'), name: gy.name } : null,
+          c4: c4 ? { v: c4.value, win: +(c4.end - c4.start).toFixed(3), name: c4.name } : null
+        };
+      }
+      var out = {};
+      // ① 应世心 +60（上限 100）／② 照世心 +300（上限 300）
+      out.ying1 = go('同奏', 0, [mk(1,'变2')]);
+      out.ying3 = go('同奏', 0, [mk(1,'变1'), mk(2,'变2'), mk(3,'变3')]);
+      out.zhao2 = go('同奏', 0, [mk(1,'变5'), mk(2,'变6')]);
+      // ③ 统御众机：e03 进 / z06 退
+      out.on = go('同奏', 0, [mk(1,'e03')]);
+      out.off = go('同奏', 0, [mk(1,'e03'), mk(2,'z06')]);
+      // ④ 步红尘 z04 消耗 100 应世心（前置手填 60 / 勾满足）
+      out.z04pre = go('同奏', 0, [mk(1,'z04',0,{pre:60})]);
+      out.z04flag = go('同奏', 0, [mk(1,'z04',0,{pre:0,flag:true})]);
+      // ⑤ 霆心域初值：电磁+1 链 = 50；同奏 / 0 链 = 0（用 a08 观测，不打 e01 以免被清空）
+      out.txyE1 = go('电磁', 1, [mk(1,'a08')]);
+      out.txyE0 = go('电磁', 0, [mk(1,'a08')]);
+      out.txyS1 = go('同奏', 1, [mk(1,'a08')]);
+      // ⑥ 轴行「资源」列手填 + 踏月归心打完清空
+      out.fill = go('电磁', 1, [mk(1,'a08',37)]);
+      out.clear = go('电磁', 1, [mk(1,'e01',37)]);
+      // ⑦ 固有【循流引兴替】：只在同奏模态、只在变3/变6
+      out.gyS = go('同奏', 0, [mk(1,'变3')]);
+      out.gyE = go('电磁', 0, [mk(1,'变3')]);
+      out.gyOther = go('同奏', 0, [mk(1,'变2')]);
+      // ⑧ C4：电磁 + 4 链 + 附加电磁效应（e03）→ 亮；同奏（effectMode 门挡住附加）→ 不亮；3 链 → 不亮
+      out.c4E4 = go('电磁', 4, [mk(1,'e03')]);
+      out.c4S4 = go('同奏', 4, [mk(1,'e03')]);
+      out.c4E3 = go('电磁', 3, [mk(1,'e03')]);
+      // ⑨ 反向自证：清空规则 → 全空；还原 → 回来
+      var S = window.DATA_STATES['心'], bak = S.rules;
+      S.rules = [];
+      out.revYing = go('同奏', 0, [mk(1,'变2')]);
+      out.revGy = go('同奏', 0, [mk(1,'变3')]);
+      out.revC4 = go('电磁', 4, [mk(1,'e03')]);
+      S.rules = bak;
+      out.backYing = go('同奏', 0, [mk(1,'变2')]);
+      cfg.mode = om; cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c356 = o.ying1.ying === 60 && o.ying3.ying === 100 && o.zhao2.zhao === 300
+      && o.on.tongyu === true && o.off.tongyu === false
+      && o.z04pre.ying === 0 && o.z04flag.ying === 0
+      && o.txyE1.txy === 50 && o.txyE0.txy === 0 && o.txyS1.txy === 0
+      && o.fill.txy === 37 && o.clear.txy === 0
+      && !!o.gyS.gy && eq(o.gyS.gy.v, 0.5) && eq(o.gyS.gy.win, 8) && o.gyS.gy.forChr === '心'
+      && o.gyS.gy.name.indexOf('攻击+50%') >= 0
+      && !o.gyE.gy && !o.gyOther.gy
+      && !!o.c4E4.c4 && eq(o.c4E4.c4.v, 0.2) && eq(o.c4E4.c4.win, 30) && !o.c4S4.c4 && !o.c4E3.c4
+      && o.revYing.ying === 0 && !o.revGy.gy && !o.revC4.c4 && o.backYing.ying === 60;
+    n356 = "应世心：变2 → " + o.ying1.ying + "；变1+变2+变3 → " + o.ying3.ying + "（上限 100）"
+      + "｜照世心：变5+变6 → " + o.zhao2.zhao
+      + "｜统御众机：e03 " + o.on.tongyu + " / +z06 " + o.off.tongyu
+      + "｜步红尘：前置60 → " + o.z04pre.ying + "、勾满足 → " + o.z04flag.ying
+      + "｜霆心域：电磁1链 " + o.txyE1.txy + " / 电磁0链 " + o.txyE0.txy + " / 同奏1链 " + o.txyS1.txy
+      + "；轴行资源 37 → " + o.fill.txy + "、踏月归心后 → " + o.clear.txy
+      + "｜固有：同奏变3 → " + (o.gyS.gy && (o.gyS.gy.v + "/" + o.gyS.gy.win + "s/" + o.gyS.gy.forChr))
+      + "，电磁变3 → " + (o.gyE.gy ? "有 ✗" : "无 ✓") + "，同奏变2 → " + (o.gyOther.gy ? "有 ✗" : "无 ✓")
+      + "｜C4：电磁4链 " + (o.c4E4.c4 && (o.c4E4.c4.v + "/" + o.c4E4.c4.win + "s"))
+      + "，同奏4链 " + (o.c4S4.c4 ? "亮 ✗" : "不亮 ✓") + "，电磁3链 " + (o.c4E3.c4 ? "亮 ✗" : "不亮 ✓")
+      + "｜反向自证：清空 rules → 应世心 " + o.revYing.ying + "、固有 " + (o.revGy.gy ? "在 ✗" : "无 ✓")
+      + "、C4 " + (o.revC4.c4 ? "亮 ✗" : "无 ✓") + "；还原 → " + o.backYing.ying;
+  } catch (e) { n356 = String(e.message); }
+  add("C356", "心资源机+固有+C4(声明化)", c356, n356);
+
+  // C357 迁移批 2b-2（v408）：心的「内联宿量」边界 —— 搬走 5 段、留 4 段（全部是通用能力缺失）
+  //   搬走：状态对象 xinRes/xinTxy、应世/照世/统御推进、前置手填、霆心域手填入列、固有 buff、C4 的附加效应半条
+  //   留下：① 延奏【身作千灯】「除心以外」（缺 team.except(self)）② C1/C3 主动结算电磁效应伤害
+  //        ③ 电磁 dot 不衰减 + C6 电磁可暴击 ④ 电磁爆发 → 霆心域（要 applyEffects 的返回值）
+  //        另有同奏系统内 3 段（C4 的获得/响应同奏、C1/C3 同奏模态 buff、6 链同奏上限）归批 4
+  let c357 = false, n357 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt = (re) => (html.match(re) || []).length;
+    const noObj = cnt(/const xinRes/g) === 0 && cnt(/const xinTxy/g) === 0 && cnt(/xinRes\./g) === 0;
+    // 留下一段「机制分支」：`chrCN(ev.chr) === "心"`（延奏 + C1/C3 效应伤害同块）
+    const branchSelf = cnt(/chrCN\(ev\.chr\)\s*===\s*"心"/g);
+    // 延奏「除心以外」：`chrCN(c) !== "心"`
+    const branchOther = cnt(/chrCN\(c\)\s*!==\s*"心"/g);
+    // 同奏 pending 两处：`_cn === "心"`
+    const branchDuet = cnt(/_cn === "心"/g);
+    // 角色查找族（跨系统桥，不参与「机制分支」口径）：xinKey
+    const findKey = cnt(/chrCN\(c\)\s*===\s*"心"/g);
+    // 留引擎的四个标记
+    const kept = {
+      noDecay: /\(xinKey && xinMode === "电磁"\) \? \{ noDecay: true \}/.test(html),
+      c1dmg: /0\.42 \* _xTxy/.test(html),
+      c3dmg: /effectHitDamage\("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15\.0\)/.test(html),
+      burst: /_ap\.burst > 0/.test(html) && /burstConsume\(targetState, "电磁效应"/.test(html),
+      outro: /xin_outro_elem/.test(html),
+    };
+    const S = run(`JSON.stringify({ res: Object.keys(window.DATA_STATES['心'].res), rules: window.DATA_STATES['心'].rules.length })`);
+    const st = JSON.parse(S);
+    c357 = noObj && branchSelf === 1 && branchOther === 1 && branchDuet === 2 && findKey === 1
+      && kept.noDecay && kept.c1dmg && kept.c3dmg && kept.burst && kept.outro
+      && st.res.length === 4 && st.rules === 11;
+    n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
+      + "｜机制分支 `=== 「心」` " + branchSelf + " 处（延奏+C1·C3 同块）/ `!== 「心」` " + branchOther
+      + " 处（延奏除自己）/ `_cn === 「心」` " + branchDuet + " 处（同奏 pending）｜角色查找族 " + findKey + " 处（xinKey）"
+      + "｜留引擎标记：不衰减 " + kept.noDecay + " / C1 42% " + kept.c1dmg + " / C3 1500% " + kept.c3dmg
+      + " / 爆发转化 " + kept.burst + " / 延奏除自己 " + kept.outro
+      + "｜DATA_STATES.心：res " + st.res.length + " 个（" + st.res.join("/") + "）、规则 " + st.rules + " 条";
+  } catch (e) { n357 = String(e.message); }
+  add("C357", "心内联宿量(5删4留边界)", c357, n357);
+
+  // C358 迁移批 2b-2（v408）：通用能力 —— `res.<id>.init` 的表达式环境可以读 `mode`（26 号 §4.18 D61）
+  //   第一个用户：心 C1「心进入战斗状态时，若霆心域层数不足 50 层则增加至 50 层」（只在【电磁】模态成立）。
+  //   断言：① 同一份 init 表达式在两个模态下取到不同的初值（电磁 7 / 同奏 0）
+  //         ② 反向自证：把 init 换成常量 "0" → 两模态都 0；换成 "9"（不认 mode 的常量）→ 两模态都 9；还原
+  let c358 = false, n358 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode;
+      var S = window.DATA_STATES['心'];
+      var bak = S.res.tmpM;
+      function probe(init){
+        S.res.tmpM = { label:'探针', max:100, init: init };
+        var out = {};
+        ['电磁','同奏'].forEach(function(m){
+          cfg.mode = m;
+          var r = runSimulation([{ t:1, chr:'心', skill:'a08', mult:null, times:1, res:0, note:'' }], null);
+          out[m] = r.mech && r.mech['心'] ? r.mech['心'].tmpM : null;
+        });
+        return out;
+      }
+      var a = probe("mode === '电磁' ? 7 : 0");
+      var b = probe("0");
+      var c = probe("9");
+      if (bak === undefined) delete S.res.tmpM; else S.res.tmpM = bak;
+      cfg.mode = om;
+      return JSON.stringify({ a:a, b:b, c:c, restored: S.res.tmpM === undefined });
+    })()`));
+    c358 = o.a['电磁'] === 7 && o.a['同奏'] === 0 && o.b['电磁'] === 0 && o.b['同奏'] === 0
+      && o.c['电磁'] === 9 && o.c['同奏'] === 9 && o.restored === true;
+    n358 = "init 表达式读 mode：电磁 " + o.a['电磁'] + " / 同奏 " + o.a['同奏']
+      + "｜反向自证：常量 0 → " + o.b['电磁'] + "/" + o.b['同奏']
+      + "、常量 9 → " + o.c['电磁'] + "/" + o.c['同奏'] + "（不认模态）｜临时资源已还原 " + o.restored;
+  } catch (e) { n358 = String(e.message); }
+  add("C358", "res.init可读mode(通用能力)", c358, n358);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

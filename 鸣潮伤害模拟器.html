@@ -3661,8 +3661,11 @@
             // ★ v403：`res.<id>.init` 也允许写**表达式**（与 v378 的 `max` 同一口径；只读 chain/t 常量）
             //   第一个用户：绯雪 3 链「角色编入队伍…2 秒后绯雪获得 1 层【雪锈】」→ `init:"chain >= 3 ? 1 : 0"`
             //   兼容：数字照旧（既有声明全是数字或省略 → 行为不变）。
+            // ★ v408 迁移批 2b-2（26 号 §4.18 D61）：init 表达式环境**补 `mode`** —— 第一个用户是心 C1
+            //   「心进入战斗状态时，若霆心域层数不足 50 层则增加至 50 层」（只在【电磁】模态成立）。
+            //   与 `pre`/`post` 的口径一致（`_modeOf(st)`），不认角色名。
             res[rid] = (typeof r.init === "string")
-              ? (Number(_num(r.init, _env({}, null, 0, { chain: chain }))) || 0)
+              ? (Number(_num(r.init, _env({}, null, 0, { chain: chain, mode: _modeOf({ key: c }) }))) || 0)
               : (Number(r.init) || 0);
           }
           map.set(cn, {
@@ -3679,7 +3682,7 @@
         const r = (st.def.res || {})[rid];
         if (!r || r.flag || r.max == null) return Infinity;
         if (typeof r.max === "number") return r.max;
-        const v = Number(_num(r.max, env || _env(st.res, null, 0, { chain: st.chain })));
+        const v = Number(_num(r.max, env || _env(st.res, null, 0, { chain: st.chain, mode: _modeOf(st) })));
         return isFinite(v) ? v : Infinity;
       }
       function _set(st, rid, v, env) {
@@ -5512,7 +5515,7 @@
          hg            偏谐值槽
          duet          同奏持有/同奏增益
          _mech         声明式角色状态（Mech.initTeam：清宵/锁暝/爱弥斯/陆·赫斯/莫宁/千咲/菲比/赞妮…）
-         xinRes        心 应世心/照世心/统御
+         xin / xinTxy  心 应世心/照世心/统御 + 霆心域（★ v408 起由 DATA_STATES.心 保管，这里只是只读视图）
          daniaRes      达妮娅 黯核/共形/虚质（★ v407 起由 DATA_STATES.达妮娅 保管，输出视图见末尾 dania 字段）
          aimSync/aimReso 爱弥斯 同步率/共鸣率（★ v402 起也在 DATA_STATES.爱弥斯 里，这里只是给面板/测试的只读视图）
          targetState   目标身上的效应/偏移/干涉/CD
@@ -5700,8 +5703,14 @@
       const xinKey = [...axisChrs].find(function (c) { return chrCN(c) === "心"; });
       const suoKey = [...axisChrs].find(function (c) { return chrCN(c) === "锁暝"; });
       const xinChain = xinKey ? ((ECHO_CONFIG[xinKey] || {}).chain || 0) : 0;
-      const xinRes = xinKey ? { ying: 0, zhao: 0, tongyu: false } : null;   // 应世心 / 照世心 / 统御众机
-      // 心【霆心域】（v366 · 电磁模态）：上限 100 层
+      // ★ v408 迁移批 2b-2：心的两个状态对象已物理删除 ——
+      //   `xinRes`（应世心 100 / 照世心 300 / 统御众机旗标）与 `xinTxy`（霆心域 100 层）
+      //   现在由 `data\机制-状态.js` 的 `DATA_STATES.心` 保管（res + 规则），引擎里只剩**只读视图**：
+      //     · 下面 `_xinView()` / `_xinTxyV()` 两个访问器（读 `_mech` 里的声明态）；
+      //     · 仍留在引擎的三段**效应侧**机制（都已有声明无法表达的能力缺口，见 79 号 §6）：
+      //       ① 电磁效应每次触发不衰减（`TL.dotStep` 的 noDecay）与 C6「电磁伤害可暴击」（固定 80%/230%）；
+      //       ② C1 踏月归心 / C3 万阙垂天 主动结算一次【电磁效应】伤害（自定义倍率，走 `effectHitDamage`）；
+      //       ③ 共鸣回路「每添加 1 层【电磁爆发】→ +1 层霆心域 并消耗目标全部爆发」（跨系统：要 `_ap.burst`）。
       //   原文（_scripts\_appfeng-cache\1311.json 共鸣回路·共鸣模态·电磁）：
       //     「队伍中的角色为目标添加【电磁爆发】后，每添加 1 层【电磁爆发】使心获得 1 层霆心域，可叠加 100 层，
       //       并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
@@ -5709,12 +5718,8 @@
       //   C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次。」
       //   ★ 转化链条（v371 已补齐）：① 电磁效应叠满（10 层 / 千咲在队 13 层）后再附加 → 溢出层转【电磁爆发】
       //     （官方原文见 stackAdd 上方常量块）；② 心在队且电磁模态 → 每添加 1 层爆发换 1 层霆心域、并消耗目标全部爆发
-      //     （本段下方 runSimulation 里接线）。所以霆心域现在有两条来源：C1 进战补 50 / 轴行「资源」列手填，
-      //     以及「队友把目标的电磁效应叠满并继续附加」。
-      //   ①霆心域本体：上限 100 / C1 进战补到 50 / 踏月归心后清空；
-      //       ② 入口两条 —— C1 的进战补 50，和**轴行「资源」列手填层数**（用户强调的轴编辑自由度，保留）；
-      //       ③ 转化那一步（电磁爆发 → 霆心域）留空并在 32 号报告写清卡在哪。
-      const xinTxy = xinKey ? { v: 0, max: 100 } : null;
+      //     （本段下方 runSimulation 里接线）。所以霆心域现在有两条来源：C1 进战补 50（声明侧 `res.txy.init` 表达式）
+      //     / 轴行「资源」列手填（声明侧 pre 规则读 `resCol`），以及「队友把目标的电磁效应叠满并继续附加」（留引擎）。
       // 穗穗共鸣链（v363 B1）：C2 的触发口径要读链数
       //   ★ v405 迁移批 2a-2：C2 已搬进 `DATA_STATES.穗穗`（`chainMin:2` 由声明侧判），这两个常量（ssKey/ssChain）
       //   在引擎里已无读者 —— 按批 1「只做减法」的约定**物理删除**（27 号「角色查找族」同时少 1 处）。
@@ -5732,6 +5737,15 @@
         if (!_st) return null;
         return { layers: _st.res.layers, golden: !!_st.res.golden, energy: _st.res.energy };
       };
+      // ★ v408 迁移批 2b-2：心的只读访问器（声明态真身在 `_mech` 里，键 = 中文名「心」）
+      //   · `_xinView()`  → 输出视图（旧字段名 `res.xin` 的 {ying,zhao,tongyu}）
+      //   · `_xinTxyV()`  → 霆心域层数（留引擎的三段效应侧机制要读它；写回走 `_xinMech()` 的 res.txy）
+      const _xinMech = function () { const _s = _mech.get("心"); return _s ? _s.res : null; };
+      const _xinView = function () {
+        const r = _xinMech();
+        return r ? { ying: Number(r.ying) || 0, zhao: Number(r.zhao) || 0, tongyu: !!r.tongyu } : null;
+      };
+      const _xinTxyV = function () { const r = _xinMech(); return r ? (Number(r.txy) || 0) : 0; };
       // 达妮娅：黯核 / 熵变 / 共形 / 虚质粒子 已全部搬进 `DATA_STATES.达妮娅`（v407 迁移批 2b-1）。
       //   这里只剩**仍留在引擎的两段机制**（C2 简并虚质 / C6 聚爆引爆）独占的 4 个字段
       //   （67 号 §6-E7 之外的另两条：C2 要「引爆」事件与跨系统写偏谐值满、C6 引爆要跨系统效应结算）。
@@ -5755,7 +5769,8 @@
       const xinMode = xinKey ? modeOfChr(xinKey) : null;
       // 心 C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次」
       //   → 轴起点（进战）即 50 层；12 秒的重复触发在单轴内不重复建模（进战只有一次）。
-      if (xinTxy && xinMode === "电磁" && ((((ECHO_CONFIG[xinKey] || {}).chain) || 0) >= 1)) xinTxy.v = 50;
+      //   ★ v408 迁移批 2b-2：搬进声明侧 `DATA_STATES.心` 的 `res.txy.init`（表达式读 mode/chain，
+      //   见 26 号 §4.18 D61「`res.init` / `res.max` 的表达式环境补 `mode`」），引擎不再写这一行。
       // 景燃（v363 B1）：C3【阴阳交错】窗口——施放共鸣解放·万鬼同葬（r1）后 15 秒内替换【阳变阴合】
       let jrYinYangUntil = -1;
       let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
@@ -5988,7 +6003,6 @@
         const _pre = Math.max(0, Number(ev.pre) || 0);
         const _flag = !!ev.flag;
         if (_pre > 0 || _flag) {
-          const _skPre = String(ev.skill);
           // 达妮娅的「前置/满足」入口（共形 / 黯核 / 虚质粒子）★ v407：已搬进 DATA_STATES.达妮娅
           //   （`on:"manual"` 规则 → 写 `vporHit`；共形/黯核的顶满走轴行「资源」列 + ⑨⑩ 条规则）。
           // ★ v402 迁移批 2-5：爱弥斯【同步率】/【共鸣率】的「前置」手填已搬进声明
@@ -5997,8 +6011,8 @@
           //   ★ v397 迁移批 1：清宵心剑意 / 锁暝妄执 / 陆·赫斯日髓 / 莫宁静质量能·相对动能 这几条旧内联
           //   的「前置」入口已随状态对象一起删除（声明侧对应规则在位）。
           if (_mech.size && window.Mech) Mech.manual(_mech, ev, (ev.t || 0), _pre, _flag);
-          if (xinRes && _skPre === "z04") xinRes.ying = _pre > 0 ? _pre : 100;
-          if (xinRes && _skPre === "z06") xinRes.zhao = 0;
+          // ★ v408 迁移批 2b-2：心 z04（步红尘）的「前置/满足 → 应世心顶满」已搬进声明侧
+          //   （`DATA_STATES.心` 的 `on:"manual"` 规则：`set:{ying:"pre > 0 ? pre : 100"}`），引擎不再写。
           if (duet && _flag) {
             duet.stacks = Math.max(1, duet.stacks);
             duet.until = (ev.t || 0) + DUET.stackDur;
@@ -6148,12 +6162,14 @@
         //   经 TL.triggerBuffs 的 erConv 第二遍换算，口径仍是 panelEROf()。逐位等价见 72 号 §3。
         // 心【霆心域】·电磁模态：目标【电磁效应】每次触发时不再减少层数（1311.json 共鸣回路）
         //   → dotStep 传 noDecay（只对电磁模态生效，别的效应照旧扣层）
-        const _dot = TL.dotStep(ev, targetState, nowActive, (xinTxy && xinMode === "电磁") ? { noDecay: true } : null);   // P3c
+        //   ★ v408 迁移批 2b-2：留在引擎（`TL.dotStep` 的结算修饰，声明侧没有「效应结算修饰」通路，见 79 号 §6）；
+        //     门槛从旧状态对象改成「心在队 + 电磁模态」，与原来 `xinTxy && xinMode === "电磁"` 逐字等价。
+        const _dot = TL.dotStep(ev, targetState, nowActive, (xinKey && xinMode === "电磁") ? { noDecay: true } : null);   // P3c
         if (_dot.dmg) {
           // 心 6 链·电磁模态：「处于战斗状态时，心附近一定范围内的目标受到【电磁效应】的伤害可暴击，
           //   暴击固定为 80%，暴击伤害固定为 230%」（1311.json mingzuo[5]）
           //   → 期望倍率 = 1 + 0.80×(2.30−1) = 2.04（与全局双爆口径 CRIT_MODE=expect 一致）
-          const _xinC6Elec = !!(xinTxy && xinMode === "电磁" && ((((ECHO_CONFIG[xinKey] || {}).chain) || 0) >= 6));
+          const _xinC6Elec = !!(xinKey && xinMode === "电磁" && ((((ECHO_CONFIG[xinKey] || {}).chain) || 0) >= 6));
           if (_xinC6Elec) {
             let _s6 = 0;
             for (const _dd of _dot.details) {
@@ -6241,39 +6257,41 @@
         }
         //   ★ v397 迁移批 1：suoRes 旧内联（妄执/念劫/禁锁契主/协契窗口）已物理删除 ——
         //   全部由 DATA_STATES.锁暝 的 pre/after 规则接管（含协契 buff 的 emit 声明）。
-        // 心：应世心 / 照世心（变奏应世相 +60；同奏下变奏照世相 +300）
-        if (xinRes && chrCN(ev.chr) === "心") {
-          const _skX = String(ev.skill);
-          if (["变1", "变2", "变3"].indexOf(_skX) >= 0) xinRes.ying = Math.min(100, xinRes.ying + 60);
-          if (["变5", "变6"].indexOf(_skX) >= 0) xinRes.zhao = Math.min(300, xinRes.zhao + 300);
-          if (_skX === "e03") xinRes.tongyu = true;    // 万阙连衡 → 统御众机
-          if (_skX === "z06") xinRes.tongyu = false;   // 临寰宇结束统御
-        }        // 景燃（v363 B1）：C3【阴阳交错】——施放共鸣解放·万鬼同葬（r1）后 15 秒内，阳变阴合替换为阴阳交错
+        // 心：应世心 / 照世心 / 统御众机
+        //   ★ v408 迁移批 2b-2：整段已搬进 `DATA_STATES.心`（变1/2/3 → 应世心 +60 上限 100；
+        //   变5/变6 → 照世心 +300 上限 300；e03 进统御 / z06 退统御），引擎不再持有这份状态。
+        // 景燃（v363 B1）：C3【阴阳交错】——施放共鸣解放·万鬼同葬（r1）后 15 秒内，阳变阴合替换为阴阳交错
         if (chrCN(ev.chr) === "景燃") {
           if (String(ev.skill) === "r1") jrYinYangUntil = (ev.t || 0) + 15;
           if (_hitOpts) _hitOpts.jrYinYang = (ev.t || 0) < jrYinYangUntil;
         }
         // 心（v363 B1）：模态相关的两条动态 BUFF（1311.json 原文）
         //   ① 固有【循流引兴替】·同奏模态：施放变奏技能·应世相/照世相·诸相同奏（变3/变6）→ 自身攻击 +50%，8 秒
+        //      ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（`if: mode === '同奏'` + `when.skills:[变3,变6]` + buff）
         //   ② 延奏【身作千灯】·电磁模态：队伍中除心之外的角色导电伤害加深 20%，20 秒
+        //      ★ v408：**留在引擎** —— 「除心以外」需要「队伍构成 − 自己」这个能力（`team.except(self)`），
+        //      声明侧目前只能写死名单或给全队（含自己），写成后者会多给心自己一份导电加深（64 号 §3 批 3d）。
         //   （同奏模态那半条「灯同辉角色全伤害加深20%」需要记录谁拿到过灯同辉 → 未建模，见 23 号文档）
         if (xinKey && chrCN(ev.chr) === "心") {
           const _skX3 = String(ev.skill), _tX3 = ev.t || 0;
           // ---- v366【霆心域】：轴行「资源」列 = 手动入口（用户强调的轴编辑自由度，与自动口径并存）----
-          if (xinTxy && Number(ev.res) > 0) xinTxy.v = Math.min(xinTxy.max, Number(ev.res));
+          //   ★ v408：已搬进 `DATA_STATES.心`（pre 规则 `if: resCol > 0` → `set: txy`），引擎不再写这一行。
           // C1【授以舟楫渡潮生】·电磁模态：踏月归心（e01）最后一段主动触发一次【电磁效应】伤害
           //   倍率 = 42% × 自身霆心域层数 × 目标当前电磁效应层数对应的电磁效应伤害倍率
           // C3（溪山深处留归梦）·电磁模态：万阙垂天（r01）最后一段命中带电磁效应的目标 → 1500% × 同一倍率
-          if (xinTxy && xinMode === "电磁") {
+          //   ★ v408：这一段**留在引擎**（效应伤害结算 + 自定义倍率 + 清空霆心域，声明侧没有「声明式效应伤害」通路，
+          //   见 79 号 §6）；霆心域层数改读声明态（`_xinTxyV()`），清空写回声明态（`res.txy = 0`）。
+          if (xinKey && xinMode === "电磁") {
             const _xCh = ((ECHO_CONFIG[xinKey] || {}).chain) || 0;
+            const _xTxy = _xinTxyV();
             const _elecSt = (targetState["电磁效应"] && targetState["电磁效应"].stacks) || 0;
             const _lvX = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
             const _boostX = effBoostOf(nowActive, "电磁效应");
             const _elecCrit = _xCh >= 6 ? (1 + 0.80 * 1.30) : 1;   // C6：电磁伤害可暴击（固定 80%/230%）
-            if (_xCh >= 1 && _skX3 === "e01" && _elecSt > 0 && xinTxy.v > 0) {
-              const _dX = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 0.42 * xinTxy.v) * _elecCrit;
+            if (_xCh >= 1 && _skX3 === "e01" && _elecSt > 0 && _xTxy > 0) {
+              const _dX = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 0.42 * _xTxy) * _elecCrit;
               effTotal += _dX;
-              effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX, boost: _boostX, xinC1: true, txy: xinTxy.v });
+              effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX, boost: _boostX, xinC1: true, txy: _xTxy });
             }
             if (_xCh >= 3 && _skX3 === "r01" && _elecSt > 0) {
               const _dX3 = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15.0) * _elecCrit;
@@ -6281,13 +6299,7 @@
               effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX3, boost: _boostX, xinC3: true });
             }
             // 消耗：踏月归心打完清空霆心域（原文「施放共鸣技能·踏月归心一定时间后，消耗全部霆心域」）
-            if (_skX3 === "e01") xinTxy.v = 0;
-          }
-          if (xinMode === "同奏" && (_skX3 === "变3" || _skX3 === "变6")) {
-            buffMap.set("xin_gy_atk", {
-              id: "xin_gy_atk", name: "心固有·诸相同奏后自身攻击+50%(8s)", zone: "atk", value: 0.50,
-              start: _tX3, end: _tX3 + 8, forChr: ["心"], scope: "self", who: "心"
-            });
+            if (_skX3 === "e01") { const _rX = _xinMech(); if (_rX) _rX.txy = 0; }
           }
           if (xinMode === "电磁" && _skX3 === "延1") {
             const _others = [...axisChrs].filter(function (c) { return chrCN(c) !== "心"; });
@@ -6398,13 +6410,18 @@
         //     可叠加 100 层，并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
         //   爆发层数只由「电磁效应满层溢出」产生（stackAdd）；心不在队/非电磁模态时保留爆发，
         //   由下一次【电磁效应】触发吃掉（dotStep）。
-        if (xinTxy && xinMode === "电磁" && _ap && _ap.burst > 0) {
-          const _txyAdd = Math.max(0, Math.min(xinTxy.max - xinTxy.v, _ap.burst));
-          xinTxy.v += _txyAdd;
+        //   ★ v408 迁移批 2b-2：**留在引擎**（跨系统：要读 `_ap.burst` 并调 `burstConsume` 清目标爆发，
+        //   声明侧的原语读不到 `TL.applyEffects` 的返回值；层数写回声明态 `res.txy`）。
+        if (xinKey && xinMode === "电磁" && _ap && _ap.burst > 0) {
+          const _rTx = _xinMech();
+          const _txyMax = 100;
+          const _curTx = _xinTxyV();
+          const _txyAdd = Math.max(0, Math.min(_txyMax - _curTx, _ap.burst));
+          if (_rTx) _rTx.txy = _curTx + _txyAdd;
           const _eaten = burstConsume(targetState, "电磁效应", ev.t || 0);
           effDetail.push({
             t: ev.t || 0, name: "电磁爆发→霆心域", stacks: _ap.burst, ticks: 0, dmg: 0,
-            txyGain: _txyAdd, txy: xinTxy.v, eaten: _eaten, xinRes: true
+            txyGain: _txyAdd, txy: _curTx + _txyAdd, eaten: _eaten, xinRes: true
           });
         }
         // 达妮娅2链（v356）：聚爆 → 施加者热熔+50%/15s；引爆 → 简并虚质+1（上限10，每层无视1%热熔抗）
@@ -6468,20 +6485,13 @@
           }
         }
         // 心4链：附加【电磁效应】/【电磁爆发】→ 全队全属性伤害+20%/30s
-        if (xinChain >= 4) {
-          const _apX = [];
-          const _xinGate = xinMode === "电磁";   // 心的电磁效应只在电磁模态下附加（技能带 effectMode:"电磁"）
-          if (_xinGate && sd.applyEffect) _apX.push(String(sd.applyEffect));
-          if (_xinGate && sd.eff) _apX.push(String(sd.eff));
-          const _ceX = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
-          for (const _e of _ceX) _apX.push(String(_e));
-          if (_apX.indexOf("电磁效应") >= 0 || _apX.indexOf("电磁爆发") >= 0) {
-            buffMap.set("xin_c4_elem", {
-              id: "xin_c4_elem", name: "心4链·全队全属性+20%(30s)", zone: "elem",
-              value: 0.20, start: (ev.t || 0), end: (ev.t || 0) + 30, scope: "team", who: "心"
-            });
-          }
-        }
+        //   ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（`on:"effectNotice", anyChr:true, chainMin:4,
+        //   when:{effect:["电磁效应","电磁爆发"]}` + `buff:{id:"xin_c4_elem"…}`）。
+        //   为什么用 `effectNotice` 而不是 `when.effAny`：原文这条要「**真的附加到目标**」才算，
+        //   而 `when.effAny` 只看技能**声明**了要附加什么（心在「同奏」模态下 z05/z07/e03/变1/变4
+        //   同样写着 `applyEffect:"电磁效应"`，但被 `effectMode:"电磁"` 拦住、并没有附加）——
+        //   `effectNotice` 挂在「实际附加之后」，模态门天然成立，不用再写「self 与非 self」的分支。
+        //   ★ 另外两处 C4（未拥有并获得同奏 / 响应同奏）仍在同奏系统里（引擎下面 duet 块），归批 4。
         // 穗穗2链：山河水境内队伍角色附加【光噪/聚爆/霜渐/风蚀/电磁效应】后，使**触发该效果的角色**暴击伤害 +50%，30 秒
         //   ★ v405 迁移批 2a-2：整段旧内联已物理删除 —— 现由 `data\机制-状态.js` 的 `DATA_STATES.穗穗`
         //   第 1 条规则承担（`on:"hit", phase:"pre", anyChr:true, chainMin:2, when:{effAny:[…5 个效应…]}` +
@@ -6877,8 +6887,8 @@
           ledger.hits[ledger.hits.length - 1].targetState = _ts;
         })();
         // 达妮娅 r02 消耗全部黯核 —★ v407：已搬进 DATA_STATES.达妮娅 ⑩ 条（phase:"after" + clear:["cores"]）
-        if (xinRes && String(ev.skill) === "z04") xinRes.ying = 0;   // 步红尘消耗100应世心
-        if (xinRes && String(ev.skill) === "z06") xinRes.zhao = 0;   // 临寰宇：照世心耗尽
+        // 心：步红尘 z04 消耗 100 应世心 / 临寰宇 z06 照世心耗尽
+        //   ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（两条 `phase:"after"` + `clear`），引擎不再写这两行。
         // 清宵【天心空明】/ 3链【万物和鸣】/ 1&6链【巨阙灭迹】：
         //   ★ v397 迁移批 1：整段为 suoRes/luState 同期清理的旧内联，已物理删除 ——
         //   心识锁定落层、万物和鸣/清邪剑诀取层、巨阙灭迹追加 a9 命中全部由 DATA_STATES.清宵 的 post 规则求值。
@@ -7255,8 +7265,8 @@
         }) : null,
         utility: utilityState,
         energy: Object.fromEntries(energyState),
-        xin: xinRes,
-        xinTxy: xinTxy ? { v: xinTxy.v, max: xinTxy.max } : null,   // v366：【霆心域】终态（层数 / 上限 100）
+        xin: _xinView(),   // ★ v408：声明态只读视图（字段名与旧 xinRes 兼容：ying / zhao / tongyu）
+        xinTxy: _xinMech() ? { v: _xinTxyV(), max: 100 } : null,   // v366：【霆心域】终态（层数 / 上限 100）
         // ★ v397 迁移批 1：suoRes / qingRes 旧对象已删 —— 下面直接给声明态的只读视图
         //   （字段名与旧对象兼容，诊断面板/测试沿用旧字段名）
         suo: (function () {
