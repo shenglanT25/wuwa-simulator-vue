@@ -40,7 +40,7 @@
 window.DATA_STATES = {
   _meta: {
     schemaVer: 2,
-    build: "v399",
+    build: "v400",
     status: "live（已接线：FEATURES.legacyRoleBranches 为 false 的角色由本文件驱动）",
     updated: "2026-11-18",
     // 已声明（且已接线）/ 待声明（对应 _scripts/audit-coverage.mjs 的 STATES 表）
@@ -52,11 +52,13 @@ window.DATA_STATES = {
       // v398 迁移批 2-1：折枝 C6 / 夏空 C6 / 珂莱塔 C3 / 丹瑾 C4（前者三条 append，后者走 DATA_MODS）
       "折枝", "夏空", "珂莱塔", "丹瑾",
       // v399 迁移批 2-2：丽贝卡 C6 / 相里要 C1（纯 append；仇远本就在册，本批 +1 条 append）
-      "丽贝卡", "相里要"],
+      "丽贝卡", "相里要",
+      // v400 迁移批 2-3：安可 C1（层数驱动热熔增伤）/ 尤诺【苍白死光的祝颂】+【满月领域】
+      "安可", "尤诺"],
     declared: ["清宵", "炽霞", "锁暝", "秧秧·玄翎", "露西", "西格莉卡", "爱弥斯", "陆·赫斯", "莫宁", "琳奈", "千咲", "嘉贝莉娜", "仇远", "奥古斯塔", "弗洛洛", "漂泊者-湮灭",
       "吟霖", "卡卡罗", "凌阳", "秋水", "莫特斐", "维里奈", "鉴心", "赞妮", "菲比",
-      "折枝", "夏空", "珂莱塔", "丹瑾", "丽贝卡", "相里要"],
-    pending: ["达妮娅", "心", "尤诺"],
+      "折枝", "夏空", "珂莱塔", "丹瑾", "丽贝卡", "相里要", "安可", "尤诺"],
+    pending: ["达妮娅", "心"],
     source: "_scripts/_appfeng-cache/{id}.json → mingzuo（C1~C6 原文）+ skillInfo（Lv10 倍率）",
     interpreter: "鸣潮伤害模拟器.html → window.Mech（9 原语 / 5 事件阶段；v391 起 append 支持 by:\"owner\" 跨角色协同；schema 校验见 _scripts/schema-check.mjs S5）",
   },
@@ -877,6 +879,11 @@ window.DATA_STATES = {
         why: "mingzuo C6 —— 「退出【淋漓醉墨】状态且为队伍中登场角色时，对范围内敌人造成自身 600% 攻击的气动伤害，"
           + "该伤害视为声骸技能伤害」",
         deadRef: "变1",
+        deadWhy: "v399 迁移批 2-2 按「等价迁移优先」1:1 搬运旧内联的触发点（旧代码就是 `ev.skill === \"变1\"`），"
+          + "而仇源的技能库里没有这个 code（他的变奏是 z31）→ 这条 C6 自 v362 起从未生效。"
+          + "按原文接通的量化是 +20,218.29 / 两次退出（70 号 §5.4，基线 0 影响），等主对话拍板后改挂「退出淋漓醉墨」，"
+          + "属于 D2 残项而不是迁移批 2-3 的范围。登记在此是为了让 schema-check 的 S2 双向断言能盯住它："
+          + "一旦有人把它改成真实 code（或删掉），这条登记就会报「登记过期」。",
         note: "⚠ 触发点 `变1` 在仇远技能库里不存在（他的变奏是 z31）→ 本条从未生效过；"
           + "按原文应改挂「退出淋漓醉墨」那一刻（会动数字，见 70 号 §5 建议处置）",
       },
@@ -1680,6 +1687,163 @@ window.DATA_STATES = {
     note: "★ 逐位等价靠这四个参数：mainMult 表达式（51.056）/ times:6 + split（6 段各一行账本）/ isBase（吃 C6 的 +76% → 89.8586）/ log.xly。"
       + "他其余机制都在静态 BUFFS（C2 暴伤、C3 万方法则 +63%/24s、C4 全队共鸣解放 +25%、C6 幻方 +76%）"
       + "与数据字段（延1.chase = 跨角色追击，`延1.mult=0`）上，不在引擎内联里。",
+  },
+
+  // ============================================================
+  //  ★ v400 迁移批 2-3（64 号 §5 批 2-2b · D2 状态机两块）：安可 / 尤诺
+  //  流程与逐位证据见 `机制交流\71-迁移批2-3与校验盲区报告.md` §1/§2；
+  //  两条轴在 `_scripts\migrate-fingerprint.mjs`（两人此前都是「有卡无轴」→ 本批新建），
+  //  删前存档 `.jxai\tmp\b3\<角色>-pre.json`。
+  //  本批同时给引擎补了两个**通用**能力（都不认角色名，见 26 号 §4.11）：
+  //    · `buff[].start / end` 可写表达式（窗口要跟资源里记着的窗口同步）；
+  //    · `buff[].off:true` = 撤销一条 buff（= 旧内联的 `buffMap.delete`）。
+  // ============================================================
+
+  // 安可（appfeng 1203）—— C1【羊咩的童话书】：普攻命中 → 热熔伤害 +3%/层（≤4 层，6 秒）
+  //   原文（1203.json mingzuo[0]）：「普攻命中目标时，热熔伤害加成额外提升3%，可叠加4层，持续6秒。」
+  //   ★ 三件事必须一起搬才算等价：① 普攻命中叠 1 层（封顶 4）；② 非普攻事件里窗口**保持**
+  //     （旧内联每次安可的事件都重写一遍这条 buff，end 一直是「最近一次普攻 + 6」）；
+  //     ③ 窗口过期后层数清零、再普攻从 1 层重新起算。
+  "安可": {
+    appfengId: 1203,
+    status: "live（v400 迁移批 2-3：C1 层数驱动的热熔增伤，原引擎内联 anState + buffMap.set/delete）",
+    res: {
+      stk: { label: "羊咩的童话书·层数", max: 4, init: 0, chainMin: 1, note: "普攻命中 +1 层（上限 4）；1 链才有这个资源" },
+      winStart: { label: "层数窗口起点", max: 1e9, init: 0, note: "第一层命中的时刻（这条 buff 的 start 用它，与旧内联 anState.start 同源）" },
+      winUntil: { label: "层数窗口结束", max: 1e9, init: 0, note: "最近一次普攻命中 + 6 秒（= 旧内联 anState.until）" },
+    },
+    rules: [
+      {
+        // ① 过期清零 —— 必须在叠层之前（旧内联的顺序就是「先判过期，再看是不是普攻」）
+        on: "hit", phase: "pre", chainMin: 1, if: "t > res.winUntil",
+        set: { stk: 0 },
+        why: "mingzuo C1「持续 6 秒」—— 窗口过期后层数清零；旧内联 `if (_tA > anState.until) anState.stacks = 0`"
+          + "（对安可的任何事件都判，不只看普攻）",
+      },
+      {
+        // ② 普攻命中叠层（顺序：start 先算（读旧层数）→ 层数 → 窗口终点）
+        on: "hit", phase: "pre", chainMin: 1, when: { stype: "普攻" },
+        set: {
+          winStart: "res.stk > 0 ? res.winStart : t",
+          stk: "min(4, res.stk + 1)",
+          winUntil: "t + 6",
+        },
+        why: "mingzuo C1 ——「普攻命中目标时，热熔伤害加成额外提升3%，可叠加4层，持续6秒」；"
+          + "旧内联 `if (anState.stacks === 0) anState.start = _tA; anState.stacks = Math.min(4, …+1); anState.until = _tA + 6`",
+      },
+      {
+        // ③ 写生效 buff（窗口两端都写成资源里的值 → 非普攻事件重写时 end 仍是「上次普攻 + 6」）
+        on: "hit", phase: "pre", chainMin: 1, if: "res.stk > 0",
+        buff: [{
+          id: "an_c1_elem", name: "安可1链·热熔+{3*res.stk}%(6s)", zone: "elem", value: "0.03*res.stk",
+          start: "res.winStart", end: "res.winUntil", forChr: ["安可"], scope: "self", who: "安可",
+        }],
+        why: "buff 本体（= 旧内联 `buffMap.set(\"an_c1_elem\", {… value: 0.03*stacks, start: anState.start, end: anState.until,"
+          + " forChr:[\"安可\"], scope:\"self\" })`）；原文是「热熔伤害加成」，安可本体只有热熔伤害，故 elem 不写 elemType",
+      },
+      {
+        // ④ 层数归零 → 撤掉 buff（= 旧内联的 else buffMap.delete）
+        on: "hit", phase: "pre", chainMin: 1, if: "res.stk <= 0",
+        buff: [{ id: "an_c1_elem", off: true }],
+        why: "旧内联 `else if (buffMap.has(\"an_c1_elem\")) buffMap.delete(\"an_c1_elem\")` —— 撤销这条 buff，"
+          + "让 `runSimulation().buffs`（覆盖率/⚙ 面板的数据源）与旧实现逐条相同",
+      },
+    ],
+    note: "★ 只迁 C1 这一段（引擎里她唯一的状态机）。C2「咩咩/热情欢迎式 → 回 10 点共鸣能量」是能量，不进伤害（登记）；"
+      + "C3（白咩/黑咩重击倍率 +40%）、C4（暴走之炎 → 全队热熔 +20%/30s）、C5（共鸣技能增伤 +35%）、"
+      + "C6（迷失羔羊每层攻击 +5%，≤5 层）都在静态 BUFFS 上。",
+  },
+
+  // 尤诺（appfeng 1410）—— 【苍白死光的祝颂】+【满月领域】
+  //   原文（1410.json skill[2] 共鸣回路·月相流转，逐字）：
+  //     ·「苍白死光的祝颂：角色全伤害加深4%，持续10秒，可叠加10层，重复添加时刷新持续时间。」
+  //     ·「满月领域：处于领域中的登场角色获得护盾时，可获得一层苍白死光的祝颂，该效果每0.5秒可触发一次。」
+  //     ·「重击·至臻的完满：…以自身为中心展开满月领域，该效果25秒最多可触发一次。」
+  //   固有【新衍】（skill[7]）：「尤诺施放变奏技能或共鸣解放时，自身可直接获得5层苍白死光的祝颂。」
+  //   C2（mingzuo[1]）：「队伍中的角色的苍白死光的祝颂叠加至10层时，其额外获得40%全伤害加深。」
+  //   ★ 本项目口径（v231 起，23 号/27 号已登记）：涨层的触发源原文是「获得护盾时」，引擎没有护盾事件流
+  //     → 近似成「满月领域内每 0.5 秒 +1 层」。本批**只做等价迁移**，这个近似一字未改。
+  //   ★ 为什么规则是 anyChr：旧内联的 tick 块 `if (ynState) {…}` **没有角色判断** —— 队友的事件也会涨层、
+  //     也会让 4%/层 的深伤在队友身上生效（C53 就是靠守岸人 e01 打到 10 层）。
+  "尤诺": {
+    appfengId: 1410,
+    status: "live（v400 迁移批 2-3：苍白死光的祝颂 + 满月领域，原引擎内联 ynState + buffMap.set/delete）",
+    res: {
+      stacks: { label: "苍白死光的祝颂·层数", max: 10, init: 0, note: "上限 10 层（原文），重复添加刷新持续时间" },
+      start: { label: "祝颂窗口起点", max: 1e9, init: 0, note: "第一层获得的时刻（buff 的 start 用它）" },
+      until: { label: "祝颂窗口结束", max: 1e9, init: 0, note: "最近一次刷新 + 10 秒" },
+      domain: { label: "满月领域窗口", max: 1e9, init: 0, note: "重击·至臻的完满（e4）施放 + 25 秒；只有领域内才涨层" },
+      lastTick: { label: "上次涨层时刻", max: 1e9, init: 0, note: "按 0.5 秒补齐涨层（= 旧内联 ynState.lastTick）" },
+    },
+    rules: [
+      {
+        // ① 变奏技能 → 直接 5 层（固有【新衍】）
+        on: "hit", phase: "pre", when: { stype: "变奏" },
+        set: { start: "res.stacks > 0 ? res.start : t", stacks: "max(res.stacks, 5)", until: "t + 10", lastTick: "t" },
+        why: "固有【新衍】——「尤诺施放变奏技能或共鸣解放时，自身可直接获得5层苍白死光的祝颂」；"
+          + "旧内联 `if (stacks === 0) start = t; stacks = Math.max(stacks, 5); until = t + 10; lastTick = t`",
+      },
+      {
+        // ② 共鸣解放 → 同样 5 层（原文写在一起，但引擎的触发判定分两条 type）
+        on: "hit", phase: "pre", when: { stype: "共鸣解放" },
+        set: { start: "res.stacks > 0 ? res.start : t", stacks: "max(res.stacks, 5)", until: "t + 10", lastTick: "t" },
+        why: "同 ①（原文「施放变奏技能或共鸣解放时」；旧内联 `sd.type === \"变奏\" || sd.type === \"共鸣解放\"`）",
+      },
+      {
+        // ③ e4 重击·至臻的完满 → 满月领域 25 秒（同时把 lastTick 推到当下，避免立刻补涨）
+        on: "hit", phase: "pre", when: { skill: "e4" },
+        set: { domain: "t + 25", lastTick: "t" },
+        why: "共鸣回路「重击·至臻的完满…以自身为中心展开满月领域，该效果25秒最多可触发一次」；"
+          + "旧内联 `if (String(ev.skill) === \"e4\") { domainUntil = t + 25; lastTick = t; }`",
+      },
+      {
+        // ④ 窗口过期 → 层数清零（旧内联对任何事件都判）
+        on: "hit", phase: "pre", anyChr: true, if: "t > res.until",
+        set: { stacks: 0 },
+        why: "原文「持续10秒…重复添加时刷新持续时间」—— 到点清零；旧内联 `if (_tY > ynState.until) ynState.stacks = 0`",
+      },
+      {
+        // ⑤ 满月领域内按 0.5 秒补齐涨层（近似：原文是「获得护盾时」，见文件头 ★ 口径说明）
+        on: "hit", phase: "pre", anyChr: true,
+        if: "res.stacks > 0 && t <= res.domain && t - res.lastTick >= 0.5",
+        set: {
+          stacks: "min(10, res.stacks + floor((t - res.lastTick) / 0.5))",
+          lastTick: "res.lastTick + floor((t - res.lastTick) / 0.5) * 0.5",
+          until: "t + 10",
+        },
+        why: "满月领域 ——「处于领域中的登场角色获得护盾时，可获得一层苍白死光的祝颂，该效果每0.5秒可触发一次」"
+          + "（本项目近似：领域内每 0.5 秒 +1 层，上限 10；旧内联 `_gY = Math.floor((_tY - lastTick)/0.5)`）",
+      },
+      {
+        // ⑥ 写生效 buff：4%/层（全队登伤）+ 2 链「10 层再 +40%」
+        on: "hit", phase: "pre", anyChr: true, if: "res.stacks > 0",
+        buff: [
+          {
+            id: "yn_c1_deep", name: "苍白死光的祝颂×{res.stacks}", zone: "deep", value: "0.04*res.stacks",
+            start: "res.start", end: "res.until", team: true, scope: "onfield", who: "尤诺",
+          },
+          {
+            id: "yn_c2_deep", if: "chain >= 2 && res.stacks >= 10",
+            name: "尤诺2链·苍白死光10层额外+40%", zone: "deep", value: 0.40,
+            start: "res.start", end: "res.until", team: true, scope: "onfield", who: "尤诺",
+          },
+        ],
+        why: "buff 本体（= 旧内联 `buffMap.set(\"yn_c1_deep\", {… value: 0.04*stacks, team:true, scope:\"onfield\"})`"
+          + " 与 2 链那条 `if (chain >= 2 && stacks >= 10)` 的 `yn_c2_deep` 0.40）；"
+          + "原文「角色全伤害加深4%」→ zone:\"deep\"；mingzuo C2「叠加至10层时，其额外获得40%全伤害加深」",
+      },
+      {
+        // ⑦ 层数归零 → 两条 buff 一起撤（= 旧内联的 else 两个 delete）
+        on: "hit", phase: "pre", anyChr: true, if: "res.stacks <= 0",
+        buff: [{ id: "yn_c1_deep", off: true }, { id: "yn_c2_deep", off: true }],
+        why: "旧内联 `else { if (buffMap.has(\"yn_c1_deep\")) buffMap.delete(…); if (buffMap.has(\"yn_c2_deep\")) buffMap.delete(…); }`",
+      },
+    ],
+    note: "★ 只迁「苍白死光的祝颂 + 满月领域」这一段（引擎里她唯一的状态机，3 处内联：开窗 / e4 / tick+写 buff）。"
+      + "C1（月相流转攻击 +40%）→ ch__1_atk_15（cond 条件列）、C3（65% 加深）→ ch__3_deep_16、"
+      + "C4（至臻的完满给全队护盾 160% 攻击/30s）→ 技能 shield 字段、C5（共鸣解放增伤 +20%）→ ch__5_skill_17、"
+      + "C6（至臻的完满倍率 +1600%）→ yn_c6_mult，都在静态 BUFFS / 数据字段上。"
+      + "未建模（登记）：月相流转/弦月/新月的形态切换、灵性 100 点、满月领域 25 秒 ICD —— 与 v231 的口径一致，本批不改。",
   },
 };
 

@@ -20,15 +20,10 @@ const STRICT = process.argv.includes("--strict");
 const AS_MD = process.argv.includes("--md");
 
 // ---------------------------------------------------------------- 枚举
-const ZONES = ["atk", "dmg", "elem", "skill", "hpPct", "defPct", "defMult", "deep", "gndeep", "effectdeep", "effect",
-  "elemdeep", "def", "fixAtk", "skilldeep", "vuln", "crit", "cdm", "res", "fixDmg", "mult", "multType",
-  "multAdd", "final", "harm", "er", "effCap", "utility", "fixLife", "fixDef", "skillBoostMult",
-  // v375 B5：满层再附加 → 立即结算一次的窗口（引擎 settleWindowOf；卡提希娅 C6 风蚀）
-  "effectSettle",
-  // v376 Q4：布防式一次性结算（引擎 runSimulation 的 _settleOnce；卡提希娅 C2「下一次直接伤害后附加3层+结算1次」）
-  "effectSettleOnce",
-  // v384 B9：资源层数带来的倍率加成整体放大（今汐 6 链「消耗【韶光】时带来的倍率增加效果额外提升45%」）
-  "resBoost"];
+// ★ v400（校验盲区 2）：乘区词表**不再在这里抄一份** —— 唯一来源是 `data\枚举-乘区.js` 的
+//   `window.DATA_ZONES`（引擎运行时也按它断言）。这里只做「读出来 + 断言三张表能对上」。
+//   历史：本文件原来自带一个 ZONES 数组，比引擎的 buff 表宽 3 个词（effCap 正常、fixLife/fixDef 引擎根本没有），
+//   而 DATA_STATES 的 `add` 实际只认 23 个 —— 于是「声明侧写 effectdeep」这种会静默丢弃却校验通过（70 号 §5.5）。
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
 const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "beforeHit", "after", "post"];
@@ -55,7 +50,7 @@ const ALLOW = {
 };
 
 // ---------------------------------------------------------------- 载入
-const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "机制-状态.js", "机制-修正.js", "_manifest.js"];
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "机制-状态.js", "机制-修正.js", "_manifest.js"];
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 const loaded = [], missing = [];
@@ -93,6 +88,84 @@ const H = [], Wn = [];
 const hard = (group, msg) => H.push(`[H/${group}] ${msg}`);
 const warn = (group, msg) => Wn.push(`[W/${group}] ${msg}`);
 const isNum = v => typeof v === "number" && Number.isFinite(v);
+
+// ---------------------------------------------------------------- S0 乘区词表（v400）
+// 三张表都在 `data\枚举-乘区.js` 里定义（唯一来源），这里只读 + 断言：
+//   ZONES_ADD  = `DATA_STATES.rules[].add/use` 与 `DATA_MODS[].add` 能写的乘区（引擎 `_ma` 循环，23 个）
+//   ZONES_BUFF = 生效 buff 表（静态 BUFFS / 声明里的 buff/emit）能用的乘区（引擎 buff 循环，29 个）
+//   ZONES_SIDE = 写在 buff 表里但由专用函数读的旁路乘区（effCap / effectSettle / effectSettleOnce）
+//   ZONES_ALL  = 上面两类合起来 = **静态 BUFFS 允许出现的全部 zone**（32 个）
+const DZ = W.DATA_ZONES || null;
+const ZONES_ADD = (DZ && Array.isArray(DZ.add)) ? DZ.add.slice() : [];
+const ZONES_BUFF = (DZ && Array.isArray(DZ.buff)) ? DZ.buff.slice() : [];
+const ZONES_SIDE = (DZ && Array.isArray(DZ.sideChannel)) ? DZ.sideChannel.slice() : [];
+const ZONES_ALL = (DZ && Array.isArray(DZ.all)) ? DZ.all.slice() : [];
+// 静态 BUFFS 的 S1 用「全部 zone」判定；声明侧 `add` 只能用 ZONES_ADD（这是本批修的核心）
+const ZONES = ZONES_ALL;
+{
+  const set = a => new Set(a);
+  const eqSet = (a, b) => a.length === b.length && a.every(x => b.includes(x)) && b.every(x => a.includes(x));
+  if (!DZ) {
+    hard("S0", "data\\枚举-乘区.js 没载入（window.DATA_ZONES 缺失）—— 乘区词表必须只有这一个来源");
+  } else {
+    const add = Array.isArray(DZ.add) ? DZ.add : [];
+    const buffOnly = Array.isArray(DZ.buffOnly) ? DZ.buffOnly : [];
+    const side = Array.isArray(DZ.sideChannel) ? DZ.sideChannel : [];
+    const buff = Array.isArray(DZ.buff) ? DZ.buff : [];
+    const all = Array.isArray(DZ.all) ? DZ.all : [];
+    // ① buff = add ∪ buffOnly，all = buff ∪ sideChannel（派生关系不能手抄错）
+    if (!eqSet(buff, add.concat(buffOnly))) hard("S0", `DATA_ZONES.buff（${buff.length}）≠ add ∪ buffOnly（${add.length}+${buffOnly.length}）`);
+    if (!eqSet(all, buff.concat(side))) hard("S0", `DATA_ZONES.all（${all.length}）≠ buff ∪ sideChannel（${buff.length}+${side.length}）`);
+    // ② 三张表互不重叠、各自无重复
+    for (const [n1, n2] of [["add", "buffOnly"], ["buff", "sideChannel"]]) {
+      const inter = (DZ[n1] || []).filter(x => (DZ[n2] || []).includes(x));
+      if (inter.length) hard("S0", `乘区同时出现在 ${n1} 与 ${n2}：${inter.join("/")}`);
+    }
+    for (const k of ["add", "buffOnly", "sideChannel", "buff", "all"]) {
+      const arr = DZ[k] || [];
+      if (set(arr).size !== arr.length) hard("S0", `DATA_ZONES.${k} 里有重复项`);
+    }
+    // ③ 已删除的乘区不能再出现在任何一张表里
+    for (const z of (DZ.removed || [])) if (all.includes(z)) hard("S0", `乘区 "${z}" 已登记为「引擎从未实现」却被写进 all`);
+    // ④ ★ 核心断言：**「DATA_STATES 能用的乘区集合」==「静态 BUFFS 允许的乘区集合」**
+    //    DATA_STATES 有两条通路：`add/use`（ZONES_ADD）与 `buff/emit`（buff 表 + 旁路，= ZONES_ALL）。
+    //    并集 = ZONES_ALL（因为 ADD ⊆ BUFF ⊆ ALL）→ 与静态 BUFFS 完全一致，不再存在「声明侧能用的更窄」。
+    const statesZones = set(ZONES_ADD.concat(ZONES_BUFF).concat(ZONES_SIDE));
+    const buffsZones = set(ZONES_ALL);
+    const onlyStates = [...statesZones].filter(x => !buffsZones.has(x));
+    const onlyBuffs = [...buffsZones].filter(x => !statesZones.has(x));
+    if (onlyStates.length || onlyBuffs.length) {
+      hard("S0", `DATA_STATES 与静态 BUFFS 的乘区集合不一致：仅声明侧 [${onlyStates.join("/")}] ｜ 仅静态侧 [${onlyBuffs.join("/")}]`);
+    }
+    if (!ZONES_ADD.every(z => ZONES_BUFF.includes(z))) hard("S0", "加算侧的乘区没有被 buff 表覆盖（add ⊄ buff）—— 派生关系错了");
+  }
+  // ⑤ 反查引擎源码：两张 switch 的 case 列表必须与词表逐字对得上（否则「词表」只是摆设）
+  try {
+    const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const cut = (a, b) => {
+      const i = html.indexOf(a), j = html.indexOf(b);
+      return (i >= 0 && j > i) ? html.slice(i, j) : null;
+    };
+    const addRegion = cut("const _ma = Mech.hitAdds(", "// 清宵【心识锁定】加深");
+    const bufRegion = cut("for (const b of activeBuffs) {", "// v364 B2：skillBoostMult —— 把");
+    const casesOf = s => { const out = []; const re = /case\s+"([A-Za-z]+)"\s*:/g; let m; while ((m = re.exec(s))) if (!out.includes(m[1])) out.push(m[1]); return out; };
+    if (!addRegion || !bufRegion) {
+      warn("S0", "引擎里两张乘区 switch 的锚点变了 → 无法静态核对词表（请更新 schema-check 的锚点）");
+    } else {
+      const engAdd = casesOf(addRegion), engBuf = casesOf(bufRegion);
+      const missA = engAdd.filter(z => !ZONES_ADD.includes(z));
+      const missB = engBuf.filter(z => !ZONES_BUFF.includes(z));
+      const lackA = ZONES_ADD.filter(z => !engAdd.includes(z));
+      const lackB = ZONES_BUFF.filter(z => !engBuf.includes(z));
+      if (missA.length) hard("S0", `引擎加算侧有、词表里没有的乘区：${missA.join("/")}（引擎 case 数 ${engAdd.length}）`);
+      if (missB.length) hard("S0", `引擎 buff 侧有、词表里没有的乘区：${missB.join("/")}（引擎 case 数 ${engBuf.length}）`);
+      if (lackA.length) hard("S0", `词表里的加算侧乘区引擎没实现：${lackA.join("/")}（会静默不生效）`);
+      if (lackB.length) hard("S0", `词表里的 buff 侧乘区引擎没实现：${lackB.join("/")}（会静默不生效）`);
+    }
+  } catch (e) {
+    warn("S0", `无法读取引擎源码做静态核对：${e.message}`);
+  }
+}
 
 // ---------------------------------------------------------------- S1 结构
 // ★ v392 条件列：术语表与比较符（BUFFS 条目的 cond 只能引用这里的术语）
@@ -208,20 +281,68 @@ for (const chr of Object.keys(STATES)) {
     for (const c of (rule.when && rule.when.skills) || []) {
       if (!codesOf(chr).includes(c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] when.skills 含不存在的 "${c}"`);
     }
+    // ★ v400（校验盲区 1）：**单数 `when.skill` 也要查** —— 70 号 §5.3 的漏洞就是这里：
+    //   仇远 C6 写成 `when:{skill:"变1"}`，而他技能库里根本没有 `变1`（他的变奏是 z31），
+    //   S2 当时只查 `when.skills` 数组与 `append.skill`，于是「声明看着齐全、其实永不触发」被放行。
+    //   登记办法（不改数字、但要让缺陷可见）：在该条规则上写 `deadRef:"<那个不存在的 code>"` + `deadWhy:"<原因/报告号>"`。
+    //   双向断言：① 写了 when.skill 却查不到、又没登记 → 硬错误；
+    //            ② 登记了 deadRef 但那个 code **现在存在了**（或 deadRef 与 when.skill 不一致）→ 也是硬错误（登记过期）。
+    const _ws = rule.when && rule.when.skill;
+    if (_ws != null && String(_ws) && codesOf(chr).length) {
+      const wsStr = String(_ws);
+      const exists = codesOf(chr).includes(wsStr);
+      const reg = rule.deadRef;
+      if (reg != null) {
+        if (String(reg) !== wsStr) hard("S2", `DATA_STATES.${chr}.rules[${i}] deadRef="${reg}" 与 when.skill="${wsStr}" 不一致`);
+        if (exists) hard("S2", `DATA_STATES.${chr}.rules[${i}] 登记了 deadRef="${reg}"，但该 code 在技能库里**存在**了（登记已过期，请删掉）`);
+        if (!rule.deadWhy) warn("S2", `DATA_STATES.${chr}.rules[${i}] deadRef 缺 deadWhy（要写清为什么明知不触发还留着，并给出处置批次）`);
+      } else if (!exists) {
+        hard("S2", `DATA_STATES.${chr}.rules[${i}] when.skill="${wsStr}" 不在 ${chr} 的技能库里（永不触发的死引用；`
+          + `确认是照抄旧实现且本批不改数字的，请补 deadRef/deadWhy 显式登记）`);
+      }
+    }
     for (const e of (rule.emit || [])) {
       for (const c of (e.onlySkills || [])) {
         if (!codesOf(chr).includes(c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] emit.onlySkills 含不存在的 "${c}"`);
       }
+      // ★ v400：emit 造出的条目会进「本次命中的生效表」→ 只能落在 buff 词表里（不是旁路乘区）
+      if (e.zone && !ZONES_BUFF.includes(e.zone)) {
+        hard("S2", `DATA_STATES.${chr}.rules[${i}] emit.zone="${e.zone}" 不在 buff 乘区词表（data\\枚举-乘区.js → buffOnly/add）`);
+      }
       if (!e.why) warn("S2", `DATA_STATES.${chr}.rules[${i}] emit 缺 why（写不出原文依据）`);
+    }
+    // ★ v400：声明里的 `buff` 一律写进生效 buff 表 → zone 必须落在「buff ∪ 旁路」里（= 静态 BUFFS 同一套词表）
+    for (const bf of (rule.buff || [])) {
+      if (bf.off) continue;                       // off:true 只是撤销，不需要 zone
+      if (bf.from) continue;                      // from 拷贝静态条目，zone 由原条目决定
+      if (!bf.zone) hard("S2", `DATA_STATES.${chr}.rules[${i}] buff 缺 zone`);
+      else if (!ZONES_ALL.includes(bf.zone)) hard("S2", `DATA_STATES.${chr}.rules[${i}] buff.zone="${bf.zone}" 不在乘区词表（会静默不生效）`);
     }
   }
 }
 for (const m of MODS) {
   if (!CHARS.has(m.chr)) hard("S2", `DATA_MODS 里的「${m.chr}」不是角色名`);
   if (!m.why) warn("S2", `DATA_MODS ${m.chr} 某条缺 why`);
-  for (const z of Object.keys(m.add || {})) if (!ZONES.includes(z)) hard("S2", `DATA_MODS ${m.chr} add 的乘区 "${z}" 引擎不认`);
+  // ★ v400：MODS 的 add 走的是**加算侧**（23 个），不是 buff 表 —— 以前这里用宽词表，写了 effectdeep 也放行
+  for (const z of Object.keys(m.add || {})) {
+    if (!ZONES_ADD.includes(z)) {
+      hard("S2", `DATA_MODS ${m.chr} add 的乘区 "${z}" 不在加算侧词表（${ZONES_ADD.length} 个）；`
+        + (ZONES_ALL.includes(z) ? "它只能通过 buff/emit 写，add 会被静默丢弃" : "引擎没有这个乘区"));
+    }
+  }
   for (const c of (m.when && m.when.skills) || []) {
     if (!codesOf(m.chr).includes(c)) hard("S2", `DATA_MODS ${m.chr} when.skills 含不存在的 "${c}"`);
+  }
+  // ★ v400：单数 when.skill 同样要查（与 DATA_STATES 同一套 deadRef 登记办法）
+  const _mws = m.when && m.when.skill;
+  if (_mws != null && String(_mws) && codesOf(m.chr).length) {
+    const wsStr = String(_mws), exists = codesOf(m.chr).includes(wsStr);
+    if (m.deadRef != null) {
+      if (String(m.deadRef) !== wsStr) hard("S2", `DATA_MODS ${m.chr} deadRef 与 when.skill="${wsStr}" 不一致`);
+      if (exists) hard("S2", `DATA_MODS ${m.chr} 登记了 deadRef 但该 code 已存在（登记过期）`);
+    } else if (!exists) {
+      hard("S2", `DATA_MODS ${m.chr} when.skill="${wsStr}" 不在 ${m.chr} 的技能库里（死引用）`);
+    }
   }
 }
 
@@ -293,14 +414,24 @@ for (const chr of Object.keys(STATES)) {
         if (rule.use && !bag[k + "\u0000__"]) {
           // use 的值必须写成 "<zone>:<expr>"
           const z = String(v).split(":")[0];
-          if (!ZONES.includes(z)) hard("S5", `${tag} use.${k}="${String(v).slice(0, 24)}…" 前半段不是合法乘区（应写 "<zone>:<表达式>"）`);
+          if (!ZONES_ADD.includes(z)) {
+            hard("S5", `${tag} use.${k}="${String(v).slice(0, 24)}…" 前半段不是合法乘区（应写 "<zone>:<表达式>"；`
+              + `加算侧只认 ${ZONES_ADD.length} 个，见 data\\枚举-乘区.js）`);
+          }
         }
       }
     }
-    // add 的键必须是乘区
+    // add 的键必须是**加算侧**乘区
+    //   ★ v400（校验盲区 2）：以前这里用宽词表 → 写 `add:{effectdeep:…}` 会静默丢弃却校验通过。
+    //     现在按 ZONES_ADD（= 引擎 `_ma` 循环的 23 个）判，写了 buff 专属的那 6 个直接报硬错误。
     if (rule.add) {
       for (const [k, v] of Object.entries(rule.add)) {
-        if (!ZONES.includes(k)) hard("S5", `${tag} add 的键 "${k}" 不是引擎 recognize 的乘区（乘算用 mult，加算用 multAdd）`);
+        if (!ZONES_ADD.includes(k)) {
+          hard("S5", `${tag} add 的键 "${k}" 不在加算侧乘区词表（${ZONES_ADD.length} 个，data\\枚举-乘区.js → add）；`
+            + (ZONES_ALL.includes(k)
+              ? `「${k}」只能通过 buff/emit 写（加算侧没有通路，写了会被静默丢弃）`
+              : "引擎没有这个乘区（乘算用 mult，加算用 multAdd）"));
+        }
         const expr = String(v);
         for (const m of expr.matchAll(/res\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
           if (!resIds.includes(m[1])) hard("S5", `${tag} add 表达式引用了未声明的资源 res.${m[1]}`);
@@ -341,7 +472,7 @@ if (AS_MD) {
   P("");
   P(`| 组 | 硬错误 H | 警告 W |`);
   P(`|---|---:|---:|`);
-  for (const g of ["S1", "S2", "S3", "S4", "S5"]) {
+  for (const g of ["S0", "S1", "S2", "S3", "S4", "S5"]) {
     P(`| ${g} | ${H.filter(x => x.startsWith(`[H/${g}]`)).length} | ${Wn.filter(x => x.startsWith(`[W/${g}]`)).length} |`);
   }
   if (H.length) { P(""); P("**硬错误**："); for (const x of H) P(`- ${x}`); }
@@ -349,7 +480,9 @@ if (AS_MD) {
 } else {
   P(`=== schema-check（加载 ${loaded.length} 文件，缺 ${missing.length}）`);
   P(`BUFFS ${BUFFS.length} ｜ 角色 ${CHARS.size} ｜ DATA_STATES ${Object.keys(STATES).length} ｜ DATA_MODS ${MODS.length}`);
-  for (const g of ["S1", "S2", "S3", "S4", "S5"]) {
+  P(`乘区词表（data\\枚举-乘区.js，单一来源）：add ${ZONES_ADD.length} ｜ buff ${ZONES_BUFF.length} ｜ 旁路 ${ZONES_SIDE.length} ｜ 静态 BUFFS 可用 ${ZONES_ALL.length}`
+    + ` ｜ DATA_STATES 可用 ${new Set(ZONES_ADD.concat(ZONES_BUFF).concat(ZONES_SIDE)).size}`);
+  for (const g of ["S0", "S1", "S2", "S3", "S4", "S5"]) {
     const h = H.filter(x => x.startsWith(`[H/${g}]`)).length;
     const w = Wn.filter(x => x.startsWith(`[W/${g}]`)).length;
     P(`  ${g}：H ${h} ｜ W ${w}`);

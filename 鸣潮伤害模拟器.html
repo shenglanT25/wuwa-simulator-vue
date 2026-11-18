@@ -2070,6 +2070,8 @@
   <script src="data/武器-数据.js"></script>
   <script src="data/枚举-声骸.js"></script>
   <script src="data/枚举-效应.js"></script>
+  <!-- ★ v400：乘区词表（唯一来源；引擎运行时按它断言，schema-check S0 也按它断言） -->
+  <script src="data/枚举-乘区.js"></script>
   <script src="data/增益-BUFFS.js"></script>
   <!-- B0 · v362：声明式机制（window.DATA_STATES / window.DATA_MODS，由引擎里的 window.Mech 解释） -->
   <script src="data/机制-状态.js"></script>
@@ -3472,6 +3474,9 @@
         if (!f) {
           f = new Function("env",
             "var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,flag=env.flag,t=env.t,duet=env.duet,min=Math.min,max=Math.max,"
+            // ★ v400 迁移批 2-3：补 4 个数学函数（通用，不认角色名）——
+            //   「每 0.5 秒涨 1 层」这类按时间补齐的声明要用 floor（尤诺【苍白死光的祝颂】）。
+            + "floor=Math.floor,ceil=Math.ceil,round=Math.round,abs=Math.abs,"
             + "segs=env.segs,mode=env.mode,resCol=env.resCol,"
             // v374 B4：本次命中的施放信息（通用，不认识角色名）——
             //   auto   : 是否自动派生命中（周期性召唤/后台协同 = 非「角色直接造成的伤害」）
@@ -3535,6 +3540,12 @@
         const ALL = window.DATA_BUFFS || [];
         for (const bf of rule.buff) {
           if (bf.if && !_num(bf.if, env)) continue;
+          // ★ v400 迁移批 2-3：`{ id:"xxx", off:true }` = **撤销**一条 buff（= 旧内联的 `buffMap.delete(id)`）。
+          //   为什么需要：有条机制在「条件不成立」时必须把这行 buff 撤掉，否则原始 buff 快照
+          //   （`runSimulation().buffs` → 覆盖率面板 / ⚙ 三态面板）会留一条**已过期**的条目，
+          //   数字虽然不受影响（nowActive 按 start/end 过滤），但账本与界面对不上。
+          //   通用原语、不认角色名；不带 `off` 的声明行为一字不改。
+          if (bf.off) { hooks.buffMap.delete(bf.id); continue; }
           if (bf.from) {
             const src = ALL.filter(function (x) { return x.id === bf.from; })[0];
             if (!src) continue;
@@ -3546,8 +3557,12 @@
             name: bf.name ? _tpl(bf.name, env) : bf.id,
             zone: bf.zone,
             value: Number(_num(bf.value, env)),
-            start: t,
-            end: t + (bf.dur == null ? 999 : bf.dur),
+            // ★ v400 迁移批 2-3：窗口两端允许写**表达式**（默认仍是 t / t+dur，老声明一字不改）——
+            //   用途：声明的 buff 窗口要跟「资源里记着的窗口」同步（安可 C1 的 6 秒窗、
+            //   尤诺【苍白死光的祝颂】每 0.5 秒续命的 10 秒窗）。写法：`start:"res.start", end:"res.until"`。
+            start: (bf.start == null) ? t : Number(_num(bf.start, env)),
+            end: (bf.end != null) ? Number(_num(bf.end, env))
+              : ((bf.start == null ? t : Number(_num(bf.start, env))) + (bf.dur == null ? 999 : Number(_num(bf.dur, env)))),
             who: bf.who || st.cn,
           };
           if (bf.elemType) o.elemType = bf.elemType;
@@ -3748,13 +3763,19 @@
       function preAny(map, ev2, sd, t, targetState, hooks) {
         for (const st of map.values()) {
           const rules = st.def.rules || [];
-          const snap = Object.assign({}, st.res);
+          // ★ v400 迁移批 2-3：环境里的 `res` 改成**实时资源**（与上面的 pre() 一致）——
+          //   v374 这里传的是 `Object.assign({}, st.res)` 快照，等于「同一次 pass 里后面的规则看不见前面刚写的值」，
+          //   与 pre()/文档「take → gain → set → clear → target 顺序固定」不一致。
+          //   为什么必须改：尤诺【苍白死光的祝颂】的「过期清零 → 0.5 秒涨层 → 写 buff」是三条串联的跨角色规则，
+          //   后面那条要读前面刚改的层数（旧内联就是一条 if 链）。快照语义会读到过期前的层数 → 多给 buff。
+          //   兼容性：既有 anyChr 声明（千咲 2 条 / 嘉贝莉娜 1 条 / 赞妮 1 条）在同一 pass 内互不读对方的写入，
+          //   实测 340 项测试 + 858 张基准卡 + 两条基线一位没动（见 71 号 §2.2）。
           for (let i = 0; i < rules.length; i++) {
             const rule = rules[i];
             if (!rule.anyChr) continue;
             if (rule.on !== "hit" || _phaseOf(rule) !== "pre") continue;
             if (!_match(rule, st, sd, ev2)) continue;
-            const env = _env(snap, targetState, t, Object.assign({
+            const env = _env(st.res, targetState, t, Object.assign({
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
             }, _evInfo(sd, ev2)));
@@ -3879,7 +3900,9 @@
                   name: bf.name ? _tpl(bf.name, envB) : bf.id,
                   zone: bf.zone,
                   value: Number(_num(bf.value == null ? 0 : bf.value, envB)),
-                  start: token.t, end: token.t + (bf.dur == null ? 0 : bf.dur),
+                  start: (bf.start == null) ? token.t : Number(_num(bf.start, envB)),
+                  end: (bf.end != null) ? Number(_num(bf.end, envB))
+                    : ((bf.start == null ? token.t : Number(_num(bf.start, envB))) + (bf.dur == null ? 0 : Number(_num(bf.dur, envB)))),
                   who: bf.who || st.cn, ledgerOnly: true,
                 };
                 if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
@@ -4309,6 +4332,18 @@
           case "final": fin += b.value; break;          // 最终伤害区（集谐干涉：增幅×0.12%×层数）
           case "harm": harm += b.value; break;         // 谐度破坏增幅（点数），供处决/震谐/集谐用
           case "er": break;                            // 共鸣效率：仅影响循环手感，不直接进伤害乘区
+          // v400（校验盲区 2）：词表里没有的乘区 → 记进 `window.__ZONE_MISS`（只记录，不抛错、不改数字）。
+          //   以前这里没有 default：写错的 zone 会**静默不生效**；现在 schema-check S0 与测试 C335 按
+          //   同一份词表（data\枚举-乘区.js）拦。
+          default:
+            // ★ 旁路乘区（effCap / effectSettle / effectSettleOnce）**故意**不在这张 switch 里 ——
+            //   它们由 effCapOf() / settleWindowOf() / _settleOnce 单独读，属正常；只有词表 `all` 里
+            //   都没有的 zone 才算「写错了」。
+            if (!((window.DATA_ZONES && window.DATA_ZONES.all) || []).includes(b.zone)) {
+              window.__ZONE_MISS = window.__ZONE_MISS || [];
+              if (window.__ZONE_MISS.indexOf("buff:" + b.zone) < 0) window.__ZONE_MISS.push("buff:" + b.zone);
+            }
+            break;
         }
       }
       // v364 B2：skillBoostMult —— 把「某技能类型的增伤」这一桶整体 ×(1+value)。
@@ -4347,6 +4382,17 @@
         // v378 B6：把「已生效 buff id 清单」交给声明 —— beforeHit 阶段补写的账本条目要能一起记进去
         opts.mech.appliedIds = appliedBuffIds;
         const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
+        // ★ v400（校验盲区 2）：加算侧乘区**按词表白名单**核对 —— 词表在 data\枚举-乘区.js（唯一来源）。
+        //   以前这一步是 `switch` 的 `default: break;`：写错/写了 buff 侧专属的乘区（effectdeep 等）
+        //   会被**静默丢弃**（数字看起来「没生效」，但没有任何报错）。现在命不中的乘区记进
+        //   `window.__ZONE_MISS`（只记录，不抛错、不改数字；schema-check S0 / 测试 C335 会读它）。
+        const _ZADD = (window.DATA_ZONES && window.DATA_ZONES.add) ? window.DATA_ZONES.add : null;
+        for (const _mz in _ma) {
+          if (_ZADD && _ZADD.indexOf(_mz) < 0) {
+            window.__ZONE_MISS = window.__ZONE_MISS || [];
+            if (window.__ZONE_MISS.indexOf("add:" + _mz) < 0) window.__ZONE_MISS.push("add:" + _mz);
+          }
+        }
         for (const _mz in _ma) {
           const _mv = _ma[_mz];
           if (typeof _mv !== "number" || _mv !== _mv) continue;   // 声明写错（NaN）时不要静默污染数字
@@ -4374,6 +4420,7 @@
             case "final": fin += _mv; break;
             case "harm": harm += _mv; break;
             case "er": break;
+            // v400：词表已登记的乘区都走上面各族；走到这里说明词表里没有（已在上面记进 __ZONE_MISS）
             default: break;
           }
         }
@@ -5499,9 +5546,10 @@
         _hitOpts.jxLayers = _jxLayersLive;
       }
       const dyNext = new Map();   // chr -> { until, up }（仅集谐模态）
-      // 安可1链：普攻命中叠热熔+3%×4（6s）
-      const anKey = [...axisChrs].find(function (c) { return chrCN(c) === "安可"; });
-      const anState = anKey ? { stacks: 0, until: 0, start: 0, chain: ((ECHO_CONFIG[anKey] || {}).chain || 0) } : null;
+      // 安可 C1（普攻命中 → 热熔 +3%/层，≤4 层 / 6 秒）
+      //   ★ v400 迁移批 2-3：`anState` 旧状态对象已物理删除 —— 层数/窗口/那条 buff 全部由
+      //   `DATA_STATES.安可` 驱动（pre 规则：过期清零 → 普攻叠层 → 写/撤 buff）。
+      //   逐位等价证据：指纹轴 安可 3 链 × 14 行 0 差异（见 71 号 §1）。
       // 莫特斐 / 秋水：C1·C5 加强音 与 C3 穿雾子弹已全部搬到 data\机制-状态.js（v391 B12b：
       //   DATA_STATES.莫特斐 / DATA_STATES.秋水，walk `Mech.post` 的 append 原语），
       //   这里的 mtState / qsState 两个状态对象与它们的窗口赋值一并删除（原来只服务这两条机制）。
@@ -5554,9 +5602,11 @@
         fireN: [...axisChrs].filter(function (c) { return ((CHARS[c] || {}).elem === "热熔"); }).length,
         chain: ((ECHO_CONFIG[lpKey] || {}).chain || 0),
       } : null;
-      // 尤诺：苍白死光的祝颂（4%/层，10层；2链 10层额外+40%）
-      const ynKey = [...axisChrs].find(function (c) { return chrCN(c) === "尤诺"; });
-      const ynState = ynKey ? { stacks: 0, until: 0, start: 0, domainUntil: 0, lastTick: 0, chain: ((ECHO_CONFIG[ynKey] || {}).chain || 0) } : null;
+      // 尤诺【苍白死光的祝颂】+【满月领域】
+      //   ★ v400 迁移批 2-3：`ynState` 旧状态对象已物理删除 —— 开窗（变奏/共鸣解放）/
+      //   满月领域窗口（e4）/每 0.5 秒涨层/那条 4%/层 全队加深 buff 全部由 `DATA_STATES.尤诺` 驱动
+      //   （前两条是 pre 规则，后两条是 anyChr 跨角色规则 —— 旧内联的 tick 块没有角色判断，
+      //    队友的事件也会涨层，C53 的守岸人 e01 就是这条路）。
       // 千咲：虚无绞痕 → 直接伤害附加虚湮效应（4链 1s，基础 2s）
       //   ★ v397 迁移批 1：qxState 旧状态对象已物理删除（窗口/ICD 由 DATA_STATES.千咲 的
       //   anyChr 跨角色规则驱动，见 Mech.preAny）。
@@ -6227,21 +6277,9 @@
             });
           }
         }
-        // 安可1链：普攻命中 → 热熔伤害+3%/层（最多4层，6s）
-        if (anState && anState.chain >= 1 && chrCN(ev.chr) === "安可") {
-          const _tA = ev.t || 0;
-          if (_tA > anState.until) anState.stacks = 0;
-          if (sd.type === "普攻") {
-            if (anState.stacks === 0) anState.start = _tA;
-            anState.stacks = Math.min(4, anState.stacks + 1); anState.until = _tA + 6;
-          }
-          if (anState.stacks > 0) {
-            buffMap.set("an_c1_elem", {
-              id: "an_c1_elem", name: "安可1链·热熔+" + (3 * anState.stacks) + "%(6s)", zone: "elem",
-              value: 0.03 * anState.stacks, start: anState.start, end: anState.until, forChr: ["安可"], scope: "self", who: "安可"
-            });
-          } else if (buffMap.has("an_c1_elem")) buffMap.delete("an_c1_elem");
-        }
+        // 安可1链（普攻命中 → 热熔伤害 +3%/层，≤4 层 / 6 秒）
+        //   ★ v400 迁移批 2-3：旧内联已物理删除 —— 现由 DATA_STATES.安可 的三条 pre 规则求值
+        //   （过期清零 / 普攻叠层 / 写 or 撤 `an_c1_elem`），见 71 号 §1.1 的逐位证据。
         // 莫特斐/秋水状态推进 → 已删（v391 B12b：两条都改由 DATA_STATES 的 pre 规则写窗口）
 
         // ★ v385 B8补丁批 Q1：相里要 延奏【链式】—— 施放延1 开窗（原文见状态声明处的逐字引文）
@@ -6408,39 +6446,10 @@
             value: 0.20, forChr: ["丹瑾"], start: 0, end: 1e4, scope: "self", who: "丹瑾"
           });
         } else if (buffMap.has("dj_c2_dmg")) buffMap.delete("dj_c2_dmg");
-        // 尤诺：苍白死光的祝颂
-        if (ynState && chrCN(ev.chr) === "尤诺" && (sd.type === "变奏" || sd.type === "共鸣解放")) {
-          if (ynState.stacks === 0) ynState.start = ev.t || 0;
-          ynState.stacks = Math.max(ynState.stacks, 5);
-          ynState.until = (ev.t || 0) + 10; ynState.lastTick = ev.t || 0;
-        }
-        if (ynState && chrCN(ev.chr) === "尤诺" && String(ev.skill) === "e4") {
-          ynState.domainUntil = (ev.t || 0) + 25; ynState.lastTick = ev.t || 0;
-        }
-        if (ynState) {
-          const _tY = ev.t || 0;
-          if (_tY > ynState.until) ynState.stacks = 0;
-          if (ynState.stacks > 0 && _tY <= ynState.domainUntil && _tY - ynState.lastTick >= 0.5) {
-            const _gY = Math.floor((_tY - ynState.lastTick) / 0.5);
-            ynState.stacks = Math.min(10, ynState.stacks + _gY);
-            ynState.lastTick += _gY * 0.5; ynState.until = _tY + 10;
-          }
-          if (ynState.stacks > 0) {
-            buffMap.set("yn_c1_deep", {
-              id: "yn_c1_deep", name: "苍白死光的祝颂×" + ynState.stacks, zone: "deep",
-              value: 0.04 * ynState.stacks, start: ynState.start, end: ynState.until, team: true, scope: "onfield", who: "尤诺"
-            });
-            if (ynState.chain >= 2 && ynState.stacks >= 10) {
-              buffMap.set("yn_c2_deep", {
-                id: "yn_c2_deep", name: "尤诺2链·苍白死光10层额外+40%", zone: "deep",
-                value: 0.40, start: ynState.start, end: ynState.until, team: true, scope: "onfield", who: "尤诺"
-              });
-            } else if (buffMap.has("yn_c2_deep")) buffMap.delete("yn_c2_deep");
-          } else {
-            if (buffMap.has("yn_c1_deep")) buffMap.delete("yn_c1_deep");
-            if (buffMap.has("yn_c2_deep")) buffMap.delete("yn_c2_deep");
-          }
-        }
+        // 尤诺：苍白死光的祝颂 / 满月领域
+        //   ★ v400 迁移批 2-3：这三段旧内联（开窗 / e4 领域 / tick+写 buff）已物理删除 ——
+        //   全部由 `DATA_STATES.尤诺` 的 7 条规则驱动（①②③ 是 pre、④⑤⑥⑦ 是 anyChr 跨角色）。
+        //   逐位等价证据：指纹轴 尤诺 3 链 × 20 行 0 差异（删前存档 vs 删后，见 71 号 §1.2）。
         // 千咲：虚无绞痕 + 直接伤害附加虚湮效应
         //   ★ v397 迁移批 1：qxState 旧内联已物理删除 —— 千咲【虚无绞痕】窗口 + 虚湮效应 ICD
         //   全在 data\机制-状态.js 的 DATA_STATES.千咲（规则带 anyChr:true，走 Mech.preAny）。

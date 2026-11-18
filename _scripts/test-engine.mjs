@@ -4028,7 +4028,8 @@ export async function runAll() {
       var dflt = cum();
       var dfltFlag = legacyOn('qing') === false && legacyOn('清宵') === false;   // 有声明 → 声明侧
       // ★ v398 迁移批 2-1：这里的「未迁移角色」样例从 丹瑾 换成 达妮娅 / 尤诺（丹瑾本批已有 DATA_STATES）
-      var unmigFlag = legacyOn('达妮娅') === true && legacyOn('尤诺') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v400 迁移批 2-3：尤诺本批已声明化 → 样例换成 达妮娅 / 心（_meta.pending 就剩这两个）
+      var unmigFlag = legacyOn('达妮娅') === true && legacyOn('心') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -10715,6 +10716,275 @@ export async function runAll() {
       + " ｜⚠ 仇远技能库里有 `变1` 吗：" + o.cyHasBian1 + "（false = 这条 C6 声明在正常排轴下不触发，见 70 号 §5）";
   } catch (e) { n334 = String(e.message); }
   add("C334", "迁移批2-2·丽贝卡C6/仇远C6/相里要C1声明化", c334, n334);
+
+  // ============================================================
+  //  C335（v400 迁移批 2-3 · 校验盲区 2）乘区词表单一来源
+  //   70 号 §5.5 的第二个盲区：引擎里有两张**不一样的**乘区表 —— 加算侧 23 个（`Mech.hitAdds` 的
+  //   `add/use` 与 `DATA_MODS.add`）、生效 buff 表 29 个（静态 BUFFS / 声明里的 buff/emit），
+  //   而 schema-check 当时还抄了第三份（比两张都宽）→ 在 DATA_STATES 写 `add:{effectdeep:…}`
+  //   会被静默丢弃却不报错；`fixLife`/`fixDef` 引擎根本没有也被放行。
+  //   修法：`data\枚举-乘区.js` 的 `window.DATA_ZONES` 是唯一来源（buff = add ∪ buffOnly、
+  //        all = buff ∪ sideChannel 由文件自己派生），引擎运行时按它记 `window.__ZONE_MISS`，
+  //        schema-check S0 按它断言**并反查引擎源码里的两张 case 表**，本测试守同一件事：
+  //    ① 词表自洽（派生关系 / 无重复 / 无重叠 / 已删乘区不得复活）；
+  //    ② 引擎源码两张 switch 的 case 集合 == 词表（node 侧 fs 读 HTML，锚点抠两段）；
+  //    ③ 数据用法 ⊆ 词表：静态 BUFFS 的 zone ∈ all；声明的 add/use ⊂ add；buff/emit ⊂ all；
+  //    ④ 运行期 `window.__ZONE_MISS` 为空（引擎真的没遇到过词表外的乘区）；
+  //    ⑤ **反向自证**：临时把 `DATA_ZONES.buff` 多塞一个假乘区 → 「②」必须立刻报不一致；
+  //       再把一条声明的 `add` 换成 buff 专属的 effectdeep → 「③」必须报出来。
+  // ============================================================
+  let c335 = false, n335 = "";
+  try {
+    const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const casesOf = (a, b) => {
+      const i = html.indexOf(a), j = html.indexOf(b);
+      if (i < 0 || j <= i) return null;
+      const seg = html.slice(i, j), out = [];
+      const re = /case\s+"([A-Za-z]+)"\s*:/g; let m;
+      while ((m = re.exec(seg))) if (!out.includes(m[1])) out.push(m[1]);
+      return out;
+    };
+    const engAdd = casesOf("const _ma = Mech.hitAdds(", "// 清宵【心识锁定】加深");
+    const engBuff = casesOf("for (const b of activeBuffs) {", "// v364 B2：skillBoostMult —— 把");
+    if (!engAdd || !engBuff) throw new Error("引擎里两张乘区 switch 的锚点变了（请更新 C335 的锚点）");
+    const o = JSON.parse(run(`(function(){
+      var DZ = window.DATA_ZONES;
+      var ENG_ADD = ${JSON.stringify(engAdd)}, ENG_BUFF = ${JSON.stringify(engBuff)};
+      var out = {};
+      function eqSet(a,b){ return a.length===b.length && a.every(function(x){return b.indexOf(x)>=0;}) && b.every(function(x){return a.indexOf(x)>=0;}); }
+      function vocab(){
+        var bad=[];
+        if(!DZ) return ['DATA_ZONES 缺失（data\\\\枚举-乘区.js 没载入）'];
+        if(!eqSet(DZ.buff, DZ.add.concat(DZ.buffOnly))) bad.push('buff ≠ add ∪ buffOnly');
+        if(!eqSet(DZ.all, DZ.buff.concat(DZ.sideChannel))) bad.push('all ≠ buff ∪ sideChannel');
+        ['add','buffOnly','sideChannel','buff','all'].forEach(function(k){
+          var arr=DZ[k]||[]; if(new Set(arr).size!==arr.length) bad.push(k+' 有重复');
+        });
+        ['add','buffOnly'].forEach(function(k){
+          (DZ[k]||[]).forEach(function(z){ if((DZ.sideChannel||[]).indexOf(z)>=0) bad.push('重叠 '+z); });
+        });
+        (DZ.removed||[]).forEach(function(z){ if((DZ.all||[]).indexOf(z)>=0) bad.push('已删乘区复活 '+z); });
+        return bad;
+      }
+      function engine(){
+        var bad=[];
+        ENG_ADD.forEach(function(z){ if(DZ.add.indexOf(z)<0) bad.push('引擎加算有词表无 '+z); });
+        DZ.add.forEach(function(z){ if(ENG_ADD.indexOf(z)<0) bad.push('词表有引擎无(加算) '+z); });
+        ENG_BUFF.forEach(function(z){ if(DZ.buff.indexOf(z)<0) bad.push('引擎 buff 有词表无 '+z); });
+        DZ.buff.forEach(function(z){ if(ENG_BUFF.indexOf(z)<0) bad.push('词表有引擎无(buff) '+z); });
+        return bad;
+      }
+      function usage(){
+        var bad=[];
+        (DATA_BUFFS||[]).forEach(function(b){
+          if(b.zone && DZ.all.indexOf(b.zone)<0) bad.push('静态 '+b.id+' zone='+b.zone);
+        });
+        Object.keys(DATA_STATES).forEach(function(cn){
+          if(cn.charAt(0)==='_') return;
+          ((DATA_STATES[cn].rules)||[]).forEach(function(r,i){
+            Object.keys(r.add||{}).forEach(function(z){ if(DZ.add.indexOf(z)<0) bad.push('add '+cn+'.rules['+i+']='+z); });
+            Object.keys(r.use||{}).forEach(function(k){ var z=String(r.use[k]).split(':')[0]; if(DZ.add.indexOf(z)<0) bad.push('use '+cn+'.rules['+i+']='+z); });
+            (r.buff||[]).forEach(function(bf){ if(bf.zone && !bf.off && DZ.all.indexOf(bf.zone)<0) bad.push('buff '+cn+'.rules['+i+']='+bf.zone); });
+            (r.emit||[]).forEach(function(e){ if(e.zone && DZ.buff.indexOf(e.zone)<0) bad.push('emit '+cn+'.rules['+i+']='+e.zone); });
+          });
+        });
+        (DATA_MODS||[]).forEach(function(m){
+          Object.keys(m.add||{}).forEach(function(z){ if(DZ.add.indexOf(z)<0) bad.push('MODS '+m.chr+'='+z); });
+        });
+        return bad;
+      }
+      out.bad0 = vocab(); out.bad1 = engine(); out.bad2 = usage();
+      out.dz = { add: DZ.add.length, buff: DZ.buff.length, side: DZ.sideChannel.length, all: DZ.all.length };
+      out.eng = { add: ENG_ADD.length, buff: ENG_BUFF.length };
+      out.zoneMiss = (window.__ZONE_MISS||[]).slice();
+      // 反向自证 A：词表多一个假乘区 → engine() 必须报「词表有引擎无」
+      var bak = DZ.buff.slice(); DZ.buff.push('zzFakeZone');
+      out.revA = engine().filter(function(x){ return x.indexOf('zzFakeZone')>=0; });
+      DZ.buff.length = 0; bak.forEach(function(z){ DZ.buff.push(z); });
+      // 反向自证 B：给一条真实的声明塞一个 buff 专属乘区到 add → usage() 必须报
+      var r0 = DATA_STATES['安可'].rules[0], bakAdd = r0.add;
+      r0.add = { effectdeep: 0.2 };
+      out.revB = usage().filter(function(x){ return x.indexOf('安可')>=0; });
+      r0.add = bakAdd;
+      out.revC = vocab().length;   // 还原后必须回到 0
+      return JSON.stringify(out);
+    })()`));
+    const ok = o.bad0.length === 0 && o.bad1.length === 0 && o.bad2.length === 0
+      && o.zoneMiss.length === 0
+      && o.dz.add === 23 && o.dz.buff === 29 && o.dz.side === 3 && o.dz.all === 32
+      && o.eng.add === 23 && o.eng.buff === 29
+      && o.revA.length === 1 && o.revB.length === 1 && o.revC === 0;
+    c335 = ok;
+    n335 = "词表 add " + o.dz.add + " / buff " + o.dz.buff + " / 旁路 " + o.dz.side + " / all " + o.dz.all
+      + "（引擎源码实测 add " + o.eng.add + " / buff " + o.eng.buff + "）"
+      + " ｜自洽 " + o.bad0.length + " ｜引擎对账 " + o.bad1.length + " ｜数据用法 " + o.bad2.length
+      + " ｜运行期 __ZONE_MISS " + JSON.stringify(o.zoneMiss)
+      + " ｜反向自证A（词表塞假乘区）→" + JSON.stringify(o.revA)
+      + " ｜反向自证B（把 effectdeep 写进 add）→" + JSON.stringify(o.revB)
+      + " ｜还原后自洽问题 " + o.revC;
+  } catch (e) { n335 = String(e.message); }
+  add("C335", "乘区词表单一来源（引擎两张 switch 对账）", c335, n335);
+
+  // ============================================================
+  //  C336（v400 · 校验盲区 1）单数 `when.skill` 死引用
+  //   70 号 §5.3 的第一个盲区：schema-check S2 只查 `when.skills`（数组）与 `append.skill`，
+  //   **单数 `when.skill` 不查** → 仇远 C6 写成 `when:{skill:"变1"}`（他技能库里没有这个 code，
+  //   他的变奏是 z31），校验一句没报，「声明看着齐全、其实永不触发」被放行。
+  //   本测试守三件事：
+  //    ① 全库扫（DATA_STATES + DATA_MODS）：每条单数 `when.skill` 要么在技能库里、
+  //      要么带 `deadRef` 登记且 deadRef === 该 code 且该 code 确实**不存在**（双向断言，防登记过期）；
+  //    ② 打印当前登记清单（本批就是仇远 C6 一条）；
+  //    ③ **反向自证**：往一条声明里临时塞 `when:{skill:"zzNoSuch"}` → 检查器必须报出来；删掉后复绿。
+  // ============================================================
+  let c336 = false, n336 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function scan(){
+        var bad = [], reg = [];
+        function one(who, chr, rule, idx){
+          var ws = rule.when && rule.when.skill;
+          if (ws == null || !String(ws)) return;
+          var codes = ((DATA_SKILLS_DB[chr]||[]).map(function(s){return String(s.code||s.id);}));
+          if (!codes.length) return;
+          var ex = codes.indexOf(String(ws)) >= 0;
+          if (rule.deadRef != null) {
+            if (String(rule.deadRef) !== String(ws)) bad.push(who+' deadRef≠when.skill');
+            if (ex) bad.push(who+' 登记过期（该 code 已存在）');
+            else reg.push([who, String(ws)]);
+          } else if (!ex) bad.push(who+' when.skill="'+ws+'" 不存在且未登记');
+        }
+        Object.keys(DATA_STATES).forEach(function(cn){
+          if(cn.charAt(0)==='_') return;
+          ((DATA_STATES[cn].rules)||[]).forEach(function(r,i){ one('DATA_STATES.'+cn+'.rules['+i+']', cn, r, i); });
+        });
+        (DATA_MODS||[]).forEach(function(m){ one('DATA_MODS.'+m.chr, m.chr, m, 0); });
+        return {bad:bad, reg:reg};
+      }
+      var out = {};
+      var a = scan(); out.bad = a.bad; out.reg = a.reg;
+      // 反向自证：塞一条死引用（不带 deadRef）
+      var R = DATA_STATES['安可'].rules, bak = R.slice();
+      R.push({ on:'hit', phase:'pre', when:{ skill:'zzNoSuch' }, set:{ stk:0 }, why:'测试用' });
+      out.revBad = scan().bad;
+      DATA_STATES['安可'].rules = bak;
+      out.revAfter = scan().bad.length;
+      out.anRules = DATA_STATES['安可'].rules.length;
+      return JSON.stringify(out);
+    })()`));
+    c336 = o.bad.length === 0 && o.revAfter === 0
+      && o.revBad.filter(x => x.indexOf("zzNoSuch") >= 0).length === 1
+      && o.reg.length === 1 && o.reg[0][0].indexOf("仇远") >= 0 && o.reg[0][1] === "变1";
+    n336 = "全库单数 when.skill 违规 " + o.bad.length + " 条（应 0）"
+      + " ｜已登记的死引用 " + JSON.stringify(o.reg) + "（双向断言：code 必须真的不存在）"
+      + " ｜反向自证：塞 when.skill=\"zzNoSuch\" → 报 " + JSON.stringify(o.revBad)
+      + "，还原后 " + o.revAfter + " 条";
+  } catch (e) { n336 = String(e.message); }
+  add("C336", "单数when.skill死引用（含deadRef登记）", c336, n336);
+
+  // ============================================================
+  //  C337（v400 迁移批 2-3）安可 C1 / 尤诺【苍白死光的祝颂】+【满月领域】声明化
+  //   守 5 件：
+  //    ① 两人声明在位（本批新建），legacyOn 必须 false；
+  //    ② 声明规格：安可 res 3 个 / 4 条规则（过期→叠层→写 buff→撤 buff）；尤诺 res 5 个 / 7 条规则
+  //       （变奏开窗 / 解放开窗 / e4 领域 / 过期 / 涨层 / 写 buff / 撤 buff），且后四条 anyChr；
+  //    ③ 行为：安可链1 连打 4 次普攻 → 3/6/9/12% 逐级、第 5 次封顶 12%、非普攻事件窗口保持、
+  //       6 秒过期后从 3% 重新起算、0 链完全不给；尤诺 变奏 5 层 → 领域内每 0.5 秒 +1 → 10 层封顶、
+  //       2 链 10 层额外 40%、队友命中也涨层（anyChr）、过期清零、重新开窗回到 5 层；
+  //    ④ **反向自证 A**：清空 `DATA_STATES.安可.rules` → an_c1_elem 消失且伤害下降；
+  //    ⑤ **反向自证 B**：清空 `DATA_STATES.尤诺.rules` → yn_c1_deep 消失且伤害下降。
+  //   逐位等价证据：指纹轴 安可 3 链 × 14 行 + 尤诺 3 链 × 20 行 = 102 行 0 差异（见 71 号 §1）。
+  // ============================================================
+  let c337 = false, n337 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['安可','尤诺','守岸人'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function chain(chr,n){ var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; c.chain=n; }
+      var out={};
+      out.decl = { an: !!DATA_STATES['安可'], yn: !!DATA_STATES['尤诺'] };
+      out.legacy = { an: legacyOn('安可'), yn: legacyOn('尤诺') };
+      out.spec = {
+        anRes: Object.keys(DATA_STATES['安可'].res||{}),
+        anRules: (DATA_STATES['安可'].rules||[]).map(function(r){ return [!!r.anyChr, r.when ? JSON.stringify(r.when) : '', r.if||'',
+          (r.buff||[]).map(function(b){ return b.id + (b.off ? ':off' : ''); }).join(',')]; }),
+        ynRes: Object.keys(DATA_STATES['尤诺'].res||{}),
+        ynRules: (DATA_STATES['尤诺'].rules||[]).map(function(r){ return [!!r.anyChr, r.when ? JSON.stringify(r.when) : '', r.if||'',
+          (r.buff||[]).map(function(b){ return b.id + (b.off ? ':off' : ''); }).join(',')]; })
+      };
+      var anAxis=[mk(1,'安可','a01'),mk(1.6,'安可','a02'),mk(2.2,'安可','a03'),mk(2.8,'安可','a04'),
+                  mk(3.4,'安可','a11'),mk(4.0,'安可','e01'),mk(9.6,'安可','空1'),mk(16.4,'安可','a02'),mk(17,'安可','变1')];
+      function anRun(ch){
+        chain('安可',ch);
+        var r=runSimulation(anAxis);
+        return {cum:+r.cum.toFixed(4), rows:r.hits.map(function(h){
+          var nm=(h.buffs||[]).filter(function(x){return /安可1链/.test(x);})[0];
+          return [h.t, h.sid, nm||'', +h.dmg.toFixed(4)];})};
+      }
+      out.an1 = anRun(1); out.an0 = anRun(0);
+      var ynAxis=[mk(1,'尤诺','变1'),mk(1.5,'尤诺','e4'),mk(2.1,'尤诺','a11'),mk(2.7,'尤诺','a12'),
+                  mk(3.3,'尤诺','a13'),mk(3.9,'尤诺','a11'),mk(4.5,'尤诺','a11'),mk(5.1,'守岸人','e01'),
+                  mk(5.7,'守岸人','e01'),mk(6.3,'尤诺','a12'),mk(7.0,'守岸人','e01'),mk(15,'尤诺','r01'),
+                  mk(20,'守岸人','e01'),mk(30,'守岸人','e01'),mk(31,'尤诺','变1'),mk(31.6,'尤诺','a11'),
+                  mk(40,'守岸人','e01'),mk(42,'守岸人','e01')];
+      function ynRun(ch){
+        chain('尤诺',ch);
+        var r=runSimulation(ynAxis);
+        return {cum:+r.cum.toFixed(4), rows:r.hits.map(function(h){
+          var nm=(h.buffs||[]).filter(function(x){return /祝颂/.test(x);})[0];
+          var c2=(h.buffIds||[]).indexOf('yn_c2_deep')>=0;
+          return [h.t, h.chr, nm||'', c2, +h.dmg.toFixed(4)];})};
+      }
+      out.yn0 = ynRun(0); out.yn2 = ynRun(2);
+      // 反向自证 A：清空 安可 的规则
+      var ba = DATA_STATES['安可'].rules, bn = DATA_STATES['尤诺'].rules;
+      DATA_STATES['安可'].rules = [];
+      out.anNo = anRun(1);
+      DATA_STATES['安可'].rules = ba;
+      // 反向自证 B：清空 尤诺 的规则
+      DATA_STATES['尤诺'].rules = [];
+      out.ynNo = ynRun(2);
+      DATA_STATES['尤诺'].rules = bn;
+      chain('安可',0); chain('尤诺',0);
+      out.zoneMiss = (window.__ZONE_MISS||[]).slice();
+      return JSON.stringify(out);
+    })()`));
+    const eqJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const anNames = o.an1.rows.map(r => r[2]);
+    const ynNames = o.yn2.rows.map(r => r[2]);
+    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil"]) && o.spec.anRules.length === 4
+      && o.spec.anRules[0][0] === false && o.spec.anRules[1][1] === '{"stype":"普攻"}'
+      && o.spec.anRules[2][2] === "res.stk > 0" && o.spec.anRules[2][3] === "an_c1_elem"
+      && o.spec.anRules[3][3] === "an_c1_elem:off"
+      && eqJ(o.spec.ynRes, ["stacks", "start", "until", "domain", "lastTick"]) && o.spec.ynRules.length === 7
+      && o.spec.ynRules[0][1] === '{"stype":"变奏"}' && o.spec.ynRules[1][1] === '{"stype":"共鸣解放"}'
+      && o.spec.ynRules[2][1] === '{"skill":"e4"}'
+      && o.spec.ynRules.slice(3).every(r => r[0] === true)
+      && o.spec.ynRules[5][3] === "yn_c1_deep,yn_c2_deep" && o.spec.ynRules[6][3] === "yn_c1_deep:off,yn_c2_deep:off";
+    const anOk = eqJ(anNames.slice(0, 8), ["", "安可1链·热熔+3%(6s)", "安可1链·热熔+6%(6s)", "安可1链·热熔+9%(6s)",
+        "安可1链·热熔+12%(6s)", "安可1链·热熔+12%(6s)", "", ""])
+      && anNames[8] === "安可1链·热熔+3%(6s)"                 // 16.4 那行（过期后重新起算，落到下一行生效）
+      && o.an0.rows.every(r => r[2] === "");                  // 0 链完全不给
+    const ynOk = ynNames[1] === "苍白死光的祝颂×5" && ynNames[10] === "苍白死光的祝颂×7"
+      && ynNames[13] === "苍白死光的祝颂×10" && o.yn2.rows[13][3] === true     // 2 链 10 层 → 额外 40%
+      && o.yn0.rows[13][3] === false                                        // 0 链没有那 40%
+      && ynNames[14] === "" && ynNames[15] === "苍白死光的祝颂×10"            // 重新开窗（层数已满，窗口刷新）
+      && ynNames[17] === ""                                                 // 过期清零
+      && o.yn2.rows[7][2] === "苍白死光的祝颂×5" && o.yn2.rows[8][2] === "苍白死光的祝颂×6";  // 队友事件也涨层
+    const revOk = o.anNo.rows.every(r => r[2] === "") && o.anNo.cum < o.an1.cum
+      && o.ynNo.rows.every(r => r[2] === "") && o.ynNo.cum < o.yn2.cum;
+    c337 = o.decl.an && o.decl.yn && o.legacy.an === false && o.legacy.yn === false
+      && specOk && anOk && ynOk && revOk && o.zoneMiss.length === 0;
+    n337 = "两条声明在位 + legacyOn false " + (o.legacy.an === false && o.legacy.yn === false)
+      + " ｜安可 res " + JSON.stringify(o.spec.anRes) + " / " + o.spec.anRules.length + " 条规则"
+      + " ｜尤诺 res " + JSON.stringify(o.spec.ynRes) + " / " + o.spec.ynRules.length + " 条规则（后 4 条 anyChr "
+      + o.spec.ynRules.slice(3).every(r => r[0] === true) + "）"
+      + " ｜安可链1 逐行层名 " + JSON.stringify(anNames.slice(0, 9)) + "（0 链全空 " + o.an0.rows.every(r => r[2] === "") + "）"
+      + " ｜尤诺链2 层名 " + JSON.stringify(ynNames) + " ｜2链10层额外40% "
+      + JSON.stringify(o.yn2.rows.map(r => r[3])) + "（0 链全 false " + o.yn0.rows.every(r => !r[3]) + "）"
+      + " ｜反向自证A 清空安可规则 → buff 全空 " + o.anNo.rows.every(r => r[2] === "") + "，累计 " + o.an1.cum + "→" + o.anNo.cum
+      + " ｜反向自证B 清空尤诺规则 → buff 全空 " + o.ynNo.rows.every(r => r[2] === "") + "，累计 " + o.yn2.cum + "→" + o.ynNo.cum;
+  } catch (e) { n337 = String(e.message); }
+  add("C337", "迁移批2-3·安可C1/尤诺祝颂+满月领域", c337, n337);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

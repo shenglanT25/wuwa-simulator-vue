@@ -24,6 +24,7 @@ window.DATA_MANIFEST = {
     { file: "声骸-首位.js", vars: ["DATA_ECHO_4C", "DATA_ECHO_4C_DB", "DATA_ECHO_3C_DB", "DATA_SET_4C", "DATA_SET_3C"], layer: "echo", status: "live", note: "首位声骸（4C/3C）" },
     { file: "枚举-声骸.js", vars: ["DATA_ECHO_MAIN", "DATA_ECHO_SUB", "DATA_SUB_TIERS", "DATA_SUB_ATK_FLAT", "DATA_SUB_DEFAULT_TIER", "DATA_SUB_FIX_ATK", "DATA_ECHO_FIX_ATK", "DATA_CFG_COLS", "DATA_ROLE_LABEL", "DATA_CHAR_TAG"], layer: "enum", status: "live", note: "主副词条池与档位" },
     { file: "枚举-效应.js", vars: ["DATA_EFFECTS"], layer: "enum", status: "live", note: "8 个异常效应的属性/套装/武器映射（机制本体 EFFECT_MECH 仍硬编码在 HTML，待搬入）" },
+    { file: "枚举-乘区.js", vars: ["DATA_ZONES"], layer: "enum", status: "live", note: "★ v400：**乘区词表的唯一来源**（add 23 / buff 29 / 旁路 3 / all 32）。引擎运行时按它记 `window.__ZONE_MISS`；`_scripts\\schema-check.mjs` 的 S0 段按它断言并反查引擎源码里的两张 switch；测试 C335 守。改乘区必须从这个文件开始。" },
     { file: "机制-状态.js", vars: ["DATA_STATES"], layer: "mech", status: "live", note: "声明式角色状态机（v362 接线：FEATURES.legacyRoleBranches=false 的角色由 window.Mech 解释执行）" },
     { file: "机制-修正.js", vars: ["DATA_MODS"], layer: "mech", status: "live", note: "条件乘区修正声明（v362 接线；把 Engine.Damage.hit 里的内联角色分支搬走，同样只对 legacy 已关的角色生效）" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
