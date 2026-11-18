@@ -4393,19 +4393,12 @@
       const typeOf = function (t) { return t === "声骸技能" ? "声骸" : t; };
       const typeHit = function (t) { return !t || sdTypes.indexOf(typeOf(t)) >= 0; };
       let castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : sdTypes;   // 施放类型（如赞妮重斩=普攻施放/重击伤害）
-      // 达妮娅：幻灭普攻消耗虚质粒子后，伤害视为共鸣解放（施放类型仍为普攻）
-      const _daniaVpor = (opts && opts.daniaVpor) || resLayers || 0;
-      if (chrCN(chr) === "达妮娅" && ["a11", "a12", "a13", "a14"].indexOf(String(sd.id)) >= 0 && _daniaVpor > 0) {
-        sdTypes = ["共鸣解放"];
-        castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : [sd.type];
-      }
-      // 达妮娅3链：黯核满时 a04/e01 消耗全部，本次倍率 +1200%（加算），伤害视为共鸣解放
-      if (chrCN(chr) === "达妮娅" && opts && opts.daniaFullCore
-        && (String(sd.id) === "a04" || String(sd.id) === "e01")) {
-        sdTypes = ["共鸣解放"];
-        castTypes = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : ["共鸣解放"];
-        multAdd += 1200;
-      }
+      // 达妮娅（v407 迁移批 2b-1）：幻灭普攻「虚质粒子>0 → 视为共鸣解放 + 倍率 +50%」与
+      //   C3「黯核满 → +1200% 且视为共鸣解放」三处内联已物理删除 ——
+      //   现在由 `data\机制-修正.js` 的 3 条 DATA_MODS 求值（读 DATA_STATES.达妮娅 的
+      //   `vporHit` / `coresNow` / `full` 三个「本次命中口径」资源，由手填入口写入）。
+      //   这三条 MODS 自 v362 就写好、但一直是**死数据**（无 DATA_STATES → Mech 不建 token），
+      //   67 号 §6-E2 登记、v407 结案；判定与等价证据见 78 号 §2/§3。
       // 声明式「命中属性改写」（B0 · Mech）：DATA_MODS 的 set.types / set.castTypes
       //   （opts.mech 只在 FEATURES.legacyRoleBranches[该角色] === false 时由 runSimulation 挂上）
       if (opts && opts.mech && window.Mech) {
@@ -4600,15 +4593,9 @@
       //   触发条件是 DATA_STATES.丹瑾 建出来后 legacyOn 转 false（解释器接管）。等价性见 69 号 §3.4。
       // 陆·赫斯【黄金的裁量】：日髓能流满300时，斩杀日冕伤害倍率 +110%
       //   ★ v397 迁移批 1：旧内联已物理删除，现由 机制-修正.js 的同一条 MODS 求值。
-      // 达妮娅【放逐·幻灭之形】第2段：每消耗1枚黯核，伤害倍率 +150%
-      if (chrCN(chr) === "达妮娅" && String(sd.id) === "r02" && ((resLayers || 0) > 0 || (opts && opts.daniaCores))) {
-        const _dc = (opts && opts.daniaCores > 0) ? opts.daniaCores : (resLayers || 0);
-        multBoost += 1.5 * Math.min(3, _dc);
-      }
-      // 达妮娅幻灭之形普攻：虚质粒子>0 时，本次伤害倍率 +50%（并视为共鸣解放伤害）
-      if (chrCN(chr) === "达妮娅" && ["a11", "a12", "a13", "a14"].indexOf(String(sd.id)) >= 0 && _daniaVpor > 0) {
-        multBoost += 0.5;
-      }
+      // 达妮娅【放逐·幻灭之形】第2段「每消耗1枚黯核 +150%」与幻灭普攻「虚质粒子>0 → 倍率 +50%」
+      //   ★ v407 迁移批 2b-1：两段旧内联已物理删除 —— 现由 data\机制-修正.js 的 MODS 求值
+      //   （`res:{coresNow:…}` / `res:{vporHit:…}`），倍率仍走 multBoost，逐位等价见 78 号 §3。
       // 爱弥斯【即刻响应】：重击·爱弥斯/机兵暴击伤害 +300%（轴资源>0 表示处于即刻响应）
       //   ★ v397 迁移批 1：旧内联已物理删除，现由 机制-修正.js 的同一条 MODS 求值。
       // 心6链：步红尘/镇红尘/临寰宇/镇寰宇伤害倍率 +60%
@@ -5526,7 +5513,7 @@
          duet          同奏持有/同奏增益
          _mech         声明式角色状态（Mech.initTeam：清宵/锁暝/爱弥斯/陆·赫斯/莫宁/千咲/菲比/赞妮…）
          xinRes        心 应世心/照世心/统御
-         daniaRes      达妮娅 黯核/共形/虚质
+         daniaRes      达妮娅 黯核/共形/虚质（★ v407 起由 DATA_STATES.达妮娅 保管，输出视图见末尾 dania 字段）
          aimSync/aimReso 爱弥斯 同步率/共鸣率（★ v402 起也在 DATA_STATES.爱弥斯 里，这里只是给面板/测试的只读视图）
          targetState   目标身上的效应/偏移/干涉/CD
          buffMap       当前生效 buff（id→buff 对象）
@@ -5745,8 +5732,12 @@
         if (!_st) return null;
         return { layers: _st.res.layers, golden: !!_st.res.golden, energy: _st.res.energy };
       };
-      const daniaRes = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
-        ? { cores: 0, entropyUntil: 0, lastCore: 0, conformal: 0, vpor: 0, mode: "", jian: 0, jianUntil: 0, jianHarmUntil: -1, lastVpor: 0, pbBurstUsed: false } : null;   // 黯核 / 熵变 / 共形 / 虚质粒子 / 简并虚质 / 偏谐 / 6链引爆已用
+      // 达妮娅：黯核 / 熵变 / 共形 / 虚质粒子 已全部搬进 `DATA_STATES.达妮娅`（v407 迁移批 2b-1）。
+      //   这里只剩**仍留在引擎的两段机制**（C2 简并虚质 / C6 聚爆引爆）独占的 4 个字段
+      //   （67 号 §6-E7 之外的另两条：C2 要「引爆」事件与跨系统写偏谐值满、C6 引爆要跨系统效应结算）。
+      //   `dyKey` 就是「达妮娅在不在队」的唯一判据（下面延1 模态与 C6 集谐干涉仍用它）。
+      const daniaExtra = [...axisChrs].some(function (c) { return chrCN(c) === "达妮娅"; })
+        ? { jian: 0, jianUntil: 0, jianHarmUntil: -1, pbBurstUsed: false } : null;
       // 技能自带护盾：命中/施放后自动产生 shield 状态（供景燃4链等 requires 使用）
       //   v379 B6 补丁批：布兰特 a11 火焰归亡曲的**护盾持续时间**按原文 skillInfo 改成 30 秒（原来是 15）。
       //   原文（1206.json 共鸣回路 海中戏剧）：「施放火焰归亡曲时…**附近队伍中所有角色获得护盾**…切换至其他角色不会继承该护盾」
@@ -5998,11 +5989,8 @@
         const _flag = !!ev.flag;
         if (_pre > 0 || _flag) {
           const _skPre = String(ev.skill);
-          if (daniaRes && _skPre === "r31") daniaRes.conformal = _pre > 0 ? _pre : 100;
-          if (daniaRes && _skPre === "r02") daniaRes.cores = _pre > 0 ? _pre : Math.max(daniaRes.cores, 3);
-          if (daniaRes && ["a11", "a12", "a13", "a14"].indexOf(_skPre) >= 0 && _hitOpts) {
-            _hitOpts.daniaVpor = _pre > 0 ? _pre : (_flag ? 1 : 0);
-          }
+          // 达妮娅的「前置/满足」入口（共形 / 黯核 / 虚质粒子）★ v407：已搬进 DATA_STATES.达妮娅
+          //   （`on:"manual"` 规则 → 写 `vporHit`；共形/黯核的顶满走轴行「资源」列 + ⑨⑩ 条规则）。
           // ★ v402 迁移批 2-5：爱弥斯【同步率】/【共鸣率】的「前置」手填已搬进声明
           //   （DATA_STATES.爱弥斯 的两条 on:"manual" 规则），这里不再有内联。
           // 声明式「前置/满足」（B0 · v362）：有 DATA_STATES 声明的角色由 Mech 的 on:"manual" 规则顶资源
@@ -6187,52 +6175,16 @@
         // 陆·赫斯：斩杀日冕 +1 层终局之释义；r1 消耗
         //   ★ v397 迁移批 1：luState 旧内联已物理删除 —— 层数/日髓/黄金裁量全由
         //   DATA_STATES.陆·赫斯 的规则 + 机制-修正.js 的 MODS 驱动（_luView 只读声明态）。
-        // 达妮娅：熵变强化 / 黯核 / 虚质粒子（v356 修正：r21=布景30s、r31=幻灭12s；C3 上限5/6s）
-        if (daniaRes && chrCN(ev.chr) === "达妮娅") {
-          const _tD = ev.t || 0, _skD = String(ev.skill);
-          const _dCh = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
-          const _cap = _dCh >= 3 ? 5 : 3;
-          const _iv = _dCh >= 3 ? 6 : 12;
-          // 黯核按间隔累积；即使本条事件已经超出熵变窗口，也要把窗口内到期的枚数补上
-          const _endGain = Math.min(_tD, daniaRes.entropyUntil);
-          if (_endGain > daniaRes.lastCore) {
-            const _nD = Math.floor((_endGain - daniaRes.lastCore) / _iv);
-            if (_nD > 0) {
-              daniaRes.cores = Math.min(_cap, daniaRes.cores + _nD);
-              daniaRes.lastCore += _nD * _iv;
-            }
-          }
-          if (_skD === "r21") { daniaRes.entropyUntil = _tD + 30; daniaRes.lastCore = _tD; daniaRes.mode = "布景"; daniaRes.lastVpor = _tD; }
-          if (_skD === "r31") { daniaRes.entropyUntil = _tD + 12; daniaRes.lastCore = _tD; daniaRes.mode = "幻灭"; }
-          if (_skD === "r02") daniaRes.conformal = Math.min(100, daniaRes.conformal + 40);
-          if (_skD === "r31" && daniaRes.conformal >= 100) daniaRes.conformal = 0;   // 满能量施放终结，消耗全部
-          // 3链：布景熵变期间每秒 +4 虚质粒子（变奏/e01 的 +25 保留为近似入口）
-          if (_dCh >= 3 && daniaRes.mode === "布景" && _tD <= daniaRes.entropyUntil) {
-            const _dv = Math.max(0, _tD - daniaRes.lastVpor);
-            if (_dv > 0) daniaRes.vpor = Math.min(100, daniaRes.vpor + 4 * _dv);
-            daniaRes.lastVpor = _tD;
-          }
-          if (_skD === "变01" || _skD === "变11" || _skD === "e01") {
-            daniaRes.vpor = Math.min(100, daniaRes.vpor + 25);   // 变奏/拟态泡泡 +25 虚质粒子（近似）
-          }
-          // 3链：黯核满时 a04/e01 消耗全部，+1200% 倍率、视为共鸣解放（在 Engine.Damage.hit 里加）
-          if (_dCh >= 3 && daniaRes.cores >= _cap && (_skD === "a04" || _skD === "e01")) {
-            if (_hitOpts) _hitOpts.daniaFullCore = true;
-            daniaRes.cores = 0;
-            daniaRes.lastCore = _tD;
-          } else if (_hitOpts) {
-            _hitOpts.daniaFullCore = false;
-          }
-          // 3链：幻灭熵变里 r31 额外 +30 协奏能量
-          if (_dCh >= 3 && _skD === "r31") {
-            energyState.set(ev.chr, (energyState.get(ev.chr) || 0) + 30);
-          }
-          if (_hitOpts) _hitOpts.daniaCores = daniaRes.cores;
-          // 6链：熵变强化期间攻击+60%、热熔+60%（动态，不写常驻）
-          if (_dCh >= 6 && _tD <= daniaRes.entropyUntil) {
-            nowActive.push({ id: "da_c6_atk_dyn", zone: "atk", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变攻击+60%" });
-            nowActive.push({ id: "da_c6_elem_dyn", zone: "elem", elemType: "热熔", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变热熔+60%" });
-          }
+        // 达妮娅：熵变强化 / 黯核 / 虚质粒子 / 共形能量 / C6 动态 buff
+        //   ★ v407 迁移批 2b-1：整段旧内联（含 `_hitOpts.daniaFullCore` / `daniaCores` 两个透传）已删除 ——
+        //   现由 `data\机制-状态.js` 的 `DATA_STATES.达妮娅` ①~⑭ 条规则求值（黯核 tick / 熵变窗口 /
+        //   共形 / 布景 4 点每秒 / 变奏 +25 / C3 满核旗标 / 手填入口 / 熵变攻击 buff / C6 每击 buff）。
+        //   逐位等价：指纹 8 趟 224 行 on/off 0 差异 + 删前存档 0 差异（78 号 §3）。
+        //   仍在引擎的：延1 模态延奏（dyKey/dyMode/dyNext）、C2、C6 引爆 —— 见 daniaExtra。
+        // 达妮娅 C3：施放帷幕终景·幻灭之形（r31）额外回复 30 点协奏能量（跨系统写「协奏能量」，声明侧没有通路）
+        if (daniaExtra && chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r31"
+          && ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 3)) {
+          energyState.set(ev.chr, (energyState.get(ev.chr) || 0) + 30);
         }
         // 声明式机制（B0 · v362）：命中前快照资源 + 施加 pre 规则（顺序同旧内联：先快照，再改状态）
         //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
@@ -6258,6 +6210,19 @@
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
           });
+        }
+        // ★ C6：熵变强化期间 攻击 +60% / 热熔 +60%（**每击重算** —— 旧实现是 `nowActive.push(...)`，
+        //   只作用于本击；声明侧没有「pre 阶段写本击生效 buff」这条通路 → 本批**留在引擎**
+        //   （需要的原语已登记在 78 号 §5：`buff.thisHit`；不是角色专属逻辑，任何角色都能用）。
+        if (daniaExtra && chrCN(ev.chr) === "达妮娅") {
+          const _d6ch = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
+          const _d6t = ev.t || 0;
+          const _d6st = _mech.get("达妮娅");
+          const _d6ent = _d6st ? Number(_d6st.res.entropyUntil) || 0 : 0;
+          if (_d6ch >= 6 && _d6t <= _d6ent) {
+            nowActive.push({ id: "da_c6_atk_dyn", zone: "atk", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变攻击+60%" });
+            nowActive.push({ id: "da_c6_elem_dyn", zone: "elem", elemType: "热熔", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变热熔+60%" });
+          }
         }
         // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）/ 天钧·万物和鸣章节
         //   ★ v397 迁移批 1：整段旧内联已物理删除，现由 DATA_STATES.清宵 的 pre 规则（上面的 Mech.pre）求值。
@@ -6444,7 +6409,7 @@
         }
         // 达妮娅2链（v356）：聚爆 → 施加者热熔+50%/15s；引爆 → 简并虚质+1（上限10，每层无视1%热熔抗）
         //                   集谐 → 施加者谐度+20/15s；目标积累满偏谐值（同一目标 300s 一次）
-        if (daniaRes && (((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 2) {
+        if (daniaExtra && (((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= 2) {
           const _tD2 = ev.t || 0;
           const _mdD = (typeof modeOfChr === "function") ? modeOfChr("达妮娅") : "聚爆";
           const _apD2 = [];
@@ -6465,18 +6430,18 @@
               });
             }
             if ((_ap.details || []).some(function (d) { return d.name === "聚爆效应" && d.burst; })) {
-              daniaRes.jian = Math.min(10, daniaRes.jian + 1);
-              daniaRes.jianUntil = _tD2 + 15;
+              daniaExtra.jian = Math.min(10, daniaExtra.jian + 1);
+              daniaExtra.jianUntil = _tD2 + 15;
             }
           }
-          if (daniaRes.jian > 0 && _tD2 <= daniaRes.jianUntil) {
-            nowActive.push({ id: "da_c2_jian_res", zone: "res", value: -0.01 * daniaRes.jian, elemType: "热熔", forChr: ["达妮娅"], name: "达妮娅2链·简并虚质×" + daniaRes.jian });
+          if (daniaExtra.jian > 0 && _tD2 <= daniaExtra.jianUntil) {
+            nowActive.push({ id: "da_c2_jian_res", zone: "res", value: -0.01 * daniaExtra.jian, elemType: "热熔", forChr: ["达妮娅"], name: "达妮娅2链·简并虚质×" + daniaExtra.jian });
           }
           if (_mdD === "集谐" && _isJxOff) {
             nowActive.push({ id: "da_c2_harm_" + ev.chr, zone: "harm", value: 20, forChr: [ev.chr], name: "达妮娅2链·集谐偏移后谐度+20" });
-            if (_tD2 >= daniaRes.jianHarmUntil) {
+            if (_tD2 >= daniaExtra.jianHarmUntil) {
               hg.v = HARM_GAUGE.max;
-              daniaRes.jianHarmUntil = _tD2 + 300;
+              daniaExtra.jianHarmUntil = _tD2 + 300;
             }
           }
         }
@@ -6484,13 +6449,13 @@
         //   本次引爆对主目标的伤害倍率 +200%（= 效应伤害公式里的加成 +2.0，即 ×3），且**不移除**层数。
         //   原文（1211.json C6）：同一目标最多受到 1 次该效果，目标受到共鸣解放·帷幕终景·幻灭之形(r31)
         //   的伤害后重置；「重置 2 秒内只能触发 1 次」未建模（单目标轴里重置只发生在 r31 命中那一行）。
-        if (daniaRes && chrCN(ev.chr) === "达妮娅") {
+        if (daniaExtra && chrCN(ev.chr) === "达妮娅") {
           const _d6ch = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
           const _d6t = ev.t || 0;
           const _d6mode = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "聚爆";
-          if (String(ev.skill) === "r31") daniaRes.pbBurstUsed = false;      // r31 命中 → 重置引爆次数
+          if (String(ev.skill) === "r31") daniaExtra.pbBurstUsed = false;      // r31 命中 → 重置引爆次数
           if (_d6ch >= 6 && _d6mode === "聚爆" && String(ev.skill) === "r11"
-            && !daniaRes.pbBurstUsed && stateStacks(targetState, "聚爆效应") > 0) {
+            && !daniaExtra.pbBurstUsed && stateStacks(targetState, "聚爆效应") > 0) {
             const _d6cap = effectMaxStacks("聚爆效应", teamHasQX, _effCap);
             const _d6lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
             const _d6boost = effBoostOf(nowActive, "聚爆效应") + 2.0;   // 伤害倍率 +200%
@@ -6498,7 +6463,7 @@
             if (_d6dmg > 0) {
               effTotal += _d6dmg;
               effDetail.push({ t: _d6t, name: "聚爆效应", stacks: _d6cap, ticks: 1, dmg: _d6dmg, boost: _d6boost, burst: true, daniaC6: true });
-              daniaRes.pbBurstUsed = true;
+              daniaExtra.pbBurstUsed = true;
             }
           }
         }
@@ -6819,20 +6784,9 @@
             if (_applied.indexOf(_need) >= 0) _st.up = true;
           }
         }
-        // 达妮娅：r21 帷幕终景·布景之形 → 熵变强化·幻灭之形，攻击 +30%/12s；6链熵变期间攻击+60%、热熔+60%
-        if (chrCN(ev.chr) === "达妮娅" && String(ev.skill) === "r21") {
-          const _dyCh = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
-          buffMap.set("dania_entropy_atk", {
-            id: "dania_entropy_atk", name: "达妮娅·熵变强化·幻灭之形 攻击+" + (_dyCh >= 6 ? 90 : 30) + "%(12s)",
-            zone: "atk", value: _dyCh >= 6 ? 0.90 : 0.30, start: (ev.t || 0), end: (ev.t || 0) + 12, forChr: ["达妮娅"], scope: "self", who: "达妮娅"
-          });
-          if (_dyCh >= 6) {
-            buffMap.set("dania_c6_elem", {
-              id: "dania_c6_elem", name: "达妮娅6链·熵变强化热熔+60%(12s)",
-              zone: "elem", elemType: "热熔", value: 0.60, start: (ev.t || 0), end: (ev.t || 0) + 12, forChr: ["达妮娅"], scope: "self", who: "达妮娅"
-            });
-          }
-        }
+        // 达妮娅 r21 的熵变强化 buff（攻击 +30%/12s；6 链 +90% 与热熔 +60%）
+        //   ★ v407 迁移批 2b-1：这段旧内联已物理删除 —— 现由 DATA_STATES.达妮娅 的 ⑬⑭ 条规则写
+        //   （`buff:{id:"dania_entropy_atk", …, start:"t", end:"t + 12"}`），逐位等价见 78 号 §3。
         // 莫宁重击·反演命中 → 观测标记 30s
         //   v366（B3 报告 Q7）：C1【缄默的观测者】「莫宁为目标附加观测标记时，将同时附加干涉标记」→ 一条挂上两条
         //   ★ v401 迁移批 2-4：这段内联已删除 —— 两条目标状态改由 DATA_STATES.莫宁 的两条
@@ -6922,7 +6876,7 @@
           }
           ledger.hits[ledger.hits.length - 1].targetState = _ts;
         })();
-        if (daniaRes && String(ev.skill) === "r02") daniaRes.cores = 0;   // 放逐第2段消耗全部黯核
+        // 达妮娅 r02 消耗全部黯核 —★ v407：已搬进 DATA_STATES.达妮娅 ⑩ 条（phase:"after" + clear:["cores"]）
         if (xinRes && String(ev.skill) === "z04") xinRes.ying = 0;   // 步红尘消耗100应世心
         if (xinRes && String(ev.skill) === "z06") xinRes.zhao = 0;   // 临寰宇：照世心耗尽
         // 清宵【天心空明】/ 3链【万物和鸣】/ 1&6链【巨阙灭迹】：
@@ -7319,7 +7273,19 @@
           const _st = _mech.get("清宵");
           return _st ? _st.res : null;
         })(),
-        dania: daniaRes,
+        // 达妮娅资源终态（c58 迁移批 2b-1：黯核 / 虚质粒子 / 共形 / 熵变窗口 已由 DATA_STATES 保管；
+        //   简并虚质三层与「C6 引爆已用」仍留在引擎的 daniaExtra）
+        dania: (function () {
+          const _dst = _mech.get("达妮娅");
+          if (!_dst || !daniaExtra) return null;
+          return {
+            cores: _dst.res.cores, entropyUntil: _dst.res.entropyUntil, lastCore: _dst.res.lastCore,
+            conformal: _dst.res.conformal, vpor: _dst.res.vpor,
+            mode: _dst.res.huan ? "幻灭" : (_dst.res.bu ? "布景" : ""),
+            jian: daniaExtra.jian, jianUntil: daniaExtra.jianUntil, jianHarmUntil: daniaExtra.jianHarmUntil,
+            lastVpor: _dst.res.lastVpor, pbBurstUsed: daniaExtra.pbBurstUsed
+          };
+        })(),
         // ★ v402 迁移批 2-5：同步率/共鸣率改读声明态（旧 `aimSync.value` / `aimReso.value`）；
         //   「她在队但声明 token 不在」这种不可能状态回落 0（与旧对象初值一致）。
         aimSync: aimChr ? ((_aimView() ? _aimView().sync : 0)) : null,
@@ -8370,6 +8336,9 @@
       "陆·赫斯|e21": { what: "日髓能流", pre: "日髓点数", flag: "按300", note: "释放消耗100" },
       "陆·赫斯|e31": { what: "日髓能流", pre: "日髓点数", flag: "按300", note: "消耗100；满足300→黄金裁量" },
       "达妮娅|r02": { what: "黯核", pre: "黯核枚数", flag: "按3枚", note: "第2段消耗全部黯核，每枚+150%倍率" },
+      // ★ v407 迁移批 2b-1（67 号 §6-E7 结案）：a04/e01 的「资源」列 = **黯核枚数**（上限满核时才开门）
+      "达妮娅|a04": { what: "黯核", pre: "黯核枚数", flag: "按上限", note: "黯核满（3 链起 5 枚 / 0-1 链 3 枚）时消耗全部 → 本次 +1200% 且视为共鸣解放" },
+      "达妮娅|e01": { what: "黯核", pre: "黯核枚数", flag: "按上限", note: "同上（拟态泡泡也吃 C3 的满核 +1200%）" },
       "达妮娅|r31": { what: "共形能量", pre: "共形点数", flag: "按100", note: "释放清空共形" },
       "达妮娅|a11": { what: "虚质粒子", pre: "虚质点数", flag: "按1点", note: "本次+50%倍率、伤害类型转共鸣解放" },
       "达妮娅|a12": { what: "虚质粒子", pre: "虚质点数", flag: "按1点", note: "本次+50%倍率、伤害类型转共鸣解放" },

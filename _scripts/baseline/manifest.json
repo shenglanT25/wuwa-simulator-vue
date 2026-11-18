@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-18T14:18:52.972Z",
+ "generatedAt": "2026-11-18T14:47:16.972Z",
  "engine": {
-  "git": "19875f5",
+  "git": "7beec2b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "cfcdbb02bb140933eeb721cd87aaf554bfd17e56510adc7d5bf96d28e949495c",
+  "htmlSha": "8abf1b62fc81543c67564f60a52ce4e71edfbef50708884e66157396855bc275",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -68,7 +68,7 @@
  ],
  "counts": {
   "panels": 51,
-  "cases": 253,
+  "cases": 254,
   "comps": 137,
   "units": 243,
   "exempt": 1,
@@ -253,7 +253,7 @@
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "53960f02e6f492157ced5b4141aabfc750a4753936e2aa9c30719b341fd90e96"
+   "sha256": "e10356d758b7a86a18d9c042347d6027310c2d4f4deb4aa5db5a19134ac4117a"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
@@ -281,7 +281,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "66eead6413cda9bfabd29f382611f17170fd38182d5762dd673edb8146d68048"
+   "sha256": "9b963924f73d04d410b04dd764cb7d1d07881a9780aa26439763ccf196de17f0"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -982,10 +982,16 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v406 迁移批 2a-3：漂湮 C5 按原文改正（a5→a10 + 暗涌状态门 res.anyong）；a10 单技能卡加 seed(anyong=1) 把状态门打开，数字不变",
-  "at": "2026-11-18T14:18:53.038Z",
+  "reason": "v407 迁移批 2b-1：达妮娅新增 case/a04（黯核轴行入口 = SEED_CASES res=5 / DATA_STATES ⑧a 条，67 号 §6-E7 结案）；其余 859 张一位不动（零重锁）",
+  "at": "2026-11-18T14:47:17.034Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-11-18T14:47:17.036Z",
+    "mode": "pending",
+    "reason": "v407 迁移批 2b-1：达妮娅新增 case/a04（黯核轴行入口 = SEED_CASES res=5 / DATA_STATES ⑧a 条，67 号 §6-E7 结案）；其余 859 张一位不动（零重锁）",
+    "oldValues": []
+   },
    {
     "at": "2026-11-18T14:18:53.039Z",
     "mode": "pending",
@@ -1520,133 +1526,6 @@
     "mode": "pending",
     "reason": "v393 B12-D：守岸人 r01 治疗按原文 10 跳（每3秒×星域30秒）→ 隐世回光「治疗→全队攻击+15%(30s)」窗口从「施放当行 t=4.8」改为「首跳 t+3=7.8 → 末跳 t+30 + 30 秒」；今折守 −4,769.670（5 行归因见 63 号报告 §3）",
     "oldValues": []
-   },
-   {
-    "at": "2026-11-17T15:11:32.608Z",
-    "mode": "pending",
-    "reason": "v393 B12-D：守岸人 r01「每3秒可触发1次×星域30秒」=10 跳 → 隐世回光「治疗→全队攻击+15%(30s)」窗口从「施放当行 t」改为「首跳 t+3 → 末跳 t+30 + 30 秒」（治疗跳数按原文补，治疗量不进伤害）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/守岸人@c0.json",
-      "id": "rotation/守岸人@c0",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 25096,
-        "to": 24658
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 25096.301,
-        "to": 24657.851
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 414.114,
-        "to": 364.254
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 3227.489,
-        "to": 2838.898
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/守岸人@c1.json",
-      "id": "rotation/守岸人@c1",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 25096,
-        "to": 24658
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 25096.301,
-        "to": 24657.851
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 414.114,
-        "to": 364.254
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 3227.489,
-        "to": 2838.898
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/守岸人@c3.json",
-      "id": "rotation/守岸人@c3",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 25701,
-        "to": 25263
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 25701.059,
-        "to": 25262.609
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 482.885,
-        "to": 433.026
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 3763.475,
-        "to": 3374.885
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/守岸人@c6.json",
-      "id": "rotation/守岸人@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 74856,
-        "to": 74417
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 74855.588,
-        "to": 74417.139
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 482.885,
-        "to": 433.026
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 3763.475,
-        "to": 3374.885
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/plan_jin.json",
-      "id": "rotation/plan_jin",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 1096112,
-        "to": 1091342
-       }
-      ]
-     }
-    ]
    }
   ]
  }

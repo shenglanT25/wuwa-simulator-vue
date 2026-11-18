@@ -54,11 +54,13 @@ window.DATA_STATES = {
       // v399 迁移批 2-2：丽贝卡 C6 / 相里要 C1（纯 append；仇远本就在册，本批 +1 条 append）
       "丽贝卡", "相里要",
       // v400 迁移批 2-3：安可 C1（层数驱动热熔增伤）/ 尤诺【苍白死光的祝颂】+【满月领域】
-      "安可", "尤诺"],
+      "安可", "尤诺",
+      // v407 迁移批 2b-1：达妮娅（资源机 + 3 条死 MODS 激活；延1/C2/C6引爆/蚀域 4 段仍留引擎）
+      "达妮娅"],
     declared: ["清宵", "炽霞", "锁暝", "秧秧·玄翎", "露西", "西格莉卡", "爱弥斯", "陆·赫斯", "莫宁", "琳奈", "千咲", "嘉贝莉娜", "仇远", "奥古斯塔", "弗洛洛", "漂泊者-湮灭",
       "吟霖", "卡卡罗", "凌阳", "秋水", "莫特斐", "维里奈", "鉴心", "赞妮", "菲比",
-      "折枝", "夏空", "珂莱塔", "丹瑾", "丽贝卡", "相里要", "安可", "尤诺"],
-    pending: ["达妮娅", "心"],
+      "折枝", "夏空", "珂莱塔", "丹瑾", "丽贝卡", "相里要", "安可", "尤诺", "达妮娅"],
+    pending: ["心"],
     source: "_scripts/_appfeng-cache/{id}.json → mingzuo（C1~C6 原文）+ skillInfo（Lv10 倍率）",
     interpreter: "鸣潮伤害模拟器.html → window.Mech（9 原语 / 5 事件阶段；v391 起 append 支持 by:\"owner\" 跨角色协同；schema 校验见 _scripts/schema-check.mjs S5）",
   },
@@ -2001,6 +2003,176 @@ window.DATA_STATES = {
       + "C4（至臻的完满给全队护盾 160% 攻击/30s）→ 技能 shield 字段、C5（共鸣解放增伤 +20%）→ ch__5_skill_17、"
       + "C6（至臻的完满倍率 +1600%）→ yn_c6_mult，都在静态 BUFFS / 数据字段上。"
       + "未建模（登记）：月相流转/弦月/新月的形态切换、灵性 100 点、满月领域 25 秒 ICD —— 与 v231 的口径一致，本批不改。",
+  },
+
+  // ============================================================
+  //  达妮娅（appfeng 1211）—— v407 迁移批 2b-1：资源机 + 3 条死 MODS 激活
+  // ------------------------------------------------------------
+  //  原文依据（`_scripts\_appfeng-cache\1211.json`，全部逐字）：
+  //    · 共鸣回路【天衣无缝】四节获取规则（黯核 / 虚质粒子 / 共形能量 / 熵变强化）
+  //    · 共鸣回路【虚质粒子】一节：「处于幻灭之形且【虚质粒子】大于 0 时，常态攻击命中目标，
+  //      使本次技能获得：伤害为共鸣解放伤害、伤害倍率提升 50%」
+  //    · 共鸣技能【放逐·幻灭之形】：「第 2 段将消耗所有【黯核】…每消耗 1 枚伤害倍率提升 150%」
+  //    · mingzuo C3：「【黯核】数量达到上限时，施放普攻·布景之形第 4 段 / 共鸣技能·拟态泡泡·布景之形
+  //      消耗所有【黯核】，使本次技能伤害倍率增加 1200%，本次伤害为共鸣解放伤害」
+  //    · mingzuo C6：「处于熵变强化时，攻击提升 60%，热熔伤害加成提升 60%」
+  //    · 共鸣解放【帷幕终景】：「施放时获得熵变强化·幻灭之形（攻击提升 30%），持续 12 秒」
+  //  ★ 与旧内联的对应（本批搬净的 7 段，行号为迁移前）：
+  //    5748 daniaRes 对象 → 本表 res；6001-6005 前置入口 → manual 规则；
+  //    6191-6236 熵变/黯核/共形/虚质/C6 动态 → 下表 ①~⑨；6220-6226 C3 fullCore → ⑧+ DATA_MODS；
+  //    6822-6836 r21 熵变攻击 → ⑪⑫；6925 r02 消耗黯核 → ⑩。
+  //  ★ 留在引擎的 4 段（本批不动，理由见 78 号 §5）：5913 延1 模态延奏（要「下一位登场角色」与
+  //    逐角色 buff id）、6421 C2（要「引爆」事件与跨系统写偏谐值满）、6487 C6 引爆（跨系统效应结算）、
+  //    4827 蚀域（expandAuto，等 `repeat` 原语 = 64 号批 3b）。它们连带独占的 4 个字段
+  //    （简并虚质三层 / 引爆已用）仍由引擎的 `daniaExtra` 保管，不进本表。
+  //  ★ 口径（= 旧内联，不按原文改写，见 78 号 §2）：虚质粒子 / 黯核的「本次命中口径」由轴行
+  //    「资源」列与「前置/满足」手填进入（vporHit / coresNow）；**按真实累积资源**读会改数字，
+  //    列为待拍板（78 号 §7-Q1）。
+  // ============================================================
+  "达妮娅": {
+    appfengId: 1211,
+    status: "live（v407 迁移批 2b-1；旧内联 7 段已删，剩 4 段留在引擎并已登记）",
+    res: {
+      cores: { label: "黯核", max: "chain >= 3 ? 5 : 3", init: 0,
+        note: "共鸣回路「上限3枚」；C3「上限提升至5枚、获取间隔缩短至6秒」" },
+      coresNow: { label: "本次命中黯核口径", max: 5, init: 0,
+        note: "= 旧 _hitOpts.daniaCores：优先真实资源，回落到轴行「资源」列（r02 每枚 +150%）" },
+      vpor: { label: "虚质粒子", max: 100, init: 0,
+        note: "获取侧：变奏/拟态泡泡 +25；C3 布景之形每秒 +4（旧实现口径）" },
+      vporHit: { label: "本次命中虚质粒子口径", max: 100, init: 0,
+        note: "= 旧 _hitOpts.daniaVpor：前置/满足（粘性）优先，回落轴行「资源」列" },
+      manV: { label: "手填虚质粒子（粘性）", max: 100, init: 0,
+        note: "旧代码把「前置/满足」写进共享对象 _hitOpts.daniaVpor 后就一直留着（跨行泄漏）——此处照抄" },
+      conformal: { label: "共形能量", max: 100, init: 0,
+        note: "放逐·幻灭之形第 2 段 +40；施放帷幕终景·幻灭之形（r31）时满 100 → 消耗全部" },
+      entropyUntil: { label: "熵变强化截止时刻", max: 1e6, init: 0,
+        note: "r21 → t+30（布景之形）；r31 → t+12（幻灭之形）" },
+      lastCore: { label: "黯核计时基准", max: 1e6, init: 0 },
+      lastVpor: { label: "虚质粒子计时基准", max: 1e6, init: 0 },
+      bu: { label: "布景之形", flag: true, init: false },
+      huan: { label: "幻灭之形", flag: true, init: false },
+      full: { label: "黯核满·本次消耗", flag: true, init: false,
+        note: "= 旧 _hitOpts.daniaFullCore：只服务 DATA_MODS 的 C3 条目（+1200% 且视为共鸣解放）" },
+    },
+    rules: [
+      // ---------- ① 黯核：熵变强化期间按间隔累积 ----------
+      {
+        on: "hit", phase: "pre",
+        set: {
+          cores: "res.cores + max(0, floor((min(t, res.entropyUntil) - res.lastCore) / (chain >= 3 ? 6 : 12)))",
+          lastCore: "res.lastCore + max(0, floor((min(t, res.entropyUntil) - res.lastCore) / (chain >= 3 ? 6 : 12))) * (chain >= 3 ? 6 : 12)",
+        },
+        why: "共鸣回路【黯核】获取规则 ——「处于熵变强化时，每12秒获得1枚【黯核】」；C3「获取间隔缩短至6秒、上限提升至5枚」",
+      },
+      // ---------- ②③ 熵变强化窗口与形态（r21 = 布景之形 30 秒 / r31 = 幻灭之形 12 秒）----------
+      {
+        on: "hit", phase: "pre", when: { skill: "r21" },
+        set: { entropyUntil: "t + 30", lastCore: "t", lastVpor: "t", bu: true, huan: false },
+        why: "共鸣解放【帷幕终景·幻灭之形】——「施放该技能后获得熵变强化·布景之形，持续30秒，随后切换至布景之形」",
+      },
+      {
+        on: "hit", phase: "pre", when: { skill: "r31" },
+        set: { entropyUntil: "t + 12", lastCore: "t", bu: false, huan: true },
+        why: "共鸣解放【帷幕终景·布景之形】——「施放时获得熵变强化·幻灭之形，持续12秒，随后切换至幻灭之形」",
+      },
+      // ---------- ④ 共形能量获取（放逐第 2 段 +40）----------
+      {
+        on: "hit", phase: "pre", when: { skill: "r02" }, gain: { conformal: "40" },
+        why: "共鸣回路【共形能量】获取规则 ——「施放共鸣技能·放逐·幻灭之形第2段获得40点【共形能量】」（上限100）",
+      },
+      // ---------- ⑤ 帷幕终景·幻灭之形：共形满 100 → 消耗全部 ----------
+      {
+        on: "hit", phase: "pre", when: { skill: "r31" }, if: "res.conformal >= 100", clear: ["conformal"],
+        why: "共鸣解放【帷幕终景·幻灭之形】——「【共形能量】满时，可消耗所有【共形能量】…施放该技能」",
+      },
+      // ---------- ⑥ 布景之形：C3 每秒 +4 虚质粒子（仅 3 链起）----------
+      {
+        on: "hit", phase: "pre", if: "chain >= 3 && res.bu && t <= res.entropyUntil",
+        gain: { vpor: "4 * max(0, t - res.lastVpor)" }, set: { lastVpor: "t" },
+        why: "C3 ——「熵变强化·布景之形效果获得强化：每秒获得【虚质粒子】提升至4点」（0/1 链无此被动）",
+      },
+      // ---------- ⑦ 变奏技能 / 拟态泡泡 +25 虚质粒子 ----------
+      {
+        on: "hit", phase: "pre", when: { skills: ["变01", "变11", "e01"] }, gain: { vpor: "25" },
+        why: "共鸣回路【虚质粒子】获取规则 ——「施放变奏技能久疏问候！/轻叩门扉、共鸣技能拟态泡泡·布景之形获得25点【虚质粒子】」（上限100）",
+      },
+      // ---------- ⑧a 手填入口 ①：黯核（轴行「资源」列 = 枚数；a04/e01 用它开 C3 的门）----------
+      {
+        on: "hit", phase: "pre", when: { skills: ["a04", "e01"] }, if: "resCol > 0", set: { cores: "resCol" },
+        why: "轴行「资源」列 = 黯核枚数（UI 提示表「达妮娅|a04」；与 r02 同一口径）——67 号 §6-E7 的「黯核轴行入口」",
+      },
+      // ---------- ⑧b C3：黯核满时 a04/e01 消耗全部（旗标给 DATA_MODS）----------
+      { on: "hit", phase: "pre", when: { skills: ["a04", "e01"] }, set: { full: false },
+        why: "旧内联的 else 半边（本次不做满核消耗 → 旗标复位）" },
+      {
+        on: "hit", phase: "pre", when: { skills: ["a04", "e01"] }, if: "chain >= 3 && res.cores >= 5",
+        set: { cores: 0, lastCore: "t", full: true },
+        why: "C3 ——「【黯核】数量达到上限时，施放普攻·布景之形第4段、共鸣技能·拟态泡泡·布景之形消耗所有【黯核】，"
+          + "使本次技能伤害倍率增加1200%，本次伤害为共鸣解放伤害」（倍率与属性改写走 DATA_MODS）",
+      },
+      // ---------- ⑨ r02：黯核口径（优先真实资源，回落资源列）+ 命中后消耗全部 ----------
+      {
+        on: "hit", phase: "pre", when: { skill: "r02" }, set: { coresNow: "res.cores > 0 ? res.cores : resCol" },
+        why: "旧内联 _hitOpts.daniaCores = daniaRes.cores；倍率侧 `_dc = daniaCores > 0 ? daniaCores : resLayers`",
+      },
+      {
+        on: "hit", phase: "after", when: { skill: "r02" }, clear: ["cores"],
+        why: "共鸣技能【放逐·幻灭之形】——「第2段将消耗所有【黯核】」",
+      },
+      // ---------- ⑪ 手填入口 ②：虚质粒子（前置/满足 = 粘性；资源列 = 本次命中）----------
+      {
+        on: "manual", when: { skills: ["a11", "a12", "a13", "a14"] }, set: { manV: "pre > 0 ? pre : 1" },
+        why: "旧内联「前置/满足」写 _hitOpts.daniaVpor（pre>0 取值、勾「满足」取 1），且**跨行保留**（粘性）",
+      },
+      {
+        on: "manual", when: { skill: "r31" }, set: { conformal: "pre > 0 ? pre : 100" },
+        why: "旧内联「前置/满足」入口：r31 行填前置/勾满足 → 共形能量顶满（不填则是 100）",
+      },
+      {
+        on: "manual", when: { skill: "r02" }, set: { cores: "pre > 0 ? pre : max(res.cores, 3)" },
+        why: "旧内联「前置/满足」入口：r02 行填前置/勾满足 → 黯核至少 3 枚（「按3枚」，见 UI 提示表 达妮娅|r02）",
+      },
+      {
+        on: "hit", phase: "pre", when: { skills: ["a11", "a12", "a13", "a14"] },
+        set: { vporHit: "res.manV > 0 ? res.manV : (resCol > 0 ? resCol : 0)" },
+        why: "旧内联 `_daniaVpor = opts.daniaVpor || resLayers` —— 手填优先、资源列次之（轴行「资源」列 = 虚质点数）",
+      },
+      // ---------- ⑫ r02：黯核 → 倍率 +150%/枚（走 beforeHit：要读**本次命中**的资源列）----------
+      //   ★ 为什么不写在 DATA_MODS：MODS 的 `add` 表达式读的是**命中前快照**（token.snap），
+      //     而「轴行资源列 = 黯核枚数」是本次才写进去的口径 → 快照里恒为 0（实测差异 1 行/档）。
+      //     `beforeHit` 用**实时资源** + `resCol`（= 轴行「资源」列）→ 与旧内联 `_dc` 逐位相同。
+      {
+        on: "hit", phase: "beforeHit", when: { skill: "r02" },
+        add: { mult: "1.5*min(3, res.cores > 0 ? res.cores : resCol)" },
+        why: "共鸣技能【放逐·幻灭之形】第2段 ——「将消耗所有【黯核】…本次攻击每消耗1枚【黯核】，伤害倍率提升150%」"
+          + "（上限 3 枚）；旧内联 `_dc = daniaCores > 0 ? daniaCores : resLayers`",
+      },
+      // ---------- ⑬ r21：熵变强化·幻灭之形（攻击 +30%，6 链 +90%）12 秒 ----------
+      {
+        on: "hit", phase: "pre", when: { skill: "r21" },
+        buff: [{
+          id: "dania_entropy_atk", zone: "atk", value: "chain >= 6 ? 0.90 : 0.30",
+          name: "达妮娅·熵变强化·幻灭之形 攻击+{chain >= 6 ? 90 : 30}%(12s)",
+          start: "t", end: "t + 12", forChr: ["达妮娅"], scope: "self",
+        }],
+        why: "共鸣解放【帷幕终景·布景之形】——「施放该技能时，获得熵变强化·幻灭之形，持续12秒」；该状态「攻击提升30%」",
+      },
+      // ---------- ⑭ C6：熵变强化期间热熔 +60%（12 秒窗口，r21 触发；旧内联是 buffMap 条目）----------
+      {
+        on: "hit", phase: "pre", when: { skill: "r21" }, chainMin: 6,
+        buff: [{
+          id: "dania_c6_elem", zone: "elem", elemType: "热熔", value: 0.60,
+          name: "达妮娅6链·熵变强化热熔+60%(12s)", start: "t", end: "t + 12", forChr: ["达妮娅"], scope: "self",
+        }],
+        why: "旧内联 r21 段落的 `buffMap.set(\"dania_c6_elem\", …12s)`（C6 的熵变强化热熔 +60%）",
+      },
+    ],
+    note: "★ 本表只搬「资源机 + 2 条 MODS + r02 倍率 + 熵变 buff」。仍留在引擎的 5 段"
+      + "（延1 模态延奏 / C2 / C6 引爆 / 蚀域 / C6『每击』动态 buff 的 nowActive 推送）"
+      + "见 status 与 78 号 §5；它们连带的 4 个字段（jian / jianUntil / jianHarmUntil / pbBurstUsed）由引擎 daniaExtra 保管。"
+      + "★ 待拍板（78 号 §7）：① 虚质粒子/黯核「按真实累积资源」读（现按手填入口，照旧内联）；"
+      + "② 原文「消耗【虚质粒子】」未建模；③ 固有【伪物弥留】（进战斗补 2 枚黯核 / 20 点虚质粒子）未建模；"
+      + "④ 固有【蚀刻繁彩】（熵变期间队伍热熔 +30% 或谐度破坏增幅 +10/+40）未建模。",
   },
 
   // ============================================================

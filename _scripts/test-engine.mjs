@@ -4037,7 +4037,9 @@ export async function runAll() {
       var dfltFlag = legacyOn('qing') === false && legacyOn('清宵') === false;   // 有声明 → 声明侧
       // ★ v398 迁移批 2-1：这里的「未迁移角色」样例从 丹瑾 换成 达妮娅 / 尤诺（丹瑾本批已有 DATA_STATES）
       // ★ v400 迁移批 2-3：尤诺本批已声明化 → 样例换成 达妮娅 / 心（_meta.pending 就剩这两个）
-      var unmigFlag = legacyOn('达妮娅') === true && legacyOn('心') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v407 迁移批 2b-1：达妮娅本批已声明化 → 样例换成 心 / 景燃（见下一行）
+      // ★ v407 迁移批 2b-1：达妮娅本批已声明化 → 样本换成 心 / 景燃（_meta.pending 只剩 心；景燃未声明）
+      var unmigFlag = legacyOn('心') === true && legacyOn('景燃') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -11935,6 +11937,214 @@ export async function runAll() {
       + "｜引擎源码漂湮内联：" + (noBranch ? "0 处 ✓" : "仍存在 ✗");
   } catch (e) { n351 = String(e.message); }
   add("C351", "漂湮C5暗涌追加(按原文改正)", c351, n351);
+
+  // C352 迁移批 2b-1（v407）：达妮娅**资源机**（黯核 / 熵变强化窗口 / 共形能量 / 虚质粒子）
+  //   原文（1211.json）：
+  //     · 【黯核】「上限3枚；处于熵变强化时，每12秒获得1枚」（C3：间隔 6 秒、上限 5 枚）
+  //     · 帷幕终景·布景之形 → 熵变强化·布景之形 30 秒；幻灭之形 → 12 秒（并切换形态）
+  //     · 【共形能量】「放逐·幻灭之形第2段获得40点」；「满时…消耗所有」施放幻灭之形
+  //     · 【虚质粒子】「变奏/拟态泡泡 +25」「布景之形每秒 +4（C3 强化）」
+  //   断言：① 3 链 / 0 链的黯核间隔（6 秒 vs 12 秒）与上限（5 vs 3）
+  //         ② 熵变窗口：r21 → 布景 30 秒、r31 → 幻灭 12 秒
+  //         ③ 共形：r02 +40、第三次顶到 100（上限）；r31 满 100 → 消耗归 0
+  //         ④ 虚质粒子：变奏 +25；3 链布景期间按秒 +4、0 链没有
+  //         ⑤ **反向自证**：清空 DATA_STATES.达妮娅 的 rules → 全部归 0（证明数字是声明在驱动）
+  let c352 = false, n352 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain;
+      var mk = function(t,sid,res,extra){ return Object.assign({t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:res||0, note:''}, extra||{}); };
+      function st(ch, rows){
+        cfg.chain = ch;
+        var r = runSimulation(rows, null);
+        return r.dania || {};
+      }
+      // ① 黯核：r21（开 30 秒布景窗）之后 t=13 的常态攻击 → 3 链 (13-1)/6=2 枚、0 链 (13-1)/12=1 枚
+      var k3 = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(13.0,'a01')]);
+      var k0 = st(0, [mk(0.5,'变01'), mk(1.0,'r21'), mk(13.0,'a01')]);
+      // ①b 上限：3 链 60 秒内可以攒满 5 枚；0 链上限 3
+      var cap3 = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(60.0,'z01')]);
+      var cap0 = st(0, [mk(0.5,'变01'), mk(1.0,'r21'), mk(60.0,'a01')]);
+      // ② 熵变窗口与形态
+      var w21 = st(3, [mk(1.0,'r21')]);
+      var w31 = st(3, [mk(1.0,'r31')]);
+      // ③ 共形：r02 ×2 → 80；×3 → 100（上限）；r31（前置 100）→ 0
+      var cf2 = st(3, [mk(1.0,'r02'), mk(2.0,'r02')]);
+      var cf3 = st(3, [mk(1.0,'r02'), mk(2.0,'r02'), mk(3.0,'r02')]);
+      var cfR = st(3, [mk(3.0,'r31',0,{pre:100})]);
+      // ④ 虚质粒子：变奏 +25；3 链布景 11 秒 → 25 + 10×4 = 65；0 链只有 25
+      var vp3 = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(11.0,'a01')]);
+      var vp0 = st(0, [mk(0.5,'变01'), mk(1.0,'r21'), mk(11.0,'a01')]);
+      // ⑤ 反向自证
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules;
+      S.rules = [];
+      var rev = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(13.0,'a01')]);
+      S.rules = bak;
+      var back = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(13.0,'a01')]);
+      cfg.chain = oc;
+      return JSON.stringify({ k3:k3, k0:k0, cap3:cap3, cap0:cap0, w21:w21, w31:w31,
+        cf2:cf2, cf3:cf3, cfR:cfR, vp3:vp3, vp0:vp0, rev:rev, back:back,
+        res: Object.keys(S.res), rules: bak.length });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c352 = o.rules === 19 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+      && eq(o.k3.cores, 2) && eq(o.k0.cores, 1)
+      // 上限：3 链 30 秒窗 / 6 秒 → 5 枚（顶满）；0 链 30 秒窗 / 12 秒 → 只有 2 枚（**窗内**到不了上限 3）
+      && eq(o.cap3.cores, 5) && eq(o.cap0.cores, 2)
+      && eq(o.w21.entropyUntil - 1.0, 30) && o.w21.mode === '布景'
+      && eq(o.w31.entropyUntil - 1.0, 12) && o.w31.mode === '幻灭'
+      && eq(o.cf2.conformal, 80) && eq(o.cf3.conformal, 100) && eq(o.cfR.conformal, 0)
+      && eq(o.vp3.vpor, 65) && eq(o.vp0.vpor, 25)
+      && eq(o.rev.cores, 0) && eq(o.rev.vpor, 0) && eq(o.rev.entropyUntil, 0)
+      && eq(o.back.cores, 2) && eq(o.back.vpor, 73);
+    n352 = "黯核：3 链 t=13 → " + o.k3.cores + " 枚（间隔6）/ 0 链 → " + o.k0.cores + " 枚（间隔12）"
+      + "；上限 3 链 " + o.cap3.cores + " / 0 链 " + o.cap0.cores + "（30 秒窗内只有 2 枚）"
+      + "｜熵变：r21 → " + o.w21.mode + " " + (o.w21.entropyUntil - 1.0) + " 秒 / r31 → " + o.w31.mode + " " + (o.w31.entropyUntil - 1.0) + " 秒"
+      + "｜共形：r02×2 " + o.cf2.conformal + " / ×3 " + o.cf3.conformal + "（上限100）/ 前置100+r31 → " + o.cfR.conformal
+      + "｜虚质粒子：3 链 11 秒 " + o.vp3.vpor + " / 0 链 " + o.vp0.vpor
+      + "｜反向自证：清空 rules → 黯核 " + o.rev.cores + "、虚质 " + o.rev.vpor + "、熵变窗 " + o.rev.entropyUntil
+      + "；还原 → " + o.back.cores + " / " + o.back.vpor + "｜res 字段 " + o.res.length + " 个、规则 " + o.rules + " 条";
+  } catch (e) { n352 = String(e.message); }
+  add("C352", "达妮娅资源机(黯核/熵变/共形/虚质)", c352, n352);
+
+  // C353 迁移批 2b-1（v407）：67 号 §6-E2「3 条 DATA_MODS 是死数据」结案 + §6-E7「黯核轴行入口」
+  //   ① a11~a14 虚质粒子>0 → 本次伤害视为共鸣解放 + 倍率 +50%（轴行「资源」列 = 虚质点数）
+  //   ② r02 第 2 段每消耗 1 枚黯核 → 倍率 +150%（上限 3 枚）
+  //   ③ C3 黯核满 → a04/e01 消耗全部 + 倍率 +1200% 且视为共鸣解放（**上限随链：0/1 链 3 枚**）
+  //   ④ ★ E7：单技能卡跑不到 C3（黯核只按熵变窗口累积）→ 本批给「黯核」一个**轴行入口**
+  //      （`res:5` = 资源列 5 枚）；0/1 链上限 3 → 门关着，3/6 链 → 门开 → 卡自己就链敏感
+  //   ⑤ 反向自证：清空 DATA_STATES.达妮娅 的 rules → 三条 MODS 全部失效（= 回到 v406 的死数据状态）
+  let c353 = false, n353 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain;
+      var mk = function(t,sid,res){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:res||0, note:''}; };
+      function one(ch, sid, res){
+        cfg.chain = ch;
+        var r = runSimulation([mk(1.0, sid, res)], null);
+        var h = (r.hits||[]).filter(function(x){ return x.sid === sid; })[0] || {};
+        return { mult: h.mult || 0, types: ((h.detail && h.detail.types) || []).join('/'),
+                 cast: ((h.detail && h.detail.castTypes) || []).join('/'), dmg: h.dmg || 0 };
+      }
+      var a11_0 = one(0,'a11',0), a11_1 = one(0,'a11',1);
+      var r02_0 = one(0,'r02',0), r02_3 = one(0,'r02',3), r02_9 = one(0,'r02',9);
+      var a04_1 = one(1,'a04',5), a04_3 = one(3,'a04',5), a04_6 = one(6,'a04',5), a04_0 = one(3,'a04',0);
+      var e01_3 = one(3,'e01',5);
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules;
+      S.rules = [];
+      var revA11 = one(0,'a11',1), revA04 = one(3,'a04',5);
+      S.rules = bak;
+      var backA04 = one(3,'a04',5);
+      cfg.chain = oc;
+      return JSON.stringify({ a11_0:a11_0, a11_1:a11_1, r02_0:r02_0, r02_3:r02_3, r02_9:r02_9,
+        a04_1:a04_1, a04_3:a04_3, a04_6:a04_6, a04_0:a04_0, e01_3:e01_3,
+        revA11:revA11, revA04:revA04, backA04:backA04 });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-6;
+    c353 = eq(o.a11_0.mult, 36.51) && o.a11_0.types === '普攻'
+      && eq(o.a11_1.mult, 36.51 * 1.5) && o.a11_1.types === '共鸣解放' && o.a11_1.cast === '普攻'
+      && eq(o.r02_0.mult, 112.01) && eq(o.r02_3.mult, 112.01 * 5.5) && eq(o.r02_9.mult, 112.01 * 5.5)
+      && eq(o.a04_0.mult, 128) && o.a04_0.types === '普攻'
+      && eq(o.a04_1.mult, 128) && o.a04_1.types === '普攻'
+      && eq(o.a04_3.mult, 1328) && o.a04_3.types === '共鸣解放'
+      && eq(o.a04_6.mult, 1328) && o.a04_6.types === '共鸣解放'
+      && o.e01_3.types === '共鸣解放' && eq(o.e01_3.mult, 104.51 + 1200)
+      && eq(o.revA11.mult, 36.51) && o.revA11.types === '普攻'
+      && eq(o.revA04.mult, 128) && eq(o.backA04.mult, 1328);
+    n353 = "① a11 资源 0 → 倍率 " + o.a11_0.mult + "（" + o.a11_0.types + "）；资源 1 → " + o.a11_1.mult
+      + "（" + o.a11_1.types + " / 施放 " + o.a11_1.cast + "）"
+      + "｜② r02 资源 0/3/9 → " + o.r02_0.mult + " / " + o.r02_3.mult + " / " + o.r02_9.mult + "（×5.5、上限 3 枚）"
+      + "｜③ a04 链1 " + o.a04_1.mult + "（" + o.a04_1.types + "）→ 链3 " + o.a04_3.mult + "（" + o.a04_3.types + "）→ 链6 " + o.a04_6.mult
+      + "；e01 链3 " + o.e01_3.mult + "；资源 0 时链3 " + o.a04_0.mult + "（门关着 ✓）"
+      + "｜⑤ 反向自证：清空 rules → a11 " + o.revA11.mult + "（" + o.revA11.types + "）、a04 " + o.revA04.mult
+      + "（= 三条 MODS 回到死数据状态）；还原 → " + o.backA04.mult;
+  } catch (e) { n353 = String(e.message); }
+  add("C353", "达妮娅MODS激活+黯核轴行入口(E2/E7)", c353, n353);
+
+  // C354 迁移批 2b-1（v407）：引擎里达妮娅的宿量 —— 删了 7 段、留了 5 段（**边界必须被断言住**）
+  //   删掉：3 段命中内乘区（`_daniaVpor` / `daniaFullCore` / `multBoost += 1.5*Math.min(3,_dc)`）
+  //        + `daniaRes` 状态对象 + 熵变/黯核/共形/虚质 的大块 + r21 熵变 buff + r02 消耗 + 输出视图
+  //   留下（各有明确的阻塞原语，见 78 号 §5）：延1 模态延奏（dyNext）/ C2 / C6 引爆 / 蚀域 expandAuto
+  //        / C6「每击」buff 的 nowActive 推送 / C3 的协奏能量 +30（跨系统写）
+  //   断言：① `daniaRes` 0 命中、`_hitOpts.dania*` 0 命中、`const _daniaVpor` 0 命中
+  //         ② `daniaExtra` 存在（剩下 5 段共用的小状态）
+  //         ③ 27 号口径：引擎里 `=== "达妮娅"` 的机制分支数 = **3**（C2 / C6 引爆 / C6 每击 + 能量块合并计 3）
+  let c354 = false, n354 = "";
+  try {
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt = (re) => (html.match(re) || []).length;
+    const noRes = cnt(/daniaRes\./g) === 0 && cnt(/dania:\s*daniaRes/g) === 0;
+    const noOpts = cnt(/_hitOpts\.dania\w*\s*=/g) === 0 && cnt(/const _daniaVpor/g) === 0
+      && cnt(/multBoost \+= 1\.5 \* Math\.min\(3, _dc\)/g) === 0;
+    const hasExtra = /const daniaExtra =/.test(html);
+    const branches = cnt(/chrCN\(ev\.chr\)\s*===\s*"达妮娅"/g);
+    const findKey = cnt(/chrCN\(c\)\s*===\s*"达妮娅"/g);
+    c354 = noRes && noOpts && hasExtra && branches === 5 && findKey === 2;
+    n354 = "旧状态对象 daniaRes：" + (noRes ? "0 命中 ✓" : "仍在 ✗")
+      + "｜`_hitOpts.dania*` / `_daniaVpor`：" + (noOpts ? "0 命中 ✓" : "仍在 ✗")
+      + "｜daniaExtra（剩下 5 段共用）：" + (hasExtra ? "在 ✓" : "缺 ✗")
+      + "｜`=== \"达妮娅\"` 分支 " + branches + " 处 / 角色查找族 " + findKey + " 处"
+      + "（留：C2 / C6 引爆 / C6 每击 buff / C3 协奏能量；查：dyKey×2）";
+  } catch (e) { n354 = String(e.message); }
+  add("C354", "达妮娅内联宿量(7删5留边界)", c354, n354);
+
+  // C355 迁移批 2b-1（v407）：熵变强化的两条 buff（r21 攻击 +30/90% 12 秒 / C6 每击 +60%+60%）
+  //   原文：帷幕终景·布景之形「施放时获得熵变强化·幻灭之形…持续12秒」＝ 攻击提升 30%；
+  //         C6「处于熵变强化时，攻击提升60%，热熔伤害加成提升60%」（**熵变强化期间一直有**，不是 12 秒）。
+  //   断言：① 0 链 r21 → `dania_entropy_atk` value 0.30、窗口 12 秒、名字「攻击+30%」
+  //         ② 6 链 r21 → value 0.90、且多一条 `dania_c6_elem`（热熔 +0.60、12 秒）
+  //         ③ **每击** 两条 `da_c6_atk_dyn` / `da_c6_elem_dyn`：窗口内（t=1.1）有、窗口外（t=40）没有
+  //         ④ 反向自证：把 r21 那条规则停掉 → 0 链连 `dania_entropy_atk` 都没有
+  let c355 = false, n355 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain;
+      var mk = function(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; };
+      function go(ch, rows){
+        cfg.chain = ch;
+        var r = runSimulation(rows, null);
+        var e = (r.buffs||[]).filter(function(x){ return x.id === 'dania_entropy_atk'; })[0] || null;
+        var ce = (r.buffs||[]).filter(function(x){ return x.id === 'dania_c6_elem'; })[0] || null;
+        var hA = (r.hits||[]).filter(function(h){ return h.sid === 'a14'; })[0] || { buffIds: [] };
+        var ids = (hA.buffIds || []);
+        return { e: e ? { v: e.value, win: +(e.end - e.start).toFixed(3), name: e.name, forChr: (e.forChr||[]).join('/') } : null,
+          ce: ce ? { v: ce.value, win: +(ce.end - ce.start).toFixed(3), elem: ce.elemType } : null,
+          dyn: ids.filter(function(x){ return x === 'da_c6_atk_dyn' || x === 'da_c6_elem_dyn'; }).length,
+          dmg: hA.dmg || 0 };
+      }
+      var c0 = go(0, [mk(1.0,'r21'), mk(1.1,'a14')]);
+      var c6 = go(6, [mk(1.0,'r21'), mk(1.1,'a14')]);
+      var c6out = go(6, [mk(1.0,'r21'), mk(40.0,'a14')]);
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules;
+      S.rules = bak.filter(function(x){ return x.when ? x.when.skill !== 'r21' : true; });
+      var rev = go(0, [mk(1.0,'r21'), mk(1.1,'a14')]);
+      S.rules = bak;
+      var back = go(0, [mk(1.0,'r21'), mk(1.1,'a14')]);
+      cfg.chain = oc;
+      return JSON.stringify({ c0:c0, c6:c6, c6out:c6out, rev:rev, back:back });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-6;
+    c355 = !!o.c0.e && eq(o.c0.e.v, 0.30) && eq(o.c0.e.win, 12) && o.c0.e.name.indexOf('攻击+30%') >= 0
+      && o.c0.e.forChr === '达妮娅' && o.c0.dyn === 0 && !o.c0.ce
+      && !!o.c6.e && eq(o.c6.e.v, 0.90) && o.c6.e.name.indexOf('攻击+90%') >= 0
+      && !!o.c6.ce && eq(o.c6.ce.v, 0.60) && o.c6.ce.elem === '热熔' && eq(o.c6.ce.win, 12)
+      && o.c6.dyn === 2 && o.c6.dmg > o.c0.dmg
+      && o.c6out.dyn === 0
+      && !o.rev.e && o.rev.dyn === 0 && !!o.back.e && eq(o.back.e.v, 0.30);
+    n355 = "0 链 r21 → 「" + (o.c0.e && o.c0.e.name) + "」value " + (o.c0.e && o.c0.e.v)
+      + "、窗口 " + (o.c0.e && o.c0.e.win) + " 秒、归属 " + (o.c0.e && o.c0.e.forChr)
+      + "｜6 链 r21 → value " + (o.c6.e && o.c6.e.v) + "「" + (o.c6.e && o.c6.e.name) + "」+ dania_c6_elem "
+      + (o.c6.ce && o.c6.ce.v) + "/" + (o.c6.ce && o.c6.ce.elem) + "/" + (o.c6.ce && o.c6.ce.win) + " 秒"
+      + "｜每击 buff：窗口内 " + o.c6.dyn + " 条 / 窗口外 " + o.c6out.dyn + " 条（a14 伤害 " + o.c0.dmg.toFixed(3) + " → " + o.c6.dmg.toFixed(3) + "）"
+      + "｜反向自证：停掉 r21 规则 → 无 dania_entropy_atk、每击 buff " + o.rev.dyn + " 条；还原 → " + (o.back.e && o.back.e.v);
+  } catch (e) { n355 = String(e.message); }
+  add("C355", "达妮娅熵变buff(r21攻击/C6每击)", c355, n355);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
