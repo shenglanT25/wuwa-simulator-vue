@@ -3449,6 +3449,36 @@
     window.legacyOn = legacyOn;
 
     // ============================================================
+    //  window.DiagStatusHtml —— 「按角色」的机制状态诊断行（v411 迁移批 3c）
+    // ------------------------------------------------------------
+    //  为什么要它：64 号 §2 的「U 类」3 处 = 面板/诊断里的角色名硬编码。其中**纯展示**的两处
+    //  （莫宁的资源机器 / 爱弥斯的震谐轨迹）此前写成 `cn === "莫宁"` / `cn === "爱弥斯"` 的模板分支；
+    //  现在状态行的**内容**由 `data\机制-状态.js` 的 `window.DATA_DIAG` 描述，这里只做通用渲染：
+    //    · 每个条目：`{ who, title, fields: [[标签, 取值 key, 可选尾缀], …] }`
+    //    · `who` 与「本行角色」按 chrSame 比（拼音/中文键都认），不匹配 → 不渲染
+    //    · `ctx` 是该子对象本身（`runSimulation().mo` / `.aim`）—— 没有（角色不在队）→ 不渲染
+    //    · 布尔渲染「是 / 否」；尾缀里写 `{其它key}` 会被替换（如 `/30（峰值 {peak}）`）
+    //  ★ 放在引擎段（加载即注册）而不是 UI 函数里，是为了让测试能直接喂假上下文断言 HTML（C367）。
+    //  ★ 新增一条诊断行：只加数据（`DATA_DIAG`），不要在这里写角色名。
+    // ============================================================
+    window.DiagStatusHtml = function (cn, LR) {
+      const D = (typeof window !== "undefined" && window.DATA_DIAG) || {};
+      const _fmt = function (v) { return (typeof v === "boolean") ? (v ? "是" : "否") : String(v == null ? "—" : v); };
+      return Object.keys(D).map(function (k) {
+        const d = D[k], c = LR && LR[k];
+        if (!c) return "";
+        if (d.who && !chrSame(d.who, cn)) return "";
+        const parts = (d.fields || []).map(function (f) {
+          const tail = f[2]
+            ? String(f[2]).replace(/\{(\w+)\}/g, function (_, kk) { return _fmt(c[kk]); })
+            : "";
+          return f[0] + " <b>" + _fmt(c[f[1]]) + "</b>" + tail;
+        });
+        return '<div class="harm-res" style="margin-top:6px">' + (d.title || k) + "：" + parts.join(" ｜ ") + "</div>";
+      }).join("");
+    };
+
+    // ============================================================
     //  window.Mech —— 声明式角色机制解释器（B0 · v362）
     // ------------------------------------------------------------
     //  职责：只做解释，不认识任何角色名。规则全部来自数据：
@@ -6389,19 +6419,13 @@
             nowActive.push(_thB);
           }
         }
-        // ★ C6：熵变强化期间 攻击 +60% / 热熔 +60%（**每击重算** —— 旧实现是 `nowActive.push(...)`，
-        //   只作用于本击；声明侧没有「pre 阶段写本击生效 buff」这条通路 → 本批**留在引擎**
-        //   （需要的原语已登记在 78 号 §5：`buff.thisHit`；不是角色专属逻辑，任何角色都能用）。
-        if (daniaExtra && chrCN(ev.chr) === "达妮娅") {
-          const _d6ch = ((ECHO_CONFIG[ev.chr] || {}).chain) || 0;
-          const _d6t = ev.t || 0;
-          const _d6st = _mech.get("达妮娅");
-          const _d6ent = _d6st ? Number(_d6st.res.entropyUntil) || 0 : 0;
-          if (_d6ch >= 6 && _d6t <= _d6ent) {
-            nowActive.push({ id: "da_c6_atk_dyn", zone: "atk", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变攻击+60%" });
-            nowActive.push({ id: "da_c6_elem_dyn", zone: "elem", elemType: "热熔", value: 0.60, forChr: ["达妮娅"], name: "达妮娅6链·熵变热熔+60%" });
-          }
-        }
+        // ★ v411 迁移批 3c：C6「熵变强化期间 攻击 +60% / 热熔 +60%（**每一击**）」的旧内联
+        //   （两条「本击现算」的 nowActive 追加，id 为 da_c6_atk_dyn / da_c6_elem_dyn）**已物理删除** ——
+        //   现由 `data\机制-状态.js` 的 `DATA_STATES.达妮娅` 第 ⑮ 条规则产出：
+        //   每击把同一个 id 重写进 buffMap（窗口 `[t, t]`）+ `buff[].thisHit:true` 补进**本击**生效表。
+        //   ★ 为什么这样写才等价：旧内联是在 `nowActive` 快照**之后** push 的（所以只作用于本击）；
+        //     声明侧的 `pre` 阶段写在快照之前 → 不标 `thisHit` 就只从下一击起生效（78 号 §5-B2 的卡点）。
+        //   等价性 = 删前 `probe-c6` 存档（6 组轴）+ 达妮娅指纹 8 趟 224 行逐位比对，见 83 号报告 §2。
         // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）/ 天钧·万物和鸣章节
         //   ★ v397 迁移批 1：整段旧内联已物理删除，现由 DATA_STATES.清宵 的 pre 规则（上面的 Mech.pre）求值。
         // 锁暝【共鸣技能·拢伞形·破隙】的**跨系统副作用**（同奏系统 + 协奏能量）：
@@ -8436,14 +8460,20 @@
         onchange="setGauge('lockout',this.value)"> 秒
       ${(typeof LAST_RES !== "undefined" && LAST_RES && LAST_RES.hg) ? `<br>本次轴：峰值 <b>${Math.round(LAST_RES.hg.peak)}</b>/${LAST_RES.hg.max} ｜ 处决 <b>${LAST_RES.hg.exec}</b> 次 ｜ 未满被挡 <b>${LAST_RES.hg.blocked}</b> 次` : ""}
     </div>
-    ${(cn === "莫宁" && typeof LAST_RES !== "undefined" && LAST_RES && LAST_RES.mo) ? `<div class="harm-res" style="margin-top:6px">
-      莫宁：模式 <b>${LAST_RES.mo.mode}</b> ｜ 静质量能 <b>${LAST_RES.mo.jing}</b>/100 ｜ 相对动能 <b>${LAST_RES.mo.xiang}</b>/100
-      　｜　位势转换 <b>${LAST_RES.mo.z11}</b> 次 / 反演 <b>${LAST_RES.mo.z21}</b> 次 ｜ 未满被挡 <b>${LAST_RES.mo.blocked}</b> 次
-    </div>` : ""}
-    ${(cn === "爱弥斯" && typeof LAST_RES !== "undefined" && LAST_RES && LAST_RES.aim) ? `<div class="harm-res" style="margin-top:6px">
-      爱弥斯：模态 <b>${LAST_RES.aim.mode}</b> ｜ 震谐轨迹 <b>${LAST_RES.aim.trail}</b>/30（峰值 ${LAST_RES.aim.peak}）
-      　｜　追加 <b>${LAST_RES.aim.extra}</b> 段 ｜ 星屑共振 <b>${LAST_RES.aim.star ? "是" : "否"}</b>
-    </div>` : ""}`;
+    ${_diagStatusHtml(cn)}
+    `;
+    }
+    // ★ v411 迁移批 3c：上面那两条「按角色名」的机制状态行改成**数据驱动** ——
+    //   此前是 `cn === "莫宁"` / `cn === "爱弥斯"` 两处硬编码（64 号 §2「U 类」3 处里的两处），
+    //   现在状态行由 `data\机制-状态.js` 的 `window.DATA_DIAG` 描述（谁的 / 标题 / 字段清单），
+    //   UI 只负责逐条渲染：字段 = [标签, 取值 key, 可选尾缀]，布尔渲染「是/否」，
+    //   尾缀里的 `{key}` 用同一条目的其它字段替换（如「/30（峰值 {peak}）」）。
+    //   渲染器本体在引擎段（`window.DiagStatusHtml`，加载即注册）→ 测试可以直接喂假 LAST_RES 断言 HTML。
+    //   菲比那块（输入框 + 写回 row.qy/fy）**不在本批**：要「字段输入 schema + 通用写回」两件能力，
+    //   83 号报告 §4 已登记到批 4。
+    function _diagStatusHtml(cn) {
+      if (typeof window.DiagStatusHtml !== "function") return "";
+      return window.DiagStatusHtml(cn, (typeof LAST_RES !== "undefined") ? LAST_RES : null);
     }
     let harmCur = null;
 
