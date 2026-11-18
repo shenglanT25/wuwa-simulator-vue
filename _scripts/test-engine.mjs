@@ -12305,53 +12305,60 @@ export async function runAll() {
   } catch (e) { n356 = String(e.message); }
   add("C356", "心资源机+固有+C4(声明化)", c356, n356);
 
-  // C357 迁移批 2b-2（v408）＋ v409 批 3a：心的「内联宿量」边界 —— 搬走 6 段、留 3 段 + 同奏 3 段
-  //   搬走：状态对象 xinRes/xinTxy、应世/照世/统御推进、前置手填、霆心域手填入列、固有 buff、C4 的附加效应半条
-  //         ★ v409 批 3a 又搬走 1 段：延奏【身作千灯】「除心以外」（改用 `team.except(self)`）
-  //   留下：① C1/C3 主动结算电磁效应伤害 ② 电磁 dot 不衰减 + C6 电磁可暴击 ③ 电磁爆发 → 霆心域（要 applyEffects 返回值）
-  //        另有同奏系统内 3 段（C4 的获得/响应同奏、C1/C3 同奏模态 buff、6 链同奏上限）归批 4
+  // C357 心的「内联宿量」边界 —— v408 批 2b-2 搬走 6 段留 3 段、v409 批 3a 搬走延奏、
+  //   ★ v418 批 4-4 把最后 3 段（C1/C3 主动结算 / dot 不衰减 + C6 可暴击 / 爆发→霆心域）也搬净 →
+  //   **引擎里心的机制内联 = 0 段**，四条全部都落在 `DATA_STATES.心` 的声明上。
+  //   断言：① 旧状态对象与角色名比较 0 命中；② 旧内联的四个特征串 0 命中；
+  //         ③ 数据侧四个新原语都在（settleMod×2 / settle×2 / clear txy / 爆发规则的 gain+targetClear+logEff）；
+  //         ④ DATA_STATES.心 的规则数从 12 → 18。
   let c357 = false, n357 = "";
   try {
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const dataSt = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
     const cnt = (re) => (html.match(re) || []).length;
     const noObj = cnt(/const xinRes/g) === 0 && cnt(/const xinTxy/g) === 0 && cnt(/xinRes\./g) === 0;
-    // 留下一段「机制分支」：`chrCN(ev.chr) === "心"`（C1/C3 效应伤害同块）
+    // 角色名比较（机制分支 / 查找族 / 同奏 pending）—— v409/v416 已清零，本批再确认
     const branchSelf = cnt(/chrCN\(ev\.chr\)\s*===\s*"心"/g);
-    // ★ v409：延奏「除心以外」的 `chrCN(c) !== "心"` 已随内联删除 → 应为 0
     const branchOther = cnt(/chrCN\(c\)\s*!==\s*"心"/g);
-    // 同奏 pending 两处：`_cn === "心"`
     const branchDuet = cnt(/_cn === "心"/g);
-    // 角色查找族（跨系统桥，不参与「机制分支」口径）：xinKey
     const findKey = cnt(/chrCN\(c\)\s*===\s*"心"/g);
-    // 留引擎的四个标记 + 延奏现在只在数据侧
+    // ★ v418：四段旧内联的**特征串**必须 0 命中（引擎里不再有这些算式/调用）
+    const gone = {
+      noDecay: !/noDecay: true \}/.test(html) && !/\(xinKey && xinMode === "电磁"\)/.test(html),
+      c1dmg: !/0\.42 \* _xTxy/.test(html),
+      c3dmg: !/effectHitDamage\("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15\.0\)/.test(html),
+      burst: !/burstConsume\(targetState, "电磁效应"/.test(html) && !/_ap\.burst > 0/.test(html),
+      crit: !/_xinC6Elec/.test(html) && !/1 \+ 0\.80 \* 1\.30/.test(html),
+    };
     const kept = {
-      noDecay: /\(xinKey && xinMode === "电磁"\) \? \{ noDecay: true \}/.test(html),
-      c1dmg: /0\.42 \* _xTxy/.test(html),
-      c3dmg: /effectHitDamage\("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15\.0\)/.test(html),
-      burst: /_ap\.burst > 0/.test(html) && /burstConsume\(targetState, "电磁效应"/.test(html),
       outroMoved: !/xin_outro_elem/.test(html) && /xin_outro_elem/.test(dataSt)
         && /team\.except\(self\)/.test(dataSt),
-      // ★ v416 批 4-2：槽位与同奏前置状态都在数据里声明（引擎里 0 处角色名比较）
       slotMoved: /xinElec\s*:\s*\{[\s\S]{0,120}owner:\s*"心"/.test(dataSt)
         && /pendingOn:\s*\["变1", "变2", "变3"\]/.test(dataSt)
         && /provideFlag:\s*"suoGiven"/.test(dataSt),
+      // ★ v418：四条声明都在数据侧
+      declMod: (dataSt.match(/settleMod:/g) || []).length >= 2,
+      declSettle: (dataSt.match(/settle:\s*\{/g) || []).length >= 2,
+      declClear: /on:\s*"hit", phase:\s*"settle", when:\s*\{ skill:\s*"e01" \}, if:\s*"mode === '电磁'", clear:\s*\["txy"\]/.test(dataSt),
+      declRes: /settle\.gain\('电磁爆发'\)/.test(dataSt) && /write:\s*\{\s*targetClear:\s*"电磁爆发"\s*\}/.test(dataSt)
+        && /logEff:\s*\{[\s\S]{0,200}txyGain:\s*"gained\.txy"/.test(dataSt),
     };
     const S = run(`JSON.stringify({ res: Object.keys(window.DATA_STATES['心'].res), rules: window.DATA_STATES['心'].rules.length })`);
     const st = JSON.parse(S);
     c357 = noObj && branchSelf === 0 && branchOther === 0 && branchDuet === 0 && findKey === 0
-      && kept.noDecay && kept.c1dmg && kept.c3dmg && kept.burst && kept.outroMoved
-      && kept.slotMoved
-      && st.res.length === 4 && st.rules === 12;
+      && gone.noDecay && gone.c1dmg && gone.c3dmg && gone.burst && gone.crit
+      && kept.outroMoved && kept.slotMoved
+      && kept.declMod && kept.declSettle && kept.declClear && kept.declRes
+      && st.res.length === 4 && st.rules === 18;
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
       + "｜机制分支 `=== 「心」` " + branchSelf + " 处 / `!== 「心」` " + branchOther
-      + " 处（延奏除自己，v409 已搬走）/ `_cn === 「心」` " + branchDuet + " 处（同奏 pending）｜角色查找族 " + findKey + " 处（xinKey）"
-      + "（★ v416 批 4-2：三处全清零 —— 机制分支门改读槽位 `_xinSlot.cn`、同奏 pending 改读 "
-      + "DATA_DUET.chars 的 pendingOn/pendingFlag、查找族改读 DATA_BRIDGES.slots.xinElec："
-      + (kept.slotMoved ? "数据侧已声明 ✓" : "数据侧缺声明 ✗") + "）"
-      + "｜留引擎标记：不衰减 " + kept.noDecay + " / C1 42% " + kept.c1dmg + " / C3 1500% " + kept.c3dmg
-      + " / 爆发转化 " + kept.burst
-      + "｜延奏已搬到数据侧（引擎 0 命中 + `team.except(self)`）：" + kept.outroMoved
+      + " 处 / `_cn === 「心」` " + branchDuet + " 处｜角色查找族 " + findKey + " 处"
+      + "｜★ v418 旧内联特征串 0 命中：noDecay " + (gone.noDecay ? "✓" : "✗")
+      + " / C1 42% " + (gone.c1dmg ? "✓" : "✗") + " / C3 1500% " + (gone.c3dmg ? "✓" : "✗")
+      + " / 爆发转化 " + (gone.burst ? "✓" : "✗") + " / C6 暴击 " + (gone.crit ? "✓" : "✗")
+      + "｜数据侧声明：settleMod " + kept.declMod + " / settle " + kept.declSettle
+      + " / 清霆心域 " + kept.declClear + " / 返回值+targetClear+logEff " + kept.declRes
+      + "｜延奏搬净 " + kept.outroMoved + "、槽位 " + kept.slotMoved
       + "｜DATA_STATES.心：res " + st.res.length + " 个（" + st.res.join("/") + "）、规则 " + st.rules + " 条";
   } catch (e) { n357 = String(e.message); }
   add("C357", "心内联宿量(6删3留边界)", c357, n357);
@@ -14044,6 +14051,152 @@ export async function runAll() {
       + "｜反向自证：dur=5 → " + o.mut5 + "s；删表项 → " + o.del + "；还原 → " + o.back + "s";
   } catch (e) { n381 = String(e.message); }
   add("C381", "技能护盾唯一来源(DATA_SHIELD_GRANT)", c381, n381);
+
+  // C382 迁移批 4-4（v418）：**声明式效应结算修饰** `settleMod`（不衰减 + 可暴击）
+  //   原文（1311.json）：
+  //     共鸣回路·共鸣模态·电磁「心进入战斗状态时，一定范围内的目标【电磁效应】每次触发时不再减少层数」
+  //     mingzuo C6·电磁「处于战斗状态时，心附近一定范围内的目标受到【电磁效应】的伤害可暴击，
+  //                     暴击固定为80%，暴击伤害固定为230%」→ 期望倍率 1 + 0.80×(2.30−1) = 2.04
+  //   断言（都是**次数与层数**级别，不是「有数字就行」）：
+  //     ① 电磁模态：3 次触发、每次结算层数都是 6（不衰减 → 层数不变）
+  //     ② 6 链：同一跳的 `critMult` = 2.04、伤害 = 0 链同一跳 × 2.04（逐位）
+  //     ③ 同奏模态：一次触发都没有（技能级 `effectMode` 门先拦住附加 → 修饰无从谈起）
+  //     ④ 反向自证：摘掉 noDecay 那条 → 层数 6/3/1（每次减半）；摘掉 crit 那条 → critMult 回 1
+  let c382 = false, n382 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心'); ensureChar('丽贝卡');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:''}; }
+      // 0.5s 附加 1 层 → 4.0s 再附加 5 层（共 6 层）；之后 5.6 / 10.6 / 15.6 各来一个事件，
+      // 让 DOT（结算间隔 5 秒）触发 3 次。旧内联的 halveOnTick 会把 6 → 3 → 1 → 0。
+      var AX = [mk(0.5,'z05'), mk(4.0,'z07'), mk(5.6,'谐1'), mk(10.6,'谐1'), mk(15.6,'谐1')];
+      function go(mode, chain){
+        cfg.mode = mode; cfg.chain = chain;
+        var r = runSimulation(AX, null);
+        return { eff:+r.effTotal.toFixed(6),
+          dots: r.effDetail.filter(function(d){ return d.name === '电磁效应'; })
+            .map(function(d){ return {st:d.stacks, dmg:+d.dmg.toFixed(9), crit:d.critMult||1}; }) };
+      }
+      var out = { e0: go('电磁',0), e6: go('电磁',6), s0: go('同奏',0), s6: go('同奏',6) };
+      var S = window.DATA_STATES['心'], bak = S.rules;
+      S.rules = bak.filter(function(r){ return !(r.settleMod && r.settleMod.noDecay); });
+      out.revNoDecay = go('电磁',0);
+      S.rules = bak.filter(function(r){ return !(r.settleMod && r.settleMod.crit); });
+      out.revNoCrit = go('电磁',6);
+      S.rules = bak;
+      out.back = go('电磁',0);
+      out.miss = (window.__WRITE_MISS || []).slice();
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const st = (r) => r.dots.map(d => d.st);
+    c382 = o.e0.dots.length === 3 && st(o.e0).join("/") === "6/6/6"
+      && o.e0.dots.every(d => d.crit === 1)
+      && o.e6.dots.length === 3 && st(o.e6).join("/") === "6/6/6"
+      && o.e6.dots.every(d => d.crit === 2.04)
+      && o.e0.dots.every((d, i) => Math.abs(o.e6.dots[i].dmg - d.dmg * 2.04) < 1e-6)
+      && Math.abs(o.e6.eff - o.e0.eff * 2.04) < 1e-6
+      && o.s0.dots.length === 0 && o.s6.dots.length === 0
+      && st(o.revNoDecay).join("/") === "6/3/1" && o.revNoDecay.eff < o.e0.eff
+      && o.revNoCrit.dots.every(d => d.crit === 1) && Math.abs(o.revNoCrit.eff - o.e0.eff) < 1e-9
+      && st(o.back).join("/") === "6/6/6" && o.miss.length === 0;
+    n382 = "电磁模态：触发 **" + o.e0.dots.length + " 次**、结算层数 **" + st(o.e0).join("/") + "**（不衰减）"
+      + "、每跳 " + o.e0.dots[0].dmg.toFixed(3)
+      + "｜C6 6 链：critMult **" + o.e6.dots[0].crit + "**、每跳 " + o.e6.dots[0].dmg.toFixed(3)
+      + "（= 0 链 × " + (o.e6.dots[0].dmg / o.e0.dots[0].dmg).toFixed(4) + "）、效应合计 " + o.e0.eff.toFixed(3)
+      + " → " + o.e6.eff.toFixed(3)
+      + "｜同奏模态：触发 " + o.s0.dots.length + " 次（`effectMode` 门先拦住附加）"
+      + "｜反向自证：摘 noDecay → 层数 " + st(o.revNoDecay).join("/") + "（效应合计 "
+      + o.revNoDecay.eff.toFixed(3) + "）；摘 crit → critMult " + o.revNoCrit.dots[0].crit
+      + "（回 " + o.revNoCrit.eff.toFixed(3) + "）；还原 → " + st(o.back).join("/")
+      + "｜`__WRITE_MISS` " + o.miss.length + " 条";
+  } catch (e) { n382 = String(e.message); }
+  add("C382", "声明式效应结算修饰(不衰减/可暴击)", c382, n382);
+
+  // C383 迁移批 4-4（v418）：**`settle` 主动结算 + `TL.applyEffects` 返回值通路**
+  //   原文（1311.json）：
+  //     C1·电磁「共鸣技能·踏月归心触发【电磁效应】伤害提升至 42%*自身霆心域层数*目标当前层数对应倍率」
+  //     C3·电磁「共鸣解放·万阙垂天最后一段…主动触发一次【电磁效应】伤害，倍率为 1500%*…」
+  //     共鸣回路·电磁「队伍中的角色为目标添加【电磁爆发】后，每添加1层使心获得1层【霆心域】，
+  //                   可叠加100层，并消耗目标全部的【电磁爆发】层数」
+  //   断言：
+  //     ① C1 只在 1 链起、C3 只在 3 链起（0 链 / 1 链各 0 条）
+  //     ② C1 伤害与**霆心域层数**成正比：轴行资源 10 → 40 恰好 ×4（0.42 × 层数那位）
+  //     ③ C6 时 C1/C3 也 ×2.04（与 DOT 共用同一份修饰）
+  //     ④ 踏月归心后霆心域清 0；同奏模态一次都不结算
+  //     ⑤ 返回值通路：**1 次**「电磁爆发→霆心域」留痕，`stacks/gain/eaten/txy` = 5/5/5/5
+  //     ⑥ 反向自证三连：C1 去掉层数 → 1/10；删 `write.targetClear` → eaten 0；删 settle → 0 条明细
+  let c383 = false, n383 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心'); ensureChar('丽贝卡');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid,res){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:res||0, note:''}; }
+      function go(mode, chain, rows){
+        cfg.mode = mode; cfg.chain = chain;
+        var r = runSimulation(rows, null);
+        var pick = function(k){ return r.effDetail.filter(function(d){ return d[k]; })
+          .map(function(d){ return {t:d.t, st:d.stacks, txy:d.txy, dmg:+d.dmg.toFixed(9), crit:d.critMult||1, gain:d.txyGain, eaten:d.eaten}; }); };
+        return { eff:+r.effTotal.toFixed(6), txy: r.xinTxy ? r.xinTxy.v : null, c1: pick('xinC1'), c3: pick('xinC3'), res: pick('xinRes') };
+      }
+      var SET = function(res){ return [mk(0.5,'z05'), mk(1.0,'z07'), mk(1.5,'e01',res), mk(2.5,'r01')]; };
+      // 爆发轴：z05(1层) → z07 ×3（6 → 打满 10 → 溢出【电磁爆发】）
+      var BURST = [mk(0.5,'z05'), mk(1.0,'z07'), mk(2.0,'z07'), mk(3.0,'z07')];
+      var out = { c0: go('电磁',0,SET(0)), c1: go('电磁',1,SET(0)), c3: go('电磁',3,SET(0)),
+        c6: go('电磁',6,SET(0)), same3: go('同奏',3,SET(0)),
+        r10: go('电磁',1,[mk(0.5,'z05'), mk(1.0,'z07'), mk(1.5,'e01',10)]),
+        r40: go('电磁',1,[mk(0.5,'z05'), mk(1.0,'z07'), mk(1.5,'e01',40)]),
+        burst: go('电磁',0,BURST) };
+      var S = window.DATA_STATES['心'], bak = S.rules;
+      S.rules = JSON.parse(JSON.stringify(bak));
+      S.rules.forEach(function(r){ if (r.settle && r.settle.log && r.settle.log.tag === 'xinC1') r.settle.mult = '0.42'; });
+      out.revC1 = go('电磁',1,[mk(0.5,'z05'), mk(1.0,'z07'), mk(1.5,'e01',40)]);
+      S.rules = JSON.parse(JSON.stringify(bak));
+      S.rules.forEach(function(r){ if (r.write && r.write.targetClear) delete r.write.targetClear; });
+      out.revClear = go('电磁',0,BURST);
+      S.rules = bak.filter(function(r){ return !r.settle; });
+      out.revNoSettle = go('电磁',3,SET(0));
+      S.rules = bak;
+      out.back = go('电磁',3,SET(0));
+      out.miss = (window.__WRITE_MISS || []).slice();
+      cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      return JSON.stringify(out);
+    })()`));
+    const ratio14 = o.r40.c1[0].dmg / o.r10.c1[0].dmg;
+    c383 = o.c0.c1.length === 0 && o.c0.c3.length === 0
+      && o.c1.c1.length === 1 && o.c1.c3.length === 0
+      && o.c3.c1.length === 1 && o.c3.c3.length === 1
+      && Math.abs(ratio14 - 4) < 1e-9
+      && o.c3.c1[0].txy === 50 && o.c3.txy === 0                       // 霆心域 50 层参与结算后被清空
+      && o.same3.c1.length === 0 && o.same3.c3.length === 0
+      && o.c6.c1[0].crit === 2.04 && o.c6.c3[0].crit === 2.04
+      && Math.abs(o.c6.c1[0].dmg - o.c3.c1[0].dmg * 2.04) < 1e-6
+      && Math.abs(o.c6.c3[0].dmg - o.c3.c3[0].dmg * 2.04) < 1e-6
+      && o.burst.res.length === 1 && o.burst.res[0].st === 5 && o.burst.res[0].gain === 5
+      && o.burst.res[0].eaten === 5 && o.burst.res[0].txy === 5 && o.burst.txy === 5
+      && Math.abs(o.revC1.c1[0].dmg * 10 - o.r10.c1[0].dmg) < 1e-6          // 去掉层数 → 只剩 0.42×1 = 10 层那档的 1/10
+      && o.revClear.res.length === 1 && o.revClear.res[0].eaten === 0
+      && o.revNoSettle.c1.length === 0 && o.revNoSettle.eff === 0
+      && o.back.c1.length === 1 && o.back.c3.length === 1
+      && o.miss.length === 0;
+    n383 = "C1：0 链 " + o.c0.c1.length + " 条 / 1 链 " + o.c1.c1.length + " 条（霆心域 " + o.c1.c1[0].txy
+      + " 层 → " + o.c1.c1[0].dmg.toFixed(3) + "）｜C3：1 链 " + o.c1.c3.length + " 条 / 3 链 " + o.c3.c3.length
+      + " 条（" + o.c3.c3[0].dmg.toFixed(3) + "）"
+      + "｜层数成正比：资源 10 → " + o.r10.c1[0].dmg.toFixed(3) + "、40 → " + o.r40.c1[0].dmg.toFixed(3)
+      + "（×" + ratio14.toFixed(4) + "）"
+      + "｜C6：C1 " + o.c6.c1[0].crit + "× / C3 " + o.c6.c3[0].crit + "×（期望倍率 2.04）"
+      + "｜踏月归心后霆心域 " + o.c3.txy + "；同奏模态 C1/C3 " + (o.same3.c1.length + o.same3.c3.length) + " 条"
+      + "｜爆发→霆心域：" + o.burst.res.length + " 条留痕，层数 " + o.burst.res[0].st + " / 换入 " + o.burst.res[0].gain
+      + " 层 / 吃掉 " + o.burst.res[0].eaten + " 层 / 霆心域 " + o.burst.res[0].txy
+      + "｜反向自证：C1 去掉层数 → " + o.revC1.c1[0].dmg.toFixed(3) + "（= 10 层那档的 1/10，说明「× 层数」真在生效）；删 targetClear → eaten "
+      + o.revClear.res[0].eaten + "；删 settle → " + o.revNoSettle.c1.length + " 条明细（效应合计 "
+      + o.revNoSettle.eff.toFixed(3) + "）；还原 → C1 " + o.back.c1.length + "/C3 " + o.back.c3.length
+      + "｜`__WRITE_MISS` " + o.miss.length + " 条";
+  } catch (e) { n383 = String(e.message); }
+  add("C383", "settle主动结算+applyEffects返回值通路", c383, n383);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

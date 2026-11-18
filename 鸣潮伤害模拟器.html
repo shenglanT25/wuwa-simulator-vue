@@ -3448,6 +3448,7 @@
             //   其余（`dur` / `start` / `until` / `peak` / `opens` / `vars` / `skill` / `chr`）与场地状态同源。
             //   在别的档（`DATA_STATES` 的普通规则）里读 `field.<id>.*` 也是同一份数据 —— 场地是队伍共享量。
             + "stage=env.stage||0,stageBefore=env.stageBefore||0,dur=env.dur||0,field=env.field,"
+            + "settle=env.settle||null,gained=env.gained||{},cleared=env.cleared||0,"
             + "start=env.start,until=env.until,peak=env.peak||0,opens=env.opens||0,vars=env.vars||0,"
             + "skill=env.skill||'',chr=env.chr||'';"
             + "return (" + expr + ");");
@@ -3531,6 +3532,51 @@
       //     其它档（pre/post/afterEffects/manual）读到的恒为 0 —— schema-check S5 把「panel.* 写在别的档」当硬错误。
       let _PANEL_CTX = null;
       const _ZERO_PANEL = { life: 0, lifeBase: 0, atk: 0, def: 0, crit: 0, cdm: 0, er: 0 };
+      // ★ v418 迁移批 4-4（26 号 §4.28 D100）：**效应结算返回值视图**（表达式变量 `settle.*`）——
+      //   以前 `TL.applyEffects` 的返回值只在引擎里被直接读（`_ap.burst`），声明侧一个字都看不到，
+      //   于是「读本次结算了什么 / 结算了几层 / 有没有触发」这类机制只能写成引擎内联。
+      //   现在把它做成只读视图挂进表达式环境（**只有 `phase:"afterEffects"` 有真值**，别处全 0）：
+      //     settle.dmg          本次效应结算的总伤害（= 明细 dmg 之和，与 `effTotal` 的增量逐位一致）
+      //     settle.n            本次结算的明细条数
+      //     settle.names        ['电磁效应', '电磁爆发', …]（本次明细里出现过的名字）
+      //     settle.gain(名)     该名字本次「二级状态溢出」的层数合计（明细里 `burstGain` 的和）
+      //     settle.ticks(名)    该名字本次结算了几跳（明细条数）
+      //     settle.stacks(名)   该名字本次结算到的最大层数
+      //     settle.hit(名)      本次是否结算过该名字
+      //   名字不存在一律返回 0 / false（不抛错，写法与 `target.<状态名>` 同一口径）。
+      const _ZERO_SETTLE = {
+        dmg: 0, n: 0, names: [],
+        gain: function () { return 0; }, ticks: function () { return 0; },
+        stacks: function () { return 0; }, hit: function () { return false; },
+      };
+      function _mkSettleView(details, dmgSum) {
+        const ds = details || [];
+        const names = [];
+        for (const d of ds) if (d && d.name && names.indexOf(String(d.name)) < 0) names.push(String(d.name));
+        const pick = function (nm, fn) {
+          let v = null;
+          for (const d of ds) { if (d && String(d.name) === String(nm)) { const x = fn(d); if (x != null) v = (v == null) ? x : Math.max(v, x); } }
+          return v;
+        };
+        return {
+          dmg: Number(dmgSum) || 0, n: ds.length, names: names,
+          gain: function (nm) {
+            let s = 0;
+            for (const d of ds) if (d && String(d.name) === String(nm)) s += (Number(d.burstGain) || 0);
+            return s;
+          },
+          ticks: function (nm) {
+            let s = 0;
+            for (const d of ds) if (d && String(d.name) === String(nm)) s += (Number(d.ticks) || 0) || 1;
+            return s;
+          },
+          stacks: function (nm) { return pick(nm, function (d) { return Number(d.stacks) || 0; }) || 0; },
+          hit: function (nm) {
+            for (const d of ds) if (d && String(d.name) === String(nm)) return true;
+            return false;
+          },
+        };
+      }
       // 面板快照的入口（`Engine.Damage.hit` 在模块外，碰不到这里的闭包变量 → 走这个 setter）
       function setPanel(p) { _PANEL_CTX = p || null; }
       // ★ v414 迁移批 3f（26 号 §4.24 D88）：**【最近 N 次事件】的有序窗口**（表达式变量 `seq.*`）—— 通用、不认角色名。
@@ -3606,7 +3652,13 @@
           // ★ v415 迁移批 4-1：`field` = **声明式场地的只读视图**（`field.<场地id>.stage / start / until / open / …`）。
           //   场地是「队伍共享量」：归属角色开它、任何队员的事件推进它、所有规则都能读它。
           //   第一个用户 = 守岸人【星域】（本批）；规则侧写错场地 id 读到的是零值场地（schema-check S5 拦）。
-          field: _fieldMap() };
+          field: _fieldMap(),
+          // ★ v418 迁移批 4-4（26 号 §4.28 D100~D102）：三件与「效应结算」有关的通用量
+          //   settle  = `TL.applyEffects` 返回值的只读视图（只有 phase:"afterEffects" 有真值，别处全 0）
+          //   gained  = 本次规则里 `gain` 实际写进去多少（按资源名；被上限夹掉的部分不算 —— 写日志要用）
+          //   cleared = 本次规则里 `write.targetClear` 清掉了几层（跨系统写：消耗目标的状态层数）
+          settle: _ZERO_SETTLE, gained: {}, cleared: 0,
+        };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
       }
@@ -4110,7 +4162,14 @@
           }
           env.removed = removed;
         }
-        if (rule.gain) for (const rid in rule.gain) _set(st, rid, (Number(st.res[rid]) || 0) + (Number(_num(rule.gain[rid], env)) || 0), env);
+        // ★ v418 迁移批 4-4：`gain` 要留下「**实际**写进去多少」（按上限夹掉的部分不算）——
+        //   声明侧的日志字段（`logEff.fields`）用 `gained.<资源名>` 读它。
+        //   为什么不能事后用「当前值 − 声明值」反推：上限夹取会静默吃掉溢出部分（霆心域 100 层）。
+        if (rule.gain) for (const rid in rule.gain) {
+          const _gb = Number(st.res[rid]) || 0;
+          _set(st, rid, _gb + (Number(_num(rule.gain[rid], env)) || 0), env);
+          if (env.gained) env.gained[rid] = (Number(st.res[rid]) || 0) - _gb;
+        }
         if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env), env);
         if (Array.isArray(rule.clear)) for (const rid of rule.clear) {
           const r = (st.def.res || {})[rid];
@@ -4267,9 +4326,135 @@
           }
         }
       }
+      // ============================================================
+      //  ★ v418 迁移批 4-4（26 号 §4.28 D100~D102）：**声明式效应结算**（两件，都不认角色名）
+      // ------------------------------------------------------------
+      //  ① `settleMod`（结算修饰）—— 「这一次事件里，某效应的结算规则怎么改」
+      //       写法：`{ on:"hit", phase:"pre", settleMod:{ effect:"电磁效应", noDecay:true, crit:{rate,dmg} } }`
+      //       · `noDecay:true`    = 本次结算**不扣层**（旧实现只有一个写死的 `opts.noDecay`，而且是全局的）
+      //       · `crit:{rate,dmg}` = 该效应伤害**可暴击** → 期望倍率 = 1 + rate × (dmg − 1)
+      //         （与全局 `CRIT_MODE=expect` 同一口径；原文「暴击固定 80%／暴击伤害固定 230%」→ 1+0.8×1.3 = 2.04）
+      //       由 `settleMods()` 在**本事件的效应结算之前**收集成 `{ <效应名>: {noDecay, crit} }`，
+      //       一份交给 `TL.dotStep`（周期 DOT 的每一跳），一份交给本档的 `settle`（主动结算）—— 同源，
+      //       不会出现「DOT 能暴击、主动结算不能」这种两把尺子。
+      //  ② `settle`（主动结算一次）—— 「现在就把某个效应按某个倍率结算一次」
+      //       写法（`phase:"settle"`：位置在 DOT 之后、`TL.applyEffects` 之前 —— 与旧内联**逐字同位**）：
+      //       `{ settle:{ effect:"电磁效应", layers:"cur"|"cap"|表达式, mult:表达式, crit:true,
+      //                   log:{ tag:"xinC1", fields:{ txy:"res.txy" } } } }`
+      //       · 伤害 = `effectHitDamage(effect, layers, …)` × `mult`（`mult` 就是旧内联
+      //         `0.42 × 霆心域层数` / `1500%` 占的那个参数位 = 「效应伤害倍率 × 层数」）
+      //       · `crit:true`（缺省）= 吃 ① 的暴击修饰；`crit:false` = 这一段不吃
+      //       · `log` = 往 `effDetail` 那条明细上加标记/字段（旧内联的 `xinC1` / `xinC3` / `txy`）
+      //       · `clear` / `gain` / `set` / `target` … 在**结算之后**执行（`_steps` 同一套原语、顺序固定）
+      // ============================================================
+      function settleMods(map, ev2, sd, t, targetState, hooks) {
+        const out = {};
+        const cnEv = chrCN(ev2 && ev2.chr);
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (!rule.settleMod) continue;
+            if (!rule.anyChr && st.cn !== cnEv) continue;      // 缺省 = 只跑声明者自己的事件
+            if (!_match(rule, st, sd, ev2)) continue;
+            const env = _env(st.res, targetState, t, Object.assign({
+              chain: st.chain, duet: (hooks && hooks.duet) || null,
+              segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+            }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            const spec = rule.settleMod;
+            const eff = String(_tpl(spec.effect == null ? "" : spec.effect, env));
+            if (!eff) continue;
+            const cur = out[eff] || (out[eff] = { noDecay: false, crit: 1, by: st.cn });
+            if (spec.noDecay) cur.noDecay = true;
+            if (spec.crit) {
+              const rate = Number(_num(spec.crit.rate == null ? 0 : spec.crit.rate, env)) || 0;
+              const dm = Number(_num(spec.crit.dmg == null ? 1 : spec.crit.dmg, env)) || 1;
+              if (rate > 0 && dm > 1) cur.crit = Math.max(cur.crit, 1 + rate * (dm - 1));
+            }
+            cur.by = st.cn;
+          }
+        }
+        return out;
+      }
+      // 主动结算一次：返回 { dmg, detail } 或 null（目标身上没有这个效应 = 什么都不做，连旗标都不置）
+      function _doSettle(rule, env, t, targetState, nowActive, st, ev2, hooks) {
+        const spec = rule.settle || {};
+        const eff = String(_tpl(spec.effect == null ? "" : spec.effect, env));
+        if (!eff || !targetState) return null;
+        const cur = Number((targetState[eff] && targetState[eff].stacks) || 0);
+        if (!(cur > 0)) return null;
+        let layers = cur;
+        if (spec.layers === "cap") {
+          const teff = (hooks && hooks.teff) || null;
+          layers = (typeof effectMaxStacks === "function")
+            ? Number(effectMaxStacks(eff, teff ? !!teff.hasQX : false, teff ? teff.cap : null)) : cur;
+        } else if (spec.layers != null && spec.layers !== "cur") {
+          layers = Number(_num(spec.layers, env)) || 0;
+        }
+        if (!(layers > 0)) return null;
+        const lv = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].lv) || 90;
+        const boost = (typeof effBoostOf === "function") ? effBoostOf(nowActive, eff) : 0;
+        const mult = (spec.mult == null) ? 1 : (Number(_num(spec.mult, env)) || 0);
+        if (!(mult > 0)) return null;
+        let dmg = (typeof effectHitDamage === "function")
+          ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0, mult)) : 0;
+        const mod = (hooks && hooks.mods && hooks.mods[eff]) || null;
+        const critMult = (spec.crit !== false && mod && mod.crit > 1) ? mod.crit : 1;
+        dmg *= critMult;
+        if (!(dmg > 0)) return null;
+        const detail = { t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: dmg, boost: boost };
+        if (critMult > 1) detail.critMult = critMult;
+        if (spec.log) {
+          if (spec.log.tag) detail[String(spec.log.tag)] = true;
+          for (const fk in (spec.log.fields || {})) detail[fk] = _num(spec.log.fields[fk], env);
+        }
+        return { dmg: dmg, detail: detail };
+      }
+      function settle(map, ev2, sd, t, targetState, nowActive, hooks) {
+        let dmgSum = 0;
+        const details = [];
+        const st = map.get(chrCN(ev2 && ev2.chr));
+        if (!st) return { dmg: 0, details: [] };
+        const rules = st.def.rules || [];
+        for (let i = 0; i < rules.length; i++) {
+          const rule = rules[i];
+          if (rule.on !== "hit" || rule.phase !== "settle") continue;
+          if (!_match(rule, st, sd, ev2)) continue;
+          const env = _env(st.res, targetState, t, Object.assign({
+            chain: st.chain, duet: (hooks && hooks.duet) || null,
+            segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+          }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
+          if (rule.if && !_num(rule.if, env)) continue;
+          if (rule.gate) {
+            const g = rule.gate, v = Number(st.res[g.res]) || 0;
+            if (g.min != null && !(v >= g.min)) continue;
+            if (g.max != null && !(v <= g.max)) continue;
+            if (g.eq != null && v !== g.eq) continue;
+          }
+          if (rule.icd) {
+            const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+            const last = (st.last["st" + i] == null) ? -1e9 : st.last["st" + i];
+            if ((t - last) < _icd) continue;
+            st.last["st" + i] = t;
+          }
+          if (rule.settle) {
+            const r = _doSettle(rule, env, t, targetState, nowActive, st, ev2, hooks);
+            if (r) { dmgSum += r.dmg; details.push(r.detail); }
+          }
+          _writeBuffs(rule, env, hooks, t, st);
+          _steps(st, rule, env, t, targetState, hooks);
+        }
+        return { dmg: dmgSum, details: details };
+      }
       // 轴行「前置/满足」
-      function manual(map, ev2, t, preVal, flag) {
-        const st = map.get(chrCN(ev2.chr));
+      function manual(map, ev2, t, preVal, flag) {        const st = map.get(chrCN(ev2.chr));
         if (!st) return;
         const rules = st.def.rules || [];
         const env = _env(st.res, null, t, { chain: st.chain, pre: preVal, flag: !!flag }, st);
@@ -4641,6 +4826,24 @@
             const ec = (hooks && hooks.evChr) || null;
             if (ec && typeof hooks.addEnergy === "function") hooks.addEnergy(ec, v);
             else _miss("write:concerto（本档没拿到 energyState 通路：引擎要把 addEnergy + evChr 传进 hooks）");
+          } else if (wk === "targetClear") {
+            // ★ v418 迁移批 4-4（26 号 §4.28 D102）：跨系统写的第三个目标 —— **清空目标身上的某个状态层数**。
+            //   来历：心 共鸣回路「队伍中的角色为目标添加【电磁爆发】后，每添加 1 层使心获得 1 层霆心域，
+            //   **并消耗目标全部的【电磁爆发】层数**」—— 前半条是读结算返回值（`settle.*`），
+            //   后半条就是「把目标的某个状态写回 0」，此前只能在引擎里直接调 `burstConsume()`。
+            //   写法：`write:{ targetClear:"电磁爆发" }`（值是**目标状态名**，不是父效应名）。
+            //   清掉的层数回流到表达式变量 `cleared`（日志字段要用）；只允许写在 afterEffects 档。
+            const nm = String(_tpl(rule.write[wk], env) || "");
+            const ts = (sink && sink.targetState) || null;
+            if (!ts || !nm) {
+              _miss("write:targetClear（本档没拿到目标状态通路，只能写在 phase:\"afterEffects\"）");
+              continue;
+            }
+            const had = Number((ts[nm] && ts[nm].stacks) || 0);
+            if (had > 0) {
+              ts[nm] = { stacks: 0, until: (env && env.t) || 0 };
+              env.cleared = had;
+            }
           } else {
             _miss("write:" + wk);
           }
@@ -4658,6 +4861,12 @@
         const hits = [];
         // 本档的账本明细就是 `details`：`target.log` / `tick.effect.log` 往里推（= 旧内联的 effDetail.push）
         const hk = Object.assign({}, hooks || {}, { effLog: details });
+        // ★ v418 迁移批 4-4（26 号 §4.28 D100）：**`TL.applyEffects` 返回值的只读视图** —— 只有本档有真值。
+        //   以前声明侧只能通过 `when.burst`（有没有引爆）间接看一眼；现在「结算了几层 / 溢出多少 /
+        //   结算总伤害多少」都能直接读，于是「读本次结算 → 写别的系统」这类机制可以完全搬到声明侧。
+        const settleView = _mkSettleView(effDetails, (effDetails || []).reduce(function (s, d) {
+          return s + (Number(d && d.dmg) || 0);
+        }, 0));
         const bursts = (effDetails || []).filter(function (d) { return d && d.burst && d.name; })
           .map(function (d) { return String(d.name); });
         const cnEv = chrCN(ev2 && ev2.chr);
@@ -4677,7 +4886,7 @@
             const env = _env(st.res, targetState, t, Object.assign({
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
-            }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
+            }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks), settle: settleView }), st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
               const g = rule.gate, v = Number(st.res[g.res]) || 0;
@@ -4695,10 +4904,27 @@
               //   旧内联的 C6 引爆**不**喂 C2 的简并虚质，等价迁移按旧口径，原文口径登记为待拍板 Q1）
               if (rule.burst.notify) bursts.push(String(b.detail.name));
             }
-            // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写
+            // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写 → ⑤ 账本明细
             _steps(st, rule, env, t, targetState, hk);
             _writeBuffs(rule, env, hk, t, st);
-            _writeDo(rule, env, hk, { harm: harm });
+            _writeDo(rule, env, hk, { harm: harm, targetState: targetState });
+            // ★ v418 迁移批 4-4（26 号 §4.28 D103）：`logEff` —— 往 `effDetail` 写一条**效应侧的账本明细**。
+            //   来历：心的「电磁爆发 → 霆心域」旧内联直接 `effDetail.push({name:"电磁爆发→霆心域",
+            //   txyGain, txy, eaten, …})`；这类「不是伤害、只是资源进出的留痕」此前声明侧写不出来。
+            //   写法：`logEff:{ name:"电磁爆发→霆心域", fields:{ txyGain:"gained.txy", txy:"res.txy", eaten:"cleared" }, ticks:0 }`
+            //   位置固定在 `_steps` / `_writeDo` 之后（所以能读到 `gained.*` 与 `cleared`）。
+            if (rule.logEff) {
+              const lg = rule.logEff;
+              const _nm = String(_tpl(lg.name == null ? "" : lg.name, env));
+              const _f = {};
+              for (const fk in (lg.fields || {})) _f[fk] = _num(lg.fields[fk], env);
+              const _d = Object.assign({
+                t: t || 0, name: _nm, stacks: Number(_num(lg.stacks == null ? 0 : lg.stacks, env)) || 0,
+                ticks: Number(_num(lg.ticks == null ? 0 : lg.ticks, env)) || 0, dmg: 0,
+              }, _f, { effLogBy: st.cn });
+              if (lg.tag) _d[String(lg.tag)] = true;
+              details.push(_d);
+            }
             // ⑤ ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` —— 窗口内「每 N 秒触发一次」的时间驱动规则
             //    与 `repeat` 的分界（**报告里必须写清，别再混用**）：
             //      · `repeat`（技能级字段）= 按**施放时刻**固定排程（第 k 跳 = t + start + interval×k），
@@ -4944,6 +5170,10 @@
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
         //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
         afterEffects: afterEffects,
+        // ★ v418 迁移批 4-4（26 号 §4.28 D100/D101）：声明式效应结算的两件 ——
+        //   settleMods = 本事件的「效应结算修饰」（noDecay / 可暴击），交给 TL.dotStep 与本档 settle 共用；
+        //   settle     = 主动结算一次（位置与旧内联同：DOT 之后、TL.applyEffects 之前）。
+        settleMods: settleMods, settle: settle,
         hitAdds: hitAdds, modSets: modSets, audit: audit, setPanel: setPanel,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
@@ -5710,8 +5940,13 @@
     // 效应 DOT 结算：返回本步结算的伤害与明细（层数变化由 dotTicks 内部处理）
     TL.dotStep = function (ev, targetState, nowActive, opts) {
       var dmgSum = 0, details = [];
+      // ★ v418 迁移批 4-4（26 号 §4.28 D101）：`opts.mods` = 声明式**效应结算修饰**（`Mech.settleMods`）
+      //   `{ <效应名>: { noDecay, crit } }` —— 每个效应各用自己那一份（旧的 `opts.noDecay` 是全局开关，
+      //   会把「不扣层」误给到别的效应上；`opts.noDecay` 仍保留以兼容旧调用）。
+      var _mods = (opts && opts.mods) || null;
       for (var n in targetState) {
-        var ticks = dotTicks(targetState, n, ev.t || 0, opts);
+        var _mod = _mods ? (_mods[n] || null) : null;
+        var ticks = dotTicks(targetState, n, ev.t || 0, _mods ? { noDecay: !!(_mod && _mod.noDecay) } : opts);
         if (!ticks.length) continue;
         var lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
         var boost = effBoostOf(nowActive, n);
@@ -5721,11 +5956,14 @@
         //   不再走 multScale 的整体乘算 —— 后者是 v371 的占位写法。
         var _bN = burstStacks(targetState, n);
         var _bMult = _bN > 0 ? (1 + ELEC_BURST_GAIN_PER_STACK * _bN) : 1;
+        var _crit = (_mod && _mod.crit > 1) ? _mod.crit : 1;      // v418：可暴击 → 期望倍率（1 + 暴率 × (暴伤−1)）
         for (var i = 0; i < ticks.length; i++) {
           var _bForTick = (i === 0 && _bN > 0) ? _bN : 0;   // 第 9 参：本跳携带的【电磁爆发】层数
           var d = effectHitDamage(n, ticks[i], lv, null, null, boost, 0, 1, _bForTick);
+          if (_crit > 1) d *= _crit;
           dmgSum += d;
           var _dt = { t: ev.t || 0, name: n, stacks: ticks[i], ticks: 1, dmg: d, boost: boost };
+          if (_crit > 1) _dt.critMult = _crit;
           if (i === 0 && _bN > 0) { _dt.burstStacks = _bN; _dt.burstMult = _bMult; }
           details.push(_dt);
         }
@@ -6449,7 +6687,9 @@
       // ★ v408 迁移批 2b-2：心的只读访问器（声明态真身在 `_mech` 里，键 = 中文名「心」）
       //   · `_xinView()`  → 输出视图（旧字段名 `res.xin` 的 {ying,zhao,tongyu}）
       //   · `_xinTxyV()`  → 霆心域层数（留引擎的三段效应侧机制要读它；写回走 `_xinMech()` 的 res.txy）
-      const _xinMech = function () { const _s = _mech.get("心"); return _s ? _s.res : null; };
+      //   ★ v418 迁移批 4-4：这里原来写的是 `_mech.get("心")` —— **数据键的字面量**（不是分支，但没必要留）。
+      //     改成从跨系统桥槽位取（`DATA_BRIDGES.slots.xinElec.owner`），换角色只改数据。
+      const _xinMech = function () { const _s = _xinSlot ? _mech.get(_xinSlot.cn) : null; return _s ? _s.res : null; };
       const _xinView = function () {
         const r = _xinMech();
         return r ? { ying: Number(r.ying) || 0, zhao: Number(r.zhao) || 0, tongyu: !!r.tongyu } : null;
@@ -6830,27 +7070,22 @@
         //   ★ v401 迁移批 2-4：整段内联已删除 —— 两条改由静态条目 mo_crit_proto / mo_cdm_proto 承担
         //   （`skill:"r11"` + `erConv:{base:100, per:1, gain:0.5/1, cap:0.8/1.6}` + `dur:0` = 只作用于本击），
         //   经 TL.triggerBuffs 的 erConv 第二遍换算，口径仍是 panelEROf()。逐位等价见 72 号 §3。
-        // 心【霆心域】·电磁模态：目标【电磁效应】每次触发时不再减少层数（1311.json 共鸣回路）
-        //   → dotStep 传 noDecay（只对电磁模态生效，别的效应照旧扣层）
-        //   ★ v408 迁移批 2b-2：留在引擎（`TL.dotStep` 的结算修饰，声明侧没有「效应结算修饰」通路，见 79 号 §6）；
-        //     门槛从旧状态对象改成「心在队 + 电磁模态」，与原来 `xinTxy && xinMode === "电磁"` 逐字等价。
-        const _dot = TL.dotStep(ev, targetState, nowActive, (xinKey && xinMode === "电磁") ? { noDecay: true } : null);   // P3c
-        if (_dot.dmg) {
-          // 心 6 链·电磁模态：「处于战斗状态时，心附近一定范围内的目标受到【电磁效应】的伤害可暴击，
-          //   暴击固定为 80%，暴击伤害固定为 230%」（1311.json mingzuo[5]）
-          //   → 期望倍率 = 1 + 0.80×(2.30−1) = 2.04（与全局双爆口径 CRIT_MODE=expect 一致）
-          const _xinC6Elec = !!(xinKey && xinMode === "电磁" && ((((ECHO_CONFIG[xinKey] || {}).chain) || 0) >= 6));
-          if (_xinC6Elec) {
-            let _s6 = 0;
-            for (const _dd of _dot.details) {
-              if (_dd.name === "电磁效应") _dd.dmg = _dd.dmg * (1 + 0.80 * 1.30);
-              _s6 += _dd.dmg;
-            }
-            _dot.dmg = _s6;
-          }
-          effTotal += _dot.dmg; for (const _dd of _dot.details) effDetail.push(_dd);
-        }
+        // ★ v418 迁移批 4-4（26 号 §4.28 D101）：**声明式效应结算修饰** —— `Mech.settleMods` 在效应结算
+        //   **之前**收集「本次事件里某效应的结算规则怎么改」（`noDecay` 不扣层 / `crit` 可暴击），
+        //   一份给 `TL.dotStep`（周期 DOT 每跳）、一份给下面的 `Mech.settle`（主动结算）—— 同源，两把尺子归一。
+        //   原文依据（1311.json 共鸣回路·电磁 + mingzuo C6·电磁）：
+        //     ①「心进入战斗状态时，一定范围内的目标【电磁效应】每次触发时不再减少层数」
+        //     ②「处于战斗状态时，心附近一定范围内的目标受到【电磁效应】的伤害可暴击，暴击固定为 80%，
+        //        暴击伤害固定为 230%」→ 期望倍率 1 + 0.80×(2.30−1) = 2.04（与全局 CRIT_MODE=expect 同口径）
+        //   ★ 与旧内联的两处差异（都已量化，见 90 号 §4）：
+        //     · 旧 `opts.noDecay` 是**全局**开关（连光噪/风蚀一起不扣层）→ 现在按效应各管各的；
+        //     · 旧的 C6 暴击是「dotStep 之后逐个明细再乘一遍」→ 现在是 dotStep 内按效应乘（同一乘数、同一顺序）。
         const sd = skillDef(ev.chr, ev.skill);
+        const _effMods = (window.Mech && _mech.size && Mech.settleMods)
+          ? Mech.settleMods(_mech, ev, sd, (ev.t || 0), targetState, { buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0 })
+          : null;
+        const _dot = TL.dotStep(ev, targetState, nowActive, _effMods ? { mods: _effMods } : null);   // P3c
+        if (_dot.dmg) { effTotal += _dot.dmg; for (const _dd of _dot.details) effDetail.push(_dd); }
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
         // 爱弥斯【同步率】/【共鸣率】推进（二段蓄力 +100 / 光翼共奏与终结消耗 / r31 清零）
         //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
@@ -6961,40 +7196,24 @@
         //   （同奏模态那半条「灯同辉角色全伤害加深20%」需要记录谁拿到过灯同辉 → 未建模，见 23 号文档）
         //   ★ v416 迁移批 4-2（D4 去名）：这段的 gate 改成「施放者 = 电磁侧槽位的 owner」（来自
         //   `DATA_BRIDGES.slots.xinElec`），引擎里不再有「施放者是不是心」这种角色名比较（改比槽位中文名）。
-        if (_xinSlot && chrCN(ev.chr) === _xinSlot.cn) {
-          const _skX3 = String(ev.skill), _tX3 = ev.t || 0;
-          // ---- v366【霆心域】：轴行「资源」列 = 手动入口（用户强调的轴编辑自由度，与自动口径并存）----
-          //   ★ v408：已搬进 `DATA_STATES.心`（pre 规则 `if: resCol > 0` → `set: txy`），引擎不再写这一行。
-          // C1【授以舟楫渡潮生】·电磁模态：踏月归心（e01）最后一段主动触发一次【电磁效应】伤害
-          //   倍率 = 42% × 自身霆心域层数 × 目标当前电磁效应层数对应的电磁效应伤害倍率
-          // C3（溪山深处留归梦）·电磁模态：万阙垂天（r01）最后一段命中带电磁效应的目标 → 1500% × 同一倍率
-          //   ★ v408：这一段**留在引擎**（效应伤害结算 + 自定义倍率 + 清空霆心域，声明侧没有「声明式效应伤害」通路，
-          //   见 79 号 §6）；霆心域层数改读声明态（`_xinTxyV()`），清空写回声明态（`res.txy = 0`）。
-          if (xinKey && xinMode === "电磁") {
-            const _xCh = ((ECHO_CONFIG[xinKey] || {}).chain) || 0;
-            const _xTxy = _xinTxyV();
-            const _elecSt = (targetState["电磁效应"] && targetState["电磁效应"].stacks) || 0;
-            const _lvX = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
-            const _boostX = effBoostOf(nowActive, "电磁效应");
-            const _elecCrit = _xCh >= 6 ? (1 + 0.80 * 1.30) : 1;   // C6：电磁伤害可暴击（固定 80%/230%）
-            if (_xCh >= 1 && _skX3 === "e01" && _elecSt > 0 && _xTxy > 0) {
-              const _dX = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 0.42 * _xTxy) * _elecCrit;
-              effTotal += _dX;
-              effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX, boost: _boostX, xinC1: true, txy: _xTxy });
-            }
-            if (_xCh >= 3 && _skX3 === "r01" && _elecSt > 0) {
-              const _dX3 = effectHitDamage("电磁效应", _elecSt, _lvX, null, null, _boostX, 0, 15.0) * _elecCrit;
-              effTotal += _dX3;
-              effDetail.push({ t: _tX3, name: "电磁效应", stacks: _elecSt, ticks: 1, dmg: _dX3, boost: _boostX, xinC3: true });
-            }
-            // 消耗：踏月归心打完清空霆心域（原文「施放共鸣技能·踏月归心一定时间后，消耗全部霆心域」）
-            if (_skX3 === "e01") { const _rX = _xinMech(); if (_rX) _rX.txy = 0; }
-          }
-          // 延奏【身作千灯】·电磁模态「队伍中除心以外的角色导电伤害加深20%/20s」
-          //   ★ v409 迁移批 3a：整段已搬进 `DATA_STATES.心` 第 ⑫ 条规则 ——
-          //   `forChr:["{team.except(self)}"]`（通用原语 `team.except`，26 号 §4.19 D64）替掉了
-          //   这里的「队伍成员列表减去心」硬编码。引擎不再持有这条 buff。
-          //   逐位等价：指纹 8 趟 136 行 0 差异（删内联前/后同一轴逐字节相同，见 81 号 §3）。
+        //   ★ v418 迁移批 4-4（26 号 §4.28 D101）：**整块已搬净** —— C1「踏月归心最后一段主动触发一次
+        //   【电磁效应】伤害（42% × 霆心域层数 × 层数倍率）」、C3「万阙垂天 1500% × 层数倍率」、
+        //   C6「电磁伤害可暴击（80%/230%）」、以及「踏月归心后消耗全部霆心域」，现在都是
+        //   `DATA_STATES.心` 里的声明（`settleMod` / `settle` 两个通用原语）：
+        //     · `phase:"settle"` = 本档位置（DOT 之后、`TL.applyEffects` 之前）—— 与旧内联**逐字同位**，
+        //       所以 `effDetail` 的条目顺序一位不变；
+        //     · 自定义倍率走 `settle.mult`（0.42 × res.txy / 15），结算口径仍是 `effectHitDamage`；
+        //     · 暴击不再在本块里乘 —— 与 DOT 共用 `Mech.settleMods` 收集出来的同一份修饰。
+        //   等价证据：`--legacy off --rows` 迁前存档 vs 迁后同轴 176 行 0 差异（90 号 §3）。
+        const _stl = (window.Mech && _mech.size && Mech.settle)
+          ? Mech.settle(_mech, ev, sd, (ev.t || 0), targetState, nowActive, {
+            buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, mods: _effMods,
+            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+          })
+          : null;
+        if (_stl && _stl.dmg) {
+          effTotal += _stl.dmg;
+          for (const _sdd of _stl.details) effDetail.push(_sdd);
         }
         // 莫宁：静质量能 / 相对动能 / 广域观测（官方原文见 MONING 注释）
         //   ★ v397 迁移批 1：mo 旧状态对象与整段旧内联已物理删除 ——
@@ -7097,20 +7316,14 @@
         //     可叠加 100 层，并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
         //   爆发层数只由「电磁效应满层溢出」产生（stackAdd）；心不在队/非电磁模态时保留爆发，
         //   由下一次【电磁效应】触发吃掉（dotStep）。
-        //   ★ v408 迁移批 2b-2：**留在引擎**（跨系统：要读 `_ap.burst` 并调 `burstConsume` 清目标爆发，
-        //   声明侧的原语读不到 `TL.applyEffects` 的返回值；层数写回声明态 `res.txy`）。
-        if (xinKey && xinMode === "电磁" && _ap && _ap.burst > 0) {
-          const _rTx = _xinMech();
-          const _txyMax = 100;
-          const _curTx = _xinTxyV();
-          const _txyAdd = Math.max(0, Math.min(_txyMax - _curTx, _ap.burst));
-          if (_rTx) _rTx.txy = _curTx + _txyAdd;
-          const _eaten = burstConsume(targetState, "电磁效应", ev.t || 0);
-          effDetail.push({
-            t: ev.t || 0, name: "电磁爆发→霆心域", stacks: _ap.burst, ticks: 0, dmg: 0,
-            txyGain: _txyAdd, txy: _curTx + _txyAdd, eaten: _eaten, xinRes: true
-          });
-        }
+        //   ★ v408 迁移批 2b-2：留在引擎（跨系统：要读 `_ap.burst` 并清目标爆发，声明侧读不到返回值）。
+        //   ★ v418 迁移批 4-4（26 号 §4.28 D100/D102）：**这段已搬净** —— 现在是
+        //   `DATA_STATES.心` 的一条 `phase:"afterEffects"` + `anyChr:true` 规则（原文「队伍中的角色」）：
+        //     · 读返回值：`settle.gain('电磁爆发')`（本次结算溢出/新增的爆发层数）
+        //     · 写资源：  `gain:{ txy: … }`（按 `res.txy.max = 100` 夹）
+        //     · 跨系统写：`write:{ targetClear:"电磁爆发" }`（清空目标该状态，清掉的层数回流到 `cleared`）
+        //     · 留痕：    `logEff:{ name:"电磁爆发→霆心域", fields:{ txyGain:"gained.txy", txy:"res.txy", eaten:"cleared" } }`
+        //   （旧内联是「`_ap.burst` → 加 txy → `burstConsume()` → push effDetail」，四步与上面四条一一对应。）
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：「效应结算之后、命中计算之前」的声明式规则档 ——
         //   达妮娅 C2（聚爆后热熔+50% / **引爆** → 简并虚质 / 集谐偏移 → 谐度+20 + **偏谐值写满**）
         //   与 C6（**按层数上限主动引爆** 聚爆效应、+200%、不移除层数、r31 重置次数）两段旧内联

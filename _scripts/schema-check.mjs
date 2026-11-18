@@ -27,7 +27,7 @@ const AS_MD = process.argv.includes("--md");
 const TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "声骸技能", "谐度破坏", "协奏", "任意",
   "治疗", "效应", "光噪效应", "风蚀效应", "聚爆效应", "虚湮效应", "霜渐效应", "电磁效应", "震谐·偏移", "集谐·偏移", "骇破·偏移"];
 const PHASES = ["pre", "max", "switch", "trigger", "effects", "dot", "harm", "before", "beforeHit", "after", "post",
-  "afterEffects"];
+  "afterEffects", "settle"];
 const SENT_SKILL = new Set(["任意", "", "*", "q"]);
 // 属性枚举（elemType 的合法值；"ALL"/"全属性" = 不分属性，引擎按「不过滤」处理）
 const ELEM_VALUES = ["热熔", "气动", "导电", "冷凝", "衍射", "湮灭", "物理", "ALL", "全属性"];
@@ -60,6 +60,22 @@ function _buffStrs(rule) {
     if (rule.burst && rule.burst[k] != null) out.push(rule.burst[k]);
   }
   if (rule.write && rule.write.harmGauge != null) out.push(rule.write.harmGauge);
+  // ★ v418 迁移批 4-4（26 号 §4.28 D101~D103）：声明式效应结算的表达式字符串也过同一套
+  //   `res.*` / `team.*` / `settle.*` / `gained.*` 内容校验。
+  if (rule.settleMod) {
+    if (rule.settleMod.effect != null) out.push(rule.settleMod.effect);
+    if (rule.settleMod.crit) for (const k of ["rate", "dmg"]) if (rule.settleMod.crit[k] != null) out.push(rule.settleMod.crit[k]);
+  }
+  if (rule.settle) {
+    for (const k of ["effect", "layers", "mult"]) if (rule.settle[k] != null) out.push(rule.settle[k]);
+    for (const v of Object.values((rule.settle.log && rule.settle.log.fields) || {})) out.push(v);
+  }
+  if (rule.logEff) {
+    if (rule.logEff.name != null) out.push(rule.logEff.name);
+    for (const k of ["stacks", "ticks"]) if (rule.logEff[k] != null) out.push(rule.logEff[k]);
+    for (const v of Object.values(rule.logEff.fields || {})) out.push(v);
+  }
+  if (rule.write && rule.write.targetClear != null) out.push(rule.write.targetClear);
   return out;
 }
 // 已知例外（新增条目必须写明理由，否则算硬错误）
@@ -672,7 +688,7 @@ for (const chr of Object.keys(STATES)) {
     //        `harmGauge` 的值只能是 "max" 或数字表达式、且**只能写在 `phase:"afterEffects"`**
     //        （别的档没有偏谐值槽通路 → 运行时进 `__WRITE_MISS`）；`concerto` 只能是数字表达式，
     //        可写在 pre / preAny / afterEffects（v413 迁移批 3e：协奏能量是跨角色累计量、与命中结算无关）。
-    const WRITE_ALLOWED = { harmGauge: ["afterEffects"], concerto: ["pre", "preAny", "afterEffects"] };
+    const WRITE_ALLOWED = { harmGauge: ["afterEffects"], concerto: ["pre", "preAny", "afterEffects"], targetClear: ["afterEffects"] };
     if (rule.burst || rule.write) {
       const _isExprLike = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
       // `burst` 只在 afterEffects 有意义（引爆是效应结算的产物）；`write` 按目标分档（见上表）
@@ -725,6 +741,136 @@ for (const chr of Object.keys(STATES)) {
   for (const id of resIds) {
     if (flags.includes(id)) { if (!flagsUsed.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 是标志位但没有任何规则 set/clear 它`); continue; }
     if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
+  }
+}
+
+// ---------------------------------------------------------------- v418 迁移批 4-4：声明式效应结算契约
+//   ★ 为什么在契约层：这四个原语写错**都不报错、只是数字悄悄变** ——
+//     `settleMod.effect` 拼错 = 该效应从来不被修饰（dot 照旧扣层、主动结算不暴击）；
+//     `settle.mult` 写成 `0.42 × res.txy`（乘号/拼写） = 运行时表达式炸掉 → 整条模拟静默失效；
+//     `write.targetClear` 的名子拼错 = 目标状态永远清不掉（霆心域还能涨，但爆发层数一直留着）；
+//     `logEff.fields` 里的 `gained.txy` 写成 `gain.txy` = 账本那一列恒 0（测试与诊断都看不出来）。
+//   五条：① settleMod 形状 + 档位；② settle 形状 + 档位；③ logEff 形状 + 档位；
+//        ④ write.targetClear 必须是已登记的目标状态名；⑤ 表达式侧的 `settle.*` / `gained.*` 引用。
+const TARGET_STATES = EFFECTS.concat(["电磁爆发", "震谐·干涉", "集谐·干涉", "骇破·干涉", "干涉标记", "观测标记", "霜结"]);
+const SETTLE_API = ["dmg", "n", "names", "gain", "ticks", "stacks", "hit"];
+const _isExpr = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
+for (const chr in STATES) {
+  const def = STATES[chr];
+  if (!def || !Array.isArray(def.rules)) continue;
+  const resIds = Object.keys(def.res || {});
+  const numOrFlag = new Set(resIds);
+  for (let i = 0; i < def.rules.length; i++) {
+    const rule = def.rules[i];
+    if (!rule || typeof rule !== "object") continue;
+    const tag = `DATA_STATES.${chr}.rules[${i}]`;
+    const phase = rule.phase || ((rule.add || rule.use) ? "before" : "pre");
+    // ① settleMod（结算修饰）
+    if (rule.settleMod) {
+      const sm = rule.settleMod;
+      if (phase !== "pre") hard("S5", `${tag} settleMod 只能写在 phase:"pre"（引擎只在 pre 档收集修饰，别的档永不生效）`);
+      for (const k of Object.keys(sm)) {
+        if (!["effect", "noDecay", "crit", "note"].includes(k)) {
+          hard("S5", `${tag} settleMod 有未知参数 "${k}"（可用：effect / noDecay / crit / note）`);
+        }
+      }
+      const eff = sm.effect;
+      if (!eff) hard("S5", `${tag} settleMod 缺 effect（要修饰哪个效应）`);
+      else if (typeof eff === "string" && eff.indexOf("{") < 0 && !EFFECTS.includes(eff)) {
+        hard("S5", `${tag} settleMod.effect="${eff}" 不是枚举里的效应名（可用：${EFFECTS.join(" / ")}）`);
+      }
+      if (sm.noDecay != null && typeof sm.noDecay !== "boolean") hard("S5", `${tag} settleMod.noDecay 必须是布尔`);
+      if (sm.crit) {
+        if (typeof sm.crit !== "object" || Array.isArray(sm.crit)) {
+          hard("S5", `${tag} settleMod.crit 必须是 { rate, dmg }（暴击率 / 暴击伤害倍率）`);
+        } else {
+          for (const k of Object.keys(sm.crit)) {
+            if (!["rate", "dmg"].includes(k)) hard("S5", `${tag} settleMod.crit 有未知参数 "${k}"（可用：rate / dmg）`);
+          }
+          if (!_isExpr(sm.crit.rate)) hard("S5", `${tag} settleMod.crit 缺 rate（暴击率）`);
+          if (!_isExpr(sm.crit.dmg)) hard("S5", `${tag} settleMod.crit 缺 dmg（暴击伤害倍率，2.3 = 230%）`);
+        }
+      }
+      if (!sm.noDecay && !sm.crit) warn("S5", `${tag} settleMod 既没 noDecay 也没 crit（这条等于没写）`);
+    }
+    // ② settle（主动结算一次）
+    if (rule.settle) {
+      const stl = rule.settle;
+      if (rule.on !== "hit" || phase !== "settle") {
+        hard("S5", `${tag} settle 必须写成 on:"hit" + phase:"settle"（引擎只在这一档执行；别的档永不结算）`);
+      }
+      for (const k of Object.keys(stl)) {
+        if (!["effect", "layers", "mult", "crit", "log", "note"].includes(k)) {
+          hard("S5", `${tag} settle 有未知参数 "${k}"（可用：effect / layers / mult / crit / log / note）`);
+        }
+      }
+      const eff = stl.effect;
+      if (!eff) hard("S5", `${tag} settle 缺 effect（结算哪个效应）`);
+      else if (typeof eff === "string" && eff.indexOf("{") < 0 && !EFFECTS.includes(eff)) {
+        hard("S5", `${tag} settle.effect="${eff}" 不是枚举里的效应名（可用：${EFFECTS.join(" / ")}）`);
+      }
+      if (stl.layers != null && stl.layers !== "cur" && stl.layers !== "cap") {
+        // 只接受「数字」或「含运算符/成员访问的表达式」——光秃秃的标识符（`curl` / `cape`）一定是把
+        // "cur" / "cap" 拼错了：运行时 `Number(undefined)` = NaN → 整条结算静默返回 null。
+        const _ls = String(stl.layers);
+        const _looksExpr = isNum(Number(_ls)) || /[.+\-*/()\d]/.test(_ls);
+        if (typeof stl.layers !== "string" || !_looksExpr) {
+          hard("S5", `${tag} settle.layers="${_ls}" 只能写 "cur" / "cap" / 数字 / 含运算符的表达式（看起来是把 cur / cap 拼错了）`);
+        }
+      }
+      if (stl.mult != null && !_isExpr(stl.mult)) hard("S5", `${tag} settle.mult 必须是数字表达式（倍率整体缩放）`);
+      if (stl.crit != null && typeof stl.crit !== "boolean") hard("S5", `${tag} settle.crit 必须是布尔`);
+      if (stl.log) {
+        for (const k of Object.keys(stl.log)) {
+          if (!["tag", "fields"].includes(k)) hard("S5", `${tag} settle.log 有未知键 "${k}"（可用：tag / fields）`);
+        }
+        if (stl.log.tag != null && (typeof stl.log.tag !== "string" || !stl.log.tag.trim())) {
+          hard("S5", `${tag} settle.log.tag 必须是非空字符串（明细上的标记名）`);
+        }
+      }
+    }
+    // ③ logEff（效应侧的账本明细，不带伤害）
+    if (rule.logEff) {
+      const lg = rule.logEff;
+      if (rule.on !== "hit" || phase !== "afterEffects") {
+        hard("S5", `${tag} logEff 只能写在 on:"hit" + phase:"afterEffects"（要读 gained / cleared，别的档读不到）`);
+      }
+      for (const k of Object.keys(lg)) {
+        if (!["name", "tag", "stacks", "ticks", "fields", "note"].includes(k)) {
+          hard("S5", `${tag} logEff 有未知参数 "${k}"（可用：name / tag / stacks / ticks / fields / note）`);
+        }
+      }
+      if (!lg.name) hard("S5", `${tag} logEff 缺 name（明细里的名字）`);
+    }
+    // ④ write.targetClear
+    if (rule.write && rule.write.targetClear != null) {
+      if (phase !== "afterEffects") hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects"（别的档拿不到目标状态）`);
+      const nm = rule.write.targetClear;
+      if (typeof nm !== "string" || !nm.trim()) hard("S5", `${tag} write.targetClear 必须是非空的目标状态名`);
+      else if (nm.indexOf("{") < 0 && TARGET_STATES.indexOf(nm) < 0) {
+        hard("S5", `${tag} write.targetClear="${nm}" 不在已登记的目标状态名里（可用：${TARGET_STATES.join(" / ")}）`);
+      }
+    }
+    // ⑤ 表达式里 `settle.*` / `gained.*` 的引用
+    for (const s of [rule.if].concat(_buffStrs(rule))) {
+      if (typeof s !== "string") continue;
+      for (const m of s.matchAll(/\bsettle\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (SETTLE_API.indexOf(m[1]) < 0) {
+          hard("S5", `${tag} 用了不存在的结算返回值成员 settle.${m[1]}（可用：${SETTLE_API.join(" / ")}）`);
+        }
+        if (phase !== "afterEffects") {
+          hard("S5", `${tag} 在 phase:"${phase}" 里读了 settle.${m[1]}（结算返回值只有 afterEffects 档有真值，别处恒 0）`);
+        }
+      }
+      for (const m of s.matchAll(/settle\.(gain|ticks|stacks|hit)\(\s*["']([^"']+)["']\s*\)/g)) {
+        if (TARGET_STATES.indexOf(m[2]) < 0) {
+          hard("S5", `${tag} settle.${m[1]}("${m[2]}") 的名字不在已登记的状态名里（写错 = 永远返回 0，机制静默不生效）`);
+        }
+      }
+      for (const m of s.matchAll(/\bgained\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (!numOrFlag.has(m[1])) hard("S5", `${tag} 读了 gained.${m[1]}，但它不是本角色声明的资源`);
+      }
+    }
   }
 }
 
