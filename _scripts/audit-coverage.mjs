@@ -23,20 +23,23 @@ const stdoutOnly = process.argv.includes("--stdout");
 
 // ---------------------------------------------------------------- 人工判断表
 // STATES：引擎里已有的角色专属状态对象（来源：鸣潮伤害模拟器.html，v357 实测）
+//   ★ v397（迁移批 1）：`zf`/`mo`/`feiState`/`luState`/`qingState`/`qingRes`/`suoRes`/`aimState`/`qxState`
+//     这 9 个对象已**物理删除**（迁移批 1 只做减法，未改任何数字）→ 下面只留仍在引擎里的。
+//     空数组 = 「这个角色在引擎里没有专属状态对象了」（保留键名是为了让分级口径不变）。
 const STATES = {
-  赞妮: ["zf(焰光/烈阳余烬)"],
-  清宵: ["qingState(清邪剑诀/心识锁定/天心空明)", "qingRes(琴心/剑韵/心剑意)"],
+  赞妮: [],   // v397：zf 已删（焰光/烈阳余烬/灼焰全在 DATA_STATES.赞妮）
+  清宵: [],   // v397：qingState/qingRes 已删（全部在 DATA_STATES.清宵）
   达妮娅: ["daniaRes(黯核/共形/虚质/熵变/蚀域/简并)"],
   爱弥斯: [],   // v365 B3：aimState 已迁进 DATA_STATES.爱弥斯（同步率/共鸣率仍在内联 aimSync/aimReso，属引擎常量）
   莫宁: ["hg(偏谐值槽·谐振场)"],   // v365 B3：mo 已迁进 DATA_STATES.莫宁；hg 留引擎（跨系统窗口）
-  锁暝: ["（v363 已迁 DATA_STATES：妄执/念相/禁锁契主/协契 → 逐位等价）"],
-  心: ["xinRes(应世心/照世心/统御众机)"],   // v363 只做 C4/C5/C6，未声明化（B12 前仍走旧内联）
-  露西: ["（v364 已迁 DATA_STATES：SQL 一层；C2 追加/骇破体系仍在引擎）"],
-  西格莉卡: ["（v364 已迁 DATA_STATES：天赋？层数；无引擎分支）"],
-  菲比: ["feiState(祈愿/福音/赦罪·告解)"],
-  千咲: ["（v374 已迁 DATA_STATES：虚无绞痕窗口 + 虚湮效应 ICD；teamHasQX 等跨系统仍在引擎）"],
+  锁暝: [],   // v397：suoRes 已删（妄执/念相/禁锁契主/协契全在 DATA_STATES.锁暝；剩 C2/C3 同奏侧写在同奏系统里）
+  心: ["xinRes(应世心/照世心/统御众机)", "xinTxy(霆心域)"],   // v363 只做 C4/C5/C6，未声明化（B12 前仍走旧内联）
+  露西: [],   // v364 已迁 DATA_STATES：SQL 一层；C2 追加/骇破体系仍在引擎（不是状态对象）
+  西格莉卡: [],   // v364 已迁 DATA_STATES：天赋？层数；无引擎分支
+  菲比: [],   // v397：feiState 已删（祈愿/福音/赦罪·告解全在 DATA_STATES.菲比）
+  千咲: [],   // v397：qxState 已删（窗口/ICD 在 DATA_STATES.千咲；teamHasQX 等跨系统仍在引擎）
   丹瑾: ["resLayers(彤华，走轴列)"],
-  陆·赫斯: [],   // v365 B3：luState 已迁进 DATA_STATES.陆·赫斯
+  陆·赫斯: [],   // v365 B3：luState 已迁进 DATA_STATES.陆·赫斯（v397 已物理删除）
 };
 // GAPS：已知未精确项（来源：机制交流/23-未完成核查-v356.md + 22 审核表，v357 复核）
 const GAPS = {
@@ -346,7 +349,7 @@ push(`| needFlag 手动门 | ${num("needFlag")} |`);
 push(`| dur>=999 常驻 | ${num("dur999")} |`);
 push(`| 引擎内联角色分支的角色数 | ${engineChars.length}（共 ${ENGINE_COUNT} 处 chrCN(...)===） |`);
 push(`| 引擎动态注入 buff | buffMap.set ${dynBuffSets} ｜ nowActive.push ${dynPush} ｜ _hitOpts 赋值 ${hitOptsAssign} |`);
-push(`| 状态机（引擎） | ${Object.keys(STATES).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
+push(`| 状态机（引擎） | ${Object.values(STATES).filter(v => v.length).length} 角色 / ${Object.values(STATES).reduce((a, v) => a + v.length, 0)} 个状态对象（v397 删掉 9 个已声明化旧对象；另有跨角色 \`duet\` 同奏 1 个，今汐/心/锁暝共用） |`);
 push(`| 状态机（已声明 DATA_STATES） | ${rows.filter(r => r.declared).length} 角色已声明（其中 ${rows.filter(r => r.declStates).length} 个有资源/规则，其余为「声明为空=确认无状态机」）｜ DATA_MODS ${MODS_DATA.length} 条 |`);
 push(`| 原文（mingzuo）可核 | ${rows.filter(r => r.mz >= 6).length}/${rows.length} 角色 |`);
 push(`| 分级分布 | A ${rows.filter(r => r.grade === "A").length} ｜ B ${rows.filter(r => r.grade === "B").length} ｜ C ${rows.filter(r => r.grade === "C").length} ｜ D ${rows.filter(r => r.grade === "D").length} |`);

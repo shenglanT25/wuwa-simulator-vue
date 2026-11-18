@@ -6,6 +6,13 @@
 // 各跑一遍，取 hits[] 的 sid / dmg / mult / types / castTypes / buffs（含 buffIds）逐行比对，
 // 判定阈值 |Δ| < 1e-9。差异 0 行 = 迁移是等价迁移，不是「顺手改了公式」。
 //
+// ★ v397（迁移批 1「删 D1 死代码」）：下面 LEGACY_GONE 里的 8 个角色**旧内联已物理删除**，
+//   引擎里只剩声明侧一条通路 → 对它们只能跑「单侧」，没有 on/off 可对拍。
+//   等价性证据改为「删前存档 vs 删后」：删前用 `--legacy on --rows > 存档`，删后再用
+//   `--legacy off --rows` 跑一遍，`Compare-Object` 两文件必须 0 差异。
+//   本批 8 份存档在 `_backup\v397-迁移批1删死代码\fp-删前\`，逐位对比结果见
+//   `机制交流\68-迁移批1删死代码报告.md` §5（合计 1226 行 0 差异）。
+//
 // 用法（在项目根目录）：
 //   node _scripts\migrate-fingerprint.mjs                  # 跑内置的全部样板角色（清宵/炽霞），有差异退出码 1
 //   node _scripts\migrate-fingerprint.mjs 清宵              # 只跑一个角色
@@ -23,6 +30,9 @@ import { fileURLToPath } from "node:url";
 
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TOL = 1e-9;   // 逐位判定阈值（26 号台账 §1 协议）
+// v397 迁移批 1：这 8 个角色的旧内联分支已删除（D1 那 30 处 + 赞妮 zf 状态机）→ 只跑声明侧。
+//   加新角色到这份名单前，必须先 `--legacy on --rows` 存档（删掉就再也跑不出来）。
+const LEGACY_GONE = ["清宵", "锁暝", "爱弥斯", "陆·赫斯", "莫宁", "千咲", "菲比", "赞妮"];
 
 // ---------------------------------------------------------------- 轴定义
 // 每个角色一条「能覆盖全部声明规则」的轴 + 要跑的链数。chain 会写进 ECHO_CONFIG。
@@ -566,10 +576,21 @@ for (const cn of targets) {
   const per = [];
   // ★ v396 批 0：`modes` = 同一套轴按多个共鸣模态各跑一遍（不传 = 沿用默认模态，老轴行数不变）
   const modes = (def.modes && def.modes.length) ? def.modes : [null];
+  const oneSide = LEGACY_GONE.indexOf(cn) >= 0;   // v397：旧内联已删 → 只跑声明侧
   for (const mode of modes) for (const chain of def.chains) {
     let a = null, b = null;
     if (ONLY_LEGACY !== "on") b = runOnce(run, cn, def.key, chain, false, mode);
-    if (ONLY_LEGACY !== "off") a = runOnce(run, cn, def.key, chain, true, mode);
+    if (!oneSide && ONLY_LEGACY !== "off") a = runOnce(run, cn, def.key, chain, true, mode);
+    if (oneSide && ONLY_LEGACY === "on") {
+      console.warn("  ⚠ " + cn + " 的旧内联已在 v397 迁移批 1 删除，--legacy on 跑不出旧路径（只有声明侧）");
+      per.push({ mode, chain, rows: 0, oneSide: true, fpOn: "-", lines: [] });
+      continue;
+    }
+    if (oneSide) {
+      totalRows += b.rows.length;
+      per.push({ mode, chain, rows: b.rows.length, oneSide: true, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines });
+      continue;
+    }
     if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, lines: a.lines }); continue; }
     if (ONLY_LEGACY === "off") { per.push({ mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, lines: b.lines }); continue; }
     const diffs = diffRows(a, b);
@@ -593,6 +614,11 @@ if (AS_JSON) {
     console.log("=== migrate-fingerprint · " + r.chr + " ===");
     for (const p of r.per) {
       const tag = (p.mode ? "模态 " + p.mode + " · " : "") + "链 " + p.chain;
+      if (p.oneSide) {
+        console.log("  " + tag + "：hit " + p.rows + " 行 ｜ 旧内联已删（v397 批 1）→ 只跑声明侧 ｜ 指纹 " + p.fpOff);
+        if (SHOW_ROWS) for (const l of p.lines) console.log("    " + l);
+        continue;
+      }
       if (ONLY_LEGACY) {
         console.log("  " + tag + "：hit " + p.rows + " 行 ｜ 指纹 " + (p.fpOff || p.fpOn));
         if (SHOW_ROWS) for (const l of p.lines) console.log("    " + l);
@@ -610,7 +636,13 @@ if (AS_JSON) {
   if (!ONLY_LEGACY) {
     console.log("");
     console.log("合计：命中 " + totalRows + " 行（阈值 |Δ| < " + TOL + "）｜差异 " + totalDiff + " 行");
-    console.log(totalDiff === 0 ? "结论：逐位等价 ✅（legacy on = legacy off）" : "结论：不等价 ❌（按上面差异逐条查）");
+    const _gone = targets.filter(function (c) { return LEGACY_GONE.indexOf(c) >= 0; });
+    if (totalDiff === 0 && _gone.length) {
+      console.log("结论：逐位等价 ✅（两边都有实现的角色 legacy on = legacy off；" + _gone.length
+        + " 个角色的旧内联已删 → 只跑声明侧，等价性由「删前 --rows 存档 vs 删后」证明，见 68 号报告 §5）");
+    } else {
+      console.log(totalDiff === 0 ? "结论：逐位等价 ✅（legacy on = legacy off）" : "结论：不等价 ❌（按上面差异逐条查）");
+    }
   }
 }
 process.exit(!ONLY_LEGACY && totalDiff > 0 ? 1 : 0);

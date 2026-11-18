@@ -659,6 +659,9 @@ export async function runAll() {
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
   // C31 赞妮「光噪附加即结算」的隔离性：只清光噪，其它异常效应层数原样
+  //   ★ v397 迁移批 1：旧内联的 `zf` 状态对象已删 → 这一条改成用**声明侧**的 token 复现同一件事：
+  //     Mech.initTeam 建出 赞妮 的 token（含 effectConvert），传给 TL.applyEffects。
+  //     期望：有 token 时光噪被清零并转成焰光（res.yan > 0），风蚀层数原样不动。
   let c31 = false, n31 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -668,15 +671,19 @@ export async function runAll() {
       var st1 = { '光噪效应': { stacks: 3, until: 5 }, '风蚀效应': { stacks: 2, until: 20 } };
       TL.applyEffects(sd, ev, st1, new Set(), false, {}, [], null);
       var st2 = { '光噪效应': { stacks: 3, until: 5 }, '风蚀效应': { stacks: 2, until: 20 } };
-      var zf = zanfeiInit();
-      var r2 = TL.applyEffects(sd, ev, st2, new Set(), false, {}, [], zf);
+      var mech = Mech.initTeam(new Set(['zan']), legacyOn);
+      var tok = mech.get('赞妮');
+      var r2 = TL.applyEffects(sd, ev, st2, new Set(), false, {}, [], mech);
       return JSON.stringify({
-        noZfGno: st1['光噪效应'].stacks, noZfWind: st1['风蚀效应'].stacks,
-        withZfGno: st2['光噪效应'].stacks, withZfWind: st2['风蚀效应'].stacks,
-        conv: zf.conv, dmg: Math.round(r2.dmg), embers: zf.embers.length });
+        noZanGno: st1['光噪效应'].stacks, noZanWind: st1['风蚀效应'].stacks,
+        withZanGno: st2['光噪效应'].stacks, withZanWind: st2['风蚀效应'].stacks,
+        yan: tok ? tok.res.yan : null, conv: tok ? tok.res.conv : null,
+        dmg: Math.round(r2.dmg), effRows: (r2.details||[]).length });
     })()`));
-    c31 = o.noZfGno === 4 && o.noZfWind === 2 && o.withZfGno === 0 && o.withZfWind === 2 && o.conv === o.embers && o.conv > 0;
-    n31 = "无赞妮 光噪" + o.noZfGno + "/风蚀" + o.noZfWind + " ｜ 有赞妮 光噪" + o.withZfGno + "/风蚀" + o.withZfWind + " ｜ 转化 " + o.conv + " 层";
+    c31 = o.noZanGno === 4 && o.noZanWind === 2 && o.withZanGno === 0 && o.withZanWind === 2
+      && o.conv > 0 && o.yan === o.conv * 5 && o.dmg > 0;
+    n31 = "无赞妮 光噪" + o.noZanGno + "/风蚀" + o.noZanWind + " ｜ 有赞妮 光噪" + o.withZanGno + "/风蚀" + o.withZanWind
+      + " ｜ 转化 " + o.conv + " 层 → 焰光 " + o.yan + "（每层 5 点 ✓）｜结算伤害 " + o.dmg;
   } catch (e) { n31 = String(e.message); }
   add("C31", "附加即结算只清光噪", c31, n31);
   // C32 偏谐值槽：未满不能处决 / 满槽才处决并清零 / 处决后 5s 锁定 / 莫宁谐振场 +50%
@@ -3899,7 +3906,12 @@ export async function runAll() {
   //  C181 反向自证：legacy 关 + 声明清空 → 数字必须变（证明是声明在驱动，不是谁都没算）
   // ============================================================
 
-  // C178 清宵声明式逐位等价
+  // C178 清宵：声明侧是**唯一实现**（v397 迁移批 1 把 4 段旧内联物理删除）
+  //   守 3 件事：
+  //     ① 开关表里没有「清宵」键 / 显式 false → 两跑逐位相同（声明侧生效，且不再需要开关）
+  //     ② 强制 legacyRoleBranches['清宵']=true（= 关掉声明侧）→ 数字必变（证明数字是声明在驱动）
+  //     ③ 删前/删后等价：`_scripts\migrate-fingerprint.mjs 清宵 --legacy on|off --rows` 存档
+  //        与删后逐位相同（147 行，见 机制交流\68-迁移批1删死代码报告.md §5）
   let c178 = false, n178 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -3916,47 +3928,42 @@ export async function runAll() {
                 {t:9,chr:'qing',skill:'谐1',mult:null,times:1,res:0,note:''},
                 {t:10,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
                 {t:11,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}];
-      function snap(legacy){
-        FEATURES.legacyRoleBranches['清宵']=legacy;
+      function snap(mode){
+        if (mode === 'none') delete FEATURES.legacyRoleBranches['清宵'];
+        else FEATURES.legacyRoleBranches['清宵'] = mode;   // false / true
         var r=runSimulation(axis,null);
-        return {cum:r.cum, hits:r.hits.map(function(h){
+        return {cum:r.cum, rows:r.hits.length, hits:r.hits.map(function(h){
           return {t:h.t,sid:h.sid,dmg:h.dmg,mult:h.mult,
             types:((h.detail&&h.detail.types)||[]).join('/'),
             castTypes:((h.detail&&h.detail.castTypes)||[]).join('/'),
             buffs:(h.buffIds||[]).slice().sort().join('/')};
         })};
       }
-      var out={chains:{}, rows:0, diff:0};
+      var out={chains:{}, rows:0, sameForced:0, diffOff:0};
       [0,1,2,3,6].forEach(function(ch){
         cfg.chain=ch;
-        var A=snap(true), B=snap(false);
-        var bad=0, why='';
-        if(A.hits.length!==B.hits.length){ bad++; why='行数 '+A.hits.length+'/'+B.hits.length; }
-        for(var i=0;i<Math.min(A.hits.length,B.hits.length);i++){
-          var a=A.hits[i], b=B.hits[i], d=[];
-          if(a.sid!==b.sid) d.push('sid');
-          if(Math.abs(a.dmg-b.dmg)>=1e-9) d.push('dmg Δ'+(b.dmg-a.dmg));
-          if(Math.abs(a.mult-b.mult)>=1e-9) d.push('mult');
-          if(a.types!==b.types) d.push('types');
-          if(a.castTypes!==b.castTypes) d.push('castTypes');
-          if(a.buffs!==b.buffs) d.push('buffs');
-          if(d.length){ bad++; if(!why) why='第'+(i+1)+'行 '+a.sid+'：'+d.join('，'); }
-        }
-        if(Math.abs(A.cum-B.cum)>=1e-9){ bad++; if(!why) why='累计 Δ'+(B.cum-A.cum); }
-        out.rows += Math.min(A.hits.length,B.hits.length);
-        out.diff += bad;
-        out.chains[ch] = {rows:A.hits.length, diff:bad, why:why, cum:Math.round(A.cum)};
+        var A=snap('none'), B=snap(false), C=snap(true);
+        // ① 无键 vs 显式 false 必须逐位相同
+        if (JSON.stringify(A.hits)!==JSON.stringify(B.hits) || Math.abs(A.cum-B.cum)>=1e-9) out.diffOff++;
+        // ② 强制关声明侧 → 必须变（相等则计一次失败；C0 没有 1 链资源同样会变）
+        if (Math.abs(C.cum-A.cum)<1e-9) out.sameForced++;
+        out.rows += A.hits.length;
+        out.chains[ch] = {rows:A.hits.length, cum:Math.round(A.cum), offCum:Math.round(C.cum),
+                          hasA9: A.hits.some(function(h){ return h.sid==='a9'; })};
       });
       cfg.chain=old;
-      FEATURES.legacyRoleBranches['清宵']=false;   // 还原成正式配置
+      delete FEATURES.legacyRoleBranches['清宵'];
       return JSON.stringify(out);
     })()`));
-    c178 = o.diff === 0;
-    const parts = Object.keys(o.chains).map((ch) => "C" + ch + " " + o.chains[ch].rows + "行/" + o.chains[ch].diff + "差");
-    n178 = "5 条链共 " + o.rows + " 行命中，差异 " + o.diff + " 行 ｜ " + parts.join("，")
-      + (o.diff ? " ｜ 首个差异：" + Object.keys(o.chains).map((k) => o.chains[k].why).filter(Boolean)[0] : "");
+    const chains = Object.keys(o.chains);
+    const a9N = chains.filter((k) => o.chains[k].hasA9).length;
+    c178 = o.diffOff === 0 && o.sameForced === 0 && o.rows > 0 && a9N >= 4;
+    n178 = "5 条链共 " + o.rows + " 行 ｜ 无键 vs 显式 false 差异 " + o.diffOff
+      + " ｜ 强制关声明侧后有变化的链 " + (chains.length - o.sameForced) + "/" + chains.length
+      + " ｜ 巨阙灭迹(a9) 追加命中：" + chains.map((k) => "C" + k + (o.chains[k].hasA9 ? "有" : "无")).join("/")
+      + " ｜ 累计 " + chains.map((k) => "C" + k + " " + o.chains[k].cum).join(" ");
   } catch (e) { n178 = String(e.message); }
-  add("C178", "清宵声明式逐位等价", c178, n178);
+  add("C178", "清宵·声明侧唯一实现（旧内联已删）", c178, n178);
 
   // C179 炽霞：无状态机 → 纯声明；chainRefs 契约 + legacy on/off 等价
   let c179 = false, n179 = "";
@@ -3986,7 +3993,7 @@ export async function runAll() {
         out.chains[ch]={same:same, rows:A.hits.length, cum:Math.round(A.cum)};
       });
       cfg.chain=old;
-      FEATURES.legacyRoleBranches['炽霞']=false;
+      delete FEATURES.legacyRoleBranches['炽霞'];   // v397：开关表已空，还原 = 删键
       var st=DATA_STATES['炽霞']||{};
       out.refs=(st.chainRefs||[]).length;
       out.rules=(st.rules||[]).length;
@@ -4003,7 +4010,11 @@ export async function runAll() {
   } catch (e) { n179 = String(e.message); }
   add("C179", "炽霞纯声明路径（无状态机）", c179, n179);
 
-  // C180 FEATURES.legacyRoleBranches 开关语义 + 一键回退
+  // C180 FEATURES 开关语义（v397 迁移批 1 改口径）
+  //   旧口径：表里按角色写 true/false，false = 走声明，true = 回退旧内联（那条回退通道已删）
+  //   新口径：判据只有一条 —— **该角色有没有 DATA_STATES 声明**
+  //     · 有声明 → legacyOn = false（声明侧）  · 没声明 → legacyOn = true（未迁移角色照旧跑旧内联）
+  //     · 表默认空；显式写 true 只是「临时关掉声明侧」，对批 1 删过旧内联的 8 个角色**不是回退**
   let c180 = false, n180 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4013,27 +4024,31 @@ export async function runAll() {
                 {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''},
                 {t:3,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}];
       function cum(){ var r=runSimulation(axis,null); return {cum:r.cum, rows:r.hits.length}; }
-      FEATURES.legacyRoleBranches['清宵']=false; var off=cum();
-      FEATURES.legacyRoleBranches['清宵']=true;  var on=cum();
-      var legacyFlagOnTrue = legacyOn('qing') === true;
-      delete FEATURES.legacyRoleBranches['清宵'];   // 未声明 → 默认 true（旧路径）
+      delete FEATURES.legacyRoleBranches['清宵'];
       var dflt = cum();
-      var dfltFlag = legacyOn('qing') === true && legacyOn('清宵') === true;
-      FEATURES.legacyRoleBranches['清宵']=false;    // 还原正式配置
+      var dfltFlag = legacyOn('qing') === false && legacyOn('清宵') === false;   // 有声明 → 声明侧
+      var unmigFlag = legacyOn('丹瑾') === true && legacyOn('达妮娅') === true;   // 未迁移（无声明）→ 旧内联
+      FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
+      var forced = cum();
+      delete FEATURES.legacyRoleBranches['清宵'];    // 还原
       cfg.chain=old;
-      return JSON.stringify({on:on, off:off, dflt:dflt, legacyFlagOnTrue:legacyFlagOnTrue, dfltFlag:dfltFlag,
-        keys:Object.keys(FEATURES.legacyRoleBranches)});
+      return JSON.stringify({dflt:dflt, forced:forced, dfltFlag:dfltFlag, unmigFlag:unmigFlag,
+        keys:Object.keys(FEATURES.legacyRoleBranches),
+        deletedKeys:['清宵','锁暝','爱弥斯','陆·赫斯','莫宁','千咲','菲比','赞妮'].filter(function(n){
+          return Object.prototype.hasOwnProperty.call(FEATURES.legacyRoleBranches, n); })});
     })()`));
-    c180 = Math.abs(o.on.cum - o.off.cum) < 1e-9 && Math.abs(o.dflt.cum - o.on.cum) < 1e-9
-      && o.legacyFlagOnTrue && o.dfltFlag;
-    n180 = "声明式 " + Math.round(o.off.cum) + "（" + o.off.rows + " 行）= 旧路径 " + Math.round(o.on.cum)
-      + "（" + o.on.rows + " 行）= 未声明默认 " + Math.round(o.dflt.cum)
-      + " ｜ legacyOn 语义：" + o.dfltFlag + " ｜ 当前开关 " + JSON.stringify(o.keys);
+    c180 = o.dfltFlag && o.unmigFlag && o.keys.length === 0 && o.deletedKeys.length === 0
+      && Math.abs(o.forced.cum - o.dflt.cum) > 1e-9;
+    n180 = "默认（表空）声明式 " + Math.round(o.dflt.cum) + "（" + o.dflt.rows + " 行）"
+      + " ｜ 强制关声明侧 " + Math.round(o.forced.cum) + "（" + o.forced.rows + " 行，必不同 ✓）"
+      + " ｜ legacyOn 判据：有声明→false " + o.dfltFlag + " ｜ 未迁移角色→true " + o.unmigFlag
+      + " ｜ 开关表剩余键 " + JSON.stringify(o.keys) + "（应为空）｜8 个已删角色残留键 " + JSON.stringify(o.deletedKeys);
   } catch (e) { n180 = String(e.message); }
-  add("C180", "FEATURES 开关与一键回退", c180, n180);
+  add("C180", "FEATURES 开关语义（v397：有声明=声明侧）", c180, n180);
 
   // C181 反向自证：把声明清空后数字必须变（否则说明「谁都没算」也能过等价测试）
-  //   + 失败安全：整条声明删掉时 legacyOn 必须回退旧内联分支（数字回到旧路径，不许静默少算）
+  //   ★ v397 迁移批 1 改口径：以前「整条声明删掉 → legacyOn 回退旧内联 → 数字回到旧路径」，
+  //   现在旧内联已物理删除 → 整条声明删掉 = **什么都不会算**（这本身就是「声明在驱动」的强证据）。
   let c181 = false, n181 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4043,25 +4058,27 @@ export async function runAll() {
                 {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''},
                 {t:3,chr:'qing',skill:'a01',mult:null,times:1,res:0,note:''}];
       var bak=DATA_STATES['清宵'];
-      FEATURES.legacyRoleBranches['清宵']=false;
+      delete FEATURES.legacyRoleBranches['清宵'];
       var full=runSimulation(axis,null);
       var bakRules=bak.rules;
       bak.rules=[];                          // 声明还在、规则清空 → 解释器什么也不做
       var noRules=runSimulation(axis,null);
       bak.rules=bakRules;
-      delete DATA_STATES['清宵'];            // 整条声明删掉 → 失败安全应回退旧内联分支
+      delete DATA_STATES['清宵'];            // 整条声明删掉 → 旧内联已删 ⇒ 也不再有兜底路径
       var noDecl=runSimulation(axis,null);
+      var noDeclFlag = legacyOn('qing') === true;   // 没声明 → legacyOn 判 true（但引擎里已无旧代码）
       DATA_STATES['清宵']=bak;
-      FEATURES.legacyRoleBranches['清宵']=false;
       cfg.chain=old;
-      return JSON.stringify({fullCum:full.cum, noRulesCum:noRules.cum, noDeclCum:noDecl.cum,
+      return JSON.stringify({fullCum:full.cum, noRulesCum:noRules.cum, noDeclCum:noDecl.cum, noDeclFlag:noDeclFlag,
         fullRows:full.hits.map(function(h){return h.sid;}).join(','),
-        noRulesRows:noRules.hits.map(function(h){return h.sid;}).join(',')});
+        noRulesRows:noRules.hits.map(function(h){return h.sid;}).join(','),
+        noDeclRows:noDecl.hits.map(function(h){return h.sid;}).join(',')});
     })()`));
     c181 = o.noRulesCum < o.fullCum * 0.6 && o.fullRows.indexOf("a9") >= 0 && o.noRulesRows.indexOf("a9") < 0
-      && Math.abs(o.noDeclCum - o.fullCum) < 1e-9;
+      && o.noDeclCum < o.fullCum * 0.6 && o.noDeclRows.indexOf("a9") < 0;
     n181 = "声明完整 " + Math.round(o.fullCum) + "（" + o.fullRows + "）→ 规则清空 " + Math.round(o.noRulesCum)
-      + "（" + o.noRulesRows + "）｜整条声明删掉→回退旧路径 " + Math.round(o.noDeclCum);
+      + "（" + o.noRulesRows + "）｜整条声明删掉 " + Math.round(o.noDeclCum) + "（" + o.noDeclRows + "）"
+      + "，legacyOn 虽判 true=" + o.noDeclFlag + " 但旧内联已删 ⇒ 不再有兜底路径（批 1 事实）";
   } catch (e) { n181 = String(e.message); }
   add("C181", "反向自证：声明在驱动数字", c181, n181);
 
@@ -4069,58 +4086,52 @@ export async function runAll() {
   //  v363 B1（心 / 锁暝 / 景燃 / 秧秧·玄翎 / 穗穗）
   // ============================================================
 
-  // C182 锁暝声明式逐位等价（suoRes → DATA_STATES.锁暝）
+  // C182 锁暝：声明侧是**唯一实现**（v397 迁移批 1 把 suoRes 那段旧内联物理删除）
+  //   与 C178 同规格：① 表里无键 vs 显式 false 逐位相同 ② 强制关声明侧 → 数字必变
+  //   ③ 删前/删后等价：`migrate-fingerprint.mjs 锁暝 --legacy on|off --rows` 存档与删后逐位相同（128 行）
   let c182 = false, n182 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      ensureChar('锁暝'); ensureChar('心');
+      ensureChar('锁暝');
       var cfg=ECHO_CONFIG['锁暝']=ECHO_CONFIG['锁暝']||{}; var old=cfg.chain;
-      var axis=[{t:1,chr:'锁暝',skill:'变1',mult:null,times:1,res:0,note:''},
-                {t:2,chr:'锁暝',skill:'e01',mult:null,times:1,res:0,note:''},
-                {t:3,chr:'锁暝',skill:'a04',mult:null,times:1,res:0,note:''},
-                {t:4,chr:'锁暝',skill:'e03',mult:null,times:1,res:0,note:''},
-                {t:5,chr:'锁暝',skill:'a10',mult:null,times:1,res:0,note:''},
-                {t:6,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
-                {t:7,chr:'心',skill:'变1',mult:null,times:1,res:0,note:''},
-                {t:8,chr:'锁暝',skill:'延1',mult:null,times:1,res:0,note:''},
-                {t:9,chr:'锁暝',skill:'a08',mult:null,times:1,res:0,note:''}];
-      function snap(legacy){
-        FEATURES.legacyRoleBranches['锁暝']=legacy;
+      var axis=[{t:1,chr:'锁暝',skill:'e01',mult:null,times:1,res:0,note:''},
+                {t:2,chr:'锁暝',skill:'a04',mult:null,times:1,res:0,note:''},
+                {t:3,chr:'锁暝',skill:'a10',mult:null,times:1,res:0,note:''},
+                {t:4,chr:'锁暝',skill:'r01',mult:null,times:1,res:0,note:''},
+                {t:5,chr:'锁暝',skill:'e03',mult:null,times:1,res:0,note:''},
+                {t:6,chr:'锁暝',skill:'e04',mult:null,times:1,res:0,note:''},
+                {t:7,chr:'锁暝',skill:'a11',mult:null,times:1,res:0,note:''},
+                {t:8,chr:'锁暝',skill:'变1',mult:null,times:1,res:0,note:''},
+                {t:9,chr:'锁暝',skill:'延1',mult:null,times:1,res:0,note:''}];
+      function snap(mode){
+        if (mode === 'none') delete FEATURES.legacyRoleBranches['锁暝'];
+        else FEATURES.legacyRoleBranches['锁暝'] = mode;
         var r=runSimulation(axis,null);
         return {cum:r.cum, hits:r.hits.map(function(h){
           return {t:h.t,sid:h.sid,dmg:h.dmg,mult:h.mult,
             buffs:(h.buffIds||[]).slice().sort().join('/')};
         })};
       }
-      var out={chains:{}, rows:0, diff:0};
+      var out={chains:{}, rows:0, diffOff:0, sameForced:0};
       [0,1,2,3,4,5,6].forEach(function(ch){
         cfg.chain=ch;
-        var A=snap(true), B=snap(false);
-        var bad=0, why='';
-        if(A.hits.length!==B.hits.length){ bad++; why='行数 '+A.hits.length+'/'+B.hits.length; }
-        for(var i=0;i<Math.min(A.hits.length,B.hits.length);i++){
-          var a=A.hits[i], b=B.hits[i], d=[];
-          if(a.sid!==b.sid) d.push('sid');
-          if(Math.abs(a.dmg-b.dmg)>=1e-9) d.push('dmg Δ'+(b.dmg-a.dmg));
-          if(Math.abs(a.mult-b.mult)>=1e-9) d.push('mult');
-          if(a.buffs!==b.buffs) d.push('buffs');
-          if(d.length){ bad++; if(!why) why='第'+(i+1)+'行 '+a.sid+'：'+d.join('，'); }
-        }
-        if(Math.abs(A.cum-B.cum)>=1e-9){ bad++; if(!why) why='累计 Δ'+(B.cum-A.cum); }
-        out.rows += Math.min(A.hits.length,B.hits.length);
-        out.diff += bad;
-        out.chains[ch]={rows:A.hits.length, diff:bad, why:why, cum:Math.round(A.cum)};
+        var A=snap('none'), B=snap(false), C=snap(true);
+        if (JSON.stringify(A.hits)!==JSON.stringify(B.hits) || Math.abs(A.cum-B.cum)>=1e-9) out.diffOff++;
+        if (Math.abs(C.cum-A.cum)<1e-9) out.sameForced++;
+        out.rows += A.hits.length;
+        out.chains[ch]={rows:A.hits.length, cum:Math.round(A.cum), forcedCum:Math.round(C.cum)};
       });
       cfg.chain=old;
-      FEATURES.legacyRoleBranches['锁暝']=false;
+      delete FEATURES.legacyRoleBranches['锁暝'];
       return JSON.stringify(out);
     })()`));
-    c182 = o.diff === 0 && o.rows >= 60;
-    n182 = "7 条链共 " + o.rows + " 行命中，差异 " + o.diff + " 行 ｜ "
-      + Object.keys(o.chains).map((ch) => "C" + ch + " " + o.chains[ch].rows + "行/" + o.chains[ch].diff + "差").join("，")
-      + (o.diff ? " ｜ 首个差异：" + Object.keys(o.chains).map((k) => o.chains[k].why).filter(Boolean)[0] : "");
+    const ks = Object.keys(o.chains);
+    c182 = o.diffOff === 0 && o.sameForced === 0 && o.rows >= 60;
+    n182 = "7 条链共 " + o.rows + " 行 ｜ 无键 vs 显式 false 差异 " + o.diffOff
+      + " ｜ 强制关声明侧后有变化的链 " + (ks.length - o.sameForced) + "/" + ks.length
+      + " ｜ 累计 " + ks.map((k) => "C" + k + " " + o.chains[k].cum).join(" ");
   } catch (e) { n182 = String(e.message); }
-  add("C182", "锁暝声明式逐位等价", c182, n182);
+  add("C182", "锁暝·声明侧唯一实现（旧内联已删）", c182, n182);
 
   // C183 锁暝：反向自证（清空 rules 数字必须变）+ C6【禁锁契主】暴伤额外 +200%
   let c183 = false, n183 = "";
@@ -4136,13 +4147,13 @@ export async function runAll() {
         var h=r.hits.filter(function(x){return x.sid==='a04';})[0]||{};
         return {d:Math.round(h.dmg||0), cdm: h.detail? h.detail.critExp : null};
       }
-      FEATURES.legacyRoleBranches['锁暝']=false;
+      delete FEATURES.legacyRoleBranches['锁暝'];   // v397：表已空，不写 false
       var c5=dmgAt(5), c6=dmgAt(6);
       var bak=DATA_STATES['锁暝'], bakRules=bak.rules;
       cfg.chain=5; var full=dmgAt(5);
       bak.rules=[]; var noRules=dmgAt(5);   // 声明清空 → 禁锁契主不再 +100%/+100%
       bak.rules=bakRules;
-      FEATURES.legacyRoleBranches['锁暝']=false; cfg.chain=old;
+      cfg.chain=old;
       return JSON.stringify({full:full.d, noRules:noRules.d, c5:c5.d, c6:c6.d});
     })()`));
     c183 = o.noRules < o.full && o.c6 > o.c5;
@@ -4644,10 +4655,11 @@ export async function runAll() {
       var names = ['爱弥斯','陆·赫斯','莫宁','琳奈'];
       var bad = [], ok = 0;
       names.forEach(function(n){
-        var flag = FEATURES.legacyRoleBranches[n];
+        // ★ v397：判据从「开关表里写着 false」改成「legacyOn(n) === false」（= 有声明 → 声明侧）
+        var live2 = legacyOn(n) === false;
         var decl = (window.DATA_STATES||{})[n];
         var live = ((window.DATA_STATES||{})._meta||{}).live || [];
-        if (flag !== false) bad.push(n + ':legacy=' + flag);
+        if (!live2) bad.push(n + ':legacyOn=' + legacyOn(n));
         if (!decl) bad.push(n + ':无声明');
         if (live.indexOf(n) < 0) bad.push(n + ':未登记 live');
         (decl && decl.rules || []).forEach(function(r, i){ if (!r.why) bad.push(n + ':第' + (i+1) + '条无 why'); });
@@ -5869,9 +5881,9 @@ export async function runAll() {
       var bad = [], ok = 0, nres = 0, nrules = 0;
       var live = ((window.DATA_STATES||{})._meta||{}).live || [];
       names.forEach(function(n){
-        var flag = FEATURES.legacyRoleBranches[n];
+        // ★ v397：判据改成 legacyOn(n) === false（有声明 → 声明侧；开关表已清空）
+        if (legacyOn(n) !== false) bad.push(n + ':legacyOn=' + legacyOn(n));
         var decl = (window.DATA_STATES||{})[n];
-        if (flag !== false) bad.push(n + ':legacy=' + flag);
         if (!decl) { bad.push(n + ':无声明'); return; }
         if (live.indexOf(n) < 0) bad.push(n + ':未登记 live');
         (decl.rules || []).forEach(function(r, i){ if (!r.why) bad.push(n + ':第' + (i+1) + '条无 why'); });
@@ -6437,17 +6449,19 @@ export async function runAll() {
   // v378 B6：赞妮 / 菲比 声明化 + 多链输出轴卡
   // ============================================================
 
-  // C244 赞妮【焰光】声明化：`zf` 旧内联 vs `DATA_STATES.赞妮` 必须**逐位相同**
+  // C244 赞妮【焰光】—— v397 迁移批 1 起 `zf` 旧内联已物理删除，声明侧是唯一实现
   //   原文（1507.json）：共鸣回路【烈阳余烬】「赞妮处于编队时…对目标附加【光噪效应】时，将立刻结算全部层数伤害
   //   并转化为相同层数的【烈阳余烬】。每次发生转化，赞妮根据转化层数汲取【焰光】」
   //   【焰光获取规则】「未处于灼焰形态时上限 100；处于灼焰形态时上限 150 …每 1 层光噪转化为烈阳余烬时获得 5 点」
   //   【引燃明灯】「重斩·终夜命中时可以消耗至多 40 点【焰光】，每消耗 1 点使本次伤害倍率额外增加」
   //   【重燃】「进入灼焰形态…上限从 100 提升为 150，立即获得 50 点」
   //   mingzuo C3「处于灼焰形态时每消耗 1 点焰光，本次终绝将至之刻最后一段倍率 +8%，最多 +1200%」
-  //   守 3 件事：
-  //     ① 两态（旧内联 zf / 声明 DATA_STATES.赞妮）逐位相同 —— hits / 合计 / 结算明细 / 焰光四元组投影
+  //   守 4 件事：
+  //     ① 声明侧跑得出来（10 行命中 / 焰光终态投影非空）——旧内联删掉后数字一位不动，
+  //        证据 = 删前 `migrate-fingerprint.mjs 赞妮 --legacy on --rows` 存档 vs 删后 `--legacy off` 逐位相同（94 行）
   //     ② 上限确实是**表达式**（"t <= res.blazeUntil ? 150 : 100"），不是写死的常量
-  //     ③ 反向自证：把 C3 那条声明（multAdd = min(1200, 8×灼焰内累计消耗)）清零 → 终绝那一行必须掉下来
+  //     ③ 反向自证 A：强制关声明侧（表里写 true）→ 数字必变（证明是声明在驱动）
+  //     ④ 反向自证 B：把 C3 那条声明（multAdd = min(1200, 8×灼焰内累计消耗)）清零 → 终绝那一行必须掉下来
   let c244 = false, n244 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -6469,24 +6483,25 @@ export async function runAll() {
         return {
           hits: r.hits.map(function(h){ return [h.sid, Math.round(h.dmg*1e6)/1e6, h.buffIds.filter(function(x){return /^zan/.test(x);}).sort().join(',')]; }),
           cum: Math.round(r.cum),
-          // 只投影语义完全一致的三项：焰光 / 转化层数 / 已消耗焰光
-          // （旧 zf.embers 是「每次转化的层数数组」，声明里是「当前烈阳余烬层数」——两者语义不同，
-          //   等价性已由 migrate-fingerprint 的 1418 行逐位比对覆盖，这里只比「有没有余烬」）
           zf: (function(z){ return z ? [Math.round(z.yan), Math.round(z.conv), Math.round(z.spent), (z.embers && (Array.isArray(z.embers) ? z.embers.length : z.embers)) ? 1 : 0] : null; })(r.zf || null),
           eff: (r.effDetail||[]).map(function(d){ return [d.t, d.name, d.stacks||0, Math.round((d.dmg||0)*1e6)/1e6, !!d.convert]; })
         };
       }
-      function one(legacy){ FEATURES.legacyRoleBranches['赞妮'] = legacy; CFG.chain = 6; return snap(runSimulation(JSON.parse(JSON.stringify(AX)))); }
-      var A = one(true), B = one(false);
+      CFG.chain = 6;
+      delete FEATURES.legacyRoleBranches['赞妮'];
+      var B = snap(runSimulation(JSON.parse(JSON.stringify(AX))));
       var capExpr = window.DATA_STATES['赞妮'].res.yan.max;
-      // 反向自证：C3 那条（r11 的 multAdd）清零
+      // 反向自证 A：关掉声明侧
+      FEATURES.legacyRoleBranches['赞妮'] = true;
+      var C = snap(runSimulation(JSON.parse(JSON.stringify(AX))));
+      delete FEATURES.legacyRoleBranches['赞妮'];
+      // 反向自证 B：C3 那条（r11 的 multAdd）清零
       var st = window.DATA_STATES['赞妮'];
       var bak = JSON.stringify(st.rules);
       var hit = 0;
       st.rules.forEach(function(r){
         if (r.on === 'hit' && r.when && r.when.skill === 'r11' && r.add && r.add.multAdd != null) { r.add.multAdd = '0'; hit++; }
       });
-      FEATURES.legacyRoleBranches['赞妮'] = false;
       var M = snap(runSimulation(JSON.parse(JSON.stringify(AX))));
       st.rules = JSON.parse(bak);
       var changed = 0;
@@ -6494,32 +6509,36 @@ export async function runAll() {
         var a = M.hits[i]||[], b = B.hits[i]||[];
         if (a[0] !== b[0] || Math.round((a[1]||0)*1e6) !== Math.round((b[1]||0)*1e6)) changed++;
       }
+      var changedBySwitch = 0;
+      for (var j=0;j<Math.max(C.hits.length,B.hits.length);j++){
+        var c2 = C.hits[j]||[], b2 = B.hits[j]||[];
+        if (Math.round((c2[1]||0)*1e6) !== Math.round((b2[1]||0)*1e6)) changedBySwitch++;
+      }
       return JSON.stringify({
-        B: B,
-        sameHits: JSON.stringify(A.hits) === JSON.stringify(B.hits),
-        sameCum: A.cum === B.cum,
-        sameZf: JSON.stringify(A.zf) === JSON.stringify(B.zf),
-        sameEff: JSON.stringify(A.eff) === JSON.stringify(B.eff),
-        zfA: A.zf, zfB: B.zf,
+        B: B, cumForced: C.cum, changedBySwitch: changedBySwitch,
+        zfB: B.zf,
         capExpr: capExpr, hasCapExpr: typeof capExpr === 'string' && /150/.test(capExpr),
         c3Rules: hit, changed: changed
       });
     })()`));
-    const sameAll = o.sameHits && o.sameCum && o.sameZf && o.sameEff;
-    c244 = sameAll && o.hasCapExpr && o.c3Rules >= 1 && o.changed >= 1;
-    n244 = "两态逐位相同 " + (sameAll ? "✓" : "✗") + "（" + o.B.hits.length + " 行 / 合计 " + o.B.cum
-      + "，焰光投影 " + JSON.stringify(o.zfB) + "，结算明细 " + o.B.eff.length + " 条）"
+    const ran = o.B.hits.length === 10 && o.B.zf && o.B.zf[0] > 0 && o.B.eff.length >= 1;
+    c244 = ran && o.hasCapExpr && o.changedBySwitch >= 1 && o.c3Rules >= 1 && o.changed >= 1;
+    n244 = "声明侧 " + o.B.hits.length + " 行 / 合计 " + o.B.cum + "，焰光投影 " + JSON.stringify(o.zfB)
+      + "，结算明细 " + o.B.eff.length + " 条"
       + "｜上限是表达式 " + (o.hasCapExpr ? "✓" : "✗") + "（" + o.capExpr + "）"
+      + "｜关声明侧变了 " + o.changedBySwitch + " 行 → " + o.cumForced
       + "｜C3 声明 " + o.c3Rules + " 条，清零后变了 " + o.changed + " 行 " + (o.changed >= 1 ? "✓" : "✗");
   } catch (e) { n244 = String(e.message); }
-  add("C244", "赞妮焰光声明化（逐位等价）", c244, n244);
+  add("C244", "赞妮焰光（声明侧唯一实现 + 两道反向自证）", c244, n244);
 
-  // C245 菲比【祈愿/福音/赦罪·告解】声明化：`feiState` 旧内联 vs `DATA_STATES.菲比` 逐位相同
+  // C245 菲比【祈愿/福音/赦罪·告解】—— v397 迁移批 1 起 `feiState` 旧内联已物理删除，声明侧是唯一实现
   //   原文（1506.json 共鸣回路）：「若菲比【祈愿】满时，可消耗所有【祈愿】，选择两个技能中的一个施放：
   //     重击圣祷赦罪(z11)…进入更擅长输出的赦罪状态。共鸣技能显明告解(e11)…进入更擅长运用【光噪效应】的告解状态。
   //     ·赦罪状态、告解状态不能同时存在，进入新状态时将取代旧状态。」
   //   重击·星辉(z21)「消耗 30 点【福音】…赦罪状态：施放时所消耗的【福音】减少 15 点…告解状态：为命中的目标附加 5 层光噪」
   //   mingzuo C1「赦罪状态下…255% → 480%。告解状态下…提升 90%，并且附加层数提升至上限」
+  //   守 3 件事：① 4 条链都跑得出来（删后数字一位不动 —— 证据是 `migrate-fingerprint.mjs 菲比 --legacy on|off --rows`
+  //   存档与删后逐位相同，96 行）② 强制关声明侧 → 数字必变 ③ 反向自证：删掉「告解 r1 的 +90%」那条 → r1 必变
   let c245 = false, n245 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -6539,8 +6558,8 @@ export async function runAll() {
         {t:6.4,chr:'菲比',skill:'r1'},    // 告解 r1：+90% 且光噪补到上限（C1+）
         {t:7.0,chr:'菲比',skill:'延1'}
       ];
-      function one(chain, legacy){
-        FEATURES.legacyRoleBranches['菲比'] = legacy;
+      function one(chain, forced){
+        if (forced) FEATURES.legacyRoleBranches['菲比'] = true; else delete FEATURES.legacyRoleBranches['菲比'];
         CFG.chain = chain;
         var r = runSimulation(JSON.parse(JSON.stringify(AX)));
         return {
@@ -6551,19 +6570,20 @@ export async function runAll() {
       }
       var out = { pairs: [] };
       [0,1,3,6].forEach(function(c){
-        var A = one(c, true), B = one(c, false);
-        out.pairs.push({ chain: c, same: JSON.stringify(A)===JSON.stringify(B), cum: A.cum, n: A.hits.length });
+        var A = one(c, false), C = one(c, true);
+        out.pairs.push({ chain: c, cum: A.cum, forcedCum: C.cum, n: A.hits.length,
+          diff: JSON.stringify(A) !== JSON.stringify(C) });
       });
+      delete FEATURES.legacyRoleBranches['菲比'];
       // 反向自证：把「告解 r1 的 +90%」那条声明删掉 → 1 链那根 r1 必须变
       var st = window.DATA_STATES['菲比'];
       var bak = JSON.stringify(st.rules);
       st.rules = st.rules.filter(function(r){ return !(r.on==='hit' && r.if==='res.gaojie' && r.when && r.when.skill==='r1' && r.add); });
-      FEATURES.legacyRoleBranches['菲比'] = false;
       CFG.chain = 1;
       var M = runSimulation(JSON.parse(JSON.stringify(AX)));
       st.rules = JSON.parse(bak);
-      FEATURES.legacyRoleBranches['菲比'] = false;
       var B1 = one(1, false);
+      delete FEATURES.legacyRoleBranches['菲比'];
       var changed = 0;
       for (var i=0;i<Math.max(M.hits.length,B1.hits.length);i++){
         var a = M.hits[i]||[], b = B1.hits[i]||[];
@@ -6571,12 +6591,14 @@ export async function runAll() {
       }
       return JSON.stringify({ pairs: out.pairs, changed: changed, nRules: (window.DATA_STATES['菲比'].rules||[]).length });
     })()`));
-    const allSame = o.pairs.length === 4 && o.pairs.every(p => p.same);
-    c245 = allSame && o.changed >= 1;
-    n245 = "4 条链逐位相同 " + (allSame ? "✓" : "✗") + "（" + o.pairs.map(p => "C" + p.chain + " " + p.cum).join(" / ")
+    const ranAll = o.pairs.length === 4 && o.pairs.every(p => p.n >= 12);
+    const switchMoves = o.pairs.every(p => p.diff && Math.abs(p.forcedCum - p.cum) > 1e-9);
+    c245 = ranAll && switchMoves && o.changed >= 1;
+    n245 = "4 条链（声明侧）" + (ranAll ? "✓" : "✗") + "（" + o.pairs.map(p => "C" + p.chain + " " + p.cum).join(" / ")
+      + "）｜关声明侧后全部变化 " + (switchMoves ? "✓" : "✗") + "（" + o.pairs.map(p => "C" + p.chain + "→" + p.forcedCum).join(" / ")
       + "）｜反向自证（删告解 r1 声明）变了 " + o.changed + " 行｜规则 " + o.nRules + " 条";
   } catch (e) { n245 = String(e.message); }
-  add("C245", "菲比状态机声明化（逐位等价）", c245, n245);
+  add("C245", "菲比状态机（声明侧唯一实现 + 反向自证）", c245, n245);
 
   // C246 多链输出轴卡（v378 新能力）：同一套轴按 0/1/3/6 各出一张，且「链专属伤害」必须在高链那张出现
   //   起因：v377 报告 §5.2 —— 弗洛洛「6 链才触发的赫卡忒 216.42%」以前只有 C242 一条测试守着。

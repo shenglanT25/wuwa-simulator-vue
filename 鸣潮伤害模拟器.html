@@ -3407,44 +3407,22 @@
     }
 
     // ============================================================
-    //  特性开关 FEATURES（重构设计\05 §C · B0 v362 首次接线）
+    //  特性开关 FEATURES（重构设计\05 §C · B0 v362 首次接线 · ★ v397 迁移批 1 收口）
     // ------------------------------------------------------------
-    //  legacyRoleBranches：角色专属「旧内联分支」按角色开关。
-    //    true / 未声明 = 旧路径生效（默认；这也是回退通道）
-    //    false        = 该角色的机制改由 data\机制-状态.js（DATA_STATES）+ data\机制-修正.js（DATA_MODS）
-    //                   经 window.Mech 解释器驱动，引擎里的旧内联分支整段跳过
-    //  ★ 回退方法（不动其余代码）：把下面该角色改成 true，或在控制台执行
-    //      FEATURES.legacyRoleBranches["清宵"] = true; recalc();
+    //  ★ v397（2026-11-18 · 迁移批 1「删 D1 死代码」）：引擎里那 30 处「已声明化、旧内联残留」的
+    //    死分支与 9 个角色专属状态对象（zf / mo / feiState / luState / qingState / qingRes /
+    //    suoRes / aimState / qxState）已**物理删除**，`legacyRoleBranches` 里对应的开关位一并清掉 ——
+    //    **回退通道改由 git 历史承担**（用户 2026-11-18 同意）。所以这张表现在默认是**空的**：
+    //      · 没有任何默认条目（以前那一堆 `= false` 已经没有对象可关）；
+    //      · 只在需要「临时关掉某角色的声明侧」时手工写 { "角色": true }（应急/反向自证用）。
+    //        ⚠ 对批 1 删过旧内联的 8 个角色（清宵/锁暝/爱弥斯/陆·赫斯/莫宁/千咲/菲比/赞妮），
+    //          写 true **不是回退**：旧代码已经不存在，只会把声明侧也关掉（数字会变）。
+    //  现在的判据只有一条（见 legacyOn）：**该角色有没有 DATA_STATES 声明**
+    //    · 有  → 声明侧（window.Mech 解释器接管，引擎里不该再有它的内联分支）
+    //    · 没有 → 旧内联（尚未迁移的角色，行为与以前完全一致 —— 这是「保留对未迁移角色的支持」）
     // ============================================================
     window.FEATURES = window.FEATURES || {};
-    FEATURES.legacyRoleBranches = Object.assign({
-      "清宵": false,   // v362 B0 样板：声明式（逐位等价，证据见 机制交流/26-声明化迁移台账.md）
-      "炽霞": false,   // v362 B0 样板：无状态机 → 纯声明 + 静态 BUFFS（关闭对她无影响，C179 守）
-      "锁暝": false,   // v363 B1：suoRes → DATA_STATES.锁暝（逐位等价，证据见 26 号台账）
-      "秧秧·玄翎": false,   // v363 B1：无引擎分支，C1 的【玄翎之影】由 DATA_STATES 的 append 规则接管
-      "露西": false,   // v364 B2：SQL 状态机（DATA_STATES.露西）；C2 追加/骇破体系仍在引擎里跑（两处不重叠）
-      "西格莉卡": false,   // v364 B2：无引擎分支，天赋？层数 → 逐层加深/无视防御由 DATA_STATES 接管
-      "爱弥斯": false,   // v365 B3：aimState（震谐轨迹/星屑窗口/光翼共奏追加段）→ DATA_STATES.爱弥斯
-      "陆·赫斯": false,   // v365 B3：luState（终局之释义/黄金裁量/日髓能流）→ DATA_STATES + MODS
-      "莫宁": false,   // v365 B3：mo（静质量能/相对动能/广域观测/挡下）→ DATA_STATES.莫宁
-      "琳奈": false,   // v365 B3：预调色逐层（C3）+ 心之彩层数（C6）→ DATA_STATES.琳奈（她无引擎分支）
-      "千咲": false,   // v374 B4：qxState（虚无绞痕窗口 + 虚湮效应 ICD）→ DATA_STATES.千咲（anyChr 跨角色规则）
-      "嘉贝莉娜": false,   // v374 B4：余火/恶魔位格/内燃烧 → DATA_STATES.嘉贝莉娜（她无引擎分支，翻转零风险）
-      "仇远": false,   // v374 B4：挑灯问剑 → 竹照窗口 → DATA_STATES.仇远（他无引擎分支）
-      "奥古斯塔": false,   // v374 B4：C6【怒霆】追加 2 段 → DATA_STATES.奥古斯塔（他无引擎分支）
-      // ★ v375 B5：卡提希娅**不需要**声明（风蚀来源是「技能命中附加 N 层」= 技能级静态字段 applyEffect/applyStacks
-      //   + applyChainMin 链数门；C6 的形态门是 onlySkills、满层再附加走 zone:"effectSettle"）→ 她保持 legacy 缺省
-      "弗洛洛": false,   // v375 B5：余响（上限24/每层谱曲终末倍率/八重奏爆伤/溢出）→ DATA_STATES.弗洛洛（她无引擎分支）
-      "赞妮": false,   // v378 B6：zf（焰光/烈阳余烬/灼焰）+ ZANFEI_PASSIVE（3/6 链焰光加成、斩棘）→ DATA_STATES.赞妮
-      "菲比": false,   // v378 B6：feiState（祈愿/福音/赦罪·告解 + 1/3 链倍率 + 光噪附加）→ DATA_STATES.菲比
-      "漂泊者-湮灭": false,   // v389 B11：C5「暗涌第5段普攻额外一次50%」→ DATA_STATES.漂泊者-湮灭 的 append（他无引擎分支）
-      // ★ v391 B12b：追击/协同/召唤七条（56 号 §6-Q2）——7 人原地**都没有** legacy 内联分支，
-      //   只在「额外命中类共鸣链」那一串 `_mkE(...)` 与两段协同内联里有各自的一行/一块，本批全部删除后
-      //   改由 DATA_STATES 的 append 规则驱动（卡卡罗 C6 / 凌阳 C5 / 吟霖 C6 / 鉴心 C6 / 莫特斐 C5 /
-      //   莫特斐 C1 / 秋水 C3 / 维里奈 C6）。
-      "吟霖": false, "卡卡罗": false, "凌阳": false, "秋水": false,
-      "莫特斐": false, "维里奈": false, "鉴心": false,
-    }, FEATURES.legacyRoleBranches || {});
+    FEATURES.legacyRoleBranches = Object.assign({}, FEATURES.legacyRoleBranches || {});
     // ★ v388：资源「获取侧」总开关（**默认打开** = 按原文自动积累；轴行「资源」填了值 = 手填优先）
     //   规则/间隔/窗口一律读 data\机制-状态.js 的 window.DATA_RES_GAIN（含原文出处），引擎不写死数值。
     //   开关（控制台/界面）：FEATURES.resAuto["今汐"] = false; recalc();  ← 关掉即回到「轴行手填」的旧口径
@@ -3460,14 +3438,11 @@
     FEATURES.xiangjianBody = (FEATURES.xiangjianBody === undefined) ? true : FEATURES.xiangjianBody;
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
-      if (FEATURES.legacyRoleBranches[cn] !== false) return true;
-      // 失败安全：声明文件没载入 / 该角色没声明 → 退回旧内联分支，不要静默少算
+      // 应急开关：显式写 true = 临时关掉该角色的声明侧（批 1 删过旧内联的角色慎用，见上）
+      if (FEATURES.legacyRoleBranches[cn] === true) return true;
+      // 失败安全：声明文件没载入 / 该角色没声明 → 走旧内联分支，不要静默少算
       const _S = window.DATA_STATES || {};
-      if (!_S[cn]) {
-        if (window.console && console.warn) console.warn("[FEATURES] " + cn + " 没有 DATA_STATES 声明 → 回退旧内联分支");
-        return true;
-      }
-      return false;
+      return !_S[cn];
     }
     window.legacyOn = legacyOn;
 
@@ -4185,7 +4160,9 @@
          multOverride 轴行自定义倍率；null=用技能库
          times       轴行「次数」；实际伤害 = 单次 × times
          resLayers   轴行「资源」层数（今汐韶光/赞妮焰光等）
-         opts        { qingTianUsed, suoJin, luLayers, daniaVpor, targetState, seed... }
+         opts        { mech, targetState, daniaVpor, daniaCores, jrYinYang, jxLayers, ... }
+                     ★ v397：qingTianUsed / suoJin / luLayers / luGolden 这些「旧内联状态透传」已随
+                       状态对象一起删除（清宵·锁暝·陆·赫斯的命中修正改由 mech 的 beforeHit 规则求值）
        返回 detail：
          { dmgVal, dealt, crit, mult, atk, types, castTypes, ... }
          types      = 伤害类型（吃 sdTypes 增伤）
@@ -4357,13 +4334,11 @@
       atkPct += _brk.atk; crit += _brk.crit; cdm += _brk.cdm;
       hpPct += _brk.life; defPct += _brk.def;
       if (_brk.elem && (!sd.elem || sd.elem === _brk.elemType)) elem += _brk.elem;
-      // 声明式命中修正（B0 · v362 · Mech）：FEATURES.legacyRoleBranches[该角色] === false 时，
-      //   下面 4 段旧内联「清宵」分支整段跳过，改由 data\机制-状态.js 的 before 规则求值。
-      //   ★ 位置故意与旧「心识锁定加深」那一行对齐：deep/mult 的累加起点一致（逐位等价的前提）。
-      const _legacyQing = legacyOn("清宵");
-      // ★ v363：卡口从「清宵的开关」改成「本次命中是否挂了声明 token」（opts.mech）。
-      //   opts.mech 只在「该角色 legacy 已关 + 有声明」时由 Mech.pre 返回非 null，
-      //   所以这里不再看清宵的开关——否则把清宵改回 true 会顺带关掉所有其他角色的声明。
+      // 声明式命中修正（B0 · v362 · Mech）：
+      //   ★ v397（迁移批 1）：清宵那 4 段旧内联（心识锁定加深 / 万物和鸣 / 天钧解锁前 / 弦剑强化）
+      //   已**物理删除**，这里只剩声明侧一条通路（data\机制-状态.js 的 before 规则）。
+      //   卡口是「本次命中是否挂了声明 token」（opts.mech）—— 只有该角色有 DATA_STATES 声明时
+      //   由 Mech.pre 返回非 null；不再有「按角色开关跳不跳过」这层判断。
       if (opts && opts.mech && window.Mech) {
         // v378 B6：把「已生效 buff id 清单」交给声明 —— beforeHit 阶段补写的账本条目要能一起记进去
         opts.mech.appliedIds = appliedBuffIds;
@@ -4399,33 +4374,15 @@
           }
         }
       }
-      // 清宵【心识锁定】：目标每层使指定技能加深 2%，前 7 层每层额外 +5%
-      //   ★ v362：整段是旧内联分支，legacyRoleBranches["清宵"]=false 时由上面的 Mech 接管
-      if (_legacyQing && chrCN(chr) === "清宵" && opts && opts.targetState) {
-        const _qs = opts.targetState["心识锁定"];
-        const _qst = _qs ? (_qs.stacks || 0) : 0;
-        if (_qst > 0 && ["z01", "a11", "a12", "a13", "a14", "s11", "z11", "r1"].indexOf(String(sd.id)) >= 0) {
-          deep += 0.02 * _qst + 0.05 * Math.min(7, _qst);
-        }
-      }
-      // 清宵3链【万物和鸣】：施放重击·弦剑期间按心识锁定层数获得，每层使天钧荡煞·昙体仙身（z11）倍率 +3%
-      //   （v357：此前是固定 0.03 的静态 buff 近似，现按实际层数动态计算，用完即移除）
-      //   ★ v362：旧内联分支，legacy 关时由 Mech（DATA_STATES 清宵 before 规则）接管
-      if (_legacyQing && chrCN(chr) === "清宵" && String(sd.id) === "z11" && opts && (opts.qingWanwu || 0) > 0
-        && (((ECHO_CONFIG[chr] || {}).chain) || 0) >= 3) {
-        multBoost += 0.03 * Math.min(25, opts.qingWanwu);
-      }
+      // 清宵【心识锁定】加深 2%/层 + 前 7 层额外 5% —— ★ v397 迁移批 1：旧内联已物理删除，
+      //   现由 DATA_STATES.清宵 的 before 规则在这同一个位置求值（上面的 Mech 块）。
       // 丹瑾4链：轴「资源」列填彤华；≥60 时，缭乱/纷落暴击 +15%
       if ((sd.id === "z11" || sd.id === "z12") && chrCN(chr) === "丹瑾"
         && (((ECHO_CONFIG[chr] || {}).chain) || 0) >= 4 && (resLayers || 0) >= 60) {
         crit += 0.15;
       }
       // 陆·赫斯【黄金的裁量】：日髓能流满300时，斩杀日冕伤害倍率 +110%
-      //   ★ v365 B3：旧内联分支，legacyRoleBranches["陆·赫斯"]=false 时由 机制-修正.js 的同一条 MODS 接管
-      if (legacyOn("陆·赫斯") && chrCN(chr) === "陆·赫斯" && (resLayers || 0) >= 300
-        && ["e11", "e21", "e31"].indexOf(String(sd.id)) >= 0) {
-        multBoost += 1.1;
-      }
+      //   ★ v397 迁移批 1：旧内联已物理删除，现由 机制-修正.js 的同一条 MODS 求值。
       // 达妮娅【放逐·幻灭之形】第2段：每消耗1枚黯核，伤害倍率 +150%
       if (chrCN(chr) === "达妮娅" && String(sd.id) === "r02" && ((resLayers || 0) > 0 || (opts && opts.daniaCores))) {
         const _dc = (opts && opts.daniaCores > 0) ? opts.daniaCores : (resLayers || 0);
@@ -4436,41 +4393,15 @@
         multBoost += 0.5;
       }
       // 爱弥斯【即刻响应】：重击·爱弥斯/机兵暴击伤害 +300%（轴资源>0 表示处于即刻响应）
-      //   ★ v365 B3：旧内联分支，legacy 关时由 机制-修正.js 的同一条 MODS 接管
-      if (legacyOn("爱弥斯") && chrCN(chr) === "爱弥斯" && ["z02", "z12"].indexOf(String(sd.id)) >= 0 && (resLayers || 0) > 0) {
-        cdm += 3.0;
-      }
+      //   ★ v397 迁移批 1：旧内联已物理删除，现由 机制-修正.js 的同一条 MODS 求值。
       // 心6链：步红尘/镇红尘/临寰宇/镇寰宇伤害倍率 +60%
       //   ★ v363 B1 删除：这 4 个技能的 +60% 是 **2 链**的原文（xin_c2_heavy 已按 chain:2 给过），
       //   旧分支按 chain>=6 又给一次 = 6 链双算（1311.json 的 C6 正文里没有这条）。
       // 心6链（真正的 C6 条款由 BUFFS xn_c6_vuln / xin_c6_def 与同奏系统承担，见 机制-状态.js 注释）
       // 锁暝【禁锁契主】（固有·沉契凝锁）：普攻·解伞形 / 旋雷破 倍率 +100%、暴击伤害 +100%（6 链再 +200%）
-      //   ★ v363 B1：旧内联分支，legacy 关时由 data\机制-修正.js 的 DATA_MODS 接管
-      if (legacyOn("锁暝") && chrCN(chr) === "锁暝" && opts && opts.suoJin
-        && ["a04", "a05", "a06", "a07", "a08", "a09"].indexOf(String(sd.id)) >= 0) {
-        multBoost += 1.0;
-        cdm += 1.0;
-        // v363：C6「拥有禁锁契主效果时，锁暝暴击伤害额外提升 200%」此前漏了 → 与声明侧同口径补齐
-        if ((((ECHO_CONFIG[chr] || {}).chain) || 0) >= 6) cdm += 2.0;
-      }
-      if (_legacyQing && chrCN(chr) === "清宵" && !(opts && opts.qingTianUsed)
-        && ["a11", "a12", "a13", "a14", "s11"].indexOf(String(sd.id)) >= 0) {
-        multBoost += 1.0;
-      }
-      // 清宵：重击·弦剑（z01）后，下一次天钧荡煞（z11）倍率 +100%
-      if (_legacyQing && chrCN(chr) === "清宵" && String(sd.id) === "z11" && opts && opts.qingZ01Boost) {
-        multBoost += 1.0;
-      }
-      // 陆·赫斯【终局之释义】：每层使共鸣解放·于永冻中释义倍率 +25%；6链每层额外+40%
-      //   ★ v365 B3：旧内联分支，legacy 关时由 机制-修正.js 的 MODS 接管（luState 为 null → 下面两条自然不会走）
-      if (legacyOn("陆·赫斯") && chrCN(chr) === "陆·赫斯" && String(sd.id) === "r1" && opts && opts.luLayers > 0) {
-        multBoost += 0.25 * opts.luLayers + ((opts.luChain || 0) >= 6 ? 0.40 * opts.luLayers : 0);
-      }
-      // 陆·赫斯黄金裁量：曜之后的下一次空11/日髓阵列 +110%（6链再+136%）
-      if (legacyOn("陆·赫斯") && chrCN(chr) === "陆·赫斯" && ["空11", "a21"].indexOf(String(sd.id)) >= 0
-        && opts && opts.luGolden) {
-        multBoost += 1.10 + ((opts.luChain || 0) >= 6 ? 1.36 : 0);
-      }
+      //   ★ v397 迁移批 1：旧内联已物理删除，现由 data\机制-修正.js 的 DATA_MODS 求值。
+      // 陆·赫斯【终局之释义】每层 +25%（6 链每层再 +40%）、黄金裁量后下一次空11/a21 +110%（6 链再 +136%）
+      //   ★ v397 迁移批 1：这两条旧内联已物理删除，现由 机制-修正.js 的 MODS 求值（luState 对象已删）。
       // 陆·赫斯6链：对有【集谐·干涉】的目标，视为额外+2层集谐干涉
       if (chrCN(chr) === "陆·赫斯" && (((ECHO_CONFIG[chr] || {}).chain) || 0) >= 6
         && opts && opts.targetState && opts.targetState["集谐·干涉"]) {
@@ -4944,7 +4875,8 @@
     };
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
     //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
-    TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, zf, mechMap) {
+    // ★ v397 迁移批 1：第 8 参 `zf`（赞妮旧焰光状态对象）已删除 —— 现在只剩 mechMap（声明侧）。
+    TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap) {
       var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
       // effectMode：技能自带效应只在指定【共鸣模态】下才附加（心的电磁效应只在电磁模态；原文见 1311.json 共鸣回路）
@@ -4973,13 +4905,8 @@
       var ce = (CHARS[ev.chr] && CHARS[ev.chr].effects) || [];
       for (var i = 0; i < ce.length; i++) list.push([ce[i], 1]);
       // 菲比：只有明确写了的技能才叠光噪（a12/a13/a14 等普攻不叠）
-      //   ★ v378 B6：整段是旧内联分支，FEATURES.legacyRoleBranches["菲比"]=false 时由
-      //     DATA_STATES.菲比 的 `on:"effects"` 声明接管（下面那段 `_declEff`）。位置故意对齐：
-      //     旧代码就是在 ce 之后 list.push，声明版也拼在同一位置 → 附加顺序不变。
-      if (legacyOn("菲比") && chrCN(ev.chr) === "菲比") {
-        if (["z11","e11"].indexOf(String(ev.skill)) >= 0) list.push(["光噪效应", 1]);
-        if (String(ev.skill) === "z21" && ev._feiMode === "告解") list.push(["光噪效应", 5]);
-      }
+      //   ★ v378 B6 声明化 / ★ v397 迁移批 1：旧内联（按 legacyOn("菲比") 卡口那段）已物理删除 ——
+      //     现在只走下面 DATA_STATES.菲比 的 `on:"effects"` 声明（_declEff），附加顺序不变。
       // ★ v378 B6：声明式附加效应（通用，不认角色名）—— `on:"effects"` + `say:{effect, stacks}`
       if (mechMap && window.Mech && Mech.effects) {
         var _declEff = Mech.effects(mechMap, ev, sd, ev.t || 0) || [];
@@ -5037,8 +4964,8 @@
         //     伤害与清层仍在这里算（效应系统口径），转化出来的资源账由 Mech.effectAdd 跑 on:"effectAdd" 规则。
         var _convSpec = null;
         if (eff === "光噪效应") {
-          if (zf) _convSpec = { cn: ZANFEI_PASSIVE.key, legacy: true };
-          else if (mechMap && window.Mech && Mech.convertOf) _convSpec = Mech.convertOf(mechMap, eff);
+          // ★ v397 迁移批 1：旧内联（zf 非空）那条分支已删，只剩声明式转换器
+          if (mechMap && window.Mech && Mech.convertOf) _convSpec = Mech.convertOf(mechMap, eff);
         }
         if (_convSpec && targetState[eff] && targetState[eff].stacks > 0) {
           var st = targetState[eff].stacks;
@@ -5047,8 +4974,7 @@
           var dC = effectHitDamage(eff, st, lvC, null, null, boostC, 0);
           dmgSum += dC;
           details.push({ t: ev.t || 0, name: eff, stacks: st, ticks: 1, dmg: dC, boost: boostC, convert: true });
-          if (zf) zanfeiConvert(zf, st, ev.t || 0);
-          else Mech.effectAdd(mechMap, ev.t || 0, eff, st, targetState, null);
+          Mech.effectAdd(mechMap, ev.t || 0, eff, st, targetState, null);
           targetState[eff].stacks = 0;
           targetState[eff].until = ev.t || 0;
           targetState[eff].nextTick = null;      // 清零后重新挂上时再起跳字计时，避免残留 tick
@@ -5157,11 +5083,8 @@
     // ------------------------------------------------------------
     //  说明：这里只负责【资源】这条线（焰光怎么来、怎么花、层数多少）。
     //        光噪本身的伤害仍由既有的 DOT 口径结算（TL.dotStep），不在这里重复计一次伤害。
-    const ZANFEI_PASSIVE = {
-      key: "赞妮", gainPerLayer: 5, gainAfterSkill: { e11: 10, e12: 10 },
-      gainOnBurst: { r01: 50 }, blazeDur: 8, capNormal: 100, capBlaze: 150,
-      spendSkill: "z13", spendCap: 40, emberMax: 60, emberDur: 6
-    };
+    //   ★ v397 迁移批 1：ZANFEI_PASSIVE 常量表已物理删除（数值一律在 data\机制-状态.js 的
+    //   DATA_STATES.赞妮 里；引擎不再保留兜底副本，避免两处数值各改各的）。
     // ============================================================
     //  【同奏】/【响应同奏】—— 官方原文（今汐/心/锁暝 共鸣回路）
     // ------------------------------------------------------------
@@ -5257,18 +5180,9 @@
       }
       return out;
     }
-    function zanfeiInit(chain) { return { yan: 0, blaze: -1, embers: [], conv: 0, spent: 0, auto: 0, chain: chain || 0, spentBlaze: 0, c6used: false }; }
-    function zanfeiCap(zf, t) { return (zf.blaze >= 0 && t <= zf.blaze) ? ZANFEI_PASSIVE.capBlaze : ZANFEI_PASSIVE.capNormal; }
-    function zanfeiGain(zf, n, t) { if (!n) return; zf.yan = Math.min(zanfeiCap(zf, t), zf.yan + n); }
-    // 光噪层数 → 烈阳余烬（同层数）+ 焰光（每层5点）。由「附加即结算」调用（见 TL.applyEffects 的 zf 分支）
-    function zanfeiConvert(zf, n, t) {
-      if (!zf || !n) return 0;
-      zf.conv += n;
-      for (let i = 0; i < n; i++) zf.embers.push(t + ZANFEI_PASSIVE.emberDur);
-      if (zf.embers.length > ZANFEI_PASSIVE.emberMax) zf.embers = zf.embers.slice(-ZANFEI_PASSIVE.emberMax);
-      zanfeiGain(zf, ZANFEI_PASSIVE.gainPerLayer * n, t);
-      return n;
-    }
+    // ★ v397 迁移批 1：zanfeiInit / zanfeiCap / zanfeiGain / zanfeiConvert 四个旧内联工具函数
+    //   与 ZANFEI_PASSIVE 常量表已物理删除 —— 焰光的「层数→资源」换算现在只有一条通路：
+    //   data\机制-状态.js 的 DATA_STATES.赞妮（res + effectConvert + 规则），引擎不再持有这份数值。
     // 该技能是否会给目标「附加」光噪（与 TL.applyEffects 的判定保持一致：技能级 eff/applyEffect + 角色级 effects）
     function spectroApplier(sd, chr) {
       const list = [];
@@ -5294,24 +5208,24 @@
                        stateSnap = 命中时目标效应层数
                        targetState = 命中后目标状态快照（v306 新增）
                        manual = {pre,flag}（v278 手动前置）
-                       zf/hg/mo/aim/chainHit 等机制快照
+                       zf/hg/mo/aim/chainHit 等机制快照（zf/mo/aim 现在由 DATA_STATES 的 logView 产出）
          cum           账本累计总伤
          cumSeries[]   累计曲线点
          buffs[]       结束时仍存在的 buff（含动态 buff）
          energy/xin/suo/qing/dania/aimSync/aimReso/lu/targetState 等资源终态
          effTotal/effDetail/hg/jx 等效应/偏谐汇总
        内部状态（都在本函数闭包内，不要从 UI 直接改）：
-         zf            赞妮焰光/烈阳余烬
          hg            偏谐值槽
          duet          同奏持有/同奏增益
+         _mech         声明式角色状态（Mech.initTeam：清宵/锁暝/爱弥斯/陆·赫斯/莫宁/千咲/菲比/赞妮…）
          xinRes        心 应世心/照世心/统御
-         suoRes        锁暝 妄执/念起念深念劫/禁锁契主/协契
-         qingRes       清宵 琴心/剑韵/心剑意
          daniaRes      达妮娅 黯核/共形/虚质
-         aimSync/aimReso 爱弥斯 同步率/共鸣率
-         luState       陆·赫斯 日髓/层数
+         aimSync/aimReso 爱弥斯 同步率/共鸣率（引擎常量，不属于已声明化的 aimState）
          targetState   目标身上的效应/偏移/干涉/CD
          buffMap       当前生效 buff（id→buff 对象）
+         ★ v397 迁移批 1：以下 9 个角色专属状态对象已**物理删除**（机制全部在 DATA_STATES 里）：
+           zf（赞妮焰光）/ mo（莫宁质能）/ feiState（菲比祈愿·福音）/ luState（陆·赫斯日髓）/
+           qingState + qingRes（清宵）/ suoRes（锁暝）/ aimState（爱弥斯）/ qxState（千咲）
        事件循环阶段（从上到下）：
          1. 手动前置（pre/flag）→ 顶资源
          2. 切换角色/同奏解析/模态/动态 buff 刷新
@@ -5373,16 +5287,9 @@
       let prevT = 0;                                    // 上一步时间（用于 stateTick）
       let effTotal = 0;                                 // 效应自身伤害累计
       const effDetail = [];                             // 效应伤害明细
-      // 赞妮在队才开【焰光】追踪（不在队就不产生任何影响）；chain 决定 3/6 链的动态加成
-      //   ★ v378 B6：FEATURES.legacyRoleBranches["赞妮"] === false 时 zf 不再创建 ——
+      // 赞妮【焰光】追踪（不在队就不产生任何影响）
+      //   ★ v378 B6 声明化 / ★ v397 迁移批 1：zf 旧状态对象已物理删除 ——
       //     焰光/烈阳余烬/灼焰/斩棘/3&6 链全部由 data\机制-状态.js 的 DATA_STATES.赞妮 驱动（_mech 里）。
-      const _legacyZan = legacyOn(ZANFEI_PASSIVE.key);
-      const zanKey = [...axisChrs].find(function (c) { return chrCN(c) === ZANFEI_PASSIVE.key; });
-      let _zanCfg = zanKey ? (ECHO_CONFIG[zanKey] || null) : null;
-      if (!_zanCfg && zanKey) {
-        for (const _k in ECHO_CONFIG) { if (chrSame(_k, zanKey)) { _zanCfg = ECHO_CONFIG[_k]; break; } }
-      }
-      const zf = (zanKey && _legacyZan) ? zanfeiInit(_zanCfg ? (_zanCfg.chain || 0) : 0) : null;
       // 【同奏】：只在队伍里确实有人能持有/响应时才跑
       const duetRespChrs = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).duetResp; });
       const duetCanHold = [...axisChrs].some(function (c) { return !!DUET.gainOn[chrCN(c)] || !!DUET.gainCond[chrCN(c)]; });
@@ -5514,37 +5421,15 @@
       const ssKey = [...axisChrs].find(function (c) { return chrCN(c) === "穗穗"; });
       const ssChain = ssKey ? ((ECHO_CONFIG[ssKey] || {}).chain || 0) : 0;
       const suoChain = suoKey ? ((ECHO_CONFIG[suoKey] || {}).chain || 0) : 0;
-      // ★ v363 B1：FEATURES.legacyRoleBranches["锁暝"] === false 时 suoRes 不再创建，
-      //   妄执/念相/禁锁契主/协契/延奏窗口全部由 data\机制-状态.js 的 DATA_STATES.锁暝 驱动（_mech 里）。
-      const _legacySuo = legacyOn("锁暝");
-      const suoRes = (suoKey && _legacySuo) ? { wangzhi: 0, phase: "念起", jinsuoUntil: 0, xieqiUntil: 0, outroReadyUntil: 0 } : null;   // 妄执 / 念起·念深 / 禁锁契主 / 协契
-      const qingKey = [...axisChrs].find(function (c) { return chrCN(c) === "清宵"; });
-      // ★ v362 B0：FEATURES.legacyRoleBranches["清宵"] === false 时，下面这套 qingRes/qingState 不再创建，
-      //   清宵的资源/层数/章节窗口改由 data\机制-状态.js 的声明 + window.Mech 解释器驱动（_mech 里）。
-      const _legacyQ = legacyOn("清宵");
-      const qingRes = (qingKey && _legacyQ) ? { qin: 0, jian: 0, jinsheng: false, xinjian: 0 } : null;   // 琴心/剑韵/金声玉振/心剑意
-      // 清宵（v357 P0）：【清邪剑诀】层数、【万物和鸣】层数、【巨阙灭迹】触发时刻进入状态，
-      //   替掉 C1/C3/C6 以前「固定按 1 层估」的写法（原文见 appfeng 1413.json 的 mingzuo）
-      const qingChain = qingKey ? ((ECHO_CONFIG[qingKey] || {}).chain || 0) : 0;
-      const qingLockMax = qingChain >= 2 ? 25 : 15;   // 2链：心识锁定层数上限 15 → 25
-      const qingState = (qingKey && _legacyQ) ? {
-        tianUsed: false, z01Boost: false, tianxin: true,   // 天钧解锁 / 弦剑强化 / 天心空明
-        jue: qingChain >= 1 ? 25 : 0,   // 【清邪剑诀】1链进战斗 25 层（上限 25）；0 链没有这个资源
-        lastJue: -999,  // 上次【巨阙灭迹】时刻（每秒至多触发 1 次）
-        wanwu: 0,       // 【万物和鸣】层数（3链，施放 z11 后移除）
-      } : null;
-      // 触发【巨阙灭迹】的技能：普攻·弦剑 a01-a04 / 空中攻击·弦剑 空1-空4 / 普攻·昙体仙身 a11-a14
-      const QING_JE_TRIGGER = ["a01", "a02", "a03", "a04", "空1", "空2", "空3", "空4", "a11", "a12", "a13", "a14"];
-      // 声明式角色状态（B0 · v362）：只为「有 DATA_STATES 声明 + legacy 已关」的角色建，其余为空 Map。
+      // ★ v397 迁移批 1：锁暝的 suoRes 旧状态对象已物理删除（妄执/念相/禁锁契主/协契/延奏窗口
+      //   全部由 data\机制-状态.js 的 DATA_STATES.锁暝 驱动，_mech 里）。
+      // 声明式角色状态（B0 · v362）：只为「有 DATA_STATES 声明」的角色建，其余为空 Map。
+      //   ★ v397 迁移批 1：清宵的 qingRes/qingState（琴心/剑韵/心剑意/天钧/万物和鸣/清邪剑诀）与
+      //   陆·赫斯的 luState（日髓/终局之释义/黄金裁量）同样已物理删除 —— 现在只有声明侧一条通路。
       const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();
       // ★ v378 B6：声明式资源的「轴行初值」（菲比【祈愿】/【福音】可在轴行 qy/fy 手填）
       if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);
-      const luKey = [...axisChrs].find(function (c) { return chrCN(c) === "陆·赫斯"; });
-      // ★ v365 B3：legacy 关时 luState 不再创建，终局之释义/黄金裁量/日髓能流改由 DATA_STATES.陆·赫斯 驱动
-      const _legacyLu = legacyOn("陆·赫斯");
-      const luState = (luKey && _legacyLu) ? { layers: 0, golden: false, energy: 0 } : null;   // 终局之释义 / 黄金裁量 / 日髓能流
       const _luView = function () {
-        if (luState) return luState;
         const _st = _mech.get("陆·赫斯");
         if (!_st) return null;
         return { layers: _st.res.layers, golden: !!_st.res.golden, energy: _st.res.energy };
@@ -5562,17 +5447,9 @@
         "桃祈": { a21: 30, a22: 30, a23: 30 },
         "鉴心": { e21: 12, e31: 12, e32: 12, e33: 12, e34: 12 }
       };
-      const feiKey = [...axisChrs].find(function (c) { return chrCN(c) === "菲比"; });
-      const feiChain = feiKey ? ((ECHO_CONFIG[feiKey] || {}).chain || 0) : 0;
-      // ★ v378 B6：FEATURES.legacyRoleBranches["菲比"] === false 时 feiState 不再创建 ——
-      //   祈愿/福音/赦罪·告解/1·3 链动态倍率全部由 data\机制-状态.js 的 DATA_STATES.菲比 驱动。
-      const _legacyFei = legacyOn("菲比");
-      const feiState = (feiKey && _legacyFei) ? { mode: null, qiyuan: 0, fuyin: 0 } : null;   // 祈愿/福音 + 赦罪/告解（z11 / e11 进入）
-      if (feiState) {
-        const _fr = axis.filter(function (r) { return chrCN(r.chr) === "菲比"; })[0] || {};
-        feiState.qiyuan = Math.max(0, Math.min(100, _fr.qy == null ? 100 : Number(_fr.qy)));
-        feiState.fuyin = Math.max(0, Math.min(100, _fr.fy == null ? 0 : Number(_fr.fy)));
-      }
+      // 菲比（v378 B6 声明化）：祈愿/福音/赦罪·告解/1·3 链动态倍率 + 光噪附加全部由
+      //   data\机制-状态.js 的 DATA_STATES.菲比 驱动；feiState 旧状态对象
+      //   ★ v397 迁移批 1：已物理删除（轴行 qy/fy 初值由 Mech.seedAxis 直接读）。
       const xinMode = xinKey ? modeOfChr(xinKey) : null;
       // 心 C1【授以舟楫渡潮生】·电磁模态：「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次」
       //   → 轴起点（进战）即 50 层；12 秒的重复触发在单轴内不重复建模（进战只有一次）。
@@ -5600,12 +5477,9 @@
       const aimDeep = new Map();   // chr -> { until, up }
       // 爱弥斯·震谐轨迹：响应【震谐·干涉】→ +10 层（上限 30 / 30s）；
       //   光翼共奏（e01/e11）额外 5 段，星屑共振（r21）后 10 段；每层使追加伤害倍率 +4%
-      // ★ v365 B3：legacy 关时 aimState 不再创建（震谐轨迹/星屑窗口/免消耗全部由 DATA_STATES.爱弥斯 驱动）
-      const _legacyAim = legacyOn("爱弥斯");
-      const aimState = (aimMode === "震谐" && _legacyAim) ? { trail: 0, until: -1, starUntil: -1, freeNext: false, extra: 0, peak: 0 } : null;
-      // 只读视图（诊断面板/测试沿用旧字段名）：legacy on 读 aimState，off 读 DATA_STATES.爱弥斯
+      //   ★ v397 迁移批 1：aimState 旧状态对象已物理删除 —— 震谐轨迹/星屑窗口/免消耗
+      //   全部由 DATA_STATES.爱弥斯 驱动（下面 _aimView 只是给诊断面板/测试的只读视图）。
       const _aimView = function () {
-        if (aimState) return { trail: aimState.trail, peak: aimState.peak, extra: aimState.extra, starUntil: aimState.starUntil };
         const _st = _mech.get("爱弥斯");
         if (!_st) return null;
         return { trail: _st.res.trail, peak: _st.res.peak, extra: _st.res.extra, starUntil: _st.res.starUntil };
@@ -5681,8 +5555,8 @@
       const ynKey = [...axisChrs].find(function (c) { return chrCN(c) === "尤诺"; });
       const ynState = ynKey ? { stacks: 0, until: 0, start: 0, domainUntil: 0, lastTick: 0, chain: ((ECHO_CONFIG[ynKey] || {}).chain || 0) } : null;
       // 千咲：虚无绞痕 → 直接伤害附加虚湮效应（4链 1s，基础 2s）
-      const qxKey = [...axisChrs].find(function (c) { return chrCN(c) === "千咲"; });
-      const qxState = qxKey ? { until: 0, lastVoid: -99, chain: ((ECHO_CONFIG[qxKey] || {}).chain || 0) } : null;
+      //   ★ v397 迁移批 1：qxState 旧状态对象已物理删除（窗口/ICD 由 DATA_STATES.千咲 的
+      //   anyChr 跨角色规则驱动，见 Mech.preAny）。
       // 釉瑚：4 个吉兆（e02-e05）→ 诗中物 e11 的对偶/联珠/合说加成
       const yhKey = [...axisChrs].find(function (c) { return chrCN(c) === "釉瑚"; });
       const yhState = yhKey ? { charms: [], chain: ((ECHO_CONFIG[yhKey] || {}).chain || 0) } : null;
@@ -5765,16 +5639,12 @@
         }
       }
       // 莫宁：静质量能 / 相对动能 / 广域观测模式
-      //   ★ v365 B3：legacy 关时 mo 不再创建，整条质能等价链由 DATA_STATES.莫宁 驱动
+      //   ★ v397 迁移批 1：mo 旧状态对象已物理删除，整条质能等价链由 DATA_STATES.莫宁 驱动
       //     （block:true 的规则 = 旧代码的「未满挡下」，经 token.blocked 传回本函数）
       const moKey = [...axisChrs].find(function (c) { return chrCN(c) === "莫宁"; });
-      const _legacyMo = legacyOn("莫宁");
-      const mo = (moKey && _legacyMo)
-        ? { mode: "基准", jing: 0, xiang: 0, wideUntil: -1, z11: 0, z21: 0, blocked: 0 } : null;
-      const _moLive = !!mo || (!!moKey && !!(window.Mech && Mech.isLive && Mech.isLive("莫宁")));
-      // 只读视图（诊断面板/测试沿用旧 mo 字段名）：legacy on 读 mo，off 读 DATA_STATES.莫宁
+      const _moLive = !!moKey && !!(window.Mech && Mech.isLive && Mech.isLive("莫宁"));
+      // 只读视图（诊断面板/测试沿用旧 mo 字段名）：读 DATA_STATES.莫宁
       const _moView = function () {
-        if (mo) return { mode: mo.mode, jing: mo.jing, xiang: mo.xiang, z11: mo.z11, z21: mo.z21, blocked: mo.blocked, wideUntil: mo.wideUntil };
         const _st = _mech.get("莫宁");
         if (!_st) return null;
         const r = _st.res;
@@ -5811,8 +5681,6 @@
         const _flag = !!ev.flag;
         if (_pre > 0 || _flag) {
           const _skPre = String(ev.skill);
-          if (zf && _skPre === "z13") zf.yan = _pre > 0 ? _pre : Math.max(zf.yan, ZANFEI_PASSIVE.spendCap);
-          if (luState && ["e11", "e21", "e31"].indexOf(_skPre) >= 0) luState.energy = _pre > 0 ? _pre : 300;
           if (daniaRes && _skPre === "r31") daniaRes.conformal = _pre > 0 ? _pre : 100;
           if (daniaRes && _skPre === "r02") daniaRes.cores = _pre > 0 ? _pre : Math.max(daniaRes.cores, 3);
           if (daniaRes && ["a11", "a12", "a13", "a14"].indexOf(_skPre) >= 0 && _hitOpts) {
@@ -5821,14 +5689,12 @@
           if (aimSync && ["e01", "e11"].indexOf(_skPre) >= 0) aimSync.value = _pre > 0 ? _pre : 100;
           if (aimSync && _skPre === "r31") aimSync.value = _pre > 0 ? _pre : 100;
           if (aimReso && _skPre === "r31") aimReso.value = _pre > 0 ? _pre : 100;
-          if (qingRes && _skPre === "z11") qingRes.xinjian = _pre > 0 ? _pre : 100;
-          // 声明式「前置/满足」（B0 · v362）：legacy 关掉的角色由 Mech 的 on:"manual" 规则顶资源
+          // 声明式「前置/满足」（B0 · v362）：有 DATA_STATES 声明的角色由 Mech 的 on:"manual" 规则顶资源
+          //   ★ v397 迁移批 1：清宵心剑意 / 锁暝妄执 / 陆·赫斯日髓 / 莫宁静质量能·相对动能 这几条旧内联
+          //   的「前置」入口已随状态对象一起删除（声明侧对应规则在位）。
           if (_mech.size && window.Mech) Mech.manual(_mech, ev, (ev.t || 0), _pre, _flag);
           if (xinRes && _skPre === "z04") xinRes.ying = _pre > 0 ? _pre : 100;
           if (xinRes && _skPre === "z06") xinRes.zhao = 0;
-          if (suoRes && (_skPre === "e03" || _skPre === "e04")) suoRes.wangzhi = _pre > 0 ? _pre : 800;
-          if (mo && _skPre === "z11") mo.jing = _pre > 0 ? _pre : 100;
-          if (mo && _skPre === "z21") mo.xiang = _pre > 0 ? _pre : 100;
           if (duet && _flag) {
             duet.stacks = Math.max(1, duet.stacks);
             duet.until = (ev.t || 0) + DUET.stackDur;
@@ -6008,21 +5874,8 @@
           if (_skA === "r31") { aimSync.value = 0; if (aimReso) aimReso.value = 0; }
         }
         // 陆·赫斯：斩杀日冕 +1 层终局之释义；r1 消耗
-        if (luState && chrCN(ev.chr) === "陆·赫斯") {
-          const _skL = String(ev.skill);
-          if (_hitOpts) {
-            _hitOpts.luLayers = luState.layers;
-            _hitOpts.luGolden = luState.golden;
-            _hitOpts.luChain = (ECHO_CONFIG[ev.chr] || {}).chain || 0;
-          }
-          if (sd && sd.type === "变奏") luState.energy = Math.min(300, luState.energy + 100);
-          if (["e11", "e21", "e31"].indexOf(_skL) >= 0) {
-            luState.layers = Math.min(3, luState.layers + 1);
-            const _luE = Math.max(ev.res || 0, luState.energy);
-            if (_skL === "e31") luState.golden = (_luE >= 300);
-            if (luState.energy >= 100) luState.energy -= 100;
-          }
-        }
+        //   ★ v397 迁移批 1：luState 旧内联已物理删除 —— 层数/日髓/黄金裁量全由
+        //   DATA_STATES.陆·赫斯 的规则 + 机制-修正.js 的 MODS 驱动（_luView 只读声明态）。
         // 达妮娅：熵变强化 / 黯核 / 虚质粒子（v356 修正：r21=布景30s、r31=幻灭12s；C3 上限5/6s）
         if (daniaRes && chrCN(ev.chr) === "达妮娅") {
           const _tD = ev.t || 0, _skD = String(ev.skill);
@@ -6095,28 +5948,8 @@
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
           });
         }
-        // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）
-        //   ★ v362：旧内联分支，legacy 关时由上面的 Mech 接管（qingRes 此时为 null）
-        if (qingRes && chrCN(ev.chr) === "清宵") {
-          const _skQ = String(ev.skill);
-          if (_hitOpts) {
-            _hitOpts.qingTianUsed = !!(qingState && qingState.tianUsed);
-            _hitOpts.qingZ01Boost = !!(qingState && qingState.z01Boost);
-            _hitOpts.qingWanwu = qingState ? qingState.wanwu : 0;   // 3链：本次 z11 的万物和鸣层数
-          }
-          if (_skQ === "e01") {
-            qingRes.qin = Math.min(100, qingRes.qin + 45 + (qingRes.jinsheng ? 30 : 0));
-            qingRes.jinsheng = false;
-          } else if (_skQ === "变1") {
-            qingRes.jian = Math.min(100, qingRes.jian + 30);
-            qingRes.jinsheng = true;
-          } else if (_skQ === "z01") {
-            qingRes.qin = 0; qingRes.jian = 0;
-          }
-          if (_skQ === "z11" && qingState) qingState.tianUsed = true;
-          if (_skQ === "z01" && qingState) qingState.z01Boost = true;   // 弦剑→下一次天钧 +100%
-          if (_skQ === "z11" && qingState) { qingState.z01Boost = false; qingState.tianxin = false; qingRes.xinjian = 0; }
-        }
+        // 清宵：琴心（行罚+45；金声玉振再+30）/ 剑韵（改韵易调+30）/ 天钧·万物和鸣章节
+        //   ★ v397 迁移批 1：整段旧内联已物理删除，现由 DATA_STATES.清宵 的 pre 规则（上面的 Mech.pre）求值。
         // 锁暝【共鸣技能·拢伞形·破隙】的**跨系统副作用**（同奏系统 + 协奏能量）：
         //   原文「锁暝拥有同奏时，若施放共鸣技能·拢伞形·破隙则移除同奏及自身的【同奏增益】，
         //        消耗20点协奏能量…」——这两条不属于 suoRes（同奏是跨角色系统、协奏能量是 energyState），
@@ -6126,40 +5959,12 @@
           energyState.set("锁暝", Math.max(0, (energyState.get("锁暝") || 0) - 20));   // 消耗20协奏
         }
         // 锁暝：妄执（共鸣解放/变奏 +200；上限800）
-        //   ★ v363：旧内联分支，legacy 关时由 DATA_STATES.锁暝 的 pre/after 规则接管（suoRes 此时为 null）
-        //   念劫的账本标记（hits[].detail.suoPhase）在声明侧也要写：它是纯展示字段，按技能判定不涉状态
+        //   念劫的账本标记（hits[].detail.suoJinjie）在声明侧也要写：它是纯展示字段，按技能判定不涉状态
         if (chrCN(ev.chr) === "锁暝" && (String(ev.skill) === "a10" || String(ev.skill) === "a11") && _hitOpts) {
           _hitOpts.suoJinjie = true;
         }
-        if (suoRes && chrCN(ev.chr) === "锁暝") {
-          const _skS = String(ev.skill);
-          if (_hitOpts) _hitOpts.suoJin = (ev.t || 0) < suoRes.jinsuoUntil;
-          if (_skS === "r01" || (sd && sd.type === "变奏")) {
-            suoRes.wangzhi = Math.min(800, suoRes.wangzhi + 200);
-          }
-          if (_skS === "e01") {
-            suoRes.jinsuoUntil = (ev.t || 0) + 12; suoRes.wangzhi = 0;   // 破隙：禁锁契主12s
-          }
-          if (_skS === "a10" || _skS === "a11") {
-            suoRes.phase = "念劫";
-            if (_hitOpts) _hitOpts.suoJinjie = true;
-          }
-          if (_skS === "r01" || _skS === "a10") suoRes.outroReadyUntil = (ev.t || 0) + 8;   // 解锁协契延奏窗口
-          if (_skS === "延1" && duet && duet.stacks > 0) {
-            suoRes.xieqiUntil = (ev.t || 0) + 30;   // 有同奏→协契30s
-            const _nx = nextChrMap.get(ev);
-            if (_nx && (ev.t || 0) < suoRes.outroReadyUntil) {
-              const _vX = 0.30 + 0.20 * Math.min(2, duet.stacks);   // 30% + 20%/层，最多+40%
-              buffMap.set("suo_xieqi_elem", {
-                id: "suo_xieqi_elem", name: "锁暝协契·导电增伤",
-                zone: "elem", elemType: "导电", value: _vX, start: (ev.t || 0), end: (ev.t || 0) + 8,
-                forChr: [_nx], scope: "team", who: "锁暝协契"
-              });
-            }
-          }
-          if (_skS === "e03") suoRes.phase = "念深";
-          else if (_skS === "e04" || _skS === "a10" || _skS === "a11") suoRes.phase = "念起";
-        }
+        //   ★ v397 迁移批 1：suoRes 旧内联（妄执/念劫/禁锁契主/协契窗口）已物理删除 ——
+        //   全部由 DATA_STATES.锁暝 的 pre/after 规则接管（含协契 buff 的 emit 声明）。
         // 心：应世心 / 照世心（变奏应世相 +60；同奏下变奏照世相 +300）
         if (xinRes && chrCN(ev.chr) === "心") {
           const _skX = String(ev.skill);
@@ -6217,46 +6022,13 @@
           }
         }
         // 莫宁：静质量能 / 相对动能 / 广域观测（官方原文见 MONING 注释）
-        //   ★ v365 B3：legacy 关时 mo=null，下面整段（旧内联分支）跳过；
+        //   ★ v397 迁移批 1：mo 旧状态对象与整段旧内联已物理删除 ——
         //     同样的语义由 DATA_STATES.莫宁 的 pre 规则跑（已在上面 Mech.pre 里执行完），
         //     「未满挡下」通过 token.blocked 传回来，这里只负责取出来给账本/UI 用。
         let _moOK = true, _moWhy = "";
-        const _moJingBefore = mo ? mo.jing : (_hitOpts.mech && _hitOpts.mech.snap ? (Number(_hitOpts.mech.snap.jing) || 0) : 0);
-        const _moXiangBefore = mo ? mo.xiang : (_hitOpts.mech && _hitOpts.mech.snap ? (Number(_hitOpts.mech.snap.xiang) || 0) : 0);
-        if (!mo && _mechBlocked) { _moOK = false; _moWhy = (_hitOpts.mech && _hitOpts.mech.blockWhy) || ""; }
-        if (mo && chrCN(ev.chr) === "莫宁") {
-          const _skM = String(ev.skill), _tM = ev.t || 0;
-          if (mo.mode === "广域" && _tM > mo.wideUntil) { mo.mode = "基准"; mo.xiang = 0; }
-          const _segsM = (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1;
-          if (_skM === "变1") {
-            mo.mode = "广域"; mo.wideUntil = _tM + MONING.wideDur; mo.jing = 0; mo.xiang = 0;
-            hg.fieldUntil = _tM + MONING.fieldDur;
-            moFieldBuffs(buffMap, _tM);
-          } else if (mo.mode === "基准") {
-            if (MONING.jingSkills.indexOf(_skM) >= 0) {
-              mo.jing = Math.min(MONING.jingMax, mo.jing + MONING.gain * Math.max(1, _segsM));
-            }
-            if (_skM === "z11") {
-              if (mo.jing >= MONING.jingMax - 1e-9) {
-                mo.jing = 0; mo.mode = "广域"; mo.wideUntil = _tM + MONING.wideDur; mo.xiang = 0; mo.z11++;
-                hg.fieldUntil = _tM + MONING.fieldDur;
-                moFieldBuffs(buffMap, _tM);
-              } else { _moOK = false; _moWhy = "静质量能未满 " + Math.round(mo.jing) + "/100"; mo.blocked++; }
-            } else if (_skM === "z21") {
-              _moOK = false; _moWhy = "基准模式下无法施放重击·反演"; mo.blocked++;
-            }
-          } else {
-            if (MONING.xiangSkills.indexOf(_skM) >= 0) {
-              mo.xiang = Math.min(MONING.xiangMax, mo.xiang + MONING.gain * Math.max(1, _segsM));
-            }
-            if (_skM === "z21") {
-              if (mo.xiang >= MONING.xiangMax - 1e-9) { mo.xiang = 0; mo.z21++; }
-              else { _moOK = false; _moWhy = "相对动能未满 " + Math.round(mo.xiang) + "/100"; mo.blocked++; }
-            } else if (_skM === "z11") {
-              _moOK = false; _moWhy = "广域观测模式下无法施放位势转换"; mo.blocked++;
-            }
-          }
-        }
+        const _moJingBefore = (_hitOpts.mech && _hitOpts.mech.snap ? (Number(_hitOpts.mech.snap.jing) || 0) : 0);
+        const _moXiangBefore = (_hitOpts.mech && _hitOpts.mech.snap ? (Number(_hitOpts.mech.snap.xiang) || 0) : 0);
+        if (_mechBlocked) { _moOK = false; _moWhy = (_hitOpts.mech && _hitOpts.mech.blockWhy) || ""; }
         // ── 偏谐值槽：处决合法性 + 莫宁谐振场累积效率 ──
         const _isHarm = !!sd && sd.type === "谐度破坏";
         const _tEv = ev.t || 0;
@@ -6284,12 +6056,7 @@
           Mech.harm(_mech, _tEv, targetState, _hs.details);
         }
         // 清宵【心识锁定】：队伍每次附加【集谐·干涉】→ 目标 +1 层（上限 15；2链 25；3链每次 +2 层）
-        //   ★ v362：旧内联分支，legacy 关时由上面的 Mech harm 规则接管
-        if (_legacyQ && _hs.details && _hs.details.some(function (d) { return /集谐·干涉/.test(String(d.kind || "")); })) {
-          const _q0 = targetState["心识锁定"] || { stacks: 0, until: 0 };
-          const _qAdd = qingChain >= 3 ? 2 : 1;   // 3链：凝识附加的集谐干涉升为 2 层
-          targetState["心识锁定"] = { stacks: Math.min(qingLockMax, (_q0.stacks || 0) + _qAdd), until: _tEv + 30 };
-        }
+        //   ★ v397 迁移批 1：旧内联已物理删除，由上面的 Mech harm 规则求值。
         // 莫宁【观测标记】→【干涉标记】（共鸣回路 + C1 + C2）
         //   回路原文（_scripts\_appfeng-cache\1209.json skill[2]）：
         //     「队伍中的角色对拥有观测标记的目标造成【谐度破坏】伤害后，莫宁为目标附加干涉标记，持续 8 秒。
@@ -6338,36 +6105,15 @@
           }
         }
         // 爱弥斯·震谐轨迹：队友响应震谐干涉 → +10 层；r21 星屑共振 + 下一次光翼共奏免消耗
-        if (aimState) {
-          if (_tEv > aimState.until) aimState.trail = 0;
-          if (_hs.details.some(function (d) { return d.kind === "震谐·干涉"; })) {
-            aimState.trail = Math.min(30, aimState.trail + 10);
-            aimState.until = _tEv + 30;
-            if (aimState.trail > aimState.peak) aimState.peak = aimState.trail;
-          }
-          if (chrCN(ev.chr) === "爱弥斯" && String(ev.skill) === "r21") {
-            aimState.starUntil = _tEv + 30;
-            aimState.freeNext = true;
-          }
-        }
+        // 爱弥斯·震谐轨迹（队友响应震谐干涉 → +10 层；r21 星屑共振 + 下一次光翼共奏免消耗）
+        //   ★ v397 迁移批 1：aimState 旧内联已物理删除，这段推进由 DATA_STATES.爱弥斯 的
+        //   on:"harm" / on:"hit" 规则（Mech.harm / Mech.post）在同一位置执行。
         if (_hs.dmg) { effTotal += _hs.dmg; for (const _hd of _hs.details) effDetail.push(_hd); }
-        // ---- 赞妮【焰光】状态推进（灼焰形态超时 / 余烬过期 / 上限回收）——必须排在「附加即结算」之前 ----
-        if (zf) {
-          if (zf.blaze >= 0 && (ev.t || 0) > zf.blaze) zf.blaze = -1;          // 灼焰形态 8s 到点
-          zf.embers = zf.embers.filter(function (u) { return u > (ev.t || 0); });  // 烈阳余烬每层 6s
-          if (zf.yan > zanfeiCap(zf, ev.t || 0)) zf.yan = zanfeiCap(zf, ev.t || 0);
-        }
-        // zf 传进 applyEffects：赞妮在场时「光噪附加即结算」（只对光噪，其它异常效应不受影响）
-        // 菲比：把当前赦罪/告解态传给效应层（z21 只有告解才加5层光噪）
-        //   ★ v378 B6：这句与下面那条 C1 都是旧内联分支，legacyRoleBranches["菲比"]=false 时由
-        //     DATA_STATES.菲比 的 `on:"effects"` / `phase:"after"` 声明接管（见 26 号台账 §4.7）。
-        if (legacyOn("菲比") && feiState && chrCN(ev.chr) === "菲比") ev._feiMode = feiState.mode;
-        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, zf, _mech);   // P3d
-        // 菲比1链·告解：共鸣解放启明之誓愿把光噪附加至目标上限（10层）
-        if (legacyOn("菲比") && feiState && feiChain >= 1 && feiState.mode === "告解" && String(ev.skill) === "r1" && !ev.skipEffects) {
-          targetState["光噪效应"] = { stacks: 10, until: (ev.t || 0) + 30 };
-          appliedEffects.add("光噪效应");
-        }
+        // ---- 赞妮【焰光】状态推进 + 菲比的赦罪/告解态 ----
+        //   ★ v397 迁移批 1：zf（赞妮焰光/烈阳余烬/灼焰）与 feiState（菲比祈愿/福音/赦罪·告解）
+        //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
+        //   pre/post/effects 规则跑（Mech.pre / Mech.post / Mech.convertOf 在各自位置）。
+        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech);   // P3d
         // ★ v371：`_ap.dmg` 为 0 但仍有明细 = 本次只有【电磁爆发】溢出（无伤害）→ 也要进明细，
         //   否则「溢出了几层」在诊断面板/测试里看不到（此前 v370 及以前不会出现 0 伤害明细）
         if (_ap.dmg || (_ap.details && _ap.details.length)) { effTotal += _ap.dmg; for (const _ad of _ap.details) effDetail.push(_ad); }
@@ -6693,20 +6439,8 @@
           }
         }
         // 千咲：虚无绞痕 + 直接伤害附加虚湮效应
-        //   ★ v374 B4：整段已搬到 data\机制-状态.js（DATA_STATES.千咲，规则带 anyChr:true 走 Mech.postAny），
-        //     这里保留旧内联分支作回退：FEATURES.legacyRoleBranches["千咲"]=true 时才会跑。
-        if (qxState && !ev.auto && legacyOn("千咲")) {
-          const _tQ = ev.t || 0;
-          if (chrCN(ev.chr) === "千咲") qxState.until = _tQ + 30;
-          if (_tQ <= qxState.until) {
-            const _qIcd = qxState.chain >= 4 ? 1 : 2;
-            if (_tQ - qxState.lastVoid >= _qIcd) {
-              stackAdd(targetState, "虚湮效应", 1, _tQ, teamHasQX, _effCap);
-              appliedEffects.add("虚湮效应");
-              qxState.lastVoid = _tQ;
-            }
-          }
-        }
+        //   ★ v397 迁移批 1：qxState 旧内联已物理删除 —— 千咲【虚无绞痕】窗口 + 虚湮效应 ICD
+        //   全在 data\机制-状态.js 的 DATA_STATES.千咲（规则带 anyChr:true，走 Mech.preAny）。
         // 奥古斯塔：造成伤害时获得护盾（0.5s ICD）
         const _soh = (!ev.auto && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit) ? CHARS[ev.chr].shieldOnHit : null;
         if (_soh && _soh.requires && _soh.requires.indexOf(String(ev.skill)) >= 0) {
@@ -6842,7 +6576,7 @@
         }
         // 莫宁重击·反演命中 → 观测标记 30s
         //   v366（B3 报告 Q7）：C1【缄默的观测者】「莫宁为目标附加观测标记时，将同时附加干涉标记」→ 一条挂上两条
-        if ((mo || _moLive) && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "z21" && _moOK) {
+        if (_moLive && chrCN(ev.chr) === "莫宁" && String(ev.skill) === "z21" && _moOK) {
           const _tZ = ev.t || 0;
           targetState["观测标记"] = { stacks: 1, until: _tZ + 30 };
           if ((((ECHO_CONFIG[moKey] || {}).chain) || 0) >= 1) {
@@ -6875,80 +6609,10 @@
         if (_raSpend) _resUse = _raSpend.use;
         const _spendManual = (ev.spend !== undefined && ev.spend !== null && ev.spend !== "");
         if (sd.resMax && _resUse > sd.resMax) _resUse = sd.resMax;   // 层数上限（如焰光单次至多40）——旧存档填过大也不会越界
-        if (zf) {
-          const _isZan = chrCN(ev.chr) === ZANFEI_PASSIVE.key;
-          if (_isZan) {
-            const _sk = String(ev.skill);
-            if (ZANFEI_PASSIVE.gainAfterSkill[_sk]) zanfeiGain(zf, ZANFEI_PASSIVE.gainAfterSkill[_sk], ev.t || 0);
-            if (ZANFEI_PASSIVE.gainOnBurst[_sk]) {
-              zf.blaze = (ev.t || 0) + ZANFEI_PASSIVE.blazeDur;                 // 重燃 → 先进入灼焰形态（上限 100→150）
-              zf.spentBlaze = 0; zf.c6used = false;
-              zanfeiGain(zf, ZANFEI_PASSIVE.gainOnBurst[_sk], ev.t || 0);       // 再「立即获得50点焰光」
-              // 6链：灼焰形态内焰光低于70点 → 回复至70点（每次灼焰1次）
-              if (zf.chain >= 6 && !zf.c6used && zf.yan < 70) { zf.yan = 70; zf.c6used = true; }
-            }
-            if (_sk === "r11") {
-              // 3链：灼焰期间每消耗1点焰光 → 终绝最后一段倍率 +8%，上限 +1200%
-              if (zf.chain >= 3 && zf.spentBlaze > 0) {
-                nowActive.push({
-                  id: "zan_c3_dyn", zone: "multAdd", value: Math.min(1200, 8 * zf.spentBlaze),
-                  onlySkills: ["r11"], name: "赞妮3链·终绝焰光加成"
-                });
-              }
-              zf.blaze = -1;                                                  // 终绝将至之刻 → 退出灼焰形态
-            }
-            // ② 重斩·终夜 / 破晓 / 将明：焰光消耗
-            //    终夜：自动消耗至多40（资源列手填>0 时以资源列为准）；消耗量决定倍率加成。
-            //    破晓/将明：文本只说“消耗焰光”，不提升倍率；用轴行「消耗」手填，避免硬猜。
-            if (_sk === ZANFEI_PASSIVE.spendSkill || _sk === "z11" || _sk === "z12") {
-              let _use = 0;
-              if (_spendManual) {
-                _use = Math.min(ZANFEI_PASSIVE.spendCap, Math.max(0, Number(ev.spend) || 0), zf.yan);
-              } else if (_sk === ZANFEI_PASSIVE.spendSkill && !(ev.res > 0)) {
-                _use = Math.min(ZANFEI_PASSIVE.spendCap, zf.yan);
-              }
-              if (_use > 0 || _spendManual) {
-                zf.yan -= _use; zf.spent += _use;
-                if (zf.blaze >= 0 && (ev.t || 0) <= zf.blaze) zf.spentBlaze += _use;
-                if (_sk === ZANFEI_PASSIVE.spendSkill) {
-                  if (_spendManual || !(ev.res > 0)) _resUse = _use;
-                  // 6链：终夜每消耗1点焰光 → 本次倍率额外 +40%（加算）
-                  if (zf.chain >= 6 && _use > 0) {
-                    nowActive.push({
-                      id: "zan_c6_dyn", zone: "multAdd", value: 40 * _use,
-                      onlySkills: ["z13"], name: "赞妮6链·终夜焰光加成"
-                    });
-                  }
-                  // 6链：焰光低于70点 → 回复至70点（每次灼焰1次）
-                  if (zf.chain >= 6 && !zf.c6used && zf.yan < 70) { zf.yan = 70; zf.c6used = true; }
-                }
-              }
-            }
-          }
-        }
-        // 菲比：祈愿/福音资源 + 赦罪 / 告解状态 + 1/3/6 链
-        if (feiState && chrCN(ev.chr) === "菲比") {
-          const _fsk = String(ev.skill);
-          // 祈愿：普攻/闪避反击/共鸣技能命中获取；福音：共鸣解放回复
-          if (["a01","a02","a03","s1","s2","e01"].indexOf(_fsk) >= 0) feiState.qiyuan = Math.min(100, feiState.qiyuan + (_fsk === "e01" ? 20 : 10));
-          if (_fsk === "r1") feiState.fuyin = Math.min(100, feiState.fuyin + 30);
-          if (_fsk === "z11" || _fsk === "e11") {
-            if (feiState.qiyuan >= 100 && feiState.fuyin <= 0) {
-              feiState.qiyuan = 0;                       // 消耗全部祈愿
-              feiState.mode = (_fsk === "z11") ? "赦罪" : "告解";
-            }
-          }
-          if (_fsk === "z21") feiState.fuyin = Math.max(0, feiState.fuyin - (feiState.mode === "赦罪" ? 15 : 30));
-          if (_fsk === "r1" && feiState.mode) {
-            let _fm = 0;
-            if (feiState.mode === "赦罪") _fm = (feiChain >= 1 ? 4.80 : 2.55);
-            else if (feiState.mode === "告解") _fm = 0.90;
-            if (_fm) nowActive.push({ id:"fei_c1_dyn", zone:"mult", value:_fm, onlySkills:["r1"], name:"菲比·启明之誓愿状态倍率" });
-          }
-          if (_fsk === "z21" && feiChain >= 3 && feiState.mode) {
-            nowActive.push({ id:"fei_c3_dyn", zone:"mult", value:(feiState.mode === "赦罪" ? 0.91 : 2.49), onlySkills:["z21"], name:"菲比3链·星辉倍率" });
-          }
-        }
+        // ---- 赞妮【焰光】/ 菲比【祈愿·福音·赦罪·告解】的资源推进 ----
+        //   ★ v397 迁移批 1：zf 与 feiState 两个旧状态对象的整段推进（增长/灼焰/消耗/6 链回补/
+        //   祈愿福音积累/赦罪·告解切换/1·3 链动态倍率）已物理删除 —— 全部由
+        //   DATA_STATES.赞妮 / DATA_STATES.菲比 的 pre·after·beforeHit 规则与 机制-修正.js 的 MODS 求值。
         const whiteAtk = whiteAtkOf(ev.chr);
         // 本技能自带护盾：本次 hit 也视为“获护盾后”，供景燃4链等价判断
         const _sgNow = SHIELD_GRANT[chrCN(ev.chr)] && SHIELD_GRANT[chrCN(ev.chr)][String(ev.skill)];
@@ -7003,43 +6667,11 @@
           ledger.hits[ledger.hits.length - 1].targetState = _ts;
         })();
         if (daniaRes && String(ev.skill) === "r02") daniaRes.cores = 0;   // 放逐第2段消耗全部黯核
-        if (luState && String(ev.skill) === "r1") luState.layers = 0;      // 共鸣解放消耗终局之释义
-        if (luState && ["空11", "a21"].indexOf(String(ev.skill)) >= 0) luState.golden = false;   // 强化只给下一次
         if (xinRes && String(ev.skill) === "z04") xinRes.ying = 0;   // 步红尘消耗100应世心
         if (xinRes && String(ev.skill) === "z06") xinRes.zhao = 0;   // 临寰宇：照世心耗尽
-        if (suoRes && (String(ev.skill) === "e03" || String(ev.skill) === "e04")) suoRes.wangzhi = 0;   // 锁妄念/无舍念清空妄执
-        if (suoRes && (String(ev.skill) === "a10" || String(ev.skill) === "a11")) suoRes.phase = "念起";   // 刻心念结束→念起
-        // 清宵【天心空明】：施放重击·弦剑（z01）→ 目标附加心识锁定（默认 3 层；2链强化为 6 层）
-        //   3链【万物和鸣】/6链【清邪剑诀】都取「施放弦剑期间目标心识锁定的最高层数」作为层数
-        //   ★ v362：整段是旧内联分支，legacyRoleBranches["清宵"]=false 时由下面的 Mech post 规则接管
-        if (qingState && chrCN(ev.chr) === "清宵") {
-          const _skQ2 = String(ev.skill);
-          if (_skQ2 === "z01") {
-            const _q3 = targetState["心识锁定"] || { stacks: 0, until: 0 };
-            const _qAdd3 = qingChain >= 2 ? 6 : 3;
-            const _lockNow = Math.min(qingLockMax, (_q3.stacks || 0) + _qAdd3);
-            targetState["心识锁定"] = { stacks: _lockNow, until: _tEv + 30 };
-            if (qingChain >= 3) qingState.wanwu = Math.min(25, _lockNow);   // 3链：万物和鸣 = 锁定层数
-            if (qingChain >= 6) qingState.jue = Math.min(25, _lockNow);     // 6链：清邪剑诀 = 锁定层数
-          }
-          // 1链【巨阙灭迹】：普攻·弦剑 / 空中攻击·弦剑 / 普攻·昙体仙身 造成伤害后，若持有【清邪剑诀】，
-          //   移除全部层数并追加一次巨阙灭迹（a9：400% 气动、普攻伤害），每秒至多触发 1 次；
-          //   每移除 1 层使目标受巨阙灭迹伤害 +4%/2s；6链再按心识锁定层数加深（每层 2%，前 7 层每层额外 5%）
-          if (qingChain >= 1 && QING_JE_TRIGGER.indexOf(_skQ2) >= 0 && qingState.jue > 0 && (_tEv - qingState.lastJue) >= 1) {
-            const _jeN = qingState.jue;
-            const _lockJ = (targetState["心识锁定"] || {}).stacks || 0;
-            qingState.jue = 0;
-            qingState.lastJue = _tEv;
-            const _naQ = nowActive.slice();
-            if (qingChain >= 1) _naQ.push({ id: "qing_c1_vuln_dyn", zone: "vuln", value: 0.04 * _jeN, onlySkills: ["a9"], name: "清宵1链·巨阙灭迹+4%×" + _jeN + "层" });
-            if (qingChain >= 6 && _lockJ > 0) _naQ.push({ id: "qing_c6_vuln2_dyn", zone: "vuln", value: 0.02 * _lockJ + 0.05 * Math.min(7, _lockJ), onlySkills: ["a9"], name: "清宵6链·巨阙灭迹按心识锁定" + _lockJ + "层加深" });
-            const _sdJ = skillDef(ev.chr, "a9");
-            const _rJ = Engine.Damage.hit(ev.chr, "a9", _naQ, whiteAtk, null, 1, 0, _hitOpts);
-            TL.record(ledger, { t: _tEv, chr: ev.chr, skill: "a9", times: 1, qingJue: true }, _sdJ, _rJ, _naQ, targetState);
-            ledger.hits[ledger.hits.length - 1].qingJue = { removed: _jeN, lock: _lockJ, left: qingState.jue };
-          }
-          if (_skQ2 === "z11") qingState.wanwu = 0;   // 3链：施放天钧荡煞后移除万物和鸣
-        }
+        // 清宵【天心空明】/ 3链【万物和鸣】/ 1&6链【巨阙灭迹】：
+        //   ★ v397 迁移批 1：整段为 suoRes/luState 同期清理的旧内联，已物理删除 ——
+        //   心识锁定落层、万物和鸣/清邪剑诀取层、巨阙灭迹追加 a9 命中全部由 DATA_STATES.清宵 的 post 规则求值。
         // 声明式「命中后」（B0 · v362 · Mech）：target / take / append / emit / log
         //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
         if (_mech.size && window.Mech) {
@@ -7087,9 +6719,8 @@
             }
           }
         }
-        if (zf) ledger.hits[ledger.hits.length - 1].zf = { yan: zf.yan, embers: zf.embers.length, conv: zf.conv, spent: zf.spent, res: _resUse };    // 偏谐值累积：每段命中 +gain × 累积效率（莫宁谐振场 +50%）；处决后 lockout 秒内不累积
-        // ★ v378 B6：声明版资源快照进账本（旧代码上面那一行；两边二选一，不会双写）
-        else if (_mech.size && window.Mech && Mech.logView) {
+        // ★ v378 B6 / v397：声明版资源快照进账本（旧代码 `if (zf) …` 那行已随 zf 一起删除）
+        if (_mech.size && window.Mech && Mech.logView) {
           const _lv = Mech.logView(_mech, targetState, _tEv, (sd && (sd.code || sd.id)) || ev.skill, _resUse);
           if (_lv) ledger.hits[ledger.hits.length - 1][_lv.key] = _lv.value;
         }
@@ -7140,24 +6771,9 @@
             ledger.hits[ledger.hits.length - 1].attachedOf = String(ev.skill);
           }
         }
-        // 爱弥斯·光翼共奏（震谐模态）：额外 5 段；星屑共振 10 段；每层震谐轨迹 +4% 倍率
-        if (aimState && chrCN(ev.chr) === "爱弥斯" && (String(ev.skill) === "e01" || String(ev.skill) === "e11")) {
-          const _star = _tEv < aimState.starUntil;
-          const _n = _star ? 10 : 5;
-          const _layers = aimState.trail;
-          const _free = aimState.freeNext;
-          if (_free) aimState.freeNext = false;
-          else { aimState.trail = 0; aimState.until = -1; }
-          const _mult31 = 109.35 * (1 + 0.04 * _layers);
-          ledger.hits[ledger.hits.length - 1].aimMain = { trail: _layers, n: _n, star: _star, free: _free };
-          const _sd31 = skillDef(ev.chr, "e31");
-          for (let _i = 0; _i < _n; _i++) {
-            const _r31 = Engine.Damage.hit(ev.chr, "e31", nowActive, whiteAtk, _mult31, 1, 0, _hitOpts);
-            TL.record(ledger, { t: _tEv, chr: ev.chr, skill: "e31", times: 1, aim: true }, _sd31, _r31, nowActive, targetState);
-            ledger.hits[ledger.hits.length - 1].aim = { trail: _layers, n: _n, star: _star, free: _free, idx: _i + 1 };
-          }
-          aimState.extra += _n;
-        }
+        // 爱弥斯·光翼共奏（震谐模态）：额外 5 段 / 星屑共振 10 段 / 每层震谐轨迹 +4% 倍率
+        //   ★ v397 迁移批 1：aimState 旧内联（上面整段）已物理删除 —— 这段追加命中由
+        //   DATA_STATES.爱弥斯 的 append 规则（logIdx:true，逐段记 hits[].aim）在 Mech.post 里产出。
         // 相里要1链：万方法则额外 6 个衍构模体，每个 8% 倍率（共鸣解放）
         //   ★ v385 B8补丁批 Q2：原文（1305.json mingzuo C1 / 官方 wiki 逐字一致）「额外生成 6 个衍构模体
         //   攻击目标，**伤害倍率为共鸣技能万方法则的 8%**」——「万方法则的倍率」被 C6 放大 76% 之后，
@@ -7394,8 +7010,9 @@
           return { mode: _mv.mode, jing: Math.round(_mv.jing), xiang: Math.round(_mv.xiang), z11: _mv.z11, z21: _mv.z21, blocked: _mv.blocked, wideUntil: _mv.wideUntil, interfere: !!targetState["干涉标记"] };
         })(),   // 莫宁资源终态
         dy: dyMode ? { mode: dyMode, targets: [...dyNext.keys()] } : null,   // 达妮娅延奏模态
-        zf: zf ? zf : ((_mech.size && window.Mech && Mech.logView) ? (function () {
-          // ★ v378 B6：声明版焰光终态（旧代码返回 zf 对象；这里把 logView 的字段摊平，测试读 .yan/.conv/.spent 同上）
+        zf: ((_mech.size && window.Mech && Mech.logView) ? (function () {
+          // ★ v378 B6 / v397：声明版焰光终态（旧代码返回 zf 对象；这里把 logView 的字段摊平，
+          // 测试读 .yan/.conv/.spent 同上）。zf 旧对象已在迁移批 1 物理删除。
           const _lv = Mech.logView(_mech, targetState, prevT, "", 0);
           return _lv ? _lv.value : null;
         })() : null),   // 赞妮焰光终态（null = 队伍里没有赞妮）
@@ -7421,10 +7038,11 @@
         energy: Object.fromEntries(energyState),
         xin: xinRes,
         xinTxy: xinTxy ? { v: xinTxy.v, max: xinTxy.max } : null,   // v366：【霆心域】终态（层数 / 上限 100）
-        suo: suoRes || (function () {
+        // ★ v397 迁移批 1：suoRes / qingRes 旧对象已删 —— 下面直接给声明态的只读视图
+        //   （字段名与旧对象兼容，诊断面板/测试沿用旧字段名）
+        suo: (function () {
           const _st = _mech.get("锁暝");
           if (!_st) return null;
-          // legacy 关：返回 Mech 状态，字段名与旧 suoRes 兼容（phase 由数字还原成中文）
           const _r = Object.assign({}, _st.res);
           _r.phase = ({ 0: "念起", 1: "念深", 2: "念劫" })[_r.phase] || "念起";
           _r.jinsuoUntil = _r.jinsuo;
@@ -7432,9 +7050,9 @@
           _r.outroReadyUntil = _r.outroWin;
           return _r;
         })(),
-        qing: qingRes || (function () {
+        qing: (function () {
           const _st = _mech.get("清宵");
-          return _st ? _st.res : null;    // legacy 关：返回 Mech 状态（字段名与旧 qingRes/qingState 兼容）
+          return _st ? _st.res : null;
         })(),
         dania: daniaRes,
         aimSync: aimSync ? aimSync.value : null,
