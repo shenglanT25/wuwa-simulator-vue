@@ -1418,9 +1418,14 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
     if (chr && !CHARS.has(chr)) hard("S5", `${t}.chr="${chr}" 不是已知角色（空串 = 与角色无关的全局项）`);
     if (!Array.isArray(it.skills)) hard("S5", `${t}.skills 必须是数组（空数组 = 只在顶部汇总条出现）`);
     else {
+      // ★ v425：每条近似项**必须能就地勾**（用户 2026-11-19 第 3 次点名）→ `skills` 不许为空；
+      //   全局项（`chr` 空）的锚写 `"*"`（任意轴行都出提示），角色专属项写该角色真正读它的技能 code。
+      if (!it.skills.length) hard("S5", `${t}.skills 是空数组 —— 这条近似项只能在顶部汇总条勾，轴行里看不到（用户要求「全都要能就地勾」）`);
+      if (it.skills.indexOf("*") >= 0 && chr) hard("S5", `${t}.skills 里有 "*"（任意行），但 chr="${chr}" —— "*" 只允许出现在全局项（chr 为空串）上`);
       const codes = chr ? codesOf(chr) : null;
       for (const s of it.skills) {
         if (typeof s !== "string" || !s) { hard("S5", `${t}.skills 里有空/非字符串项`); continue; }
+        if (s === "*") continue;
         if (codes && codes.indexOf(s) < 0) hard("S5", `${t}.skills 里的 "${s}" 不是 ${chr} 的技能 code（轴行上永远不会出提示）`);
       }
     }

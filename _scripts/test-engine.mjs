@@ -15312,8 +15312,10 @@ export async function runAll() {
       var htmlA11 = AP.rowHtml('达妮娅','a11');
       var htmlA01 = AP.rowHtml('达妮娅','a01');
       var htmlXie = AP.rowHtml('zan','谐1');
-      var htmlOther = AP.rowHtml('达妮娅','z01');          // 没在 skills 里的行 → 空
-      var htmlFei = AP.rowHtml('菲比','a11');              // 别人身上不出达妮娅的提示
+      var htmlOther = AP.rowHtml('达妮娅','z01').indexOf('虚质粒子') >= 0 ? 1 : 0;   // 没在 skills 里的行 → 不出角色专属项
+      var htmlFei = AP.rowHtml('菲比','a11').indexOf('虚质粒子') >= 0 ? 1 : 0;       // 别人身上不出达妮娅的提示
+      // ★ v425：全局项（skills 里写 "*"）现在**任何行都会出一行合并提示** —— 这不是泄漏，是设计：
+      //   本条判定只看「角色专属项有没有串到别人的行上」，全局项另由 C401 单独守。
       var bar = AP.barHtml();      // 进场形态
       var S = window.DATA_STATES['达妮娅'];
       var buInit = S.res.bu.init, huanInit = S.res.huan.init;
@@ -15335,7 +15337,7 @@ export async function runAll() {
         a11:htmlA11.length, a11HasHint:htmlA11.indexOf('虚质粒子') >= 0, a11HasBox:htmlA11.indexOf('type=\\"checkbox\\"') >= 0,
         a11HasCost:htmlA11.indexOf('每次消耗<input') >= 0, a11HasGain:htmlA11.indexOf('每次获得<input') >= 0,
         a01HasGain:htmlA01.indexOf('每次获得<input') >= 0, a01HasCost:htmlA01.indexOf('每次消耗<input') >= 0,
-        xieHas:htmlXie.indexOf('偏谐值') >= 0, other:htmlOther.length, fei:htmlFei.length,
+        xieHas:htmlXie.indexOf('偏谐值') >= 0, other:htmlOther, fei:htmlFei,
         bar:bar.length, barHasCnt:bar.indexOf('当前开着') >= 0, barHasBox:bar.indexOf('type=\\"checkbox\\"') >= 0,
         buInit:buInit, huanInit:huanInit, m0:m0, mAfter:mAfter, mAfter31:mAfter31, mOld:mOld, mBack:mBack });
     })()`));
@@ -15671,6 +15673,87 @@ export async function runAll() {
       + "｜不在 DATA_FILES（保存不会 JSON 化它）" + (dfBlock.indexOf('声骸-推荐.js') < 0);
   } catch (e) { n400 = String(e.message); }
   add("C400", "官方推荐配装只读展示(D1)", c400, n400);
+
+  // ============================================================
+  //  C401（v425 · 用户 2026-11-19 第 3 次口径「全都要能就地勾 + 有一份清单」）
+  //   ① 数据形态：`DATA_APPROX.items` 每条 `skills` **非空**（= 轴行里看得见、能就地勾）；
+  //      角色专属项（chr 非空）**不许**锚 `"*"`（那会让它在所有人的每一行都出现，认错了归属）
+  //   ② 行内可达：逐条用 `Approx.rowHtml` 渲染一个代表行，必须出现该条 id 的勾选框
+  //      （`setApprox('<id>'`）—— 这条守的是「不是只有达妮娅那几条能就地勾」
+  //   ③ 清单同步：`机制交流\98-近似机制清单.md` 里逐条出现它的 `name`（只改 data 不改文档 = FAIL）
+  //   ④ 已接线项 `younuo_domain`：默认开 = 旧口径；关掉后数字降；关掉再打开一位不差
+  //      （尤诺的 tick 是 anyChr 规则 → 用队友的命中推进时间，否则她自己每条技能都会刷新层数）
+  // ============================================================
+  let c401 = false, n401 = "";
+  try {
+    const md = await fs.readFile(path.join(WS, "机制交流", "98-近似机制清单.md"), "utf8");
+    const o = JSON.parse(run(`(function(){
+      var items = (window.DATA_APPROX || {}).items || [];
+      var AP = window.Approx;
+      var badShape = [], notInRow = [];
+      var rows = {};
+      items.forEach(function(it){
+        var sk = Array.isArray(it.skills) ? it.skills : [];
+        if (!sk.length) badShape.push(it.id + ':empty');
+        if (it.chr && sk.indexOf('*') >= 0) badShape.push(it.id + ':charStar');
+        var chrRow = it.chr ? it.chr : '\u83f2\u6bd4';
+        var sidRow = it.chr ? sk.filter(function(s){ return s !== '*'; })[0] : (sk.indexOf('*') >= 0 ? 'a11' : sk[0]);
+        rows[it.id] = chrRow + '|' + sidRow;
+        var html = AP.rowHtml(chrRow, sidRow);
+        if (html.indexOf("setApprox('" + it.id + "'") < 0) notInRow.push(it.id + '@' + rows[it.id]);
+      });
+      // ④ younuo_domain：开 → 关 → 开（尤诺 e4 开领域 + 变1 给 5 层，之后靠队友命中按 0.5 秒涨层）
+      ensureChar('\u5c24\u8bfa'); ensureChar('\u83f2\u6bd4');
+      ECHO_CONFIG['\u5c24\u8bfa'].chain = 0; ECHO_CONFIG['\u83f2\u6bd4'].chain = 0;
+      var mk = function(t, chr, sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function axis(){ return [mk(1.0,'\u5c24\u8bfa','e4'), mk(2.0,'\u5c24\u8bfa','\u53d81'),
+        mk(3.0,'\u83f2\u6bd4','a11'), mk(4.5,'\u83f2\u6bd4','a11'), mk(6.0,'\u83f2\u6bd4','a11'), mk(7.5,'\u83f2\u6bd4','a11')]; }
+      var probe = function(){
+        var r = runSimulation(axis(), null);
+        var y = ((r.mech || {})['\u5c24\u8bfa'] || {}); y = y.res || y;
+        return { cum: r.cum, stacks: y.stacks,
+          deep: (r.buffs || []).filter(function(b){ return b.id === 'yn_c1_deep'; }).map(function(b){ return b.value; })[0] };
+      };
+      delete window.FEATURES.approx['younuo_domain'];
+      var on = probe();
+      AP.set('younuo_domain', false);
+      var off = probe();
+      AP.set('younuo_domain', true);
+      var back = probe();
+      delete window.FEATURES.approx['younuo_domain'];
+      return JSON.stringify({ n: items.length,
+        wired: items.filter(function(it){ return it.wired !== false; }).map(function(it){ return it.id; }),
+        badShape: badShape, notInRow: notInRow, rows: rows,
+        on: on, off: off, back: back });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    // ③ 文档同步（node 侧判断：data 里的 name 逐条要能在 98 号找到）
+    const names = JSON.parse(run(`JSON.stringify(((window.DATA_APPROX||{}).items||[]).map(function(it){ return it.id + String.fromCharCode(1) + it.name; }))`));
+    const mdMissing = [];
+    for (const pair of names) {
+      const cut = pair.indexOf("\u0001");
+      const id = pair.slice(0, cut), nm = pair.slice(cut + 1);
+      if (md.indexOf(nm) < 0) mdMissing.push(id + ':' + nm);
+    }
+    c401 = o.n >= 28 && o.badShape.length === 0 && o.notInRow.length === 0
+      && mdMissing.length === 0
+      && o.on.stacks === 10 && o.off.stacks === 5                  // 关掉 → 层数不再涨
+      && Math.abs(o.on.deep - 0.40) < 1e-9 && Math.abs(o.off.deep - 0.20) < 1e-9
+      && o.on.cum > o.off.cum + 1                                   // 关掉 → 数字降
+      && eq(o.on.cum, o.back.cum) && o.back.stacks === 10;           // 打开 → 一位不差
+    n401 = "近似项 " + o.n + " 条（已接进计算 " + o.wired.join("/") + "）"
+      + "｜形态问题 " + o.badShape.length + " 条、行内不可达 " + o.notInRow.length + " 条"
+      + "、98 号缺名 " + mdMissing.length + " 条"
+      + "｜尤诺满月领域：开 " + o.on.cum.toFixed(3) + "（层 " + o.on.stacks + " / 加深 " + o.on.deep + "）"
+      + " → 关 " + o.off.cum.toFixed(3) + "（层 " + o.off.stacks + " / 加深 " + o.off.deep + "）"
+      + "，差 " + (o.on.cum - o.off.cum).toFixed(3)
+      + " → 再打开 " + o.back.cum.toFixed(3);
+    if (o.notInRow.length) n401 += "｜不可达：" + o.notInRow.slice(0, 5).join(",");
+    if (o.badShape.length) n401 += "｜形态：" + o.badShape.slice(0, 5).join(",");
+    if (mdMissing.length) n401 += "｜缺名：" + mdMissing.slice(0, 3).join(",");
+  } catch (e) { n401 = String(e.message); }
+  add("C401", "近似项全部就地可勾+清单同步", c401, n401);
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

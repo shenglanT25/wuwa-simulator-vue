@@ -3238,23 +3238,43 @@
         FEATURES.approxVals[id][key] = Math.max(lo, Math.min(hi, n));
         return true;
       },
-      // 本行要出哪些近似项（chr 空 = 与角色无关的全局项；skills 为空 = 本项不出行内提示）
+      // 本行要出哪些近似项。
+      //   · `skills` 里写 `"*"` 的 = **全局项**（与角色无关，任何轴行都该能就地勾）
+      //   · 其余按「技能 code 命中 + （chr 空 = 全局，或角色匹配）」筛
+      //   ★ v425：`"*"` 是为了让「武器谐振层数 / 长窗口常驻 / 叠层按满层…」这些全局项
+      //     也能在轴行里就地勾（用户口径：不要只挂在顶部条上）。全局项在 rowHtml 里
+      //     **合并成一行**，所以行高不会被刷屏。
       forRow: function (chr, sid) {
         const cn = String((typeof chrCN === "function") ? chrCN(chr) : (chr || ""));
         const code = String(sid == null ? "" : sid);
         return this.items().filter(function (it) {
           if (!it || !it.id) return false;
-          if (!Array.isArray(it.skills) || it.skills.indexOf(code) < 0) return false;
-          return (!it.chr) || it.chr === cn;
+          const sk = Array.isArray(it.skills) ? it.skills : [];
+          const any = sk.indexOf("*") >= 0;
+          if (!any && sk.indexOf(code) < 0) return false;
+          if (it.chr && it.chr !== cn) return false;
+          return true;
         });
       },
       // 轴行内提示（一小行文字 + 勾选框 + 可选手填框）。立即重算，不弹窗、不切页面。
+      //   ★ v425：拆两段 —— 角色专属项逐条一行；全局项（`"*"`）**合并成一行**（`全局近似：[✓]A [✓]B`）。
       rowHtml: function (chr, sid) {
         const list = this.forRow(chr, sid);
         if (!list.length) return "";
         const self = this;
         const esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
-        return list.map(function (it) {
+        const isAny = function (it) { return (Array.isArray(it.skills) ? it.skills : []).indexOf("*") >= 0; };
+        const box = function (it) {
+          const on = self.on(it.id);
+          return '<label style="cursor:pointer;white-space:nowrap" title="' + esc("缺什么：" + (it.lack || "")
+            + "\n\n现在怎么算：" + (it.now || "") + "\n\n关掉怎么算：" + (it.off || "")
+            + "\n\n影响：" + (it.effect || "") + "\n\n开/关的差：" + (it.delta || "")) + '">'
+            + '<input type="checkbox" ' + (on ? "checked" : "") + ' style="width:11px;height:11px;accent-color:var(--gold);cursor:pointer;vertical-align:-1px"'
+            + ' onchange="setApprox(\'' + it.id + '\', this.checked)" onclick="event.stopPropagation()">'
+            + (it.chr ? esc(it.chr) + "·" : "") + esc(it.name) + (it.wired === false ? "（登记）" : "")
+            + '</label>';
+        };
+        const own = list.filter(function (it) { return !isAny(it); }).map(function (it) {
           const on = self.on(it.id);
           const col = on ? "var(--gold)" : "var(--txt3)";
           const inputs = (it.inputs || []).filter(function (f) {
@@ -3277,6 +3297,12 @@
             + inputs + (it.wired === false ? '<span style="opacity:.7">（登记项·暂不影响数字）</span>' : "")
             + '</div>';
         }).join("");
+        const glob = list.filter(isAny);
+        const globLine = glob.length
+          ? '<div style="font-size:9px;line-height:1.5;color:var(--txt3);white-space:nowrap">⚠ 全局近似：'
+            + glob.map(box).join(" ") + '</div>'
+          : "";
+        return own + globLine;
       },
       // 轴表顶部汇总条：一眼看到「当前哪些近似项是开着的」，也能就地勾
       barHtml: function () {
