@@ -5,11 +5,11 @@
  "canonKey": "穗穗",
  "elem": "冷凝",
  "role": "辅助",
- "generatedAt": "2026-11-19T13:18:02.829Z",
+ "generatedAt": "2026-11-19T15:39:31.872Z",
  "engine": {
-  "git": "5694ba4",
+  "git": "0740d7c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "44d1bd5071a3e2b3952b4ecb40f37ac1c625eb739b032d92c58e9078dab5dc05",
+  "htmlSha": "17487aaaa5ecaf763f425af1bd3297fc41acd84f1c4cc5d1876407beb92ac80a",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -1178,19 +1178,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 13874.453,
+    "targetDmg": 15801.461,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 177.69,
-      "dmg": 13874.453,
+      "dmg": 15801.461,
       "auto": 0
      }
     ],
-    "soloDmg": 11980.017,
+    "soloDmg": 13643.908,
     "soloHits": 1,
-    "ratio": 1.158132998,
+    "ratio": 1.158133066,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1592,17 +1592,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 11980.017,
+    "targetDmg": 13643.908,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 177.69,
-      "dmg": 11980.017,
+      "dmg": 13643.908,
       "auto": 0
      }
     ],
-    "soloDmg": 11980.017,
+    "soloDmg": 13643.908,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",

@@ -5,11 +5,11 @@
  "canonKey": "da",
  "elem": "热熔",
  "role": "副C/辅",
- "generatedAt": "2026-11-19T13:26:57.070Z",
+ "generatedAt": "2026-11-19T15:39:31.759Z",
  "engine": {
-  "git": "5694ba4",
+  "git": "0740d7c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "44d1bd5071a3e2b3952b4ecb40f37ac1c625eb739b032d92c58e9078dab5dc05",
+  "htmlSha": "17487aaaa5ecaf763f425af1bd3297fc41acd84f1c4cc5d1876407beb92ac80a",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -485,7 +485,7 @@
    "skill": "r02",
    "skillName": "放逐·幻灭之形第二段伤害",
    "skillType": "共鸣解放",
-   "mult": 112.01,
+   "mult": 448.04,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -497,91 +497,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5438.762,
+     "dmg": 21755.049,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 112.01,
-       "dmg": 5438.762,
+       "mult": 448.04,
+       "dmg": 21755.049,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 5954.791,
+     "dmg": 23819.164,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 112.01,
-       "dmg": 5954.791,
+       "mult": 448.04,
+       "dmg": 23819.164,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 8336.708,
+     "dmg": 26201.081,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 156.814,
-       "dmg": 8336.708,
+       "mult": 492.844,
+       "dmg": 26201.081,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 8336.708,
+     "dmg": 35133.267,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 156.814,
-       "dmg": 8336.708,
+       "mult": 660.859,
+       "dmg": 35133.267,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 8336.708,
+     "dmg": 35133.267,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 156.814,
-       "dmg": 8336.708,
+       "mult": 660.859,
+       "dmg": 35133.267,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 8336.708,
+     "dmg": 35133.267,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 156.814,
-       "dmg": 8336.708,
+       "mult": 660.859,
+       "dmg": 35133.267,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 8336.708,
+     "dmg": 58562.646,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 156.814,
-       "dmg": 8336.708,
+       "mult": 660.859,
+       "dmg": 58562.646,
        "auto": 0
       }
      ]
@@ -590,7 +590,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=5954.791 / c2=8336.708（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=23819.164 / c2=26201.081 / c3=35133.267 / c6=58562.646（共 5 档）"
   },
   {
    "id": "case/达妮娅/e01",
@@ -649,52 +649,52 @@
     },
     {
      "chain": 3,
-     "dmg": 5814.262,
+     "dmg": 72574.52,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 104.51,
-       "dmg": 5814.262,
+       "mult": 1304.51,
+       "dmg": 72574.52,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 5814.262,
+     "dmg": 72574.52,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 104.51,
-       "dmg": 5814.262,
+       "mult": 1304.51,
+       "dmg": 72574.52,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 5814.262,
+     "dmg": 72574.52,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 104.51,
-       "dmg": 5814.262,
+       "mult": 1304.51,
+       "dmg": 72574.52,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 5814.262,
+     "dmg": 119571.011,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 104.51,
-       "dmg": 5814.262,
+       "mult": 1304.51,
+       "dmg": 119571.011,
        "auto": 0
       }
      ]
@@ -703,7 +703,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=5814.262（共 2 档）"
+   "verifyNote": "链敏感：断点 c1=5814.262 / c3=72574.520 / c6=119571.011（共 4 档）"
   },
   {
    "id": "case/达妮娅/变11",
@@ -801,13 +801,13 @@
     },
     {
      "chain": 6,
-     "dmg": 8251.966,
+     "dmg": 13754.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 8251.966,
+       "dmg": 13754.967,
        "auto": 0
       }
      ]
@@ -816,7 +816,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=8251.966（共 2 档）"
+   "verifyNote": "链敏感：断点 c1=8251.966 / c6=13754.967（共 3 档）"
   },
   {
    "id": "case/达妮娅/a04",
@@ -914,13 +914,13 @@
     },
     {
      "chain": 6,
-     "dmg": 70600.505,
+     "dmg": 117681.978,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1328,
-       "dmg": 70600.505,
+       "dmg": 117681.978,
        "auto": 0
       }
      ]
@@ -933,7 +933,7 @@
    "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=6804.868 / c3=70600.505（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=6804.868 / c3=70600.505 / c6=117681.978（共 4 档）"
   }
  ],
  "comps": [

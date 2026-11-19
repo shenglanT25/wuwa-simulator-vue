@@ -2203,17 +2203,27 @@ export async function runAll() {
   } catch (e) { n76 = String(e.message); }
   add("C76", "陆·赫斯黄金的裁量（+110%）", c76, n76);
   // C77 达妮娅放逐第2段：每枚黯核 +150% 倍率
+  //   ★ v426：达妮娅**开局就有 2 枚**黯核（固有【伪物弥留】）+ 变奏给 1 枚 → 旧断言「资源 0 对比 3」
+  //     的两端都抬高了，比例从 ×5.5 变成 ×1.375（= (1+1.5×3)/(1+1.5×2)）。改判两件事：
+  //     ① 每枚 +150% 是真的（2 枚 → 3 枚 = ×1.375，逐位可算）；
+  //     ② 反向自证：摘掉 ㉓㉔（两条 `on:"enter"` 的伪物弥留）→ 起手 0 枚 → 回到旧的 ×5.5。
   let c77 = false, n77 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
       var mk=function(res){return {t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:res,note:''};};
       function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return h?h.detail.dmgVal:0;}
-      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d3:dmg(runSimulation([mk(3)])) });
+      var d0=dmg(runSimulation([mk(0)])), d3=dmg(runSimulation([mk(3)]));
+      var S=window.DATA_STATES['达妮娅'], bak=S.rules;
+      S.rules=bak.filter(function(r){ return r.on!=='enter'; });   // 摘掉伪物弥留 + C1 进战熵变
+      var d0r=dmg(runSimulation([mk(0)])), d3r=dmg(runSimulation([mk(3)]));
+      S.rules=bak;
+      return JSON.stringify({ d0:d0, d3:d3, d0r:d0r, d3r:d3r, back:dmg(runSimulation([mk(3)])) });
     })()`));
-    const ratio = o.d3 / o.d0;
-    c77 = ratio > 4;
-    n77 = "达妮娅 r02 黯核3/0 → ×" + ratio.toFixed(3);
+    const r1 = o.d3 / o.d0, r2 = o.d3r / o.d0r;
+    c77 = Math.abs(r1 - 5.5 / 4) < 1e-9 && Math.abs(r2 - 5.5) < 1e-9 && Math.abs(o.back - o.d3) < 1e-6;
+    n77 = "达妮娅 r02 黯核 2→3 枚 → ×" + r1.toFixed(3) + "（=5.5/4，起手 2 枚含伪物弥留）"
+      + "；摘掉进战规则 0→3 枚 → ×" + r2.toFixed(3) + "（旧口径）；还原 ×" + (o.back / o.d0).toFixed(3);
   } catch (e) { n77 = String(e.message); }
   add("C77", "达妮娅放逐第2段（黯核+150%/枚）", c77, n77);
   // C78 达妮娅蚀域：0~3 链 r31 后每4s一次r11，共7次（4 链起的 10 次见 C380）
@@ -2267,20 +2277,36 @@ export async function runAll() {
   } catch (e) { n80 = String(e.message); }
   add("C80", "达妮娅虚质粒子普攻+50%", c80, n80);
   // C81 达妮娅黯核：熵变期间每12s+1（上限3），r02消耗全部
+  //   ★ v426：开局 2 枚（伪物弥留）会把「r21→12s」那一档抬到 3 枚 → 逐档断言改成绝对值：
+  //     0 链 起手2 + 12s 窗 1 枚 = 3 枚；3 链 起手2 + 2 枚（6 秒间隔）= 4 枚；r02 全吃掉 → 0。
+  //     反向自证：摘掉两条 `on:"enter"`（伪物弥留）→ 0 链只剩 1 枚（= 旧断言）。
   let c81 = false, n81 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
-      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return h?h.detail.dmgVal:0;}
-      var base=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''}]);
-      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r21',mult:null,times:1,res:0,note:''},
-                           {t:13,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''},
-                           {t:14,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''}]);
-      return JSON.stringify({base:dmg(base),d:dmg(a),cores:a.dania&&a.dania.cores});
+      var cfg=ECHO_CONFIG['达妮娅']=ECHO_CONFIG['达妮娅']||{};
+      var oc=cfg.chain;
+      function mk(t,sid){return {t:t,chr:'达妮娅',skill:sid,mult:null,times:1,res:0,note:''};}
+      function coresAfter(ch){
+        cfg.chain=ch;
+        var a=runSimulation([mk(1,'r21'),mk(13,'a01')]);
+        var b=runSimulation([mk(1,'r21'),mk(13,'a01'),mk(14,'r02')]);
+        return { pre:a.dania.cores, post:b.dania.cores, dmg:b.hits.filter(function(x){return x.sid==='r02';})[0].detail.dmgVal };
+      }
+      var k0=coresAfter(0), k3=coresAfter(3);
+      var S=window.DATA_STATES['达妮娅'], bak=S.rules;
+      S.rules=bak.filter(function(r){ return r.on!=='enter'; });
+      var rev=coresAfter(0);
+      S.rules=bak;
+      var back=coresAfter(0);
+      cfg.chain=oc;
+      return JSON.stringify({k0:k0,k3:k3,rev:rev,back:back});
     })()`));
-    const ratio = o.d / o.base;
-    c81 = ratio > 2 && o.cores === 0;
-    n81 = "达妮娅 r21→12s→r02：黯核1枚 → ×" + ratio.toFixed(3) + "，消耗后 cores " + o.cores;
+    c81 = o.k0.pre === 3 && o.k0.post === 0 && o.k3.pre === 5 && o.k3.post === 0
+      && o.rev.pre === 1 && o.back.pre === 3 && Math.abs(o.back.dmg - o.k0.dmg) < 1e-6;
+    n81 = "黯核（熵变期间 12s/枚、上限3）：0 链 13s → " + o.k0.pre + " 枚（起手2+1）/ 3 链 → " + o.k3.pre
+      + " 枚（起手2+2）；r02 后 " + o.k0.post + "/" + o.k3.post
+      + "｜反向自证：摘进战规则 → 0 链 " + o.rev.pre + " 枚（旧口径）；还原 → " + o.back.pre;
   } catch (e) { n81 = String(e.message); }
   add("C81", "达妮娅黯核（12s/枚，上限3）", c81, n81);
   // C82 爱弥斯同步率：二段蓄力 +100，光翼共奏消耗100
@@ -2611,18 +2637,24 @@ export async function runAll() {
   } catch (e) { n100 = String(e.message); }
   add("C100", "人工前置/满足开关", c100, n100);
   // C101 达妮娅 r02 前置黯核：手工填3枚 → 倍率提升，消耗后 cores 0
+  //   ★ v426：起手 2 枚（伪物弥留）→ 前置 3 枚的相对倍率从 ×5.5 变成 ×1.375；改判绝对值：
+  //     不填 → 2 枚（mult 448.04）；前置 3 → 3 枚（mult 616.055 = 112.01×5.5）；吃掉后 cores 0。
   let c101 = false, n101 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
-      function dmg(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return h?h.detail.dmgVal:0;}
-      var base=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:0,flag:false,note:''}]);
-      var a=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:3,flag:false,note:''}]);
-      return JSON.stringify({base:dmg(base),d:dmg(a),cores:a.dania&&a.dania.cores});
+      function row(r){var h=r.hits.filter(function(x){return x.sid==='r02';})[0];return {dmg:h.detail.dmgVal,mult:h.mult};}
+      var base=row(runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:0,flag:false,note:''}]));
+      var a0=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:3,flag:false,note:''}]);
+      var a=row(a0);
+      var f0=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      return JSON.stringify({base:base,d:a,d0:a0.dania.cores,f0:f0.dania.cores});
     })()`));
-    const ratio = o.d / o.base;
-    c101 = ratio > 4 && o.cores === 0;
-    n101 = "达妮娅 r02 前置3黯核 → ×" + ratio.toFixed(3) + "，cores " + o.cores;
+    const ratio = o.d.dmg / o.base.dmg;
+    c101 = Math.abs(o.base.mult - 448.04) < 1e-6 && Math.abs(o.d.mult - 616.055) < 1e-6
+      && Math.abs(ratio - 5.5 / 4) < 1e-9 && o.d0 === 0 && o.f0 === 0;
+    n101 = "达妮娅 r02：不填 → 倍率 " + o.base.mult + "（2 枚）/ 前置3 → " + o.d.mult
+      + "（3 枚，×" + ratio.toFixed(3) + "）；消耗后 cores " + o.d0 + "；勾「满足」也 → cores " + o.f0;
   } catch (e) { n101 = String(e.message); }
   add("C101", "达妮娅r02手动前置黯核", c101, n101);
   // C102 赞妮 z13 手动前置焰光：释放消耗至多40
@@ -3621,6 +3653,9 @@ export async function runAll() {
   add("C164", "sNN 死引用修复落到技能", c164, n164);
 
   // C165 达妮娅：r21=布景30s/r31=幻灭12s；C3 黯核上限5/6s；C4 蚀域3s；C6 熵变 buff
+  //   ★ v426：达妮娅开局就有黯核（固有【伪物弥留】：0~2 链补到 2 枚、3 链起回满）→
+  //     r21 后 12.1s 的黯核数从「1 / 2 枚」变成「3 枚（封顶）/ 5 枚（封顶）」。
+  //     链差仍在（0 链上限 3、3 链上限 5），只是两端都顶到上限了。
   let c165 = false, n165 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -3643,9 +3678,9 @@ export async function runAll() {
         c6:h6?h6.buffIds.filter(function(x){return /da_c6/.test(x);}).length:0
       });
     })()`));
-    c165 = o.cores0 === 1 && o.cores3 === 2 && Math.abs(o.r31 - 1.8) < 1e-6
+    c165 = o.cores0 === 3 && o.cores3 === 5 && Math.abs(o.r31 - 1.8) < 1e-6
       && o.q3[0] === 4 && o.q4[0] === 3 && o.c6 >= 2;
-    n165 = "黯核 C0/C3 " + o.cores0 + "/" + o.cores3 + " ｜ r31×" + o.r31.toFixed(2)
+    n165 = "黯核 C0/C3 " + o.cores0 + "/" + o.cores3 + "（★v426 起手含伪物弥留 → 两端顶上限）" + " ｜ r31×" + o.r31.toFixed(2)
       + " ｜ 蚀域间隔 " + o.q3[0] + "/" + o.q4[0] + "s ｜ C6 buff " + o.c6;
   } catch (e) { n165 = String(e.message); }
   add("C165", "达妮娅 C3/C4/C6", c165, n165);
@@ -12095,26 +12130,31 @@ export async function runAll() {
     //   → 25 → **32 条**、14 → **18 个资源**
     // ★ v413 迁移批 3e：C3 的「r31 +30 协奏能量」（`write:{concerto:30}`）进表 → 32 → **33 条**
     // ★ v423 近似机制透明化：虚质粒子两侧各加 1 条（⑥b 布景常态攻击获得、⑪e 幻灭常态攻击消耗）→ **35 条**
-    c352 = o.rules === 35 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v426 达妮娅 B 组：⑳㉑（C1 进战熵变）㉓㉔（伪物弥留）㉕（变奏熵变）㉖（变奏 +1 黯核）
+    //   ㉗㉘（蚀刻繁彩）㉙（0~2 链每秒 +1 虚质）→ **44 条**
+    //   ★ 数字口味变了（开局就有 2 枚黯核 / 20 点虚质粒子、变奏再 +1 枚）：
+    //     k3/k0（r21 → 13s）：3 链 起手5 + floor(12/6)=2 → 5（封顶）/ 0 链 起手2 +1 → 3
+    //     cap3/cap0（r31 → 31s）：都顶到上限（5 / 3）
+    c352 = o.rules === 44 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
       && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
-      && eq(o.k3.cores, 2) && eq(o.k0.cores, 1)
-      // 上限：3 链 30 秒窗 / 6 秒 → 5 枚（顶满）；0 链 30 秒窗 / 12 秒 → 只有 2 枚（**窗内**到不了上限 3）
-      && eq(o.cap3.cores, 5) && eq(o.cap0.cores, 2)
+      && eq(o.k3.cores, 5) && eq(o.k0.cores, 3)
+      // 上限：3 链 30 秒窗 / 6 秒 → 顶满 5；0 链 30 秒窗 / 12 秒 → 封顶 3
+      && eq(o.cap3.cores, 5) && eq(o.cap0.cores, 3)
       // ★ v423 按原文改正：r21 = 帷幕终景·**布景之形** → 熵变·**幻灭** 12 秒、切至幻灭；
       //   r31 = 帷幕终景·**幻灭之形** → 熵变·**布景** 30 秒、切至布景（旧实现两段装反）
       && eq(o.w21.entropyUntil - 1.0, 12) && o.w21.mode === '幻灭'
       && eq(o.w31.entropyUntil - 1.0, 30) && o.w31.mode === '布景'
       && eq(o.cf2.conformal, 80) && eq(o.cf3.conformal, 100) && eq(o.cfR.conformal, 0)
-      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 25)
+      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 73.5)
       && eq(o.rev.cores, 0) && eq(o.rev.vpor, 0) && eq(o.rev.entropyUntil, 0)
-      && eq(o.back.cores, 2) && eq(o.back.vpor, 25);
-    n352 = "黯核：3 链 t=13 → " + o.k3.cores + " 枚（间隔6）/ 0 链 → " + o.k0.cores + " 枚（间隔12）"
-      + "；上限 3 链 " + o.cap3.cores + " / 0 链 " + o.cap0.cores + "（30 秒窗内只有 2 枚）"
+      && eq(o.back.cores, 5) && eq(o.back.vpor, 100);
+    n352 = "黯核：3 链 t=13 → " + o.k3.cores + " 枚（间隔6，封顶5）/ 0 链 → " + o.k0.cores + " 枚（间隔12）"
+      + "；上限 3 链 " + o.cap3.cores + " / 0 链 " + o.cap0.cores
       + "｜熵变：r21 → " + o.w21.mode + " " + (o.w21.entropyUntil - 1.0) + " 秒 / r31 → " + o.w31.mode + " " + (o.w31.entropyUntil - 1.0) + " 秒"
       + "｜共形：r02×2 " + o.cf2.conformal + " / ×3 " + o.cf3.conformal + "（上限100）/ 前置100+r31 → " + o.cfR.conformal
-      + "｜虚质粒子：3 链（C3 每秒+4，30 秒窗）" + o.vp3.vpor + "（封顶）/ 0 链 " + o.vp0.vpor
+      + "｜虚质粒子：3 链（C3 每秒+4，30 秒窗）" + o.vp3.vpor + "（封顶）/ 0 链 " + o.vp0.vpor + "（起手20 + 变奏25 + 每秒1）"
       + "｜反向自证：清空 rules → 黯核 " + o.rev.cores + "、虚质 " + o.rev.vpor + "、熵变窗 " + o.rev.entropyUntil
       + "；还原 → " + o.back.cores + " / " + o.back.vpor + "｜res 字段 " + o.res.length + " 个、规则 " + o.rules + " 条";
   } catch (e) { n352 = String(e.message); }
@@ -12149,21 +12189,27 @@ export async function runAll() {
       var a04_1 = one(1,'a04',5), a04_3 = one(3,'a04',5), a04_6 = one(6,'a04',5), a04_0 = one(3,'a04',0);
       var e01_3 = one(3,'e01',5);
       var S = window.DATA_STATES['达妮娅'], bak = S.rules;
+      // ★ v426：3 链 res 0 现在也「门开着」（固有【伪物弥留】开局回满 5 枚）→ 摘掉 enter 规则才是旧的「门关着」
+      S.rules = bak.filter(function(r){ return r.on !== 'enter'; });
+      var a04_0r = one(3,'a04',0);
+      S.rules = bak;
       S.rules = [];
       var revA11 = one(0,'a11',1), revA04 = one(3,'a04',5);
       S.rules = bak;
       var backA04 = one(3,'a04',5);
       cfg.chain = oc;
       return JSON.stringify({ a11_0:a11_0, a11_1:a11_1, a11_off:a11_off, r02_0:r02_0, r02_3:r02_3, r02_9:r02_9,
-        a04_1:a04_1, a04_3:a04_3, a04_6:a04_6, a04_0:a04_0, e01_3:e01_3,
+        a04_1:a04_1, a04_3:a04_3, a04_6:a04_6, a04_0:a04_0, a04_0r:a04_0r, e01_3:e01_3,
         revA11:revA11, revA04:revA04, backA04:backA04 });
     })()`));
     const eq = (a, b) => Math.abs(a - b) < 1e-6;
     c353 = eq(o.a11_off.mult, 36.51) && o.a11_off.types === '普攻'
       && eq(o.a11_0.mult, 36.51 * 1.5) && o.a11_0.types === '共鸣解放'      // v423：近似默认开 = 资源 0 也吃
       && eq(o.a11_1.mult, 36.51 * 1.5) && o.a11_1.types === '共鸣解放' && o.a11_1.cast === '普攻'
-      && eq(o.r02_0.mult, 112.01) && eq(o.r02_3.mult, 112.01 * 5.5) && eq(o.r02_9.mult, 112.01 * 5.5)
-      && eq(o.a04_0.mult, 128) && o.a04_0.types === '普攻'
+      // ★ v426：起手 2 枚（伪物弥留）→ 资源 0 档已是「2 枚」= 112.01×4；填 3/9 → 3 枚（上限）= ×5.5
+      && eq(o.r02_0.mult, 112.01 * 4) && eq(o.r02_3.mult, 112.01 * 5.5) && eq(o.r02_9.mult, 112.01 * 5.5)
+      && eq(o.a04_0r.mult, 128) && o.a04_0r.types === '普攻'              // 摘掉 enter：门关着（旧口径）
+      && eq(o.a04_0.mult, 1328) && o.a04_0.types === '共鸣解放'           // 起手满核：门开着
       && eq(o.a04_1.mult, 128) && o.a04_1.types === '普攻'
       && eq(o.a04_3.mult, 1328) && o.a04_3.types === '共鸣解放'
       && eq(o.a04_6.mult, 1328) && o.a04_6.types === '共鸣解放'
@@ -12173,9 +12219,10 @@ export async function runAll() {
     n353 = "① a11 近似关 资源0 → 倍率 " + o.a11_off.mult + "（" + o.a11_off.types + "）；近似开 资源0 → " + o.a11_0.mult
       + "（" + o.a11_0.types + "）；资源 1 → " + o.a11_1.mult
       + "（" + o.a11_1.types + " / 施放 " + o.a11_1.cast + "）"
-      + "｜② r02 资源 0/3/9 → " + o.r02_0.mult + " / " + o.r02_3.mult + " / " + o.r02_9.mult + "（×5.5、上限 3 枚）"
+      + "｜② r02 资源 0/3/9 → " + o.r02_0.mult + " / " + o.r02_3.mult + " / " + o.r02_9.mult + "（起手2枚 / 上限3枚）"
       + "｜③ a04 链1 " + o.a04_1.mult + "（" + o.a04_1.types + "）→ 链3 " + o.a04_3.mult + "（" + o.a04_3.types + "）→ 链6 " + o.a04_6.mult
-      + "；e01 链3 " + o.e01_3.mult + "；资源 0 时链3 " + o.a04_0.mult + "（门关着 ✓）"
+      + "；e01 链3 " + o.e01_3.mult + "；链3 资源 0 → " + o.a04_0.mult + "（起手满核，门开着）；"
+      + "摘掉进战规则 → " + o.a04_0r.mult + "（门关着 = 旧口径）"
       + "｜⑤ 反向自证：清空 rules → a11 " + o.revA11.mult + "（" + o.revA11.types + "）、a04 " + o.revA04.mult
       + "（= 三条 MODS 回到死数据状态）；还原 → " + o.backA04.mult;
   } catch (e) { n353 = String(e.message); }
@@ -15236,6 +15283,11 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
       var AP = window.Approx, FE = window.FEATURES;
+      // ★ v426：本条的 ③ 靠「池子够几次」断言 → 链数必须钉住（3 链起伪物弥留会把池子顶到 100 层，
+      //   「填了消耗 → 只够 3 刀」就看不出来了）。统一按 **0 链**测（池子 = 起手 20 + 变奏 25 = 45）。
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      cfg.chain = 0;
       var mk = function(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; };
       function dmgOf(r, sid, t){ var h = (r.hits||[]).filter(function(x){ return x.sid===sid && Math.abs(x.t-(t==null?-1:x.t))>=0 || (x.sid===sid); })[0]; return h ? h.detail.dmgVal : 0; }
       function run1(list){ var r = runSimulation(list, null); return r; }
@@ -15253,10 +15305,11 @@ export async function runAll() {
       var aOff = sum4(aOffR);
       var offTypes = ((aOffR.hits[0]||{}).detail||{}).types || [];
       AP.set('dania_vpor', true);
-      // ③ 手动填值（消耗 10；池子只有 变01 的 25）→ 只够 2 刀
+      // ③ 手动填值（消耗 12）→ 按池子真实记账：v426 起池子 = 起手 20（伪物弥留）+ 变奏 25 = 45
+      //    45 → 33 → 21 → 9（第 4 刀不够 12）→ 只有前 3 刀吃得到
       var aMan = sum4(run1([mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
       var aMan5 = sum4(run1([mk(0.5,'变01'), mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
-      AP.setVal('dania_vpor','cost',10);
+      AP.setVal('dania_vpor','cost',12);
       var aMan10 = run1([mk(0.5,'变01'), mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]);
       var aMan10s = sum4(aMan10);
       var manTypes = aMan10.hits.filter(function(h){ return ['a11','a12','a13','a14'].indexOf(h.sid) >= 0; })
@@ -15266,8 +15319,9 @@ export async function runAll() {
       var aBack = sum4(run1([mk(0.5,'变01'), mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
       delete FE.approx['dania_vpor']; delete FE.approxVals['dania_vpor'];
       var restored = AP.on('dania_vpor') && AP.raw('dania_vpor','cost') === null;
+      cfg.chain = oc; cfg.mode = om;
       return JSON.stringify({
-        onDefault:onDefault, defOnForAll:defOnForAll, ctx:ctx,
+        onDefault:onDefault, defOnForAll:defOnForAll, ctx:ctx, nItems:AP.items().length,
         cumOn:aOn, cumOff:aOff, offTypes:offTypes,
         cumMan:aMan, cumMan5:aMan5, cumMan10:aMan10s, manTypes:manTypes, cumBack:aBack,
         restored:restored
@@ -15278,14 +15332,14 @@ export async function runAll() {
       && o.cumOn > o.cumOff + 1                       // ② 关掉后降
       && o.offTypes.indexOf("普攻") >= 0              // ② 类型回普攻
       && eq(o.cumMan, o.cumOn)                        // 没填 = 与默认近似同一档
-      && o.cumMan10 < o.cumMan5 - 1                   // ③ 填了消耗 10 → 只够 2 刀
-      && o.manTypes.filter(function(x){ return x === "共鸣解放"; }).length === 2
+      && o.cumMan10 < o.cumMan5 - 1                   // ③ 填了消耗 12 → 只够 3 刀
+      && o.manTypes.filter(function(x){ return x === "共鸣解放"; }).length === 3
       && eq(o.cumBack, o.cumMan5)                     // ④ 清空 → 回到近似
       && o.restored === true;
-    n394 = "① 默认开 " + o.onDefault + "（10 项全部按 def）｜② 开 " + o.cumOn.toFixed(3) + " → 关 " + o.cumOff.toFixed(3)
+    n394 = "① 默认开 " + o.onDefault + "（" + o.nItems + " 项全部按 def）｜② 开 " + o.cumOn.toFixed(3) + " → 关 " + o.cumOff.toFixed(3)
       + "（" + (o.cumOn - o.cumOff).toFixed(3) + "，类型回「" + o.offTypes.join("/") + "」）"
-      + "｜③ 不填 = 近似 " + o.cumMan.toFixed(3) + "（= 开着的默认档）｜填消耗10（池子25）→ " + o.cumMan10.toFixed(3)
-      + "（4 刀只吃到 " + (o.manTypes.filter(function(x){ return x === "共鸣解放"; }).length) + " 刀）"
+      + "｜③ 不填 = 近似 " + o.cumMan.toFixed(3) + "（= 开着的默认档）｜填消耗12（池子45）→ " + o.cumMan10.toFixed(3)
+      + "（4 刀吃到 " + (o.manTypes.filter(function(x){ return x === "共鸣解放"; }).length) + " 刀）"
       + "｜④ 清空手填 → " + o.cumBack.toFixed(3) + "（回到近似 ✓）、开关与手填已还原 " + o.restored;
   } catch (e) { n394 = String(e.message); }
   add("C394", "近似机制开关(默认开/关掉降/手填优先)", c394, n394);
@@ -15753,6 +15807,170 @@ export async function runAll() {
     if (mdMissing.length) n401 += "｜缺名：" + mdMissing.slice(0, 3).join(",");
   } catch (e) { n401 = String(e.message); }
   add("C401", "近似项全部就地可勾+清单同步", c401, n401);
+
+  // ============================================================
+  //  C402（v426 · 97 号 B 组）**进战熵变 / 变奏熵变 / 0~2 链每秒 +1 / C2 的 15 秒窗口**
+  //    原文（appfeng 1211.json，逐字）：
+  //      mingzuo[0] C1：「处于布景之形进入战斗时，获得熵变强化·布景之形，持续30秒。
+  //                       处于幻灭之形进入战斗时，获得熵变强化·幻灭之形，持续12秒。」
+  //      skill[4] 变奏【轻叩门扉】：「施放该技能时，获得熵变强化·幻灭之形，持续12秒。」
+  //      skill[3] 熵变强化·布景之形：「每秒获得1点【虚质粒子】」（C3「提升至4点」= 已有 ⑥ 条）
+  //      mingzuo[1] C2·集谐：「该角色谐度破坏增幅提升20点，持续15秒」
+  //    断言四件：
+  //      ① 进战（缺省 combatAt [0]）→ 布景档熵变窗 30 秒；
+  //      ② 变11（轻叩门扉）→ 熵变窗 12 秒 + 切幻灭 + 攻击 +30% 的 12 秒 buff；
+  //      ③ 0~2 链布景每秒 +1 虚质粒子（摘掉 ㉙ → 只留起手 20 点）；
+  //      ④ C2 的 +20 落成 15 秒窗口：5s 那发带着、20s 那发（停手 18 秒）已经过期；
+  //         反向自证把 `end` 改回 `t`（旧口径）→ 5s 那发就不带了。
+  // ============================================================
+  let c402 = false, n402 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bk = { chain: cfg.chain, mode: cfg.mode };
+      function mk(t, sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(ch, mode, axis){
+        cfg.chain = ch; cfg.mode = mode;
+        var r = runSimulation(axis, null);
+        return { ent: r.dania.entropyUntil, mode: r.dania.mode, vpor: r.dania.vpor, cores: r.dania.cores,
+          atk: (r.buffs||[]).filter(function(b){ return b.id === 'dania_entropy_atk'; })
+                 .map(function(b){ return [b.value, b.start, b.end]; }),
+          c2: (r.buffs||[]).map(function(b){ return [b.id, b.start, b.end]; })
+                .filter(function(x){ return String(x[0]).indexOf('da_c2_harm') === 0; }),
+          hz: +((r.hits||[]).filter(function(h){ return h.sid === '谐1'; })[0] || {dmg:0}).dmg.toFixed(6),
+          rows: r.hits.map(function(h){ return [h.t, h.sid, (h.buffIds||[]).filter(function(x){ return String(x).indexOf('da_c2_harm') === 0; }).length ]; }) };
+      }
+      // ① 进战 → 布景档 30 秒（缺省 combatAt [0]）
+      var e0 = go(0, '聚爆', [mk(1,'a01')]);
+      // ② 变11 → 12 秒 + 幻灭 + 攻击 buff
+      var e11 = go(0, '聚爆', [mk(2,'变11'), mk(3,'a01')]);
+      // ③ 每秒 +1（0~2 链）：a01@2 与 a01@10 → 起手 20 + 10 秒
+      var v0 = go(0, '聚爆', [mk(2,'a01'), mk(10,'a01')]);
+      var S = window.DATA_STATES['达妮娅'], bak = S.rules;
+      var r1 = bak.filter(function(x){ return !(x.if && String(x.if).indexOf('chain < 3') === 0); });
+      S.rules = r1;
+      var v0r = go(0, '聚爆', [mk(2,'a01'), mk(10,'a01')]);
+      S.rules = bak;
+      // ④ C2 15 秒窗口：集谐链3，变01@1 附加偏移 → 窗口 1..16（只放两行，窗口不被后续命中刷新）
+      var c2 = go(3, '集谐', [mk(1,'变01'), mk(5,'a11')]);
+      var rule = bak.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id === 'da_c2_harm_{evChr}'; }); })[0];
+      var bb = rule.buff[0].end;
+      rule.buff[0].end = 't';
+      var c2r = go(3, '集谐', [mk(1,'变01'), mk(5,'a11')]);
+      rule.buff[0].end = bb;
+      // 反向自证 B：整条摘掉 → 谐1（集谐链3）的处决 boost 少 20 点
+      var hz = go(3, '集谐', [mk(1,'变01'), mk(5,'a11'), mk(6,'谐1')]);
+      S.rules = bak.filter(function(x){ return x !== rule; });
+      var hzr = go(3, '集谐', [mk(1,'变01'), mk(5,'a11'), mk(6,'谐1')]);
+      S.rules = bak;
+      var c2b = go(3, '集谐', [mk(1,'变01'), mk(5,'a11')]);
+      cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
+      return JSON.stringify({ e0:e0, e11:e11, v0:v0, v0r:v0r, c2:c2, c2r:c2r, c2b:c2b, hz:hz, hzr:hzr, end:bb });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const c2Win = o.c2.c2.length === 1 && o.c2.c2[0][2] - o.c2.c2[0][1] === 15;
+    c402 = eq(o.e0.ent, 30) && o.e0.mode === '布景'
+      && eq(o.e11.ent, 14) && o.e11.mode === '幻灭'
+      && o.e11.atk.length === 1 && eq(o.e11.atk[0][0], 0.30) && eq(o.e11.atk[0][2], 14)
+      && eq(o.v0.vpor, 30) && eq(o.v0r.vpor, 20)
+      && o.end === 't + 15' && c2Win && o.c2.rows[1][2] === 1
+      && (o.c2r.c2.length === 1 && o.c2r.c2[0][2] - o.c2r.c2[0][1] === 0)
+      && o.c2b.rows[1][2] === 1
+      && o.hz.hz > o.hzr.hz + 1;                       // 摘掉 C2 → 处决 boost 少 20 点
+    n402 = "① 进战 → 熵变 " + o.e0.ent + " 秒（" + o.e0.mode + "）"
+      + "｜② 变11 → " + o.e11.ent + " 秒（" + o.e11.mode + "）+ 攻击 +" + (o.e11.atk[0] ? o.e11.atk[0][0] : "-") + "（到 " + (o.e11.atk[0] ? o.e11.atk[0][2] : "-") + "s）"
+      + "｜③ 0~2 链每秒 +1：10s 虚质 " + o.v0.vpor + "（摘掉 → " + o.v0r.vpor + "）"
+      + "｜④ C2 窗口 " + o.c2.c2.map(function(x){ return x[1] + "~" + x[2]; }).join(",") + "（长 "
+      + (o.c2.c2[0] ? o.c2.c2[0][2] - o.c2.c2[0][1] : "-") + " 秒，+20 点）：5s 那发带 " + o.c2.rows[1][2]
+      + "（反向：end=t → 窗长 " + (o.c2r.c2[0] ? o.c2r.c2[0][2] - o.c2r.c2[0][1] : "-") + "；摘掉整条 → 谐1 "
+      + o.hzr.hz.toFixed(3) + " vs " + o.hz.hz.toFixed(3) + "，还原 → 带 " + o.c2b.rows[1][2] + "）";
+  } catch (e) { n402 = String(e.message); }
+  add("C402", "达妮娅C1进战熵变/变奏/C2窗口", c402, n402);
+
+  // ============================================================
+  //  C403（v426 · 97 号 B 组）**固有【伪物弥留】/【蚀刻繁彩】/ 变奏 +1 枚黯核**
+  //    原文（appfeng 1211.json，逐字）：
+  //      skill[6] 固有【伪物弥留】：「处于布景之形进入战斗时，【黯核】不足2枚则回复至2枚，
+  //        【虚质粒子】不足20点则回复至20点。该效果每12秒可触发1次。」
+  //      mingzuo C3：「固有技能伪物弥留效果强化：进入战斗时，【黯核】与【虚质粒子】回复至上限。」
+  //      skill[7] 固有【蚀刻繁彩】：「处于【熵变强化】时…聚爆 → 队伍热熔伤害加成提升30%；
+  //        集谐 → 队伍谐度破坏增幅提升10点；偏谐值累积效率超过100%时每超过10%再 +8 点，上限40点。」
+  //      skill[2]：【黯核】「施放变奏技能久疏问候！、轻叩门扉获得1枚」
+  //    断言五件：
+  //      ① 0~2 链进战补到 2 枚 / 20 点；3 链起回满 5 枚 / 100 点；
+  //      ② ICD 12 秒：吃掉黯核后 5 秒内再进战不补、隔 12 秒以上才补（反向：icd=0 → 也补）；
+  //      ③ 蚀刻繁彩·聚爆 = 队伍热熔 +30%（窗口贴到熵变截止）；集谐 = 谐度破坏增幅 +10 点；
+  //      ④ 累积效率手填：110% → 18 点、150% → 50 点（10+40 上限）、关开关 → 只 +10；
+  //      ⑤ 变奏 +1 枚黯核（0 链起手 2 → 变01 后 3）。
+  // ============================================================
+  let c403 = false, n403 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bk = { chain: cfg.chain, mode: cfg.mode };
+      function mk(t, sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(ch, mode, axis, seed){
+        cfg.chain = ch; cfg.mode = mode;
+        var r = runSimulation(axis, seed || null);
+        var b = (r.buffs||[]);
+        return { cores: r.dania.cores, vpor: r.dania.vpor, ent: r.dania.entropyUntil,
+          elem: b.filter(function(x){ return x.id === 'dania_etch_elem'; }).map(function(x){ return [x.value, x.start, x.end]; }),
+          harm: b.filter(function(x){ return x.id === 'dania_etch_harm'; }).map(function(x){ return [x.value, x.start, x.end]; }) };
+      }
+      var out = {};
+      // ① 进战补资源（t=0 一行 = 只看进战那一刻，累积量 0）
+      out.c0 = go(0, '聚爆', [mk(0,'a01')]);
+      out.c3 = go(3, '聚爆', [mk(0,'a01')]);
+      // ② ICD：r02@1 吃掉起手 2 枚 → 0；t=5 再进战（距 0 只 5 秒 → 挡）；t=14 再进战（>12 秒 → 补）
+      out.icd5 = go(0, '聚爆', [mk(1,'r02'), mk(6,'a01')], { combatAt: [5] });
+      out.icd14 = go(0, '聚爆', [mk(1,'r02'), mk(15,'a01')], { combatAt: [14] });
+      var rule = window.DATA_STATES['达妮娅'].rules.filter(function(x){ return x.on === 'enter' && x.icd; })[0];
+      var bi = rule.icd; rule.icd = 0;
+      out.icd0 = go(0, '聚爆', [mk(1,'r02'), mk(6,'a01')], { combatAt: [5] });
+      rule.icd = bi;
+      // ③ 蚀刻繁彩两侧
+      out.pb = go(0, '聚爆', [mk(1,'a01'), mk(20,'a01')]);
+      out.jx = go(0, '集谐', [mk(1,'a01')]);
+      // ④ 累积效率手填
+      var AP = window.Approx, FE = window.FEATURES;
+      delete FE.approxVals['dania_etch_eff'];
+      out.effNone = go(0, '集谐', [mk(1,'a01')]);
+      AP.setVal('dania_etch_eff','eff',110); out.eff110 = go(0, '集谐', [mk(1,'a01')]);
+      AP.setVal('dania_etch_eff','eff',150); out.eff150 = go(0, '集谐', [mk(1,'a01')]);
+      AP.setVal('dania_etch_eff','eff',380); out.eff380 = go(0, '集谐', [mk(1,'a01')]);
+      AP.set('dania_etch_eff', false);       out.effOff = go(0, '集谐', [mk(1,'a01')]);
+      AP.set('dania_etch_eff', true);
+      AP.setVal('dania_etch_eff','eff',null);
+      delete FE.approx['dania_etch_eff']; delete FE.approxVals['dania_etch_eff'];
+      out.back = go(0, '集谐', [mk(1,'a01')]);
+      // ⑤ 变奏 +1 枚黯核
+      out.v0 = go(0, '聚爆', [mk(1,'a01')]);
+      out.v1 = go(0, '聚爆', [mk(0.5,'变01'), mk(1,'a01')]);
+      cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const h1 = o.jx.harm[0] || [null];
+    c403 = eq(o.c0.cores, 2) && eq(o.c0.vpor, 20)
+      && eq(o.c3.cores, 5) && eq(o.c3.vpor, 100)
+      && eq(o.icd5.cores, 0) && eq(o.icd14.cores, 2) && eq(o.icd0.cores, 2)
+      && o.pb.elem.length >= 1 && eq(o.pb.elem[0][0], 0.30) && eq(o.pb.elem[0][2], o.pb.ent)
+      && eq(h1[0], 10) && eq(o.jx.harm[0][2], o.jx.ent)
+      && eq(o.effNone.harm[0][0], 10) && eq(o.eff110.harm[0][0], 18)
+      && eq(o.eff150.harm[0][0], 50) && eq(o.eff380.harm[0][0], 50)
+      && eq(o.effOff.harm[0][0], 10) && eq(o.back.harm[0][0], 10)
+      && eq(o.v0.cores, 2) && eq(o.v1.cores, 3);
+    n403 = "① 进战：0 链 " + o.c0.cores + " 枚/" + o.c0.vpor + " 点，3 链 " + o.c3.cores + " 枚/" + o.c3.vpor + " 点"
+      + "｜② ICD 12s：5 秒内再进战 → " + o.icd5.cores + " 枚（挡）/ 14 秒 → " + o.icd14.cores + " 枚（补）/ icd=0 → " + o.icd0.cores
+      + "｜③ 蚀刻繁彩：聚爆热熔 +" + (o.pb.elem[0] ? o.pb.elem[0][0] : "-") + "（窗 " + (o.pb.elem[0] ? o.pb.elem[0][1] + "~" + o.pb.elem[0][2] : "-") + "）"
+      + " / 集谐谐度破坏增幅 +" + h1[0] + " 点"
+      + "｜④ 累积效率：不填 " + o.effNone.harm[0][0] + " / 110% " + o.eff110.harm[0][0] + " / 150% " + o.eff150.harm[0][0]
+      + " / 380% " + o.eff380.harm[0][0] + "（上限40）/ 关掉 " + o.effOff.harm[0][0] + " / 还原 " + o.back.harm[0][0]
+      + "｜⑤ 变奏 +1 枚：" + o.v0.cores + " → " + o.v1.cores;
+  } catch (e) { n403 = String(e.message); }
+  add("C403", "达妮娅伪物弥留/蚀刻繁彩/变奏+1黯核", c403, n403);
 
 
   const failed = checks.filter(c => !c.pass);
