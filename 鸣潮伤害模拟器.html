@@ -1755,6 +1755,7 @@
           </div>
           <div id="resAutoBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div id="condBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
+          <div id="approxBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div class="axis-scroll">
             <table class="axis-table" id="axisTable">
               <thead>
@@ -3148,6 +3149,162 @@
     window.legacyOn = legacyOn;
 
     // ============================================================
+    //  window.Approx —— **近似机制开关**（v423 · 用户 2026-11-19 明确要求）
+    // ------------------------------------------------------------
+    //  背景：有些机制原文只写了效果、**没给数值**（或根本没法统计），只能按近似算。
+    //    最典型的是达妮娅【虚质粒子】（每次消耗多少 / 每段获得多少都没写，逐帧也找不出规律）。
+    //    用户要求：**不要藏起来** —— 轴上看得见、当场能勾、有一份清单一查就知道哪些角色有这种缺陷。
+    //
+    //  唯一数据来源：`data\机制-状态.js` 的 `window.DATA_APPROX.items`（每条 = 一个近似项，
+    //    带 lack/now/off/effect/def/wired/hint/skills/inputs/delta 十个字段，见那边的表头注释）。
+    //    清单文档：`机制交流\98-近似机制清单.md`（本表是它的源头，加一条要两边都改）。
+    //
+    //  语义（用户给定）：**默认「开」= 默认认为它成立**（例如达妮娅默认「吃到了消耗虚质粒子带来的 buff」）；
+    //    关掉 = 吃不到。手填数值（`inputs`）填了就用填的值，不填就按当前近似。
+    //
+    //  引擎侧只做四件事，**不认识任何角色名 / 机制名**：
+    //    ① `Approx.on(id)` / `Approx.val(id,key)`  —— 喂给声明侧表达式（`approx('<id>')` / `approxV('<id>','<key>')`）
+    //    ② `Approx.set` / `Approx.setVal`          —— 轴上勾选 / 填值时写回（并落存档）
+    //    ③ `Approx.rowHtml(chr, sid)`              —— **轴行内**那一行短提示 + 勾选框（不弹窗、不切页面）
+    //    ④ `Approx.barHtml()`                      —— 轴表顶部一窄条汇总（当前哪些近似项是开着的）
+    //  ★ 开关状态住 `FEATURES.approx`（id → bool，只存用户改过的），手填值住 `FEATURES.approxVals`；
+    //    两者都进存档（`APPROX` 字段，旧档没有 → 全部回落默认值，`SAVE_VER` 不用升）。
+    //  ★ 拼错 id 的处理：`approx('xxx')` 读到未声明的 id 时**返回 true**（fail-safe，不让一条拼错的
+    //    门静默关掉整条机制），同时记进 `window.__APPROX_MISS`；schema-check S5 把拼错当硬错误。
+    // ============================================================
+    const APPROX_DEF = (function () {
+      const out = {};
+      for (const it of ((window.DATA_APPROX || {}).items || [])) { if (it && it.id) out[it.id] = it; }
+      return out;
+    })();
+    FEATURES.approx = Object.assign({}, FEATURES.approx || {});
+    FEATURES.approxVals = Object.assign({}, FEATURES.approxVals || {});
+    window.__APPROX_MISS = window.__APPROX_MISS || [];
+    const Approx = {
+      items: function () { return ((window.DATA_APPROX || {}).items || []); },
+      def: function (id) { return APPROX_DEF[id] || null; },
+      // 开关：没改过 → 用声明里的 def（缺省 true）
+      on: function (id) {
+        const it = APPROX_DEF[id];
+        if (!it) { if (window.__APPROX_MISS.indexOf(String(id)) < 0) window.__APPROX_MISS.push(String(id)); return true; }
+        const v = FEATURES.approx[id];
+        return (v === undefined) ? (it.def !== false) : !!v;
+      },
+      set: function (id, on) {
+        if (!APPROX_DEF[id]) return false;
+        FEATURES.approx[id] = !!on;
+        return true;
+      },
+      // 手填值：没填 = null（「不填就按当前近似」）；填了统一夹到声明的 [min,max]
+      raw: function (id, key) {
+        const m = FEATURES.approxVals[id];
+        if (!m || m[key] === undefined || m[key] === null || m[key] === "") return null;
+        const n = Number(m[key]);
+        return isFinite(n) ? n : null;
+      },
+      val: function (id, key) { const v = this.raw(id, key); return (v === null) ? 0 : v; },
+      setVal: function (id, key, v) {
+        const it = APPROX_DEF[id];
+        if (!it) return false;
+        const decl = ((it.inputs || []).filter(function (x) { return x.key === key; })[0]) || null;
+        if (!decl) return false;
+        FEATURES.approxVals[id] = Object.assign({}, FEATURES.approxVals[id] || {});
+        if (v === null || v === undefined || v === "") { delete FEATURES.approxVals[id][key]; return true; }
+        let n = Number(v);
+        if (!isFinite(n)) { delete FEATURES.approxVals[id][key]; return true; }
+        const lo = (typeof decl.min === "number") ? decl.min : 0;
+        const hi = (typeof decl.max === "number") ? decl.max : 1e9;
+        FEATURES.approxVals[id][key] = Math.max(lo, Math.min(hi, n));
+        return true;
+      },
+      // 本行要出哪些近似项（chr 空 = 与角色无关的全局项；skills 为空 = 本项不出行内提示）
+      forRow: function (chr, sid) {
+        const cn = String((typeof chrCN === "function") ? chrCN(chr) : (chr || ""));
+        const code = String(sid == null ? "" : sid);
+        return this.items().filter(function (it) {
+          if (!it || !it.id) return false;
+          if (!Array.isArray(it.skills) || it.skills.indexOf(code) < 0) return false;
+          return (!it.chr) || it.chr === cn;
+        });
+      },
+      // 轴行内提示（一小行文字 + 勾选框 + 可选手填框）。立即重算，不弹窗、不切页面。
+      rowHtml: function (chr, sid) {
+        const list = this.forRow(chr, sid);
+        if (!list.length) return "";
+        const self = this;
+        const esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+        return list.map(function (it) {
+          const on = self.on(it.id);
+          const col = on ? "var(--gold)" : "var(--txt3)";
+          const inputs = (it.inputs || []).filter(function (f) {
+            return !Array.isArray(f.skills) || !f.skills.length || f.skills.indexOf(String(sid)) >= 0;
+          }).map(function (f) {
+            const cur = self.raw(it.id, f.key);
+            const ph = (f.defNull === false) ? "" : "近似";
+            return '<label style="white-space:nowrap;color:var(--txt3)" title="' + esc(f.note || "") + '">'
+              + esc(f.label) + '<input type="number" min="' + (typeof f.min === "number" ? f.min : 0) + '" max="' + (typeof f.max === "number" ? f.max : "") + '" step="any"'
+              + ' value="' + (cur === null ? "" : cur) + '" placeholder="' + ph + '"'
+              + ' style="width:44px;font-size:10px;padding:1px 3px;margin:0 2px 0 2px' + (cur === null ? ";opacity:.55" : ";border-color:var(--gold);color:var(--gold)") + '"'
+              + ' onchange="setApproxVal(\'' + it.id + '\',\'' + f.key + '\',this.value)"'
+              + ' onclick="event.stopPropagation()">' + esc(f.unit || "") + '</label>';
+          }).join("");
+          return '<div style="font-size:9px;line-height:1.5;color:' + col + ';white-space:nowrap">'
+            + '<label style="cursor:pointer" title="' + esc("缺什么：" + (it.lack || "") + "\n\n现在怎么算：" + (it.now || "") + "\n\n关掉怎么算：" + (it.off || "")) + '">'
+            + '<input type="checkbox" ' + (on ? "checked" : "") + ' style="width:11px;height:11px;accent-color:var(--gold);cursor:pointer;vertical-align:-1px"'
+            + ' onchange="setApprox(\'' + it.id + '\', this.checked)" onclick="event.stopPropagation()">'
+            + ' ⚠「' + esc(it.name) + '」' + esc(it.hint || "") + '：<b>' + (on ? "计入" : "不计") + "</b></label>"
+            + inputs + (it.wired === false ? '<span style="opacity:.7">（登记项·暂不影响数字）</span>' : "")
+            + '</div>';
+        }).join("");
+      },
+      // 轴表顶部汇总条：一眼看到「当前哪些近似项是开着的」，也能就地勾
+      barHtml: function () {
+        const items = this.items();
+        if (!items.length) return "";
+        const self = this;
+        const esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+        const axisChrs = (function () {
+          const s = new Set();
+          for (const r of (axisState || [])) { if (r && r.chr) s.add(String(chrCN(r.chr))); }
+          return s;
+        })();
+        const onCnt = items.filter(function (it) { return self.on(it.id); }).length;
+        const wired = items.filter(function (it) { return it.wired !== false; }).length;
+        const one = function (it) {
+          const on = self.on(it.id);
+          // 本轴里没有这个角色、也不是全局项 → 灰着显示（仍可勾，方便提前设好）
+          const here = (!it.chr) || axisChrs.has(String(it.chr));
+          return '<label style="cursor:pointer;white-space:nowrap;margin-right:10px;opacity:' + (here ? 1 : .45) + ';color:' + (on ? "var(--gold)" : "var(--txt3)") + '"'
+            + ' title="' + esc("缺什么：" + (it.lack || "") + "\n\n现在怎么算：" + (it.now || "") + "\n\n关掉怎么算：" + (it.off || "") + "\n\n影响：" + (it.effect || "") + "\n\n开/关的差：" + (it.delta || "")) + '">'
+            + '<input type="checkbox" ' + (on ? "checked" : "") + ' style="width:12px;height:12px;accent-color:var(--gold);cursor:pointer;vertical-align:-1px"'
+            + ' onchange="setApprox(\'' + it.id + '\', this.checked)">'
+            + (it.chr ? esc(it.chr) + "·" : "") + esc(it.name) + (it.wired === false ? "（登记）" : "")
+            + "</label>";
+        };
+        return '⚠ 近似机制（原文没给数值/只能近似）：共 <b>' + items.length + "</b> 项、已接进计算 <b>" + wired
+          + "</b> 项、当前开着 <b>" + onCnt + "</b> 项（勾选＝认为它成立；取消＝不计）<br>"
+          + items.map(one).join("");
+      },
+    };
+    window.Approx = Approx;
+    // 表达式侧的两个取值器（声明里写 `approx('id')` / `approxV('id','key')`）
+    function approxOn(id) { return window.Approx ? window.Approx.on(id) : true; }
+    function approxVal(id, key) { return window.Approx ? window.Approx.val(id, key) : 0; }
+    // `_fn` 用 `new Function` 生成表达式（作用域是全局）→ 兜底函数必须挂在 window 上，
+    //   否则拼错变量的报错会变成「_noApprox is not defined」这种误导信息（C364 抓到过）。
+    window.__approxOn = approxOn;
+    window.__approxV = approxVal;
+    // 界面写回（勾选 / 手填）：立即重算 + 落存档（与资源列勾选同一体验：数字马上变）
+    function setApprox(id, on) {
+      if (window.Approx && window.Approx.set(id, on)) { renderAxisTable(); recalc(); saveState(); }
+    }
+    function setApproxVal(id, key, v) {
+      if (window.Approx && window.Approx.setVal(id, key, v)) { renderAxisTable(); recalc(); saveState(); }
+    }
+    window.setApprox = setApprox;
+    window.setApproxVal = setApproxVal;
+
+    // ============================================================
     //  window.DiagStatusHtml —— 「按角色」的机制状态诊断行（v411 迁移批 3c）
     // ------------------------------------------------------------
     //  为什么要它：64 号 §2 的「U 类」3 处 = 面板/诊断里的角色名硬编码。其中**纯展示**的两处
@@ -3200,6 +3357,10 @@
       const _fns = new Map();
       // ★ v410 迁移批 3b（26 号 §4.20 D69）：`hasBuff` 的缺省实现 —— 没有生效 buff 表时恒为 false
       function _noBuff() { return false; }
+      // ★ v423：近似开关的缺省实现（`_env` 里挂的是全局 `approxOn/approxVal`，这两个只在
+      //   构造 env 时被显式覆盖的场合兜底；未声明 id 一律「开」，见 window.Approx 的注释）
+      function _noApprox() { return true; }
+      function _zeroApproxV() { return 0; }
       // 把 hooks.buffMap 包成表达式里的 `hasBuff(id)`（「这条 id 现在生效吗」）
       function _buffHas(hooks) {
         const bm = hooks && hooks.buffMap;
@@ -3258,6 +3419,9 @@
             + "stage=env.stage||0,stageBefore=env.stageBefore||0,dur=env.dur||0,field=env.field,"
             + "settle=env.settle||null,gained=env.gained||{},cleared=env.cleared||0,"
             + "start=env.start,until=env.until,peak=env.peak||0,opens=env.opens||0,vars=env.vars||0,"
+            // ★ v423 近似机制透明化：`approx('<id>')` = 该近似项开关是否计入（1/0）、
+            //   `approxV('<id>','<key>')` = 手填值（没填 = 0）。数据侧用法见 `DATA_APPROX` 表头。
+            + "approx=env.approx||window.__approxOn||_noApprox,approxV=env.approxV||window.__approxV||_zeroApproxV,"
             + "skill=env.skill||'',chr=env.chr||'';"
             + "return (" + expr + ");");
           _fns.set(expr, f);
@@ -3466,6 +3630,9 @@
           //   gained  = 本次规则里 `gain` 实际写进去多少（按资源名；被上限夹掉的部分不算 —— 写日志要用）
           //   cleared = 本次规则里 `write.targetClear` 清掉了几层（跨系统写：消耗目标的状态层数）
           settle: _ZERO_SETTLE, gained: {}, cleared: 0,
+          // ★ v423：近似机制开关（`approx('id')` / `approxV('id','key')`）——
+          //   全局函数，与「本次命中」无关；语法糖只管接线，真正的开关状态在 window.Approx
+          approx: approxOn, approxV: approxVal,
         };
         if (extra) for (const k in extra) e[k] = extra[k];
         return e;
@@ -7736,7 +7903,7 @@
           const _segs = (sd && sd.hitSegs > 0) ? sd.hitSegs : 1;
           const _cHarm = CHARS[ev.chr] || {};
           const _eff = (_tEv < hg.fieldUntil ? (1 + HARM_GAUGE.fieldBoost) : 1) * (_cHarm.harmGain > 0 ? _cHarm.harmGain : 1);
-          hg.v = Math.min(HARM_GAUGE.max, hg.v + HARM_GAUGE.gain * Math.max(1, _segs) * _eff);
+          hg.v = Math.min(HARM_GAUGE.max, hg.v + (approxOn("harm_gain") ? HARM_GAUGE.gain : 0) * Math.max(1, _segs) * _eff);
           if (hg.v > hg.peak) hg.peak = hg.v;
         }
         {
@@ -9955,6 +10122,12 @@
       })();
       const body = document.getElementById("axisBody");
       renderCondBar();   // v392：顶部条件条（全轴共用）随轴刷新
+      // ★ v423：近似机制汇总条（当前哪些近似项开着）+ 轴行内提示（下面每行的备注列里）
+      (function () {
+        const bar = document.getElementById("approxBar");
+        if (!bar) return;
+        bar.innerHTML = (window.Approx && window.Approx.barHtml) ? window.Approx.barHtml() : "";
+      })();
       body.innerHTML = axisState.map((r, idx) => {
         const opts = skillOptionsFor(r.chr, r.skill);
         const sd = skillDef(r.chr, r.skill);
@@ -10068,6 +10241,7 @@
             if (!bits.length) return "";
             return `<div style="font-size:9px;color:var(--gold);white-space:nowrap;margin-top:2px">🎯 ${bits.join(" ")}</div>`;
           })()}
+        ${(window.Approx && window.Approx.rowHtml) ? window.Approx.rowHtml(r.chr, r.skill) : ""}
       </td>
       <td style="white-space:nowrap">
         <button class="del" style="color:var(--green,#5cc98d)" onclick="addRow(${idx})" title="在这一行【之后】插入一个新技能">⤵</button>
@@ -11902,6 +12076,8 @@
             COND: COND_GLOBAL,        // v392：顶部条件条（轴行 cond 覆盖它；缺字段 = 空 = 旧口径）
             CRIT_MODE, echoCur, calcStep, calcSid, FOLD,
             HG: { max: HARM_GAUGE.max, gain: HARM_GAUGE.gain, lockout: HARM_GAUGE.lockout },
+            // ★ v423：近似机制开关 + 手填值（旧档没有该字段 → 全部回落默认值，`SAVE_VER` 不升）
+            APPROX: { on: FEATURES.approx, vals: FEATURES.approxVals },
             TARGET: TARGET_CFG
           }));
           const el = document.getElementById("saveHint");
@@ -12004,6 +12180,11 @@
         if (d.calcSid) calcSid = d.calcSid;
         if (d.FOLD && typeof d.FOLD === "object") for (const k in d.FOLD) FOLD[k] = d.FOLD[k];
         if (d.HG) harmGaugeRestore(d.HG);            // 偏谐值槽参数（v217 起保存）
+        // ★ v423：近似机制开关 + 手填值（旧档没有该字段 → 保持默认：开关按 DATA_APPROX 的 def，值全空）
+        if (d.APPROX && typeof d.APPROX === "object") {
+          FEATURES.approx = Object.assign({}, (d.APPROX.on && typeof d.APPROX.on === "object") ? d.APPROX.on : {});
+          FEATURES.approxVals = Object.assign({}, (d.APPROX.vals && typeof d.APPROX.vals === "object") ? d.APPROX.vals : {});
+        }
         if (d.TARGET && typeof d.TARGET === "object") {   // 目标（敌人）配置（v351 起保存；旧档没有则用默认）
           const _bd = targetDefaults();
           TARGET_CFG = {

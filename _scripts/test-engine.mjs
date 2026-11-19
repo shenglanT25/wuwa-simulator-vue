@@ -2243,17 +2243,27 @@ export async function runAll() {
   } catch (e) { n79 = String(e.message); }
   add("C79", "达妮娅熵变强化·幻灭之形", c79, n79);
   // C80 达妮娅虚质粒子：幻灭普攻 +50% 倍率
+  //   ★ v423 近似机制透明化：这条以前拿「资源列 0 vs 1」当开关（= 不填就不吃）。现在
+  //     「虚质粒子」是一个**近似项**（`DATA_APPROX` 的 `dania_vpor`，**默认开 = 假定吃到**），
+  //     所以基准必须是「把近似项关掉」，手填入口仍然优先。判据随之改成三档：
+  //       近似关（res 0）= 旧行为 ×1.0｜近似开（res 0）= ×1.5｜近似关 + 手填 1 = ×1.5
   let c80 = false, n80 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
+      var AP = window.Approx;
       var mk=function(res){return {t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:res,note:''};};
       function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
-      return JSON.stringify({ d0:dmg(runSimulation([mk(0)])), d1:dmg(runSimulation([mk(1)])) });
+      AP.set('dania_vpor', false);  var off  = dmg(runSimulation([mk(0)]));
+      var man   = dmg(runSimulation([mk(1)]));
+      AP.set('dania_vpor', true);   var on   = dmg(runSimulation([mk(0)]));
+      delete window.FEATURES.approx['dania_vpor'];      // 还原默认（= 开）
+      return JSON.stringify({ off:off, on:on, man:man, onDefault:AP.on('dania_vpor') });
     })()`));
-    const ratio = o.d1 / o.d0;
-    c80 = ratio > 1.45;
-    n80 = "达妮娅 a11 虚质1/0 → ×" + ratio.toFixed(3);
+    const ratio = o.on / o.off;
+    c80 = ratio > 1.45 && Math.abs(o.man / o.off - ratio) < 1e-9 && o.onDefault === true;
+    n80 = "达妮娅 a11：近似关 ×1.000（" + o.off.toFixed(3) + "）→ 近似开 ×" + ratio.toFixed(3)
+      + "（" + o.on.toFixed(3) + "）；手填1 ×" + (o.man / o.off).toFixed(3) + "（与近似等价）";
   } catch (e) { n80 = String(e.message); }
   add("C80", "达妮娅虚质粒子普攻+50%", c80, n80);
   // C81 达妮娅黯核：熵变期间每12s+1（上限3），r02消耗全部
@@ -2469,20 +2479,26 @@ export async function runAll() {
   } catch (e) { n92 = String(e.message); }
   add("C92", "莫宁谐振场治疗→隐世", c92, n92);
   // C93 达妮娅虚质粒子：幻灭普攻伤害类型转为共鸣解放
+  //   ★ v423：同上（近似项 `dania_vpor` 默认开）—— 基准改成「关掉近似」那一档
   let c93 = false, n93 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
+      var AP = window.Approx;
       function types(res){
         var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:res,note:''}]);
         var h=a.hits.filter(function(x){return x.sid==='a11';})[0];
         return h?h.detail.types:null;
       }
-      return JSON.stringify({t0:types(0),t1:types(1)});
+      AP.set('dania_vpor', false); var t0 = types(0), tM = types(1);
+      AP.set('dania_vpor', true);  var t1 = types(0);
+      delete window.FEATURES.approx['dania_vpor'];
+      return JSON.stringify({t0:t0, t1:t1, tM:tM});
     })()`));
     c93 = Array.isArray(o.t0) && o.t0.indexOf("普攻") >= 0
-          && Array.isArray(o.t1) && o.t1.length === 1 && o.t1[0] === "共鸣解放";
-    n93 = "达妮娅 a11 虚质0 → " + o.t0 + "；虚质1 → " + o.t1;
+          && Array.isArray(o.t1) && o.t1.length === 1 && o.t1[0] === "共鸣解放"
+          && Array.isArray(o.tM) && o.tM.length === 1 && o.tM[0] === "共鸣解放";
+    n93 = "达妮娅 a11：近似关 → " + o.t0 + "；近似开 → " + o.t1 + "；手填1 → " + o.tM;
   } catch (e) { n93 = String(e.message); }
   add("C93", "达妮娅虚质→共鸣解放类型", c93, n93);
   // C94 锁暝念起/念深：e03 进念深，e04/刻心念回念起
@@ -2808,19 +2824,23 @@ export async function runAll() {
   } catch (e) { n116 = String(e.message); }
   add("C116", "心步红尘前置路径", c116, n116);
   // C117 达妮娅 a11 用「前置」填虚质粒子也能触发+50%/类型转换
+  //   ★ v423：基准改成「近似项关掉」（否则默认开时 0 与 1 都是吃，比不出前置路径）
   let c117 = false, n117 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
+      var AP = window.Approx;
       function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
       function types(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.types:null;}
+      AP.set('dania_vpor', false);   // 近似关：不吃
       var base=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:0,flag:false,note:''}]);
       var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:1,flag:false,note:''}]);
-      return JSON.stringify({base:dmg(base),d:dmg(a),types:types(a)});
+      delete window.FEATURES.approx['dania_vpor'];   // 还原默认（开）
+      return JSON.stringify({base:dmg(base),d:dmg(a),types:types(a),back:AP.on('dania_vpor')});
     })()`));
     const ratio = o.d / o.base;
-    c117 = ratio > 1.45 && o.types && o.types[0] === "共鸣解放";
-    n117 = "达妮娅 a11 前置1虚质 → ×" + ratio.toFixed(3) + "，类型 " + o.types;
+    c117 = ratio > 1.45 && o.types && o.types[0] === "共鸣解放" && o.back === true;
+    n117 = "达妮娅 a11（近似关）前置1虚质 → ×" + ratio.toFixed(3) + "，类型 " + o.types + "（手填优先于开关 ✓）";
   } catch (e) { n117 = String(e.message); }
   add("C117", "达妮娅前置虚质粒子", c117, n117);
   // C118 达妮娅 a11「满足」路径同样触发+50%/类型
@@ -2828,15 +2848,18 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
+      var AP = window.Approx;
       function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.dmgVal:0;}
       function types(r){var h=r.hits.filter(function(x){return x.sid==='a11';})[0];return h?h.detail.types:null;}
+      AP.set('dania_vpor', false);
       var base=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:0,flag:false,note:''}]);
       var a=runSimulation([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,pre:0,flag:true,note:''}]);
+      delete window.FEATURES.approx['dania_vpor'];
       return JSON.stringify({base:dmg(base),d:dmg(a),types:types(a)});
     })()`));
     const ratio = o.d / o.base;
     c118 = ratio > 1.45 && o.types && o.types[0] === "共鸣解放";
-    n118 = "达妮娅 a11 满足 → ×" + ratio.toFixed(3) + "，类型 " + o.types;
+    n118 = "达妮娅 a11（近似关）满足 → ×" + ratio.toFixed(3) + "，类型 " + o.types;
   } catch (e) { n118 = String(e.message); }
   add("C118", "达妮娅满足虚质粒子", c118, n118);
   // C119 心6链：步红尘/临寰宇等 +60% 倍率
@@ -3628,13 +3651,15 @@ export async function runAll() {
   add("C165", "达妮娅 C3/C4/C6", c165, n165);
 
   // C166 达妮娅3链满核 a04：+1200% 加算、类型转共鸣解放、消耗全部
+  //   ★ v423：开窗的那一发从 r21 换成 r31 —— 按原文，**30 秒**的【熵变强化·布景之形】是
+  //     帷幕终景·幻灭之形（r31）给的；r21（布景之形）只给 12 秒（12 秒内 3 链只攒 2 枚，开不了 C3 的门）。
   let c166 = false, n166 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('da');
       var cfg=ECHO_CONFIG['da']=ECHO_CONFIG['da']||{};
       function mk(t,sk){return {t:t,chr:'da',skill:sk,mult:null,times:1,res:0,note:''};}
-      function sim(chain){cfg.chain=chain;return runSimulation([mk(0,'r21'),mk(30.1,'a04')]);}
+      function sim(chain){cfg.chain=chain;return runSimulation([mk(0,'r31'),mk(30.1,'a04')]);}
       var a=sim(3), b=sim(2);
       var ha=a.hits.filter(function(h){return h.sid==='a04';})[0];
       var hb=b.hits.filter(function(h){return h.sid==='a04';})[0];
@@ -12009,15 +12034,16 @@ export async function runAll() {
   add("C351", "漂湮C5暗涌追加(按原文改正)", c351, n351);
 
   // C352 迁移批 2b-1（v407）：达妮娅**资源机**（黯核 / 熵变强化窗口 / 共形能量 / 虚质粒子）
-  //   原文（1211.json）：
+  //   原文（1211.json，★ v423 逐字复核）：
   //     · 【黯核】「上限3枚；处于熵变强化时，每12秒获得1枚」（C3：间隔 6 秒、上限 5 枚）
-  //     · 帷幕终景·布景之形 → 熵变强化·布景之形 30 秒；幻灭之形 → 12 秒（并切换形态）
+  //     · 帷幕终景·**布景之形**（r21）→ 熵变·**幻灭** 12 秒 + 切至幻灭；
+  //       帷幕终景·**幻灭之形**（r31）→ 熵变·**布景** 30 秒 + 切至布景（v423 改正了旧实现的两段装反）
   //     · 【共形能量】「放逐·幻灭之形第2段获得40点」；「满时…消耗所有」施放幻灭之形
   //     · 【虚质粒子】「变奏/拟态泡泡 +25」「布景之形每秒 +4（C3 强化）」
   //   断言：① 3 链 / 0 链的黯核间隔（6 秒 vs 12 秒）与上限（5 vs 3）
-  //         ② 熵变窗口：r21 → 布景 30 秒、r31 → 幻灭 12 秒
+  //         ② 熵变窗口：r21（布景之形）→ 幻灭 12 秒、r31（幻灭之形）→ 布景 30 秒
   //         ③ 共形：r02 +40、第三次顶到 100（上限）；r31 满 100 → 消耗归 0
-  //         ④ 虚质粒子：变奏 +25；3 链布景期间按秒 +4、0 链没有
+  //         ④ 虚质粒子：变奏 +25；3 链布景·熵变期间按秒 +4、0 链没有
   //         ⑤ **反向自证**：清空 DATA_STATES.达妮娅 的 rules → 全部归 0（证明数字是声明在驱动）
   let c352 = false, n352 = "";
   try {
@@ -12031,12 +12057,16 @@ export async function runAll() {
         var r = runSimulation(rows, null);
         return r.dania || {};
       }
-      // ① 黯核：r21（开 30 秒布景窗）之后 t=13 的常态攻击 → 3 链 (13-1)/6=2 枚、0 链 (13-1)/12=1 枚
+      // ① 黯核：r21（布景之形 → 熵变·幻灭 12 秒）之后 t=13 的常态攻击
+      //    3 链 间隔 6 秒 → (13-1)/6 = 2 枚；0 链 间隔 12 秒 → 1 枚
+      //    ★ 这里刻意用 r21 而不是 r31：r31 会生成蚀域（每 4 秒一跳），那些事件会把 30 秒窗内的
+      //      累积继续算下去，把「间隔 6 vs 12」这件事糊掉（下面的 cap3 才用 r31 测上限）。
       var k3 = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(13.0,'a01')]);
       var k0 = st(0, [mk(0.5,'变01'), mk(1.0,'r21'), mk(13.0,'a01')]);
-      // ①b 上限：3 链 60 秒内可以攒满 5 枚；0 链上限 3
-      var cap3 = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(60.0,'z01')]);
-      var cap0 = st(0, [mk(0.5,'变01'), mk(1.0,'r21'), mk(60.0,'a01')]);
+      // ①b 上限：r31（幻灭之形 → 熵变·布景 30 秒）→ t=31 时 3 链 (31-1)/6 = 5 枚（顶满上限 5）；
+      //     0 链 (31-1)/12 = 2 枚（30 秒窗内到不了上限 3）
+      var cap3 = st(3, [mk(0.5,'变01'), mk(1.0,'r31'), mk(31.0,'a01')]);
+      var cap0 = st(0, [mk(0.5,'变01'), mk(1.0,'r31'), mk(31.0,'a01')]);
       // ② 熵变窗口与形态
       var w21 = st(3, [mk(1.0,'r21')]);
       var w31 = st(3, [mk(1.0,'r31')]);
@@ -12044,9 +12074,9 @@ export async function runAll() {
       var cf2 = st(3, [mk(1.0,'r02'), mk(2.0,'r02')]);
       var cf3 = st(3, [mk(1.0,'r02'), mk(2.0,'r02'), mk(3.0,'r02')]);
       var cfR = st(3, [mk(3.0,'r31',0,{pre:100})]);
-      // ④ 虚质粒子：变奏 +25；3 链布景 11 秒 → 25 + 10×4 = 65；0 链只有 25
-      var vp3 = st(3, [mk(0.5,'变01'), mk(1.0,'r21'), mk(11.0,'a01')]);
-      var vp0 = st(0, [mk(0.5,'变01'), mk(1.0,'r21'), mk(11.0,'a01')]);
+      // ④ 虚质粒子：变奏 +25；3 链 布景·熵变（r31 开 30 秒窗）每秒 +4 → 25 + 4×28 封顶 100；0 链只有 25
+      var vp3 = st(3, [mk(0.5,'变01'), mk(1.0,'r31')]);
+      var vp0 = st(0, [mk(0.5,'变01'), mk(1.0,'r31')]);
       // ⑤ 反向自证
       var S = window.DATA_STATES['达妮娅'], bak = S.rules;
       S.rules = [];
@@ -12064,24 +12094,27 @@ export async function runAll() {
     // ★ v412 迁移批 3d：C2 / C6 引爆的 7 条规则 + 4 个资源（jian / jianUntil / jianHarmUntil / pbBurst）
     //   → 25 → **32 条**、14 → **18 个资源**
     // ★ v413 迁移批 3e：C3 的「r31 +30 协奏能量」（`write:{concerto:30}`）进表 → 32 → **33 条**
-    c352 = o.rules === 33 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v423 近似机制透明化：虚质粒子两侧各加 1 条（⑥b 布景常态攻击获得、⑪e 幻灭常态攻击消耗）→ **35 条**
+    c352 = o.rules === 35 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
       && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
       && eq(o.k3.cores, 2) && eq(o.k0.cores, 1)
       // 上限：3 链 30 秒窗 / 6 秒 → 5 枚（顶满）；0 链 30 秒窗 / 12 秒 → 只有 2 枚（**窗内**到不了上限 3）
       && eq(o.cap3.cores, 5) && eq(o.cap0.cores, 2)
-      && eq(o.w21.entropyUntil - 1.0, 30) && o.w21.mode === '布景'
-      && eq(o.w31.entropyUntil - 1.0, 12) && o.w31.mode === '幻灭'
+      // ★ v423 按原文改正：r21 = 帷幕终景·**布景之形** → 熵变·**幻灭** 12 秒、切至幻灭；
+      //   r31 = 帷幕终景·**幻灭之形** → 熵变·**布景** 30 秒、切至布景（旧实现两段装反）
+      && eq(o.w21.entropyUntil - 1.0, 12) && o.w21.mode === '幻灭'
+      && eq(o.w31.entropyUntil - 1.0, 30) && o.w31.mode === '布景'
       && eq(o.cf2.conformal, 80) && eq(o.cf3.conformal, 100) && eq(o.cfR.conformal, 0)
-      && eq(o.vp3.vpor, 65) && eq(o.vp0.vpor, 25)
+      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 25)
       && eq(o.rev.cores, 0) && eq(o.rev.vpor, 0) && eq(o.rev.entropyUntil, 0)
-      && eq(o.back.cores, 2) && eq(o.back.vpor, 73);
+      && eq(o.back.cores, 2) && eq(o.back.vpor, 25);
     n352 = "黯核：3 链 t=13 → " + o.k3.cores + " 枚（间隔6）/ 0 链 → " + o.k0.cores + " 枚（间隔12）"
       + "；上限 3 链 " + o.cap3.cores + " / 0 链 " + o.cap0.cores + "（30 秒窗内只有 2 枚）"
       + "｜熵变：r21 → " + o.w21.mode + " " + (o.w21.entropyUntil - 1.0) + " 秒 / r31 → " + o.w31.mode + " " + (o.w31.entropyUntil - 1.0) + " 秒"
       + "｜共形：r02×2 " + o.cf2.conformal + " / ×3 " + o.cf3.conformal + "（上限100）/ 前置100+r31 → " + o.cfR.conformal
-      + "｜虚质粒子：3 链 11 秒 " + o.vp3.vpor + " / 0 链 " + o.vp0.vpor
+      + "｜虚质粒子：3 链（C3 每秒+4，30 秒窗）" + o.vp3.vpor + "（封顶）/ 0 链 " + o.vp0.vpor
       + "｜反向自证：清空 rules → 黯核 " + o.rev.cores + "、虚质 " + o.rev.vpor + "、熵变窗 " + o.rev.entropyUntil
       + "；还原 → " + o.back.cores + " / " + o.back.vpor + "｜res 字段 " + o.res.length + " 个、规则 " + o.rules + " 条";
   } catch (e) { n352 = String(e.message); }
@@ -12109,6 +12142,9 @@ export async function runAll() {
                  cast: ((h.detail && h.detail.castTypes) || []).join('/'), dmg: h.dmg || 0 };
       }
       var a11_0 = one(0,'a11',0), a11_1 = one(0,'a11',1);
+      // ★ v423：a11_off 那一档要「近似关」才是旧行为（默认开时资源 0 也吃）
+      window.Approx.set('dania_vpor', false); var a11_off = one(0,'a11',0);
+      window.Approx.set('dania_vpor', true);  delete window.FEATURES.approx['dania_vpor'];
       var r02_0 = one(0,'r02',0), r02_3 = one(0,'r02',3), r02_9 = one(0,'r02',9);
       var a04_1 = one(1,'a04',5), a04_3 = one(3,'a04',5), a04_6 = one(6,'a04',5), a04_0 = one(3,'a04',0);
       var e01_3 = one(3,'e01',5);
@@ -12118,12 +12154,13 @@ export async function runAll() {
       S.rules = bak;
       var backA04 = one(3,'a04',5);
       cfg.chain = oc;
-      return JSON.stringify({ a11_0:a11_0, a11_1:a11_1, r02_0:r02_0, r02_3:r02_3, r02_9:r02_9,
+      return JSON.stringify({ a11_0:a11_0, a11_1:a11_1, a11_off:a11_off, r02_0:r02_0, r02_3:r02_3, r02_9:r02_9,
         a04_1:a04_1, a04_3:a04_3, a04_6:a04_6, a04_0:a04_0, e01_3:e01_3,
         revA11:revA11, revA04:revA04, backA04:backA04 });
     })()`));
     const eq = (a, b) => Math.abs(a - b) < 1e-6;
-    c353 = eq(o.a11_0.mult, 36.51) && o.a11_0.types === '普攻'
+    c353 = eq(o.a11_off.mult, 36.51) && o.a11_off.types === '普攻'
+      && eq(o.a11_0.mult, 36.51 * 1.5) && o.a11_0.types === '共鸣解放'      // v423：近似默认开 = 资源 0 也吃
       && eq(o.a11_1.mult, 36.51 * 1.5) && o.a11_1.types === '共鸣解放' && o.a11_1.cast === '普攻'
       && eq(o.r02_0.mult, 112.01) && eq(o.r02_3.mult, 112.01 * 5.5) && eq(o.r02_9.mult, 112.01 * 5.5)
       && eq(o.a04_0.mult, 128) && o.a04_0.types === '普攻'
@@ -12133,7 +12170,8 @@ export async function runAll() {
       && o.e01_3.types === '共鸣解放' && eq(o.e01_3.mult, 104.51 + 1200)
       && eq(o.revA11.mult, 36.51) && o.revA11.types === '普攻'
       && eq(o.revA04.mult, 128) && eq(o.backA04.mult, 1328);
-    n353 = "① a11 资源 0 → 倍率 " + o.a11_0.mult + "（" + o.a11_0.types + "）；资源 1 → " + o.a11_1.mult
+    n353 = "① a11 近似关 资源0 → 倍率 " + o.a11_off.mult + "（" + o.a11_off.types + "）；近似开 资源0 → " + o.a11_0.mult
+      + "（" + o.a11_0.types + "）；资源 1 → " + o.a11_1.mult
       + "（" + o.a11_1.types + " / 施放 " + o.a11_1.cast + "）"
       + "｜② r02 资源 0/3/9 → " + o.r02_0.mult + " / " + o.r02_3.mult + " / " + o.r02_9.mult + "（×5.5、上限 3 枚）"
       + "｜③ a04 链1 " + o.a04_1.mult + "（" + o.a04_1.types + "）→ 链3 " + o.a04_3.mult + "（" + o.a04_3.types + "）→ 链6 " + o.a04_6.mult
@@ -15183,6 +15221,141 @@ export async function runAll() {
       + "｜现场链数 " + JSON.stringify(o.plans.chains) + " / gain " + o.plans.hgGain;
   } catch (e) { n393 = String(e.message); }
   add("C393", "偏谐槽按真段数累积+gain重标1.4", c393, n393);
+
+  // ============================================================
+  // C394 近似机制开关（v423 · 用户 2026-11-19 要求「不要藏起来」）
+  //   四件事一起断言（对应验收口径）：
+  //     ① 默认开：没改过开关时 `Approx.on(id)` = 声明里的 def（除 def:false 外全开）
+  //     ② 关掉后数字按预期降：达妮娅 a11~a14 的 +50% 与「视为共鸣解放」消失
+  //     ③ 手动填值优于近似：填了「每次消耗」→ 按池子真实记账（池子不够就吃不到）
+  //     ④ 反向自证：手填值清空 → 回到近似口径（= 默认那一档），并把临时状态全部还原
+  //   ★ 另一条（布景形态）在 C395。
+  // ============================================================
+  let c394 = false, n394 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var AP = window.Approx, FE = window.FEATURES;
+      var mk = function(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; };
+      function dmgOf(r, sid, t){ var h = (r.hits||[]).filter(function(x){ return x.sid===sid && Math.abs(x.t-(t==null?-1:x.t))>=0 || (x.sid===sid); })[0]; return h ? h.detail.dmgVal : 0; }
+      function run1(list){ var r = runSimulation(list, null); return r; }
+      // ① 默认开（不写任何开关）
+      delete FE.approx['dania_vpor']; delete FE.approxVals['dania_vpor'];
+      var onDefault = AP.on('dania_vpor');
+      var defOnForAll = AP.items().every(function(it){ return AP.on(it.id) === (it.def !== false); });
+      var ctx = AP.items().filter(function(it){ return it.chr === '达妮娅' && it.id === 'dania_vpor'; }).length;
+      function sum4(r){ return (r.hits||[]).filter(function(h){ return ['a11','a12','a13','a14'].indexOf(h.sid) >= 0; })
+        .reduce(function(a,h){ return a + h.detail.dmgVal; }, 0); }
+      // ② 关闭 → 数字降
+      var aOn  = sum4(run1([mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
+      AP.set('dania_vpor', false);
+      var aOffR = run1([mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]);
+      var aOff = sum4(aOffR);
+      var offTypes = ((aOffR.hits[0]||{}).detail||{}).types || [];
+      AP.set('dania_vpor', true);
+      // ③ 手动填值（消耗 10；池子只有 变01 的 25）→ 只够 2 刀
+      var aMan = sum4(run1([mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
+      var aMan5 = sum4(run1([mk(0.5,'变01'), mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
+      AP.setVal('dania_vpor','cost',10);
+      var aMan10 = run1([mk(0.5,'变01'), mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]);
+      var aMan10s = sum4(aMan10);
+      var manTypes = aMan10.hits.filter(function(h){ return ['a11','a12','a13','a14'].indexOf(h.sid) >= 0; })
+        .map(function(h){ return ((h.detail||{}).types||[]).join('/'); });
+      // ④ 反向自证：清空手填 → 回到近似（5 行那一档 4 刀全吃）
+      AP.setVal('dania_vpor','cost',null);
+      var aBack = sum4(run1([mk(0.5,'变01'), mk(1.0,'a11'), mk(1.6,'a12'), mk(2.2,'a13'), mk(2.8,'a14')]));
+      delete FE.approx['dania_vpor']; delete FE.approxVals['dania_vpor'];
+      var restored = AP.on('dania_vpor') && AP.raw('dania_vpor','cost') === null;
+      return JSON.stringify({
+        onDefault:onDefault, defOnForAll:defOnForAll, ctx:ctx,
+        cumOn:aOn, cumOff:aOff, offTypes:offTypes,
+        cumMan:aMan, cumMan5:aMan5, cumMan10:aMan10s, manTypes:manTypes, cumBack:aBack,
+        restored:restored
+      });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c394 = o.onDefault === true && o.defOnForAll === true && o.ctx === 1
+      && o.cumOn > o.cumOff + 1                       // ② 关掉后降
+      && o.offTypes.indexOf("普攻") >= 0              // ② 类型回普攻
+      && eq(o.cumMan, o.cumOn)                        // 没填 = 与默认近似同一档
+      && o.cumMan10 < o.cumMan5 - 1                   // ③ 填了消耗 10 → 只够 2 刀
+      && o.manTypes.filter(function(x){ return x === "共鸣解放"; }).length === 2
+      && eq(o.cumBack, o.cumMan5)                     // ④ 清空 → 回到近似
+      && o.restored === true;
+    n394 = "① 默认开 " + o.onDefault + "（10 项全部按 def）｜② 开 " + o.cumOn.toFixed(3) + " → 关 " + o.cumOff.toFixed(3)
+      + "（" + (o.cumOn - o.cumOff).toFixed(3) + "，类型回「" + o.offTypes.join("/") + "」）"
+      + "｜③ 不填 = 近似 " + o.cumMan.toFixed(3) + "（= 开着的默认档）｜填消耗10（池子25）→ " + o.cumMan10.toFixed(3)
+      + "（4 刀只吃到 " + (o.manTypes.filter(function(x){ return x === "共鸣解放"; }).length) + " 刀）"
+      + "｜④ 清空手填 → " + o.cumBack.toFixed(3) + "（回到近似 ✓）、开关与手填已还原 " + o.restored;
+  } catch (e) { n394 = String(e.message); }
+  add("C394", "近似机制开关(默认开/关掉降/手填优先)", c394, n394);
+
+  // ============================================================
+  // C395 近似项的「轴内可见 + 达妮娅进场处于【布景】」（v423）
+  //   ① 数据表：`DATA_APPROX.items` 至少 10 条、三条已接进计算（wired）、每条都有
+  //      lack / now / off / effect / hint / delta（「不要藏起来」= 每条都要说清缺什么、现在怎么算）
+  //   ② 轴行提示：`Approx.rowHtml('达妮娅','a11')` 出「虚质粒子」那一行（含勾选框与「每次消耗」输入框，
+  //      并且**是一行行内 HTML**，不是弹窗）；`a01` 出「每次获得」；`谐1` 出偏谐值那条；别人身上不出来
+  //   ③ 顶部汇总条：`Approx.barHtml()` 里有「共 N 项 / 当前开着 M 项」与逐项勾选框
+  //   ④ 达妮娅进场形态 = 布景：`DATA_STATES.达妮娅.res.bu.init === true`、`huan.init === false`，
+  //      且第一行事件之前（t=0）`runSimulation().dania.mode === '布景'`；施放 r31 之后变「幻灭」
+  //   ⑤ 反向自证：把 bu.init 改回 false → mode 变成空串（= 旧实现「不分形态」），恢复后回「布景」
+  // ============================================================
+  let c395 = false, n395 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var T = window.DATA_APPROX || {}, items = T.items || [];
+      var AP = window.Approx;
+      var need = ['lack','now','off','effect','hint','delta'];
+      var complete = items.every(function(it){ return need.every(function(k){ return typeof it[k] === 'string' && it[k].length > 0; }); });
+      var wired = items.filter(function(it){ return it.wired !== false; }).map(function(it){ return it.id; });
+      var htmlA11 = AP.rowHtml('达妮娅','a11');
+      var htmlA01 = AP.rowHtml('达妮娅','a01');
+      var htmlXie = AP.rowHtml('zan','谐1');
+      var htmlOther = AP.rowHtml('达妮娅','z01');          // 没在 skills 里的行 → 空
+      var htmlFei = AP.rowHtml('菲比','a11');              // 别人身上不出达妮娅的提示
+      var bar = AP.barHtml();      // 进场形态
+      var S = window.DATA_STATES['达妮娅'];
+      var buInit = S.res.bu.init, huanInit = S.res.huan.init;
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {}; var oc = cfg.chain; cfg.chain = 0;
+      function modeOf(list){ var r = runSimulation(list, null); return (r.dania || {}).mode; }
+      var m0 = modeOf([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      // ★ v423：按原文，布景之形（r21）才是「放完切到幻灭」的那一段；幻灭之形（r31）切回布景
+      var mAfter = modeOf([{t:1,chr:'达妮娅',skill:'r21',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      var mAfter31 = modeOf([{t:1,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,note:''},
+                             {t:2,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      S.res.bu.init = false;
+      var mOld = modeOf([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      S.res.bu.init = true;
+      var mBack = modeOf([{t:1,chr:'达妮娅',skill:'a11',mult:null,times:1,res:0,note:''}]);
+      cfg.chain = oc;
+      return JSON.stringify({ n:items.length, complete:complete, wired:wired,
+        a11:htmlA11.length, a11HasHint:htmlA11.indexOf('虚质粒子') >= 0, a11HasBox:htmlA11.indexOf('type=\\"checkbox\\"') >= 0,
+        a11HasCost:htmlA11.indexOf('每次消耗<input') >= 0, a11HasGain:htmlA11.indexOf('每次获得<input') >= 0,
+        a01HasGain:htmlA01.indexOf('每次获得<input') >= 0, a01HasCost:htmlA01.indexOf('每次消耗<input') >= 0,
+        xieHas:htmlXie.indexOf('偏谐值') >= 0, other:htmlOther.length, fei:htmlFei.length,
+        bar:bar.length, barHasCnt:bar.indexOf('当前开着') >= 0, barHasBox:bar.indexOf('type=\\"checkbox\\"') >= 0,
+        buInit:buInit, huanInit:huanInit, m0:m0, mAfter:mAfter, mAfter31:mAfter31, mOld:mOld, mBack:mBack });
+    })()`));
+    c395 = o.n >= 10 && o.complete === true
+      && o.wired.indexOf('dania_vpor') >= 0 && o.wired.indexOf('harm_gain') >= 0 && o.wired.indexOf('moning_energy') >= 0
+      && o.a11HasHint && o.a11HasBox && o.a11HasCost && !o.a11HasGain
+      && o.a01HasGain && !o.a01HasCost
+      && o.xieHas && o.other === 0 && o.fei === 0
+      && o.barHasCnt && o.barHasBox
+      && o.buInit === true && o.huanInit === false
+      && o.m0 === '布景' && o.mAfter === '幻灭' && o.mAfter31 === '布景' && o.mOld === '' && o.mBack === '布景';
+    n395 = "数据 " + o.n + " 项（字段齐全 " + o.complete + "，已接计算 " + o.wired.join("/") + "）"
+      + "｜轴行 a11 → 提示+勾选框+" + (o.a11HasCost ? "「每次消耗」" : "✗") + "（无「每次获得」" + (!o.a11HasGain) + "）"
+      + "｜a01 → 「每次获得」" + o.a01HasGain + "｜谐1 → 偏谐值提示 " + o.xieHas + "｜未列出的行/别人身上 → " + o.other + "/" + o.fei
+      + "｜顶部条 " + o.bar + " 字符（含计数与勾选框 " + o.barHasCnt + "/" + o.barHasBox + "）"
+      + "｜进场形态 bu.init=" + o.buInit + " → mode「" + o.m0 + "」，布景之形(r21) 之后「" + o.mAfter
+      + "」、幻灭之形(r31) 之后「" + o.mAfter31 + "」"
+      + "｜反向自证 bu.init=false → mode「" + o.mOld + "」（旧实现不分形态），还原「" + o.mBack + "」";
+  } catch (e) { n395 = String(e.message); }
+  add("C395", "近似项轴内可见+达妮娅进场布景", c395, n395);
 
 
 

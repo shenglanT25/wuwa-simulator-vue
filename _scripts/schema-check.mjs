@@ -1380,8 +1380,104 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
   }
 }
 
+// ---------------------------------------------------------------- v423 近似机制透明化：近似项登记表契约（DATA_APPROX）
+//   ★ 为什么在契约层：近似项是「原文没给数值、只能近似」的**公开登记**（用户要求不能藏起来），
+//     写错的形态全部**静默**：id 拼错 = 表达式里的开关恒为「开」（`window.Approx.on` 对未知 id 返回 true）；`
+//     skills` 里的 code 不属于该角色 = 轴行上永远不出提示；`wired:false` 写成 `wired:"false"`（字符串）=
+//     界面提示不显示「登记项」。六条：
+//     ① items 非空；② 每条键白名单；③ id 唯一且非空；
+//     ④ `chr` 是空串（全局项）或已知角色；`skills` 都是该角色的技能 code（全局项不查技能归属）；
+//     ⑤ `def` / `wired` 必须是布尔；lack / now / off / effect / hint / delta 必须是非空字符串
+//        （「不要藏起来」的硬要求：每条都要说清缺什么、现在怎么算、关掉怎么算）；
+//     ⑥ 表达式里引用的 `approx('<id>')` / `approxV('<id>','<key>')` 必须在本表里（id 与 inputs.key 都要对）。
+{
+  const APX = W.DATA_APPROX || {};
+  const ITEMS = Array.isArray(APX.items) ? APX.items : [];
+  const tag = "DATA_APPROX";
+  const ITEM_KEYS = ["id", "chr", "name", "lack", "now", "off", "effect", "def", "wired", "hint", "skills", "inputs", "delta"];
+  const IN_KEYS = ["key", "label", "unit", "min", "max", "defNull", "skills", "note"];
+  if (!ITEMS.length) hard("S5", `${tag}.items 不存在或为空（近似项开关没有数据来源，界面那条汇总条会是空的）`);
+  const seen = {};
+  const byId = {};
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i] || {};
+    const t = `${tag}.items[${i}]${it.id ? "（" + it.id + "）" : ""}`;
+    for (const k of Object.keys(it)) if (!ITEM_KEYS.includes(k)) hard("S5", `${t} 有未知参数 "${k}"（可用：${ITEM_KEYS.join(" / ")}）`);
+    if (!it.id) hard("S5", `${t} 缺 id（表达式里按 id 取开关）`);
+    else if (seen[it.id]) hard("S5", `${t} id="${it.id}" 与前面重复`);
+    else { seen[it.id] = true; byId[it.id] = it; }
+    if (!it.name) hard("S5", `${t} 缺 name（轴行提示与顶部汇总条都靠它）`);
+    for (const k of ["lack", "now", "off", "effect", "hint", "delta"]) {
+      if (typeof it[k] !== "string" || !it[k].trim()) hard("S5", `${t} 缺 ${k}（每条近似项都要写清：缺什么 / 现在怎么算 / 关掉怎么算 / 影响 / 轴行提示 / 开关的差）`);
+    }
+    for (const k of ["def", "wired"]) if (typeof it[k] !== "boolean") hard("S5", `${t}.${k} 必须是布尔（写成字符串会让界面判断失效）`);
+    const chr = String(it.chr || "");
+    if (chr && !CHARS.has(chr)) hard("S5", `${t}.chr="${chr}" 不是已知角色（空串 = 与角色无关的全局项）`);
+    if (!Array.isArray(it.skills)) hard("S5", `${t}.skills 必须是数组（空数组 = 只在顶部汇总条出现）`);
+    else {
+      const codes = chr ? codesOf(chr) : null;
+      for (const s of it.skills) {
+        if (typeof s !== "string" || !s) { hard("S5", `${t}.skills 里有空/非字符串项`); continue; }
+        if (codes && codes.indexOf(s) < 0) hard("S5", `${t}.skills 里的 "${s}" 不是 ${chr} 的技能 code（轴行上永远不会出提示）`);
+      }
+    }
+    if (it.inputs != null && !Array.isArray(it.inputs)) hard("S5", `${t}.inputs 必须是数组`);
+    const keys = [];
+    for (const f of (it.inputs || [])) {
+      const ft = `${t}.inputs${f && f.key ? "（" + f.key + "）" : ""}`;
+      for (const k of Object.keys(f || {})) if (!IN_KEYS.includes(k)) hard("S5", `${ft} 有未知参数 "${k}"（可用：${IN_KEYS.join(" / ")}）`);
+      if (!f || !f.key) hard("S5", `${ft} 缺 key（表达式里写 approxV('<id>','<key>')）`);
+      else if (keys.includes(f.key)) hard("S5", `${ft} key 重复`);
+      else keys.push(f.key);
+      if (!f || !f.label) hard("S5", `${ft} 缺 label（输入框前面的字）`);
+      if (f && f.min != null && !isNum(Number(f.min))) hard("S5", `${ft}.min 必须是数字`);
+      if (f && f.max != null && !isNum(Number(f.max))) hard("S5", `${ft}.max 必须是数字`);
+      if (f && f.skills != null) {
+        if (!Array.isArray(f.skills)) hard("S5", `${ft}.skills 必须是数组（= 这个输入框出现在哪些行上）`);
+        else {
+          const codes2 = chr ? codesOf(chr) : null;
+          for (const s of f.skills) if (codes2 && codes2.indexOf(s) < 0) hard("S5", `${ft}.skills 里的 "${s}" 不是 ${chr} 的技能 code`);
+        }
+      }
+    }
+  }
+  // ⑥ 表达式引用的 id / key 必须已声明（拼错 = 恒开 / 恒 0，静默）
+  const exprs = [];
+  for (const cn of Object.keys(STATES)) {
+    for (const r of ((STATES[cn] || {}).rules || [])) {
+      for (const bag of [r.if, r.set, r.gain, r.take, r.add, r.use]) {
+        if (typeof bag === "string") exprs.push([`DATA_STATES.${cn}`, bag]);
+        else if (bag && typeof bag === "object") for (const k of Object.keys(bag)) if (typeof bag[k] === "string") exprs.push([`DATA_STATES.${cn}`, bag[k]]);
+      }
+      for (const b of (r.buff || [])) for (const k of ["value", "start", "end", "dur", "if"]) if (typeof b[k] === "string") exprs.push([`DATA_STATES.${cn}.buff`, b[k]]);
+    }
+  }
+  for (const m of MODS) {
+    if (typeof m.expr === "string") exprs.push([`DATA_MODS.${m.chr}`, m.expr]);
+    for (const bag of [m.when && m.when.expr, m.add]) {
+      if (typeof bag === "string") exprs.push([`DATA_MODS.${m.chr}`, bag]);
+      else if (bag && typeof bag === "object") for (const k of Object.keys(bag)) if (typeof bag[k] === "string") exprs.push([`DATA_MODS.${m.chr}`, bag[k]]);
+    }
+  }
+  let refs = 0;
+  for (const [where, s] of exprs) {
+    for (const mm of s.matchAll(/approx\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      refs++;
+      if (!byId[mm[1]]) hard("S5", `${where} 表达式引用了未登记的近似项 approx('${mm[1]}')（未登记的 id 在引擎里恒为「开」，拼错 = 静默）`);
+    }
+    for (const mm of s.matchAll(/approxV\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/g)) {
+      refs++;
+      const it = byId[mm[1]];
+      if (!it) hard("S5", `${where} 表达式引用了未登记的近似项 approxV('${mm[1]}','${mm[2]}')`);
+      else if (!(it.inputs || []).some(f => f.key === mm[2])) {
+        hard("S5", `${where} 的 approxV('${mm[1]}','${mm[2]}') 引用了未声明的输入 key（该近似项只有：${((it.inputs || []).map(f => f.key).join(" / ") || "无")}）`);
+      }
+    }
+  }
+  if (refs === 0) warn("S5", `${tag} 有 ${ITEMS.length} 条近似项，但没有任何声明引用它们（全是登记项 → 开关只会改界面、不改数字）`);
+}
 
-// ---------------------------------------------------------------- S5 · 数据表搬迁契约（v421 迁移批 4-7）
+
 // 这三张表（配装源表 / 方案表 / 效应用数值表）搬进 data\ 之后，**「保存」会把它们序列化写回**，
 // 所以契约的重点不是「有没有数据」，而是「有没有登记成可写回的形状」：
 //   · 文件在 `DATA_FILES` 里、**全局在 vars() 里** —— 少任何一个，保存要么丢改动、要么用空文本覆盖文件；

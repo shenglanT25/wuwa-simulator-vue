@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-18T23:54:56.377Z",
+ "generatedAt": "2026-11-19T13:26:57.174Z",
  "engine": {
-  "git": "6e47fd7",
+  "git": "5694ba4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2053ba3612bc437fb6920b132d7fa1185964ee81b82b8294140f504bb2f0d06a",
+  "htmlSha": "44d1bd5071a3e2b3952b4ecb40f37ac1c625eb739b032d92c58e9078dab5dc05",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -233,7 +233,7 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "101e057f8d5b2d15d9c00b4144c567750b9674d38d82a8bbcd2c74506c224d96"
+   "sha256": "d334e2626c199a507072977728c8579a6e2bd461440aaa4a6e4e15a46f26109b"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
@@ -253,7 +253,7 @@
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "3ccfcdc51e1d022a608c0d9478c72c6cdecf3ac42c7b5da929dc23e6ea9d580b"
+   "sha256": "4ee0907b6a9cb450c41a089726ae8140ef388b9ae5e3cb9daef460d09b9b8fae"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
@@ -281,7 +281,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "9a812ead9a2a6fb1054cbebbfe5af9c6b30259b2f8b7e2441c1be38b0fef8c7a"
+   "sha256": "86c5d0191447af1b1fd61d12616a9c108476557a89e38b489ab96663d691bb76"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -813,19 +813,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c0.json",
-   "sha256": "ef72a5bdb3b1cda97f633e85edea88138202c7c1bd4071aaa788df7eddc17eff"
+   "sha256": "a74b648625fc6306c598d4c8a443fe45827226ef77b353f4d92eaca167e6d40e"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c1.json",
-   "sha256": "625fbef023c69896466ed562c5b69d378fcbe4949e16d82aaf368b603e33f58d"
+   "sha256": "321771e9932a57a205f9484f8b9fcec5cd0b76ba6628b85c3ea33778ca2a94a7"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c3.json",
-   "sha256": "e9c6445b9d4fed2cf76afe15479290a32ed86dd97e068f2a04e298af5ff83885"
+   "sha256": "5c741cb1afa2cf69cb48d66884434ece62640e0b2df3f0131bfd8d607e3eac46"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c6.json",
-   "sha256": "81c2f0defe8d9c4e98d1e9d1be87c2acc29995028b0afb8213c1d980ca564f31"
+   "sha256": "51e4f11c4e91dd0cd02c538fdc30c81d6a24eeec760b9f10906987c9ab789a19"
   },
   {
    "path": "_scripts/baseline/rotations/维里奈@c0.json",
@@ -893,19 +893,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/达妮娅@c0.json",
-   "sha256": "3a0137b023592a2bc7ed1014035fdc6bbe9427a6d4500c68f53f349c1801530e"
+   "sha256": "10ca95adae5db69a55c0c299f3ea0226726b3790c26210250f70d5cd03de6552"
   },
   {
    "path": "_scripts/baseline/rotations/达妮娅@c1.json",
-   "sha256": "2fc0abdc75b615e206281cf5cce0c4fbf58a6515474e7b7321bc07170cd1abb9"
+   "sha256": "40f69ea00473570bd85f0644e0252351412d71750e41f40fd3bb8ca5d2d41067"
   },
   {
    "path": "_scripts/baseline/rotations/达妮娅@c3.json",
-   "sha256": "1ee5ba5077f7aad2141642859efe9fc7de11e2b209939c33ffbdee3a073c2711"
+   "sha256": "bd2af2ce1d40198ceade5cfa63a63fa57e02fdf34368fa70a8e52bd30792e3ff"
   },
   {
    "path": "_scripts/baseline/rotations/达妮娅@c6.json",
-   "sha256": "65edbc2216ff406859d1aa9d26149a8c9e5a5b8f4a6288d18f26631ed2428adb"
+   "sha256": "24c8c7ceb752f96120b1579e6c87fdce2dccc4e411192681308c431e11e19d4d"
   },
   {
    "path": "_scripts/baseline/rotations/釉瑚@c0.json",
@@ -982,28 +982,427 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v422 批5-1：偏谐槽改为按真段数累积 + gain 3.2→1.4（心/景燃 的谐1 处决首次成功，+68956.890/轴）；尤诺 comp 卡区间对齐 v417",
-  "at": "2026-11-18T23:54:56.438Z",
+  "reason": "v423 达妮娅布景/幻灭按原文改正：帷幕终景·布景之形(r21)=熵变·幻灭 12 秒+切幻灭；帷幕终景·幻灭之形(r31)=熵变·布景 30 秒+切布景（旧实现两段装反）；连带 C3 满核/C6 蚀域窗口变化 → rotation/达妮娅@c6 655975",
+  "at": "2026-11-19T13:26:57.235Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/尤诺.json",
-    "id": "panel/尤诺",
-    "changed": 2,
+    "file": "_scripts/baseline/rotations/达妮娅@c6.json",
+    "id": "rotation/达妮娅@c6",
+    "changed": 10,
     "changes": [
      {
-      "path": "comps[1].expect.expectRange[0]",
-      "from": 1.1,
-      "to": 1.15
+      "path": "expect.cum",
+      "from": 632050,
+      "to": 655975
      },
      {
-      "path": "comps[1].expect.expectRange[1]",
-      "from": 1.14,
-      "to": 1.18
+      "path": "expect.cumRaw",
+      "from": 632050.369,
+      "to": 655974.977
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 12727.663,
+      "to": 7873.895
+     },
+     {
+      "path": "expect.hits[14].dmg",
+      "from": 12898.993,
+      "to": 8496.879
+     },
+     {
+      "path": "expect.hits[22].dmg",
+      "from": 10834.91,
+      "to": 16562.113
+     },
+     {
+      "path": "expect.hits[23].dmg",
+      "from": 10834.91,
+      "to": 16562.113
+     },
+     {
+      "path": "expect.hits[24].dmg",
+      "from": 9483.613,
+      "to": 14870.734
+     },
+     {
+      "path": "expect.hits[25].dmg",
+      "from": 9587.828,
+      "to": 15034.148
+     },
+     {
+      "path": "expect.hits[26].dmg",
+      "from": 9587.828,
+      "to": 15034.148
+     },
+     {
+      "path": "expect.hits[27].dmg",
+      "from": 9587.828,
+      "to": 15034.148
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-19T13:26:57.237Z",
+    "mode": "pending",
+    "reason": "v423 达妮娅布景/幻灭按原文改正：帷幕终景·布景之形(r21)=熵变·幻灭 12 秒+切幻灭；帷幕终景·幻灭之形(r31)=熵变·布景 30 秒+切布景（旧实现两段装反）；连带 C3 满核/C6 蚀域窗口变化 → rotation/达妮娅@c6 655975",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c6.json",
+      "id": "rotation/达妮娅@c6",
+      "changed": 10,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 632050,
+        "to": 655975
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 632050.369,
+        "to": 655974.977
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 12727.663,
+        "to": 7873.895
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 12898.993,
+        "to": 8496.879
+       },
+       {
+        "path": "expect.hits[22].dmg",
+        "from": 10834.91,
+        "to": 16562.113
+       },
+       {
+        "path": "expect.hits[23].dmg",
+        "from": 10834.91,
+        "to": 16562.113
+       },
+       {
+        "path": "expect.hits[24].dmg",
+        "from": 9483.613,
+        "to": 14870.734
+       },
+       {
+        "path": "expect.hits[25].dmg",
+        "from": 9587.828,
+        "to": 15034.148
+       },
+       {
+        "path": "expect.hits[26].dmg",
+        "from": 9587.828,
+        "to": 15034.148
+       },
+       {
+        "path": "expect.hits[27].dmg",
+        "from": 9587.828,
+        "to": 15034.148
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-19T13:18:02.962Z",
+    "mode": "pending",
+    "reason": "v423 近似机制透明化：达妮娅【虚质粒子】改为近似项（默认开=按吃到算），a11~a14 倍率 +50% 且伤害类型转共鸣解放；穗穗的对比卡把达妮娅 a14 当触发者，一并跟着变",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c0.json",
+      "id": "rotation/达妮娅@c0",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 262339,
+        "to": 276325
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 262339.459,
+        "to": 276324.798
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 2051.28,
+        "to": 3692.305
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 5269.504,
+        "to": 9485.107
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 3505.324,
+        "to": 6309.584
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 6655.565,
+        "to": 11980.017
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c1.json",
+      "id": "rotation/达妮娅@c1",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 287230,
+        "to": 302542
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 287230.177,
+        "to": 302542.442
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 2245.906,
+        "to": 4042.63
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 5769.474,
+        "to": 10385.052
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 3837.909,
+        "to": 6908.236
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 7287.044,
+        "to": 13116.679
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c3.json",
+      "id": "rotation/达妮娅@c3",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 420295,
+        "to": 438266
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 420295.222,
+        "to": 438265.866
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 2869.768,
+        "to": 4978.424
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7372.105,
+        "to": 12789
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 4903.994,
+        "to": 8507.364
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 9311.223,
+        "to": 16152.947
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c6.json",
+      "id": "rotation/达妮娅@c6",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 614080,
+        "to": 632050
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 614079.725,
+        "to": 632050.369
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 2869.768,
+        "to": 4978.424
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7372.105,
+        "to": 12789
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 4903.994,
+        "to": 8507.364
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 9311.223,
+        "to": 16152.947
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c0.json",
+      "id": "rotation/穗穗@c0",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 48838,
+        "to": 54432
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 48837.62,
+        "to": 54431.895
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 6841.918,
+        "to": 12436.193
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c1.json",
+      "id": "rotation/穗穗@c1",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 48838,
+        "to": 54432
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 48837.62,
+        "to": 54431.895
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 6841.918,
+        "to": 12436.193
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c3.json",
+      "id": "rotation/穗穗@c3",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 49506,
+        "to": 55100
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 49506.022,
+        "to": 55100.297
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 6841.918,
+        "to": 12436.193
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c6.json",
+      "id": "rotation/穗穗@c6",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 88557,
+        "to": 94151
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 88556.979,
+        "to": 94151.253
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 6841.918,
+        "to": 12436.193
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/穗穗.json",
+      "id": "panel/穗穗",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 7708.03,
+        "to": 13874.453
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].mult",
+        "from": 118.46,
+        "to": 177.69
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 7708.03,
+        "to": 13874.453
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 6655.565,
+        "to": 11980.017
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.158133,
+        "to": 1.158133
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 6655.565,
+        "to": 11980.017
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].mult",
+        "from": 118.46,
+        "to": 177.69
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 6655.565,
+        "to": 11980.017
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 6655.565,
+        "to": 11980.017
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-18T23:54:56.471Z",
     "mode": "pending",
@@ -1589,107 +1988,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-11-18T10:24:33.494Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c0.json",
-      "id": "rotation/穗穗@c0",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 46058,
-        "to": 48838
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 46057.521,
-        "to": 48837.62
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 4061.819,
-        "to": 6841.918
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c1.json",
-      "id": "rotation/穗穗@c1",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 46058,
-        "to": 48838
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 46057.521,
-        "to": 48837.62
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 4061.819,
-        "to": 6841.918
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c3.json",
-      "id": "rotation/穗穗@c3",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 46726,
-        "to": 49506
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 46725.924,
-        "to": 49506.022
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 4061.819,
-        "to": 6841.918
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c6.json",
-      "id": "rotation/穗穗@c6",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 85777,
-        "to": 88557
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 85776.88,
-        "to": 88556.979
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 4061.819,
-        "to": 6841.918
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-18T10:22:20.408Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
    }
   ]
  }
