@@ -1282,7 +1282,9 @@ const HG_KEYS = ["max", "gain", "lockout", "field", "why"];
 const DUET_TBL = W.DATA_DUET || {};
 const DUET_GATES = Array.isArray(DUET_TBL.gates) ? DUET_TBL.gates : [];
 const DUET_ON = ["cap", "gain", "respond", "cast", "stacks", "perStack"];
-const GATE_KEYS = ["id", "on", "slot", "chainMin", "when", "icd", "capAdd", "capFloor", "stackAdd", "mul", "buff", "offOnFail", "why"];
+// ★ v422 批 5-1：新增 `provide`（= 这一层由 owner 提供 → 守 `maxProvide`「同时上限」、满额时只刷新时长）。
+//   形状契约两条：① 必须是布尔；② 必须配 `stackAdd`（没叠层动作就无从「提供」）。
+const GATE_KEYS = ["id", "on", "slot", "chainMin", "when", "icd", "capAdd", "capFloor", "stackAdd", "mul", "buff", "provide", "offOnFail", "why"];
 const GATE_WHEN_KEYS = ["skills", "mode", "stacksActive"];
 const GATE_BUFF_KEYS = ["id", "name", "zone", "base", "per", "perCap", "dur", "window", "scope", "forNext", "forSelf", "onlySkills"];
 const BR_SLOTS = Object.keys(((W.DATA_BRIDGES || {}).slots) || {});
@@ -1304,6 +1306,9 @@ const BR_SLOTS = Object.keys(((W.DATA_BRIDGES || {}).slots) || {});
     const acts = ["capAdd", "capFloor", "stackAdd", "mul", "buff"].filter(k => g[k] != null);
     if (!acts.length) hard("S5", `${t} 一个动作都没写（capAdd / capFloor / stackAdd / mul / buff 至少一个）`);
     if (g.icd != null && !(Number(g.icd) > 0)) hard("S5", `${t} icd=${g.icd} 必须是正数（秒）`);
+    // ★ v422：`provide` 的形状契约（见 GATE_KEYS 上方注释）
+    if (g.provide != null && typeof g.provide !== "boolean") hard("S5", `${t} provide 必须是布尔（true = 这一层由 owner 提供）`);
+    if (g.provide && g.stackAdd == null) hard("S5", `${t} 写了 provide:true 却没有 stackAdd（没有叠层动作就无从「提供」）`);
     if (g.mul != null && !(Number(g.mul) > 0)) hard("S5", `${t} mul=${g.mul} 必须是正数（倍率）`);
     // slot owner（拿它校验技能 code / 模态白名单）—— owner 不在队时门槛本就不生效，这里只查「写对没写对」
     const owner = String((((W.DATA_BRIDGES || {}).slots || {})[g.slot] || {}).owner || "");

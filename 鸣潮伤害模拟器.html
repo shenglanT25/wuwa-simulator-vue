@@ -4931,6 +4931,51 @@
         }
         return { dmg: dmgSum, details: details };
       }
+      // ============================================================
+      //  ★ v422 批 5-1（26 号 §4.31 D117）：**`on:"enter"` 进战作用点** —— 「进入战斗状态时…」的通用入口
+      // ------------------------------------------------------------
+      //  第一个用户：心 C1·电磁「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次」。
+      //  为什么必须新开一档：
+      //    `pre` / `preAny` 都挂在「某一次命中」上（进战不是命中）；`manual` 只跑轴行手填；
+      //    `res.*.init` 只给「开场一次」的值、没有任何 ICD 记账（旧实现就是 `res.txy.init`，等于把 ICD 丢掉了）。
+      //  进战时刻从哪来：`runSimulation(axis, seed)` 的 `seed.combatAt`（秒数表，缺省 = 只有 0）。
+      //    · 单轴 = 一场连续战斗 → 只有 t=0 一次（既有轴一位数字不动）；
+      //    · 测试/探针/将来「多波次」输入 → 可以声明更多进战时刻，`rule.icd` 这时才真的看得见
+      //      「12 秒内不重复触发 / 12 秒后恢复」。
+      //  作用对象：**所有已声明角色**（进战是队伍的，不是某个人的事件，与 `preAny` 同一口径）；
+      //    每条规则自己用 `if`（如 `mode === '电磁'`）与 `gate`（如 `txy < 50`）关门。
+      // ============================================================
+      function enter(map, t, targetState, hooks) {
+        for (const st of map.values()) {
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== "enter") continue;
+            // 与 `_match` 同一口径的链数门（进战没有「技能」，其余 when 维度不适用）
+            if (rule.chainMin && st.chain < rule.chainMin) continue;
+            const env = _env(st.res, targetState, t, {
+              chain: st.chain, duet: (hooks && hooks.duet) || null,
+              segs: 1, mode: _modeOf(st), resCol: 0, hasBuff: _buffHas(hooks),
+            }, st);
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            if (rule.icd) {
+              const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+              const last = (st.last["en" + i] == null) ? -1e9 : st.last["en" + i];
+              if (((t || 0) - last) < _icd) continue;
+              st.last["en" + i] = (t || 0);
+            }
+            _writeBuffs(rule, env, hooks, t, st);
+            _steps(st, rule, env, t, targetState, hooks);
+            _writeDo(rule, env, hooks, null);
+          }
+        }
+      }
       // ★ v378 B6：声明式「附加即结算」—— 谁声明了 `effectConvert`（效应层数转资源），谁的 `on:"effectAdd"`
 
       //   规则就在「任何角色把该效应附加到目标之后」跑一次。伤害与清层仍在引擎里（那是效应系统的口径），
@@ -4972,7 +5017,7 @@
         return null;
       }
       return {
-        initTeam: initTeam, pre: pre, preAny: preAny, post: post, harm: harm, manual: manual, postAny: postAny,
+        initTeam: initTeam, pre: pre, preAny: preAny, enter: enter, post: post, harm: harm, manual: manual, postAny: postAny,
         // ★ v415 迁移批 4-1：**声明式场地**的四个入口（`DATA_FIELDS`）
         //   initFields → runSimulation 开头建场地；fieldStep → 每事件、在 TL.triggerBuffs **之前**；
         //   fieldGate → 每事件、在 TL.triggerBuffs **之后**（段位门 + 静态条目窗口改写）；
@@ -6139,8 +6184,26 @@
         perStack: Number(src.perStack) || 0.03,
       };
     })();
+    // 「某提供者当前还活着几层【同奏增益】」——（26 号 §4.31 D118）
+    //   `duet.prov`: Map<中文名, { n, until }>；层数到期（t > until）即视为清零（= 「同时上限」而不是「累计次数」）。
+    //   为什么必须按「同时」计：原文「锁暝自身可提供的【同奏增益】上限1层，重复获得时刷新持续时间」+
+    //   C3「若锁暝提供过【同奏增益】，在【同奏增益】存在期间内则**仅刷新持续时间**」。
+    function _provOf(duet, cn, t) {
+      const p = duet.prov.get(cn);
+      if (!p) return { n: 0, until: -1 };
+      if ((t || 0) > p.until) { p.n = 0; p.until = -1; }
+      return p;
+    }
+    function _provAdd(duet, cn, t) {
+      const p = duet.prov.get(cn) || { n: 0, until: -1 };
+      if ((t || 0) > p.until) { p.n = 0; p.until = -1; }
+      p.n += 1;
+      p.until = (t || 0) + DUET.stackDur;
+      duet.prov.set(cn, p);
+      return p;
+    }
     function duetInit() {
-      const o = { hold: new Map(), icd: new Map(), provided: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, extraDmg: 0, outros: [] };
+      const o = { hold: new Map(), icd: new Map(), provided: new Map(), prov: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, refreshed: 0, extraDmg: 0, outros: [] };
       // ★ v420 迁移批 4-6：逐角色的标志位/计数器**由数据声明**（`DATA_DUET.chars[<谁>].pendingFlag / provideFlag`），
       //   引擎不再写死字段名（旧写法是 `xinPending: false, suoGiven: 0` 两个角色专属键）。
       for (const nm in DUET.chars) {
@@ -6184,19 +6247,30 @@
       //   旧实现只要切到「可响应」的角色就叠层（哪怕场上没人有同奏）→ 现在要求本次切换确实消耗了同奏。
       if (nc.duetResp && _hadDuet) {
         const _nmN = chrCN(nextChr);
+        // ★ v422 批 5-1（26 号 §4.31 D118）：**「谁提供了几层」按「同时存在」计**（不是累计次数）。
+        //   原文（1312.json skill[2]）：「锁暝自身可提供的【同奏增益】上限1层，重复获得时刷新持续时间」；
+        //   C3 又写「若锁暝提供过【同奏增益】，在【同奏增益】存在期间内则**仅刷新持续时间**」。
+        //   ⇒ 判据 = 该提供者**当前还活着**的层数是否已达上限；层数到期（`t > until`）即视为清零。
+        //   旧写法用 `duet.provided` 的**累计**次数（从不归零）→ 第一次响应之后永远不再加层，
+        //   与原文「上限 1 层（同时）」和「重复获得时刷新」都不一致（报告 §5.3 量化）。
         const _maxP = (DUET.maxProvide[_nmN] != null) ? DUET.maxProvide[_nmN] : Infinity;
-        const _allow = (duet.provided.get(_nmN) || 0) < _maxP;   // 可提供层数上限（锁暝/心 各 1 层）
+        const _pv = _provOf(duet, _nmN, t);
+        const _allow = _pv.n < _maxP;   // 同时存在的可提供层数上限（锁暝/心 各 1 层）
         if (_allow) {
           const cap = (nc.duetCapBoost ? DUET.stacksMax + 1 : DUET.stacksMax);
           if (duet.stacks < cap) duet.stacks++;
           else duet.stacks = Math.min(stacksCap || cap, duet.stacks);
           duet.provided.set(_nmN, (duet.provided.get(_nmN) || 0) + 1);
+          _provAdd(duet, _nmN, t);
           // ★ v416 迁移批 4-2：谁提供同奏时打哪条计数标记，由数据声明（`DATA_DUET.chars[<谁>].provideFlag`）
           //   旧内联是 `if (_nmN === "锁暝") duet.suoGiven++` —— 引擎不再认角色名。
           const _pf = (DUET.chars[_nmN] || {}).provideFlag;
           if (_pf) duet[_pf] = (duet[_pf] || 0) + 1;
+        } else {
+          duet.refreshed = (duet.refreshed || 0) + 1;   // 「仅刷新持续时间」（诊断计数）
         }
         duet.until = t + DUET.stackDur;   // 重复获得时刷新持续时间
+        if (_pv.n > 0) _pv.until = Math.max(_pv.until, t + DUET.stackDur);
         duet.responded++;
         out.responded = true;
       }
@@ -6518,7 +6592,10 @@
         if (!bf || !buffMap || !bf.id) return;
         const stk = Number(duet && duet.stacks) || 0;
         const cap = (bf.perCap == null) ? 4 : Number(bf.perCap);
-        const val = (Number(bf.base) || 0) + (Number(bf.per) || 0) * Math.min(cap, stk);
+        // ★ v422 批 5-1（26 号 §4.31 D118）：每层的 `per` 吃「每层效果倍率」`_duetLayerMul`
+        //   （= `DATA_DUET.gates` 里 `on:"perStack"` 的 mul，锁暝 6 链 ×1.5）。
+        //   旧写法只有 `DUET.perStack` 那一项被放大 —— 那是「+3% 最终伤害」专属的近似，见 `_duetLayerMul` 注释。
+        const val = (Number(bf.base) || 0) + (Number(bf.per) || 0) * _duetLayerMul * Math.min(cap, stk);
         const _duetWin = (bf.window === "duet");
         const start = _duetWin ? ((duet.since != null) ? duet.since : (t || 0)) : (t || 0);
         const end = _duetWin ? duet.until : ((t || 0) + (Number(bf.dur) || 30));
@@ -6532,9 +6609,32 @@
         buffMap.set(o.id, o);
       }
       // 门槛的 `stackAdd` 动作：+N 层【同奏增益】（上限 duetStacksCap；重复获得刷新 `until`）
-      function _gateStack(duet, t, add) {
+      //   ★ v422 批 5-1（26 号 §4.31 D118）：第三个参数 = **提供者**（门槛 owner 的中文名；不传 = 无主叠层）。
+      //     传了提供者就守「同时上限 `maxProvide`」+「满额时仅刷新持续时间」（锁暝 C3 的原文后半句）。
+      function _gateStack(duet, t, add, providerCn) {
         if (!duet || !add) return;
-        if (duet.stacks < duetStacksCap) { duet.stacks++; duet.until = (t || 0) + DUET.stackDur; }
+        const _t = t || 0;
+        if (providerCn) {
+          const _maxP = (DUET.maxProvide[providerCn] != null) ? DUET.maxProvide[providerCn] : Infinity;
+          const p = _provOf(duet, providerCn, _t);
+          if (p.n >= _maxP) {                       // 已有满额层数且未过期 → 仅刷新时长（不叠层）
+            duet.until = _t + DUET.stackDur;
+            p.until = _t + DUET.stackDur;
+            duet.refreshed = (duet.refreshed || 0) + 1;
+            return;
+          }
+          if (duet.stacks < duetStacksCap) {
+            duet.stacks++; duet.until = _t + DUET.stackDur;
+            _provAdd(duet, providerCn, _t);
+            duet.provided.set(providerCn, (duet.provided.get(providerCn) || 0) + 1);
+            const _pf = (DUET.chars[providerCn] || {}).provideFlag;
+            if (_pf) duet[_pf] = (duet[_pf] || 0) + 1;
+          } else {
+            duet.until = _t + DUET.stackDur;        // 队伍层数到顶 → 刷新（不加层、不记提供者）
+          }
+          return;
+        }
+        if (duet.stacks < duetStacksCap) { duet.stacks++; duet.until = _t + DUET.stackDur; }
       }
       // ★ v408 迁移批 2b-2：心的两个状态对象已物理删除 ——
       //   `xinRes`（应世心 100 / 照世心 300 / 统御众机旗标）与 `xinTxy`（霆心域 100 层）
@@ -6645,8 +6745,16 @@
       }
       const duetStacksCap = Math.min(4, _duetCap);
       // 每层【同奏增益】的收益倍率（v420：`on:"perStack"` 的 `mul`，声明多条则连乘 —— 旧内联是 ×1.5 一处）
+      //   ★ v422 批 5-1（26 号 §4.31 D118）：这个倍率从「只放大每层 +3% 最终伤害」扩成
+      //     **「每层效果的整体放大」**（`_duetLayerMul`）—— 原文是「队伍中的角色每层【同奏增益】的**效果**提升50%」，
+      //     「效果」指这一层带来的全部收益（+3% 最终伤害 / 心的每层 +10% 倍率 / 心 C3 每层 +15% 爆伤 /
+      //     锁暝 C2 每层 +6% 爆伤），不是只放大 +3% 那一项。旧写法只乘了 `DUET.perStack`（近似），
+      //     现在 `_gateBuff` 里的 `per ×` 也走它（同一个乘数、同一份声明）。
       let _duetPer = DUET.perStack;
-      for (const _gh of _gatesAt("perStack", null)) if (_gh.g.mul != null) _duetPer *= (Number(_gh.g.mul) || 1);
+      let _duetLayerMul = 1;
+      for (const _gh of _gatesAt("perStack", null)) {
+        if (_gh.g.mul != null) { _duetPer *= (Number(_gh.g.mul) || 1); _duetLayerMul *= (Number(_gh.g.mul) || 1); }
+      }
       // 偏谐值槽：按目标单值（处决时机由它判定）；莫宁谐振场在事件里刷新 fieldUntil
       const hg = { v: 0, lockUntil: 0, fieldUntil: -1, exec: 0, blocked: 0, peak: 0 };
       if (seed && seed.hgV != null) hg.v = seed.hgV;
@@ -6855,6 +6963,14 @@
         return { mode: r.wide ? "广域" : "基准", jing: r.jing, xiang: r.xiang, z11: r.z11, z21: r.z21, blocked: r.blocked, wideUntil: r.wideUntil };
       };
       let prevChr = null;
+      // ★ v422 批 5-1（26 号 §4.31 D117）：**进战时刻表**（「进入战斗状态时」类机制的驱动）
+      //   · 缺省 = `[0]`（单轴 = 一场连续战斗，开战只有一次）→ 既有轴/卡/基线一位数字不动；
+      //   · `seed.combatAt` 可以追加（测试 / 探针 / 将来「多波次」输入），`rule.icd` 才看得见冷却。
+      const _combatAt = [0].concat(Array.isArray(seed && seed.combatAt) ? seed.combatAt : [])
+        .map(Number).filter(function (x) { return x === x && x >= 0; })
+        .sort(function (a, b) { return a - b; });
+      let _combatIdx = 0;
+      let enterCount = 0;      // 实际触发了多少次「进战作用点」（诊断用，不影响任何数字）
       // 三态·强制生效 用：按 id 找 buff 定义（静态 BUFFS / 武器生成 / 当前动态 / 上一次结算的动态 buff）
       function _forceBuffDef(id) {
         for (let _i = 0; _i < _allBuffs.length; _i++) if (_allBuffs[_i].id === id) return _allBuffs[_i];
@@ -6897,6 +7013,17 @@
           if (duet && _flag) {
             duet.stacks = Math.max(1, duet.stacks);
             duet.until = (ev.t || 0) + DUET.stackDur;
+          }
+        }
+        // ★ v422 批 5-1（26 号 §4.31 D117）：**进战时刻**（`seed.combatAt`，缺省只有 0 = 开战）。
+        //   位置：手动前置之后、时间推进之前 —— 「进战」是开打那一刻的事，先于本事件的任何命中规则；
+        //   而 `res.*.init`（开场初值）早就在 `initTeam` 做完了，两者不冲突（同一份数据、两个时机）。
+        if (_combatIdx < _combatAt.length && _combatAt[_combatIdx] <= (ev.t || 0) + 1e-9) {
+          const _enterT = _combatAt[_combatIdx];
+          while (_combatIdx < _combatAt.length && _combatAt[_combatIdx] <= (ev.t || 0) + 1e-9) _combatIdx++;
+          if (_mech.size && window.Mech && Mech.enter) {
+            Mech.enter(_mech, _enterT, targetState, { duet: duet, buffMap: buffMap });
+            enterCount++;
           }
         }
         // 时间推进：衰减 / 超时清零（DOT 结算在 nowActive 之后）
@@ -7604,7 +7731,9 @@
         }
         if (_hitOpts && _hitOpts.suoJinjie) ledger.hits[ledger.hits.length - 1].detail.suoPhase = "念劫";
         if (!_isHarm && _execOK && _tEv >= hg.lockUntil) {
-          const _segs = (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1;
+          // ★ v422 批 5-1：段数改读 `sd.hitSegs`（= 数据侧 `hits.length`，由 `loadSkillsFor` 拷过来）。
+          //   旧写法读 `sd.hits`，而运行时技能对象**从来没有 hits** → 恒 1 段。
+          const _segs = (sd && sd.hitSegs > 0) ? sd.hitSegs : 1;
           const _cHarm = CHARS[ev.chr] || {};
           const _eff = (_tEv < hg.fieldUntil ? (1 + HARM_GAUGE.fieldBoost) : 1) * (_cHarm.harmGain > 0 ? _cHarm.harmGain : 1);
           hg.v = Math.min(HARM_GAUGE.max, hg.v + HARM_GAUGE.gain * Math.max(1, _segs) * _eff);
@@ -7791,7 +7920,7 @@
               if (_until != null && (ev.t || 0) < _until) continue;
               duet.gateIcd.set(_g.id, (ev.t || 0) + (Number(_g.icd) || 0));
             }
-            if (_g.stackAdd) _gateStack(duet, ev.t || 0, _g.stackAdd);
+            if (_g.stackAdd) _gateStack(duet, ev.t || 0, _g.stackAdd, _g.provide ? _gh.s.cn : null);
             _gateBuff(_gh, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
           }
           // ★ v387：切人信号识别（修 57 号 §8-Q2「引擎识别不到今汐的延奏」）
@@ -7886,6 +8015,8 @@
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
         hg: { v: hg.v, peak: hg.peak, exec: hg.exec, blocked: hg.blocked, max: HARM_GAUGE.max, lockUntil: hg.lockUntil },   // 偏谐值槽终态
+        // ★ v422 批 5-1：进战作用点实际触发次数 + 进战时刻表（测试断言用；不影响任何数字）
+        combat: { at: _combatAt.slice(), enters: enterCount },
         jx: { layers: _jxLayersLive, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数（6 链集谐 +1）
         aim: aimMode ? (function (_av) {
           return {
@@ -7909,6 +8040,8 @@
         })() : null),   // 赞妮焰光终态（null = 队伍里没有赞妮）
         duet: duet ? {
           fired: duet.fired, responded: duet.responded, stacks: duet.stacks, extraDmg: duet.extraDmg,
+          // ★ v422 批 5-1：`refreshed` = 「已有满额层数 → 仅刷新持续时间」发生了几次（锁暝 C3 的原文后半句）
+          refreshed: duet.refreshed || 0,
           hold: [...duet.hold.keys()], until: duet.until,
           // v384 B9：把「持有窗口何时结束 / 获取冷却到何时」分开暴露，测试与诊断面板都读这两个
           holdEnd: duet.hold.size ? Math.max(...duet.hold.values()) : null,
@@ -8669,6 +8802,13 @@
           resPerPoint: it.resPerPoint || 0,   // 资源机制：每层为该技能增加的倍率%（今汐韶光）
           resName: it.resName || "",          // 资源名
           resMax: it.resMax || 0,             // 资源上限
+          // ★ v422 批 5-1（26 号 §4.31 D116）：**这一段有多少个伤害段**（`data\角色-技能.js` 的 `hits.length`）
+          //   为什么要单独一个字段：`hits` 一直是**数据侧**的字段，本函数的白名单拷贝从来没带过来 →
+          //   `_segsOf(sd)`（表达式 `segs`）在运行时**恒为 1**，于是「每段命中 +N」类声明与
+          //   **偏谐值槽**的按段累积全部退化成了「每事件 +1」。
+          //   v422 先把**偏谐值槽**改吃真段数（`hitSegs`），表达式 `segs` 保持旧口径不动
+          //   （莫宁的静质量能/相对动能 `max(1,segs)` 会因此变数字，登记待拍板 —— 见报告 §4.2 Q1）。
+          hitSegs: (Array.isArray(it.hits) && it.hits.length) ? it.hits.length : 1,
           harmBase: it.harmBase || 0,
           cost: it.cost || 0
         };

@@ -5,11 +5,11 @@
  "canonKey": "白芷",
  "elem": "冷凝",
  "role": "治疗辅助",
- "generatedAt": "2026-11-18T19:54:27.247Z",
+ "generatedAt": "2026-11-18T23:54:55.371Z",
  "engine": {
-  "git": "20018f2",
+  "git": "6e47fd7",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "41e3eb731dd825fffbf57912680c341103fc88fcbdda0ad693f142cda239eae5",
+  "htmlSha": "2053ba3612bc437fb6920b132d7fa1185964ee81b82b8294140f504bb2f0d06a",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
