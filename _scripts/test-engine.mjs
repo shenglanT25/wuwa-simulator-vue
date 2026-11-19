@@ -6727,7 +6727,7 @@ export async function runAll() {
         const c = Number(m[1]);
         if (![0, 1, 3, 6].includes(c)) bad.push(f + " 链不在 0/1/3/6 里");
         if (j.chain !== c) bad.push(f + " chain=" + j.chain + " 与文件名 " + c + " 不符");
-        const k = j.chr + "@" + c;
+        const k = j.chr + "@" + c + (j.extra ? "|窗口卡:" + j.id : "");   // ★ v424（A5）：`extra` 窗口卡另算，不清零主卡
         if (seen[k]) bad.push(f + " 与 " + seen[k] + " 同角色同链重复");
         seen[k] = f;
       } else if (!j.chain && j.chain !== 0) bad.push(f + " 缺 chain");
@@ -15358,6 +15358,319 @@ export async function runAll() {
   add("C395", "近似项轴内可见+达妮娅进场布景", c395, n395);
 
 
+
+  // ============================================================
+  //  C396（v424 批 5-2 · A2）：**表达式 `segs` 改吃真段数**（97 号 §A2）
+  //    背景（26 号 D116）：段数有两套口径 —— 偏谐值槽 v422 起吃真段数（`hitSegs`），
+  //      而技能规则里的表达式 `segs` 仍读 `sd.hits`（运行时**从来不存在** → 恒 1），
+  //      于是「每段命中 +N」类声明全退化成「每事件 +N」。本批把 `_segsOf()` 一处收口到 `hitSegs`。
+  //    断言：① 运行时 `hitSegs` = 数据 `hits.length`（多段技能 2/3/4 段都对得上）；
+  //          ② 莫宁的静质量能累积按段数（3 段/4 段各 ×N）；③ **直伤逐行不变**（资源只当门槛用）；
+  //          ④ 两条预设基线一位不动。反向自证：把 `hitSegs` 全改 1 → 累积量掉回「每事件 +10」。
+  // ============================================================
+  let c396 = false, n396 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var cfg = ECHO_CONFIG['莫宁'] = ECHO_CONFIG['莫宁'] || {};
+      var k = Object.keys(SKILLS).filter(function(x){ return chrCN(x) === '莫宁'; })[0];
+      var rt = {};
+      (SKILLS[k] || []).forEach(function(s){ rt[s.id] = s.hitSegs; });
+      var db = (window.DATA_SKILLS_DB || {})['莫宁'] || [];
+      var dbSeg = {};
+      db.forEach(function(s){ dbSeg[s.code] = (s.hits && s.hits.length) ? s.hits.length : 1; });
+      function mk(t, sid){ return {t:t, chr:'莫宁', skill:sid, mult:null, times:1, res:0, note:''}; }
+      var axis = [mk(1,'a01'), mk(2,'a11'), mk(3,'a01')];
+      function snap(){
+        var r = runSimulation(axis, null);
+        return { cum:+r.cum.toFixed(6), hits:r.hits.map(function(h){ return h.sid+':'+h.dmg.toFixed(6); }),
+          jing: r.mo ? r.mo.jing : null, mode: r.mo ? r.mo.mode : null };
+      }
+      var now = snap();
+      var bak = {};
+      (SKILLS[k]||[]).forEach(function(s){ bak[s.id] = s.hitSegs; s.hitSegs = 1; });
+      var old = snap();
+      (SKILLS[k]||[]).forEach(function(s){ s.hitSegs = bak[s.id]; });
+      var back = snap();
+      // 预设方案 KPI（与 C5 同口径）
+      var plans = {};
+      ['plan_jin','plan_zanfei'].forEach(function(id){ applyPlan(id); recalc(); plans[id] = Math.round(LAST_RES.cum); });
+      return JSON.stringify({ rt: rt, dbSeg: dbSeg, now: now, old: old, back: back, plans: plans });
+    })()`));
+    const near = (a, b, t) => Math.abs(Number(a) - Number(b)) <= (t || 1e-9);
+    const sameRows = JSON.stringify(o.now.hits) === JSON.stringify(o.old.hits);
+    c396 = o.rt.a01 === o.dbSeg.a01 && o.rt.a01 === 3          // 3 段技能：运行时 = 数据
+      && o.rt.a11 === o.dbSeg.a11 && o.rt.a11 === 4            // 4 段技能
+      && o.rt.r01 === o.dbSeg.r01 && o.rt.z11 === o.dbSeg.z11
+      && o.rt.a01 === 3 && near(o.now.jing, 60)                // a01(3 段)=30 + a11(不在获取名单)=0 + a01=30
+      && near(o.old.jing, 20)                                  // 旧口径：每事件 +10 → 10 + 0 + 10 = 20
+      && sameRows                                               // 直伤逐行不变
+      && near(o.now.cum, o.old.cum) && near(o.back.cum, o.now.cum)
+      && o.plans.plan_jin === BASELINE.plan_jin && o.plans.plan_zanfei === BASELINE.plan_zanfei;
+    n396 = "运行时 hitSegs：" + ["a01","a11","r01","z11"].map(function(s){ return s + "=" + o.rt[s] + "（数据 " + o.dbSeg[s] + "）"; }).join(" ")
+      + "｜莫宁轴 [a01,a11,a01] 静质量能：新 " + o.now.jing + "（a01 3 段 ×10 ×2 次；a11 不在「命中获得」名单）｜旧(segs 恒 1) " + o.old.jing
+      + "｜直伤逐行相同 " + sameRows + "（" + o.now.cum + "）｜还原 " + o.back.cum
+      + "｜两条预设基线 " + o.plans.plan_jin + " / " + o.plans.plan_zanfei
+      + "（应 " + BASELINE.plan_jin + " / " + BASELINE.plan_zanfei + "）";
+  } catch (e) { n396 = String(e.message); }
+  add("C396", "表达式segs改真段数(A2)", c396, n396);
+
+  // ============================================================
+  //  C397（v424 批 5-2 · A1）：**轴行「重新进战」**（97 号 §A1）
+  //    背景：v422 已有「进战」原语（`on:"enter"` + `seed.combatAt` + ICD 记账），但界面没有入口 ——
+  //      一条轴默认只在第 0 秒进一次战，多波次（深塔/深渊那种重新进战）算不出来。
+  //    形态：轴行「技能」下拉多一项「[进战] 重新进战」，它是**时刻标记行**：不产生命中、不吃 buff。
+  //    断言：① 伪技能定义在位；② 加一行「进战」→ 命中行数与直伤**一位不动**、`combat.at` 多一个时刻；
+  //          ③ 多波次真的让心 C1 的「进战补霆心域 50 层」再判一次（多一条 42% 结算）；
+  //          ④ 12 秒 ICD 仍守着（8 秒后的进战不补层 → 那一发不结算；18 秒后补层 → 结算）；
+  //          ⑤ 0 链没有这条（chainMin 1）→ 一次都不补。反向自证：把「进战」行删掉 → 回到 1 条结算。
+  // ============================================================
+  let c397 = false, n397 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var bk = { chain: cfg.chain, mode: cfg.mode };
+      function mk(t, sid){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function snap(axis, chain){
+        cfg.chain = (chain == null ? 1 : chain); cfg.mode = '电磁';
+        var r = runSimulation(axis, null);
+        return { cum:+r.cum.toFixed(3), eff:+(r.effTotal||0).toFixed(3), hits:r.hits.length,
+          sids: r.hits.map(function(h){ return h.sid; }),
+          settles: (r.effDetail||[]).filter(function(d){ return d.xinC1; }).map(function(d){ return {t:d.t, txy:d.txy, dmg:+d.dmg.toFixed(3)}; }),
+          combat: r.combat };
+      }
+      var def = skillDef('心', ENTER_SKILL_ID);
+      var base = [mk(1,'z05'), mk(2,'z07'), mk(3,'e01'), mk(17,'z05'), mk(18,'z07'), mk(19,'e01')];
+      var withEnter = [mk(1,'z05'), mk(2,'z07'), mk(3,'e01'), mk(16,'进战'), mk(17,'z05'), mk(18,'z07'), mk(19,'e01')];
+      // ICD：进战@2 首触 → 进战@10 只隔 8 秒（应被挡）→ 进战@20 隔 18 秒（应生效）；每波都重新上效应
+      var icdAxis = [mk(0.5,'z05'), mk(1,'e01'), mk(2,'进战'), mk(3,'e01'),
+                     mk(10,'进战'), mk(11,'z05'), mk(12,'e01'),
+                     mk(20,'进战'), mk(21,'z05'), mk(22,'e01')];
+      var o = {
+        def: { id: def.id, name: def.name, pseudo: !!def.pseudo, mult: def.mult },
+        noEnter: snap(base, 1), withEnter: snap(withEnter, 1),
+        icd: snap(icdAxis, 1), icdChain0: snap(icdAxis, 0)
+      };
+      cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
+      return JSON.stringify(o);
+    })()`));
+    const near = (a, b, t) => Math.abs(Number(a) - Number(b)) <= (t || 1e-6);
+    const a = o.noEnter, b = o.withEnter, ic = o.icd, c0 = o.icdChain0;
+    c397 = o.def.id === "进战" && o.def.pseudo === true && o.def.mult === 0
+      // ② 加一行「进战」→ 命中行数 / 直伤一位不动，时刻表多一笔
+      && a.hits === b.hits && a.sids.join("/") === b.sids.join("/") && near(a.cum, b.cum)
+      && b.sids.indexOf("进战") < 0
+      && a.combat.at.length === 1 && a.combat.at[0] === 0
+      && b.combat.at.length === 2 && b.combat.at[0] === 0 && near(b.combat.at[1], 16, 1e-9)
+      && b.combat.enters === 2 && a.combat.enters === 1
+      // ③ 多波次 → 多一条 42% 结算（心 C1 进战补 50 层）
+      && a.settles.length === 1 && b.settles.length === 2
+      && near(b.settles[1].txy, 50, 1e-9) && b.eff > a.eff
+      // ④ 12 秒 ICD：8 秒那次不补层（t=12 不结算）、18 秒那次补层（t=22 结算）
+      && ic.settles.length === 3
+      && ic.settles.map(function(x){ return x.t; }).join(",") === "1,3,22"
+      && ic.combat.at.length === 4
+      // ⑤ 0 链没有这条条款
+      && c0.settles.length === 0 && c0.combat.at.length === 4;
+    n397 = "伪技能「" + o.def.name + "」（pseudo " + o.def.pseudo + "、倍率 " + o.def.mult + "）"
+      + "｜无进战行：命中 " + a.hits + " 行 / 直伤 " + a.cum + " / 时刻表 " + JSON.stringify(a.combat.at) + "（enters " + a.combat.enters + "）"
+      + "｜加进战@16：命中 " + b.hits + " 行（无「进战」命中）/ 直伤 " + b.cum + "（一位不动）/ 时刻表 " + JSON.stringify(b.combat.at) + "（enters " + b.combat.enters + "）"
+      + "｜C1 结算 " + a.settles.length + " → " + b.settles.length + " 条（新增 t=" + (b.settles[1] ? b.settles[1].t : "-") + "，霆心域 " + (b.settles[1] ? b.settles[1].txy : "-") + " 层）"
+      + "｜效应伤害 " + a.eff + " → " + b.eff
+      + "｜ICD 轴：结算时刻 " + ic.settles.map(function(x){ return x.t; }).join("/") + "（进战 0/2/10/20 秒，8 秒那次被 12 秒 ICD 挡住）"
+      + "｜0 链：结算 " + c0.settles.length + " 条（进战补层是 C1 条款）";
+  } catch (e) { n397 = String(e.message); }
+  add("C397", "轴行重新进战(A1)", c397, n397);
+
+  // ============================================================
+  //  C398（v424 批 5-2 · A5）：**「0 链电磁 35%」的守门卡**
+  //    背景（97 号 §A5）：v422 才让 0 链那 35% 真的生效，但**没有一张卡守它** ——
+  //      860 张卡 + 两条基线都看不出这条 35% 死没死（心不在预设两队；4 张输出轴卡的差值完全相同）。
+  //    本批新增两张 `rotation/心.elec35@c0` / `@c1`（轴：z05 → z07 → e01 + 轴行资源 40 = 霆心域 40 层），
+  //      判据是**效应伤害 effTotal**（整轴直伤两档完全相同），并由 baseline-run 新增的
+  //      「整轴效应伤害」比对来守（本测试同时钉住那条比对不许被删）。
+  //    断言：① 卡在盘上、pending、effTotal 与 C389 实测值逐位一致；② 现算值与卡一致；
+  //          ③ 比值 1.200000 = 42/35；④ baseline-run 里有「整轴效应伤害」这条比对。
+  //    反向自证：把 ⑮ 的 mult 改回 `0.42 * res.txy`（= 旧口径，0 链没有 35%）→ c0 变成 c1，比值 1.0。
+  // ============================================================
+  let c398 = false, n398 = "";
+  try {
+    const cardTxt0 = await fs.readFile(path.join(WS, "_scripts", "baseline", "rotations", "心.elec35@c0.json"), "utf8").catch(() => null);
+    const cardTxt1 = await fs.readFile(path.join(WS, "_scripts", "baseline", "rotations", "心.elec35@c1.json"), "utf8").catch(() => null);
+    const runTxt = await fs.readFile(path.join(WS, "_scripts", "baseline-run.mjs"), "utf8");
+    const k0 = cardTxt0 ? JSON.parse(cardTxt0) : null;
+    const k1 = cardTxt1 ? JSON.parse(cardTxt1) : null;
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var bk = { chain: cfg.chain, mode: cfg.mode };
+      cfg.mode = '电磁';
+      function mk(t, sid, res){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:res||0, note:''}; }
+      var axis = [mk(1,'z05'), mk(2,'z07'), mk(3,'e01',40)];
+      function snap(ch){
+        cfg.chain = ch;
+        var r = runSimulation(axis, null);
+        var c1 = (r.effDetail||[]).filter(function(d){ return d.xinC1; });
+        return { cum:+r.cum.toFixed(3), eff:+(r.effTotal||0).toFixed(3), n:c1.length,
+          dmg: c1.length ? +c1[0].dmg.toFixed(6) : 0, stacks: c1.length ? c1[0].stacks : 0, txy: c1.length ? c1[0].txy : 0 };
+      }
+      var out = { c0: snap(0), c1: snap(1) };
+      // 反向自证：mult 退回旧口径（0 链没有 35%）
+      var S = window.DATA_STATES['心'];
+      var rule = S.rules.filter(function(r){ return r.on==='hit' && r.phase==='settle' && r.settle && r.when && r.when.skill==='e01'; })[0];
+      var bm = rule.settle.mult; rule.settle.mult = '0.42 * res.txy';
+      out.old0 = snap(0); out.old1 = snap(1);
+      rule.settle.mult = bm;
+      out.back = snap(0);
+      cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t) => Math.abs(Number(a) - Number(b)) <= (t || 1e-6);
+    c398 = !!k0 && !!k1 && k0.verified === "pending" && k1.verified === "pending"
+      && k0.id === "rotation/心@c0.elec35" && k0.chain === 0 && k1.chain === 1
+      && near(o.c0.eff, k0.expect.effTotal, 5e-4) && near(o.c1.eff, k1.expect.effTotal, 5e-4)
+      && near(k0.expect.effTotal, 29067.617, 1e-3) && near(k1.expect.effTotal, 34881.14, 1e-3)
+      && near(k0.expect.cum, k1.expect.cum, 1e-9)          // 整轴直伤两档相同（差别全在效应侧）
+      && near(o.c1.eff / o.c0.eff, 42 / 35, 1e-6)          // 35% → 42% = ×1.2（现算值，不是卡上的字段）
+      && o.c0.n === 1 && o.c1.n === 1 && near(o.c1.txy, 40, 1e-9)
+      && near(o.old0.eff, o.old1.eff, 1e-6)                // 反向：旧口径下 0 链 = 1 链
+      && near(o.back.eff, o.c0.eff, 1e-6)
+      && runTxt.indexOf("整轴效应伤害") >= 0;               // 判据不许被删
+    n398 = "卡 `rotation/心@c0.elec35`（pending，eff " + (k0 ? k0.expect.effTotal : "-") + "）/ `@c1`（eff "
+      + (k1 ? k1.expect.effTotal : "-") + "），整轴直伤两档相同（" + (k0 ? k0.expect.cum : "-") + "）"
+      + "｜现算 0 链 " + o.c0.eff + " / 1 链 " + o.c1.eff + "（比值 " + (o.c1.eff / o.c0.eff).toFixed(6) + "，应 "
+      + (42 / 35).toFixed(6) + "）"
+      + "｜结算 0 链 " + o.c0.n + " 条（霆心域 " + o.c0.txy + "）/ 1 链 " + o.c1.n + " 条"
+      + "｜反向自证：mult 退回 `0.42*res.txy` → 0 链 " + o.old0.eff + " = 1 链 " + o.old1.eff + "（分级消失）；还原 " + o.back.eff
+      + "｜baseline-run 的「整轴效应伤害」比对在位 " + (runTxt.indexOf("整轴效应伤害") >= 0);
+  } catch (e) { n398 = String(e.message); }
+  add("C398", "0链电磁35%守门卡(A5)", c398, n398);
+
+  // ============================================================
+  //  C399（v424 批 5-2 · A4）：**心 1 链「诸相同奏 +15%」补 `onlyMode:"同奏"` 门**
+  //    原文（1311.json mingzuo[0]·共鸣模态·同奏）：「变奏技能·应世相·诸相同奏、照世相·诸相同奏的
+  //      伤害倍率提升 15%」——「诸相同奏」这两条只存在于同奏模态，旧条目却**没有模态门**：
+  //      电磁模态下打 变3/变6 也白给 15%（出数字的地方只有指纹轴与输出轴卡把这两行硬塞进电磁档）。
+  //    断言：① 静态条目 `xin_c1_same` 有 `onlyMode:"同奏"`；② 同奏 · 1 链 → 变3 ×1.15 且条目在位；
+  //          ③ 电磁 · 1 链 → 变3 = 基倍率（条目不在 buffIds 里）；④ 电磁 · 1 链下 2/5 变奏不受影响；
+  //          两条预设基线一位不动。反向自证：临时摘掉 onlyMode → 电磁档又变 ×1.15。
+  // ============================================================
+  let c399 = false, n399 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var bk = { chain: cfg.chain, mode: cfg.mode };
+      cfg.chain = 1;
+      function mk(t, sid){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function one(mode, sid){
+        cfg.mode = mode;
+        var r = runSimulation([mk(3, sid)], null);
+        var h = r.hits.filter(function(x){ return x.sid === sid; })[0];
+        return { mult: h ? h.detail.mult : null, same: h ? (h.buffIds||[]).indexOf('xin_c1_same') >= 0 : null };
+      }
+      var out = { tongzou3: one('同奏','变3'), dianci3: one('电磁','变3'),
+        tongzou6: one('同奏','变6'), dianci6: one('电磁','变6'),
+        dianci2: one('电磁','变2'), dianci5: one('电磁','变5') };
+      var B = (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'xin_c1_same'; })[0] || {};
+      out.decl = { onlyMode: B.onlyMode, value: B.value, zone: B.zone, chain: B.chain, skills: (B.skills||[]).join('/') };
+      // 反向自证：摘掉 onlyMode
+      var bak = B.onlyMode; delete B.onlyMode;
+      out.noGate = one('电磁','变3');
+      B.onlyMode = bak;
+      out.back = one('电磁','变3');
+      var plans = {};
+      ['plan_jin','plan_zanfei'].forEach(function(id){ applyPlan(id); recalc(); plans[id] = Math.round(LAST_RES.cum); });
+      out.plans = plans;
+      cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t) => Math.abs(Number(a) - Number(b)) <= (t || 1e-9);
+    const base = 605.9;   // 变3 的原始倍率（数据侧；C390 同口径）
+    c399 = o.decl.onlyMode === "同奏" && o.decl.value === 0.15 && o.decl.zone === "mult" && o.decl.chain === 1
+      && o.decl.skills === "变3/变6"
+      && near(o.tongzou3.mult / base, 1.15) && o.tongzou3.same === true      // 同奏档：15% 在位
+      && near(o.dianci3.mult / base, 1.0) && o.dianci3.same === false       // 电磁档：不再白给
+      && near(o.tongzou6.mult / 786.13, 1.15) && o.tongzou6.same === true
+      && near(o.dianci6.mult / 786.13, 1.0) && o.dianci6.same === false
+      && near(o.noGate.mult / base, 1.15)                                    // 反向：无门 → 又白给 15%
+      && near(o.back.mult / base, 1.0)                                       // 还原
+      && o.plans.plan_jin === BASELINE.plan_jin && o.plans.plan_zanfei === BASELINE.plan_zanfei;
+    n399 = "`xin_c1_same`：onlyMode=" + o.decl.onlyMode + " / " + (o.decl.value * 100) + "% / zone " + o.decl.zone + " / 链 " + o.decl.chain + " / 技能 " + o.decl.skills
+      + "｜变3 同奏 ×" + (o.tongzou3.mult / base).toFixed(4) + "（条目在位 " + o.tongzou3.same + "）"
+      + "；电磁 ×" + (o.dianci3.mult / base).toFixed(4) + "（在位 " + o.dianci3.same + "）"
+      + "｜变6 同奏 ×" + (o.tongzou6.mult / 786.13).toFixed(4) + "；电磁 ×" + (o.dianci6.mult / 786.13).toFixed(4)
+      + "｜变2/变5（电磁）" + o.dianci2.mult + " / " + o.dianci5.mult + "（本来就不吃这条）"
+      + "｜反向自证：摘掉 onlyMode → 电磁 ×" + (o.noGate.mult / base).toFixed(4) + "；还原 ×" + (o.back.mult / base).toFixed(4)
+      + "｜两条预设基线 " + o.plans.plan_jin + " / " + o.plans.plan_zanfei;
+  } catch (e) { n399 = String(e.message); }
+  add("C399", "心15%加同奏模态门(A4)", c399, n399);
+
+  // ============================================================
+  //  C400（v424 批 5-2 · D1）：**官方推荐配装只读展示表**
+  //    背景（97 号 §D1）：项目里只有一张套装表（`DATA_ECHO_CONFIG`），引擎直接拿它算 2/5 件套
+  //      ——「官方推荐」和「你实际穿的」是同一个字段，官方推荐根本看不见。
+  //    做法：新建 `data\声骸-推荐.js`（`window.DATA_SET_RECOMMEND`，65 角色 = official 63 + manual 2，
+  //      逐字照录 `机制交流\38-官方推荐配装抓取.md`），只做展示：**ECHO_CONFIG 一行不动、基线零波动**。
+  //    断言：① 表结构（65 条 / source 枚举 / 只读声明 / 不许出现配装字段）；
+  //          ② 渲染器给出「推荐 + 一致/不一致」；③ 调它前后 `ECHO_CONFIG` 逐字节相同；
+  //          ④ 它不在引擎的 `DATA_FILES` 里（否则保存会把它 JSON 化）。反向自证：删一条 → 渲染为空。
+  // ============================================================
+  let c400 = false, n400 = "";
+  try {
+    const htmlTxt = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dfBlock = htmlTxt.slice(htmlTxt.indexOf("const DATA_FILES = {"), htmlTxt.indexOf("const HIST_PREFIX"));
+    const o = JSON.parse(run(`(function(){
+      var T = window.DATA_SET_RECOMMEND || {};
+      var names = Object.keys(T).filter(function(k){ return k.charAt(0) !== '_'; });
+      var meta = T._meta || {};
+      var bad = [];
+      names.forEach(function(n){
+        var r = T[n] || {};
+        if (['official','manual'].indexOf(r.source) < 0) bad.push(n + ':source');
+        if (!Array.isArray(r.sets) || !r.sets.length) bad.push(n + ':sets');
+        ['set','slots','mains','weaponName','chain','subTier'].forEach(function(f){ if (r[f] !== undefined) bad.push(n + ':' + f); });
+        if (r.source === 'manual' && !r.manualWhy) bad.push(n + ':manualWhy');
+      });
+      ensureChar('菲比'); ensureChar('赞妮');
+      var before = JSON.stringify(ECHO_CONFIG);
+      var hFei = window.SetRecommendHtml('菲比', '轻云出月');            // 官方推荐 此间永驻之光 → 不一致
+      var hZan = window.SetRecommendHtml('赞妮', '此间永驻之光');         // 一致
+      var hNone = window.SetRecommendHtml('清宵', null);                  // 只显示推荐，不判一致
+      var after = JSON.stringify(ECHO_CONFIG);
+      // 反向自证：删掉一条 → 渲染为空字符串
+      var bak = T['菲比']; delete T['菲比'];
+      var hGone = window.SetRecommendHtml('菲比', '轻云出月');
+      T['菲比'] = bak;
+      var hBack = window.SetRecommendHtml('菲比', '轻云出月');
+      return JSON.stringify({ n: names.length, count: meta.count, readOnly: meta.readOnly,
+        sourceEnum: (meta.sourceEnum||[]).join('/'), bad: bad,
+        official: names.filter(function(n){ return T[n].source === 'official'; }).length,
+        manual: names.filter(function(n){ return T[n].source === 'manual'; }).length,
+        hFei: hFei.length, feiHasRec: hFei.indexOf('推荐配装（只读）') >= 0, feiSame: hFei.indexOf('与当前配装一致') >= 0,
+        feiDiff: hFei.indexOf('与当前配装不同') >= 0,
+        zanSame: hZan.indexOf('与当前配装一致') >= 0,
+        noneNoBadge: hNone.indexOf('与当前配装') < 0 && hNone.indexOf('推荐配装（只读）') >= 0,
+        cfgSame: before === after, hGone: hGone.length, hBack: hBack.length });
+    })()`));
+    c400 = o.n === 65 && o.count === 65 && o.official === 63 && o.manual === 2
+      && o.readOnly === true && o.sourceEnum === "official/manual" && o.bad.length === 0
+      && o.feiHasRec && o.feiDiff && !o.feiSame          // 菲比：推荐 此间永驻之光 ≠ 当前 轻云出月
+      && o.zanSame                                         // 赞妮：一致
+      && o.noneNoBadge
+      && o.cfgSame                                         // 只读：ECHO_CONFIG 逐字节相同
+      && o.hGone === 0 && o.hBack > 0
+      && dfBlock.indexOf('声骸-推荐.js') < 0;               // 不在 DATA_FILES（保存不会碰它）
+    n400 = "DATA_SET_RECOMMEND " + o.n + " 条（official " + o.official + " / manual " + o.manual
+      + "，_meta.count " + o.count + "，readOnly " + o.readOnly + "，source 枚举 " + o.sourceEnum + "），结构问题 " + o.bad.length + " 条"
+      + "｜菲比（推荐 此间永驻之光 / 当前 轻云出月）→ 渲染 " + o.feiHasRec + "、判「不一致」" + o.feiDiff
+      + "；赞妮（此间永驻之光）→ 判「一致」" + o.zanSame + "；无当前配装 → 不打勾 " + o.noneNoBadge
+      + "｜调它前后 ECHO_CONFIG 逐字节相同 " + o.cfgSame
+      + "｜反向自证：删掉条目 → 渲染 " + o.hGone + " 字符；还原 " + (o.hBack > 0)
+      + "｜不在 DATA_FILES（保存不会 JSON 化它）" + (dfBlock.indexOf('声骸-推荐.js') < 0);
+  } catch (e) { n400 = String(e.message); }
+  add("C400", "官方推荐配装只读展示(D1)", c400, n400);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

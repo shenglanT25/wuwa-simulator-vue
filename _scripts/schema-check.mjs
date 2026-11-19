@@ -97,7 +97,8 @@ const ALLOW = {
 
 // ---------------------------------------------------------------- 载入
 // ★ v421 迁移批 4-7：+`方案-配装.js`（配装源表）、+`效应-倍率.js`（倍率函数表）
-const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "_manifest.js"];
+// ★ v424 批 5-2（D1）：+`声骸-推荐.js`（官方推荐配装只读展示表）
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "声骸-推荐.js", "_manifest.js"];
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 const loaded = [], missing = [];
@@ -117,6 +118,8 @@ const MODS = W.DATA_MODS || [];
 const EFFECTS = Object.keys(W.DATA_EFFECTS || {});
 
 const CHARS = new Set(CHAR_DB.map(c => c.k));
+// ★ v424（D1）：套装名集合（官方推荐表的「这套在不在项目套装表里」只做提醒，不做硬拦）
+const ECHO_NAMES = new Set(((ctx.window || {}).DATA_ECHOES || []).map(e => e.name));
 // ★ v378 B6：角色键归一（拼音键 ↔ 中文名）—— BUFFS 的 chr 是拼音（zan/fei/…），DATA_STATES 的键是中文名。
 //   口径与引擎 canonKey 一致：数据源 = window.DATA_CHARS 的 {拼音键: {name: 中文名}}。
 const _PY2CN = {}, _CN2PY = {};
@@ -1660,8 +1663,60 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
       }
     }
     // 必须**不**登记（含函数 / 注释密集的只读声明文件）
-    for (const f of ["效应-倍率.js", "机制-状态.js"]) {
+    //   ★ v424 批 5-2（D1）：+`声骸-推荐.js` —— 官方推荐配装只读展示表，不进 DATA_FILES 才不会在
+    //     「保存源数据」时被 JSON 化（注释全丢），而且它本来就不该被写回。
+    for (const f of ["效应-倍率.js", "机制-状态.js", "声骸-推荐.js"]) {
       if (dfVars[f] != null) hard("S5", `DATA_FILES 清单里出现了 ${f} —— 这个文件装着函数/注释，JSON 化会把内容冲掉（保存一次就废）`);
+    }
+  }
+
+  // ⑧ 官方推荐配装表（只读展示，v424 批 5-2 · D1）
+  //   契约三件事：① 结构齐全（source/sets/cost 形状）；② **只读**（不许出现配装字段）；
+  //              ③ 不许被 DATA_FILES 收进去（上面 ⑦ 已拦，这里再钉一次语义）。
+  const REC = (ctx.window || {}).DATA_SET_RECOMMEND || null;
+  if (!REC) hard("S5", "data\\声骸-推荐.js 没有导出 window.DATA_SET_RECOMMEND（D1 的只读展示表）");
+  else {
+    const meta = REC._meta || {};
+    const names = Object.keys(REC).filter((k) => k.charAt(0) !== "_");
+    if (!names.length) hard("S5", "DATA_SET_RECOMMEND 里一条角色都没有");
+    if (meta.readOnly !== true) hard("S5", "DATA_SET_RECOMMEND._meta.readOnly 必须显式为 true（它只做展示、不参与计算）");
+    if (!Array.isArray(meta.sourceEnum) || meta.sourceEnum.join("/") !== "official/manual") {
+      hard("S5", "DATA_SET_RECOMMEND._meta.sourceEnum 必须是 [\"official\",\"manual\"]");
+    }
+    // 只读：出现这些字段 = 有人想拿它当配装表用（那会绕过 ECHO_CONFIG，直接动数字）
+    const FORBID = ["set", "setName", "slots", "mains", "weaponName", "chain", "subTier"];
+    for (const n of names) {
+      const r = REC[n] || {};
+      const tag = `DATA_SET_RECOMMEND["${n}"]`;
+      if (meta.sourceEnum.indexOf(r.source) < 0) hard("S5", `${tag}.source=${r.source} 只能是 ${meta.sourceEnum.join("/")}`);
+      if (!Array.isArray(r.sets) || !r.sets.length) hard("S5", `${tag}.sets 必须是非空数组（推荐套装名）`);
+      else for (const s of r.sets) { if (typeof s !== "string" || !s.trim()) hard("S5", `${tag}.sets 里有空名`); }
+      if (r.cost != null) {
+        for (const k of ["alloc", "c4", "c3", "c1"]) {
+          if (typeof r.cost[k] !== "string") hard("S5", `${tag}.cost.${k} 必须是字符串（官方原文照录）`);
+        }
+      }
+      for (const f of FORBID) {
+        if (r[f] !== undefined) hard("S5", `${tag} 出现了配装字段 ${f} —— 本表只读展示，实际配装只能在 data\\方案-配装.js`);
+      }
+      if (["official", "manual"].indexOf(r.source) >= 0 && r.source === "manual" && !r.manualWhy) {
+        hard("S5", `${tag}.source=manual 必须写 manualWhy（为什么人工覆盖）`);
+      }
+      if (r.pageType != null && ["new", "old", "none"].indexOf(r.pageType) < 0) {
+        hard("S5", `${tag}.pageType=${r.pageType} 只能是 new/old/none`);
+      }
+      if (meta.count != null && meta.count !== names.length) hard("S5", `_meta.count=${meta.count} 与条目数 ${names.length} 不符`);
+      // 官方 WIKI 用「漂泊者-男-衍射 / 漂泊者-女-导电」这种带性别的写法，项目里是不带性别的键
+      //（两个性别在数据上完全同构）→ 比对前先把性别段去掉；仍查不到才算「新角色」。
+      const _nz = String(n).replace(/-(男|女)-/g, "-");
+      const _knownNew = (meta.knownNew || {})[n];
+      if (!_knownNew && !CHARS.has(n) && !CHARS.has(_nz) && !CHARS.has(String(n).replace(/-.*$/, ""))) {
+        warn("S5", `${tag} 的角色名不在已登记角色表里（新角色？若确认是新角色，写进 _meta.knownNew 并注明出处）`);
+      }
+      if (_knownNew) continue;   // 已登记的新角色：套装名也不在项目套装表里，属预期（不刷警告）
+      for (const s of (r.sets || [])) {
+        if (!ECHO_NAMES.has(s)) warn("S5", `${tag}.sets 里的「${s}」不在 data\\声骸-套装.js 的套装表里（仅供参考）`);
+      }
     }
   }
 }

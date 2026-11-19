@@ -235,6 +235,12 @@ if (!SELFTEST_ONLY) {
     const res = eng.runAxis(r.rows.map((x) => ({ ...x, mult: null, times: 1, res: x.res || 0, note: x.note || "" })));
     const cum = Math.round(res.cum);
     if (cum !== r.expect.cum) diffs.push(`整轴累计 期望 ${r.expect.cum} 实际 ${cum}（差 ${cum - r.expect.cum} / ${pct(cum - r.expect.cum, r.expect.cum)}）`);
+    // ★ v424 批 5-2（A5 · 97 号 §A5）：整轴**效应伤害**也要比 —— 有些机制只落在效应侧
+    //   （心的「踏月归心最后一段主动结算【电磁效应】」= 0 链 35% / 1 链起 42%），直伤（cum）一位不动，
+    //   差别全在 `effTotal`。不比它的话，这条 35% 死了也没人发现（860 张卡 + 两条基线都看不出来）。
+    if (r.expect.effTotal != null && !eq3((res.effTotal || 0), r.expect.effTotal)) {
+      diffs.push(`整轴效应伤害 期望 ${fmt(r.expect.effTotal)} 实际 ${fmt(res.effTotal || 0)}（差 ${fmt((res.effTotal || 0) - r.expect.effTotal)}）`);
+    }
     if (res.hits.length !== r.expect.hitCount) diffs.push(`命中行数 ${r.expect.hitCount} → ${res.hits.length}`);
     else {
       for (let i = 0; i < r.expect.hits.length; i++) {

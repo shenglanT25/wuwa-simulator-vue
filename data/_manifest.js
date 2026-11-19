@@ -11,7 +11,7 @@
 //    接线方式见 机制交流/25-全角色收口计划.md §2.1（B0 下半 / B12）。
 window.DATA_MANIFEST = {
   schemaVer: 1,
-  build: "v421",
+  build: "v424",
   updated: "2026-11-19",
   workspace: "C:\\002START\\鸣朝伤害模拟器2",
   // status: live = 引擎已 <script> 载入；draft = 已建但未接线（改它不影响计算）
@@ -31,6 +31,7 @@ window.DATA_MANIFEST = {
     { file: "方案-预设.js", vars: ["DATA_PRESET_AXES", "DATA_PLANS", "DATA_TEAM"], layer: "meta", status: "live", note: "预设轴：今折守 48 行 / 赞菲光 67 行（v416 从 HTML 搬出，行键与存档口径一致）；★ v421 起还含**方案表** DATA_PLANS（2 个方案，axisFrom 指向预设轴键）+ DATA_TEAM（启动默认队伍）" },
     { file: "方案-配装.js", vars: ["DATA_ECHO_CONFIG", "DATA_ECHO_PRESETS"], layer: "char", status: "live", note: "★ v421：配装源表（11 角色 × 声骸 5 槽 / 套装 / 首位 / 专武与精炼 / 默认共鸣链 / subTier）+ 声骸预设模板 DATA_ECHO_PRESETS（3 套）。**P9 源数据写回的目标** → 必须登记在引擎 DATA_FILES 且每个全局都进 vars()，否则保存丢数据；已登记（含预设）" },
     { file: "效应-倍率.js", vars: ["DATA_EFFECT_F_MULT"], layer: "enum", status: "live", note: "★ v421：异常效应倍率表（6 条 f(n[,m]) + 霜冻别名）。**刻意不进 DATA_FILES**：表里是函数，JSON 化会丢（保存一次 = 效应伤害全 0），按 88 号 §6 先例当只读声明文件" },
+    { file: "声骸-推荐.js", vars: ["DATA_SET_RECOMMEND"], layer: "echo", status: "live", note: "★ v424 批 5-2（D1）：**官方推荐配装只读展示表**（65 角色 = official 63 + manual 2；含 COST 分配/主词条/推荐副词条原文，来源 机制交流\\38 号）。只做展示：不参与计算、不改 `DATA_ECHO_CONFIG`、**刻意不进 DATA_FILES**（只读 + 注释密集，JSON 化会冲掉注释；schema-check S5 拦「出现在 DATA_FILES 里」）。重新生成：`_scripts\\gen_set_recommend.py`" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
   ],
   // 角色在各文件里的定位锚点（认领粒度 = 一个角色的一个块，避免多会话改整文件）

@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-19T13:26:57.174Z ｜ 引擎 5694ba4
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-19T13:50:02.239Z ｜ 引擎 040a881
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），
 > 再跑 `node _scripts\baseline-run.mjs`；如果数字变了，先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
@@ -999,10 +999,12 @@
 - `rotation/弗洛洛@c1`（输出轴 7 步 / 链 1）：整轴 304712，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/弗洛洛@c3`（输出轴 7 步 / 链 3）：整轴 432829，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/弗洛洛@c6`（输出轴 7 步 / 链 6）：整轴 1115289，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/心@c0.elec35`（输出轴 3 步 / 链 0）：整轴 192697，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/心@c1.elec35`（输出轴 3 步 / 链 1）：整轴 192697，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/心@c0`（输出轴 16 步 / 链 0）：整轴 661620，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/心@c1`（输出轴 16 步 / 链 1）：整轴 673686，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/心@c3`（输出轴 16 步 / 链 3）：整轴 895897，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/心@c6`（输出轴 16 步 / 链 6）：整轴 1365842，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/心@c1`（输出轴 16 步 / 链 1）：整轴 661620，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/心@c3`（输出轴 16 步 / 链 3）：整轴 883831，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/心@c6`（输出轴 16 步 / 链 6）：整轴 1352662，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/忌炎@c0`（输出轴 8 步 / 链 0）：整轴 124350，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/忌炎@c1`（输出轴 8 步 / 链 1）：整轴 124350，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/忌炎@c3`（输出轴 8 步 / 链 3）：整轴 157117，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1121,4 +1123,4 @@
 - `rotation/plan_jin`（预设方案镜像 1091342）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei`（预设方案镜像 2392877）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 
-**合计待人工核 860 条**
+**合计待人工核 862 条**

@@ -840,7 +840,12 @@ window.DATA_BUFFS = [
   { id:"suo_gy_elem", chr:"锁暝", skills:["变1","变2","变3","变4"], dur:15,
     zone:"elem", elemType:"导电", value:0.50, forChr:["锁暝"], name:"锁暝固有·雨浸旧契 导电伤害加成+50%(15s)", who:"锁暝" },
   // —— 心 / 锁暝 共鸣链（v220）——
-  { id:"xin_c1_same", chr:"心", chain:1, skills:["变3","变6"], onlySkills:["变3","变6"], dur:999, zone:"mult", value:0.15, name:"心1链·诸相同奏倍率+15%", who:"心" },
+  // ★ v424 批 5-2（A4 · 97 号 §A4）：补 `onlyMode:"同奏"` 门 —— 原文（1311.json mingzuo[0]【授以舟楫渡潮生】·
+  //   共鸣模态·**同奏**）：「变奏技能·应世相·诸相同奏、变奏技能·照世相·诸相同奏的伤害倍率提升 15%」。
+  //   本条从 v220 起就在位，但**没有模态门** → 电磁模态下打 变3/变6 也会白给 15%（实战里「诸相同奏」只存在于同奏模态，
+  //   出数字的地方只有指纹轴与输出轴卡把这两行硬塞进电磁档）。加门后：
+  //   心指纹轴电磁档 c1 −5,943.432 / c3 −5,943.431 / c6 −6,492.478（变3 ÷1.15、变6 ÷1.15 两行），c0 与同奏 4 档全 0。
+  { id:"xin_c1_same", chr:"心", chain:1, skills:["变3","变6"], onlySkills:["变3","变6"], onlyMode:"同奏", dur:999, zone:"mult", value:0.15, name:"心1链·诸相同奏倍率+15%", who:"心" },
   { id:"xin_c2_heavy", chr:"心", chain:2, skills:["z04","z05","z06","z07"], onlySkills:["z04","z05","z06","z07"], dur:999, zone:"mult", value:0.60, name:"心2链·重击四技能倍率+60%", who:"心" },
   { id:"xin_c3_burst", chr:"心", chain:3, skill:"r01", onlySkills:["r01"], dur:999, zone:"mult", value:0.70, name:"心3链·万阙垂天倍率+70%", who:"心" },
   { id:"xin_c6_vuln", chr:"心", chain:6, skill:"任意", forChr:["心"], dur:999, zone:"vuln", type:"共鸣技能", value:0.40, name:"心6链·目标受心共鸣技能伤害+40%", who:"心" },

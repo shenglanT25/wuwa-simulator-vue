@@ -235,7 +235,7 @@ const SIGNATURE_W = new Set(["赞妮", "菲比", "椿", "洛可可", "清宵", "
   "漂泊者-导电", "漂泊者-气动", "漂泊者-湮灭", "漂泊者-衍射"]);
 
 // ---------------------------------------------------------------- 载入数据
-const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "声骸-首位.js", "枚举-声骸.js", "枚举-效应.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "_manifest.js"];
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "声骸-首位.js", "枚举-声骸.js", "枚举-效应.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "声骸-推荐.js", "_manifest.js"];
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 const fingerprints = [];

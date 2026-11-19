@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-19T13:26:57.174Z",
+ "generatedAt": "2026-11-19T13:50:02.239Z",
  "engine": {
-  "git": "5694ba4",
+  "git": "040a881",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "44d1bd5071a3e2b3952b4ecb40f37ac1c625eb739b032d92c58e9078dab5dc05",
+  "htmlSha": "eaf702b0d08965fc90e51d431b8a5bdcfb062ae2637a281a4a34ec8cc9631aad",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -72,7 +72,7 @@
   "comps": 137,
   "units": 243,
   "exempt": 1,
-  "rotations": 174
+  "rotations": 176
  },
  "files": [
   {
@@ -153,7 +153,7 @@
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "b884e0a7fd182155f1505a923e44e485c832e7d439a800cb6476654e432b6e1c"
+   "sha256": "bfa604111d280100b8ad025752a81d297038321e0a6dbcbaeea87036b59976ea"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
@@ -281,7 +281,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "86c5d0191447af1b1fd61d12616a9c108476557a89e38b489ab96663d691bb76"
+   "sha256": "2bff396d8a3f853e4dd7cd2bf1a956d31bd317cc13cf6f163b158c9759638b40"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -504,20 +504,28 @@
    "sha256": "2c2d81f90c88989ed371c264bbde04c7753c83a4d5f33b5d4674ca1e67c73794"
   },
   {
+   "path": "_scripts/baseline/rotations/心.elec35@c0.json",
+   "sha256": "81178a25268b0ec34773d6d10bcce0d31cbb857b18c3716bb3d10b6bdd4724d6"
+  },
+  {
+   "path": "_scripts/baseline/rotations/心.elec35@c1.json",
+   "sha256": "ffc00584c90c6243b0036ccacf72bac46458908f6bf2dc74cf111221d126fd4f"
+  },
+  {
    "path": "_scripts/baseline/rotations/心@c0.json",
    "sha256": "d8c0285b2c8bba9aa4f6f9c98eaf7c8e6cb65184b84375b4479ffb3823ab075f"
   },
   {
    "path": "_scripts/baseline/rotations/心@c1.json",
-   "sha256": "04cee9a8cdfb1678e9129ea9cdcc86e27b8ef464e7bf84d4e6a8e69e1c846460"
+   "sha256": "696ccc44b6cb66eecfc59a004c28b524a1ad499f90c8387d3379df8d9bfae539"
   },
   {
    "path": "_scripts/baseline/rotations/心@c3.json",
-   "sha256": "e8a4a29438eafa55dd0df360543083a566760f0ad9d17574c0baffdfadac2a90"
+   "sha256": "c631eaf1ef5119e8d29d361b928622c6bf3eea5271c928d3ec08a095aa3de4ab"
   },
   {
    "path": "_scripts/baseline/rotations/心@c6.json",
-   "sha256": "a5d1ae9b449e60492aca1abbebef58fbbe5072338c82890e39bf61dd7c66c5f5"
+   "sha256": "c47a948fd50671eb7cb1c503d8f7eeea32428aa701c64c1040ab5cb61e621733"
   },
   {
    "path": "_scripts/baseline/rotations/忌炎@c0.json",
@@ -982,68 +990,180 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v423 达妮娅布景/幻灭按原文改正：帷幕终景·布景之形(r21)=熵变·幻灭 12 秒+切幻灭；帷幕终景·幻灭之形(r31)=熵变·布景 30 秒+切布景（旧实现两段装反）；连带 C3 满核/C6 蚀域窗口变化 → rotation/达妮娅@c6 655975",
-  "at": "2026-11-19T13:26:57.235Z",
+  "reason": "v424 批 5-2：A4 心 1 链「诸相同奏 +15%」补 onlyMode:同奏 门（电磁档不再白给 15% → 变3/变6 各 ÷1.15）+ A5 新增 rotation/心.elec35@c0/c1 两张 0 链电磁 35% 守门卡",
+  "at": "2026-11-19T13:50:02.304Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/达妮娅@c6.json",
-    "id": "rotation/达妮娅@c6",
-    "changed": 10,
+    "file": "_scripts/baseline/rotations/心@c1.json",
+    "id": "rotation/心@c1",
+    "changed": 4,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 632050,
-      "to": 655975
+      "from": 673686,
+      "to": 661620
      },
      {
       "path": "expect.cumRaw",
-      "from": 632050.369,
-      "to": 655974.977
+      "from": 673685.665,
+      "to": 661620.132
      },
      {
-      "path": "expect.hits[13].dmg",
-      "from": 12727.663,
-      "to": 7873.895
+      "path": "expect.hits[8].dmg",
+      "from": 40262.936,
+      "to": 35011.249
      },
      {
-      "path": "expect.hits[14].dmg",
-      "from": 12898.993,
-      "to": 8496.879
+      "path": "expect.hits[9].dmg",
+      "from": 52239.481,
+      "to": 45425.636
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心@c3.json",
+    "id": "rotation/心@c3",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 895897,
+      "to": 883831
      },
      {
-      "path": "expect.hits[22].dmg",
-      "from": 10834.91,
-      "to": 16562.113
+      "path": "expect.cumRaw",
+      "from": 895896.644,
+      "to": 883831.111
      },
      {
-      "path": "expect.hits[23].dmg",
-      "from": 10834.91,
-      "to": 16562.113
+      "path": "expect.hits[8].dmg",
+      "from": 40262.936,
+      "to": 35011.249
      },
      {
-      "path": "expect.hits[24].dmg",
-      "from": 9483.613,
-      "to": 14870.734
+      "path": "expect.hits[9].dmg",
+      "from": 52239.481,
+      "to": 45425.636
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心@c6.json",
+    "id": "rotation/心@c6",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1365842,
+      "to": 1352662
      },
      {
-      "path": "expect.hits[25].dmg",
-      "from": 9587.828,
-      "to": 15034.148
+      "path": "expect.cumRaw",
+      "from": 1365841.963,
+      "to": 1352661.832
      },
      {
-      "path": "expect.hits[26].dmg",
-      "from": 9587.828,
-      "to": 15034.148
+      "path": "expect.hits[8].dmg",
+      "from": 43982.376,
+      "to": 38245.544
      },
      {
-      "path": "expect.hits[27].dmg",
-      "from": 9587.828,
-      "to": 15034.148
+      "path": "expect.hits[9].dmg",
+      "from": 57065.3,
+      "to": 49622
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-19T13:50:02.305Z",
+    "mode": "pending",
+    "reason": "v424 批 5-2：A4 心 1 链「诸相同奏 +15%」补 onlyMode:同奏 门（电磁档不再白给 15% → 变3/变6 各 ÷1.15）+ A5 新增 rotation/心.elec35@c0/c1 两张 0 链电磁 35% 守门卡",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/心@c1.json",
+      "id": "rotation/心@c1",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 673686,
+        "to": 661620
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 673685.665,
+        "to": 661620.132
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 40262.936,
+        "to": 35011.249
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 52239.481,
+        "to": 45425.636
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c3.json",
+      "id": "rotation/心@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 895897,
+        "to": 883831
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 895896.644,
+        "to": 883831.111
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 40262.936,
+        "to": 35011.249
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 52239.481,
+        "to": 45425.636
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c6.json",
+      "id": "rotation/心@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1365842,
+        "to": 1352662
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1365841.963,
+        "to": 1352661.832
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 43982.376,
+        "to": 38245.544
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 57065.3,
+        "to": 49622
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-19T13:26:57.237Z",
     "mode": "pending",
@@ -1878,112 +1998,6 @@
         "path": "comps[1].expect.ratio",
         "from": 1.157097,
         "to": 1
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-18T10:25:48.969Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/露西.json",
-      "id": "panel/露西",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "comps[0].soloAxis[0].t",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 54865.916,
-        "to": 59206.574
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].idx",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 54865.916,
-        "to": 59206.574
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 1,
-        "to": 1.079114
-       },
-       {
-        "path": "comps[1].soloAxis[0].t",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].idx",
-        "from": 2,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/穗穗.json",
-      "id": "panel/穗穗",
-      "changed": 10,
-      "changes": [
-       {
-        "path": "comps[0].soloAxis[0].t",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 5751.949,
-        "to": 7708.03
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].idx",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 5751.949,
-        "to": 7708.03
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 1,
-        "to": 1.340073
-       },
-       {
-        "path": "comps[1].soloAxis[0].t",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[1].expect.targetDmg",
-        "from": 5751.949,
-        "to": 6655.565
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].idx",
-        "from": 2,
-        "to": 3
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].dmg",
-        "from": 5751.949,
-        "to": 6655.565
-       },
-       {
-        "path": "comps[1].expect.ratio",
-        "from": 1,
-        "to": 1.157097
        }
       ]
      }

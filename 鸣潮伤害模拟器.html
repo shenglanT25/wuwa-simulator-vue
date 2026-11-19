@@ -2082,6 +2082,8 @@
   <!-- ★ v421 迁移批 4-7：配装源表（11 角色 / 181 行，P9 写回目标）+ 效应倍率表（函数表，刻意不进 DATA_FILES） -->
   <script src="data/方案-配装.js"></script>
   <script src="data/效应-倍率.js"></script>
+  <!-- ★ v424 批 5-2（D1）：官方推荐配装**只读展示**表（65 角色；刻意不进 DATA_FILES，见该文件头注释） -->
+  <script src="data/声骸-推荐.js"></script>
 
   <script>
     // ============================================================
@@ -2518,8 +2520,27 @@
 
     // 伤害模型：对每个技能命中，取当前时刻所有生效 buff，叠加各乘区，得期望伤害
 
+    // ★ v424 批 5-2（A1 · 97 号 §A1）：**「重新进战」伪技能行**
+    //   背景：v422 已经能认「进战」这个时刻（`on:"enter"` 规则 + `seed.combatAt` 时刻表 + `icd` 记账），
+    //   但那张时刻表只有测试 / 探针能填 —— 界面上一整条轴默认是「一场连续战斗、只在第 0 秒进一次战」，
+    //   玩家真打多波次（深塔 / 深渊那种波与波之间重新进战）时模拟器算不出来。
+    //   形态（97 号 §A1 的建议：不要单开输入框，用轴行）：
+    //     · 轴行「技能」下拉里多一项 `[进战] 重新进战（多波次）`，选它 = 这一行把「进战时刻」记一笔；
+    //     · 这一行**不产生任何命中**（不是技能，只是时刻标记），也不吃 buff / 不推进资源；
+    //     · 没有这一行 = 时刻表仍然只有 `[0]` → **既有轴 / 基准卡 / 两条基线一位数字不动**（纯增量）。
+    //   口径：`seed.combatAt` 与轴行「进战」**取并集**（测试/探针照旧可用 seed）。
+    const ENTER_SKILL_ID = "进战";
+    const ENTER_SKILL = {
+      id: ENTER_SKILL_ID, code: ENTER_SKILL_ID, branch: "进战", name: "重新进战（多波次）",
+      type: "—", elem: "—", mult: 0, hits: [0], tag: "enter", noBuff: true, pseudo: true,
+      desc: "把这一行当作「又一次进入战斗状态」的时刻（不产生命中）。凡原文写「进入战斗状态时…」的机制"
+        + "（心的 C1 补霆心域 50 层 / 每 12 秒一次等）都会在这个时刻重新判定一次。纯标记行：没有它就等于只在第 0 秒进战一次。",
+    };
+
 
     function skillDef(chr, sid) {
+      // ★ v424 批 5-2（A1）：伪技能「重新进战」—— 不是任何角色的技能，只做时刻标记
+      if (String(sid) === ENTER_SKILL_ID) return ENTER_SKILL;
       const list = SKILLS[chr] || [];
       const found = list.find(s => s.id === sid) || list.find(s => s.code === sid);
       if (!found) return { id: sid, name: sid, type: "其他", elem: "衍射", mult: 0, tag: "" };
@@ -3335,6 +3356,49 @@
     };
 
     // ============================================================
+    //  window.SetRecommendHtml —— 「官方推荐套装」只读展示行（v424 批 5-2 · D1 · 97 号 §D1）
+    // ------------------------------------------------------------
+    //  背景：项目里只有一张套装表（`data\方案-配装.js` 的 `DATA_ECHO_CONFIG`），引擎直接拿它算 2/5 件套
+    //    —— 「官方推荐」和「你实际穿的」是同一个字段，官方推荐根本看不见。
+    //  本函数只做**展示**：读 `data\声骸-推荐.js` 的 `window.DATA_SET_RECOMMEND`，口径：
+    //    · `source:"official"` = 官方 WIKI 当期推荐（38 号表 A 的「主流声骸」）
+    //    · `source:"manual"`   = WIKI 没有推荐模块时的兜底（露西 / 丽贝卡），带 `manualWhy`
+    //    · 与当前配装（`ECHO_CONFIG[chr].set` 的套装名）比对 → 「一致 / 不一致」；**不改任何配置**
+    //    · `match:"diverge"`（与 appfeng 缓存口径不同）额外标一句，避免以后又当成数据错
+    //  ★ 放在引擎段（加载即注册）而不是 UI 里：测试可以直接调它断言 HTML（C400）。
+    //  ★ 这张表不进 DATA_FILES（只读 + 注释密集），所以「保存源数据」不会碰它。
+    // ============================================================
+    window.SetRecommendHtml = function (cn, curSetName) {
+      const T = (typeof window !== "undefined" && window.DATA_SET_RECOMMEND) || {};
+      const key = Object.keys(T).filter(function (k) { return k.charAt(0) !== "_" && chrSame(k, cn); })[0];
+      if (!key) return "";
+      const r = T[key] || {};
+      const _sets = (r.sets || []).join(" + ") || "—";
+      const _src = (r.source === "manual")
+        ? "人工覆盖（" + (r.manualWhy || "官方无推荐模块") + "）"
+        : "官方推荐";
+      const _cur = String(curSetName || "");
+      const _same = _cur && (r.sets || []).some(function (s) { return s === _cur; });
+      const _badge = _cur
+        ? (_same
+          ? '<span style="color:#6ee7a8">✓ 与当前配装一致</span>'
+          : '<span style="color:#e8a33d">≠ 与当前配装不同（当前：' + _cur + '）</span>')
+        : "";
+      const _div = (r.match === "diverge")
+        ? '<span style="color:var(--txt3);font-size:10px">（appfeng 缓存写的是 ' + ((r.appfeng || []).join(" / ") || "—") + '，两者不一致属正常分歧）</span>'
+        : "";
+      const _cost = r.cost
+        ? '<div style="font-size:10px;color:var(--txt3);margin-top:2px">官方主词条：'
+        + (r.cost.alloc || "") + " ｜ 4C：" + (r.cost.c4 || "—") + " ｜ 3C：" + (r.cost.c3 || "—")
+        + " ｜ 1C：" + (r.cost.c1 || "—") + "</div>"
+        + (r.subs ? '<div style="font-size:10px;color:var(--txt3)">官方副词条：' + r.subs + "</div>" : "")
+        : "";
+      return '<div style="margin-top:6px;font-size:11px;color:var(--txt2)">'
+        + "📖 <b>推荐配装（只读）</b>：" + _sets + "　<span style=\"color:var(--txt3)\">" + _src + "</span>　" + _badge
+        + _div + _cost + "</div>";
+    };
+
+    // ============================================================
     //  window.Mech —— 声明式角色机制解释器（B0 · v362）
     // ------------------------------------------------------------
     //  职责：只做解释，不认识任何角色名。规则全部来自数据：
@@ -3603,7 +3667,7 @@
       }
       function _env(res, ts, t, extra, st) {
         // v365 B3：新增 3 个通用变量（都不认角色名）
-        //   segs   = 本次技能的段数（sd.hits.length，没有就是 1）——「每段 +N」类资源获取要用
+        //   segs   = 本次技能的段数（**v424 起 = 真段数** `sd.hitSegs`，见下面 `_segsOf` 的注释）——「每段 +N」类资源获取要用
         //   mode   = 当前角色的【共鸣模态】（modeOfChr；没有模态的角色是默认值）
         //   resCol = 轴行「资源」列的值（Engine.Damage.hit 的 resLayers 同源）
         // v374 B4：再新增 4 个（auto/stype/cast/code）—— 见 _fn 上面那段注释
@@ -3651,7 +3715,16 @@
           mainMult: Number((sd && sd.mult) || 0),
         };
       }
-      function _segsOf(sd) { return (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1; }
+      // ★ v424 批 5-2（A2 · 97 号 §A2）：表达式 `segs` 改吃**真段数** —— 取运行时的 `hitSegs`
+      //   （= `data\角色-技能.js` 的 `hits.length`，由 `loadSkillsFor()` 的白名单拷贝带过来）。
+      //   为什么改：v422 只把**偏谐值槽**改成真段数，表达式 `segs` 仍是旧口径（`sd.hits` 在运行时不存在 → 恒 1），
+      //   于是「每段命中 +N」类声明全退化成「每事件 +N」。今天唯一的读者是莫宁的静质量能 / 相对动能
+      //   （`max(1,segs)`）；97 号 §A2 的代理实验已证明**直伤一位不动**（两条资源只当门槛用，现存轴从不缺），
+      //   唯一可见变化是「资源列 / 诊断里显示的层数」变大。合拢到一处的依据是 26 号 D116。
+      function _segsOf(sd) {
+        if (sd && sd.hitSegs > 0) return sd.hitSegs;
+        return (sd && sd.hits && sd.hits.length) ? sd.hits.length : 1;
+      }
       // ★ v402 迁移批 2-5：【谐度破坏增幅】的单一取值口径（与 Engine.Damage.hit 里的 `_hb` 逐字同源）：
       //   ECHO_CONFIG[角色].harmBoost 有值就用它，否则 10。通用、不认角色名。
       function _harmBoostOf(chr) {
@@ -6523,12 +6596,21 @@
       const _allBuffs = BUFFS.concat(_wpResoPlain);
       const ledger = { hits: [], cum: 0, cumSeries: [], startT: null };   // P3d：账本
 
+      // ★ v424 批 5-2（A1 · 97 号 §A1）：**轴行「重新进战」**（伪技能 `进战`）——
+      //   这一行只往「进战时刻表」记一笔，不产生命中、不吃 buff、不推进资源。
+      //   没有这种行时 `_axisPlay === axis`（同一个数组），下游全部分支与以前逐字相同 → 既有轴/卡/基线一位不动。
+      const _enterRows = axis.filter(function (e) { return e && String(e.skill) === ENTER_SKILL_ID; });
+      const _axisPlay = _enterRows.length
+        ? axis.filter(function (e) { return !(e && String(e.skill) === ENTER_SKILL_ID); })
+        : axis;
+
       // 「战斗满buff」口径：常驻类加成（dur>=999）在该角色登场前也已计入，从轴起点即生效
+      //   （队伍构成按**整条轴**算，含「进战」行的角色 —— 那一行的角色确实在场）
       const axisChrs = new Set(axis.map(e => e.chr));
       const axisCNs = new Set(axis.map(e => chrCN(e.chr)));
       TL.preloadBuffs(_allBuffs, axisChrs, axisCNs, buffMap);   // P3a：搬到 TL
 
-      const fullAxis = expandAuto(axis);
+      const fullAxis = expandAuto(_axisPlay);
       // ★ v410 迁移批 3b：`buff[].thisHit` 的收集器（每事件清空；见 Mech.pre 那一处）
       const _mechThisHit = [];
       // 「下一个登场角色」前瞻：给「下一位登场角色获得…」类延奏 buff 定位（琳奈/锁暝等）
@@ -7132,8 +7214,11 @@
       let prevChr = null;
       // ★ v422 批 5-1（26 号 §4.31 D117）：**进战时刻表**（「进入战斗状态时」类机制的驱动）
       //   · 缺省 = `[0]`（单轴 = 一场连续战斗，开战只有一次）→ 既有轴/卡/基线一位数字不动；
-      //   · `seed.combatAt` 可以追加（测试 / 探针 / 将来「多波次」输入），`rule.icd` 才看得见冷却。
-      const _combatAt = [0].concat(Array.isArray(seed && seed.combatAt) ? seed.combatAt : [])
+      //   · `seed.combatAt` 可以追加（测试 / 探针），**轴行「进战」（v424 · A1）**也追加（界面入口）；
+      //   · `rule.icd` 才看得见冷却。
+      const _combatAt = [0]
+        .concat(_enterRows.map(function (e) { return Number(e.t) || 0; }))
+        .concat(Array.isArray(seed && seed.combatAt) ? seed.combatAt : [])
         .map(Number).filter(function (x) { return x === x && x >= 0; })
         .sort(function (a, b) { return a - b; });
       let _combatIdx = 0;
@@ -8868,6 +8953,8 @@
       const list = SKILLS[chr] || [];
       const ch = (ECHO_CONFIG[chr] || {}).chain || 0;
       const okSk = s => (s.chain || 0) <= ch;
+      // ★ v424 批 5-2（A1）：多波次用「重新进战」伪技能行（不产生命中，只给进战时刻表加一笔）
+      const enterOpt = `<option value="${ENTER_SKILL_ID}" ${cur === ENTER_SKILL_ID ? "selected" : ""} data-tag="enter">[进战] 重新进战（多波次 · 只记时刻不算伤害）</option>`;
       const mkOpt = (s) => {
         const lock = !okSk(s) ? " disabled" : "";
         const tag = (s.chain && !okSk(s)) ? ` · 需${s.chain}链` : "";
@@ -8886,9 +8973,9 @@
       });
       // 只有一个组时不加 optgroup（避免多余层级）
       if (keys.length <= 1) {
-        return list.map(mkOpt).join("");
+        return list.map(mkOpt).join("") + enterOpt;
       }
-      return keys.map(b => `<optgroup label="── ${b} ──">${groups.get(b).map(mkOpt).join("")}</optgroup>`).join("");
+      return keys.map(b => `<optgroup label="── ${b} ──">${groups.get(b).map(mkOpt).join("")}</optgroup>`).join("") + enterOpt;
     }
     function charPrefix(chr) { return (CHARS[chr] ? CHARS[chr].name.charAt(0) : chr); }
     function charOptions(cur) {
@@ -8975,6 +9062,9 @@
           //   **偏谐值槽**的按段累积全部退化成了「每事件 +1」。
           //   v422 先把**偏谐值槽**改吃真段数（`hitSegs`），表达式 `segs` 保持旧口径不动
           //   （莫宁的静质量能/相对动能 `max(1,segs)` 会因此变数字，登记待拍板 —— 见报告 §4.2 Q1）。
+          //   ★ v424 批 5-2（A2 · 97 号 §A2）：**表达式 `segs` 也改吃 `hitSegs`**（`_segsOf()` 一处收口），
+          //     两套口径合拢。97 号的代理实验 + 本批实测：直伤 0 差异（资源只当门槛用），
+          //     唯一变化是莫宁「相对动能」的显示值变大（29 → 见 101 号 §3）；两条预设基线一位没动。
           hitSegs: (Array.isArray(it.hits) && it.hits.length) ? it.hits.length : 1,
           harmBase: it.harmBase || 0,
           cost: it.cost || 0
@@ -10087,6 +10177,42 @@
          角色下拉的模态徽章调 cycleMode(chr)
        ★ 表格只负责显示/收集，不在这里算伤害。
        ============================================================ */
+    // ★ v424 批 5-2（A1 · 97 号 §A1）：轴行「重新进战」的专用渲染
+    //   它是一行**时刻标记**（不是技能）：倍率 / 资源 / 消耗 / 次数 / 前置 / 满足 / 条件 这些列对它没有意义，
+    //   统一显示「—」；时间、角色、技能下拉、备注、行操作照旧可用（拖拽排序 / 插入 / 删除都照旧）。
+    //   诊断按钮不给 —— 这一行没有命中可查（省得用户点开看到一片 0 以为出错）。
+    function enterRowHtml(r, idx) {
+      const opts = skillOptionsFor(r.chr, r.skill);
+      const cOpts = charOptions(r.chr);
+      return `<tr style="background:rgba(124,196,255,.05)">
+      <td class="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#7cc4ff">进战</span></td>
+      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;recalc()"></td>
+      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);renderAxisTable();recalc()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
+      <td><select onchange="axisState[${idx}].skill=this.value;renderAxisTable();recalc()">${opts}</select></td>
+      <td style="font-size:11px;color:#7cc4ff">重新进战</td>
+      <td style="text-align:center;color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="text-align:center;color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td title="${ENTER_SKILL.desc.replace(/"/g, "&quot;")}">
+        <div style="font-size:12px;color:#7cc4ff">${ENTER_SKILL.name}</div>
+        <div style="font-size:7px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">只记「这一秒重新进战」，不算伤害</div>
+      </td>
+      <td>
+        <input type="text" value="${r.note || ''}" placeholder="备注（第几波）" onchange="axisState[${idx}].note=this.value">
+      </td>
+      <td style="white-space:nowrap">
+        <button class="del" style="color:var(--green,#5cc98d)" onclick="addRow(${idx})" title="在这一行【之后】插入一个新技能">⤵</button>
+        <button class="del" onclick="moveRow(${idx},-1)" title="上移">↑</button>
+        <button class="del" onclick="moveRow(${idx},1)" title="下移">↓</button>
+        <button class="del" onclick="removeRow(${idx})" title="删除这一行">✕</button>
+      </td>
+    </tr>`;
+    }
     function renderAxisTable() {
       // 旧轴数据兼容：缺 res/times 的自动补默认值
       for (const r of axisState) {
@@ -10129,6 +10255,8 @@
         bar.innerHTML = (window.Approx && window.Approx.barHtml) ? window.Approx.barHtml() : "";
       })();
       body.innerHTML = axisState.map((r, idx) => {
+        // ★ v424 批 5-2（A1）：进战行（时刻标记）走专用渲染
+        if (r && String(r.skill) === ENTER_SKILL_ID) return enterRowHtml(r, idx);
         const opts = skillOptionsFor(r.chr, r.skill);
         const sd = skillDef(r.chr, r.skill);
         const cOpts = charOptions(r.chr);
@@ -11226,6 +11354,7 @@
       <div style="font-size:10px;color:var(--txt3);flex:1;min-width:200px">${wp.desc || ""}</div>
     </div>
     <div class="echo-setinfo"><b>${set.name || ""}</b>：2件套 ${set.p2 || "-"} ｜ 5件套 ${set.p5 || "-"}</div>
+    ${(typeof window.SetRecommendHtml === "function") ? window.SetRecommendHtml(echoCur, set.name || "") : ""}
     <div class="echo-sum">${sum}</div>
   `;
     }
@@ -12134,7 +12263,8 @@
       try {
         const n = (axisState || []).length;
         if (!n) return 0;
-        const bad = axisState.filter(r => !((SKILLS[r.chr] || []).some(s => s.id === r.skill || s.code === r.skill))).length;
+        const bad = axisState.filter(r => r && String(r.skill) !== ENTER_SKILL_ID
+          && !((SKILLS[r.chr] || []).some(s => s.id === r.skill || s.code === r.skill))).length;
         if (bad > Math.max(3, n * 0.3)) {
           axisState = DEFAULT_AXIS_JIN.map(r => ({ ...r }));
           CUR_PLAN = "plan_jin";
