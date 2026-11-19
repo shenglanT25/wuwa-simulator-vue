@@ -114,6 +114,7 @@
     node _scripts/audit-duplicates.mjs   # 重复条目 7 段审计（⑥=0 ⑦=0 是常态，见 24 号）
     node _scripts/audit-coverage.mjs      # 覆盖矩阵（重生成 机制交流\27-覆盖矩阵.md）
     node _scripts/audit-scale-basis.mjs   # 倍率基准台账核对（appfeng unit vs data scale；退出码 1 = 有漏标/缺条目，见 51 号）
+    node _scripts/pack.mjs                # ★ 交付打包：HTML + 它引用的全部 data\*.js → 鸣潮伤害计算器-vNNN-日期.zip（与 HTML 同目录；不写 git，见 96 号）
     python serve.py                      # 再打开 http://127.0.0.1:8777/
     （file:// 直接打开也能用，只是保存会退回"下载文件"）
 
@@ -979,6 +980,12 @@
 git 在 `C:\002START\_tools\Git\cmd\git.exe`（便携版，尚未进 PATH → 目前用全路径调用）。
 忽略规则见 `.gitignore`；为什么这么装、哪些目录不入库见 `_memory\MEMORY.md` §八。
 **提交纪律**：改完跑绿 `node _scripts/test-engine.mjs` + 回归探针、基线对得上，再 `git add -A && git commit -m "vNNN: 说明"`。
+**交付惯例（2026-11-19 起 · 用户明确要求）**：**每次 git 提交后跑 `node _scripts\pack.mjs`**，它把 `鸣潮伤害模拟器.html` + 它 `<script src>` / `<link href>` 引用的全部本地文件（`data\*.js`，共 14 个）打成一个 zip，
+**命名 `鸣潮伤害计算器-v<版本>-<YYYYMMDD>.zip`、放在 HTML 同一目录（项目根）**，解压即可双击运行（`data\` 必须与 HTML 同级）。
+依赖清单由脚本从 HTML 里**扫描得出**，不要手写；加数据文件只改 HTML 那一行，打包自动跟上。
+★ **zip 不进 git**（`.gitignore` 已忽略 `鸣潮伤害计算器-*.zip`：体积 ~550 KB 且是派生产物，随时可重生成），但**必须留在磁盘上**给用户取用。
+★ 扫描到「引用了但磁盘上不存在」→ 脚本报错、退出码 1、**不写 zip**（宁可没有包，也不给用户一个少文件的包）。
+细节见 `机制交流\96-打包惯例与脚本.md`。
 **手动前置**：`机制交流/15-手动前置与能量开关.md`
 
 ---

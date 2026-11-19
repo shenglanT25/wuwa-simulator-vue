@@ -41,6 +41,11 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
+# ---- 交付压缩包（2026-11-19 起的打包惯例，见 _scripts\pack.mjs 与 机制交流\96）----
+# 为什么忽略：zip 是「HTML + data\*.js」的派生产物，约 550 KB，一条命令即可重生成；
+# 但**必须留在磁盘上**给用户取用（不进库 ≠ 不产出）。
+鸣潮伤害计算器-*.zip
+
 # 角色基准（v373）：「最近一次跑」的结果是跑测产物，每次跑都会变 → 不入库；
 # 基准卡片本身（cards/ rotations/ manifest）与人工清单必须入库（那才是基准）。
 _scripts/baseline/report/latest.json
