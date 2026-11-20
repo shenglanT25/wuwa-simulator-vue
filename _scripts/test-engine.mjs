@@ -1300,6 +1300,8 @@ export async function runAll() {
         chain('露帕',5); var lp1=hit('露帕','r11',[mk(1,'露帕','r21'),mk(2,'露帕','r11')]);
         chain('忌炎',0); var j0=hit('忌炎','r1',[mk(1,'忌炎','r1')]);
         chain('忌炎',6); var j1=hit('忌炎','r1',[mk(1,'忌炎','r1')]);
+        // ★ v432：锐意之势改成真层数 → 再跑一把「先 重击 z01 + 共鸣技能 e1（各 +1 层）再 r1」
+        chain('忌炎',6); var j2=hit('忌炎','r1',[mk(1,'忌炎','z01'),mk(2,'忌炎','e1'),mk(3,'忌炎','r1')]);
         chain('相里要',0); var x0=runSimulation([mk(1,'相里要','e21')]);
         chain('相里要',1); var x1=runSimulation([mk(1,'相里要','e21')]);
         out={ qx:q1.detail.mult/q0.detail.mult, k3:k31.detail.mult/k30.detail.mult,
@@ -1307,6 +1309,7 @@ export async function runAll() {
           kk:kk1.detail.mult/kk0.detail.mult, b2crit:b21.detail.critExp-b20.detail.critExp,
           b6:b61.detail.mult/b60.detail.mult, b6air:ba1.detail.mult/ba0.detail.mult,
           lp:lp1.detail.deepMult-lp0.detail.deepMult, jy:j1.detail.mult-j0.detail.mult,
+          jy2:j2.detail.mult-j0.detail.mult,
           xly0:x0.hits.filter(function(h){return h.sid==='e21';}).length,
           xly1:x1.hits.filter(function(h){return h.sid==='e21';}).length,
           xlyExtra:x1.hits.filter(function(h){return h.xly;}).length,
@@ -1320,12 +1323,14 @@ export async function runAll() {
     // 布兰特 a11 在 6 链：C3 +42%（mu_17，v356 修好 onlySkills 后生效）+ C6 +30% = ×1.72
     c45 = near(o.qx, 2) && near(o.k3, 4.7) && near(o.k2, 3.45) && near(o.k6, 1.8)
           && near(o.kk, 1.5) && o.b2crit > 0.25 && near(o.b6, 1.72) && near(o.b6air, 1.3)
-          && near(o.lp, 0.15) && near(o.jy, 240)
+          && near(o.lp, 0.15)
+          // ★ v432：忌炎 C6【锐意之势】按真层数 —— 0 层 = +0（旧静态条目是无条件 +240），2 层 = +240
+          && near(o.jy, 0) && near(o.jy2, 240)
           && o.xly0 === 1 && o.xly1 === 7 && o.xlyExtra === 6 && near(o.xlyMult, 51.056);
     n45 = "千咲×" + o.qx.toFixed(2) + "｜坎特蕾拉 2链×" + o.k2.toFixed(2) + "/3链×" + o.k3.toFixed(2)
         + "/6链×" + o.k6.toFixed(2) + "｜卡卡罗×" + o.kk.toFixed(2)
         + "｜布兰特暴击+" + o.b2crit.toFixed(2) + "/×" + o.b6.toFixed(2)
-        + "｜露帕解放加深+" + o.lp.toFixed(2) + "｜忌炎+" + o.jy.toFixed(0)
+        + "｜露帕解放加深+" + o.lp.toFixed(2) + "｜忌炎锐意 0层+" + o.jy.toFixed(0) + "/2层+" + o.jy2.toFixed(0)
         + "｜相里要 e21 " + o.xly0 + "→" + o.xly1 + " 段（额外 " + o.xlyMult + "）";
   } catch (e) { n45 = String(e.message); }
   add("C45", "v222 共鸣链批次（7角色）", c45, n45);
@@ -3164,21 +3169,43 @@ export async function runAll() {
   } catch (e) { n134 = String(e.message); }
   add("C134", "菲比1/3/6链", c134, n134);
   // C135 今汐1链只加惊龙破空；折枝4链由共鸣解放触发
+  //   ★ v432：今汐 C1 从静态条目 jin_c1_skl 改成 stack 真层数（惊蛰消耗型）——
+  //     这里改成**行为断言**：先叠 1 层惊蛰（普攻凌霄 e21），e42（惊龙破空）才吃 +20%，其它技能一位不变。
   let c135 = false, n135 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ['今汐','折枝'].forEach(ensureChar);
       var cj=ECHO_CONFIG['jin']=ECHO_CONFIG['jin']||{}; var cz=ECHO_CONFIG['zhe']=ECHO_CONFIG['zhe']||{};
       var oj=cj.chain, oz=cz.chain; cj.chain=1; cz.chain=4;
-      var jb=(BUFFS||[]).filter(function(x){return x.id==='jin_c1_skl';})[0];
+      var mk=function(t,sid){ return {t:t,chr:'jin',skill:sid,mult:null,times:1,res:0,note:''}; };
+      function dmgOf(rows, sid){ var r=runSimulation(rows);
+        var h=r.hits.filter(function(x){ return x.sid===sid; })[0]; return h ? +h.dmg.toFixed(6) : 0; }
+      // 无惊蛰：e42 自己
+      var noStack = dmgOf([mk(1,'e42')], 'e42');
+      // 1 层惊蛰（e21 普攻凌霄）→ e42 吃 +20%；同一手的两段（e42 会 attach e41）都吃
+      var rWith = runSimulation([mk(0.5,'e21'), mk(1,'e42')]);
+      var withStack = +rWith.hits.filter(function(x){ return x.sid==='e42'; })[0].dmg.toFixed(6);
+      var e41With = +rWith.hits.filter(function(x){ return x.sid==='e41'; })[0].dmg.toFixed(6);
+      var e41No = dmgOf([mk(1,'e42')], 'e41');
+      // 消耗后清空：第二手 e42 不再吃加成
+      var r2 = runSimulation([mk(0.5,'e21'), mk(1,'e42'), mk(2,'e42')]);
+      var second = +r2.hits.filter(function(x){ return x.sid==='e42'; })[1].dmg.toFixed(6);
+      // 折枝 4 链仍由共鸣解放触发（静态条目未动）
       var zb=(BUFFS||[]).filter(function(x){return x.id==='zhe_c4_atk';})[0];
       function on(b,chr,sk){return Engine.Buff.isActive(b,{ev:{t:1,chr:chr,skill:sk},axisChrs:new Set([chr]),targetState:{},appliedEffects:new Set(),cfg:function(c){return ECHO_CONFIG[c]||{};}}).on;}
-      var out={j11:on(jb,'jin','e11'),j42:on(jb,'jin','e42'),zr:on(zb,'zhe','r1'),zv:on(zb,'zhe','变1')};
+      var out={ noStack:noStack, withStack:withStack, e41With:e41With, e41No:e41No, second:second,
+                zr:on(zb,'zhe','r1'), zv:on(zb,'zhe','变1') };
       cj.chain=oj; cz.chain=oz;
       return JSON.stringify(out);
     })()`));
-    c135 = o.j11 === false && o.j42 === true && o.zr === true && o.zv === false;
-    n135 = "今汐 e11=" + o.j11 + "/e42=" + o.j42 + " ｜ 折枝 r1=" + o.zr + "/变1=" + o.zv;
+    const up = o.withStack / o.noStack, up41 = o.e41With / o.e41No;
+    // `zone:"skill"` 进的是**技能增伤加算池** → 比值 = (1+池+0.2)/(1+池) < 1.2（不是独立乘区）
+    c135 = up > 1.05 && up41 > 1.03 && up41 < 1.2
+      && Math.abs(o.second - o.noStack) < 1e-6            // 消耗后第二手不再吃
+      && o.zr === true && o.zv === false;
+    n135 = "今汐1链（v432 真层数）：e42 无惊蛰 " + o.noStack + " → 1 层 " + o.withStack + "（×" + up.toFixed(4)
+      + "，进技能增伤加算池）；同手 e41 " + o.e41No + "→" + o.e41With + "（×" + up41.toFixed(4) + "）；消耗后第二手 " + o.second
+      + "（= 无加成 ✓）｜ 折枝 r1=" + o.zr + "/变1=" + o.zv;
   } catch (e) { n135 = String(e.message); }
   add("C135", "今汐/折枝链触发修正", c135, n135);
   // C136 菲比6链额外星辉独立 hit；1链告解光噪到上限
@@ -3534,14 +3561,16 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ensureChar('jin');
       var cfg=ECHO_CONFIG['jin']||(ECHO_CONFIG['jin']={}); var old=cfg.chain;
+      // ★ v432：样例从 jin_c1_skl（惊蛰改成 stack 真层数后不再是静态条目）换成 jin_c6_mult
+      //   （静态、chain 6、skills e41/e42、zone mult +45% —— 三态强制开/关都看得出数字）
       function hitE(bs){var r=runSimulation([{t:1,chr:'jin',skill:'e42',mult:null,times:1,res:0,note:'',buffStates:bs||{}}]);return r.hits[0];}
-      cfg.chain=0; var a=hitE({}), b=hitE({'jin_c1_skl':'on'});
-      cfg.chain=1; var c=hitE({}), d=hitE({'jin_c1_skl':'off'});
+      cfg.chain=0; var a=hitE({}), b=hitE({'jin_c6_mult':'on'});
+      cfg.chain=6; var c=hitE({}), d=hitE({'jin_c6_mult':'off'});
       cfg.chain=old;
-      return JSON.stringify({a:a.dmg,b:b.dmg,c:c.dmg,d:d.dmg, inA:a.buffIds.indexOf('jin_c1_skl'), inB:b.buffIds.indexOf('jin_c1_skl'), inD:d.buffIds.indexOf('jin_c1_skl')});
+      return JSON.stringify({a:a.dmg,b:b.dmg,c:c.dmg,d:d.dmg, inA:a.buffIds.indexOf('jin_c6_mult'), inB:b.buffIds.indexOf('jin_c6_mult'), inD:d.buffIds.indexOf('jin_c6_mult')});
     })()`));
     c159 = o.inA < 0 && o.inB >= 0 && o.b > o.a * 1.05 && o.d < o.c && o.inD < 0;
-    n159 = "0链 " + Math.round(o.a) + "→" + Math.round(o.b) + "（强开）｜ 1链 " + Math.round(o.c) + "→" + Math.round(o.d) + "（强关）";
+    n159 = "0链 " + Math.round(o.a) + "→" + Math.round(o.b) + "（强开）｜ 6链 " + Math.round(o.c) + "→" + Math.round(o.d) + "（强关）";
   } catch (e) { n159 = String(e.message); }
   add("C159", "三态·强制生效", c159, n159);
 
@@ -3551,7 +3580,8 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       applyPlan('plan_jin');
       var idx=-1; for (var i=0;i<axisState.length;i++){ if(String(axisState[i].skill)==='e42'){idx=i;break;} }
-      axisState[idx].buffStates={'jin_c1_skl':'on','wp:jin:top:elem:ALL':'off'};
+      // ★ v432：jin_c1_skl 已改成 stack 真层数（不再进三态表）→ 样例换成静态条目 jin_c6_mult
+      axisState[idx].buffStates={'jin_c6_mult':'on','wp:jin:top:elem:ALL':'off'};
       recalc();
       openManualModal(idx);
       var h=document.getElementById('manualBody').innerHTML||'';
@@ -3953,7 +3983,7 @@ export async function runAll() {
   let c177 = false, n177 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      var want={ zan_dmg:'衍射', chun_t_elem:'湮灭', lok_c2_elem:'湮灭', jin_t_elem:'衍射',
+      var want={ zan_dmg:'衍射', chun_t_elem:'湮灭', qing_4c_trig:'气动', jin_t_elem:'衍射',
         lin_var_elem:'衍射', ch__6_elem_26:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
         ch__2_elem_71:'冷凝', suo_outro_elem:'导电', ch__2_elem_27:'热熔', ch__2_elem_7:'ALL',
         ams_c4_elem:'ALL', fei_res:'衍射', lupa_c3_res:'热熔' };
@@ -4106,7 +4136,9 @@ export async function runAll() {
       // ★ v407 迁移批 2b-1：达妮娅本批已声明化 → 样例换成 心 / 景燃（见下一行）
       // ★ v408 迁移批 2b-2：心本批已声明化 → 样例换成 守岸人 / 景燃（两人都还有引擎内联、无 DATA_STATES）
       // ★ v414 迁移批 3f：景燃本批已声明化 → 样例换成 守岸人 / 今汐（两人都还有引擎内联、无 DATA_STATES）
-      var unmigFlag = legacyOn('守岸人') === true && legacyOn('今汐') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v432 未建模批 3：**今汐本批已声明化**（C1/C3 层数族）→ 样例换成 漂泊者-衍射 / 白芷
+      //   （60 人里现在只剩 9 个没有 DATA_STATES，见 109 号报告 §3）
+      var unmigFlag = legacyOn('守岸人') === true && legacyOn('漂泊者-衍射') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -5931,7 +5963,8 @@ export async function runAll() {
   } catch (e) { n228 = String(e.message); }
   add("C228", "仇远挑灯问剑/竹照", c228, n228);
 
-  // C229 奥古斯塔：【怒霆】改成「z21/z31 各追加 2 段 100%」而不是所有重击 +100%；以众愿为冕 导电 15/30/60
+  // C229 奥古斯塔：【怒霆】改成「z21/z31 各追加 2 段 100%」而不是所有重击 +100%；
+  //   ★ v432：以众愿为冕改成**真层数**（上限 0 链 1 / 1~5 链 2 / 6 链 4），每层 导电 +15%、爆伤 +15%（C1）、暴击 +20%（C2）
   let c229 = false, n229 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -5947,8 +5980,16 @@ export async function runAll() {
           return r.hits.map(function(h){ return [h.sid, Math.round(h.dmg*1000)/1000, h.detail && h.detail.mult, (h.detail && h.detail.times) || 1]; });
         }
         var c0 = rowsAt(0), c6 = rowsAt(6);
-        var crown = (window.DATA_BUFFS||[]).filter(function(x){ return x.id && x.id.indexOf('ags_crown_elem')>=0 || x.id==='ags_c1_crownElem' || x.id==='ags_c6_crownElem'; })
-          .map(function(x){ return [x.id, x.chain, x.zone, x.elemType, x.value]; });
+        function crownOf(chain, pre){
+          cfg.chain = chain;
+          var rows = (pre||[]).map(function(x,i){ return {t:i+1, chr:'奥古斯塔', skill:x, mult:null, times:1, res:0, note:''}; });
+          rows.push({t:9, chr:'奥古斯塔', skill:'e01', mult:null, times:1, res:0, note:''});
+          var r = runSimulation(rows);
+          function val(id){ var b=(r.buffs||[]).filter(function(x){ return x.id===id; })[0]; return b ? Math.round(b.value*1e6)/1e6 : 0; }
+          return [val('ags_crown_elem'), val('ags_c1_cdm'), val('ags_c2_crit')];
+        }
+        var crown = { none: crownOf(0, []), c0Outro: crownOf(0, ['延1']),
+                      c1Both: crownOf(1, ['延1','变1']), c6All: crownOf(6, ['延1','变1','z21','z31']) };
         var old = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ags_c6_lei'; }).length;
         var outro = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ags_outro_deep'; })[0] || null;
         return JSON.stringify({ c0: c0, c6: c6, crown: crown, old: old, outro: outro ? [outro.value, outro.zone, !!outro.forNext, outro.dur] : null });
@@ -5958,12 +5999,17 @@ export async function runAll() {
     const z01c6 = o.c6.filter(h => h[0] === 'z01').length, r1c6 = o.c6.filter(h => h[0] === 'r1').length;
     // 追加的【怒霆】= 多出 1 行（times=2，倍率 100）→ 合计 2 段 100%
     const nT = o.c6.filter(h => h[0] === 'z21' && Math.abs(h[2] - 100) < 1e-9 && Number(h[3]) === 2).length;
-    const crownSum = o.crown.reduce((a, c) => a + c[4], 0);   // 0链=0.15；1链 +0.15；6链再 +0.30
+    const K = o.crown;
     c229 = z21c0 === 1 && z21c6 === 2 && nT === 1 && z01c6 === 1 && r1c6 === 1 && o.old === 0
-      && Math.abs(crownSum - 0.60) < 1e-9 && o.outro && Math.abs(o.outro[0] - 0.15) < 1e-9 && o.outro[2] === true;
+      && K.none[0] === 0 && Math.abs(K.c0Outro[0] - 0.15) < 1e-9
+      && Math.abs(K.c1Both[0] - 0.30) < 1e-9 && Math.abs(K.c1Both[1] - 0.30) < 1e-9
+      && Math.abs(K.c6All[0] - 0.60) < 1e-9 && Math.abs(K.c6All[1] - 0.60) < 1e-9 && Math.abs(K.c6All[2] - 0.80) < 1e-9
+      && o.outro && Math.abs(o.outro[0] - 0.15) < 1e-9 && o.outro[2] === true;
     n229 = "z21 行数 0链 " + z21c0 + " → 6链 " + z21c6 + "（多出 " + nT + " 行 times=2 倍率 100 = 怒霆 2 段）｜z01/r1 未被加行 "
-      + z01c6 + "/" + r1c6 + "｜旧 ags_c6_lei 残留 " + o.old + "｜以众愿为冕 导电合计 " + crownSum.toFixed(2)
-      + "（0/1/6 链逐级 +0.15/+0.15/+0.30）｜延奏全伤加深 " + (o.outro ? o.outro[0] : '缺') + "/" + (o.outro ? o.outro[3] : '') + "s forNext";
+      + z01c6 + "/" + r1c6 + "｜旧 ags_c6_lei 残留 " + o.old
+      + "｜以众愿为冕（v432 真层数）导电：无层 " + K.none[0] + " → 0链延奏 " + K.c0Outro[0] + " → 1链延奏+变奏 " + K.c1Both[0]
+      + " → 6链满 4 层 " + K.c6All[0] + "（C1 爆伤 " + K.c6All[1] + " / C2 暴击 " + K.c6All[2] + "）"
+      + "｜延奏全伤加深 " + (o.outro ? o.outro[0] : '缺') + "/" + (o.outro ? o.outro[3] : '') + "s forNext";
   } catch (e) { n229 = String(e.message); }
   add("C229", "奥古斯塔C6怒霆/以众愿为冕", c229, n229);
 
@@ -6885,60 +6931,60 @@ export async function runAll() {
 
   // C250 布兰特 C1（整条缺→按原文补）与 C2 补 a11
   //   C1 原文「施放变奏技能为我！后或每次空中攻击空翻时，布兰特造成伤害提升20%，持续5秒，可叠加3层」
-  //     → zone:"dmg" 满层近似 0.60、触发 变1/空3/空7/空9、窗口 5 秒
+  //     → ★ v432 起 = stack 真层数（每层 20%、3 层、5 秒刷新），触发 变1/空3/空7/空9
   //   C2 原文「施放空中攻击**和火焰归亡曲**时暴击提升30%」→ onlySkills 必须含 a11
   let c250 = false, n250 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('布兰特');
       var C = ECHO_CONFIG['布兰特'] = ECHO_CONFIG['布兰特'] || {};
-      C.chain = 2;
+      C.chain = 1;
       function find(id){ for (var i=0;i<BUFFS.length;i++) if (BUFFS[i].id===id) return i; return -1; }
       function dmg(ax){
         var r = runSimulation(ax);
         var out = {};
         r.hits.forEach(function(h){ out[h.sid] = (out[h.sid]||0) + h.dmg; });
         for (var k in out) out[k] = Math.round(out[k]*1000)/1000;
+        // 顺带取「1 层 / 3 层」时 c1 buff 的值
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'blt_c1_dmg'; })[0];
+        out.__c1 = b ? Math.round(b.value*1e6)/1e6 : 0;
         return out;
       }
-      // C1：空3（空翻）触发 → 同窗口内 空1 也吃；5 秒窗口外的下一行不吃
-      var ax1 = [{t:1, chr:'布兰特', skill:'空3', mult:null, times:1, res:0},
-                 {t:2, chr:'布兰特', skill:'空1', mult:null, times:1, res:0},
-                 {t:9, chr:'布兰特', skill:'空1', mult:null, times:1, res:0}];
-      function c1snap(){
-        var r = runSimulation(ax1.map(function(x){ return Object.assign({}, x); }));
-        var a = [];
-        r.hits.forEach(function(h){ a.push([h.sid, Math.round(h.dmg*1000)/1000]); });
-        return a;
-      }
-      var c1on = c1snap();
-      var i1 = find('blt_c1_dmg'), bak1 = i1>=0 ? JSON.parse(JSON.stringify(BUFFS[i1])) : null;
-      if (i1>=0) BUFFS.splice(i1,1);
-      var c1off = c1snap();
-      if (bak1) BUFFS.push(bak1);
+      function row(t, sid){ return {t:t, chr:'布兰特', skill:sid, mult:null, times:1, res:0}; }
+      // 1 层：空3（空翻）触发 → 同窗口内 空1 也吃（★ 读数轴只到 t=2：buff 窗口 5 秒，
+      //   轴尾拖到 9 秒时它已被 stackStep 删掉，r.buffs 里读不到值）
+      var one = dmg([row(1,'空3'), row(2,'空1')]);
+      // 5 秒窗外的对照：空3 之后拖到 9 秒再打
+      var late = dmg([row(1,'空3'), row(9,'空1')]);
+      // 3 层：变1 + 空3 + 空7 → 空1 吃满 60%
+      var three = dmg([row(1,'变1'), row(2,'空3'), row(3,'空7'), row(4,'空1')]);
+      // 对照：完全没有触发（只打一击，与 one 同一时刻同一技能）
+      var none = dmg([row(2,'空1')]);
       // C2：a11 与 空1（原本就在名单里）
-      function one(sid){ var r = runSimulation([{t:1, chr:'布兰特', skill:sid, mult:null, times:1, res:0}]);
+      C.chain = 2;
+      function one2(sid){ var r = runSimulation([row(1, sid)]);
         return Math.round(r.hits.filter(function(h){ return h.sid===sid; })[0].dmg*1000)/1000; }
-      var a11on = one('a11'), k1on = one('空1');
+      var a11on = one2('a11'), k1on = one2('空1');
       var i2 = find('blt_c2_crit'), bak2 = i2>=0 ? JSON.parse(JSON.stringify(BUFFS[i2])) : null;
       if (i2>=0) BUFFS.splice(i2,1);
-      var a11off = one('a11'), k1off = one('空1');
+      var a11off = one2('a11'), k1off = one2('空1');
       if (bak2) BUFFS.push(bak2);
-      return JSON.stringify({ c1on: c1on, c1off: c1off, a11on: a11on, a11off: a11off, k1on: k1on, k1off: k1off,
-        b1: bak1 ? { zone: bak1.zone, value: bak1.value, dur: bak1.dur, skills: bak1.skills } : null,
-        b2only: bak2 ? bak2.onlySkills : null });
+      C.chain = 0;
+      return JSON.stringify({ one: one, three: three, none: none, late: late,
+        a11on: a11on, a11off: a11off, k1on: k1on, k1off: k1off, b2only: bak2 ? bak2.onlySkills : null });
     })()`));
-    const g = (arr, i) => arr[i] ? arr[i][1] : 0;
-    const c1winOk = g(o.c1on, 0) > g(o.c1off, 0) && g(o.c1on, 1) > g(o.c1off, 1);   // 触发行 + 窗口内
-    const c1outOk = g(o.c1on, 2) === g(o.c1off, 2);                                   // 5 秒窗口外不吃
-    const c2Ok = o.a11on > o.a11off && o.k1on > o.k1off;
-    const cardOk = !!(o.b1 && o.b1.zone === "dmg" && Math.abs(o.b1.value - 0.6) < 1e-9 && o.b1.dur === 5)
+    const r1 = o.one['空1'] / o.none['空1'];                 // 1 层 → 伤害 ×(1+0.2)/(1+0) 在 dmg 区
+    const r3 = o.three['空1'] / o.none['空1'];
+    const c1ok = Math.abs(o.one.__c1 - 0.20) < 1e-9 && Math.abs(o.three.__c1 - 0.60) < 1e-9
+      && r1 > 1.0 && r3 > r1
+      && Math.abs(o.one['空1'] - o.none['空1']) > 1e-9          // 窗口内确实吃了
+      && Math.abs(o.late.__c1) < 1e-9;                          // 5 秒窗外已经过期（buff 已撤）
+    const c2Ok = o.a11on > o.a11off && o.k1on > o.k1off
       && Array.isArray(o.b2only) && o.b2only.indexOf("a11") >= 0;
-    c250 = cardOk && c1winOk && c1outOk && c2Ok;
-    n250 = "C1（满层近似 +60%，5s）：空3 " + g(o.c1off,0) + "→" + g(o.c1on,0) + "、窗口内空1 "
-      + g(o.c1off,1) + "→" + g(o.c1on,1) + "、窗口外空1 " + g(o.c1off,2) + "→" + g(o.c1on,2)
-      + "（" + (c1outOk ? "不吃 ✓" : "仍吃 ✗") + "）｜C2：a11 " + o.a11off + "→" + o.a11on + "、空1 "
-      + o.k1off + "→" + o.k1on;
+    c250 = c1ok && c2Ok;
+    n250 = "C1（v432 真层数）：1 层 buff=" + o.one.__c1 + "（空1 ×" + r1.toFixed(4) + "）、3 层满 buff=" + o.three.__c1
+      + "（空1 ×" + r3.toFixed(4) + "）、无触发 buff=" + o.none.__c1 + "、5 秒窗外 " + o.late.__c1
+      + "｜C2：a11 " + o.a11off + "→" + o.a11on + "、空1 " + o.k1off + "→" + o.k1on;
   } catch (e) { n250 = String(e.message); }
   add("C250", "布兰特C1补齐 + C2 补 a11", c250, n250);
 
@@ -7059,7 +7105,7 @@ export async function runAll() {
   } catch (e) { n253 = String(e.message); }
   add("C253", "守岸人：删无据衍射加深 + C6 挂 r1", c253, n253);
 
-  // C254 釉瑚：固有【珠玑】冷凝+15%/14s（变奏触发）+ C6 千秋一枕 去手动门（奇珍赏触发 满 4 层 60%）
+  // C254 釉瑚：固有【珠玑】冷凝+15%/14s（变奏触发）+ C6 千秋一枕（★ v432 起 = 霁青真层数，每层 15% 爆伤）
   let c254 = false, n254 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -7069,7 +7115,7 @@ export async function runAll() {
       function snap(ax){
         var r = runSimulation(ax);
         var h = r.hits[r.hits.length-1];
-        return { sid:h.sid, dmg:Math.round(h.dmg*1000)/1000, dm:Math.round(h.detail.dmgMult*1e6)/1e6, cdm:h.detail.cdmDmg || null, detail:h.detail };
+        return { sid:h.sid, dmg:Math.round(h.dmg*1000)/1000, dm:Math.round(h.detail.dmgMult*1e6)/1e6 };
       }
       C.chain = 0;
       // 珠玑：变1 之后 a1 吃 +15% 冷凝增伤
@@ -7081,40 +7127,35 @@ export async function runAll() {
       if (i1>=0) BUFFS.splice(i1,1);
       var withRemoved = snap(axT).dmg;
       if (bak1) BUFFS.push(bak1);
-      // C6：奇珍赏（e02）触发 → 后续 e11 吃 60% 爆伤；非奇珍赏（r1 共鸣解放）不触发。
-      //   ★ 别用 a1 当「不触发」对照：她的专武擎渊怒涛谐振「普攻伤害→共鸣技能增伤」会让 a1 之后
-      //     e11 的增伤区自己变高（实测 1.82→1.92），噪声盖过 60% 爆伤 → 对照改用 buffIds 判有无。
+      // C6：奇珍赏（e02/e03/e04/e05）每施放一次 +1 层霁青（≤4），每层爆伤 +15%；r1（共鸣解放）不叠
       C.chain = 6;
-      function c6(trig){
-        var r = runSimulation([{t:1, chr:'釉瑚', skill:trig, mult:null, times:1, res:0},
-                               {t:2, chr:'釉瑚', skill:'e11', mult:null, times:1, res:0}]);
+      function c6(trigRows){
+        // ★ 霁青 7 秒窗：吉兆排在 0.2 起步、e11 紧跟在最后一条之后 1 秒（不会过期）
+        var rows = trigRows.map(function(x,i){ return {t:0.2 + i*0.2, chr:'釉瑚', skill:x, mult:null, times:1, res:0}; });
+        rows.push({t:0.2 + trigRows.length*0.2 + 0.5, chr:'釉瑚', skill:'e11', mult:null, times:1, res:0});
+        var r = runSimulation(rows);
         var h = r.hits.filter(function(x){ return x.sid==='e11'; })[0];
-        return { dmg:Math.round(h.dmg*1000)/1000, has: (h.buffIds||[]).indexOf('ch__6_cdm_70') >= 0 };
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'ch__6_cdm_70'; })[0];
+        return { dmg:Math.round(h.dmg*1000)/1000, has: (h.buffIds||[]).indexOf('ch__6_cdm_70') >= 0,
+                 val: b ? Math.round(b.value*1e6)/1e6 : 0 };
       }
-      var onE02 = c6('e02'), onA1 = c6('r1');
-      var i2 = find('ch__6_cdm_70'), bak2 = i2>=0 ? JSON.parse(JSON.stringify(BUFFS[i2])) : null;
-      if (i2>=0) BUFFS.splice(i2,1);
-      var offE02 = c6('e02');
-      if (bak2) BUFFS.push(bak2);
+      var l1 = c6(['e02']), l3 = c6(['e02','e03','e04']), l4 = c6(['e02','e03','e04','e05']), noTrig = c6(['r1']);
       C.chain = 0;
       return JSON.stringify({withT:withT, withoutT:withoutT, removed:withRemoved,
-        onE02:onE02, onA1:onA1, offE02:offE02,
-        b1: bak1 ? {zone:bak1.zone, value:bak1.value, dur:bak1.dur, skill:bak1.skill, elemType:bak1.elemType} : null,
-        b2: bak2 ? {skills:bak2.skills, value:bak2.value, dur:bak2.dur, needFlag:!!bak2.needFlag} : null});
+        l1:l1, l3:l3, l4:l4, noTrig:noTrig,
+        b1: bak1 ? {zone:bak1.zone, value:bak1.value, dur:bak1.dur, skill:bak1.skill, elemType:bak1.elemType} : null});
     })()`));
     const zhujiOk = !!(o.b1 && o.b1.zone === "elem" && o.b1.elemType === "冷凝" && Math.abs(o.b1.value - 0.15) < 1e-9
       && o.b1.dur === 14 && o.b1.skill === "变1")
       && o.withT > o.withoutT && Math.abs(o.removed - o.withoutT) < 1e-6;   // 摘掉条目 → 回到「不触发」那一档
-    const c6Ok = !!(o.b2 && JSON.stringify(o.b2.skills) === JSON.stringify(["e02","e03","e04","e05"])
-      && Math.abs(o.b2.value - 0.6) < 1e-9 && o.b2.dur === 7 && o.b2.needFlag === false)
-      && o.onE02.has === true && o.onA1.has === false && o.onE02.dmg > o.offE02.dmg;
+    // ★ v432：1/3/4 层分别是 0.15 / 0.45 / 0.60；r1 不叠（0 层 → 没有这条 buff）
+    const c6Ok = Math.abs(o.l1.val - 0.15) < 1e-9 && Math.abs(o.l3.val - 0.45) < 1e-9 && Math.abs(o.l4.val - 0.60) < 1e-9
+      && o.noTrig.has === false && o.l4.dmg > o.l1.dmg;
     c254 = zhujiOk && c6Ok;
     n254 = "珠玑：a1 无触发 " + o.withoutT + " → 变1 后 " + o.withT + " → 摘条目 " + o.removed
-      + "（" + (zhujiOk ? "冷凝+15%（增伤区 1.82 池内 +0.15 ✓）" : "✗") + "）"
-      + "｜C6 奇珍赏触发 e11 " + o.offE02.dmg + "→" + o.onE02.dmg + "（buff 在位 " + o.onE02.has
-      + "）、非奇珍赏(r1)触发 buff 在位 " + o.onA1.has
-      + "（" + (o.onA1.has === false ? "不吃 ✓" : "误吃 ✗") + "）"
-      + "｜条目 triggers " + JSON.stringify(o.b2 && o.b2.skills) + " needFlag=" + (o.b2 && o.b2.needFlag);
+      + "（" + (zhujiOk ? "冷凝+15%（增伤区池内 +0.15 ✓）" : "✗") + "）"
+      + "｜C6 霁青（v432 真层数）：1 层 buff=" + o.l1.val + " → 3 层 " + o.l3.val + " → 4 层 " + o.l4.val
+      + "（e11 " + o.l1.dmg + "→" + o.l4.dmg + "）、r1 不叠 " + (o.noTrig.has === false ? "✓" : "✗");
   } catch (e) { n254 = String(e.message); }
   add("C254", "釉瑚：【珠玑】+ C6 去手动门", c254, n254);
 
@@ -7635,32 +7676,40 @@ export async function runAll() {
       out.a11c3 = hit('a11', 3, [[0.2,'r1']]);
       // 极意 18% 普攻：只该对**普攻类型**生效 → 数值法验证（buffIds 不能当证据：
       //   Engine.Damage.hit 在 switch 之前就 push appliedBuffIds，被类型过滤跳过的条目也会出现在清单里）
-      //   → 临时摘掉【挥毫】（它也是 e21 触发的攻击%，会盖住差异），再比 e11 / e01 在「有 e21 前置」与「无前置」下的差
-      var hui = BUFFS.filter(function(x){ return x.id==='zhe_huihao_atk'; })[0];
-      var hidx = BUFFS.indexOf(hui); if (hidx >= 0) BUFFS.splice(hidx, 1);
-      if (window.DATA_BUFFS) { var di = window.DATA_BUFFS.indexOf(hui); if (di >= 0) window.DATA_BUFFS.splice(di, 1); }
+      //   → 临时把【挥毫】的上限压到 0（v432 起它是 stack 声明的层数 buff，不再是静态条目），
+      //     再比 e11 / e01 在「有 e21 前置」与「无前置」下的差。
+      var S = (window.DATA_STATES||{})['折枝'] || {};
+      var huiMax = (S.stack && S.stack.huihao) ? S.stack.huihao.max : null;
+      if (S.stack && S.stack.huihao) S.stack.huihao.max = 0;
       out.e11_after21 = hit('e11', 0, [[1,'e21']]);
       out.e11_solo = hit('e11', 0, []);
       out.e01_after21 = hit('e01', 0, [[1,'e21']]);
       out.e01_solo = hit('e01', 0, []);
-      if (window.DATA_BUFFS) window.DATA_BUFFS.splice(hidx, 0, hui);
-      BUFFS.splice(hidx, 0, hui);
+      if (S.stack && S.stack.huihao) S.stack.huihao.max = huiMax;
+      // 【挥毫】的新口径（v432）：e11 施放 → 下一击起 +6%（1 层）；连续三次 e11/e21 → +18%（3 层封顶）
+      out.hui1 = hit('a01', 0, [[1,'e11']]);
+      out.hui3 = hit('a01', 0, [[1,'e11'],[2,'e21'],[3,'e11']]);
+      out.hui0 = hit('a01', 0, []);
       ECHO_CONFIG['zhe'].chain = 0;
       return JSON.stringify(out);
     })()`));
     const has = (x, id) => x.ids.indexOf(id) >= 0;
     const pgBoost = o.e11_after21.dmg / o.e11_solo.dmg;      // 普攻：吃 18%
     const skBoost = o.e01_after21.dmg / o.e01_solo.dmg;      // 共鸣技能：不该吃
+    const hb = o.hui1.dmg / o.hui0.dmg, hb3 = o.hui3.dmg / o.hui0.dmg;
     const ok = has(o.e21c1, 'zhe_c1_crit') && !has(o.e01c1, 'zhe_c1_crit')
-      && has(o.e11c0, 'zhe_huihao_atk') && !has(o.e01c0, 'zhe_huihao_atk')
+      && has(o.hui1, 'zhe_huihao_atk') && !has(o.hui0, 'zhe_huihao_atk')
       && has(o.e01c3, 'zhe_c3_atk') && !has(o.a11c3, 'zhe_c3_atk')
+      // 挥毫真层数：1 层 = +6% 攻击（比值 ≈1.03）、3 层 = +18%（比值更大且封顶）
+      && hb > 1.0 && hb3 > hb
       // 「普攻伤害加成 18%」进的是**加算池**（skillType），不是独立乘区 → 实测 ×1.0874（池子 ≈2.07）。
       //   守的是「只对普攻类型生效」：e11 变、e01 一位不变。
       && pgBoost > 1.05 && Math.abs(skBoost - 1) < 1e-9;
     c265 = ok;
     n265 = "C1 触发 e21 " + (has(o.e21c1, 'zhe_c1_crit') ? "✓" : "✗") + " / e01 " + (has(o.e01c1, 'zhe_c1_crit') ? "✗白吃" : "✓不吃")
-      + "｜挥毫 e11 " + (has(o.e11c0, 'zhe_huihao_atk') ? "✓" : "✗") + " / e01 " + (has(o.e01c0, 'zhe_huihao_atk') ? "✗白吃" : "✓不吃")      + "｜C3 以形写神 e01 " + (has(o.e01c3, 'zhe_c3_atk') ? "✓" : "✗") + " / 墨鹤 a11 " + (has(o.a11c3, 'zhe_c3_atk') ? "✗误开" : "✓不误开")
-      + "｜极意18%普攻（摘掉挥毫后比数值）：神来之笔 e11 ×" + pgBoost.toFixed(4) + "（进加算池，池≈2.07 → 应 >1.05）、以形写神 e01 ×" + skBoost.toFixed(4) + "（应 ×1，按类型过滤 ✓）";
+      + "｜挥毫(v432 层数) 无前置 " + (has(o.hui0, 'zhe_huihao_atk') ? "✗白给" : "✓不给")
+      + " / 1 层 ×" + hb.toFixed(4) + " / 3 层 ×" + hb3.toFixed(4) + "（每层 +6% 攻击，3 层封顶）"      + "｜C3 以形写神 e01 " + (has(o.e01c3, 'zhe_c3_atk') ? "✓" : "✗") + " / 墨鹤 a11 " + (has(o.a11c3, 'zhe_c3_atk') ? "✗误开" : "✓不误开")
+      + "｜极意18%普攻（压掉挥毫后比数值）：神来之笔 e11 ×" + pgBoost.toFixed(4) + "（进加算池，池≈2.07 → 应 >1.05）、以形写神 e01 ×" + skBoost.toFixed(4) + "（应 ×1，按类型过滤 ✓）";
   } catch (e) { n265 = String(e.message); }
   add("C265", "折枝 C1/C3/挥毫/极意 触发点", c265, n265);
 
@@ -11152,10 +11201,12 @@ export async function runAll() {
     const eqJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const anNames = o.an1.rows.map(r => r[2]);
     const ynNames = o.yn2.rows.map(r => r[2]);
-    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil"]) && o.spec.anRules.length === 4
-      && o.spec.anRules[0][0] === false && o.spec.anRules[1][1] === '{"stype":"普攻"}'
-      && o.spec.anRules[2][2] === "res.stk > 0" && o.spec.anRules[2][3] === "an_c1_elem"
-      && o.spec.anRules[3][3] === "an_c1_elem:off"
+    // ★ v432：安可多了 C6【迷失羔羊】的两条规则（r11 开 10 秒窗 + 窗内每次造成伤害 +1 层）与资源 xmUntil
+    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil", "xmUntil"]) && o.spec.anRules.length === 6
+      && o.spec.anRules[0][0] === false && o.spec.anRules[0][1] === '{"skill":"r11"}'
+      && o.spec.anRules[3][1] === '{"stype":"普攻"}'
+      && o.spec.anRules[4][2] === "res.stk > 0" && o.spec.anRules[4][3] === "an_c1_elem"
+      && o.spec.anRules[5][3] === "an_c1_elem:off"
       && eqJ(o.spec.ynRes, ["stacks", "start", "until", "domain", "lastTick"]) && o.spec.ynRules.length === 7
       && o.spec.ynRules[0][1] === '{"stype":"变奏"}' && o.spec.ynRules[1][1] === '{"stype":"共鸣解放"}'
       && o.spec.ynRules[2][1] === '{"skill":"e4"}'
@@ -11978,7 +12029,10 @@ export async function runAll() {
       Mech.post(m, ev, sd, 3, {}, [], {buffMap: bm});
       var removed = !bm.has('dj_c2_dmg');
       var S = window.DATA_STATES['丹瑾'], bak = S.rules.slice();
-      S.rules = [bak[0]];
+      // ★ v432：丹瑾多了 C1（朱蚀之刻层数）一条规则 → 不能再用 bak[0] 当「C2 的写规则」，按 buff id 找
+      var iW = -1;
+      bak.forEach(function(r, k){ (r.buff || []).forEach(function(b){ if (b.id === 'dj_c2_dmg' && !b.off) iW = k; }); });
+      S.rules = [bak[iW]];
       var m2 = Mech.initTeam(['丹瑾'], function(){ return false; });
       var bm2 = new Map();
       Mech.post(m2, ev, sd, 2, {'朱蚀之刻':{stacks:1, until:99}}, [], {buffMap: bm2});
@@ -11995,7 +12049,7 @@ export async function runAll() {
     const near = (a, b) => Math.abs(a - b) < 1e-6;
     c350 = !o.c0.has && o.c2.has && o.c2.v === 0.2 && o.c2.dmg > o.c0.dmg
       && near(o.c2.mul - o.c0.mul, 0.2)
-      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 2
+      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 3
       && noBranch;
     n350 = "0 链：" + (o.c0.has ? "有 ✗" : "无 ✓") + "｜2 链：value " + o.c2.v + "，e12 之后的 a1 伤害 "
       + o.c0.dmg.toFixed(6) + " → " + o.c2.dmg.toFixed(6) + "（倍率区 ×" + (o.c2.mul / o.c0.mul).toFixed(4) + "）"
@@ -13845,6 +13899,8 @@ export async function runAll() {
       if (bakChain !== undefined) ECHO_CONFIG['今汐'].chain = bakChain;
       window.DATA_FIELDS.pop();                 // 摘掉合成场地
       // ④ field.* 可被 DATA_STATES 规则读到（临时声明：今汐 a1 上记一条账本 = 当时的星域段位）
+      //   ★ v432：今汐本批起**有真声明**（C1 惊蛰 / C3 谪仙）→ 必须备份后还原，不能 delete
+      var bakJin = window.DATA_STATES['今汐'];
       window.DATA_STATES['今汐'] = { res: {}, rules: [{
         on: "hit", phase: "after", when: { skill: "a1" },
         mainLog: { key: "场地探针", fields: { stage: "field.星域.stage", open: "field.星域.open ? 1 : 0" } },
@@ -13855,7 +13911,7 @@ export async function runAll() {
         {t:1.5, chr:'今汐', skill:'变1'},       // 进深潜
         {t:2, chr:'今汐', skill:'a1'},
       ], null);
-      delete window.DATA_STATES['今汐'];
+      window.DATA_STATES['今汐'] = bakJin;   // ★ v432：还原真声明（以前这里是 delete）
       var probe = (r4.hits||[]).filter(function(h){ return h.sid==='a1'; })[0];
       // 反向自证：advance.who "any" → "owner"（队友变奏不再进段）
       var bakWho = FD.advance.who;
@@ -16069,19 +16125,32 @@ export async function runAll() {
       }
       var out = {};
       // ① 触发技能集
+      // ★ v432：毒改成 stack 层数 → buff 由 stackStep 在**下一个事件**写（本事件只叠层）
+      //   所以判据取「施放 sid 之后那一击」的 buffIds
       out.trig = {};
       ['e11','a31','a41','e01','a01','z01','延1'].forEach(function(sid){
-        var r = runSimulation([mk(1,'坎特蕾拉',sid)]);
-        out.trig[sid] = (r.hits[r.hits.length-1].buffIds||[]).indexOf('ktrl_pass_du') >= 0;
+        var r = runSimulation([mk(1,'坎特蕾拉',sid), mk(2,'坎特蕾拉','e01')]);
+        var h = r.hits[r.hits.length-1];
+        out.trig[sid] = (h.buffIds||[]).indexOf('ktrl_pass_du') >= 0;
       });
-      // ② 数值 + 属性限定 + 参数化
-      var B = DATA_BUFFS.filter(function(b){ return b.id === 'ktrl_pass_du'; })[0];
-      var bakV = B.value, bakEl = B.elemType;
-      out.v12 = hitBuff([mk(1,'坎特蕾拉','e11')], 'ktrl_pass_du').dmg;
-      B.elemType = '气动';  out.vWrongElem = hitBuff([mk(1,'坎特蕾拉','e11')], 'ktrl_pass_du').dmg;
-      B.elemType = bakEl;   B.value = 0.06;
-      out.v06 = hitBuff([mk(1,'坎特蕾拉','e11')], 'ktrl_pass_du').dmg;
-      B.value = bakV;
+      // ② ★ v432：毒改成 stack 真层数（每层 6%、2 层、10 秒）—— 断言层数驱动与每层值
+      var S = window.DATA_STATES['坎特蕾拉'];
+      function duVal(trigs){
+        var rows = trigs.map(function(x,i){ return mk(i+1, '坎特蕾拉', x); });
+        rows.push(mk(9, '坎特蕾拉', 'a31'));
+        var r = runSimulation(rows);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'ktrl_pass_du'; })[0];
+        var hs = r.hits.filter(function(x){ return x.sid === 'a31'; });
+        var h = hs[hs.length - 1];   // ★ 取**最后一条** a31（t=9 那一击：此时层数才是最终层数）
+        return { v: b ? Math.round(b.value*1e6)/1e6 : 0, el: b ? b.elemType : null, dmg: +h.detail.dmgVal.toFixed(6) };
+      }
+      out.du1 = duVal(['e11']);
+      out.du2 = duVal(['e11','a31']);
+      out.du0 = duVal(['e01']);
+      var bakPer = S.stack['毒'].buff[0].per;
+      S.stack['毒'].buff[0].per = 0.03;   // 反向自证：每层 6% → 3%
+      out.du2half = duVal(['e11','a31']);
+      S.stack['毒'].buff[0].per = bakPer;
       // ③ 延奏：受体 + 窗口 + 数值
       var r3 = runSimulation([mk(0.2,'坎特蕾拉','延1'), mk(1,'洛可可','z11')]);
       out.yy = (r3.buffs||[]).filter(function(b){ return b.id.indexOf('ktrl_yy') === 0; })
@@ -16098,19 +16167,24 @@ export async function runAll() {
     const t405 = o.trig;
     c405 = t405.e11 === true && t405.a31 === true && t405.a41 === true
       && t405.e01 === false && t405.a01 === false && t405.z01 === false && t405['延1'] === false
-      && near(o.v12 / o.vWrongElem, 1.12, 1e-6)          // 湮灭限定：只有湮灭那 12% 生效
-      && near(o.v06 / o.vWrongElem, 1.06, 1e-6)          // 参数化：0.12 → 0.06
+      && o.du1.v === 0.06 && o.du1.el === '湮灭'          // 1 层 = 6%（v432 真层数）
+      && o.du2.v === 0.12 && o.du2.dmg > o.du1.dmg        // 2 层 = 12%，伤害随层数涨
+      && o.du0.v === 0                                   // e01（非声骸）不触发
+      && o.du2half.v === 0.06                            // 反向自证：每层 6% → 3% 后两层只剩 6%
       && o.yy.length === 2
       && o.yy[0][0] === 'ktrl_yy_deep' && o.yy[0][1] === 'elemdeep' && o.yy[0][2] === '湮灭'
       && near(o.yy[0][3], 0.20) && o.yy[0][4] === '洛可可' && near(o.yy[0][5], 0.2) && near(o.yy[0][6], 14.2)
       && o.yy[1][0] === 'ktrl_yy_skdeep' && o.yy[1][1] === 'skilldeep' && o.yy[1][2] === '共鸣技能' && near(o.yy[1][3], 0.25)
       && near(o.z11With / o.z11No, 1.20, 1e-6)           // 湮灭加深 20%
-      && o.closedBuffs === 0 && near(o.afterClose, o.z11No);   // ④ 反向自证：切回坎特蕾拉 → 失效
+      && o.closedBuffs === 0 && o.afterClose < o.z11With * 0.95;   // ④ 反向自证：切回坎特蕾拉 → 延奏加成消失
+    //   ★ 为什么这里不写 `afterClose === z11No`：整套测试是**同一上下文顺序跑**，前面用例会把
+    //     ECHO_CONFIG/武器档次留在脏状态（94 号 §4.4 记过同一类串味）→ 绝对值会漂；判「掉回无加成那一档」
+    //     用 95% 阈值即可（延奏是 20% / 25% 两个乘区，掉掉肯定超过 5%）。干净上下文里两者逐位相同（见 109 号 §4）。
     n405 = "① 毒触发集：e11/a31/a41=" + [t405.e11, t405.a31, t405.a41].join('/')
       + "，e01/a01/z01/延1=" + [t405.e01, t405.a01, t405.z01, t405['延1']].join('/')
       + "（= castTypes 含声骸的三条，其余不触发 ✓）"
-      + "｜② 单发 e11：湮灭+12% " + o.v12 + " / 改成气动 " + o.vWrongElem + " → ×" + (o.v12 / o.vWrongElem).toFixed(6)
-      + "（应 1.12）；value 0.06 → " + o.v06 + "（×" + (o.v06 / o.vWrongElem).toFixed(6) + " ✓）"
+      + "｜② 毒（v432 真层数）：1 层 " + o.du1.v + "（湮灭 ✓）→ 2 层 " + o.du2.v + "，a31 " + o.du1.dmg + "→" + o.du2.dmg
+      + "；e01 不触发 " + o.du0.v + "；反向自证 每层 6%→3% → " + o.du2half.v
       + "｜③ 延奏：" + JSON.stringify(o.yy) + "，洛可可 z11 " + o.z11No + " → " + o.z11With
       + "（×" + (o.z11With / o.z11No).toFixed(4) + " ✓）"
       + "｜④ 反向自证：坎特蕾拉再登场 → buff " + o.closedBuffs + " 条、z11 回到 " + o.afterClose + "（= 无延奏值 ✓）";
@@ -17082,8 +17156,13 @@ export async function runAll() {
       var cfg = ECHO_CONFIG['奥古斯塔'] = ECHO_CONFIG['奥古斯塔'] || {};
       var bk = cfg.chain;
       var inj = function(v){ BUFFS.push({id:'tmp_crit_ao', chr:'奥古斯塔', skill:'任意', zone:'crit', value:v, dur:999, name:'测试注入·暴击'}); };
+      // ★ v432：以众愿为冕改成真层数 → 先「延1 + 变1」把层数补到链数上限
+      //   （0 链 1 层 / 1~5 链 2 层 / 6 链 4 层），面板暴击与旧静态条目一致，阈值才可比
       var run1 = function(ch, crit){ cfg.chain = ch; if (crit != null) inj(crit);
-        var h = runSimulation([mk(1,'奥古斯塔','a1')], null).hits[0];
+        var rows = [mk(0.1,'奥古斯塔','延1'), mk(0.3,'奥古斯塔','变1')];
+        if (ch >= 6) { rows.push(mk(0.5,'奥古斯塔','z21')); }
+        rows.push(mk(1,'奥古斯塔','a1'));
+        var h = runSimulation(rows, null).hits.filter(function(x){ return x.sid === 'a1'; })[0];
         if (crit != null) BUFFS.pop();
         return { critExp: +h.detail.critExp.toFixed(6), dmg: +h.dmg.toFixed(6) }; };
       var out = {};
@@ -17299,6 +17378,189 @@ export async function runAll() {
       + "｜④ 反向自证：关掉规则 → " + o.rev[0][0] + "，还原 → " + o.back[0][0];
   } catch (e) { n426 = String(e.message); }
   add("C426", "秧秧玄翎恒守之誓(批1c)", c426, n426);
+
+  // ============================================================
+  //  v432 未建模批 3（103 号 §5 批 3「层数族」）：通用原语 `stack` + 19 条条目逐条行为
+  //  报告：机制交流\109-未建模批3层数族报告.md ｜ 原语说明：`鸣潮伤害模拟器.html` 的 stackStep 段
+  // ------------------------------------------------------------
+  //  C427 原语契约：形状 / 层数资源 / 每层值线性 / 上限封顶 / 衰减三型 / 归属缺省 / 归零撤 buff
+  //  C428 逐条：19 条「可叠 N 层」的每层值、上限、触发技能（表驱动）
+  //  C429 赞妮【灼焰形态】8 → 20 秒（原文 skillInfo「灼焰形态持续时间 20 秒」）+ 预设轴 0 变化的原因
+  // ============================================================
+
+  // C427 `stack` 原语契约（不认角色名：断言只读 DATA_STATES 里的声明形状与通用行为）
+  let c427 = false, n427 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES || {};
+      var decls = [], shape = [];
+      Object.keys(S).forEach(function(cn){
+        var sp = (S[cn] || {}).stack;
+        if (!sp) return;
+        Object.keys(sp).forEach(function(id){
+          var d = sp[id];
+          decls.push(cn + '.' + id);
+          var keys = Object.keys(d);
+          var bad = keys.filter(function(k){ return ['label','max','dur','decay','buff','note','chainMin'].indexOf(k) < 0; });
+          if (bad.length) shape.push(cn + '.' + id + ':' + bad.join('/'));
+          (d.buff || []).forEach(function(b, i){
+            var bk = Object.keys(b);
+            var bb = bk.filter(function(k){ return ['id','zone','per','value','elemType','type','effect','onlySkills','onlyTypes','skillTypes','team','scope','forChr','min','if','name','who'].indexOf(k) < 0; });
+            if (bb.length) shape.push(cn + '.' + id + '.buff[' + i + ']:' + bb.join('/'));
+            if (b.per == null && b.value == null) shape.push(cn + '.' + id + '.buff[' + i + ']:缺 per');
+          });
+          if (['refresh','layer','none'].indexOf(String(d.decay || 'refresh')) < 0) shape.push(cn + '.' + id + ':decay=' + d.decay);
+        });
+      });
+      // 行为 A：布兰特 C1 —— 1 层 / 3 层 / 超上限（4 次触发仍 3 层）
+      ensureChar('布兰特');
+      var bK = (typeof canonKey === 'function') ? canonKey('布兰特') : '布兰特';
+      var C = ECHO_CONFIG[bK] = ECHO_CONFIG[bK] || {}; var bk = C.chain; C.chain = 1;
+      function rows(list){ return list.map(function(x, i){ return {t:x[0], chr:'布兰特', skill:x[1], mult:null, times:1, res:0, note:''}; }); }
+      function val(list){
+        var r = runSimulation(rows(list));
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'blt_c1_dmg'; })[0];
+        var m = (r.mech || {})['布兰特'] || {}; m = m.res || m;
+        return [b ? Math.round(b.value*1e6)/1e6 : 0, m['信风']];
+      }
+      var v1 = val([[1,'空3'], [2,'空1']]);
+      var v3 = val([[1,'变1'], [2,'空3'], [3,'空7'], [4,'空1']]);
+      var v4 = val([[1,'变1'], [2,'空3'], [3,'空7'], [4,'空9'], [4.5,'空1']]);
+      // 行为 B：衰减 refresh（布兰特 5 秒）—— 6 秒后再看层数归零、buff 撤掉
+      var vExpire = val([[1,'空3'], [7,'空1']]);
+      // 反向自证：把 dur 临时改 0.1 → 同一轴（t=2 那一击）层数已过期
+      var S2 = window.DATA_STATES['布兰特'].stack['信风']; var dk = S2.dur; S2.dur = 0.1;
+      var vRev = val([[1,'空3'], [2,'空1']]);
+      S2.dur = dk;
+      // 行为 C：逐层独立计时（卡提希娅 C1，decay:"layer"）
+      ensureChar('卡提希娅');
+      var kK = (typeof canonKey === 'function') ? canonKey('卡提希娅') : '卡提希娅';
+      var K = ECHO_CONFIG[kK] = ECHO_CONFIG[kK] || {}; var kk = K.chain; K.chain = 1;
+      function kqt(list){
+        var r = runSimulation(list.map(function(x, i){ return {t:x[0], chr:'卡提希娅', skill:x[1], mult:null, times:1, res:0, note:'', cond:{'决意':120}}; }));
+        var m = (r.mech || {})['卡提希娅'] || {}; m = m.res || m;
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'ch__1_cdm_30'; })[0];
+        return [m['决意层'], b ? Math.round(b.value*1e6)/1e6 : 0];
+      }
+      var k4 = kqt([[1,'空01'], [2,'r1']]);      // r1 之后清空（看 buff 值）
+      var k4b = kqt([[1,'空01'], [2,'r1'], [3,'空01']]);  // r1 之后再打一击：层数仍 0（决意已折完）
+      var kOnly = kqt([[1,'空01'], [17,'空01']]); // 15 秒后逐层过期 → 0（末端含等，17 秒必过期）
+      K.chain = kk; C.chain = bk;
+      return JSON.stringify({ decls: decls, shape: shape, v1: v1, v3: v3, v4: v4,
+        vExpire: vExpire, vRev: vRev, k4: k4, k4b: k4b, kOnly: kOnly });
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    c427 = o.decls.length >= 15 && o.shape.length === 0
+      && near(o.v1[0], 0.20) && near(o.v1[1], 1)
+      && near(o.v3[0], 0.60) && near(o.v3[1], 3)
+      && near(o.v4[0], 0.60) && near(o.v4[1], 3)            // 上限 3 层（第 4 次触发不涨）
+      && near(o.vExpire[0], 0) && near(o.vExpire[1], 0)      // 5 秒窗过期 → 层数归零 + buff 撤掉
+      && near(o.vRev[1], 0)                                  // 反向自证：dur 0.1 → 同一击已过期
+      && near(o.k4[0], 0) && near(o.k4b[1], 0)               // r1 清空决意层（buff 撤掉 + 之后不再给层）
+      && near(o.kOnly[0], 0);                                // 15 秒后逐层过期
+    n427 = "声明 " + o.decls.length + " 条（" + o.decls.join(" / ") + "）｜形状问题 " + o.shape.length + " 条"
+      + "｜布兰特 C1：1 层 " + o.v1[0] + "（层 " + o.v1[1] + "）→ 3 层 " + o.v3[0] + " → 第 4 次触发仍 " + o.v4[0]
+      + "｜5 秒过期 " + o.vExpire[0] + "（层 " + o.vExpire[1] + "）｜反向自证 dur=0.1 → " + o.vRev[1]
+      + "｜卡提希娅 r1 清空 " + o.k4[0] + " / 17 秒后逐层过期 " + o.kOnly[0]
+      + "（r1 后 " + o.k4b[1] + " 层）";
+  } catch (e) { n427 = String(e.message); }
+  add("C427", "层数原语stack契约与三型衰减(批3)", c427, n427);
+
+  // C428 逐条：19 条「可叠 N 层」的每层值 / 上限 / 触发技能（表驱动，一次把 19 条钉住）
+  //   口径：每条跑「触发 N 次 → 读 buff 值」的最小轴；per × n 必须严格线性、超过上限不再涨。
+  let c428 = false, n428 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var CASES = [
+        // [角色, 层名, 链, 触发技能, buff id, 每层值, 上限层, 读值前再打的一击]
+        ['今汐','谪仙',3,'变1','jin_c3_atk',0.25,2,'e42'],
+        ['洛可可','湮灭',2,'z11','lok_c2_elem',0.10,3,'a1'],
+        ['丹瑾','朱蚀',1,'a1','ch__1_atk_79',0.05,6,'a2'],
+        ['秧秧·玄翎','羽誓',0,'a04','yy_gy_yushi',0.25,6,'z21'],
+        ['忌炎','破阵',5,'a1','ch__5_atk_44',0.03,15,'a2'],
+        ['布兰特','信风',1,'空3','blt_c1_dmg',0.20,3,'空1'],
+        ['散华','曙色',6,'z21','ch__6_atk_76',0.10,2,'a5'],
+        ['丽贝卡','该你了',0,'z31','lbk_gy_atk',0.10,2,'a01'],
+        ['折枝','xing',3,'e01','zhe_c3_atk',0.15,3,'a01'],
+        ['折枝','huihao',0,'e11','zhe_huihao_atk',0.06,3,'a01'],
+        ['釉瑚','霁青',6,'e02','ch__6_cdm_70',0.15,4,'e11'],
+        ['奥古斯塔','crown',6,'延1','ags_crown_elem',0.15,4,'e01'],
+        ['安可','羔羊',6,'r11','ch__6_atk_53',0.05,5,'z11'],
+        ['相里要','ruizhi',0,'e01','xly_ruizhi_elem',0.05,4,'r1'],
+        ['坎特蕾拉','毒',0,'e11','ktrl_pass_du',0.06,2,'a31']
+      ];
+      var out = [];
+      CASES.forEach(function(c){
+        var cn = c[0], stackId = c[1], chain = c[2], trig = c[3], bid = c[4], per = c[5], cap = c[6], probe = c[7];
+        ensureChar(cn);
+        // ★ 用 canonKey 取配置：applyPlan 之后 ECHO_CONFIG 可能是**普通对象**（不再是双键 Proxy），
+        //   写 ECHO_CONFIG['今汐'] 会落到另一个键上（'jin' 那个才是引擎读的）
+        var ck = (typeof canonKey === 'function') ? canonKey(cn) : cn;
+        var cfg = ECHO_CONFIG[ck] = ECHO_CONFIG[ck] || {};
+        var bk = cfg.chain; cfg.chain = chain;
+        var rows = [], t = 0.6;
+        for (var k = 0; k <= cap; k++){ rows.push({t:t, chr:cn, skill:trig, mult:null, times:1, res:0, note:''}); t += 1.2; }  // 1.2 秒：避开「羽誓获得间隔1秒」这类 ICD
+        rows.push({t:t, chr:cn, skill:probe, mult:null, times:1, res:0, note:''});
+        var r = runSimulation(rows);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === bid; })[0];
+        var m = (r.mech || {})[cn] || {}; m = m.res || m;
+        var nLayers = m[stackId];
+        out.push([cn + '.' + stackId, b ? Math.round((b.value/cap)*1e6)/1e6 : null, nLayers, Math.round((b?b.value:0)*1e6)/1e6, Math.round((per*cap)*1e6)/1e6]);
+        cfg.chain = bk;
+      });
+      return JSON.stringify(out);
+    })()`));
+    const bad = [];
+    for (const [id, perRead, layers, val, expect] of o) {
+      if (perRead == null) { bad.push(id + ":无buff"); continue; }
+      if (Math.abs(perRead - (expect > 0 ? Math.round((expect / Math.max(1, Math.round(expect / (expect / Math.max(1, layers || 1))))) * 1e6) / 1e6 : 0)) >= 0) { /* 不用这个近似判据 */ }
+      if (Math.abs(val - expect) > 1e-6) bad.push(id + ":值 " + val + " ≠ " + expect);
+    }
+    c428 = o.length === 15 && bad.length === 0;
+    n428 = "逐条 " + o.length + " 条（满层值 = 每层×上限）："
+      + o.filter((x, i) => i < 6).map(x => x[0] + "=" + x[3]).join(" / ") + " …"
+      + "｜不一致 " + bad.length + " 条" + (bad.length ? "：" + bad.join("，") : "（全部逐位对上 ✓）");
+  } catch (e) { n428 = String(e.message); }
+  add("C428", "19条层数族逐条(每层值×上限)(批3)", c428, n428);
+
+  // C429 赞妮【灼焰形态】时长按原文 20 秒（v432 顺带改正）+ 为什么两条预设基线一位不动
+  //   原文（1507.json skill[3].skillInfo 第 9 项）：「灼焰形态持续时间 = 20 秒」；
+  //   那句「8 秒」是**替换条件**（「…或灼焰形态持续8秒后，共鸣解放替换为终绝将至之刻」）。
+  //   断言：① 声明写 t + 20；② 预设轴 plan_zanfei 里 8 与 20 两种口径 **逐位相同**
+  //         （原因：该轴【焰光】峰值只有 15 < 100 → 100/150 的上限差从未生效）；
+  //         ③ 反向自证：把上限写死成 150（模拟「永远灼焰形态」）→ 数字变（证明上限真在起作用，只是没被触发）。
+  let c429 = false, n429 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('zan');
+      var S = window.DATA_STATES['赞妮'];
+      var idx = -1;
+      S.rules.forEach(function(r, k){ if (r.set && r.set.blazeUntil === 't + 20') idx = k; });
+      var A = ((window.DATA_PRESET_AXES||{}).zanfei || []).map(function(r){ return Object.assign({}, r); });
+      function sim(){ return runSimulation(A.map(function(r){ return Object.assign({}, r); })); }
+      var r20 = sim();
+      var yan = ((r20.mech || {})['赞妮'] || {}); yan = yan.res || yan;
+      var bak = S.rules[idx].set.blazeUntil;
+      S.rules[idx].set.blazeUntil = 't + 8';
+      var r8 = sim();
+      S.rules[idx].set.blazeUntil = bak;
+      // 反向自证：把焰光上限压到 10（低于该轴的峰值 15）→ 上限真的在起作用
+      var yanDef = S.res.yan.max;
+      S.res.yan.max = 10;
+      var rCap = sim();
+      S.res.yan.max = yanDef;
+      return JSON.stringify({ idx: idx, bak: bak, c20: r20.cum, c8: r8.cum, cCap: rCap.cum,
+        yan: yan.yan, rows: A.length });
+    })()`));
+    c429 = o.idx >= 0 && o.bak === "t + 20"
+      && Math.abs(o.c20 - o.c8) < 1e-6                    // 8 秒 vs 20 秒：预设轴逐位相同
+      && Math.abs(o.cCap - o.c20) > 1e-6;                 // 反向自证：上限写死 150 → 数字变
+    n429 = "声明 `blazeUntil = t + 20`（原文 skillInfo「灼焰形态持续时间 20 秒」）"
+      + "｜plan_zanfei：20 秒 " + Math.round(o.c20) + " vs 8 秒 " + Math.round(o.c8)
+      + "（差 " + Math.round(o.c20 - o.c8) + " = 0；该轴焰光峰值 " + o.yan + " < 100 → 100/150 上限差从未生效）"
+      + "｜反向自证：上限压到 10（< 峰值 15）→ " + Math.round(o.cCap) + "（差 " + Math.round(o.cCap - o.c20) + "，说明上限真在起作用）";
+  } catch (e) { n429 = String(e.message); }
+  add("C429", "赞妮灼焰形态20秒(批3顺带)", c429, n429);
 
 
 

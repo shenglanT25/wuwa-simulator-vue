@@ -5,11 +5,11 @@
  "canonKey": "忌炎",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-11-20T14:43:42.283Z",
+ "generatedAt": "2026-11-20T15:44:38.928Z",
  "engine": {
-  "git": "74ea2e8",
+  "git": "3a6b80c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
+  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -304,26 +304,26 @@
     },
     {
      "chain": 5,
-     "dmg": 87717.526,
+     "dmg": 73498.666,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 87717.526,
+       "dmg": 73498.666,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 117179.713,
+     "dmg": 73498.666,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 954.55,
-       "dmg": 117179.713,
+       "mult": 714.55,
+       "dmg": 73498.666,
        "auto": 0
       }
      ]
@@ -332,7 +332,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=67806.390 / c4=73498.666 / c5=87717.526 / c6=117179.713（共 5 档）"
+   "verifyNote": "链敏感：断点 c3=67806.390 / c4=73498.666（共 3 档）"
   },
   {
    "id": "case/忌炎/z01",
@@ -341,7 +341,7 @@
    "skillName": "重击伤害",
    "skillType": "重击",
    "mult": 133.2,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -417,26 +417,26 @@
     },
     {
      "chain": 5,
-     "dmg": 10169.567,
+     "dmg": 8521.098,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 10169.567,
+       "dmg": 8521.098,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 10169.567,
+     "dmg": 8521.098,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 10169.567,
+       "dmg": 8521.098,
        "auto": 0
       }
      ]
@@ -445,7 +445,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=10169.567（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 8521.098）——按口径只存 1 条断言"
   },
   {
    "id": "case/忌炎/z11",
@@ -454,7 +454,7 @@
    "skillName": "凌空击伤害",
    "skillType": "重击",
    "mult": 105.96,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -530,26 +530,26 @@
     },
     {
      "chain": 5,
-     "dmg": 8089.845,
+     "dmg": 6778.495,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 8089.845,
+       "dmg": 6778.495,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 8089.845,
+     "dmg": 6778.495,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 8089.845,
+       "dmg": 6778.495,
        "auto": 0
       }
      ]
@@ -558,7 +558,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=8089.845（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 6778.495）——按口径只存 1 条断言"
   },
   {
    "id": "case/忌炎/e1",
@@ -643,26 +643,26 @@
     },
     {
      "chain": 5,
-     "dmg": 32665.918,
+     "dmg": 27370.829,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 32665.918,
+       "dmg": 27370.829,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 32665.918,
+     "dmg": 27370.829,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 32665.918,
+       "dmg": 27370.829,
        "auto": 0
       }
      ]
@@ -671,7 +671,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=27370.829 / c5=32665.918（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=27370.829（共 2 档）"
   },
   {
    "id": "case/忌炎/变1",
@@ -756,26 +756,26 @@
     },
     {
      "chain": 5,
-     "dmg": 16147.033,
+     "dmg": 13769.434,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 16147.033,
+       "dmg": 13769.434,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 16147.033,
+     "dmg": 13769.434,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 16147.033,
+       "dmg": 13769.434,
        "auto": 0
       }
      ]
@@ -784,7 +784,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=11066.280 / c3=13769.434 / c5=16147.033（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=11066.280 / c3=13769.434（共 3 档）"
   }
  ],
  "comps": [

@@ -97,7 +97,6 @@ window.DATA_BUFFS = [
   { id:"lok_yy_deep",  chr:"lok",  skill:"延1", dur:14, zone:"deep",  value:0.20, name:"洛可可延奏·湮灭加深20%(14s)", who:"洛可可" , scope:"onfield"},
   { id:"lok_yy_skdeep",chr:"lok",  skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, name:"洛可可延奏·普攻加深25%(14s)", who:"洛可可" , scope:"onfield"},
   { id:"lok_set_atk",  chr:"lok",  fromSet:"qingyun", skill:"延1", dur:15, zone:"atk",   value:0.225, name:"轻云出月5件套·延奏后主C攻击+22.5%(15s)", who:"洛可可" , scope:"onfield"},
-  { id:"lok_c2_elem",  chr:"lok",  chain:2, skills:["z11", "z12", "z13"], dur:30, zone:"elem", elemType:"湮灭", value:0.40, team:true, name:"洛可可2链·全队湮灭伤害加成+40%(30s)", who:"洛可可"},
   // ★ v378 B6：C1 全条**没有伤害数值**（回 100 点【想象力】/ 回 10 点协奏能量 / 免疫打断）——
   //   只登记「免疫打断」，且只能用 utility+state（引擎在 onlySkills 过滤**之前**收 utility state，
   //   写 onlySkills 完全无效，别加）。另两项没有任何通道：想象力未建模、BUFFS 无协奏能量乘区 → 登记未建模。
@@ -114,8 +113,6 @@ window.DATA_BUFFS = [
   //     → 拆两条：e41/e42 的 mult +45%；`resBoost` 0.45 把「每点韶光 +44.54%」整体 ×1.45
   { id:"jin_t_elem",  chr:"jin", skill:"任意", dur:999, zone:"elem", elemType:"衍射",  value:0.20, name:"今汐固有·沐光 衍射+20%(常驻)", who:"今汐" },
   { id:"jin_pass_ning", chr:"jin", skill:"变1", onlySkills:["变1"], dur:999, zone:"mult", value:0.50, name:"今汐固有·凝神 变奏·蟠龙清辉伤害倍率+50%(常驻)", who:"今汐" },
-  { id:"jin_c1_skl",  chr:"jin", chain:1, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"skill", type:"共鸣技能", value:0.80, name:"今汐1链·惊蛰4层使惊龙破空伤害+80%", who:"今汐" },
-  { id:"jin_c3_atk",  chr:"jin", chain:3, skill:"变1", dur:20, zone:"atk", value:0.50, name:"今汐3链·谪仙2层 变奏后攻击+50%(20s)", who:"今汐" },
   { id:"jin_c4_dmg",  chr:"jin", chain:4, skills:["e41","r1"], dur:20, zone:"elem", elemType:"ALL", value:0.20, team:true, name:"今汐4链·移岁诛邪/惊龙破空后全队全属性伤害加成+20%(20s)", who:"今汐" },
   { id:"jin_c5_mult", chr:"jin", chain:5, skill:"r1", onlySkills:["r1"], dur:999, zone:"mult", value:1.20, name:"今汐5链·移岁诛邪伤害倍率+120%（×2.2）", who:"今汐" },
   { id:"jin_c6_mult", chr:"jin", chain:6, skills:["e41","e42"], onlySkills:["e41","e42"], dur:999, zone:"mult", value:0.45, name:"今汐6链·惊龙破空(熠日/炳星)伤害倍率+45%（×1.45）", who:"今汐" },
@@ -310,7 +307,6 @@ window.DATA_BUFFS = [
   { id:"lbk_xhzx_c4_cdm", chr:"丽贝卡", chain:4, skill:"任意", needFlag:true, onlySkills:["a11","a12","a13","s31","s32","s21"], dur:999, zone:"cdm", value:0.18, name:"丽贝卡4链·小孩子才做选择：铁胆技能额外暴伤+18%(条件)", cond:{"小孩子才做选择":{op:">=",v:1}}, condText:"已获得【小孩子才做选择】效果", who:"丽贝卡" },
   // 丽贝卡·固有【该你了！】：获得小孩子才做选择 或 施放哒哒哒/砰砰砰 → 攻击+10%/12s，可叠2层
   //   近似：按满 2 层记 +20%（层数未逐次建模），触发用 z31/z41（「获得小孩子才做选择」那条等窗口建模后再补）
-  { id:"lbk_gy_atk",  chr:"丽贝卡", skills:["z31","z41"], dur:12, zone:"atk", value:0.20, name:"丽贝卡固有·该你了！攻击+10%×2层(12s)", who:"丽贝卡" },
   // 丽贝卡·固有【有破绽！】：施放共鸣解放·狂欢时间（r01）→ 附近队伍角色攻击+20%/30s
   { id:"lbk_gy_atk2", chr:"丽贝卡", skill:"r01", dur:30, zone:"atk", value:0.20, name:"丽贝卡固有·有破绽！解放后全队攻击+20%(30s)", who:"丽贝卡", scope:"team" },
   // 西格莉卡1链：明悟/解读/大嘭嘭/日灵帮帮忙 倍率+70%
@@ -443,12 +439,10 @@ window.DATA_BUFFS = [
   //   · C3「施放共鸣技能【以形写神】、共鸣技能【神来之笔】或共鸣技能【极意·神来之笔】时，攻击提升15%，可叠加3层，持续27秒」
   //     → 触发点由「只 e01」改成**按施放类型「共鸣技能」**（e01/e02/空2/e11/e21 全命中，墨鹤 a11 是共鸣解放施放不会误吃）；
   //       3 层 × 15% 按项目口径取满层 **0.45**（与武器 eff 的 `ly` 同口径：满层近似）。
-  { id:"zhe_c3_atk",  chr:"zhe", chain:3, skill:"共鸣技能", dur:27, zone:"atk", value:0.45, name:"折枝3链·以形写神/神来之笔/极意后攻击+15%×3层(27s)", who:"折枝" },
   //   · 固有【挥毫】「施放共鸣技能【神来之笔】或共鸣技能【极意·神来之笔】时，攻击提升6%，可叠加3层，持续27秒」
   //     → 此前全库 0 条目（真缺口）；3 层 × 6% = 满层 0.18。
   //     ★ 触发点只到 **e11 / e21**（原文只写「神来之笔」与「极意·神来之笔」，**不含**以形写神 e01/e02）——
   //       与 C3【应物象形】不同，别写成「施放类型共鸣技能」，否则 e01 白吃 18% 攻击。
-  { id:"zhe_huihao_atk", chr:"zhe", skills:["e11","e21"], dur:27, zone:"atk", value:0.18, name:"折枝固有·挥毫 攻击+6%×3层(27s)", who:"折枝" },
   //   · 共鸣回路·极意·神来之笔（1105.json skill「妙笔丹青」原文）「…并且让折枝的**普攻伤害加成提升18%，持续27秒**」
   //     → 此前全库 0 条目（真缺口）。这是**普攻伤害加成**（zone:"skill"+type 普攻），不是攻击%，与挥毫分开计。
   { id:"zhe_e21_pugong", chr:"zhe", skill:"e21", dur:27, zone:"skill", type:"普攻", value:0.18, name:"折枝·极意·神来之笔后自身普攻伤害加成+18%(27s)", who:"折枝" },
@@ -577,13 +571,9 @@ window.DATA_BUFFS = [
   { id:"ch__5_skill_17", chr:"尤诺", chain:5, dur:999, zone:"skill", value:0.2, type:"共鸣解放", name:"尤诺5链·共鸣解放 技能增伤+20.0%", who:"尤诺" },
   // —— 奥古斯塔（按官方原文手写，2026 重做）——
   // 1链：以众愿为冕 上限2层，每层爆伤+15%
-  { id:"ags_c1_cdm",  chr:"奥古斯塔", chain:1, dur:999, zone:"cdm", value:0.30, name:"奥古斯塔1链·【以众愿为冕】2层×爆伤+15%=+30%", who:"奥古斯塔" },
   // 6链：上限提到4层 -> 增量再 +30%（6链合计 +60%）
-  { id:"ags_c6_cdmAdd", chr:"奥古斯塔", chain:6, dur:999, zone:"cdm", value:0.30, name:"奥古斯塔6链·【以众愿为冕】上限4层（增量+30%，合计+60%爆伤）", who:"奥古斯塔" },
   // 2链：每层暴击+20%，2层 = +40%
-  { id:"ags_c2_crit", chr:"奥古斯塔", chain:2, dur:999, zone:"crit", value:0.40, name:"奥古斯塔2链·【以众愿为冕】2层×暴击+20%=+40%", who:"奥古斯塔" },
   // 6链：4层 = +80% -> 增量 +40%
-  { id:"ags_c6_critAdd", chr:"奥古斯塔", chain:6, dur:999, zone:"crit", value:0.40, name:"奥古斯塔6链·【以众愿为冕】4层（增量+40%暴击，合计+80%）", who:"奥古斯塔" },
   // 2链：暴击>100% 每多1% -> 爆伤+2%，最高+100%
   // 6链：暴击>150% 每多1% -> 爆伤+2%，最高+50%
   // 3链：以下技能倍率+25%（官方清单）
@@ -594,12 +584,6 @@ window.DATA_BUFFS = [
   //     与原文「施放旋切/升拳时额外引发怒霆，造成两次 100% 导电伤害（重击伤害）」不符（会波及 r1/z01/e31 等一切重击）。
   //     已改成 data\机制-状态.js 里奥古斯塔的 append 规则（z21/z31 各追加 2 段 100%，沿用原技能的伤害类型/属性）。
   // 以众愿为冕：每层导电伤害加成 +15%（基础 1 层；C1 上限 2 层；C6 上限 4 层）
-  { id:"ags_crown_elem", chr:"奥古斯塔", chain:0, dur:999, zone:"elem", elemType:"导电", value:0.15,
-    name:"奥古斯塔·【以众愿为冕】1层×导电+15%（基础上限1层）", who:"奥古斯塔" },
-  { id:"ags_c1_crownElem", chr:"奥古斯塔", chain:1, dur:999, zone:"elem", elemType:"导电", value:0.15,
-    name:"奥古斯塔1链·【以众愿为冕】上限2层（导电+15%增量，合计+30%）", who:"奥古斯塔" },
-  { id:"ags_c6_crownElem", chr:"奥古斯塔", chain:6, dur:999, zone:"elem", elemType:"导电", value:0.30,
-    name:"奥古斯塔6链·【以众愿为冕】上限4层（导电+30%增量，合计+60%）", who:"奥古斯塔" },
   { id:"ags_outro_deep", chr:"奥古斯塔", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true,
     name:"奥古斯塔延奏·下一位登场角色全伤害加深15%(14s)", who:"奥古斯塔" },
   { id:"ch__4_atk_20", chr:"奥古斯塔", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"奥古斯塔4链·变奏后全队攻击+20%(30s)", who:"奥古斯塔" },
@@ -618,7 +602,6 @@ window.DATA_BUFFS = [
   { id:"ch__2_elem_28", chr:"夏空", chain:2, skills:["r01"], untilLeave:true, dur:999, zone:"elem", elemType:"气动", value:0.4, team:1,
     name:"夏空2链·歌者的三重华彩期间 全队气动+40%（到夏空下次登场为止）", who:"夏空" },
   { id:"ch__5_skill_29", chr:"夏空", chain:5, dur:999, zone:"skill", value:0.4, type:"共鸣解放", name:"夏空5链·共鸣解放 技能增伤+40.0%", who:"夏空" },
-  { id:"ch__1_cdm_30", chr:"卡提希娅", chain:1, dur:10, needFlag:true, zone:"cdm", value:1.0, name:"卡提希娅1链·决意4层爆伤+100%(条件)", cond:{"决意":{op:">=",v:120}}, condText:"【决意】积攒至 120（4 层）", who:"卡提希娅" },
   { id:"ch__4_elem_31", chr:"卡提希娅", chain:4, onEffect:"*", dur:20, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"卡提希娅4链·队友附加效应后全队全属性+20%(20s)", who:"卡提希娅" },
   // ★ v375 B5：卡提希娅 C6 的「目标受到【芙露德莉斯】的伤害提升 40%」是**形态相关**的，不是通用易伤
   //   —— 按原文改成「只看芙露德莉斯形态的 16 条技能」（这 16 条只能在芙露德莉斯形态下使用，
@@ -656,7 +639,6 @@ window.DATA_BUFFS = [
   { id:"ch__3_cdm_42", chr:"忌炎", chain:3, skills:["e1","r1","变1"], dur:8, zone:"cdm", value:0.32, name:"忌炎3链·技能后爆伤+32%(8s)", who:"忌炎" },
   { id:"jy_c3_crit", chr:"忌炎", chain:3, skills:["e1","r1","变1"], dur:8, zone:"crit", value:0.16, name:"忌炎3链·技能后暴击+16%(8s)", who:"忌炎" },
   { id:"ch__4_skill_43", chr:"忌炎", chain:4, skill:"r1", dur:30, zone:"skill", value:0.25, type:"重击", team:1, name:"忌炎4链·解放后全队重击+25%(30s)", who:"忌炎" },
-  { id:"ch__5_atk_44", chr:"忌炎", chain:5, dur:8, zone:"atk", value:0.45, name:"忌炎5链·攻击+45.0%", who:"忌炎" },
   { id:"ch__3_elem_45", chr:"漂泊者-气动", chain:3, dur:999, zone:"elem", elemType:"气动", value:0.15, name:"漂泊者-气动3链·气动 属性增伤+15.0%", who:"漂泊者-气动" },
   // ★ v389 B11：漂泊者-气动 C4 原文「施放空中攻击**抃风儛润**时，共鸣技能伤害加成提升15%，持续5秒。」
   //   旧条目没有触发技能 → 引擎按 `skill:"任意"` 处理 = 第一次命中后就一直挂着（近似成常驻）。
@@ -671,7 +653,6 @@ window.DATA_BUFFS = [
   // 卡卡罗4链见 kk_c4_team（延1触发）
   { id:"ch__4_elem_51", chr:"安可", chain:4, skill:"r11", dur:30, zone:"elem", elemType:"热熔", value:0.2, team:1, name:"安可4链·黑咩暴走之炎后全队热熔+20%(30s)", who:"安可" },
   { id:"ch__5_skill_52", chr:"安可", chain:5, dur:999, zone:"skill", value:0.35, type:"共鸣技能", name:"安可5链·共鸣技能 技能增伤+35.0%", who:"安可" },
-  { id:"ch__6_atk_53", chr:"安可", chain:6, dur:10, zone:"atk", value:0.25, name:"安可6链·迷失羔羊5层攻击+25%(10s)", who:"安可" },
   { id:"ake_c1_elem", chr:"安可", chain:1, dur:6, needFlag:true, zone:"elem", elemType:"热熔", value:0.12, name:"安可1链·普攻4层热熔+12%(条件)", cond:{"普攻叠层":{op:">=",v:4}}, condText:"普攻命中叠满 4 层", who:"安可" },
   { id:"ch__4_elem_54", chr:"维里奈", chain:4, dur:24, zone:"elem", elemType:"衍射", value:0.15, team:1, name:"维里奈4链·衍射 属性增伤+15.0%", who:"维里奈" },
   { id:"ch__3_skill_55", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.2, type:"普攻", name:"凌阳3链·狮子奋迅期间普攻+20%(条件)", cond:{"狮子奋迅":{op:">=",v:1}}, condText:"共鸣解放【狮子奋迅】状态持续期间", who:"凌阳" },
@@ -706,8 +687,6 @@ window.DATA_BUFFS = [
   //   去手动门：奇珍赏 = `e02` 编钟 / `e03` 如意 / `e04` 鼎 / `e05` 面具（原文 共鸣技能·奇珍赏 四式）→ 触发可自动判定。
   //   仍保留的近似：引擎没有「按层计时衰减」的资源原语 → 取**满 4 层**（4×15% = 60%，全部数值来自原文），
   //   写法与布兰特 C1（v379 满层近似）一致；层数逐增那一档已登记 23 号 §6 与 49 号 §6 拍板项 P3。
-  { id:"ch__6_cdm_70", chr:"釉瑚", chain:6, skills:["e02","e03","e04","e05"], dur:7, zone:"cdm", value:0.6,
-    name:"釉瑚6链·霁青4层爆伤+60%(满层近似/7s，奇珍赏触发)", who:"釉瑚" },
   { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", elemType:"冷凝", value:0.15, name:"白芷2链·4念意冷凝+15%(条件)", cond:{"念意":{op:">=",v:4}}, condText:"施放时有 4 点【念意】", who:"白芷" },
   { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", elemType:"冷凝", value:0.12, team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(条件)", cond:{"天籁":{op:">=",v:1}}, condText:"拾取固有【天籁】后", who:"白芷" },
   { id:"ch__6_skill_73", chr:"炽霞", chain:6, skill:"e21", dur:15, zone:"skill", value:0.25, type:"普攻", team:1, name:"炽霞6链·轰轰后全队普攻+25%(15s)", who:"炽霞" },
@@ -719,10 +698,8 @@ window.DATA_BUFFS = [
   // ★ v386 B10：散华 C6 原文「**引爆【冰棱】或【冰川】后**，队伍中的角色攻击提升10%，持续20秒，可叠加2层」
   //   → 触发点按原文补上（冰棱爆 z22 / 冰川爆 z21 / 冰棘爆 z23 是同族，原文只点前两个，按原文锁 z21/z22）；
   //   2 层满层近似 20%（旧条目就是 0.2，数字不变，只是把「无条件常驻」改成「引爆后 20 秒窗口」）。
-  { id:"ch__6_atk_76", chr:"散华", chain:6, skills:["z21","z22"], dur:20, zone:"atk", value:0.2, team:1, name:"散华6链·引爆冰川/冰棱后全队攻击+20%(20s，满2层)", who:"散华" },
   { id:"ch__2_atk_77", chr:"秋水", chain:2, dur:999, zone:"atk", value:0.15, name:"秋水2链·攻击+15.0%", who:"秋水" },
   { id:"ch__5_elem_78", chr:"秋水", chain:5, dur:6, zone:"elem", elemType:"气动", value:0.25, name:"秋水5链·气动 属性增伤+25.0%", who:"秋水" },
-  { id:"ch__1_atk_79", chr:"丹瑾", chain:1, dur:6, zone:"atk", value:0.3, name:"丹瑾1链·攻击+30.0%", who:"丹瑾" },
   { id:"ch__3_skill_80", chr:"丹瑾", chain:3, dur:999, zone:"skill", value:0.3, type:"共鸣解放", name:"丹瑾3链·共鸣解放 技能增伤+30.0%", who:"丹瑾" },
   { id:"ch__5_elem_81", chr:"丹瑾", chain:5, dur:999, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·湮灭+15%", who:"丹瑾" },
   { id:"dj_c5_low", chr:"丹瑾", chain:5, dur:999, needFlag:true, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·生命<60%湮灭再+15%(条件)", cond:{"自身生命":{op:"<",v:60}}, condText:"自身生命低于 60%", who:"丹瑾" },
@@ -804,7 +781,6 @@ window.DATA_BUFFS = [
   { id:"mu_20", chr:"相里要", chain:6, dur:999, zone:"mult", value:0.76, onlySkills:["e21"], name:"相里要6链·共鸣技能【万方法则】倍率+76%", who:"相里要" },
   // ★ v383 B8：相里要 固有【睿知】「施放共鸣技能时，导电伤害加成提升5%，持续8秒，可叠加4层」→ 此前**全库 0 条目**（真缺口）。
   //   4 层 × 5% = 满层 0.20（同项目满层近似口径）；触发按原文「施放共鸣技能」→ 用施放类型（e01/e11/e21/r5 都算）。
-  { id:"xly_ruizhi_elem", chr:"相里要", skill:"共鸣技能", dur:8, zone:"elem", elemType:"导电", value:0.20, name:"相里要固有·睿知 导电伤害加成+5%×4层(8s)", who:"相里要" },
   { id:"yl_c3_mult", chr:"吟霖", chain:3, skill:"任意", onlySkills:["e41"], dur:999, zone:"mult", value:0.55, name:"吟霖3链·审判之雷倍率+55%", who:"吟霖" },
   { id:"mu_22", chr:"漂泊者-气动", chain:5, dur:999, zone:"multType", value:0.2, skillTypes:["共鸣解放"], name:"漂泊者-气动5链·共鸣解放倍率+20%", who:"漂泊者-气动" },
   { id:"mu_23", chr:"漂泊者-气动", chain:6, dur:999, zone:"mult", value:0.3, onlySkills:["e21","e22"], name:"漂泊者-气动6链·缥缈无相倍率+30%", who:"漂泊者-气动" },
@@ -911,13 +887,10 @@ window.DATA_BUFFS = [
   //   · 「造成伤害提升」= 全伤害区 → zone:"dmg"
   //   · 层数：引擎没有「自己身上的层数」原语（DATA_STATES 也没有层衰减）→ 按**满层近似 0.60**（20%×3），
   //     窗口 5 秒并随每次空翻/变奏刷新。保守替代：把 value 改成 0.20（按 1 层算）或改 needFlag 手动门。
-  { id:"blt_c1_dmg", chr:"布兰特", chain:1, skills:["变1","空3","空7","空9"], forChr:["布兰特"], dur:5, zone:"dmg", value:0.60,
-    name:"布兰特1链·变奏/空翻后造成伤害+20%×3层(满层近似·5s)", who:"布兰特" },
   { id:"lp_c5_skdeep", chr:"露帕", chain:5, skills:["r11","r21"], dur:10, zone:"skilldeep", type:"共鸣解放", value:0.15, name:"露帕5链·变奏后共鸣解放加深+15%(10s)", who:"露帕" },
   { id:"lupa_c1_crit", chr:"露帕", chain:1, skill:"r01", dur:10, zone:"crit", value:0.20, name:"露帕1链·荣光后暴击+20%(10s)", who:"露帕" },
   { id:"lupa_c3_res", chr:"露帕", chain:3, skill:"r01", dur:35, zone:"res", elemType:"热熔", value:-0.15, team:true, name:"露帕3链·荣光期间全队无视15%热熔抗(35s)", who:"露帕" },
   { id:"lupa_c6_def", chr:"露帕", chain:6, skill:"任意", onlySkills:["e22","r01","r21"], dur:999, zone:"def", value:0.30, name:"露帕6链·狼舞极/荣光/你无法逃离忽视30%防御", who:"露帕" },
-  { id:"jy_c6_mult", chr:"忌炎", chain:6, skill:"任意", onlySkills:["r1"], dur:999, zone:"multAdd", value:240, name:"忌炎6链·锐意之势2层×120%(近似+240%)", who:"忌炎" },
   // —— v223：夏空/散华/卜灵 共鸣链（额外命中类见引擎）——
   { id:"xk_c4_def", chr:"夏空", chain:4, skill:"任意", forChr:["夏空"], onlySkills:["z21","r01","r11"], dur:999, zone:"def", value:0.45, name:"夏空4链·四拍重奏/共鸣解放无视45%防御", who:"夏空" },
   { id:"sh_c1_crit", chr:"散华", chain:1, skill:"a5", forChr:["散华"], dur:10, zone:"crit", value:0.15, name:"散华1链·第五段普攻后暴击+15%(10s)", who:"散华" },
@@ -1127,8 +1100,6 @@ window.DATA_BUFFS = [
   //     写法用类型词 `skill:"声骸"`（与折枝/相里要的 `skill:"共鸣技能"` 同一套，术语约定 §6.1/§6.3）。
   //   ★ 「可叠加2层」= 层数原语（103 号 G1 / 批 3）才能精确 → 本批按**满层 12%** 记账，
   //     归全局近似项 `stack_max`（98 号 §10.1 的「满层/固定层记账」族），不单独登记。
-  { id:"ktrl_pass_du", chr:"坎特蕾拉", skill:"声骸", dur:10, zone:"elem", elemType:"湮灭", value:0.12,
-    name:"坎特蕾拉固有「毒」·湮灭伤害加成+6%×2层(10s，可叠2层按满层近似)", who:"坎特蕾拉" },
   //   延奏技能·柔软触手 skill[5] 逐字：「下一位登场角色湮灭伤害加深20%，共鸣技能伤害加深25%，效果持续14秒，
   //   若切换至其他角色则该效果提前结束。」
   //   ★ 「湮灭伤害加深」= **属性加深**（elemdeep + elemType）—— 不能写成通用 `deep`（v361 纪律：属性只写名字里 = 全属性）。

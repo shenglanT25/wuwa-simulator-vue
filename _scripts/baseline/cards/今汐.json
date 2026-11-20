@@ -5,11 +5,11 @@
  "canonKey": "jin",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-20T14:43:42.133Z",
+ "generatedAt": "2026-11-20T15:44:38.783Z",
  "engine": {
-  "git": "74ea2e8",
+  "git": "3a6b80c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
+  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -277,78 +277,78 @@
     },
     {
      "chain": 1,
-     "dmg": 28574.955,
+     "dmg": 21809.651,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28574.955,
+       "dmg": 21809.651,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 28574.955,
+     "dmg": 21809.651,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28574.955,
+       "dmg": 21809.651,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 28574.955,
+     "dmg": 21809.651,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28574.955,
+       "dmg": 21809.651,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 28574.955,
+     "dmg": 21809.651,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28574.955,
+       "dmg": 21809.651,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 28574.955,
+     "dmg": 21809.651,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.92,
-       "dmg": 28574.955,
+       "dmg": 21809.651,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 41433.685,
+     "dmg": 31623.993,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 504.484,
-       "dmg": 41433.685,
+       "dmg": 31623.993,
        "auto": 0
       }
      ]
@@ -357,7 +357,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=28574.955 / c6=41433.685（共 3 档）"
+   "verifyNote": "链敏感：断点 c6=31623.993（共 2 档）"
   },
   {
    "id": "case/今汐/e11",
@@ -705,7 +705,7 @@
    "skillName": "技能伤害",
    "skillType": "变奏",
    "mult": 238.575,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -755,52 +755,52 @@
     },
     {
      "chain": 3,
-     "dmg": 17178.547,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17178.547,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 17178.547,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17178.547,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 17178.547,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17178.547,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 17178.547,
+     "dmg": 14149.228,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.575,
-       "dmg": 17178.547,
+       "dmg": 14149.228,
        "auto": 0
       }
      ]
@@ -809,7 +809,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=17178.547（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 14149.228）——按口径只存 1 条断言"
   }
  ],
  "comps": [

@@ -4248,8 +4248,19 @@
           if (legacyOnFn && legacyOnFn(cn)) continue;      // 旧内联分支还在跑 → 解释器不介入
           const chain = ((ECHO_CONFIG[c] || {}).chain) || 0;
           const res = {};
-          for (const rid in (def.res || {})) {
-            const r = def.res[rid];
+          // ★ v432 未建模批 3（层数族 · 通用原语）：`DATA_STATES[x].stack` 声明的每一层**自带一个资源**
+          //   —— 不必再在 `res` 里重复声明一次（重复声明时以 `res` 为准，`stack` 只补层数语义）。
+          //   合并成一份只读定义挂在 `st.resDef` 上：`_max` / `_set` / `_steps.clear` / `seedAxis` 统一读它。
+          //   为什么要有这个原语：层数族此前一律按「满 N 层」写成静态条目（值 = 每层值 × N、dur 刷新），
+          //   于是任何「层数没攒满」的轴都系统性偏大。见 109 号报告 §2。
+          const _resDefs = Object.assign({}, def.res || {});
+          for (const sid in (def.stack || {})) {
+            if (_resDefs[sid]) continue;
+            const sk = def.stack[sid] || {};
+            _resDefs[sid] = { label: sk.label || sid, max: (sk.max == null ? Infinity : sk.max), init: 0, _fromStack: true };
+          }
+          for (const rid in _resDefs) {
+            const r = _resDefs[rid];
             if (r.chainMin && chain < r.chainMin) { res[rid] = r.flag ? false : 0; continue; }
             if (r.flag) { res[rid] = !!r.init; continue; }
             // ★ v403：`res.<id>.init` 也允许写**表达式**（与 v378 的 `max` 同一口径；只读 chain/t 常量）
@@ -4263,9 +4274,11 @@
               : (Number(r.init) || 0);
           }
           map.set(cn, {
-            cn: cn, key: c, chain: chain, def: def, res: res, last: {},
+            cn: cn, key: c, chain: chain, def: def, res: res, resDef: _resDefs, last: {},
             // ★ v414 迁移批 3f：序列窗口（`def.seq` 声明的名单各一条空列表；见 _seqOf）
             seq: _seqInit(def),
+            // ★ v432：层数簿记（`def.stack` 声明的每一层：层数 n / 首层时刻 start / 窗口终点 until / 逐层时刻 at）
+            stk: _stkInit(def, res),
             mods: MODS.filter(function (m) { return chrCN(m.chr) === cn; }),
           });
         }
@@ -4274,18 +4287,162 @@
       // ★ v378 B6：`res.<id>.max` 允许写**表达式**（读 res.* / t / chain）
       //   用例：赞妮【焰光】上限随【灼焰形态】变化（100 / 150）——上限本身是状态量，不是常量。
       //   兼容：数字照旧；只有字符串才求值（既有声明全是数字，行为不变）。
+      // ★ v432：定义优先取 `res`，`res` 没声明时回落 `stack`（层数自带资源）
+      function _resDefOf(st, rid) {
+        const d = st.resDef || st.def.res || {};
+        if (d[rid]) return d[rid];
+        return (st.def.res || {})[rid] || null;
+      }
       function _max(st, rid, env) {
-        const r = (st.def.res || {})[rid];
+        const r = _resDefOf(st, rid);
         if (!r || r.flag || r.max == null) return Infinity;
         if (typeof r.max === "number") return r.max;
         const v = Number(_num(r.max, env || _env(st.res, null, 0, { chain: st.chain, mode: _modeOf(st) }, st)));
         return isFinite(v) ? v : Infinity;
       }
-      function _set(st, rid, v, env) {
-        const r = (st.def.res || {})[rid];
-        const isFlag = !!(r && r.flag);
-        st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid, env), Number(v) || 0);
+      // ============================================================
+      //  ★ v432 未建模批 3：**自己身上的层数**（`DATA_STATES[x].stack`）—— 通用原语，不认角色名。
+      // ------------------------------------------------------------
+      //  来历（103 号 §2.18 / 98 号 §10.1 / 109 号报告 §1）：层数族此前一律写成**静态条目**
+      //    （值 = 每层值 × 上限层数、dur 刷新）→ 那些「层数没攒满」的轴系统性偏大。缺的不是「层数」这个数，
+      //    而是三件事：① **层的计时**（每层持续 N 秒、叠满刷新 / 逐层独立不刷新 / 不衰减）
+      //              ② **层数 × 每层值** 的合成（值随层数变，不是常量）
+      //              ③ **衰减点**（哪一刻算过期 —— 必须在 `nowActive` 快照之前）
+      //  形状（数据侧）：
+      //    stack: {
+      //      <层名>: { label, max: 4 | "chain >= 3 ? 4 : 2", dur: 6 | "…", decay: "refresh"|"layer"|"none",
+      //               buff: [ { id?, zone, per(每层值)|value, elemType/onlySkills/onlyTypes/type/effect/
+      //                         team/scope/forChr/skillTypes, min?(至少要几层), if?, name? } ],
+      //               note }
+      //    }
+      //    · 层数本身 = 资源 `res.<层名>`（`gain` / `set` / `clear` / `take` 老原语直接可用，
+      //      `_set` 里自动维护计时簿记）；`max` 支持表达式（按链数变上限，与 `res.max` 同一口径）。
+      //    · `decay:"refresh"`（缺省）= 整窗刷新（拿层时 `until = t + dur`，扣层不缩短窗口）；
+      //      `"layer"` = **逐层独立计时**（原文「每次叠加时不刷新持续时间」）；
+      //      `"none"` = 不衰减（只能被显式 `clear`/消耗，如「锐意之势」）。
+      //    · `buff` 每条 = 一条「值 = 每层值 × 当前层数、窗口 = [首层时刻, until]」的生效 buff；
+      //      层数归零 / `min` 不满足 / `if` 不成立时**删掉**它（与旧静态条目的撤销半边同形）。
+      //  钩子位置（契约）：`stackStep` 必须在 `nowActive` 快照**之前**、`TL.triggerBuffs` **之后** ——
+      //    这样「上一击叠到的层」从这一击起生效（与静态条目同一刻），而「本击叠的层」不影响本击
+      //    （原文「普攻命中时 +3%」的语义本来就是这样）。见 26 号 §4.35 D149。
+      // ============================================================
+      function _stkInit(def, res) {
+        const out = {};
+        const sp = (def && def.stack) || {};
+        for (const sid in sp) {
+          const n = Number(res[sid]) || 0;
+          out[sid] = { n: n, start: n > 0 ? 0 : -1, until: n > 0 ? 999 : -1, at: [] };
+        }
+        return out;
       }
+      // 层的持续时间（秒；`dur` 可写表达式，缺省 999 = 事实上不衰减）
+      function _stackDur(st, spec, t) {
+        if (String((spec || {}).decay || "refresh") === "none") return 1e9;
+        const d = (spec || {}).dur;
+        if (typeof d === "number") return d;
+        if (d == null) return 999;
+        const v = Number(_num(d, _env(st.res, null, t, { chain: st.chain, mode: _modeOf(st) }, st)));
+        return isFinite(v) ? v : 999;
+      }
+      // 层数变化时的计时簿记（`_set` 调用；prev → nv）
+      function _stackSync(st, rid, prev, nv, t) {
+        const spec = (st.def.stack || {})[rid] || {};
+        const s = st.stk && st.stk[rid];
+        if (!s) return;
+        const dur = _stackDur(st, spec, t);
+        const layerMode = String(spec.decay || "refresh") === "layer";
+        if (nv > prev) {
+          if (prev <= 0) s.start = t;
+          if (layerMode) {
+            if (s.at.length < prev) { const pad = (s.start >= 0 ? s.start : t); while (s.at.length < prev) s.at.push(pad); }
+            for (let i = prev; i < nv; i++) s.at.push(t);
+            while (s.at.length > nv) s.at.shift();
+            s.until = s.at.length ? (Math.max.apply(null, s.at) + dur) : -1;
+          } else {
+            s.until = t + dur;
+          }
+        } else if (nv < prev) {
+          if (layerMode) {
+            while (s.at.length > nv) s.at.pop();
+            s.until = s.at.length ? (Math.max.apply(null, s.at) + dur) : -1;
+          }
+        }
+        if (nv <= 0) { s.n = 0; s.start = -1; s.until = -1; s.at.length = 0; }
+        else s.n = nv;
+      }
+      // 每事件一次：衰减 → 按当前层数重写「每层 buff」。必须在 `nowActive` 快照之前。
+      function stackStep(map, t, buffMap) {
+        if (!map || !map.size) return;
+        const tt = t || 0;
+        for (const st of map.values()) {
+          const sp = st.def.stack;
+          if (!sp) continue;
+          for (const sid in sp) {
+            const spec = sp[sid] || {};
+            const s = (st.stk || {})[sid];
+            if (!s) continue;
+            const dur = _stackDur(st, spec, tt);
+            const decay = String(spec.decay || "refresh");
+            // ① 衰减（与 `nowActive` 的窗口口径一致：末端含等 —— `t > 到期` 才算过期）
+            if (decay === "layer") {
+              if (s.at.length !== s.n) {
+                if (s.at.length < s.n) { const pad = (s.start >= 0 ? s.start : tt); while (s.at.length < s.n) s.at.push(pad); }
+                while (s.at.length > s.n) s.at.pop();
+              }
+              const kept = s.at.filter(function (ts) { return !(tt > ts + dur); });
+              if (kept.length !== s.at.length) {
+                s.at = kept; s.n = kept.length; st.res[sid] = kept.length;
+                if (!kept.length) { s.start = -1; s.until = -1; }
+                else { s.start = kept[0]; s.until = Math.max.apply(null, kept) + dur; }
+              }
+            } else if (decay !== "none") {
+              if (s.n > 0 && tt > s.until) { s.n = 0; st.res[sid] = 0; s.start = -1; s.until = -1; }
+            }
+            // ② 每层 buff
+            const list = spec.buff || [];
+            if (!list.length || !buffMap) continue;
+            const env = _env(st.res, null, tt, { chain: st.chain, mode: _modeOf(st) }, st);
+            for (const bf of list) {
+              const bid = String(_tpl(bf.id == null ? ("stk_" + sid) : bf.id, env));
+              let ok = s.n > 0;
+              if (ok && bf.min != null && !(s.n >= Number(_num(bf.min, env)))) ok = false;
+              if (ok && bf.if && !_num(bf.if, env)) ok = false;
+              if (!ok) { if (buffMap.has(bid)) buffMap.delete(bid); continue; }
+              const per = Number(_num(bf.per == null ? (bf.value == null ? 0 : bf.value) : bf.per, env)) || 0;
+              const o = {
+                id: bid, name: bf.name ? _tpl(bf.name, env) : bid, zone: bf.zone,
+                value: per * s.n, start: s.start, end: s.until, who: bf.who || st.cn,
+              };
+              if (bf.elemType) o.elemType = bf.elemType;
+              if (bf.type) o.type = bf.type;
+              if (bf.effect) o.effect = String(_tpl(bf.effect, env));
+              if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
+              if (bf.onlyTypes) o.onlyTypes = bf.onlyTypes.slice();
+              if (bf.skillTypes) o.skillTypes = bf.skillTypes.slice();
+              if (bf.scope) o.scope = bf.scope;
+              if (bf.team) o.team = true;
+              if (bf.forChr) o.forChr = _recipsOf(bf, env, null) || bf.forChr.slice();
+              // ★ v432：**归属必须显式**（声明侧 buff 不像静态条目那样带 `chr`）——
+              //   缺省 = 只给声明者自己（`forChr:[self]` + `scope:"self"`），要全队就写 `team:true`。
+              //   不这么写的话，一条「布兰特造成伤害 +20%」会漏到队友头上（本批首次实测就到过：
+              //   奥古斯塔的对比卡比值被布兰特/丹瑾那几条攻击体 buff 顶高，见 109 号 §4.2）。
+              if (!o.team && !o.forChr) { o.forChr = [st.cn]; o.scope = o.scope || "self"; }
+              buffMap.set(bid, o);
+            }
+          }
+        }
+      }
+      function _set(st, rid, v, env) {
+        const r = _resDefOf(st, rid);
+        const isFlag = !!(r && r.flag);
+        const prev = Number(st.res[rid]) || 0;
+        st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid, env), Number(v) || 0);
+        // ★ v432：层数资源（`stack` 声明过）→ 维护计时簿记
+        if (!isFlag && st.def.stack && st.def.stack[rid]) {
+          _stackSync(st, rid, prev, Number(st.res[rid]) || 0, (env && env.t) || 0);
+        }
+      }
+
       //   ★ v412 迁移批 3d（26 号 §4.21 D78）：第 5 参 `burstNames` = 本次**效应结算**里发生的「引爆」效应名数组。
       //     只有 `phase:"afterEffects"` 这一档传得进来（别的档在效应结算之前/之后，拿不到这份清单）——
       //     所以 `when.burst` 写在别的 phase 里等于永不触发，schema-check 把它当硬错误拦。
@@ -4386,7 +4543,7 @@
         }
         if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env), env);
         if (Array.isArray(rule.clear)) for (const rid of rule.clear) {
-          const r = (st.def.res || {})[rid];
+          const r = _resDefOf(st, rid);
           _set(st, rid, r && r.flag ? false : 0, env);
         }
         // ★ v414 迁移批 3f（26 号 §4.24 D88）：序列窗口 —— 入栈 / 清空（与 take/gain/set/clear 同序）
@@ -4690,14 +4847,21 @@
           if (!spec) continue;
           const row = (axis || []).filter(function (r) { return chrCN(r.chr) === st.cn; })[0] || {};
           for (const rid in spec) {
-            const def = (st.def.res || {})[rid] || {};
+            const def = _resDefOf(st, rid) || {};
             const raw = row[spec[rid]];
             if (raw === undefined || raw === null || raw === "") {
               st.res[rid] = def.flag ? !!def.init : (Number(def.init) || 0);
+              if (st.def.stack && st.def.stack[rid] && st.stk && st.stk[rid]) {
+                st.stk[rid] = { n: Number(st.res[rid]) || 0, start: (Number(st.res[rid]) > 0 ? 0 : -1), until: 999, at: [] };
+              }
               continue;
             }
             const cap = (typeof def.max === "number") ? def.max : Infinity;
             st.res[rid] = Math.max(0, Math.min(cap, Number(raw) || 0));
+            // ★ v432：轴行手填的层数也要进计时簿记（首个事件时刻之前算作已存在）
+            if (st.def.stack && st.def.stack[rid] && st.stk && st.stk[rid]) {
+              st.stk[rid] = { n: Number(st.res[rid]) || 0, start: (Number(st.res[rid]) > 0 ? 0 : -1), until: 999, at: [] };
+            }
           }
         }
       }
@@ -5429,6 +5593,9 @@
         //   fieldGate → 每事件、在 TL.triggerBuffs **之后**（段位门 + 静态条目窗口改写）；
         //   fieldView → 只读视图（测试/诊断/UI，替代旧 `starField`）。
         initFields: initFields, fieldStep: fieldStep, fieldGate: fieldGate, fieldView: fieldView,
+        // ★ v432 未建模批 3：**自己身上的层数**（`DATA_STATES[x].stack`）的每事件推进入口 ——
+        //   衰减过期层 + 按当前层数重写「每层 buff」。位置在 `nowActive` 快照之前（见 stackStep 上方注释）。
+        stackStep: stackStep,
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
         //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
         afterEffects: afterEffects,
@@ -7488,6 +7655,11 @@
         //     （守岸人 1 链星域 40 秒、条目自身 dur=30 → 不改写就丢掉最后 10 秒，每次 −493.392，见 80 号 §3.3）；
         //   · 段位门：场地段位 < 条目要求的段位 → `gated`（挂着但这个时刻不生效，账本里仍可见）。
         if (_fields.length) Mech.fieldGate(_fields, buffMap);
+        // ★ v432 未建模批 3（层数族）：**自己身上的层数**的衰减 + 每层 buff 重写。
+        //   位置是契约：必须在下一行的 `nowActive` 快照**之前**（上一击叠到的层从这一击起生效，
+        //   与旧的静态「满层」条目同一刻）；也不能早到 `TL.triggerBuffs` 之前（那时静态条目还没进表，
+        //   同名 id 会被覆盖掉）。见 26 号 §4.35 D149。
+        if (_mech.size && window.Mech && Mech.stackStep) Mech.stackStep(_mech, ev.t || 0, buffMap);
         // 三态·强制生效：不等触发条件，本行直接把该 buff 注入生效列表（dur>=999 视为常驻）
         if (_onIds3.length) {
           for (const _fid of _onIds3) {

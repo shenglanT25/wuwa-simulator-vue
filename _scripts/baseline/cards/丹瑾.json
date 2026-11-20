@@ -5,11 +5,11 @@
  "canonKey": "丹瑾",
  "elem": "湮灭",
  "role": "主C（重击/",
- "generatedAt": "2026-11-20T14:43:42.453Z",
+ "generatedAt": "2026-11-20T15:44:39.090Z",
  "engine": {
-  "git": "74ea2e8",
+  "git": "3a6b80c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
+  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -252,78 +252,78 @@
     },
     {
      "chain": 1,
-     "dmg": 6276.625,
+     "dmg": 5609.511,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.84,
-       "dmg": 6276.625,
+       "dmg": 5609.511,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 6276.625,
+     "dmg": 5609.511,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.84,
-       "dmg": 6276.625,
+       "dmg": 5609.511,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 6276.625,
+     "dmg": 5609.511,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.84,
-       "dmg": 6276.625,
+       "dmg": 5609.511,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 6276.625,
+     "dmg": 5609.511,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.84,
-       "dmg": 6276.625,
+       "dmg": 5609.511,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 6742.942,
+     "dmg": 6026.265,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.84,
-       "dmg": 6742.942,
+       "dmg": 6026.265,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 6742.942,
+     "dmg": 6026.265,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.84,
-       "dmg": 6742.942,
+       "dmg": 6026.265,
        "auto": 0
       }
      ]
@@ -332,7 +332,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=6276.625 / c5=6742.942（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=6026.265（共 2 档）"
   },
   {
    "id": "case/丹瑾/e21",
@@ -365,78 +365,78 @@
     },
     {
      "chain": 1,
-     "dmg": 5463.061,
+     "dmg": 4882.417,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 112.14,
-       "dmg": 5463.061,
+       "dmg": 4882.417,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 5463.061,
+     "dmg": 4882.417,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 112.14,
-       "dmg": 5463.061,
+       "dmg": 4882.417,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 5463.061,
+     "dmg": 4882.417,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 112.14,
-       "dmg": 5463.061,
+       "dmg": 4882.417,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 5463.061,
+     "dmg": 4882.417,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 112.14,
-       "dmg": 5463.061,
+       "dmg": 4882.417,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 5868.935,
+     "dmg": 5245.152,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 112.14,
-       "dmg": 5868.935,
+       "dmg": 5245.152,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 5868.935,
+     "dmg": 5245.152,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 112.14,
-       "dmg": 5868.935,
+       "dmg": 5245.152,
        "auto": 0
       }
      ]
@@ -445,7 +445,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=5463.061 / c5=5868.935（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=5245.152（共 2 档）"
   },
   {
    "id": "case/丹瑾/r1",
@@ -478,78 +478,78 @@
     },
     {
      "chain": 1,
-     "dmg": 17601.766,
+     "dmg": 15647.886,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 392.72,
-       "dmg": 17601.766,
+       "dmg": 15647.886,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 17601.766,
+     "dmg": 15647.886,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 392.72,
-       "dmg": 17601.766,
+       "dmg": 15647.886,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 20323.689,
+     "dmg": 18067.662,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 392.72,
-       "dmg": 20323.689,
+       "dmg": 18067.662,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 20323.689,
+     "dmg": 18067.662,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 392.72,
-       "dmg": 20323.689,
+       "dmg": 18067.662,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 21684.65,
+     "dmg": 19277.55,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 392.72,
-       "dmg": 21684.65,
+       "dmg": 19277.55,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 21684.65,
+     "dmg": 19277.55,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 392.72,
-       "dmg": 21684.65,
+       "dmg": 19277.55,
        "auto": 0
       }
      ]
@@ -558,7 +558,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=17601.766 / c3=20323.689 / c5=21684.650（共 4 档）"
+   "verifyNote": "链敏感：断点 c3=18067.662 / c5=19277.550（共 3 档）"
   },
   {
    "id": "case/丹瑾/z11",
@@ -591,78 +591,78 @@
     },
     {
      "chain": 1,
-     "dmg": 24097.524,
+     "dmg": 21422.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 417.55,
-       "dmg": 24097.524,
+       "dmg": 21422.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 24097.524,
+     "dmg": 21422.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 417.55,
-       "dmg": 24097.524,
+       "dmg": 21422.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 24097.524,
+     "dmg": 21422.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 417.55,
-       "dmg": 24097.524,
+       "dmg": 21422.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 24097.524,
+     "dmg": 21422.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 417.55,
-       "dmg": 24097.524,
+       "dmg": 21422.583,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 25544.533,
+     "dmg": 22708.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 417.55,
-       "dmg": 25544.533,
+       "dmg": 22708.967,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 27434.911,
+     "dmg": 24599.345,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 417.55,
-       "dmg": 27434.911,
+       "dmg": 24599.345,
        "auto": 0
       }
      ]
@@ -671,7 +671,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=24097.524 / c5=25544.533 / c6=27434.911（共 4 档）"
+   "verifyNote": "链敏感：断点 c5=22708.967 / c6=24599.345（共 3 档）"
   },
   {
    "id": "case/丹瑾/变1",
@@ -704,78 +704,78 @@
     },
     {
      "chain": 1,
-     "dmg": 8912.037,
+     "dmg": 7922.758,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.84,
-       "dmg": 8912.037,
+       "dmg": 7922.758,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 8912.037,
+     "dmg": 7922.758,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.84,
-       "dmg": 8912.037,
+       "dmg": 7922.758,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 8912.037,
+     "dmg": 7922.758,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.84,
-       "dmg": 8912.037,
+       "dmg": 7922.758,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 8912.037,
+     "dmg": 7922.758,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.84,
-       "dmg": 8912.037,
+       "dmg": 7922.758,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 9601.112,
+     "dmg": 8535.343,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.84,
-       "dmg": 9601.112,
+       "dmg": 8535.343,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 9601.112,
+     "dmg": 8535.343,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.84,
-       "dmg": 9601.112,
+       "dmg": 8535.343,
        "auto": 0
       }
      ]
@@ -784,7 +784,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=8912.037 / c5=9601.112（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=8535.343（共 2 档）"
   }
  ],
  "comps": [

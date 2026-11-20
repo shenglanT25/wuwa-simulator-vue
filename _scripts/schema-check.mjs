@@ -572,7 +572,9 @@ for (const [k, ids] of Object.entries(byChain)) {
 for (const chr of Object.keys(STATES)) {
   if (chr.startsWith("_")) continue;
   const st = STATES[chr] || {};
-  const resIds = Object.keys(st.res || {});
+  // ★ v432 未建模批 3：`stack` 声明的层数**自带一个资源**（引擎 `initTeam` 会把它并进 `res`）——
+  //   所以资源白名单 = `res` ∪ `stack`。层数本身仍然只能用 gain/set/clear/take 这些老原语写。
+  const resIds = Object.keys(st.res || {}).concat(Object.keys(st.stack || {})).filter((k, i, a) => a.indexOf(k) === i);
   const flags = resIds.filter(k => (st.res[k] || {}).flag);
   const used = new Set(), flagsUsed = new Set();
   for (const [i, rule] of (st.rules || []).entries()) {

@@ -5,11 +5,11 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-11-20T14:43:41.671Z",
+ "generatedAt": "2026-11-20T15:44:38.325Z",
  "engine": {
-  "git": "74ea2e8",
+  "git": "3a6b80c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
+  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -405,65 +405,65 @@
     },
     {
      "chain": 2,
-     "dmg": 24972.672,
+     "dmg": 21684.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 322.08,
-       "dmg": 24972.672,
+       "dmg": 21684.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 24972.672,
+     "dmg": 21684.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 322.08,
-       "dmg": 24972.672,
+       "dmg": 21684.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 24972.672,
+     "dmg": 21684.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 322.08,
-       "dmg": 24972.672,
+       "dmg": 21684.631,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 44950.809,
+     "dmg": 39032.336,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 579.744,
-       "dmg": 44950.809,
+       "dmg": 39032.336,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 44950.809,
+     "dmg": 39032.336,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 579.744,
-       "dmg": 44950.809,
+       "dmg": 39032.336,
        "auto": 0
       }
      ]
@@ -472,7 +472,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=24972.672 / c5=44950.809（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=39032.336（共 2 档）"
   },
   {
    "id": "case/洛可可/z13",
@@ -518,65 +518,65 @@
     },
     {
      "chain": 2,
-     "dmg": 27746.896,
+     "dmg": 24093.585,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.86,
-       "dmg": 27746.896,
+       "dmg": 24093.585,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 27746.896,
+     "dmg": 24093.585,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.86,
-       "dmg": 27746.896,
+       "dmg": 24093.585,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 27746.896,
+     "dmg": 24093.585,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.86,
-       "dmg": 27746.896,
+       "dmg": 24093.585,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 49944.413,
+     "dmg": 43368.454,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 644.148,
-       "dmg": 49944.413,
+       "dmg": 43368.454,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 49944.413,
+     "dmg": 43368.454,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 644.148,
-       "dmg": 49944.413,
+       "dmg": 43368.454,
        "auto": 0
       }
      ]
@@ -585,7 +585,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=27746.896 / c5=49944.413（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=43368.454（共 2 档）"
   },
   {
    "id": "case/洛可可/r1",
@@ -1020,19 +1020,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 47990.356,
+    "targetDmg": 41671.678,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 572.576,
-      "dmg": 47990.356,
+      "dmg": 41671.678,
       "auto": 0
      }
     ],
-    "soloDmg": 27746.896,
+    "soloDmg": 24093.585,
     "soloHits": 1,
-    "ratio": 1.729575661,
+    "ratio": 1.729575653,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1249,17 +1249,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 27746.896,
+    "targetDmg": 24093.585,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 357.86,
-      "dmg": 27746.896,
+      "dmg": 24093.585,
       "auto": 0
      }
     ],
-    "soloDmg": 27746.896,
+    "soloDmg": 24093.585,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -1478,19 +1478,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 70312.915,
+    "targetDmg": 61055.125,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 579.744,
-      "dmg": 70312.915,
+      "dmg": 61055.125,
       "auto": 0
      }
     ],
-    "soloDmg": 44950.809,
+    "soloDmg": 39032.336,
     "soloHits": 1,
-    "ratio": 1.564219122,
+    "ratio": 1.564219087,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

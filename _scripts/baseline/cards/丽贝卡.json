@@ -5,11 +5,11 @@
  "canonKey": "丽贝卡",
  "elem": "导电",
  "role": "主C（骇破/",
- "generatedAt": "2026-11-20T14:43:43.314Z",
+ "generatedAt": "2026-11-20T15:44:39.924Z",
  "engine": {
-  "git": "74ea2e8",
+  "git": "3a6b80c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
+  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -229,97 +229,97 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8592.348,
+     "dmg": 8038.896,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 8592.348,
+       "dmg": 8038.896,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 8592.348,
+     "dmg": 8038.896,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 8592.348,
+       "dmg": 8038.896,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 8592.348,
+     "dmg": 8038.896,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 8592.348,
+       "dmg": 8038.896,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 8592.348,
+     "dmg": 8038.896,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 8592.348,
+       "dmg": 8038.896,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 9115.971,
+     "dmg": 8528.791,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 9115.971,
+       "dmg": 8528.791,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 9115.971,
+     "dmg": 8528.791,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 9115.971,
+       "dmg": 8528.791,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 29747.6,
+     "dmg": 27831.491,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 9115.971,
+       "dmg": 8528.791,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 900,
-       "dmg": 20631.629,
+       "dmg": 19302.7,
        "auto": 0
       }
      ]
@@ -328,7 +328,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=9115.971 / c6=29747.600（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=8528.791 / c6=27831.491（共 3 档）"
   },
   {
    "id": "case/丽贝卡/z41",
@@ -348,97 +348,97 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5852.409,
+     "dmg": 5475.443,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 5852.409,
+       "dmg": 5475.443,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 5852.409,
+     "dmg": 5475.443,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 5852.409,
+       "dmg": 5475.443,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 5852.409,
+     "dmg": 5475.443,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 5852.409,
+       "dmg": 5475.443,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 5852.409,
+     "dmg": 5475.443,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 5852.409,
+       "dmg": 5475.443,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 6159.573,
+     "dmg": 5762.822,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 6159.573,
+       "dmg": 5762.822,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 6159.573,
+     "dmg": 5762.822,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 6159.573,
+       "dmg": 5762.822,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 26076.28,
+     "dmg": 24396.649,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 6159.573,
+       "dmg": 5762.822,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 900,
-       "dmg": 19916.707,
+       "dmg": 18633.827,
        "auto": 0
       }
      ]
@@ -447,7 +447,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=6159.573 / c6=26076.280（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=5762.822 / c6=24396.649（共 3 档）"
   },
   {
    "id": "case/丽贝卡/r02",

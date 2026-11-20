@@ -5,11 +5,11 @@
  "canonKey": "安可",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-20T14:43:42.661Z",
+ "generatedAt": "2026-11-20T15:44:39.284Z",
  "engine": {
-  "git": "74ea2e8",
+  "git": "3a6b80c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
+  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -228,7 +228,7 @@
    "skillName": "白咩·失控之炎伤害",
    "skillType": "共鸣解放",
    "mult": 334,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -317,13 +317,13 @@
     },
     {
      "chain": 6,
-     "dmg": 16277.137,
+     "dmg": 14987.679,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 334,
-       "dmg": 16277.137,
+       "dmg": 14987.679,
        "auto": 0
       }
      ]
@@ -332,7 +332,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=16277.137（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 14987.679）——按口径只存 1 条断言"
   },
   {
    "id": "case/安可/r11",
@@ -430,13 +430,13 @@
     },
     {
      "chain": 6,
-     "dmg": 41594.224,
+     "dmg": 38299.173,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 773.73,
-       "dmg": 41594.224,
+       "dmg": 38299.173,
        "auto": 0
       }
      ]
@@ -445,7 +445,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=38299.173 / c6=41594.224（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=38299.173（共 2 档）"
   },
   {
    "id": "case/安可/a21",
@@ -454,7 +454,7 @@
    "skillName": "黑咩·胡闹第一段伤害",
    "skillType": "普攻",
    "mult": 180.36,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -543,13 +543,13 @@
     },
     {
      "chain": 6,
-     "dmg": 9514.574,
+     "dmg": 8760.839,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 180.36,
-       "dmg": 9514.574,
+       "dmg": 8760.839,
        "auto": 0
       }
      ]
@@ -558,7 +558,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=9514.574（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 8760.839）——按口径只存 1 条断言"
   },
   {
    "id": "case/安可/e11",
@@ -656,13 +656,13 @@
     },
     {
      "chain": 6,
-     "dmg": 20183.64,
+     "dmg": 18584.714,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 339.16,
-       "dmg": 20183.64,
+       "dmg": 18584.714,
        "auto": 0
       }
      ]
@@ -671,7 +671,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=18584.714 / c6=20183.640（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=18584.714（共 2 档）"
   },
   {
    "id": "case/安可/变1",
@@ -680,7 +680,7 @@
    "skillName": "技能伤害",
    "skillType": "变奏",
    "mult": 198.81,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -769,13 +769,13 @@
     },
     {
      "chain": 6,
-     "dmg": 9688.795,
+     "dmg": 8921.259,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 9688.795,
+       "dmg": 8921.259,
        "auto": 0
       }
      ]
@@ -784,7 +784,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=9688.795（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 8921.259）——按口径只存 1 条断言"
   }
  ],
  "comps": [
