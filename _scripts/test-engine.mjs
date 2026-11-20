@@ -205,7 +205,7 @@ const BASELINE = {
   //     Σ效应伤害 28,249.41 → 27,471.98（−777.43）⇒ KPI −778（四舍五入）。
   //   今折守队里没有任何异常效应（effTotal = 0），所以一位不动；探针 .jxai\tmp\probe65.mjs。
   plan_jin: 1091342,
-  plan_zanfei: 2392877,
+  plan_zanfei: 2481431,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -9860,12 +9860,12 @@ export async function runAll() {
     const seven = ["吟霖","卡卡罗","凌阳","秋水","莫特斐","维里奈","鉴心"];
     c314 = o.missing.length === 0
       && seven.every((c) => o.legacy[c] === false)
-      && o.totalAppendRules === 8
-      && o.tags.length === 8
-      && o.zones.length === 1 && o.zones[0] === "莫特斐"
+      && o.totalAppendRules === 10
+      && o.tags.length === 10
+      && o.zones.length === 3 && o.zones.every(function(x){ return x === "莫特斐"; })   // v431：C1 + 基础浮翼狂想（普攻/重击）
       && Object.keys(o.caps).sort().join(",") === ["卡卡罗","秋水","莫特斐"].sort().join(",");
     n314 = "7 人 legacy 全部关闭（声明式）" + JSON.stringify(o.legacy)
-      + "｜append 规则共 " + o.totalAppendRules + " 条（7 条机制 = 8 条规则，莫特斐一等分 C1/C5）"
+      + "｜append 规则共 " + o.totalAppendRules + " 条（7 条机制 = 8 条规则 + v431 莫特斐基础【浮翼狂想】普攻1发/重击2发 = 10 条）"
       + "｜带 tag 的 " + o.tags.length + " 条｜by:\"owner\" 只有 " + JSON.stringify(o.zones)
       + "（跨角色协同）｜split（逐发一行）用在 " + JSON.stringify(Object.keys(o.caps));
   } catch (e) { n314 = String(e.message); }
@@ -16440,7 +16440,7 @@ export async function runAll() {
       && o.mcs[0] > 0 && o.mcs[1] === 5 && near(o.mcs[0] / o.mcsT1[0], 5, 1e-6)   // 5 跳；ticks=1 → 1/5
       && o.mcsT1[1] === 1
       && near(o.mcsDmg, o.mcsDmgT1)                              // 治疗不参与直伤
-      && o.planA.cum === 2392877 && o.planB.cum === 2392877 && o.planC.cum === 2392877
+      && o.planA.cum === 2481431 && o.planB.cum === 2481431 && o.planC.cum === 2481431
       && o.planA.hits === o.planB.hits && o.planB.hits === o.planC.hits
       && o.planA.heal > 0 && o.planB.heal === 0;                  // 只进 healTotal
     n410 = "① 维里奈 C6 星星花绽放四段（协同 = r2 那一跳）：z11 " + w.z11[0] + " / 空11 " + w['空11'][0]
@@ -16944,6 +16944,363 @@ export async function runAll() {
       + "｜切回一位不差 " + (eq(o.c3_back.cum, o.c3_on.cum)) + "｜③ 攻击 +6% 两档都 " + (o.c3_off.atk[0] * 100) + "%（不吃阶级 ✓）";
   } catch (e) { n419 = String(e.message); }
   add("C419", "露帕追猎目标阶级(批2)", c419, n419);
+
+  // ==========================================================================
+  //  ★ v431 · 未建模机制批 1c（A 类「纯接线」剩余项）
+  //  六条：赞妮 延1 两条 + e12 视为光噪（A16/A17/A20）｜仇远 万钧一断（A21）｜
+  //        奥古斯塔 C2/C6 阈值动态（A31/A32）｜莫特斐 基础【浮翼狂想】（A13）｜
+  //        景燃 C6【万鬼同行】（A41）｜漂泊者-导电 归枢 untilLeave（A43）
+  //  每条都带反向自证（把声明改坏 → 数字/次数必须回落到改前）。
+  // ==========================================================================
+
+  // C420 赞妮 延1 两条（A16/A17）+ e12 视为光噪（A20）
+  //   原文（`_scripts\_appfeng-cache\1507.json`）：
+  //     skill[5] 来日道标「造成赞妮150%攻击的衍射伤害并清空其拥有的【烈阳余烬】。造成伤害前目标每拥有1层
+  //       【烈阳余烬】受到该伤害提升10%，此次伤害同时视为【光噪效应】伤害。队伍中除赞妮以外的角色对
+  //       拥有【烈阳余烬】的目标造成的衍射伤害加深20%，持续20秒。」
+  //     skill[1] 破袭反击(e12)「此次伤害同时视为【光噪效应】伤害」
+  //   断言：① 延1 有/无余烬 vulnMult 1.2 vs 1.1；② 延1 之后余烬清零 → 第二次回到 1.1；
+  //        ③ 队友（菲比）衍射伤害 ×1.2（20 秒内）、25 秒后 ×1.0；④ e12 吃斩棘的「光噪加深 20%」；
+  //        ⑤ 反向自证：摘掉 A16 的 add 规则 → 两次延1 一样；删掉 e12 的 effect → 回到 ×1.0。
+  let c420 = false, n420 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('赞妮'); ensureChar('菲比');
+      var cfg = ECHO_CONFIG['赞妮'] = ECHO_CONFIG['赞妮'] || {};
+      var bk = cfg.chain; cfg.chain = 0;
+      var out = {};
+      // ① 余烬链：菲比 r1（附加光噪 → 转烈阳余烬）→ 赞妮 a1 → 延1 → 延1
+      out.yan = runSimulation([mk(1,'菲比','r1'), mk(2,'zan','a1'), mk(3,'zan','延1'), mk(5,'zan','延1')], null)
+        .hits.filter(function(h){ return h.sid==='延1'; })
+        .map(function(h){ return [h.t, +h.dmg.toFixed(6), h.detail.vulnMult]; });
+      // ② 无光噪的对照组
+      out.plain = runSimulation([mk(3,'zan','延1')], null)
+        .hits.filter(function(h){ return h.sid==='延1'; })[0];
+      out.plainV = out.plain.detail.vulnMult;
+      // ③ 队伍衍射加深（菲比 3 秒 / 25 秒）
+      var sw = runSimulation([mk(1,'zan','延1'), mk(3,'菲比','a01'), mk(25,'菲比','a01')], null);
+      var nw = runSimulation([mk(3,'菲比','a01'), mk(25,'菲比','a01')], null);
+      out.deepIn = +sw.hits.filter(function(h){return h.sid==='a01';})[0].dmg.toFixed(6);
+      out.deepOut = +sw.hits.filter(function(h){return h.sid==='a01';})[1].dmg.toFixed(6);
+      out.deepBase = +nw.hits.filter(function(h){return h.sid==='a01';})[0].dmg.toFixed(6);
+      // ④ e12「视为光噪」：先 e11 开斩棘（光噪加深 20%）
+      out.e12 = +runSimulation([mk(1,'zan','e11'), mk(3,'zan','e12')], null)
+        .hits.filter(function(h){return h.sid==='e12';})[0].dmg.toFixed(6);
+      var s12 = (SKILLS['赞妮']||[]).filter(function(x){return x.id==='e12';})[0];
+      var bkEff = s12.effect; delete s12.effect;
+      out.e12Off = +runSimulation([mk(1,'zan','e11'), mk(3,'zan','e12')], null)
+        .hits.filter(function(h){return h.sid==='e12';})[0].dmg.toFixed(6);
+      s12.effect = bkEff;
+      // ⑤ 反向自证：摘掉 A16 的 vuln 规则
+      var R = DATA_STATES['赞妮'].rules;
+      var vip = -1;
+      for (var i=0;i<R.length;i++) if (R[i].add && R[i].add.vuln) vip = i;
+      out.vipFound = vip >= 0;
+      var keep = R.splice(vip, 1)[0];
+      out.yanNo = runSimulation([mk(1,'菲比','r1'), mk(2,'zan','a1'), mk(3,'zan','延1')], null)
+        .hits.filter(function(h){ return h.sid==='延1'; })[0].detail.vulnMult;
+      R.splice(vip, 0, keep);
+      out.yanBack = runSimulation([mk(1,'菲比','r1'), mk(2,'zan','a1'), mk(3,'zan','延1')], null)
+        .hits.filter(function(h){ return h.sid==='延1'; })[0].detail.vulnMult;
+      cfg.chain = bk;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const y = o.yan;
+    c420 = o.vipFound && y.length === 2
+      && near(y[0][2], 1.2) && near(y[1][2], 1.1)          // 有/无余烬；延1 之后清零
+      && near(o.plainV, 1.1)                                // 对照组 = 1.1
+      && near(o.deepIn / o.deepBase, 1.2) && near(o.deepOut / o.deepBase, 1.0)   // 20 秒窗
+      && near(o.e12 / o.e12Off, 1.2)                        // e12 视为光噪 → 吃斩棘 20%
+      && o.yanNo < y[0][2] && near(o.yanBack, y[0][2]);      // 反向自证：摘掉规则后这一击不再吃余烬，还原即回来
+    n420 = "① 延1 vuln：" + y.map(function(x){ return x[0] + "s " + x[2]; }).join(" / ")
+      + "（有余烬 1.2 → 清空后 1.1；对照组 " + o.plainV + "）｜伤害 " + y[0][1] + " → " + y[1][1]
+      + "｜② 队伍衍射加深：菲比 " + o.deepIn + " / 基线 " + o.deepBase + " = ×" + (o.deepIn / o.deepBase).toFixed(6)
+      + "（20 秒内）→ 25 秒 " + o.deepOut + " = ×" + (o.deepOut / o.deepBase).toFixed(6)
+      + "｜③ e12 视为光噪：" + o.e12 + " vs 删掉 effect " + o.e12Off + " = ×" + (o.e12 / o.e12Off).toFixed(6)
+      + "｜反向自证：摘 A16 规则 → " + o.yanNo + "，还原 → " + o.yanBack;
+  } catch (e) { n420 = String(e.message); }
+  add("C420", "赞妮延1两条+e12视为光噪(批1c)", c420, n420);
+
+  // C421 仇远 万钧一断（A21）：暴击 >50% → 每多 1% 登场角色爆伤 +2%（≤30%），持续 30 秒
+  //   原文 `1411.json` skill[3]「仇远暴击高于50%时，每多出1%暴击，施放该技能时，附近队伍中的登场角色
+  //   提升2%暴击伤害，持续30秒。最高可提升30%暴击伤害。」
+  //   ★ 面板暴击用注入的暴击条目控制（`BUFFS.push` 临时条目，测完 pop）。
+  let c421 = false, n421 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('仇远'); ensureChar('卡卡罗');
+      var cfg = ECHO_CONFIG['仇远'] = ECHO_CONFIG['仇远'] || {};
+      var bk = cfg.chain; cfg.chain = 0;
+      var inj = function(v){ BUFFS.push({id:'tmp_crit_qr', chr:'仇远', skill:'任意', zone:'crit', value:v, dur:999, name:'测试注入·暴击'}); };
+      var run1 = function(){ var r = runSimulation([mk(1,'仇远','r1'), mk(2,'卡卡罗','a01')], null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id==='qr_wjyd_cdm'; })[0];
+        return { buff: b ? [b.value, b.start, b.end] : null,
+                 ally: +r.hits.filter(function(h){ return h.sid==='a01'; })[0].dmg.toFixed(6),
+                 mech: (r.mech||{})['仇远']||{} }; };
+      var out = {};
+      inj(0.20); out.low  = run1(); BUFFS.pop();      // 面板暴击 25% → 不到门槛
+      inj(0.60); out.mid  = run1(); BUFFS.pop();      // 65% → +30%（封顶）
+      inj(0.12); out.small= run1(); BUFFS.pop();      // 17% → 0（仍不到门槛）
+      out.base = run1();                              // 不注入（面板暴击 5%）
+      // 反向自证：摘掉「开窗」那条规则
+      var R = DATA_STATES['仇远'].rules, k = -1;
+      for (var i=0;i<R.length;i++) if (R[i].buff && R[i].buff.some(function(b){ return b.id==='qr_wjyd_cdm'; })) k = i;
+      out.kFound = k >= 0;
+      var keep = R.splice(k,1)[0];
+      inj(0.60); out.rev = run1(); BUFFS.pop();
+      R.splice(k,0,keep);
+      inj(0.60); out.back = run1(); BUFFS.pop();
+      cfg.chain = bk;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    c421 = o.kFound && o.low.buff === null && o.small.buff === null && o.base.buff === null
+      && o.mid.buff !== null && near(o.mid.buff[0], 0.30) && near(o.mid.buff[1], 1) && near(o.mid.buff[2], 31)
+      && near(o.mid.mech.wjydVal, 0.30)
+      && o.rev.buff === null                       // 反向自证：摘掉开窗规则 → 不给
+      && o.back.buff !== null && near(o.back.buff[0], 0.30)
+      && o.mid.ally > o.base.ally;                 // 队友真的吃到爆伤
+    n421 = "① 面板暴击不到 50%（25% / 17% / 5%）→ 不给 buff：" + JSON.stringify([o.low.buff, o.small.buff, o.base.buff])
+      + "｜② 65% → 爆伤 +" + (o.mid.buff ? o.mid.buff[0] : "-") + "（窗口 " + (o.mid.buff ? o.mid.buff[1] + ".." + o.mid.buff[2] : "-")
+      + "），res.wjydVal " + o.mid.mech.wjydVal + "（封顶 0.30 ✓）｜队友 a01 " + o.base.ally + " → " + o.mid.ally
+      + "（×" + (o.mid.ally / o.base.ally).toFixed(6) + "）"
+      + "｜③ 反向自证：摘开窗规则 → " + JSON.stringify(o.rev.buff) + "，还原 → " + (o.back.buff ? o.back.buff[0] : "-");
+  } catch (e) { n421 = String(e.message); }
+  add("C421", "仇远万钧一断面板暴击(批1c)", c421, n421);
+
+  // C422 奥古斯塔 C2/C6 阈值动态（A31/A32）：暴击 >100% / >150% → 每多 1% 爆伤 +2%（≤100% / ≤50%）
+  //   原文 `1306.json` mingzuo C2 / C6（逐字见 DATA_STATES.奥古斯塔 的注释）
+  //   断言：① 不到阈值 → 0（改前是「按满额」写死 +100%/+50%）；② 过阈值线性；③ 封顶；④ 反向自证。
+  let c422 = false, n422 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('奥古斯塔');
+      var cfg = ECHO_CONFIG['奥古斯塔'] = ECHO_CONFIG['奥古斯塔'] || {};
+      var bk = cfg.chain;
+      var inj = function(v){ BUFFS.push({id:'tmp_crit_ao', chr:'奥古斯塔', skill:'任意', zone:'crit', value:v, dur:999, name:'测试注入·暴击'}); };
+      var run1 = function(ch, crit){ cfg.chain = ch; if (crit != null) inj(crit);
+        var h = runSimulation([mk(1,'奥古斯塔','a1')], null).hits[0];
+        if (crit != null) BUFFS.pop();
+        return { critExp: +h.detail.critExp.toFixed(6), dmg: +h.dmg.toFixed(6) }; };
+      var out = {};
+      out.c0 = run1(0, null);
+      out.c2_under = run1(2, null);        // 面板 <100% → 0
+      out.c2_zero  = run1(2, 0);           // 同上（明确注入也无用）
+      out.c2_over  = run1(2, 0.30);        // 115% → +0.30
+      out.c2_more  = run1(2, 0.60);        // 145% → +0.90
+      out.c2_cap   = run1(2, 1.00);        // 185% → 封顶 +1.00
+      out.c6_under = run1(6, null);
+      out.c6_over  = run1(6, 0.60);        // ~185%? → 见下
+      out.c6_cap   = run1(6, 1.50);
+      // 反向自证：删掉两条 cdm 规则
+      var R = DATA_STATES['奥古斯塔'].rules;
+      var idx = [];
+      for (var i=0;i<R.length;i++) if (R[i].add && R[i].add.cdm) idx.push(i);
+      out.ruleN = idx.length;
+      var keeps = idx.map(function(i){ return R[i]; });
+      idx.slice().reverse().forEach(function(i){ R.splice(i,1); });
+      out.rev = run1(2, 0.60);
+      idx.forEach(function(i,k){ R.splice(i,0,keeps[k]); });
+      out.back = run1(2, 0.60);
+      cfg.chain = bk;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    c422 = o.ruleN === 2
+      && near(o.c2_under.critExp, o.c2_zero.critExp)         // 不到 100% → 一点不给
+      && o.c2_over.critExp > o.c2_under.critExp              // 过阈值 → 涨
+      && o.c2_more.critExp > o.c2_over.critExp               // 线性（1% → +2%）
+      && o.c2_cap.critExp > o.c2_more.critExp               // 185% 已到封顶档 +1.00
+      && o.c6_over.critExp > o.c6_under.critExp
+      && o.c6_cap.critExp >= o.c6_over.critExp
+      && o.rev.critExp < o.c2_more.critExp                    // 反向自证：摘掉规则 → 同暴击下掉回无加成
+      && near(o.back.critExp, o.c2_more.critExp);             // 还原 → 回到有加成的值
+    n422 = "① 0 链基准 critExp " + o.c0.critExp + "｜② 2 链：不到 100%（" + o.c2_under.critExp + " / 注入 0 后 "
+      + o.c2_zero.critExp + "）→ 115% " + o.c2_over.critExp + " → 145% " + o.c2_more.critExp
+      + " → 185% " + o.c2_cap.critExp + "（封顶）｜③ 6 链：不到 150% " + o.c6_under.critExp
+      + " → 过阈值 " + o.c6_over.critExp + " → 封顶档 " + o.c6_cap.critExp
+      + "｜④ 反向自证：摘掉 " + o.ruleN + " 条 cdm 规则（同样 145% 暴击）→ " + o.rev.critExp + "（掉回无加成），还原 → " + o.back.critExp;
+  } catch (e) { n422 = String(e.message); }
+  add("C422", "奥古斯塔暴击阈值动态(批1c)", c422, n422);
+
+  // C423 莫特斐 基础【浮翼狂想】（A13）：普攻命中 1 发 / 重击命中 2 发、每 0.35 秒 1 次
+  //   原文 `1204.json` skill[3]（逐字见 DATA_STATES.莫特斐 的注释）；加强音 = r11（31.81%）
+  //   断言：① 普攻 1 发 / 重击 2 发；② 0.35 秒内第二次普攻不再触发；③ 窗口（r01 后 10 秒）外 0 发；
+  //        ④ 反向自证：把两条规则的 when.stype 改坏 → 0 发。
+  let c423 = false, n423 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('莫特斐'); ensureChar('卡卡罗');
+      var cfg = ECHO_CONFIG['莫特斐'] = ECHO_CONFIG['莫特斐'] || {};
+      var bk = cfg.chain; cfg.chain = 0;
+      var cnt = function(rows){ var r = runSimulation(rows, null);
+        return r.hits.filter(function(h){ return h.chainHit && String(h.chainHit.tag||'').indexOf('莫特斐·加强音') === 0; })
+          .map(function(h){ return [h.t, h.chainHit.tag]; }); };
+      var out = {};
+      out.punch = cnt([mk(1,'莫特斐','r01'), mk(2,'卡卡罗','a01')]);                       // 普攻 → 1 发
+      out.heavy = cnt([mk(1,'莫特斐','r01'), mk(2,'卡卡罗','z01')]);                       // 重击 → 2 发
+      out.icd   = cnt([mk(1,'莫特斐','r01'), mk(2,'卡卡罗','a01'), mk(2.2,'卡卡罗','a01')]);// 0.35 秒内 → 仍 1 发
+      out.late  = cnt([mk(1,'莫特斐','r01'), mk(20,'卡卡罗','a01')]);                      // 窗口外 → 0 发
+      out.noR   = cnt([mk(2,'卡卡罗','a01')]);                                             // 没开窗 → 0 发
+      // 反向自证：改坏 stype
+      var R = DATA_STATES['莫特斐'].rules;
+      var hitRules = R.filter(function(r){ return r.append && r.when && (r.when.stype === '普攻' || r.when.stype === '重击'); });
+      out.ruleN = hitRules.length;
+      hitRules.forEach(function(r){ r.when.stype = '共鸣解放'; });
+      out.rev = cnt([mk(1,'莫特斐','r01'), mk(2,'卡卡罗','a01'), mk(3,'卡卡罗','z01')]);
+      hitRules.forEach(function(r,i){ r.when.stype = i === 0 ? '普攻' : '重击'; });
+      out.back = cnt([mk(1,'莫特斐','r01'), mk(2,'卡卡罗','a01'), mk(3,'卡卡罗','z01')]);
+      cfg.chain = bk;
+      return JSON.stringify(out);
+    })()`));
+    c423 = o.ruleN === 2
+      && o.punch.length === 1 && o.heavy.length === 2
+      && o.icd.length === 1
+      && o.late.length === 0 && o.noR.length === 0
+      && o.rev.length === 1 && o.back.length === 3;   // 改坏后只剩 r01 自己那一手（共鸣解放）触发的 1 发
+    n423 = "① 普攻命中 → " + o.punch.length + " 发（" + JSON.stringify(o.punch.map(function(x){return x[1];})) + "）"
+      + "｜② 重击命中 → " + o.heavy.length + " 发｜③ 0.35 秒内再普攻 → 仍 " + o.icd.length + " 发（ICD 生效 ✓）"
+      + "｜④ 窗口外（r01 后 20 秒）→ " + o.late.length + " 发；没开窗 → " + o.noR.length + " 发"
+      + "｜⑤ 反向自证：把 " + o.ruleN + " 条规则的 when.stype 改坏 → " + o.rev.length + " 发（只剩 r01 自己那手共鸣解放）："
+      + "，还原 → " + o.back.length + " 发";
+  } catch (e) { n423 = String(e.message); }
+  add("C423", "莫特斐基础浮翼狂想(批1c)", c423, n423);
+
+  // C424 景燃 C6【万鬼同行】（A41）：进入荧惑（r1）后 15 秒内，每次造成伤害召唤魑魅魍魉，
+  //   间隔 1 秒、最多 8 次；施放 r1 / 荧惑结束都重置换算。
+  //   原文 `1212.json` mingzuo C6（逐字见 DATA_STATES.景燃 的注释）
+  let c424 = false, n424 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('景燃');
+      var cfg = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {};
+      var bkC = cfg.chain, bkR = cfg.reso;
+      var rows = function(n, from, step){ var a = [mk(1,'景燃','r1')]; for (var i=0;i<n;i++) a.push(mk(from + i*step, '景燃', 'a01')); return a; };
+      var cnt = function(a){ var r = runSimulation(a, null);
+        return r.hits.filter(function(h){ return h.chainHit && h.chainHit.tag === '景燃6·魑魅魍魉(万鬼同行)'; })
+          .map(function(h){ return h.t; }); };
+      var out = {};
+      cfg.chain = 6;
+      out.many = cnt(rows(14, 2, 1));          // 14 次命中 → 上限 8 次
+      out.dense = cnt(rows(6, 2, 0.4));        // 0.4 秒间隔 → 1 秒 ICD 只能 3 次（2 / 3.0 / 4.0）
+      out.late = cnt([mk(1,'景燃','r1'), mk(20,'景燃','a01')]);   // 15 秒窗外 → 0
+      cfg.chain = 5;
+      out.c5 = cnt(rows(14, 2, 1));            // 非 6 链 → 0
+      cfg.chain = 6;
+      // 反向自证：摘掉召唤规则
+      var R = DATA_STATES['景燃'].rules, k = -1;
+      for (var i=0;i<R.length;i++) if (R[i].append && R[i].append.tag === '景燃6·魑魅魍魉(万鬼同行)') k = i;
+      out.kFound = k >= 0;
+      var keep = R.splice(k,1)[0];
+      out.rev = cnt(rows(14, 2, 1));
+      R.splice(k,0,keep);
+      out.back = cnt(rows(14, 2, 1));
+      cfg.chain = bkC; cfg.reso = bkR;
+      return JSON.stringify(out);
+    })()`));
+    const gapOk = (ts) => ts.every((t, i) => i === 0 || (t - ts[i-1]) >= 1 - 1e-9);
+    c424 = o.kFound
+      && o.many.length === 8 && gapOk(o.many)
+      && o.dense.length === 3 && gapOk(o.dense)
+      && o.late.filter(function(t){ return t < 16; }).length === o.late.length && o.late.length <= 1 && o.c5.length === 0
+      && o.rev.length === 0 && o.back.length === 8;
+    n424 = "① 6 链 14 次命中 → 召唤 " + o.many.length + " 次（上限 8 ✓），时刻 " + JSON.stringify(o.many)
+      + "（间隔都 ≥1 秒 ✓）｜② 0.4 秒密集命中 → " + o.dense.length + " 次 " + JSON.stringify(o.dense)
+      + "｜③ 15 秒窗外 → " + o.late.length + " 次｜④ 5 链 → " + o.c5.length + " 次"
+      + "｜⑤ 反向自证：摘掉召唤规则 → " + o.rev.length + " 次，还原 → " + o.back.length + " 次";
+  } catch (e) { n424 = String(e.message); }
+  add("C424", "景燃C6万鬼同行(批1c)", c424, n424);
+
+  // C425 漂泊者-导电 固有【归枢】补 untilLeave（A43）
+  //   原文 `1309.json` skill[7]「长按施放共鸣技能超负荷后，自身共鸣技能伤害加成提升20%，持续20秒，
+  //   若切换至其他角色则该效果提前结束。」
+  //   断言：① 单角色：窗口 [t, t+20]；② 切到别的角色再切回来 → 条目被删（提前结束）；
+  //        ③ 反向自证：把 untilLeave 去掉 → 切回来还在（= 改前行为）。
+  let c425 = false, n425 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('漂泊者-导电'); ensureChar('卡卡罗');
+      var cfg = ECHO_CONFIG['漂泊者-导电'] = ECHO_CONFIG['漂泊者-导电'] || {};
+      var bk = cfg.chain; cfg.chain = 0;
+      var win = function(rows){ var r = runSimulation(rows, null);
+        return (r.buffs||[]).filter(function(b){ return b.id === 'mce_pass_guishu'; })
+          .map(function(b){ return [b.start, b.end]; }); };
+      var out = {};
+      out.solo = win([mk(1,'漂泊者-导电','e11')]);
+      out.away = win([mk(1,'漂泊者-导电','e11'), mk(3,'卡卡罗','变1')]);
+      out.back = win([mk(1,'漂泊者-导电','e11'), mk(3,'卡卡罗','变1'), mk(4,'漂泊者-导电','e1')]);
+      // 反向自证：去掉 untilLeave
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'mce_pass_guishu'; })[0];
+      var bkUL = b.untilLeave; b.untilLeave = false;
+      out.rev = win([mk(1,'漂泊者-导电','e11'), mk(3,'卡卡罗','变1'), mk(4,'漂泊者-导电','e1')]);
+      b.untilLeave = bkUL;
+      out.found = !!bkUL;
+      cfg.chain = bk;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    c425 = o.found && o.solo.length === 1 && near(o.solo[0][0], 1) && near(o.solo[0][1], 21)
+      && o.back.length === 0                      // 切走再回来 → 条目被删（提前结束）
+      && o.rev.length === 1;                      // 反向自证：不带 untilLeave → 还在
+    n425 = "① 单角色：窗口 " + JSON.stringify(o.solo) + "（20 秒 ✓）"
+      + "｜② 切到卡卡罗再切回：条目 " + JSON.stringify(o.back) + "（提前结束 ✓）"
+      + "｜③ 反向自证：摘掉 untilLeave → " + JSON.stringify(o.rev) + "（改前行为）";
+  } catch (e) { n425 = String(e.message); }
+  add("C425", "漂电归枢切换提前结束(批1c)", c425, n425);
+
+  // C426 秧秧·玄翎 固有【恒守之誓】（A60）：目标每有 1 层【虚湮效应】→ 自身对其伤害加深
+  //   1~3 层 10%/层（≤30%）；4~6 层 12%/层（≤36%）
+  //   原文 `1610.json` skill[6]（逐字见 DATA_STATES.秧秧·玄翎 的注释）
+  //   层数来源：千咲的跨角色规则（`target:{name:"虚湮效应", effect:true}`）——千咲命中开「虚无绞痕」窗，
+  //   之后任何角色的命中每 2 秒 +1 层；4 层以上要靠千咲 延1 的「拖曳终焉之弦」（上限 +3）才堆得起来。
+  let c426 = false, n426 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      ensureChar('秧秧·玄翎'); ensureChar('千咲');
+      var cfg = ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎'] || {};
+      var bk = cfg.chain; cfg.chain = 0;
+      var seq = function(pre){ var rows = pre.slice();
+        for (var i=0;i<8;i++) rows.push(mk(2+i*2, '秧秧·玄翎', 'a01'));
+        return runSimulation(rows, null).hits.filter(function(h){ return h.sid==='a01'; })
+          .map(function(h){ return [h.detail.deepMult, h.targetState && h.targetState['虚湮效应'] && h.targetState['虚湮效应'].stacks]; }); };
+      var out = {};
+      out.low = seq([mk(1,'千咲','a1')]);                                  // 上限 3 → 只有 1~3 层档
+      out.high = seq([mk(0.5,'千咲','延1'), mk(1,'千咲','a1')]);           // 上限 +3 → 能到 4~6 层档
+      out.solo = runSimulation([mk(2,'秧秧·玄翎','a01')], null).hits.filter(function(h){return h.sid==='a01';})[0].detail.deepMult;
+      // 反向自证：把那条规则的 if 关掉
+      var R = DATA_STATES['秧秧·玄翎'].rules, k = -1;
+      for (var i=0;i<R.length;i++) if (R[i].add && R[i].add.deep) k = i;
+      out.kFound = k >= 0;
+      var keep = R[k]; R[k] = Object.assign({}, keep, { if: '0' });
+      out.rev = seq([mk(1,'千咲','a1')]);
+      R[k] = keep;
+      out.back = seq([mk(1,'千咲','a1')]);
+      cfg.chain = bk;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    const d = o.low.map(x => x[0]);
+    const h = o.high.map(x => x[0]);
+    c426 = o.kFound && near(o.solo, 1)
+      && d.length === 8 && near(d[0], 1.1) && near(d[1], 1.2) && near(d[2], 1.3) && near(d[7], 1.3)  // 1/2/3 层，封顶 30%
+      && near(h[3], 1.36) && near(h[7], 1.36)                                                        // 4 层起换 12%/层，封顶 36%
+      && near(o.rev[0][0], 1) && near(o.back[0][0], 1.1);                                            // 反向自证
+    n426 = "① 无虚湮：" + o.solo + "｜② 1/2/3 层 → " + JSON.stringify(d.slice(0,4)) + "（10%/层、封顶 30% ✓）"
+      + "｜③ 上限 +3 后 4 层 → " + h[3] + "、6 层 → " + h[7] + "（12%/层、封顶 36% ✓）"
+      + "，层数 " + JSON.stringify(o.low.map(x=>x[1])) + " / " + JSON.stringify(o.high.map(x=>x[1]))
+      + "｜④ 反向自证：关掉规则 → " + o.rev[0][0] + "，还原 → " + o.back[0][0];
+  } catch (e) { n426 = String(e.message); }
+  add("C426", "秧秧玄翎恒守之誓(批1c)", c426, n426);
+
+
 
 
 

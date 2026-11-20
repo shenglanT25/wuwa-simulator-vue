@@ -5,11 +5,11 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-11-18T23:54:54.399Z",
+ "generatedAt": "2026-11-20T14:43:41.350Z",
  "engine": {
-  "git": "6e47fd7",
+  "git": "74ea2e8",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2053ba3612bc437fb6920b132d7fa1185964ee81b82b8294140f504bb2f0d06a",
+  "htmlSha": "34cdc7980061aaaf488bc358cd46ee96e7f7b342275d1dbcbf85f207ce7e7b40",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -267,71 +267,71 @@
     },
     {
      "chain": 2,
-     "dmg": 59371.898,
+     "dmg": 52917.024,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.16,
-       "dmg": 59371.898,
+       "dmg": 52917.024,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 74214.872,
+     "dmg": 66146.28,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 531.45,
-       "dmg": 74214.872,
+       "dmg": 66146.28,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 74214.872,
+     "dmg": 66146.28,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 531.45,
-       "dmg": 74214.872,
+       "dmg": 66146.28,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 74214.872,
+     "dmg": 66146.28,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 531.45,
-       "dmg": 74214.872,
+       "dmg": 66146.28,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 138887.293,
+     "dmg": 123908.758,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 531.45,
-       "dmg": 100911.412,
+       "dmg": 98676.461,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 100,
-       "dmg": 37975.882,
+       "dmg": 25232.297,
        "auto": 0
       }
      ]
@@ -340,7 +340,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=40506.113 / c2=59371.898 / c3=74214.872 / c6=138887.293（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=40506.113 / c2=52917.024 / c3=66146.280 / c6=123908.758（共 5 档）"
   },
   {
    "id": "case/奥古斯塔/z31",
@@ -386,71 +386,71 @@
     },
     {
      "chain": 2,
-     "dmg": 49973.721,
+     "dmg": 44540.611,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 357.86,
-       "dmg": 49973.721,
+       "dmg": 44540.611,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 62467.152,
+     "dmg": 55675.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 447.325,
-       "dmg": 62467.152,
+       "dmg": 55675.764,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 62467.152,
+     "dmg": 55675.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 447.325,
-       "dmg": 62467.152,
+       "dmg": 55675.764,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 62467.152,
+     "dmg": 55675.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 447.325,
-       "dmg": 62467.152,
+       "dmg": 55675.764,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 122913.688,
+     "dmg": 108288.931,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 447.325,
-       "dmg": 84937.806,
+       "dmg": 83056.633,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 100,
-       "dmg": 37975.882,
+       "dmg": 25232.297,
        "auto": 0
       }
      ]
@@ -459,7 +459,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=34094.265 / c2=49973.721 / c3=62467.152 / c6=122913.688（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=34094.265 / c2=44540.611 / c3=55675.764 / c6=108288.931（共 5 档）"
   },
   {
    "id": "case/奥古斯塔/e31",
@@ -505,65 +505,65 @@
     },
     {
      "chain": 2,
-     "dmg": 130291.327,
+     "dmg": 116126.139,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 865.84,
-       "dmg": 130291.327,
+       "dmg": 116126.139,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 162864.159,
+     "dmg": 145157.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1082.3,
-       "dmg": 162864.159,
+       "dmg": 145157.674,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 162864.159,
+     "dmg": 145157.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1082.3,
-       "dmg": 162864.159,
+       "dmg": 145157.674,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 162864.159,
+     "dmg": 145157.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1082.3,
-       "dmg": 162864.159,
+       "dmg": 145157.674,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 219787.685,
+     "dmg": 214919.904,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1082.3,
-       "dmg": 219787.685,
+       "dmg": 214919.904,
        "auto": 0
       }
      ]
@@ -572,7 +572,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=88890.459 / c2=130291.327 / c3=162864.159 / c6=219787.685（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=88890.459 / c2=116126.139 / c3=145157.674 / c6=214919.904（共 5 档）"
   },
   {
    "id": "case/奥古斯塔/r1",
@@ -618,65 +618,65 @@
     },
     {
      "chain": 2,
-     "dmg": 153537.996,
+     "dmg": 136845.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1099.48,
-       "dmg": 153537.996,
+       "dmg": 136845.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 153537.996,
+     "dmg": 136845.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1099.48,
-       "dmg": 153537.996,
+       "dmg": 136845.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 153537.996,
+     "dmg": 136845.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1099.48,
-       "dmg": 153537.996,
+       "dmg": 136845.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 153537.996,
+     "dmg": 136845.446,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1099.48,
-       "dmg": 153537.996,
+       "dmg": 136845.446,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 208768.612,
+     "dmg": 204144.877,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1099.48,
-       "dmg": 208768.612,
+       "dmg": 204144.877,
        "auto": 0
       }
      ]
@@ -685,7 +685,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=104750.356 / c2=153537.996 / c6=208768.612（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=104750.356 / c2=136845.446 / c6=204144.877（共 4 档）"
   },
   {
    "id": "case/奥古斯塔/z51",
@@ -731,65 +731,65 @@
     },
     {
      "chain": 2,
-     "dmg": 166587.916,
+     "dmg": 148476.586,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1192.93,
-       "dmg": 166587.916,
+       "dmg": 148476.586,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 208234.895,
+     "dmg": 185595.733,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1491.163,
-       "dmg": 208234.895,
+       "dmg": 185595.733,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 208234.895,
+     "dmg": 185595.733,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1491.163,
-       "dmg": 208234.895,
+       "dmg": 185595.733,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 208234.895,
+     "dmg": 185595.733,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1491.163,
-       "dmg": 208234.895,
+       "dmg": 185595.733,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 283141.053,
+     "dmg": 276870.144,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1491.163,
-       "dmg": 283141.053,
+       "dmg": 276870.144,
        "auto": 0
       }
      ]
@@ -798,7 +798,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=113653.584 / c2=166587.916 / c3=208234.895 / c6=283141.053（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=113653.584 / c2=148476.586 / c3=185595.733 / c6=276870.144（共 5 档）"
   }
  ],
  "comps": [
@@ -2211,23 +2211,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 122913.688,
+    "targetDmg": 108288.931,
     "targetHits": 2,
     "targetParts": [
      {
       "idx": 1,
       "mult": 447.325,
-      "dmg": 84937.806,
+      "dmg": 83056.633,
       "auto": 0
      },
      {
       "idx": 2,
       "mult": 100,
-      "dmg": 37975.882,
+      "dmg": 25232.297,
       "auto": 0
      }
     ],
-    "soloDmg": 122913.688,
+    "soloDmg": 108288.931,
     "soloHits": 2,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -2265,23 +2265,24 @@
     "targetDefUp": 0
    },
    "expect": {
-    "ratio": 1.1,
-    "formula": "(1+0+0.1)/(1+0)",
-    "formulaValue": 1.1,
+    "ratio": 1.086956522,
+    "formula": "(1+0.15+0.1)/(1+0.15)",
+    "formulaValue": 1.086956522,
     "applied": [
+     "ags_crown_elem",
      "bl_unit_elem"
     ],
     "base": {
-     "dmg": 2229.289846,
-     "dmgMult": 1,
+     "dmg": 1184.421695,
+     "dmgMult": 1.15,
      "deepMult": 1,
      "critExp": 1.065,
      "defF": 0.488432
     },
-    "dmg": 2452.218831
+    "dmg": 1287.414886
    },
    "verified": "verified",
-   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：(1+0.15+0.1)/(1+0.15)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/奥古斯塔/z21/deep+0.1",
@@ -2309,16 +2310,17 @@
     "formula": "(1+0+0.1)/(1+0)",
     "formulaValue": 1.1,
     "applied": [
+     "ags_crown_elem",
      "bl_unit_deep"
     ],
     "base": {
-     "dmg": 2229.289846,
-     "dmgMult": 1,
+     "dmg": 1184.421695,
+     "dmgMult": 1.15,
      "deepMult": 1,
      "critExp": 1.065,
      "defF": 0.488432
     },
-    "dmg": 2452.218831
+    "dmg": 1302.863865
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -2349,16 +2351,17 @@
     "formula": "critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)",
     "formulaValue": 1.046948357,
     "applied": [
+     "ags_crown_elem",
      "bl_unit_crit"
     ],
     "base": {
-     "dmg": 2229.289846,
-     "dmgMult": 1,
+     "dmg": 1184.421695,
+     "dmgMult": 1.15,
      "deepMult": 1,
      "critExp": 1.065,
      "defF": 0.488432
     },
-    "dmg": 2333.951341
+    "dmg": 1240.028348
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -2389,16 +2392,17 @@
     "formula": "critExp(1.5+0.2)/critExp(1.5)",
     "formulaValue": 1.024413146,
     "applied": [
+     "ags_crown_elem",
      "bl_unit_cdm"
     ],
     "base": {
-     "dmg": 2229.289846,
-     "dmgMult": 1,
+     "dmg": 1184.421695,
+     "dmgMult": 1.15,
      "deepMult": 1,
      "critExp": 1.065,
      "defF": 0.488432
     },
-    "dmg": 2283.713823
+    "dmg": 1213.337154
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -2429,16 +2433,17 @@
     "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
     "formulaValue": 1.053914928,
     "applied": [
+     "ags_crown_elem",
      "bl_unit_def"
     ],
     "base": {
-     "dmg": 2229.289846,
-     "dmgMult": 1,
+     "dmg": 1184.421695,
+     "dmgMult": 1.15,
      "deepMult": 1,
      "critExp": 1.065,
      "defF": 0.488432
     },
-    "dmg": 2349.481848
+    "dmg": 1248.279706
    },
    "verified": "verified",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
