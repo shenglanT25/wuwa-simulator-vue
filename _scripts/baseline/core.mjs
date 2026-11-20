@@ -56,6 +56,9 @@ export async function openEngine() {
       var s = window.__BL_SNAP;
       Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
       Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(s[k])); });
+      // ★ v430：轴级输入（目标档位 / 目标阶级 / 谐振层数）也复位到默认 —— 与 ECHO_CONFIG 同理，
+      //   任何用例改过它而没还原，后面的卡就会串味（默认 = 旧口径，复位不动数字）。
+      if (window.AxisIn && window.AxisIn.reset) window.AxisIn.reset();
     })()`);
   }
 

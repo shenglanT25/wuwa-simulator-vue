@@ -1754,6 +1754,7 @@
             角色下方的徽章可切换共鸣模态 ｜「前置/满足」只对已接资源逻辑的技能生效，未接会红字提示
           </div>
           <div id="resAutoBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
+          <div id="axisInBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div id="condBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div id="approxBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div class="axis-scroll">
@@ -2703,7 +2704,14 @@
         (reso.eff || []).forEach((e, i) => {
           const isTeam = !!e.team;
           const trig = e.trig || "";
-          const mult = (e.ly || 1);
+          // ★ v430 未建模批 2（103 号 §9 批 2 · B9）：**「每层」效果的最大层数不再一律取满**
+          //   `e.ly` = 该效果自己的层数上限（赫奕流明 14 / 千古洑流 2 / 云琅 5 …）；
+          //   轴级输入 `weaponLy` = 「现在几层」：-1（默认）= 按各自上限 = 旧口径；0~n = min(上限, n)。
+          //   ★ 只对**声明了 `ly` 的效果**缩放 —— 没写 `ly` 的效果不是「每层」型，层数输入不该动它
+          //     （第一版写成 `Math.min(e.ly||1, cap)`，cap=0 时把「非层数型」效果也归零 → 整队武器加成消失）。
+          const _lyCap = (typeof axisVal === "function") ? axisVal("weaponLy") : -1;
+          const _lyMax = (e.ly || 0);
+          const mult = (_lyMax > 0) ? ((_lyCap < 0) ? _lyMax : Math.max(0, Math.min(_lyMax, _lyCap))) : 1;
           const val = e.v * mult;
           if (!e.z) return;
           const keyOk = (e.k && e.k !== "ALL") ? e.k : null;
@@ -3354,6 +3362,131 @@
     window.setApproxVal = setApproxVal;
 
     // ============================================================
+    //  window.AxisIn —— **轴级输入**（v430 未建模批 2 · 103 号 §9 批 2）
+    // ------------------------------------------------------------
+    //  背景：有 3 条「引擎算得清、但缺输入口」的机制被登记成近似项（98 号 4.2 / 4.3 / 9.14）：
+    //    ① 谐度破坏的**基础值档位**（原文 1C=716 / 3C=2149 / 4C=10027，旧实现一律 4C）
+    //    ② **目标阶级**（原文多处限定「怒涛级或海啸级目标」，旧实现按「就是怒涛/海啸」常驻）
+    //    ③ 武器谐振里「每层 X%」效果的**当前层数**（旧实现一律按各自最大层）
+    //  它们不是「算不清」，而是**目标与装备的参数没有入口** —— 所以不做近似开关（开关会与「你填的档位」
+    //  互相打架），改成一个**整条轴共用的输入**。默认值刻意等于旧口径 → 862 张基准卡与两条预设基线一位不动。
+    //
+    //  唯一数据来源：`data\机制-状态.js` 的 `window.DATA_AXIS_FIELDS._axis`
+    //    `{ title, hint, fields:[{ key, label, type:"select"|"int"|"number", min, max, def, opts?, unit?, note }] }`
+    //    （与角色行手填字段 `DATA_AXIS_FIELDS["<角色>"]` 同一张表、同一套「声明 → 通用渲染 → 通用写回」，
+    //      区别只有两点：整条轴共用、不写回任何轴行。）
+    //  引擎侧只做三件事（**不认识任何角色名 / 机制名**）：
+    //    ① `AxisIn.val(key)`  —— 取值（未声明 = 0；有声明 = 用户改过的值，否则 `def`）
+    //    ② `AxisIn.set(key,v)`—— 写回（夹在 [min,max] / select 必须命中 opts）+ 落存档
+    //    ③ `AxisIn.html()`    —— 轴表顶部那一行**行内**输入（不弹窗、不切页；改完立即重算）
+    //  表达式侧：`axisVal('<key>')`（声明里读轴级输入；未声明的 key 恒 0，schema-check 把拼错当硬错误）。
+    //  ★ 状态住 `FEATURES.axisIn`（key → 值，只存用户改过的），进存档（`AXISIN` 字段；旧档没有 → 全默认，`SAVE_VER` 不升）。
+    //  ★ `AxisIn.reset()` 把用户改的全清掉（回默认）—— 基准/测试每个用例前后都要调，避免串味。
+    // ============================================================
+    const AXIS_IN_DEF = (function () {
+      const d = ((window.DATA_AXIS_FIELDS || {})._axis) || {};
+      const out = { fields: Array.isArray(d.fields) ? d.fields : [], byKey: {} };
+      for (const f of out.fields) { if (f && f.key) out.byKey[f.key] = f; }
+      return out;
+    })();
+    FEATURES.axisIn = Object.assign({}, FEATURES.axisIn || {});
+    window.__AXIS_IN_MISS = window.__AXIS_IN_MISS || [];
+    const AxisIn = {
+      decl: function () { return ((window.DATA_AXIS_FIELDS || {})._axis) || null; },
+      fields: function () { return AXIS_IN_DEF.fields; },
+      def: function (key) { const f = AXIS_IN_DEF.byKey[key]; return f ? f.def : 0; },
+      // 取值：没改过 → 声明的 def；改过 → 用户值（有界字段再夹一次，防存档手改越界）
+      val: function (key) {
+        const f = AXIS_IN_DEF.byKey[key];
+        if (!f) { if (window.__AXIS_IN_MISS.indexOf(String(key)) < 0) window.__AXIS_IN_MISS.push(String(key)); return 0; }
+        const raw = FEATURES.axisIn[key];
+        let v = (raw === undefined || raw === null || raw === "") ? f.def : Number(raw);
+        if (!isFinite(v)) v = f.def;
+        if (f.type === "select") {
+          const ok = (f.opts || []).some(function (o) { return Number(o.v) === Number(v); });
+          if (!ok) v = f.def;
+        } else {
+          const lo = (typeof f.min === "number") ? f.min : -Infinity;
+          const hi = (typeof f.max === "number") ? f.max : Infinity;
+          v = Math.max(lo, Math.min(hi, v));
+          if (f.type === "int") v = Math.round(v);
+        }
+        return Number(v);
+      },
+      set: function (key, v) {
+        const f = AXIS_IN_DEF.byKey[key];
+        if (!f) return false;
+        let n = Number(v);
+        if (!isFinite(n)) { delete FEATURES.axisIn[key]; return true; }
+        if (f.type === "select") {
+          if (!(f.opts || []).some(function (o) { return Number(o.v) === n; })) return false;
+        } else {
+          const lo = (typeof f.min === "number") ? f.min : -Infinity;
+          const hi = (typeof f.max === "number") ? f.max : Infinity;
+          n = Math.max(lo, Math.min(hi, n));
+          if (f.type === "int") n = Math.round(n);
+        }
+        FEATURES.axisIn[key] = n;
+        return true;
+      },
+      reset: function () { FEATURES.axisIn = {}; return true; },
+      // 当前口径的一句话（「现在按什么算」）—— 轴表顶部那一条就是用这个拼的
+      describe: function (key) {
+        const f = AXIS_IN_DEF.byKey[key];
+        if (!f) return "";
+        const v = this.val(key);
+        if (f.type === "select") {
+          const o = (f.opts || []).filter(function (x) { return Number(x.v) === v; })[0];
+          return (o ? o.label : String(v));
+        }
+        if (key === "weaponLy") return (v < 0) ? "满层（各效果按自己上限）" : (v + " 层");
+        return String(v) + (f.unit || "");
+      },
+      // 轴表顶部的**行内**输入条（改完立即重算 + 落存档）。无声明 → 空串（不影响旧界面）
+      html: function () {
+        const d = this.decl();
+        if (!d || !Array.isArray(d.fields) || !d.fields.length) return "";
+        const self = this;
+        const esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+        const one = function (f) {
+          const v = self.val(f.key);
+          const tip = esc((f.note || "") + "\n\n现在按：" + self.describe(f.key));
+          let inp;
+          if (f.type === "select") {
+            inp = '<select onchange="setAxisIn(\'' + f.key + '\', this.value)" title="' + tip + '"'
+              + ' style="font-size:11px;padding:1px 3px;margin:0 3px 0 2px">'
+              + (f.opts || []).map(function (o) {
+                return '<option value="' + o.v + '"' + (Number(o.v) === v ? " selected" : "") + ">" + esc(o.label) + "</option>";
+              }).join("") + "</select>";
+          } else {
+            inp = '<input type="number" min="' + (typeof f.min === "number" ? f.min : 0) + '" max="' + (typeof f.max === "number" ? f.max : "") + '"'
+              + ' step="' + (f.type === "int" ? 1 : "any") + '" value="' + v + '"'
+              + ' onchange="setAxisIn(\'' + f.key + '\', this.value)" title="' + tip + '"'
+              + ' style="width:52px;font-size:11px;padding:1px 3px;margin:0 2px">'
+              + esc(f.unit || "");
+          }
+          return '<label style="white-space:nowrap;margin-right:12px" title="' + tip + '">'
+            + esc(f.label) + "：" + inp + "</label>";
+        };
+        return '<span style="color:var(--txt3)">🎯 ' + esc(d.title || "轴级输入") + "：</span>"
+          + d.fields.map(one).join("")
+          + '<span style="opacity:.75">（现在：'
+          + d.fields.map(function (f) { return esc(f.label) + "=" + esc(self.describe(f.key)); }).join("；")
+          + "）</span>"
+          + (d.hint ? '<div style="opacity:.75;margin-top:2px">' + esc(d.hint) + "</div>" : "");
+      },
+    };
+    window.AxisIn = AxisIn;
+    // 表达式侧的取值器（声明里写 `axisVal('<key>')`）
+    function axisVal(key) { return window.AxisIn ? window.AxisIn.val(key) : 0; }
+    window.__axisVal = axisVal;
+    // 界面写回：立即重算 + 落存档（与资源列勾选、近似开关同一体验）
+    function setAxisIn(key, v) {
+      if (window.AxisIn && window.AxisIn.set(key, v)) { renderAxisTable(); recalc(); saveState(); }
+    }
+    window.setAxisIn = setAxisIn;
+
+    // ============================================================
     //  window.DiagStatusHtml —— 「按角色」的机制状态诊断行（v411 迁移批 3c）
     // ------------------------------------------------------------
     //  为什么要它：64 号 §2 的「U 类」3 处 = 面板/诊断里的角色名硬编码。其中**纯展示**的两处
@@ -3453,6 +3586,8 @@
       //   构造 env 时被显式覆盖的场合兜底；未声明 id 一律「开」，见 window.Approx 的注释）
       function _noApprox() { return true; }
       function _zeroApproxV() { return 0; }
+      // ★ v430：轴级输入的缺省实现（`axisVal('<key>')` 在 env 没覆盖时兜底）
+      function _zeroAxisV() { return 0; }
       // 把 hooks.buffMap 包成表达式里的 `hasBuff(id)`（「这条 id 现在生效吗」）
       function _buffHas(hooks) {
         const bm = hooks && hooks.buffMap;
@@ -3514,6 +3649,9 @@
             // ★ v423 近似机制透明化：`approx('<id>')` = 该近似项开关是否计入（1/0）、
             //   `approxV('<id>','<key>')` = 手填值（没填 = 0）。数据侧用法见 `DATA_APPROX` 表头。
             + "approx=env.approx||window.__approxOn||_noApprox,approxV=env.approxV||window.__approxV||_zeroApproxV,"
+            // ★ v430 未建模批 2：`axisVal('<key>')` = **轴级输入**的当前值（目标档位 / 目标阶级 / 谐振层数；
+            //   声明见 `DATA_AXIS_FIELDS._axis`）。缺省 = 0；未声明的 key 记进 `window.__AXIS_IN_MISS`（S5 硬错误）。
+            + "axisVal=env.axisVal||window.__axisVal||_zeroAxisV,"
             + "skill=env.skill||'',chr=env.chr||'';"
             + "return (" + expr + ");");
           _fns.set(expr, f);
@@ -5724,10 +5862,16 @@
       if (_lay > 0) fin += _hb * 0.0012 * _lay;
       const finalMult = noBuff ? 1 : (1 + fin);
       // ── 谐度破坏（处决）：P1b 抽到 Engine.Harm.execute，公式不变 ──
+      //   ★ v430 未建模批 2：基础值不再写死 —— 按轴级输入「目标档位」查 `DATA_HARM_GAUGE.costBase`
+      //     （1C=716 / 3C=2149 / 4C=10027；默认档位 4 = 旧口径 10027，862 张卡一位不动）。
+      //     `sd.harmBase` 仍留作兜底（数据侧每条的 10027 是「4C 档的写法」，正常不会用到）。
       if (sd.type === "谐度破坏") {
         const _hcfg = (typeof harmCfg === "function") ? harmCfg(chr) : (ECHO_CONFIG[chr] || {});
+        const _costTab = ((window.DATA_HARM_GAUGE || {}).costBase) || {};
+        const _cost = (typeof axisVal === "function") ? axisVal("harmCost") : 4;
+        const _harmBase = _costTab[_cost] || sd.harmBase || 10027;
         return Engine.Harm.execute({
-          base: sd.harmBase || 10027,      // 敌人 Cost：1C=716 / 3C=2149 / 4C=10027
+          base: _harmBase,                 // 敌人 Cost 档：1C=716 / 3C=2149 / 4C=10027（轴级输入，默认 4C）
           lv: 90,
           res: 0.2,                        // 处决视为无属性，20% 抗性
           boost: harm + (_hcfg.harmBoost !== undefined ? _hcfg.harmBoost : 10),
@@ -9233,7 +9377,9 @@
       if (c.harmBoost === undefined) c.harmBoost = 10;   // 3.0+ 新角色基础 10，3.0 前为 0
       if (c.jxLayers === undefined) c.jxLayers = 0;      // 集谐干涉层数
       if (c.harmCount === undefined) c.harmCount = 0;    // 谐度破坏触发次数
-      if (c.harmCost === undefined) c.harmCost = 4;      // 目标 Cost：1/3/4
+      // ★ v430 未建模批 2：`harmCost`（逐角色「目标 Cost」）**已下线** —— 目标档位是**整条轴共用**的
+      //   轴级输入（`DATA_AXIS_FIELDS._axis.harmCost`，默认 4C = 4），面板与整轴计算同读它。
+      //   旧存档里逐角色写过的 `harmCost` 不再读（口径变化记在 98 号 §15 / 106 号报告）。
       return c;
     }
     function harmBump(chr, key, d, min, max) {
@@ -9293,11 +9439,16 @@
       renderHarmPanel(); recalc();
     }
     // 单次谐度破坏（处决）伤害：基础值 × 等级倍率 × 抗性 × 防御 × (1+增幅/100)
+    //   ★ v430 未建模批 2：档位不再读逐角色配置 `harmCost`，改读**轴级输入**（默认 4C）
+    //     + `DATA_HARM_GAUGE.costBase`（同一份基础值表）—— 面板与整轴计算从此只有一个来源。
+    function harmCostNow() {
+      const tab = ((window.DATA_HARM_GAUGE || {}).costBase) || {};
+      const c = (typeof axisVal === "function") ? axisVal("harmCost") : 4;
+      return { cost: c, base: tab[c] || 10027, tab: tab };
+    }
     function harmSingleDmg(chr) {
       const c = harmCfg(chr);
-      const BASE = { 1: 716, 3: 2149, 4: 10027 };
-      const cost = c.harmCost || 4;
-      const base = BASE[cost] || 10027;
+      const base = harmCostNow().base;
       const lv = 16.0;                                   // 90 级 = 1600%
       const res = 1 - 0.2;                                // 视为无属性/物理，物理抗 20%
       const def = (100 + 90) / ((100 + 90) + (99 + 100)); // 防御区
@@ -9350,11 +9501,11 @@
         <span class="hint" style="font-size:10px">${cc.jxResp ? ("自动：1 + " + responders.length + " 名响应者") : "该角色不响应集谐"}</span>
       </div>
       ${numBox("harmCount", "谐度破坏次数", 0, 99, "本场战斗处决的次数（次数直接乘到伤害）")}
-      <div class="harm-num" title="目标 Cost：1C=716 / 3C=2149 / 4C=10027">
+      <div class="harm-num" title="目标 Cost 档（整条轴共用，与输出轴顶部「轴级输入」是同一个值）：1C=716 / 3C=2149 / 4C=10027">
         <label>目标 Cost</label>
         <select style="background:var(--bg2);border:1px solid var(--line);color:var(--gold);border-radius:5px;padding:3px 5px;font-size:12px"
-          onchange="setHarm('${chr}','harmCost',this.value,1,4);">
-          ${[1, 3, 4].map(n => `<option value="${n}" ${c.harmCost === n ? "selected" : ""}>${n}C（基础${{ 1: 716, 3: 2149, 4: 10027 }[n]}）</option>`).join("")}
+          onchange="setAxisIn('harmCost',this.value);renderHarmPanel();">
+          ${[4, 3, 1].map(n => `<option value="${n}" ${harmCostNow().cost === n ? "selected" : ""}>${n}C（基础${harmCostNow().tab[n]}）</option>`).join("")}
         </select>
       </div>
       ${modes ? `<div class="harm-num" title="共鸣模态：爱弥斯延1「不可见的守候」的全队加深随模态变化">
@@ -10277,6 +10428,13 @@
       })();
       const body = document.getElementById("axisBody");
       renderCondBar();   // v392：顶部条件条（全轴共用）随轴刷新
+      // ★ v430 未建模批 2：**轴级输入条**（目标档位 / 目标阶级 / 谐振层数）—— 行内输入、改完立即重算，
+      //   与「近似机制」条并列；声明在 `DATA_AXIS_FIELDS._axis`，这里只做通用渲染（引擎段不认识机制名）。
+      (function () {
+        const bar = document.getElementById("axisInBar");
+        if (!bar) return;
+        bar.innerHTML = (window.AxisIn && window.AxisIn.html) ? window.AxisIn.html() : "";
+      })();
       // ★ v423：近似机制汇总条（当前哪些近似项开着）+ 轴行内提示（下面每行的备注列里）
       (function () {
         const bar = document.getElementById("approxBar");
@@ -12240,6 +12398,8 @@
             HG: { max: HARM_GAUGE.max, gain: HARM_GAUGE.gain, lockout: HARM_GAUGE.lockout },
             // ★ v423：近似机制开关 + 手填值（旧档没有该字段 → 全部回落默认值，`SAVE_VER` 不升）
             APPROX: { on: FEATURES.approx, vals: FEATURES.approxVals },
+            // ★ v430：轴级输入（目标档位 / 目标阶级 / 谐振层数；旧档没有 → 全默认 = 旧口径）
+            AXISIN: FEATURES.axisIn,
             TARGET: TARGET_CFG
           }));
           const el = document.getElementById("saveHint");
@@ -12347,6 +12507,14 @@
         if (d.APPROX && typeof d.APPROX === "object") {
           FEATURES.approx = Object.assign({}, (d.APPROX.on && typeof d.APPROX.on === "object") ? d.APPROX.on : {});
           FEATURES.approxVals = Object.assign({}, (d.APPROX.vals && typeof d.APPROX.vals === "object") ? d.APPROX.vals : {});
+        }
+        // ★ v430：轴级输入（目标档位 / 目标阶级 / 谐振层数）—— 旧档没有该字段 → 全默认 = 旧口径。
+        //   只收声明里存在的 key（手改存档塞进来的陌生键直接丢掉），值由 `AxisIn.val` 再夹一次。
+        if (d.AXISIN && typeof d.AXISIN === "object") {
+          FEATURES.axisIn = {};
+          for (const _k in d.AXISIN) {
+            if ((window.DATA_AXIS_FIELDS || {})._axis && ((window.AxisIn || {}).set)) window.AxisIn.set(_k, d.AXISIN[_k]);
+          }
         }
         if (d.TARGET && typeof d.TARGET === "object") {   // 目标（敌人）配置（v351 起保存；旧档没有则用默认）
           const _bd = targetDefaults();

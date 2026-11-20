@@ -16740,6 +16740,212 @@ export async function runAll() {
   } catch (e) { n415 = String(e.message); }
   add("C415", "卜灵少阴少阳(批1b)", c415, n415);
 
+  // ============================================================
+  //  C416~C419（v430 · 未建模机制批 2「轴级输入三件套」，103 号 §9 批 2）
+  //    这三条登记项（98 号 4.2 / 4.3 / 9.14）的共同点：**原文给了明确档位数值**，缺的只是「目标/装备参数」的入口。
+  //    v430 把它们做成**轴级输入**（`DATA_AXIS_FIELDS._axis`，整条轴共用；默认值 = 旧口径），
+  //    并从 98 号近似清单里**移出**（不做近似开关：档位本身就是那个开关）。
+  //    C416 守声明与默认值 / C417 处决档位 / C418 谐振层数 / C419 露帕目标阶级。
+  // ============================================================
+  // C416 轴级输入声明 + 默认值 = 现状（「默认不动卡」这条不变量）
+  //   ① 声明三项齐全、默认 harmCost=4 / targetTier=1 / weaponLy=-1（= 4C / 怒涛海啸 / 满层）
+  //   ② 界面：三个输入都渲染出来，并且带「现在按…算」的行内说明（用户要求的直观提示）
+  //   ③ 写回夹取：weaponLy 99 → 14、-99 → -1；select 传非法值/未声明 key → 拒收（false）
+  //   ④ 反向自证：三条已移出 `DATA_APPROX`，且引擎/数据里 0 处 `approx('<那三个 id>')`
+  let c416 = false, n416 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
+      var keys = (D.fields||[]).map(function(f){ return f.key; });
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy') };
+      var clip = {};
+      AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
+      AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
+      clip.badSel = AxisIn.set('harmCost', 2);        // 不在 opts（1/3/4）
+      clip.miss = AxisIn.set('nope', 1);              // 未声明的 key
+      clip.missRead = AxisIn.val('nope');
+      AxisIn.reset();
+      var back = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy') };
+      var apx = ((window.DATA_APPROX||{}).items||[]).map(function(it){ return it.id; });
+      // ⑤ 行内入口真的进了轴表 DOM（用户口径：不弹窗、不跳页）；存档往返也不丢
+      applyPlan('plan_jin');
+      renderAxisTable();
+      var domBar = (document.getElementById('axisInBar') || {}).innerHTML || '';
+      AxisIn.set('harmCost', 1); AxisIn.set('weaponLy', 3); AxisIn.set('targetTier', 0);
+      saveState(true);
+      var loaded = loadState();
+      var persisted = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy') };
+      AxisIn.reset();
+      saveState(true); loadState();
+      return JSON.stringify({ keys:keys, defs:defs, clip:clip, back:back, html:AxisIn.html(),
+        domBar: domBar, loaded: loaded, persisted: persisted,
+        apexLeft: apx.filter(function(id){ return ['harm_base','weapon_ly','lupa_target'].indexOf(id) >= 0; }),
+        costBase: (window.DATA_HARM_GAUGE||{}).costBase });
+    })()`));
+    // node 侧：引擎与数据里不许再有这三条的 approx() 引用（移出后残留 = 死开关）
+    const srcs = await Promise.all([
+      fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8"),
+      fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8"),
+    ]);
+    const leftRefs = [];
+    for (const [i, src] of srcs.entries()) {
+      for (const id of ["harm_base", "weapon_ly", "lupa_target"]) {
+        if (src.indexOf("approx('" + id + "'") >= 0 || src.indexOf('approx("' + id + '"') >= 0) leftRefs.push((i ? "data" : "html") + ":" + id);
+      }
+    }
+    const html = o.html || "";
+    const htmlOk = ["harmCost", "targetTier", "weaponLy"].every((k) => html.indexOf("setAxisIn('" + k + "'") >= 0)
+      && html.indexOf("现在：") >= 0
+      && html.indexOf("4C（基础 10027）") >= 0
+      && html.indexOf("怒涛级 / 海啸级") >= 0
+      && html.indexOf("满层（各效果按自己上限）") >= 0;
+    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy"
+      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.weaponLy === -1
+      && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1
+      && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
+      && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
+      && o.apexLeft.length === 0 && leftRefs.length === 0
+      && htmlOk
+      && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
+      && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3;
+    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy].join(" / ")
+      + " = 4C / 怒涛海啸 / 满层）｜② 行内提示三项齐全 " + htmlOk
+      + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
+      + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
+      + "｜⑤ 轴表 DOM 条 " + (String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0 ? "✓" : "✗")
+      + "、存档往返 1/0/3 → " + [o.persisted.harmCost, o.persisted.targetTier, o.persisted.weaponLy].join("/") + "（loadState " + o.loaded + "）";
+  } catch (e) { n416 = String(e.message); }
+  add("C416", "轴级输入声明与默认值(批2)", c416, n416);
+
+  // C417 谐度破坏 · 目标档位（1C=716 / 3C=2149 / 4C=10027）
+  //   ① 默认 4C：谐1 单发 = 68,956.890（= 旧口径，一位不差）
+  //   ② 切 1C / 3C：比值必须严格等于 716/10027 与 2149/10027
+  //   ③ 切回 4C：一位不差（同一行同一顺序）
+  //   ④ 反向自证：把 costBase["4"] 改成 10000 → 数字跟着变，还原即回
+  let c417 = false, n417 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('赞妮');
+      var cfg = ECHO_CONFIG['赞妮'] = ECHO_CONFIG['赞妮'] || {};
+      var bk = JSON.stringify(cfg);
+      cfg.chain = 0;
+      var row = { t:1, chr:'赞妮', skill:'谐1', mult:null, times:1, res:0, note:'' };
+      var go = function(){ return runSimulation([{t:1,chr:'赞妮',skill:'谐1',mult:null,times:1,res:0,note:''}], { hgV: 100 }).cum; };
+      AxisIn.reset();
+      var d4 = go();
+      AxisIn.set('harmCost', 1); var d1 = go();
+      AxisIn.set('harmCost', 3); var d3 = go();
+      AxisIn.set('harmCost', 4); var d4b = go();
+      // 反向自证：改数据表里的 4C 档 → 数字必须跟着变（证明真的在读这张表）
+      var cb = window.DATA_HARM_GAUGE.costBase;
+      var old4 = cb['4']; cb['4'] = 10000;
+      var dBad = go();
+      cb['4'] = old4;
+      var dBack = go();
+      AxisIn.reset();
+      ECHO_CONFIG['赞妮'] = JSON.parse(bk);
+      return JSON.stringify({ d4:d4, d1:d1, d3:d3, d4b:d4b, dBad:dBad, dBack:dBack, base:((window.DATA_HARM_GAUGE||{}).costBase) });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-6;
+    const r1 = o.d1 / o.d4, r3 = o.d3 / o.d4;
+    c417 = eq(o.d4, 68956.890488) && eq(o.d4, o.d4b)
+      && Math.abs(r1 - 716 / 10027) < 1e-9 && Math.abs(r3 - 2149 / 10027) < 1e-9
+      && eq(o.dBad, o.d4 * 10000 / 10027) && eq(o.dBack, o.d4);
+    n417 = "① 4C 默认 " + o.d4.toFixed(6) + "（= 旧口径）｜② 1C " + o.d1.toFixed(6) + "（×" + r1.toFixed(9)
+      + " = 716/10027）｜3C " + o.d3.toFixed(6) + "（×" + r3.toFixed(9) + " = 2149/10027）｜③ 切回 4C " + o.d4b.toFixed(6)
+      + "（一位不差 ✓）｜④ 反向自证：costBase[4] 改 10000 → " + o.dBad.toFixed(6) + "，还原 → " + o.dBack.toFixed(6);
+  } catch (e) { n417 = String(e.message); }
+  add("C417", "谐度破坏目标档位(批2)", c417, n417);
+
+  // C418 武器谐振层数（「每层 X%」效果按轴级层数缩放，各效果按自己的上限夹）
+  //   ① 默认 -1 = 满层（赫奕流明 4%×14 = 0.56，旧口径一位不差）
+  //   ② 1 层 → 0.04；0 层 → 0；14 层 → 0.56；切回 -1 → 0.56（一位不差）
+  //   ③ 逐效果夹取：千古洑流（ly 2）填 14 层仍只到 2 层（0.06×2 = 0.12）、填 1 层 = 0.06、填 -1 = 0.12
+  //   ④ 反向自证（真踩到过的坑）：**没写 `ly` 的效果不受层数输入影响** —— 菲比「和光回唱」同时有
+  //      「重击 +14%×3 层」（ly 3）与「光噪效应对延奏 +30%」（无 ly）：0 层时前者变 0、后者必须还是 0.30
+  //      （第一版写成 `min(e.ly||1, cap)`，cap=0 时把非层数型效果一起归零 → 整队武器加成消失）。
+  //   ★ 武器按「角色默认专武」取（`wpOf` 的 base 分支）：长离=赫奕流明 ly14、漂泊者-导电=千古洑流 ly2、菲比=和光回唱。
+  let c418 = false, n418 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('长离'); ensureChar('漂泊者-导电'); ensureChar('菲比');
+      var pick = function(cn, zone){ return weaponResoBuffs().filter(function(b){ return b.owner === cn && b.zone === zone; })
+        .map(function(b){ return b.value; }); };
+      AxisIn.reset();
+      var full = pick('长离', 'skill');
+      AxisIn.set('weaponLy', 1); var ly1 = pick('长离', 'skill');
+      AxisIn.set('weaponLy', 0); var ly0 = pick('长离', 'skill');
+      AxisIn.set('weaponLy', 14); var ly14 = pick('长离', 'skill');
+      AxisIn.set('weaponLy', -1); var back = pick('长离', 'skill');
+      AxisIn.set('weaponLy', 14); var other14 = pick('漂泊者-导电', 'atk');
+      AxisIn.set('weaponLy', 1); var other1 = pick('漂泊者-导电', 'atk');
+      AxisIn.set('weaponLy', -1); var otherFull = pick('漂泊者-导电', 'atk');
+      // ④ 菲比：ly 型（skill）与无 ly 型（effectdeep）在同一把武器上
+      var feiSkillFull = pick('fei', 'skill'), feiDeepFull = pick('fei', 'effectdeep');
+      AxisIn.set('weaponLy', 0);
+      var feiSkill0 = pick('fei', 'skill'), feiDeep0 = pick('fei', 'effectdeep');
+      AxisIn.reset();
+      return JSON.stringify({ full:full, ly1:ly1, ly0:ly0, ly14:ly14, back:back,
+        other14:other14, other1:other1, otherFull:otherFull,
+        feiSkillFull:feiSkillFull, feiDeepFull:feiDeepFull, feiSkill0:feiSkill0, feiDeep0:feiDeep0 });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c418 = eq(o.full[0], 0.56) && eq(o.ly1[0], 0.04) && eq(o.ly0[0], 0)
+      && eq(o.ly14[0], 0.56) && eq(o.back[0], 0.56)
+      && eq(o.other14[0], 0.12) && eq(o.other1[0], 0.06) && eq(o.otherFull[0], 0.12)
+      && eq(o.feiSkillFull[0], 0.42) && eq(o.feiSkill0[0], 0)
+      && eq(o.feiDeepFull[0], 0.30) && eq(o.feiDeep0[0], 0.30);
+    n418 = "① 默认满层：赫奕流明 4%×14 = " + o.full[0].toFixed(2) + "（旧口径 ✓）｜② 1 层 " + o.ly1[0].toFixed(2)
+      + " / 0 层 " + o.ly0[0].toFixed(2) + " / 14 层 " + o.ly14[0].toFixed(2) + " / 切回 " + o.back[0].toFixed(2)
+      + "（一位不差 ✓）｜③ 逐效果夹取：千古洑流（上限 2 层）填 14 层 → " + o.other14[0].toFixed(2)
+      + "（= 0.06×2）、1 层 → " + o.other1[0].toFixed(2) + "、-1 → " + o.otherFull[0].toFixed(2)
+      + "｜④ 反向自证：菲比和光回唱 ly 型 " + o.feiSkillFull[0].toFixed(2) + " → 0 层 " + o.feiSkill0[0].toFixed(2)
+      + "，无 ly 型（光噪效应对延奏）" + o.feiDeepFull[0].toFixed(2) + " → " + o.feiDeep0[0].toFixed(2) + "（必须不动 ✓）";
+  } catch (e) { n418 = String(e.message); }
+  add("C418", "武器谐振层数(批2)", c418, n418);
+
+  // C419 露帕【追猎】的目标阶级（原文「攻击怒涛级或海啸级目标时」）
+  //   ① 默认「怒涛/海啸」= 旧口径：3 链 → 热熔 +20%、0 链 → +10%（都=旧值）
+  //   ② 切「其他」→ 这两段**一起**归 0（`lp_hunt_elem` = 0，总伤下降），切回一位不差
+  //   ③ 攻击 +6% 那条不受阶级影响（原文前半句没有限定）
+  let c419 = false, n419 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露帕');
+      var lp = ECHO_CONFIG['露帕'] = ECHO_CONFIG['露帕'] || {};
+      var bk = JSON.stringify(lp);
+      var rows = function(){ return [{t:1,chr:'露帕',skill:'r01',mult:null,times:1,res:0,note:''},
+                                    {t:2,chr:'露帕',skill:'a01',mult:null,times:1,res:0,note:''}]; };
+      var go = function(){ var r = runSimulation(rows(), null);
+        var g = function(id){ return (r.buffs||[]).filter(function(x){ return x.id === id; }).map(function(x){ return x.value; }); };
+        return { cum:+r.cum.toFixed(6), elem:g('lp_hunt_elem'), atk:g('lp_hunt_atk') }; };
+      AxisIn.reset();
+      lp.chain = 3;
+      var c3_on = go();
+      AxisIn.set('targetTier', 0); var c3_off = go();
+      AxisIn.set('targetTier', 1); var c3_back = go();
+      AxisIn.reset();
+      lp.chain = 0;
+      var c0_on = go();
+      AxisIn.set('targetTier', 0); var c0_off = go();
+      AxisIn.reset();
+      ECHO_CONFIG['露帕'] = JSON.parse(bk);
+      return JSON.stringify({ c3_on:c3_on, c3_off:c3_off, c3_back:c3_back, c0_on:c0_on, c0_off:c0_off });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c419 = eq(o.c3_on.elem[0], 0.20) && eq(o.c3_off.elem[0], 0) && eq(o.c3_back.elem[0], 0.20)
+      && eq(o.c0_on.elem[0], 0.10) && eq(o.c0_off.elem[0], 0)
+      && o.c3_off.cum < o.c3_on.cum && o.c0_off.cum < o.c0_on.cum
+      && eq(o.c3_back.cum, o.c3_on.cum)
+      && eq(o.c3_on.atk[0], 0.06) && eq(o.c3_off.atk[0], 0.06);    // 攻击 +6% 不吃阶级
+    n419 = "① 默认（怒涛/海啸）：3 链热熔 +" + (o.c3_on.elem[0] * 100) + "%、0 链 +" + (o.c0_on.elem[0] * 100)
+      + "%（= 旧口径）｜② 切「其他」→ " + (o.c3_off.elem[0] * 100) + "% / " + (o.c0_off.elem[0] * 100) + "%（两段一起归 0 ✓）"
+      + "，总伤 3 链 " + o.c3_on.cum + " → " + o.c3_off.cum + "、0 链 " + o.c0_on.cum + " → " + o.c0_off.cum
+      + "｜切回一位不差 " + (eq(o.c3_back.cum, o.c3_on.cum)) + "｜③ 攻击 +6% 两档都 " + (o.c3_off.atk[0] * 100) + "%（不吃阶级 ✓）";
+  } catch (e) { n419 = String(e.message); }
+  add("C419", "露帕追猎目标阶级(批2)", c419, n419);
+
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

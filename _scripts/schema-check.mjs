@@ -1207,6 +1207,94 @@ for (const [cn, decl] of Object.entries(AXIS_FIELDS)) {
   }
 }
 
+// ---------------------------------------------------------------- v430 未建模批 2：**轴级输入契约**（DATA_AXIS_FIELDS._axis）
+//   ★ 为什么在契约层：这三个输入（目标 Cost 档 / 目标阶级 / 武器谐振层数）各自喂一条**会改数字**的公式
+//     （处决基础值 / 露帕追猎的热熔 +10% / 谐振「每层」缩放），而它们全靠字符串 key 串起来：
+//       · key 拼错            → `axisVal('<key>')` 恒 0（处决基础值变 0 / 追猎那 10% 静默消失）
+//       · 引擎里写了 N 个 key、数据里只声明 M<N 个 → 同样静默
+//       · select 的 def 不在 opts 里 → 界面显示空白、`AxisIn.val` 回落 def 又对不上
+//       · costBase 三档缺一个/写错值 → 处决基础值静默错（而且「默认 4C = 旧口径」这条不变量被破坏）
+//     五条契约：
+//       ① `DATA_AXIS_FIELDS._axis` 必须存在且非空（保留键；角色循环按 `_` 前缀跳过）；
+//       ② 键白名单 {title,hint,fields}；字段键白名单 {key,label,type,min,max,def,opts,unit,note}；
+//       ③ `type` ∈ {select,int,number}；select 必须有 2 个以上 opts（每项 {v,label}），`def` 必须命中某个 `v`；
+//          int/number 必须有数字 min/max 且 min ≤ def ≤ max；
+//       ④ **双向对账**：数据里声明的每个 key，引擎源码里必须出现 `axisVal('<key>')`（否则这个输入没人读 = 摆设）；
+//          反过来引擎/数据里出现的每个 `axisVal('<key>')` 也必须在声明里（拼错 = 恒 0）；
+//       ⑤ `DATA_HARM_GAUGE.costBase` 必须正好三档 1/3/4 = 716/2149/10027（处决基础值的唯一来源），
+//          且**默认档位必须是 4**（= 旧口径 10027，「默认值等于现状」这条不变量）。
+//   反向自证（本批实测）：把 `harmCost` 的 key 改成 `harmCostX` / 把 `def` 改成 3 / 删掉 `weaponLy` 声明 /
+//     把 costBase 的 3C 改成 2000 —— 四种改法各跑一次 → 退出码 1。
+const AXIS_GLOBAL = (W.DATA_AXIS_FIELDS || {})._axis || null;
+const AG_KEYS = ["title", "hint", "fields"];
+const AG_FIELD_KEYS = ["key", "label", "type", "min", "max", "def", "opts", "unit", "note"];
+if (!AXIS_GLOBAL) hard("S5", "DATA_AXIS_FIELDS._axis 缺声明 —— 轴级输入（目标档位/目标阶级/谐振层数）没有唯一出处");
+else {
+  if (!AXIS_GLOBAL || typeof AXIS_GLOBAL !== "object" || Array.isArray(AXIS_GLOBAL)) hard("S5", "DATA_AXIS_FIELDS._axis 必须是对象 {title,hint,fields}");
+  for (const k of Object.keys(AXIS_GLOBAL)) if (!AG_KEYS.includes(k)) hard("S5", `DATA_AXIS_FIELDS._axis 有未知参数 "${k}"（可用：${AG_KEYS.join(" / ")}）`);
+  const gf = AXIS_GLOBAL.fields;
+  if (!Array.isArray(gf) || !gf.length) hard("S5", "DATA_AXIS_FIELDS._axis.fields 必须是非空数组");
+  const keysSeen = [];
+  for (const [i, f] of (gf || []).entries()) {
+    const tag = `DATA_AXIS_FIELDS._axis.fields[${i}]`;
+    if (!f || typeof f !== "object" || Array.isArray(f)) { hard("S5", `${tag} 必须是对象`); continue; }
+    for (const k of Object.keys(f)) if (!AG_FIELD_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${AG_FIELD_KEYS.join(" / ")}）`);
+    if (!f.key) hard("S5", `${tag} 缺 key`);
+    else if (keysSeen.includes(f.key)) hard("S5", `${tag}.key="${f.key}" 与前面的字段重复`);
+    else keysSeen.push(f.key);
+    if (!f.label) hard("S5", `${tag} 缺 label（界面要显示中文标签）`);
+    if (!["select", "int", "number"].includes(String(f.type))) hard("S5", `${tag}.type="${f.type}" 必须是 select / int / number`);
+    if (String(f.type) === "select") {
+      const opts = Array.isArray(f.opts) ? f.opts : [];
+      if (opts.length < 2) hard("S5", `${tag} 是 select 但 opts 少于 2 项`);
+      for (const [j, o] of opts.entries()) {
+        if (!o || typeof o !== "object" || o.v === undefined || !o.label) hard("S5", `${tag}.opts[${j}] 必须是 {v,label}`);
+      }
+      if (!opts.some((o) => Number(o.v) === Number(f.def))) hard("S5", `${tag}.def=${f.def} 不在 opts 的取值里（界面会显示空白）`);
+    } else {
+      for (const k of ["min", "max", "def"]) if (!isNum(Number(f[k]))) hard("S5", `${tag}.${k} 必须是数字`);
+      if (Number(f.min) > Number(f.def) || Number(f.def) > Number(f.max)) hard("S5", `${tag} 的 def=${f.def} 不在 [${f.min}, ${f.max}]`);
+    }
+  }
+  // ④ 双向对账（引擎源码 + 全部数据文件里的 `axisVal('<key>')`）
+  //   ★ 只认「像标识符的 key」：注释里写的 `axisVal('<key>')` 是文档占位，不能当成读取点。
+  const _axisKeyOk = (k) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(String(k));
+  const _collectAxisKeys = (src) => {
+    const out = [];
+    for (const mm of src.matchAll(/axisVal\(\s*['"]([^'"]+)['"]\s*\)/g)) if (_axisKeyOk(mm[1]) && !out.includes(mm[1])) out.push(mm[1]);
+    return out;
+  };
+  let engSrc = "";
+  try { engSrc = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8"); } catch (e) { warn("S5", `读不到引擎源码核对轴级输入 key：${e.message}`); }
+  const usedKeys = engSrc ? _collectAxisKeys(engSrc) : [];
+  //   ★ 数据侧也要扫：`targetTier` 只在 `DATA_STATES.露帕` 的表达式里读（引擎源码里没有它），
+  //     只扫引擎会把「已声明 + 有人读」误判成「摆设」。
+  try {
+    const dataFiles = (await fs.readdir(WS + "data")).filter((f) => f.endsWith(".js"));
+    for (const f of dataFiles) {
+      const src = await fs.readFile(WS + "data\\" + f, "utf8");
+      for (const k of _collectAxisKeys(src)) if (!usedKeys.includes(k)) usedKeys.push(k);
+    }
+  } catch (e) { warn("S5", `读不到 data\\ 核对轴级输入 key：${e.message}`); }
+  for (const f of (gf || [])) {
+    if (!f || !f.key) continue;
+    // 引擎实现段（`AxisIn` 自己的注释/实现里会出现 key 名，但那不是「有人读」）→ 只认 `axisVal('<key>')`
+    if (engSrc && !usedKeys.includes(f.key)) hard("S5", `DATA_AXIS_FIELDS._axis.${f.key} 声明了但引擎里没有 axisVal('${f.key}') 的读取点 —— 这个输入是个摆设`);
+  }
+  for (const k of usedKeys) {
+    if (!keysSeen.includes(k)) hard("S5", `引擎里出现了 axisVal('${k}')，但 DATA_AXIS_FIELDS._axis 没声明它 —— 读出来恒 0（拼错就是这个症状）`);
+  }
+  // ⑤ 处决基础值三档 + 「默认档位 = 4C」不变量
+  const CB = ((W.DATA_HARM_GAUGE || {}).costBase) || {};
+  const cbWant = { "1": 716, "3": 2149, "4": 10027 };
+  for (const k of Object.keys(cbWant)) {
+    if (Number(CB[k]) !== cbWant[k]) hard("S5", `DATA_HARM_GAUGE.costBase[${k}]=${CB[k]}，应为 ${cbWant[k]}（处决基础值唯一来源；改了所有处决数字静默变）`);
+  }
+  for (const k of Object.keys(CB)) if (!(k in cbWant)) hard("S5", `DATA_HARM_GAUGE.costBase 有多余档位 "${k}"（原文只有 1/3/4 三档）`);
+  const harmDef = ((gf || []).filter((f) => f && f.key === "harmCost")[0] || {}).def;
+  if (Number(harmDef) !== 4) hard("S5", `DATA_AXIS_FIELDS._axis.harmCost.def=${harmDef}，必须是 4（= 旧口径 4C/10027；默认值一改，862 张基准卡全部漂移）`);
+}
+
 // ---------------------------------------------------------------- v419 迁移批 4-5：资源列命名契约（DATA_AXIS_RES_COL）
 //   ★ 为什么在契约层：轴行「资源」列是**行级输入**（→ 声明侧 `resCol` / DATA_MODS 的 `when.resLayers`），
 //     引擎不认识角色名，这一列「填的是什么」只能靠数据命名。命名写错不会改数字（纯展示），
@@ -1247,12 +1335,13 @@ for (const [cn, spec] of Object.entries(AXIS_RES_COL)) {
 //   ★ 为什么在契约层：`field.boost` / `max` / `gain` 写错都不会报错 —— `max=0` 让处决永远不可能
 //     （`hg.v < max - 1e-9` 恒真 → 全部「未满被挡」），`gain=0` 让槽永不累积，
 //     `field.dur<=0` 让谐振场窗口退化成 0 秒（莫宁的 +50% 静默消失）。四条：
-//     ① 键白名单 {max,gain,lockout,field,why}；
+//     ① 键白名单 {max,gain,lockout,field,why,costBase,costBaseWhy}（★ v430：后两个 = 处决基础值三档表，
+//        形状与「三档 = 716/2149/10027」的值由上面「轴级输入契约」⑤ 单独守）；
 //     ② max>0 / gain≥0 / lockout≥0 / field.boost≥0 / field.dur>0；
 //     ③ `field.owner` 必须是已知角色（它只是**归属登记**，开窗时机在 DATA_STATES 的 `field:{harm}`）；
 //     ④ 至少有一个角色声明了 `field:{harm}`（否则这一格参数永远没人用 = 声明与参数脱节）。
 const HG = W.DATA_HARM_GAUGE || {};
-const HG_KEYS = ["max", "gain", "lockout", "field", "why"];
+const HG_KEYS = ["max", "gain", "lockout", "field", "why", "costBase", "costBaseWhy"];
 {
   const tag = "DATA_HARM_GAUGE";
   if (!Object.keys(HG).length) hard("S5", `${tag} 不存在（偏谐值槽参数的唯一来源没了，引擎只能回落硬编码默认值）`);
