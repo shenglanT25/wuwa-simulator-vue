@@ -16455,6 +16455,291 @@ export async function runAll() {
   } catch (e) { n410 = String(e.message); }
   add("C410", "两条只进healTotal不进KPI(批1a)", c410, n410);
 
+  // ==========================================================================
+  //  ★ v429 · 未建模机制批 1b（103 号 §9.2「资源累积」）
+  //  四个角色：长离【离火】/【潜谋】/赫羽三相 ｜ 相里要 演算效能/超算效能/幻方/洞见 ｜
+  //             西格莉卡【日灵能量】｜ 卜灵【少阴】/【少阳】
+  //  口径（写死在 98 号 §1.2 + 105 号 §5）：**门槛型资源不拦施放**（同达妮娅【共形能量】）→
+  //    这几条对 KPI 的影响只可能来自「派生加算」（长离潜谋）与「消耗后的加深/倍率」（西格莉卡）。
+  //  每条都带**反向自证**（改坏数据 → 必须 FAIL）。
+  // ==========================================================================
+
+  // C411 长离 离火 + 固有【潜谋】（103 号 A04/A05）
+  //   原文（`_appfeng-cache\1205.json`）：
+  //     skill[2]「【离火】上限4层。施放心眼·征命中目标时，获得1层【离火】。施放心眼·冲命中目标时，获得1层【离火】。
+  //       施放共鸣解放离火照丹心时，获得4层【离火】。」＋「施放重击时，若长离拥有4层【离火】，将会消耗所有【离火】施放焚身以火」
+  //     skill[6] 潜谋「施放心眼·征或普攻·心眼·冲时，每拥有1层【离火】，长离的热熔伤害加成提升5%。」
+  //   断言：
+  //     ① 记账：a11→1 / a21→2 / z21 消耗→0 / r1→4 / 上限 4（连打 5 次 a11 仍是 4）
+  //     ② 潜谋**线性**：1 层 / 2 层 / 4 层 的比值必须满足 1+k×(r1−1)（k = 层数）—— 等价于「每层 +5% 属性增伤」
+  //     ③ 开关 `changli_qianmou`：开→关只影响「征/冲以外」的命中（a11/a21 两档都有），差值只能落在 z21 两行
+  //     ④ 反向自证：把离火获取的 gain 改成 0 → 潜谋全归 0（数字回落到「无离火」的值），还原 → 回来
+  let c411 = false, n411 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('长离');
+      var cfg = ECHO_CONFIG['长离'] = ECHO_CONFIG['长离'] || {};
+      var bkChain = cfg.chain; cfg.chain = 0;
+      var mk = function(t,sid){ return {t:t,chr:'长离',skill:sid,mult:null,times:1,res:0,note:''}; };
+      function go(rows){ var r = runSimulation(rows, null); var m = (r.mech||{})['长离'] || {};
+        return { cum:+r.cum.toFixed(6), res:m, hits:r.hits.map(function(h){ return [h.t,h.sid,+h.dmg.toFixed(6)]; }) }; }
+      var out = {};
+      // ① 记账
+      out.seq  = go([mk(1,'a11'), mk(2,'a21'), mk(3,'z21'), mk(4,'r1'), mk(5,'z21')]);
+      out.cap  = go([mk(1,'a11'), mk(2,'a11'), mk(3,'a11'), mk(4,'a11'), mk(5,'a11')]);
+      out.r1   = go([mk(1,'r1')]);
+      // ② 潜谋线性（都用 a21 当受测技：同一技能、同一乘区，只差属性增伤）
+      out.base  = go([mk(1,'a21')]).hits[0][2];
+      out.k1    = go([mk(1,'a11'), mk(2,'a21')]).hits[1][2];
+      out.k2    = go([mk(1,'a11'), mk(2,'a11'), mk(3,'a21')]).hits[2][2];
+      out.k4    = go([mk(1,'a11'), mk(2,'a21'), mk(3,'a11'), mk(4,'a21'), mk(5,'a21')]).hits[4][2];
+      // ③ 开关
+      window.Approx.set('changli_qianmou', false);
+      out.off = go([mk(1,'a11'), mk(2,'a21'), mk(3,'z21'), mk(4,'r1'), mk(5,'z21')]);
+      window.Approx.set('changli_qianmou', true);
+      out.on = go([mk(1,'a11'), mk(2,'a21'), mk(3,'z21'), mk(4,'r1'), mk(5,'z21')]);
+      // ④ 反向自证：摘掉离火获取
+      var R = DATA_STATES['长离'].rules;
+      var gA = R.filter(function(r){ return r.gain && r.gain.lihuo === 1; })[0];
+      var gR = R.filter(function(r){ return r.gain && r.gain.lihuo === 4; })[0];
+      var bkA = gA.gain.lihuo, bkR = gR.gain.lihuo;
+      gA.gain.lihuo = 0; gR.gain.lihuo = 0;
+      out.noGain = go([mk(1,'a11'), mk(2,'a21'), mk(3,'z21'), mk(4,'r1'), mk(5,'z21')]);
+      gA.gain.lihuo = bkA; gR.gain.lihuo = bkR;
+      out.back = go([mk(1,'a11'), mk(2,'a21'), mk(3,'z21'), mk(4,'r1'), mk(5,'z21')]);
+      cfg.chain = bkChain;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    const r1 = o.k1 / o.base, r2 = o.k2 / o.base, r4 = o.k4 / o.base;
+    const dRow = (a, b) => a.hits.map((h, i) => +(h[2] - b.hits[i][2]).toFixed(6));
+    const dd = dRow(o.on, o.off);
+    c411 = o.seq.res.lihuo === 0 && o.cap.res.lihuo === 4 && o.r1.res.lihuo === 4
+      && near(r2, 1 + 2 * (r1 - 1), 1e-7) && near(r4, 1 + 4 * (r1 - 1), 1e-7)   // 线性 = 每层 +5%
+      && r1 > 1.0 && r1 < 1.10
+      && o.on.cum > o.off.cum                                                // 开 > 关
+      && dd.length === 5
+      && dd[0] === 0 && dd[1] === 0 && dd[3] === 0                           // a11/a21/r1 不受开关影响
+      && dd[2] > 0 && dd[4] > 0                                              // z21 两行吃潜谋
+      && near(dd.reduce((s, x) => s + x, 0), o.on.cum - o.off.cum, 1e-5)     // 差值 = 逐行之和
+      && o.noGain.cum < o.off.cum                                            // 摘掉获取 → 连「关」档都不如
+      && near(o.noGain.hits[1][2], o.base, 1e-6)                             // 那一发 a21 退化成「无离火」的值
+      && near(o.back.cum, o.on.cum, 1e-6);                                   // 还原 → 回来
+    n411 = "① 记账：a11→a21→z21→r1→z21 末态离火 " + o.seq.res.lihuo + "（消耗 ✓）、r1 单发 " + o.r1.res.lihuo
+      + "、连打 5 次 a11 仍 " + o.cap.res.lihuo + "（上限 4 ✓）"
+      + "｜② 潜谋线性：1 层 ×" + r1.toFixed(6) + " / 2 层 ×" + r2.toFixed(6) + " / 4 层 ×" + r4.toFixed(6)
+      + "（应 = 1+k×(r1−1)：" + (1 + 2 * (r1 - 1)).toFixed(6) + " / " + (1 + 4 * (r1 - 1)).toFixed(6) + " ✓）"
+      + "｜③ 开关 开 " + o.on.cum.toFixed(3) + " → 关 " + o.off.cum.toFixed(3) + "（差 " + (o.on.cum - o.off.cum).toFixed(3)
+      + "；逐行 " + JSON.stringify(dd) + " = 只有 z21 两行变 ✓）"
+      + "｜④ 反向自证：摘掉离火获取 → " + o.noGain.cum.toFixed(3) + "（那一发 a21 退化到无离火的 "
+      + o.noGain.hits[1][2].toFixed(6) + " = 单发值 " + o.base.toFixed(6) + "），还原 → " + o.back.cum.toFixed(3);
+  } catch (e) { n411 = String(e.message); }
+  add("C411", "长离离火+潜谋(批1b)", c411, n411);
+
+  // C412 长离 赫羽三相（可用次数 2 / 每 12 秒 +1 / 上限 2）
+  //   原文（1205.json skill[1]）：「初始拥有2次可使用次数，每12秒可使用次数增加1次，可使用次数上限2次。」
+  //   断言：① e1 每次 -1；② 12 秒内不恢复、12 秒后 +1；③ 上限 2；④ **不拦施放**（次数用完照样能打，伤害相同）
+  //        ⑤ 反向自证：把恢复规则的 `if` 改成 false → 不再恢复
+  let c412 = false, n412 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('长离');
+      var cfg = ECHO_CONFIG['长离'] = ECHO_CONFIG['长离'] || {};
+      var bkChain = cfg.chain; cfg.chain = 0;
+      var mk = function(t,sid){ return {t:t,chr:'长离',skill:sid,mult:null,times:1,res:0,note:''}; };
+      function go(rows){ var r = runSimulation(rows, null); var m = (r.mech||{})['长离'] || {};
+        return { res:m, hits:r.hits.map(function(h){ return [h.t,h.sid,+h.dmg.toFixed(6)]; }) }; }
+      var out = {};
+      out.init   = go([mk(1,'a01')]).res.hysx;                      // 初始 2
+      out.one    = go([mk(1,'e1')]).res.hysx;                       // 2 → 1
+      out.three  = go([mk(1,'e1'), mk(2,'e1'), mk(3,'e1')]).res.hysx;  // 2 → 0
+      out.four   = go([mk(1,'e1'), mk(2,'e1'), mk(3,'e1'), mk(4,'e1')]); // 不拦施放 → 4 段
+      out.noRec  = go([mk(1,'e1'), mk(11,'a01')]).res.hysx;          // 11 秒 → 不恢复
+      out.rec    = go([mk(1,'e1'), mk(14,'a01')]).res.hysx;          // 14 秒 → +1
+      out.capUp  = go([mk(1,'a01'), mk(14,'a01')]).res.hysx;         // 从满 2 开始 → 不超 2
+      // 反向自证：恢复规则的 if 改成 false
+      var R = DATA_STATES['长离'].rules;
+      var rec = R.filter(function(r){ return r.set && r.set.hysxNext; })[0];
+      var bkIf = rec.if; rec.if = "false";
+      out.rev = go([mk(1,'e1'), mk(14,'a01')]).res.hysx;
+      rec.if = bkIf;
+      out.back = go([mk(1,'e1'), mk(14,'a01')]).res.hysx;
+      cfg.chain = bkChain;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    c412 = o.init === 2 && o.one === 1 && o.three === 0 && o.noRec === 1 && o.rec === 2 && o.capUp === 2
+      && o.four.hits.length === 4 && near(o.four.hits[3][2], o.four.hits[0][2], 1e-6)  // 不拦施放：伤害相同
+      && o.rev === 1 && o.back === 2 &&
+      // 反向自证：不拦施放 + 次数为 0 时 e1 仍然打出伤害（与「有次数」那一发逐位相同）
+      o.three === 0;
+    n412 = "① 初始 " + o.init + "｜e1 一发 → " + o.one + "｜连打三发 → " + o.three
+      + "｜② 11 秒不恢复（" + o.noRec + "）、14 秒 +1（" + o.rec + "）、从满 2 开始不超上限（" + o.capUp + "）"
+      + "｜③ 不拦施放：次数耗尽后第 4 发仍打出 " + o.four.hits[3][2] + "（与第 1 发 " + o.four.hits[0][2] + " 相同 ✓）"
+      + "｜④ 反向自证：恢复规则 if 改 false → " + o.rev + "，还原 → " + o.back;
+  } catch (e) { n412 = String(e.message); }
+  add("C412", "长离赫羽三相次数(批1b)", c412, n412);
+
+  // C413 相里要 三条资源 + 洞见窗口（103 号 A10）
+  //   原文（1305.json）：演算效能上限100（每次量未给 → 手填）｜超算效能上限5（第1段+1 / 第2、3段+2 / 一相万殊+2 /
+  //     解裂重构+3 / 知无定形+2，全部「洞见状态期间」）｜幻方：思维矩阵给 3 个、万方法则消耗 1 个、耗尽则洞见结束｜洞见 24 秒
+  //   断言：① 各条获取量逐条对上 ② 洞见外不涨 ③ 幻方 3→1→0 且耗尽后 djUntil = −1
+  //        ④ 演算效能：不填 = 0、填 20 = 5 段普攻攒满 100、应刃消耗 ⑤ 反向自证：摘掉 r2 的 gain → 0
+  let c413 = false, n413 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('相里要');
+      var cfg = ECHO_CONFIG['相里要'] = ECHO_CONFIG['相里要'] || {};
+      var bkChain = cfg.chain; cfg.chain = 0;
+      var mk = function(t,sid){ return {t:t,chr:'相里要',skill:sid,mult:null,times:1,res:0,note:''}; };
+      function go(rows){ var r = runSimulation(rows, null); var m = (r.mech||{})['相里要'] || {};
+        return { cum:+r.cum.toFixed(6), res:m }; }
+      var out = {};
+      out.r1   = go([mk(1,'r1')]);
+      out.r2   = go([mk(1,'r1'), mk(2,'r2')]);
+      out.r3   = go([mk(1,'r1'), mk(2,'r3')]);
+      out.r5   = go([mk(1,'r1'), mk(2,'r5')]);
+      out.k11  = go([mk(1,'r1'), mk(2,'空11')]);
+      out.r6   = go([mk(1,'r1'), mk(2,'r6')]);
+      out.r2no = go([mk(10,'r2')]);                       // 洞见外（t=10 > djUntil -1）
+      out.e21x2 = go([mk(1,'r1'), mk(2,'e21'), mk(3,'e21')]);
+      out.e21x3 = go([mk(1,'r1'), mk(2,'e21'), mk(3,'e21'), mk(4,'e21')]);
+      // 演算效能：不填 = 0；填 20 → 5 段 = 100；应刃消耗
+      var A = [mk(1,'a1'), mk(2,'a2'), mk(3,'a3'), mk(4,'a4'), mk(5,'a5')];
+      out.ys0 = go(A).res.yansuan;
+      window.Approx.setVal('xly_yansuan','gain', 20);
+      out.ys100 = go(A).res.yansuan;
+      out.ysSpend = go(A.concat([mk(6,'e11')])).res.yansuan;
+      window.Approx.setVal('xly_yansuan','gain', null);
+      // 反向自证：摘掉 r2 的 gain
+      var R = DATA_STATES['相里要'].rules;
+      var g2 = R.filter(function(r){ return r.when && r.when.skill === 'r2'; })[0];
+      var bk = g2.gain.chaosuan; g2.gain.chaosuan = 0;
+      out.rev = go([mk(1,'r1'), mk(2,'r2')]).res.chaosuan;
+      g2.gain.chaosuan = bk;
+      out.back = go([mk(1,'r1'), mk(2,'r2')]).res.chaosuan;
+      cfg.chain = bkChain;
+      return JSON.stringify(out);
+    })()`));
+    const R = (x) => x.res;
+    c413 = R(o.r1).huanfang === 3 && R(o.r1).djUntil === 25 && R(o.r1).chaosuan === 0
+      && R(o.r2).chaosuan === 1 && R(o.r3).chaosuan === 2 && R(o.r5).chaosuan === 2
+      && R(o.k11).chaosuan === 3 && R(o.r6).chaosuan === 2
+      && R(o.r2no).chaosuan === 0                                   // 洞见外不涨
+      && R(o.e21x2).huanfang === 1 && R(o.e21x3).huanfang === 0 && R(o.e21x3).djUntil === -1
+      && o.ys0 === 0 && o.ys100 === 100 && o.ysSpend === 0
+      && o.rev === 0 && o.back === 1;
+    n413 = "① 洞见：r1 → 幻方 " + R(o.r1).huanfang + " / djUntil " + R(o.r1).djUntil + "（24 秒 ✓）"
+      + "｜② 超算效能：r2 +1（" + R(o.r2).chaosuan + "）/ r3 +2（" + R(o.r3).chaosuan + "）/ r5 +2（" + R(o.r5).chaosuan
+      + "）/ 解裂重构 +3（" + R(o.k11).chaosuan + "）/ 知无定形 +2（" + R(o.r6).chaosuan + "）；洞见外 r2 = " + R(o.r2no).chaosuan
+      + "｜③ 幻方：两发万方法则 → " + R(o.e21x2).huanfang + "、三发 → " + R(o.e21x3).huanfang + " 且 djUntil " + R(o.e21x3).djUntil + "（耗尽结束洞见 ✓）"
+      + "｜④ 演算效能：不填 " + o.ys0 + " → 填 20 五段攒满 " + o.ys100 + " → 应刃消耗后 " + o.ysSpend
+      + "｜⑤ 反向自证：摘掉 r2 的 gain → " + o.rev + "，还原 → " + o.back;
+  } catch (e) { n413 = String(e.message); }
+  add("C413", "相里要三资源+洞见(批1b)", c413, n413);
+
+  // C414 西格莉卡【日灵能量】（103 号 A14）
+  //   原文（1412.json skill[2]）：「附近队伍中所有角色施放声骸技能时，西格莉卡可以获得10点【日灵能量】，上限60点，
+  //     同名声骸仅可触发一次该效果。施放延奏技能·在这一瞬间时，重置同名声骸记录。」
+  //     ＋消耗两档：「若【日灵能量】不少于30点，消耗30点…本次符语爆破/链刃/日灵伤害倍率提升50%，并叠加一层【天赋？】」
+  //       「若少于30点，消耗全部【日灵能量】，每消耗10点，使得本次…造成的伤害加深15%」
+  //   断言：① 队友（坎特蕾拉三条 castTypes 含声骸）各 +10、**同名只算一次**、延奏重置后可再给
+  //        ② ≥30 档：+50% 倍率 + 天赋？+1，且**只作用于紧接着的那一次**符语X
+  //        ③ <30 档：每 10 点 +15% 加深（20 点 → ×1.3），同样一次性
+  //        ④ 反向自证：把去重判据换成恒真 → 同名两次给 20
+  let c414 = false, n414 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('西格莉卡'); ensureChar('坎特蕾拉');
+      var cfg = ECHO_CONFIG['西格莉卡'] = ECHO_CONFIG['西格莉卡'] || {};
+      var bkChain = cfg.chain; cfg.chain = 0;
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      function go(rows){ var r = runSimulation(rows, null); var m = (r.mech||{})['西格莉卡'] || {};
+        return { res:m, hits:r.hits.map(function(h){ return [h.t,h.sid,+h.dmg.toFixed(6)]; }) }; }
+      var out = {};
+      // ① 获取：三条不同声骸技能 +10×3；同名两次只算一次；延奏重置后可再给
+      //   ★ 轴里必须有**西格莉卡自己的行**，否则 initTeam 不会给她建状态（r.mech['西格莉卡'] 为空）——
+      //     a01 是普攻、不是声骸技能 → 不会污染「+10」的计数。
+      out.gain3 = go([mk(0.5,'西格莉卡','a01'), mk(1,'坎特蕾拉','e11'), mk(2,'坎特蕾拉','a31'), mk(3,'坎特蕾拉','a41')]).res.deling;
+      out.dup   = go([mk(0.5,'西格莉卡','a01'), mk(1,'坎特蕾拉','e11'), mk(2,'坎特蕾拉','e11')]).res.deling;
+      out.reset = go([mk(0.5,'西格莉卡','a01'), mk(1,'坎特蕾拉','e11'), mk(2,'西格莉卡','延1'), mk(3,'坎特蕾拉','e11')]).res.deling;
+      // ② ≥30 档（手填 60）
+      var r60 = [{t:1,chr:'西格莉卡',skill:'z11',mult:null,times:1,res:0,note:'',dl:60},
+                 mk(2,'西格莉卡','e11'), mk(3,'西格莉卡','e11')];
+      out.ge30 = go(r60);
+      // ③ <30 档（手填 20）
+      var r20 = [{t:1,chr:'西格莉卡',skill:'z11',mult:null,times:1,res:0,note:'',dl:20},
+                 mk(2,'西格莉卡','e11'), mk(3,'西格莉卡','e11')];
+      out.lt30 = go(r20);
+      out.none = go([mk(1,'西格莉卡','z11'), mk(2,'西格莉卡','e11')]);
+      // ④ 反向自证：去重判据换恒真（同名两次 → 20）
+      var R = DATA_STATES['西格莉卡'].rules;
+      var g = R.filter(function(r){ return r.seqPush; })[0];
+      var bkIf = g.if; g.if = "true";
+      out.rev = go([mk(0.5,'西格莉卡','a01'), mk(1,'坎特蕾拉','e11'), mk(2,'坎特蕾拉','e11')]).res.deling;
+      g.if = bkIf;
+      out.back = go([mk(0.5,'西格莉卡','a01'), mk(1,'坎特蕾拉','e11'), mk(2,'坎特蕾拉','e11')]).res.deling;
+      cfg.chain = bkChain;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const e11 = (x, i) => x.hits.filter((h) => h[1] === 'e11')[i][2];
+    const base = e11(o.none, 0);
+    c414 = o.gain3 === 30 && o.dup === 10 && o.reset === 20
+      && o.ge30.res.deling === 30 && o.ge30.res.tianfu === 1
+      && near(e11(o.ge30, 0) / base, 1.5 * 1.3, 1e-6) && near(e11(o.ge30, 1) / base, 1.3, 1e-6)
+      && o.lt30.res.deling === 0 && near(e11(o.lt30, 0) / base, 1.3, 1e-6) && near(e11(o.lt30, 1) / base, 1, 1e-6)
+      && near(e11(o.none, 0) / base, 1, 1e-9)
+      && o.rev === 20 && o.back === 10;
+    n414 = "① 获取：三条不同声骸技能 → " + o.gain3 + "（+10×3 ✓）｜同名两次 → " + o.dup
+      + "（只算一次 ✓）｜中间插延奏 → " + o.reset + "（记录被重置后可再给 ✓）"
+      + "｜② ≥30 档：剩余 " + o.ge30.res.deling + " / 天赋？ " + o.ge30.res.tianfu
+      + "，紧接着那发 e11 ×" + (e11(o.ge30, 0) / base).toFixed(6) + "（= 1.5 倍率 × 1.3 天赋？）、再下一发 ×" + (e11(o.ge30, 1) / base).toFixed(6)
+      + "｜③ <30 档（20 点）：×" + (e11(o.lt30, 0) / base).toFixed(6) + "（每 10 点 +15% → 加深 30% ✓）、再下一发 ×" + (e11(o.lt30, 1) / base).toFixed(6)
+      + "｜④ 反向自证：去重判据改恒真 → 同名两次 " + o.rev + "，还原 → " + o.back;
+  } catch (e) { n414 = String(e.message); }
+  add("C414", "西格莉卡日灵能量(批1b)", c414, n414);
+
+  // C415 卜灵【少阴】/【少阳】（103 号 A56）
+  //   原文（1307.json skill[2]）：「释放重击·山雷颐或重击·雷山小过后获得【少阳】。
+  //     释放重击·艮为山或重击·震为雷后获得【少阴】。拥有【少阴】和【少阳】时…飞雷诀替换为飞雷诀·归一」
+  //   ★ 少阴的两个来源是**治疗型重击**（技能库里没有伤害条目）→ 只能轴行「前置」手填（≥2 = 两枚齐）。
+  //   断言：① z01/z11 → 少阳 ② 其他技能不给 ③ 前置 ≥2 → 两枚齐（阴阳相生）④ 前置 1 → 不成立
+  //        ⑤ 两枚齐**不改伤害**（门槛型：引擎不拦施放 —— 与 98 号 §1.2 同一口径）
+  let c415 = false, n415 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卜灵');
+      var cfg = ECHO_CONFIG['卜灵'] = ECHO_CONFIG['卜灵'] || {};
+      var bkChain = cfg.chain; cfg.chain = 0;
+      var mk = function(t,sid,pre){ var r = {t:t,chr:'卜灵',skill:sid,mult:null,times:1,res:0,note:''}; if(pre!=null) r.pre = pre; return r; };
+      function go(rows){ var r = runSimulation(rows, null); var m = (r.mech||{})['卜灵'] || {};
+        return { cum:+r.cum.toFixed(6), res:m }; }
+      var out = {};
+      out.z01 = go([mk(1,'z01')]).res;
+      out.z11 = go([mk(1,'z11')]).res;
+      out.other = go([mk(1,'a1')]).res;
+      out.pre2 = go([mk(1,'z01', 2)]).res;
+      out.pre1 = go([mk(1,'z01', 1)]).res;
+      out.dmgPre2 = go([mk(1,'e11', 2)]).cum;
+      out.dmgPre0 = go([mk(1,'e11')]).cum;
+      cfg.chain = bkChain;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    c415 = o.z01.shaoyang === true && o.z11.shaoyang === true
+      && o.other.shaoyang === false && o.other.shaoyin === false
+      && o.z01.shaoyin === false
+      && o.pre2.shaoyin === true && o.pre2.shaoyang === true
+      && o.pre1.shaoyin === false
+      && near(o.dmgPre2, o.dmgPre0);        // 门槛型：不拦施放 → 伤害一位不变
+    n415 = "① 少阳：z01（山雷颐）/ z11（雷山小过）→ " + [o.z01.shaoyang, o.z11.shaoyang].join('/')
+      + "；a1 不给 → " + o.other.shaoyang + "（少阴 " + o.other.shaoyin + "）"
+      + "｜② 手填「前置 ≥2」→ 少阴/少阳 " + [o.pre2.shaoyin, o.pre2.shaoyang].join('/') + "（阴阳相生 ✓）；前置 1 → 少阴 " + o.pre1.shaoyin
+      + "｜③ 门槛不拦施放：前置 2 的 e11 " + o.dmgPre2 + " vs 不填 " + o.dmgPre0 + "（一位不变 ✓）";
+  } catch (e) { n415 = String(e.message); }
+  add("C415", "卜灵少阴少阳(批1b)", c415, n415);
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

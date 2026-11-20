@@ -5,11 +5,11 @@
  "canonKey": "长离",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-18T23:54:55.164Z",
+ "generatedAt": "2026-11-20T13:41:53.280Z",
  "engine": {
-  "git": "6e47fd7",
+  "git": "ce679a9",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2053ba3612bc437fb6920b132d7fa1185964ee81b82b8294140f504bb2f0d06a",
+  "htmlSha": "41d7352dca05f93e4c332aedb52a08e672f06110242fb8501d3ebfb26c3f4187",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -1801,19 +1801,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 48748.124,
+    "targetDmg": 52712.998,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 654.1,
-      "dmg": 48748.124,
+      "dmg": 52712.998,
       "auto": 0
      }
     ],
     "soloDmg": 44212.993,
     "soloHits": 1,
-    "ratio": 1.102574621,
+    "ratio": 1.192251291,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2024,23 +2024,43 @@
    ],
    "soloAxis": [
     {
+     "t": 1,
+     "chr": "长离",
+     "skill": "a11"
+    },
+    {
+     "t": 2,
+     "chr": "长离",
+     "skill": "a21"
+    },
+    {
+     "t": 3,
+     "chr": "长离",
+     "skill": "a11"
+    },
+    {
+     "t": 4,
+     "chr": "长离",
+     "skill": "a21"
+    },
+    {
      "t": 15,
      "chr": "长离",
      "skill": "z21"
     }
    ],
    "expect": {
-    "targetDmg": 44212.993,
+    "targetDmg": 47809.007,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 654.1,
-      "dmg": 44212.993,
+      "dmg": 47809.007,
       "auto": 0
      }
     ],
-    "soloDmg": 44212.993,
+    "soloDmg": 47809.007,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",
@@ -2050,7 +2070,7 @@
      1
     ]
    },
-   "note": "焰羽 10 秒窗口：r1 之后 15 秒才施放焚身以火 → 必须一位不变",
+   "note": "焰羽 10 秒窗口：r1 之后 15 秒才施放焚身以火 → 必须一位不变（对照组用 a11/a21 把【离火】也堆到 4 层，只让「焰羽是否过期」这一个变量不同 —— v429 起【潜谋】按离火层数给热熔加成）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }
