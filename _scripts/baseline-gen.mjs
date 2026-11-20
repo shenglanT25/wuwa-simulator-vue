@@ -280,9 +280,11 @@ const ROLES = [
     ],
     exempt: [
       {
-        id: "unit/赞妮/z13/gndeep+0.20",
-        reason: "光噪加深（gndeep / effectdeep）只作用于**该技能本身是光噪效应技能**的命中（引擎按 sd.effect 取桶）。" +
-          "赞妮 z13 是纯直伤、不带效应 → 注入必然 ×1.000，属「不适用」，不设数值断言；加深维度已由 deep 覆盖。",
+        id: "unit/赞妮/z13/effectdeep+0.20",
+        reason: "「效应加深」只有在条目**带效应名**（`effect:\"光噪效应\"`）时才生效；基准体系的 unit 注入卡只写 `{zone, value}`（不带 effect）" +
+          "→ 落在空桶里，任何技能注入都 ×1.000（本卡实测 ratio 1）。赞妮 z13 本身是光噪效应技能（`effect:\"光噪效应\"`），" +
+          "所以「加深」这个数值维度已由 `unit/赞妮/z13/deep+0.1` 那张卡覆盖（实测 ×1.100），本卡只留「不适用」记录。" +
+          "（★ v427 D2：旧字段 `gndeep` 下线，本卡 id 由 `gndeep+0.20` 改为 `effectdeep+0.20`，数值断言仍为「不适用」。)",
         measured: { ratio: 1 }
       }
     ],

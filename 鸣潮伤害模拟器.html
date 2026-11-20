@@ -2635,7 +2635,7 @@
       if (cfg.fixedAtk) { r.fixAtk += slotFixAtk; r.flatLife += slotFlatLife; }
       // 武器：**只算副词条**（白值在基础攻击区）。
       // ★ v360 修武器谐振顶层属性双算：reso[阶] 的顶层属性（atk/crit/cdm/deep/defIgnore/
-      //   er/elem/skill/hp/def/res/gndeep/skillE）此前这里算一遍、weaponResoBuffs 的
+      //   er/elem/skill/hp/def/res/skillE）此前这里算一遍、weaponResoBuffs 的
       //   `_pushTop` 又生成同值 buff 再算一遍 → 每条算两遍（详见 机制交流\术语约定.md §10-11）。
       //   现统一由 weaponResoBuffs() 单一口径产出（好处：⚙ 三态可开关、轴行诊断可见、
       //   加成明细表也只剩一处来源）；echoBonus 不再碰谐振顶层。
@@ -2751,7 +2751,7 @@
         });
         // 顶层谐振属性：v224 起由这里生成 buff。
         //   ★ v360：这些顶层属性**只在这里算一次**（此前 echoBonus 里也算一遍 → 双算）。
-        //   逐字段口径：atk/crit/cdm/defIgnore(→def)/er/elem/skill/deep/gndeep/skillE 为常驻增伤类；
+        //   逐字段口径：atk/crit/cdm/defIgnore(→def)/er/elem/skill/deep/skillE 为常驻增伤类；
         //   res(→减抗) / hp(→hpPct) / def(→defPct) 一直是只有这条路能算，别删。
         const _pushTop = (zone, value, extra) => {
           if (value == null || value === 0 || !isFinite(value)) return;
@@ -2769,7 +2769,9 @@
         _pushTop("cdm", reso.cdm);
         _pushTop("res", reso.res);
         _pushTop("deep", reso.deep);
-        _pushTop("gndeep", reso.gndeep);   // 旧字段「光噪加深」：数据 0 条，通路保留
+        // ★ v427（D2 · gndeep 旧字段下线）：原先这里还有 `_pushTop("gndeep", reso.gndeep)`（「光噪加深」通路，
+        //   数据 0 条）。旧字段下线后这条通路一并删除 —— 谐振里要写「光噪加深」请用
+        //   `eff[i]={z:effectdeep, v:0.2, k:光噪效应}`（新写法，引擎按效应名分桶）。
         _pushTop("def", reso.defIgnore);
         _pushTop("er", reso.er);
         _pushTop("hpPct", reso.hp);
@@ -5331,7 +5333,7 @@
        计算区顺序（改公式按这个顺序找）：
          1. 技能定义/双类型/资源倍率
          2. 攻击区（攻击% + 固定攻击 + 生命/防御缩放）
-         3. 增伤区（dmg/elem/skill/gndeep/skilldeep）
+         3. 增伤区（dmg/elem/skill/skilldeep）
          4. 加深区（deep/effectdeep/elemdeep）
          5. 易伤/减抗/防御/无视防御
          6. 暴击区（CRIT_MODE=expect 期望 / crit 全暴击）
@@ -5342,12 +5344,12 @@
       const sd = skillDef(chr, sid);
       /* 乘区累加器（后面按这个顺序结算，改公式先认变量）
          atkPct 攻击%      dmg 全伤增伤    elem 属性增伤    skillType 技能类型增伤
-         deep 全伤加深      gndeep 普攻/重击加深  elemdeep 属性加深  skilldeep 技能加深
+         deep 全伤加深       elemdeep 属性加深  skilldeep 技能加深（效应加深见 effectdeep）
          vuln 易伤         harm 谐度破坏增幅       crit 暴击率     cdm 暴击伤害
          res 减抗          multBoost 倍率乘算     multAdd 倍率加算
          defIgn 无视防御   fixAtkBuff 固定攻击     fixDmg 固定伤害
          hpPct 生命%       defPct 防御%            defMult 防御倍率 */
-      let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, gndeep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, harm = 0, crit = 0, cdm = 0, res = 0, multBoost = 0, multAdd = 0, defIgn = 0, fixAtkBuff = 0, fixDmg = 0, hpPct = 0, defPct = 0, defMult = 0, resBoost = 0;
+      let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, harm = 0, crit = 0, cdm = 0, res = 0, multBoost = 0, multAdd = 0, defIgn = 0, fixAtkBuff = 0, fixDmg = 0, hpPct = 0, defPct = 0, defMult = 0, resBoost = 0;
       // v364 B2：按「技能类型」拆开记的增伤（zone:"skill" 里带 type/skillTypes 的那些），
       //   以及「该类型的增伤整体乘一个系数」的声明（zone:"skillBoostMult"，丽贝卡 6 链用）。
       //   只有 data 里出现 skillBoostMult 时才参与结算；没有时这两个对象都是空的 → 数字一位不变。
@@ -5429,7 +5431,6 @@
           case "defPct": defPct += b.value; break;
           case "defMult": defMult += b.value; break;   // 基于防御的额外基础伤害（渊武3链）
           case "deep": deep += b.value; break;
-          case "gndeep": gndeep += b.value; break;      // 旧字段：光噪加深（等价 effectdeep/光噪）
           case "effectdeep": elemAcc.effectdeep[b.effect || ""] = (elemAcc.effectdeep[b.effect || ""] || 0) + b.value; break;
           case "effect": elemAcc.effect[b.effect || ""] = (elemAcc.effect[b.effect || ""] || 0) + b.value; break;
           case "elemdeep": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elemdeep += b.value; break;
@@ -5488,7 +5489,7 @@
       // 声骸 + 武器 + 4C 常驻加成
       const ec = echoBonus(chr, sd.elem, sd.type);
       // v360：武器谐振顶层属性不再从 echoBonus 来（改由 weaponResoBuffs() 单口径），
-      //   这里只剩声骸/套装/首位/武器副词条；gndeep / defIgnore 已无来源，不再并入。
+      //   这里只剩声骸/套装/首位/武器副词条；defIgnore / 旧「光噪加深」gndeep（v427 已下线）都不再并入。
       atkPct += ec.atkPct; elem += ec.elem; skillType += ec.skill;
       crit += ec.crit; cdm += ec.cdm;
       // ★ v390 B12：突破属性六项统一接线（数据驱动，单一口径 brkOf → 不再逐角色硬编码）
@@ -5546,7 +5547,6 @@
             case "defPct": defPct += _mv; break;
             case "defMult": defMult += _mv; break;
             case "deep": deep += _mv; break;
-            case "gndeep": gndeep += _mv; break;
             case "elemdeep": elemdeep += _mv; break;
             case "skilldeep": skilldeep += _mv; break;
             case "def": defIgn += _mv; break;
@@ -5597,7 +5597,6 @@
       //   逐位等价见 73 号 §1（探针 8 组、含 harmBoost 0/25/40、0/3/6 链、有/无干涉状态）。
       //   ★ 口径边界：旧判据是「targetState 里有这个键」，新判据是「层数 > 0」——
       //    全库写【集谐·干涉】的两处（清宵心识锁定 / 集谐·偏移转换）都至少 +1 层，故等价。
-      // 4C 光噪加深并入 gndeep（梦魇哀声鸷对光噪目标+100%已含在 skillE？否，光噪加深单独）
       // 4C 首位属性加成已在 echoBonus 内计入（梦魇·哀声鹫 首位衍射+12%）
       // 基础攻击区（声骸固定攻击加入）
       // scale：倍率基准是生命上限/防御时，用角色面板对应值替代「攻击白值」（此时不加武器白值）
@@ -5668,13 +5667,17 @@
       let effectDmg = 0;
       if (sdEffect && elemAcc.effect[sdEffect]) effectDmg = elemAcc.effect[sdEffect];
       const dmgMult = noBuff ? 1 : (1 + dmg + elem + skillType + effectDmg);
-      // 加深区（独立）：通用 deep；光噪 gndeep（仅光噪技能）；属性加深 elemdeep（仅非光噪）；技能类型加深 skilldeep（按类型）
+      // 加深区（独立）：通用 deep；效应加深 effectdeep[该效应]（仅「技能本身带该效应」的命中，如赞妮重斩=光噪效应）；
+      //   属性加深 elemdeep（仅无效应技能）；技能类型加深 skilldeep（按类型）
       let deepMult = 1 + deep;
-      // 效应加深：技能有 effect 时走 effectdeep[该效应]（gn:true 视为光噪，兼容旧 gndeep）
+      // 效应加深：技能有 effect 时走 effectdeep[该效应]
+      //   ★ v427（D2 · gndeep 旧字段下线）：原第三条通路「旧字段 gndeep 只在 sdEffect 为『光噪效应/光噪』时并入」
+      //   已删除。等价性：全库 0 个技能用短名「光噪」（`data\角色-技能.js` 实测 0 条），
+      //   而带效应的 7 条技能里 6 条 `effect:"光噪效应"`（赞妮 延1/e11/z11/z12/z13/z15）+ 1 条「风蚀效应」；
+      //   三条旧数据改写成 `effectdeep + effect:"光噪效应"` 后命中条件与求和顺序完全一致（见 102 号 §3）。
       let effectDeep = 0;
       if (sdEffect) {
         effectDeep = (elemAcc.effectdeep[sdEffect] || 0);
-        if (sdEffect === "光噪效应" || sdEffect === "光噪") effectDeep += gndeep;   // 旧字段并入（全名）
       }
       if (effectDeep) deepMult = 1 + deep + effectDeep;
       else if (!sdEffect) deepMult = 1 + deep + elemdeep;  // 无效应的技能吃属性加深
@@ -9410,7 +9413,7 @@
     const MANUAL_HINTS = window.DATA_AXIS_HINTS || {};
     const ZONE_LABEL = {
       atk: "攻击", dmg: "增伤", elem: "属性增伤", skill: "技能增伤", deep: "全伤加深",
-      gndeep: "普攻/重击加深", effectdeep: "效应加深", elemdeep: "属性加深", skilldeep: "技能加深",
+      elemdeep: "属性加深", effectdeep: "效应加深", skilldeep: "技能加深",
       vuln: "易伤", def: "防御区", fixAtk: "固定攻击", final: "最终", mult: "倍率", multAdd: "倍率加算",
       resBoost: "资源倍率",
       crit: "暴击率", cdm: "暴击伤害", res: "抗性", harm: "谐度破坏增幅", hpPct: "生命%", defPct: "防御%", defMult: "防御倍率"
@@ -10878,8 +10881,8 @@
 
     // 收集「该效应的伤害加成/加深」总量（来自生效中的 buff）
     //   zone:"effect"     效应伤害加成
-    //   zone:"effectdeep" 效应伤害加深
-    //   zone:"gndeep"     旧字段=光噪加深
+    //   zone:"effectdeep" 效应伤害加深（★ v427：旧字段 zone:"gndeep"「光噪加深」已下线，
+    //                     它此前只等价于「effectdeep + effect:"光噪效应"」）
     function effBoostOf(buffs, effectName, actChr) {
       let add = 0, deep = 0;
       // ★ v403：霜冻「伤害可同时视为霜渐效应伤害」→ 霜冻伤害**同时吃**霜渐的加成/加深（洛瑟菈 延1 60% / C2 80%）。
@@ -10896,7 +10899,6 @@
         }
         if (b.zone === "effect" && _names.indexOf(b.effect) >= 0) add += b.value;
         if (b.zone === "effectdeep" && _names.indexOf(b.effect) >= 0) deep += b.value;
-        if (b.zone === "gndeep" && effectName === "光噪效应") deep += b.value;
         if (b.zone === "vuln" && _names.indexOf(b.type) >= 0) add += b.value;   // 武器「目标受到X效应伤害提升」
       }
       return add + deep;
@@ -11039,7 +11041,7 @@
       const reso = (wp.reso && Object.keys(wp.reso).length) ? wp.reso : (wpBase.reso || {});
       const ZONE_N = {
         atk: "攻击", crit: "暴击", cdm: "爆伤", defIgnore: "穿防", deep: "加深",
-        gndeep: "光噪加深", elemdeep: "属性加深", elem: "属性增伤", dmg: "全伤",
+        elemdeep: "属性加深", elem: "属性增伤", dmg: "全伤",
         vuln: "易伤", er: "共鸣效率", skillE: "技能类型",
         skill: "技能增伤", skilldeep: "技能加深", effect: "效应加成",
         effectdeep: "效应加深", res: "减抗", def: "防御", hp: "生命", fixAtk: "固定攻击",
@@ -11572,7 +11574,6 @@
       if (reso.crit) wrow.crit = (wrow.crit || 0) + reso.crit;
       if (reso.cdm) wrow.cdm = (wrow.cdm || 0) + reso.cdm;
       if (reso.defIgnore) wrow.def = (wrow.def || 0) + reso.defIgnore;
-      if (reso.gndeep) wrow.deep = (wrow.deep || 0) + reso.gndeep;
       if (reso.deep) wrow.deep = (wrow.deep || 0) + reso.deep;
       if (reso.skillE && reso.skillE[0]) wrow.add["普攻"] = (wrow.add["普攻"] || 0) + reso.skillE[0];
       if (reso.elem && reso.elem[elem]) wrow.add[elem] = (wrow.add[elem] || 0) + reso.elem[elem];
@@ -11610,7 +11611,13 @@
           case "atk": row.atk = b.value; break;
           case "elem": row.add[elem] = (row.add[elem] || 0) + b.value; break;
           case "dmg": row.add["全伤"] = (row.add["全伤"] || 0) + b.value; break;
-          case "deep": case "gndeep": row.deep = (row.deep || 0) + b.value; break;
+          // ★ v427（D2 · gndeep 旧字段下线）：原来 `case "deep": case "gndeep":` 两条并排 —— 旧字段
+          //   「光噪加深」在这张表里就是「加深」一列（Excel N「效应/本命加深口径」）。
+          //   旧字段下线后由 `effectdeep` 接管同一语义（它本来就是按效应名分桶的「加深」）：
+          //   赞菲光队的 fei_deep 1.00 / fei_c2_deep 1.20 / zan_deep 0.20 一位不动（求和顺序也不变）；
+          //   唯一可见变化 = 其他角色的「效应加深」条目（洛瑟菈 2 / 千咲 2 / 夏空 1 / 达妮娅 1 / 绯雪 1）
+          //   以前在这张**只做展示**的表里不显示、现在显示（不进任何 KPI，见 102 号 §5）。
+          case "deep": case "effectdeep": row.deep = (row.deep || 0) + b.value; break;
           case "elemdeep": row.elemDeep = (row.elemDeep || 0) + b.value; break;
           case "crit": row.crit = b.value; break;
           case "cdm": row.cdm = b.value; break;
@@ -11893,8 +11900,8 @@
     function cbFilter(k, v) { CB_FILTER[k] = v; if (typeof LAST_RES !== "undefined" && LAST_RES) renderCum(LAST_RES); }
     function renderBuffStrip(res, maxT) {
       // 下方：buff 覆盖率色带横轴（每行一条，起点=触发技能坐标点）
-      const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", gndeep: "#c77dff", elemdeep: "#63c7a8", vuln: "#e26d5c", crit: "#63c7a8", cdm: "#63c7a8", res: "#9a7bff", def: "#8fa0b8", mult: "#b07bff" };
-      const zoneLabel = { atk: "攻击", dmg: "全伤", elem: "属性增伤", skill: "技能增伤", deep: "加深", gndeep: "光噪加深", elemdeep: "衍射加深", vuln: "易伤", crit: "暴击", cdm: "爆伤", res: "抗性", def: "破防", mult: "倍率" };
+      const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", elemdeep: "#63c7a8", vuln: "#e26d5c", crit: "#63c7a8", cdm: "#63c7a8", res: "#9a7bff", def: "#8fa0b8", mult: "#b07bff" };
+      const zoneLabel = { atk: "攻击", dmg: "全伤", elem: "属性增伤", skill: "技能增伤", deep: "加深", elemdeep: "衍射加深", vuln: "易伤", crit: "暴击", cdm: "爆伤", res: "抗性", def: "破防", mult: "倍率" };
       const _rowsAll = buffCoverage(res);
       const _roleChr = { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 };
       const rows = (CB_FILTER.buff === "all")
@@ -12639,7 +12646,7 @@
       return o;
     }
 
-    const RESO_HINT = "格式： 键=值 | 键.子键=值 | eff[序号]={z:乘区, v:值, k:属性或类型, trig:触发条件, dur:持续秒, ly:层数, team:全队}。常用键：atk 攻击% / defIgnore 无视防御% / gndeep 整体加深% / elem.属性名 属性增伤 / skillX:[普攻,重击] 技能类型增伤 / eff[] 条件效果。";
+    const RESO_HINT = "格式： 键=值 | 键.子键=值 | eff[序号]={z:乘区, v:值, k:属性或类型, trig:触发条件, dur:持续秒, ly:层数, team:全队}。常用键：atk 攻击% / defIgnore 无视防御% / deep 整体加深% / elem.属性名 属性增伤 / skillX:[普攻,重击] 技能类型增伤 / eff[] 条件效果（效应加深写 {z:effectdeep, v:0.2, k:光噪效应}）。";
     const FIELD_DESC = {
       // —— 通用 ——
       id: "唯一标识（拼音/短码）。程序内部用，改了可能影响引用，一般不动。",

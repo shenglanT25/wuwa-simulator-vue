@@ -10912,8 +10912,10 @@ export async function runAll() {
 
   // ============================================================
   //  C335（v400 迁移批 2-3 · 校验盲区 2）乘区词表单一来源
-  //   70 号 §5.5 的第二个盲区：引擎里有两张**不一样的**乘区表 —— 加算侧 23 个（`Mech.hitAdds` 的
-  //   `add/use` 与 `DATA_MODS.add`）、生效 buff 表 29 个（静态 BUFFS / 声明里的 buff/emit），
+  //   70 号 §5.5 的第二个盲区：引擎里有两张**不一样的**乘区表 —— 加算侧 22 个（`Mech.hitAdds` 的
+  //   `add/use` 与 `DATA_MODS.add`）、生效 buff 表 28 个（静态 BUFFS / 声明里的 buff/emit），
+  //   ★ v427（D2 · gndeep 下线）：两张表各减 1（23 → 22 / 29 → 28），all 32 → 31 —— 旧字段「光噪加深」已删，
+  //     它的语义被 effectdeep + effect:"光噪效应" 完全覆盖（等价证据见机制交流\102 号）。
   //   而 schema-check 当时还抄了第三份（比两张都宽）→ 在 DATA_STATES 写 `add:{effectdeep:…}`
   //   会被静默丢弃却不报错；`fixLife`/`fixDef` 引擎根本没有也被放行。
   //   修法：`data\枚举-乘区.js` 的 `window.DATA_ZONES` 是唯一来源（buff = add ∪ buffOnly、
@@ -11004,8 +11006,8 @@ export async function runAll() {
     })()`));
     const ok = o.bad0.length === 0 && o.bad1.length === 0 && o.bad2.length === 0
       && o.zoneMiss.length === 0
-      && o.dz.add === 23 && o.dz.buff === 29 && o.dz.side === 3 && o.dz.all === 32
-      && o.eng.add === 23 && o.eng.buff === 29
+      && o.dz.add === 22 && o.dz.buff === 28 && o.dz.side === 3 && o.dz.all === 31
+      && o.eng.add === 22 && o.eng.buff === 28
       && o.revA.length === 1 && o.revB.length === 1 && o.revC === 0;
     c335 = ok;
     n335 = "词表 add " + o.dz.add + " / buff " + o.dz.buff + " / 旁路 " + o.dz.side + " / all " + o.dz.all
@@ -15971,6 +15973,71 @@ export async function runAll() {
       + "｜⑤ 变奏 +1 枚：" + o.v0.cores + " → " + o.v1.cores;
   } catch (e) { n403 = String(e.message); }
   add("C403", "达妮娅伪物弥留/蚀刻繁彩/变奏+1黯核", c403, n403);
+
+  // ============================================================
+  //  C404（v427 · 97 号清单 D2）`gndeep` 旧字段下线
+  //   「光噪加深」这个旧乘区名在 v427 被删除，语义完全由 `effectdeep + effect:"光噪效应"` 承接
+  //   （等价证据：指纹 2928 行逐字节相同 / 862 卡零漂移 / 两条预设基线一位不动，见 102 号）。
+  //   本测试守四件事（第 ④ 项带反向自证）：
+  //    ① 数据侧：`DATA_BUFFS` 里 zone:"gndeep" 条目 **0 条**；原三条（zan_deep / fei_deep / fei_c2_deep）
+  //       改成 `zone:"effectdeep" + effect:"光噪效应"`，值仍 0.20 / 1.00 / 1.20；
+  //    ② 词表侧：`DATA_ZONES` 三张表都不再有 gndeep（add 22 / buff 28 / all 31）；
+  //    ③ 引擎侧：源码里 `case "gndeep"` **0 处**（旧字段不再有任何读取通路）；
+  //    ④ 行为侧：赞妮 z13（它本身 `effect:"光噪效应"`）注入「效应加深 0.2」→ ×1.200；
+  //       注入【旧字段】`zone:"gndeep"` 0.2 → ×1.000（写回也不生效 = 不许绕过）；
+  //       注入 `deep` 0.2 也 ×1.200（加深这个维度没丢，只是换了写法）；
+  //    反向自证：把 `zan_deep` 的 zone 临时改回 "gndeep" → ① 必须报出 ["zan_deep"]；还原复绿。
+  // ============================================================
+  let c404 = false, n404 = "";
+  try {
+    const html404 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    // 只数**执行代码**（注释行不算）：旧字段下线后源码里可能还留着「历史说明」注释
+    const engCases404 = html404.split("\n")
+      .filter(l => !l.trim().startsWith("//"))
+      .reduce((n, l) => n + (l.match(/case\s+"gndeep"\s*:/g) || []).length, 0);
+    const o = JSON.parse(run(`(function(){
+      if (typeof ensureChar === 'function') ensureChar('zan');
+      function has(id){ return (window.DATA_BUFFS||[]).filter(function(b){ return b.id === id; })[0] || null; }
+      function scan(){ return (window.DATA_BUFFS||[]).filter(function(b){ return b.zone === 'gndeep'; }).map(function(b){ return b.id; }); }
+      function ratio(chr, sid, buf){
+        var base = Engine.Damage.hit(chr, sid, [], whiteAtkOf(chr), null, 1, null, {});
+        var inj  = Engine.Damage.hit(chr, sid, [buf], whiteAtkOf(chr), null, 1, null, {});
+        return inj.dmgVal / base.dmgVal;
+      }
+      var DZ = window.DATA_ZONES, out = {};
+      out.bad = scan();
+      var zan = has('zan_deep'), fei = has('fei_deep'), fei2 = has('fei_c2_deep');
+      out.zan = zan ? { zone: zan.zone, effect: zan.effect || '', value: zan.value } : null;
+      out.fei = fei ? { zone: fei.zone, effect: fei.effect || '', value: fei.value } : null;
+      out.fei2 = fei2 ? { zone: fei2.zone, effect: fei2.effect || '', value: fei2.value } : null;
+      out.zone = { add: DZ.add.indexOf('gndeep') >= 0, buff: DZ.buff.indexOf('gndeep') >= 0, all: DZ.all.indexOf('gndeep') >= 0,
+                   addN: DZ.add.length, buffN: DZ.buff.length, allN: DZ.all.length };
+      out.sdEffect = (function(){ var sd = skillDef('zan','z13'); return sd ? (sd.effect || '') : '(no skill)'; })();
+      out.eff = ratio('zan','z13',{ id:'x_eff', name:'注入', zone:'effectdeep', effect:'光噪效应', value:0.2 });
+      out.gn  = ratio('zan','z13',{ id:'x_gn',  name:'注入', zone:'gndeep', value:0.2 });
+      out.dp  = ratio('zan','z13',{ id:'x_dp',  name:'注入', zone:'deep', value:0.2 });
+      // 反向自证：临时把 zan_deep 写回旧字段 → scan() 必须报出来；再还原
+      zan.zone = 'gndeep';   out.rev = scan();   zan.zone = 'effectdeep';
+      out.back = scan();
+      return JSON.stringify(out);
+    })()`));
+    const near404 = (a, b) => Math.abs(a - b) < 1e-9;
+    const isEff = (x, v) => x && x.zone === "effectdeep" && x.effect === "光噪效应" && near404(x.value, v);
+    c404 = o.bad.length === 0 && engCases404 === 0 && o.sdEffect === "光噪效应"
+      && isEff(o.zan, 0.20) && isEff(o.fei, 1.00) && isEff(o.fei2, 1.20)
+      && !o.zone.add && !o.zone.buff && !o.zone.all
+      && o.zone.addN === 22 && o.zone.buffN === 28 && o.zone.allN === 31
+      && near404(o.eff, 1.2) && near404(o.gn, 1) && near404(o.dp, 1.2)
+      && o.rev.length === 1 && o.rev[0] === "zan_deep" && o.back.length === 0;
+    n404 = "① 数据：旧字段条目 " + o.bad.length + " 条（zan_deep " + (o.zan && o.zan.zone) + "+" + (o.zan && o.zan.effect)
+      + " " + (o.zan && o.zan.value) + " / fei_deep " + (o.fei && o.fei.value) + " / fei_c2_deep " + (o.fei2 && o.fei2.value) + "）"
+      + "｜② 词表 add " + o.zone.addN + " / buff " + o.zone.buffN + " / all " + o.zone.allN + "，gndeep 已无"
+      + "｜③ 引擎 `case \"gndeep\"` " + engCases404 + " 处"
+      + "｜④ 赞妮 z13（effect=" + o.sdEffect + "）注入：效应加深+0.2 → ×" + o.eff.toFixed(6)
+      + " / 旧字段 gndeep+0.2 → ×" + o.gn.toFixed(6) + "（应 1）/ deep+0.2 → ×" + o.dp.toFixed(6)
+      + "｜反向自证：把 zan_deep 写回 gndeep → " + JSON.stringify(o.rev) + "，还原 → " + JSON.stringify(o.back);
+  } catch (e) { n404 = String(e.message); }
+  add("C404", "gndeep旧字段下线(D2)", c404, n404);
 
 
   const failed = checks.filter(c => !c.pass);

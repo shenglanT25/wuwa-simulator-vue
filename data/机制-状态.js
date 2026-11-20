@@ -1483,7 +1483,7 @@ window.DATA_STATES = {
       },
     ],
     chainRefs: [
-      { chain: 2, buff: "fei_c2_deep", zone: "gndeep" },
+      { chain: 2, buff: "fei_c2_deep", zone: "effectdeep" },
       { chain: 4, buff: "fei_c4_res", zone: "res" },
       { chain: 5, buff: "fei_elem", zone: "elem" },
       { chain: 6, buff: "fei_c6_atk", zone: "atk" },

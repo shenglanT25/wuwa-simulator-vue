@@ -20,8 +20,9 @@
 | `dmg` | **通用伤害提升**（全伤） | `dmg` | `dmgMult = 1 + dmg + elem + skillType` |
 | `elem` | **属性伤害加成**（衍射/热熔/…） | `elem` | 同上 |
 | `skill` | **技能类型伤害加成**（普攻/重击/…）**需配 `type` 字段** | `skillType` | 同上 |
-| `deep` | **伤害加深**（延奏/领域等） | `deep` | `deepMult = 1 + deep (+gndeep 或 elemdeep) + Σskilldeep` |
-| `gndeep` | **光噪效应加深**（仅光噪技能，`sd.gn`） | `gndeep` | 同上 |
+| `deep` | **伤害加深**（延奏/领域等） | `deep` | `deepMult = 1 + deep (+effectdeep 或 elemdeep) + Σskilldeep` |
+| ~~`gndeep`~~ | ~~**光噪效应加深**（仅光噪技能，`sd.gn`）~~ **★ v427 已下线** → 用 `effectdeep` + `effect:"光噪效应"` | — | — |
+| `effectdeep` | **效应加深**（按效应名分桶；`effect` 写效应全名） | `elemAcc.effectdeep[effect]` | 仅「技能本身带该效应」的命中并入 `deepMult` |
 | `elemdeep` | **属性加深**（非光噪分支） | `elemdeep` | 同上 |
 | `skilldeep` | **技能类型加深** **需配 `type`** | `skilldeep` | 同上，按类型匹配 |
 | `vuln` | **易伤区**「目标受到…伤害提升/加深」**可配 `type` 限定技能类型** | `vuln` | `vulnMult = 1 + vuln` |

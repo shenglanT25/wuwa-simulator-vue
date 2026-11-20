@@ -58,7 +58,9 @@ const out = run(`(function(){
   //   _settleOnce 读它），卡提希娅 C2 用；同样不参与任何乘区计算
   //   v384 B9：+resBoost —— 「资源层数带来的倍率加成整体放大」（引擎 Engine.Damage.hit 的 resBoost，
   //   只放大 resPerPoint×层数 那一项），今汐 6 链用
-  var HANDLED = ["atk","dmg","elem","skill","hpPct","utility","defPct","defMult","deep","gndeep",
+  //   ★ v427（D2）：删掉 "gndeep" —— 旧字段「光噪加深」已下线（那 3 条数据改成 effectdeep + effect:"光噪效应"）。
+  //   为什么要从白名单里删：留着它就等于「再写回旧字段也静默放行」，删掉后谁再写 gndeep 立刻在 ⑥ 报出来。
+  var HANDLED = ["atk","dmg","elem","skill","hpPct","utility","defPct","defMult","deep",
     "effectdeep","effect","elemdeep","def","fixAtk","skilldeep","vuln","crit","cdm","res","fixDmg",
     "mult","multType","multAdd","resBoost","final","harm","er","effCap","skillBoostMult","effectSettle","effectSettleOnce"];
   var badZone = [];

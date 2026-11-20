@@ -5,7 +5,9 @@ window.DATA_BUFFS = [
   // ★ v390 B12：`zan_bp`（攻击+12%）/ `zan_bc`（暴击+8%）已删 —— 突破属性改由引擎 `brkOf()` 统一读
   //   `data\角色-面板.js` 的 `CHAR_DB`（bAtk/bCrit/bCdm/bEl/bLife/bDef），不再按角色写增益（否则双算）。
   { id:"zan_dmg", chr:"zan", chain:1, skills:["e11", "e12"], forChr:["zan"], dur:14, zone:"elem", elemType:"衍射", value:0.50, name:"赞妮1链·衍射+50%(集中压制/破袭反击后14s)", who:"赞妮" },
-  { id:"zan_deep",chr:"zan", skills:["e11"], dur:14, zone:"gndeep",value:0.20, name:"赞妮斩棘·光噪加深20%(仅光噪效应,集中压制后14s)", who:"赞妮" },
+  // ★ v427（D2 · gndeep 旧字段下线）：`zone:"gndeep"` → `zone:"effectdeep"` + `effect:"光噪效应"`（新写法，
+  //   与 `ls_c2_gndeep`/`ls_yy_gndeep` 同一套；旧字段只对 `sd.effect === "光噪效应"` 的命中有意义，新写法把效应名写成同一个全名 → 等价）。
+  { id:"zan_deep",chr:"zan", skills:["e11"], dur:14, zone:"effectdeep", effect:"光噪效应", value:0.20, name:"赞妮斩棘·光噪加深20%(仅光噪效应,集中压制后14s)", who:"赞妮" },
   { id:"zan_aa",  chr:"zan", chain:2, skill:"任意", forChr:["zan"], dur:999, zone:"crit", value:0.20, name:"赞妮2链·暴击+20%", who:"赞妮" },
   { id:"zan_atk", chr:"zan", chain:4, skill:"变1",     dur:30,  zone:"atk",  value:0.20, team:true, name:"赞妮4链·全队攻击+20%(变奏后30s)", who:"赞妮" },
   // —— 赞妮倍率类共鸣链（按角色档案）——
@@ -14,7 +16,7 @@ window.DATA_BUFFS = [
   { id:"zan_c6",  chr:"zan", chain:6, skill:"z11", onlySkills:["z11", "z12", "z13", "z15"], dur:999, zone:"mult", value:0.40, name:"赞妮6链·重斩四技能倍率+40%", who:"赞妮" },
   // —— 菲比（辅助·告解）——
   { id:"fei_res", chr:"fei", skill:"延1",     dur:30,  zone:"res", elemType:"衍射",  value:-0.10,team:true,name:"菲比告解延奏·衍射抗-10%(30s)", who:"菲比" },
-  { id:"fei_deep",chr:"fei", skill:"延1",     dur:30,  zone:"gndeep",value:1.00, team:true,name:"菲比告解延奏·光噪加深100%(仅光噪效应,30s)", who:"菲比" },
+  { id:"fei_deep",chr:"fei", skill:"延1",     dur:30,  zone:"effectdeep", effect:"光噪效应", value:1.00, team:true,name:"菲比告解延奏·光噪加深100%(仅光噪效应,30s)", who:"菲比" },
   { id:"fei_elem",chr:"fei", chain:5, skill:"变1",     dur:15,  zone:"elem", elemType:"衍射", value:0.12, name:"菲比5链·衍射+12%(变奏后15s)", who:"菲比" },
   // —— 守岸人 ——
   // ★ v381（50 号 P1，用户 2026-11-17 拍板「按原文」）：星域双暴改为**按共鸣效率换算**，不再直接给上限。
@@ -47,7 +49,7 @@ window.DATA_BUFFS = [
   { id:"shou_pass_er", chr:"shou", skill:"r01", dur:30, zone:"er", value:0.10, name:"守岸人固有·自我引力 星域内共鸣效率+10%", who:"守岸人" },
   { id:"shou_deep",chr:"shou",skill:"延1",    dur:30,  zone:"deep", value:0.15, team:true,name:"守岸人延奏·全队全伤加深15%(30s)", who:"守岸人" },
   // —— 菲比共鸣链（对齐 Excel 3号位链数加成：2链加深+120%、4链减抗+10%）——
-  { id:"fei_c2_deep", chr:"fei", chain:2, skill:"延1", dur:30, zone:"gndeep", value:1.20, team:true, name:"菲比2链·光噪效应伤害加深额外+120%(30s)", who:"菲比" },
+  { id:"fei_c2_deep", chr:"fei", chain:2, skill:"延1", dur:30, zone:"effectdeep", effect:"光噪效应", value:1.20, team:true, name:"菲比2链·光噪效应伤害加深额外+120%(30s)", who:"菲比" },
   { id:"fei_c4_res",  chr:"fei", chain:4, skills:["a01", "a02", "a03", "a11", "a12", "a13", "a14", "s1", "s2", "z01"], dur:30, zone:"res", elemType:"衍射", value:-0.10, name:"菲比4链·普攻/闪避命中衍射抗-10%(30s)", who:"菲比" },
   { id:"fei_c6_atk",  chr:"fei", chain:6, skill:"e01", dur:20, zone:"atk", value:0.10, name:"菲比6链·召唤镜之环时攻击+10%(20s)", who:"菲比" },
   // —— 套装 / 天赋 / 队友加成（逐条对齐 Excel《赞菲守（赞）》第4~19行来源表）——
