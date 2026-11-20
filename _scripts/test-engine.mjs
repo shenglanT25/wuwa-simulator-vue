@@ -656,7 +656,9 @@ export async function runAll() {
     //           1406.json 延奏技能·怒意移调 里明写、此前整条缺失）→ 10 条变 11 条。
     // v389 B11：+mce_yy_diemi（漂泊者-导电 延奏·电髓「下一位登场角色…获得全伤害加深25%，持续14秒」，
     //           1501/1309.json 延奏技能·殷殷其雷 原文逐字；此前整条缺失）→ 11 条变 12 条。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 12;
+    // v428 批 1a：+ktrl_yy_deep / ktrl_yy_skdeep（坎特蕾拉 延奏·柔软触手「下一位登场角色湮灭伤害加深20%，
+    //           共鸣技能伤害加深25%，14秒」1607.json skill[5] 原文逐字，全库此前 0 条目）→ 12 条变 14 条。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 14;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -16038,6 +16040,420 @@ export async function runAll() {
       + "｜反向自证：把 zan_deep 写回 gndeep → " + JSON.stringify(o.rev) + "，还原 → " + JSON.stringify(o.back);
   } catch (e) { n404 = String(e.message); }
   add("C404", "gndeep旧字段下线(D2)", c404, n404);
+
+  // ==========================================================================
+  //  ★ v428 · 未建模机制批 1a（103 号 §9.1「静态条目补漏」，8 项 / 10 个条目）
+  //  共同口径：每条都要 ①「触发了哪些技能」的集合断言 ②数值断言 ③**反向自证**（改坏/摘掉 → 必须 FAIL）。
+  //  涉及角色都不在预设两队 → 两条基线一位不动（C410 单独证明「只进 healTotal 不进 KPI」）。
+  // ==========================================================================
+
+  // C405 坎特蕾拉 固有「毒」（A27）+ 延奏·柔软触手两条（A28）
+  //   原文（1607.json）：
+  //     skill[7]「毒」：「施放<声骸>技能时，自身的湮灭伤害加成提升6%，持续10秒，可叠加2层。」
+  //     skill[5]「柔软触手」（延奏）：「下一位登场角色湮灭伤害加深20%，共鸣技能伤害加深25%，
+  //       效果持续14秒，若切换至其他角色则该效果提前结束。」
+  //   断言：
+  //     ① 毒只由「施放声骸技能」触发（e11 斑驳幻梦 / a31 感知汲取 / a41 陷溺 三条 castTypes 含声骸），
+  //        e01/a01/z01/延1 都不触发
+  //     ② 数值：单发 e11 在「带毒」/「把 elemType 改成气动」= ×1.12（属性限定生效）；value 改 0.06 → ×1.06
+  //     ③ 延奏两条都发给**下一位**（洛可可）、窗口 14 秒：z11 吃 elemdeep 湮灭 ×1.2
+  //     ④ 反向自证：坎特蕾拉再次登场 → `untilLeave` 闭合，buff 消失、比值回 1.0
+  let c405 = false, n405 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('坎特蕾拉'); ensureChar('洛可可');
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      function hitBuff(rows, tag){
+        var r = runSimulation(rows), h = r.hits[r.hits.length-1];
+        return { on: (h.buffIds||[]).indexOf(tag) >= 0, dmg: +h.detail.dmgVal.toFixed(6) };
+      }
+      var out = {};
+      // ① 触发技能集
+      out.trig = {};
+      ['e11','a31','a41','e01','a01','z01','延1'].forEach(function(sid){
+        var r = runSimulation([mk(1,'坎特蕾拉',sid)]);
+        out.trig[sid] = (r.hits[r.hits.length-1].buffIds||[]).indexOf('ktrl_pass_du') >= 0;
+      });
+      // ② 数值 + 属性限定 + 参数化
+      var B = DATA_BUFFS.filter(function(b){ return b.id === 'ktrl_pass_du'; })[0];
+      var bakV = B.value, bakEl = B.elemType;
+      out.v12 = hitBuff([mk(1,'坎特蕾拉','e11')], 'ktrl_pass_du').dmg;
+      B.elemType = '气动';  out.vWrongElem = hitBuff([mk(1,'坎特蕾拉','e11')], 'ktrl_pass_du').dmg;
+      B.elemType = bakEl;   B.value = 0.06;
+      out.v06 = hitBuff([mk(1,'坎特蕾拉','e11')], 'ktrl_pass_du').dmg;
+      B.value = bakV;
+      // ③ 延奏：受体 + 窗口 + 数值
+      var r3 = runSimulation([mk(0.2,'坎特蕾拉','延1'), mk(1,'洛可可','z11')]);
+      out.yy = (r3.buffs||[]).filter(function(b){ return b.id.indexOf('ktrl_yy') === 0; })
+        .map(function(b){ return [b.id, b.zone, b.elemType || b.type, b.value, b.forChr, +b.start.toFixed(2), +b.end.toFixed(2)]; });
+      out.z11With = +r3.hits[r3.hits.length-1].detail.dmgVal.toFixed(6);
+      out.z11No   = +runSimulation([mk(1,'洛可可','z11')]).hits[0].detail.dmgVal.toFixed(6);
+      // ④ untilLeave：坎特蕾拉再次登场 → 闭合
+      var r4 = runSimulation([mk(0.2,'坎特蕾拉','延1'), mk(0.5,'洛可可','z11'), mk(0.8,'坎特蕾拉','a01'), mk(1,'洛可可','z11')]);
+      out.afterClose = +r4.hits[r4.hits.length-1].detail.dmgVal.toFixed(6);
+      out.closedBuffs = (r4.buffs||[]).filter(function(b){ return b.id.indexOf('ktrl_yy') === 0; }).length;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const t405 = o.trig;
+    c405 = t405.e11 === true && t405.a31 === true && t405.a41 === true
+      && t405.e01 === false && t405.a01 === false && t405.z01 === false && t405['延1'] === false
+      && near(o.v12 / o.vWrongElem, 1.12, 1e-6)          // 湮灭限定：只有湮灭那 12% 生效
+      && near(o.v06 / o.vWrongElem, 1.06, 1e-6)          // 参数化：0.12 → 0.06
+      && o.yy.length === 2
+      && o.yy[0][0] === 'ktrl_yy_deep' && o.yy[0][1] === 'elemdeep' && o.yy[0][2] === '湮灭'
+      && near(o.yy[0][3], 0.20) && o.yy[0][4] === '洛可可' && near(o.yy[0][5], 0.2) && near(o.yy[0][6], 14.2)
+      && o.yy[1][0] === 'ktrl_yy_skdeep' && o.yy[1][1] === 'skilldeep' && o.yy[1][2] === '共鸣技能' && near(o.yy[1][3], 0.25)
+      && near(o.z11With / o.z11No, 1.20, 1e-6)           // 湮灭加深 20%
+      && o.closedBuffs === 0 && near(o.afterClose, o.z11No);   // ④ 反向自证：切回坎特蕾拉 → 失效
+    n405 = "① 毒触发集：e11/a31/a41=" + [t405.e11, t405.a31, t405.a41].join('/')
+      + "，e01/a01/z01/延1=" + [t405.e01, t405.a01, t405.z01, t405['延1']].join('/')
+      + "（= castTypes 含声骸的三条，其余不触发 ✓）"
+      + "｜② 单发 e11：湮灭+12% " + o.v12 + " / 改成气动 " + o.vWrongElem + " → ×" + (o.v12 / o.vWrongElem).toFixed(6)
+      + "（应 1.12）；value 0.06 → " + o.v06 + "（×" + (o.v06 / o.vWrongElem).toFixed(6) + " ✓）"
+      + "｜③ 延奏：" + JSON.stringify(o.yy) + "，洛可可 z11 " + o.z11No + " → " + o.z11With
+      + "（×" + (o.z11With / o.z11No).toFixed(4) + " ✓）"
+      + "｜④ 反向自证：坎特蕾拉再登场 → buff " + o.closedBuffs + " 条、z11 回到 " + o.afterClose + "（= 无延奏值 ✓）";
+  } catch (e) { n405 = String(e.message); }
+  add("C405", "坎特蕾拉毒+延奏(批1a)", c405, n405);
+
+  // C406 洛可可 固有「沉浸式演出」（A34）
+  //   原文（1606.json skill[6]）：「施放共鸣技能或重击时，洛可可攻击提升20%，持续12秒。」
+  //   ★ 口径 = **施放类型**：共鸣技能 = e1、重击 = z01；幻想照进现实(z11~z13)/构筑现实(a32) 的施放类型是普攻、
+  //     r1 是共鸣解放 → 都不算（它们的「重击」只是伤害类型）。这一条与 103 号 §9.1 建议的名单不同，见 104 号 §7。
+  let c406 = false, n406 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('洛可可');
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      var out = { trig: {} };
+      ['e1','z01','z11','z12','z13','r1','a32','变1','a1','空1','s1'].forEach(function(sid){
+        var r = runSimulation([mk(1,'洛可可',sid)]);
+        out.trig[sid] = (r.hits[r.hits.length-1].buffIds||[]).indexOf('lok_pass_atk') >= 0;
+      });
+      var B = DATA_BUFFS.filter(function(b){ return b.id === 'lok_pass_atk'; })[0];
+      var bakV = B.value, bakSk = B.skills.slice();
+      function one(){ var r = runSimulation([mk(1,'洛可可','e1')]); return +r.hits[0].detail.dmgVal.toFixed(6); }
+      out.v20 = one();
+      B.value = 0.40; out.v40 = one();
+      B.value = 0;    out.v0  = one();
+      B.value = bakV;
+      var r2 = runSimulation([mk(1,'洛可可','e1')]);
+      out.win = (r2.buffs||[]).filter(function(b){ return b.id === 'lok_pass_atk'; })
+        .map(function(b){ return [b.zone, b.value, +b.start.toFixed(2), +b.end.toFixed(2)]; })[0];
+      // 反向自证：把触发名单换成 ['a01'] → 该击不再带这条 buff
+      B.skills = ['a01']; out.revNoBuff = (runSimulation([mk(1,'洛可可','e1')]).hits[0].buffIds||[]).indexOf('lok_pass_atk') >= 0;
+      out.revDmg = one();
+      B.skills = bakSk;
+      out.back = (runSimulation([mk(1,'洛可可','e1')]).hits[0].buffIds||[]).indexOf('lok_pass_atk') >= 0;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-9) => Math.abs(a - b) < t;
+    const t = o.trig;
+    c406 = t.e1 === true && t.z01 === true
+      && t.z11 === false && t.z12 === false && t.z13 === false && t.r1 === false && t.a32 === false
+      && t['变1'] === false && t.a1 === false && t['空1'] === false && t.s1 === false
+      && o.win && o.win[0] === 'atk' && near(o.win[1], 0.20) && near(o.win[2], 1) && near(o.win[3], 13)
+      && o.v40 > o.v20 && o.v20 > o.v0           // 参数化：0 → 0.2 → 0.4 单调
+      && o.revNoBuff === false && near(o.revDmg, o.v0)   // 反向自证：改名单 → 不触发，数字回落到 value=0 的值
+      && o.back === true;
+    n406 = "触发集：e1/z01=" + [t.e1, t.z01].join('/')
+      + "，z11/z12/z13/r1/a32/变1/a1/空1/s1=" + [t.z11, t.z12, t.z13, t.r1, t.a32, t['变1'], t.a1, t['空1'], t.s1].join('/')
+      + "（施放类型口径：只有 e1 共鸣技能 / z01 重击 ✓）"
+      + "｜窗口 " + JSON.stringify(o.win) + "（12 秒 ✓）"
+      + "｜参数化：value 0 → " + o.v0 + " / 0.20 → " + o.v20 + " / 0.40 → " + o.v40
+      + "｜反向自证：把名单换成 ['a01'] → buff " + o.revNoBuff + "、伤害回落到 " + o.revDmg + "；还原 → " + o.back;
+  } catch (e) { n406 = String(e.message); }
+  add("C406", "洛可可固有沉浸式演出(批1a)", c406, n406);
+
+  // C407 仇远 固有【且从容】（A22）
+  //   原文（1411.json skill[6]）：「进入【淋漓醉墨】状态时，仇远获得且从容效果，持续10秒，
+  //     该效果每22秒可触发1次。目标受到重击答剑·弦歌不辍、答剑·割股之心、答剑·忠烈死节的伤害提升50%。
+  //     答剑·忠烈死节在命中目标时，额外回复30点协奏能量。切换至其他角色时，效果提前结束。」
+  //   断言：① 进醉墨那一刻给 buff（窗口 [0.6,10.6]、onlySkills 三条答剑）② z11 伤害 ×1.5 ③ 非三条不吃
+  //        ④ 22 秒 ICD（12 秒内再进 → 不刷新；24 秒后 → 刷新到 [24.4,34.4]）
+  //        ⑤ 忠烈死节 +30 协奏能量，且**逐命中伤害逐位不变**（协奏能量不进 KPI）⑥ 反向自证：摘掉给 buff 的那条规则 → 无 buff
+  let c407 = false, n407 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('仇远');
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      var ENTER = [mk(0.2,'仇远','z31'), mk(0.4,'仇远','a11'), mk(0.6,'仇远','a12')];   // 变奏 400 + 答剑 100 + 100 = 600 进醉墨
+      var out = {};
+      var r1 = runSimulation(ENTER.concat([mk(1,'仇远','z11')]));
+      out.buffs = (r1.buffs||[]).filter(function(b){ return b.id === 'cy_pass_qrc'; })
+        .map(function(b){ return [b.zone, b.value, b.onlySkills, +b.start.toFixed(2), +b.end.toFixed(2)]; })[0] || null;
+      function last(rows){ var r = runSimulation(rows); return +r.hits[r.hits.length-1].detail.dmgVal.toFixed(6); }
+      out.z11With = last(ENTER.concat([mk(1,'仇远','z11')]));
+      out.z11No   = last([mk(0.4,'仇远','a11'), mk(1,'仇远','z11')]);
+      out.e1With  = last(ENTER.concat([mk(1,'仇远','e1')]));
+      out.e1No    = last([mk(0.4,'仇远','a11'), mk(1,'仇远','e1')]);
+      out.otherWith = last(ENTER.concat([mk(1,'仇远','a04')]));
+      out.otherNo   = last([mk(0.4,'仇远','a11'), mk(1,'仇远','a04')]);
+      // ④ 22 秒 ICD
+      function icd(t2){
+        var rows = ENTER.concat([mk(9,'仇远','a01'), mk(t2,'仇远','z31'), mk(t2+0.2,'仇远','a11'), mk(t2+0.4,'仇远','a12')]);
+        var r = runSimulation(rows);
+        return { win: (r.buffs||[]).filter(function(b){ return b.id === 'cy_pass_qrc'; })
+          .map(function(b){ return [+b.start.toFixed(2), +b.end.toFixed(2)]; })[0] || null,
+          qrIcd: r.mech['仇远'] ? r.mech['仇远'].qrIcd : null };
+      }
+      out.icd12 = icd(12); out.icd24 = icd(24);
+      // ⑤ 忠烈死节 +30 协奏能量（伤害必须逐位不变）
+      var A = runSimulation(ENTER.concat([mk(1,'仇远','e1')]));
+      var S = window.DATA_STATES['仇远'], bakR = S.rules.slice();
+      var iW = -1; bakR.forEach(function(r,i){ if (r.write && r.write.concerto) iW = i; });
+      out.iW = iW;
+      S.rules = bakR.filter(function(r,i){ return i !== iW; });
+      var C = runSimulation(ENTER.concat([mk(1,'仇远','e1')]));
+      S.rules = bakR;
+      out.energyWith = (A.energy||{})['仇远'] || 0;
+      out.energyNo   = (C.energy||{})['仇远'] || 0;
+      out.sameDmg = A.hits.map(function(h){ return +h.dmg.toFixed(9); }).join(',')
+        === C.hits.map(function(h){ return +h.dmg.toFixed(9); }).join(',');
+      // ⑥ 反向自证：摘掉「且从容」那条 buff 规则 → 完全没有 buff
+      var iB = -1; bakR.forEach(function(r,i){ var bs = r.buff || []; bs.forEach(function(b){ if (b.id === 'cy_pass_qrc') iB = i; }); });
+      out.iB = iB;
+      S.rules = bakR.filter(function(r,i){ return i !== iB; });
+      out.revBuffs = (runSimulation(ENTER.concat([mk(1,'仇远','z11')])).buffs||[]).filter(function(b){ return b.id === 'cy_pass_qrc'; }).length;
+      S.rules = bakR;
+      out.back = (runSimulation(ENTER.concat([mk(1,'仇远','z11')])).buffs||[]).filter(function(b){ return b.id === 'cy_pass_qrc'; }).length;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const b = o.buffs;
+    c407 = !!b && b[0] === 'vuln' && near(b[1], 0.50)
+      && b[2].join('/') === 'z11/z21/e1' && near(b[3], 0.6) && near(b[4], 10.6)
+      && near(o.z11With / o.z11No, 1.5, 1e-6)
+      && near(o.e1With / o.e1No, 1.5, 1e-6)
+      && near(o.otherWith, o.otherNo, 1e-5)              // ③ 非答剑三技能不吃
+      && o.icd12.win && near(o.icd12.win[0], 0.6)        // ④ 12 秒内 → 不刷新
+      && o.icd24.win && near(o.icd24.win[0], 24.4) && near(o.icd24.qrIcd, 46.4)
+      && o.iW >= 0 && near(o.energyWith - o.energyNo, 30) && o.sameDmg     // ⑤ +30 且不进 KPI
+      && o.iB >= 0 && o.revBuffs === 0 && o.back === 1;                    // ⑥ 反向自证
+    n407 = "① 进醉墨给 buff：" + JSON.stringify(b) + "（vuln 0.5 / 三条答剑 / 10 秒 ✓）"
+      + "｜② z11 ×" + (o.z11With / o.z11No).toFixed(4) + "、e1（忠烈死节）×" + (o.e1With / o.e1No).toFixed(4)
+      + "｜③ a04（非答剑）" + o.otherWith + " vs 无 buff " + o.otherNo + "（不吃 ✓）"
+      + "｜④ ICD：12 秒再进 → 窗口仍 " + JSON.stringify(o.icd12.win) + "；24 秒再进 → " + JSON.stringify(o.icd24.win)
+      + "（qrIcd " + o.icd24.qrIcd + " ✓）"
+      + "｜⑤ 忠烈死节协奏能量 " + o.energyWith + " vs 摘掉规则 " + o.energyNo + "（+30），逐命中伤害"
+      + (o.sameDmg ? "**逐位相同 ✓**（协奏能量不进 KPI）" : "有差异 ✗")
+      + "｜⑥ 反向自证：摘掉给 buff 的规则 → " + o.revBuffs + " 条，还原 → " + o.back + " 条";
+  } catch (e) { n407 = String(e.message); }
+  add("C407", "仇远固有且从容(批1a)", c407, n407);
+
+  // C408 仇远 固有【与尔同销万古愁】（A23）
+  //   原文（1411.json skill[7]）：「仇远施放声骸技能时，仇远的竹壶会吸收溢散的能量转化为【金药玉馔】。
+  //     下次获得【挑灯问剑】时，消耗【金药玉馔】，仇远攻击提升10%，持续20秒。」
+  //   ★「施放声骸技能」判据 = 施放类型含「声骸」（共鸣回路明写「施放答剑·弦歌不辍/割股之心/忠烈死节时，
+  //     视为施放声骸技能」→ z11/z21/e1）；穿林打叶 q01 / 不辞远 q11 / 万钧一断 r1 / 新筠坠箨 延2 的原文是
+  //     「此次**伤害**视为声骸技能伤害」= 伤害类型 ≠ 施放类型 → 不算（104 号 §3 记录这条收窄）。
+  //   断言：① 触发集 {z11,z21,e1}=true / {q01,q11,r1,延2,a01,z31}=false
+  //        ② 攒到 → 下次获得挑灯问剑（a11 +100）时给攻击 +10%/20 秒（窗口 [1,21]）
+  //        ③ 反向自证 A：摘掉「攒金药玉馔」那条规则 → 不给；B：摘掉「消耗」那条 → 也不给；还原 → 给
+  let c408 = false, n408 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('仇远');
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      var S = window.DATA_STATES['仇远'], bak = S.rules.slice();
+      var out = { trig: {} };
+      ['z11','z21','e1','q01','q11','r1','延2','a01','z31'].forEach(function(sid){
+        var r = runSimulation([mk(1,'仇远',sid)]);
+        out.trig[sid] = r.mech['仇远'] ? r.mech['仇远'].jyyz : null;
+      });
+      var r2 = runSimulation([mk(0.2,'仇远','z11'), mk(1,'仇远','a11')]);
+      out.buffs = (r2.buffs||[]).filter(function(b){ return b.id === 'cy_pass_jyyz_atk'; })
+        .map(function(b){ return [b.zone, b.value, +b.start.toFixed(2), +b.end.toFixed(2)]; });
+      function last(rows){ var r = runSimulation(rows); return +r.hits[r.hits.length-1].detail.dmgVal.toFixed(6); }
+      out.withB = last([mk(0.2,'仇远','z11'), mk(1,'仇远','a11'), mk(1.5,'仇远','a01')]);
+      out.noB   = last([mk(0.2,'仇远','a01'), mk(1,'仇远','a11'), mk(1.5,'仇远','a01')]);
+      // 反向自证 A/B
+      var iGain = -1, iUse = -1;
+      bak.forEach(function(r,i){
+        if (r.on === 'hit' && r.when && r.when.cast && r.when.cast.indexOf('声骸') >= 0) iGain = i;
+        var bs = r.buff || [];
+        bs.forEach(function(b){ if (b.id === 'cy_pass_jyyz_atk') iUse = i; });
+      });
+      out.iGain = iGain; out.iUse = iUse;
+      function run2(minus){ var rows = [mk(0.2,'仇远','z11'), mk(1,'仇远','a11')];
+        S.rules = bak.filter(function(r,i){ return i !== minus; });
+        var n = (runSimulation(rows).buffs||[]).filter(function(b){ return b.id === 'cy_pass_jyyz_atk'; }).length;
+        S.rules = bak; return n; }
+      out.revNoGain = run2(iGain); out.revNoUse = run2(iUse);
+      out.back = (runSimulation([mk(0.2,'仇远','z11'), mk(1,'仇远','a11')]).buffs||[])
+        .filter(function(b){ return b.id === 'cy_pass_jyyz_atk'; }).length;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const t = o.trig;
+    c408 = t.z11 === true && t.z21 === true && t.e1 === true
+      && t.q01 === false && t.q11 === false && t.r1 === false && t['延2'] === false && t.a01 === false && t.z31 === false
+      && o.buffs.length === 1 && o.buffs[0][0] === 'atk' && near(o.buffs[0][1], 0.10)
+      && near(o.buffs[0][2], 1) && near(o.buffs[0][3], 21)
+      && o.withB > o.noB
+      && o.iGain >= 0 && o.iUse >= 0 && o.revNoGain === 0 && o.revNoUse === 0 && o.back === 1;
+    n408 = "① 触发集（施放类型含声骸）：z11/z21/e1=" + [t.z11, t.z21, t.e1].join('/')
+      + "，q01/q11/r1/延2/a01/z31=" + [t.q01, t.q11, t.r1, t['延2'], t.a01, t.z31].join('/')
+      + "｜② 攒金药玉馔 → 下次获得挑灯问剑 → " + JSON.stringify(o.buffs) + "（攻击 +10%/20 秒 ✓）"
+      + "，a01 " + o.noB + " → " + o.withB + "（+" + (o.withB - o.noB).toFixed(3) + "）"
+      + "｜③ 反向自证：摘「攒」规则(" + o.iGain + ") → " + o.revNoGain + " 条；摘「消耗」规则(" + o.iUse + ") → "
+      + o.revNoUse + " 条；还原 → " + o.back + " 条";
+  } catch (e) { n408 = String(e.message); }
+  add("C408", "仇远固有与尔同销万古愁(批1a)", c408, n408);
+
+  // C409 秧秧·玄翎 C6【止如槁木】（A59）
+  //   原文（1610.json mingzuo C6）：「施放共鸣技能·剑式流转·苍、剑式流转·羽时，获得【止如槁木】，持续30秒。
+  //     【止如槁木】持续期间，若秧秧·玄翎为队伍中登场角色，则附近队伍中的角色为目标附加【霜渐效应】、
+  //     【聚爆效应】、【电磁效应】、【风蚀效应】、【光噪效应】、【虚湮效应】后，秧秧·玄翎召唤
+  //     【玄翎之影·止如槁木】攻击目标，造成秧秧·玄翎攻击337.98%的湮灭伤害。…为重击伤害，且必定暴击。
+  //     召唤间隔1秒，召唤5次后移除【止如槁木】…获取冷却时间25秒。」
+  //   ★ 六种效应（103 号 A59 写「5 种」与原文不符 → 104 号 §7 更正）。
+  //   断言：① 6 链：e01 后每次「附加虚湮/光噪…」都追加一段 z52（337.98%，重击）② 必定暴击 = 该段生效 crit +1.00
+  //        ③ 5 次上限（第 6 次起不追加，且 zgUntil 归 0）④ 间隔 1 秒（0.4 秒内第二次 → 只 1 次）
+  //        ⑤ 3 链 → 0 次；没有 e01（没获得止如槁木）→ 0 次；30 秒后 → 0 次
+  //        ⑥ 反向自证：摘掉 `emit` 的必暴 buff → critExp 从「必定暴击」回落到期望暴击
+  let c409 = false, n409 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('秧秧·玄翎'); ensureChar('赞妮');
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      var cfg = ECHO_CONFIG['秧秧·玄翎'], oc = cfg.chain;
+      var TAG = '秧秧·玄翎6·止如槁木';
+      function appends(r){ return (r.hits||[]).filter(function(h){ return (h.chainHit||{}).tag === TAG; })
+        .map(function(h){ return [h.t, h.code, +h.detail.dmgVal.toFixed(3), +h.detail.critExp.toFixed(4),
+          (h.detail.appliedBuffIds||[]).indexOf('yy_c6_zg_crit') >= 0]; }); }
+      var out = {};
+      cfg.chain = 6;
+      out.self = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')]));
+      out.team = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'赞妮','e11')]));   // 队友赞妮 附加光噪
+      var many = [mk(0.2,'秧秧·玄翎','e01')];
+      for (var i = 0; i < 8; i++) many.push(mk(1 + i * 1.2, '秧秧·玄翎', 'a04'));
+      var rMany = runSimulation(many);
+      out.many = appends(rMany); out.n = out.many.length; out.mech = rMany.mech['秧秧·玄翎'];
+      out.fast = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04'), mk(1.4,'秧秧·玄翎','a04')])).length;
+      cfg.chain = 3;
+      out.c3 = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')])).length;
+      cfg.chain = 6;
+      out.noAcq  = appends(runSimulation([mk(1,'秧秧·玄翎','a04')])).length;
+      out.expired = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(31,'秧秧·玄翎','a04')])).length;
+      // ⑥ 反向自证：摘掉 emit（必暴）
+      var S = window.DATA_STATES['秧秧·玄翎'], bak = S.rules.slice(), iE = -1;
+      bak.forEach(function(r,i){ if (r.emit && r.emit.length) iE = i; });
+      out.iE = iE;
+      if (iE >= 0) {
+        var rBak = bak[iE].emit; bak[iE].emit = null;
+        out.noEmit = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')]));
+        bak[iE].emit = rBak;
+      }
+      out.back = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')]));
+      // ⑦ 近似开关（yyxl_onfield = 「为队伍中登场角色时」按在队近似）：关掉 → 整条不触发
+      out.approxDef = !!(window.Approx && window.Approx.on('yyxl_onfield'));
+      if (window.Approx) window.Approx.set('yyxl_onfield', false);
+      out.approxOff = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')])).length;
+      if (window.Approx) window.Approx.set('yyxl_onfield', true);
+      out.approxBack = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')])).length;
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const near9 = (a, b) => Math.abs(a - b) < 1e-9;
+    c409 = o.self.length === 1 && o.self[0][1] === 'z52' && o.self[0][4] === true
+      && o.team.length === 1 && o.team[0][1] === 'z52' && o.team[0][4] === true
+      && o.n === 5 && near(o.many[0][0], 1) && near(o.many[4][0], 5.8)
+      && o.mech.zgLeft === 0 && o.mech.zgUntil === 0
+      && o.fast === 1 && o.c3 === 0 && o.noAcq === 0 && o.expired === 0
+      && o.iE >= 0 && o.noEmit.length === 1 && o.noEmit[0][3] < o.self[0][3]
+      && o.back.length === 1 && near9(o.back[0][2], o.self[0][2])
+      && o.approxDef === true && o.approxOff === 0 && o.approxBack === 1;   // ⑦ 近似开关默认开/关掉即失效
+    n409 = "① 自身附加虚湮后 → " + JSON.stringify(o.self) + "（z52 337.98% 重击、crit +1.00 ✓）"
+      + "；队友赞妮 e11 附加光噪 → " + JSON.stringify(o.team) + "（跨角色 ✓）"
+      + "｜② 5 次上限：连打 8 次 → " + o.n + " 段（t=" + o.many.map(function(x){ return x[0]; }).join('/') + "），"
+      + "mech zgLeft " + o.mech.zgLeft + " / zgUntil " + o.mech.zgUntil
+      + "｜③ 间隔 1 秒：0.4 秒内第二次 → " + o.fast + " 段"
+      + "｜④ 3 链 " + o.c3 + " / 没获得止如槁木 " + o.noAcq + " / 30 秒后 " + o.expired
+      + "｜⑤ 反向自证：摘掉必暴 emit → critExp " + (o.noEmit[0] && o.noEmit[0][3]) + "（< " + (o.self[0] && o.self[0][3])
+      + "），还原 → " + (o.back[0] && o.back[0][3])
+      + "｜⑥ 近似开关 `yyxl_onfield`（「为队伍中登场角色时」按在队）：默认 " + o.approxDef
+      + " → 关掉 " + o.approxOff + " 段 → 还原 " + o.approxBack + " 段";
+  } catch (e) { n409 = String(e.message); }
+  add("C409", "秧秧·玄翎C6止如槁木(批1a)", c409, n409);
+
+  // C410 两条「只进 healTotal、不进 KPI 伤害」的治疗（A09 维里奈 C6 回血半条 + A51 漂泊者-衍射 C4）
+  //   维里奈 C6：「此次协同攻击伤害和**回复生命值**等同于共鸣解放光合标记」→ 协同攻击（C6 追加的 r2）
+  //     自带 `heal:{flat:428, atkPct:0.1071}`（v403），追加命中走 `Engine.Damage.hit` → 治疗量**自动计入** healTotal。
+  //     ★ 所以 103 号 §9.1 第 7 项写的「r2 的 heal 加 ticks/倍率」是**多余的**（它已在位）；本批只补断言。
+  //   漂泊者-衍射 C4【连音扫弦】：「施放共鸣解放回响奏鸣时，为队伍中的角色持续回复生命值，
+  //     每秒回复量相当于自身攻击的20%，持续5秒」→ r1 新增 `heal:{atkPct:0.20, ticks:5, per:1}`（本批唯一新增治疗条目）。
+  //   断言：① 维里奈 6 链星星花绽放四段都记治疗（= r2 那一跳），3 链 0；把 r2.heal 退回布尔 → 0（反向自证）
+  //        ② 漂泊者-衍射 r1 → 5 跳、每跳 20% 攻击；ticks 改 1 → 五分之一（反向自证）
+  //        ③ **KPI 直伤一位不动**：赞菲光基准 run 与「把 r1.heal 摘掉」逐命中 dmg **逐位相同**，且都 = 2,392,877
+  let c410 = false, n410 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('维里奈'); ensureChar('漂泊者-衍射');
+      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      var out = {};
+      var cfg = ECHO_CONFIG['维里奈'], oc = cfg.chain;
+      cfg.chain = 6;
+      out.wln = {};
+      ['z11','空11','空12','空13'].forEach(function(sid){
+        var r = runSimulation([mk(1,'维里奈',sid)]);
+        out.wln[sid] = [+((r.healTotal||{})['维里奈']||0).toFixed(6), (r.healJumps||{})['维里奈']||0];
+      });
+      cfg.chain = 3;
+      out.wlnC3 = +(((runSimulation([mk(1,'维里奈','z11')]).healTotal||{})['维里奈'])||0).toFixed(6);
+      cfg.chain = oc;
+      // ① 反向自证：r2.heal 退回布尔（旧写法）
+      var sd2 = skillDef('维里奈','r2'), bak2 = sd2.heal;
+      cfg.chain = 6; sd2.heal = true;
+      out.wlnRev = +(((runSimulation([mk(1,'维里奈','z11')]).healTotal||{})['维里奈'])||0).toFixed(6);
+      sd2.heal = bak2; cfg.chain = oc;
+      // ② 漂泊者-衍射 C4
+      var r1 = runSimulation([mk(1,'漂泊者-衍射','r1')]);
+      out.mcs = [+((r1.healTotal||{})['漂泊者-衍射']||0).toFixed(6), (r1.healJumps||{})['漂泊者-衍射']||0];
+      out.mcsDmg = +r1.hits[0].detail.dmgVal.toFixed(6);
+      var sd1 = skillDef('漂泊者-衍射','r1'), bak1 = JSON.parse(JSON.stringify(sd1.heal)), bakT = sd1.heal.ticks;
+      sd1.heal.ticks = 1;
+      var r1b = runSimulation([mk(1,'漂泊者-衍射','r1')]);
+      out.mcsT1 = [+(((r1b.healTotal||{})['漂泊者-衍射'])||0).toFixed(6), (r1b.healJumps||{})['漂泊者-衍射']||0];
+      out.mcsDmgT1 = +r1b.hits[0].detail.dmgVal.toFixed(6);
+      sd1.heal = bak1;
+      // ③ KPI 直伤一位不动（赞菲光的整轴）
+      function planRun(){ applyPlan('plan_zanfei'); recalc();
+        return { cum: Math.round(LAST_RES.cum),
+                 hits: LAST_RES.hits.map(function(h){ return +h.dmg.toFixed(9); }).join(','),
+                 heal: +(((LAST_RES.healTotal||{})['漂泊者-衍射'])||0).toFixed(6) }; }
+      out.planA = planRun();
+      var sd1b = skillDef('漂泊者-衍射','r1'), bak1b = sd1b.heal;
+      sd1b.heal = true;                       // 摘掉治疗（旧口径）
+      out.planB = planRun();
+      sd1b.heal = bak1b;
+      out.planC = planRun();
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+    const w = o.wln;
+    c410 = w.z11[0] > 0 && w['空11'][0] > 0 && w['空12'][0] > 0 && w['空13'][0] > 0
+      && w.z11[1] === 1 && near(w.z11[0], w['空11'][0])          // 四段都是同一跳协同治疗
+      && o.wlnC3 === 0 && o.wlnRev === 0                          // 3 链 0；反向自证退回 heal:true → 0
+      && o.mcs[0] > 0 && o.mcs[1] === 5 && near(o.mcs[0] / o.mcsT1[0], 5, 1e-6)   // 5 跳；ticks=1 → 1/5
+      && o.mcsT1[1] === 1
+      && near(o.mcsDmg, o.mcsDmgT1)                              // 治疗不参与直伤
+      && o.planA.cum === 2392877 && o.planB.cum === 2392877 && o.planC.cum === 2392877
+      && o.planA.hits === o.planB.hits && o.planB.hits === o.planC.hits
+      && o.planA.heal > 0 && o.planB.heal === 0;                  // 只进 healTotal
+    n410 = "① 维里奈 C6 星星花绽放四段（协同 = r2 那一跳）：z11 " + w.z11[0] + " / 空11 " + w['空11'][0]
+      + " / 空12 " + w['空12'][0] + " / 空13 " + w['空13'][0] + "（各 1 跳）；3 链 " + o.wlnC3
+      + "；反向自证退回 `heal:true` → " + o.wlnRev
+      + "｜② 漂泊者-衍射 C4（r1 回响奏鸣）：" + o.mcs[0] + " / " + o.mcs[1] + " 跳；ticks 改 1 → "
+      + o.mcsT1[0] + " / " + o.mcsT1[1] + " 跳（÷5 ✓），直伤 " + o.mcsDmg + " vs " + o.mcsDmgT1 + "（不变 ✓）"
+      + "｜③ 赞菲光整轴：带治疗 " + o.planA.cum + "（healTotal " + o.planA.heal + "）/ 摘掉治疗 "
+      + o.planB.cum + "（healTotal " + o.planB.heal + "）/ 还原 " + o.planC.cum
+      + "，逐命中伤害" + (o.planA.hits === o.planB.hits && o.planB.hits === o.planC.hits
+        ? "**逐位相同 ✓**（KPI 直伤一位不动）" : "有差异 ✗");
+  } catch (e) { n410 = String(e.message); }
+  add("C410", "两条只进healTotal不进KPI(批1a)", c410, n410);
 
 
   const failed = checks.filter(c => !c.pass);

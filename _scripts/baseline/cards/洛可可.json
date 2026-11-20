@@ -5,11 +5,11 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-11-18T23:54:54.693Z",
+ "generatedAt": "2026-11-20T13:07:47.689Z",
  "engine": {
-  "git": "6e47fd7",
+  "git": "5327f37",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2053ba3612bc437fb6920b132d7fa1185964ee81b82b8294140f504bb2f0d06a",
+  "htmlSha": "41d7352dca05f93e4c332aedb52a08e672f06110242fb8501d3ebfb26c3f4187",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -266,91 +266,91 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
     },
     {
      "chain": 1,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
     },
     {
      "chain": 2,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
     },
     {
      "chain": 3,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
     },
     {
      "chain": 4,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
     },
     {
      "chain": 5,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
     },
     {
      "chain": 6,
-     "dmg": 22578.644,
+     "dmg": 24407.17,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 491.76,
-       "dmg": 22578.644,
+       "dmg": 24407.17,
        "auto": 0
       }
      ]
@@ -359,7 +359,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 22578.644）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 24407.170）——按口径只存 1 条断言"
   },
   {
    "id": "case/洛可可/z11",
@@ -1020,19 +1020,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 44395.034,
+    "targetDmg": 47990.356,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 572.576,
-      "dmg": 44395.034,
+      "dmg": 47990.356,
       "auto": 0
      }
     ],
     "soloDmg": 27746.896,
     "soloHits": 1,
-    "ratio": 1.600000014,
+    "ratio": 1.729575661,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1707,17 +1707,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 22578.644,
+    "targetDmg": 24407.17,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 491.76,
-      "dmg": 22578.644,
+      "dmg": 24407.17,
       "auto": 0
      }
     ],
-    "soloDmg": 22578.644,
+    "soloDmg": 24407.17,
     "soloHits": 1,
     "ratio": 1,
     "compare": "ratio-exact",

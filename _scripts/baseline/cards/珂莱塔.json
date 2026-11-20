@@ -5,11 +5,11 @@
  "canonKey": "珂莱塔",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-18T23:54:54.730Z",
+ "generatedAt": "2026-11-20T13:07:47.738Z",
  "engine": {
-  "git": "6e47fd7",
+  "git": "5327f37",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2053ba3612bc437fb6920b132d7fa1185964ee81b82b8294140f504bb2f0d06a",
+  "htmlSha": "41d7352dca05f93e4c332aedb52a08e672f06110242fb8501d3ebfb26c3f4187",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2392877
@@ -1195,19 +1195,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 25716.309,
+    "targetDmg": 27798.939,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 491.76,
-      "dmg": 25716.309,
+      "dmg": 27798.939,
       "auto": 0
      }
     ],
-    "soloDmg": 22578.644,
+    "soloDmg": 24407.17,
     "soloHits": 1,
-    "ratio": 1.138966051,
+    "ratio": 1.138966091,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
