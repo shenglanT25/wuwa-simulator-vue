@@ -11664,13 +11664,20 @@ export async function runAll() {
       o.icd = J([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03'),mk(2.2,'绯雪','a03')]);   // 0.2 秒内 → 不再消耗（每 0.5 秒 1 次）
       o.icdOk = J([mk(1,'洛瑟菈','a21'),mk(2,'绯雪','a03'),mk(3,'绯雪','a03')]);   // 1 秒后 → 再消耗
       o.noJuan = J([mk(1,'绯雪','a03')]);                                 // 没胶卷 → 不追加
-      // 变焦：声骸模态才给（每层 声骸技能暴击伤害 +10%）
+      // ★ v433：层数改成 stack（30 秒窗口、拿层刷新整窗、到点清零）——
+      //   ① 层数 buff 由 Mech.stackStep 在**下一事件**写出（位置是契约：nowActive 快照之前），
+      //      所以「变焦」那条必须用**两行**轴才能看到 buff；
+      //   ② 到期：历历在目 @1 给的层到 31 秒清空 → 同一轴在 40 秒消耗照片时只剩 +2（不是 4+2=6）。
       var cfg=ECHO_CONFIG['洛瑟菈']=ECHO_CONFIG['洛瑟菈']||{}; var bakMode=cfg.mode;
-      cfg.mode='霜渐'; var ra=runSimulation([mk(1,'洛瑟菈','a21')]);
-      cfg.mode='声骸'; var rb=runSimulation([mk(1,'洛瑟菈','a21')]);
+      cfg.mode='霜渐'; var ra=runSimulation([mk(1,'洛瑟菈','a21'),mk(2,'洛瑟菈','e01')]);
+      cfg.mode='声骸'; var rb=runSimulation([mk(1,'洛瑟菈','a21'),mk(2,'洛瑟菈','e01')]);
       cfg.mode=bakMode;
       o.jiao=[ (ra.mech['洛瑟菈']||{}).jiao, (rb.mech['洛瑟菈']||{}).jiao ];
-      o.cdmBuff=(rb.buffs||[]).filter(function(x){return x.id==='ls_jiao_cdm';}).map(function(x){return [x.value, (x.onlyTypes||[]).join(',')];});
+      o.cdmBuff=(rb.buffs||[]).filter(function(x){return x.id==='ls_jiao_cdm';}).map(function(x){return [x.value, (x.onlyTypes||[]).join(','), x.start, x.end];});
+      o.expire = J([mk(1,'洛瑟菈','a21'),mk(40,'洛瑟菈','a11')]);           // 30 秒到点 → 胶卷清零后只剩铭记 +2
+      o.expireJiao = (function(){ var c=ECHO_CONFIG['洛瑟菈']=ECHO_CONFIG['洛瑟菈']||{}; var bm=c.mode; c.mode='声骸';
+        var r=runSimulation([mk(1,'洛瑟菈','a21'),mk(40,'洛瑟菈','e01')]); c.mode=bm;
+        return [ (r.mech['洛瑟菈']||{}).jiao, (r.buffs||[]).filter(function(x){return x.id==='ls_jiao_cdm';}).length ]; })();
       // 反向自证：把胶卷清零 → 追加段消失（层数回到 1 条本体）
       var bakS=DATA_STATES['洛瑟菈'].res.juan; DATA_STATES['洛瑟菈'].res.juan.max=10;
       return JSON.stringify(o);
@@ -11695,12 +11702,15 @@ export async function runAll() {
       && j.noJuan[0] === null && j.noJuan[2] === 1
       && j.jiao[0] === 0 && j.jiao[1] === 1
       && j.cdmBuff.length === 1 && Math.abs(j.cdmBuff[0][0] - 0.10) < 1e-9 && j.cdmBuff[0][1] === '声骸'
+      && Math.abs(j.cdmBuff[0][2] - 1) < 1e-9 && Math.abs(j.cdmBuff[0][3] - 31) < 1e-9
+      && j.expire[0] === 2 && j.expireJiao[0] === 0 && j.expireJiao[1] === 0
       && o2.noAppend === 1 && o2.back > 1;
     n343 = "历历在目（霜渐模态）→ 胶卷 " + j.a21[0] + " 层；再消耗照片（铭记）→ " + j.a11[0] + " 层"
       + "｜队友（绯雪）附加霜渐 → 胶卷 " + j.a21[0] + " → " + j.team[0] + "（消耗 1 层 ✓），效应明细 " + j.a21[2] + " → " + j.team[2] + " 条（追加 2 次附加 ✓）"
       + "｜0.2 秒内再附加 → 胶卷仍 " + j.icd[0] + "（每 0.5 秒 1 次 ✓）；1 秒后 → " + j.icdOk[0]
       + "｜无胶卷（洛瑟菈不在队）→ 明细 " + j.noJuan[2] + " 条、不追加"
-      + "｜变焦：霜渐模态 " + j.jiao[0] + " 层 / 声骸模态 " + j.jiao[1] + " 层，buff " + JSON.stringify(j.cdmBuff) + "（声骸技能爆伤 +10%/层 ✓）"
+      + "｜变焦：霜渐模态 " + j.jiao[0] + " 层 / 声骸模态 " + j.jiao[1] + " 层，buff " + JSON.stringify(j.cdmBuff) + "（声骸技能爆伤 +10%/层、窗口[1,31] ✓）"
+      + "｜30 秒到点清层（v433 stack）：40 秒消耗照片 → 胶卷 " + j.expire[0] + "（先清零再 +2 ✓）、变焦 " + j.expireJiao[0] + " 层 / buff " + j.expireJiao[1] + " 条"
       + "｜反向自证：删掉胶卷消耗那条声明 → 明细回到 " + o2.noAppend + " 条，还原 " + o2.back + " 条";
   } catch (e) { n343 = String(e.message); }
   add("C343", "洛瑟菈胶卷/变焦", c343, n343);
@@ -16831,7 +16841,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -16839,16 +16849,16 @@ export async function runAll() {
       clip.miss = AxisIn.set('nope', 1);              // 未声明的 key
       clip.missRead = AxisIn.val('nope');
       AxisIn.reset();
-      var back = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy') };
+      var back = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain') };
       var apx = ((window.DATA_APPROX||{}).items||[]).map(function(it){ return it.id; });
       // ⑤ 行内入口真的进了轴表 DOM（用户口径：不弹窗、不跳页）；存档往返也不丢
       applyPlan('plan_jin');
       renderAxisTable();
       var domBar = (document.getElementById('axisInBar') || {}).innerHTML || '';
-      AxisIn.set('harmCost', 1); AxisIn.set('weaponLy', 3); AxisIn.set('targetTier', 0);
+      AxisIn.set('harmCost', 1); AxisIn.set('weaponLy', 3); AxisIn.set('targetTier', 0); AxisIn.set('xkMain', 1);
       saveState(true);
       var loaded = loadState();
-      var persisted = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy') };
+      var persisted = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain') };
       AxisIn.reset();
       saveState(true); loadState();
       return JSON.stringify({ keys:keys, defs:defs, clip:clip, back:back, html:AxisIn.html(),
@@ -16873,21 +16883,21 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy"
-      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.weaponLy === -1
-      && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1
+    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy,xkMain"
+      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
+      && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
       && o.apexLeft.length === 0 && leftRefs.length === 0
       && htmlOk
       && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
-      && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3;
-    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy].join(" / ")
-      + " = 4C / 怒涛海啸 / 满层）｜② 行内提示三项齐全 " + htmlOk
+      && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3 && o.persisted.xkMain === 1;
+    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy, o.defs.xkMain].join(" / ")
+      + " = 4C / 怒涛海啸 / 满层 / 主音绿色）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
       + "｜⑤ 轴表 DOM 条 " + (String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0 ? "✓" : "✗")
-      + "、存档往返 1/0/3 → " + [o.persisted.harmCost, o.persisted.targetTier, o.persisted.weaponLy].join("/") + "（loadState " + o.loaded + "）";
+      + "、存档往返 1/0/3/1 → " + [o.persisted.harmCost, o.persisted.targetTier, o.persisted.weaponLy, o.persisted.xkMain].join("/") + "（loadState " + o.loaded + "）";
   } catch (e) { n416 = String(e.message); }
   add("C416", "轴级输入声明与默认值(批2)", c416, n416);
 
@@ -17561,6 +17571,223 @@ export async function runAll() {
       + "｜反向自证：上限压到 10（< 峰值 15）→ " + Math.round(o.cCap) + "（差 " + Math.round(o.cCap - o.c20) + "，说明上限真在起作用）";
   } catch (e) { n429 = String(e.message); }
   add("C429", "赞妮灼焰形态20秒(批3顺带)", c429, n429);
+
+  // ============================================================
+  //  C430~C433（v433 · 未建模机制批 4「收尾批」，103 号 A11 / A26 / A44 / A46）
+  //    C430 A46 碧霄断行：移除目标全部 5 种异常效应 → 按移除层数等量附加风蚀（原文「全部」）
+  //    C431 A11 窗口延长原语（`buff[].extend`：施放共鸣技能 → +5 秒 ×3 次，上限 8+15=23 秒）
+  //    C432 A44 电髓：20 秒存续期 + **附加异常效应之后**才起算 14 秒加深
+  //    C433 A26 主音颜色：轴级输入 `xkMain`（绿=风蚀 / 黄=光噪）+ `applyEffectAlt` 的唯一读点
+  // ============================================================
+  // C430 漂泊者-气动 共鸣技能【碧霄断行】（e11）：`targets` 逐层转风蚀
+  //   原文（`_appfeng-cache\1406.json` skill[1] 碧霄断行段，逐字）：
+  //     「命中目标后，移除目标**全部**【光噪/虚湮/聚爆/霜渐/电磁效应】，**每移除1层对应状态，便为目标附加1层【风蚀效应】**。」
+  //   ★ 103 号原记录写的是「移除各 1 层 → 换 1 层」，本批按原文改正（"全部" / "每移除1层"）。
+  let c430 = false, n430 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var sd='漂泊者-气动', ming='菲比';
+      ensureChar(sd); ensureChar(ming);
+      var bkS = ECHO_CONFIG[sd], bkM = ECHO_CONFIG[ming];
+      ECHO_CONFIG[sd]={set:"none",slots:[],weaponName:"",fixedAtk:true,weapon:1,echo4c:false,chain:0};
+      ECHO_CONFIG[ming]={set:"none",slots:[],weaponName:"",fixedAtk:true,weapon:1,echo4c:false,chain:0};
+      function mk(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};}
+      function snap(res){ var h=res.hits[res.hits.length-1]; return h ? h.stateSnap : {}; }
+      // ① 先让菲比叠光噪（z11 每次 1 层），再用风主 e11 → 光噪清零、风蚀等量
+      var r1 = runSimulation([mk(1,ming,'z11'), mk(2,ming,'z11'), mk(3,sd,'e11')]);
+      var s1 = snap(r1);
+      // ② 反向自证：e11 之外的重击 z01 不做转换（目标层数原样保留）
+      var r2 = runSimulation([mk(1,ming,'z11'), mk(2,ming,'z11'), mk(3,sd,'z01')]);
+      var s2 = snap(r2);
+      // ③ 目标身上没有那 5 种效应 → 风蚀也不给（加 0 层）
+      var r3 = runSimulation([mk(1,sd,'e11')]);
+      var s3 = snap(r3);
+      ECHO_CONFIG[sd]=bkS; ECHO_CONFIG[ming]=bkM;
+      var pick=function(s,k){ return Number((s&&s[k])||0); };
+      return JSON.stringify({
+        after: { gn: pick(s1,'光噪效应'), fs: pick(s1,'风蚀效应'), ju: pick(s1,'聚爆效应') },
+        other: { gn: pick(s2,'光噪效应'), fs: pick(s2,'风蚀效应') },
+        none:  { fs: pick(s3,'风蚀效应') }
+      });
+    })()`));
+    c430 = o.after.gn === 0 && o.after.fs >= 2 && o.after.ju === 0
+      && o.other.gn === 2 && o.other.fs === 0
+      && o.none.fs === 0;
+    n430 = "碧霄断行（e11）：目标光噪 2 层 → 光噪 " + o.after.gn + " / 风蚀 " + o.after.fs + "（等量换 ✓）"
+      + "｜反向自证：同样前置但打 z01（不是碧霄断行）→ 光噪 " + o.other.gn + " 原样、风蚀 " + o.other.fs
+      + "｜目标干净时 e11 → 风蚀 " + o.none.fs + "（加 0 层）";
+  } catch (e) { n430 = String(e.message); }
+  add("C430", "漂气碧霄断行效应转换(批4)", c430, n430);
+
+  // C431 窗口延长原语（103 号 A11）：诸方玄枢「施放共鸣解放时…持续 8 秒；**施放共鸣技能时延长 5 秒，最多 3 次**」
+  //   ★ 数据侧 `data\武器-数据.js` 的 `reso[n].eff[0].extend = {cast:"共鸣技能", plus:5, max:3}`；引擎 `TL.triggerBuffs`。
+  //   ★ 实测发现（写进 103 号 §11）：相里要的**所有**解放伤害技能（含 r2~r6 的普攻/共鸣技能施放）自己都会
+  //     刷新这条 buff（trig 按「伤害类型 ∪ 施放类型」判）→ 延长只在「追加/协同的解放伤害」上可见，
+  //     现有基准卡 → **0 漂移**。本测试守的是**窗口簿记**（8 → 13 → 18 → 23，第 4 次不再延）。
+  let c431 = false, n431 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm='相里要'; ensureChar(nm);
+      var bk = ECHO_CONFIG[nm];
+      ECHO_CONFIG[nm]={set:"none",slots:[],weaponName:"诸方玄枢",fixedAtk:true,weapon:1,echo4c:false,chain:0};
+      function mk(t,sid){return {t:t,chr:nm,skill:sid,mult:null,times:1,res:0,note:''};}
+      function win(rows){
+        var r = runSimulation(rows);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'wp:'+nm+':0'; })[0];
+        return b ? [b.start, b.end] : null;
+      }
+      var w0 = win([mk(1,'r1')]);
+      var w1 = win([mk(1,'r1'), mk(5,'e01')]);
+      var w2 = win([mk(1,'r1'), mk(5,'e01'), mk(6,'e11')]);
+      var w3 = win([mk(1,'r1'), mk(5,'e01'), mk(6,'e11'), mk(7,'e21')]);
+      var w4 = win([mk(1,'r1'), mk(5,'e01'), mk(6,'e11'), mk(7,'e21'), mk(8,'e01')]);
+      // 反向自证：把 extend 摘掉（同一把武器）→ 窗口一律 8 秒
+      var wp = wpOf(nm); var eff = wp.reso[1].eff[0]; var bak = eff.extend;
+      delete eff.extend;
+      var n0 = win([mk(1,'r1'), mk(5,'e01'), mk(6,'e11'), mk(7,'e21')]);
+      eff.extend = bak;
+      var back = win([mk(1,'r1'), mk(5,'e01'), mk(6,'e11'), mk(7,'e21')]);
+      ECHO_CONFIG[nm]=bk;
+      return JSON.stringify({ w0:w0, w1:w1, w2:w2, w3:w3, w4:w4, n0:n0, back:back });
+    })()`));
+    const eq = (a, b) => a != null && b != null && Math.abs(a - b) < 1e-9;
+    c431 = eq(o.w0[1], 9) && eq(o.w1[1], 14) && eq(o.w2[1], 19) && eq(o.w3[1], 24)
+      && eq(o.w4[1], 24)                          // 第 4 次共鸣技能 → 已达上限 3 次，不再延长
+      && eq(o.n0[1], 15) && eq(o.back[1], 24);     // 摘掉 extend → 回到自身触发刷新的 8 秒（e21 的伤害类型也是共鸣解放）；装回 → 24
+    n431 = "窗口簿记（起点 1）：r1 后 [" + o.w0[1] + "]（= 1+8）→ 共鸣技能 ×1 [" + o.w1[1] + "] → ×2 [" + o.w2[1]
+      + "] → ×3 [" + o.w3[1] + "]（= 1+23，上限 3 次 ✓）→ 第 4 次仍 [" + o.w4[1] + "]（不再延长 ✓）"
+      + "｜反向自证：摘掉 extend → [" + o.n0[1] + "]（= e21@7 触发刷新后的 8 秒，没有延长），装回 → [" + o.back[1] + "]";
+  } catch (e) { n431 = String(e.message); }
+  add("C431", "武器窗口延长原语(批4/A11)", c431, n431);
+
+  // C432 漂泊者-导电 延奏【殷殷其雷】电髓（103 号 A44）
+  //   原文：「下一位登场角色获得【电髓】，持续20秒…；持有【电髓】的角色**附加异常效应后**，消耗【电髓】
+  //          并获得全伤害加深25%，持续14秒」（1309.json skill[5]）
+  //   守 3 件：① 14 秒窗**起点 = 附加异常效应的那一刻**（不是延奏时刻）；② 没附加异常效应 → 一层都不给；
+  //            ③ 第 4 个角色再附加也拿不到（电髓被消耗掉了）。
+  let c432 = false, n432 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm='漂泊者-导电', fei='菲比', fx='绯雪';
+      ensureChar(nm); ensureChar(fei); ensureChar(fx);
+      var bk = {}; [nm,fei,fx].forEach(function(c){ bk[c]=ECHO_CONFIG[c];
+        ECHO_CONFIG[c]={set:"none",slots:[],weaponName:"",fixedAtk:true,weapon:1,echo4c:false,chain:0}; });
+      function mk(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};}
+      function deep(rows){
+        var r = runSimulation(rows);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'mce_yy_diemi_deep'; })[0];
+        var mk2 = (r.buffs||[]).filter(function(x){ return x.id === 'mce_yy_diemi'; }).length;
+        return { win: b ? [b.start, b.end] : null, who: b ? (b.forChr||[]).join('/') : '', mark: mk2 };
+      }
+      // ① 延1@1 → 菲比 z11@2（附加光噪）→ 窗必须是 [2,16]
+      var a = deep([mk(1,nm,'延1'), mk(2,fei,'z11')]);
+      // ② 延1@1 → 菲比 a1@2（不附加任何效应）→ 没有加深窗，标记仍在
+      var b2 = deep([mk(1,nm,'延1'), mk(2,fei,'a1')]);
+      // ③ 电髓 20 秒：延1@1 → 菲比 z11@25（超出 20 秒）→ 不再给
+      var c3 = deep([mk(1,nm,'延1'), mk(25,fei,'z11')]);
+      // ④ 第三次角色再附加 → 电髓已被消耗，不再给第二份
+      var d4 = deep([mk(1,nm,'延1'), mk(2,fei,'z11'), mk(3,fx,'a03')]);
+      [nm,fei,fx].forEach(function(c){ ECHO_CONFIG[c]=bk[c]; });
+      return JSON.stringify({ a:a, b:b2, c:c3, d:d4 });
+    })()`));
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    c432 = o.a.win != null && eq(o.a.win[0], 2) && eq(o.a.win[1], 16) && o.a.who === '菲比' && o.a.mark === 0
+      && o.b.win === null && o.b.mark === 1
+      && o.c.win === null
+      && o.d.win != null && eq(o.d.win[0], 2) && o.d.who === '菲比';
+    n432 = "① 延1@1 → 菲比 z11@2（附加光噪）→ 加深窗 [" + (o.a.win ? o.a.win.join(',') : 'null') + "]"
+      + "（起点 = 附加那一刻，不是延奏 ✓；归属 " + o.a.who + "；电髓标记剩 " + o.a.mark + " ✓）"
+      + "｜② 不附加异常效应 → 窗 " + (o.b.win ? o.b.win.join(',') : "null") + "、标记仍在 " + o.b.mark
+      + "｜③ 25 秒才附加（> 20 秒存续期）→ 窗 " + (o.c.win ? "有" : "null")
+      + "｜④ 换人再附加 → 仍只有菲比那一份（" + o.d.who + "，电髓已消耗 ✓）";
+  } catch (e) { n432 = String(e.message); }
+  add("C432", "漂电电髓附加后起算(批4/A44)", c432, n432);
+
+  // C433 夏空 交响诗·主音颜色（103 号 A26）：轴级输入 `xkMain` + 技能级 `applyEffectAlt`
+  //   原文（1407.json skill[3]）：「主音为绿色时：…添加一层【风蚀效应】。主音为黄色时：…添加一层【光噪效应】。」
+  //   守 3 件：① 默认（绿）→ 风蚀；② 切黄 → 光噪，且**风蚀不再附加**；③ 三处「附加了什么」判据同源
+  //   （`skillEffectNames` / `when.effAny` 读到的也跟着变 —— 靠 `applyEffectOf()` 单一读点）。
+  let c433 = false, n433 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm='夏空'; ensureChar(nm);
+      var bk = ECHO_CONFIG[nm];
+      ECHO_CONFIG[nm]={set:"none",slots:[],weaponName:"",fixedAtk:true,weapon:1,echo4c:false,chain:0};
+      function mk(t,sid){return {t:t,chr:nm,skill:sid,mult:null,times:1,res:0,note:''};}
+      function run1(){ var r = runSimulation([mk(1,'r11')]); var h = r.hits[r.hits.length-1];
+        return { gn:Number((h.stateSnap||{})['光噪效应']||0), fs:Number((h.stateSnap||{})['风蚀效应']||0) }; }
+      AxisIn.reset(); var green = run1();
+      AxisIn.set('xkMain', 1); var yellow = run1();
+      AxisIn.reset(); var back = run1();
+      // 第三处读点：skillEffectNames(sd) 必须与「实际附加」同源
+      var sd = skillDef(nm, 'r11');
+      AxisIn.set('xkMain', 1); var nmYellow = skillEffectNames(sd, nm).slice();
+      AxisIn.reset(); var nmGreen = skillEffectNames(sd, nm).slice();
+      var alt = !!sd.applyEffectAlt && sd.applyEffectAlt.key === 'xkMain';
+      ECHO_CONFIG[nm]=bk;
+      return JSON.stringify({ green:green, yellow:yellow, back:back, nmYellow:nmYellow, nmGreen:nmGreen, alt:alt });
+    })()`));
+    c433 = o.green.fs === 1 && o.green.gn === 0
+      && o.yellow.gn === 1 && o.yellow.fs === 0
+      && o.back.fs === 1 && o.back.gn === 0
+      && o.alt === true
+      && o.nmGreen.join(',') === '风蚀效应' && o.nmYellow.join(',') === '光噪效应';
+    n433 = "默认（绿）→ 风蚀 " + o.green.fs + " / 光噪 " + o.green.gn
+      + "｜切黄（xkMain=1）→ 光噪 " + o.yellow.gn + " / 风蚀 " + o.yellow.fs + "（不再附加风蚀 ✓）"
+      + "｜切回 → 风蚀 " + o.back.fs + "（一位不差 ✓）"
+      + "｜同源判据 skillEffectNames：绿 [" + o.nmGreen.join(',') + "] / 黄 [" + o.nmYellow.join(',') + "]"
+      + "｜声明 applyEffectAlt.key=xkMain " + o.alt;
+  } catch (e) { n433 = String(e.message); }
+  add("C433", "夏空主音颜色轴级输入(批4/A26)", c433, n433);
+
+  // C434 98 号近似清单的两条移出（v433 批 4 · 第 2 类工作面「因 `stack` 到位的登记项」）
+  //   ① `stack_max`（「可叠 N 层」按满层）—— 批 3 的 `stack` 原语让 19 条落成真层数，7 处列名全部覆盖 → 移出
+  //   ② `luosela_film`（胶卷/变焦「层数到点清空」）—— 改用 `DATA_STATES.洛瑟菈.stack`（30 秒窗 + 到点清零）→ 移出
+  //   守 3 件：① 两条都**不在** `DATA_APPROX` 里；② 引擎/数据里 0 处 `approx('<这两条>')` 残留（死开关）；
+  //            ③ 洛瑟菈确实声明了 stack（否则「移出」等于「丢机制」），且 30 秒窗真的会清零（C343 已守）。
+  let c434 = false, n434 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var items = ((window.DATA_APPROX||{}).items||[]);
+      var ids = items.map(function(it){ return it.id; });
+      var luo = (window.DATA_STATES||{})['洛瑟菈'] || {};
+      var st = luo.stack || {};
+      return JSON.stringify({
+        n: items.length,
+        hasStackMax: ids.indexOf('stack_max') >= 0,
+        hasLuosela: ids.indexOf('luosela_film') >= 0,
+        wired: items.filter(function(it){ return it.wired; }).length,
+        luoStack: Object.keys(st),
+        luoJiaoBuff: ((st.jiao||{}).buff||[]).map(function(b){ return [b.id, b.zone, b.per, JSON.stringify(b.onlyTypes||null), !!b.team]; }),
+        luoJiaoDur: (st.jiao||{}).dur, luoJuanDur: (st.juan||{}).dur,
+      });
+    })()`));
+    const srcs = await Promise.all([
+      fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8"),
+      fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8"),
+      fs.readFile(path.join(WS, "data", "增益-BUFFS.js"), "utf8"),
+    ]);
+    const left = [];
+    for (const [i, src] of srcs.entries()) {
+      for (const id of ["stack_max", "luosela_film"]) {
+        if (src.indexOf("approx('" + id + "'") >= 0 || src.indexOf('approx("' + id + '"') >= 0) left.push((i ? "data" : "html") + ":" + id);
+      }
+    }
+    c434 = o.hasStackMax === false && o.hasLuosela === false
+      && o.n === 29 && o.wired === 11
+      && o.luoStack.join(",") === "juan,jiao"
+      && o.luoJuanDur === 30 && o.luoJiaoDur === 30
+      && o.luoJiaoBuff.length === 1 && o.luoJiaoBuff[0][0] === 'ls_jiao_cdm'
+      && o.luoJiaoBuff[0][1] === 'cdm' && Math.abs(o.luoJiaoBuff[0][2] - 0.10) < 1e-12
+      && o.luoJiaoBuff[0][3] === '["声骸"]' && o.luoJiaoBuff[0][4] === true
+      && left.length === 0;
+    n434 = "近似清单 " + o.n + " 项（已接线 " + o.wired + "）｜stack_max 在榜 " + o.hasStackMax + "、luosela_film 在榜 " + o.hasLuosela
+      + "（应 false/false）｜洛瑟菈 stack 声明 [" + o.luoStack.join(',') + "] 各 " + [o.luoJuanDur, o.luoJiaoDur].join('/') + " 秒"
+      + "、变焦 buff " + JSON.stringify(o.luoJiaoBuff) + "（每层 10% 声骸爆伤、全队）"
+      + "｜引擎/数据 approx() 残留 " + left.length + " 处（应 0）";
+  } catch (e) { n434 = String(e.message); }
+  add("C434", "近似清单移出2条(批4/stack)", c434, n434);
+
 
 
 

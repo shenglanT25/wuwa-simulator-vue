@@ -1264,6 +1264,10 @@ else {
   const _collectAxisKeys = (src) => {
     const out = [];
     for (const mm of src.matchAll(/axisVal\(\s*['"]([^'"]+)['"]\s*\)/g)) if (_axisKeyOk(mm[1]) && !out.includes(mm[1])) out.push(mm[1]);
+    // ★ v433 未建模批 4（103 号 A26）：`applyEffectAlt:{key:"<轴级输入>", v:1, effect:"…"}` 是**按 key 读**
+    //   轴级输入的第二写法（技能级「二选一」效应，引擎里由 `applyEffectOf()` 用 `axisVal(alt.key)` 求值）——
+    //   key 是动态的，源码里不会出现 `axisVal('xkMain')` 字面量，所以这里也要认它，否则「声明了但没人读」会误报。
+    for (const mm of src.matchAll(/applyEffectAlt\s*:\s*\{[^}]*?key\s*:\s*["']([^"']+)["']/g)) if (_axisKeyOk(mm[1]) && !out.includes(mm[1])) out.push(mm[1]);
     return out;
   };
   let engSrc = "";

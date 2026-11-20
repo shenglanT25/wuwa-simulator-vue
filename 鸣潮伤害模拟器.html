@@ -2740,6 +2740,10 @@
             onEffect: e.effect ? String(e.effect) : ((/附加效应/.test(trig)) ? "*" : null),
             onAny: (e.on && e.on.length) ? e.on.slice() : null,
             pairWin: e.pair || null,
+            // ★ v433 未建模批 4（103 号 A11「窗口延长」原语）：`extend:{ cast, plus, max }` ——
+            //   「施放 <cast> 时，该效果**延长 plus 秒**，最多 max 次」（原文：诸方玄枢「施放共鸣技能时，
+            //   该效果延长 5 秒，最多可延长 3 次」）。载体是 buff 记录本身，实际延长发生在 `TL.triggerBuffs`。
+            ext: e.extend || null,
             dur: e.pair ? (e.pair.win || 6) : (e.dur || 999),
             zone: (e.z === "defIgnore" ? "def" : (e.z === "def" ? "defPct" : (e.z === "hp" ? "hpPct" : e.z))),   // defIgnore=无视防御；def=防御%；hp=生命%
             value: val,
@@ -2834,6 +2838,29 @@
     var CRIT_MODE = "expect";
 
     /* ============================================================
+       applyEffectOf(sd) —— 「这个技能实际会给目标附加哪个效应」（v433 未建模批 4 · 103 号 A26）
+       ------------------------------------------------------------
+       来历：少数技能的附加效应是**玩家二选一**的，原文两种颜色给两种效应 ——
+         夏空 共鸣解放【歌者的三重华彩】·交响诗·主音（`_appfeng-cache\1407.json` skill[3]，逐字）：
+           「主音为绿色时：…并为命中的目标添加一层【风蚀效应】。主音为黄色时：…添加一层【光噪效应】。」
+       写法（技能级字段，数据在 `data\角色-技能.js`）：
+         `applyEffect: "风蚀效应"`（缺省/绿色）
+         `applyEffectAlt: { key:"xkMain", v:1, effect:"光噪效应" }`
+           → 轴级输入 `DATA_AXIS_FIELDS._axis` 的 `xkMain` 等于 `v` 时，改用 `effect`
+       为什么不做成第二个 `applyEffect`：引擎里所有「这个技能附加了什么」的判据
+         （`TL.applyEffects` / `skillEffectNames` / `when.effAny` / `when.applied`）必须**读到同一个答案**，
+         否则「附加了光噪」在结算里成立、在触发条件里却不成立。所以统一收在这一个函数里。
+       ★ 默认值 = 旧口径（`xkMain` 缺省 0 = 绿色 = 风蚀）→ 不改任何既有数字。
+       ============================================================ */
+    function applyEffectOf(sd) {
+      if (!sd) return "";
+      var alt = sd.applyEffectAlt;
+      if (alt && alt.key && (typeof axisVal === "function")) {
+        if (Number(axisVal(alt.key)) === Number(alt.v)) return String(alt.effect || "");
+      }
+      return String(sd.applyEffect || "");
+    }
+    /* ============================================================
        skillEffectNames(sd, chr) —— 「本次技能」会给目标附加的效应/偏移名单
        ------------------------------------------------------------
        为什么需要：旧的 `onEffect:"*"`（trig 写「附加效应」）只判「这个角色能附加任意效应」，
@@ -2850,7 +2877,8 @@
       const gate = !sd.effectMode || (md && md === sd.effectMode);
       if (gate) {
         if (sd.eff) out.push(String(sd.eff));
-        if (sd.applyEffect) out.push(String(sd.applyEffect));
+        const _ae0 = applyEffectOf(sd);            // ★ v433：`applyEffectAlt` 二选一（夏空主音颜色）
+        if (_ae0) out.push(_ae0);
       }
       if (sd.applyOffset) out.push(String(sd.applyOffset));
       if (sd.offsetMode) out.push((md === "集谐") ? "集谐·偏移" : "震谐·偏移");
@@ -4470,7 +4498,8 @@
           //     所以顶到上限、被替换（霜渐→霜冻）都照样算「触发」。
           if (w.effAny) {
             const _ap = [];
-            if (sd && sd.applyEffect) _ap.push(String(sd.applyEffect));
+            const _ae1 = applyEffectOf(sd);          // ★ v433：`applyEffectAlt` 二选一（夏空主音颜色）
+            if (_ae1) _ap.push(_ae1);
             if (sd && sd.eff) _ap.push(String(sd.eff));
             const _ce = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
             for (const _e of _ce) _ap.push(String(_e));
@@ -4487,7 +4516,8 @@
           if (w.applied) {
             const _ap2 = [];
             if (sd && sd.applyOffset) _ap2.push(String(sd.applyOffset));
-            if (sd && sd.applyEffect) _ap2.push(String(sd.applyEffect));
+            const _ae2 = applyEffectOf(sd);          // ★ v433：`applyEffectAlt` 二选一（夏空主音颜色）
+            if (_ae2) _ap2.push(_ae2);
             if (sd && sd.eff) _ap2.push(String(sd.eff));
             const _ce2 = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
             for (const _e of _ce2) _ap2.push(String(_e));
@@ -5474,7 +5504,14 @@
               const key = "oc" + i + ":" + chrCN(ev2.chr);
               if (st.last[key]) continue;
             }
-            const env = _env(st.res, targetState, t || 0, { chain: st.chain, effName: names[0] || "", effStacks: stacks }, st);
+            const env = _env(st.res, targetState, t || 0, {
+              chain: st.chain, effName: names[0] || "", effStacks: stacks,
+              // ★ v433 未建模批 4（103 号 A44）：`effectNotice` 也补两个通用量 ——
+              //   `evChr` = 本次**附加效应的人**（`forChr:["{evChr}"]` 的「给触发者」写法要用；v405 给
+              //   pre/post 加了这个变量，这一档当时漏了）；`hasBuff` = 读生效 buff 表（条件里判「我手上还有标记吗」）。
+              //   纯增量：既有 effectNotice 规则（绯雪【细雪】/穗穗山河水境）都没用这两个变量。
+              evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
+            }, st);
             if (rule.chainMin && st.chain < rule.chainMin) continue;
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.oncePerChr) st.last["oc" + i + ":" + chrCN(ev2.chr)] = 1;
@@ -6335,12 +6372,45 @@
         var existed = buffMap.get(b.id);
         if (existed) {
           if (ev.t <= existed.end) { existed.end = Math.max(existed.end, _winE); }
-          else { existed.start = _winS; existed.end = _winE; }
+          else {
+            existed.start = _winS; existed.end = _winE;
+            // ★ v433：新一次激活 → 「延长次数」清零（`extend.max` 是**每次激活**的额度）
+            if (existed.ext) existed.extN = 0;
+          }
         } else {
-          buffMap.set(b.id, Object.assign({}, b, { start: _winS, end: _winE }));
+          var _nb0 = Object.assign({}, b, { start: _winS, end: _winE });
+          if (b.ext) _nb0.extN = 0;
+          buffMap.set(b.id, _nb0);
         }
         if (b.erConv) _erConvIds.push(b.id);
         n++;
+      }
+      // ★ v433 未建模批 4（103 号 A11）：**窗口延长**原语（`buff[].extend`）—— 通用、不认角色名。
+      //   原文（诸方玄枢谐振，`mc.appfeng.com/json/weapon/21040016.json`，逐字见 53 号 §2.4）：
+      //     「施放共鸣解放时，自身共鸣解放伤害加成提升 48%，持续 8 秒；**施放共鸣技能时，该效果延长 5 秒，
+      //      最多可延长 3 次**。」→ 数据写 `extend:{cast:"共鸣技能", plus:5, max:3}`。
+      //   口径：① 只在**效果还在窗口内**时延长（过期了就没有「延长」可言）；
+      //         ② 每个对象自带 `extN`（本次激活已延长几次），`max` 用满后不再延长 —— 上限 8+15 = 23 秒；
+      //         ③ 「施放类型」用技能自己的 `castTypes`（缺省回落伤害类型），与 `when.cast` 同一口径（D133）。
+      //         ④ 位置：主循环**之后** —— 本轮刚触发的窗口不该被自己延长（共鸣解放那一下不是共鸣技能）。
+      if (buffMap.size) {
+        var _extCast = (_evSd && _evSd.castTypes && _evSd.castTypes.length)
+          ? _evSd.castTypes : [String((_evSd && _evSd.type) || "")];
+        for (var _ebx of buffMap.values()) {
+          if (!_ebx.ext) continue;
+          var _wantCast = Array.isArray(_ebx.ext.cast) ? _ebx.ext.cast : [_ebx.ext.cast];
+          var _castHit = false;
+          for (var _wc = 0; _wc < _wantCast.length; _wc++) {
+            if (_extCast.indexOf(String(_wantCast[_wc])) >= 0) { _castHit = true; break; }
+          }
+          if (!_castHit) continue;
+          if (ev.t < _ebx.start || ev.t > _ebx.end) continue;
+          var _extN = Number(_ebx.extN || 0);
+          if (_extN >= Number(_ebx.ext.max || 0)) continue;
+          _ebx.end += Number(_ebx.ext.plus || 0);
+          _ebx.extN = _extN + 1;
+          n++;
+        }
       }
       // ★ v381：`erConv` 换算（按原文「每 X% 共鸣效率换算 Y%，上限 Z%」）——
       //   ER 口径唯一来源是 panelEROf()（基础 100% + 武器副词条 + 声骸副词条 + 套装/`zone:"er"` 增益 + 手动值）；
@@ -6470,9 +6540,12 @@
       if (_effGate) {
         if (sd.eff) list.push([sd.eff, sd.applyStacks || 1]);
         // v375 B5：applyChainMin —— 「该效应只在 N 链起附加」（卡提希娅 C3 的 4 条技能）；0/缺省 = 无门槛
-        if (sd.applyEffect) {
+        // ★ v433（103 号 A26）：效应名统一走 `applyEffectOf(sd)` —— 技能可以声明 `applyEffectAlt`
+        //   （夏空·交响诗·主音「绿 = 风蚀 / 黄 = 光噪」，由轴级输入 `xkMain` 二选一）
+        var _aeTgt = applyEffectOf(sd);
+        if (_aeTgt) {
           var _chOk = !sd.applyChainMin || ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= sd.applyChainMin);
-          if (_chOk) list.push([sd.applyEffect, sd.applyStacks || 1]);
+          if (_chOk) list.push([_aeTgt, sd.applyStacks || 1]);
         }
       }
       if (sd.applyOffset) list.push([sd.applyOffset, 1]);
@@ -7748,6 +7821,11 @@
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
             next: nextChrMap.get(ev) || null,
+            // ★ v433 未建模批 4（103 号 A46）：`target/targets` 里的 `effect:true`（走 `stackAdd` 全参数通路）
+            //   在 `pre` 档也要拿到「效应上限来源」与「已附加清单」—— 此前只有 `preAny` 传了这两项。
+            //   不传的后果：附加不记账（`onEffect:"<效应>"` 的门槛看不到）、层数上限按缺省夹（千咲/穗穗的 +3 丢）。
+            //   纯增量：既有 `pre` 规则里没有一条用 `target.effect:true`（改前实测 0 条），所以行为不变。
+            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
             // ★ v413 迁移批 3e（26 号 §4.23 D83）：跨系统写 `write:{concerto:N}` 的两件通路 ——
             //   evChr = 本次事件的**施放者键**（协奏能量记在谁头上）；addEnergy = 写 `energyState`。
             //   旧内联是 `energyState.set(ev.chr, (energyState.get(ev.chr)||0) + 30)`（C3 · 达妮娅 r31）。
@@ -9367,6 +9445,10 @@
           chain: it.chain || 0,
           effect: it.effect || "",
           applyEffect: it.applyEffect || "",
+          // ★ v433 未建模批 4（103 号 A26）：附加效应**二选一**的写法（夏空·交响诗·主音「绿=风蚀 / 黄=光噪」）。
+          //   形状 `{key:"<轴级输入>", v:1, effect:"<效应名>"}` —— 轴级输入等于 `v` 时改用 `effect`；
+          //   引擎侧唯一读点是 `applyEffectOf(sd)`（白名单拷贝不加 = 数据写了引擎读不到，D83）。
+          applyEffectAlt: it.applyEffectAlt || null,
           effectMode: it.effectMode || "",     // v363：该效应只在指定【共鸣模态】下附加（心的电磁效应只在电磁模态）
           applyStacks: it.applyStacks || 0,
           // v375 B5：该效应的附加有链数门槛（卡提希娅 C3 的 4 条技能「附加 2 层风蚀」只在 3 链起才有）
