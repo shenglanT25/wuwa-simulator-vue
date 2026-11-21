@@ -17865,10 +17865,252 @@ export async function runAll() {
   } catch (e) { n435 = String(e.message); }
   add("C435", "累计曲线效应伤害按时效归并(R5)", c435, n435);
 
+  // ==========================================================================
+  // C436 ~ C443 v436 审视报告 R7①②：轴表「rAF 合帧 + 局部行更新」（纯 UI/渲染层）
+  //   【定稿实测 · 探针 v30 电池 PERF.battery()】真浏览器 Edge + file:// + 本地 echarts，每档 9 次中位数，
+  //   四道基线门（67 行 KPI=2481431）全过、每步记 rows 防「读到的其实是别的轴」；
+  //   原始读数 `_work\r7-battery-pre.json` / `_work\r7-battery-post.json`，等价链 `_work\r7-trace-ab.txt`，
+  //   报告 `_work\R7-轴表性能-20261122.md`。改前 = `_backup\v436-R7性能\pre\` 原样起页。
+  //     · 改前 67 行：改「倍率」格 同步阻塞 137.3ms ／ 端到端 164.6ms
+  //         分段 = 整表重建 21.5 + 重算 115.3（模拟 9.2、**累计曲线 94.6**、饼图 5.3）
+  //       改「时间」格（这一格改前本来就只重算、不重画表）42.3 ／ 58.4 —— 曲线段只 24.6
+  //     · 改前 268 行：改「倍率」格 同步阻塞 490.7ms ／ 端到端 554.5ms
+  //         分段 = 整表重建 89.1 + 重算 406.9（模拟 28.6、**累计曲线 367**、饼图 4.7）
+  //       改「时间」格 81 ／ 118 —— 曲线段 44.2
+  //       ★ 值钱的一条：整表真正贵的不是那 89ms（纯 innerHTML 赋值实测 12ms ／ 54.8 万字符），而是它把
+  //         紧随其后的**累计曲线**从 44.2 拖到 367ms（8.3 倍）：2.36 万个节点一作废，ECharts 在
+  //         setOption 里读容器尺寸就被强制同步重排 → 「不再整表重建」省下的是这笔账。
+  //     · 改前 同一帧连改 20 格（拖拽改数 / 一行多格连改 / 批量粘贴）：268 行 dispatch **10,915ms**、
+  //       端到端 11,219.6ms（20 条全链路一条不落，主线程整段冻住）
+  //     · 改前 DOM 节点：67 行轴表内 6,059（全文档 9,867）；268 行轴表内 23,645（全文档 28,407，option 8,376）
+  //     · 改前焦点：「倍率」格提交后 document.activeElement 变成 **BODY**（光标一起冲掉），
+  //       且其余 66 行的 tr 对象**全被换掉**（未变 0 ／ 被换 66）
+  //   【改后同一条电池】节点数一字不差：
+  //     · 67 行 0.1ms ／ 59.2ms（局部更新 3.5 + 重算 40.8，曲线 24.1）；268 行 0.1ms ／ 116.5ms（曲线 **38.7**）
+  //     · 20 格连改 dispatch **0.1ms** ／ 端到端 96.4ms（merged:19、链路 20→1、整表 0 次）
+  //     · 改一格只换那一行（其余 66 行 tr 一个没动）；焦点回到同一行同一格，文本格连选区 [3,5] 都原样
+  //   桩里断言「机制」（diff 只报变化的行、合帧只跑一条链路、焦点按身份找回、渲染产物等价），浏览器里量「耗时」。
+  // ==========================================================================
+  const RJ = expr => JSON.parse(run(expr));
+  let c436 = false, n436 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      return {
+        one: AxisUi.diff(["a","b","c"], ["a","X","c"]),
+        none: AxisUi.diff(["a","b","c"], ["a","b","c"]),
+        grow: AxisUi.diff(["a","b"], ["a","b","c"]),
+        force: AxisUi.diff(["a","b","c"], ["a","X","c"], true)
+      };
+    })())`);
+    c436 = r.one.full === false && r.one.changed.length === 1 && r.one.changed[0] === 1
+      && r.none.full === false && r.none.changed.length === 0
+      && r.grow.full === true && r.grow.changed.length === 3
+      && r.force.full === true;
+    n436 = "改 1 行 → changed=[" + r.one.changed + "]（full=" + r.one.full + "）｜全同 → []｜行数变 / 强制 → full 全行";
+    add("C436", "轴表行diff只报变化的行(R7②)", c436, n436);
+  }
 
+  let c437 = false, n437 = "";
+  {
+    // 注入式假 tbody（三行，各自带 parentNode.replaceChild，记录被换掉的是第几行）
+    const r = RJ(`JSON.stringify((function(){
+      var replaced = [];
+      function mkTr(i){ var t = { _i: i, parentNode: null }; t.parentNode = { replaceChild: function (n, o) { if (o !== t) throw new Error("换错行"); n._i = i; n.parentNode = t.parentNode; body.children[i] = n; replaced.push(i); return o; } }; return t; }
+      var body = { children: [mkTr(0), mkTr(1), mkTr(2)] };
+      var keep0 = body.children[0], keep2 = body.children[2];
+      var mk = function (h) { return { _html: h, parentNode: null }; };   // 桩里没有真 DOM，造行用注入式
+      var w1 = AxisUi.patch({ tbody: body, htmlList: ["h0", "h1", "h2"], mkRow: mk });        // 与上一帧缓存（真 67 行）行数不符 → 整表
+      var p0 = AxisUi.patch({ tbody: body, htmlList: ["h0", "H1!", "h2"] });                  // 造不出 <tr> 节点 → 防御性退回整表（结果一致）
+      var p1 = AxisUi.patch({ tbody: body, htmlList: ["h0", "H1!", "h2"], mkRow: mk });        // 与缓存全同 → 一行都不碰
+      var p2 = AxisUi.patch({ tbody: body, htmlList: ["H0!", "H1!", "h2"], mkRow: mk });       // 只第 1 行变了 → 只换那一行
+      var p3 = AxisUi.patch({ tbody: body, htmlList: ["H0!", "H1!!", "h2"], mkRow: mk });      // 只第 2 行变了 → 只换那一行
+      var p4 = AxisUi.patch({ tbody: body, htmlList: ["H0!", "H1!!", "h2", "h3"], mkRow: mk });// 多出一行 → 退回整表
+      var p5 = AxisUi.patch({ tbody: body, htmlList: ["H0!", "H1!!", "h2", "h3"], mkRow: mk, forceFull: true }); // 结构性入口点名整表
+      var ok = w1.mode === "full" && w1.reason === "struct"
+        && p0.mode === "full" && p0.reason === "node"
+        && p1.mode === "patch" && p1.changed.length === 0
+        && p2.mode === "patch" && String(p2.changed) === "0" && p2.written === 1
+        && p3.mode === "patch" && String(p3.changed) === "1" && p3.written === 1
+        && String(replaced) === "0,1"
+        && p4.mode === "full" && p4.reason === "struct" && p5.mode === "full" && p5.reason === "struct"
+        && body.children[2] === keep2 && body.children[0]._html === "H0!" && body.children[1]._html === "H1!!";
+      renderAxisTable();   // 把真缓存刷回来，别污染后面的用例
+      return { ok: ok, modes: [w1.mode, p0.mode, p1.mode, p2.mode, p3.mode, p4.mode, p5.mode].join(","),
+        reasons: [w1.reason, p0.reason, p4.reason, p5.reason].join(","), replaced: replaced.join(","),
+        html: [body.children[0]._html, body.children[1]._html, body.children[2]._html || "原节点"].join("/"),
+        keep2: body.children[2] === keep2, rows: p3.rows };
+    })())`);
+    c437 = r.ok === true;
+    n437 = "七轮 patch 模式=" + r.modes + "（整表原因 " + r.reasons + "）；被 replaceChild 的行=[" + r.replaced + "]（第 3 行节点全程没动 keep2=" + r.keep2 + "）；末态 DOM=" + r.html + "（" + r.rows + " 行表）";
+add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
+  }
 
+  let c438 = false, n438 = "";
+  {
+    // 焦点身份与找回：行内控件数变了 → 按 onchange 找回；身份不符 → 宁可不找回（防错焦）
+    const r = RJ(`JSON.stringify((function(){
+      function ctl(tag, type, oc, sel){ var e = { tagName: tag, type: type, value: "x", selectionStart: (sel ? sel[0] : undefined), selectionEnd: (sel ? sel[1] : undefined),
+        focus: function(){ document.activeElement = this; }, setSelectionRange: function (a, c){ this.selectionStart = a; this.selectionEnd = c; },
+        getAttribute: function (n){ return n === "onchange" ? (this._oc || null) : null; }, contains: function (x){ return x === this; } }; e._oc = oc; return e; }
+      function blk(list){ var o = { children: list, contains: function (e){ for (var i = 0; i < list.length; i++){ var k = list[i]; if (k === e || (k.contains && k.contains(e))) return true; } return false; } }; o.querySelectorAll = function(){ return list.slice(); }; return o; }
+      function row(td){ var o = { children: td, contains: function (e){ for (var i = 0; i < td.length; i++) if (td[i].contains(e)) return true; return false; } }; o.querySelectorAll = function(){ var out = []; for (var i = 0; i < td.length; i++) out = out.concat(td[i].querySelectorAll()); return out; }; return o; }
+      var i0 = ctl("INPUT", "text", "axisState[3].note=this.value", [1, 3]);
+      var i1 = ctl("INPUT", "number", "setApproxVal('a','b',this.value)", [2, 4]);
+      var s2 = ctl("SELECT", "select-one", "setApprox('a',this.checked)");
+      var tr = row([blk([i0]), blk([i1]), blk([s2])]);
+      document.activeElement = i1;
+      var snap = AxisUi.captureFocus(tr);
+      var i1b = ctl("INPUT", "number", "setApproxVal('z','y',this.value)");
+      var i1c = ctl("INPUT", "number", "setApproxVal('a','b',this.value)");
+      var tr2 = row([blk([i0]), blk([i1b, i1c]), blk([s2])]);     // 那一格里多了一个控件 → 光靠 ord 会指错
+      var ok = AxisUi.restoreFocus(tr2, snap);
+      var ae = document.activeElement;
+      var back = { oc: ae && ae.getAttribute("onchange"), sel: ae ? [ae.selectionStart, ae.selectionEnd] : null, ok: ok };
+      document.activeElement = null;
+      var tr3 = row([blk([i0]), blk([ctl("INPUT", "text", "别的")]), blk([s2])]);   // 同位置换成了别的类型/身份
+      var refused = AxisUi.restoreFocus(tr3, snap) === false;
+      document.activeElement = null;
+      var tb = { children: [tr2], contains: function (e){ return tr2.contains(e); }, querySelectorAll: function(){ return tr2.querySelectorAll(); } };
+      document.activeElement = i1c;
+      var snapT = AxisUi.captureFocus(tb);                          // 表级快照：记「第几行 + 行内第几个控件」
+      document.activeElement = null;
+      var okT = AxisUi.restoreFocus(tb, snapT);
+      document.activeElement = null;
+      renderAxisTable();
+      return { snap: snap, back: back, refused: refused, snapT: snapT, okT: okT };
+    })())`);
+    c438 = !!r.snap && r.snap.row === 1 && r.snap.ord === 0 && r.snap.type === "number"
+      && r.back.ok === true && r.back.oc === "setApproxVal('a','b',this.value)" && String(r.back.sel) === "2,4"
+      && r.refused === true && r.snapT.row === 0 && r.snapT.ord === 2 && r.okT === true;
+    n438 = "行级快照=" + JSON.stringify(r.snap && { row: r.snap.row, ord: r.snap.ord, oc: r.snap.oc }) + " → 控件数变了仍按 onchange 找回、光标回 " + JSON.stringify(r.back.sel) + "｜身份不符拒找回=" + r.refused + "｜表级 row/ord=" + r.snapT.row + "/" + r.snapT.ord + " 找回=" + r.okT;
+    add("C438", "焦点按身份找回·不符拒不找回(R7②)", c438, n438);
+  }
 
+  let c439 = false, n439 = "";
+  {
+    // 合帧：把桩里「给 id 但永不回调」的 rAF 换成会给真 id 的版本 → 连续三次改动只排一帧、只跑一条链路
+    const r = RJ(`JSON.stringify((function(){
+      applyPlan("plan_zanfei"); recalc();
+      var simN = 0, oldSim = window.runSimulation;
+      window.runSimulation = function(){ simN++; return oldSim.apply(this, arguments); };
+      var oldRaf = window.requestAnimationFrame, oldCancel = window.cancelAnimationFrame, q = [];
+      window.requestAnimationFrame = function (cb){ q.push(cb); return q.length; };
+      window.cancelAnimationFrame = function(){};
+      var k0 = LAST_RES.cum, e0 = AxisUi.perf.edits, f0 = AxisUi.perf.flushes, m0 = AxisUi.perf.merged;
+      var r1 = uiCell();                       // ① 排期（不当场算）
+      axisState[3].mult = 3.3; var r2 = uiCell();
+      axisState[4].mult = 4.4; var r3 = uiCell();
+      var queuedN = q.length, kMid = LAST_RES.cum, simMid = simN;
+      for (var i = 0; i < q.length; i++) q[i](1);              // 帧到来 → 一条链路
+      var qAfter = q.length, kEnd = LAST_RES.cum, simEnd = simN;
+      var p = JSON.parse(JSON.stringify(AxisUi.perf));
+      var t = JSON.parse(JSON.stringify(AxisUi.tick));
+      // 读结果前清账：排一次改动，然后 AxisUi.flush()（openRowDiag / saveNow 就是这个口径）
+      axisState[5].mult = 5.5; var r4 = uiCell(); var flushed = AxisUi.flush(); var kF = LAST_RES.cum;
+      var r5 = AxisUi.flush();                                  // 队列空了 → 不该再跑
+      window.requestAnimationFrame = oldRaf; window.cancelAnimationFrame = oldCancel;
+      window.runSimulation = oldSim;
+      renderAxisTable();
+      return { ret: [r1, r2, r3, r4], queuedN: queuedN, simMid: simMid, simEnd: simEnd, k0: k0, kMid: kMid, kEnd: kEnd,
+        perf: { edits: p.edits - e0, flushes: p.flushes - f0, merged: p.merged - m0 }, tickIdle: (t.table || t.recalc || t.save || t.raf || t.timer) ? "有残留" : "已归零",
+        flushed: flushed, kF: kF, emptyFlush: r5, patchMode: p.lastMode, rows: p.lastRows };
+    })())`);
+    c439 = r.ret[0] === "queued" && r.queuedN === 1 && r.simMid === 0 && r.simEnd === 1
+      && r.kMid === r.k0 && r.kEnd !== r.kMid && r.perf.edits === 3 && r.perf.flushes === 1 && r.perf.merged === 2
+      && r.tickIdle === "已归零" && r.flushed === true && Math.abs(r.kF - r.kEnd) > 1 && r.emptyFlush === false;
+    n439 = "连改 3 格 → 排队 " + r.queuedN + " 帧 / runSimulation " + r.simEnd + " 次（改前 3 次）/ edits " + r.perf.edits + " flushes " + r.perf.flushes + " merged " + r.perf.merged + "｜排期时未提前算（kMid=k0 " + (r.kMid === r.k0) + "）｜flush 后清账 " + r.tickIdle + "｜空队列 flush=" + r.emptyFlush;
+    add("C439", "同帧连改合帧只跑一条链路(R7①)", c439, n439);
+  }
 
+  let c440 = false, n440 = "";
+  {
+    // 桩环境（rAF 给 0）必须**当场同步**跑完：既有测试与用户观感都是「改一格立刻见效」
+    const r = RJ(`JSON.stringify((function(){
+      applyPlan("plan_zanfei"); recalc();
+      var k0 = LAST_RES.cum;
+      axisState[6].mult = 2.02; var mode = uiCell();
+      var k1 = LAST_RES.cum;
+      var t = JSON.parse(JSON.stringify(AxisUi.tick));
+      axisState[6].mult = null; var mode2 = uiCell(); var k2 = LAST_RES.cum;
+      var t2 = JSON.parse(JSON.stringify(AxisUi.tick));
+      return { mode: mode, mode2: mode2, k0: k0, k1: k1, k2: k2, restored: Math.abs(k2 - k0) < 1e-9,
+        idle: (t.table || t.recalc || t.save || t.raf || t.timer) ? "有残留" : "已归零", idle2: (t2.table || t2.recalc) ? "有残留" : "已归零",
+        patch: AxisUi.perf.lastMode, changed: AxisUi.perf.lastChanged, rows: AxisUi.perf.lastRows };
+    })())`);
+    c440 = (r.mode === "sync" || r.mode === "queued") && r.k1 !== r.k0 && r.restored === true && r.idle === "已归零";
+    n440 = "桩里改一格 → 返回 " + r.mode + "（无真 rAF 走同步）· KPI " + Math.round(r.k0) + " → " + Math.round(r.k1) + " → 改回 " + Math.round(r.k2) + "（还原 " + r.restored + "）· 队列" + r.idle;
+    add("C440", "改一格当场见效不靠手点(R7①)", c440, n440);
+  }
+
+  let c441 = false, n441 = "";
+  {
+    // 三档排期入口的分工 + 结构性入口仍走同步整表：值改动 = 重绘 + 重算；时间/前置/满足 = 只重算；开关与轴级输入 = 再加落存档
+    const r = RJ(`JSON.stringify((function(){
+      applyPlan("plan_zanfei"); renderAxisTable(); recalc(); AxisUi.flush();
+      var oldRaf = window.requestAnimationFrame, oldCancel = window.cancelAnimationFrame, q = [];
+      window.requestAnimationFrame = function (cb){ q.push(cb); return q.length; };
+      window.cancelAnimationFrame = function(){};
+      var pick = function (t){ return { table: t.table ? 1 : 0, recalc: t.recalc ? 1 : 0, save: t.save ? 1 : 0, raf: t.raf ? 1 : 0 }; };
+      uiCell();   var a = pick(AxisUi.tick); AxisUi.flush();
+      uiRecalc(); var b = pick(AxisUi.tick); AxisUi.flush();
+      uiSave();   var c = pick(AxisUi.tick); AxisUi.flush();
+      window.requestAnimationFrame = oldRaf; window.cancelAnimationFrame = oldCancel;
+      var n0 = axisState.length;
+      addRow(); var afterAdd = axisState.length - n0;
+      axisState.pop(); renderAxisTable(); recalc();
+      return { a: a, b: b, c: c, afterAdd: afterAdd, afterDel: axisState.length - n0 };
+    })())`);
+    c441 = r.a.table === 1 && r.a.recalc === 1 && r.a.save === 0
+      && r.b.table === 0 && r.b.recalc === 1 && r.b.save === 0
+      && r.c.table === 1 && r.c.recalc === 1 && r.c.save === 1
+      && r.afterAdd === 1 && r.afterDel === 0;
+    n441 = "uiCell=" + JSON.stringify(r.a) + "｜uiRecalc=" + JSON.stringify(r.b) + "｜uiSave=" + JSON.stringify(r.c) + "（{table,recalc,save,raf}）｜加行/删回 = " + r.afterAdd + "/" + r.afterDel + " 行差（结构性入口不合帧、当场整表）";
+    add("C441", "三档排期入口分工正确(R7①)", c441, n441);
+  }
+
+  let c442 = false, n442 = "";
+  {
+    // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**改前实测**逐字节相同。
+    //   改前字符串 = _backup/v436-R7性能/pre/鸣潮伤害模拟器.html 在同一桩里跑出来的产物（2026-11-22 实测录下长度与 FNV-1a；
+    //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
+    const PRE_R7 = { plan_zanfei: { len: 561893, fnv: "c76c04e6" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
+    const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
+    const cmp = [];
+    for (const planId of ["plan_zanfei", "plan_jin"]) {
+      run(`(function(){ applyPlan('${planId}'); renderAxisTable(); recalc(); })()`);
+      const s = String(run(`(function(){ return String(document.getElementById("axisBody").innerHTML); })()`))
+        .split(";uiCell()").join(";renderAxisTable();recalc()")
+        .split(";uiRecalc()").join(";recalc()");
+      cmp.push({ plan: planId, len: s.length, fnv: fnv1a(s), pre: PRE_R7[planId], kpi: Math.round(run("(function(){ return LAST_RES.cum; })()")) });
+    }
+    const kpiOk = cmp[0].kpi === 2481431 && cmp[1].kpi === 1091342;
+    c442 = cmp.every(c => c.len === c.pre.len && c.fnv === c.pre.fnv) && kpiOk;
+    n442 = cmp.map(c => c.plan + " 归一化 " + c.len + "/" + c.fnv + " == 改前 " + c.pre.len + "/" + c.pre.fnv).join("｜")
+      + "｜两条预设基线 " + cmp[0].kpi + " / " + cmp[1].kpi + (kpiOk ? " ✓" : " ✗");
+    add("C442", "轴表渲染产物与改前逐字节等价(R7)", c442, n442);
+  }
+
+  // C443 v436 补丁：★ 时间**不进**行身份签名（本次实测踩到的过度重建，写在 axisRowsSigOf 注释里）
+  let c443 = false, n443 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      applyPlan("plan_zanfei"); renderAxisTable();
+      var sig0 = AxisUi.sig(axisState), html0 = AxisUi.rowsHtml();
+      axisState[5].t = 9.87;                                        // 只改时间（这一格本来也只 recalc、不重画表）
+      var sig1 = AxisUi.sig(axisState);
+      var html1 = AxisUi.rowsHtml();
+      var d1 = AxisUi.diff(html0, html1, false);                     // 应该是「内容 diff」，不是「结构变了」
+      axisState[5].chr = "jinqu";                                   // 再改角色（行模板真的变了）
+      var sig2 = AxisUi.sig(axisState);
+      return { n: axisState.length, sigTimeSame: sig0 === sig1, sigChrDiff: sig1 !== sig2,
+        full1: d1.full, changed1: d1.changed.length, touched: d1.changed.slice(0, 14) };
+    })())`);
+    c443 = r.sigTimeSame === true && r.sigChrDiff === true && r.full1 === false
+      && r.changed1 >= 1 && r.changed1 < r.n;
+    n443 = "改时间 → 签名不变=" + r.sigTimeSame + "、diff 不判结构变 full=" + r.full1 + "、只报 " + r.changed1 + "/" + r.n + " 行 " + JSON.stringify(r.touched) +
+      "（除本行外还含被「前置」下拉引用到的行）｜改角色 → 签名变=" + r.sigChrDiff;
+    add("C443", "时间不进行身份签名(R7②补丁)", c443, n443);
+  }
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

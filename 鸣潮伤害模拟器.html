@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  鸣潮伤害模拟器 · 单文件主程序（v435）
+  鸣潮伤害模拟器 · 单文件主程序（v436）
 ================================================================================
   这个文件把所有「引擎 + 界面 + 存档」都放在一起，方便直接双击运行。
   数据源在 data/*.js，改数据不一定要动这里；改公式/UI 才动本文件。
@@ -9,11 +9,11 @@
     1. 头部样式          <style> ... </style>
     2. 页面骨架          <body> ... 左侧轴 / 右侧结果 / 弹窗
     3. 数据源脚本        data/角色-面板.js、data/角色-技能.js ...
-    4. 主脚本            内联 script 块（2089–14021 行）
+    4. 主脚本            内联 script 块（2093–14279 行；v436 起，含 R7①② 渲染层）
     5. 弹窗与补充样式    文件末尾 <style> ... </style>
 
   【二、主脚本分层】
-    A. 数据层（主脚本 2089 行起；源数据外置 data/*.js）
+    A. 数据层（主脚本 2093 行起；源数据外置 data/*.js）
        CHARS / TEAM / ECHO_MAIN / ECHO_CONFIG / SKILLS / BUFFS / WEAPONS
        只读数据来自 data/*.js；运行期可改的配置集中在 ECHO_CONFIG、axisState。
     B. 派生计算
@@ -30,7 +30,11 @@
        runSimulation(axis)     逐事件推进；维护资源/目标状态/buffMap；产出 ledger
        currentAxis()           把 UI 的 axisState 映射成引擎输入（★改 UI 必查）
     E. 界面
-       renderAxisTable()       输出轴表格
+       renderAxisTable()       输出轴表格（结构性改动走这里：整表 innerHTML）
+       AxisUi / patchAxisRows() v436 R7②：局部行更新（逐行比 HTML，只换变化的那一行）
+       uiCell() / uiRecalc() / uiSave()  v436 R7①：行内控件的改动一律只「排期」，同一帧合成一条链路
+                             （rAF + 250ms 兜底；桩里没有真 rAF → 当场同步跑，测试语义不变）
+       setInnerHtmlKeepFocus / captureFocus / restoreFocus  每次写 DOM 都把焦点与光标选区找回来
        renderCum()/renderBuffStrip() 累计曲线与 buff 色带
        renderHarmPanel()       偏谐/模态面板
        openRowDiag()           轴行 🔍 诊断（v306）
@@ -3381,10 +3385,10 @@
     window.__approxV = approxVal;
     // 界面写回（勾选 / 手填）：立即重算 + 落存档（与资源列勾选同一体验：数字马上变）
     function setApprox(id, on) {
-      if (window.Approx && window.Approx.set(id, on)) { renderAxisTable(); recalc(); saveState(); }
+      if (window.Approx && window.Approx.set(id, on)) { uiSave(); }
     }
     function setApproxVal(id, key, v) {
-      if (window.Approx && window.Approx.setVal(id, key, v)) { renderAxisTable(); recalc(); saveState(); }
+      if (window.Approx && window.Approx.setVal(id, key, v)) { uiSave(); }
     }
     window.setApprox = setApprox;
     window.setApproxVal = setApproxVal;
@@ -3510,7 +3514,7 @@
     window.__axisVal = axisVal;
     // 界面写回：立即重算 + 落存档（与资源列勾选、近似开关同一体验）
     function setAxisIn(key, v) {
-      if (window.AxisIn && window.AxisIn.set(key, v)) { renderAxisTable(); recalc(); saveState(); }
+      if (window.AxisIn && window.AxisIn.set(key, v)) { uiSave(); }
     }
     window.setAxisIn = setAxisIn;
 
@@ -9345,7 +9349,7 @@
       if (i < 0) { alert("找不到技能"); return; }
       list[i].type = t; list[i].typeEdited = true;
       syncToDb(chr, i, { type: t });
-      renderAxisTable(); recalc();
+      uiCell();
     }
     // 勾选「不吃增伤」—— 跟着技能走：改一处，全轴同技能的行都生效
     function setSkillNoBuff(chr, sid, val) {
@@ -9354,7 +9358,7 @@
       if (i < 0) return;
       list[i].noBuff = !!val;
       syncToDb(chr, i, { noBuff: !!val });
-      renderAxisTable(); recalc();
+      uiCell();
     }
     // SKILLS[chr] 是 SKILLS_DB 同角色的 map 产物，下标一一对应；改动要同步回去才能落盘
     function syncToDb(chr, i, patch) {
@@ -9911,6 +9915,7 @@
          - 面板不重算伤害，只解释已有结果
        ============================================================ */
     function openRowDiag(idx) {
+      AxisUi.flush();   // ★ v436 R7①：改动可能还排在下一帧 → 读命中结果之前先清账
       const row = axisState[idx];
       const box = document.getElementById("rowDiagBody");
       const title = document.getElementById("rowDiagTitle");
@@ -10412,8 +10417,7 @@
       const cur = modeOfChr(chr);
       const next = modes[(modes.indexOf(cur) + 1) % modes.length];
       setMode(chr, next);
-      renderAxisTable();
-      recalc();
+      uiCell();
     }
     function hitOfAxisRow(r, idx) {
       const hs = (typeof LAST_RES !== "undefined" && LAST_RES && LAST_RES.hits) || [];
@@ -10462,8 +10466,7 @@
         if (!(v > 0)) v = cap;
         r.res = Math.max(1, Math.min(cap, v));
       }
-      renderAxisTable();
-      recalc();
+      uiCell();
     }
     function setResAutoGlobal(chr, on) {
       FEATURES.resAuto = FEATURES.resAuto || {};
@@ -10479,8 +10482,7 @@
         if (!(v > 0)) v = cap;
         r.res = Math.max(1, Math.min(cap, v));                // 手填：以刚才自动的层数起填
       });
-      renderAxisTable();
-      recalc();
+      uiCell();
     }
     window.setRowResAuto = setRowResAuto;
     window.setResAutoGlobal = setResAutoGlobal;
@@ -10556,16 +10558,14 @@
         const el = document.getElementById("saveHint");
         if (el) el.textContent = "条件里这些写法没认出来：" + parsed.bad.join("、") + "（写法：彤华=60）";
       }
-      renderAxisTable();
-      recalc();
+      uiCell();
     }
     function setCondGlobal(key, val) {
       COND_GLOBAL = COND_GLOBAL || {};
       const v = (val === null || val === undefined || val === "") ? "" : Number(val);
       if (v === "" || !isFinite(v)) delete COND_GLOBAL[key];
       else COND_GLOBAL[key] = v;
-      renderAxisTable();
-      recalc();
+      uiCell();
     }
     // 顶部条件条：只列「当前轴里角色真的会用到」的术语，避免一大片空输入框
     function renderCondBar() {
@@ -10620,9 +10620,9 @@
       const cOpts = charOptions(r.chr);
       return `<tr style="background:rgba(124,196,255,.05)">
       <td class="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#7cc4ff">进战</span></td>
-      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;recalc()"></td>
-      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);renderAxisTable();recalc()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
-      <td><select onchange="axisState[${idx}].skill=this.value;renderAxisTable();recalc()">${opts}</select></td>
+      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
+      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
+      <td><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
       <td style="font-size:11px;color:#7cc4ff">重新进战</td>
       <td style="text-align:center;color:var(--txt3)">—</td>
       <td style="color:var(--txt3)">—</td>
@@ -10647,8 +10647,151 @@
       </td>
     </tr>`;
     }
-    function renderAxisTable() {
-      // 旧轴数据兼容：缺 res/times 的自动补默认值
+    /* ============================================================
+       ★ v436 · 审视报告 R7①② —— 轴表刷新「rAF 合帧 + 局部行更新」
+       ------------------------------------------------------------
+       实测口径：真浏览器（Edge + file:// + 本地 echarts），探针 `_scripts\r7-perf-probe.js` 的 `PERF.battery()`
+       —— 一次跑完整套，每档 9 次取中位数，**每一步都带「预设轴 67 行 KPI=2481431」基线门**（跑完四道门全过，
+       中途轴被换掉/状态被污染会立刻露出来）。完整数据与报告见 `_work\R7-轴表性能-20261122.md`。
+       【改前】（`_backup\v436-R7性能\pre\鸣潮伤害模拟器.html` 原样起页测）
+         · 67 行轴：改「倍率」格（整表重建 + 重算）同步阻塞 **137.3ms** ／ 端到端 **164.6ms**
+             分段：整表重建 21.5 ＋ 重算 115.3（模拟 9.2、**累计曲线 94.6**、饼图 5.3）
+           改「时间」格（这一格改前就只重算、不重画表）42.3 ／ 58.4 —— 曲线段只有 24.6
+         · 268 行轴：改「倍率」格同步阻塞 **490.7ms** ／ 端到端 **554.5ms**
+             分段：整表重建 89.1 ＋ 重算 406.9（模拟 28.6、**累计曲线 367**、饼图 4.7）
+           改「时间」格 81 ／ 118 —— 曲线段 44.2
+         · ★ 值钱的一条：整表真正贵的不是那 89ms（纯 `innerHTML` 赋值实测 12ms ／ 54.8 万字符），
+           而是它把紧随其后的**累计曲线**从 44.2ms 拖到 367ms（8.3 倍）—— 2.36 万个节点一作废，
+           ECharts 在 `setOption` 里读容器尺寸就被强制同步重排。所以「不再整表重建」省的下的是这笔账。
+         · 同一帧连改 20 格（拖拽改数 / 一行多格连改 / 批量粘贴）：268 行实测 **dispatch 10,915ms**、
+           端到端 11,219.6ms —— 20 条全链路一条不落，主线程整段冻住。
+         · DOM 节点：67 行轴表内 6,059（全文档 9,867）；268 行轴表内 23,645（全文档 28,407，option 8,376）
+         · 焦点：「倍率」格里打字提交后 `document.activeElement` 变成 **BODY**（光标一起冲掉）；
+           改一格之后**其余 66 行的 `tr` 对象全被换掉**（未变 0 ／ 被换 66）。
+       【改后】同一条电池：67 行 0.1 ／ **59.2ms**、268 行 0.1 ／ **116.5ms**（曲线段 24.1 ／ 38.7）、
+         20 格连改 dispatch **0.1ms** ／ 端到端 96.4ms（`merged:19`、链路 20→1、整表 0 次）、
+         改一格只换那一行（其余 66 行 tr 一个没动）、焦点回到同一行同一格（文本格连光标选区 [3,5] 都原样）。
+       这一层做两件事（③ 虚拟滚动按审视报告建议单独立项，本次不做；手机端 UI 一概不碰）：
+         ① **合帧**：行内控件改动只「排期」（uiCell / uiRecalc / uiSave），同一帧内连改 N 格只跑 1 条链路。
+            排期用 `requestAnimationFrame` —— 回调在本次事件循环末尾、**浏览器绘制之前** → 改一格仍然当场见效，
+            不是等用户手动点重算；页签被切后台时 rAF 停摆，另挂一个 250ms `setTimeout` 兜底（两路只跑一条）。
+            ★ 桩环境（`_scripts\回归探针.mjs` 的 `requestAnimationFrame: () => 0` 给了 id 却永不回调）拿不到
+              真 rAF → **当场同步跑完**，既有测试「点一下控件就断言 LAST_RES」的语义一位不变。
+         ② **局部行更新**：行模板**原样**抽成 `axisRowHtml(r, idx)`（一字未改，见 C438 的指纹自证），逐行算出
+            HTML 与上一次落盘的比对，只 `replaceChild` 真正变化的那几行；行数/行身份（每行 t|chr|skill）变了
+            才整表重建。顶部四条汇总条同样「内容没变就不写 DOM」。
+       ★ 顺序照改前保留：**先重绘表**（行内 🎯/自动层数 仍取上一次模拟结果 = 改前既有口径，不趁机改语义）
+         **再重算**。这样「渲染产物逐字节等于改前」能当硬证据用。
+       ★ 坑（本次实测踩点，改这类局部更新务必带着跑）：`replaceChild` / `innerHTML=` 会把**焦点与光标选区**
+         一起冲掉 —— 改前实测：编辑「倍率」格提交后 `document.activeElement` 变成 BODY。所以每一处 DOM 替换
+         都走 `setInnerHtmlKeepFocus` / 行级 `captureFocus`+`restoreFocus`，按「**行内第几个 input/select +
+         标签名 + type**」找回复原控件（**不新增任何属性**，否则渲染产物就变了、等价自证作废）。
+       ============================================================ */
+    let AXIS_ROW_HTML = [];     // 上一次落到 DOM 的每一行 HTML（局部更新的 diff 依据）
+    let AXIS_ROW_SIG = "";      // 行身份签名：行数 + 每行 chr|skill（变了 → 只能整表重建；★ 不含时间，见 axisRowsSigOf）
+    const AXIS_BAR_HTML = {};   // 顶部四条汇总条上一次落的 HTML（没变就不碰 DOM）
+    const UI_TICK = { raf: 0, timer: 0, at: 0, table: 0, recalc: 0, save: 0, full: 0 };
+    const UI_PERF = { flushes: 0, edits: 0, merged: 0, lastWaitMs: 0, lastWorkMs: 0, lastMode: "", lastChanged: 0, lastRows: 0, rowsWritten: 0, fulls: 0 };
+
+    // ---- 焦点身份与找回（局部更新最容易踩的坑）----
+    function axisCtlList(el) {
+      if (!el || typeof el.querySelectorAll !== "function") return [];
+      const l = el.querySelectorAll("input,select,textarea");
+      return l ? Array.prototype.slice.call(l) : [];
+    }
+    // 记下「container 里当前聚焦的控件」的身份：先按直接子块（tbody 的 tr / tr 的 td）定位，
+    // 再在该子块里按「第几个控件」定位；另存 tag/type/onchange 文本，控件数量变了也能按身份再找一次。
+    // 焦点不在 container 里 → null（不用找回）。
+    function captureFocus(container) {
+      const ae = (typeof document !== "undefined") ? document.activeElement : null;
+      if (!container || !ae || typeof container.contains !== "function") return null;
+      if (!container.contains(ae)) return null;
+      let scope = container, row = -1;
+      const kids = container.children || [];
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i];
+        if (k && typeof k.contains === "function" && k.contains(ae)) { row = i; scope = k; break; }
+      }
+      const ctl = axisCtlList(scope);
+      let ord = -1;
+      for (let i = 0; i < ctl.length; i++) { if (ctl[i] === ae) { ord = i; break; } }
+      if (ord < 0) return null;                       // 焦点在按钮上（点一下就走完）→ 与本次替换无关
+      let sel = null;
+      try { if (typeof ae.selectionStart === "number") sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) { sel = null; }
+      const attr = function (n) { try { return typeof ae.getAttribute === "function" ? (ae.getAttribute(n) || "") : ""; } catch (e) { return ""; } };
+      return { row: row, ord: ord, tag: ae.tagName, type: ae.type || "", oc: attr("onchange") || attr("onclick"), sel: sel };
+    }
+    function restoreFocus(container, snap) {
+      if (!container || !snap) return false;
+      let scope = container;
+      if (snap.row >= 0) {
+        const kids = container.children || [];
+        scope = kids[snap.row];
+        if (!scope) return false;                     // 那一行/格没了 → 宁可不找回
+      }
+      const ctl = axisCtlList(scope);
+      const same = function (e) {
+        if (!e || e.tagName !== snap.tag || (e.type || "") !== snap.type) return false;   // 身份不符宁可不找回（防错焦）
+        if (!snap.oc) return true;
+        let oc = "";
+        try { oc = typeof e.getAttribute === "function" ? (e.getAttribute("onchange") || "") : ""; } catch (e2) { }
+        return oc === snap.oc;
+      };
+      let el = ctl[snap.ord];
+      if (!same(el)) {
+        el = null;
+        for (let i = 0; i < ctl.length; i++) { if (same(ctl[i])) { el = ctl[i]; break; } }   // 同行内控件数变了 → 按 onchange 再找
+      }
+      if (!el) return false;
+      try { el.focus(); } catch (e) { return false; }
+      if (snap.sel && typeof el.setSelectionRange === "function") {
+        try { el.setSelectionRange(snap.sel[0], snap.sel[1]); } catch (e) { /* number 框不支持选区：保住焦点就够了 */ }
+      }
+      return true;
+    }
+    // 整块替换 innerHTML，并把焦点找回原位（轴表 tbody 与四条汇总条共用这一条）
+    function setInnerHtmlKeepFocus(el, html) {
+      if (!el) return false;
+      const snap = captureFocus(el);
+      el.innerHTML = html;
+      if (snap) restoreFocus(el, snap);
+      return true;
+    }
+    // 把一行 HTML 变成可插入的 <tr> 节点；桩 DOM / 不支持 template → null（调用方退回整表重建）
+    function axisRowNode(html) {
+      if (typeof document === "undefined" || !document.createElement) return null;
+      try {
+        const tpl = document.createElement("template");
+        tpl.innerHTML = String(html).trim();
+        const node = tpl.content ? tpl.content.firstElementChild : null;
+        return (node && String(node.tagName).toUpperCase() === "TR") ? node : null;
+      } catch (e) { return null; }
+    }
+    // 纯函数（不碰 DOM，测试可直接喂数组断言）：行数/行身份变了 → 整表；否则只报下标不同的行
+    function axisRowsDiff(prev, next, structural) {
+      if (structural || !Array.isArray(prev) || !Array.isArray(next) || prev.length !== next.length) {
+        return { full: true, changed: next.map(function (_, i) { return i; }) };
+      }
+      const changed = [];
+      for (let i = 0; i < next.length; i++) { if (prev[i] !== next[i]) changed.push(i); }
+      return { full: false, changed: changed };
+    }
+    // 只把「决定行模板长什么样」的东西放进签名：角色 + 技能（技能决定下拉选项集合、专用控件块、进战行）。
+    // ★ v436 实测修正：**时间不进签名**。第一版把 r.t 也塞进来，结果「改过一次时间之后的下一次改动」
+    //   会被误判成结构变化 → 整表重建（真浏览器实测：改后 67 行 focus 那一步 lastMode=full、lastChanged=67、
+    //   那一步整链 197.9ms，而正常 patch 只要 86.6ms）。而时间只是**内容**：别的行「前置」下拉里显示的
+    //   「#5 @3.2s」这类文字变了，html 逐行比对照样会抓到并只换那些行（C442 的产物等价也证明了这点）。
+    function axisRowsSigOf(rows) {
+      const n = Array.isArray(rows) ? rows.length : 0;
+      const parts = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        parts[i] = r ? (r.chr + "|" + String(r.skill)) : "-";
+      }
+      return n + "#" + parts.join(";");
+    }
+    // 旧轴数据兼容：缺 res/times 的自动补默认值（原样从 renderAxisTable 搬出来，两条路径都要跑）
+    function normalizeAxisRows() {
       for (const r of axisState) {
         if (r && r.res === undefined) r.res = 0;
         if (r && r.times === undefined) r.times = 1;
@@ -10662,15 +10805,16 @@
         // ★ v392 条件列：旧档 / 旧方案没有 cond 字段 → 补空对象（不填 = 回落「满足」，行为不变）
         if (r && (r.cond === undefined || r.cond === null || typeof r.cond !== "object")) r.cond = {};
       }
-      // ★ v388：资源（韶光）总开关条 —— 与「资源」列的行内勾选同步，文案用游戏术语
-      (function () {
-        const bar = document.getElementById("resAutoBar");
-        if (!bar) return;
+    }
+    // 顶部三条汇总条的 HTML（第四条「条件条」由 renderCondBar 自己渲染，保持原样）
+    function axisBarHtml(id) {
+      if (id === "resAutoBar") {
+        // ★ v388：资源（韶光）总开关条 —— 与「资源」列的行内勾选同步，文案用游戏术语
         const tbl = window.DATA_RES_GAIN || {};
         const inTeam = Object.keys(tbl).filter(function (k) { return k.charAt(0) !== "_"; })
           .filter(function (n) { return axisState.some(function (r) { return r && chrCN(r.chr) === n; }); });
-        if (!inTeam.length) { bar.innerHTML = ""; return; }
-        bar.innerHTML = inTeam.map(function (n) {
+        if (!inTeam.length) return "";
+        return inTeam.map(function (n) {
           const on = !!(FEATURES.resAuto && FEATURES.resAuto[n]);
           const nm = tbl[n].resName || "资源";
           return '<label style="cursor:pointer;color:' + (on ? "var(--gold)" : "var(--txt3)") + '">'
@@ -10679,23 +10823,126 @@
             + ' title="勾选=按原文自动积累（同类属性 3 秒 1 次；延奏【驭时】窗口内 1 秒 1 次、持续 20 秒）；取消=改为手填层数">'
             + " " + n + "·" + nm + "：" + (on ? "自动积累" : "手填层数") + "</label>";
         }).join("　");
-      })();
-      const body = document.getElementById("axisBody");
+      }
+      // ★ v430 未建模批 2：**轴级输入条**（目标档位 / 目标阶级 / 谐振层数）；声明在 `data\机制-状态.js`
+      if (id === "axisInBar") return (window.AxisIn && window.AxisIn.html) ? window.AxisIn.html() : "";
+      // ★ v423：近似机制汇总条（当前哪些近似项开着）
+      if (id === "approxBar") return (window.Approx && window.Approx.barHtml) ? window.Approx.barHtml() : "";
+      return "";
+    }
+    function renderAxisBars() {
+      ["resAutoBar", "axisInBar", "approxBar"].forEach(function (id) {
+        let html = "";
+        try { html = axisBarHtml(id); } catch (e) { html = AXIS_BAR_HTML[id] || ""; }
+        if (AXIS_BAR_HTML[id] === html) return;          // 内容没变 → 一次 DOM 写都不做
+        const el = document.getElementById(id);
+        if (!el) return;
+        setInnerHtmlKeepFocus(el, html);
+        AXIS_BAR_HTML[id] = html;
+      });
       renderCondBar();   // v392：顶部条件条（全轴共用）随轴刷新
-      // ★ v430 未建模批 2：**轴级输入条**（目标档位 / 目标阶级 / 谐振层数）—— 行内输入、改完立即重算，
-      //   与「近似机制」条并列；声明在 `DATA_AXIS_FIELDS._axis`，这里只做通用渲染（引擎段不认识机制名）。
-      (function () {
-        const bar = document.getElementById("axisInBar");
-        if (!bar) return;
-        bar.innerHTML = (window.AxisIn && window.AxisIn.html) ? window.AxisIn.html() : "";
-      })();
-      // ★ v423：近似机制汇总条（当前哪些近似项开着）+ 轴行内提示（下面每行的备注列里）
-      (function () {
-        const bar = document.getElementById("approxBar");
-        if (!bar) return;
-        bar.innerHTML = (window.Approx && window.Approx.barHtml) ? window.Approx.barHtml() : "";
-      })();
-      body.innerHTML = axisState.map((r, idx) => {
+    }
+    function axisRowsHtmlList() { return axisState.map(function (r, idx) { return axisRowHtml(r, idx); }); }
+    /* 局部行更新：只换真正变化的行。
+       opt = { tbody, htmlList, sig, forceFull, mkRow }（测试可注入假 tbody / 假行节点，纯逻辑也能单测）
+       · 桩 DOM（node 回归探针）里 tbody.children 恒为空 → 自动退回整表 innerHTML（既有测试语义不变）
+       · 返回 { mode:"patch"|"full", changed:[下标], rows:N } */
+    function patchAxisRows(opt) {
+      opt = opt || {};
+      normalizeAxisRows();
+      renderAxisBars();
+      const body = (opt.tbody !== undefined) ? opt.tbody : document.getElementById("axisBody");
+      const list = opt.htmlList || axisRowsHtmlList();
+      const sig = (opt.sig !== undefined) ? opt.sig : axisRowsSigOf(axisState);
+      const d = axisRowsDiff(AXIS_ROW_HTML, list, !!opt.forceFull || sig !== AXIS_ROW_SIG);
+      const nDom = (body && body.children) ? body.children.length : -1;
+      AXIS_ROW_HTML = list; AXIS_ROW_SIG = sig;
+      const full = function (reason, ret) {
+        UI_PERF.fulls++;
+        if (body) setInnerHtmlKeepFocus(body, list.join(""));
+        UI_PERF.lastMode = "full"; UI_PERF.lastChanged = list.length; UI_PERF.lastRows = list.length;
+        UI_PERF.rowsWritten += list.length;
+        ret = ret || {}; ret.mode = "full"; ret.rows = list.length; ret.reason = reason;
+        return ret;
+      };
+      if (d.full) return full(d.reason || "struct");
+      if (nDom !== list.length) return full("dom");                       // 行数与 DOM 对不上（桩 DOM 也走这条）
+      if (!d.changed.length) {
+        UI_PERF.lastMode = "patch"; UI_PERF.lastChanged = 0; UI_PERF.lastRows = list.length;
+        return { mode: "patch", changed: [], rows: list.length };
+      }
+      const mk = opt.mkRow || axisRowNode;
+      const changed = d.changed.slice();
+      for (const i of changed) {
+        const node = mk(list[i]);
+        const old = body.children[i];
+        if (!node || !old || !old.parentNode || typeof old.parentNode.replaceChild !== "function") {
+          return full("node", { changed: d.changed, tried: i });          // 拿不到可插的节点 → 整表重建（结果一致）
+        }
+        const snap = captureFocus(old);                                   // 焦点在被换掉的这一行里才非 null
+        old.parentNode.replaceChild(node, old);
+        if (snap) restoreFocus(node, snap);
+        UI_PERF.rowsWritten++;
+      }
+      UI_PERF.lastMode = "patch"; UI_PERF.lastChanged = changed.length; UI_PERF.lastRows = list.length;
+      return { mode: "patch", changed: changed, rows: list.length, written: changed.length };
+    }
+    // ---- ① 合帧调度 ----
+    function uiFlush() {
+      if (UI_TICK.raf) { try { if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(UI_TICK.raf); } catch (e) { } UI_TICK.raf = 0; }
+      if (UI_TICK.timer) { try { if (typeof clearTimeout === "function") clearTimeout(UI_TICK.timer); } catch (e) { } UI_TICK.timer = 0; }
+      const wantTable = !!UI_TICK.table, wantRecalc = !!UI_TICK.recalc, wantSave = !!UI_TICK.save, full = !!UI_TICK.full;
+      const t0 = performance.now();
+      UI_PERF.lastWaitMs = +(t0 - UI_TICK.at).toFixed(2);
+      UI_TICK.table = UI_TICK.recalc = UI_TICK.save = UI_TICK.full = 0;
+      if (wantTable) patchAxisRows({ forceFull: full });   // ② 先重绘（与改前 `renderAxisTable(); recalc()` 同序）
+      if (wantRecalc) recalc();                             // 再重算（recalc 内部照旧节流存档 / 画图 / 面板）
+      if (wantSave) saveState();
+      UI_PERF.flushes++;
+      UI_PERF.lastWorkMs = +(performance.now() - t0).toFixed(2);
+      return true;
+    }
+    // 排期：cell = 重绘 + 重算（值改动）/ recalc = 只重算（时间·前置·满足这类不改本格以外文字的列）
+    //      save = 重绘 + 重算 + 落存档（近似开关与手填、轴级输入三件套）/ full = 重绘走整表
+    function uiSchedule(kind) {
+      UI_TICK.edits = (UI_TICK.edits || 0) + 1; UI_PERF.edits++;
+      if (UI_TICK.raf || UI_TICK.timer || UI_TICK.table || UI_TICK.recalc || UI_TICK.save) UI_PERF.merged++;   // 本帧已有队 → 并帧
+      else UI_TICK.at = performance.now();
+      if (kind === "recalc") UI_TICK.recalc = 1;
+      else if (kind === "save") { UI_TICK.table = 1; UI_TICK.recalc = 1; UI_TICK.save = 1; }
+      else if (kind === "full") { UI_TICK.table = 1; UI_TICK.recalc = 1; UI_TICK.full = 1; }
+      else { UI_TICK.table = 1; UI_TICK.recalc = 1; }
+      if (UI_TICK.raf || UI_TICK.timer) return "queued";
+      let rafId = 0;
+      if (typeof requestAnimationFrame === "function") {
+        try { rafId = requestAnimationFrame(function () { UI_TICK.raf = 0; uiFlush(); }) || 0; } catch (e) { rafId = 0; }
+      }
+      if (rafId) {
+        UI_TICK.raf = rafId;
+        // 页签在后台时 rAF 停摆 → 兜底跑一次（uiFlush 会取消另一路，两条路只跑一条链路）
+        try { if (typeof setTimeout === "function") UI_TICK.timer = setTimeout(function () { UI_TICK.timer = 0; uiFlush(); }, 250) || 0; } catch (e) { }
+        return "queued";
+      }
+      uiFlush();     // ★ 拿不到真 rAF（含 node 回归探针的 `() => 0`）→ 当场同步跑完，既有测试语义一位不变
+      return "sync";
+    }
+    window.uiCell = function () { return uiSchedule("cell"); };
+    window.uiRecalc = function () { return uiSchedule("recalc"); };
+    window.uiSave = function () { return uiSchedule("save"); };
+    window.uiFull = function () { return uiSchedule("full"); };
+    const AxisUi = {
+      edit: window.uiCell, recalc: window.uiRecalc, save: window.uiSave, full: window.uiFull,
+      schedule: uiSchedule, flushNow: uiFlush,
+      // 读之前先清账：别让「刚改的还没算」流到诊断弹窗 / 导出这类读结果的地方
+      flush: function () { if (UI_TICK.raf || UI_TICK.timer || UI_TICK.table || UI_TICK.recalc || UI_TICK.save) return uiFlush(); return false; },
+      tick: UI_TICK, perf: UI_PERF, bars: AXIS_BAR_HTML,
+      rowCache: function () { return AXIS_ROW_HTML; }, sigNow: function () { return AXIS_ROW_SIG; },
+      diff: axisRowsDiff, sig: axisRowsSigOf, rowsHtml: axisRowsHtmlList, patch: patchAxisRows,
+      rowNode: axisRowNode, captureFocus: captureFocus, restoreFocus: restoreFocus, setInnerHtmlKeepFocus: setInnerHtmlKeepFocus, ctlList: axisCtlList
+    };
+    window.AxisUi = AxisUi;
+
+    function axisRowHtml(r, idx) {
         // ★ v424 批 5-2（A1）：进战行（时刻标记）走专用渲染
         if (r && String(r.skill) === ENTER_SKILL_ID) return enterRowHtml(r, idx);
         const opts = skillOptionsFor(r.chr, r.skill);
@@ -10707,9 +10954,9 @@
         const isCustom = (r.mult != null && r.mult !== "");
         return `<tr>
       <td class="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span class="diag-btn" onclick="event.stopPropagation();openRowDiag(${idx})" title="查看本行：吃到的buff、乘区、目标状态、手动列是否生效">🔍</span><span class="diag-btn" onclick="event.stopPropagation();openManualModal(${idx})" title="手动开关/原始技能文本：关闭自动 buff/效应/治疗护盾">⚙</span></td>
-      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;recalc()"></td>
-      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);renderAxisTable();recalc()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
-      <td><select onchange="axisState[${idx}].skill=this.value;renderAxisTable();recalc()">${opts}</select></td>
+      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
+      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
+      <td><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
       <td>
         <select class="type-sel" onchange="setSkillType('${r.chr}','${r.skill}',this.value)">
           ${SKILL_TYPES.map(t => `<option value="${t}" ${t === sd.type ? "selected" : ""}>${t}</option>`).join("")}
@@ -10723,7 +10970,7 @@
       </td>
       <td><input type="number" step="0.01" min="0" value="${isCustom ? r.mult : ''}" placeholder="${sd.mult}"
            style="${isCustom ? "border-color:var(--gold);color:var(--gold)" : ""}" title="留空 = 用技能库默认倍率 ${sd.mult}%"
-           onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));renderAxisTable();recalc()"></td>
+           onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));uiCell()"></td>
       <td>${sd.resPerPoint
             ? (function () {
                 // ★ v388：资源列 = 「自动 / 手填」切换 + 层数输入（自动时输入框只读）
@@ -10740,7 +10987,7 @@
                   + `<input type="number" step="1" min="0" max="${_cap}" value="${r.res || 0}" ${_isAuto ? "disabled" : ""}
              style="width:56px;font-size:11px;padding:2px 4px;${_isAuto ? "opacity:.45" : ""}${(r.res > 0) ? ";border-color:var(--gold);color:var(--gold);font-weight:bold" : ""}"
              title="${sd.resName || '资源'}层数（0~${_cap}；勾「自动」时留空=自动累积）：每层使该技能倍率 +${sd.resPerPoint}%（本行倍率 ${sd.mult}${r.res ? (" + " + sd.resPerPoint + "×" + r.res + " = " + (sd.mult + sd.resPerPoint * r.res).toFixed(2)) : ""}）"
-             onchange="axisState[${idx}].res=Math.max(0,Math.min(${_cap},parseInt(this.value)||0));renderAxisTable();recalc()">`
+             onchange="axisState[${idx}].res=Math.max(0,Math.min(${_cap},parseInt(this.value)||0));uiCell()">`
                   + `<div style="font-size:9px;color:${_used ? "var(--gold)" : "var(--txt3)"};white-space:nowrap">`
                   + (_used
                     ? ((sd.resName || "") + " " + (_isAuto ? "自动 " : "手填 ") + _used + " → 倍率 " + (sd.mult + sd.resPerPoint * _used).toFixed(0))
@@ -10752,20 +10999,20 @@
            style="width:46px;font-size:11px;padding:2px 4px;${r.spend != null ? "border-color:#e8a33d;color:#ffe1a6" : ""}"
            title="本行手动消耗：留空=自动；0=明确不消耗。赞妮 z13 填 0/40 控制倍率；z11/z12 只扣焰光，不加倍率"
            placeholder="自动"
-           onchange="axisState[${idx}].spend=(this.value.trim()===''?null:Math.max(0,parseInt(this.value)||0));renderAxisTable();recalc()"></td>
+           onchange="axisState[${idx}].spend=(this.value.trim()===''?null:Math.max(0,parseInt(this.value)||0));uiCell()"></td>
       <td><input type="number" step="1" min="1" value="${r.times || 1}"
            style="width:52px;font-size:11px;padding:2px 4px;${(r.times && r.times > 1) ? "border-color:var(--green,#5cc98d);color:var(--green,#5cc98d)" : ""}"
            title="伤害次数：实际伤害 = 单次伤害 × 次数（今汐韶光这类「倍率×次数」用）"
-           onchange="axisState[${idx}].times=Math.max(1, parseInt(this.value)||1);renderAxisTable();recalc()"></td>
+           onchange="axisState[${idx}].times=Math.max(1, parseInt(this.value)||1);uiCell()"></td>
       <td><input type="number" step="1" min="0" value="${r.pre || 0}"
            style="width:48px;font-size:11px;padding:2px 4px;${(r.pre && r.pre > 0) ? "border-color:var(--gold);color:var(--gold)" : ""}${_mapped ? "" : ";opacity:.55"}"
            title="${_mapped ? ("释放前填" + (_mh.what || "前置资源") + "；" + (_mh.note || "")) : "该技能未接入前置逻辑，填写不生效（点行号 🔍 查看）"}"
            placeholder="${_mapped ? (_mh.what || "") : "—"}"
-           onchange="axisState[${idx}].pre=Math.max(0,parseInt(this.value)||0);recalc()"></td>
+           onchange="axisState[${idx}].pre=Math.max(0,parseInt(this.value)||0);uiRecalc()"></td>
       <td style="text-align:center"><input type="checkbox" ${r.flag ? "checked" : ""}
            style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer"
            title="${_mapped ? ("勾选=把「" + (_mh.what || "前置") + "」视为满足；" + (_mh.note || "")) : "该技能未接入前置逻辑；勾选只会给 1 层同奏"}"
-           onchange="axisState[${idx}].flag=this.checked;recalc()"></td>
+           onchange="axisState[${idx}].flag=this.checked;uiRecalc()"></td>
       <td>${(() => {
             // ★ v392 条件列：本行填的数值条件（行内优先于顶部条件条）；只列该角色真的会用到的术语
             const _keys = condKeysOfRow(r);
@@ -10820,7 +11067,18 @@
         <button class="del" onclick="removeRow(${idx})" title="删除这一行">✕</button>
       </td>
     </tr>`;
-      }).join("");
+    }
+    /* 整表重建 —— 只给**结构性**入口用（增删行 / 拖拽换序 / 载入方案 / 导入 / 初始化）。
+       日常「改一格」不要再走这里：那是 patchAxisRows()（R7② 局部行更新）的活。
+       ★ 渲染产物与改前逐字节相同（行模板一字未改），差别只在它顺手把 diff 缓存刷新了。 */
+    function renderAxisTable() {
+      normalizeAxisRows();
+      renderAxisBars();
+      const body = document.getElementById("axisBody");
+      AXIS_ROW_HTML = axisRowsHtmlList();
+      AXIS_ROW_SIG = axisRowsSigOf(axisState);
+      if (body) setInnerHtmlKeepFocus(body, AXIS_ROW_HTML.join(""));
+      UI_TICK.table = 0; UI_TICK.full = 0;   // 已经整表重画过 → 排期里的「重绘」标记销账（「重算」标记留着）
     }
     let AXIS_DRAG = -1;
     function axisDragStart(i) { AXIS_DRAG = i; }
@@ -12794,7 +13052,7 @@
       if (el) el.textContent = "存档已清除（刷新后回到默认方案）";
     }
     // 手动「保存/清除」入口
-    function saveNow() { BOOTED = true; saveState(true); alert("已保存到本地（刷新后自动恢复）"); }
+    function saveNow() { BOOTED = true; AxisUi.flush(); saveState(true); alert("已保存到本地（刷新后自动恢复）"); }
     function resetToDefault() {
       if (!confirm("确定清除本地存档，回到初始默认方案？")) return;
       clearState(); BOOTED = false; loadDefaultAxis(); BOOTED = true; saveState(true);
