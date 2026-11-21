@@ -17,6 +17,8 @@ description: 鸣潮伤害模拟器（C:\002START\鸣潮伤害模拟器2）任何
 5. **备份**：`_backup\vNNN-*.html` + `LATEST.html` 指向它；改过 `data\` 的话另有 `_backup\data历史\*.bak-vNNN-pre`。
 6. **提交**：`git add -A` + `git commit -m "vNNN: 说明"`，提交信息能让人看懂改了什么、数字为什么变。
 
+> **收尾到此为止（2026-11-21 v434.2 · 用户决定，不要再确认一次）**：**收尾只做到「验收全绿 + git 提交」为止；zip 打包与手机版重建已停用**（电脑版 UI 还没稳定，手机版是否适合用 html 传播等电脑版稳定后再评估）。`_scripts\pack.mjs` 文件保留、逻辑没改，但它**不是验收步骤**：不要跑它、不要重建 `_export\` 手机版、也不要为「要不要打包」回头问用户。
+
 ### 数字口径（技能里出现的所有具体数字都是快照，不是权威）
 
 | 技能里写的 | 快照 | 权威来源（要核就核这里） |
@@ -154,6 +156,7 @@ Copy-Item "_backup\vNNN-<短说明>.html" "_backup\LATEST.html"     # LATEST 必
 - 提交前确认 `.gitignore` 生效：`_backup/`、`_work/`、`_vendor/`、`伤害视频/`、`_tmp/`、`_shots/`、`.jxai/` 不入库（`_scripts\_appfeng-cache\` **故意入库**，是机制原文权威；`技能草稿\` 也入库，是技能源文件）。
 - 提交信息格式 `vNNN: 说明`；数字有变动时把原因写进 commit 正文（例如 "去双算：删隐世静态副本 −67,526"）。
 - 只想看改了哪些文件而还没准备提交：`git status --short` + `git diff --stat`，别 `reset --hard`（会丢别的会话的工作）。
+- **`git commit` 之后收尾就完成了**：**不跑 `node _scripts\pack.mjs`、不重建 `_export\` 手机版**（2026-11-21 用户决定停用：电脑版 UI 未稳定，手机传播形态待评估）。根目录那些 `鸣潮伤害计算器-*.zip` 是停用前的历史派生产物：`.gitignore` 继续忽略、不入库、**不需要为它们补做验收、也不需要擅自删**（要删先问用户）。
 
 ## 6. serve.py 源数据写回（改数据的一条合法路径）
 
@@ -191,5 +194,6 @@ python serve.py            # 默认 http://127.0.0.1:8777/ ；可 `python serve.
 - [ ] `_backup\vNNN-*.html` 已生成，`LATEST.html` 指向它
 - [ ] `git status --short` 里没有不该入库的大目录（`_backup/ _work/ _vendor/ 伤害视频/ _tmp/ _shots/ .jxai/`）
 - [ ] 已提交 `vNNN: 说明`
+- [ ] **没有**多跑 `node _scripts\pack.mjs`、**没有**重建 `_export\` 手机版 —— 这两件 2026-11-21 起已停用，**做了才算错**，不是漏做（详见 §0 的「收尾到此为止」）
 
 **什么时候不该提交**：测试红着、基线没解释、文档没跟上、或者改动包含别人的未完成工作（别的会话正在改同一个文件）。这四种情况先停下来说明，不要"先提交再补"。
