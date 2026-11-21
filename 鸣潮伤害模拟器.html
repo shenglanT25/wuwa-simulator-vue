@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  鸣潮伤害模拟器 · 单文件主程序（v356）
+  鸣潮伤害模拟器 · 单文件主程序（v434）
 ================================================================================
   这个文件把所有「引擎 + 界面 + 存档」都放在一起，方便直接双击运行。
   数据源在 data/*.js，改数据不一定要动这里；改公式/UI 才动本文件。
@@ -9,11 +9,11 @@
     1. 头部样式          <style> ... </style>
     2. 页面骨架          <body> ... 左侧轴 / 右侧结果 / 弹窗
     3. 数据源脚本        data/角色-面板.js、data/角色-技能.js ...
-    4. 主脚本            内联 script 块（约 2000~8640 行）
+    4. 主脚本            内联 script 块（2089–13980 行）
     5. 弹窗与补充样式    文件末尾 <style> ... </style>
 
   【二、主脚本分层】
-    A. 数据层（约 2000 行起）
+    A. 数据层（主脚本 2089 行起；源数据外置 data/*.js）
        CHARS / TEAM / ECHO_MAIN / ECHO_CONFIG / SKILLS / BUFFS / WEAPONS
        只读数据来自 data/*.js；运行期可改的配置集中在 ECHO_CONFIG、axisState。
     B. 派生计算
@@ -44,7 +44,7 @@
     - 加资源：runSimulation 里建 state，事件循环前/后更新，结果随 runSimulation 返回。
     - 加 UI 列：axisState → currentAxis() → runSimulation；三处都要同步。
     - 加手动前置：runSimulation 循环开头的 MANUAL 块 + MANUAL_HINTS（诊断提示）。
-    - 改完必跑：node _scripts/test-engine.mjs（164 项）。
+    - 改完必跑：node _scripts/test-engine.mjs（项数以最后一行「全部通过（N 项）」实测为准）。
 
   【四、命名约定】
     - 技能 code 不统一：a1/a01、z11/z1 按源文件原样；skillDef 同时按 id/code 查。
@@ -61,10 +61,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>鸣潮 · 输出轴伤害模拟器（赞菲守示例）</title>
+  <title>鸣潮 · 输出轴伤害模拟器（今折守 / 赞菲光示例）</title>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90' fill='%23e8a33d'>⚔</text></svg>">
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script defer src="data/vendor/echarts.min.js" onload="try{recalc()}catch(e){}"></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -1704,7 +1704,7 @@
         <div class="logo">⚔</div>
         <div>
           <h1>鸣潮 · 输出轴伤害模拟器</h1>
-          <div class="sub">赞菲守 示例 · 输入输出轴 → 自动计算 buff 覆盖率 → 总伤害与伤害构型</div>
+          <div class="sub">今折守 / 赞菲光 示例 · 输入输出轴 → 自动计算 buff 覆盖率 → 总伤害与伤害构型</div>
         </div>
       </div>
       <span class="cur-mod" id="curMod" title="当前所在模块">输出轴</span>
@@ -12478,7 +12478,7 @@
     function renderCum(res) {
       const maxT = Math.max(res.cumSeries.length ? res.cumSeries[res.cumSeries.length - 1].t : 30, 1);
       renderBuffStrip(res, maxT);
-      if (typeof echarts === "undefined") return; // CDN 未加载时仅显示色带横轴
+      if (typeof echarts === "undefined") return; // echarts 未加载时仅显示色带横轴（defer 加载完成后由 script onload 补一次 recalc）
       if (!cumChart) cumChart = echarts.init(document.getElementById("chartCum"));
       const pts = res.cumSeries.map(p => [p.t, Math.round(p.cum)]);
       // 层数叠加：焰光（赞妮资源）与烈阳余烬（敌人身上的转化层数），没有赞妮时自动为空
@@ -12543,7 +12543,7 @@
     }
 
     function renderPies(ag) {
-      if (typeof echarts === "undefined") return; // CDN 未加载时跳过饼图
+      if (typeof echarts === "undefined") return; // echarts 未加载时跳过饼图（defer 加载完成后由 script onload 补一次 recalc）
       if (!typeChart) typeChart = echarts.init(document.getElementById("chartType"));
       if (!elemChart) elemChart = echarts.init(document.getElementById("chartElem"));
       if (!chrChart && document.getElementById("chartChr")) chrChart = echarts.init(document.getElementById("chartChr"));
@@ -13703,10 +13703,10 @@
       if (!v.ok) {
         say('<span style="color:#e8646a">✕ 格式不符<br>· ' + v.errs.slice(0, 4).join("<br>· ")
           + (v.errs.length > 4 ? "<br>…共 " + v.errs.length + " 项" : "") + "</span>");
-        alert("「" + name + "」格式校验未通过，未导入：\\n· " + v.errs.join("\\n· "));
+        alert("「" + name + "」格式校验未通过，未导入：\n· " + v.errs.join("\n· "));
         inp.value = ""; return;
       }
-      if (!confirm("「" + name + "」格式校验通过（变量：" + v.vars.join(", ") + "）。\\n确定导入并覆盖内存数据？（会先整包备份）")) {
+      if (!confirm("「" + name + "」格式校验通过（变量：" + v.vars.join(", ") + "）。\n确定导入并覆盖内存数据？（会先整包备份）")) {
         inp.value = ""; say(""); return;
       }
       pushBundleHistory("导入源文件（" + name + "）");        // 整包备份
@@ -13716,8 +13716,8 @@
       inp.value = "";
       try { renderSrcEdit(); } catch (e) { }
       try { renderAxisTable(); recalc(); } catch (e) { }
-      alert("「" + name + "」已导入（" + v.vars.join(", ") + "）。\\n"
-        + (v.warn && v.warn.length ? "注意：忽略了未知变量 " + v.warn.join(", ") + "\\n" : "")
+      alert("「" + name + "」已导入（" + v.vars.join(", ") + "）。\n"
+        + (v.warn && v.warn.length ? "注意：忽略了未知变量 " + v.warn.join(", ") + "\n" : "")
         + "如需写回 data/ 请刷新后于「源数据修改」保存。");
     }
 

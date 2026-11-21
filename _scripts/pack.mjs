@@ -9,8 +9,9 @@
 // 扫描口径（只扫这三个标签属性，别的一概不认）：
 //   <script src="...">   <link href="...">   （大小写不敏感；单双引号/无引号都认）
 //   · 相对路径 → 依赖（按项目根解析；还原 %xx 转义；"data/a.js" 与 "data\a.js" 等价）
-//   · http/https/协议相对 `//` → **远程依赖，不入包**（只有 ECharts CDN 一个，页面里 `typeof echarts === "undefined"`
-//     已做降级，离线打开只是不画图），逐条打印出来
+//   · http/https/协议相对 `//` → **远程依赖，不入包**，逐条打印出来
+//     （v434 起 ECharts 已本地化到 data/vendor/echarts.min.js，作为本地依赖自动入包，当前远程依赖为 0；
+//       页面仍保留 `typeof echarts === "undefined"` 降级，且 script 带 onload 在加载完成后补一次 recalc 画图）
 //   · data: / empty → 跳过
 //   · 引用了但磁盘上不存在 → **报错并以退出码 1 结束**（不许静默跳过）
 //
