@@ -17788,6 +17788,83 @@ export async function runAll() {
   } catch (e) { n434 = String(e.message); }
   add("C434", "近似清单移出2条(批4/stack)", c434, n434);
 
+  // C435 累计曲线的效应伤害**按结算时刻归并**（v435 · 审视报告 R5）
+  //   旧写法（v356 起）把整轴 `effTotal` 当**常数**加在曲线每个点上 → 曲线从 0 秒起就背着全轴
+  //   效应伤害（总额对、形状错）。数据基础：`effDetail` 每条自带结算时刻 `t` 与伤害 `dmg`。
+  //   守 6 件（纯 UI 层，引擎返回值一字未动）：
+  //     ① 逐点 == 「该时刻及之前已结算」的前缀和（末点用 `effTotal` 收口 → 与 KPI **逐位相同**）；
+  //     ② 曲线单调不降；③ 点数与横轴时刻集合不变（色带像素对齐不受影响）；
+  //     ④ 今折守 effTotal=0 → 曲线与引擎原样**逐点相同**（本改动对无效应伤害的轴 0 影响）；
+  //     ⑤ 合成数据单元层：明细乱序 / 结算时刻超出末点 / 无明细 / 无曲线点 四个分支；
+  //     ⑥ **反向自证**：把 `effCumSeries` 临时换回旧的常数加法 → ① 必须报（总额仍相等，
+  //        所以只有逐点前缀和这一条能抓到它），还原后复绿且总额不变。
+  let c435 = false, n435 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      function verify(pid){
+        applyPlan(pid); recalc();
+        var r = LAST_RES, raw = runSimulation(currentAxis());
+        var cs = r.cumSeries || [], rs = raw.cumSeries || [], eff = r.effTotal || 0;
+        var dtl = (r.effDetail || []).slice();
+        var o = { kpi: r.cum, eff: eff, nDtl: dtl.length, nRaw: rs.length, nCurve: cs.length,
+                  sumDtl: 0, badTime: 0, dips: 0, lastEq: false, pointWise: true, sameT: true,
+                  identical: true, first: null, rawFirst: null, prefixFirst: 0 };
+        dtl.forEach(function(d){ o.sumDtl += d.dmg; if (!isFinite(d.t)) o.badTime++; });
+        dtl.sort(function(a,b){ return a.t - b.t; });
+        for (var i=1;i<cs.length;i++) if (cs[i].cum < cs[i-1].cum - 1e-9) o.dips++;
+        o.lastEq = cs.length > 0 && cs[cs.length-1].cum === r.cum;
+        if (cs.length !== rs.length) o.pointWise = false;
+        var acc = 0, j = 0;
+        for (var k=0;k<cs.length && k<rs.length;k++){
+          if (cs[k].t !== rs[k].t) o.sameT = false;
+          if (cs[k].cum !== rs[k].cum) o.identical = false;
+          if (k === cs.length - 1){ if (cs[k].cum !== rs[k].cum + eff) o.pointWise = false; continue; }
+          while (j < dtl.length && dtl[j].t <= cs[k].t + 1e-9){ acc += dtl[j].dmg; j++; }
+          if (Math.abs(cs[k].cum - (rs[k].cum + acc)) > 1e-9) o.pointWise = false;
+        }
+        o.first = cs.length ? cs[0].cum : null;
+        o.rawFirst = rs.length ? rs[0].cum : null;
+        o.prefixFirst = (cs.length && rs.length) ? (cs[0].cum - rs[0].cum) : 0;
+        return o;
+      }
+      var zan = verify('plan_zanfei'), jin = verify('plan_jin');
+      // ⑤ 合成数据（明细乱序 + 有一条结算时刻 2.5 在末点 2 之后，总额按 10 收口）
+      var s = [{t:0,cum:100},{t:1,cum:250},{t:2,cum:400}];
+      var d = [{t:2.5,dmg:7},{t:0.5,dmg:3}];
+      var u = { a: effCumSeries(s, d, 10), e: effCumSeries(s, [], 10),
+                z: effCumSeries([], d, 10), one: effCumSeries([{t:1,cum:5}], d, 10) };
+      // ⑥ 反向自证：换回旧的「常数加法」
+      var bk = effCumSeries, oldZ = null, backZ = null;
+      try {
+        effCumSeries = function(sr, dt, tt){ return (sr || []).map(function(p){ return { t: p.t, cum: p.cum + tt }; }); };
+        oldZ = verify('plan_zanfei');
+      } finally { effCumSeries = bk; backZ = verify('plan_zanfei'); }
+      return JSON.stringify({ zan: zan, jin: jin, u: u, oldZ: oldZ, backZ: backZ });
+    })()`));
+    const z = o.zan, j = o.jin, u = o.u, old = o.oldZ, back = o.backZ;
+    c435 = z.eff > 0 && z.nDtl >= 20 && z.badTime === 0 && Math.abs(z.sumDtl - z.eff) < 1e-9
+      && z.pointWise === true && z.dips === 0 && z.lastEq === true && z.sameT === true
+      && z.nCurve === z.nRaw && z.first < z.rawFirst + z.eff
+      && j.eff === 0 && j.identical === true && j.pointWise === true && j.lastEq === true && j.sameT === true
+      && u.a.length === 3 && u.a[0].cum === 100 && u.a[1].cum === 253 && u.a[2].cum === 410
+      && u.e[0].cum === 110 && u.e[2].cum === 410
+      && u.z.length === 1 && u.z[0].t === 2.5 && u.z[0].cum === 10
+      && u.one.length === 1 && u.one[0].cum === 15
+      && old.pointWise === false && old.lastEq === true          // 旧写法：总额仍相等，但逐点前缀和必须报
+      && back.pointWise === true && back.first === z.first
+      && old.kpi === z.kpi && back.kpi === z.kpi;
+    n435 = "赞菲光 效应 " + z.eff.toFixed(3) + "／" + z.nDtl + " 条结算（明细合计与 effTotal 差 " + (z.sumDtl - z.eff).toExponential(1) + "）"
+      + "｜逐点前缀和 ✓、倒挂 " + z.dips + " 处、末点 == KPI 逐位 ✓（" + Math.round(z.kpi).toLocaleString() + "）"
+      + "｜点数 " + z.nCurve + " == 引擎 " + z.nRaw + "、时刻集合不变"
+      + "｜首点 改前 " + Math.round(z.rawFirst + z.eff).toLocaleString() + " → 改后 " + Math.round(z.first).toLocaleString()
+      + "（该时刻实际只结算 " + Math.round(z.prefixFirst) + "，旧法虚高 " + Math.round(z.eff - z.prefixFirst).toLocaleString() + "）"
+      + "｜今折守 effTotal=0 → 曲线 " + j.nCurve + " 点与引擎逐位相同 ✓"
+      + "｜合成四分支（乱序/超末点/无明细/无曲线点）= " + JSON.stringify([u.a[0].cum, u.a[1].cum, u.a[2].cum, u.e[0].cum, u.z[0].cum, u.one[0].cum])
+      + "｜反向自证：换回常数加法 → 逐点前缀和 " + (old.pointWise ? "仍通过（漏抓 ✗）" : "被抓到 ✓") + "、总额仍 " + Math.round(old.kpi).toLocaleString()
+      + "｜还原后复绿 " + back.pointWise + "、首点回到 " + Math.round(back.first).toLocaleString();
+  } catch (e) { n435 = String(e.message); }
+  add("C435", "累计曲线效应伤害按时效归并(R5)", c435, n435);
+
 
 
 

@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  鸣潮伤害模拟器 · 单文件主程序（v434）
+  鸣潮伤害模拟器 · 单文件主程序（v435）
 ================================================================================
   这个文件把所有「引擎 + 界面 + 存档」都放在一起，方便直接双击运行。
   数据源在 data/*.js，改数据不一定要动这里；改公式/UI 才动本文件。
@@ -9,7 +9,7 @@
     1. 头部样式          <style> ... </style>
     2. 页面骨架          <body> ... 左侧轴 / 右侧结果 / 弹窗
     3. 数据源脚本        data/角色-面板.js、data/角色-技能.js ...
-    4. 主脚本            内联 script 块（2089–13980 行）
+    4. 主脚本            内联 script 块（2089–14021 行）
     5. 弹窗与补充样式    文件末尾 <style> ... </style>
 
   【二、主脚本分层】
@@ -1859,7 +1859,7 @@
         <!-- 累计伤害曲线 + buff色带横轴 -->
         <div class="card" id="secCum" style="margin-bottom:16px">
           <div class="card-h">
-            <h2>时间 · 累计总伤害曲线</h2><span class="hint">从开始造成伤害到当前时刻的累计伤害</span><button id="btnStackLine"
+            <h2>时间 · 累计总伤害曲线</h2><span class="hint">从开始造成伤害到当前时刻的累计伤害（含异常效应伤害，按其结算时刻计入）</span><button id="btnStackLine"
               onclick="toggleStackLine()"
               style="margin-left:auto;font-size:11px;padding:2px 9px;border-radius:4px;cursor:pointer;border:1px solid #e8a33d;background:rgba(232,163,61,.18);color:#e8a33d">层数：开</button>
           </div>
@@ -13740,6 +13740,45 @@
       for (const k in fake) { if (wl[k]) got[k] = fake[k]; }
       return { vars: got };
     }
+    // ============================================================
+    //  累计曲线的【效应伤害按结算时刻归并】（v435 · 审视报告 R5）
+    // ------------------------------------------------------------
+    //  引擎把两条账分开记：
+    //    · `cum` / `cumSeries` 只累计**直伤**（`TL.record` 每击推一个 {t, cum} 点）
+    //    · 异常效应自身造成的伤害另记 `effTotal` + 逐条明细 `effDetail = [{ t: 结算时刻, dmg, … }]`
+    //  曲线要回答的是「到此刻为止一共打了多少」，所以第 i 个点只能加
+    //  **「该时刻及之前已结算」**的那部分效应伤害。
+    //  ★ 旧写法（v356 起）把整轴的 `effTotal` 当**常数**加在每个点上：总额没错，但形状错了 ——
+    //    曲线从 0 秒起就背着全轴效应伤害（赞菲光 0.18s 那一点：此刻实际只结算了 485，
+    //    却被画上整轴的 27,472 → 该点 y 从 17,592 虚增到 44,580，效应部分虚高 56.6 倍）。
+    //  口径（三条，改动时别破）：
+    //    ① **点数与横轴范围不变** —— 点集合仍是直伤命中时刻（实测效应结算时刻全部落在这些点上），
+    //      只修 y 值 → 下方 buff 色带与曲线的像素对齐（`renderBuffStrip(res, maxT)`）不受影响；
+    //    ② **末点用引擎给的 `effTotal` 收口**，不用 Σ 明细 —— 两者是两条浮点累加路径（引擎按
+    //      「每组一次 `effTotal += 组内合计`」，这里按时刻排序逐条加），末位可能差 1ulp，
+    //      用 `effTotal` 才能保证曲线终点与 KPI 总额**逐位相同**；
+    //    ③ 结算时刻若落在最后一个曲线点**之后**（超出直伤时间范围）→ 余量并入末点，
+    //      同样保证末点 == 总额；曲线因此单调不降。
+    // ============================================================
+    function effCumSeries(series, detail, effTotal) {
+      const pts = Array.isArray(series) ? series : [];
+      const dtl = (Array.isArray(detail) ? detail : [])
+        .filter(d => d && isFinite(d.t) && d.dmg)
+        .slice().sort((a, b) => a.t - b.t);
+      const total = effTotal || 0;
+      if (!dtl.length) return pts.map(p => ({ t: p.t, cum: p.cum + total }));
+      let acc = 0, i = 0;
+      const out = [];
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k];
+        if (k === pts.length - 1) { out.push({ t: p.t, cum: p.cum + total }); break; }  // 口径 ②
+        // 1e-9 远小于轴的最小刻度 0.01s，只用来吃掉同一时刻的浮点抖动
+        while (i < dtl.length && dtl[i].t <= p.t + 1e-9) { acc += dtl[i].dmg; i++; }
+        out.push({ t: p.t, cum: p.cum + acc });
+      }
+      if (!out.length) out.push({ t: dtl[dtl.length - 1].t, cum: total });               // 无直伤点也要有终点
+      return out;
+    }
     // ---- 主流程 ----
     function recalc() {
       if (typeof renderHarmPanel === "function") renderHarmPanel();
@@ -13754,7 +13793,9 @@
         // cumSeries 的元素是 {t, cum} 对象（见 TL.record）。这里必须加在 cum 上：
         // 旧写法 `map(v => v + res.effTotal)` 会把对象和数字相加 → 变成字符串 "[object Object]12345"
         // → renderCum 拿到的点是 [undefined, NaN]，ECharts 画不出线，累计曲线就整块消失。
-        if (res.cumSeries) res.cumSeries = res.cumSeries.map(p => ({ t: p.t, cum: p.cum + res.effTotal }));
+        // ★ v435（审视 R5）：不能再加常数 `res.effTotal`（等于把整轴效应伤害全记在 t=0），
+        //   改成按 `effDetail` 的结算时刻做前缀和 —— 见上方 `effCumSeries()` 的三条口径。
+        if (res.cumSeries) res.cumSeries = effCumSeries(res.cumSeries, res.effDetail, res.effTotal);
         ag.total = (ag.total || 0) + res.effTotal;
         ag.effTotal = res.effTotal;
       }
