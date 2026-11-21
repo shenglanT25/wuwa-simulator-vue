@@ -178,7 +178,7 @@ grep 全库（含 `鸣潮伤害模拟器.html` 与 `data\*`）改前共 **22 处
 
 | 项 | 位置 |
 |---|---|
-| 备份（改前） | `C:\002START\鸣朝伤害模拟器2\_backup\v427-gndeep下线\pre\`（`鸣潮伤害模拟器.html` + `data\*` 全量 + `audit-duplicates.mjs`/`baseline-gen.mjs`/`test-engine.mjs`/`赞妮.json` + `fp-pre-rows.txt`） |
+| 备份（改前） | `C:\002START\鸣潮伤害模拟器2\_backup\v427-gndeep下线\pre\`（`鸣潮伤害模拟器.html` + `data\*` 全量 + `audit-duplicates.mjs`/`baseline-gen.mjs`/`test-engine.mjs`/`赞妮.json` + `fp-pre-rows.txt`） |
 | 指纹存档 | 同上 `fp-pre-rows.txt`（改前）与 `_backup\v427-gndeep下线\fp-post-final-rows.txt`（改后），SHA256 相同 |
 | 探针 | `.jxai\tmp\b427\p1.mjs`（列全库带 `effect`/`gn` 的技能）、`.jxai\tmp\b427\probe-unit.mjs`（注入比值实测） |
 | 交付包 | `node _scripts\pack.mjs` → `鸣潮伤害计算器-v427-20261120.zip` |

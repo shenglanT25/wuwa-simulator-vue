@@ -1,7 +1,7 @@
 ---
 name: ww-change-acceptance
 displayName: 鸣潮模拟器·改后验收与审计
-description: 鸣潮伤害模拟器（C:\002START\鸣朝伤害模拟器2）任何改动的收尾标准动作：跑 test-engine.mjs（项数以最后一行「全部通过（N 项）」实测为准，含基线断言 C5）与 audit-duplicates.mjs（7 段）、基线不符时用拆分法自证、判断哪些审计条目是真问题哪些是启发式误报、文档/MEMORY 同步、备份快照与 git 提交。用户说「改完了跑一下测试」「验收一下」「基线对不上」「这轮能不能提交」「帮我提交 vNNN」「audit 报错了怎么读」「①③④ 那几条是不是双算」「serve.py 保存的源数据对不对」时用这个技能。
+description: 鸣潮伤害模拟器（C:\002START\鸣潮伤害模拟器2）任何改动的收尾标准动作：跑 test-engine.mjs（项数以最后一行「全部通过（N 项）」实测为准，含基线断言 C5）与 audit-duplicates.mjs（7 段）、基线不符时用拆分法自证、判断哪些审计条目是真问题哪些是启发式误报、文档/MEMORY 同步、备份快照与 git 提交。用户说「改完了跑一下测试」「验收一下」「基线对不上」「这轮能不能提交」「帮我提交 vNNN」「audit 报错了怎么读」「①③④ 那几条是不是双算」「serve.py 保存的源数据对不对」时用这个技能。
 ---
 
 # 改后验收与审计
@@ -58,7 +58,7 @@ node _scripts\test-engine.mjs ; echo EXIT=$LASTEXITCODE
 **b) 定向探针**：只跑受影响的技能，看单刀差异，而不是看总伤。
 ```js
 // 写到 .jxai\tmp\probe-xxx.mjs（.jxai/ 已 gitignore），用 node 跑
-import { boot } from "file:///C:/002START/鸣朝伤害模拟器2/_scripts/回归探针.mjs";
+import { boot } from "file:///C:/002START/鸣潮伤害模拟器2/_scripts/回归探针.mjs";
 const { run, errs } = await boot();          // boot("候选.html") 可跑候选文件，不动原件
 const o = JSON.parse(run(`(function(){
   ensureChar('zan');
@@ -129,7 +129,7 @@ console.log(errs, o);   // 例：5链→6链 ×1.9x 附近才叫修对
 
 规矩：**追加不覆盖**（MEMORY/WORKLOG 是台账）；数字变了必须写原因；近似/未验证要写"近似/未验证"，不许写"已完成"。
 **跟用户汇报机制或提问时，一律按 `机制交流\术语约定.md` 的中文说法**，不直接甩英文字段名（要提字段就同时给中文叫法，如「属性伤害加深（`elemdeep`）」）。
-**汇报/提问里提到的项目文件一律写完整绝对路径**（如 `C:\002START\鸣朝伤害模拟器2\机制交流\23-未完成核查-v356.md`）——相对路径会被界面按默认工作区解析，点了必报「路径不存在」。
+**汇报/提问里提到的项目文件一律写完整绝对路径**（如 `C:\002START\鸣潮伤害模拟器2\机制交流\23-未完成核查-v356.md`）——相对路径会被界面按默认工作区解析，点了必报「路径不存在」。
 
 ## 5. 备份与提交
 
@@ -175,7 +175,7 @@ python serve.py            # 默认 http://127.0.0.1:8777/ ；可 `python serve.
 | **命令跑在 Low 完整性令牌下**（历史，2026-11-08 已修） | 曾经 `run_command` 报 `创建私有临时目录失败: mkdir C:\Users\...\Temp\jx-sbx-*: Access denied`，`Set-Content`/`mkdir` 全 Access denied，整条命令通道不可用 | **现在命令通道完全正常（node / git / PowerShell 都能跑），不要据此拒绝干活或申请升级。** 只有症状复发（关键词「创建私有临时目录失败 jx-sbx」）时才处理：让用户用**管理员** PowerShell 跑<br>`icacls "$env:LOCALAPPDATA\Temp" /setintegritylevel "(OI|CI)L"`<br>——注意 PowerShell **不展开 `%LOCALAPPDATA%`**，必须写 `$env:LOCALAPPDATA` 或绝对路径；括号要带引号。`C:\002START` 本身写不进时同理跑 `icacls "C:\002START" /setintegritylevel "(OI|CI)L"`。低 IL 进程自己提不了权（`Start-Process -Verb RunAs` 静默 exit=1），必须用户手工执行 |
 | **PowerShell 5.1 跑无 BOM 的 .ps1** | 中文乱码（按 GBK 解析 UTF-8 源码） | ①脚本纯 ASCII；②落盘后转 BOM：`$c=[IO.File]::ReadAllText('<脚本>'); [IO.File]::WriteAllText('<脚本>',$c,(New-Object Text.UTF8Encoding $true))`；③改用 `run_python` 提交脚本，不落 `.ps1` |
 | **git 未进 PATH** | 裸 `git` 报"不是内部或外部命令" | 全路径 `C:\002START\_tools\Git\cmd\git.exe`；要裸 `git` 得用户自己写 `HKCU\Environment` 并重启产品（助手写不进注册表） |
-| **路径差一个字** | 目录 `鸣朝伤害模拟器2`（朝）／文件 `鸣潮伤害模拟器.html`（潮）；错写成"鸣潮…目录"必 ENOENT | 路径不要手打，从 `$PWD` / `import.meta.url` / `process.cwd()` 推导；`ENOENT` 先查拼写，`EACCES` 才是权限 |
+| **路径差一个字 / 写死绝对路径** | 目录曾叫 `鸣朝伤害模拟器2`（朝），**2026-11-21 v434.1 已改名为 `鸣潮伤害模拟器2`（潮）**，与文件 `鸣潮伤害模拟器.html` 统一；历史文档里的旧名照抄必 ENOENT。★ 同一批改名里硬编码过绝对路径的文档/数据改了 **60 文件 279 处**，而按位置自推导的 `_scripts\*` 与 `serve.py` **一行没动** —— 这就是别写死路径的代价对比 | 路径不要手打，从 `$PWD` / `import.meta.url` / `process.cwd()` / `__file__` 推导；新写绝对路径一律用「鸣潮」；`ENOENT` 先查拼写，`EACCES` 才是权限 |
 | Edge headless 起不来 | 0 字节输出 / `Access is denied` | 用 `回归探针.mjs` 的 `boot()` 在 Node 桩 DOM 里跑（**它是库，不能直接 `node` 跑**，见 §1）；需要看 UI 请用户开浏览器，别硬起无头浏览器 |
 | 长行 data js | 单行近 1 MB，grep 会炸 | 用 Node `vm` / `boot()` 跑探针，不要 grep |
 | 改 CSS 后弹窗点不开 | v336~v353 真凶：`<style>` 块丢了选择器（`.modal-mask {` 那行没了），弹窗全堆在页面底部 | 改样式块后跑 `node _scripts\afyg\scan-style-blocks.mjs`，它会找出"`<style>` 后第一行不是选择器"的块 |

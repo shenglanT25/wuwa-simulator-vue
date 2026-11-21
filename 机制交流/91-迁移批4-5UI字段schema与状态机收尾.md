@@ -143,7 +143,7 @@ window.DATA_AXIS_FIELDS = {
 ### 5.1 口径（可复现，不靠「看着像」）
 
 ```powershell
-cd C:\002START\鸣朝伤害模拟器2
+cd C:\002START\鸣潮伤害模拟器2
 node _scripts\audit-role-branches.mjs          # 退出码 0 = B1~B4 全 0；--json 机器可读；--strict 连 N1 也要求 0
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: ww-mechanic-intake
 displayName: 鸣潮模拟器·机制接入
-description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进鸣潮伤害模拟器（C:\002START\鸣朝伤害模拟器2）的标准流程：查 appfeng 原文 → 判数据权威与冲突 → 改 data\增益-BUFFS.js 与引擎动态状态 → 补测试 → 跑全量测试（项数看最后一行「全部通过（N 项）」）与基线 → 同类项回扫 → 回写机制文档与 MEMORY.md。用户说「把 X 的机制接进来」「按原文接 X 的 C3」「这个共鸣链/武器/套装还没做」「某机制现在是固定 1 层/近似值，做成真层数」「新角色入库」「这刀伤害算得不对，按原文改」时用这个技能。
+description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进鸣潮伤害模拟器（C:\002START\鸣潮伤害模拟器2）的标准流程：查 appfeng 原文 → 判数据权威与冲突 → 改 data\增益-BUFFS.js 与引擎动态状态 → 补测试 → 跑全量测试（项数看最后一行「全部通过（N 项）」）与基线 → 同类项回扫 → 回写机制文档与 MEMORY.md。用户说「把 X 的机制接进来」「按原文接 X 的 C3」「这个共鸣链/武器/套装还没做」「某机制现在是固定 1 层/近似值，做成真层数」「新角色入库」「这刀伤害算得不对，按原文改」时用这个技能。
 ---
 
 # 机制接入：把原文变成可算的机制
@@ -39,7 +39,7 @@ description: 把某个角色/共鸣链/技能/武器/套装的官方原文接进
 
 项目铁律（用户明确要求，违反会被打回）：
 - **跟用户讨论机制时一律用游戏原文里的中文说法**，术语对照与「判断范围（正例/反例）」以 `机制交流\术语约定.md` 为准，**不直接甩英文字段名**（`zone:"elemdeep"`、`elemType`、`onlySkills` 这类只出现在代码与文档里，跟用户说话要换成「属性伤害加深」「生效范围」这样的中文）。
-- **向用户汇报或提问时，提到项目里的文件必须写完整绝对路径**（如 `C:\002START\鸣朝伤害模拟器2\机制交流\术语约定.md`），不要写相对路径（如 `机制交流\术语约定.md`）——相对路径会被界面按默认工作区（`C:\001STAR\...\默认工作区`）解析成不存在的路径，用户点了会报「打开失败：路径不存在」。本技能正文里的相对路径只是给 AI 看的干活 shorthand，转述给用户时要补全。
+- **向用户汇报或提问时，提到项目里的文件必须写完整绝对路径**（如 `C:\002START\鸣潮伤害模拟器2\机制交流\术语约定.md`），不要写相对路径（如 `机制交流\术语约定.md`）——相对路径会被界面按默认工作区（`C:\001STAR\...\默认工作区`）解析成不存在的路径，用户点了会报「打开失败：路径不存在」。本技能正文里的相对路径只是给 AI 看的干活 shorthand，转述给用户时要补全。
 - 不加兼容层（`LEGACY_SKILL_MAP` 那类）——直接改数据。
 - 不统一技能 `code`（`a1` 与 `a01` 各自保留源文件原样）。
 - 不擅自改用户浏览器 `localStorage` 里的轴；也不要把用户数据注入 HTML。
@@ -193,7 +193,7 @@ node _scripts\test-engine.mjs ; echo EXIT=$LASTEXITCODE
 - 只想点查一件事，写临时探针到 `.jxai\tmp\`（`.jxai/` 已 gitignore，不污染工作区）：
 
 ```js
-import { boot } from "file:///C:/002START/鸣朝伤害模拟器2/_scripts/回归探针.mjs";
+import { boot } from "file:///C:/002START/鸣潮伤害模拟器2/_scripts/回归探针.mjs";
 const { run, errs } = await boot();      // boot("候选.html") 可以跑候选文件，不覆盖原件
 console.log(errs);
 console.log(run("JSON.stringify(PLANS.map(p=>[p.id,Math.round((applyPlan(p.id),recalc(),LAST_RES.cum))]))"));
@@ -256,7 +256,7 @@ console.log(run("JSON.stringify(PLANS.map(p=>[p.id,Math.round((applyPlan(p.id),r
 | **git 没进 PATH** | `git` 不是内部或外部命令 | 用全路径 `C:\002START\_tools\Git\cmd\git.exe`；写脚本里也一样。想让裸 `git` 可用得用户自己写 `HKCU\Environment`（助手写不进注册表）并重启产品 |
 | 远程 git 操作 | 沙箱内 `fetch/pull/push` 必失败（受限令牌硬限制） | 用 `git_sync` 工具；本地 `status/add/commit/log` 直接命令行即可 |
 | Edge headless | 沙箱里起不来，0 字节输出 | 用 Node 桩 DOM：`回归探针.mjs` 的 `boot()`（**它是库，得自己写脚本 import，不能直接 `node` 跑**，见 §8）；UI 视觉问题必须让用户开浏览器看，别硬猜 |
-| 路径字差一个字 | `鸣朝伤害模拟器2`（朝）目录 vs `鸣潮伤害模拟器.html`（潮）文件；写错成"鸣潮…目录"会 ENOENT，重试也救不了 | 路径从 `$PWD`/`import.meta.url`/`process.cwd()` 取，不要手打；`ENOENT` 先查拼写，`EACCES` 才是权限 |
+| 路径字差一个字 / 写死绝对路径 | 目录曾叫 `鸣朝伤害模拟器2`（朝），**2026-11-21 v434.1 已改名为 `鸣潮伤害模拟器2`（潮）**，与 `鸣潮伤害模拟器.html` 统一；旧名只活在历史记录里，照抄会 ENOENT 且重试救不了 | 路径从 `$PWD`/`import.meta.url`/`process.cwd()`/`__file__` 取，不要手打；新路径一律用「鸣潮」；`ENOENT` 先查拼写，`EACCES` 才是权限 |
 | PowerShell 里 `&&` / `\|\|` | 5.1 不支持 | 分号或分两条命令 |
 | 多会话并发 | 另一会话同时改同一工作区，文件时间戳会变、测试会飘 | 动手前读 `WORKLOG.md` 认领；改完立刻跑测试 |
 

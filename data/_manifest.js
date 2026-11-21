@@ -13,7 +13,7 @@ window.DATA_MANIFEST = {
   schemaVer: 1,
   build: "v424",
   updated: "2026-11-19",
-  workspace: "C:\\002START\\鸣朝伤害模拟器2",
+  workspace: "C:\\002START\\鸣潮伤害模拟器2",
   // status: live = 引擎已 <script> 载入；draft = 已建但未接线（改它不影响计算）
   files: [
     { file: "角色-面板.js", vars: ["DATA_CHARS", "DATA_CHAR_DB", "DATA_CHAR_TAG"], layer: "char", status: "live", note: "60 角色静态面板 + 标签（elem/wt/role/jxResp/harmResp/duetResp/shieldOnHit）" },
