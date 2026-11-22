@@ -4327,12 +4327,15 @@ window.DATA_STATES = {
         on: "hit", phase: "afterEffects", when: { skills: ["e02", "e03", "e04", "e05"] },
         if: "seq.n >= 4 && (seq.max >= 3 || (seq.max === 2 && seq.pairs < 2))",
         buff: [{
-          id: "yh_combo", zone: "mult", onlySkills: ["e11"],
+          // ★ v458 M2d A-14｜原文逐字（1106.json skill[2]【诗中物】）「…·对偶：拥有一对相同的【吉兆】时。诗中物造成的**伤害提升**70%。」
+          //   「·联珠：拥有三个相同的【吉兆】时。诗中物造成的**伤害提升**175%。」→ 原文无「倍率」二字、点名具体技能 e11 ⇒ `zone:"dmg"`；
+          //   C2【堂侧酣睡】「伤害提升效果**额外生效一次**」⇒ 值 ×2 的语义不变。⚠ 釉瑚在 AXES 里 ⇒ --vs-archive 必报。
+          id: "yh_combo", zone: "dmg", onlySkills: ["e11"],
           value: "(seq.max >= 3 ? 1.75 : 0.70) * (chain >= 2 ? 2 : 1)",
           start: "t", end: "t + 10", forChr: ["{self}"], scope: "self",
           name: "诗中物·{seq.max >= 4 ? '合说·联珠' : (seq.max >= 3 ? '联珠' : '对偶')}{chain >= 2 ? '（2链额外一次）' : ''}",
         }],
-        why: "吉兆组合：三个以上相同 = 联珠（四个全同 = 合说·联珠）倍率 +175%；只有一组两个相同 = 对偶 +70%；" +
+        why: "吉兆组合：三个以上相同 = 联珠（四个全同 = 合说·联珠）伤害提升 175%；只有一组两个相同 = 对偶 +70%；" +
           "mingzuo C2【巧夺天工】——「组合效果额外生效一次」（本实现按值 ×2）",
       },
       {

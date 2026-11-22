@@ -5,14 +5,14 @@
  "canonKey": "釉瑚",
  "elem": "冷凝",
  "role": "副C/治疗辅",
- "generatedAt": "2026-11-22T13:34:31.500Z",
+ "generatedAt": "2026-11-22T20:51:05.402Z",
  "engine": {
-  "git": "dc4bf6e",
+  "git": "e6f5a9d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2481431
+   "plan_zanfei": 2476048
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1034,13 +1034,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 41484.216,
+    "targetDmg": 28986.721,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
-      "mult": 1023.275,
-      "dmg": 41484.216,
+      "mult": 372.1,
+      "dmg": 28986.721,
       "auto": 0
      }
     ],
@@ -1052,15 +1052,15 @@
      "wp:釉瑚:top:er",
      "yh_combo"
     ],
-    "ratio": 2.749999901,
+    "ratio": 1.921537576,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     2,
-     3.2
+     1.86,
+     1.98
     ]
    },
-   "note": "四个吉兆（三同一异 → 联珠 +175%）→ 诗中物 e11 倍率 ×(1+1.75)，0 链不含 C2 的「额外一次」",
+   "note": "四个吉兆（三同一异 → 联珠 伤害提升175%）→ 诗中物 e11 的**增伤桶** +1.75（v458 起，原文无「倍率」二字）；比值自算 = (1.899+1.75)/1.899 = 1.921539；0 链不含 C2 的「额外生效一次」。旧区间 [2.0,3.2] 是倍率口径（×2.75）标的，已作废",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1282,13 +1282,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 67883.263,
+    "targetDmg": 42888.273,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
-      "mult": 1674.45,
-      "dmg": 67883.263,
+      "mult": 372.1,
+      "dmg": 42888.273,
       "auto": 0
      }
     ],
@@ -1300,15 +1300,15 @@
      "wp:釉瑚:top:er",
      "yh_combo"
     ],
-    "ratio": 4.499999867,
+    "ratio": 2.843075219,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     3.4,
-     5
+     2.76,
+     2.93
     ]
    },
-   "note": "2 链「对偶/联珠/合说 额外生效一次」→ 联珠 1.75×2 = 3.5 → 倍率 ×4.5（比 0 链那档再高一截，链门对照）",
+   "note": "2 链「对偶/联珠/合说 额外生效一次」→ 联珠 1.75×2 = 3.5 加进**增伤桶** ⇒ 比值 (1.899+3.5)/1.899 = 2.843075（v458 起；旧 [3.4,5.0] 是倍率口径 ×4.5，作废）；与 0 链那张成对 = 链门对照",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },

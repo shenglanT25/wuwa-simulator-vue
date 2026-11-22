@@ -5,14 +5,14 @@
  "canonKey": "景燃",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-22T17:57:24.011Z",
+ "generatedAt": "2026-11-22T20:51:06.755Z",
  "engine": {
-  "git": "2cc030d",
+  "git": "e6f5a9d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2481431
+   "plan_zanfei": 2476048
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"

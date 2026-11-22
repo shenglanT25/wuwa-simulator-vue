@@ -5,14 +5,14 @@
  "canonKey": "相里要",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-22T13:34:31.698Z",
+ "generatedAt": "2026-11-22T20:51:05.603Z",
  "engine": {
-  "git": "dc4bf6e",
+  "git": "e6f5a9d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2481431
+   "plan_zanfei": 2476048
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1382,49 +1382,49 @@
     }
    ],
    "expect": {
-    "targetDmg": 67433.596,
+    "targetDmg": 55690.794,
     "targetHits": 7,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 1040.266,
-      "dmg": 45563.24,
+      "mult": 638.2,
+      "dmg": 37628.915,
       "auto": 0
      },
      {
       "idx": 3,
-      "mult": 83.221,
-      "dmg": 3645.059,
+      "mult": 51.056,
+      "dmg": 3010.313,
       "auto": 0
      },
      {
       "idx": 4,
-      "mult": 83.221,
-      "dmg": 3645.059,
+      "mult": 51.056,
+      "dmg": 3010.313,
       "auto": 0
      },
      {
       "idx": 5,
-      "mult": 83.221,
-      "dmg": 3645.059,
+      "mult": 51.056,
+      "dmg": 3010.313,
       "auto": 0
      },
      {
       "idx": 6,
-      "mult": 83.221,
-      "dmg": 3645.059,
+      "mult": 51.056,
+      "dmg": 3010.313,
       "auto": 0
      },
      {
       "idx": 7,
-      "mult": 83.221,
-      "dmg": 3645.059,
+      "mult": 51.056,
+      "dmg": 3010.313,
       "auto": 0
      },
      {
       "idx": 8,
-      "mult": 83.221,
-      "dmg": 3645.059,
+      "mult": 51.056,
+      "dmg": 3010.313,
       "auto": 0
      }
     ],
@@ -1437,15 +1437,15 @@
      "wp:相里要:top:elem:ALL",
      "xly_c3_mult"
     ],
-    "ratio": 2.213880583,
+    "ratio": 1.82835819,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     2.15,
-     2.28
+     1.77,
+     1.89
     ]
    },
-   "note": "「吃」：C3【邃古的遗墟】「施放思维矩阵后…应刃/基本推衍/一相万殊/万方法则伤害提升63%，持续24秒」＋C2 爆伤30% ＋ 固有睿知导电+20%。v383 把 C3 从「常驻」改成 **r1 触发的 24 秒窗口**",
+   "note": "「吃」：C3【邃古的遗墟】「施放思维矩阵后…应刃/基本推衍/一相万殊/万方法则**伤害提升**63%，持续24秒」（v458 起落**增伤区**）＋专武解放增伤 48% ＋C2 爆伤30%。v383 把 C3 从「常驻」改成 r1 触发的 24 秒窗口",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },

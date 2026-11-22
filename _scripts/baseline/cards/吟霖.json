@@ -5,14 +5,14 @@
  "canonKey": "吟霖",
  "elem": "导电",
  "role": "副C/辅助",
- "generatedAt": "2026-11-22T13:34:31.966Z",
+ "generatedAt": "2026-11-22T20:51:05.860Z",
  "engine": {
-  "git": "dc4bf6e",
+  "git": "e6f5a9d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2481431
+   "plan_zanfei": 2476048
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -644,13 +644,13 @@
     },
     {
      "chain": 5,
-     "dmg": 86602.262,
+     "dmg": 66834.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1631.84,
-       "dmg": 86602.262,
+       "mult": 815.92,
+       "dmg": 66834.355,
        "auto": 0
       }
      ],
@@ -663,13 +663,13 @@
     },
     {
      "chain": 6,
-     "dmg": 86602.262,
+     "dmg": 66834.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 1631.84,
-       "dmg": 86602.262,
+       "mult": 815.92,
+       "dmg": 66834.355,
        "auto": 0
       }
      ],
@@ -688,7 +688,7 @@
    "condWhy": "5 链「破天雷灭击命中带有缚罪标记/惩罚印记的目标时，伤害提升100%」→ 卡上填「缚罪标记=1」把门打开",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=86602.262（共 2 档）"
+   "verifyNote": "链敏感：断点 c5=66834.355（共 2 档）"
   },
   {
    "id": "case/吟霖/z1",

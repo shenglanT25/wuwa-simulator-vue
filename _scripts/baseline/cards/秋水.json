@@ -5,14 +5,14 @@
  "canonKey": "秋水",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-11-22T13:34:31.865Z",
+ "generatedAt": "2026-11-22T20:51:05.772Z",
  "engine": {
-  "git": "dc4bf6e",
+  "git": "e6f5a9d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2481431
+   "plan_zanfei": 2476048
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -592,13 +592,13 @@
     },
     {
      "chain": 4,
-     "dmg": 3247.141,
+     "dmg": 2888.285,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 77.545,
-       "dmg": 3247.141,
+       "mult": 59.65,
+       "dmg": 2888.285,
        "auto": 0
       }
      ],
@@ -611,13 +611,13 @@
     },
     {
      "chain": 5,
-     "dmg": 3670.166,
+     "dmg": 3213.689,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 77.545,
-       "dmg": 3670.166,
+       "mult": 59.65,
+       "dmg": 3213.689,
        "auto": 0
       }
      ],
@@ -631,13 +631,13 @@
     },
     {
      "chain": 6,
-     "dmg": 3670.166,
+     "dmg": 3213.689,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 77.545,
-       "dmg": 3670.166,
+       "mult": 59.65,
+       "dmg": 3213.689,
        "auto": 0
       }
      ],
@@ -653,7 +653,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=2497.801 / c4=3247.141 / c5=3670.166（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=2497.801 / c4=2888.285 / c5=3213.689（共 4 档）"
   },
   {
    "id": "case/秋水/r1",

@@ -1,5 +1,22 @@
 // 增益数据 BUFFS（P2c：从 鸣潮伤害模拟器.html 搬出，纯数据，无逻辑）
 // 字段说明见 重构设计\02-数据契约.md 第 2 节
+//
+// ★ v458（M2d 乘区族回扫）：**「伤害提升/伤害加成提升」≠「倍率提升」**，两批条目一起改正。
+//   判据（项目已成文，三处，不是本批新发明的口径）：
+//     · `机制交流\术语约定.md` §3.3 正例「造成的伤害提高 10%」／反例「衍射伤害提高」（要属性）；
+//       §3.4 反例明写「共鸣解放**倍率** +130%（倍率）」；§5「倍率提升·乘性 → zone:"mult"」正例只有一条
+//       「该技能**倍率**提高 50%」；
+//     · `_scripts\dump_chains.py:40`（每条共鸣链接入都跑过的生成器口径）＋产物
+//       `_docs\共鸣链原文汇总.md:6`：「伤害提升/加成→增伤 · **倍率提升→倍率**」。
+//   落点选择沿用既有写法（**增伤侧按限定语选区**，D156 判据同源）：
+//     点名具体技能 → `zone:"dmg"` + `onlySkills`（先例 `xk_talent_z21`/`ch__3_deep_37`/`mo_c6_dmg`/
+//     `ls_c6_dmg`/`da_c5_dmg`/`yy_c2_dmg`）；技能类型名 → `zone:"skill"`+`type`（先例 `ch__3_skill_55/56`
+//     凌阳 C3 同角色同措辞、`ch__5_skill_33` 布兰特 C5、`chun_t_skill` 椿固有）；属性名 → `zone:"elem"`+`elemType`
+//     （先例 `chun_t_elem`、`suo_gy_elem`）。本批 14 条全部是**点名具体技能**那一型，故一律 `zone:"dmg"`。
+//   ⚠ 这批条目的 `name` 原先被改写成「倍率+X%」（例：原文「的伤害提升95%」→ name「释羽倍率+95%」），
+//     所以「按名字回查原文」必然看不见 —— 与 v454 §0 盲区 7 同一失效模式。本批 name 一并改回原文措辞。
+//   改动清单（13 静态 + 1 动态 `yh_combo` 在 `data\机制-状态.js`）、逐条原文与数字差见
+//   `_work\v458-乘区族回扫.md`；反向自证与断言 = `_scripts\test-engine.mjs` **C481**。
 window.DATA_BUFFS = [
   // —— 赞妮自身 ——
   // ★ v390 B12：`zan_bp`（攻击+12%）/ `zan_bc`（暴击+8%）已删 —— 突破属性改由引擎 `brkOf()` 统一读
@@ -132,7 +149,10 @@ window.DATA_BUFFS = [
   { id:"lum_c1_crit", chr:"漂泊者-衍射", chain:1, skills:["e01","e11","e12"], dur:7, zone:"crit", value:0.15, name:"光主1链·始源纪行·暴击+15%(7s)", who:"漂泊者-衍射" },
   { id:"lum_c6_res", chr:"漂泊者-衍射", chain:6, skills:["e01","e11","e12"], dur:20, zone:"res", elemType:"衍射", value:-0.10, team:true, name:"光主6链·长路归鸣·衍射抗-10%(20s)", who:"漂泊者-衍射" },
   //   固有【屏息】「普攻**浮声千斩·回声**的伤害提升60%」→ 回声两段 a11/a12 ×1.6（此前全库 0 条目）
-  { id:"lum_pass_pingxi", chr:"漂泊者-衍射", skill:"任意", dur:999, zone:"mult", value:0.60, onlySkills:["a11","a12"], name:"光主固有·屏息·回声伤害倍率+60%", who:"漂泊者-衍射" },
+  // ★ v458 M2d A-01｜原文逐字（1501.json skill[6] 固有【屏息】）「普攻浮声千斩·回声的**伤害提升**60%。」
+  //   原文没有「倍率」二字 → 增伤侧；点名具体技能（浮声千斩·回声 = a11/a12）→ `zone:"dmg"` + `onlySkills`。
+  //   ⚠ 她**在** 赞菲光 预设队（sub2）⇒ 本条改落区会动 plan_zanfei 基线（Wu 2026-11-23 拍板「按原文修正 + 重定基线常量」）。
+  { id:"lum_pass_pingxi", chr:"漂泊者-衍射", skill:"任意", dur:999, zone:"dmg", value:0.60, onlySkills:["a11","a12"], name:"光主固有·屏息·浮声千斩·回声伤害提升60%", who:"漂泊者-衍射" },
   //   固有【静聆】「施放重击**鸣奏**后，漂泊者的攻击提升15%，持续5秒。」→ 触发点 z11（重击·鸣奏）
   { id:"lum_pass_jingling", chr:"漂泊者-衍射", skill:"z11", dur:5, zone:"atk", value:0.15, name:"光主固有·静聆·鸣奏后攻击+15%(5s)", who:"漂泊者-衍射" },
   // —— v311：光主6链 ——
@@ -723,7 +743,9 @@ window.DATA_BUFFS = [
   { id:"tq_c2_crit", chr:"桃祈", chain:2, skill:"r1", dur:999, zone:"crit", value:0.2, name:"桃祈2链·不动如山暴击+20%", who:"桃祈" },
   { id:"tq_c6_na", chr:"桃祈", chain:6, dur:999, requires:"shield", zone:"skill", type:"普攻", value:0.40, name:"桃祈6链·护盾期间普攻+40%", who:"桃祈" },
   { id:"tq_c6_hv", chr:"桃祈", chain:6, dur:999, requires:"shield", zone:"skill", type:"重击", value:0.40, name:"桃祈6链·护盾期间重击+40%", who:"桃祈" },
-  { id:"tq_c5_mult", chr:"桃祈", chain:5, skill:"任意", onlySkills:["a21","a22","a23"], dur:999, zone:"mult", value:0.50, name:"桃祈5链·攻防转换倍率+50%", who:"桃祈" },
+  // ★ v458 M2d A-02｜原文逐字（1601.json mingzuo[4] 桃祈 C5【解市井民忧】）「共鸣回路攻防转换的**伤害提升**50%…」
+  //   点名具体技能（攻防转换 = a21/a22/a23）→ `zone:"dmg"` + `onlySkills`；原文无「倍率」二字。
+  { id:"tq_c5_mult", chr:"桃祈", chain:5, skill:"任意", onlySkills:["a21","a22","a23"], dur:999, zone:"dmg", value:0.50, name:"桃祈5链·攻防转换伤害提升50%", who:"桃祈" },
 
   // ===== P6b：共鸣链·倍率类（mult / multType，25 条）=====
   { id:"mu_2", chr:"漂泊者-导电", chain:3, dur:999, zone:"mult", value:0.2, onlySkills:["e11"], name:"漂泊者-导电3链·倍率+20%(s16)", who:"漂泊者-导电" },
@@ -847,13 +869,19 @@ window.DATA_BUFFS = [
   // ★ v384 B9：C2 触发点按离火来源改（原文只写 心眼·征 / 心眼·冲 / 共鸣解放）
   { id:"cl_c2_crit", chr:"长离", chain:2, skills:["a11","a21","r1"], forChr:["长离"], dur:8, zone:"crit", value:0.25, name:"长离2链·获得离火时暴击+25%(8s)", who:"长离" },
   { id:"cl_c6_def", chr:"长离", chain:6, skill:"任意", forChr:["长离"], dur:999, zone:"def", value:0.40, onlySkills:["e1","a11","a21","z21","r1"], name:"长离6链·赫羽/焚身/离火无视40%防御", who:"长离" },
-  { id:"yl_c1_mult", chr:"吟霖", chain:1, skills:["e01","e11"], onlySkills:["e01","e11"], dur:999, zone:"mult", value:0.70, name:"吟霖1链·磁殛咆哮/召雷磁爆倍率+70%", who:"吟霖" },
+  // ★ v458 M2d A-04｜原文逐字（1302.json mingzuo[0] C1【矛盾的抉择】）「共鸣技能磁殛咆哮和召雷磁爆**伤害提升**70%。」
+  //   类型词「共鸣技能」+ 点名具体技能（e01/e11）⇒ 按「点名具体技能」那一档落 `dmg`+`onlySkills`（同构先例 ch__3_deep_37 长离）。
+  { id:"yl_c1_mult", chr:"吟霖", chain:1, skills:["e01","e11"], onlySkills:["e01","e11"], dur:999, zone:"dmg", value:0.70, name:"吟霖1链·磁殛咆哮/召雷磁爆伤害提升70%", who:"吟霖" },
   // ★ v383 B8：相里要 3 链【邃古的遗墟】「施放共鸣解放【思维矩阵】后，获得效果：共鸣技能【应刃】、【基本推衍】、
   //   【一相万殊】或【万方法则】伤害提升63%，持续24秒，该效果最多可触发5次」→ 旧条目 `skill:"任意"`（常驻，没有窗口）
   //   与原文不符（23 号 P2 挂着的欠账）：改成 **r1 触发 + 24 秒窗口**，并把漏掉的【基本推衍】e01 补进 onlySkills。
   //   「最多可触发5次」是否=可叠 5 层 63%（上限 315%）原文没写清 → **列待拍板（Q4）**，当前仍按单层 0.63。
-  { id:"xly_c3_mult", chr:"相里要", chain:3, skill:"r1", onlySkills:["e01","e11","e21","r5"], dur:24, zone:"mult", value:0.63, name:"相里要3链·应刃/基本推衍/一相万殊/万方法则倍率+63%(思维矩阵后24s)", who:"相里要" },
-  { id:"qs_c4_mult", chr:"秋水", chain:4, skill:"任意", onlySkills:["e11"], dur:999, zone:"mult", value:0.30, name:"秋水4链·雾化子弹倍率+30%", who:"秋水" },
+  // ★ v458 M2d A-05｜原文逐字（1305.json mingzuo[2] C3【邃古的遗墟】）「…共鸣技能应刃、共鸣技能基本推衍、共鸣技能一相万殊或共鸣技能万方法则**伤害提升**63%，持续24秒…」
+  //   点名具体技能（e01/e11/e21/r5）→ `zone:"dmg"`；触发窗（skill:"r1" + dur:24 + 最多 5 次由旧实现沿用）一字未动。⚠ 她在 AXES 里 ⇒ --vs-archive 必报。
+  { id:"xly_c3_mult", chr:"相里要", chain:3, skill:"r1", onlySkills:["e01","e11","e21","r5"], dur:24, zone:"dmg", value:0.63, name:"相里要3链·应刃/基本推衍/一相万殊/万方法则伤害提升63%(思维矩阵后24s)", who:"相里要" },
+  // ★ v458 M2d A-06｜原文逐字（1403.json mingzuo[3] C4【终幕的黑花】）「共鸣技能雾化子弹**伤害提升**30%，共鸣回路迷雾潜行状态下秋水受到的伤害降低30%。」
+  //   前半＝点名具体技能 → `dmg`；后半＝受到的伤害降低 → 防御区（另一条 ch__*，与本条无关）。
+  { id:"qs_c4_mult", chr:"秋水", chain:4, skill:"任意", onlySkills:["e11"], dur:999, zone:"dmg", value:0.30, name:"秋水4链·雾化子弹伤害提升30%", who:"秋水" },
   // ★ v386 B10：秋水 6 链两条按原文重写（1403.json mingzuo C6：「共鸣解放雾里观花的效果会使暴击额外提升8%，
   //   秋水的**重击**穿过【虚实之门】时，伤害额外提升50%」）：
   //   ① `qs_c6_crit` 的 30 秒是旧近似 → 按原文 r1 的【虚实之门】「持续10秒」收成 10 秒窗口；
@@ -868,21 +896,27 @@ window.DATA_BUFFS = [
   { id:"yn_c6_mult", chr:"尤诺", chain:6, skill:"任意", onlySkills:["e4"], dur:999, zone:"multAdd", value:1600, name:"尤诺6链·至臻的完满倍率+1600%", who:"尤诺" },
   { id:"chx_c1_crit", chr:"炽霞", chain:1, skill:"任意", onlySkills:["e21"], dur:999, zone:"crit", value:1.00, name:"炽霞1链·轰轰必定暴击", who:"炽霞" },
   { id:"yy_c1_elem", chr:"秧秧", chain:1, skill:"变1", forChr:["秧秧"], dur:8, zone:"elem", elemType:"气动", value:0.15, name:"秧秧1链·湛蓝礼赞后气动+15%(8s)", who:"秧秧" },
-  { id:"yy_c4_mult", chr:"秧秧", chain:4, skill:"任意", onlySkills:["空11"], dur:999, zone:"mult", value:0.95, name:"秧秧4链·释羽倍率+95%", who:"秧秧" },
-  { id:"yy_c5_mult", chr:"秧秧", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.85, name:"秧秧5链·朔风旋涌倍率+85%", who:"秧秧" },
+  // ★ v458 M2d A-07｜原文逐字（1402.json mingzuo[3] C4【若可侧耳倾听】）「空中攻击释羽的**伤害提升**95%。」
+  { id:"yy_c4_mult", chr:"秧秧", chain:4, skill:"任意", onlySkills:["空11"], dur:999, zone:"dmg", value:0.95, name:"秧秧4链·释羽伤害提升95%", who:"秧秧" },
+  // ★ v458 M2d A-08｜原文逐字（1402.json mingzuo[4] C5【绪风于此响彻】）「共鸣解放朔风旋涌的**伤害提升**85%。」
+  { id:"yy_c5_mult", chr:"秧秧", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"dmg", value:0.85, name:"秧秧5链·朔风旋涌伤害提升85%", who:"秧秧" },
   { id:"yh_c5_crit", chr:"釉瑚", chain:5, skill:"变1", forChr:["釉瑚"], dur:14, zone:"crit", value:0.15, name:"釉瑚5链·遂心匣后暴击+15%(14s)", who:"釉瑚" },
   // —— v380 B7：釉瑚固有【珠玑】——原文（1106.json skill 1002405）「施放变奏技能遂心匣时，釉瑚的冷凝伤害加成提升15%，
   //   持续14秒」。此前**全库没有这条**（她的冷凝直伤一直少算 15%）→ 按原文补，触发 = 变1（遂心匣）。
   { id:"yh_t_elem", chr:"釉瑚", skill:"变1", dur:14, zone:"elem", elemType:"冷凝", value:0.15,
     name:"釉瑚固有·珠玑 冷凝+15%(变奏遂心匣后14s)", who:"釉瑚" },
   // —— v222：千咲/坎特蕾拉/卡卡罗/布兰特/露帕/忌炎 共鸣链 ——
-  { id:"qx_c5_mult", chr:"千咲", chain:5, skill:"任意", onlySkills:["r31"], dur:999, zone:"mult", value:1.00, name:"千咲5链·即刻·归无倍率+100%", who:"千咲" },
+  // ★ v458 M2d A-09｜原文逐字（1508.json mingzuo[4] C5）「共鸣解放即刻·归无的**伤害加成提升**100%。」
+  //   「伤害加成提升」= 增伤侧措辞（术语约定 §3.3 正例「伤害加成 12%」），点名具体技能 r31 → `dmg`。⚠ 她在 AXES 里 ⇒ --vs-archive 必报。
+  { id:"qx_c5_mult", chr:"千咲", chain:5, skill:"任意", onlySkills:["r31"], dur:999, zone:"dmg", value:1.00, name:"千咲5链·即刻·归无伤害加成提升100%", who:"千咲" },
   { id:"ktrl_c2_mult", chr:"坎特蕾拉", chain:2, skill:"a41", onlySkills:["a11"], dur:999, zone:"mult", value:2.45, name:"坎特蕾拉2链·惊醒倍率+245%(陷溺后)", who:"坎特蕾拉" },
   { id:"ktrl_c1_mult", chr:"坎特蕾拉", chain:1, skill:"任意", onlySkills:["e01","e11","a31"], dur:999, zone:"mult", value:0.50, name:"坎特蕾拉1链·翩跹/斑驳/感知汲取倍率+50%", who:"坎特蕾拉" },
   { id:"ktrl_c3_mult", chr:"坎特蕾拉", chain:3, skill:"任意", onlySkills:["a41"], dur:999, zone:"mult", value:3.70, name:"坎特蕾拉3链·陷溺倍率+370%", who:"坎特蕾拉" },
   { id:"ktrl_c6_mult", chr:"坎特蕾拉", chain:6, skill:"任意", onlySkills:["a21","a22","a23"], dur:999, zone:"mult", value:0.80, name:"坎特蕾拉6链·蛰幻三段倍率+80%", who:"坎特蕾拉" },
   { id:"ktrl_c6_def", chr:"坎特蕾拉", chain:6, skill:"a41", forChr:["坎特蕾拉"], dur:10, zone:"def", value:0.30, name:"坎特蕾拉6链·陷溺后无视30%防御(10s)", who:"坎特蕾拉" },
-  { id:"kkr_c5_mult", chr:"卡卡罗", chain:5, skill:"任意", onlySkills:["变01","变02"], dur:999, zone:"mult", value:0.50, name:"卡卡罗5链·全境通缉/必要的手段倍率+50%", who:"卡卡罗" },
+  // ★ v458 M2d A-03｜原文逐字（1301.json mingzuo[4] C5【替代协议】）「变奏技能全境通缉及变奏技能「必要的手段」的**伤害提升**50%。」
+  //   点名具体技能（变01/变02）→ `zone:"dmg"` + `onlySkills`；原文无「倍率」二字。
+  { id:"kkr_c5_mult", chr:"卡卡罗", chain:5, skill:"任意", onlySkills:["变01","变02"], dur:999, zone:"dmg", value:0.50, name:"卡卡罗5链·全境通缉/必要的手段伤害提升50%", who:"卡卡罗" },
   // ★ v379 B6 补丁批：C2 原文「施放空中攻击**和火焰归亡曲**时暴击提升30%」→ 原 onlySkills 只有 空1~空10，
   //   漏了 a11（火焰归亡曲），实测 a11 加不加暴击都一样（47 号 §7 Q6-14）。此处补上 "a11"。
   { id:"blt_c2_crit", chr:"布兰特", chain:2, skill:"任意", forChr:["布兰特"], onlySkills:["a11","空1","空2","空3","空4","空5","空6","空7","空8","空9","空10"], dur:999, zone:"crit", value:0.30, name:"布兰特2链·空中攻击/火焰归亡曲暴击+30%", who:"布兰特" },
@@ -910,13 +944,18 @@ window.DATA_BUFFS = [
   // ★ v375 B5：`bl_c6_skl`（"卜灵6链·三才合一期间共鸣技能加成提升至50%(+25%,勾选满足)"）已删 ——
   //   引擎里 blState 的 `_blVal` 已经在三才合一 + 6 链时给 0.50 / 否则 0.25（把加成**提升至**50%，不是再加 25%），
   //   这条 needFlag 手动条目一旦被勾上就是**双算**，属 D10「静态条目与引擎重复」类，按原文删掉
-  { id:"yl_c5_mult", chr:"吟霖", chain:5, skill:"任意", onlySkills:["r1"], dur:999, needFlag:true, zone:"mult", value:1.00, name:"吟霖5链·破天雷灭击伤害+100%(条件：目标带印记)", cond:{"缚罪标记":{op:">=",v:1}}, condText:"目标带【缚罪标记】或【惩罚印记】", who:"吟霖" },
+  // ★ v458 M2d A-10｜原文逐字（1302.json mingzuo[4] C5【决意的回响】）「共鸣解放破天雷灭击命中带有共鸣回路缚罪标记、惩罚印记的目标时，**伤害提升**100%。」
+  //   点名具体技能 r1 + 条件门（needFlag/cond 一字未动）→ `zone:"dmg"`。
+  { id:"yl_c5_mult", chr:"吟霖", chain:5, skill:"任意", onlySkills:["r1"], dur:999, needFlag:true, zone:"dmg", value:1.00, name:"吟霖5链·破天雷灭击伤害提升100%(条件：目标带印记)", cond:{"缚罪标记":{op:">=",v:1}}, condText:"目标带【缚罪标记】或【惩罚印记】", who:"吟霖" },
   { id:"wy_c3_def", chr:"渊武", chain:3, skill:"任意", forChr:["渊武"], onlySkills:["e11"], dur:999, zone:"defMult", value:0.20, name:"渊武3链·雷之楔协同+20%防御", who:"渊武" },
   // —— v316：达妮娅2/莫宁5/散华4 明确倍率 ——
   { id:"da_c2_r01", chr:"da", chain:2, skill:"任意", onlySkills:["r01","r02"], dur:999, zone:"mult", value:0.40, name:"达妮娅2链·放逐·幻灭之形倍率+40%", who:"达妮娅" },
   { id:"da_c3_r31", chr:"da", chain:3, skill:"r31", onlySkills:["r31"], dur:999, zone:"mult", value:0.80, name:"达妮娅3链·帷幕终景·幻灭之形倍率+80%", who:"达妮娅" },
   { id:"mo_c5_jet", chr:"mo", chain:5, skill:"任意", onlySkills:["e21"], dur:999, zone:"mult", value:1.60, name:"莫宁5链·震谐响应·粒子射流倍率+160%", who:"莫宁" },
-  { id:"sh_c4_mult", chr:"散华", chain:4, skill:"r1", onlySkills:["z11"], dur:5, zone:"mult", value:1.20, name:"散华4链·下次重击爆裂倍率+120%(5s)", who:"散华" },
+  // ★ v458 M2d A-11｜原文逐字（1102.json mingzuo[3] C4【剑修五蕴】）「并且5秒内的下次重击爆裂**伤害提升**120%。」
+  //   点名具体技能 z11（爆裂）→ `zone:"dmg"`；5 秒窗（skill:"r1" + dur:5）一字未动。
+  //   ⚠ **本条在 1,008 张卡上 0 数字差**（轴里 5 秒窗内打不到 z11）⇒ 由 C481 的「同击双跑」判据 + 新造轴 `rotation/散华@c4.z11win`/`@c6.z11win` 补守（D209）。
+  { id:"sh_c4_mult", chr:"散华", chain:4, skill:"r1", onlySkills:["z11"], dur:5, zone:"dmg", value:1.20, name:"散华4链·下次重击爆裂伤害提升120%(5s)", who:"散华" },
   { id:"kk_c2_skill", chr:"卡卡罗", chain:2, skills:["变01","变02"], dur:15, zone:"skill", type:"共鸣技能", value:0.30, name:"卡卡罗2链·变奏后共鸣技能伤害+30%(15s)", who:"卡卡罗" },
   { id:"kk_c4_team", chr:"卡卡罗", chain:4, skill:"延1", dur:30, zone:"elem", elemType:"导电", value:0.20, team:true, name:"卡卡罗4链·延奏后全队导电+20%(30s)", who:"卡卡罗" },
   // ★ v386 B10：卡卡罗 C5 原文只有一句「变奏技能全境通缉及变奏技能「必要的手段」的**伤害提升50%**」
@@ -1038,8 +1077,12 @@ window.DATA_BUFFS = [
   //   鉴心 C4（涤净力场 +80%/14s）与维里奈 C6（星星花绽放 +20%）是**真数值**，此前只有 utility 占位 → 补 mult 条目。
   // ============================================================
   { id:"jy_c5_mult", chr:"忌炎", chain:5, skill:"任意", onlySkills:["延1"], dur:999, zone:"mult", value:1.20, name:"忌炎5链·延奏克己倍率+120%", who:"忌炎" },
-  { id:"jx_c4_mult", chr:"鉴心", chain:4, skill:"z1", onlySkills:["r1","r2"], dur:14, zone:"mult", value:0.80, name:"鉴心4链·混元气旋后涤净力场倍率+80%(14s)", who:"鉴心" },
-  { id:"wln_c6_mult", chr:"维里奈", chain:6, skill:"任意", onlySkills:["z11","空11","空12","空13"], dur:999, zone:"mult", value:0.20, name:"维里奈6链·星星花绽放(重击/空中)倍率+20%", who:"维里奈" },
+  // ★ v458 M2d A-12｜原文逐字（1405.json mingzuo[3] C4【十问之思】）「施放共鸣回路重击·混元气旋时，鉴心共鸣解放涤净力场**伤害提升**80%，持续14秒。」
+  //   点名具体技能（涤净力场 = r1/r2）→ `zone:"dmg"`；触发（skill:"z1"）与 14 秒窗一字未动。
+  { id:"jx_c4_mult", chr:"鉴心", chain:4, skill:"z1", onlySkills:["r1","r2"], dur:14, zone:"dmg", value:0.80, name:"鉴心4链·混元气旋后涤净力场伤害提升80%(14s)", who:"鉴心" },
+  // ★ v458 M2d A-13｜原文逐字（1503.json mingzuo[5] C6【丰收的喜悦】）「重击星星花绽放及空中攻击星星花绽放的**伤害提升**20%，命中目标时触发1次协同攻击…」
+  //   点名具体技能（z11/空11~13）→ `zone:"dmg"`；后半「协同攻击等同于共鸣解放光合标记」由 wln_c6_append 承担（与本条无关）。
+  { id:"wln_c6_mult", chr:"维里奈", chain:6, skill:"任意", onlySkills:["z11","空11","空12","空13"], dur:999, zone:"dmg", value:0.20, name:"维里奈6链·星星花绽放(重击/空中)伤害提升20%", who:"维里奈" },
   { id:"mtf_outro_hv", chr:"莫特斐", skill:"延1", dur:14, zone:"skilldeep", type:"重击", value:0.38, forNext:true, scope:"onfield", name:"莫特斐延奏·怒意移调 下一位重击伤害加深38%(14s)", who:"莫特斐" },
   { id:"st_jy_c1", chr:"忌炎", chain:1, skill:"e1", dur:999, zone:"utility", name:"忌炎1链·枪扫风定次数+1/破阵值消耗-15（无伤害数值）", who:"忌炎" },
   { id:"st_yl_c2", chr:"吟霖", chain:2, skill:"e21", dur:1, zone:"utility", name:"吟霖2链·磁殛爆发命中额外回5审判值+5共鸣能量（无伤害数值）", who:"吟霖" },

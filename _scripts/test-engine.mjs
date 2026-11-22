@@ -204,8 +204,21 @@ const BASELINE = {
   //     比值 0.972473；赞菲光的 22 条效应伤害全是「光噪附加即结算」（赞妮焰光转化，层数都是 1），
   //     Σ效应伤害 28,249.41 → 27,471.98（−777.43）⇒ KPI −778（四舍五入）。
   //   今折守队里没有任何异常效应（effTotal = 0），所以一位不动；探针 .jxai\tmp\probe65.mjs。
+  // v458（2026-11-23）M2d 乘区族回扫：`lum_pass_pingxi`（光主固有【屏息】，原文 1501.json skill[6]
+  //   「普攻浮声千斩·回声的**伤害提升**60%」）按判据从倍率区改回增伤区 ⇒ 重定 plan_zanfei。
+  //   旧值 → 新值：plan_jin 1,091,342（**一位没动**）｜plan_zanfei 2,481,431 → **2,476,048**（−5,383）
+  //   逐命中行归因（探针 .jxai\tmp\v458\p35_baseline.mjs，67 行里**只有 2 行**变，都是光主自己的普攻回声）：
+  //     · t=5.09 漂泊者-衍射 a11  8,332.721293 → 6,538.206442（−1,794.514851，−21.536%）
+  //     · t=5.13 漂泊者-衍射 a12 16,664.394840 → 13,075.590779（−3,588.804061，−21.536%）
+  //     两行相加 −5,383.318912 = 总差**逐位相同**（还原逐位回来，`back.cum === cur.cum` 实测 true）。
+  //   其余 13 条 A 项（桃祈/吟霖×2/相里要/秋水/秧秧×2/千咲/卡卡罗/散华/鉴心/维里奈/釉瑚）**都不在这两条预设队里**
+  //     ⇒ 实测对两条基线 Δ0（`.jxai\tmp\v458\p21_deltas.mjs`），本常量的唯一动因就是上面那 2 行。
+  //   ⚠ 派单原话「这 9 条都不在两条预设队里」的前提有 1 处与磁盘不符：`lum_pass_pingxi` 的 `who`
+  //     实测是「漂泊者-衍射」（赞菲光 sub2），不是凌阳 ⇒ 停点后 Wu 2026-11-23 03:58 拍板
+  //     「14 条一起修，按『按原文修正』重定赞菲光基线常量」。**不是**拿改常量掩盖缺陷：数字方向是
+  //     按原文把 60% 从倍率区挪回增伤区（增伤 2.34% 与倍率 4.54% 的差一倍，见 v457 §1.3 尾注）。
   plan_jin: 1091342,
-  plan_zanfei: 2481431,
+  plan_zanfei: 2476048,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -1246,11 +1259,12 @@ export async function runAll() {
         chain('长离',2); var c2b=hit('长离','a1',[mk(1,'长离','a11'),mk(2,'长离','a1')]);
         chain('釉瑚',0); var h0=hit('釉瑚','a1',[mk(1,'釉瑚','变1'),mk(2,'釉瑚','a1')]);
         chain('釉瑚',5); var h1=hit('釉瑚','a1',[mk(1,'釉瑚','变1'),mk(2,'釉瑚','a1')]);
-        out={ yl:y1.detail.mult/y0.detail.mult, xly:x1.detail.mult/x0.detail.mult,
-          qs:q1.detail.mult/q0.detail.mult, lp:l1.detail.mult/l0.detail.mult,
+        out={ ylD:y1.detail.dmgMult-y0.detail.dmgMult, xlyD:x1.detail.dmgMult-x0.detail.dmgMult,
+          qsD:q1.detail.dmgMult-q0.detail.dmgMult,
+          lp:l1.detail.mult/l0.detail.mult,
           ss:s1.detail.mult/s0.detail.mult, yn:u1.detail.mult-u0.detail.mult,
           chx:c1.detail.critExp/c0.detail.critExp,
-          yyDmg:a1b.detail.dmgMult-a0.detail.dmgMult, yy4:a4.detail.mult/a40.detail.mult,
+          yyDmg:a1b.detail.dmgMult-a0.detail.dmgMult, yy4D:a4.detail.dmgMult-a40.detail.dmgMult,
           clDef:d6.detail.defF/d0.detail.defF, clCrit:c2b.detail.critExp-c2a.detail.critExp,
           yhCrit:h1.detail.critExp-h0.detail.critExp };
       } finally {
@@ -1259,13 +1273,16 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
-    c44 = near(o.yl, 1.7) && near(o.xly, 1.63) && near(o.qs, 1.3) && near(o.lp, 2)
+    // ★ v458（M2d）：吟霖 C1 / 相里要 C3 / 秋水 C4 / 秧秧 C4 四条原文写的都是「伤害提升」，已从倍率区改回增伤区
+    //   ⇒ 判据从「倍率比值 ×(1+v)」改成**增伤桶差值恰好 +v**（比原来更强：旧写法只能证明"放大了"，
+    //     新写法同时证明"落在加算区、没落在倍率区"）。露帕 C3 / 穗穗 C5 原文明写「倍率」，保持倍率比值判据。
+    c44 = near(o.ylD, 0.7) && near(o.xlyD, 0.63) && near(o.qsD, 0.3) && near(o.lp, 2)
           && near(o.ss, 2) && near(o.yn, 1600) && o.chx > 1.8
-          && near(o.yyDmg, 0.15) && near(o.yy4, 1.95)
+          && near(o.yyDmg, 0.15) && near(o.yy4D, 0.95)
           && o.clDef > 1.2 && o.clCrit > 0.2 && o.yhCrit > 0.13;
-    n44 = "吟霖×" + o.yl.toFixed(2) + "｜相里要×" + o.xly.toFixed(2) + "｜秋水×" + o.qs.toFixed(2)
+    n44 = "吟霖增伤桶+" + o.ylD.toFixed(2) + "｜相里要+" + o.xlyD.toFixed(2) + "｜秋水+" + o.qsD.toFixed(2)
         + "｜露帕×" + o.lp.toFixed(2) + "｜穗穗×" + o.ss.toFixed(2) + "｜尤诺+" + o.yn.toFixed(0)
-        + "｜炽霞暴击×" + o.chx.toFixed(2) + "｜秧秧+" + o.yyDmg.toFixed(2) + "/×" + o.yy4.toFixed(2)
+        + "｜炽霞暴击×" + o.chx.toFixed(2) + "｜秧秧+" + o.yyDmg.toFixed(2) + "/空11桶+" + o.yy4D.toFixed(2)
         + "｜长离防御×" + o.clDef.toFixed(2) + "/暴击+" + o.clCrit.toFixed(2) + "｜釉瑚暴击+" + o.yhCrit.toFixed(2);
   } catch (e) { n44 = String(e.message); }
   add("C44", "v221 共鸣链批次（10角色）", c44, n44);
@@ -1280,7 +1297,10 @@ export async function runAll() {
       function hit(chr,sid,axis){ var r=runSimulation(axis); return r.hits.filter(function(h){return h.sid===sid && chrCN(h.chr)===chr;})[0]; }
       var out={};
       try{
-        chain('千咲',0); var q0=hit('千咲','r31',[mk(1,'千咲','r31')]);
+        // ★ v458：对照链档从 0→5 改成 4→5 —— 0→5 会把千咲 2 链那条 ch__2_elem_7（elem ALL +50%）
+        //   一起混进增伤桶差值；旧口径按倍率区看不会混（那条不在倍率区），落到 dmg 区后必须换档才干净
+        //   （注意：这段跑在 vm 模板字符串里，注释内不许出现反引号）
+        chain('千咲',4); var q0=hit('千咲','r31',[mk(1,'千咲','r31')]);
         chain('千咲',5); var q1=hit('千咲','r31',[mk(1,'千咲','r31')]);
         chain('坎特蕾拉',0); var k30=hit('坎特蕾拉','a41',[mk(1,'坎特蕾拉','a41')]);
         chain('坎特蕾拉',3); var k31=hit('坎特蕾拉','a41',[mk(1,'坎特蕾拉','a41')]);
@@ -1304,9 +1324,9 @@ export async function runAll() {
         chain('忌炎',6); var j2=hit('忌炎','r1',[mk(1,'忌炎','z01'),mk(2,'忌炎','e1'),mk(3,'忌炎','r1')]);
         chain('相里要',0); var x0=runSimulation([mk(1,'相里要','e21')]);
         chain('相里要',1); var x1=runSimulation([mk(1,'相里要','e21')]);
-        out={ qx:q1.detail.mult/q0.detail.mult, k3:k31.detail.mult/k30.detail.mult,
+        out={ qxD:q1.detail.dmgMult-q0.detail.dmgMult, k3:k31.detail.mult/k30.detail.mult,
           k2:k21.detail.mult/k20.detail.mult, k6:k61.detail.mult/k60.detail.mult,
-          kk:kk1.detail.mult/kk0.detail.mult, b2crit:b21.detail.critExp-b20.detail.critExp,
+          kkD:kk1.detail.dmgMult-kk0.detail.dmgMult, b2crit:b21.detail.critExp-b20.detail.critExp,
           b6:b61.detail.mult/b60.detail.mult, b6air:ba1.detail.mult/ba0.detail.mult,
           lp:lp1.detail.deepMult-lp0.detail.deepMult, jy:j1.detail.mult-j0.detail.mult,
           jy2:j2.detail.mult-j0.detail.mult,
@@ -1321,14 +1341,17 @@ export async function runAll() {
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
     // 布兰特 a11 在 6 链：C3 +42%（mu_17，v356 修好 onlySkills 后生效）+ C6 +30% = ×1.72
-    c45 = near(o.qx, 2) && near(o.k3, 4.7) && near(o.k2, 3.45) && near(o.k6, 1.8)
-          && near(o.kk, 1.5) && o.b2crit > 0.25 && near(o.b6, 1.72) && near(o.b6air, 1.3)
+    // ★ v458（M2d A-09 / A-03）：千咲 C5「即刻·归无的伤害加成提升100%」与卡卡罗 C5「全境通缉及
+    //   「必要的手段」的伤害提升50%」原文都没有「倍率」二字 ⇒ 已从倍率区改回增伤区
+    //   ⇒ 判据改成**增伤桶差值恰好 +1.00 / +0.50**（坎特蕾拉/布兰特/忌炎原文明写倍率，比值判据保留）
+    c45 = near(o.qxD, 1.0) && near(o.k3, 4.7) && near(o.k2, 3.45) && near(o.k6, 1.8)
+          && near(o.kkD, 0.5) && o.b2crit > 0.25 && near(o.b6, 1.72) && near(o.b6air, 1.3)
           && near(o.lp, 0.15)
           // ★ v432：忌炎 C6【锐意之势】按真层数 —— 0 层 = +0（旧静态条目是无条件 +240），2 层 = +240
           && near(o.jy, 0) && near(o.jy2, 240)
           && o.xly0 === 1 && o.xly1 === 7 && o.xlyExtra === 6 && near(o.xlyMult, 51.056);
-    n45 = "千咲×" + o.qx.toFixed(2) + "｜坎特蕾拉 2链×" + o.k2.toFixed(2) + "/3链×" + o.k3.toFixed(2)
-        + "/6链×" + o.k6.toFixed(2) + "｜卡卡罗×" + o.kk.toFixed(2)
+    n45 = "千咲增伤桶+" + o.qxD.toFixed(2) + "｜坎特蕾拉 2链×" + o.k2.toFixed(2) + "/3链×" + o.k3.toFixed(2)
+        + "/6链×" + o.k6.toFixed(2) + "｜卡卡罗增伤桶+" + o.kkD.toFixed(2)
         + "｜布兰特暴击+" + o.b2crit.toFixed(2) + "/×" + o.b6.toFixed(2)
         + "｜露帕解放加深+" + o.lp.toFixed(2) + "｜忌炎锐意 0层+" + o.jy.toFixed(0) + "/2层+" + o.jy2.toFixed(0)
         + "｜相里要 e21 " + o.xly0 + "→" + o.xly1 + " 段（额外 " + o.xlyMult + "）";
@@ -1418,9 +1441,11 @@ export async function runAll() {
         var r4=run(6,[mk(1,'吟霖','r1'),mk(2,'吟霖','空1'),mk(3,'吟霖','s1')]);
         // ⑤ 链 6：r1 后再 r1（重开窗）→ 次数回满
         var r5=run(6,[mk(1,'吟霖','r1'),mk(1.5,'吟霖','a1'),mk(2,'吟霖','a2'),mk(2.5,'吟霖','a3'),mk(3,'吟霖','a4'),mk(3.5,'吟霖','a1'),mk(4,'吟霖','r1'),mk(4.5,'吟霖','a2'),mk(5,'吟霖','a3')]);
-        out={ mult:pick(b).detail.mult/a.detail.mult, n:r1.hits.filter(function(h){return h.sid==='r1';}).length,
-          multFlag:pick(bf).detail.mult/a.detail.mult, multCond:pick(bc).detail.mult/a.detail.mult,
-          multCond0:pick(b0).detail.mult/a.detail.mult,
+        // ★ v458（M2d A-10）：yl_c5_mult 原文「…目标时，伤害提升100%」无「倍率」二字 ⇒ 已改回增伤区
+        //   ⇒ 判据从「倍率比值 ×2」改成「增伤桶差值恰好 +1.00」（门不开 = +0）
+        out={ mult:pick(b).detail.dmgMult-a.detail.dmgMult, n:r1.hits.filter(function(h){return h.sid==='r1';}).length,
+          multFlag:pick(bf).detail.dmgMult-a.detail.dmgMult, multCond:pick(bc).detail.dmgMult-a.detail.dmgMult,
+          multCond0:pick(b0).detail.dmgMult-a.detail.dmgMult,
           exN:e1.length, exM:e1[0]&&e1[0].chainHit.mult, exSid:e1[0]&&e1[0].sid,
           exType:e1[0]&&e1[0].type, exElem:e1[0]&&e1[0].elem,
           noR1:ex(r2).length, late:ex(r3).length, notPa:ex(r4).length, reopen:ex(r5).length };   // reopen：4 次用完后重放 r1 → 再 2 次 = 6
@@ -1430,12 +1455,13 @@ export async function runAll() {
     const near = (a,b) => Math.abs(a-b) < 1e-6;
     // ★ v392：C5 从「近似常驻」改成条件门 —— 不填/不勾 = ×1.00；勾满足或填「缚罪标记=1」= ×2.00；
     //   填 0 时即使勾了满足也不生效（数值判定优先于勾选）；勾选仍是旧口径 ×2.00（向后兼容自证）
-    c47 = near(o.mult, 1) && near(o.multFlag, 2) && near(o.multCond, 2) && near(o.multCond0, 1) && o.n === 1
+    c47 = near(o.mult, 0) && near(o.multFlag, 1) && near(o.multCond, 1) && near(o.multCond0, 0) && o.n === 1
       && o.exN === 4 && near(o.exM, 419.59) && o.exSid === 'e21'
       && o.exType === '共鸣技能' && o.exElem === '导电'
       && o.noR1 === 0 && o.late === 0 && o.notPa === 0 && o.reopen === 6;
-    n47 = "C5 条件门：不填 ×" + o.mult.toFixed(2) + "｜勾满足 ×" + o.multFlag.toFixed(2)
-      + "｜填「缚罪标记=1」×" + o.multCond.toFixed(2) + "｜填 0+勾满足 ×" + o.multCond0.toFixed(2) + "（数值优先）"
+    n47 = "C5 条件门（v458 起判**增伤桶差值**，旧口径倍率 ×2 随落区改口）：不填 +" + o.mult.toFixed(2)
+      + "｜勾满足 +" + o.multFlag.toFixed(2) + "｜填「缚罪标记=1」+" + o.multCond.toFixed(2)
+      + "｜填 0+勾满足 +" + o.multCond0.toFixed(2) + "（数值优先）"
       + "｜6链 r1 后 5 段普攻 → 疾霆昭彰 " + o.exN + " 段 ×" + o.exM
       + "（" + o.exSid + "／" + o.exType + "·" + o.exElem + " = 原文「共鸣技能伤害」✓）"
       + "｜无 r1 " + o.noR1 + " 段｜31 秒后 " + o.late + " 段（30 秒窗）｜空中/闪避反击 " + o.notPa + " 段"
@@ -1759,12 +1785,17 @@ export async function runAll() {
         chain(2); var b=runSimulation(axis);
         var a11=a.hits.filter(function(h){return h.sid==='e11';})[0];
         var b11=b.hits.filter(function(h){return h.sid==='e11';})[0];
-        out={ a:a11.detail.dmgVal, b:b11.detail.dmgVal, ratio:b11.detail.dmgVal/a11.detail.dmgVal };
+        // ★ v458（M2d A-14）：yh_combo 原文「诗中物造成的**伤害提升**70%/175%」⇒ 已从倍率区改回增伤区
+        //   ⇒ 判据从「倍率比值 2.4÷1.7」改成「增伤桶差值恰好 +0.70」（对偶 0.70 → 2 链 1.40）
+        out={ a:a11.detail.dmgVal, b:b11.detail.dmgVal, ratio:b11.detail.dmgVal/a11.detail.dmgVal,
+          dD:b11.detail.dmgMult-a11.detail.dmgMult, d0:a11.detail.dmgMult, d2:b11.detail.dmgMult };
       } finally { chain(0); }
       return JSON.stringify(out);
     })()`));
-    c55 = Math.abs(o.ratio - 1.4117647) < 0.01;
-    n55 = "对偶 70%→140%，诗中物伤害 ×" + o.ratio.toFixed(4);
+    // 0 链增伤桶 = d0、2 链 = d2：差值必须恰好 0.70；比值必须**小于**旧倍率口径的 2.4÷1.7=1.4117647
+    c55 = Math.abs(o.dD - 0.70) < 1e-9 && o.ratio < 1.4117647 && o.ratio > 1;
+    n55 = "对偶 70%→140% 落在增伤桶 +" + o.dD.toFixed(6) + "（" + o.d0.toFixed(4) + " → " + o.d2.toFixed(4)
+          + "），诗中物伤害 ×" + o.ratio.toFixed(4) + "；旧倍率口径是 2.4÷1.7=1.411765，改回增伤后被既有增伤桶稀释 ⇒ 比值必然更小";
   } catch (e) { n55 = String(e.message); }
   add("C55", "釉瑚2链（对偶额外生效一次）", c55, n55);
   // C56 护盾 → 套装：荣斗铸锋（atk/cdm 5层）/冥途夜行（crit 4层+热熔）
@@ -7790,6 +7821,8 @@ export async function runAll() {
         var r = runSimulation(rows);
         var h = r.hits.filter(function(x){ return x.sid===sid; });
         return { n: h.length, dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3),
+                 // ★ v458（M2d A-05）：xly_c3_mult 已从倍率区改回增伤区 ⇒ 额外回读增伤桶
+                 dmult: h.length ? +h[0].detail.dmgMult.toFixed(6) : 0,
                  mult: h.length ? +h[0].mult.toFixed(4) : 0,
                  mults: h.map(function(x){ return +x.mult.toFixed(3); }),
                  ids: (h.length? h[h.length-1].buffIds : []).filter(function(i){ return /^xly_|^ch__2/.test(i); }).sort() };
@@ -7813,6 +7846,7 @@ export async function runAll() {
                                {t:t, chr:'相里要', skill:sid, mult:null, times:1, res:0, note:''}]);
         var h = r.hits.filter(function(x){ return x.sid===sid; });
         return { dmg: +(h.reduce(function(a,b){return a+b.dmg;},0)).toFixed(3),
+                 dmult: h.length ? +h[h.length-1].detail.dmgMult.toFixed(6) : 0,
                  has: h.length ? h[h.length-1].buffIds.indexOf('xly_c3_mult') >= 0 : false };
       }
       out.c3in = inWin(20, 'e11');
@@ -7839,7 +7873,9 @@ export async function runAll() {
       //   ★ v385 Q2 起 6 个衍构模体也**跟着放大**（原文「伤害倍率为万方法则的 8%」+ 用户 2026-11-17 判断）→
       //   链 6 的每段衍构模体 = 638.2 × 8% × 1.76 = 89.85856（C276 专门守这一条）。
       && Math.abs(o.e21c6.mult - 638.2 * 1.76) < 1e-6
-      && o.c3in.has && !o.c3out.has && o.c3e01.has && o.c3e01.dmg > o.c3e01base.dmg * 1.5
+      && o.c3in.has && !o.c3out.has && o.c3e01.has
+      // ★ v458：旧判据「比值 >1.5」来自 ×1.63 倍率；现在 +63% 落在**增伤桶** ⇒ 判据改成差值恰好 +0.63
+      && Math.abs(o.c3e01.dmult - o.c3e01base.dmult - 0.63) < 1e-6 && o.c3e01.dmg > o.c3e01base.dmg
       && o.ruizhi.has && o.ruizhi.after > o.ruizhi.solo;
     c267 = ok;
     n267 = "C1 万方法则 1→7 段（衍构模体 " + o.e21c1.mults[1] + " = 638.2×8%）"
@@ -7847,7 +7883,7 @@ export async function runAll() {
       + "｜C5 思维矩阵 ×" + (o.r1c5.dmg / o.r1c4.dmg).toFixed(3) + "（应 2.0）；延1 自身 0（链4/链5 都是 0，×3.22 改为走追击，见 C275）"
       + "｜C6 万方法则倍率 " + o.e21c5.mult + " → " + o.e21c6.mult + "（×1.76 ✓；衍构模体 " + o.e21c5.mults[1] + " → " + o.e21c6.mults[1] + " 也 ×1.76，总伤 " + o.e21c6.dmg + "）"
       + "｜C3 窗口 r1+20s " + (o.c3in.has ? "在" : "丢") + " / r1+25.5s " + (o.c3out.has ? "✗没过期" : "已过期") + " / e01 在窗口内 " + (o.c3e01.has ? "✓" : "✗")
-      + "（" + o.c3e01base.dmg + " → " + o.c3e01.dmg + "）"
+      + "（" + o.c3e01base.dmg + " → " + o.c3e01.dmg + "｜增伤桶 " + o.c3e01base.dmult + " → " + o.c3e01.dmult + "，差 +0.63 ✓）"
       + "｜睿知 r1 " + o.ruizhi.solo + " → 共鸣技能后 " + o.ruizhi.after;
   } catch (e) { n267 = String(e.message); }
   add("C267", "相里要 C1~C6 + 固有睿知", c267, n267);
@@ -8575,9 +8611,10 @@ export async function runAll() {
       return JSON.stringify({ sh3: rows('散华',3), kk5: rows('卡卡罗',5) });
     })()`));
     c285 = o.sh3.length === 1 && o.sh3[0].indexOf('sh_c3_dmg/dmg/0.35/门') === 0
-      && o.kk5.length === 1 && o.kk5[0].indexOf('kkr_c5_mult/mult/0.5') === 0;
+      // ★ v458（M2d A-03）：kkr_c5_mult 落区随原文改口 mult→dmg（同源仍只剩一条，双算判据不变）
+      && o.kk5.length === 1 && o.kk5[0].indexOf('kkr_c5_mult/dmg/0.5') === 0;
     n285 = "散华 C3 = " + o.sh3.join(",") + "（原两条同值叠算已删常驻那条）｜卡卡罗 C5 = " + o.kk5.join(",")
-      + "（原 mult+0.5 与 skill(变奏)+0.5 双算，删后者）";
+      + "（原 mult+0.5 与 skill(变奏)+0.5 双算，删后者；v458 起留下的那条落区改回 dmg —— 原文「的伤害提升50%」）";
   } catch (e) { n285 = String(e.message); }
   add("C285", "B10双算清除（散华C3/卡卡罗C5）", c285, n285);
 
@@ -8589,7 +8626,10 @@ export async function runAll() {
       function sim(chr, chain, rows){
         ensureChar(chr); ECHO_CONFIG[chr].chain = chain;
         var r = runSimulation(rows);
-        return r.hits.map(function(h){ return {sid:h.sid, dmg:+h.dmg.toFixed(4), mult:+(h.mult||0).toFixed(4)}; });
+        // ★ v458（M2d A-12 / A-13）：jx_c4_mult、wln_c6_mult 原文都是「伤害提升」⇒ 已改回增伤区
+        //   ⇒ 增伤桶 dmult 一起回读（忌炎 C5 原文明写倍率，仍按 mult 判）
+        return r.hits.map(function(h){ return {sid:h.sid, dmg:+h.dmg.toFixed(4), mult:+(h.mult||0).toFixed(4),
+          dmult:+(h.detail ? h.detail.dmgMult : 0).toFixed(6)}; });
       }
       function pick(arr, sid){ return (arr.filter(function(x){return x.sid===sid;})[0])||{}; }
       var jy4 = sim('忌炎',4,[{t:1,chr:'忌炎',skill:'延1',mult:null,times:1,res:0,note:''}]);
@@ -8604,13 +8644,16 @@ export async function runAll() {
         jx3r: pick(jx3,'r1'), jx4r: pick(jx4,'r1'), jx3z: pick(jx3,'z1'), jx4z: pick(jx4,'z1'),
         w5z: pick(w5,'z11'), w6z: pick(w6,'z11'), w5a: pick(w5,'a1'), w6a: pick(w6,'a1') });
     })()`));
-    const rMult = o.jy5.mult / o.jy4.mult, rJx = o.jx4r.mult / o.jx3r.mult, rW = o.w6z.mult / o.w5z.mult;
-    c286 = Math.abs(rMult - 2.2) < 1e-6 && Math.abs(rJx - 1.8) < 1e-6 && Math.abs(rW - 1.2) < 1e-6
+    const rMult = o.jy5.mult / o.jy4.mult;
+    // 忌炎 C5 = multAdd（原文「伤害倍率增加120%」）；鉴心 C4 / 维里奈 C6 = 增伤桶差值（原文「伤害提升80%/20%」）
+    const dJx = o.jx4r.dmult - o.jx3r.dmult, dW = o.w6z.dmult - o.w5z.dmult;
+    c286 = Math.abs(rMult - 2.2) < 1e-6 && Math.abs(dJx - 0.8) < 1e-9 && Math.abs(dW - 0.2) < 1e-9
+      && Math.abs(o.jx4r.mult / o.jx3r.mult - 1) < 1e-9 && Math.abs(o.w6z.mult / o.w5z.mult - 1) < 1e-9
       && Math.abs(o.jx4z.mult / o.jx3z.mult - 1) < 1e-9 && Math.abs(o.w6a.mult / o.w5a.mult - 1) < 1e-9;
     n286 = "忌炎 C5 延奏克己 倍率 " + o.jy4.mult + " → " + o.jy5.mult + "（×" + rMult.toFixed(4) + " = 1+1.2 ✓）"
-      + "｜鉴心 C4 涤净力场 r1 倍率 " + o.jx3r.mult + " → " + o.jx4r.mult + "（×" + rJx.toFixed(4) + " = 1.8 ✓），z1 触发点不受影响 "
+      + "｜鉴心 C4 涤净力场 r1 增伤桶 " + o.jx3r.dmult + " → " + o.jx4r.dmult + "（+" + dJx.toFixed(4) + " = 0.8 ✓，倍率 " + o.jx4r.mult + " 与 3 链 " + o.jx3r.mult + " 相同 ✓），z1 触发点不受影响 "
       + (Math.abs(o.jx4z.mult / o.jx3z.mult - 1) < 1e-9 ? "✓" : "✗")
-      + "｜维里奈 C6 星星花绽放 z11 倍率 " + o.w5z.mult + " → " + o.w6z.mult + "（×" + rW.toFixed(4) + " = 1.2 ✓），a1 不吃 "
+      + "｜维里奈 C6 星星花绽放 z11 增伤桶 " + o.w5z.dmult + " → " + o.w6z.dmult + "（+" + dW.toFixed(4) + " = 0.2 ✓，倍率不变 ✓），a1 不吃 "
       + (Math.abs(o.w6a.mult / o.w5a.mult - 1) < 1e-9 ? "✓" : "✗");
   } catch (e) { n286 = String(e.message); }
   add("C286", "忌炎C5/鉴心C4/维里奈C6", c286, n286);
@@ -9232,6 +9275,9 @@ export async function runAll() {
       var _cfgBak = ECHO_CONFIG[nm];
       function sett(chain){ ECHO_CONFIG[nm] = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:chain||0 }; }
       function axis(chain, rows){ sett(chain); rows.forEach(function(r){ r.mult=null; r.times=1; r.res=0; }); return runSimulation(rows); }
+      // ★ v458（M2d A-01）：lum_pass_pingxi 原文「普攻浮声千斩·回声的**伤害提升**60%」无「倍率」二字 ⇒ 已改回增伤区
+      //   ⇒ 判据从「伤害 ×1.6」改成「增伤桶恰好 +0.60」（对照 = 把该条 value 置 0）；本函数只多回读 detail.dmgMult
+      function dm(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return h.length ? +h[0].detail.dmgMult.toFixed(6) : 0; }
       function one(r, sid){ var h=r.hits.filter(function(x){ return String(x.sid)===sid; }); return Math.round(h.reduce(function(a,b){return a+b.dmg;},0)); }
       var c1pre = function(ch, on){
         var b = BUFFS.filter(function(x){ return x.id==="lum_c1_crit"; })[0];
@@ -9242,11 +9288,14 @@ export async function runAll() {
       var e01c0 = c1pre(0, true), e01c1 = c1pre(1, true), e01c6 = c1pre(6, true), e01c1off = c1pre(1, false);
       // 屏息：a11/a12 各一次，对照 = 把条目 value 置 0
       var px = BUFFS.filter(function(x){ return x.id==="lum_pass_pingxi"; })[0];
-      var a11 = one(axis(0, [{t:1,chr:nm,skill:"a11"}]), "a11");
-      var a12 = one(axis(0, [{t:1,chr:nm,skill:"a12"}]), "a12");
+      var _axA11 = [{t:1,chr:nm,skill:"a11"}], _axA12 = [{t:1,chr:nm,skill:"a12"}];
+      var _rA11 = axis(0, _axA11), _rA12 = axis(0, _axA12);
+      var a11 = one(_rA11, "a11"), a12 = one(_rA12, "a12");
+      var a11dm = dm(_rA11, "a11"), a12dm = dm(_rA12, "a12");
       px.value = 0;
-      var a11b = one(axis(0, [{t:1,chr:nm,skill:"a11"}]), "a11");
-      var a12b = one(axis(0, [{t:1,chr:nm,skill:"a12"}]), "a12");
+      var _rB11 = axis(0, _axA11), _rB12 = axis(0, _axA12);
+      var a11b = one(_rB11, "a11"), a12b = one(_rB12, "a12");
+      var a11bdm = dm(_rB11, "a11"), a12bdm = dm(_rB12, "a12");
       px.value = 0.6;
       // 静聆
       var jl1 = one(axis(0, [{t:1,chr:nm,skill:"z11"},{t:2,chr:nm,skill:"e01"}]), "e01");
@@ -9254,18 +9303,20 @@ export async function runAll() {
       ECHO_CONFIG[nm] = _cfgBak;
       return JSON.stringify({ cfgRestored: ECHO_CONFIG[nm] === _cfgBak,
         c1: { c0: e01c0, c1: e01c1, c6: e01c6, c1off: e01c1off },
-        pingxi: { a11: a11, a11b: a11b, a12: a12, a12b: a12b },
+        pingxi: { a11: a11, a11b: a11b, a12: a12, a12b: a12b, dm: a11dm, dmb: a11bdm, dm2: a12dm, dm2b: a12bdm },
         jingling: { after: jl1, base: jl0 } });
     })()`));
     const rC1 = o.c1.c1 / o.c1.c0, rC1off = o.c1.c1off / o.c1.c0, rC6 = o.c1.c6 / o.c1.c1;
     const rA11 = o.pingxi.a11 / o.pingxi.a11b, rA12 = o.pingxi.a12 / o.pingxi.a12b;
     const rJl = o.jingling.after / o.jingling.base;
     c300 = Math.abs(rC1 - 1) > 0.01 && Math.abs(rC1off - 1) < 0.0005 && rC6 > 1
-      && Math.abs(rA11 - 1.6) < 0.01 && Math.abs(rA12 - 1.6) < 0.01
+      && Math.abs(o.pingxi.dm - o.pingxi.dmb - 0.60) < 1e-9 && Math.abs(o.pingxi.dm2 - o.pingxi.dm2b - 0.60) < 1e-9
+      && rA11 > 1 && rA11 < 1.6 && rA12 > 1 && rA12 < 1.6
       && rJl > 1.10 && rJl < 1.16;
     n300 = "C1 触发点：e01 之后 e01  1链/0链 ×" + rC1.toFixed(3) + "（反向自证 去掉 e01 → ×" + rC1off.toFixed(3) + "）"
       + "｜C6 减抗 6链/1链 ×" + rC6.toFixed(3)
-      + "｜屏息 a11 ×" + rA11.toFixed(3) + "、a12 ×" + rA12.toFixed(3)
+      + "｜屏息（v458 起落增伤区）a11 增伤桶 +" + (o.pingxi.dm - o.pingxi.dmb).toFixed(4) + "（伤害 ×" + rA11.toFixed(3)
+      + "，旧倍率口径是 ×1.600，改回增伤后被既有增伤桶稀释 ⇒ 必然 <1.6）、a12 +" + (o.pingxi.dm2 - o.pingxi.dm2b).toFixed(4) + "（×" + rA12.toFixed(3) + "）"
       + "｜静聆 z11 后 e01 ×" + rJl.toFixed(3);
   } catch (e) { n300 = String(e.message); }
   add("C300", "漂衍C1/C6补e01/屏息/静聆", c300, n300);
@@ -16579,7 +16630,9 @@ export async function runAll() {
       && o.mcs[0] > 0 && o.mcs[1] === 5 && near(o.mcs[0] / o.mcsT1[0], 5, 1e-6)   // 5 跳；ticks=1 → 1/5
       && o.mcsT1[1] === 1
       && near(o.mcsDmg, o.mcsDmgT1)                              // 治疗不参与直伤
-      && o.planA.cum === 2481431 && o.planB.cum === 2481431 && o.planC.cum === 2481431
+      // ★ v458：这四条 UI/治疗类断言原先把赞菲光 KPI **手抄成字面量 2481431**（等于第四、五处账本副本），
+      //   本批按原文修正把该基线改口成 2476048 ⇒ 这里统一改成**现读 BASELINE 常量**，账本只剩 C5 一处事实源。
+      && o.planA.cum === BASELINE.plan_zanfei && o.planB.cum === BASELINE.plan_zanfei && o.planC.cum === BASELINE.plan_zanfei
       && o.planA.hits === o.planB.hits && o.planB.hits === o.planC.hits
       && o.planA.heal > 0 && o.planB.heal === 0;                  // 只进 healTotal
     n410 = "① 维里奈 C6 星星花绽放四段（协同 = r2 那一跳）：z11 " + w.z11[0] + " / 空11 " + w['空11'][0]
@@ -18142,7 +18195,8 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
         .split(";uiRecalc()").join(";recalc()");
       cmp.push({ plan: planId, len: s.length, fnv: fnv1a(s), pre: PRE_R7[planId], kpi: Math.round(run("(function(){ return LAST_RES.cum; })()")) });
     }
-    const kpiOk = cmp[0].kpi === 2481431 && cmp[1].kpi === 1091342;
+    // ★ v458：改成现读 BASELINE（原来手抄 2481431/1091342 = 第四处账本副本，改一次基线就要扫一遍）
+    const kpiOk = cmp[0].kpi === BASELINE.plan_zanfei && cmp[1].kpi === BASELINE.plan_jin;
     c442 = cmp.every(c => c.len === c.pre.len && c.fnv === c.pre.fnv) && kpiOk;
     n442 = cmp.map(c => c.plan + " 归一化 " + c.len + "/" + c.fnv + " == 改前 " + c.pre.len + "/" + c.pre.fnv).join("｜")
       + "｜两条预设基线 " + cmp[0].kpi + " / " + cmp[1].kpi + (kpiOk ? " ✓" : " ✗");
@@ -18240,7 +18294,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
       && r.o2 === r.o0 && r.w2 === r.w0                                     // 只改备注 → 曲线段整段跳过
       && r.o3 > r.o2 && r.changedSig === true                               // 真改数值 → 重画 + 签名变
       && r.cheated === true                                                 // 恒等签名的错法会被抓到
-      && r.o5 > r.o3 && r.sigBack === true && Math.round(r.kpi5) === 2481431;
+      && r.o5 > r.o3 && r.sigBack === true && Math.round(r.kpi5) === BASELINE.plan_zanfei;   // ★ v458 现读 BASELINE
     n447 = "同数据再画 3 次 → setOption " + r.o0 + "→" + r.o1 + " 次、色带写 " + r.w0 + "→" + r.w1
       + " 次（命中复用 " + r.reuse1 + " 次）｜只改备注 → 仍 " + r.o2 + "/" + r.w2 + "（整段跳过）"
       + "｜改倍率 → setOption " + r.o3 + " 次、签名变 " + r.changedSig
@@ -18436,7 +18490,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
         jinKpi: steps[steps.length-2].kpi };
     })())`);
     c450 = r.wrong === 0 && r.optExtra === 0 && r.n >= 18
-      && r.kpi0 === 2481431 && r.jinKpi === 1091342 && r.kpiLast === 2481431;
+      && r.kpi0 === BASELINE.plan_zanfei && r.jinKpi === BASELINE.plan_jin && r.kpiLast === BASELINE.plan_zanfei;   // ★ v458 现读 BASELINE
     n450 = r.n + " 步 UI 动作：每步「复用落给图表的产物」与「清空缓存全量重画的产物」逐位相同、"
       + "且与独立算出的 want() 一致（不一致 " + r.wrong + " 处）；同数据再画一律命中复用（多画 " + r.optExtra + " 次）；"
       + "点数/时刻集合始终 == 引擎 raw、末点逐位 == KPI（v435 口径）；基线 " + r.kpi0.toLocaleString()
@@ -18671,7 +18725,13 @@ ${INJ}
     const cardObjs = await readAll(CARD_DIR);
     const led = BL.led.collectBaselineLedgers({ manifest, planCards, cardObjs });
     const badNow = BL.led.diffBaselineLedgers(led);
-    const FIXED = { plan_jin: 1091342, plan_zanfei: 2481431 };     // 派单硬约束：这两位数一位不许变
+    // ★ v458（M2d A-01）：本行的「派单硬约束」由 Wu 2026-11-23 03:58 明确改口 ——
+    //   `lum_pass_pingxi`（光主固有【屏息】）原文是「普攻浮声千斩·回声的**伤害提升**60%」，
+    //   原先误落倍率区 ⇒ 按原文修正会把赞菲光从 2,481,431 带到 2,476,048（−5,383，
+    //   逐行归因只有光主 a11/a12 两行，两行相加 −5,383.318912 = 总差逐位相同）；
+    //   今折守 1,091,342 **一位没动**。其余 13 条 A 项不在两条预设队里（实测 Δ0）。
+    //   ⇒ 这里必须跟着 C5 的 BASELINE 常量一起改口，否则本项会拿旧值判红；改口证据链在 BASELINE 上方注释。
+    const FIXED = { plan_jin: 1091342, plan_zanfei: 2476048 };   // = BASELINE（v458 起赞菲光按原文修正重定）
     const equalFixed = BL.led.LEDGER_KEYS.every(
       (k) => led.testEngineConst.values[k] === FIXED[k] && led.planCards.values[k] === FIXED[k]
         && led.manifestLedger.values[k] === FIXED[k]);
@@ -18698,7 +18758,7 @@ ${INJ}
     delete missing.manifestLedger.values.plan_zanfei;
     const missCaught = BL.led.diffBaselineLedgers(missing).some((b) => (b.missing || []).length > 0);
     // 反向自证 3：0 / 负数不是合法基线
-    const zero = BL.led.diffBaselineLedgers(BL.led.tamperLedger(led, "manifestLedger", "plan_zanfei", -2481431));
+    const zero = BL.led.diffBaselineLedgers(BL.led.tamperLedger(led, "manifestLedger", "plan_zanfei", -led.manifestLedger.values.plan_zanfei));   // ★ v458：写成 0 的量也从账本现读
     const zeroCaught = zero.some((b) => b.key === "plan_zanfei");
     // 写方必须是现读：gen 不许再把数字手抄成字面量（否则下次生成又会把旧值写回去）
     const writer = led.genWriter;
@@ -20720,6 +20780,208 @@ ${INJ}
       + `｜html 加载 ${loaded.size} 个 / manifest ${(MF3.files || []).length} 条`;
   } catch (e) { n480 = String(e.message); }
   add("C480", "数据台账draft双向契约(D213)", c480, n480);
+
+  // ══════════════════════════════════════════════════════════════════════
+  // v458 · M2d 乘区族回扫（原文「伤害提升 / 伤害加成提升」≠「倍率提升」）
+  // ══════════════════════════════════════════════════════════════════════
+  // C481 逐条「同击三跑」成对断言（14 条，判据全部打在引擎返回值上，不比对副本）：
+  //   基态 = 把该条 zone 临时挪进 `utility`（`case "utility": break;` 不进任何乘区，但窗口/触发/账本语义
+  //          一字不动 ⇒ 唯一变量就是「这条数值落在哪个乘区」）
+  //   ① 现态（增伤区）⇒ `detail.dmgMult` 恰好比基态高 value，且 `mult` 一位不动
+  //   ② 旧态（现场翻回 zone:"mult"）⇒ `dmgMult` 回到基态，而 `mult` 必须被抬高（倍率桶吃了它）
+  //   ③ 两态伤害必须**不相等** —— 能区分才证明「不是假修」；④ 还原后逐位回到现态
+  let c481 = false, n481 = "";
+  try {
+    // [条目 id, 角色名, 驱动链, 轴行 [t,角色,技能,附加], 目标 sid, 数值（应等于原文百分比）]
+    const DR481 = [
+      ["lum_pass_pingxi", "漂泊者-衍射", 0, [[1, "漂泊者-衍射", "a11", null]], "a11", 0.60],
+      ["tq_c5_mult", "桃祈", 5, [[1, "桃祈", "a21", null]], "a21", 0.50],
+      ["yl_c1_mult", "吟霖", 1, [[1, "吟霖", "e01", null]], "e01", 0.70],
+      ["xly_c3_mult", "相里要", 3, [[0.5, "相里要", "r1", null], [2, "相里要", "e21", null]], "e21", 0.63],
+      ["qs_c4_mult", "秋水", 4, [[1, "秋水", "e11", null]], "e11", 0.30],
+      ["yy_c4_mult", "秧秧", 4, [[1, "秧秧", "空11", null]], "空11", 0.95],
+      ["yy_c5_mult", "秧秧", 5, [[1, "秧秧", "r1", null]], "r1", 0.85],
+      ["qx_c5_mult", "千咲", 5, [[1, "千咲", "r31", null]], "r31", 1.00],
+      ["kkr_c5_mult", "卡卡罗", 5, [[1, "卡卡罗", "变02", null]], "变02", 0.50],
+      ["yl_c5_mult", "吟霖", 5, [[1, "吟霖", "e01", null], [2, "吟霖", "r1", { cond: { "缚罪标记": 1 }, flag: true }]], "r1", 1.00],
+      ["sh_c4_mult", "散华", 4, [[1.5, "散华", "r1", null], [2.5, "散华", "z11", null]], "z11", 1.20],
+      ["jx_c4_mult", "鉴心", 4, [[1, "鉴心", "z1", null], [2, "鉴心", "r1", null]], "r1", 0.80],
+      ["wln_c6_mult", "维里奈", 6, [[1, "维里奈", "z11", null]], "z11", 0.20],
+      ["yh_combo", "釉瑚", 0, [[0.5, "釉瑚", "e02", null], [1, "釉瑚", "e03", null], [1.5, "釉瑚", "e02", null], [2, "釉瑚", "e02", null], [3, "釉瑚", "e11", null]], "e11", 1.75],
+    ];
+    const bad481 = [], ev481 = [];
+    for (const [eid, who, chain, rowsRaw, sid, v] of DR481) {
+      const rowsJs = JSON.stringify(rowsRaw.map(r => Object.assign({ t: r[0], chr: r[1], skill: r[2], mult: null, times: 1, res: 0, note: "" }, r[3] || {})));
+      const EID = JSON.stringify(eid), WHO = JSON.stringify(who), SID = JSON.stringify(sid), ZU = JSON.stringify("utility"), ZM = JSON.stringify("mult");
+      // 改 zone（静态表 + 声明侧 buff 模板两处都找；找不到就抛错 = 条目被改名/删除也会被抓到）
+      const setZ = (z) => run(`(function(z){
+        var hit = 0;
+        BUFFS.forEach(function(b){ if (b.id === ${EID}) { if (b.__v458 === undefined) b.__v458 = b.zone; b.zone = z; hit++; } });
+        var S = window.DATA_STATES || {};
+        Object.keys(S).forEach(function(k){ (S[k].rules || []).forEach(function(r){ (r.buff || []).forEach(function(b){
+          if (b.id === ${EID}) { if (b.__v458 === undefined) b.__v458 = b.zone; b.zone = z; hit++; }
+        }); }); });
+        if (!hit) throw new Error("落点条目不存在：" + ${EID});
+      })(${z})`);
+      const unZ = () => run(`(function(){
+        BUFFS.forEach(function(b){ if (b.id === ${EID} && b.__v458 !== undefined) { b.zone = b.__v458; delete b.__v458; } });
+        var S = window.DATA_STATES || {};
+        Object.keys(S).forEach(function(k){ (S[k].rules || []).forEach(function(r){ (r.buff || []).forEach(function(b){
+          if (b.id === ${EID} && b.__v458 !== undefined) { b.zone = b.__v458; delete b.__v458; }
+        }); }); });
+      })()`);
+      // ★ 混杂增伤注入（113 号 §7.3 / v454 的「巧合同值」教训）：空增伤桶时「+70% 加算」与「×1.7 乘算」
+      //   在数学上**完全同值**（1+0.7 == 1×1.7），两态数字会一位不差 ⇒ 必须让轴上先有一条别的增伤来源，
+      //   加算区才会被稀释、乘算区不会，两态才真的能区分。注入条目在跑完立刻 splice 掉。
+      const grab = () => JSON.parse(run(`(function(){
+        try { ensureChar(${WHO}); } catch (e) {}
+        var k = ${WHO};
+        if (!ECHO_CONFIG[k]) { var k2 = Object.keys(ECHO_CONFIG).filter(function(x){ return chrCN(x) === ${WHO}; })[0]; if (k2) k = k2; }
+        if (ECHO_CONFIG[k]) ECHO_CONFIG[k].chain = ${chain};
+        DATA_BUFFS.push({ id: "v458_inject_elem", chr: "*", skill: "任意", dur: 999, zone: "elem", elemType: "ALL", value: 0.30, name: "v458 驱动轴注入·全属性+30%", who: "注入" });
+        try {
+          var r = runSimulation(${rowsJs});
+          var h = r.hits.filter(function(x){ return x.sid === ${SID}; }).pop();
+          return JSON.stringify(h ? { dmg: h.dmg, dmult: h.detail.dmgMult, mult: h.mult,
+            ate: (h.buffIds || []).indexOf(${EID}) >= 0 } : null);
+        } finally {
+          for (var q = DATA_BUFFS.length - 1; q >= 0; q--) if (DATA_BUFFS[q] && DATA_BUFFS[q].id === "v458_inject_elem") DATA_BUFFS.splice(q, 1);
+        }
+      })()`));
+      setZ(ZU); const base = grab(); unZ();
+      if (!base) { bad481.push(eid + " 驱动轴跑不出目标行 " + sid); continue; }
+      const now = grab();
+      setZ(ZM); const old = grab(); unZ();
+      const back = grab();
+      const dD = now.dmult - base.dmult;
+      const okNow = Math.abs(dD - v) < 1e-9 && Math.abs(now.mult - base.mult) < 1e-9 && now.ate === true;
+      const okOld = Math.abs(old.dmult - base.dmult) < 1e-9 && old.mult > base.mult;
+      const okMix = base.dmult >= 1.3 - 1e-12;   // 注入的 30% 必须在这一击的增伤桶里，否则两态会巧合同值
+      const okDiff = okMix && Math.abs(now.dmg - old.dmg) > 1e-9;
+      const okBack = Math.abs(back.dmg - now.dmg) < 1e-12 && Math.abs(back.dmult - now.dmult) < 1e-12;
+      if (!(okNow && okOld && okDiff && okBack)) {
+        bad481.push(`${eid}: 增伤桶 ${dD.toFixed(6)}(应 +${v})｜倍率 现/基 ${now.mult}/${base.mult}｜旧态 dmult 差 ${(old.dmult - base.dmult).toFixed(6)} 倍率 ${old.mult}(应 > ${base.mult})｜吃到=${now.ate} 混杂桶=${base.dmult} 可区分=${okDiff} 还原=${okBack}`);
+      } else {
+        ev481.push(`${eid} 现/旧 ${(now.dmg).toFixed(2)}/${(old.dmg).toFixed(2)} Δ${(100 * (now.dmg / old.dmg - 1)).toFixed(2)}%`);
+      }
+    }
+    c481 = bad481.length === 0 && ev481.length === DR481.length;
+    n481 = `${DR481.length} 条同击三跑全过：` + ev481.slice(0, 3).join(" ｜ ") + ` …（共 ${ev481.length} 条）`
+      + " ｜判据=现态增伤桶恰好 +v 且倍率不动 / 翻回 mult 则增伤桶不动而倍率被抬高 / 两态伤害必须不同 / 还原逐位相同"
+      + (bad481.length ? " ｜✗ " + bad481.join("；") : "");
+  } catch (e) { n481 = String(e.message); }
+  add("C481", "乘区族落区同击三跑(v458M2d)", c481, n481);
+
+  // C482 原文驱动的回扫登记闸（防复发，形状照 C477）：
+  //   把全库**带链号**的落点（静态 BUFFS + DATA_STATES 的 rules[].buff / rules[].add + DATA_MODS 的 add）
+  //   逐条按 chain 直绑回 `_scripts\_appfeng-cache\<id>.json` 的 `mingzuo[chain-1]`，用同一百分比定位子句，
+  //   再判「措辞族（倍率 / 伤害提升）是否与落区族（mult 族 / dmg·elem·skill）一致」。
+  //   豁免登记表逐条写理由（放大类 skillBoostMult、只数/生命折算类）；表外新增判红、表里发霉判红。
+  //   ⚠ `name` 字段不参与判定 —— v457 实测 9 条的 name 全被改写成「倍率+X%」，按名字回查必然看不见。
+  let c482 = false, n482 = "";
+  try {
+    const fsS10 = (await import("node:fs")).default;
+    const CACHE10 = path.join(WS, "_scripts", "_appfeng-cache");
+    const cl10 = (h) => {
+      if (Array.isArray(h)) return h.map(cl10).join(" ");
+      if (h && typeof h === "object") return cl10(h.des);
+      return String(h == null ? "" : h).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    };
+    const CHR10 = {};
+    for (const fn of fsS10.readdirSync(CACHE10)) {
+      if (!fn.endsWith(".json") || fn === "_list.json") continue;
+      let d; try { d = JSON.parse(fsS10.readFileSync(path.join(CACHE10, fn), "utf8")); } catch (e) { continue; }
+      if (!d || typeof d !== "object" || !d.name || !Array.isArray(d.mingzuo)) continue;
+      const key10 = cl10(d.name).replace(/漂泊者·/g, "漂泊者-");
+      if (!CHR10[key10] || CHR10[key10].join("").length < d.mingzuo.map(m => cl10(m)).join("").length) {
+        CHR10[key10] = d.mingzuo.map(m => cl10(m));   // 1310.json 是空壳 → 取同名的非空那份
+      }
+    }
+    const M10 = ["mult", "multAdd", "multType", "resBoost"], I10 = ["dmg", "elem", "skill"];
+    const WM10 = /倍率(提升|增加|提高|获得提升)/;
+    const WA10 = /(?:造成的)?伤害(提升|提高|加成提升|加成提高)/;
+    const EX10 = /暴击伤害|受到的伤害|治疗|抗打断|偏谐|无视|生命上限/;
+    const fm10 = (x) => String(+(+x).toFixed(6));
+    const nums10 = (val) => {
+      const c = new Set();
+      if (typeof val === "number") { if (val) { c.add(fm10(val * 100)); c.add(fm10(val)); } }
+      else if (typeof val === "string") for (const m of String(val).matchAll(/(\d+(?:\.\d+)?)/g)) { const f = +m[1]; c.add(fm10(f * 100)); c.add(fm10(f)); }
+      return c;
+    };
+    // 豁免登记表（逐条理由；同时是「表里发霉」的检测对象）
+    const REG10 = {
+      "lbk_c6_skl": "原文「丽贝卡从所有来源中获得的普攻**伤害加成数值**提升40%」= 放大既有加成数值本身；`skillBoostMult` 是项目为此造的专用区（v364 B2），既不是倍率区也不是增伤区 ⇒ 不属于本族",
+      "zhe_c5_mh": "原文「每召唤3只墨鹤，会额外召唤1只墨鹤…能造成等同于墨鹤140%的伤害」= 只数换算成等效 +46.67%；原文既无「伤害提升」也无「倍率提升」措辞（折算类）",
+      "bz_c4_multadd": "原文「频隙回响额外造成白芷1.20%生命值上限的冷凝伤害」；r1 是 scale:\"life\" ⇒ multAdd 1.2 的单位就是生命上限%（折算类，非措辞族）",
+    };
+    const dump10 = `(function(){
+      var out = [];
+      (window.DATA_BUFFS || []).forEach(function(b){ out.push({ id: b.id, who: b.who || '', chain: (typeof b.chain === 'number' ? b.chain : null), zone: b.zone, value: b.value }); });
+      var S = window.DATA_STATES || {};
+      Object.keys(S).forEach(function(k){ (S[k].rules || []).forEach(function(r, i){
+        (r.buff || []).forEach(function(b){ out.push({ id: b.id, who: k, chain: (typeof b.chain === 'number' ? b.chain : (typeof r.chainMin === 'number' ? r.chainMin : null)), zone: b.zone, value: b.value }); });
+        if (r.add) Object.keys(r.add).forEach(function(z){ out.push({ id: k + '#r' + i + '.add.' + z, who: k, chain: (typeof r.chainMin === 'number' ? r.chainMin : null), zone: z, value: r.add[z] }); });
+      }); });
+      (window.DATA_MODS || []).forEach(function(m, i){ if (m.add) Object.keys(m.add).forEach(function(z){ out.push({ id: m.chr + '#mods' + i + '.' + z, who: m.chr, chain: (typeof m.chainMin === 'number' ? m.chainMin : null), zone: z, value: m.add[z] }); }); });
+      return JSON.stringify(out);
+    })()`;
+    const judge10 = (list) => {
+      const out = [];
+      for (const e of list) {
+        if (typeof e.chain !== "number" || e.chain < 1) continue;
+        const who = String(e.who || "").replace(/漂泊者·/g, "漂泊者-");
+        const arr = CHR10[who];
+        if (!arr || e.chain > arr.length) continue;
+        const fam = M10.indexOf(e.zone) >= 0 ? "M" : (I10.indexOf(e.zone) >= 0 ? "I" : null);
+        if (!fam) continue;
+        const pcts = nums10(e.value);
+        if (!pcts.size) continue;
+        const words = new Set(); let clause = "";
+        for (const part0 of String(arr[e.chain - 1]).split(/[。；;，,]/)) {
+          const part = part0.trim(); if (!part) continue;
+          let hn = false;
+          for (const m of part.matchAll(/(\d+(?:\.\d+)?)\s*%/g)) if (pcts.has(fm10(+m[1]))) { hn = true; break; }
+          if (!hn) continue;
+          if (EX10.test(part) && !WM10.test(part)) continue;
+          if (WM10.test(part)) words.add("M");
+          if (WA10.test(part) && !WM10.test(part)) words.add("I");
+          if (!clause) clause = part;
+        }
+        if (!words.size) continue;
+        if (!words.has(fam)) out.push({ id: e.id, who, chain: e.chain, zone: e.zone, want: Array.from(words).sort().join("/"), clause });
+      }
+      return out;
+    };
+    const rows10 = JSON.parse(run(dump10));
+    const bad10 = judge10(rows10);
+    const unreg10 = bad10.filter(x => !Object.prototype.hasOwnProperty.call(REG10, x.id));
+    const stale10 = Object.keys(REG10).filter(x => !bad10.some(b => b.id === x));
+    // 反向自证：把三条**原文明写「倍率」**的正确条目现场翻成 dmg → 闸必须各自点名；还原后必须不再点名
+    const probe10 = [];
+    const dumpStatic = `(function(){ var out = []; (window.DATA_BUFFS || []).forEach(function(b){ out.push({ id: b.id, who: b.who || '', chain: (typeof b.chain === 'number' ? b.chain : null), zone: b.zone, value: b.value }); }); return JSON.stringify(out); })()`;
+    for (const eid of ["zan_c2_mult", "jin_c5_mult", "ls_c3_mult"]) {
+      const E = JSON.stringify(eid);
+      run(`(function(){ var b = BUFFS.filter(function(x){ return x.id === ${E}; })[0]; if (!b) throw new Error("反向自证目标不存在 " + ${E}); b.__v458t = b.zone; b.zone = "dmg"; })()`);
+      const got = judge10(JSON.parse(run(dumpStatic))).some(x => x.id === eid);
+      run(`(function(){ var b = BUFFS.filter(function(x){ return x.id === ${E}; })[0]; if (b && b.__v458t !== undefined) { b.zone = b.__v458t; delete b.__v458t; } })()`);
+      const again = judge10(JSON.parse(run(dumpStatic))).some(x => x.id === eid);
+      probe10.push(`${eid} 翻错=${got ? "判红✓" : "漏✗"}/还原=${again ? "仍红✗" : "已清✓"}`);
+    }
+    // 判据：① 表外新增必须 0（unreg10）② 反向自证三条必须「翻错就点名、还原就清」
+    //      ③ stale10（登记表里的条目现在已不被点名）**只如实报数不判红** —— 它们本来就不属于
+    //        mult/增伤两族（skillBoostMult 是放大区、两条是折算类），judge10 从设计上就不会抓它们，
+    //        拿它们判红等于造一条永远绿的假闸；理由留档就是它们的用途。
+    c482 = unreg10.length === 0 && probe10.length === 3 && probe10.every(s => s.indexOf("✓") >= 0 && s.indexOf("✗") < 0);
+    n482 = `chain 直绑落点 ${rows10.length} 条 → 措辞族↔落区族不一致 ${bad10.length} 条（登记表豁免 ${Object.keys(REG10).length} 条）`
+      + `｜表外新增=${unreg10.length}${unreg10.length ? "（" + unreg10.map(x => `${x.id}:${x.zone}但原文「${x.clause.slice(0, 28)}」→${x.want}`).join("、") + "）" : ""}`
+      + `｜表里发霉=${stale10.length}${stale10.length ? "（" + stale10.join("、") + "）" : ""}`
+      + `｜反向自证（原文写倍率的条目翻成 dmg 必须点名 + 还原必须清）：${probe10.join(" ")}`
+      + `｜原文缓存 ${Object.keys(CHR10).length} 个角色（1310 空壳按同名非空那份取）｜本批改回的 14 条逐条见 _work\\v458-乘区族回扫.md`;
+  } catch (e) { n482 = String(e.message); }
+  add("C482", "乘区族措辞落区回扫闸(v458)", c482, n482);
+
+
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
