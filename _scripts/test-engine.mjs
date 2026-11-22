@@ -19880,6 +19880,84 @@ ${INJ}
   add("C467", "饼图复用产物与全量重画等价(v450)", c467, n467);
   if (!c467 && !n467) { n467 = "未执行"; add("C467", "饼图复用产物与全量重画等价(v450)", false, n467); }
 
+  let c468 = false, n468 = "";
+  // ---------- C468（v451 E1）：配装通路卡 `panels[].specFrom === "echoConfig"` ----------
+  try {
+    const rots6 = await readAll(ROT_DIR2);
+    const echoCards = rots6.filter((r) => (r.panels || []).some((p) => p.specFrom === "echoConfig"));
+    const bad = [];
+    for (const r of echoCards) {
+      for (const p of r.panels) {
+        if (p.specFrom !== "echoConfig") continue;
+        const g = p.specAtGen;
+        if (!g || typeof g.set !== "string" || !Array.isArray(g.slots) || g.slots.length !== 5) bad.push(r.id + "(specAtGen 缺失/不完整)");
+        if (g && "autoConfig" in g) bad.push(r.id + "(specAtGen 带 autoConfig 标记 → 写回会被 Proxy 静默吞掉)");
+        if (!p.spec || !Array.isArray(p.spec.slots) || p.spec.slots.length !== 5) bad.push(r.id + "(spec 槽位不是 5)");
+      }
+      if (!Array.isArray(r.rows) || r.rows.length < 3) bad.push(r.id + "(输出轴不足 3 步)");
+    }
+    const eng6 = await BL.core.openEngine();
+    // ① 原样：必须 0 差异（否则这张卡天生就是红的）
+    const cleanDirty = [];
+    for (const r of echoCards) {
+      const d = BL.cmp.cmpRotation(eng6, r).diffs;
+      if (d.length) cleanDirty.push(r.id + "：" + d[0]);
+    }
+    // ② 通路变化：改 boot 快照里那份配置（比较器读的就是它）→ 必须报「配装通路套装/武器/5 槽」
+    const named = [];
+    for (const r of echoCards) {
+      const p = r.panels.find((x) => x.specFrom === "echoConfig");
+      const chr = p.chr || r.chr;
+      const orig = p.specAtGen.set;
+      const alt = orig === "yongzhu" ? "mlhy" : "yongzhu";
+      const put = (v) => eng6.run(`(function(){ var k=canonKey(${JSON.stringify(chr)}); if (window.__BL_SNAP[k]) window.__BL_SNAP[k].set=${JSON.stringify(v)}; })()`);
+      put(alt);
+      const d1 = BL.cmp.cmpRotation(eng6, r).diffs;
+      const sawSet = d1.some((x) => /^配装通路套装 /.test(x)) && d1.some((x) => x.indexOf(orig + " → " + alt) >= 0);
+      put(orig);
+      const d2 = BL.cmp.cmpRotation(eng6, r).diffs;
+      named.push({ id: r.id, set: sawSet, restored: d2.length === 0 });
+      if (!sawSet) bad.push(r.id + "(改配装通路套装没被点名抓到)");
+      if (d2.length) bad.push(r.id + "(改回后仍有差异：" + d2[0] + ")");
+    }
+    // ③ 缺 specAtGen 必报（防「剥键放行」老路）
+    let missOk = false;
+    if (echoCards.length) {
+      const cp6 = JSON.parse(JSON.stringify(echoCards.find((r) => r.panels.some((p) => p.specFrom === "echoConfig"))));
+      delete cp6.panels.find((p) => p.specFrom === "echoConfig").specAtGen;
+      missOk = BL.cmp.cmpRotation(eng6, cp6).diffs.some((x) => /缺 specAtGen/.test(x));
+    }
+    // ④ 这条通路真的「另一档」：同一角色 + 同一条轴 + 同一链，配装通路卡与官方 spec 卡的整轴累计必须不同
+    //    （相同就说明这张卡其实还在跑官方 spec = 覆盖是假的）
+    const diffFromOfficial = [];
+    for (const r of echoCards) {
+      const twin = rots6.find((x) => x !== r && x.chr === r.chr && x.chain === r.chain
+        && !(x.panels || []).some((p) => p.specFrom === "echoConfig")
+        && JSON.stringify(x.rows) === JSON.stringify(r.rows));
+      diffFromOfficial.push({ id: r.id, twin: twin ? twin.id : null, echo: r.expect.cum, official: twin ? twin.expect.cum : null });
+      if (!twin) bad.push(r.id + "(找不到官方 spec 的同轴对照卡)");
+      else if (twin.expect.cum === r.expect.cum) bad.push(r.id + "(与官方 spec 同轴卡累计相同 → 并没有真的跑在配装通路上)");
+    }
+    // ⑤ 源码级：比较器有这条支路、core 导出了 useEchoConfig（缺一个这条通路就白覆盖）
+    const srcCmp6 = await fs.readFile(path.join(WS, "_scripts", "baseline", "comparators.mjs"), "utf8");
+    const srcCore6 = await fs.readFile(path.join(WS, "_scripts", "baseline", "core.mjs"), "utf8");
+    const srcOk = /specFrom === "echoConfig"/.test(srcCmp6) && /useEchoConfig/.test(srcCmp6)
+      && /function useEchoConfig/.test(srcCore6) && /setChain, useEchoConfig/.test(srcCore6);
+    c468 = echoCards.length > 0 && bad.length === 0 && cleanDirty.length === 0 && missOk && srcOk
+      && named.every((x) => x.set && x.restored);
+    n468 = "配装通路卡 " + echoCards.length + " 张（" + echoCards.map((r) => r.id).join("、") + "）"
+      + " ｜ 字段完整/槽位 5/轴≥3 步：" + (bad.filter((b) => /specAtGen|spec 槽位|不足 3 步|autoConfig/.test(b)).length === 0)
+      + " ｜ 原样 0 差异：" + (cleanDirty.length === 0) + (cleanDirty.length ? "（" + cleanDirty.join("；") + "）" : "")
+      + " ｜ 反向①改配装通路套装（改 __BL_SNAP = 等价于改配装源表/SET_BY_ELEM 后重新 boot）→ 点名报出「配装通路套装 X → Y」并改回复绿："
+      + named.map((x) => `${x.id} set=${x.set}/回绿=${x.restored}`).join("、")
+      + " ｜ 反向②缺 specAtGen 必报：" + missOk
+      + " ｜ 与官方 spec 同轴卡的累计（prove 真跑在另一档）：" + diffFromOfficial.map((x) => `${x.id} ${x.echo} vs ${x.twin} ${x.official}`).join("；")
+      + " ｜ 源码级（比较器有 specFrom 支路 / core 导出 useEchoConfig）：" + srcOk
+      + (bad.length ? " ｜ ✗ " + bad.join("；") : "");
+  } catch (e) { n468 = String(e.message); }
+  add("C468", "配装通路卡覆盖与非空自证(v451)", c468, n468);
+  if (!c468 && !n468) { n468 = "未执行"; add("C468", "配装通路卡覆盖与非空自证(v451)", false, n468); }
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

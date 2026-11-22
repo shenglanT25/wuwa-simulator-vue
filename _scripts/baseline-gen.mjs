@@ -3025,6 +3025,143 @@ function panelOf(cn) {
   return panelCache[cn];
 }
 
+// ============================================================
+// v451（E1 补卡）：**出卡名单从 `DATA_CHAR_DB` 派生**，不再维护第二份手写名单
+// ------------------------------------------------------------
+// 名单来源（v444 §2.1 裁定，本批复核过）：`DATA_CHAR_DB`（数组，条目 `{k: 中文名, …}`）
+//   —— 60 人、**全中文键**、无别名混用。**不要**用 `SKILLS` / `CHARS` / `ECHO_CONFIG` 当名单：
+//   它们对 10 个老角色用拼音键（`zan/fei/mo/da/jin/zhe/shou/chun/lok/qing`），当名单会漏名、
+//   当卡名会造出「莫宁」vs「mo」两套 id（项目踩过双键坑）。
+//   ⚠ 出卡还需要 elem/wt/atk（在 DATA_CHAR_DB / 角色-面板.js 里），这与「名单取谁」是两件事；
+//   本层只用 DATA_CHAR_DB 的**键集合**，别的表一个都不碰。
+// 差集：`DATA_CHAR_DB − cards/*.json` = 「该有卡但还没有」的角色 —— 逐轮零维护，反向差集必须为空
+//   （反向差集 = 有卡但不在权威源里，那是真缺陷：卡名写错了）。
+// 派生规则（与 v444 p3 干跑同口径；本批 4 人的实测数见 _work\v451-补卡E1.md §2）：
+//   cases    = 7 种伤害类型各取「倍率最高、且 0/3/6 链都算得出正伤害」的一条
+//              （0 伤害技能自动跳过并顺延到该类型次高 —— 否则闸1 的「存在 0/NaN/负值伤害」直接判红，
+//                v444 §2.4 的莫宁 z21 就是这一类：重击·反演要先攒满【相对动能】才替换成形）
+//   units    = 5 个增伤区，基质技能 = 派生 cases 里倍率最高的那条（与现网 243 张同口径）
+//   rotation = 把 case 技能按类型顺序串成最短轴（≥3 步；不足 3 步用其余高倍率技能补齐）
+//   comps    = 空 —— 对比轴要人设计（`soloAxis` / `target` / `targetSkill` 都是人的判断，机器给不出）
+// 一律 `pending`（由 machineVerified 兜住，见文件头）。人工 ROLES 条目优先：某角色已有手写条目就不派生。
+// ============================================================
+const DERIVE_TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸"];
+const DERIVE_ZONES = [
+  { zone: "elem", value: 0.1, label: "属性增伤 +10%" },
+  { zone: "deep", value: 0.1, label: "全伤加深 +10%" },
+  { zone: "crit", value: 0.1, label: "暴击率 +10%" },
+  { zone: "cdm", value: 0.2, label: "暴击伤害 +20%" },
+  { zone: "def", value: 0.1, label: "无视防御 +10%" }
+];
+
+// ★ v451：派生角色的「**人工定档**」表 —— 名单/卡型可以机器派生，但「这张卡锁的是哪一档」必须人定
+//   （v444 §2.5 第 5 条：模态 / 资源档位 / 0 伤害技能该 expectZero 还是该 seed，机器给不出）。
+//   本表只登记**必须在卡上写死档位**的角色；没登记的角色按「默认档 + 自动派生」出卡。
+const DERIVE_LOCKS = {
+  "洛瑟菈": {
+    mode: "霜渐",
+    why: "模态必须显式定档：霜渐↔声骸 实测 e21 30832.301 → 28315.379（−8.3%，v444 §2.4）；不写就落「未指定」档 → 换档时卡不响",
+    echoPath: true
+  },
+  "琳奈": {
+    mode: "震谐",
+    why: "模态显式定档（震谐/集谐）：本批 4 张单技能卡两档同值（v444 p14 实测），写死不改变数字，只把「锁的是哪一档」写清"
+  },
+  "秧秧·玄翎": {
+    echoPath: true,
+    why: "覆盖「配装通路」（SET_BY_ELEM：湮灭→mlhy）—— 额外出一张配装通路轴，让卡看得见那条通路的账本变化"
+  }
+};
+
+/** 权威源 − 已有卡 = 待补角色（不含手写 ROLES 条目）
+ *  ★ 形状：`DATA_CHAR_DB` 是**数组**（`CHAR_DB = window.DATA_CHAR_DB`，条目 `{k: 中文名, elem, wt, atk…}`），
+ *    不是以角色名为键的对象 —— 名单取 `c.k`（v444 p19「n=60 / 唯一 60 / 全中文键」就是这个口径）。 */
+function pendingChrs(engine) {
+  const all = JSON.parse(engine.run(`JSON.stringify((window.DATA_CHAR_DB||[]).map(function(c){ return c.k; }))`));
+  const listed = new Set(ROLES.map((r) => r.chr));
+  const carded = new Set(fs.readdirSync(CARDS_DIR).filter((f) => f.endsWith(".json"))
+    .map((f) => path.basename(f, ".json")));
+  const reverse = [...carded].filter((c) => all.indexOf(c) < 0);   // 有卡但不在权威源里 = 卡名写错
+  const unlisted = all.filter((c) => !listed.has(c));              // 派生范围：没有手写条目的角色（含已有卡的）
+  return { all, listed: [...listed], carded: [...carded], unlisted,
+    pend: all.filter((c) => !listed.has(c) && !carded.has(c)), reverse };
+}
+
+function deriveRoles(engine) {
+  const inv = pendingChrs(engine);
+  // ★ 派生范围的两条口径（很重要，别改成「只看有没有卡文件」）：
+  //   ① 带 `--chars=…` → 对点名的角色出/刷新卡（新角色就是这样进来的）；
+  //   ② 不带 `--chars` → **只刷新已有卡的派生角色**（这样全量重生成能重锁它们，与老卡一样可维护），
+  //      不会顺手给「还没准备好前置」的角色出卡（v444 §2.4 的 5 人：莫宁 z21 口径 / 爱弥斯·陆·赫斯 res=0 档 / 西格莉卡日灵档）。
+  let names = ONLY.length ? inv.unlisted.filter((c) => ONLY.includes(c)) : inv.unlisted.filter((c) => inv.carded.indexOf(c) >= 0);
+  if (inv.reverse.length) {
+    console.error("✗ 反向差集非空（有卡但不在 DATA_CHAR_DB 里，先查卡名）：" + inv.reverse.join("、"));
+    process.exit(1);
+  }
+  const out = [];
+  for (const cn of names) {
+    const skills = JSON.parse(engine.run(`JSON.stringify((SKILLS[${JSON.stringify(cn)}]||[]).map(function(s){
+      var ts = (s.types && s.types.length) ? s.types : [s.type];
+      return { id: s.id, mult: Number(s.mult) || 0, types: ts, type: (s.types && s.types[0]) || s.type };
+    }))`));
+    if (!skills.length) { console.warn(`（跳过 ${cn}：技能表为空 → 出不了任何卡）`); continue; }
+    const pv = panelOf(cn);                       // 顺带 installPanels，给下面的试跑一个确定面板
+    engine.installPanels([pv.spec]);
+    const picked = [];
+    const skipped = [];
+    for (const t of DERIVE_TYPES) {
+      const cands = skills.filter((s) => s.types.indexOf(t) >= 0 && s.mult > 0).sort((a, b) => b.mult - a.mult);
+      for (const c of cands) {
+        if (picked.some((p) => p.id === c.id)) continue;
+        const ok = [0, 3, 6].every((ch) => engine.runSkill(cn, c.id, ch, null).dmg > 0);
+        if (ok) { picked.push({ ...c, type: t }); break; }
+        skipped.push(`${c.id}(${t},${c.mult}%)`);
+      }
+    }
+    if (!picked.length) { console.warn(`（跳过 ${cn}：7 种伤害类型里没有一条能算出正伤害）`); engine.installBare([cn]); continue; }
+    // 输出轴：case 技能按类型顺序串起来，不足 3 步用其余高倍率技能补齐
+    const rowSkills = picked.map((c) => c.id);
+    const spare = skills.filter((s) => s.mult > 0 && rowSkills.indexOf(s.id) < 0).sort((a, b) => b.mult - a.mult);
+    while (rowSkills.length < 3 && spare.length) rowSkills.push(spare.shift().id);
+    const mainSkill = picked.slice().sort((a, b) => b.mult - a.mult)[0].id;
+    const lock = DERIVE_LOCKS[cn] || {};
+    const rotRows = rowSkills.map((sid, i) => ({ t: +(0.5 + i * 1.0).toFixed(1), chr: cn, skill: sid }));
+    out.push({
+      chr: cn,
+      derived: true,
+      ...(lock.mode ? { mode: lock.mode } : {}),
+      why: `自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，`
+        + `注入卡取 5 个增伤区（基质技能 ${mainSkill}），输出轴 = 上述技能串成的最短轴 × 链 ${[0, 1, 3, 6].join("/")}；`
+        + `对比卡（comp）为 0 张 —— 轴要人设计`
+        + (lock.why ? `｜人工定档：${lock.why}` : ""),
+      cases: picked.map((c) => c.id),
+      comps: [],
+      units: DERIVE_ZONES.map((z) => ({ ...z, skill: mainSkill })),
+      rotation: {
+        chains: [0, 1, 3, 6],
+        ...(lock.mode ? { mode: lock.mode } : {}),
+        rows: rotRows,
+        // ★ v451：配装通路覆盖卡（同一套轴 × 链 0，面板换成引擎自己的配装通路结果）
+        ...(lock.echoPath ? {
+          extra: [{
+            chains: [0], rows: rotRows, tag: "echoPath", echoPath: true,
+            why: `配装通路覆盖轴（链 0，与 rotation/${cn}@c0 **同一条轴**）—— 唯一差别是面板：`
+              + `它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），`
+              + `而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。`
+          }]
+        } : {})
+      },
+      // 机器派生的角色没有人工备注；把「哪些候选因为 0 伤害被跳过」留进卡里（verifyNote 会用到）
+      deriveNote: skipped.length ? `0 伤害技能已跳过：${skipped.join("、")}` : ""
+    });
+    // ★ 派生期的试跑会把标准面板（含专武）写进 ECHO_CONFIG，而 Proxy 的「autoConfig 空壳不许覆盖真面板」
+    //   守卫会让 restore() 复原不了它（D190 同源）→ 这里先把武器清掉，避免 weaponResoBuffs 给全队加属性
+    //   （core.mjs 顶部隔离协议第 2 条）。
+    engine.installBare([cn]);
+  }
+  return out;
+}
+
 const htmlPath = path.join(WS, "鸣潮伤害模拟器.html");
 const engineInfo = {
   git: gitHead(),
@@ -3051,7 +3188,20 @@ const engineInfo = {
 const written = [];
 const skipped = [];
 
-for (const role of ROLES) {
+// ★ v451：手写条目 + DATA_CHAR_DB 派生条目（派生只补「权威源里有、cards 里没有、也没手写」的角色）
+const DERIVED = deriveRoles(eng);
+const ALL_ROLES = ROLES.concat(DERIVED);
+{
+  const inv = pendingChrs(eng);
+  const newly = DERIVED.filter((r) => inv.pend.indexOf(r.chr) >= 0).map((r) => r.chr);
+  const refreshed = DERIVED.filter((r) => inv.carded.indexOf(r.chr) >= 0).map((r) => r.chr);
+  console.log(`名单：DATA_CHAR_DB ${inv.all.length} 人 ｜ 手写条目 ${ROLES.length} ｜ 已有卡 ${inv.carded.length}`
+    + ` ｜ 本次派生 ${DERIVED.length}` + (newly.length ? `（新出卡 ${newly.join("、")}）` : "") + (refreshed.length ? `（刷新 ${refreshed.join("、")}）` : "")
+    + ` ｜ 仍未出卡 ${inv.pend.length - newly.length}`
+    + (inv.pend.length - newly.length > 0 ? `（${inv.pend.filter((c) => newly.indexOf(c) < 0).join("、")} —— 要出卡请用 --chars 点名）` : ""));
+}
+
+for (const role of ALL_ROLES) {
   if (ONLY.length && !ONLY.includes(role.chr)) continue;
   const cn = role.chr;
   const elem = eng.run(`CHARS[${JSON.stringify(cn)}].elem`);
@@ -3059,10 +3209,14 @@ for (const role of ROLES) {
   const key = pv.spec.key;                       // 轴行写法（canonKey 已统一，key = 中文名）
   const canon = eng.run(`canonKey(${JSON.stringify(cn)})`);
   const rotPrinted = [];
+  // ★ v451：`role.mode` = 该角色的共鸣模态**显式定档**（写进 spec.mode，面板/单技能/输出轴一起锁）。
+  //   为什么必须显式写：不写就落在「未指定」档 —— 今天与首档同值，但换档时卡不会响（v444 §2.4：
+  //   洛瑟菈 霜渐↔声骸 实测 −8.3%，e21 30832.301 → 28315.379）。写死档位 = 「这张卡锁的是哪一档」有据可查。
+  const pvSpec = role.mode ? { ...pv.spec, mode: role.mode } : pv.spec;
 
   // ---- 面板卡 ----
   const caseLists = role.cases.map((sid) => role.cases.indexOf(sid));
-  eng.installPanels([pv.spec]);
+  eng.installPanels([pvSpec]);
   const panel = eng.panelNumbers(key, elem);
   const skillType = detectedMainType(eng, cn, role.cases);
   const card = {
@@ -3073,7 +3227,7 @@ for (const role of ROLES) {
     engine: engineInfo,
     why: role.why,
     panel: {
-      spec: pv.spec,
+      spec: pvSpec,
       source: pv.source,
       wikiPage: pv.wikiPage,
       mainRaw: pv.mainRaw,
@@ -3091,6 +3245,8 @@ for (const role of ROLES) {
       skillByType: Object.fromEntries(Object.entries(panel.skillByType).map(([k, v]) => [k, round4(v)])),
       verified: "pending",
       verifyNote: "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）"
+        + (role.mode ? `｜★ 模态显式定档「${role.mode}」（spec.mode 写入；本角色另有其它模态，换档会改伤害）` : "")
+        + (role.deriveNote ? `｜${role.deriveNote}` : "")
     },
     cases: [],
     comps: [],
@@ -3137,12 +3293,12 @@ for (const role of ROLES) {
       ? Object.assign({}, _cc && _cc.cond ? { cond: _cc.cond } : {}, _sd || {})
       : null;
     for (const c of CHAIN_LEVELS) {
-      eng.installPanels([pv.spec]);
+      eng.installPanels([pvSpec]);
       const r = eng.runSkill(key, sid, c, _extra);
       rows.push({ chain: c, hits: r.hits, dmg: r.dmg, parts: r.parts, buffIds: r.buffIds });
     }
     // 确定性探针：同一张卡再跑一次，必须逐位相同（§3.4 闸1 末条）
-    eng.installPanels([pv.spec]);
+    eng.installPanels([pvSpec]);
     const again = eng.runSkill(key, sid, 0, _extra);
     const deterministic = Math.abs(again.dmg - rows[0].dmg) < 1e-9 && again.hits === rows[0].hits;
     const sweep = rows.map((r) => r.dmg);
@@ -3171,6 +3327,8 @@ for (const role of ROLES) {
       chainWindow: !!(role.windowCases && role.windowCases.indexOf(sid) >= 0),
       verified: "pending",
       verifyNote: ChainNote(rows)
+        + (role.mode ? `｜★ 本卡锁在共鸣模态「${role.mode}」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）` : "")
+        + (role.deriveNote ? `｜${role.deriveNote}` : "")
     });
   }
 
@@ -3302,23 +3460,34 @@ for (const role of ROLES) {
   //   老卡保持不变（不改 `rotation` 就不会重锁），新卡一律 pending。
   for (const ex of (role.rotation.extra || [])) {
     if (!ex || !ex.rows || !ex.rows.length) continue;
-    const exSpecBase = ex.mode ? { ...pv.spec, mode: ex.mode } : pv.spec;
+    // ★ v451（E1）：`ex.echoPath = true` —— 这张轴跑在**引擎自己的配装通路**上（不是官方推荐 spec）。
+    //   目的：v447 查明现网 862 张卡的面板全走官方 spec，于是「配装源表手写行 / SET_BY_ELEM 自动配置」
+    //   这两条真实通路的账本变化，卡一张都看不见。带 `specFrom:"echoConfig"` 的卡由比较器**现读**
+    //   通路结果（core.useEchoConfig），改那两条通路 → 数字变 → 判红。
+    const echoCfg = ex.echoPath ? eng.useEchoConfig(key) : null;
+    const exSpecBase = ex.echoPath
+      ? { key, setName: echoCfg.set, ...echoCfg, mode: ex.mode || pvSpec.mode }
+      : (ex.mode ? { ...pv.spec, mode: ex.mode } : pv.spec);
     const exPanels = (ex.extraPanels || []).map((p) => panelOf(p).spec);
     const exAll = [exSpecBase].concat(exPanels);
     eng.installPanels(exAll);
     const exChains = (Array.isArray(ex.chains) && ex.chains.length) ? ex.chains : [ex.chain];
     const exTag = ex.tag ? "." + ex.tag : "";
     for (const c of exChains) {
-      eng.installPanels(exAll);
+      if (ex.echoPath) eng.useEchoConfig(key); else eng.installPanels(exAll);
       eng.setChain(key, c);
       const rot = eng.runAxis(ex.rows.map(fullRow));
       const card = {
         schema: "ww-baseline/1",
         id: `rotation/${cn}@c${c}${exTag}`,
         chr: cn, key, chain: c, multiChain: exChains.length > 1, extra: true,
-        panels: [{ chr: cn, spec: exSpecBase }].concat(exPanels.map((s) => ({ chr: s.key, spec: s }))),
+        panels: ex.echoPath
+          ? [{ chr: cn, spec: exSpecBase, specFrom: "echoConfig", specAtGen: echoCfg }]
+          : [{ chr: cn, spec: exSpecBase }].concat(exPanels.map((s) => ({ chr: s.key, spec: s }))),
         rows: ex.rows,
-        why: ex.why || `附加输出轴（链 ${c}）—— 专门守「只在链 ${c} 才出现的机制窗口」`,
+        why: ex.why || (ex.echoPath
+          ? `配装通路覆盖轴（链 ${c}）—— 面板取**引擎自己的配装通路**（配装源表手写行 / SET_BY_ELEM 自动配置：${echoCfg.set}），不是官方推荐 spec`
+          : `附加输出轴（链 ${c}）—— 专门守「只在链 ${c} 才出现的机制窗口」`),
         expect: {
           cum: Math.round(rot.cum),
           cumRaw: +rot.cum.toFixed(3),
@@ -3328,7 +3497,12 @@ for (const role of ROLES) {
         },
         verified: "pending",
         verifyNote: "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。"
-          + "★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+          + (ex.echoPath
+            ? `★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路`
+              + `（core.useEchoConfig：\`data\\方案-配装.js\` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），`
+              + `所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。`
+              + `生成时的配置见 panels[0].specAtGen（套装 ${echoCfg.set}／武器 ${echoCfg.weaponName || "(未预设，走 DEF_WN 默认专武)"}／${(echoCfg.slots || []).length} 槽）。`
+            : "★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象")
       };
       const exFile = `${cn}${exTag}@c${c}.json`;
       inheritMarks(card, path.join(ROT_DIR, exFile));   // v443 F2
@@ -3372,7 +3546,9 @@ const manifest = {
   engine: engineInfo,
   generator: "baseline-gen.mjs",
   // v374：manifest 永远登记**全部**已有角色（用 --chars 只重生成一部分时不缩表）
-  roles: ROLES.map((r) => r.chr),
+  // ★ v451：名单不再来自手写 ROLES —— 直接登记「磁盘上有卡的角色」（= DATA_CHAR_DB 里已出卡的那部分），
+  //   这样 `--chars=…` 局部重生成时既不会缩表，也不会把「还没出卡」的派生候选登记进来。
+  roles: readAllCards().map((c) => c.chr).sort(),
   counts: {
     panels: readAllCards().length,
     cases: readAllCards().reduce((a, c) => a + (c.cases || []).length, 0),

@@ -100,6 +100,38 @@ export async function openEngine() {
 
   function setChain(key, chain) { run(`ECHO_CONFIG[${L(key)}].chain = ${chain};`); }
 
+  /**
+   * 配装通路（v451 E1）：把 key 的 ECHO_CONFIG 设成**引擎自己的配装通路**在 boot 后的结果 ——
+   *   `data\方案-配装.js` 的手写行（`DATA_ECHO_CONFIG`）→ 否则 `buildDefaultEchoConfig()`
+   *   （`SET_BY_ELEM` 按属性选套装 + 默认 5 槽 + **不预设专武** + `autoConfig:true` 空壳）。
+   * 为什么要有这条路：v447 查明现网 862 张卡的面板**全走官方推荐 spec**（`panel.spec` 由
+   *   `installPanels` 强制写进 ECHO_CONFIG），所以「配装源表手写行 / SET_BY_ELEM 自动配置」这两条
+   *   真实通路的账本变化，卡一张都看不见。带 `specFrom:"echoConfig"` 的卡改走本函数 → 现读通路结果。
+   * ★ 为什么从 `window.__BL_SNAP` 取而不是现读 `ECHO_CONFIG`：
+   *   ① snapshot 是 boot + `ensureChar` 全量注册之后的真值（配装通路就跑在那一刻）；
+   *   ② `ECHO_CONFIG` 是 `DATA_ECHO_CONFIG` 的 Proxy（写会穿透到源表）+ `installPanels` 会把整套
+   *      spec 写进去 → 现读到的可能是上一张卡留下的面板；
+   *   ③ Proxy 的 set 陷阱有「`autoConfig` 空壳不许覆盖真面板」的守卫（引擎 html:2426），
+   *      `restore()` 也因此复原不了这类角色（v450 登记的 D190 同源）→ 必须 `delete` 再写，
+   *      并且要剥掉 `autoConfig` 标记，否则写入会被**静默吞掉**。
+   */
+  function useEchoConfig(key) {
+    const cfg = JSON.parse(run(`(function(key){
+      var s = window.__BL_SNAP[canonKey(key)] || window.__BL_SNAP[key];
+      if (!s) return "null";
+      var c = JSON.parse(JSON.stringify(s));
+      delete c.autoConfig;
+      Object.keys(ECHO_CONFIG).forEach(function(k){
+        if (canonKey(k) !== canonKey(key) && k !== key) ECHO_CONFIG[k].weaponName = "";
+      });
+      delete ECHO_CONFIG[key];
+      ECHO_CONFIG[key] = c;
+      return JSON.stringify(c);
+    })(${L(key)})`));
+    if (!cfg) throw new Error("useEchoConfig：__BL_SNAP 里没有 " + key + "（角色没注册？）");
+    return cfg;
+  }
+
   /** 面板数字（echoBonus 原始值，不含 CHARS 基础 5%/150%） */
   function panelNumbers(key, elem, types = DAMAGE_TYPES) {
     return JSON.parse(run(`(function(key, elem, types){
@@ -191,7 +223,7 @@ export async function openEngine() {
     })(${L(key)}, ${L(sid)}, ${L(buffs)})`));
   }
 
-  return { run, api, keys, snapJson, restore, installPanels, installBare, setChain, panelNumbers, runSkill, runAxis, planKpi, hitDirect };
+  return { run, api, keys, snapJson, restore, installPanels, installBare, setChain, useEchoConfig, panelNumbers, runSkill, runAxis, planKpi, hitDirect };
 }
 
 export function summarize(hits) {
@@ -292,7 +324,16 @@ export function mainsFromOfficial(wikiRow, elem) {
 /** 面板 spec（槽位 5 个：1★ / 1★ / 3★ / 3★ / 4★；副词条 = 赞妮那套 25 条按星位对贴） */
 export function buildPanelSpec(engine, cn, official, elem) {
   // ① 副词条模板：赞妮那套（必须在任何面板安装之前取，否则会被自己覆盖）
-  const subs = JSON.parse(engine.run(`JSON.stringify(ECHO_CONFIG["zan"].slots.map(function(s){ return s.subs; }))`));
+  //   ★ v451：改从 **boot 快照** `window.__BL_SNAP` 取，而不是现读 `ECHO_CONFIG["zan"]`。
+  //     为什么：`ECHO_CONFIG` 是 `DATA_ECHO_CONFIG` 的 Proxy，`installPanels()` 会把整套 spec 写进去，
+  //     而 spec 的 5 槽是**按星级排**（1★,1★,3★,3★,4★）、赞妮手写行是按**用户录入顺序**排 —— 两者顺序不同！
+  //     于是「跑序」决定了这里读到的是哪一份：全量重生成时赞妮已经在前面装过面板 → 读到的是**排过序**的那份
+  //     → 本角色（嘉贝莉娜）的副词条模板被**置换**（实测 v451 全量重生成暴露：`panel/嘉贝莉娜` 48 条 + `rotation/嘉贝莉娜` 12 条
+  //     路径发生 subs 置换引发的数值漂移）。改成读 boot 快照 = **与跑序无关**（全量/`--chars` 单点跑出同一份卡）。
+  const subs = JSON.parse(engine.run(`JSON.stringify((function(){
+    var s = window.__BL_SNAP && (window.__BL_SNAP["zan"] || window.__BL_SNAP[canonKey("zan")]);
+    return (s || ECHO_CONFIG["zan"]).slots.map(function(x){ return x.subs; });
+  })())`));
   const ids = JSON.parse(engine.run(`JSON.stringify((function(){ var o={}; DATA_ECHOES.forEach(function(s){ o[s.name]=s.id; }); return o; })())`));
   const w = official.wiki[cn] || null;
   const af = official.appfeng[cn] || {};

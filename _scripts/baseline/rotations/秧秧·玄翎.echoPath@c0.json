@@ -1,0 +1,135 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/秧秧·玄翎@c0.echoPath",
+ "chr": "秧秧·玄翎",
+ "key": "秧秧·玄翎",
+ "chain": 0,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "秧秧·玄翎",
+   "spec": {
+    "key": "秧秧·玄翎",
+    "setName": "mlhy",
+    "set": "mlhy",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0
+   },
+   "specFrom": "echoConfig",
+   "specAtGen": {
+    "set": "mlhy",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.5,
+   "chr": "秧秧·玄翎",
+   "skill": "e12"
+  },
+  {
+   "t": 1.5,
+   "chr": "秧秧·玄翎",
+   "skill": "z51"
+  },
+  {
+   "t": 2.5,
+   "chr": "秧秧·玄翎",
+   "skill": "变1"
+  }
+ ],
+ "why": "配装通路覆盖轴（链 0，与 rotation/秧秧·玄翎@c0 **同一条轴**）—— 唯一差别是面板：它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。",
+ "expect": {
+  "cum": 21161,
+  "cumRaw": 21160.993,
+  "hits": [
+   {
+    "sid": "e12",
+    "idx": 1,
+    "dmg": 2525.813,
+    "buffIds": []
+   },
+   {
+    "sid": "z51",
+    "idx": 2,
+    "dmg": 17666.703,
+    "buffIds": []
+   },
+   {
+    "sid": "变1",
+    "idx": 3,
+    "dmg": 968.477,
+    "buffIds": [
+     "effcap_yyxl"
+    ]
+   }
+  ],
+  "hitCount": 3,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 mlhy／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"
+}

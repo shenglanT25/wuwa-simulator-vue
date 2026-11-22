@@ -165,10 +165,31 @@ export function cmpUnit(eng, card, u) {
   return { diffs, detail: `×${ratio.toFixed(6)}（公式 ${u.expect.formulaValue.toFixed(6)}）` };
 }
 
-/** ⑤/⑥ 输出轴卡：整轴累计（整数）+ **整轴效应伤害 effTotal** + 行数 + 逐击（sid+idx+dmg+buff账本） */
+/** ⑤/⑥ 输出轴卡：整轴累计（整数）+ **整轴效应伤害 effTotal** + 行数 + 逐击（sid+idx+dmg+buff账本）
+ *  ★ v451（E1）：`panels[].specFrom === "echoConfig"` = **配装通路卡** —— 面板不装卡上的 spec，
+ *    而是每次**现读**引擎自己的配装通路（`core.useEchoConfig`：配装源表手写行 → 否则
+ *    buildDefaultEchoConfig / SET_BY_ELEM）。为什么必须现读：v447 查明现网 862 张卡的面板全走官方
+ *    spec（`installPanels` 强制写入），于是「配装源表手写行 / SET_BY_ELEM 自动配置」这两条真实通路的
+ *    账本变化一张卡都看不见；存一份 spec 再装回去 = 又变成冻结快照，等于没覆盖。
+ *    另加「套装 / 武器 / 5 槽」三项点名比：数字可能巧合相同，但配装被改必须能说出改了什么。 */
+const slotSig = (c) => (c.slots || []).map((s) => `${s.star}★${s.main}`).join("/");
 export function cmpRotation(eng, r) {
   const diffs = [];
-  eng.installPanels(r.panels.map((p) => p.spec));
+  const panels = r.panels || [];
+  const echoPanels = panels.filter((p) => p.specFrom === "echoConfig");
+  if (echoPanels.length) {
+    eng.installPanels(panels.filter((p) => p.specFrom !== "echoConfig").map((p) => p.spec));
+    for (const p of echoPanels) {
+      const live = eng.useEchoConfig(p.chr || (p.spec && p.spec.key) || r.chr);
+      const want = p.specAtGen;
+      if (!want) { diffs.push("配装通路卡缺 specAtGen（生成时的配置没存 → 无法点名差异，须用 v451 起的生成器重生成）"); continue; }
+      if (live.set !== want.set) diffs.push(`配装通路套装 ${want.set} → ${live.set}（配装源表手写行 / SET_BY_ELEM 改了）`);
+      if ((live.weaponName || "") !== (want.weaponName || "")) diffs.push(`配装通路武器 ${want.weaponName || "(空 → 走 DEF_WN 默认专武)"} → ${live.weaponName || "(空 → 走 DEF_WN 默认专武)"}`);
+      if (slotSig(live) !== slotSig(want)) diffs.push(`配装通路 5 槽 ${slotSig(want)} → ${slotSig(live)}`);
+    }
+  } else {
+    eng.installPanels(panels.map((p) => p.spec));
+  }
   eng.setChain(r.key, r.chain);
   const res = eng.runAxis(r.rows.map(fullRow));
   const cum = Math.round(res.cum);

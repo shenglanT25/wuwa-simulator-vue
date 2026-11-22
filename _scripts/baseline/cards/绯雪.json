@@ -1,0 +1,837 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "绯雪",
+ "key": "绯雪",
+ "canonKey": "绯雪",
+ "elem": "冷凝",
+ "role": "主C（霜渐/",
+ "generatedAt": "2026-11-22T13:34:33.252Z",
+ "engine": {
+  "git": "dc4bf6e",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "testBaseline": {
+   "plan_jin": 1091342,
+   "plan_zanfei": 2481431
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 r11），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计",
+ "panel": {
+  "spec": {
+   "key": "绯雪",
+   "set": "xlls",
+   "setName": "雪落无声之愿",
+   "setAlt": [],
+   "weaponName": "灼霜",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★冷凝增伤",
+    "3★冷凝增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "冷凝增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "冷凝增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1491818061868638208",
+   "update": "2026-05-09",
+   "set": "雪落无声之愿"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双冷凝伤害加成 \\ 冷凝伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害＞攻击>共鸣解放> 共鸣效率（推荐效率125%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 1049,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.82,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/绯雪/s01",
+   "kind": "skill",
+   "skill": "s01",
+   "skillName": "闪避反击·常世身伤害",
+   "skillType": "普攻",
+   "mult": 173.75,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 8422.996,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 173.75,
+       "dmg": 8422.996,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 8422.996）——按口径只存 1 条断言"
+  },
+  {
+   "id": "case/绯雪/e21",
+   "kind": "skill",
+   "skill": "e21",
+   "skillName": "霜罚·落华伤害",
+   "skillType": "共鸣技能",
+   "mult": 320.1,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 16191.274,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 320.1,
+       "dmg": 16191.274,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 16191.274,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 320.1,
+       "dmg": 16191.274,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 16191.274,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 320.1,
+       "dmg": 16191.274,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 16191.274,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 320.1,
+       "dmg": 16191.274,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 17896.516,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 320.1,
+       "dmg": 17896.516,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "bx_c4_dmg",
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 32213.729,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 576.18,
+       "dmg": 32213.729,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "bx_c4_dmg",
+      "bx_c5_mult",
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 32213.729,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 576.18,
+       "dmg": 32213.729,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "bx_c4_dmg",
+      "bx_c5_mult",
+      "wp:绯雪:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c4=17896.516 / c5=32213.729（共 3 档）"
+  },
+  {
+   "id": "case/绯雪/r11",
+   "kind": "skill",
+   "skill": "r11",
+   "skillName": "预求我身·归刃基础伤害",
+   "skillType": "共鸣解放",
+   "mult": 994.05,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 48189.231,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 48189.231,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 48189.231,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 48189.231,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 48189.231,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 48189.231,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 48189.231,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 48189.231,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 48189.231,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 48189.231,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 48189.231,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 48189.231,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:绯雪:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 149854.276,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.05,
+       "dmg": 149854.276,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "bx_c6_cdm",
+      "wp:绯雪:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c6=149854.276（共 2 档）"
+  }
+ ],
+ "comps": [],
+ "units": [
+  {
+   "id": "unit/绯雪/r11/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r11",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 5212.215569,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 5733.437126
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/绯雪/r11/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r11",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 5212.215569,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 5733.437126
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/绯雪/r11/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r11",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.046948357,
+    "formula": "critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.046948357,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 5212.215569,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 5456.920525
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/绯雪/r11/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r11",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.024413146,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.024413146,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 5212.215569,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 5339.462146
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/绯雪/r11/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r11",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.13,
+    "cd": 1.5,
+    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 5212.215569,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.065,
+     "defF": 0.488432
+    },
+    "dmg": 5493.231797
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}
