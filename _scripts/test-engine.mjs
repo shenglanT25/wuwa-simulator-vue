@@ -5,6 +5,8 @@
 import { boot } from "./回归探针.mjs";
 // ★ v419 迁移批 4-5：与 `audit-role-branches.mjs` 共用同一个扫描内核（口径必须一致，否则"报告里的数字"与"测试守的"会分家）
 import { scanRoleBranches } from "./role-branch-scan.mjs";
+// ★ v460（26 号 §4.63 D220）：**「rule 字段 × 引擎档位」支持矩阵**的唯一一份表（schema-check S5 共用）
+import { scanPhaseFields, PHASE_READS, PHASE_FIELD_EXEMPT, bucketOf } from "./phase-fields.mjs";
 import fs from "node:fs/promises";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
@@ -20993,10 +20995,14 @@ ${INJ}
   //        而 `mult` 必须逐位相同 —— 防止它哪天滑进倍率区（v458 M2d 的那类缺陷）；
   //     ③ **只作用于本击**（thisHit）：e11 之后紧接着的 a01 不得带这两个 id、增伤桶一位不动；
   //     ④ **25 秒 ICD**：间隔 2 秒的 变1 必须与「整条规则删掉」时逐位相同；间隔 33 秒必须吃满 2.40。
-  //        ★ 为什么 ICD 用 `res.ssNstgIcd` 手记账而不是 `rule.icd`：引擎 `Mech.pre`（普通 pre 档、
-  //          非 anyChr）**没有 icd 分支**（只有 preAny/before/after/settle/enter 五档认它）——
+  //        ★ 为什么 ICD 用 `res.ssNstgIcd` 手记账而不是 `rule.icd`：v459 当时引擎 `Mech.pre`（普通 pre 档、
+  //          非 anyChr）**没有 icd 分支**（当时认 icd 的是 preAny / beforeHit / settle / after /
+  //          afterEffects / enter 六档 —— v459 报告与 26 号 D217 写的「preAny/before/after/settle/enter
+  //          五档」把 `beforeHit`、`afterEffects` 记混了，**已由 v460 按实测更正**）——
   //          v459 实测把 `icd:25` 写在这条规则上、e11(t=7)/变1(t=9) 两击都满额吃到，
   //          探针 Δ 与「不排 ICD 的裸上界」逐位相同（117.67% vs 59.09%）。
+  //          ★ v460 已把普通 pre 档的 icd 分支补上（C484 守它）；**穗穗这条仍保留 `res` 手记账**，
+  //            搬回 `rule.icd` 属另一件事（本批按派单不动既有已验收的机制）。
   //     ⑤ **反向自证**：elem 值改 1.00 → ②必红；`set.ssNstgIcd` 改成 `t + 1` → ④必红；还原逐位回来。
   let c483 = false, n483 = "";
   try {
@@ -21099,6 +21105,184 @@ ${INJ}
       + `｜反向自证：elem 改 1.00 → 判红=${revA ? "✓" : "✗"}、ICD 改 1s → 判红=${revB ? "✓" : "✗"}、还原逐位=${backOk ? "✓" : "✗"}`;
   } catch (e) { n483 = String(e.message); }
   add("C483", "穗穗近水纳天光暴击/冷凝+ICD(v459)", c483, n483);
+
+  // C484 `rule.icd` 在**普通 pre 档**生效（v460 · 26 号 §4.63 D220）
+  //   缺口（v459 §10-① 发现、v460 补齐）：`Mech.pre` 此前没有 icd 分支（只有 preAny / beforeHit / settle /
+  //   after / afterEffects / enter 六档认 `rule.icd`）⇒ 写在普通 pre 规则上的 `icd` **静默失效**（数字偏大）。
+  //   全库回扫（v460 实测）：普通 pre 档带 icd 的规则 **1 条** =
+  //     `DATA_STATES.奥古斯塔.rules[5]`（C6「施放重击·烁雷·旋切/升拳时可以获得 2 层【以众愿为冕】，
+  //     每 1 秒仅可通过于耀光中刻名的效果获得 2 层」→ `icd:1`）。
+  //     另有 2 条 `anyChr:true` 的（秧秧·玄翎 rules[3] / 千咲 rules[1]）走 preAny，本来生效 ——
+  //     所以「带 icd 且 phase:pre」的条目是 3 条，「真正踩在缺口上的」是 1 条（D210 量纲）。
+  //   ⚠ 这张缺口**现有卡网测不出**：`rotation/奥古斯塔` 的 z21(t=1) → z31(t=2) 间隔**恰好 1.0 秒**，
+  //     卡在 `(t-last) < icd` 的边界外 ⇒ 补与不补数字逐位相同（113 号 §7 D205 / D209）。
+  //   ⑤ 组判据（成对，全部写在断言体里）：
+  //     ① **形状**：奥古斯塔 rules[5] 必须是 on:hit / phase 缺省(=pre) / 非 anyChr / chainMin:6 /
+  //        when.skills 恰 {z21,z31} / gain.crown=2 / icd=1；
+  //     ② **冷却内不吃**：变1@0.5(+1) → z21@1.0(+2) → z31@1.5（距 z21 只有 0.5 秒，必须被挡）→ r1@3.0 观测；
+  //     ③ **到期吃满**：z31 挪到 2.5（1.5 秒 > ICD）→ r1 必须多 1 层（增伤桶差**恰好 0.15** = 导电 +15%/层）；
+  //     ④ **零数字影响自证**：官方轴（z21@1 / z31@2，间隔恰好 1.0 秒）在 icd on / off 两态下**逐位相同**；
+  //     ⑤ **反向自证**：`rule.icd` 置 0（等价于分支未生效——`if (rule.icd)` falsy ⇒ 整段跳过）⇒
+  //        ② 的差值必须变 0（判红）；还原则逐位回来。
+  //        ★ 为什么用「置 0」当反向自证、又为什么它不等于验副本：分支是否真的在跑由**真树四档反向自证**
+  //          （摘掉 html 那段 → baseline-run 判红 → 还原逐位）证明；断言里这一档验的是「ICD 阈值真的按
+  //          `st.last` 记账、而且只在冷却内挡」（D173：判据必须打在同一个生产函数上 —— `run(...)` 跑的就是
+  //          页面里的 `Mech.pre`）。
+  let c484 = false, n484 = "";
+  try {
+    const KEY484 = "奥古斯塔";
+    const round484 = (x) => Math.round(x * 1e9) / 1e9;
+    const row484 = (t, sk) => ({ t, chr: KEY484, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const axis484 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, critExp: d.critExp };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const pick484 = (res, sid) => (res.hits.filter((h) => h.sid === sid).pop() || null);
+
+    // ① 形状（结构化读，D169④）
+    const shape484 = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES["${KEY484}"] || {};
+      var hit = (S.rules || []).filter(function(r){
+        return r.icd != null && r.when && Array.isArray(r.when.skills) && r.when.skills.indexOf("z21") >= 0;
+      });
+      if (!hit.length) return JSON.stringify({ found: 0 });
+      var r = hit[0];
+      return JSON.stringify({ found: hit.length, on: r.on, phase: r.phase == null ? "(缺省)" : r.phase,
+        anyChr: !!r.anyChr, chainMin: r.chainMin, icd: r.icd,
+        skills: (r.when.skills || []).slice().sort(), crownGain: (r.gain || {}).crown });
+    })()`));
+    const shapeOk484 = shape484.found === 1
+      && shape484.on === "hit" && shape484.anyChr === false
+      && Number(shape484.chainMin) === 6 && Number(shape484.icd) === 1
+      && JSON.stringify(shape484.skills) === JSON.stringify(["z21", "z31"])
+      && Number(shape484.crownGain) === 2;
+
+    // 干净面板 + 链 6（C6 条款生效档）
+    const prevCfg484 = run(`JSON.stringify(ECHO_CONFIG["${KEY484}"] || null)`);
+    run(`(function(){ try { ensureChar("${KEY484}"); } catch (e) {}
+      ECHO_CONFIG["${KEY484}"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 6 }; })()`);
+
+    // ② 冷却内（z31 距 z21 0.5 秒）/ ③ 到期（1.5 秒）/ ④ 官方轴（恰好 1.0 秒 = 边界）
+    const AX_I = [row484(0.5, "变1"), row484(1.0, "z21"), row484(1.5, "z31"), row484(3.0, "r1")];
+    const AX_R = [row484(0.5, "变1"), row484(1.0, "z21"), row484(2.5, "z31"), row484(4.0, "r1")];
+    const AX_O = [row484(0.5, "变1"), row484(1.0, "z21"), row484(2.0, "z31"), row484(3.0, "r1")];
+    const icdOff = () => run(`(function(){ var S = window.DATA_STATES["${KEY484}"];
+      var n = 0; (S.rules || []).forEach(function(r){ if (r.icd != null && r.when && Array.isArray(r.when.skills) && r.when.skills.indexOf("z21") >= 0) { r.__v460 = r.icd; r.icd = 0; n++; } });
+      return n; })()`);
+    const icdOn = () => run(`(function(){ var S = window.DATA_STATES["${KEY484}"];
+      var n = 0; (S.rules || []).forEach(function(r){ if (r.__v460 !== undefined) { r.icd = r.__v460; delete r.__v460; n++; } });
+      return n; })()`);
+
+    const onI = axis484(AX_I), onR = axis484(AX_R), onO = axis484(AX_O);
+    icdOff();
+    const offI = axis484(AX_I), offR = axis484(AX_R), offO = axis484(AX_O);
+    icdOn();
+
+    const rI = pick484(onI, "r1"), rR = pick484(onR, "r1"), rO = pick484(onO, "r1");
+    const rIo = pick484(offI, "r1"), rRo = pick484(offR, "r1"), rOo = pick484(offO, "r1");
+    // ② 冷却内：ICD 生效时 r1 的增伤桶比「到期」那半少**恰好一层**（导电 15%/层）
+    const dLayer = round484(rR.dmgMult - rI.dmgMult);
+    const ok2 = Math.abs(dLayer - 0.15) < 1e-9 && rR.dmg > rI.dmg
+      && Math.abs(rI.mult - rR.mult) < 1e-12;               // 倍率区不该被这条获取 ICD 碰到
+    // ③ 到期吃满：到期那半在 icd on / off 两态下逐位相同（冷却不会误挡到期的）
+    const ok3 = Math.abs(rR.dmg - rRo.dmg) < 1e-12 && Math.abs(rR.dmgMult - rRo.dmgMult) < 1e-12;
+    // ④ 零数字影响：官方轴（间隔恰好 1.0 秒 = 边界外）on / off 逐位相同
+    const ok4 = Math.abs(onO.cum - offO.cum) < 1e-12 && Math.abs(rO.dmg - rOo.dmg) < 1e-12;
+    // ⑤ 反向自证：icd 置 0 时「冷却内」那半必须与「到期」那半同值（② 判据红）
+    const revB = Math.abs(round484(pick484(offI, "r1").dmgMult - pick484(offR, "r1").dmgMult)) < 1e-12;
+    const backI = axis484(AX_I);
+    const backOk = Math.abs(backI.cum - onI.cum) < 1e-12;
+
+    // 复原面板（自复位，D190）
+    if (prevCfg484 && prevCfg484 !== "null") run(`ECHO_CONFIG["${KEY484}"] = ${prevCfg484};`);
+    else run(`ECHO_CONFIG["${KEY484}"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 6 };`);
+
+    c484 = shapeOk484 && ok2 && ok3 && ok4 && revB && backOk;
+    n484 = `形状=${shapeOk484 ? "✓" : "✗"}(on=${shape484.on} / phase=${shape484.phase} / anyChr=${shape484.anyChr} / chainMin=${shape484.chainMin} / icd=${shape484.icd} / skills=${JSON.stringify(shape484.skills)} / gain.crown=${shape484.crownGain})`
+      + `｜冷却内×到期：r1 增伤桶 冷却内 ${rI.dmgMult.toFixed(6)} vs 到期 ${rR.dmgMult.toFixed(6)}（差 ${dLayer.toFixed(6)}，应 0.150000 = 1 层导电）｜dmg ${rI.dmg.toFixed(3)} vs ${rR.dmg.toFixed(3)}`
+      + `｜到期半在 icd on/off 逐位相同=${ok3 ? "✓" : "✗"}（${rR.dmg.toFixed(3)} vs ${rRo.dmg.toFixed(3)}）`
+      + `｜官方轴（间隔恰 1.0s）icd on/off 逐位相同=${ok4 ? "✓" : "✗"}（${onO.cum.toFixed(3)} vs ${offO.cum.toFixed(3)}）`
+      + `｜反向自证：icd 置 0 → 两半同值判红=${revB ? "✓" : "✗"}、还原逐位=${backOk ? "✓" : "✗"}`;
+  } catch (e) { n484 = String(e.message); }
+  add("C484", "普通pre档rule.icd生效(v460)", c484, n484);
+
+  // C485 「rule 字段 × 引擎档位」支持矩阵常驻闸（v460 · 26 号 §4.63 D220）
+  //   为什么要它：v459 那次缺口（`rule.icd` 在普通 pre 档静默失效）暴露的是**系统性**问题 —— 某个字段
+  //   只在某些档被读，写在别处不报错不警告、算出来是错的。补一个分支只治一格；这张表把「哪些格是陷阱」
+  //   固定下来，并且和 schema-check S5 共用同一份实现（D173）。
+  //   五组判据：
+  //     ① **现库零违规**：全库 `DATA_STATES[*].rules` 过一遍（实测 343 条 / 52 个角色），非登记违规必须 0；
+  //     ② **表里发霉 = 红**：`PHASE_FIELD_EXEMPT` 每条都必须**仍然**是一条真违规（修好了就必须删掉登记）；
+  //     ③ **表外新增 = 红（反向自证）**：往一条普通 pre 规则上塞 `tick`（该档不读）⇒ 扫描必须点名它，
+  //        还原后必须消失；
+  //     ④ **本批那一格确实通了**：同一位置塞 `icd` ⇒ **不得**被判违规（分支已补，C484 再验它行为正确）；
+  //     ⑤ **表 ↔ 引擎源码同源**：`String(window.Mech.pre)` 必须还能看到 `rule.icd`（谁把分支删了，
+  //        这里立刻红 —— 不是验副本，验的就是页面上那个函数）。
+  let c485 = false, n485 = "";
+  try {
+    const states485 = JSON.parse(run(`JSON.stringify((function(){
+      var o = {}, S = window.DATA_STATES || {};
+      for (var k in S) o[k] = S[k];
+      return o;
+    })())`));
+    let totalRules485 = 0;
+    for (const k of Object.keys(states485)) if (!/^_/.test(k)) totalRules485 += ((states485[k] || {}).rules || []).length;
+
+    // ① 现库零违规
+    const now485 = scanPhaseFields(states485, PHASE_FIELD_EXEMPT);
+    const ok1 = now485.violations.length === 0 && now485.unknownBuckets.length === 0;
+
+    // ② 表里发霉
+    const raw485 = scanPhaseFields(states485, []);
+    const stale485 = PHASE_FIELD_EXEMPT.filter((e) => !raw485.violations.some((v) => v.chr === e.chr && v.idx === e.idx && v.field === e.field));
+    const ok2 = stale485.length === 0;
+
+    // ③ / ④ 反向自证：塞一个「该档不读」的字段必须被抓；塞本批修好的 `icd` 必须不被抓
+    const probe485 = (field) => {
+      const inj = JSON.parse(JSON.stringify(states485));
+      // 挑一条**普通 pre 档**规则（非 anyChr）：奥古斯塔 rules 里第一条 phase 缺省/为 pre 的
+      let hit = null;
+      for (const chr of Object.keys(inj)) {
+        if (/^_/.test(chr)) continue;
+        const rs = (inj[chr] || {}).rules || [];
+        for (let i = 0; i < rs.length; i++) {
+          const b = bucketOf(rs[i]);
+          if (b === "hit/pre") { rs[i][field] = (field === "icd") ? 1 : 1; hit = { chr, idx: i }; break; }
+        }
+        if (hit) break;
+      }
+      if (!hit) return { hit: null, found: false };
+      const r = scanPhaseFields(inj, PHASE_FIELD_EXEMPT);
+      return { hit, found: r.violations.some((v) => v.chr === hit.chr && v.idx === hit.idx && v.field === field) };
+    };
+    const pTick = probe485("tick");
+    const pIcd = probe485("icd");
+    const ok3 = !!pTick.hit && pTick.found === true;
+    const ok4 = !!pIcd.hit && pIcd.found === false;
+
+    // ⑤ 表 ↔ 引擎源码同源（只看本批那一格）
+    //   ★ 必须**先剥掉注释**再找 `rule.icd`：v460 反向自证第一版就踩过 —— 分支删掉后 `Mech.pre` 里
+    //     仍留着本批的说明注释（正文里写着 `rule.icd`），纯 `indexOf` 照样返回 true，判据形同虚设。
+    const engIc18 = run(`(function(){
+      var strip = function(fn){ return String(fn).replace(/\\/\\/[^\\n]*/g, "").replace(/\\/\\*[^*]*\\*+([^/*][^*]*\\*+)*\\//g, ""); };
+      return JSON.stringify({ pre: /\\brule\\.icd\\b/.test(strip(window.Mech.pre)),
+                              preAny: /\\brule\\.icd\\b/.test(strip(window.Mech.preAny)) });
+    })()`);
+    const eng485 = JSON.parse(engIc18);
+    const ok5 = eng485.pre === true && eng485.preAny === true;
+
+    c485 = ok1 && ok2 && ok3 && ok4 && ok5;
+    n485 = `现库：${totalRules485} 条 rules / ${Object.keys(states485).filter((k) => !/^_/.test(k)).length} 个角色 → 非登记违规 ${now485.violations.length} 条（应 0）、未登记档位 ${now485.unknownBuckets.length} 个（应 0）`
+      + `｜登记表 ${PHASE_FIELD_EXEMPT.length} 条发霉 ${stale485.length} 条（应 0${stale485.length ? "： " + stale485.map((e) => e.chr + "[" + e.idx + "]." + e.field).join(" / ") : ""}）`
+      + `｜反向自证：塞 tick 到 ${pTick.hit ? pTick.hit.chr + "[" + pTick.hit.idx + "]" : "?"}（普通 pre 档）被抓=${ok3 ? "✓" : "✗"}`
+      + `、塞 icd 同格不判违规=${ok4 ? "✓" : "✗"}（本批补的分支生效）`
+      + `｜表↔源码：Mech.pre 含 rule.icd=${eng485.pre ? "✓" : "✗"} / Mech.preAny 含 rule.icd=${eng485.preAny ? "✓" : "✗"}`
+      + `｜矩阵规模 ${Object.keys(PHASE_READS).length} 档`;
+  } catch (e) { n485 = String(e.message); }
+  add("C485", "字段×档位支持矩阵常驻闸(v460)", c485, n485);
 
 
 

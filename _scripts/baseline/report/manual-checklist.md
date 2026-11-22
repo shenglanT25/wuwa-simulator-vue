@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-22T22:02:04.806Z ｜ 引擎 e808abf
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-22T22:19:17.240Z ｜ 引擎 775e8b8
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1123,6 +1123,8 @@
 - `rotation/坎特蕾拉@c3`（输出轴 30 步 / 链 3）：整轴 494229，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/坎特蕾拉@c6`（输出轴 30 步 / 链 6）：整轴 541580，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/夏空`（输出轴 5 步 / 链 0）：整轴 154594，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/奥古斯塔@c6.crownIcd`（输出轴 4 步 / 链 6）：整轴 397157，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/奥古斯塔@c6.crownReset`（输出轴 4 步 / 链 6）：整轴 436983，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/奥古斯塔`（输出轴 4 步 / 链 6）：整轴 436983，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/守岸人@c0`（输出轴 9 步 / 链 0）：整轴 24658，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/守岸人@c1`（输出轴 9 步 / 链 1）：整轴 24658，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1324,4 +1326,4 @@
 - `rotation/plan_jin`（预设方案镜像 1091342）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei`（预设方案镜像 2476048）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 
-**合计待人工核 1014 条**
+**合计待人工核 1016 条**

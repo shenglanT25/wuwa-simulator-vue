@@ -420,6 +420,28 @@ for (const chr of Object.keys(STATES)) {
     }
   }
 }
+// ---------------------------------------------------------------- S5b rule 字段 × 档位（字段写在该档「没人读」的地方）
+// ★ v460（26 号 §4.63 D220）：`rule.icd` 曾经只在 preAny / beforeHit / settle / after / afterEffects /
+//   enter 六档生效，写在**普通 pre 档**（`Mech.pre`）里是**静默失效** —— v459 穗穗【近水纳天光】
+//   把 `icd:25` 写在普通 pre 规则上，e11(t=7)/变1(t=9) 两击都吃满，整轴 +117.67% 与「不排 ICD 的裸上界」逐位相同。
+//   这类缺陷的形状是「某个字段只在某些档被读」，所以判据做成**矩阵**（`_scripts\phase-fields.mjs`，
+//   与 test-engine C485 共用同一份表 —— D173 判据只有一份）。
+//   本档硬错误 = 「该字段写在这一档，引擎循环体（含 _steps/_writeBuffs/_writeDo）一个字节都不读」⇒ 必然算错。
+//   已知例外（登记 ≠ 消音）在 phase-fields.mjs 的 PHASE_FIELD_EXEMPT 里，由 C485 双向守（表外新增/表里发霉都判红）。
+try {
+  const { scanPhaseFields, PHASE_FIELD_EXEMPT } = await import("./phase-fields.mjs");
+  const { violations, unknownBuckets } = scanPhaseFields(STATES, PHASE_FIELD_EXEMPT);
+  for (const v of violations) {
+    hard("S5", `DATA_STATES.${v.chr}.rules[${v.idx}] 的 \`${v.field}\` 写在「${v.bucket}」档 —— 该档循环体不读这个字段（`
+      + `写了不报错不警告，算出来必然是错的）。改到真正读它的档位，或补引擎分支（见 _work\\v460-引擎icd缺口与支持矩阵.md）`);
+  }
+  for (const u of unknownBuckets) {
+    hard("S5", `DATA_STATES.${u.chr}.rules[${u.idx}] 落在「${u.bucket}」档 —— phase-fields.mjs 的 PHASE_READS 里没有这一档`
+      + `（新增引擎档位时必须同步登记支持矩阵，否则它的字段契约无人守）`);
+  }
+} catch (e) {
+  warn("S5", `「字段 × 档位」矩阵无法执行：${e.message}`);
+}
 for (const m of MODS) {
   if (!CHARS.has(m.chr)) hard("S2", `DATA_MODS 里的「${m.chr}」不是角色名`);
   if (!m.why) warn("S2", `DATA_MODS ${m.chr} 某条缺 why`);

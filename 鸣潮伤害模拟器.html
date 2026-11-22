@@ -4697,6 +4697,22 @@
             if (g.max != null && !(v <= g.max)) continue;
             if (g.eq != null && v !== g.eq) continue;
           }
+          // ★ v460（26 号 §4.63 D220）：**普通 pre 档补 `icd`** —— 在此之前只有 preAny / beforeHit /
+          //   settle / after / afterEffects / enter 六档认 `rule.icd`，本档**静默忽略**（写了不报错不警告，
+          //   数字偏大）。实证：v459 穗穗【近水纳天光】写 `icd:25`，e11(t=7)/变1(t=9) 间隔 2 秒两击都吃满，
+          //   整轴 +117.67% 与「不排 ICD 的裸上界」逐位相同。全库回扫：本批改前只有 1 条普通 pre 规则带 icd
+          //   （`DATA_STATES.奥古斯塔.rules[5]`，C6「每 1 秒仅可通过于耀光中刻名的效果获得2层」，见
+          //   `_work\v460-引擎icd缺口与支持矩阵.md`），且实测量化 0 数字影响（`baseline-run` 漂移 0；指纹 2935 行 0 差异；
+          //   改前 vs 改后 `--vs-archive` 差异 0）。
+          //   写法与 `preAny`（本文件 html:4762）**逐字同源**：同一个 `st.last[i]` 账本、同一个
+          //   `(t - last) < _icd` 判据、**不加任何 epsilon**（D221：时序型比较照抄既有档位，`tick` 那次的
+          //   1e-9 容差曾把 `2.8-0.8=1.999…` 当满 2 秒多补 1 跳）。
+          if (rule.icd) {
+            const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+            const last = (st.last[i] == null) ? -1e9 : st.last[i];
+            if ((t - last) < _icd) continue;
+            st.last[i] = t;
+          }
           if (rule.block) {
             token.blocked = true;
             token.blockWhy = rule.blockWhy ? _tpl(rule.blockWhy, env) : "条件不满足";
