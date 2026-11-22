@@ -18,6 +18,14 @@ window.DATA_MANIFEST = {
   files: [
     { file: "角色-面板.js", vars: ["DATA_CHARS", "DATA_CHAR_DB", "DATA_CHAR_TAG"], layer: "char", status: "live", note: "60 角色静态面板 + 标签（elem/wt/role/jxResp/harmResp/duetResp/shieldOnHit）" },
     { file: "角色-技能.js", vars: ["DATA_SKILLS_DB", "DATA_SKILL_BRANCH", "DATA_CHAR_ENERGY"], layer: "skill", status: "live", note: "1343 技能（含官方 desc 原文、hits 段数、能量、资源、效应、护盾/治疗/utility）" },
+    // ★ v438 补登记：这个文件自 v416（迁移批 4-2）起就在引擎的 `DATA_FILES` 里，却一直**没进这本账**
+    //   —— 谁照「清单读 manifest」加载数据就会静默漏掉它（`_vendor\domtest\` 六脚本原来各自的
+    //   「8 个数据文件」硬清单同理）。status 如实写 **draft**：html 里**没有** `<script src="data/角色-官方面板.js">`，
+    //   页面不加载它、改它不影响计算；但它**在** `DATA_FILES` 里 → 界面「保存源数据」会因为
+    //   `window.OFFICIAL_CHAR_PANEL` 是 undefined 而把这个文件写成只剩注释头的空壳（真风险）。
+    //   两条出路（补 `<script src>` 或从 `DATA_FILES` 摘掉）都在 html 侧，已登记
+    //   `_vendor\domtest\lib\domtest.mjs` 的 KNOWN_GAPS，由 `node _vendor\domtest\check-data-list.mjs` 盯着。
+    { file: "角色-官方面板.js", vars: ["OFFICIAL_CHAR_PANEL"], layer: "char", status: "draft", note: "官方角色面板（90 级权威值，界面「面板比对」与 `sync_chars_panel.py` / `gen_official_panel.py` 的比对源）。⚠ 只读比对源：**页面不加载它**（见上一行注释），生成命令 `_scripts\\gen_official_panel.py`" },
     { file: "增益-BUFFS.js", vars: ["DATA_BUFFS"], layer: "buff", status: "live", note: "445 条静态增伤/触发条目（field 名沿用历史写法，不改名）" },
     { file: "武器-数据.js", vars: ["DATA_WEAPON_DB", "DATA_WEAPON_DB2", "DATA_WEAPONS"], layer: "weapon", status: "live", note: "124 把武器 + 5 阶谐振（eff.trig/dur/ly 多层）" },
     { file: "声骸-套装.js", vars: ["DATA_ECHOES"], layer: "echo", status: "live", note: "36 套 + 无套装" },
