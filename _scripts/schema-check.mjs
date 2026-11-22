@@ -1782,6 +1782,31 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
     // 反向契约：只读比对源 `角色-官方面板.js` 两头都不许出现（页面不加载 + 不写回，v439 定性的落点）
     if (dfVars["角色-官方面板.js"] != null) hard("S5", "DATA_FILES 里又出现了 角色-官方面板.js —— 它是 gen_official_panel.py 的生成表、页面 0 个运行时读者，v439 已摘掉（只读比对源不该参与写回，见 MEMORY 六 v439）");
     if (scriptSrc.has("角色-官方面板.js")) hard("S5", "html 里又出现了 <script src=\"data/角色-官方面板.js\"> —— v439 定性为「页面不需要它」（0 个运行时读者），加回来只会在每次 recalc 白背 9.6KB");
+    // ★ v457（第三件 · D213）：**`data\_manifest.js` 的 `status` 是两个方向的契约** ——
+    //   live（= 引擎已 `<script>` 载入）必须真的被加载：由 `_vendor\domtest\lib\domtest.mjs` 的
+    //   `auditDataLists()` ③ 守（`LIVE_NOT_LOADED`，domtest 一跑就红）；
+    //   **draft（= 已建未接线）则不许被加载** —— 这里是它的牙齿：谁接线了却忘了把 status 改成 live，
+    //   就判红。两边合起来 = 「live ⇔ 已加载」，draft 不会变成「永久白名单」。
+    const MF = (ctx.window || {}).DATA_MANIFEST || null;
+    if (!MF || !Array.isArray(MF.files)) hard("S5", "data\\_manifest.js 没有 window.DATA_MANIFEST.files（数据层台账没了，磁盘↔manifest 对账无从谈起）");
+    else {
+      const seenF = new Set();
+      for (const it of MF.files) {
+        if (!it || typeof it.file !== "string") { hard("S5", "DATA_MANIFEST.files 里有条目缺 file 字段"); continue; }
+        if (seenF.has(it.file)) hard("S5", `DATA_MANIFEST.files 里 "${it.file}" 登记了两遍`);
+        seenF.add(it.file);
+        if (["live", "draft"].indexOf(it.status) < 0) hard("S5", `DATA_MANIFEST["${it.file}"].status="${it.status}" 只能是 live（引擎已加载）/ draft（已建未接线）`);
+        if (!Array.isArray(it.vars) || !it.vars.length) hard("S5", `DATA_MANIFEST["${it.file}"].vars 必须是非空数组（登记的是「文件里有哪些全局」）`);
+        if (it.status === "draft" && scriptSrc.has(it.file)) {
+          hard("S5", `data\\${it.file} 在 _manifest.js 里标 status:"draft"（已建未接线），但 html 已经 <script src> 加载它了 `
+            + "—— 接线了就把 status 改成 \"live\"（这条是 draft 的牙齿：不许拿 draft 当永久白名单，D213）");
+        }
+      }
+      // 磁盘上每个 data\*.js 都必须在册（domtest 的 check-data-list ① 同一条，这里再钉一次以免只靠 domtest）
+      let diskFiles = [];
+      try { diskFiles = (await fs.readdir(WS + "data")).filter((f) => f.endsWith(".js")); } catch (e) { /* 读不到就跳过，domtest 会兜 */ }
+      for (const f of diskFiles) if (!seenF.has(f)) hard("S5", `data\\${f} 在磁盘上但没登记进 data\\_manifest.js 的 files[]（新表要登记，否则 domtest 与台账对不上）`);
+    }
   }
 
   // ⑧ 官方推荐配装表（只读展示，v424 批 5-2 · D1）

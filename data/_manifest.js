@@ -12,7 +12,7 @@
 window.DATA_MANIFEST = {
   schemaVer: 1,
   build: "v424",
-  updated: "2026-11-19",
+  updated: "2026-11-23",
   workspace: "C:\\002START\\鸣潮伤害模拟器2",
   // status: live = 引擎已 <script> 载入；draft = 已建但未接线（改它不影响计算）
   files: [
@@ -47,6 +47,19 @@ window.DATA_MANIFEST = {
     { file: "方案-配装.js", vars: ["DATA_ECHO_CONFIG", "DATA_ECHO_PRESETS"], layer: "char", status: "live", note: "★ v421：配装源表（11 角色 × 声骸 5 槽 / 套装 / 首位 / 专武与精炼 / 默认共鸣链 / subTier）+ 声骸预设模板 DATA_ECHO_PRESETS（3 套）。**P9 源数据写回的目标** → 必须登记在引擎 DATA_FILES 且每个全局都进 vars()，否则保存丢数据；已登记（含预设）" },
     { file: "效应-倍率.js", vars: ["DATA_EFFECT_F_MULT"], layer: "enum", status: "live", note: "★ v421：异常效应倍率表（6 条 f(n[,m]) + 霜冻别名）。**刻意不进 DATA_FILES**：表里是函数，JSON 化会丢（保存一次 = 效应伤害全 0），按 88 号 §6 先例当只读声明文件" },
     { file: "声骸-推荐.js", vars: ["DATA_SET_RECOMMEND"], layer: "echo", status: "live", note: "★ v424 批 5-2（D1）：**官方推荐配装只读展示表**（65 角色 = official 63 + manual 2；含 COST 分配/主词条/推荐副词条原文，来源 机制交流\\38 号）。只做展示：不参与计算、不改 `DATA_ECHO_CONFIG`、**刻意不进 DATA_FILES**（只读 + 注释密集，JSON 化会冲掉注释；schema-check S5 拦「出现在 DATA_FILES 里」）。重新生成：`_scripts\\gen_set_recommend.py`" },
+    // ★ v457（第三件）：`怪物-数据.js` 登记为 **draft**（并行会话 2026-11-23 新建，310 只怪 / Lv100）。
+    //   为什么是 draft 而不是 live：**live 的语义是「引擎已 <script> 载入」**（见本文件第 12 行注释），
+    //   而它现在**没有** `<script src>`（接线排在 J-8 批1），也**不在**引擎 `DATA_FILES`。
+    //   ⇒ 卡片式三选一里选的是「登记 + status:draft」这条（先例 = 同表里的 `角色-官方面板.js`）：
+    //   ① 台账（磁盘 ↔ manifest）当场对齐 → `_vendor\domtest\check-data-list` / `smoke` 复绿；
+    //   ② **不动 html**：v439 立的硬契约 S5「登记进 `DATA_FILES` 的文件必须被页面 `<script src>` 加载」
+    //      说的是**写回清单**，本文件既不在 `DATA_FILES` 也不该现在加载 → 契约零冲突；
+    //   ③ 「draft 有牙齿」：schema-check S5 新增一条**通用**硬错误 —— manifest 里 status:"draft" 的文件
+    //      **不许**被 html 加载（接线了就把 status 改成 live，否则红）；反向（live 必须被加载）由
+    //      `_vendor\domtest\auditDataLists()` ③ 守着。两边合起来 = 「live ⇔ 已加载」双向闭环。
+    //   ⚠ 数据等级：**非官方来源**（wuther.in 第三方站点，官方渠道不公开怪物数值），只能当占位/导入源，
+    //     不得记成「官方原文有数」；本表自述见文件头。
+    { file: "怪物-数据.js", vars: ["DATA_MONSTERS", "DATA_MONSTER_SCALE", "DATA_MONSTER_META"], layer: "monster", status: "draft", note: "★ v457 登记：敌对生物数值表（310 只 × Lv100 生命/攻击/防御/韧性 + 等级换算系数 DATA_MONSTER_SCALE）。**status:draft = 已建未接线**：html 里没有 `<script src>`、引擎 `DATA_FILES` 里也没有它 ⇒ 改它不影响任何数字。接线（J-8 批1 喂 TARGET_CFG 的 level/resist/defenseUp/dmgReduction）时**必须把 status 改成 live 并补 `<script src>`**，否则 schema-check S5 判红（draft 不许被加载）。数据来源=第三方站 wuther.in，**非官方原文**，只能当占位/导入源。" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
   ],
   // 角色在各文件里的定位锚点（认领粒度 = 一个角色的一个块，避免多会话改整文件）

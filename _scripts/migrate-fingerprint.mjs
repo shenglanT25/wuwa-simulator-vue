@@ -30,7 +30,12 @@
 // ---------------------------------------------------------------------------
 import { boot } from "./回归探针.mjs";
 import path from "node:path";
+import fs from "node:fs";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+// ★ v457（26 号 §4.60 D212）：存档逐行比对（`--vs-archive`）＋ 内容级登记（`--intent-diff`）
+//   判定内核放独立模块，test-engine 的 C479 直接对**生产件**造反例（113 号 §1/§2）。
+import { buildArchive, compareWithArchive, summarize, FP_ARCHIVE_SCHEMA } from "./fingerprint/archive.mjs";
 
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TOL = 1e-9;   // 逐位判定阈值（26 号台账 §1 协议）
@@ -918,11 +923,24 @@ const AXES = {
 };
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
-const arg = (name, def) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : def; };
+// v457：同时支持 `--flag value` 与 `--flag=value` 两种写法（新开关的文件路径带空格时更好写）
+const arg = (name, def) => {
+  const eq = argv.find((a) => a.indexOf(name + "=") === 0);
+  if (eq) return eq.slice(name.length + 1);
+  const i = argv.indexOf(name);
+  return i >= 0 && argv[i + 1] && String(argv[i + 1]).indexOf("--") !== 0 ? argv[i + 1] : def;
+};
 const AS_JSON = flag("--json");
 const SHOW_ROWS = flag("--rows");
 const ONLY_LEGACY = arg("--legacy", null);   // "on" / "off" / null
-const named = argv.filter((a) => !a.startsWith("--") && a !== ONLY_LEGACY);
+// ★ v457：四个带值的新开关（`--archive-out` 存 / `--vs-archive` 比 / `--intent-diff` 登记 / `--archive-tag` 标版本）
+const VALUE_FLAGS = ["--legacy", "--archive-out", "--archive-tag", "--vs-archive", "--intent-diff"];
+const ARCHIVE_OUT = arg("--archive-out", null);
+const ARCHIVE_TAG = arg("--archive-tag", null);
+const VS_ARCHIVE = arg("--vs-archive", null);
+const INTENT_FILE = arg("--intent-diff", null);
+const flagValues = new Set(VALUE_FLAGS.map((f) => arg(f, null)).filter(Boolean));
+const named = argv.filter((a) => !a.startsWith("--") && !flagValues.has(a));
 const targets = named.length ? named : Object.keys(AXES);
 
 // ---------------------------------------------------------------- 工具
@@ -1073,11 +1091,12 @@ for (const cn of targets) {
     }
     if (oneSide) {
       totalRows += b.rows.length;
-      per.push({ mode, chain, rows: b.rows.length, oneSide: true, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines });
+      // v457：dataRows = 判定用的原始行（`rows` 这个键历史上是**行数**，别混用）
+      per.push({ mode, chain, rows: b.rows.length, oneSide: true, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines, dataRows: b.rows });
       continue;
     }
-    if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, lines: a.lines }); continue; }
-    if (ONLY_LEGACY === "off") { per.push({ mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, lines: b.lines }); continue; }
+    if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, dataRows: a.rows, lines: a.lines }); continue; }
+    if (ONLY_LEGACY === "off") { per.push({ mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, dataRows: b.rows, lines: b.lines }); continue; }
     const diffs = diffRows(a, b);
     // ★ v403：登记过的「有意差异」（只多/少一条生效 buff、伤害逐位不变）不判失败，但照旧逐行打印
     const intent = diffs.length && intentOk(cn, diffs, a, b) ? INTENT[cn] : null;
@@ -1086,12 +1105,72 @@ for (const cn of targets) {
     per.push({
       mode, chain, rows: a.rows.length, diff: intent ? 0 : diffs.length, diffs, intent,
       fpOn: fnv1a(a.lines.join("\n")), fpOff: fnv1a(b.lines.join("\n")),
-      cumOn: a.cum, cumOff: b.cum, rowsOn: a.rows, rowsOff: b.rows, lines: a.lines,
+      cumOn: a.cum, cumOff: b.cum, rowsOn: a.rows, rowsOff: b.rows, lines: a.lines, dataRows: a.rows,
     });
   }
   report.push({ chr: cn, per });
 }
 
+// ---------------------------------------------------------------- 存档 / 存档比对（v457 · 26 号 §4.60 D212）
+//   为什么要「与存档比」：`AXES` 里 28 个角色在 LEGACY_GONE → 工具只跑声明侧、根本不做 on/off 对拍，
+//   于是「差异 0 行」对「改声明侧本身」**结构性无感**（v456 §6.1 实测：摘掉 4 处链门，
+//   逐角色指纹实际变了 8 行（达妮娅 链0 聚爆/集谐、景燃 链0/1），这道闸一句都没报）。
+//   可复现流程（存档沿用项目 `_backup\vNNN-批名\pre\` 惯例）：
+//     ① 改动**之前**（干净树）：
+//        node _scripts\migrate-fingerprint.mjs --archive-out _backup\vNNN-<批名>\pre\fp-archive-<版本>.json --archive-tag=v<版本>
+//     ② 改动**之后**：
+//        node _scripts\migrate-fingerprint.mjs --vs-archive <上面那个文件> [--intent-diff <登记.json>]
+//   存档自带 schema/tag/git/htmlSha/at 五个「版本标记」，比对时原样打印 → 不会认错存档。
+function sha256OfFile(p) { try { return crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex"); } catch (e) { return null; } }
+function gitShort() {
+  try {
+    const head = fs.readFileSync(path.join(WS, ".git", "HEAD"), "utf8").trim();
+    if (head.indexOf("ref:") === 0) return fs.readFileSync(path.join(WS, ".git", head.slice(4).trim()), "utf8").trim().slice(0, 7);
+    return head.slice(0, 7);
+  } catch (e) { return null; }
+}
+const absOf = (p) => (path.isAbsolute(p) ? p : path.join(WS, p));
+
+let archiveResult = null;
+if (ARCHIVE_OUT) {
+  const arch = buildArchive(report, {
+    tag: ARCHIVE_TAG, git: gitShort(),
+    htmlSha: sha256OfFile(path.join(WS, "鸣潮伤害模拟器.html")),
+    at: new Date().toISOString(),
+  });
+  const abs = absOf(ARCHIVE_OUT);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, JSON.stringify(arch, null, 1) + "\n", "utf8");
+  const segs = arch.axes.reduce((a, r) => a + r.per.length, 0);
+  console.log(`\n【存档】已写出 ${abs}（${FP_ARCHIVE_SCHEMA} ｜ tag ${arch.tag || "-"} ｜ git ${arch.git || "?"} ｜ ${arch.axes.length} 角色 / ${segs} 段轴）`);
+  console.log("       改动之后请跑：node _scripts\\migrate-fingerprint.mjs --vs-archive <该文件> [--intent-diff <登记.json>]");
+}
+if (VS_ARCHIVE) {
+  const abs = absOf(VS_ARCHIVE);
+  let arch = null, readWhy = "";
+  try { arch = JSON.parse(fs.readFileSync(abs, "utf8")); } catch (e) { readWhy = String((e && e.message) || e); }
+  let intent = null, intentWhy = "";
+  if (arch && INTENT_FILE) {
+    try { intent = JSON.parse(fs.readFileSync(absOf(INTENT_FILE), "utf8")); } catch (e) { intentWhy = String((e && e.message) || e); }
+  }
+  archiveResult = arch
+    ? compareWithArchive(report, arch, intent, { roles: named.length ? targets : null })
+    : { ok: false, hard: [{ code: "ARCHIVE_UNREADABLE", msg: "读不到/解析不了存档 " + abs + "：" + readWhy }], registered: [], diffs: [], lines: [], stats: { roles: 0, axes: 0, rows: 0, diffRows: 0, regRows: 0 } };
+  if (INTENT_FILE && intentWhy) archiveResult.hard.push({ code: "INTENT_UNREADABLE", msg: "读不到/解析不了登记 " + absOf(INTENT_FILE) + "：" + intentWhy });
+  console.log("");
+  console.log(`【存档比对 · --vs-archive】存档 ${abs}`);
+  console.log(`  存档标记：schema ${arch ? arch.schema : "?"} ｜ tag ${arch && arch.tag ? arch.tag : "-"} ｜ git ${arch && arch.git ? arch.git : "?"} ｜ at ${arch && arch.at ? arch.at : "?"}`);
+  console.log(`  判据：逐行按（角色, 模态, 链号, 行序）对齐比 ${"t/chr/sid/dmg/mult/types/castTypes/buffIds/buffs"} ＋ 每轴累计严格相等；`
+    + (intent ? `登记 ${INTENT_FILE}（scope.axes ${(intent.scope && intent.scope.axes || []).join("/")}）` : "无登记 → 任何差异都判红"));
+  console.log(`  结果：${summarize(archiveResult)}`);
+  for (const l of archiveResult.lines) console.log(l);
+  for (const h of archiveResult.hard) console.log(`   ✗ [${h.code}] ${h.msg}`);
+  if (archiveResult.staleIntent) console.log("   ⚠ 登记未命中（本次 0 行差异）—— 这条登记已无用，请从登记文件里删掉（防发霉）");
+  const regN = archiveResult.stats.regRows;
+  console.log(archiveResult.ok
+    ? `结论：✓ 与存档逐行等价（差异行 ${archiveResult.stats.diffRows} == 登记行 ${regN}，全部逐条打印；累计逐轴 === ）`
+    : `结论：✗ 与存档不等价（未登记差异 ${archiveResult.stats.diffRows - regN} 行 / 硬失败 ${archiveResult.hard.length} 条，按上面逐条查）`);
+}
 // ---------------------------------------------------------------- 输出
 if (AS_JSON) {
   console.log(JSON.stringify(report, null, 2));
@@ -1133,4 +1212,5 @@ if (AS_JSON) {
     }
   }
 }
-process.exit(!ONLY_LEGACY && totalDiff > 0 ? 1 : 0);
+// 退出码：① on/off 差异 > 0（老口径）② **存档比对判红**（v457 新增：改声明侧本身也会红）
+process.exit(((!ONLY_LEGACY && totalDiff > 0) || (archiveResult && !archiveResult.ok)) ? 1 : 0);

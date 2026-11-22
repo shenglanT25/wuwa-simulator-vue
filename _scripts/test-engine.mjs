@@ -20564,6 +20564,163 @@ ${INJ}
   } catch (e) { n477 = String(e.message); }
   add("C477", "链门族回扫登记闸(自称Ck必挂k门)", c477, n477);
 
+  // ==========================================================================
+  // v457 · 守护补强两件（26 号 §4.60）
+  //   C478 卡网装载完整性硬闸（D211）—— 判据打在**生产模块** `_scripts\baseline\integrity.mjs` 上，
+  //        并把 v456 §7.4 实测的三种坏法（编码坏/整文件缺失/子卡被截断）各造一次：必须判红。
+  //   C479 指纹「存档逐行比对 + 内容级登记」（D212）—— 判据打在**生产模块** `_scripts\fingerprint\archive.mjs`，
+  //        4 个反例（数字 ±ε / 账本多一个 id / id 回潮但名称仍差 / mult +1e-9）+ 累计漂移 1e-6 + 正例。
+  // ==========================================================================
+  let c478 = false, n478 = "";
+  try {
+    const { loadWithIntegrity } = await import("./baseline/integrity.mjs");
+    const fsSync2 = (await import("node:fs")).default;
+    const cardGood = {
+      schema: "ww-baseline/1", chr: "测A", key: "ceA", elem: "衍射",
+      panel: { verified: "pending", expect: { whiteAtk: 1, atkPct: 1, cdmTotal: 1 }, spec: { slots: [1, 2, 3, 4, 5] } },
+      cases: [{ id: "case/测A/e1" }, { id: "case/测A/e2" }], comps: [], units: [], exempt: [],
+    };
+    const mf = {
+      counts: { panels: 1, cases: 2, comps: 0, units: 0, exempt: 0, rotations: 0 },
+      roles: ["测A"],
+      files: [{ path: "_scripts/baseline/cards/测A.json", sha256: "H1" }],
+    };
+    const run = (o) => loadWithIntegrity(Object.assign({
+      manifest: mf, cardFiles: ["测A.json"], rotFiles: [],
+      readText: () => JSON.stringify(cardGood),
+      sha256: (kind, name) => (name === "测A.json" ? "H1" : "OTHER"),
+    }, o || {}));
+    const codes = (r) => r.hard.map((h) => h.code);
+
+    const g = run();                                                         // ① 好文件 → 必须全绿
+    const gOk = g.hard.length === 0 && g.stats.cases === 2 && g.cards.length === 1;
+
+    const bad1 = run({ readText: () => { throw new Error("Unexpected token '\\uFFFD'（模拟 UTF-16LE 乱码）"); } });
+    // ② 编码坏/JSON 解析失败 → 必须点名 PARSE_FAIL（**不是**静默丢掉后照常绿）
+    const b1 = codes(bad1).includes("PARSE_FAIL") && codes(bad1).includes("COUNT_MISMATCH") && bad1.cards.length === 0;
+
+    const bad2 = run({ cardFiles: [] });                                     // ③ 整个角色卡文件缺失
+    const b2 = codes(bad2).includes("CARD_FILE_MISSING") && codes(bad2).includes("ROLE_MISSING");
+
+    const bad3 = run({ readText: () => JSON.stringify(Object.assign({}, cardGood, { cases: [] })), sha256: () => "H2" });   // ④ 文件在但子卡被截断（内容已变 → sha 也不符）
+    const b3 = codes(bad3).includes("COUNT_MISMATCH") && bad3.stats.cases === 0 && bad3.contentChanged.includes("cards\\测A.json");
+
+    const bad4 = run({ cardFiles: ["测A.json", "测B.json"], readText: (k, n) => JSON.stringify(n === "测A.json" ? cardGood : { chr: "测B" }) });
+    const b4 = codes(bad4).includes("CARD_FILE_UNREGISTERED");               // ⑤ 有卡没登记（→ 该跑 baseline-gen）
+
+    const back = run();                                                      // ⑥ 还原后必须复绿
+    const b5 = back.hard.length === 0;
+    // ⑦ 生产件接线：baseline-run 真的调它、且闸0 进退出码（D182④ 源码级）
+    const brSrc = fsSync2.readFileSync(WS + "_scripts\\baseline-run.mjs", "utf8");
+    const wired = brSrc.indexOf("loadWithIntegrity(") >= 0 && brSrc.indexOf("integrityBad.length > 0") >= 0
+      && brSrc.indexOf("【闸0 · 装载完整性】") >= 0;
+    c478 = gOk && b1 && b2 && b3 && b4 && b5 && wired;
+    n478 = `好文件全绿=${gOk}（cases ${g.stats.cases}）｜编码坏判红=${b1}｜整文件缺失判红=${b2}`
+      + `｜子卡截断判红=${b3}（counts 差额被抓 + 点名候选文件）｜未登记卡判红=${b4}｜还原复绿=${b5}｜生产件接线=${wired}`;
+  } catch (e) { n478 = String(e.message); }
+  add("C478", "卡网装载完整性硬闸(D211三种坏法必红)", c478, n478);
+
+  let c479 = false, n479 = "";
+  try {
+    const { buildArchive, compareWithArchive } = await import("./fingerprint/archive.mjs");
+    const mkRow = (i, o) => Object.assign({
+      t: i + 1, chr: "ceA", sid: "e1", dmg: 1000 + i, mult: 100 + i,
+      types: ["共鸣技能"], castTypes: ["共鸣技能"],
+      buffIds: ["b_keep"], buffs: ["保留buff"],
+    }, o || {});
+    const mkRep = (rows, cum) => ([{
+      chr: "测A", per: [{ mode: null, chain: 0, oneSide: true, dataRows: rows, cumOff: cum,
+        rows: rows.length, fpOff: "deadbeef", lines: [] }],
+    }]);
+    const base = [mkRow(0), mkRow(1), mkRow(2)];
+    const ARCH = buildArchive(mkRep(base, 3006), { tag: "t0", git: "g0" });
+    const clone = () => JSON.parse(JSON.stringify(base));
+    const REG = {
+      reason: "自证用：cjyd_p2 出账（换出处不换值）", ref: "test-engine C479",
+      predicate: { buffIdsSymDiffExactly: ["cjyd_p2"], buffsSymDiffExactly: ["旧名"], numericFieldsVerbatim: ["t", "chr", "sid", "dmg", "mult", "types", "castTypes"], cumStrictEq: true },
+      scope: { axes: ["测A"] },
+    };
+    // 正例：账本差集**恰为**登记集合、数字逐字不变
+    const pos = clone();
+    pos[1].buffIds = ["b_keep", "cjyd_p2"];
+    pos[1].buffs = ["保留buff", "旧名"];
+    const rPos = compareWithArchive(mkRep(pos, 3006), ARCH, REG);
+    // 反例 ①：数字 +1e-6（账本差集仍恰为登记集合 → 只有 (b) 数字逐字这条能拦住）
+    const neg1 = clone(); neg1[1].dmg = 1001 + 1e-6;
+    const rN1 = compareWithArchive(mkRep(neg1, 3006), ARCH, REG);
+    // 反例 ②：账本多一个 id（差集不再恰等 → (a) 拦）
+    const neg2 = clone(); neg2[1].buffIds = ["b_keep", "cjyd_p2", "__extra_id"]; neg2[1].buffs = ["保留buff", "旧名"];
+    const rN2 = compareWithArchive(mkRep(neg2, 3006), ARCH, REG);
+    // 反例 ③：id 回潮但名称仍差（两本账不齐）
+    const neg3 = clone(); neg3[1].buffIds = ["b_keep", "cjyd_p2"];
+    const rN3 = compareWithArchive(mkRep(neg3, 3006), ARCH, REG);
+    // 反例 ④：mult +1e-9
+    const neg4 = clone(); neg4[2].mult = 102 + 1e-9;
+    const rN4 = compareWithArchive(mkRep(neg4, 3006), ARCH, REG);
+    // 反例 ⑤：累计漂移 1e-6（行内容一字不差，只有累计变）
+    const rN5 = compareWithArchive(mkRep(base, 3006.000001), ARCH, REG);
+    // 反例 ⑥：登记表缺 reason → INTENT_INVALID
+    const rN6 = compareWithArchive(mkRep(pos, 3006), ARCH, Object.assign({}, REG, { reason: "" }));
+    // 反例 ⑦：摘掉登记（不传 intent）→ 同一个正例必须判红（证明网不是恒真）
+    const rN7 = compareWithArchive(mkRep(pos, 3006), ARCH, null);
+    // 反例 ⑧：角色整段消失（指纹静默缩水）
+    const rN8 = compareWithArchive([], ARCH, REG);
+    // 等价：与存档一模一样 → 全绿
+    const rEq = compareWithArchive(mkRep(base, 3006), ARCH, null);
+    // 登记后**差异行仍逐条打印**（D175 登记 ≠ 消音）
+    const stillPrinted = rPos.ok && rPos.stats.regRows === 1 && rPos.diffs.length === 1 && rPos.lines.length >= 1;
+    // 生产件接线：CLI 真的暴露这两个开关
+    const fpSrc = (await import("node:fs")).default.readFileSync(WS + "_scripts\\migrate-fingerprint.mjs", "utf8");
+    const fpWired = fpSrc.indexOf("--vs-archive") >= 0 && fpSrc.indexOf("--intent-diff") >= 0
+      && fpSrc.indexOf("compareWithArchive(") >= 0 && fpSrc.indexOf("buildArchive(") >= 0;
+    c479 = rEq.ok && rEq.stats.diffRows === 0
+      && rPos.ok && stillPrinted
+      && !rN1.ok && !rN2.ok && !rN3.ok && !rN4.ok && !rN5.ok && !rN6.ok && !rN7.ok && !rN8.ok
+      && fpWired;
+    n479 = `等价全绿=${rEq.ok}｜正例(登记恰等)过=${rPos.ok}且差异行仍打印=${stillPrinted}`
+      + `｜反例全拒：数字+1e-6=${!rN1.ok} 多一id=${!rN2.ok} id回潮名仍差=${!rN3.ok} mult+1e-9=${!rN4.ok}`
+      + ` 累计漂移1e-6=${!rN5.ok} 登记缺reason=${!rN6.ok} 摘登记=${!rN7.ok} 角色整段消失=${!rN8.ok}`
+      + `｜生产件接线(CLI 双开关)=${fpWired}`;
+  } catch (e) { n479 = String(e.message); }
+  add("C479", "指纹存档比对+内容级登记(D212八字反例)", c479, n479);
+
+  let c480 = false, n480 = "";
+  try {
+    // v457 第三件（D213）：`data\_manifest.js` 的 status 是**双向契约** —— live ⇔ 被页面加载。
+    //   这里把两个方向都钉住：① draft 一个都不许被加载（接线了要改 live）② live（除账本自身）必须被加载。
+    //   反向自证：把某 draft 文件塞进「假装加载了」的集合 → 判定必须变红。
+    const fsSync3 = (await import("node:fs")).default;
+    const vm3 = (await import("node:vm")).default;
+    const dmSrc = fsSync3.readFileSync(WS + "data\\_manifest.js", "utf8");
+    const box = { window: {}, console };
+    vm3.createContext(box);
+    vm3.runInContext(dmSrc, box);
+    const MF3 = box.window.DATA_MANIFEST || {};
+    const html3 = fsSync3.readFileSync(WS + "鸣潮伤害模拟器.html", "utf8");
+    const loaded = new Set([...html3.matchAll(/<script[^>]*\bsrc="data\/([^"]+)"/g)].map((m) => m[1]));
+    const judge = (files, loadedSet) => {
+      const bad = [];
+      for (const it of files) {
+        if (it.status === "draft" && loadedSet.has(it.file)) bad.push("draft 却被加载:" + it.file);
+        if (it.status === "live" && it.file !== "_manifest.js" && !loadedSet.has(it.file)) bad.push("live 却没加载:" + it.file);
+      }
+      return bad;
+    };
+    const bad0 = judge(MF3.files || [], loaded);
+    const fakeLoaded = new Set(loaded); fakeLoaded.add("怪物-数据.js");
+    const badFake = judge(MF3.files || [], fakeLoaded);
+    const draftFiles = (MF3.files || []).filter((f) => f.status === "draft").map((f) => f.file);
+    // 反向：把 怪物-数据.js 改成 live 但不加载 → 也必须红
+    const asLive = (MF3.files || []).map((f) => (f.file === "怪物-数据.js" ? Object.assign({}, f, { status: "live" }) : f));
+    const badLive = judge(asLive, loaded);
+    c480 = bad0.length === 0 && badFake.length === 1 && badLive.length === 1
+      && draftFiles.indexOf("怪物-数据.js") >= 0;
+    n480 = `现状违规=${bad0.length}（draft: ${draftFiles.join("/") || "无"}）`
+      + `｜反向①「draft 被加载」被拦=${badFake.length === 1}｜反向②「接线了却仍标 draft / 标了 live 却没加载」被拦=${badLive.length === 1}`
+      + `｜html 加载 ${loaded.size} 个 / manifest ${(MF3.files || []).length} 条`;
+  } catch (e) { n480 = String(e.message); }
+  add("C480", "数据台账draft双向契约(D213)", c480, n480);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

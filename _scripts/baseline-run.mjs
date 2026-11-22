@@ -37,6 +37,9 @@ import { cmpPanel, cmpCase, cmpComp, cmpUnit, cmpRotation, cmpPlan, fmt, pct, su
 import { collectBaselineLedgers, diffBaselineLedgers, LEDGER_NAMES, LEDGER_KEYS } from "./baseline/ledger.mjs";
 import { auditVerifiedLedger, eachSubCard, LEGACY_FROZEN_COUNT, VERIFIED_STATES } from "./baseline/verified.mjs";
 import { runSelftests, SELFTEST_KINDS } from "./baseline/selftest.mjs";
+// ★ v457（26 号 §4.60 D211）：装载完整性硬闸 —— 以前 `readJson` 失败返回 null 被 `.filter(Boolean)` 静默吞掉，
+//   坏编码/缺文件/子卡被截断三种坏法都会「少一整只角色的卡 + 照常全绿」（v456 §7.4 实测 994/994）。
+import { loadWithIntegrity, COUNT_KEYS } from "./baseline/integrity.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (k, d = null) => {
@@ -56,17 +59,49 @@ const t0 = Date.now();
 ensureDirs();
 const manifest = readJson(path.join(BASE_DIR, "manifest.json"));
 if (!manifest) fail("找不到 _scripts/baseline/manifest.json，先跑 node _scripts/baseline-gen.mjs");
+
+// ★ v457：装载走「完整性硬闸」——文件面/解析面/计数面/角色面/内容面五道一起判，
+//   **不许**再把解析失败的文件静默丢掉（D211：manifest.counts 是权威，不许改成实际值）。
 const cardFiles = fs.readdirSync(CARDS_DIR).filter((f) => f.endsWith(".json")).sort();
-const cards = cardFiles.map((f) => readJson(path.join(CARDS_DIR, f))).filter(Boolean)
-  .filter((c) => !ONLY.length || ONLY.includes(c.chr));
 const rotFiles = fs.readdirSync(ROT_DIR).filter((f) => f.endsWith(".json")).sort();
-const rotations = rotFiles.map((f) => readJson(path.join(ROT_DIR, f))).filter(Boolean);
+const integrity = loadWithIntegrity({
+  manifest, cardFiles, rotFiles,
+  readText: (kind, name) => fs.readFileSync(path.join(kind === "cards" ? CARDS_DIR : ROT_DIR, name), "utf8"),
+  sha256: (kind, name) => sha256File(path.join(kind === "cards" ? CARDS_DIR : ROT_DIR, name)),
+});
+const allCards = integrity.cards;            // 全量（不受 --chars 过滤影响：闸看的是整份卡网）
+const rotations = integrity.rotations;
+const cards = allCards.filter((c) => !ONLY.length || ONLY.includes(c.chr));
 const roleRots = rotations.filter((r) => r.chr && (!ONLY.length || ONLY.includes(r.chr)));
 const planRots = rotations.filter((r) => r.plan);
+const integrityBad = integrity.hard;
 
 const results = { panel: [], case: [], comp: [], unit: [], rotation: [], plan: [] };
 const warnings = [];
 const structural = [];
+
+// ============================================================
+// 0b. 闸0：装载完整性（v457 · 26 号 §4.60 D211）—— 常驻，任何 --chars 运行也照跑
+//   判据：文件面（manifest.files[] ↔ 磁盘双向）/ 解析面（每文件必须 JSON.parse 成功）/
+//        计数面（panels·cases·comps·units·exempt·rotations 六项 == manifest.counts）/
+//        角色面（角色名集合 == manifest.roles 双向，无重名）/ 内容面（sha256 ≠ 记录 → 提示）
+//   ⚠ 计数不等**不许**把 counts 改成实际值让它变绿（那是消音），要查是哪个文件坏了/少了。
+// ============================================================
+{
+  const st = integrity.stats;
+  const head = `【闸0 · 装载完整性】`;
+  const line = `${st.panels} 角色卡 / ${st.rotations} 轴卡（其中预设方案 ${planRots.length}）`
+    + ` / 单技能 ${st.cases} / 对比 ${st.comps} / 注入 ${st.units} / exempt ${st.exempt}`;
+  if (!integrityBad.length) {
+    console.log(`${head}✓ ${line} —— 与 manifest.counts 六项逐项相等（${COUNT_KEYS.join("·")}）；`
+      + `文件面 ${st.panels + st.rotations} 个全部在位、全部可解析；角色名 ${new Set(allCards.map((c) => c.chr)).size} 个与 manifest.roles 一致`);
+  } else {
+    console.log(`${head}✗ ${integrityBad.length} 处装载问题（**卡网可能已悄悄缩水**，下面的通过数不可信）`);
+    console.log(`   实测装载：${line}`);
+    for (const h of integrityBad) console.log(`   ✗ [${h.code}] ${h.msg}`);
+  }
+  for (const w of integrity.warn) console.log(`   ⚠ [${w.code}] ${w.msg}`);
+}
 
 // ============================================================
 // 1. 闸1：结构校验（不进引擎的静态检查）
@@ -130,10 +165,8 @@ if (structural.length) {
 //   双基线在项目里存了三处拷贝，v441 体检时它们互不校验、且第③处已脱节（plan_zanfei 写着 2392877，
 //   实际 2481431）。从这一版起三处必须逐字相等，任一处没同步就判红。口径实现在 `_scripts/baseline/ledger.mjs`。
 // ============================================================
-const allCards = ONLY.length
-  ? cardFiles.map((f) => readJson(path.join(CARDS_DIR, f))).filter(Boolean)
-  : cards;
-const ledgers = collectBaselineLedgers({ manifest, planCards: planRots, cardObjs: allCards });
+const allCardsForLedger = allCards;   // v457：装载时已拿到全量（不再为 --chars 二次读盘）
+const ledgers = collectBaselineLedgers({ manifest, planCards: planRots, cardObjs: allCardsForLedger });
 const ledgerBad = diffBaselineLedgers(ledgers);
 const ledgerLines = [];
 for (const k of LEDGER_KEYS) {
@@ -359,9 +392,12 @@ if (!SELFTEST_ONLY) {
   const ms = Date.now() - t0;
   console.log(`\n汇总：${counts.pass}/${counts.total} 通过 ｜ 权威(verified) 漂移 ${counts.verifiedFail} 条 ｜ 未核(pending) 漂移 ${counts.pendingFail} 条 ｜ 不适用(exempt) ${counts.exempt} 条 ｜ 用时 ${ms} ms`);
   // ★ v443：账本闸也进退出码 —— 三处基线不同步 / 写方手抄字面量 / verified 台账违规，都是硬失败
+  // ★ v457：装载完整性（闸0）也进退出码 —— 卡网缩水时「通过数」本身就是假的
   const ledgerFail = ledgerBad.length > 0 || !ledgers.genWriter.ok || vAudit.bad.length > 0;
-  const exitFail = authBad.length > 0 || (LEVEL === "all" && pendBad.length > 0) || structural.length > 0 || !stOk || ledgerFail;
+  const exitFail = authBad.length > 0 || (LEVEL === "all" && pendBad.length > 0) || structural.length > 0 || !stOk || ledgerFail
+    || integrityBad.length > 0;
   if (ledgerFail) console.log(`账本闸：✗ 闸1b 不同步 ${ledgerBad.length} 处 ｜ 写方 ${ledgers.genWriter.ok ? "ok" : "违规"} ｜ 闸1c 违规 ${vAudit.bad.length} 组`);
+  if (integrityBad.length) console.log(`装载闸：✗ 闸0 ${integrityBad.length} 处（文件面/解析面/计数面/角色面），见上方逐条点名`);
   console.log(exitFail ? "结论：✗ 有漂移（退出码 1）" : "结论：✓ 全绿（退出码 0）");
 
   writeJson(path.join(REPORT_DIR, "latest.json"), {
@@ -370,6 +406,7 @@ if (!SELFTEST_ONLY) {
     engine: { git: manifest.engine.git, htmlSha: sha256File(path.join(WS, "鸣潮伤害模拟器.html")) },
     manifestSha: sha256File(path.join(BASE_DIR, "manifest.json")),
     counts, structural, selftest, warnings,
+    integrity: { schema: "ww-baseline-integrity/1", stats: integrity.stats, hard: integrityBad, warn: integrity.warn },
     ledger: { values: Object.fromEntries(LEDGER_KEYS.map((k) => [k, { c5: ledgers.testEngineConst.values[k], planCard: ledgers.planCards.values[k], manifest: ledgers.manifestLedger.values[k] }])), bad: ledgerBad, genWriter: ledgers.genWriter.line },
     verifiedAudit: { verified: vAudit.verified, registered: vAudit.registered, legacyUnregistered: vAudit.legacyUnregistered, frozen: LEGACY_FROZEN_COUNT, bad: vAudit.bad },
     results, ms
