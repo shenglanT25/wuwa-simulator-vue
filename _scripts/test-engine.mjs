@@ -4365,7 +4365,11 @@ export async function runAll() {
   } catch (e) { n187 = String(e.message); }
   add("C187", "景燃生命上限换算", c187, n187);
 
-  // C188 秧秧·玄翎 1 链：剑式流转·苍/羽 追加【玄翎之影】337.98%（z52）；声之幻身 e12 不追加
+  // C188 秧秧·玄翎 C1：剑式流转·苍/羽 追加【玄翎之影】337.98%（z52）；声之幻身 e12 不追加
+  //   ★ v453 改口径（M1·机制真缺口 ①）：本条**原来在链 0 上断言「有 z52」**（`run1(0, …)`），
+  //     而 C1 是共鸣链条款 —— 等于**用测试锁住了「0 链白吃 C1」这个缺陷**（测试名还写着「1 链」）。
+  //     数据侧 v453 补 `chainMin: 1` 后，本条改成「链 1 有 / 链 0 没有」的成对断言（口径与原文一致：
+  //     1610.json mingzuo[0] 整段属 C1）。反向自证：摘掉 `chainMin: 1` → 「链 0 不该有」这一半判红。
   let c188 = false, n188 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4376,18 +4380,22 @@ export async function runAll() {
         var r=runSimulation(axis,null);
         return r.hits.map(function(h){return h.sid;});
       }
-      var a1=run1(0,[{t:1,chr:'秧秧·玄翎',skill:'e01',mult:null,times:1,res:0,note:''}]);
-      var a2=run1(0,[{t:1,chr:'秧秧·玄翎',skill:'e11',mult:null,times:1,res:0,note:''}]);
-      var a3=run1(0,[{t:1,chr:'秧秧·玄翎',skill:'e12',mult:null,times:1,res:0,note:''}]);
-      var z=(function(){ var r=runSimulation([{t:1,chr:'秧秧·玄翎',skill:'z52',mult:null,times:1,res:0,note:''}],null); return r.hits[0].mult; })();
+      var A=(sk)=>({t:1,chr:'秧秧·玄翎',skill:sk,mult:null,times:1,res:0,note:''});
+      var a1=run1(1,[A('e01')]);
+      var a2=run1(1,[A('e11')]);
+      var a3=run1(1,[A('e12')]);
+      var b1=run1(0,[A('e01')]);
+      var b2=run1(0,[A('e11')]);
+      var z=(function(){ var r=runSimulation([A('z52')],null); return r.hits[0].mult; })();
       cfg.chain=old;
-      return JSON.stringify({a1:a1, a2:a2, a3:a3, mult:z});
+      return JSON.stringify({a1:a1, a2:a2, a3:a3, b1:b1, b2:b2, mult:z});
     })()`));
     const has = (arr) => arr.indexOf("z52") >= 0;
-    c188 = has(o.a1) && has(o.a2) && !has(o.a3) && Math.abs(o.mult - 337.98) < 0.01;
-    n188 = "e01 → " + o.a1.join(",") + "｜e11 → " + o.a2.join(",") + "｜e12 → " + o.a3.join(",") + "｜z52 倍率 " + o.mult;
+    c188 = has(o.a1) && has(o.a2) && !has(o.a3) && !has(o.b1) && !has(o.b2) && Math.abs(o.mult - 337.98) < 0.01;
+    n188 = "链1：e01 → " + o.a1.join(",") + "｜e11 → " + o.a2.join(",") + "｜e12 → " + o.a3.join(",")
+      + "｜链0：e01 → " + o.b1.join(",") + "｜e11 → " + o.b2.join(",") + "（C1 条款 → 0 链不追加）｜z52 倍率 " + o.mult;
   } catch (e) { n188 = String(e.message); }
-  add("C188", "秧秧·玄翎1链玄翎之影", c188, n188);
+  add("C188", "秧秧·玄翎C1玄翎之影(链1有链0无)", c188, n188);
 
   // C189 穗穗 2 链：只有「触发该效果的角色」拿到爆伤（不再全队串给）
   let c189 = false, n189 = "";
@@ -20086,6 +20094,96 @@ ${INJ}
   } catch (e) { n469 = String(e.message); }
   add("C469", "补卡档位与expectZero依据(v452)", c469, n469);
   if (!c469 && !n469) { n469 = "未执行"; add("C469", "补卡档位与expectZero依据(v452)", false, n469); }
+
+
+  // ══════════════════════════════════════════════════════════════════════
+  // v453 · M1「机制层真缺口接入」第一小批（3 条）
+  // ══════════════════════════════════════════════════════════════════════
+  // C470 秧秧·玄翎 C1【禾雀随风初绽】的 337.98% 玄翎之影 —— **必须 1 链起才有**
+  //   原文（`_scripts\_appfeng-cache\1610.json` mingzuo[0] 逐字）：
+  //     「施放共鸣技能·剑式流转·苍、共鸣技能·剑式流转·羽时，召唤玄翎之影·抗坠，
+  //       造成秧秧·玄翎攻击337.98%的湮灭伤害，此次伤害为重击伤害。」
+  //   ★ 改前实测（v453 探针 `.jxai\tmp\v453\p1-c1.mjs`）：链 0/1/3 **逐位相同**（各 7,056.079637219094）
+  //     —— 这一格原先只在「数值」上接了，**没有链数门**（v440 D01 说的「该链 0 条引用」就是它：
+  //     全库找不到任何 chain:1 / chainMin:1 的引用点）。数据侧 v453 补 `chainMin: 1`。
+  //   ★ 反向自证（正文原文见 `_work\v453-机制接入M1.md` §3.1）：把 `chainMin: 1` 摘掉 → 本条判红。
+  let c470 = false, n470 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('秧秧·玄翎');
+      var cfg = ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎'] || {};
+      var oc = cfg.chain;
+      function one(chain){
+        cfg.chain = chain;
+        var r = runSimulation([
+          {t:1, chr:'秧秧·玄翎', skill:'e01', mult:null, times:1, res:0, note:''},
+          {t:2, chr:'秧秧·玄翎', skill:'e11', mult:null, times:1, res:0, note:''}
+        ]);
+        var z = (r.hits||[]).filter(function(h){ return h.sid==='z52'; });
+        return { cum:r.cum, n:z.length, mult:(z.length?z[0].mult:null),
+                 dmg:(z.length?z[0].dmg:null), type:(z.length?z[0].type:null) };
+      }
+      var a = one(0), b = one(1), c = one(6);
+      cfg.chain = oc;
+      var sd = (SKILLS['秧秧·玄翎']||[]).filter(function(s){ return s.id==='z52'; })[0] || {};
+      return JSON.stringify({ c0:a, c1:b, c6:c, sdMult:sd.mult, sdType:sd.type, sdElem:sd.elem });
+    })()`));
+    c470 = o.c0.n === 0 && o.c1.n === 2 && o.c6.n === 2 && o.sdMult === 337.98
+      && o.sdType === '重击' && o.sdElem === '湮灭'
+      && o.c1.cum > o.c0.cum && o.c1.mult === 337.98;
+    n470 = "玄翎之影 z52 行数 链0/链1/链6 = " + o.c0.n + "/" + o.c1.n + "/" + o.c6.n
+      + "（每次施放 1 条，两条轴共 2 条）｜倍率 " + o.sdMult + "% ｜" + o.sdType + "·" + o.sdElem
+      + "｜整轴 链0 " + Math.round(o.c0.cum) + " → 链1 " + Math.round(o.c1.cum);
+  } catch (e) { n470 = String(e.message); }
+  add("C470", "秧秧玄翎C1链数门(337.98%)", c470, n470);
+
+  // C471 莫宁 C2【熵增的启明星】· 暴击伤害半条 —— 0.2%/1% 共鸣效率、上限 32%、**2 链起**
+  //   原文（`_scripts\_appfeng-cache\1209.json` mingzuo[1] 逐字）：
+  //     「附近队伍中所有角色对拥有干涉标记的目标造成的暴击伤害提升：莫宁自身共鸣效率大于100%时，
+  //       每超过1%的共鸣效率计算为0.2%的暴击伤害提升，上限32%。」
+  //   ★ 位置：这一段是**跨系统桥**（要读目标状态 + 面板共鸣效率），保留在引擎
+  //     （`鸣潮伤害模拟器.html` 的 `if (_moLive) { … if (_moChain >= 2) { buffMap.set("mo_interfere_cdm" …) } }`），
+  //     由 `DATA_STATES.莫宁` 写目标状态【观测标记】/【干涉标记】，引擎只读。
+  //   ★ **后半条（谐振场/强谐振场 额外 +20% 偏谐值累积效率）本批没有入口**：唯一读点把
+  //     `DATA_HARM_GAUGE.field.boost` 当常量（链数无感知）→ 登记在 `机制交流\98-近似机制清单.md` §20，
+  //     由用户 2026-11-22 拍板「本批不动 html」。本条只守**已接的暴伤半条**。
+  //   ★ 反向自证（正文原文见 `_work\v453-机制接入M1.md` §3.2）：把引擎里的 `_moChain >= 2` 改成 `>= 1`
+  //     → 「链 1 不该有」那一条判红。
+  let c471 = false, n471 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var cfg = ECHO_CONFIG['莫宁'] = ECHO_CONFIG['莫宁'] || {};
+      var oc = cfg.chain, oe = cfg.er;
+      function sim(chain, er, withMark){
+        cfg.chain = chain; cfg.er = er;
+        var r = runSimulation([{t:1, chr:'莫宁', skill:'谐1', mult:null, times:1, res:0, note:''}],
+          { targetState: withMark ? { '观测标记':{stacks:1,until:999} } : {}, hgV:100 });
+        var cd = (r.buffs||[]).filter(function(b){ return b.id==='mo_interfere_cdm'; })[0];
+        var erP = panelEROf('莫宁', BUFFS.filter(function(b){ return b.zone==='er' && b.dur>=999; }));
+        return { cdm:(cd?cd.value:null), zone:(cd?cd.zone:null), team:(cd?!!cd.team:null), er:erP };
+      }
+      var out = {};
+      out.c0 = sim(0, 20, true);
+      out.c1 = sim(1, 20, true);
+      out.c2 = sim(2, 20, true);
+      out.cap = sim(2, 200, true);
+      out.nomark = sim(2, 20, false);
+      cfg.chain = oc; cfg.er = oe;
+      return JSON.stringify(out);
+    })()`));
+    const e1 = Math.min(0.32, Math.max(0, (o.c2.er - 1) * 100) * 0.002);
+    c471 = o.c1.cdm === null && o.c0.cdm === null && o.nomark.cdm === null
+      && o.c2.cdm !== null && o.c2.zone === 'cdm' && o.c2.team === true
+      && Math.abs(o.c2.cdm - e1) < 1e-9
+      && Math.abs(o.cap.cdm - 0.32) < 1e-9;
+    n471 = "面板共鸣效率 " + (o.c2.er * 100).toFixed(2) + "% → C2 暴伤 +" + (o.c2.cdm * 100).toFixed(3)
+      + "%（预期 " + (e1 * 100).toFixed(3) + "%，乘区 cdm、全队生效）｜封顶 " + (o.cap.cdm * 100).toFixed(0)
+      + "%｜链 1 / 链 0 / 无【观测标记】= " + (o.c1.cdm === null ? "无" : "有")
+      + "/" + (o.c0.cdm === null ? "无" : "有") + "/" + (o.nomark.cdm === null ? "无" : "有")
+      + "｜谐振场额外 +20% 累积效率未接（98 号 §20）";
+  } catch (e) { n471 = String(e.message); }
+  add("C471", "莫宁C2暴伤半条(0.2%/1%上限32)", c471, n471);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
