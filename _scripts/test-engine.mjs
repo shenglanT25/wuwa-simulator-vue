@@ -18723,19 +18723,49 @@ ${INJ}
       .join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
     const oldExprGone = !/\?\s*"pending"\s*:\s*"verified"/.test(genCodeLines);
     const usesMachine = /machineVerified\(/.test(genCodeLines) && /regenMark\(/.test(genCodeLines) && /inheritMarks\(/.test(genCodeLines);
-    // CLI 级：人工置位入口缺 --by / --ref 必须拒绝（走 spawnSync，退出码 2）
-    let cliRefused = false, cliWeakRefUsed = false, cliNote = "未跑";
+    // CLI 级：人工置位入口的三条拒绝路径（缺 --by / 缺 --ref / 空话 ref）必须被拒（走 spawnSync，退出码 2）
+    //   ★ v445 可移植性处置（数字助理 16:29 派单第 2 点）：命令沙箱档（Windows 受限令牌，`BUILTIN\Administrators`
+    //   被置为 deny only）里，node 用 `spawnSync` 派生**任何**子进程都直接 EPERM、`status=null`（v445 两档实测：
+    //   沙箱档 455 项中只 C454 红、CLI 段两个退出码都是 `null`；完全访问档同一份代码 455 项全绿、三条路径退出码都是 2）。
+    //   旧写法把「拿不到进程」与「拿到了但拒绝路径失效」混成同一个 false → 在沙箱里必然假红，
+    //   而且从正文看不出它是「没验」还是「验坏了」。新口径三条，**真逻辑一条不放松**：
+    //     ① 先探一次能力（`node -e 0` 起不起得来）；只有起不来才把 CLI 这一层判「环境不支持 → 跳过」，
+    //        并把探测到的错误原文打进正文（⚠ 开头 + 明写「跳过 ≠ 通过、要验 CLI 请换标准档复跑」）；
+    //     ② 起得来 → 三条拒绝路径逐条硬判：退出码必须 `=== 2` **且**文案命中，否则判红；
+    //     ③ 「起得来但结果不对」永远判红 —— 含 `baseline-verify.mjs` 被删（`status=1` 而不是 `null`）、
+    //        拒绝路径改成静默放行（`status=0`）、文案丢掉关键字（正则不命中）这三种真缺陷。
+    //   另给「跳过」这个分支本身加一条反向自证：拿一个**不存在的可执行文件**走同一口径，必须被判成
+    //   「起不到进程」（探测器有牙齿）；探不出来就说明这条分支是橡皮图章、会吞掉真失败 → 本项判红。
+    let cliRefused = false, cliNoRefUsed = false, cliWeakRefUsed = false, cliNote = "未跑", cliSkip = "", probeTeeth = false;
     try {
       const { spawnSync } = await import("node:child_process");
-      const r = spawnSync(process.execPath, [path.join(WS, "_scripts", "baseline-verify.mjs"),
-        "--card=" + LEGACY_FROZEN_IDS[0], "--dry-run"], { encoding: "utf8", timeout: 60000, cwd: WS });
-      cliRefused = r.status === 2 && /必须给|必须写/.test((r.stderr || "") + (r.stdout || ""));
-      const r2 = spawnSync(process.execPath, [path.join(WS, "_scripts", "baseline-verify.mjs"),
-        "--card=" + LEGACY_FROZEN_IDS[0], "--by=用户", "--ref=核过了", "--dry-run"], { encoding: "utf8", timeout: 60000, cwd: WS });
-      cliWeakRefUsed = r2.status === 2 && /ref 不合格|空话/.test((r2.stderr || "") + (r2.stdout || ""));
-      cliNote = "缺 --by：退出码=" + r.status + " " + String(r.stderr || "").trim().replace(/\s+/g, " ").slice(0, 40)
-        + " ｜ 空话 ref：退出码=" + r2.status + " " + String(r2.stderr || "").trim().replace(/\s+/g, " ").slice(0, 40);
-    } catch (e) { cliNote = "spawn 失败：" + e.message; }
+      // 同一个口径既用来判「孙进程能不能起」，也用来判「那个不存在的路径起不起得来」
+      const unspawnable = (r) => r.error
+        ? "spawnSync 被拒：" + (r.error.code || r.error.name || "?") + " " + String(r.error.message || "").replace(/\s+/g, " ").slice(0, 52)
+        : (r.status === null ? "进程没跑起来（status=null ／ signal=" + r.signal + "）" : "");
+      probeTeeth = unspawnable(spawnSync(process.execPath + ".__no_such_exe__", ["-v"], { timeout: 20000, cwd: WS })) !== "";
+      const cap = unspawnable(spawnSync(process.execPath, ["-e", "0"], { timeout: 30000, cwd: WS }));
+      if (cap) {
+        cliSkip = cap;
+        cliNote = "⚠ **CLI 子判据＝跳过（环境不支持，起不到子进程：" + cliSkip + "）** —— 跳过 ≠ 通过："
+          + "本档跳过的只有「CLI 退出码」这一层；三条拒绝路径的**函数级**判据（`humanMark`/`assertRef`：缺 --by / 缺 --ref / 空话 ref）"
+          + "在上面照旧逐条硬判，**没有**因为这次跳过而放松。要补验 CLI 层请在标准执行环境复跑本项"
+          + "（非受限令牌沙箱，如直接 `node _scripts\\test-engine.mjs`），正文会出现三条「退出码=2」";
+      } else {
+        const V = path.join(WS, "_scripts", "baseline-verify.mjs");
+        const cli = (args) => spawnSync(process.execPath, [V].concat(args), { encoding: "utf8", timeout: 60000, cwd: WS });
+        const txt = (x) => (String(x.stderr || "") + String(x.stdout || "")).trim().replace(/\s+/g, " ");
+        const r = cli(["--card=" + LEGACY_FROZEN_IDS[0], "--dry-run"]);
+        const r2 = cli(["--card=" + LEGACY_FROZEN_IDS[0], "--by=用户", "--ref=核过了", "--dry-run"]);
+        const r4 = cli(["--card=" + LEGACY_FROZEN_IDS[0], "--by=用户", "--dry-run"]);
+        cliRefused = r.status === 2 && /必须给|必须写/.test(txt(r));
+        cliWeakRefUsed = r2.status === 2 && /ref 不合格|空话/.test(txt(r2));
+        cliNoRefUsed = r4.status === 2 && /--ref/.test(txt(r4));
+        cliNote = "缺 --by：退出码=" + r.status + " " + txt(r).slice(0, 40)
+          + " ｜ 空话 ref：退出码=" + r2.status + " " + txt(r2).slice(0, 40)
+          + " ｜ 缺 --ref：退出码=" + r4.status + " " + txt(r4).slice(0, 40);
+      }
+    } catch (e) { cliNote = "✗ spawn 调用本身抛错（按真失败判红，不按「环境不支持」跳过）：" + (e && e.message ? e.message : String(e)); }
     c454 = a.bad.length === 0 && silentDemoted.length === 0 && LEGACY_FROZEN_COUNT === 140
       // ★ 下面是**不变量**（以后用户真核过一张卡也不该变红）：verified 只许是「已登记 + 冻结遗留」两类，
       //   遗留台数走棘轮（≤140，随人工登记递减），名单本身仍是 140 个 id。
@@ -18747,7 +18777,9 @@ ${INJ}
       && carryReg.verified === "verified" && carryReg.verifiedRef === "r"
       && carryFrozen.verified === "verified" && !carryFrozen.verifiedBy
       && carryOutsider.verified === "pending" && carryNew.verified === "pending"
-      && oldExprGone && usesMachine && cliRefused && cliWeakRefUsed;
+      && oldExprGone && usesMachine && probeTeeth
+      // ★ v445：CLI 这一层「起不到子进程 → 跳过（原因打进正文）」；起得到就三条路径逐条硬判（见上方口径③）
+      && (!!cliSkip || (cliRefused && cliWeakRefUsed && cliNoRefUsed));
     n454 = "全库 " + entries.length + " 张子卡：verified " + a.verified + "（人工登记齐全 " + a.registered
       + " ｜ v443 前自动升格、无登记 " + a.legacyUnregistered + " ｜ 名单外新出的无登记 verified " + a.freshUnregistered.length + "）"
       + " ｜ 冻结名单 " + LEGACY_FROZEN_COUNT + " 张、其中已离开 verified 的 " + demoted.length + " 张（**悄悄**降级 " + silentDemoted.length + " 张 = 违规；"
