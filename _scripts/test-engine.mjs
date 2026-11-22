@@ -19595,6 +19595,291 @@ ${INJ}
   } catch (e) { n464 = String(e.message); }
   if (!c464 && !n464) { n464 = "未执行"; add("C464", "武器伤害口径8条不受影响(v449)", false, n464); }
 
+  // ==========================================================================
+  // C465 ~ C467 v450（W2）：饼图 `renderPies` 的「输入判等复用」—— 纯渲染层，引擎与 data\ 一字未动
+  //   来由：v437（D167）给累计曲线上了判等之后，曲线段归零，但**端到端只兑现 −7.4/−2.1ms** ——
+  //     强制同步重排的账搬到「这一帧下一个读几何的人」身上，接账的正是 `renderPies`
+  //     （3.6→9.0 ／ 3.4→15.9ms）。本批给它补同一把判等。
+  //   【改前实测 · 探针 v34（真浏览器 Edge + file:// + 本地 echarts，N=9 中位数，基线门全过，
+  //     原始 JSON `_work\v450-pie-battery-pre.json`）】67 行 / 268 行：
+  //       · 数据**没变**那一档（same 模式，签名去重 distinct=1）：`renderPies` **9.5 / 16.5ms**，
+  //         全部落在三张饼的 `setOption`（3 次调用），其中 `chartType.setOption` 独占 7.4 / 14.3ms；
+  //       · 数据**变了**那一档：`renderPies` 3.5 / 4.1ms（判等不该命中，必须照画）；
+  //       · 「饼图整段跳过」天花板（skipPies）：端到端 42.6→38.0（67 行）／98.7→87.1（268 行）
+  //         ⇒ 这一格的真实价值就是 **4.6 / 11.6ms**（段内 9.5/16.5 是账面，不能直接当收益报，D167）；
+  //       · 归因：`renderPies` 里只记到 3 次尺寸读取（每张饼 1 次、0ms），把 `getComputedStyle` 也插桩后
+  //         仍是 0ms ⇒ **贵的那笔不是我们读几何，是 ECharts 自己重建 + 提交这一帧欠下的布局**：
+  //         在 renderPies 前先 `document.body.offsetHeight` 结清布局（pieFlush）→ 饼图段 **10.8 → 4.1ms**，
+  //         但那笔 layout 记到 flush 头上（16.8ms）→ 端到端不变（43.4/44.5）。
+  //   【改后】same 档饼图段 **0.1ms**、三张饼 setOption **3→0 次**、recalc 20.7→11.2（67）／46.4→29.5（268）；
+  //     changed 档饼图段 3.5→4.1/4.2（照画，不劣化）、端到端三轮中位数 56.1→57.4（67）／126.1→122.5（268）。
+  //   ★ 等价判据（D165）：除了「命中了」，还必须证「复用 == 全量重画 == 独立算出的上屏内容」三方逐位相同；
+  //     每条都要配**反向自证**（把签名换成恒等 → 数据变了也不重画，必须被抓到）。
+  // ==========================================================================
+
+  // C465 饼图输入判等命中就不重画：同数据零 setOption；只改备注整段跳过；真改数值必须重画
+  //   ⚠ 实测登记（不改，属测试序列卫生问题、不影响产品数字）：跑到这条时**起点 KPI 是 2,469,786**
+  //     （= 2,481,431 − 11,645），不是出厂 2,481,431 —— 上游断言在 `ECHO_CONFIG`（Proxy → 直接改
+  //     `window.DATA_ECHO_CONFIG` 本体）上留下了残留。本批已把「近似开关 / 轴级输入 / PLANS 固化轴」
+  //     三处复位（复位后仍差 11,645 ⇒ 残留不在这些地方），故**本组断言不硬绑绝对基线**（绝对基线由
+  //     C5 / C442 / C450 / C453 在上游位置守着，真浏览器实测仍是 2,481,430.8704660772）；
+  //     这里守的是「同输入零重画 + 改回后逐位还原起点 + 三张饼的产物 == 独立算出的 want()」。
+  let c465 = false, n465 = "";
+  try {
+    const r = RJ(`JSON.stringify((function(){
+      // ★ 本断言要求**干净起点**：上游断言（C449/C450 等）可能把近似开关 / 轴级输入留在非默认态
+      //   （实测残留 approx={"yyxl_onfield":true,"changli_qianmou":true} + axisIn={"targetTier":1}
+      //     → 起点 KPI 2,469,786 而不是 2,481,431）。这里按「整组回空 = 按声明默认」复位（与探针 traceReset 同口径），
+      //   测完原样还原，不在全局留痕。
+      var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
+          snapI = JSON.stringify(FEATURES.axisIn || {});
+      FEATURES.approx = {}; FEATURES.approxVals = {};
+      if (window.AxisIn && AxisIn.reset) AxisIn.reset();
+      // ★ 还有一处更隐蔽的残留：applyPlan 会把**当时那份轴**固化进 PLANS[i].axis
+      //   （界面「保存当前」就是这么来的），后面任何断言改了轴，下一次 applyPlan 拿回的就是**改过的轴**
+      //   （实测起点 KPI 2,469,786 = 2,481,431 − 11,645）。这里按「启动时那条路」重建 PLANS
+      //   （DATA_PLANS → 深拷贝 team），让 applyPlan 回到出厂预设轴；测完原样装回。
+      var snapPlans = JSON.stringify(PLANS);
+      PLANS = (Array.isArray(window.DATA_PLANS) ? window.DATA_PLANS : []).map(function(p){
+        return Object.assign({}, p, { team: Object.assign({}, p.team || {}), axis: planAxisOf(p), echo: p.echo || null });
+      });
+      applyPlan("plan_zanfei"); recalc();
+      var kpi0 = LAST_RES.cum;
+      var sets = 0;
+      var real = { t: typeChart.setOption, e: elemChart.setOption, c: chrChart.setOption };
+      function wrap(){ typeChart.setOption = function(){ sets++; return real.t.apply(this, arguments); };
+        elemChart.setOption = function(){ sets++; return real.e.apply(this, arguments); };
+        chrChart.setOption = function(){ sets++; return real.c.apply(this, arguments); }; }
+      function unwrap(){ typeChart.setOption = real.t; elemChart.setOption = real.e; chrChart.setOption = real.c; }
+      wrap();
+      PieReuse.reset(); recalc();
+      var s0 = sets, d0 = PieReuse.draw;                    // 首画：3 张饼各 1 次
+      recalc(); recalc(); recalc();                          // 同数据再算三次 → 一次都不该发
+      var s1 = sets, r1 = PieReuse.reuse, d1 = PieReuse.draw;
+      // ② 只改备注（不进饼图任何输入）→ 整段跳过（连签名都不用重画）
+      var r5 = axisState[5], noteOld = r5.note;
+      r5.note = String(noteOld || "") + "＊测＊"; recalc();
+      var s2 = sets, d2 = PieReuse.draw;
+      r5.note = noteOld; recalc();
+      // ③ 真改数值 → 必须重画，且签名变
+      var multOld = ("mult" in r5) ? r5.mult : "__none__";
+      var sigOld = PieReuse.sig;
+      r5.mult = 155; recalc();
+      var s3 = sets, sigMoved = (PieReuse.sig !== sigOld);
+      // ④ 反向自证：把签名换成恒等（模拟「判等被骗」）→ 数据变了也不重画，这条必须抓到
+      var keep = pieSigOf, cheat = false, c1 = null;
+      try {
+        pieSigOf = function(){ return "CONST"; };
+        r5.mult = 177; recalc(); c1 = sets;
+        r5.mult = 277; recalc(); cheat = (sets === c1);
+      } finally { pieSigOf = keep; }
+      // ⑤ 还原 → 再画一次、签名回到原值、KPI 逐位回到 2,481,431
+      if (multOld === "__none__") delete r5.mult; else r5.mult = multOld;
+      recalc();
+      var s4 = sets, sigBack = (PieReuse.sig === sigOld), kpi = LAST_RES.cum;
+      unwrap();
+      // 把上游留下的外部状态原样还原（本批不改语义，也不在全局留痕）
+      FEATURES.approx = JSON.parse(snapA); FEATURES.approxVals = JSON.parse(snapV);
+      FEATURES.axisIn = JSON.parse(snapI);
+      PLANS = JSON.parse(snapPlans);
+      recalc();
+      return { s0: s0, s1: s1, s2: s2, s3: s3, s4: s4, d0: d0, d1: d1, d2: d2,
+        reuse: r1, changedSig: sigMoved, cheat: cheat, sigBack: sigBack, kpi: kpi, kpi0: kpi0 };
+    })())`);
+    c465 = r.s0 === 3 && r.s1 === r.s0 && r.d1 === r.d0 && r.reuse === 3
+      && r.s2 === r.s0 && r.d2 === r.d0
+      && r.s3 > r.s2 && r.changedSig === true
+      && r.cheat === true
+      && r.s4 > r.s3 && r.sigBack === true && Math.round(r.kpi) === Math.round(r.kpi0);
+    n465 = "干净起点 KPI " + Math.round(r.kpi0).toLocaleString() + "｜首画 " + r.s0 + " 次 setOption｜同数据再算 3 次 → 仍 " + r.s1 + " 次（命中复用 " + r.reuse + " 次、重画 " + (r.d1 - r.d0) + " 次）"
+      + "｜只改备注 → 仍 " + r.s2 + " 次（整段跳过）｜改倍率 → " + r.s3 + " 次、签名变 " + r.changedSig
+      + "｜反向自证：签名换成恒等 → 改数据也不重画（被骗成立=" + r.cheat + "，说明本条真在测判等）"
+      + "｜还原 → " + r.s4 + " 次、签名回到原值 " + r.sigBack + "、KPI " + Math.round(r.kpi).toLocaleString()
+      + "｜还原到起点 KPI " + (Math.round(r.kpi) === Math.round(r.kpi0));
+  } catch (e) { n465 = String(e.message); }
+  add("C465", "饼图输入判等命中不重画(v450)", c465, n465);
+  if (!c465 && !n465) { n465 = "未执行"; add("C465", "饼图输入判等命中不重画(v450)", false, n465); }
+
+  // C466 签名必须覆盖饼图的**全部上屏输入**：漏一个字段，「复用」就会停在旧画面
+  //   反证：另算一个"只看三张饼的键与取整值"的简化签名，它对弹窗明细类改动一律无感 → 证明本条有牙。
+  let c466 = false, n466 = "";
+  try {
+    const r = RJ(`JSON.stringify((function(){
+      // 干净起点（上游断言可能留下近似开关 / 轴级输入的非默认态）：整组回空 = 按声明默认
+      var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
+          snapI = JSON.stringify(FEATURES.axisIn || {});
+      FEATURES.approx = {}; FEATURES.approxVals = {};
+      if (window.AxisIn && AxisIn.reset) AxisIn.reset();
+      var snapPlans3 = JSON.stringify(PLANS);
+      PLANS = (Array.isArray(window.DATA_PLANS) ? window.DATA_PLANS : []).map(function(p){
+        return Object.assign({}, p, { team: Object.assign({}, p.team || {}), axis: planAxisOf(p), echo: p.echo || null });
+      });
+      applyPlan("plan_zanfei"); recalc();
+      var ag = aggregate(LAST_RES.hits);
+      // 简化签名（只看饼面）：用来做「漏字段」的反证
+      function fnv(h, s){ s = String(s); for (var k=0;k<s.length;k++){ h ^= s.charCodeAt(k); h = Math.imul(h,16777619)>>>0; } return h; }
+      function lite(a){
+        var h = 2166136261>>>0;
+        [a.byType, a.byElem, a.byChr].forEach(function(o){ Object.keys(o||{}).forEach(function(k){ h = fnv(h,k); h = fnv(h,Math.round(o[k])); }); });
+        return h.toString(16) + "#" + Object.keys(a.byType||{}).length;
+      }
+      var bad = [], blind = [], seen = [], n = 0;
+      function T(label, set, back) {
+        var b = pieSigOf(ag), lb = lite(ag);
+        set(); var s1 = pieSigOf(ag), l1 = lite(ag);
+        back(); var s2 = pieSigOf(ag);
+        n++;
+        if (s1 === b) bad.push(label + ":没变");
+        if (s2 !== b) bad.push(label + ":回不去");
+        if (l1 === lb) blind.push(label); else seen.push(label);
+      }
+      var k0 = Object.keys(ag.byType)[0], v0 = ag.byType[k0];
+      T("byType 值 +1（取整变）", function(){ ag.byType[k0] = v0 + 1; }, function(){ ag.byType[k0] = v0; });
+      var k1 = "其他"; var hadK1 = (k1 in ag.byType);
+      T("byType 新增键", function(){ ag.byType[k1] = 123.4; }, function(){ if (!hadK1) delete ag.byType[k1]; else ag.byType[k1] = 0; });
+      var e0 = Object.keys(ag.byElem)[0], ev0 = ag.byElem[e0];
+      T("byElem 值 +1", function(){ ag.byElem[e0] = ev0 + 1; }, function(){ ag.byElem[e0] = ev0; });
+      // byChr 的**键序**决定角色调色板（chrPalette 按 Object.keys 顺序上色）→ 顺序进签名
+      (function(){
+        var b = pieSigOf(ag), ks = Object.keys(ag.byChr);
+        if (ks.length >= 2) {
+          var vals = ks.map(function(k){ return ag.byChr[k]; });
+          var reordered = {}; var nk = ks.slice().reverse();
+          nk.forEach(function(k){ reordered[k] = ag.byChr[k]; });
+          var b2 = pieSigOf(Object.assign({}, ag, { byChr: reordered }));
+          if (b2 === b) bad.push("byChr 键序:没变"); else n++, seen.push("byChr 键序");
+          void vals;
+        }
+      })();
+      var td = Object.keys(ag.typeDetail)[0], tdk = Object.keys(ag.typeDetail[td])[0];
+      var it = ag.typeDetail[td][tdk];
+      T("typeDetail.dmg +0.5", function(){ it.dmg = it.dmg + 0.5; }, function(){ it.dmg = it.dmg - 0.5; });
+      var n0 = it.n;
+      T("typeDetail.n +1", function(){ it.n = n0 + 1; }, function(){ it.n = n0; });
+      var nm0 = it.name;
+      T("typeDetail.name", function(){ it.name = nm0 + "X"; }, function(){ it.name = nm0; });
+      var sid0 = it.sid;
+      T("typeDetail.sid", function(){ it.sid = "ZZ"; }, function(){ it.sid = sid0; });
+      var chr0 = it.chr;
+      T("typeDetail.chr", function(){ it.chr = "jinqu"; }, function(){ it.chr = chr0; });
+      var ed = Object.keys(ag.elemDetail)[0], edk = Object.keys(ag.elemDetail[ed])[0];
+      var eit = ag.elemDetail[ed][edk];
+      T("elemDetail.dmg +0.25", function(){ eit.dmg = eit.dmg + 0.25; }, function(){ eit.dmg = eit.dmg - 0.25; });
+      var cd = Object.keys(ag.chrDetail)[0], cdk = Object.keys(ag.chrDetail[cd])[0];
+      var cit = ag.chrDetail[cd][cdk];
+      T("chrDetail.dmg +0.25", function(){ cit.dmg = cit.dmg + 0.25; }, function(){ cit.dmg = cit.dmg - 0.25; });
+      // 「跟随上屏内容」：饼面写的是 Math.round(v)，所以 1e-6 的原始抖动不该让整段重画
+      //（弹窗读活引用 PIE_LIVE，点开时拿到的是当前值，不会停在旧画面）
+      var sA = pieSigOf(ag); ag.byType[k0] = v0 + 1e-6; var tinyMoves = (pieSigOf(ag) !== sA); ag.byType[k0] = v0;
+      FEATURES.approx = JSON.parse(snapA); FEATURES.approxVals = JSON.parse(snapV); FEATURES.axisIn = JSON.parse(snapI);
+      PLANS = JSON.parse(snapPlans3); recalc();
+      return { n: n, bad: bad, blind: blind, seen: seen, tinyMoves: tinyMoves,
+        details: Object.keys(ag.typeDetail).length, elemD: Object.keys(ag.elemDetail).length, chrD: Object.keys(ag.chrDetail).length };
+    })())`);
+    c466 = r.bad.length === 0 && r.blind.length >= 4 && r.n >= 10 && r.tinyMoves === false && r.details >= 3;
+    n466 = "逐项改 " + r.n + " 类输入（三张饼的值/新增键/角色键序、typeDetail 的 dmg/n/name/sid/chr、"
+      + "elemDetail/chrDetail 的 dmg）→ 全变、改回全还原（异常 " + JSON.stringify(r.bad) + "）"
+      + "｜反证：只看饼面的简化签名对 " + r.blind.length + " 类**看不见**（" + r.blind.slice(0, 4).join(",") + "…）"
+      + "、只抓到 " + r.seen.length + " 类（" + r.seen.join(",") + "）→ 「弹窗明细也进签名」这条真被守着"
+      + "｜跟随上屏内容：1e-6 原始抖动（取整不变）不进签名 " + (r.tinyMoves === false)
+      + "（弹窗读 PIE_LIVE 活引用，不会停在旧值）｜本轴 " + r.details + " 类 / " + r.elemD + " 属性 / " + r.chrD + " 角色";
+  } catch (e) { n466 = String(e.message); }
+  add("C466", "饼图签名覆盖全部上屏输入(v450)", c466, n466);
+  if (!c466 && !n466) { n466 = "未执行"; add("C466", "饼图签名覆盖全部上屏输入(v450)", false, n466); }
+
+  // C467 「复用 == 全量重画 == 独立算出的上屏内容」三方逐位等价（D165）+ 回归三条基线
+  //   每一步 UI 动作后：① 清缓存全量重画 → 捕获真正落给三张 ECharts 的 option（投影成上屏内容）
+  //   ② 与独立算出的 want()（只读 LAST_RES.hits 聚合结果，不碰 PieReuse / 不读 DOM）逐位比
+  //   ③ 同数据再 recalc 一次 → 必须 0 次 setOption（命中复用），且 PIE_LIVE 仍指向当前明细（弹窗不会旧）
+  let c467 = false, n467 = "";
+  try {
+    const r = RJ(`JSON.stringify((function(){
+      // 干净起点（同 C465/C466）：整组回空 = 按声明默认；测完原样还原
+      var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
+          snapI = JSON.stringify(FEATURES.axisIn || {});
+      FEATURES.approx = {}; FEATURES.approxVals = {};
+      if (window.AxisIn && AxisIn.reset) AxisIn.reset();
+      var snapPlans2 = JSON.stringify(PLANS);
+      PLANS = (Array.isArray(window.DATA_PLANS) ? window.DATA_PLANS : []).map(function(p){
+        return Object.assign({}, p, { team: Object.assign({}, p.team || {}), axis: planAxisOf(p), echo: p.echo || null });
+      });
+      var real = { t: typeChart.setOption, e: elemChart.setOption, c: chrChart.setOption };
+      var last = { type: null, elem: null, chr: null };
+      function cap(){
+        typeChart.setOption = function(o){ last.type = proj(o); return real.t.apply(this, arguments); };
+        elemChart.setOption = function(o){ last.elem = proj(o); return real.e.apply(this, arguments); };
+        chrChart.setOption = function(o){ last.chr = proj(o); return real.c.apply(this, arguments); };
+      }
+      function uncap(){ typeChart.setOption = real.t; elemChart.setOption = real.e; chrChart.setOption = real.c; }
+      // 把 option 投影成「上屏内容」：饼面数据（名称+取整值）、配色、图例项、饼参数
+      function proj(o){
+        var d = (o.series && o.series[0] && o.series[0].data) || [];
+        return JSON.stringify({ data: d.map(function(x){ return [x.name, x.value]; }), color: o.color || [],
+          legend: (o.legend && o.legend.data) ? o.legend.data : d.map(function(x){ return x.name; }),
+          type: o.series[0].type, radius: o.series[0].radius });
+      }
+      // 独立算出「应该画什么」（照 mkPie 的口径重写一遍，不调 mkPie、不碰 PieReuse）
+      var TP = { "普攻": "#5ec8e6", "重击": "#e8a33d", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c", "变奏": "#9a7bff", "协奏": "#f4c26a", "声骸": "#7fd6c0", "其他": "#9aa9bd" };
+      var EP = { "衍射": "#e8a33d", "热熔": "#e26d5c", "冷凝": "#5ec8e6", "导电": "#b07bff", "湮灭": "#9a7bff", "气动": "#63c7a8" };
+      var CC = ["#e8a33d", "#5ec8e6", "#63c7a8", "#9a7bff"];
+      function wantOne(obj, pal){
+        var d = Object.keys(obj || {}).filter(function(k){ return obj[k] > 0; }).map(function(k){ return [k, Math.round(obj[k])]; });
+        return JSON.stringify({ data: d, color: d.map(function(x){ return pal[x[0]] || "#9aa9bd"; }),
+          legend: d.map(function(x){ return x[0]; }), type: "pie", radius: ["42%", "68%"] });
+      }
+      function want(ag){
+        var cp = {}; Object.keys(ag.byChr || {}).forEach(function(k, i){ cp[k] = CC[i % CC.length]; });
+        return { type: wantOne(ag.byType, TP), elem: wantOne(ag.byElem, EP), chr: wantOne(ag.byChr || {}, cp) };
+      }
+      cap();
+      var steps = [], wrong = 0, extra = 0, liveBad = 0;
+      function step(tag, fn){
+        fn();
+        PieReuse.sig = ""; recalc();                    // 强制全量重画一次（当作尺子），顺手捕获产物
+        var ag = aggregate(LAST_RES.hits), w = want(ag);
+        var eqT = (last.type === w.type), eqE = (last.elem === w.elem), eqC = (last.chr === w.chr);
+        if (!(eqT && eqE && eqC)) wrong++;
+        // 同数据再来一次：必须 0 次 setOption（复用命中）、且 PIE_LIVE 里的明细 == 当前 ag
+        var d0 = PieReuse.draw, before = last.type;
+        recalc();
+        var reused = (PieReuse.draw === d0);
+        if (!reused) extra++;
+        if (last.type !== before) extra++;
+        var cur = aggregate(LAST_RES.hits);
+        if (JSON.stringify(PIE_LIVE.byType) !== JSON.stringify(cur.byType)) liveBad++;
+        if (JSON.stringify(Object.keys(PIE_LIVE.typeDetail || {})) !== JSON.stringify(Object.keys(cur.typeDetail))) liveBad++;
+        steps.push({ tag: tag, eq: (eqT && eqE && eqC), reuse: reused, kpi: Math.round(LAST_RES.cum) });
+      }
+      applyPlan("plan_zanfei"); recalc();
+      step("起点", function(){});
+      step("改倍率", function(){ axisState[5].mult = 155; });
+      step("改回倍率", function(){ delete axisState[5].mult; });
+      step("只改备注", function(){ axisState[5].note = "x"; });
+      step("改时间", function(){ axisState[5].t = 3.14; });
+      step("改次数", function(){ axisState[5].times = 2; });
+      step("换技能", function(){ axisState[5].skill = "e01"; });
+      step("改资源列", function(){ axisState[5].res = 37; });
+      step("删一行", function(){ axisState.splice(5, 1); });
+      step("加回一行", function(){ axisState.splice(5, 0, { t: 3.14, chr: "zan", skill: "e01", times: 2, note: "x", res: 37, pre: 0, spend: null }); });
+      step("载入今折守", function(){ applyPlan("plan_jin"); });
+      step("载入赞菲光", function(){ applyPlan("plan_zanfei"); });
+      uncap();
+      FEATURES.approx = JSON.parse(snapA); FEATURES.approxVals = JSON.parse(snapV); FEATURES.axisIn = JSON.parse(snapI);
+      PLANS = JSON.parse(snapPlans2); recalc();
+      return { n: steps.length, wrong: wrong, extra: extra, liveBad: liveBad,
+        kpi0: steps[0].kpi, kpiJin: steps[steps.length - 2].kpi, kpiLast: steps[steps.length - 1].kpi,
+        bad: steps.filter(function(s){ return !s.eq; }).map(function(s){ return s.tag; }) };
+    })())`);
+    c467 = r.wrong === 0 && r.extra === 0 && r.liveBad === 0 && r.n >= 12
+      && r.kpi0 === r.kpiLast && r.kpiJin === 1091342;
+    n467 = r.n + " 步 UI 动作：每步「清缓存全量重画真正落给三张饼的 option」与「独立算出的 want()」逐位相同"
+      + "（不一致 " + r.wrong + " 处" + (r.bad.length ? "：" + r.bad.join(",") : "") + "）"
+      + "｜同数据再 recalc 一律命中复用（多画 " + r.extra + " 次）｜弹窗活引用与当前明细一致（不一致 " + r.liveBad + " 处）"
+      + "｜基线 " + r.kpi0.toLocaleString() + " / " + r.kpiJin.toLocaleString() + " / 收尾 " + r.kpiLast.toLocaleString();
+  } catch (e) { n467 = String(e.message); }
+  add("C467", "饼图复用产物与全量重画等价(v450)", c467, n467);
+  if (!c467 && !n467) { n467 = "未执行"; add("C467", "饼图复用产物与全量重画等价(v450)", false, n467); }
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

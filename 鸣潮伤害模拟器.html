@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  鸣潮伤害模拟器 · 单文件主程序（v439）
+  鸣潮伤害模拟器 · 单文件主程序（v450）
 ================================================================================
   这个文件把所有「引擎 + 界面 + 存档」都放在一起，方便直接双击运行。
   数据源在 data/*.js，改数据不一定要动这里；改公式/UI 才动本文件。
@@ -9,7 +9,7 @@
     1. 头部样式          <style> ... </style>
     2. 页面骨架          <body> ... 左侧轴 / 右侧结果 / 弹窗
     3. 数据源脚本        data/角色-面板.js、data/角色-技能.js ...
-    4. 主脚本            内联 script 块（2104–14431 行；v439 实测，含 R7①② 渲染层、v437 曲线复用与 v439 序列化护栏）
+    4. 主脚本            内联 script 块（2104–14518 行；v450 实测，含 R7①② 渲染层、v437 曲线复用、v450 饼图判等与 v439 序列化护栏）
     5. 弹窗与补充样式    文件末尾 <style> ... </style>
 
   【二、主脚本分层】
@@ -39,6 +39,9 @@
        cumSigOf() / CumReuse / cumTooltipFormatter  v437 R7 残留：曲线**输入判等复用**
                              （曲线点/effDetail/hits/层数开关一字没变 → 不组 pts、不拼 option、
                                不 setOption、不写色带 DOM；尺寸读取由 ECharts 内部发起，跳过重画才省得掉）
+       pieSigOf() / PieReuse / PIE_LIVE            v450 W2：饼图**输入判等复用**（承接 D167 ——
+                               曲线跳过后那笔强制同步重排搬到饼图）；三张饼的数据源/上屏取整值/弹窗明细
+                               一字没变 → 整段跳过；点击弹窗读活引用；实例重建作废签名
        renderHarmPanel()       偏谐/模态面板
        openRowDiag()           轴行 🔍 诊断（v306）
        openManualModal()       轴行 ⚙ 手动开关：三态 buff（强制生效/自动/强制不触发，v356）
@@ -12939,11 +12942,66 @@
       }, true);
     }
 
+    // ============================================================
+    //  饼图「输入判等复用」（v450 · W2，承接 v437 的 D167）
+    // ------------------------------------------------------------
+    //  v437 给累计曲线上了判等之后，曲线段 20.4/33.0 → 0.4/1.3ms，但**端到端只兑现 −7.4/−2.1ms**：
+    //  强制同步重排的账不会消失，只会跟着「这一帧里下一个读几何的人」搬家 —— 接账的正是这里
+    //  （`renderPies` 3.6→9.0 / 3.4→15.9ms）。本函数就是给同一把判等补上饼图这一格。
+    //
+    //  口径（改之前先读，D165~D168 的同一套）：
+    //    · **判等同源**：用 v437 的 `fnvFeed` + 「计数 + 32 位哈希」那套，不另造第二套判等机制（D156）。
+    //      签名**只做算术、绝不读 DOM 几何**（读一次就把刚省下的强制重排再付一遍）。
+    //    · 签名的输入 = **饼图全部上屏内容**：三张饼的 `byType/byElem/byChr`（键序 + 取整后的值，
+    //      值就是 ECharts 画的那份 `Math.round(v)`）+ 三份 `*Detail`（点击弹窗里的逐技能行：
+    //      `name/sid/chr/dmg/n`，含键序 —— 角色调色板按 `byChr` 的键序上色）。
+    //      `ag.total/effTotal/zanPct` 不进签名：饼图一个都不读它们。
+    //    · 命中就**整段跳过**：不组数据、不拼 option、不 `setOption`、不重绑点击。
+    //    · ECharts 实例**新建/重建时必须作废签名**（v437 踩过：新实例会停在「已经画过」的假状态）。
+    //    · 点击弹窗要显示的明细改为读**活引用** `PIE_LIVE`（与 v437 把 tooltip formatter 提到外层同源）：
+    //      跳过重画时 handler 也不会停在旧 `ag` 对象上。
+    // ============================================================
+    const PieReuse = { sig: "", draw: 0, reuse: 0, reset() { this.sig = ""; this.draw = this.reuse = 0; } };
+    // 点击要读的活引用（每次调用 renderPies 都刷新；跳过重画也刷新，所以弹窗不会看到旧明细）
+    const PIE_LIVE = { byType: null, byElem: null, byChr: null, typeDetail: null, elemDetail: null, chrDetail: null };
+    // 饼图全部输入的签名：键序 + 值（取整后的上屏值）+ 明细（逐技能 raw dmg / 段数）
+    function pieSigOf(ag) {
+      const n0 = o => Object.keys(o || {}).length;
+      let h = 2166136261 >>> 0;
+      h = fnvFeed(h, "T" + n0(ag.byType) + "|E" + n0(ag.byElem) + "|C" + n0(ag.byChr) + ";");
+      const feedVal = (obj) => {
+        for (const k of Object.keys(obj || {})) {
+          h = fnvFeed(h, k); h = fnvFeed(h, "="); h = fnvFeed(h, Math.round(obj[k])); h = fnvFeed(h, ";");
+        }
+      };
+      feedVal(ag.byType); feedVal(ag.byElem); feedVal(ag.byChr);
+      const feedDetail = (d) => {
+        for (const k of Object.keys(d || {})) {
+          h = fnvFeed(h, "[" + k + "]");
+          const sub = d[k] || {};
+          for (const sk of Object.keys(sub)) {
+            const x = sub[sk] || {};
+            h = fnvFeed(h, sk); h = fnvFeed(h, "/"); h = fnvFeed(h, x.name); h = fnvFeed(h, "/");
+            h = fnvFeed(h, x.sid); h = fnvFeed(h, "/"); h = fnvFeed(h, x.chr); h = fnvFeed(h, "/");
+            h = fnvFeed(h, x.dmg); h = fnvFeed(h, "/"); h = fnvFeed(h, x.n); h = fnvFeed(h, ";");
+          }
+        }
+      };
+      feedDetail(ag.typeDetail); feedDetail(ag.elemDetail); feedDetail(ag.chrDetail);
+      return n0(ag.byType) + "#" + n0(ag.byElem) + "#" + n0(ag.byChr) + "#" + h.toString(16);
+    }
     function renderPies(ag) {
       if (typeof echarts === "undefined") return; // echarts 未加载时跳过饼图（defer 加载完成后由 script onload 补一次 recalc）
-      if (!typeChart) typeChart = echarts.init(document.getElementById("chartType"));
-      if (!elemChart) elemChart = echarts.init(document.getElementById("chartElem"));
-      if (!chrChart && document.getElementById("chartChr")) chrChart = echarts.init(document.getElementById("chartChr"));
+      if (!typeChart) { typeChart = echarts.init(document.getElementById("chartType")); PieReuse.sig = ""; }
+      if (!elemChart) { elemChart = echarts.init(document.getElementById("chartElem")); PieReuse.sig = ""; }
+      if (!chrChart && document.getElementById("chartChr")) { chrChart = echarts.init(document.getElementById("chartChr")); PieReuse.sig = ""; }
+      // 活引用（点击弹窗用）：即使这一帧跳过重画，也要指向当前这份 ag
+      PIE_LIVE.byType = ag.byType; PIE_LIVE.byElem = ag.byElem; PIE_LIVE.byChr = ag.byChr || {};
+      PIE_LIVE.typeDetail = ag.typeDetail || {}; PIE_LIVE.elemDetail = ag.elemDetail || {}; PIE_LIVE.chrDetail = ag.chrDetail || {};
+      // ① 输入判等：三张饼的数据源 / 上屏值 / 弹窗明细一字没差 → 整段跳过（不组数据、不拼 option、不 setOption）
+      const sig = pieSigOf(ag);
+      if (sig === PieReuse.sig) { PieReuse.reuse++; return; }
+      PieReuse.sig = sig; PieReuse.draw++;
       const typePalette = { "普攻": "#5ec8e6", "重击": "#e8a33d", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c", "变奏": "#9a7bff", "协奏": "#f4c26a", "声骸": "#7fd6c0", "其他": "#9aa9bd" };
       const elemPalette = { "衍射": "#e8a33d", "热熔": "#e26d5c", "冷凝": "#5ec8e6", "导电": "#b07bff", "湮灭": "#9a7bff", "气动": "#63c7a8" };
       const mkPie = (obj, palette) => {
@@ -12958,10 +13016,13 @@
           }]
         };
       };
-      const wireClick = (chart, obj, detail, title) => {
+      const wireClick = (chart, which, title) => {
+        if (!chart) return;
         chart.off("click");
         chart.on("click", p => {
           if (!p || !p.name) return;
+          // 读**活引用**（v450）：跳过重画时 handler 也不会停在旧的 ag 上
+          const detail = PIE_LIVE[which + "Detail"] || {};
           const items = Object.values(detail[p.name] || {});
           const total = items.reduce((s, x) => s + x.dmg, 0) || 1;
           const rows = items.sort((a, b) => b.dmg - a.dmg).map(x => {
@@ -12983,9 +13044,9 @@
       typeChart.setOption(mkPie(ag.byType, typePalette));
       elemChart.setOption(mkPie(ag.byElem, elemPalette));
       if (chrChart) chrChart.setOption(mkPie(ag.byChr || {}, chrPalette));
-      wireClick(typeChart, ag.byType, ag.typeDetail, "伤害构型 · 按技能类型");
-      wireClick(elemChart, ag.byElem, ag.elemDetail, "伤害构型 · 按属性");
-      wireClick(chrChart, ag.byChr || {}, ag.chrDetail || {}, "伤害构型 · 按角色");
+      wireClick(typeChart, "type", "伤害构型 · 按技能类型");
+      wireClick(elemChart, "elem", "伤害构型 · 按属性");
+      wireClick(chrChart, "chr", "伤害构型 · 按角色");
     }
 
     // ---- buff 时间条 ----

@@ -52,9 +52,20 @@
  *      「ECharts 不读容器尺寸」。现在按名字到 HTMLElement/Element/SVGElement 三层里找**真正持有它的层**，
  *      并把读到的 (n, ms) **归因到具体函数**（__PREADBY：runSimulation / patchAxisRows / renderCum /
  *      chartCum.setOption…）——「谁在脏布局上读尺寸」这才看得见。
+ *
+ *  ★ v34（v450 · W2：给饼图 `renderPies` 上输入判等）同样**只加刻度、不改尺子**：
+ *    battery / trace / reg3 / cumBattery 的项序与口径一字未动，只加三件事：
+ *      ① **饼图段刻度**：三张饼图各自 `setOption`（`chartType/chartElem/chartChr.setOption`）进
+ *         `CA_KEYS`（本来就被 `patchOneChart` 记了账，只是没进汇总投影）→ `summary.pie` 直接给
+ *         「饼图段 ms / setOption 次数 / 三张图各自 ms·次数 / 尺寸读取 n·ms」；
+ *      ② **`getComputedStyle` 插桩**（v437 的教训：饼图那笔账记成 0 次读取，因为只插了六个几何 getter）。
+ *         它折进同一个 `__PREAD` 账本 → **归因表自动变成「谁读了样式/尺寸」**；默认**不开**
+ *         （每次调用都有开销），要归因时用 `cumA({gcs:true})` / `pieBattery` 显式打开；
+ *      ③ 一条命令：`PERF.pieBattery({N:9})` → 67/268 行 × same/changed + 「饼图整段跳过」天花板，
+ *         每档自带基线门（67 行 → KPI 2481431）；`PERF.readPieBattery()` / `PERF.pieDigest()` 取结果。
  * ============================================================ */
 (function () {
-  var VER = "r7-perf-probe v33";
+  var VER = "r7-perf-probe v34";
   // ★ 坑（本次实测踩到）：同一份探针被注入两次时，第二次会新建一套闭包里的 SEG/CNT，
   //   而**函数包装是幂等跳过的**（老包装仍往第一次的 SEG 里记）→ 第二次闭包读到的账永远是 0
   //   （表现：syncMs / e2eMs 正常，seg 与 calls 全 0，很容易误读成「没跑链路」）。
@@ -1243,7 +1254,10 @@
   var CH_IDS = ["chartCum", "chartType", "chartElem", "chartChr"];
   var CA_KEYS = ["effCumSeries", "renderCum", "renderBuffStrip", "chartCum.setOption", "chartCum.resize",
     "runSimulation", "recalc", "uiFlush", "patchAxisRows", "renderAxisTable", "renderAxisBars",
-    "renderPies", "buildCalcSheet", "renderKPI", "saveState"];
+    "renderPies", "buildCalcSheet", "renderKPI", "saveState",
+    // ★ v34：三张饼图各自的 setOption（patchOneChart 早就记了账，这里只是把它纳入汇总投影）
+    "chartType.setOption", "chartElem.setOption", "chartChr.setOption"];
+  var PIE_CHART_KEYS = ["chartType.setOption", "chartElem.setOption", "chartChr.setOption"];
 
   function chartOf(id) {
     try {
@@ -1371,6 +1385,36 @@
     window.__PRST = [];
     return { off: true };
   }
+  // ---- ★ v34：`getComputedStyle` 插桩（折进同一个 __PREAD 账本 → 归因表自动含它）----
+  //   v437 的教训：曲线跳过后饼图那笔「强制同步重排」在 attrMed 里显示 **0 次读取**，
+  //   因为只插了六个几何 getter。实际触发点还包括样式计算（getComputedStyle）——
+  //   这类点没记上账，归因就会给出「没人读几何」的假清白。默认不开（每次调用都有开销）。
+  window.__PGCS_ORIG = null;
+  window.__PGCS_ON = 0;
+  function gcsHook(on) {
+    if (on) {
+      if (window.__PGCS_ON) return { on: true, already: true };
+      var f = window.getComputedStyle;
+      if (typeof f !== "function") return { on: false, why: "no getComputedStyle" };
+      window.__PGCS_ORIG = f;
+      window.__PGCS_ON = 1;
+      window.getComputedStyle = function () {
+        var a = performance.now();
+        try { return f.apply(window, arguments); }
+        finally {
+          var d = performance.now() - a;
+          var r = window.__PREAD["getComputedStyle"] || (window.__PREAD["getComputedStyle"] = { ms: 0, n: 0, max: 0 });
+          r.ms += d; r.n++; if (d > r.max) r.max = d;
+          stackSample("getComputedStyle", d);
+        }
+      };
+      return { on: true, hooked: "getComputedStyle" };
+    }
+    if (!window.__PGCS_ON) return { off: true, already: true };
+    window.getComputedStyle = window.__PGCS_ORIG;
+    window.__PGCS_ON = 0;
+    return { off: true };
+  }
   // 贵的那笔尺寸读取是谁发起的（ms > 1.5 视为「替浏览器结了布局的账」，抓调用栈前几帧）
   window.__PSTACK = [];
   var STACK_FLOOR = 1.5;
@@ -1431,15 +1475,18 @@
     var N = o.N || 9, mode = o.mode || "changed", tdIdx = o.tdIdx === undefined ? 6 : o.tdIdx;
     var rowIdx = o.rowIdx === undefined ? 5 : o.rowIdx;
     var withReads = o.reads !== false;
+    var withGcs = o.gcs === true;
     var v1 = String(o.val === undefined ? "12.34" : o.val);
     var v2 = String(o.val2 === undefined ? r2(parseFloat(v1) + 7.13) : o.val2);
     var pc = patchCharts();
     if (withReads) { domReads(true); attrWrap(); attrZero(); }
+    if (withGcs) gcsHook(true);
     var items = [];
-    window.__CA = { state: "running", N: N, mode: mode, reads: withReads, items: items, pc: pc, ver: VER };
+    window.__CA = { state: "running", N: N, mode: mode, reads: withReads, gcs: withGcs, items: items, pc: pc, ver: VER };
     (function loop(i) {
       if (i >= N) {
         if (withReads) domReads(false);
+        if (withGcs) gcsHook(false);
         var f = function (k) { return r2(med(items.map(function (x) { return x.seg[k] || 0; }))); };
         var rf = function (k) { return r2(med(items.map(function (x) { return (x.read[k] || {}).ms || 0; }))); };
         var rn = function (k) { return med(items.map(function (x) { return (x.read[k] || {}).n || 0; })); };
@@ -1463,7 +1510,7 @@
           window.__CA.summary.segMax[k] = r2(Math.max.apply(null, v));
           window.__CA.summary.callsMed[k] = med(items.map(function (x) { return (x.cnt[k] || 0); }));
         });
-        ["offsetWidth", "offsetHeight", "clientWidth", "clientHeight", "getBoundingClientRect", "getClientRects"].forEach(function (k) {
+        ["offsetWidth", "offsetHeight", "clientWidth", "clientHeight", "getBoundingClientRect", "getClientRects", "getComputedStyle"].forEach(function (k) {
           window.__CA.summary.readMed[k] = rf(k); window.__CA.summary.readN[k] = rn(k);
         });
         // 尺寸读取归因：每个函数/图表方法里读到几次、花了几 ms
@@ -1485,6 +1532,24 @@
             ms: r2(med(items.map(function (x) { return (x.attr[k] || {}).ms || 0; })))
           };
         });
+        // ★ v34：饼图段单独投影（renderPies ms / 三张图 setOption 次数与 ms / 尺寸读取归因）
+        (function () {
+          var pm = window.__CA.summary, pie = { perChart: {}, setOptionCalls: 0, setOptionMs: 0, renderPies: pm.segMed.renderPies };
+          PIE_CHART_KEYS.forEach(function (k) {
+            var id = k.split(".")[0];
+            var o = { ms: pm.segMed[k] || 0, calls: med(items.map(function (x) { return (x.cnt[k] || 0); })),
+              readsN: (pm.attrMed[k] || { n: 0 }).n, readsMs: (pm.attrMed[k] || { ms: 0 }).ms };
+            pie.perChart[id] = o;
+            pie.setOptionCalls += o.calls;
+            pie.setOptionMs = r2(pie.setOptionMs + o.ms);
+          });
+          pie.callsRenderPies = med(items.map(function (x) { return (x.cnt.renderPies || 0); }));
+          pie.readsN_renderPies = (pm.attrMed.renderPies || { n: 0 }).n;
+          pie.readsMs_renderPies = (pm.attrMed.renderPies || { ms: 0 }).ms;
+          pie.gcsMed = pm.readMed.getComputedStyle || 0;
+          pie.gcsN = pm.readN.getComputedStyle || 0;
+          pm.pie = pie;
+        })();
         // 曲线段派生量（三段相加≈整段，差额是 JS 胶水与插桩自身开销）
         var s = window.__CA.summary.segMed;
         window.__CA.summary.derived = {
@@ -1599,6 +1664,13 @@
             e2eMax: r2(Math.max.apply(null, items.map(function (x) { return x.e2e; }))),
             renderCum: g("renderCum"), strip: g("renderBuffStrip"), setOption: g("chartCum.setOption"),
             recalc: g("recalc"), sim: g("runSimulation"),
+            // ★ v34：饼图段（三张图分别记账，这里给合计 + 各自的次数）
+            renderPies: g("renderPies"),
+            pieSetOption: r2(g("chartType.setOption") + g("chartElem.setOption") + g("chartChr.setOption")),
+            pieSetOptionCalls: med(items.map(function (x) {
+              return (x.cnt["chartType.setOption"] || 0) + (x.cnt["chartElem.setOption"] || 0) + (x.cnt["chartChr.setOption"] || 0);
+            })),
+            pieCalls: med(items.map(function (x) { return (x.cnt.renderPies || 0); })),
             readMsSetOption: a("chartCum.setOption", "ms"), readNSetOption: a("chartCum.setOption", "n"),
             readMsRenderCum: a("renderCum", "ms"), readNRenderCum: a("renderCum", "n"),
             readMsTotal: rdMs(),
@@ -1831,6 +1903,186 @@
     return out;
   }
 
+  // ============ ★ v34：饼图段（renderPies）专用电池 ============
+  //   为什么单独一条：v437 的 cumBattery 只把「曲线段」拆开，饼图那一格在 `segMed.renderPies` 里
+  //   只有一个总数，看不出「三张图各调几次 setOption、谁在读几何」。这里沿用**同一把尺**：
+  //   同一个 cumA 回路（改一格 N 次、等两帧、取中位数）、同一套基线门、同一个全局账本。
+  window.__PC = null;
+  function pieCeil(o) {
+    o = o || {};
+    var N = o.N || 9;
+    var R = { state: "running", N: N, rows: axisState.length, items: {} };
+    window.__PC = R;
+    var saved = null;
+    function skipOn() { saved = window.renderPies; window.renderPies = function () { return; }; }
+    function skipOff() { if (saved) window.renderPies = saved; saved = null; try { recalc(); } catch (e) { } }
+    var chain = Promise.resolve();
+    ["changed", "same"].forEach(function (mode) {
+      chain = chain.then(function () { return cumTest({ N: N, mode: mode, label: mode + "_normal" }); })
+        .then(function (v) { R.items[mode + "_normal"] = v; });
+      chain = chain.then(function () {
+        return cumTest({ N: N, mode: mode, label: mode + "_skipPies", install: skipOn, restore: skipOff });
+      }).then(function (v) { R.items[mode + "_skipPies"] = v; });
+    });
+    chain.then(function () { R.state = "done"; }, function (e) { R.err = String(e); R.state = "done"; });
+    return R;
+  }
+  function readPieCeil() {
+    if (!window.__PC) return null;
+    if (window.__PC.state === "done") return window.__PC;
+    return { state: "running", have: Object.keys(window.__PC.items) };
+  }
+  // 布局欠账记在谁头上（饼图版）：在 renderPies 之前先替浏览器把这一帧的布局结清，看钱往哪儿搬
+  window.__PF = null;
+  function pieFlush(o) {
+    o = o || {};
+    var N = o.N || 9;
+    var R = { state: "running", N: N, rows: axisState.length, items: {} };
+    window.__PF = R;
+    var saved = null, flushLog = [];
+    var chain = Promise.resolve();
+    chain = chain.then(function () { return cumTest({ N: N, mode: "same", label: "same_normal" }); })
+      .then(function (v) { R.items.same_normal = v; });
+    chain = chain.then(function () {
+      return cumTest({
+        N: N, mode: "same", label: "same_preflush",
+        install: function () {
+          saved = window.renderPies; flushLog = [];
+          window.renderPies = function (ag) {
+            var a = performance.now();
+            void document.body.offsetHeight;              // 先结清这一帧欠的布局
+            flushLog.push(r2(performance.now() - a));
+            return saved.apply(this, arguments);
+          };
+        },
+        restore: function () { if (saved) window.renderPies = saved; saved = null; try { recalc(); } catch (e) { } }
+      });
+    }).then(function (v) {
+      v.flushMed = r2(med(flushLog.length ? flushLog : [0]));
+      v.flushMax = r2(Math.max.apply(null, flushLog.length ? flushLog : [0]));
+      R.items.same_preflush = v; R.state = "done";
+    }, function (e) { R.err = String(e); R.state = "done"; });
+    return R;
+  }
+  function readPieFlush() {
+    if (!window.__PF) return null;
+    if (window.__PF.state === "done") return window.__PF;
+    return { state: "running", have: Object.keys(window.__PF.items) };
+  }
+  // 一条命令跑四档：67/268 行 × same/changed（带尺寸读取归因 + getComputedStyle），再补天花板
+  window.__PB = null;
+  function pieBattery(opt) {
+    opt = opt || {};
+    var N = opt.N || 9;
+    var R = { state: "running", ver: VER, N: N, steps: {}, t0: performance.now() };
+    window.__PB = R;
+    function gate(tag, wantRows, wantKpi) {
+      traceReset();
+      var p = { rows: axisState.length, kpi: Math.round(LAST_RES.cum) };
+      R.steps[tag + "_gate"] = { rows: p.rows, kpi: p.kpi, want: wantKpi, ok: p.kpi === wantKpi && p.rows === wantRows };
+      return p.kpi === wantKpi && p.rows === wantRows;
+    }
+    function step(name, run, read, capMs) {
+      return new Promise(function (res) {
+        run();
+        var t0 = performance.now();
+        (function tick() {
+          var v = null;
+          try { v = read(); } catch (e) { R.steps[name] = { err: String(e) }; return res(); }
+          if (v && (v.state === "done" || v.err)) { R.steps[name] = v; return res(); }
+          if (performance.now() - t0 > (capMs || 90000)) { R.steps[name] = { err: "等超时", got: v }; return res(); }
+          setTimeout(tick, 60);
+        })();
+      });
+    }
+    function four(prefix) {
+      var chain = Promise.resolve();
+      // changed 档：数据每轮真的变（必须重画）—— 判等**不该**命中
+      chain = chain.then(function () {
+        return step(prefix + "_changed_reads", function () {
+          cumA({ N: N, mode: "changed", reads: true, gcs: true });
+        }, readCA);
+      });
+      // same 档：每轮写同一个值（数据一字不变）—— 判等命中，这就是本次要吃掉的残留本体
+      chain = chain.then(function () {
+        return step(prefix + "_same_reads", function () {
+          cumA({ N: N, mode: "same", reads: true, gcs: true });
+        }, readCA);
+      });
+      // 干净计时（插桩全关）：与改前/改后同口径的真实耗时
+      chain = chain.then(function () {
+        return step(prefix + "_changed_clean", function () {
+          cumA({ N: N, mode: "changed", reads: false });
+        }, readCA);
+      });
+      chain = chain.then(function () {
+        return step(prefix + "_same_clean", function () {
+          cumA({ N: N, mode: "same", reads: false });
+        }, readCA);
+      });
+      return chain;
+    }
+    return new Promise(function (resolve) {
+      var chain = Promise.resolve();
+      chain = chain.then(function () { gate("67起手", 67, 2481431); R.steps.nodes67 = nodes(); });
+      chain = chain.then(function () { return four("p67"); });
+      chain = chain.then(function () { return step("ceil67", function () { pieCeil({ N: N }); }, readPieCeil); });
+      chain = chain.then(function () {
+        gate("回67", 67, 2481431); R.steps.longAxis = longAxis(1, 67, 4); R.steps.rows268 = axisState.length;
+      });
+      chain = chain.then(function () { return four("p268"); });
+      chain = chain.then(function () { return step("ceil268", function () { pieCeil({ N: N }); }, readPieCeil, 120000); });
+      chain.then(function () {
+        gate("末67", 67, 2481431); R.totalMs = r2(performance.now() - R.t0); R.state = "done"; resolve("done");
+      }, function (e) { R.err = String(e); R.state = "done"; resolve("err"); });
+    });
+  }
+  function readPieBattery() {
+    return window.__PB ? (window.__PB.state === "done" ? window.__PB : { state: "running", steps: Object.keys(window.__PB.steps) }) : null;
+  }
+  // 投影成可直接抄进报告的表（纯投影，不新造尺子）
+  function pieDigest(B) {
+    B = B || window.__PB;
+    if (!B || !B.steps) return { err: "还没有 pieBattery 结果" };
+    var S = B.steps;
+    function one(k) {
+      var v = S[k];
+      if (!v || !v.summary) return v || null;
+      var m = v.summary, pie = m.pie || {};
+      return {
+        rows: m.rows, distinct: m.distinctCurveInputs, kpi: m.kpi,
+        e2e: m.e2eMed, e2eMin: m.e2eMin, e2eMax: m.e2eMax, sync: m.syncMed,
+        recalc: m.segMed.recalc, sim: m.segMed.runSimulation, renderCum: m.segMed.renderCum,
+        renderPies: m.segMed.renderPies, pieCalls: pie.callsRenderPies,
+        pieSetOptionCalls: pie.setOptionCalls, pieSetOptionMs: pie.setOptionMs,
+        perChart: pie.perChart, reads_renderPies: { n: pie.readsN_renderPies, ms: pie.readsMs_renderPies },
+        gcs: { n: pie.gcsN, ms: pie.gcsMed },
+        readMed: m.readMed, attr: { renderPies: (m.attrMed || {}).renderPies,
+          chartType: (m.attrMed || {})["chartType.setOption"], chartElem: (m.attrMed || {})["chartElem.setOption"],
+          chartChr: (m.attrMed || {})["chartChr.setOption"], recalc: (m.attrMed || {}).recalc }
+      };
+    }
+    function ceilOf(C) {
+      if (!C || !C.items) return null;
+      var o = {};
+      Object.keys(C.items).forEach(function (k) {
+        var v = C.items[k];
+        o[k] = v ? { e2e: v.e2eMed, e2eMin: v.e2eMin, e2eMax: v.e2eMax, renderCum: v.renderCum,
+          pies: v.renderPies, setOption: v.setOption, recalc: v.recalc, sim: v.sim,
+          readsN: v.readNRenderCum, readsMs: v.readMsRenderCum, err: v.err } : null;
+      });
+      return o;
+    }
+    var out = { ver: B.ver, N: B.N, totalMs: B.totalMs, rows268: S.rows268, nodes: S.nodes67, gates: {} };
+    Object.keys(S).forEach(function (k) { if (/_gate$/.test(k)) out.gates[k] = S[k]; });
+    ["p67_changed_reads", "p67_same_reads", "p67_changed_clean", "p67_same_clean",
+     "p268_changed_reads", "p268_same_reads", "p268_changed_clean", "p268_same_clean"].forEach(function (k) {
+      out[k] = one(k);
+    });
+    out.ceil67 = ceilOf(S.ceil67); out.ceil268 = ceilOf(S.ceil268);
+    return out;
+  }
+
   // ============ 一条命令跑完整套计时电池：PERF.battery() / PERF.readBattery() ============
   //   为什么要串成一个函数：手工一项项点，改前/改后两轮很容易漏项、顺序不同、或者中途轴被重置
   //   （真的踩过：读出来的 268 行数字其实是 67 行的，因为中间一次 applyPlan 把轴换掉了），
@@ -1903,6 +2155,10 @@
     cumInputsSig: cumInputsSig, cumA: cumA, readCA: readCA,
     cumStrat: cumStrat, cumBattery: cumBattery, readCumBattery: readCumBattery, chartOf: chartOf,
     cumTest: cumTest, cumCeil: cumCeil, readCumCeil: readCumCeil, cumFlush: cumFlush, readCumFlush: readCumFlush,
+    // ★ v34：饼图段（renderPies）刻度
+    gcsHook: gcsHook, pieCeil: pieCeil, readPieCeil: readPieCeil,
+    pieBattery: pieBattery, readPieBattery: readPieBattery, pieDigest: pieDigest,
+    pieFlush: pieFlush, readPieFlush: readPieFlush,
     ver: VER, skipped: function () { return window.__PROBE_SKIPPED || 0; }
   };
   install();
