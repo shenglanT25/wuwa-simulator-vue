@@ -249,82 +249,176 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2229.365
+    "dmg": 2229.365,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 2900.419
+    "dmg": 2900.419,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 3331.009
+    "dmg": 3331.009,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 1024.926
+    "dmg": 1024.926,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "s01",
     "idx": 5,
-    "dmg": 6405.483
+    "dmg": 6405.483,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 5418.458
+    "dmg": 5418.458,
+    "buffIds": [
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 5418.458
+    "dmg": 5418.458,
+    "buffIds": [
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z31",
     "idx": 8,
-    "dmg": 8038.896
+    "dmg": 8038.896,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z41",
     "idx": 9,
-    "dmg": 6513.515
+    "dmg": 6513.515,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_gy_atk",
+     "lbk_hb30",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z11",
     "idx": 10,
-    "dmg": 3597.723
+    "dmg": 3597.723,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_gy_atk",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "r01",
     "idx": 11,
-    "dmg": 1031.317
+    "dmg": 1031.317,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "reb_c3_mult"
+    ]
    },
    {
     "sid": "r02",
     "idx": 12,
-    "dmg": 27000.977
+    "dmg": 27000.977,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "reb_c3_mult"
+    ]
    },
    {
     "sid": "变01",
     "idx": 13,
-    "dmg": 8646.908
+    "dmg": 8646.908,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "变11",
     "idx": 14,
-    "dmg": 6485.181
+    "dmg": 6485.181,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "延1",
     "idx": 15,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 16,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def",
+     "reb_c3_mult"
+    ]
    }
   ],
   "hitCount": 16,

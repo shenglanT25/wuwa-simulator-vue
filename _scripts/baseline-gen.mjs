@@ -17,6 +17,10 @@
 //   那 140 张遗留卡按派单口径**不降级**，改由 _scripts/baseline/legacy-verified-ids.json 冻结记账，
 //   待人工核 10 张（按风险排序）见 _work\v443-F2待人工核清单.md。
 //   所以卡上必须带 source 与 verified，只有 verified 才算权威（见 baseline-run.mjs 的闸1c）。
+// ★ v446（A 批守护面扩容）：卡开始记 buff 账本 —— case 逐链行 `rows[].buffIds`、comp 吃/中侧
+//   `expect.targetBuffIds`、rotation 逐击 `expect.hits[].buffIds`（全部去重排序的完整数组，不是 hash：
+//   红线「登记差异 ≠ 消音」要求差异能点名进/出哪些 id）。`numPaths` 不再跳过 buffIds（按 join("/") 整串
+//   进重锁留痕，relockDiff 对字符串按内容比）。比较器侧硬闸在 comparators.mjs；机器生成仍一律 pending。
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -63,7 +67,11 @@ function inheritMarks(obj, file) {
   const byId = {};
   if (prev) eachSubCard(prev, (sub, id) => { byId[id] = sub; });
   eachSubCard(obj, (sub, id) => {
-    if (!("verified" in sub) && !(id in byId)) { res.skipped++; return; }   // 本卡没有 verified 语义（如 exempt 条目）→ 不动
+    // ★ v446 修一个 v443 遗留的边界：exempt 条目新旧都没有 verified 键，但它的 id 在 byId 里
+    //   （eachSubCard 也枚举 exempt）→ 旧判据 `!(id in byId)` 挡不住它，机器会给 exempt 糊一个
+    //   verified:"pending"（首次全量重生成时实测出现在 赞妮 的 exempt 上）。按注释本意「没有 verified
+    //   语义 → 不动」改成：新旧两边都没有 verified 键才跳过。
+    if (!("verified" in sub) && !(byId[id] && "verified" in byId[id])) { res.skipped++; return; }
     const m = regenMark(id, byId[id], { kind: sub.kind || "" });
     for (const k of ["verified", "verifiedBy", "verifiedAt", "verifiedRef"]) if (m[k] !== undefined) sub[k] = m[k];
     if (m.verified === "verified") (m.verifiedBy ? res.carried++ : res.frozen++);
@@ -2944,7 +2952,11 @@ function numPaths(obj, prefix, out) {
   if (typeof obj === "object") {
     for (const k of Object.keys(obj)) {
       // 只抽「期望值/实测值」这几类字段
-      if (/^(generatedAt|engine|verified|verifyNote|note|why|buffIds|deterministic)$/.test(k)) continue;
+      // ★ v446：buffIds 从跳过名单里摘掉（v445「不存/不判/不记」三不管的「记」）——
+      //   账本变化也要进重锁 from→to 留痕。它是字符串数组不是数字：按 join("/") 整串记录，
+      //   relockDiff 对字符串按内容比（数字路径仍按 1e-9）。旧卡没有该字段 → 新增路径不登记（不会造假漂移）。
+      if (/^(generatedAt|engine|verified|verifyNote|note|why|deterministic)$/.test(k)) continue;
+      if (k === "buffIds" && Array.isArray(obj[k])) { out[prefix ? prefix + "." + k : k] = obj[k].join("/"); continue; }
       numPaths(obj[k], prefix ? prefix + "." + k : k, out);
     }
   }
@@ -2971,6 +2983,8 @@ function relockDiff(file) {
   for (const k of Object.keys(vals)) {
     if (!(k in old.values)) continue;
     const a = old.values[k], b = vals[k];
+    // ★ v446：buffIds 账本是字符串（numPaths 按 join("/") 记录），按内容比；数字路径仍按 1e-9
+    if (typeof a === "string" || typeof b === "string") { if (a !== b) changes.push({ path: k, from: a, to: b }); continue; }
     if (Math.abs(a - b) > 1e-9) changes.push({ path: k, from: a, to: b });
   }
   for (const k of Object.keys(old.values)) if (!(k in vals)) changes.push({ path: k, from: old.values[k], to: null });
@@ -3131,7 +3145,9 @@ for (const role of ROLES) {
       chainSensitive: new Set(sweep.map((x) => x.toFixed(3))).size > 1,
       chainAssert: CHAIN_ASSERT,
       deterministic,
-      rows: rows.map((r) => ({ chain: r.chain, dmg: r.dmg, hits: r.hits, parts: r.parts })),
+      // ★ v446：buffIds 不再剥键（v445 查明这里把 summarize() 算好的账本剥掉 = 「不存」的根因）。
+      //   逐链行存「该技能全部命中的去重排序并集」，比较器按集合比并点名进/出 id。
+      rows: rows.map((r) => ({ chain: r.chain, dmg: r.dmg, hits: r.hits, parts: r.parts, buffIds: r.buffIds })),
       // ★ v385：语义为 0 的技能卡（见 role.zeroCases）—— 结构校验要求显式声明
       expectZero: !!(role.zeroCases && role.zeroCases.indexOf(sid) >= 0),
       // ★ v392 条件列：本卡把哪个条件门打开了（复跑时按同一个 cond，否则数字对不上）
@@ -3179,6 +3195,9 @@ for (const role of ROLES) {
       expect: {
         targetDmg: w.dmg, targetHits: w.hits, targetParts: w.parts,
         soloDmg: s.dmg, soloHits: s.hits,
+        // ★ v446：吃/中侧 buff 账本（summarize 已去重排序）。对照侧 soloParts/soloBuffIds 本批不做 ——
+        //   卡上无该字段，启用要重写 137 张 comp 卡，属单独一刀（v444 §1.4-④；relockDiff 对新增路径不登记，不会造假漂移）。
+        targetBuffIds: w.buffIds,
         ratio,
         compare: comp.expectExact != null ? "ratio-exact" : "ratio-range",
         expectExact: comp.expectExact != null ? comp.expectExact : null,
@@ -3250,7 +3269,7 @@ for (const role of ROLES) {
       expect: {
         cum: Math.round(rot.cum),
         cumRaw: +rot.cum.toFixed(3),
-        hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3) })),
+        hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3), buffIds: [...new Set(h.buffIds || [])].sort() })),
         hitCount: rot.hits.length,
         effTotal: +(rot.effTotal || 0).toFixed(3)
       },
@@ -3292,7 +3311,7 @@ for (const role of ROLES) {
         expect: {
           cum: Math.round(rot.cum),
           cumRaw: +rot.cum.toFixed(3),
-          hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3) })),
+          hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3), buffIds: [...new Set(h.buffIds || [])].sort() })),
           hitCount: rot.hits.length,
           effTotal: +(rot.effTotal || 0).toFixed(3)
         },
@@ -3364,13 +3383,13 @@ const manifest = {
     mode: RELOCK, reason: REASON, at: new Date().toISOString(),
     // v376：重锁留痕 —— 每张**已存在**的卡在被覆盖前后的数值差异（只抽数字路径）
     oldValues: [...written].map(relockDiff).filter(Boolean)
-      .map((d) => ({ ...d, changes: d.changes.map((c) => ({ ...c, from: +c.from.toFixed(6), to: c.to == null ? null : +c.to.toFixed(6) })) })),
+      .map((d) => ({ ...d, changes: d.changes.map((c) => ({ ...c, from: typeof c.from === "number" ? +c.from.toFixed(6) : c.from, to: c.to == null ? null : (typeof c.to === "number" ? +c.to.toFixed(6) : c.to) })) })),
     // 历史：保留最近 10 次重锁的（时间/原因/旧值），不会被下一次重锁覆盖
     history: [
       {
         at: new Date().toISOString(), mode: RELOCK, reason: REASON,
         oldValues: [...written].map(relockDiff).filter(Boolean)
-          .map((d) => ({ ...d, changes: d.changes.map((c) => ({ ...c, from: +c.from.toFixed(6), to: c.to == null ? null : +c.to.toFixed(6) })) }))
+          .map((d) => ({ ...d, changes: d.changes.map((c) => ({ ...c, from: typeof c.from === "number" ? +c.from.toFixed(6) : c.from, to: c.to == null ? null : (typeof c.to === "number" ? +c.to.toFixed(6) : c.to) })) }))
       },
       ...((readJson(path.join(BASE_DIR, "manifest.json")) || {}).relock || {}).history || []
     ].slice(0, 10)

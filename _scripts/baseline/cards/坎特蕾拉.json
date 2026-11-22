@@ -5,14 +5,14 @@
  "canonKey": "坎特蕾拉",
  "elem": "湮灭",
  "role": "主C/副C（",
- "generatedAt": "2026-11-20T15:44:38.449Z",
+ "generatedAt": "2026-11-22T09:26:18.990Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -254,6 +254,11 @@
        "dmg": 10308.467,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -267,6 +272,12 @@
        "dmg": 15462.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -280,6 +291,12 @@
        "dmg": 15462.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -293,6 +310,12 @@
        "dmg": 15462.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -306,6 +329,12 @@
        "dmg": 15462.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -319,6 +348,12 @@
        "dmg": 15462.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -332,6 +367,12 @@
        "dmg": 15462.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     }
    ],
@@ -367,6 +408,11 @@
        "dmg": 82045.857,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -380,6 +426,12 @@
        "dmg": 123068.786,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -393,6 +445,12 @@
        "dmg": 123068.786,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -406,6 +464,12 @@
        "dmg": 123068.786,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -419,6 +483,12 @@
        "dmg": 123068.786,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -432,6 +502,12 @@
        "dmg": 123068.786,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -445,6 +521,12 @@
        "dmg": 123068.786,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c1_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     }
    ],
@@ -480,6 +562,11 @@
        "dmg": 23091.096,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -493,6 +580,11 @@
        "dmg": 23091.096,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -506,6 +598,11 @@
        "dmg": 23091.096,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -519,6 +616,12 @@
        "dmg": 108528.151,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c3_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -532,6 +635,12 @@
        "dmg": 108528.151,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c3_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -545,6 +654,12 @@
        "dmg": 108528.151,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c3_mult",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -558,6 +673,13 @@
        "dmg": 129741.99,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ktrl_c3_mult",
+      "ktrl_c6_def",
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     }
    ],
@@ -593,6 +715,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -606,6 +733,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -619,6 +751,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -632,6 +769,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -645,6 +787,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -658,6 +805,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -671,6 +823,11 @@
        "dmg": 18751.689,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     }
    ],
@@ -706,6 +863,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -719,6 +881,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -732,6 +899,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -745,6 +917,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -758,6 +935,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -771,6 +953,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     },
     {
@@ -784,6 +971,11 @@
        "dmg": 8508.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:坎特蕾拉:0",
+      "wp:坎特蕾拉:1",
+      "wp:坎特蕾拉:top:atk"
      ]
     }
    ],
@@ -1015,6 +1207,13 @@
     ],
     "soloDmg": 108528.151,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ktrl_c3_mult",
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ],
     "ratio": 1.027027025,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1248,6 +1447,11 @@
     ],
     "soloDmg": 82045.857,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

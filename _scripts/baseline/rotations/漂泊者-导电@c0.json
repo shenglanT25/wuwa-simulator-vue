@@ -209,42 +209,79 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2182.015
+    "dmg": 2182.015,
+    "buffIds": [
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 9415.782
+    "dmg": 9415.782,
+    "buffIds": [
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 73748.532
+    "dmg": 73748.532,
+    "buffIds": [
+     "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 3621.651
+    "dmg": 3621.651,
+    "buffIds": [
+     "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e210",
     "idx": 5,
-    "dmg": 2076.328
+    "dmg": 2076.328,
+    "buffIds": [
+     "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 53585.274
+    "dmg": 53585.274,
+    "buffIds": [
+     "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 7503.268
+    "dmg": 7503.268,
+    "buffIds": [
+     "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    }
   ],
   "hitCount": 8,

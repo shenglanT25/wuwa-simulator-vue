@@ -191,32 +191,87 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 12210.244
+    "dmg": 12210.244,
+    "buffIds": [
+     "ch__4_atk_20",
+     "wp:奥古斯塔:0",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 60747.752
+    "dmg": 60747.752,
+    "buffIds": [
+     "ags_c1_cdm",
+     "ags_c2_crit",
+     "ags_c3_mult",
+     "ags_crown_elem",
+     "ch__4_atk_20",
+     "wp:奥古斯塔:0",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 21172.385
+    "dmg": 21172.385,
+    "buffIds": [
+     "ags_c1_cdm",
+     "ags_c2_crit",
+     "ags_c3_mult",
+     "ags_crown_elem",
+     "ch__4_atk_20",
+     "wp:奥古斯塔:0",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ]
    },
    {
     "sid": "z31",
     "idx": 4,
-    "dmg": 79999.114
+    "dmg": 79999.114,
+    "buffIds": [
+     "ags_c1_cdm",
+     "ags_c2_crit",
+     "ags_c3_mult",
+     "ags_crown_elem",
+     "ch__4_atk_20",
+     "wp:奥古斯塔:0",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ]
    },
    {
     "sid": "z31",
     "idx": 5,
-    "dmg": 26397.577
+    "dmg": 26397.577,
+    "buffIds": [
+     "ags_c1_cdm",
+     "ags_c2_crit",
+     "ags_c3_mult",
+     "ags_crown_elem",
+     "ch__4_atk_20",
+     "wp:奥古斯塔:0",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 236456.17
+    "dmg": 236456.17,
+    "buffIds": [
+     "ags_c1_cdm",
+     "ags_c2_crit",
+     "ags_crown_elem",
+     "ch__4_atk_20",
+     "wp:奥古斯塔:0",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ]
    }
   ],
   "hitCount": 6,

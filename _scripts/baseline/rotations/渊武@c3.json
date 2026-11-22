@@ -209,42 +209,93 @@
    {
     "sid": "e01",
     "idx": 1,
-    "dmg": 781.781
+    "dmg": 781.781,
+    "buffIds": [
+     "st_yw_c1",
+     "wp:渊武:0",
+     "wp:渊武:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 829.655
+    "dmg": 829.655,
+    "buffIds": [
+     "st_yw_c1",
+     "wp:渊武:0",
+     "wp:渊武:top:er",
+     "wy_c3_def"
+    ]
    },
    {
     "sid": "e13",
     "idx": 3,
-    "dmg": 3556.349
+    "dmg": 3556.349,
+    "buffIds": [
+     "st_yw_c1",
+     "wp:渊武:0",
+     "wp:渊武:top:er"
+    ]
    },
    {
     "sid": "a16",
     "idx": 4,
-    "dmg": 1807.595
+    "dmg": 1807.595,
+    "buffIds": [
+     "st_yw_c1",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er"
+    ]
    },
    {
     "sid": "a17",
     "idx": 5,
-    "dmg": 2709.737
+    "dmg": 2709.737,
+    "buffIds": [
+     "st_yw_c1",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 11016.63
+    "dmg": 11016.63,
+    "buffIds": [
+     "auto_shield_now",
+     "st_yw_c1",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 2002.966
+    "dmg": 2002.966,
+    "buffIds": [
+     "auto_shield_渊武",
+     "st_yw_c1",
+     "st_yw_c2",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_渊武",
+     "st_yw_c1",
+     "st_yw_c2",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er"
+    ]
    }
   ],
   "hitCount": 8,

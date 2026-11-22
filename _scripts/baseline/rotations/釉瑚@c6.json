@@ -214,47 +214,118 @@
    {
     "sid": "e02",
     "idx": 1,
-    "dmg": 12746.519
+    "dmg": 12746.519,
+    "buffIds": [
+     "ch__3_atk_69",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er"
+    ]
    },
    {
     "sid": "e03",
     "idx": 2,
-    "dmg": 13982.787
+    "dmg": 13982.787,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er"
+    ]
    },
    {
     "sid": "e02",
     "idx": 3,
-    "dmg": 14187.511
+    "dmg": 14187.511,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er"
+    ]
    },
    {
     "sid": "e04",
     "idx": 4,
-    "dmg": 14525.672
+    "dmg": 14525.672,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 47598.656
+    "dmg": 47598.656,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er",
+     "yh_combo"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 16713.609
+    "dmg": 16713.609,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 12274.871
+    "dmg": 12274.871,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er",
+     "yh_c5_crit",
+     "yh_t_elem"
+    ]
    },
    {
     "sid": "a1",
     "idx": 8,
-    "dmg": 3073.661
+    "dmg": 3073.661,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:1",
+     "wp:釉瑚:top:er",
+     "yh_c5_crit",
+     "yh_t_elem"
+    ]
    },
    {
     "sid": "z1",
     "idx": 9,
-    "dmg": 6868.894
+    "dmg": 6868.894,
+    "buffIds": [
+     "ch__3_atk_69",
+     "ch__6_cdm_70",
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:1",
+     "wp:釉瑚:top:er",
+     "yh_c5_crit",
+     "yh_t_elem"
+    ]
    }
   ],
   "hitCount": 9,

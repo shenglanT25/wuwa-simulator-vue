@@ -209,42 +209,100 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2457.925
+    "dmg": 2457.925,
+    "buffIds": [
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 3642.398
+    "dmg": 3642.398,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 6265.157
+    "dmg": 6265.157,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 5557.043
+    "dmg": 5557.043,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 5,
-    "dmg": 27623.949
+    "dmg": 27623.949,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "ch__6_atk_83",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 23851.041
+    "dmg": 23851.041,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "ch__6_atk_83",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 10737.933
+    "dmg": 10737.933,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "ch__6_atk_83",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__1_atk_79",
+     "ch__3_skill_80",
+     "ch__5_elem_81",
+     "ch__6_atk_83",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    }
   ],
   "hitCount": 8,

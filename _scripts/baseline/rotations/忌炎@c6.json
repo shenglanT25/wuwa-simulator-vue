@@ -209,42 +209,104 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 3634.748
+    "dmg": 3634.748,
+    "buffIds": [
+     "st_jy_c1",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 2200.622
+    "dmg": 2200.622,
+    "buffIds": [
+     "ch__5_atk_44",
+     "st_jy_c1",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 28076.841
+    "dmg": 28076.841,
+    "buffIds": [
+     "ch__3_cdm_42",
+     "ch__5_atk_44",
+     "jy_c3_crit",
+     "st_jy_c1",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 11012.769
+    "dmg": 11012.769,
+    "buffIds": [
+     "ch__3_cdm_42",
+     "ch__5_atk_44",
+     "jy_c3_crit",
+     "st_jy_c1",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 103250.319
+    "dmg": 103250.319,
+    "buffIds": [
+     "ch__3_cdm_42",
+     "ch__4_skill_43",
+     "ch__5_atk_44",
+     "jy_c3_crit",
+     "st_jy_c1",
+     "wp:忌炎:0",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 11601.888
+    "dmg": 11601.888,
+    "buffIds": [
+     "ch__3_cdm_42",
+     "ch__4_skill_43",
+     "ch__5_atk_44",
+     "jy_c3_crit",
+     "st_jy_c1",
+     "wp:忌炎:0",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 14720.473
+    "dmg": 14720.473,
+    "buffIds": [
+     "ch__2_atk_41",
+     "ch__3_cdm_42",
+     "ch__4_skill_43",
+     "ch__5_atk_44",
+     "jy_c3_crit",
+     "st_jy_c1",
+     "wp:忌炎:0",
+     "wp:忌炎:top:elem:ALL"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 55998.471
+    "dmg": 55998.471,
+    "buffIds": [
+     "ch__2_atk_41",
+     "ch__3_cdm_42",
+     "ch__4_skill_43",
+     "ch__5_atk_44",
+     "jy_c3_crit",
+     "jy_c5_mult",
+     "st_jy_c1",
+     "wp:忌炎:0",
+     "wp:忌炎:top:elem:ALL"
+    ]
    }
   ],
   "hitCount": 8,

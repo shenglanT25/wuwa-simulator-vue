@@ -5,14 +5,14 @@
  "canonKey": "da",
  "elem": "热熔",
  "role": "副C/辅",
- "generatedAt": "2026-11-20T15:44:39.650Z",
+ "generatedAt": "2026-11-22T09:26:20.275Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -280,6 +280,10 @@
        "dmg": 19306.854,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -293,6 +297,11 @@
        "dmg": 21138.684,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -306,6 +315,11 @@
        "dmg": 21138.684,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -319,6 +333,11 @@
        "dmg": 21138.684,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -332,6 +351,11 @@
        "dmg": 21138.684,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -345,6 +369,12 @@
        "dmg": 33573.205,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c5_dmg",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -358,6 +388,14 @@
        "dmg": 50555.244,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c5_dmg",
+      "da_c6_atk_dyn",
+      "da_c6_elem_dyn",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     }
    ],
@@ -393,6 +431,10 @@
        "dmg": 38613.708,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -406,6 +448,11 @@
        "dmg": 42277.369,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -419,6 +466,11 @@
        "dmg": 42277.369,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -432,6 +484,12 @@
        "dmg": 76099.264,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c3_r31",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -445,6 +503,12 @@
        "dmg": 76099.264,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c3_r31",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -458,6 +522,12 @@
        "dmg": 76099.264,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c3_r31",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -471,6 +541,14 @@
        "dmg": 126847.702,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c3_r31",
+      "da_c6_atk_dyn",
+      "da_c6_elem_dyn",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     }
    ],
@@ -506,6 +584,10 @@
        "dmg": 21755.049,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -519,6 +601,11 @@
        "dmg": 23819.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -532,6 +619,12 @@
        "dmg": 26201.081,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c2_r01",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -545,6 +638,12 @@
        "dmg": 35133.267,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c2_r01",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -558,6 +657,12 @@
        "dmg": 35133.267,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c2_r01",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -571,6 +676,12 @@
        "dmg": 35133.267,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c2_r01",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -584,6 +695,14 @@
        "dmg": 58562.646,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c2_r01",
+      "da_c6_atk_dyn",
+      "da_c6_elem_dyn",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     }
    ],
@@ -619,6 +738,10 @@
        "dmg": 5310.411,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -632,6 +755,11 @@
        "dmg": 5814.262,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -645,6 +773,11 @@
        "dmg": 5814.262,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -658,6 +791,11 @@
        "dmg": 72574.52,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -671,6 +809,11 @@
        "dmg": 72574.52,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -684,6 +827,11 @@
        "dmg": 72574.52,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -697,6 +845,13 @@
        "dmg": 119571.011,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c6_atk_dyn",
+      "da_c6_elem_dyn",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     }
    ],
@@ -732,6 +887,10 @@
        "dmg": 7536.869,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -745,6 +904,11 @@
        "dmg": 8251.966,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -758,6 +922,11 @@
        "dmg": 8251.966,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -771,6 +940,11 @@
        "dmg": 8251.966,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -784,6 +958,11 @@
        "dmg": 8251.966,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -797,6 +976,11 @@
        "dmg": 8251.966,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -810,6 +994,13 @@
        "dmg": 13754.967,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c6_atk_dyn",
+      "da_c6_elem_dyn",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     }
    ],
@@ -845,6 +1036,10 @@
        "dmg": 6215.173,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -858,6 +1053,11 @@
        "dmg": 6804.868,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -871,6 +1071,11 @@
        "dmg": 6804.868,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -884,6 +1089,11 @@
        "dmg": 70600.505,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -897,6 +1107,11 @@
        "dmg": 70600.505,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -910,6 +1125,11 @@
        "dmg": 70600.505,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     },
     {
@@ -923,6 +1143,13 @@
        "dmg": 117681.978,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "da_c1_cdm",
+      "da_c6_atk_dyn",
+      "da_c6_elem_dyn",
+      "da_echo_atk",
+      "wp:da:top:atk"
      ]
     }
    ],
@@ -1330,6 +1557,17 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "bbfs_p5b",
+     "da_yy_jx_赞妮",
+     "dania_etch_harm",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.100000007,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1735,6 +1973,15 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "dania_etch_harm",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

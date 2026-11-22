@@ -5,14 +5,14 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-11-20T15:44:38.001Z",
+ "generatedAt": "2026-11-22T09:26:18.520Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -250,6 +250,10 @@
        "dmg": 31930.638,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -263,6 +267,10 @@
        "dmg": 31930.638,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -276,6 +284,10 @@
        "dmg": 31930.638,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -289,6 +301,11 @@
        "dmg": 39913.298,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -302,6 +319,11 @@
        "dmg": 39913.298,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -315,6 +337,11 @@
        "dmg": 39913.298,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -334,6 +361,11 @@
        "dmg": 15020.528,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     }
    ],
@@ -369,6 +401,10 @@
        "dmg": 26876.231,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -382,6 +418,10 @@
        "dmg": 26876.231,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -395,6 +435,10 @@
        "dmg": 26876.231,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -408,6 +452,11 @@
        "dmg": 33595.289,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -421,6 +470,11 @@
        "dmg": 33595.289,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -434,6 +488,11 @@
        "dmg": 33595.289,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -453,6 +512,11 @@
        "dmg": 15020.528,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     }
    ],
@@ -488,6 +552,11 @@
        "dmg": 70735.989,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -501,6 +570,11 @@
        "dmg": 70735.989,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -514,6 +588,11 @@
        "dmg": 70735.989,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -527,6 +606,12 @@
        "dmg": 88419.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -540,6 +625,12 @@
        "dmg": 88419.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -553,6 +644,12 @@
        "dmg": 88419.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -566,6 +663,12 @@
        "dmg": 88419.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:0",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     }
    ],
@@ -601,6 +704,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -614,6 +721,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -627,6 +738,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -640,6 +755,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -653,6 +772,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -666,6 +789,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -679,6 +806,10 @@
        "dmg": 82573.851,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     }
    ],
@@ -714,6 +845,10 @@
        "dmg": 89592.193,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -727,6 +862,10 @@
        "dmg": 89592.193,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -740,6 +879,10 @@
        "dmg": 89592.193,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -753,6 +896,11 @@
        "dmg": 111990.241,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -766,6 +914,11 @@
        "dmg": 111990.241,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -779,6 +932,11 @@
        "dmg": 111990.241,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     },
     {
@@ -792,6 +950,11 @@
        "dmg": 111990.241,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ags_c3_mult",
+      "wp:奥古斯塔:1",
+      "wp:奥古斯塔:top:atk"
      ]
     }
    ],
@@ -1193,6 +1356,15 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ags_outro_deep",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.100000007,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1596,6 +1768,15 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__4_atk_20",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.08176302,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1999,6 +2180,14 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -2229,6 +2418,11 @@
     ],
     "soloDmg": 48615.817,
     "soloHits": 2,
+    "targetBuffIds": [
+     "ags_c3_mult",
+     "wp:奥古斯塔:1",
+     "wp:奥古斯塔:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

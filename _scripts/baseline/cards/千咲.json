@@ -5,14 +5,14 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-20T15:44:37.915Z",
+ "generatedAt": "2026-11-22T09:26:18.432Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -255,6 +255,10 @@
        "dmg": 51424.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -268,6 +272,11 @@
        "dmg": 113227.673,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -281,6 +290,13 @@
        "dmg": 129863.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -294,6 +310,13 @@
        "dmg": 129863.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -307,6 +330,13 @@
        "dmg": 129863.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -320,6 +350,14 @@
        "dmg": 197924.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "qx_c5_mult",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -333,6 +371,16 @@
        "dmg": 197924.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "ch__6_effectdeep_8",
+      "ch__6_effectdeep_9",
+      "qx_c1_fix",
+      "qx_c5_mult",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     }
    ],
@@ -368,6 +416,11 @@
        "dmg": 13885.292,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -381,6 +434,12 @@
        "dmg": 75688.292,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -394,6 +453,14 @@
        "dmg": 80180.301,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -407,6 +474,15 @@
        "dmg": 102233.062,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -420,6 +496,15 @@
        "dmg": 102233.062,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -433,6 +518,15 @@
        "dmg": 102233.062,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -446,6 +540,17 @@
        "dmg": 102233.062,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "ch__6_effectdeep_8",
+      "ch__6_effectdeep_9",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     }
    ],
@@ -481,6 +586,10 @@
        "dmg": 7825.962,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -494,6 +603,11 @@
        "dmg": 69628.962,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -507,6 +621,13 @@
        "dmg": 72079.161,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -520,6 +641,13 @@
        "dmg": 72079.161,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -533,6 +661,13 @@
        "dmg": 72079.161,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -546,6 +681,13 @@
        "dmg": 72079.161,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -559,6 +701,15 @@
        "dmg": 72079.161,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "ch__6_effectdeep_8",
+      "ch__6_effectdeep_9",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     }
    ],
@@ -594,6 +745,10 @@
        "dmg": 3864.77,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -607,6 +762,11 @@
        "dmg": 65667.77,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -620,6 +780,13 @@
        "dmg": 66877.774,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -633,6 +800,14 @@
        "dmg": 72967.504,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -646,6 +821,14 @@
        "dmg": 72967.504,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -659,6 +842,14 @@
        "dmg": 72967.504,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -672,6 +863,16 @@
        "dmg": 72967.504,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "ch__6_effectdeep_8",
+      "ch__6_effectdeep_9",
+      "mu_8",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     }
    ],
@@ -707,6 +908,10 @@
        "dmg": 1800.933,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -720,6 +925,11 @@
        "dmg": 63603.933,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -733,6 +943,13 @@
        "dmg": 64186.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -746,6 +963,13 @@
        "dmg": 64186.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -759,6 +983,13 @@
        "dmg": 64186.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -772,6 +1003,13 @@
        "dmg": 64186.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     },
     {
@@ -785,6 +1023,15 @@
        "dmg": 64186.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_defIgnore_6",
+      "ch__2_elem_7",
+      "ch__6_effectdeep_8",
+      "ch__6_effectdeep_9",
+      "qx_c1_fix",
+      "wp:千咲:top:atk",
+      "wp:千咲:top:elem:ALL"
      ]
     }
    ],
@@ -1187,6 +1434,15 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__2_elem_7",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.210700519,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1591,6 +1847,14 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.010782997,
     "compare": "ratio-range",
     "expectExact": null,

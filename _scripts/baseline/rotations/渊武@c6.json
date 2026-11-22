@@ -209,42 +209,120 @@
    {
     "sid": "e01",
     "idx": 1,
-    "dmg": 998.942
+    "dmg": 998.942,
+    "buffIds": [
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 902.102
+    "dmg": 902.102,
+    "buffIds": [
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:top:er",
+     "wy_c3_def",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "e13",
     "idx": 3,
-    "dmg": 4544.224
+    "dmg": 4544.224,
+    "buffIds": [
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "a16",
     "idx": 4,
-    "dmg": 2309.704
+    "dmg": 2309.704,
+    "buffIds": [
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "a17",
     "idx": 5,
-    "dmg": 3462.442
+    "dmg": 3462.442,
+    "buffIds": [
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 17704.848
+    "dmg": 17704.848,
+    "buffIds": [
+     "auto_shield_now",
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c4",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 2559.346
+    "dmg": 2559.346,
+    "buffIds": [
+     "auto_shield_渊武",
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c2",
+     "st_yw_c4",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_渊武",
+     "ch__5_skill_86",
+     "st_yw_c1",
+     "st_yw_c2",
+     "st_yw_c4",
+     "st_yw_c6",
+     "wp:渊武:0",
+     "wp:渊武:1",
+     "wp:渊武:top:er",
+     "wy_c6_def"
+    ]
    }
   ],
   "hitCount": 8,

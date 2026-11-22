@@ -187,17 +187,39 @@
    {
     "sid": "z05",
     "idx": 1,
-    "dmg": 90981.524
+    "dmg": 90981.524,
+    "buffIds": [
+     "wp:心:0",
+     "wp:心:1",
+     "wp:心:2",
+     "wp:心:top:elem:ALL"
+    ]
    },
    {
     "sid": "z07",
     "idx": 2,
-    "dmg": 88107.59
+    "dmg": 88107.59,
+    "buffIds": [
+     "wp:心:0",
+     "wp:心:1",
+     "wp:心:2",
+     "wp:心:top:elem:ALL",
+     "xmzs_p5a",
+     "xmzs_p5b"
+    ]
    },
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 13607.645
+    "dmg": 13607.645,
+    "buffIds": [
+     "wp:心:0",
+     "wp:心:1",
+     "wp:心:2",
+     "wp:心:top:elem:ALL",
+     "xmzs_p5a",
+     "xmzs_p5b"
+    ]
    }
   ],
   "hitCount": 3,

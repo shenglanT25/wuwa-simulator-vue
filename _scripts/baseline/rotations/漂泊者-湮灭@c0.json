@@ -209,42 +209,84 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2449.506
+    "dmg": 2449.506,
+    "buffIds": [
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 2,
-    "dmg": 13923.489
+    "dmg": 13923.489,
+    "buffIds": [
+     "mch_pass_biange",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "a10",
     "idx": 3,
-    "dmg": 10933.473
+    "dmg": 10933.473,
+    "buffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "z23",
     "idx": 4,
-    "dmg": 31009.015
+    "dmg": 31009.015,
+    "buffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:0",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "a4",
     "idx": 5,
-    "dmg": 6091.512
+    "dmg": 6091.512,
+    "buffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:0",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 76630.117
+    "dmg": 76630.117,
+    "buffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:0",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 10016.986
+    "dmg": 10016.986,
+    "buffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:0",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 7220.13
+    "dmg": 7220.13,
+    "buffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:0",
+     "wp:漂泊者-湮灭:top:er"
+    ]
    }
   ],
   "hitCount": 8,

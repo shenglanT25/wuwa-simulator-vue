@@ -209,92 +209,198 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1804.314
+    "dmg": 1804.314,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 8133.348
+    "dmg": 8133.348,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 3,
-    "dmg": 594.153
+    "dmg": 594.153,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 4,
-    "dmg": 594.153
+    "dmg": 594.153,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 5,
-    "dmg": 594.153
+    "dmg": 594.153,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 6,
-    "dmg": 594.153
+    "dmg": 594.153,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "a5",
     "idx": 7,
-    "dmg": 4756.536
+    "dmg": 4756.536,
+    "buffIds": [
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r01",
     "idx": 8,
-    "dmg": 7228.719
+    "dmg": 7228.719,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 9,
-    "dmg": 1445.744
+    "dmg": 1445.744,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 10,
-    "dmg": 15455.001
+    "dmg": 15455.001,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 11,
-    "dmg": 722.872
+    "dmg": 722.872,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 12,
-    "dmg": 722.872
+    "dmg": 722.872,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 13,
-    "dmg": 722.872
+    "dmg": 722.872,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 14,
-    "dmg": 722.872
+    "dmg": 722.872,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 15,
-    "dmg": 1445.744
+    "dmg": 1445.744,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 16,
-    "dmg": 1445.744
+    "dmg": 1445.744,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 17,
-    "dmg": 7680.486
+    "dmg": 7680.486,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 18,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:0",
+     "wp:莫特斐:top:er"
+    ]
    }
   ],
   "hitCount": 18,

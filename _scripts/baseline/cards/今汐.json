@@ -5,14 +5,14 @@
  "canonKey": "jin",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-20T15:44:38.783Z",
+ "generatedAt": "2026-11-22T09:26:19.355Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -273,6 +273,11 @@
        "dmg": 21809.651,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -286,6 +291,12 @@
        "dmg": 21809.651,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c1_skl",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -299,6 +310,13 @@
        "dmg": 21809.651,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c1_skl",
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -312,6 +330,13 @@
        "dmg": 21809.651,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c1_skl",
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -325,6 +350,13 @@
        "dmg": 21809.651,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c1_skl",
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -338,6 +370,13 @@
        "dmg": 21809.651,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c1_skl",
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -351,6 +390,15 @@
        "dmg": 31623.993,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c1_skl",
+      "jin_c2_util",
+      "jin_c6_mult",
+      "jin_c6_res",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     }
    ],
@@ -386,6 +434,11 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -399,6 +452,11 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -412,6 +470,12 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -425,6 +489,12 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -438,6 +508,12 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -451,6 +527,12 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -464,6 +546,12 @@
        "dmg": 12367.285,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     }
    ],
@@ -499,6 +587,11 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -512,6 +605,11 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -525,6 +623,12 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -538,6 +642,12 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -551,6 +661,12 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -564,6 +680,12 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -577,6 +699,12 @@
        "dmg": 31581.116,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     }
    ],
@@ -612,6 +740,10 @@
        "dmg": 86659.177,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -625,6 +757,10 @@
        "dmg": 86659.177,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -638,6 +774,11 @@
        "dmg": 86659.177,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -651,6 +792,11 @@
        "dmg": 86659.177,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -664,6 +810,12 @@
        "dmg": 94758.166,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_c4_dmg",
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -677,6 +829,13 @@
        "dmg": 208467.965,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_c4_dmg",
+      "jin_c5_mult",
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -690,6 +849,13 @@
        "dmg": 208467.965,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_c4_dmg",
+      "jin_c5_mult",
+      "jin_t_elem",
+      "wp:jin:top:elem:ALL"
      ]
     }
    ],
@@ -725,6 +891,13 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -738,6 +911,13 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -751,6 +931,14 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -764,6 +952,14 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -777,6 +973,14 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -790,6 +994,14 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     },
     {
@@ -803,6 +1015,14 @@
        "dmg": 14149.228,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "jin_c2_util",
+      "jin_pass_ning",
+      "jin_set5",
+      "jin_t_elem",
+      "wp:jin:0",
+      "wp:jin:top:elem:ALL"
      ]
     }
    ],
@@ -1025,6 +1245,11 @@
     ],
     "soloDmg": 21809.651,
     "soloHits": 1,
+    "targetBuffIds": [
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ],
     "ratio": 7.400896603,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1429,6 +1654,11 @@
     ],
     "soloDmg": 3601.535,
     "soloHits": 1,
+    "targetBuffIds": [
+     "jin_c4_dmg",
+     "st_zhe_pass2",
+     "wp:zhe:top:atk"
+    ],
     "ratio": 1.117647059,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1833,6 +2063,11 @@
     ],
     "soloDmg": 3601.535,
     "soloHits": 1,
+    "targetBuffIds": [
+     "jin_c4_dmg",
+     "st_zhe_pass2",
+     "wp:zhe:top:atk"
+    ],
     "ratio": 1.117647059,
     "compare": "ratio-range",
     "expectExact": null,
@@ -2237,6 +2472,10 @@
     ],
     "soloDmg": 3601.535,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_zhe_pass2",
+     "wp:zhe:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

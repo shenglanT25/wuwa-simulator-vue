@@ -229,62 +229,160 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 4978.605
+    "dmg": 4978.605,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 3319.07
+    "dmg": 3319.07,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a21",
     "idx": 3,
-    "dmg": 4952.854
+    "dmg": 4952.854,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a22",
     "idx": 4,
-    "dmg": 11765.351
+    "dmg": 11765.351,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a23",
     "idx": 5,
-    "dmg": 11763.165
+    "dmg": 11763.165,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "z01",
     "idx": 6,
-    "dmg": 7223.322
+    "dmg": 7223.322,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a41",
     "idx": 7,
-    "dmg": 23072.925
+    "dmg": 23072.925,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_c2_def",
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a51",
     "idx": 8,
-    "dmg": 15840.531
+    "dmg": 15840.531,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_c2_def",
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 67245.232
+    "dmg": 67245.232,
+    "buffIds": [
+     "ch__3_deep_63",
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 10,
-    "dmg": 8256.964
+    "dmg": 8256.964,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 11,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a32",
     "idx": 12,
-    "dmg": 8424.556
+    "dmg": 8424.556,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "dd_t_atk",
+     "dd_t_elem",
+     "mu_25",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    }
   ],
   "hitCount": 12,

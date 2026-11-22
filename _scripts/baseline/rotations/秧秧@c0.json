@@ -204,37 +204,64 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1761.764
+    "dmg": 1761.764,
+    "buffIds": [
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 14859.512
+    "dmg": 14859.512,
+    "buffIds": [
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 5676.093
+    "dmg": 5676.093,
+    "buffIds": [
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "空11",
     "idx": 4,
-    "dmg": 14979.358
+    "dmg": 14979.358,
+    "buffIds": [
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 38522.837
+    "dmg": 38522.837,
+    "buffIds": [
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 6,
-    "dmg": 6576.081
+    "dmg": 6576.081,
+    "buffIds": [
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    }
   ],
   "hitCount": 7,

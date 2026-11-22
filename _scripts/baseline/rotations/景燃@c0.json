@@ -416,92 +416,200 @@
    {
     "sid": "z01",
     "idx": 1,
-    "dmg": 47681.341
+    "dmg": 47681.341,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z02",
     "idx": 2,
-    "dmg": 21177.747
+    "dmg": 21177.747,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 12387.99
+    "dmg": 12387.99,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 23363.405
+    "dmg": 23363.405,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "e21",
     "idx": 5,
-    "dmg": 12387.99
+    "dmg": 12387.99,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "e31",
     "idx": 6,
-    "dmg": 23816.265
+    "dmg": 23816.265,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z11",
     "idx": 7,
-    "dmg": 48924.22
+    "dmg": 48924.22,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z12",
     "idx": 8,
-    "dmg": 21728.229
+    "dmg": 21728.229,
+    "buffIds": [
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 47158.095
+    "dmg": 47158.095,
+    "buffIds": [
+     "auto_shield_now",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    },
    {
     "sid": "r1",
     "idx": 10,
-    "dmg": 81836.546
+    "dmg": 81836.546,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z01",
     "idx": 11,
-    "dmg": 57929.117
+    "dmg": 57929.117,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z11",
     "idx": 12,
-    "dmg": 59439.117
+    "dmg": 59439.117,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z02",
     "idx": 13,
-    "dmg": 25729.313
+    "dmg": 25729.313,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z21",
     "idx": 14,
-    "dmg": 9170.92
+    "dmg": 9170.92,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "变1",
     "idx": 15,
-    "dmg": 18777.928
+    "dmg": 18777.928,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "延1",
     "idx": 16,
-    "dmg": 75089.045
+    "dmg": 75089.045,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "z01",
     "idx": 17,
-    "dmg": 47681.341
+    "dmg": 47681.341,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 18,
-    "dmg": 68956.89
+    "dmg": 68956.89,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
    }
   ],
   "hitCount": 18,

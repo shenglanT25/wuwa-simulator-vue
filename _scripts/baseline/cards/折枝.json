@@ -5,14 +5,14 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-11-20T15:44:38.674Z",
+ "generatedAt": "2026-11-22T09:26:19.234Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -276,6 +276,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -289,6 +293,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -302,6 +310,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -315,6 +327,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -328,6 +344,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -341,6 +361,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -354,6 +378,10 @@
        "dmg": 13323.821,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     }
    ],
@@ -389,6 +417,10 @@
        "dmg": 12859.791,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -402,6 +434,10 @@
        "dmg": 12859.791,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -415,6 +451,10 @@
        "dmg": 12859.791,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -428,6 +468,10 @@
        "dmg": 12859.791,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -441,6 +485,10 @@
        "dmg": 12859.791,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -454,6 +502,10 @@
        "dmg": 12859.791,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -473,6 +525,10 @@
        "dmg": 15431.749,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     }
    ],
@@ -508,6 +564,11 @@
        "dmg": 17065.985,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_e21_pugong"
      ]
     },
     {
@@ -521,6 +582,13 @@
        "dmg": 18423.154,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_c1",
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c1_crit",
+      "zhe_e21_pugong"
      ]
     },
     {
@@ -534,6 +602,13 @@
        "dmg": 18423.154,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_c1",
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c1_crit",
+      "zhe_e21_pugong"
      ]
     },
     {
@@ -547,6 +622,13 @@
        "dmg": 18423.154,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_c1",
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c1_crit",
+      "zhe_e21_pugong"
      ]
     },
     {
@@ -560,6 +642,13 @@
        "dmg": 18423.154,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_c1",
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c1_crit",
+      "zhe_e21_pugong"
      ]
     },
     {
@@ -573,6 +662,13 @@
        "dmg": 18423.154,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_c1",
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c1_crit",
+      "zhe_e21_pugong"
      ]
     },
     {
@@ -586,6 +682,13 @@
        "dmg": 18423.154,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_c1",
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c1_crit",
+      "zhe_e21_pugong"
      ]
     }
    ],
@@ -621,6 +724,10 @@
        "dmg": 2811.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -634,6 +741,10 @@
        "dmg": 2811.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -647,6 +758,10 @@
        "dmg": 2811.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -660,6 +775,10 @@
        "dmg": 2811.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -673,6 +792,10 @@
        "dmg": 2811.974,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -686,6 +809,11 @@
        "dmg": 4124.323,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c5_mh"
      ]
     },
     {
@@ -699,6 +827,11 @@
        "dmg": 4124.323,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk",
+      "zhe_c5_mh"
      ]
     }
    ],
@@ -734,6 +867,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -747,6 +884,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -760,6 +901,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -773,6 +918,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -786,6 +935,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -799,6 +952,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     },
     {
@@ -812,6 +969,10 @@
        "dmg": 13505.404,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_zhe_pass2",
+      "wp:zhe:top:atk"
      ]
     }
    ],
@@ -1216,6 +1377,12 @@
     ],
     "soloDmg": 6348.013,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:凌阳:0",
+     "wp:凌阳:top:er",
+     "zhe_yy_deep",
+     "zhe_yy_skdeep"
+    ],
     "ratio": 1.450000024,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1622,6 +1789,12 @@
     ],
     "soloDmg": 2743.705,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:凌阳:1",
+     "wp:凌阳:top:er",
+     "zhe_yy_deep",
+     "zhe_yy_skdeep"
+    ],
     "ratio": 1.2,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1852,6 +2025,13 @@
     ],
     "soloDmg": 12859.791,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_zhe_pass2",
+     "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
+     "zhe_e21_pugong",
+     "zhe_huihao_atk"
+    ],
     "ratio": 1.204601381,
     "compare": "ratio-range",
     "expectExact": null,
@@ -2082,6 +2262,13 @@
     ],
     "soloDmg": 13323.821,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_zhe_pass2",
+     "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
+     "zhe_e21_pugong",
+     "zhe_huihao_atk"
+    ],
     "ratio": 1.023911159,
     "compare": "ratio-range",
     "expectExact": null,

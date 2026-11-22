@@ -5,14 +5,14 @@
  "canonKey": "卡提希娅",
  "elem": "气动",
  "role": "主C（生命倍",
- "generatedAt": "2026-11-20T15:44:38.119Z",
+ "generatedAt": "2026-11-22T09:26:18.644Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,11 @@
        "dmg": 4245.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -261,6 +266,11 @@
        "dmg": 4245.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -274,6 +284,12 @@
        "dmg": 4245.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -287,6 +303,12 @@
        "dmg": 4245.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -300,6 +322,12 @@
        "dmg": 4245.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -313,6 +341,12 @@
        "dmg": 4245.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -326,6 +360,13 @@
        "dmg": 5944.008,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__6_vuln_32",
+      "effcap_ktxy",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     }
    ],
@@ -361,6 +402,10 @@
        "dmg": 12203.338,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -374,6 +419,10 @@
        "dmg": 12203.338,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -387,6 +436,12 @@
        "dmg": 18305.006,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -400,6 +455,12 @@
        "dmg": 18305.006,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -413,6 +474,12 @@
        "dmg": 18305.006,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -426,6 +493,12 @@
        "dmg": 18305.006,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -439,6 +512,13 @@
        "dmg": 25627.009,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__6_vuln_32",
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     }
    ],
@@ -474,6 +554,10 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -487,6 +571,10 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -500,6 +588,11 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -513,6 +606,11 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -526,6 +624,11 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -539,6 +642,11 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -552,6 +660,11 @@
        "dmg": 19727.488,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     }
    ],
@@ -587,6 +700,11 @@
        "dmg": 8164.343,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -600,6 +718,11 @@
        "dmg": 8164.343,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -613,6 +736,13 @@
        "dmg": 12246.514,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -626,6 +756,13 @@
        "dmg": 12246.514,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -639,6 +776,13 @@
        "dmg": 12246.514,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -652,6 +796,13 @@
        "dmg": 12246.514,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -665,6 +816,14 @@
        "dmg": 12246.514,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_ground",
+      "kty_c6_fsSettle",
+      "wp:卡提希娅:0",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     }
    ],
@@ -700,6 +859,10 @@
        "dmg": 57622.341,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -713,6 +876,10 @@
        "dmg": 57622.341,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -726,6 +893,12 @@
        "dmg": 57622.341,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_settleOnce",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -739,6 +912,13 @@
        "dmg": 115244.682,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_settleOnce",
+      "kty_c3_r1",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -752,6 +932,13 @@
        "dmg": 115244.682,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_settleOnce",
+      "kty_c3_r1",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -765,6 +952,13 @@
        "dmg": 115244.682,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "effcap_ktxy",
+      "kty_c2_settleOnce",
+      "kty_c3_r1",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     },
     {
@@ -778,6 +972,15 @@
        "dmg": 161342.554,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__6_vuln_32",
+      "effcap_ktxy",
+      "kty_c2_settleOnce",
+      "kty_c3_r1",
+      "kty_c6_fsSettle",
+      "wp:卡提希娅:top:deep",
+      "wp:卡提希娅:top:hpPct"
      ]
     }
    ],
@@ -1179,6 +1382,16 @@
     ],
     "soloDmg": 5944.008,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__4_elem_31",
+     "ch__6_vuln_32",
+     "effcap_ktxy",
+     "lyjs_p5a",
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
+     "xk_yinlv_elem"
+    ],
     "ratio": 1.483606516,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1421,6 +1634,16 @@
     ],
     "soloDmg": 5944.008,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__4_elem_31",
+     "ch__6_vuln_32",
+     "effcap_ktxy",
+     "kty_c2_settleOnce",
+     "kty_c6_fsSettle",
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct"
+    ],
     "ratio": 1.163934503,
     "compare": "ratio-range",
     "expectExact": null,

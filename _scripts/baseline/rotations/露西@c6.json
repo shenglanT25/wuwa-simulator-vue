@@ -254,92 +254,204 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 3678.947
+    "dmg": 3678.947,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 1839.928
+    "dmg": 1839.928,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 3639.884
+    "dmg": 3639.884,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "a04",
     "idx": 4,
-    "dmg": 4696.419
+    "dmg": 4696.419,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "z01",
     "idx": 5,
-    "dmg": 3693.253
+    "dmg": 3693.253,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "z02",
     "idx": 6,
-    "dmg": 14253.639
+    "dmg": 14253.639,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "e01",
     "idx": 7,
-    "dmg": 952.716
+    "dmg": 952.716,
+    "buffIds": [
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "e11",
     "idx": 8,
-    "dmg": 10860.838
+    "dmg": 10860.838,
+    "buffIds": [
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "z21",
     "idx": 9,
-    "dmg": 24540.219
+    "dmg": 24540.219,
+    "buffIds": [
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "e21",
     "idx": 10,
-    "dmg": 14095.356
+    "dmg": 14095.356,
+    "buffIds": [
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "z31",
     "idx": 11,
-    "dmg": 85877.678
+    "dmg": 85877.678,
+    "buffIds": [
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "r01",
     "idx": 12,
-    "dmg": 100760.784
+    "dmg": 100760.784,
+    "buffIds": [
+     "lx_c3_cdm",
+     "lx_c3_mult",
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "z41",
     "idx": 13,
-    "dmg": 4337.075
+    "dmg": 4337.075,
+    "buffIds": [
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "r11",
     "idx": 14,
-    "dmg": 124913.397
+    "dmg": 124913.397,
+    "buffIds": [
+     "lx_c3_cdm",
+     "lx_c3_mult",
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "r11b",
     "idx": 15,
-    "dmg": 50857.341
+    "dmg": 50857.341,
+    "buffIds": [
+     "lx_c3_r11b",
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "变1",
     "idx": 16,
-    "dmg": 5002.407
+    "dmg": 5002.407,
+    "buffIds": [
+     "lx_c1_atk",
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "延1",
     "idx": 17,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lx_c1_atk",
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 18,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lx_c1_atk",
+     "lx_c3_cdm",
+     "lx_c3_mult",
+     "lx_c3_r11b",
+     "lx_c4_elem",
+     "lx_c5_util",
+     "lx_c6_vulnH",
+     "lx_c6_vulnZ"
+    ]
    }
   ],
   "hitCount": 18,

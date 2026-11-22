@@ -5,14 +5,14 @@
  "canonKey": "灯灯",
  "elem": "导电",
  "role": "主C/副C（",
- "generatedAt": "2026-11-20T15:44:38.635Z",
+ "generatedAt": "2026-11-22T09:26:19.191Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,10 @@
        "dmg": 3991.232,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_t_elem",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -261,6 +265,11 @@
        "dmg": 3991.232,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_t_elem",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -274,6 +283,11 @@
        "dmg": 3991.232,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_t_elem",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -287,6 +301,11 @@
        "dmg": 3991.232,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_t_elem",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -300,6 +319,12 @@
        "dmg": 4614.863,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "dd_t_elem",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -313,6 +338,12 @@
        "dmg": 4614.863,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "dd_t_elem",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -326,6 +357,13 @@
        "dmg": 4952.854,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "ch__6_atk_65",
+      "dd_t_elem",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     }
    ],
@@ -361,6 +399,9 @@
        "dmg": 3982.414,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -374,6 +415,10 @@
        "dmg": 3982.414,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -387,6 +432,10 @@
        "dmg": 3982.414,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -400,6 +449,10 @@
        "dmg": 3982.414,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -413,6 +466,11 @@
        "dmg": 4638.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -426,6 +484,11 @@
        "dmg": 4638.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -439,6 +502,12 @@
        "dmg": 4978.605,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "ch__6_atk_65",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     }
    ],
@@ -474,6 +543,11 @@
        "dmg": 15859.78,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_t_atk",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -487,6 +561,12 @@
        "dmg": 15859.78,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_t_atk",
+      "st_dd_c1",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -500,6 +580,13 @@
        "dmg": 17667.396,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_c2_def",
+      "dd_t_atk",
+      "st_dd_c1",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -513,6 +600,13 @@
        "dmg": 17667.396,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "dd_c2_def",
+      "dd_t_atk",
+      "st_dd_c1",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -526,6 +620,14 @@
        "dmg": 20579.604,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "dd_c2_def",
+      "dd_t_atk",
+      "st_dd_c1",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -539,6 +641,14 @@
        "dmg": 20579.604,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "dd_c2_def",
+      "dd_t_atk",
+      "st_dd_c1",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -552,6 +662,15 @@
        "dmg": 22033.604,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "ch__6_atk_65",
+      "dd_c2_def",
+      "dd_t_atk",
+      "st_dd_c1",
+      "wp:灯灯:0",
+      "wp:灯灯:top:er"
      ]
     }
    ],
@@ -587,6 +706,9 @@
        "dmg": 39823.722,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -600,6 +722,10 @@
        "dmg": 39823.722,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -613,6 +739,10 @@
        "dmg": 39823.722,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -626,6 +756,11 @@
        "dmg": 51770.838,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_63",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -639,6 +774,12 @@
        "dmg": 51770.838,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_63",
+      "ch__4_skill_64",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -652,6 +793,12 @@
        "dmg": 51770.838,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_63",
+      "ch__4_skill_64",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -665,6 +812,13 @@
        "dmg": 55562.524,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_63",
+      "ch__4_skill_64",
+      "ch__6_atk_65",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     }
    ],
@@ -700,6 +854,9 @@
        "dmg": 3111.483,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -713,6 +870,10 @@
        "dmg": 3111.483,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -726,6 +887,10 @@
        "dmg": 3111.483,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -739,6 +904,10 @@
        "dmg": 3111.483,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -752,6 +921,11 @@
        "dmg": 3624.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -765,6 +939,12 @@
        "dmg": 7248.729,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "mu_25",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     },
     {
@@ -778,6 +958,13 @@
        "dmg": 7779.624,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__4_skill_64",
+      "ch__6_atk_65",
+      "mu_25",
+      "st_dd_c1",
+      "wp:灯灯:top:er"
      ]
     }
    ],
@@ -1179,6 +1366,12 @@
     ],
     "soloDmg": 4643.771,
     "soloHits": 1,
+    "targetBuffIds": [
+     "dd_out_deep",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
     "ratio": 1.38000022,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1582,6 +1775,12 @@
     ],
     "soloDmg": 1032.947,
     "soloHits": 1,
+    "targetBuffIds": [
+     "dd_out_deep",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1809,6 +2008,11 @@
     ],
     "soloDmg": 3982.414,
     "soloHits": 1,
+    "targetBuffIds": [
+     "dd_t_atk",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ],
     "ratio": 1.03662,
     "compare": "ratio-range",
     "expectExact": null,

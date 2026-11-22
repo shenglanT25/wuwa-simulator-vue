@@ -231,62 +231,113 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2950.689
+    "dmg": 2950.689,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 3551.032
+    "dmg": 3551.032,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 5470.631
+    "dmg": 5470.631,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a04",
     "idx": 4,
-    "dmg": 8455.839
+    "dmg": 8455.839,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "e1",
     "idx": 5,
-    "dmg": 27672.832
+    "dmg": 27672.832,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 19921.87
+    "dmg": 19921.87,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a21",
     "idx": 7,
-    "dmg": 12531.493
+    "dmg": 12531.493,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 8,
-    "dmg": 46011
+    "dmg": 46011,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 60672.223
+    "dmg": 60672.223,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 10,
-    "dmg": 52712.998
+    "dmg": 52712.998,
+    "buffIds": [
+     "cl_r1_yanfei",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "变1",
     "idx": 11,
-    "dmg": 7421.247
+    "dmg": 7421.247,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 12,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "cl_yy_elemdeep",
+     "cl_yy_skdeep",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    }
   ],
   "hitCount": 12,

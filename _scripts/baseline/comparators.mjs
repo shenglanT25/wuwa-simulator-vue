@@ -6,12 +6,21 @@
 //   改坏真比较器（比如把 num 容差放宽）自证照样全绿。现在两边都调本文件的同一批函数：
 //     · baseline-run.mjs 主循环（862 张卡）
 //     · baseline-run.mjs 闸2 反向自证（改坏卡 → 同一个比较器必须报错）
-//     · test-engine.mjs C455（在生产比较器上重跑 8 类改坏，项数计入 452→455）
+//     · test-engine.mjs C455（在生产比较器上重跑全部改坏类，v443 8 类 → v446 17 类）
 //   「守门人」与「被测者」从此是同一个对象。
+// ★ v446（A 批守护面扩容，v441 F6 / v444 §1 / v445 §4.3）：
+//   ① comp 卡启用逐段比对（targetParts：idx + eq3(dmg)，照 case 卡口径）——
+//     **不加「段和 == 总额」精确闸**：targetDmg 是原始 hits 求和后舍 3 位、parts[].dmg 是逐段先舍 3 位，
+//     两条舍入路径天然差 0.002（相里要 e21/afterR1 实测），精确闸必假红（v444 §1.5）。
+//   ② 同类「存而不比」字段转硬闸：panel.cdmTotal / unit.base.dmg·dmgMult·deepMult /
+//     rotation.hits[].idx / plan.hitCount / comp.soloHits（v444 p10 实测全部 0 红）。
+//   ③ buff 账本（buffIds）进卡进判：case 逐链行 / comp 吃中侧 / rotation 逐击。
+//     红线＝**登记差异 ≠ 消音**：差异文案必须点名「进/出哪些 id」（配合卡 id 与行号定位到角色·行），
+//     所以存的是**排序去重后的完整数组**而不是 hash —— hash 既可能碰撞、又点不出 id 名。
 //
 // 约定：每个 cmpXxx 返回 `{ diffs: [人话差异], detail: 附加文案 }`；`diffs` 空 = 该卡通过。
 //       差异文案里**带着被比的字段名**，闸2 靠它判「这处改坏是被哪条支路抓到的」。
-import { eq3 } from "./core.mjs";
+import { eq3, summarize } from "./core.mjs";
 
 export const sameChr = (a, b) => a === b || String(a) === String(b);
 export const num = (a, b, tol = 1e-4) => Math.abs(a - b) <= Math.abs(b) * tol + 1e-12;
@@ -20,14 +29,26 @@ export const pct = (d, base) => (base ? ((d / base) * 100).toFixed(2) + "%" : "�
 export const sum = (hits) => { const d = hits.reduce((a, h) => a + h.dmg, 0); return { dmg: +d.toFixed(3), hits: hits.length }; };
 const fullRow = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
 
-/** ① 面板卡：expect 全键 + skillByType + critTotal 现算（critTotal/cdmTotal 不与 got 直接比） */
+// ★ v446 buff 账本比对（集合语义：去重 + 排序，与 core.summarize() 同口径）。
+//   want 缺失（旧卡没这个字段）= 硬差异，不许静默放行 —— 否则「剥键落盘」的老路又通了。
+const idsNorm = (a) => [...new Set(Array.isArray(a) ? a : [])].sort();
+export function buffLedgerDiff(want, got, label) {
+  if (!Array.isArray(want)) return `${label}缺失（卡上没有 buffIds 字段 → 账本闸未生效，须用 v446 起的生成器重生成）`;
+  const w = idsNorm(want), g = idsNorm(got);
+  const ws = new Set(w), gs = new Set(g);
+  const added = g.filter((x) => !ws.has(x)), removed = w.filter((x) => !gs.has(x));
+  if (!added.length && !removed.length) return null;
+  return `${label} +[${added.join("/")}] −[${removed.join("/")}]（生效 buff 清单变了，数字可能一位没动）`;
+}
+
+/** ① 面板卡：expect 全键 + skillByType + critTotal/cdmTotal 现算（v446 起 cdmTotal 也是硬闸） */
 export function cmpPanel(eng, card) {
   const cp = card.panel;
   eng.installPanels([cp.spec]);
   const got = eng.panelNumbers(card.key, card.elem);
   const diffs = [];
   for (const [k, want] of Object.entries(cp.expect)) {
-    if (k === "critTotal" || k === "cdmTotal") continue;
+    if (k === "critTotal" || k === "cdmTotal") continue;   // 这两个是派生合计，下面按同一公式现算比
     if (!num(got[k], want)) diffs.push(`${k} ${want} → ${got[k]}`);
   }
   for (const [t, want] of Object.entries(cp.skillByType || {})) {
@@ -36,6 +57,10 @@ export function cmpPanel(eng, card) {
   }
   const critTotal = +(got.crit + 0.05).toFixed(4);
   if (!num(critTotal, cp.expect.critTotal)) diffs.push(`critTotal ${cp.expect.critTotal} → ${critTotal}`);
+  // ★ v446（v441 F6 / v444 §1.6）：cdmTotal 此前「存而不比」（continue 跳过且无补比）→ 转硬闸，
+  //   公式与生成器一致（cdm + 基础爆伤 1.5，round4）。51 张卡实测 0 红。
+  const cdmTotal = +(got.cdm + 1.5).toFixed(4);
+  if (!num(cdmTotal, cp.expect.cdmTotal)) diffs.push(`cdmTotal ${cp.expect.cdmTotal} → ${cdmTotal}`);
   return { diffs, detail: "" };
 }
 
@@ -58,6 +83,10 @@ export function cmpCase(eng, card, cs, ctx) {
         if (!a || a.idx !== b.idx || !eq3(a.dmg, b.dmg)) { diffs.push(`c${row.chain} 第 ${b.idx} 命中行 ${fmt(b.dmg)} → ${a ? fmt(a.dmg) : "缺失"}`); break; }
       }
     }
+    // ★ v446 buff 账本闸（v445「不存/不判/不记」三不管的「判」）：数字一位没动、生效清单变了也要抓到，
+    //   且点名进/出哪些 id（角色由卡 id 定位、链由 cN 定位）。got.buffIds = summarize() 的去重排序并集。
+    const bl = buffLedgerDiff(row.buffIds, got.buffIds, `c${row.chain} buff账本`);
+    if (bl) diffs.push(bl);
   }
   // 闸1 补充：链不敏感、但数据里有 chain>0 的条目点名了该技能 → 疑似机制没接（真缺陷）
   //   ★ v385：`expectZero` 的卡（语义就是 0 伤害，如相里要 延1）不适用这条启发式
@@ -72,18 +101,36 @@ export function cmpCase(eng, card, cs, ctx) {
   };
 }
 
-/** ③ 对比卡：吃/中侧总额 + 对照侧总额 + 行数 + 比值（ratio-exact 或人工区间）
- *  ⚠ 已知盲区（v441 F6，本轮不改判定）：expect.targetParts 存而不比 → 多段 comp 卡两段换序抓不到 */
+/** ③ 对比卡：吃/中侧总额 + **逐段（targetParts）** + 对照侧总额/行数 + 比值（ratio-exact 或人工区间）
+ *  ★ v446（v441 F6 落地，v444 §1 实测 137/137 张卡 0 红 0 重锁）：
+ *    逐段判据照 case 卡口径 `idx + eq3(dmg)`；summarize() 与 sum() 的 dmg/hits 逐位同口径，只多带 parts/buffIds。
+ *    ⚠ 不许加「段和 == 总额」精确闸（v444 §1.5：两条舍入路径天然差 0.002，加了必假红）。
+ *    soloParts（对照侧逐段）本批不做 —— 卡上无该字段，启用要重写 137 张 comp 卡，属单独一刀（v444 §1.4-④）。 */
 export function cmpComp(eng, cmp) {
   const diffs = [];
   eng.installPanels(cmp.panels.map((p) => p.spec));
   for (const [k, v] of Object.entries(cmp.chains || {})) eng.setChain(k, v);
   const pick = (res) => res.hits.filter((h) => h.sid === cmp.targetSkill && sameChr(h.chr, cmp.target));
-  const w = sum(pick(eng.runAxis(cmp.axis.map(fullRow))));
-  const s = sum(pick(eng.runAxis(cmp.soloAxis.map(fullRow))));
+  const w = summarize(pick(eng.runAxis(cmp.axis.map(fullRow))));
+  const s = summarize(pick(eng.runAxis(cmp.soloAxis.map(fullRow))));
   if (!eq3(w.dmg, cmp.expect.targetDmg)) diffs.push(`吃/中 伤害 ${fmt(cmp.expect.targetDmg)} → ${fmt(w.dmg)}`);
   if (!eq3(s.dmg, cmp.expect.soloDmg)) diffs.push(`对照 伤害 ${fmt(cmp.expect.soloDmg)} → ${fmt(s.dmg)}`);
   if (w.hits !== cmp.expect.targetHits) diffs.push(`命中行数 ${cmp.expect.targetHits} → ${w.hits}`);
+  // ★ v446：对照侧行数转硬闸（此前存而不比，v444 p10 实测 137 张全 0 红）
+  if (s.hits !== cmp.expect.soloHits) diffs.push(`对照侧命中行数 ${cmp.expect.soloHits} → ${s.hits}`);
+  // ★ v446：逐段硬闸 —— 两段换序（总额/行数/段序全不变）只有逐段才抓得到（v444 p11 实证 21 对换序样本）
+  const tp = cmp.expect.targetParts;
+  if (!Array.isArray(tp)) diffs.push(`逐段清单缺失（卡上没有 targetParts → 逐段闸未生效，须用 v446 起的生成器重生成）`);
+  else {
+    if (tp.length !== w.parts.length) diffs.push(`逐段段数 ${tp.length} → ${w.parts.length}`);
+    for (let i = 0; i < tp.length; i++) {
+      const a = w.parts[i], b = tp[i];
+      if (!a || a.idx !== b.idx || !eq3(a.dmg, b.dmg)) { diffs.push(`吃/中 第 ${b.idx} 段 ${fmt(b.dmg)} → ${a ? fmt(a.dmg) : "缺失"}`); break; }
+    }
+  }
+  // ★ v446：吃/中侧 buff 账本（对照侧 soloBuffIds 与 soloParts 同批不做）
+  const bl = buffLedgerDiff(cmp.expect.targetBuffIds, w.buffIds, "吃/中侧 buff账本");
+  if (bl) diffs.push(bl);
   const ratio = s.dmg ? +(w.dmg / s.dmg).toFixed(9) : null;
   const ratioTxt = `×${ratio == null ? "—" : ratio.toFixed(6)}`;
   if (cmp.expect.compare === "ratio-exact") {
@@ -95,7 +142,7 @@ export function cmpComp(eng, cmp) {
   return { diffs, detail: ratioTxt };
 }
 
-/** ④ 注入卡：注入是否被消费 + 比值 == 公式 + 双爆/防御基座自检 */
+/** ④ 注入卡：注入是否被消费 + 比值 == 公式 + 基座五项自检（v446 起 dmg/dmgMult/deepMult 也是硬闸） */
 export function cmpUnit(eng, card, u) {
   const diffs = [];
   eng.installBare([card.key]);
@@ -104,12 +151,21 @@ export function cmpUnit(eng, card, u) {
   const ratio = +(inj.dmg / base.dmg).toFixed(9);
   if (!(inj.applied || []).includes(u.inject.id)) diffs.push(`注入条目没被命中消费（appliedBuffIds 里没有 ${u.inject.id} → 乘区没接线）`);
   if (Math.abs(ratio - u.expect.formulaValue) > 1e-9) diffs.push(`比值 ${ratio.toFixed(9)} ≠ 公式 ${u.expect.formulaValue.toFixed(9)}（${u.expect.formula}）`);
-  if (Math.abs(base.critExp - u.expect.base.critExp) > 1e-6) diffs.push(`基准 critExp ${u.expect.base.critExp} → ${base.critExp.toFixed(6)}（双爆基座变了）`);
-  if (Math.abs(base.defF - u.expect.base.defF) > 1e-6) diffs.push(`基准 defF ${u.expect.base.defF} → ${base.defF.toFixed(6)}（防御基座变了）`);
+  // ★ v446（v441 F6 / v444 §1.6）：基座三项 dmg/dmgMult/deepMult 此前「存而不比」→ 转硬闸（1e-6，与 critExp/defF 同口径）。
+  //   先查字段在位（缺字段时下面的算术比较是 NaN、会静默放行 —— 那正是「剥键」老路）。
+  const ub = u.expect.base || {};
+  for (const k of ["dmg", "dmgMult", "deepMult", "critExp", "defF"]) {
+    if (typeof ub[k] !== "number") diffs.push(`基准 ${k} 缺失（卡上没有该字段 → 基座闸未生效）`);
+  }
+  if (Math.abs(base.dmg - ub.dmg) > 1e-6) diffs.push(`基准 dmg ${ub.dmg} → ${base.dmg.toFixed(6)}（基座伤害变了）`);
+  if (Math.abs(base.dmgMult - ub.dmgMult) > 1e-6) diffs.push(`基准 dmgMult ${ub.dmgMult} → ${base.dmgMult.toFixed(6)}（增伤基座变了）`);
+  if (Math.abs(base.deepMult - ub.deepMult) > 1e-6) diffs.push(`基准 deepMult ${ub.deepMult} → ${base.deepMult.toFixed(6)}（加深基座变了）`);
+  if (Math.abs(base.critExp - ub.critExp) > 1e-6) diffs.push(`基准 critExp ${ub.critExp} → ${base.critExp.toFixed(6)}（双爆基座变了）`);
+  if (Math.abs(base.defF - ub.defF) > 1e-6) diffs.push(`基准 defF ${ub.defF} → ${base.defF.toFixed(6)}（防御基座变了）`);
   return { diffs, detail: `×${ratio.toFixed(6)}（公式 ${u.expect.formulaValue.toFixed(6)}）` };
 }
 
-/** ⑤/⑥ 输出轴卡：整轴累计（整数）+ **整轴效应伤害 effTotal** + 行数 + 逐击（sid+dmg） */
+/** ⑤/⑥ 输出轴卡：整轴累计（整数）+ **整轴效应伤害 effTotal** + 行数 + 逐击（sid+idx+dmg+buff账本） */
 export function cmpRotation(eng, r) {
   const diffs = [];
   eng.installPanels(r.panels.map((p) => p.spec));
@@ -128,15 +184,22 @@ export function cmpRotation(eng, r) {
     for (let i = 0; i < r.expect.hits.length; i++) {
       const a = res.hits[i], b = r.expect.hits[i];
       if (a.sid !== b.sid || !eq3(a.dmg, b.dmg)) { diffs.push(`第 ${i + 1} 行 ${b.sid} ${fmt(b.dmg)} → ${a.sid} ${fmt(a.dmg)}`); break; }
+      // ★ v446：命中序号 idx 转硬闸（此前只按数组序比 sid+dmg；v444 p10 实测 174 张 0 红）
+      if (a.idx !== b.idx) { diffs.push(`第 ${i + 1} 行 ${b.sid} 命中序号 ${b.idx} → ${a.idx}`); break; }
+      // ★ v446：逐击 buff 账本 —— 点名到「第几行、哪个技能、进出哪些 id」
+      const bl = buffLedgerDiff(b.buffIds, a.buffIds, `第 ${i + 1} 行 ${b.sid} buff账本`);
+      if (bl) { diffs.push(bl); break; }
     }
   }
   return { diffs, detail: `${cum}（链 ${r.chain}）` };
 }
 
-/** ⑦ 预设方案卡（两条基线的镜像）：只比 expect.kpi（与 C5 同口径的整数 KPI） */
+/** ⑦ 预设方案卡（两条基线的镜像）：expect.kpi（与 C5 同口径的整数 KPI）+ hitCount（v446 转硬闸） */
 export function cmpPlan(eng, p) {
   const diffs = [];
   const r = eng.planKpi(p.plan);
   if (r.kpi !== p.expect.kpi) diffs.push(`KPI 期望 ${p.expect.kpi} 实际 ${r.kpi}（差 ${r.kpi - p.expect.kpi}）`);
+  // ★ v446（v441 F6 / v444 §1.6）：命中行数此前「存而不比」→ 转硬闸（2 张 plan 卡实测 0 红）
+  if (r.hits !== p.expect.hitCount) diffs.push(`命中行数 ${p.expect.hitCount} → ${r.hits}`);
   return { diffs, detail: String(r.kpi) };
 }

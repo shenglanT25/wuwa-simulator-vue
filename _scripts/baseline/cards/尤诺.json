@@ -5,14 +5,14 @@
  "canonKey": "尤诺",
  "elem": "气动",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-20T15:44:38.047Z",
+ "generatedAt": "2026-11-22T09:26:18.568Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -256,6 +256,11 @@
        "dmg": 8192.144,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -269,6 +274,11 @@
        "dmg": 8192.144,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -282,6 +292,11 @@
        "dmg": 8192.144,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -295,6 +310,12 @@
        "dmg": 13517.037,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -308,6 +329,12 @@
        "dmg": 13517.037,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -321,6 +348,13 @@
        "dmg": 14925.062,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -334,6 +368,13 @@
        "dmg": 14925.062,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     }
    ],
@@ -369,6 +410,11 @@
        "dmg": 21639.698,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -382,6 +428,11 @@
        "dmg": 21639.698,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -395,6 +446,11 @@
        "dmg": 21639.698,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -408,6 +464,12 @@
        "dmg": 35705.502,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -421,6 +483,12 @@
        "dmg": 35705.502,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -434,6 +502,13 @@
        "dmg": 39424.825,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -447,6 +522,13 @@
        "dmg": 39424.825,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     }
    ],
@@ -482,6 +564,11 @@
        "dmg": 28478.47,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -495,6 +582,11 @@
        "dmg": 28478.47,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -508,6 +600,11 @@
        "dmg": 28478.47,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -521,6 +618,12 @@
        "dmg": 46989.475,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -534,6 +637,12 @@
        "dmg": 46989.475,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -547,6 +656,13 @@
        "dmg": 51884.212,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -560,6 +676,13 @@
        "dmg": 51884.212,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_16",
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     }
    ],
@@ -595,6 +718,11 @@
        "dmg": 9654.779,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -608,6 +736,11 @@
        "dmg": 9654.779,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -621,6 +754,11 @@
        "dmg": 9654.779,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -634,6 +772,11 @@
        "dmg": 9654.779,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -647,6 +790,11 @@
        "dmg": 9654.779,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -660,6 +808,12 @@
        "dmg": 9654.779,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__5_skill_17",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -673,6 +827,13 @@
        "dmg": 106779.245,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__5_skill_17",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk",
+      "yn_c6_mult"
      ]
     }
    ],
@@ -708,6 +869,11 @@
        "dmg": 70840.501,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -721,6 +887,11 @@
        "dmg": 70840.501,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -734,6 +905,11 @@
        "dmg": 70840.501,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -747,6 +923,11 @@
        "dmg": 70840.501,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -760,6 +941,11 @@
        "dmg": 70840.501,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -773,6 +959,12 @@
        "dmg": 78219.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     },
     {
@@ -786,6 +978,12 @@
        "dmg": 78219.72,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__5_skill_17",
+      "wp:尤诺:0",
+      "wp:尤诺:1",
+      "wp:尤诺:top:atk"
      ]
     }
    ],
@@ -1015,6 +1213,13 @@
     ],
     "soloDmg": 13517.037,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__3_deep_16",
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk",
+     "yn_c1_deep"
+    ],
     "ratio": 1.121212141,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1251,6 +1456,16 @@
     ],
     "soloDmg": 46989.475,
     "soloHits": 1,
+    "targetBuffIds": [
+     "auto_shield_尤诺",
+     "ch__3_deep_16",
+     "set_rd_cdm_尤诺",
+     "set_rd_尤诺",
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk",
+     "yn_c1_deep"
+    ],
     "ratio": 1.164243099,
     "compare": "ratio-range",
     "expectExact": null,

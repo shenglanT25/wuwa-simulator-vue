@@ -325,257 +325,535 @@
    {
     "sid": "e11",
     "idx": 1,
-    "dmg": 15462.701
+    "dmg": 15462.701,
+    "buffIds": [
+     "ktrl_c1_mult",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a31",
     "idx": 2,
-    "dmg": 126394.97
+    "dmg": 126394.97,
+    "buffIds": [
+     "ktrl_c1_mult",
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a41",
     "idx": 3,
-    "dmg": 114394.538
+    "dmg": 114394.538,
+    "buffIds": [
+     "ktrl_c3_mult",
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a51",
     "idx": 4,
-    "dmg": 19765.294
+    "dmg": 19765.294,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 5,
-    "dmg": 5148.143
+    "dmg": 5148.143,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 6,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 7,
-    "dmg": 9435.348
+    "dmg": 9435.348,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 8,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 9,
-    "dmg": 9395.215
+    "dmg": 9395.215,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 10,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 11,
-    "dmg": 5148.143
+    "dmg": 5148.143,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 12,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 13,
-    "dmg": 9435.348
+    "dmg": 9435.348,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 14,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 15,
-    "dmg": 9395.215
+    "dmg": 9395.215,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 16,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 17,
-    "dmg": 5148.143
+    "dmg": 5148.143,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 18,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 19,
-    "dmg": 9435.348
+    "dmg": 9435.348,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 20,
-    "dmg": 941.204
+    "dmg": 941.204,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 21,
-    "dmg": 9395.215
+    "dmg": 9395.215,
+    "buffIds": [
+     "ktrl_pass_du",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 22,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 23,
-    "dmg": 4884.135
+    "dmg": 4884.135,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 24,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 25,
-    "dmg": 8951.484
+    "dmg": 8951.484,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 26,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 27,
-    "dmg": 8913.409
+    "dmg": 8913.409,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 28,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 29,
-    "dmg": 4884.135
+    "dmg": 4884.135,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 30,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 31,
-    "dmg": 8951.484
+    "dmg": 8951.484,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 32,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 33,
-    "dmg": 8913.409
+    "dmg": 8913.409,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 34,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 35,
-    "dmg": 4884.135
+    "dmg": 4884.135,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 36,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 37,
-    "dmg": 8951.484
+    "dmg": 8951.484,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 38,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 39,
-    "dmg": 8913.409
+    "dmg": 8913.409,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 40,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 41,
-    "dmg": 4884.135
+    "dmg": 4884.135,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 42,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 43,
-    "dmg": 8951.484
+    "dmg": 8951.484,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 44,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 45,
-    "dmg": 8913.409
+    "dmg": 8913.409,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "mq1",
     "idx": 46,
-    "dmg": 892.938
+    "dmg": 892.938,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 47,
-    "dmg": 4884.135
+    "dmg": 4884.135,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 48,
-    "dmg": 8951.484
+    "dmg": 8951.484,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 49,
-    "dmg": 8913.409
+    "dmg": 8913.409,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 50,
-    "dmg": 4884.135
+    "dmg": 4884.135,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    },
    {
     "sid": "变01",
     "idx": 51,
-    "dmg": 8508.673
+    "dmg": 8508.673,
+    "buffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ]
    }
   ],
   "hitCount": 51,

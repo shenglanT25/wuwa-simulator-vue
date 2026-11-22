@@ -209,42 +209,105 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1353.454
+    "dmg": 1353.454,
+    "buffIds": [
+     "ch__3_elem_45",
+     "mu_22"
+    ]
    },
    {
     "sid": "a3",
     "idx": 2,
-    "dmg": 4017.049
+    "dmg": 4017.049,
+    "buffIds": [
+     "ch__3_elem_45",
+     "mu_22"
+    ]
    },
    {
     "sid": "空11",
     "idx": 3,
-    "dmg": 6386.135
+    "dmg": 6386.135,
+    "buffIds": [
+     "ch__3_elem_45",
+     "ch__4_skill_46",
+     "mu_22",
+     "st_mca_c1",
+     "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 11054.26
+    "dmg": 11054.26,
+    "buffIds": [
+     "ch__3_elem_45",
+     "ch__4_skill_46",
+     "mu_22",
+     "mu_23",
+     "st_mca_c1",
+     "st_mca_c2",
+     "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ]
    },
    {
     "sid": "e22",
     "idx": 5,
-    "dmg": 46603.859
+    "dmg": 46603.859,
+    "buffIds": [
+     "ch__3_elem_45",
+     "ch__4_skill_46",
+     "mu_22",
+     "mu_23",
+     "st_mca_c1",
+     "st_mca_c2",
+     "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 27159.655
+    "dmg": 27159.655,
+    "buffIds": [
+     "ch__3_elem_45",
+     "ch__4_skill_46",
+     "mu_22",
+     "st_mca_c1",
+     "st_mca_c2",
+     "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 9103.762
+    "dmg": 9103.762,
+    "buffIds": [
+     "ch__3_elem_45",
+     "ch__4_skill_46",
+     "mca_pass_kongdu",
+     "mu_22",
+     "st_mca_c2",
+     "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__3_elem_45",
+     "ch__4_skill_46",
+     "mca_pass_kongdu",
+     "mu_22",
+     "st_mca_c2",
+     "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ]
    }
   ],
   "hitCount": 8,

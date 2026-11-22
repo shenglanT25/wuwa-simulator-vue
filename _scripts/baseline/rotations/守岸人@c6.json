@@ -214,47 +214,113 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 342.653
+    "dmg": 342.653,
+    "buffIds": [
+     "shou_echo_atk",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 514.518
+    "dmg": 514.518,
+    "buffIds": [
+     "shou_echo_atk",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "a3",
     "idx": 3,
-    "dmg": 754.31
+    "dmg": 754.31,
+    "buffIds": [
+     "shou_echo_atk",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "z1",
     "idx": 4,
-    "dmg": 710.263
+    "dmg": 710.263,
+    "buffIds": [
+     "shou_echo_atk",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "r01",
     "idx": 5,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "shou_c2_atk",
+     "shou_echo_atk",
+     "shou_pass_er",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 433.026
+    "dmg": 433.026,
+    "buffIds": [
+     "shou_c2_atk",
+     "shou_echo_atk",
+     "shou_pass_er",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "e41",
     "idx": 7,
-    "dmg": 3374.885
+    "dmg": 3374.885,
+    "buffIds": [
+     "shou_c2_atk",
+     "shou_crit",
+     "shou_echo_atk",
+     "shou_pass_er",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "r1",
     "idx": 8,
-    "dmg": 68287.483
+    "dmg": 68287.483,
+    "buffIds": [
+     "shou_c2_atk",
+     "shou_c6_cdm",
+     "shou_c6_mult",
+     "shou_cdm",
+     "shou_crit",
+     "shou_echo_atk",
+     "shou_pass_er",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ]
    },
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "set_yin_atk_守岸人",
+     "shou_c2_atk",
+     "shou_c6_cdm",
+     "shou_cdm",
+     "shou_crit",
+     "shou_deep",
+     "shou_echo_atk",
+     "shou_pass_er",
+     "st_shou_pass1",
+     "wp:shou:0",
+     "wp:shou:top:hpPct"
+    ]
    }
   ],
   "hitCount": 9,

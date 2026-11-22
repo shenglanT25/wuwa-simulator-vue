@@ -192,22 +192,36 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "q01",
     "idx": 2,
-    "dmg": 9184.676
+    "dmg": 9184.676,
+    "buffIds": [
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 3,
-    "dmg": 8507.051
+    "dmg": 8507.051,
+    "buffIds": [
+     "wp:仇远:0",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 4,
-    "dmg": 33890.226
+    "dmg": 33890.226,
+    "buffIds": [
+     "wp:仇远:0",
+     "wp:仇远:top:atk"
+    ]
    }
   ],
   "hitCount": 4,

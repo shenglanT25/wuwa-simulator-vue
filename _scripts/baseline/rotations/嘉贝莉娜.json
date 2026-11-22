@@ -192,22 +192,45 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 4574.065
+    "dmg": 4574.065,
+    "buffIds": [
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 2491.965
+    "dmg": 2491.965,
+    "buffIds": [
+     "gbl_nrs_atk",
+     "wp:嘉贝莉娜:1",
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk"
+    ]
    },
    {
     "sid": "a21",
     "idx": 3,
-    "dmg": 3102.092
+    "dmg": 3102.092,
+    "buffIds": [
+     "gbl_nrs_atk",
+     "wp:嘉贝莉娜:1",
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 4,
-    "dmg": 72317.799
+    "dmg": 72317.799,
+    "buffIds": [
+     "gbl_nrs_atk",
+     "wp:嘉贝莉娜:0",
+     "wp:嘉贝莉娜:1",
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk"
+    ]
    }
   ],
   "hitCount": 4,

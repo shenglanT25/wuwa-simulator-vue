@@ -254,87 +254,177 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1936.203
+    "dmg": 1936.203,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 2912.492
+    "dmg": 2912.492,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
    },
    {
     "sid": "a3",
     "idx": 3,
-    "dmg": 3487.622
+    "dmg": 3487.622,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
    },
    {
     "sid": "a5",
     "idx": 4,
-    "dmg": 5812.996
+    "dmg": 5812.996,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
    },
    {
     "sid": "z1",
     "idx": 5,
-    "dmg": 6859.081
+    "dmg": 6859.081,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 6155.702
+    "dmg": 6155.702,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 16232.492
+    "dmg": 16232.492,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "r1",
     "idx": 8,
-    "dmg": 61420.019
+    "dmg": 61420.019,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "r2",
     "idx": 9,
-    "dmg": 5013.529
+    "dmg": 5013.529,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "r3",
     "idx": 10,
-    "dmg": 10208.88
+    "dmg": 10208.88,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "r5",
     "idx": 11,
-    "dmg": 20774.283
+    "dmg": 20774.283,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "r6",
     "idx": 12,
-    "dmg": 16688.737
+    "dmg": 16688.737,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "e21",
     "idx": 13,
-    "dmg": 27433.423
+    "dmg": 27433.423,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "空11",
     "idx": 14,
-    "dmg": 9639.558
+    "dmg": 9639.558,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "变1",
     "idx": 15,
-    "dmg": 6680.943
+    "dmg": 6680.943,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "延1",
     "idx": 16,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    },
    {
     "sid": "q",
     "idx": 17,
-    "dmg": 2196.259
+    "dmg": 2196.259,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
    }
   ],
   "hitCount": 17,

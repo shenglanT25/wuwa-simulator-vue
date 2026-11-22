@@ -192,22 +192,48 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 5142.521
+    "dmg": 5142.521,
+    "buffIds": [
+     "wp:千咲:0",
+     "wp:千咲:top:atk",
+     "wp:千咲:top:elem:ALL"
+    ]
    },
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 8456.948
+    "dmg": 8456.948,
+    "buffIds": [
+     "mlhy_p3a",
+     "mlhy_p3b",
+     "wp:千咲:0",
+     "wp:千咲:top:atk",
+     "wp:千咲:top:elem:ALL"
+    ]
    },
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 4176.375
+    "dmg": 4176.375,
+    "buffIds": [
+     "mlhy_p3a",
+     "mlhy_p3b",
+     "wp:千咲:0",
+     "wp:千咲:top:atk",
+     "wp:千咲:top:elem:ALL"
+    ]
    },
    {
     "sid": "r31",
     "idx": 4,
-    "dmg": 81935.132
+    "dmg": 81935.132,
+    "buffIds": [
+     "mlhy_p3a",
+     "mlhy_p3b",
+     "wp:千咲:0",
+     "wp:千咲:top:atk",
+     "wp:千咲:top:elem:ALL"
+    ]
    }
   ],
   "hitCount": 4,

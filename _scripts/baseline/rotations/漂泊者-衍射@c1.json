@@ -209,42 +209,86 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2477.432
+    "dmg": 2477.432,
+    "buffIds": [
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 2,
-    "dmg": 4416.21
+    "dmg": 4416.21,
+    "buffIds": [
+     "lum_pass_jingling",
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 11901.712
+    "dmg": 11901.712,
+    "buffIds": [
+     "lum_c1_crit",
+     "lum_pass_jingling",
+     "wp:漂泊者-衍射:0",
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 13008.789
+    "dmg": 13008.789,
+    "buffIds": [
+     "lum_c1_crit",
+     "lum_pass_jingling",
+     "wp:漂泊者-衍射:0",
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 6412.079
+    "dmg": 6412.079,
+    "buffIds": [
+     "lum_c1_crit",
+     "lum_pass_jingling",
+     "lum_pass_pingxi",
+     "wp:漂泊者-衍射:0",
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 42265.367
+    "dmg": 42265.367,
+    "buffIds": [
+     "lum_c1_crit",
+     "lum_pass_jingling",
+     "wp:漂泊者-衍射:0",
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 8164.917
+    "dmg": 8164.917,
+    "buffIds": [
+     "lum_c1_crit",
+     "lum_pass_jingling",
+     "wp:漂泊者-衍射:0",
+     "wp:漂泊者-衍射:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lum_c1_crit",
+     "lum_pass_jingling",
+     "wp:漂泊者-衍射:0",
+     "wp:漂泊者-衍射:top:er"
+    ]
    }
   ],
   "hitCount": 8,

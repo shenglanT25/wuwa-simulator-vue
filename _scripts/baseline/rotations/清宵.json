@@ -189,22 +189,53 @@
    {
     "sid": "z11",
     "idx": 1,
-    "dmg": 56048.511
+    "dmg": 56048.511,
+    "buffIds": [
+     "qing_4c_trig",
+     "qing_set5",
+     "qing_set5c",
+     "wp:qing:top:atk",
+     "wp:qing:top:def"
+    ]
    },
    {
     "sid": "a9",
     "idx": 2,
-    "dmg": 36041.918
+    "dmg": 36041.918,
+    "buffIds": [
+     "qing_4c_trig",
+     "qing_set5",
+     "qing_set5c",
+     "wp:qing:0",
+     "wp:qing:top:atk",
+     "wp:qing:top:def"
+    ]
    },
    {
     "sid": "r1",
     "idx": 3,
-    "dmg": 142564.662
+    "dmg": 142564.662,
+    "buffIds": [
+     "qing_4c_trig",
+     "qing_set5",
+     "qing_set5c",
+     "wp:qing:0",
+     "wp:qing:top:atk",
+     "wp:qing:top:def"
+    ]
    },
    {
     "sid": "延1",
     "idx": 4,
-    "dmg": 68289.951
+    "dmg": 68289.951,
+    "buffIds": [
+     "qing_4c_trig",
+     "qing_set5",
+     "qing_set5c",
+     "wp:qing:0",
+     "wp:qing:top:atk",
+     "wp:qing:top:def"
+    ]
    }
   ],
   "hitCount": 4,

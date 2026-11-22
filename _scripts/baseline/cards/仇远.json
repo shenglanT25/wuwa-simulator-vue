@@ -5,14 +5,14 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-20T15:44:37.953Z",
+ "generatedAt": "2026-11-22T09:26:18.471Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -251,6 +251,9 @@
        "dmg": 33890.226,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -264,6 +267,10 @@
        "dmg": 33890.226,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -277,6 +284,11 @@
        "dmg": 44057.293,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -290,6 +302,12 @@
        "dmg": 264343.759,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "cy_c3_r1",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -303,6 +321,13 @@
        "dmg": 285751.577,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "cy_c1_crit",
+      "cy_c3_r1",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -316,6 +341,14 @@
        "dmg": 309501.221,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "cy_c3_r1",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -329,6 +362,14 @@
        "dmg": 309501.221,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "cy_c3_r1",
+      "wp:仇远:top:atk"
      ]
     }
    ],
@@ -364,6 +405,10 @@
        "dmg": 32602.042,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -377,6 +422,11 @@
        "dmg": 32602.042,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "cy_c1_crit",
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -390,6 +440,12 @@
        "dmg": 32602.042,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -403,6 +459,12 @@
        "dmg": 32602.042,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -416,6 +478,13 @@
        "dmg": 35242.311,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "cy_c1_crit",
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -429,6 +498,14 @@
        "dmg": 38171.402,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -442,6 +519,14 @@
        "dmg": 38171.402,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:0",
+      "wp:仇远:top:atk"
      ]
     }
    ],
@@ -477,6 +562,9 @@
        "dmg": 11834.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -490,6 +578,10 @@
        "dmg": 11834.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -503,6 +595,11 @@
        "dmg": 11834.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -516,6 +613,11 @@
        "dmg": 11834.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -529,6 +631,12 @@
        "dmg": 12792.558,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -542,6 +650,13 @@
        "dmg": 13855.784,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -555,6 +670,13 @@
        "dmg": 13855.784,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     }
    ],
@@ -590,6 +712,9 @@
        "dmg": 9703.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -603,6 +728,10 @@
        "dmg": 9703.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -616,6 +745,11 @@
        "dmg": 9703.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -629,6 +763,11 @@
        "dmg": 9703.701,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -642,6 +781,12 @@
        "dmg": 10489.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -655,6 +800,13 @@
        "dmg": 11361.37,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -668,6 +820,13 @@
        "dmg": 11361.37,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     }
    ],
@@ -703,6 +862,9 @@
        "dmg": 9185.102,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -716,6 +878,10 @@
        "dmg": 9185.102,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -729,6 +895,11 @@
        "dmg": 11940.632,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -742,6 +913,11 @@
        "dmg": 11940.632,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -755,6 +931,12 @@
        "dmg": 12907.642,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -768,6 +950,13 @@
        "dmg": 13980.433,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     },
     {
@@ -781,6 +970,13 @@
        "dmg": 13980.433,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_skilldeep_10",
+      "ch__4_atk_11",
+      "ch__5_defIgnore_12",
+      "cy_c1_crit",
+      "wp:仇远:top:atk"
      ]
     }
    ],
@@ -1199,6 +1395,12 @@
     ],
     "soloDmg": 18000.676,
     "soloHits": 1,
+    "targetBuffIds": [
+     "cy_zhuzhao_skill",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ],
     "ratio": 1.174418616,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1604,6 +1806,11 @@
     ],
     "soloDmg": 18000.676,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -2009,6 +2216,12 @@
     ],
     "soloDmg": 18000.676,
     "soloHits": 1,
+    "targetBuffIds": [
+     "cy_outro_skilldeep",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ],
     "ratio": 1.5,
     "compare": "ratio-range",
     "expectExact": null,

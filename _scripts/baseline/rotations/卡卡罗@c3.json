@@ -209,42 +209,77 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 4172.115
+    "dmg": 4172.115,
+    "buffIds": [
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 4534.769
+    "dmg": 4534.769,
+    "buffIds": [
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 8181.908
+    "dmg": 8181.908,
+    "buffIds": [
+     "st_kk_c1",
+     "wp:卡卡罗:0",
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 4,
-    "dmg": 23310.597
+    "dmg": 23310.597,
+    "buffIds": [
+     "st_kk_c1",
+     "wp:卡卡罗:0",
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "z21",
     "idx": 5,
-    "dmg": 49745.172
+    "dmg": 49745.172,
+    "buffIds": [
+     "wp:卡卡罗:0",
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "变02",
     "idx": 6,
-    "dmg": 18138.165
+    "dmg": 18138.165,
+    "buffIds": [
+     "kk_c2_skill",
+     "wp:卡卡罗:0",
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "变01",
     "idx": 7,
-    "dmg": 30346.545
+    "dmg": 30346.545,
+    "buffIds": [
+     "kk_c2_skill",
+     "wp:卡卡罗:0",
+     "wp:卡卡罗:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 26819.96
+    "dmg": 26819.96,
+    "buffIds": [
+     "kk_c2_skill",
+     "wp:卡卡罗:0",
+     "wp:卡卡罗:top:er"
+    ]
    }
   ],
   "hitCount": 8,

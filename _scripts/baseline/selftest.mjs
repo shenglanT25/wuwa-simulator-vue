@@ -1,4 +1,4 @@
-// _scripts/baseline/selftest.mjs —— 常驻反向自证清单（v443 F5 扩容：5 类 → 8 类）
+// _scripts/baseline/selftest.mjs —— 常驻反向自证清单（v443 F5：5 类 → 8 类；v446：8 类 → 17 类）
 // ---------------------------------------------------------------------------
 // 形式与以前一致：**故意把卡改坏一处 → 那条比较器必须报错**。抓不到就说明该支路形同虚设。
 // v441 体检 F5 指出的缺口：常驻只测丹瑾一家的 5 类（panel/case/comp/unit/rotation），
@@ -16,7 +16,7 @@ export const DEFAULT_COMPARATORS = { cmpPanel, cmpCase, cmpComp, cmpUnit, cmpRot
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const CHAINLESS = null;      // 自证不带 chainDecl 启发式（只验数值支路）
 
-/** 8 类改坏项（kind 进 report/latest.json 的 selftest 数组，保持旧字段形状） */
+/** 17 类改坏项（kind 进 report/latest.json 的 selftest 数组，保持旧字段形状；v443 8 类 + v446 9 类） */
 export const SELFTESTS = [
   {
     kind: "panel", label: "panel 卡", field: "panel.expect.atkPct（×1.001）",
@@ -109,6 +109,120 @@ export const SELFTESTS = [
       return c;
     },
     compare: (C, eng, copy, t) => C.cmpCase(eng, copy, copy.cases[t.ci], CHAINLESS)
+  },
+  // ★ v446 新增九类（A 批守护面扩容）：comp 逐段 / comp.soloHits / panel.cdmTotal / unit.base 三项 /
+  //   rotation.idx / plan.hitCount / 三类 buff 账本。每条都只改它声称的那一个字段（数字支路不许顺带响），
+  //   probe 保证差异**全部**来自新支路。选靶失败 = 判红（runSelftests 的「选靶失败」分支），不许静默跳过。
+  {
+    kind: "compParts", label: "comp 卡（逐段 targetParts）", field: "多段卡 targetParts[0].dmg ↔ [1].dmg 互换（**总额/行数/段序全不变**）",
+    probe: /^吃\/中 第 \d+ 段/, cmpName: "cmpComp（targetParts 逐段支路，v446 F6）",
+    find: (ctx) => {
+      // v444 §1.4-补：全池只有 2 张多段卡（奥古斯塔 z31/c6nuting、相里要 e21/afterR1）——
+      //   必须全池找「段数≥2 且两段值不同」的样本；找不到就选靶失败判红，否则这道闸的自证会退化成空跑。
+      for (const c of ctx.cards || []) {
+        for (let ci = 0; ci < (c.comps || []).length; ci++) {
+          const tp = c.comps[ci].expect && c.comps[ci].expect.targetParts;
+          if (Array.isArray(tp) && tp.length >= 2 && tp[0].dmg !== tp[1].dmg) return { id: c.comps[ci].id, obj: c, ci };
+        }
+      }
+      return null;
+    },
+    tamper: (t) => { const c = clone(t.obj); const p = c.comps[t.ci].expect.targetParts; const a = p[0].dmg; p[0].dmg = p[1].dmg; p[1].dmg = a; return c; },
+    compare: (C, eng, copy, t) => C.cmpComp(eng, copy.comps[t.ci])
+  },
+  {
+    kind: "compSoloHits", label: "comp 卡（对照侧行数 soloHits）", field: "expect.soloHits（+1）",
+    probe: /^对照侧命中行数/, cmpName: "cmpComp（soloHits 支路，v446）",
+    find: (ctx) => {
+      const c = (ctx.cards || []).find((x) => (x.comps || []).length && x.comps[0].expect && typeof x.comps[0].expect.soloHits === "number");
+      return c ? { id: c.comps[0].id, obj: c, ci: 0 } : null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.comps[t.ci].expect.soloHits += 1; return c; },
+    compare: (C, eng, copy, t) => C.cmpComp(eng, copy.comps[t.ci])
+  },
+  {
+    kind: "panelCdmTotal", label: "panel 卡（cdmTotal）", field: "panel.expect.cdmTotal（×1.001）",
+    probe: /^cdmTotal /, cmpName: "cmpPanel（cdmTotal 支路，v446）",
+    find: (ctx) => (ctx.cards[0] && typeof ctx.cards[0].panel.expect.cdmTotal === "number" ? { id: `panel/${ctx.cards[0].chr}`, obj: ctx.cards[0] } : null),
+    tamper: (t) => { const c = clone(t.obj); c.panel.expect.cdmTotal = +(c.panel.expect.cdmTotal * 1.001).toFixed(4); return c; },
+    compare: (C, eng, copy) => C.cmpPanel(eng, copy)
+  },
+  {
+    kind: "unitBase", label: "unit 卡（基座三项 dmg/dmgMult/deepMult）", field: "expect.base.dmg/dmgMult/deepMult（各 +0.001）",
+    probe: /^基准 (dmg|dmgMult|deepMult) /, cmpName: "cmpUnit（base 三项支路，v446）",
+    find: (ctx) => {
+      const c = (ctx.cards || []).find((x) => (x.units || []).length && x.units[0].expect && x.units[0].expect.base && typeof x.units[0].expect.base.dmg === "number");
+      return c ? { id: c.units[0].id, obj: c, ui: 0 } : null;
+    },
+    tamper: (t) => { const c = clone(t.obj); const b = c.units[t.ui].expect.base; b.dmg = +(b.dmg + 0.001).toFixed(6); b.dmgMult = +(b.dmgMult + 0.001).toFixed(6); b.deepMult = +(b.deepMult + 0.001).toFixed(6); return c; },
+    compare: (C, eng, copy, t) => C.cmpUnit(eng, copy, copy.units[t.ui])
+  },
+  {
+    kind: "rotationIdx", label: "rotation 卡（逐击命中序号 idx）", field: "expect.hits[0].idx（+1，sid/dmg 不动）",
+    probe: /^第 \d+ 行 .* 命中序号/, cmpName: "cmpRotation（idx 支路，v446）",
+    find: (ctx) => {
+      const r = (ctx.roleRots || []).find((x) => x.expect && (x.expect.hits || []).length && typeof x.expect.hits[0].idx === "number");
+      return r ? { id: r.id, obj: r } : null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.expect.hits[0].idx += 1; return c; },
+    compare: (C, eng, copy) => C.cmpRotation(eng, copy)
+  },
+  {
+    kind: "planHitCount", label: "plan 卡（命中行数 hitCount）", field: "expect.hitCount（+1）",
+    probe: /^命中行数 /, cmpName: "cmpPlan（hitCount 支路，v446）",
+    find: (ctx) => {
+      const p = (ctx.planRots || []).find((x) => x.plan && x.expect && typeof x.expect.hitCount === "number");
+      return p ? { id: p.id, obj: p } : null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.expect.hitCount += 1; return c; },
+    compare: (C, eng, copy) => C.cmpPlan(eng, copy)
+  },
+  {
+    kind: "caseBuffIds", label: "case 卡（buff 账本）", field: "首个非空 rows[ri].buffIds 删一个真 id（**数字全不变**）",
+    probe: /^c\d+ buff账本 \+/, cmpName: "cmpCase（buffIds 账本支路，v446）",
+    find: (ctx) => {
+      for (const c of ctx.cards || []) {
+        for (let ci = 0; ci < (c.cases || []).length; ci++) {
+          const rows = c.cases[ci].rows || [];
+          for (let ri = 0; ri < rows.length; ri++) {
+            if (Array.isArray(rows[ri].buffIds) && rows[ri].buffIds.length) return { id: `${c.cases[ci].id} c${rows[ri].chain}`, obj: c, ci, ri };
+          }
+        }
+      }
+      return null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.cases[t.ci].rows[t.ri].buffIds.splice(0, 1); return c; },
+    compare: (C, eng, copy, t) => C.cmpCase(eng, copy, copy.cases[t.ci], CHAINLESS)
+  },
+  {
+    kind: "compBuffIds", label: "comp 卡（吃/中侧 buff 账本）", field: "expect.targetBuffIds 删一个真 id（**数字全不变**）",
+    probe: /^吃\/中侧 buff账本 \+/, cmpName: "cmpComp（targetBuffIds 账本支路，v446）",
+    find: (ctx) => {
+      for (const c of ctx.cards || []) {
+        for (let ci = 0; ci < (c.comps || []).length; ci++) {
+          const ids = c.comps[ci].expect && c.comps[ci].expect.targetBuffIds;
+          if (Array.isArray(ids) && ids.length) return { id: c.comps[ci].id, obj: c, ci };
+        }
+      }
+      return null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.comps[t.ci].expect.targetBuffIds.splice(0, 1); return c; },
+    compare: (C, eng, copy, t) => C.cmpComp(eng, copy.comps[t.ci])
+  },
+  {
+    kind: "rotationBuffIds", label: "rotation 卡（逐击 buff 账本）", field: "首个非空 expect.hits[hi].buffIds 删一个真 id（**数字全不变**）",
+    probe: /^第 \d+ 行 .* buff账本 \+/, cmpName: "cmpRotation（逐击 buffIds 账本支路，v446）",
+    find: (ctx) => {
+      for (const r of ctx.roleRots || []) {
+        const hits = (r.expect && r.expect.hits) || [];
+        for (let hi = 0; hi < hits.length; hi++) {
+          if (Array.isArray(hits[hi].buffIds) && hits[hi].buffIds.length) return { id: `${r.id} 第${hi + 1}行`, obj: r, hi };
+        }
+      }
+      return null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.expect.hits[t.hi].buffIds.splice(0, 1); return c; },
+    compare: (C, eng, copy) => C.cmpRotation(eng, copy)
   }
 ];
 

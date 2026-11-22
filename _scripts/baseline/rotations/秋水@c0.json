@@ -219,52 +219,62 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 449.392
+    "dmg": 449.392,
+    "buffIds": []
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 749.034
+    "dmg": 749.034,
+    "buffIds": []
    },
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 878.88
+    "dmg": 878.88,
+    "buffIds": []
    },
    {
     "sid": "a1",
     "idx": 4,
-    "dmg": 449.392
+    "dmg": 449.392,
+    "buffIds": []
    },
    {
     "sid": "空1",
     "idx": 5,
-    "dmg": 842.699
+    "dmg": 842.699,
+    "buffIds": []
    },
    {
     "sid": "a6",
     "idx": 6,
-    "dmg": 658.954
+    "dmg": 658.954,
+    "buffIds": []
    },
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 5617.334
+    "dmg": 5617.334,
+    "buffIds": []
    },
    {
     "sid": "a7",
     "idx": 8,
-    "dmg": 1482.508
+    "dmg": 1482.508,
+    "buffIds": []
    },
    {
     "sid": "变1",
     "idx": 9,
-    "dmg": 2808.667
+    "dmg": 2808.667,
+    "buffIds": []
    },
    {
     "sid": "延1",
     "idx": 10,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": []
    }
   ],
   "hitCount": 10,

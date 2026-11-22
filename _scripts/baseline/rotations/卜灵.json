@@ -194,32 +194,59 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 2339.962
+    "dmg": 2339.962,
+    "buffIds": [
+     "wp:卜灵:0",
+     "wp:卜灵:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 11166.035
+    "dmg": 11166.035,
+    "buffIds": [
+     "bl_c1_crit",
+     "wp:卜灵:0",
+     "wp:卜灵:top:er"
+    ]
    },
    {
     "sid": "z01",
     "idx": 3,
-    "dmg": 4784.794
+    "dmg": 4784.794,
+    "buffIds": [
+     "wp:卜灵:0",
+     "wp:卜灵:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 380.051
+    "dmg": 380.051,
+    "buffIds": [
+     "wp:卜灵:0",
+     "wp:卜灵:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 5,
-    "dmg": 2339.962
+    "dmg": 2339.962,
+    "buffIds": [
+     "wp:卜灵:0",
+     "wp:卜灵:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 6,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bl_outro_deep",
+     "bl_sanji",
+     "wp:卜灵:0",
+     "wp:卜灵:top:er"
+    ]
    }
   ],
   "hitCount": 6,

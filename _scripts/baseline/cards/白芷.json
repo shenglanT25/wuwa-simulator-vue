@@ -5,14 +5,14 @@
  "canonKey": "白芷",
  "elem": "冷凝",
  "role": "治疗辅助",
- "generatedAt": "2026-11-20T15:44:39.053Z",
+ "generatedAt": "2026-11-22T09:26:19.650Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,6 +238,10 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -251,6 +255,11 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c1",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -264,6 +273,11 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c1",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -277,6 +291,11 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c1",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -290,6 +309,11 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c1",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -303,6 +327,12 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c1",
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -316,6 +346,12 @@
        "dmg": 5813.077,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c1",
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     }
    ],
@@ -369,6 +405,11 @@
        "dmg": 1419.089,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "set_yin_atk_白芷",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -400,6 +441,11 @@
        "dmg": 1419.089,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "set_yin_atk_白芷",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -431,6 +477,11 @@
        "dmg": 1419.089,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "set_yin_atk_白芷",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -462,6 +513,11 @@
        "dmg": 1419.089,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "set_yin_atk_白芷",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -505,6 +561,12 @@
        "dmg": 1837.493,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "bz_c4_multadd",
+      "set_yin_atk_白芷",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -548,6 +610,13 @@
        "dmg": 1837.493,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "bz_c4_multadd",
+      "set_yin_atk_白芷",
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -591,6 +660,13 @@
        "dmg": 1837.493,
        "auto": 1
       }
+     ],
+     "buffIds": [
+      "bz_c4_multadd",
+      "set_yin_atk_白芷",
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     }
    ],
@@ -626,6 +702,10 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -639,6 +719,10 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -652,6 +736,10 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -665,6 +753,12 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "bz_c3_life",
+      "st_bz_c3",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -678,6 +772,12 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "bz_c3_life",
+      "st_bz_c3",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -691,6 +791,13 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "bz_c3_life",
+      "st_bz_c3",
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -704,6 +811,13 @@
        "dmg": 2437.904,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "bz_c3_life",
+      "st_bz_c3",
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     }
    ],
@@ -739,6 +853,10 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -752,6 +870,10 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -765,6 +887,10 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -778,6 +904,10 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -791,6 +921,10 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -804,6 +938,11 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -817,6 +956,11 @@
        "dmg": 1983.647,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     }
    ],
@@ -852,6 +996,10 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -865,6 +1013,10 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -878,6 +1030,10 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -891,6 +1047,10 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -904,6 +1064,10 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -917,6 +1081,11 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     },
     {
@@ -930,6 +1099,11 @@
        "dmg": 2193.935,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_bz_c5",
+      "wp:白芷:0",
+      "wp:白芷:top:er"
      ]
     }
    ],
@@ -1329,6 +1503,11 @@
     ],
     "soloDmg": 1983.647,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:白芷:0",
+     "wp:白芷:top:er"
+    ],
     "ratio": 1.380000071,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1730,6 +1909,11 @@
     ],
     "soloDmg": 5813.077,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:白芷:0",
+     "wp:白芷:top:er"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

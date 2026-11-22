@@ -414,92 +414,195 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 726.596
+    "dmg": 726.596,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 1403.718
+    "dmg": 1403.718,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 1603.229
+    "dmg": 1603.229,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a04",
     "idx": 4,
-    "dmg": 1830.356
+    "dmg": 1830.356,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "e01",
     "idx": 5,
-    "dmg": 1763.367
+    "dmg": 1763.367,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "e21",
     "idx": 6,
-    "dmg": 1763.367
+    "dmg": 1763.367,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a11",
     "idx": 7,
-    "dmg": 900.68
+    "dmg": 900.68,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a12",
     "idx": 8,
-    "dmg": 1830.241
+    "dmg": 1830.241,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a13",
     "idx": 9,
-    "dmg": 1899.851
+    "dmg": 1899.851,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "a14",
     "idx": 10,
-    "dmg": 1830.01
+    "dmg": 1830.01,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
    },
    {
     "sid": "z1",
     "idx": 11,
-    "dmg": 4622.245
+    "dmg": 4622.245,
+    "buffIds": [
+     "sui_effcap_dyn",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "a14",
     "idx": 12,
-    "dmg": 12436.193
+    "dmg": 12436.193,
+    "buffIds": [
+     "da_echo_atk",
+     "sui_effcap_dyn",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "e11",
     "idx": 13,
-    "dmg": 9760.874
+    "dmg": 9760.874,
+    "buffIds": [
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "e31",
     "idx": 14,
-    "dmg": 1453.23
+    "dmg": 1453.23,
+    "buffIds": [
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "e41",
     "idx": 15,
-    "dmg": 1490.191
+    "dmg": 1490.191,
+    "buffIds": [
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "变1",
     "idx": 16,
-    "dmg": 9117.747
+    "dmg": 9117.747,
+    "buffIds": [
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "延1",
     "idx": 17,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5b",
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 18,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "bbfs_p5b",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk",
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2",
+     "ylhc_p5c"
+    ]
    }
   ],
   "hitCount": 18,

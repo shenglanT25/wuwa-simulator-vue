@@ -5,14 +5,14 @@
  "canonKey": "穗穗",
  "elem": "冷凝",
  "role": "辅助",
- "generatedAt": "2026-11-20T15:44:39.973Z",
+ "generatedAt": "2026-11-22T09:26:20.607Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,10 @@
        "dmg": 900.68,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -261,6 +265,10 @@
        "dmg": 900.68,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -274,6 +282,10 @@
        "dmg": 900.68,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -287,6 +299,10 @@
        "dmg": 900.68,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -300,6 +316,10 @@
        "dmg": 900.68,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -313,6 +333,11 @@
        "dmg": 1801.361,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c5_mult",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -326,6 +351,11 @@
        "dmg": 1801.361,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c5_mult",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     }
    ],
@@ -361,6 +391,10 @@
        "dmg": 1830.01,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -374,6 +408,10 @@
        "dmg": 1830.01,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -387,6 +425,10 @@
        "dmg": 1830.01,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -400,6 +442,10 @@
        "dmg": 1830.01,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -413,6 +459,10 @@
        "dmg": 1830.01,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -426,6 +476,11 @@
        "dmg": 3660.021,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c5_mult",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -439,6 +494,11 @@
        "dmg": 3660.021,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c5_mult",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     }
    ],
@@ -474,6 +534,10 @@
        "dmg": 9760.874,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -487,6 +551,10 @@
        "dmg": 9760.874,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -500,6 +568,10 @@
        "dmg": 9760.874,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -513,6 +585,10 @@
        "dmg": 9760.874,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -526,6 +602,10 @@
        "dmg": 9760.874,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -539,6 +619,10 @@
        "dmg": 9760.874,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -552,6 +636,11 @@
        "dmg": 23875.636,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c6_cdm",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     }
    ],
@@ -587,6 +676,10 @@
        "dmg": 4112.88,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -600,6 +693,10 @@
        "dmg": 4112.88,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -613,6 +710,10 @@
        "dmg": 4112.88,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -626,6 +727,10 @@
        "dmg": 4112.88,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -639,6 +744,10 @@
        "dmg": 4112.88,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -652,6 +761,11 @@
        "dmg": 8225.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c5_mult",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -665,6 +779,11 @@
        "dmg": 8225.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c5_mult",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     }
    ],
@@ -700,6 +819,10 @@
        "dmg": 9117.747,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -713,6 +836,10 @@
        "dmg": 9117.747,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -726,6 +853,10 @@
        "dmg": 9117.747,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -739,6 +870,10 @@
        "dmg": 9117.747,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -752,6 +887,10 @@
        "dmg": 9117.747,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -765,6 +904,10 @@
        "dmg": 9117.747,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     },
     {
@@ -778,6 +921,11 @@
        "dmg": 22302.512,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ss_c6_cdm",
+      "wp:穗穗:top:hpPct",
+      "ylhc_p2"
      ]
     }
    ],
@@ -1190,6 +1338,16 @@
     ],
     "soloDmg": 13643.908,
     "soloHits": 1,
+    "targetBuffIds": [
+     "bbfs_p5a",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "ss_c2_cdm",
+     "sui_effcap_dyn",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ],
     "ratio": 1.158133066,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1604,6 +1762,15 @@
     ],
     "soloDmg": 13643.908,
     "soloHits": 1,
+    "targetBuffIds": [
+     "bbfs_p5a",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "sui_effcap_dyn",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

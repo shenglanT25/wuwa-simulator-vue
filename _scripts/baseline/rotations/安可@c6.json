@@ -214,47 +214,114 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2703.639
+    "dmg": 2703.639,
+    "buffIds": [
+     "ake_c3_hv",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 34008.845
+    "dmg": 34008.845,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 15219.447
+    "dmg": 15219.447,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 8885.994
+    "dmg": 8885.994,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "a22",
     "idx": 5,
-    "dmg": 8453.573
+    "dmg": 8453.573,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 18234.652
+    "dmg": 18234.652,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 39909.886
+    "dmg": 39909.886,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__4_elem_51",
+     "ch__5_skill_52",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 10431.303
+    "dmg": 10431.303,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__4_elem_51",
+     "ch__5_skill_52",
+     "ch__6_atk_53",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 9431.252
+    "dmg": 9431.252,
+    "buffIds": [
+     "ake_c3_hv",
+     "an_c1_elem",
+     "ch__4_elem_51",
+     "ch__5_skill_52",
+     "ch__6_atk_53",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    }
   ],
   "hitCount": 9,

@@ -246,82 +246,171 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 3457.462
+    "dmg": 3457.462,
+    "buffIds": [
+     "jin_t_elem",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 5070.979
+    "dmg": 5070.979,
+    "buffIds": [
+     "jin_t_elem",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "a3",
     "idx": 3,
-    "dmg": 5539.117
+    "dmg": 5539.117,
+    "buffIds": [
+     "jin_t_elem",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "a4",
     "idx": 4,
-    "dmg": 8203.865
+    "dmg": 8203.865,
+    "buffIds": [
+     "jin_t_elem",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "变1",
     "idx": 5,
-    "dmg": 14149.228
+    "dmg": 14149.228,
+    "buffIds": [
+     "jin_pass_ning",
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 13805.9
+    "dmg": 13805.9,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e21",
     "idx": 7,
-    "dmg": 6201.423
+    "dmg": 6201.423,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e22",
     "idx": 8,
-    "dmg": 9093.602
+    "dmg": 9093.602,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e23",
     "idx": 9,
-    "dmg": 11598.103
+    "dmg": 11598.103,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e31",
     "idx": 10,
-    "dmg": 35254.763
+    "dmg": 35254.763,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e41",
     "idx": 11,
-    "dmg": 8351.138
+    "dmg": 8351.138,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e42",
     "idx": 12,
-    "dmg": 180186.967
+    "dmg": 180186.967,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e42",
     "idx": 13,
-    "dmg": 86682.771
+    "dmg": 86682.771,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "e41",
     "idx": 14,
-    "dmg": 8351.138
+    "dmg": 8351.138,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "r1",
     "idx": 15,
-    "dmg": 98807.66
+    "dmg": 98807.66,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    },
    {
     "sid": "延1",
     "idx": 16,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "jin_set5",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ]
    }
   ],
   "hitCount": 16,

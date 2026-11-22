@@ -209,42 +209,76 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 870.88
+    "dmg": 870.88,
+    "buffIds": [
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 3855.837
+    "dmg": 3855.837,
+    "buffIds": [
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 4896.271
+    "dmg": 4896.271,
+    "buffIds": [
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "空11",
     "idx": 4,
-    "dmg": 1555.899
+    "dmg": 1555.899,
+    "buffIds": [
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 4001.511
+    "dmg": 4001.511,
+    "buffIds": [
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "r2",
     "idx": 6,
-    "dmg": 200.267
+    "dmg": 200.267,
+    "buffIds": [
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 2102.629
+    "dmg": 2102.629,
+    "buffIds": [
+     "set_yin_atk_维里奈",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "set_yin_atk_维里奈",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    }
   ],
   "hitCount": 8,

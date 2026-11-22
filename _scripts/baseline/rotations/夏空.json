@@ -196,27 +196,64 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 9974.607
+    "dmg": 9974.607,
+    "buffIds": [
+     "wp:夏空:0",
+     "wp:夏空:1",
+     "wp:夏空:top:atk"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 10089.27
+    "dmg": 10089.27,
+    "buffIds": [
+     "lyjs_p5a",
+     "lyjs_p5b",
+     "wp:夏空:0",
+     "wp:夏空:1",
+     "wp:夏空:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 51754.685
+    "dmg": 51754.685,
+    "buffIds": [
+     "lyjs_p5a",
+     "lyjs_p5b",
+     "wp:夏空:0",
+     "wp:夏空:1",
+     "wp:夏空:top:atk",
+     "xk_talent_z21"
+    ]
    },
    {
     "sid": "r01",
     "idx": 4,
-    "dmg": 66494.324
+    "dmg": 66494.324,
+    "buffIds": [
+     "auto_shield_now",
+     "lyjs_p5a",
+     "lyjs_p5b",
+     "wp:夏空:0",
+     "wp:夏空:1",
+     "wp:夏空:top:atk"
+    ]
    },
    {
     "sid": "a4",
     "idx": 5,
-    "dmg": 16280.692
+    "dmg": 16280.692,
+    "buffIds": [
+     "auto_shield_夏空",
+     "lyjs_p5a",
+     "lyjs_p5b",
+     "wp:夏空:0",
+     "wp:夏空:1",
+     "wp:夏空:top:atk",
+     "xk_yinlv_elem"
+    ]
    }
   ],
   "hitCount": 5,

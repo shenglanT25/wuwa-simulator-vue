@@ -201,32 +201,86 @@
    {
     "sid": "e1",
     "idx": 1,
-    "dmg": 24407.17
+    "dmg": 24407.17,
+    "buffIds": [
+     "lok_c1_interrupt",
+     "lok_pass_atk",
+     "wp:lok:top:atk"
+    ]
    },
    {
     "sid": "z11",
     "idx": 2,
-    "dmg": 56257.814
+    "dmg": 56257.814,
+    "buffIds": [
+     "lok_c1_interrupt",
+     "lok_c4_mult",
+     "lok_c5_z",
+     "lok_pass_atk",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ]
    },
    {
     "sid": "z12",
     "idx": 3,
-    "dmg": 61633.714
+    "dmg": 61633.714,
+    "buffIds": [
+     "lok_c1_interrupt",
+     "lok_c2_elem",
+     "lok_c4_mult",
+     "lok_c5_z",
+     "lok_pass_atk",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ]
    },
    {
     "sid": "z13",
     "idx": 4,
-    "dmg": 67246.525
+    "dmg": 67246.525,
+    "buffIds": [
+     "lok_c1_interrupt",
+     "lok_c2_elem",
+     "lok_c4_mult",
+     "lok_c5_z",
+     "lok_pass_atk",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 160795.303
+    "dmg": 160795.303,
+    "buffIds": [
+     "lok_c1_interrupt",
+     "lok_c2_elem",
+     "lok_c2_elem_full",
+     "lok_c5_mult",
+     "lok_c5_z",
+     "lok_pass_atk",
+     "lok_q_atkfix",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 6,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lok_c1_interrupt",
+     "lok_c2_elem",
+     "lok_c2_elem_full",
+     "lok_pass_atk",
+     "lok_q_atkfix",
+     "lok_set_atk",
+     "lok_yy_deep",
+     "lok_yy_skdeep",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ]
    }
   ],
   "hitCount": 6,

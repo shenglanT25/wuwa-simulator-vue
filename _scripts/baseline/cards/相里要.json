@@ -5,14 +5,14 @@
  "canonKey": "相里要",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-20T15:44:38.733Z",
+ "generatedAt": "2026-11-22T09:26:19.298Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,10 @@
        "dmg": 6155.702,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -261,6 +265,10 @@
        "dmg": 6155.702,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -274,6 +282,11 @@
        "dmg": 6789.213,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -287,6 +300,11 @@
        "dmg": 6789.213,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -300,6 +318,11 @@
        "dmg": 6789.213,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -313,6 +336,11 @@
        "dmg": 6789.213,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -326,6 +354,11 @@
        "dmg": 6789.213,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     }
    ],
@@ -361,6 +394,11 @@
        "dmg": 15798.468,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -374,6 +412,11 @@
        "dmg": 15798.468,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -387,6 +430,12 @@
        "dmg": 17424.359,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -400,6 +449,12 @@
        "dmg": 17424.359,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -413,6 +468,12 @@
        "dmg": 17424.359,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -426,6 +487,12 @@
        "dmg": 17424.359,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -439,6 +506,12 @@
        "dmg": 17424.359,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     }
    ],
@@ -474,6 +547,11 @@
        "dmg": 25344.584,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -523,6 +601,11 @@
        "dmg": 2027.567,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -572,6 +655,12 @@
        "dmg": 2236.233,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -621,6 +710,12 @@
        "dmg": 2236.233,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -670,6 +765,12 @@
        "dmg": 2236.233,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -719,6 +820,12 @@
        "dmg": 2236.233,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -768,6 +875,13 @@
        "dmg": 3935.769,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "mu_20",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     }
    ],
@@ -803,6 +917,11 @@
        "dmg": 58221.059,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -816,6 +935,11 @@
        "dmg": 58221.059,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -829,6 +953,12 @@
        "dmg": 64212.85,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -842,6 +972,12 @@
        "dmg": 64212.85,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -855,6 +991,13 @@
        "dmg": 73033.296,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "ch__4_skill_35",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -868,6 +1011,14 @@
        "dmg": 146066.592,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "ch__4_skill_35",
+      "mu_19",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -881,6 +1032,14 @@
        "dmg": 146066.592,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_34",
+      "ch__4_skill_35",
+      "mu_19",
+      "st_xly_pass2",
+      "wp:相里要:0",
+      "wp:相里要:top:elem:ALL"
      ]
     }
    ],
@@ -916,6 +1075,10 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -929,6 +1092,10 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -942,6 +1109,10 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -955,6 +1126,10 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -968,6 +1143,10 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -981,6 +1160,11 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "mu_18",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     },
     {
@@ -994,6 +1178,11 @@
        "dmg": 0,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "mu_18",
+      "st_xly_pass2",
+      "wp:相里要:top:elem:ALL"
      ]
     }
    ],
@@ -1255,6 +1444,13 @@
     ],
     "soloDmg": 41370.304,
     "soloHits": 7,
+    "targetBuffIds": [
+     "ch__2_cdm_34",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_c3_mult"
+    ],
     "ratio": 1.630000012,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1482,6 +1678,11 @@
     ],
     "soloDmg": 6789.213,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__2_cdm_34",
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1709,6 +1910,12 @@
     ],
     "soloDmg": 58221.059,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ],
     "ratio": 1.027472534,
     "compare": "ratio-range",
     "expectExact": null,

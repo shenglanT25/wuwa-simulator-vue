@@ -5,14 +5,14 @@
  "canonKey": "渊武",
  "elem": "导电",
  "role": "副C/护盾辅",
- "generatedAt": "2026-11-20T15:44:39.207Z",
+ "generatedAt": "2026-11-22T09:26:19.818Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,6 +238,10 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -251,6 +255,11 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -264,6 +273,11 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -277,6 +291,11 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -290,6 +309,11 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -303,6 +327,11 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -316,6 +345,11 @@
        "dmg": 3556.349,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er"
      ]
     }
    ],
@@ -351,6 +385,11 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     },
     {
@@ -364,6 +403,12 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     },
     {
@@ -377,6 +422,12 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     },
     {
@@ -390,6 +441,12 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     },
     {
@@ -403,6 +460,12 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     },
     {
@@ -416,6 +479,12 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     },
     {
@@ -429,6 +498,12 @@
        "dmg": 1824.308,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:0",
+      "wp:渊武:top:er",
+      "wy_pass_jd"
      ]
     }
    ],
@@ -464,6 +539,10 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -477,6 +556,11 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -490,6 +574,11 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -503,6 +592,11 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -516,6 +610,11 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -529,6 +628,11 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -542,6 +646,11 @@
        "dmg": 1718.987,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     }
    ],
@@ -577,6 +686,10 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -590,6 +703,11 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -603,6 +721,11 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -616,6 +739,11 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -629,6 +757,11 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -642,6 +775,11 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -655,6 +793,11 @@
        "dmg": 2278.76,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yw_c1",
+      "wp:渊武:1",
+      "wp:渊武:top:er"
      ]
     }
    ],
@@ -690,6 +833,10 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -703,6 +850,11 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_yw_c1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -716,6 +868,11 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_yw_c1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -729,6 +886,11 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_yw_c1",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -742,6 +904,12 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_yw_c1",
+      "st_yw_c4",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -755,6 +923,12 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_yw_c1",
+      "st_yw_c4",
+      "wp:渊武:top:er"
      ]
     },
     {
@@ -768,6 +942,12 @@
        "dmg": 11016.63,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_yw_c1",
+      "st_yw_c4",
+      "wp:渊武:top:er"
      ]
     }
    ],
@@ -1167,6 +1347,10 @@
     ],
     "soloDmg": 7405.604,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:渊武:top:er"
+    ],
     "ratio": 1.37999993,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1568,6 +1752,12 @@
     ],
     "soloDmg": 1824.308,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:渊武:0",
+     "wp:渊武:top:er",
+     "wy_pass_jd"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

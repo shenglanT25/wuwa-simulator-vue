@@ -5,14 +5,14 @@
  "canonKey": "釉瑚",
  "elem": "冷凝",
  "role": "副C/治疗辅",
- "generatedAt": "2026-11-20T15:44:38.549Z",
+ "generatedAt": "2026-11-22T09:26:19.098Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,6 +238,11 @@
        "dmg": 15085.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -251,6 +256,11 @@
        "dmg": 15085.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -264,6 +274,11 @@
        "dmg": 15085.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -277,6 +292,12 @@
        "dmg": 16175.499,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -290,6 +311,12 @@
        "dmg": 16175.499,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -303,6 +330,12 @@
        "dmg": 16175.499,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -316,6 +349,12 @@
        "dmg": 16175.499,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     }
    ],
@@ -351,6 +390,11 @@
        "dmg": 11887.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -364,6 +408,11 @@
        "dmg": 11887.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -377,6 +426,11 @@
        "dmg": 11887.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -390,6 +444,12 @@
        "dmg": 12746.519,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -403,6 +463,12 @@
        "dmg": 12746.519,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -416,6 +482,12 @@
        "dmg": 12746.519,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -429,6 +501,12 @@
        "dmg": 12746.519,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:0",
+      "wp:釉瑚:top:er"
      ]
     }
    ],
@@ -464,6 +542,10 @@
        "dmg": 12712.676,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -477,6 +559,10 @@
        "dmg": 12712.676,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -490,6 +576,10 @@
        "dmg": 12712.676,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -503,6 +593,11 @@
        "dmg": 13631.525,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -516,6 +611,11 @@
        "dmg": 13631.525,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -529,6 +629,11 @@
        "dmg": 13631.525,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     },
     {
@@ -542,6 +647,11 @@
        "dmg": 13631.525,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er"
      ]
     }
    ],
@@ -577,6 +687,11 @@
        "dmg": 8361.648,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_t_elem"
      ]
     },
     {
@@ -590,6 +705,11 @@
        "dmg": 8361.648,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_t_elem"
      ]
     },
     {
@@ -603,6 +723,11 @@
        "dmg": 8361.648,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_t_elem"
      ]
     },
     {
@@ -616,6 +741,12 @@
        "dmg": 8966.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_t_elem"
      ]
     },
     {
@@ -629,6 +760,12 @@
        "dmg": 8966.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_t_elem"
      ]
     },
     {
@@ -642,6 +779,13 @@
        "dmg": 9857.309,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_c5_crit",
+      "yh_t_elem"
      ]
     },
     {
@@ -655,6 +799,13 @@
        "dmg": 9857.309,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_atk_69",
+      "st_yh_pass1",
+      "wp:釉瑚:top:er",
+      "yh_c5_crit",
+      "yh_t_elem"
      ]
     }
    ],
@@ -895,6 +1046,12 @@
     ],
     "soloDmg": 15085.17,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er",
+     "yh_combo"
+    ],
     "ratio": 2.749999901,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1137,6 +1294,12 @@
     ],
     "soloDmg": 15085.17,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:top:er",
+     "yh_combo"
+    ],
     "ratio": 4.499999867,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1379,6 +1542,12 @@
     ],
     "soloDmg": 1840.908,
     "soloHits": 1,
+    "targetBuffIds": [
+     "st_yh_pass1",
+     "wp:釉瑚:0",
+     "wp:釉瑚:1",
+     "wp:釉瑚:top:er"
+    ],
     "ratio": 1.054944625,
     "compare": "ratio-range",
     "expectExact": null,

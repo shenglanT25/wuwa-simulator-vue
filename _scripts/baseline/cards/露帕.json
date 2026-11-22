@@ -5,14 +5,14 @@
  "canonKey": "露帕",
  "elem": "热熔",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-20T15:44:38.154Z",
+ "generatedAt": "2026-11-22T09:26:18.682Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,11 @@
        "dmg": 58897.829,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -261,6 +266,11 @@
        "dmg": 58897.829,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -274,6 +284,11 @@
        "dmg": 58897.829,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -287,6 +302,12 @@
        "dmg": 117795.659,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lupa_c3_mult",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -300,6 +321,12 @@
        "dmg": 117795.659,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lupa_c3_mult",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -313,6 +340,13 @@
        "dmg": 135465.008,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lp_c5_skdeep",
+      "lupa_c3_mult",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -326,6 +360,14 @@
        "dmg": 160023.954,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lp_c5_skdeep",
+      "lupa_c3_mult",
+      "lupa_c6_def",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     }
    ],
@@ -361,6 +403,10 @@
        "dmg": 41759.456,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -374,6 +420,10 @@
        "dmg": 41759.456,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -387,6 +437,10 @@
        "dmg": 41759.456,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -400,6 +454,10 @@
        "dmg": 41759.456,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -413,6 +471,11 @@
        "dmg": 93958.776,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "mu_15",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -426,6 +489,11 @@
        "dmg": 93958.776,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "mu_15",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -439,6 +507,12 @@
        "dmg": 110992.905,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lupa_c6_def",
+      "mu_15",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     }
    ],
@@ -474,6 +548,11 @@
        "dmg": 48713.303,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -487,6 +566,12 @@
        "dmg": 56106.467,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lupa_c1_crit",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -500,6 +585,13 @@
        "dmg": 65864.113,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_elem_27",
+      "lupa_c1_crit",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -513,6 +605,14 @@
        "dmg": 76841.466,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_elem_27",
+      "lupa_c1_crit",
+      "lupa_c3_res",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -526,6 +626,14 @@
        "dmg": 76841.466,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_elem_27",
+      "lupa_c1_crit",
+      "lupa_c3_res",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -539,6 +647,14 @@
        "dmg": 76841.466,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_elem_27",
+      "lupa_c1_crit",
+      "lupa_c3_res",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -552,6 +668,15 @@
        "dmg": 90772.336,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_elem_27",
+      "lupa_c1_crit",
+      "lupa_c3_res",
+      "lupa_c6_def",
+      "wp:露帕:0",
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     }
    ],
@@ -587,6 +712,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -600,6 +729,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -613,6 +746,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -626,6 +763,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -639,6 +780,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -652,6 +797,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -665,6 +814,10 @@
        "dmg": 4790.364,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     }
    ],
@@ -700,6 +853,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -713,6 +870,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -726,6 +887,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -739,6 +904,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -752,6 +921,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -765,6 +938,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     },
     {
@@ -778,6 +955,10 @@
        "dmg": 17317.038,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:露帕:1",
+      "wp:露帕:top:atk"
      ]
     }
    ],
@@ -1182,6 +1363,15 @@
     ],
     "soloDmg": 3127.048,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lp_hunt_atk",
+     "lp_hunt_elem",
+     "lp_rong_res",
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
+     "wp:露帕:1"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1588,6 +1778,16 @@
     ],
     "soloDmg": 3127.048,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__2_elem_27",
+     "lp_hunt_atk",
+     "lp_hunt_elem",
+     "lupa_c3_res",
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
+     "wp:露帕:1"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1989,6 +2189,14 @@
     ],
     "soloDmg": 3127.048,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lp_outro_firedeep",
+     "lp_outro_nadeep",
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
+     "wp:露帕:1"
+    ],
     "ratio": 1.208333227,
     "compare": "ratio-range",
     "expectExact": null,

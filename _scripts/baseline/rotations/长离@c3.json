@@ -231,62 +231,126 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2950.689
+    "dmg": 2950.689,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 3551.032
+    "dmg": 3551.032,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 5470.631
+    "dmg": 5470.631,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a04",
     "idx": 4,
-    "dmg": 8455.839
+    "dmg": 8455.839,
+    "buffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "e1",
     "idx": 5,
-    "dmg": 28798.201
+    "dmg": 28798.201,
+    "buffIds": [
+     "ch__1_deep_36",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 24208.889
+    "dmg": 24208.889,
+    "buffIds": [
+     "ch__1_deep_36",
+     "cl_c2_crit",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "a21",
     "idx": 7,
-    "dmg": 15216.306
+    "dmg": 15216.306,
+    "buffIds": [
+     "ch__1_deep_36",
+     "cl_c2_crit",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 8,
-    "dmg": 55826.799
+    "dmg": 55826.799,
+    "buffIds": [
+     "ch__1_deep_36",
+     "cl_c2_crit",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 101988.877
+    "dmg": 101988.877,
+    "buffIds": [
+     "ch__3_deep_37",
+     "cl_c2_crit",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 10,
-    "dmg": 63868.113
+    "dmg": 63868.113,
+    "buffIds": [
+     "ch__1_deep_36",
+     "cl_c2_crit",
+     "cl_r1_yanfei",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "变1",
     "idx": 11,
-    "dmg": 8665.825
+    "dmg": 8665.825,
+    "buffIds": [
+     "cl_c2_crit",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 12,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "cl_c2_crit",
+     "cl_yy_elemdeep",
+     "cl_yy_skdeep",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ]
    }
   ],
   "hitCount": 12,

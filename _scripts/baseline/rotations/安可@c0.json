@@ -214,47 +214,83 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2703.639
+    "dmg": 2703.639,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 28621.867
+    "dmg": 28621.867,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 14987.679
+    "dmg": 14987.679,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 8760.839
+    "dmg": 8760.839,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "a22",
     "idx": 5,
-    "dmg": 8218.751
+    "dmg": 8218.751,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 12571.804
+    "dmg": 12571.804,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 34719.811
+    "dmg": 34719.811,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 8921.259
+    "dmg": 8921.259,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 7931.803
+    "dmg": 7931.803,
+    "buffIds": [
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ]
    }
   ],
   "hitCount": 9,

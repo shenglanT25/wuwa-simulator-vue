@@ -201,37 +201,73 @@
    {
     "sid": "e11",
     "idx": 1,
-    "dmg": 59170.832
+    "dmg": 59170.832,
+    "buffIds": [
+     "kl_c3_mult",
+     "kl_jl_def",
+     "wp:珂莱塔:top:atk"
+    ]
    },
    {
     "sid": "z11",
     "idx": 2,
-    "dmg": 15716.242
+    "dmg": 15716.242,
+    "buffIds": [
+     "kl_jl_def",
+     "wp:珂莱塔:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 45438.317
+    "dmg": 45438.317,
+    "buffIds": [
+     "kl_jl_def",
+     "wp:珂莱塔:top:atk"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 49948.982
+    "dmg": 49948.982,
+    "buffIds": [
+     "kl_jl_def",
+     "kl_pass_mult",
+     "wp:珂莱塔:0",
+     "wp:珂莱塔:top:atk"
+    ]
    },
    {
     "sid": "e22",
     "idx": 5,
-    "dmg": 135859.967
+    "dmg": 135859.967,
+    "buffIds": [
+     "kl_c2_mult",
+     "kl_jl_def",
+     "kl_pass_mult",
+     "wp:珂莱塔:0",
+     "wp:珂莱塔:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 6,
-    "dmg": 41302.442
+    "dmg": 41302.442,
+    "buffIds": [
+     "kl_jl_def",
+     "wp:珂莱塔:0",
+     "wp:珂莱塔:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 53678.613
+    "dmg": 53678.613,
+    "buffIds": [
+     "kl_jl_def",
+     "wp:珂莱塔:0",
+     "wp:珂莱塔:top:atk"
+    ]
    }
   ],
   "hitCount": 7,

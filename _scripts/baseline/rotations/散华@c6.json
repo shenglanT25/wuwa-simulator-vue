@@ -209,42 +209,92 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2630.211
+    "dmg": 2630.211,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 21280.232
+    "dmg": 21280.232,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 27532.687
+    "dmg": 27532.687,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "z22",
     "idx": 4,
-    "dmg": 5877.059
+    "dmg": 5877.059,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "z21",
     "idx": 5,
-    "dmg": 10693.082
+    "dmg": 10693.082,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "ch__6_atk_76",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 49547.877
+    "dmg": 49547.877,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "ch__6_atk_76",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 8518.528
+    "dmg": 8518.528,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "ch__6_atk_76",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__5_cdm_75",
+     "ch__6_atk_76",
+     "st_sh_c2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    }
   ],
   "hitCount": 8,

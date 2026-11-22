@@ -193,22 +193,46 @@
    {
     "sid": "r11",
     "idx": 1,
-    "dmg": 27628.482
+    "dmg": 27628.482,
+    "buffIds": [
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 9830.572
+    "dmg": 9830.572,
+    "buffIds": [
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk",
+     "yn_c1_deep"
+    ]
    },
    {
     "sid": "r31",
     "idx": 3,
-    "dmg": 34174.164
+    "dmg": 34174.164,
+    "buffIds": [
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk",
+     "yn_c1_deep"
+    ]
    },
    {
     "sid": "e4",
     "idx": 4,
-    "dmg": 11585.735
+    "dmg": 11585.735,
+    "buffIds": [
+     "auto_shield_now",
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk",
+     "yn_c1_deep"
+    ]
    }
   ],
   "hitCount": 4,

@@ -5,14 +5,14 @@
  "canonKey": "莫特斐",
  "elem": "热熔",
  "role": "副C/协同攻",
- "generatedAt": "2026-11-20T15:44:39.448Z",
+ "generatedAt": "2026-11-22T09:26:20.065Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,6 +238,9 @@
        "dmg": 5941.534,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -251,6 +254,9 @@
        "dmg": 5941.534,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -264,6 +270,10 @@
        "dmg": 5941.534,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -277,6 +287,11 @@
        "dmg": 6674.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_cdm_84",
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -290,6 +305,12 @@
        "dmg": 6674.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_cdm_84",
+      "st_mtf_c2",
+      "st_mtf_c4",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -303,6 +324,12 @@
        "dmg": 6674.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_cdm_84",
+      "st_mtf_c2",
+      "st_mtf_c4",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -316,6 +343,13 @@
        "dmg": 7228.719,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_cdm_84",
+      "ch__6_atk_85",
+      "st_mtf_c2",
+      "st_mtf_c4",
+      "wp:莫特斐:top:er"
      ]
     }
    ],
@@ -351,6 +385,9 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -364,6 +401,9 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -377,6 +417,10 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -390,6 +434,10 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -403,6 +451,10 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -416,6 +468,10 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -429,6 +485,10 @@
        "dmg": 1188.307,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     }
    ],
@@ -464,6 +524,9 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -477,6 +540,9 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -490,6 +556,10 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -503,6 +573,10 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -516,6 +590,10 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -529,6 +607,10 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -542,6 +624,10 @@
        "dmg": 12702.999,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     }
    ],
@@ -577,6 +663,9 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -590,6 +679,9 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -603,6 +695,10 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -616,6 +712,10 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -629,6 +729,10 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -642,6 +746,10 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -655,6 +763,10 @@
        "dmg": 4756.536,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     }
    ],
@@ -690,6 +802,9 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -703,6 +818,9 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -716,6 +834,10 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -729,6 +851,10 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -742,6 +868,10 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -755,6 +885,10 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     },
     {
@@ -768,6 +902,10 @@
        "dmg": 6312.856,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mtf_c2",
+      "wp:莫特斐:top:er"
      ]
     }
    ],
@@ -1167,6 +1305,10 @@
     ],
     "soloDmg": 4756.536,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__4_skill_43",
+     "wp:莫特斐:top:er"
+    ],
     "ratio": 1.1042536,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1568,6 +1710,10 @@
     ],
     "soloDmg": 12702.999,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__4_skill_43",
+     "wp:莫特斐:top:er"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

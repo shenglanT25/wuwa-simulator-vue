@@ -199,32 +199,61 @@
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 3067.619
+    "dmg": 3067.619,
+    "buffIds": [
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    },
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 8301.499
+    "dmg": 8301.499,
+    "buffIds": [
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    },
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 7350.446
+    "dmg": 7350.446,
+    "buffIds": [
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    },
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 47158.095
+    "dmg": 47158.095,
+    "buffIds": [
+     "auto_shield_now",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 13991.565
+    "dmg": 13991.565,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "wp:布兰特:0",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    },
    {
     "sid": "延1",
     "idx": 6,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "wp:布兰特:0",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
    }
   ],
   "hitCount": 6,

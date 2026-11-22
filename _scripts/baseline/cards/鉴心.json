@@ -5,14 +5,14 @@
  "canonKey": "鉴心",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-20T15:44:39.329Z",
+ "generatedAt": "2026-11-22T09:26:19.946Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -250,6 +250,9 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -263,6 +266,9 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -276,6 +282,10 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -289,6 +299,11 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -302,6 +317,11 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -315,6 +335,12 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -328,6 +354,12 @@
        "dmg": 1176.445,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     }
    ],
@@ -363,6 +395,9 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -376,6 +411,9 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -389,6 +427,10 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -402,6 +444,11 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -415,6 +462,11 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -428,6 +480,12 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -441,6 +499,12 @@
        "dmg": 25090.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     }
    ],
@@ -476,6 +540,10 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -489,6 +557,10 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -502,6 +574,11 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -515,6 +592,12 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -528,6 +611,12 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -541,6 +630,13 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -554,6 +650,13 @@
        "dmg": 13802.164,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:0",
+      "wp:鉴心:top:er"
      ]
     }
    ],
@@ -589,6 +692,9 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -602,6 +708,9 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -615,6 +724,10 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -628,6 +741,11 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -641,6 +759,12 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c4",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -654,6 +778,13 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c4",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -667,6 +798,13 @@
        "dmg": 6584.997,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c4",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     }
    ],
@@ -702,6 +840,9 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -715,6 +856,10 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c1",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -728,6 +873,11 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c1",
+      "st_jx_c2",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -741,6 +891,12 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c1",
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -754,6 +910,12 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c1",
+      "st_jx_c2",
+      "st_jx_c3",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -767,6 +929,13 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c1",
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     },
     {
@@ -780,6 +949,13 @@
        "dmg": 6665.078,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_jx_c1",
+      "st_jx_c2",
+      "st_jx_c3",
+      "st_jx_c5",
+      "wp:鉴心:top:er"
      ]
     }
    ],
@@ -1181,6 +1357,10 @@
     ],
     "soloDmg": 6584.997,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:鉴心:top:er"
+    ],
     "ratio": 1.379999869,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1584,6 +1764,11 @@
     ],
     "soloDmg": 13802.164,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:鉴心:0",
+     "wp:鉴心:top:er"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

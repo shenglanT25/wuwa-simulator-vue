@@ -211,47 +211,107 @@
    {
     "sid": "z11",
     "idx": 1,
-    "dmg": 10208.909
+    "dmg": 10208.909,
+    "buffIds": [
+     "st_ly_c1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "z12",
     "idx": 2,
-    "dmg": 13351.47
+    "dmg": 13351.47,
+    "buffIds": [
+     "st_ly_c1",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "z14",
     "idx": 3,
-    "dmg": 8327.908
+    "dmg": 8327.908,
+    "buffIds": [
+     "ch__6_skill_58",
+     "st_ly_c1",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 11464.623
+    "dmg": 11464.623,
+    "buffIds": [
+     "ch__6_skill_58",
+     "st_ly_c1",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 5,
-    "dmg": 6662.427
+    "dmg": 6662.427,
+    "buffIds": [
+     "ch__6_skill_58",
+     "st_ly_c1",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 18289.219
+    "dmg": 18289.219,
+    "buffIds": [
+     "ch__6_skill_58",
+     "st_ly_c1",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 9199.346
+    "dmg": 9199.346,
+    "buffIds": [
+     "ch__6_skill_58",
+     "st_ly_c1",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 9145.069
+    "dmg": 9145.069,
+    "buffIds": [
+     "ch__6_skill_58",
+     "st_ly_c1",
+     "st_ly_c2",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 29831.287
+    "dmg": 29831.287,
+    "buffIds": [
+     "ch__4_elem_57",
+     "st_ly_c1",
+     "st_ly_c2",
+     "wp:凌阳:0",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ]
    }
   ],
   "hitCount": 9,

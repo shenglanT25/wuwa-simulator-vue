@@ -249,92 +249,241 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2365.224
+    "dmg": 2365.224,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 3077.172
+    "dmg": 3077.172,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 3534.003
+    "dmg": 3534.003,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 1087.385
+    "dmg": 1087.385,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "s01",
     "idx": 5,
-    "dmg": 6795.837
+    "dmg": 6795.837,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 6050.38
+    "dmg": 6050.38,
+    "buffIds": [
+     "lbk_c4_cdm",
+     "lbk_c4_def",
+     "lbk_c6_skl",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 6050.38
+    "dmg": 6050.38,
+    "buffIds": [
+     "lbk_c4_cdm",
+     "lbk_c4_def",
+     "lbk_c6_skl",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z31",
     "idx": 8,
-    "dmg": 8528.791
+    "dmg": 8528.791,
+    "buffIds": [
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z31",
     "idx": 9,
-    "dmg": 19302.7
+    "dmg": 19302.7,
+    "buffIds": [
+     "lbk_c4_cdm",
+     "lbk_c6_skl",
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z41",
     "idx": 10,
-    "dmg": 7971.369
+    "dmg": 7971.369,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c4_def",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_hb30",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z41",
     "idx": 11,
-    "dmg": 25775.066
+    "dmg": 25775.066,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c4_def",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_hb30",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z11",
     "idx": 12,
-    "dmg": 3597.723
+    "dmg": 3597.723,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "r01",
     "idx": 13,
-    "dmg": 1031.317
+    "dmg": 1031.317,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "reb_c3_mult"
+    ]
    },
    {
     "sid": "r02",
     "idx": 14,
-    "dmg": 27000.977
+    "dmg": 27000.977,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "reb_c3_mult"
+    ]
    },
    {
     "sid": "变01",
     "idx": 15,
-    "dmg": 9655.346
+    "dmg": 9655.346,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_c4_cdm",
+     "lbk_c4_def",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "变11",
     "idx": 16,
-    "dmg": 7241.51
+    "dmg": 7241.51,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_c4_cdm",
+     "lbk_c4_def",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "延1",
     "idx": 17,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 18,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lbk_c1_mult",
+     "lbk_c2_deep",
+     "lbk_c2_elem",
+     "lbk_c4_cdm",
+     "lbk_c4_def",
+     "lbk_c5_skl",
+     "lbk_c6_skl",
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def",
+     "reb_c3_mult"
+    ]
    }
   ],
   "hitCount": 18,

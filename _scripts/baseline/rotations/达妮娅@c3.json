@@ -263,127 +263,377 @@
    {
     "sid": "变01",
     "idx": 1,
-    "dmg": 5561.916
+    "dmg": 5561.916,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_echo_atk",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 5539.9
+    "dmg": 5539.9,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a12",
     "idx": 3,
-    "dmg": 14231.368
+    "dmg": 14231.368,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a13",
     "idx": 4,
-    "dmg": 9466.841
+    "dmg": 9466.841,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a14",
     "idx": 5,
-    "dmg": 17974.708
+    "dmg": 17974.708,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 135483.142
+    "dmg": 135483.142,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "z01",
     "idx": 7,
-    "dmg": 16769.543
+    "dmg": 16769.543,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r01",
     "idx": 8,
-    "dmg": 14734.223
+    "dmg": 14734.223,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_r01",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r02",
     "idx": 9,
-    "dmg": 66850.963
+    "dmg": 66850.963,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_r01",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r21",
     "idx": 10,
-    "dmg": 40222.317
+    "dmg": 40222.317,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "z11",
     "idx": 11,
-    "dmg": 15740.744
+    "dmg": 15740.744,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "e11",
     "idx": 12,
-    "dmg": 10502.15
+    "dmg": 10502.15,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 13,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "bbfs_p5b",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a04",
     "idx": 14,
-    "dmg": 7873.895
+    "dmg": 7873.895,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "e01",
     "idx": 15,
-    "dmg": 8496.879
+    "dmg": 8496.879,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r31",
     "idx": 16,
-    "dmg": 130124.629
+    "dmg": 130124.629,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c3_r31",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 17,
-    "dmg": 13790.826
+    "dmg": 13790.826,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 18,
-    "dmg": 13790.826
+    "dmg": 13790.826,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 19,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_r01",
+     "da_c3_r31",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 20,
-    "dmg": 13790.826
+    "dmg": 13790.826,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 21,
-    "dmg": 12248.159
+    "dmg": 12248.159,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 22,
-    "dmg": 12248.159
+    "dmg": 12248.159,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 23,
-    "dmg": 10776.833
+    "dmg": 10776.833,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 24,
-    "dmg": 10776.833
+    "dmg": 10776.833,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 25,
-    "dmg": 10658.406
+    "dmg": 10658.406,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
    }
   ],
   "hitCount": 25,

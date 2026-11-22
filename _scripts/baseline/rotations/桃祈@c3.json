@@ -204,37 +204,93 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 3808.57
+    "dmg": 3808.57,
+    "buffIds": [
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "tq_c2_crit",
+     "wp:桃祈:top:er"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 2765.687
+    "dmg": 2765.687,
+    "buffIds": [
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "tq_c2_crit",
+     "wp:桃祈:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 4944.948
+    "dmg": 4944.948,
+    "buffIds": [
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
    },
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 3029.253
+    "dmg": 3029.253,
+    "buffIds": [
+     "auto_shield_now",
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 17607.464
+    "dmg": 17607.464,
+    "buffIds": [
+     "auto_shield_桃祈",
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 6,
-    "dmg": 8819.491
+    "dmg": 8819.491,
+    "buffIds": [
+     "auto_shield_桃祈",
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_桃祈",
+     "ch__2_cdm_87",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
    }
   ],
   "hitCount": 7,

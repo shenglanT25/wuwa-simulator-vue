@@ -5,14 +5,14 @@
  "canonKey": "chun",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-11-20T15:44:38.591Z",
+ "generatedAt": "2026-11-22T09:26:19.144Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -273,6 +273,14 @@
        "dmg": 23295.968,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -286,6 +294,14 @@
        "dmg": 23295.968,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -299,6 +315,14 @@
        "dmg": 23295.968,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -312,6 +336,15 @@
        "dmg": 28831.064,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -325,6 +358,15 @@
        "dmg": 28831.064,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -338,6 +380,15 @@
        "dmg": 28831.064,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -351,6 +402,15 @@
        "dmg": 28831.064,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     }
    ],
@@ -386,6 +446,14 @@
        "dmg": 8486.879,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -399,6 +467,14 @@
        "dmg": 8486.879,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -412,6 +488,14 @@
        "dmg": 8486.879,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -425,6 +509,15 @@
        "dmg": 10503.352,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -438,6 +531,15 @@
        "dmg": 10503.352,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -451,6 +553,15 @@
        "dmg": 10503.352,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -464,6 +575,16 @@
        "dmg": 26258.381,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c6_mult",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     }
    ],
@@ -499,6 +620,14 @@
        "dmg": 111224.546,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -512,6 +641,14 @@
        "dmg": 111224.546,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -525,6 +662,15 @@
        "dmg": 244694.002,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c2_mult",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -538,6 +684,16 @@
        "dmg": 302833.03,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c2_mult",
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -551,6 +707,16 @@
        "dmg": 302833.03,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c2_mult",
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -564,6 +730,16 @@
        "dmg": 302833.03,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c2_mult",
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -577,6 +753,16 @@
        "dmg": 302833.03,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c2_mult",
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     }
    ],
@@ -612,6 +798,13 @@
        "dmg": 64432.458,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -625,6 +818,13 @@
        "dmg": 64432.458,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -638,6 +838,13 @@
        "dmg": 64432.458,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -651,6 +858,15 @@
        "dmg": 119612.311,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c3_mult",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -664,6 +880,15 @@
        "dmg": 119612.311,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c3_mult",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -677,6 +902,15 @@
        "dmg": 119612.311,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c3_mult",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -690,6 +924,15 @@
        "dmg": 119612.311,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c3_mult",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     }
    ],
@@ -725,6 +968,13 @@
        "dmg": 17623.963,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -738,6 +988,13 @@
        "dmg": 17623.963,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -751,6 +1008,13 @@
        "dmg": 17623.963,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -764,6 +1028,14 @@
        "dmg": 21811.397,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -777,6 +1049,14 @@
        "dmg": 21811.397,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -790,6 +1070,15 @@
        "dmg": 36643.147,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c5_out",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     },
     {
@@ -803,6 +1092,15 @@
        "dmg": 36643.147,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_c5_out",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
      ]
     }
    ],
@@ -1028,6 +1326,17 @@
     ],
     "soloDmg": 28831.064,
     "soloHits": 1,
+    "targetBuffIds": [
+     "chun_c1_cdm",
+     "chun_c3_atk",
+     "chun_c4_skl",
+     "chun_set5",
+     "chun_t_elem",
+     "chun_t_skill",
+     "wp:chun:0",
+     "wp:chun:top:atk",
+     "wp:chun:top:skill:普攻"
+    ],
     "ratio": 1.193539683,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1255,6 +1564,14 @@
     ],
     "soloDmg": 23295.968,
     "soloHits": 1,
+    "targetBuffIds": [
+     "chun_set5",
+     "chun_t_elem",
+     "chun_t_skill",
+     "wp:chun:0",
+     "wp:chun:top:atk",
+     "wp:chun:top:skill:普攻"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1656,6 +1973,15 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "chun_c4_skl",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -2057,6 +2383,13 @@
     ],
     "soloDmg": 3205.831,
     "soloHits": 1,
+    "targetBuffIds": [
+     "chun_c4_skl",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_talent_elem"
+    ],
     "ratio": 1.128865807,
     "compare": "ratio-range",
     "expectExact": null,

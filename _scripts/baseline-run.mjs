@@ -15,6 +15,8 @@
 //   闸2 反向自证 —— 把每类卡各改坏一处，比较器必须报 FAIL（本脚本末尾自动跑；--selftest 只跑这一段）
 //                 ★ v443 F5：5 类 → 8 类（补 plan 卡 / rotation effTotal / case 逐段 parts），
 //                   且改坏之后调的是 comparators.mjs 里那批**生产比较器**（与主循环同一份代码）
+//                 ★ v446：8 类 → 17 类（comp 逐段 / comp.soloHits / panel.cdmTotal / unit.base 三项 /
+//                   rotation.idx / plan.hitCount / case·comp·rotation 三类 buff 账本），新增判定与自证同批落地
 //   闸3 人工抽查 —— verified 卡变化即「权威漂移」（退出码 1），pending 卡变化即「未核基准变化」
 //
 // 三态口径（`verified` 字段，实现见 _scripts/baseline/verified.mjs）：
@@ -100,6 +102,9 @@ for (const c of cards) {
     need(Array.isArray(cp.soloAxis) && cp.soloAxis.length > 0, cp.id, "soloAxis 为空");
     need(cp.expect && Number.isFinite(cp.expect.ratio), cp.id, "expect.ratio 缺失");
     need((cp.panels || []).length >= 1, cp.id, "panels 为空");
+    // ★ v446（F6）：逐段清单必须在位且段数 == 吃/中侧命中行数（v444 p11 实测 137/137 全在位、0 红）
+    need(Array.isArray(cp.expect.targetParts) && cp.expect.targetParts.length === cp.expect.targetHits,
+      cp.id, "targetParts 缺失或段数与 targetHits 不符（逐段闸的存侧前提）");
   }
   for (const u of c.units || []) {
     need(u.compare === "ratio", u.id, "unit 卡必须 compare=ratio");
@@ -215,6 +220,7 @@ if (!SELFTEST_ONLY) {
 // 3. 闸2：常驻反向自证（故意改坏一处，生产比较器必须报错）
 //   ★ v443 F5：5 类 → 8 类，补 plan 卡 / rotation.effTotal 支路 / case 逐段 parts
 //     （v441 §6 现场补做的 D-1 / D-2 / D-3 固化进常驻），清单与判据在 `_scripts/baseline/selftest.mjs`
+//   ★ v446：8 类 → 17 类（新增判定一律同批进常驻自证，不许只加判定不加自证）
 // ============================================================
 const selftest = runSelftests({ eng, ctx: { cards, roleRots, planRots } });
 
@@ -323,7 +329,7 @@ if (!SELFTEST_ONLY) {
   if (insensitive.length) console.log(`\n（链不敏感卡：${insensitive.map((r) => r.id).join(", ")}）`);
 
   // 闸2 结果
-  console.log(`\n【闸2 · 反向自证】（${selftest.length} 类，v443 F5 由 5 类扩到 8 类；改坏后跑的是主循环同一批生产比较器）`);
+  console.log(`\n【闸2 · 反向自证】（${selftest.length} 类，v443 F5 由 5 类扩到 8 类、v446 再扩到 17 类；改坏后跑的是主循环同一批生产比较器）`);
   let stOk = true;
   selftest.forEach((s, i) => {
     console.log(`  ${s.detected ? "✓" : "✗"} [${i + 1}/${selftest.length}] ${s.kind}（${s.card}）→ ${s.detected ? "被抓到" : "没抓到！这条支路形同虚设"} ｜ 改坏处=${s.field} ｜ ${s.how}`);
@@ -377,6 +383,6 @@ if (!SELFTEST_ONLY) {
     console.log(`  ${s.detected ? "✓" : "✗"} 改坏 ${s.kind}（${s.card}）→ ${s.detected ? "被抓到" : "没抓到！"} ｜ 改坏处=${s.field} ｜ ${s.how}`);
     if (!s.detected) stOk = false;
   }
-  console.log(stOk ? `结论：✓ ${selftest.length} 条改坏全部被抓到（v443 F5 起含 plan / effTotal / parts 三类）` : "结论：✗ 有比较器抓不到改动");
+  console.log(stOk ? `结论：✓ ${selftest.length} 条改坏全部被抓到（v443 F5 起含 plan / effTotal / parts；v446 起含 comp 逐段 / soloHits / cdmTotal / unit.base / rotation.idx / plan.hitCount / 三类 buff 账本）` : "结论：✗ 有比较器抓不到改动");
   process.exit(stOk ? 0 : 1);
 }

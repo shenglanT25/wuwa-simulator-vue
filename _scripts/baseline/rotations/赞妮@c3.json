@@ -204,37 +204,93 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 12155.231
+    "dmg": 12155.231,
+    "buffIds": [
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_talent_elem"
+    ]
    },
    {
     "sid": "r01",
     "idx": 2,
-    "dmg": 19166.753
+    "dmg": 19166.753,
+    "buffIds": [
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_talent_elem"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 24719.06
+    "dmg": 24719.06,
+    "buffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ]
    },
    {
     "sid": "z12",
     "idx": 4,
-    "dmg": 52726.784
+    "dmg": 52726.784,
+    "buffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ]
    },
    {
     "sid": "z13",
     "idx": 5,
-    "dmg": 98924.731
+    "dmg": 98924.731,
+    "buffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ]
    },
    {
     "sid": "r11",
     "idx": 6,
-    "dmg": 109240.027
+    "dmg": 109240.027,
+    "buffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_c3_dyn",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 26212.179
+    "dmg": 26212.179,
+    "buffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ]
    }
   ],
   "hitCount": 7,

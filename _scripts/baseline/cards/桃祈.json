@@ -5,14 +5,14 @@
  "canonKey": "桃祈",
  "elem": "湮灭",
  "role": "副C/护盾辅",
- "generatedAt": "2026-11-20T15:44:39.171Z",
+ "generatedAt": "2026-11-22T09:26:19.779Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,6 +238,9 @@
        "dmg": 2245.22,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -251,6 +254,10 @@
        "dmg": 2245.22,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_tq_c1",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -264,6 +271,12 @@
        "dmg": 2765.687,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -277,6 +290,12 @@
        "dmg": 2765.687,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -290,6 +309,14 @@
        "dmg": 3966.071,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c4",
+      "tq_c2_crit",
+      "tq_c4_def",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -303,6 +330,14 @@
        "dmg": 3966.071,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c4",
+      "tq_c2_crit",
+      "tq_c4_def",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -316,6 +351,16 @@
        "dmg": 4828.261,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c4",
+      "tq_c2_crit",
+      "tq_c4_def",
+      "tq_c6_hv",
+      "tq_c6_na",
+      "wp:桃祈:top:er"
      ]
     }
    ],
@@ -351,6 +396,10 @@
        "dmg": 4014.372,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -364,6 +413,11 @@
        "dmg": 4014.372,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_tq_c1",
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -377,6 +431,13 @@
        "dmg": 4944.948,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -390,6 +451,14 @@
        "dmg": 4944.948,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c3",
+      "tq_c2_crit",
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -403,6 +472,14 @@
        "dmg": 4944.948,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c3",
+      "tq_c2_crit",
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -416,6 +493,14 @@
        "dmg": 4944.948,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c3",
+      "tq_c2_crit",
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -429,6 +514,16 @@
        "dmg": 4944.948,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "st_tq_c3",
+      "tq_c2_crit",
+      "tq_c6_hv",
+      "tq_c6_na",
+      "wp:桃祈:0",
+      "wp:桃祈:top:er"
      ]
     }
    ],
@@ -464,6 +559,9 @@
        "dmg": 12829.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -477,6 +575,10 @@
        "dmg": 12829.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_tq_c1",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -490,6 +592,12 @@
        "dmg": 15803.772,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -503,6 +611,12 @@
        "dmg": 15803.772,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -516,6 +630,12 @@
        "dmg": 15803.772,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -529,6 +649,12 @@
        "dmg": 15803.772,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -542,6 +668,14 @@
        "dmg": 15803.772,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "tq_c6_hv",
+      "tq_c6_na",
+      "wp:桃祈:top:er"
      ]
     }
    ],
@@ -577,6 +711,10 @@
        "dmg": 2459.186,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -590,6 +728,11 @@
        "dmg": 2459.186,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "st_tq_c1",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -603,6 +746,13 @@
        "dmg": 3029.253,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -616,6 +766,13 @@
        "dmg": 3029.253,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -629,6 +786,13 @@
        "dmg": 3029.253,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -642,6 +806,14 @@
        "dmg": 4543.879,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "tq_c5_mult",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -655,6 +827,16 @@
        "dmg": 5531.679,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "tq_c5_mult",
+      "tq_c6_hv",
+      "tq_c6_na",
+      "wp:桃祈:top:er"
      ]
     }
    ],
@@ -690,6 +872,9 @@
        "dmg": 7159.777,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -703,6 +888,10 @@
        "dmg": 7159.777,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_tq_c1",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -716,6 +905,12 @@
        "dmg": 8819.491,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -729,6 +924,12 @@
        "dmg": 8819.491,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -742,6 +943,12 @@
        "dmg": 8819.491,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -755,6 +962,12 @@
        "dmg": 8819.491,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "wp:桃祈:top:er"
      ]
     },
     {
@@ -768,6 +981,14 @@
        "dmg": 8819.491,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_cdm_87",
+      "st_tq_c1",
+      "tq_c2_crit",
+      "tq_c6_hv",
+      "tq_c6_na",
+      "wp:桃祈:top:er"
      ]
     }
    ],
@@ -1167,6 +1388,10 @@
     ],
     "soloDmg": 9849.995,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:桃祈:top:er"
+    ],
     "ratio": 1.37999999,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1568,6 +1793,10 @@
     ],
     "soloDmg": 2245.22,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:桃祈:top:er"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

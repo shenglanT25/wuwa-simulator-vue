@@ -209,52 +209,130 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 972.936
+    "dmg": 972.936,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 4338.218
+    "dmg": 4338.218,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c2",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 6400.751
+    "dmg": 6400.751,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c2",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wln_c6_mult",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "r2",
     "idx": 4,
-    "dmg": 227.088
+    "dmg": 227.088,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c2",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "空11",
     "idx": 5,
-    "dmg": 2085.877
+    "dmg": 2085.877,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wln_c6_mult",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "r2",
     "idx": 6,
-    "dmg": 227.088
+    "dmg": 227.088,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 4537.427
+    "dmg": 4537.427,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "r2",
     "idx": 8,
-    "dmg": 227.088
+    "dmg": 227.088,
+    "buffIds": [
+     "ch__4_elem_54",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 9,
-    "dmg": 2384.231
+    "dmg": 2384.231,
+    "buffIds": [
+     "ch__4_elem_54",
+     "set_yin_atk_维里奈",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 10,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__4_elem_54",
+     "set_yin_atk_维里奈",
+     "st_wln_c1",
+     "st_wln_c3",
+     "st_wln_c5",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ]
    }
   ],
   "hitCount": 10,

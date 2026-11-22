@@ -5,14 +5,14 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-20T15:44:37.814Z",
+ "generatedAt": "2026-11-22T09:26:18.326Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -273,6 +273,10 @@
        "dmg": 66564.58,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_talent_elem"
      ]
     },
     {
@@ -286,6 +290,10 @@
        "dmg": 66564.58,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_talent_elem"
      ]
     },
     {
@@ -299,6 +307,11 @@
        "dmg": 76667.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -312,6 +325,11 @@
        "dmg": 76667.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -325,6 +343,11 @@
        "dmg": 76667.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -338,6 +361,11 @@
        "dmg": 76667.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -351,6 +379,11 @@
        "dmg": 76667.012,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     }
    ],
@@ -386,6 +419,14 @@
        "dmg": 52007.218,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -399,6 +440,14 @@
        "dmg": 52007.218,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -412,6 +461,15 @@
        "dmg": 52726.784,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -425,6 +483,15 @@
        "dmg": 52726.784,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -438,6 +505,15 @@
        "dmg": 52726.784,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -451,6 +527,15 @@
        "dmg": 52726.784,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -464,6 +549,16 @@
        "dmg": 73817.497,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c6",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     }
    ],
@@ -499,6 +594,14 @@
        "dmg": 54865.916,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -512,6 +615,14 @@
        "dmg": 54865.916,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -525,6 +636,15 @@
        "dmg": 55625.035,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -538,6 +658,15 @@
        "dmg": 55625.035,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -551,6 +680,15 @@
        "dmg": 55625.035,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -564,6 +702,15 @@
        "dmg": 55625.035,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -577,6 +724,17 @@
        "dmg": 100267.799,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:0",
+      "wp:zan:1",
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c6",
+      "zan_c6_dyn",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     }
    ],
@@ -612,6 +770,10 @@
        "dmg": 16641.145,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_talent_elem"
      ]
     },
     {
@@ -625,6 +787,10 @@
        "dmg": 16641.145,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_talent_elem"
      ]
     },
     {
@@ -638,6 +804,11 @@
        "dmg": 19166.753,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -651,6 +822,11 @@
        "dmg": 19166.753,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -664,6 +840,11 @@
        "dmg": 19166.753,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_talent_elem"
      ]
     },
     {
@@ -677,6 +858,12 @@
        "dmg": 42166.857,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c5_mult",
+      "zan_talent_elem"
      ]
     },
     {
@@ -690,6 +877,12 @@
        "dmg": 42166.857,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c5_mult",
+      "zan_talent_elem"
      ]
     }
    ],
@@ -725,6 +918,13 @@
        "dmg": 23193.774,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_deep",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -738,6 +938,14 @@
        "dmg": 28540.425,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_deep",
+      "zan_dmg",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -751,6 +959,16 @@
        "dmg": 52083.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c2_mult",
+      "zan_deep",
+      "zan_dmg",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -764,6 +982,16 @@
        "dmg": 52083.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c2_mult",
+      "zan_deep",
+      "zan_dmg",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -777,6 +1005,16 @@
        "dmg": 52083.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c2_mult",
+      "zan_deep",
+      "zan_dmg",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -790,6 +1028,16 @@
        "dmg": 52083.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c2_mult",
+      "zan_deep",
+      "zan_dmg",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     },
     {
@@ -803,6 +1051,16 @@
        "dmg": 52083.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:zan:top:atk",
+      "zan_aa",
+      "zan_c2_mult",
+      "zan_deep",
+      "zan_dmg",
+      "zan_set5_crit",
+      "zan_set5_elem",
+      "zan_talent_elem"
      ]
     }
    ],
@@ -1204,6 +1462,17 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "fei_deep",
+     "fei_res",
+     "wp:fei:1",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 2.074074094,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1607,6 +1876,12 @@
     ],
     "soloDmg": 36833.974,
     "soloHits": 1,
+    "targetBuffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "zan_atk"
+    ],
     "ratio": 1.080267554,
     "compare": "ratio-range",
     "expectExact": null,
@@ -2010,6 +2285,11 @@
     ],
     "soloDmg": 36833.974,
     "soloHits": 1,
+    "targetBuffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -2237,6 +2517,14 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.778421051,
     "compare": "ratio-range",
     "expectExact": null,
@@ -2464,6 +2752,17 @@
     ],
     "soloDmg": 100267.799,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_aa",
+     "zan_c6",
+     "zan_c6_dyn",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 3.167882722,
     "compare": "ratio-range",
     "expectExact": null,
@@ -2691,6 +2990,14 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.11120301,
     "compare": "ratio-range",
     "expectExact": null,
@@ -3094,6 +3401,14 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1.11120301,
     "compare": "ratio-range",
     "expectExact": null,
@@ -3497,6 +3812,14 @@
     ],
     "soloDmg": 54865.916,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_set5_elem",
+     "zan_talent_elem"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

@@ -209,52 +209,83 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1804.314
+    "dmg": 1804.314,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 8133.348
+    "dmg": 8133.348,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "a5",
     "idx": 3,
-    "dmg": 4756.536
+    "dmg": 4756.536,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r01",
     "idx": 4,
-    "dmg": 5941.534
+    "dmg": 5941.534,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 5,
-    "dmg": 1188.307
+    "dmg": 1188.307,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 12702.999
+    "dmg": 12702.999,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 1188.307
+    "dmg": 1188.307,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "r11",
     "idx": 8,
-    "dmg": 1188.307
+    "dmg": 1188.307,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 9,
-    "dmg": 6312.856
+    "dmg": 6312.856,
+    "buffIds": [
+     "wp:莫特斐:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 10,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "wp:莫特斐:0",
+     "wp:莫特斐:top:er"
+    ]
    }
   ],
   "hitCount": 10,

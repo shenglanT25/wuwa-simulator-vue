@@ -5,14 +5,14 @@
  "canonKey": "漂泊者-湮灭",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-11-20T15:44:39.571Z",
+ "generatedAt": "2026-11-22T09:26:20.194Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,6 +238,10 @@
        "dmg": 9861.564,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -251,6 +255,11 @@
        "dmg": 9861.564,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -264,6 +273,11 @@
        "dmg": 9861.564,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -277,6 +291,12 @@
        "dmg": 9861.564,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "st_mch_c3",
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -290,6 +310,12 @@
        "dmg": 9861.564,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "st_mch_c3",
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -309,6 +335,12 @@
        "dmg": 4930.782,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "st_mch_c3",
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -328,6 +360,12 @@
        "dmg": 4930.782,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "st_mch_c3",
+      "st_mch_longyin",
+      "wp:漂泊者-湮灭:top:er"
      ]
     }
    ],
@@ -367,6 +405,10 @@
        "dmg": 13923.489,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "mch_pass_biange",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -380,6 +422,11 @@
        "dmg": 13923.489,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_pass_biange",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -393,6 +440,12 @@
        "dmg": 13923.489,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_pass_biange",
+      "st_mch_c2",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -406,6 +459,12 @@
        "dmg": 13923.489,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_pass_biange",
+      "st_mch_c2",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -419,6 +478,13 @@
        "dmg": 15470.544,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_c4_res",
+      "mch_pass_biange",
+      "st_mch_c2",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -432,6 +498,13 @@
        "dmg": 15470.544,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_c4_res",
+      "mch_pass_biange",
+      "st_mch_c2",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -445,6 +518,14 @@
        "dmg": 16007.225,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_c4_res",
+      "mch_c6_crit",
+      "mch_pass_biange",
+      "st_mch_c2",
+      "wp:漂泊者-湮灭:top:er"
      ]
     }
    ],
@@ -480,6 +561,10 @@
        "dmg": 28082.256,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -493,6 +578,11 @@
        "dmg": 32472.395,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -506,6 +596,11 @@
        "dmg": 32472.395,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -519,6 +614,11 @@
        "dmg": 32472.395,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -532,6 +632,11 @@
        "dmg": 32472.395,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -545,6 +650,11 @@
        "dmg": 32472.395,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -558,6 +668,11 @@
        "dmg": 32472.395,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:0",
+      "wp:漂泊者-湮灭:top:er"
      ]
     }
    ],
@@ -593,6 +708,9 @@
        "dmg": 65739.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -606,6 +724,10 @@
        "dmg": 65739.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -619,6 +741,10 @@
        "dmg": 65739.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -632,6 +758,10 @@
        "dmg": 65739.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -645,6 +775,11 @@
        "dmg": 73043.82,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_c4_res",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -658,6 +793,11 @@
        "dmg": 73043.82,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_c4_res",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -671,6 +811,11 @@
        "dmg": 73043.82,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "mch_c4_res",
+      "wp:漂泊者-湮灭:top:er"
      ]
     }
    ],
@@ -706,6 +851,9 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -719,6 +867,10 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -732,6 +884,10 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -745,6 +901,10 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -758,6 +918,10 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -771,6 +935,10 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     },
     {
@@ -784,6 +952,10 @@
        "dmg": 8593.371,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_skill_62",
+      "wp:漂泊者-湮灭:top:er"
      ]
     }
    ],
@@ -1009,6 +1181,11 @@
     ],
     "soloDmg": 2436.539,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:top:er"
+    ],
     "ratio": 1.108695572,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1231,6 +1408,11 @@
     ],
     "soloDmg": 2436.539,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__1_skill_62",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:top:er"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

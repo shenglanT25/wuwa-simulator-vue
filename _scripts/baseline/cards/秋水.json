@@ -5,14 +5,14 @@
  "canonKey": "秋水",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-11-20T15:44:38.888Z",
+ "generatedAt": "2026-11-22T09:26:19.463Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -238,7 +238,8 @@
        "dmg": 658.954,
        "auto": 0
       }
-     ]
+     ],
+     "buffIds": []
     },
     {
      "chain": 1,
@@ -251,6 +252,9 @@
        "dmg": 658.954,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_qs_c1"
      ]
     },
     {
@@ -264,6 +268,10 @@
        "dmg": 687.98,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -277,6 +285,10 @@
        "dmg": 687.98,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -290,6 +302,10 @@
        "dmg": 687.98,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -303,6 +319,11 @@
        "dmg": 759.704,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     },
     {
@@ -316,6 +337,11 @@
        "dmg": 759.704,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     }
    ],
@@ -351,7 +377,8 @@
        "dmg": 1482.508,
        "auto": 0
       }
-     ]
+     ],
+     "buffIds": []
     },
     {
      "chain": 1,
@@ -364,6 +391,9 @@
        "dmg": 1482.508,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_qs_c1"
      ]
     },
     {
@@ -377,6 +407,10 @@
        "dmg": 1547.81,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -390,6 +424,10 @@
        "dmg": 1547.81,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -403,6 +441,10 @@
        "dmg": 1547.81,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -416,6 +458,11 @@
        "dmg": 1709.174,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     },
     {
@@ -429,6 +476,11 @@
        "dmg": 1709.174,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     }
    ],
@@ -464,7 +516,8 @@
        "dmg": 878.88,
        "auto": 0
       }
-     ]
+     ],
+     "buffIds": []
     },
     {
      "chain": 1,
@@ -477,6 +530,9 @@
        "dmg": 878.88,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_qs_c1"
      ]
     },
     {
@@ -490,6 +546,10 @@
        "dmg": 917.593,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -503,6 +563,10 @@
        "dmg": 917.593,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -516,6 +580,11 @@
        "dmg": 1192.871,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "qs_c4_mult",
+      "st_qs_c1"
      ]
     },
     {
@@ -529,6 +598,12 @@
        "dmg": 1348.273,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "qs_c4_mult",
+      "st_qs_c1"
      ]
     },
     {
@@ -542,6 +617,12 @@
        "dmg": 1348.273,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "qs_c4_mult",
+      "st_qs_c1"
      ]
     }
    ],
@@ -577,7 +658,8 @@
        "dmg": 5617.334,
        "auto": 0
       }
-     ]
+     ],
+     "buffIds": []
     },
     {
      "chain": 1,
@@ -590,6 +672,9 @@
        "dmg": 5617.334,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_qs_c1"
      ]
     },
     {
@@ -603,6 +688,10 @@
        "dmg": 5864.766,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -616,6 +705,10 @@
        "dmg": 5864.766,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -629,6 +722,10 @@
        "dmg": 5864.766,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -642,6 +739,11 @@
        "dmg": 6661.609,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     },
     {
@@ -655,6 +757,12 @@
        "dmg": 7034.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "qs_c6_crit",
+      "st_qs_c1"
      ]
     }
    ],
@@ -690,7 +798,8 @@
        "dmg": 3024.957,
        "auto": 0
       }
-     ]
+     ],
+     "buffIds": []
     },
     {
      "chain": 1,
@@ -703,6 +812,9 @@
        "dmg": 3024.957,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "st_qs_c1"
      ]
     },
     {
@@ -716,6 +828,10 @@
        "dmg": 3158.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -729,6 +845,10 @@
        "dmg": 3158.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -742,6 +862,10 @@
        "dmg": 3158.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "st_qs_c1"
      ]
     },
     {
@@ -755,6 +879,11 @@
        "dmg": 3587.304,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     },
     {
@@ -768,6 +897,11 @@
        "dmg": 3587.304,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__2_atk_77",
+      "ch__5_elem_78",
+      "st_qs_c1"
      ]
     }
    ],
@@ -1167,6 +1301,13 @@
     ],
     "soloDmg": 7034.566,
     "soloHits": 1,
+    "targetBuffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "mtf_outro_hv",
+     "qs_c6_crit",
+     "st_qs_c1"
+    ],
     "ratio": 1,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1568,6 +1709,9 @@
     ],
     "soloDmg": 658.954,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv"
+    ],
     "ratio": 1.379999211,
     "compare": "ratio-range",
     "expectExact": null,

@@ -249,82 +249,153 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 1486.244
+    "dmg": 1486.244,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 1933.613
+    "dmg": 1933.613,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 2220.673
+    "dmg": 2220.673,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 683.284
+    "dmg": 683.284,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "s01",
     "idx": 5,
-    "dmg": 4270.322
+    "dmg": 4270.322,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 5418.458
+    "dmg": 5418.458,
+    "buffIds": [
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 5418.458
+    "dmg": 5418.458,
+    "buffIds": [
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z31",
     "idx": 8,
-    "dmg": 8038.896
+    "dmg": 8038.896,
+    "buffIds": [
+     "lbk_mod_cdm"
+    ]
    },
    {
     "sid": "z41",
     "idx": 9,
-    "dmg": 5663.926
+    "dmg": 5663.926,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_hb30",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "z11",
     "idx": 10,
-    "dmg": 3128.454
+    "dmg": 3128.454,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "r01",
     "idx": 11,
-    "dmg": 502.113
+    "dmg": 502.113,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "r02",
     "idx": 12,
-    "dmg": 13145.856
+    "dmg": 13145.856,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "变01",
     "idx": 13,
-    "dmg": 6735.816
+    "dmg": 6735.816,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "变11",
     "idx": 14,
-    "dmg": 5051.862
+    "dmg": 5051.862,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    },
    {
     "sid": "延1",
     "idx": 15,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 16,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lbk_gy_atk",
+     "lbk_gy_atk2",
+     "lbk_hb30",
+     "lbk_mod_cdm",
+     "lbk_mod_def"
+    ]
    }
   ],
   "hitCount": 16,

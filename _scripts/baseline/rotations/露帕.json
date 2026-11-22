@@ -194,27 +194,56 @@
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "wp:露帕:1",
+     "wp:露帕:top:atk"
+    ]
    },
    {
     "sid": "e22",
     "idx": 2,
-    "dmg": 41759.456
+    "dmg": 41759.456,
+    "buffIds": [
+     "wp:露帕:1",
+     "wp:露帕:top:atk"
+    ]
    },
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 48713.303
+    "dmg": 48713.303,
+    "buffIds": [
+     "wp:露帕:0",
+     "wp:露帕:1",
+     "wp:露帕:top:atk"
+    ]
    },
    {
     "sid": "r21",
     "idx": 4,
-    "dmg": 65052.949
+    "dmg": 65052.949,
+    "buffIds": [
+     "lp_hunt_atk",
+     "lp_hunt_elem",
+     "lp_rong_res",
+     "wp:露帕:0",
+     "wp:露帕:1",
+     "wp:露帕:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 5,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "lp_hunt_atk",
+     "lp_hunt_elem",
+     "lp_rong_res",
+     "wp:露帕:0",
+     "wp:露帕:1",
+     "wp:露帕:top:atk"
+    ]
    }
   ],
   "hitCount": 5,

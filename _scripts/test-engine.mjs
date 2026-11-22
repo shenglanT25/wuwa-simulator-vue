@@ -18800,9 +18800,11 @@ ${INJ}
 
   let c455 = false, n455 = "";
   {
-    // ---------- C455（F5）：常驻反向自证从 5 类扩到 8 类，且改坏之后跑的是生产比较器 ----------
+    // ---------- C455（F5）：常驻反向自证 v443 5→8 类、v446 8→17 类，且改坏之后跑的是生产比较器 ----------
     //   v441 体检 F5：plan / effTotal / parts 三条链路从未进常驻（现场补做都能抓到 = 可测但没测）。
     //   F12 的另一半：自证以前自带一份迷你比较器，验的是副本；现在两边共用 comparators.mjs。
+    //   ★ v446：新增判定一律同批进常驻（comp 逐段 / soloHits / cdmTotal / unit.base / rotation.idx /
+    //     plan.hitCount / 三类 buff 账本），不许只加判定不加自证。
     const eng2 = await BL.core.openEngine();
     const cards3 = await readAll(CARD_DIR);
     const rots3 = await readAll(ROT_DIR2);
@@ -18810,7 +18812,9 @@ ${INJ}
     const ctx = { cards: cards3, roleRots, planRots };
     const recs = BL.st.runSelftests({ eng: eng2, ctx });
     const kinds = recs.map((r) => r.kind);
-    const need = ["plan", "rotationEffTotal", "caseParts"];
+    const need = ["plan", "rotationEffTotal", "caseParts",
+      "compParts", "compSoloHits", "panelCdmTotal", "unitBase", "rotationIdx", "planHitCount",
+      "caseBuffIds", "compBuffIds", "rotationBuffIds"];
     const haveNeed = need.every((k) => kinds.includes(k));
     const allCaught = recs.every((r) => r.detected);
     // 同源判据（F12）：baseline-run 里不许再留第二份比较器
@@ -18818,28 +18822,186 @@ ${INJ}
     const singleSource = /comparators\.mjs/.test(srcRun) && /runSelftests\(/.test(srcRun)
       && !/function pct\(/.test(srcRun) && !/if \(!num\(got\[k\], want\)\)/.test(srcRun)
       && !/tamperPanel/.test(srcRun) && !/verifyCardDetected/.test(srcRun);
-    // 反向自证 A（守门人无人守门）：把某条支路摘掉，对应两类必须变成「没抓到」——
-    //   证明这 8 条项真的在依赖那条支路，而不是顺带被别处抓到
+    // 反向自证 A（守门人无人守门）：把某条支路摘掉，对应各类必须变成「没抓到」——
+    //   证明这些项真的在依赖那条支路，而不是顺带被别处抓到
+    //   ★ v446：cmpRotation 被摘时，rotation / rotationEffTotal / rotationIdx / rotationBuffIds 四条都必须瞎
     const weak = Object.assign({}, BL.st.DEFAULT_COMPARATORS, {
-      cmpRotation: () => ({ diffs: [], detail: "（假装 effTotal/cum 支路被摘掉）" })
+      cmpRotation: () => ({ diffs: [], detail: "（假装 effTotal/cum/idx/buffIds 支路被摘掉）" })
     });
     const recsWeak = BL.st.runSelftests({ eng: eng2, ctx, comparators: weak });
     const weakMap = {};
     for (const r of recsWeak) weakMap[r.kind] = r.detected;
     const weakCaught = weakMap.rotation === false && weakMap.rotationEffTotal === false
+      && weakMap.rotationIdx === false && weakMap.rotationBuffIds === false
       && weakMap.panel === true && weakMap.plan === true;
-    // 反向自证 B：选靶清空（卡不存在）时，8 条必须全部判「没抓到」而不是静默通过 —— 防「自证悄悄失效」
+    // 反向自证 B：选靶清空（卡不存在）时，全部必须判「没抓到」而不是静默通过 —— 防「自证悄悄失效」
     const recsNoTarget = BL.st.runSelftests({ eng: eng2, ctx: { cards: [], roleRots: [], planRots: [] } });
     const noTargetRed = recsNoTarget.every((r) => !r.detected) && recsNoTarget.length === recs.length;
-    c455 = recs.length >= 8 && allCaught && haveNeed && singleSource && weakCaught && noTargetRed;
-    n455 = "常驻自证 " + recs.length + " 类（v443 F5 前是 5 类）：" + recs.map((r) => `${r.kind}${r.detected ? "✓" : "✗"}`).join(" ")
-      + " ｜ 三条新点名片：plan=" + kinds.includes("plan") + " effTotal=" + kinds.includes("rotationEffTotal") + " parts=" + kinds.includes("caseParts")
-      + " ｜ 各条改坏处：" + recs.map((r) => r.kind + "→" + String(r.field).slice(0, 24)).join("；").slice(0, 300)
+    c455 = recs.length >= 17 && allCaught && haveNeed && singleSource && weakCaught && noTargetRed;
+    n455 = "常驻自证 " + recs.length + " 类（v443 F5 前是 5 类、v446 前是 8 类）：" + recs.map((r) => `${r.kind}${r.detected ? "✓" : "✗"}`).join(" ")
+      + " ｜ 点名片（v443 三条 + v446 九条）：" + need.map((k) => k + "=" + kinds.includes(k)).join(" ")
+      + " ｜ 各条改坏处：" + recs.map((r) => r.kind + "→" + String(r.field).slice(0, 24)).join("；").slice(0, 400)
       + " ｜ 同一批生产比较器（主循环/自证/C455 三方同源）：baseline-run 已无第二份迷你比较器=" + singleSource
-      + " ｜ 反向自证A（摘掉 cmpRotation 支路）：rotation/effTotal 必须判「没抓到」→ 实测 rotation=" + weakMap.rotation + " effTotal=" + weakMap.rotationEffTotal
-      + "（panel/plan 仍抓到=" + (weakMap.panel && weakMap.plan) + "，说明这 8 条不是顺带过的）"
-      + " ｜ 反向自证B（选靶清空，卡不存在时必须判红而不是静默通过）：" + (noTargetRed ? "8/8 全部判红✓" : "有漏✗");
-    add("C455", "常驻反向自证扩到8类(v443 F5)", c455, n455);
+      + " ｜ 反向自证A（摘掉 cmpRotation 支路）：rotation/effTotal/idx/buffIds 必须判「没抓到」→ 实测 rotation=" + weakMap.rotation + " effTotal=" + weakMap.rotationEffTotal + " idx=" + weakMap.rotationIdx + " buffIds=" + weakMap.rotationBuffIds
+      + "（panel/plan 仍抓到=" + (weakMap.panel && weakMap.plan) + "，说明这些条不是顺带过的）"
+      + " ｜ 反向自证B（选靶清空，卡不存在时必须判红而不是静默通过）：" + (noTargetRed ? recsNoTarget.length + "/" + recsNoTarget.length + " 全部判红✓" : "有漏✗");
+    add("C455", "常驻反向自证17类(v443F5/v446)", c455, n455);
+  }
+
+  let c456 = false, n456 = "";
+  {
+    // ---------- C456（v446 ①②）：comp 逐段 + 同类「存而不比」字段转硬闸 —— 全覆盖 + 反向自证 ----------
+    //   v441 F6 / v444 §1：targetParts 137/137 全存、此前一眼不比，两张多段卡对换序裸奔；
+    //   cdmTotal / unit.base 三项 / rotation.idx / plan.hitCount / comp.soloHits 同属「存而不比」。
+    //   本项把「全卡覆盖 + 缺字段必报 + 换序必被逐段支路抓到（总额支路静默）」钉在生产件上。
+    //   ⚠ 口径红线（v444 §1.5）：**没有**「段和 == 总额」精确闸 —— targetDmg 与 parts[].dmg 是两条舍入路径，
+    //     相里要 e21/afterR1 天然差 0.002，精确闸必假红；逐段用 eq3。
+    const cards4 = await readAll(CARD_DIR);
+    const rots4 = await readAll(ROT_DIR2);
+    const roleRots4 = rots4.filter((r) => !r.plan), planRots4 = rots4.filter((r) => r.plan);
+    let nComp = 0, nParts = 0, nLenOk = 0, nSolo = 0, nMulti = 0; const compBad = [];
+    for (const c of cards4) for (const cp of c.comps || []) {
+      nComp++;
+      const tp = cp.expect && cp.expect.targetParts;
+      if (Array.isArray(tp)) { nParts++; if (tp.length === cp.expect.targetHits) nLenOk++; else compBad.push(cp.id + "(段数≠targetHits)"); if (tp.length > 1) nMulti++; }
+      else compBad.push(cp.id + "(缺targetParts)");
+      if (typeof (cp.expect || {}).soloHits === "number") nSolo++;
+    }
+    let nPanel = 0, nCdm = 0, nUnit = 0, nBase = 0, nRot = 0, nIdx = 0, nPlan = 0, nPhc = 0;
+    for (const c of cards4) {
+      nPanel++; if (typeof (c.panel.expect || {}).cdmTotal === "number") nCdm++;
+      for (const u of c.units || []) { nUnit++; const b = (u.expect || {}).base || {}; if (["dmg", "dmgMult", "deepMult"].every((k) => typeof b[k] === "number")) nBase++; }
+    }
+    for (const r of roleRots4) { nRot++; if ((r.expect.hits || []).length === r.expect.hitCount && (r.expect.hits || []).every((h) => typeof h.idx === "number")) nIdx++; }
+    for (const p of planRots4) { nPlan++; if (typeof (p.expect || {}).hitCount === "number") nPhc++; }
+    const coverageOk = nComp === nParts && nParts === nLenOk && nComp === nSolo && nPanel === nCdm
+      && nUnit === nBase && nRot === nIdx && nPlan === nPhc && compBad.length === 0;
+    // 反向自证（全在生产比较器上、内存改坏、不写盘）
+    const eng4 = await BL.core.openEngine();
+    const clone4 = (x) => JSON.parse(JSON.stringify(x));
+    const multiIdx = (c) => (c.comps || []).findIndex((cp) => (cp.expect.targetParts || []).length >= 2 && cp.expect.targetParts[0].dmg !== cp.expect.targetParts[1].dmg);
+    // ① 多段卡两段互换（总额/行数/段序全不变）→ 必须被逐段支路抓到，且总额支路不许响
+    let swapOk = false, swapNote = "没有多段样本（应判红）";
+    const mc = cards4.find((c) => multiIdx(c) >= 0);
+    let mci = -1;
+    if (mc) {
+      mci = multiIdx(mc);
+      const bad = clone4(mc); const p = bad.comps[mci].expect.targetParts; const t = p[0].dmg; p[0].dmg = p[1].dmg; p[1].dmg = t;
+      const r = BL.cmp.cmpComp(eng4, bad.comps[mci]);
+      swapOk = r.diffs.length > 0 && r.diffs.every((d) => /^吃\/中 第 \d+ 段/.test(d));
+      swapNote = `${mc.comps[mci].id} 互换 → ${r.diffs.length} 处差异全来自逐段支路=${swapOk}（${(r.diffs[0] || "").slice(0, 44)}）`;
+    }
+    // ② 缺字段必报（防「剥键放行」老路）：targetParts / unit.base.dmg / rotation.idx / plan.hitCount / panel.cdmTotal
+    const missOk = {};
+    if (mc && mci >= 0) { const bad = clone4(mc); delete bad.comps[mci].expect.targetParts; const r = BL.cmp.cmpComp(eng4, bad.comps[mci]); missOk.targetParts = r.diffs.some((d) => /逐段清单缺失/.test(d)); }
+    const uc = cards4.find((c) => (c.units || []).length);
+    if (uc) { const bad = clone4(uc); delete bad.units[0].expect.base.dmg; const r = BL.cmp.cmpUnit(eng4, bad, bad.units[0]); missOk.unitBase = r.diffs.some((d) => /^基准 dmg 缺失/.test(d)); }
+    if (roleRots4[0]) { const bad = clone4(roleRots4[0]); delete bad.expect.hits[0].idx; const r = BL.cmp.cmpRotation(eng4, bad); missOk.rotIdx = r.diffs.some((d) => /命中序号/.test(d)); }
+    if (planRots4[0]) { const bad = clone4(planRots4[0]); delete bad.expect.hitCount; const r = BL.cmp.cmpPlan(eng4, bad); missOk.planHitCount = r.diffs.some((d) => /^命中行数/.test(d)); }
+    if (cards4[0]) { const bad = clone4(cards4[0]); delete bad.panel.expect.cdmTotal; const r = BL.cmp.cmpPanel(eng4, bad); missOk.cdmTotal = r.diffs.some((d) => /^cdmTotal/.test(d)); }
+    const allMiss = Object.keys(missOk).length === 5 && Object.values(missOk).every(Boolean);
+    // 源码级：盲区注释已摘 + 新支路在位
+    const srcCmp = await fs.readFile(path.join(WS, "_scripts", "baseline", "comparators.mjs"), "utf8");
+    const blindGone = !/本轮不改判定/.test(srcCmp);
+    const branchesIn = /targetParts/.test(srcCmp) && /soloHits/.test(srcCmp) && /cdmTotal/.test(srcCmp) && /dmgMult/.test(srcCmp) && /命中序号/.test(srcCmp) && /hitCount/.test(srcCmp);
+    c456 = coverageOk && swapOk && allMiss && blindGone && branchesIn;
+    n456 = "覆盖：comp " + nComp + "（targetParts " + nParts + "／段数==targetHits " + nLenOk + "／soloHits " + nSolo + "／多段 " + nMulti + "）"
+      + " ｜ panel.cdmTotal " + nCdm + "/" + nPanel + " ｜ unit.base三项 " + nBase + "/" + nUnit + " ｜ rotation.idx " + nIdx + "/" + nRot + " ｜ plan.hitCount " + nPhc + "/" + nPlan
+      + (compBad.length ? " ｜ ✗ " + compBad.join(", ") : "")
+      + " ｜ 反向①多段互换（总额不变）：" + swapNote
+      + " ｜ 反向②缺字段必报：" + JSON.stringify(missOk)
+      + " ｜ 源码级：「本轮不改判定」盲区注释已摘=" + blindGone + "、新支路在位=" + branchesIn
+      + " ｜ ★ 未加「段和==总额」精确闸（相里要 e21/afterR1 两条舍入路径天然差 0.002，v444 §1.5；逐段用 eq3）";
+    add("C456", "comp逐段与同类字段硬闸(v446)", c456, n456);
+  }
+
+  let c457 = false, n457 = "";
+  {
+    // ---------- C457（v446 ③）：卡记账本字段 buffIds —— 覆盖 + 加/减必抓到且点名 + 旧口径 blindness 反向 ----------
+    //   v445 归因：buffIds 对卡是「不存/不判/不记」三不管 → 奥古斯塔那类「账本变了、数字没变」的变化
+    //   卡结构上永远看不见（v432 层数族就是这么溜过去的）。本批三处一起接：
+    //     存 = gen（case rows[].buffIds / comp expect.targetBuffIds / rotation expect.hits[].buffIds，去重排序完整数组）
+    //     判 = comparators.buffLedgerDiff（集合比，差异点名进/出哪些 id；缺字段 = 硬差异）
+    //     记 = numPaths 不再跳过 buffIds（join("/") 整串进重锁 from→to，relockDiff 字符串按内容比）
+    //   红线（派单）：登记差异 ≠ 消音 —— 只报「摘要不一致」不合格，所以不存 hash 存完整数组。
+    const cards5 = await readAll(CARD_DIR);
+    const rots5 = await readAll(ROT_DIR2);
+    const roleRots5 = rots5.filter((r) => !r.plan), planRots5 = rots5.filter((r) => r.plan);
+    let nRows = 0, nRowsIds = 0, nComp = 0, nCompIds = 0, nHits = 0, nHitIds = 0; const missing = [];
+    for (const c of cards5) {
+      for (const cs of c.cases || []) for (const row of cs.rows || []) { nRows++; if (Array.isArray(row.buffIds)) nRowsIds++; else missing.push(`${cs.id} c${row.chain}`); }
+      for (const cp of c.comps || []) { nComp++; if (Array.isArray(cp.expect.targetBuffIds)) nCompIds++; else missing.push(cp.id); }
+    }
+    for (const r of roleRots5) for (const h of r.expect.hits || []) { nHits++; if (Array.isArray(h.buffIds)) nHitIds++; else missing.push(`${r.id} ${h.sid}`); }
+    const coverageOk = nRows === nRowsIds && nComp === nCompIds && nHits === nHitIds && missing.length === 0;
+    // 点名反向（数字全不变，内存改坏不写盘）：三类卡各做「加一个假 id」「减一个真 id」，
+    //   生产比较器必须抓到、差异文案必须含那个 id、且只许账本支路响（diffs.length === 1）。
+    const eng5 = await BL.core.openEngine();
+    const clone5 = (x) => JSON.parse(JSON.stringify(x));
+    const trials = [];
+    const trial = (name, target, tamper, compare, probe) => {
+      if (!target) { trials.push({ name, ok: false, why: "选靶失败" }); return; }
+      const bad = clone5(target.obj);
+      const tid = tamper(bad, target);
+      const r = compare(bad, target);
+      const diffs = (r && r.diffs) || [];
+      const ok = diffs.length === 1 && probe.test(diffs[0]) && diffs[0].includes(tid);
+      trials.push({ name, ok, card: target.id, tid, nDiffs: diffs.length, diff: (diffs[0] || "").slice(0, 90) });
+    };
+    const FAKE = "bl_v446_probe_id";
+    // case：首个 case 的首行（加）；首个非空行（减）
+    const caseCard = cards5.find((c) => (c.cases || []).length && (c.cases[0].rows || []).length);
+    trial("case/加", caseCard && { obj: caseCard, id: caseCard.cases[0].id, ci: 0, ri: 0 },
+      (b, t) => { b.cases[t.ci].rows[t.ri].buffIds = [...b.cases[t.ci].rows[t.ri].buffIds, FAKE].sort(); return FAKE; },
+      (b, t) => BL.cmp.cmpCase(eng5, b, b.cases[t.ci], null), /^c\d+ buff账本/);
+    let caseDel = null;
+    for (const c of cards5) { for (let ci = 0; ci < (c.cases || []).length && !caseDel; ci++) { const rows = c.cases[ci].rows || []; for (let ri = 0; ri < rows.length; ri++) if ((rows[ri].buffIds || []).length) { caseDel = { obj: c, id: `${c.cases[ci].id} c${rows[ri].chain}`, ci, ri }; break; } } if (caseDel) break; }
+    trial("case/减", caseDel,
+      (b, t) => { const ids = b.cases[t.ci].rows[t.ri].buffIds; const tid = ids[0]; ids.splice(0, 1); return tid; },
+      (b, t) => BL.cmp.cmpCase(eng5, b, b.cases[t.ci], null), /^c\d+ buff账本/);
+    // comp：首张 comp（加）；首个非空 targetBuffIds（减）
+    const compCard = cards5.find((c) => (c.comps || []).length);
+    trial("comp/加", compCard && { obj: compCard, id: compCard.comps[0].id, ci: 0 },
+      (b, t) => { b.comps[t.ci].expect.targetBuffIds = [...b.comps[t.ci].expect.targetBuffIds, FAKE].sort(); return FAKE; },
+      (b, t) => BL.cmp.cmpComp(eng5, b.comps[t.ci]), /^吃\/中侧 buff账本/);
+    let compDel = null;
+    for (const c of cards5) { for (let ci = 0; ci < (c.comps || []).length; ci++) if ((c.comps[ci].expect.targetBuffIds || []).length) { compDel = { obj: c, id: c.comps[ci].id, ci }; break; } if (compDel) break; }
+    trial("comp/减", compDel,
+      (b, t) => { const ids = b.comps[t.ci].expect.targetBuffIds; const tid = ids[0]; ids.splice(0, 1); return tid; },
+      (b, t) => BL.cmp.cmpComp(eng5, b.comps[t.ci]), /^吃\/中侧 buff账本/);
+    // rotation：首条轴的首个非空击（加/减各一次）
+    let rotT = null;
+    for (const r of roleRots5) { const hits = r.expect.hits || []; for (let hi = 0; hi < hits.length; hi++) if ((hits[hi].buffIds || []).length) { rotT = { obj: r, id: `${r.id} 第${hi + 1}行`, hi }; break; } if (rotT) break; }
+    trial("rotation/加", rotT,
+      (b, t) => { b.expect.hits[t.hi].buffIds = [...b.expect.hits[t.hi].buffIds, FAKE].sort(); return FAKE; },
+      (b) => BL.cmp.cmpRotation(eng5, b), /^第 \d+ 行 .* buff账本/);
+    trial("rotation/减", rotT,
+      (b, t) => { const ids = b.expect.hits[t.hi].buffIds; const tid = ids[0]; ids.splice(0, 1); return tid; },
+      (b) => BL.cmp.cmpRotation(eng5, b), /^第 \d+ 行 .* buff账本/);
+    const trialsOk = trials.length === 6 && trials.every((t) => t.ok);
+    // 反向自证（自证依赖生产支路）：把 cmpCase/cmpComp/cmpRotation 摘成空壳 →
+    //   三类 buffIds 常驻自证必须判「没抓到」，而 panel/plan 仍抓到（不是顺带过的）
+    const stub = () => ({ diffs: [], detail: "（v446 反向：假装该比较器被摘掉）" });
+    const weak5 = Object.assign({}, BL.st.DEFAULT_COMPARATORS, { cmpCase: stub, cmpComp: stub, cmpRotation: stub });
+    const recs5 = BL.st.runSelftests({ eng: eng5, ctx: { cards: cards5, roleRots: roleRots5, planRots: planRots5 }, comparators: weak5 });
+    const m5 = {}; for (const r of recs5) m5[r.kind] = r.detected;
+    const blindOk = m5.caseBuffIds === false && m5.compBuffIds === false && m5.rotationBuffIds === false && m5.panel === true && m5.plan === true;
+    // 源码级：存/判/记三处都在位（防回退到「剥键落盘 / 跳过名单」老路）
+    const srcGen5 = await fs.readFile(path.join(WS, "_scripts", "baseline-gen.mjs"), "utf8");
+    const genStores = /parts: r\.parts, buffIds: r\.buffIds/.test(srcGen5) && /targetBuffIds: w\.buffIds/.test(srcGen5)
+      && /buffIds: \[\.\.\.new Set\(h\.buffIds \|\| \[\]\)\]\.sort\(\)/.test(srcGen5);
+    const skipGone = !/why\|buffIds\|deterministic/.test(srcGen5);
+    const relockStr = /typeof a === "string" \|\| typeof b === "string"/.test(srcGen5);
+    const srcCmp5 = await fs.readFile(path.join(WS, "_scripts", "baseline", "comparators.mjs"), "utf8");
+    const cmpReads = /buffLedgerDiff/.test(srcCmp5) && /targetBuffIds/.test(srcCmp5);
+    c457 = coverageOk && trialsOk && blindOk && genStores && skipGone && relockStr && cmpReads;
+    n457 = "覆盖：case 行 " + nRowsIds + "/" + nRows + " ｜ comp " + nCompIds + "/" + nComp + " ｜ rotation 逐击 " + nHitIds + "/" + nHits
+      + (missing.length ? " ｜ ✗ 缺 " + missing.slice(0, 6).join(", ") : "（全在位）")
+      + " ｜ 点名反向（数字不变，加/减各 3 类共 6 试）：" + trials.map((t) => `${t.name}=${t.ok ? "抓到且点名「" + t.tid + "」" : "✗" + (t.why || t.diff || "")}`).join("；")
+      + " ｜ 反向（摘掉 cmpCase/cmpComp/cmpRotation）：三类 buffIds 自证必须瞎 → case=" + m5.caseBuffIds + " comp=" + m5.compBuffIds + " rotation=" + m5.rotationBuffIds + "（panel/plan 仍抓到=" + (m5.panel && m5.plan) + "）"
+      + " ｜ 源码级：gen 三处存=" + genStores + "、numPaths 跳过名单已摘 buffIds=" + skipGone + "、relockDiff 字符串账本比=" + relockStr + "、比较器读账本=" + cmpReads
+      + " ｜ ★ 存完整数组不存 hash（红线：差异要点名进/出哪些 id，hash 点不出）；soloParts/soloBuffIds 本批不做（要重写 137 张 comp 卡，单独一刀）";
+    add("C457", "卡记账本buffIds闸(v446)", c457, n457);
   }
 
   const failed = checks.filter(c => !c.pass);

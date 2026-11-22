@@ -5,14 +5,14 @@
  "canonKey": "长离",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-20T15:44:38.839Z",
+ "generatedAt": "2026-11-22T09:26:19.414Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -250,6 +250,10 @@
        "dmg": 27672.832,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -263,6 +267,11 @@
        "dmg": 28798.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -276,6 +285,11 @@
        "dmg": 28798.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -289,6 +303,11 @@
        "dmg": 28798.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -302,6 +321,11 @@
        "dmg": 28798.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -315,6 +339,11 @@
        "dmg": 28798.201,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -328,6 +357,12 @@
        "dmg": 36207.176,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c6_def",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     }
    ],
@@ -363,6 +398,10 @@
        "dmg": 19921.87,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -376,6 +415,11 @@
        "dmg": 20732.032,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -389,6 +433,12 @@
        "dmg": 24208.889,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -402,6 +452,12 @@
        "dmg": 24208.889,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -415,6 +471,12 @@
        "dmg": 24208.889,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -428,6 +490,12 @@
        "dmg": 24208.889,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -441,6 +509,13 @@
        "dmg": 30437.162,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "cl_c6_def",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     }
    ],
@@ -476,6 +551,10 @@
        "dmg": 12281.762,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -489,6 +568,11 @@
        "dmg": 12781.224,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -502,6 +586,12 @@
        "dmg": 14924.695,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -515,6 +605,12 @@
        "dmg": 14924.695,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -528,6 +624,12 @@
        "dmg": 14924.695,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -541,6 +643,12 @@
        "dmg": 14924.695,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -554,6 +662,13 @@
        "dmg": 18764.403,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "cl_c2_crit",
+      "cl_c6_def",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     }
    ],
@@ -589,6 +704,10 @@
        "dmg": 44212.993,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -602,6 +721,11 @@
        "dmg": 46011,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -615,6 +739,11 @@
        "dmg": 46011,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -628,6 +757,11 @@
        "dmg": 46011,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -641,6 +775,11 @@
        "dmg": 46011,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -654,6 +793,13 @@
        "dmg": 82501.553,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "ch__5_deep_39",
+      "cl_c5_dmg",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -667,6 +813,14 @@
        "dmg": 103726.903,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__1_deep_36",
+      "ch__5_deep_39",
+      "cl_c5_dmg",
+      "cl_c6_def",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     }
    ],
@@ -702,6 +856,10 @@
        "dmg": 60672.223,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -715,6 +873,10 @@
        "dmg": 60672.223,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -728,6 +890,11 @@
        "dmg": 70847.235,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -741,6 +908,12 @@
        "dmg": 101988.877,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_37",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -754,6 +927,12 @@
        "dmg": 101988.877,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_37",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -767,6 +946,12 @@
        "dmg": 101988.877,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_37",
+      "cl_c2_crit",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     },
     {
@@ -780,6 +965,13 @@
        "dmg": 128227.774,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_deep_37",
+      "cl_c2_crit",
+      "cl_c6_def",
+      "wp:长离:0",
+      "wp:长离:top:atk"
      ]
     }
    ],
@@ -1181,6 +1373,12 @@
     ],
     "soloDmg": 86659.177,
     "soloHits": 1,
+    "targetBuffIds": [
+     "cl_yy_elemdeep",
+     "cl_yy_skdeep",
+     "jin_t_elem",
+     "wp:jin:top:elem:ALL"
+    ],
     "ratio": 1.250000009,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1584,6 +1782,13 @@
     ],
     "soloDmg": 12367.285,
     "soloHits": 1,
+    "targetBuffIds": [
+     "cl_yy_elemdeep",
+     "cl_yy_skdeep",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1813,6 +2018,11 @@
     ],
     "soloDmg": 44212.993,
     "soloHits": 1,
+    "targetBuffIds": [
+     "cl_r1_yanfei",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ],
     "ratio": 1.192251291,
     "compare": "ratio-range",
     "expectExact": null,
@@ -2062,6 +2272,10 @@
     ],
     "soloDmg": 47809.007,
     "soloHits": 1,
+    "targetBuffIds": [
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

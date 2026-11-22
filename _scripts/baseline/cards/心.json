@@ -5,14 +5,14 @@
  "canonKey": "心",
  "elem": "导电",
  "role": "主C（同奏/",
- "generatedAt": "2026-11-20T15:44:39.758Z",
+ "generatedAt": "2026-11-22T09:26:20.382Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,12 @@
        "dmg": 147501.537,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -261,6 +267,12 @@
        "dmg": 147501.537,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -274,6 +286,12 @@
        "dmg": 147501.537,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -287,6 +305,13 @@
        "dmg": 250752.613,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c3_burst"
      ]
     },
     {
@@ -300,6 +325,13 @@
        "dmg": 250752.613,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c3_burst"
      ]
     },
     {
@@ -313,6 +345,13 @@
        "dmg": 250752.613,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c3_burst"
      ]
     },
     {
@@ -326,6 +365,15 @@
        "dmg": 393482.858,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c3_burst",
+      "xin_c6_def",
+      "xin_c6_vuln"
      ]
     }
    ],
@@ -361,6 +409,12 @@
        "dmg": 90981.524,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -374,6 +428,12 @@
        "dmg": 90981.524,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -387,6 +447,13 @@
        "dmg": 145570.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c2_heavy"
      ]
     },
     {
@@ -400,6 +467,13 @@
        "dmg": 145570.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c2_heavy"
      ]
     },
     {
@@ -413,6 +487,13 @@
        "dmg": 145570.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c2_heavy"
      ]
     },
     {
@@ -426,6 +507,13 @@
        "dmg": 145570.438,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c2_heavy"
      ]
     },
     {
@@ -439,6 +527,15 @@
        "dmg": 228430.21,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c2_heavy",
+      "xin_c6_def",
+      "xin_c6_vuln"
      ]
     }
    ],
@@ -474,6 +571,12 @@
        "dmg": 65750.448,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -487,6 +590,12 @@
        "dmg": 65750.448,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -500,6 +609,12 @@
        "dmg": 65750.448,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -513,6 +628,12 @@
        "dmg": 65750.448,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -526,6 +647,12 @@
        "dmg": 65750.448,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -539,6 +666,12 @@
        "dmg": 65750.448,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -552,6 +685,14 @@
        "dmg": 103176.09,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c6_def",
+      "xin_c6_vuln"
      ]
     }
    ],
@@ -587,6 +728,12 @@
        "dmg": 31372.666,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -600,6 +747,13 @@
        "dmg": 36078.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -613,6 +767,13 @@
        "dmg": 36078.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -626,6 +787,13 @@
        "dmg": 36078.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -639,6 +807,13 @@
        "dmg": 36078.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -652,6 +827,13 @@
        "dmg": 36078.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -665,6 +847,14 @@
        "dmg": 36078.566,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same",
+      "xin_c6_vuln"
      ]
     }
    ],
@@ -700,6 +890,12 @@
        "dmg": 40704.727,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL"
      ]
     },
     {
@@ -713,6 +909,13 @@
        "dmg": 46810.436,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -726,6 +929,13 @@
        "dmg": 46810.436,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -739,6 +949,13 @@
        "dmg": 46810.436,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -752,6 +969,13 @@
        "dmg": 46810.436,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -765,6 +989,13 @@
        "dmg": 46810.436,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same"
      ]
     },
     {
@@ -778,6 +1009,14 @@
        "dmg": 46810.436,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:心:0",
+      "wp:心:1",
+      "wp:心:2",
+      "wp:心:top:elem:ALL",
+      "xin_c1_same",
+      "xin_c6_vuln"
      ]
     }
    ],
@@ -1178,6 +1417,10 @@
     ],
     "soloDmg": 8038.896,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lbk_mod_cdm",
+     "xin_outro_elem"
+    ],
     "ratio": 1.199999975,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1580,6 +1823,9 @@
     ],
     "soloDmg": 8038.896,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lbk_mod_cdm"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

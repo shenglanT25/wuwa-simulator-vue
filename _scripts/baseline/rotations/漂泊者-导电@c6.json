@@ -209,42 +209,100 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2182.015
+    "dmg": 2182.015,
+    "buffIds": [
+     "mu_3",
+     "st_mce_c1",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 9415.782
+    "dmg": 9415.782,
+    "buffIds": [
+     "mu_3",
+     "st_mce_c1",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 95966.445
+    "dmg": 95966.445,
+    "buffIds": [
+     "ch__5_cdm_1",
+     "mce_pass_guishu",
+     "mu_2",
+     "mu_3",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 4712.73
+    "dmg": 4712.73,
+    "buffIds": [
+     "ch__5_cdm_1",
+     "mce_pass_guishu",
+     "mu_3",
+     "mu_4",
+     "st_mce_c1",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "e210",
     "idx": 5,
-    "dmg": 2701.854
+    "dmg": 2701.854,
+    "buffIds": [
+     "ch__5_cdm_1",
+     "mce_pass_guishu",
+     "mu_3",
+     "mu_4",
+     "st_mce_c1",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 69728.686
+    "dmg": 69728.686,
+    "buffIds": [
+     "ch__5_cdm_1",
+     "mce_pass_guishu",
+     "mu_3",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 8136.455
+    "dmg": 8136.455,
+    "buffIds": [
+     "ch__5_cdm_1",
+     "mce_pass_guishu",
+     "mu_3",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__5_cdm_1",
+     "mce_pass_guishu",
+     "mu_3",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ]
    }
   ],
   "hitCount": 8,

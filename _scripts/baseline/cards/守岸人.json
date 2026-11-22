@@ -5,14 +5,14 @@
  "canonKey": "shou",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-11-20T15:44:38.510Z",
+ "generatedAt": "2026-11-22T09:26:19.055Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -273,6 +273,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -286,6 +291,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -299,6 +309,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -312,6 +327,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -325,6 +345,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -338,6 +363,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -351,6 +381,11 @@
        "dmg": 342.653,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:top:hpPct"
      ]
     }
    ],
@@ -386,6 +421,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -399,6 +440,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -412,6 +459,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -425,6 +478,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -438,6 +497,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -451,6 +516,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -464,6 +535,12 @@
        "dmg": 388.324,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     }
    ],
@@ -499,6 +576,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -512,6 +595,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -525,6 +614,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -538,6 +633,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -551,6 +652,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -564,6 +671,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -577,6 +690,12 @@
        "dmg": 2809.181,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     }
    ],
@@ -612,6 +731,12 @@
        "dmg": 16753.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -625,6 +750,12 @@
        "dmg": 16753.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -638,6 +769,12 @@
        "dmg": 16753.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -651,6 +788,12 @@
        "dmg": 16753.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -664,6 +807,12 @@
        "dmg": 16753.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -677,6 +826,12 @@
        "dmg": 16753.706,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     },
     {
@@ -690,6 +845,14 @@
        "dmg": 58192.296,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "shou_c6_cdm",
+      "shou_c6_mult",
+      "shou_echo_atk",
+      "st_shou_pass1",
+      "wp:shou:0",
+      "wp:shou:top:hpPct"
      ]
     }
    ],
@@ -1091,6 +1254,13 @@
     ],
     "soloDmg": 4643.771,
     "soloHits": 1,
+    "targetBuffIds": [
+     "fei_echo_elem",
+     "shou_deep",
+     "shou_echo_atk",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
     "ratio": 1.196153945,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1499,6 +1669,13 @@
     ],
     "soloDmg": 4830.143,
     "soloHits": 1,
+    "targetBuffIds": [
+     "fei_echo_elem",
+     "shou_deep",
+     "shou_echo_atk",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
     "ratio": 1.150000114,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1726,6 +1903,12 @@
     ],
     "soloDmg": 342.653,
     "soloHits": 1,
+    "targetBuffIds": [
+     "shou_deep",
+     "shou_echo_atk",
+     "st_shou_pass1",
+     "wp:shou:top:hpPct"
+    ],
     "ratio": 1.150000146,
     "compare": "ratio-range",
     "expectExact": null,

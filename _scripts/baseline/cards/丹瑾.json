@@ -5,14 +5,14 @@
  "canonKey": "丹瑾",
  "elem": "湮灭",
  "role": "主C（重击/",
- "generatedAt": "2026-11-20T15:44:39.090Z",
+ "generatedAt": "2026-11-22T09:26:19.692Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -248,6 +248,10 @@
        "dmg": 5609.511,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -261,6 +265,10 @@
        "dmg": 5609.511,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -274,6 +282,10 @@
        "dmg": 5609.511,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -287,6 +299,11 @@
        "dmg": 5609.511,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -300,6 +317,11 @@
        "dmg": 5609.511,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -313,6 +335,12 @@
        "dmg": 6026.265,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -326,6 +354,12 @@
        "dmg": 6026.265,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     }
    ],
@@ -361,6 +395,10 @@
        "dmg": 4882.417,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -374,6 +412,10 @@
        "dmg": 4882.417,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -387,6 +429,10 @@
        "dmg": 4882.417,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -400,6 +446,11 @@
        "dmg": 4882.417,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -413,6 +464,11 @@
        "dmg": 4882.417,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -426,6 +482,12 @@
        "dmg": 5245.152,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -439,6 +501,12 @@
        "dmg": 5245.152,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:0",
+      "wp:丹瑾:top:er"
      ]
     }
    ],
@@ -474,6 +542,9 @@
        "dmg": 15647.886,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -487,6 +558,9 @@
        "dmg": 15647.886,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -500,6 +574,9 @@
        "dmg": 15647.886,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -513,6 +590,10 @@
        "dmg": 18067.662,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -526,6 +607,10 @@
        "dmg": 18067.662,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -539,6 +624,11 @@
        "dmg": 19277.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -552,6 +642,11 @@
        "dmg": 19277.55,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:top:er"
      ]
     }
    ],
@@ -587,6 +682,9 @@
        "dmg": 21422.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -600,6 +698,9 @@
        "dmg": 21422.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -613,6 +714,9 @@
        "dmg": 21422.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -626,6 +730,10 @@
        "dmg": 21422.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -639,6 +747,10 @@
        "dmg": 21422.583,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -652,6 +764,11 @@
        "dmg": 22708.967,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -665,6 +782,12 @@
        "dmg": 24599.345,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "ch__6_atk_83",
+      "wp:丹瑾:top:er"
      ]
     }
    ],
@@ -700,6 +823,9 @@
        "dmg": 7922.758,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -713,6 +839,9 @@
        "dmg": 7922.758,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -726,6 +855,9 @@
        "dmg": 7922.758,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -739,6 +871,10 @@
        "dmg": 7922.758,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -752,6 +888,10 @@
        "dmg": 7922.758,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -765,6 +905,11 @@
        "dmg": 8535.343,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:top:er"
      ]
     },
     {
@@ -778,6 +923,11 @@
        "dmg": 8535.343,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "ch__3_skill_80",
+      "ch__5_elem_81",
+      "wp:丹瑾:top:er"
      ]
     }
    ],
@@ -1177,6 +1327,10 @@
     ],
     "soloDmg": 21422.583,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:丹瑾:top:er"
+    ],
     "ratio": 1.380000021,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1578,6 +1732,11 @@
     ],
     "soloDmg": 5609.511,
     "soloHits": 1,
+    "targetBuffIds": [
+     "mtf_outro_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

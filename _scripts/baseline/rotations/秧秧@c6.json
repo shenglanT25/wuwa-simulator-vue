@@ -204,37 +204,79 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1761.764
+    "dmg": 1761.764,
+    "buffIds": [
+     "ch__3_skill_66",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 17803.448
+    "dmg": 17803.448,
+    "buffIds": [
+     "ch__3_skill_66",
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 5676.093
+    "dmg": 5676.093,
+    "buffIds": [
+     "ch__3_skill_66",
+     "wp:秧秧:0",
+     "wp:秧秧:top:er"
+    ]
    },
    {
     "sid": "空11",
     "idx": 4,
-    "dmg": 31519.729
+    "dmg": 31519.729,
+    "buffIds": [
+     "ch__3_skill_66",
+     "ch__6_atk_68",
+     "wp:秧秧:0",
+     "wp:秧秧:top:er",
+     "yy_c4_mult"
+    ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 76903.246
+    "dmg": 76903.246,
+    "buffIds": [
+     "ch__3_skill_66",
+     "ch__6_atk_68",
+     "wp:秧秧:0",
+     "wp:秧秧:top:er",
+     "yy_c5_mult"
+    ]
    },
    {
     "sid": "变1",
     "idx": 6,
-    "dmg": 7644.805
+    "dmg": 7644.805,
+    "buffIds": [
+     "ch__3_skill_66",
+     "ch__6_atk_68",
+     "wp:秧秧:0",
+     "wp:秧秧:top:er",
+     "yy_c1_elem"
+    ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "ch__3_skill_66",
+     "ch__6_atk_68",
+     "wp:秧秧:0",
+     "wp:秧秧:top:er",
+     "yy_c1_elem"
+    ]
    }
   ],
   "hitCount": 7,

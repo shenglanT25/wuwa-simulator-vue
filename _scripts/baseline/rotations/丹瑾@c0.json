@@ -209,42 +209,73 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2281.518
+    "dmg": 2281.518,
+    "buffIds": [
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 3324.606
+    "dmg": 3324.606,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 5609.511
+    "dmg": 5609.511,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 4882.417
+    "dmg": 4882.417,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 5,
-    "dmg": 22492.56
+    "dmg": 22492.56,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 16429.438
+    "dmg": 16429.438,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 8318.47
+    "dmg": 8318.47,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
    }
   ],
   "hitCount": 8,

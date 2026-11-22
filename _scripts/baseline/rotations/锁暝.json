@@ -189,22 +189,62 @@
    {
     "sid": "变2",
     "idx": 1,
-    "dmg": 85369.384
+    "dmg": 85369.384,
+    "buffIds": [
+     "suo_c1_mult",
+     "suo_c2_cdm",
+     "suo_gy_elem",
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ]
    },
    {
     "sid": "r01",
     "idx": 2,
-    "dmg": 72742.962
+    "dmg": 72742.962,
+    "buffIds": [
+     "duet_gain",
+     "suo_c2_cdm",
+     "suo_c3_deep",
+     "suo_gy_elem",
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ]
    },
    {
     "sid": "a10",
     "idx": 3,
-    "dmg": 210827.164
+    "dmg": 210827.164,
+    "buffIds": [
+     "duet_gain",
+     "suo_c2_cdm",
+     "suo_c3_deep",
+     "suo_gy_elem",
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ]
    },
    {
     "sid": "变4",
     "idx": 4,
-    "dmg": 87930.465
+    "dmg": 87930.465,
+    "buffIds": [
+     "duet_gain",
+     "suo_c1_mult",
+     "suo_c2_cdm",
+     "suo_c3_deep",
+     "suo_gy_elem",
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ]
    }
   ],
   "hitCount": 4,

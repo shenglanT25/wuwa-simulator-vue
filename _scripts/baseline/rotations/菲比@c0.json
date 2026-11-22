@@ -206,37 +206,77 @@
    {
     "sid": "z11",
     "idx": 1,
-    "dmg": 36833.974
+    "dmg": 36833.974,
+    "buffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 14317.686
+    "dmg": 14317.686,
+    "buffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 3,
-    "dmg": 49869.693
+    "dmg": 49869.693,
+    "buffIds": [
+     "fei_c1_dyn",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
    },
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 6965.286
+    "dmg": 6965.286,
+    "buffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
    },
    {
     "sid": "z21",
     "idx": 5,
-    "dmg": 14317.686
+    "dmg": 14317.686,
+    "buffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 49869.693
+    "dmg": 49869.693,
+    "buffIds": [
+     "fei_c1_dyn",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "fei_deep",
+     "fei_echo_elem",
+     "fei_res",
+     "wp:fei:0",
+     "wp:fei:1",
+     "wp:fei:top:atk"
+    ]
    }
   ],
   "hitCount": 7,

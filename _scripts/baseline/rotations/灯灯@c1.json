@@ -229,62 +229,132 @@
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 3982.414
+    "dmg": 3982.414,
+    "buffIds": [
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 2654.943
+    "dmg": 2654.943,
+    "buffIds": [
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a21",
     "idx": 3,
-    "dmg": 3991.232
+    "dmg": 3991.232,
+    "buffIds": [
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a22",
     "idx": 4,
-    "dmg": 9481.048
+    "dmg": 9481.048,
+    "buffIds": [
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a23",
     "idx": 5,
-    "dmg": 9479.287
+    "dmg": 9479.287,
+    "buffIds": [
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "z01",
     "idx": 6,
-    "dmg": 5820.878
+    "dmg": 5820.878,
+    "buffIds": [
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a41",
     "idx": 7,
-    "dmg": 16731.197
+    "dmg": 16731.197,
+    "buffIds": [
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a51",
     "idx": 8,
-    "dmg": 11486.668
+    "dmg": 11486.668,
+    "buffIds": [
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 48313.623
+    "dmg": 48313.623,
+    "buffIds": [
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 10,
-    "dmg": 7712.086
+    "dmg": 7712.086,
+    "buffIds": [
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 11,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    },
    {
     "sid": "a32",
     "idx": 12,
-    "dmg": 3402.646
+    "dmg": 3402.646,
+    "buffIds": [
+     "dd_t_atk",
+     "dd_t_elem",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    }
   ],
   "hitCount": 12,

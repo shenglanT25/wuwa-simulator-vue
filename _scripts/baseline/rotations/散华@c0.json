@@ -209,42 +209,73 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 1863.737
+    "dmg": 1863.737,
+    "buffIds": [
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "e1",
     "idx": 2,
-    "dmg": 15078.923
+    "dmg": 15078.923,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 19509.34
+    "dmg": 19509.34,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "z22",
     "idx": 4,
-    "dmg": 4164.415
+    "dmg": 4164.415,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "z21",
     "idx": 5,
-    "dmg": 7287.334
+    "dmg": 7287.334,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 32523.539
+    "dmg": 32523.539,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 5591.616
+    "dmg": 5591.616,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ]
    }
   ],
   "hitCount": 8,

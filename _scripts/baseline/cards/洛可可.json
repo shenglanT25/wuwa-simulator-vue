@@ -5,14 +5,14 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-11-20T15:44:38.325Z",
+ "generatedAt": "2026-11-22T09:26:18.858Z",
  "engine": {
-  "git": "3a6b80c",
+  "git": "effcdb6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d2e69154bcdde037d805ff2d8c6e4aa5210bff10c878835882131b2a701b18ab",
+  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
   "testBaseline": {
    "plan_jin": 1091342,
-   "plan_zanfei": 2392877
+   "plan_zanfei": 2481431
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -275,6 +275,10 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -288,6 +292,11 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -301,6 +310,11 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -314,6 +328,11 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -327,6 +346,11 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -340,6 +364,11 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -353,6 +382,11 @@
        "dmg": 24407.17,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_pass_atk",
+      "wp:lok:top:atk"
      ]
     }
    ],
@@ -388,6 +422,10 @@
        "dmg": 21684.631,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -401,6 +439,11 @@
        "dmg": 21684.631,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -414,6 +457,11 @@
        "dmg": 21684.631,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -427,6 +475,11 @@
        "dmg": 21684.631,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -440,6 +493,11 @@
        "dmg": 21684.631,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -453,6 +511,12 @@
        "dmg": 39032.336,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_c5_z",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -466,6 +530,12 @@
        "dmg": 39032.336,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_c5_z",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     }
    ],
@@ -501,6 +571,10 @@
        "dmg": 24093.585,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -514,6 +588,11 @@
        "dmg": 24093.585,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -527,6 +606,11 @@
        "dmg": 24093.585,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -540,6 +624,11 @@
        "dmg": 24093.585,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -553,6 +642,11 @@
        "dmg": 24093.585,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -566,6 +660,12 @@
        "dmg": 43368.454,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_c5_z",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -579,6 +679,12 @@
        "dmg": 43368.454,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_c5_z",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     }
    ],
@@ -614,6 +720,10 @@
        "dmg": 49857.406,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -627,6 +737,11 @@
        "dmg": 49857.406,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -640,6 +755,11 @@
        "dmg": 49857.406,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -653,6 +773,11 @@
        "dmg": 49857.406,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -666,6 +791,11 @@
        "dmg": 49857.406,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -679,6 +809,13 @@
        "dmg": 99714.812,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_c5_mult",
+      "lok_c5_z",
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -692,6 +829,13 @@
        "dmg": 99714.812,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "lok_c5_mult",
+      "lok_c5_z",
+      "lok_q_atkfix",
+      "wp:lok:top:atk"
      ]
     }
    ],
@@ -727,6 +871,10 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -740,6 +888,11 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -753,6 +906,11 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -766,6 +924,11 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -779,6 +942,11 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -792,6 +960,11 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     },
     {
@@ -805,6 +978,11 @@
        "dmg": 9073.658,
        "auto": 0
       }
+     ],
+     "buffIds": [
+      "lok_c1_interrupt",
+      "wp:lok:0",
+      "wp:lok:top:atk"
      ]
     }
    ],
@@ -1032,6 +1210,13 @@
     ],
     "soloDmg": 24093.585,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lok_c1_interrupt",
+     "lok_c4_mult",
+     "lok_pass_atk",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ],
     "ratio": 1.729575653,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1261,6 +1446,11 @@
     ],
     "soloDmg": 24093.585,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lok_c1_interrupt",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,
@@ -1490,6 +1680,14 @@
     ],
     "soloDmg": 39032.336,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lok_c1_interrupt",
+     "lok_c5_z",
+     "lok_c6_def",
+     "lok_q_atkfix",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ],
     "ratio": 1.564219087,
     "compare": "ratio-range",
     "expectExact": null,
@@ -1719,6 +1917,11 @@
     ],
     "soloDmg": 24407.17,
     "soloHits": 1,
+    "targetBuffIds": [
+     "lok_c1_interrupt",
+     "lok_pass_atk",
+     "wp:lok:top:atk"
+    ],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

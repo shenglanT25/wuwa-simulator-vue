@@ -263,127 +263,345 @@
    {
     "sid": "变01",
     "idx": 1,
-    "dmg": 5561.916
+    "dmg": 5561.916,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_echo_atk",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 4604.106
+    "dmg": 4604.106,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a12",
     "idx": 3,
-    "dmg": 11827.421
+    "dmg": 11827.421,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a13",
     "idx": 4,
-    "dmg": 7867.713
+    "dmg": 7867.713,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a14",
     "idx": 5,
-    "dmg": 14938.44
+    "dmg": 14938.44,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 7782.555
+    "dmg": 7782.555,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "z01",
     "idx": 7,
-    "dmg": 14009.579
+    "dmg": 14009.579,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r01",
     "idx": 8,
-    "dmg": 8746.667
+    "dmg": 8746.667,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r02",
     "idx": 9,
-    "dmg": 51791.888
+    "dmg": 51791.888,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r21",
     "idx": 10,
-    "dmg": 33428.006
+    "dmg": 33428.006,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "z11",
     "idx": 11,
-    "dmg": 13150.101
+    "dmg": 13150.101,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "e11",
     "idx": 12,
-    "dmg": 8542.062
+    "dmg": 8542.062,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 13,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "bbfs_p5b",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "a04",
     "idx": 14,
-    "dmg": 7873.895
+    "dmg": 7873.895,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "e01",
     "idx": 15,
-    "dmg": 6711.07
+    "dmg": 6711.07,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r31",
     "idx": 16,
-    "dmg": 58702.84
+    "dmg": 58702.84,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 17,
-    "dmg": 11461.295
+    "dmg": 11461.295,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 18,
-    "dmg": 11461.295
+    "dmg": 11461.295,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 19,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 20,
-    "dmg": 11461.295
+    "dmg": 11461.295,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 21,
-    "dmg": 9784.032
+    "dmg": 9784.032,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 22,
-    "dmg": 9784.032
+    "dmg": 9784.032,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 23,
-    "dmg": 8526.725
+    "dmg": 8526.725,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 24,
-    "dmg": 8526.725
+    "dmg": 8526.725,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 25,
-    "dmg": 8526.725
+    "dmg": 8526.725,
+    "buffIds": [
+     "da_c1_cdm",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
    }
   ],
   "hitCount": 25,

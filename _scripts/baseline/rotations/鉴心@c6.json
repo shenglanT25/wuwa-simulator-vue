@@ -216,52 +216,151 @@
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2739.386
+    "dmg": 2739.386,
+    "buffIds": [
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c5",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "z1",
     "idx": 2,
-    "dmg": 6584.997
+    "dmg": 6584.997,
+    "buffIds": [
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 10821.224
+    "dmg": 10821.224,
+    "buffIds": [
+     "auto_shield_now",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "z1",
     "idx": 4,
-    "dmg": 29076.466
+    "dmg": 29076.466,
+    "buffIds": [
+     "auto_shield_now",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 5,
-    "dmg": 14569.377
+    "dmg": 14569.377,
+    "buffIds": [
+     "auto_shield_鉴心",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 11265.795
+    "dmg": 11265.795,
+    "buffIds": [
+     "auto_shield_鉴心",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 2117.602
+    "dmg": 2117.602,
+    "buffIds": [
+     "auto_shield_鉴心",
+     "jx_c4_mult",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "r2",
     "idx": 8,
-    "dmg": 45163.199
+    "dmg": 45163.199,
+    "buffIds": [
+     "auto_shield_鉴心",
+     "jx_c4_mult",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 9,
-    "dmg": 6665.078
+    "dmg": 6665.078,
+    "buffIds": [
+     "auto_shield_鉴心",
+     "st_jx_c1",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 10,
-    "dmg": 0
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_鉴心",
+     "st_jx_c1",
+     "st_jx_c2",
+     "st_jx_c3",
+     "st_jx_c4",
+     "st_jx_c5",
+     "wp:鉴心:0",
+     "wp:鉴心:1",
+     "wp:鉴心:top:er"
+    ]
    }
   ],
   "hitCount": 10,

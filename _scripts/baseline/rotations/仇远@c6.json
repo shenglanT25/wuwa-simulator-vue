@@ -223,62 +223,182 @@
    {
     "sid": "z31",
     "idx": 1,
-    "dmg": 19922.266
+    "dmg": 19922.266,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 9960.298
+    "dmg": 9960.298,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a12",
     "idx": 3,
-    "dmg": 15487.303
+    "dmg": 15487.303,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a13",
     "idx": 4,
-    "dmg": 12170.265
+    "dmg": 12170.265,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 5,
-    "dmg": 2083.675
+    "dmg": 2083.675,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "q01",
     "idx": 6,
-    "dmg": 50232.949
+    "dmg": 50232.949,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "z31",
     "idx": 7,
-    "dmg": 19922.266
+    "dmg": 19922.266,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a11",
     "idx": 8,
-    "dmg": 9960.298
+    "dmg": 9960.298,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a12",
     "idx": 9,
-    "dmg": 15487.303
+    "dmg": 15487.303,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "a01",
     "idx": 10,
-    "dmg": 2083.675
+    "dmg": 2083.675,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "q01",
     "idx": 11,
-    "dmg": 50232.949
+    "dmg": 50232.949,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    },
    {
     "sid": "r1",
     "idx": 12,
-    "dmg": 399472.506
+    "dmg": 399472.506,
+    "buffIds": [
+     "ch__2_skilldeep_10",
+     "ch__4_atk_11",
+     "ch__5_defIgnore_12",
+     "cy_c1_crit",
+     "cy_c3_r1",
+     "cy_zhuzhao_skill",
+     "wp:仇远:0",
+     "wp:仇远:1",
+     "wp:仇远:top:atk"
+    ]
    }
   ],
   "hitCount": 12,

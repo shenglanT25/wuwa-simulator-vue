@@ -206,47 +206,125 @@
    {
     "sid": "a21",
     "idx": 1,
-    "dmg": 104082.62
+    "dmg": 104082.62,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "mu_12",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "a31",
     "idx": 2,
-    "dmg": 38058.74
+    "dmg": 38058.74,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "a33",
     "idx": 3,
-    "dmg": 81661.696
+    "dmg": 81661.696,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "mu_26",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "a34",
     "idx": 4,
-    "dmg": 78265.536
+    "dmg": 78265.536,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "mu_26",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "a35",
     "idx": 5,
-    "dmg": 83109.598
+    "dmg": 83109.598,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "mu_26",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 529983.795
+    "dmg": 529983.795,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "mu_14",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 105683.943
+    "dmg": 105683.943,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "mu_13",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "a31",
     "idx": 8,
-    "dmg": 42053.455
+    "dmg": 42053.455,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    },
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 52390.017
+    "dmg": 52390.017,
+    "buffIds": [
+     "ch__3_skilldeep_23",
+     "ch__6_elem_26",
+     "ch__6_vuln_25",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ]
    }
   ],
   "hitCount": 9,
