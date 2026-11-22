@@ -2,8 +2,12 @@
 
 > 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-11-20T15:44:40.108Z ｜ 引擎 3a6b80c
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
-> 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），
-> 再跑 `node _scripts\baseline-run.mjs`；如果数字变了，先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
+> ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
+> `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
+> —— 必须留 `verifiedBy`/`verifiedAt`/`verifiedRef` 三个字段，缺任一项闸1c 判红；`--undo` 撤销同样要写 by/ref。
+> 生成器（baseline-gen.mjs）从此一律落 `pending`，不再有任何「默认升 verified」的分支。
+> 数字变了先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
+> 现存 verified 140 张中，有登记的 0 张，v443 前生成器默认升的 140 张（无登记，按派单口径不降级 —— 待人工核 10 张见 _work\v443-F2待人工核清单.md）。
 
 ## 丹瑾（湮灭 · 主C（重击/）
 

@@ -15625,6 +15625,11 @@ export async function runAll() {
     const cardTxt0 = await fs.readFile(path.join(WS, "_scripts", "baseline", "rotations", "心.elec35@c0.json"), "utf8").catch(() => null);
     const cardTxt1 = await fs.readFile(path.join(WS, "_scripts", "baseline", "rotations", "心.elec35@c1.json"), "utf8").catch(() => null);
     const runTxt = await fs.readFile(path.join(WS, "_scripts", "baseline-run.mjs"), "utf8");
+    // ★ v443 F5/F12：比较器本体移到 `_scripts/baseline/comparators.mjs`（主循环与反向自证共用同一批），
+    //   所以「这条判据不许被删」要看新家；老家必须还在接线（import comparators + 调 cmpRotation）。
+    //   两头缺一都算丢 —— 判据的强度没变，只是跟着代码搬了家（v443 报告 §5 有说明）。
+    const cmpTxt = await fs.readFile(path.join(WS, "_scripts", "baseline", "comparators.mjs"), "utf8").catch(() => "");
+    const effGate = cmpTxt.indexOf("整轴效应伤害") >= 0 && /cmpRotation\s*\(/.test(runTxt) && /comparators\.mjs/.test(runTxt);
     const k0 = cardTxt0 ? JSON.parse(cardTxt0) : null;
     const k1 = cardTxt1 ? JSON.parse(cardTxt1) : null;
     const o = JSON.parse(run(`(function(){
@@ -15662,14 +15667,14 @@ export async function runAll() {
       && o.c0.n === 1 && o.c1.n === 1 && near(o.c1.txy, 40, 1e-9)
       && near(o.old0.eff, o.old1.eff, 1e-6)                // 反向：旧口径下 0 链 = 1 链
       && near(o.back.eff, o.c0.eff, 1e-6)
-      && runTxt.indexOf("整轴效应伤害") >= 0;               // 判据不许被删
+      && effGate;                            // 判据不许被删（v443 起新家=comparators.mjs，老家必须仍接线）
     n398 = "卡 `rotation/心@c0.elec35`（pending，eff " + (k0 ? k0.expect.effTotal : "-") + "）/ `@c1`（eff "
       + (k1 ? k1.expect.effTotal : "-") + "），整轴直伤两档相同（" + (k0 ? k0.expect.cum : "-") + "）"
       + "｜现算 0 链 " + o.c0.eff + " / 1 链 " + o.c1.eff + "（比值 " + (o.c1.eff / o.c0.eff).toFixed(6) + "，应 "
       + (42 / 35).toFixed(6) + "）"
       + "｜结算 0 链 " + o.c0.n + " 条（霆心域 " + o.c0.txy + "）/ 1 链 " + o.c1.n + " 条"
       + "｜反向自证：mult 退回 `0.42*res.txy` → 0 链 " + o.old0.eff + " = 1 链 " + o.old1.eff + "（分级消失）；还原 " + o.back.eff
-      + "｜baseline-run 的「整轴效应伤害」比对在位 " + (runTxt.indexOf("整轴效应伤害") >= 0);
+      + "｜「整轴效应伤害」比对在位：" + (effGate ? "comparators.mjs（v443 起的新家）+ baseline-run 接线（import + cmpRotation 调用）都在" : "✗ 判据丢了");
   } catch (e) { n398 = String(e.message); }
   add("C398", "0链电磁35%守门卡(A5)", c398, n398);
 
@@ -18583,6 +18588,226 @@ ${INJ}
       + "｜表原样在磁盘：" + nRoles + " 个角色 / 每条 " + nFields + " 字段 / " + panel.length + " 字符，头三行「gen_official_panel.py 生成·勿手改」注释未被冲掉"
       + "｜`_scripts` 侧读者仍按**路径**读（gen/sync 两支都只出现文件路径、不含 DATA_FILES）→ 基准卡与生成脚本不断链｜" + preNote;
     add("C452", "官方面板摘净与两头一致(v439)", c452, n452);
+  }
+
+  // ============================================================================
+  // ★ v443 基准体系守护补强（F3 / F2 / F5）—— 三项，口径全部来自 `_scripts/baseline/` 的共享模块，
+  //   与 `baseline-run.mjs` 的【闸1b / 闸1c / 闸2】是同一批代码（不在这里另写一份判据，免得两边分家）。
+  // ============================================================================
+  const BL = {
+    led: await import("./baseline/ledger.mjs"),
+    ver: await import("./baseline/verified.mjs"),
+    cmp: await import("./baseline/comparators.mjs"),
+    st: await import("./baseline/selftest.mjs"),
+    core: await import("./baseline/core.mjs")
+  };
+  const CARD_DIR = path.join(WS, "_scripts", "baseline", "cards");
+  const ROT_DIR2 = path.join(WS, "_scripts", "baseline", "rotations");
+  const readAll = async (dir) => {
+    const names = (await fs.readdir(dir)).filter((f) => f.endsWith(".json")).sort();
+    const out = [];
+    for (const f of names) {
+      try { out.push(JSON.parse(await fs.readFile(path.join(dir, f), "utf8"))); } catch (e) { /* 坏文件另有闸1 结构校验报错，这里不重复 */ }
+    }
+    return out;
+  };
+
+  let c453 = false, n453 = "";
+  {
+    // ---------- C453（F3）：同一条基线存三处，必须逐字相等 ----------
+    //   ① 本文件 `const BASELINE`（C5 比的就是它）② plan 卡 expect.kpi ③ manifest.engine.testBaseline
+    //   v441 体检 F3：三处互不校验，且③从 v431 起就停在旧值 2,392,877（实际 2,481,431，差 88,554）。
+    //   ★ 本轮把③**同步为实际值**属于「同步账本」，不是「改基线」：1,091,342 / 2,481,431 一位没动，
+    //     改口的来龙去脉见 `_scripts/baseline/manifest.json` 的 relock.history（mode=verified 那两条
+    //     reason 写明「plan_zanfei 镜像同步 2481431」）+ 65/66 号报告；v441 体检报告 F3 是发现处。
+    const srcSelf = await fs.readFile(path.join(WS, "_scripts", "test-engine.mjs"), "utf8");
+    const srcGen = await fs.readFile(path.join(WS, "_scripts", "baseline-gen.mjs"), "utf8");
+    const manifest = BL.core.readJson(path.join(WS, "_scripts", "baseline", "manifest.json"));
+    const planCards = await readAll(ROT_DIR2).then((rs) => rs.filter((r) => r.plan));
+    const cardObjs = await readAll(CARD_DIR);
+    const led = BL.led.collectBaselineLedgers({ manifest, planCards, cardObjs });
+    const badNow = BL.led.diffBaselineLedgers(led);
+    const FIXED = { plan_jin: 1091342, plan_zanfei: 2481431 };     // 派单硬约束：这两位数一位不许变
+    const equalFixed = BL.led.LEDGER_KEYS.every(
+      (k) => led.testEngineConst.values[k] === FIXED[k] && led.planCards.values[k] === FIXED[k]
+        && led.manifestLedger.values[k] === FIXED[k]);
+    // 反向自证 1（矩阵）：三处各自改坏 +1，判红清单必须新增这一处（当前已红的键不参与，避免重复计账）
+    const baseBad = new Set(badNow.map((x) => x.key));
+    const tam = [];
+    let tamOk = true;
+    for (const which of ["testEngineConst", "planCards", "manifestLedger"]) {
+      for (const key of BL.led.LEDGER_KEYS) {
+        if (baseBad.has(key)) { tam.push(`${which}.${key}=跳过(本来就红)`); continue; }
+        const t = BL.led.tamperLedger(led, which, key, 1);
+        const now = new Set(BL.led.diffBaselineLedgers(t).map((x) => x.key));
+        const hit = now.has(key) && now.size === baseBad.size + 1;
+        if (!hit) tamOk = false;
+        tam.push(`${which}.${key}=${hit ? "抓到" : "漏"}`);
+      }
+    }
+    // 反向自证 2（复现 v431 那次真脱节的形态）：把③写成当年的旧值 2,392,877 → 必须判红
+    const hist = BL.led.tamperLedger(led, "manifestLedger", "plan_zanfei", 2392877 - led.manifestLedger.values.plan_zanfei);
+    const histBad = BL.led.diffBaselineLedgers(hist);
+    const histCaught = histBad.length === 1 && histBad[0].key === "plan_zanfei";
+    // 反向自证 2：第③处整个读不到（键被删/账本丢失）也必须判红，不能当成「没数据就放过」
+    const missing = JSON.parse(JSON.stringify(led));
+    delete missing.manifestLedger.values.plan_zanfei;
+    const missCaught = BL.led.diffBaselineLedgers(missing).some((b) => (b.missing || []).length > 0);
+    // 反向自证 3：0 / 负数不是合法基线
+    const zero = BL.led.diffBaselineLedgers(BL.led.tamperLedger(led, "manifestLedger", "plan_zanfei", -2481431));
+    const zeroCaught = zero.some((b) => b.key === "plan_zanfei");
+    // 写方必须是现读：gen 不许再把数字手抄成字面量（否则下次生成又会把旧值写回去）
+    const writer = led.genWriter;
+    const oldLiteralBack = /^\s*testBaseline:\s*\{[^}]*\d{6,}/m.test(srcGen);
+    // 卡头戳记（③的 51 份复制品）：**不参与等值判定**，只如实报数 —— 纳入判定等于要求「改一次账本重刷 51 个卡文件」
+    const stamps = Object.entries(led.cardStamps || {}).map(([x, n]) => `${x}×${n}`).join(" ");
+    c453 = badNow.length === 0 && equalFixed && tamOk && histCaught && missCaught && zeroCaught && writer.ok && !oldLiteralBack;
+    n453 = "三处现值 " + BL.led.LEDGER_KEYS.map((k) => `${k}: ①${led.testEngineConst.values[k]} ②${led.planCards.values[k]} ③${led.manifestLedger.values[k]}`).join(" ｜ ")
+      + " ｜ 逐字相等=" + (badNow.length === 0) + " ｜ 与派单硬约束 " + JSON.stringify(FIXED) + " 相符=" + equalFixed
+      + " ｜ 写方（baseline-gen 的 testBaseline 行）：" + (writer.ok ? "✓ 从 C5 现读" : "✗ " + writer.why) + " 原文[" + writer.line + "]"
+      + " ｜ 反向自证（改坏必判红）：" + tam.join(" ") + " ｜ 第③处读不到→" + (missCaught ? "判红✓" : "放过✗")
+      + " ｜ 账本写成 0→" + (zeroCaught ? "判红✓" : "放过✗")
+      + " ｜ 另（不参与判定）卡头 engine.testBaseline 戳记 " + (stamps || "无") + "：那是生成当时盖的快照（与 generatedAt/htmlSha 同类），跑一次 baseline-gen 会随写方刷新"
+      + " ｜ ★ 边界（不要当万能）：三处**同一轮一起改口**而引擎其实算错，本项 0 报警 —— 那时只剩 relock.reason 留痕、人工登记并核过的 verified 卡（C454）与用户拍板"
+      + "（详见 _work\\v441-基准体系体检.md §7 与 _work\\v443-基准守护补强.md）";
+    add("C453", "基线账本三方交叉(v443 F3)", c453, n453);
+  }
+
+  let c454 = false, n454 = "";
+  {
+    // ---------- C454（F2）：verified 只能人工显式置位并留可核对登记 ----------
+    //   v442 及以前 baseline-gen 的默认分支把 140 张机器自证的注入卡直接标成 verified（全库登记痕迹 0 处），
+    //   「人工核过才算权威」被击穿。本轮关掉那条分支 + 立登记口径 + 给遗留 140 张单独记账（不降级）。
+    const { machineVerified, humanMark, regenMark, auditVerifiedLedger, eachSubCard,
+      LEGACY_FROZEN_COUNT, LEGACY_FROZEN_IDS, hasRegistration } = BL.ver;
+    const cards2 = await readAll(CARD_DIR);
+    const rots2 = await readAll(ROT_DIR2);
+    const entries = [];
+    for (const o of cards2.concat(rots2)) eachSubCard(o, (sub, id, at) => entries.push({ id, sub, fileGeneratedAt: at }));
+    const a = auditVerifiedLedger(entries);
+    // 遗留名单里每张卡现在**必须还是 verified，除非留有「人工撤销」痕迹**：
+    //   悄悄降级 = 「权威漂移」这道闸当场失去参照（派单明令不许）；而人工走 baseline-verify --undo 撤销是合法动作，
+    //   合法撤销会在 verifyNote 里留下「〔人工撤销 …〕」标记 —— 有标记就不算违规（否则用户核完又反悔时会假红）。
+    const stateById = {}, noteById = {};
+    for (const e of entries) { stateById[e.id] = e.sub.verified; noteById[e.id] = e.sub.verifyNote || ""; }
+    const demoted = LEGACY_FROZEN_IDS.filter((id) => stateById[id] !== "verified");
+    const silentDemoted = demoted.filter((id) => !/人工撤销/.test(noteById[id]));
+    // 反向自证 1（旧路径）：任何形式的「默认升 verified」一调就抛
+    let threwAuto = "";
+    try { machineVerified({ autoPromote: true, kind: "unit", id: "unit/丹瑾/e21/crit+0.1" }); } catch (e) { threwAuto = String(e.message || e); }
+    // 反向自证 2：机器侧默认只能得到 pending
+    const machinePending = machineVerified() === "pending" && machineVerified({ kind: "unit" }) === "pending";
+    // 反向自证 3：置位缺 by / 缺 ref / ref 是空话，一律拒；且**不许顺手抹掉卡上原有的 verifyNote**
+    let missBy = "", missRef = "", weakRef = "", bothOk = null, noteKept = false;
+    try { humanMark({ by: "", ref: "63 号报告 §3" }); } catch (e) { missBy = String(e.message || e); }
+    try { humanMark({ by: "用户", ref: "  " }); } catch (e) { missRef = String(e.message || e); }
+    try { humanMark({ by: "用户", ref: "核过了" }); } catch (e) { weakRef = String(e.message || e); }
+    try { bothOk = humanMark({ by: "用户", ref: "appfeng 原文 + 公式推导" }); } catch (e) { bothOk = null; }
+    const markOk = !!(bothOk && bothOk.verified === "verified" && BL.ver.REG_FIELDS.every((f) => bothOk[f]));
+    noteKept = !!(bothOk && !("verifyNote" in bothOk));     // 没给 --note 就不能产出 verifyNote 键（否则会把原注覆盖掉）
+    // 反向自证 4：台账判据本身不是摆设 —— 名单外的无登记 verified、登记只填一半、登记齐全但 ref 是空话，都必须判红
+    const fakeFresh = auditVerifiedLedger([{ id: "unit/不存在的角色/e21/crit+0.1", sub: { verified: "verified" }, fileGeneratedAt: new Date().toISOString() }]);
+    const fakeHalf = auditVerifiedLedger([{ id: LEGACY_FROZEN_IDS[0], sub: { verified: "verified", verifiedBy: "某人" }, fileGeneratedAt: "2026-11-01T00:00:00.000Z" }]);
+    const fakeWeak = auditVerifiedLedger([{ id: LEGACY_FROZEN_IDS[1], sub: { verified: "verified", verifiedBy: "某人", verifiedAt: "2026-11-22T00:00:00.000Z", verifiedRef: "已核" }, fileGeneratedAt: "2026-11-01T00:00:00.000Z" }]);
+    const freshCaught = fakeFresh.bad.length === 1 && /但没有登记字段/.test(fakeFresh.bad[0]);
+    const halfCaught = fakeHalf.bad.length === 1 && /登记不全/.test(fakeHalf.bad[0]);
+    const weakCaught = fakeWeak.bad.length === 1 && /说不出出处/.test(fakeWeak.bad[0]) && fakeWeak.weakRef.length === 1;
+    // 反向自证 5：重生成继承口径 —— 人工登记要保住、遗留冻结不许降级、名单外的无登记 verified 不许继承
+    const carryReg = regenMark(LEGACY_FROZEN_IDS[0], { verified: "verified", verifiedBy: "用户", verifiedAt: "t", verifiedRef: "r" });
+    const carryFrozen = regenMark(LEGACY_FROZEN_IDS[0], { verified: "verified" });
+    const carryOutsider = regenMark("unit/新人/e21/crit+0.1", { verified: "verified" });
+    const carryNew = regenMark("panel/新人", undefined);
+    // 源码级：自动升格那条表达式必须已从**代码行**里消失（注释里作为历史说明保留不算）
+    const srcGen2 = await fs.readFile(path.join(WS, "_scripts", "baseline-gen.mjs"), "utf8");
+    const genCodeLines = srcGen2.split(/\r?\n/).map((l) => l.replace(/\/\/.*$/, ""))
+      .join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+    const oldExprGone = !/\?\s*"pending"\s*:\s*"verified"/.test(genCodeLines);
+    const usesMachine = /machineVerified\(/.test(genCodeLines) && /regenMark\(/.test(genCodeLines) && /inheritMarks\(/.test(genCodeLines);
+    // CLI 级：人工置位入口缺 --by / --ref 必须拒绝（走 spawnSync，退出码 2）
+    let cliRefused = false, cliWeakRefUsed = false, cliNote = "未跑";
+    try {
+      const { spawnSync } = await import("node:child_process");
+      const r = spawnSync(process.execPath, [path.join(WS, "_scripts", "baseline-verify.mjs"),
+        "--card=" + LEGACY_FROZEN_IDS[0], "--dry-run"], { encoding: "utf8", timeout: 60000, cwd: WS });
+      cliRefused = r.status === 2 && /必须给|必须写/.test((r.stderr || "") + (r.stdout || ""));
+      const r2 = spawnSync(process.execPath, [path.join(WS, "_scripts", "baseline-verify.mjs"),
+        "--card=" + LEGACY_FROZEN_IDS[0], "--by=用户", "--ref=核过了", "--dry-run"], { encoding: "utf8", timeout: 60000, cwd: WS });
+      cliWeakRefUsed = r2.status === 2 && /ref 不合格|空话/.test((r2.stderr || "") + (r2.stdout || ""));
+      cliNote = "缺 --by：退出码=" + r.status + " " + String(r.stderr || "").trim().replace(/\s+/g, " ").slice(0, 40)
+        + " ｜ 空话 ref：退出码=" + r2.status + " " + String(r2.stderr || "").trim().replace(/\s+/g, " ").slice(0, 40);
+    } catch (e) { cliNote = "spawn 失败：" + e.message; }
+    c454 = a.bad.length === 0 && silentDemoted.length === 0 && LEGACY_FROZEN_COUNT === 140
+      // ★ 下面是**不变量**（以后用户真核过一张卡也不该变红）：verified 只许是「已登记 + 冻结遗留」两类，
+      //   遗留台数走棘轮（≤140，随人工登记递减），名单本身仍是 140 个 id。
+      && a.verified === a.registered + a.legacyUnregistered + a.freshUnregistered.length
+      && a.legacyUnregistered <= LEGACY_FROZEN_COUNT && a.verified <= LEGACY_FROZEN_COUNT + a.registered
+      && threwAuto.includes("F2 违规") && machinePending && /--by/.test(missBy) && /--ref/.test(missRef)
+      && /说不出出处|空话/.test(weakRef) && markOk && noteKept
+      && freshCaught && halfCaught && weakCaught
+      && carryReg.verified === "verified" && carryReg.verifiedRef === "r"
+      && carryFrozen.verified === "verified" && !carryFrozen.verifiedBy
+      && carryOutsider.verified === "pending" && carryNew.verified === "pending"
+      && oldExprGone && usesMachine && cliRefused && cliWeakRefUsed;
+    n454 = "全库 " + entries.length + " 张子卡：verified " + a.verified + "（人工登记齐全 " + a.registered
+      + " ｜ v443 前自动升格、无登记 " + a.legacyUnregistered + " ｜ 名单外新出的无登记 verified " + a.freshUnregistered.length + "）"
+      + " ｜ 冻结名单 " + LEGACY_FROZEN_COUNT + " 张、其中已离开 verified 的 " + demoted.length + " 张（**悄悄**降级 " + silentDemoted.length + " 张 = 违规；"
+      + "走 baseline-verify --undo 留「人工撤销」标记的 " + (demoted.length - silentDemoted.length) + " 张算合法，派单明令不许批量降级）"
+      + " ｜ 生成器侧：旧表达式 `(PENDING_ALL||role.pending)?\"pending\":\"verified\"` 已消失=" + oldExprGone
+      + "，改走 machineVerified+regenMark+inheritMarks=" + usesMachine
+      + " ｜ 反向自证：machineVerified({autoPromote:true}) → " + (threwAuto ? "抛错拒绝「" + threwAuto.slice(0, 14) + "…」" : "✗ 没拒绝")
+      + "；缺 --by → 拒（" + (missBy || "没报") + "）；缺 --ref → 拒（" + (missRef.slice(0, 10)) + "）；ref 写空话（「核过了」）→ 拒（" + (weakRef.slice(0, 12) || "没报") + "）；三项齐 → 写 verifiedBy/At/Ref=" + markOk
+      + "、未给 --note 时**不产出 verifyNote 键**（保住卡上原有公式注记）=" + noteKept
+      + "；名单外无登记 verified → " + (freshCaught ? "判红✓" : "放过✗") + "；登记只填一半 → " + (halfCaught ? "判红✓" : "放过✗")
+      + "；登记齐全但 ref 是空话（手改 JSON 糊登记）→ " + (weakCaught ? "判红✓" : "放过✗")
+      + "；重生成继承：人工登记保住=" + (carryReg.verifiedBy === "用户") + "、冻结遗留不降级=" + (carryFrozen.verified === "verified")
+      + "、名单外不继承=" + (carryOutsider.verified === "pending") + " ｜ CLI（" + cliNote + "）"
+      + " ｜ ★ 待人工核 10 张（按风险排序，每张写明该由哪条原文/公式独立推出）见 _work\\v443-F2待人工核清单.md；"
+      + "置位入口 node _scripts\\baseline-verify.mjs --card=… --by=… --ref=…（本轮**没有**替用户置位或降级任何卡）";
+    add("C454", "verified 只能人工置位(v443 F2)", c454, n454);
+  }
+
+  let c455 = false, n455 = "";
+  {
+    // ---------- C455（F5）：常驻反向自证从 5 类扩到 8 类，且改坏之后跑的是生产比较器 ----------
+    //   v441 体检 F5：plan / effTotal / parts 三条链路从未进常驻（现场补做都能抓到 = 可测但没测）。
+    //   F12 的另一半：自证以前自带一份迷你比较器，验的是副本；现在两边共用 comparators.mjs。
+    const eng2 = await BL.core.openEngine();
+    const cards3 = await readAll(CARD_DIR);
+    const rots3 = await readAll(ROT_DIR2);
+    const roleRots = rots3.filter((r) => !r.plan), planRots = rots3.filter((r) => r.plan);
+    const ctx = { cards: cards3, roleRots, planRots };
+    const recs = BL.st.runSelftests({ eng: eng2, ctx });
+    const kinds = recs.map((r) => r.kind);
+    const need = ["plan", "rotationEffTotal", "caseParts"];
+    const haveNeed = need.every((k) => kinds.includes(k));
+    const allCaught = recs.every((r) => r.detected);
+    // 同源判据（F12）：baseline-run 里不许再留第二份比较器
+    const srcRun = await fs.readFile(path.join(WS, "_scripts", "baseline-run.mjs"), "utf8");
+    const singleSource = /comparators\.mjs/.test(srcRun) && /runSelftests\(/.test(srcRun)
+      && !/function pct\(/.test(srcRun) && !/if \(!num\(got\[k\], want\)\)/.test(srcRun)
+      && !/tamperPanel/.test(srcRun) && !/verifyCardDetected/.test(srcRun);
+    // 反向自证 A（守门人无人守门）：把某条支路摘掉，对应两类必须变成「没抓到」——
+    //   证明这 8 条项真的在依赖那条支路，而不是顺带被别处抓到
+    const weak = Object.assign({}, BL.st.DEFAULT_COMPARATORS, {
+      cmpRotation: () => ({ diffs: [], detail: "（假装 effTotal/cum 支路被摘掉）" })
+    });
+    const recsWeak = BL.st.runSelftests({ eng: eng2, ctx, comparators: weak });
+    const weakMap = {};
+    for (const r of recsWeak) weakMap[r.kind] = r.detected;
+    const weakCaught = weakMap.rotation === false && weakMap.rotationEffTotal === false
+      && weakMap.panel === true && weakMap.plan === true;
+    // 反向自证 B：选靶清空（卡不存在）时，8 条必须全部判「没抓到」而不是静默通过 —— 防「自证悄悄失效」
+    const recsNoTarget = BL.st.runSelftests({ eng: eng2, ctx: { cards: [], roleRots: [], planRots: [] } });
+    const noTargetRed = recsNoTarget.every((r) => !r.detected) && recsNoTarget.length === recs.length;
+    c455 = recs.length >= 8 && allCaught && haveNeed && singleSource && weakCaught && noTargetRed;
+    n455 = "常驻自证 " + recs.length + " 类（v443 F5 前是 5 类）：" + recs.map((r) => `${r.kind}${r.detected ? "✓" : "✗"}`).join(" ")
+      + " ｜ 三条新点名片：plan=" + kinds.includes("plan") + " effTotal=" + kinds.includes("rotationEffTotal") + " parts=" + kinds.includes("caseParts")
+      + " ｜ 各条改坏处：" + recs.map((r) => r.kind + "→" + String(r.field).slice(0, 24)).join("；").slice(0, 300)
+      + " ｜ 同一批生产比较器（主循环/自证/C455 三方同源）：baseline-run 已无第二份迷你比较器=" + singleSource
+      + " ｜ 反向自证A（摘掉 cmpRotation 支路）：rotation/effTotal 必须判「没抓到」→ 实测 rotation=" + weakMap.rotation + " effTotal=" + weakMap.rotationEffTotal
+      + "（panel/plan 仍抓到=" + (weakMap.panel && weakMap.plan) + "，说明这 8 条不是顺带过的）"
+      + " ｜ 反向自证B（选靶清空，卡不存在时必须判红而不是静默通过）：" + (noTargetRed ? "8/8 全部判红✓" : "有漏✗");
+    add("C455", "常驻反向自证扩到8类(v443 F5)", c455, n455);
   }
 
   const failed = checks.filter(c => !c.pass);

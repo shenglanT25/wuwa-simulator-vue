@@ -8,21 +8,33 @@
 //   node _scripts/baseline-run.mjs --selftest           # 只跑「反向自证」：故意改坏一张卡，必须被抓到
 //   node _scripts/baseline-run.mjs --json               # 额外把结果写 baseline/report/latest.json（默认就写）
 //
-// 三道闸（与 33 号设计 §3.4 对应）：
+// 三道闸（与 33 号设计 §3.4 对应）+ v443 补的两道账本闸：
 //   闸1 结构校验 —— 每张卡字段齐全、角色/技能/套装/武器名都存在、无 NaN/Infinity、单技能卡覆盖 0/1/3/6 链
+//   闸1b 基线账本三方交叉（v443 F3）—— C5 常量 / plan 卡 kpi / manifest.engine.testBaseline 必须逐字相等
+//   闸1c verified 登记台账（v443 F2）—— verified 只能人工置位并留登记；无登记的只许是 v443 前冻结的那批
 //   闸2 反向自证 —— 把每类卡各改坏一处，比较器必须报 FAIL（本脚本末尾自动跑；--selftest 只跑这一段）
+//                 ★ v443 F5：5 类 → 8 类（补 plan 卡 / rotation effTotal / case 逐段 parts），
+//                   且改坏之后调的是 comparators.mjs 里那批**生产比较器**（与主循环同一份代码）
 //   闸3 人工抽查 —— verified 卡变化即「权威漂移」（退出码 1），pending 卡变化即「未核基准变化」
 //
-// 三态口径（`verified` 字段）：
-//   verified = 人工/公式核过 → 任何变化都是回归警报，禁止自动重锁
+// 三态口径（`verified` 字段，实现见 _scripts/baseline/verified.mjs）：
+//   verified = 人工核过（v443 起必须带 verifiedBy/verifiedAt/verifiedRef 登记）→ 任何变化都是回归警报，禁止自动重锁
 //   pending  = 机器从当前实现生成，没人核过 → 允许重锁，但必须先在本脚本看到 diff 并写进报告
 //   exempt   = 确认不适用（必须写 reason）→ 不比对数值
+//   ⚠ v442 及以前有 140 张注入卡是生成器默认分支自动升的 verified（无登记）：不降级（降级会让
+//     「权威漂移」这道闸当场失去参照），改由闸1c 按「无登记 + 卡文件生成时间早于 v443」识别并冻结计数。
 import fs from "node:fs";
 import path from "node:path";
 import {
   openEngine, readJson, writeJson, ensureDirs, sha256File, sha256Text, gitHead,
   CARDS_DIR, ROT_DIR, BASE_DIR, REPORT_DIR, WS, CHAIN_ASSERT, eq3
 } from "./baseline/core.mjs";
+// ★ v443：比较器 / 账本 / verified 台账 / 常驻自证清单都抽成共享模块，
+//   与 test-engine.mjs（C453 / C454 / C455）共用同一批实现，不再各写一份口径。
+import { cmpPanel, cmpCase, cmpComp, cmpUnit, cmpRotation, cmpPlan, fmt, pct, sum } from "./baseline/comparators.mjs";
+import { collectBaselineLedgers, diffBaselineLedgers, LEDGER_NAMES, LEDGER_KEYS } from "./baseline/ledger.mjs";
+import { auditVerifiedLedger, eachSubCard, LEGACY_FROZEN_COUNT, VERIFIED_STATES } from "./baseline/verified.mjs";
+import { runSelftests, SELFTEST_KINDS } from "./baseline/selftest.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (k, d = null) => {
@@ -109,12 +121,46 @@ if (structural.length) {
 }
 
 // ============================================================
+// 1b. 闸1b：基线账本三方交叉（v443 F3）
+//   双基线在项目里存了三处拷贝，v441 体检时它们互不校验、且第③处已脱节（plan_zanfei 写着 2392877，
+//   实际 2481431）。从这一版起三处必须逐字相等，任一处没同步就判红。口径实现在 `_scripts/baseline/ledger.mjs`。
+// ============================================================
+const allCards = ONLY.length
+  ? cardFiles.map((f) => readJson(path.join(CARDS_DIR, f))).filter(Boolean)
+  : cards;
+const ledgers = collectBaselineLedgers({ manifest, planCards: planRots, cardObjs: allCards });
+const ledgerBad = diffBaselineLedgers(ledgers);
+const ledgerLines = [];
+for (const k of LEDGER_KEYS) {
+  const a = ledgers.testEngineConst.values[k], b = ledgers.planCards.values[k], c2 = ledgers.manifestLedger.values[k];
+  ledgerLines.push(`  ${k.padEnd(12)} ① C5 常量 ${a} ｜ ② plan 卡 ${b} ｜ ③ manifest 账本 ${c2}`
+    + (a === b && b === c2 ? "  ✓ 逐字相等" : "  ✗ 不一致"));
+}
+const stampTxt = Object.entries(ledgers.cardStamps || {}).map(([x, n]) => `${x}×${n}`).join(" ");
+// ★ 能拦什么 / 拦不住什么（v441 F3 的尖锐那句：改动会话同时更新常量与重锁卡 = 两道闸一起改口）
+const ledgerBoundary = "本闸只拦「三处不同步」；同一轮把三处一起改口、而引擎其实改错了，三处仍相等 → 0 报警。"
+  + "那时剩下的第三只眼只有人工核过并登记的 verified 卡（闸1c）+ manifest.relock 的 reason/oldValues 留痕 + 用户拍板。";
+
+// ============================================================
+// 1c. 闸1c：verified 登记台账（v443 F2）
+//   口径：机器生成一律 pending；`verified` 只能由 `node _scripts/baseline-verify.mjs --card=… --by=… --ref=…`
+//   人工显式置位，并留 verifiedBy / verifiedAt / verifiedRef 三个可核对字段。
+//   v443 前生成器默认分支白送的那 140 张不降级（会让「权威漂移」这道闸当场失去参照），
+//   改为「无登记 + 卡文件生成时间早于 v443」识别，台数只许随人工登记递减（棘轮 ≤140）。
+// ============================================================
+const subEntries = [];
+for (const c of allCards) eachSubCard(c, (sub, id, at) => subEntries.push({ id, sub, fileGeneratedAt: at }));
+for (const r of rotations) eachSubCard(r, (sub, id, at) => subEntries.push({ id, sub, fileGeneratedAt: at }));
+const vAudit = auditVerifiedLedger(subEntries);
+
+// ============================================================
 // 2. 跑测
+//   ★ v443：比较器本体移到 `_scripts/baseline/comparators.mjs`，
+//     主循环（这段）、闸2 反向自证、test-engine C455 调的是同一批函数
+//     —— 以前自证里另写了一份迷你比较器，「故意改坏必须被抓到」验的是副本，
+//     真比较器被改坏（如放宽容差）照样全绿（v441 F12「守门人无人守门」）。
 // ============================================================
 const eng = await openEngine();
-const sameChr = (a, b) => a === b || String(a) === String(b);
-const num = (a, b, tol = 1e-4) => Math.abs(a - b) <= Math.abs(b) * tol + 1e-12;
-const fmt = (x) => (typeof x === "number" ? x.toFixed(3) : String(x));
 
 // 链声明表：BUFFS 里 chain>0 且点名了某技能 → 该技能「理论上该链敏感」
 const chainDecl = JSON.parse(eng.run(`JSON.stringify((function(){
@@ -137,209 +183,40 @@ function record(kind, entry) {
 
 if (!SELFTEST_ONLY) {
   for (const c of cards) {
-    const cp = c.panel;
-    // ---- 面板卡 ----
-    {
-      eng.installPanels([cp.spec]);
-      const got = eng.panelNumbers(c.key, c.elem);
-      const diffs = [];
-      for (const [k, want] of Object.entries(cp.expect)) {
-        if (k === "critTotal" || k === "cdmTotal") continue;
-        if (!num(got[k], want)) diffs.push(`${k} ${want} → ${got[k]}`);
-      }
-      const sb = Object.entries(cp.skillByType || {});
-      for (const [t, want] of sb) {
-        const v = eng.panelNumbers(c.key, c.elem, [t]).skillByType[t];
-        if (!num(v, want)) diffs.push(`skillByType[${t}] ${want} → ${v}`);
-      }
-      const critTotal = +(got.crit + 0.05).toFixed(4);
-      if (!num(critTotal, cp.expect.critTotal)) diffs.push(`critTotal ${cp.expect.critTotal} → ${critTotal}`);
-      record("panel", { id: `panel/${c.chr}`, state: cp.verified, ok: diffs.length === 0, diffs, detail: "" });
-    }
-    // ---- 单技能卡 ----
+    const r0 = cmpPanel(eng, c);
+    record("panel", { id: `panel/${c.chr}`, state: c.panel.verified, ok: r0.diffs.length === 0, diffs: r0.diffs, detail: r0.detail });
     for (const cs of c.cases) {
-      const diffs = [];
-      for (const row of cs.rows) {
-        eng.installPanels([cp.spec]);
-        // ★ v392：带条件门的卡按卡上记的 cond 复跑（否则门关着，数字与生成时不一致）
-        // ★ v406：带状态门的卡按卡上记的 seed 复跑（轴行附加字段 → initFromAxis 读成资源初值）
-        const extra = Object.assign({}, cs.cond ? { cond: cs.cond } : {}, cs.seed || {});
-        const got = eng.runSkill(c.key, cs.skill, row.chain, Object.keys(extra).length ? extra : null);
-        if (!eq3(got.dmg, row.dmg)) diffs.push(`c${row.chain} 期望 ${fmt(row.dmg)} 实际 ${fmt(got.dmg)}（差 ${fmt(got.dmg - row.dmg)} / ${pct(got.dmg - row.dmg, row.dmg)}）`);
-        else if (got.hits !== row.hits) diffs.push(`c${row.chain} 命中行数 ${row.hits} → ${got.hits}（少一条 = 机制丢了）`);
-        else {
-          for (let i = 0; i < row.parts.length; i++) {
-            const a = got.parts[i], b = row.parts[i];
-            if (!a || a.idx !== b.idx || !eq3(a.dmg, b.dmg)) { diffs.push(`c${row.chain} 第 ${b.idx} 命中行 ${fmt(b.dmg)} → ${a ? fmt(a.dmg) : "缺失"}`); break; }
-          }
-        }
-      }
-      // 闸1 补充：链不敏感、但数据里有 chain>0 的条目点名了该技能 → 疑似机制没接（真缺陷）
-      //   ★ v385：`expectZero` 的卡（语义就是 0 伤害，如相里要 延1 = 延奏自身无伤害、倍率走跨角色追击）
-      //   不适用这条启发式 —— 它的链加成（C5 +222%）落在追击那一击上，由 test-engine C275 守。
-      //   ★ v386 B10：`cs.chainWindow` 的卡（链加成靠「先触发再窗口」，如鉴心 C4）单行必然 7 链同值 → 放行
-      if (!cs.chainSensitive && !cs.expectZero && !cs.chainWindow) {
-        const need = (chainDecl[c.chr] || {})[cs.skill];
-        if (need) diffs.push(`链不敏感（7 链同值），但 BUFFS 里有 chain≥${need} 的条目点名了 ${cs.skill} → 疑似链机制没接（真缺陷，不是面板问题）`);
-      }
-      record("case", {
-        id: cs.id, state: cs.verified, ok: diffs.length === 0, diffs,
-        detail: (cs.chainSensitive ? "链敏感" : "链不敏感（7 链同值）") + (cs.cond ? "｜条件门已填 " + JSON.stringify(cs.cond) : "")
-      });
+      const r = cmpCase(eng, c, cs, { chainDecl, chr: c.chr });
+      record("case", { id: cs.id, state: cs.verified, ok: r.diffs.length === 0, diffs: r.diffs, detail: r.detail });
     }
-    // ---- 对比卡（维度②③） ----
-    for (const cmp of c.comps) {
-      const diffs = [];
-      eng.installPanels(cmp.panels.map((p) => p.spec));
-      for (const [k, v] of Object.entries(cmp.chains || {})) eng.setChain(k, v);
-      const pick = (res) => res.hits.filter((h) => h.sid === cmp.targetSkill && sameChr(h.chr, cmp.target));
-      const full = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
-      const w = sum(pick(eng.runAxis(cmp.axis.map(full))));
-      const s = sum(pick(eng.runAxis(cmp.soloAxis.map(full))));
-      if (!eq3(w.dmg, cmp.expect.targetDmg)) diffs.push(`吃/中 伤害 ${fmt(cmp.expect.targetDmg)} → ${fmt(w.dmg)}`);
-      if (!eq3(s.dmg, cmp.expect.soloDmg)) diffs.push(`对照 伤害 ${fmt(cmp.expect.soloDmg)} → ${fmt(s.dmg)}`);
-      if (w.hits !== cmp.expect.targetHits) diffs.push(`命中行数 ${cmp.expect.targetHits} → ${w.hits}`);
-      const ratio = s.dmg ? +(w.dmg / s.dmg).toFixed(9) : null;
-      const ratioTxt = `×${ratio == null ? "—" : ratio.toFixed(6)}`;
-      if (cmp.expect.compare === "ratio-exact") {
-        if (ratio == null || Math.abs(ratio - cmp.expect.expectExact) > 1e-9) diffs.push(`比值必须精确为 ×${cmp.expect.expectExact}，实际 ${ratioTxt}`);
-      } else if (cmp.expect.expectRange) {
-        const [lo, hi] = cmp.expect.expectRange;
-        if (ratio == null || ratio < lo || ratio > hi) diffs.push(`比值 ${ratioTxt} 掉出人工区间 [${lo}, ${hi}]`);
-      }
-      record("comp", { id: cmp.id, state: cmp.verified, ok: diffs.length === 0, diffs, detail: ratioTxt });
+    for (const cp of c.comps) {
+      const r = cmpComp(eng, cp);
+      record("comp", { id: cp.id, state: cp.verified, ok: r.diffs.length === 0, diffs: r.diffs, detail: r.detail });
     }
-    // ---- 注入卡（维度④） ----
     for (const u of c.units) {
-      const diffs = [];
-      eng.installBare([c.key]);
-      const base = eng.hitDirect(c.key, u.skill, []);
-      const inj = eng.hitDirect(c.key, u.skill, [{ id: u.inject.id, name: "注入·" + u.inject.label, zone: u.inject.zone, value: u.inject.value }]);
-      const ratio = +(inj.dmg / base.dmg).toFixed(9);
-      if (!(inj.applied || []).includes(u.inject.id)) diffs.push(`注入条目没被命中消费（appliedBuffIds 里没有 ${u.inject.id} → 乘区没接线）`);
-      if (Math.abs(ratio - u.expect.formulaValue) > 1e-9) diffs.push(`比值 ${ratio.toFixed(9)} ≠ 公式 ${u.expect.formulaValue.toFixed(9)}（${u.expect.formula}）`);
-      // 基座自检：双爆/防御常数变了就说明口径漂了
-      if (Math.abs(base.critExp - u.expect.base.critExp) > 1e-6) diffs.push(`基准 critExp ${u.expect.base.critExp} → ${base.critExp.toFixed(6)}（双爆基座变了）`);
-      if (Math.abs(base.defF - u.expect.base.defF) > 1e-6) diffs.push(`基准 defF ${u.expect.base.defF} → ${base.defF.toFixed(6)}（防御基座变了）`);
-      record("unit", { id: u.id, state: u.verified, ok: diffs.length === 0, diffs, detail: `×${ratio.toFixed(6)}（公式 ${u.expect.formulaValue.toFixed(6)}）` });
+      const r = cmpUnit(eng, c, u);
+      record("unit", { id: u.id, state: u.verified, ok: r.diffs.length === 0, diffs: r.diffs, detail: r.detail });
     }
     // ---- exempt 卡：不比对数值，但要求 reason 存在（闸1 已查），这里只登记 ----
     for (const ex of c.exempt || []) record("unit", { id: ex.id, state: "exempt", ok: true, diffs: [], detail: "不适用（已写 reason）" });
   }
-
-  // ---- 输出轴卡 ----
   for (const r of roleRots) {
-    const diffs = [];
-    eng.installPanels(r.panels.map((p) => p.spec));
-    eng.setChain(r.key, r.chain);
-    const res = eng.runAxis(r.rows.map((x) => ({ ...x, mult: null, times: 1, res: x.res || 0, note: x.note || "" })));
-    const cum = Math.round(res.cum);
-    if (cum !== r.expect.cum) diffs.push(`整轴累计 期望 ${r.expect.cum} 实际 ${cum}（差 ${cum - r.expect.cum} / ${pct(cum - r.expect.cum, r.expect.cum)}）`);
-    // ★ v424 批 5-2（A5 · 97 号 §A5）：整轴**效应伤害**也要比 —— 有些机制只落在效应侧
-    //   （心的「踏月归心最后一段主动结算【电磁效应】」= 0 链 35% / 1 链起 42%），直伤（cum）一位不动，
-    //   差别全在 `effTotal`。不比它的话，这条 35% 死了也没人发现（860 张卡 + 两条基线都看不出来）。
-    if (r.expect.effTotal != null && !eq3((res.effTotal || 0), r.expect.effTotal)) {
-      diffs.push(`整轴效应伤害 期望 ${fmt(r.expect.effTotal)} 实际 ${fmt(res.effTotal || 0)}（差 ${fmt((res.effTotal || 0) - r.expect.effTotal)}）`);
-    }
-    if (res.hits.length !== r.expect.hitCount) diffs.push(`命中行数 ${r.expect.hitCount} → ${res.hits.length}`);
-    else {
-      for (let i = 0; i < r.expect.hits.length; i++) {
-        const a = res.hits[i], b = r.expect.hits[i];
-        if (a.sid !== b.sid || !eq3(a.dmg, b.dmg)) { diffs.push(`第 ${i + 1} 行 ${b.sid} ${fmt(b.dmg)} → ${a.sid} ${fmt(a.dmg)}`); break; }
-      }
-    }
-    record("rotation", { id: r.id, state: r.verified, ok: diffs.length === 0, diffs, detail: `${cum}（链 ${r.chain}）` });
+    const x = cmpRotation(eng, r);
+    record("rotation", { id: r.id, state: r.verified, ok: x.diffs.length === 0, diffs: x.diffs, detail: x.detail });
   }
-
-  // ---- 预设方案卡（只读镜像 C5） ----
+  // ---- 预设方案卡（两条基线的只读镜像；账本三方交叉见闸1b） ----
   for (const p of planRots) {
-    const diffs = [];
-    const r = eng.planKpi(p.plan);
-    if (r.kpi !== p.expect.kpi) diffs.push(`KPI 期望 ${p.expect.kpi} 实际 ${r.kpi}（差 ${r.kpi - p.expect.kpi}）`);
-    record("plan", { id: p.id, state: p.verified, ok: diffs.length === 0, diffs, detail: String(r.kpi) });
+    const x = cmpPlan(eng, p);
+    record("plan", { id: p.id, state: p.verified, ok: x.diffs.length === 0, diffs: x.diffs, detail: x.detail });
   }
 }
 
 // ============================================================
-// 3. 闸2：反向自证（故意改坏一张卡，比较器必须报 FAIL）
+// 3. 闸2：常驻反向自证（故意改坏一处，生产比较器必须报错）
+//   ★ v443 F5：5 类 → 8 类，补 plan 卡 / rotation.effTotal 支路 / case 逐段 parts
+//     （v441 §6 现场补做的 D-1 / D-2 / D-3 固化进常驻），清单与判据在 `_scripts/baseline/selftest.mjs`
 // ============================================================
-const selftest = [];
-function tamperCase(card) {
-  const copy = JSON.parse(JSON.stringify(card));
-  copy.cases[0].rows[1].dmg = +(copy.cases[0].rows[1].dmg * 1.01).toFixed(3);
-  return copy;
-}
-function tamperPanel(card) {
-  const copy = JSON.parse(JSON.stringify(card));
-  copy.panel.expect.atkPct = +(copy.panel.expect.atkPct * 1.001).toFixed(4);
-  return copy;
-}
-function tamperComp(card) {
-  const copy = JSON.parse(JSON.stringify(card));
-  const c0 = copy.comps.find((x) => x.expect.compare === "ratio-exact") || copy.comps[0];
-  c0.expect.targetDmg = +(c0.expect.targetDmg * 1.01).toFixed(3);
-  return copy;
-}
-function tamperUnit(card) {
-  const copy = JSON.parse(JSON.stringify(card));
-  copy.units[0].expect.formulaValue = +(copy.units[0].expect.formulaValue * 1.01).toFixed(9);
-  return copy;
-}
-function tamperRotation(rot) {
-  const copy = JSON.parse(JSON.stringify(rot));
-  copy.expect.cum = copy.expect.cum + 1;
-  return copy;
-}
-
-async function verifyCardDetected(card, tamperFn, label) {
-  const bad = tamperFn(card);
-  const engX = eng;   // 复用同一个引擎（installPanels 每次都会 restore，状态干净），省 5 次 boot
-  const cp = bad.panel;
-  let ok = false, how = "";
-  if (label === "panel") {
-    engX.installPanels([cp.spec]);
-    const got = engX.panelNumbers(bad.key, bad.elem);
-    ok = !num(got.atkPct, cp.expect.atkPct);
-    how = `atkPct 期望 ${cp.expect.atkPct} vs 实际 ${got.atkPct.toFixed(4)}`;
-  } else if (label === "case") {
-    engX.installPanels([cp.spec]);
-    const cs = bad.cases[0], row = cs.rows[1];
-    const got = engX.runSkill(bad.key, cs.skill, row.chain, cs.cond ? { cond: cs.cond } : null);
-    ok = !eq3(got.dmg, row.dmg);
-    how = `c${row.chain} 期望 ${row.dmg} vs 实际 ${got.dmg.toFixed(3)}`;
-  } else if (label === "comp") {
-    const cmp = bad.comps.find((x) => x.expect.compare === "ratio-exact") || bad.comps[0];
-    engX.installPanels(cmp.panels.map((p) => p.spec));
-    for (const [k, v] of Object.entries(cmp.chains || {})) engX.setChain(k, v);
-    const full = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
-    const w = sum(engX.runAxis(cmp.axis.map(full)).hits.filter((h) => h.sid === cmp.targetSkill));
-    ok = !eq3(w.dmg, cmp.expect.targetDmg);
-    how = `期望 ${cmp.expect.targetDmg} vs 实际 ${w.dmg.toFixed(3)}`;
-  } else if (label === "unit") {
-    engX.installBare([bad.key]);
-    const base = engX.hitDirect(bad.key, bad.units[0].skill, []);
-    const inj = engX.hitDirect(bad.key, bad.units[0].skill, [{ id: bad.units[0].inject.id, name: "注入", zone: bad.units[0].inject.zone, value: bad.units[0].inject.value }]);
-    const ratio = +(inj.dmg / base.dmg).toFixed(9);
-    ok = Math.abs(ratio - bad.units[0].expect.formulaValue) > 1e-9;
-    how = `公式 ${bad.units[0].expect.formulaValue} vs 实测 ${ratio}`;
-  } else if (label === "rotation") {
-    engX.installPanels(bad.panels.map((p) => p.spec));
-    engX.setChain(bad.key, bad.chain);
-    const res = engX.runAxis(bad.rows.map((x) => ({ ...x, mult: null, times: 1, res: x.res || 0, note: "" })));
-    ok = Math.round(res.cum) !== bad.expect.cum;
-    how = `期望 ${bad.expect.cum} vs 实际 ${Math.round(res.cum)}`;
-  }
-  selftest.push({ kind: label, card: card.chr || card.id, detected: ok, how });
-  return ok;
-}
-
-if (cards.length && roleRots.length) {
-  await verifyCardDetected(cards[0], tamperPanel, "panel");
-  await verifyCardDetected(cards[0], tamperCase, "case");
-  await verifyCardDetected(cards[0], tamperComp, "comp");
-  await verifyCardDetected(cards[0], tamperUnit, "unit");
-  await verifyCardDetected(roleRots[0], tamperRotation, "rotation");
-}
+const selftest = runSelftests({ eng, ctx: { cards, roleRots, planRots } });
 
 // ============================================================
 // 5. 人工抽查清单（闸3 的待办表；与卡同步生成，永远不过期）
@@ -350,8 +227,12 @@ function manualChecklist() {
   lines.push("");
   lines.push(`> 由 \`node _scripts\\baseline-run.mjs\` 生成 ｜ 基准生成时间 ${manifest.generatedAt} ｜ 引擎 ${manifest.engine.git}`);
   lines.push("> **只有人工核过并改成 `\"verified\"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。");
-  lines.push("> 核法：改 `_scripts/baseline/cards/<角色>.json` 里对应卡的 `verified` 字段（`pending` → `verified`），");
-  lines.push("> 再跑 `node _scripts\\baseline-run.mjs`；如果数字变了，先 `node _scripts\\baseline-gen.mjs --relock=verified --reason=\"…\"` 并把人话理由写进报告。");
+  lines.push("> ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：");
+  lines.push("> `node _scripts\\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`");
+  lines.push("> —— 必须留 `verifiedBy`/`verifiedAt`/`verifiedRef` 三个字段，缺任一项闸1c 判红；`--undo` 撤销同样要写 by/ref。");
+  lines.push("> 生成器（baseline-gen.mjs）从此一律落 `pending`，不再有任何「默认升 verified」的分支。");
+  lines.push("> 数字变了先 `node _scripts\\baseline-gen.mjs --relock=verified --reason=\"…\"` 并把人话理由写进报告。");
+  lines.push(`> 现存 verified ${vAudit.verified} 张中，有登记的 ${vAudit.registered} 张，v443 前生成器默认升的 ${vAudit.legacyUnregistered} 张（无登记，按派单口径不降级 —— 待人工核 10 张见 _work\\v443-F2待人工核清单.md）。`);
   lines.push("");
   let n = 0;
   for (const c of cards) {
@@ -398,9 +279,8 @@ if (!SELFTEST_ONLY) {
 // ============================================================
 // 6. 汇总输出
 // ============================================================
-function pct(d, base) { return base ? ((d / base) * 100).toFixed(2) + "%" : "—"; }
-function sum(hits) { const d = hits.reduce((a, h) => a + h.dmg, 0); return { dmg: +d.toFixed(3), hits: hits.length }; }
 function fail(msg) { console.error("✗ " + msg); process.exit(2); }
+// pct / sum / fmt 从 comparators.mjs 导入（v443 起不再有第二份口径）
 
 const STATE_LABEL = { verified: "权威", pending: "未核", exempt: "不适用" };
 const allRows = [...results.panel, ...results.case, ...results.comp, ...results.unit, ...results.rotation, ...results.plan];
@@ -443,19 +323,39 @@ if (!SELFTEST_ONLY) {
   if (insensitive.length) console.log(`\n（链不敏感卡：${insensitive.map((r) => r.id).join(", ")}）`);
 
   // 闸2 结果
-  console.log("\n【闸2 · 反向自证】");
+  console.log(`\n【闸2 · 反向自证】（${selftest.length} 类，v443 F5 由 5 类扩到 8 类；改坏后跑的是主循环同一批生产比较器）`);
   let stOk = true;
-  for (const s of selftest) {
-    console.log(`  ${s.detected ? "✓" : "✗"} 改坏 ${s.kind} 卡（${s.card}）→ ${s.detected ? "被抓到" : "没抓到！比较器形同虚设"} ｜ ${s.how}`);
+  selftest.forEach((s, i) => {
+    console.log(`  ${s.detected ? "✓" : "✗"} [${i + 1}/${selftest.length}] ${s.kind}（${s.card}）→ ${s.detected ? "被抓到" : "没抓到！这条支路形同虚设"} ｜ 改坏处=${s.field} ｜ ${s.how}`);
     if (!s.detected) stOk = false;
+  });
+
+  // 闸1b / 闸1c 结果（v443 F3 / F2）
+  console.log(`\n【闸1b · 基线账本三方交叉】${ledgerBad.length ? "✗ " + ledgerBad.length + " 处不同步" : "✓ 三处逐字相等"}`);
+  for (const l of ledgerLines) console.log(l);
+  for (const b of ledgerBad) {
+    console.log(`   ✗ ${b.key}：①${b.values.testEngineConst} ②${b.values.planCards} ③${b.values.manifestLedger}`
+      + (b.missing && b.missing.length ? `（读不到：${b.missing.join(", ")}）` : "") + (b.why ? ` ${b.why}` : ""));
   }
+  console.log(`  写方判据：${ledgers.genWriter.ok ? "✓ baseline-gen 的 engine.testBaseline 从 C5 现读现写（不是手抄字面量）" : "✗ " + ledgers.genWriter.why} ｜ 现状：${ledgers.genWriter.line}`);
+  console.log(`  另（不参与判定）：卡头 engine.testBaseline 戳记 ${stampTxt || "无"} —— 那是生成当时盖的快照，与 htmlSha/git 同类；跑一次 baseline-gen 会随写方刷新`);
+  console.log(`  边界：${ledgerBoundary}`);
+  console.log(`\n【闸1c · verified 登记台账】${vAudit.bad.length ? "✗" : "✓"} verified ${vAudit.verified} 张 = 人工登记齐全 ${vAudit.registered} ＋ v443 前自动升格（无登记）${vAudit.legacyUnregistered} ｜ 棘轮上限 ${LEGACY_FROZEN_COUNT} 张（只许随人工核数递减）`);
+  if (!vAudit.registered && vAudit.verified) {
+    console.log(`   ⚠ 现存权威全部是 v443 前生成器默认分支升的、0 张有登记 —— 「人工核过才算权威」尚未真正落地；`
+      + `待人工核 10 张（按风险排序）见 _work\\v443-F2待人工核清单.md，核过用 node _scripts\\baseline-verify.mjs --card=… --by=… --ref=… 置位`);
+  }
+  for (const m of vAudit.bad) console.log("   ✗ " + m);
 
   // 闸1 汇总
   if (structural.length) console.log(`\n【闸1 · 结构校验】✗ ${structural.length} 处（见上）`);
 
   const ms = Date.now() - t0;
   console.log(`\n汇总：${counts.pass}/${counts.total} 通过 ｜ 权威(verified) 漂移 ${counts.verifiedFail} 条 ｜ 未核(pending) 漂移 ${counts.pendingFail} 条 ｜ 不适用(exempt) ${counts.exempt} 条 ｜ 用时 ${ms} ms`);
-  const exitFail = authBad.length > 0 || (LEVEL === "all" && pendBad.length > 0) || structural.length > 0 || !stOk;
+  // ★ v443：账本闸也进退出码 —— 三处基线不同步 / 写方手抄字面量 / verified 台账违规，都是硬失败
+  const ledgerFail = ledgerBad.length > 0 || !ledgers.genWriter.ok || vAudit.bad.length > 0;
+  const exitFail = authBad.length > 0 || (LEVEL === "all" && pendBad.length > 0) || structural.length > 0 || !stOk || ledgerFail;
+  if (ledgerFail) console.log(`账本闸：✗ 闸1b 不同步 ${ledgerBad.length} 处 ｜ 写方 ${ledgers.genWriter.ok ? "ok" : "违规"} ｜ 闸1c 违规 ${vAudit.bad.length} 组`);
   console.log(exitFail ? "结论：✗ 有漂移（退出码 1）" : "结论：✓ 全绿（退出码 0）");
 
   writeJson(path.join(REPORT_DIR, "latest.json"), {
@@ -464,17 +364,19 @@ if (!SELFTEST_ONLY) {
     engine: { git: manifest.engine.git, htmlSha: sha256File(path.join(WS, "鸣潮伤害模拟器.html")) },
     manifestSha: sha256File(path.join(BASE_DIR, "manifest.json")),
     counts, structural, selftest, warnings,
+    ledger: { values: Object.fromEntries(LEDGER_KEYS.map((k) => [k, { c5: ledgers.testEngineConst.values[k], planCard: ledgers.planCards.values[k], manifest: ledgers.manifestLedger.values[k] }])), bad: ledgerBad, genWriter: ledgers.genWriter.line },
+    verifiedAudit: { verified: vAudit.verified, registered: vAudit.registered, legacyUnregistered: vAudit.legacyUnregistered, frozen: LEGACY_FROZEN_COUNT, bad: vAudit.bad },
     results, ms
   });
   if (argv.includes("--selftest")) { /* 已在上方输出 */ }
   process.exit(exitFail ? 1 : 0);
 } else {
   let stOk = true;
-  console.log("== 反向自证（--selftest）==");
+  console.log(`== 反向自证（--selftest，${selftest.length} 类）==`);
   for (const s of selftest) {
-    console.log(`  ${s.detected ? "✓" : "✗"} 改坏 ${s.kind} 卡（${s.card}）→ ${s.detected ? "被抓到" : "没抓到！"} ｜ ${s.how}`);
+    console.log(`  ${s.detected ? "✓" : "✗"} 改坏 ${s.kind}（${s.card}）→ ${s.detected ? "被抓到" : "没抓到！"} ｜ 改坏处=${s.field} ｜ ${s.how}`);
     if (!s.detected) stOk = false;
   }
-  console.log(stOk ? "结论：✓ 五类比较器都能抓到人为改动" : "结论：✗ 有比较器抓不到改动");
+  console.log(stOk ? `结论：✓ ${selftest.length} 条改坏全部被抓到（v443 F5 起含 plan / effTotal / parts 三类）` : "结论：✗ 有比较器抓不到改动");
   process.exit(stOk ? 0 : 1);
 }

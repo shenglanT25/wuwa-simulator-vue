@@ -1,14 +1,22 @@
 // _scripts/baseline-gen.mjs —— 角色基准「生成器 / 重锁」
 // ---------------------------------------------------------------------------
 // 用法（在项目根）：
-//   node _scripts/baseline-gen.mjs                 # 生成/校对三样板全部卡（pending 允许自动重锁）
+//   node _scripts/baseline-gen.mjs                 # 生成/校对全部卡（一律落 pending；已登记的按 id 继承，不抹不留）
 //   node _scripts/baseline-gen.mjs --chars=清宵     # 只跑一个角色
-//   node _scripts/baseline-gen.mjs --relock=verified --reason="…"   # 人工核过之后才允许动 verified 卡
+//   node _scripts/baseline-gen.mjs --relock=verified --reason="…"   # 动 verified 卡的数值时留痕（reason 必须写人话）
+//   node _scripts/baseline-verify.mjs --card=<id> --by=<谁> --ref=<依据>   # ★ v443 F2：唯一能把卡标成 verified 的入口
 //
 // ★ 期望值来源 = **当前实现的 HEAD**（这点必须记住）：
 //   本脚本产出的一切数字都是「当前引擎 + 冻结面板 + 冻结轴」跑出来的，不是官方数值。
 //   官方只提供三样东西：声骸套装、主词条、专武（见 core.mjs loadOfficial / mainsFromOfficial）。
-//   所以卡上必须带 source 与 verified，只有 verified 才算权威（见 baseline-run.mjs）。
+// ★ v443 F2：本脚本**不再有权把任何卡标成 verified**。
+//   v442 及以前注入卡走 `verified: (PENDING_ALL || role.pending) ? "pending" : "verified"` —— 不带开关就默认升权威，
+//   于是 140 张机器自证的注入卡顶着「人工核过」的名头当了「权威漂移即失败」那道闸的参照物，
+//   而全库人工勾选痕迹 0 处（v441 体检 F2）。现在：机器生成一律 pending（machineVerified），
+//   人工登记（verifiedBy/verifiedAt/verifiedRef）由 inheritMarks 按 id 原样继承、不会丢；
+//   那 140 张遗留卡按派单口径**不降级**，改由 _scripts/baseline/legacy-verified-ids.json 冻结记账，
+//   待人工核 10 张（按风险排序）见 _work\v443-F2待人工核清单.md。
+//   所以卡上必须带 source 与 verified，只有 verified 才算权威（见 baseline-run.mjs 的闸1c）。
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -16,6 +24,14 @@ import {
   CARDS_DIR, ROT_DIR, BASE_DIR, REPORT_DIR, ensureDirs, writeJson, readJson,
   sha256File, sha256Text, gitHead, WS, CHAIN_LEVELS, CHAIN_ASSERT
 } from "./baseline/core.mjs";
+// ★ v443 F2：verified 的置位口径唯一实现在 baseline/verified.mjs（机器生成只能得到 pending）
+// ★ v443 F3：manifest.engine.testBaseline 改为从 test-engine.mjs 的 C5 常量**现读现写**，不再手抄
+import { machineVerified, regenMark, eachSubCard } from "./baseline/verified.mjs";
+import { parseTestEngineBaseline } from "./baseline/ledger.mjs";
+
+/** ① 的权威值（C5 常量）—— baseline-run 的【闸1b · 三方交叉】里有一条判据专门守着「写方必须是现读」 */
+const TEST_ENGINE_BASELINE = parseTestEngineBaseline(
+  fs.readFileSync(path.join(WS, "_scripts", "test-engine.mjs"), "utf8")).values;
 
 const argv = process.argv.slice(2);
 const arg = (k, d = null) => {
@@ -27,7 +43,33 @@ const RELOCK = arg("relock", "pending");
 const REASON = arg("reason", "");
 // v374 B4：生成新角色的卡时把「注入卡」也标成 pending（默认注入卡是 verified，因为它由公式推导核对过）。
 //   用途：新加的基准卡一律等人工核，只有人工核过才用 --relock=verified 提级。
+// ★ v443 F2：这个开关从此是 **no-op** —— 机器生成已经一律 pending，根本不存在「自动升 verified」这条路，
+//   所以也就没有「关掉自动升格」这一说了；保留解析只为兼容旧命令。真正的权威只能由
+//   `node _scripts/baseline-verify.mjs --card=… --by=… --ref=…` 人工置位（见 baseline/verified.mjs）。
 const PENDING_ALL = !!arg("pendingAll", null) || argv.includes("--pending-all");
+
+// ============================================================
+// v443 F2：重生成时的状态继承（口径实现在 baseline/verified.mjs 的 regenMark）
+//   ① 人工登记齐全（verifiedBy/verifiedAt/verifiedRef 三个都有）→ 原样继承，机器不抹人工痕迹
+//   ② v443 前生成器默认升的那 140 张（verified 但无登记，按 id 冻结在 legacy-verified-ids.json）
+//      → 保留 verified，**不批量降级**（降级会让「权威漂移即失败」这道闸当场失去参照）
+//   ③ 其它（新卡、名单外的无登记 verified）→ pending
+//   ★ 这里绝不会出现「因为是公式推导出来的所以算 verified」这类判断 —— 那正是 v442 的老路。
+// ============================================================
+function inheritMarks(obj, file) {
+  const res = { carried: 0, frozen: 0, skipped: 0 };
+  if (!fs.existsSync(file)) return res;
+  const prev = readJson(file);
+  const byId = {};
+  if (prev) eachSubCard(prev, (sub, id) => { byId[id] = sub; });
+  eachSubCard(obj, (sub, id) => {
+    if (!("verified" in sub) && !(id in byId)) { res.skipped++; return; }   // 本卡没有 verified 语义（如 exempt 条目）→ 不动
+    const m = regenMark(id, byId[id], { kind: sub.kind || "" });
+    for (const k of ["verified", "verifiedBy", "verifiedAt", "verifiedRef"]) if (m[k] !== undefined) sub[k] = m[k];
+    if (m.verified === "verified") (m.verifiedBy ? res.carried++ : res.frozen++);
+  });
+  return res;
+}
 
 // ============================================================
 // 三样板的「卡定义」——改这里就改基准的范围
@@ -2963,16 +3005,20 @@ const engineInfo = {
   git: gitHead(),
   gitNote: "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   htmlSha: sha256File(htmlPath),
-  // v381：这里的数字**跟着 test-engine.mjs 的 BASELINE 走**（权威仍是 C5 常量）。
-  //   v380 起忘了同步（一直写着 v379 的 1,190,900），v381 一并改成 1,138,195。
+  // ★ v443 F3：这一处从此**不再手抄数字** —— 现读 test-engine.mjs 的 C5 常量（文件顶部的 TEST_ENGINE_BASELINE）。
+  //   为什么必须改：这份手抄的第三本账在 v431「未建模批 1c」重锁 plan 卡（2,392,877 → 2,481,431，
+  //     见本仓 manifest.relock.history 里 mode=verified 那条 reason「plan_zanfei 镜像同步 2481431」）之后
+  //     没人同步，一直停在 v394 的旧值：差 88,554，而且全仓没有任何读方（v441 体检 F3/F4「无消费者的账本必然腐烂」）。
+  //   现在由 `baseline-run` 的【闸1b · 基线账本三方交叉】+ `test-engine` C453 双向锁死；
+  //     能拦什么、拦不住什么写在这两个文件头部（★ 同一轮把三处一起改口它拦不住，别当万能）。
+  //   —— 下面是这份账本的手抄史，保留备查（数字不再从这里取）：
+  //   v381：这里的数字跟着 test-engine.mjs 的 BASELINE 走（权威是 C5 常量）；v380 起忘了同步（一直写着 v379 的 1,190,900）。
   //   v382（星域三段递进 + 轴行 r1→r01）→ 1,121,524。
   //   v387（惊龙破空合成）→ 1,151,568 ｜ v388（今折守排密 + 韶光改自动）→ 1,079,476。
-  //   v390（B12 突破属性六项接线）→ **1,096,112 ｜ 2,393,655**。
-  //   v393（B12-D 霜渐本体 + 四条持续治疗补跳数）→ **1,091,342 ｜ 2,393,655**（守岸人 r01 治疗 10 跳 →
-  //     隐世回光窗口从「施放当行」推到「首跳 t+3」，−4,769.670，逐行见 63 号报告 §3）。
-  //   v394（异常效应倍率换权威公式 3674×f(n)）→ **1,091,342 ｜ 2,392,877**（光噪 f(1) 0.30849→0.30，
-  //     赞菲光 22 条「光噪附加即结算」逐行 ×0.972473 = −778，见 65 号报告 §4.3）。
-  testBaseline: { plan_jin: 1091342, plan_zanfei: 2392877 },
+  //   v390（B12 突破属性六项接线）→ 1,096,112 ｜ 2,393,655。
+  //   v393（B12-D 霜渐本体 + 四条持续治疗补跳数）→ 1,091,342 ｜ 2,393,655（守岸人 r01 治疗 10 跳 → 隐世回光窗口位移，−4,769.670）。
+  //   v394（异常效应倍率换权威公式 3674×f(n)）→ 1,091,342 ｜ 2,392,877（光噪 f(1) 0.30849→0.30）。
+  testBaseline: TEST_ENGINE_BASELINE,   // = { plan_jin, plan_zanfei }，来自 test-engine.mjs 的 BASELINE 代码行
   critMode: eng.run(`CRIT_MODE`),
   isolation: "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
 };
@@ -3166,7 +3212,12 @@ for (const role of ROLES) {
         dmg: +inj.dmg.toFixed(6)
       },
       // v378：`role.pending = true` 的新角色，注入卡也标 pending（老角色不受影响，不会被「降级」）
-      verified: (PENDING_ALL || role.pending) ? "pending" : "verified",
+      // ★ v443 F2：这里原来是 `(PENDING_ALL || role.pending) ? "pending" : "verified"` ——
+      //   不带 --pending-all 时**机器生成的注入卡被默认分支直接标成 verified**，
+      //   这就是全库 140 张「权威」卡、0 处人工登记的来历（v441 体检 F2）。
+      //   从此只能得到 pending；要成权威必须走 `node _scripts\baseline-verify.mjs --card=… --by=… --ref=…`。
+      //   那 140 张历史遗留卡不在这里降级，由 writeJson 前的 inheritMarks() 按 id 保留原状态（见上）。
+      verified: machineVerified({ kind: "unit", id: `unit/${cn}/${u.skill}/${u.zone}+${u.value}` }),
       verifyNote: `公式推导核对：${formula.text}；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡`
     });
   }
@@ -3209,6 +3260,7 @@ for (const role of ROLES) {
         ? "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
         : "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比"
     };
+    inheritMarks(rotCard, path.join(ROT_DIR, rs.file));   // v443 F2：继承人工登记 / 保留冻结遗留，机器不升 verified
     writeJson(path.join(ROT_DIR, rs.file), rotCard);
     written.push(path.join(ROT_DIR, rs.file));
     rotPrinted.push(`${rs.id}（链 ${rs.chain}，${rotCard.expect.hitCount} 命中 / ${rotCard.expect.cum}）`);
@@ -3249,12 +3301,14 @@ for (const role of ROLES) {
           + "★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
       };
       const exFile = `${cn}${exTag}@c${c}.json`;
+      inheritMarks(card, path.join(ROT_DIR, exFile));   // v443 F2
       writeJson(path.join(ROT_DIR, exFile), card);
       written.push(path.join(ROT_DIR, exFile));
       rotPrinted.push(`${card.id}（链 ${c}，${card.expect.hitCount} 命中 / ${card.expect.cum}）`);
     }
   }
 
+    inheritMarks(card, path.join(CARDS_DIR, cn + ".json"));   // v443 F2：机器不抹人工登记、也不批量降级
   writeJson(path.join(CARDS_DIR, cn + ".json"), card);
   written.push(path.join(CARDS_DIR, cn + ".json"));
   console.log(`✔ ${cn}：面板 1 张 ｜ 单技能 ${card.cases.length} 张（${card.cases.filter(c => c.chainSensitive).length} 条链敏感）｜ 对比 ${card.comps.length} ｜ 注入 ${card.units.length} ｜ 输出轴 ${rotPrinted.length} 条（${rotPrinted.join("、")}）`);
@@ -3274,7 +3328,8 @@ if (!ONLY.length) {
       verified: "pending",
       verifyNote: "与 test-engine.mjs C5 的 BASELINE 必须一致；不一致说明基准体系自己的隔离有问题"
     };
-    writeJson(path.join(ROT_DIR, p.id + ".json"), card);
+    inheritMarks(card, path.join(ROT_DIR, p.id + ".json"));   // v443 F2
+      writeJson(path.join(ROT_DIR, p.id + ".json"), card);
     written.push(path.join(ROT_DIR, p.id + ".json"));
     console.log(`✔ ${p.id}：KPI ${r.kpi}（${r.hits} 命中）`);
   }
