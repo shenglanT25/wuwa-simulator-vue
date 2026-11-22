@@ -408,8 +408,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 55100,
-  "cumRaw": 55100.297,
+  "cum": 87265,
+  "cumRaw": 87265,
   "hits": [
    {
     "sid": "a01",
@@ -529,8 +529,10 @@
    {
     "sid": "e11",
     "idx": 13,
-    "dmg": 9760.874,
+    "dmg": 41925.577,
     "buffIds": [
+     "ss_pass_crit_dyn",
+     "ss_pass_ice_dyn",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",

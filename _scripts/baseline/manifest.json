@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-22T21:26:53.482Z",
+ "generatedAt": "2026-11-22T22:02:04.806Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "e808abf",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
@@ -81,7 +81,7 @@
   "comps": 137,
   "units": 288,
   "exempt": 1,
-  "rotations": 231
+  "rotations": 235
  },
  "files": [
   {
@@ -262,7 +262,7 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "344231fc1f00ae6b5caa142fd33138ebf048bbff6b352a9f2093cc223a84541f"
+   "sha256": "0b1a4c024e0575408f1641c44ae8338e043cae1afc00e9eae15350c1ac5507fb"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "e60945a3c18f1f1d3dbcf8f396c65aa0ff82a9e53d7aa3d62c64121050b9fe36"
+   "sha256": "9dc9c61c830afa4aff87c9c73e0ed7e0e1fff6b4a8a216a60d22e34f03cdea55"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -973,20 +973,36 @@
    "sha256": "859a1d664f865f4081118839429dbae580eccd3628dade6cf88b3a684a8b193e"
   },
   {
+   "path": "_scripts/baseline/rotations/穗穗.nstgIcd@c0.json",
+   "sha256": "571befee68fc776bc1ba74342a9915d6b6e350f4c2275229cddde224ac10f98e"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.nstgIcd@c6.json",
+   "sha256": "4d1c783de4fe1f7bbeecd5e506c0ae1814ba8e28fd95099a8c0c89494fdde842"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.nstgReset@c0.json",
+   "sha256": "ef910413efa4b396d7516e11cb5c3f62809688888ede5eea50e0788771d79301"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.nstgReset@c6.json",
+   "sha256": "f81e0c8062f80d2085f0cc0ab0fc87968f0e52cd749be94e46fd7987cdf1911e"
+  },
+  {
    "path": "_scripts/baseline/rotations/穗穗@c0.json",
-   "sha256": "c6bf281031bd7b79acaec5a88c402199b36c0a1339fb5c1537ebf6d070362fa8"
+   "sha256": "c1668e92dad2ff517eae14aa213774be7e4f323fe0b2458a818300ab16bbe3c3"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c1.json",
-   "sha256": "2e90fed251ce3de6af65738890b0d34e5f2330b2a44cdac9da9a2b8141c7a01d"
+   "sha256": "4999aa7e340910600e0ee3df6cdd1b3a40eeb04ea661277e53c22f49868f7a68"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c3.json",
-   "sha256": "f11de450044b277f9fbd8e97b62340c91cccc8529174e4463de782cd76fbda7e"
+   "sha256": "0926d9e737741a10e0f181adeb920eb199440cea29beaa4c043fd32017bc755f"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c6.json",
-   "sha256": "9917dfb8bcd30af8352646c683ec4d4cc56fdf9cea0ee13189c46e329387292d"
+   "sha256": "94ed0f37b0e7614d68cd6c610baa696a6823b8644f318254a107811974a4ba74"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c0.json",
@@ -1255,10 +1271,488 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v458 M2d 乘区族回扫：14 条原文写「伤害提升/伤害加成提升」的条目从倍率区(mult)改回增伤区(dmg)；本轮散华只补两张鉴别轴（@c3/@c6.z11win，官方轴里 z11 排在 r1 之前 → 5 秒窗从未开、原卡在 0 数字差，D209），数字随 29 张卡的上一条 relock 记录一起留痕（见 history 里 20:51 那条 oldValues=29）",
-  "at": "2026-11-22T21:26:53.564Z",
-  "oldValues": [],
+  "reason": "v459 M3a：固有【近水纳天光】第二段接线（该次攻击暴击+80%/冷凝+240%，25 秒 ICD）→ 穗穗 e11/变1 命中行数字上升",
+  "at": "2026-11-22T22:02:04.892Z",
+  "oldValues": [
+   {
+    "file": "_scripts/baseline/rotations/穗穗@c0.json",
+    "id": "rotation/穗穗@c0",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 54432,
+      "to": 86597
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 54431.895,
+      "to": 86596.598
+     },
+     {
+      "path": "expect.hits[12].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "expect.hits[12].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗@c1.json",
+    "id": "rotation/穗穗@c1",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 54432,
+      "to": 86597
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 54431.895,
+      "to": 86596.598
+     },
+     {
+      "path": "expect.hits[12].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "expect.hits[12].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗@c3.json",
+    "id": "rotation/穗穗@c3",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 55100,
+      "to": 87265
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 55100.297,
+      "to": 87265
+     },
+     {
+      "path": "expect.hits[12].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "expect.hits[12].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗@c6.json",
+    "id": "rotation/穗穗@c6",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 94151,
+      "to": 200652
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 94151.253,
+      "to": 200651.78
+     },
+     {
+      "path": "expect.hits[12].dmg",
+      "from": 23875.636,
+      "to": 130376.162
+     },
+     {
+      "path": "expect.hits[12].buffIds",
+      "from": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/穗穗.json",
+    "id": "panel/穗穗",
+    "changed": 42,
+    "changes": [
+     {
+      "path": "cases[2].rows[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[0].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[2].rows[1].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[1].parts[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[1].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[2].rows[2].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[2].parts[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[2].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[2].rows[3].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[3].parts[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[3].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[2].rows[4].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[4].parts[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[4].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[2].rows[5].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[5].parts[0].dmg",
+      "from": 9760.874,
+      "to": 41925.577
+     },
+     {
+      "path": "cases[2].rows[5].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[2].rows[6].dmg",
+      "from": 23875.636,
+      "to": 130376.162
+     },
+     {
+      "path": "cases[2].rows[6].parts[0].dmg",
+      "from": 23875.636,
+      "to": 130376.162
+     },
+     {
+      "path": "cases[2].rows[6].buffIds",
+      "from": "ss_c6_cdm/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "cases[4].rows[0].dmg",
+      "from": 9117.747,
+      "to": 41005.288
+     },
+     {
+      "path": "cases[4].rows[0].parts[0].dmg",
+      "from": 9117.747,
+      "to": 41005.288
+     },
+     {
+      "path": "cases[4].rows[0].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+     }
+    ]
+   }
+  ],
   "history": [
+   {
+    "at": "2026-11-22T22:02:04.894Z",
+    "mode": "pending",
+    "reason": "v459 M3a：固有【近水纳天光】第二段接线（该次攻击暴击+80%/冷凝+240%，25 秒 ICD）→ 穗穗 e11/变1 命中行数字上升",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c0.json",
+      "id": "rotation/穗穗@c0",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 54432,
+        "to": 86597
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 54431.895,
+        "to": 86596.598
+       },
+       {
+        "path": "expect.hits[12].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c1.json",
+      "id": "rotation/穗穗@c1",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 54432,
+        "to": 86597
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 54431.895,
+        "to": 86596.598
+       },
+       {
+        "path": "expect.hits[12].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c3.json",
+      "id": "rotation/穗穗@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 55100,
+        "to": 87265
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 55100.297,
+        "to": 87265
+       },
+       {
+        "path": "expect.hits[12].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c6.json",
+      "id": "rotation/穗穗@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 94151,
+        "to": 200652
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 94151.253,
+        "to": 200651.78
+       },
+       {
+        "path": "expect.hits[12].dmg",
+        "from": 23875.636,
+        "to": 130376.162
+       },
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/穗穗.json",
+      "id": "panel/穗穗",
+      "changed": 42,
+      "changes": [
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[2].rows[1].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[1].parts[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[1].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[2].rows[2].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[2].parts[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[2].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[2].rows[3].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[3].parts[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[2].rows[4].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[2].rows[5].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].dmg",
+        "from": 9760.874,
+        "to": 41925.577
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[2].rows[6].dmg",
+        "from": 23875.636,
+        "to": 130376.162
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].dmg",
+        "from": 23875.636,
+        "to": 130376.162
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "ss_c6_cdm/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "cases[4].rows[0].dmg",
+        "from": 9117.747,
+        "to": 41005.288
+       },
+       {
+        "path": "cases[4].rows[0].parts[0].dmg",
+        "from": 9117.747,
+        "to": 41005.288
+       },
+       {
+        "path": "cases[4].rows[0].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-22T21:26:53.566Z",
     "mode": "pending",
@@ -3044,12 +3538,6 @@
     "at": "2026-11-22T14:40:06.851Z",
     "mode": "pending",
     "reason": "v454 莫宁 C2 后半条接线：新增链1/链3 成对边界处决轴（c2field）；试跑时先出过一张 @c2.c2field，因 C247 的 chains 口径（0/1/3/6）已删除并改为 @c3.c2field",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T14:39:46.397Z",
-    "mode": "pending",
-    "reason": "v454 莫宁 C2 后半条接线：新增链1/链3 成对边界处决轴（c2field，处决卡在偏谐值满 100 的边界）；chains 用 0/1/3/6 口径（C247），2 链边界值由运行时常驻断言 C472 覆盖",
     "oldValues": []
    }
   ]

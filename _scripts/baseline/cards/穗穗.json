@@ -5,9 +5,9 @@
  "canonKey": "穗穗",
  "elem": "冷凝",
  "role": "辅助",
- "generatedAt": "2026-11-22T20:51:06.926Z",
+ "generatedAt": "2026-11-22T22:02:04.731Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "e808abf",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
@@ -525,120 +525,134 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 9760.874,
+     "dmg": 41925.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9760.874,
+       "dmg": 41925.577,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 1,
-     "dmg": 9760.874,
+     "dmg": 41925.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9760.874,
+       "dmg": 41925.577,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 2,
-     "dmg": 9760.874,
+     "dmg": 41925.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9760.874,
+       "dmg": 41925.577,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 3,
-     "dmg": 9760.874,
+     "dmg": 41925.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9760.874,
+       "dmg": 41925.577,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 4,
-     "dmg": 9760.874,
+     "dmg": 41925.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9760.874,
+       "dmg": 41925.577,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 5,
-     "dmg": 9760.874,
+     "dmg": 41925.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9760.874,
+       "dmg": 41925.577,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 6,
-     "dmg": 23875.636,
+     "dmg": 130376.162,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 23875.636,
+       "dmg": 130376.162,
        "auto": 0
       }
      ],
      "buffIds": [
       "ss_c6_cdm",
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
@@ -647,7 +661,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=23875.636（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=130376.162（共 2 档）"
   },
   {
    "id": "case/穗穗/z1",
@@ -810,120 +824,134 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 9117.747,
+     "dmg": 41005.288,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9117.747,
+       "dmg": 41005.288,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 1,
-     "dmg": 9117.747,
+     "dmg": 41005.288,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9117.747,
+       "dmg": 41005.288,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 2,
-     "dmg": 9117.747,
+     "dmg": 41005.288,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9117.747,
+       "dmg": 41005.288,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 3,
-     "dmg": 9117.747,
+     "dmg": 41005.288,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9117.747,
+       "dmg": 41005.288,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 4,
-     "dmg": 9117.747,
+     "dmg": 41005.288,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9117.747,
+       "dmg": 41005.288,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 5,
-     "dmg": 9117.747,
+     "dmg": 41005.288,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 9117.747,
+       "dmg": 41005.288,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
     },
     {
      "chain": 6,
-     "dmg": 22302.512,
+     "dmg": 127514.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 22302.512,
+       "dmg": 127514.335,
        "auto": 0
       }
      ],
      "buffIds": [
       "ss_c6_cdm",
+      "ss_pass_crit_dyn",
+      "ss_pass_ice_dyn",
       "wp:穗穗:top:hpPct",
       "ylhc_p2"
      ]
@@ -932,7 +960,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=22302.512（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=127514.335（共 2 档）"
   }
  ],
  "comps": [

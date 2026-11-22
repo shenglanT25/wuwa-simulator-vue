@@ -20980,6 +20980,126 @@ ${INJ}
   } catch (e) { n482 = String(e.message); }
   add("C482", "乘区族措辞落区回扫闸(v458)", c482, n482);
 
+  // C483 穗穗固有【近水纳天光】第二段（v459 M3a · M2 范围盘点 B-33）
+  //   原文（`_scripts\_appfeng-cache\1110.json` skill[6]，逐字）：
+  //     「共鸣技能·醒春潮和变奏技能·泠泠漱玉声**命中目标时**，额外回复18点协奏和13点共鸣能量，
+  //       并使**该次攻击**的暴击率提升80%，造成的**冷凝伤害提升240%**。**每25秒最多触发1次**。」
+  //   本批只接后半句；前半句（+18 协奏 / +13 共鸣能量）0 乘区读者、前一段（春生治疗）属治疗事件后续批
+  //   —— 两条都在 `_work\v459-M3a-穗穗.md` §4 写着判据。
+  //   判据五组（全部成对 + 反向自证，113 号 §2 / §3 / §7）：
+  //     ① **形状**：第 3 条规则的两个 buff 必须是 `crit 0.80` 与 `elem 冷凝 2.40`、都带 `thisHit`，
+  //        规则 `when.skills` 恰为 {e11, 变1}、`if` 读 `res.ssNstgIcd`、`set` 写 `t + 25`；
+  //     ② **落区**：「吃 / 不吃」两次跑同一击的 `detail.dmgMult` 差**恰好 2.40**（加算桶），
+  //        而 `mult` 必须逐位相同 —— 防止它哪天滑进倍率区（v458 M2d 的那类缺陷）；
+  //     ③ **只作用于本击**（thisHit）：e11 之后紧接着的 a01 不得带这两个 id、增伤桶一位不动；
+  //     ④ **25 秒 ICD**：间隔 2 秒的 变1 必须与「整条规则删掉」时逐位相同；间隔 33 秒必须吃满 2.40。
+  //        ★ 为什么 ICD 用 `res.ssNstgIcd` 手记账而不是 `rule.icd`：引擎 `Mech.pre`（普通 pre 档、
+  //          非 anyChr）**没有 icd 分支**（只有 preAny/before/after/settle/enter 五档认它）——
+  //          v459 实测把 `icd:25` 写在这条规则上、e11(t=7)/变1(t=9) 两击都满额吃到，
+  //          探针 Δ 与「不排 ICD 的裸上界」逐位相同（117.67% vs 59.09%）。
+  //     ⑤ **反向自证**：elem 值改 1.00 → ②必红；`set.ssNstgIcd` 改成 `t + 1` → ④必红；还原逐位回来。
+  let c483 = false, n483 = "";
+  try {
+    const KEY483 = "穗穗";
+    const round483 = (x) => Math.round(x * 1e9) / 1e9;
+    const row483 = (t, sk) => ({ t, chr: KEY483, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const axis483 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, critExp: d.critExp, buffIds: h.buffIds || [] };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const pick483 = (res, sid) => (res.hits.filter((h) => h.sid === sid).pop() || null);
+    const SID_CRIT = "ss_pass_crit_dyn", SID_ICE = "ss_pass_ice_dyn";
+
+    // ① 形状（结构化读，不 grep 文本 —— D169④）
+    const shape483 = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES["穗穗"] || {};
+      var hit = (S.rules || []).filter(function(r){ return (r.buff || []).some(function(b){ return b.id === ${JSON.stringify(SID_CRIT)}; }); });
+      if (!hit.length) return JSON.stringify({ found: 0 });
+      var r = hit[0];
+      var b1 = (r.buff || []).filter(function(b){ return b.id === ${JSON.stringify(SID_CRIT)}; })[0] || {};
+      var b2 = (r.buff || []).filter(function(b){ return b.id === ${JSON.stringify(SID_ICE)}; })[0] || {};
+      return JSON.stringify({ found: hit.length, ifExpr: r.if, setExpr: (r.set || {}).ssNstgIcd, on: r.on, phase: r.phase,
+        skills: (r.when && r.when.skills) || null,
+        crit: { zone: b1.zone, value: b1.value, thisHit: !!b1.thisHit, start: b1.start, end: b1.end },
+        ice: { zone: b2.zone, value: b2.value, elemType: b2.elemType, thisHit: !!b2.thisHit, start: b2.start, end: b2.end },
+        resInit: S.res && S.res.ssNstgIcd ? S.res.ssNstgIcd.init : null });
+    })()`));
+    const shapeOk = shape483.found === 1
+      && shape483.on === "hit" && shape483.phase === "pre"
+      && JSON.stringify((shape483.skills || []).slice().sort()) === JSON.stringify(["e11", "变1"].sort())
+      && shape483.ifExpr === "t >= res.ssNstgIcd" && shape483.setExpr === "t + 25"
+      && shape483.crit.zone === "crit" && round483(shape483.crit.value) === 0.8
+      && shape483.crit.thisHit === true && shape483.crit.start === "t" && shape483.crit.end === "t"
+      && shape483.ice.zone === "elem" && shape483.ice.elemType === "冷凝" && round483(shape483.ice.value) === 2.4
+      && shape483.ice.thisHit === true && shape483.ice.start === "t" && shape483.ice.end === "t";
+
+    // 干净面板（只留基础 5%/150%）—— 判据 ② 要求「差恰好 2.40」，面板越干净越好复算
+    const prevCfg483 = run(`JSON.stringify(ECHO_CONFIG["穗穗"] || null)`);
+    run(`(function(){ try { ensureChar("穗穗"); } catch (e) {}
+      ECHO_CONFIG["穗穗"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 }; })()`);
+
+    const AX_I = [row483(1, "e11"), row483(3, "变1")];     // 间隔 2 秒 → ICD 生效
+    const AX_R = [row483(1, "e11"), row483(34, "变1")];    // 间隔 33 秒 → ICD 到期
+    const AX_H = [row483(1, "e11"), row483(2, "a01")];     // 本击性（下一击不得带着）
+    const offAll = () => run(`(function(){ var S = window.DATA_STATES["穗穗"];
+      window.__c483 = S.rules;
+      S.rules = S.rules.filter(function(r){ return !(r.buff || []).some(function(b){ return b.id === ${JSON.stringify(SID_CRIT)}; }); });
+      return S.rules.length; })()`);
+    const onAll = () => run(`(function(){ var S = window.DATA_STATES["穗穗"]; S.rules = window.__c483; return S.rules.length; })()`);
+
+    const onI = axis483(AX_I), onR = axis483(AX_R), onH = axis483(AX_H);
+    offAll();
+    const offI = axis483(AX_I), offR = axis483(AX_R), offH = axis483(AX_H);
+    onAll();
+
+    const e11On = pick483(onI, "e11"), e11Off = pick483(offI, "e11");
+    const b1On = pick483(onI, "变1"), b1Off = pick483(offI, "变1");
+    const r1On = pick483(onR, "变1"), r1Off = pick483(offR, "变1");
+    const a01On = pick483(onH, "a01"), a01Off = pick483(offH, "a01");
+    const dIce = round483(e11On.dmgMult - e11Off.dmgMult);
+    const dReset = round483(r1On.dmgMult - r1Off.dmgMult);
+    const ok2 = Math.abs(dIce - 2.4) < 1e-9 && Math.abs(e11On.mult - e11Off.mult) < 1e-12
+      && e11On.critExp > e11Off.critExp + 1e-12;
+    const ok3 = (a01On.buffIds || []).indexOf(SID_CRIT) < 0 && (a01On.buffIds || []).indexOf(SID_ICE) < 0
+      && Math.abs(a01On.dmgMult - a01Off.dmgMult) < 1e-12 && Math.abs(a01On.critExp - a01Off.critExp) < 1e-12;
+    const ok4 = Math.abs(b1On.dmgMult - b1Off.dmgMult) < 1e-12 && Math.abs(b1On.critExp - b1Off.critExp) < 1e-12
+      && Math.abs(b1On.dmg - b1Off.dmg) < 1e-12
+      && Math.abs(dReset - 2.4) < 1e-9 && r1On.critExp > r1Off.critExp + 1e-12
+      && Math.abs(r1On.mult - r1Off.mult) < 1e-12;
+
+    // ⑤ 反向自证 A：elem 值 2.40 → 1.00（判据 ② 必须不再等于 2.40）
+    run(`(function(){ var S = window.DATA_STATES["穗穗"];
+      (S.rules || []).forEach(function(r){ (r.buff || []).forEach(function(b){ if (b.id === ${JSON.stringify(SID_ICE)}) { b.__v459 = b.value; b.value = 1.00; } }); }); })()`);
+    const revAI = axis483(AX_I);
+    const revA = Math.abs(round483(pick483(revAI, "e11").dmgMult - e11Off.dmgMult) - 2.4) > 1e-9;
+    run(`(function(){ var S = window.DATA_STATES["穗穗"];
+      (S.rules || []).forEach(function(r){ (r.buff || []).forEach(function(b){ if (b.id === ${JSON.stringify(SID_ICE)} && b.__v459 !== undefined) { b.value = b.__v459; delete b.__v459; } }); }); })()`);
+    // ⑤ 反向自证 B：ICD 窗口 25 → 1 秒（间隔 2 秒的 变1 就必须吃到 ⇒ 判据 ④ 红了）
+    run(`(function(){ var S = window.DATA_STATES["穗穗"];
+      (S.rules || []).forEach(function(r){ if ((r.buff || []).some(function(b){ return b.id === ${JSON.stringify(SID_CRIT)}; })) { r.__v459set = r.set.ssNstgIcd; r.set.ssNstgIcd = "t + 1"; } }); })()`);
+    const revBI = axis483(AX_I);
+    const revB = Math.abs(pick483(revBI, "变1").dmgMult - b1Off.dmgMult) > 1e-9;
+    run(`(function(){ var S = window.DATA_STATES["穗穗"];
+      (S.rules || []).forEach(function(r){ if (r.__v459set !== undefined) { r.set.ssNstgIcd = r.__v459set; delete r.__v459set; } }); })()`);
+    const backI = axis483(AX_I);
+    const backOk = Math.abs(backI.cum - onI.cum) < 1e-12;
+
+    // 复原面板（自复位：后面的断言/收尾还在同一个 VM 里跑）
+    if (prevCfg483 && prevCfg483 !== "null") run(`ECHO_CONFIG["穗穗"] = ${prevCfg483};`);
+    else run(`ECHO_CONFIG["穗穗"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 };`);
+
+    c483 = shapeOk && ok2 && ok3 && ok4 && revA && revB && backOk;
+    n483 = `形状=${shapeOk ? "✓" : "✗"}(规则 1 条 / crit 0.80 / elem 冷凝 2.40 / thisHit / if=${shape483.ifExpr} / set=${shape483.setExpr} / skills=${JSON.stringify(shape483.skills)})`
+      + `｜落区：e11 增伤桶 +${dIce.toFixed(6)}（应 +2.400000）、倍率 ${e11On.mult}/${e11Off.mult}、critExp ${e11Off.critExp.toFixed(5)}→${e11On.critExp.toFixed(5)}`
+      + `｜本击性：a01 增伤桶差 ${round483(a01On.dmgMult - a01Off.dmgMult).toFixed(6)}（应 0）、buffIds 含 ss_pass=${(a01On.buffIds || []).some((x) => /^ss_pass/.test(x))}`
+      + `｜ICD：间隔 2s 的 变1 ${b1On.dmg.toFixed(3)} vs 删规则 ${b1Off.dmg.toFixed(3)}（应逐位相同）、间隔 33s ${r1On.dmg.toFixed(3)} vs ${r1Off.dmg.toFixed(3)}（应 +2.40 桶 ⇒ ${dReset.toFixed(6)}）`
+      + `｜反向自证：elem 改 1.00 → 判红=${revA ? "✓" : "✗"}、ICD 改 1s → 判红=${revB ? "✓" : "✗"}、还原逐位=${backOk ? "✓" : "✗"}`;
+  } catch (e) { n483 = String(e.message); }
+  add("C483", "穗穗近水纳天光暴击/冷凝+ICD(v459)", c483, n483);
+
 
 
 
