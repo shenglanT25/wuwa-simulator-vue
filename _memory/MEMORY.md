@@ -1160,7 +1160,7 @@ v313 今汐C1/折枝C4触发修正；C135。
 · **存档兼容**：`SAVE_VER`（字段 `v`）**保持 2 未升**。改前造的脏档（轴级输入+目标等级+近似项+四处轴行改动+中文备注，去 `ts` 规范化 FNV `f6d7e00c`、KPI **2490136.761442121**、`LAST_RES` FNV `e0a97f7a`）→ 改后打开 **KPI 与结果指纹逐位相同**、存回去 canon FNV **一字不变**；反向（改后造 `a454d31a`/KPI 2561477.799739993/`d187d36d` → 改前打开）同样逐位相同、字节数 28112 不变。坑按派单提醒避开：`saveNow()` 的 `alert()` 会挂住程序化通道 → 一律 `saveState(true)`；`saveState()` 有 600ms 节流 → 比对前显式写一次再读。
 · **验收原文**：**450 项全部通过**｜两条基线 **1,091,342 ／ 2,481,431 一位未变**｜`baseline-run` **862/862、漂移 0**｜`schema-check` exit 0 **硬错误 0、警告 S3 73／S4 1（74 条）不新增**｜`audit-duplicates` **⑥=（无）⑦=（无）**｜`audit-role-branches --strict` **✓ 清零**｜`_vendor\domtest\run-all.mjs`（R6 交付的 DOM 级常驻回归）**9／9 支 RESULT: PASS**。
 · **提交 `3036f6e`**（父 `1fde42d`，7 files changed / 1075 insertions(+) / 32 deletions(-)；本仓库无远程 → 只本地提交，与 v436/v438 同口径）。
-· **边界**：引擎计算段与 `data\`（含 `_manifest.js`）**一字未动**（`git diff --stat -- data/` 为空）；不碰手机/移动端 UI；**不跑 pack、不出 zip**；`角色-官方面板.js` 的保存空壳风险**归 v439**（数字助理排期，本批不顺手改）。备份 `_backup\v437-曲线复用\pre\|post\`；临时件 `_tmp_v436_pre_check.html`（改前快照的项目根副本，为让 `data\` 相对路径可达）**用完即删**。
+· **边界**：引擎计算段与 `data\`（含 `_manifest.js`）**一字未动**（`git diff --stat -- data/` 为空）；不碰手机/移动端 UI；**不跑 pack、不出 zip**；`角色-官方面板.js` 保存空壳风险**归 v439**（数字助理排期，本批不顺手改）。备份 `_backup\v437-曲线复用\pre\|post\`；临时件 `_tmp_v436_pre_check.html`（改前快照的项目根副本，为让 `data\` 相对路径可达）**用完即删**。
 
 
 - 2026-11-22 **v436 · 轴表 rAF 合帧 + 局部行更新（审视报告 R7①②）—— 纯 UI/渲染层，引擎段 / `data\` 0 改动**
