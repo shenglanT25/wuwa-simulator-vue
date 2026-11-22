@@ -1733,9 +1733,9 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
 
   // ⑦ 清单一致性（最要命的一条：登记错 = 保存丢数据 / 保存冲掉函数）
   const htmlPath = WS + "鸣潮伤害模拟器.html";
-  let dfBlock = "";
+  let dfBlock = "", htmlText = "";
   try {
-    const htmlText = await fs.readFile(htmlPath, "utf8");
+    htmlText = await fs.readFile(htmlPath, "utf8");
     dfBlock = htmlText.slice(htmlText.indexOf("const DATA_FILES = {"), htmlText.indexOf("const HIST_PREFIX"));
     if (dfBlock.length < 100) hard("S5", "读不到引擎里的 DATA_FILES 清单（搬迁契约无法核对）");
   } catch (e) { hard("S5", "读不到 鸣潮伤害模拟器.html：" + e.message); }
@@ -1768,6 +1768,19 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
     for (const f of ["效应-倍率.js", "机制-状态.js", "声骸-推荐.js"]) {
       if (dfVars[f] != null) hard("S5", `DATA_FILES 清单里出现了 ${f} —— 这个文件装着函数/注释，JSON 化会把内容冲掉（保存一次就废）`);
     }
+    // ★ v439（审视 R6 遗留①的根修 + 防再犯，D169）：**凡是登记进 DATA_FILES 的文件，html 里必须有它的
+    //   `<script src="data/xxx.js">`** —— 否则页面不加载 → vars() 里的全局恒 undefined → 保存这个文件时
+    //   只会写出「模拟器保存于 …」那一行注释头，**整张表静默清空**（改前的 `角色-官方面板.js` 就是这么
+    //   把 65 角色 / 90 级权威面板写成 51 字符空壳的，实测见 _work\v439 报告）。
+    //   引擎侧同批改 `serializeDataFile()` 为「缺全局就抛错拒写」（第二道兜底），这条静态契约管的是「登记与加载两头都漏」。
+    const scriptSrc = new Set([...htmlText.matchAll(/<script[^>]*\bsrc="data\/([^"]+)"/g)].map(m => m[1]));
+    for (const f of Object.keys(dfVars)) {
+      if (!scriptSrc.has(f)) hard("S5", `DATA_FILES 登记了 "${f}"，但 html 里没有 <script src="data/${f}"> —— 页面不加载它，`
+        + `保存这个文件会把整张表写成只剩注释头的空壳（v439：要么补 <script src>，要么从清单摘掉）`);
+    }
+    // 反向契约：只读比对源 `角色-官方面板.js` 两头都不许出现（页面不加载 + 不写回，v439 定性的落点）
+    if (dfVars["角色-官方面板.js"] != null) hard("S5", "DATA_FILES 里又出现了 角色-官方面板.js —— 它是 gen_official_panel.py 的生成表、页面 0 个运行时读者，v439 已摘掉（只读比对源不该参与写回，见 MEMORY 六 v439）");
+    if (scriptSrc.has("角色-官方面板.js")) hard("S5", "html 里又出现了 <script src=\"data/角色-官方面板.js\"> —— v439 定性为「页面不需要它」（0 个运行时读者），加回来只会在每次 recalc 白背 9.6KB");
   }
 
   // ⑧ 官方推荐配装表（只读展示，v424 批 5-2 · D1）

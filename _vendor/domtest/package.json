@@ -1,0 +1,1 @@
+{"name":"domtest","private":true,"type":"module","dependencies":{"jsdom":"^31.0.0"}}

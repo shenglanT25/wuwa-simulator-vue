@@ -48,6 +48,18 @@ node _scripts\test-engine.mjs ; echo EXIT=$LASTEXITCODE
 
 `node` 在 `C:\Program Files\nodejs\node.exe`（PATH 里有裸 `node`）。测试跑不通先怀疑环境（§7），不是代码。
 
+### 1.5 DOM 级第四件套（v438 复活、v439 入库，改 UI / 改 `DATA_FILES` 就跑）
+
+```powershell
+node _vendor\domtest\run-all.mjs        # 9 支一套约 10 秒；静态对账一红立刻停
+```
+
+它管的是桩里看不见的东西：**数据清单四处对账**（磁盘 / `_manifest.js` / html `<script src>` / 引擎 `DATA_FILES`）、装载无异常、曲线**真的画了几个点且逐点 == `LAST_RES.cumSeries`**、改一格只等 rAF 帧 KPI 当场变、改回逐位还原、三个弹窗入口、带档重启与原样写回。**v439 又加了 ⑧ 序列化护栏**（登记的表必须真被加载；造「登记了但全局缺失」的模拟 → 必须抛错，smoke 16 → 19 项）。
+
+- 它是**常驻**的，不能拿「脚本已改好」代替「跑通了」——收尾要交 `RESULT: PASS` 原文（D164）。
+- ⚠ jsdom 有两条固有失真（`file://` 的 `localStorage`、`<template>` 解析出的元素不初始化内联 `onclick`），**别把 jsdom 的失败直接写成页面缺陷**，先与真浏览器同状态对拍（D163）。
+- **v439 起这套代码本身在版本控制里**（`.gitignore` 只放行 `_vendor/domtest/`）——以前 0 文件入库、机器一坏就全没（D170）。
+
 ## 2. 基线变了怎么自证（最重要的一节）
 
 项目纪律：**KPI 变动必须解释，不能默默改 `BASELINE`**。判定"修正"还是"回归"，用这三种手段，从便宜到贵：
@@ -169,6 +181,7 @@ python serve.py            # 默认 http://127.0.0.1:8777/ ；可 `python serve.
 - 只有 `data\` 下**已存在**的 `.js` 允许写；内容前 400 字符必须含 `window.`；写前自动备份到 `_backup\data历史\<文件名>.<时间戳>.bak`。
 - 用 `file://` 直接打开 HTML 也能跑，但保存会退回"下载文件"——看着像保存成功、实际没落盘，是历史 bug 的根源（`saveSrcEdit` 曾经只改内存）。
 - **写完必须**：`git status --short` 看 `data\` 哪些文件变了 → 跑 `test-engine.mjs` → 基线对得上才提交。UI 保存路径绕过你写的代码，最容易把 `DATA_SKILL_BRANCH` 之类全局丢掉（历史坑：整文件重写必须保留该文件定义的所有 `window.DATA_*`）。
+- ★ **v439 起这条坑有机器闸了（D169）**：`serializeDataFile()` 遇到「`DATA_FILES` 登记了、但页面上没有对应全局」→ **抛错拒写**（改前是 `if (v === undefined) continue;` **静默跳过** → 一次「保存」就把整张表写成只剩注释头的空壳，且不报错；受害者实测 = `角色-官方面板.js`，65 角色 / 90 级 → **51 字符**）。所以：**判「某张表有没有登记」只能结构化认键定义行**（`^\s{6}"xxx.js":`），别对 `DATA_FILES` 整段做裸 `indexOf`（注释一点名就假红，v439 的 C400 就是这么红的）；**新加可保存的表 = 加载与登记两头一起加**，只读表（生成物 / 含函数或注释密集，如 `效应-倍率.js`／`声骸-推荐.js`／`角色-官方面板.js`）**两头都不留**。三处会拦你：`schema-check` S5（登记未加载 = 硬错误）、`_vendor\domtest\check-data-list.mjs` ⑤（同口径）、`test-engine` C451/C452（带「摘掉护栏就能写出空壳」的反向自证）。
 - 端口被占：换端口，别 kill 别人的进程（可能是另一个会话）。
 
 ## 7. 环境坑（这个项目专属）

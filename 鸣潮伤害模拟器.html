@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  鸣潮伤害模拟器 · 单文件主程序（v437）
+  鸣潮伤害模拟器 · 单文件主程序（v439）
 ================================================================================
   这个文件把所有「引擎 + 界面 + 存档」都放在一起，方便直接双击运行。
   数据源在 data/*.js，改数据不一定要动这里；改公式/UI 才动本文件。
@@ -9,7 +9,7 @@
     1. 头部样式          <style> ... </style>
     2. 页面骨架          <body> ... 左侧轴 / 右侧结果 / 弹窗
     3. 数据源脚本        data/角色-面板.js、data/角色-技能.js ...
-    4. 主脚本            内联 script 块（2096–14381 行；v437 实测，含 R7①② 渲染层与 v437 曲线复用）
+    4. 主脚本            内联 script 块（2104–14431 行；v439 实测，含 R7①② 渲染层、v437 曲线复用与 v439 序列化护栏）
     5. 弹窗与补充样式    文件末尾 <style> ... </style>
 
   【二、主脚本分层】
@@ -51,6 +51,14 @@
     - 加资源：runSimulation 里建 state，事件循环前/后更新，结果随 runSimulation 返回。
     - 加 UI 列：axisState → currentAxis() → runSimulation；三处都要同步。
     - 加手动前置：runSimulation 循环开头的 MANUAL 块 + MANUAL_HINTS（诊断提示）。
+    - ★ 加/换「可保存的源数据表」（v439 立的口径，D169）：**加载与登记两头必须一致** ——
+      只有 html 里真的有 `<script src="data/xxx.js">`，才允许把 xxx.js 登记进 `DATA_FILES`；
+      页面不读它的表（生成物 / 只读比对源 / 含函数或注释密集的声明文件，如 `效应-倍率.js`、
+      `机制-状态.js`、`声骸-推荐.js`、`角色-官方面板.js`）就**两头都不留**（不加载也不登记）。
+      写侧有兜底：`serializeDataFile()` 遇到「登记了但页面上没有对应全局」**抛错拒写**（绝不静默
+      产出只剩注释头的空壳），`_scripts\schema-check.mjs` S5 与 `_vendor\domtest\check-data-list.mjs` ⑤
+      会把「登记未加载」判成硬错误。判「有没有登记」一律**结构化认键定义行**，别对 `DATA_FILES`
+      整段做裸 `indexOf`（注释会假红，v439 的 C400 就是这么红的）。
     - 改完必跑：node _scripts/test-engine.mjs（项数以最后一行「全部通过（N 项）」实测为准）。
 
   【四、命名约定】
@@ -13174,7 +13182,20 @@
       "枚举-声骸.js": { note: "声骸词条/档位枚举", vars: () => [["DATA_ECHO_MAIN", ECHO_MAIN], ["DATA_ECHO_SUB", ECHO_SUB], ["DATA_SUB_TIERS", SUB_TIERS], ["DATA_SUB_ATK_FLAT", SUB_ATK_FLAT], ["DATA_SUB_DEFAULT_TIER", SUB_DEFAULT_TIER], ["DATA_SUB_FIX_ATK", SUB_FIX_ATK], ["DATA_ECHO_FIX_ATK", ECHO_FIX_ATK], ["DATA_CFG_COLS", window.DATA_CFG_COLS], ["DATA_ROLE_LABEL", window.DATA_ROLE_LABEL], ["DATA_CHAR_TAG", window.DATA_CHAR_TAG]] },
       "枚举-效应.js": { note: "效应体系（效应表 + 机制表 + 偏移映射 + 全局参数）", vars: () => [["DATA_EFFECTS", EFFECTS], ["DATA_EFFECT_MECH", window.DATA_EFFECT_MECH], ["DATA_OFFSET_MECH", window.DATA_OFFSET_MECH], ["DATA_EFFECT_PARAMS", window.DATA_EFFECT_PARAMS]] },
       "增益-BUFFS.js": { note: "增益库 323 条", vars: () => [["DATA_BUFFS", window.DATA_BUFFS]] },
-      "角色-官方面板.js": { note: "官方角色面板（比对源）", vars: () => [["OFFICIAL_CHAR_PANEL", window.OFFICIAL_CHAR_PANEL]] },
+      // ★ v439（审视 R6 遗留①根修，实测定性 = 出路②「页面不需要它」）：`角色-官方面板.js` **已从本清单摘掉**，
+      //   与 `效应-倍率.js` / `机制-状态.js` / `声骸-推荐.js` 同一口径（只读表不进写回清单，见 D113）。三条证据：
+      //   ① **页面运行时 0 个读者** —— 全 html 对 `OFFICIAL_CHAR_PANEL` 的引用只有本清单这一行登记 + v390 的一句
+      //      说明注释（原实测 `git grep` 命中 2 处），没有任何计算或 UI 读它；官方 90 级值进页面的通路是
+      //      `_scripts\gen_official_panel.py` 把它**同步进 `DATA_CHAR_DB`**，页面读的是 CHAR_DB。
+      //   ② **真读者都在 `_scripts\` 侧、且按磁盘路径 + 正则直接读这个文件**（`gen_official_panel.py` 写、
+      //      `sync_chars_panel.py` 读），不经 `DATA_FILES`、不经页面全局 → 摘掉不会弄断基准卡或生成脚本。
+      //   ③ 它是**生成物**，文件头三行写着「由 _scripts/gen_official_panel.py 生成，勿手改」；而 serializeDataFile
+      //      只会产出「模拟器保存于 <时间>」+ 一行 JSON → **即使补了 `<script src>` 让它有值，一次「保存」照样会
+      //      冲掉那三行权威源注释**（界面根本没有它的编辑入口，`SRC_KIND_FILE` 里无对应 kind）。
+      //   ⇒ 加 `<script src>` 只会白背 9.6KB 并把「不该被 UI 写的生成表」变成可写；摘掉 = 不加载也不写回，两边一致。
+      //   ⚠ 它**仍在磁盘上**、`data\_manifest.js` 仍登记（status `draft` → 现在改为 `readonly`），要更新数值请跑生成脚本。
+      //   兜底：任何人再把「页面不加载的表」登记进本清单，`serializeDataFile()` 会当场拒绝并报错（v439 护栏），
+      //   `_scripts\schema-check.mjs` S5 也加了通用硬错误「登记进 DATA_FILES 的文件必须有 `<script src>`」。
       // ★ v416 迁移批 4-2：新增的预设轴文件（只读常量；加进清单是为了「整包历史/整包快照」能带上它）
       //   ⚠ `机制-状态.js` 刻意**不在**这里 —— 它是注释密集的声明文件，走「保存」会被 JSON 化冲掉注释；
       //     本批搬进去的三张表（DATA_SHIELD_GRANT / DATA_AXIS_HINTS / DATA_BRIDGES）都是**只读声明**，
@@ -13198,14 +13219,27 @@
     }
 
     // 序列化某个数据文件为 JS 文本
+    // ★ v439 护栏（审视 R6 遗留①的兜底）：清单里登记了这个文件、但页面上对应全局不在位（多半是 html 没有
+    //   它的 `<script src>` → 文件压根没加载，或 vars() 里的全局名写错）→ **抛错拒绝序列化**。
+    //   改前这里是 `if (v === undefined) continue;` —— 静默跳过，于是「保存源数据」会把这张表写回成
+    //   **只剩注释头的空壳**（实测 `角色-官方面板.js` 65 角色 / 90 级 → 51 字符）且**不报任何错**。
+    //   空 vars() 同样拒绝：写出去也是空壳。调用方不许把这个异常吞掉（见 writeBackFiles / snapshotAllSources）。
     function serializeDataFile(name) {
       const cfg = DATA_FILES[name];
       if (!cfg) return null;
-      let out = "// data/" + name + "  —— 模拟器保存于 " + new Date().toLocaleString("zh-CN") + "\n\n";
-      for (const [g, v] of cfg.vars()) {
-        if (v === undefined) continue;
-        out += "window." + g + " = " + JSON.stringify(v) + ";\n\n";
+      const pairs = cfg.vars();
+      if (!pairs.length) {
+        throw new Error("「" + name + "」在 DATA_FILES 里登记了，但 vars() 是空的 —— 写回去只会得到只剩注释头的空壳，已拒绝");
       }
+      const miss = [];
+      for (const p of pairs) { if (p[1] === undefined) miss.push(p[0]); }
+      if (miss.length) {
+        throw new Error("「" + name + "」在 DATA_FILES 里登记了 " + pairs.length + " 个全局，但当前页面缺少：" + miss.join("、")
+          + " —— 这个文件在 html 里没有 <script src=\"data/" + name + "\">（页面不加载它）或全局名写错了；"
+          + "写回去会把 " + pairs.length + " 个全局里的 " + miss.length + " 个静默丢掉（空壳/半壳），已拒绝");
+      }
+      let out = "// data/" + name + "  —— 模拟器保存于 " + new Date().toLocaleString("zh-CN") + "\n\n";
+      for (const [g, v] of pairs) { out += "window." + g + " = " + JSON.stringify(v) + ";\n\n"; }
       return out;
     }
 
@@ -13702,15 +13736,18 @@
       return { ok: true, direct: false };
     }
     async function writeBackFiles(names) {
-      const direct = [], dl = [], fail = [];
+      const direct = [], dl = [], fail = [], blocked = [];
       for (const n of names) {
         let txt = null;
-        try { txt = serializeDataFile(n); } catch (e) { txt = null; }
+        try { txt = serializeDataFile(n); }
+        // ★ v439：护栏拦下的（清单登记了但页面缺全局）**绝不写盘**，并把原因原样交给调用方显示，
+        //   不许像改前那样 `catch (e) { txt = null; }` 一句「失败」带过（改前正是这里静默，用户看不出是被拒还是出错）。
+        catch (e) { blocked.push({ name: n, why: String((e && e.message) || e) }); continue; }
         if (txt == null) { fail.push(n); continue; }
         const r = await writeSourceFile(n, txt);
         if (r.direct) direct.push(n); else if (r.ok) dl.push(n); else fail.push(n);
       }
-      return { direct: direct, dl: dl, fail: fail };
+      return { direct: direct, dl: dl, fail: fail, blocked: blocked };
     }
     function saveSrcEdit() {
       if (isMobile()) { mobileBlocked(); return; }
@@ -13731,6 +13768,12 @@
         let tip = "";
         if (res.direct.length) { tip += "\n已直写回 data/：" + res.direct.join("、"); }
         if (res.dl.length) { tip += "\n已生成下载：" + res.dl.join("、") + "\n（file:// 下无法直写，覆盖到 data/ 后刷新）"; }
+        // ★ v439：护栏拒写的单独一段（磁盘一字未动 + 说清缺什么、怎么修），不要混进「失败」里含糊过去
+        if (res.blocked && res.blocked.length) {
+          tip += "\n\n⚠ 已拒绝写回 " + res.blocked.length + " 个文件（磁盘上这些文件一字未动，避免写成空壳）：\n· "
+            + res.blocked.map(function (b) { return b.name + " —— " + b.why; }).join("\n· ")
+            + "\n修法是二选一：在 html 里补该文件的 <script src>（页面确实要用它），或把它从 DATA_FILES 清单里摘掉（页面不需要它）。";
+        }
         if (res.fail.length) { tip += "\n失败：" + res.fail.join("、"); }
         alert(msg + tip);
       });
@@ -13765,25 +13808,32 @@
       return false;
     }
     // 把「当前所有源文件」打成一份快照
+    // ★ v439：护栏拒写的文件**不再静默缺席** —— 记进 snap.blocked，历史行里显示、console.warn 也打出来，
+    //   免得某天整包快照少一张表还没人知道（回滚只写 files 里有的键，缺的文件不会被覆盖，方向是安全的）。
     function snapshotAllSources() {
-      const files = {};
+      const files = {}, blocked = [];
       for (const n in DATA_FILES) {
-        try {
-          const txt = serializeDataFile(n);
-          if (txt != null) files[n] = txt;
-        } catch (e) { }
+        let txt = null;
+        try { txt = serializeDataFile(n); }
+        catch (e) { blocked.push({ name: n, why: String((e && e.message) || e) }); continue; }
+        if (txt != null) files[n] = txt;
       }
       // 也把配方/方案状态一并存（便于完整还原场景）
       return {
-        files, plans: (typeof PLANS !== "undefined" ? JSON.parse(JSON.stringify(PLANS)) : null),
+        files, blocked, plans: (typeof PLANS !== "undefined" ? JSON.parse(JSON.stringify(PLANS)) : null),
         curPlan: (typeof CUR_PLAN !== "undefined" ? CUR_PLAN : null)
       };
     }
     // 压入整包历史（reason 仅作说明）
     function pushBundleHistory(reason) {
       const snap = snapshotAllSources();
+      if (snap.blocked && snap.blocked.length) {
+        console.warn("[bundle] 整包快照有 " + snap.blocked.length + " 个文件被序列化护栏拒绝（未写入快照）："
+          + snap.blocked.map(function (b) { return b.name + " → " + b.why; }).join(" ｜ "));
+      }
       const item = {
         ts: Date.now(), reason: reason || "", nFiles: Object.keys(snap.files).length,
+        nBlocked: (snap.blocked || []).length,
         size: JSON.stringify(snap).length, snap
       };
       const h = getBundleHist();
@@ -13858,7 +13908,7 @@
       const row = (scope, x, i, isLong) =>
         `<tr><td>${isLong ? "🟡 长久" : "⚪ 暂时"} #${i + 1}</td>
       <td>${new Date(x.ts).toLocaleString("zh-CN")}</td>
-      <td>${x.nFiles} 个文件 · ${(x.size / 1024).toFixed(1)} KB</td>
+      <td>${x.nFiles} 个文件 · ${(x.size / 1024).toFixed(1)} KB${x.nBlocked ? ` <span style="color:#e8a33d">⚠ 护栏拒写 ${x.nBlocked} 个</span>` : ""}</td>
       <td style="color:#9aa9bd">${x.reason || ""}</td>
       <td style="white-space:nowrap">
         <button class="echo-add" onclick="rollbackBundle('${scope}',${i})">回滚到此版</button>

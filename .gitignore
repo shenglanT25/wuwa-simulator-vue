@@ -23,7 +23,16 @@ _tmp/
 _work/
 
 # ---- 第三方依赖 / 离线镜像 / 缓存（可重新获取，约 946 MB / 2.2 万文件）----
-_vendor/
+# ★ v439（审视 R6 遗留②）：`_vendor/` 整目录被忽略 ⇒ 刚复活的 **DOM 级常驻回归 `_vendor\domtest\`
+#   约 1,100 行 0 文件被 git 跟踪**（`git ls-files _vendor` 空），这台机器一坏就全没。
+#   改法（`_vendor\domtest\README.md` §0.1 给的那四行）：把 `_vendor/` 换成 `_vendor/*` 再**只**反放行
+#   domtest 一个子目录 —— 父目录被 ignore 时 Git 不会进子目录找反选，所以必须先 `_vendor/*`。
+#   ⚠ 放行范围**只到 domtest**：`afyg-app/` `afyg-calc/`（第三方离线镜像）、`domtest\node_modules\`
+#   （jsdom 31，可 `npm install` 重装）、`domtest\npm-cache\`、`_vendor\.cache\` 一律继续忽略。
+_vendor/*
+!_vendor/domtest/
+_vendor/domtest/node_modules/
+_vendor/domtest/npm-cache/
 node_modules/
 .cache/
 

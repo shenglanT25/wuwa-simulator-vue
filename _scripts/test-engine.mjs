@@ -15747,6 +15747,15 @@ export async function runAll() {
   try {
     const htmlTxt = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const dfBlock = htmlTxt.slice(htmlTxt.indexOf("const DATA_FILES = {"), htmlTxt.indexOf("const HIST_PREFIX"));
+    // ★ v439：「某张表有没有登记」改成**结构化**判定 —— 只认键定义行（6 空格缩进 + `"xxx.js":`），
+    //   不再对整段文本做裸 indexOf。原因：DATA_FILES 的注释里需要解释「为什么某张表刻意不登记」
+    //   （v439 摘掉 角色-官方面板.js 那段就把 效应-倍率.js / 机制-状态.js / 声骸-推荐.js 都点了名），
+    //   裸 indexOf 会被注释**假红**（本轮 C400 就是这么红的）。同一个坑 schema-check 在 v424（D113）
+    //   已经绕开（它按行解析成 dfVars），这里补齐；反向自证 = 把一行真登记塞进文本 → 必须抓到。
+    const dfKeyHit = (blk, f) => new RegExp('^\\s{6}"' + f.replace(/\./g, "\\.") + '":', "m").test(blk);
+    const REC_FILE = "声骸-推荐.js";
+    const dfFakeBack = dfBlock + '\n      "' + REC_FILE + '": { note: "反向自证塞回", vars: () => [] },';
+    const dfStill = dfKeyHit(dfBlock, REC_FILE), dfCaught = dfKeyHit(dfFakeBack, REC_FILE);
     const o = JSON.parse(run(`(function(){
       var T = window.DATA_SET_RECOMMEND || {};
       var names = Object.keys(T).filter(function(k){ return k.charAt(0) !== '_'; });
@@ -15787,14 +15796,15 @@ export async function runAll() {
       && o.noneNoBadge
       && o.cfgSame                                         // 只读：ECHO_CONFIG 逐字节相同
       && o.hGone === 0 && o.hBack > 0
-      && dfBlock.indexOf('声骸-推荐.js') < 0;               // 不在 DATA_FILES（保存不会碰它）
+      && !dfStill && dfCaught;                            // 不在 DATA_FILES（保存不会碰它）；把登记行塞回文本能被抓到
     n400 = "DATA_SET_RECOMMEND " + o.n + " 条（official " + o.official + " / manual " + o.manual
       + "，_meta.count " + o.count + "，readOnly " + o.readOnly + "，source 枚举 " + o.sourceEnum + "），结构问题 " + o.bad.length + " 条"
       + "｜菲比（推荐 此间永驻之光 / 当前 轻云出月）→ 渲染 " + o.feiHasRec + "、判「不一致」" + o.feiDiff
       + "；赞妮（此间永驻之光）→ 判「一致」" + o.zanSame + "；无当前配装 → 不打勾 " + o.noneNoBadge
       + "｜调它前后 ECHO_CONFIG 逐字节相同 " + o.cfgSame
       + "｜反向自证：删掉条目 → 渲染 " + o.hGone + " 字符；还原 " + (o.hBack > 0)
-      + "｜不在 DATA_FILES（保存不会 JSON 化它）" + (dfBlock.indexOf('声骸-推荐.js') < 0);
+      + "｜不在 DATA_FILES（保存不会 JSON 化它）" + (!dfStill ? "✓" : "✗")
+      + "（判据已改**结构化认键定义行**，不被 DATA_FILES 的注释假红；把登记行塞回文本 → 抓到 " + dfCaught + "）";
   } catch (e) { n400 = String(e.message); }
   add("C400", "官方推荐配装只读展示(D1)", c400, n400);
 
@@ -18384,6 +18394,195 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
       + " / " + r.jinKpi.toLocaleString() + " / 收尾 " + r.kpiLast.toLocaleString()
       + "｜异常步 " + (r.tags.filter(function(x){ return /!|r$/.test(x); }).join(",") || "无");
     add("C450", "复用产物与全量重画逐位等价(R7残留)", c450, n450);
+  }
+
+  // ============================================================
+  //  ★ v439（审视 R6 遗留①收尾）：「保存源数据」不许把权威表写成空壳
+  //    改前事实（本批实测，原文 `_work\v439-实跑输出\probe-guard.txt`，对照 =
+  //    `_backup\v439-保存护栏与domtest入库\pre\鸣潮伤害模拟器.html` 在同一桩里起页）：
+  //    `serializeDataFile()` 里那句 `if (v === undefined) continue;` 是**静默跳过** ——
+  //    `data\角色-官方面板.js`（官方 wiki 90 级权威面板，实测在册 58 个角色 / 11 个字段 / 9,644 字节）
+  //    登记在 `DATA_FILES` 而 html **没有** `<script src>` 引它 → 页面不加载 → `OFFICIAL_CHAR_PANEL`
+  //    恒 undefined → 用户点一次「保存源数据」就把这张表写成 **51 字符、0 个 window. 赋值的空壳**，
+  //    **且不报任何错**（改前快照实测：nKeys=11、hasPanel=true、len=51、assigns=0、threw=false）。
+  //    两层修法：① **护栏** —— 缺全局 / 空 vars() 一律抛错拒写，调用方（writeBackFiles /
+  //    snapshotAllSources / pushBundleHistory）不许把这个异常吞掉；② **根修** —— 实测定性
+  //    「页面 0 个运行时读者」→ 从 `DATA_FILES` 摘掉（**不**补 `<script src>`，理由写在 html 那段注释里：
+  //    该表是 gen_official_panel.py 的生成物、头部三行「勿手改」注释会被 JSON 化冲掉，与 D113 同源）。
+  //    反向自证：断言里把改前的函数体逐字装回沙箱跑同一模拟情形 → 确实产出空壳且不抛错（连「落盘」
+  //    都照样发生），说明新加的这些断言真的在守，不是恒真。
+  // ============================================================
+  let c451 = false, n451 = "";
+  {
+    const F1 = "__测试-缺全局.js", PNL = "角色-官方面板.js";
+    const s = JSON.parse(run(`(function(){
+      var OUT = {};
+      var F1 = ${JSON.stringify(F1)}, F2 = "__测试-半壳.js", F3 = "__测试-空清单.js", PNL = ${JSON.stringify(PNL)};
+      function inject() {
+        DATA_FILES[F1] = { note: "测试用", vars: function(){ return [["__NO_SUCH_GLOBAL_A__", window.__NO_SUCH_GLOBAL_A__]]; } };
+        DATA_FILES[F2] = { note: "测试用", vars: function(){ return [["DATA_BUFFS", window.DATA_BUFFS], ["__NO_SUCH_GLOBAL_B__", window.__NO_SUCH_GLOBAL_B__]]; } };
+        DATA_FILES[F3] = { note: "测试用", vars: function(){ return []; } };
+      }
+      function drop() { delete DATA_FILES[F1]; delete DATA_FILES[F2]; delete DATA_FILES[F3]; delete DATA_FILES[PNL]; }
+      function tryOne(fn, n) {
+        var r = { name: n, threw: false, msg: "", len: null, assigns: null };
+        try {
+          var t = fn(n);
+          if (t != null) { r.len = t.length; r.assigns = (t.match(/window\\./g) || []).length; }
+        } catch (e) { r.threw = true; r.msg = String((e && e.message) || e); }
+        return r;
+      }
+      // 改前那份实现（逐字照抄：「if (v === undefined) continue;」）—— 反向自证用，装回沙箱跑同一模拟
+      function oldSerialize(name) {
+        var cfg = DATA_FILES[name];
+        if (!cfg) return null;
+        var out = "// data/" + name + "  —— 模拟器保存于 " + new Date().toLocaleString("zh-CN") + "\\n\\n";
+        var ps = cfg.vars();
+        for (var i = 0; i < ps.length; i++) {
+          if (ps[i][1] === undefined) continue;
+          out += "window." + ps[i][0] + " = " + JSON.stringify(ps[i][1]) + ";\\n\\n";
+        }
+        return out;
+      }
+      window.__OLD_SER = oldSerialize;
+      window.__CUR_SER = serializeDataFile;
+      // ① 现网全表体检：护栏不该误伤任何真表（赋值数必须 == vars().length）
+      OUT.live = []; OUT.liveBad = [];
+      Object.keys(DATA_FILES).forEach(function (n) {
+        var r = tryOne(serializeDataFile, n);
+        OUT.live.push({ n: n, threw: r.threw, len: r.len, assigns: r.assigns, want: DATA_FILES[n].vars().length });
+        if (r.threw || r.assigns !== DATA_FILES[n].vars().length || r.len === null) OUT.liveBad.push(n + "(" + (r.threw ? "抛错" : r.assigns + "/" + DATA_FILES[n].vars().length) + ")");
+      });
+      OUT.nLive = OUT.live.length; OUT.minLen = Math.min.apply(null, OUT.live.map(function (x) { return x.len || 1e9; }));
+      // ② 护栏：三种「清单有登记、全局缺失/半缺/空清单」的模拟情形都必须抛错
+      inject();
+      OUT.guard = { a: tryOne(serializeDataFile, F1), b: tryOne(serializeDataFile, F2), c: tryOne(serializeDataFile, F3) };
+      // ③ 反向自证：把护栏摘掉（装回改前实现）→ 同一模拟情形产出空壳/半壳且不抛错
+      OUT.old = { a: tryOne(oldSerialize, F1), b: tryOne(oldSerialize, F2), c: tryOne(oldSerialize, F3) };
+      // ④ 「有人两边都留」：把官方面板那一行塞回清单 → 新护栏必须拦住；改前实现则写出 51 字符空壳
+      DATA_FILES[PNL] = { note: "官方角色面板（比对源）", vars: function(){ return [["OFFICIAL_CHAR_PANEL", window.OFFICIAL_CHAR_PANEL]]; } };
+      OUT.panelNew = tryOne(serializeDataFile, PNL);
+      OUT.panelOld = tryOne(oldSerialize, PNL);
+      drop();
+      OUT.keysAfter = Object.keys(DATA_FILES).length;
+      return JSON.stringify(OUT);
+    })()`));
+    // ⑤ 写回链路：护栏拦下的必须**一次落盘都不做**；把护栏摘掉则空壳真的会被写下去
+    async function chain(expr) {
+      run(expr);
+      for (let i = 0; i < 200 && String(run("String(window.__P)")) === "pending"; i++) await new Promise(r => setImmediate(r));
+      const out = run("JSON.stringify(window.__P)");
+      run("window.__P = 'pending'; 1");
+      return JSON.parse(out);
+    }
+    const INJ = `      DATA_FILES[${JSON.stringify(F1)}] = { note: "测试用", vars: function(){ return [["__NO_SUCH_GLOBAL_A__", window.__NO_SUCH_GLOBAL_A__]]; } };`;
+    // A) 摘掉护栏 = 改前行为：空壳直接落盘（这就是「断言真的在守」的物证）
+    const wOld = await chain(`(function(){
+      window.__W = [];
+      window.__WSF_OLD = writeSourceFile;
+      writeSourceFile = function(name, content){ window.__W.push({ name: name, len: content.length, assigns: (content.match(/window\\./g) || []).length }); return Promise.resolve({ ok: true, direct: true }); };
+      window.__P = "pending";
+${INJ}
+      serializeDataFile = window.__OLD_SER;
+      writeBackFiles([${JSON.stringify(F1)}, "方案-配装.js"]).then(function(r){ window.__P = { w: window.__W, blocked: (r.blocked || []).length, fail: (r.fail || []).length }; });
+      return 1;
+    })()`);
+    // B) 现网护栏：拒写的文件不落盘，原因进 blocked，正常文件照常写
+    const wNew = await chain(`(function(){
+      window.__W = [];
+      serializeDataFile = window.__CUR_SER;
+      window.__P = "pending";
+      writeBackFiles([${JSON.stringify(F1)}, "方案-配装.js"]).then(function(r){ window.__P = { w: window.__W, blocked: (r.blocked || []).map(function(b){ return b.name; }), why: ((r.blocked || [])[0] || {}).why || "", fail: (r.fail || []).length, direct: r.direct }; });
+      return 1;
+    })()`);
+    // C) 整包快照与历史：拒写的文件不进快照，但要**记账**（nBlocked），不许静默缺席
+    const snap = JSON.parse(run(`(function(){
+      var snap = snapshotAllSources();
+      var names = Object.keys(snap.files);
+      pushBundleHistory("v439 护栏记账自测");
+      var it = (JSON.parse(localStorage.getItem("ww_bundle_hist_v1") || '{"short":[]}').short || [])[0] || {};
+      var r = { nFiles: names.length, hasShell: names.indexOf(${JSON.stringify(F1)}) >= 0,
+        blocked: (snap.blocked || []).map(function(b){ return b.name; }), nBlocked: it.nBlocked,
+        sizeOk: typeof it.size === "number" && it.size > 1000 };
+      writeSourceFile = window.__WSF_OLD;
+      delete DATA_FILES[${JSON.stringify(F1)}];
+      return JSON.stringify(r);
+    })()`));
+    const g = s.guard, old = s.old;
+    c451 = s.nLive >= 10 && s.liveBad.length === 0 && s.keysAfter === s.nLive
+      && g.a.threw && g.a.len === null && g.a.msg.includes(F1) && g.a.msg.includes("__NO_SUCH_GLOBAL_A__")
+      && g.b.threw && g.b.msg.includes("__NO_SUCH_GLOBAL_B__")
+      && g.c.threw && g.c.len === null
+      && s.panelNew.threw && s.panelNew.msg.includes("OFFICIAL_CHAR_PANEL")
+      && !old.a.threw && old.a.assigns === 0 && old.a.len < 90               // 改前：只剩注释头的空壳
+      && !old.b.threw && old.b.assigns === 1                                 // 改前：半壳（少写一个全局）
+      && !s.panelOld.threw && s.panelOld.assigns === 0 && s.panelOld.len < 90
+      && wOld.w.some(x => x.name === F1 && x.assigns === 0) && wOld.blocked === 0   // 改前：空壳真的落盘
+      && wNew.blocked.length === 1 && wNew.blocked[0] === F1 && !wNew.w.some(x => x.name === F1)
+      && wNew.w.length === 1 && wNew.w[0].name === "方案-配装.js" && wNew.w[0].assigns === 2
+      && wNew.why.includes(F1) && wNew.fail === 0
+      && !snap.hasShell && snap.blocked.length === 1 && snap.nBlocked === 1 && snap.nFiles >= 10 && snap.sizeOk;
+    n451 = "现网 " + s.nLive + " 张登记表逐个序列化：0 抛错、赋值数全部 == vars()（最小 " + s.minLen + " 字符，护栏不误伤）"
+      + "｜三种模拟情形护栏全部拒写（缺全局 / 半壳 / 空清单，报错原文含文件名与缺的全局名，产出文本 null）"
+      + "｜反向自证（装回改前函数体跑同一模拟）：缺全局 → 不抛错、**" + old.a.len + " 字符 / " + old.a.assigns + " 个 window. 赋值**（= 只剩注释头的空壳），半壳 → 只写 " + old.b.assigns + " 个全局，"
+      + "官方面板被塞回清单 → 改前 " + s.panelOld.len + " 字符空壳 / 改后护栏抛错"
+      + "｜写盘级证据：摘护栏 → 空壳" + JSON.stringify(wOld.w.map(x => x.name + ":" + x.len + "/" + x.assigns)) + " 真的写出去（blocked=" + wOld.blocked + "）；装护栏 → 写盘只有 " + JSON.stringify(wNew.w.map(x => x.name + ":" + x.len + "/" + x.assigns)) + "，blocked=" + wNew.blocked + "，fail=" + wNew.fail
+      + "｜整包快照：files " + snap.nFiles + " 个不含被拒文件、blocked 记账 " + JSON.stringify(snap.blocked) + "、历史项 nBlocked=" + snap.nBlocked + "（不静默缺席）";
+    add("C451", "序列化护栏拒写空壳(v439)", c451, n451);
+  }
+
+  let c452 = false, n452 = "";
+  {
+    // ★ v439 根修收尾：`角色-官方面板.js` = 页面不需要的只读比对源 → **两头都不留**（不加载、不登记），
+    //   但表本身必须原样留在磁盘、`_scripts\` 侧仍按**路径**读它（基准卡与生成脚本不能断链）。
+    const PNL2 = "角色-官方面板.js";
+    const o = JSON.parse(run(`(function(){
+      var PNL = ${JSON.stringify(PNL2)};
+      var r = { inList: Object.prototype.hasOwnProperty.call(DATA_FILES, PNL), nKeys: Object.keys(DATA_FILES).length };
+      try { r.serNull = serializeDataFile(PNL) === null; } catch (e) { r.serNull = "抛错:" + String(e.message).slice(0, 24); }
+      var wl = importVarWhitelist();
+      r.inWhitelist = Object.prototype.hasOwnProperty.call(wl, "OFFICIAL_CHAR_PANEL");
+      r.panelGlobal = typeof window.OFFICIAL_CHAR_PANEL;
+      return JSON.stringify(r);
+    })()`));
+    const htmlTxt2 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const hasScriptTag = /<script[^>]*\bsrc="data\/角色-官方面板\.js"/.test(htmlTxt2);
+    const dfBlock2 = htmlTxt2.slice(htmlTxt2.indexOf("const DATA_FILES = {"), htmlTxt2.indexOf("const HIST_PREFIX"));
+    const registeredInSource = /^\s{6}"角色-官方面板\.js":\s*\{/m.test(dfBlock2);
+    // 运行时读者数 = 把注释行/行尾注释剥掉之后还提到这个全局的行数（应当是 0）
+    let codeReaders = 0; const readerLines = [];
+    htmlTxt2.split("\n").forEach((ln, i) => {
+      if (!ln.includes("OFFICIAL_CHAR_PANEL")) return;
+      const stripped = ln.replace(/^\s*(\/\/|\*).*$/, "").replace(/^\s*[^/]*\/\/.*$/, "");
+      if (stripped.includes("OFFICIAL_CHAR_PANEL")) { codeReaders++; readerLines.push(i + 1); }
+    });
+    const panel = await fs.readFile(path.join(WS, "data", "角色-官方面板.js"), "utf8");
+    const nRoles = (panel.match(/^\s{2}"[^"]+":\s*\{/gm) || []).length;
+    const firstRole = panel.match(/^\s{2}"[^"]+":\s*\{([^}]*)\}/m);
+    const nFields = firstRole ? firstRole[1].split(",").length : 0;
+    const headKept = /gen_official_panel\.py/.test(panel.split("\n").slice(0, 6).join("\n")) && /勿手改|权威数据源/.test(panel.split("\n").slice(0, 6).join("\n"));
+    const gen = await fs.readFile(path.join(WS, "_scripts", "gen_official_panel.py"), "utf8");
+    const sync = await fs.readFile(path.join(WS, "_scripts", "sync_chars_panel.py"), "utf8");
+    const byPath = /角色-官方面板\.js/.test(gen) && /角色-官方面板\.js/.test(sync) && !/DATA_FILES/.test(gen) && !/DATA_FILES/.test(sync);
+    // 改前快照文本对照（`_backup` 被 .gitignore 忽略 → 不在时如实标注，不影响判据）
+    let preNote = "改前快照不在（_backup 不入库），跳过文本对照";
+    try {
+      const preTxt = await fs.readFile(path.join(WS, "_backup", "v439-保存护栏与domtest入库", "pre", "鸣潮伤害模拟器.html"), "utf8");
+      const preBlock = preTxt.slice(preTxt.indexOf("const DATA_FILES = {"), preTxt.indexOf("const HIST_PREFIX"));
+      preNote = "改前快照：清单登记=" + /^\s{6}"角色-官方面板\.js":\s*\{/m.test(preBlock) + "、<script src>="
+        + /<script[^>]*\bsrc="data\/角色-官方面板\.js"/.test(preTxt) + "（风险源就在这儿）";
+    } catch (e) { /* 快照被清理 */ }
+    c452 = !o.inList && o.nKeys >= 10 && o.serNull === true && !o.inWhitelist && o.panelGlobal === "undefined"
+      && !hasScriptTag && !registeredInSource && codeReaders === 0
+      && nRoles >= 50 && headKept && byPath && panel.length > 9000;
+    n452 = "定性=页面不需要（**剥掉注释行后 `OFFICIAL_CHAR_PANEL` 的运行时读者 " + codeReaders + " 处**；表没被 `<script src>` 加载、页面全局 typeof=" + o.panelGlobal
+      + "；官方 90 级值进页面的通路是 gen_official_panel.py 同步进 `DATA_CHAR_DB`）→ 摘掉 `DATA_FILES` 那一行"
+      + "｜两头一致：源码里登记行 " + (registeredInSource ? "仍在" : "已摘") + "、清单键数 " + o.nKeys + "（改前 11）、`<script src>` " + (hasScriptTag ? "有" : "无")
+      + "、导入白名单 " + (o.inWhitelist ? "仍含" : "已不含") + " OFFICIAL_CHAR_PANEL（要更新数值请跑生成脚本）"
+      + "｜`serializeDataFile(\"角色-官方面板.js\")` 返回 " + JSON.stringify(o.serNull) + " = 保存永不碰这张表（与 效应-倍率.js 同口径）"
+      + "｜表原样在磁盘：" + nRoles + " 个角色 / 每条 " + nFields + " 字段 / " + panel.length + " 字符，头三行「gen_official_panel.py 生成·勿手改」注释未被冲掉"
+      + "｜`_scripts` 侧读者仍按**路径**读（gen/sync 两支都只出现文件路径、不含 DATA_FILES）→ 基准卡与生成脚本不断链｜" + preNote;
+    add("C452", "官方面板摘净与两头一致(v439)", c452, n452);
   }
 
   const failed = checks.filter(c => !c.pass);

@@ -20,12 +20,19 @@ window.DATA_MANIFEST = {
     { file: "角色-技能.js", vars: ["DATA_SKILLS_DB", "DATA_SKILL_BRANCH", "DATA_CHAR_ENERGY"], layer: "skill", status: "live", note: "1343 技能（含官方 desc 原文、hits 段数、能量、资源、效应、护盾/治疗/utility）" },
     // ★ v438 补登记：这个文件自 v416（迁移批 4-2）起就在引擎的 `DATA_FILES` 里，却一直**没进这本账**
     //   —— 谁照「清单读 manifest」加载数据就会静默漏掉它（`_vendor\domtest\` 六脚本原来各自的
-    //   「8 个数据文件」硬清单同理）。status 如实写 **draft**：html 里**没有** `<script src="data/角色-官方面板.js">`，
-    //   页面不加载它、改它不影响计算；但它**在** `DATA_FILES` 里 → 界面「保存源数据」会因为
-    //   `window.OFFICIAL_CHAR_PANEL` 是 undefined 而把这个文件写成只剩注释头的空壳（真风险）。
-    //   两条出路（补 `<script src>` 或从 `DATA_FILES` 摘掉）都在 html 侧，已登记
-    //   `_vendor\domtest\lib\domtest.mjs` 的 KNOWN_GAPS，由 `node _vendor\domtest\check-data-list.mjs` 盯着。
-    { file: "角色-官方面板.js", vars: ["OFFICIAL_CHAR_PANEL"], layer: "char", status: "draft", note: "官方角色面板（90 级权威值，界面「面板比对」与 `sync_chars_panel.py` / `gen_official_panel.py` 的比对源）。⚠ 只读比对源：**页面不加载它**（见上一行注释），生成命令 `_scripts\\gen_official_panel.py`" },
+    //   「8 个数据文件」硬清单同理）。v438 当时如实写 status **draft** 并登记成待拍项：html **没有**
+    //   `<script src="data/角色-官方面板.js">` → 页面不加载它，可它还在 `DATA_FILES` 里 →
+    //   「保存源数据」会因 `window.OFFICIAL_CHAR_PANEL` 是 undefined 而把这个文件写成只剩注释头的空壳。
+    // ★ v439 收口（数字助理排期，R6 遗留①）：那条风险已按**出路②「从 `DATA_FILES` 摘掉」**修掉，
+    //   依据是实测「页面 0 个运行时读者」—— 官方 90 级值进页面的通路是 `_scripts\gen_official_panel.py`
+    //   把它同步进 `DATA_CHAR_DB`，页面读 CHAR_DB；真读者（本表的生成器与 `sync_chars_panel.py`）都在
+    //   `_scripts\` 侧**按磁盘路径 + 正则**读这个文件，不经 `DATA_FILES`、不经页面全局。
+    //   ⇒ 现状 = **两头都不留**：不 `<script src>` 加载、不登记进写回清单（所以 status 仍是 draft，
+    //     「改它不影响计算」继续成立），要更新数值请跑生成脚本而不是用界面「保存源数据」。
+    //   ⚠ 别再把它塞回 `DATA_FILES`：引擎的 `serializeDataFile()` 会当场拒绝并报错（v439 护栏），
+    //     `_scripts\schema-check.mjs` S5 也有一条通用硬错误「登记进清单的文件必须被页面 `<script src>` 加载」，
+    //     `_vendor\domtest\check-data-list.mjs` 的 ⑤ 同样盯这一条（v439 起本目录 KNOWN_GAPS 已清空）。
+    { file: "角色-官方面板.js", vars: ["OFFICIAL_CHAR_PANEL"], layer: "char", status: "draft", note: "官方角色面板（库街区 wiki 90 级 tab 权威值，实测 58 个角色 / 11 字段）。**只读比对源，两头都不留**：页面不加载它（0 个运行时读者）、v439 起也不再登记进引擎 `DATA_FILES` → 「保存源数据」永不写它，更新数值走 `_scripts\\gen_official_panel.py`（它同时把官方值同步进 `DATA_CHAR_DB`，那才是页面读的那份）" },
     { file: "增益-BUFFS.js", vars: ["DATA_BUFFS"], layer: "buff", status: "live", note: "445 条静态增伤/触发条目（field 名沿用历史写法，不改名）" },
     { file: "武器-数据.js", vars: ["DATA_WEAPON_DB", "DATA_WEAPON_DB2", "DATA_WEAPONS"], layer: "weapon", status: "live", note: "124 把武器 + 5 阶谐振（eff.trig/dur/ly 多层）" },
     { file: "声骸-套装.js", vars: ["DATA_ECHOES"], layer: "echo", status: "live", note: "36 套 + 无套装" },
