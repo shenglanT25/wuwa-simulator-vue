@@ -20144,9 +20144,12 @@ ${INJ}
   //   ★ 位置：这一段是**跨系统桥**（要读目标状态 + 面板共鸣效率），保留在引擎
   //     （`鸣潮伤害模拟器.html` 的 `if (_moLive) { … if (_moChain >= 2) { buffMap.set("mo_interfere_cdm" …) } }`），
   //     由 `DATA_STATES.莫宁` 写目标状态【观测标记】/【干涉标记】，引擎只读。
-  //   ★ **后半条（谐振场/强谐振场 额外 +20% 偏谐值累积效率）本批没有入口**：唯一读点把
+  //   ★ **后半条（谐振场/强谐振场 额外 +20% 偏谐值累积效率）v453 当时没有入口**：唯一读点把
   //     `DATA_HARM_GAUGE.field.boost` 当常量（链数无感知）→ 登记在 `机制交流\98-近似机制清单.md` §20，
-  //     由用户 2026-11-22 拍板「本批不动 html」。本条只守**已接的暴伤半条**。
+  //     由用户 2026-11-22 拍板「本批不动 html」。
+  //     ★ **v454（M1b）已接线**：`鸣潮伤害模拟器.html` 的偏谐值槽改成「窗口级 `hg.fieldBoost`」，
+  //       额外项由 `data\机制-状态.js` 的 `DATA_STATES.莫宁` 三条开窗规则用表达式读 `chain`
+  //       → 那半条由 **C472** 守（本条继续只守暴伤半条，两半条从此各有断言）。
   //   ★ 反向自证（正文原文见 `_work\v453-机制接入M1.md` §3.2）：把引擎里的 `_moChain >= 2` 改成 `>= 1`
   //     → 「链 1 不该有」那一条判红。
   let c471 = false, n471 = "";
@@ -20181,9 +20184,133 @@ ${INJ}
       + "%（预期 " + (e1 * 100).toFixed(3) + "%，乘区 cdm、全队生效）｜封顶 " + (o.cap.cdm * 100).toFixed(0)
       + "%｜链 1 / 链 0 / 无【观测标记】= " + (o.c1.cdm === null ? "无" : "有")
       + "/" + (o.c0.cdm === null ? "无" : "有") + "/" + (o.nomark.cdm === null ? "无" : "有")
-      + "｜谐振场额外 +20% 累积效率未接（98 号 §20）";
+      + "｜谐振场额外 +20% 累积效率（后半条）v454 已接 → 由 C472 守";
   } catch (e) { n471 = String(e.message); }
   add("C471", "莫宁C2暴伤半条(0.2%/1%上限32)", c471, n471);
+
+  // C472 莫宁 C2【熵增的启明星】· 后半条 —— 谐振场/强谐振场 2 链起「偏谐值累积效率额外 +20%」（v454 · M1b）
+  //   原文（`_scripts\_appfeng-cache\1209.json` mingzuo[1] 第二句逐字）：
+  //     「谐振场、强谐振场还会使生效范围内附近队伍中所有角色<color=Highlight>偏谐值累积效率</color>额外提升20%。」
+  //   ★ 口径 = **加算到同一个量**（谐振场本体 +50% → 2 链起 +70%，即效率 150%→170%），**不是**把 +50% 放大成 +60%：
+  //     ① 宾语是属性名「偏谐值累积效率」本身（不带「效果」二字），同句式先例 = 露帕【追猎】
+  //        「热熔伤害加成提升10%…3 名热熔时额外增加 10%」→ `data\机制-状态.js` 实现 `0.10 + 0.10`；
+  //     ② 要放大，官方写法是「XX提升**效果**额外提升N%」那一族（丽贝卡 C4 30%→48%、椿 酣梦 150%、今汐 韶光 45%）；
+  //     ③ 谐振场本体那句「偏谐值累积效率提升50%」本身就落在 `1 + boost` 的加算形状上，两句必须同法处理才自洽。
+  //     三档实测数字与分歧点见 `_work\v454-莫宁C2谐振场累积效率.md` §1/§2（另含 §待评判 交 Wu 复核）。
+  //   ★ 术语：偏谐值累积效率（百分比）≠ 谐度破坏增幅（点数）≠ 偏谐值每段累积量 `gain`（点数/段）—— 本条只动第一个。
+  //   本项自带四件：① 链 0/链 1 一位不吃（每段增量逐位相同）② 链 2/3/6 每段 = 8.4 × 1.7/1.5 = 9.52，
+  //     并且**按比值判**（1.7/1.5 = 1.1333）—— 乘算那一档（0.5×1.2 → 1.0667）与整体乘那一档
+  //     （1.5×1.2 → 1.2）都会在这里判红，这是卡网做不到的（实测：整体乘那一档卡网 1004 张全绿）。
+  //   ③ 双处决轴（与 rotation/莫宁@*.c2field 同一条）：链 1 第二次处决被挡、链 3 两次都打出。
+  //   ④ 反向自证：摘链门 → 链 1 第二次也打出（本项抓得到）；摘额外项 → 链 2 掉回 v453 的 8.4 且第二次被挡；
+  //     加回 → 逐位还原。
+  let c472 = false, n472 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('莫宁');
+      var cfg = ECHO_CONFIG['莫宁'] = ECHO_CONFIG['莫宁'] || {};
+      var oc = cfg.chain;
+      function stepOf(chain){          // 谐振场窗口内 a11 每段的偏谐值增量（账本 hg.v 取 0.1 精度）
+        cfg.chain = chain;
+        var ax=[{t:0.5,chr:'莫宁',skill:'r01',mult:null,times:1,res:0,note:''}];
+        for (var i=0;i<5;i++) ax.push({t:+(1.0+i*0.5).toFixed(1), chr:'莫宁', skill:'a11', mult:null, times:1, res:0, note:''});
+        var r = runSimulation(ax);
+        var vs = (r.hits||[]).filter(function(h){ return h.sid==='a11'; }).map(function(h){ return h.hg ? h.hg.v : null; });
+        return +(((vs[4]-vs[0])/4)).toFixed(4);
+      }
+      function edge(chain){             // 与 rotation/莫宁@*.c2field **同一条轴**（双处决，第二次卡 t=16.0）
+        cfg.chain = chain;              //   链 1 = 第一次挡/第二次打出；链 ≥2 = 两次都打出；口径若是乘算 0.1 → 第二次挡
+        var ax = [{t:0.5,chr:'莫宁',skill:'r01',mult:null,times:1,res:0,note:''}];
+        for (var t=1.0; t<=17.0+1e-9; t=+(t+0.5).toFixed(1)) ax.push({t:+t.toFixed(1), chr:'莫宁', skill:'a11', mult:null, times:1, res:0, note:''});
+        ax.push({t:6.0, chr:'莫宁', skill:'谐1', mult:null, times:1, res:0, note:''});
+        ax.push({t:16.0, chr:'莫宁', skill:'谐1', mult:null, times:1, res:0, note:''});
+        var r = runSimulation(ax);
+        var hs = (r.hits||[]).filter(function(h){ return h.sid==='谐1'; });
+        return { dmg: hs.map(function(h){ return h.dmg; }),
+                 slot: hs.map(function(h){ return h.hg ? h.hg.before : null; }),
+                 blocked: hs.map(function(h){ return h.hg ? h.hg.blocked : null; }),
+                 cum: r.cum };
+      }
+      var out = { step: {}, edge: {} };
+      [0,1,2,3,6].forEach(function(c){ out.step['c'+c] = stepOf(c); });
+      [1,3].forEach(function(c){ out.edge['c'+c] = edge(c); });
+      // ---- 反向自证 ①：摘掉链门（boostAdd 恒 0.2）→ 链 1 也必须涨到 9.52、处决也打得出去 ----
+      var S = window.DATA_STATES['莫宁'], hits = [];
+      (S.rules||[]).forEach(function(r){ if (r.field && ('boostAdd' in r.field)) hits.push(r.field); });
+      var bak = hits.map(function(f){ return f.boostAdd; });
+      hits.forEach(function(f){ f.boostAdd = "0.2"; });
+      out.noGate = { step1: stepOf(1), edge1: edge(1) };
+      hits.forEach(function(f,i){ f.boostAdd = bak[i]; });
+      // ---- 反向自证 ②：摘掉额外项（回到 v453 的常量口径）→ 链 2 必须掉回 8.4、处决被挡 ----
+      hits.forEach(function(f){ f.boostAdd = "0"; });
+      out.noExtra = { step2: stepOf(2), edge2: edge(2) };
+      hits.forEach(function(f,i){ f.boostAdd = bak[i]; });
+      out.restored = { step2: stepOf(2), edge2: edge(2), decl: hits.length };
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, tol) => Math.abs(a - b) < (tol === undefined ? 0.02 : tol);
+    const g1 = o.edge.c1, g3 = o.edge.c3;        // [第一次 t=6.0, 第二次 t=16.0]
+    const ratio = o.step.c2 / o.step.c1;
+    c472 = near(o.step.c0, 8.4) && near(o.step.c1, 8.4)     // 链 0/1 不吃这 20%
+      && near(o.step.c2, 9.52) && near(o.step.c3, 9.52) && near(o.step.c6, 9.52)
+      && near(ratio, 1.7 / 1.5, 0.01)                        // ★ 口径 = 加算（B 档 1.0667／C 档 1.2 都会判红）
+      && o.step.c0 === o.step.c1 && o.step.c2 === o.step.c3 && o.step.c2 === o.step.c6
+      && g1.dmg[0] > 0 && g1.dmg[1] === 0                     // 链 1：t=6.0 那次靠 11 行 ×8.4 = 102.9 满 ⇒ 打出；
+      //                                                          第二次（清零 + 5 秒真空后 11 行 = 92.4）⇒ **被挡**
+      && g3.dmg[0] > 0 && g3.dmg[1] > 0                       // 链 3：两次都打出（第二次 11 行 ×9.52 = 104.7 满）
+      && near(o.noGate.step1, o.step.c2) && o.noGate.edge1.dmg[1] > 0 // 反证①摘链门 → 链 1 第二次也打出（本项抓得到）
+      && near(o.noExtra.step2, o.step.c1) && o.noExtra.edge2.dmg[1] === 0 // 反证②摘额外项 → 第二次被打回被挡
+      && near(o.restored.step2, o.step.c2) && o.restored.edge2.dmg[1] > 0 && o.restored.decl === 3;
+    n472 = "每段偏谐值增量 链0/1/2/3/6 = " + o.step.c0 + " / " + o.step.c1 + " / " + o.step.c2 + " / " + o.step.c3 + " / " + o.step.c6
+      + "（谐振场 +50% → 2 链起 +70%，比值 " + ratio.toFixed(4) + " == 1.7/1.5 " + (1.7 / 1.5).toFixed(4)
+      + "；乘算 0.5×1.2 那一档会是 " + (1.6 / 1.5).toFixed(4) + "、整体 ×1.2 那一档会是 " + (1.8 / 1.5).toFixed(4) + " ⇒ 都判红）"
+      + "｜双处决轴（与 rotation/莫宁@*.c2field 同一条）链1 伤害 " + g1.dmg.map((d) => d.toFixed(2)).join(" / ")
+      + "（槽 " + g1.slot.join(" / ") + "）vs 链3 " + g3.dmg.map((d) => d.toFixed(2)).join(" / ")
+      + "（槽 " + g3.slot.join(" / ") + "）｜整轴 " + g1.cum + " → " + g3.cum
+      + "｜反证①摘链门 链1 " + o.noGate.step1 + "/第一次 " + o.noGate.edge1.dmg[0].toFixed(2)
+      + "｜反证②摘额外项 链2 " + o.noExtra.step2 + "/第二次 " + o.noExtra.edge2.dmg[1].toFixed(2)
+      + "｜加回 " + o.restored.step2 + "/第二次 " + o.restored.edge2.dmg[1].toFixed(2) + "（声明 " + o.restored.decl + " 条已还原）";
+  } catch (e) { n472 = String(e.message); }
+  add("C472", "莫宁C2谐振场+20%累积效率(2链起·加算)", c472, n472);
+
+  // C473 「链数门与 boost 判据同源」的结构闸（v454 · M1b）—— 防三件事：
+  //   ① 谐振场有三个开窗入口（变1 / z11 / r01·r11），漏改一条 = 同一次场地按「从哪个技能进的」给不同效率；
+  //   ② 引擎里出现第二套链数门（硬写 `_moChain >= 2` 之类）或退回「常量 boost」的旧写法；
+  //   ③ 基础值被搬离 `DATA_HARM_GAUGE.field.boost`（那句 +50% 的唯一出处），或额外项被塞成第二个常量。
+  let c473 = false, n473 = "";
+  try {
+    const decl = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES['莫宁'], list = [], opens = [];
+      (S.rules || []).forEach(function(r, i){
+        if (!r.field) return;
+        opens.push({ i: i, harm: String(r.field.harm || ''), boostAdd: ('boostAdd' in r.field) ? String(r.field.boostAdd) : null,
+                     when: JSON.stringify(r.when || null) });
+        if ('boostAdd' in r.field) list.push(String(r.field.boostAdd));
+      });
+      var uniq = {}; list.forEach(function(v){ uniq[v] = (uniq[v] || 0) + 1; });
+      var f = (window.DATA_HARM_GAUGE || {}).field || {};
+      return JSON.stringify({ opens: opens, declN: list.length, kinds: Object.keys(uniq), baseBoost: f.boost,
+                             owner: f.owner || null, dur: f.dur });
+    })()`));
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt = (re) => (htmlSrc.match(re) || []).length;
+    const readAt = cnt(/1 \+ hg\.fieldBoost/g);              // 唯一读点（窗口级）
+    const writeAt = cnt(/hg\.fieldBoost = HARM_GAUGE\.fieldBoost/g); // 唯一写入（开窗那一刻）
+    const initAt = cnt(/fieldBoost: HARM_GAUGE\.fieldBoost/g);      // hg 初始化的缺省兜底
+    const legacyConst = cnt(/\(1 \+ HARM_GAUGE\.fieldBoost\)/g);    // 旧「常量」写法必须归零
+    const moChainGate = cnt(/_moChain\s*>=\s*2[\s\S]{0,80}fieldBoost/g); // 不许在莫宁段里另起一套 boost 门
+    const kindsOk = decl.kinds.length === 1 && /^chain >= 2 \? 0\.2 : 0$/.test(decl.kinds[0]);
+    const opensOk = decl.opens.length === 3 && decl.opens.every((r) => r.boostAdd !== null && /^t \+ 25$/.test(r.harm));
+    c473 = kindsOk && opensOk && decl.baseBoost === 0.5 && decl.dur === 25 && decl.declN === 3
+      && readAt === 1 && writeAt === 1 && initAt === 1 && legacyConst === 0 && moChainGate === 0;
+    n473 = "开窗规则 " + decl.opens.length + " 条（" + decl.opens.map((r) => (r.when || "").replace(/"/g, "")).join(" / ") + "）"
+      + "，全部带 boostAdd=" + decl.declN + " 条、口径 " + decl.kinds.length + " 种（" + decl.kinds.join(" | ") + "）"
+      + "｜基础 boost 仍留在 DATA_HARM_GAUGE.field（owner=" + decl.owner + "、boost=" + decl.baseBoost + "、dur=" + decl.dur + "）"
+      + "｜引擎侧：读点 1+hg.fieldBoost ×" + readAt + "、开窗写入 ×" + writeAt + "、hg 初始化兜底 ×" + initAt
+      + "、旧常量写法 (1+HARM_GAUGE.fieldBoost) ×" + legacyConst + "、莫宁段第二套 boost 门 ×" + moChainGate;
+  } catch (e) { n473 = String(e.message); }
+  add("C473", "莫宁谐振场boostAdd三处同口径+判据同源", c473, n473);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

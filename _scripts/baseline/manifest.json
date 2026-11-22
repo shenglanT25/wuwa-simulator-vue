@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-22T13:56:44.989Z",
+ "generatedAt": "2026-11-22T14:52:13.929Z",
  "engine": {
-  "git": "f9b1597",
+  "git": "5d8fe6f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -81,7 +81,7 @@
   "comps": 137,
   "units": 288,
   "exempt": 1,
-  "rotations": 223
+  "rotations": 225
  },
  "files": [
   {
@@ -274,7 +274,7 @@
   },
   {
    "path": "_scripts/baseline/cards/莫宁.json",
-   "sha256": "f69d698059bf4e95425155bd01c90df63265ac4b1721039b648d5e2b3359e50a"
+   "sha256": "bfc59a66efcaf6847ac10e7b0e480c7ae5263a2328206ac4b9764b021ab92152"
   },
   {
    "path": "_scripts/baseline/cards/莫特斐.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "bcd05dc20671ab87922365f365ca40ce25a6a1cbfefe4f51570ce5ba5c7a1e77"
+   "sha256": "9af99cbebb4d2956b7ae05e5506fda4e41ea3ea615d6cced0d2d176516ded027"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1013,6 +1013,14 @@
    "sha256": "bac7545eccf4c621133d608e5502af90f191c7f2071818017701d17c49f300ca"
   },
   {
+   "path": "_scripts/baseline/rotations/莫宁.c2field@c1.json",
+   "sha256": "f7a3c8ab49d73c38b7726cdf731347d4a501c29d05af704e0af0e59349b96d18"
+  },
+  {
+   "path": "_scripts/baseline/rotations/莫宁.c2field@c3.json",
+   "sha256": "490c804b87f2d1cc3c8c9cc330d0d63db9dd5dd9b3e225ea547be7dc97ad230a"
+  },
+  {
    "path": "_scripts/baseline/rotations/莫宁.echoPath@c0.json",
    "sha256": "d3e85c8653264010cd1451efd4d941404619c179296ceb947c0ae611b233ee5d"
   },
@@ -1223,55 +1231,205 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v453 M1①：C1【禾雀随风初绽】补链数门（0 链不再白吃 337.98% 玄翎之影），并补 C1 链数门轴（e01→e11→变1，链 0/1 对照）",
-  "at": "2026-11-22T13:56:45.078Z",
+  "reason": "v454 莫宁 C2 后半条接线：c2field 成对轴改成双处决形状（t=6.0 + t=16.0）—— 单处决边界对乘算那一档不敏感（实测两档都满），第二次处决卡在「清零+5 秒真空后重新攒满」上，只有加算 0.2（效率 170%）打得出去",
+  "at": "2026-11-22T14:52:14.057Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/秧秧·玄翎.c1@c0.json",
-    "id": "rotation/秧秧·玄翎@c0.c1",
-    "changed": 3,
+    "file": "_scripts/baseline/rotations/莫宁.c2field@c1.json",
+    "id": "rotation/莫宁@c1.c2field",
+    "changed": 4,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 5339,
-      "to": 10610
+      "from": 8551,
+      "to": 92607
      },
      {
       "path": "expect.cumRaw",
-      "from": 5338.793,
-      "to": 10609.909
+      "from": 8551.461,
+      "to": 92606.673
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 0,
+      "to": 656.449
      },
      {
       "path": "expect.hitCount",
-      "from": 2,
-      "to": 3
+      "from": 12,
+      "to": 36
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/秧秧·玄翎.c1@c1.json",
-    "id": "rotation/秧秧·玄翎@c1.c1",
-    "changed": 3,
+    "file": "_scripts/baseline/rotations/莫宁.c2field@c3.json",
+    "id": "rotation/莫宁@c3.c2field",
+    "changed": 4,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 45167,
-      "to": 50438
+      "from": 77508,
+      "to": 161564
      },
      {
       "path": "expect.cumRaw",
-      "from": 45167.256,
-      "to": 50438.371
+      "from": 77508.352,
+      "to": 161563.563
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 68956.89,
+      "to": 656.449
      },
      {
       "path": "expect.hitCount",
-      "from": 4,
-      "to": 5
+      "from": 12,
+      "to": 36
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-22T14:52:14.060Z",
+    "mode": "pending",
+    "reason": "v454 莫宁 C2 后半条接线：c2field 成对轴改成双处决形状（t=6.0 + t=16.0）—— 单处决边界对乘算那一档不敏感（实测两档都满），第二次处决卡在「清零+5 秒真空后重新攒满」上，只有加算 0.2（效率 170%）打得出去",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/莫宁.c2field@c1.json",
+      "id": "rotation/莫宁@c1.c2field",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 8551,
+        "to": 92607
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 8551.461,
+        "to": 92606.673
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 0,
+        "to": 656.449
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 12,
+        "to": 36
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/莫宁.c2field@c3.json",
+      "id": "rotation/莫宁@c3.c2field",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 77508,
+        "to": 161564
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 77508.352,
+        "to": 161563.563
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 68956.89,
+        "to": 656.449
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 12,
+        "to": 36
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-22T14:40:06.851Z",
+    "mode": "pending",
+    "reason": "v454 莫宁 C2 后半条接线：新增链1/链3 成对边界处决轴（c2field）；试跑时先出过一张 @c2.c2field，因 C247 的 chains 口径（0/1/3/6）已删除并改为 @c3.c2field",
+    "oldValues": []
+   },
+   {
+    "at": "2026-11-22T14:39:46.397Z",
+    "mode": "pending",
+    "reason": "v454 莫宁 C2 后半条接线：新增链1/链3 成对边界处决轴（c2field，处决卡在偏谐值满 100 的边界）；chains 用 0/1/3/6 口径（C247），2 链边界值由运行时常驻断言 C472 覆盖",
+    "oldValues": []
+   },
+   {
+    "at": "2026-11-22T14:32:22.881Z",
+    "mode": "pending",
+    "reason": "v454 莫宁 C2 后半条接线：新增链1/链2 成对边界处决轴（c2field，处决卡在偏谐值 100 的边界上）；原有 6 条轴数字一位未变",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/莫宁.c2field@c1.json",
+      "id": "rotation/莫宁@c1.c2field",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 7895,
+        "to": 8551
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 7895.012,
+        "to": 8551.461
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 0,
+        "to": 656.449
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 11,
+        "to": 12
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/莫宁.c2field@c2.json",
+      "id": "rotation/莫宁@c2.c2field",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 7895,
+        "to": 77508
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 7895.012,
+        "to": 77508.352
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 0,
+        "to": 656.449
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 11,
+        "to": 12
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-22T14:29:16.236Z",
+    "mode": "pending",
+    "reason": "v454 莫宁 C2 后半条接线：新增链1/链2 成对边界处决轴（c2field），原有卡数字一位未变（偏谐槽不进卡字段）",
+    "oldValues": []
+   },
    {
     "at": "2026-11-22T13:56:45.079Z",
     "mode": "pending",
@@ -1471,1731 +1629,6 @@
    },
    {
     "at": "2026-11-22T13:34:33.641Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T13:34:25.197Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/锁暝.json",
-      "id": "panel/锁暝",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "comps[5].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[5].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/赞妮.json",
-      "id": "panel/赞妮",
-      "changed": 60,
-      "changes": [
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/嘉贝莉娜.json",
-      "id": "rotation/嘉贝莉娜",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/嘉贝莉娜.json",
-      "id": "panel/嘉贝莉娜",
-      "changed": 48,
-      "changes": [
-       {
-        "path": "panel.spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panel.spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panel.spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panel.spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/菲比@c0.json",
-      "id": "rotation/菲比@c0",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/菲比@c1.json",
-      "id": "rotation/菲比@c1",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/菲比@c3.json",
-      "id": "rotation/菲比@c3",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/菲比@c6.json",
-      "id": "rotation/菲比@c6",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/菲比.json",
-      "id": "panel/菲比",
-      "changed": 60,
-      "changes": [
-       {
-        "path": "panel.spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panel.spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panel.spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panel.spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/守岸人.json",
-      "id": "panel/守岸人",
-      "changed": 24,
-      "changes": [
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/灯灯.json",
-      "id": "panel/灯灯",
-      "changed": 24,
-      "changes": [
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/卡卡罗@c0.json",
-      "id": "rotation/卡卡罗@c0",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/卡卡罗@c1.json",
-      "id": "rotation/卡卡罗@c1",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/卡卡罗@c3.json",
-      "id": "rotation/卡卡罗@c3",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/卡卡罗@c6.json",
-      "id": "rotation/卡卡罗@c6",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/卡卡罗.json",
-      "id": "panel/卡卡罗",
-      "changed": 36,
-      "changes": [
-       {
-        "path": "panel.spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "panel.spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panel.spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "panel.spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/漂泊者-导电.json",
-      "id": "panel/漂泊者-导电",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[3].t",
-        "from": 3,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[1].subs[4].t",
-        "from": 3,
-        "to": 6
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[3].t",
-        "from": 1,
-        "to": 7
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[2].subs[4].t",
-        "from": 6,
-        "to": 4
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[3].t",
-        "from": 7,
-        "to": 3
-       },
-       {
-        "path": "comps[1].panels[1].spec.slots[3].subs[4].t",
-        "from": 4,
-        "to": 3
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-22T13:33:41.371Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/嘉贝莉娜.json",
-      "id": "rotation/嘉贝莉娜",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "panels[0].spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "panels[0].spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "panels[0].spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/嘉贝莉娜.json",
-      "id": "panel/嘉贝莉娜",
-      "changed": 48,
-      "changes": [
-       {
-        "path": "panel.spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "panel.spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "panel.spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "panel.spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "panel.spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "panel.spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "panel.spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[0].t",
-        "from": 7,
-        "to": 5
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[1].t",
-        "from": 8,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[2].t",
-        "from": 3,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[3].t",
-        "from": 1,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[1].subs[4].t",
-        "from": 6,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[0].t",
-        "from": 5,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[1].t",
-        "from": 1,
-        "to": 8
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[3].t",
-        "from": 7,
-        "to": 1
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[2].subs[4].t",
-        "from": 4,
-        "to": 6
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[2].t",
-        "from": 8,
-        "to": 3
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[3].t",
-        "from": 3,
-        "to": 7
-       },
-       {
-        "path": "comps[0].panels[0].spec.slots[3].subs[4].t",
-        "from": 3,
-        "to": 4
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-22T13:30:30.389Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T13:27:01.117Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T13:26:58.519Z",
     "mode": "pending",
     "reason": "",
     "oldValues": []

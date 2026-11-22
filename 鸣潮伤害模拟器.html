@@ -7462,7 +7462,10 @@
         if (_gh.g.mul != null) { _duetPer *= (Number(_gh.g.mul) || 1); _duetLayerMul *= (Number(_gh.g.mul) || 1); }
       }
       // 偏谐值槽：按目标单值（处决时机由它判定）；莫宁谐振场在事件里刷新 fieldUntil
-      const hg = { v: 0, lockUntil: 0, fieldUntil: -1, exec: 0, blocked: 0, peak: 0 };
+      //   ★ v454（M1b）`fieldBoost` = 当前谐振场的**累积效率加成**（基础 `HARM_GAUGE.fieldBoost` + 声明侧
+      //     `field.boostAdd` 的额外项）。它跟 `fieldUntil` 同生同灭（开窗那一刻按**开窗者的共鸣链**算好），
+      //     所以是窗口级状态、不是全局常量 —— 莫宁 C2 后半条「2 链起额外 +20%」必须挂在窗口上。
+      const hg = { v: 0, lockUntil: 0, fieldUntil: -1, fieldBoost: HARM_GAUGE.fieldBoost, exec: 0, blocked: 0, peak: 0 };
       if (seed && seed.hgV != null) hg.v = seed.hgV;
       // 集谐干涉层数 = 1 + 队伍中「集谐响应」角色数（官方：每名响应者使层数上限 +1）
       const jxRespCount = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).jxResp; }).length;
@@ -7885,6 +7888,14 @@
           // 声明里的 field:{harm:"t+25"} = 写跨系统窗口（偏谐值槽的累积效率窗口）
           if (_hitOpts.mech && _hitOpts.mech.field && _hitOpts.mech.field.harm != null) {
             hg.fieldUntil = _hitOpts.mech.field.harm;
+            // ★ v454（M1b）莫宁 C2 后半条：同一条 `field` 声明可以带 `boostAdd` = 这块场地**额外**给的累积效率
+            //   加成（声明侧按 `chain` 表达式取档，与 ⑨ 条心的 `mult:"(chain >= 1 ? 0.42 : 0.35) …"` 同一个 `chain` 原语）。
+            //   与 `DATA_HARM_GAUGE.field.boost`（谐振场本体 +50%）**加算**成同一个量「偏谐值累积效率」：
+            //   0 链口径「100% + 50% = 150%」→ 2 链起「100% + 50% + 20% = 170%」。
+            //   ★ 判据口径（不是放大既有加成）：原文宾语是属性名本身，同族先例 = 露帕「热熔伤害加成提升10%…
+            //     3 名热熔时额外增加 10%」实现为 `0.10 + 0.10`；而「属性加成**效果**额外提升60%」（丽贝卡 C4
+            //     30%→48%）「伤害倍率提升**效果**额外提升150%」（椿）那一族才做放大 —— 两种句式项目里分工明确。
+            hg.fieldBoost = HARM_GAUGE.fieldBoost + (Number(_hitOpts.mech.field.boostAdd) || 0);
           }
           // v374 B4：跨角色的「命中前」规则（其他角色的事件也要推进我的状态 / 目标效应）
           //   —— 千咲「队友直接伤害 → 附加虚湮效应」必须在本击算伤害**之前**落层（虚湮效应有 defPerStack，
@@ -8454,7 +8465,7 @@
           //   旧写法读 `sd.hits`，而运行时技能对象**从来没有 hits** → 恒 1 段。
           const _segs = (sd && sd.hitSegs > 0) ? sd.hitSegs : 1;
           const _cHarm = CHARS[ev.chr] || {};
-          const _eff = (_tEv < hg.fieldUntil ? (1 + HARM_GAUGE.fieldBoost) : 1) * (_cHarm.harmGain > 0 ? _cHarm.harmGain : 1);
+          const _eff = (_tEv < hg.fieldUntil ? (1 + hg.fieldBoost) : 1) * (_cHarm.harmGain > 0 ? _cHarm.harmGain : 1);
           hg.v = Math.min(HARM_GAUGE.max, hg.v + (approxOn("harm_gain") ? HARM_GAUGE.gain : 0) * Math.max(1, _segs) * _eff);
           if (hg.v > hg.peak) hg.peak = hg.v;
         }

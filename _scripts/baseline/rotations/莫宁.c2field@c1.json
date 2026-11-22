@@ -1,0 +1,776 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/莫宁@c1.c2field",
+ "chr": "莫宁",
+ "key": "莫宁",
+ "chain": 1,
+ "multiChain": true,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "莫宁",
+   "spec": {
+    "key": "莫宁",
+    "set": "xgxhz",
+    "setName": "星构寻辉之环",
+    "setAlt": [],
+    "weaponName": "宙算仪轨",
+    "mains": [
+     "1★防御",
+     "1★防御",
+     "3★共鸣效率",
+     "3★共鸣效率",
+     "4★防御"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "防御",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "防御",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "防御",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "莫宁",
+   "t": 0.5,
+   "skill": "r01"
+  },
+  {
+   "chr": "莫宁",
+   "t": 1,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 1.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 2,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 2.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 3,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 3.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 4,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 4.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 5.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 6,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 6.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 7,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 7.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 8,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 8.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 9,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 9.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 10,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 10.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 11,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 11.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 12,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 12.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 13,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 13.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 14,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 14.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 15,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 15.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 16,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 16.5,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 17,
+   "skill": "a11"
+  },
+  {
+   "chr": "莫宁",
+   "t": 6,
+   "skill": "谐1"
+  },
+  {
+   "chr": "莫宁",
+   "t": 16,
+   "skill": "谐1"
+  }
+ ],
+ "why": "「C2 谐振场累积效率档」—— 原文（1209.json mingzuo[1] 第二句）「谐振场、强谐振场还会使生效范围内附近队伍中所有角色偏谐值累积效率额外提升20%」（2 链起）。同一条轴、只差链号，打两次【谐度破坏】：r01 展开谐振场 → a11 连打填槽 → t=6.0 第一次处决 → a11 继续打（处决后 5 秒真空期不涨槽，t≥11.0 重新涨）→ t=16.0 第二次处决。★ 处决判据是「槽满 100」（`hg.v < HARM_GAUGE.max` 就挡；账本文案里的 95 只是 Math.round(94.5)，别看错）。链 3（吃满 +20%，效率 170% → 每行 9.52）两次都打出 = 整轴 172,244.771；链 1（原文门槛外，效率仍 150% → 每行 8.4）第一次打出、**第二次被挡** = 整轴 103,287.881（差 68,956.890）。★ 第二次处决这一格同时守住**口径量级**：写成乘算 0.1（0.5×1.2）时每行只有 8.96、11 行 = 98.6 ⇒ 第二次也被挡 ⇒ 本卡判红；整体 ×1.2（boost 0.8）这一档卡看不出（11 行 = 110.9 也满），由常驻断言 C472 的比值判据守。★ 为什么必须专门出卡：偏谐槽的逐行值**不进卡的 hits 字段**（卡记 dmg/cum/mult/段序/buffIds），v454 实测全库 1,002 张老卡**零漂移**（指纹 AXES 里莫宁那条轴的处决行也不在边界上）⇒ 这条机制接没接、接成 0.7 还是 0.6，老卡网一位都看不见。这两张卡就是补这个盲区。",
+ "expect": {
+  "cum": 92607,
+  "cumRaw": 92606.673,
+  "hits": [
+   {
+    "sid": "r01",
+    "idx": 1,
+    "dmg": 2195.461,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 2,
+    "dmg": 614.751,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 3,
+    "dmg": 614.751,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 4,
+    "dmg": 614.751,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 5,
+    "dmg": 614.751,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 6,
+    "dmg": 614.751,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 7,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 8,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 9,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 10,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 11,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 12,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "谐1",
+    "idx": 13,
+    "dmg": 68956.89,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 14,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 15,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 16,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 17,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 18,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 19,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 20,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 21,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 22,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 23,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 24,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 25,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 26,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 27,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 28,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 29,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 30,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 31,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 32,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 33,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "谐1",
+    "idx": 34,
+    "dmg": 0,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 35,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 36,
+    "dmg": 656.449,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   }
+  ],
+  "hitCount": 36,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+}
