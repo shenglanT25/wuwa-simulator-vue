@@ -21787,6 +21787,190 @@ ${INJ}
   } catch (e) { n489 = String(e.message); }
   add("C489", "布兰特套装无惧浪涛之勇(v463)", c489, n489);
 
+  // C490 声骸套装通道回扫接线（v464 M3d）：lljdzx / thyyzy / ydrgzl 5 件套 ＋ qingyun / gtgzzq 2 件套
+  //   原文（`data\声骸-套装.js`，`_scripts\gen_echo_set.py` ← 库街区官方 WIKI 合鸣 1219）逐字：
+  //     · 凌冽决断之心 `lljdzx:19` p2「共鸣技能伤害提升12%。」
+  //       p5「施放共鸣技能时，自身冷凝伤害提升22.5%，持续15秒；施放共鸣解放时，自身共鸣技能伤害提升18%，持续5秒，可叠加2层。」
+  //     · 听唤语义之愿 `thyyzy:14` p5「角色造成声骸技能伤害时，声骸技能伤害的暴击提升20%，自身气动伤害提升15%，持续5秒。」
+  //     · 愿戴荣光之旅 `ydrgzl:27` p5「攻击命中存在【风蚀效应】的敌人时，自身暴击提升10%，气动伤害额外提升30%，持续10秒。」
+  //     · 轻云出月 `qingyun:8` / 高天共奏之曲 `gtgzzq:21` p2「共鸣效率提升10%」
+  //       （同型 2 件套：p2 不含属性名 ⇒ `echoBonus()` 的属性通道 `set.p2.includes(elem)` 走不到）
+  //   ★ 为什么这五条一起守：**同一个病灶** —— 套装表里有原文、引擎里没有读者（v463 查出的 `wjltzy` 同型）。
+  //   判据五组（每个都成对 + 反向自证）：
+  //     ① **形状**：9 条静态条目逐字段精确（chr/fromSet/zone/type·elemType/skill·onStack/dur/value/onlyTypes）
+  //     ② **触发条件**（D201：条件写进断言体）—— `lljdzx_p5a` 的 15 秒窗**必须由「施放共鸣技能」开**：
+  //        轴 A「e11 → z11」⇒ z11 的增伤桶 +0.225；轴 B「只有 z11」⇒ 一分不吃（摘 p5a 前后逐位相同）
+  //     ③ **限定语不许丢**（v458 D214 措辞↔落区）—— `thyyzy_p5a` 的暴击只对**声骸技能伤害**生效
+  //        （`onlyTypes:["声骸"]`）：声骸 q21 的生效 buff 清单里有它、同窗内普攻 a01 里**必须没有**；
+  //        现场删掉 `onlyTypes` ⇒ a01 立刻吃到 ⇒ 判红
+  //     ④ **前置读的是目标状态** —— `ydrgzl_p5` 只在**目标带风蚀**时给 +0.30 气动：
+  //        轴 D「变01（附加风蚀）→ a11」a11 气动 +0.30、双爆期望上升、buff 清单有它；
+  //        轴 E「只有 a11」（无风蚀）⇒ 气动 +0、清单里没有；摘掉两条 ⇒ 掉回、放回逐位回来
+  //     ⑤ **ER 两条 2 件套**：`qingyun_p2` / `gtgzzq_p2` 让穿戴者的 `panelEROf()` 各 +0.10
+  //        （**现读差值**，不写死总 ER —— 总 ER 含专武副词条，写死就变成「专武数据一动这条断言自己红」）
+  let c490 = false, n490 = "";
+  try {
+    const B490 = (id) => JSON.parse(run(`(function(){
+      var i = (window.DATA_BUFFS || []).findIndex(function(b){ return b.id === ${JSON.stringify(id)}; });
+      if (i < 0) return "null";
+      var b = window.DATA_BUFFS[i];
+      return JSON.stringify({ chr: b.chr, fromSet: b.fromSet || null, zone: b.zone,
+        elemType: b.elemType || null, type: b.type || null, skill: b.skill || null, dur: b.dur, value: b.value,
+        onlyTypes: b.onlyTypes || null, onStack: b.onStack || null, team: !!b.team });
+    })()`) || {});
+    const sh490 = {
+      ll_p2: B490("lljdzx_p2"), ll_p5a: B490("lljdzx_p5a"), ll_p5b: B490("lljdzx_p5b"),
+      th_p5a: B490("thyyzy_p5a"), th_p5b: B490("thyyzy_p5b"),
+      yd_p5a: B490("ydrgzl_p5a"), yd_p5b: B490("ydrgzl_p5b"),
+      qy_p2: B490("qingyun_p2"), gt_p2: B490("gtgzzq_p2"),
+    };
+    const r490 = (x) => Math.round(x * 1e9) / 1e9;
+    const near490 = (a, b) => Math.abs(a - b) < 1e-9;
+    const shapeOk490 =
+      !!sh490.ll_p2 && !!sh490.ll_p5a && !!sh490.ll_p5b && !!sh490.th_p5a && !!sh490.th_p5b
+      && !!sh490.yd_p5a && !!sh490.yd_p5b && !!sh490.qy_p2 && !!sh490.gt_p2
+      && sh490.ll_p2.chr === "*" && sh490.ll_p2.fromSet === "lljdzx" && sh490.ll_p2.zone === "skill"
+      && sh490.ll_p2.type === "共鸣技能" && sh490.ll_p2.dur === 999 && r490(sh490.ll_p2.value) === 0.12
+      && sh490.ll_p5a.fromSet === "lljdzx" && sh490.ll_p5a.zone === "elem" && sh490.ll_p5a.elemType === "冷凝"
+      && sh490.ll_p5a.skill === "共鸣技能" && sh490.ll_p5a.dur === 15 && r490(sh490.ll_p5a.value) === 0.225
+      && sh490.ll_p5b.fromSet === "lljdzx" && sh490.ll_p5b.zone === "skill" && sh490.ll_p5b.type === "共鸣技能"
+      && sh490.ll_p5b.skill === "共鸣解放" && sh490.ll_p5b.dur === 5 && r490(sh490.ll_p5b.value) === 0.36
+      && sh490.th_p5a.fromSet === "thyyzy" && sh490.th_p5a.zone === "crit" && sh490.th_p5a.skill === "声骸"
+      && sh490.th_p5a.dur === 5 && r490(sh490.th_p5a.value) === 0.20
+      && JSON.stringify(sh490.th_p5a.onlyTypes) === '["声骸"]'
+      && sh490.th_p5b.fromSet === "thyyzy" && sh490.th_p5b.zone === "elem" && sh490.th_p5b.elemType === "气动"
+      && sh490.th_p5b.skill === "声骸" && r490(sh490.th_p5b.value) === 0.15
+      && sh490.yd_p5a.fromSet === "ydrgzl" && sh490.yd_p5a.zone === "crit" && sh490.yd_p5a.dur === 10
+      && r490(sh490.yd_p5a.value) === 0.10
+      && sh490.yd_p5a.onStack && sh490.yd_p5a.onStack.effect === "风蚀效应" && sh490.yd_p5a.onStack.min === 1
+      && sh490.yd_p5b.zone === "elem" && sh490.yd_p5b.elemType === "气动" && r490(sh490.yd_p5b.value) === 0.30
+      && sh490.yd_p5b.onStack && sh490.yd_p5b.onStack.effect === "风蚀效应"
+      && sh490.qy_p2.chr === "*" && sh490.qy_p2.fromSet === "qingyun" && sh490.qy_p2.zone === "er"
+      && sh490.qy_p2.dur === 999 && r490(sh490.qy_p2.value) === 0.10 && sh490.qy_p2.team === false
+      && sh490.gt_p2.chr === "*" && sh490.gt_p2.fromSet === "gtgzzq" && sh490.gt_p2.zone === "er"
+      && sh490.gt_p2.dur === 999 && r490(sh490.gt_p2.value) === 0.10 && sh490.gt_p2.team === false;
+
+    // —— 通用工具：轴跑（逐击取增伤桶 / 双爆期望 / 生效 buff 清单）；条目临时摘掉-放回 ——
+    const axis490 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, critExp: d.critExp,
+          ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
+    })(${JSON.stringify(rows)})`));
+    const pick490 = (res, sid) => res.hits.filter((h) => h.sid === sid).pop() || {};
+    const has490 = (h, id) => (h.ids || []).indexOf(id) >= 0;
+    const take490 = (ids) => run(`(function(ids){ window.__c490 = window.__c490 || {};
+      ids.forEach(function(id){ var i = DATA_BUFFS.findIndex(function(b){ return b.id === id; });
+        if (i >= 0) { window.__c490[id] = DATA_BUFFS[i]; DATA_BUFFS.splice(i, 1); } });
+      return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
+    const give490 = (ids) => run(`(function(ids){ ids.forEach(function(id){
+      if (window.__c490 && window.__c490[id]) { DATA_BUFFS.push(window.__c490[id]); delete window.__c490[id]; } });
+      return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
+    const row490 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const withPanel = (chr, set, fn) => {
+      const prev = JSON.parse(run(`JSON.stringify(ECHO_CONFIG[${JSON.stringify(chr)}] || null)`));
+      run(`(function(){ try { ensureChar(${JSON.stringify(chr)}); } catch (e) {}
+        var c = ECHO_CONFIG[${JSON.stringify(chr)}] || {};
+        c.set = ${JSON.stringify(set)}; c.chain = 0;
+        ECHO_CONFIG[${JSON.stringify(chr)}] = c; })()`);
+      const lit = JSON.stringify(JSON.stringify(prev));   // 还原用 JSON 文本（prev=null 也能逐位还原）
+      try { return fn(); }
+      finally { run(`ECHO_CONFIG[${JSON.stringify(chr)}] = JSON.parse(${lit});`); }
+    };
+
+    // ② lljdzx_p5a 的窗口必须由「施放共鸣技能」开（珂莱塔 e11 = 共鸣技能；z11 = 重击）
+    const R2 = withPanel("珂莱塔", "lljdzx", () => {
+      const AX_A = [row490(0.5, "珂莱塔", "e11"), row490(1.0, "珂莱塔", "z11")];
+      const AX_B = [row490(1.0, "珂莱塔", "z11")];
+      const A1 = axis490(AX_A);
+      take490(["lljdzx_p5a"]);
+      const A2 = axis490(AX_A);
+      const B2 = axis490(AX_B);
+      give490(["lljdzx_p5a"]);
+      const B1 = axis490(AX_B);
+      return { A1: A1, A2: A2, B1: B1, B2: B2 };
+    });
+    const dA490 = r490(pick490(R2.A1, "z11").dmgMult - pick490(R2.A2, "z11").dmgMult);   // 有 e11 开窗 ⇒ 恰好 +0.225
+    const dB490 = r490(pick490(R2.B1, "z11").dmgMult - pick490(R2.B2, "z11").dmgMult);   // 无 e11 ⇒ 恰好 0
+    const ok2 = near490(dA490, 0.225) && near490(dB490, 0)
+      && has490(pick490(R2.A1, "z11"), "lljdzx_p5a") && !has490(pick490(R2.B1, "z11"), "lljdzx_p5a")
+      && Math.abs(pick490(R2.A1, "z11").dmg - pick490(R2.A2, "z11").dmg) > 1e-6;
+
+    // ③ thyyzy_p5a 的暴击只给「声骸技能伤害」（onlyTypes:["声骸"]）
+    const R3 = withPanel("西格莉卡", "thyyzy", () => {
+      const AX_C = [row490(0.5, "西格莉卡", "q21"), row490(1.0, "西格莉卡", "a01")];
+      const C1 = axis490(AX_C);
+      // 反向自证：现场删掉 onlyTypes ⇒ 普攻也会吃到（若判据只写在注释里，这一档会当场红）
+      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "thyyzy_p5a"; })[0];
+        if (b) { b.__c490ot = b.onlyTypes; delete b.onlyTypes; } return 1; })()`);
+      const C2 = axis490(AX_C);
+      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "thyyzy_p5a"; })[0];
+        if (b && b.__c490ot) { b.onlyTypes = b.__c490ot; delete b.__c490ot; } return 1; })()`);
+      const C3 = axis490(AX_C);
+      return { C1: C1, C2: C2, C3: C3 };
+    });
+    const q1 = pick490(R3.C1, "q21"), a1 = pick490(R3.C1, "a01");
+    const q2 = pick490(R3.C2, "q21"), a2 = pick490(R3.C2, "a01");
+    const ok3 = has490(q1, "thyyzy_p5a") && !has490(a1, "thyyzy_p5a")        // 声骸吃 / 普攻不吃
+      && has490(a2, "thyyzy_p5a")                                        // 删掉限定语 ⇒ 普攻也吃（判据有牙）
+      && Math.abs(a1.dmg - a2.dmg) > 1e-6
+      && Math.abs(q1.dmg - q2.dmg) < 1e-9                              // 声骸侧两种写法逐位相同
+      && Math.abs(pick490(R3.C3, "a01").dmg - a1.dmg) < 1e-9;             // 还原后逐位回来
+
+    // ④ ydrgzl 两条：只在目标带风蚀时生效（卡提希娅 变01 附加风蚀）
+    const R4 = withPanel("卡提希娅", "ydrgzl", () => {
+      const AX_D = [row490(0.5, "卡提希娅", "变01"), row490(1.0, "卡提希娅", "a11")];
+      const AX_E = [row490(1.0, "卡提希娅", "a11")];
+      const D1 = axis490(AX_D);
+      const E1 = axis490(AX_E);
+      take490(["ydrgzl_p5a", "ydrgzl_p5b"]);
+      const D2 = axis490(AX_D);
+      const E2 = axis490(AX_E);
+      give490(["ydrgzl_p5a", "ydrgzl_p5b"]);
+      const D3 = axis490(AX_D);
+      return { D1: D1, D2: D2, D3: D3, E1: E1, E2: E2 };
+    });
+    const d1 = pick490(R4.D1, "a11"), d2 = pick490(R4.D2, "a11"), e1 = pick490(R4.E1, "a11"), e2 = pick490(R4.E2, "a11");
+    const dD490 = r490(d1.dmgMult - d2.dmgMult);   // 有风蚀 ⇒ +0.30
+    const dE490 = r490(e1.dmgMult - e2.dmgMult);   // 无风蚀 ⇒ 0
+    const ok4 = near490(dD490, 0.30) && near490(dE490, 0)
+      && has490(d1, "ydrgzl_p5a") && has490(d1, "ydrgzl_p5b") && !has490(e1, "ydrgzl_p5b")
+      && (d1.critExp - d2.critExp) > 1e-9          // 暴击那条也真的上了（critExp 口径，不写死 critDmg）
+      && Math.abs(e1.critExp - e2.critExp) < 1e-12  // 无风蚀时两位不动
+      && Math.abs(d1.dmg - d2.dmg) > 1e-6
+      && Math.abs(R4.D3.cum - R4.D1.cum) < 1e-9;    // 放回后逐位回来
+
+    // ⑤ 两条 ER 2 件套：现读 panelEROf 差值
+    const erDelta = (chr, setId) => withPanel(chr, setId, () => {
+      // ★ 必须把生效 buff 一起喂进去：`zone:"er"` 的套装条目在 `TL.preloadBuffs` 里会被跳过
+      //   （`chr:"*"` + `fromSet` 预加载分支读 `echoCfg("*")` ⇒ 恒不等），只能靠 triggerBuffs 进 buffMap；
+      //   这里直接把 `DATA_BUFFS` 当 activeBuffs 传 —— 与引擎同一个过滤函数，不另抄一份判据（D173①）。
+      const ER = `panelEROf(${JSON.stringify(chr)}, window.DATA_BUFFS) * 100`;
+      const on = JSON.parse(run(`JSON.stringify(${ER})`));
+      take490([setId + "_p2"]);
+      const off = JSON.parse(run(`JSON.stringify(${ER})`));
+      give490([setId + "_p2"]);
+      const back = JSON.parse(run(`JSON.stringify(${ER})`));
+      return { on: on, off: off, back: back, d: Math.round((on - off) * 1e6) / 1e6 };
+    });
+    const erQ = erDelta("吟霖", "qingyun"), erG = erDelta("折枝", "gtgzzq");
+    // ER 差的量纲 = **百分点**（value 0.10 ⇒ panelEROf ×100 后 +10.00）——写清量纲，别当成比值
+    const ok5 = near490(erQ.d, 10) && near490(erG.d, 10)
+      && near490(erQ.back, erQ.on) && near490(erG.back, erG.on);
+
+    c490 = shapeOk490 && ok2 && ok3 && ok4 && ok5;
+    n490 = `形状 9 条=${shapeOk490 ? "✓" : "✗"}`
+      + `｜触发条件：有「施放共鸣技能」开窗 ⇒ z11 增伤桶 +${dA490.toFixed(6)}（应 0.225）、无 ⇒ +${dB490.toFixed(6)}（应 0）`
+      + `｜限定语 onlyTypes：声骸 q21 生效=${has490(q1, "thyyzy_p5a") ? "✓" : "✗"}、普攻 a01 生效=${has490(a1, "thyyzy_p5a") ? "✗(应为否)" : "✓(无)"}、`
+      + `删掉 onlyTypes 后普攻生效=${has490(a2, "thyyzy_p5a") ? "✓(判据有牙)" : "✗"}(伤害 ${a1.dmg.toFixed(3)} → ${a2.dmg.toFixed(3)})`
+      + `｜目标状态前置：有风蚀 a11 气动 +${dD490.toFixed(6)}（应 0.30）/ critExp +${(d1.critExp - d2.critExp).toFixed(6)}、`
+      + `无风蚀 +${dE490.toFixed(6)}（应 0）；摘掉伤害 ${d1.dmg.toFixed(3)} → ${d2.dmg.toFixed(3)}、放回逐位=${Math.abs(R4.D3.cum - R4.D1.cum) < 1e-9 ? "✓" : "✗"}`
+      + `｜ER 2 件套（Δ 单位＝百分点）：吟霖(轻云) ${erQ.off.toFixed(2)}% → ${erQ.on.toFixed(2)}%（Δ${erQ.d.toFixed(3)}）、`
+      + `折枝(高天) ${erG.off.toFixed(2)}% → ${erG.on.toFixed(2)}%（Δ${erG.d.toFixed(3)}）`;
+  } catch (e) { n490 = String(e.message); }
+  add("C490", "声骸套装通道回扫接线(v464)", c490, n490);
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

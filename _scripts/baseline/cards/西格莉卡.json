@@ -5,9 +5,9 @@
  "canonKey": "西格莉卡",
  "elem": "气动",
  "role": "主C（声骸技",
- "generatedAt": "2026-11-22T22:54:32.274Z",
+ "generatedAt": "2026-11-22T23:35:42.403Z",
  "engine": {
-  "git": "885e7ce",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
@@ -965,17 +965,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 55419.162,
+     "dmg": 71678.026,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1211.48,
-       "dmg": 55419.162,
+       "dmg": 71678.026,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -984,17 +986,19 @@
     },
     {
      "chain": 1,
-     "dmg": 55419.162,
+     "dmg": 71678.026,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1211.48,
-       "dmg": 55419.162,
+       "dmg": 71678.026,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1003,17 +1007,19 @@
     },
     {
      "chain": 2,
-     "dmg": 121922.157,
+     "dmg": 157691.658,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2665.256,
-       "dmg": 121922.157,
+       "dmg": 157691.658,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1023,17 +1029,19 @@
     },
     {
      "chain": 3,
-     "dmg": 121922.157,
+     "dmg": 157691.658,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2665.256,
-       "dmg": 121922.157,
+       "dmg": 157691.658,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1043,17 +1051,19 @@
     },
     {
      "chain": 4,
-     "dmg": 121922.157,
+     "dmg": 157691.658,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2665.256,
-       "dmg": 121922.157,
+       "dmg": 157691.658,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1063,17 +1073,19 @@
     },
     {
      "chain": 5,
-     "dmg": 121922.157,
+     "dmg": 157691.658,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2665.256,
-       "dmg": 121922.157,
+       "dmg": 157691.658,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1083,17 +1095,19 @@
     },
     {
      "chain": 6,
-     "dmg": 158498.804,
+     "dmg": 204999.155,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2665.256,
-       "dmg": 158498.804,
+       "dmg": 204999.155,
        "auto": 0
       }
      ],
      "buffIds": [
+      "thyyzy_p5a",
+      "thyyzy_p5b",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1106,7 +1120,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=121922.157 / c6=158498.804（共 3 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
+   "verifyNote": "链敏感：断点 c2=157691.658 / c6=204999.155（共 3 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   }
  ],
  "comps": [],

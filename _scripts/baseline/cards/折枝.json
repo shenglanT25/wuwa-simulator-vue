@@ -5,11 +5,11 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-11-22T20:51:05.535Z",
+ "generatedAt": "2026-11-22T23:35:41.995Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -278,6 +278,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -295,6 +296,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -312,6 +314,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -329,6 +332,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -346,6 +350,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -363,6 +368,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -380,6 +386,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -419,6 +426,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -436,6 +444,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -453,6 +462,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -470,6 +480,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -487,6 +498,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -504,6 +516,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -527,6 +540,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -566,6 +580,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
       "zhe_e21_pugong"
@@ -584,6 +599,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_c1",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
@@ -604,6 +620,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_c1",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
@@ -624,6 +641,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_c1",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
@@ -644,6 +662,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_c1",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
@@ -664,6 +683,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_c1",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
@@ -684,6 +704,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_c1",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
@@ -726,6 +747,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -743,6 +765,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -760,6 +783,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -777,6 +801,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -794,6 +819,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -811,6 +837,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
       "zhe_c5_mh"
@@ -829,6 +856,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
       "zhe_c5_mh"
@@ -869,6 +897,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -886,6 +915,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -903,6 +933,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -920,6 +951,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -937,6 +969,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -954,6 +987,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -971,6 +1005,7 @@
       }
      ],
      "buffIds": [
+      "gtgzzq_p2",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
@@ -2026,6 +2061,7 @@
     "soloDmg": 12859.791,
     "soloHits": 1,
     "targetBuffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -2263,6 +2299,7 @@
     "soloDmg": 13323.821,
     "soloHits": 1,
     "targetBuffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",

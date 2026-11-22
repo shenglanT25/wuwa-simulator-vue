@@ -207,6 +207,7 @@
     "dmg": 4636.52,
     "buffIds": [
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "tq_c2_crit",
      "tq_c6_hv",
@@ -220,6 +221,7 @@
     "dmg": 4828.261,
     "buffIds": [
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "st_tq_c4",
      "tq_c2_crit",
@@ -235,6 +237,7 @@
     "dmg": 7091.192,
     "buffIds": [
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "st_tq_c3",
      "st_tq_c4",
@@ -253,6 +256,7 @@
     "buffIds": [
      "auto_shield_now",
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "st_tq_c3",
      "st_tq_c4",
@@ -272,6 +276,7 @@
     "buffIds": [
      "auto_shield_桃祈",
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "st_tq_c3",
      "st_tq_c4",
@@ -290,6 +295,7 @@
     "buffIds": [
      "auto_shield_桃祈",
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "st_tq_c3",
      "st_tq_c4",
@@ -308,6 +314,7 @@
     "buffIds": [
      "auto_shield_桃祈",
      "ch__2_cdm_87",
+     "qingyun_p2",
      "st_tq_c1",
      "st_tq_c3",
      "st_tq_c4",

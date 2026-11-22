@@ -218,6 +218,7 @@
     "idx": 1,
     "dmg": 2739.386,
     "buffIds": [
+     "qingyun_p2",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
     ]
@@ -227,6 +228,7 @@
     "idx": 2,
     "dmg": 6584.997,
     "buffIds": [
+     "qingyun_p2",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
     ]
@@ -237,6 +239,7 @@
     "dmg": 10821.224,
     "buffIds": [
      "auto_shield_now",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
@@ -248,6 +251,7 @@
     "dmg": 14569.377,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
@@ -259,6 +263,7 @@
     "dmg": 11265.795,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
@@ -270,6 +275,7 @@
     "dmg": 1176.445,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
@@ -281,6 +287,7 @@
     "dmg": 25090.666,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
@@ -292,6 +299,7 @@
     "dmg": 6665.078,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"
@@ -303,6 +311,7 @@
     "dmg": 0,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:1",
      "wp:鉴心:top:er"

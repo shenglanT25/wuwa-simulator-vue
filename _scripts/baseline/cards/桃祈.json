@@ -5,11 +5,11 @@
  "canonKey": "桃祈",
  "elem": "湮灭",
  "role": "副C/护盾辅",
- "generatedAt": "2026-11-22T20:51:06.071Z",
+ "generatedAt": "2026-11-22T23:35:42.219Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -240,6 +240,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:桃祈:top:er"
      ]
     },
@@ -256,6 +257,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_tq_c1",
       "wp:桃祈:top:er"
      ]
@@ -274,6 +276,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -293,6 +296,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -312,6 +316,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c4",
       "tq_c2_crit",
@@ -333,6 +338,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c4",
       "tq_c2_crit",
@@ -354,6 +360,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c4",
       "tq_c2_crit",
@@ -398,6 +405,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:桃祈:0",
       "wp:桃祈:top:er"
      ]
@@ -415,6 +423,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_tq_c1",
       "wp:桃祈:0",
       "wp:桃祈:top:er"
@@ -434,6 +443,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:0",
@@ -454,6 +464,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
@@ -475,6 +486,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
@@ -496,6 +508,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
@@ -517,6 +530,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
@@ -561,6 +575,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:桃祈:top:er"
      ]
     },
@@ -577,6 +592,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_tq_c1",
       "wp:桃祈:top:er"
      ]
@@ -595,6 +611,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -614,6 +631,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -633,6 +651,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -652,6 +671,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -671,6 +691,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "tq_c6_hv",
@@ -714,6 +735,7 @@
      ],
      "buffIds": [
       "auto_shield_now",
+      "qingyun_p2",
       "wp:桃祈:top:er"
      ]
     },
@@ -731,6 +753,7 @@
      ],
      "buffIds": [
       "auto_shield_now",
+      "qingyun_p2",
       "st_tq_c1",
       "wp:桃祈:top:er"
      ]
@@ -750,6 +773,7 @@
      "buffIds": [
       "auto_shield_now",
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -770,6 +794,7 @@
      "buffIds": [
       "auto_shield_now",
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -790,6 +815,7 @@
      "buffIds": [
       "auto_shield_now",
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -810,6 +836,7 @@
      "buffIds": [
       "auto_shield_now",
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "tq_c5_mult",
@@ -831,6 +858,7 @@
      "buffIds": [
       "auto_shield_now",
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "tq_c5_mult",
@@ -874,6 +902,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:桃祈:top:er"
      ]
     },
@@ -890,6 +919,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_tq_c1",
       "wp:桃祈:top:er"
      ]
@@ -908,6 +938,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -927,6 +958,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -946,6 +978,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -965,6 +998,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "wp:桃祈:top:er"
@@ -984,6 +1018,7 @@
      ],
      "buffIds": [
       "ch__2_cdm_87",
+      "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
       "tq_c6_hv",
@@ -1390,6 +1425,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "qingyun_p2",
      "wp:桃祈:top:er"
     ],
     "ratio": 1.37999999,
@@ -1795,6 +1831,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "qingyun_p2",
      "wp:桃祈:top:er"
     ],
     "ratio": 1,

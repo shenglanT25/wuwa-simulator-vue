@@ -204,6 +204,7 @@
     "dmg": 24407.17,
     "buffIds": [
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:top:atk"
     ]
    },
@@ -213,6 +214,7 @@
     "dmg": 23440.756,
     "buffIds": [
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -223,6 +225,7 @@
     "dmg": 24742.777,
     "buffIds": [
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -233,6 +236,7 @@
     "dmg": 26044.799,
     "buffIds": [
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -244,6 +248,7 @@
     "buffIds": [
      "lok_pass_atk",
      "lok_q_atkfix",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -258,6 +263,7 @@
      "lok_set_atk",
      "lok_yy_deep",
      "lok_yy_skdeep",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]

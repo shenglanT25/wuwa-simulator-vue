@@ -234,6 +234,7 @@
     "idx": 1,
     "dmg": 13517.645,
     "buffIds": [
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL",
@@ -245,6 +246,7 @@
     "idx": 2,
     "dmg": 27033.78,
     "buffIds": [
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL",
@@ -256,6 +258,7 @@
     "idx": 3,
     "dmg": 1100.889,
     "buffIds": [
+     "gtgzzq_p2",
      "st_yl_c2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
@@ -267,6 +270,7 @@
     "idx": 4,
     "dmg": 4126.352,
     "buffIds": [
+     "gtgzzq_p2",
      "st_yl_c2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
@@ -279,6 +283,7 @@
     "dmg": 7239.537,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL",
@@ -291,6 +296,7 @@
     "dmg": 46465.005,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -302,6 +308,7 @@
     "dmg": 1640.672,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -313,6 +320,7 @@
     "dmg": 24920.726,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -324,6 +332,7 @@
     "dmg": 3851.962,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -335,6 +344,7 @@
     "dmg": 24920.726,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -346,6 +356,7 @@
     "dmg": 5576.917,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -357,6 +368,7 @@
     "dmg": 24920.726,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -368,6 +380,7 @@
     "dmg": 4280.211,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -379,6 +392,7 @@
     "dmg": 24920.726,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -390,6 +404,7 @@
     "dmg": 8154.952,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"
@@ -401,6 +416,7 @@
     "dmg": 0,
     "buffIds": [
      "ch__4_atk_40",
+     "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL"

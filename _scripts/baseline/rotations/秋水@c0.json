@@ -221,6 +221,7 @@
     "idx": 1,
     "dmg": 1202.133,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -229,6 +230,7 @@
     "idx": 2,
     "dmg": 2003.68,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -237,6 +239,7 @@
     "idx": 3,
     "dmg": 2351.02,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -245,6 +248,7 @@
     "idx": 4,
     "dmg": 1202.133,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -253,6 +257,7 @@
     "idx": 5,
     "dmg": 2254.235,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -261,6 +266,7 @@
     "idx": 6,
     "dmg": 1762.714,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -269,6 +275,7 @@
     "idx": 7,
     "dmg": 15026.47,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -277,6 +284,7 @@
     "idx": 8,
     "dmg": 3965.737,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -285,6 +293,7 @@
     "idx": 9,
     "dmg": 7513.235,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:top:er"
     ]
    },
@@ -293,6 +302,7 @@
     "idx": 10,
     "dmg": 0,
     "buffIds": [
+     "qingyun_p2",
      "wp:秋水:0",
      "wp:秋水:top:er"
     ]

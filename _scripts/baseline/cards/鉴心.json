@@ -5,11 +5,11 @@
  "canonKey": "鉴心",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-22T20:51:06.234Z",
+ "generatedAt": "2026-11-22T23:35:42.261Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -252,6 +252,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -268,6 +269,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -284,6 +286,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "wp:鉴心:top:er"
      ]
@@ -301,6 +304,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:top:er"
@@ -319,6 +323,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:top:er"
@@ -337,6 +342,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c5",
@@ -356,6 +362,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c5",
@@ -397,6 +404,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -413,6 +421,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -429,6 +438,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "wp:鉴心:top:er"
      ]
@@ -446,6 +456,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:top:er"
@@ -464,6 +475,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:top:er"
@@ -482,6 +494,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c5",
@@ -501,6 +514,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c5",
@@ -542,6 +556,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:0",
       "wp:鉴心:top:er"
      ]
@@ -559,6 +574,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:0",
       "wp:鉴心:top:er"
      ]
@@ -576,6 +592,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "wp:鉴心:0",
       "wp:鉴心:top:er"
@@ -594,6 +611,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:0",
@@ -613,6 +631,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:0",
@@ -632,6 +651,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c5",
@@ -652,6 +672,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c5",
@@ -694,6 +715,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -710,6 +732,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -726,6 +749,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "wp:鉴心:top:er"
      ]
@@ -743,6 +767,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "wp:鉴心:top:er"
@@ -761,6 +786,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c4",
@@ -780,6 +806,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c4",
@@ -800,6 +827,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c2",
       "st_jx_c3",
       "st_jx_c4",
@@ -842,6 +870,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:鉴心:top:er"
      ]
     },
@@ -858,6 +887,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c1",
       "wp:鉴心:top:er"
      ]
@@ -875,6 +905,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c1",
       "st_jx_c2",
       "wp:鉴心:top:er"
@@ -893,6 +924,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c1",
       "st_jx_c2",
       "st_jx_c3",
@@ -912,6 +944,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c1",
       "st_jx_c2",
       "st_jx_c3",
@@ -931,6 +964,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c1",
       "st_jx_c2",
       "st_jx_c3",
@@ -951,6 +985,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_jx_c1",
       "st_jx_c2",
       "st_jx_c3",
@@ -1359,6 +1394,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "qingyun_p2",
      "wp:鉴心:top:er"
     ],
     "ratio": 1.379999869,
@@ -1766,6 +1802,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "qingyun_p2",
      "wp:鉴心:0",
      "wp:鉴心:top:er"
     ],

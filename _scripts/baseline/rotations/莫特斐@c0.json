@@ -211,6 +211,7 @@
     "idx": 1,
     "dmg": 1804.314,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -219,6 +220,7 @@
     "idx": 2,
     "dmg": 8133.348,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -227,6 +229,7 @@
     "idx": 3,
     "dmg": 4756.536,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -235,6 +238,7 @@
     "idx": 4,
     "dmg": 5941.534,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -243,6 +247,7 @@
     "idx": 5,
     "dmg": 1188.307,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -251,6 +256,7 @@
     "idx": 6,
     "dmg": 12702.999,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -259,6 +265,7 @@
     "idx": 7,
     "dmg": 6312.856,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ]
    },
@@ -267,6 +274,7 @@
     "idx": 8,
     "dmg": 0,
     "buffIds": [
+     "qingyun_p2",
      "wp:莫特斐:0",
      "wp:莫特斐:top:er"
     ]

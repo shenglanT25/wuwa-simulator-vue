@@ -5,9 +5,9 @@
  "canonKey": "露帕",
  "elem": "热熔",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-22T22:56:17.965Z",
+ "generatedAt": "2026-11-22T23:35:41.862Z",
  "engine": {
-  "git": "885e7ce",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
@@ -1356,17 +1356,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 3895.994,
+    "targetDmg": 4974.097,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 4.78,
-      "dmg": 3895.994,
+      "dmg": 4974.097,
       "auto": 0
      }
     ],
-    "soloDmg": 3895.994,
+    "soloDmg": 4974.097,
     "soloHits": 1,
     "targetBuffIds": [
      "lp_hunt_atk",
@@ -1375,7 +1375,9 @@
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
-     "wp:露帕:1"
+     "wp:露帕:1",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
     ],
     "ratio": 1,
     "compare": "ratio-exact",
@@ -1776,17 +1778,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 3895.994,
+    "targetDmg": 4974.097,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 4.78,
-      "dmg": 3895.994,
+      "dmg": 4974.097,
       "auto": 0
      }
     ],
-    "soloDmg": 3895.994,
+    "soloDmg": 4974.097,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__2_elem_27",
@@ -1796,7 +1798,9 @@
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
-     "wp:露帕:1"
+     "wp:露帕:1",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
     ],
     "ratio": 1,
     "compare": "ratio-exact",

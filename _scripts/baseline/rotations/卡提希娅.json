@@ -188,8 +188,8 @@
  ],
  "why": "最短输出轴（5 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 463469,
-  "cumRaw": 463468.563,
+  "cum": 573585,
+  "cumRaw": 573584.556,
   "hits": [
    {
     "sid": "变01",
@@ -207,7 +207,7 @@
    {
     "sid": "a04",
     "idx": 2,
-    "dmg": 28762.37,
+    "dmg": 36591.779,
     "buffIds": [
      "ch__1_cdm_30",
      "ch__4_elem_31",
@@ -216,26 +216,30 @@
      "kty_c6_fsSettle",
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
-     "wp:卡提希娅:top:hpPct"
+     "wp:卡提希娅:top:hpPct",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
     ]
    },
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 41798.108,
+    "dmg": 52073.736,
     "buffIds": [
      "ch__1_cdm_30",
      "ch__4_elem_31",
      "effcap_ktxy",
      "kty_c6_fsSettle",
      "wp:卡提希娅:top:deep",
-     "wp:卡提希娅:top:hpPct"
+     "wp:卡提希娅:top:hpPct",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
     ]
    },
    {
     "sid": "r1",
     "idx": 4,
-    "dmg": 367808.414,
+    "dmg": 457608.63,
     "buffIds": [
      "ch__1_cdm_30",
      "ch__4_elem_31",
@@ -245,13 +249,15 @@
      "kty_c3_r1",
      "kty_c6_fsSettle",
      "wp:卡提希娅:top:deep",
-     "wp:卡提希娅:top:hpPct"
+     "wp:卡提希娅:top:hpPct",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
     ]
    },
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 9841.718,
+    "dmg": 12052.459,
     "buffIds": [
      "ch__4_elem_31",
      "ch__6_vuln_32",
@@ -260,7 +266,9 @@
      "kty_c6_fsSettle",
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
-     "wp:卡提希娅:top:hpPct"
+     "wp:卡提希娅:top:hpPct",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
     ]
    }
   ],

@@ -205,6 +205,7 @@
     "buffIds": [
      "lok_c1_interrupt",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:top:atk"
     ]
    },
@@ -217,6 +218,7 @@
      "lok_c4_mult",
      "lok_c5_z",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -231,6 +233,7 @@
      "lok_c4_mult",
      "lok_c5_z",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -245,6 +248,7 @@
      "lok_c4_mult",
      "lok_c5_z",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -261,6 +265,7 @@
      "lok_c5_z",
      "lok_pass_atk",
      "lok_q_atkfix",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]
@@ -278,6 +283,7 @@
      "lok_set_atk",
      "lok_yy_deep",
      "lok_yy_skdeep",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ]

@@ -5,11 +5,11 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-11-22T20:51:05.164Z",
+ "generatedAt": "2026-11-22T23:35:41.904Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -278,6 +278,7 @@
      ],
      "buffIds": [
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -296,6 +297,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -314,6 +316,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -332,6 +335,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -350,6 +354,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -368,6 +373,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -386,6 +392,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_pass_atk",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     }
@@ -424,6 +431,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -442,6 +450,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -460,6 +469,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -478,6 +488,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -496,6 +507,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -515,6 +527,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_c5_z",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -534,6 +547,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_c5_z",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -573,6 +587,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -591,6 +606,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -609,6 +625,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -627,6 +644,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -645,6 +663,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -664,6 +683,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_c5_z",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -683,6 +703,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_c5_z",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -723,6 +744,7 @@
      ],
      "buffIds": [
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -741,6 +763,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -759,6 +782,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -777,6 +801,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -795,6 +820,7 @@
      "buffIds": [
       "lok_c1_interrupt",
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -815,6 +841,7 @@
       "lok_c5_mult",
       "lok_c5_z",
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     },
@@ -835,6 +862,7 @@
       "lok_c5_mult",
       "lok_c5_z",
       "lok_q_atkfix",
+      "qingyun_p2",
       "wp:lok:top:atk"
      ]
     }
@@ -873,6 +901,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -891,6 +920,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -909,6 +939,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -927,6 +958,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -945,6 +977,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -963,6 +996,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -981,6 +1015,7 @@
      ],
      "buffIds": [
       "lok_c1_interrupt",
+      "qingyun_p2",
       "wp:lok:0",
       "wp:lok:top:atk"
      ]
@@ -1214,6 +1249,7 @@
      "lok_c1_interrupt",
      "lok_c4_mult",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ],
@@ -1448,6 +1484,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "lok_c1_interrupt",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ],
@@ -1685,6 +1722,7 @@
      "lok_c5_z",
      "lok_c6_def",
      "lok_q_atkfix",
+     "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
     ],
@@ -1920,6 +1958,7 @@
     "targetBuffIds": [
      "lok_c1_interrupt",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:top:atk"
     ],
     "ratio": 1,

@@ -5,11 +5,11 @@
  "canonKey": "秋水",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-11-22T20:51:05.772Z",
+ "generatedAt": "2026-11-22T23:35:42.119Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -240,6 +240,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:秋水:top:er"
      ]
     },
@@ -256,6 +257,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -274,6 +276,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -292,6 +295,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -310,6 +314,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -329,6 +334,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -348,6 +354,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -387,6 +394,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:秋水:top:er"
      ]
     },
@@ -403,6 +411,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -421,6 +430,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -439,6 +449,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -457,6 +468,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -476,6 +488,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -495,6 +508,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -534,6 +548,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:秋水:top:er"
      ]
     },
@@ -550,6 +565,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -568,6 +584,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -586,6 +603,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -604,6 +622,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "qs_c4_mult",
       "st_qs_c1",
       "wp:秋水:top:er"
@@ -624,6 +643,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "qs_c4_mult",
       "st_qs_c1",
       "wp:秋水:top:er"
@@ -644,6 +664,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "qs_c4_mult",
       "st_qs_c1",
       "wp:秋水:top:er"
@@ -684,6 +705,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:秋水:top:er"
      ]
     },
@@ -700,6 +722,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -718,6 +741,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -736,6 +760,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -754,6 +779,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -773,6 +799,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -792,6 +819,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "qs_c6_crit",
       "st_qs_c1",
       "wp:秋水:top:er"
@@ -832,6 +860,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:秋水:top:er"
      ]
     },
@@ -848,6 +877,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -866,6 +896,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -884,6 +915,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -902,6 +934,7 @@
      ],
      "buffIds": [
       "ch__2_atk_77",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -921,6 +954,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -940,6 +974,7 @@
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
+      "qingyun_p2",
       "st_qs_c1",
       "wp:秋水:top:er"
      ]
@@ -1345,6 +1380,7 @@
      "ch__2_atk_77",
      "ch__5_elem_78",
      "mtf_outro_hv",
+     "qingyun_p2",
      "qs_c6_crit",
      "st_qs_c1",
      "wp:秋水:top:er"
@@ -1752,6 +1788,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "qingyun_p2",
      "wp:秋水:top:er"
     ],
     "ratio": 1.379999818,

@@ -211,6 +211,7 @@
     "idx": 1,
     "dmg": 1863.737,
     "buffIds": [
+     "qingyun_p2",
      "wp:散华:top:er"
     ]
    },
@@ -219,6 +220,7 @@
     "idx": 2,
     "dmg": 15078.923,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -229,6 +231,7 @@
     "idx": 3,
     "dmg": 19509.34,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -239,6 +242,7 @@
     "idx": 4,
     "dmg": 4164.415,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -249,6 +253,7 @@
     "idx": 5,
     "dmg": 7287.334,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -259,6 +264,7 @@
     "idx": 6,
     "dmg": 32523.539,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -269,6 +275,7 @@
     "idx": 7,
     "dmg": 5591.616,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -279,6 +286,7 @@
     "idx": 8,
     "dmg": 0,
     "buffIds": [
+     "qingyun_p2",
      "st_sh_c2",
      "wp:散华:0",
      "wp:散华:top:er"

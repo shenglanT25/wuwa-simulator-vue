@@ -162,18 +162,18 @@
  ],
  "rows": [
   {
-   "t": 0.5,
    "chr": "散华",
+   "t": 0.5,
    "skill": "a1"
   },
   {
-   "t": 1.5,
    "chr": "散华",
+   "t": 1.5,
    "skill": "r1"
   },
   {
-   "t": 2.5,
    "chr": "散华",
+   "t": 2.5,
    "skill": "z11"
   }
  ],
@@ -188,6 +188,7 @@
     "dmg": 2630.211,
     "buffIds": [
      "ch__5_cdm_75",
+     "qingyun_p2",
      "wp:散华:top:er"
     ]
    },
@@ -197,6 +198,7 @@
     "dmg": 43709.776,
     "buffIds": [
      "ch__5_cdm_75",
+     "qingyun_p2",
      "wp:散华:top:er"
     ]
    },
@@ -206,6 +208,7 @@
     "dmg": 39340.089,
     "buffIds": [
      "ch__5_cdm_75",
+     "qingyun_p2",
      "sh_c4_mult",
      "wp:散华:top:er"
     ]

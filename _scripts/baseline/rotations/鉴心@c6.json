@@ -218,6 +218,7 @@
     "idx": 1,
     "dmg": 2739.386,
     "buffIds": [
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c5",
@@ -230,6 +231,7 @@
     "idx": 2,
     "dmg": 6584.997,
     "buffIds": [
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -244,6 +246,7 @@
     "dmg": 10821.224,
     "buffIds": [
      "auto_shield_now",
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -259,6 +262,7 @@
     "dmg": 29076.466,
     "buffIds": [
      "auto_shield_now",
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -274,6 +278,7 @@
     "dmg": 14569.377,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -289,6 +294,7 @@
     "dmg": 11265.795,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -305,6 +311,7 @@
     "buffIds": [
      "auto_shield_鉴心",
      "jx_c4_mult",
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -321,6 +328,7 @@
     "buffIds": [
      "auto_shield_鉴心",
      "jx_c4_mult",
+     "qingyun_p2",
      "st_jx_c2",
      "st_jx_c3",
      "st_jx_c4",
@@ -336,6 +344,7 @@
     "dmg": 6665.078,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "st_jx_c1",
      "st_jx_c2",
      "st_jx_c3",
@@ -352,6 +361,7 @@
     "dmg": 0,
     "buffIds": [
      "auto_shield_鉴心",
+     "qingyun_p2",
      "st_jx_c1",
      "st_jx_c2",
      "st_jx_c3",

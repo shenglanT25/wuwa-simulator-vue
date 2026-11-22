@@ -5,11 +5,11 @@
  "canonKey": "珂莱塔",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-22T20:51:05.212Z",
+ "generatedAt": "2026-11-22T23:35:41.953Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -241,124 +241,138 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 30658.462,
+     "dmg": 36537.934,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 563.64,
-       "dmg": 30658.462,
+       "dmg": 36537.934,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 30658.462,
+     "dmg": 36537.934,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 563.64,
-       "dmg": 30658.462,
+       "dmg": 36537.934,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 30658.462,
+     "dmg": 36537.934,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 563.64,
-       "dmg": 30658.462,
+       "dmg": 36537.934,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 59170.832,
+     "dmg": 70518.213,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 59170.832,
+       "dmg": 70518.213,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_c3_mult",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 59170.832,
+     "dmg": 70518.213,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 59170.832,
+       "dmg": 70518.213,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_c3_mult",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 59170.832,
+     "dmg": 70518.213,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 59170.832,
+       "dmg": 70518.213,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_c3_mult",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 59170.832,
+     "dmg": 70518.213,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1087.825,
-       "dmg": 59170.832,
+       "dmg": 70518.213,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_c3_mult",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     }
@@ -366,7 +380,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=59170.832（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=70518.213（共 2 档）"
   },
   {
    "id": "case/珂莱塔/空11",
@@ -398,6 +412,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -415,6 +430,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -432,6 +448,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -449,6 +466,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -466,6 +484,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -483,6 +502,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -500,6 +520,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     }
@@ -527,99 +548,109 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 45438.317,
+     "dmg": 54152.169,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 45438.317,
+       "dmg": 54152.169,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 45438.317,
+     "dmg": 54152.169,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 45438.317,
+       "dmg": 54152.169,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 45438.317,
+     "dmg": 54152.169,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 45438.317,
+       "dmg": 54152.169,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 45438.317,
+     "dmg": 54152.169,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 45438.317,
+       "dmg": 54152.169,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 51752.703,
+     "dmg": 60466.554,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 835.36,
-       "dmg": 51752.703,
+       "dmg": 60466.554,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_c4_skl",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 76076.473,
+     "dmg": 88885.835,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1227.979,
-       "dmg": 76076.473,
+       "dmg": 88885.835,
        "auto": 0
       }
      ],
@@ -627,18 +658,20 @@
       "kl_c4_skl",
       "kl_c5_mult",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 76076.473,
+     "dmg": 88885.835,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1227.979,
-       "dmg": 76076.473,
+       "dmg": 88885.835,
        "auto": 0
       }
      ],
@@ -646,6 +679,8 @@
       "kl_c4_skl",
       "kl_c5_mult",
       "kl_jl_def",
+      "lljdzx_p2",
+      "lljdzx_p5a",
       "wp:珂莱塔:top:atk"
      ]
     }
@@ -653,7 +688,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=51752.703 / c5=76076.473（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=60466.554 / c5=88885.835（共 3 档）"
   },
   {
    "id": "case/珂莱塔/e22",
@@ -673,51 +708,57 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 79917.628,
+     "dmg": 104639.842,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1159.794,
-       "dmg": 79917.628,
+       "dmg": 104639.842,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 79917.628,
+     "dmg": 104639.842,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1159.794,
-       "dmg": 79917.628,
+       "dmg": 104639.842,
        "auto": 0
       }
      ],
      "buffIds": [
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 135859.967,
+     "dmg": 177887.732,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1971.65,
-       "dmg": 135859.967,
+       "dmg": 177887.732,
        "auto": 0
       }
      ],
@@ -725,19 +766,22 @@
       "kl_c2_mult",
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 135859.967,
+     "dmg": 177887.732,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1971.65,
-       "dmg": 135859.967,
+       "dmg": 177887.732,
        "auto": 0
       }
      ],
@@ -745,19 +789,22 @@
       "kl_c2_mult",
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 135859.967,
+     "dmg": 177887.732,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1971.65,
-       "dmg": 135859.967,
+       "dmg": 177887.732,
        "auto": 0
       }
      ],
@@ -765,19 +812,22 @@
       "kl_c2_mult",
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 135859.967,
+     "dmg": 177887.732,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1971.65,
-       "dmg": 135859.967,
+       "dmg": 177887.732,
        "auto": 0
       }
      ],
@@ -785,19 +835,22 @@
       "kl_c2_mult",
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 135859.967,
+     "dmg": 177887.732,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1971.65,
-       "dmg": 135859.967,
+       "dmg": 177887.732,
        "auto": 0
       }
      ],
@@ -805,6 +858,9 @@
       "kl_c2_mult",
       "kl_jl_def",
       "kl_pass_mult",
+      "lljdzx_p2",
+      "lljdzx_p5a",
+      "lljdzx_p5b",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -813,7 +869,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=135859.967（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=177887.732（共 2 档）"
   },
   {
    "id": "case/珂莱塔/延1",
@@ -845,6 +901,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -862,6 +919,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -879,6 +937,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -902,6 +961,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -925,6 +985,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -948,6 +1009,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -971,6 +1033,7 @@
      ],
      "buffIds": [
       "kl_jl_def",
+      "lljdzx_p2",
       "wp:珂莱塔:top:atk"
      ]
     }
@@ -1378,6 +1441,7 @@
     "targetBuffIds": [
      "kl_c4_skl",
      "lok_pass_atk",
+     "qingyun_p2",
      "wp:lok:top:atk"
     ],
     "ratio": 1.138966091,
@@ -1597,25 +1661,27 @@
     }
    ],
    "expect": {
-    "targetDmg": 67393.572,
+    "targetDmg": 78740.952,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1087.825,
-      "dmg": 67393.572,
+      "dmg": 78740.952,
       "auto": 0
      }
     ],
-    "soloDmg": 59170.832,
+    "soloDmg": 70518.213,
     "soloHits": 1,
     "targetBuffIds": [
      "kl_c3_mult",
      "kl_c4_skl",
      "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
      "wp:珂莱塔:top:atk"
     ],
-    "ratio": 1.138966104,
+    "ratio": 1.116604472,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1832,21 +1898,24 @@
     }
    ],
    "expect": {
-    "targetDmg": 79917.628,
+    "targetDmg": 104639.842,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1159.794,
-      "dmg": 79917.628,
+      "dmg": 104639.842,
       "auto": 0
      }
     ],
-    "soloDmg": 79917.628,
+    "soloDmg": 104639.842,
     "soloHits": 1,
     "targetBuffIds": [
      "kl_jl_def",
      "kl_pass_mult",
+     "lljdzx_p2",
+     "lljdzx_p5a",
+     "lljdzx_p5b",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ],

@@ -206,6 +206,7 @@
     "idx": 1,
     "dmg": 3091.846,
     "buffIds": [
+     "qingyun_p2",
      "wp:桃祈:top:er"
     ]
    },
@@ -214,6 +215,7 @@
     "idx": 2,
     "dmg": 2245.22,
     "buffIds": [
+     "qingyun_p2",
      "wp:桃祈:top:er"
     ]
    },
@@ -222,6 +224,7 @@
     "idx": 3,
     "dmg": 4014.372,
     "buffIds": [
+     "qingyun_p2",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -232,6 +235,7 @@
     "dmg": 2459.186,
     "buffIds": [
      "auto_shield_now",
+     "qingyun_p2",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -242,6 +246,7 @@
     "dmg": 14293.966,
     "buffIds": [
      "auto_shield_桃祈",
+     "qingyun_p2",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -252,6 +257,7 @@
     "dmg": 7159.777,
     "buffIds": [
      "auto_shield_桃祈",
+     "qingyun_p2",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -262,6 +268,7 @@
     "dmg": 0,
     "buffIds": [
      "auto_shield_桃祈",
+     "qingyun_p2",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]

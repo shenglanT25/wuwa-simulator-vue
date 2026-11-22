@@ -227,6 +227,45 @@ window.DATA_BUFFS = [
     name:"无惧浪涛之勇5件套·全属性伤害+30%(共鸣效率≥250%)",
     erConv: { base:250, per:1, gain:1e9, cap:30 },
     nameTpl:"无惧浪涛之勇5件套·全属性伤害+{v}%(共鸣效率{er}%≥250%)", who:"布兰特" },
+  // ══════ v464（M3d）：声骸套装通道全库回扫后按量级接的前 3 套 ＋ 同型未接 2 件套 ══════
+  // 原文见 `data\声骸-套装.js`（逐字抄在每条的 name 里，行号写在报告 §1 表里）。
+  // 落区一律 v458 判据：属性名 → `elem`+`elemType`；「伤害加成/伤害提升」+ 限定语 → `skill`+`type`；
+  //   「暴击」→ `crit`；「共鸣效率」→ `er`（ER 不进伤害乘区，只喂 erConv/panelEROf 类条目）。
+  // ⚠ 触发词用**类型词**（`skill:"共鸣技能"/"共鸣解放"/"声骸"`）而不是技能 code：
+  //   `Engine.Buff.isActive`（html:3096）的 `SKILL_TRIG_TYPES` 就是这套词表，判据同源、不新造第二套。
+  //   ⚠ 已知边界（D133 家族）：类型词的匹配是「伤害类型 ∪ 施放类型」（html:3104），不是只认施放类型。
+  // —— 凌冽决断之心（lljdzx，`声骸-套装.js:19`）：p2「共鸣技能伤害提升12%。」
+  //    p5「施放共鸣技能时，自身冷凝伤害提升22.5%，持续15秒；施放共鸣解放时，自身共鸣技能伤害提升18%，持续5秒，可叠加2层。」
+  { id:"lljdzx_p2",  chr:"*", fromSet:"lljdzx", skill:"任意", dur:999, zone:"skill", type:"共鸣技能", value:0.12,
+    name:"凌冽决断之心2件套·共鸣技能伤害+12%", who:"套装" },
+  { id:"lljdzx_p5a", chr:"*", fromSet:"lljdzx", skill:"共鸣技能", dur:15, zone:"elem", elemType:"冷凝", value:0.225,
+    name:"凌冽决断之心5件套·冷凝伤害+22.5%(施放共鸣技能15s)", who:"套装" },
+  // ★ 5 秒窗内可叠 2 层 ⇒ 按**满层** 0.36 落一条（与 chun_set5「4 层满 0.30」同口径，静态条目没有叠层原语）
+  { id:"lljdzx_p5b", chr:"*", fromSet:"lljdzx", skill:"共鸣解放", dur:5, zone:"skill", type:"共鸣技能", value:0.36,
+    name:"凌冽决断之心5件套·共鸣技能伤害+36%(2层满·施放共鸣解放5s)", who:"套装" },
+  // —— 听唤语义之愿（thyyzy，`声骸-套装.js:14`）：p2「气动伤害提升10%」走 echoBonus 属性通道（本来就生效）；
+  //    p5「角色造成声骸技能伤害时，声骸技能伤害的暴击提升20%，自身气动伤害提升15%，持续5秒。」
+  //    ★「声骸技能伤害的暴击」用 `onlyTypes:["声骸"]` 收窄（html:5820 的按技能类型过滤，对 crit 同样生效），
+  //      否则会变成「全伤害暴击+20%」= 把限定语丢了（v458 D214 措辞↔落区同一条纪律）。
+  { id:"thyyzy_p5a", chr:"*", fromSet:"thyyzy", skill:"声骸", dur:5, zone:"crit", onlyTypes:["声骸"], value:0.20,
+    name:"听唤语义之愿5件套·声骸技能伤害暴击+20%(5s)", who:"套装" },
+  { id:"thyyzy_p5b", chr:"*", fromSet:"thyyzy", skill:"声骸", dur:5, zone:"elem", elemType:"气动", value:0.15,
+    name:"听唤语义之愿5件套·气动伤害+15%(5s)", who:"套装" },
+  // —— 愿戴荣光之旅（ydrgzl，`声骸-套装.js:27`）：p2「气动伤害提升10%」同理走 echoBonus；
+  //    p5「攻击命中存在【风蚀效应】的敌人时，自身暴击提升10%，气动伤害额外提升30%，持续10秒。」
+  //    ★「命中存在【风蚀效应】的敌人」用既有 `onStack:{effect:"风蚀效应",min:1}`（`Engine.Buff.isActive` html:3128），
+  //      读的是**目标状态快照**（`stateStacks(targetState, effect)`），不新造判据。
+  { id:"ydrgzl_p5a", chr:"*", fromSet:"ydrgzl", skill:"任意", onStack:{ effect:"风蚀效应", min:1 }, dur:10, zone:"crit", value:0.10,
+    name:"愿戴荣光之旅5件套·暴击+10%(命中风蚀目标10s)", who:"套装" },
+  { id:"ydrgzl_p5b", chr:"*", fromSet:"ydrgzl", skill:"任意", onStack:{ effect:"风蚀效应", min:1 }, dur:10, zone:"elem", elemType:"气动", value:0.30,
+    name:"愿戴荣光之旅5件套·气动伤害+30%(命中风蚀目标10s)", who:"套装" },
+  // —— 同型未接的 2 件套（v463 §8-2 登记的缺口；`p2` 是「共鸣效率提升10%」不含属性名 ⇒ 走不到 echoBonus 属性通道）
+  //    qingyun（轻云出月 `:8`）／gtgzzq（高天共奏之曲 `:21`）／wjltzy（v463 已接）／ylhc（早已在位）四套同源，本条补齐前两套。
+  //    ER 不进伤害乘区 ⇒ 只有在穿戴者本来就有 ER 换算类条目时才会动数字（实测 0 漂移，见报告 §3.2）。
+  { id:"qingyun_p2", chr:"*", fromSet:"qingyun", skill:"任意", dur:999, zone:"er", value:0.10,
+    name:"轻云出月2件套·共鸣效率+10%", who:"套装" },
+  { id:"gtgzzq_p2",  chr:"*", fromSet:"gtgzzq",  skill:"任意", dur:999, zone:"er", value:0.10,
+    name:"高天共奏之曲2件套·共鸣效率+10%", who:"套装" },
   // —— 清宵/达妮娅/莫宁 突破加成（此前漏加）——
   // ★ v390 B12：这四人（清宵/达妮娅 及上面的赞妮/今汐）的突破已改由引擎 `brkOf()` 统一读 CHAR_DB，四条手工增益删除。
   //   ⚠ 顺带改正一处原文错：达妮娅真突破是「攻击 12% + **暴击伤害 16%**」（1211.json skillprop =

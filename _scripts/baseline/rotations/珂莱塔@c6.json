@@ -195,48 +195,56 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 452136,
-  "cumRaw": 452136.279,
+  "cum": 539859,
+  "cumRaw": 539859.327,
   "hits": [
    {
     "sid": "e11",
     "idx": 1,
-    "dmg": 59170.832,
+    "dmg": 70518.213,
     "buffIds": [
      "kl_c3_mult",
      "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
      "wp:珂莱塔:top:atk"
     ]
    },
    {
     "sid": "z11",
     "idx": 2,
-    "dmg": 15716.242,
+    "dmg": 17268.548,
     "buffIds": [
      "kl_c4_skl",
      "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
      "wp:珂莱塔:top:atk"
     ]
    },
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 76076.473,
+    "dmg": 88885.835,
     "buffIds": [
      "kl_c4_skl",
      "kl_c5_mult",
      "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
      "wp:珂莱塔:top:atk"
     ]
    },
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 55428.248,
+    "dmg": 62989.634,
     "buffIds": [
      "kl_c4_skl",
      "kl_jl_def",
      "kl_pass_mult",
+     "lljdzx_p2",
+     "lljdzx_p5a",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]
@@ -244,12 +252,15 @@
    {
     "sid": "e22",
     "idx": 5,
-    "dmg": 150763.43,
+    "dmg": 192791.195,
     "buffIds": [
      "kl_c2_mult",
      "kl_c4_skl",
      "kl_jl_def",
      "kl_pass_mult",
+     "lljdzx_p2",
+     "lljdzx_p5a",
+     "lljdzx_p5b",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]
@@ -257,10 +268,13 @@
    {
     "sid": "延1",
     "idx": 6,
-    "dmg": 41302.442,
+    "dmg": 46705.378,
     "buffIds": [
      "kl_c4_skl",
      "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
+     "lljdzx_p5b",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]
@@ -268,10 +282,13 @@
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 53678.613,
+    "dmg": 60700.525,
     "buffIds": [
      "kl_c4_skl",
      "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
+     "lljdzx_p5b",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]

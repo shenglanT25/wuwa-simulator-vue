@@ -211,6 +211,7 @@
     "idx": 1,
     "dmg": 1804.314,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -220,6 +221,7 @@
     "idx": 2,
     "dmg": 8133.348,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -229,6 +231,7 @@
     "idx": 3,
     "dmg": 594.153,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -238,6 +241,7 @@
     "idx": 4,
     "dmg": 594.153,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -247,6 +251,7 @@
     "idx": 5,
     "dmg": 594.153,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -256,6 +261,7 @@
     "idx": 6,
     "dmg": 594.153,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -265,6 +271,7 @@
     "idx": 7,
     "dmg": 4756.536,
     "buffIds": [
+     "qingyun_p2",
      "st_mtf_c2",
      "wp:莫特斐:top:er"
     ]
@@ -276,6 +283,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -288,6 +296,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -300,6 +309,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -312,6 +322,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -324,6 +335,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -336,6 +348,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -348,6 +361,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -360,6 +374,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -372,6 +387,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -384,6 +400,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:top:er"
@@ -396,6 +413,7 @@
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
      "wp:莫特斐:0",

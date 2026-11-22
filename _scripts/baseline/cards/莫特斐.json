@@ -5,11 +5,11 @@
  "canonKey": "莫特斐",
  "elem": "热熔",
  "role": "副C/协同攻",
- "generatedAt": "2026-11-22T20:51:06.356Z",
+ "generatedAt": "2026-11-22T23:35:42.357Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2133273",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -240,6 +240,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -256,6 +257,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -272,6 +274,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -290,6 +293,7 @@
      ],
      "buffIds": [
       "ch__3_cdm_84",
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -308,6 +312,7 @@
      ],
      "buffIds": [
       "ch__3_cdm_84",
+      "qingyun_p2",
       "st_mtf_c2",
       "st_mtf_c4",
       "wp:莫特斐:top:er"
@@ -327,6 +332,7 @@
      ],
      "buffIds": [
       "ch__3_cdm_84",
+      "qingyun_p2",
       "st_mtf_c2",
       "st_mtf_c4",
       "wp:莫特斐:top:er"
@@ -347,6 +353,7 @@
      "buffIds": [
       "ch__3_cdm_84",
       "ch__6_atk_85",
+      "qingyun_p2",
       "st_mtf_c2",
       "st_mtf_c4",
       "wp:莫特斐:top:er"
@@ -387,6 +394,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -403,6 +411,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -419,6 +428,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -436,6 +446,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -453,6 +464,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -470,6 +482,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -487,6 +500,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -526,6 +540,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -542,6 +557,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -558,6 +574,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -575,6 +592,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -592,6 +610,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -609,6 +628,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -626,6 +646,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -665,6 +686,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -681,6 +703,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -697,6 +720,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -714,6 +738,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -731,6 +756,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -748,6 +774,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -765,6 +792,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -804,6 +832,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -820,6 +849,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "wp:莫特斐:top:er"
      ]
     },
@@ -836,6 +866,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -853,6 +884,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -870,6 +902,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -887,6 +920,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -904,6 +938,7 @@
       }
      ],
      "buffIds": [
+      "qingyun_p2",
       "st_mtf_c2",
       "wp:莫特斐:top:er"
      ]
@@ -1307,6 +1342,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "ch__4_skill_43",
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ],
     "ratio": 1.1042536,
@@ -1712,6 +1748,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "ch__4_skill_43",
+     "qingyun_p2",
      "wp:莫特斐:top:er"
     ],
     "ratio": 1,

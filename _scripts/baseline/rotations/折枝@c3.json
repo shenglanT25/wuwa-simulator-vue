@@ -254,6 +254,7 @@
     "idx": 1,
     "dmg": 0,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -263,6 +264,7 @@
     "idx": 2,
     "dmg": 3601.535,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -272,6 +274,7 @@
     "idx": 3,
     "dmg": 4430.768,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -281,6 +284,7 @@
     "idx": 4,
     "dmg": 2811.974,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -290,6 +294,7 @@
     "idx": 5,
     "dmg": 5761.507,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -299,6 +304,7 @@
     "idx": 6,
     "dmg": 2811.974,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -308,6 +314,7 @@
     "idx": 7,
     "dmg": 13323.821,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -317,6 +324,7 @@
     "idx": 8,
     "dmg": 14120.292,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -328,6 +336,7 @@
     "idx": 9,
     "dmg": 3148.162,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c3_atk"
@@ -338,6 +347,7 @@
     "idx": 10,
     "dmg": 4601.36,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -349,6 +359,7 @@
     "idx": 11,
     "dmg": 3148.162,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c3_atk"
@@ -359,6 +370,7 @@
     "idx": 12,
     "dmg": 3148.162,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c3_atk"
@@ -369,6 +381,7 @@
     "idx": 13,
     "dmg": 12478.715,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -380,6 +393,7 @@
     "idx": 14,
     "dmg": 3148.162,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c3_atk"
@@ -390,6 +404,7 @@
     "idx": 15,
     "dmg": 16429.809,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -401,6 +416,7 @@
     "idx": 16,
     "dmg": 3383.494,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c3_atk",
@@ -412,6 +428,7 @@
     "idx": 17,
     "dmg": 26412.424,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
@@ -427,6 +444,7 @@
     "idx": 18,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
@@ -441,6 +459,7 @@
     "idx": 19,
     "dmg": 2604.349,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
@@ -456,6 +475,7 @@
     "idx": 20,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -469,6 +489,7 @@
     "idx": 21,
     "dmg": 8098.217,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -483,6 +504,7 @@
     "idx": 22,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -496,6 +518,7 @@
     "idx": 23,
     "dmg": 5949.864,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -510,6 +533,7 @@
     "idx": 24,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -523,6 +547,7 @@
     "idx": 25,
     "dmg": 17650.674,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -537,6 +562,7 @@
     "idx": 26,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -550,6 +576,7 @@
     "idx": 27,
     "dmg": 7319.787,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -564,6 +591,7 @@
     "idx": 28,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -577,6 +605,7 @@
     "idx": 29,
     "dmg": 8979.449,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -591,6 +620,7 @@
     "idx": 30,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -604,6 +634,7 @@
     "idx": 31,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
@@ -617,6 +648,7 @@
     "idx": 32,
     "dmg": 4119.578,
     "buffIds": [
+     "gtgzzq_p2",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "zhe_c1_crit",
