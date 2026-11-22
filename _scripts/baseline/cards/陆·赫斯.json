@@ -1,0 +1,983 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "陆·赫斯",
+ "key": "陆·赫斯",
+ "canonKey": "陆·赫斯",
+ "elem": "衍射",
+ "role": "臂铠 · 主",
+ "generatedAt": "2026-11-22T13:44:02.489Z",
+ "engine": {
+  "git": "f134f06",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "testBaseline": {
+   "plan_jin": 1091342,
+   "plan_zanfei": 2481431
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 r1），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计｜人工定档：机器派生 + 人工补 2 张「黄金的裁量档」轴（链 0 / 3），把 res≥300 的 +110% 钉住",
+ "panel": {
+  "spec": {
+   "key": "陆·赫斯",
+   "set": "liujin",
+   "setName": "流金溯真之式",
+   "setAlt": [],
+   "weaponName": "白昼之脊",
+   "mains": [
+    "1★攻击%",
+    "1★攻击%",
+    "3★衍射增伤",
+    "3★衍射增伤",
+    "4★暴击率"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "攻击%",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射增伤",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "衍射增伤",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "暴击率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1463260869419896832",
+   "update": "2026-07-23",
+   "set": "流金溯真之式"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：34311",
+   "cost4": "COST4：暴击 \\ 暴击伤害",
+   "cost3": "COST3：双衍射伤害加成 \\ 衍射伤害加成+攻击",
+   "cost1": "COST1：攻击",
+   "subs": "暴击=暴击伤害>攻击>普攻加成> 共鸣效率（推荐效率125%以上）"
+  },
+  "mainsChoice": null,
+  "skillType": "普攻",
+  "expect": {
+   "whiteAtk": 1050,
+   "atkPct": 0.835,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0.82,
+   "skill": 0,
+   "crit": 0.892,
+   "cdm": 0.87,
+   "critTotal": 0.942,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.558,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）",
+  "handConfig": {
+   "exists": false
+  }
+ },
+ "cases": [
+  {
+   "id": "case/陆·赫斯/r1",
+   "kind": "skill",
+   "skill": "r1",
+   "skillName": "技能伤害",
+   "skillType": "普攻",
+   "mult": 994.09,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 54815.041,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.09,
+       "dmg": 54815.041,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 54815.041,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 994.09,
+       "dmg": 54815.041,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 87704.065,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1590.544,
+       "dmg": 87704.065,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c2_mult",
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 87704.065,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1590.544,
+       "dmg": 87704.065,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c2_mult",
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 87704.065,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1590.544,
+       "dmg": 87704.065,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c2_mult",
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 87704.065,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1590.544,
+       "dmg": 87704.065,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c2_mult",
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 87704.065,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1590.544,
+       "dmg": 87704.065,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c2_mult",
+      "wp:陆·赫斯:0",
+      "wp:陆·赫斯:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c2=87704.065（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+  },
+  {
+   "id": "case/陆·赫斯/z1",
+   "kind": "skill",
+   "skill": "z1",
+   "skillName": "重击伤害",
+   "skillType": "重击",
+   "mult": 91.26,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 5923.999,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 91.26,
+       "dmg": 5923.999,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 5923.999）——按口径只存 1 条断言｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+  },
+  {
+   "id": "case/陆·赫斯/e31",
+   "kind": "skill",
+   "skill": "e31",
+   "skillName": "斩杀日冕·曜伤害",
+   "skillType": "共鸣技能",
+   "mult": 354.11,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 18356.329,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 354.11,
+       "dmg": 18356.329,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 18356.329,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 354.11,
+       "dmg": 18356.329,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 18356.329,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 354.11,
+       "dmg": 18356.329,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 43320.935,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.7,
+       "dmg": 43320.935,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c3_mult",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 43320.935,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.7,
+       "dmg": 43320.935,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c3_mult",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 43320.935,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.7,
+       "dmg": 43320.935,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c3_mult",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 43320.935,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 835.7,
+       "dmg": 43320.935,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c3_mult",
+      "wp:陆·赫斯:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=43320.935（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+  },
+  {
+   "id": "case/陆·赫斯/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 218.01,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 10831.048,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 10831.048,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 10831.048,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 10831.048,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 10831.048,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 10831.048,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 10831.048,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 10831.048,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 10831.048,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 10831.048,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 15591.948,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 15591.948,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c5_skl",
+      "wp:陆·赫斯:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 15591.948,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 218.01,
+       "dmg": 15591.948,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lh_c5_skl",
+      "wp:陆·赫斯:top:atk"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=15591.948（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+  }
+ ],
+ "comps": [],
+ "units": [
+  {
+   "id": "unit/陆·赫斯/r1/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.373,
+    "cd": 1.5,
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_elem"
+    ],
+    "base": {
+     "dmg": 5807.082277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1865,
+     "defF": 0.488432
+    },
+    "dmg": 6387.790505
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/陆·赫斯/r1/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.373,
+    "cd": 1.5,
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "bl_unit_deep"
+    ],
+    "base": {
+     "dmg": 5807.082277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1865,
+     "defF": 0.488432
+    },
+    "dmg": 6387.790505
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/陆·赫斯/r1/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.373,
+    "cd": 1.5,
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.04214075,
+    "formula": "critExp(0.373+0.1)/critExp(0.373)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.04214075,
+    "applied": [
+     "bl_unit_crit"
+    ],
+    "base": {
+     "dmg": 5807.082277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1865,
+     "defF": 0.488432
+    },
+    "dmg": 6051.79708
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.373+0.1)/critExp(0.373)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/陆·赫斯/r1/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.373,
+    "cd": 1.5,
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.062873999,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.062873999,
+    "applied": [
+     "bl_unit_cdm"
+    ],
+    "base": {
+     "dmg": 5807.082277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1865,
+     "defF": 0.488432
+    },
+    "dmg": 6172.196763
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/陆·赫斯/r1/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "r1",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.373,
+    "cd": 1.5,
+    "critTotal": "0.373（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0.243 + 突破 0.08）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "bl_unit_def"
+    ],
+    "base": {
+     "dmg": 5807.082277,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.1865,
+     "defF": 0.488432
+    },
+    "dmg": 6120.170701
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

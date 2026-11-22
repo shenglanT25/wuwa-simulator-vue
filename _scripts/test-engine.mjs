@@ -19958,6 +19958,135 @@ ${INJ}
   add("C468", "配装通路卡覆盖与非空自证(v451)", c468, n468);
   if (!c468 && !n468) { n468 = "未执行"; add("C468", "配装通路卡覆盖与非空自证(v451)", false, n468); }
 
+  // ---------- C469（v452 E2）：第二小批 5 人的「档位卡 + expectZero 依据」 ----------
+  //   本批的核心风险不是「有没有卡」，而是**卡锁在哪一档没人知道**（v444 §2.5 第 5 条）：
+  //   · 莫宁 z21（重击·反演）单行必然 0 → 不许「为了绿就删技能」，必须显式 expectZero + 写清依据，
+  //     并且另出一条「反演档」轴把 258.46% 真正算一次（否则 0 卡 + 0 覆盖 = 假绿）；
+  //   · 爱弥斯 C1（+300% 爆伤只挂重击·爱弥斯/机兵）、陆·赫斯 黄金的裁量（res≥300 → +110%）、
+  //     西格莉卡 日灵能量（≥30 → +50% 倍率）：三档都靠**轴行字段**打开，自动口径恒为 0 → 必须各有卡，且
+  //     每条都配一条反向自证（把 seed / res / dl 摘掉 → 数字必须掉回去）。
+  let c469 = false, n469 = "";
+  try {
+    const cards9 = await readAll(CARD_DIR);
+    const rots9 = await readAll(ROT_DIR2);
+    const BY = {};
+    for (const c of cards9) BY[c.chr] = c;
+    const bad9 = [], ev9 = [];
+    const NEW5 = ["莫宁", "爱弥斯", "陆·赫斯", "西格莉卡", "炽霞"];
+    const eng9 = await BL.core.openEngine();
+    const fullRow9 = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
+    const axisOf = (card, rows, chain, keyOverride) => {
+      eng9.installPanels([card.panels[0].spec]);
+      eng9.setChain(keyOverride || card.key, chain);
+      return eng9.runAxis(rows.map(fullRow9));
+    };
+
+    // ① 机器生成一律 pending —— 5 人的每一张卡（面板/单技能/注入/输出轴）都不许是 verified
+    let pendingN = 0;
+    for (const cn of NEW5) {
+      const c = BY[cn];
+      if (!c) { bad9.push("缺卡文件 " + cn); continue; }
+      const subs = [["panel", c.panel]].concat((c.cases || []).map((x) => ["case", x]), (c.units || []).map((x) => ["unit", x]))
+        .concat((rots9.filter((r) => r.chr === cn)).map((r) => ["rotation", r]));
+      for (const [kind, sub] of subs) {
+        pendingN++;
+        if (sub.verified !== "pending") bad9.push(`${kind === "panel" ? "panel/" + cn : sub.id} 不是 pending（机器生成不许发权威）`);
+      }
+    }
+
+    // ② 莫宁 z21：expectZero + 依据在位；seed(res/pre) 都打不开门；z11 只有 seed 前置列能跑；反演档真的打出 258.46%
+    const mon = BY["莫宁"];
+    const z21 = (mon.cases || []).find((c) => c.skill === "z21");
+    const z11 = (mon.cases || []).find((c) => c.skill === "z11");
+    const rev = rots9.find((r) => r.id === "rotation/莫宁@c0.rev");
+    const one = (sid, chain, extra) => { eng9.installPanels([mon.panel.spec]); return eng9.runSkill(mon.key, sid, chain, extra || null); };
+    const z21zeroRows = z21 && (z21.rows || []).every((r) => r.dmg === 0);
+    const z21plain = one("z21", 3, null).dmg;
+    const z21res = one("z21", 3, { res: 100 }).dmg;
+    const z21pre = one("z21", 3, { pre: 100 }).dmg;
+    const z11seed = z11 ? one("z11", 3, z11.seed).dmg : 0;
+    const z11plain = one("z11", 3, null).dmg;
+    if (!(z21 && z21.expectZero === true)) bad9.push("case/莫宁/z21 缺 expectZero");
+    if (!(z21 && typeof z21.zeroWhy === "string" && z21.zeroWhy.length > 40)) bad9.push("case/莫宁/z21 没写 zeroWhy（凭什么 0）");
+    if (!z21zeroRows) bad9.push("case/莫宁/z21 声明了 expectZero 但断言行里有非 0");
+    if (!(z21plain === 0 && z21res === 0 && z21pre === 0)) bad9.push(`「反演单行必然 0」不成立（plain=${z21plain} res100=${z21res} pre100=${z21pre}）→ 卡上的 expectZero 与依据要重写`);
+    if (!(z11 && z11.seed && z11.seed.pre > 0 && z11seed > 0 && z11plain === 0)) bad9.push(`莫宁 z11 的 seed 前置列没起作用（seed=${z11 && JSON.stringify(z11.seed)} seeded=${z11seed} plain=${z11plain}）`);
+    if (!rev) bad9.push("缺 rotation/莫宁@c0.rev（反演档）");
+    else {
+      const rr = axisOf(rev, rev.rows, rev.chain);
+      const zh = rr.hits.filter((h) => h.sid === "z21");
+      if (zh.length !== 1 || !(zh[0].dmg > 0)) bad9.push(`反演档里 z21 没打出伤害（${zh.length} 行）→ 258.46% 仍无覆盖`);
+      // 反向自证：摘掉 z21 那一行的「前置/满足」→ 反演当场归 0（证明这条轴靠的就是那一行 pre）
+      const noPre = rev.rows.map((r) => (r.skill === "z21" ? { ...r, pre: undefined } : r));
+      const rr2 = axisOf({ key: mon.key, panels: rev.panels, rows: noPre }, noPre, rev.chain);
+      if (!(rr2.cum < rr.cum)) bad9.push("摘掉 z21 的前置列后反演档累计没变 → 这条轴没在守 pre");
+      ev9.push(`莫宁 z21 单行 ${z21plain}/res100 ${z21res}/pre100 ${z21pre}（三种都 0 ⇒ expectZero 是语义 0）｜z11 seed 前=${z11plain} 后=${z11seed}`
+        + `｜反演档 z21 ${zh.length ? zh[0].dmg.toFixed(3) : "缺"}，摘前置列后整轴 ${Math.round(rr.cum)} → ${Math.round(rr2.cum)}`);
+    }
+
+    // ③ 爱弥斯 C1：z02 的 seed 资源列把 +300% 爆伤打开（摘掉 seed → 掉回未开档）
+    const aim = BY["爱弥斯"];
+    const z02 = (aim.cases || []).find((c) => c.skill === "z02");
+    const aimOne = (sid, chain, extra) => { eng9.installPanels([aim.panel.spec]); return eng9.runSkill(aim.key, sid, chain, extra || null); };
+    if (!(z02 && z02.seed && z02.seed.res > 0)) bad9.push("case/爱弥斯/z02 缺 seed（C1 的 +300% 爆伤打不开）");
+    else {
+      const withSeed = aimOne("z02", 3, z02.seed).dmg;
+      const noSeed = aimOne("z02", 3, null).dmg;
+      const ref = (z02.rows || []).find((r) => r.chain === 3);
+      if (!(Math.abs(withSeed - ref.dmg) < 1e-6)) bad9.push(`case/爱弥斯/z02 c3 复跑 ${withSeed} ≠ 卡上 ${ref.dmg}`);
+      if (!(withSeed > noSeed * 1.5)) bad9.push(`摘掉 seed 后 z02 c3 没掉回去（${withSeed} → ${noSeed}）→ C1 覆盖是假的`);
+      ev9.push(`爱弥斯 z02 c3：seed ${withSeed.toFixed(3)} / 无 seed ${noSeed.toFixed(3)}（+${(((withSeed - noSeed) / noSeed) * 100).toFixed(2)}%，即 C1 +300% 爆伤）`);
+    }
+
+    // ④ 陆·赫斯 黄金的裁量档：res≥300 的 +110% 必须落在卡上，且摘掉 res 就回落
+    const lu = BY["陆·赫斯"];
+    const cut0 = rots9.find((r) => r.id === "rotation/陆·赫斯@c0.cut");
+    const luBase = rots9.find((r) => r.id === "rotation/陆·赫斯@c0");
+    if (!cut0 || !luBase) bad9.push("缺 rotation/陆·赫斯@c0.cut 或 @c0");
+    else {
+      const r1 = axisOf(cut0, cut0.rows, cut0.chain);
+      const r2 = axisOf(luBase, luBase.rows, luBase.chain);
+      const e31cut = r1.hits.filter((h) => h.sid === "e31")[0];
+      const e31base = r2.hits.filter((h) => h.sid === "e31")[0];
+      if (!e31cut || !(e31cut.dmg > 0)) bad9.push("裁量档里 e31 没伤害");
+      if (!(e31cut && e31base && e31cut.dmg > e31base.dmg * 1.5)) bad9.push(`裁量档 e31 没比 0 档大（${e31cut && e31cut.dmg} vs ${e31base && e31base.dmg}）→ +110% 没接上`);
+      const noRes = cut0.rows.map((r) => ({ ...r, res: 0 }));
+      const r3 = axisOf({ key: lu.key, panels: cut0.panels, rows: noRes }, noRes, cut0.chain);
+      if (!(r3.cum < r1.cum)) bad9.push("摘掉资源列 300 后裁量档累计没变 → 这张卡没在守 res≥300");
+      ev9.push(`陆·赫斯 裁量档 e31 ${e31cut ? e31cut.dmg.toFixed(3) : "缺"} vs 0 档 ${e31base ? e31base.dmg.toFixed(3) : "缺"}；摘 res 后整轴 ${Math.round(r1.cum)} → ${Math.round(r3.cum)}`);
+    }
+
+    // ⑤ 西格莉卡 日灵档：dl=60 的 +50% 倍率必须落在卡上，且摘掉 dl 就回落
+    const xg = BY["西格莉卡"];
+    const del0 = rots9.find((r) => r.id === "rotation/西格莉卡@c0.deling");
+    if (!del0) bad9.push("缺 rotation/西格莉卡@c0.deling");
+    else {
+      const d1 = axisOf(del0, del0.rows, del0.chain);
+      // 对照 = **同一条轴**摘掉 dl（不是拿官方最短轴比 —— 那条轴里根本没有 e11，比出来是 undefined 的假红）
+      const noDl = del0.rows.map((r) => (r.dl ? { ...r, dl: 0 } : r));
+      const d2 = axisOf({ key: xg.key, panels: del0.panels, rows: noDl }, noDl, del0.chain);
+      const e11a = d1.hits.filter((h) => h.sid === "e11")[0];
+      const e11b = d2.hits.filter((h) => h.sid === "e11")[0];
+      if (!(e11a && e11a.dmg > 0)) bad9.push("日灵档里 e11 没伤害");
+      if (!(e11a && e11b && e11a.dmg > e11b.dmg * 1.2)) bad9.push(`日灵档 e11 没比 dl=0 大（${e11a && e11a.dmg} vs ${e11b && e11b.dmg}）→ 日灵能量消耗没接上`);
+      if (!(d2.cum < d1.cum)) bad9.push("摘掉 dl=60 后日灵档累计没变 → 这张卡没在守日灵能量");
+      ev9.push(`西格莉卡 日灵档 e11 ${e11a ? e11a.dmg.toFixed(3) : "缺"} vs 同轴 dl=0 ${e11b ? e11b.dmg.toFixed(3) : "缺"}；摘 dl 后整轴 ${Math.round(d1.cum)} → ${Math.round(d2.cum)}`);
+    }
+
+    // ⑥ 炽霞面板卡的白值：v448 把 `wt` 从迅刀改成佩枪后，官方专武「停驻之烟」才装得上 ——
+    //   白值必须等于真实武器值（v444 p7 抓到的错态是 300 = 她的基础攻击）。这条是那处数据修正的守门。
+    const tx = BY["炽霞"];
+    const txBaseAtk = +eng9.run(`CHARS[${JSON.stringify(tx.key)}].atk`);
+    if (!(tx.panel.expect.whiteAtk === 887)) bad9.push(`panel/炽霞 白值 ${tx.panel.expect.whiteAtk} ≠ 887`);
+    if (!(tx.panel.expect.whiteAtk > txBaseAtk)) bad9.push(`panel/炽霞 白值 ${tx.panel.expect.whiteAtk} 不大于基础攻击 ${txBaseAtk} → 专武没装上`);
+    ev9.push(`炽霞 白值 ${tx.panel.expect.whiteAtk}（基础攻击 ${txBaseAtk}）｜pending ${pendingN} 张`);
+
+    c469 = bad9.length === 0;
+    n469 = "本批 5 人全部卡 pending=" + pendingN + " 张 ｜ " + ev9.join(" ｜ ") + (bad9.length ? " ｜ ✗ " + bad9.join("；") : "");
+  } catch (e) { n469 = String(e.message); }
+  add("C469", "补卡档位与expectZero依据(v452)", c469, n469);
+  if (!c469 && !n469) { n469 = "未执行"; add("C469", "补卡档位与expectZero依据(v452)", false, n469); }
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

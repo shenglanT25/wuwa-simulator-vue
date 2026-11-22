@@ -1,0 +1,1541 @@
+{
+ "schema": "ww-baseline/1",
+ "chr": "莫宁",
+ "key": "莫宁",
+ "canonKey": "mo",
+ "elem": "热熔",
+ "role": "辅助/治",
+ "generatedAt": "2026-11-22T13:44:02.373Z",
+ "engine": {
+  "git": "f134f06",
+  "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
+  "htmlSha": "ad21159502e68830640ab59f026ba024030b8602d372dd5e9ace1fbcb5c65bcb",
+  "testBaseline": {
+   "plan_jin": 1091342,
+   "plan_zanfei": 2481431
+  },
+  "critMode": "expect",
+  "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
+ },
+ "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 e21），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计｜人工定档：机器派生 + 人工定档：重击选 z01（z21/z11 在单行输入下是 0 伤害，见 zeroCases 与「反演档」）+ 配装通路轴（她的手写行 set=yinshi，与官方 xgxhz 差 +36.9%）",
+ "panel": {
+  "spec": {
+   "key": "莫宁",
+   "set": "xgxhz",
+   "setName": "星构寻辉之环",
+   "setAlt": [],
+   "weaponName": "宙算仪轨",
+   "mains": [
+    "1★防御",
+    "1★防御",
+    "3★共鸣效率",
+    "3★共鸣效率",
+    "4★防御"
+   ],
+   "subTier": 7,
+   "fixedAtk": true,
+   "echo4c": true,
+   "slots": [
+    {
+     "star": 1,
+     "main": "防御",
+     "subs": [
+      {
+       "k": "生命%",
+       "t": 3
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 2
+      },
+      {
+       "k": "攻击%",
+       "t": 5
+      }
+     ]
+    },
+    {
+     "star": 1,
+     "main": "防御",
+     "subs": [
+      {
+       "k": "重击增伤",
+       "t": 7
+      },
+      {
+       "k": "暴击率",
+       "t": 8
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "共鸣技能增伤",
+       "t": 6
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "共鸣效率",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 5
+      },
+      {
+       "k": "暴击伤害",
+       "t": 1
+      },
+      {
+       "k": "暴击率",
+       "t": 3
+      },
+      {
+       "k": "生命%",
+       "t": 7
+      },
+      {
+       "k": "重击增伤",
+       "t": 4
+      }
+     ]
+    },
+    {
+     "star": 3,
+     "main": "共鸣效率",
+     "subs": [
+      {
+       "k": "暴击伤害",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 1
+      },
+      {
+       "k": "生命%",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 3
+      },
+      {
+       "k": "攻击%",
+       "t": 3
+      }
+     ]
+    },
+    {
+     "star": 4,
+     "main": "防御",
+     "subs": [
+      {
+       "k": "攻击%",
+       "t": 3
+      },
+      {
+       "k": "攻击固定",
+       "t": 4
+      },
+      {
+       "k": "暴击伤害",
+       "t": 8
+      },
+      {
+       "k": "重击增伤",
+       "t": 5
+      },
+      {
+       "k": "暴击率",
+       "t": 7
+      }
+     ]
+    }
+   ]
+  },
+  "source": {
+   "set": "official-wiki",
+   "setConflict": null,
+   "setAltNote": null,
+   "weapon": "official-appfeng(official.weapon[0])",
+   "mains": "official-wiki(取每行首选项)",
+   "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+  },
+  "wikiPage": {
+   "id": "1450552729264627712",
+   "update": "2026-08-18",
+   "set": "星构寻辉之环"
+  },
+  "mainRaw": {
+   "costAlloc": "毕业：43311",
+   "cost4": "COST4：防御 \\ 治疗加成 \\ 暴击伤害",
+   "cost3": "COST3：双共鸣效率 \\ 共鸣效率+热熔伤害加成",
+   "cost1": "COST1：防御",
+   "subs": "共鸣效率>暴击伤害>防御（共鸣效率260%）（其他词条可以考虑重击或共鸣解放）"
+  },
+  "mainsChoice": null,
+  "skillType": "共鸣解放",
+  "expect": {
+   "whiteAtk": 699,
+   "atkPct": 0.475,
+   "fixAtk": 380,
+   "lifePct": 0.236,
+   "flatLife": 4560,
+   "defPct": 0,
+   "erPct": 0,
+   "elem": 0,
+   "skill": 0,
+   "crit": 0.429,
+   "cdm": 0.87,
+   "critTotal": 0.479,
+   "cdmTotal": 2.37
+  },
+  "skillByType": {
+   "普攻": 0,
+   "重击": 0.438,
+   "共鸣技能": 0.079,
+   "共鸣解放": 0,
+   "变奏": 0,
+   "延奏": 0,
+   "声骸": 0
+  },
+  "verified": "pending",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）",
+  "handConfig": {
+   "exists": true,
+   "set": "yinshi",
+   "weaponName": "(空 → 走 DEF_WN 默认专武)",
+   "sameSet": false,
+   "sameWeapon": false,
+   "samePanelNumbers": false,
+   "identical": false,
+   "handPanel": {
+    "whiteAtk": 699,
+    "atkPct": 0.502,
+    "fixAtk": 350,
+    "lifePct": 0,
+    "flatLife": 4560,
+    "defPct": 0,
+    "erPct": 0,
+    "elem": 0.6,
+    "skill": 0,
+    "crit": 0.427,
+    "cdm": 0.414
+   },
+   "note": "标准面板与项目手写配置不同 —— 属「官方推荐 vs 项目手写」分歧，见 source 与人工核清单",
+   "diff": {
+    "set": "yinshi → xgxhz",
+    "weapon": "(空) → 宙算仪轨",
+    "numbers": "面板合计不同（主词条/副词条口径不同）"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case/莫宁/s01",
+   "kind": "skill",
+   "skill": "s01",
+   "skillName": "闪避反击伤害",
+   "skillType": "普攻",
+   "mult": 162.23,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 1791.147,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 162.23,
+       "dmg": 1791.147,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 1791.147）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  },
+  {
+   "id": "case/莫宁/z01",
+   "kind": "skill",
+   "skill": "z01",
+   "skillName": "重击伤害",
+   "skillType": "重击",
+   "mult": 37,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 587.436,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 37,
+       "dmg": 587.436,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 587.436）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  },
+  {
+   "id": "case/莫宁/e21",
+   "kind": "skill",
+   "skill": "e21",
+   "skillName": "震谐响应·粒子射流伤害",
+   "skillType": "共鸣技能",
+   "mult": 298.22,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 3552.699,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.22,
+       "dmg": 3552.699,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 3552.699,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.22,
+       "dmg": 3552.699,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 3552.699,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.22,
+       "dmg": 3552.699,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 3552.699,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.22,
+       "dmg": 3552.699,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 3552.699,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.22,
+       "dmg": 3552.699,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 9237.017,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 775.372,
+       "dmg": 9237.017,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_c5_jet",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 9237.017,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 775.372,
+       "dmg": 9237.017,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_c5_jet",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=9237.017（共 2 档）｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  },
+  {
+   "id": "case/莫宁/r11",
+   "kind": "skill",
+   "skill": "r11",
+   "skillName": "技能伤害",
+   "skillType": "共鸣解放",
+   "mult": 522.33,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 13515.24,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 522.33,
+       "dmg": 13515.24,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 13515.24,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 522.33,
+       "dmg": 13515.24,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 13515.24,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 522.33,
+       "dmg": 13515.24,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 13515.24,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 522.33,
+       "dmg": 13515.24,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 13515.24,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 522.33,
+       "dmg": 13515.24,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 18921.336,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 731.262,
+       "dmg": 18921.336,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_c5_mult",
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 94606.679,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 731.262,
+       "dmg": 94606.679,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_c5_mult",
+      "mo_c6_dmg",
+      "mo_cdm_proto",
+      "mo_crit_proto",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:0",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c5=18921.336 / c6=94606.679（共 3 档）｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  },
+  {
+   "id": "case/莫宁/变1",
+   "kind": "skill",
+   "skill": "变1",
+   "skillName": "技能伤害",
+   "skillType": "变奏",
+   "mult": 202.79,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 2238.962,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 202.79,
+       "dmg": 2238.962,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 2238.962）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  },
+  {
+   "id": "case/莫宁/z11",
+   "kind": "skill",
+   "skill": "z11",
+   "skillName": "重击·位势转换伤害",
+   "skillType": "重击",
+   "mult": 143.16,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 2272.902,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 143.16,
+       "dmg": 2272.902,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "seed": {
+    "pre": 100
+   },
+   "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 2272.902）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  },
+  {
+   "id": "case/莫宁/z21",
+   "kind": "skill",
+   "skill": "z21",
+   "skillName": "重击·反演伤害",
+   "skillType": "重击",
+   "mult": 0,
+   "chainSensitive": false,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_c5_jet",
+      "mo_c5_mult",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 0,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 0,
+       "dmg": 0,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "mo_c5_jet",
+      "mo_c5_mult",
+      "mo_c6_dmg",
+      "mo_echo_atk",
+      "mo_passive_er",
+      "wp:mo:top:defPct"
+     ]
+    }
+   ],
+   "expectZero": true,
+   "zeroWhy": "数据侧 `DATA_STATES.莫宁` 的三条 block 规则：①「基准模式下无法施放重击·反演」（`if:!res.wide`）②「相对动能未满 N/100」③ 广域观测下才能施放 —— 单技能卡只有**一行**输入，既没有前置的变1/位势转换去进【广域观测】，`seed:{res:100}` 也打不开门（`res` 是轴行「资源」列 = `resLayers`，莫宁的门读的是 `res.xiang`/`res.wide`；实测 res=100 / pre=100 / 两者一起 都是 0）。所以 0 是**语义正确的 0**，不是漏算；真实倍率 258.46% 由 `rotation/莫宁@c0.rev`（变1→a11→z21，前置列 100）覆盖",
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链不敏感（实测 7 链同值 0.000）——按口径只存 1 条断言｜★ expectZero 依据：数据侧 `DATA_STATES.莫宁` 的三条 block 规则：①「基准模式下无法施放重击·反演」（`if:!res.wide`）②「相对动能未满 N/100」③ 广域观测下才能施放 —— 单技能卡只有**一行**输入，既没有前置的变1/位势转换去进【广域观测】，`seed:{res:100}` 也打不开门（`res` 是轴行「资源」列 = `resLayers`，莫宁的门读的是 `res.xiang`/`res.wide`；实测 res=100 / pre=100 / 两者一起 都是 0）。所以 0 是**语义正确的 0**，不是漏算；真实倍率 258.46% 由 `rotation/莫宁@c0.rev`（变1→a11→z21，前置列 100）覆盖｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+  }
+ ],
+ "comps": [],
+ "units": [
+  {
+   "id": "unit/莫宁/e21/elem+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e21",
+   "inject": {
+    "zone": "elem",
+    "value": 0.1,
+    "label": "属性增伤 +10%",
+    "id": "bl_unit_elem"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "bl_unit_elem",
+     "wp:mo:top:defPct"
+    ],
+    "base": {
+     "dmg": 1057.978782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 1163.77666
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/莫宁/e21/deep+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e21",
+   "inject": {
+    "zone": "deep",
+    "value": 0.1,
+    "label": "全伤加深 +10%",
+    "id": "bl_unit_deep"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.1,
+    "formula": "(1+0+0.1)/(1+0)",
+    "formulaValue": 1.1,
+    "applied": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "bl_unit_deep",
+     "wp:mo:top:defPct"
+    ],
+    "base": {
+     "dmg": 1057.978782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 1163.77666
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/莫宁/e21/crit+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e21",
+   "inject": {
+    "zone": "crit",
+    "value": 0.1,
+    "label": "暴击率 +10%",
+    "id": "bl_unit_crit"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.048780488,
+    "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
+    "formulaValue": 1.048780488,
+    "applied": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "bl_unit_crit",
+     "wp:mo:top:defPct"
+    ],
+    "base": {
+     "dmg": 1057.978782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 1109.587503
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/莫宁/e21/cdm+0.2",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e21",
+   "inject": {
+    "zone": "cdm",
+    "value": 0.2,
+    "label": "暴击伤害 +20%",
+    "id": "bl_unit_cdm"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.009756098,
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
+    "formulaValue": 1.009756098,
+    "applied": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "bl_unit_cdm",
+     "wp:mo:top:defPct"
+    ],
+    "base": {
+     "dmg": 1057.978782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 1068.300526
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  },
+  {
+   "id": "unit/莫宁/e21/def+0.1",
+   "kind": "unit",
+   "compare": "ratio",
+   "skill": "e21",
+   "inject": {
+    "zone": "def",
+    "value": 0.1,
+    "label": "无视防御 +10%",
+    "id": "bl_unit_def"
+   },
+   "basis": {
+    "cr": 0.05,
+    "cd": 1.5,
+    "critTotal": "0.05（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0）",
+    "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
+    "charTerm": 1520,
+    "defTerm": 1592,
+    "targetLevel": 100,
+    "targetDefUp": 0
+   },
+   "expect": {
+    "ratio": 1.053914928,
+    "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
+    "formulaValue": 1.053914928,
+    "applied": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "bl_unit_def",
+     "wp:mo:top:defPct"
+    ],
+    "base": {
+     "dmg": 1057.978782,
+     "dmgMult": 1,
+     "deepMult": 1,
+     "critExp": 1.025,
+     "defF": 0.488432
+    },
+    "dmg": 1115.019632
+   },
+   "verified": "pending",
+   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+  }
+ ],
+ "exempt": []
+}

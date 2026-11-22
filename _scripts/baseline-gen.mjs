@@ -104,6 +104,17 @@ const COND_CASES = {
 //   写法："角色|技能" → { 轴行字段: 值 }；生成的卡会带 `seed` 字段，跑测器按同一份 seed 复跑。
 const SEED_CASES = {
   "漂泊者-湮灭|a10": { anyong: 1 },
+  // ★ v452（E2）：莫宁 重击·位势转换（z11）—— 数据侧 `DATA_STATES.莫宁` 的两条 `on:"manual"` 规则
+  //   用轴行**「前置」列**顶资源（`set:{jing:"pre > 0 ? pre : 100"}`），实测：前置留空 → 静质量能 0 →
+  //   `block:"静质量能未满 0/100"` → 0 伤害；前置填 100 → 2272.902（0/1/3/6 链同值）。
+  //   所以「单技能卡跑得动位势转换」的唯一入口就是 seed 一个 `pre`；这与原文口径一致
+  //   （原文没给「每次命中回复多少点」，data 侧刻意做成手动入口，见 DATA_STATES.莫宁 的 why）。
+  "莫宁|z11": { pre: 100 },
+  // ★ v452（E2）：爱弥斯 重击·爱弥斯二段蓄力（z02，232%）—— `DATA_MODS` 里 C1「即刻响应状态下，
+  //   重击·爱弥斯/机兵暴击伤害 +300%」的门是 `resLayers:">0"`（轴行「资源」列 >0 = 处于该状态）。
+  //   实测（`_work\v452-补卡E2.md` §3）：res 0 → c3 12,287.699；res 1/100 → c3 27,841.749（+126.58%），
+  //   c0 不变（该条 chainMin:1）。seed 1 = 「只表态处于该状态」，不假装攒了 100 点同步率。
+  "爱弥斯|z02": { res: 1 },
   // ★ v407 迁移批 2b-1（67 号 §6-E7 结案）：达妮娅 C3「黯核满 → 本次倍率 +1200% 且视为共鸣解放」
   //   单技能卡跑不到 —— 黯核只按**熵变强化窗口内的间隔**累积（3 链起 6 秒 1 枚 / 上限 5），
   //   单行输入里没有 r21/r31 开窗、也没有前置换算 → 卡会 7 链同值，把这条覆盖丢掉。
@@ -3070,6 +3081,82 @@ const DERIVE_LOCKS = {
   "秧秧·玄翎": {
     echoPath: true,
     why: "覆盖「配装通路」（SET_BY_ELEM：湮灭→mlhy）—— 额外出一张配装通路轴，让卡看得见那条通路的账本变化"
+  },
+  // ------------------------------------------------------------
+  // ★ v452（E2）第二小批：莫宁 / 爱弥斯 / 陆·赫斯 / 西格莉卡 / 炽霞
+  //   共同点：机器能派生卡型，但**「这张卡锁的是哪一档」必须人定**（v444 §2.5 第 5 条）——
+  //   本批 5 人各有一个「自动口径摸不到的档」，逐条写在这里而不是塞进卡里的备注。
+  // ------------------------------------------------------------
+  "莫宁": {
+    // 派生层会因为「0/3/6 链都算不出正伤害」跳过 z21/z11（顺延到 z01 37%）——
+    // 这是 v451 就有的口径（0 伤害技能自动跳过），但**不能就此把这两个技能从覆盖里删掉**：
+    cases: ["z11", "z21"],
+    zeroCases: ["z21"],
+    echoPath: true,
+    // ★ v452：注入卡的「基质技能」默认取 cases 里倍率最高那条（这里 = r11 522.33%），但 r11 = 临界协议，
+    //   两条静态条目 `mo_crit_proto` / `mo_cdm_proto` 带 `erConv`（共鸣效率 → 暴击/爆伤，上限 80/160）——
+    //   实测 r11 的 critExp = 1.761958 而空面板公式只认 1.025 → `unit/莫宁/r11/crit+0.1` 与 `cdm+0.2`
+    //   两张卡必然判红（比值 1.089128 / 1.055075 ≠ 公式 1.048780 / 1.009756）。换成 e21（298.22%）后
+    //   实测两张卡逐位吻合（1.048780488 / 1.009756098）。**不是放过它**：r11 的 erConv 由
+    //   `rotation/莫宁@c0~c6` 的整轴数字钉住（r11 就在那条轴里）。
+    unitSkill: "e21",
+    zeroWhy: {
+      "z21": "数据侧 `DATA_STATES.莫宁` 的三条 block 规则：①「基准模式下无法施放重击·反演」（`if:!res.wide`）"
+        + "②「相对动能未满 N/100」③ 广域观测下才能施放 —— 单技能卡只有**一行**输入，既没有前置的变1/位势转换去进【广域观测】，"
+        + "`seed:{res:100}` 也打不开门（`res` 是轴行「资源」列 = `resLayers`，莫宁的门读的是 `res.xiang`/`res.wide`；"
+        + "实测 res=100 / pre=100 / 两者一起 都是 0）。所以 0 是**语义正确的 0**，不是漏算；"
+        + "真实倍率 258.46% 由 `rotation/莫宁@c0.rev`（变1→a11→z21，前置列 100）覆盖"
+    },
+    note: "★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）"
+      + "靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；"
+      + "注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）",
+    rotationExtra: [{
+      tag: "rev",
+      chains: [0],
+      rows: [{ t: 0.5, skill: "变1" }, { t: 1.5, skill: "a11" }, { t: 2.5, skill: "z21", pre: 100 }],
+      why: "「反演档」—— 单技能卡跑不动重击·反演（原文：达到 100 点【相对动能】时重击替换为重击·反演，"
+        + "而基准模式下连反演都不能施放，数据侧 blockWhy「基准模式下无法施放重击·反演」），"
+        + "所以另出这一条 3 步轴：变1 进【广域观测】→ a11 攒【相对动能】→ z21（前置列 100 顶满）真正吃到 258.46% 倍率"
+    }],
+    why: "机器派生 + 人工定档：重击选 z01（z21/z11 在单行输入下是 0 伤害，见 zeroCases 与「反演档」）+ "
+      + "配装通路轴（她的手写行 set=yinshi，与官方 xgxhz 差 +36.9%）"
+  },
+  "爱弥斯": {
+    // z02（重击·爱弥斯二段蓄力 232%）在数据里声明类型是「共鸣解放」，而共鸣解放里 r31 1789% 更高 →
+    // 派生层永远选不到它；可她是**全 9 人里 C1 唯一能测的落点**（C1 的 +300% 爆伤只挂在 z01/z02/z11/z12 上）。
+    cases: ["z02"],
+    note: "C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；"
+      + "仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）",
+    why: "机器派生 + 人工补 1 张 z02：只有它能让 C1 的 +300% 爆伤真正算进数字"
+  },
+  "陆·赫斯": {
+    rotationExtra: [{
+      tag: "cut",
+      chains: [0, 3],
+      rows: [{ t: 0.5, skill: "e11", res: 300 }, { t: 1.5, skill: "e21", res: 300 }, { t: 2.5, skill: "e31", res: 300 }],
+      why: "「黄金的裁量档」—— 资源列 300（= 【日髓能流】满）才进【黄金的裁量】，e11/e21/e31 倍率 +110%；"
+        + "自动轴/自动 case 的资源列恒 0 → 这一档一张卡都看不见（实测 e31 18,356.329 → 38,548.290）"
+    }],
+    note: "本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）",
+    why: "机器派生 + 人工补 2 张「黄金的裁量档」轴（链 0 / 3），把 res≥300 的 +110% 钉住"
+  },
+  "西格莉卡": {
+    rotationExtra: [{
+      tag: "deling",
+      chains: [0, 3],
+      rows: [{ t: 0.5, skill: "z11", dl: 60 }, { t: 1.5, skill: "e11" }, { t: 2.5, skill: "e21" }, { t: 3.5, skill: "e31" }],
+      why: "「日灵档」—— 日灵能量（手填框 dl=60，上限 60）≥30 时 z11 消耗 30 换「本次符语系 +50% 倍率 + 1 层天赋？」；"
+        + "自动轴/自动 case 的 dl 恒 0（界面默认）→ 这一档看不见（实测 e11 26,913.618 → 49,545.524）"
+    }],
+    note: "本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给",
+    why: "机器派生 + 人工补 2 张「日灵档」轴（链 0 / 3），把 dl≥30 的 +50% 倍率钉住"
+  },
+  "炽霞": {
+    echoPath: true,
+    note: "v444「先别出面板卡」的依据（`wt=迅刀` 对佩枪）已被 v448 修掉 ⇒ 本批给面板卡；"
+      + "白值实测 whiteAtk **887**（官方专武「停驻之烟」佩枪真值，不再是基础攻击 300 —— 那正是 v444 p7 抓到的「专武没装上」）",
+    why: "v444「先别出面板卡」的依据（`wt=迅刀` 对佩枪）已被 v448 修掉 → 本批给出面板卡，"
+      + "白值实测 887（= 官方专武「停驻之烟」佩枪的真值，不再是基础攻击 300）；另出 1 张配装通路轴（SET_BY_ELEM 热熔→bbfs）"
   }
 };
 
@@ -3125,34 +3212,67 @@ function deriveRoles(engine) {
     while (rowSkills.length < 3 && spare.length) rowSkills.push(spare.shift().id);
     const mainSkill = picked.slice().sort((a, b) => b.mult - a.mult)[0].id;
     const lock = DERIVE_LOCKS[cn] || {};
+    // ★ v452（E2）：`lock.cases` = 人工点名的追加单技能卡 —— 机器派生只取「7 类各一条倍率最高的」，
+    //   有些技能必须钉住却永远选不到（爱弥斯 C1 的落点 z02 在数据里声明成「共鸣解放」，被 r31 1789% 压掉；
+    //   莫宁 z21/z11 在单行输入下是 0 伤害会被「0 伤害跳过」顺延掉）。
+    //   ★ 它们**不进输出轴**（`rowSkills` 仍只由 `picked` 来）—— 0 伤害行不该混进整轴累计。
+    const extraCases = (lock.cases || [])
+      .filter((sid) => picked.every((p) => p.id !== sid))
+      .map((sid) => {
+        const sk = skills.filter((s) => s.id === sid)[0] || { id: sid, mult: 0, types: null, type: "" };
+        return { id: sid, mult: Number(sk.mult) || 0, types: sk.types, type: (sk.types && sk.types[0]) || sk.type || "" };
+      });
+    const caseList = picked.concat(extraCases);
     const rotRows = rowSkills.map((sid, i) => ({ t: +(0.5 + i * 1.0).toFixed(1), chr: cn, skill: sid }));
     out.push({
       chr: cn,
       derived: true,
       ...(lock.mode ? { mode: lock.mode } : {}),
       why: `自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，`
-        + `注入卡取 5 个增伤区（基质技能 ${mainSkill}），输出轴 = 上述技能串成的最短轴 × 链 ${[0, 1, 3, 6].join("/")}；`
+        + `注入卡取 5 个增伤区（基质技能 ${lock.unitSkill || mainSkill}），输出轴 = 上述技能串成的最短轴 × 链 ${[0, 1, 3, 6].join("/")}；`
         + `对比卡（comp）为 0 张 —— 轴要人设计`
         + (lock.why ? `｜人工定档：${lock.why}` : ""),
-      cases: picked.map((c) => c.id),
+      cases: caseList.map((c) => c.id),
+      // ★ v452（E2）：人工点名的「语义就是 0」单技能卡（闸1 要求显式声明，否则按「存在 0 伤害」判红）
+      ...(lock.zeroCases ? { zeroCases: lock.zeroCases } : {}),
+      // ★ v452：每张 expectZero 卡「凭什么就是 0」—— 写进卡上，人工核时不用回来猜（先例：相里要 延1 只有
+      //   一个 `expectZero:true`，没说依据，v385 之后一直靠报告 §多 的一句话）
+      ...(lock.zeroWhy ? { zeroWhy: lock.zeroWhy } : {}),
       comps: [],
-      units: DERIVE_ZONES.map((z) => ({ ...z, skill: mainSkill })),
+      units: DERIVE_ZONES.map((z) => ({ ...z, skill: lock.unitSkill || mainSkill })),
       rotation: {
         chains: [0, 1, 3, 6],
         ...(lock.mode ? { mode: lock.mode } : {}),
         rows: rotRows,
         // ★ v451：配装通路覆盖卡（同一套轴 × 链 0，面板换成引擎自己的配装通路结果）
-        ...(lock.echoPath ? {
-          extra: [{
-            chains: [0], rows: rotRows, tag: "echoPath", echoPath: true,
-            why: `配装通路覆盖轴（链 0，与 rotation/${cn}@c0 **同一条轴**）—— 唯一差别是面板：`
-              + `它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），`
-              + `而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。`
-          }]
+        // ★ v452：`lock.rotationExtra` 追加人工定档轴（「反演档」/「黄金的裁量档」/「日灵档」），
+        //   与 echoPath 卡共存；`rows` 里不给 `chr` 也行（这里统一补本角色），其余轴行字段原样透传
+        //   （`pre` / `res` / `dl` 都是引擎认的轴行字段，`fullRow()` 不会剥掉它们）。
+        ...((lock.echoPath || (lock.rotationExtra || []).length) ? {
+          extra: [
+            ...(lock.echoPath ? [{
+              chains: [0], rows: rotRows, tag: "echoPath", echoPath: true,
+              why: `配装通路覆盖轴（链 0，与 rotation/${cn}@c0 **同一条轴**）—— 唯一差别是面板：`
+                + `它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），`
+                + `而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。`
+            }] : []),
+            ...(lock.rotationExtra || []).map((ex) => ({
+              ...ex,
+              rows: ex.rows.map((r) => ({ chr: cn, ...r }))
+            }))
+          ]
         } : {})
       },
-      // 机器派生的角色没有人工备注；把「哪些候选因为 0 伤害被跳过」留进卡里（verifyNote 会用到）
-      deriveNote: skipped.length ? `0 伤害技能已跳过：${skipped.join("、")}` : ""
+      // 机器派生的角色没有人工备注；把「哪些候选因为 0 伤害被跳过」与「人工补了哪些卡/哪一档」都留进卡里
+      // ★ v452：人工用 `lock.cases` 补回来的技能不算「被跳过」—— 第一版这里照写「0 伤害技能已跳过：z21/z11」，
+      //   而实际上两张卡都在卡上（z21 走 expectZero、z11 走 seed），文案自相矛盾。
+      deriveNote: [
+        (() => {
+          const ghost = skipped.filter((s) => caseList.every((c) => s.indexOf(c.id + "(") !== 0));
+          return ghost.length ? `0 伤害技能已跳过：${ghost.join("、")}` : "";
+        })(),
+        lock.note || ""
+      ].filter(Boolean).join("｜")
     });
     // ★ 派生期的试跑会把标准面板（含专武）写进 ECHO_CONFIG，而 Proxy 的「autoConfig 空壳不许覆盖真面板」
     //   守卫会让 restore() 复原不了它（D190 同源）→ 这里先把武器清掉，避免 weaponResoBuffs 给全队加属性
@@ -3317,6 +3437,8 @@ for (const role of ALL_ROLES) {
       rows: rows.map((r) => ({ chain: r.chain, dmg: r.dmg, hits: r.hits, parts: r.parts, buffIds: r.buffIds })),
       // ★ v385：语义为 0 的技能卡（见 role.zeroCases）—— 结构校验要求显式声明
       expectZero: !!(role.zeroCases && role.zeroCases.indexOf(sid) >= 0),
+      // ★ v452（E2）：expectZero 的**依据**（闸1 只要求「声明了就必须真的是 0」，不问你凭什么）
+      ...(role.zeroWhy && role.zeroWhy[sid] ? { zeroWhy: role.zeroWhy[sid] } : {}),
       // ★ v392 条件列：本卡把哪个条件门打开了（复跑时按同一个 cond，否则数字对不上）
       ...(_cc ? { cond: _cc.cond, condWhy: _cc.why } : {}),
       // ★ v406：本卡把哪个**状态门**打开了（轴行附加字段；复跑时按同一份 seed）
@@ -3328,6 +3450,7 @@ for (const role of ALL_ROLES) {
       verified: "pending",
       verifyNote: ChainNote(rows)
         + (role.mode ? `｜★ 本卡锁在共鸣模态「${role.mode}」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）` : "")
+        + (role.zeroWhy && role.zeroWhy[sid] ? `｜★ expectZero 依据：${role.zeroWhy[sid]}` : "")
         + (role.deriveNote ? `｜${role.deriveNote}` : "")
     });
   }
