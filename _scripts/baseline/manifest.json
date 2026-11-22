@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-22T14:52:13.929Z",
+ "generatedAt": "2026-11-22T17:58:22.385Z",
  "engine": {
-  "git": "5d8fe6f",
+  "git": "2cc030d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
   "testBaseline": {
@@ -81,7 +81,7 @@
   "comps": 137,
   "units": 288,
   "exempt": 1,
-  "rotations": 225
+  "rotations": 229
  },
  "files": [
   {
@@ -178,7 +178,7 @@
   },
   {
    "path": "_scripts/baseline/cards/景燃.json",
-   "sha256": "c5fb9d07b24e3613cee46951952361a10aa1232b49a5b2897b555df76e1f5af2"
+   "sha256": "2a6ccbfed573ff64b3c56c2f2a43c589fdc68a68012b74e6c89b66486014acb0"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
@@ -262,7 +262,7 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "dde7cb7abdcfe58374396121f4472d1e1de80ac38ba6be6d2ecd7b9000f4ef94"
+   "sha256": "e50ad69d2282565c57d248da52fc9c74abc4b96df5f9e4589c74535659a1f02e"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
@@ -282,7 +282,7 @@
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "7721a66c714d66a1efd61a1c5ccdd6c9311588656a3f9a6f4204a4bb8486a369"
+   "sha256": "68f5820c5d1082d4cb1a9bc9967cecc02c13cea83e1031abce0c928d79af3276"
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
@@ -294,7 +294,7 @@
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "c2b607a9656f71c1836f6c9ccb78adccb8cbbecd004f290e1803eece3ad69c19"
+   "sha256": "84fea98786f152b2873182c12006b38b1ec93dcd9921ed139b6acb74433d35ac"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "9af99cbebb4d2956b7ae05e5506fda4e41ea3ea615d6cced0d2d176516ded027"
+   "sha256": "2150791e447cc08c29a0fab6593a10d2ef4fc4ebcc0ce29a8663b885c561a884"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -622,11 +622,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c0.json",
-   "sha256": "092035c506c13acec9bd9a30beb09d7ea0b4ce14103be1ce9a689462eff55789"
+   "sha256": "ad1c7f250953d786e7043fbb444fbfc148db483cbd3ed12f20e1606d9a72314b"
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c1.json",
-   "sha256": "4843f8ad4dec051d3ff90a749cf8a0cd18c90ff2c4ae470c3f1580671169874f"
+   "sha256": "ec6983f07ba164db2429a6e6210722b21f41648109a05777f45cfc9ce7f6b094"
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c3.json",
@@ -966,19 +966,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c0.json",
-   "sha256": "8385e2766e4a9d151819ca679c1c57a076dcad19989080f10f244e1cb984db1f"
+   "sha256": "c6bf281031bd7b79acaec5a88c402199b36c0a1339fb5c1537ebf6d070362fa8"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c1.json",
-   "sha256": "b552457e840f93a303604a64fe826381d022b29ef4d9216803113c173cf221bc"
+   "sha256": "2e90fed251ce3de6af65738890b0d34e5f2330b2a44cdac9da9a2b8141c7a01d"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c3.json",
-   "sha256": "05b666b6e0c88e03335a530be70968db63fa92e21a179b59afca9e07af39eb7d"
+   "sha256": "f11de450044b277f9fbd8e97b62340c91cccc8529174e4463de782cd76fbda7e"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c6.json",
-   "sha256": "af9bd079b010b133c59867f54f0180ceda8d9ad25b8c31b9dc0e0b92ae4af138"
+   "sha256": "9917dfb8bcd30af8352646c683ec4d4cc56fdf9cea0ee13189c46e329387292d"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c0.json",
@@ -1061,6 +1061,14 @@
    "sha256": "4407529372de05b13add8b0cebd3a69af35c4b17c4d4b2633883b130757a4920"
   },
   {
+   "path": "_scripts/baseline/rotations/菲比.confess@c0.json",
+   "sha256": "0a2e82a03b64c30af04a59c69f29ff6ba63cb1a39c69757320318671a14ce4a8"
+  },
+  {
+   "path": "_scripts/baseline/rotations/菲比.confess@c1.json",
+   "sha256": "8818ab4bde303edda13dfeb680cf43f63981c160f05759165a43eb81f28c12a6"
+  },
+  {
    "path": "_scripts/baseline/rotations/菲比@c0.json",
    "sha256": "4ca17a0917ed0a57bb8811d0326588d1c3e57eaaab3a17db8bb72a39bfa8b978"
   },
@@ -1117,8 +1125,16 @@
    "sha256": "8a89a4fb68b64ce504640f88444e5c4581f77e619480faa500658bed37a296a2"
   },
   {
+   "path": "_scripts/baseline/rotations/达妮娅.c1enter@c0.json",
+   "sha256": "f897bb010085f243fcc8e08b8c81c53e33618d576d46abf54f0d85d33093ccda"
+  },
+  {
+   "path": "_scripts/baseline/rotations/达妮娅.c1enter@c1.json",
+   "sha256": "ba1f073db4ed2baf659b4765621b29df40f30f44ab977ddbd4e07ca0c78f859f"
+  },
+  {
    "path": "_scripts/baseline/rotations/达妮娅@c0.json",
-   "sha256": "aaadcbacd8a177909cab46f175c38f899a3538b8c2463ea693ce707dd6a1d3e6"
+   "sha256": "9765128baf694f919d19f9296e700246d0a13187172ec53a3bdd7584637dd9e8"
   },
   {
    "path": "_scripts/baseline/rotations/达妮娅@c1.json",
@@ -1231,65 +1247,691 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v454 莫宁 C2 后半条接线：c2field 成对轴改成双处决形状（t=6.0 + t=16.0）—— 单处决边界对乘算那一档不敏感（实测两档都满），第二次处决卡在「清零+5 秒真空后重新攒满」上，只有加算 0.2（效率 170%）打得出去",
-  "at": "2026-11-22T14:52:14.057Z",
+  "reason": "v456 链门族回扫：confess 成对窗口轴补一行 a01 凑够闸1「输出轴至少 3 步」",
+  "at": "2026-11-22T17:58:22.467Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/莫宁.c2field@c1.json",
-    "id": "rotation/莫宁@c1.c2field",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/菲比.confess@c0.json",
+    "id": "rotation/菲比@c0.confess",
+    "changed": 7,
     "changes": [
      {
+      "path": "rows[0].t",
+      "from": 1,
+      "to": 0.5
+     },
+     {
+      "path": "rows[1].t",
+      "from": 3,
+      "to": 1.5
+     },
+     {
       "path": "expect.cum",
-      "from": 8551,
-      "to": 92607
+      "from": 21013,
+      "to": 22046
      },
      {
       "path": "expect.cumRaw",
-      "from": 8551.461,
-      "to": 92606.673
+      "from": 21013.087,
+      "to": 22046.034
      },
      {
-      "path": "expect.hits[11].dmg",
-      "from": 0,
-      "to": 656.449
+      "path": "expect.hits[0].dmg",
+      "from": 6965.286,
+      "to": 1032.947
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 14047.801,
+      "to": 6965.286
      },
      {
       "path": "expect.hitCount",
-      "from": 12,
-      "to": 36
+      "from": 2,
+      "to": 3
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/莫宁.c2field@c3.json",
-    "id": "rotation/莫宁@c3.c2field",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/菲比.confess@c1.json",
+    "id": "rotation/菲比@c1.confess",
+    "changed": 8,
     "changes": [
      {
+      "path": "rows[0].t",
+      "from": 1,
+      "to": 0.5
+     },
+     {
+      "path": "rows[1].t",
+      "from": 3,
+      "to": 1.5
+     },
+     {
       "path": "expect.cum",
-      "from": 77508,
-      "to": 161564
+      "from": 46299,
+      "to": 47332
      },
      {
       "path": "expect.cumRaw",
-      "from": 77508.352,
-      "to": 161563.563
+      "from": 46299.129,
+      "to": 47332.076
      },
      {
-      "path": "expect.hits[11].dmg",
-      "from": 68956.89,
-      "to": 656.449
+      "path": "expect.hits[0].dmg",
+      "from": 6965.286,
+      "to": 1032.947
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 39333.843,
+      "to": 6965.286
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk",
+      "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk"
      },
      {
       "path": "expect.hitCount",
-      "from": 12,
-      "to": 36
+      "from": 2,
+      "to": 3
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-22T17:58:22.469Z",
+    "mode": "pending",
+    "reason": "v456 链门族回扫：confess 成对窗口轴补一行 a01 凑够闸1「输出轴至少 3 步」",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/菲比.confess@c0.json",
+      "id": "rotation/菲比@c0.confess",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "rows[0].t",
+        "from": 1,
+        "to": 0.5
+       },
+       {
+        "path": "rows[1].t",
+        "from": 3,
+        "to": 1.5
+       },
+       {
+        "path": "expect.cum",
+        "from": 21013,
+        "to": 22046
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 21013.087,
+        "to": 22046.034
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 6965.286,
+        "to": 1032.947
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 14047.801,
+        "to": 6965.286
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 2,
+        "to": 3
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/菲比.confess@c1.json",
+      "id": "rotation/菲比@c1.confess",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "rows[0].t",
+        "from": 1,
+        "to": 0.5
+       },
+       {
+        "path": "rows[1].t",
+        "from": 3,
+        "to": 1.5
+       },
+       {
+        "path": "expect.cum",
+        "from": 46299,
+        "to": 47332
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 46299.129,
+        "to": 47332.076
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 6965.286,
+        "to": 1032.947
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 39333.843,
+        "to": 6965.286
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk"
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 2,
+        "to": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-22T17:57:24.225Z",
+    "mode": "pending",
+    "reason": "v456 链门族回扫：景燃 C3 rules[0] 补 chainMin:3（0~2 链不再白拿阴阳交错）、达妮娅 C1 rules[35]/[36] 补 chainMin:1（0 链进战不再白拿熵变强化）、菲比 C1 rules[8] 补 chainMin:1（关 47 号 Q6-3）；连带穗穗轴里达妮娅队友的 buff 账本与景燃注入卡基座一起重锁",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c0.json",
+      "id": "rotation/达妮娅@c0",
+      "changed": 20,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 306034,
+        "to": 288706
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 306033.943,
+        "to": 288706.119
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 4205.125,
+        "to": 3692.305
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 10802.483,
+        "to": 9485.107
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 7185.915,
+        "to": 6309.584
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 13643.908,
+        "to": 11980.017
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 7108.137,
+        "to": 6129.504
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 12795.54,
+        "to": 11283.065
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 7988.701,
+        "to": 7014.469
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 47303.72,
+        "to": 41534.974
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 30531.211,
+        "to": 26807.892
+       },
+       {
+        "path": "expect.hits[9].buffIds",
+        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
+        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c0.json",
+      "id": "rotation/景燃@c0",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 703236,
+        "to": 653503
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 703235.502,
+        "to": 653502.833
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 81836.546,
+        "to": 69427.102
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 57929.117,
+        "to": 49144.923
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 59439.117,
+        "to": 50425.951
+       },
+       {
+        "path": "expect.hits[12].dmg",
+        "from": 25729.313,
+        "to": 21827.799
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 9170.92,
+        "to": 7780.27
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 18777.928,
+        "to": 15930.501
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 75089.045,
+        "to": 63702.772
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c1.json",
+      "id": "rotation/景燃@c1",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 760800,
+        "to": 711067
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 760800.022,
+        "to": 711067.354
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 81836.546,
+        "to": 69427.102
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 57929.117,
+        "to": 49144.923
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 59439.117,
+        "to": 50425.951
+       },
+       {
+        "path": "expect.hits[12].dmg",
+        "from": 25729.313,
+        "to": 21827.799
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 9170.92,
+        "to": 7780.27
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 18777.928,
+        "to": 15930.501
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 75089.045,
+        "to": 63702.772
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/景燃.json",
+      "id": "panel/景燃",
+      "changed": 16,
+      "changes": [
+       {
+        "path": "cases[4].rows[0].dmg",
+        "from": 79399.377,
+        "to": 67359.499
+       },
+       {
+        "path": "cases[4].rows[0].parts[0].dmg",
+        "from": 79399.377,
+        "to": 67359.499
+       },
+       {
+        "path": "cases[4].rows[1].dmg",
+        "from": 79399.377,
+        "to": 67359.499
+       },
+       {
+        "path": "cases[4].rows[1].parts[0].dmg",
+        "from": 79399.377,
+        "to": 67359.499
+       },
+       {
+        "path": "cases[4].rows[2].dmg",
+        "from": 79399.377,
+        "to": 67359.499
+       },
+       {
+        "path": "cases[4].rows[2].parts[0].dmg",
+        "from": 79399.377,
+        "to": 67359.499
+       },
+       {
+        "path": "units[0].expect.base.dmg",
+        "from": 5149.335298,
+        "to": 4091.021783
+       },
+       {
+        "path": "units[0].expect.dmg",
+        "from": 5558.564838,
+        "to": 4416.144709
+       },
+       {
+        "path": "units[1].expect.base.dmg",
+        "from": 5149.335298,
+        "to": 4091.021783
+       },
+       {
+        "path": "units[1].expect.dmg",
+        "from": 5664.268828,
+        "to": 4500.123961
+       },
+       {
+        "path": "units[2].expect.base.dmg",
+        "from": 5149.335298,
+        "to": 4091.021783
+       },
+       {
+        "path": "units[2].expect.dmg",
+        "from": 5391.088129,
+        "to": 4283.088533
+       },
+       {
+        "path": "units[3].expect.base.dmg",
+        "from": 5149.335298,
+        "to": 4091.021783
+       },
+       {
+        "path": "units[3].expect.dmg",
+        "from": 5275.04677,
+        "to": 4190.896493
+       },
+       {
+        "path": "units[4].expect.base.dmg",
+        "from": 5149.335298,
+        "to": 4091.021783
+       },
+       {
+        "path": "units[4].expect.dmg",
+        "from": 5426.961341,
+        "to": 4311.588929
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c0.json",
+      "id": "rotation/穗穗@c0",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c1.json",
+      "id": "rotation/穗穗@c1",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c3.json",
+      "id": "rotation/穗穗@c3",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c6.json",
+      "id": "rotation/穗穗@c6",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[12].buffIds",
+        "from": "dania_etch_elem/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "dania_etch_elem/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/穗穗.json",
+      "id": "panel/穗穗",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 15801.461,
+        "to": 13874.453
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 15801.461,
+        "to": 13874.453
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 13643.908,
+        "to": 11980.017
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.158133,
+        "to": 1.158133
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 13643.908,
+        "to": 11980.017
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 13643.908,
+        "to": 11980.017
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 13643.908,
+        "to": 11980.017
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-22T14:52:14.060Z",
     "mode": "pending",
@@ -1619,18 +2261,6 @@
     "at": "2026-11-22T13:55:18.246Z",
     "mode": "pending",
     "reason": "v453 M1①：C1【禾雀随风初绽】补链数门（0 链不再白吃 337.98% 玄翎之影），并补 case/秧秧·玄翎/e01 当 C1 落点卡",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T13:44:02.594Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T13:34:33.641Z",
-    "mode": "pending",
-    "reason": "",
     "oldValues": []
    }
   ]

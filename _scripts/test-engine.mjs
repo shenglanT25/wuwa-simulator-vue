@@ -12186,6 +12186,8 @@ export async function runAll() {
       var cf3 = st(3, [mk(1.0,'r02'), mk(2.0,'r02'), mk(3.0,'r02')]);
       var cfR = st(3, [mk(3.0,'r31',0,{pre:100})]);
       // ④ 虚质粒子：变奏 +25；3 链 布景·熵变（r31 开 30 秒窗）每秒 +4 → 25 + 4×28 封顶 100；0 链只有 25
+      //   ★ v456：0 链档 73.5 → **73** —— 差的 0.5 正是原先「0 链进战白拿 30 秒窗」多算的那半秒
+      //     （r31 之前 t=0.5~1.0 这段现在不再涨；C1 链门见 C402 ① / C475）
       var vp3 = st(3, [mk(0.5,'变01'), mk(1.0,'r31')]);
       var vp0 = st(0, [mk(0.5,'变01'), mk(1.0,'r31')]);
       // ⑤ 反向自证
@@ -12223,7 +12225,7 @@ export async function runAll() {
       && eq(o.w21.entropyUntil - 1.0, 12) && o.w21.mode === '幻灭'
       && eq(o.w31.entropyUntil - 1.0, 30) && o.w31.mode === '布景'
       && eq(o.cf2.conformal, 80) && eq(o.cf3.conformal, 100) && eq(o.cfR.conformal, 0)
-      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 73.5)
+      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 73)   // ★ v456：0 链 73.5 → 73（进战白拿的那半秒没了）
       && eq(o.rev.cores, 0) && eq(o.rev.vpor, 0) && eq(o.rev.entropyUntil, 0)
       && eq(o.back.cores, 5) && eq(o.back.vpor, 100);
     n352 = "黯核：3 链 t=13 → " + o.k3.cores + " 枚（间隔6，封顶5）/ 0 链 → " + o.k0.cores + " 枚（间隔12）"
@@ -13826,10 +13828,21 @@ export async function runAll() {
       var life = ((CHARS['景燃'].life||0) + (ec.flatLife||0)) * (1 + (ec.lifePct||0) + brkOf('景燃').life);
       var u = life / 1000;
       // ② 窗口内 / 窗口外：同一技能 z02 各打一次（中间插 r1 开窗）
-      var r = runSimulation([mk(1,'z02'), mk(2,'r1'), mk(3,'z02'), mk(40,'z02')], null);
-      var z = (r.hits||[]).filter(function(h){ return h.sid==='z02'; });
+      //   ★ v456（M2a 链门族回扫）：这条轴**必须在 3 链上跑** —— C3【阴阳交错】整段是 3 链条款，
+      //   rules[0] 补了 chainMin:3 之后，0 链打 r1 不再开窗（旧版这里 cfg.chain=0 是**把白拿当期望**，
+      //   同 C188 那类缺陷，见 26 号 D201 / 113 号 §3）。0 链的对照挪到下面的 ②b。
+      function zwin(chain){
+        cfg.chain = chain;
+        var rr = runSimulation([mk(1,'z02'), mk(2,'r1'), mk(3,'z02'), mk(40,'z02')], null);
+        var zz = (rr.hits||[]).filter(function(h){ return h.sid==='z02'; });
+        return { before: zz[0].detail.atk, inWin: zz[1].detail.atk, out: zz[2].detail.atk };
+      }
+      var w3 = zwin(3);
+      var w0 = zwin(0);
+      var z = [w3.before, w3.inWin, w3.out].map(function(a){ return { detail: { atk: a } }; });
       var out = { life: life, u: u,
         atkBefore: z[0].detail.atk, atkInWin: z[1].detail.atk, atkOut: z[2].detail.atk,
+        c0InWin: w0.inWin, c0Before: w0.before,                    // ②b 0 链：r1 前后必须逐位相同（窗口不该开）
         // ③ 命火
         z01res0: (runSimulation([mk(1,'z01',0)], null).hits||[])[0].mult,
         z01res1: (runSimulation([mk(1,'z01',1)], null).hits||[])[0].mult };
@@ -13841,6 +13854,7 @@ export async function runAll() {
       if (iFix >= 0) {
         var oldExpr = bak[iFix].add.fixAtk;
         bak[iFix].add.fixAtk = 'min(1800, 36 * 0)';
+        cfg.chain = 3;
         var rB = runSimulation([mk(1,'z02'), mk(2,'r1'), mk(3,'z02')], null);
         var zB = (rB.hits||[]).filter(function(h){ return h.sid==='z02'; });
         out.revAtk = zB[0].detail.atk;
@@ -13854,17 +13868,19 @@ export async function runAll() {
     const u = o.u;
     const capN = Math.min(1800, 36 * u), capW = Math.min(2500, 50 * u);
     // ② 窗口内 atk − 窗口外 atk 必须正好是 (capW − capN)（同一技能、同一批 buff 之外只有这一项差）
+    //   ★ 跑在 3 链上（C3 条款）；②b 同时要求 0 链 r1 前后逐位相同 —— 这就是 v456 补的链门本身
     const dIn = o.atkInWin - o.atkOut;
     c376 = o.iFix >= 0
       && near(o.z01res0, 21.1) && near(o.z01res1, 21.1 * Math.min(25, u), 1e-6)
       && near(dIn, capW - capN, 1e-6)
       && near(o.atkInWin - o.atkBefore, capW - capN, 1e-6)      // r1 前后：+50 口径替换 +36 口径
-      && near(o.atkBefore - o.revAtk, capN, 1e-6);               // ④ panel.life→0 = 换算整条消失（差 = capN）
+      && near(o.c0InWin, o.c0Before, 1e-9)                       // 0 链：打 r1 也开不了窗（v456 链门）
+      && near(o.atkInWin - o.revAtk, capW, 1e-6);                // ④ panel.life→0 = 换算整条消失（差 = capN）
     n376 = "panel.life = " + o.life.toFixed(3) + "（= scale:\"life\" 同式）→ " + u.toFixed(3) + " 单位"
       + "｜【阳变阴合】fixAtk min(1800,36u) = " + capN.toFixed(2) + " → C3 窗口 min(2500,50u) = " + capW.toFixed(2)
-      + "（实测 atk 差 " + dIn.toFixed(2) + " ✓）"
+      + "（3 链实测 atk 差 " + dIn.toFixed(2) + " ✓；0 链 r1 前后 atk " + o.c0Before.toFixed(2) + " → " + o.c0InWin.toFixed(2) + " = 逐位相同 ✓ v456 链门）"
       + "｜C2 命火 z01 " + o.z01res0 + " → " + o.z01res1.toFixed(3) + "（=21.1×" + Math.min(25, u).toFixed(3) + "）"
-      + "｜反向自证：panel.life→0 时 atk 回到 " + o.revAtk.toFixed(2) + "（与窗口外同值 ✓）";
+      + "｜反向自证：panel.life→0 时 3 链窗口内 atk 回到 " + o.revAtk.toFixed(2) + "（换算整条消失 ✓）";
   } catch (e) { n376 = String(e.message); }
   add("C376", "panel.* 面板快照（景燃每1000生命换算）", c376, n376);
 
@@ -15934,16 +15950,20 @@ export async function runAll() {
           hz: +((r.hits||[]).filter(function(h){ return h.sid === '谐1'; })[0] || {dmg:0}).dmg.toFixed(6),
           rows: r.hits.map(function(h){ return [h.t, h.sid, (h.buffIds||[]).filter(function(x){ return String(x).indexOf('da_c2_harm') === 0; }).length ]; }) };
       }
-      // ① 进战 → 布景档 30 秒（缺省 combatAt [0]）
+      // ① 进战 → 布景档 30 秒
+      //   ★ v456（M2a 链门族回扫）：这一句原文（1211.json mingzuo[0]）在 **C1** 底下 ⇒ 只有链 ≥ 1 才给窗。
+      //     旧版在链 0 测到 30 秒（= 把白拿当期望），现在链 0 = 0 秒、链 1 = 30 秒，两条都写进判据。
       var e0 = go(0, '聚爆', [mk(1,'a01')]);
-      // ② 变11 → 12 秒 + 幻灭 + 攻击 buff
+      var e0b = go(1, '聚爆', [mk(1,'a01')]);
+      // ② 变11 → 12 秒 + 幻灭 + 攻击 buff（共鸣解放/变奏【轻叩门扉】本体，**不挂链门**，链 0 照样给）
       var e11 = go(0, '聚爆', [mk(2,'变11'), mk(3,'a01')]);
       // ③ 每秒 +1（0~2 链）：a01@2 与 a01@10 → 起手 20 + 10 秒
-      var v0 = go(0, '聚爆', [mk(2,'a01'), mk(10,'a01')]);
+      //   ★ v456：这条要「有窗」才涨，而窗现在链 1 起才由进战给 ⇒ 判据挪到链 1（链 0 由 ① 覆盖）
+      var v0 = go(1, '聚爆', [mk(2,'a01'), mk(10,'a01')]);
       var S = window.DATA_STATES['达妮娅'], bak = S.rules;
       var r1 = bak.filter(function(x){ return !(x.if && String(x.if).indexOf('chain < 3') === 0); });
       S.rules = r1;
-      var v0r = go(0, '聚爆', [mk(2,'a01'), mk(10,'a01')]);
+      var v0r = go(1, '聚爆', [mk(2,'a01'), mk(10,'a01')]);
       S.rules = bak;
       // ④ C2 15 秒窗口：集谐链3，变01@1 附加偏移 → 窗口 1..16（只放两行，窗口不被后续命中刷新）
       var c2 = go(3, '集谐', [mk(1,'变01'), mk(5,'a11')]);
@@ -15959,11 +15979,13 @@ export async function runAll() {
       S.rules = bak;
       var c2b = go(3, '集谐', [mk(1,'变01'), mk(5,'a11')]);
       cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
-      return JSON.stringify({ e0:e0, e11:e11, v0:v0, v0r:v0r, c2:c2, c2r:c2r, c2b:c2b, hz:hz, hzr:hzr, end:bb });
+      return JSON.stringify({ e0:e0, e0b:e0b, e11:e11, v0:v0, v0r:v0r, c2:c2, c2r:c2r, c2b:c2b, hz:hz, hzr:hzr, end:bb });
     })()`));
     const eq = (a, b) => Math.abs(a - b) < 1e-9;
     const c2Win = o.c2.c2.length === 1 && o.c2.c2[0][2] - o.c2.c2[0][1] === 15;
-    c402 = eq(o.e0.ent, 30) && o.e0.mode === '布景'
+    // ① 成对：链 0 进战**不**给窗（0 秒），链 1 起才给 30 秒 —— v456 补的 C1 链门本身
+    c402 = eq(o.e0.ent, 0) && o.e0.mode === '布景'
+      && eq(o.e0b.ent, 30) && o.e0b.mode === '布景'
       && eq(o.e11.ent, 14) && o.e11.mode === '幻灭'
       && o.e11.atk.length === 1 && eq(o.e11.atk[0][0], 0.30) && eq(o.e11.atk[0][2], 14)
       && eq(o.v0.vpor, 30) && eq(o.v0r.vpor, 20)
@@ -15971,9 +15993,9 @@ export async function runAll() {
       && (o.c2r.c2.length === 1 && o.c2r.c2[0][2] - o.c2r.c2[0][1] === 0)
       && o.c2b.rows[1][2] === 1
       && o.hz.hz > o.hzr.hz + 1;                       // 摘掉 C2 → 处决 boost 少 20 点
-    n402 = "① 进战 → 熵变 " + o.e0.ent + " 秒（" + o.e0.mode + "）"
-      + "｜② 变11 → " + o.e11.ent + " 秒（" + o.e11.mode + "）+ 攻击 +" + (o.e11.atk[0] ? o.e11.atk[0][0] : "-") + "（到 " + (o.e11.atk[0] ? o.e11.atk[0][2] : "-") + "s）"
-      + "｜③ 0~2 链每秒 +1：10s 虚质 " + o.v0.vpor + "（摘掉 → " + o.v0r.vpor + "）"
+    n402 = "① 进战 → 熵变 链0 " + o.e0.ent + " 秒（" + o.e0.mode + "，v456 补 C1 链门 ⇒ 不给窗）/ 链1 " + o.e0b.ent + " 秒"
+      + "｜② 变11（本体）→ " + o.e11.ent + " 秒（" + o.e11.mode + "）+ 攻击 +" + (o.e11.atk[0] ? o.e11.atk[0][0] : "-") + "（到 " + (o.e11.atk[0] ? o.e11.atk[0][2] : "-") + "s）"
+      + "｜③ 0~2 链每秒 +1（链 1 有窗）：10s 虚质 " + o.v0.vpor + "（摘掉 ㉙ → " + o.v0r.vpor + "）"
       + "｜④ C2 窗口 " + o.c2.c2.map(function(x){ return x[1] + "~" + x[2]; }).join(",") + "（长 "
       + (o.c2.c2[0] ? o.c2.c2[0][2] - o.c2.c2[0][1] : "-") + " 秒，+20 点）：5s 那发带 " + o.c2.rows[1][2]
       + "（反向：end=t → 窗长 " + (o.c2r.c2[0] ? o.c2r.c2[0][2] - o.c2r.c2[0][1] : "-") + "；摘掉整条 → 谐1 "
@@ -16014,6 +16036,8 @@ export async function runAll() {
       }
       var out = {};
       // ① 进战补资源（t=0 一行 = 只看进战那一刻，累积量 0）
+      //   ★ v456：③④ 两处读的是「处于【熵变强化】期间」的效果，而进战给窗从 v456 起是 **1 链条款**
+      //     （C1，见 C402 ①/C475）⇒ 这两处改到**链 1** 上测，并保留链 0 的「窗口没开 → 蚀刻繁彩不出现」对照。
       out.c0 = go(0, '聚爆', [mk(0,'a01')]);
       out.c3 = go(3, '聚爆', [mk(0,'a01')]);
       // ② ICD：r02@1 吃掉起手 2 枚 → 0；t=5 再进战（距 0 只 5 秒 → 挡）；t=14 再进战（>12 秒 → 补）
@@ -16024,23 +16048,28 @@ export async function runAll() {
       out.icd0 = go(0, '聚爆', [mk(1,'r02'), mk(6,'a01')], { combatAt: [5] });
       rule.icd = bi;
       // ③ 蚀刻繁彩两侧
-      out.pb = go(0, '聚爆', [mk(1,'a01'), mk(20,'a01')]);
-      out.jx = go(0, '集谐', [mk(1,'a01')]);
+      //   ★ v456：两侧都要求「处于【熵变强化】期间」，而进战给窗从本批起是 **C1（1 链起）** 条款
+      //     （rules[35]/rules[36] 补了 chainMin:1，见 C475）⇒ ③④ 改到**链 1** 上测，
+      //     并把链 0 的「没窗 → 两侧都不出现」留在断言里当对照（旧版在链 0 测到东西，那正是白拿）。
+      out.pb = go(1, '聚爆', [mk(1,'a01'), mk(20,'a01')]);
+      out.jx = go(1, '集谐', [mk(1,'a01')]);
+      out.pb0 = go(0, '聚爆', [mk(1,'a01'), mk(20,'a01')]);
+      out.jx0 = go(0, '集谐', [mk(1,'a01')]);
       // ④ 累积效率手填
       var AP = window.Approx, FE = window.FEATURES;
       delete FE.approxVals['dania_etch_eff'];
-      out.effNone = go(0, '集谐', [mk(1,'a01')]);
-      AP.setVal('dania_etch_eff','eff',110); out.eff110 = go(0, '集谐', [mk(1,'a01')]);
-      AP.setVal('dania_etch_eff','eff',150); out.eff150 = go(0, '集谐', [mk(1,'a01')]);
-      AP.setVal('dania_etch_eff','eff',380); out.eff380 = go(0, '集谐', [mk(1,'a01')]);
-      AP.set('dania_etch_eff', false);       out.effOff = go(0, '集谐', [mk(1,'a01')]);
+      out.effNone = go(1, '集谐', [mk(1,'a01')]);
+      AP.setVal('dania_etch_eff','eff',110); out.eff110 = go(1, '集谐', [mk(1,'a01')]);
+      AP.setVal('dania_etch_eff','eff',150); out.eff150 = go(1, '集谐', [mk(1,'a01')]);
+      AP.setVal('dania_etch_eff','eff',380); out.eff380 = go(1, '集谐', [mk(1,'a01')]);
+      AP.set('dania_etch_eff', false);       out.effOff = go(1, '集谐', [mk(1,'a01')]);
       AP.set('dania_etch_eff', true);
       AP.setVal('dania_etch_eff','eff',null);
       delete FE.approx['dania_etch_eff']; delete FE.approxVals['dania_etch_eff'];
-      out.back = go(0, '集谐', [mk(1,'a01')]);
-      // ⑤ 变奏 +1 枚黯核
-      out.v0 = go(0, '聚爆', [mk(1,'a01')]);
-      out.v1 = go(0, '聚爆', [mk(0.5,'变01'), mk(1,'a01')]);
+      out.back = go(1, '集谐', [mk(1,'a01')]);
+      // ⑤ 变奏 +1 枚黯核（共鸣回路本体，与链号无关，但也要有命中 → 挪到链 1，进战才给窗）
+      out.v0 = go(1, '聚爆', [mk(1,'a01')]);
+      out.v1 = go(1, '聚爆', [mk(0.5,'变01'), mk(1,'a01')]);
       cfg.chain = bk.chain; if (bk.mode === undefined) delete cfg.mode; else cfg.mode = bk.mode;
       return JSON.stringify(out);
     })()`));
@@ -16051,14 +16080,17 @@ export async function runAll() {
       && eq(o.icd5.cores, 0) && eq(o.icd14.cores, 2) && eq(o.icd0.cores, 2)
       && o.pb.elem.length >= 1 && eq(o.pb.elem[0][0], 0.30) && eq(o.pb.elem[0][2], o.pb.ent)
       && eq(h1[0], 10) && eq(o.jx.harm[0][2], o.jx.ent)
+      // ★ v456 链门对照：链 0 没有 C1 进战窗 → 蚀刻繁彩两侧都必须一条都不出现
+      && o.pb0.elem.length === 0 && o.jx0.harm.length === 0 && o.jx0.ent === 0 && o.pb0.ent === 0
       && eq(o.effNone.harm[0][0], 10) && eq(o.eff110.harm[0][0], 18)
       && eq(o.eff150.harm[0][0], 50) && eq(o.eff380.harm[0][0], 50)
       && eq(o.effOff.harm[0][0], 10) && eq(o.back.harm[0][0], 10)
       && eq(o.v0.cores, 2) && eq(o.v1.cores, 3);
     n403 = "① 进战：0 链 " + o.c0.cores + " 枚/" + o.c0.vpor + " 点，3 链 " + o.c3.cores + " 枚/" + o.c3.vpor + " 点"
       + "｜② ICD 12s：5 秒内再进战 → " + o.icd5.cores + " 枚（挡）/ 14 秒 → " + o.icd14.cores + " 枚（补）/ icd=0 → " + o.icd0.cores
-      + "｜③ 蚀刻繁彩：聚爆热熔 +" + (o.pb.elem[0] ? o.pb.elem[0][0] : "-") + "（窗 " + (o.pb.elem[0] ? o.pb.elem[0][1] + "~" + o.pb.elem[0][2] : "-") + "）"
+      + "｜③ 蚀刻繁彩（链 1，有 C1 进战窗）：聚爆热熔 +" + (o.pb.elem[0] ? o.pb.elem[0][0] : "-") + "（窗 " + (o.pb.elem[0] ? o.pb.elem[0][1] + "~" + o.pb.elem[0][2] : "-") + "）"
       + " / 集谐谐度破坏增幅 +" + h1[0] + " 点"
+      + "｜③b 链 0 对照（v456 补的 C1 链门）：聚爆 elem " + o.pb0.elem.length + " 条 / 集谐 harm " + o.jx0.harm.length + " 条（都应为 0）"
       + "｜④ 累积效率：不填 " + o.effNone.harm[0][0] + " / 110% " + o.eff110.harm[0][0] + " / 150% " + o.eff150.harm[0][0]
       + " / 380% " + o.eff380.harm[0][0] + "（上限40）/ 关掉 " + o.effOff.harm[0][0] + " / 还原 " + o.back.harm[0][0]
       + "｜⑤ 变奏 +1 枚：" + o.v0.cores + " → " + o.v1.cores;
@@ -20311,6 +20343,226 @@ ${INJ}
       + "、旧常量写法 (1+HARM_GAUGE.fieldBoost) ×" + legacyConst + "、莫宁段第二套 boost 门 ×" + moChainGate;
   } catch (e) { n473 = String(e.message); }
   add("C473", "莫宁谐振场boostAdd三处同口径+判据同源", c473, n473);
+
+  // ══════════════════════════════════════════════════════════════════════
+  // v456 · M2a「链门族回扫与修正」——「数值接了 ≠ 条件也接了」（D201 同族）
+  //   四处补的链门，每条都是**成对断言**（链 N−1 无 / 链 N 有），链号写在断言体与正文里，
+  //   并且每条都带**内建反证**（当场摘掉这道门 → 低链必须变成高链的样子），还原后逐位回来。
+  //   规范依据：`机制交流\113-新测试编写规范.md` §2 + §3；判据同源依据：26 号 D156。
+  // ══════════════════════════════════════════════════════════════════════
+
+  // C474 景燃 C3【阴阳交错】—— 原文（1212.json mingzuo[2]）三段全挂在 3 链底下：
+  //   「施放共鸣解放·万鬼同葬后，阳变阴合替换为阴阳交错，持续15秒」
+  //   「阴阳交错 景燃基于生命上限获得额外攻击：每1000点生命上限获得50点攻击，上限2500」
+  //   改前：0/1/2 链打 r1 一样开窗、一样吃 50/1000（⇒ rotation/景燃@c0/@c1 各虚高 49,732.6690）。
+  //   改后判据：链 0/1/2 窗口时刻 = -1（走本体【阳变阴合】36/1000、上限 1800），链 3/6 = 16。
+  //   ★ 门只挂在 rules[0]（开窗）上，**不挂 rules[1]** —— rules[1] 的 add.elem 是固有【幽而复明】
+  //     （每 1000 生命 +1.5% 热熔、上限 75%，原文无链限制），挂上去会把固有一起挡掉 = 反向少算。
+  let c474 = false, n474 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');
+      var cfg = ECHO_CONFIG['景燃'], oc = cfg.chain;
+      var R = DATA_STATES['景燃'].rules[0], bak = R.chainMin;
+      function one(chain){
+        cfg.chain = chain;
+        var r = runSimulation([
+          {t:1, chr:'景燃', skill:'r1',  mult:null, times:1, res:0, note:''},
+          {t:2, chr:'景燃', skill:'z01', mult:null, times:1, res:1, note:''}
+        ]);
+        var m = (r.mech||{})['景燃']||{};
+        var h = (r.hits||[]).filter(function(x){ return x.sid==='z01'; })[0]||{};
+        return { until: m.yinYangUntil, dmg: +(h.dmg||0).toFixed(6), cum: +r.cum.toFixed(6) };
+      }
+      var out = { gate: (bak === undefined ? null : bak), c0: one(0), c1: one(1), c2: one(2), c3: one(3), c6: one(6) };
+      delete R.chainMin;                      // 内建反证：摘掉 3 链门
+      out.cut2 = one(2);
+      R.chainMin = bak;                       // 还原
+      out.back2 = one(2);
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    c474 = o.gate === 3
+      && o.c0.until === -1 && o.c1.until === -1 && o.c2.until === -1    // 链 0/1/2（< 3）窗口不开
+      && o.c3.until === 16 && o.c6.until === 16                          // 链 3 起才开（t=1 施放 + 15 秒）
+      && o.c0.dmg === o.c1.dmg && o.c1.dmg === o.c2.dmg                  // 低链逐位相同 = 本体口径
+      && o.c2.dmg < o.c3.dmg                                             // 3 链才吃到 50/1000（上限 2500）
+      && o.cut2.until === 16 && Math.abs(o.cut2.dmg - o.c3.dmg) < 1e-6   // 摘门 → 链 2 白拿链 3 的样子
+      && o.back2.until === -1 && o.back2.dmg === o.c2.dmg;               // 还原 → 逐位回来
+    n474 = "阴阳交错窗口时刻 链0/1/2 = " + o.c0.until + "/" + o.c1.until + "/" + o.c2.until
+      + "（z01 走本体阳变阴合 36/1000≤1800 = " + o.c2.dmg.toFixed(3) + "），链3/6 = " + o.c3.until + "/" + o.c6.until
+      + "（阴阳交错 50/1000≤2500 = " + o.c3.dmg.toFixed(3) + "）｜声明 chainMin = " + o.gate
+      + "｜反证摘门：链2 窗口 " + o.cut2.until + "、z01 " + o.cut2.dmg.toFixed(3) + "（= 链 3 的值 ⇒ 本条抓得到）"
+      + "｜还原：链2 窗口 " + o.back2.until + "、z01 " + o.back2.dmg.toFixed(3);
+  } catch (e) { n474 = String(e.message); }
+  add("C474", "景燃C3阴阳交错链门(链2无/链3有)", c474, n474);
+
+  // C475 达妮娅 C1【薄明梦中的寂静光辉】进战半条 —— 原文（1211.json mingzuo[0]）逐字：
+  //   「处于布景之形进入战斗时，获得熵变强化·布景之形，持续30秒」
+  //   「处于幻灭之形进入战斗时，获得熵变强化·幻灭之形，持续12秒」
+  //   两句都在 C1 底下 ⇒ **1 链起**；改前 rules[35]/rules[36] 都没门，而 0 链进场默认就是布景之形
+  //   （res.bu.init = true）⇒ 每个 0 链轴开局就白拿 30 秒熵变强化（rotation/达妮娅@c0 虚高 17,327.8230）。
+  //   ★ 两半条一起补（同一句原文）；固有【伪物弥留】的两档（rules[37] chain<3 / rules[38] chain>=3）不动。
+  let c475 = false, n475 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('达妮娅');
+      var cfg = ECHO_CONFIG['达妮娅'], oc = cfg.chain;
+      var R1 = DATA_STATES['达妮娅'].rules[35], R2 = DATA_STATES['达妮娅'].rules[36];
+      var b1 = R1.chainMin, b2 = R2.chainMin;
+      function one(chain, kind){
+        cfg.chain = chain;
+        var rows = kind === 'bu'
+          ? [{t:2, chr:'达妮娅', skill:'a13', mult:null, times:1, res:0, note:''}]
+          : [{t:1, chr:'达妮娅', skill:'r21', mult:null, times:1, res:0, note:''},
+             {t:20, chr:'达妮娅', skill:'进战', mult:0, times:1, res:0, note:''},
+             {t:21, chr:'达妮娅', skill:'a13', mult:null, times:1, res:0, note:''}];
+        var r = runSimulation(rows);
+        var m = (r.mech||{})['达妮娅']||{};
+        var h = (r.hits||[]).filter(function(x){ return x.sid==='a13'; })[0]||{};
+        return { until: +(m.entropyUntil||0).toFixed(1), dmg: +(h.dmg||0).toFixed(6),
+                 atk: ((h.buffIds||[]).indexOf('dania_entropy_atk') >= 0) };
+      }
+      var out = { g1: (b1===undefined?null:b1), g2: (b2===undefined?null:b2) };
+      out.bu0 = one(0,'bu'); out.bu1 = one(1,'bu'); out.bu3 = one(3,'bu');
+      out.hu0 = one(0,'huan'); out.hu1 = one(1,'huan'); out.hu3 = one(3,'huan');
+      delete R1.chainMin; delete R2.chainMin;
+      out.cutBu0 = one(0,'bu'); out.cutHu0 = one(0,'huan');
+      R1.chainMin = b1; R2.chainMin = b2;
+      out.backBu0 = one(0,'bu'); out.backHu0 = one(0,'huan');
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    c475 = o.g1 === 1 && o.g2 === 1
+      && o.bu0.until === 0 && !o.bu0.atk                        // 链 0：布景进战不给窗口
+      && o.bu1.until === 30 && o.bu3.until === 30               // 链 1 起：+30 秒
+      && o.bu0.dmg < o.bu1.dmg                                  // 数字上看得见（本体每秒 1 点虚质粒子要窗口才涨）
+      && o.hu0.until === 13 && !o.hu0.atk                       // 链 0：幻灭进战不给 12 秒（只剩 r21 本体的 t+12 = 13）
+      && o.hu1.until === 32 && o.hu1.atk                        // 链 1 起：max(13, 20+12) = 32 且攻击 +30% 上桌
+      && o.hu3.until === 32 && Math.abs(o.hu1.until - o.hu3.until) < 1e-9
+      && o.cutBu0.until === 30 && o.cutHu0.until === 32 && o.cutHu0.atk   // 内建反证：摘门 → 链 0 两半条都白拿
+      && o.backBu0.until === 0 && o.backHu0.until === 13 && !o.backHu0.atk; // 还原 → 逐位回来
+    n475 = "熵变强化截止时刻：布景进战 链0 = " + o.bu0.until + " / 链1 = " + o.bu1.until + " / 链3 = " + o.bu3.until
+      + "（a13 " + o.bu0.dmg.toFixed(3) + " → " + o.bu1.dmg.toFixed(3) + "）"
+      + "｜幻灭进战 链0 = " + o.hu0.until + "（只剩 r21 本体 12 秒）/ 链1 = " + o.hu1.until + "、攻击 buff 上桌=" + o.hu1.atk
+      + "｜声明 chainMin = " + o.g1 + "/" + o.g2 + "（两半条同批）"
+      + "｜反证摘门：布景链0 " + o.cutBu0.until + "、幻灭链0 " + o.cutHu0.until + "（atk=" + o.cutHu0.atk + "）"
+      + "｜还原：布景链0 " + o.backBu0.until + "、幻灭链0 " + o.backHu0.until;
+  } catch (e) { n475 = String(e.message); }
+  add("C475", "达妮娅C1进战熵变链门(链0无/链1有)", c475, n475);
+
+  // C476 菲比 C1 告解半条 —— 原文（1506.json mingzuo[0]）第二句逐字：
+  //   「告解状态下共鸣解放启明之誓愿伤害倍率提升90%，并且附加【光噪效应】层数提升至目标可附加层数的上限。」
+  //   同一条 C1 的三个落点里，rules[7]（赦罪 255%→480%）用 `chain >= 1` 挂了门、rules[12]（光噪至上限）
+  //   写了 `chainMin: 1`，**只有 rules[8]（告解 +90% 倍率）没有** ⇒ 0 链告解白拿 90% 倍率（47 号 Q6-3）。
+  //   ★ 本条只补链门，不动倍率量级：链 1 的 1124.48% 里仍含静态 fei_c1_mult(+0.9) 与本条动态(+0.9) 的
+  //     叠加 = 47 号 Q6-4/Q6-7 另一件事，本批不碰（报告 §7 登记）。
+  let c476 = false, n476 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('菲比');
+      var cfg = ECHO_CONFIG['菲比'], oc = cfg.chain;
+      var R = DATA_STATES['菲比'].rules[8], bak = R.chainMin;
+      function one(chain){
+        cfg.chain = chain;
+        var r = runSimulation([
+          {t:0.5, chr:'菲比', skill:'a01', mult:null, times:1, res:0, note:''},
+          {t:1.5, chr:'菲比', skill:'e11', mult:null, times:1, res:0, note:''},
+          {t:3,   chr:'菲比', skill:'r1',  mult:null, times:1, res:0, note:''}
+        ]);
+        var m = (r.mech||{})['菲比']||{};
+        var h = (r.hits||[]).filter(function(x){ return x.sid==='r1'; })[0]||{};
+        return { gj: !!m.gaojie, mult: h.mult, dmg: +(h.dmg||0).toFixed(6),
+                 dyn: ((h.buffIds||[]).indexOf('fei_c1_dyn') >= 0) };
+      }
+      var out = { gate: (bak===undefined?null:bak), c0: one(0), c1: one(1), c3: one(3) };
+      delete R.chainMin;
+      out.cut0 = one(0);
+      R.chainMin = bak;
+      out.back0 = one(0);
+      // 同一条 C1 的另两个落点必须也挂着 1 链门（判据同源，防止「一半有门一半没门」再次发生）
+      var S = DATA_STATES['菲比'].rules;
+      out.sibs = [7, 12].map(function(i){
+        var r = S[i], body = JSON.stringify(r);
+        return { i: i, chainMin: (r.chainMin === undefined ? null : r.chainMin),
+                 expr: /chain\\s*>=\\s*1/.test(body) };
+      });
+      cfg.chain = oc;
+      return JSON.stringify(out);
+    })()`));
+    const sibOk = (s) => (s.chainMin === 1 || s.expr === true);
+    c476 = o.gate === 1
+      && o.c0.gj && o.c1.gj && o.c3.gj                          // 三档都真进了告解态（不然这条是在比空气）
+      && o.c0.dyn === false && o.c1.dyn === true                // 链 0 不吃 C1 的 90%，链 1 起才吃
+      && Math.abs(o.c0.mult - 401.6) < 1e-6                     // 链 0 = 本体倍率
+      && o.c1.mult > o.c0.mult && Math.abs(o.c1.mult - o.c3.mult) < 1e-9
+      && o.cut0.dyn === true && o.cut0.mult > o.c0.mult         // 内建反证：摘门 → 链 0 也吃到
+      && o.back0.dyn === false && Math.abs(o.back0.mult - o.c0.mult) < 1e-6
+      && o.sibs.length === 2 && o.sibs.every(sibOk);            // 同一条 C1 的三个落点门都在
+    n476 = "告解 r1 倍率：链0 = " + o.c0.mult + "%（fei_c1_dyn 上桌=" + o.c0.dyn + "）、链1/3 = " + o.c1.mult + "%（上桌=" + o.c1.dyn + "）"
+      + "｜声明 chainMin = " + o.gate + "｜同条 C1 另两落点 rules[7]/rules[12] 门 = "
+      + o.sibs.map((s) => (s.chainMin === 1 ? "chainMin:1" : "chain>=1")).join("/")
+      + "｜反证摘门：链0 倍率 " + o.cut0.mult + "、dyn=" + o.cut0.dyn + "｜还原：链0 倍率 " + o.back0.mult + "、dyn=" + o.back0.dyn;
+  } catch (e) { n476 = String(e.message); }
+  add("C476", "菲比C1告解倍率链门(链0无/链1有)", c476, n476);
+
+  // C477 链门族回扫登记闸（源码级，D182②「补一个洞必须扫同族的洞」+ D182④「源码级断言比行为断言更能防回潮」）
+  //   判据：DATA_STATES 的每条规则，只要 `why/note` 里点了某个链号（`mingzuo Ck`、`Ck`、`k 链`），
+  //   这条规则自身**必须**能找到 k 的链门（chainMin=k，或任何 `chain >= k` / `chain < k` 表达式）。
+  //   2026-11-23 全库回扫：本批补掉 4 处（景燃 rules[0]、达妮娅 rules[35]/[36]、菲比 rules[8]），
+  //   剩下的 20 条**逐条回原文核过，都是「引文提到链号但那条本身是本体机制/门在上游」**，
+  //   全部列进下面的登记表（角色 + 规则下标 + 声称链号）；**新增一条不在表里的就判红**，
+  //   逼后来的人要么补门、要么把原文依据写进报告 —— 不允许无声放过（这就是 C188 那类缺陷
+  //   「被测试保护了 90 个版本」的根治办法）。
+  let c477 = false, n477 = "";
+  try {
+    const REG = [
+      ["清宵", 5, 1], ["清宵", 5, 6], ["清宵", 13, 3],          // 共鸣回路【心识锁定】本体 2%/5%；万物和鸣本体只在 3 链获得 → 清除是空操作
+      ["露西", 2, 2],                                            // 「无论是否 2 链消费者一致」——消耗 SQL 是共鸣回路本体
+      ["爱弥斯", 3, 6],                                          // 「光翼共奏追加段数/免消耗」在技能 desc（本体），不是 C6
+      ["琳奈", 1, 3],                                            // 预调色只能由 rules[0] 的 `chain >= 3` 拿到 → 门在上游
+      ["仇远", 2, 2], ["仇远", 8, 6],                            // 竹照窗口 / 退出淋漓醉墨都是共鸣回路本体（C2 的加深、C6 的 600% 另有门）
+      ["赞妮", 3, 6], ["赞妮", 11, 3],                           // 【重燃】【引燃明灯】本体；C6 开关与 C3 消费侧各自有门
+      ["达妮娅", 5, 1], ["达妮娅", 29, 2], ["达妮娅", 33, 6], ["达妮娅", 40, 3], ["达妮娅", 43, 2],
+      ["心", 16, 1],                                             // 「先结算 C1、再清零」——清零是共鸣回路本体
+      ["景燃", 1, 3], ["景燃", 3, 1], ["景燃", 3, 2],
+      ["卡提希娅", 1, 1],                                        // C1 的清除句：0 链决意层上限=0，摘掉也是空操作
+    ];
+    const found = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES || {}, out = [];
+      Object.keys(S).forEach(function(chr){
+        var st = S[chr] || {};
+        (st.rules || []).forEach(function(r, i){
+          var why = String(r.why || '') + ' ' + String(r.note || '');
+          var claim = {}, m;
+          var re1 = /(?:mingzuo\\s*)?C([1-6])(?=[】【\\s/、，)（）]|$)/g;
+          while ((m = re1.exec(why))) claim[m[1]] = 1;
+          var re2 = /(?:^|[^0-9.])([1-6])\\s*链/g;
+          while ((m = re2.exec(why))) claim[m[1]] = 1;
+          if (!Object.keys(claim).length) return;
+          var body = JSON.stringify(r), has = {};
+          if (typeof r.chainMin === 'number') has[r.chainMin] = 1;
+          var re3 = /chain\\s*(>=|<=|>|<|===|==)\\s*([0-6])/g;
+          while ((m = re3.exec(body))) has[m[2]] = 1;
+          Object.keys(claim).forEach(function(k){
+            if (!has[k]) out.push([chr, i, Number(k)]);
+          });
+        });
+      });
+      return JSON.stringify(out);
+    })()`));
+    const key = (a) => a[0] + "#" + a[1] + "#C" + a[2];
+    const regSet = new Set(REG.map(key));
+    const gotSet = new Set(found.map(key));
+    const unregistered = found.filter(a => !regSet.has(key(a)));
+    const stale = REG.filter(a => !gotSet.has(key(a)));
+    c477 = unregistered.length === 0 && stale.length === 0;
+    n477 = "自称链号而自身无门的规则：" + found.length + " 条，全部在登记表里（表 " + REG.length + " 条）"
+      + (unregistered.length ? " ｜✗ 未登记：" + unregistered.map(a => a[0] + " rules[" + a[1] + "] C" + a[2]).join("、") : "")
+      + (stale.length ? " ｜✗ 表里已不成立（要么补了门要么规则挪了位置，请同步）：" + stale.map(a => a[0] + " rules[" + a[1] + "] C" + a[2]).join("、") : "")
+      + "｜本批补掉的 4 处：景燃 rules[0]→chainMin:3、达妮娅 rules[35]/[36]→chainMin:1、菲比 rules[8]→chainMin:1";
+  } catch (e) { n477 = String(e.message); }
+  add("C477", "链门族回扫登记闸(自称Ck必挂k门)", c477, n477);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

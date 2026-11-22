@@ -257,8 +257,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 306034,
-  "cumRaw": 306033.943,
+  "cum": 288706,
+  "cumRaw": 288706.119,
   "hits": [
    {
     "sid": "变01",
@@ -272,11 +272,10 @@
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 4205.125,
+    "dmg": 3692.305,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -285,11 +284,10 @@
    {
     "sid": "a12",
     "idx": 3,
-    "dmg": 10802.483,
+    "dmg": 9485.107,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -298,11 +296,10 @@
    {
     "sid": "a13",
     "idx": 4,
-    "dmg": 7185.915,
+    "dmg": 6309.584,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -311,11 +308,10 @@
    {
     "sid": "a14",
     "idx": 5,
-    "dmg": 13643.908,
+    "dmg": 11980.017,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -324,11 +320,10 @@
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 7108.137,
+    "dmg": 6129.504,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -337,11 +332,10 @@
    {
     "sid": "z01",
     "idx": 7,
-    "dmg": 12795.54,
+    "dmg": 11283.065,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -350,11 +344,10 @@
    {
     "sid": "r01",
     "idx": 8,
-    "dmg": 7988.701,
+    "dmg": 7014.469,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -363,11 +356,10 @@
    {
     "sid": "r02",
     "idx": 9,
-    "dmg": 47303.72,
+    "dmg": 41534.974,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"
@@ -376,11 +368,10 @@
    {
     "sid": "r21",
     "idx": 10,
-    "dmg": 30531.211,
+    "dmg": 26807.892,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
-     "dania_etch_elem",
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk"

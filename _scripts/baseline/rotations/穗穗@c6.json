@@ -536,7 +536,6 @@
     "idx": 13,
     "dmg": 23875.636,
     "buffIds": [
-     "dania_etch_elem",
      "ss_c6_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
@@ -549,7 +548,6 @@
     "idx": 14,
     "dmg": 1453.23,
     "buffIds": [
-     "dania_etch_elem",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -561,7 +559,6 @@
     "idx": 15,
     "dmg": 1490.191,
     "buffIds": [
-     "dania_etch_elem",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -573,7 +570,6 @@
     "idx": 16,
     "dmg": 22302.512,
     "buffIds": [
-     "dania_etch_elem",
      "ss_c6_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
@@ -587,7 +583,6 @@
     "dmg": 0,
     "buffIds": [
      "bbfs_p5b",
-     "dania_etch_elem",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -602,7 +597,6 @@
      "bbfs_p5a",
      "bbfs_p5b",
      "da_echo_atk",
-     "dania_etch_elem",
      "ss_c2_cdm",
      "ss_c5_mult",
      "ss_c6_cdm",
