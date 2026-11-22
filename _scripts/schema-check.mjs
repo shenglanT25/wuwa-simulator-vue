@@ -298,8 +298,9 @@ for (const b of BUFFS) {
       }
     }
   }
-  if (b.fromSet && !setIds.has(b.fromSet) && b.fromSet !== "cjyd") {
-    warn("S2", `${b.id} fromSet="${b.fromSet}" 不在 DATA_ECHOES（cjyd 为已知例外）`);
+  // ★ v447（D03）：cjyd 例外已摘 —— 套装 id 收敛后 fromSet 孤儿升硬错误（旧档 cjyd 由引擎 SET_ID_ALIAS 读档归一，数据侧不许再写）
+  if (b.fromSet && !setIds.has(b.fromSet)) {
+    hard("S2", `${b.id} fromSet="${b.fromSet}" 不在 DATA_ECHOES（套装 id 唯一来源；旧 id cjyd 已于 v447 收敛为 yongzhu）`);
   }
   for (const ck of ["forChr"]) {
     if (b[ck] && !Array.isArray(b[ck])) warn("S2", `${b.id} ${ck} 建议写成数组`);

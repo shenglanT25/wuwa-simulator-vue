@@ -19004,6 +19004,230 @@ ${INJ}
     add("C457", "卡记账本buffIds闸(v446)", c457, n457);
   }
 
+  // ---------- C458（v447 事二）：6 个枚举全局单一来源 —— html 只认 data\枚举-声骸.js ----------
+  //   改前实测 6/6 逐字等值（含键序，探针 .jxai/tmp/v447/enum-eq.mjs → 报告 §事二）→ 属漂移隐患不是错数。
+  //   改后 html 侧 const 直接 = window.DATA_*（与 ECHO_MAIN/SUB_TIERS/ECHO_SUB 既有口径一致），不留手写副本。
+  //   红线：不许加 `|| 字面量` 兜底 —— 兜底就是第二来源，漂移隐患原样复活。
+  let c458 = false, n458 = "";
+  {
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const PAIRS = [["CHAR_TAG", "DATA_CHAR_TAG"], ["ROLE_LABEL", "DATA_ROLE_LABEL"], ["SUB_DEFAULT_TIER", "DATA_SUB_DEFAULT_TIER"], ["SUB_FIX_ATK", "DATA_SUB_FIX_ATK"], ["ECHO_FIX_ATK", "DATA_ECHO_FIX_ATK"], ["CFG_COLS", "DATA_CFG_COLS"]];
+    const aliasOk = [], litGone = [];
+    for (const [h, d] of PAIRS) {
+      aliasOk.push(new RegExp("const\\s+" + h + "\\s*=\\s*window\\." + d + "\\s*;").test(htmlSrc));
+      litGone.push(!new RegExp("const\\s+" + h + "\\s*=\\s*[{\\[0-9]").test(htmlSrc));
+    }
+    const rtExpr = PAIRS.map(([h, d]) => `out.push({ h: ${JSON.stringify(h)}, refEq: ${h} === window.${d}, valEq: JSON.stringify(${h}) === JSON.stringify(window.${d}) });`).join("\n      ");
+    const rt = JSON.parse(run(`(function(){
+      var out = [];
+      ${rtExpr}
+      return JSON.stringify(out);
+    })()`));
+    // 反向①（源码级）：把 CHAR_TAG 换回手写副本 → 两条源码断言必须翻红（证明断言守的就是「单一来源」）
+    const doctor = htmlSrc.replace("const CHAR_TAG = window.DATA_CHAR_TAG;", 'const CHAR_TAG = { zan: "rt-zan" };');
+    const docAliasRed = !new RegExp("const\\s+CHAR_TAG\\s*=\\s*window\\.DATA_CHAR_TAG\\s*;").test(doctor);
+    const docLitRed = new RegExp("const\\s+CHAR_TAG\\s*=\\s*[{\\[0-9]").test(doctor);
+    // 反向②（运行时）：数据侧全局换成另一份对象 → 引用相等必须翻红（证明 refEq 不是恒真；拷贝一份也会红）
+    const rev2 = JSON.parse(run(`(function(){
+      var old = window.DATA_CHAR_TAG;
+      window.DATA_CHAR_TAG = { zan: "rt-zan" };
+      var red = !(CHAR_TAG === window.DATA_CHAR_TAG);
+      window.DATA_CHAR_TAG = old;
+      var back = CHAR_TAG === window.DATA_CHAR_TAG;
+      return JSON.stringify({ red: red, back: back });
+    })()`));
+    c458 = aliasOk.every(Boolean) && litGone.every(Boolean) && rt.length === 6 && rt.every(x => x.refEq && x.valEq)
+      && docAliasRed && docLitRed && rev2.red && rev2.back;
+    n458 = "6 处 const 直读 window.DATA_*（" + PAIRS.map(p => p[0]).join("/") + "）｜源码级：别名式在位 " + aliasOk.filter(Boolean).length + "/6、手写字面量消失 " + litGone.filter(Boolean).length + "/6（含 || 兜底也算字面量）｜运行时：引用相等（同一对象非拷贝）" + rt.filter(x => x.refEq).length + "/6、值相等 " + rt.filter(x => x.valEq).length + "/6｜反向①换回手写副本 → 源码断言翻红=" + (docAliasRed && docLitRed) + "｜反向②数据侧全局换对象 → refEq 翻红=" + rev2.red + "（还原=" + rev2.back + "）｜改前 6/6 逐字等值（含键序）实测见 v447 报告";
+    add("C458", "枚举单一来源6处(v447)", c458, n458);
+  }
+
+  // ---------- C459（v447 事一）：套装 id 收敛 yongzhu、cjyd 孤儿清零、5件套锁光主 ----------
+  //   D03 双轨：配装侧 cjyd（孤儿）vs 套装表 yongzhu（真实）。收敛后：
+  //   配装源表/自动配置 SET_BY_ELEM 全 yongzhu；cjyd_p2 删（2件套走 echoBonus 通用通道，v356 先例）；
+  //   cjyd_p5a/b 保留 id（历史命名进账本）但 fromSet=yongzhu + chr=漂泊者-衍射（赞妮走 zan_set5_*，不互串）。
+  let c459 = false, n459 = "";
+  {
+    // 文件级（不受运行时测试污染）：配装源表光主 set
+    const cfgTxt = await fs.readFile(path.join(WS, "data", "方案-配装.js"), "utf8");
+    const mSet = cfgTxt.match(/"漂泊者-衍射":\s*\{\s*set:\s*"([^"]+)"/);
+    const fileSet = mSet ? mSet[1] : null;
+    const s = JSON.parse(run(`(function(){
+      var o = {};
+      o.autoSet = buildDefaultEchoConfig("衍射", "迅刀").set;
+      o.yongzhuExists = !!ECHOES.find(function(x){ return x.id === "yongzhu"; });
+      o.cjydInEchoes = !!ECHOES.find(function(x){ return x.id === "cjyd"; });
+      var ids = {}; ECHOES.forEach(function(x){ ids[x.id] = 1; });
+      o.orphans = BUFFS.filter(function(b){ return b.fromSet && !ids[b.fromSet]; }).map(function(b){ return b.id + ":" + b.fromSet; });
+      o.p2Gone = !BUFFS.some(function(b){ return b.id === "cjyd_p2"; });
+      var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; }) || {};
+      var b2 = BUFFS.find(function(b){ return b.id === "cjyd_p5b"; }) || {};
+      o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect };
+      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect };
+      o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_elem" || b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
+      o.alias = JSON.stringify(SET_ID_ALIAS);
+      o.buffsN = BUFFS.length;
+      return JSON.stringify(o);
+    })()`));
+    // 反向：塞一条 fromSet:"cjyd" 的孤儿 → 孤儿清单必须点名（证明「0 孤儿」不是恒真）
+    const rev = JSON.parse(run(`(function(){
+      var fake = { id: "__v447_orphan", chr: "*", fromSet: "cjyd", skill: "任意", dur: 1, zone: "elem", value: 0.01, name: "v447反向自证临时条", who: "测试" };
+      DATA_BUFFS.push(fake);
+      var ids = {}; ECHOES.forEach(function(x){ ids[x.id] = 1; });
+      var caught = BUFFS.filter(function(b){ return b.fromSet && !ids[b.fromSet]; }).map(function(b){ return b.id; });
+      DATA_BUFFS.pop();
+      return JSON.stringify({ caught: caught, restored: !BUFFS.some(function(b){ return b.id === "__v447_orphan"; }) });
+    })()`));
+    c459 = fileSet === "yongzhu" && s.autoSet === "yongzhu" && s.yongzhuExists && !s.cjydInEchoes
+      && s.orphans.length === 0 && s.p2Gone
+      && s.p5a.fs === "yongzhu" && s.p5a.chr === "漂泊者-衍射" && s.p5a.oe === "光噪效应"
+      && s.p5b.fs === "yongzhu" && s.p5b.chr === "漂泊者-衍射" && s.p5b.oe === "光噪效应"
+      && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan,zan_set5_elem/yongzhu/zan"
+      && s.alias === '{"cjyd":"yongzhu"}'
+      && rev.caught.indexOf("__v447_orphan") >= 0 && rev.restored;
+    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "（锁光主，onEffect 光噪保留）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（未动）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
+    add("C459", "套装id收敛孤儿0(v447)", c459, n459);
+  }
+
+  // ---------- C460（v447 事一）：旧档 cjyd 只读别名 —— 读档归一 yongzhu、写回只用新 id ----------
+  //   风险面（派单③）：用户已保存的存档/方案快照里 set:"cjyd" 是真实存在的（SAVE_VER=2）。
+  //   没有别名 → 读档后 cjyd 落空 = 静默丢 2件套+5件套（数字下跌且无提示）。
+  //   别名只放在 migrateEchoCfg 顶部（loadState 的 ECHO_CONFIG/PLANS.echo 与 applyPlanEcho 三个入口共用），
+  //   在 slots 早退之前 → 新旧格式都归一；写回（saveState/snapshotEcho）只产出 yongzhu。
+  let c460 = false, n460 = "";
+  {
+    const WANT = BASELINE.plan_zanfei;
+    const r = JSON.parse(run(`(function(){
+      var o = {};
+      var LUM = "漂泊者-衍射";
+      CHAR_DB.forEach(function(c){ try { ensureChar(c.k); } catch(e){} });
+      // 选一个非队内衍射角色做旧档归一对照（琳奈 = 自动配置·衍射人口之一；fresh boot 实测人口 [琳奈,维里奈,陆·赫斯,露西]）。
+      // 不依赖 autoConfig 标志在运行时是否被前序测试的面板安装覆盖 —— 归一通路（migrateEchoCfg）与标志无关。
+      var autoKey = ECHO_CONFIG["琳奈"] ? "琳奈" : null;
+      if (!autoKey) Object.keys(ECHO_CONFIG).forEach(function(k){
+        if (!autoKey && k !== LUM && (ECHO_CONFIG[k] || {}).autoConfig && ((CHARS[k] || {}).elem === "衍射")) autoKey = k;
+      });
+      o.autoKey = autoKey;
+      o.autoIsAuto = autoKey ? (ECHO_CONFIG[autoKey] || {}).autoConfig === true : false;
+      // 现场快照（收尾还原）
+      var SNAP = { echo: JSON.parse(JSON.stringify(ECHO_CONFIG_SRC)), team: { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 }, axis: JSON.parse(JSON.stringify(axisState)), plans: JSON.parse(JSON.stringify(PLANS)), cur: CUR_PLAN };
+      // ① 标准态存档
+      applyPlan("plan_zanfei"); recalc();
+      o.kpiBase = Math.round(LAST_RES.cum);
+      saveState(true);
+      var raw = localStorage.getItem("ww_sim_state_v1");
+      // ② 造旧档：光主 + 一个自动配置·衍射角色的 set 改回 cjyd（方案 echo 快照若有也改）
+      var d = JSON.parse(raw);
+      d.ECHO_CONFIG[LUM].set = "cjyd";
+      if (autoKey && d.ECHO_CONFIG[autoKey]) d.ECHO_CONFIG[autoKey].set = "cjyd";
+      (d.PLANS || []).forEach(function(p){ if (p && p.echo) Object.keys(p.echo).forEach(function(k){ if (p.echo[k] && p.echo[k].set === "yongzhu") p.echo[k].set = "cjyd"; }); });
+      var oldRaw = JSON.stringify(d);
+      o.oldCjydCount = (oldRaw.match(/cjyd/g) || []).length;
+      // ③ 带别名读档：自动映射 yongzhu，KPI 一位不动
+      localStorage.setItem("ww_sim_state_v1", oldRaw);
+      o.loadOk = loadState();
+      o.lumSetAfter = (ECHO_CONFIG[LUM] || {}).set;
+      o.autoSetAfter = autoKey ? (ECHO_CONFIG[autoKey] || {}).set : null;
+      o.kpiAfter = Math.round(LAST_RES.cum);
+      // ④ 写回只用新 id
+      saveState(true);
+      var newRaw = localStorage.getItem("ww_sim_state_v1") || "";
+      o.writebackCjyd = (newRaw.match(/cjyd/g) || []).length;
+      // ⑤ 反向自证：摘掉别名 → 同一份旧档 set 仍是 cjyd → KPI 静默下跌（= 没有别名时的危险行为）
+      var aliasVal = SET_ID_ALIAS.cjyd;
+      delete SET_ID_ALIAS.cjyd;
+      localStorage.setItem("ww_sim_state_v1", oldRaw);
+      loadState();
+      o.noAliasSet = (ECHO_CONFIG[LUM] || {}).set;
+      o.noAliasKpi = Math.round(LAST_RES.cum);
+      SET_ID_ALIAS.cjyd = aliasVal;
+      // ⑥ 装回别名再读 → 回到基线
+      localStorage.setItem("ww_sim_state_v1", oldRaw);
+      loadState();
+      o.restoredKpi = Math.round(LAST_RES.cum);
+      // ⑦ 还原现场
+      Object.keys(ECHO_CONFIG_SRC).forEach(function(k){ delete ECHO_CONFIG_SRC[k]; });
+      Object.keys(SNAP.echo).forEach(function(k){ ECHO_CONFIG_SRC[k] = SNAP.echo[k]; });
+      TEAM.main = SNAP.team.main; TEAM.sub1 = SNAP.team.sub1; TEAM.sub2 = SNAP.team.sub2;
+      axisState = SNAP.axis; PLANS = SNAP.plans; CUR_PLAN = SNAP.cur;
+      localStorage.setItem("ww_sim_state_v1", raw);
+      applyPlan("plan_zanfei"); recalc();
+      o.finalKpi = Math.round(LAST_RES.cum);
+      return JSON.stringify(o);
+    })()`));
+    c460 = !!r.autoKey && r.kpiBase === WANT && r.oldCjydCount >= 2 && r.loadOk === true
+      && r.lumSetAfter === "yongzhu" && r.autoSetAfter === "yongzhu" && r.kpiAfter === WANT
+      && r.writebackCjyd === 0
+      && r.noAliasSet === "cjyd" && r.noAliasKpi < WANT
+      && r.restoredKpi === WANT && r.finalKpi === WANT;
+    n460 = "旧档（光主+衍射角色「" + r.autoKey + "」（autoConfig=" + r.autoIsAuto + "）set=cjyd，共 " + r.oldCjydCount + " 处，v2 格式）→ 带别名读档：光主=" + r.lumSetAfter + "、对照角色=" + r.autoSetAfter + "、KPI " + r.kpiAfter + "（基线 " + r.kpiBase + "，一位不动 = 自动映射，不是回落没穿套装）｜写回存档 cjyd 出现 " + r.writebackCjyd + " 次（只用新 id）｜反向（摘别名）：set 落回 " + r.noAliasSet + "、KPI 静默跌到 " + r.noAliasKpi + "（差 " + (r.noAliasKpi - WANT) + "）→ 装回别名 KPI=" + r.restoredKpi + "｜现场还原后 KPI=" + r.finalKpi;
+    add("C460", "旧档cjyd别名归一(v447)", c460, n460);
+  }
+
+  // ---------- C461（v447 事一）：通用通道等价 + 双算守卫（2件套只一遍、5件套不互串） ----------
+  //   等价证明：光主 set=yongzhu vs none 的 echoBonus.elem 差恰 +0.10（通用 2件套走得到且只一遍）；
+  //   同一测量在孤儿 cjyd 下差 0（= 改前「踩空」的量化）。整轴 KPI 一位不动（D2 零差）。
+  //   双算守卫：① 结构上不许再有「fromSet yongzhu + 常驻 elem +0.10」手写 2件套；
+  //   ② 赞妮账本吃 zan_set5_*、不吃 cjyd_p5*；光主吃 cjyd_p5*、不吃 cjyd_p2（已删）。
+  let c461 = false, n461 = "";
+  {
+    const WANT = BASELINE.plan_zanfei;
+    const r = JSON.parse(run(`(function(){
+      var o = {};
+      var LUM = "漂泊者-衍射";
+      applyPlan("plan_zanfei"); recalc();
+      o.kpi0 = Math.round(LAST_RES.cum);
+      // ① 通用 2件套通道：yongzhu vs none vs 孤儿 cjyd
+      var oldSet = ECHO_CONFIG[LUM].set;
+      var eY = echoBonus(LUM, "衍射", "普攻").elem;
+      ECHO_CONFIG[LUM].set = "none";
+      var eN = echoBonus(LUM, "衍射", "普攻").elem;
+      ECHO_CONFIG[LUM].set = "cjyd";
+      var eC = echoBonus(LUM, "衍射", "普攻").elem;
+      ECHO_CONFIG[LUM].set = oldSet;
+      o.delta = eY - eN; o.orphanDelta = eC - eN;
+      // ② 结构守卫：yongzhu 手写常驻 2件套（与通用通道双算的形状）
+      function p2like(){ return BUFFS.filter(function(b){ return b.fromSet === "yongzhu" && b.zone === "elem" && b.skill === "任意" && b.dur === 999 && Math.abs(b.value - 0.10) < 1e-12; }).map(function(b){ return b.id; }); }
+      o.p2like = p2like();
+      // ③ 整轴账本
+      function ledger(){
+        var h = LAST_RES.hits || [];
+        return {
+          zanP5: h.filter(function(x){ return x.chr === "zan" && ((x.buffIds || []).indexOf("cjyd_p5a") >= 0 || (x.buffIds || []).indexOf("cjyd_p5b") >= 0); }).length,
+          zanSet5: h.filter(function(x){ return x.chr === "zan" && (x.buffIds || []).indexOf("zan_set5_crit") >= 0; }).length,
+          lumP5: h.filter(function(x){ return x.chr === LUM && (x.buffIds || []).indexOf("cjyd_p5a") >= 0; }).length,
+          lumP2: h.filter(function(x){ return x.chr === LUM && (x.buffIds || []).indexOf("cjyd_p2") >= 0; }).length
+        };
+      }
+      o.ledger0 = ledger();
+      // 反向①：塞一条 yongzhu 手写 2件套 → 结构守卫必须点名
+      var fake = { id: "__v447_p2dup", chr: "*", fromSet: "yongzhu", skill: "任意", dur: 999, zone: "elem", elemType: "衍射", value: 0.10, name: "v447反向自证·双算回潮", who: "测试" };
+      DATA_BUFFS.push(fake);
+      o.p2likeRev = p2like();
+      DATA_BUFFS.pop();
+      o.p2likeBack = p2like();
+      // 反向②：p5a/b 放回 chr:"*" → 赞妮账本必须出现 cjyd_p5*（双算回潮必抓、KPI 必涨），还原后消失
+      var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; });
+      var b2 = BUFFS.find(function(b){ return b.id === "cjyd_p5b"; });
+      var ca = a.chr, cb = b2.chr;
+      a.chr = "*"; b2.chr = "*";
+      applyPlan("plan_zanfei"); recalc();
+      o.ledgerRev = ledger(); o.kpiRev = Math.round(LAST_RES.cum);
+      a.chr = ca; b2.chr = cb;
+      applyPlan("plan_zanfei"); recalc();
+      o.ledgerBack = ledger(); o.kpiBack = Math.round(LAST_RES.cum);
+      return JSON.stringify(o);
+    })()`));
+    c461 = r.kpi0 === WANT && Math.abs(r.delta - 0.10) < 1e-12 && r.orphanDelta === 0
+      && r.p2like.length === 0
+      && r.ledger0.zanP5 === 0 && r.ledger0.zanSet5 > 0 && r.ledger0.lumP5 > 0 && r.ledger0.lumP2 === 0
+      && r.p2likeRev.indexOf("__v447_p2dup") >= 0 && r.p2likeBack.length === 0
+      && r.ledgerRev.zanP5 > 0 && r.kpiRev > WANT
+      && r.ledgerBack.zanP5 === 0 && r.kpiBack === WANT;
+    n461 = "整轴 KPI " + r.kpi0 + "（= 基线，D2 零差）｜通用 2件套：yongzhu−none=" + r.delta.toFixed(12) + "（恰 +0.10 一遍）、孤儿 cjyd−none=" + r.orphanDelta + "（改前踩空量化）｜结构守卫：yongzhu 手写常驻 2件套 " + r.p2like.length + " 条｜账本：赞妮吃 zan_set5_crit " + r.ledger0.zanSet5 + " 行、吃 cjyd_p5* " + r.ledger0.zanP5 + " 行；光主吃 cjyd_p5a " + r.ledger0.lumP5 + " 行、吃 cjyd_p2 " + r.ledger0.lumP2 + " 行（已删）｜反向①塞手写 2件套 → 点名=" + (r.p2likeRev.indexOf("__v447_p2dup") >= 0) + "（还原 " + r.p2likeBack.length + " 条）｜反向②p5 放回 chr:* → 赞妮账本 cjyd_p5* " + r.ledgerRev.zanP5 + " 行、KPI 涨到 " + r.kpiRev + "（双算回潮必抓）→ 还原 " + r.ledgerBack.zanP5 + " 行、KPI " + r.kpiBack;
+    add("C461", "通用通道等价双算守卫(v447)", c461, n461);
+  }
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

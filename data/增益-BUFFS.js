@@ -146,10 +146,14 @@ window.DATA_BUFFS = [
   // ============================================================
   //  效应触发型套装（chr:"*" = 装备该套装的任意角色；靠 fromSet 过滤）
   // ============================================================
-  // 此间永驻之光（光噪）
-  { id:"cjyd_p2", chr:"*", fromSet:"cjyd", skill:"任意", dur:999, zone:"elem", elemType:"衍射", value:0.10, name:"此间永驻之光2件套·衍射+10%", who:"套装" },
-  { id:"cjyd_p5a", chr:"*", fromSet:"cjyd", onEffect:"光噪效应", dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
-  { id:"cjyd_p5b", chr:"*", fromSet:"cjyd", onEffect:"光噪效应", dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
+  // 此间永驻之光（光噪）—— v447（D03 套装 id 双轨收敛）：fromSet 一律用套装表真实 id yongzhu（原 cjyd 是孤儿）
+  //   · 2件套「衍射+10%」原 cjyd_p2 已删：与长路启航之星同口径（v356 先例，见下方 clqz 注释），
+  //     由 echoBonus() 通用通道按装备者属性统一加（set.p2 含角色属性 → +0.10），手写常驻条会双算。
+  //   · 5件套两条保留、锁 chr:"漂泊者-衍射"（光噪效应触发）；赞妮的同套装 5件套走 zan_set5_elem/crit
+  //     （技能白名单触发，fromSet 本就是 yongzhu）——两条通路触发判据不同，不合并、不互串（C461 守）。
+  //   · id 前缀 cjyd_ 是历史命名（进账本 buffIds，改名会动指纹账本），保留；旧存档 cjyd 由引擎 SET_ID_ALIAS 归一。
+  { id:"cjyd_p5a", chr:"漂泊者-衍射", fromSet:"yongzhu", onEffect:"光噪效应", dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
+  { id:"cjyd_p5b", chr:"漂泊者-衍射", fromSet:"yongzhu", onEffect:"光噪效应", dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
   // 长路启航之星（聚爆/震谐）
   // v356：2 件套的属性+10% 由 echoBonus() 按「装备者属性」统一加，这里不再重复挂（原来会双算）
   { id:"clqz_p5a", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },

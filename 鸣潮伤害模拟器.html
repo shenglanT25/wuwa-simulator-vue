@@ -2135,7 +2135,7 @@
     // 基础攻击 = 角色90级白值 + 武器90级白值（数据来源：鸣潮wiki目录 角色/武器档案）
     // zan 438+588=1026 ｜ fei 420+500=920 ｜ shou 350+412.5=762.5
     // 基础攻击改为动态计算：whiteAtkOf(chr) = CHARS[chr].atk + wpOf(chr).white（换武器实时变化）
-    const CHAR_TAG = { zan: "rt-zan", fei: "rt-fei", shou: "rt-shou", chun: "rt-chun", lok: "rt-lok", jin: "rt-jin", zhe: "rt-zhe", qing: "rt-zan", da: "rt-fei", mo: "rt-shou" };
+    const CHAR_TAG = window.DATA_CHAR_TAG;   // v447 单一来源：data\枚举-声骸.js（改前实测逐字等值；原手写副本已摘）
 
     // ============================================================
     // 配队槽位（可自由切换 主C / 副C1 / 副C2）
@@ -2143,7 +2143,7 @@
     // ★ v421 迁移批 4-7：默认队伍从 `data\方案-预设.js` 的 `window.DATA_TEAM` 读（**拷贝一份再用**）：
     //   界面切槽 / 应用方案改的是引擎里这份，不回写数据表；要改「启动时的默认三人」就改数据。
     const TEAM = Object.assign({}, window.DATA_TEAM || { main: "zan", sub1: "shou", sub2: "fei" });
-    const ROLE_LABEL = { main: "主C", sub1: "副C1", sub2: "副C2" };
+    const ROLE_LABEL = window.DATA_ROLE_LABEL;   // v447 单一来源：data\枚举-声骸.js
     function teamKeys() {
       const k = [TEAM.main, TEAM.sub1, TEAM.sub2].filter(Boolean);
       k.forEach(ensureChar);      // 确保全部已注册（支持 CHAR_DB 全量角色）
@@ -2167,8 +2167,8 @@
     // 同一档位的 攻击% 与 技能类型增伤 同步；暴击/爆伤 独立成组
     const SUB_TIERS = window.DATA_SUB_TIERS;   // 只读源文件
     const SUB_ATK_FLAT = window.DATA_SUB_ATK_FLAT || [60, 50, 40, 30];  // 固定攻击只有 4 档
-    const SUB_DEFAULT_TIER = 7;  // 默认 ⑦档（对齐 Excel 口径：暴40 / 爆80 / 攻20 / 技能30）
-    const SUB_FIX_ATK = 50;      // 固定攻击的旧口径默认值（老配置没写档位时按 50 算，保持数字不变）
+    const SUB_DEFAULT_TIER = window.DATA_SUB_DEFAULT_TIER;  // v447 单一来源；默认 ⑦档（对齐 Excel 口径：暴40 / 爆80 / 攻20 / 技能30）
+    const SUB_FIX_ATK = window.DATA_SUB_FIX_ATK;      // v447 单一来源；固定攻击的旧口径默认值（老配置没写档位时按 50 算，保持数字不变）
     // 副词条种类（数值由档位决定）
     const ECHO_SUB = window.DATA_ECHO_SUB;   // 只读源文件
 
@@ -2267,7 +2267,7 @@
       return T.n + " " + ((subValue(k, n) || 0) * 100).toFixed(1) + "%";
     }
     // 旧常量保留给「源数据修改」导出用；计算已改为按槽星级逐槽累加（见 echoBonus）
-    const ECHO_FIX_ATK = 350; // 标准配装第二主条合计 = 4★150 + 3★100×2
+    const ECHO_FIX_ATK = window.DATA_ECHO_FIX_ATK; // v447 单一来源；标准配装第二主条合计 = 4★150 + 3★100×2
     // 套装效果（真实，衍射相关为主）
     const ECHOES = window.DATA_ECHOES;   // 只读源文件
     // __DEL__
@@ -8872,8 +8872,14 @@
     function curPlan() { return PLANS.find(x => x.id === CUR_PLAN) || PLANS[0]; }
     // 旧存档（v205 及以前）存的声骸配置是 c1a/c1b/c3a/c3b/c4 + subsEcho，这里一次性搬成 slots 并删旧字段。
     // 只在「读档 / 载入方案」时对旧数据做一次转换；运行期的计算与 UI 只认 slots，不留双写。
+    // ★ v447（D03 套装 id 双轨收敛）：只读迁移别名 —— 旧存档/旧方案快照里漂泊者-衍射的套装曾写
+    //   "cjyd"（孤儿 id，套装表真实 id 是 yongzhu）。读档时归一成真实 id；写回（saveState/snapshotEcho）
+    //   只产出 yongzhu。数据/引擎侧 cjyd 活引用已于 v447 清零（_work\v447 报告 §事一）。
+    //   ⚠ 只许用于旧档归一，不许当「第二套命名」写新数据（C459/C460 守；schema 孤儿已升硬错误）。
+    const SET_ID_ALIAS = { cjyd: "yongzhu" };
     function migrateEchoCfg(cfg) {
       if (!cfg || typeof cfg !== "object") return cfg;
+      if (cfg.set && SET_ID_ALIAS[cfg.set]) cfg.set = SET_ID_ALIAS[cfg.set];   // v447：旧 id 归一（在 slots 早退之前，新旧格式都受益）
       if (Array.isArray(cfg.slots)) return cfg;
       const se = cfg.subsEcho || {};
       cfg.slots = [
@@ -9596,7 +9602,7 @@
     function buildDefaultEchoConfig(elem, wtype) {
       // 各属性优先套装（效应体系优先）
       const SET_BY_ELEM = {
-        "衍射": "cjyd",   // 此间永驻之光
+        "衍射": "yongzhu",   // 此间永驻之光（v447 D03：原 cjyd 孤儿 id → 套装表真实 id）
         "热熔": "bbfs",   // 斑驳粉饰之沫
         "冷凝": "xlls",   // 雪落无声之愿
         "气动": "lyjs",   // 流云逝尽之空
@@ -12161,10 +12167,7 @@
     // 不再硬编码，改配置后本表随之变化，与实际计算口径一致
     // 每行字段：atk 攻击% / fix 固定攻 / add 增伤(属性·全伤·技能类型) / deep 加深 / crit / cdm / def 破防 / res 减抗 / elemDeep 属性加深
     // ========================================
-    const CFG_COLS = [
-      ["atk", "攻击%"], ["fix", "固定攻"], ["add", "增伤"], ["deep", "加深"],
-      ["crit", "暴击"], ["cdm", "爆伤"], ["def", "破防"], ["res", "减抗"], ["elemDeep", "属性加深"]
-    ];
+    const CFG_COLS = window.DATA_CFG_COLS;   // v447 单一来源：data\枚举-声骸.js（改前实测逐字等值）
     function buildCfgSrc(chr, elem) {
       const cfg = ECHO_CONFIG[chr] || {}, wp = (typeof wpOf === "function" ? wpOf(chr) : WEAPONS[chr]) || {};
       const wRank = cfg.weapon || 1;
@@ -13181,7 +13184,7 @@
       "武器-数据.js": { note: "武器库（母）", vars: () => [["DATA_WEAPONS", WEAPONS], ["DATA_WEAPON_DB", WEAPON_DB], ["DATA_WEAPON_DB2", window.DATA_WEAPON_DB2]] },
       "枚举-声骸.js": { note: "声骸词条/档位枚举", vars: () => [["DATA_ECHO_MAIN", ECHO_MAIN], ["DATA_ECHO_SUB", ECHO_SUB], ["DATA_SUB_TIERS", SUB_TIERS], ["DATA_SUB_ATK_FLAT", SUB_ATK_FLAT], ["DATA_SUB_DEFAULT_TIER", SUB_DEFAULT_TIER], ["DATA_SUB_FIX_ATK", SUB_FIX_ATK], ["DATA_ECHO_FIX_ATK", ECHO_FIX_ATK], ["DATA_CFG_COLS", window.DATA_CFG_COLS], ["DATA_ROLE_LABEL", window.DATA_ROLE_LABEL], ["DATA_CHAR_TAG", window.DATA_CHAR_TAG]] },
       "枚举-效应.js": { note: "效应体系（效应表 + 机制表 + 偏移映射 + 全局参数）", vars: () => [["DATA_EFFECTS", EFFECTS], ["DATA_EFFECT_MECH", window.DATA_EFFECT_MECH], ["DATA_OFFSET_MECH", window.DATA_OFFSET_MECH], ["DATA_EFFECT_PARAMS", window.DATA_EFFECT_PARAMS]] },
-      "增益-BUFFS.js": { note: "增益库 323 条", vars: () => [["DATA_BUFFS", window.DATA_BUFFS]] },
+      "增益-BUFFS.js": { note: "增益库 322 条", vars: () => [["DATA_BUFFS", window.DATA_BUFFS]] },
       // ★ v439（审视 R6 遗留①根修，实测定性 = 出路②「页面不需要它」）：`角色-官方面板.js` **已从本清单摘掉**，
       //   与 `效应-倍率.js` / `机制-状态.js` / `声骸-推荐.js` 同一口径（只读表不进写回清单，见 D113）。三条证据：
       //   ① **页面运行时 0 个读者** —— 全 html 对 `OFFICIAL_CHAR_PANEL` 的引用只有本清单这一行登记 + v390 的一句
