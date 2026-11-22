@@ -5,11 +5,11 @@
  "canonKey": "露西",
  "elem": "衍射",
  "role": "主C/副C（",
- "generatedAt": "2026-11-22T09:26:20.505Z",
+ "generatedAt": "2026-11-22T11:51:35.064Z",
  "engine": {
-  "git": "effcdb6",
+  "git": "a2d7093",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
+  "htmlSha": "11c8f2e3502c11f76890763a702cc8be313934b89cf08f87a2ceb1b5d1dc4233",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -181,7 +181,7 @@
   "mainsChoice": null,
   "skillType": "共鸣解放",
   "expect": {
-   "whiteAtk": 425,
+   "whiteAtk": 1012,
    "atkPct": 0.835,
    "fixAtk": 380,
    "lifePct": 0.236,
@@ -191,9 +191,9 @@
    "elem": 0.72,
    "skill": 0,
    "crit": 0.649,
-   "cdm": 0.87,
+   "cdm": 1.356,
    "critTotal": 0.699,
-   "cdmTotal": 2.37
+   "cdmTotal": 2.856
   },
   "skillByType": {
    "普攻": 0,
@@ -229,107 +229,116 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 22425.468,
+     "dmg": 54339.141,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 894.65,
-       "dmg": 22425.468,
+       "dmg": 54339.141,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 1,
-     "dmg": 22425.468,
+     "dmg": 54339.141,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 894.65,
-       "dmg": 22425.468,
+       "dmg": 54339.141,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 2,
-     "dmg": 22425.468,
+     "dmg": 54339.141,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 894.65,
-       "dmg": 22425.468,
+       "dmg": 54339.141,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 3,
-     "dmg": 46314.178,
+     "dmg": 107469.404,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1341.975,
-       "dmg": 46314.178,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c3_cdm",
-      "lx_c3_mult"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 46314.178,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 1341.975,
-       "dmg": 46314.178,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c3_cdm",
-      "lx_c3_mult"
-     ]
-    },
-    {
-     "chain": 5,
-     "dmg": 46314.178,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 1341.975,
-       "dmg": 46314.178,
+       "dmg": 107469.404,
        "auto": 0
       }
      ],
      "buffIds": [
       "lx_c3_cdm",
       "lx_c3_mult",
-      "lx_c5_util"
+      "wp:露西:top:atk"
      ]
     },
     {
-     "chain": 6,
-     "dmg": 92628.356,
+     "chain": 4,
+     "dmg": 107469.404,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1341.975,
-       "dmg": 92628.356,
+       "dmg": 107469.404,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c3_cdm",
+      "lx_c3_mult",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 107469.404,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1341.975,
+       "dmg": 107469.404,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c3_cdm",
+      "lx_c3_mult",
+      "lx_c5_util",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 214938.808,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1341.975,
+       "dmg": 214938.808,
        "auto": 0
       }
      ],
@@ -338,14 +347,15 @@
       "lx_c3_mult",
       "lx_c5_util",
       "lx_c6_vulnH",
-      "lx_c6_vulnZ"
+      "lx_c6_vulnZ",
+      "wp:露西:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=46314.178 / c6=92628.356（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=107469.404 / c6=214938.808（共 3 档）"
   },
   {
    "id": "case/露西/r11",
@@ -365,107 +375,116 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 33864.433,
+     "dmg": 82056.892,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1789.29,
-       "dmg": 33864.433,
+       "dmg": 82056.892,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 1,
-     "dmg": 33864.433,
+     "dmg": 82056.892,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1789.29,
-       "dmg": 33864.433,
+       "dmg": 82056.892,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 2,
-     "dmg": 33864.433,
+     "dmg": 82056.892,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1789.29,
-       "dmg": 33864.433,
+       "dmg": 82056.892,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 3,
-     "dmg": 69938.49,
+     "dmg": 162288.272,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2683.935,
-       "dmg": 69938.49,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c3_cdm",
-      "lx_c3_mult"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 69938.49,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 2683.935,
-       "dmg": 69938.49,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c3_cdm",
-      "lx_c3_mult"
-     ]
-    },
-    {
-     "chain": 5,
-     "dmg": 69938.49,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 2683.935,
-       "dmg": 69938.49,
+       "dmg": 162288.272,
        "auto": 0
       }
      ],
      "buffIds": [
       "lx_c3_cdm",
       "lx_c3_mult",
-      "lx_c5_util"
+      "wp:露西:top:atk"
      ]
     },
     {
-     "chain": 6,
-     "dmg": 111901.585,
+     "chain": 4,
+     "dmg": 162288.272,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2683.935,
-       "dmg": 111901.585,
+       "dmg": 162288.272,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c3_cdm",
+      "lx_c3_mult",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 162288.272,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2683.935,
+       "dmg": 162288.272,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c3_cdm",
+      "lx_c3_mult",
+      "lx_c5_util",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 259661.235,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2683.935,
+       "dmg": 259661.235,
        "auto": 0
       }
      ],
@@ -474,14 +493,15 @@
       "lx_c3_mult",
       "lx_c5_util",
       "lx_c6_vulnH",
-      "lx_c6_vulnZ"
+      "lx_c6_vulnZ",
+      "wp:露西:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=69938.490 / c6=111901.585（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=162288.272 / c6=259661.235（共 3 档）"
   },
   {
    "id": "case/露西/z31",
@@ -501,113 +521,139 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5980.793,
+     "dmg": 19855.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 5980.793,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 5980.793,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 238.6,
-       "dmg": 5980.793,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 2,
-     "dmg": 5980.793,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 238.6,
-       "dmg": 5980.793,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 3,
-     "dmg": 5980.793,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 238.6,
-       "dmg": 5980.793,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 4,
-     "dmg": 5980.793,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 238.6,
-       "dmg": 5980.793,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 5,
-     "dmg": 5980.793,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 238.6,
-       "dmg": 5980.793,
+       "dmg": 19855.414,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lx_c5_util"
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
      ]
     },
     {
-     "chain": 6,
-     "dmg": 11961.586,
+     "chain": 1,
+     "dmg": 19855.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 11961.586,
+       "dmg": 19855.414,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 19855.414,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.6,
+       "dmg": 19855.414,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 19855.414,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.6,
+       "dmg": 19855.414,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 19855.414,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.6,
+       "dmg": 19855.414,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 19855.414,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.6,
+       "dmg": 19855.414,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c5_util",
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 39710.828,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 238.6,
+       "dmg": 39710.828,
        "auto": 0
       }
      ],
      "buffIds": [
       "lx_c5_util",
       "lx_c6_vulnH",
-      "lx_c6_vulnZ"
+      "lx_c6_vulnZ",
+      "wp:露西:1",
+      "wp:露西:2",
+      "wp:露西:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=11961.586（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=39710.828（共 2 档）"
   },
   {
    "id": "case/露西/e11",
@@ -627,113 +673,132 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6108.882,
+     "dmg": 18093.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 308.6,
-       "dmg": 6108.882,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 6108.882,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 308.6,
-       "dmg": 6108.882,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 2,
-     "dmg": 6108.882,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 308.6,
-       "dmg": 6108.882,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 3,
-     "dmg": 6108.882,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 308.6,
-       "dmg": 6108.882,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 4,
-     "dmg": 6108.882,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 308.6,
-       "dmg": 6108.882,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 5,
-     "dmg": 6108.882,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 308.6,
-       "dmg": 6108.882,
+       "dmg": 18093.685,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lx_c5_util"
+      "wp:露西:0",
+      "wp:露西:top:atk"
      ]
     },
     {
-     "chain": 6,
-     "dmg": 9774.211,
+     "chain": 1,
+     "dmg": 18093.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 308.6,
-       "dmg": 9774.211,
+       "dmg": 18093.685,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:0",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 18093.685,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 308.6,
+       "dmg": 18093.685,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:0",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 18093.685,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 308.6,
+       "dmg": 18093.685,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:0",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 18093.685,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 308.6,
+       "dmg": 18093.685,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:露西:0",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 18093.685,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 308.6,
+       "dmg": 18093.685,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c5_util",
+      "wp:露西:0",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 28949.896,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 308.6,
+       "dmg": 28949.896,
        "auto": 0
       }
      ],
      "buffIds": [
       "lx_c5_util",
       "lx_c6_vulnH",
-      "lx_c6_vulnZ"
+      "lx_c6_vulnZ",
+      "wp:露西:0",
+      "wp:露西:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=9774.211（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=28949.896（共 2 档）"
   },
   {
    "id": "case/露西/变1",
@@ -753,108 +818,115 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 2617.113,
+     "dmg": 6341.525,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 138.28,
-       "dmg": 2617.113,
+       "dmg": 6341.525,
        "auto": 0
       }
      ],
-     "buffIds": []
+     "buffIds": [
+      "wp:露西:top:atk"
+     ]
     },
     {
      "chain": 1,
-     "dmg": 2800.827,
+     "dmg": 6859.096,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 138.28,
-       "dmg": 2800.827,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c1_atk"
-     ]
-    },
-    {
-     "chain": 2,
-     "dmg": 2800.827,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 138.28,
-       "dmg": 2800.827,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c1_atk"
-     ]
-    },
-    {
-     "chain": 3,
-     "dmg": 2800.827,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 138.28,
-       "dmg": 2800.827,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c1_atk"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 2800.827,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 138.28,
-       "dmg": 2800.827,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "lx_c1_atk"
-     ]
-    },
-    {
-     "chain": 5,
-     "dmg": 2800.827,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 138.28,
-       "dmg": 2800.827,
+       "dmg": 6859.096,
        "auto": 0
       }
      ],
      "buffIds": [
       "lx_c1_atk",
-      "lx_c5_util"
+      "wp:露西:top:atk"
      ]
     },
     {
-     "chain": 6,
-     "dmg": 4481.323,
+     "chain": 2,
+     "dmg": 6859.096,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 138.28,
-       "dmg": 4481.323,
+       "dmg": 6859.096,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c1_atk",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 6859.096,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 138.28,
+       "dmg": 6859.096,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c1_atk",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6859.096,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 138.28,
+       "dmg": 6859.096,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c1_atk",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 6859.096,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 138.28,
+       "dmg": 6859.096,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "lx_c1_atk",
+      "lx_c5_util",
+      "wp:露西:top:atk"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 10974.554,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 138.28,
+       "dmg": 10974.554,
        "auto": 0
       }
      ],
@@ -862,14 +934,15 @@
       "lx_c1_atk",
       "lx_c5_util",
       "lx_c6_vulnH",
-      "lx_c6_vulnZ"
+      "lx_c6_vulnZ",
+      "wp:露西:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=2800.827 / c6=4481.323（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=6859.096 / c6=10974.554（共 3 档）"
   }
  ],
  "comps": [
@@ -1031,7 +1104,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 425,
+      "whiteAtk": 1012,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1041,7 +1114,7 @@
       "elem": 0.72,
       "skill": 0,
       "crit": 0.649,
-      "cdm": 0.87
+      "cdm": 1.356
      },
      "source": {
       "set": "official-appfeng",
@@ -1446,7 +1519,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 425,
+      "whiteAtk": 1012,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1456,7 +1529,7 @@
       "elem": 0.72,
       "skill": 0,
       "crit": 0.649,
-      "cdm": 0.87
+      "cdm": 1.356
      },
      "source": {
       "set": "official-appfeng",

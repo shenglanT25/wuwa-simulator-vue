@@ -5,11 +5,11 @@
  "canonKey": "秋水",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-11-22T09:26:19.463Z",
+ "generatedAt": "2026-11-22T11:32:25.251Z",
  "engine": {
-  "git": "effcdb6",
+  "git": "a2d7093",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
+  "htmlSha": "51e66c4802647de6f8bd0b90185a38c4fd65e9c45ea5a4980aac672421effb0f",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -181,7 +181,7 @@
   "mainsChoice": null,
   "skillType": "共鸣解放",
   "expect": {
-   "whiteAtk": 262,
+   "whiteAtk": 849,
    "atkPct": 0.835,
    "fixAtk": 380,
    "lifePct": 0.236,
@@ -190,9 +190,9 @@
    "erPct": 0,
    "elem": 0.72,
    "skill": 0,
-   "crit": 0.649,
+   "crit": 0.892,
    "cdm": 0.87,
-   "critTotal": 0.699,
+   "critTotal": 0.942,
    "cdmTotal": 2.37
   },
   "skillByType": {
@@ -229,126 +229,134 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 658.954,
+     "dmg": 1762.714,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 35.79,
-       "dmg": 658.954,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 658.954,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 35.79,
-       "dmg": 658.954,
+       "dmg": 1762.714,
        "auto": 0
       }
      ],
      "buffIds": [
-      "st_qs_c1"
+      "wp:秋水:top:er"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 1762.714,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 35.79,
+       "dmg": 1762.714,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 687.98,
+     "dmg": 1872.765,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 35.79,
-       "dmg": 687.98,
+       "dmg": 1872.765,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 687.98,
+     "dmg": 1872.765,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 35.79,
-       "dmg": 687.98,
+       "dmg": 1872.765,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 687.98,
+     "dmg": 1872.765,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 35.79,
-       "dmg": 687.98,
+       "dmg": 1872.765,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 759.704,
+     "dmg": 2068.007,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 35.79,
-       "dmg": 759.704,
+       "dmg": 2068.007,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 759.704,
+     "dmg": 2068.007,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 35.79,
-       "dmg": 759.704,
+       "dmg": 2068.007,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=687.980 / c5=759.704（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=1872.765 / c5=2068.007（共 3 档）"
   },
   {
    "id": "case/秋水/a7",
@@ -368,126 +376,134 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 1482.508,
+     "dmg": 3965.737,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 80.52,
-       "dmg": 1482.508,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 1482.508,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 80.52,
-       "dmg": 1482.508,
+       "dmg": 3965.737,
        "auto": 0
       }
      ],
      "buffIds": [
-      "st_qs_c1"
+      "wp:秋水:top:er"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 3965.737,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 80.52,
+       "dmg": 3965.737,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 1547.81,
+     "dmg": 4213.328,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 80.52,
-       "dmg": 1547.81,
+       "dmg": 4213.328,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 1547.81,
+     "dmg": 4213.328,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 80.52,
-       "dmg": 1547.81,
+       "dmg": 4213.328,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 1547.81,
+     "dmg": 4213.328,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 80.52,
-       "dmg": 1547.81,
+       "dmg": 4213.328,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 1709.174,
+     "dmg": 4652.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 80.52,
-       "dmg": 1709.174,
+       "dmg": 4652.583,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 1709.174,
+     "dmg": 4652.583,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 80.52,
-       "dmg": 1709.174,
+       "dmg": 4652.583,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=1547.810 / c5=1709.174（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=4213.328 / c5=4652.583（共 3 档）"
   },
   {
    "id": "case/秋水/e11",
@@ -507,95 +523,101 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 878.88,
+     "dmg": 2351.02,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 59.65,
-       "dmg": 878.88,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 878.88,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 59.65,
-       "dmg": 878.88,
+       "dmg": 2351.02,
        "auto": 0
       }
      ],
      "buffIds": [
-      "st_qs_c1"
+      "wp:秋水:top:er"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 2351.02,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 59.65,
+       "dmg": 2351.02,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 917.593,
+     "dmg": 2497.801,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 59.65,
-       "dmg": 917.593,
+       "dmg": 2497.801,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 917.593,
+     "dmg": 2497.801,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 59.65,
-       "dmg": 917.593,
+       "dmg": 2497.801,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 1192.871,
+     "dmg": 3247.141,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 77.545,
-       "dmg": 1192.871,
+       "dmg": 3247.141,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "qs_c4_mult",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 1348.273,
+     "dmg": 3670.166,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 77.545,
-       "dmg": 1348.273,
+       "dmg": 3670.166,
        "auto": 0
       }
      ],
@@ -603,18 +625,19 @@
       "ch__2_atk_77",
       "ch__5_elem_78",
       "qs_c4_mult",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 1348.273,
+     "dmg": 3670.166,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 77.545,
-       "dmg": 1348.273,
+       "dmg": 3670.166,
        "auto": 0
       }
      ],
@@ -622,14 +645,15 @@
       "ch__2_atk_77",
       "ch__5_elem_78",
       "qs_c4_mult",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=917.593 / c4=1192.871 / c5=1348.273（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=2497.801 / c4=3247.141 / c5=3670.166（共 4 档）"
   },
   {
    "id": "case/秋水/r1",
@@ -649,112 +673,119 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5617.334,
+     "dmg": 15026.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 5617.334,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 5617.334,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 397.62,
-       "dmg": 5617.334,
+       "dmg": 15026.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "st_qs_c1"
+      "wp:秋水:top:er"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 15026.47,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 397.62,
+       "dmg": 15026.47,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 5864.766,
+     "dmg": 15964.613,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 5864.766,
+       "dmg": 15964.613,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 5864.766,
+     "dmg": 15964.613,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 5864.766,
+       "dmg": 15964.613,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 5864.766,
+     "dmg": 15964.613,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 5864.766,
+       "dmg": 15964.613,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 6661.609,
+     "dmg": 18133.718,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 6661.609,
+       "dmg": 18133.718,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 7034.566,
+     "dmg": 18762.786,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 7034.566,
+       "dmg": 18762.786,
        "auto": 0
       }
      ],
@@ -762,14 +793,15 @@
       "ch__2_atk_77",
       "ch__5_elem_78",
       "qs_c6_crit",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=5864.766 / c5=6661.609 / c6=7034.566（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=15964.613 / c5=18133.718 / c6=18762.786（共 4 档）"
   },
   {
    "id": "case/秋水/s1",
@@ -789,126 +821,134 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 3024.957,
+     "dmg": 8091.815,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 214.12,
-       "dmg": 3024.957,
-       "auto": 0
-      }
-     ],
-     "buffIds": []
-    },
-    {
-     "chain": 1,
-     "dmg": 3024.957,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 214.12,
-       "dmg": 3024.957,
+       "dmg": 8091.815,
        "auto": 0
       }
      ],
      "buffIds": [
-      "st_qs_c1"
+      "wp:秋水:top:er"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 8091.815,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 214.12,
+       "dmg": 8091.815,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 3158.201,
+     "dmg": 8597.01,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 214.12,
-       "dmg": 3158.201,
+       "dmg": 8597.01,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 3158.201,
+     "dmg": 8597.01,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 214.12,
-       "dmg": 3158.201,
+       "dmg": 8597.01,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 3158.201,
+     "dmg": 8597.01,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 214.12,
-       "dmg": 3158.201,
+       "dmg": 8597.01,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 3587.304,
+     "dmg": 9765.082,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 214.12,
-       "dmg": 3587.304,
+       "dmg": 9765.082,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 3587.304,
+     "dmg": 9765.082,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 214.12,
-       "dmg": 3587.304,
+       "dmg": 9765.082,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_77",
       "ch__5_elem_78",
-      "st_qs_c1"
+      "st_qs_c1",
+      "wp:秋水:top:er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=3158.201 / c5=3587.304（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=8597.010 / c5=9765.082（共 3 档）"
   }
  ],
  "comps": [
@@ -1070,7 +1110,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 262,
+      "whiteAtk": 849,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1079,7 +1119,7 @@
       "erPct": 0,
       "elem": 0.72,
       "skill": 0,
-      "crit": 0.649,
+      "crit": 0.892,
       "cdm": 0.87
      },
      "source": {
@@ -1289,24 +1329,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 7034.566,
+    "targetDmg": 18762.786,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.62,
-      "dmg": 7034.566,
+      "dmg": 18762.786,
       "auto": 0
      }
     ],
-    "soloDmg": 7034.566,
+    "soloDmg": 18762.786,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__2_atk_77",
      "ch__5_elem_78",
      "mtf_outro_hv",
      "qs_c6_crit",
-     "st_qs_c1"
+     "st_qs_c1",
+     "wp:秋水:top:er"
     ],
     "ratio": 1,
     "compare": "ratio-range",
@@ -1478,7 +1519,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 262,
+      "whiteAtk": 849,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1487,7 +1528,7 @@
       "erPct": 0,
       "elem": 0.72,
       "skill": 0,
-      "crit": 0.649,
+      "crit": 0.892,
       "cdm": 0.87
      },
      "source": {
@@ -1697,22 +1738,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 909.356,
+    "targetDmg": 2432.545,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 35.79,
-      "dmg": 909.356,
+      "dmg": 2432.545,
       "auto": 0
      }
     ],
-    "soloDmg": 658.954,
+    "soloDmg": 1762.714,
     "soloHits": 1,
     "targetBuffIds": [
-     "mtf_outro_hv"
+     "mtf_outro_hv",
+     "wp:秋水:top:er"
     ],
-    "ratio": 1.379999211,
+    "ratio": 1.379999818,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

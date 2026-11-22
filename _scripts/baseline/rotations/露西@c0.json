@@ -248,110 +248,168 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 131103,
-  "cumRaw": 131103.044,
+  "cum": 423866,
+  "cumRaw": 423865.517,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2299.342,
-    "buffIds": []
+    "dmg": 5571.535,
+    "buffIds": [
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 1149.955,
-    "buffIds": []
+    "dmg": 2786.455,
+    "buffIds": [
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 2274.927,
-    "buffIds": []
+    "dmg": 5512.376,
+    "buffIds": [
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "a04",
     "idx": 4,
-    "dmg": 2935.262,
-    "buffIds": []
+    "dmg": 7112.432,
+    "buffIds": [
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "z01",
     "idx": 5,
-    "dmg": 1846.626,
-    "buffIds": []
+    "dmg": 4474.559,
+    "buffIds": [
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "z02",
     "idx": 6,
-    "dmg": 7126.819,
-    "buffIds": []
+    "dmg": 17268.993,
+    "buffIds": [
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "e01",
     "idx": 7,
-    "dmg": 595.448,
-    "buffIds": []
+    "dmg": 1763.636,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "e11",
     "idx": 8,
-    "dmg": 6108.882,
-    "buffIds": []
+    "dmg": 18093.685,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "e21",
     "idx": 9,
-    "dmg": 6478.858,
-    "buffIds": []
+    "dmg": 23992.193,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "z31",
     "idx": 10,
-    "dmg": 22128.935,
-    "buffIds": []
+    "dmg": 86364.95,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:2",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "r01",
     "idx": 11,
-    "dmg": 22425.468,
-    "buffIds": []
+    "dmg": 83044.901,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "z41",
     "idx": 12,
-    "dmg": 1993.514,
-    "buffIds": []
+    "dmg": 7382.285,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "r11",
     "idx": 13,
-    "dmg": 33864.433,
-    "buffIds": []
+    "dmg": 101139.89,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "r11b",
     "idx": 14,
-    "dmg": 17257.463,
-    "buffIds": []
+    "dmg": 51541.33,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "变1",
     "idx": 15,
-    "dmg": 2617.113,
-    "buffIds": []
+    "dmg": 7816.298,
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "延1",
     "idx": 16,
     "dmg": 0,
-    "buffIds": []
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
+    ]
    },
    {
     "sid": "谐1",
     "idx": 17,
     "dmg": 0,
-    "buffIds": []
+    "buffIds": [
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:2",
+     "wp:露西:top:atk"
+    ]
    }
   ],
   "hitCount": 17,

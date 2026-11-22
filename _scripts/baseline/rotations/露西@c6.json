@@ -248,182 +248,220 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 454000,
-  "cumRaw": 453999.88,
+  "cum": 1471610,
+  "cumRaw": 1471610.235,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 3678.947,
+    "dmg": 8914.456,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 1839.928,
+    "dmg": 4458.329,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 3639.884,
+    "dmg": 8819.801,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "a04",
     "idx": 4,
-    "dmg": 4696.419,
+    "dmg": 11379.891,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "z01",
     "idx": 5,
-    "dmg": 3693.253,
+    "dmg": 8949.119,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "z02",
     "idx": 6,
-    "dmg": 14253.639,
+    "dmg": 34537.986,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "e01",
     "idx": 7,
-    "dmg": 952.716,
+    "dmg": 2821.818,
     "buffIds": [
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "e11",
     "idx": 8,
-    "dmg": 10860.838,
+    "dmg": 31582.902,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "z21",
     "idx": 9,
-    "dmg": 24540.219,
+    "dmg": 94621.121,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:2",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "e21",
     "idx": 10,
-    "dmg": 14095.356,
+    "dmg": 51567.985,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "z31",
     "idx": 11,
-    "dmg": 85877.678,
+    "dmg": 331123.458,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:2",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "r01",
     "idx": 12,
-    "dmg": 100760.784,
+    "dmg": 353016.706,
     "buffIds": [
      "lx_c3_cdm",
      "lx_c3_mult",
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "z41",
     "idx": 13,
-    "dmg": 4337.075,
+    "dmg": 15867.226,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "r11",
     "idx": 14,
-    "dmg": 124913.397,
+    "dmg": 350240.736,
     "buffIds": [
      "lx_c3_cdm",
      "lx_c3_mult",
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "r11b",
     "idx": 15,
-    "dmg": 50857.341,
+    "dmg": 148905.819,
     "buffIds": [
      "lx_c3_r11b",
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
     "sid": "变1",
     "idx": 16,
-    "dmg": 5002.407,
+    "dmg": 14802.886,
     "buffIds": [
      "lx_c1_atk",
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
@@ -435,7 +473,10 @@
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:top:atk"
     ]
    },
    {
@@ -450,7 +491,11 @@
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
-     "lx_c6_vulnZ"
+     "lx_c6_vulnZ",
+     "wp:露西:0",
+     "wp:露西:1",
+     "wp:露西:2",
+     "wp:露西:top:atk"
     ]
    }
   ],

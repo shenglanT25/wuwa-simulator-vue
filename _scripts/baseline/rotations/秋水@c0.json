@@ -213,68 +213,89 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 13937,
-  "cumRaw": 13936.862,
+  "cum": 37281,
+  "cumRaw": 37281.355,
   "hits": [
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 449.392,
-    "buffIds": []
+    "dmg": 1202.133,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 749.034,
-    "buffIds": []
+    "dmg": 2003.68,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 878.88,
-    "buffIds": []
+    "dmg": 2351.02,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "a1",
     "idx": 4,
-    "dmg": 449.392,
-    "buffIds": []
+    "dmg": 1202.133,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "空1",
     "idx": 5,
-    "dmg": 842.699,
-    "buffIds": []
+    "dmg": 2254.235,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "a6",
     "idx": 6,
-    "dmg": 658.954,
-    "buffIds": []
+    "dmg": 1762.714,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 5617.334,
-    "buffIds": []
+    "dmg": 15026.47,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "a7",
     "idx": 8,
-    "dmg": 1482.508,
-    "buffIds": []
+    "dmg": 3965.737,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 9,
-    "dmg": 2808.667,
-    "buffIds": []
+    "dmg": 7513.235,
+    "buffIds": [
+     "wp:秋水:top:er"
+    ]
    },
    {
     "sid": "延1",
     "idx": 10,
     "dmg": 0,
-    "buffIds": []
+    "buffIds": [
+     "wp:秋水:0",
+     "wp:秋水:top:er"
+    ]
    }
   ],
   "hitCount": 10,

@@ -5,11 +5,11 @@
  "canonKey": "心",
  "elem": "导电",
  "role": "主C（同奏/",
- "generatedAt": "2026-11-22T09:26:20.382Z",
+ "generatedAt": "2026-11-22T11:32:25.318Z",
  "engine": {
-  "git": "effcdb6",
+  "git": "a2d7093",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
+  "htmlSha": "51e66c4802647de6f8bd0b90185a38c4fd65e9c45ea5a4980aac672421effb0f",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -1359,7 +1359,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 400,
+      "whiteAtk": 900,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1369,7 +1369,7 @@
       "elem": 0.72,
       "skill": 0,
       "crit": 0.649,
-      "cdm": 0.87
+      "cdm": 1.59
      },
      "source": {
       "set": "official-appfeng",
@@ -1405,23 +1405,26 @@
     }
    ],
    "expect": {
-    "targetDmg": 9646.675,
+    "targetDmg": 27211.398,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.66,
-      "dmg": 9646.675,
+      "dmg": 27211.398,
       "auto": 0
      }
     ],
-    "soloDmg": 8038.896,
+    "soloDmg": 22676.165,
     "soloHits": 1,
     "targetBuffIds": [
      "lbk_mod_cdm",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk",
      "xin_outro_elem"
     ],
-    "ratio": 1.199999975,
+    "ratio": 1.2,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1765,7 +1768,7 @@
       ]
      },
      "expect": {
-      "whiteAtk": 400,
+      "whiteAtk": 900,
       "atkPct": 0.835,
       "fixAtk": 380,
       "lifePct": 0.236,
@@ -1775,7 +1778,7 @@
       "elem": 0.72,
       "skill": 0,
       "crit": 0.649,
-      "cdm": 0.87
+      "cdm": 1.59
      },
      "source": {
       "set": "official-appfeng",
@@ -1811,20 +1814,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 8038.896,
+    "targetDmg": 22676.165,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.66,
-      "dmg": 8038.896,
+      "dmg": 22676.165,
       "auto": 0
      }
     ],
-    "soloDmg": 8038.896,
+    "soloDmg": 22676.165,
     "soloHits": 1,
     "targetBuffIds": [
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ],
     "ratio": 1,
     "compare": "ratio-exact",

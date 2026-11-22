@@ -19228,6 +19228,116 @@ ${INJ}
     add("C461", "通用通道等价双算守卫(v447)", c461, n461);
   }
 
+  // ============================================================
+  //  C462（v448）武器 `skilldeep` **不得越界给队友** —— 补算循环的归属判据（常驻断言）
+  //  缺陷：`Engine.Damage.hit` 里 `deepMult` 的 `skilldeep` 是**第二遍补算循环**（主循环 case 累加的那个
+  //  变量不进公式），那一遍漏了主循环的归属过滤 → 任何角色武器的技能加深越界加给**全队每个人**。
+  //  实证：露西专武「蜃影」`skilldeep`（重击 +0.30，self，无 team:true）被加到队友赞妮 →
+  //        `comp/露西~赞妮/z13/c3NoHack` 赞妮 z13 deepMult 1.5→1.8、比值 ×1→×1.2。
+  //  本测试守四件事（③④ 都带反向自证）：
+  //    ① 结构：判据只剩**一处**（`ownHit(b)` 被主循环 + 两处补算循环共用），旧内联写法 0 处 ——
+  //       防止将来又有人复制一份判据、再漏一处（D156 同一件事的判据收成一个函数）；
+  //    ② 现状快照：带 `skilldeep` 谐振的 7 把武器**全部 self**（无 team 标记）——
+  //       结构事实照打，不判「该不该 team」（官方谐振原文缺失，登记在报告 §10，不猜）；
+  //    ③ 直调三分支：同一条「非 team 的武器 skilldeep」→ 别人不吃 / 带 team:true 照旧整队吃 /
+  //       owner 自己照旧吃。**反向自证 = 第一条**：过滤被摘掉时"别人不吃"会变成 +0.37 → 必红；
+  //    ④ 全库扫描 + 真轴对拍：对 60 角色全部技能逐个比 deepMult（不得有任何一分来自别人的非 team 条目）；
+  //       真轴「露西 e01（附加骇破偏移）→ 赞妮 z13」带不带「蜃影」必须逐位相同，而"露西自己的重击"
+  //       必须照旧多 0.30（自证不是把武器效果整体丢掉）。
+  // ============================================================
+  let c462 = false, n462 = "";
+  try {
+    const html462 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const code462 = html462.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+    const ownHitUses = (code462.match(/ownHit\(b\)/g) || []).length;   // 主循环 1 + skilldeep 补算 1 + vuln 补算 1
+    const oldInline462 = (code462.match(/if \(b\.owner && !b\.team && !chrSame\(b\.owner, chr\)\) continue;/g) || []).length;
+    const o = JSON.parse(run(`(function(){
+      CHAR_DB.forEach(function(c){ try { ensureChar(c.k); } catch(e) {} });
+      var out = {};
+      // ② 带 skilldeep 谐振的 7 把武器：逐阶列出（含 team 标记）
+      var WANT = ["白昼之脊","昭日译注","钢影拳-21丁型","天之苍苍","玉阙玄华","光影双生","蜃影"];
+      out.wp = {};
+      Object.keys(window.DATA_WEAPON_DB || {}).forEach(function(wt){
+        (window.DATA_WEAPON_DB[wt] || []).forEach(function(w){
+          if (WANT.indexOf(w.n) < 0) return;
+          var rows = [];
+          Object.keys(w.reso || {}).forEach(function(lv){
+            (w.reso[lv].eff || []).forEach(function(e){
+              if (e.z !== "skilldeep") return;
+              rows.push({ lv: +lv, v: e.v, k: e.k || null, team: !!e.team, dur: e.dur || null });
+            });
+          });
+          if (rows.length) out.wp[w.n] = rows;
+        });
+      });
+      out.wpNames = Object.keys(out.wp).sort();
+      out.wpTeam = 0;
+      Object.keys(out.wp).forEach(function(n){ out.wp[n].forEach(function(r){ if (r.team) out.wpTeam++; }); });
+      // ③ 直调三分支
+      var fake = { id: "t462_wp", name: "测试·武器技能加深", zone: "skilldeep", type: "重击",
+                   value: 0.37, owner: "露西", chr: "露西", dur: 999 };
+      function dm(chr, sid, buffs){
+        return Engine.Damage.hit(chr, sid, buffs, whiteAtkOf(chr), null, 1, null, {}).deepMult;
+      }
+      out.zanBase = dm("赞妮","z13",[]);
+      out.zanLeak = dm("赞妮","z13",[fake]);                                   // 必须 == zanBase
+      out.zanTeam = dm("赞妮","z13",[Object.assign({}, fake, {team:true})]);   // 必须 zanBase+0.37
+      out.lxBase = dm("露西","z31",[]);
+      out.lxSelf = dm("露西","z31",[fake]);                                    // 必须 lxBase+0.37
+      // ④ 全库扫描：拿一条「装在一个不存在角色身上的」非 team 条目 —— 对**任何**角色任何技能都不得加一分
+      //   （owner 用占位键而不是 露西，否则 露西 自己的技能会被算成"越界"，把断言变成恒真）
+      var fakeFar = { id: "t462_wp_far", name: "测试·别人的武器技能加深", zone: "skilldeep", type: "重击",
+                      value: 0.37, owner: "__v448_other", chr: "__v448_other", dur: 999 };
+      var bad = [];
+      Object.keys(CHARS).forEach(function(chr){
+        (SKILLS[chr] || []).forEach(function(sd){
+          try {
+            var b0 = dm(chr, sd.id, []), b1 = dm(chr, sd.id, [fakeFar]);
+            if (Math.abs(b1 - b0) > 1e-12) bad.push(chr + "/" + sd.id + " " + b0 + "→" + b1);
+          } catch (e) {}
+        });
+      });
+      out.badN = bad.length; out.bad = bad.slice(0, 6);
+      out.scanSkills = Object.keys(SKILLS).reduce(function(n, k){ return n + (SKILLS[k] || []).length; }, 0);
+      // ⑤ 真轴对拍（露西 e01 附加骇破·偏移 → 赞妮 z13 重击；同一把「蜃影」）
+      var wpSnap = {};
+      Object.keys(ECHO_CONFIG).forEach(function(k){ wpSnap[k] = ECHO_CONFIG[k].weaponName || ""; });
+      function axisDmg(rows, chr, sid){
+        var r = runSimulation(rows, null);
+        var h = r.hits.filter(function(x){ return x.chr === chr && x.sid === sid; })[0] || {};
+        return { dmg: h.dmg, deepMult: (h.detail || {}).deepMult };
+      }
+      var AX = [{t:1,chr:"露西",skill:"e01",mult:null,times:1,res:0,note:""},
+                {t:2,chr:"赞妮",skill:"z13",mult:null,times:1,res:0,note:""},
+                {t:3,chr:"露西",skill:"z31",mult:null,times:1,res:0,note:""}];
+      Object.keys(ECHO_CONFIG).forEach(function(k){ ECHO_CONFIG[k].weaponName = ""; });
+      out.noMate = axisDmg(AX, "赞妮", "z13");   out.noSelf = axisDmg(AX, "露西", "z31");
+      ECHO_CONFIG["露西"].weaponName = "蜃影"; ECHO_CONFIG["露西"].weapon = 1;
+      out.wpMate = axisDmg(AX, "赞妮", "z13");   out.wpSelf = axisDmg(AX, "露西", "z31");
+      Object.keys(ECHO_CONFIG).forEach(function(k){ ECHO_CONFIG[k].weaponName = wpSnap[k]; });
+      return JSON.stringify(out);
+    })()`));
+    const near462 = (a, b) => Math.abs(a - b) < 1e-12;
+    c462 = ownHitUses >= 3 && oldInline462 === 0
+      && o.wpNames.length === 7 && o.wpTeam === 0
+      && near462(o.zanLeak, o.zanBase)                       // 越界必须 0（反向自证：摘过滤 → 这里 +0.37）
+      && near462(o.zanTeam - o.zanBase, 0.37)                // team:true 照旧整队生效
+      && near462(o.lxSelf - o.lxBase, 0.37)                  // owner 自己照旧吃
+      && o.badN === 0 && o.scanSkills > 1000
+      && near462(o.wpMate.dmg, o.noMate.dmg)                 // 队友逐位不变
+      && near462(o.wpMate.deepMult, o.noMate.deepMult)
+      && near462(o.wpSelf.deepMult - o.noSelf.deepMult, 0.30);   // 露西自己的重击仍 +0.30（不是把效果丢掉）
+    n462 = "① 判据同源：源码 `ownHit(b)` " + ownHitUses + " 处（主循环 + skilldeep 补算 + vuln 补算）、旧内联写法 " + oldInline462 + " 处"
+      + "｜② 带 skilldeep 谐振的武器 " + o.wpNames.length + " 把（" + o.wpNames.join("/") + "），其中 team 标记 " + o.wpTeam + " 条（现状全 self，归属待官方原文核对）"
+      + "｜③ 直调：赞妮 z13 基准 deepMult " + o.zanBase + " → 塞一条「露西装武器」的非 team skilldeep+0.37 = " + o.zanLeak
+      + "（应相等）/ 同条 team:true = " + o.zanTeam + "（照旧生效）/ 露西自己 z31 " + o.lxBase + "→" + o.lxSelf
+      + "｜④ 全库 " + o.scanSkills + " 条技能逐条比：越界 " + o.badN + " 处" + (o.badN ? " " + JSON.stringify(o.bad) : "")
+      + "｜⑤ 真轴（露西 e01 → 赞妮 z13 → 露西 z31）：赞妮带「蜃影」" + o.wpMate.dmg + " vs 不带 " + o.noMate.dmg
+      + "（deepMult " + o.wpMate.deepMult + " vs " + o.noMate.deepMult + "）；露西自己的重击 deepMult " + o.noSelf.deepMult + " → " + o.wpSelf.deepMult;
+    add("C462", "武器skilldeep不越界(v448)", c462, n462);
+  } catch (e) { n462 = String(e.message); }
+  if (!c462 && !n462) { n462 = "未执行"; add("C462", "武器skilldeep不越界(v448)", false, n462); }
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

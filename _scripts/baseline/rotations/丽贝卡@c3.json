@@ -243,131 +243,153 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 88043,
-  "cumRaw": 88042.634,
+  "cum": 231840,
+  "cumRaw": 231840.105,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2229.365,
+    "dmg": 5363.055,
     "buffIds": [
      "lbk_c1_mult",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 2900.419,
+    "dmg": 6977.369,
     "buffIds": [
      "lbk_c1_mult",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 3331.009,
+    "dmg": 8013.215,
     "buffIds": [
      "lbk_c1_mult",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 1024.926,
+    "dmg": 2465.604,
     "buffIds": [
      "lbk_c1_mult",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "s01",
     "idx": 5,
-    "dmg": 6405.483,
+    "dmg": 15409.299,
     "buffIds": [
      "lbk_c1_mult",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 5418.458,
+    "dmg": 13034.868,
     "buffIds": [
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 5418.458,
+    "dmg": 13034.868,
     "buffIds": [
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z31",
     "idx": 8,
-    "dmg": 8038.896,
+    "dmg": 22676.165,
     "buffIds": [
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z41",
     "idx": 9,
-    "dmg": 6513.515,
+    "dmg": 18818.757,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_gy_atk",
      "lbk_hb30",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z11",
     "idx": 10,
-    "dmg": 3597.723,
+    "dmg": 9735.093,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_gy_atk",
-     "lbk_hb30"
+     "lbk_hb30",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "r01",
     "idx": 11,
-    "dmg": 1031.317,
+    "dmg": 2800.291,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
      "lbk_gy_atk",
      "lbk_gy_atk2",
      "lbk_hb30",
-     "reb_c3_mult"
+     "reb_c3_mult",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "r02",
     "idx": 12,
-    "dmg": 27000.977,
+    "dmg": 73314.615,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
      "lbk_gy_atk",
      "lbk_gy_atk2",
      "lbk_hb30",
-     "reb_c3_mult"
+     "reb_c3_mult",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "变01",
     "idx": 13,
-    "dmg": 8646.908,
+    "dmg": 22969.661,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
@@ -375,13 +397,17 @@
      "lbk_gy_atk2",
      "lbk_hb30",
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "变11",
     "idx": 14,
-    "dmg": 6485.181,
+    "dmg": 17227.246,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
@@ -389,7 +415,11 @@
      "lbk_gy_atk2",
      "lbk_hb30",
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
@@ -401,7 +431,11 @@
      "lbk_c2_elem",
      "lbk_gy_atk",
      "lbk_gy_atk2",
-     "lbk_hb30"
+     "lbk_hb30",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
@@ -417,7 +451,11 @@
      "lbk_hb30",
      "lbk_mod_cdm",
      "lbk_mod_def",
-     "reb_c3_mult"
+     "reb_c3_mult",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    }
   ],

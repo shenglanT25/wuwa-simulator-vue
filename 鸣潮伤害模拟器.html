@@ -5737,6 +5737,14 @@
       const appliedBuffIds = [];
       const activeStates = new Set();
       for (const _b of activeBuffs) if (_b.zone === "utility" && _b.state) activeStates.add(_b.state);
+      /* ★ v448：**「武器/角色归属」判据的唯一出处**（D182）——「非队伍类 buff 只作用于它的 owner」。
+         此前这条判据只写在下面主循环里，而 `skilldeep` 与按技能类型的 `vuln` 是**第二遍补算循环**
+         （本函数尾部两个 `for (const b of activeBuffs)`），那两处漏了同一条过滤 →
+         任何角色武器的 `skilldeep`（如露西专武「蜃影」重击 +30%）都会越界加给**全队每个人**。
+         实证：`comp/露西~赞妮/z13/c3NoHack` 赞妮 z13 的 deepMult 1.5 → 1.8（比值 ×1 → ×1.2）。
+         改法遵 D156「同一件事的判据收成一个函数」：主循环与两处补算循环共用本函数，不再各自写一遍。
+         ★ 口径与 v369 一致：`owner` 也是角色键（weaponResoBuffs 用拼音键写）→ 必须 chrSame，不能 `!==` 比。 */
+      const ownHit = function (b) { return !(b.owner && !b.team && !chrSame(b.owner, chr)); };
       for (const b of activeBuffs) {
         // onlySkills = 该 buff 只对指定技能生效（与 skills=触发条件 区分）
         if (b.onlySkills && b.onlySkills.indexOf(sid) < 0) continue;
@@ -5750,7 +5758,8 @@
         if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
         // 武器谐振归属：非队伍类只作用于装该武器的角色
         // v369：owner 也是角色键（weaponResoBuffs 用拼音键写）→ 必须 chrSame，不能直接 !== 比
-        if (b.owner && !b.team && !chrSame(b.owner, chr)) continue;
+        // v448：判据抽成 `ownHit()`（本函数开头），与尾部两处补算循环同源
+        if (!ownHit(b)) continue;
         // forChr：只对指定角色生效（如【同奏增益】只给「可响应同奏」的角色）
         if (b.forChr && !(Array.isArray(b.forChr) ? b.forChr : [b.forChr]).some(function (c) { return chrSame(c, chr); })) continue;
         // 角色专属：没有 team/forChr/scope:team|onfield 的 buff，只作用于归属角色
@@ -6038,12 +6047,18 @@
       }
       if (effectDeep) deepMult = 1 + deep + effectDeep;
       else if (!sdEffect) deepMult = 1 + deep + elemdeep;  // 无效应的技能吃属性加深
+      // ★ v448：这一遍是**补算循环**（主循环里 `case "skilldeep"` 的累加结果不进 deepMult —— 见下），
+      //   所以它必须自己过一遍归属判据，且与主循环**同源**（`ownHit`）。
+      //   漏这条 = 任何角色武器的技能加深越界加给全队（蜃影 → 赞妮 z13 1.5→1.8，比值 ×1→×1.2）。
       for (const b of activeBuffs) {
+        if (!ownHit(b)) continue;
         if (b.zone === "skilldeep" && b.type && typeHit(b.type)) deepMult += b.value;
       }
       if (noBuff) { deepMult = 1; }
       // 易伤区（官方「目标受到…伤害提升/加深」）：全局 + 按技能类型（b.type 存在时需匹配 sdTypes）
+      // ★ v448：同一类补算循环，归属判据同源（`ownHit`）—— 否则带 type 的武器 `vuln` 同样会越界给队友。
       for (const b of activeBuffs) {
+        if (!ownHit(b)) continue;
         if (b.zone === "vuln" && b.type && typeHit(b.type)) vuln += b.value;
       }
       const vulnMult = noBuff ? 1 : (1 + vuln);

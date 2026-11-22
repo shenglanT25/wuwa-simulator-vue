@@ -243,112 +243,125 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 139065,
-  "cumRaw": 139065.18,
+  "cum": 377559,
+  "cumRaw": 377558.842,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 2365.224,
+    "dmg": 5625.828,
     "buffIds": [
      "lbk_c1_mult",
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "a02",
     "idx": 2,
-    "dmg": 3077.172,
+    "dmg": 7319.239,
     "buffIds": [
      "lbk_c1_mult",
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "a03",
     "idx": 3,
-    "dmg": 3534.003,
+    "dmg": 8405.838,
     "buffIds": [
      "lbk_c1_mult",
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 1087.385,
+    "dmg": 2586.412,
     "buffIds": [
      "lbk_c1_mult",
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "s01",
     "idx": 5,
-    "dmg": 6795.837,
+    "dmg": 16164.307,
     "buffIds": [
      "lbk_c1_mult",
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 6050.38,
+    "dmg": 14391.193,
     "buffIds": [
      "lbk_c4_cdm",
      "lbk_c4_def",
      "lbk_c6_skl",
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 6050.38,
+    "dmg": 14391.193,
     "buffIds": [
      "lbk_c4_cdm",
      "lbk_c4_def",
      "lbk_c6_skl",
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z31",
     "idx": 8,
-    "dmg": 8528.791,
+    "dmg": 24407.764,
     "buffIds": [
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z31",
     "idx": 9,
-    "dmg": 19302.7,
+    "dmg": 55240.627,
     "buffIds": [
      "lbk_c4_cdm",
      "lbk_c6_skl",
-     "lbk_mod_cdm"
+     "lbk_mod_cdm",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z41",
     "idx": 10,
-    "dmg": 7971.369,
+    "dmg": 23337.177,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_def",
@@ -356,13 +369,16 @@
      "lbk_c6_skl",
      "lbk_gy_atk",
      "lbk_hb30",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z41",
     "idx": 11,
-    "dmg": 25775.066,
+    "dmg": 75459.723,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_def",
@@ -370,25 +386,31 @@
      "lbk_c6_skl",
      "lbk_gy_atk",
      "lbk_hb30",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "z11",
     "idx": 12,
-    "dmg": 3597.723,
+    "dmg": 9735.093,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c5_skl",
      "lbk_c6_skl",
      "lbk_gy_atk",
-     "lbk_hb30"
+     "lbk_hb30",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "r01",
     "idx": 13,
-    "dmg": 1031.317,
+    "dmg": 2800.291,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
@@ -397,13 +419,16 @@
      "lbk_gy_atk",
      "lbk_gy_atk2",
      "lbk_hb30",
-     "reb_c3_mult"
+     "reb_c3_mult",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "r02",
     "idx": 14,
-    "dmg": 27000.977,
+    "dmg": 73314.615,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
@@ -412,13 +437,16 @@
      "lbk_gy_atk",
      "lbk_gy_atk2",
      "lbk_hb30",
-     "reb_c3_mult"
+     "reb_c3_mult",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "变01",
     "idx": 15,
-    "dmg": 9655.346,
+    "dmg": 25359.737,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
@@ -430,13 +458,17 @@
      "lbk_gy_atk2",
      "lbk_hb30",
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
     "sid": "变11",
     "idx": 16,
-    "dmg": 7241.51,
+    "dmg": 19019.803,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c2_elem",
@@ -448,7 +480,11 @@
      "lbk_gy_atk2",
      "lbk_hb30",
      "lbk_mod_cdm",
-     "lbk_mod_def"
+     "lbk_mod_def",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
@@ -462,7 +498,11 @@
      "lbk_c6_skl",
      "lbk_gy_atk",
      "lbk_gy_atk2",
-     "lbk_hb30"
+     "lbk_hb30",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    },
    {
@@ -482,7 +522,11 @@
      "lbk_hb30",
      "lbk_mod_cdm",
      "lbk_mod_def",
-     "reb_c3_mult"
+     "reb_c3_mult",
+     "wp:丽贝卡:0",
+     "wp:丽贝卡:1",
+     "wp:丽贝卡:2",
+     "wp:丽贝卡:top:atk"
     ]
    }
   ],
