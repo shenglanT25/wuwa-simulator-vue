@@ -21673,6 +21673,120 @@ ${INJ}
   } catch (e) { n488 = String(e.message); }
   add("C488", "西格莉卡语义共鸣层数/ER(v462)", c488, n488);
 
+  // C489 布兰特推荐套装【无惧浪涛之勇】2/5 件套接线（v463 M3c · v459 建模判据重审 ★5）
+  //   原文（`data\声骸-套装.js` 的 `wjltzy`，由 `_scripts\gen_echo_set.py` 从库街区官方 WIKI 合鸣 1219 生成）逐字：
+  //     p2「共鸣效率提升10%」
+  //     p5「角色攻击提升15%，共鸣效率达到250%后，当前角色全属性伤害提升30%。」
+  //   接线前 `wjltzy` 在 `鸣潮伤害模拟器.html` 与 `data\增益-BUFFS.js` 里**都是 0 命中**
+  //   （套装表有条目、没有任何读者）⇒ 布兰特 4 张输出轴（spec.set = wjltzy）整条套装都没算。
+  //   判据四组（成对 + 反向自证）：
+  //     ① **形状**：三条静态条目逐字段精确 —— p2 `zone:"er"`（与 ylhc_p2 同源）；p5a `zone:"atk"`；
+  //        p5b `zone:"elem"` 且**不给 elemType**（= 全属性，v458 判据：原文无「倍率」二字 ⇒ 增伤区）
+  //        + `erConv{base:250,per:1,gain:1e9,cap:30}`（gain 极大 = 把线性换算退化成阶跃）+ `chr` 绑布兰特 + fromSet。
+  //     ② **落区**：三条全开 vs 摘掉 p5a ⇒ **`dmgMult` 逐位相同**而伤害不同（「攻击提升15%」进攻区、不进增伤区）；
+  //        再摘光三条 ⇒ 与「只摘 p5a」逐位相同（p2 只喂 ER、p5b 门槛未达时 value=0）。
+  //     ③ **ER 门槛两态**：er=0（面板 ER = 100 + 2 件套 10 = 110%，< 250）⇒ p5b 的增伤**恰好 0**；
+  //        er=151（ER = 261%）⇒ 增伤桶**恰好 +0.30**（阶跃满额 —— 写成线性打折会掉到 0.30 以下，本组判红）。
+  //     ④ **反向自证**：把 p5b 的 `erConv.base` 250 → 100 ⇒ 低 ER 也吃 0.30 ⇒ ③ 判红；还原后逐位。
+  let c489 = false, n489 = "";
+  try {
+    const KEY489 = "布兰特";
+    const row489 = (t, sk, chr) => ({ t: t, chr: chr || KEY489, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const setPanel489 = (er) => JSON.parse(run(`(function(){
+      try { ensureChar(${JSON.stringify(KEY489)}); } catch (e) {}
+      var c = { set: "wjltzy", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 };
+      c.er = ${er};
+      ECHO_CONFIG[${JSON.stringify(KEY489)}] = c;
+      return JSON.stringify({ set: ECHO_CONFIG[${JSON.stringify(KEY489)}].set, er: panelEROf(${JSON.stringify(KEY489)}) * 100 });
+    })()`));
+    const axis489 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult,
+          ids: (h.buffIds || []).filter(function(x){ return /^wjltzy_/.test(x); }) }; }) });
+    })(${JSON.stringify(rows)})`));
+    const pick489 = (res, sid) => res.hits.filter((h) => h.sid === sid).pop() || {};
+    const r489 = (x) => Math.round(x * 1e9) / 1e9;
+    const take489 = (ids) => run(`(function(ids){ window.__c489 = window.__c489 || {};
+      ids.forEach(function(id){ var i = DATA_BUFFS.findIndex(function(b){ return b.id === id; });
+        if (i >= 0) { window.__c489[id] = DATA_BUFFS[i]; DATA_BUFFS.splice(i, 1); } });
+      return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
+    const give489 = (ids) => run(`(function(ids){ ids.forEach(function(id){
+      if (window.__c489 && window.__c489[id]) { DATA_BUFFS.push(window.__c489[id]); delete window.__c489[id]; } });
+      return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
+
+    // ① 形状
+    const shape489 = JSON.parse(run(`(function(){
+      var g = function(id){ return (window.DATA_BUFFS || []).filter(function(b){ return b.id === id; })[0] || null; };
+      var f = function(b){ return b ? { chr: b.chr, fromSet: b.fromSet || null, zone: b.zone, elemType: b.elemType || null,
+        skill: b.skill || null, dur: b.dur, value: b.value, team: !!b.team,
+        err: b.erConv ? { base: b.erConv.base, per: b.erConv.per, gain: b.erConv.gain, cap: b.erConv.cap } : null } : null; };
+      return JSON.stringify({ p2: f(g("wjltzy_p2")), p5a: f(g("wjltzy_p5a")), p5b: f(g("wjltzy_p5b")) });
+    })()`));
+    const s2 = shape489.p2 || {}, s5a = shape489.p5a || {}, s5b = shape489.p5b || {};
+    const shapeOk489 = !!shape489.p2 && !!shape489.p5a && !!shape489.p5b
+      && s2.chr === "*" && s2.fromSet === "wjltzy" && s2.zone === "er" && s2.dur === 999
+      && r489(s2.value) === 0.10 && s2.team === false
+      && s5a.chr === "*" && s5a.fromSet === "wjltzy" && s5a.zone === "atk" && s5a.dur === 999
+      && r489(s5a.value) === 0.15 && s5a.team === false
+      && s5b.chr === KEY489 && s5b.fromSet === "wjltzy" && s5b.zone === "elem" && s5b.elemType === "ALL"
+      && s5b.dur === 999 && s5b.team === false && !!s5b.err
+      && r489(s5b.err.base) === 250 && r489(s5b.err.per) === 1
+      && s5b.err.gain === 1e9 && r489(s5b.err.cap) === 30;
+
+    const AX489 = [row489(0.5, "空1"), row489(1.2, "a11"), row489(2.0, "r1")];
+    const prev489 = run(`JSON.stringify({ b: ECHO_CONFIG[${JSON.stringify(KEY489)}] || null })`);
+    const panelA = setPanel489(0);                 // ER = 100 + 2 件套 10 = 110%
+    const A = axis489(AX489);                      // 三条全开
+    take489(["wjltzy_p5a"]); const B = axis489(AX489);          // 只摘「攻击+15%」
+    take489(["wjltzy_p2", "wjltzy_p5b"]); const C = axis489(AX489);  // 三条全摘
+    give489(["wjltzy_p2", "wjltzy_p5b", "wjltzy_p5a"]);
+    const aA = pick489(A, "a11"), aB = pick489(B, "a11"), aC = pick489(C, "a11");
+    const dmgMultSame489 = Math.abs(aA.dmgMult - aB.dmgMult) < 1e-12 && Math.abs(aB.dmgMult - aC.dmgMult) < 1e-12;
+    const atkOnly489 = aA.dmg > aB.dmg + 1e-6 && Math.abs(aB.dmg - aC.dmg) < 1e-6;
+    const ok2 = dmgMultSame489 && atkOnly489;
+
+    // ③ ER 门槛两态（同一面板、只改手填 er；其余字段逐位相同）
+    const panelLow = setPanel489(0);
+    const low = axis489(AX489);
+    const panelHigh = setPanel489(151);
+    const high = axis489(AX489);
+    const lowA11 = pick489(low, "a11"), highA11 = pick489(high, "a11");
+    const dLow = r489(lowA11.dmgMult - aC.dmgMult);              // 门槛未达 ⇒ 恰好 0
+    const dHigh = r489(highA11.dmgMult - aC.dmgMult);            // 门槛达到 ⇒ 恰好 0.30
+    // ★ 面板 ER 的具体值取决于「专武副词条」（wpOf 默认专武不灭航路的 er 仍计入）⇒ 只断言**跨没跨门槛**，
+    //   不写死数字（写死就变成「专武数据一动这条断言自己红」，而不是在验套装）。
+    const ok3 = Math.abs(dLow) < 1e-9 && Math.abs(dHigh - 0.30) < 1e-9
+      && panelLow.er < 250 && panelHigh.er > 250 && Math.abs(panelHigh.er - panelLow.er - 151) < 1e-6;
+
+    // ④ 反向自证：erConv.base 250 → 100（低 ER 也跨门槛）
+    run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "wjltzy_p5b"; })[0];
+      if (b && b.erConv) { b.__c489base = b.erConv.base; b.erConv.base = 100; } })()`);
+    setPanel489(0);
+    const rev = axis489(AX489);
+    const dRev = r489(pick489(rev, "a11").dmgMult - aC.dmgMult);
+    run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "wjltzy_p5b"; })[0];
+      if (b && b.erConv && b.__c489base !== undefined) { b.erConv.base = b.__c489base; delete b.__c489base; } })()`);
+    const revOk = Math.abs(dRev - 0.30) < 1e-9;
+    setPanel489(0);
+    const back = axis489(AX489);
+    const backOk489 = Math.abs(r489(pick489(back, "a11").dmgMult - aA.dmgMult) < 1e-12)
+      && Math.abs(pick489(back, "a11").dmg - aA.dmg) < 1e-9;
+    // 还原布兰特面板（不污染后续断言 / 卡片之外的全局）
+    run(`ECHO_CONFIG[${JSON.stringify(KEY489)}] = JSON.parse(${JSON.stringify(prev489)}).b;`);
+
+    c489 = shapeOk489 && ok2 && ok3 && revOk && backOk489;
+    n489 = `形状=${shapeOk489 ? "✓" : "✗"}（p2 ${s2.zone}/${s2.value}｜p5a ${s5a.zone}/${s5a.value}｜`
+      + `p5b ${s5b.zone}/elemType=${String(s5b.elemType)} erConv=${JSON.stringify(s5b.err)}）`
+      + `｜落区：三条全开 vs 摘「攻击+15%」 dmgMult 逐位同=${dmgMultSame489 ? "✓" : "✗"}、`
+      + `伤害 ${aB.dmg.toFixed(3)} → ${aA.dmg.toFixed(3)}（攻区）、摘光三条 == 摘 p5a ${atkOnly489 ? "✓" : "✗"}`
+      + `｜ER 门槛：ER ${panelLow.er.toFixed(2)}% → +${dLow.toFixed(6)}（应 0）、ER ${panelHigh.er.toFixed(2)}% → +${dHigh.toFixed(6)}（应 0.30）`
+      + `｜反向自证：base 250→100 时低 ER → +${dRev.toFixed(6)}（应 0.30）判红=${revOk ? "✓" : "✗"}`
+      + `｜还原逐位=${backOk489 ? "✓" : "✗"}`;
+  } catch (e) { n489 = String(e.message); }
+  add("C489", "布兰特套装无惧浪涛之勇(v463)", c489, n489);
+
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

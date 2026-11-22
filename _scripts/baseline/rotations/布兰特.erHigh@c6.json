@@ -1,0 +1,297 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/布兰特@c6.erHigh",
+ "chr": "布兰特",
+ "key": "布兰特",
+ "chain": 6,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "布兰特",
+   "spec": {
+    "key": "布兰特",
+    "set": "wjltzy",
+    "setName": "无惧浪涛之勇",
+    "setAlt": [],
+    "weaponName": "不灭航路",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★共鸣效率",
+     "3★共鸣效率",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ],
+    "er": 66
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "布兰特",
+   "t": 0.5,
+   "skill": "空1"
+  },
+  {
+   "chr": "布兰特",
+   "t": 1.2,
+   "skill": "空2"
+  },
+  {
+   "chr": "布兰特",
+   "t": 2,
+   "skill": "e1"
+  },
+  {
+   "chr": "布兰特",
+   "t": 2.8,
+   "skill": "a11"
+  },
+  {
+   "chr": "布兰特",
+   "t": 3.6,
+   "skill": "r1"
+  },
+  {
+   "chr": "布兰特",
+   "t": 4.4,
+   "skill": "延1"
+  }
+ ],
+ "why": "「ER 门槛内」档 —— 面板手填 ER 66%（合计 187.04+66 = 253.04% > 250%）⇒ 除「攻击+15%」外还该拿满「全属性伤害+30%」。**既有卡网结构上做不到这一档**（四张输出轴 ER 全 187.04%），而 250% 就是原文门槛 ⇒ 这张卡是「30% 到底接没接、是不是按 ER 线性打折」的唯一鉴别点",
+ "expect": {
+  "cum": 176081,
+  "cumRaw": 176080.731,
+  "hits": [
+   {
+    "sid": "空1",
+    "idx": 1,
+    "dmg": 6133.954,
+    "buffIds": [
+     "blt_c2_crit",
+     "blt_c6_mult",
+     "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   },
+   {
+    "sid": "空2",
+    "idx": 2,
+    "dmg": 16599.519,
+    "buffIds": [
+     "blt_c2_crit",
+     "blt_c6_mult",
+     "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   },
+   {
+    "sid": "e1",
+    "idx": 3,
+    "dmg": 9755.023,
+    "buffIds": [
+     "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 4,
+    "dmg": 124761.434,
+    "buffIds": [
+     "auto_shield_now",
+     "blt_c2_crit",
+     "blt_c6_ignite",
+     "ch__5_skill_33",
+     "mu_17",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 5,
+    "dmg": 18830.801,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:0",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 6,
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:0",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   }
+  ],
+  "hitCount": 6,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+}

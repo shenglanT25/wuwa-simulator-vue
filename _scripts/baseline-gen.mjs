@@ -1270,6 +1270,38 @@ const ROLES = [
         { t: 2.8, chr: "布兰特", skill: "a11" },
         { t: 3.6, chr: "布兰特", skill: "r1" },
         { t: 4.4, chr: "布兰特", skill: "延1" }
+      ],
+      // ★ v463（M3c）：无惧浪涛之勇 5 件套第二句「共鸣效率达到250%后，当前角色全属性伤害提升30%」
+      //   的**成对鉴别轴**（D209：0 数字差必须另造能鉴别的卡）。
+      //   为什么必须造：布兰特标准面板 ER 实测 **177.04%**（基础 100 + 专武不灭航路副词条 77.04），
+      //   加上本批接的 2 件套 +10% 也只有 **187.04%** ⇒ 四张既有输出轴（@c0/c1/c3/c6）ER 全在门槛**以下**，
+      //   30% 那条在它们身上是结构性 0 —— 这一态覆盖到了，但「过门槛」那一态**一张卡都没有**，
+      //   而 250% 正是原文的分界点（30% 有没有、是全给还是按 ER 线性打折，全在这一维上）。
+      //   ⚠ 为什么用 `er` 手填而不是换配装：声骸主词条表**没有共鸣效率档**（`data\枚举-声骸.js`，
+      //     术语约定 §9.5 早已登记待办；布兰特卡上两个 3★「共鸣效率」主词条因此对 ER 无贡献）
+      //     ⇒ 光靠换槽/换武器凑不到 250%。`ECHO_CONFIG[chr].er` 是 `panelEROf()` 的正式输入（界面「手动值」同字段），
+      //     两张卡除这一维之外**面板完全相同**（其余字段照抄官方 spec）。
+      //   量纲：两条都是同一条 6 步轴 × 链 6，只差 er（0 / 66）。
+      extra: [
+        {
+          tag: "erLow", chains: [6], er: 0,
+          rows: [
+            { t: 0.5, skill: "空1" }, { t: 1.2, skill: "空2" }, { t: 2.0, skill: "e1" },
+            { t: 2.8, skill: "a11" }, { t: 3.6, skill: "r1" }, { t: 4.4, skill: "延1" }
+          ],
+          why: "「ER 门槛外」档 —— 面板手填 ER 0%（合计 187.04%，低于原文门槛 250%）⇒ 5 件套只该有「攻击+15%」，"
+            + "「全属性伤害+30%」必须一点不给。这一张是 `rotation/布兰特@c6.erHigh` 的配对半边（同一条轴、只差 ER）"
+        },
+        {
+          tag: "erHigh", chains: [6], er: 66,
+          rows: [
+            { t: 0.5, skill: "空1" }, { t: 1.2, skill: "空2" }, { t: 2.0, skill: "e1" },
+            { t: 2.8, skill: "a11" }, { t: 3.6, skill: "r1" }, { t: 4.4, skill: "延1" }
+          ],
+          why: "「ER 门槛内」档 —— 面板手填 ER 66%（合计 187.04+66 = 253.04% > 250%）⇒ 除「攻击+15%」外还该拿满"
+            + "「全属性伤害+30%」。**既有卡网结构上做不到这一档**（四张输出轴 ER 全 187.04%），"
+            + "而 250% 就是原文门槛 ⇒ 这张卡是「30% 到底接没接、是不是按 ER 线性打折」的唯一鉴别点"
+        }
       ]
     }
   },
@@ -3898,6 +3930,9 @@ for (const role of ALL_ROLES) {
   //   老卡保持不变（不改 `rotation` 就不会重锁），新卡一律 pending。
   for (const ex of (role.rotation.extra || [])) {
     if (!ex || !ex.rows || !ex.rows.length) continue;
+    // ★ v463（M3c）：手写 ROLES 条目的 extra 轴行通常**不写 `chr`**（派生层在 deriveRoles 里补，手写层没人补 →
+    //   引擎 `initTeam` 拿到 undefined 直接抛 `charAt`）。这里统一补齐，与派生层同一口径（行内自带 chr 优先）。
+    const exRows = ex.rows.map((r) => ({ chr: cn, ...r }));
     // ★ v451（E1）：`ex.echoPath = true` —— 这张轴跑在**引擎自己的配装通路**上（不是官方推荐 spec）。
     //   目的：v447 查明现网 862 张卡的面板全走官方 spec，于是「配装源表手写行 / SET_BY_ELEM 自动配置」
     //   这两条真实通路的账本变化，卡一张都看不见。带 `specFrom:"echoConfig"` 的卡由比较器**现读**
@@ -3905,7 +3940,14 @@ for (const role of ALL_ROLES) {
     const echoCfg = ex.echoPath ? eng.useEchoConfig(key) : null;
     const exSpecBase = ex.echoPath
       ? { key, setName: echoCfg.set, ...echoCfg, mode: ex.mode || pvSpec.mode }
-      : (ex.mode ? { ...pv.spec, mode: ex.mode } : pv.spec);
+      : {
+          ...pv.spec,
+          ...(ex.mode ? { mode: ex.mode } : {}),
+          // ★ v463（M3c）：`ex.er` = 这张附加轴的面板**手填共鸣效率**（单位 %）——
+          //   用来造 ER 型门槛的「过门槛 / 不过门槛」成对轴（无惧浪涛之勇「共鸣效率达到250%后 全属性伤害+30%」）。
+          //   其余字段与官方 spec 完全一致 ⇒ 两张卡的唯一差别就是 ER 这一维。
+          ...(ex.er != null ? { er: ex.er } : {})
+        };
     const exPanels = (ex.extraPanels || []).map((p) => panelOf(p).spec);
     const exAll = [exSpecBase].concat(exPanels);
     eng.installPanels(exAll);
@@ -3914,7 +3956,7 @@ for (const role of ALL_ROLES) {
     for (const c of exChains) {
       if (ex.echoPath) eng.useEchoConfig(key); else eng.installPanels(exAll);
       eng.setChain(key, c);
-      const rot = eng.runAxis(ex.rows.map(fullRow));
+      const rot = eng.runAxis(exRows.map(fullRow));
       const card = {
         schema: "ww-baseline/1",
         id: `rotation/${cn}@c${c}${exTag}`,
@@ -3922,7 +3964,7 @@ for (const role of ALL_ROLES) {
         panels: ex.echoPath
           ? [{ chr: cn, spec: exSpecBase, specFrom: "echoConfig", specAtGen: echoCfg }]
           : [{ chr: cn, spec: exSpecBase }].concat(exPanels.map((s) => ({ chr: s.key, spec: s }))),
-        rows: ex.rows,
+        rows: exRows,
         why: ex.why || (ex.echoPath
           ? `配装通路覆盖轴（链 ${c}）—— 面板取**引擎自己的配装通路**（配装源表手写行 / SET_BY_ELEM 自动配置：${echoCfg.set}），不是官方推荐 spec`
           : `附加输出轴（链 ${c}）—— 专门守「只在链 ${c} 才出现的机制窗口」`),

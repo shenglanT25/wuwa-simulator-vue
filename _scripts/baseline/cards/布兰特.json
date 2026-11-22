@@ -5,11 +5,11 @@
  "canonKey": "布兰特",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-22T20:51:05.254Z",
+ "generatedAt": "2026-11-22T23:22:09.708Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "ba5cbf5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -239,68 +239,77 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 47158.095,
+     "dmg": 50059.72,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 47158.095,
+       "dmg": 50059.72,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 1,
-     "dmg": 47158.095,
+     "dmg": 50059.72,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 47158.095,
+       "dmg": 50059.72,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 2,
-     "dmg": 51342.864,
+     "dmg": 54501.976,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 51342.864,
+       "dmg": 54501.976,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
       "blt_c2_crit",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 3,
-     "dmg": 72906.866,
+     "dmg": 77392.806,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 72906.866,
+       "dmg": 77392.806,
        "auto": 0
       }
      ],
@@ -308,19 +317,22 @@
       "auto_shield_now",
       "blt_c2_crit",
       "mu_17",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 4,
-     "dmg": 72906.866,
+     "dmg": 77392.806,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 72906.866,
+       "dmg": 77392.806,
        "auto": 0
       }
      ],
@@ -328,19 +340,22 @@
       "auto_shield_now",
       "blt_c2_crit",
       "mu_17",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 5,
-     "dmg": 80948.065,
+     "dmg": 85928.777,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 80948.065,
+       "dmg": 85928.777,
        "auto": 0
       }
      ],
@@ -349,19 +364,22 @@
       "blt_c2_crit",
       "ch__5_skill_33",
       "mu_17",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 6,
-     "dmg": 98049.769,
+     "dmg": 104082.744,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3248.581,
-       "dmg": 98049.769,
+       "dmg": 104082.744,
        "auto": 0
       }
      ],
@@ -371,6 +389,9 @@
       "blt_c6_ignite",
       "ch__5_skill_33",
       "mu_17",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
@@ -379,7 +400,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=51342.864 / c3=72906.866 / c5=80948.065 / c6=98049.769（共 5 档）"
+   "verifyNote": "链敏感：断点 c2=54501.976 / c3=77392.806 / c5=85928.777 / c6=104082.744（共 5 档）"
   },
   {
    "id": "case/布兰特/空10",
@@ -399,120 +420,138 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6338.232,
+     "dmg": 6728.222,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6338.232,
+       "dmg": 6728.222,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 1,
-     "dmg": 6338.232,
+     "dmg": 6728.222,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6338.232,
+       "dmg": 6728.222,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 2,
-     "dmg": 6900.681,
+     "dmg": 7325.278,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6900.681,
+       "dmg": 7325.278,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 3,
-     "dmg": 6900.681,
+     "dmg": 7325.278,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6900.681,
+       "dmg": 7325.278,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 4,
-     "dmg": 6900.681,
+     "dmg": 7325.278,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6900.681,
+       "dmg": 7325.278,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 5,
-     "dmg": 7661.786,
+     "dmg": 8133.214,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 7661.786,
+       "dmg": 8133.214,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 6,
-     "dmg": 9960.322,
+     "dmg": 10573.178,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 330.005,
-       "dmg": 9960.322,
+       "dmg": 10573.178,
        "auto": 0
       }
      ],
@@ -520,6 +559,9 @@
       "blt_c2_crit",
       "blt_c6_mult",
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
@@ -528,7 +570,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=6900.681 / c5=7661.786 / c6=9960.322（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=7325.278 / c5=8133.214 / c6=10573.178（共 4 档）"
   },
   {
    "id": "case/布兰特/z11",
@@ -548,121 +590,142 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 1,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 2,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 3,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 4,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 5,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 6,
-     "dmg": 5206.01,
+     "dmg": 5526.335,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5206.01,
+       "dmg": 5526.335,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
@@ -671,7 +734,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 5206.010）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 5526.335）——按口径只存 1 条断言"
   },
   {
    "id": "case/布兰特/r1",
@@ -691,17 +754,20 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -709,17 +775,20 @@
     },
     {
      "chain": 1,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -727,17 +796,20 @@
     },
     {
      "chain": 2,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -745,17 +817,20 @@
     },
     {
      "chain": 3,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -763,17 +838,20 @@
     },
     {
      "chain": 4,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -781,18 +859,21 @@
     },
     {
      "chain": 5,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -800,18 +881,21 @@
     },
     {
      "chain": 6,
-     "dmg": 13991.565,
+     "dmg": 14852.463,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 13991.565,
+       "dmg": 14852.463,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:0",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
@@ -821,7 +905,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 13991.565）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 14852.463）——按口径只存 1 条断言"
   },
   {
    "id": "case/布兰特/e1",
@@ -841,121 +925,142 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 1,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 2,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 3,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 4,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 5,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
     },
     {
      "chain": 6,
-     "dmg": 7350.446,
+     "dmg": 7802.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7350.446,
+       "dmg": 7802.717,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_33",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
       "wp:布兰特:top:crit",
       "wp:布兰特:top:skill:普攻"
      ]
@@ -964,7 +1069,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7350.446）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 7802.717）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1171,21 +1276,24 @@
     }
    ],
    "expect": {
-    "targetDmg": 51342.864,
+    "targetDmg": 54501.976,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1888.71,
-      "dmg": 51342.864,
+      "dmg": 54501.976,
       "auto": 0
      }
     ],
-    "soloDmg": 51342.864,
+    "soloDmg": 54501.976,
     "soloHits": 1,
     "targetBuffIds": [
      "auto_shield_now",
      "blt_c2_crit",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
     ],
@@ -1404,20 +1512,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 6900.681,
+    "targetDmg": 7325.278,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 253.85,
-      "dmg": 6900.681,
+      "dmg": 7325.278,
       "auto": 0
      }
     ],
-    "soloDmg": 6900.681,
+    "soloDmg": 7325.278,
     "soloHits": 1,
     "targetBuffIds": [
      "blt_c2_crit",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
     ],
@@ -1636,19 +1747,22 @@
     }
    ],
    "expect": {
-    "targetDmg": 13991.565,
+    "targetDmg": 14852.463,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 680.45,
-      "dmg": 13991.565,
+      "dmg": 14852.463,
       "auto": 0
      }
     ],
-    "soloDmg": 13991.565,
+    "soloDmg": 14852.463,
     "soloHits": 1,
     "targetBuffIds": [
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:0",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"

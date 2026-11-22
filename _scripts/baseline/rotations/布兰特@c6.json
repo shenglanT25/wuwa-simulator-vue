@@ -193,17 +193,20 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 137258,
-  "cumRaw": 137257.972,
+  "cum": 145703,
+  "cumRaw": 145703.417,
   "hits": [
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 4820.662,
+    "dmg": 5117.276,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
      "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
     ]
@@ -211,11 +214,14 @@
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 13045.53,
+    "dmg": 13848.218,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
      "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
     ]
@@ -223,9 +229,12 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 7350.446,
+    "dmg": 7802.717,
     "buffIds": [
      "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
     ]
@@ -233,13 +242,16 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 98049.769,
+    "dmg": 104082.744,
     "buffIds": [
      "auto_shield_now",
      "blt_c2_crit",
      "blt_c6_ignite",
      "ch__5_skill_33",
      "mu_17",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
     ]
@@ -247,10 +259,13 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 13991.565,
+    "dmg": 14852.463,
     "buffIds": [
      "auto_shield_布兰特",
      "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:0",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"
@@ -263,6 +278,9 @@
     "buffIds": [
      "auto_shield_布兰特",
      "ch__5_skill_33",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
      "wp:布兰特:0",
      "wp:布兰特:top:crit",
      "wp:布兰特:top:skill:普攻"

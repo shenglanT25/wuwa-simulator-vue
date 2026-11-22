@@ -203,6 +203,30 @@ window.DATA_BUFFS = [
   // 斑驳粉饰之沫（聚爆）
   { id:"bbfs_p5a", chr:"*", fromSet:"bbfs", onEffect:"聚爆效应", dur:15, zone:"elem", elemType:"热熔", value:0.10, name:"斑驳粉饰之沫5件套·自身热熔+10%(15s)", who:"套装" },
   { id:"bbfs_p5b", chr:"*", fromSet:"bbfs", skill:"延1", dur:15, zone:"elem", elemType:"热熔", value:0.25, name:"斑驳粉饰之沫5件套·延奏后下一位登场热熔+25%", who:"套装", scope:"onfield" },
+  // 无惧浪涛之勇（布兰特推荐套装，`data\声骸-套装.js:28`）
+  // ★ v463（M3c）：原文逐字 —— p2「共鸣效率提升10%」｜p5「角色攻击提升15%，共鸣效率达到250%后，当前角色全属性伤害提升30%。」
+  //   在此之前 `wjltzy` 在 `鸣潮伤害模拟器.html` 与 BUFFS 里**都是 0 命中**（套装表里有条目、没有任何读者）
+  //   ⇒ 布兰特 4 张输出轴卡（spec.set = wjltzy）实打实少算了整条套装。落到三处既有通道，不新造判据：
+  //     · 2 件套「共鸣效率提升10%」→ `zone:"er"`（与 ylhc_p2 逐字同源；ER 不进伤害乘区，只喂 ER 换算类条目）
+  //     · 5 件套「攻击提升15%」→ `zone:"atk"`（面板攻击区，不是增伤区）
+  //     · 5 件套「全属性伤害提升30%」→ `zone:"elem"` + `elemType:"ALL"`（全属性；原文无「倍率」二字 ⇒ 不是 mult，v458 判据）
+  //   ⚠ ER 门槛为什么这样写（三条都有实测依据，别改成"看起来更整齐"的写法）：
+  //     ① 静态条目**没有 `if` 表达式**；`cond` 是轴行手填术语（要每张卡填数，且不填默认生效）——
+  //        唯一能「自动读穿戴者面板 ER」的既有通路是 `erConv`（v401 的 base/cap 就是为 ER 门槛加的）。
+  //     ② `TL.triggerBuffs` 的 erConv 换算主体是 `who || chr`：实测 `chr:"*"` 时 `panelEROf("*")` 恒返回
+  //        100%（`cfg.set` 是 undefined → 连 `zone:"er"` 的套装条目都被 `if (b.fromSet && cfg.set !== b.fromSet)` 跳过）
+  //        ⇒ 门槛永远不成立，等于接了个假的。所以 30% 这条写 `chr:"布兰特" + fromSet:"wjltzy"`
+  //        （与 `fei_set_atk` / `lok_set_atk` / `zhe_set_atk` 同型的「套装条目绑角色」写法，队里没有布兰特就不会装备这套）。
+  //     ③ `gain:1e9` = 把线性换算**退化成阶跃**（原文是「达到250%后」的门槛，不是「每 1% ER → X%」）：
+  //        饱和窗口 = cap/gain = 3e-8 个百分点，远小于面板 ER 的精度 ⇒ 等价于「ER > 250% 给满 30%」。
+  //        ⚠ 已知边界（登记 98 号 §24）：ER **恰为** 250.00% 时给 0（erConv 语义是「超过 base 才起算」）；
+  //        ⚠ 已知漏算面（同处登记）：非布兰特角色穿这套且 ER≥250% 时本条不生效（erConv 主体只有 who/chr 一路）。
+  { id:"wjltzy_p2",  chr:"*",      fromSet:"wjltzy", skill:"任意", dur:999, zone:"er",   value:0.10, name:"无惧浪涛之勇2件套·共鸣效率+10%", who:"套装" },
+  { id:"wjltzy_p5a", chr:"*",      fromSet:"wjltzy", skill:"任意", dur:999, zone:"atk",  value:0.15, name:"无惧浪涛之勇5件套·攻击+15%", who:"套装" },
+  { id:"wjltzy_p5b", chr:"布兰特", fromSet:"wjltzy", skill:"任意", dur:999, zone:"elem", elemType:"ALL", value:0,
+    name:"无惧浪涛之勇5件套·全属性伤害+30%(共鸣效率≥250%)",
+    erConv: { base:250, per:1, gain:1e9, cap:30 },
+    nameTpl:"无惧浪涛之勇5件套·全属性伤害+{v}%(共鸣效率{er}%≥250%)", who:"布兰特" },
   // —— 清宵/达妮娅/莫宁 突破加成（此前漏加）——
   // ★ v390 B12：这四人（清宵/达妮娅 及上面的赞妮/今汐）的突破已改由引擎 `brkOf()` 统一读 CHAR_DB，四条手工增益删除。
   //   ⚠ 顺带改正一处原文错：达妮娅真突破是「攻击 12% + **暴击伤害 16%**」（1211.json skillprop =

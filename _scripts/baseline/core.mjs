@@ -76,6 +76,11 @@ export async function openEngine() {
       });
     })(${L(keys)})`);
     for (const s of specs) {
+      // ★ v463（M3c）：`spec.er` = 面板**手填共鸣效率**（单位 %，老口径，`panelEROf()` 的正式输入之一）。
+      //   为什么需要：ER 型门槛（无惧浪涛之勇「共鸣效率达到250%后…」）必须能造出「过门槛 / 不过门槛」两态，
+      //   而声骸主词条表里**没有共鸣效率档**（`data\枚举-声骸.js` → 术语约定 §9.5 已登记待办）⇒
+      //   光靠配装卡凑不到 250%。这条通路本来就存在（`ECHO_CONFIG[chr].er`，界面「手动值」同一个字段），
+      //   这里只是让卡能把值写进去。不写 = 不设该键 = 旧口径一位不变。
       run(`(function(spec){
         var k = spec.key;
         ECHO_CONFIG[k] = {
@@ -84,6 +89,7 @@ export async function openEngine() {
           echo4c: spec.echo4c !== false, chain: spec.chain || 0, subTier: spec.subTier || 7
         };
         if (spec.mode) ECHO_CONFIG[k].mode = spec.mode;
+        if (spec.er != null) ECHO_CONFIG[k].er = Number(spec.er);
       })(${L(s)})`);
     }
     if (opts.bare) return;
