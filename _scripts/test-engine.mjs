@@ -17636,9 +17636,11 @@ export async function runAll() {
 
   // C431 窗口延长原语（103 号 A11）：诸方玄枢「施放共鸣解放时…持续 8 秒；**施放共鸣技能时延长 5 秒，最多 3 次**」
   //   ★ 数据侧 `data\武器-数据.js` 的 `reso[n].eff[0].extend = {cast:"共鸣技能", plus:5, max:3}`；引擎 `TL.triggerBuffs`。
-  //   ★ 实测发现（写进 103 号 §11）：相里要的**所有**解放伤害技能（含 r2~r6 的普攻/共鸣技能施放）自己都会
-  //     刷新这条 buff（trig 按「伤害类型 ∪ 施放类型」判）→ 延长只在「追加/协同的解放伤害」上可见，
-  //     现有基准卡 → **0 漂移**。本测试守的是**窗口簿记**（8 → 13 → 18 → 23，第 4 次不再延）。
+  //   ★ 实测发现（写进 103 号 §11）：在 v449 之前，相里要的**所有**解放伤害技能（含 r2~r6 的普攻/共鸣技能施放）
+  //     自己都会刷新这条 buff（trig 按「伤害类型 ∪ 施放类型」判）→ 延长只在「追加/协同的解放伤害」上可见。
+  //     ★ v449（111 号 §6.1）起该条带 `trigKind:"cast"` → **只有真·共鸣解放施放（r1）能开窗/续窗**，
+  //       `共鸣技能` 仍只负责**延长**（`extend.cast`，判据独立、用的是 `castTypes`）。
+  //   本测试守的是**窗口簿记**（8 → 13 → 18 → 23，第 4 次不再延）。
   let c431 = false, n431 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -17668,10 +17670,12 @@ export async function runAll() {
     const eq = (a, b) => a != null && b != null && Math.abs(a - b) < 1e-9;
     c431 = eq(o.w0[1], 9) && eq(o.w1[1], 14) && eq(o.w2[1], 19) && eq(o.w3[1], 24)
       && eq(o.w4[1], 24)                          // 第 4 次共鸣技能 → 已达上限 3 次，不再延长
-      && eq(o.n0[1], 15) && eq(o.back[1], 24);     // 摘掉 extend → 回到自身触发刷新的 8 秒（e21 的伤害类型也是共鸣解放）；装回 → 24
+      // ★ v449（111 号 §6.1）：判据改成「施放口径的那条只认施放类型」后，e21（施放=共鸣技能）
+      //   不再按**伤害类型**（共鸣解放）刷新这条 buff → 摘掉 extend 时窗口就停在 r1 自己那次的 [1,9]（旧断言是 15）
+      && eq(o.n0[1], 9) && eq(o.back[1], 24);
     n431 = "窗口簿记（起点 1）：r1 后 [" + o.w0[1] + "]（= 1+8）→ 共鸣技能 ×1 [" + o.w1[1] + "] → ×2 [" + o.w2[1]
       + "] → ×3 [" + o.w3[1] + "]（= 1+23，上限 3 次 ✓）→ 第 4 次仍 [" + o.w4[1] + "]（不再延长 ✓）"
-      + "｜反向自证：摘掉 extend → [" + o.n0[1] + "]（= e21@7 触发刷新后的 8 秒，没有延长），装回 → [" + o.back[1] + "]";
+      + "｜反向自证：摘掉 extend → [" + o.n0[1] + "]（= r1@1 自己那 8 秒，没有延长；v449 起 e21 不再按伤害类型刷新），装回 → [" + o.back[1] + "]";
   } catch (e) { n431 = String(e.message); }
   add("C431", "武器窗口延长原语(批4/A11)", c431, n431);
 
@@ -19337,6 +19341,259 @@ ${INJ}
     add("C462", "武器skilldeep不越界(v448)", c462, n462);
   } catch (e) { n462 = String(e.message); }
   if (!c462 && !n462) { n462 = "未执行"; add("C462", "武器skilldeep不越界(v448)", false, n462); }
+
+  // ============================================================
+  //  C463（v449）武器 `trig`「施放 X」判据最小修 —— 4 条**施放口径**条目（111 号 §6.1）
+  //  背景：`trig` 一个字段混装两套原文句式 —— 60 条类型词条目里原文写「施放 X 时/后」的 51 条、
+  //    写「造成 X 伤害时」的 8 条（另 1 条一句话两套）。旧判据是「伤害类型 ∪ 施放类型」，
+  //    于是那 4 条原文明明是施放口径、却在靠**伤害类型**白拿（伤害类型≠施放类型的技能也在喂窗口）。
+  //  修法（111 号 §6.1 · 最小修）：数据侧给这 4 条 `trigKind:"cast"`，引擎侧 `_evTypes` 加一条
+  //    **默认 false 的 `castOnly` 分支**（只认施放类型），其余 56 条逐字不变。
+  //  本测试守四件事（②③④ 都带反向自证）：
+  //    ① 结构：数据侧 `trigKind:"cast"` 恰 = 4 把 × 5 阶 = 20 条（武器/触发词逐条点名）；
+  //       引擎侧 `_evTypes` 只有**一处**出处且带 `b.castOnly ?` 三元、else 仍是并集（D156 判据同源）；
+  //       `castOnly` 键只由 `e.trigKind === "cast"` 产生、且只挂在标记条目上（56 条对象逐字不变）。
+  //    ② 正向：4 条各自「该吃的照吃、不该吃的必须不吃」—— 不该吃的那一侧正是「伤害类型=该词、
+  //       施放类型=别的词」的技能（相里要 e11/e21、漂泊者-衍射 a11、漂泊者-气动 空11、卡提希娅 z01）。
+  //    ③ 反向自证（数据侧）：把 20 条的 `trigKind` 临时摘掉 → ②里「不该吃的」必须**全部变回吃**
+  //       （旧行为重现）；还原后再验一次必须回到新行为（证明动的是数据标记，不是别的东西）。
+  //    ④ 反向自证（引擎侧）：把 buff 对象上的 `castOnly` 摘掉 → 同一条必须变回「吃」。
+  //       ★ 卡提希娅那条 0 值的机理也一并守住：它另有 `onlyCastTypes`（无 dur 的 defIgnore 自动加），
+  //         所以「触发按伤害类型、生效按施放类型」的旧矛盾解开后**数字仍是 0**。
+  // ============================================================
+  let c463 = false, n463 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      // 武器 → 该条的 buff 序号 / 「该吃」「不该吃」的技能（技能的类型见 DATA_SKILLS_DB）
+      var CASES = [
+        { cn:"相里要",       wp:"诸方玄枢",     bid:"wp:相里要:0",       on:"r1",  off:"e11"  },
+        { cn:"漂泊者-衍射",  wp:"千古洑流",     bid:"wp:漂泊者-衍射:0",  on:"e11", off:"a11"  },
+        { cn:"漂泊者-气动",  wp:"血誓盟约",     bid:"wp:漂泊者-气动:1",  on:"e21", off:"空11" },
+        { cn:"卡提希娅",     wp:"不屈命定之冠", bid:"wp:卡提希娅:0",     on:"空21", off:"z01" }
+      ];
+      var out = { cases: [] };
+      var wpSnap = {};
+      CASES.forEach(function(c){
+        try { ensureChar(c.cn); } catch(e) {}
+        wpSnap[c.cn] = ECHO_CONFIG[c.cn] ? (ECHO_CONFIG[c.cn].weaponName || "") : "";
+        ECHO_CONFIG[c.cn] = Object.assign({}, ECHO_CONFIG[c.cn] || {});
+        ECHO_CONFIG[c.cn].weaponName = c.wp; ECHO_CONFIG[c.cn].weapon = 1;
+      });
+      function ctxOf(cn, sk){
+        return { ev:{ t:1, chr:cn, skill:sk }, axisChrs:new Set([cn]), targetState:{},
+                 appliedEffects:new Set(), cfg:function(c){ return ECHO_CONFIG[c] || {}; } };
+      }
+      function buffOf(c){ return weaponResoBuffs().filter(function(b){ return b.id === c.bid; })[0] || null; }
+      function probe(c, b){
+        return { onHit: b ? Engine.Buff.isActive(b, ctxOf(c.cn, c.on)).on : null,
+                 offHit: b ? Engine.Buff.isActive(b, ctxOf(c.cn, c.off)).on : null };
+      }
+      // ---- ① 数据侧结构：trigKind:"cast" 恰 4 把 × 5 阶 ----
+      var marks = [], badKind = [], allEff = 0;
+      Object.keys(window.DATA_WEAPON_DB || {}).forEach(function(wt){
+        (window.DATA_WEAPON_DB[wt] || []).forEach(function(w){
+          Object.keys(w.reso || {}).forEach(function(lv){
+            (w.reso[lv].eff || []).forEach(function(e){
+              allEff++;
+              if (e.trigKind == null) return;
+              if (e.trigKind !== "cast") badKind.push(w.n + "/" + lv + "/" + e.trigKind);
+              marks.push({ wp:w.n, lv:+lv, trig:e.trig || "" });
+            });
+          });
+        });
+      });
+      out.markN = marks.length; out.allEff = allEff; out.badKind = badKind;
+      out.markWp = {}; marks.forEach(function(m){ out.markWp[m.wp] = (out.markWp[m.wp] || 0) + 1; });
+      out.markWpNames = Object.keys(out.markWp).sort();
+      out.markTrigs = {};
+      marks.forEach(function(m){ out.markTrigs[m.wp] = m.trig; });
+      // ---- ②③ 每条：新行为 / 摘标记后（旧行为）/ 还原后 / 摘 castOnly 后 ----
+      CASES.forEach(function(c){
+        var b = buffOf(c);
+        var rec = { cn:c.cn, wp:c.wp, bid:c.bid, on:c.on, off:c.off,
+                    hasBuff: !!b, castOnly: b ? b.castOnly : null,
+                    trigTypes: b && b.triggerTypes ? b.triggerTypes.slice() : null,
+                    onlyCastTypes: b && b.onlyCastTypes ? b.onlyCastTypes.slice() : null,
+                    dur: b ? b.dur : null };
+        rec.neu = probe(c, b);
+        // ③ 反向自证（数据侧）：摘掉全部 trigKind → 必须回到旧行为
+        var undo = [];
+        Object.keys(window.DATA_WEAPON_DB || {}).forEach(function(wt){
+          (window.DATA_WEAPON_DB[wt] || []).forEach(function(w){
+            Object.keys(w.reso || {}).forEach(function(lv){
+              (w.reso[lv].eff || []).forEach(function(e){
+                if (e.trigKind != null) { undo.push([e, e.trigKind]); delete e.trigKind; }
+              });
+            });
+          });
+        });
+        try { rec.old = probe(c, buffOf(c)); } finally { undo.forEach(function(p){ p[0].trigKind = p[1]; }); }
+        rec.back = probe(c, buffOf(c));                 // 还原后 == 新行为
+        // ④ 反向自证（引擎侧）：只把 castOnly 摘掉 → 必须变回「吃」
+        var b2 = buffOf(c);
+        if (b2) { try { delete b2.castOnly; rec.noKey = probe(c, b2); } finally { b2.castOnly = 1; } }
+        out.cases.push(rec);
+      });
+      // 只有标记条目带 castOnly：全部已注册角色的武器 buff 里数一遍，
+      // 并逐条核对「带该键的 buff 的持有者，装的就是那 4 把武器之一」（漂泊者三形态都默认千古洑流 → 会出现 6 条）
+      var MARK_WP = ["诸方玄枢", "千古洑流", "血誓盟约", "不屈命定之冠"];
+      var withKey = weaponResoBuffs().filter(function(b){ return b.castOnly != null; });
+      out.withKeyN = withKey.length;
+      out.withKeyIds = withKey.map(function(b){ return b.id; }).sort();
+      out.withKeyWp = withKey.map(function(b){ var w = wpOf(b.owner) || {}; return [b.owner, w.name || "", MARK_WP.indexOf(w.name || "") >= 0]; });
+      out.withKeyBad = out.withKeyWp.filter(function(x){ return !x[2]; }).map(function(x){ return x[0] + "/" + x[1]; });
+      out.withKeyOwners = out.withKeyWp.map(function(x){ return x[0]; });
+      // 还原 ECHO_CONFIG
+      CASES.forEach(function(c){ if (ECHO_CONFIG[c.cn]) ECHO_CONFIG[c.cn].weaponName = wpSnap[c.cn]; });
+      return JSON.stringify(out);
+    })()`));
+    // ① 结构
+    const markSet = ["不屈命定之冠", "千古洑流", "血誓盟约", "诸方玄枢"];
+    const markOk = o.markN === 20 && o.badKind.length === 0
+      && o.markWpNames.length === 4 && markSet.every((n) => o.markWpNames.includes(n))
+      && markSet.every((n) => o.markWp[n] === 5)
+      && o.markTrigs["诸方玄枢"] === "共鸣解放" && o.markTrigs["千古洑流"] === "共鸣技能"
+      && o.markTrigs["血誓盟约"] === "共鸣技能·缥缈无相" && o.markTrigs["不屈命定之冠"] === "变奏技能或普攻";
+    // 引擎侧结构（源码级）：判据同源 + else 仍是并集
+    const html463 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const code463 = html463.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+    const evTypesDefs = (code463.match(/const _evTypes = /g) || []).length;                 // 必须 1 处
+    const ternary = (code463.match(/const _evTypes = b\.castOnly \? \(_castTypes \|\| \[\]\)\.slice\(\) : Array\.from\(new Set\(_dmgTypes\.concat\(_castTypes\)\)\);/g) || []).length;
+    const castOnlySrc = (code463.match(/const _castOnly = \(e\.trigKind === "cast"\);/g) || []).length;   // 必须 1 处
+    const keyAdds = (code463.match(/if \(_castOnly\) out\[out\.length - 1\]\.castOnly = 1;/g) || []).length; // 必须 1 处
+    // ② 正向：该吃 / 不该吃 / 0 值那条的 onlyCastTypes
+    const onOk = o.cases.every((c) => c.hasBuff && c.neu.onHit === true);
+    const offOk = o.cases.every((c) => c.neu.offHit === false);
+    // ③④ 反向自证
+    const oldOk = o.cases.every((c) => c.old.offHit === true);       // 摘标记 → 差异重现
+    const backOk = o.cases.every((c) => c.back.offHit === false);    // 加回 → 新行为
+    const noKeyOk = o.cases.every((c) => c.noKey.offHit === true);   // 摘 castOnly → 变回吃
+    // 带 castOnly 的 buff 必须全部来自那 4 把武器（且 4 个受测角色都在内）；
+    // 数量 = 当前装了这 4 把武器的角色数（漂泊者三形态共用千古洑流 → 实测 6 条）
+    const keyOk = o.withKeyBad.length === 0 && o.withKeyN >= 4
+      && o.cases.every((c) => o.withKeyOwners.indexOf(c.cn) >= 0);
+    c463 = markOk && evTypesDefs === 1 && ternary === 1 && castOnlySrc === 1 && keyAdds === 1
+      && onOk && offOk && oldOk && backOk && noKeyOk && keyOk;
+    n463 = "① 数据 `trigKind:\"cast\"` " + o.markN + " 条（" + o.markWpNames.join("/") + " 各 " + Object.values(o.markWp)[0]
+      + " 阶；全库武器 eff " + o.allEff + " 条，非法值 " + o.badKind.length + " 处）"
+      + "｜源码：`_evTypes` 定义 " + evTypesDefs + " 处（三元命中 " + ternary + "，else 仍是并集）、`_castOnly` 出处 " + castOnlySrc
+      + "、挂键处 " + keyAdds + "｜带 castOnly 的 buff " + o.withKeyN + " 条（" + o.withKeyOwners.join("/")
+      + "；全部来自那 4 把武器：" + (o.withKeyBad.length === 0 ? "✓" : "✗ " + o.withKeyBad.join(",")) + "）"
+      + "｜② 该吃全中 " + (onOk ? "✓" : "✗") + "、不该吃全不中 " + (offOk ? "✓" : "✗")
+      + "｜③ 摘标记→旧行为重现 " + (oldOk ? "✓" : "✗") + "、加回→新行为 " + (backOk ? "✓" : "✗")
+      + "｜④ 摘 castOnly→变回吃 " + (noKeyOk ? "✓" : "✗")
+      + "｜明细 " + o.cases.map((c) => c.cn + "［" + c.wp + "］" + c.on + "=吃/" + c.off + "=" + (c.neu.offHit ? "吃" : "不吃")
+        + (c.onlyCastTypes ? "（onlyCastTypes " + c.onlyCastTypes.join("/") + "）" : "")).join("；");
+    add("C463", "武器trig施放口径(v449)", c463, n463);
+  } catch (e) { n463 = String(e.message); }
+  if (!c463 && !n463) { n463 = "未执行"; add("C463", "武器trig施放口径(v449)", false, n463); }
+
+  // ============================================================
+  //  C464（v449）那 8 条「**造成** X 伤害时/后」口径的条目**不受影响**（本批最容易改坏的地方）
+  //  为什么单独守：全局把判据改成只认施放类型，会把这 8 条一起改错 —— 陆·赫斯【白昼之脊】
+  //    「造成普攻伤害后」定向轴 −9.901%（111 号 §3.6），是这个改法代价最大的一条。
+  //  守两层：
+  //    ① 数据侧：8 条逐条断言**没有** `trigKind`（有 = 有人把它也标成施放口径）；
+  //    ② 行为侧：仍靠**伤害类型**命中 —— 用「把该条 eff 临时摘掉」的对照法（不依赖默认面板数字）：
+  //       陆·赫斯 a21（伤害类型=普攻 / 施放类型=共鸣技能）与 釉瑚 e11→a1（伤害类型=共鸣技能 / 施放=重击）
+  //       两处的伤害必须**因为这条 eff 而在位**（摘掉就变），摘回就回到原位（双向自证）。
+  //       同时直调 `isActive`：白昼之脊对 a21/r1、擎渊怒涛两条对 e11/a1 必须为 on。
+  // ============================================================
+  let c464 = false, n464 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      // ① 8 条「造成 X 伤害时」口径（111 号 §2.3）逐条：不得带 trigKind
+      var EIGHT = [
+        ["白昼之脊","普攻"], ["擎渊怒涛","共鸣技能伤害"], ["擎渊怒涛","普攻伤害"],
+        ["光影双生","声骸技能伤害"], ["光影双生","重击伤害"], ["异度","普攻或重击"],
+        ["纹秋","普攻或重击"], ["昭日译注","声骸技能"]
+      ];
+      var found = {}, marked = [];
+      Object.keys(window.DATA_WEAPON_DB || {}).forEach(function(wt){
+        (window.DATA_WEAPON_DB[wt] || []).forEach(function(w){
+          Object.keys(w.reso || {}).forEach(function(lv){
+            (w.reso[lv].eff || []).forEach(function(e){
+              if (!e.trig) return;
+              var key = w.n + "|" + e.trig;
+              if (EIGHT.some(function(p){ return p[0] === w.n && p[1] === e.trig; })) {
+                found[key] = (found[key] || 0) + 1;
+                if (e.trigKind != null) marked.push(key);
+              }
+            });
+          });
+        });
+      });
+      var out = { eightHits: Object.keys(found).length, eightMarked: marked, eightDetail: found };
+      // ② 行为侧：两处「伤害口径」的真轴对照（摘 eff ↔ 摘回）
+      function withWp(cn, name){
+        try { ensureChar(cn); } catch(e) {}
+        var had = ECHO_CONFIG[cn] ? (ECHO_CONFIG[cn].weaponName || "") : "";
+        ECHO_CONFIG[cn] = Object.assign({}, ECHO_CONFIG[cn] || {});
+        ECHO_CONFIG[cn].weaponName = name; ECHO_CONFIG[cn].weapon = 1;
+        return function(){ if (ECHO_CONFIG[cn]) ECHO_CONFIG[cn].weaponName = had; };
+      }
+      function effRec(name){
+        for (var t in window.DATA_WEAPON_DB) {
+          var w = (window.DATA_WEAPON_DB[t] || []).filter(function(x){ return x.n === name; })[0];
+          if (w) return w.reso[1].eff;
+        }
+        return null;
+      }
+      function axisDmg(rows){
+        var r = runSimulation(rows);
+        return +(r.hits.reduce(function(a,h){ return a + h.dmg; }, 0)).toFixed(3);
+      }
+      function ctxOf(cn, sk){
+        return { ev:{ t:1, chr:cn, skill:sk }, axisChrs:new Set([cn]), targetState:{},
+                 appliedEffects:new Set(), cfg:function(c){ return ECHO_CONFIG[c] || {}; } };
+      }
+      function rowOf(cn, sk){ return { t:1, chr:cn, skill:sk, mult:null, times:1, res:0, note:"" }; }
+      // 陆·赫斯（白昼之脊·elem 衍射 dur 4 trig 普攻）
+      var undoLu = withWp("陆·赫斯","白昼之脊");
+      var AXlu = [rowOf("陆·赫斯","a21")];
+      var luBuffs = weaponResoBuffs().filter(function(b){ return b.owner === "陆·赫斯" && b.zone === "elem"; });
+      out.luBuff = luBuffs.length;
+      out.luActA21 = luBuffs.length ? Engine.Buff.isActive(luBuffs[0], ctxOf("陆·赫斯","a21")).on : null;
+      out.luActR1  = luBuffs.length ? Engine.Buff.isActive(luBuffs[0], ctxOf("陆·赫斯","r1")).on : null;
+      out.luActE01 = luBuffs.length ? Engine.Buff.isActive(luBuffs[0], ctxOf("陆·赫斯","e01")).on : null;
+      var luEff = effRec("白昼之脊"), luSave = JSON.stringify(luEff[0]);
+      out.luWith = axisDmg(AXlu);
+      delete luEff[0];
+      out.luWithout = axisDmg(AXlu);
+      luEff[0] = JSON.parse(luSave);
+      out.luBack = axisDmg(AXlu);
+      undoLu();
+      // 釉瑚（擎渊怒涛·eff[0] skill 普攻 trig 共鸣技能伤害）
+      var undoYo = withWp("釉瑚","擎渊怒涛");
+      var AXyo = [rowOf("釉瑚","e11"), rowOf("釉瑚","a1")];
+      var yoBuffs = weaponResoBuffs().filter(function(b){ return b.owner === "釉瑚" && b.triggerTypes && b.triggerTypes.indexOf("共鸣技能") >= 0; });
+      out.yoBuff = yoBuffs.length;
+      out.yoActE11 = yoBuffs.length ? Engine.Buff.isActive(yoBuffs[0], ctxOf("釉瑚","e11")).on : null;
+      out.yoActA1  = yoBuffs.length ? Engine.Buff.isActive(yoBuffs[0], ctxOf("釉瑚","a1")).on : null;
+      var yoEff = effRec("擎渊怒涛"), yoSave = JSON.stringify(yoEff[0]);
+      out.yoWith = axisDmg(AXyo);
+      delete yoEff[0];
+      out.yoWithout = axisDmg(AXyo);
+      yoEff[0] = JSON.parse(yoSave);
+      out.yoBack = axisDmg(AXyo);
+      undoYo();
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    const c1 = o.eightHits === 8 && o.eightMarked.length === 0;
+    const c2 = o.luBuff === 1 && o.luActA21 === true && o.luActR1 === true && o.luActE01 === false
+      && !near(o.luWith, o.luWithout) && near(o.luWith, o.luBack);
+    const c3 = o.yoBuff === 1 && o.yoActE11 === true && o.yoActA1 === false
+      && !near(o.yoWith, o.yoWithout) && near(o.yoWith, o.yoBack);
+    c464 = c1 && c2 && c3;
+    n464 = "① 8 条「造成 X 伤害」口径逐条在位 " + o.eightHits + " 条、被误标 trigKind " + o.eightMarked.length + " 条"
+      + "｜② 陆·赫斯 a21：白昼之脊 elem 条目 " + o.luBuff + " 条、isActive a21/r1/e01 = " + [o.luActA21, o.luActR1, o.luActE01].join("/")
+      + "，轴伤害 带条目 " + o.luWith + " → 摘掉 " + o.luWithout + " → 摘回 " + o.luBack
+      + "｜③ 釉瑚 e11→a1：擎渊怒涛「共鸣技能伤害」条目 " + o.yoBuff + " 条、isActive e11/a1 = " + [o.yoActE11, o.yoActA1].join("/")
+      + "，轴伤害 带条目 " + o.yoWith + " → 摘掉 " + o.yoWithout + " → 摘回 " + o.yoBack;
+    add("C464", "武器伤害口径8条不受影响(v449)", c464, n464);
+  } catch (e) { n464 = String(e.message); }
+  if (!c464 && !n464) { n464 = "未执行"; add("C464", "武器伤害口径8条不受影响(v449)", false, n464); }
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

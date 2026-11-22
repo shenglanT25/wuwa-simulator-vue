@@ -5,11 +5,11 @@
  "canonKey": "相里要",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-22T09:26:19.298Z",
+ "generatedAt": "2026-11-22T12:33:39.528Z",
  "engine": {
-  "git": "effcdb6",
+  "git": "b74c0c3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
+  "htmlSha": "57f35149de1acfe75072904c03621bef12689a8ccbcecdaeb2e2a7558f8858aa",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -385,132 +385,125 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 15798.468,
+     "dmg": 11631.839,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 15798.468,
+       "dmg": 11631.839,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 15798.468,
+     "dmg": 11631.839,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 15798.468,
+       "dmg": 11631.839,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 17424.359,
+     "dmg": 12828.924,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 17424.359,
+       "dmg": 12828.924,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 17424.359,
+     "dmg": 12828.924,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 17424.359,
+       "dmg": 12828.924,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 17424.359,
+     "dmg": 12828.924,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 17424.359,
+       "dmg": 12828.924,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 17424.359,
+     "dmg": 12828.924,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 17424.359,
+       "dmg": 12828.924,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 17424.359,
+     "dmg": 12828.924,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.82,
-       "dmg": 17424.359,
+       "dmg": 12828.924,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     }
@@ -518,7 +511,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=17424.359（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=12828.924（共 2 档）"
   },
   {
    "id": "case/相里要/e21",
@@ -538,341 +531,335 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 25344.584,
+     "dmg": 18660.298,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.2,
-       "dmg": 25344.584,
+       "dmg": 18660.298,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 37509.984,
+     "dmg": 27617.241,
      "hits": 7,
      "parts": [
       {
        "idx": 1,
        "mult": 638.2,
-       "dmg": 25344.584,
+       "dmg": 18660.298,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 51.056,
-       "dmg": 2027.567,
+       "dmg": 1492.824,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 51.056,
-       "dmg": 2027.567,
+       "dmg": 1492.824,
        "auto": 0
       },
       {
        "idx": 4,
        "mult": 51.056,
-       "dmg": 2027.567,
+       "dmg": 1492.824,
        "auto": 0
       },
       {
        "idx": 5,
        "mult": 51.056,
-       "dmg": 2027.567,
+       "dmg": 1492.824,
        "auto": 0
       },
       {
        "idx": 6,
        "mult": 51.056,
-       "dmg": 2027.567,
+       "dmg": 1492.824,
        "auto": 0
       },
       {
        "idx": 7,
        "mult": 51.056,
-       "dmg": 2027.567,
+       "dmg": 1492.824,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 41370.304,
+     "dmg": 30459.455,
      "hits": 7,
      "parts": [
       {
        "idx": 1,
        "mult": 638.2,
-       "dmg": 27952.908,
+       "dmg": 20580.713,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 4,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 5,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 6,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 7,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 41370.304,
+     "dmg": 30459.455,
      "hits": 7,
      "parts": [
       {
        "idx": 1,
        "mult": 638.2,
-       "dmg": 27952.908,
+       "dmg": 20580.713,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 4,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 5,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 6,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 7,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 41370.304,
+     "dmg": 30459.455,
      "hits": 7,
      "parts": [
       {
        "idx": 1,
        "mult": 638.2,
-       "dmg": 27952.908,
+       "dmg": 20580.713,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 4,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 5,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 6,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 7,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 41370.304,
+     "dmg": 30459.455,
      "hits": 7,
      "parts": [
       {
        "idx": 1,
        "mult": 638.2,
-       "dmg": 27952.908,
+       "dmg": 20580.713,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 4,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 5,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 6,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       },
       {
        "idx": 7,
        "mult": 51.056,
-       "dmg": 2236.233,
+       "dmg": 1646.457,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_cdm_34",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 72811.735,
+     "dmg": 53608.64,
      "hits": 7,
      "parts": [
       {
        "idx": 1,
        "mult": 1123.232,
-       "dmg": 49197.119,
+       "dmg": 36222.054,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 89.859,
-       "dmg": 3935.769,
+       "dmg": 2897.764,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 89.859,
-       "dmg": 3935.769,
+       "dmg": 2897.764,
        "auto": 0
       },
       {
        "idx": 4,
        "mult": 89.859,
-       "dmg": 3935.769,
+       "dmg": 2897.764,
        "auto": 0
       },
       {
        "idx": 5,
        "mult": 89.859,
-       "dmg": 3935.769,
+       "dmg": 2897.764,
        "auto": 0
       },
       {
        "idx": 6,
        "mult": 89.859,
-       "dmg": 3935.769,
+       "dmg": 2897.764,
        "auto": 0
       },
       {
        "idx": 7,
        "mult": 89.859,
-       "dmg": 3935.769,
+       "dmg": 2897.764,
        "auto": 0
       }
      ],
@@ -880,7 +867,6 @@
       "ch__2_cdm_34",
       "mu_20",
       "st_xly_pass2",
-      "wp:相里要:0",
       "wp:相里要:top:elem:ALL"
      ]
     }
@@ -888,7 +874,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=37509.984 / c2=41370.304 / c6=72811.735（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=27617.241 / c2=30459.455 / c6=53608.640（共 4 档）"
   },
   {
    "id": "case/相里要/r1",
@@ -1442,7 +1428,7 @@
       "auto": 0
      }
     ],
-    "soloDmg": 41370.304,
+    "soloDmg": 30459.455,
     "soloHits": 7,
     "targetBuffIds": [
      "ch__2_cdm_34",
@@ -1451,12 +1437,12 @@
      "wp:相里要:top:elem:ALL",
      "xly_c3_mult"
     ],
-    "ratio": 1.630000012,
+    "ratio": 2.213880583,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.58,
-     1.68
+     2.15,
+     2.28
     ]
    },
    "note": "「吃」：C3【邃古的遗墟】「施放思维矩阵后…应刃/基本推衍/一相万殊/万方法则伤害提升63%，持续24秒」＋C2 爆伤30% ＋ 固有睿知导电+20%。v383 把 C3 从「常驻」改成 **r1 触发的 24 秒窗口**",

@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-气动",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-11-22T09:26:20.152Z",
+ "generatedAt": "2026-11-22T12:33:39.610Z",
  "engine": {
-  "git": "effcdb6",
+  "git": "b74c0c3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "406fa2d1988a011ad792d9cd34509266a50553c50dbd97a17b86465c19f763ed",
+  "htmlSha": "57f35149de1acfe75072904c03621bef12689a8ccbcecdaeb2e2a7558f8858aa",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -521,85 +521,81 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5514.902,
+     "dmg": 5013.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5514.902,
+       "dmg": 5013.547,
        "auto": 0
       }
      ],
      "buffIds": [
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     },
     {
      "chain": 1,
-     "dmg": 5514.902,
+     "dmg": 5013.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5514.902,
+       "dmg": 5013.547,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_mca_c1",
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     },
     {
      "chain": 2,
-     "dmg": 5514.902,
+     "dmg": 5013.547,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5514.902,
+       "dmg": 5013.547,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_mca_c1",
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     },
     {
      "chain": 3,
-     "dmg": 5950.518,
+     "dmg": 5409.562,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 5950.518,
+       "dmg": 5409.562,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_elem_45",
       "st_mca_c1",
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     },
     {
      "chain": 4,
-     "dmg": 6386.135,
+     "dmg": 5805.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 6386.135,
+       "dmg": 5805.577,
        "auto": 0
       }
      ],
@@ -607,19 +603,18 @@
       "ch__3_elem_45",
       "ch__4_skill_46",
       "st_mca_c1",
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     },
     {
      "chain": 5,
-     "dmg": 6386.135,
+     "dmg": 5805.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 6386.135,
+       "dmg": 5805.577,
        "auto": 0
       }
      ],
@@ -628,19 +623,18 @@
       "ch__4_skill_46",
       "mu_22",
       "st_mca_c1",
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     },
     {
      "chain": 6,
-     "dmg": 6386.135,
+     "dmg": 5805.577,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128.8,
-       "dmg": 6386.135,
+       "dmg": 5805.577,
        "auto": 0
       }
      ],
@@ -649,15 +643,14 @@
       "ch__4_skill_46",
       "mu_22",
       "st_mca_c1",
-      "wp:漂泊者-气动:0",
-      "wp:漂泊者-气动:1"
+      "wp:漂泊者-气动:0"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=5950.518 / c4=6386.135（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=5409.562 / c4=5805.577（共 3 档）"
   },
   {
    "id": "case/漂泊者-气动/r1",

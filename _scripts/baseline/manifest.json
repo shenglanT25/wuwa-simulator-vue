@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-22T11:52:28.254Z",
+ "generatedAt": "2026-11-22T12:33:39.702Z",
  "engine": {
-  "git": "a2d7093",
+  "git": "b74c0c3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "11c8f2e3502c11f76890763a702cc8be313934b89cf08f87a2ceb1b5d1dc4233",
+  "htmlSha": "57f35149de1acfe75072904c03621bef12689a8ccbcecdaeb2e2a7558f8858aa",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2481431
@@ -197,7 +197,7 @@
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "07c6a4a91d3e03e85701deccd8fe1802d4c438b5bd51976f3f8674f021921b74"
+   "sha256": "215f28c377db5f9aa18ff0a3f94eb0072e895fe04e6a09ea0eb6e356c1736884"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
@@ -205,7 +205,7 @@
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "d180dd5481592872ece2eb3855dedafe1d11f3495e9789fa196c481a3b997fc2"
+   "sha256": "2e6fc4306d9d56d0545212787ff91b896616f544cddd93bfda9c8b66f1e0d892"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
@@ -221,7 +221,7 @@
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "a004361dfe30af7d2183ed0da9decc37b147826bfbb8a49213f1ddcef91c48db"
+   "sha256": "b132656867dfed9b3c1fe0830db5939b5e2c09fb653a9f4f645fee933dbbc962"
   },
   {
    "path": "_scripts/baseline/cards/秋水.json",
@@ -281,7 +281,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "042a4bbefa39f909b8e7f2c737f408e7b080be257973b07d61503339e1cfc76f"
+   "sha256": "f7ae877ad632072b9566048ef4cb53577dd1a368fe6f5d95234f67367a6e2a3f"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -677,19 +677,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/漂泊者-气动@c0.json",
-   "sha256": "5f6a90c48496c376cc5ec8050cbaaac42c4db9bc1af1a7f6c84e03307c8a8f8b"
+   "sha256": "1583dd42159d5ed965d95f7b89a513be7dd32006352776cd624966b573c37faa"
   },
   {
    "path": "_scripts/baseline/rotations/漂泊者-气动@c1.json",
-   "sha256": "dc775b0ff8ea0ff71106ce2b167426d6f625b8a77cd2ce3a1536cc0a20c80817"
+   "sha256": "6f265ea1d469ae0d739688db0873a37c1bd741bde84feb1c5623d5472d76032e"
   },
   {
    "path": "_scripts/baseline/rotations/漂泊者-气动@c3.json",
-   "sha256": "5eae68bed331eeffe24c63a42cac26336118d1ec3a36f10488249862796d70c5"
+   "sha256": "d71be12ba0fe30f83a833124475409bc2bb32a8d28afe499e298befb35f8c20a"
   },
   {
    "path": "_scripts/baseline/rotations/漂泊者-气动@c6.json",
-   "sha256": "026785c8056e35f3a3d27c0d2c98c2990e493705e2ccc84d8d2ad9356bc2f217"
+   "sha256": "d965d98e668f16141b2e832810ac7d80457f35820837f437a6576d708cd7ea2e"
   },
   {
    "path": "_scripts/baseline/rotations/漂泊者-湮灭@c0.json",
@@ -773,19 +773,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/相里要@c0.json",
-   "sha256": "3452c8b6a28a4f8d847186b0a2f5c90279d4774705c31437865e9125f1074f96"
+   "sha256": "b9a6eb3cfd81af3704ac21ead7df162854ae972b2311ac8d88142bfa9f7c7d25"
   },
   {
    "path": "_scripts/baseline/rotations/相里要@c1.json",
-   "sha256": "06b36e1239f54ffadc49d6c4cec5c45d90a2498e5c029df09aa893cc25856f3c"
+   "sha256": "8cfec1474402b19b988a080560f92868e9fefb70c91bbe4aa31ed574f7156af2"
   },
   {
    "path": "_scripts/baseline/rotations/相里要@c3.json",
-   "sha256": "a07ff286804f593cc7d966fc56fdd3cff9e226e7847fc79d7264a46c26078b50"
+   "sha256": "1ea0124a7fdfe81050e9d84997e7560784f64c5f9d3f19e9ede385da90c83bd6"
   },
   {
    "path": "_scripts/baseline/rotations/相里要@c6.json",
-   "sha256": "b3b5cef65a21c22d00380b8504482172ce982c441003bf8a4f508b98fa0f9019"
+   "sha256": "2a28a87be70e585af841ed83f2a8c265a9ae0631dbb7217d1b7b6a2752804472"
   },
   {
    "path": "_scripts/baseline/rotations/秋水@c0.json",
@@ -990,28 +990,1162 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v448 引擎修复 skilldeep 越界：withMate-c4 的『吃』侧不再含 光影双生 重击+0.24 的越界加成（deepMult 1.74→1.5），比值回到纯 C4 机制的 1.079114；人工区间同步由 [1.22,1.28] 改为 [1.06,1.10]",
-  "at": "2026-11-22T11:52:28.320Z",
+  "reason": "v449 武器trig施放判据最小修(111号§6.1)：诸方玄枢/千古洑流/血誓盟约三条原文是「施放X时」，改按施放类型触发后，伤害类型≠施放类型的技能不再白喂窗口",
+  "at": "2026-11-22T12:33:39.785Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/嘉贝莉娜.json",
-    "id": "panel/嘉贝莉娜",
-    "changed": 2,
+    "file": "_scripts/baseline/rotations/相里要@c0.json",
+    "id": "rotation/相里要@c0",
+    "changed": 4,
     "changes": [
      {
-      "path": "comps[0].expect.expectRange[0]",
-      "from": 1.22,
-      "to": 1.06
+      "path": "expect.cum",
+      "from": 203452,
+      "to": 199286
      },
      {
-      "path": "comps[0].expect.expectRange[1]",
-      "from": 1.28,
-      "to": 1.1
+      "path": "expect.cumRaw",
+      "from": 203452.217,
+      "to": 199285.589
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 16232.492,
+      "to": 12065.863
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+      "to": "st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/相里要@c1.json",
+    "id": "rotation/相里要@c1",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 216620,
+      "to": 212454
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 216620.26,
+      "to": 212453.632
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 16232.492,
+      "to": 12065.863
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+      "to": "st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/相里要@c3.json",
+    "id": "rotation/相里要@c3",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 279398,
+      "to": 274802
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 279397.642,
+      "to": 274802.207
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 17903.05,
+      "to": 13307.615
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/相里要@c6.json",
+    "id": "rotation/相里要@c6",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 423095,
+      "to": 418499
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 423094.625,
+      "to": 418499.189
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 17903.05,
+      "to": 13307.615
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/相里要.json",
+    "id": "panel/相里要",
+    "changed": 82,
+    "changes": [
+     {
+      "path": "cases[1].rows[0].dmg",
+      "from": 15798.468,
+      "to": 11631.839
+     },
+     {
+      "path": "cases[1].rows[0].parts[0].dmg",
+      "from": 15798.468,
+      "to": 11631.839
+     },
+     {
+      "path": "cases[1].rows[0].buffIds",
+      "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[1].rows[1].dmg",
+      "from": 15798.468,
+      "to": 11631.839
+     },
+     {
+      "path": "cases[1].rows[1].parts[0].dmg",
+      "from": 15798.468,
+      "to": 11631.839
+     },
+     {
+      "path": "cases[1].rows[1].buffIds",
+      "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[1].rows[2].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[2].parts[0].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[2].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[1].rows[3].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[3].parts[0].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[3].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[1].rows[4].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[4].parts[0].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[4].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[1].rows[5].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[5].parts[0].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[5].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[1].rows[6].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[6].parts[0].dmg",
+      "from": 17424.359,
+      "to": 12828.924
+     },
+     {
+      "path": "cases[1].rows[6].buffIds",
+      "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+     },
+     {
+      "path": "cases[2].rows[0].dmg",
+      "from": 25344.584,
+      "to": 18660.298
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].dmg",
+      "from": 25344.584,
+      "to": 18660.298
+     },
+     {
+      "path": "cases[2].rows[0].buffIds",
+      "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+      "to": "st_xly_pass2/wp:相里要:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/漂泊者-气动@c0.json",
+    "id": "rotation/漂泊者-气动@c0",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 77947,
+      "to": 77446
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 77947.286,
+      "to": 77445.931
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "wp:漂泊者-气动:0"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/漂泊者-气动@c1.json",
+    "id": "rotation/漂泊者-气动@c1",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 77947,
+      "to": 77446
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 77947.286,
+      "to": 77445.931
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "st_mca_c1/wp:漂泊者-气动:0"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/漂泊者-气动@c3.json",
+    "id": "rotation/漂泊者-气动@c3",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 84385,
+      "to": 83844
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 84384.827,
+      "to": 83843.871
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 5950.518,
+      "to": 5409.562
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/漂泊者-气动@c6.json",
+    "id": "rotation/漂泊者-气动@c6",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 105678,
+      "to": 105098
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 105678.174,
+      "to": 105097.617
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/漂泊者-气动.json",
+    "id": "panel/漂泊者-气动",
+    "changed": 21,
+    "changes": [
+     {
+      "path": "cases[2].rows[0].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "cases[2].rows[0].buffIds",
+      "from": "wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "wp:漂泊者-气动:0"
+     },
+     {
+      "path": "cases[2].rows[1].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "cases[2].rows[1].parts[0].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "cases[2].rows[1].buffIds",
+      "from": "st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "st_mca_c1/wp:漂泊者-气动:0"
+     },
+     {
+      "path": "cases[2].rows[2].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "cases[2].rows[2].parts[0].dmg",
+      "from": 5514.902,
+      "to": 5013.547
+     },
+     {
+      "path": "cases[2].rows[2].buffIds",
+      "from": "st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "st_mca_c1/wp:漂泊者-气动:0"
+     },
+     {
+      "path": "cases[2].rows[3].dmg",
+      "from": 5950.518,
+      "to": 5409.562
+     },
+     {
+      "path": "cases[2].rows[3].parts[0].dmg",
+      "from": 5950.518,
+      "to": 5409.562
+     },
+     {
+      "path": "cases[2].rows[3].buffIds",
+      "from": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0"
+     },
+     {
+      "path": "cases[2].rows[4].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "cases[2].rows[4].parts[0].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "cases[2].rows[4].buffIds",
+      "from": "ch__3_elem_45/ch__4_skill_46/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "ch__3_elem_45/ch__4_skill_46/st_mca_c1/wp:漂泊者-气动:0"
+     },
+     {
+      "path": "cases[2].rows[5].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "cases[2].rows[5].parts[0].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "cases[2].rows[5].buffIds",
+      "from": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0"
+     },
+     {
+      "path": "cases[2].rows[6].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "cases[2].rows[6].parts[0].dmg",
+      "from": 6386.135,
+      "to": 5805.577
+     },
+     {
+      "path": "cases[2].rows[6].buffIds",
+      "from": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+      "to": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/漂泊者-衍射.json",
+    "id": "panel/漂泊者-衍射",
+    "changed": 22,
+    "changes": [
+     {
+      "path": "panel.handConfig.handPanel.elem",
+      "from": 0.72,
+      "to": 0.82
+     },
+     {
+      "path": "cases[2].rows[0].dmg",
+      "from": 5842.304,
+      "to": 5558.469
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].dmg",
+      "from": 5842.304,
+      "to": 5558.469
+     },
+     {
+      "path": "cases[2].rows[0].buffIds",
+      "from": "lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+     },
+     {
+      "path": "cases[2].rows[1].dmg",
+      "from": 5842.304,
+      "to": 5558.469
+     },
+     {
+      "path": "cases[2].rows[1].parts[0].dmg",
+      "from": 5842.304,
+      "to": 5558.469
+     },
+     {
+      "path": "cases[2].rows[1].buffIds",
+      "from": "lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+     },
+     {
+      "path": "cases[2].rows[2].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[2].parts[0].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[2].buffIds",
+      "from": "ch__2_elem_59/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "ch__2_elem_59/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+     },
+     {
+      "path": "cases[2].rows[3].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[3].parts[0].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[3].buffIds",
+      "from": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+     },
+     {
+      "path": "cases[2].rows[4].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[4].parts[0].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[4].buffIds",
+      "from": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+     },
+     {
+      "path": "cases[2].rows[5].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[5].parts[0].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[5].buffIds",
+      "from": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+     },
+     {
+      "path": "cases[2].rows[6].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[6].parts[0].dmg",
+      "from": 6451.195,
+      "to": 6137.778
+     },
+     {
+      "path": "cases[2].rows[6].buffIds",
+      "from": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+      "to": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-22T12:33:39.789Z",
+    "mode": "pending",
+    "reason": "v449 武器trig施放判据最小修(111号§6.1)：诸方玄枢/千古洑流/血誓盟约三条原文是「施放X时」，改按施放类型触发后，伤害类型≠施放类型的技能不再白喂窗口",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/相里要@c0.json",
+      "id": "rotation/相里要@c0",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 203452,
+        "to": 199286
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 203452.217,
+        "to": 199285.589
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 16232.492,
+        "to": 12065.863
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+        "to": "st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/相里要@c1.json",
+      "id": "rotation/相里要@c1",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 216620,
+        "to": 212454
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 216620.26,
+        "to": 212453.632
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 16232.492,
+        "to": 12065.863
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+        "to": "st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/相里要@c3.json",
+      "id": "rotation/相里要@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 279398,
+        "to": 274802
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 279397.642,
+        "to": 274802.207
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 17903.05,
+        "to": 13307.615
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/相里要@c6.json",
+      "id": "rotation/相里要@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 423095,
+        "to": 418499
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 423094.625,
+        "to": 418499.189
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 17903.05,
+        "to": 13307.615
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL/xly_ruizhi_elem",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL/xly_ruizhi_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/相里要.json",
+      "id": "panel/相里要",
+      "changed": 82,
+      "changes": [
+       {
+        "path": "cases[1].rows[0].dmg",
+        "from": 15798.468,
+        "to": 11631.839
+       },
+       {
+        "path": "cases[1].rows[0].parts[0].dmg",
+        "from": 15798.468,
+        "to": 11631.839
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[1].dmg",
+        "from": 15798.468,
+        "to": 11631.839
+       },
+       {
+        "path": "cases[1].rows[1].parts[0].dmg",
+        "from": 15798.468,
+        "to": 11631.839
+       },
+       {
+        "path": "cases[1].rows[1].buffIds",
+        "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[2].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[2].parts[0].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[2].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[3].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[3].parts[0].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[3].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[4].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[4].parts[0].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[4].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[5].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[5].parts[0].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[5].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[6].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[6].parts[0].dmg",
+        "from": 17424.359,
+        "to": 12828.924
+       },
+       {
+        "path": "cases[1].rows[6].buffIds",
+        "from": "ch__2_cdm_34/st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "ch__2_cdm_34/st_xly_pass2/wp:相里要:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 25344.584,
+        "to": 18660.298
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 25344.584,
+        "to": 18660.298
+       },
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "st_xly_pass2/wp:相里要:0/wp:相里要:top:elem:ALL",
+        "to": "st_xly_pass2/wp:相里要:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/漂泊者-气动@c0.json",
+      "id": "rotation/漂泊者-气动@c0",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 77947,
+        "to": 77446
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 77947.286,
+        "to": 77445.931
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "wp:漂泊者-气动:0"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/漂泊者-气动@c1.json",
+      "id": "rotation/漂泊者-气动@c1",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 77947,
+        "to": 77446
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 77947.286,
+        "to": 77445.931
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "st_mca_c1/wp:漂泊者-气动:0"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/漂泊者-气动@c3.json",
+      "id": "rotation/漂泊者-气动@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 84385,
+        "to": 83844
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 84384.827,
+        "to": 83843.871
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 5950.518,
+        "to": 5409.562
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/漂泊者-气动@c6.json",
+      "id": "rotation/漂泊者-气动@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 105678,
+        "to": 105098
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 105678.174,
+        "to": 105097.617
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/漂泊者-气动.json",
+      "id": "panel/漂泊者-气动",
+      "changed": 21,
+      "changes": [
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "wp:漂泊者-气动:0"
+       },
+       {
+        "path": "cases[2].rows[1].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "cases[2].rows[1].parts[0].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "cases[2].rows[1].buffIds",
+        "from": "st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "st_mca_c1/wp:漂泊者-气动:0"
+       },
+       {
+        "path": "cases[2].rows[2].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "cases[2].rows[2].parts[0].dmg",
+        "from": 5514.902,
+        "to": 5013.547
+       },
+       {
+        "path": "cases[2].rows[2].buffIds",
+        "from": "st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "st_mca_c1/wp:漂泊者-气动:0"
+       },
+       {
+        "path": "cases[2].rows[3].dmg",
+        "from": 5950.518,
+        "to": 5409.562
+       },
+       {
+        "path": "cases[2].rows[3].parts[0].dmg",
+        "from": 5950.518,
+        "to": 5409.562
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "ch__3_elem_45/st_mca_c1/wp:漂泊者-气动:0"
+       },
+       {
+        "path": "cases[2].rows[4].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "ch__3_elem_45/ch__4_skill_46/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "ch__3_elem_45/ch__4_skill_46/st_mca_c1/wp:漂泊者-气动:0"
+       },
+       {
+        "path": "cases[2].rows[5].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0"
+       },
+       {
+        "path": "cases[2].rows[6].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].dmg",
+        "from": 6386.135,
+        "to": 5805.577
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0/wp:漂泊者-气动:1",
+        "to": "ch__3_elem_45/ch__4_skill_46/mu_22/st_mca_c1/wp:漂泊者-气动:0"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/漂泊者-衍射.json",
+      "id": "panel/漂泊者-衍射",
+      "changed": 22,
+      "changes": [
+       {
+        "path": "panel.handConfig.handPanel.elem",
+        "from": 0.72,
+        "to": 0.82
+       },
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 5842.304,
+        "to": 5558.469
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 5842.304,
+        "to": 5558.469
+       },
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       },
+       {
+        "path": "cases[2].rows[1].dmg",
+        "from": 5842.304,
+        "to": 5558.469
+       },
+       {
+        "path": "cases[2].rows[1].parts[0].dmg",
+        "from": 5842.304,
+        "to": 5558.469
+       },
+       {
+        "path": "cases[2].rows[1].buffIds",
+        "from": "lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       },
+       {
+        "path": "cases[2].rows[2].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[2].parts[0].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[2].buffIds",
+        "from": "ch__2_elem_59/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "ch__2_elem_59/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       },
+       {
+        "path": "cases[2].rows[3].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[3].parts[0].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       },
+       {
+        "path": "cases[2].rows[4].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "ch__2_elem_59/ch__3_er_60/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       },
+       {
+        "path": "cases[2].rows[5].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       },
+       {
+        "path": "cases[2].rows[6].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].dmg",
+        "from": 6451.195,
+        "to": 6137.778
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:0/wp:漂泊者-衍射:top:er",
+        "to": "ch__2_elem_59/ch__3_er_60/ch__5_skill_61/lum_pass_pingxi/wp:漂泊者-衍射:top:er"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-22T11:52:28.321Z",
     "mode": "pending",
@@ -7136,178 +8270,6 @@
         "path": "comps[3].expect.ratio",
         "from": 1.081334,
         "to": 1
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-20T13:40:28.556Z",
-    "mode": "pending",
-    "reason": "v429 未建模批1b：长离【离火】+固有【潜谋】按原文接线（潜谋 = 每层离火热熔+5%，逐击动态）→ 4 张输出轴卡 + 2 张对比卡重锁",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/长离@c0.json",
-      "id": "rotation/长离@c0",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 241359,
-        "to": 247372
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 241359.243,
-        "to": 247371.855
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 12281.762,
-        "to": 12531.493
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 44212.993,
-        "to": 46011
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 48748.124,
-        "to": 52712.998
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/长离@c1.json",
-      "id": "rotation/长离@c1",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 247575,
-        "to": 253587
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 247574.68,
-        "to": 253587.291
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 12781.224,
-        "to": 13030.955
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 46011,
-        "to": 47809.007
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 50730.561,
-        "to": 54695.435
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/长离@c3.json",
-      "id": "rotation/长离@c3",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 311980,
-        "to": 319001
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 311980.247,
-        "to": 319001.201
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 14924.695,
-        "to": 15216.306
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 53727.257,
-        "to": 55826.799
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 59238.311,
-        "to": 63868.113
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/长离@c6.json",
-      "id": "rotation/长离@c6",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 498111,
-        "to": 511168
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 498110.5,
-        "to": 511168.058
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 18764.403,
-        "to": 19131.038
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 121122.385,
-        "to": 125081.927
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 133546.469,
-        "to": 142277.85
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/长离.json",
-      "id": "panel/长离",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "comps[2].expect.targetDmg",
-        "from": 48748.124,
-        "to": 52712.998
-       },
-       {
-        "path": "comps[2].expect.targetParts[0].dmg",
-        "from": 48748.124,
-        "to": 52712.998
-       },
-       {
-        "path": "comps[2].expect.ratio",
-        "from": 1.102575,
-        "to": 1.192251
-       },
-       {
-        "path": "comps[3].expect.targetDmg",
-        "from": 44212.993,
-        "to": 47809.007
-       },
-       {
-        "path": "comps[3].expect.targetParts[0].dmg",
-        "from": 44212.993,
-        "to": 47809.007
-       },
-       {
-        "path": "comps[3].expect.ratio",
-        "from": 1,
-        "to": 1.081334
        }
       ]
      }

@@ -2733,8 +2733,13 @@
           const _sig = [e.z, val, e.k || "", e.dur || "", isTeam ? 1 : 0].join("|");
           const _prev = _effSeen.get(_sig);
           const _tt = trigToTypes(trig);
+          // ★ v449（111 号 §6.1 · 最小修）：`trigKind:"cast"` = 该条原文写的是「**施放** X 时/后」，
+          //   触发只认**施放类型**（见 Engine.Buff.isActive 的 `castOnly` 分支，判据同源 = `_castTypes`）。
+          //   默认 false ⇒ 其余条目（含 8 条「造成 X 伤害时」口径）逐字不变。
+          const _castOnly = (e.trigKind === "cast");
           if (_prev) {
             _prev.triggerTypes = Array.from(new Set((_prev.triggerTypes || []).concat(_tt)));
+            if (_castOnly) _prev.castOnly = 1;      // 合并进来的任一条是施放口径 → 取更严的那一半
             return;
           }
           // 无 dur 的「普攻/重击」类：限制到该技能类型（如焰光裁定「普攻无视防御」）
@@ -2774,6 +2779,8 @@
               + (e.v * 100).toFixed(1) + "%" + (mult > 1 ? "×" + mult + "层" : ""),
             who: (CHARS[chr] || {}).name || chr,
           });
+          // ★ v449：只有显式 `trigKind:"cast"` 的条目才带这个键 —— 其余条目的 buff 对象逐字不变
+          if (_castOnly) out[out.length - 1].castOnly = 1;
           _effSeen.set(_sig, out[out.length - 1]);
         });
         // 顶层谐振属性：v224 起由这里生成 buff。
@@ -3087,7 +3094,11 @@
       const _sdTrig = skillDef(ev.chr, ev.skill) || {};
       const _dmgTypes = _sdTrig.types || [_sdTrig.type];
       const _castTypes = (_sdTrig.castTypes && _sdTrig.castTypes.length) ? _sdTrig.castTypes : _dmgTypes;
-      const _evTypes = Array.from(new Set(_dmgTypes.concat(_castTypes)));
+      // ★ v449（111 号 §6.1 · D156 同源）：`b.castOnly`（数据侧 `eff.trigKind:"cast"`，60 条类型词条目里
+      //   原文写「**施放** X 时/后」的那 4 条）只认**施放类型**；默认仍走「伤害类型 ∪ 施放类型」的并集 ——
+      //   另 8 条原文是「**造成** X 伤害时」的条目（白昼之脊/擎渊怒涛×2/光影双生×2/异度/纹秋/昭日译注）
+      //   靠的正是并集里伤害类型那一半，全局改会改错（陆·赫斯 −9.9%），所以只在标记条目的分支里收窄。
+      const _evTypes = b.castOnly ? (_castTypes || []).slice() : Array.from(new Set(_dmgTypes.concat(_castTypes)));
       const _byType = SKILL_TRIG_TYPES.indexOf(sk) >= 0;
       const _trigTypes = (b.triggerTypes && b.triggerTypes.length) ? b.triggerTypes : (_byType ? [sk] : null);
       const _healTrig = !!(_trigTypes && _trigTypes.indexOf("治疗") >= 0 && _sdTrig.heal);
