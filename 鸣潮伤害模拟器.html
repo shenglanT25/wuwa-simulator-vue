@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  鸣潮伤害模拟器 · 单文件主程序（v436）
+  鸣潮伤害模拟器 · 单文件主程序（v437）
 ================================================================================
   这个文件把所有「引擎 + 界面 + 存档」都放在一起，方便直接双击运行。
   数据源在 data/*.js，改数据不一定要动这里；改公式/UI 才动本文件。
@@ -9,11 +9,11 @@
     1. 头部样式          <style> ... </style>
     2. 页面骨架          <body> ... 左侧轴 / 右侧结果 / 弹窗
     3. 数据源脚本        data/角色-面板.js、data/角色-技能.js ...
-    4. 主脚本            内联 script 块（2093–14279 行；v436 起，含 R7①② 渲染层）
+    4. 主脚本            内联 script 块（2096–14381 行；v437 实测，含 R7①② 渲染层与 v437 曲线复用）
     5. 弹窗与补充样式    文件末尾 <style> ... </style>
 
   【二、主脚本分层】
-    A. 数据层（主脚本 2093 行起；源数据外置 data/*.js）
+    A. 数据层（主脚本 2096 行起；源数据外置 data/*.js）
        CHARS / TEAM / ECHO_MAIN / ECHO_CONFIG / SKILLS / BUFFS / WEAPONS
        只读数据来自 data/*.js；运行期可改的配置集中在 ECHO_CONFIG、axisState。
     B. 派生计算
@@ -36,6 +36,9 @@
                              （rAF + 250ms 兜底；桩里没有真 rAF → 当场同步跑，测试语义不变）
        setInnerHtmlKeepFocus / captureFocus / restoreFocus  每次写 DOM 都把焦点与光标选区找回来
        renderCum()/renderBuffStrip() 累计曲线与 buff 色带
+       cumSigOf() / CumReuse / cumTooltipFormatter  v437 R7 残留：曲线**输入判等复用**
+                             （曲线点/effDetail/hits/层数开关一字没变 → 不组 pts、不拼 option、
+                               不 setOption、不写色带 DOM；尺寸读取由 ECharts 内部发起，跳过重画才省得掉）
        renderHarmPanel()       偏谐/模态面板
        openRowDiag()           轴行 🔍 诊断（v306）
        openManualModal()       轴行 ⚙ 手动开关：三态 buff（强制生效/自动/强制不触发，v356）
@@ -12710,7 +12713,13 @@
       }
       const axis = `<div class="cb-strip-axis">${ticks}</div>`;
 
-      wrap.innerHTML = html + axis + `<div style="font-size:10px;color:var(--txt3);margin-top:3px">● 圆点 = 该 buff 被触发的技能时间坐标（中心对齐）；色带从该点向右覆盖持续区间。横轴已与上方曲线的坐标轴<strong>像素对齐</strong>（0s 起点与曲线 0s 重合）。<br>▼ 伤害点默认<strong>按秒聚合</strong>：柱高=该秒总伤害，柱内按角色分段堆叠，<strong>悬停</strong>展开这一秒的逐击明细；要看单帧请切到「逐击」。</div>`;
+      const full = html + axis + `<div style="font-size:10px;color:var(--txt3);margin-top:3px">● 圆点 = 该 buff 被触发的技能时间坐标（中心对齐）；色带从该点向右覆盖持续区间。横轴已与上方曲线的坐标轴<strong>像素对齐</strong>（0s 起点与曲线 0s 重合）。<br>▼ 伤害点默认<strong>按秒聚合</strong>：柱高=该秒总伤害，柱内按角色分段堆叠，<strong>悬停</strong>展开这一秒的逐击明细；要看单帧请切到「逐击」。</div>`;
+      // ② 产物判等（与 R7 的 `AXIS_BAR_HTML` 同一口径）：拼好的 HTML 一字没变 → 一次 DOM 写都不做。
+      //   数据没变时这条 2 万字符的 innerHTML 是整条链上**唯一还在写 DOM** 的地方，
+      //   不判等就会把①省下的钱重新拽进重排窗口（实测：整段跳过曲线才让 67 行 recalc 从 35.7 → 20.6）。
+      if (CumReuse.stripHtml === full) { CumReuse.stripSkip++; return; }
+      CumReuse.stripHtml = full; CumReuse.stripWrite++;
+      setInnerHtmlKeepFocus(wrap, full);      // 内容变了才写，且写完把焦点找回来（色带里有筛选勾选框）
       // P8c/P8d：鼠标移到伤害点上，高亮「此刻生效」的增益条，其余压暗
       wrap.onmouseover = function (e) {
         var el = e && e.target; if (!el || !el.getAttribute) return;
@@ -12733,11 +12742,124 @@
       };
     }
 
+    /* ============================================================
+     *  v437 累计曲线「输入判等复用」（R7 残留 · 纯 UI/渲染层，引擎与 data\ 一字未动）
+     * ------------------------------------------------------------
+     *  改前实测（真浏览器 Edge + file:// + 本地 echarts，探针 `r7-perf-probe v33`，每档 9 次中位数，
+     *  五道基线门（67 行 → KPI 2,481,431）全 PASS；原始 JSON 四份：
+     *    改前 `_work\v437-cum-battery-pre.json`（v32 手抄字段）／ `_work\v437-cum-battery-pre-samefield.json`
+     *    改后 `_work\v437-cum-battery-post.json`（与 samefield 那份**同一个投影函数**，逐字段可比）
+     *    报告与对照表 `_work\R7b-曲线复用报告-20261122.md`）
+     *    · 曲线段 `renderCum`：67 行 **20.4ms**、268 行 **33.0ms**（数据没变那一档，探针 same 模式，
+     *      9 次写同一个值、签名 `distinctCurveInputs=1` —— 输入一字没差仍全量重画，就是本次的残留本体）；
+     *      其中 `chartCum.setOption` 19.6 / 31.0ms，占九成以上。
+     *    · setOption 里再拆：**两笔 DOM 尺寸读取 16.2ms（67 行）/ 28.6ms（268 行）**，调用栈抓到是
+     *      ECharts 内部 `getViewportRootOffset` 读 `offsetLeft/offsetTop` —— 等于替浏览器把这一帧
+     *      欠的布局结了（轴表刚 patch 完就是脏的）。真正属于画图的只有 1~3ms。
+     *    · `effCumSeries`（v435 的前缀和）实测 **0.00ms**、签名本身 **0.00ms**（67 行 1607 字符 /
+     *      268 行 6417 字符）→ 「不重算」值钱的地方不是前缀和，是**产物组装(0.8~2.3ms) + setOption + 色带 DOM 写**。
+     *    · ②「避免在重排窗口里读尺寸」两条路都实测过、都不省钱：
+     *      贵的那笔读的不是容器宽高 → 缓存宽高 / `ResizeObserver` **无从下手**；
+     *      重画前先 `offsetHeight` 把布局结清（cumFlush 实验）→ setOption 20.6→3.3、曲线段 21.6→4.3，
+     *      但端到端 53.3→54.3（268 行 123.3→114.4，方向还不一致）= **只把同一笔账从 ECharts 头上搬到我们自己头上**。
+     *    · 天花板实测（cumCeil 的 skip 档 = 整段跳过）：端到端只值 **−5.8ms（67 行）/ −5.5ms（268 行）**，
+     *      而曲线段自己账面是 −22 / −38ms → 差的那一截不是省了，是**换了人付**（见下面③）。
+     *    · ③（降点抽样）因此更不需要，而且会动「点数 / 横轴时刻集合」，与 v435 定下的口径
+     *      （末点逐位 == KPI、点数与时刻集合不变）直接相冲 → 不做。
+     *  ★ 改后实测里查出一条**新机制**（写给下一位，别把它当成"没效果"）：
+     *    曲线段归零后（cum 0.4 / 1.3ms、setOption 调用次数 1→0、尺寸读取 2→0 次），端到端只兑现
+     *    **−7.4ms（67 行 52.2→44.8）/ −2.1ms（268 行 94.5→92.4）**；被"接走"的是**饼图**：
+     *    `renderPies` 3.6→9.0ms（67 行）/ 3.4→15.9ms（268 行）。也就是**强制同步重排的欠账不会消失，
+     *    只会跟着这一帧里下一个读几何的人搬家**（探针只插了六个 DOM 几何 getter，`getComputedStyle`
+     *    这类触发点没记上账，所以 pie 的涨幅在 attrMed 里显示 0 次读取 —— 别据此断定"没有重排"）。
+     *    ⇒ 想真吃到那 20~38ms，得把同一把判等再往**饼图**（`renderPies` 输入 = `aggregate` 结果）与
+     *      同帧其余 DOM 写上覆盖，属于 R7 的同一条路，登记为下一批；本批不越界（曲线语义与 v435 口径优先）。
+     *  changed 档（数据真变了，判等**不该**命中）实测不劣化：曲线段 23.8→24.6ms（67 行）、
+     *    39.4→40.2ms（268 行）；R7 原电池（`PERF.battery`，真实改动档）改前/改后各 3 轮：
+     *    mul67 57.2/54.6/50.0 → 58.1/63.5/56.3，mul268 119/122.5/115.1 → 126.7/126.6/125.0，
+     *    batch268 112.4/104.3/110.3 → 103.6/101.4/107.3 —— 268 行档单轮散布本身 ±10ms，判不出劣化。
+     *  纪律 D-曲线复用：
+     *    · 「不重画」的前提是**图表的全部输入**都进签名（曲线点原始浮点、effDetail、tooltip 要显示的
+     *      hits 字段、层数叠加的 zf 三元、stackLine 开关、effTotal），漏一个字段就是停在旧画面；
+     *    · 签名只做算术，**绝不读 DOM 尺寸**（一读就把刚才那笔强制重排又付一遍）；容器尺寸交给
+     *      现成的 `resize` 监听（`cumChart.resize()`），option 里没有像素相关字段，跳过重画不会画错；
+     *    · ECharts 实例**新建/重建时必须把签名作废**（否则新图表停在「已经画过」的假状态）；
+     *    · 色带按 R7 `AXIS_BAR_HTML` 的口径办：**产物判等**，内容一字没变就一次 DOM 写都不做 ——
+     *      它是这条链上唯一还在写 DOM 的地方，不判等的话①省下的钱会被它拽回重排窗口。
+     *    · ★ 加判等**必须同时加"复用产物 == 全量重画产物"的等价断言**（本批 C450：18 步 UI 动作，
+     *      每步把"复用落给图表的 series"与"清缓存全量重画的 series"逐位对拍，且与独立算出的
+     *      `want()`（直接读 `res.cumSeries` / `effCumSeries`）三方一致）—— 只测"命中了没"抓不到"复用错了"。
+     *    · ★ 测"数据没变"要有**专门的档位**（探针 same 模式：9 次写同一个值）；只在真实改动档里看
+     *      总耗时，判等有没有生效、省了多少都看不见。
+     *    · ★ 性能对照必须**同新鲜度**：累计计数器（`AxisUi.perf.fulls` / `lastChanged`）与首屏 warm-up
+     *      会让"跑过一轮的页面"和"刚打开的页面"给出不同的读数 —— 本次差点把这条差异当成改坏的证据，
+     *      是靠"改前页面也重新打开再跑一遍"做的控制组才判干净的（见报告 §4）。
+     * ============================================================ */
+    const CumReuse = {
+      sig: "", stripHtml: "", draw: 0, reuse: 0, stripWrite: 0, stripSkip: 0,
+      reset() { this.sig = ""; this.stripHtml = ""; this.draw = this.reuse = this.stripWrite = this.stripSkip = 0; }
+    };
+    // FNV-1a 32 位（与探针/测试同一把哈希），增量喂字段，不拼大临时串
+    function fnvFeed(h, s) {
+      s = String(s);
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h;
+    }
+    // 图表全部数据输入的内容签名：点数 + 末点原值 + 32 位哈希（三重校验，同 R7 的 C442 口径）
+    function cumSigOf(res, maxT) {
+      const cs = res.cumSeries || [], hs = res.hits || [], dtl = res.effDetail || [];
+      let h = 2166136261 >>> 0;
+      h = fnvFeed(h, "N" + cs.length + "|D" + dtl.length + "|H" + hs.length + "|T" + maxT
+        + "|E" + (res.effTotal || 0) + "|S" + (CB_FILTER.stackLine !== false ? 1 : 0) + ";");
+      for (let i = 0; i < cs.length; i++) { h = fnvFeed(h, cs[i].t); h = fnvFeed(h, ","); h = fnvFeed(h, cs[i].cum); h = fnvFeed(h, ";"); }
+      for (let i = 0; i < dtl.length; i++) { h = fnvFeed(h, dtl[i].t); h = fnvFeed(h, ","); h = fnvFeed(h, dtl[i].dmg); h = fnvFeed(h, ";"); }
+      for (let i = 0; i < hs.length; i++) {
+        const x = hs[i] || {};
+        h = fnvFeed(h, x.idx); h = fnvFeed(h, ","); h = fnvFeed(h, x.t); h = fnvFeed(h, ","); h = fnvFeed(h, x.dmg); h = fnvFeed(h, ",");
+        h = fnvFeed(h, x.chr); h = fnvFeed(h, "/"); h = fnvFeed(h, x.code || x.sid); h = fnvFeed(h, "/"); h = fnvFeed(h, x.name); h = fnvFeed(h, "/");
+        h = fnvFeed(h, x.mult); h = fnvFeed(h, "/"); h = fnvFeed(h, x.type); h = fnvFeed(h, "/"); h = fnvFeed(h, x.elem); h = fnvFeed(h, ";");
+        h = fnvFeed(h, x.zf ? (x.zf.yan + "/" + x.zf.embers + "/" + x.zf.conv) : "-"); h = fnvFeed(h, ";");
+      }
+      return cs.length + "#" + (cs.length ? cs[cs.length - 1].cum : "-") + "#" + h.toString(16);
+    }
+    // tooltip 用**活引用**读 hits（跳过重画时也读到当前这份 res，不留旧闭包）
+    let CUM_TIP_RES = null;
+    function cumTooltipFormatter(ps) {
+      const res = CUM_TIP_RES;
+      if (!res) return "";
+      // 多序列后 ps[0] 可能是「焰光/烈阳余烬」，取没有 seriesName 的那条（累计曲线）
+      const p = ps.find(x => !x.seriesName) || ps[0];
+      if (!p) return "";
+      // trigger:"axis" 时 p.value 是 [t, y] 数组，需取第二项（原写法 Math.round(数组) → NaN）
+      const val = Array.isArray(p.value) ? p.value[1] : p.value;
+      const t = Number(p.axisValue);
+      // 取离光标最近的伤害事件（容差 0.4s），避免必须精确悬停在坐标点
+      let h = null, bd = 1e9;
+      for (const x of (res.hits || [])) { const d = Math.abs(x.t - t); if (d < bd) { bd = d; h = x; } }
+      if (bd > 0.4) h = null;
+      let skillLine = "";
+      if (h) {
+        const sc = h.code || h.sid;
+        skillLine = `<br><span style="color:#6ee7a8">◆ #${h.idx} ${charPrefix(h.chr)}[${sc}]</span>` +
+          ` <span style="color:#9aa9bd">${h.name} · 倍率 ${h.mult}% · ${h.type}/${h.elem}</span><span style="color:#ffd75e"> · 本次 <b>${Math.round(h.dmg).toLocaleString()}</b></span>`;
+      }
+      const stackLine = (h && h.zf)
+        ? `<br><span style="color:#8a7a5a">焰光 <b style="color:#ffd75e">${h.zf.yan}</b> ｜ 烈阳余烬 <b style="color:#e26d5c">${h.zf.embers}</b> ｜ 累计转化 ${h.zf.conv} 层</span>`
+        : "";
+      return `${t.toFixed(1)}s　累计 <b>${Math.round(val).toLocaleString()}</b>${skillLine}${stackLine}`;
+    }
+
     function renderCum(res) {
       const maxT = Math.max(res.cumSeries.length ? res.cumSeries[res.cumSeries.length - 1].t : 30, 1);
+      const sig = cumSigOf(res, maxT);           // 只做算术，不碰 DOM（碰尺寸就把强制重排再付一遍）
+      CUM_TIP_RES = res;
       renderBuffStrip(res, maxT);
       if (typeof echarts === "undefined") return; // echarts 未加载时仅显示色带横轴（defer 加载完成后由 script onload 补一次 recalc）
-      if (!cumChart) cumChart = echarts.init(document.getElementById("chartCum"));
+      // ★ 这时**不能**记签名：图表还没画过，补算那一次必须真画。
+      if (!cumChart) { cumChart = echarts.init(document.getElementById("chartCum")); CumReuse.sig = ""; }  // 新实例 → 作废签名
+      // ① 输入判等：曲线点 / effDetail / hits 明细 / 层数开关一字没差 → 不组 pts、不拼 option、不 setOption
+      if (sig === CumReuse.sig) { CumReuse.reuse++; return; }
+      CumReuse.sig = sig; CumReuse.draw++;
       const pts = res.cumSeries.map(p => [p.t, Math.round(p.cum)]);
       // 层数叠加：焰光（赞妮资源）与烈阳余烬（敌人身上的转化层数），没有赞妮时自动为空
       const _series = [{
@@ -12764,28 +12886,8 @@
         backgroundColor: "transparent",
         tooltip: {
           trigger: "axis", confine: true,
-          formatter: ps => {
-            // 多序列后 ps[0] 可能是「焰光/烈阳余烬」，取没有 seriesName 的那条（累计曲线）
-            const p = ps.find(x => !x.seriesName) || ps[0];
-            if (!p) return "";
-            // trigger:"axis" 时 p.value 是 [t, y] 数组，需取第二项（原写法 Math.round(数组) → NaN）
-            const val = Array.isArray(p.value) ? p.value[1] : p.value;
-            const t = Number(p.axisValue);
-            // 取离光标最近的伤害事件（容差 0.4s），避免必须精确悬停在坐标点
-            let h = null, bd = 1e9;
-            for (const x of res.hits) { const d = Math.abs(x.t - t); if (d < bd) { bd = d; h = x; } }
-            if (bd > 0.4) h = null;
-            let skillLine = "";
-            if (h) {
-              const sc = h.code || h.sid;
-              skillLine = `<br><span style="color:#6ee7a8">◆ #${h.idx} ${charPrefix(h.chr)}[${sc}]</span>` +
-                ` <span style="color:#9aa9bd">${h.name} · 倍率 ${h.mult}% · ${h.type}/${h.elem}</span><span style="color:#ffd75e"> · 本次 <b>${Math.round(h.dmg).toLocaleString()}</b></span>`;
-            }
-            const stackLine = (h && h.zf)
-              ? `<br><span style="color:#8a7a5a">焰光 <b style="color:#ffd75e">${h.zf.yan}</b> ｜ 烈阳余烬 <b style="color:#e26d5c">${h.zf.embers}</b> ｜ 累计转化 ${h.zf.conv} 层</span>`
-              : "";
-            return `${t.toFixed(1)}s　累计 <b>${Math.round(val).toLocaleString()}</b>${skillLine}${stackLine}`;
-          }
+          // v437：formatter 提到外层、读 `CUM_TIP_RES` 活引用 —— 跳过重画时 tooltip 也不会停在旧 hits
+          formatter: cumTooltipFormatter
         },
         grid: { left: 70, right: _stackOn ? 52 : 20, top: _stackOn ? 22 : 18, bottom: 34 },
         legend: _stackOn ? { show: true, top: 0, right: 56, itemWidth: 12, itemHeight: 8, textStyle: { color: "#9aa9bd", fontSize: 10 }, data: ["焰光", "烈阳余烬"] } : { show: false },

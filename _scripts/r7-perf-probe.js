@@ -39,9 +39,22 @@
  *    · syncMs = change 事件派发出去到处理器返回（改前 = 全链路都在这里面；改后 = 只有「排期」在里面）。
  *    · e2eMs = 派发起 → 连续两帧之后（把合帧等待与绘制欠账都算进去），改前/改后同一口径才可比。
  *    · withLayoutMs = 派发后强制一次 offsetHeight 读取（把浏览器欠的布局算进来）。
+ *
+ *  ★ v31（v437 · R7 残留「累计曲线数据未变仍全量重算」）只加刻度、不改尺子：
+ *    battery / trace / reg3 一项没动，新增 PERF.cumA / PERF.cumStrat / PERF.cumBattery（同一个全局账本、
+ *    同样 N 次中位数、每步自带基线门），把 renderCum 里面的色带写入、ECharts 实例 setOption、
+ *    effCumSeries 前缀和、DOM 尺寸读取（强制同步重排的耗时落点）各自单独记账。
+ *      PERF.cumCeil({N}) / readCumCeil()   → 天花板：整段跳过 / 只跳色带 / 只跳 setOption / 只算签名
+ *      PERF.cumFlush({N}) / readCumFlush() → 「布局欠账记在谁头上」：重画前先把这一帧的布局结清
+ *      PERF.cumTest({N,label,install,restore}) → 上面两项共用的回路（改一格 N 次 + 临时换掉某一块）
+ *    ★ v32 修一处**测量本身的假阴性**（重要）：clientWidth/clientHeight 的宿主原型是 **Element** 而不是
+ *      HTMLElement → 第一版挂错原型、静默没挂钩 → 整轮「DOM 尺寸读取」记 0，几乎把结论带偏成
+ *      「ECharts 不读容器尺寸」。现在按名字到 HTMLElement/Element/SVGElement 三层里找**真正持有它的层**，
+ *      并把读到的 (n, ms) **归因到具体函数**（__PREADBY：runSimulation / patchAxisRows / renderCum /
+ *      chartCum.setOption…）——「谁在脏布局上读尺寸」这才看得见。
  * ============================================================ */
 (function () {
-  var VER = "r7-perf-probe v30";
+  var VER = "r7-perf-probe v33";
   // ★ 坑（本次实测踩到）：同一份探针被注入两次时，第二次会新建一套闭包里的 SEG/CNT，
   //   而**函数包装是幂等跳过的**（老包装仍往第一次的 SEG 里记）→ 第二次闭包读到的账永远是 0
   //   （表现：syncMs / e2eMs 正常，seg 与 calls 全 0，很容易误读成「没跑链路」）。
@@ -58,7 +71,8 @@
   var WRAP = ["runSimulation", "renderAxisTable", "renderCum", "renderPies", "renderBuffStrip",
     "buildCalcSheet", "renderKPI", "saveState", "renderCondBar", "renderEchoPanel", "renderWeaponPanel",
     "renderSetPanel", "renderHarmPanel", "renderPlanBar", "renderTeamBar", "renderAxisLegend",
-    "currentAxis", "aggregate", "recalc", "patchAxisRows", "renderAxisBars", "axisRowHtml", "uiFlush"];
+    "currentAxis", "aggregate", "recalc", "patchAxisRows", "renderAxisBars", "axisRowHtml", "uiFlush",
+    "effCumSeries"];
 
   function install() {
     WRAP.forEach(function (n) {
@@ -1206,6 +1220,617 @@
   }
 
 
+  /* ============================================================
+   *  曲线段拆解（v437 · R7 残留「累计曲线数据未变仍全量重算」）
+   * ------------------------------------------------------------
+   *  尺子完全沿用上面那套：同一个全局账本 __PSEG/__PCNT、同样 N 次取中位数、
+   *  每一步之前都 traceReset() 回出厂态并断言「67 行 → KPI 2,481,431」。
+   *  新增的只是**更里面的记账点**：
+   *    · ECharts 实例方法 setOption / resize（按容器 id 记：chartCum.setOption…）
+   *    · effCumSeries（v435 的前缀和，在 recalc 里、renderCum 之前）
+   *    · DOM 尺寸读取：offsetWidth/offsetHeight/clientWidth/clientHeight/
+   *      getBoundingClientRect/getClientRects 六个读点插桩 —— 被强制同步重排时，
+   *      重排那笔耗时就落在这些 getter 里，能单独量出来（记在 __PREAD）
+   *  ★ 插桩本身有代价（每次读多两次 performance.now() + 一次累加），所以
+   *    「干净计时」与「归因计时」分两轮跑：reads=false 看真实耗时，reads=true 看钱花在哪。
+   *  ★ 四个策略实验（cumStrat）在现网页面上**临时**换掉某一块，用来回答
+   *    「贵在哪、砍掉哪一块能省多少」，跑完立即还原并重画一次：
+   *      A 现状（色带照写 + setOption 照调）
+   *      B 只砍色带写入（renderBuffStrip → noop）
+   *      C 只砍图表重绘（chartCum.setOption → noop）
+   *      D 两个都砍（= 「输入未变整段跳过」的天花板）
+   * ============================================================ */
+  var CH_IDS = ["chartCum", "chartType", "chartElem", "chartChr"];
+  var CA_KEYS = ["effCumSeries", "renderCum", "renderBuffStrip", "chartCum.setOption", "chartCum.resize",
+    "runSimulation", "recalc", "uiFlush", "patchAxisRows", "renderAxisTable", "renderAxisBars",
+    "renderPies", "buildCalcSheet", "renderKPI", "saveState"];
+
+  function chartOf(id) {
+    try {
+      var el = document.getElementById(id);
+      return (el && window.echarts && echarts.getInstanceByDom) ? echarts.getInstanceByDom(el) : null;
+    } catch (e) { return null; }
+  }
+  function patchOneChart(c) {
+    if (!c || c.__perfChart) return false;
+    c.__perfChart = 1;
+    var d = null; try { d = c.getDom(); } catch (e) { }
+    var id = (d && d.id) || "chart?";
+    ["setOption", "resize"].forEach(function (m) {
+      var f = c[m];
+      if (typeof f !== "function") return;
+      c[m] = function () {
+        var a = performance.now();
+        var b4 = readTotals();
+        try { return f.apply(this, arguments); }
+        finally {
+          var k = id + "." + m;
+          SEG[k] = (SEG[k] || 0) + (performance.now() - a);
+          CNT[k] = (CNT[k] || 0) + 1;
+          attrAdd(k, readDelta(b4));      // 这一笔「尺寸读取」到底花了几 ms（强制同步重排的落点）
+        }
+      };
+    });
+    return true;
+  }
+  function patchCharts() {
+    var got = [];
+    CH_IDS.forEach(function (id) { var c = chartOf(id); if (c && patchOneChart(c)) got.push(id); });
+    // 兜住「以后才新建」的实例（首次 recalc 之前图表还没 init）
+    if (window.echarts && typeof echarts.init === "function" && !echarts.init.__perfInit) {
+      var f = echarts.init;
+      var w = function () { var c = f.apply(this, arguments); patchOneChart(c); return c; };
+      w.__perfInit = 1;
+      window.echarts.init = w;
+    }
+    return { patched: got, live: CH_IDS.map(function (id) { return id + ":" + (chartOf(id) ? 1 : 0); }).join(",") };
+  }
+  // ---- DOM 尺寸读取插桩（强制同步重排的耗时落点）----
+  //   ★ 坑（v31 第一版踩过）：clientWidth/clientHeight 的**宿主原型是 Element**，不是 HTMLElement。
+  //     在 HTMLElement.prototype 上找描述符找不到 → 静默没挂钩 → 整轮读到 0 次，
+  //     会把「ECharts 没读尺寸」当成结论（实际上它读了，只是没记上账）。
+  //     现在按名字到原型链上找**真正持有它的那一层**，并回报挂上了哪几个（hooked 里带 owner）。
+  var READ_T = ["offsetWidth", "offsetHeight", "clientWidth", "clientHeight",
+    "offsetTop", "offsetLeft", "scrollWidth", "scrollHeight",
+    "getBoundingClientRect", "getClientRects"];
+  var READ_PROTOS = ["HTMLElement", "Element", "SVGElement"];
+  window.__PREAD = window.__PREAD || {};
+  window.__PRST = window.__PRST || [];
+  window.__PREADBY = window.__PREADBY || {};
+  function readOwner(key) {
+    for (var i = 0; i < READ_PROTOS.length; i++) {
+      var proto = window[READ_PROTOS[i]] && window[READ_PROTOS[i]].prototype;
+      if (!proto) continue;
+      var d = Object.getOwnPropertyDescriptor(proto, key);
+      if (d) return [proto, d, READ_PROTOS[i]];
+    }
+    return null;
+  }
+  function readZero() { window.__PREAD = {}; }
+  function readSnap() {
+    var o = {};
+    Object.keys(window.__PREAD).forEach(function (k) {
+      var r = window.__PREAD[k];
+      o[k] = { n: r.n, ms: r2(r.ms), max: r2(r.max) };
+    });
+    return o;
+  }
+  // 当前累计账的浅抄（做差用）
+  function readTotals() {
+    var o = {};
+    Object.keys(window.__PREAD).forEach(function (k) { o[k] = { n: window.__PREAD[k].n, ms: window.__PREAD[k].ms }; });
+    return o;
+  }
+  function readDelta(b4) {
+    var out = { n: 0, ms: 0, by: {} };
+    Object.keys(window.__PREAD).forEach(function (k) {
+      var b = b4[k] || { n: 0, ms: 0 };
+      var dn = window.__PREAD[k].n - b.n, dm = window.__PREAD[k].ms - b.ms;
+      if (dn > 0) { out.n += dn; out.ms += dm; out.by[k] = { n: dn, ms: r2(dm) }; }
+    });
+    return out;
+  }
+  function domReads(on) {
+    if (on) {
+      if (window.__PRST.length) return { on: true, already: true, hooked: window.__PRST.map(function (r) { return r[1]; }) };
+      window.__PRST = [];
+      READ_T.forEach(function (key) {
+        var own = readOwner(key);
+        if (!own) return;
+        var proto = own[0], d = own[1];
+        var rec = function (ms) {
+          var r = window.__PREAD[key] || (window.__PREAD[key] = { ms: 0, n: 0, max: 0 });
+          r.ms += ms; r.n++; if (ms > r.max) r.max = ms;
+          stackSample(key, ms);
+        };
+        try {
+          if (d.get) {
+            var g = d.get;
+            Object.defineProperty(proto, key, {
+              configurable: true, get: function () {
+                var a = performance.now();
+                try { return g.call(this); } finally { rec(performance.now() - a); }
+              }
+            });
+            window.__PRST.push([proto, key, d]);
+          } else if (typeof d.value === "function") {
+            var m = d.value;
+            Object.defineProperty(proto, key, {
+              configurable: true, writable: true, value: function () {
+                var a = performance.now();
+                try { return m.apply(this, arguments); } finally { rec(performance.now() - a); }
+              }
+            });
+            window.__PRST.push([proto, key, d]);
+          }
+        } catch (e) { }
+      });
+      return { on: true, hooked: window.__PRST.map(function (r) { return r[1]; }) };
+    }
+    (window.__PRST || []).forEach(function (r) { try { Object.defineProperty(r[0], r[1], r[2]); } catch (e) { } });
+    window.__PRST = [];
+    return { off: true };
+  }
+  // 贵的那笔尺寸读取是谁发起的（ms > 1.5 视为「替浏览器结了布局的账」，抓调用栈前几帧）
+  window.__PSTACK = [];
+  var STACK_FLOOR = 1.5;
+  function stackSample(key, ms) {
+    if (ms < STACK_FLOOR) return;
+    if (window.__PSTACK.length >= 8) return;
+    var st = "";
+    try { st = String(new Error().stack || "").split("\n").slice(1, 6).join(" | "); } catch (e) { st = "(无栈)"; }
+    window.__PSTACK.push({ key: key, ms: r2(ms), at: window.__PSTACK.length, stack: st.slice(0, 900) });
+  }
+  function stackZero() { window.__PSTACK = []; }
+  // ---- 把「尺寸读取」归位到具体函数：谁在脏布局上读尺寸，钱就记在谁头上 ----
+  //   ATTR 只放**互不嵌套**的一层（renderBuffStrip 在 renderCum 里面，放两处会重复计数 → 只留外层，
+  //   里层用 SEG 的耗时相减就得到）；图表实例方法在 patchOneChart 里单独归因（key = chartCum.setOption…）。
+  var ATTR = ["runSimulation", "patchAxisRows", "renderAxisTable", "renderAxisBars", "buildCalcSheet",
+    "renderKPI", "renderEchoPanel", "renderWeaponPanel", "renderSetPanel", "renderCum", "renderPies"];
+  function attrZero() { window.__PREADBY = {}; }
+  function attrSnap() {
+    var o = {};
+    Object.keys(window.__PREADBY).forEach(function (k) { var r = window.__PREADBY[k]; o[k] = { n: r.n, ms: r2(r.ms) }; });
+    return o;
+  }
+  function attrAdd(key, d) {
+    var r = window.__PREADBY[key] || (window.__PREADBY[key] = { n: 0, ms: 0 });
+    r.n += d.n; r.ms += d.ms;
+  }
+  function attrWrap() {
+    ATTR.forEach(function (n) {
+      var f = window[n];
+      if (typeof f !== "function" || f.__attr) return;
+      var w = function () {
+        var b4 = readTotals();
+        try { return f.apply(this, arguments); }
+        finally { attrAdd(n, readDelta(b4)); }
+      };
+      w.__attr = 1;
+      window[n] = w;
+    });
+    return { attr: ATTR };
+  }
+  // ---- 曲线输入签名：证明「这一轮曲线该画的到底是不是同一张」----
+  function cumInputsSig() {
+    var r = LAST_RES, cs = (r && r.cumSeries) || [], h = (r && r.hits) || [];
+    var zfN = 0, zfLast = "";
+    for (var i = 0; i < h.length; i++) if (h[i].zf) { zfN++; zfLast = h[i].zf.yan + "/" + h[i].zf.embers; }
+    return {
+      n: cs.length, sig: fnv(JSON.stringify(cs)), last: cs.length ? cs[cs.length - 1].cum : null,
+      hits: h.length, effN: ((r && r.effDetail) || []).length, zfN: zfN, zfLast: zfLast,
+      stackLine: (typeof CB_FILTER === "undefined" ? null : CB_FILTER.stackLine !== false), kpi: r ? r.cum : null
+    };
+  }
+  // ---- 异步逐项：改一格 N 次，每次把曲线段里外各层账抄下来 ----
+  //   mode:"changed" = 两个值交替（数据每轮真的变 → 量「必须重画」的成本）
+  //   mode:"same"    = 每轮写同一个值（数据一字不变 → 量「白烧」的成本，复用命中就落在这里）
+  window.__CA = null;
+  function cumA(o) {
+    o = o || {};
+    var N = o.N || 9, mode = o.mode || "changed", tdIdx = o.tdIdx === undefined ? 6 : o.tdIdx;
+    var rowIdx = o.rowIdx === undefined ? 5 : o.rowIdx;
+    var withReads = o.reads !== false;
+    var v1 = String(o.val === undefined ? "12.34" : o.val);
+    var v2 = String(o.val2 === undefined ? r2(parseFloat(v1) + 7.13) : o.val2);
+    var pc = patchCharts();
+    if (withReads) { domReads(true); attrWrap(); attrZero(); }
+    var items = [];
+    window.__CA = { state: "running", N: N, mode: mode, reads: withReads, items: items, pc: pc, ver: VER };
+    (function loop(i) {
+      if (i >= N) {
+        if (withReads) domReads(false);
+        var f = function (k) { return r2(med(items.map(function (x) { return x.seg[k] || 0; }))); };
+        var rf = function (k) { return r2(med(items.map(function (x) { return (x.read[k] || {}).ms || 0; }))); };
+        var rn = function (k) { return med(items.map(function (x) { return (x.read[k] || {}).n || 0; })); };
+        var sigs = {};
+        items.forEach(function (x) { sigs[x.sig.sig] = 1; });
+        window.__CA.summary = {
+          N: N, mode: mode, reads: withReads, rows: axisState.length, kpi: Math.round(LAST_RES.cum),
+          syncMed: r2(med(items.map(function (x) { return x.sync; }))),
+          syncMin: r2(Math.min.apply(null, items.map(function (x) { return x.sync; }))),
+          syncMax: r2(Math.max.apply(null, items.map(function (x) { return x.sync; }))),
+          e2eMed: r2(med(items.map(function (x) { return x.e2e; }))),
+          e2eMin: r2(Math.min.apply(null, items.map(function (x) { return x.e2e; }))),
+          e2eMax: r2(Math.max.apply(null, items.map(function (x) { return x.e2e; }))),
+          segMed: {}, segMax: {}, callsMed: {}, readMed: {}, readN: {},
+          distinctCurveInputs: Object.keys(sigs).length,   // 期望：changed=2、same=1（曲线输入真的变/没变）
+          patched: pc.patched
+        };
+        CA_KEYS.forEach(function (k) {
+          var v = items.map(function (x) { return x.seg[k] || 0; });
+          window.__CA.summary.segMed[k] = r2(med(v));
+          window.__CA.summary.segMax[k] = r2(Math.max.apply(null, v));
+          window.__CA.summary.callsMed[k] = med(items.map(function (x) { return (x.cnt[k] || 0); }));
+        });
+        ["offsetWidth", "offsetHeight", "clientWidth", "clientHeight", "getBoundingClientRect", "getClientRects"].forEach(function (k) {
+          window.__CA.summary.readMed[k] = rf(k); window.__CA.summary.readN[k] = rn(k);
+        });
+        // 尺寸读取归因：每个函数/图表方法里读到几次、花了几 ms
+        var attrKeys = {};
+        items.forEach(function (x) { Object.keys(x.attr || {}).forEach(function (k) { attrKeys[k] = 1; }); });
+        // 贵的那笔尺寸读取的**调用栈**（谁在脏布局上读尺寸 → 决定改法是"缓存宽高"还是"先结清布局"）
+        var stSeen = {}, stList = [];
+        items.forEach(function (x) {
+          (x.stacks || []).forEach(function (s) {
+            var k2 = s.key + "|" + s.stack;
+            if (!stSeen[k2]) { stSeen[k2] = 1; stList.push(s); }
+          });
+        });
+        window.__CA.summary.stacks = stList.slice(0, 8);
+        window.__CA.summary.attrMed = {};
+        Object.keys(attrKeys).forEach(function (k) {
+          window.__CA.summary.attrMed[k] = {
+            n: med(items.map(function (x) { return (x.attr[k] || {}).n || 0; })),
+            ms: r2(med(items.map(function (x) { return (x.attr[k] || {}).ms || 0; })))
+          };
+        });
+        // 曲线段派生量（三段相加≈整段，差额是 JS 胶水与插桩自身开销）
+        var s = window.__CA.summary.segMed;
+        window.__CA.summary.derived = {
+          cumTotal: s.renderCum,
+          strip: s.renderBuffStrip,
+          setOption: s["chartCum.setOption"],
+          // 图表段以外的那点胶水（色带 + pts map + option 字面量 + 闭包）：renderCum 自己减掉 setOption
+          jsOutsideOption: r2(s.renderCum - s["chartCum.setOption"]),
+          e2eMinusSync: r2(window.__CA.summary.e2eMed - window.__CA.summary.syncMed)
+        };
+        window.__CA.state = "done";
+        // 收尾：把改过的格子写回原值（后面还有 traceReset 复位，这里只是不留脏值）
+        try { var cc = ctl(tdIdx, rowIdx); if (cc) { cc.value = v1; cc.dispatchEvent(new Event("change", { bubbles: true })); } } catch (e) { }
+        return;
+      }
+      var c = ctl(tdIdx, rowIdx);
+      if (!c) { window.__CA.err = "no ctl"; window.__CA.state = "done"; if (withReads) domReads(false); return; }
+      zero(); readZero(); if (withReads) { attrZero(); stackZero(); }
+      var v = (mode === "same") ? v1 : ((i % 2) ? v2 : v1);
+      var t0 = performance.now();
+      c.value = v;
+      c.dispatchEvent(new Event("change", { bubbles: true }));
+      var t1 = performance.now();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var t2 = performance.now();
+          var rd = readSnap(), sg = {}, cnt = {}, sig = null, att = withReads ? attrSnap() : {};
+          try { sig = cumInputsSig(); } catch (e) { sig = { err: String(e) }; }
+          Object.keys(SEG).forEach(function (k) { sg[k] = SEG[k]; cnt[k] = CNT[k]; });
+          items.push({ sync: r2(t1 - t0), e2e: r2(t2 - t0), seg: sg, cnt: cnt, read: rd, attr: att, stacks: withReads ? window.__PSTACK.slice(0, 3) : [], sig: sig, kpi: Math.round(LAST_RES.cum) });
+          loop(i + 1);
+        });
+      });
+    })(0);
+    return "started";
+  }
+  function readCA() {
+    if (!window.__CA) return null;
+    if (window.__CA.state === "done") {
+      return { state: "done", summary: window.__CA.summary, err: window.__CA.err, tail: window.__CA.items.slice(-2) };
+    }
+    return { state: "running", n: window.__CA.items.length };
+  }
+  // ---- 策略实验：现网页面上临时砍掉某一块，看省多少（跑完还原）----
+  window.__CS = null;
+  function cumStrat(o) {
+    o = o || {};
+    var N = o.N || 9;
+    var realStrip = window.renderBuffStrip, realCum = window.renderCum;
+    var cc = chartOf("chartCum");
+    var realSet = cc ? cc.setOption : null;
+    var out = { state: "running", N: N, rows: axisState.length };
+    function timeIt(label, patch, restore) {
+      var r = [];
+      patch();
+      try {
+        for (var i = 0; i < N; i++) {
+          zero();
+          var t0 = performance.now();
+          window.renderCum(LAST_RES);
+          r.push(r2(performance.now() - t0));
+        }
+      } finally { restore(); }
+      out[label] = { med: r2(med(r)), min: r2(Math.min.apply(null, r)), max: r2(Math.max.apply(null, r)) };
+      var s = {}; Object.keys(SEG).forEach(function (k) { s[k] = r2(SEG[k]); });
+      out[label].segLast = s;
+    }
+    // 每次都重新走一遍链路包装，保证 timeIt 量的还是同一口径（renderCum 已被探针包过 → 直接用包装后的）
+    timeIt("A_现状", function () { }, function () { });
+    timeIt("B_不写色带", function () { window.renderBuffStrip = function () { return; }; }, function () { window.renderBuffStrip = realStrip; });
+    timeIt("C_不调图表", function () { if (cc) cc.setOption = function () { }; }, function () { if (cc && realSet) cc.setOption = realSet; });
+    timeIt("D_两者都不", function () { window.renderBuffStrip = function () { return; }; if (cc) cc.setOption = function () { }; },
+      function () { window.renderBuffStrip = realStrip; if (cc && realSet) cc.setOption = realSet; });
+    // 还原后正常重画一次，页面回到真实状态
+    try { recalc(); } catch (e) { }
+    out.state = "done";
+    out.kpiAfter = Math.round(LAST_RES.cum);
+    return out;
+  }
+  // ---- 通用回路：改一格 N 次（等两帧），中途临时换掉某一块，报同一套账 ----
+  //   install() 在每轮开始前装好，restore() 在整串测完后拆掉（只影响这段测量，不改现网文件）
+  function cumTest(o) {
+    o = o || {};
+    var N = o.N || 9, tdIdx = o.tdIdx === undefined ? 6 : o.tdIdx, rowIdx = o.rowIdx === undefined ? 5 : o.rowIdx;
+    var v1 = String(o.val === undefined ? "12.34" : o.val);
+    var v2 = String(o.val2 === undefined ? r2(parseFloat(v1) + 7.13) : o.val2);
+    var items = [];
+    return new Promise(function (resolve) {
+      patchCharts(); domReads(true); attrWrap();
+      if (o.install) o.install();
+      (function loop(i) {
+        if (i >= N) {
+          if (o.restore) { try { o.restore(); } catch (e) { } }
+          domReads(false);
+          var g = function (k) { return r2(med(items.map(function (x) { return x.seg[k] || 0; }))); };
+          var a = function (k, f) { return r2(med(items.map(function (x) { return ((x.attr[k] || {})[f]) || 0; }))); };
+          var rdMs = function () {
+            var t = 0;
+            items.forEach(function (x) { var s = 0; Object.keys(x.read).forEach(function (k) { s += x.read[k].ms; }); t = Math.max(t, s); });
+            return r2(t);
+          };
+          resolve({
+            label: o.label || "", N: N, rows: axisState.length, kpi: Math.round(LAST_RES.cum),
+            stacks: (function () {
+              var seen = {}, out = [];
+              items.forEach(function (x) { (x.stacks || []).forEach(function (s) { var k = s.key + "|" + s.stack; if (!seen[k]) { seen[k] = 1; out.push(s); } }); });
+              return out.slice(0, 6);
+            })(),
+            syncMed: r2(med(items.map(function (x) { return x.sync; }))),
+            e2eMed: r2(med(items.map(function (x) { return x.e2e; }))),
+            e2eMin: r2(Math.min.apply(null, items.map(function (x) { return x.e2e; }))),
+            e2eMax: r2(Math.max.apply(null, items.map(function (x) { return x.e2e; }))),
+            renderCum: g("renderCum"), strip: g("renderBuffStrip"), setOption: g("chartCum.setOption"),
+            recalc: g("recalc"), sim: g("runSimulation"),
+            readMsSetOption: a("chartCum.setOption", "ms"), readNSetOption: a("chartCum.setOption", "n"),
+            readMsRenderCum: a("renderCum", "ms"), readNRenderCum: a("renderCum", "n"),
+            readMsTotal: rdMs(),
+            tail: items.slice(-2)
+          });
+          return;
+        }
+        var c = ctl(tdIdx, rowIdx);
+        if (!c) { resolve({ label: o.label || "", err: "no ctl" }); return; }
+        zero(); readZero(); attrZero(); stackZero();
+        var v = (o.mode === "same") ? v1 : ((i % 2) ? v2 : v1);
+        var t0 = performance.now();
+        c.value = v;
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+        var t1 = performance.now();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            var t2 = performance.now();
+            var sg = {}, cnt = {}, rd = readSnap(), at = attrSnap();
+            Object.keys(SEG).forEach(function (k) { sg[k] = SEG[k]; cnt[k] = CNT[k]; });
+            items.push({ sync: r2(t1 - t0), e2e: r2(t2 - t0), seg: sg, cnt: cnt, read: rd, attr: at, stacks: window.__PSTACK.slice(0, 3) });
+            loop(i + 1);
+          });
+        });
+      })(0);
+    });
+  }
+  // ---- 天花板：曲线段整段跳过 / 只跳色带 / 只跳 setOption / 只算签名 ----
+  window.__CC = null;
+  function cumCeil(o) {
+    o = o || {};
+    var N = o.N || 9;
+    var realCum = window.renderCum, realStrip = window.renderBuffStrip;
+    var cc = chartOf("chartCum"), realSet = cc ? cc.setOption : null;
+    var savedCum = null, savedStrip = null, savedSet = null;
+    function cut(which) {
+      return {
+        install: function () {
+          savedCum = window.renderCum; savedStrip = window.renderBuffStrip; savedSet = cc ? cc.setOption : null;
+          if (which === "skip") { window.renderCum = function () { }; }
+          if (which === "strip") { window.renderBuffStrip = function () { }; }
+          if (which === "option") { if (cc) cc.setOption = function () { }; }
+        },
+        restore: function () {
+          if (savedCum) window.renderCum = savedCum;
+          if (savedStrip) window.renderBuffStrip = savedStrip;
+          if (savedSet && cc) cc.setOption = savedSet;
+          try { recalc(); } catch (e) { }
+        }
+      };
+    }
+    var order = ["normal", "skip", "strip", "option"];
+    var out = { state: "running", N: N, rows: axisState.length, items: {} };
+    window.__CC = out;
+    // 「只算签名」的成本：与将来 cumSigNow() 同口径（把 cumSeries 抄成字符串 + FNV32）
+    var sigCost = [];
+    for (var q = 0; q < N; q++) {
+      var r = LAST_RES, cs = r.cumSeries, t9 = performance.now();
+      var str = ""; for (var z = 0; z < cs.length; z++) str += cs[z].t + "," + cs[z].cum + ";";
+      var h9 = fnv(str);
+      sigCost.push(r2(performance.now() - t9));
+      if (q === 0) out.sigLen = str.length; out.sigLast = h9;
+    }
+    out.sigCostMed = r2(med(sigCost));
+    var chain = Promise.resolve();
+    order.forEach(function (w) {
+      chain = chain.then(function () {
+        var extra = (w === "normal") ? {} : cut(w);
+        return cumTest({ N: N, label: w, install: extra.install, restore: extra.restore }).then(function (v) {
+          out.items[w] = v; out.state = "running";
+        });
+      });
+    });
+    chain.then(function () { out.state = "done"; }, function (e) { out.err = String(e); out.state = "done"; });
+    return out;
+  }
+  function readCumCeil() { return window.__CC ? (window.__CC.state === "done" ? window.__CC : { state: "running", have: Object.keys(window.__CC.items) }) : null; }
+  // ---- 布局欠账记在谁头上：在 renderCum 之前先替浏览器把布局结清，看钱往哪儿搬 ----
+  window.__CF = null;
+  function cumFlush(o) {
+    o = o || {};
+    var N = o.N || 9;
+    var realCum = null, saved = null;
+    var flushLog = [];
+    var out = { state: "running", N: N, rows: axisState.length };
+    window.__CF = out;
+    var chain = Promise.resolve();
+    chain = chain.then(function () {
+      return cumTest({ N: N, label: "normal" });
+    }).then(function (v) { out.items_normal = v; });
+    chain = chain.then(function () {
+      return cumTest({
+        N: N, label: "preflush",
+        install: function () {
+          saved = window.renderCum;
+          flushLog = [];
+          var inner = saved;
+          window.renderCum = function (res) {
+            var a = performance.now();
+            void document.body.offsetHeight;          // 把这一帧欠的布局先结清（钱从 ECharts 头上搬到这儿）
+            flushLog.push(r2(performance.now() - a));
+            return inner.apply(this, arguments);
+          };
+        },
+        restore: function () { if (saved) window.renderCum = saved; try { recalc(); } catch (e) { } }
+      });
+    }).then(function (v) {
+      v.flushMed = r2(med(flushLog)); v.flushMax = r2(Math.max.apply(null, flushLog.length ? flushLog : [0]));
+      out.items_preflush = v;
+      out.state = "done";
+    }, function (e) { out.err = String(e); out.state = "done"; });
+    return out;
+  }
+  function readCumFlush() {
+    if (!window.__CF) return null;
+    if (window.__CF.state === "done") return window.__CF;
+    return { state: "running", have: Object.keys(window.__CF).filter(function (k) { return k.indexOf("items_") === 0; }) };
+  }
+
+  // ---- 一条命令跑完两档：PERF.cumBattery() / PERF.readCumBattery() ----
+  window.__CB = null;
+  function cumBattery(opt) {
+    opt = opt || {};
+    var N = opt.N || 9;
+    var R = { state: "running", ver: VER, N: N, steps: {}, t0: performance.now() };
+    window.__CB = R;
+    function gate(tag, wantRows, wantKpi) {
+      traceReset();
+      var p = { rows: axisState.length, kpi: Math.round(LAST_RES.cum) };
+      R.steps[tag + "_gate"] = { rows: p.rows, kpi: p.kpi, want: wantKpi, ok: p.kpi === wantKpi && p.rows === wantRows };
+      return p.kpi === wantKpi && p.rows === wantRows;
+    }
+    function step(name, run, read, capMs) {
+      return new Promise(function (res) {
+        run();
+        var t0 = performance.now();
+        (function tick() {
+          var v = null;
+          try { v = read(); } catch (e) { R.steps[name] = { err: String(e) }; return res(); }
+          if (v && (v.state === "done" || v.state === "error" || v.err)) { R.steps[name] = v; return res(); }
+          if (performance.now() - t0 > (capMs || 90000)) { R.steps[name] = { err: "等超时", got: v }; return res(); }
+          setTimeout(tick, 60);
+        })();
+      });
+    }
+    function run67() {
+      return new Promise(function (res) {
+        var chain = Promise.resolve();
+        chain = chain.then(function () { gate("67起手", 67, 2481431); R.steps["nodes67"] = nodes(); });
+        chain = chain.then(function () { gate("67门A", 67, 2481431); return step("changed67_clean", function () { cumA({ N: N, mode: "changed", reads: false }); }, readCA); });
+        chain = chain.then(function () { return step("changed67_reads", function () { cumA({ N: N, mode: "changed", reads: true }); }, readCA); });
+        chain = chain.then(function () { gate("67门B", 67, 2481431); return step("same67_clean", function () { cumA({ N: N, mode: "same", reads: false }); }, readCA); });
+        chain = chain.then(function () { return step("same67_reads", function () { cumA({ N: N, mode: "same", reads: true }); }, readCA); });
+        chain = chain.then(function () { return step("ceil67", function () { cumCeil({ N: N }); }, readCumCeil); });
+        chain = chain.then(function () { return step("flush67", function () { cumFlush({ N: N }); }, readCumFlush); });
+        chain.then(function () { R.steps["strat67"] = cumStrat({ N: N }); res(); }, function (e) { R.steps.err = String(e); res(); });
+      });
+    }
+    function run268() {
+      return new Promise(function (res) {
+        var chain = Promise.resolve();
+        chain = chain.then(function () { gate("268起手", 67, 2481431); R.steps.longAxis = longAxis(1, 67, 4); R.steps.rows268 = axisState.length; R.steps["nodes268"] = nodes(); });
+        chain = chain.then(function () { return step("changed268_clean", function () { cumA({ N: N, mode: "changed", reads: false }); }, readCA); });
+        chain = chain.then(function () { return step("changed268_reads", function () { cumA({ N: N, mode: "changed", reads: true }); }, readCA); });
+        chain = chain.then(function () { return step("same268_clean", function () { cumA({ N: N, mode: "same", reads: false }); }, readCA); });
+        chain = chain.then(function () { return step("same268_reads", function () { cumA({ N: N, mode: "same", reads: true }); }, readCA); });
+        chain = chain.then(function () { return step("ceil268", function () { cumCeil({ N: N }); }, readCumCeil); });
+        chain = chain.then(function () { return step("flush268", function () { cumFlush({ N: N }); }, readCumFlush); });
+        chain.then(function () { R.steps["strat268"] = cumStrat({ N: N }); res(); }, function (e) { R.steps.err = String(e); res(); });
+      });
+    }
+    return new Promise(function (resolve) {
+      var chain = Promise.resolve();
+      chain = chain.then(run67).then(run268);
+      chain.then(function () { gate("末67", 67, 2481431); R.totalMs = r2(performance.now() - R.t0); R.state = "done"; resolve("done"); },
+        function (e) { R.err = String(e); R.state = "done"; resolve("err"); });
+    });
+  }
+  function readCumBattery() {
+    return window.__CB ? (window.__CB.state === "done" ? window.__CB : { state: "running", steps: Object.keys(window.__CB.steps) }) : null;
+  }
+  // ---- 摘要：把 cumBattery 的结果压成可直接抄进报告的表（纯投影，不新造尺子）----
+  //   PERF.cumDigest(PERF.readCumBattery())；也可以喂任何一份已跑完的 __CB 结构（含落盘的旧结果）
+  function cumDigest(B) {
+    B = B || window.__CB;
+    if (!B || !B.steps) return { err: "还没有 cumBattery 结果" };
+    var S = B.steps;
+    function one(k) {
+      var v = S[k];
+      if (!v || !v.summary) return v || null;
+      var m = v.summary, a = m.attrMed || {};
+      return {
+        rows: m.rows, distinctCurveInputs: m.distinctCurveInputs,
+        sync: m.syncMed, e2e: m.e2eMed, e2eMin: m.e2eMin, e2eMax: m.e2eMax,
+        recalc: m.segMed.recalc, sim: m.segMed.runSimulation,
+        renderCum: m.segMed.renderCum, strip: m.segMed.renderBuffStrip,
+        setOption: m.segMed["chartCum.setOption"], pies: m.segMed.renderPies,
+        effCumSeries: m.segMed.effCumSeries, jsOutsideOption: m.derived.jsOutsideOption,
+        尺寸读取次数_setOption: a["chartCum.setOption"] ? a["chartCum.setOption"].n : null,
+        尺寸读取ms_setOption: a["chartCum.setOption"] ? a["chartCum.setOption"].ms : null,
+        尺寸读取ms_renderCum: a.renderCum ? a.renderCum.ms : null,
+        callsSetOption: m.callsMed["chartCum.setOption"], callsRecalc: m.callsMed.recalc
+      };
+    }
+    function oneTest(v) {
+      if (!v) return null;
+      return {
+        rows: v.rows, e2e: v.e2eMed, renderCum: v.renderCum, strip: v.strip, setOption: v.setOption,
+        recalc: v.recalc, 尺寸读取ms_setOption: v.readMsSetOption, 尺寸读取n_setOption: v.readMsSetOption ? v.readNSetOption : 0,
+        尺寸读取ms_renderCum: v.readMsRenderCum
+      };
+    }
+    var out = { ver: B.ver, N: B.N, totalMs: B.totalMs, gates: {}, rows268: S.rows268, nodes: { n67: S.nodes67, n268: S.nodes268 } };
+    Object.keys(S).forEach(function (k) { if (/_gate$/.test(k)) out.gates[k] = S[k]; });
+    out.changed67 = one("changed67_clean"); out.changed67_reads = one("changed67_reads");
+    out.same67 = one("same67_clean"); out.same67_reads = one("same67_reads");
+    out.changed268 = one("changed268_clean"); out.changed268_reads = one("changed268_reads");
+    out.same268 = one("same268_clean"); out.same268_reads = one("same268_reads");
+    var c = S.ceil67, c2 = S.ceil268, f = S.flush67, f2 = S.flush268;
+    function ceilOf(C) {
+      if (!C || !C.items) return null;
+      var o = { sigCostMed: C.sigCostMed, sigLen: C.sigLen };
+      Object.keys(C.items).forEach(function (k) { o[k] = oneTest(C.items[k]); });
+      return o;
+    }
+    out.ceil67 = ceilOf(c); out.ceil268 = ceilOf(c2);
+    out.flush67 = f ? { normal: oneTest(f.items_normal), preflush: oneTest(f.items_preflush), flushMed: f.items_preflush ? f.items_preflush.flushMed : null, flushMax: f.items_preflush ? f.items_preflush.flushMax : null } : null;
+    out.flush268 = f2 ? { normal: oneTest(f2.items_normal), preflush: oneTest(f2.items_preflush), flushMed: f2.items_preflush ? f2.items_preflush.flushMed : null, flushMax: f2.items_preflush ? f2.items_preflush.flushMax : null } : null;
+    out.strat67 = S.strat67; out.strat268 = S.strat268;
+    return out;
+  }
+
   // ============ 一条命令跑完整套计时电池：PERF.battery() / PERF.readBattery() ============
   //   为什么要串成一个函数：手工一项项点，改前/改后两轮很容易漏项、顺序不同、或者中途轴被重置
   //   （真的踩过：读出来的 268 行数字其实是 67 行的，因为中间一次 applyPlan 把轴换掉了），
@@ -1274,6 +1899,10 @@
     patchStat: function () { return window.AxisUi ? JSON.parse(JSON.stringify(AxisUi.perf)) : null; },
     rowSig: function () { return window.AxisUi ? AxisUi.sigNow() : null; },
     rowCacheLen: function () { return window.AxisUi ? AxisUi.rowCache().length : -1; },
+    patchCharts: patchCharts, domReads: domReads, attrWrap: attrWrap, attrSnap: attrSnap, attrZero: attrZero,
+    cumInputsSig: cumInputsSig, cumA: cumA, readCA: readCA,
+    cumStrat: cumStrat, cumBattery: cumBattery, readCumBattery: readCumBattery, chartOf: chartOf,
+    cumTest: cumTest, cumCeil: cumCeil, readCumCeil: readCumCeil, cumFlush: cumFlush, readCumFlush: readCumFlush,
     ver: VER, skipped: function () { return window.__PROBE_SKIPPED || 0; }
   };
   install();

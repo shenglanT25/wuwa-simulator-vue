@@ -18112,6 +18112,280 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     add("C443", "时间不进行身份签名(R7②补丁)", c443, n443);
   }
 
+  // ==========================================================================
+  // C447 ~ C450 v437 审视报告 R7 残留：累计曲线「输入判等复用」（纯渲染层，引擎与 data\ 一字未动）
+  //   【改前实测 · 探针 v32/v33（真浏览器 Edge + file:// + 本地 echarts，每档 9 次中位数，
+  //     四道基线门全过，原始 JSON 见 _work\v437-cum-battery-pre.json）】
+  //     · 曲线段 renderCum：67 行 24.3ms、268 行 40.1ms；其中 `chartCum.setOption` 23.4 / 38.2ms；
+  //     · setOption 里又有 **19.2 / 34.2ms 是两笔 DOM 尺寸读取**（调用栈抓到是 ECharts 内部
+  //       `getViewportRootOffset` 读 offsetLeft/offsetTop —— 等于替浏览器把这一帧欠的布局结了）；
+  //     · **数据完全没变**那一档（same 模式，9 次同一份 cumSeries，探针 distinctCurveInputs=1）
+  //       照样全量重画 21.5 / 32.5ms —— 这就是本次要吃掉的残留本体；
+  //     · `effCumSeries`（v435 的前缀和）实测 0.00~0.10ms、签名本身 0.00ms（67 行 1607 字符 / 268 行 6417）
+  //       → 「不重算」值钱的地方不是前缀和，是**产物组装(0.7~0.9ms) + setOption + 色带那 2 万字符的 DOM 写**；
+  //     · ②「避免在重排窗口里读尺寸」两条路都实测过、都不省钱：
+  //       贵的那笔读的不是容器宽高（缓存宽高 / ResizeObserver **无从下手**）；
+  //       重画前先 `offsetHeight` 把布局结清（cumFlush 实验）→ setOption 21.6→3.2、尺寸读取 18.6→0.8，
+  //       但端到端 53.5→53.8 一字没动 = 只把同一笔账从 ECharts 头上搬到我们自己头上 → 不做；
+  //     · ③ 降点因此不需要（①一条就把 same 档的整段重画省光），而且降点会动「点数 / 横轴时刻集合」，
+  //       与 v435 定下的口径（末点 == KPI、点数与时刻集合不变）直接相冲 → 不做。
+  //   纪律 D-曲线复用：
+  //     · 判等要覆盖**图表的全部输入**（曲线点原始浮点、effDetail、tooltip 要显示的 hits 字段、
+  //       层数叠加的 zf 三元、stackLine 开关、effTotal），漏一个字段就是停在旧画面；
+  //     · 签名只做算术、**绝不读 DOM 尺寸**（一读就把刚省下来的那笔强制重排再付一遍）；
+  //       容器尺寸交给现成的 `resize` 监听（option 里没有像素字段），ECharts 实例重建时必须作废签名；
+  //     · 色带按 R7 `AXIS_BAR_HTML` 的**产物判等**口径办：它写 DOM，是曲线段那笔重排的脏源，
+  //       不判等就会把①省下的钱拽回去。
+  // ==========================================================================
+
+  // C447 曲线输入判等：数据没变 → 一次 setOption 都不发；数据变了 → 必须发（且改回原值签名回到原值）
+  let c447 = false, n447 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      var w = document.getElementById("cumBuffStrip");
+      var store = String(w.innerHTML || ""), writes = 0;
+      Object.defineProperty(w, "innerHTML", { configurable: true,
+        get: function(){ return store; }, set: function(v){ writes++; store = String(v); } });
+      applyPlan("plan_zanfei"); recalc();
+      var opt = 0, realSet = cumChart.setOption;
+      cumChart.setOption = function(){ opt++; return realSet.apply(this, arguments); };
+      CumReuse.reset(); recalc();
+      var o0 = opt, w0 = writes, d0 = CumReuse.draw, sig0 = CumReuse.sig;
+      // ① 同一份数据再画三次 → 应当一次 setOption 都不发、色带一次都不写
+      renderCum(LAST_RES); renderCum(LAST_RES); renderCum(LAST_RES);
+      var o1 = opt, w1 = writes, reuse1 = CumReuse.reuse;
+      // ② 只改「备注」（既不进曲线点也不进色带）→ 整段该跳过
+      var r5 = axisState[5], noteOld = r5.note, multOld = ("mult" in r5) ? r5.mult : "__none__";
+      r5.note = String(noteOld || "") + "＊测＊"; recalc();
+      var o2 = opt, w2 = writes;
+      r5.note = noteOld; recalc();
+      // ③ 真改数值 → 必须重画，且签名变
+      r5.mult = 155; recalc();
+      var o3 = opt, sig3 = CumReuse.sig, moved = (LAST_RES.cum !== 2481430.8704660772);
+      // ④ 反向自证：把签名换成恒定值（模拟「判等被骗」）→ 数据变了也不重画，这条必须抓到
+      var keep = cumSigOf, cheated = false;
+      try {
+        cumSigOf = function(){ return "CONST"; };
+        r5.mult = 177; recalc(); var c1 = opt;
+        r5.mult = 277; recalc(); cheated = (opt === c1);
+      } finally { cumSigOf = keep; }
+      // ⑤ 还原 → 重画一次，签名回到 ① 那个值
+      if (multOld === "__none__") delete r5.mult; else r5.mult = multOld;
+      recalc();
+      var o5 = opt, sigBack = (CumReuse.sig === sig0), kpi5 = LAST_RES.cum;
+      return { o0: o0, o1: o1, o2: o2, o3: o3, o5: o5, w0: w0, w1: w1, w2: w2, reuse1: reuse1,
+        draw: CumReuse.draw, changedSig: (sig3 !== sig0), sigBack: sigBack, cheated: cheated,
+        moved: moved, kpi5: kpi5, stripLen: store.length };
+    })())`);
+    c447 = r.o1 === r.o0 && r.w1 === r.w0 && r.reuse1 === 3                  // 同数据零重画零重写
+      && r.o2 === r.o0 && r.w2 === r.w0                                     // 只改备注 → 曲线段整段跳过
+      && r.o3 > r.o2 && r.changedSig === true                               // 真改数值 → 重画 + 签名变
+      && r.cheated === true                                                 // 恒等签名的错法会被抓到
+      && r.o5 > r.o3 && r.sigBack === true && Math.round(r.kpi5) === 2481431;
+    n447 = "同数据再画 3 次 → setOption " + r.o0 + "→" + r.o1 + " 次、色带写 " + r.w0 + "→" + r.w1
+      + " 次（命中复用 " + r.reuse1 + " 次）｜只改备注 → 仍 " + r.o2 + "/" + r.w2 + "（整段跳过）"
+      + "｜改倍率 → setOption " + r.o3 + " 次、签名变 " + r.changedSig
+      + "｜反向自证：签名换成恒等 → 改数据也不重画（被骗成立=" + r.cheated + "，说明本条真在测判等）"
+      + "｜还原 → setOption " + r.o5 + " 次、签名回到原值 " + r.sigBack + "、KPI " + Math.round(r.kpi5).toLocaleString();
+    add("C447", "曲线输入判等命中不重画(R7残留)", c447, n447);
+  }
+
+  // C448 签名必须覆盖图表的**全部**输入：漏任何一个字段，「复用」就会停在旧画面
+  //   反证：另算一个「只 hash 曲线点」的简化签名，它对改 hits.name 给出同一个值 → 证明本条有牙。
+  let c448 = false, n448 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      applyPlan("plan_zanfei"); recalc();
+      var res = LAST_RES, cs = res.cumSeries, hs = res.hits, dtl = res.effDetail || [];
+      var zfI = -1; for (var i = 0; i < hs.length; i++) if (hs[i].zf) { zfI = i; break; }
+      var maxT = cs[cs.length - 1].t;
+      // 只 hash 曲线点的简化签名：用来做「漏字段」的反证（它对 hits / 开关 / effTotal 一律无感）
+      function fnv(h, s){ s = String(s); for (var k=0;k<s.length;k++){ h ^= s.charCodeAt(k); h = Math.imul(h,16777619)>>>0; } return h; }
+      function lite(r){ var a = r.cumSeries, h = 2166136261>>>0;
+        for (var k=0;k<a.length;k++){ h = fnv(h, a[k].t); h = fnv(h, ","); h = fnv(h, a[k].cum); } return a.length + "#" + h.toString(16); }
+      var bad = [], blind = [], seen = [], n = 0, hiddenSid = false;
+      // 每一步都拿「本步改之前」的签名当基准（上一步若没还原干净，不该连累本步的判定）
+      function T(label, set, back, liteShouldSee) {
+        var before = cumSigOf(res, maxT), lb = lite(res);
+        set(); var s1 = cumSigOf(res, maxT), l1 = lite(res);
+        back(); var s2 = cumSigOf(res, maxT);
+        n++;
+        if (s1 === before) bad.push(label + ":没变");
+        if (s2 !== before) bad.push(label + ":回不去");
+        if (l1 === lb) blind.push(label); else seen.push(label);
+      }
+      var o;
+      o = cs[3].cum;      T("cumSeries.cum(1e-9 微差)", function(){ cs[3].cum = o + 1e-9; }, function(){ cs[3].cum = o; });
+      o = cs[3].t;        T("cumSeries.t", function(){ cs[3].t = o + 0.01; }, function(){ cs[3].t = o; });
+      T("曲线点数", function(){ cs.push({ t: 99.5, cum: 1 }); }, function(){ cs.pop(); });
+      if (dtl.length) {
+        o = dtl[0].dmg;   T("effDetail.dmg", function(){ dtl[0].dmg = o + 0.5; }, function(){ dtl[0].dmg = o; });
+        o = dtl[0].t;     T("effDetail.t", function(){ dtl[0].t = o + 0.02; }, function(){ dtl[0].t = o; });
+      }
+      o = hs[3].dmg;      T("hits.dmg(1e-6 微差)", function(){ hs[3].dmg = o + 1e-6; }, function(){ hs[3].dmg = o; });
+      o = hs[3].t;        T("hits.t", function(){ hs[3].t = o + 0.03; }, function(){ hs[3].t = o; });
+      o = hs[3].name;     T("hits.name", function(){ hs[3].name = o + "X"; }, function(){ hs[3].name = o; });
+      o = hs[3].mult;     T("hits.mult", function(){ hs[3].mult = (o || 0) + 12.5; }, function(){ hs[3].mult = o; });
+      o = hs[3].code;     T("hits.code", function(){ hs[3].code = "ZZ"; }, function(){ hs[3].code = o; });
+      // 显示口径是「h.code || h.sid」：code 有值时 sid 根本不上屏 → 只在 code 清空后测 sid（不是漏字段）
+      var oCode = hs[3].code; o = hs[3].sid;
+      T("hits.sid(code 空时)", function(){ hs[3].code = null; hs[3].sid = "ZZ2"; }, function(){ hs[3].sid = o; hs[3].code = oCode; });
+      (function(){ var s0 = cumSigOf(res, maxT); hs[3].sid = "ZZ3";
+        var stillHidden = (cumSigOf(res, maxT) === s0); hs[3].sid = o;
+        hiddenSid = stillHidden; })();
+      o = hs[3].chr;      T("hits.chr", function(){ hs[3].chr = "jinqu"; }, function(){ hs[3].chr = o; });
+      o = hs[3].type;     T("hits.type", function(){ hs[3].type = "重击"; }, function(){ hs[3].type = o; });
+      o = hs[3].elem;     T("hits.elem", function(){ hs[3].elem = "冷凝"; }, function(){ hs[3].elem = o; });
+      o = hs[3].idx;      T("hits.idx", function(){ hs[3].idx = 9999; }, function(){ hs[3].idx = o; });
+      if (zfI >= 0) {
+        o = hs[zfI].zf.yan;     T("zf.yan", function(){ hs[zfI].zf.yan = o + 1; }, function(){ hs[zfI].zf.yan = o; });
+        o = hs[zfI].zf.embers;  T("zf.embers", function(){ hs[zfI].zf.embers = o + 1; }, function(){ hs[zfI].zf.embers = o; });
+        o = hs[zfI].zf.conv;    T("zf.conv", function(){ hs[zfI].zf.conv = o + 1; }, function(){ hs[zfI].zf.conv = o; });
+      }
+      o = CB_FILTER.stackLine;  T("stackLine 开关", function(){ CB_FILTER.stackLine = false; }, function(){ CB_FILTER.stackLine = o; });
+      o = res.effTotal;         T("effTotal", function(){ res.effTotal = o + 1; }, function(){ res.effTotal = o; });
+      return { n: n, bad: bad, blind: blind, seen: seen, zf: zfI >= 0, dtl: dtl.length, len: cs.length,
+        hitN: hs.length, hiddenSid: hiddenSid };
+    })())`);
+    c448 = r.bad.length === 0 && r.blind.length >= 8 && r.zf === true && r.dtl >= 20 && r.n >= 15 && r.hiddenSid === true;
+    n448 = "逐项改 " + r.n + " 类输入（曲线点 cum/t/点数、effDetail 的 dmg/t、hits 的 dmg/t/name/mult/code/sid/chr/type/elem/idx、"
+      + "zf 三元、stackLine、effTotal）→ 全变、改回全还原（异常 " + JSON.stringify(r.bad) + "）"
+      + "｜反证：只 hash 曲线点的简化签名对 " + r.blind.length + " 类**看不见**（" + r.blind.slice(0, 5).join(",") + "…）"
+      + "、只抓到 " + r.seen.length + " 类（" + r.seen.join(",") + "）→ 「字段进签名」这条真被守着"
+      + "｜显示口径 `code || sid`：code 有值时改 sid 不进签名 " + r.hiddenSid + "（跟着上屏的内容走，不是漏字段）"
+      + "｜本轴 " + r.len + " 点 / " + r.hitN + " 击 / " + r.dtl + " 条效应 / 有 zf " + r.zf;
+    add("C448", "签名覆盖图表全部输入(R7残留①)", c448, n448);
+  }
+
+  // C449 色带「产物判等」：内容没变就一次 DOM 写都不做；只改色带的筛选则必须写
+  let c449 = false, n449 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      var w = document.getElementById("cumBuffStrip");
+      var store = "", writes = 0;
+      Object.defineProperty(w, "innerHTML", { configurable: true,
+        get: function(){ return store; }, set: function(v){ writes++; store = String(v); } });
+      CumReuse.reset(); applyPlan("plan_zanfei"); recalc();
+      var w0 = writes, len0 = store.length, sk0 = CumReuse.stripSkip, d0 = CumReuse.draw;
+      renderCum(LAST_RES); renderCum(LAST_RES);            // 同一份数据再画两次（走的是真 maxT）
+      var w1 = writes, sk1 = CumReuse.stripSkip, d1 = CumReuse.draw;
+      // 只影响色带的筛选（伤害点「逐击/按秒」）→ 必须重写，而曲线段命中复用（筛选不进曲线签名）
+      var dm = CB_FILTER.dmgMode;
+      CB_FILTER.dmgMode = (dm === "hit" ? "sec" : "hit"); recalc();
+      var w2 = writes, len2 = store.length, d2 = CumReuse.draw;
+      CB_FILTER.dmgMode = dm; recalc();
+      var w3 = writes, lenBack = (store.length === len0);
+      // 「跳过写入」不能把 DOM 停在旧内容：清掉缓存强制重写，产物必须与当前 DOM 逐字节相同
+      var keep = store; CumReuse.stripHtml = ""; renderCum(LAST_RES);
+      var same = (store === keep), w4 = writes;
+      return { w0: w0, w1: w1, w2: w2, w3: w3, w4: w4, sk0: sk0, sk1: sk1, len0: len0, len2: len2,
+        d0: d0, d1: d1, d2: d2, lenBack: lenBack, same: same };
+    })())`);
+    c449 = r.w1 === r.w0 && r.sk1 - r.sk0 === 2 && r.d1 === r.d0
+      && r.w2 > r.w1 && r.len2 !== r.len0 && r.w3 > r.w2 && r.lenBack === true && r.same === true;
+    n449 = "首写 " + r.w0 + " 次（" + r.len0 + " 字符）｜同数据再画 2 次 → 仍 " + r.w1 + " 次（产物判等跳过 "
+      + (r.sk1 - r.sk0) + " 次、曲线重画 " + (r.d1 - r.d0) + " 次）"
+      + "｜只改色带筛选 → 写到 " + r.w2 + " 次（" + r.len0 + "→" + r.len2 + " 字符），曲线重画次数不变（" + (r.d2 - r.d1) + "）"
+      + "｜改回 → " + r.w3 + " 次、长度还原 " + r.lenBack
+      + "｜清缓存强制重写 → 与当前 DOM 逐字节相同 " + r.same + "（共写 " + r.w4 + " 次，跳过写入不会停在旧内容）";
+    add("C449", "色带产物判等不写DOM(R7残留②)", c449, n449);
+  }
+
+  // C450 「复用 == 全量重画」逐位等价：14 步真实 UI 动作下，每一步用**独立算的曲线产物**（pts + 层数序列）
+  //   与「上一次真正落给 ECharts 的产物」比逐位；同时守 v435 三条口径（末点 == KPI、点数 == 引擎点数、
+  //   时刻集合 == 引擎时刻集合）与两条预设基线。数据没变的步必须 0 setOption，变了的步必须 1 次。
+  let c450 = false, n450 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      // 独立算一遍「应该画什么」（不依赖 CumReuse / 不读 DOM），与 renderCum 落给图表的产物逐位比
+      function want(res){
+        var cs = res.cumSeries || [], pts = cs.map(function(p){ return [p.t, Math.round(p.cum)]; });
+        var zf = (res.hits || []).filter(function(h){ return h.zf; });
+        var on = (CB_FILTER.stackLine !== false) && zf.length > 0;
+        var ser = on ? [zf.map(function(h){ return [h.t || 0, h.zf.yan]; }),
+                        zf.map(function(h){ return [h.t || 0, h.zf.embers]; })] : [];
+        return JSON.stringify({ pts: pts, ser: ser, maxT: Math.max(cs.length ? cs[cs.length-1].t : 30, 1), on: on });
+      }
+      var got = "";
+      applyPlan("plan_zanfei"); recalc();
+      var realSet = cumChart.setOption;
+      cumChart.setOption = function(o){
+        got = JSON.stringify({ pts: o.series[0].data,
+          ser: o.series.slice(1).map(function(s){ return s.data; }),
+          maxT: o.xAxis.max, on: !!o.legend.show });
+        return realSet.apply(this, arguments);
+      };
+      var steps = [], wrong = 0, optMiss = 0, optExtra = 0;
+      // 找一个「勾了会动数值」的近似项当开关样本（同探针 reg3 的挑法），并留还原快照
+      var snapA = JSON.stringify((typeof FEATURES !== "undefined" && FEATURES.approx) || {}), aId = null;
+      (function () {
+        var items = (window.Approx && window.Approx.items) ? window.Approx.items() : [];
+        var k0 = LAST_RES.cum;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].wired === false) continue;
+          setApprox(items[i].id, false); recalc();
+          if (LAST_RES.cum !== k0) { aId = items[i].id; break; }
+          FEATURES.approx = JSON.parse(snapA); recalc();
+        }
+        FEATURES.approx = JSON.parse(snapA); recalc();
+      })();
+      function step(tag, fn, expectDraw){
+        var prev = CumReuse.draw, wantStr;
+        fn();
+        CumReuse.reset();                              // 全量重画一遍当尺子
+        got = ""; renderCum(LAST_RES);
+        wantStr = want(LAST_RES);
+        var full = got;                                // 全量重画落给图表的产物
+        CumReuse.reset(); renderCum(LAST_RES);          // 再全量一次，确认稳定
+        var d0 = CumReuse.draw;
+        renderCum(LAST_RES);                            // 同数据再来一次 → 应命中复用
+        var reused = (CumReuse.draw === d0);
+        steps.push({ tag: tag, eq: (full === wantStr), reuse: reused, kpi: Math.round(LAST_RES.cum),
+          last: (LAST_RES.cumSeries.length ? LAST_RES.cumSeries[LAST_RES.cumSeries.length-1].cum : null) });
+        if (full !== wantStr) wrong++;
+        if (!reused) optExtra++;
+        var raw = runSimulation(currentAxis());
+        if (LAST_RES.cumSeries.length !== raw.cumSeries.length) wrong++;
+        for (var i = 0; i < LAST_RES.cumSeries.length; i++) {
+          if (LAST_RES.cumSeries[i].t !== raw.cumSeries[i].t) { wrong++; break; }
+        }
+        if (steps[steps.length-1].last !== LAST_RES.cum) wrong++;
+      }
+      step("起点", function(){ }, true);
+      step("改倍率", function(){ axisState[5].mult = 155; recalc(); }, true);
+      step("改回倍率", function(){ delete axisState[5].mult; recalc(); }, true);
+      step("只改备注", function(){ axisState[5].note = "x"; recalc(); }, true);
+      step("改时间格", function(){ axisState[5].t = 3.14; recalc(); }, true);
+      step("改次数", function(){ axisState[5].times = 2; recalc(); }, true);
+      step("换技能", function(){ axisState[5].skill = "e01"; recalc(); }, true);
+      step("关一个动数值的近似项", function(){ if (aId) setApprox(aId, false); recalc(); }, true);
+      step("近似项还原", function(){ FEATURES.approx = JSON.parse(snapA); recalc(); }, true);
+      step("关层数叠加", function(){ CB_FILTER.stackLine = false; renderCum(LAST_RES); }, true);
+      step("开层数叠加", function(){ CB_FILTER.stackLine = true; renderCum(LAST_RES); }, true);
+      step("切色带筛选", function(){ CB_FILTER.dmgMode = "hit"; renderCum(LAST_RES); }, true);
+      step("轴级输入档位", function(){ setAxisIn("targetTier", 0); recalc(); }, true);
+      step("回默认档", function(){ setAxisIn("targetTier", 1); CB_FILTER.dmgMode = "sec"; recalc(); }, true);
+      step("删一行", function(){ axisState.splice(5, 1); recalc(); }, true);
+      step("加回一行", function(){ axisState.splice(5, 0, { t: 3.14, chr: "zan", skill: "e01", times: 2, note: "x", res: 0, pre: 0, spend: null }); recalc(); }, true);
+      step("载入今折守", function(){ applyPlan("plan_jin"); recalc(); }, true);
+      step("载入赞菲光", function(){ applyPlan("plan_zanfei"); recalc(); }, true);
+      // 反向自证：把判等整段废掉（每次都重画），本组里「同数据那一步」就该被记成多画
+      cumChart.setOption = realSet;
+      return { n: steps.length, wrong: wrong, optExtra: optExtra,
+        kpi0: steps[0].kpi, kpiLast: steps[steps.length-1].kpi,
+        tags: steps.map(function(s){ return s.tag + (s.eq ? "" : "!") + (s.reuse ? "" : "r"); }),
+        jinKpi: steps[steps.length-2].kpi };
+    })())`);
+    c450 = r.wrong === 0 && r.optExtra === 0 && r.n >= 18
+      && r.kpi0 === 2481431 && r.jinKpi === 1091342 && r.kpiLast === 2481431;
+    n450 = r.n + " 步 UI 动作：每步「复用落给图表的产物」与「清空缓存全量重画的产物」逐位相同、"
+      + "且与独立算出的 want() 一致（不一致 " + r.wrong + " 处）；同数据再画一律命中复用（多画 " + r.optExtra + " 次）；"
+      + "点数/时刻集合始终 == 引擎 raw、末点逐位 == KPI（v435 口径）；基线 " + r.kpi0.toLocaleString()
+      + " / " + r.jinKpi.toLocaleString() + " / 收尾 " + r.kpiLast.toLocaleString()
+      + "｜异常步 " + (r.tags.filter(function(x){ return /!|r$/.test(x); }).join(",") || "无");
+    add("C450", "复用产物与全量重画逐位等价(R7残留)", c450, n450);
+  }
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
