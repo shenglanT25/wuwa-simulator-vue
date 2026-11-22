@@ -21213,14 +21213,15 @@ ${INJ}
   //   为什么要它：v459 那次缺口（`rule.icd` 在普通 pre 档静默失效）暴露的是**系统性**问题 —— 某个字段
   //   只在某些档被读，写在别处不报错不警告、算出来是错的。补一个分支只治一格；这张表把「哪些格是陷阱」
   //   固定下来，并且和 schema-check S5 共用同一份实现（D173）。
-  //   五组判据：
+  //   五组判据（v461 起 ③④ 各多一组 manual 档的探针）：
   //     ① **现库零违规**：全库 `DATA_STATES[*].rules` 过一遍（实测 343 条 / 52 个角色），非登记违规必须 0；
   //     ② **表里发霉 = 红**：`PHASE_FIELD_EXEMPT` 每条都必须**仍然**是一条真违规（修好了就必须删掉登记）；
   //     ③ **表外新增 = 红（反向自证）**：往一条普通 pre 规则上塞 `tick`（该档不读）⇒ 扫描必须点名它，
-  //        还原后必须消失；
-  //     ④ **本批那一格确实通了**：同一位置塞 `icd` ⇒ **不得**被判违规（分支已补，C484 再验它行为正确）；
+  //        还原后必须消失；**v461 起同一探针对 `manual` 档再跑一遍**（塞 `tick` 到 manual 规则必须被抓）；
+  //     ④ **补过的那两格确实通了**：普通 pre 档塞 `icd` ⇒ **不得**被判违规（v460 补的分支，C484 再验行为）；
+  //        **manual 档塞 `if` / `gate` ⇒ 不得被判违规**（v461 补的分支，C486 再验行为）；
   //     ⑤ **表 ↔ 引擎源码同源**：`String(window.Mech.pre)` 必须还能看到 `rule.icd`（谁把分支删了，
-  //        这里立刻红 —— 不是验副本，验的就是页面上那个函数）。
+  //        这里立刻红 —— 不是验副本，验的就是页面上那个函数）。manual 那一格由 **C486** 的⑤做同样的事。
   let c485 = false, n485 = "";
   try {
     const states485 = JSON.parse(run(`JSON.stringify((function(){
@@ -21241,16 +21242,19 @@ ${INJ}
     const ok2 = stale485.length === 0;
 
     // ③ / ④ 反向自证：塞一个「该档不读」的字段必须被抓；塞本批修好的 `icd` 必须不被抓
-    const probe485 = (field) => {
+    // ★ v461：同一套探针再对 **`manual` 档**跑一遍 —— 本批给 `Mech.manual` 补了 `if`/`gate`，
+    //   所以「塞 `if`/`gate` 到 manual 不判违规、塞 `tick` 仍判违规」必须同时成立（否则表填了但引擎没接）。
+    const probe485 = (field, wantBucket) => {
       const inj = JSON.parse(JSON.stringify(states485));
-      // 挑一条**普通 pre 档**规则（非 anyChr）：奥古斯塔 rules 里第一条 phase 缺省/为 pre 的
       let hit = null;
       for (const chr of Object.keys(inj)) {
         if (/^_/.test(chr)) continue;
         const rs = (inj[chr] || {}).rules || [];
         for (let i = 0; i < rs.length; i++) {
-          const b = bucketOf(rs[i]);
-          if (b === "hit/pre") { rs[i][field] = (field === "icd") ? 1 : 1; hit = { chr, idx: i }; break; }
+          if (bucketOf(rs[i]) !== wantBucket) continue;
+          rs[i][field] = (field === "icd") ? 1 : (field === "gate" ? { res: "ys", min: 1 } : (field === "if" ? "pre > 0" : 1));
+          hit = { chr, idx: i };
+          break;
         }
         if (hit) break;
       }
@@ -21258,10 +21262,16 @@ ${INJ}
       const r = scanPhaseFields(inj, PHASE_FIELD_EXEMPT);
       return { hit, found: r.violations.some((v) => v.chr === hit.chr && v.idx === hit.idx && v.field === field) };
     };
-    const pTick = probe485("tick");
-    const pIcd = probe485("icd");
+    const pTick = probe485("tick", "hit/pre");
+    const pIcd = probe485("icd", "hit/pre");
     const ok3 = !!pTick.hit && pTick.found === true;
     const ok4 = !!pIcd.hit && pIcd.found === false;
+    // v461：manual 档的三个探针
+    const mTick = probe485("tick", "manual/pre");
+    const mIf = probe485("if", "manual/pre");
+    const mGate = probe485("gate", "manual/pre");
+    const ok6 = !!mTick.hit && mTick.found === true;
+    const ok7 = !!mIf.hit && mIf.found === false && !!mGate.hit && mGate.found === false;
 
     // ⑤ 表 ↔ 引擎源码同源（只看本批那一格）
     //   ★ 必须**先剥掉注释**再找 `rule.icd`：v460 反向自证第一版就踩过 —— 分支删掉后 `Mech.pre` 里
@@ -21274,15 +21284,111 @@ ${INJ}
     const eng485 = JSON.parse(engIc18);
     const ok5 = eng485.pre === true && eng485.preAny === true;
 
-    c485 = ok1 && ok2 && ok3 && ok4 && ok5;
+    c485 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7;
     n485 = `现库：${totalRules485} 条 rules / ${Object.keys(states485).filter((k) => !/^_/.test(k)).length} 个角色 → 非登记违规 ${now485.violations.length} 条（应 0）、未登记档位 ${now485.unknownBuckets.length} 个（应 0）`
       + `｜登记表 ${PHASE_FIELD_EXEMPT.length} 条发霉 ${stale485.length} 条（应 0${stale485.length ? "： " + stale485.map((e) => e.chr + "[" + e.idx + "]." + e.field).join(" / ") : ""}）`
       + `｜反向自证：塞 tick 到 ${pTick.hit ? pTick.hit.chr + "[" + pTick.hit.idx + "]" : "?"}（普通 pre 档）被抓=${ok3 ? "✓" : "✗"}`
-      + `、塞 icd 同格不判违规=${ok4 ? "✓" : "✗"}（本批补的分支生效）`
+      + `、塞 icd 同格不判违规=${ok4 ? "✓" : "✗"}（v460 补的分支生效）`
+      + `｜manual 档（v461 补 if/gate）：塞 tick 到 ${mTick.hit ? mTick.hit.chr + "[" + mTick.hit.idx + "]" : "?"} 被抓=${ok6 ? "✓" : "✗"}`
+      + `、塞 if / gate 不判违规=${ok7 ? "✓" : "✗"}`
       + `｜表↔源码：Mech.pre 含 rule.icd=${eng485.pre ? "✓" : "✗"} / Mech.preAny 含 rule.icd=${eng485.preAny ? "✓" : "✗"}`
       + `｜矩阵规模 ${Object.keys(PHASE_READS).length} 档`;
   } catch (e) { n485 = String(e.message); }
   add("C485", "字段×档位支持矩阵常驻闸(v460)", c485, n485);
+
+  // C486 `Mech.manual` 读 `if` / `gate`（v461 · 26 号 §4.64 D223 / 112 号 J-23）
+  //   缺口：`Mech.manual`（html:4903，循环 4907）此前只判 `rule.on === "manual"` 与 `_match`，
+  //   **从不读 `rule.if`（也不读 `rule.gate`）** ⇒ 写在 manual 规则上的 `if` 是静默失效的。
+  //   全库唯一踩点 = `DATA_STATES.弗洛洛.rules[7]`：
+  //     `{ on:"manual", if:"pre > 0", set:{ ys:"min(24,pre)", over:0 } }`（轴行「前置」填余响层数）
+  //   调用点 html:7730 的 `if (_pre > 0 || _flag)` 门是**对的**（「前置空 + 满足没勾」本来就不该跑）；
+  //   错的是「**勾了满足、前置不填数字**」（`_flag=true / _pre=0`）时会跑、而 `if` 不生效 ⇒
+  //   `ys = min(24,0) = 0` ⇒ 把注释里明写的「不填 = 保留进战 10 层余响」清成 0 层（数字偏小）。
+  //   ⑤ 组判据（全部写在断言体里、成对）：
+  //     ① **形状 + 表**：弗洛洛 manual 规则 1 条、`if:"pre > 0"`、`set` 两键逐字；
+  //        `PHASE_READS["manual/pre"]` 含 if/gate；**`PHASE_FIELD_EXEMPT` 已清空**（修好了就必须删登记，
+  //        否则 C485 的「表里发霉」会判红）；
+  //     ② **勾满足 + 前置不填** == 「两列都不填」**逐位相同**（余响保持 10 层 ⇒ 不再被清 0）；
+  //     ③ **前置填了照旧生效**：pre=12 比「都不填」的 a11 倍率正好多 **2 × 82.55 = 165.1**；
+  //        pre=24 比 pre=12 再多 **12 × 82.55 = 990.6**（两点线性 ⇒ 不是巧合同值）；
+  //     ④ **反向自证（在生产件上）**：临时 `delete rules[7].if`（等价于补分支之前的旧行为）⇒ ② 的
+  //        「逐位相同」必须判红（a11 倍率恰好掉 **825.5 = 10 层 × 82.55**）；还原后 ② 逐位回来；
+  //     ⑤ **表 ↔ 源码**：剥注释后 `String(Mech.manual)` 必须同时含 `rule.if` 与 `rule.gate`
+  //        （像 C485 那样先剥注释 —— v460 的假绿前科）。
+  //   ★ 为什么观测量选 a11 的 `mult` 而不是「同一行的 gain」：manual 规则在**本事件的最前面**跑，
+  //     而倍率是在这一击结算时才读 `res.ys` ⇒ a11 读到的就是 manual 写进去的值（不存在
+  //     v460 `stackStep` 那种「同一击看不到自己那一刀」的坑）。
+  let c486 = false, n486 = "";
+  try {
+    const KEY486 = "弗洛洛";
+    const row486 = (t, sk, extra) => Object.assign({ t: t, chr: KEY486, skill: sk, mult: null, times: 1, res: 0, note: "" }, extra || {});
+    const axis486 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){ return { t:h.t, sid:h.sid, dmg:h.dmg, mult:h.mult }; }) });
+    })(${JSON.stringify(rows)})`));
+    const a11Mult = (x) => (x.hits.filter((h) => h.sid === "a11")[0] || {}).mult;
+
+    // ① 形状 + 表
+    const shape486 = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES["${KEY486}"] || {};
+      var out = [];
+      (S.rules || []).forEach(function(r, i){ if (r.on === "manual") out.push({ i: i, if: r.if, set: r.set }); });
+      return JSON.stringify({ n: out.length, rows: out });
+    })()`));
+    const readsManual = PHASE_READS["manual/pre"] || [];
+    const shapeOk486 = shape486.n === 1
+      && shape486.rows[0].if === "pre > 0"
+      && Number(shape486.rows[0].set.ys === "min(24, pre)") === 1
+      && Number(shape486.rows[0].set.over) === 0
+      && readsManual.indexOf("if") >= 0 && readsManual.indexOf("gate") >= 0
+      && PHASE_FIELD_EXEMPT.length === 0;
+
+    // ⑤ 表 ↔ 源码（剥注释后找代码）
+    const eng486 = JSON.parse(run(`(function(){
+      var strip = function(fn){ return String(fn).replace(/\\/\\/[^\\n]*/g, "").replace(/\\/\\*[^*]*\\*+([^/*][^*]*\\*+)*\\//g, ""); };
+      var s = strip(window.Mech.manual);
+      return JSON.stringify({ hasIf: /\\brule\\.if\\b/.test(s), hasGate: /\\brule\\.gate\\b/.test(s) });
+    })()`));
+
+    // 干净档：显式钉链 0（C2 的 82.55×1.75 只在 chain>=2 出现，会把「每层 82.55」的判据打歪）
+    const prevChain486 = run(`ECHO_CONFIG["${KEY486}"].chain`);
+    run(`ECHO_CONFIG["${KEY486}"].chain = 0;`);
+
+    const AX_EMPTY = [row486(0.4, "a01"), row486(1.0, "a11"), row486(2.0, "r1")];
+    const AX_FLAG = [row486(0.4, "a01", { flag: true }), row486(1.0, "a11"), row486(2.0, "r1")];
+    const AX_P12 = [row486(0.4, "a01", { pre: 12 }), row486(1.0, "a11"), row486(2.0, "r1")];
+    const AX_P24 = [row486(0.4, "a01", { pre: 24 }), row486(1.0, "a11"), row486(2.0, "r1")];
+
+    const rEmpty = axis486(AX_EMPTY), rFlag = axis486(AX_FLAG), rP12 = axis486(AX_P12), rP24 = axis486(AX_P24);
+    // ② 勾满足 + 前置不填 == 都不填（逐位）
+    const ok2 = Math.abs(rFlag.cum - rEmpty.cum) < 1e-12 && Math.abs(a11Mult(rFlag) - a11Mult(rEmpty)) < 1e-12;
+    // ③ 前置填了照旧生效（两点线性，每层 82.55）
+    const d12 = a11Mult(rP12) - a11Mult(rEmpty);
+    const d24 = a11Mult(rP24) - a11Mult(rP12);
+    const ok3 = Math.abs(d12 - 165.1) < 1e-9 && Math.abs(d24 - 990.6) < 1e-9;
+
+    // ④ 反向自证：摘掉 if（= 补分支之前的行为）⇒ ② 必须判红
+    run(`(function(){ var S = window.DATA_STATES["${KEY486}"]; var r = S.rules[7];
+      if (!r || r.on !== "manual") throw new Error("弗洛洛 rules[7] 不是 manual 规则（数据被改过了）");
+      r.__v461 = r.if; delete r.if; })()`);
+    const rFlagOff = axis486(AX_FLAG);
+    run(`(function(){ var S = window.DATA_STATES["${KEY486}"]; var r = S.rules[7]; r.if = r.__v461; delete r.__v461; })()`);
+    const rFlagBack = axis486(AX_FLAG);
+    const dLoss = a11Mult(rFlag) - a11Mult(rFlagOff);          // 应 825.5 = 10 层 × 82.55
+    const revOk = Math.abs(dLoss - 825.5) < 1e-9 && Math.abs(a11Mult(rFlagOff) - 660.16) < 1e-9;
+    const backOk = Math.abs(rFlagBack.cum - rFlag.cum) < 1e-12;
+
+    // 自复位（D190）
+    run(`ECHO_CONFIG["${KEY486}"].chain = ${Number(prevChain486) || 0};`);
+
+    c486 = shapeOk486 && ok2 && ok3 && revOk && backOk && eng486.hasIf === true && eng486.hasGate === true;
+    n486 = `形状/表=${shapeOk486 ? "✓" : "✗"}(manual 规则 ${shape486.n} 条 / if=${JSON.stringify(shape486.rows[0] && shape486.rows[0].if)} / set=ys:${shape486.rows[0] && shape486.rows[0].set.ys} over:${shape486.rows[0] && shape486.rows[0].set.over} / PHASE_READS 含 if+gate=${readsManual.indexOf("if") >= 0 && readsManual.indexOf("gate") >= 0} / 例外登记 ${PHASE_FIELD_EXEMPT.length} 条)`
+      + `｜勾满足+前置空 vs 两列都不填：cum ${rFlag.cum.toFixed(3)} vs ${rEmpty.cum.toFixed(3)}（逐位相同=${ok2 ? "✓" : "✗"}）、a11 倍率 ${a11Mult(rFlag)} vs ${a11Mult(rEmpty)}`
+      + `｜前置照旧生效：pre12 −空 = ${d12.toFixed(3)}（应 165.100）、pre24 −pre12 = ${d24.toFixed(3)}（应 990.600）`
+      + `｜反向自证：摘 if → a11 倍率 ${a11Mult(rFlagOff)}（掉 ${dLoss.toFixed(3)}，应 825.500）判红=${revOk ? "✓" : "✗"}、还原逐位=${backOk ? "✓" : "✗"}`
+      + `｜表↔源码：Mech.manual 含 rule.if=${eng486.hasIf ? "✓" : "✗"} / rule.gate=${eng486.hasGate ? "✓" : "✗"}`;
+  } catch (e) { n486 = String(e.message); }
+  add("C486", "Mech.manual读if/gate(v461)", c486, n486);
 
 
 

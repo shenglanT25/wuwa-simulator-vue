@@ -428,6 +428,9 @@ for (const chr of Object.keys(STATES)) {
 //   与 test-engine C485 共用同一份表 —— D173 判据只有一份）。
 //   本档硬错误 = 「该字段写在这一档，引擎循环体（含 _steps/_writeBuffs/_writeDo）一个字节都不读」⇒ 必然算错。
 //   已知例外（登记 ≠ 消音）在 phase-fields.mjs 的 PHASE_FIELD_EXEMPT 里，由 C485 双向守（表外新增/表里发霉都判红）。
+//   ★ v461（26 号 §4.64 D223 / 112 号 J-23）：`Mech.manual` 已补 `if` / `gate` 判据 ⇒ `PHASE_READS["manual/pre"]`
+//   同步加上这两个字段、`PHASE_FIELD_EXEMPT` 清空（唯一那条弗洛洛登记属「修好了的发霉」）。
+//   本段**不需要改代码**就自动覆盖新格：它读的是同一份表（D173），改表 = S5 立刻认 new 格。
 try {
   const { scanPhaseFields, PHASE_FIELD_EXEMPT } = await import("./phase-fields.mjs");
   const { violations, unknownBuckets } = scanPhaseFields(STATES, PHASE_FIELD_EXEMPT);

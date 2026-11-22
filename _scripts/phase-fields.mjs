@@ -1,4 +1,4 @@
-// _scripts/phase-fields.mjs —— 「rule 字段 × 引擎档位」支持矩阵（v460 · 26 号 §4.63 D220）
+// _scripts/phase-fields.mjs —— 「rule 字段 × 引擎档位」支持矩阵 + **验收闸**（v460 建，v461 装牙）
 // ---------------------------------------------------------------------------
 // 为什么要有它（v459 §10-① 的缺口 → v460 回扫出来的系统性问题）：
 //   `rule.icd` 曾经只在 preAny / beforeHit / settle / after / afterEffects / enter 六档生效，
@@ -11,9 +11,18 @@
 //
 // 谁读它：
 //   ① `_scripts\schema-check.mjs`（S5）—— 非登记的「静默忽略」组合 = **硬错误**（写进去的东西没人读，必然算错）
-//   ② `_scripts\test-engine.mjs`（C485）—— 常驻回扫闸：表外新增判红 / 表里发霉判红 / 反向自证
-//   ★ 两份实现**共用这一个文件**（D173：判据只有一份，不许各写一份副本）
+//   ② `_scripts\test-engine.mjs`（C485/C486）—— 常驻回扫闸：表外新增判红 / 表里发霉判红 / 反向自证
+//   ③ **命令行闸（v461 新装）**：`node _scripts\phase-fields.mjs`
+//        → 打印矩阵 + **现存规则踩在 ✗ 格上的每一条（点名 条目 id 与 data\机制-状态.js:行号）**
+//        → 有违规就 **exit 1**（这才叫闸；v460 时它只输出矩阵，不够）
+//        → 接机制 / 改 rules 之后**必跑**（AGENTS.md 与 113 号 §7.5 都写了这条）
+//   ★ 三处**共用这一个文件**（D173：判据只有一份，不许各写一份副本）
 // ---------------------------------------------------------------------------
+
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
 
 // 档位桶 = `on` + **有效 phase**（与引擎 `Mech._phaseOf` 同一口径：有 phase 用它，否则带 add/use 的归 before）
 export function phaseOf(rule) {
@@ -34,7 +43,7 @@ export const PHASE_READS = {
   "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
   // `Mech.preAny` html:4736（循环 4749 / icd 4762）
   "hit/preAny": ["when", "chainMin", "if", "gate", "anyChr", "buff", "write", "icd", ...STEPS],
-  // `Mech.settle` html:4866（循环 4874 / icd 4887）
+  // `Mech.settle` html:4866（循环 4874 / if 4880 / gate 4881 / icd 4887）
   "hit/settle": ["when", "chainMin", "if", "gate", "buff", "settle", "icd", ...STEPS],
   // `Mech.hitAdds` html:4944（循环 4955）—— 只读 add/use
   "hit/before": ["when", "chainMin", "if", "gate", "add", "use"],
@@ -52,11 +61,12 @@ export const PHASE_READS = {
   "effectNotice/pre": ["anyChr", "onlyCaster", "oncePerChr", "chainMin", "if", "buff", "dmgMult", "when", ...STEPS],
   // `Mech.harm` html:5182（循环 5187）
   "harm/pre": ["gate", "if", "whenDetail", ...STEPS],
-  // `Mech.manual` html:4903（循环 4909）—— **不读 if / gate**（全库 1 条踩点：弗洛洛 rules[7]）
-  "manual/pre": ["when", "chainMin", ...STEPS],
+  // `Mech.manual` html:4903（循环 4907 / if 4917 / gate 4918）—— **v461 补上 if / gate**（J-23）
+  //   在此之前本档只判 `on` + `_match`：写在 manual 规则上的 `if` 静默失效（弗洛洛 rules[7] 把 10 层余响清成 0）
+  "manual/pre": ["when", "chainMin", "if", "gate", ...STEPS],
   // `Mech.enter` html:5600（循环 5605 / icd 5619）
   "enter/pre": ["chainMin", "if", "gate", "buff", "write", "icd", ...STEPS],
-  // `Mech.effectAdd` html:5642（循环 5649）
+  // `Mech.effectAdd` html:5660（循环 5667）
   "effectAdd/pre": ["if", ...STEPS],
 };
 
@@ -74,14 +84,9 @@ export const RULE_META = ["on", "phase", "why", "note"];
 
 // 已知例外（**登记 ≠ 消音**）：每条必须写 why + 后续批；test-engine C485 双向守
 //   （① 表外新增判红 ② 表里发霉判红 = 修好了就必须从这里删掉）
-export const PHASE_FIELD_EXEMPT = [
-  {
-    chr: "弗洛洛", idx: 7, field: "if", bucket: "manual/pre",
-    why: "`Mech.manual` 不读 `if`（只判 on + _match）⇒ 「前置空、勾了满足」时 `ys=min(24,0)=0` 会把进战 10 层清空。"
-      + "现有卡网 0 数字影响（弗洛洛带 pre/flag 的轴行 0 条），但用户手填会算错。",
-    ref: "v460 报告 §任务三-C；98 号 §22；待后续批（补 manual 读 if/gate + 成对轴）",
-  },
-];
+// ★ v461：唯一那条（弗洛洛 `rules[7]` 的 `if` 在 manual 档）**已修**（引擎 `Mech.manual` 补了 if/gate，
+//   见 26 号 §4.64 D223），登记项同步清空 —— 留着就是「发霉」，C485 的②会当场判红。
+export const PHASE_FIELD_EXEMPT = [];
 
 // 单条规则的违规字段（不含元字段 / 档位无关字段 / 已知例外）
 export function badFieldsOf(rule, exempt) {
@@ -102,7 +107,8 @@ export function badFieldsOf(rule, exempt) {
   return { bucket, unknownBucket: false, bad };
 }
 
-// 全库回扫：返回 [{chr, idx, bucket, field}]（已按 EXEMPT 过滤）
+// 全库回扫：返回 { violations:[{chr, idx, bucket, field}], unknownBuckets:[{chr, idx, bucket}] }
+//   （已按 EXEMPT 过滤）
 export function scanPhaseFields(states, exemptList) {
   const out = [];
   const unknown = [];
@@ -127,4 +133,197 @@ export function scanPhaseFields(states, exemptList) {
     }
   }
   return { violations: out, unknownBuckets: unknown };
+}
+
+// ---------------------------------------------------------------------------
+// 源码定位（**命令行闸点名用**）：条目 id → `data\机制-状态.js:<行号>`
+//   为什么不是 grep：`data\机制-状态.js` 里同名键（`if:` / `when:`…）成百上千，
+//   文本匹配给不出「这是第几条 rule」；这里按**结构**走（角色键 → `rules: [` → 数顶层大括号）。
+// ---------------------------------------------------------------------------
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** 角色键所在行（0 基偏移）。找不到返回 -1 */
+export function stateStart(src, chr) {
+  const e = escRe(chr);
+  const re = new RegExp("^[\\t ]{0,8}(?:\"" + e + "\"|'" + e + "'|" + e + ")[\\t ]*:[\\t ]*\\{[\\t ]*$", "m");
+  const m = re.exec(src);
+  return m ? m.index : -1;
+}
+
+/** 从角色键偏移往后的 `rules: [` 的 `[` 偏移；没有返回 -1 */
+export function rulesArrayStart(src, from) {
+  let at = from;
+  for (let guard = 0; guard < 40; guard++) {
+    const i = src.indexOf("rules", at);
+    if (i < 0) return -1;
+    const seg = src.slice(i, i + 48);
+    if (/^rules[\t ]*:[\t ]*\[/.test(seg)) return i + seg.indexOf("[");
+    at = i + 5;
+  }
+  return -1;
+}
+
+/** 数组内**顶层元素**（rule 对象）的 `{` 偏移列表 */
+export function ruleStarts(src, arrStart) {
+  const out = [];
+  let depth = 0, inStr = null, i = arrStart + 1;
+  while (i < src.length) {
+    const ch = src[i];
+    if (inStr) {
+      if (ch === "\\") { i += 2; continue; }
+      if (ch === inStr) inStr = null;
+      i++; continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; i++; continue; }
+    if (ch === "/" && src[i + 1] === "/") { while (i < src.length && src[i] !== "\n") i++; continue; }
+    if (ch === "/" && src[i + 1] === "*") { i += 2; while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) i++; i += 2; continue; }
+    if (ch === "{" || ch === "[" || ch === "(") { if (depth === 0 && ch === "{") out.push(i); depth++; i++; continue; }
+    if (ch === "}" || ch === "]" || ch === ")") {
+      if (depth === 0 && ch === "]") break;      // rule 数组收尾
+      depth--; i++; continue;
+    }
+    i++;
+  }
+  return out;
+}
+
+/** 从 `{` 往后跳过空白与注释，落到**第一个真正的 token**（通常是 `on:`）上 */
+function firstTokenPos(src, pos) {
+  let i = pos + 1;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === " " || ch === "\t" || ch === "\r" || ch === "\n") { i++; continue; }
+    if (ch === "/" && src[i + 1] === "/") { while (i < src.length && src[i] !== "\n") i++; continue; }
+    if (ch === "/" && src[i + 1] === "*") { i += 2; while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) i++; i += 2; continue; }
+    return i;
+  }
+  return pos;
+}
+
+const lineAt = (src, pos) => {
+  let n = 1;
+  for (let i = 0; i < pos && i < src.length; i++) if (src.charCodeAt(i) === 10) n++;
+  return n;
+};
+
+/** 一次算全库：`{ "角色#序号": 行号 }`（只给**真的有 rules 数组**的角色） */
+export function locateRuleLines(src, chars) {
+  const map = Object.create(null);
+  for (const chr of chars) {
+    const st = stateStart(src, chr);
+    if (st < 0) continue;
+    const arr = rulesArrayStart(src, st);
+    if (arr < 0) continue;
+    ruleStarts(src, arr).forEach((pos, idx) => { map[chr + "#" + idx] = lineAt(src, firstTokenPos(src, pos)); });
+  }
+  return map;
+}
+
+// ---------------------------------------------------------------------------
+// 命令行闸：`node _scripts\phase-fields.mjs`（接机制 / 改 rules 后必跑）
+//   退出码：0 = 无踩点；1 = 有现存规则踩在 ✗ 格上（或出现未登记档位）
+// ---------------------------------------------------------------------------
+async function main() {
+  const pathMod = path, vmMod = vm, urlMod = { fileURLToPath };
+  const ROOT = pathMod.resolve(pathMod.dirname(urlMod.fileURLToPath(import.meta.url)), "..");
+  const DATA = pathMod.join(ROOT, "data");
+  const win = {};
+  const ctx = vmMod.createContext({
+    window: win, console, Math, JSON, Number, String, Object, Array, Date, RegExp, parseFloat, parseInt, isNaN, isFinite,
+  });
+  const files = ["枚举-乘区.js", "枚举-效应.js", "机制-状态.js", "机制-修正.js"];
+  for (const f of files) {
+    const p = pathMod.join(DATA, f);
+    if (!fs.existsSync(p)) continue;
+    vmMod.runInContext(fs.readFileSync(p, "utf8"), ctx, { filename: f });
+  }
+  const STATES = win.DATA_STATES || {};
+  const chars = Object.keys(STATES).filter((k) => k.charAt(0) !== "_");
+
+  // 逐档条数 + 全库字段并集
+  const perBucket = Object.create(null);
+  const fields = new Set(PHASE_FREE);
+  let totalRules = 0;
+  for (const chr of chars) {
+    for (const r of (STATES[chr].rules || [])) {
+      totalRules++;
+      const b = bucketOf(r);
+      perBucket[b] = (perBucket[b] || 0) + 1;
+      for (const k of Object.keys(r)) fields.add(k);
+    }
+  }
+  for (const b of Object.keys(PHASE_READS)) for (const f of PHASE_READS[b]) fields.add(f);
+  for (const f of [...fields]) if (RULE_META.indexOf(f) >= 0) fields.delete(f);
+
+  const { violations, unknownBuckets } = scanPhaseFields(STATES, PHASE_FIELD_EXEMPT);
+
+  console.log("== rule 字段 × 引擎档位 支持矩阵（唯一实现：_scripts\\phase-fields.mjs）==");
+  console.log(`实测：${totalRules} 条 rules ／ ${chars.length} 个已声明角色 ／ ${Object.keys(PHASE_READS).length} 个档位 ／ ${fields.size + RULE_META.length} 个字段（含元字段 ${RULE_META.join("/")}）`);
+  console.log("");
+  console.log("档位（on/有效 phase）        条数");
+  for (const b of Object.keys(PHASE_READS)) console.log(`  ${b.padEnd(24)} ${String(perBucket[b] || 0).padStart(4)}`);
+  console.log("");
+  const buckets = Object.keys(PHASE_READS);
+  const markOf = (f, b) => {
+    if (PHASE_FREE.indexOf(f) >= 0) return "—";
+    const reads = PHASE_READS[b];
+    if (reads.indexOf(f) >= 0) return "✓";
+    if (f === "when" && WHEN_SUBKEY_ONLY.indexOf(b) >= 0) return "◐";
+    if (f === "anyChr" && ALL_STATES_BUCKETS.indexOf(b) >= 0) return "—";
+    return "✗";
+  };
+  const shortOf = (b) => ({
+    "hit/pre": "pre", "hit/preAny": "preAny", "hit/settle": "settle", "hit/before": "before",
+    "hit/beforeHit": "befHit", "hit/after": "after", "hit/afterEffects": "aftEff",
+    "effects/pre": "eff", "effects/preAny": "effAny", "effectNotice/pre": "effNtc",
+    "harm/pre": "harm", "manual/pre": "manual", "enter/pre": "enter", "effectAdd/pre": "effAdd",
+  }[b] || b);
+  const head = "字段".padEnd(14) + buckets.map((b) => shortOf(b).padStart(8)).join("");
+  console.log(head);
+  for (const f of [...fields].sort()) {
+    let line = f.padEnd(14);
+    for (const b of buckets) line += markOf(f, b).padStart(8);
+    console.log(line);
+  }
+  console.log("");
+  console.log("图例：✓ 该档循环体读了它 ｜ ◐ 只读子键（when.effect）｜ ✗ 静默忽略（写了不报错、算出来是错的）｜ — 档位无关/语义上恒成立");
+  console.log("");
+
+  // ---- 踩点（闸）----
+  const srcPath = pathMod.join(DATA, "机制-状态.js");
+  const src = fs.existsSync(srcPath) ? fs.readFileSync(srcPath, "utf8") : "";
+  const lineMap = src ? locateRuleLines(src, [...new Set(violations.concat(unknownBuckets).map((v) => v.chr))]) : {};
+  const rel = "data\\机制-状态.js";
+  console.log("== 现存规则踩点（✗ 格上的条目）==");
+  if (!violations.length && !unknownBuckets.length) {
+    console.log("（无）—— 现有 343 条 rules 里的每一个字段都落在「该档真的读」的位置上");
+  }
+  for (const v of violations) {
+    const ln = lineMap[v.chr + "#" + v.idx];
+    console.log(`  ✗ ${rel}:${ln == null ? "?" : ln}  DATA_STATES.${v.chr}.rules[${v.idx}] 字段 \`${v.field}\` 落在「${v.bucket}」档 —— 该档不读它`);
+  }
+  for (const u of unknownBuckets) {
+    const ln = lineMap[u.chr + "#" + u.idx];
+    console.log(`  ✗ ${rel}:${ln == null ? "?" : ln}  DATA_STATES.${u.chr}.rules[${u.idx}] 落在未登记的「${u.bucket}」档 —— PHASE_READS 里没有它`);
+  }
+  console.log("");
+  if (violations.length || unknownBuckets.length) {
+    console.log(`RESULT: FAIL —— 踩点 ${violations.length} 条 / 未登记档位 ${unknownBuckets.length} 个（把字段改到真正读它的档，或补引擎分支 + 在这里登记该档的 PHASE_READS）`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`RESULT: PASS —— 踩点 0 条（登记例外表 ${PHASE_FIELD_EXEMPT.length} 条；每条登记都由 test-engine C485 双向守）`);
+  process.exitCode = 0;
+}
+
+const selfPath = (() => {
+  try { return new URL(import.meta.url).href; } catch (e) { return ""; }
+})();
+if (process.argv[1] && selfPath && import.meta.url === new URL("file:///" + process.argv[1].replace(/\\/g, "/")).href) {
+  main().catch((e) => { console.error("矩阵闸执行失败：", e && e.message); process.exitCode = 1; });
+} else if (process.argv[1] && /phase-fields\.mjs$/i.test(process.argv[1]) && import.meta.url.startsWith("file:")) {
+  // Windows 路径大小写/转义差异下的兜底比较
+  const a = decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\//, "").replace(/\//g, "\\").toLowerCase();
+  const b = process.argv[1].replace(/\//g, "\\").toLowerCase();
+  if (a === b) main().catch((e) => { console.error("矩阵闸执行失败：", e && e.message); process.exitCode = 1; });
 }

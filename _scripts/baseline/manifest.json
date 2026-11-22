@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-22T22:19:17.240Z",
+ "generatedAt": "2026-11-22T22:38:01.882Z",
  "engine": {
-  "git": "775e8b8",
+  "git": "06da535",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e8909a2a11ae212992137735d18ed8cba30bb1a77ba26b5ef3a18a114502f2e7",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -81,7 +81,7 @@
   "comps": 137,
   "units": 288,
   "exempt": 1,
-  "rotations": 237
+  "rotations": 239
  },
  "files": [
   {
@@ -158,7 +158,7 @@
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "6b57a3e59f705c55040b5434ff195fe8484909e201cba6c268c822ac732567e3"
+   "sha256": "a8891d97c2e4c7f3497f19c39277a11ae81422250193b9a605c66461f545b6a2"
   },
   {
    "path": "_scripts/baseline/cards/心.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "25db0fca790454b7474c543c59e16384ad691765c22b0f43d848568f85797fa9"
+   "sha256": "87c4dc851722ce248095b7c0fc9d2615b4fda308a232c4c5f5436c21fce3d618"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -539,6 +539,14 @@
   {
    "path": "_scripts/baseline/rotations/布兰特@c6.json",
    "sha256": "49600888a04f3d7ebb941d4055d906210f091a31cc00ec0760849dc850e53293"
+  },
+  {
+   "path": "_scripts/baseline/rotations/弗洛洛.manualFlag@c0.json",
+   "sha256": "23378756eb468295e199cee851de8933a04362ae1f6d9e86636df4d033ff4f93"
+  },
+  {
+   "path": "_scripts/baseline/rotations/弗洛洛.manualPre12@c0.json",
+   "sha256": "719025e40cbe824d51c43450f947aaa17b0ec3d5f7ecd3320a4df16d1535231e"
   },
   {
    "path": "_scripts/baseline/rotations/弗洛洛@c0.json",
@@ -1279,55 +1287,16 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v460 补 rule.icd 普通 pre 档 + 奥古斯塔 C6 ICD 成对鉴别轴（新增 2 张卡，既有数字 0 变化）",
-  "at": "2026-11-22T22:19:17.324Z",
-  "oldValues": [
-   {
-    "file": "_scripts/baseline/rotations/奥古斯塔.crownIcd@c6.json",
-    "id": "rotation/奥古斯塔@c6.crownIcd",
-    "changed": 3,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 200527,
-      "to": 397157
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 200527.072,
-      "to": 397156.873
-     },
-     {
-      "path": "expect.hitCount",
-      "from": 5,
-      "to": 6
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/奥古斯塔.crownReset@c6.json",
-    "id": "rotation/奥古斯塔@c6.crownReset",
-    "changed": 3,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 200527,
-      "to": 436983
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 200527.072,
-      "to": 436983.242
-     },
-     {
-      "path": "expect.hitCount",
-      "from": 5,
-      "to": 6
-     }
-    ]
-   }
-  ],
+  "reason": "v461 新增 manual if/gate 成对鉴别卡",
+  "at": "2026-11-22T22:38:01.972Z",
+  "oldValues": [],
   "history": [
+   {
+    "at": "2026-11-22T22:38:01.973Z",
+    "mode": "pending",
+    "reason": "v461 新增 manual if/gate 成对鉴别卡",
+    "oldValues": []
+   },
    {
     "at": "2026-11-22T22:19:17.325Z",
     "mode": "pending",
@@ -2847,501 +2816,6 @@
         "path": "expect.hitCount",
         "from": 2,
         "to": 3
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-22T17:57:24.225Z",
-    "mode": "pending",
-    "reason": "v456 链门族回扫：景燃 C3 rules[0] 补 chainMin:3（0~2 链不再白拿阴阳交错）、达妮娅 C1 rules[35]/[36] 补 chainMin:1（0 链进战不再白拿熵变强化）、菲比 C1 rules[8] 补 chainMin:1（关 47 号 Q6-3）；连带穗穗轴里达妮娅队友的 buff 账本与景燃注入卡基座一起重锁",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c0.json",
-      "id": "rotation/达妮娅@c0",
-      "changed": 20,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 306034,
-        "to": 288706
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 306033.943,
-        "to": 288706.119
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 4205.125,
-        "to": 3692.305
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 10802.483,
-        "to": 9485.107
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 7185.915,
-        "to": 6309.584
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 13643.908,
-        "to": 11980.017
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 7108.137,
-        "to": 6129.504
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 12795.54,
-        "to": 11283.065
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 7988.701,
-        "to": 7014.469
-       },
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[8].dmg",
-        "from": 47303.72,
-        "to": 41534.974
-       },
-       {
-        "path": "expect.hits[8].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 30531.211,
-        "to": 26807.892
-       },
-       {
-        "path": "expect.hits[9].buffIds",
-        "from": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/wp:da:0/wp:da:1/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c0.json",
-      "id": "rotation/景燃@c0",
-      "changed": 9,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 703236,
-        "to": 653503
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 703235.502,
-        "to": 653502.833
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 81836.546,
-        "to": 69427.102
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 57929.117,
-        "to": 49144.923
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 59439.117,
-        "to": 50425.951
-       },
-       {
-        "path": "expect.hits[12].dmg",
-        "from": 25729.313,
-        "to": 21827.799
-       },
-       {
-        "path": "expect.hits[13].dmg",
-        "from": 9170.92,
-        "to": 7780.27
-       },
-       {
-        "path": "expect.hits[14].dmg",
-        "from": 18777.928,
-        "to": 15930.501
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 75089.045,
-        "to": 63702.772
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c1.json",
-      "id": "rotation/景燃@c1",
-      "changed": 9,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 760800,
-        "to": 711067
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 760800.022,
-        "to": 711067.354
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 81836.546,
-        "to": 69427.102
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 57929.117,
-        "to": 49144.923
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 59439.117,
-        "to": 50425.951
-       },
-       {
-        "path": "expect.hits[12].dmg",
-        "from": 25729.313,
-        "to": 21827.799
-       },
-       {
-        "path": "expect.hits[13].dmg",
-        "from": 9170.92,
-        "to": 7780.27
-       },
-       {
-        "path": "expect.hits[14].dmg",
-        "from": 18777.928,
-        "to": 15930.501
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 75089.045,
-        "to": 63702.772
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/景燃.json",
-      "id": "panel/景燃",
-      "changed": 16,
-      "changes": [
-       {
-        "path": "cases[4].rows[0].dmg",
-        "from": 79399.377,
-        "to": 67359.499
-       },
-       {
-        "path": "cases[4].rows[0].parts[0].dmg",
-        "from": 79399.377,
-        "to": 67359.499
-       },
-       {
-        "path": "cases[4].rows[1].dmg",
-        "from": 79399.377,
-        "to": 67359.499
-       },
-       {
-        "path": "cases[4].rows[1].parts[0].dmg",
-        "from": 79399.377,
-        "to": 67359.499
-       },
-       {
-        "path": "cases[4].rows[2].dmg",
-        "from": 79399.377,
-        "to": 67359.499
-       },
-       {
-        "path": "cases[4].rows[2].parts[0].dmg",
-        "from": 79399.377,
-        "to": 67359.499
-       },
-       {
-        "path": "units[0].expect.base.dmg",
-        "from": 5149.335298,
-        "to": 4091.021783
-       },
-       {
-        "path": "units[0].expect.dmg",
-        "from": 5558.564838,
-        "to": 4416.144709
-       },
-       {
-        "path": "units[1].expect.base.dmg",
-        "from": 5149.335298,
-        "to": 4091.021783
-       },
-       {
-        "path": "units[1].expect.dmg",
-        "from": 5664.268828,
-        "to": 4500.123961
-       },
-       {
-        "path": "units[2].expect.base.dmg",
-        "from": 5149.335298,
-        "to": 4091.021783
-       },
-       {
-        "path": "units[2].expect.dmg",
-        "from": 5391.088129,
-        "to": 4283.088533
-       },
-       {
-        "path": "units[3].expect.base.dmg",
-        "from": 5149.335298,
-        "to": 4091.021783
-       },
-       {
-        "path": "units[3].expect.dmg",
-        "from": 5275.04677,
-        "to": 4190.896493
-       },
-       {
-        "path": "units[4].expect.base.dmg",
-        "from": 5149.335298,
-        "to": 4091.021783
-       },
-       {
-        "path": "units[4].expect.dmg",
-        "from": 5426.961341,
-        "to": 4311.588929
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c0.json",
-      "id": "rotation/穗穗@c0",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[13].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[14].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c1.json",
-      "id": "rotation/穗穗@c1",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[13].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[14].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c3.json",
-      "id": "rotation/穗穗@c3",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[13].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[14].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c6.json",
-      "id": "rotation/穗穗@c6",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "dania_etch_elem/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[13].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[14].buffIds",
-        "from": "dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "dania_etch_elem/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/dania_etch_elem/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/dania_etch_elem/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/穗穗.json",
-      "id": "panel/穗穗",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 15801.461,
-        "to": 13874.453
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 15801.461,
-        "to": 13874.453
-       },
-       {
-        "path": "comps[0].expect.soloDmg",
-        "from": 13643.908,
-        "to": 11980.017
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 1.158133,
-        "to": 1.158133
-       },
-       {
-        "path": "comps[1].expect.targetDmg",
-        "from": 13643.908,
-        "to": 11980.017
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].dmg",
-        "from": 13643.908,
-        "to": 11980.017
-       },
-       {
-        "path": "comps[1].expect.soloDmg",
-        "from": 13643.908,
-        "to": 11980.017
        }
       ]
      }

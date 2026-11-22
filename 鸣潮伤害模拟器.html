@@ -4908,6 +4908,19 @@
           const rule = rules[i];
           if (rule.on !== "manual") continue;
           if (!_match(rule, st, null, ev2)) continue;
+          // ★ v461（26 号 §4.64 D223 / 112 号 J-23）：**本档补 `if` / `gate` 判据** —— 在此之前 manual
+          //   只判 `on` + `_match`，写在 manual 规则上的 `if` **静默失效**（不报错不警告，算出来是错的）。
+          //   实证：`DATA_STATES.弗洛洛.rules[7]` 的 `if:"pre > 0"`（轴行「前置」填 0/不填 = 保留进战 10 层余响）
+          //   在「勾了满足、前置不填数字」时照样把 `ys` 写成了 `min(24,0)=0`，把 10 层清成 0 层。
+          //   写法与 `Mech.settle`（本文件 html:4880~4886）**逐字同源**：同一个 `rule.if && !_num(rule.if, env)`、
+          //   同一段 `gate` 三分支（min/max/eq）、同一份 `st.res`。**只补这一处**，不顺手重构 manual 的其它逻辑。
+          if (rule.if && !_num(rule.if, env)) continue;
+          if (rule.gate) {
+            const g = rule.gate, v = Number(st.res[g.res]) || 0;
+            if (g.min != null && !(v >= g.min)) continue;
+            if (g.max != null && !(v <= g.max)) continue;
+            if (g.eq != null && v !== g.eq) continue;
+          }
           _steps(st, rule, env, t, null);
         }
       }
