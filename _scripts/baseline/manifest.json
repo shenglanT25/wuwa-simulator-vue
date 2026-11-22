@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-22T22:38:01.882Z",
+ "generatedAt": "2026-11-22T22:56:18.008Z",
  "engine": {
-  "git": "06da535",
+  "git": "885e7ce",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
@@ -81,7 +81,7 @@
   "comps": 137,
   "units": 288,
   "exempt": 1,
-  "rotations": 239
+  "rotations": 245
  },
  "files": [
   {
@@ -118,7 +118,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "580a177219777ddcbdf1877452ef507228c6cf53dc68137459e37451644d75e4"
+   "sha256": "33f4871a5b96f8489cd3a9ec827efe17fc318f0d9f00579bb81e09ed557342fa"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
@@ -134,7 +134,7 @@
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "7e6d971e979e8cfcfa106443a42bbfdde626a49246dbe3e0f577d789c8c749fe"
+   "sha256": "4e38e519255716af8e136e4225ac1ec2faa12acc4935acad4fcf7927a13e1336"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
@@ -286,7 +286,7 @@
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
-   "sha256": "06a50729c688f524b17028409db5d3958e50c6b9f4d185c40241ab150ede1e48"
+   "sha256": "24016651d05e5a0aed4c7ea22d77d92d686c8ba238e3ad1afa42d60955e2710e"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
@@ -318,7 +318,7 @@
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "c7e34933e6ba14a6dfb76b2b039f22e81e9750f5b0d5aa96ca65c1521ffc7fd5"
+   "sha256": "2574e75d16898cbfde880df9d78b0ad24aa4caa1cdea98c083693cec87ae8e3a"
   },
   {
    "path": "_scripts/baseline/cards/露西.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "87c4dc851722ce248095b7c0fc9d2615b4fda308a232c4c5f5436c21fce3d618"
+   "sha256": "048e0ea1c9be6ba8156b267189020493b37f489d5b3f33b3f95641ccda55b9b1"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -433,8 +433,16 @@
    "sha256": "e21b08bb41c3235c15b49cc2de33f9e2df5a552a2ffab5d118102e41cc0b7ce4"
   },
   {
+   "path": "_scripts/baseline/rotations/卡提希娅.feng1@c6.json",
+   "sha256": "bae8dc73cc95d7ec0029a221a8de07d934cef179489d2820cb7268ef242244ad"
+  },
+  {
+   "path": "_scripts/baseline/rotations/卡提希娅.feng4@c6.json",
+   "sha256": "6564d00b777a542037e9d2e25749457e943395d01467cb6ec0afb68e308510af"
+  },
+  {
    "path": "_scripts/baseline/rotations/卡提希娅.json",
-   "sha256": "3a2e1be1cb8e23e30092f812bb72a9e6870e79037dd741fbb906a92ec2e16b2b"
+   "sha256": "62c63ae10a9133c7f9a5ef9c5892f735ebb9ff9dfa451652acc443a2e7286d8f"
   },
   {
    "path": "_scripts/baseline/rotations/吟霖@c0.json",
@@ -1126,27 +1134,43 @@
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡.deling@c0.json",
-   "sha256": "f1101f41fed42273ccb2c6db8e372973caffbba0c0178919e3909ccc88ec886e"
+   "sha256": "95de9a0b402e9cfd525cd1dcb5b7a9db8dcf03de24edd35977484c887ea973c6"
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡.deling@c3.json",
-   "sha256": "dadea68639d55a5c01966b09a081a01374f3b025ad6b1940759f64b0e20c04ef"
+   "sha256": "e5d9af6eca3050720911cb4b8152262e5f305983f87e8beb4be5f51742138f21"
+  },
+  {
+   "path": "_scripts/baseline/rotations/西格莉卡.yiyi1@c0.json",
+   "sha256": "7cf355e2027b5a65663cae160008d12948400a13c9a09079a224d574670a92ae"
+  },
+  {
+   "path": "_scripts/baseline/rotations/西格莉卡.yiyi1@c6.json",
+   "sha256": "79870f7a5897e16100880f18234ccc6e3a60de12e2be4b731aed4ce4f5224845"
+  },
+  {
+   "path": "_scripts/baseline/rotations/西格莉卡.yiyi6@c0.json",
+   "sha256": "fe5166d1e7cb6156fbc2443e45334bcd56e2ffa15085cc1d84954486e0631ac9"
+  },
+  {
+   "path": "_scripts/baseline/rotations/西格莉卡.yiyi6@c6.json",
+   "sha256": "01959c17287a05795f7ec05002a5ac86b6445e95ea5e462d15fd767a7dec8e59"
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡@c0.json",
-   "sha256": "a4204e883e028d5cdfc7dfe6084707e0c50515ba7b7ad20df3da2a84d29cbb2e"
+   "sha256": "a9ed9f8956ee9b0cb3728e84b1f568cdf949f8cd2193bb5b9ce424dc3d0a575e"
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡@c1.json",
-   "sha256": "7c90a7a4afa80a5c7f6774dbf1b3abd83aeb7ae74e1d8f6474394fb09a24dcba"
+   "sha256": "1a02306f08795a44767a1e2c303426a2b68a0cf53aa53b7eca4cfcfa82de1905"
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡@c3.json",
-   "sha256": "84d47d788fc005977d039ebf8faadd0e7f7263cdb67c634baf4a8962eb3e401b"
+   "sha256": "cad3168e21fafa5c477b41b2eea42f8685906cfe794aed607ae8280c86f1ec59"
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡@c6.json",
-   "sha256": "257e5355204b0e2b80ae8f087b514d6974809cf945cdb7a9a94ce9446abc993d"
+   "sha256": "29b120d00c1e6ef9df120a8e837456bf81838fa688e617d9f6c290fca3a167fc"
   },
   {
    "path": "_scripts/baseline/rotations/赞妮@c0.json",
@@ -1287,10 +1311,781 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v461 新增 manual if/gate 成对鉴别卡",
-  "at": "2026-11-22T22:38:01.972Z",
-  "oldValues": [],
+  "reason": "v462 M3b：卡提希娅固有【以风刻痕留蚀】落地 ⇒ 3 张对比卡按实测重算区间（含 2 张对照侧镜像自身前置 变01 去混杂）",
+  "at": "2026-11-22T22:56:18.091Z",
+  "oldValues": [
+   {
+    "file": "_scripts/baseline/cards/夏空.json",
+    "id": "panel/夏空",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "comps[0].soloAxis[0].t",
+      "from": 1,
+      "to": 0.6
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 3127.048,
+      "to": 3895.994
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.565574,
+      "to": 1.256579
+     },
+     {
+      "path": "comps[0].expect.expectRange[0]",
+      "from": 1.3,
+      "to": 1.24
+     },
+     {
+      "path": "comps[0].expect.expectRange[1]",
+      "from": 1.34,
+      "to": 1.27
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/卡提希娅.json",
+    "id": "panel/卡提希娅",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "comps[0].expect.expectRange[0]",
+      "from": 1.45,
+      "to": 1.72
+     },
+     {
+      "path": "comps[0].expect.expectRange[1]",
+      "from": 1.51,
+      "to": 1.74
+     },
+     {
+      "path": "comps[1].expect.expectRange[0]",
+      "from": 1.15,
+      "to": 1.65
+     },
+     {
+      "path": "comps[1].expect.expectRange[1]",
+      "from": 1.18,
+      "to": 1.67
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/露帕.json",
+    "id": "panel/露帕",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "comps[0].soloAxis[0].t",
+      "from": 1,
+      "to": 0.6
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 3127.048,
+      "to": 3895.994
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.245902,
+      "to": 1
+     },
+     {
+      "path": "comps[1].soloAxis[0].t",
+      "from": 1,
+      "to": 0.6
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 3127.048,
+      "to": 3895.994
+     },
+     {
+      "path": "comps[1].expect.ratio",
+      "from": 1.245902,
+      "to": 1
+     }
+    ]
+   }
+  ],
   "history": [
+   {
+    "at": "2026-11-22T22:56:18.093Z",
+    "mode": "pending",
+    "reason": "v462 M3b：卡提希娅固有【以风刻痕留蚀】落地 ⇒ 3 张对比卡按实测重算区间（含 2 张对照侧镜像自身前置 变01 去混杂）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/夏空.json",
+      "id": "panel/夏空",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "comps[0].soloAxis[0].t",
+        "from": 1,
+        "to": 0.6
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.565574,
+        "to": 1.256579
+       },
+       {
+        "path": "comps[0].expect.expectRange[0]",
+        "from": 1.3,
+        "to": 1.24
+       },
+       {
+        "path": "comps[0].expect.expectRange[1]",
+        "from": 1.34,
+        "to": 1.27
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/卡提希娅.json",
+      "id": "panel/卡提希娅",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "comps[0].expect.expectRange[0]",
+        "from": 1.45,
+        "to": 1.72
+       },
+       {
+        "path": "comps[0].expect.expectRange[1]",
+        "from": 1.51,
+        "to": 1.74
+       },
+       {
+        "path": "comps[1].expect.expectRange[0]",
+        "from": 1.15,
+        "to": 1.65
+       },
+       {
+        "path": "comps[1].expect.expectRange[1]",
+        "from": 1.18,
+        "to": 1.67
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/露帕.json",
+      "id": "panel/露帕",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "comps[0].soloAxis[0].t",
+        "from": 1,
+        "to": 0.6
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.245902,
+        "to": 1
+       },
+       {
+        "path": "comps[1].soloAxis[0].t",
+        "from": 1,
+        "to": 0.6
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.245902,
+        "to": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-22T22:54:59.990Z",
+    "mode": "pending",
+    "reason": "v462 M3b：卡提希娅固有【以风刻痕留蚀】落地 ⇒ 这两位的对比卡（目标=卡提希娅）比值随之改变，按实测更新 targetDmg/soloDmg/ratio",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/夏空.json",
+      "id": "panel/夏空",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 4126.678,
+        "to": 4895.624
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 4126.678,
+        "to": 4895.624
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.319672,
+        "to": 1.565574
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/露帕.json",
+      "id": "panel/露帕",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1,
+        "to": 1.245902
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 3127.048,
+        "to": 3895.994
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1,
+        "to": 1.245902
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-22T22:54:32.435Z",
+    "mode": "pending",
+    "reason": "v462 M3b：卡提希娅固有【以风刻痕留蚀】分档增伤 + 西格莉卡固有【语义共鸣】真层数/满层/ER换算（112 号 J-12/J-13 已判）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/卡提希娅.json",
+      "id": "rotation/卡提希娅",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 332812,
+        "to": 463469
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 332812.371,
+        "to": 463468.563
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 12246.514,
+        "to": 15257.952
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 23745.678,
+        "to": 28762.37
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 31343.354,
+        "to": 41798.108
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 258558.39,
+        "to": 367808.414
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 6918.436,
+        "to": 9841.718
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/卡提希娅.json",
+      "id": "panel/卡提希娅",
+      "changed": 44,
+      "changes": [
+       {
+        "path": "cases[1].rows[3].dmg",
+        "from": 18305.006,
+        "to": 22806.238
+       },
+       {
+        "path": "cases[1].rows[3].parts[0].dmg",
+        "from": 18305.006,
+        "to": 22806.238
+       },
+       {
+        "path": "cases[1].rows[4].dmg",
+        "from": 18305.006,
+        "to": 22806.238
+       },
+       {
+        "path": "cases[1].rows[4].parts[0].dmg",
+        "from": 18305.006,
+        "to": 22806.238
+       },
+       {
+        "path": "cases[1].rows[5].dmg",
+        "from": 18305.006,
+        "to": 22806.238
+       },
+       {
+        "path": "cases[1].rows[5].parts[0].dmg",
+        "from": 18305.006,
+        "to": 22806.238
+       },
+       {
+        "path": "cases[1].rows[6].dmg",
+        "from": 25627.009,
+        "to": 31928.733
+       },
+       {
+        "path": "cases[1].rows[6].parts[0].dmg",
+        "from": 25627.009,
+        "to": 31928.733
+       },
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[1].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[1].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[2].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[2].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[3].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[3].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[4].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[5].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[6].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].dmg",
+        "from": 19727.488,
+        "to": 24283.49
+       },
+       {
+        "path": "cases[3].rows[0].dmg",
+        "from": 8164.343,
+        "to": 10171.968
+       },
+       {
+        "path": "cases[3].rows[0].parts[0].dmg",
+        "from": 8164.343,
+        "to": 10171.968
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/西格莉卡@c0.json",
+      "id": "rotation/西格莉卡@c0",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/西格莉卡@c1.json",
+      "id": "rotation/西格莉卡@c1",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/西格莉卡@c3.json",
+      "id": "rotation/西格莉卡@c3",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_c2_mult",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_c2_mult/xg_pass_er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/西格莉卡@c6.json",
+      "id": "rotation/西格莉卡@c6",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_c5_mult/xg_c6_vuln",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_c5_mult/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_c2_mult/xg_c6_vuln",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_c2_mult/xg_c6_vuln/xg_pass_er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/西格莉卡.deling@c0.json",
+      "id": "rotation/西格莉卡@c0.deling",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/西格莉卡.deling@c3.json",
+      "id": "rotation/西格莉卡@c3.deling",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:1/wp:西格莉卡:top:atk/xg_pass_er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/西格莉卡.json",
+      "id": "panel/西格莉卡",
+      "changed": 42,
+      "changes": [
+       {
+        "path": "cases[0].rows[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[0].rows[1].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[0].rows[2].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[1].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[2].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[3].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[4].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[5].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[1].rows[6].buffIds",
+        "from": "wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[1].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[2].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "wp:西格莉卡:top:atk/xg_c6_vuln",
+        "to": "wp:西格莉卡:top:atk/xg_c6_vuln/xg_pass_er"
+       },
+       {
+        "path": "cases[3].rows[0].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[3].rows[1].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       },
+       {
+        "path": "cases[3].rows[2].buffIds",
+        "from": "wp:西格莉卡:0/wp:西格莉卡:top:atk",
+        "to": "wp:西格莉卡:0/wp:西格莉卡:top:atk/xg_pass_er"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-22T22:38:01.973Z",
     "mode": "pending",
@@ -1613,1213 +2408,6 @@
     "mode": "pending",
     "reason": "v458 M2d A-11：sh_c4_mult 按原文改回 dmg；鉴别轴链档从 [3,4] 改成 [3,6]（C247 只许 0/1/3/6），旧的 @c4 卡作废",
     "oldValues": []
-   },
-   {
-    "at": "2026-11-22T20:51:07.574Z",
-    "mode": "pending",
-    "reason": "v458 M2d 乘区族回扫修正：14 条原文写「伤害提升/伤害加成提升」的条目从倍率区(mult)改回增伤区(dmg)，逐卡数值随落区变化；赞菲光 2,481,431→2,476,048(-5,383，只有光主 a11/a12 两行，逐行相加=总差逐位相同)；今折守一位不动",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/千咲.json",
-      "id": "panel/千咲",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 197924.974,
-        "to": 157531.055
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].mult",
-        "from": 1908.58,
-        "to": 954.29
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 197924.974,
-        "to": 157531.055
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 197924.974,
-        "to": 157531.055
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].mult",
-        "from": 1908.58,
-        "to": 954.29
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 197924.974,
-        "to": 157531.055
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/釉瑚@c0.json",
-      "id": "rotation/釉瑚@c0",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 101192,
-        "to": 96193
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 101191.688,
-        "to": 96192.69
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 25644.788,
-        "to": 20645.79
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/釉瑚@c1.json",
-      "id": "rotation/釉瑚@c1",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 101192,
-        "to": 96193
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 101191.688,
-        "to": 96192.69
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 25644.788,
-        "to": 20645.79
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/釉瑚@c3.json",
-      "id": "rotation/釉瑚@c3",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 119828,
-        "to": 109108
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 119828.492,
-        "to": 109107.859
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 38821.197,
-        "to": 28100.564
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/釉瑚@c6.json",
-      "id": "rotation/釉瑚@c6",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 141972,
-        "to": 128828
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 141972.179,
-        "to": 128827.614
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 47598.656,
-        "to": 34454.091
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/釉瑚.json",
-      "id": "panel/釉瑚",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 41484.216,
-        "to": 28986.721
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].mult",
-        "from": 1023.275,
-        "to": 372.1
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 41484.216,
-        "to": 28986.721
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 2.75,
-        "to": 1.921538
-       },
-       {
-        "path": "comps[0].expect.expectRange[0]",
-        "from": 2,
-        "to": 1.86
-       },
-       {
-        "path": "comps[0].expect.expectRange[1]",
-        "from": 3.2,
-        "to": 1.98
-       },
-       {
-        "path": "comps[1].expect.targetDmg",
-        "from": 67883.263,
-        "to": 42888.273
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].mult",
-        "from": 1674.45,
-        "to": 372.1
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].dmg",
-        "from": 67883.263,
-        "to": 42888.273
-       },
-       {
-        "path": "comps[1].expect.ratio",
-        "from": 4.5,
-        "to": 2.843075
-       },
-       {
-        "path": "comps[1].expect.expectRange[0]",
-        "from": 3.4,
-        "to": 2.76
-       },
-       {
-        "path": "comps[1].expect.expectRange[1]",
-        "from": 5,
-        "to": 2.93
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/相里要@c3.json",
-      "id": "rotation/相里要@c3",
-      "changed": 10,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 274802,
-        "to": 253995
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 274802.207,
-        "to": 253994.694
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 37346.979,
-        "to": 30430.342
-       },
-       {
-        "path": "expect.hits[12].dmg",
-        "from": 49318.453,
-        "to": 39932.726
-       },
-       {
-        "path": "expect.hits[13].dmg",
-        "from": 3945.476,
-        "to": 3194.618
-       },
-       {
-        "path": "expect.hits[14].dmg",
-        "from": 3945.476,
-        "to": 3194.618
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 3945.476,
-        "to": 3194.618
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 3945.476,
-        "to": 3194.618
-       },
-       {
-        "path": "expect.hits[17].dmg",
-        "from": 3945.476,
-        "to": 3194.618
-       },
-       {
-        "path": "expect.hits[18].dmg",
-        "from": 3945.476,
-        "to": 3194.618
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/相里要@c6.json",
-      "id": "rotation/相里要@c6",
-      "changed": 10,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 418499,
-        "to": 403116
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 418499.189,
-        "to": 403115.605
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 42209.867,
-        "to": 33413.708
-       },
-       {
-        "path": "expect.hits[12].dmg",
-        "from": 81490.407,
-        "to": 77039.444
-       },
-       {
-        "path": "expect.hits[13].dmg",
-        "from": 6519.233,
-        "to": 6163.156
-       },
-       {
-        "path": "expect.hits[14].dmg",
-        "from": 6519.233,
-        "to": 6163.156
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 6519.233,
-        "to": 6163.156
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 6519.233,
-        "to": 6163.156
-       },
-       {
-        "path": "expect.hits[17].dmg",
-        "from": 6519.233,
-        "to": 6163.156
-       },
-       {
-        "path": "expect.hits[18].dmg",
-        "from": 6519.233,
-        "to": 6163.156
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/相里要.json",
-      "id": "panel/相里要",
-      "changed": 18,
-      "changes": [
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 67433.596,
-        "to": 55690.794
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].mult",
-        "from": 1040.266,
-        "to": 638.2
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 45563.24,
-        "to": 37628.915
-       },
-       {
-        "path": "comps[0].expect.targetParts[1].mult",
-        "from": 83.221,
-        "to": 51.056
-       },
-       {
-        "path": "comps[0].expect.targetParts[1].dmg",
-        "from": 3645.059,
-        "to": 3010.313
-       },
-       {
-        "path": "comps[0].expect.targetParts[2].mult",
-        "from": 83.221,
-        "to": 51.056
-       },
-       {
-        "path": "comps[0].expect.targetParts[2].dmg",
-        "from": 3645.059,
-        "to": 3010.313
-       },
-       {
-        "path": "comps[0].expect.targetParts[3].mult",
-        "from": 83.221,
-        "to": 51.056
-       },
-       {
-        "path": "comps[0].expect.targetParts[3].dmg",
-        "from": 3645.059,
-        "to": 3010.313
-       },
-       {
-        "path": "comps[0].expect.targetParts[4].mult",
-        "from": 83.221,
-        "to": 51.056
-       },
-       {
-        "path": "comps[0].expect.targetParts[4].dmg",
-        "from": 3645.059,
-        "to": 3010.313
-       },
-       {
-        "path": "comps[0].expect.targetParts[5].mult",
-        "from": 83.221,
-        "to": 51.056
-       },
-       {
-        "path": "comps[0].expect.targetParts[5].dmg",
-        "from": 3645.059,
-        "to": 3010.313
-       },
-       {
-        "path": "comps[0].expect.targetParts[6].mult",
-        "from": 83.221,
-        "to": 51.056
-       },
-       {
-        "path": "comps[0].expect.targetParts[6].dmg",
-        "from": 3645.059,
-        "to": 3010.313
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 2.213881,
-        "to": 1.828358
-       },
-       {
-        "path": "comps[0].expect.expectRange[0]",
-        "from": 2.15,
-        "to": 1.77
-       },
-       {
-        "path": "comps[0].expect.expectRange[1]",
-        "from": 2.28,
-        "to": 1.89
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/秋水.json",
-      "id": "panel/秋水",
-      "changed": 9,
-      "changes": [
-       {
-        "path": "cases[2].rows[4].dmg",
-        "from": 3247.141,
-        "to": 2888.285
-       },
-       {
-        "path": "cases[2].rows[4].parts[0].mult",
-        "from": 77.545,
-        "to": 59.65
-       },
-       {
-        "path": "cases[2].rows[4].parts[0].dmg",
-        "from": 3247.141,
-        "to": 2888.285
-       },
-       {
-        "path": "cases[2].rows[5].dmg",
-        "from": 3670.166,
-        "to": 3213.689
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].mult",
-        "from": 77.545,
-        "to": 59.65
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].dmg",
-        "from": 3670.166,
-        "to": 3213.689
-       },
-       {
-        "path": "cases[2].rows[6].dmg",
-        "from": 3670.166,
-        "to": 3213.689
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].mult",
-        "from": 77.545,
-        "to": 59.65
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].dmg",
-        "from": 3670.166,
-        "to": 3213.689
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/吟霖@c1.json",
-      "id": "rotation/吟霖@c1",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 125297,
-        "to": 115337
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 125297.244,
-        "to": 115336.674
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 16837.959,
-        "to": 13517.645
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 33674.035,
-        "to": 27033.78
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/吟霖@c3.json",
-      "id": "rotation/吟霖@c3",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 127691,
-        "to": 117731
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 127691.194,
-        "to": 117730.624
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 16837.959,
-        "to": 13517.645
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 33674.035,
-        "to": 27033.78
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/吟霖@c6.json",
-      "id": "rotation/吟霖@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 232631,
-        "to": 222671
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 232631.396,
-        "to": 222670.826
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 16837.959,
-        "to": 13517.645
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 33674.035,
-        "to": 27033.78
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/吟霖.json",
-      "id": "panel/吟霖",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "cases[2].rows[5].dmg",
-        "from": 86602.262,
-        "to": 66834.355
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].mult",
-        "from": 1631.84,
-        "to": 815.92
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].dmg",
-        "from": 86602.262,
-        "to": 66834.355
-       },
-       {
-        "path": "cases[2].rows[6].dmg",
-        "from": 86602.262,
-        "to": 66834.355
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].mult",
-        "from": 1631.84,
-        "to": 815.92
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].dmg",
-        "from": 86602.262,
-        "to": 66834.355
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/卡卡罗@c6.json",
-      "id": "rotation/卡卡罗@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 202615,
-        "to": 190830
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 202614.896,
-        "to": 190830.072
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 27207.247,
-        "to": 23121.177
-       },
-       {
-        "path": "expect.hits[8].dmg",
-        "from": 45519.817,
-        "to": 37821.063
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/卡卡罗.json",
-      "id": "panel/卡卡罗",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "cases[4].rows[5].dmg",
-        "from": 27207.247,
-        "to": 23121.177
-       },
-       {
-        "path": "cases[4].rows[5].parts[0].mult",
-        "from": 596.43,
-        "to": 397.62
-       },
-       {
-        "path": "cases[4].rows[5].parts[0].dmg",
-        "from": 27207.247,
-        "to": 23121.177
-       },
-       {
-        "path": "cases[4].rows[6].dmg",
-        "from": 27207.247,
-        "to": 23121.177
-       },
-       {
-        "path": "cases[4].rows[6].parts[0].mult",
-        "from": 596.43,
-        "to": 397.62
-       },
-       {
-        "path": "cases[4].rows[6].parts[0].dmg",
-        "from": 27207.247,
-        "to": 23121.177
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/桃祈@c6.json",
-      "id": "rotation/桃祈@c6",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 58558,
-        "to": 57094
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 58557.637,
-        "to": 57093.887
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 7932.581,
-        "to": 6468.831
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/桃祈.json",
-      "id": "panel/桃祈",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "cases[3].rows[5].dmg",
-        "from": 4543.879,
-        "to": 3852.419
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].mult",
-        "from": 129.3,
-        "to": 86.2
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].dmg",
-        "from": 4543.879,
-        "to": 3852.419
-       },
-       {
-        "path": "cases[3].rows[6].dmg",
-        "from": 5531.679,
-        "to": 4510.952
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].mult",
-        "from": 129.3,
-        "to": 86.2
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].dmg",
-        "from": 5531.679,
-        "to": 4510.952
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/维里奈@c6.json",
-      "id": "rotation/维里奈@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 21401,
-        "to": 20813
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 21400.705,
-        "to": 20812.961
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 6400.751,
-        "to": 5917.544
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 2085.877,
-        "to": 1981.34
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/维里奈.json",
-      "id": "panel/维里奈",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 6400.751,
-        "to": 5917.544
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].mult",
-        "from": 194.844,
-        "to": 162.37
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 6400.751,
-        "to": 5917.544
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/鉴心@c6.json",
-      "id": "rotation/鉴心@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 129003,
-        "to": 120207
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 129003.124,
-        "to": 120206.696
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 2117.602,
-        "to": 1723.629
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 45163.199,
-        "to": 36760.744
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧@c6.json",
-      "id": "rotation/秧秧@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 141309,
-        "to": 116748
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 141309.084,
-        "to": 116748.101
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 31519.729,
-        "to": 24079.307
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 76903.246,
-        "to": 59782.685
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/秧秧.json",
-      "id": "panel/秧秧",
-      "changed": 15,
-      "changes": [
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 67885.651,
-        "to": 52772.629
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].mult",
-        "from": 1723.571,
-        "to": 931.66
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 67885.651,
-        "to": 52772.629
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 67885.651,
-        "to": 52772.629
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].mult",
-        "from": 1723.571,
-        "to": 931.66
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 67885.651,
-        "to": 52772.629
-       },
-       {
-        "path": "cases[3].rows[4].dmg",
-        "from": 27823.758,
-        "to": 21255.792
-       },
-       {
-        "path": "cases[3].rows[4].parts[0].mult",
-        "from": 706.426,
-        "to": 362.27
-       },
-       {
-        "path": "cases[3].rows[4].parts[0].dmg",
-        "from": 27823.758,
-        "to": 21255.792
-       },
-       {
-        "path": "cases[3].rows[5].dmg",
-        "from": 27823.758,
-        "to": 21255.792
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].mult",
-        "from": 706.426,
-        "to": 362.27
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].dmg",
-        "from": 27823.758,
-        "to": 21255.792
-       },
-       {
-        "path": "cases[3].rows[6].dmg",
-        "from": 30133.74,
-        "to": 23020.489
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].mult",
-        "from": 706.426,
-        "to": 362.27
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].dmg",
-        "from": 30133.74,
-        "to": 23020.489
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/漂泊者-衍射@c0.json",
-      "id": "rotation/漂泊者-衍射@c0",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 85906,
-        "to": 84793
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 85905.543,
-        "to": 84792.632
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 6197.099,
-        "to": 5084.188
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/漂泊者-衍射@c1.json",
-      "id": "rotation/漂泊者-衍射@c1",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 88647,
-        "to": 87495
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 88646.506,
-        "to": 87494.988
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 6412.079,
-        "to": 5260.561
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/漂泊者-衍射@c3.json",
-      "id": "rotation/漂泊者-衍射@c3",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 98030,
-        "to": 96628
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 98030.138,
-        "to": 96628.018
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 7080.352,
-        "to": 5678.232
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/漂泊者-衍射@c6.json",
-      "id": "rotation/漂泊者-衍射@c6",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 118295,
-        "to": 116737
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 118294.595,
-        "to": 116736.684
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 7867.058,
-        "to": 6309.147
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/漂泊者-衍射.json",
-      "id": "panel/漂泊者-衍射",
-      "changed": 22,
-      "changes": [
-       {
-        "path": "cases[2].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[0].dmg",
-        "from": 5558.469,
-        "to": 4560.247
-       },
-       {
-        "path": "cases[2].rows[0].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[0].parts[0].dmg",
-        "from": 5558.469,
-        "to": 4560.247
-       },
-       {
-        "path": "cases[2].rows[1].dmg",
-        "from": 5558.469,
-        "to": 4560.247
-       },
-       {
-        "path": "cases[2].rows[1].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[1].parts[0].dmg",
-        "from": 5558.469,
-        "to": 4560.247
-       },
-       {
-        "path": "cases[2].rows[2].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[2].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[2].parts[0].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[3].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[3].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[3].parts[0].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[4].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[4].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[4].parts[0].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[5].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[5].parts[0].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[6].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].mult",
-        "from": 127.248,
-        "to": 79.53
-       },
-       {
-        "path": "cases[2].rows[6].parts[0].dmg",
-        "from": 6137.778,
-        "to": 4922.315
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/plan_zanfei.json",
-      "id": "rotation/plan_zanfei",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 2481431,
-        "to": 2476048
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-22T20:37:13.199Z",
-    "mode": "pending",
-    "reason": "v458 M2d A-11：sh_c4_mult 按原文从 mult 改回 dmg（1102.json C4「下次重击爆裂伤害提升120%」）+ 新增 rotation/散华@{c3,c4}.z11win 鉴别轴（官方轴里 z11 排在 r1 之前、5 秒窗从未开 → 原卡在 0 数字差，D209）",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T17:58:22.469Z",
-    "mode": "pending",
-    "reason": "v456 链门族回扫：confess 成对窗口轴补一行 a01 凑够闸1「输出轴至少 3 步」",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/菲比.confess@c0.json",
-      "id": "rotation/菲比@c0.confess",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "rows[0].t",
-        "from": 1,
-        "to": 0.5
-       },
-       {
-        "path": "rows[1].t",
-        "from": 3,
-        "to": 1.5
-       },
-       {
-        "path": "expect.cum",
-        "from": 21013,
-        "to": 22046
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 21013.087,
-        "to": 22046.034
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 6965.286,
-        "to": 1032.947
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 14047.801,
-        "to": 6965.286
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 2,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/菲比.confess@c1.json",
-      "id": "rotation/菲比@c1.confess",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "rows[0].t",
-        "from": 1,
-        "to": 0.5
-       },
-       {
-        "path": "rows[1].t",
-        "from": 3,
-        "to": 1.5
-       },
-       {
-        "path": "expect.cum",
-        "from": 46299,
-        "to": 47332
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 46299.129,
-        "to": 47332.076
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 6965.286,
-        "to": 1032.947
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 39333.843,
-        "to": 6965.286
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk",
-        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 2,
-        "to": 3
-       }
-      ]
-     }
-    ]
    }
   ]
  }

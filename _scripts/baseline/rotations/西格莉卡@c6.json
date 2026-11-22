@@ -202,7 +202,8 @@
     "dmg": 9391.558,
     "buffIds": [
      "wp:西格莉卡:top:atk",
-     "xg_c6_vuln"
+     "xg_c6_vuln",
+     "xg_pass_er"
     ]
    },
    {
@@ -211,7 +212,8 @@
     "dmg": 8255.211,
     "buffIds": [
      "wp:西格莉卡:top:atk",
-     "xg_c6_vuln"
+     "xg_c6_vuln",
+     "xg_pass_er"
     ]
    },
    {
@@ -220,7 +222,8 @@
     "dmg": 6515.507,
     "buffIds": [
      "wp:西格莉卡:top:atk",
-     "xg_c6_vuln"
+     "xg_c6_vuln",
+     "xg_pass_er"
     ]
    },
    {
@@ -231,7 +234,8 @@
      "wp:西格莉卡:0",
      "wp:西格莉卡:top:atk",
      "xg_c5_mult",
-     "xg_c6_vuln"
+     "xg_c6_vuln",
+     "xg_pass_er"
     ]
    },
    {
@@ -241,7 +245,8 @@
     "buffIds": [
      "wp:西格莉卡:0",
      "wp:西格莉卡:top:atk",
-     "xg_c6_vuln"
+     "xg_c6_vuln",
+     "xg_pass_er"
     ]
    },
    {
@@ -253,7 +258,8 @@
      "wp:西格莉卡:1",
      "wp:西格莉卡:top:atk",
      "xg_c2_mult",
-     "xg_c6_vuln"
+     "xg_c6_vuln",
+     "xg_pass_er"
     ]
    }
   ],

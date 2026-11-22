@@ -5,11 +5,11 @@
  "canonKey": "西格莉卡",
  "elem": "气动",
  "role": "主C（声骸技",
- "generatedAt": "2026-11-22T20:51:07.231Z",
+ "generatedAt": "2026-11-22T22:54:32.274Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "885e7ce",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -17,7 +17,7 @@
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
  },
- "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 q21），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计｜人工定档：机器派生 + 人工补 2 张「日灵档」轴（链 0 / 3），把 dl≥30 的 +50% 倍率钉住",
+ "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 q21），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计｜人工定档：机器派生 + 人工补 2 张「日灵档」轴（链 0 / 3），把 dl≥30 的 +50% 倍率钉住；v462 再补 4 张「语义的祝福」层数两态轴（yiyi1 / yiyi6 × 链 0/6），把固有【语义共鸣】的每层与满层两档钉住",
  "panel": {
   "spec": {
    "key": "西格莉卡",
@@ -215,7 +215,7 @@
    "声骸": 0
   },
   "verified": "pending",
-  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验",
   "handConfig": {
    "exists": false
   }
@@ -250,7 +250,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -266,7 +267,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -282,7 +284,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -298,7 +301,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -314,7 +318,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -330,7 +335,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -347,14 +353,15 @@
      ],
      "buffIds": [
       "wp:西格莉卡:top:atk",
-      "xg_c6_vuln"
+      "xg_c6_vuln",
+      "xg_pass_er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=9391.558（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给"
+   "verifyNote": "链敏感：断点 c6=9391.558（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   },
   {
    "id": "case/西格莉卡/z11",
@@ -385,7 +392,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -401,7 +409,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -417,7 +426,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -433,7 +443,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -449,7 +460,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -465,7 +477,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -482,14 +495,15 @@
      ],
      "buffIds": [
       "wp:西格莉卡:top:atk",
-      "xg_c6_vuln"
+      "xg_c6_vuln",
+      "xg_pass_er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=8255.211（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给"
+   "verifyNote": "链敏感：断点 c6=8255.211（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   },
   {
    "id": "case/西格莉卡/e01",
@@ -520,7 +534,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -536,7 +551,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -552,7 +568,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -568,7 +585,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -584,7 +602,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -600,7 +619,8 @@
       }
      ],
      "buffIds": [
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -617,14 +637,15 @@
      ],
      "buffIds": [
       "wp:西格莉卡:top:atk",
-      "xg_c6_vuln"
+      "xg_c6_vuln",
+      "xg_pass_er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=6515.507（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给"
+   "verifyNote": "链敏感：断点 c6=6515.507（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   },
   {
    "id": "case/西格莉卡/r1",
@@ -656,7 +677,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -673,7 +695,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -690,7 +713,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -707,7 +731,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -724,7 +749,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -742,7 +768,8 @@
      "buffIds": [
       "wp:西格莉卡:0",
       "wp:西格莉卡:top:atk",
-      "xg_c5_mult"
+      "xg_c5_mult",
+      "xg_pass_er"
      ]
     },
     {
@@ -761,14 +788,15 @@
       "wp:西格莉卡:0",
       "wp:西格莉卡:top:atk",
       "xg_c5_mult",
-      "xg_c6_vuln"
+      "xg_c6_vuln",
+      "xg_pass_er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=36823.712 / c6=47870.826（共 3 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给"
+   "verifyNote": "链敏感：断点 c5=36823.712 / c6=47870.826（共 3 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   },
   {
    "id": "case/西格莉卡/变1",
@@ -800,7 +828,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -817,7 +846,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -834,7 +864,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -851,7 +882,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -868,7 +900,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -885,7 +918,8 @@
      ],
      "buffIds": [
       "wp:西格莉卡:0",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -903,14 +937,15 @@
      "buffIds": [
       "wp:西格莉卡:0",
       "wp:西格莉卡:top:atk",
-      "xg_c6_vuln"
+      "xg_c6_vuln",
+      "xg_pass_er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=6985.746（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给"
+   "verifyNote": "链敏感：断点 c6=6985.746（共 2 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   },
   {
    "id": "case/西格莉卡/q21",
@@ -943,7 +978,8 @@
      "buffIds": [
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -961,7 +997,8 @@
      "buffIds": [
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
-      "wp:西格莉卡:top:atk"
+      "wp:西格莉卡:top:atk",
+      "xg_pass_er"
      ]
     },
     {
@@ -980,7 +1017,8 @@
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
-      "xg_c2_mult"
+      "xg_c2_mult",
+      "xg_pass_er"
      ]
     },
     {
@@ -999,7 +1037,8 @@
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
-      "xg_c2_mult"
+      "xg_c2_mult",
+      "xg_pass_er"
      ]
     },
     {
@@ -1018,7 +1057,8 @@
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
-      "xg_c2_mult"
+      "xg_c2_mult",
+      "xg_pass_er"
      ]
     },
     {
@@ -1037,7 +1077,8 @@
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
-      "xg_c2_mult"
+      "xg_c2_mult",
+      "xg_pass_er"
      ]
     },
     {
@@ -1057,14 +1098,15 @@
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
       "xg_c2_mult",
-      "xg_c6_vuln"
+      "xg_c6_vuln",
+      "xg_pass_er"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=121922.157 / c6=158498.804（共 3 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给"
+   "verifyNote": "链敏感：断点 c2=121922.157 / c6=158498.804（共 3 档）｜本批仍不覆盖：符文（4 枚上限/成对消耗/三种组合）与句点（100 点）—— 未建模，103 号 A15；天赋？层数只由前置列给。★ v462：固有【语义共鸣】已接线（`stack.祝福` + 静态 `xg_pass_er`），由 deling/yiyi1/yiyi6 三组轴 + C487 守；**共鸣效率段在她现有 6 张卡上恒 0**（标准面板 ER = 100%，原文门槛 125%）⇒ 只能由 C487 的内存断言验"
   }
  ],
  "comps": [],

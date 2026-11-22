@@ -17888,7 +17888,10 @@ export async function runAll() {
       }
     }
     c434 = o.hasStackMax === false && o.hasLuosela === false
-      && o.n === 29 && o.wired === 11
+      // ★ v462（M3b）：计数跟着 `DATA_APPROX` 走 —— 本批 +1 条 `xg_yiyi_field`（西格莉卡「队伍中登场角色」按在队近似，
+      //   已接线 ⇒ wired 也 +1）。**这条断言的真实判据是「两条移出项不在榜 + 洛瑟菈 stack 形状」**，
+      //   计数只是顺带钉住「清单规模没被悄悄改小」；改口径要连同 98 号 §23 一起改（113 号 §4：不许为变绿放宽）。
+      && o.n === 30 && o.wired === 12
       && o.luoStack.join(",") === "juan,jiao"
       && o.luoJuanDur === 30 && o.luoJiaoDur === 30
       && o.luoJiaoBuff.length === 1 && o.luoJiaoBuff[0][0] === 'ls_jiao_cdm'
@@ -21390,7 +21393,285 @@ ${INJ}
   } catch (e) { n486 = String(e.message); }
   add("C486", "Mech.manual读if/gate(v461)", c486, n486);
 
+  // C487 卡提希娅固有【以风刻痕留蚀】按目标风蚀层数分档增伤（v462 M3b · M2 范围盘点 B-09）
+  //   原文（`_scripts\_appfeng-cache\1409.json` skill[7]，`type:固有技能`，逐字）：
+  //     「当目标拥有1到3层【风蚀效应】时，【卡提希娅】与【芙露德莉斯】对其造成的伤害提升30%；
+  //       当目标拥有3层以上【风蚀效应】时，每层【风蚀效应】使【卡提希娅】与【芙露德莉斯】对其造成的
+  //       伤害额外提升10%，该效果最多可叠加3层。」
+  //   判据四组（成对 + 反向自证，113 号 §2 / §3 / §7）：
+  //     ① **形状**：恰 1 条规则、`on:"hit"` / `phase:"beforeHit"`、`if` 读 `target['风蚀效应']`、
+  //        `add.dmg` 是「≤3 层 → 0.30；否则 0.30 + 0.10 × min(3, n−3)」的分档三元式；
+  //     ② **落区 + 分档**：0 / 2 / 4 / 6 层四档，与「整条规则临时删掉」对拍 ⇒ `detail.dmgMult` 差
+  //        恰好 **0 / 0.30 / 0.40 / 0.60**，而 `mult` 必须**逐位不动**（原文无「倍率」二字 ⇒ 不是 mult，
+  //        v458 M2d 的 A/B 判据）。
+  //        ★ 层数上限是 **6**（= 风厄基础 3 + C2 的 +3）⇒ 这条断言必须 `chain = 6` 才凑得到 4/6 层
+  //          （chain 0 时被夹在 3 层，4 层档根本造不出来 —— 本批探针第一次就是这么假绿的）。
+  //     ③ **4 层档 = 112 号 §1.13 的残留两可**：反向自证把公式改成「与 30% 取大」（`>=1 → 0.30`）⇒
+  //        4 层必须掉成 0.30（本批实现 0.40）、**6 层仍是 0.60**（两种读法在 6 层同值）⇒ 证明「只有 4 层这一档分得开」，
+  //        这正是卡网 `rotation/卡提希娅@c6.feng4` 存在的理由。
+  //     ④ 还原后逐位回来（自复位：链号 / 面板 / 规则原文全部复原）。
+  let c487 = false, n487 = "";
+  try {
+    const KEY487 = "卡提希娅";
+    const row487 = (t, sk) => ({ t: t, chr: KEY487, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const axis487 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, buffIds: h.buffIds || [] };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const obs487 = (res) => res.hits.filter((h) => h.sid === "a01").pop() || {};
+    const r487 = (x) => Math.round(x * 1e9) / 1e9;
 
+    // ① 形状（结构化读，不 grep 文本 —— D169④）
+    const shape487 = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES[${JSON.stringify(KEY487)}] || {};
+      var hit = (S.rules || []).filter(function(r){ return r.add && typeof r.add.dmg === "string"
+        && r.add.dmg.indexOf("风蚀") >= 0; });
+      if (!hit.length) return JSON.stringify({ found: 0 });
+      var r = hit[0];
+      return JSON.stringify({ found: hit.length, on: r.on, phase: r.phase || "(pre)",
+        ifExpr: String(r.if || ""), dmg: String(r.add.dmg), keys: Object.keys(r.add) });
+    })()`));
+    const shapeOk487 = shape487.found === 1
+      && shape487.on === "hit" && shape487.phase === "beforeHit"
+      && String(shape487.ifExpr).indexOf("target['风蚀效应']") >= 0
+      && String(shape487.ifExpr).indexOf(">= 1") >= 0
+      && String(shape487.dmg).indexOf("min(3") >= 0
+      && String(shape487.dmg).indexOf("0.30") >= 0
+      && String(shape487.dmg).indexOf("0.10") >= 0
+      && JSON.stringify(shape487.keys) === JSON.stringify(["dmg"]);
+
+    // 干净面板 + 链 6（风蚀上限 6 —— 不到 6 链时 C2 的 +3 不生效、层数被夹在 3）
+    const prevCfg487 = run(`JSON.stringify(ECHO_CONFIG[${JSON.stringify(KEY487)}] || null)`);
+    run(`(function(){ try { ensureChar(${JSON.stringify(KEY487)}); } catch (e) {}
+      ECHO_CONFIG[${JSON.stringify(KEY487)}] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 6 }; })()`);
+
+    const AX487 = {
+      "0层": [row487(0.3, "a01"), row487(1.0, "a01")],
+      "2层": [row487(0.3, "a01"), row487(1.0, "e01"), row487(2.0, "a01")],
+      "4层": [row487(0.3, "a01"), row487(0.8, "e01"), row487(1.3, "e31"), row487(2.0, "a01")],
+      "6层": [row487(0.3, "a01"), row487(1.0, "e01"), row487(2.0, "e31"), row487(3.0, "变01"), row487(4.0, "a01")]
+    };
+    const isRule487 = `function(r){ return r.add && typeof r.add.dmg === "string" && r.add.dmg.indexOf("风蚀") >= 0; }`;
+    const off487 = () => run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY487)}];
+      window.__c487 = S.rules; S.rules = S.rules.filter(function(r){ return !(${isRule487})(r); }); return S.rules.length; })()`);
+    const on487 = () => run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY487)}]; S.rules = window.__c487; return S.rules.length; })()`);
+
+    const onRes = {}, offRes = {};
+    for (const k of Object.keys(AX487)) onRes[k] = axis487(AX487[k]);
+    off487();
+    for (const k of Object.keys(AX487)) offRes[k] = axis487(AX487[k]);
+    on487();
+
+    const d487 = {};
+    for (const k of Object.keys(AX487)) d487[k] = r487(obs487(onRes[k]).dmgMult - obs487(offRes[k]).dmgMult);
+    const multSame = Object.keys(AX487).every((k) => Math.abs(obs487(onRes[k]).mult - obs487(offRes[k]).mult) < 1e-12);
+    const ok2 = Math.abs(d487["0层"]) < 1e-9 && Math.abs(d487["2层"] - 0.30) < 1e-9
+      && Math.abs(d487["4层"] - 0.40) < 1e-9 && Math.abs(d487["6层"] - 0.60) < 1e-9 && multSame;
+
+    // ③ 反向自证 A：分档读法换成 112 号 §1.13 的方案 (b)「3 层以上每层 10%，与 30% 取大」
+    //    ⇒ 4 层与 6 层**都**应掉成 0.30（本批实现 0.40 / 0.60）⇒ 两档都判红
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY487)}];
+      (S.rules || []).forEach(function(r){ if ((${isRule487})(r)) { r.__c487 = r.add.dmg; r.add.dmg = "target['风蚀效应'] >= 1 ? 0.30 : 0"; } }); })()`);
+    const rev4 = axis487(AX487["4层"]), rev6 = axis487(AX487["6层"]);
+    const dRev4 = r487(obs487(rev4).dmgMult - obs487(offRes["4层"]).dmgMult);
+    const dRev6 = r487(obs487(rev6).dmgMult - obs487(offRes["6层"]).dmgMult);
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY487)}];
+      (S.rules || []).forEach(function(r){ if (r.__c487 !== undefined) { r.add.dmg = r.__c487; delete r.__c487; } }); })()`);
+    const revAOk = Math.abs(dRev4 - 0.30) < 1e-9 && Math.abs(dRev6 - 0.30) < 1e-9;
+    // ③ 反向自证 B：**残留两可的另一读法**「每层取 n（不扣那 3 层）」= `0.30 + 0.10 * min(3, n)`
+    //    ⇒ 4 层变 0.60（与本批 0.40 不同 ⇒ 判红）、**6 层仍是 0.60**（两种读法在 6 层同值 ⇒ 照样绿）
+    //    —— 这一组就是把「卡网为什么必须另造一张 4 层档对照轴」写成可执行判据（`rotation/卡提希娅@c6.feng4`）。
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY487)}];
+      (S.rules || []).forEach(function(r){ if ((${isRule487})(r)) { r.__c487b = r.add.dmg;
+        r.add.dmg = "target['风蚀效应'] <= 3 ? 0.30 : 0.30 + 0.10 * min(3, target['风蚀效应'])"; } }); })()`);
+    const rev4b = axis487(AX487["4层"]), rev6b = axis487(AX487["6层"]);
+    const dRev4b = r487(obs487(rev4b).dmgMult - obs487(offRes["4层"]).dmgMult);
+    const dRev6b = r487(obs487(rev6b).dmgMult - obs487(offRes["6层"]).dmgMult);
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY487)}];
+      (S.rules || []).forEach(function(r){ if (r.__c487b !== undefined) { r.add.dmg = r.__c487b; delete r.__c487b; } }); })()`);
+    const revBOk = Math.abs(dRev4b - 0.60) < 1e-9 && Math.abs(dRev6b - 0.60) < 1e-9;
+    const revOk = revAOk && revBOk;
+    // ④ 还原逐位
+    const back4 = axis487(AX487["4层"]);
+    const backOk = Math.abs(back4.cum - onRes["4层"].cum) < 1e-12
+      && Math.abs(r487(obs487(back4).dmgMult - obs487(onRes["4层"]).dmgMult)) < 1e-12;
+
+    // 自复位（D190）
+    if (prevCfg487 && prevCfg487 !== "null") run(`ECHO_CONFIG[${JSON.stringify(KEY487)}] = ${prevCfg487};`);
+
+    c487 = shapeOk487 && ok2 && revOk && backOk;
+    n487 = `形状=${shapeOk487 ? "✓" : "✗"}(规则 ${shape487.found} 条 / ${shape487.on}+${shape487.phase} / if=${shape487.ifExpr} / add.dmg=${shape487.dmg})`
+      + `｜分档（与「删规则」对拍，增伤桶差）：0 层 ${d487["0层"].toFixed(6)}（应 0）、2 层 ${d487["2层"].toFixed(6)}（应 0.30）、`
+      + `4 层 ${d487["4层"].toFixed(6)}（应 0.40）、6 层 ${d487["6层"].toFixed(6)}（应 0.60）｜倍率逐位同=${multSame ? "✓" : "✗"}`
+      + `｜反向自证：改「与30%取大」→ 4 层 ${dRev4.toFixed(6)}、6 层 ${dRev6.toFixed(6)}（应 0.30/0.30）判红=${revAOk ? "✓" : "✗"}`
+      + `｜反向自证（残留两可「每层取 n」）：4 层 ${dRev4b.toFixed(6)}（应 0.60 ≠ 本批 0.40 ⇒ 判红=${Math.abs(dRev4b - 0.60) < 1e-9 ? "✓" : "✗"}）、`
+      + `6 层 ${dRev6b.toFixed(6)}（应 0.60 = 本批值 ⇒ 两读法同值、照样绿=${Math.abs(dRev6b - 0.60) < 1e-9 ? "✓" : "✗"}）`
+      + `｜还原逐位=${backOk ? "✓" : "✗"}`;
+  } catch (e) { n487 = String(e.message); }
+  add("C487", "卡提希娅以风刻痕留蚀分档(v462)", c487, n487);
+
+  // C488 西格莉卡固有【语义共鸣】（v462 M3b · M2 范围盘点 B-40）
+  //   原文（`_scripts\_appfeng-cache\1412.json` skill[7]，`type:固有技能`，逐字）：
+  //     「队伍中的角色施放声骸技能时，西格莉卡为自身叠加一层语义的祝福，最多叠加6层，同名声骸仅可触发一次该效果。
+  //       角色编入队伍时，重置该效果。
+  //       语义的祝福 每层语义的祝福使队伍中登场角色气动伤害加成提升3%，声骸技能伤害加成提升3%。
+  //       语义的祝福达到6层时，西格莉卡的气动伤害加成和声骸技能伤害加成额外提升30%。
+  //       西格莉卡自身的共鸣效率大于125%时，每超过1%的共鸣效率使自身声骸技能伤害加成提升2%，上限50%。」
+  //   判据五组（成对 + 反向自证）：
+  //     ① **形状**：`stack.祝福`（max 6 / decay "none"）4 条 buff 逐项精确（两条 `team:true` 的每层 0.03、
+  //        两条 `per:0.05 + min:6` 的满层；气动落 `elem+气动`、声骸落 `skill+type:"声骸"`）；
+  //        独立去重名单 `seq.祝福声骸`；叠层规则 `anyChr + when.cast:"声骸" + approx('xg_yiyi_field') + seq 去重`；
+  //        静态条目 `xg_pass_er` = `zone:"skill" + type:"声骸" + erConv{base:125,per:1,gain:2,cap:50}`。
+  //     ② **每层 + 同名去重**：两次**同一个 code** 的声骸技能只该叠 1 层 ⇒ e11 增伤桶 +0.06（气动 0.03 + 声骸 0.03）、
+  //        r1 只 +0.03（共鸣解放 ⇒ 不吃「声骸技能」那一条）。
+  //     ③ **满 6 层**：6 个不同 code 的声骸技能之后 e11 +0.96（0.18 + 0.18 + 满层 0.30 + 0.30）、
+  //        r1 +0.48（0.18 + 0.30）；队友仇远 z11 吃到 +0.03（`team:true` 的每层半边）。
+  //     ④ **ER 换算**：面板 ER 100 → 0；130 → +0.10；150 → +0.50（达上限）；200 → 仍 +0.50；
+  //        **只加声骸技能**（r1 一位不动）—— 这一组是唯一能验第三段的判据（她现有 6 张卡的标准面板 ER = 100%，
+  //        原文门槛 125% ⇒ 卡网结构性看不见这一段）。
+  //     ⑤ **反向自证**：摘掉去重 ⇒ ② 红；满层 `per` 0.05→0.10 ⇒ ③ 红；还原逐位。
+  let c488 = false, n488 = "";
+  try {
+    const KEY488 = "西格莉卡";
+    const row488 = (t, sk, chr) => ({ t: t, chr: chr || KEY488, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const axis488 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult,
+          ids: (h.buffIds || []).filter(function(x){ return /^xg_pass/.test(x); }) };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const pick488 = (res, sid, chr) => res.hits.filter((h) => h.sid === sid && (!chr || h.chr === chr)).pop() || {};
+    const r488 = (x) => Math.round(x * 1e9) / 1e9;
+
+    // ① 形状
+    const shape488 = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES[${JSON.stringify(KEY488)}] || {};
+      var st = (S.stack || {})["祝福"] || null;
+      var gainRule = (S.rules || []).filter(function(r){ return r.gain && r.gain["祝福"]; });
+      var er = (window.DATA_BUFFS || []).filter(function(b){ return b.id === "xg_pass_er"; })[0] || null;
+      return JSON.stringify({
+        max: st ? st.max : null, decay: st ? st.decay : null,
+        buffs: st ? (st.buff || []).map(function(b){ return { id: b.id, zone: b.zone, elemType: b.elemType || null,
+          type: b.type || null, per: b.per, min: b.min == null ? null : b.min, team: !!b.team }; }) : [],
+        seq: Object.keys(S.seq || {}),
+        rule: gainRule.length === 1 ? { anyChr: !!gainRule[0].anyChr, cast: (gainRule[0].when || {}).cast || null,
+          ifExpr: String(gainRule[0].if || ""), seqList: (gainRule[0].seqPush || {}).list || null } : { n: gainRule.length },
+        er: er ? { zone: er.zone, type: er.type || null, erConv: er.erConv || null, skill: er.skill || null } : null
+      });
+    })()`));
+    const bq = shape488.buffs.filter((b) => b.id === "xg_pass_qd")[0] || {};
+    const bs = shape488.buffs.filter((b) => b.id === "xg_pass_sh")[0] || {};
+    const bq6 = shape488.buffs.filter((b) => b.id === "xg_pass_qd6")[0] || {};
+    const bs6 = shape488.buffs.filter((b) => b.id === "xg_pass_sh6")[0] || {};
+    const shapeOk488 = shape488.max === 6 && shape488.decay === "none"
+      && shape488.buffs.length === 4
+      && bq.zone === "elem" && bq.elemType === "气动" && r488(bq.per) === 0.03 && bq.team === true && bq.min === null
+      && bs.zone === "skill" && bs.type === "声骸" && r488(bs.per) === 0.03 && bs.team === true && bs.min === null
+      && bq6.zone === "elem" && bq6.elemType === "气动" && r488(bq6.per) === 0.05 && bq6.min === 6 && bq6.team === false
+      && bs6.zone === "skill" && bs6.type === "声骸" && r488(bs6.per) === 0.05 && bs6.min === 6 && bs6.team === false
+      && shape488.seq.indexOf("祝福声骸") >= 0
+      && shape488.rule && shape488.rule.anyChr === true && shape488.rule.cast === "声骸"
+      && String(shape488.rule.ifExpr).indexOf("xg_yiyi_field") >= 0
+      && String(shape488.rule.ifExpr).indexOf("seq.祝福声骸.count") >= 0
+      && shape488.rule.seqList === "祝福声骸"
+      && shape488.er && shape488.er.zone === "skill" && shape488.er.type === "声骸"
+      && r488(shape488.er.erConv.base) === 125 && r488(shape488.er.erConv.per) === 1
+      && r488(shape488.er.erConv.gain) === 2 && r488(shape488.er.erConv.cap) === 50;
+
+    // 干净面板（三个参演角色都清空武器/套装/声骸，只留基础值 —— 判据要「差恰好 0.06 / 0.96」）
+    const prev488 = run(`JSON.stringify({ xg: ECHO_CONFIG[${JSON.stringify(KEY488)}] || null,
+      qy: ECHO_CONFIG["仇远"] || null, kt: ECHO_CONFIG["坎特蕾拉"] || null })`);
+    run(`(function(){ try { ensureChar(${JSON.stringify(KEY488)}); ensureChar("仇远"); ensureChar("坎特蕾拉"); } catch (e) {}
+      [${JSON.stringify(KEY488)}, "仇远", "坎特蕾拉"].forEach(function(k){
+        ECHO_CONFIG[k] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 };
+      }); })()`);
+
+    const AX1_488 = [row488(0.3, "a01"), row488(0.8, "q"), row488(1.2, "q"), row488(1.8, "e11"), row488(2.5, "r1")];
+    const AX6_488 = [row488(0.3, "a01"), row488(0.8, "q"),
+      row488(1.1, "z11", "仇远"), row488(1.4, "z21", "仇远"), row488(1.7, "e1", "仇远"),
+      row488(2.0, "e11", "坎特蕾拉"), row488(2.3, "a31", "坎特蕾拉"),
+      row488(3.0, "e11"), row488(3.8, "r1")];
+    const off488 = () => run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
+      window.__c488 = S.rules; S.rules = S.rules.filter(function(r){ return !(r.gain && r.gain["祝福"]); }); return S.rules.length; })()`);
+    const on488 = () => run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}]; S.rules = window.__c488; return S.rules.length; })()`);
+
+    const on1 = axis488(AX1_488); off488(); const off1 = axis488(AX1_488); on488();
+    const on6 = axis488(AX6_488); off488(); const off6 = axis488(AX6_488); on488();
+
+    const d1e11 = r488(pick488(on1, "e11").dmgMult - pick488(off1, "e11").dmgMult);
+    const d1r1 = r488(pick488(on1, "r1").dmgMult - pick488(off1, "r1").dmgMult);
+    const d6e11 = r488(pick488(on6, "e11").dmgMult - pick488(off6, "e11").dmgMult);
+    const d6r1 = r488(pick488(on6, "r1").dmgMult - pick488(off6, "r1").dmgMult);
+    const d6mate = r488(pick488(on6, "z11", "仇远").dmgMult - pick488(off6, "z11", "仇远").dmgMult);
+    const ok2 = Math.abs(d1e11 - 0.06) < 1e-9 && Math.abs(d1r1 - 0.03) < 1e-9;
+    const ok3 = Math.abs(d6e11 - 0.96) < 1e-9 && Math.abs(d6r1 - 0.48) < 1e-9 && Math.abs(d6mate - 0.03) < 1e-9;
+    const multSame488 = Math.abs(pick488(on6, "e11").mult - pick488(off6, "e11").mult) < 1e-12
+      && Math.abs(pick488(on1, "e11").mult - pick488(off1, "e11").mult) < 1e-12;
+
+    // ④ ER 换算（她自己的 `cfg.er` 是「百分比数值」：er=30 ⇒ 面板 ER 130%）
+    const erProbe = (er) => {
+      run(`ECHO_CONFIG[${JSON.stringify(KEY488)}].er = ${er};`);
+      const res = axis488([row488(0.3, "a01"), row488(1.0, "e11"), row488(1.6, "r1")]);
+      const panel = JSON.parse(run(`JSON.stringify({ er: panelEROf(${JSON.stringify(KEY488)}) * 100 })`));
+      return { er: panel.er, d: r488(pick488(res, "e11").dmgMult - 1), dr: r488(pick488(res, "r1").dmgMult - 1),
+        ids: pick488(res, "e11").ids };
+    };
+    const e0 = erProbe(0), e30 = erProbe(30), e50 = erProbe(50), e100 = erProbe(100);
+    run(`ECHO_CONFIG[${JSON.stringify(KEY488)}].er = 0;`);
+    const ok4 = Math.abs(e0.d) < 1e-9 && Math.abs(e30.d - 0.10) < 1e-9
+      && Math.abs(e50.d - 0.50) < 1e-9 && Math.abs(e100.d - 0.50) < 1e-9
+      && Math.abs(e50.dr) < 1e-9 && Math.abs(e0.er - 100) < 1e-6 && Math.abs(e30.er - 130) < 1e-6
+      && Math.abs(e50.er - 150) < 1e-6;
+
+    // ⑤ 反向自证 A：摘掉叠层规则里的同名去重（两次同 code 的 q ⇒ 会叠 2 层）
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
+      (S.rules || []).forEach(function(r){ if (r.gain && r.gain["祝福"]) { r.__c488if = r.if;
+        r.if = "approx('xg_yiyi_field')"; } }); })()`);
+    const revA = axis488(AX1_488);
+    const dRevA = r488(pick488(revA, "e11").dmgMult - pick488(off1, "e11").dmgMult);
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
+      (S.rules || []).forEach(function(r){ if (r.__c488if !== undefined) { r.if = r.__c488if; delete r.__c488if; } }); })()`);
+    const revAOk = Math.abs(dRevA - 0.12) < 1e-9;
+    // ⑤ 反向自证 B：满层两条 `per` 0.05 → 0.10（6 层时各多给 0.30 ⇒ e11 差 1.56）
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
+      var st = (S.stack || {})["祝福"]; (st.buff || []).forEach(function(b){
+        if (b.min === 6) { b.__c488p = b.per; b.per = 0.10; } }); })()`);
+    const revB = axis488(AX6_488);
+    const dRevB = r488(pick488(revB, "e11").dmgMult - pick488(off6, "e11").dmgMult);
+    run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
+      var st = (S.stack || {})["祝福"]; (st.buff || []).forEach(function(b){
+        if (b.__c488p !== undefined) { b.per = b.__c488p; delete b.__c488p; } }); })()`);
+    const revBOk = Math.abs(dRevB - 1.56) < 1e-9;
+    // 还原逐位
+    const back1 = axis488(AX1_488), back6 = axis488(AX6_488);
+    const backOk488 = Math.abs(back1.cum - on1.cum) < 1e-12 && Math.abs(back6.cum - on6.cum) < 1e-12;
+
+    // 自复位（D190）
+    const pr = JSON.parse(prev488 || "{}");
+    for (const [k, v] of [["xg", KEY488], ["qy", "仇远"], ["kt", "坎特蕾拉"]]) {
+      const cfg = pr[k];
+      if (cfg) run(`ECHO_CONFIG[${JSON.stringify(v)}] = ${JSON.stringify(cfg)};`);
+      else run(`ECHO_CONFIG[${JSON.stringify(v)}] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 };`);
+    }
+
+    c488 = shapeOk488 && ok2 && ok3 && ok4 && revAOk && revBOk && backOk488 && multSame488;
+    n488 = `形状=${shapeOk488 ? "✓" : "✗"}(stack.祝福 max=${shape488.max}/${shape488.decay}、buff ${shape488.buffs.length} 条、`
+      + `去重名单 ${JSON.stringify(shape488.seq)}、规则 cast=${shape488.rule && shape488.rule.cast} if=${shape488.rule && shape488.rule.ifExpr}、`
+      + `静态 xg_pass_er（zone ${shape488.er && shape488.er.zone}/${shape488.er && shape488.er.type}）erConv=${JSON.stringify(shape488.er && shape488.er.erConv)}）`
+      + `｜每层+同名去重（两次同 code）：e11 +${d1e11.toFixed(6)}（应 0.06）、r1 +${d1r1.toFixed(6)}（应 0.03，非声骸技能）`
+      + `｜满 6 层：e11 +${d6e11.toFixed(6)}（应 0.96）、r1 +${d6r1.toFixed(6)}（应 0.48）、队友仇远 z11 +${d6mate.toFixed(6)}（应 0.03）`
+      + `｜倍率逐位同=${multSame488 ? "✓" : "✗"}`
+      + `｜ER 换算：ER ${e0.er}% → +${e0.d.toFixed(6)}、${e30.er}% → +${e30.d.toFixed(6)}（应 0.10）、`
+      + `${e50.er}% → +${e50.d.toFixed(6)}（应 0.50）、${e100.er}% → +${e100.d.toFixed(6)}（上限仍是 0.50）、r1 恒 ${e50.dr.toFixed(6)}`
+      + `｜反向自证：摘去重 → e11 +${dRevA.toFixed(6)}（应 0.12）判红=${revAOk ? "✓" : "✗"}、满层 per 0.10 → +${dRevB.toFixed(6)}（应 1.56）判红=${revBOk ? "✓" : "✗"}`
+      + `｜还原逐位=${backOk488 ? "✓" : "✗"}`;
+  } catch (e) { n488 = String(e.message); }
+  add("C488", "西格莉卡语义共鸣层数/ER(v462)", c488, n488);
 
 
   const failed = checks.filter(c => !c.pass);

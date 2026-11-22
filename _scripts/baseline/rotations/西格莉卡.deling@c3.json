@@ -193,7 +193,8 @@
     "idx": 1,
     "dmg": 6350.162,
     "buffIds": [
-     "wp:西格莉卡:top:atk"
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er"
     ]
    },
    {
@@ -203,7 +204,8 @@
     "buffIds": [
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
-     "wp:西格莉卡:top:atk"
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er"
     ]
    },
    {
@@ -213,7 +215,8 @@
     "buffIds": [
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
-     "wp:西格莉卡:top:atk"
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er"
     ]
    },
    {
@@ -223,7 +226,8 @@
     "buffIds": [
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
-     "wp:西格莉卡:top:atk"
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er"
     ]
    }
   ],
