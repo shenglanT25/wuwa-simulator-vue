@@ -270,32 +270,108 @@ window.DATA_BUFFS = [
   { id:"yongzhu_p5b_{chr}", chr:"*", wear:true, fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
   // 长路启航之星（聚爆/震谐）
   // v356：2 件套的属性+10% 由 echoBonus() 按「装备者属性」统一加，这里不再重复挂（原来会双算）
-  { id:"clqz_p5a", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },
-  { id:"clqz_p5b", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"elem", elemType:"热熔", value:0.20, name:"长路启航之星5件套·热熔+20%(8s)", who:"套装" },
-  { id:"clqz_p5c", chr:"*", fromSet:"clqz", onEffect:"震谐·偏移", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(震谐·偏移8s)", who:"套装" },
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // ★ v477（26 号 §4.80 / D279~D281）：**同形套装条目的 `onEffect` 主语回扫**
+  //   口径：这 13 条原文的主语都是「**角色**（= 穿戴者）为敌人添加【X】时，**自身**…」或省略主语（承前 = 穿戴者），
+  //     而旧写法一律是 `chr:"*"` + `onEffect:"X"` —— `isActive` 对通配条目的 `onEffect` 判据是
+  //     `canApplyEffect(施放者) || appliedEffects.has(X)`，**`appliedEffects` 是本场共享的 Set** ⇒
+  //     ① 队里**别人**施加过，穿戴者自己也吃（白吃）；② 「谁在吃」也不问是不是本人（通配 + `scope:team` 会发给全队）。
+  //   落法（与 v467 菲比 / v468 ② 光主 / v476 `smwgzy` 同一范式，v476 J-33 经理裁决）：
+  //     **逐穿戴者（`chr` 实名）+ 技能白名单（`skills`）**，白名单**从 `data\角色-技能.js` 现推**
+  //     （`applyEffect === 该效应` 的技能码），不手抄。
+  //   ⚠ 为什么不能「`chr:"*"` + `skills` 白名单」：技能 id 跨角色重名（`a01`/`变1`/`z21`/`a14` 满街都是），
+  //     通配条目会拿别人同码的技能替自己开门 —— 与 v476 J-33 同一条坑，**不要试这条路**。
+  //   ⚠ 谁能穿（D194 三条通路都查过）＝ 卡网 `panels[].spec.set` ∪ 手写配装 `DATA_ECHO_CONFIG` ∪ `SET_BY_ELEM`；
+  //     但**只有能自己施加该效应的穿戴者**才留下条目（不能施加的按原文本就是 0，修后是**结构性 0**）。
+  //   ⚠ id 约定：**卡网里穿戴卡最多的那位保留原 id**（⇒ 账本 `buffIds` 零漂移、指纹只差数字），
+  //     其余穿戴者用 `_角色` 后缀。分不出主次的按「施加者」定，理据写在各自行尾注释里。
+  //   ⚠ 仍未修的两条（本批登记，见报告 §6）：`xlls_p5b`（原文要【落雪】状态 + 只认共鸣解放伤害 + **6 秒**，
+  //     需状态机）、`jyld_p5a`（0 人穿戴，改不改都是 0）。
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // v477：原文「角色为敌人添加【聚爆效应】或【震谐·偏移】时，**自身**暴击提升20%，热熔伤害提升20%，持续8秒」⇒ 逐穿戴者 + 白名单。
+  //   聚爆那半 = 达妮娅（全库唯一能施加聚爆的人）；震谐那半 = 爱弥斯（`applyOffset:"震谐·偏移"` 的 4 个技能）。
+  //   本批实测：p5a/p5b **Δ0**（达妮娅在卡网里不穿 clqz；clqz 只当惰性对照套装）⇒ 结构性 0，改动只为判据正确。
+  { id:"clqz_p5a", chr:"达妮娅", fromSet:"clqz", skills:["a03","a04","a13","a14","空13","空14","r11","r21","r31","变01","变11"], onlyMode:"聚爆", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },
+  { id:"clqz_p5b", chr:"达妮娅", fromSet:"clqz", skills:["a03","a04","a13","a14","空13","空14","r11","r21","r31","变01","变11"], onlyMode:"聚爆", dur:8, zone:"elem", elemType:"热熔", value:0.20, name:"长路启航之星5件套·热熔+20%(8s)", who:"套装" },
+  { id:"clqz_p5c", chr:"爱弥斯", fromSet:"clqz", skills:["z01","z02","z11","z12"], dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(震谐·偏移8s)", who:"套装" },
   // 雪落无声之愿（霜渐）
-  { id:"xlls_p5a", chr:"*", fromSet:"xlls", onEffect:"霜渐效应", dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  // v477：原文「角色为敌人添加【霜渐效应】时，冷凝伤害提升10%，持续15秒」⇒ 逐穿戴者 + 白名单（`applyEffect:"霜渐效应"`）。
+  //   洛瑟菈（保留原 id：她 7 张卡）／绯雪（4 张）／穗穗（0 张卡，只在 `SET_BY_ELEM` 冷凝→xlls 的默认通路里，D194 第三条通路）。
+  //   ⚠ 洛瑟菈的 `e21`/`a11` 带 `effectMode:"霜渐"`、`变01`/`变11` 不带 ⇒ 不加 `onlyMode`（声骸模态下经 变01/变11 仍能施加，加了会少算）。
+  { id:"xlls_p5a", chr:"洛瑟菈", fromSet:"xlls", skills:["e21","a11","变01","变11"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  { id:"xlls_p5a_绯雪", chr:"绯雪", fromSet:"xlls", skills:["a03","a13","a14","a15","z21","空12","空13","r01","r21"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  { id:"xlls_p5a_穗穗", chr:"穗穗", fromSet:"xlls", skills:["a14"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
   { id:"xlls_p5b", chr:"*", fromSet:"xlls", onEffect:"霜渐效应", dur:15, zone:"crit", value:0.25, name:"雪落无声之愿5件套·【落雪】暴击+25%", who:"套装" },
   { id:"xlls_p5c", chr:"*", fromSet:"xlls", skill:"延1", dur:15, zone:"elem", elemType:"冷凝", value:0.25, name:"雪落无声之愿5件套·延奏后下一位登场冷凝+25%", who:"套装", scope:"onfield" },
   // 命理崩毁之弦（虚湮，3件套）
-  { id:"mlhy_p3a", chr:"*", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
-  { id:"mlhy_p3b", chr:"*", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
+  // v477：原文（3 件套）「为敌人添加【虚湮效应】时，攻击提升20%、共鸣解放伤害提升30%，持续5秒」——承前主语 = 穿戴者
+  //   ⇒ 逐穿戴者 + 白名单（虚湮只有 秧秧·玄翎 能施加）。千咲（卡网 2 张卡）施加不了虚湮 ⇒ 修后**结构性 0**（`rotation/千咲` 漂移 = 撤销白吃）。
+  // v477 独立复核追加：**千咲也能施加虚湮**（`DATA_STATES.千咲.rules[1]` 的声明式附加：
+  //   `target:{name:"虚湮效应", add:1, effect:true}`，「拥有虚无绞痕的目标受到角色直接造成的伤害时…附加 1 层」，
+  //   anyChr + ICD 2/1 秒）⇒ 她是**任意命中即可施加**型，白名单表达不了 ⇒ 保留 `onEffect`（只把 `chr` 收到实名）。
+  //   ⚠ 这一条是「白名单漏通路」的实证：只按 `applyEffect`/`applyOffset` 现推会把千咲判成「不能施加」，
+  //     实测 `rotation/千咲` 白名单档 **99,711→75,158（−24.62%）** = 把真收益删掉了（少算）。
+  { id:"mlhy_p3a_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
+  { id:"mlhy_p3a", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31"], dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
+  { id:"mlhy_p3b_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
+  { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31"], dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   // 羽落空尘之歌（虚湮/霜渐）
   { id:"ylhc_p2", chr:"*", fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },
-  { id:"ylhc_p5a", chr:"*", fromSet:"ylhc", onEffect:"虚湮效应", dur:15, zone:"crit", value:0.20, name:"羽落空尘之歌5件套·【玄翎之羽】暴击+20%(15s)", who:"套装" },
-  { id:"ylhc_p5b", chr:"*", fromSet:"ylhc", onEffect:"虚湮效应", dur:15, zone:"skilldeep", type:"重击", value:0.35, name:"羽落空尘之歌5件套·【玄翎之羽】重击+35%(15s)", who:"套装" },
-  { id:"ylhc_p5c", chr:"*", fromSet:"ylhc", onEffect:"霜渐效应", dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", who:"套装", scope:"team" },
+  // v477：原文「角色为敌人添加【虚湮效应】时，获得【玄翎之羽】：**自身**暴击提升20%、重击伤害加成提升35%」⇒ 逐穿戴者 + 白名单。
+  //   虚湮只有 秧秧·玄翎 能施加（`applyEffect:"虚湮效应"` 的 4 个技能）；本批实测 p5a/p5b **Δ0**（她的卡本来就走这条窗）。
+  { id:"ylhc_p5a", chr:"秧秧·玄翎", fromSet:"ylhc", skills:["a04","a14","z21","z31"], dur:15, zone:"crit", value:0.20, name:"羽落空尘之歌5件套·【玄翎之羽】暴击+20%(15s)", who:"套装" },
+  { id:"ylhc_p5b", chr:"秧秧·玄翎", fromSet:"ylhc", skills:["a04","a14","z21","z31"], dur:15, zone:"skilldeep", type:"重击", value:0.35, name:"羽落空尘之歌5件套·【玄翎之羽】重击+35%(15s)", who:"套装" },
+  // v477：原文「角色为敌人添加【霜渐效应】时，获得【重明之羽】：自身每1%共鸣效率使**队伍中角色**攻击提升0.1%，上限25%」
+  //   ⇒ 触发主语 = 穿戴者（白名单 = `applyEffect:"霜渐效应"`；卡网里只有 穗穗 用 a14 施加）、受益 = 全队（`scope:"team"` 保留）。
+  //   ⚠ 「每 1% 共鸣效率 → 0.1%、上限 25%」这一半本批**不动**（现写法是常量 0.25 = 上限档），登记报告 §6。
+  { id:"ylhc_p5c", chr:"穗穗", fromSet:"ylhc", skills:["a14"], dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", scope:"team", who:"套装" },
   // 流云逝尽之空（风蚀）
-  { id:"lyjs_p5a", chr:"*", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", who:"套装", scope:"team" },
-  { id:"lyjs_p5b", chr:"*", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
+  // v477：原文「角色为敌人添加【风蚀效应】时，**队伍中角色**气动伤害提升15%，**自身**气动伤害额外提升15%，持续20秒」
+  //   ⇒ 两半的**触发主语都是穿戴者**（受益者：p5a = 全队、p5b = 本人），所以两半都要逐穿戴者 + 白名单。
+  //   夏空（保留原 id：7 张卡）／卡提希娅（0 张卡，走 `SET_BY_ELEM` 气动→lyjs 默认通路）。
+  //   ⚠ **链门（`applyChainMin`）下的技能一律不收进白名单**：`a15`/`z21`/`空22`/`e31`（3 链起）、`r1`（6 链起）在低链
+  //     **不附加**风蚀，而引擎的 `skills` 触发面**不看这个门** —— 收进来会让 0 链白开窗（同形实测见 `xmzs_漂泊者-导电`：
+  //     收了 `r1`（2 链起）之后 `rotation/漂泊者-导电@c0.ckLazy` 从 **74,025 涨到 81,035**，把「完整惰性」的对照套装弄脏了）。
+  //     漏算由更早的无门技能兜住（`a04`/`e01` 在轴里排前面 ⇒ 实测 Δ0，见报告 §4）。
+  { id:"lyjs_p5a", chr:"夏空", fromSet:"lyjs", skills:["a4","e1","z21","r11","变1"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
+  // v477 独立复核追加：**风主也能施加风蚀**（`DATA_STATES.漂泊者-气动.rules[1]`：延1 → 蚀境象 30 秒内
+  //   `anyChr` + `mainMult > 0` 的命中即附加；`rules[2]`：e11 直接 `target:{add, effect:true}`）⇒ 同样是「任意命中」型，
+  //   白名单表达不了 ⇒ 保留 `onEffect`（`chr` 收成实名）。他是 气动 ⇒ `SET_BY_ELEM` 默认穿 lyjs（第三条通路）。
+  //   ★ 实测 Δ0：他的轴（`@c0`、`xgLazy`、`xgWear`）里 `延1` 都在**最后一行** ⇒ 之后没有命中，`appliedEffects` 永远不会被写上
+  //     ⇒ 「对照套装完整惰性」的前提（D258/D272）在这张卡上**仍然是成立的**（`xgLazy` 74,888.796 一位不动）。
+  { id:"lyjs_p5a_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
+  { id:"lyjs_p5a_卡提希娅", chr:"卡提希娅", fromSet:"lyjs", skills:["a04","e01","变01"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
+  { id:"lyjs_p5b", chr:"夏空", fromSet:"lyjs", skills:["a4","e1","z21","r11","变1"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
+  { id:"lyjs_p5b_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
+  { id:"lyjs_p5b_卡提希娅", chr:"卡提希娅", fromSet:"lyjs", skills:["a04","e01","变01"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
   // 衔梦照世之心（电磁/同奏）
-  { id:"xmzs_p5a", chr:"*", fromSet:"xmzs", onEffect:"电磁效应", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
-  { id:"xmzs_p5b", chr:"*", fromSet:"xmzs", onEffect:"电磁效应", dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装", scope:"team" },
+  // v477：原文「为敌人添加【电磁效应】或触发同奏时，**自身**暴击提升15%、**自身**导电伤害提升22.5%，持续30秒」
+  //   ⇒ 两句都是「自身」⇒ 逐穿戴者 + 白名单；⚠ **p5b 原来挂 `scope:"team"`（把「自身导电」发给了全队 = 白吃）本批摘掉**。
+  //   心（保留原 id：8 张卡）／漂泊者-导电（1 张卡 `ckLazy`）。其余 导电 角色（卡卡罗/锁暝/相里要/灯灯/渊武/吟霖/奥古斯塔/丽贝卡/卜灵）
+  //   一个都施加不了电磁 ⇒ 修后**结构性 0**（原文口径正确）。
+  //   ⚠ 心的 5 个技能全带 `effectMode:"电磁"`，而引擎的 `skills` 触发面**不看模态**（她的指纹轴同奏模态也跑同样 5 行）
+  //     ⇒ 用 `onlyMode:"电磁"` 把「同奏模态下白开的窗」那一半挡住（实测见报告 §5）。
+  //   ⚠ 「或**触发同奏**时」这第二个触发词**没建模**（旧写法也没有），登记报告 §6。
+  //   ⚠ 漂泊者-导电的 `r1` 带 `applyChainMin:2`（2 链起才附加电磁）⇒ **不收进白名单**（理由同上：`skills` 不看链门）；
+  //     他轴里更早的 `e11`（无门）负责开窗 —— 本批实测：收 `r1` 会让 `ckLazy` 对照卡 +9.47%，只收 `e11` 后回到**结构性惰性**。
+  { id:"xmzs_p5a", chr:"心", fromSet:"xmzs", skills:["z05","z07","e03","变1","变4"], onlyMode:"电磁", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  // v477 独立复核追加：**卜灵也能施加电磁**（`DATA_STATES.卜灵.rules[3]/[5]`：`e11`（afterEffects）与 `变1`（ICD 10 秒）
+  //   各自 `target:{name:"电磁效应", effect:true}`）⇒ 声明式也带技能门，白名单可表达 ⇒ `skills:["e11","变1"]`。
+  //   她是 导电 ⇒ `SET_BY_ELEM` 默认穿 xmzs（D194 第三条通路），指纹轴里就是这么穿的。
+  { id:"xmzs_p5a_卜灵", chr:"卜灵", fromSet:"xmzs", skills:["e11","变1"], dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  { id:"xmzs_p5a_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", skills:["e11"], dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  { id:"xmzs_p5b", chr:"心", fromSet:"xmzs", skills:["z05","z07","e03","变1","变4"], onlyMode:"电磁", dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
+  { id:"xmzs_p5b_卜灵", chr:"卜灵", fromSet:"xmzs", skills:["e11","变1"], dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
+  { id:"xmzs_p5b_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", skills:["e11"], dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
   // 镜影流电之瞬（电磁）
   { id:"jyld_p5a", chr:"*", fromSet:"jyld", onEffect:"电磁效应", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·自身导电+15%(15s)", who:"套装" },
   { id:"jyld_p5b", chr:"*", fromSet:"jyld", skill:"延1", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·延奏后下一位登场导电+15%", who:"套装", scope:"onfield" },
   // 斑驳粉饰之沫（聚爆）
-  { id:"bbfs_p5a", chr:"*", fromSet:"bbfs", onEffect:"聚爆效应", dur:15, zone:"elem", elemType:"热熔", value:0.10, name:"斑驳粉饰之沫5件套·自身热熔+10%(15s)", who:"套装" },
+  // v477：原文「角色为敌人添加【聚爆效应】时，**自身**获得下述效果：热熔伤害提升10%，持续15秒」（`:17`）
+  //   ⇒ 逐穿戴者 + 白名单（`applyEffect:"聚爆效应"` 全库只有达妮娅的 11 条）。⚠ 她是**多张卡的对照套装**（`bbfs` 也被当惰性对照），
+  //   改后必须扫一遍所有拿 bbfs 当对照的卡（报告 §4）：本批实测它们一位没动（更惰性了）。
+  //   ⚠ 后一半「持续期间内施放延奏技能后，下一个变奏技能登场的角色热熔伤害提升25%」由 `bbfs_p5b` 承担，本批不动。
+  { id:"bbfs_p5a", chr:"达妮娅", fromSet:"bbfs", skills:["a03","a04","a13","a14","空13","空14","r11","r21","r31","变01","变11"], onlyMode:"聚爆", dur:15, zone:"elem", elemType:"热熔", value:0.10, name:"斑驳粉饰之沫5件套·自身热熔+10%(15s)", who:"套装" },
   { id:"bbfs_p5b", chr:"*", fromSet:"bbfs", skill:"延1", dur:15, zone:"elem", elemType:"热熔", value:0.25, name:"斑驳粉饰之沫5件套·延奏后下一位登场热熔+25%", who:"套装", scope:"onfield" },
   // 无惧浪涛之勇（布兰特推荐套装，`data\声骸-套装.js:28`）
   // ★ v463（M3c）：原文逐字 —— p2「共鸣效率提升10%」｜p5「角色攻击提升15%，共鸣效率达到250%后，当前角色全属性伤害提升30%。」

@@ -23911,7 +23911,10 @@ ${INJ}
       // ★ v476（112 号 J-32 + J-33）：`nybs` 改真层数 ⇒ 静态通用条目撤销、换成 3 条 `zone:"utility"` 套装门；
       //   `smwgzy` 改「本人施加」判据 ⇒ 4 条逐穿戴者条目（无 `wear`、无 `{chr}` 模板）
       //   ⇒ 通配条目 41 → **38**、带 `wear` 的 9 → **6 条**
-      && sh504.oldCopies === 0 && sh504.wildN === 38
+      // ★ v477（26 号 §4.80 / D279）：13 条同形套装 `onEffect` 主语回扫 ⇒ 8 套的通配条目全部改成**逐穿戴者**
+      //   （`bbfs`/`clqz`/`xlls`/`mlhy`/`ylhc`/`lyjs`/`xmzs`）⇒ 通配条目 38 → **24**（带 `wear` 的 6 条一位不变：
+      //   本批动的是 `onEffect` 那 8 套，`wear` 那 6 条属于 v472~v475 的收敛条目）
+      && sh504.oldCopies === 0 && sh504.wildN === 24
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
@@ -24780,6 +24783,105 @@ ${INJ}
       + `｜判定 flag：形状=${shape512} 段形状=${segOk512} 结构性0=${zeroOk512} 收益=${gainOk512} 白吃=${noEat512} 两人同穿=${both512} 反向=${rev512}`;
   } catch (e) { n512 = String(e.message); }
   add("C512", "套装判据:碎梦亡鬼之魇自身施加判据(v476)", c512, n512);
+
+  // ==========================================================================
+  //  C513 · 13 条同形套装 `onEffect` 主语回扫（v477 · 26 号 §4.80 / D279~D281）
+  // --------------------------------------------------------------------------
+  //  原文口径：这 8 个套装的 5/3 件套都写「**角色**（= 穿戴者）为敌人添加【X】时，**自身**…」，
+  //    而旧写法一律 `chr:"*"` + `onEffect:"X"` = 「本场**任何人**施加过即成立」⇒ ① 队友施加、穿戴者白吃；
+  //    ② 通配 + `scope:team` 还会把「自身」发给全队（v477 实测：`心` 轴里 丽贝卡 z31 ×0.767102 撤销白吃）。
+  //  本断言的六组（都在「数据现推 + 卡网现读」上判，不抄字面量）：
+  //    ① 形状：8 套里**通配 `chr:"*"` + `onEffect` 的条目 = 0**，只剩两条登记的例外（`xlls_p5b`／`jyld_p5a`）；
+  //       每条套装条目的 `chr` 必须 ≠ "*"，且 `skills` 非空或（声明式施加型）保留 `onEffect`。
+  //    ② 白名单 = 数据现推：能施加该效应的**无门**技能码必须逐字等于条目的 `skills`（写错一个码就红）；
+  //       并且**链门技能不许进白名单**（`applyChainMin`，否则 0 链白开窗 —— 实测把 `ckLazy` 对照卡弄脏 +9.47%）。
+  //    ③ 声明式施加通路不许漏（本轮实测过的真事故）：`千咲` 的虚湮来自 `DATA_STATES.千咲.rules[1]`
+  //       （`target:{name:"虚湮效应",effect:true}`，任意命中）；`卜灵` 的电磁来自 `rules[3]/[5]`（e11/变1 带技能门）。
+  //       前者只能 `chr`+`onEffect`，后者可走白名单 —— 断言两条都真的在生效（账本现读）。
+  //    ④ 白吃撤销：`rotation/心@c0` 里**丽贝卡**的行不得再带 `xmzs_*`（她没穿、也没施加电磁）。
+  //    ⑤ 施加那一击就开窗：`rotation/夏空` 的首行（a4 施加风蚀）必须带 `lyjs_p5a`+`lyjs_p5b`。
+  //    ⑥ 反向自证：从 `lyjs_p5a/p5b` 的白名单里**摘掉 `变1`**（夏空轴的首行就是它）⇒ 夏空整轴必须变；还原逐位。
+  // ==========================================================================
+  let c513 = false, n513 = "";
+  try {
+    const V477 = ["bbfs", "xmzs", "xlls", "ylhc", "lyjs", "mlhy", "clqz", "jyld"];
+    const V477_WANT = { "达妮娅": "聚爆效应", "心": "电磁效应", "绯雪": "霜渐效应", "秧秧·玄翎": "虚湮效应", "夏空": "风蚀效应", "爱弥斯": "震谐·偏移" };
+    const sh513 = JSON.parse(run(`(function(){
+      var sets = ${JSON.stringify(V477)};
+      var all = window.DATA_BUFFS || [];
+      var list = all.filter(function(b){ return sets.indexOf(b.fromSet) >= 0; })
+        .map(function(b){ return { id:b.id, chr:b.chr, set:b.fromSet, sk:(b.skills||[]).slice(), oe:b.onEffect||null, om:b.onlyMode||null, sk1:b.skill||null }; });
+      var wild = all.filter(function(b){ return b.onEffect && sets.indexOf(b.fromSet) >= 0 && b.chr === "*"; }).map(function(b){ return b.id; });
+      return JSON.stringify({ n:list.length, list:list, wild:wild });
+    })()`));
+    // 数据现推：无门技能码（applyChainMin 有值的剔除）
+    const want513 = JSON.parse(run(`(function(){
+      var db = window.DATA_SKILLS_DB || {}, want = ${JSON.stringify(V477_WANT)}, out = {};
+      Object.keys(want).forEach(function(cn){
+        out[cn] = (db[cn]||[]).filter(function(s){
+          if (s.applyChainMin) return false;                       // 链门技能不进白名单
+          return s.applyEffect === want[cn] || s.applyOffset === want[cn];
+        }).map(function(s){ return s.code; });
+      });
+      return JSON.stringify(out);
+    })()`));
+    const setEq513 = (a, b) => JSON.stringify((a || []).slice().sort()) === JSON.stringify((b || []).slice().sort());
+    const byId513 = (id) => sh513.list.filter((b) => b.id === id)[0];
+    // ① 形状
+    const keepWild = ["xlls_p5b", "jyld_p5a"];                     // 登记不改的两条（另 3 条队伍型/`ch__4_elem_31` 不在 8 套口径内）
+    const wildOk = sh513.wild.length === keepWild.length && keepWild.every((k) => sh513.wild.indexOf(k) >= 0);
+    const shapeOk = wildOk
+      // ★ 「实名」只针对 **`onEffect` 那 13 条同形条目**（`wildOk` 已守）；`bbfs_p5b`/`xlls_p5c`/`ylhc_p2`/`jyld_p5b`
+      //   这 4 条是**延奏/常驻型**（`skill:"延1"`/`"任意"` + `forNext`/`zone:er`），v472 判定它们不许用 `wear`、保持通配 —— 不在本批射程
+      // 每条必须有**触发面**：技能白名单 / 声明式 `onEffect` / 类型词触发（`skill`，如 xlls_p5c 的「延奏」）
+      && sh513.list.every((b) => (b.sk && b.sk.length) || b.oe || b.sk1)
+      && sh513.list.length === 32;                                 // 8 套的 fromSet 条目总条数（32 = 本条注释即事实源，改数据时同步）
+    // ② 白名单逐字 = 数据现推（含"链门不收"）
+    const skOk = Object.keys(want513).every((cn) => {
+      const ent = sh513.list.filter((b) => b.chr === cn);
+      return ent.length >= 1 && ent.every((b) => b.sk.length && setEq513(b.sk, want513[cn]));
+    });
+    // 链门反半：漂泊者-导电 的 r1（applyChainMin 2）、卡提希娅 的 a15/z21/空22/e31/r1（3/3/3/3/6）都不许在
+    const noGate = (id, bad) => { const b = byId513(id); return !!b && bad.every((c) => b.sk.indexOf(c) < 0); };
+    const gateOk = noGate("xmzs_p5a_漂泊者-导电", ["r1"]) && noGate("xmzs_p5b_漂泊者-导电", ["r1"])
+      && noGate("lyjs_p5a_卡提希娅", ["a15", "z21", "空22", "e31", "r1"]) && noGate("lyjs_p5b_卡提希娅", ["a15", "z21", "空22", "e31", "r1"]);
+    // ③ 声明式通路：千咲（chr+onEffect）与 卜灵（白名单 e11/变1）
+    const qx513 = byId513("mlhy_p3a_千咲"), bl513 = byId513("xmzs_p5a_卜灵"), bl513b = byId513("xmzs_p5b_卜灵");
+    const declOk = !!qx513 && qx513.chr === "千咲" && qx513.oe === "虚湮效应" && qx513.sk.length === 0
+      && !!bl513 && setEq513(bl513.sk, ["e11", "变1"]) && !!bl513b && setEq513(bl513b.sk, ["e11", "变1"]);
+    const rQs = rot470("千咲.json"), rQa = withSpecs470(rQs.panels.map((p) => ({ ...p.spec, chain: rQs.chain })), () => axis470(rQs.rows.map(full470)));
+    const qxLive = rQa.hits.some((h) => has470(h, "mlhy_p3a_千咲")) && rQa.hits.every((h) => !has470(h, "mlhy_p3a"));
+    // ④ 白吃撤销：心轴里丽贝卡的行不得带 xmzs_*
+    const rX = rot470("心@c0.json"), rXa = withSpecs470(rX.panels.map((p) => ({ ...p.spec, chain: rX.chain })), () => axis470(rX.rows.map(full470)));
+    const lbkRows = rXa.hits.filter((h) => h.chr === "丽贝卡");
+    const noEatOk = lbkRows.length > 0 && lbkRows.every((h) => h.ids.every((x) => String(x).indexOf("xmzs_") !== 0));
+    // ⑤ 施加那一击就开窗（夏空首行）
+    const rXk = rot470("夏空.json"), rXka = withSpecs470(rXk.panels.map((p) => ({ ...p.spec, chain: rXk.chain })), () => axis470(rXk.rows.map(full470)));
+    const firstXs = rXka.hits[0], openOk = has470(firstXs, "lyjs_p5a") && has470(firstXs, "lyjs_p5b");
+    // ⑥ 反向自证：白名单塞 a01 ⇒ 整轴必变；还原逐位
+    const specsXk = rXk.panels.map((p) => ({ ...p.spec, chain: rXk.chain }));
+    const rowsXk = () => rXk.rows.map(full470);
+    const base513 = withSpecs470(specsXk, () => axis470(rowsXk()));
+    bufStash470("lyjs_p5a"); bufStash470("lyjs_p5b");
+    //   ⚠ 反向档用「**摘掉一项**」而不是「塞一个不施加的技能」：夏空的轴里只有 a4/e1/z21/r11/变1 五个码，
+    //     塞 `a01` 根本不在轴上 ⇒ 实测 cum 一位不变（假绿）。摘 `变1`（她的首行 = 变1，见 ⑤）才有牙。
+    bufPatch470("lyjs_p5a", { skills: ["a4", "e1", "z21", "r11"] });
+    bufPatch470("lyjs_p5b", { skills: ["a4", "e1", "z21", "r11"] });
+    const bad513 = withSpecs470(specsXk, () => axis470(rowsXk()));
+    bufReset470("lyjs_p5a"); bufReset470("lyjs_p5b");
+    const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
+    const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
+    c513 = shapeOk && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
+    n513 = `①形状：8 套共 ${sh513.n} 条（须 32）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 xlls_p5b/jyld_p5a）`
+      + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
+      + `、链门不收（漂泊者-导电 r1／卡提希娅 a15,z21,空22,e31,r1）=${gateOk}`
+      + `｜③声明式通路：千咲 chr+onEffect=${!!qx513 && !!qx513.oe}（账本现读 ${qxLive}）、卜灵 e11/变1=${declOk}`
+      + `｜④白吃撤销：心轴丽贝卡 ${lbkRows.length} 行无 xmzs_*=${noEatOk}`
+      + `｜⑤施加即开窗：夏空首行 ${firstXs.sid} ${firstXs.dmg.toFixed(3)} 带 lyjs_p5a/p5b=${openOk}`
+      + `｜⑥反向：白名单摘 变1 ⇒ 夏空整轴 ${base513.cum.toFixed(3)}→${bad513.cum.toFixed(3)}（还原 ${back513.cum.toFixed(3)}）`
+      + `｜判定 flag：形状=${shapeOk} 白名单=${skOk} 链门=${gateOk} 声明式=${declOk} 千咲在效=${qxLive} 白吃=${noEatOk} 开窗=${openOk} 反向=${revOk}`;
+  } catch (e) { n513 = String(e.message); }
+  add("C513", "套装判据:同形套装onEffect主语回扫(v477)", c513, n513);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

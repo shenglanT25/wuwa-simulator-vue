@@ -104,8 +104,8 @@
  ],
  "why": "配装通路覆盖轴（链 0，与 rotation/洛瑟菈@c0 **同一条轴**）—— 唯一差别是面板：它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。",
  "expect": {
-  "cum": 13434,
-  "cumRaw": 13434.445,
+  "cum": 13701,
+  "cumRaw": 13701.318,
   "hits": [
    {
     "sid": "a41",
@@ -116,9 +116,10 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 4857.098,
+    "dmg": 5123.971,
     "buffIds": [
-     "ls_gy_res"
+     "ls_gy_res",
+     "xlls_p5a"
     ]
    },
    {

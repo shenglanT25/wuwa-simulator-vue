@@ -188,14 +188,15 @@
  ],
  "why": "「C1 进战熵变强化 1 链起」成对窗口卡（v456）—— r21 切幻灭之形 → t=20 重新进战 → a13/a14。链 0：进战不该给熵变强化（无 dania_entropy_atk / 窗口不延长）；链 1：给 12 秒 + 攻击 30%。★ 原文（1211.json mingzuo[0]）这两句都在 C1 底下；同一条 C1 的前半「爆伤 +30%」= 静态条目 da_c1_cdm 早就挂着 chain:1",
  "expect": {
-  "cum": 37596,
-  "cumRaw": 37596.455,
+  "cum": 38732,
+  "cumRaw": 38732.152,
   "hits": [
    {
     "sid": "r21",
     "idx": 1,
-    "dmg": 19306.854,
+    "dmg": 20442.551,
     "buffIds": [
+     "bbfs_p5a",
      "da_echo_atk",
      "wp:da:top:atk"
     ]

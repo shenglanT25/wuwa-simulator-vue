@@ -5,9 +5,9 @@
  "canonKey": "da",
  "elem": "热熔",
  "role": "副C/辅",
- "generatedAt": "2026-11-23T17:20:31.700Z",
+ "generatedAt": "2026-11-23T17:52:35.963Z",
  "engine": {
-  "git": "4822c35",
+  "git": "b247d03",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -271,34 +271,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 19306.854,
+     "dmg": 20442.551,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 19306.854,
+       "dmg": 20442.551,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_echo_atk",
       "wp:da:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 21138.684,
+     "dmg": 22382.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 21138.684,
+       "dmg": 22382.136,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -306,17 +308,18 @@
     },
     {
      "chain": 2,
-     "dmg": 21138.684,
+     "dmg": 22382.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 21138.684,
+       "dmg": 22382.136,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -324,17 +327,18 @@
     },
     {
      "chain": 3,
-     "dmg": 21138.684,
+     "dmg": 22382.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 21138.684,
+       "dmg": 22382.136,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -342,17 +346,18 @@
     },
     {
      "chain": 4,
-     "dmg": 21138.684,
+     "dmg": 22382.136,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 21138.684,
+       "dmg": 22382.136,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -360,17 +365,18 @@
     },
     {
      "chain": 5,
-     "dmg": 33573.205,
+     "dmg": 34816.657,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 33573.205,
+       "dmg": 34816.657,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c5_dmg",
       "da_echo_atk",
@@ -379,17 +385,18 @@
     },
     {
      "chain": 6,
-     "dmg": 50555.244,
+     "dmg": 52087.221,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 50555.244,
+       "dmg": 52087.221,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c5_dmg",
       "da_c6_atk_dyn",
@@ -402,7 +409,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=21138.684 / c5=33573.205 / c6=50555.244（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=22382.136 / c5=34816.657 / c6=52087.221（共 4 档）"
   },
   {
    "id": "case/达妮娅/r31",
@@ -422,34 +429,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 38613.708,
+     "dmg": 40885.102,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 795.24,
-       "dmg": 38613.708,
+       "dmg": 40885.102,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_echo_atk",
       "wp:da:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 42277.369,
+     "dmg": 44764.273,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 795.24,
-       "dmg": 42277.369,
+       "dmg": 44764.273,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -457,17 +466,18 @@
     },
     {
      "chain": 2,
-     "dmg": 42277.369,
+     "dmg": 44764.273,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 795.24,
-       "dmg": 42277.369,
+       "dmg": 44764.273,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -475,17 +485,18 @@
     },
     {
      "chain": 3,
-     "dmg": 76099.264,
+     "dmg": 80575.691,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1431.432,
-       "dmg": 76099.264,
+       "dmg": 80575.691,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c3_r31",
       "da_echo_atk",
@@ -494,17 +505,18 @@
     },
     {
      "chain": 4,
-     "dmg": 76099.264,
+     "dmg": 80575.691,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1431.432,
-       "dmg": 76099.264,
+       "dmg": 80575.691,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c3_r31",
       "da_echo_atk",
@@ -513,17 +525,18 @@
     },
     {
      "chain": 5,
-     "dmg": 76099.264,
+     "dmg": 80575.691,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1431.432,
-       "dmg": 76099.264,
+       "dmg": 80575.691,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c3_r31",
       "da_echo_atk",
@@ -532,17 +545,18 @@
     },
     {
      "chain": 6,
-     "dmg": 126847.702,
+     "dmg": 132362.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1431.432,
-       "dmg": 126847.702,
+       "dmg": 132362.82,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c3_r31",
       "da_c6_atk_dyn",
@@ -555,7 +569,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=42277.369 / c3=76099.264 / c6=126847.702（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=44764.273 / c3=80575.691 / c6=132362.820（共 4 档）"
   },
   {
    "id": "case/达妮娅/r02",
@@ -878,34 +892,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7536.869,
+     "dmg": 7980.214,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 7536.869,
+       "dmg": 7980.214,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_echo_atk",
       "wp:da:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 8251.966,
+     "dmg": 8737.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 8251.966,
+       "dmg": 8737.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -913,17 +929,18 @@
     },
     {
      "chain": 2,
-     "dmg": 8251.966,
+     "dmg": 8737.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 8251.966,
+       "dmg": 8737.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -931,17 +948,18 @@
     },
     {
      "chain": 3,
-     "dmg": 8251.966,
+     "dmg": 8737.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 8251.966,
+       "dmg": 8737.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -949,17 +967,18 @@
     },
     {
      "chain": 4,
-     "dmg": 8251.966,
+     "dmg": 8737.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 8251.966,
+       "dmg": 8737.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -967,17 +986,18 @@
     },
     {
      "chain": 5,
-     "dmg": 8251.966,
+     "dmg": 8737.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 8251.966,
+       "dmg": 8737.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -985,17 +1005,18 @@
     },
     {
      "chain": 6,
-     "dmg": 13754.967,
+     "dmg": 14353.009,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 155.22,
-       "dmg": 13754.967,
+       "dmg": 14353.009,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c6_atk_dyn",
       "da_c6_elem_dyn",
@@ -1007,7 +1028,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=8251.966 / c6=13754.967（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=8737.375 / c6=14353.009（共 3 档）"
   },
   {
    "id": "case/达妮娅/a04",
@@ -1027,34 +1048,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6215.173,
+     "dmg": 6580.772,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128,
-       "dmg": 6215.173,
+       "dmg": 6580.772,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_echo_atk",
       "wp:da:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 6804.868,
+     "dmg": 7205.154,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128,
-       "dmg": 6804.868,
+       "dmg": 7205.154,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -1062,17 +1085,18 @@
     },
     {
      "chain": 2,
-     "dmg": 6804.868,
+     "dmg": 7205.154,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 128,
-       "dmg": 6804.868,
+       "dmg": 7205.154,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -1080,17 +1104,18 @@
     },
     {
      "chain": 3,
-     "dmg": 70600.505,
+     "dmg": 74753.476,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1328,
-       "dmg": 70600.505,
+       "dmg": 74753.476,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -1098,17 +1123,18 @@
     },
     {
      "chain": 4,
-     "dmg": 70600.505,
+     "dmg": 74753.476,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1328,
-       "dmg": 70600.505,
+       "dmg": 74753.476,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -1116,17 +1142,18 @@
     },
     {
      "chain": 5,
-     "dmg": 70600.505,
+     "dmg": 74753.476,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1328,
-       "dmg": 70600.505,
+       "dmg": 74753.476,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_echo_atk",
       "wp:da:top:atk"
@@ -1134,17 +1161,18 @@
     },
     {
      "chain": 6,
-     "dmg": 117681.978,
+     "dmg": 122798.585,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1328,
-       "dmg": 117681.978,
+       "dmg": 122798.585,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bbfs_p5a",
       "da_c1_cdm",
       "da_c6_atk_dyn",
       "da_c6_elem_dyn",
@@ -1160,7 +1188,7 @@
    "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=6804.868 / c3=70600.505 / c6=117681.978（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=7205.154 / c3=74753.476 / c6=122798.585（共 4 档）"
   }
  ],
  "comps": [

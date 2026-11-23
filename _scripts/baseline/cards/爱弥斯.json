@@ -5,9 +5,9 @@
  "canonKey": "爱弥斯",
  "elem": "热熔",
  "role": "主C（聚爆/",
- "generatedAt": "2026-11-23T17:20:32.267Z",
+ "generatedAt": "2026-11-23T17:52:36.522Z",
  "engine": {
-  "git": "4822c35",
+  "git": "b247d03",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -659,6 +659,7 @@
       }
      ],
      "buffIds": [
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -676,6 +677,7 @@
       }
      ],
      "buffIds": [
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -693,6 +695,7 @@
       }
      ],
      "buffIds": [
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -710,6 +713,7 @@
       }
      ],
      "buffIds": [
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -727,6 +731,7 @@
       }
      ],
      "buffIds": [
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -744,6 +749,7 @@
       }
      ],
      "buffIds": [
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -762,6 +768,7 @@
      ],
      "buffIds": [
       "ams_c6_vuln",
+      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]

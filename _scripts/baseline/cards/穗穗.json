@@ -5,9 +5,9 @@
  "canonKey": "穗穗",
  "elem": "冷凝",
  "role": "辅助",
- "generatedAt": "2026-11-23T17:20:32.112Z",
+ "generatedAt": "2026-11-23T17:52:36.369Z",
  "engine": {
-  "git": "4822c35",
+  "git": "b247d03",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -382,130 +382,137 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 1830.01,
+     "dmg": 2056.65,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 1830.01,
+       "dmg": 2056.65,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     },
     {
      "chain": 1,
-     "dmg": 1830.01,
+     "dmg": 2056.65,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 1830.01,
+       "dmg": 2056.65,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     },
     {
      "chain": 2,
-     "dmg": 1830.01,
+     "dmg": 2056.65,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 1830.01,
+       "dmg": 2056.65,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     },
     {
      "chain": 3,
-     "dmg": 1830.01,
+     "dmg": 2056.65,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 1830.01,
+       "dmg": 2056.65,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     },
     {
      "chain": 4,
-     "dmg": 1830.01,
+     "dmg": 2056.65,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.05,
-       "dmg": 1830.01,
+       "dmg": 2056.65,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     },
     {
      "chain": 5,
-     "dmg": 3660.021,
+     "dmg": 4113.3,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.1,
-       "dmg": 3660.021,
+       "dmg": 4113.3,
        "auto": 0
       }
      ],
      "buffIds": [
       "ss_c5_mult",
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     },
     {
      "chain": 6,
-     "dmg": 3660.021,
+     "dmg": 4113.3,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.1,
-       "dmg": 3660.021,
+       "dmg": 4113.3,
        "auto": 0
       }
      ],
      "buffIds": [
       "ss_c5_mult",
       "wp:穗穗:top:hpPct",
-      "ylhc_p2"
+      "ylhc_p2",
+      "ylhc_p5c"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=3660.021（共 2 档）"
+   "verifyNote": "链敏感：断点 c5=4113.300（共 2 档）"
   },
   {
    "id": "case/穗穗/e11",

@@ -5,9 +5,9 @@
  "canonKey": "洛瑟菈",
  "elem": "冷凝",
  "role": "副C/辅助（",
- "generatedAt": "2026-11-23T17:20:32.193Z",
+ "generatedAt": "2026-11-23T17:52:36.447Z",
  "engine": {
-  "git": "4822c35",
+  "git": "b247d03",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -394,31 +394,32 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 1,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
@@ -426,18 +427,19 @@
       "ls_c1_crit",
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 2,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
@@ -446,18 +448,19 @@
       "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 3,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
@@ -466,18 +469,19 @@
       "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 4,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
@@ -486,18 +490,19 @@
       "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 5,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
@@ -506,18 +511,19 @@
       "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 6,
-     "dmg": 30832.301,
+     "dmg": 32455.908,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 548.98,
-       "dmg": 30832.301,
+       "dmg": 32455.908,
        "auto": 0
       }
      ],
@@ -526,14 +532,15 @@
       "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 30832.301）——按口径只存 1 条断言｜★ 本卡锁在共鸣模态「霜渐」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）"
+   "verifyNote": "链不敏感（实测 7 链同值 32455.908）——按口径只存 1 条断言｜★ 本卡锁在共鸣模态「霜渐」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）"
   },
   {
    "id": "case/洛瑟菈/变11",
@@ -553,133 +560,140 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 1,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 2,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_c2_gndeep",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 3,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_c2_gndeep",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 4,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_c2_gndeep",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 5,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_c2_gndeep",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     },
     {
      "chain": 6,
-     "dmg": 7385.705,
+     "dmg": 7791.513,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 149.41,
-       "dmg": 7385.705,
+       "dmg": 7791.513,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_c2_gndeep",
       "wp:洛瑟菈:1",
-      "wp:洛瑟菈:top:atk"
+      "wp:洛瑟菈:top:atk",
+      "xlls_p5a"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7385.705）——按口径只存 1 条断言｜★ 本卡锁在共鸣模态「霜渐」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）"
+   "verifyNote": "链不敏感（实测 7 链同值 7791.513）——按口径只存 1 条断言｜★ 本卡锁在共鸣模态「霜渐」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）"
   }
  ],
  "comps": [],

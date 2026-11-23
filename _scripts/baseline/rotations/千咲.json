@@ -204,8 +204,8 @@
     "idx": 2,
     "dmg": 8456.948,
     "buffIds": [
-     "mlhy_p3a",
-     "mlhy_p3b",
+     "mlhy_p3a_千咲",
+     "mlhy_p3b_千咲",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
@@ -216,8 +216,8 @@
     "idx": 3,
     "dmg": 4176.375,
     "buffIds": [
-     "mlhy_p3a",
-     "mlhy_p3b",
+     "mlhy_p3a_千咲",
+     "mlhy_p3b_千咲",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
@@ -228,8 +228,8 @@
     "idx": 4,
     "dmg": 81935.132,
     "buffIds": [
-     "mlhy_p3a",
-     "mlhy_p3b",
+     "mlhy_p3a_千咲",
+     "mlhy_p3b_千咲",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
