@@ -344,8 +344,8 @@
  ],
  "why": "「C2 谐振场累积效率档」—— 原文（1209.json mingzuo[1] 第二句）「谐振场、强谐振场还会使生效范围内附近队伍中所有角色偏谐值累积效率额外提升20%」（2 链起）。同一条轴、只差链号，打两次【谐度破坏】：r01 展开谐振场 → a11 连打填槽 → t=6.0 第一次处决 → a11 继续打（处决后 5 秒真空期不涨槽，t≥11.0 重新涨）→ t=16.0 第二次处决。★ 处决判据是「槽满 100」（`hg.v < HARM_GAUGE.max` 就挡；账本文案里的 95 只是 Math.round(94.5)，别看错）。链 3（吃满 +20%，效率 170% → 每行 9.52）两次都打出 = 整轴 172,244.771；链 1（原文门槛外，效率仍 150% → 每行 8.4）第一次打出、**第二次被挡** = 整轴 103,287.881（差 68,956.890）。★ 第二次处决这一格同时守住**口径量级**：写成乘算 0.1（0.5×1.2）时每行只有 8.96、11 行 = 98.6 ⇒ 第二次也被挡 ⇒ 本卡判红；整体 ×1.2（boost 0.8）这一档卡看不出（11 行 = 110.9 也满），由常驻断言 C472 的比值判据守。★ 为什么必须专门出卡：偏谐槽的逐行值**不进卡的 hits 字段**（卡记 dmg/cum/mult/段序/buffIds），v454 实测全库 1,002 张老卡**零漂移**（指纹 AXES 里莫宁那条轴的处决行也不在边界上）⇒ 这条机制接没接、接成 0.7 还是 0.6，老卡网一位都看不见。这两张卡就是补这个盲区。",
  "expect": {
-  "cum": 92607,
-  "cumRaw": 92606.673,
+  "cum": 94154,
+  "cumRaw": 94153.689,
   "hits": [
    {
     "sid": "r01",
@@ -410,7 +410,7 @@
    {
     "sid": "a11",
     "idx": 7,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -422,7 +422,7 @@
    {
     "sid": "a11",
     "idx": 8,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -434,7 +434,7 @@
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -446,7 +446,7 @@
    {
     "sid": "a11",
     "idx": 10,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -458,7 +458,7 @@
    {
     "sid": "a11",
     "idx": 11,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -470,7 +470,7 @@
    {
     "sid": "a11",
     "idx": 12,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -494,7 +494,7 @@
    {
     "sid": "a11",
     "idx": 14,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -506,7 +506,7 @@
    {
     "sid": "a11",
     "idx": 15,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -518,7 +518,7 @@
    {
     "sid": "a11",
     "idx": 16,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -530,7 +530,7 @@
    {
     "sid": "a11",
     "idx": 17,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -542,7 +542,7 @@
    {
     "sid": "a11",
     "idx": 18,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -554,7 +554,7 @@
    {
     "sid": "a11",
     "idx": 19,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -566,7 +566,7 @@
    {
     "sid": "a11",
     "idx": 20,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -578,7 +578,7 @@
    {
     "sid": "a11",
     "idx": 21,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -590,7 +590,7 @@
    {
     "sid": "a11",
     "idx": 22,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -602,7 +602,7 @@
    {
     "sid": "a11",
     "idx": 23,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -614,7 +614,7 @@
    {
     "sid": "a11",
     "idx": 24,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -626,7 +626,7 @@
    {
     "sid": "a11",
     "idx": 25,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -638,7 +638,7 @@
    {
     "sid": "a11",
     "idx": 26,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -650,7 +650,7 @@
    {
     "sid": "a11",
     "idx": 27,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -662,7 +662,7 @@
    {
     "sid": "a11",
     "idx": 28,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -674,7 +674,7 @@
    {
     "sid": "a11",
     "idx": 29,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -686,7 +686,7 @@
    {
     "sid": "a11",
     "idx": 30,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -698,7 +698,7 @@
    {
     "sid": "a11",
     "idx": 31,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -710,7 +710,7 @@
    {
     "sid": "a11",
     "idx": 32,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -722,7 +722,7 @@
    {
     "sid": "a11",
     "idx": 33,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -746,7 +746,7 @@
    {
     "sid": "a11",
     "idx": 35,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -758,7 +758,7 @@
    {
     "sid": "a11",
     "idx": 36,
-    "dmg": 656.449,
+    "dmg": 711.699,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",

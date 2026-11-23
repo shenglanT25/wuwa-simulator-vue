@@ -2859,6 +2859,36 @@
     }
     window.panelEROf = panelEROf;
 
+    /* ============================================================
+       erConvValue(erPct, cv) / selfSetOnly(b) —— v466（112 号 J-25）
+       ------------------------------------------------------------
+       `erConvValue` = `erConv` 的**唯一换算公式**（D156：同一件事只写一份）：
+           value = min(cap, (ER% − base) / per × gain) / 100     （cap / per / gain 都是**百分数**口径）
+       两个调用点，主体不同、判据同源：
+         ① `TL.triggerBuffs` 的第二遍换算 —— 主体 = **本条 buff 的施放者**（`ev.chr`）；
+         ② `Engine.Damage.hit` —— 主体 = **受益者本人**（只对自身型套装条目，见下）。
+       `selfSetOnly(b)` = 「自身型套装条目」（`chr:"*"` + `fromSet`，且不带 team/forChr/scope:team|onfield）
+         —— 语义是**只作用于装备该套装的角色**，这条判据的**唯一出处**就是这里（D156）：
+           · 命中时用它把非穿戴者挡掉（v356 起的既有行为，一字不改）；
+           · 命中时靠它把 `erConv` 的换算主体钉成**受益者本人**（v466）。
+       ★ v466 为什么要多这一步：`chr:"*"` 的通配套装条目在**触发时刻**只有「队里有人穿」这一个事实，
+         读不到「谁在吃」；若拿施放者凑（谁施放读谁的面板 ER），非穿戴者一施放就会把值冲成他/她的，
+         穿戴者那一下的 30% 反而丢掉 —— 这不是修好，是把漏算换成了另一种错。
+         ⇒ 这类条目在 `triggerBuffs` 那遍**跳过**，留到命中时按受益者本人的面板算；一个队里两个人
+         都穿这套时，各自读各自的面板，天然正确（不需要给每个穿戴者复制条目）。
+       ============================================================ */
+    function erConvValue(erPct, cv) {
+      if (!cv || !isFinite(erPct)) return 0;
+      const over = Math.max(0, Number(erPct) - (Number(cv.base) || 0));
+      return Math.min(Number(cv.cap), (over / Number(cv.per)) * Number(cv.gain)) / 100;
+    }
+    function selfSetOnly(b) {
+      return !!(b && b.fromSet && b.chr === "*" && !b.team && !b.forChr
+        && b.scope !== "team" && b.scope !== "onfield");
+    }
+    window.erConvValue = erConvValue;
+    window.selfSetOnly = selfSetOnly;
+
     // 双爆口径：expect=期望值（含双爆加权，默认）｜crit=全暴击（对齐实战伤害数字）
     var CRIT_MODE = "expect";
 
@@ -5788,6 +5818,17 @@
          改法遵 D156「同一件事的判据收成一个函数」：主循环与两处补算循环共用本函数，不再各自写一遍。
          ★ 口径与 v369 一致：`owner` 也是角色键（weaponResoBuffs 用拼音键写）→ 必须 chrSame，不能 `!==` 比。 */
       const ownHit = function (b) { return !(b.owner && !b.team && !chrSame(b.owner, chr)); };
+      /* ★ v466（112 号 J-25）：**本击读到的值**的唯一出处 —— `zoneValOf(b)`。
+         为什么要有它：`erConv` + **自身型套装条目**（`chr:"*"` + fromSet）的换算主体是**受益者本人**，
+         而「受益者是谁」只有走到命中这一刻才确定（通配套装条目在触发时刻只有「队里有人穿」这一个事实；
+         一个队里两个人穿同一套时两人面板 ER 不同，只能各读各的）。此处已被 `selfSetOnly(b)` 判据
+         保证「当前受益者本人就穿着这套」⇒ 读 `panelEROf(chr)`，用与触发遍**同一份** `erConvValue()` 换算。
+         三处读者共用本函数（主 switch ＋ 尾部两处补算循环：`skilldeep`、带 type 的 `vuln`）。 */
+      const zoneValOf = function (bb) {
+        return (selfSetOnly(bb) && bb.erConv)
+          ? erConvValue((typeof panelEROf === "function") ? panelEROf(chr, activeBuffs) * 100 : 100, bb.erConv)
+          : bb.value;
+      };
       for (const b of activeBuffs) {
         // onlySkills = 该 buff 只对指定技能生效（与 skills=触发条件 区分）
         if (b.onlySkills && b.onlySkills.indexOf(sid) < 0) continue;
@@ -5812,7 +5853,8 @@
         }
         // 自身型套装 buff（chr:"*" + fromSet，且没有 team/forChr/scope）→ 只作用于「装备该套装的角色」。
         // v356：此前 此间永驻之光 5 件套（cjyd_p5a/b）会加到没穿这套的赞妮/菲比身上，和各自的套装双算。
-        if (b.fromSet && b.chr === "*" && !b.team && !b.forChr && b.scope !== "team" && b.scope !== "onfield") {
+        // ★ v466：判据抽成模块级 `selfSetOnly()`（唯一出处，D156）—— 它同时是上面 `erConv` 换算主体的守卫。
+        if (selfSetOnly(b)) {
           const _ownCfg = echoCfg(chr);   // v369：canonKey 归一（旧写法会先命中空壳中文键）
           if (_ownCfg.set !== b.fromSet) continue;
         }
@@ -5824,50 +5866,50 @@
         if (b.requires && !activeStates.has(b.requires)) continue;
         appliedBuffIds.push(b.id);
         switch (b.zone) {
-          case "atk": atkPct += b.value; break;
-          case "dmg": dmg += b.value; break;
-          case "elem": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elem += b.value; break;
+          case "atk": atkPct += zoneValOf(b); break;
+          case "dmg": dmg += zoneValOf(b); break;
+          case "elem": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elem += zoneValOf(b); break;
           case "skill": {
             const _st = b.skillTypes ? b.skillTypes.map(typeOf) : (b.type ? [typeOf(b.type)] : null);
             if (_st && !_st.some(function (t) { return sdTypes.indexOf(t) >= 0; })) break;
-            skillType += b.value;
+            skillType += zoneValOf(b);
             // 按类型留账（供 skillBoostMult 把「该类型的增伤」整体放大；无乘区声明时不影响任何数字）
-            if (_st) for (let _i = 0; _i < _st.length; _i++) skillTypeByType[_st[_i]] = (skillTypeByType[_st[_i]] || 0) + b.value;
+            if (_st) for (let _i = 0; _i < _st.length; _i++) skillTypeByType[_st[_i]] = (skillTypeByType[_st[_i]] || 0) + zoneValOf(b);
             break;
           }
-          case "hpPct": hpPct += b.value; break;
+          case "hpPct": hpPct += zoneValOf(b); break;
           case "utility": break;   // 仅用于状态/开关记录，不进入伤害乘区
-          case "defPct": defPct += b.value; break;
-          case "defMult": defMult += b.value; break;   // 基于防御的额外基础伤害（渊武3链）
-          case "deep": deep += b.value; break;
-          case "effectdeep": elemAcc.effectdeep[b.effect || ""] = (elemAcc.effectdeep[b.effect || ""] || 0) + b.value; break;
-          case "effect": elemAcc.effect[b.effect || ""] = (elemAcc.effect[b.effect || ""] || 0) + b.value; break;
-          case "elemdeep": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elemdeep += b.value; break;
-          case "def": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; defIgn += b.value; break;
-          case "fixAtk": fixAtkBuff += b.value; break;          // 全队固定攻击（如洛可可解放）
+          case "defPct": defPct += zoneValOf(b); break;
+          case "defMult": defMult += zoneValOf(b); break;   // 基于防御的额外基础伤害（渊武3链）
+          case "deep": deep += zoneValOf(b); break;
+          case "effectdeep": elemAcc.effectdeep[b.effect || ""] = (elemAcc.effectdeep[b.effect || ""] || 0) + zoneValOf(b); break;
+          case "effect": elemAcc.effect[b.effect || ""] = (elemAcc.effect[b.effect || ""] || 0) + zoneValOf(b); break;
+          case "elemdeep": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; elemdeep += zoneValOf(b); break;
+          case "def": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; defIgn += zoneValOf(b); break;
+          case "fixAtk": fixAtkBuff += zoneValOf(b); break;          // 全队固定攻击（如洛可可解放）
           case "skilldeep": {
             const _sdT = b.skillTypes ? b.skillTypes.map(typeOf) : (b.type ? [typeOf(b.type)] : null);
             if (_sdT && !_sdT.some(function (t) { return sdTypes.indexOf(t) >= 0; })) break;
-            skilldeep += b.value; break;
+            skilldeep += zoneValOf(b); break;
           }
-          case "vuln": if (!b.type) vuln += b.value; break;   // 带 type 的在下方按技能类型累加
-          case "crit": crit += b.value; break;
-          case "cdm": cdm += b.value; break;
-          case "res": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; res += b.value; break;
+          case "vuln": if (!b.type) vuln += zoneValOf(b); break;   // 带 type 的在下方按技能类型累加
+          case "crit": crit += zoneValOf(b); break;
+          case "cdm": cdm += zoneValOf(b); break;
+          case "res": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性" && b.elemType !== sd.elem) break; res += zoneValOf(b); break;
           // v384 B9：资源层数带来的倍率加成整体放大（今汐 C6「消耗韶光时带来的倍率增加效果额外提升45%」）
           //   只放大 `resPerPoint × 层数` 那一项（_resAdd），不动 sd.mult 本体。
-          case "resBoost": resBoost += b.value; break;
-          case "fixDmg": fixDmg += b.value; break;      // 固定伤害：不进任何乘区
-          case "mult": multBoost += b.value; break;
+          case "resBoost": resBoost += zoneValOf(b); break;
+          case "fixDmg": fixDmg += zoneValOf(b); break;      // 固定伤害：不进任何乘区
+          case "mult": multBoost += zoneValOf(b); break;
           case "multType":                              // 按技能类型匹配的倍率提升（如"共鸣解放倍率+130%"）
-            if (!b.skillTypes || b.skillTypes.some(t => sdTypes.indexOf(t) >= 0)) multBoost += b.value;
+            if (!b.skillTypes || b.skillTypes.some(t => sdTypes.indexOf(t) >= 0)) multBoost += zoneValOf(b);
             break;
-          case "multAdd": multAdd += b.value; break;   // 加性倍率提升（百分点），如"共鸣解放倍率+1200%"
+          case "multAdd": multAdd += zoneValOf(b); break;   // 加性倍率提升（百分点），如"共鸣解放倍率+1200%"
           case "skillBoostMult":                       // v364 B2：「<type> 增伤」这一桶整体 ×(1+value)
-            if (b.type) skillBoostMult[typeOf(b.type)] = (skillBoostMult[typeOf(b.type)] || 0) + b.value;
+            if (b.type) skillBoostMult[typeOf(b.type)] = (skillBoostMult[typeOf(b.type)] || 0) + zoneValOf(b);
             break;
-          case "final": fin += b.value; break;          // 最终伤害区（集谐干涉：增幅×0.12%×层数）
-          case "harm": harm += b.value; break;         // 谐度破坏增幅（点数），供处决/震谐/集谐用
+          case "final": fin += zoneValOf(b); break;          // 最终伤害区（集谐干涉：增幅×0.12%×层数）
+          case "harm": harm += zoneValOf(b); break;         // 谐度破坏增幅（点数），供处决/震谐/集谐用
           case "er": break;                            // 共鸣效率：仅影响循环手感，不直接进伤害乘区
           // v400（校验盲区 2）：词表里没有的乘区 → 记进 `window.__ZONE_MISS`（只记录，不抛错、不改数字）。
           //   以前这里没有 default：写错的 zone 会**静默不生效**；现在 schema-check S0 与测试 C335 按
@@ -6095,14 +6137,14 @@
       //   漏这条 = 任何角色武器的技能加深越界加给全队（蜃影 → 赞妮 z13 1.5→1.8，比值 ×1→×1.2）。
       for (const b of activeBuffs) {
         if (!ownHit(b)) continue;
-        if (b.zone === "skilldeep" && b.type && typeHit(b.type)) deepMult += b.value;
+        if (b.zone === "skilldeep" && b.type && typeHit(b.type)) deepMult += zoneValOf(b);   // ★ v466：与主 switch 同一份「本击值」
       }
       if (noBuff) { deepMult = 1; }
       // 易伤区（官方「目标受到…伤害提升/加深」）：全局 + 按技能类型（b.type 存在时需匹配 sdTypes）
       // ★ v448：同一类补算循环，归属判据同源（`ownHit`）—— 否则带 type 的武器 `vuln` 同样会越界给队友。
       for (const b of activeBuffs) {
         if (!ownHit(b)) continue;
-        if (b.zone === "vuln" && b.type && typeHit(b.type)) vuln += b.value;
+        if (b.zone === "vuln" && b.type && typeHit(b.type)) vuln += zoneValOf(b);   // ★ v466：同上
       }
       const vulnMult = noBuff ? 1 : (1 + vuln);
       // 双爆期望
@@ -6491,16 +6533,27 @@
       for (var _ei = 0; _ei < _erConvIds.length; _ei++) {
         var _eb = buffMap.get(_erConvIds[_ei]);
         if (!_eb || !_eb.erConv) continue;
+        // ★ v466（112 号 J-25）：**换算主体 = 本条 buff 的施放者**（`ev.chr`）。
+        //   旧写法是 `_eb.who || _eb.chr` —— 那是**数据里写死的角色**，于是通配套装条目（`chr:"*"`）
+        //   走这条路 `panelEROf("*")` 恒 100%，门槛型套装（「共鸣效率达到250%后…」）只能靠**绑死角色**
+        //   才读得到面板 ER ⇒ 换别人穿这套 = 0 收益（v463 的已知漏算面，D229）。
+        //   现在主体跟着**本次施放的施放者**走；`ev.chr` 缺省（预加载 / 探针调用）才退回 `who || chr`。
+        //   ★ 但**自身型套装条目**（`chr:"*"` + fromSet）在这里**没有唯一主体**：队里谁穿都可能吃到，
+        //     两个人穿则面板 ER 不同。拿施放者凑会更糟（非穿戴者一施放就把值冲成他/她的 ⇒ 穿戴者丢掉
+        //     这 30%，等于把漏算换成另一种错）⇒ 这类条目在此**跳过**，由 `Engine.Damage.hit` 按
+        //     「受益者本人」换算（`selfSetOnly()` + `erConvValue()`，与这里同一份公式）。
+        if (selfSetOnly(_eb)) continue;
+        var _subj = (ev && ev.chr && ev.chr !== "*") ? ev.chr : (_eb.who || _eb.chr);
         var _erPct = (typeof panelEROf === "function")
-          ? panelEROf(_eb.who || _eb.chr, Array.from(buffMap.values())) * 100
+          ? panelEROf(_subj, Array.from(buffMap.values())) * 100
           : 100;
         if (!isFinite(_erPct)) continue;
         var _cv = _eb.erConv;
         // ★ v401（迁移批 2-4）：`erConv.base`（可选）= 「超过多少共鸣效率才开始算」的门槛，缺省 0 = 老口径一位不变。
         //   为什么需要：莫宁 r11【临界协议】原文是「共鸣效率**大于 100% 时，每超过 1%** 的共鸣效率…」——
         //   必须扣掉 100% 的基数；守岸人星域那条是「每 0.2% 全算」，不填 base 就是旧行为。
-        var _erOver = Math.max(0, _erPct - (Number(_cv.base) || 0));
-        var _newVal = Math.min(_cv.cap, (_erOver / _cv.per) * _cv.gain) / 100;
+        // ★ v466：换算式子抽成模块级 `erConvValue()`（与命中遍同源），本处只喂主体面板值。
+        var _newVal = erConvValue(_erPct, _cv);
         _eb.value = _newVal;
         if (_eb.nameTpl) {
           // ★ v401：nameTpl 支持小数位写法 `{v:1}` / `{er:0}`（缺省仍是 2 位）——
@@ -8318,8 +8371,15 @@
                 zone: "atk", value: 0.15, start: _st0, end: _hLast + 30, team: true, who: _who
               });
             } else if (_set === "xgxhz") {
-              const _hb = (ECHO_CONFIG[_c] || {}).harmBoost;
-              const _v = Math.min(0.25, 0.002 * ((_hb === undefined) ? 10 : _hb));
+              // ★ v466（112 号 J-27）：读**偏谐值累积效率**（`axisVal("harmEff")`，默认 100），
+              //   不再读 `ECHO_CONFIG[c].harmBoost`（那是**谐度破坏增幅**，点数，缺省 10 ⇒ 只给 +2%）。
+              //   原文（`data\声骸-套装.js` 的 `xgxhz` p5）：「为队伍中角色提供治疗时，自身每 1% 的
+              //   偏谐值累积效率使队伍中角色攻击提升 0.2%，上限 25%，持续 4 秒，同名效果之间不可叠加。」
+              //   ⇒ `_v = min(0.25, 0.002 × 累积效率%)`；上限 25% 对应累积效率 125%。
+              //   ★ 为什么是轴级输入：这个量在引擎里**没有逐角色面板基础值**（唯一出处是谐振场那个场地倍率），
+              //     官方数据也没这个字段 —— 判据与默认值依据写在 `data\机制-状态.js` 的 `_axis.harmEff` 上。
+              const _heff = (typeof axisVal === "function") ? Number(axisVal("harmEff")) : 100;
+              const _v = Math.min(0.25, 0.002 * (isFinite(_heff) ? _heff : 100));
               const _pk = "set_xg_atk_" + _c, _pv = buffMap.get(_pk);
               const _st0 = (_pv && _hFirst <= _pv.end) ? _pv.start : _hFirst;
               buffMap.set(_pk, {

@@ -1852,7 +1852,10 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
-    c57 = o.heal && near(o.yin, 0.15) && near(o.xg, 0.02);
+    // ★ v466（112 号 J-27）：星构那档从 0.02 改成 0.20 —— 原文是「自身每 1% 的**偏谐值累积效率**使队伍
+    //   攻击 +0.2%，上限 25%」，轴级输入默认 100% ⇒ 0.002×100 = 20%；旧的 0.02 是把「谐度破坏增幅」
+    //   （harmBoost，缺省 10）当成累积效率读出来的错值，测试当时把它接成了期望值（D201 的坑）。
+    c57 = o.heal && near(o.yin, 0.15) && near(o.xg, 0.20);
     n57 = "釉瑚 e11 治疗 → 隐世 atk " + o.yin + " ｜ 星构 atk " + o.xg;
   } catch (e) { n57 = String(e.message); }
   add("C57", "治疗→套装（隐世/星构）", c57, n57);
@@ -1880,7 +1883,7 @@ export async function runAll() {
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
     c58 = o.healS && o.healB
-          && near(o.sYin && o.sYin.value, 0.15) && near(o.sXg && o.sXg.value, 0.02)
+          && near(o.sYin && o.sYin.value, 0.15) && near(o.sXg && o.sXg.value, 0.20)   // ★ v466（J-27）：0.02 → 0.20
           && near(o.bYin && o.bYin.value, 0.15);
     n58 = "守岸人 e01 治疗→隐世 " + (o.sYin && o.sYin.value) + " / 星构 " + (o.sXg && o.sXg.value)
         + "｜白芷 e1→隐世 " + (o.bYin && o.bYin.value);
@@ -16945,7 +16948,9 @@ export async function runAll() {
   //    C416 守声明与默认值 / C417 处决档位 / C418 谐振层数 / C419 露帕目标阶级。
   // ============================================================
   // C416 轴级输入声明 + 默认值 = 现状（「默认不动卡」这条不变量）
-  //   ① 声明三项齐全、默认 harmCost=4 / targetTier=1 / weaponLy=-1（= 4C / 怒涛海啸 / 满层）
+  //   ① 声明齐全、默认 harmCost=4 / targetTier=1 / weaponLy=-1 / xkMain=0（= 4C / 怒涛海啸 / 满层 / 主音绿）
+  //      ★ v466（112 号 J-27）：第 5 项 `harmEff`（偏谐值累积效率，默认 100），给 `xgxhz` 5 件套当输入；
+  //        它同样是「轴级输入 + 默认值钉死、不做开关」的口径（依据见 `data\机制-状态.js` 的 `_axis.harmEff`）。
   //   ② 界面：三个输入都渲染出来，并且带「现在按…算」的行内说明（用户要求的直观提示）
   //   ③ 写回夹取：weaponLy 99 → 14、-99 → -1；select 传非法值/未声明 key → 拒收（false）
   //   ④ 反向自证：三条已移出 `DATA_APPROX`，且引擎/数据里 0 处 `approx('<那三个 id>')`
@@ -16954,7 +16959,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -16996,8 +17001,9 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy,xkMain"
+    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy,xkMain,harmEff"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
+      && o.defs.harmEff === 100
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17005,8 +17011,8 @@ export async function runAll() {
       && htmlOk
       && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
       && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3 && o.persisted.xkMain === 1;
-    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy, o.defs.xkMain].join(" / ")
-      + " = 4C / 怒涛海啸 / 满层 / 主音绿色）｜② 行内提示三项齐全 " + htmlOk
+    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff].join(" / ")
+      + " = 4C / 怒涛海啸 / 满层 / 主音绿色 / 累积效率 100%）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
       + "｜⑤ 轴表 DOM 条 " + (String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0 ? "✓" : "✗")
@@ -20039,9 +20045,13 @@ ${INJ}
     //    （相同就说明这张卡其实还在跑官方 spec = 覆盖是假的）
     const diffFromOfficial = [];
     for (const r of echoCards) {
+      // 行比较按**内容**（键序无关）：`rows` 是同一批轴行，JSON 键序取决于生成时的构造顺序，不该让它决定有没有对照卡。
+      const normRows6 = (rows) => JSON.stringify((rows || []).map((row) => {
+        const o = {}; Object.keys(row).sort().forEach((k) => { o[k] = row[k]; }); return o;
+      }));
       const twin = rots6.find((x) => x !== r && x.chr === r.chr && x.chain === r.chain
         && !(x.panels || []).some((p) => p.specFrom === "echoConfig")
-        && JSON.stringify(x.rows) === JSON.stringify(r.rows));
+        && normRows6(x.rows) === normRows6(r.rows));
       diffFromOfficial.push({ id: r.id, twin: twin ? twin.id : null, echo: r.expect.cum, official: twin ? twin.expect.cum : null });
       if (!twin) bad.push(r.id + "(找不到官方 spec 的同轴对照卡)");
       else if (twin.expect.cum === r.expect.cum) bad.push(r.id + "(与官方 spec 同轴卡累计相同 → 并没有真的跑在配装通路上)");
@@ -21685,7 +21695,9 @@ ${INJ}
   //   判据四组（成对 + 反向自证）：
   //     ① **形状**：三条静态条目逐字段精确 —— p2 `zone:"er"`（与 ylhc_p2 同源）；p5a `zone:"atk"`；
   //        p5b `zone:"elem"` 且**不给 elemType**（= 全属性，v458 判据：原文无「倍率」二字 ⇒ 增伤区）
-  //        + `erConv{base:250,per:1,gain:1e9,cap:30}`（gain 极大 = 把线性换算退化成阶跃）+ `chr` 绑布兰特 + fromSet。
+  //        + `erConv{base:250,per:1,gain:1e9,cap:30}`（gain 极大 = 把线性换算退化成阶跃）+ `chr:"*"` + fromSet。
+  //        ★ v466（112 号 J-25）：先前 `chr` 必须绑布兰特（当换算主体还是 `who || chr` 时，`chr:"*"` 读不到面板 ER），
+  //          现在通配即可 —— 换算主体在命中时按**受益者本人**取（见 C492/C493）。本条只守形状与落区。
   //     ② **落区**：三条全开 vs 摘掉 p5a ⇒ **`dmgMult` 逐位相同**而伤害不同（「攻击提升15%」进攻区、不进增伤区）；
   //        再摘光三条 ⇒ 与「只摘 p5a」逐位相同（p2 只喂 ER、p5b 门槛未达时 value=0）。
   //     ③ **ER 门槛两态**：er=0（面板 ER = 100 + 2 件套 10 = 110%，< 250）⇒ p5b 的增伤**恰好 0**；
@@ -21733,7 +21745,7 @@ ${INJ}
       && r489(s2.value) === 0.10 && s2.team === false
       && s5a.chr === "*" && s5a.fromSet === "wjltzy" && s5a.zone === "atk" && s5a.dur === 999
       && r489(s5a.value) === 0.15 && s5a.team === false
-      && s5b.chr === KEY489 && s5b.fromSet === "wjltzy" && s5b.zone === "elem" && s5b.elemType === "ALL"
+      && s5b.chr === "*" && s5b.fromSet === "wjltzy" && s5b.zone === "elem" && s5b.elemType === "ALL"
       && s5b.dur === 999 && s5b.team === false && !!s5b.err
       && r489(s5b.err.base) === 250 && r489(s5b.err.per) === 1
       && s5b.err.gain === 1e9 && r489(s5b.err.cap) === 30;
@@ -22110,6 +22122,324 @@ ${INJ}
       + `伤害 ${s2.dmg.toFixed(3)} → ${s1.dmg.toFixed(3)} ⇒ ${subjOk491 ? "✓" : "✗"}`;
   } catch (e) { n491 = String(e.message); }
   add("C491", "轻云出月5件套铺开19人(v465)", c491, n491);
+
+// ============================================================
+  //  C492~C494（v466 · 112 号 J-25 / J-27）
+  //    J-25 = `erConv` 换算主体（通配套装条目按「受益者本人」读面板 ER）；
+  //    J-27 = `xgxhz` 星构寻辉之环 5 件套读「偏谐值累积效率」而不是「谐度破坏增幅」。
+  // ============================================================
+  // C492 `erConv` 换算主体 = 本条 buff 的施放者（v466 · J-25）
+  //   改造前：主体是 `who || chr` —— **数据里写死的角色**。于是 `chr:"*"` 的通配套装条目走这条路
+  //     时 `panelEROf("*")` 恒 100%（`cfg.set` 是 undefined）⇒ 门槛型套装只能靠**绑死角色**才读得到面板 ER
+  //     （v463 的代价 = 换别人穿这套就漏算，112 号 J-25）。
+  //   改造后两半：① 触发遍主体 = `ev.chr`（本次施放的施放者）；
+  //     ② 通配套装条目（`chr:"*"` + fromSet）在触发遍**跳过** —— 它们在此刻没有唯一主体（队里两人穿则 ER 不同），
+  //        改由 `Engine.Damage.hit` 按**受益者本人**换算（`selfSetOnly()` + 同一份 `erConvValue()`）。
+  //   判据：
+  //     ① 源码级：旧写法 `panelEROf(_eb.who || _eb.chr` 0 处；`erConvValue` / `selfSetOnly` 各**定义 1 处**、
+  //        各 ≥2 处调用（D156「同一件事只写一份」）；命中遍里旧的内联 fromSet 判据 0 处（已收敛到 selfSetOnly）。
+  //     ② 行为：主体真的是**施放者**——改施放者的面板 ER，`mo_crit_proto` 的值按 `erConvValue` 逐位变；
+  //        改**队友**的面板 ER，同一条的值逐位不动。
+  //     ③ 成对：通配条目在触发遍被跳过（value 恒 0 = 数据占位），**但**把它临时交给触发遍（`selfSetOnly` 恒 false）
+  //        就会变成「施放者面板算出来的值」——同一个场景、同一个施放者 ER，两态不同 ⇒ 跳过这一半是活的。
+  let c492 = false, n492 = "";
+  try {
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt = (s, sub) => s.split(sub).length - 1;
+    const srcOk = cnt(htmlSrc, "panelEROf(_eb.who || _eb.chr") === 0
+      && cnt(htmlSrc, "function erConvValue(") === 1
+      && cnt(htmlSrc, "function selfSetOnly(") === 1
+      && cnt(htmlSrc, "erConvValue(") >= 3            // 定义 1 + 触发遍 1 + 命中遍 1
+      && cnt(htmlSrc, "selfSetOnly(") >= 4            // 定义 1 + 触发遍 1 + 命中遍(复制值) 1 + 命中遍(过滤) 1
+      && htmlSrc.indexOf("var _subj = (ev && ev.chr && ev.chr !== \"*\") ? ev.chr : (_eb.who || _eb.chr);") >= 0;
+
+    // 行为：莫宁 r11 的临界协议两条（mo_crit_proto / mo_cdm_proto，dur:0 = 只作用于本击）
+    const trigMo = () => JSON.parse(run(`(function(){
+      var ev = { t: 1, chr: "莫宁", skill: "r11" };
+      var bm = new Map();
+      TL.triggerBuffs(ev, window.DATA_BUFFS, bm, {
+        axisChrs: new Set(["莫宁", "长离"]), targetState: {}, appliedEffects: new Set(),
+        nextChr: null, cfg: function (c) { return ECHO_CONFIG[c] || {}; }
+      });
+      var o = { er: panelEROf("莫宁", Array.from(bm.values())) * 100,
+                mate: panelEROf("长离") * 100 };
+      ["mo_crit_proto", "mo_cdm_proto"].forEach(function (id) {
+        var b = bm.get(id); o[id] = b ? b.value : null;
+      });
+      return JSON.stringify(o);
+    })()`));
+    const prevCfg492 = run(`JSON.stringify(ECHO_CONFIG)`);
+    const withEr = (moEr, mateEr) => {
+      run(`(function(moEr, mateEr){
+        Object.keys(ECHO_CONFIG).forEach(function(x){ ECHO_CONFIG[x].weaponName = ""; ECHO_CONFIG[x].slots = []; });
+        ensureChar("莫宁"); ensureChar("长离");
+        ECHO_CONFIG["莫宁"].set = "none"; ECHO_CONFIG["莫宁"].echo4c = false;
+        ECHO_CONFIG["莫宁"].fixedAtk = false; ECHO_CONFIG["莫宁"].er = moEr;
+        ECHO_CONFIG["长离"].set = "none"; ECHO_CONFIG["长离"].echo4c = false;
+        ECHO_CONFIG["长离"].fixedAtk = false; ECHO_CONFIG["长离"].er = mateEr;
+      })(${moEr}, ${mateEr})`);
+      return trigMo();
+    };
+    //   面板 ER 是「基准 + 声骸/武器副词条 + er 输入」算出来的，所以这里的绝对数不是 100/160 —— 下面照实测打印。
+    const r0 = withEr(0, 0);        // 只读施放者（莫宁）自己的面板
+    const r1 = withEr(60, 0);       // 莫宁面板 +60 个点 ⇒ 值必须跟着 erConvValue 变
+    const r2 = withEr(0, 200);      // 队友（长离）面板 +200 个点、莫宁不动 ⇒ 值必须与 r0 逐位相同
+    const exp = (erPct, cv) => Math.min(cv.cap, (Math.max(0, erPct - (Number(cv.base) || 0)) / cv.per) * cv.gain) / 100;
+    const cvCrit = { base: 100, per: 1, gain: 0.5, cap: 80 };
+    const cvCdm = { base: 100, per: 1, gain: 1, cap: 160 };
+    const wiredOk = Math.abs(r0.mo_crit_proto - exp(r0.er, cvCrit)) < 1e-12
+      && Math.abs(r0.mo_cdm_proto - exp(r0.er, cvCdm)) < 1e-12
+      && Math.abs(r1.mo_crit_proto - exp(r1.er, cvCrit)) < 1e-12
+      && Math.abs(r1.mo_cdm_proto - exp(r1.er, cvCdm)) < 1e-12;
+    const subjOk = Math.abs(r0.mo_crit_proto - r1.mo_crit_proto) > 1e-9   // 施放者 ER 变 → 值变
+      && r2.mo_crit_proto === r0.mo_crit_proto && r2.mo_cdm_proto === r0.mo_cdm_proto   // 队友 ER 变 → 不动
+      && r2.mate > r0.mate + 100 && r2.er === r0.er;                       // （队友面板真涨了、施放者面板没动 = 不是没设上）
+
+    // ③ 成对：通配条目触發遍跳过 vs 交给触发遍（反向自证）
+    const trigWild = JSON.parse(run(`(function(){
+      Object.keys(ECHO_CONFIG).forEach(function(x){ ECHO_CONFIG[x].weaponName = ""; ECHO_CONFIG[x].slots = []; });
+      ensureChar("布兰特"); ensureChar("长离");
+      ECHO_CONFIG["布兰特"] = { set: "wjltzy", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0, er: 151 };
+      ECHO_CONFIG["长离"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0, er: 151 };
+      var go = function () {
+        var ev = { t: 1, chr: "长离", skill: "a11" };     // ★ 施放者「长离」没穿这套（穿的是队友布兰特）
+        var bm = new Map();
+        TL.triggerBuffs(ev, window.DATA_BUFFS, bm, {
+          axisChrs: new Set(["布兰特", "长离"]), targetState: {}, appliedEffects: new Set(),
+          nextChr: null, cfg: function (c) { return ECHO_CONFIG[c] || {}; }
+        });
+        var b = bm.get("wjltzy_p5b");
+        return b ? b.value : null;
+      };
+      var skipped = go();
+      var keep = selfSetOnly;
+      selfSetOnly = function () { return false; };        // 反向：判据失效 → 触发遍接手
+      var taken = go();
+      selfSetOnly = keep;
+      var after = go();
+      return JSON.stringify({ skipped: skipped, taken: taken, after: after,
+        blt: panelEROf("布兰特") * 100, cl: panelEROf("长离") * 100 });
+    })()`));
+    const wildOk = trigWild.skipped === 0 && Math.abs(trigWild.taken - 0.30) < 1e-12
+      && trigWild.after === 0 && trigWild.cl > 250 && trigWild.blt > 250;
+
+    run(`(function(){ var s = JSON.parse(${JSON.stringify(prevCfg492)});
+      Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+      Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = s[k]; }); })()`);
+
+    c492 = srcOk && wiredOk && subjOk && wildOk;
+    n492 = `源码：旧主体写法 0 处=${cnt(htmlSrc, "panelEROf(_eb.who || _eb.chr") === 0 ? "✓" : "✗"}、`
+      + `erConvValue 定义 1/调用 ${cnt(htmlSrc, "erConvValue(")}、selfSetOnly 定义 1/调用 ${cnt(htmlSrc, "selfSetOnly(")}（${srcOk ? "✓" : "✗"}）`
+      + `｜主体=施放者：莫宁面板 ER ${r0.er.toFixed(2)}% → 暴击 ${r0.mo_crit_proto}／暴伤 ${r0.mo_cdm_proto}；`
+      + `ER ${r1.er.toFixed(2)}% → 暴击 ${r1.mo_crit_proto}（按 erConvValue 逐位 ${wiredOk ? "✓" : "✗"}）；`
+      + `队友面板 ER ${r0.mate.toFixed(2)}% → ${r2.mate.toFixed(2)}% 后值 ${r2.mo_crit_proto}（不动=${subjOk ? "✓" : "✗"}）`
+      + `｜通配条目触发遍跳过=${trigWild.skipped === 0 ? "✓" : "✗"}、反向交给触发遍=${trigWild.taken}（施放者长离 ER ${trigWild.cl.toFixed(2)}% ⇒ 应 0.30）、还原后 ${trigWild.after} ⇒ ${wildOk ? "✓" : "✗"}`;
+  } catch (e) { n492 = String(e.message); }
+  add("C492", "erConv主体=施放者(J-25,v466)", c492, n492);
+
+  // C493 通配套装条目（`chr:"*"` + fromSet + erConv）按**受益者本人**换算（v466 · J-25 的修复点）
+  //   原文（`data\声骸-套装.js` 的 `wjltzy` p5）：「角色攻击提升15%，共鸣效率达到250%后，当前角色全属性伤害提升30%。」
+  //   修复前：这条只能写成 `chr:"布兰特"` 才读得到面板 ER ⇒ **非布兰特角色穿这套且 ER≥250% 时那 30% 漏算**。
+  //   判据（五组，全部走 `runSimulation` 真路径）：
+  //     ① 非布兰特穿戴者（长离）ER 低/高两档 ⇒ 增伤桶 Δ 恰好 0 / 0.30；
+  //     ② **白吃反证**：队里有人穿、受益者没穿 ⇒ 受益者 Δ=0 且 buffIds 里没有 `wjltzy_p5b`（v465 `chr:"*"` 陷阱）；
+  //     ③ 施放者 ≠ 穿戴者：不穿的人先施放 ⇒ 穿戴者那一下仍吃满 0.30（「施放者主体」单干会掉成 0）；
+  //     ④ 两人都穿、面板 ER 不同 ⇒ 各读各的（低 ER 的人 0、高 ER 的人 0.30，同一条轴）；
+  //     ⑤ 反向自证：把 `selfSetOnly` 临时改成恒 false ⇒ ② 立刻白吃（Δ≠0）⇒ 判据有牙；还原后逐位回来。
+  let c493 = false, n493 = "";
+  try {
+    const prevCfg493 = run(`JSON.stringify(ECHO_CONFIG)`);
+    const setup493 = (panels) => run(`(function(panels){
+      Object.keys(ECHO_CONFIG).forEach(function(k){ ECHO_CONFIG[k].weaponName = ""; ECHO_CONFIG[k].slots = []; });
+      panels.forEach(function(p){
+        ensureChar(p.key);
+        ECHO_CONFIG[p.key] = { set: p.set, slots: [], weaponName: "", fixedAtk: false, weapon: 1,
+          echo4c: false, chain: 0, er: p.er || 0 };
+      });
+    })(${JSON.stringify(panels)})`);
+    const ax493 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify(r.hits.map(function(h){ var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, dmgMult: d.dmgMult,
+          ids: (h.buffIds || []).filter(function(x){ return /^wjltzy_/.test(x); }) }; }));
+    })(${JSON.stringify(rows)})`));
+    const row493 = (t, chr, sid) => ({ t: t, chr: chr, skill: sid, mult: null, times: 1, res: 0, note: "" });
+    const dropP5b = () => run(`(function(){ window.__c493 = window.__c493 || {};
+      var i = DATA_BUFFS.findIndex(function(b){ return b.id === "wjltzy_p5b"; });
+      if (i >= 0) { window.__c493.b = DATA_BUFFS[i]; DATA_BUFFS.splice(i, 1); } })()`);
+    const backP5b = () => run(`(function(){ if (window.__c493 && window.__c493.b) { DATA_BUFFS.push(window.__c493.b); delete window.__c493.b; } })()`);
+    const r9b = (x) => Math.round(x * 1e9) / 1e9;
+    const AX1 = [row493(0.5, "长离", "a11"), row493(1.5, "长离", "e11")];
+    const atkOf = (res, chr, sid) => (res.filter((h) => h.chr === chr && h.sid === sid)[0] || {});
+
+    // ① 非布兰特穿戴者两档
+    setup493([{ key: "长离", set: "wjltzy", er: 0 }]);
+    const loOn = ax493(AX1); dropP5b(); const loOff = ax493(AX1); backP5b();
+    setup493([{ key: "长离", set: "wjltzy", er: 151 }]);
+    const hiOn = ax493(AX1); dropP5b(); const hiOff = ax493(AX1); backP5b();
+    const dLo = r9b(atkOf(loOn, "长离", "a11").dmgMult - atkOf(loOff, "长离", "a11").dmgMult);
+    const dHi = r9b(atkOf(hiOn, "长离", "a11").dmgMult - atkOf(hiOff, "长离", "a11").dmgMult);
+    const g1 = Math.abs(dLo) < 1e-9 && Math.abs(dHi - 0.30) < 1e-9;
+
+    // ② 白吃反证（队里有人穿、受益者没穿）
+    const AX2 = [row493(0.5, "长离", "a11"), row493(1.5, "布兰特", "a11")];
+    setup493([{ key: "布兰特", set: "wjltzy", er: 151 }, { key: "长离", set: "none", er: 0 }]);
+    const mixOn = ax493(AX2);
+    run(`ECHO_CONFIG["布兰特"].set = "none";`);
+    const mixOff = ax493(AX2);
+    run(`ECHO_CONFIG["布兰特"].set = "wjltzy";`);
+    const dFree = r9b(atkOf(mixOn, "长离", "a11").dmgMult - atkOf(mixOff, "长离", "a11").dmgMult);
+    const idsFree = atkOf(mixOn, "长离", "a11").ids || [];
+    const g2 = Math.abs(dFree) < 1e-9 && idsFree.length === 0;
+
+    // ③ 施放者 ≠ 穿戴者（不穿的人先施放）
+    const AX3 = [row493(0.5, "长离", "a11"), row493(1.5, "布兰特", "a11")];
+    const mixB = ax493(AX3);
+    const AX4 = [row493(1.5, "布兰特", "a11")];
+    const soloB = ax493(AX4);
+    const dCast = r9b(atkOf(mixB, "布兰特", "a11").dmgMult - atkOf(soloB, "布兰特", "a11").dmgMult);
+    const g3 = Math.abs(dCast) < 1e-12;
+
+    // ④ 两人都穿、ER 不同 ⇒ 各读各的
+    setup493([{ key: "布兰特", set: "wjltzy", er: 151 }, { key: "长离", set: "wjltzy", er: 0 }]);
+    const twoOn = ax493(AX2); dropP5b(); const twoOff = ax493(AX2); backP5b();
+    const dB = r9b(atkOf(twoOn, "布兰特", "a11").dmgMult - atkOf(twoOff, "布兰特", "a11").dmgMult);
+    const dL = r9b(atkOf(twoOn, "长离", "a11").dmgMult - atkOf(twoOff, "长离", "a11").dmgMult);
+    const g4 = Math.abs(dB - 0.30) < 1e-9 && Math.abs(dL) < 1e-9;
+
+    // ⑤ 反向自证（成对两态）：把 `selfSetOnly` 临时改成恒 false ⇒ 判据失效
+    //   场景里让「没穿这套的施放者」面板 ER 高（151 ⇒ 251%）：判据失效后，触发遍会拿**施放者**的面板算，
+    //   于是这条门槛条目对「没穿的人」也成立（= v465 `chr:"*"` 白吃那种错法）⇒ 长离 Δ 应变成 0.30。
+    setup493([{ key: "布兰特", set: "wjltzy", er: 151 }, { key: "长离", set: "none", er: 151 }]);
+    const freeCtl = ax493(AX2);                     // 判据在位：长离必须 Δ=0
+    run(`window.__c493keep = selfSetOnly; selfSetOnly = function(){ return false; };`);
+    const revFree = ax493(AX2);
+    run(`selfSetOnly = window.__c493keep; delete window.__c493keep;`);
+    const dCtlFree = r9b(atkOf(freeCtl, "长离", "a11").dmgMult - atkOf(mixOff, "长离", "a11").dmgMult);
+    const dRevFree = r9b(atkOf(revFree, "长离", "a11").dmgMult - atkOf(mixOff, "长离", "a11").dmgMult);
+    const g5 = Math.abs(dCtlFree) < 1e-9 && Math.abs(dRevFree - 0.30) < 1e-9;
+
+    run(`(function(){ var s = JSON.parse(${JSON.stringify(prevCfg493)});
+      Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+      Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = s[k]; }); })()`);
+
+    c493 = g1 && g2 && g3 && g4 && g5;
+    n493 = `① 非布兰特穿戴者：ER 低 Δ=${dLo}（应 0）、ER 高 Δ=${dHi}（应 0.30）⇒ ${g1 ? "✓" : "✗"}`
+      + `｜② 白吃：受益者没穿 Δ=${dFree}、buffIds=${JSON.stringify(idsFree)} ⇒ ${g2 ? "✓" : "✗"}`
+      + `｜③ 施放者≠穿戴者：Δ=${dCast}（应 0）⇒ ${g3 ? "✓" : "✗"}`
+      + `｜④ 两人穿 ER 不同：高 Δ=${dB}（应 0.30）、低 Δ=${dL}（应 0）⇒ ${g4 ? "✓" : "✗"}`
+      + `｜⑤ 反向（成对）：判据在位时「没穿的高 ER 施放者」Δ=${dCtlFree}（应 0）、把 selfSetOnly 改成恒 false 后 Δ=${dRevFree}（应 0.30 = 白吃）⇒ ${g5 ? "✓" : "✗"}`;
+  } catch (e) { n493 = String(e.message); }
+  add("C493", "套装门槛条目按受益者换算(J-25,v466)", c493, n493);
+
+  // C494 `xgxhz` 星构寻辉之环 5 件套读「偏谐值累积效率」（v466 · 112 号 J-27）
+  //   原文（`data\声骸-套装.js` 的 `xgxhz` p5）：「为队伍中角色提供治疗时，**自身每 1% 的偏谐值累积效率**
+  //     使队伍中角色攻击提升 0.2%，上限 25%，持续 4 秒，同名效果之间不可叠加。」
+  //   修复前：读 `ECHO_CONFIG[c].harmBoost`（= **谐度破坏增幅**，点数，缺省 10）⇒ 只给 +2%。
+  //   现在：读轴级输入 `axisVal("harmEff")`（`DATA_AXIS_FIELDS._axis.harmEff`，默认 100）。
+  //   判据：
+  //     ① 形状：`_axis` 声明 harmEff（def 100 / min 0 / max 300 / int）；html 的 xgxhz 块里**只有**
+  //        `axisVal("harmEff")`、**没有** `harmBoost`（判据按结构切块，不按全文搜 —— D169④）；
+  //     ② 落区 = 攻击桶：治疗窗口内队友 `atk` 上升，`dmgMult` 逐位不动（不是增伤区）；
+  //     ③ 线性关系自算（D187）：三档 50/100/125 ⇒ (atk125−atk100)/(atk100−atk50) == 0.5；
+  //        默认档 100 ⇒ (atk100−atkBase)/(atk50−atkBase) == 2（= 20% vs 10%）；
+  //     ④ 上限夹住：harmEff=300 ⇒ 与 125 逐位相同；
+  //     ⑤ 反向：填 10（= 旧口径 harmBoost 默认值）⇒ 比值 0.1（旧实现就是 +2%）；`harmBoost=999` 不影响；
+  //        把 `axisVal` 临时钉成恒 0 ⇒ 值 0、atk 回到基座（证明真的是从 `axisVal("harmEff")` 取的），还原后逐位。
+  let c494 = false, n494 = "";
+  try {
+    const htmlSrc494 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const i494 = htmlSrc494.indexOf('} else if (_set === "xgxhz") {');
+    const j494 = htmlSrc494.indexOf("// 护盾：记录护盾量", i494);
+    const blk494 = (i494 >= 0 && j494 > i494) ? htmlSrc494.slice(i494, j494) : "";
+    // 判据按**代码**看：先把整行注释剥掉（本块的注释里点了 `harmBoost` 的名字说明「不再读它」，那不是读它）
+    const code494 = blk494.split("\n").filter((ln) => !/^\s*\/\//.test(ln)).join("\n");
+    const shapeSrc494 = blk494.length > 100 && code494.indexOf('axisVal("harmEff")') >= 0
+      && code494.indexOf("harmBoost") < 0;
+    const decl494 = JSON.parse(run(`(function(){
+      var D = ((window.DATA_AXIS_FIELDS || {})._axis || {}).fields || [];
+      var f = D.filter(function(x){ return x.key === "harmEff"; })[0] || null;
+      return JSON.stringify({ f: f, val: AxisIn.val("harmEff"), n: D.length });
+    })()`));
+    const shapeDecl494 = !!decl494.f && decl494.f.def === 100 && decl494.f.min === 0
+      && decl494.f.max === 300 && decl494.f.type === "int" && decl494.val === 100;
+
+    const prevCfg494 = run(`JSON.stringify(ECHO_CONFIG)`);
+    run(`(function(){
+      Object.keys(ECHO_CONFIG).forEach(function(k){ ECHO_CONFIG[k].weaponName = ""; ECHO_CONFIG[k].slots = []; });
+      ensureChar("莫宁"); ensureChar("长离");
+      ECHO_CONFIG["莫宁"] = { set: "xgxhz", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0, harmBoost: 10 };
+      ECHO_CONFIG["长离"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0 };
+    })()`);
+    // 莫宁 r01 = 谐振场（原始 heal.ticks:8 / per:3）⇒ 窗口 = t+3 → t+3×8+4
+    const row494 = (t, chr, sid) => ({ t: t, chr: chr, skill: sid, mult: null, times: 1, res: 0, note: "" });
+    const AX494 = [row494(0.5, "莫宁", "r01"), row494(1.0, "长离", "a11"),
+      row494(5.0, "长离", "a11"), row494(20.0, "长离", "a11"), row494(40.0, "长离", "a11")];
+    const go494 = () => {
+      const r = JSON.parse(run(`(function(rows){
+        var res = runSimulation(rows);
+        return JSON.stringify(res.hits.map(function(h){ var d = h.detail || {};
+          return { t: h.t, chr: h.chr, atk: d.atk, dmgMult: d.dmgMult,
+            ids: (h.buffIds || []).filter(function(x){ return /^set_xg_atk_/.test(x); }) }; }));
+      })(${JSON.stringify(AX494)})`));
+      const pick = (t) => r.filter((h) => h.chr === "长离" && h.t === t)[0] || {};
+      return { base: pick(1.0), win: pick(5.0), late: pick(20.0), expiry: pick(40.0) };
+    };
+    run(`AxisIn.reset()`);
+    const d100 = go494();
+    const withEff = (v) => { run(`AxisIn.set("harmEff", ${v})`); return go494(); };
+    const e50 = withEff(50), e125 = withEff(125), e300 = withEff(300), e10 = withEff(10);
+    run(`AxisIn.reset()`);
+    const atkBase = d100.base.atk;
+    const ratioHalf = (e125.win.atk - d100.win.atk) / (d100.win.atk - e50.win.atk);
+    const ratioDef = (d100.win.atk - atkBase) / (e50.win.atk - atkBase);
+    const ratioOld = (e10.win.atk - atkBase) / (d100.win.atk - atkBase);
+    // 落区 = 攻击桶（不是增伤区）：两个判据
+    //   ① 增量必须**恰好**是 `0.20 × 白攻`（攻击桶的算式是 atk=(白攻×(1+atkPct))+fixAtk，加 20% 就是 +0.20×白攻）；
+    //   ② 同一时刻的 `dmgMult` 在各 harmEff 档之间**逐位相同**（增伤区一动就不是这个结果）。
+    const whiteAtk494 = Number(run(`whiteAtkOf("长离")`));
+    const binOk = Math.abs((d100.win.atk - atkBase) - 0.20 * whiteAtk494) < 1e-9
+      && Math.abs((e50.win.atk - atkBase) - 0.10 * whiteAtk494) < 1e-9
+      && d100.win.dmgMult === e50.win.dmgMult && d100.win.dmgMult === e10.win.dmgMult
+      && d100.win.dmgMult === e125.win.dmgMult && d100.win.atk > atkBase + 1e-9;
+    const winOk = (d100.win.ids || []).indexOf("set_xg_atk_莫宁") >= 0
+      && (d100.late.ids || []).indexOf("set_xg_atk_莫宁") >= 0
+      && (d100.expiry.ids || []).length === 0
+      && Math.abs(d100.expiry.atk - atkBase) < 1e-9;
+    const okNum = Math.abs(ratioHalf - 0.5) < 1e-9 && Math.abs(ratioDef - 2) < 1e-9
+      && Math.abs(ratioOld - 0.1) < 1e-9 && Math.abs(e300.win.atk - e125.win.atk) < 1e-12;
+    run(`ECHO_CONFIG["莫宁"].harmBoost = 999;`);
+    const hb999 = go494();
+    run(`ECHO_CONFIG["莫宁"].harmBoost = 10;`);
+    const hbOk = Math.abs(hb999.win.atk - d100.win.atk) < 1e-12;
+    // 反向自证（真读点的牙）：把 `axisVal` 临时钉成恒 0
+    //   ⇒ 若引擎**真的**只从 `axisVal("harmEff")` 取这个量，值就变 0（atk 回基座、buff 值 0、id 还在窗口表里但 value=0）；
+    //   还原后逐位回到 d100。这同时排掉「其实是别处硬编码 20%」的可能。
+    const revOk = await (async () => {
+      const keep = run(`(function(){ window.__c494av = axisVal; axisVal = function(){ return 0; }; return String(typeof window.__c494av === "function"); })()`);
+      const r = go494();
+      run(`(function(){ axisVal = window.__c494av; delete window.__c494av; })()`);
+      const back = go494();
+      return keep === "true" && Math.abs(r.win.atk - atkBase) < 1e-9
+        && Math.abs(back.win.atk - d100.win.atk) < 1e-12
+        && back.win.dmgMult === d100.win.dmgMult;
+    })();
+    run(`(function(){ var s = JSON.parse(${JSON.stringify(prevCfg494)});
+      Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+      Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = s[k]; }); AxisIn.reset(); })()`);
+
+    c494 = shapeSrc494 && shapeDecl494 && binOk && winOk && okNum && hbOk && revOk;
+    n494 = `形状：xgxhz 块读 axisVal("harmEff")=${shapeSrc494 ? "✓" : "✗"}、声明 def 100/min 0/max 300=${shapeDecl494 ? "✓" : "✗"}`
+      + `（fields ${decl494.n} 项）｜落区=攻击桶：atk ${atkBase.toFixed(3)} → ${d100.win.atk.toFixed(3)}`
+      + `（增额 ${(d100.win.atk - atkBase).toFixed(6)} = 0.20×白攻 ${whiteAtk494}；50 档 ${(e50.win.atk - atkBase).toFixed(6)} = 0.10×白攻）`
+      + `、跨档 dmgMult 逐位相同=${binOk ? "✓" : "✗"}`
+      + `｜线性：50/100/125 → ${e50.win.atk.toFixed(3)}/${d100.win.atk.toFixed(3)}/${e125.win.atk.toFixed(3)}，`
+      + `(125−100)/(100−50)=${ratioHalf.toFixed(9)}（应 0.5）、(100−base)/(50−base)=${ratioDef.toFixed(9)}（应 2）、`
+      + `填 10（旧口径）=${ratioOld.toFixed(9)}（应 0.1）、300 与 125 逐位相同=${Math.abs(e300.win.atk - e125.win.atk) < 1e-12 ? "✓" : "✗"} ⇒ ${okNum ? "✓" : "✗"}`
+      + `｜窗口 4s：t=5/20 有 buff、t=40 无且 atk 回基座=${winOk ? "✓" : "✗"}｜harmBoost=999 不影响=${hbOk ? "✓" : "✗"}`
+      + `｜反向：axisVal 钉成 0 后 atk ${atkBase.toFixed(3)}（值 0）还原逐位=${revOk ? "✓" : "✗"}`;
+  } catch (e) { n494 = String(e.message); }
+  add("C494", "星构寻辉读偏谐值累积效率(J-27,v466)", c494, n494);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

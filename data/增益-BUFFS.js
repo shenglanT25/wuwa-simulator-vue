@@ -213,20 +213,29 @@ window.DATA_BUFFS = [
   //   ⚠ ER 门槛为什么这样写（三条都有实测依据，别改成"看起来更整齐"的写法）：
   //     ① 静态条目**没有 `if` 表达式**；`cond` 是轴行手填术语（要每张卡填数，且不填默认生效）——
   //        唯一能「自动读穿戴者面板 ER」的既有通路是 `erConv`（v401 的 base/cap 就是为 ER 门槛加的）。
-  //     ② `TL.triggerBuffs` 的 erConv 换算主体是 `who || chr`：实测 `chr:"*"` 时 `panelEROf("*")` 恒返回
-  //        100%（`cfg.set` 是 undefined → 连 `zone:"er"` 的套装条目都被 `if (b.fromSet && cfg.set !== b.fromSet)` 跳过）
-  //        ⇒ 门槛永远不成立，等于接了个假的。所以 30% 这条写 `chr:"布兰特" + fromSet:"wjltzy"`
-  //        （与 `fei_set_atk` / `lok_set_atk` / `zhe_set_atk` 同型的「套装条目绑角色」写法，队里没有布兰特就不会装备这套）。
+  //     ② ★ **v466（112 号 J-25）已解除「必须绑死角色」这条限制**，本条现在是**通配写法**
+  //        （`chr:"*" + fromSet:"wjltzy"`）：换算主体改由 `Engine.Damage.hit` 按**受益者本人**读
+  //        `panelEROf()`（`selfSetOnly()` + `erConvValue()`，与触发遍同一份公式）。
+  //        v463 当时的写法是 `chr:"布兰特"`，原因是当时的换算主体 `who || chr` 在 `chr:"*"` 下
+  //        `panelEROf("*")` 恒返回 100%（`cfg.set` 是 undefined）⇒ 门槛永远不成立；代价 = 换别人穿这套
+  //        且 ER≥250% 时漏算 30%（当时登记为 98 号 §24 的已知漏算面，v466 起不再成立）。
+  //        为什么不在触发遍拿「施放者」凑：非穿戴者一施放就会把值冲成他/她的，穿戴者反而丢掉这 30%
+  //        ⇒ 通配条目的主体只能在「受益者确定」的命中时刻算（见 html 的 `erConvValue` 注释块）。
   //     ③ `gain:1e9` = 把线性换算**退化成阶跃**（原文是「达到250%后」的门槛，不是「每 1% ER → X%」）：
   //        饱和窗口 = cap/gain = 3e-8 个百分点，远小于面板 ER 的精度 ⇒ 等价于「ER > 250% 给满 30%」。
   //        ⚠ 已知边界（登记 98 号 §24）：ER **恰为** 250.00% 时给 0（erConv 语义是「超过 base 才起算」）；
-  //        ⚠ 已知漏算面（同处登记）：非布兰特角色穿这套且 ER≥250% 时本条不生效（erConv 主体只有 who/chr 一路）。
+  //        ✅ v466：原「非布兰特角色穿这套漏算 30%」的已知漏算面**已闭**（通配写法 + 命中时按受益者换算，
+  //           有成对卡 `rotation/布兰特.erLow@c6` / `erHigh@c6` 与 C492/C493 守）。
   { id:"wjltzy_p2",  chr:"*",      fromSet:"wjltzy", skill:"任意", dur:999, zone:"er",   value:0.10, name:"无惧浪涛之勇2件套·共鸣效率+10%", who:"套装" },
   { id:"wjltzy_p5a", chr:"*",      fromSet:"wjltzy", skill:"任意", dur:999, zone:"atk",  value:0.15, name:"无惧浪涛之勇5件套·攻击+15%", who:"套装" },
-  { id:"wjltzy_p5b", chr:"布兰特", fromSet:"wjltzy", skill:"任意", dur:999, zone:"elem", elemType:"ALL", value:0,
-    name:"无惧浪涛之勇5件套·全属性伤害+30%(共鸣效率≥250%)",
-    erConv: { base:250, per:1, gain:1e9, cap:30 },
-    nameTpl:"无惧浪涛之勇5件套·全属性伤害+{v}%(共鸣效率{er}%≥250%)", who:"布兰特" },
+  // ★ v466（112 号 J-25）：本条从「绑死布兰特」改成**通配 + fromSet**（通用写法）——
+  //   换算主体由 `Engine.Damage.hit` 按受益者本人（= 穿这套的那个人）读 `panelEROf()`。
+  //   触发遍那边对这类条目**跳过**（`selfSetOnly`），所以本条没有 `nameTpl`：
+  //   名字里不再嵌 ER 数值（一个队里两个穿戴者时名字只能是其中一人的，写死反而误导）；
+  //   UI/账本显示的是这条静态 `name`，数值由命中时按受益者算。
+  { id:"wjltzy_p5b", chr:"*", fromSet:"wjltzy", skill:"任意", dur:999, zone:"elem", elemType:"ALL", value:0,
+    name:"无惧浪涛之勇5件套·全属性伤害+30%(穿戴者共鸣效率>250%)",
+    erConv: { base:250, per:1, gain:1e9, cap:30 }, who:"套装" },
   // ══════ v464（M3d）：声骸套装通道全库回扫后按量级接的前 3 套 ＋ 同型未接 2 件套 ══════
   // 原文见 `data\声骸-套装.js`（逐字抄在每条的 name 里，行号写在报告 §1 表里）。
   // 落区一律 v458 判据：属性名 → `elem`+`elemType`；「伤害加成/伤害提升」+ 限定语 → `skill`+`type`；
