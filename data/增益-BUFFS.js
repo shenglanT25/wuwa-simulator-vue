@@ -113,7 +113,7 @@ window.DATA_BUFFS = [
   { id:"lok_q_atkfix", chr:"lok",  skill:"r1", dur:30, zone:"fixAtk", value:200, team:true, name:"洛可可解放·全队+200固定攻击(30s)", who:"洛可可" },
   { id:"lok_yy_deep",  chr:"lok",  skill:"延1", dur:14, zone:"deep",  value:0.20, name:"洛可可延奏·湮灭加深20%(14s)", who:"洛可可" , scope:"onfield"},
   { id:"lok_yy_skdeep",chr:"lok",  skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, name:"洛可可延奏·普攻加深25%(14s)", who:"洛可可" , scope:"onfield"},
-  { id:"lok_set_atk",  chr:"lok",  fromSet:"qingyun", skill:"延1", dur:15, zone:"atk",   value:0.225, name:"轻云出月5件套·延奏后主C攻击+22.5%(15s)", who:"洛可可" , scope:"onfield"},
+  { id:"lok_set_atk",  chr:"lok",  fromSet:"qingyun", skill:"延1", dur:15, zone:"atk",   value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"洛可可" , scope:"onfield"},
   // ★ v378 B6：C1 全条**没有伤害数值**（回 100 点【想象力】/ 回 10 点协奏能量 / 免疫打断）——
   //   只登记「免疫打断」，且只能用 utility+state（引擎在 onlySkills 过滤**之前**收 utility state，
   //   写 onlySkills 完全无效，别加）。另两项没有任何通道：想象力未建模、BUFFS 无协奏能量乘区 → 登记未建模。
@@ -159,7 +159,7 @@ window.DATA_BUFFS = [
 
   // —— 守岸人（共用，见上方 shou_* 条目）——
   // —— 折枝（副C2·协同辅助）——
-  { id:"zhe_set_atk", chr:"zhe", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, name:"轻云出月5件套·延奏后主C攻击+22.5%(15s)", who:"折枝" , scope:"onfield"},
+  { id:"zhe_set_atk", chr:"zhe", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"折枝" , scope:"onfield"},
   { id:"zhe_yy_skdeep", chr:"zhe", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.25, name:"折枝延奏·主C共鸣技能伤害加深+25%(14s)", who:"折枝" , scope:"onfield"},
   { id:"zhe_c4_atk",  chr:"zhe", chain:4, skill:"r1", dur:30, zone:"atk", value:0.20, team:true, name:"折枝4链·虚实境趣后全队攻击+20%(30s)", who:"折枝" },
   { id:"zhe_c6_atk",  chr:"zhe", chain:6, skill:"变1", dur:20, zone:"atk", value:0.20, team:true, name:"折枝6链·变奏后全队攻击+20%(20s)", who:"折枝" },
@@ -266,6 +266,62 @@ window.DATA_BUFFS = [
     name:"轻云出月2件套·共鸣效率+10%", who:"套装" },
   { id:"gtgzzq_p2",  chr:"*", fromSet:"gtgzzq",  skill:"任意", dur:999, zone:"er", value:0.10,
     name:"高天共奏之曲2件套·共鸣效率+10%", who:"套装" },
+  // ============================================================
+  // ★ v465：**轻云出月 5 件套铺开到全部穿戴者**（112 号 J-26 经理裁决 = 接受「撤销低估」）
+  // ------------------------------------------------------------
+  // 原文（`data\声骸-套装.js:13`，来源 = 库街区官方 WIKI 合鸣 `catalogueId=1219`，**抓取时间未记**）：
+  //   p2「共鸣效率提升10%」 → `qingyun_p2`（v464 已接，ER 不进伤害乘区）
+  //   p5「使用延奏技能后，**下一个登场的共鸣者**攻击力提升22.5%，持续15秒。」
+  // 判据（v458 落区族）：攻击提升 → `zone:"atk"`；「下一个登场的」→ 既有 `forNext:true`
+  //   （`html:6429` 把 `forChr` 定向成 `ctx.nextChr`，与 `fei_set_atk` 同一套判据 —— **没有新造第二套**）。
+  // 为什么逐穿戴者写 19 条、而不是一条 `chr:"*"+fromSet`：
+  //   ① 静态条目读不到「本次施放者」——`chr:"*"` 的 `fromSet` 判定是 `axisChrs.some(...)`
+  //      （`html:3071`），即「**队里有人穿**」就成立，不是「**这一下施放的人穿**」；
+  //   ② 实测（本批 `.jxai\tmp\v465\A.json`，同一份卡网）：一条 `chr:"*"` 的通用写法会把 22.5% 发给
+  //      **没穿这套的人** —— `plan_jin` 里折枝穿这套，但 今汐的延1@0 把 buff 发给了**守岸人**
+  //      （+1,060.093 = 守岸人 10 行之和）、`plan_zanfei` 里 赞妮自己的延1@19.27 把窗口续到 34.27
+  //      （+40,826.569）⇒ 这不是「撤销低估」，是**新造伤害**。改成逐穿戴者绑 `chr` 后两条基线
+  //      **一位不动**（本批 §4 逐行归因）。
+  //   ③ 逐穿戴者绑 `chr` 也是本套的**历史写法**（`fei_set_atk`／`lok_set_atk`／`zhe_set_atk` 三条），
+  //      本批只是把它铺满 19 个穿戴者；3 条历史 id **保持原样不改名**（纯账本改名会让 22 张卡无谓重锁）。
+  // 19 个穿戴者的枚举口径（两条通路都查过，见报告 §2）：
+  //   · 卡网 `spec.set`（含 comp 侧面板）：17 人 —— 丹瑾/凌阳/卡卡罗/吟霖/安可/忌炎/散华/桃祈/洛可可/
+  //     渊武/珂莱塔/白芷/秋水/秧秧/维里奈/莫特斐/鉴心
+  //   · 手写配装表 `data\方案-配装.js`（`DATA_ECHO_CONFIG`）：菲比／洛可可／折枝 —— 多出 菲比、折枝
+  //   · `SET_BY_ELEM`（`buildDefaultEchoConfig`）：**0 人** —— 六个属性没有一个映射到 `qingyun`
+  //   ⇒ 17 ∪ {菲比, 折枝} = **19 人**。
+  { id:"qingyun_atk_丹瑾",   chr:"丹瑾",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"丹瑾" },
+  { id:"qingyun_atk_凌阳",   chr:"凌阳",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"凌阳" },
+  { id:"qingyun_atk_卡卡罗", chr:"卡卡罗", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"卡卡罗" },
+  { id:"qingyun_atk_吟霖",   chr:"吟霖",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"吟霖" },
+  { id:"qingyun_atk_安可",   chr:"安可",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"安可" },
+  { id:"qingyun_atk_忌炎",   chr:"忌炎",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"忌炎" },
+  { id:"qingyun_atk_散华",   chr:"散华",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"散华" },
+  { id:"qingyun_atk_桃祈",   chr:"桃祈",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"桃祈" },
+  { id:"qingyun_atk_渊武",   chr:"渊武",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"渊武" },
+  { id:"qingyun_atk_珂莱塔", chr:"珂莱塔", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"珂莱塔" },
+  { id:"qingyun_atk_白芷",   chr:"白芷",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"白芷" },
+  { id:"qingyun_atk_秋水",   chr:"秋水",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"秋水" },
+  { id:"qingyun_atk_秧秧",   chr:"秧秧",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"秧秧" },
+  { id:"qingyun_atk_维里奈", chr:"维里奈", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"维里奈" },
+  { id:"qingyun_atk_莫特斐", chr:"莫特斐", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"莫特斐" },
+  { id:"qingyun_atk_鉴心",   chr:"鉴心",   fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, scope:"onfield",
+    name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"鉴心" },
   // —— 清宵/达妮娅/莫宁 突破加成（此前漏加）——
   // ★ v390 B12：这四人（清宵/达妮娅 及上面的赞妮/今汐）的突破已改由引擎 `brkOf()` 统一读 CHAR_DB，四条手工增益删除。
   //   ⚠ 顺带改正一处原文错：达妮娅真突破是「攻击 12% + **暴击伤害 16%**」（1211.json skillprop =

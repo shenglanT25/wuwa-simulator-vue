@@ -5,9 +5,9 @@
  "canonKey": "莫特斐",
  "elem": "热熔",
  "role": "副C/协同攻",
- "generatedAt": "2026-11-22T23:35:42.357Z",
+ "generatedAt": "2026-11-23T00:03:23.487Z",
  "engine": {
-  "git": "2133273",
+  "git": "c772e22",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "4dc5fc0d23b56e482a63479ffe1659ca7dc24c4956bb7f7214f50039799a310e",
   "testBaseline": {

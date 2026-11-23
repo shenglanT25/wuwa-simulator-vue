@@ -673,7 +673,10 @@ export async function runAll() {
     //           1501/1309.json 延奏技能·殷殷其雷 原文逐字；此前整条缺失）→ 11 条变 12 条。
     // v428 批 1a：+ktrl_yy_deep / ktrl_yy_skdeep（坎特蕾拉 延奏·柔软触手「下一位登场角色湮灭伤害加深20%，
     //           共鸣技能伤害加深25%，14秒」1607.json skill[5] 原文逐字，全库此前 0 条目）→ 12 条变 14 条。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 14;
+    // v465：轻云出月 5 件套铺开到 19 个穿戴者（`qingyun_atk_*` 16 条新增 ＋ `lok_set_atk`/`zhe_set_atk` 补上
+    //           `forNext:true`，原文「下一个登场的共鸣者」）⇒ 14 条变 32 条。**不是放宽**：这 18 条都是
+    //           原文里明写「下一个登场」的套装条目（`_scripts\test-engine.mjs` C491 逐条守形状）。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 32;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -21971,6 +21974,142 @@ ${INJ}
   } catch (e) { n490 = String(e.message); }
   add("C490", "声骸套装通道回扫接线(v464)", c490, n490);
 
+
+  // C491 轻云出月 5 件套**铺开到 19 个穿戴者**（v465 · 112 号 J-26 经理裁决 = 接受基线/数字变动「撤销低估」）
+  //   原文（`data\声骸-套装.js:13`，来源 = 库街区官方 WIKI 合鸣 `catalogueId=1219`，**抓取时间未记**）逐字：
+  //     p2「共鸣效率提升10%」 → `qingyun_p2`（v464 接，ER 不进伤害乘区）
+  //     p5「使用延奏技能后，**下一个登场的共鸣者**攻击力提升22.5%，持续15秒。」
+  //   ★ 为什么逐穿戴者 19 条、而不是一条 `chr:"*"+fromSet`（本条断言就是这条决定的牙齿）：
+  //     `chr:"*"` 的 `fromSet` 判定是「**队里有人穿**」（`html:3071`），不是「**这一下施放的人穿**」。
+  //     本批实测（`.jxai\tmp\v465\A.json`）：一条通用写法会让 `plan_jin` 的 +22.5% 发给**没穿这套的守岸人**
+  //     （+1,060.093）、`plan_zanfei` 让赞妮自己的延1 把窗口续到 34.27（+40,826.569）—— 那是**新造伤害**。
+  //   判据五组（每组成对 + 反向自证）：
+  //     ① **形状 + 名单双向**：`fromSet:"qingyun" && zone:"atk"` 恰好 **19 条**、chr 去重 19 人、
+  //        逐条 value 0.225 / dur 15 / skill 延1 / forNext / scope onfield；**不许有一条 `chr:"*"`**（防通用写法回流）；
+  //        另登记两条「0 人」通路：`SET_BY_ELEM` 六个属性**都不映射**到 qingyun、手写配装表里 qingyun 的键 ⊆ 19 人
+  //     ② **落区 = 攻击桶**（v458 判据同源）：散华(穿)延1 → 丹瑾 z11：伤害比值 **== atk 比值**（不是 +22.5% 增伤、
+  //        也不是倍率），`dmgMult`/`mult` 两桶**逐位不变**；摘掉条目 → 攻击掉回、放回逐位
+  //     ③ **forNext = 只给下一个登场的共鸣者**：轴里再排一个忌炎 ⇒ 丹瑾吃到、**忌炎必须没有**；
+  //        现场把 `forNext` 改成 `team:true` ⇒ 忌炎立刻吃到 ⇒ 判红（这是唯一抓「写成全队」的判据）
+  //     ④ **主语 = 穿戴者**（不是「队里有人穿就生效」）：让**不穿这套的忌炎**施放延1、穿这套的丹瑾当收件人
+  //        ⇒ 一条都不许有（`qingyun_atk_忌炎` 被套装门槛挡住、`qingyun_atk_丹瑾` 被归属挡住）
+  //     ⑤ 上面三组的反向自证互相覆盖（摘条目 / 改 team / 换套装），每组末尾都断言「还原后逐位回来」
+  let c491 = false, n491 = "";
+  try {
+    const QY19 = ["菲比", "洛可可", "折枝", "丹瑾", "凌阳", "卡卡罗", "吟霖", "安可", "忌炎", "散华",
+      "桃祈", "渊武", "珂莱塔", "白芷", "秋水", "秧秧", "维里奈", "莫特斐", "鉴心"];
+    // ① 形状
+    const qyAtk = JSON.parse(run(`JSON.stringify((window.DATA_BUFFS || []).filter(function(b){
+      return b.fromSet === "qingyun" && b.zone === "atk"; }).map(function(b){
+      return { id: b.id, chr: b.chr, cn: chrCN(b.chr), value: b.value, dur: b.dur, skill: b.skill,
+               forNext: !!b.forNext, scope: b.scope || null, team: !!b.team }; }))`));
+    const qyCn = qyAtk.map((x) => x.cn).sort();
+    const want19 = QY19.slice().sort();
+    const shapeOk491 = qyAtk.length === 19
+      && JSON.stringify(qyCn) === JSON.stringify(want19)
+      && qyAtk.every((x) => Math.abs(x.value - 0.225) < 1e-12 && x.dur === 15 && x.skill === "延1"
+        && x.forNext === true && x.scope === "onfield" && x.team === false)
+      && qyAtk.every((x) => x.chr !== "*");                       // 防「一条通用写法」回流（A 方案实测会新造伤害）
+    // ①b 两条「0 人」通路登记（只登记不改：这条路本来就不该承载 qingyun）
+    const setByElem491 = JSON.parse(run(`JSON.stringify(["物理", "冷凝", "热熔", "导电", "气动", "衍射", "湮灭"]
+      .map(function(e){ return buildDefaultEchoConfig(e, "佩枪").set; }))`));
+    const cfgQy491 = JSON.parse(run(`JSON.stringify(Object.keys(window.DATA_ECHO_CONFIG || {})
+      .filter(function(k){ return (window.DATA_ECHO_CONFIG[k] || {}).set === "qingyun"; })
+      .map(function(k){ return chrCN(canonKey(k)); }))`));
+    const pathsOk491 = setByElem491.indexOf("qingyun") < 0
+      && cfgQy491.every((n) => QY19.indexOf(n) >= 0);
+
+    // —— 通用工具：多角色面板快照/还原 + 轴跑（带 atk 桶）+ 条目临时摘掉/放回 ——
+    const withPanels491 = (specs, fn) => {
+      const prev = JSON.parse(run(`JSON.stringify(${JSON.stringify(specs.map((s) => s.chr))}.reduce(function(o, k){
+        o[k] = ECHO_CONFIG[k] || null; return o; }, {}))`));
+      run(`(function(specs){ specs.forEach(function(s){ try { ensureChar(s.chr); } catch (e) {}
+        var c = ECHO_CONFIG[s.chr] || {}; c.set = s.set; c.chain = s.chain || 0;
+        ECHO_CONFIG[s.chr] = c; }); })(${JSON.stringify(specs)})`);
+      const lit = JSON.stringify(JSON.stringify(prev));
+      try { return fn(); }
+      finally { run(`(function(p){ Object.keys(p).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(p[k])); }); })(${lit})`); }
+    };
+    const axis491 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, atk: d.atk, mult: h.mult,
+                 dmgMult: d.dmgMult, deepMult: d.deepMult, ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
+    })(${JSON.stringify(rows)})`));
+    const pick491 = (res, sid) => res.hits.filter((h) => h.sid === sid).pop() || {};
+    const has491 = (h, id) => (h.ids || []).indexOf(id) >= 0;
+    const take491 = (ids) => run(`(function(ids){ window.__c491 = window.__c491 || {};
+      ids.forEach(function(id){ var i = DATA_BUFFS.findIndex(function(b){ return b.id === id; });
+        if (i >= 0) { window.__c491[id] = DATA_BUFFS[i]; DATA_BUFFS.splice(i, 1); } });
+      return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
+    const give491 = (ids) => run(`(function(ids){ ids.forEach(function(id){
+      if (window.__c491 && window.__c491[id]) { DATA_BUFFS.push(window.__c491[id]); delete window.__c491[id]; } });
+      return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
+    const row491 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+
+    // ② 落区：攻击桶（散华穿轻云 → 下一个登场的丹瑾）
+    const R2 = withPanels491([{ chr: "散华", set: "qingyun" }, { chr: "丹瑾", set: "chenri" }], () => {
+      const AX = [row491(0.5, "散华", "延1"), row491(1.0, "丹瑾", "z11")];
+      const A1 = axis491(AX);
+      take491(["qingyun_atk_散华"]);
+      const A2 = axis491(AX);
+      give491(["qingyun_atk_散华"]);
+      const A3 = axis491(AX);
+      return { A1: A1, A2: A2, A3: A3 };
+    });
+    const h1 = pick491(R2.A1, "z11"), h2 = pick491(R2.A2, "z11");
+    const binOk491 = h1.atk > 0 && h2.atk > 0
+      && Math.abs((h1.dmg / h2.dmg) - (h1.atk / h2.atk)) < 1e-9     // 伤害比值 == 攻击桶比值（落区就是 atk）
+      && Math.abs(h1.dmgMult - h2.dmgMult) < 1e-12                  // 增伤区一位不动
+      && Math.abs(h1.mult - h2.mult) < 1e-12                        // 倍率一位不动
+      && has491(h1, "qingyun_atk_散华") && !has491(h2, "qingyun_atk_散华")
+      && Math.abs(pick491(R2.A3, "z11").dmg - h1.dmg) < 1e-9;        // 放回后逐位回来
+
+    // ③ forNext：只给「下一个登场」的那位（丹瑾吃 / 排在后面的忌炎不吃）；改成 team 必须判红
+    const R3 = withPanels491([{ chr: "散华", set: "qingyun" }, { chr: "丹瑾", set: "chenri" }, { chr: "忌炎", set: "xgcf" }], () => {
+      const AX = [row491(0.5, "散华", "延1"), row491(1.0, "丹瑾", "z11"), row491(1.5, "忌炎", "z01")];
+      const B1 = axis491(AX);
+      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "qingyun_atk_散华"; })[0];
+        if (b) { b.__c491fn = b.forNext; delete b.forNext; b.team = true; } return 1; })()`);
+      const B2 = axis491(AX);
+      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "qingyun_atk_散华"; })[0];
+        if (b && b.__c491fn) { b.forNext = b.__c491fn; delete b.__c491fn; b.team = false; } return 1; })()`);
+      const B3 = axis491(AX);
+      return { B1: B1, B2: B2, B3: B3 };
+    });
+    const d1a = pick491(R3.B1, "z11"), j1a = pick491(R3.B1, "z01");
+    const d2a = pick491(R3.B2, "z11"), j2a = pick491(R3.B2, "z01");
+    const nextOk491 = has491(d1a, "qingyun_atk_散华") && !has491(j1a, "qingyun_atk_散华")   // 只给下一位
+      && has491(j2a, "qingyun_atk_散华") && Math.abs(j2a.dmg - j1a.dmg) > 1e-6              // 改成 team ⇒ 忌炎也吃（判据有牙）
+      && Math.abs(pick491(R3.B3, "z01").dmg - j1a.dmg) < 1e-9;                              // 还原后逐位回来
+
+    // ④ 主语 = 穿戴者：不穿这套的人施放延1，队里另一个穿这套的人**不许**吃到
+    const R4 = withPanels491([{ chr: "忌炎", set: "xgcf" }, { chr: "丹瑾", set: "qingyun" }], () => {
+      const AX = [row491(0.5, "忌炎", "延1"), row491(1.0, "丹瑾", "z11")];
+      const C1 = axis491(AX);
+      take491(["qingyun_atk_丹瑾"]);
+      const C2 = axis491(AX);
+      give491(["qingyun_atk_丹瑾"]);
+      const C3 = axis491(AX);
+      return { C1: C1, C2: C2, C3: C3 };
+    });
+    const s1 = pick491(R4.C1, "z11"), s2 = pick491(R4.C2, "z11");
+    const subjOk491 = !has491(s1, "qingyun_atk_丹瑾") && !has491(s1, "qingyun_atk_忌炎")
+      && Math.abs(s1.dmg - s2.dmg) < 1e-9       // 摘不摘这条，收件人一位不动 = 它压根没触发（不是"触发后被别处抵消"）
+      && Math.abs(pick491(R4.C3, "z11").dmg - s1.dmg) < 1e-9;
+
+    c491 = shapeOk491 && pathsOk491 && binOk491 && nextOk491 && subjOk491;
+    n491 = `形状 19 条/19 人=${shapeOk491 ? "✓" : "✗"}（实 ${qyAtk.length} 条 ${new Set(qyCn).size} 人、chr:"*" ${qyAtk.filter((x) => x.chr === "*").length} 条）`
+      + `｜0 人通路登记：SET_BY_ELEM 六属性=${setByElem491.join("/")}、手写配装表 qingyun 键=${cfgQy491.join("/")} ⇒ ${pathsOk491 ? "✓" : "✗"}`
+      + `｜落区=攻击桶：atk ${h2.atk.toFixed(3)} → ${h1.atk.toFixed(3)}、伤害比 ${(h1.dmg / h2.dmg).toFixed(9)} == atk 比 ${(h1.atk / h2.atk).toFixed(9)}、`
+      + `dmgMult ${h1.dmgMult === h2.dmgMult ? "逐位不动" : "动了✗"}、mult ${h1.mult === h2.mult ? "逐位不动" : "动了✗"} ⇒ ${binOk491 ? "✓" : "✗"}`
+      + `｜forNext：丹瑾吃到=${has491(d1a, "qingyun_atk_散华") ? "✓" : "✗"}、忌炎不吃=${!has491(j1a, "qingyun_atk_散华") ? "✓" : "✗"}；`
+      + `改 team:true 后忌炎吃到=${has491(j2a, "qingyun_atk_散华") ? "✓(判据有牙)" : "✗"} ⇒ ${nextOk491 ? "✓" : "✗"}`
+      + `｜主语=穿戴者：不穿的忌炎施放延1 ⇒ 丹瑾收件人 buff 清单=${has491(s1, "qingyun_atk_丹瑾") ? "有✗" : "无✓"}、`
+      + `伤害 ${s2.dmg.toFixed(3)} → ${s1.dmg.toFixed(3)} ⇒ ${subjOk491 ? "✓" : "✗"}`;
+  } catch (e) { n491 = String(e.message); }
+  add("C491", "轻云出月5件套铺开19人(v465)", c491, n491);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
