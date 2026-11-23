@@ -161,11 +161,6 @@
  ],
  "rows": [
   {
-   "t": 0.5,
-   "chr": "丽贝卡",
-   "skill": "a01"
-  },
-  {
    "t": 1,
    "chr": "丽贝卡",
    "skill": "a02"
@@ -243,22 +238,12 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 188901,
-  "cumRaw": 188901.223,
+  "cum": 183538,
+  "cumRaw": 183538.168,
   "hits": [
    {
-    "sid": "a01",
-    "idx": 1,
-    "dmg": 5363.055,
-    "buffIds": [
-     "lbk_c1_mult",
-     "lbk_mod_cdm",
-     "wp:丽贝卡:top:atk"
-    ]
-   },
-   {
     "sid": "a02",
-    "idx": 2,
+    "idx": 1,
     "dmg": 6977.369,
     "buffIds": [
      "lbk_c1_mult",
@@ -268,7 +253,7 @@
    },
    {
     "sid": "a03",
-    "idx": 3,
+    "idx": 2,
     "dmg": 8013.215,
     "buffIds": [
      "lbk_c1_mult",
@@ -278,7 +263,7 @@
    },
    {
     "sid": "z01",
-    "idx": 4,
+    "idx": 3,
     "dmg": 2465.604,
     "buffIds": [
      "lbk_c1_mult",
@@ -288,7 +273,7 @@
    },
    {
     "sid": "s01",
-    "idx": 5,
+    "idx": 4,
     "dmg": 15409.299,
     "buffIds": [
      "lbk_c1_mult",
@@ -298,7 +283,7 @@
    },
    {
     "sid": "e01",
-    "idx": 6,
+    "idx": 5,
     "dmg": 13034.868,
     "buffIds": [
      "lbk_mod_cdm",
@@ -308,7 +293,7 @@
    },
    {
     "sid": "e11",
-    "idx": 7,
+    "idx": 6,
     "dmg": 13034.868,
     "buffIds": [
      "lbk_mod_cdm",
@@ -318,7 +303,7 @@
    },
    {
     "sid": "z31",
-    "idx": 8,
+    "idx": 7,
     "dmg": 26989.566,
     "buffIds": [
      "lbk_mod_cdm",
@@ -331,7 +316,7 @@
    },
    {
     "sid": "z41",
-    "idx": 9,
+    "idx": 8,
     "dmg": 19476.88,
     "buffIds": [
      "lbk_gy_atk",
@@ -346,7 +331,7 @@
    },
    {
     "sid": "z11",
-    "idx": 10,
+    "idx": 9,
     "dmg": 9765.937,
     "buffIds": [
      "lbk_gy_atk",
@@ -360,7 +345,7 @@
    },
    {
     "sid": "r01",
-    "idx": 11,
+    "idx": 10,
     "dmg": 1363.366,
     "buffIds": [
      "lbk_gy_atk",
@@ -375,7 +360,7 @@
    },
    {
     "sid": "r02",
-    "idx": 12,
+    "idx": 11,
     "dmg": 35694.389,
     "buffIds": [
      "lbk_gy_atk",
@@ -390,7 +375,7 @@
    },
    {
     "sid": "变01",
-    "idx": 13,
+    "idx": 12,
     "dmg": 17893.033,
     "buffIds": [
      "lbk_gy_atk",
@@ -408,7 +393,7 @@
    },
    {
     "sid": "变11",
-    "idx": 14,
+    "idx": 13,
     "dmg": 13419.775,
     "buffIds": [
      "lbk_gy_atk",
@@ -426,7 +411,7 @@
    },
    {
     "sid": "延1",
-    "idx": 15,
+    "idx": 14,
     "dmg": 0,
     "buffIds": [
      "lbk_gy_atk",
@@ -442,7 +427,7 @@
    },
    {
     "sid": "谐1",
-    "idx": 16,
+    "idx": 15,
     "dmg": 0,
     "buffIds": [
      "lbk_c1_mult",
@@ -460,7 +445,7 @@
     ]
    }
   ],
-  "hitCount": 16,
+  "hitCount": 15,
   "effTotal": 0
  },
  "verified": "pending",

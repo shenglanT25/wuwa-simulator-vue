@@ -604,6 +604,7 @@
     "dmg": 68956.89,
     "buffIds": [
      "lbk_gy_atk",
+     "lbk_hb30",
      "lbk_mod_cdm",
      "lbk_mod_def",
      "smwgzy_p1a_丽贝卡",
@@ -625,7 +626,7 @@
    }
   ],
   "hitCount": 16,
-  "effTotal": 180940.912
+  "effTotal": 212133.145
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"

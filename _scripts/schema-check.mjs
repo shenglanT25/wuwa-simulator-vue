@@ -305,6 +305,22 @@ for (const b of BUFFS) {
   for (const ck of ["forChr"]) {
     if (b[ck] && !Array.isArray(b[ck])) warn("S2", `${b.id} ${ck} 建议写成数组`);
   }
+  /* ★ v478（112 号 J-35 · 第三层通配坑的「装牙」）：
+     `chr:"*"` + `chain` 的条目，`isActive` 的链数门必须知道「这条链是**谁**的」。
+     引擎侧 `Engine.Buff.cfgOf()` 的取值顺序是 `chainOf` → 实名 `chr` → null，而 null 时**保持旧行为**
+     （`cfg("*") = {}` ⇒ `0 < N` 恒假 ⇒ 条目**静默失效**，写了等于没写）。所以这里升级成硬契约：
+     通配 + 链门 ⇒ 必须显式写 `chainOf`；`chainOf` 自己也必须是真角色。
+     为什么不能自动按 `who` 兜底：`who:"套装"` 这类非角色值会把链门变成「读套装的链」（另一个静默坑）。 */
+  if (isStar && b.chain) {
+    if (!b.chainOf) {
+      hard("S2", `${b.id} chr="*" + chain=${b.chain} 缺 chainOf（通配 + 链门 ⇒ 引擎读到 cfg("*")={} ⇒ 链门恒假、条目静默失效；写 chainOf:"<角色名>"）`);
+    } else if (!CHARS.has(b.chainOf)) {
+      hard("S2", `${b.id} chainOf="${b.chainOf}" 不是 DATA_CHAR_DB 的角色名（链门读不到任何链 ⇒ 恒假）`);
+    }
+  }
+  if (b.chainOf && !isStar) {
+    warn("S2", `${b.id} 写了 chainOf 但 chr="${b.chr}" 不是通配（引擎只在 chr:"*" 时才用 chainOf，这个字段在这里是死字段）`);
+  }
 }
 // 声明层引用
 for (const chr of Object.keys(STATES)) {

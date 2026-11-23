@@ -69,10 +69,22 @@ export async function openEngine() {
   function installPanels(specs, opts = {}) {
     restore();
     const keys = specs.map((s) => s.key);
+    // ★ v478（112 号 J-35 同批暴露的隔离缺口）：**本卡不参演的角色，共鸣链也要归零**。
+    //   为什么必须补：restore() 复原 ECHO_CONFIG 快照，但 Proxy 的 set 陷阱有「autoConfig 空壳
+    //   不许覆盖真面板」守卫（html:2426，D190 同源）⇒ 上一张卡 setChain(某角色, N) 的 N 可能
+    //   复原不回来、残留到下一张卡。以前看不见：从来没有「A 的条目按 B 的链门判」的条目 ⇒ 残留无
+    //   可观测后果。v478 起 lx_c4_elem（露西 C4，通配 + chainOf:"露西"）就是这种跨角色链门：
+    //   生成 露西@c4.* 卡之后 ECHO_CONFIG["露西"].chain 残留 4 ⇒ 后续**丽贝卡**的轴里那个 buff
+    //   白开窗 ⇒ 全量 gen 出 183055、单角色 gen 与 baseline-run 出 172583（v478 实测）。
+    //   现在一律归零：本卡的链只由 spec.chain 或 setChain() 显式给，别的角色一定是 0。
+    //   （这段注释不能写进下面的模板字符串 —— 里面的反引号会截断 JS 字符串。）
     run(`(function(keys){
       Object.keys(ECHO_CONFIG).forEach(function(k){
         var cn = canonKey(k);
-        if (keys.indexOf(k) < 0 && keys.indexOf(cn) < 0) { ECHO_CONFIG[k].weaponName = ""; }
+        if (keys.indexOf(k) < 0 && keys.indexOf(cn) < 0) {
+          ECHO_CONFIG[k].weaponName = "";
+          ECHO_CONFIG[k].chain = 0;
+        }
       });
     })(${L(keys)})`);
     for (const s of specs) {

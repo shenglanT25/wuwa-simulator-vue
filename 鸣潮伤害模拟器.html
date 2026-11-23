@@ -3133,11 +3133,66 @@
       return chrSame(b.instOf, chr);
     };
 
+    /* ============================================================
+       Engine.Buff.cfgOf(b) —— 「本条条目的**配置主体**」的唯一出处（v478 · 112 号 J-35）
+       ------------------------------------------------------------
+       问题（通配化的**第三层坑**，v477 登记）：`chr:"*"` 的通配条目一旦带 `chain`，旧写法读
+         `cfg(b.chr)` = `cfg("*")` = `{}` ⇒ `0 < N` **恒假** ⇒ 条目**写了等于没写**（静默失效）。
+         本批探针实测（改前）：`chr:"*"` + `chain:4` 在「露西 4 链 + 队友已施加」的场合仍返回
+         `{on:false, why:'链数不足 0/4'}` —— 这就是第一层（面板 ER，v466 已修）、第二层（实例归属，
+         v474 已修）之后的第三层。
+       语义（判据同源 D156/D182，不新造第二套比法）：
+         · `b.chainOf` 显式声明 → 用它（**队伍型条款**用它钉住「这条链属于谁」）；
+         · 否则 `b.chr` 是实名 → 用它（旧语义**一位不变**）；
+         · 否则（`chr:"*"` 且没声明 `chainOf`）→ `null` = **没有唯一配置主体**。
+       ★ 为什么通配时不能「按施放者」或「按受益者」取：链门问的是「**这条链解锁没有**」——
+         链是**角色固有属性**（只有该角色自己达到 N 链，这个效果才存在）。
+           按施放者取 ⇒ 队友 0 链恒不开窗 = **等于没修**，且与原文「**队伍中的角色**附加【X】时…」
+             直接矛盾（施加者不限于 owner）；
+           按受益者取 ⇒ 队伍型受益面含全队，队里只要有一个 0 链角色就恒不开窗 = 也没修。
+         ⇒ 唯一自洽解 = **按条目所属角色**（`chainOf`），且由数据显式声明，不靠隐式推断。
+       ★ `null` 的处置：调用方保持**旧行为**（`{}` ⇒ 链门恒假），**不静默放宽**；同时
+         `schema-check` S2 新增硬契约「`chr:"*"` 且带 `chain` ⇒ 必须写 `chainOf`」把这条路堵死。
+       ============================================================ */
+    Engine.Buff.cfgOf = function (b) {
+      if (!b) return null;
+      if (b.chainOf) return b.chainOf;
+      if (b.chr && b.chr !== "*") return b.chr;
+      return null;
+    };
+
+    /* ============================================================
+       Engine.Buff.benefitOf(b, chr) —— 「本条对 chr **生效吗**」的唯一出处（v478）
+       ------------------------------------------------------------
+       这是**受益面**判据（不是触发面）：一条 buff 进得了 `nowActive`（触发面），不等于它对谁都生效。
+         · `forChr`：只给列出的角色（通配条目把受益者钉死，如 `lbk_hb30` 只给丽贝卡）；
+         · `owner` + 非 `team`：武器/角色专属条目只作用于 owner（v448 D182 的原句）。
+       为什么要有它：v478 之前这两条判据**各写各的** —— `Engine.Damage.hit` 主循环里是
+         「`forChr` 一行 + `ownHit` 一行」，而 `TL.harmStep`（骇破/震谐响应）**一条都没写**，
+         直接在 `axisChrs.forEach` 里把所有 `zone:"harm"` 的 `value` 累加给每个响应角色。
+       实证（v478 C347 抓到的真事故）：`lbk_hb30` 通配化之后进了露西轴的 `nowActive`,
+         露西的骇破响应白吃丽贝卡那 30 点 ⇒ 58,182.376350 → 74,050.297172（×1.272727 = 1.4/1.1）。
+       所以：**新的受益面判据只许加在这里**，hit 主循环 / 两处补算循环 / harmStep 共用。
+       ============================================================ */
+    Engine.Buff.benefitOf = function (b, chr) {
+      if (!b) return false;
+      if (b.forChr) {
+        const _l = Array.isArray(b.forChr) ? b.forChr : [b.forChr];
+        if (!_l.some(function (c) { return chrSame(c, chr); })) return false;
+      }
+      if (b.owner && !b.team && !chrSame(b.owner, chr)) return false;
+      return true;
+    };
+
     Engine.Buff.isActive = function (b, ctx) {
       const cfg = ctx.cfg || function () { return {}; };
       if (b.chain) {
-        const c = cfg(b.chr) || {};
-        if ((c.chain || 0) < b.chain) return { on: false, why: '链数不足 ' + (c.chain || 0) + '/' + b.chain };
+        /* ★ v478（112 号 J-35）：链门读**配置主体**（`Engine.Buff.cfgOf`），不是 `b.chr` ——
+           通配条目 `cfg("*")` = `{}` ⇒ 链门恒假 ⇒ 写了等于没写（第三层坑）。
+           `cfgOf` 返回 null（通配且未声明 `chainOf`）时**保持旧行为**（`{}` ⇒ 恒假），不放宽。 */
+        const _ck = Engine.Buff.cfgOf(b);
+        const c = _ck ? (cfg(_ck) || {}) : {};
+        if ((c.chain || 0) < b.chain) return { on: false, why: '链数不足 ' + (c.chain || 0) + '/' + b.chain + (_ck ? '' : '（通配条目未声明 chainOf）') };
       }
       if (b.fromSet) {
         if (b.chr === '*') {
@@ -3158,7 +3213,9 @@
             if (!anyEq) return { on: false, why: '队伍中无人装备套装 ' + b.fromSet };
           }
         } else {
-          const c = cfg(b.chr) || {};
+          /* ★ v478（J-35）：与上面链门同源 —— 实名条目读自己的配置（等价旧写法一位不变）；
+             万一有人给实名条目写了 chainOf，也按同一条「配置主体」判据走（schema-check S2 会警告这种写法）。 */
+          const c = cfg(Engine.Buff.cfgOf(b) || b.chr) || {};
           if (c.set !== b.fromSet) return { on: false, why: '未装备套装 ' + b.fromSet };
         }
       }
@@ -5874,7 +5931,7 @@
          实证：`comp/露西~赞妮/z13/c3NoHack` 赞妮 z13 的 deepMult 1.5 → 1.8（比值 ×1 → ×1.2）。
          改法遵 D156「同一件事的判据收成一个函数」：主循环与两处补算循环共用本函数，不再各自写一遍。
          ★ 口径与 v369 一致：`owner` 也是角色键（weaponResoBuffs 用拼音键写）→ 必须 chrSame，不能 `!==` 比。 */
-      const ownHit = function (b) { return !(b.owner && !b.team && !chrSame(b.owner, chr)); };
+      const ownHit = function (b) { return Engine.Buff.benefitOf(b, chr); };
       /* ★ v466（112 号 J-25）：**本击读到的值**的唯一出处 —— `zoneValOf(b)`。
          为什么要有它：`erConv` + **自身型套装条目**（`chr:"*"` + fromSet）的换算主体是**受益者本人**，
          而「受益者是谁」只有走到命中这一刻才确定（通配套装条目在触发时刻只有「队里有人穿」这一个事实；
@@ -5897,12 +5954,11 @@
         if (!sd.backstage && b.scope === "backstage") continue;
         // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
         if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
-        // 武器谐振归属：非队伍类只作用于装该武器的角色
-        // v369：owner 也是角色键（weaponResoBuffs 用拼音键写）→ 必须 chrSame，不能直接 !== 比
-        // v448：判据抽成 `ownHit()`（本函数开头），与尾部两处补算循环同源
+        // 武器谐振归属 + forChr：★ v478（112 号 J-35）两条**受益面**判据合成唯一出处
+        //   `Engine.Buff.benefitOf`（hit 主循环 / 尾部两处补算循环 / TL.harmStep 共用一份）。
+        //   此前 `forChr` 这一行只写在这里，`TL.harmStep` 漏了 ⇒ 通配条目 `lbk_hb30` 白给队友的
+        //   骇破响应加 30 点（C347 实测 58,182.376350 → 74,050.297172）。
         if (!ownHit(b)) continue;
-        // forChr：只对指定角色生效（如【同奏增益】只给「可响应同奏」的角色）
-        if (b.forChr && !(Array.isArray(b.forChr) ? b.forChr : [b.forChr]).some(function (c) { return chrSame(c, chr); })) continue;
         // 角色专属：没有 team/forChr/scope:team|onfield 的 buff，只作用于归属角色
         // （修复 v308：zan_bp/fei_echo_elem 等自身被动此前会加到全队）
         if (b.chr && b.chr !== "*" && !b.team && b.scope !== "team" && b.scope !== "onfield" && !b.forChr) {
@@ -6488,8 +6544,25 @@
         if (b.needFlag || b.cond) continue;   // 条件链：不预加载，等轴行判定（数值条件 / 勾选「满足」）
         if (b.dur >= 999 && !b.once && inAxis && !b.skills) {
           // v369：链数/套装判定按 buff 归属角色的配置读 —— 走 canonKey（数据里 10 个角色写的是拼音键）
-          if (b.chain) { var c1 = echoCfg(b.chr); if ((c1.chain || 0) < b.chain) continue; }
-          if (b.fromSet) { var c2 = echoCfg(b.chr); if (c2.set !== b.fromSet) continue; }
+          // ★ v478（112 号 J-35）：这两句与 `Engine.Buff.isActive` **同源**（`Engine.Buff.cfgOf`）——
+          //   旧写法读 `echoCfg(b.chr)`，通配条目（`chr:"*"`）恒读到 `{}` ⇒ 链门恒假、套装门恒不符
+          //   ⇒ 常驻通配套装条目**从不预加载**（本批探针实测：`wjltzy_p5a`/`ylhc_p2` 预加载条数都是 0）。
+          //   它们靠 `triggerBuffs` 每事件兜底（`skill:"任意"`），所以数字本来就没变，但这是「写了没人读」的第 2 处。
+          if (b.chain) {
+            var _pk = Engine.Buff.cfgOf(b);
+            var c1 = _pk ? echoCfg(_pk) : {};
+            if ((c1.chain || 0) < b.chain) continue;
+          }
+          if (b.fromSet) {
+            if (b.chr === "*") {
+              // 与 `isActive` 的 `chr:"*"` 套装分支同一句话：**队里有人穿这套**（`wear:true` 的「本人穿」在触发遍判）
+              var _anySet = false;
+              axisChrs.forEach(function (cc) { if (!_anySet && echoCfg(cc).set === b.fromSet) _anySet = true; });
+              if (!_anySet) continue;
+            } else {
+              var c2 = echoCfg(b.chainOf || b.chr); if (c2.set !== b.fromSet) continue;
+            }
+          }
           buffMap.set(b.id, Object.assign({}, b, { start: 0, end: 1e4 }));
           n++;
         }
@@ -6700,7 +6773,15 @@
             var hb = (ECHO_CONFIG[c] && ECHO_CONFIG[c].harmBoost) || 10;
             for (var _bi = 0; _bi < (nowActive || []).length; _bi++) {
               var _b = nowActive[_bi];
-              if (_b.zone === "harm") hb += _b.value;   // 全队谐度破坏增幅（琳奈/丽贝卡等）
+              if (_b.zone !== "harm") continue;
+              /* ★ v478（112 号 J-35 同批抓到的真事故）：这一行原来只判 `zone === "harm"`，
+                 **没有受益面判据** ⇒ 每个响应角色都会累加**所有** zone:harm 的 value。
+                 修前看不见：`lbk_hb30` 是 `chr:"丽贝卡"`，而它的触发面要求「事件主体 = 丽贝卡」，
+                 露西的轴里它从不开窗 ⇒ 进不了 nowActive。通配化之后它会在露西轴开窗 ⇒ 露西的
+                 骇破响应白吃 30 点（58,182.376350 → 74,050.297172 = ×1.272727 = 1.4/1.1）。
+                 现在与 `Engine.Damage.hit` 同一份判据（D156/D182：受益面只许有一个出处）。 */
+              if (!Engine.Buff.benefitOf(_b, c)) continue;
+              hb += _b.value;   // 全队谐度破坏增幅（琳奈/丽贝卡等）
             }
             var kind = (inter === "骇破·干涉") ? "hack" : "harm";
             var mult = (hr[kind] != null) ? hr[kind] : (hr.mult || 0);

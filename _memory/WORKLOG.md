@@ -2622,3 +2622,13 @@ KPI 未变（四把不在当前两方案），**51 项全绿**（新增 C49）�
 - 范围：`data\增益-BUFFS.js`（513→525 条）、`_scripts\test-engine.mjs`（+C513，512→513）、`_scripts\baseline\{manifest.json,cards\*,rotations\*}`（重生成）。**`鸣潮伤害模拟器.html` 一字未动**。
 - 报告 `_work\v477-onEffect主语回扫.md`；纪律 26 号 §4.80 / D279~D281；112 号 §7 回执。
 - 未做（交下批/经理）：`lbk_hb30`（方案已给）、`lx_c4_elem`／`lbk_c2_deep`（**必须改 html**）、`xlls_p5b`、`jyld_p5a`。
+
+## v478（2026-11-24）· 通配条目按「配置主体」取配置（112 号 J-35）+ `lbk_hb30` 数据修 + 补验 v477 沙箱档
+
+- 起点 `30f214a`（v477，工作区干净，未跟踪仅 `_export/` 与 112 号）；任务零沙箱档 test-engine **513 项 / exit 0**（C454 CLI 子判据 EPERM 跳过，≠通过）。
+- html 三处读点改读 `Engine.Buff.cfgOf`（isActive 链门/套装门、`TL.preloadBuffs` 链门+套装门），新增 `Engine.Buff.benefitOf`（受益面唯一出处，`hit` 主循环 + 两处补算 + `TL.harmStep` 共用）。
+- 数据：`lx_c4_elem`/`lbk_c2_deep` 通配 + `chainOf`（露西/丽贝卡）；`lbk_hb30` 通配 + `forChr:["丽贝卡"]`。
+- 卡：+2 张 J-35 成对鉴别卡（target=心，`c4MateHack` 比值 1.217341 / `c2MateHack` 1.150000）；−4 张零鉴别力的 rotation extra（实测「本人施放」路径修前修后逐位相同）。
+- baseline-gen/core 加「非参演角色 chain 归零」（跨角色链门的前提）；migrate-fingerprint 未统一（已登记遗留）。
+- 验收：test-engine **514** 项；baseline-run **1075/1075**；基线 **1,089,427 / 2,339,258 未动**；指纹 2935 行差 0；`--vs-archive` exit 1 = 真实数字差（53 行 + 4 段，逐行归因）；schema H=0；⑥⑦无；rb 0；phase-fields PASS；domtest 9/9。
+- 报告 `_work\v478-通配配置读取.md`；112 号标回执；26 号 §4.81 / D282~D284。

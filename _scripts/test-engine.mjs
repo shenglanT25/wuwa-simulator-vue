@@ -24883,6 +24883,147 @@ ${INJ}
   } catch (e) { n513 = String(e.message); }
   add("C513", "套装判据:同形套装onEffect主语回扫(v477)", c513, n513);
 
+  // ==========================================================================
+  //  C514 · 通配条目按「配置主体」取配置（v478 · 112 号 J-35）
+  // --------------------------------------------------------------------------
+  //  第三层通配坑（第一层 = 面板 ER，v466 erConv 双半；第二层 = 实例归属，v474 selfSetOwnedBy）：
+  //    `chr:"*"` 的条目一旦带 `chain`，旧写法在 `isActive` 里读 `cfg(b.chr)` = `cfg("*")` = `{}`
+  //    ⇒ `0 < N` **恒假** ⇒ 条目**写了等于没写**（静默失效）。本批探针改前实测：
+  //    `chr:"*"` + `chain:4` 在「露西 4 链 + 队友已施加骇破」仍返回 `{on:false, why:"链数不足 0/4"}`。
+  //  修法（本断言的判定对象）：`Engine.Buff.cfgOf(b)` = 唯一出处（`chainOf` → 实名 `chr` → null），
+  //    `isActive` 链门与 `TL.preloadBuffs` 的链门/套装门都改读它；数据侧两条队伍型条款
+  //    （`lx_c4_elem` / `lbk_c2_deep`）显式声明 `chainOf` 并通配化。
+  //  六组：
+  //    ① 形状：两条 item 的 (chr/chainOf/chain/onEffect/scope) 逐字 + `lbk_hb30` 的 `forChr` 钉死；
+  //       全库契约「通配 + chain ⇒ 必须写 chainOf（且是真角色）」= 0 违规（schema-check S2 也装了同一颗牙）。
+  //    ② 引擎唯一出处（源码剥注释后）：有 `Engine.Buff.cfgOf`；`isActive` 用 `Engine.Buff.cfgOf(b)`；
+  //       旧的 `cfg(b.chr)` / `preloadBuffs` 里的 `echoCfg(b.chr)` 都不再出现。
+  //    ③ 链门按 owner：owner 4 链 + **队友事件** ⇒ on；owner 0 链 ⇒ off（链门还在，不是白开）。
+  //    ④ 反向自证：把 `chainOf` 摘成 `"*"`（等价旧行为 `cfg("*")`）⇒ 同一 ctx 立刻 off；还原逐位。
+  //    ⑤ `lbk_hb30` 受益面钉死：直调 `Engine.Damage.hit`，丽贝卡吃 +30（68,956.890 → 87,763.315 = ×1.4/1.1），
+  //       赞妮一位不变（`forChr` 过滤没被通配化顺手拆掉）。
+  //    ⑥ 预载同源：`wjltzy_p5a`（通配 + fromSet + dur 999）在「队里有人穿」时预加载 1 条、没人穿时 0 条
+  //       （改前恒 0 —— 靠 triggerBuffs 每事件兜底，所以数字没变，属「写了没人读」第 2 处）。
+  //    ⑦ 卡侧鉴别力：`comp/心~丽贝卡/a08/c4MateHack` 的吃/中侧账本必须含 `lx_c4_elem`，
+  //       且摘掉 `chainOf` 后吃/中侧**掉回 10,405.447**（修前实测值）、还原后回到 11,478.173。
+  // ==========================================================================
+  let c514 = false, n514 = "";
+  try {
+    const html514 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    const sh514 = JSON.parse(run(`(function(){
+      var g = function(id){ var b = null; (window.DATA_BUFFS || []).forEach(function(x){ if (x.id === id) b = x; }); return b; };
+      var wc = (window.DATA_BUFFS || []).filter(function(b){ return b.chr === "*" && b.chain; })
+        .map(function(b){ return { id: b.id, chain: b.chain, co: b.chainOf || null }; });
+      var ch = (window.DATA_CHAR_DB || []).map(function(c){ return c.k; });
+      var bad = wc.filter(function(x){ return !x.co || ch.indexOf(x.co) < 0; }).map(function(x){ return x.id; });
+      var lx = g("lx_c4_elem"), lb = g("lbk_c2_deep"), hb = g("lbk_hb30");
+      return JSON.stringify({ lx: lx, lb: lb, hb: hb, wc: wc, bad: bad });
+    })()`));
+    const lx514 = sh514.lx, lb514 = sh514.lb, hb514 = sh514.hb;
+    // ① 形状
+    const shapeOk = !!lx514 && lx514.chr === "*" && lx514.chainOf === "露西" && Number(lx514.chain) === 4
+      && lx514.onEffect === "骇破·偏移" && lx514.scope === "team"
+      && !!lb514 && lb514.chr === "*" && lb514.chainOf === "丽贝卡" && Number(lb514.chain) === 2
+      && lb514.onEffect === "骇破·偏移" && lb514.scope === "team"
+      && !!hb514 && hb514.chr === "*" && !hb514.chain && !hb514.chainOf
+      && JSON.stringify(hb514.forChr) === JSON.stringify(["丽贝卡"]) && hb514.onEffect === "骇破·偏移"
+      && sh514.wc.length === 2 && sh514.bad.length === 0;
+    // ② 引擎唯一出处
+    const srcOk = /Engine\.Buff\.cfgOf\s*=\s*function/.test(html514)
+      && /const _ck = Engine\.Buff\.cfgOf\(b\);/.test(html514)
+      && !/const c = cfg\(b\.chr\) \|\| \{\};/.test(html514)
+      && !/var c1 = echoCfg\(b\.chr\)/.test(html514);
+    // ③④ 直调 isActive（链数由本次临时设置决定，尾部整键还原）
+    const chainPrev = JSON.parse(run(`JSON.stringify({ lx: ECHO_CONFIG["露西"].chain, lb: ECHO_CONFIG["丽贝卡"].chain })`));
+    const on514 = (bid, evChr, applied, patch) => {
+      const b = JSON.parse(run(`JSON.stringify((function(){ var x=null; (window.DATA_BUFFS||[]).forEach(function(y){ if(y.id===${JSON.stringify(bid)}) x=y; }); return x; })())`));
+      const bb = Object.assign({}, b, patch || {});
+      return JSON.parse(run(`(function(){
+        var b = ${JSON.stringify(bb)};
+        var ctx = { ev: { t: 1, chr: ${JSON.stringify(evChr)}, skill: "z31" },
+          axisChrs: new Set(["露西", "丽贝卡"]), targetState: {},
+          appliedEffects: new Set(${JSON.stringify(applied)}),
+          cfg: function(c){ return ECHO_CONFIG[c] || {}; } };
+        return JSON.stringify(Engine.Buff.isActive(b, ctx));
+      })()`));
+    };
+    run(`ECHO_CONFIG["露西"].chain = 4; ECHO_CONFIG["丽贝卡"].chain = 2;`);
+    const a514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"]);          // 队友施加 + owner 4 链
+    const b514 = on514("lbk_c2_deep", "露西", ["骇破·偏移"]);           // 队友施加 + owner 2 链
+    const c514r = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], { chainOf: "*" });   // 反向：摘掉 chainOf
+    const d514r = on514("lbk_c2_deep", "露西", ["骇破·偏移"], { chainOf: "*" });
+    run(`ECHO_CONFIG["露西"].chain = 0; ECHO_CONFIG["丽贝卡"].chain = 0;`);
+    const g514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"]);          // owner 0 链 ⇒ 必须 off
+    run(`ECHO_CONFIG["露西"].chain = ${chainPrev.lx}; ECHO_CONFIG["丽贝卡"].chain = ${chainPrev.lb};`);
+    const chainBack = JSON.parse(run(`JSON.stringify({ lx: ECHO_CONFIG["露西"].chain, lb: ECHO_CONFIG["丽贝卡"].chain })`));
+    const gateOk = a514.on === true && b514.on === true && g514.on === false
+      && c514r.on === false && d514r.on === false
+      && /链数不足 0\/4/.test(c514r.why || "") && /链数不足 0\/2/.test(d514r.why || "")
+      && chainBack.lx === chainPrev.lx && chainBack.lb === chainPrev.lb;
+    // ⑤ lbk_hb30 的受益面（forChr）没被通配拆掉
+    const hbHit = (who) => JSON.parse(run(`(function(){
+      var b = null; (window.DATA_BUFFS||[]).forEach(function(y){ if (y.id === "lbk_hb30") b = y; });
+      window.__c514hb = window.__c514hb || 0;
+      var r = Engine.Damage.hit(${JSON.stringify(who)}, "谐1", [b], 1000, null, 1, 0);
+      return JSON.stringify({ dmg: r.dmgVal });
+    })()`));
+    const bare514 = (who) => JSON.parse(run(`(function(){
+      var r = Engine.Damage.hit(${JSON.stringify(who)}, "谐1", [], 1000, null, 1, 0);
+      return JSON.stringify({ dmg: r.dmgVal });
+    })()`));
+    const lbk514 = hbHit("丽贝卡"), lbkBare514 = bare514("丽贝卡");
+    const zan514 = hbHit("赞妮"), zanBare514 = bare514("赞妮");
+    const forChrOk = Math.abs(lbk514.dmg / lbkBare514.dmg - 1.4 / 1.1) < 1e-9
+      && Math.abs(zan514.dmg - zanBare514.dmg) < 1e-9;
+    // ⑥ 预载同源（通配 + fromSet + dur 999）
+    const setPrev = run(`String(ECHO_CONFIG["布兰特"].set || "")`);
+    const pre514 = (setId) => Number(run(`(function(setId){
+      ECHO_CONFIG["布兰特"].set = setId;
+      var b = null; (window.DATA_BUFFS||[]).forEach(function(y){ if (y.id === "wjltzy_p5a") b = y; });
+      var m = new Map();
+      return TL.preloadBuffs([b], new Set(["布兰特"]), new Set(["布兰特"]), m);
+    })(${JSON.stringify(setId)})`));
+    const p514on = pre514("wjltzy"), p514off = pre514("xmzs");
+    run(`ECHO_CONFIG["布兰特"].set = ${JSON.stringify(setPrev)};`);
+    const preloadOk = p514on === 1 && p514off === 0 && run(`String(ECHO_CONFIG["布兰特"].set || "")`) === setPrev;
+    // ⑦ 卡侧鉴别力（反向：摘 chainOf ⇒ 掉回修前 10,405.447；还原 ⇒ 11,478.173）
+    const cardLu = JSON.parse(fs470.readFileSync(path.join(WS, "_scripts", "baseline", "cards", "露西.json"), "utf8"));
+    const cc514 = (cardLu.comps || []).filter((c) => c.id === "comp/心~丽贝卡/a08/c4MateHack")[0];
+    const ccSpecs = (cc514 && cc514.panels || []).map((p) => p.spec);
+    const ccRows = [{ t: 0.5, chr: "丽贝卡", skill: "z31" }, { t: 2.0, chr: "心", skill: "a08" }].map(full470);
+    const runCc = () => withSpecs470(ccSpecs, () => {
+      run(`ECHO_CONFIG["露西"].chain = 4;`);
+      const r = axis470(ccRows);
+      const h = r.hits.filter((x) => x.chr === "心" && x.sid === "a08")[0] || {};
+      return { dmg: h.dmg, ids: h.ids || [] };
+    });
+    bufStash470("lx_c4_elem");
+    const ccBase = runCc();
+    bufPatch470("lx_c4_elem", { chainOf: "*" });
+    const ccBad = runCc();
+    bufReset470("lx_c4_elem");
+    const ccBack = runCc();
+    const cardOk = !!cc514 && Math.abs(ccBase.dmg - 11478.173) < 1e-3 && ccBase.ids.indexOf("lx_c4_elem") >= 0
+      && Math.abs(ccBad.dmg - 10405.447) < 1e-3 && ccBad.ids.indexOf("lx_c4_elem") < 0
+      && Math.abs(ccBack.dmg - ccBase.dmg) < 1e-9
+      && Math.abs(cc514.expect.targetDmg - ccBase.dmg) < 1e-3;
+    c514 = shapeOk && srcOk && gateOk && forChrOk && preloadOk && cardOk;
+    n514 = `①形状：lx_c4_elem chr="*"+chainOf=${lx514 && lx514.chainOf}+chain=${lx514 && lx514.chain}、`
+      + `lbk_c2_deep chainOf=${lb514 && lb514.chainOf}+chain=${lb514 && lb514.chain}、`
+      + `lbk_hb30 forChr=[${hb514 && (hb514.forChr || []).join("/")}]+无链门；全库「通配+chain」${sh514.wc.length} 条、`
+      + `缺 chainOf / 非角色 ${sh514.bad.length} 条 = ${sh514.bad.join("/") || "无"}`
+      + `｜②源码唯一出处 Engine.Buff.cfgOf：${srcOk}（isActive 读 _ck、旧 cfg(b.chr)/echoCfg(b.chr) 已无）`
+      + `｜③链门按 owner：露西 4 链+队友事件=${a514.on}、丽贝卡 2 链+队友事件=${b514.on}、owner 0 链=${g514.on}（须 false）`
+      + `｜④反向：摘 chainOf ⇒ ${c514r.on}/${d514r.on}（why=${c514r.why}）`
+      + `｜⑤lbk_hb30 forChr：丽贝卡 ${lbkBare514.dmg.toFixed(3)}→${lbk514.dmg.toFixed(3)}（×${(lbk514.dmg / lbkBare514.dmg).toFixed(6)} = 1.4/1.1）、`
+      + `赞妮 ${zanBare514.dmg.toFixed(3)}→${zan514.dmg.toFixed(3)}（须一位不变）`
+      + `｜⑥预载：队里穿 wjltzy=${p514on} 条 / 穿别的=${p514off} 条`
+      + `｜⑦卡侧：c4MateHack 吃/中 ${(ccBad.dmg || 0).toFixed(3)}(摘 chainOf) / ${(ccBase.dmg || 0).toFixed(3)}（还原 ${(ccBack.dmg || 0).toFixed(3)}，卡值 ${cc514 && cc514.expect.targetDmg}）`
+      + `｜判定 flag：形状=${shapeOk} 源码=${srcOk} 链门=${gateOk} forChr=${forChrOk} 预载=${preloadOk} 卡=${cardOk}`;
+  } catch (e) { n514 = String(e.message); }
+  add("C514", "通配判据:通配条目按配置主体取配置(v478)", c514, n514);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

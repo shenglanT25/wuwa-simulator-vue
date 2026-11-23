@@ -1331,3 +1331,11 @@ v361 的 −22,972 / −1,231 是属性过滤生效，都不是退化；必须�
   icacls "C:\002START" /setintegritylevel "(OI)(CI)L"   # PowerShell 里括号必须加引号
   ```
   第二条是关键（低 IL 才能写）；`Get-Acl` 的 Owner 若不是当前用户，第一条也必需。
+
+### v478（J-35）· 通配条目的「配置主体」与「受益面」各只许有一个出处（26 号 §4.81 / D282~D284）
+
+- `chr:"*"` + 链门 ⇒ 数据必须写 `chainOf`（schema-check S2 硬契约），引擎用 `Engine.Buff.cfgOf(b)` 唯一取配置主体（`chainOf`→实名 `chr`→`null`；`null` 保持旧行为 `{}` ⇒ 恒假，不放宽）。队伍型条款的链门**按条目所属角色**判。
+- 「受益面」只许一个出处 `Engine.Buff.benefitOf(b, chr)`，`hit` 主循环 / 两处补算循环 / `TL.harmStep` 共用。**放宽任一触发面后，必须把「按 zone 汇总」的汇总点扫一遍**（v478 实测：`harmStep` 漏判 ⇒ 露西骇破响应白吃丽贝卡 30 点）。
+- 派单说「现状失效 ⇒ 修好会涨」必须实测复核：v478 两条条目修前是**实名**、持有者自己施放时本就生效，只有「持有链的角色从不施放」才显形 —— 成对卡的 target 不能是持有者。
+- 工具隔离：「参演角色集合」只许一份口径（`baseline/core.mjs::installPanels` 已补非参演角色 `chain` 归零；`migrate-fingerprint` 未统一，登记遗留）。
+- 验收基线：test-engine **514** 项起、baseline-run **1075/1075** 起、基线 **1,089,427 / 2,339,258**（未动）。

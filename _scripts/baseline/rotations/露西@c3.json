@@ -445,6 +445,7 @@
     "idx": 18,
     "dmg": 0,
     "buffIds": [
+     "lbk_hb30",
      "lx_c1_atk",
      "lx_c3_cdm",
      "lx_c3_mult",

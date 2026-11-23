@@ -5,11 +5,11 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-11-23T17:52:33.813Z",
+ "generatedAt": "2026-11-23T18:24:01.070Z",
  "engine": {
-  "git": "b247d03",
+  "git": "30f214a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
+  "htmlSha": "d10a090e41d3322890ac04c4e9213d6dac54a885df85cac4a0d44c91a800abf0",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
