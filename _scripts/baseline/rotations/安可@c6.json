@@ -208,8 +208,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 147279,
-  "cumRaw": 147278.591,
+  "cum": 166430,
+  "cumRaw": 166429.697,
   "hits": [
    {
     "sid": "a01",
@@ -225,11 +225,12 @@
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 34008.845,
+    "dmg": 38261.723,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__5_skill_52",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -237,11 +238,12 @@
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 15219.447,
+    "dmg": 17537.13,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__5_skill_52",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -249,11 +251,12 @@
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 8885.994,
+    "dmg": 10137.543,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__5_skill_52",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -261,11 +264,12 @@
    {
     "sid": "a22",
     "idx": 5,
-    "dmg": 8453.573,
+    "dmg": 9627.68,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__5_skill_52",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -273,11 +277,12 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 18234.652,
+    "dmg": 20348.406,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__5_skill_52",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -285,12 +290,13 @@
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 39909.886,
+    "dmg": 45278.929,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__4_elem_51",
      "ch__5_skill_52",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -298,13 +304,14 @@
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 10431.303,
+    "dmg": 11834.618,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__4_elem_51",
      "ch__5_skill_52",
      "ch__6_atk_53",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -312,13 +319,14 @@
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 9431.252,
+    "dmg": 10700.03,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
      "ch__4_elem_51",
      "ch__5_skill_52",
      "ch__6_atk_53",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]

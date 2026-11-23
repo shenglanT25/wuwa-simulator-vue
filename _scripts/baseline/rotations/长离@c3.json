@@ -225,8 +225,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 319001,
-  "cumRaw": 319001.201,
+  "cum": 353315,
+  "cumRaw": 353314.942,
   "hits": [
    {
     "sid": "a01",
@@ -267,9 +267,10 @@
    {
     "sid": "e1",
     "idx": 5,
-    "dmg": 28798.201,
+    "dmg": 32174.309,
     "buffIds": [
      "ch__1_deep_36",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -277,10 +278,11 @@
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 24208.889,
+    "dmg": 27046.977,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c2_crit",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -288,10 +290,11 @@
    {
     "sid": "a21",
     "idx": 7,
-    "dmg": 15216.306,
+    "dmg": 16965.977,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c2_crit",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -299,10 +302,11 @@
    {
     "sid": "z21",
     "idx": 8,
-    "dmg": 55826.799,
+    "dmg": 62125.422,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c2_crit",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -310,10 +314,11 @@
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 101988.877,
+    "dmg": 113666.993,
     "buffIds": [
      "ch__3_deep_37",
      "cl_c2_crit",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -321,11 +326,12 @@
    {
     "sid": "z21",
     "idx": 10,
-    "dmg": 63868.113,
+    "dmg": 70812.815,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c2_crit",
      "cl_r1_yanfei",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -333,9 +339,10 @@
    {
     "sid": "变1",
     "idx": 11,
-    "dmg": 8665.825,
+    "dmg": 10094.257,
     "buffIds": [
      "cl_c2_crit",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -348,6 +355,7 @@
      "cl_c2_crit",
      "cl_yy_elemdeep",
      "cl_yy_skdeep",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]

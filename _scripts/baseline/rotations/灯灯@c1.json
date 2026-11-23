@@ -223,8 +223,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 123056,
-  "cumRaw": 123056.021,
+  "cum": 129531,
+  "cumRaw": 129531.248,
   "hits": [
    {
     "sid": "a01",
@@ -287,8 +287,9 @@
    {
     "sid": "a41",
     "idx": 7,
-    "dmg": 16731.197,
+    "dmg": 18038.322,
     "buffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "dd_t_elem",
      "st_dd_c1",
@@ -299,8 +300,9 @@
    {
     "sid": "a51",
     "idx": 8,
-    "dmg": 11486.668,
+    "dmg": 12384.064,
     "buffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "dd_t_elem",
      "st_dd_c1",
@@ -311,8 +313,9 @@
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 48313.623,
+    "dmg": 51715.99,
     "buffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "dd_t_elem",
      "st_dd_c1",
@@ -323,8 +326,9 @@
    {
     "sid": "变1",
     "idx": 10,
-    "dmg": 7712.086,
+    "dmg": 8314.593,
     "buffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "dd_t_elem",
      "st_dd_c1",
@@ -337,6 +341,7 @@
     "idx": 11,
     "dmg": 0,
     "buffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "dd_t_elem",
      "st_dd_c1",
@@ -347,8 +352,9 @@
    {
     "sid": "a32",
     "idx": 12,
-    "dmg": 3402.646,
+    "dmg": 3668.478,
     "buffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "dd_t_elem",
      "st_dd_c1",

@@ -248,8 +248,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 253995,
-  "cumRaw": 253994.694,
+  "cum": 288269,
+  "cumRaw": 288268.768,
   "hits": [
    {
     "sid": "a1",
@@ -290,8 +290,9 @@
    {
     "sid": "z1",
     "idx": 5,
-    "dmg": 6859.081,
+    "dmg": 7401.158,
     "buffIds": [
+     "ckml_p5a_相里要",
      "st_xly_pass2",
      "wp:相里要:top:elem:ALL"
     ]
@@ -299,9 +300,11 @@
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 6789.213,
+    "dmg": 8224.565,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:top:elem:ALL"
     ]
@@ -309,9 +312,11 @@
    {
     "sid": "e11",
     "idx": 7,
-    "dmg": 13307.615,
+    "dmg": 16179.762,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:top:elem:ALL",
      "xly_ruizhi_elem"
@@ -320,9 +325,11 @@
    {
     "sid": "r1",
     "idx": 8,
-    "dmg": 67741.028,
+    "dmg": 78325.564,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -332,9 +339,11 @@
    {
     "sid": "r2",
     "idx": 9,
-    "dmg": 5529.493,
+    "dmg": 6393.477,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -344,9 +353,11 @@
    {
     "sid": "r3",
     "idx": 10,
-    "dmg": 11259.521,
+    "dmg": 13018.821,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -356,9 +367,11 @@
    {
     "sid": "r5",
     "idx": 11,
-    "dmg": 30430.342,
+    "dmg": 34010.382,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -369,9 +382,11 @@
    {
     "sid": "r6",
     "idx": 12,
-    "dmg": 18406.25,
+    "dmg": 21209.232,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -381,9 +396,11 @@
    {
     "sid": "e21",
     "idx": 13,
-    "dmg": 39932.726,
+    "dmg": 44540.348,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -394,9 +411,11 @@
    {
     "sid": "e21",
     "idx": 14,
-    "dmg": 3194.618,
+    "dmg": 3563.228,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -407,9 +426,11 @@
    {
     "sid": "e21",
     "idx": 15,
-    "dmg": 3194.618,
+    "dmg": 3563.228,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -420,9 +441,11 @@
    {
     "sid": "e21",
     "idx": 16,
-    "dmg": 3194.618,
+    "dmg": 3563.228,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -433,9 +456,11 @@
    {
     "sid": "e21",
     "idx": 17,
-    "dmg": 3194.618,
+    "dmg": 3563.228,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -446,9 +471,11 @@
    {
     "sid": "e21",
     "idx": 18,
-    "dmg": 3194.618,
+    "dmg": 3563.228,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -459,9 +486,11 @@
    {
     "sid": "e21",
     "idx": 19,
-    "dmg": 3194.618,
+    "dmg": 3563.228,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -472,9 +501,11 @@
    {
     "sid": "空11",
     "idx": 20,
-    "dmg": 10631.608,
+    "dmg": 12210.56,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -484,9 +515,11 @@
    {
     "sid": "变1",
     "idx": 21,
-    "dmg": 7368.509,
+    "dmg": 8803.933,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -499,6 +532,8 @@
     "dmg": 0,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
@@ -511,6 +546,8 @@
     "dmg": 2422.286,
     "buffIds": [
      "ch__2_cdm_34",
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",

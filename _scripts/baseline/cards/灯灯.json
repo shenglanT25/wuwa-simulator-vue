@@ -5,9 +5,9 @@
  "canonKey": "灯灯",
  "elem": "导电",
  "role": "主C/副C（",
- "generatedAt": "2026-11-23T11:57:31.259Z",
+ "generatedAt": "2026-11-23T13:25:10.953Z",
  "engine": {
-  "git": "1c78415",
+  "git": "b779875",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -534,17 +534,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 15859.78,
+     "dmg": 17166.905,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 15859.78,
+       "dmg": 17166.905,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_灯灯",
       "dd_t_atk",
       "wp:灯灯:0",
       "wp:灯灯:top:er"
@@ -552,17 +553,18 @@
     },
     {
      "chain": 1,
-     "dmg": 15859.78,
+     "dmg": 17166.905,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 15859.78,
+       "dmg": 17166.905,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_灯灯",
       "dd_t_atk",
       "st_dd_c1",
       "wp:灯灯:0",
@@ -571,17 +573,18 @@
     },
     {
      "chain": 2,
-     "dmg": 17667.396,
+     "dmg": 19123.5,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 17667.396,
+       "dmg": 19123.5,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_灯灯",
       "dd_c2_def",
       "dd_t_atk",
       "st_dd_c1",
@@ -591,17 +594,18 @@
     },
     {
      "chain": 3,
-     "dmg": 17667.396,
+     "dmg": 19123.5,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 17667.396,
+       "dmg": 19123.5,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_灯灯",
       "dd_c2_def",
       "dd_t_atk",
       "st_dd_c1",
@@ -611,18 +615,19 @@
     },
     {
      "chain": 4,
-     "dmg": 20579.604,
+     "dmg": 22035.708,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 20579.604,
+       "dmg": 22035.708,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__4_skill_64",
+      "ckml_p5b_灯灯",
       "dd_c2_def",
       "dd_t_atk",
       "st_dd_c1",
@@ -632,18 +637,19 @@
     },
     {
      "chain": 5,
-     "dmg": 20579.604,
+     "dmg": 22035.708,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 20579.604,
+       "dmg": 22035.708,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__4_skill_64",
+      "ckml_p5b_灯灯",
       "dd_c2_def",
       "dd_t_atk",
       "st_dd_c1",
@@ -653,19 +659,20 @@
     },
     {
      "chain": 6,
-     "dmg": 22033.604,
+     "dmg": 23592.586,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 366.62,
-       "dmg": 22033.604,
+       "dmg": 23592.586,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__4_skill_64",
       "ch__6_atk_65",
+      "ckml_p5b_灯灯",
       "dd_c2_def",
       "dd_t_atk",
       "st_dd_c1",
@@ -677,7 +684,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=17667.396 / c4=20579.604 / c6=22033.604（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=19123.500 / c4=22035.708 / c6=23592.586（共 4 档）"
   },
   {
    "id": "case/灯灯/r1",
@@ -1996,32 +2003,33 @@
     }
    ],
    "expect": {
-    "targetDmg": 4128.25,
+    "targetDmg": 4468.49,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 95.43,
-      "dmg": 4128.25,
+      "dmg": 4468.49,
       "auto": 0
      }
     ],
     "soloDmg": 3982.414,
     "soloHits": 1,
     "targetBuffIds": [
+     "ckml_p5b_灯灯",
      "dd_t_atk",
      "wp:灯灯:0",
      "wp:灯灯:top:er"
     ],
-    "ratio": 1.03662,
+    "ratio": 1.122055618,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.02,
-     1.12
+     1.089,
+     1.156
     ]
    },
-   "note": "固有 奔赴「施放强化·前扑/强化·后撤时 5 秒内攻击+10%」→ 紧随的 a01 吃",
+   "note": "固有 奔赴「施放强化·前扑/强化·后撤时 5 秒内攻击+10%」→ 紧随的 a01 吃。★ v471 改口（D187 自算，不是抄实测）：a41 是**共鸣技能**，v471 接的【彻空冥雷】5 件套第 2 层（导电 +15%）只在**吃侧**开（对照组 solo 只有 a01）⇒ 新比值 = 1.03662 × (1.82 + 0.15)/1.82 = 1.03662 × 1.0824176 = **1.122056**（1.82 = 灯灯 a01 的增伤桶底，实测 detail.dmgMult 逐位核对；比例子 0.15 只来自 ckml_p5b）。区间按 D187① 的 ±3% 相对容差取 ⇒ [1.089, 1.156]。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

@@ -5,9 +5,9 @@
  "canonKey": "长离",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-23T11:57:31.543Z",
+ "generatedAt": "2026-11-23T13:25:11.055Z",
  "engine": {
-  "git": "1c78415",
+  "git": "b779875",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -241,126 +241,133 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 27672.832,
+     "dmg": 31048.94,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 27672.832,
+       "dmg": 31048.94,
        "auto": 0
       }
      ],
      "buffIds": [
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 28798.201,
+     "dmg": 32174.309,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 28798.201,
+       "dmg": 32174.309,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 28798.201,
+     "dmg": 32174.309,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 28798.201,
+       "dmg": 32174.309,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 28798.201,
+     "dmg": 32174.309,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 28798.201,
+       "dmg": 32174.309,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 28798.201,
+     "dmg": 32174.309,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 28798.201,
+       "dmg": 32174.309,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 28798.201,
+     "dmg": 32174.309,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 28798.201,
+       "dmg": 32174.309,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 36207.176,
+     "dmg": 40451.862,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 409.4,
-       "dmg": 36207.176,
+       "dmg": 40451.862,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c6_def",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
@@ -369,7 +376,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=28798.201 / c6=36207.176（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=32174.309 / c6=40451.862（共 3 档）"
   },
   {
    "id": "case/长离/a11",
@@ -389,124 +396,130 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 19921.87,
+     "dmg": 22352.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 19921.87,
+       "dmg": 22352.355,
        "auto": 0
       }
      ],
      "buffIds": [
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 20732.032,
+     "dmg": 23162.516,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 20732.032,
+       "dmg": 23162.516,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 24208.889,
+     "dmg": 27046.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 24208.889,
+       "dmg": 27046.977,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 24208.889,
+     "dmg": 27046.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 24208.889,
+       "dmg": 27046.977,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 24208.889,
+     "dmg": 27046.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 24208.889,
+       "dmg": 27046.977,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 24208.889,
+     "dmg": 27046.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 24208.889,
+       "dmg": 27046.977,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 30437.162,
+     "dmg": 34005.411,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 294.73,
-       "dmg": 30437.162,
+       "dmg": 34005.411,
        "auto": 0
       }
      ],
@@ -514,6 +527,7 @@
       "ch__1_deep_36",
       "cl_c2_crit",
       "cl_c6_def",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
@@ -522,7 +536,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=20732.032 / c2=24208.889 / c6=30437.162（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=23162.516 / c2=27046.977 / c6=34005.411（共 4 档）"
   },
   {
    "id": "case/长离/a21",
@@ -542,124 +556,130 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 12281.762,
+     "dmg": 13780.147,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 12281.762,
+       "dmg": 13780.147,
        "auto": 0
       }
      ],
      "buffIds": [
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 12781.224,
+     "dmg": 14279.609,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 12781.224,
+       "dmg": 14279.609,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 14924.695,
+     "dmg": 16674.366,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 14924.695,
+       "dmg": 16674.366,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 14924.695,
+     "dmg": 16674.366,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 14924.695,
+       "dmg": 16674.366,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 14924.695,
+     "dmg": 16674.366,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 14924.695,
+       "dmg": 16674.366,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 14924.695,
+     "dmg": 16674.366,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 14924.695,
+       "dmg": 16674.366,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
       "cl_c2_crit",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 18764.403,
+     "dmg": 20964.215,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 181.7,
-       "dmg": 18764.403,
+       "dmg": 20964.215,
        "auto": 0
       }
      ],
@@ -667,6 +687,7 @@
       "ch__1_deep_36",
       "cl_c2_crit",
       "cl_c6_def",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
@@ -675,7 +696,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=12781.224 / c2=14924.695 / c6=18764.403（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=14279.609 / c2=16674.366 / c6=20964.215（共 4 档）"
   },
   {
    "id": "case/长离/z21",
@@ -695,102 +716,107 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 44212.993,
+     "dmg": 49607.014,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 654.1,
-       "dmg": 44212.993,
+       "dmg": 49607.014,
        "auto": 0
       }
      ],
      "buffIds": [
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 46011,
+     "dmg": 51405.021,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 654.1,
-       "dmg": 46011,
+       "dmg": 51405.021,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 46011,
+     "dmg": 51405.021,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 654.1,
-       "dmg": 46011,
+       "dmg": 51405.021,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 46011,
+     "dmg": 51405.021,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 654.1,
-       "dmg": 46011,
+       "dmg": 51405.021,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 46011,
+     "dmg": 51405.021,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 654.1,
-       "dmg": 46011,
+       "dmg": 51405.021,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__1_deep_36",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 82501.553,
+     "dmg": 90592.584,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 981.15,
-       "dmg": 82501.553,
+       "dmg": 90592.584,
        "auto": 0
       }
      ],
@@ -798,19 +824,20 @@
       "ch__1_deep_36",
       "ch__5_deep_39",
       "cl_c5_dmg",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 103726.903,
+     "dmg": 113899.532,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 981.15,
-       "dmg": 103726.903,
+       "dmg": 113899.532,
        "auto": 0
       }
      ],
@@ -819,6 +846,7 @@
       "ch__5_deep_39",
       "cl_c5_dmg",
       "cl_c6_def",
+      "rslg_p5_长离",
       "wp:长离:0",
       "wp:长离:top:atk"
      ]
@@ -827,7 +855,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=46011.000 / c5=82501.553 / c6=103726.903（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=51405.021 / c5=90592.584 / c6=113899.532（共 4 档）"
   },
   {
    "id": "case/长离/r1",
@@ -2006,24 +2034,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 52712.998,
+    "targetDmg": 58660.309,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 654.1,
-      "dmg": 52712.998,
+      "dmg": 58660.309,
       "auto": 0
      }
     ],
-    "soloDmg": 44212.993,
+    "soloDmg": 49607.014,
     "soloHits": 1,
     "targetBuffIds": [
      "cl_r1_yanfei",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ],
-    "ratio": 1.192251291,
+    "ratio": 1.182500301,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2031,7 +2060,7 @@
      1.2
     ]
    },
-   "note": "焰羽：原文「10秒内施放重击焚身以火时攻击提升25%，施放后效果提前结束」→ r1 后 3 秒的焚身以火吃 25% 攻击",
+   "note": "焰羽：原文「10秒内施放重击焚身以火时攻击提升25%，施放后效果提前结束」→ r1 后 3 秒的焚身以火吃 25% 攻击。★ v471：本卡的比值被【熔山裂谷】5 件套挪动（1.192251 → **1.182500**，仍在区间内、不必改口）：焚身以火 z21 是「伤害类型=共鸣技能、施放类型=重击」，按项目既有口径（D233：类型词触发走「伤害类型 ∪ 施放类型」并集）它**自己也会开 rslg 的窗**（`rslg_p5_长离`），两侧各 30% 热熔；两侧的增伤桶底不同（吃侧 2.659 → 2.959、中侧 2.459 → 2.759，实测 detail.dmgMult）⇒ 比值的elem 分量从 2.659/2.459 变成 2.959/2.759。⚠ 严格按原文「使用共鸣技能时」（施放口径）z21 不该开窗；但并集是本项目对「类型词触发」的既有口径（`castOnly` 只给武器那 4 条、C463 钉着「只由 trigKind:cast 产生」），本批不另立第二套口径。**长离自己的官方轴不受影响**（e1@2.6 先开窗，之后的行本来就在窗内）。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -2260,19 +2289,20 @@
     }
    ],
    "expect": {
-    "targetDmg": 47809.007,
+    "targetDmg": 53203.028,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 654.1,
-      "dmg": 47809.007,
+      "dmg": 53203.028,
       "auto": 0
      }
     ],
-    "soloDmg": 47809.007,
+    "soloDmg": 53203.028,
     "soloHits": 1,
     "targetBuffIds": [
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ],

@@ -5,9 +5,9 @@
  "canonKey": "忌炎",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-11-23T11:57:31.659Z",
+ "generatedAt": "2026-11-23T13:25:11.108Z",
  "engine": {
-  "git": "1c78415",
+  "git": "b779875",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -825,48 +825,50 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 9877.313,
+     "dmg": 11404.733,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 9877.313,
+       "dmg": 11404.733,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     },
     {
      "chain": 1,
-     "dmg": 9877.313,
+     "dmg": 11404.733,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 9877.313,
+       "dmg": 11404.733,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_jy_c1",
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     },
     {
      "chain": 2,
-     "dmg": 11066.28,
+     "dmg": 12777.561,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 11066.28,
+       "dmg": 12777.561,
        "auto": 0
       }
      ],
@@ -874,18 +876,19 @@
       "ch__2_atk_41",
       "st_jy_c1",
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     },
     {
      "chain": 3,
-     "dmg": 13769.434,
+     "dmg": 15898.728,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 13769.434,
+       "dmg": 15898.728,
        "auto": 0
       }
      ],
@@ -895,18 +898,19 @@
       "jy_c3_crit",
       "st_jy_c1",
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     },
     {
      "chain": 4,
-     "dmg": 13769.434,
+     "dmg": 15898.728,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 13769.434,
+       "dmg": 15898.728,
        "auto": 0
       }
      ],
@@ -916,18 +920,19 @@
       "jy_c3_crit",
       "st_jy_c1",
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     },
     {
      "chain": 5,
-     "dmg": 13769.434,
+     "dmg": 15898.728,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 13769.434,
+       "dmg": 15898.728,
        "auto": 0
       }
      ],
@@ -937,18 +942,19 @@
       "jy_c3_crit",
       "st_jy_c1",
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     },
     {
      "chain": 6,
-     "dmg": 13769.434,
+     "dmg": 15898.728,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 13769.434,
+       "dmg": 15898.728,
        "auto": 0
       }
      ],
@@ -958,14 +964,15 @@
       "jy_c3_crit",
       "st_jy_c1",
       "wp:忌炎:0",
-      "wp:忌炎:top:elem:ALL"
+      "wp:忌炎:top:elem:ALL",
+      "xgcf_p5_忌炎"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=11066.280 / c3=13769.434（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=12777.561 / c3=15898.728（共 3 档）"
   }
  ],
  "comps": [

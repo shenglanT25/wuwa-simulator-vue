@@ -5,9 +5,9 @@
  "canonKey": "卡卡罗",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-23T11:57:31.777Z",
+ "generatedAt": "2026-11-23T13:25:11.160Z",
  "engine": {
-  "git": "1c78415",
+  "git": "b779875",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -239,113 +239,120 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 23310.597,
+     "dmg": 24780.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 391.1,
-       "dmg": 23310.597,
+       "dmg": 24780.988,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     }
@@ -353,7 +360,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 23310.597）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 24780.988）——按口径只存 1 条断言"
   },
   {
    "id": "case/卡卡罗/z21",
@@ -373,125 +380,132 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 44599.12,
+     "dmg": 48274.872,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 44599.12,
+     "dmg": 48274.872,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 44599.12,
+     "dmg": 48274.872,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 44599.12,
+     "dmg": 48274.872,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 44599.12,
+     "dmg": 48274.872,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 44599.12,
+     "dmg": 48274.872,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 53722.486,
+     "dmg": 58150.164,
      "hits": 3,
      "parts": [
       {
        "idx": 1,
        "mult": 977.69,
-       "dmg": 44599.12,
+       "dmg": 48274.872,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 100,
-       "dmg": 4561.683,
+       "dmg": 4937.646,
        "auto": 0
       },
       {
        "idx": 3,
        "mult": 100,
-       "dmg": 4561.683,
+       "dmg": 4937.646,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5a_卡卡罗",
       "wp:卡卡罗:top:er"
      ]
     }
@@ -499,7 +513,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=53722.486（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=58150.164（共 2 档）"
   },
   {
    "id": "case/卡卡罗/e1",
@@ -519,34 +533,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "st_kk_c1",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
@@ -554,17 +570,18 @@
     },
     {
      "chain": 2,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "st_kk_c1",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
@@ -572,17 +589,18 @@
     },
     {
      "chain": 3,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "st_kk_c1",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
@@ -590,17 +608,18 @@
     },
     {
      "chain": 4,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "st_kk_c1",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
@@ -608,17 +627,18 @@
     },
     {
      "chain": 5,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "st_kk_c1",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
@@ -626,17 +646,18 @@
     },
     {
      "chain": 6,
-     "dmg": 8181.908,
+     "dmg": 8828.188,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 171.9,
-       "dmg": 8181.908,
+       "dmg": 8828.188,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "st_kk_c1",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
@@ -646,7 +667,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 8181.908）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 8828.188）——按口径只存 1 条断言"
   },
   {
    "id": "case/卡卡罗/e2",
@@ -666,119 +687,126 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 12273.337,
+     "dmg": 13242.795,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.86,
-       "dmg": 12273.337,
+       "dmg": 13242.795,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_卡卡罗",
       "wp:卡卡罗:0",
       "wp:卡卡罗:top:er"
      ]
@@ -787,7 +815,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 12273.337）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 13242.795）——按口径只存 1 条断言"
   },
   {
    "id": "case/卡卡罗/变02",
@@ -1309,24 +1337,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 34858.714,
+    "targetDmg": 37057.54,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 391.1,
-      "dmg": 34858.714,
+      "dmg": 37057.54,
       "auto": 0
      }
     ],
-    "soloDmg": 23310.597,
+    "soloDmg": 24780.988,
     "soloHits": 1,
     "targetBuffIds": [
+     "ckml_p5a_卡卡罗",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:卡卡罗:top:er"
     ],
-    "ratio": 1.495402027,
+    "ratio": 1.49540204,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1715,33 +1744,34 @@
     }
    ],
    "expect": {
-    "targetDmg": 8866.117,
+    "targetDmg": 9566.442,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 171.9,
-      "dmg": 8866.117,
+      "dmg": 9566.442,
       "auto": 0
      }
     ],
-    "soloDmg": 8181.908,
+    "soloDmg": 8828.188,
     "soloHits": 1,
     "targetBuffIds": [
+     "ckml_p5b_卡卡罗",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:卡卡罗:0",
      "wp:卡卡罗:top:er"
     ],
-    "ratio": 1.083624626,
+    "ratio": 1.083624635,
     "compare": "ratio-exact",
-    "expectExact": 1.083624626,
+    "expectExact": 1.083624635,
     "expectRange": [
-     1.083624626,
-     1.083624626
+     1.083624635,
+     1.083624635
     ]
    },
-   "note": "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。＋**轻云出月 5 件套**（莫特斐穿，v465 接线）也落在「吃」这一侧：延1 后下一个登场角色 +22.5% 攻击 ⇒ 比值**不再是 ×1**，而是攻击桶比值（atk 2755.168 → 2985.568 逐位相除 = ×1.083624665；卡上按生成器同口径记 1.083624626，差 ≤2e-8 = 两侧先按 3 位小数取值再相除的舍入残差，与其余 12 张同口径）。**怒意移调的 38% 重击加深仍必须不生效** —— 若误生效，比值会再多 ×1.38，这半边的鉴别力不变。",
+   "note": "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。＋**轻云出月 5 件套**（莫特斐穿，v465 接线）也落在「吃」这一侧：延1 后下一个登场角色 +22.5% 攻击 ⇒ 比值**不再是 ×1**，而是攻击桶比值（atk 2755.168 → 2985.568 逐位相除 = ×1.083624665；卡上按生成器同口径记比值，差 ≤3e-8 = 两侧先按 3 位小数取值再相除的舍入残差，与其余 12 张同口径）。**怒意移调的 38% 重击加深仍必须不生效** —— 若误生效，比值会再多 ×1.38，这半边的鉴别力不变。★ v471 只改末位（1.083624626 → **1.083624635**）：卡卡罗的 e1 是**共鸣技能**，v471 接的【彻空冥雷】5 件套第 2 层（导电 +15%）**两侧各自由自己的 e1 触发** ⇒ 比值语义一个字没变，变的只是 3 位舍入残差（吃/中侧 8866.117/8181.908 → 9566.442/8828.188，两侧同乘 ×1.078985/×1.078986）。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

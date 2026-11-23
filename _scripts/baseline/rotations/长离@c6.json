@@ -225,8 +225,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 511168,
-  "cumRaw": 511168.058,
+  "cum": 562385,
+  "cumRaw": 562384.722,
   "hits": [
    {
     "sid": "a01",
@@ -267,10 +267,11 @@
    {
     "sid": "e1",
     "idx": 5,
-    "dmg": 36207.176,
+    "dmg": 40451.862,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c6_def",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -278,11 +279,12 @@
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 30437.162,
+    "dmg": 34005.411,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c2_crit",
      "cl_c6_def",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -290,11 +292,12 @@
    {
     "sid": "a21",
     "idx": 7,
-    "dmg": 19131.038,
+    "dmg": 21330.851,
     "buffIds": [
      "ch__1_deep_36",
      "cl_c2_crit",
      "cl_c6_def",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -302,13 +305,14 @@
    {
     "sid": "z21",
     "idx": 8,
-    "dmg": 125081.927,
+    "dmg": 136960.552,
     "buffIds": [
      "ch__1_deep_36",
      "ch__5_deep_39",
      "cl_c2_crit",
      "cl_c5_dmg",
      "cl_c6_def",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -316,11 +320,12 @@
    {
     "sid": "r1",
     "idx": 9,
-    "dmg": 128227.774,
+    "dmg": 142910.344,
     "buffIds": [
      "ch__3_deep_37",
      "cl_c2_crit",
      "cl_c6_def",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -328,7 +333,7 @@
    {
     "sid": "z21",
     "idx": 10,
-    "dmg": 142277.85,
+    "dmg": 155374.921,
     "buffIds": [
      "ch__1_deep_36",
      "ch__5_deep_39",
@@ -336,6 +341,7 @@
      "cl_c5_dmg",
      "cl_c6_def",
      "cl_r1_yanfei",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -343,10 +349,11 @@
    {
     "sid": "变1",
     "idx": 11,
-    "dmg": 9376.94,
+    "dmg": 10922.589,
     "buffIds": [
      "ch__4_atk_38",
      "cl_c2_crit",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]
@@ -360,6 +367,7 @@
      "cl_c2_crit",
      "cl_yy_elemdeep",
      "cl_yy_skdeep",
+     "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
     ]

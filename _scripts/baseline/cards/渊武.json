@@ -5,9 +5,9 @@
  "canonKey": "渊武",
  "elem": "导电",
  "role": "副C/护盾辅",
- "generatedAt": "2026-11-23T11:57:32.034Z",
+ "generatedAt": "2026-11-23T13:25:11.205Z",
  "engine": {
-  "git": "1c78415",
+  "git": "b779875",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -229,34 +229,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "wp:渊武:0",
       "wp:渊武:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er"
@@ -264,17 +266,18 @@
     },
     {
      "chain": 2,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er"
@@ -282,17 +285,18 @@
     },
     {
      "chain": 3,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er"
@@ -300,17 +304,18 @@
     },
     {
      "chain": 4,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er"
@@ -318,17 +323,18 @@
     },
     {
      "chain": 5,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er"
@@ -336,17 +342,18 @@
     },
     {
      "chain": 6,
-     "dmg": 3556.349,
+     "dmg": 3820.565,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 108.54,
-       "dmg": 3556.349,
+       "dmg": 3820.565,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er"
@@ -356,7 +363,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 3556.349）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 3820.565）——按口径只存 1 条断言"
   },
   {
    "id": "case/渊武/e21",
@@ -376,17 +383,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "wp:渊武:0",
       "wp:渊武:top:er",
       "wy_pass_jd"
@@ -394,17 +402,18 @@
     },
     {
      "chain": 1,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er",
@@ -413,17 +422,18 @@
     },
     {
      "chain": 2,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er",
@@ -432,17 +442,18 @@
     },
     {
      "chain": 3,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er",
@@ -451,17 +462,18 @@
     },
     {
      "chain": 4,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er",
@@ -470,17 +482,18 @@
     },
     {
      "chain": 5,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er",
@@ -489,17 +502,18 @@
     },
     {
      "chain": 6,
-     "dmg": 1824.308,
+     "dmg": 1959.844,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 55.678,
-       "dmg": 1824.308,
+       "dmg": 1959.844,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ckml_p5b_渊武",
       "st_yw_c1",
       "wp:渊武:0",
       "wp:渊武:top:er",
@@ -510,7 +524,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 1824.308）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 1959.844）——按口径只存 1 条断言"
   },
   {
    "id": "case/渊武/a16",
@@ -1335,24 +1349,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 11081.76,
+    "targetDmg": 11747.198,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 159.05,
-      "dmg": 11081.76,
+      "dmg": 11747.198,
       "auto": 0
      }
     ],
-    "soloDmg": 7405.604,
+    "soloDmg": 7850.296,
     "soloHits": 1,
     "targetBuffIds": [
+     "ckml_p5a_渊武",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:渊武:top:er"
     ],
-    "ratio": 1.496401914,
+    "ratio": 1.496401919,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1741,19 +1756,20 @@
     }
    ],
    "expect": {
-    "targetDmg": 1824.308,
+    "targetDmg": 1959.844,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 55.678,
-      "dmg": 1824.308,
+      "dmg": 1959.844,
       "auto": 0
      }
     ],
-    "soloDmg": 1824.308,
+    "soloDmg": 1959.844,
     "soloHits": 1,
     "targetBuffIds": [
+     "ckml_p5b_渊武",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:渊武:0",

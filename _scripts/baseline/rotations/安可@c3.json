@@ -208,8 +208,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 136510,
-  "cumRaw": 136509.888,
+  "cum": 155595,
+  "cumRaw": 155595.045,
   "hits": [
    {
     "sid": "a01",
@@ -224,10 +224,11 @@
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 29047.155,
+    "dmg": 33300.032,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -235,10 +236,11 @@
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 15219.447,
+    "dmg": 17537.13,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -246,10 +248,11 @@
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 8885.994,
+    "dmg": 10137.543,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -257,10 +260,11 @@
    {
     "sid": "a22",
     "idx": 5,
-    "dmg": 8453.573,
+    "dmg": 9627.68,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -268,10 +272,11 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 18234.652,
+    "dmg": 20348.406,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -279,10 +284,11 @@
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 36330.524,
+    "dmg": 41699.567,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -290,10 +296,11 @@
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 9335.132,
+    "dmg": 10714.708,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]
@@ -301,10 +308,11 @@
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 8299.773,
+    "dmg": 9526.341,
     "buffIds": [
      "ake_c3_hv",
      "an_c1_elem",
+     "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"
     ]

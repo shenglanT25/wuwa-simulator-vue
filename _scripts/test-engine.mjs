@@ -17952,7 +17952,9 @@ export async function runAll() {
       // ★ v462（M3b）：计数跟着 `DATA_APPROX` 走 —— 本批 +1 条 `xg_yiyi_field`（西格莉卡「队伍中登场角色」按在队近似，
       //   已接线 ⇒ wired 也 +1）。**这条断言的真实判据是「两条移出项不在榜 + 洛瑟菈 stack 形状」**，
       //   计数只是顺带钉住「清单规模没被悄悄改小」；改口径要连同 98 号 §23 一起改（113 号 §4：不许为变绿放宽）。
-      && o.n === 30 && o.wired === 12
+      // ★ v471：+2 条已接线的近似项（`liujin_p5b_dur` / `fylmzy_p3c_time`，98 号 §25）⇒ 30→**32**、wired 12→**14**；
+      //   本条真正守的三件事（两条移出项不在榜／洛瑟菈 stack 形状／`approx()` 无残留）一字未放宽。
+      && o.n === 32 && o.wired === 14
       && o.luoStack.join(",") === "juan,jiao"
       && o.luoJuanDur === 30 && o.luoJiaoDur === 30
       && o.luoJiaoBuff.length === 1 && o.luoJiaoBuff[0][0] === 'ls_jiao_cdm'
@@ -23684,6 +23686,339 @@ ${INJ}
       + `｜⑤卡网 blWin 吃/中 ${blW.expect.targetDmg}／${blW.expect.soloDmg}（比值 ${blW.expect.ratio}）与引擎逐位一致=${cardOk502 ? "✓" : "✗"}`;
   } catch (e) { n502 = String(e.message); }
   add("C502", "套装判据:奔狼燎原之焰5件套(v470)", c502, n502);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  v471 —— 三套「剩余未接」套装（v464 §2 上界排名 #7/#8/#9）＋ 两条近似项
+  //    `ckml` 彻空冥雷（导电，4 穿戴者 × **2 层**）｜`rslg` 熔山裂谷（热熔，3 穿戴者）｜
+  //    `xgcf` 啸谷长风（气动，2 穿戴者）
+  //  原文（`data\声骸-套装.js:8/7/9`，库街区官方 WIKI 合鸣 `catalogueId=1219`，**抓取时间未记**）逐字：
+  //    ckml「使用重击或共鸣技能时，各获得一层导电伤害提升15%的效果，该效果可叠加两层，每层各持续15秒。」
+  //    rslg「使用共鸣技能时，热熔伤害提升30%，持续15秒。」
+  //    xgcf「使用变奏技能登场时，气动伤害提升30%，持续15秒。」
+  //  三套共同点：p2 都是「<属性>伤害提升10%」⇒ 走 `echoBonus()` 的 `set.p2.includes(elem)` 通道
+  //    （本来就生效）⇒ 本批**只补 5 件套**，① 组钉住「该套装 id 的条目里没有 p2 型条目」防将来重复落 = 双算。
+  //  触发词都是「使用 X 时」⇒ 按既有口径走「伤害类型 ∪ 施放类型」并集（D233；本批不新造 castOnly，
+  //    `castOnly` 只由武器 `trigKind:"cast"` 产生，C463 钉着这一点）。
+  //  C503 = ckml｜C504 = rslg｜C505 = xgcf｜C506 = `liujin_p5b_dur`（40% 时长）｜C507 = `fylmzy_p3c_time`（16% 时点）
+  //  ── 共用助手（复用 C500 那批：axis470 / withSpecs470 / bufStash470 / bufPatch470 / bufReset470 / card470 / rot470 / row470）
+  // ═══════════════════════════════════════════════════════════════════════════
+  // DATA_APPROX 的开关 / 手填（D244：每个编号尾部都比「还原后 == 起点」）
+  const apxOn470 = (id) => run(`(function(id){ return window.Approx.on(id); })(${JSON.stringify(id)})`);
+  const apxSet470 = (id, v) => run(`(function(id,v){ window.Approx.set(id, !!v); return window.Approx.on(id); })(${JSON.stringify(id)},${v ? 1 : 0})`);
+  const apxVal470 = (id, k, v) => run(`(function(id,k,v){ window.Approx.setVal(id,k,v); return JSON.stringify(window.Approx.raw(id,k)); })(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(v)})`);
+  const apxItem470 = (id) => JSON.parse(run(`(function(id){
+    var it = ((window.DATA_APPROX||{}).items||[]).filter(function(x){ return x && x.id === id; })[0] || null;
+    return JSON.stringify(it); })(${JSON.stringify(id)})`));
+  const docHas470 = (rel, needle) => String(fs470.readFileSync(path.join(WS, rel), "utf8")).indexOf(needle) >= 0;
+  const H2 = (r, i) => (r && r.hits && r.hits[i]) || {};
+
+  // ── C503 · 彻空冥雷（ckml，导电，4 穿戴者 × 两层 15%）────────────────────────
+  //  原文「使用重击或共鸣技能时，**各**获得一层导电伤害提升15%的效果，该效果可叠加两层，**每层各持续15秒**」
+  //  ⇒ 落**两条静态条目**（触发词不同、窗口各自刷新），两条同时在 = 2 层 = 30%。
+  //  ★ 为什么不能把 30% 写死成一条：只用一个触发词的角色（渊武/灯灯）真实只有 1 层 15%
+  //    —— 写死 30% 就是「按满层算的上界」（109 号 §2 / D234），②③ 两组就是钉这一点的。
+  //  五组：① 形状（4 穿戴者 × 2 条 / 落区 elem 导电 0.15 / 15s / 无 chr:"*" / 无 p2 条目）
+  //        ② 卡卡罗官方轴：e1 开第 2 层、z11/z21 两层都在、a01/a02 在 e1 之前不吃、20 秒后窗过期
+  //        ③ 单层鉴别：摘掉任一层 ⇒ z11 只掉 0.15（两层是相加的 0.15+0.15，不是一条 0.30）
+  //        ④ 套装门：换 xmzs ⇒ 一条都不出（+ 卡网 `卡卡罗.ckOff@c0` = 改前绝对值 165,249.231）
+  //        ⑤ 反向自证：两层各自摘掉都判红、还原逐位回起点
+  let c503 = false, n503 = "";
+  try {
+    const CK = ["ckml_p5a_卡卡罗", "ckml_p5b_卡卡罗"];
+    const sh503 = JSON.parse(run(`(function(){
+      var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'ckml'; });
+      var es = (window.DATA_ECHOES||[]).filter(function(e){ return e.id === 'ckml'; })[0] || {};
+      return JSON.stringify({ n: all.length, p2: (es.p2 === undefined ? null : es.p2),
+        list: all.map(function(b){ return { id:b.id, chr:b.chr, skill:b.skill, zone:b.zone, el:b.elemType, v:b.value, dur:b.dur,
+          onStack:!!b.onStack, onEffect:!!b.onEffect, skills:b.skills||null, team:!!b.team, wild:b.chr==='*' }; }) });
+    })()`));
+    const wearers = ["卡卡罗", "渊武", "灯灯", "相里要"];
+    const shape503 = sh503.n === 8 && !!sh503.p2 && sh503.p2.indexOf("导电") >= 0
+      && sh503.list.every((b) => b.zone === "elem" && b.el === "导电" && Math.abs(b.v - 0.15) < 1e-12 && b.dur === 15
+        && !b.onStack && !b.onEffect && !b.skills && !b.team && !b.wild
+        && ((b.id.indexOf("_p5a_") >= 0 && b.skill === "重击") || (b.id.indexOf("_p5b_") >= 0 && b.skill === "共鸣技能")))
+      && wearers.every((c) => sh503.list.filter((b) => b.chr === c).length === 2
+        && sh503.list.filter((b) => b.chr === c && b.skill === "重击").length === 1
+        && sh503.list.filter((b) => b.chr === c && b.skill === "共鸣技能").length === 1);
+    const rows503 = () => [row470(0.4, "卡卡罗", "a01"), row470(0.9, "卡卡罗", "a02"), row470(1.4, "卡卡罗", "e1"),
+      row470(2.0, "卡卡罗", "z11"), row470(2.6, "卡卡罗", "z21"), row470(20.0, "卡卡罗", "a01")];
+    const gb503 = card470("卡卡罗").panel.spec;
+    const R503 = withSpecs470([{ ...gb503, chain: 0 }], () => {
+      const both = axis470(rows503());
+      // ③ 单层：摘掉任一层（`fromSet` 改成不存在的 id ⇒ `Engine.Buff.isActive` 判「未装备套装」）
+      bufStash470("ckml_p5a_卡卡罗"); bufPatch470("ckml_p5a_卡卡罗", { fromSet: "__off__" });
+      const onlyB = axis470(rows503());
+      bufReset470("ckml_p5a_卡卡罗");
+      bufStash470("ckml_p5b_卡卡罗"); bufPatch470("ckml_p5b_卡卡罗", { fromSet: "__off__" });
+      const onlyA = axis470(rows503());
+      bufReset470("ckml_p5b_卡卡罗");
+      bufStash470("ckml_p5a_卡卡罗"); bufPatch470("ckml_p5a_卡卡罗", { fromSet: "__off__" });
+      bufStash470("ckml_p5b_卡卡罗"); bufPatch470("ckml_p5b_卡卡罗", { fromSet: "__off__" });
+      const none = axis470(rows503());
+      bufReset470("ckml_p5a_卡卡罗"); bufReset470("ckml_p5b_卡卡罗");
+      const off = withSpecs470([{ ...gb503, chain: 0, set: "xmzs" }], () => axis470(rows503()));
+      const back = axis470(rows503());
+      // 单层穿戴者：渊武的轴里只有共鸣技能（a16/a17 是普攻施放）⇒ 只该有 1 层
+      const yw503 = card470("渊武").panel.spec;
+      const ywRows = () => [row470(0.4, "渊武", "e01"), row470(0.9, "渊武", "e11"), row470(2.0, "渊武", "a16")];
+      const yw = withSpecs470([{ ...yw503, chain: 0 }], () => axis470(ywRows()));
+      return { both, onlyA, onlyB, none, off, back, yw };
+    });
+    const H = H2;
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const b2 = R503.both.hits.map((h) => h.dmgMult);
+    const AOk503 = !has470(H(R503.both, 0), CK[0]) && !has470(H(R503.both, 0), CK[1])
+      && !has470(H(R503.both, 1), CK[0]) && !has470(H(R503.both, 1), CK[1])   // e1 之前：一条都没有
+      && has470(H(R503.both, 2), CK[1]) && !has470(H(R503.both, 2), CK[0])   // e1：只有共鸣技能那一层
+      && has470(H(R503.both, 3), CK[0]) && has470(H(R503.both, 3), CK[1])    // z11：两层都在
+      && eq(H(R503.both, 3).dmgMult - H(R503.none, 3).dmgMult, 0.30)         // z11 两层合起来恰好 +0.30
+      && eq(H(R503.both, 2).dmgMult - H(R503.none, 2).dmgMult, 0.15)         // e1 只有一层 = +0.15
+      && !has470(H(R503.both, 5), CK[0]) && !has470(H(R503.both, 5), CK[1]); // 20 秒后窗已过期
+    const BOk503 = eq(H(R503.onlyA, 3).dmgMult - H(R503.none, 3).dmgMult, 0.15)
+      && eq(H(R503.onlyB, 3).dmgMult - H(R503.none, 3).dmgMult, 0.15)
+      && !has470(H(R503.onlyA, 3), CK[1]) && has470(H(R503.onlyA, 3), CK[0])
+      && !has470(H(R503.onlyB, 3), CK[0]) && has470(H(R503.onlyB, 3), CK[1]);   // 两层各 0.15（不是一条 0.30）
+    const COk503 = R503.off.hits.every((h) => !has470(h, CK[0]) && !has470(h, CK[1]))
+      && eq(R503.off.cum, R503.none.cum)                                     // 换套装 ≡ 两条都不给（p2 同为导电 10%）
+      && eq(R503.back.cum, R503.both.cum);                                   // 还原逐位
+    const ywOk503 = has470(H(R503.yw, 1), "ckml_p5b_渊武") && !has470(H(R503.yw, 1), "ckml_p5a_渊武")
+      && eq(Number((H(R503.yw, 1).dmgMult - 2.019).toFixed(6)), 0.15)         // 单层穿戴者只拿 0.15
+      && has470(H(R503.yw, 2), "ckml_p5b_渊武") && !has470(H(R503.yw, 2), "ckml_p5a_渊武");  // a16（普攻施放）只在窗内、不开重击层
+    const card503 = (() => {
+      const c1 = rot470("卡卡罗@c0.json"), c2 = rot470("卡卡罗.ckOff@c0.json");
+      const rep = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+      const r1 = rep(c1), r2 = rep(c2);
+      return Math.abs(r1.cum - c1.expect.cumRaw) < 5e-4 && Math.abs(r2.cum - c2.expect.cumRaw) < 5e-4
+        && Math.abs(c2.expect.cumRaw - 165249.231) < 5e-4                      // 套装门卡 = 改前绝对值
+        && r2.hits.every((h) => !has470(h, CK[0]) && !has470(h, CK[1]))
+        && has470(r1.hits[3], CK[0]) && has470(r1.hits[3], CK[1])              // 官方轴 z11 两层都在
+        && has470(r1.hits[2], CK[1]) && !has470(r1.hits[2], CK[0]);
+    })();
+    c503 = shape503 && AOk503 && BOk503 && COk503 && ywOk503 && card503;
+    n503 = `①形状：${sh503.n} 条（须 8 = 4 穿戴者 ×2 层）、p2「${sh503.p2}」只走 echoBonus 通道`
+      + `｜②卡卡罗轴 a01/a02/${b2[0]}/${b2[1]} → e1 ${b2[2]} → z11 ${b2[3]}（两层差 0.15+0.15）、20s 后过期`
+      + `｜③单层：只留重击层 ${H(R503.onlyA, 3).dmgMult}／只留共鸣技能层 ${H(R503.onlyB, 3).dmgMult}／都不留 ${H(R503.none, 3).dmgMult}（各差 0.15）`
+      + `｜判定 flag：形状=${shape503} 两层=${AOk503} 单层=${BOk503} 套装门=${COk503} 单层穿戴者=${ywOk503} 卡网=${card503}`;
+      + `｜④套装门：换 xmzs 一条不出（cum 与「两条都不给」逐位相同）、卡网 ckOff ${rot470("卡卡罗.ckOff@c0.json").expect.cumRaw} = 改前绝对值`
+      + `｜⑤渊武单层档 ${H(R503.yw, 1).dmgMult}（比首行 +0.15）｜卡网 replay 逐位一致=${card503 ? "✓" : "✗"}`;
+  } catch (e) { n503 = String(e.message); }
+  add("C503", "套装判据:彻空冥雷5件套两层(v471)", c503, n503);
+
+  // ── C504 · 熔山裂谷（rslg，热熔，3 穿戴者，共鸣技能后 30%/15s）──────────────
+  let c504 = false, n504 = "";
+  try {
+    const RL = "rslg_p5_安可";
+    const sh504 = JSON.parse(run(`(function(){
+      var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'rslg'; });
+      return JSON.stringify(all.filter(function(b){ return b.id !== 'rslg_p5_露帕'; }).map(function(b){
+        return { id:b.id, chr:b.chr, skill:b.skill, zone:b.zone, el:b.elemType, v:b.value, dur:b.dur,
+          onStack:!!b.onStack, onEffect:!!b.onEffect, skills:b.skills||null, team:!!b.team, wild:b.chr==='*' }; }));
+    })()`));
+    const shape504 = sh504.length === 3
+      && sh504.every((b) => b.zone === "elem" && b.el === "热熔" && Math.abs(b.v - 0.30) < 1e-12 && b.dur === 15
+        && b.skill === "共鸣技能" && !b.onStack && !b.onEffect && !b.skills && !b.team && !b.wild)
+      && JSON.stringify(sh504.map((b) => b.chr).sort()) === JSON.stringify(["安可", "炽霞", "长离"]);
+    const rows504 = () => [row470(0.4, "安可", "a01"), row470(0.9, "安可", "e01"), row470(1.4, "安可", "r01"),
+      row470(2.2, "安可", "a21"), row470(20.0, "安可", "a01")];
+    const ak = card470("安可").panel.spec;
+    const R504 = withSpecs470([{ ...ak, chain: 0 }], () => {
+      const on = axis470(rows504());
+      const off = withSpecs470([{ ...ak, chain: 0, set: "clqz" }], () => axis470(rows504()));
+      const back = axis470(rows504());
+      bufStash470(RL); bufPatch470(RL, { fromSet: "__off__" });
+      const noEntry = axis470(rows504());
+      bufReset470(RL);
+      // 窗边界：长离 e1 之后 20 秒的 **普攻**（不触发）必须不吃（z21 自己会开窗，不能当过期探针）
+      const cl = card470("长离").panel.spec;
+      const win = withSpecs470([{ ...cl, chain: 0 }], () => axis470([
+        row470(0.4, "长离", "e1"), row470(5.0, "长离", "z21"), row470(25.0, "长离", "a01")]));
+      return { on, off, back, noEntry, win };
+    });
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const AOk504 = !has470(H2(R504.on, 0), RL) && has470(H2(R504.on, 1), RL)   // e01 之前不吃、当刻起吃
+      && eq(H2(R504.on, 1).dmgMult - H2(R504.noEntry, 1).dmgMult, 0.30)      // 满值恰好 0.30
+      && !has470(H2(R504.on, 4), RL);                                        // 20 秒后过期
+    const BOk504 = R504.off.hits.every((h) => !has470(h, RL)) && eq(R504.off.cum, R504.noEntry.cum)
+      && !has470(H2(R504.noEntry, 1), RL)                                     // 摘条目 ⇒ 不吃（反向自证）
+      && eq(R504.back.cum, R504.on.cum);
+    const winOk504 = has470(H2(R504.win, 1), "rslg_p5_长离") && !has470(H2(R504.win, 2), "rslg_p5_长离");
+    const card504 = (() => {
+      const c1 = rot470("安可@c0.json"), c2 = rot470("安可.rlOff@c0.json");
+      const rep = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+      const r1 = rep(c1), r2 = rep(c2);
+      return Math.abs(r1.cum - c1.expect.cumRaw) < 5e-4 && Math.abs(r2.cum - c2.expect.cumRaw) < 5e-4
+        && Math.abs(c2.expect.cumRaw - 127437.452) < 5e-4
+        && r2.hits.every((h) => !has470(h, RL)) && has470(r1.hits[1], RL);
+    })();
+    c504 = shape504 && AOk504 && BOk504 && winOk504 && card504;
+    n504 = `①形状：${sh504.length} 条（安可/炽霞/长离，element 热熔 0.30/15s、触发=共鸣技能、无 chr:"*"）`
+      + `｜②安可轴 a01 ${H2(R504.on, 0).dmgMult} → e01 ${H2(R504.on, 1).dmgMult}（当刻起 +0.30）、20s 后 ${H2(R504.on, 4).dmgMult} 不吃`
+      + `｜③窗边界（长离 e1→5s 吃=${has470(H2(R504.win, 1), "rslg_p5_长离") ? "✓" : "✗"}／20s 不吃=${!has470(H2(R504.win, 2), "rslg_p5_长离") ? "✓" : "✗"}）`
+      + `｜④套装门：换 clqz 一条不出（cum 与「摘条目」逐位相同）、卡网 rlOff ${rot470("安可.rlOff@c0.json").expect.cumRaw} = 改前绝对值`
+      + `｜⑤反向：摘条目 ⇒ e01 回 ${H2(R504.noEntry, 1).dmgMult}、还原 cum 逐位 ${eq(R504.back.cum, R504.on.cum) ? "✓" : "✗"}`
+      + `｜卡网 replay 逐位一致=${card504 ? "✓" : "✗"}`;
+  } catch (e) { n504 = String(e.message); }
+  add("C504", "套装判据:熔山裂谷5件套(v471)", c504, n504);
+
+  // ── C505 · 啸谷长风（xgcf，气动，2 穿戴者，变奏技能登场后 30%/15s）──────────
+  let c505 = false, n505 = "";
+  try {
+    const XG = "xgcf_p5_忌炎";
+    const sh505 = JSON.parse(run(`(function(){
+      var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'xgcf'; });
+      return JSON.stringify(all.map(function(b){ return { id:b.id, chr:b.chr, skill:b.skill, zone:b.zone, el:b.elemType,
+        v:b.value, dur:b.dur, onStack:!!b.onStack, onEffect:!!b.onEffect, skills:b.skills||null, team:!!b.team, wild:b.chr==='*' }; }));
+    })()`));
+    const shape505 = sh505.length === 2
+      && sh505.every((b) => b.zone === "elem" && b.el === "气动" && Math.abs(b.v - 0.30) < 1e-12 && b.dur === 15
+        && b.skill === "变1" && !b.onStack && !b.onEffect && !b.skills && !b.team && !b.wild)
+      && JSON.stringify(sh505.map((b) => b.chr).sort()) === JSON.stringify(["忌炎", "秧秧"]);
+    const rows505 = () => [row470(0.4, "忌炎", "a1"), row470(2.0, "忌炎", "z01"), row470(4.4, "忌炎", "变1"),
+      row470(5.2, "忌炎", "延1"), row470(25.0, "忌炎", "a1")];
+    const jy = card470("忌炎").panel.spec;
+    const R505 = withSpecs470([{ ...jy, chain: 0 }], () => {
+      const on = axis470(rows505());
+      const off = withSpecs470([{ ...jy, chain: 0, set: "lyjs" }], () => axis470(rows505()));
+      const back = axis470(rows505());
+      bufStash470(XG); bufPatch470(XG, { fromSet: "__off__" });
+      const noEntry = axis470(rows505());
+      bufReset470(XG);
+      return { on, off, back, noEntry };
+    });
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const AOk505 = !has470(H2(R505.on, 1), XG) && has470(H2(R505.on, 2), XG) && has470(H2(R505.on, 3), XG)
+      && eq(H2(R505.on, 3).dmgMult - R505.noEntry.hits[3].dmgMult, 0.30)     // 延1 吃满 0.30
+      && !has470(H2(R505.on, 4), XG);                                        // 25 秒后过期
+    const BOk505 = R505.off.hits.every((h) => !has470(h, XG)) && eq(R505.off.cum, R505.noEntry.cum)
+      && !has470(H2(R505.noEntry, 2), XG) && eq(R505.back.cum, R505.on.cum);
+    const card505 = (() => {
+      const c1 = rot470("忌炎@c0.json"), c2 = rot470("忌炎.xgOff@c0.json");
+      const rep = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+      const r1 = rep(c1), r2 = rep(c2);
+      return Math.abs(r1.cum - c1.expect.cumRaw) < 5e-4 && Math.abs(r2.cum - c2.expect.cumRaw) < 5e-4
+        && Math.abs(c2.expect.cumRaw - 124349.615) < 5e-4
+        && r2.hits.every((h) => !has470(h, XG)) && has470(r1.hits[6], XG);
+    })();
+    c505 = shape505 && AOk505 && BOk505 && card505;
+    n505 = `①形状：${sh505.length} 条（忌炎/秧秧，气动 0.30/15s、触发=变1 变奏登场、无 chr:"*"）`
+      + `｜②忌炎轴：z01 ${H2(R505.on, 1).dmgMult} 不吃 → 变1 ${H2(R505.on, 2).dmgMult} 当刻起 → 延1 ${H2(R505.on, 3).dmgMult}（+0.30）→ 25s 后 ${H2(R505.on, 4).dmgMult} 过期`
+      + `｜③套装门：换 lyjs 一条不出（cum 与「摘条目」逐位相同）、卡网 xgOff ${rot470("忌炎.xgOff@c0.json").expect.cumRaw} = 改前绝对值`
+      + `｜④反向：摘条目 ⇒ 变1 ${H2(R505.noEntry, 2).dmgMult} 不吃、还原 cum 逐位 ${eq(R505.back.cum, R505.on.cum) ? "✓" : "✗"}`
+      + `｜卡网 replay 逐位一致=${card505 ? "✓" : "✗"}`;
+  } catch (e) { n505 = String(e.message); }
+  add("C505", "套装判据:啸谷长风5件套(v471)", c505, n505);
+
+  // ── C506 · `liujin_p5b_dur`：流金溯真之式「3 层时施放共鸣解放，普攻 +40%」的时长（近似项）──────
+  //  原文**没给持续秒数** ⇒ Wu 既定口径：开关（默认开＝认为成立）＋ 手填入口 ＋ 轴行内就地勾选；
+  //  登 `DATA_APPROX` 与 98 号。★ D252 死字段守卫：窗口 `[t, t]` 必须带 `thisHit:true`，否则存而不读。
+  let c506 = false, n506 = "";
+  try {
+    const ID = "liujin_p5b_dur";
+    const it = apxItem470(ID);
+    const ruleSrc = JSON.parse(run(`(function(){
+      var rs = ((window.DATA_STATES||{})['陆·赫斯']||{}).rules || [];
+      var hit = rs.filter(function(r){ return (r.buff||[]).some(function(b){ return b && b.id === 'liujin_p5b'; }); });
+      return JSON.stringify(hit.map(function(r){ var b = r.buff.filter(function(x){ return x && x.id==='liujin_p5b'; })[0];
+        return { if: String(r.if||''), start: String(b.start), end: String(b.end), thisHit: b.thisHit === true, zone: b.zone, type: b.type, v: b.value }; }));
+    })()`));
+    const shape506 = !!it && it.chr === "陆·赫斯" && it.wired === true && it.def !== false
+      && Array.isArray(it.skills) && it.skills.length > 0
+      && ["name", "lack", "now", "off", "effect", "hint", "delta"].every((k) => typeof it[k] === "string" && it[k].length > 0)
+      && Array.isArray(it.inputs) && it.inputs.length === 1 && it.inputs[0].key === "dur"
+      && ruleSrc.length === 1 && ruleSrc[0].if.indexOf("approx('" + ID + "')") >= 0
+      && ruleSrc[0].end.indexOf("approxV('" + ID + "','dur')") >= 0
+      && ruleSrc[0].thisHit === true && ruleSrc[0].zone === "skill" && ruleSrc[0].type === "普攻"
+      && Math.abs(ruleSrc[0].v - 0.40) < 1e-12
+      && docHas470(path.join("机制交流", "98-近似机制清单.md"), ID);
+    // 默认（不填）= 改前数字；关掉 → 少 40%；填 dur=15 → 窗口延到后续命中
+    const lh = card470("陆·赫斯").panel.spec;
+    const rows3 = () => [row470(0.4, "陆·赫斯", "a01"), row470(0.9, "陆·赫斯", "a02"),
+      row470(1.4, "陆·赫斯", "a03"), row470(2.0, "陆·赫斯", "r1")];
+    const rows3b = () => rows3().concat([row470(9.0, "陆·赫斯", "a01")]);
+    const R506 = withSpecs470([{ ...lh, chain: 0 }], () => {
+      apxSet470(ID, true); apxVal470(ID, "dur", null);
+      const def = axis470(rows3());
+      const defB = axis470(rows3b());
+      apxSet470(ID, false);
+      const off = axis470(rows3());
+      apxSet470(ID, true);
+      apxVal470(ID, "dur", 15);
+      const dur15 = axis470(rows3b());
+      apxVal470(ID, "dur", null);
+      const back = axis470(rows3b());
+      const backState = { on: apxOn470(ID), raw: run(`JSON.stringify(window.Approx.raw(${JSON.stringify(ID)},"dur"))`) };
+      return { def, defB, off, dur15, back, backState };
+    });
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const r1Of = (r) => (r.hits.filter((h) => h.sid === "r1")[0] || {}).dmg || 0;
+    const lastDmg = (r) => (r.hits[r.hits.length - 1] || {}).dmg || 0;
+    const lj3card = rot470("陆·赫斯.lj3@c0.json");
+    const AOk506 = Math.abs(R506.def.cum - 96113.55626986176) < 5e-4          // 默认 == 改前（v470 的 lj3 值）
+      && Math.abs(r1Of(R506.def) - 73810.352001) < 5e-4
+      && Math.abs(lj3card.expect.cumRaw - R506.def.cum) < 5e-4                // 卡网逐位
+      && Math.abs(R506.off.cum - 85259.09274037398) < 5e-4                    // 关 ⇒ 少 40%
+      && Math.abs(r1Of(R506.off) - 62955.888471) < 5e-4
+      && Math.abs(lastDmg(R506.defB) - lastDmg(R506.back)) < 5e-4             // 不填 ⇒ t=9 那击不吃
+      && Math.abs((lastDmg(R506.dur15) - lastDmg(R506.defB)) - 885.74885725844) < 1e-3   // 填 15 ⇒ 那一击多吃
+      && Math.abs(R506.back.cum - R506.defB.cum) < 5e-4                       // 还原 = 起点（含 t=9 那行）
+      && R506.backState.on === true && R506.backState.raw === "null";
+    c506 = shape506 && AOk506;
+    n506 = `①形状：${ID}（chr=陆·赫斯、wired=true、def 开、skills=[${(it && it.skills || []).join("/")}]、inputs=dur）`
+      + `、规则 end=\`${ruleSrc[0] && ruleSrc[0].end}\`、thisHit=${ruleSrc[0] && ruleSrc[0].thisHit}、98 号已登记`
+      + `｜②默认 ${R506.def.cum.toFixed(3)}（= 改前 lj3 96,113.556、r1 ${r1Of(R506.def).toFixed(3)}）`
+      + `｜③关掉 ${R506.off.cum.toFixed(3)}（r1 ${r1Of(R506.off).toFixed(3)}，少 40%）`
+      + `｜④手填 dur=15：t=9 那击 ${lastDmg(R506.defB).toFixed(3)} → ${lastDmg(R506.dur15).toFixed(3)}（+${(lastDmg(R506.dur15) - lastDmg(R506.defB)).toFixed(3)}）`
+      + `｜⑤还原：开关 ${R506.backState.on}、手填 ${R506.backState.raw}、cum 逐位 ${Math.abs(R506.back.cum - R506.defB.cum) < 5e-4 ? "✓" : "✗"}`
+      + `｜判定 flag：形状=${shape506} 数字=${AOk506}`;
+  } catch (e) { n506 = String(e.message); }
+  add("C506", "近似项:流金40%时长可调(v471)", c506, n506);
+
+  // ── C507 · `fylmzy_p3c_time`：焚羽猎魔之影「同时拥有两种效果时 +16%」的生效时点（近似项）────────
+  let c507 = false, n507 = "";
+  try {
+    const ID = "fylmzy_p3c_time";
+    const it = apxItem470(ID);
+    const ruleSrc = JSON.parse(run(`(function(){
+      var rs = ((window.DATA_STATES||{})['嘉贝莉娜']||{}).rules || [];
+      var hit = rs.filter(function(r){ return (r.buff||[]).some(function(b){ return b && b.id === 'fylmzy_p3c'; }); });
+      return JSON.stringify(hit.map(function(r){ var b = r.buff.filter(function(x){ return x && x.id==='fylmzy_p3c'; })[0];
+        return { if: String(r.if||''), phase: String(r.phase||''), thisHit: b.thisHit === true, v: b.value, el: b.elemType }; }));
+    })()`));
+    const shape507 = !!it && it.chr === "嘉贝莉娜" && it.wired === true && it.def !== false
+      && Array.isArray(it.skills) && it.skills.length > 0
+      && ["name", "lack", "now", "off", "effect", "hint", "delta"].every((k) => typeof it[k] === "string" && it[k].length > 0)
+      && Array.isArray(it.inputs)
+      && ruleSrc.length === 1 && ruleSrc[0].if.indexOf("approx('" + ID + "')") >= 0
+      && ruleSrc[0].if.indexOf("fylmzy_p3a") >= 0 && ruleSrc[0].if.indexOf("fylmzy_p3b") >= 0
+      && ruleSrc[0].phase === "pre" && ruleSrc[0].thisHit === true
+      && Math.abs(ruleSrc[0].v - 0.16) < 1e-12 && ruleSrc[0].el === "热熔"
+      && docHas470(path.join("机制交流", "98-近似机制清单.md"), ID);
+    const gb507 = card470("嘉贝莉娜").panel.spec;
+    const rows507 = () => [row470(0.4, "嘉贝莉娜", "a04"), row470(0.9, "嘉贝莉娜", "a01"), row470(1.4, "嘉贝莉娜", "a21")];
+    const R507 = withSpecs470([{ ...gb507, chain: 0 }], () => {
+      apxSet470(ID, true);
+      const on = axis470(rows507());
+      apxSet470(ID, false);
+      const off = axis470(rows507());
+      apxSet470(ID, true);
+      const back = axis470(rows507());
+      return { on, off, back, st: apxOn470(ID) };
+    });
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    const fyCard = rot470("嘉贝莉娜.fyBoth@c0.json");
+    const AOk507 = Math.abs(R507.on.cum - 17678.188066419894) < 5e-4
+      && Math.abs(fyCard.expect.cumRaw - R507.on.cum) < 5e-4                  // 卡网逐位
+      && Math.abs(R507.off.cum - 17024.238671761144) < 5e-4                   // 关 ⇒ 少 16%
+      && eq(R507.on.hits[2].dmgMult - R507.off.hits[2].dmgMult, 0.16)         // 增伤格恰好 0.16
+      && eq(R507.back.cum, R507.on.cum) && R507.st === true;
+    c507 = shape507 && AOk507;
+    n507 = `①形状：${ID}（chr=嘉贝莉娜、wired=true、def 开、skills 非空）、规则 if 含 \`approx('${ID}')\` + 双窗判据、`
+      + `phase=${ruleSrc[0] && ruleSrc[0].phase}、thisHit=${ruleSrc[0] && ruleSrc[0].thisHit}、16%/热熔、98 号已登记`
+      + `｜②默认开 ${R507.on.cum.toFixed(3)}（= 卡网 fyBoth ${fyCard.expect.cumRaw}）`
+      + `｜③关掉 ${R507.off.cum.toFixed(3)}（末行增伤格 2.438→${R507.off.hits[2].dmgMult}）`
+      + `｜④还原 cum 逐位 ${eq(R507.back.cum, R507.on.cum) ? "✓" : "✗"}、开关 ${R507.st}`;
+  } catch (e) { n507 = String(e.message); }
+  add("C507", "近似项:焚羽16%时点开关(v471)", c507, n507);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
