@@ -5,9 +5,9 @@
  "canonKey": "露西",
  "elem": "衍射",
  "role": "主C/副C（",
- "generatedAt": "2026-11-23T16:53:56.170Z",
+ "generatedAt": "2026-11-23T17:20:31.980Z",
  "engine": {
-  "git": "c56c0d4",
+  "git": "4822c35",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -521,17 +521,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 19855.414,
+     "dmg": 22906.07,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 19855.414,
+       "dmg": 22906.07,
        "auto": 0
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -539,17 +541,19 @@
     },
     {
      "chain": 1,
-     "dmg": 19855.414,
+     "dmg": 22906.07,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 19855.414,
+       "dmg": 22906.07,
        "auto": 0
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -557,17 +561,19 @@
     },
     {
      "chain": 2,
-     "dmg": 19855.414,
+     "dmg": 22906.07,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 19855.414,
+       "dmg": 22906.07,
        "auto": 0
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -575,17 +581,19 @@
     },
     {
      "chain": 3,
-     "dmg": 19855.414,
+     "dmg": 22906.07,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 19855.414,
+       "dmg": 22906.07,
        "auto": 0
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -593,17 +601,19 @@
     },
     {
      "chain": 4,
-     "dmg": 19855.414,
+     "dmg": 22906.07,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 19855.414,
+       "dmg": 22906.07,
        "auto": 0
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -611,18 +621,20 @@
     },
     {
      "chain": 5,
-     "dmg": 19855.414,
+     "dmg": 22906.07,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 19855.414,
+       "dmg": 22906.07,
        "auto": 0
       }
      ],
      "buffIds": [
       "lx_c5_util",
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -630,13 +642,13 @@
     },
     {
      "chain": 6,
-     "dmg": 39710.828,
+     "dmg": 45812.141,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 39710.828,
+       "dmg": 45812.141,
        "auto": 0
       }
      ],
@@ -644,6 +656,8 @@
       "lx_c5_util",
       "lx_c6_vulnH",
       "lx_c6_vulnZ",
+      "smwgzy_p1a_露西",
+      "smwgzy_p1b_露西",
       "wp:露西:1",
       "wp:露西:2",
       "wp:露西:top:atk"
@@ -653,7 +667,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=39710.828（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=45812.141（共 2 档）"
   },
   {
    "id": "case/露西/e11",

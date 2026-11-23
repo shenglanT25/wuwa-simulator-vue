@@ -208,14 +208,15 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 102803,
-  "cumRaw": 102803.375,
+  "cum": 97787,
+  "cumRaw": 97786.968,
   "hits": [
    {
     "sid": "e02",
     "idx": 1,
     "dmg": 11887.324,
     "buffIds": [
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -226,6 +227,7 @@
     "idx": 2,
     "dmg": 12342.596,
     "buffIds": [
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -236,6 +238,7 @@
     "idx": 3,
     "dmg": 11887.324,
     "buffIds": [
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -246,6 +249,7 @@
     "idx": 4,
     "dmg": 11582.459,
     "buffIds": [
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -254,9 +258,9 @@
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 23028.913,
+    "dmg": 20645.79,
     "buffIds": [
-     "nybs_p5_釉瑚",
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er",
@@ -266,8 +270,9 @@
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 14808.172,
+    "dmg": 13411.174,
     "buffIds": [
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
@@ -277,8 +282,9 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 9634.995,
+    "dmg": 8786.097,
     "buffIds": [
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
@@ -289,8 +295,9 @@
    {
     "sid": "a1",
     "idx": 8,
-    "dmg": 2397.226,
+    "dmg": 2194.928,
     "buffIds": [
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
@@ -302,8 +309,9 @@
    {
     "sid": "z1",
     "idx": 9,
-    "dmg": 5234.366,
+    "dmg": 5049.275,
     "buffIds": [
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",

@@ -205,15 +205,15 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 132872,
-  "cumRaw": 132871.57,
+  "cum": 129499,
+  "cumRaw": 129498.943,
   "hits": [
    {
     "sid": "z11",
     "idx": 1,
-    "dmg": 11434.959,
+    "dmg": 10208.909,
     "buffIds": [
-     "nybs_p5_凌阳",
+     "nybs_own_凌阳",
      "st_ly_c1",
      "wp:凌阳:top:er"
     ]
@@ -221,8 +221,9 @@
    {
     "sid": "z12",
     "idx": 2,
-    "dmg": 15416.13,
+    "dmg": 14039.69,
     "buffIds": [
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "wp:凌阳:1",
@@ -232,9 +233,10 @@
    {
     "sid": "z14",
     "idx": 3,
-    "dmg": 9506.941,
+    "dmg": 9113.93,
     "buffIds": [
      "ch__6_skill_58",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "wp:凌阳:0",
@@ -245,9 +247,10 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 12596,
+    "dmg": 12218.874,
     "buffIds": [
      "ch__6_skill_58",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "wp:凌阳:0",
@@ -261,6 +264,7 @@
     "dmg": 7605.668,
     "buffIds": [
      "ch__6_skill_58",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "wp:凌阳:0",
@@ -274,6 +278,7 @@
     "dmg": 21117.449,
     "buffIds": [
      "ch__6_skill_58",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "wp:凌阳:0",
@@ -287,6 +292,7 @@
     "dmg": 10621.925,
     "buffIds": [
      "ch__6_skill_58",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "wp:凌阳:0",
@@ -300,6 +306,7 @@
     "dmg": 10559.255,
     "buffIds": [
      "ch__6_skill_58",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "st_ly_c2",
@@ -314,6 +321,7 @@
     "dmg": 34013.243,
     "buffIds": [
      "ch__4_elem_57",
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "st_ly_c1",
      "st_ly_c2",

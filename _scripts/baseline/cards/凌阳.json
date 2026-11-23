@@ -5,9 +5,9 @@
  "canonKey": "凌阳",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-23T16:50:53.291Z",
+ "generatedAt": "2026-11-23T17:20:31.033Z",
  "engine": {
-  "git": "c56c0d4",
+  "git": "4822c35",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -241,36 +241,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -278,18 +278,18 @@
     },
     {
      "chain": 2,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -297,18 +297,18 @@
     },
     {
      "chain": 3,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -316,18 +316,18 @@
     },
     {
      "chain": 4,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -335,18 +335,18 @@
     },
     {
      "chain": 5,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -354,18 +354,18 @@
     },
     {
      "chain": 6,
-     "dmg": 15416.13,
+     "dmg": 13351.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 15416.13,
+       "dmg": 13351.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -375,7 +375,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 15416.130）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 13351.470）——按口径只存 1 条断言"
   },
   {
    "id": "case/凌阳/z14",
@@ -406,6 +406,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
      ]
@@ -423,6 +424,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -441,6 +443,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -459,6 +462,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -477,6 +481,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -495,6 +500,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -514,6 +520,7 @@
      ],
      "buffIds": [
       "ch__6_skill_58",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -554,6 +561,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
      ]
@@ -571,6 +579,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -589,6 +598,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -607,6 +617,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -625,6 +636,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -643,6 +655,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -661,6 +674,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
       "wp:凌阳:top:er"
@@ -701,6 +715,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "wp:凌阳:top:er"
      ]
     },
@@ -717,6 +732,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
      ]
@@ -734,6 +750,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
      ]
@@ -751,6 +768,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
      ]
@@ -768,6 +786,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
      ]
@@ -791,6 +810,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
      ]
@@ -814,6 +834,7 @@
       }
      ],
      "buffIds": [
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
      ]
@@ -842,36 +863,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -879,18 +900,18 @@
     },
     {
      "chain": 2,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -898,18 +919,18 @@
     },
     {
      "chain": 3,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -917,18 +938,18 @@
     },
     {
      "chain": 4,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -936,18 +957,18 @@
     },
     {
      "chain": 5,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -955,18 +976,18 @@
     },
     {
      "chain": 6,
-     "dmg": 8447.617,
+     "dmg": 7316.24,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 8447.617,
+       "dmg": 7316.24,
        "auto": 0
       }
      ],
      "buffIds": [
-      "nybs_p5_凌阳",
+      "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -976,7 +997,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 8447.617）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 7316.240）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1359,25 +1380,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 14457.056,
+    "targetDmg": 12906.978,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 145.73,
-      "dmg": 14457.056,
+      "dmg": 12906.978,
       "auto": 0
      }
     ],
-    "soloDmg": 9667.671,
+    "soloDmg": 8631.109,
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
-     "nybs_p5_凌阳",
+     "nybs_own_凌阳",
      "qingyun_atk_莫特斐",
      "wp:凌阳:top:er"
     ],
-    "ratio": 1.49540215,
+    "ratio": 1.495402039,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1782,6 +1803,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "nybs_own_凌阳",
      "qingyun_atk_莫特斐",
      "wp:凌阳:0",
      "wp:凌阳:top:er"
@@ -2574,6 +2596,11 @@
      "t": 1,
      "chr": "凌阳",
      "skill": "a11"
+    },
+    {
+     "t": 1.6,
+     "chr": "凌阳",
+     "skill": "a11"
     }
    ],
    "soloAxis": [
@@ -2581,22 +2608,34 @@
      "t": 1,
      "chr": "凌阳",
      "skill": "a11"
+    },
+    {
+     "t": 1.6,
+     "chr": "凌阳",
+     "skill": "a11"
     }
    ],
    "expect": {
-    "targetDmg": 8447.617,
-    "targetHits": 1,
+    "targetDmg": 15009.605,
+    "targetHits": 2,
     "targetParts": [
      {
       "idx": 2,
       "mult": 159.06,
-      "dmg": 8447.617,
+      "dmg": 7316.24,
+      "auto": 0
+     },
+     {
+      "idx": 3,
+      "mult": 159.06,
+      "dmg": 7693.365,
       "auto": 0
      }
     ],
-    "soloDmg": 8447.617,
-    "soloHits": 1,
+    "soloDmg": 15009.605,
+    "soloHits": 2,
     "targetBuffIds": [
+     "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "wp:凌阳:1",
      "wp:凌阳:top:er"
@@ -2609,7 +2648,7 @@
      1
     ]
    },
-   "note": "★ v475（J-31 形态）成对判据：**同队两人穿同一套、各吃各的窗**。釉瑚与凌阳都穿【凝夜白霜】；釉瑚 z1（重击）开 `nybs_p5_釉瑚`（15s），凌阳 a11（普攻）开 `nybs_p5_凌阳` 并吃它 —— 两条窗是**两个实例**，`instOf` 各是本人 ⇒ 凌阳只吃 +0.30（自己那条），吃/中侧绝对伤害 = 对照侧（同一击 solo，solo 侧他同样吃自己那条）、**比值精确 ×1**。摘掉实例归属判据 ⇒ 他吃 0.30+0.30 ⇒ 比值 ×1.2308 左右、绝对伤害同幅漂移 ⇒ 本卡判红。★ 与 `comp/凌阳~釉瑚/a11/mateWearsMeNot`（受益者**没穿**）成对：那张守「别人的窗不吃」、这张守「自己的窗照吃」。",
+   "note": "★ v475（J-31 形态）成对判据：**同队两人穿同一套、各吃各的窗**。釉瑚与凌阳都穿【凝夜白霜】；釉瑚 z1（重击）开 `nybs_p5_釉瑚`（15s），凌阳两记 a11（普攻）在**第 2 击**吃自己那条 —— 两条窗是**两个实例**，`instOf` 各是本人 ⇒ 吃/中侧绝对伤害 = 对照侧（solo 侧同样有这两记）、**比值精确 ×1**。摘掉实例归属判据 ⇒ 他吃 0.30+0.30 ⇒ 绝对伤害同幅漂移 ⇒ 本卡判红。★ v476 改真层数后**必须两记**：`phase:after` 契约下第 1 记只开窗不吃层，只有第 2 记的账本里才有 `nybs_p5_凌阳`（v475 的满层写法下一次就够 —— 这也是「真层数 vs 满层」在这张卡上的可观测差异）。★ 与 `comp/凌阳~釉瑚/a11/mateWearsMeNot`（受益者**没穿**）成对：那张守「别人的窗不吃」、这张守「自己的窗照吃」。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

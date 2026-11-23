@@ -5,9 +5,9 @@
  "canonKey": "心",
  "elem": "导电",
  "role": "主C（同奏/",
- "generatedAt": "2026-11-23T16:53:17.677Z",
+ "generatedAt": "2026-11-23T17:20:31.825Z",
  "engine": {
-  "git": "c56c0d4",
+  "git": "4822c35",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -1405,26 +1405,28 @@
     }
    ],
    "expect": {
-    "targetDmg": 27211.398,
+    "targetDmg": 32387.479,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.66,
-      "dmg": 27211.398,
+      "dmg": 32387.479,
       "auto": 0
      }
     ],
-    "soloDmg": 22676.165,
+    "soloDmg": 26989.566,
     "soloHits": 1,
     "targetBuffIds": [
      "lbk_mod_cdm",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk",
      "xin_outro_elem"
     ],
-    "ratio": 1.2,
+    "ratio": 1.199999993,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1814,20 +1816,22 @@
     }
    ],
    "expect": {
-    "targetDmg": 22676.165,
+    "targetDmg": 26989.566,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.66,
-      "dmg": 22676.165,
+      "dmg": 26989.566,
       "auto": 0
      }
     ],
-    "soloDmg": 22676.165,
+    "soloDmg": 26989.566,
     "soloHits": 1,
     "targetBuffIds": [
      "lbk_mod_cdm",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"

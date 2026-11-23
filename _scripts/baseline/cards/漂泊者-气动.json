@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-气动",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-11-23T15:37:43.791Z",
+ "generatedAt": "2026-11-23T17:20:31.537Z",
  "engine": {
-  "git": "1536012",
+  "git": "4822c35",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "eb63f2999e74996435ee893ab946276f6fcb793f633e68e4c1dbcbfe21f18474",
+  "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258

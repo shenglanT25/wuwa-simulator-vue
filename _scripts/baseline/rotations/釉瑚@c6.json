@@ -208,8 +208,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 137846,
-  "cumRaw": 137845.61,
+  "cum": 131061,
+  "cumRaw": 131060.945,
   "hits": [
    {
     "sid": "e02",
@@ -217,6 +217,7 @@
     "dmg": 12746.519,
     "buffIds": [
      "ch__3_atk_69",
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -229,6 +230,7 @@
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -241,6 +243,7 @@
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -253,6 +256,7 @@
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er"
@@ -261,11 +265,11 @@
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 37587.231,
+    "dmg": 34454.091,
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
-     "nybs_p5_釉瑚",
+     "nybs_own_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er",
@@ -275,10 +279,11 @@
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 19468.599,
+    "dmg": 17631.939,
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
@@ -288,10 +293,11 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 14144.14,
+    "dmg": 12897.961,
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
@@ -303,10 +309,11 @@
    {
     "sid": "a1",
     "idx": 8,
-    "dmg": 3519.12,
+    "dmg": 3222.148,
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
@@ -319,10 +326,11 @@
    {
     "sid": "z1",
     "idx": 9,
-    "dmg": 7684.031,
+    "dmg": 7412.319,
     "buffIds": [
      "ch__3_atk_69",
      "ch__6_cdm_70",
+     "nybs_own_釉瑚",
      "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",

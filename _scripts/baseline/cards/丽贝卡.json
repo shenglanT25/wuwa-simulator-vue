@@ -5,9 +5,9 @@
  "canonKey": "丽贝卡",
  "elem": "导电",
  "role": "主C（骇破/",
- "generatedAt": "2026-11-23T16:53:17.844Z",
+ "generatedAt": "2026-11-23T17:20:32.049Z",
  "engine": {
-  "git": "c56c0d4",
+  "git": "4822c35",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
@@ -229,18 +229,20 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 22676.165,
+     "dmg": 26989.566,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 22676.165,
+       "dmg": 26989.566,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -248,18 +250,20 @@
     },
     {
      "chain": 1,
-     "dmg": 22676.165,
+     "dmg": 26989.566,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 22676.165,
+       "dmg": 26989.566,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -267,18 +271,20 @@
     },
     {
      "chain": 2,
-     "dmg": 22676.165,
+     "dmg": 26989.566,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 22676.165,
+       "dmg": 26989.566,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -286,18 +292,20 @@
     },
     {
      "chain": 3,
-     "dmg": 22676.165,
+     "dmg": 26989.566,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 22676.165,
+       "dmg": 26989.566,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -305,19 +313,21 @@
     },
     {
      "chain": 4,
-     "dmg": 23787.228,
+     "dmg": 28311.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 23787.228,
+       "dmg": 28311.972,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_c4_cdm",
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -325,19 +335,22 @@
     },
     {
      "chain": 5,
-     "dmg": 23787.228,
+     "dmg": 30897.541,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 23787.228,
+       "dmg": 30897.541,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_c4_cdm",
+      "lbk_c5_skl",
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -345,26 +358,29 @@
     },
     {
      "chain": 6,
-     "dmg": 79648.392,
+     "dmg": 112132.111,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 24407.764,
+       "dmg": 34362.202,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 900,
-       "dmg": 55240.627,
+       "dmg": 77769.909,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_c4_cdm",
+      "lbk_c5_skl",
       "lbk_c6_skl",
       "lbk_mod_cdm",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -374,7 +390,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=23787.228 / c6=79648.392（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=28311.972 / c5=30897.541 / c6=112132.111（共 4 档）"
   },
   {
    "id": "case/丽贝卡/z41",
@@ -394,18 +410,20 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 15787.37,
+     "dmg": 18790.402,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 15787.37,
+       "dmg": 18790.402,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -413,18 +431,20 @@
     },
     {
      "chain": 1,
-     "dmg": 15787.37,
+     "dmg": 18790.402,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 15787.37,
+       "dmg": 18790.402,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -432,18 +452,20 @@
     },
     {
      "chain": 2,
-     "dmg": 15787.37,
+     "dmg": 18790.402,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 15787.37,
+       "dmg": 18790.402,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -451,18 +473,20 @@
     },
     {
      "chain": 3,
-     "dmg": 15787.37,
+     "dmg": 18790.402,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 15787.37,
+       "dmg": 18790.402,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -470,19 +494,21 @@
     },
     {
      "chain": 4,
-     "dmg": 16615.971,
+     "dmg": 19776.618,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 16615.971,
+       "dmg": 19776.618,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_c4_def",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -490,19 +516,22 @@
     },
     {
      "chain": 5,
-     "dmg": 16615.971,
+     "dmg": 21582.702,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 16615.971,
+       "dmg": 21582.702,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_c4_def",
+      "lbk_c5_skl",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -510,26 +539,29 @@
     },
     {
      "chain": 6,
-     "dmg": 72178.008,
+     "dmg": 101615.014,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 17049.431,
+       "dmg": 24002.854,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 900,
-       "dmg": 55128.577,
+       "dmg": 77612.16,
        "auto": 0
       }
      ],
      "buffIds": [
       "lbk_c4_def",
+      "lbk_c5_skl",
       "lbk_c6_skl",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -539,7 +571,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=16615.971 / c6=72178.008（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=19776.618 / c5=21582.702 / c6=101615.014（共 4 档）"
   },
   {
    "id": "case/丽贝卡/r02",
@@ -570,6 +602,8 @@
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -588,6 +622,8 @@
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -606,6 +642,8 @@
       }
      ],
      "buffIds": [
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -625,6 +663,8 @@
      ],
      "buffIds": [
       "reb_c3_mult",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -644,6 +684,8 @@
      ],
      "buffIds": [
       "reb_c3_mult",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -662,7 +704,10 @@
       }
      ],
      "buffIds": [
+      "lbk_c5_skl",
       "reb_c3_mult",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -681,8 +726,11 @@
       }
      ],
      "buffIds": [
+      "lbk_c5_skl",
       "lbk_c6_skl",
       "reb_c3_mult",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
       "wp:丽贝卡:top:atk"
@@ -725,6 +773,8 @@
      "buffIds": [
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
@@ -746,6 +796,8 @@
      "buffIds": [
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
@@ -768,6 +820,8 @@
       "lbk_c2_elem",
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
@@ -790,6 +844,8 @@
       "lbk_c2_elem",
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
@@ -814,6 +870,8 @@
       "lbk_c4_def",
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
@@ -836,8 +894,11 @@
       "lbk_c2_elem",
       "lbk_c4_cdm",
       "lbk_c4_def",
+      "lbk_c5_skl",
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
@@ -860,9 +921,12 @@
       "lbk_c2_elem",
       "lbk_c4_cdm",
       "lbk_c4_def",
+      "lbk_c5_skl",
       "lbk_c6_skl",
       "lbk_mod_cdm",
       "lbk_mod_def",
+      "smwgzy_p1a_丽贝卡",
+      "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:0",
       "wp:丽贝卡:1",
       "wp:丽贝卡:2",
