@@ -164,25 +164,25 @@
  ],
  "rows": [
   {
-   "t": 0.5,
    "chr": "菲比",
+   "t": 0.5,
    "skill": "a01"
   },
   {
-   "t": 1.5,
    "chr": "菲比",
+   "t": 1.5,
    "skill": "e11"
   },
   {
-   "t": 3,
    "chr": "菲比",
+   "t": 3,
    "skill": "r1"
   }
  ],
  "why": "「C1 告解倍率 1 链起」成对窗口卡（v456）—— 轴 = a01（攒祈愿，顺带凑够闸1「至少 3 步」）→ e11 显明告解 → r1 启明之誓愿。链 0：r1 不许有 fei_c1_dyn（倍率 = 本体 401.6%）；链 1：必须有（C1 后半条 +90%）。★ 判据写在卡里：原文（1506.json mingzuo[0]）这一句整段挂在 C1 底下，而同一条 C1 的另外两个落点（rules[7] 赦罪 255%→480%、rules[12] 光噪层数至上限）早就挂着 1 链门",
  "expect": {
-  "cum": 22046,
-  "cumRaw": 22046.034,
+  "cum": 27182,
+  "cumRaw": 27181.641,
   "hits": [
    {
     "sid": "a01",
@@ -197,21 +197,25 @@
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 6965.286,
+    "dmg": 8634.152,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk"
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比",
+     "yongzhu_p5b_菲比"
     ]
    },
    {
     "sid": "r1",
     "idx": 3,
-    "dmg": 14047.801,
+    "dmg": 17514.542,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk"
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比",
+     "yongzhu_p5b_菲比"
     ]
    }
   ],

@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-导电",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-22T20:51:06.398Z",
+ "generatedAt": "2026-11-23T10:31:58.612Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "2e67a35",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
    "plan_jin": 1091342,
    "plan_zanfei": 2476048
@@ -1560,25 +1560,27 @@
     }
    ],
    "expect": {
-    "targetDmg": 8706.608,
+    "targetDmg": 10792.69,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 187.88,
-      "dmg": 8706.608,
+      "dmg": 10792.69,
       "auto": 0
      }
     ],
-    "soloDmg": 6965.286,
+    "soloDmg": 8634.152,
     "soloHits": 1,
     "targetBuffIds": [
      "fei_echo_elem",
      "mce_yy_diemi_deep",
      "wp:fei:0",
-     "wp:fei:top:atk"
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比",
+     "yongzhu_p5b_菲比"
     ],
-    "ratio": 1.250000072,
+    "ratio": 1.25,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

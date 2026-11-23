@@ -203,25 +203,27 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 71110,
-  "cumRaw": 71110.34,
+  "cum": 80749,
+  "cumRaw": 80749.302,
   "hits": [
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2281.518,
+    "dmg": 2634.331,
     "buffIds": [
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:top:er"
     ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 3390.503,
+    "dmg": 3894.292,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -229,10 +231,11 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 5831.882,
+    "dmg": 6698.432,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -240,10 +243,11 @@
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 5172.739,
+    "dmg": 5941.348,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -251,10 +255,11 @@
    {
     "sid": "z11",
     "idx": 5,
-    "dmg": 24275.854,
+    "dmg": 27191.289,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -262,10 +267,11 @@
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 20850.095,
+    "dmg": 23642.519,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -273,10 +279,11 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 9307.749,
+    "dmg": 10747.091,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -288,6 +295,7 @@
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]

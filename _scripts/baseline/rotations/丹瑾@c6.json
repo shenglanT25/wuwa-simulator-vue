@@ -203,27 +203,29 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 80135,
-  "cumRaw": 80135.446,
+  "cum": 90292,
+  "cumRaw": 90291.992,
   "hits": [
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 2457.925,
+    "dmg": 2810.737,
     "buffIds": [
      "ch__3_skill_80",
      "ch__5_elem_81",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:top:er"
     ]
    },
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 3642.398,
+    "dmg": 4146.187,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
      "ch__5_elem_81",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -231,11 +233,12 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 6265.157,
+    "dmg": 7131.708,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
      "ch__5_elem_81",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -243,11 +246,12 @@
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 5557.043,
+    "dmg": 6325.652,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
      "ch__5_elem_81",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -255,12 +259,13 @@
    {
     "sid": "z11",
     "idx": 5,
-    "dmg": 27623.949,
+    "dmg": 30753.55,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
      "ch__5_elem_81",
      "ch__6_atk_83",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -268,12 +273,13 @@
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 23851.041,
+    "dmg": 26844.896,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
      "ch__5_elem_81",
      "ch__6_atk_83",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -281,12 +287,13 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 10737.933,
+    "dmg": 12279.263,
     "buffIds": [
      "ch__1_atk_79",
      "ch__3_skill_80",
      "ch__5_elem_81",
      "ch__6_atk_83",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -300,6 +307,7 @@
      "ch__3_skill_80",
      "ch__5_elem_81",
      "ch__6_atk_83",
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]

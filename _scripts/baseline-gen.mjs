@@ -288,7 +288,21 @@ const ROLES = [
         axis: [{ t: 0.5, chr: "赞妮", skill: "变1" }, { t: 1, chr: "菲比", skill: "z11" }],
         soloAxis: [{ t: 1, chr: "菲比", skill: "z11" }],
         expectRange: [1.0, 1.0], expectExact: 1,
-        note: "同轴但赞妮 0 链（zan_atk 要求 chain≥4）→ 必须一位不变。这是同一组「吃/不吃」的另一半"
+        note: "同轴但赞妮 0 链（zan_atk 要求 chain≥4）→ 必须一位不变。这是同一组「吃/不吃」的另一半。"
+          + "★ v467 起这条卡还顺带守「赞妮穿此间永驻之光、菲比 z11 会给自己开 5 件套」——两侧同乘 ×1.196664，比值仍是 ×1。"
+      },
+      {
+        id: "comp/菲比~赞妮/z11/mateWearsMeNot",
+        target: "菲比", targetSkill: "z11", panels: ["赞妮", "菲比"], chains: { zan: 0, fei: 0 },
+        setOverride: { 菲比: "fuxing" },
+        axis: [{ t: 0.5, chr: "赞妮", skill: "变1" }, { t: 1, chr: "菲比", skill: "z11" }],
+        soloAxis: [{ t: 1, chr: "菲比", skill: "z11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "★ v467（J-28）反向卡：**队里有人穿、受益者没穿 ⇒ 一条都不给**（D209 的成对另一半）。"
+          + "赞妮穿【此间永驻之光】（卡网默认），菲比被 `setOverride` 换成【浮星祛暗】（同为「衍射伤害提升10%」的 2 件套、p5 要变1 登场 → 本轴不触发）⇒ **只差 5 件套这一项**"
+          + " 菲比的 z11 一条套装增益都不该有：**吃/中侧绝对伤害 = 对照侧、比值精确 ×1**。"
+          + " 若把 `yongzhu_p5a/b_菲比` 改成 `chr:\"*\"`（v465 踩过的白吃写法）或摘掉 `fromSet` 门，菲比会白吃 +20% 暴击/+15% 衍射 ⇒"
+          + " 吃/中侧伤害当场漂移（本卡鉴别点就是那个**绝对值**，比值两态都是 ×1、抓不到）。"
       },
       {
         id: "comp/赞妮/z13/afterSelf-c0",
@@ -2163,10 +2177,27 @@ const ROLES = [
         target: "丹瑾", targetSkill: "z11", panels: ["丹瑾", "散华"], chains: { 丹瑾: 0, 散华: 0 },
         axis: [{ t: 0.5, chr: "散华", skill: "延1" }, { t: 1, chr: "丹瑾", skill: "z11" }],
         soloAxis: [{ t: 1, chr: "丹瑾", skill: "z11" }],
-        expectRange: [1.093649118, 1.093649118], expectExact: 1.093649118,
+        expectRange: [1.093649141, 1.093649141], expectExact: 1.093649141,
         note: "v465 成对卡①（forNext 的正半）：散华穿【轻云出月】、延1 后**下一个登场**的丹瑾必须吃到 +22.5% 攻击"
           + "（原文「使用延奏技能后，下一个登场的共鸣者攻击力提升22.5%，持续15秒」）。散华的延奏本身不带任何增伤 →"
           + " 比值就是纯攻击桶比值（atk 2039.795→2230.82，×1.093649117），**逐段伤害必须整段同倍数**、倍率一位不动。"
+          + " ★ v467（112 号 J-28）：丹瑾也穿【沉日劫明】，5 件套的 +30% 湮灭**同时落在两侧**（她自己 z11 触发）⇒"
+          + " 两侧各乘 1.120096092（吃侧 dmg 26242.495 / 对照侧 23995.351），**比值语义不变**（仍是纯攻击桶比值）；"
+          + " 卡上 1.093649141 = 比较器同口径（两侧先按 3 位小数取值再相除）与 atk 比值 ×1.093649117 差 2.3e-8 ="
+          + " 舍入残差（同族 13 张一例，见 v465 报告 §7.1）。**没有放宽容差**（仍是 1e-9 精确判据）。"
+      },
+      {
+        id: "comp/丹瑾~椿/z11/mateWearsMeNot",
+        target: "丹瑾", targetSkill: "z11", panels: ["椿", "丹瑾"], chains: { chun: 0, 丹瑾: 0 },
+        setOverride: { 丹瑾: "yyynzw" },
+        axis: [{ t: 0.5, chr: "椿", skill: "z1" }, { t: 1, chr: "丹瑾", skill: "z11" }],
+        soloAxis: [{ t: 1, chr: "丹瑾", skill: "z11" }],
+        expectRange: [1.0, 1.0], expectExact: 1,
+        note: "★ v467（J-28）反向卡：**队里有人穿、受益者没穿 ⇒ 一条都不给**（D209 成对）。椿穿【沉日劫明】（她自己的面板就是这套），"
+          + "丹瑾被 `setOverride` 换成【止于至善之诫(yyynzw)】（同为「湮灭伤害提升10%」的 2 件套、p5 要延奏离场 → 本轴不触发）⇒ **只差 5 件套这一项**、丹瑾的 z11 不该有任何 5 件套增益："
+          + "**吃/中侧绝对伤害 = 对照侧、比值精确 ×1**。若把 `chenri_p5_丹瑾` 改成 `chr:\"*\"`（v465 的白吃写法）或摘掉 `fromSet` 门，"
+          + "丹瑾会因「队里有人穿」白吃 +30% 湮灭 ⇒ 吃/中侧伤害当场漂移（本卡鉴别点是**绝对值**，比值两态都是 ×1）。"
+          + "★ 与 `case/丹瑾/z11`（穿着的正半）成对：那条卡的数字必须**比这张高 ×1.120096**（同一技能、同一面板，只差套装）。"
       },
     ],
     units: [
@@ -3840,7 +3871,13 @@ for (const role of ALL_ROLES) {
     //   模态写进 spec.mode（installPanels 已支持），卡片原样存下来 → 跑测器按同一个模态复跑。
     const specs = comp.panels.map((p) => {
       const s = panelOf(p).spec;
-      return (comp.modes && comp.modes[p]) ? { ...s, mode: comp.modes[p] } : s;
+      // ★ v467（112 号 J-28）：`comp.setOverride = { 角色: 套装id }` —— 只换这张卡里该角色的**套装 id**，
+      //   5 槽主词条 / 副词条 / 武器 / 链数一位不动 ⇒ 专用于「队里有人穿、受益者没穿」的**反向卡**（D209）。
+      //   为什么要这个口子：`chr` 绑角色的套装条目一旦被改成 `chr:"*"`（v465 踩过的白吃写法），
+      //   触发就退化成「队里有人穿」，而**普通对比卡的比值两边同乘**根本看不出来 —— 只有把受益者的
+      //   套装换成别的、再把「吃/中侧绝对伤害」存进卡里，才能让「白吃」当场变成漂移。
+      const base = (comp.setOverride && comp.setOverride[p]) ? { ...s, set: comp.setOverride[p] } : s;
+      return (comp.modes && comp.modes[p]) ? { ...base, mode: comp.modes[p] } : base;
     });
     eng.installPanels(specs);
     for (const [k, v] of Object.entries(comp.chains || {})) eng.setChain(k, v);
