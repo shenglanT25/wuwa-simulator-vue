@@ -5,13 +5,13 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-11-23T10:31:06.116Z",
+ "generatedAt": "2026-11-23T11:15:17.735Z",
  "engine": {
-  "git": "2e67a35",
+  "git": "3539f6e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
-   "plan_jin": 1091342,
+   "plan_jin": 1089427,
    "plan_zanfei": 2476048
   },
   "critMode": "expect",
@@ -270,13 +270,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -284,19 +284,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 1,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -304,19 +303,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 2,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -324,19 +322,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 3,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -344,19 +341,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 4,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -364,19 +360,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 5,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -384,19 +379,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 6,
-     "dmg": 44077.881,
+     "dmg": 41237.812,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 44077.881,
+       "dmg": 41237.812,
        "auto": 0
       }
      ],
@@ -404,15 +398,14 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 44077.881）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 41237.812）——按口径只存 1 条断言"
   },
   {
    "id": "case/菲比/e11",
@@ -432,13 +425,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -446,19 +439,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 1,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -466,19 +458,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 2,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -486,19 +477,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 3,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -506,19 +496,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 4,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -526,19 +515,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 5,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -546,19 +534,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 6,
-     "dmg": 8634.152,
+     "dmg": 7798.05,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 8634.152,
+       "dmg": 7798.05,
        "auto": 0
       }
      ],
@@ -566,15 +553,14 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 8634.152）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 7798.050）——按口径只存 1 条断言"
   },
   {
    "id": "case/菲比/z21",
@@ -594,13 +580,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 17133.456,
+     "dmg": 16029.496,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 248.07,
-       "dmg": 17133.456,
+       "dmg": 16029.496,
        "auto": 0
       }
      ],
@@ -608,19 +594,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 1,
-     "dmg": 17133.456,
+     "dmg": 16029.496,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 248.07,
-       "dmg": 17133.456,
+       "dmg": 16029.496,
        "auto": 0
       }
      ],
@@ -628,19 +613,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 2,
-     "dmg": 17133.456,
+     "dmg": 16029.496,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 248.07,
-       "dmg": 17133.456,
+       "dmg": 16029.496,
        "auto": 0
       }
      ],
@@ -648,19 +632,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 3,
-     "dmg": 59795.76,
+     "dmg": 55942.94,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 865.764,
-       "dmg": 59795.76,
+       "dmg": 55942.94,
        "auto": 0
       }
      ],
@@ -669,19 +652,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 4,
-     "dmg": 59795.76,
+     "dmg": 55942.94,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 865.764,
-       "dmg": 59795.76,
+       "dmg": 55942.94,
        "auto": 0
       }
      ],
@@ -690,19 +672,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 5,
-     "dmg": 59795.76,
+     "dmg": 55942.94,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 865.764,
-       "dmg": 59795.76,
+       "dmg": 55942.94,
        "auto": 0
       }
      ],
@@ -711,19 +692,18 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     },
     {
      "chain": 6,
-     "dmg": 59795.76,
+     "dmg": 55942.94,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 865.764,
-       "dmg": 59795.76,
+       "dmg": 55942.94,
        "auto": 0
       }
      ],
@@ -732,15 +712,14 @@
       "fei_echo_elem",
       "wp:fei:0",
       "wp:fei:top:atk",
-      "yongzhu_p5a_菲比",
-      "yongzhu_p5b_菲比"
+      "yongzhu_p5a_菲比"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=59795.760（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=55942.940（共 2 档）"
   },
   {
    "id": "case/菲比/r1",
@@ -1253,13 +1232,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 117347.429,
+    "targetDmg": 105373.202,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 2690.72,
-      "dmg": 117347.429,
+      "dmg": 105373.202,
       "auto": 0
      }
     ],
@@ -1271,10 +1250,9 @@
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ],
-    "ratio": 4.396546086,
+    "ratio": 3.947918951,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1725,17 +1703,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 102458.064,
+    "targetDmg": 95856.385,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1483.459,
-      "dmg": 102458.064,
+      "dmg": 95856.385,
       "auto": 0
      }
     ],
-    "soloDmg": 59795.76,
+    "soloDmg": 55942.94,
     "soloHits": 1,
     "targetBuffIds": [
      "fei_c3_dyn",
@@ -1743,10 +1721,9 @@
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ],
-    "ratio": 1.713467042,
+    "ratio": 1.713467061,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

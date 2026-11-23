@@ -5,13 +5,13 @@
  "canonKey": "chun",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-11-22T20:51:05.446Z",
+ "generatedAt": "2026-11-23T11:15:17.826Z",
  "engine": {
-  "git": "e6f5a9d",
+  "git": "3539f6e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "574e5c0d2566998f9058a02cb26b862ea375395303ad6a5a69e4d1d0fe5d6239",
+  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
-   "plan_jin": 1091342,
+   "plan_jin": 1089427,
    "plan_zanfei": 2476048
   },
   "critMode": "expect",
@@ -770,6 +770,525 @@
    "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链敏感：断点 c2=244694.002 / c3=302833.030（共 3 档）"
+  },
+  {
+   "id": "case/椿/a32",
+   "kind": "skill",
+   "skill": "a32",
+   "skillName": "永生花伤害",
+   "skillType": "普攻",
+   "mult": 1262.45,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 111224.546,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 111224.546,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 111224.546,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 111224.546,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 111224.546,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 111224.546,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 137651.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 137651.377,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 137651.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 137651.377,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 137651.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 137651.377,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 137651.377,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1262.45,
+       "dmg": 137651.377,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=137651.377（共 2 档）"
+  },
+  {
+   "id": "case/椿/空1",
+   "kind": "skill",
+   "skill": "空1",
+   "skillName": "空中攻击伤害",
+   "skillType": "普攻",
+   "mult": 131.22,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 11560.763,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 11560.763,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 11560.763,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 11560.763,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 11560.763,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 11560.763,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 14307.587,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 14307.587,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 14307.587,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 14307.587,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 14307.587,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 14307.587,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 14307.587,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 131.22,
+       "dmg": 14307.587,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=14307.587（共 2 档）"
+  },
+  {
+   "id": "case/椿/s1",
+   "kind": "skill",
+   "skill": "s1",
+   "skillName": "闪避反击伤害",
+   "skillType": "普攻",
+   "mult": 298.2,
+   "chainSensitive": true,
+   "chainAssert": [
+    0,
+    1,
+    3,
+    6
+   ],
+   "deterministic": true,
+   "rows": [
+    {
+     "chain": 0,
+     "dmg": 26272.058,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 26272.058,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 26272.058,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 26272.058,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 26272.058,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 26272.058,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 32514.27,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 32514.27,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 32514.27,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 32514.27,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 32514.27,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 32514.27,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 6,
+     "dmg": 32514.27,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 298.2,
+       "dmg": 32514.27,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "chun_c3_atk",
+      "chun_set5",
+      "chun_t_elem",
+      "chun_t_skill",
+      "wp:chun:0",
+      "wp:chun:top:atk",
+      "wp:chun:top:skill:普攻"
+     ]
+    }
+   ],
+   "expectZero": false,
+   "chainWindow": false,
+   "verified": "pending",
+   "verifyNote": "链敏感：断点 c3=32514.270（共 2 档）"
   },
   {
    "id": "case/椿/r1",

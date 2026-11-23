@@ -90,7 +90,14 @@ window.DATA_BUFFS = [
   // —— 椿（湮灭主C，固有技能 + 套装 + 武器）——
   { id:"chun_t_elem",  chr:"chun", skill:"任意", dur:999, zone:"elem", elemType:"湮灭",  value:0.15, name:"椿固有·温床 湮灭+15%(常驻)", who:"椿" },
   { id:"chun_t_skill", chr:"chun", skill:"任意", dur:999, zone:"skill", type:"普攻", value:0.15, name:"椿固有·侵占 普攻+15%(常驻)", who:"椿" },
-  { id:"chun_set5",    chr:"chun", fromSet:"chenri", skills:["a01", "a02", "a03", "a04", "a05", "z1", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a31"], dur:15, zone:"elem", elemType:"湮灭", value:0.30, name:"沉日劫明5件套·湮灭+30%(普攻/重击后15s)", who:"椿"},
+  // ★ v468（112 号 §7.3-④ 经理裁决 = 修）：原文 p5「使用**普攻或重击**时，湮灭伤害提升7.5%，该效果可叠加4层，持续15秒。」
+  //   ⇒ 触发面 = 椿**全部**普攻/重击技能。v467 的名单漏了 `空1`（空中攻击）/`s1`（闪避反击）/`a32`（永生花），
+  //   项目口径：**空中攻击、闪避反击算普攻**（`html:1176x` 技能的「通用归属」注释 + `TYPE_OVERRIDE`）。
+  //   逐条核 `SKILLS["椿"]` 的 type/castTypes（23 条技能）：
+  //     · 普攻：a01~a05、空1、s1、a21~a28、a11/a26/a31/a32（`type:"普攻"`，castTypes 里 a11/a26/a31/a32 是共鸣技能）
+  //     · 重击：z1（`castTypes:["重击"]`，type 写作普攻 —— 原文「重击时」照吃）
+  //     · 不算：延1（延奏）、r1（共鸣解放）、变1（变奏）、谐1（谐度破坏）
+  { id:"chun_set5",    chr:"chun", fromSet:"chenri", skills:["a01", "a02", "a03", "a04", "a05", "z1", "空1", "s1", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a31", "a32"], dur:15, zone:"elem", elemType:"湮灭", value:0.30, name:"沉日劫明5件套·湮灭+30%(普攻/重击后15s)", who:"椿"},
   // ★ v467（112 号 J-28）：沉日劫明 5 件套**逐穿戴者解绑** —— 原文 p5「使用普攻或重击时，湮灭伤害提升7.5%，
   //   该效果可叠加4层，持续15秒。」静态条目没有叠层原语 ⇒ 按满 4 层 0.30 落一条（与 chun_set5 同口径）。
   //   为什么必须复制条目：`Engine.Buff.isActive` 对 `chr≠"*"` 的条目先判**归属**（`chrSame(b.chr, ev.chr)`），
@@ -148,7 +155,12 @@ window.DATA_BUFFS = [
   { id:"jin_c2_util", chr:"jin", chain:2, skill:"任意", dur:999, zone:"utility", state:"resource", who:"今汐",
     name:"今汐2链·非战斗>4秒回50点韶光(不进伤害)" },
   // ★ v390 B12：`jin_bp_atk` / `jin_bp_crit`（今汐突破·攻击+12%/暴击+8%）已删 → 引擎 `brkOf()` 统一接线
-  { id:"jin_set5",    chr:"jin", fromSet:"fuxing", skill:"变1", dur:15, zone:"elem", elemType:"衍射", value:0.30, team:true, name:"浮星祛暗5件套·变奏登场衍射+30%(15s)", who:"今汐" },
+  // ★ v468（112 号 §7.3-① 经理裁决 = 修）：原文（`data\声骸-套装.js:10`，来源 = 库街区官方 WIKI 合鸣 `catalogueId=1219`，
+  //   抓取时间未记）p5 逐字：「使用变奏技能登场时，衍射伤害提升30%，持续15秒。」
+  //   —— **没有「队伍中角色」这半句**（对照同族 `shou_c2_atk`「浅析星域内**全队**攻击+40%」/`zhe_c4_atk`「**全队**攻击+20%」
+  //   都明文写了队伍）⇒ 主语是**使用者自己**。v467 登记项：这里挂了 `team:true`（今汐变1 之后整队吃 30%），
+  //   属「按原文收窄、撤销虚高」，不是削弱角色。判据同源 D214（措辞↔落区）＋ D243（成对卡鉴别点是绝对值）。
+  { id:"jin_set5",    chr:"jin", fromSet:"fuxing", skill:"变1", dur:15, zone:"elem", elemType:"衍射", value:0.30, name:"浮星祛暗5件套·变奏登场衍射+30%(15s)", who:"今汐" },
   // —— 漂泊者-衍射（光主）· B11 收口 v389 ——
   //   原文（_scripts\_appfeng-cache\1501.json）：
   //     C1【始源纪行】「施放共鸣技能**浮声千斩**或共鸣技能**浮声千斩·旋音**时，漂泊者的暴击提升15%，持续7秒。」
@@ -181,8 +193,22 @@ window.DATA_BUFFS = [
   //   · 5件套两条保留、锁 chr:"漂泊者-衍射"（光噪效应触发）；赞妮的同套装 5件套走 zan_set5_elem/crit
   //     （技能白名单触发，fromSet 本就是 yongzhu）——两条通路触发判据不同，不合并、不互串（C461 守）。
   //   · id 前缀 cjyd_ 是历史命名（进账本 buffIds，改名会动指纹账本），保留；旧存档 cjyd 由引擎 SET_ID_ALIAS 归一。
-  { id:"cjyd_p5a", chr:"漂泊者-衍射", fromSet:"yongzhu", onEffect:"光噪效应", dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
-  { id:"cjyd_p5b", chr:"漂泊者-衍射", fromSet:"yongzhu", onEffect:"光噪效应", dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
+  // ★ v468（112 号 §7.3-② 经理裁决 = 修）：触发判据从 `onEffect:"光噪效应"` 粗判据改成**技能白名单**。
+  //   原文（同 `data\声骸-套装.js:26` p5）那半句是「**角色**为敌人添加【光噪效应】时，自身暴击提升20%」——
+  //   主语是**使用者自己**；而 `onEffect` 的判据（`html:3155`）写的是
+  //   `chrSame(b.chr, ev.chr) && (canApplyEffect(ev.chr, 效应) || ctx.appliedEffects.has(效应))`，
+  //   后半句 = 「本场战斗里**任何人**施加过这个效应」⇒ **队友（赞妮）施加的光噪替光主开门**，
+  //   光主随后任何技能都白吃 +20% 暴击/+15% 衍射（v467 §7 登记项②，判据同源 D242）。
+  //   白名单来源 = 逐字核 `_scripts\_appfeng-cache\1501.json`（光主真正施加光噪的两个技能）：
+  //     · skill[2] 万物微尘／共鸣技能·浮声千斩·旋音「…造成衍射伤害，此次伤害为共鸣技能伤害，
+  //       **并附加2层【光噪效应】**」→ `e11`（旋音本体）＋ `e12`（旋音飞轮，同一次施放的另一跳）
+  //     · skill[3] 回响奏鸣／共鸣解放「…造成衍射伤害，**附加6层【光噪效应】**」→ `r1`
+  //   ★ 实测**数字影响 0**（plan_zanfei 逐位相同）：不是结构性 0，而是**窗口覆盖** ——
+  //     赞菲光轴里光主的每一击都落在最近一次 e11/e12/r1 的 15 秒窗内（逐击核过，见报告 §3）。
+  //   ★ 判据卡：`comp/赞妮~漂泊者-衍射/a02/mateNoise`（赞妮 z11 施加光噪 → 光主 a02 必须**不吃**，
+  //     吃/中侧 == 对照侧、精确 ×1；退回粗判据会变 ×1.114692 ⇒ 卡判红）。
+  { id:"cjyd_p5a", chr:"漂泊者-衍射", fromSet:"yongzhu", skills:["e11","e12","r1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
+  { id:"cjyd_p5b", chr:"漂泊者-衍射", fromSet:"yongzhu", skills:["e11","e12","r1"], dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
   // ★ v467（112 号 J-28）：此间永驻之光 5 件套**逐穿戴者解绑** —— 原文 p5 两半：
   //   ① 「角色为敌人添加【光噪效应】时，自身暴击提升20%，持续15秒」→ zone:"crit" 0.20
   //   ② 「攻击存在10层【光噪效应】的敌人时，自身衍射伤害加成提升15%，持续15秒」→ zone:"elem" 衍射 0.15
@@ -201,7 +227,17 @@ window.DATA_BUFFS = [
   //     菲比的原文落点是**她自己**的三个技能（`DATA_STATES.菲比` rules[10]/[11]：z11／e11 各 1 层、
   //     告解态 z21 各 5 层）⇒ 写法照 `zan_set5_elem/crit` 的**同一通道**（技能白名单），不新造第二套。
   { id:"yongzhu_p5a_菲比", chr:"菲比", fromSet:"yongzhu", skills:["z11", "e11", "z21"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"菲比" },
-  { id:"yongzhu_p5b_菲比", chr:"菲比", fromSet:"yongzhu", skills:["z11", "e11", "z21"], dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"菲比" },
+  // ★ v468（112 号 §7.3-⑤ 经理裁决 = 修）：p5 的**第二半**逐字「攻击**存在10层**【光噪效应】的敌人时，
+  //   自身衍射伤害加成提升15%，持续15秒。」—— v467 把这一半写成「技能白名单触发即给」，
+  //   **不判目标层数** ⇒ 目标只有 1 层时也白吃 15%（`case/菲比/z11` 实测多算 2,840.069 = 6.44%）。
+  //   本批改成 `onStack:{ effect:"光噪效应", min:10 }`（与 `ydrgzl_p5b` 读风蚀层数**同一原语**，D156 判据同源；
+  //   `Engine.Buff.isActive`（`html:3158`）的 onStack 分支读的就是 `ctx.targetState` 的层数）。
+  //   ⚠ **不能同时留 `skills`**：`isActive` 对非通配条目是 `if (b.onEffect) … if (b.onStack) return …` ——
+  //   onStack 分支**直接 return**、后面的 `hitSkill` 判据根本走不到 ⇒ 留着 `skills` 就是「存而不读」的死字段
+  //   （D177 三不管）。原文那半句也确实**没点名技能**（「攻击存在10层的敌人时」）⇒ 判据只有层数这一条。
+  //   ★ 数字（按原文收窄，撤销虚高）：菲比 6 张输出轴 + 3 张单技能卡 + 5 张对比卡变，见报告 §4；
+  //     成对卡 = `rotation/菲比.ln9@c0`（目标 9 层 → 不吃）／`rotation/菲比.ln10@c0`（10 层 → 吃）。
+  { id:"yongzhu_p5b_菲比", chr:"菲比", fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"菲比" },
   // 长路启航之星（聚爆/震谐）
   // v356：2 件套的属性+10% 由 echoBonus() 按「装备者属性」统一加，这里不再重复挂（原来会双算）
   { id:"clqz_p5a", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },

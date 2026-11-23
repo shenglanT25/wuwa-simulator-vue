@@ -5,13 +5,13 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-11-23T10:35:49.735Z",
+ "generatedAt": "2026-11-23T11:15:43.835Z",
  "engine": {
-  "git": "2e67a35",
+  "git": "3539f6e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
-   "plan_jin": 1091342,
+   "plan_jin": 1089427,
    "plan_zanfei": 2476048
   },
   "critMode": "expect",
@@ -1864,27 +1864,26 @@
     }
    ],
    "expect": {
-    "targetDmg": 47615.905,
+    "targetDmg": 44547.87,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 638.19,
-      "dmg": 47615.905,
+      "dmg": 44547.87,
       "auto": 0
      }
     ],
-    "soloDmg": 44077.881,
+    "soloDmg": 41237.812,
     "soloHits": 1,
     "targetBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比",
      "zan_atk"
     ],
-    "ratio": 1.080267561,
+    "ratio": 1.080267547,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2275,24 +2274,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 44077.881,
+    "targetDmg": 41237.812,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 638.19,
-      "dmg": 44077.881,
+      "dmg": 41237.812,
       "auto": 0
      }
     ],
-    "soloDmg": 44077.881,
+    "soloDmg": 41237.812,
     "soloHits": 1,
     "targetBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ],
     "ratio": 1,
     "compare": "ratio-exact",

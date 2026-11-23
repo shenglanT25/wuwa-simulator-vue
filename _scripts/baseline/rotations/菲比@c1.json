@@ -200,83 +200,77 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 321674,
-  "cumRaw": 321673.803,
+  "cum": 291841,
+  "cumRaw": 291841.257,
   "hits": [
    {
     "sid": "z11",
     "idx": 1,
-    "dmg": 44077.881,
+    "dmg": 41237.812,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    },
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 17133.456,
+    "dmg": 16029.496,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    },
    {
     "sid": "r1",
     "idx": 3,
-    "dmg": 117347.429,
+    "dmg": 105373.202,
     "buffIds": [
      "fei_c1_dyn",
      "fei_c1_mult",
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    },
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 8634.152,
+    "dmg": 7798.05,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    },
    {
     "sid": "z21",
     "idx": 5,
-    "dmg": 17133.456,
+    "dmg": 16029.496,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 117347.429,
+    "dmg": 105373.202,
     "buffIds": [
      "fei_c1_dyn",
      "fei_c1_mult",
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    },
    {
@@ -290,8 +284,7 @@
      "wp:fei:0",
      "wp:fei:1",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
-     "yongzhu_p5b_菲比"
+     "yongzhu_p5a_菲比"
     ]
    }
   ],

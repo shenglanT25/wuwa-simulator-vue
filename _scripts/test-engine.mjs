@@ -219,7 +219,28 @@ const BASELINE = {
   //     实测是「漂泊者-衍射」（赞菲光 sub2），不是凌阳 ⇒ 停点后 Wu 2026-11-23 03:58 拍板
   //     「14 条一起修，按『按原文修正』重定赞菲光基线常量」。**不是**拿改常量掩盖缺陷：数字方向是
   //     按原文把 60% 从倍率区挪回增伤区（增伤 2.34% 与倍率 4.54% 的差一倍，见 v457 §1.3 尾注）。
-  plan_jin: 1091342,
+  // v468（2026-11-23）套装判据四条修正（112 号 §7.3 ①~⑤ 经理裁决）后重定 **plan_jin**。
+  //   ★ 授权口径：**本批没有任何用户直接授权**（无 `role=user` 拍板）；基线变动授权 = 经理 v468 派单
+  //     「两条预设基线按本批实测新值改口，性质是按原文收窄、撤销虚高」。
+  //   旧值 → 新值：plan_jin 1,091,342.4458043193 → **1,089,426.575757075**（−1,915.8700472442 ⇒ 常量 1089427）
+  //               plan_zanfei 2,476,047.5515543530 → **一位不动**（常量仍 2476048）
+  //   四条修正各自对两条基线的贡献（逐条隔离实测，`.jxai\tmp\v468\`）：
+  //     ① `jin_set5` 摘 `team:true`（原文「使用变奏技能登场时，衍射伤害提升30%」没写「队伍中角色」）
+  //        → **plan_jin −1,915.8700472442**（5 行，全是**守岸人**的 e01/e11/e21/e31/e41，`dmgMult` 1.9 → 1.6；
+  //          逐行 Δ 相加 −1,915.870047244 = 整轴差**逐位相同**；今汐自己那 50 行一位不动，折枝的 30 行也不动 ——
+  //          她 buff 账本里有 `jin_set5` 但她是**冷凝**伤害，`elemType:"衍射"` 那一格不进她的桶）；
+  //        plan_zanfei 0。
+  //     ② `cjyd_p5a/b` 由 `onEffect:"光噪效应"` 改技能白名单（e11/e12/r1 = 光主自己施加光噪的三个技能）
+  //        → 两条基线 **Δ0**（plan_zanfei 实测逐位相同：不是结构性 0，而是**窗口覆盖** —— 赞菲光轴里光主
+  //          每一击都落在最近一次 e11/e12/r1 的 15 秒窗内；判据卡 `comp/赞妮~漂泊者-衍射/a02/mateNoise`）。
+  //     ③ 琳奈/维里奈/陆·赫斯/露西 = 结构性 0（不能施加光噪）⇒ 不动手、Δ0。
+  //     ④ `chun_set5` 白名单补 `空1`/`s1`/`a32`（原文「使用普攻或重击时」）→ 两条基线 **Δ0**（椿不在预设队；
+  //        卡网 4 张椿轴的首行都是 z1、15 秒窗已开 ⇒ 轴卡对这三条漏项结构性看不见，
+  //        补 3 张单技能卡 `case/椿/{空1,s1,a32}` 才吃到）。
+  //     ⑤ 菲比 p5b 加 `onStack:{光噪效应,min:10}` 层数门 → 两条基线 **Δ0**（菲比在预设队里穿 `qingyun`，
+  //        被 `fromSet` 门挡住）；卡网 14 张菲比卡变（见报告 §4）。
+  //   ⇒ **四条贡献相加 −1,915.8700472442 + 0 + 0 + 0 = 总差**（逐位相同）。
+  plan_jin: 1089427,
   plan_zanfei: 2476048,
 };
 
@@ -8834,11 +8855,17 @@ export async function runAll() {
     }
     const has1 = gaps.some(g => Math.abs(g - 1) < 1e-6);
     c290 = o.defOn === true
-      && o.off.kpi === 721344 && o.off.n === 0
-      && o.on.kpi === 1091342 && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
-      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 863651
+      && o.off.kpi === 719428 && o.off.n === 0
+      && o.on.kpi === BASELINE.plan_jin && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
+      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 861735
       && o.badIcd.spends[0] === 50 && o.badIcd.spends[1] === 50 && o.badIcd.maxPool === 50 && o.badIcd.full > 0
-      && o.badIcd.kpi === 1195701 && has1;
+      && o.badIcd.kpi === 1193785 && has1;
+    // ★ v468（112 号 §7.3-①）：`jin_set5` 摘掉 `team:true`（原文只给使用者自己）后，今折守轴上
+    //   **守岸人的 5 行**（e01/e11/e21/e31/e41，`dmgMult` 1.9 → 1.6）各掉一截 ⇒ 本项四个变体 KPI 同步下移，
+    //   层数 / 驭时窗口 / 池峰值 / 满池丢弃次数**一位没变**（这条改动不碰资源系统）：
+    //     上一档 721344 / 1091342 / 863651 / 1195701 → 本档 **719428 / 1089427 / 861735 / 1193785**
+    //   ★ 其中 `on.kpi` 从 v468 起**现读 `BASELINE.plan_jin`**（它本来就等于基线，别再手抄一份 —— D216）；
+    //     另三个是「同一条轴换资源口径」的派生值，不是基线副本，只能实测后钉住。
     // v393 B12-D：四个 KPI 再随「守岸人 r01 治疗 10 跳」下移 −4,769.670（同一条今折守轴、层数与驭时窗口一位没变）——
     //   上一档 726113 / 1096112 / 868421 / 1200471 → 本档 721344 / 1091342 / 863651 / 1195701
     // v390 B12：上面四个 KPI 全部随「突破属性六项接线」上升（同一条今折守轴，层数/窗口一位没变）——
@@ -8952,9 +8979,9 @@ export async function runAll() {
     // v390 B12：KPI 随突破属性上移 1079476 → 1096112（层数/勾选状态一位没变）
     c294 = o.hasAuto && o.hasShg && o.bar
       && o.oneRes === 41 && o.oneKpi === o.k0
-      && o.backRes === 0 && o.backKpi === 1091342
+      && o.backRes === 0 && o.backKpi === BASELINE.plan_jin
       && o.allRes.join("/") === "41/37" && o.allKpi === o.k0
-      && o.allRes2.join("/") === "0/0" && o.allKpi2 === 1091342
+      && o.allRes2.join("/") === "0/0" && o.allKpi2 === BASELINE.plan_jin
       && o.diagAuto && o.diagMult;
     n294 = "轴表「自动/韶光」✓ 全局条「自动积累」✓ ｜行内切手填 → 资源=" + o.oneRes + "（KPI " + o.oneKpi + " 不变）→ 切回自动资源=" + o.backRes + "（" + o.backKpi + "）"
       + "｜全局切手填 → 两行 " + o.allRes.join("/") + "（" + o.allKpi + "）→ 切回自动 " + o.allRes2.join("/") + "（" + o.allKpi2 + "）"
@@ -8990,7 +9017,7 @@ export async function runAll() {
     })()`));
     // v390 B12：手填/自动两种口径的 KPI 同步上移（同一条今折守轴）：1183835 → 1200471
     //   （折枝 bAtk12%+bCrit8%、守岸人 bLife12%；层数 use/maxPool 与「手填优先」判据一位没变）
-    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1195701
+    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1193785
       && o.manualSpend.length === 2 && o.manualSpend.every(s => s.use === 50 && s.manual === true)
       && o.mixSpend.length === 2 && o.mixSpend[0].use === 30 && o.mixSpend[0].manual === true
       && o.mixSpend[1].manual === false && o.mixSpend[1].use === 37
@@ -18745,7 +18772,7 @@ ${INJ}
     //   逐行归因只有光主 a11/a12 两行，两行相加 −5,383.318912 = 总差逐位相同）；
     //   今折守 1,091,342 **一位没动**。其余 13 条 A 项不在两条预设队里（实测 Δ0）。
     //   ⇒ 这里必须跟着 C5 的 BASELINE 常量一起改口，否则本项会拿旧值判红；改口证据链在 BASELINE 上方注释。
-    const FIXED = { plan_jin: 1091342, plan_zanfei: 2476048 };   // = BASELINE（v458 起赞菲光按原文修正重定）
+    const FIXED = { plan_jin: BASELINE.plan_jin, plan_zanfei: BASELINE.plan_zanfei };   // ★ v468：改成现读 BASELINE（原来手抄 1091342/2476048 = 又一份账本副本，D216）
     const equalFixed = BL.led.LEDGER_KEYS.every(
       (k) => led.testEngineConst.values[k] === FIXED[k] && led.planCards.values[k] === FIXED[k]
         && led.manifestLedger.values[k] === FIXED[k]);
@@ -19180,8 +19207,8 @@ ${INJ}
       o.p2Gone = !BUFFS.some(function(b){ return b.id === "cjyd_p2"; });
       var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; }) || {};
       var b2 = BUFFS.find(function(b){ return b.id === "cjyd_p5b"; }) || {};
-      o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect };
-      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect };
+      o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect, sk: a.skills || null };
+      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null };
       o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_elem" || b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
       o.alias = JSON.stringify(SET_ID_ALIAS);
       o.buffsN = BUFFS.length;
@@ -19198,12 +19225,18 @@ ${INJ}
     })()`));
     c459 = fileSet === "yongzhu" && s.autoSet === "yongzhu" && s.yongzhuExists && !s.cjydInEchoes
       && s.orphans.length === 0 && s.p2Gone
-      && s.p5a.fs === "yongzhu" && s.p5a.chr === "漂泊者-衍射" && s.p5a.oe === "光噪效应"
-      && s.p5b.fs === "yongzhu" && s.p5b.chr === "漂泊者-衍射" && s.p5b.oe === "光噪效应"
+      // ★ v468（112 号 §7.3-②）：`cjyd_p5a/b` 的**触发判据**从 `onEffect:"光噪效应"`（= 本场任何人施加过）
+      //   改成技能白名单 `["e11","e12","r1"]`（光主自己施加光噪的三个技能）。本项的**原意不变**
+      //   ——「这两条仍锁光主、id 没改名、fromSet 是套装表真实 id」——只把「触发判据」那半句改到新口径。
+      //   语义判据（队里别人施加光噪不许替光主开门）由 **C496 ②** 与卡 `comp/赞妮~漂泊者-衍射/a02/mateNoise` 守。
+      && s.p5a.fs === "yongzhu" && s.p5a.chr === "漂泊者-衍射" && !s.p5a.oe
+      && JSON.stringify(s.p5a.sk) === JSON.stringify(["e11", "e12", "r1"])
+      && s.p5b.fs === "yongzhu" && s.p5b.chr === "漂泊者-衍射" && !s.p5b.oe
+      && JSON.stringify(s.p5b.sk) === JSON.stringify(["e11", "e12", "r1"])
       && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan,zan_set5_elem/yongzhu/zan"
       && s.alias === '{"cjyd":"yongzhu"}'
       && rev.caught.indexOf("__v447_orphan") >= 0 && rev.restored;
-    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "（锁光主，onEffect 光噪保留）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（未动）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
+    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "（锁光主，v468 起触发判据 = 技能白名单 e11/e12/r1）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（未动）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
     add("C459", "套装id收敛孤儿0(v447)", c459, n459);
   }
 
@@ -19985,7 +20018,7 @@ ${INJ}
         bad: steps.filter(function(s){ return !s.eq; }).map(function(s){ return s.tag; }) };
     })())`);
     c467 = r.wrong === 0 && r.extra === 0 && r.liveBad === 0 && r.n >= 12
-      && r.kpi0 === r.kpiLast && r.kpiJin === 1091342;
+      && r.kpi0 === r.kpiLast && r.kpiJin === BASELINE.plan_jin;
     n467 = r.n + " 步 UI 动作：每步「清缓存全量重画真正落给三张饼的 option」与「独立算出的 want()」逐位相同"
       + "（不一致 " + r.wrong + " 处" + (r.bad.length ? "：" + r.bad.join(",") : "") + "）"
       + "｜同数据再 recalc 一律命中复用（多画 " + r.extra + " 次）｜弹窗活引用与当前明细一致（不一致 " + r.liveBad + " 处）"
@@ -22477,7 +22510,7 @@ ${INJ}
       return b.fromSet && ["chenri", "yongzhu", "fuxing"].indexOf(b.fromSet) >= 0; }).map(function(b){
       return { id: b.id, chr: b.chr, cn: chrCN(b.chr), fromSet: b.fromSet, zone: b.zone, elemType: b.elemType || null,
                value: b.value, dur: b.dur, skills: b.skills || null, skill: b.skill || null,
-               onEffect: b.onEffect || null, team: !!b.team }; }))`));
+               onEffect: b.onEffect || null, onStack: b.onStack || null, team: !!b.team }; }))`));
     const ch495 = rows495.filter((x) => x.fromSet === "chenri");
     const yz495 = rows495.filter((x) => x.fromSet === "yongzhu");
     const fx495 = rows495.filter((x) => x.fromSet === "fuxing");
@@ -22498,7 +22531,12 @@ ${INJ}
       && !!fbCrit && !!fbElem
       && fbCrit.zone === "crit" && Math.abs(fbCrit.value - 0.20) < 1e-12 && fbCrit.dur === 15
       && fbElem.zone === "elem" && fbElem.elemType === "衍射" && Math.abs(fbElem.value - 0.15) < 1e-12 && fbElem.dur === 15
-      && [fbCrit, fbElem].every((x) => JSON.stringify((x.skills || []).slice().sort()) === JSON.stringify(WANT_FB_SKILLS.slice().sort()));
+      // ★ v468（112 号 §7.3-⑤）：`p5b`（衍射那半）的触发判据从「技能白名单」改成 **`onStack` 层数门**
+      //   （原文「攻击**存在10层**光噪效应的敌人时」）⇒ 这一条的 `skills` **必须为空**
+      //   （`isActive` 的 onStack 分支直接 return，留着 `skills` 就是「存而不读」的死字段 —— D177）。
+      && JSON.stringify((fbCrit.skills || []).slice().sort()) === JSON.stringify(WANT_FB_SKILLS.slice().sort())
+      && !!fbElem.onStack && fbElem.onStack.effect === "光噪效应" && fbElem.onStack.min === 10
+      && !fbElem.skills;
     // ①b 第三通路登记：SET_BY_ELEM 六属性里 **衍射→yongzhu**（所以「默认配装」是这套的真通路），fuxing/chenri 不在表里
     const setByElem495 = JSON.parse(run(`JSON.stringify(["物理", "冷凝", "热熔", "导电", "气动", "衍射", "湮灭"]
       .map(function(e){ return buildDefaultEchoConfig(e, "佩枪").set; }))`));
@@ -22546,19 +22584,24 @@ ${INJ}
     });
     const dOn = pick495(R2d.on, "z11"), dOff = pick495(R2d.off, "z11");
     const R2f = withPanels495([{ chr: "菲比", set: "yongzhu" }], () => {
-      const AX = [row495(1, "菲比", "z11")];
+      // ★ v468（112 号 §7.3-⑤）：p5b 加了 `onStack:{光噪效应,min:10}` ⇒ **单发 z11（目标 0 层）已经吃不到它**，
+      //   所以「落区」必须在**层数满足**的轴上测：e11（告解，+1 层）→ z21（告解，+5）→ e11×4（各 +1）
+      //   → 末位 z21 = **探针**（命中前目标恰好 10 层）。p5a（暴击）照旧在这条轴上生效。
+      const AX = [row495(0.5, "菲比", "e11"), row495(1.0, "菲比", "z21"), row495(1.2, "菲比", "e11"),
+        row495(1.4, "菲比", "e11"), row495(1.6, "菲比", "e11"), row495(1.75, "菲比", "e11"),
+        row495(2.0, "菲比", "z21")];
       const on = axis495(AX); take495([FBID_A, FBID_B]); const off = axis495(AX); give495([FBID_A, FBID_B]);
       const back = axis495(AX);
       return { on, off, back };
     });
-    const fOn = pick495(R2f.on, "z11"), fOff = pick495(R2f.off, "z11");
+    const fOn = pick495(R2f.on, "z21"), fOff = pick495(R2f.off, "z21");
     const binOk495 = Math.abs((dOn.dmgMult - dOff.dmgMult) - 0.30) < 1e-9          // 丹瑾：增伤区 +0.30
       && Math.abs(dOn.mult - dOff.mult) < 1e-12                                     // 倍率一位不动
       && Math.abs((dOn.dmg / dOff.dmg) - (dOn.dmgMult / dOff.dmgMult)) < 1e-9        // 伤害比 == 增伤桶比
-      && Math.abs((fOn.dmgMult - fOff.dmgMult) - 0.15) < 1e-9                        // 菲比：衍射 +0.15
+      && Math.abs((fOn.dmgMult - fOff.dmgMult) - 0.15) < 1e-9                        // 菲比：衍射 +0.15（层数满足的探针）
       && Math.abs(fOn.mult - fOff.mult) < 1e-12
       && Math.abs(pick495(R2d.back, "z11").dmg - dOn.dmg) < 1e-9                     // 放回后逐位回来
-      && Math.abs(pick495(R2f.back, "z11").dmg - fOn.dmg) < 1e-9;
+      && Math.abs(pick495(R2f.back, "z21").dmg - fOn.dmg) < 1e-9;
 
     // ③ 触发面：丹瑾「普攻/重击」触发、其余不触发；菲比只有 z11/e11/z21
     const R3 = withPanels495([{ chr: "丹瑾", set: "chenri" }, { chr: "菲比", set: "yongzhu" }], () => {
@@ -22571,7 +22614,8 @@ ${INJ}
     const trigOk495 = hit495(R3.dj.a1, DJID) && hit495(R3.dj.z11, DJID)             // 普攻 / 重击：触发
       && !hit495(R3.dj.e11, DJID) && !hit495(R3.dj.r1, DJID)                          // 共鸣技能 / 解放：不触发（原文只写普攻·重击）
       && hit495(R3.fb.z11, FBID_A) && hit495(R3.fb.e11, FBID_A) && hit495(R3.fb.z21, FBID_A)   // 她自己施加光噪的三个技能
-      && hit495(R3.fb.z11, FBID_B)
+      // ★ v468（112 号 §7.3-⑤）：`p5b` 不再由技能白名单触发（改成目标层数 ≥10 的门）⇒ 这里只守 `p5a`；
+      //   p5b 的触发面由 **C496 ⑤** 的「9 层不吃 / 10 层吃」成对判定（含 `onStack` 形状与反向自证）。
       && !hit495(R3.fb.r1, FBID_A) && !hit495(R3.fb["延1"], FBID_A);                  // 不施加光噪的技能不吃
 
     // ④ 本人穿（fromSet 门）：队里有人穿 ≠ 我穿；现场把 `fromSet` 摘掉 ⇒ 没穿的人也吃到（门有牙）
@@ -22687,6 +22731,287 @@ ${INJ}
       + ` → 穿上 ${wearMeasFB ? wearMeasFB.dmg.toFixed(3) : "—"}/${wearMeasDJ ? wearMeasDJ.dmg.toFixed(3) : "—"}（卡上 ${revFB ? revFB.expect.targetDmg.toFixed(3) : "缺"}/${revDJ ? revDJ.expect.targetDmg.toFixed(3) : "缺"} → ${posFB ? posFB.expect.targetDmg.toFixed(3) : "缺"}/${posDJcase ? posDJcase.dmg.toFixed(3) : "缺"}）⇒ ${cardOk495 ? "✓" : "✗"}`;
   } catch (e) { n495 = String(e.message); }
   add("C495", "沉日劫明/此间永驻之光逐穿戴者解绑(J-28,v467)", c495, n495);
+
+//  C496 —— v468（112 号 §7.3 ①②③）：今汐套装「只给自己」＋ 光主套装「自己施加光噪才算」＋ 四人结构性 0 登记
+  //  ────────────────────────────────────────────────────────────
+  //  ① `jin_set5`（浮星祛暗 p5）原文（`data\声骸-套装.js:10`，来源 = 库街区官方 WIKI 合鸣 `catalogueId=1219`，
+  //     **抓取时间未记**）逐字：「使用变奏技能登场时，衍射伤害提升30%，持续15秒。」
+  //     —— **没有「队伍中角色」这半句**（对照同族明文写全队的：`shou_c2_atk`「浅析星域内**全队**攻击+40%」／
+  //     `zhe_c4_atk`「**全队**攻击+20%」）⇒ 主语 = 使用者自己。v467 §7-① 登记项：这里挂了 `team:true`
+  //     （今汐变1 之后整队吃 30%）。v468 摘掉 ⇒ **plan_jin −1,915.8700472442**（5 行，全是守岸人）。
+  //  ② `cjyd_p5a/b`（此间永驻之光 p5）原文那半句是「**角色**为敌人添加【光噪效应】时，自身暴击提升20%」——
+  //     主语是使用者自己；而 `onEffect` 的判据（`html:3155`）含 `ctx.appliedEffects.has(效应)` = 「本场战斗里
+  //     **任何人**施加过」⇒ 队友（赞妮）的光噪替光主开门（D242 的同一个病灶）。v468 改成技能白名单
+  //     （`e11`/`e12`/`r1` = 光主自己施加光噪的三个技能，出处 `_scripts\_appfeng-cache\1501.json` skill[2]/[3]）。
+  //  ③ 琳奈／维里奈／陆·赫斯／露西：`SET_BY_ELEM` 衍射→`yongzhu`，默认配装下她们也穿这套，但**都不能施加光噪**
+  //     ⇒ p5 恒 0 = **结构性 0**（写死条目只会多一条死数据）⇒ v468 维持不写，只在断言里把它钉住。
+  //  判据四组（全部**绝对值**判据 —— D243：比值在「两边都不吃」时也是 ×1，抓不到白吃）：
+  //    A ① 形状（无 team）＋ 主语 = 今汐自己：同一行「今汐 变1」之后，**守岸人不吃**、今汐自己照吃；
+  //       现场把 `team:true` 塞回去 ⇒ 守岸人立刻吃 ⇒ 判红；还原后逐位回来。
+  //    B ② 形状（skills 白名单、无 onEffect）＋ 主语 = 光主自己：赞妮 z11（施加光噪）→ 光主 a02（普攻、不在白名单）
+  //       ⇒ **必须一位不变**；现场恢复 `onEffect` ⇒ 光主白吃 ⇒ 判红；
+  //       反向的半边：光主自己 e11 之后的 a02 **必须吃**（窗是通着的，不是把人饿死）。
+  //    C ③ 登记：四人 `canApplyEffect(…,"光噪效应")` 全 false、`DATA_STATES` 里 0 条光噪规则、三套条目里没有她们。
+  let c496 = false, n496 = "";
+  try {
+    const jin5 = "jin_set5", LA = "cjyd_p5a", LB = "cjyd_p5b";
+    const B496 = (id) => JSON.parse(run(`(function(){
+      var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === ${JSON.stringify(id)}; })[0];
+      if (!b) return "null";
+      return JSON.stringify({ id: b.id, chr: b.chr, cn: chrCN(b.chr), fromSet: b.fromSet || null,
+        zone: b.zone, elemType: b.elemType || null, value: b.value, dur: b.dur,
+        skill: b.skill || null, skills: b.skills || null, onEffect: b.onEffect || null,
+        onStack: b.onStack || null, team: !!b.team });
+    })()`)) || {};
+    const j5 = B496(jin5), la = B496(LA), lb = B496(LB);
+    const WANT_CJYD_SKILLS = ["e11", "e12", "r1"];
+    const shapeOk496 = j5.cn === "今汐" && j5.fromSet === "fuxing" && j5.skill === "变1" && j5.dur === 15
+      && j5.zone === "elem" && j5.elemType === "衍射" && Math.abs(j5.value - 0.30) < 1e-12
+      && j5.team === false                                        // ① 原文没写「队伍中角色」⇒ 不许是 team
+      && la.cn === "漂泊者-衍射" && la.fromSet === "yongzhu" && la.zone === "crit" && Math.abs(la.value - 0.20) < 1e-12
+      && lb.cn === "漂泊者-衍射" && lb.fromSet === "yongzhu" && lb.zone === "elem" && lb.elemType === "衍射"
+      && Math.abs(lb.value - 0.15) < 1e-12
+      && [la, lb].every((x) => !x.onEffect
+        && JSON.stringify((x.skills || []).slice().sort()) === JSON.stringify(WANT_CJYD_SKILLS));
+
+    const axis496 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult,
+                 dmgMult: d.dmgMult, critExp: d.critExp, ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
+    })(${JSON.stringify(rows)})`));
+    const row496 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const pick496 = (res, sid) => res.hits.filter((h) => h.sid === sid).pop() || {};
+    const has496 = (h, id) => (h && (h.ids || []).indexOf(id) >= 0);
+    const withPanels496 = (specs, fn) => {
+      const prev = JSON.parse(run(`JSON.stringify(${JSON.stringify(specs.map((s) => s.chr))}.reduce(function(o, k){
+        o[k] = ECHO_CONFIG[k] || null; return o; }, {}))`));
+      run(`(function(specs){ specs.forEach(function(s){ try { ensureChar(s.chr); } catch (e) {}
+        var c = ECHO_CONFIG[s.chr] || {}; c.set = s.set; c.chain = s.chain || 0;
+        ECHO_CONFIG[s.chr] = c; }); })(${JSON.stringify(specs)})`);
+      const lit = JSON.stringify(prev);       // ★ 单次序列化 + 直接赋对象（v467 修的双层序列化坑）
+      try { return fn(); }
+      finally { run(`(function(p){ Object.keys(p).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(p[k])); }); })(${lit})`); }
+    };
+    const stash496 = (id) => run(`(function(id){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      if (!b) return 0; window.__c496 = window.__c496 || {}; window.__c496[id] = JSON.parse(JSON.stringify(b)); return 1; })(${JSON.stringify(id)})`);
+    const setField496 = (id, patch) => run(`(function(id, patch){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      if (!b) return 0; Object.keys(patch).forEach(function(k){ if (patch[k] === null) delete b[k]; else b[k] = patch[k]; }); return 1; })
+      (${JSON.stringify(id)}, ${JSON.stringify(patch)})`);
+    const reset496 = (id) => run(`(function(id){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      var s = window.__c496 && window.__c496[id]; if (!b || !s) return 0;
+      Object.keys(b).forEach(function(k){ delete b[k]; }); Object.keys(s).forEach(function(k){ b[k] = s[k]; });
+      delete window.__c496[id]; return 1; })(${JSON.stringify(id)})`);
+
+    // ---- A ① 主语 = 今汐自己（守岸人不吃 / 今汐照吃），反向把 team:true 塞回去 ----
+    const RA = withPanels496([{ chr: "今汐", set: "fuxing" }, { chr: "守岸人", set: "xingxu" }], () => {
+      const AX = [row496(0.5, "今汐", "变1"), row496(1.5, "守岸人", "e01")];
+      const selfOnly = axis496(AX);
+      stash496(jin5); setField496(jin5, { team: true });        // 反向：改回 v467 的「整队吃」
+      const teamOn = axis496(AX);
+      reset496(jin5);
+      const back = axis496(AX);
+      return { selfOnly: selfOnly, teamOn: teamOn, back: back };
+    });
+    const aSelf = pick496(RA.selfOnly, "e01"), aTeam = pick496(RA.teamOn, "e01");
+    const aJin = pick496(RA.selfOnly, "变1"), aJinTeam = pick496(RA.teamOn, "变1");
+    const AOk496 = !has496(aSelf, jin5) && has496(aJin, jin5)          // 守岸人不吃 / 今汐自己吃
+      && has496(aTeam, jin5)                                          // 塞回 team:true ⇒ 守岸人立刻吃（判据有牙）
+      && Math.abs((aTeam.dmgMult - aSelf.dmgMult) - 0.30) < 1e-9      // 差额恰好 = 那条 30%（增伤区）
+      && aTeam.dmg > aSelf.dmg + 1e-6
+      && Math.abs(aJin.dmg - aJinTeam.dmg) < 1e-9                     // 改 team 不碰今汐自己的行（逐位）
+      && Math.abs(pick496(RA.back, "e01").dmg - aSelf.dmg) < 1e-9;    // 还原后逐位回来
+
+    // ---- B ② 主语 = 光主自己：队友施加的光噪不替他开门；自己 e11 之后照吃 ----
+    const RB = withPanels496([{ chr: "赞妮", set: "yongzhu" }, { chr: "漂泊者-衍射", set: "yongzhu" }], () => {
+      const MATE = [row496(0.5, "赞妮", "z11"), row496(1.5, "漂泊者-衍射", "a02")];
+      const SOLO = [row496(1.5, "漂泊者-衍射", "a02")];
+      const OWN = [row496(0.5, "漂泊者-衍射", "e11"), row496(1.5, "漂泊者-衍射", "a02")];
+      const mate = axis496(MATE), solo = axis496(SOLO), own = axis496(OWN);
+      stash496(LA); stash496(LB);
+      setField496(LA, { skills: null, onEffect: "光噪效应" });          // 反向：改回 v467 的粗判据
+      setField496(LB, { skills: null, onEffect: "光噪效应" });
+      const mateOld = axis496(MATE);
+      reset496(LA); reset496(LB);
+      const back = axis496(MATE);
+      return { mate: mate, solo: solo, own: own, mateOld: mateOld, back: back };
+    });
+    const bMate = pick496(RB.mate, "a02"), bSolo = pick496(RB.solo, "a02"), bOwn = pick496(RB.own, "a02");
+    const bOld = pick496(RB.mateOld, "a02");
+    const BOk496 = Math.abs(bMate.dmg - bSolo.dmg) < 1e-9              // 队友施加 ≠ 我施加（绝对值相等）
+      && !has496(bMate, LA) && !has496(bMate, LB)
+      && has496(bOwn, LA) && has496(bOwn, LB) && bOwn.dmg > bSolo.dmg + 1e-6   // 自己 e11 开的窗照吃
+      && bOld.dmg > bSolo.dmg + 1e-6 && has496(bOld, LA)               // 退回粗判据 ⇒ 白吃（判据有牙）
+      && Math.abs(pick496(RB.back, "a02").dmg - bMate.dmg) < 1e-9;      // 还原后逐位回来
+
+    // ---- C ③ 四人结构性 0：不能施加光噪的穿戴者不写死条目 ----
+    const FOUR = ["琳奈", "维里奈", "陆·赫斯", "露西"];
+    const c496four = JSON.parse(run(`JSON.stringify(${JSON.stringify(FOUR)}.map(function(n){
+      var st = (window.DATA_STATES || {})[n] || null;
+      return { n: n, can: canApplyEffect(n, "光噪效应"), stGlow: st ? JSON.stringify(st).indexOf("光噪效应") >= 0 : false }; }))`));
+    const setByElem496 = JSON.parse(run(`JSON.stringify(["物理", "冷凝", "热熔", "导电", "气动", "衍射", "湮灭"]
+      .map(function(e){ return buildDefaultEchoConfig(e, "佩枪").set; }))`));
+    const yzEntries496 = JSON.parse(run(`JSON.stringify((window.DATA_BUFFS || []).filter(function(b){ return b.fromSet === "yongzhu"; })
+      .map(function(b){ return chrCN(b.chr); }))`));
+    const COk496 = setByElem496.indexOf("yongzhu") >= 0                // 衍射确实是这套的真通路
+      && c496four.every((x) => x.can === false && x.stGlow === false)  // 四人都不能施加光噪
+      && c496four.every((x) => yzEntries496.indexOf(x.n) < 0);         // 所以条目里不该有她们
+    const junk496 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
+
+    c496 = shapeOk496 && AOk496 && BOk496 && COk496 && junk496.length === 0;
+    n496 = `①jin_set5 形状（team=${j5.team} 须 false、变1、衍射 0.30/15s）=${j5.team === false ? "✓" : "✗"}`
+      + `｜主语=今汐自己：守岸人 e01 生效=${has496(aSelf, jin5) ? "✗(不该有)" : "✓(无)"}、今汐 变1 生效=${has496(aJin, jin5) ? "✓" : "✗"}`
+      + `；塞回 team:true ⇒ 守岸人 dmgMult ${aSelf.dmgMult.toFixed(3)} → ${aTeam.dmgMult.toFixed(3)}（+${(aTeam.dmgMult - aSelf.dmgMult).toFixed(6)}，应 0.30）${AOk496 ? "✓" : "✗"}`
+      + `｜②cjyd 白名单 e11/e12/r1：赞妮 z11 施加光噪后 光主 a02 ${bMate.dmg.toFixed(3)} == 单独打 ${bSolo.dmg.toFixed(3)}（绝对值必须相等）`
+      + `、光主自己 e11 后 a02 ${bOwn.dmg.toFixed(3)} 吃=${has496(bOwn, LA) && has496(bOwn, LB) ? "✓" : "✗"}`
+      + `、退回 onEffect ⇒ ${bOld.dmg.toFixed(3)}（白吃 ${(bOld.dmg - bSolo.dmg).toFixed(3)}）${BOk496 ? "✓" : "✗"}`
+      + `｜③四人结构性 0：${c496four.map((x) => x.n + (x.can ? "(能施加?✗)" : "(不能)") ).join("／")} ⇒ ${COk496 ? "✓" : "✗"}`
+      + `｜ECHO_CONFIG 数字垃圾键 ${junk496.length} 个（须 0）`;
+  } catch (e) { n496 = String(e.message); }
+  add("C496", "套装判据:jin去team/光主白名单(v468)", c496, n496);
+
+//  C497 —— v468（112 号 §7.3 ④⑤）：椿「普攻或重击」触发面补全 ＋ 菲比「10 层光噪」层数门
+  //  ────────────────────────────────────────────────────────────
+  //  ④ `chun_set5`（沉日劫明 p5）原文（`data\声骸-套装.js:11`）「使用**普攻或重击**时，湮灭伤害提升7.5%，
+  //     该效果可叠加4层，持续15秒。」⇒ 触发面 = 椿**全部**普攻/重击技能。v467 的名单漏了
+  //     `空1`（空中攻击 131.22%）／`s1`（闪避反击 298.2%）／`a32`（永生花 1262.45%）——
+  //     项目口径「**空中攻击、闪避反击算普攻**」（`html` 技能通用归属注释 + `TYPE_OVERRIDE`）。
+  //     ★ 判据的落点不能只靠轴卡：椿现有 4 张输出轴**第一行都是 z1**（t=0.5 就把 15 秒窗开了），
+  //       后面 a32/s1/空1 就算在白名单外也落在窗内 ⇒ 轴卡对这三条漏项**结构性看不见**（D205 覆盖面缺口）。
+  //       所以 v468 补了 3 张单技能卡（`case/椿/空1`、`case/椿/s1`、`case/椿/a32`）—— 单技能卡只有一行、
+  //       没有前置开窗 ⇒ 只有该技能自己在白名单里才会吃到（改前 0 条、改后有）。
+  //  ⑤ `yongzhu_p5b_菲比` 原文（`data\声骸-套装.js:26` p5 第二半）「攻击**存在10层**【光噪效应】的敌人时，
+  //     自身衍射伤害加成提升15%，持续15秒。」v467 写成「技能白名单触发即给」= 目标只有 1 层也白吃 15%。
+  //     v468 改成 `onStack:{effect:"光噪效应", min:10}`（与 `ydrgzl_p5b` 读风蚀层数**同一原语**，D156 同源）。
+  //     ★ 成对判据 = **目标 9 层（不吃）／10 层（吃）**（绝对值，D243）：层数推进 e11(+1) → z21告解(+5) → e11×N(+1)；
+  //       ln9 轴末位 z21 命中前目标恰好 **9 层** ⇒ 16,029.496（dmgMult 2.178）；
+  //       ln10 轴多插一记 e11 顶到 **10 层** ⇒ 17,133.456（dmgMult 2.328 = 2.178+0.15）。
+  //       两张卡（`rotation/菲比.ln9@c0` / `.ln10@c0`）就是卡网侧的那一对，这里再把引擎侧与卡上数字对起来。
+  let c497 = false, n497 = "";
+  try {
+    // ---- ④ 触发面：从 SKILLS 派生「普攻或重击」全集，与条目上的名单逐项比 ----
+    const c497chun = JSON.parse(run(`JSON.stringify((SKILLS["椿"] || []).map(function(s){
+      return { id: s.id, type: s.type, cast: s.castTypes || null }; }))`));
+    const DERIVED = c497chun.filter((s) => s.type === "普攻" || s.type === "重击").map((s) => s.id);
+    const chunEntry = JSON.parse(run(`(function(){
+      var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "chun_set5"; })[0];
+      return JSON.stringify(b ? { id: b.id, cn: chrCN(b.chr), fromSet: b.fromSet, zone: b.zone,
+        elemType: b.elemType || null, value: b.value, dur: b.dur, skills: b.skills || null } : null);
+    })()`)) || {};
+    const shapeOk497 = chunEntry.cn === "椿" && chunEntry.fromSet === "chenri" && chunEntry.zone === "elem"
+      && chunEntry.elemType === "湮灭" && Math.abs(chunEntry.value - 0.30) < 1e-12 && chunEntry.dur === 15
+      && JSON.stringify((chunEntry.skills || []).slice().sort()) === JSON.stringify(DERIVED.slice().sort())
+      && ["空1", "s1", "a32"].every((x) => DERIVED.indexOf(x) >= 0 && (chunEntry.skills || []).indexOf(x) >= 0)
+      && ["延1", "r1", "变1", "谐1"].every((x) => (chunEntry.skills || []).indexOf(x) < 0);   // 延奏/解放/变奏/处决 不吃
+
+    const axis497 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult,
+                 ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
+    })(${JSON.stringify(rows)})`));
+    const row497 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const pick497 = (res, sid) => res.hits.filter((h) => h.sid === sid).pop() || {};
+    const has497 = (h, id) => (h && (h.ids || []).indexOf(id) >= 0);
+    const withPanels497 = (specs, fn) => {
+      const prev = JSON.parse(run(`JSON.stringify(${JSON.stringify(specs.map((s) => s.chr))}.reduce(function(o, k){
+        o[k] = ECHO_CONFIG[k] || null; return o; }, {}))`));
+      run(`(function(specs){ specs.forEach(function(s){ try { ensureChar(s.chr); } catch (e) {}
+        var c = ECHO_CONFIG[s.chr] || {}; c.set = s.set; c.chain = s.chain || 0;
+        ECHO_CONFIG[s.chr] = c; }); })(${JSON.stringify(specs)})`);
+      const lit = JSON.stringify(prev);
+      try { return fn(); }
+      finally { run(`(function(p){ Object.keys(p).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(p[k])); }); })(${lit})`); }
+    };
+    const stash497 = (id) => run(`(function(id){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      if (!b) return 0; window.__c497 = window.__c497 || {}; window.__c497[id] = JSON.parse(JSON.stringify(b)); return 1; })(${JSON.stringify(id)})`);
+    const setField497 = (id, patch) => run(`(function(id, patch){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      if (!b) return 0; Object.keys(patch).forEach(function(k){ if (patch[k] === null) delete b[k]; else b[k] = patch[k]; }); return 1; })
+      (${JSON.stringify(id)}, ${JSON.stringify(patch)})`);
+    const reset497 = (id) => run(`(function(id){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      var s = window.__c497 && window.__c497[id]; if (!b || !s) return 0;
+      Object.keys(b).forEach(function(k){ delete b[k]; }); Object.keys(s).forEach(function(k){ b[k] = s[k]; });
+      delete window.__c497[id]; return 1; })(${JSON.stringify(id)})`);
+
+    // ④ 三张新单技能卡：空1 / s1 / a32 必须吃到；把三者从名单里摘掉 ⇒ 立刻掉（判据有牙）
+    const R4 = withPanels497([{ chr: "椿", set: "chenri" }], () => {
+      const one = (sk) => pick497(axis497([row497(1, "椿", sk)]), sk);
+      const on = { kong: one("空1"), s1: one("s1"), a32: one("a32"), z1: one("z1") };
+      stash497("chun_set5");
+      setField497("chun_set5", { skills: ["a01", "a02", "a03", "a04", "a05", "z1", "a11", "a21", "a22", "a23",
+        "a24", "a25", "a26", "a27", "a28", "a31"] });        // 反向：改回 v467 的旧名单
+      const old = { kong: one("空1"), s1: one("s1"), a32: one("a32"), z1: one("z1") };
+      reset497("chun_set5");
+      const back = { kong: one("空1"), s1: one("s1"), a32: one("a32") };
+      return { on: on, old: old, back: back };
+    });
+    const AOk497 = ["kong", "s1", "a32"].every((k) => has497(R4.on[k], "chun_set5") && !has497(R4.old[k], "chun_set5")
+        && R4.on[k].dmg > R4.old[k].dmg + 1e-6)
+      && ["kong", "s1", "a32"].every((k) => Math.abs(R4.back[k].dmg - R4.on[k].dmg) < 1e-9)   // 还原后逐位回来
+      && has497(R4.on.z1, "chun_set5") && Math.abs(R4.on.z1.dmg - R4.old.z1.dmg) < 1e-9;      // 旧名单里就有的不许变
+
+    // ⑤ 菲比：目标 9 层不吃 / 10 层吃（绝对值）；退回技能白名单 ⇒ 9 层也吃（判级有牙）
+    //   ★ 面板必须用**卡上那份官方 spec**（不是 `ECHO_CONFIG` 里上一轮剩下的）——否则引擎侧绝对值
+    //     与 `rotation/菲比.ln9@c0` 卡上的数字对不上（D194：「现读」的是卡自己那份配置，不是别人的残留）。
+    const fsx497 = (await import("node:fs")).default;
+    const feiCard497 = JSON.parse(fsx497.readFileSync(path.join(WS, "_scripts", "baseline", "cards", "菲比.json"), "utf8"));
+    const withSpec497 = (sp, fn) => {
+      const prev = JSON.parse(run(`JSON.stringify(ECHO_CONFIG[${JSON.stringify(sp.key)}] || null)`));
+      run(`(function(s){ try { ensureChar(s.key); } catch (e) {}
+        var o = { set: s.set, slots: s.slots, weaponName: s.weaponName, fixedAtk: s.fixedAtk !== false,
+          weapon: s.weapon || 1, echo4c: s.echo4c !== false, chain: 0, subTier: s.subTier || 7 };
+        if (s.mode) o.mode = s.mode;
+        ECHO_CONFIG[s.key] = o; })(${JSON.stringify(sp)})`);
+      const lit = JSON.stringify(prev);
+      try { return fn(); }
+      finally { run(`ECHO_CONFIG[${JSON.stringify(sp.key)}] = ${lit};`); }
+    };
+    const R5 = withSpec497(feiCard497.panel.spec, () => {
+      const BASE = [row497(0.5, "菲比", "e11"), row497(1.0, "菲比", "z21"), row497(1.2, "菲比", "e11"),
+        row497(1.4, "菲比", "e11"), row497(1.6, "菲比", "e11")];
+      const LN9 = BASE.concat([row497(1.9, "菲比", "z21")]);                     // 探针前目标 9 层
+      const LN10 = BASE.concat([row497(1.75, "菲比", "e11"), row497(2.0, "菲比", "z21")]);   // 探针前 10 层
+      const n9 = pick497(axis497(LN9), "z21"), n10 = pick497(axis497(LN10), "z21");
+      stash497("yongzhu_p5b_菲比");
+      setField497("yongzhu_p5b_菲比", { onStack: null, skills: ["z11", "e11", "z21"] });       // 反向：退回 v467 白名单
+      const old9 = pick497(axis497(LN9), "z21");
+      reset497("yongzhu_p5b_菲比");
+      const back9 = pick497(axis497(LN9), "z21");
+      return { n9: n9, n10: n10, old9: old9, back9: back9 };
+    });
+    const BOk497 = !has497(R5.n9, "yongzhu_p5b_菲比")
+      && has497(R5.n10, "yongzhu_p5b_菲比")
+      && Math.abs((R5.n10.dmgMult - R5.n9.dmgMult) - 0.15) < 1e-9          // 9→10 层的差就是那 15%（增伤区）
+      && Math.abs(R5.n9.mult - R5.n10.mult) < 1e-12                        // 倍率一位不动
+      && R5.n10.dmg > R5.n9.dmg + 1e-6
+      && has497(R5.old9, "yongzhu_p5b_菲比") && R5.old9.dmg > R5.n9.dmg + 1e-6    // 退回白名单 ⇒ 9 层也白吃（有牙）
+      && Math.abs(R5.back9.dmg - R5.n9.dmg) < 1e-9;                        // 还原后逐位回来
+
+    // ⑤b 卡网侧：两张成对卡的探针行必须与引擎当场算出的两个数逐位一致（卡 ↔ 引擎同口径）
+    const ln9Card = JSON.parse(fsx497.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", "菲比.ln9@c0.json"), "utf8"));
+    const ln10Card = JSON.parse(fsx497.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", "菲比.ln10@c0.json"), "utf8"));
+    const lastOf = (c) => (c.expect.hits || [])[(c.expect.hits || []).length - 1] || {};
+    const c9 = lastOf(ln9Card), c10 = lastOf(ln10Card);
+    const cardOk497 = c9.sid === "z21" && c10.sid === "z21"
+      && Math.abs(c9.dmg - R5.n9.dmg) < 5e-4 && Math.abs(c10.dmg - R5.n10.dmg) < 5e-4
+      && (c9.buffIds || []).indexOf("yongzhu_p5b_菲比") < 0 && (c10.buffIds || []).indexOf("yongzhu_p5b_菲比") >= 0
+      && ln9Card.rows.length === 6 && ln10Card.rows.length === 7;
+
+    const junk497 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
+    c497 = shapeOk497 && AOk497 && BOk497 && cardOk497 && junk497.length === 0;
+    n497 = `④chun_set5 名单 = 派生「普攻/重击」全集 ${DERIVED.length} 条（含 空1/s1/a32）${shapeOk497 ? "✓" : "✗"}`
+      + `｜单技能：空1 ${R4.old.kong.dmg.toFixed(3)} → ${R4.on.kong.dmg.toFixed(3)}、s1 ${R4.old.s1.dmg.toFixed(3)} → ${R4.on.s1.dmg.toFixed(3)}`
+      + `、a32 ${R4.old.a32.dmg.toFixed(3)} → ${R4.on.a32.dmg.toFixed(3)}（旧名单在这三个技能上 0 条）${AOk497 ? "✓" : "✗"}`
+      + `｜⑤层数门：目标 9 层 ${R5.n9.dmg.toFixed(3)}（dmgMult ${R5.n9.dmgMult.toFixed(3)}，不吃）`
+      + ` vs 10 层 ${R5.n10.dmg.toFixed(3)}（dmgMult ${R5.n10.dmgMult.toFixed(3)} = +${(R5.n10.dmgMult - R5.n9.dmgMult).toFixed(6)}）`
+      + `、倍率 ${R5.n9.mult === R5.n10.mult ? "逐位不动" : "动了✗"}`
+      + `、退回白名单 ⇒ 9 层也变 ${R5.old9.dmg.toFixed(3)}（白吃）${BOk497 ? "✓" : "✗"}`
+      + `｜卡网成对 ${c9.dmg.toFixed(3)}／${c10.dmg.toFixed(3)} 与引擎逐位一致=${cardOk497 ? "✓" : "✗"}`
+      + `｜ECHO_CONFIG 数字垃圾键 ${junk497.length} 个（须 0）`;
+  } catch (e) { n497 = String(e.message); }
+  add("C497", "套装判据:椿名单补全/菲比层数门(v468)", c497, n497);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

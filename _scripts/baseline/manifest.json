@@ -1,12 +1,12 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-23T10:35:49.860Z",
+ "generatedAt": "2026-11-23T11:15:43.973Z",
  "engine": {
-  "git": "2e67a35",
+  "git": "3539f6e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
-   "plan_jin": 1091342,
+   "plan_jin": 1089427,
    "plan_zanfei": 2476048
   },
   "critMode": "expect",
@@ -77,11 +77,11 @@
  ],
  "counts": {
   "panels": 60,
-  "cases": 293,
-  "comps": 141,
+  "cases": 296,
+  "comps": 142,
   "units": 288,
   "exempt": 1,
-  "rotations": 247
+  "rotations": 249
  },
  "files": [
   {
@@ -186,7 +186,7 @@
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "d8a0a95121e5d59ea05c414ef5395e53e733d3b1a3bb68e19edfda7be1cea1f5"
+   "sha256": "b8050e1eae2cfc1d8be119e80c43ddbb2e907a753c86a402753d7e5e06b589e5"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
@@ -206,7 +206,7 @@
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "fe301185c330d06e8d4ee2d7332244681c18663b1d026a385288aebec831fae3"
+   "sha256": "43a997d84fc5268168ef77edf95499ec29b41ab0754a01f9b4478389ede99336"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
@@ -218,7 +218,7 @@
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "359a6406583a4d300cdcf170e771b12cacb150bb5b21540a0a875b73552727fe"
+   "sha256": "cb3f5d681b5dadd745032a655c197796ee540d241bf61860279a634d8888fad9"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
@@ -282,7 +282,7 @@
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "79e26ed1a1565b4e1dc5dbd4c9597a7eaa540460c70af7e8494540a6d9126315"
+   "sha256": "d70a9c6fbf329437b753eda391d0f5ac68503eafbbc79615b8f6b21c948b225e"
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
@@ -290,7 +290,7 @@
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "b55534ce98d0e69b2752cfb9001edc1b245a6add573fc846da9e3a5d569a51e0"
+   "sha256": "0209f2d13d649ccd72aada69326d936dceeeb40fefce5ae44d435a616b743c3e"
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
@@ -326,11 +326,11 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "b503d295dee545bbef1737fafaee7bdccbd4a350d2fdc5b99562daaf962e2bd3"
+   "sha256": "7a66ad236de82078d7a2d4932f47daaccc0343ec8bc5f659a8acac96e0ae6c12"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
-   "sha256": "ae7363e1255260b272e39df82de45af04bbd3f83df8fba30100d30b20a935e23"
+   "sha256": "53ac9f7f704d66488d96c84325c1cc31a999243019c229b429a7258d673f1d3c"
   },
   {
    "path": "_scripts/baseline/rotations/plan_zanfei.json",
@@ -1118,27 +1118,35 @@
   },
   {
    "path": "_scripts/baseline/rotations/菲比.confess@c0.json",
-   "sha256": "5d0fe8ae09801bd71a80350cbc9a004313db552985fe72b45eba2afeaddb8377"
+   "sha256": "6aefd02680c85621e4baea34e55c3c72fca7203f73a58708a5cec1cf66e75519"
   },
   {
    "path": "_scripts/baseline/rotations/菲比.confess@c1.json",
-   "sha256": "be1dcbc070e9d13a1c84edc8660312fa925f657b2f45177c4c3a14f5d0a919ff"
+   "sha256": "6aa91a7333d394393fa8d2c79f2ad529bebf853ce432a2a0e3a49acc73e36306"
+  },
+  {
+   "path": "_scripts/baseline/rotations/菲比.ln10@c0.json",
+   "sha256": "58dc40b4fd68d19b9e403be82270efaade34047eec2a202b4ceab56c64396913"
+  },
+  {
+   "path": "_scripts/baseline/rotations/菲比.ln9@c0.json",
+   "sha256": "2acdae9737f386ededd052c26c3e00d8b4b6b224f8ec47dff1f7d413a171a9f0"
   },
   {
    "path": "_scripts/baseline/rotations/菲比@c0.json",
-   "sha256": "141796dca5496fa8c5cc1191bf91ded1884cb3fc93ad62e234dea1624524a247"
+   "sha256": "4b5ea73b9187ce369ddd6adb7f8be12abf06cd5520dc5f7e7a3c785cbc9c409e"
   },
   {
    "path": "_scripts/baseline/rotations/菲比@c1.json",
-   "sha256": "dbbc1e597cff82b2408976870d8721afe29a6ca4d271653f3685d1ce4ed28e9a"
+   "sha256": "3a92844ecf288f5eb35fe09d2f9982c681b2a40a2a570fe93b510274e54b0841"
   },
   {
    "path": "_scripts/baseline/rotations/菲比@c3.json",
-   "sha256": "278f35c0039e209b6172bb52769789aea0b5e9e089135a0a898dfbe0ae952500"
+   "sha256": "420d25080424ba062589f2c423d179de37dae688b8c52114f3516b54111aebdf"
   },
   {
    "path": "_scripts/baseline/rotations/菲比@c6.json",
-   "sha256": "88d56be6d75866b2f14aa3d5ab70be0612661982af3fb43f04bba63223f14b66"
+   "sha256": "b6099e243a548f92c360ce7c64adac3e3ff566d9491baceff1567c69608fcc1e"
   },
   {
    "path": "_scripts/baseline/rotations/西格莉卡.deling@c0.json",
@@ -1319,65 +1327,849 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v467 J-28 反向卡改用同 p2 的套装做 setOverride（菲比→fuxing 衍射10%、丹瑾→yyynzw 湮灭10%）⇒ 两张卡与「穿着」的正半只差 5 件套一项。",
-  "at": "2026-11-23T10:35:49.926Z",
+  "reason": "v468 ⑤ yongzhu_p5b_菲比 加 onStack 10 层门（原文「攻击存在10层光噪的敌人时」）——本文件里含菲比的 3 张对比卡按原文收窄（吃/中侧 -6.44%，比值不变：两侧同乘）",
+  "at": "2026-11-23T11:15:44.105Z",
   "oldValues": [
    {
     "file": "_scripts/baseline/cards/赞妮.json",
     "id": "panel/赞妮",
-    "changed": 4,
+    "changed": 9,
     "changes": [
      {
-      "path": "comps[3].expect.targetDmg",
-      "from": 35142.791,
-      "to": 36833.974
+      "path": "comps[1].expect.targetDmg",
+      "from": 47615.905,
+      "to": 44547.87
      },
      {
-      "path": "comps[3].expect.targetParts[0].dmg",
-      "from": 35142.791,
-      "to": 36833.974
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 47615.905,
+      "to": 44547.87
      },
      {
-      "path": "comps[3].expect.soloDmg",
-      "from": 35142.791,
-      "to": 36833.974
+      "path": "comps[1].expect.soloDmg",
+      "from": 44077.881,
+      "to": 41237.812
      },
      {
-      "path": "comps[3].expect.targetBuffIds",
-      "from": "fei_echo_elem/qingyun_p2/wp:fei:0/wp:fei:top:atk",
-      "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk"
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比/zan_atk",
+      "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/zan_atk"
+     },
+     {
+      "path": "comps[1].expect.ratio",
+      "from": 1.080268,
+      "to": 1.080268
+     },
+     {
+      "path": "comps[2].expect.targetDmg",
+      "from": 44077.881,
+      "to": 41237.812
+     },
+     {
+      "path": "comps[2].expect.targetParts[0].dmg",
+      "from": 44077.881,
+      "to": 41237.812
+     },
+     {
+      "path": "comps[2].expect.soloDmg",
+      "from": 44077.881,
+      "to": 41237.812
+     },
+     {
+      "path": "comps[2].expect.targetBuffIds",
+      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+      "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/丹瑾.json",
-    "id": "panel/丹瑾",
-    "changed": 4,
+    "file": "_scripts/baseline/cards/漂泊者-导电.json",
+    "id": "panel/漂泊者-导电",
+    "changed": 5,
     "changes": [
      {
-      "path": "comps[3].expect.targetDmg",
-      "from": 20564.994,
-      "to": 21422.583
+      "path": "comps[1].expect.targetDmg",
+      "from": 10792.69,
+      "to": 9747.562
      },
      {
-      "path": "comps[3].expect.targetParts[0].dmg",
-      "from": 20564.994,
-      "to": 21422.583
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 10792.69,
+      "to": 9747.562
      },
      {
-      "path": "comps[3].expect.soloDmg",
-      "from": 20564.994,
-      "to": 21422.583
+      "path": "comps[1].expect.soloDmg",
+      "from": 8634.152,
+      "to": 7798.05
      },
      {
-      "path": "comps[3].expect.targetBuffIds",
-      "from": "qingyun_p2/wp:丹瑾:top:er",
-      "to": "wp:丹瑾:top:er"
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "fei_echo_elem/mce_yy_diemi_deep/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+      "to": "fei_echo_elem/mce_yy_diemi_deep/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+     },
+     {
+      "path": "comps[1].expect.ratio",
+      "from": 1.25,
+      "to": 1.25
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-23T11:15:44.108Z",
+    "mode": "pending",
+    "reason": "v468 ⑤ yongzhu_p5b_菲比 加 onStack 10 层门（原文「攻击存在10层光噪的敌人时」）——本文件里含菲比的 3 张对比卡按原文收窄（吃/中侧 -6.44%，比值不变：两侧同乘）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/赞妮.json",
+      "id": "panel/赞妮",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 47615.905,
+        "to": 44547.87
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 47615.905,
+        "to": 44547.87
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比/zan_atk",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/zan_atk"
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.080268,
+        "to": 1.080268
+       },
+       {
+        "path": "comps[2].expect.targetDmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "comps[2].expect.targetParts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "comps[2].expect.soloDmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "comps[2].expect.targetBuffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/漂泊者-导电.json",
+      "id": "panel/漂泊者-导电",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 10792.69,
+        "to": 9747.562
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 10792.69,
+        "to": 9747.562
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "fei_echo_elem/mce_yy_diemi_deep/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/mce_yy_diemi_deep/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.25,
+        "to": 1.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-11-23T11:15:18.096Z",
+    "mode": "pending",
+    "reason": "v468 套装判据四修：①jin_set5 摘 team（按原文只给使用者，守岸人 5 行各掉一截⇒plan_jin 1089427）②cjyd_p5a/b 改技能白名单（原文主语=自己施加光噪，Δ0）④chun_set5 补 空1/s1/a32（原文「普攻或重击」，新增 3 张单技能卡）⑤yongzhu_p5b_菲比 加 onStack 10 层门（原文「攻击存在10层光噪的敌人时」，菲比 14 张卡按原文收窄）——全部为撤销虚高，不是削弱角色",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/菲比@c0.json",
+      "id": "rotation/菲比@c0",
+      "changed": 15,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 211332,
+        "to": 192759
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 211332.191,
+        "to": 192758.992
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 17133.456,
+        "to": 16029.496
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 62176.623,
+        "to": 55832.07
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "fei_c1_dyn/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 17133.456,
+        "to": 16029.496
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 62176.623,
+        "to": 55832.07
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "fei_c1_dyn/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/菲比@c1.json",
+      "id": "rotation/菲比@c1",
+      "changed": 15,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 321674,
+        "to": 291841
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 321673.803,
+        "to": 291841.257
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 17133.456,
+        "to": 16029.496
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 117347.429,
+        "to": 105373.202
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 17133.456,
+        "to": 16029.496
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 117347.429,
+        "to": 105373.202
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/菲比@c3.json",
+      "id": "rotation/菲比@c3",
+      "changed": 15,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 438181,
+        "to": 400842
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 438181.301,
+        "to": 400841.828
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 75387.204,
+        "to": 70529.781
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 117347.429,
+        "to": 105373.202
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 75387.204,
+        "to": 70529.781
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 117347.429,
+        "to": 105373.202
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "fei_c2_deep/fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c2_deep/fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/菲比@c6.json",
+      "id": "rotation/菲比@c6",
+      "changed": 15,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 438181,
+        "to": 400842
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 438181.301,
+        "to": 400841.828
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 75387.204,
+        "to": 70529.781
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 117347.429,
+        "to": 105373.202
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 75387.204,
+        "to": 70529.781
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 117347.429,
+        "to": 105373.202
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "fei_c2_deep/fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c2_deep/fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/菲比.confess@c0.json",
+      "id": "rotation/菲比@c0.confess",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 27182,
+        "to": 24558
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 27181.641,
+        "to": 24558.341
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 17514.542,
+        "to": 15727.344
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/菲比.confess@c1.json",
+      "id": "rotation/菲比@c1.confess",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 58708,
+        "to": 52868
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 58707.816,
+        "to": 52867.559
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 49040.717,
+        "to": 44036.562
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/菲比.json",
+      "id": "panel/菲比",
+      "changed": 72,
+      "changes": [
+       {
+        "path": "cases[0].rows[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[0].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[0].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[0].rows[1].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[1].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[1].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[0].rows[2].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[2].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[2].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[0].rows[3].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[3].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[0].rows[4].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[4].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[0].rows[5].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[5].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[0].rows[6].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[6].parts[0].dmg",
+        "from": 44077.881,
+        "to": 41237.812
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       },
+       {
+        "path": "cases[1].rows[0].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "cases[1].rows[0].parts[0].dmg",
+        "from": 8634.152,
+        "to": 7798.05
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
+        "to": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/椿.json",
+      "id": "panel/椿",
+      "changed": 58,
+      "changes": [
+       {
+        "path": "cases[3].mult",
+        "from": 1202.81,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[0].dmg",
+        "from": 64432.458,
+        "to": 111224.546
+       },
+       {
+        "path": "cases[3].rows[0].parts[0].mult",
+        "from": 1202.81,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[0].parts[0].dmg",
+        "from": 64432.458,
+        "to": 111224.546
+       },
+       {
+        "path": "cases[3].rows[0].buffIds",
+        "from": "chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻",
+        "to": "chun_set5/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻"
+       },
+       {
+        "path": "cases[3].rows[1].dmg",
+        "from": 64432.458,
+        "to": 111224.546
+       },
+       {
+        "path": "cases[3].rows[1].parts[0].mult",
+        "from": 1202.81,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[1].parts[0].dmg",
+        "from": 64432.458,
+        "to": 111224.546
+       },
+       {
+        "path": "cases[3].rows[1].buffIds",
+        "from": "chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻",
+        "to": "chun_set5/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻"
+       },
+       {
+        "path": "cases[3].rows[2].dmg",
+        "from": 64432.458,
+        "to": 111224.546
+       },
+       {
+        "path": "cases[3].rows[2].parts[0].mult",
+        "from": 1202.81,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[2].parts[0].dmg",
+        "from": 64432.458,
+        "to": 111224.546
+       },
+       {
+        "path": "cases[3].rows[2].buffIds",
+        "from": "chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻",
+        "to": "chun_set5/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻"
+       },
+       {
+        "path": "cases[3].rows[3].dmg",
+        "from": 119612.311,
+        "to": 137651.377
+       },
+       {
+        "path": "cases[3].rows[3].parts[0].mult",
+        "from": 1804.215,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[3].parts[0].dmg",
+        "from": 119612.311,
+        "to": 137651.377
+       },
+       {
+        "path": "cases[3].rows[3].buffIds",
+        "from": "chun_c3_atk/chun_c3_mult/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻",
+        "to": "chun_c3_atk/chun_set5/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻"
+       },
+       {
+        "path": "cases[3].rows[4].dmg",
+        "from": 119612.311,
+        "to": 137651.377
+       },
+       {
+        "path": "cases[3].rows[4].parts[0].mult",
+        "from": 1804.215,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[4].parts[0].dmg",
+        "from": 119612.311,
+        "to": 137651.377
+       },
+       {
+        "path": "cases[3].rows[4].buffIds",
+        "from": "chun_c3_atk/chun_c3_mult/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻",
+        "to": "chun_c3_atk/chun_set5/chun_t_elem/chun_t_skill/wp:chun:0/wp:chun:top:atk/wp:chun:top:skill:普攻"
+       },
+       {
+        "path": "cases[3].rows[5].dmg",
+        "from": 119612.311,
+        "to": 137651.377
+       },
+       {
+        "path": "cases[3].rows[5].parts[0].mult",
+        "from": 1804.215,
+        "to": 1262.45
+       },
+       {
+        "path": "cases[3].rows[5].parts[0].dmg",
+        "from": 119612.311,
+        "to": 137651.377
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-23T10:35:49.929Z",
     "mode": "pending",
@@ -8345,18 +9137,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-11-22T23:22:09.897Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
-   },
-   {
-    "at": "2026-11-22T23:21:18.586Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": []
    }
   ]
  }
