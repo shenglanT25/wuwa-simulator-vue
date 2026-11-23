@@ -23593,7 +23593,7 @@ ${INJ}
   //  五组判据：① 形状（team/限定词/两条 id 唯一，套装无 p2 条目）② 窗口（r01/r21 吃、e22 不吃）
   //            ③ 自身半 + 队伍半的**乘法关系**（dmgMult 差 0.35 = 0.15 衍射 + 0.20 普攻…✗ 是「共鸣解放」类型桶）
   //            ④ 反向①：`chr` 改成 `"*"` ⇒ 队友的共鸣解放也能开窗（白吃）；反向②：摘 `team` ⇒ 队友丢那 15%、自己不受影响
-  //            ⑤ 套装门（换 rslg）+ 卡网 blWin/blOff 与引擎逐位一致
+  //            ⑤ 套装门（换 clqz —— ★ v472 起 `rslg` 已通用化、e22 会给露帕开 30% 窗 ⇒ 不再惰性）+ 卡网 blWin/blOff 与引擎逐位一致
   let c502 = false, n502 = "";
   try {
     const BA = "bllyzy_p5a", BB = "bllyzy_p5b";
@@ -23621,7 +23621,7 @@ ${INJ}
       row470(1.5, "露帕", "r01"), row470(2.5, "露帕", "r21"), row470(3.5, "露帕", "延1")];
     const R502 = withSpecs470([{ ...lp502, chain: 0 }, { ...gb502, chain: 0 }], () => {
       const solo = axis470(rotRows502());
-      const off = withSpecs470([{ ...lp502, chain: 0, set: "rslg" }, { ...gb502, chain: 0 }], () => axis470(rotRows502()));
+      const off = withSpecs470([{ ...lp502, chain: 0, set: "clqz" }, { ...gb502, chain: 0 }], () => axis470(rotRows502()));
       const mate = axis470([row470(0.3, "露帕", "r21"), row470(1.0, "嘉贝莉娜", "a21")]);
       const mateNoCast = axis470([row470(0.3, "露帕", "e22"), row470(1.0, "嘉贝莉娜", "a21")]);
       bufStash470(BA); bufPatch470(BA, { chr: "*" });
@@ -23678,7 +23678,7 @@ ${INJ}
     c502 = shape502 && c502Checks && cardOk502;
     n502 = `①形状：p5a team=${sh502.a && sh502.a.team}/elem 热熔 0.15/35s、p5b zone=${sh502.b && sh502.b.zone}+type=${sh502.b && sh502.b.type} 0.20、`
       + `套装 id 只有 ${JSON.stringify(sh502.ids)}（无 p2 条目 ⇒ 2 件套仍走 echoBonus）`
-      + `｜②窗口：e22 不吃 ${s1.dmg.toFixed(3)}／r01 ${s2.dmg.toFixed(3)}／r21 ${s3.dmg.toFixed(3)}；换 rslg 后 r01 ${o2.dmg.toFixed(3)}／r21 ${o3.dmg.toFixed(3)}`
+      + `｜②窗口：e22 不吃 ${s1.dmg.toFixed(3)}／r01 ${s2.dmg.toFixed(3)}／r21 ${s3.dmg.toFixed(3)}；换 clqz 后 r01 ${o2.dmg.toFixed(3)}／r21 ${o3.dmg.toFixed(3)}`
       + `⇒ 自半 dmgMult 差 ${(s3.dmgMult - o3.dmgMult).toFixed(6)}（应 0.35）${WOk502 ? "✓" : "✗"}`
       + `｜③队友半：嘉贝莉娜 a21 ${m1.dmg.toFixed(3)}（吃）vs ${n1.dmg.toFixed(3)}（不吃）⇒ 差 ${(m1.dmgMult - n1.dmgMult).toFixed(6)}（应 0.15）${TOk502 ? "✓" : "✗"}`
       + `｜④反向：换 rslg 后一条不出=${!has470(R502.off.hits[2], BA) ? "✓" : "✗"}、摘 team ⇒ 队友丢 ${!has470(R502.noTeam.hits[1], BA) ? "✓" : "✗"}／自己不受影响 ${has470(R502.noTeamSelf.hits[0], BA) ? "✓" : "✗"}`
@@ -23699,7 +23699,7 @@ ${INJ}
   //    （本来就生效）⇒ 本批**只补 5 件套**，① 组钉住「该套装 id 的条目里没有 p2 型条目」防将来重复落 = 双算。
   //  触发词都是「使用 X 时」⇒ 按既有口径走「伤害类型 ∪ 施放类型」并集（D233；本批不新造 castOnly，
   //    `castOnly` 只由武器 `trigKind:"cast"` 产生，C463 钉着这一点）。
-  //  C503 = ckml｜C504 = rslg｜C505 = xgcf｜C506 = `liujin_p5b_dur`（40% 时长）｜C507 = `fylmzy_p3c_time`（16% 时点）
+  //  C503 = ckml｜C504 = rslg（v472 起 = 通用化「等价重构」）｜C505 = xgcf｜C506 = `liujin_p5b_dur`（40% 时长）｜C507 = `fylmzy_p3c_time`（16% 时点）
   //  ── 共用助手（复用 C500 那批：axis470 / withSpecs470 / bufStash470 / bufPatch470 / bufReset470 / card470 / rot470 / row470）
   // ═══════════════════════════════════════════════════════════════════════════
   // DATA_APPROX 的开关 / 手填（D244：每个编号尾部都比「还原后 == 起点」）
@@ -23804,61 +23804,106 @@ ${INJ}
   } catch (e) { n503 = String(e.message); }
   add("C503", "套装判据:彻空冥雷5件套两层(v471)", c503, n503);
 
-  // ── C504 · 熔山裂谷（rslg，热熔，3 穿戴者，共鸣技能后 30%/15s）──────────────
+  // ── C504 · 熔山裂谷（rslg，热熔）：**v472 通用化**（一条 `chr:"*"+wear:true` + id 模板，替代 3 条复制）──
+  //  原文（`data\声骸-套装.js:7`）p5「使用共鸣技能时，热熔伤害提升30%，持续15秒。」主语 = 穿戴者自己。
+  //  ★ 本批是**等价重构**（不是机制修正）⇒ 数字与账本必须**逐位不变**。最强的证据不是「再跑一遍两边」，
+  //    而是：三个穿戴者（安可/炽霞/长离）的卡**一条都没重生成** ⇒ 卡上记的 cum 就是**复制写法**跑出来的
+  //    ⇒ 「现读 == 卡上」当场就是「迁移前后逐位相同」（D212：与历史存档比，不是同一轮两侧对拍）。
+  //  ② 再现场把通用条目换回「三条复制」（其余全同）⇒ 同一条轴的数字与账本**逐位相同**（D4：「两边都不算」骗不过它）。
+  //  ③ 套装门（换 clqz = 完整惰性，D258）＝ 改前绝对值 127,437.452｜④ 窗边界（长离 e1 后 5s 吃／20s 不吃）
+  //  ⑤ 反向自证：id 模板改常量 ⇒ 账本实名消失（模板**真被读**，D249）；还原后逐位回起点
   let c504 = false, n504 = "";
   try {
-    const RL = "rslg_p5_安可";
+    const RLGEN = "rslg_p5_{chr}";
+    const RLof = (cn) => "rslg_p5_" + cn;
+    const noRl = (h) => !((h && h.ids) || []).some((x) => String(x).indexOf("rslg_p5") === 0);
     const sh504 = JSON.parse(run(`(function(){
       var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'rslg'; });
-      return JSON.stringify(all.filter(function(b){ return b.id !== 'rslg_p5_露帕'; }).map(function(b){
-        return { id:b.id, chr:b.chr, skill:b.skill, zone:b.zone, el:b.elemType, v:b.value, dur:b.dur,
-          onStack:!!b.onStack, onEffect:!!b.onEffect, skills:b.skills||null, team:!!b.team, wild:b.chr==='*' }; }));
-    })()`));
-    const shape504 = sh504.length === 3
-      && sh504.every((b) => b.zone === "elem" && b.el === "热熔" && Math.abs(b.v - 0.30) < 1e-12 && b.dur === 15
-        && b.skill === "共鸣技能" && !b.onStack && !b.onEffect && !b.skills && !b.team && !b.wild)
-      && JSON.stringify(sh504.map((b) => b.chr).sort()) === JSON.stringify(["安可", "炽霞", "长离"]);
-    const rows504 = () => [row470(0.4, "安可", "a01"), row470(0.9, "安可", "e01"), row470(1.4, "安可", "r01"),
-      row470(2.2, "安可", "a21"), row470(20.0, "安可", "a01")];
-    const ak = card470("安可").panel.spec;
-    const R504 = withSpecs470([{ ...ak, chain: 0 }], () => {
-      const on = axis470(rows504());
-      const off = withSpecs470([{ ...ak, chain: 0, set: "clqz" }], () => axis470(rows504()));
-      const back = axis470(rows504());
-      bufStash470(RL); bufPatch470(RL, { fromSet: "__off__" });
-      const noEntry = axis470(rows504());
-      bufReset470(RL);
-      // 窗边界：长离 e1 之后 20 秒的 **普攻**（不触发）必须不吃（z21 自己会开窗，不能当过期探针）
-      const cl = card470("长离").panel.spec;
-      const win = withSpecs470([{ ...cl, chain: 0 }], () => axis470([
-        row470(0.4, "长离", "e1"), row470(5.0, "长离", "z21"), row470(25.0, "长离", "a01")]));
-      return { on, off, back, noEntry, win };
+      var wild = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet && b.chr === '*'; });
+      return JSON.stringify({
+        gen: all.map(function(b){ return { id:b.id, chr:b.chr, wear:b.wear===true, skill:b.skill, zone:b.zone, el:b.elemType,
+          v:b.value, dur:b.dur, team:!!b.team, scope:b.scope||null, forChr:b.forChr||null,
+          onStack:!!b.onStack, onEffect:!!b.onEffect, skills:b.skills||null }; }),
+        oldCopies: (window.DATA_BUFFS||[]).filter(function(b){ return /^rslg_p5_(安可|炽霞|长离)$/.test(String(b.id)); }).length,
+        wildN: wild.length, wildWear: wild.filter(function(b){ return b.wear; }).map(function(b){ return b.id; })
+      }); })()`));
+    const g504 = sh504.gen[0] || {};
+    const shape504 = sh504.gen.length === 1 && g504.id === RLGEN && g504.chr === "*" && g504.wear === true
+      && g504.skill === "共鸣技能" && g504.zone === "elem" && g504.el === "热熔"
+      && Math.abs(g504.v - 0.30) < 1e-12 && g504.dur === 15
+      && !g504.team && !g504.scope && !g504.forChr && !g504.onStack && !g504.onEffect && !g504.skills
+      && sh504.oldCopies === 0 && sh504.wildN === 33
+      && JSON.stringify(sh504.wildWear) === JSON.stringify([RLGEN]);
+    // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
+    const rep504 = (file) => {
+      const c = rot470(file);
+      const r = withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+      return { c, r, ok: Math.abs(r.cum - c.expect.cumRaw) < 5e-4 };
+    };
+    const RAK = rep504("安可@c0.json"), RCX = rep504("炽霞@c0.json"), RCL = rep504("长离@c0.json");
+    const cardOk504 = RAK.ok && RCX.ok && RCL.ok
+      && [[RAK, "安可"], [RCX, "炽霞"], [RCL, "长离"]].every(([R, cn]) => R.r.hits.some((h) => has470(h, RLof(cn))));
+    // ② 现场换回「三条复制」写法（其余全同）⇒ 同轴逐位相同（等价②）
+    const copyMode504 = (fn) => {
+      run(`(function(){ var arr = window.DATA_BUFFS;
+        var mk = function(cn){ return { id:'rslg_p5_'+cn, chr:cn, fromSet:'rslg', skill:'共鸣技能', dur:15, zone:'elem',
+          elemType:'热熔', value:0.30, name:'熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)', __v472copy:true }; };
+        ['安可','炽霞','长离'].forEach(function(cn){ arr.push(mk(cn)); }); return 1; })()`);
+      bufStash470(RLGEN); bufPatch470(RLGEN, { chr: "__off__" });
+      try { return fn(); }
+      finally {
+        bufReset470(RLGEN);
+        run(`(function(){ var arr = window.DATA_BUFFS;
+          for (var i = arr.length - 1; i >= 0; i--) if (arr[i].__v472copy) arr.splice(i, 1); return arr.length; })()`);
+      }
+    };
+    const eq504 = [[RAK, "安可"], [RCX, "炽霞"], [RCL, "长离"]].map(([R, cn]) => {
+      const specs = R.c.panels.map((p) => ({ ...p.spec, chain: R.c.chain }));
+      const alt = copyMode504(() => withSpecs470(specs, () => axis470(R.c.rows.map(full470))));
+      const same = Math.abs(alt.cum - R.r.cum) < 1e-9 && alt.hits.length === R.r.hits.length
+        && alt.hits.every((h, i) => Math.abs(h.dmg - R.r.hits[i].dmg) < 1e-9
+          && JSON.stringify(h.ids) === JSON.stringify(R.r.hits[i].ids));
+      return { cn, same, cum: alt.cum };
     });
-    const eq = (a, b) => Math.abs(a - b) < 1e-9;
-    const AOk504 = !has470(H2(R504.on, 0), RL) && has470(H2(R504.on, 1), RL)   // e01 之前不吃、当刻起吃
-      && eq(H2(R504.on, 1).dmgMult - H2(R504.noEntry, 1).dmgMult, 0.30)      // 满值恰好 0.30
-      && !has470(H2(R504.on, 4), RL);                                        // 20 秒后过期
-    const BOk504 = R504.off.hits.every((h) => !has470(h, RL)) && eq(R504.off.cum, R504.noEntry.cum)
-      && !has470(H2(R504.noEntry, 1), RL)                                     // 摘条目 ⇒ 不吃（反向自证）
-      && eq(R504.back.cum, R504.on.cum);
-    const winOk504 = has470(H2(R504.win, 1), "rslg_p5_长离") && !has470(H2(R504.win, 2), "rslg_p5_长离");
-    const card504 = (() => {
-      const c1 = rot470("安可@c0.json"), c2 = rot470("安可.rlOff@c0.json");
-      const rep = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
-      const r1 = rep(c1), r2 = rep(c2);
-      return Math.abs(r1.cum - c1.expect.cumRaw) < 5e-4 && Math.abs(r2.cum - c2.expect.cumRaw) < 5e-4
-        && Math.abs(c2.expect.cumRaw - 127437.452) < 5e-4
-        && r2.hits.every((h) => !has470(h, RL)) && has470(r1.hits[1], RL);
-    })();
-    c504 = shape504 && AOk504 && BOk504 && winOk504 && card504;
-    n504 = `①形状：${sh504.length} 条（安可/炽霞/长离，element 热熔 0.30/15s、触发=共鸣技能、无 chr:"*"）`
-      + `｜②安可轴 a01 ${H2(R504.on, 0).dmgMult} → e01 ${H2(R504.on, 1).dmgMult}（当刻起 +0.30）、20s 后 ${H2(R504.on, 4).dmgMult} 不吃`
-      + `｜③窗边界（长离 e1→5s 吃=${has470(H2(R504.win, 1), "rslg_p5_长离") ? "✓" : "✗"}／20s 不吃=${!has470(H2(R504.win, 2), "rslg_p5_长离") ? "✓" : "✗"}）`
-      + `｜④套装门：换 clqz 一条不出（cum 与「摘条目」逐位相同）、卡网 rlOff ${rot470("安可.rlOff@c0.json").expect.cumRaw} = 改前绝对值`
-      + `｜⑤反向：摘条目 ⇒ e01 回 ${H2(R504.noEntry, 1).dmgMult}、还原 cum 逐位 ${eq(R504.back.cum, R504.on.cum) ? "✓" : "✗"}`
-      + `｜卡网 replay 逐位一致=${card504 ? "✓" : "✗"}`;
+    const eqOk504 = eq504.every((x) => x.same);
+    // ④ 窗边界（长离 e1 之后 5s 的 z21 吃、20s 后的普攻不吃；z21 自己会开窗 ⇒ 不能拿它当过期探针）
+    const win504 = withSpecs470([{ ...card470("长离").panel.spec, chain: 0 }], () => axis470([
+      row470(0.4, "长离", "e1"), row470(5.0, "长离", "z21"), row470(25.0, "长离", "a01")]));
+    const winOk504 = has470(H2(win504, 1), RLof("长离")) && noRl(H2(win504, 2));
+    // ③ 套装门：换 clqz（完整惰性）⇒ 一条 rslg 都不出、整轴 = 改前绝对值 127,437.452
+    const rlOff504 = rep504("安可.rlOff@c0.json");
+    const gateOk504 = rlOff504.ok && Math.abs(rlOff504.c.expect.cumRaw - 127437.452) < 5e-4
+      && rlOff504.r.hits.every(noRl);
+    // ⑤ 反向自证：把 id 模板换成常量 id（`rslg_p5`）⇒ 账本实名消失（模板**真被读**，D249）；还原后逐位回起点
+    //    ⚠ 不能直接 `bufPatch470(id:"rslg_p5")` —— `bufPatch/bufReset` 都是**按 id 找条目**的，改了 id 就找不回
+    //     （D244 的原形「还原原语没真的还原」，本批实测踩过一次：C508 因此拿不到条目）。这里改成
+    //    「关掉模板条目 + 临时 push 一条常量 id 的等价条目」，跑完 splice 掉再还原。
+    const rowsAk504 = [row470(0.4, "安可", "a01"), row470(0.9, "安可", "e01"), row470(1.4, "安可", "r01")];
+    const akSpec504 = [{ ...card470("安可").panel.spec, chain: 0 }];
+    const tplBack = withSpecs470(akSpec504, () => axis470(rowsAk504));
+    bufStash470(RLGEN); bufPatch470(RLGEN, { chr: "__off__" });
+    run(`(function(){ window.DATA_BUFFS.push({ id:'rslg_p5', chr:'*', wear:true, fromSet:'rslg', skill:'共鸣技能', dur:15,
+      zone:'elem', elemType:'热熔', value:0.30, name:'熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)', __v472flat:true }); return 1; })()`);
+    const tplFlat = withSpecs470(akSpec504, () => axis470(rowsAk504));
+    run(`(function(){ var a = window.DATA_BUFFS;
+      for (var i = a.length - 1; i >= 0; i--) if (a[i].__v472flat) a.splice(i, 1); return a.length; })()`);
+    bufReset470(RLGEN);
+    const tplRestored = Number(run(`(function(){ var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'rslg_p5_{chr}'; })[0];
+      return (b && b.chr === '*' && b.wear === true && b.fromSet === 'rslg') ? 1 : 0; })()`));
+    const tplOk504 = has470(H2(tplFlat, 1), "rslg_p5") && !has470(H2(tplFlat, 1), RLof("安可"))
+      && has470(H2(tplBack, 1), RLof("安可")) && Math.abs(tplFlat.cum - tplBack.cum) < 1e-9
+      && tplRestored === 1;
+    c504 = shape504 && cardOk504 && eqOk504 && winOk504 && gateOk504 && tplOk504;
+    n504 = `①形状：${sh504.gen.length} 条（id 模板 ${g504.id}／chr="${g504.chr}"／wear=${g504.wear}／热熔 0.30/15s／触发=共鸣技能）`
+      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear`
+      + `｜②等价①（卡未重生成 ⇒ 卡上数字 = 复制写法）：安可 ${RAK.r.cum.toFixed(3)}／炽霞 ${RCX.r.cum.toFixed(3)}／长离 ${RCL.r.cum.toFixed(3)}`
+      + `，与卡上 cumRaw 逐位差 < 5e-4（3 位小数舍入）${cardOk504 ? "✓" : "✗"}`
+      + `｜③等价②（现场换回三条复制）：` + eq504.map((x) => `${x.cn} ${x.same ? "逐位相同" : "✗差"}（${x.cum.toFixed(3)}）`).join("／")
+      + `｜④窗边界（长离 e1→5s 吃=${has470(H2(win504, 1), RLof("长离")) ? "✓" : "✗"}／20s 不吃=${noRl(H2(win504, 2)) ? "✓" : "✗"}）`
+      + `｜⑤套装门：clqz ⇒ rlOff ${rlOff504.r.cum.toFixed(3)} = 改前绝对值 ${rlOff504.c.expect.cumRaw}（rslg 账本 ${rlOff504.r.hits.every(noRl) ? "0 条" : "✗有残留"}）`
+      + `｜⑥反向：id 模板改常量 ⇒ 账本 ${has470(H2(tplFlat, 1), "rslg_p5") ? "rslg_p5（模板被读）" : "✗"}、还原 cum 逐位 ${Math.abs(tplFlat.cum - tplBack.cum) < 1e-9 ? "✓" : "✗"}`;
   } catch (e) { n504 = String(e.message); }
-  add("C504", "套装判据:熔山裂谷5件套(v471)", c504, n504);
+  add("C504", "套装判据:熔山裂谷5件套通用化(v472)", c504, n504);
 
   // ── C505 · 啸谷长风（xgcf，气动，2 穿戴者，变奏技能登场后 30%/15s）──────────
   let c505 = false, n505 = "";
@@ -24019,6 +24064,85 @@ ${INJ}
       + `｜④还原 cum 逐位 ${eq(R507.back.cum, R507.on.cum) ? "✓" : "✗"}、开关 ${R507.st}`;
   } catch (e) { n507 = String(e.message); }
   add("C507", "近似项:焚羽16%时点开关(v471)", c507, n507);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  v472 —— 套装条目**通用化**的机制本体（112 号 J-29 家族 · 本批试点 = `rslg`）
+  //   三件原件：① `Engine.Buff.isActive` 的 `wear:true` 分支（归属 = **本次施放者本人穿**）
+  //            ② `buffIdOf()` 的 `{chr}` 模板（按受益者实名实例化 —— 有了它才敢说「与复制写法逐位等价」）
+  //            ③ **复用** `selfSetOnly()`（命中遍既有判据，一字未改），旧 `chr:"*"` 语义未被波及
+  //   ★ 为什么数字等价还不够：`wear` 的专属作用是**触发遍的归属**。命中遍的 `selfSetOnly()` 只挡
+  //     「受益者没穿」，挡不住「我没穿、队友替我开窗，但那窗的 id 是队友的、我照样吃到」
+  //     （C508 ④ 的实测：摘掉 `wear` ⇒ 露帕的 e22 开窗、**安可**（穿 rslg）的 a21 dmgMult 2.34 → 2.64）。
+  //     ⇒ 两半各由谁守必须分开写（D205④）：卡 `mateWearsMeNot` 守「受益者没穿」，`wear` 那半只由本条守。
+  // ═══════════════════════════════════════════════════════════════════════════
+  let c508 = false, n508 = "";
+  try {
+    const RLGEN = "rslg_p5_{chr}";
+    const RLof = (cn) => "rslg_p5_" + cn;
+    const noRl = (h) => !((h && h.ids) || []).some((x) => String(x).indexOf("rslg_p5") === 0);
+    // 每个 patch 窗口都自带「暂存 → 改坏 → 还原」（D244：还原原语必须自证真的还原了；`bufReset` 按 id 找条目，
+    // 所以逐个窗口各自 stash，不能共用一份 —— 共用时第二次 reset 会因 stash 已被删而**静默不还原**）。
+    const withPatch508 = (patchObj, fn) => { bufStash470(RLGEN); bufPatch470(RLGEN, patchObj); try { return fn(); } finally { bufReset470(RLGEN); } };
+    // ① `isActive` 三态（直调生产件，不经 runSimulation）：施放者未穿 / 施放者本人穿 / 无人穿
+    const isA = (ev, sets) => JSON.parse(run(`(function(ev, sets){
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'rslg_p5_{chr}'; })[0];
+      var cfg = function(k){ var c = (typeof canonKey === 'function') ? canonKey(k) : k; return { set: sets[k] || sets[c] || null }; };
+      return JSON.stringify(Engine.Buff.isActive(b, { ev:{ t:1, chr:ev, skill:'e01' }, axisChrs:['安可','露帕'],
+        targetState:{}, appliedEffects:new Set(), cfg:cfg })); })(${JSON.stringify(ev)}, ${JSON.stringify(sets)})`));
+    const SETS = { 露帕: "rslg", 安可: "clqz" };
+    const A_on = isA("安可", SETS);        // 队里有人穿（露帕），但施放者是没穿的安可
+    const A_self = isA("露帕", SETS);      // 施放者本人就是穿戴者
+    const A_none = isA("安可", { 露帕: "clqz", 安可: "clqz" });
+    const B_old = withPatch508({ wear: null }, () => isA("安可", SETS));   // 摘掉 wear ⇒ 退回旧语义「队里有人穿」
+    const A_back = isA("安可", SETS);
+    const wearOk508 = A_on.on === false && /wear/.test(String(A_on.why)) && A_self.on === true
+      && A_none.on === false && B_old.on === true && A_back.on === false;
+    // ② `buffIdOf` 三态：模板展开（中文名）／拼音键经 chrCN 归一／无模板原样
+    const id508 = JSON.parse(run(`JSON.stringify([
+      window.buffIdOf({ id:'rslg_p5_{chr}' }, '安可'),
+      window.buffIdOf({ id:'rslg_p5_{chr}' }, 'lok'),
+      window.buffIdOf({ id:'rslg_p5_安可' }, '炽霞'),
+      window.buffIdOf({ id:'rslg_p5_{chr}' }, '安可') === 'rslg_p5_安可'
+        && window.buffIdOf({ id:'rslg_p5_{chr}' }, 'lok') === 'rslg_p5_' + chrCN('lok')
+        && window.buffIdOf({ id:'rslg_p5_安可' }, '炽霞') === 'rslg_p5_安可' ])`));
+    // ③ 复用 `selfSetOnly()`（不新造第二套）：通用条目 true、带 scope 的通配条目 false
+    const self508 = JSON.parse(run(`(function(){
+      var g = (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'rslg_p5_{chr}'; })[0];
+      var q = (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'qingyun_atk_安可'; })[0];
+      return JSON.stringify({ g: window.selfSetOnly(g), q: window.selfSetOnly(q), qScope: (q && q.scope) || null }); })()`));
+    // ④ 数值隔离：同一轴、只摘 `wear` ⇒ 不穿的人替穿的人开窗（安可 dmgMult +0.30、账本冒 rslg_p5_露帕）
+    const ak508 = card470("安可").panel.spec, lp508 = card470("露帕").panel.spec;
+    const specs508 = [{ ...ak508, chain: 0 }, { ...lp508, chain: 0, set: "clqz" }];
+    const rows508 = [row470(0.3, "露帕", "e22"), row470(1.0, "安可", "a21")];
+    const A508 = withSpecs470(specs508, () => axis470(rows508));
+    const B508 = withPatch508({ wear: null }, () => withSpecs470(specs508, () => axis470(rows508)));
+    const C508r = withSpecs470(specs508, () => axis470(rows508));
+    const pickA = (r) => r.hits.filter((h) => h.sid === "a21")[0] || {};
+    const hA = pickA(A508), hB = pickA(B508), hC = pickA(C508r);
+    const teeth508 = noRl(hA) && has470(hB, RLof("露帕"))
+      && Math.abs((hB.dmgMult - hA.dmgMult) - 0.30) < 1e-9
+      && Math.abs(hC.dmg - hA.dmg) < 1e-9;
+    // ⑤ 反向卡 replay：「队里有人穿、受益者没穿 ⇒ 一条都不给」（比值精确 ×1、账本无 rslg）
+    const cp508 = card470("露帕").comps.filter((x) => x.id === "comp/露帕~安可/z11/mateWearsMeNot")[0];
+    const sum508 = (a) => a.reduce((x, h) => x + h.dmg, 0);
+    const pickZ = (res) => res.hits.filter((h) => h.sid === "z11");
+    const cspec508 = cp508.panels.map((p) => ({ ...p.spec, chain: (cp508.chains || {})[p.chr] || 0 }));
+    const cw = withSpecs470(cspec508, () => axis470(cp508.axis.map(full470)));
+    const cs = withSpecs470(cspec508, () => axis470(cp508.soloAxis.map(full470)));
+    const cRatio = sum508(pickZ(cs)) ? +(sum508(pickZ(cw)) / sum508(pickZ(cs))).toFixed(9) : null;
+    const cardOk508 = cp508 && cp508.expect.expectExact === 1 && cRatio === 1
+      && pickZ(cw).every(noRl) && pickZ(cw).every((h) => h.dmg > 0);
+    c508 = wearOk508 && id508[3] === true && self508.g === true && self508.q === false
+      && teeth508 && cardOk508;
+    n508 = `①isActive 三态：施放者未穿 on=${A_on.on}（why 含 wear=${/wear/.test(String(A_on.why))}）／本人穿 on=${A_self.on}／无人穿 on=${A_none.on}`
+      + `、摘 wear 退回旧语义 on=${B_old.on}、还原 on=${A_back.on}`
+      + `｜②id 模板 {chr} → ${JSON.stringify(id508.slice(0, 3))}（拼音键经 chrCN 归一）${id508[3] ? "✓" : "✗"}`
+      + `｜③selfSetOnly 复用：通用条目 ${self508.g}／qingyun_atk_安可（scope=${self508.qScope}）${self508.q}`
+      + `｜④摘 wear 的数值隔离：安可 a21 dmgMult ${hA.dmgMult} → ${hB.dmgMult}（+${(hB.dmgMult - hA.dmgMult).toFixed(6)}）`
+      + `、账本 ${has470(hB, RLof("露帕")) ? "冒 " + RLof("露帕") : "✗"}、还原逐位 ${Math.abs(hC.dmg - hA.dmg) < 1e-9 ? "✓" : "✗"}`
+      + `｜⑤反向卡 mateWearsMeNot 比值 ${cRatio}（须精确 1）、账本无 rslg=${pickZ(cw).every(noRl)}`;
+  } catch (e) { n508 = String(e.message); }
+  add("C508", "套装条目通用化:wear+id模板(v472)", c508, n508);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

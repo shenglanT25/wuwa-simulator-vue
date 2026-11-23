@@ -422,11 +422,11 @@ window.DATA_BUFFS = [
   // ★ `chr` 一律**绑到实际穿戴者**、不写 `chr:"*"`（v465 实测 `chr:"*"`+`fromSet` 的语义是「队里有人穿」
   //   ⇒ 没穿的人白吃，D236/D242）。穿戴者枚举口径（`spec.set` ∪ 手写配装表 `data\方案-配装.js` ∪
   //   `SET_BY_ELEM`，三条通路都查过，D194）：
-  //   ckml → 卡卡罗／渊武／灯灯／相里要（导电）｜rslg → 安可／炽霞／长离（热熔）｜xgcf → 忌炎／秧秧（气动）。
+  //   ckml → 卡卡罗／渊武／灯灯／相里要（导电）｜xgcf → 忌炎／秧秧（气动）。
   //   ⚠ 声明侧「逐穿戴者复制」的**已知代价**（同 112 号 J-28 家族）：换别人穿这套不给收益。
-  //     卡网里仅 `rotation/露帕.blOff@c0` 借 `setOverride` 让露帕穿 rslg（v470 的套装门对照卡，
-  //     它的用途正是「露帕不该拿到 bllyzy 的 5 件套」）⇒ 那一张**故意**不在 rslg 的穿戴者名单里，
-  //     否则对照卡的「换套装后就一条都不给」语义会被 rslg 自己的 30% 污染（报告 §5 记录）。
+  //     v472 已把 `rslg`（熔山裂谷）**通用化**成一条 `wear:true` + id 模板的条目（见下方 rslg 那段）：
+  //     通用化之后 rslg 对**任何**穿它的角色都生效 ⇒ `rotation/露帕.blOff@c0`（v470 的 bllyzy 套装门对照卡）
+  //     的替代套装必须从 `rslg` 换成 `clqz`，否则对照侧不再「一条都不给」（D258，v472 报告 §3.2）。
   { id:"ckml_p5a_卡卡罗", chr:"卡卡罗", fromSet:"ckml", skill:"重击", dur:15, zone:"elem", elemType:"导电", value:0.15,
     name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"卡卡罗" },
   { id:"ckml_p5b_卡卡罗", chr:"卡卡罗", fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
@@ -443,12 +443,16 @@ window.DATA_BUFFS = [
     name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"相里要" },
   { id:"ckml_p5b_相里要", chr:"相里要", fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
     name:"彻空冥雷5件套·导电+15%(使用共鸣技能后15s·第2层)", who:"相里要" },
-  { id:"rslg_p5_安可", chr:"安可", fromSet:"rslg", skill:"共鸣技能", dur:15, zone:"elem", elemType:"热熔", value:0.30,
-    name:"熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)", who:"安可" },
-  { id:"rslg_p5_炽霞", chr:"炽霞", fromSet:"rslg", skill:"共鸣技能", dur:15, zone:"elem", elemType:"热熔", value:0.30,
-    name:"熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)", who:"炽霞" },
-  { id:"rslg_p5_长离", chr:"长离", fromSet:"rslg", skill:"共鸣技能", dur:15, zone:"elem", elemType:"热熔", value:0.30,
-    name:"熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)", who:"长离" },
+  // ★ v472（112 号 J-29 家族 · 本批试点）：`rslg` 熔山裂谷 5 件套改成**一条通用条目**（不绑角色、只给本人穿）
+  //   —— 替代 v471 的 `rslg_p5_安可/炽霞/长离` 三条复制。
+  //   原文（`data\声骸-套装.js:7`）p5：「使用共鸣技能时，热熔伤害提升30%，持续15秒。」主语 = 穿戴者自己。
+  //   机制（html v472）：`wear:true` ⇒ `isActive` 的归属从「队里有人穿」收成「**本次施放者本人穿**」；
+  //     命中遍仍由 `selfSetOnly()` 挡非穿戴者（v356 起既有行为，一字未改）。
+  //   id 模板 `{chr}`（`buffIdOf()`）⇒ 实例 id = `rslg_p5_安可` / `_炽霞` / `_长离` **逐字相同**
+  //     ⇒ 卡网 `buffIds`、窗口各自独立 ⇒ 与复制写法**逐位等价**（等价的实测见报告 §3）。
+  //   ★ 收益：名单外的角色穿上这套（卡网 `setOverride` / 用户手动换配装）**也能吃到**（复制写法吃不到）。
+  { id:"rslg_p5_{chr}", chr:"*", wear:true, fromSet:"rslg", skill:"共鸣技能", dur:15, zone:"elem", elemType:"热熔", value:0.30,
+    name:"熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)", who:"套装" },
   { id:"xgcf_p5_忌炎", chr:"忌炎", fromSet:"xgcf", skill:"变1", dur:15, zone:"elem", elemType:"气动", value:0.30,
     name:"啸谷长风5件套·气动+30%(变奏技能登场后15s)", who:"忌炎" },
   { id:"xgcf_p5_秧秧", chr:"秧秧", fromSet:"xgcf", skill:"变1", dur:15, zone:"elem", elemType:"气动", value:0.30,

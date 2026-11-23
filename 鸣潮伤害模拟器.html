@@ -2886,8 +2886,28 @@
       return !!(b && b.fromSet && b.chr === "*" && !b.team && !b.forChr
         && b.scope !== "team" && b.scope !== "onfield");
     }
+    /* ============================================================
+       buffIdOf(b, chr) —— 静态条目 **id 模板**的唯一出处（v472，D156：同一件事只写一份）
+       ------------------------------------------------------------
+       用途：让「一条通用套装条目」按**受益者本人**实例化，从而与「逐穿戴者复制 N 条」**逐位等价**
+         （`rslg_p5_{chr}` → `rslg_p5_安可` / `rslg_p5_炽霞` / `rslg_p5_长离`：卡网 `buffIds` 一位不变）。
+       为什么必须按人实例化、不能共用一个 id：窗口存在 `buffMap`（键 = id）——
+         共用一个 id 时「队里两人穿同一套」会互相刷新窗口（A 在 t=1 开的窗被 B 在 t=9 续到 t=24），
+         而复制写法是**各自独立的窗**；按人展开后两种写法**逐位等价**（这也正是本批敢说「等价重构」的依据）。
+       变量只支持 `{chr}`：取值 = `chrCN(施放者)`（中文名归一 —— 轴行/数据里拼音键与中文名混用，
+         复制写法的 id 后缀一律是中文名）。
+       ★ 只有 `wear:true` 的条目会走到「施放者 = 受益者本人」（`isActive` 用 `wear` 把归属收成「本人穿」），
+         所以 `{chr}` 在这里的语义就是**受益者**；没有 `wear` 的条目按旧语义只在「队里有人穿」时触发，
+         施放者可能是别人 ⇒ **那些条目不许用 `{chr}`**（`phase-fields` 口径之外，靠 schema S2 新契约守，见 26 号 §4.75）。
+       ============================================================ */
+    function buffIdOf(b, chr) {
+      const id = (b && b.id);
+      if (typeof id !== "string" || id.indexOf("{chr}") < 0) return id;
+      return id.split("{chr}").join(String(chrCN(chr) || ""));
+    }
     window.erConvValue = erConvValue;
     window.selfSetOnly = selfSetOnly;
+    window.buffIdOf = buffIdOf;
 
     // 双爆口径：expect=期望值（含双爆加权，默认）｜crit=全暴击（对齐实战伤害数字）
     var CRIT_MODE = "expect";
@@ -3098,8 +3118,22 @@
       }
       if (b.fromSet) {
         if (b.chr === '*') {
-          const anyEq = [...ctx.axisChrs].some(function (c) { return (cfg(c) || {}).set === b.fromSet; });
-          if (!anyEq) return { on: false, why: '队伍中无人装备套装 ' + b.fromSet };
+          /* ★ v472（套装条目通用化）：`wear:true` = **「本人穿才吃」** —— 归属判定从「队里有人穿」收成
+             「**本次施放者本人**穿了这套」。
+             为什么需要它：`chr:"*"` 的旧语义是「队里有人穿」（v465 实测过的白吃：守岸人 +1,060、
+             赞妮续窗 +40,826），于是套装 5 件套只能**逐穿戴者复制条目**（轻云出月 19 人、ckml 8 条、
+             rslg 3 条…），换别人穿就不给收益（v471 登记②）。
+             判据同源：**命中遍**早就有 `selfSetOnly()`（`Engine.Damage.hit`）挡住非穿戴者；这里补的是
+             **触发遍**那一半，两半用同一件事的两种说法 —— 「谁有资格吃 = 本人穿了这套」。
+             ★ 不碰 `chr:"*"` 的旧语义：没有 `wear` 的条目仍走「队里有人穿」（27 条现存通配条目一位不变）。 */
+          const _wearWho = (ctx.ev && ctx.ev.chr) ? ctx.ev.chr : null;
+          if (b.wear && _wearWho) {
+            const _wcfg = cfg(_wearWho) || {};
+            if (_wcfg.set !== b.fromSet) return { on: false, why: '施放者本人未装备套装 ' + b.fromSet + '（wear:true）' };
+          } else {
+            const anyEq = [...ctx.axisChrs].some(function (c) { return (cfg(c) || {}).set === b.fromSet; });
+            if (!anyEq) return { on: false, why: '队伍中无人装备套装 ' + b.fromSet };
+          }
         } else {
           const c = cfg(b.chr) || {};
           if (c.set !== b.fromSet) return { on: false, why: '未装备套装 ' + b.fromSet };
@@ -6460,6 +6494,16 @@
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // v356 三态：强制不触发
+        // ★ v472（套装条目通用化）：**id 模板按受益者实例化**（唯一出处 `buffIdOf()`，D156）。
+        //   `wear:true` 的条目在 `isActive` 里已经保证「施放者本人穿了这套」⇒ 此刻 `{chr}` = 受益者本人，
+        //   展开后的 id 与「逐穿戴者复制条目」的 id **逐字相同** ⇒ 卡网 `buffIds`、窗口、账本全部逐位等价。
+        //   ⚠ 展开必须在 `_offBuffIds` 判定之后、`isActive` 之前，并且**两种写法都要认**
+        //     （关闭开关可能写模板原文，也可能写展开后的实名）。
+        var _bidTpl = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
+        if (_bidTpl !== b.id) {
+          if (ev._offBuffIds && ev._offBuffIds.indexOf(_bidTpl) >= 0) continue;
+          b = Object.assign({}, b, { id: _bidTpl });
+        }
         // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
         //   没填 → 回落旧口径（勾「满足」才触发）。
         if (b.needFlag && !ev.flag && Engine.Cond.gate(b, ev.cond) !== true) continue;
