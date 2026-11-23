@@ -5,14 +5,14 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-11-22T22:19:17.181Z",
+ "generatedAt": "2026-11-23T11:57:30.382Z",
  "engine": {
-  "git": "775e8b8",
+  "git": "1c78415",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e8909a2a11ae212992137735d18ed8cba30bb1a77ba26b5ef3a18a114502f2e7",
+  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
-   "plan_jin": 1091342,
-   "plan_zanfei": 2476048
+   "plan_jin": 1089427,
+   "plan_zanfei": 2339258
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1344,17 +1344,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 60352.508,
+    "targetDmg": 56771.465,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 447.38,
-      "dmg": 60352.508,
+      "dmg": 56771.465,
       "auto": 0
      }
     ],
-    "soloDmg": 54865.916,
+    "soloDmg": 51610.423,
     "soloHits": 1,
     "targetBuffIds": [
      "ags_outro_deep",
@@ -1362,10 +1362,9 @@
      "wp:zan:1",
      "wp:zan:top:atk",
      "zan_set5_crit",
-     "zan_set5_elem",
      "zan_talent_elem"
     ],
-    "ratio": 1.100000007,
+    "ratio": 1.099999994,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1756,17 +1755,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 59351.919,
+    "targetDmg": 55830.247,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 447.38,
-      "dmg": 59351.919,
+      "dmg": 55830.247,
       "auto": 0
      }
     ],
-    "soloDmg": 54865.916,
+    "soloDmg": 51610.423,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__4_atk_20",
@@ -1774,10 +1773,9 @@
      "wp:zan:1",
      "wp:zan:top:atk",
      "zan_set5_crit",
-     "zan_set5_elem",
      "zan_talent_elem"
     ],
-    "ratio": 1.08176302,
+    "ratio": 1.081763019,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2168,24 +2166,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 54865.916,
+    "targetDmg": 51610.423,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 447.38,
-      "dmg": 54865.916,
+      "dmg": 51610.423,
       "auto": 0
      }
     ],
-    "soloDmg": 54865.916,
+    "soloDmg": 51610.423,
     "soloHits": 1,
     "targetBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
      "zan_set5_crit",
-     "zan_set5_elem",
      "zan_talent_elem"
     ],
     "ratio": 1,

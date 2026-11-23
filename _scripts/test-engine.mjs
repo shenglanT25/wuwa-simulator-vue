@@ -240,8 +240,33 @@ const BASELINE = {
   //     ⑤ 菲比 p5b 加 `onStack:{光噪效应,min:10}` 层数门 → 两条基线 **Δ0**（菲比在预设队里穿 `qingyun`，
   //        被 `fromSet` 门挡住）；卡网 14 张菲比卡变（见报告 §4）。
   //   ⇒ **四条贡献相加 −1,915.8700472442 + 0 + 0 + 0 = 总差**（逐位相同）。
+  // v469（2026-11-23）「10 层光噪」层数门两条（赞妮 / 光主）＋ 菲比 r1 告解态 +8 层 后重定 **plan_zanfei**。
+  //   ★ 授权口径：**本批没有任何用户直接授权**（无 `role=user` 拍板）；基线变动授权 = 经理 v469 派单
+  //     「A 的两条与菲比 ⑤ 同族，按原文补层数门；性质是按原文收窄、撤销虚高；两条基线按实测新值改口」。
+  //   旧值 → 新值：plan_zanfei 2,476,047.5515543530 → **2,339,257.704993412**（−136,789.8465609411 ⇒ 常量 2339258）
+  //               plan_jin 1,089,426.575757075 → **一位不动**（常量仍 1089427；三人都不在今折守队）
+  //   三条改动各自对两条基线的贡献（**逐条隔离实测**，`.jxai\tmp\v469\pre_plan.json / a1 / a2 / b`，每次只改一条）：
+  //     A-1 `zan_set5_elem` 由技能白名单改 `onStack:{光噪效应,min:10}`（原文 p5 第二半「攻击存在10层…的敌人时」）
+  //        → **plan_zanfei −116,366.0975085716**（18 行，**全是赞妮**；`dmgMult` 2.528→2.378 / 2.169→2.019 / 2.09→1.94，
+  //          每行比值 = 对应 dmgMult 比**逐位相同**；逐行 Δ 相加 −116,366.0975085721 vs 整轴差 −116,366.0975085716
+  //          = 浮点求和顺序残差 5.2e-10）。账本层面 `zan_set5_elem` 命中行 19 → **0**；
+  //          第 19 行是光主 `谐1`（处决，`dmgMult` 恒 1、不吃增伤）⇒ **账本掉、数字不动**。
+  //          ★ 为什么这里是「结构性 0」而不是「窗口覆盖」：赞妮自己就在队里，她的【烈阳余烬】
+  //            （`DATA_STATES.赞妮.effectConvert`）会把**每一次**光噪附加「立刻结算并清零」
+  //            ⇒ 目标层数在她的任何一击开始时恒为 0，10 层永远达不到（v469 报告 §5 有实测）。
+  //        plan_jin 0。
+  //     A-2 `cjyd_p5b` 同改 `onStack:{光噪效应,min:10}`（光主那一半）
+  //        → **plan_zanfei −20,423.7490523695**（22 行，**全是光主**；`dmgMult` 2.262→2.112 / 2.349→2.199 / 2.09→1.94 /
+  //          2.949→2.799 / 2.21→2.06 五档，每档比值 = 该档 dmgMult 比**逐位相同**；逐行 Δ 相加
+  //          −20,423.7490523691 vs 整轴差 −20,423.7490523695 = 残差 4.3e-10）。账本 `cjyd_p5b` 命中 25 → **0**，
+  //          变 22 行（另 3 行是处决/不吃增伤的固定伤害行）。plan_jin 0。
+  //     B 菲比 `r1` 告解态 +8 层（`DATA_STATES.菲比` rules ⑦b，`on:"effects"` + `say`）
+  //        → 两条基线 **Δ0**，且是**条件不达**（不是结构性 0、也不是窗口覆盖）：赞菲光预设轴里菲比
+  //          **没有一记「告解态的 r1」** —— 唯一那记 `r1`@t=0.18 排在进入告解的 `e11`@t=0.18 **之前**
+  //          （实测 67 行逐位相同）。她的卡网侧变化由 `rotation/菲比.r1confess@c0` / `.r1atone@c0` 那一对守。
+  //   ⇒ **三条贡献相加 −116,366.0975085716 + −20,423.7490523695 + 0 = −136,789.8465609411 = 总差**（逐位相同）。
   plan_jin: 1089427,
-  plan_zanfei: 2476048,
+  plan_zanfei: 2339258,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -19208,7 +19233,7 @@ ${INJ}
       var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; }) || {};
       var b2 = BUFFS.find(function(b){ return b.id === "cjyd_p5b"; }) || {};
       o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect, sk: a.skills || null };
-      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null };
+      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null, st: b2.onStack || null };
       o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_elem" || b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
       o.alias = JSON.stringify(SET_ID_ALIAS);
       o.buffsN = BUFFS.length;
@@ -19231,12 +19256,15 @@ ${INJ}
       //   语义判据（队里别人施加光噪不许替光主开门）由 **C496 ②** 与卡 `comp/赞妮~漂泊者-衍射/a02/mateNoise` 守。
       && s.p5a.fs === "yongzhu" && s.p5a.chr === "漂泊者-衍射" && !s.p5a.oe
       && JSON.stringify(s.p5a.sk) === JSON.stringify(["e11", "e12", "r1"])
+      // ★ v469（经理派单 A-2）：`cjyd_p5b` 的触发判据再走一步 —— 由技能白名单改成 **`onStack:{光噪效应,min:10}`**
+      //   （原文 p5 第二半「攻击**存在10层**光噪的敌人时」）。本项原意仍是「这两条锁光主、id 没改名、
+      //   fromSet 是套装表真实 id」，只把 p5b 那半句改到新口径；`skills` 必须为 null（onStack 分支提前 return，D247）。
       && s.p5b.fs === "yongzhu" && s.p5b.chr === "漂泊者-衍射" && !s.p5b.oe
-      && JSON.stringify(s.p5b.sk) === JSON.stringify(["e11", "e12", "r1"])
+      && s.p5b.sk === null && !!s.p5b.st && s.p5b.st.effect === "光噪效应" && Number(s.p5b.st.min) === 10
       && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan,zan_set5_elem/yongzhu/zan"
       && s.alias === '{"cjyd":"yongzhu"}'
       && rev.caught.indexOf("__v447_orphan") >= 0 && rev.restored;
-    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "（锁光主，v468 起触发判据 = 技能白名单 e11/e12/r1）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（未动）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
+    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "（锁光主；v468 起 p5a 触发判据 = 技能白名单 e11/e12/r1，v469 起 p5b = onStack 光噪≥10）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（未动）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
     add("C459", "套装id收敛孤儿0(v447)", c459, n459);
   }
 
@@ -20564,8 +20592,9 @@ ${INJ}
 
   // C476 菲比 C1 告解半条 —— 原文（1506.json mingzuo[0]）第二句逐字：
   //   「告解状态下共鸣解放启明之誓愿伤害倍率提升90%，并且附加【光噪效应】层数提升至目标可附加层数的上限。」
-  //   同一条 C1 的三个落点里，rules[7]（赦罪 255%→480%）用 `chain >= 1` 挂了门、rules[12]（光噪至上限）
-  //   写了 `chainMin: 1`，**只有 rules[8]（告解 +90% 倍率）没有** ⇒ 0 链告解白拿 90% 倍率（47 号 Q6-3）。
+  //   同一条 C1 的三个落点里，赦罪「255%→480%」那条用 `chain >= 1` 挂了门、光噪「补到上限」那条
+  //   写了 `chainMin: 1`，**只有「告解 +90% 倍率」那条（rules[8]）没有** ⇒ 0 链告解白拿 90% 倍率（47 号 Q6-3）。
+  //   ★ v469：另两个落点改成**按形状找**（本批在它们前面插了 ⑦b，下标会漂）。
   //   ★ 本条只补链门，不动倍率量级：链 1 的 1124.48% 里仍含静态 fei_c1_mult(+0.9) 与本条动态(+0.9) 的
   //     叠加 = 47 号 Q6-4/Q6-7 另一件事，本批不碰（报告 §7 登记）。
   let c476 = false, n476 = "";
@@ -20592,10 +20621,16 @@ ${INJ}
       R.chainMin = bak;
       out.back0 = one(0);
       // 同一条 C1 的另两个落点必须也挂着 1 链门（判据同源，防止「一半有门一半没门」再次发生）
+      // ★ v469：改成**按形状找**，不再用数组下标 —— 本批在 rules[12] 前插了 ⑦b（r1 告解 +8 层），
+      //   旧写法 [7, 12] 当场指到新规则上、C476 假红。落点判据 = ① 赦罪「255%→480%」那条（add.mult 里带 4.80）
+      //   ② 光噪补到上限那条（target.name === "光噪效应"）。位置变了不报，**规则不在了才报**。
       var S = DATA_STATES['菲比'].rules;
-      out.sibs = [7, 12].map(function(i){
-        var r = S[i], body = JSON.stringify(r);
-        return { i: i, chainMin: (r.chainMin === undefined ? null : r.chainMin),
+      out.sibs = [
+        { name: "赦罪255%→480%", r: S.filter(function(x){ return x.add && /4\\.80/.test(String(x.add.mult)); })[0] },
+        { name: "光噪补到上限", r: S.filter(function(x){ return x.target && x.target.name === "光噪效应"; })[0] }
+      ].map(function(x){
+        var r = x.r || {}, body = JSON.stringify(r);
+        return { name: x.name, found: !!x.r, chainMin: (r.chainMin === undefined ? null : r.chainMin),
                  expr: /chain\\s*>=\\s*1/.test(body) };
       });
       cfg.chain = oc;
@@ -20609,10 +20644,10 @@ ${INJ}
       && o.c1.mult > o.c0.mult && Math.abs(o.c1.mult - o.c3.mult) < 1e-9
       && o.cut0.dyn === true && o.cut0.mult > o.c0.mult         // 内建反证：摘门 → 链 0 也吃到
       && o.back0.dyn === false && Math.abs(o.back0.mult - o.c0.mult) < 1e-6
-      && o.sibs.length === 2 && o.sibs.every(sibOk);            // 同一条 C1 的三个落点门都在
+      && o.sibs.length === 2 && o.sibs.every((s) => s.found && sibOk(s));   // 同一条 C1 的三个落点门都在（且都找得到）
     n476 = "告解 r1 倍率：链0 = " + o.c0.mult + "%（fei_c1_dyn 上桌=" + o.c0.dyn + "）、链1/3 = " + o.c1.mult + "%（上桌=" + o.c1.dyn + "）"
-      + "｜声明 chainMin = " + o.gate + "｜同条 C1 另两落点 rules[7]/rules[12] 门 = "
-      + o.sibs.map((s) => (s.chainMin === 1 ? "chainMin:1" : "chain>=1")).join("/")
+      + "｜声明 chainMin = " + o.gate + "｜同条 C1 另两落点门 = "
+      + o.sibs.map((s) => s.name + ":" + (s.chainMin === 1 ? "chainMin:1" : "chain>=1")).join("／")
       + "｜反证摘门：链0 倍率 " + o.cut0.mult + "、dyn=" + o.cut0.dyn + "｜还原：链0 倍率 " + o.back0.mult + "、dyn=" + o.back0.dyn;
   } catch (e) { n476 = String(e.message); }
   add("C476", "菲比C1告解倍率链门(链0无/链1有)", c476, n476);
@@ -22771,8 +22806,11 @@ ${INJ}
       && la.cn === "漂泊者-衍射" && la.fromSet === "yongzhu" && la.zone === "crit" && Math.abs(la.value - 0.20) < 1e-12
       && lb.cn === "漂泊者-衍射" && lb.fromSet === "yongzhu" && lb.zone === "elem" && lb.elemType === "衍射"
       && Math.abs(lb.value - 0.15) < 1e-12
-      && [la, lb].every((x) => !x.onEffect
-        && JSON.stringify((x.skills || []).slice().sort()) === JSON.stringify(WANT_CJYD_SKILLS));
+      // ★ v469（A-2）：**第一半**（p5a，暴击）仍是技能白名单；**第二半**（p5b，衍射）改成 `onStack` 层数门
+      //   ⇒ 形状判据拆成两半（本项只守「谁都不许退回 `onEffect` 粗判据」这条不变量的那一半）
+      && !la.onEffect && JSON.stringify((la.skills || []).slice().sort()) === JSON.stringify(WANT_CJYD_SKILLS)
+      && !lb.onEffect && lb.skills === null
+      && !!lb.onStack && lb.onStack.effect === "光噪效应" && Number(lb.onStack.min) === 10;
 
     const axis496 = (rows) => JSON.parse(run(`(function(rows){
       var r = runSimulation(rows);
@@ -22839,9 +22877,13 @@ ${INJ}
     });
     const bMate = pick496(RB.mate, "a02"), bSolo = pick496(RB.solo, "a02"), bOwn = pick496(RB.own, "a02");
     const bOld = pick496(RB.mateOld, "a02");
+    //   ★ v469（A-2）：`cjyd_p5b` 改成「目标 ≥10 层光噪」之后，**自己 e11 也不再自动吃**它 ——
+    //     光主自己不能施加光噪（`CHARS.effects` 空）⇒ 这一击时目标 0 层 ⇒ 第二半不生效。
+    //     第一半（`cjyd_p5a`，原文「**角色**为敌人添加【光噪效应】时」）照旧由他自己的 e11 开窗 ⇒ 仍吃。
+    //     第二半的「层数到了就吃」由 **C498 ③**（卡网 ln9/ln10 成对）与 **C498 ②**（赞妮 seed）守。
     const BOk496 = Math.abs(bMate.dmg - bSolo.dmg) < 1e-9              // 队友施加 ≠ 我施加（绝对值相等）
       && !has496(bMate, LA) && !has496(bMate, LB)
-      && has496(bOwn, LA) && has496(bOwn, LB) && bOwn.dmg > bSolo.dmg + 1e-6   // 自己 e11 开的窗照吃
+      && has496(bOwn, LA) && !has496(bOwn, LB) && bOwn.dmg > bSolo.dmg + 1e-6   // 自己 e11 只开第一半的窗
       && bOld.dmg > bSolo.dmg + 1e-6 && has496(bOld, LA)               // 退回粗判据 ⇒ 白吃（判据有牙）
       && Math.abs(pick496(RB.back, "a02").dmg - bMate.dmg) < 1e-9;      // 还原后逐位回来
 
@@ -22863,8 +22905,8 @@ ${INJ}
     n496 = `①jin_set5 形状（team=${j5.team} 须 false、变1、衍射 0.30/15s）=${j5.team === false ? "✓" : "✗"}`
       + `｜主语=今汐自己：守岸人 e01 生效=${has496(aSelf, jin5) ? "✗(不该有)" : "✓(无)"}、今汐 变1 生效=${has496(aJin, jin5) ? "✓" : "✗"}`
       + `；塞回 team:true ⇒ 守岸人 dmgMult ${aSelf.dmgMult.toFixed(3)} → ${aTeam.dmgMult.toFixed(3)}（+${(aTeam.dmgMult - aSelf.dmgMult).toFixed(6)}，应 0.30）${AOk496 ? "✓" : "✗"}`
-      + `｜②cjyd 白名单 e11/e12/r1：赞妮 z11 施加光噪后 光主 a02 ${bMate.dmg.toFixed(3)} == 单独打 ${bSolo.dmg.toFixed(3)}（绝对值必须相等）`
-      + `、光主自己 e11 后 a02 ${bOwn.dmg.toFixed(3)} 吃=${has496(bOwn, LA) && has496(bOwn, LB) ? "✓" : "✗"}`
+      + `｜②cjyd：赞妮 z11 施加光噪后 光主 a02 ${bMate.dmg.toFixed(3)} == 单独打 ${bSolo.dmg.toFixed(3)}（绝对值必须相等）`
+      + `、光主自己 e11 后 a02 ${bOwn.dmg.toFixed(3)}：p5a(暴击)吃=${has496(bOwn, LA) ? "✓" : "✗"}、p5b(层数门)不吃=${!has496(bOwn, LB) ? "✓" : "✗"}（v469）`
       + `、退回 onEffect ⇒ ${bOld.dmg.toFixed(3)}（白吃 ${(bOld.dmg - bSolo.dmg).toFixed(3)}）${BOk496 ? "✓" : "✗"}`
       + `｜③四人结构性 0：${c496four.map((x) => x.n + (x.can ? "(能施加?✗)" : "(不能)") ).join("／")} ⇒ ${COk496 ? "✓" : "✗"}`
       + `｜ECHO_CONFIG 数字垃圾键 ${junk496.length} 个（须 0）`;
@@ -23012,6 +23054,269 @@ ${INJ}
       + `｜ECHO_CONFIG 数字垃圾键 ${junk497.length} 个（须 0）`;
   } catch (e) { n497 = String(e.message); }
   add("C497", "套装判据:椿名单补全/菲比层数门(v468)", c497, n497);
+
+  //  C498 —— v469（经理派单 A）：「10 层光噪」层数门补到**赞妮** `zan_set5_elem` 与**光主** `cjyd_p5b`
+  //  ────────────────────────────────────────────────────────────
+  //  原文（`data\声骸-套装.js:26` p5 第二半，逐字）：「攻击**存在10层**【光噪效应】的敌人时，自身衍射伤害加成
+  //  提升15%，持续15秒。」v468 只修了菲比那一条（⑤）；赞妮 / 光主这两条**同族、同样没判层数**（v468 报告 §10
+  //  登记项 ①②）。本批按与 ⑤ **同一个原语**改成 `onStack:{effect:"光噪效应", min:10}`：
+  //    ⚠ **必须删掉 `skills`** —— `isActive` 的非通配分支是 `if (b.onEffect) return …` → `if (b.onStack) return …`
+  //      → `return hitSkill…`，onStack 命中就 return ⇒ 留着 `skills` = **存而不读**（D247，v468 实测陷阱）。
+  //    ⚠ p5 的**第一半**（「角色为敌人添加【光噪效应】时，自身暴击提升20%」）**本批一字不动** —— 那一半的主语是
+  //      「施加者自己」，v468 的技能白名单（赞妮 `z11/z12/z13/z15/e11/延1`、光主 `e11/e12/r1`）是对的。
+  //  四组判据：
+  //    ① 形状：两条都是 `onStack{光噪效应,10}`、**无 `skills` / 无 `onEffect`**；两个第一半仍是技能白名单。
+  //    ② 赞妮：**引擎级 seed 成对**（目标 9 层 → 不吃 / 10 层 → 吃，`dmgMult` 恰好 +0.15、倍率一位不动）；
+  //       反向退回 v468 的技能白名单 ⇒ 9 层也吃（有牙）。
+  //       ⚠ 为什么赞妮**没有**「卡网成对卡」：她自己就在队里，`DATA_STATES.赞妮.effectConvert`【烈阳余烬】会把
+  //       **每一次**光噪附加「立刻结算并清零」⇒ 她的任何一击开始时目标层数恒为 0（③ 组把它钉成断言），
+  //       而卡网没有 `seed.targetState` 入口 ⇒ 9/10 层在卡网里造不出来。**这是结构性的，不是没造**（D240）。
+  //    ③ 光主：**卡网成对卡** `rotation/漂泊者-衍射.ln9@c0`（9 层不吃）／`.ln10@c0`（10 层吃），层数由**菲比**搭
+  //       （光主自己不能施加光噪：`CHARS.effects` 空）＋ `setOverride` 把他改成穿 `yongzhu`（他官方 spec `set=null`，
+  //       D248 第三因）；这里把「卡上的数」与「引擎当场算的数」对齐，并反向退回技能白名单（⇒ 10 层也不吃）。
+  //    ④ 常驻不变量：`ECHO_CONFIG` 不许出现数字垃圾键（v467 D244 的尾巴）。
+  let c498 = false, n498 = "";
+  try {
+    const ZE = "zan_set5_elem", LB498 = "cjyd_p5b", ZC498 = "zan_set5_crit", LA498 = "cjyd_p5a";
+    const ZE_SKILLS_OLD = ["z11", "z12", "z13", "z15", "e11", "延1"];
+    const CJYD_SKILLS = ["e11", "e12", "r1"];
+    const B498 = (id) => JSON.parse(run(`(function(){
+      var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === ${JSON.stringify(id)}; })[0];
+      if (!b) return "null";
+      return JSON.stringify({ id: b.id, cn: chrCN(b.chr), fromSet: b.fromSet || null, zone: b.zone,
+        elemType: b.elemType || null, value: b.value, dur: b.dur, skills: b.skills || null,
+        onEffect: b.onEffect || null, onStack: b.onStack || null, team: !!b.team });
+    })()`)) || {};
+    const ze498 = B498(ZE), lb498 = B498(LB498), zc498 = B498(ZC498), la498 = B498(LA498);
+    const wantStack498 = (x) => !!x.onStack && x.onStack.effect === "光噪效应" && Number(x.onStack.min) === 10;
+    const shapeOk498 = ze498.cn === "赞妮" && ze498.fromSet === "yongzhu" && ze498.zone === "elem"
+      && ze498.elemType === "衍射" && Math.abs(ze498.value - 0.15) < 1e-12 && ze498.dur === 15
+      && ze498.skills === null && !ze498.onEffect && wantStack498(ze498)
+      && lb498.cn === "漂泊者-衍射" && lb498.fromSet === "yongzhu" && lb498.zone === "elem"
+      && lb498.elemType === "衍射" && Math.abs(lb498.value - 0.15) < 1e-12 && lb498.dur === 15
+      && lb498.skills === null && !lb498.onEffect && wantStack498(lb498)
+      // p5 的**第一半**本批不许动：仍是技能白名单、没有 onStack
+      && zc498.zone === "crit" && Math.abs(zc498.value - 0.20) < 1e-12 && !zc498.onStack && !zc498.onEffect
+      && JSON.stringify((zc498.skills || []).slice().sort()) === JSON.stringify(ZE_SKILLS_OLD.slice().sort())
+      && la498.zone === "crit" && Math.abs(la498.value - 0.20) < 1e-12 && !la498.onStack && !la498.onEffect
+      && JSON.stringify((la498.skills || []).slice().sort()) === JSON.stringify(CJYD_SKILLS.slice().sort());
+
+    const axis498 = (rows, seed) => JSON.parse(run(`(function(rows, seed){
+      var r = runSimulation(rows, seed || undefined);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {}; var st = {};
+        for (var k in (h.stateSnap || {})) st[k] = h.stateSnap[k];
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult,
+                 ss: st, ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
+    })(${JSON.stringify(rows)}, ${JSON.stringify(seed || null)})`));
+    const row498 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const fullRow498 = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
+    const lastHit498 = (r) => (r.hits || [])[(r.hits || []).length - 1] || {};
+    const has498 = (h, id) => !!(h && (h.ids || []).indexOf(id) >= 0);
+    const withSpecs498 = (specs, fn) => {
+      const keys = specs.map((s) => s.key);
+      const prev = JSON.parse(run(`JSON.stringify(${JSON.stringify(keys)}.reduce(function(o, k){ o[k] = ECHO_CONFIG[k] || null; return o; }, {}))`));
+      run(`(function(specs){ specs.forEach(function(s){ try { ensureChar(s.key); } catch (e) {}
+        var o = { set: s.set, slots: s.slots, weaponName: s.weaponName, fixedAtk: s.fixedAtk !== false,
+          weapon: s.weapon || 1, echo4c: s.echo4c !== false, chain: s.chain || 0, subTier: s.subTier || 7 };
+        if (s.mode) o.mode = s.mode;
+        if (s.er != null) o.er = Number(s.er);
+        ECHO_CONFIG[s.key] = o; }); })(${JSON.stringify(specs)})`);
+      const lit = JSON.stringify(prev);
+      try { return fn(); }
+      finally { run(`(function(p){ Object.keys(p).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(p[k])); }); })(${lit})`); }
+    };
+    const stash498 = (id) => run(`(function(id){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      if (!b) return 0; window.__c498 = window.__c498 || {}; window.__c498[id] = JSON.parse(JSON.stringify(b)); return 1; })(${JSON.stringify(id)})`);
+    const setField498 = (id, patch) => run(`(function(id, patch){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      if (!b) return 0; Object.keys(patch).forEach(function(k){ if (patch[k] === null) delete b[k]; else b[k] = patch[k]; }); return 1; })
+      (${JSON.stringify(id)}, ${JSON.stringify(patch)})`);
+    const reset498 = (id) => run(`(function(id){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
+      var s = window.__c498 && window.__c498[id]; if (!b || !s) return 0;
+      Object.keys(b).forEach(function(k){ delete b[k]; }); Object.keys(s).forEach(function(k){ b[k] = s[k]; });
+      delete window.__c498[id]; return 1; })(${JSON.stringify(id)})`);
+
+    const fsx498 = (await import("node:fs")).default;
+    const cardOf498 = (cn) => JSON.parse(fsx498.readFileSync(path.join(WS, "_scripts", "baseline", "cards", cn + ".json"), "utf8"));
+    const rot498 = (f) => JSON.parse(fsx498.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", f), "utf8"));
+
+    // ---- ② 赞妮：seed 9 / 10 层成对 + 反向退回白名单 ----
+    const zanSpec498 = cardOf498("赞妮").panel.spec;
+    const R1 = withSpecs498([{ ...zanSpec498, chain: 0 }], () => {
+      const one = (n) => axis498([row498(1.0, "赞妮", "z13")],
+        n ? { targetState: { "光噪效应": { stacks: n, until: 999 } } } : null).hits[0] || {};
+      const s0 = one(0), s9 = one(9), s10 = one(10);
+      stash498(ZE);
+      setField498(ZE, { onStack: null, skills: ZE_SKILLS_OLD });      // 反向：退回 v468 的技能白名单
+      const old9 = one(9);
+      reset498(ZE);
+      const back9 = one(9), back10 = one(10);
+      return { s0: s0, s9: s9, s10: s10, old9: old9, back9: back9, back10: back10 };
+    });
+    const ZOk498 = !has498(R1.s0, ZE) && !has498(R1.s9, ZE) && has498(R1.s10, ZE)
+      && Math.abs((R1.s10.dmgMult - R1.s9.dmgMult) - 0.15) < 1e-9     // 9→10 层的差就是那 15%（增伤区）
+      && Math.abs(R1.s9.mult - R1.s10.mult) < 1e-12                    // 倍率一位不动
+      && R1.s10.dmg > R1.s9.dmg + 1e-6
+      && has498(R1.old9, ZE) && R1.old9.dmg > R1.s9.dmg + 1e-6         // 退回白名单 ⇒ 9 层也白吃（有牙）
+      && Math.abs(R1.back9.dmg - R1.s9.dmg) < 1e-9
+      && Math.abs(R1.back10.dmg - R1.s10.dmg) < 1e-12;                 // 还原后逐位回来
+
+    // ---- ③ 光主：卡网成对卡（ln9 / ln10）与引擎逐位一致 + 反向 ----
+    const ln9 = rot498("漂泊者-衍射.ln9@c0.json"), ln10 = rot498("漂泊者-衍射.ln10@c0.json");
+    const specs498 = ln10.panels.map((p) => p.spec);
+    const R2 = withSpecs498(specs498, () => {
+      const g9 = lastHit498(axis498(ln9.rows.map(fullRow498)));
+      const g10 = lastHit498(axis498(ln10.rows.map(fullRow498)));
+      stash498(LB498);
+      setField498(LB498, { onStack: null, skills: CJYD_SKILLS });     // 反向：退回 v468 的技能白名单
+      const rev10 = lastHit498(axis498(ln10.rows.map(fullRow498)));
+      reset498(LB498);
+      const back10 = lastHit498(axis498(ln10.rows.map(fullRow498)));
+      return { g9: g9, g10: g10, rev10: rev10, back10: back10 };
+    });
+    const k9 = (ln9.expect.hits || []).slice(-1)[0] || {}, k10 = (ln10.expect.hits || []).slice(-1)[0] || {};
+    const LOk498 = k9.sid === "a02" && k10.sid === "a02"
+      && ln9.rows.length === 6 && ln10.rows.length === 7
+      && Math.abs(k9.dmg - R2.g9.dmg) < 5e-4 && Math.abs(k10.dmg - R2.g10.dmg) < 5e-4
+      && (k9.buffIds || []).indexOf(LB498) < 0 && (k10.buffIds || []).indexOf(LB498) >= 0
+      && !has498(R2.g9, LB498) && has498(R2.g10, LB498)
+      && Math.abs((R2.g10.dmgMult - R2.g9.dmgMult) - 0.15) < 1e-9
+      && Math.abs(R2.g9.mult - R2.g10.mult) < 1e-12
+      && !has498(R2.rev10, LB498) && Math.abs(R2.rev10.dmg - R2.g9.dmg) < 1e-9   // 退回白名单 ⇒ 10 层也不吃
+      && Math.abs(R2.back10.dmg - R2.g10.dmg) < 1e-9;
+
+    // ---- ④ 结构性：赞妮在场时光噪被【烈阳余烬】清零（所以赞妮没有卡网成对卡）----
+    const feiSpec498 = cardOf498("菲比").panel.spec;
+    const R3 = withSpecs498([feiSpec498, { ...zanSpec498, chain: 0 }], () =>
+      axis498([row498(0.2, "菲比", "e11"), row498(0.5, "菲比", "z21"), row498(0.8, "赞妮", "z13")]));
+    const SOk498 = R3.hits.length === 3
+      && !has498(R3.hits[2], ZE)
+      && R3.hits.every((h) => !(h.ss && h.ss["光噪效应"]));           // 每一击之后目标光噪层数都是 0
+
+    const junk498 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
+    c498 = shapeOk498 && ZOk498 && LOk498 && SOk498 && junk498.length === 0;
+    n498 = `①形状：zan_set5_elem／cjyd_p5b = onStack{光噪效应,10}、skills=${ze498.skills === null && lb498.skills === null ? "已删(✓)" : "还在(✗)"}`
+      + `、第一半仍白名单=${(zc498.skills || []).length === 6 && (la498.skills || []).length === 3 ? "✓" : "✗"}`
+      + `｜②赞妮 seed：0 层 ${(R1.s0.dmg).toFixed(3)}／9 层 ${R1.s9.dmg.toFixed(3)}（不吃）／10 层 ${R1.s10.dmg.toFixed(3)}`
+      + `（dmgMult ${R1.s9.dmgMult.toFixed(3)} → ${R1.s10.dmgMult.toFixed(3)} = +${(R1.s10.dmgMult - R1.s9.dmgMult).toFixed(6)}、倍率 ${R1.s9.mult === R1.s10.mult ? "逐位不动" : "动了✗"}）`
+      + `、退回白名单 ⇒ 9 层也吃 ${R1.old9.dmg.toFixed(3)}${ZOk498 ? "✓" : "✗"}`
+      + `｜③光主成对卡：ln9 ${R2.g9.dmg.toFixed(3)}（9 层，不吃）vs ln10 ${R2.g10.dmg.toFixed(3)}（10 层，吃，+${(R2.g10.dmgMult - R2.g9.dmgMult).toFixed(6)}）`
+      + `、卡上 ${k9.dmg.toFixed(3)}／${k10.dmg.toFixed(3)} 与引擎逐位一致=${LOk498 ? "✓" : "✗"}`
+      + `、退回白名单 ⇒ ln10 ${R2.rev10.dmg.toFixed(3)}（= ln9，不吃）`
+      + `｜④赞妮在场结构性：菲比附加后目标光噪恒 0 ⇒ ${SOk498 ? "✓" : "✗"}`
+      + `｜ECHO_CONFIG 数字垃圾键 ${junk498.length} 个（须 0）`;
+  } catch (e) { n498 = String(e.message); }
+  add("C498", "套装判据:赞妮/光主10层光噪门(v469)", c498, n498);
+
+  //  C499 —— v469（经理派单 B）：菲比 `r1`（启明之誓愿）**告解态加 8 层光噪**（此前连数值都没接）
+  //  ────────────────────────────────────────────────────────────
+  //  原文逐字（`_scripts\_appfeng-cache\1506.json` skill[3] 的 `des`，`name` 字段不可信）：
+  //    「菲比将手中的光辉凝聚为启明之镜，用力敲碎，造成衍射伤害。·赦罪状态：伤害倍率提升255%。
+  //      ·**告解**状态：为命中的目标附加**8层**【光噪效应】。」
+  //  v468 §10-⑤ 登记：`DATA_STATES.菲比` 里只有 z11/e11 +1、z21 告解 +5、C1「补到上限」——**连数值都没接**。
+  //  本批补在 rules 的 ⑦b：`{ on:"effects", when:{skill:"r1"}, if:"res.gaojie && chain < 1", say:{effect:"光噪效应", stacks:8} }`
+  //    · 用 `on:"effects"` + `say` = **与 ⑦ 的 z11/e11/z21 同一原语**（只有走 `TL.applyEffects` 的 `stackAdd` 通路，
+  //      层数才吃上限、才进 `appliedEffects`、才参与「附加即结算」、才被下游 `onStack` 与 DoT 读到）。
+  //    · `chain < 1`：1 链起由 C1 那条「附加层数提升至目标可附加层数的上限」（rules ⑧，`chainMin:1`）接管 ⇒
+  //      两条**互补、不叠加**（1 链同一轴实测层数仍是 10，不是 18）。
+  //  四组判据：
+  //    ① 形状：恰好一条 r1+8 层规则（重复接 = 双算）、`if` 同时含 `res.gaojie` 与 `chain < 1`；C1「补到上限」那条仍在位。
+  //    ② 引擎级成对（菲比 0 链）：告解侧 `e11→r1→e11→z21` ⇒ 探针前 **10 层**、`yongzhu_p5b_菲比` 生效（17,133.456／2.328）；
+  //       非告解侧 `r1→e11→e11→z21`（r1 先打 ⇒ fy=30 ⇒ e11 进不了告解）⇒ **2 层**、不生效（16,029.496／2.178）。
+  //       **差恰好 0.15 = 那一条衍射增伤格**；倍率一位不动。
+  //    ③ 不叠加：同一条轴链 1 的探针前层数仍 **10**（C1 接管），且探针伤害/`dmgMult` 与链 0 一致（只差 r1 自己的 C1 倍率）。
+  //    ④ 反向：把 ⑦b 从 `DATA_STATES.菲比.rules` 里摘掉 ⇒ 告解侧层数掉到 7、探针掉回 16,029.496（== 非告解侧）⇒ 判红；
+  //       还原后逐位回来。卡侧两张 `rotation/菲比.r1confess@c0` / `.r1atone@c0` 与引擎逐位一致。
+  let c499 = false, n499 = "";
+  try {
+    const rules499 = JSON.parse(run(`(function(){
+      var st = (window.DATA_STATES || {})["菲比"] || {};
+      return JSON.stringify((st.rules || []).map(function(r){ return { on: r.on, phase: r.phase || null,
+        when: r.when || null, if: r.if || null, chainMin: r.chainMin == null ? null : r.chainMin,
+        say: r.say || null, target: r.target || null }; }));
+    })()`));
+    const add8 = rules499.filter((r) => r.on === "effects" && r.when && r.when.skill === "r1"
+      && r.say && r.say.effect === "光噪效应" && Number(r.say.stacks) === 8);
+    const capRule = rules499.filter((r) => r.on === "hit" && r.target && r.target.name === "光噪效应"
+      && Number(r.chainMin) === 1);
+    const shapeOk499 = add8.length === 1
+      && /res\.gaojie/.test(String(add8[0].if)) && /chain\s*<\s*1/.test(String(add8[0].if))
+      && capRule.length === 1                                        // C1「补到上限」那条仍在位（两条互补）
+      && Number(capRule[0].chainMin) === 1;
+
+    const axis499 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {}; var st = {};
+        for (var k in (h.stateSnap || {})) st[k] = h.stateSnap[k];
+        return { t: h.t, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, ss: st,
+                 ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
+    })(${JSON.stringify(rows)})`));
+    const row499 = (t, sk) => ({ t: t, chr: "菲比", skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const feiSpec499 = JSON.parse((await import("node:fs")).default.readFileSync(
+      path.join(WS, "_scripts", "baseline", "cards", "菲比.json"), "utf8")).panel.spec;
+    const withSpec499 = (sp, fn) => {
+      const prev = JSON.parse(run(`JSON.stringify(ECHO_CONFIG[${JSON.stringify(sp.key)}] || null)`));
+      run(`(function(s){ try { ensureChar(s.key); } catch (e) {}
+        ECHO_CONFIG[s.key] = { set: s.set, slots: s.slots, weaponName: s.weaponName, fixedAtk: s.fixedAtk !== false,
+          weapon: s.weapon || 1, echo4c: s.echo4c !== false, chain: s.chain || 0, subTier: s.subTier || 7 }; })(${JSON.stringify({ ...feiSpec499, chain: 0 })})`);
+      const lit = JSON.stringify(prev);
+      try { return fn(); }
+      finally { run(`ECHO_CONFIG[${JSON.stringify(sp.key)}] = ${lit};`); }
+    };
+    const CONF499 = [row499(0.5, "e11"), row499(1.0, "r1"), row499(1.5, "e11"), row499(2.0, "z21")];
+    const ATONE499 = [row499(0.5, "r1"), row499(1.0, "e11"), row499(1.5, "e11"), row499(2.0, "z21")];
+    const R = withSpec499(feiSpec499, () => {
+      const conf = axis499(CONF499), atone = axis499(ATONE499);
+      run(`ECHO_CONFIG[${JSON.stringify(feiSpec499.key)}].chain = 1;`);
+      const conf1 = axis499(CONF499);
+      run(`ECHO_CONFIG[${JSON.stringify(feiSpec499.key)}].chain = 0;`);
+      // 反向：把 ⑦b（r1 告解 +8 层）从声明里摘掉
+      const pulled = JSON.parse(run(`(function(){
+        var st = (window.DATA_STATES || {})["菲比"]; if (!st) return '"null"';
+        for (var i = 0; i < st.rules.length; i++) { var r = st.rules[i];
+          if (r.on === "effects" && r.when && r.when.skill === "r1" && r.say && r.say.effect === "光噪效应") {
+            window.__c499 = { idx: i, rule: r }; st.rules.splice(i, 1); return JSON.stringify({ idx: i }); } }
+        return '"null"';
+      })()`));
+      const rev = axis499(CONF499);
+      run(`(function(){ var s = window.__c499; if (!s) return 0;
+        (window.DATA_STATES["菲比"].rules).splice(s.idx, 0, s.rule); delete window.__c499; return 1; })()`);
+      const back = axis499(CONF499);
+      return { conf: conf, atone: atone, conf1: conf1, rev: rev, back: back, pulled: pulled };
+    });
+    const lh = (r) => (r.hits || [])[(r.hits || []).length - 1] || {};
+    const cConf = lh(R.conf), cAtone = lh(R.atone), cConf1 = lh(R.conf1), cRev = lh(R.rev);
+    const hasP5b = (h) => !!(h && (h.ids || []).indexOf("yongzhu_p5b_菲比") >= 0);
+    // 卡侧两张成对轴
+    const fsx499 = (await import("node:fs")).default;
+    const rc499 = JSON.parse(fsx499.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", "菲比.r1confess@c0.json"), "utf8"));
+    const ra499 = JSON.parse(fsx499.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", "菲比.r1atone@c0.json"), "utf8"));
+    const kc = (rc499.expect.hits || []).slice(-1)[0] || {}, ka = (ra499.expect.hits || []).slice(-1)[0] || {};
+    const BOk499 = hasP5b(cConf) && !hasP5b(cAtone)
+      && Math.abs((cConf.dmgMult - cAtone.dmgMult) - 0.15) < 1e-9
+      && Math.abs(cConf.mult - cAtone.mult) < 1e-12
+      && cConf.dmg > cAtone.dmg + 1e-6
+      && (cConf.ss["光噪效应"] || 0) === 10 && (cAtone.ss["光噪效应"] || 0) === 2;
+    const COk499 = (cConf1.ss["光噪效应"] || 0) === 10 && hasP5b(cConf1)
+      && Math.abs(cConf1.dmgMult - cConf.dmgMult) < 1e-12;           // 1 链：C1 接管、不叠加（10 而不是 18）
+    const DOk499 = !hasP5b(cRev) && Math.abs(cRev.dmg - cAtone.dmg) < 1e-9   // 摘掉 ⑦b ⇒ 与「非告解侧」逐位相同
+      && Math.abs(lh(R.back).dmg - cConf.dmg) < 1e-12;
+    const cardOk499 = Math.abs(kc.dmg - cConf.dmg) < 5e-4 && Math.abs(ka.dmg - cAtone.dmg) < 5e-4
+      && (kc.buffIds || []).indexOf("yongzhu_p5b_菲比") >= 0 && (ka.buffIds || []).indexOf("yongzhu_p5b_菲比") < 0
+      && rc499.rows.length === 4 && ra499.rows.length === 4;
+    const junk499 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
+    c499 = shapeOk499 && BOk499 && COk499 && DOk499 && cardOk499 && junk499.length === 0;
+    n499 = `①形状：r1+8 层规则 ${add8.length} 条（须 1）、if="${String(add8[0] && add8[0].if)}"、C1 补到上限那条 ${capRule.length} 条`
+      + `｜②成对：告解侧探针 ${cConf.dmg.toFixed(3)}（层 ${cConf.ss["光噪效应"]}、p5b=${hasP5b(cConf) ? "吃" : "不吃"}）`
+      + ` vs 非告解侧 ${cAtone.dmg.toFixed(3)}（层 ${cAtone.ss["光噪效应"]}、p5b=${hasP5b(cAtone) ? "吃" : "不吃"}）`
+      + `、dmgMult 差 ${(cConf.dmgMult - cAtone.dmgMult).toFixed(6)}（应 0.15）${BOk499 ? "✓" : "✗"}`
+      + `｜③1 链不叠加：层 ${cConf1.ss["光噪效应"]}（应 10，不是 18）${COk499 ? "✓" : "✗"}`
+      + `｜④反向：摘 ⑦b ⇒ 告解侧 ${cRev.dmg.toFixed(3)}（= 非告解侧、层 ${cRev.ss["光噪效应"]}）${DOk499 ? "✓" : "✗"}`
+      + `｜卡网成对 ${kc.dmg.toFixed(3)}／${ka.dmg.toFixed(3)} 与引擎逐位一致=${cardOk499 ? "✓" : "✗"}`
+      + `｜ECHO_CONFIG 数字垃圾键 ${junk499.length} 个（须 0）`;
+  } catch (e) { n499 = String(e.message); }
+  add("C499", "菲比r1告解态加8层光噪(v469)", c499, n499);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

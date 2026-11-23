@@ -71,7 +71,18 @@ window.DATA_BUFFS = [
   { id:"fei_c6_atk",  chr:"fei", chain:6, skill:"e01", dur:20, zone:"atk", value:0.10, name:"菲比6链·召唤镜之环时攻击+10%(20s)", who:"菲比" },
   // —— 套装 / 天赋 / 队友加成（逐条对齐 Excel《赞菲守（赞）》第4~19行来源表）——
   { id:"zan_talent_elem", chr:"zan",  skill:"任意", dur:999, zone:"elem", elemType:"衍射",  value:0.12,  name:"赞妮天赋重击页·衍射+12%(常驻)", who:"赞妮" },
-  { id:"zan_set5_elem",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(附加光噪后15s)", who:"赞妮"},
+  // ★ v469（经理派单 A-1）：此间永驻之光 p5 的**第二半**逐字（`data\声骸-套装.js:26`）：
+  //   「攻击**存在10层**【光噪效应】的敌人时，自身衍射伤害加成提升15%，持续15秒。」
+  //   v468 及以前这条写成「技能白名单触发即给」（`skills:[z11,z12,z13,z15,e11,延1]`），**不判目标层数**
+  //   ⇒ 目标身上 0 层也白吃 15%（与 v468 ⑤ 给菲比修的是同一句话、同一个病灶，派单 A 就是把这条同族补齐）。
+  //   本批改成 `onStack:{ effect:"光噪效应", min:10 }`（与 `yongzhu_p5b_菲比`／`ydrgzl_p5b` 读层数**同一原语**，
+  //   D156 判据同源）—— 原文那半句**没点名技能**（「攻击存在10层的敌人时」）⇒ 判据只有层数这一条。
+  //   ⚠ **必须删掉 `skills`**：`Engine.Buff.isActive` 的非通配分支顺序是
+  //     `if (b.onEffect) return …` → `if (b.onStack) return …` → `return hitSkill…`
+  //   ⇒ 留着 `skills` 就是「存而不读」的死字段（D247 / v468 实测陷阱）。
+  //   ★ 语义仍是「**触发即开 15 秒窗**」（`dur:15` 窗口，不是逐击过滤）：窗口一旦被满足层数的那一击打开，
+  //     之后 15 秒内的所有命中都吃 —— 与 p5 另一半（crit）同一套窗口语义。
+  { id:"zan_set5_elem",   chr:"zan",  fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"赞妮"},
   { id:"zan_set5_crit",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(附加光噪后15s)", who:"赞妮"},
   { id:"shou_echo_atk",   chr:"shou", skill:"任意", dur:999, zone:"atk",   value:0.10, team:true, name:"守岸人声骸·全队攻击+10%(常驻)", who:"守岸人" },
   { id:"shou_c2_atk",     chr:"shou", chain:2, skill:"r01", dur:30, zone:"atk", value:0.40, team:true, name:"守岸人2链·浅析星域内全队攻击+40%", who:"守岸人" },
@@ -208,7 +219,14 @@ window.DATA_BUFFS = [
   //   ★ 判据卡：`comp/赞妮~漂泊者-衍射/a02/mateNoise`（赞妮 z11 施加光噪 → 光主 a02 必须**不吃**，
   //     吃/中侧 == 对照侧、精确 ×1；退回粗判据会变 ×1.114692 ⇒ 卡判红）。
   { id:"cjyd_p5a", chr:"漂泊者-衍射", fromSet:"yongzhu", skills:["e11","e12","r1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
-  { id:"cjyd_p5b", chr:"漂泊者-衍射", fromSet:"yongzhu", skills:["e11","e12","r1"], dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
+  // ★ v469（经理派单 A-2）：p5 的**第二半**（与赞妮 `zan_set5_elem`、菲比 `yongzhu_p5b_菲比` **同一条原文**）逐字：
+  //   「攻击**存在10层**【光噪效应】的敌人时，自身衍射伤害加成提升15%，持续15秒。」
+  //   v468 及以前这条也只写「技能白名单触发即给」⇒ 目标 0 层也白吃 15%。
+  //   本批改 `onStack:{ effect:"光噪效应", min:10 }`（与 ⑤/A-1 **同一原语**，D156 判据同源）；
+  //   ⚠ **必须删掉 `skills`**：`isActive` 的 onStack 分支直接 return（D247），留着就是「存而不读」。
+  //   ★ 与 p5 第一半（`cjyd_p5a`，暴击）分家：那一半的原文是「**角色**为敌人添加【光噪效应】时」，
+  //     主语是施加者自己 ⇒ 保留 v468 的技能白名单（`e11`/`e12`/`r1`），本批**不动它**。
+  { id:"cjyd_p5b", chr:"漂泊者-衍射", fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
   // ★ v467（112 号 J-28）：此间永驻之光 5 件套**逐穿戴者解绑** —— 原文 p5 两半：
   //   ① 「角色为敌人添加【光噪效应】时，自身暴击提升20%，持续15秒」→ zone:"crit" 0.20
   //   ② 「攻击存在10层【光噪效应】的敌人时，自身衍射伤害加成提升15%，持续15秒」→ zone:"elem" 衍射 0.15
