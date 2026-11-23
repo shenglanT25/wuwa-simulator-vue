@@ -23906,11 +23906,14 @@ ${INJ}
       && !g504.team && !g504.scope && !g504.forChr && !g504.onStack && !g504.onEffect && !g504.skills
       // ★ v474（J-30）：chenri 与 yongzhu 的 elem 半条也收敛成通用条目 ⇒ 通配条目 36 → **38**、
       //   带 `wear` 的从 4 条变 **6 条**（顺序 = DATA_BUFFS 里的定义顺序）
-      && sh504.oldCopies === 0 && sh504.wildN === 38
+      // ★ v475：`nybs`（1 条）与 `smwgzy`（2 条 = 普攻桶/重击桶）第一次用通用写法接新套装 ⇒ 通配 38 → **41**、
+      //   带 `wear` 的 6 → **9 条**
+      && sh504.oldCopies === 0 && sh504.wildN === 41
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
-        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}"].sort());
+        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}",
+        "nybs_p5_{chr}", "smwgzy_p1a_{chr}", "smwgzy_p1b_{chr}"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -24538,6 +24541,236 @@ ${INJ}
       + `｜③卡侧：mateBothWear 比值 ${bothRatio}（摘判据 ${bothOff}）、mateTriggersMeNot 比值 ${trigRatio}（摘判据 ${trigOff}）${cardOk510 ? "✓" : "✗"}`;
   } catch (e) { n510 = String(e.message); }
   add("C510", "套装改名收敛等价+实例归属(v474)", c510, n510);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  C511 = `nybs` 凝夜白霜 5 件套（**v475 第一次用「通用写法」接新套装**：不逐穿戴者复制）
+  //  C512 = `smwgzy` 碎梦亡鬼之魇（**p1 单段**：只有 1 件套那一段，2 件套通道结构性不存在）
+  //  ── 共用助手沿用 C500/C503 那批（card470 / rot470 / row470 / full470 / axis470 / withSpecs470 /
+  //     bufStash470 / bufPatch470 / bufReset470 / has470 / H2）
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // ── C511 · 凝夜白霜（nybs，冷凝，满 3 层 30%/15s）────────────────────────────
+  //  原文（`data\声骸-套装.js:6`，来源 = 库街区官方 WIKI 合鸣 `catalogueId=1219`，**抓取时间未记**）：
+  //    p2「冷凝伤害提升10%」
+  //    p5「使用**普攻或重击**后，冷凝伤害提升10%，该效果**可叠加3层**，持续15秒。」
+  //  ★ 落法：**1 条通用条目** `nybs_p5_{chr}`（`chr:"*"` + `wear:true` + id 模板 `{chr}`），
+  //    `zone:"elem"` + `elemType:"冷凝"`、`skill:"普攻"` + `triggerTypes:["普攻","重击"]`、
+  //    `value:0.30`（**满 3 层**，与 `chenri_p5_{chr}` 4 层×7.5% = 0.30 同一口径；代价与真层数档见报告 §3.2 / 112 号 J-32）。
+  //  六组：① 形状（1 条、id 模板、wear、触发类型词、无 onEffect/onStack/skills/team/scope/forNext；本套**不重复落 p2 条目**）
+  //        ② 卡网 replay：两个穿戴者的轴卡（凌阳/釉瑚）**就是本批重锁后的值**，再跑一遍必须逐位相同
+  //        ③ 收益卡：珂莱塔（不在名单）穿 nybs vs 惰性 `xlls`（D258 完整惰性）
+  //        ④ 白吃卡：队里有人穿、受益者没穿 ⇒ 精确 ×1、账本无 nybs
+  //        ⑤ 两人同穿：各吃各的窗（账本只出现本人那一个实例）
+  //        ⑥ 反向自证：`value` 0.30→0.10 现读必须掉到「单层档」；摘 `wear` 后**直调 isActive** 必须翻成 on:true
+  let c511 = false, n511 = "";
+  try {
+    const NY = "nybs_p5_{chr}";
+    const NYof = (cn) => "nybs_p5_" + cn;
+    const noNy = (h) => !((h && h.ids) || []).some((x) => String(x).indexOf("nybs_") === 0);
+    // ① 形状
+    const sh511 = JSON.parse(run(`(function(){
+      var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'nybs'; });
+      var es = (window.DATA_ECHOES||[]).filter(function(e){ return e.id === 'nybs'; })[0] || {};
+      return JSON.stringify({ n: all.length,
+        p2: (es.p2 === undefined ? null : es.p2), p5: (es.p5 || null),
+        old: (window.DATA_BUFFS||[]).filter(function(b){ return /^nybs_p5_/.test(String(b.id)) && String(b.id).indexOf('{chr}') < 0; }).length,
+        list: all.map(function(b){ return { id:b.id, chr:b.chr, wear:b.wear===true, skill:b.skill, trig:b.triggerTypes||null,
+          zone:b.zone, el:b.elemType||null, v:b.value, dur:b.dur, onEffect:!!b.onEffect, onStack:!!b.onStack,
+          skills:b.skills||null, team:!!b.team, scope:b.scope||null, forChr:b.forChr||null, forNext:!!b.forNext }; }) });
+    })()`));
+    const g511 = sh511.list[0] || {};
+    const shape511 = sh511.n === 1 && sh511.old === 0 && g511.id === NY && g511.chr === "*" && g511.wear === true
+      && g511.skill === "普攻" && JSON.stringify(g511.trig) === JSON.stringify(["普攻", "重击"])
+      && g511.zone === "elem" && g511.el === "冷凝" && Math.abs(g511.v - 0.30) < 1e-12 && g511.dur === 15
+      && !g511.onEffect && !g511.onStack && !g511.skills && !g511.team && !g511.scope && !g511.forNext
+      && !!sh511.p2 && sh511.p2.indexOf("冷凝") >= 0;
+    // ② 卡网 replay（两个穿戴者的轴卡 = 本批重锁后的值）
+    const rep511 = (file) => {
+      const c = rot470(file);
+      const r = withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+      return { c, r, ok: Math.abs(r.cum - c.expect.cumRaw) < 5e-4 };
+    };
+    const RLY0 = rep511("凌阳@c0.json"), RYH0 = rep511("釉瑚@c0.json");
+    const card511 = RLY0.ok && RYH0.ok
+      && RLY0.r.hits.some((h) => has470(h, NYof("凌阳"))) && RYH0.r.hits.some((h) => has470(h, NYof("釉瑚")));
+    // ③ 收益卡：珂莱塔穿 nybs（名单外）vs 惰性 xlls
+    const Rnw511 = rep511("珂莱塔.nyWear@c0.json"), Rnl511 = rep511("珂莱塔.nyLazy@c0.json");
+    const gain511 = Rnw511.r.cum - Rnl511.r.cum;
+    const gainOk511 = Rnw511.ok && Rnl511.ok
+      && Rnw511.r.hits.some((h) => has470(h, NYof("珂莱塔"))) && Rnl511.r.hits.every(noNy)
+      && Math.abs(gain511 - 9757.3) < 0.5;   // = 72,866.x − 63,109.x（差额全部来自 5 件套）
+    // ④ 白吃卡 + ⑤ 两人同穿卡（都在 凌阳 的 comps 里）
+    const cpL = card470("凌阳").comps;
+    const cp511a = cpL.filter((x) => x.id === "comp/凌阳~釉瑚/a11/mateWearsMeNot")[0];
+    const cp511b = cpL.filter((x) => x.id === "comp/凌阳~釉瑚/a11/mateBothWear")[0];
+    const runComp511 = (cp) => {
+      const specs = cp.panels.map((p) => ({ ...p.spec, chain: (cp.chains || {})[p.chr] || 0 }));
+      const w = withSpecs470(specs, () => axis470(cp.axis.map(full470)));
+      const s = withSpecs470(specs, () => axis470(cp.soloAxis.map(full470)));
+      const pick = (res) => res.hits.filter((h) => h.sid === cp.targetSkill && h.chr === cp.target);
+      const sum = (a) => a.reduce((x, h) => x + h.dmg, 0);
+      return { w, s, wd: sum(pick(w)), sd: sum(pick(s)), wid: pick(w), ok: Math.abs(sum(pick(w)) - cp.expect.targetDmg) < 5e-4 };
+    };
+    const C511a = runComp511(cp511a), C511b = runComp511(cp511b);
+    const noEat511 = C511a.ok && cp511a.expect.expectExact === 1 && Math.abs(C511a.wd - C511a.sd) < 1e-9
+      && C511a.wid.every(noNy) && C511a.wd > 0;
+    const both511 = C511b.ok && cp511b.expect.expectExact === 1 && Math.abs(C511b.wd - C511b.sd) < 1e-9
+      && C511b.wid.some((h) => has470(h, NYof("凌阳")))          // 自己那条照吃
+      && C511b.wid.every((h) => !has470(h, NYof("釉瑚")))        // 别人那条不吃（实例归属）
+      && C511b.wd > 0;
+    // ⑥ 反向自证（就地改 → 现读 → 还原；D46/D244）
+    const rowsLy = () => [row470(0.4, "凌阳", "z11"), row470(1.0, "凌阳", "z12"), row470(1.6, "凌阳", "z14"),
+      row470(2.2, "凌阳", "a11"), row470(2.8, "凌阳", "e01"), row470(3.6, "凌阳", "r1"),
+      row470(4.4, "凌阳", "变1"), row470(5.2, "凌阳", "延1")];
+    const lySpec511 = [{ ...card470("凌阳").panel.spec, chain: 0 }];
+    const base511 = withSpecs470(lySpec511, () => axis470(rowsLy()));
+    bufStash470(NY); bufPatch470(NY, { value: 0.10 });
+    const v10_511 = withSpecs470(lySpec511, () => axis470(rowsLy()));
+    bufReset470(NY);
+    const back511 = withSpecs470(lySpec511, () => axis470(rowsLy()));
+    // 摘 `wear` ⇒ 触发遍退回旧语义「队里有人穿」：用**直调 isActive** 看（珂莱塔穿 xlls、凌阳穿 nybs）
+    const wearOn = Number(run(`(function(chr){ ensureChar('凌阳'); ensureChar('珂莱塔');
+      ECHO_CONFIG['凌阳'].set = 'nybs'; ECHO_CONFIG['珂莱塔'].set = 'xlls';
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === '${NY}'; })[0];
+      var r = Engine.Buff.isActive(b, { ev: { t: 1, chr: '珂莱塔', skill: 'a01' },
+        axisChrs: ['珂莱塔', '凌阳'], targetState: {}, appliedEffects: new Set(), cfg: function(c){ return ECHO_CONFIG[c] || {}; } });
+      return r.on ? 1 : 0; })()`));
+    bufStash470(NY); bufPatch470(NY, { wear: null });
+    const wearOff = Number(run(`(function(chr){
+      ECHO_CONFIG['凌阳'].set = 'nybs'; ECHO_CONFIG['珂莱塔'].set = 'xlls';
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === '${NY}'; })[0];
+      var r = Engine.Buff.isActive(b, { ev: { t: 1, chr: '珂莱塔', skill: 'a01' },
+        axisChrs: ['珂莱塔', '凌阳'], targetState: {}, appliedEffects: new Set(), cfg: function(c){ return ECHO_CONFIG[c] || {}; } });
+      return r.on ? 1 : 0; })()`));
+    bufReset470(NY);
+    const rev511 = Math.abs(v10_511.cum - 105711.260866) < 1e-5            // 单层档（0.10 全窗）
+      && Math.abs(back511.cum - base511.cum) < 1e-9                         // 还原逐位
+      && Math.abs(base511.cum - 115690.416914) < 1e-5                       // 满层档
+      && wearOn === 0 && wearOff === 1;                                     // wear 真被读
+    c511 = shape511 && card511 && gainOk511 && noEat511 && both511 && rev511;
+    n511 = `①形状：fromSet=nybs 共 ${sh511.n} 条（须 1 条通用条目）、旧复制 ${sh511.old} 条（须 0）、id 模板 ${g511.id}／chr="${g511.chr}"／wear=${g511.wear}`
+      + `／zone=${g511.zone}·${g511.el} ${g511.v}/${g511.dur}s／触发 ${JSON.stringify(g511.trig)}、p2「${sh511.p2}」走 echoBonus 通道（不重复落条目）`
+      + `｜②卡网 replay：凌阳@c0 ${RLY0.r.cum.toFixed(3)}（卡上 ${RLY0.c.expect.cumRaw}）、釉瑚@c0 ${RYH0.r.cum.toFixed(3)}（卡上 ${RYH0.c.expect.cumRaw}）`
+      + `｜③收益：珂莱塔（名单外）穿 nybs ${Rnw511.r.cum.toFixed(3)} vs 惰性 xlls ${Rnl511.r.cum.toFixed(3)} = +${gain511.toFixed(3)}（+${(gain511 / Rnl511.r.cum * 100).toFixed(2)}%）`
+      + `｜④白吃：凌阳（穿 xlls）a11 ${C511a.wd.toFixed(3)} = 对照 ${C511a.sd.toFixed(3)}（精确 ×1=${cp511a.expect.expectExact}）、账本无 nybs=${C511a.wid.every(noNy)}`
+      + `｜⑤两人同穿：凌阳 a11 ${C511b.wd.toFixed(3)} = 对照 ${C511b.sd.toFixed(3)}，账本只有自己那条=${C511b.wid.every((h) => !has470(h, NYof("釉瑚")))}`
+      + `｜⑥反向：value 0.30→0.10 ⇒ cum ${base511.cum.toFixed(3)}→${v10_511.cum.toFixed(3)}（还原 ${back511.cum.toFixed(3)}）；摘 wear ⇒ isActive ${wearOn}→${wearOff}（须 0→1）`
+      + `｜判定 flag：形状=${shape511} 卡网=${card511} 收益=${gainOk511} 白吃=${noEat511} 两人同穿=${both511} 反向=${rev511}`;
+  } catch (e) { n511 = String(e.message); }
+  add("C511", "套装判据:凝夜白霜5件套通用写法(v475)", c511, n511);
+
+  // ── C512 · 碎梦亡鬼之魇（smwgzy，p1 单段：普攻/重击增伤 35%/15s）────────────────
+  //  原文（`data\声骸-套装.js:15`，同源）**只有 p1 一段**：
+  //    「角色为敌人添加【骇破·偏移】时，自身普攻伤害加成和重击伤害加成提升35%，持续15秒。」
+  //  ★ 数据形状断言（本套最容易误判的一点）：`DATA_ECHOES.smwgzy` **没有 p2/p3/p5** ——
+  //    v464 记的「5/3 件套 0 读点」与「p3 型 0 读点」说的是**同一段**（唯一那一段挂在 1 件套下），
+  //    而且 `echoBonus()` 的 2 件套通道（`set.p2.includes(elem)`）在本套**结构性不存在**（不是失效）。
+  //  六组：① 形状（2 条 = 普攻桶/重击桶、`onEffect:"骇破·偏移"`、zone:"skill"+type、无 skills/team/scope/forNext）
+  //        ② `DATA_ECHOES` 的段形状（有 p1、无 p2/p3/p5）
+  //        ③ 收益卡：心穿 smwgzy（vs 无套装 = 完整惰性对照）＋ 套装门卡：露西穿「无套装」= **改前绝对值**
+  //        ④ 白吃卡：队里有人施加骇破、受益者没穿 ⇒ 精确 ×1
+  //        ⑤ 两人同穿：各吃各的窗（账本只有本人那一个实例）
+  //        ⑥ 反向自证：把 `type` 摘掉 ⇒ 两条桶变「不分类型」⇒ 数值必须变；摘 `wear` ⇒ 直调 isActive 翻真
+  let c512 = false, n512 = "";
+  try {
+    const SM = "smwgzy_p1";
+    const SMof = (half, cn) => "smwgzy_p1" + half + "_" + cn;
+    const noSm = (h) => !((h && h.ids) || []).some((x) => String(x).indexOf("smwgzy_") === 0);
+    // ① 形状
+    const sh512 = JSON.parse(run(`(function(){
+      var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'smwgzy'; });
+      var es = (window.DATA_ECHOES||[]).filter(function(e){ return e.id === 'smwgzy'; })[0] || {};
+      return JSON.stringify({ n: all.length,
+        has: { p1: es.p1 !== undefined, p2: es.p2 !== undefined, p3: es.p3 !== undefined, p5: es.p5 !== undefined },
+        old: (window.DATA_BUFFS||[]).filter(function(b){ return /^smwgzy_p1[ab]_/.test(String(b.id)) && String(b.id).indexOf('{chr}') < 0; }).length,
+        list: all.map(function(b){ return { id:b.id, chr:b.chr, wear:b.wear===true, onEffect:b.onEffect||null,
+          zone:b.zone, type:b.type||null, v:b.value, dur:b.dur, skill:b.skill||null, trig:b.triggerTypes||null,
+          skills:b.skills||null, team:!!b.team, scope:b.scope||null, forChr:b.forChr||null, forNext:!!b.forNext }; }) });
+    })()`));
+    const g512a = sh512.list.filter((b) => b.id === SM + "a_{chr}")[0] || {};
+    const g512b = sh512.list.filter((b) => b.id === SM + "b_{chr}")[0] || {};
+    const one512 = (b, ty) => !!b && b.chr === "*" && b.wear === true && b.onEffect === "骇破·偏移"
+      && b.zone === "skill" && b.type === ty && Math.abs(b.v - 0.35) < 1e-12 && b.dur === 15
+      && !b.skill && !b.trig && !b.skills && !b.team && !b.scope && !b.forChr && !b.forNext;
+    const segOk512 = sh512.has.p1 === true && sh512.has.p2 === false && sh512.has.p3 === false && sh512.has.p5 === false;
+    const shape512 = sh512.n === 2 && sh512.old === 0 && one512(g512a, "普攻") && one512(g512b, "重击");
+    // ② 卡网 replay：心 smWear/smLazy、露西 smLazy（= 改前绝对值）
+    const rep512 = (file) => {
+      const c = rot470(file);
+      const r = withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+      return { c, r, ok: Math.abs(r.cum - c.expect.cumRaw) < 5e-4 };
+    };
+    const Rxw512 = rep512("心.smWear@c0.json"), Rxl512 = rep512("心.smLazy@c0.json");
+    const Rlx512 = rep512("露西.smLazy@c0.json"), Rl512 = rep512("露西@c0.json");
+    const gain512 = Rxw512.r.cum - Rxl512.r.cum;
+    const gainOk512 = Rxw512.ok && Rxl512.ok
+      && Rxw512.r.hits.some((h) => has470(h, SMof("a", "心"))) && Rxl512.r.hits.every(noSm)
+      && Rxl512.r.cum > 0 && gain512 > 0;
+    // 套装门：露西穿「无套装」的整轴必须 = **改前绝对值**（v475 改前的 423,865.517）
+    const gateOk512 = Rlx512.ok && Rl512.ok && Rlx512.r.hits.every(noSm)
+      && Math.abs(Rlx512.c.expect.cumRaw - 423865.517) < 5e-4
+      && Math.abs(Rlx512.r.cum - 423865.517) < 5e-3;
+    // ③ 白吃卡（心~露西）+ ④ 两人同穿卡（露西~心）
+    const runComp512 = (cp) => {
+      const specs = cp.panels.map((p) => ({ ...p.spec, chain: (cp.chains || {})[p.chr] || 0 }));
+      const w = withSpecs470(specs, () => axis470(cp.axis.map(full470)));
+      const s = withSpecs470(specs, () => axis470(cp.soloAxis.map(full470)));
+      const pick = (res) => res.hits.filter((h) => h.sid === cp.targetSkill && h.chr === cp.target);
+      const sum = (a) => a.reduce((x, h) => x + h.dmg, 0);
+      return { w, s, wd: sum(pick(w)), sd: sum(pick(s)), wid: pick(w), ok: Math.abs(sum(pick(w)) - cp.expect.targetDmg) < 5e-4 };
+    };
+    const cp512a = card470("心").comps.filter((x) => x.id === "comp/心~露西/a08/mateWearsMeNot")[0];
+    const cp512b = card470("露西").comps.filter((x) => x.id === "comp/露西~心/a01/mateBothWear")[0];
+    const C512a = runComp512(cp512a), C512b = runComp512(cp512b);
+    const noEat512 = C512a.ok && cp512a.expect.expectExact === 1 && Math.abs(C512a.wd - C512a.sd) < 1e-9
+      && C512a.wid.every(noSm) && C512a.wd > 0;
+    const both512 = C512b.ok && cp512b.expect.expectExact === 1 && Math.abs(C512b.wd - C512b.sd) < 1e-9
+      && C512b.wid.some((h) => has470(h, SMof("a", "露西")))
+      && C512b.wid.every((h) => !has470(h, SMof("a", "心")))
+      && C512b.wd > 0;
+    // ⑤ 反向自证：摘掉 p1a 的 `type` ⇒ 这条桶变成「不分伤害类型」⇒ 心 smWear 的整轴必须变
+    const rowsX = rot470("心.smWear@c0.json");
+    const xSpec512 = rowsX.panels.map((p) => ({ ...p.spec, chain: rowsX.chain }));
+    const xRows512 = () => rowsX.rows.map(full470);
+    const baseX512 = withSpecs470(xSpec512, () => axis470(xRows512()));
+    bufStash470(SM + "a_{chr}"); bufPatch470(SM + "a_{chr}", { type: null });
+    const noType512 = withSpecs470(xSpec512, () => axis470(xRows512()));
+    bufReset470(SM + "a_{chr}");
+    const backX512 = withSpecs470(xSpec512, () => axis470(xRows512()));
+    // 摘 `wear` ⇒ 直调 isActive（心穿无套装、露西穿 smwgzy、骇破已施加）
+    const smWearOn = Number(run(`(function(){
+      ensureChar('心'); ensureChar('露西');
+      ECHO_CONFIG['心'].set = 'none'; ECHO_CONFIG['露西'].set = 'smwgzy';
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === '${SM}a_{chr}'; })[0];
+      var ae = new Set(); ae.add('骇破·偏移');
+      var r = Engine.Buff.isActive(b, { ev: { t: 1, chr: '心', skill: 'a08' },
+        axisChrs: ['心', '露西'], targetState: {}, appliedEffects: ae, cfg: function(c){ return ECHO_CONFIG[c] || {}; } });
+      return r.on ? 1 : 0; })()`));
+    bufStash470(SM + "a_{chr}"); bufPatch470(SM + "a_{chr}", { wear: null });
+    const smWearOff = Number(run(`(function(){
+      ECHO_CONFIG['心'].set = 'none'; ECHO_CONFIG['露西'].set = 'smwgzy';
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === '${SM}a_{chr}'; })[0];
+      var ae = new Set(); ae.add('骇破·偏移');
+      var r = Engine.Buff.isActive(b, { ev: { t: 1, chr: '心', skill: 'a08' },
+        axisChrs: ['心', '露西'], targetState: {}, appliedEffects: ae, cfg: function(c){ return ECHO_CONFIG[c] || {}; } });
+      return r.on ? 1 : 0; })()`));
+    bufReset470(SM + "a_{chr}");
+    const rev512 = Math.abs(noType512.cum - baseX512.cum) > 1                     // 摘 type ⇒ 数值必须变
+      && Math.abs(backX512.cum - baseX512.cum) < 1e-9                             // 还原逐位
+      && Math.abs(baseX512.cum - 100919.0) < 0.5                                  // 卡上 smWear 值
+      && smWearOn === 0 && smWearOff === 1;                                       // wear 真被读
+    c512 = shape512 && segOk512 && gainOk512 && gateOk512 && noEat512 && both512 && rev512;
+    n512 = `①形状：fromSet=smwgzy 共 ${sh512.n} 条（须 2 = 普攻桶/重击桶）、旧复制 ${sh512.old} 条（须 0）`
+      + `、${g512a.id}=${g512a.zone}·${g512a.type} ${g512a.v}/${g512a.dur}s／onEffect「${g512a.onEffect}」、${g512b.type} 同形`
+      + `｜②段形状：p1=${sh512.has.p1} p2=${sh512.has.p2} p3=${sh512.has.p3} p5=${sh512.has.p5}（须 true/false/false/false ⇒ 2 件套通道结构性不存在）`
+      + `｜③收益：心穿 smwgzy ${Rxw512.r.cum.toFixed(3)} vs 无套装 ${Rxl512.r.cum.toFixed(3)} = +${gain512.toFixed(3)}（+${(gain512 / Rxl512.r.cum * 100).toFixed(2)}%）`
+      + `；套装门：露西穿「无套装」${Rlx512.r.cum.toFixed(3)} = 改前绝对值 ${Rlx512.c.expect.cumRaw}（账本无 smwgzy=${Rlx512.r.hits.every(noSm)}）`
+      + `｜④白吃：心（没穿）a08 ${C512a.wd.toFixed(3)} = 对照 ${C512a.sd.toFixed(3)}（精确 ×1）、账本无 smwgzy=${C512a.wid.every(noSm)}`
+      + `｜⑤两人同穿：露西 a01 ${C512b.wd.toFixed(3)} = 对照 ${C512b.sd.toFixed(3)}，账本只有自己那条=${C512b.wid.every((h) => !has470(h, SMof("a", "心")))}`
+      + `｜⑥反向：摘 p1a.type ⇒ cum ${baseX512.cum.toFixed(3)}→${noType512.cum.toFixed(3)}（还原 ${backX512.cum.toFixed(3)}）；摘 wear ⇒ isActive ${smWearOn}→${smWearOff}（须 0→1）`
+      + `｜判定 flag：形状=${shape512} 段形状=${segOk512} 收益=${gainOk512} 套装门=${gateOk512} 白吃=${noEat512} 两人同穿=${both512} 反向=${rev512}`;
+  } catch (e) { n512 = String(e.message); }
+  add("C512", "套装判据:碎梦亡鬼之魇p1单段(v475)", c512, n512);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

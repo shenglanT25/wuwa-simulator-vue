@@ -243,8 +243,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 377559,
-  "cumRaw": 377558.842,
+  "cum": 401384,
+  "cumRaw": 401384.134,
   "hits": [
    {
     "sid": "a01",
@@ -361,7 +361,7 @@
    {
     "sid": "z41",
     "idx": 10,
-    "dmg": 23337.177,
+    "dmg": 28611.723,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_def",
@@ -370,6 +370,8 @@
      "lbk_gy_atk",
      "lbk_hb30",
      "lbk_mod_def",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"
@@ -378,7 +380,7 @@
    {
     "sid": "z41",
     "idx": 11,
-    "dmg": 75459.723,
+    "dmg": 92514.734,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_def",
@@ -387,6 +389,8 @@
      "lbk_gy_atk",
      "lbk_hb30",
      "lbk_mod_def",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"
@@ -395,13 +399,15 @@
    {
     "sid": "z11",
     "idx": 12,
-    "dmg": 9735.093,
+    "dmg": 11230.828,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c5_skl",
      "lbk_c6_skl",
      "lbk_gy_atk",
      "lbk_hb30",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"
@@ -420,6 +426,8 @@
      "lbk_gy_atk2",
      "lbk_hb30",
      "reb_c3_mult",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"
@@ -438,6 +446,8 @@
      "lbk_gy_atk2",
      "lbk_hb30",
      "reb_c3_mult",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"
@@ -459,6 +469,8 @@
      "lbk_hb30",
      "lbk_mod_cdm",
      "lbk_mod_def",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:0",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
@@ -481,6 +493,8 @@
      "lbk_hb30",
      "lbk_mod_cdm",
      "lbk_mod_def",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:0",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
@@ -499,6 +513,8 @@
      "lbk_gy_atk",
      "lbk_gy_atk2",
      "lbk_hb30",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:0",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
@@ -523,6 +539,8 @@
      "lbk_mod_cdm",
      "lbk_mod_def",
      "reb_c3_mult",
+     "smwgzy_p1a_丽贝卡",
+     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:0",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",

@@ -5,11 +5,11 @@
  "canonKey": "凌阳",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-23T11:57:31.933Z",
+ "generatedAt": "2026-11-23T16:50:53.291Z",
  "engine": {
-  "git": "1c78415",
+  "git": "c56c0d4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
+  "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -241,34 +241,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -276,17 +278,18 @@
     },
     {
      "chain": 2,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -294,17 +297,18 @@
     },
     {
      "chain": 3,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -312,17 +316,18 @@
     },
     {
      "chain": 4,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -330,17 +335,18 @@
     },
     {
      "chain": 5,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -348,17 +354,18 @@
     },
     {
      "chain": 6,
-     "dmg": 13351.47,
+     "dmg": 15416.13,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 290.27,
-       "dmg": 13351.47,
+       "dmg": 15416.13,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -368,7 +375,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 13351.470）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 15416.130）——按口径只存 1 条断言"
   },
   {
    "id": "case/凌阳/z14",
@@ -835,34 +842,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -870,17 +879,18 @@
     },
     {
      "chain": 2,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -888,17 +898,18 @@
     },
     {
      "chain": 3,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -906,17 +917,18 @@
     },
     {
      "chain": 4,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -924,17 +936,18 @@
     },
     {
      "chain": 5,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -942,17 +955,18 @@
     },
     {
      "chain": 6,
-     "dmg": 7316.24,
+     "dmg": 8447.617,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.06,
-       "dmg": 7316.24,
+       "dmg": 8447.617,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_凌阳",
       "st_ly_c1",
       "wp:凌阳:1",
       "wp:凌阳:top:er"
@@ -962,7 +976,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7316.240）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 8447.617）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1345,24 +1359,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 12906.978,
+    "targetDmg": 14457.056,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 145.73,
-      "dmg": 12906.978,
+      "dmg": 14457.056,
       "auto": 0
      }
     ],
-    "soloDmg": 8631.109,
+    "soloDmg": 9667.671,
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
+     "nybs_p5_凌阳",
      "qingyun_atk_莫特斐",
      "wp:凌阳:top:er"
     ],
-    "ratio": 1.495402039,
+    "ratio": 1.49540215,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1780,6 +1795,821 @@
     ]
    },
    "note": "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。＋**轻云出月 5 件套**（莫特斐穿，v465 接线）也落在「吃」这一侧：延1 后下一个登场角色 +22.5% 攻击 ⇒ 比值**不再是 ×1**，而是攻击桶比值（atk 2755.168 → 2985.568 逐位相除 = ×1.083624665；卡上按生成器同口径记 1.083624592，差 ≤2e-8 = 两侧先按 3 位小数取值再相除的舍入残差，与其余 12 张同口径）。**怒意移调的 38% 重击加深仍必须不生效** —— 若误生效，比值会再多 ×1.38，这半边的鉴别力不变。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/凌阳~釉瑚/a11/mateWearsMeNot",
+   "kind": "source",
+   "target": "凌阳",
+   "targetSkill": "a11",
+   "panels": [
+    {
+     "chr": "釉瑚",
+     "spec": {
+      "key": "釉瑚",
+      "set": "nybs",
+      "setName": "凝夜白霜",
+      "setAlt": [],
+      "weaponName": "擎渊怒涛",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 849,
+      "atkPct": 1.1995,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-appfeng",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "凌阳",
+     "spec": {
+      "key": "凌阳",
+      "set": "xlls",
+      "setName": "凝夜白霜",
+      "setAlt": [
+       "凌冽决断之心"
+      ],
+      "weaponName": "擎渊怒涛",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 1.1995,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 凌冽决断之心",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "釉瑚": 0,
+    "凌阳": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "釉瑚",
+     "skill": "z1"
+    },
+    {
+     "t": 1,
+     "chr": "凌阳",
+     "skill": "a11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "凌阳",
+     "skill": "a11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 7316.24,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 159.06,
+      "dmg": 7316.24,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 7316.24,
+    "soloHits": 1,
+    "targetBuffIds": [
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ],
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "★ v475 反向卡：**队里有人穿、受益者没穿 ⇒ 一条都不给**（D209 成对）。釉瑚穿【凝夜白霜】施放 z1（重击）开窗；凌阳被 `setOverride` 换成【雪落无声之愿】（同为「冷凝伤害提升10%」的 2 件套、p5 要霜渐/延奏 → 本轴不触发）⇒ **只差 5 件套这一项**、凌阳的 a11（普攻）不该有任何 5 件套增益：**吃/中侧绝对伤害 = 对照侧、比值精确 ×1**、账本无 `nybs_p5_*`。若把条目写成裸 `chr:\"*\"`（v465 的白吃写法）或摘掉 `fromSet` 门，凌阳会因「队里有人穿」白吃 +30% 冷凝。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/凌阳~釉瑚/a11/mateBothWear",
+   "kind": "source",
+   "target": "凌阳",
+   "targetSkill": "a11",
+   "panels": [
+    {
+     "chr": "釉瑚",
+     "spec": {
+      "key": "釉瑚",
+      "set": "nybs",
+      "setName": "凝夜白霜",
+      "setAlt": [],
+      "weaponName": "擎渊怒涛",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 849,
+      "atkPct": 1.1995,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-appfeng",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "template:T-STD",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "凌阳",
+     "spec": {
+      "key": "凌阳",
+      "set": "nybs",
+      "setName": "凝夜白霜",
+      "setAlt": [
+       "凌冽决断之心"
+      ],
+      "weaponName": "擎渊怒涛",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★冷凝增伤",
+       "3★冷凝增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "冷凝增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1024,
+      "atkPct": 1.1995,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 凌冽决断之心",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "釉瑚": 0,
+    "凌阳": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "釉瑚",
+     "skill": "z1"
+    },
+    {
+     "t": 1,
+     "chr": "凌阳",
+     "skill": "a11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "凌阳",
+     "skill": "a11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 8447.617,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 159.06,
+      "dmg": 8447.617,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 8447.617,
+    "soloHits": 1,
+    "targetBuffIds": [
+     "nybs_p5_凌阳",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ],
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "★ v475（J-31 形态）成对判据：**同队两人穿同一套、各吃各的窗**。釉瑚与凌阳都穿【凝夜白霜】；釉瑚 z1（重击）开 `nybs_p5_釉瑚`（15s），凌阳 a11（普攻）开 `nybs_p5_凌阳` 并吃它 —— 两条窗是**两个实例**，`instOf` 各是本人 ⇒ 凌阳只吃 +0.30（自己那条），吃/中侧绝对伤害 = 对照侧（同一击 solo，solo 侧他同样吃自己那条）、**比值精确 ×1**。摘掉实例归属判据 ⇒ 他吃 0.30+0.30 ⇒ 比值 ×1.2308 左右、绝对伤害同幅漂移 ⇒ 本卡判红。★ 与 `comp/凌阳~釉瑚/a11/mateWearsMeNot`（受益者**没穿**）成对：那张守「别人的窗不吃」、这张守「自己的窗照吃」。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

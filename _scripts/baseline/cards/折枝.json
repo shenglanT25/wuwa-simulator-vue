@@ -5,11 +5,11 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-11-23T11:57:31.313Z",
+ "generatedAt": "2026-11-23T16:50:53.218Z",
  "engine": {
-  "git": "1c78415",
+  "git": "c56c0d4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
+  "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -1812,25 +1812,26 @@
     }
    ],
    "expect": {
-    "targetDmg": 3292.446,
+    "targetDmg": 3801.587,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 59.65,
-      "dmg": 3292.446,
+      "dmg": 3801.587,
       "auto": 0
      }
     ],
-    "soloDmg": 2743.705,
+    "soloDmg": 3167.989,
     "soloHits": 1,
     "targetBuffIds": [
+     "nybs_p5_凌阳",
      "wp:凌阳:1",
      "wp:凌阳:top:er",
      "zhe_yy_deep",
      "zhe_yy_skdeep"
     ],
-    "ratio": 1.2,
+    "ratio": 1.200000063,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

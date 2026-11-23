@@ -248,8 +248,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 749807,
-  "cumRaw": 749806.836,
+  "cum": 801261,
+  "cumRaw": 801260.758,
   "hits": [
    {
     "sid": "a01",
@@ -314,6 +314,8 @@
     "idx": 8,
     "dmg": 18093.685,
     "buffIds": [
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -322,8 +324,10 @@
    {
     "sid": "z21",
     "idx": 9,
-    "dmg": 44022.822,
+    "dmg": 49776.364,
     "buffIds": [
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:2",
@@ -333,8 +337,10 @@
    {
     "sid": "e21",
     "idx": 10,
-    "dmg": 23992.193,
+    "dmg": 27127.842,
     "buffIds": [
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -343,8 +349,10 @@
    {
     "sid": "z31",
     "idx": 11,
-    "dmg": 154056.397,
+    "dmg": 174190.728,
     "buffIds": [
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:2",
@@ -354,10 +362,12 @@
    {
     "sid": "r01",
     "idx": 12,
-    "dmg": 164242.31,
+    "dmg": 185707.885,
     "buffIds": [
      "lx_c3_cdm",
      "lx_c3_mult",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -366,8 +376,10 @@
    {
     "sid": "z41",
     "idx": 13,
-    "dmg": 7382.285,
+    "dmg": 8347.109,
     "buffIds": [
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -380,6 +392,8 @@
     "buffIds": [
      "lx_c3_cdm",
      "lx_c3_mult",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -391,6 +405,8 @@
     "dmg": 85043.194,
     "buffIds": [
      "lx_c3_r11b",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -402,6 +418,8 @@
     "dmg": 8454.235,
     "buffIds": [
      "lx_c1_atk",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -413,6 +431,8 @@
     "dmg": 0,
     "buffIds": [
      "lx_c1_atk",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -427,6 +447,8 @@
      "lx_c3_cdm",
      "lx_c3_mult",
      "lx_c3_r11b",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:2",

@@ -248,8 +248,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1471610,
-  "cumRaw": 1471610.235,
+  "cum": 1574518,
+  "cumRaw": 1574518.079,
   "hits": [
    {
     "sid": "a01",
@@ -339,6 +339,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -347,12 +349,14 @@
    {
     "sid": "z21",
     "idx": 9,
-    "dmg": 94621.121,
+    "dmg": 106128.206,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:2",
@@ -362,12 +366,14 @@
    {
     "sid": "e21",
     "idx": 10,
-    "dmg": 51567.985,
+    "dmg": 57839.282,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -376,12 +382,14 @@
    {
     "sid": "z31",
     "idx": 11,
-    "dmg": 331123.458,
+    "dmg": 371392.12,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:2",
@@ -391,7 +399,7 @@
    {
     "sid": "r01",
     "idx": 12,
-    "dmg": 353016.706,
+    "dmg": 395947.855,
     "buffIds": [
      "lx_c3_cdm",
      "lx_c3_mult",
@@ -399,6 +407,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -407,12 +417,14 @@
    {
     "sid": "z41",
     "idx": 13,
-    "dmg": 15867.226,
+    "dmg": 17796.874,
     "buffIds": [
      "lx_c4_elem",
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -429,6 +441,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -444,6 +458,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -459,6 +475,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -474,6 +492,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:top:atk"
@@ -492,6 +512,8 @@
      "lx_c5_util",
      "lx_c6_vulnH",
      "lx_c6_vulnZ",
+     "smwgzy_p1a_露西",
+     "smwgzy_p1b_露西",
      "wp:露西:0",
      "wp:露西:1",
      "wp:露西:2",

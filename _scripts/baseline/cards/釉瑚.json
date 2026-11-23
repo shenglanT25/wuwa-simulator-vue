@@ -5,11 +5,11 @@
  "canonKey": "釉瑚",
  "elem": "冷凝",
  "role": "副C/治疗辅",
- "generatedAt": "2026-11-23T11:57:31.120Z",
+ "generatedAt": "2026-11-23T16:54:56.940Z",
  "engine": {
-  "git": "1c78415",
+  "git": "c56c0d4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
+  "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -229,17 +229,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 15085.17,
+     "dmg": 17468.293,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 15085.17,
+       "dmg": 17468.293,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -247,17 +248,18 @@
     },
     {
      "chain": 1,
-     "dmg": 15085.17,
+     "dmg": 17468.293,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 15085.17,
+       "dmg": 17468.293,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -265,17 +267,18 @@
     },
     {
      "chain": 2,
-     "dmg": 15085.17,
+     "dmg": 17468.293,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 15085.17,
+       "dmg": 17468.293,
        "auto": 0
       }
      ],
      "buffIds": [
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -283,18 +286,19 @@
     },
     {
      "chain": 3,
-     "dmg": 16175.499,
+     "dmg": 18730.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 16175.499,
+       "dmg": 18730.87,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_atk_69",
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -302,18 +306,19 @@
     },
     {
      "chain": 4,
-     "dmg": 16175.499,
+     "dmg": 18730.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 16175.499,
+       "dmg": 18730.87,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_atk_69",
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -321,18 +326,19 @@
     },
     {
      "chain": 5,
-     "dmg": 16175.499,
+     "dmg": 18730.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 16175.499,
+       "dmg": 18730.87,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_atk_69",
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -340,18 +346,19 @@
     },
     {
      "chain": 6,
-     "dmg": 16175.499,
+     "dmg": 18730.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 372.1,
-       "dmg": 16175.499,
+       "dmg": 18730.87,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_atk_69",
+      "nybs_p5_釉瑚",
       "st_yh_pass1",
       "wp:釉瑚:0",
       "wp:釉瑚:top:er"
@@ -361,7 +368,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=16175.499（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=18730.870（共 2 档）"
   },
   {
    "id": "case/釉瑚/e02",
@@ -1034,33 +1041,34 @@
     }
    ],
    "expect": {
-    "targetDmg": 28986.721,
+    "targetDmg": 31369.844,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 372.1,
-      "dmg": 28986.721,
+      "dmg": 31369.844,
       "auto": 0
      }
     ],
-    "soloDmg": 15085.17,
+    "soloDmg": 17468.293,
     "soloHits": 1,
     "targetBuffIds": [
+     "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er",
      "yh_combo"
     ],
-    "ratio": 1.921537576,
+    "ratio": 1.795816225,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.86,
-     1.98
+     1.74,
+     1.85
     ]
    },
-   "note": "四个吉兆（三同一异 → 联珠 伤害提升175%）→ 诗中物 e11 的**增伤桶** +1.75（v458 起，原文无「倍率」二字）；比值自算 = (1.899+1.75)/1.899 = 1.921539；0 链不含 C2 的「额外生效一次」。旧区间 [2.0,3.2] 是倍率口径（×2.75）标的，已作废",
+   "note": "四个吉兆（三同一异 → 联珠 伤害提升175%）→ 诗中物 e11 的**增伤桶** +1.75（v458 起，原文无「倍率」二字）；比值自算 = (1.899+0.30+1.75)/(1.899+0.30) = 3.949/2.199 = 1.795816（v475 起：两侧各含 nybs 5 件套的 +0.30，e11 的 `castTypes:[\"重击\"]` 让它自己就开窗 ⇒ 吃/中两侧同时 +0.30）；0 链不含 C2 的「额外生效一次」。旧区间 [2.0,3.2] 是倍率口径（×2.75）标的、[1.86,1.98] 是 nybs 接线前（1.921539 = 3.649/1.899）的口径，均已作废",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1282,33 +1290,34 @@
     }
    ],
    "expect": {
-    "targetDmg": 42888.273,
+    "targetDmg": 45271.396,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 372.1,
-      "dmg": 42888.273,
+      "dmg": 45271.396,
       "auto": 0
      }
     ],
-    "soloDmg": 15085.17,
+    "soloDmg": 17468.293,
     "soloHits": 1,
     "targetBuffIds": [
+     "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:top:er",
      "yh_combo"
     ],
-    "ratio": 2.843075219,
+    "ratio": 2.591632508,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     2.76,
-     2.93
+     2.51,
+     2.67
     ]
    },
-   "note": "2 链「对偶/联珠/合说 额外生效一次」→ 联珠 1.75×2 = 3.5 加进**增伤桶** ⇒ 比值 (1.899+3.5)/1.899 = 2.843075（v458 起；旧 [3.4,5.0] 是倍率口径 ×4.5，作废）；与 0 链那张成对 = 链门对照",
+   "note": "2 链「对偶/联珠/合说 额外生效一次」→ 联珠 1.75×2 = 3.5 加进**增伤桶** ⇒ 比值 (1.899+0.30+3.5)/(1.899+0.30) = 5.699/2.199 = 2.591633（v475 起两侧各含 nybs 5 件套的 +0.30；v458 起不再走倍率口径）；与 0 链那张成对 = 链门对照。旧 [3.0,5.0] 是倍率口径 ×4.5、[2.76,2.93] 是 nybs 接线前的 2.843075，均已作废",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1530,25 +1539,26 @@
     }
    ],
    "expect": {
-    "targetDmg": 1942.056,
+    "targetDmg": 2245.503,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 47.38,
-      "dmg": 1942.056,
+      "dmg": 2245.503,
       "auto": 0
      }
     ],
-    "soloDmg": 1840.908,
+    "soloDmg": 2144.354,
     "soloHits": 1,
     "targetBuffIds": [
+     "nybs_p5_釉瑚",
      "st_yh_pass1",
      "wp:釉瑚:0",
      "wp:釉瑚:1",
      "wp:釉瑚:top:er"
     ],
-    "ratio": 1.054944625,
+    "ratio": 1.047169917,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
