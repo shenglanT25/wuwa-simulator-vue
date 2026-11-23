@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-23T18:24:04.290Z",
+ "generatedAt": "2026-11-23T19:00:51.533Z",
  "engine": {
-  "git": "30f214a",
+  "git": "25365dd",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d10a090e41d3322890ac04c4e9213d6dac54a885df85cac4a0d44c91a800abf0",
+  "htmlSha": "822eeec42db8845ed03a3e431a6013097fe8e13246633aa096098f2867639d6b",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -81,7 +81,7 @@
   "comps": 154,
   "units": 288,
   "exempt": 1,
-  "rotations": 276
+  "rotations": 280
  },
  "files": [
   {
@@ -194,7 +194,7 @@
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "2048ca699cb6e802870e3939813ba0dbc1ef9ba209785dd4b48fb8bb8d2fb00b"
+   "sha256": "d8fce669271a7f06738ef11ce7b0fc0791822b1fa9a94f996e74355d57fda142"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "842e79cddea3a5c702a2a61b4c78e73ee1683c7a28bd7deac1fc3dd222812986"
+   "sha256": "80c21122753739a102528a094ff207e1718a8f180387369db5787e5ea854e2f8"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -758,23 +758,39 @@
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈.echoPath@c0.json",
-   "sha256": "47b6621e02f01eac56d25e92d899ba81325e7a172097ddead3b0e6ea4099710f"
+   "sha256": "324f76fcd4cac8513263c515fe066141a684df46ceb2590f473903b85ac9d9e0"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.xlRitual@c0.json",
+   "sha256": "3d1abc2c70c3f04b656703744f2204667afd401669559915874a10d4cf180900"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.xlRitualOff@c0.json",
+   "sha256": "efcbb5d2dd256cdab9f7c368e5a83aa51603c4c6624ade488ad6b17eac220bc6"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.xlSnow@c0.json",
+   "sha256": "edbfbcfe7926e1d152be71dbdbbe2e8fcdfe90ff9bfafe81aaffca357623a37c"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.xlSnowOff@c0.json",
+   "sha256": "4a5cc802da38ab8edb7b1b5e07fd7d36dacab6d90233ed270ce3ffda89aaeffc"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈@c0.json",
-   "sha256": "e03fe92b888bff4e54922a751d11e29cf4703f50ce34f942d75b7f14142d68eb"
+   "sha256": "3d0afb47e15297d74f1177ccdd494f87d7fb343ddf4ddc562f3fa7f9b9d1ba29"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈@c1.json",
-   "sha256": "630f9394bb8dc5540a7f5224cc066a966a98d797fdd715f71bfa3a92d3371dd3"
+   "sha256": "11b23e823b7ba2d1bc3ab5d671c618c5e38f73b68389cefdca750874e3a319d4"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈@c3.json",
-   "sha256": "7e1e7b3ef396aea95ca299f5663deb87ebf10f50a2763eb92bf6afd16f07e23d"
+   "sha256": "1f1304adc6fb191a9e0506ddda0e8d62b104661a0953b7c2a8be23563b43fa5c"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈@c6.json",
-   "sha256": "4bf9c2dbd81a35f8738c4ecf05dbc597c925688b3d292aa12ce08c239cfc19a3"
+   "sha256": "1de0a62c7e117a5e6e39a959f70f30e2ff966a690e9e2d88fd6f9d1e2dcd53a3"
   },
   {
    "path": "_scripts/baseline/rotations/清宵.json",
@@ -1435,10 +1451,98 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v478 J-35 通配按配置主体取配置 + benefitOf 受益面统一出处 + core 链残留隔离 + lbk_hb30 数据修",
-  "at": "2026-11-23T18:24:04.381Z",
+  "reason": "v480(J-36): xlls p5 两半补【落雪】状态门与 wear，p5b 触发面收成共鸣解放+6s；新增 4 张成对轴卡（echoPath 数字档 + 官方 spec 账本档）",
+  "at": "2026-11-23T19:00:51.624Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-11-23T19:00:51.626Z",
+    "mode": "pending",
+    "reason": "v480(J-36): xlls p5 两半补【落雪】状态门与 wear，p5b 触发面收成共鸣解放+6s；新增 4 张成对轴卡（echoPath 数字档 + 官方 spec 账本档）",
+    "oldValues": []
+   },
+   {
+    "at": "2026-11-23T18:59:53.771Z",
+    "mode": "pending",
+    "reason": "v480(J-36): xlls p5 两半补【落雪】状态门与 wear，p5b 触发面收成共鸣解放+6s；新增两张 echoPath 成对轴卡",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈@c0.json",
+      "id": "rotation/洛瑟菈@c0",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a/xlls_p5b",
+        "to": "ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈@c1.json",
+      "id": "rotation/洛瑟菈@c1",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ls_c1_crit/ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a/xlls_p5b",
+        "to": "ls_c1_crit/ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈@c3.json",
+      "id": "rotation/洛瑟菈@c3",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ls_c1_crit/ls_c2_gndeep/ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a/xlls_p5b",
+        "to": "ls_c1_crit/ls_c2_gndeep/ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈@c6.json",
+      "id": "rotation/洛瑟菈@c6",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ls_c1_crit/ls_c2_gndeep/ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a/xlls_p5b",
+        "to": "ls_c1_crit/ls_c2_gndeep/ls_gy_res/wp:洛瑟菈:0/wp:洛瑟菈:1/wp:洛瑟菈:top:atk/xlls_p5a"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈.echoPath@c0.json",
+      "id": "rotation/洛瑟菈@c0.echoPath",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 13701,
+        "to": 13409
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 13701.318,
+        "to": 13409.288
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 1686.566,
+        "to": 1394.536
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ls_gy_res/xlls_p5a/xlls_p5b",
+        "to": "ls_gy_res/xlls_p5a"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-23T18:24:04.429Z",
     "mode": "pending",
@@ -2555,99 +2659,6 @@
     "mode": "pending",
     "reason": "v477：13 条同形套装 onEffect 主语回扫（逐穿戴者+技能白名单；xmzs_p5b 摘 scope:team；链门技能不收进白名单；声明式施加通路复核：千咲/卜灵/漂泊者-气动）",
     "oldValues": []
-   },
-   {
-    "at": "2026-11-23T17:51:51.334Z",
-    "mode": "pending",
-    "reason": "v477：13 条同形套装 onEffect 主语回扫（逐穿戴者+技能白名单；xmzs_p5b 摘 scope:team；链门技能不收进白名单；声明式施加通路复核：千咲/卜灵）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/千咲.json",
-      "id": "rotation/千咲",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 75158,
-        "to": 99711
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 75157.732,
-        "to": 99710.976
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 7825.962,
-        "to": 8456.948
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 3864.77,
-        "to": 4176.375
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 58324.479,
-        "to": 81935.132
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-23T17:49:13.688Z",
-    "mode": "pending",
-    "reason": "v477：13 条同形套装 onEffect 主语回扫（逐穿戴者+技能白名单；xmzs_p5b 摘 scope:team；链门技能不收进白名单）—— 原文主语=穿戴者本人",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/漂泊者-导电.ckLazy@c0.json",
-      "id": "rotation/漂泊者-导电@c0.ckLazy",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 81035,
-        "to": 74025
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 81034.808,
-        "to": 74025.107
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 63710.399,
-        "to": 56700.697
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "wp:漂泊者-导电:0/wp:漂泊者-导电:top:er/xmzs_p5a_漂泊者-导电/xmzs_p5b_漂泊者-导电",
-        "to": "wp:漂泊者-导电:0/wp:漂泊者-导电:top:er"
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "wp:漂泊者-导电:0/wp:漂泊者-导电:top:er/xmzs_p5a_漂泊者-导电/xmzs_p5b_漂泊者-导电",
-        "to": "wp:漂泊者-导电:0/wp:漂泊者-导电:top:er"
-       }
-      ]
-     }
-    ]
    }
   ]
  }

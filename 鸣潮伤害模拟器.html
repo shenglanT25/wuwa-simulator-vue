@@ -3097,8 +3097,11 @@
          b     : BUFFS 里的一条，或 runSimulation 动态生成的临时 buff
                  必读字段：chr / skill|skills / chain / fromSet / type|triggerTypes
                  选读：onlySkills（只对指定技能生效）、forChr、dur、once
-         ctx   : { ev, axisChrs, targetState, appliedEffects, cfg }
+         ctx   : { ev, axisChrs, targetState, appliedEffects, cfg, resOf }
                  ev = 当前轴事件 {t,chr,skill,...}
+                 resOf(chr, 资源名, t) = 该角色该状态在 t 的**有效**层数（v480：静态条目 `resGate` 的读值口，
+                   由引擎在 runSimulation 里接 `Mech.stackLive`；缺省 undefined ⇒ 带 `resGate` 的条目判 off
+                   并记 `window.__RESGATE_MISS`，不静默放行）
        输出：
          { on:boolean, why:string }  why 只用于 UI/调试，不参与伤害
        判定顺序（任一不满足立即返回 on:false）：
@@ -3184,6 +3187,54 @@
       return true;
     };
 
+    /* ============================================================
+       Engine.Buff.stateWhoOf(b, ctx) / Engine.Buff.resGateFail(b, ctx)
+       —— **静态条目按角色状态门控**的两条唯一出处（v480 · 112 号 J-36）
+       ------------------------------------------------------------
+       为什么需要（v479 §3.3 实测的三处缺口）：`xlls_p5b` 要求「**拥有【落雪】时才给**暴击 +25%」，
+       而静态 `DATA_BUFFS` 条目在触发时刻**读不到任何角色的 `st.res`**：
+         · `isActive(b, ctx)` 的 ctx 只有 `{ev, axisChrs, targetState, appliedEffects, cfg}`；
+         · `gate:{res,min,max,eq}` 只存在于 `DATA_STATES.rules`（读 `st.res`），静态条目上没有；
+         · 反向也不行 —— `_mkBuff()`（规则建窗）**不支持 `fromSet`** ⇒ 走规则建窗就丢掉「本人穿」这套门。
+       ⇒ 本批补的就是「静态条目能读**哪个角色**的状态 + 判**本人穿**」这一件事（`fromSet`/`wear` 一根手指没动）。
+       语义（判据同源 D156/D182）：
+         · **谁的状態**（`stateWhoOf`）：`resGate.who` 显式 → 用它（`"caster"` = 本次施放者）；
+           否则 **配置主体**（`Engine.Buff.cfgOf`，v478 的唯一出处）→ 通配且未声明时退回**本次施放者**
+           （与 `wear:true` 的归属判据同一个人：`chr:"*"` + `wear` 时施放者就是穿戴者）。
+         · **怎么比**（`resGateFail`）：与规则侧 `gate:{res,min,max,eq}` **同一形状的三分支**（min/max/eq），
+           不做第四种语义；读值口是 `ctx.resOf`（引擎在 runSimulation 里接 `Mech.stackLive`）。
+         · **读不到**（没有 `ctx.resOf` / 该角色没声明这条资源）→ 判 off **并记 `window.__RESGATE_MISS`**
+           —— 不许静默失效（D249/D252/D267 的形状：写了没人读，常规闸全绿）；静态面由 schema-check S2 拦。
+       ★ **不是**新造一套归属判据：受益面的「本人穿」仍是 `selfSetOnly()` + `Engine.Buff.selfSetOwnedBy()`
+         （命中遍），触发面的「本人穿」仍是 `isActive` 的 `wear:true` 分支 —— 本函数只管「状态读谁的」。
+       ============================================================ */
+    Engine.Buff.stateWhoOf = function (b, ctx) {
+      const g = (b && b.resGate) || {};
+      if (g.who) return (String(g.who) === "caster") ? ((ctx && ctx.ev && ctx.ev.chr) || null) : String(g.who);
+      const _own = Engine.Buff.cfgOf(b);
+      if (_own) return _own;
+      return (ctx && ctx.ev && ctx.ev.chr) || null;
+    };
+    Engine.Buff.resGateFail = function (b, ctx) {
+      if (!b || !b.resGate) return null;
+      const g = b.resGate;
+      const who = Engine.Buff.stateWhoOf(b, ctx);
+      const t = ((ctx && ctx.ev && ctx.ev.t) || 0);
+      const rd = (ctx && typeof ctx.resOf === "function") ? ctx.resOf : null;
+      const v = (who && rd) ? rd(who, String(g.res), t) : null;
+      if (v == null) {
+        window.__RESGATE_MISS = window.__RESGATE_MISS || [];
+        const _k = String(b.id) + ":" + String(g.res) + ":" + String(who || "?");
+        if (window.__RESGATE_MISS.indexOf(_k) < 0) window.__RESGATE_MISS.push(_k);
+        return { on: false, why: '状态门读不到 ' + g.res + '（谁=' + (who || '?') + '；resOf ' + (rd ? '在' : '缺') + '）' };
+      }
+      const n = Number(v) || 0;
+      if (g.min != null && !(n >= g.min)) return { on: false, why: '状态 ' + g.res + '=' + n + ' < ' + g.min };
+      if (g.max != null && !(n <= g.max)) return { on: false, why: '状态 ' + g.res + '=' + n + ' > ' + g.max };
+      if (g.eq != null && n !== Number(g.eq)) return { on: false, why: '状态 ' + g.res + '=' + n + ' ≠ ' + g.eq };
+      return null;
+    };
+
     Engine.Buff.isActive = function (b, ctx) {
       const cfg = ctx.cfg || function () { return {}; };
       if (b.chain) {
@@ -3193,6 +3244,14 @@
         const _ck = Engine.Buff.cfgOf(b);
         const c = _ck ? (cfg(_ck) || {}) : {};
         if ((c.chain || 0) < b.chain) return { on: false, why: '链数不足 ' + (c.chain || 0) + '/' + b.chain + (_ck ? '' : '（通配条目未声明 chainOf）') };
+      }
+      /* ★ v480（112 号 J-36）：**角色状态门**（`resGate:{res,min,max,eq}`）—— 判据唯一出处
+         `Engine.Buff.resGateFail`（读值口 = `ctx.resOf` → `Mech.stackLive`，衰减已计入）。
+         放在链门之后、套装门之前：它问的是「那个角色的这条状态在不在」，与「谁有资格吃」是两件事，
+         后者的唯一出处仍是 `fromSet` + `wear` + `selfSetOnly`/`selfSetOwnedBy`（一字未动）。 */
+      if (b.resGate) {
+        const _rg = Engine.Buff.resGateFail(b, ctx);
+        if (_rg) return _rg;
       }
       if (b.fromSet) {
         if (b.chr === '*') {
@@ -4571,6 +4630,37 @@
         if (nv <= 0) { s.n = 0; s.start = -1; s.until = -1; s.at.length = 0; }
         else s.n = nv;
       }
+      // ★ v480（112 号 J-36 · **静态条目按角色状态门控**）：**只读**取「某层数资源在时刻 tt 的有效层数」
+      //   —— 衰减已计入、不写任何簿记。唯一用途 = 静态条目 `resGate` 的读值口（`Mech.stackLive`）。
+      //   为什么要单开一个读值口：`stackStep` 按契约（D149）在 `TL.triggerBuffs` **之后**跑（「本击叠的层
+      //   不影响本击」），于是触发时刻直接读 `st.res` 会把「刚过期、还没被 stackStep 清掉」的层当成还在
+      //   —— 差一个事件。判据与下面 `stackStep` ① 的衰减段**逐字同源**（`layer`：逐层 `!(tt > ts + dur)`
+      //   过滤后计数；其余：`tt > s.until` 即整窗过期；`none`：不衰减）。
+      function _liveN(st, sid, tt) {
+        const spec = ((st.def && st.def.stack) || {})[sid] || {};
+        const s = (st.stk || {})[sid];
+        if (!s) return Number(st.res[sid]) || 0;
+        const decay = String(spec.decay || "refresh");
+        if (decay === "none") return Number(s.n) || 0;
+        const dur = _stackDur(st, spec, tt);
+        if (decay === "layer") {
+          if (!s.at.length) return Number(s.n) || 0;
+          return s.at.filter(function (ts) { return !(tt > ts + dur); }).length;
+        }
+        return (s.n > 0 && tt > s.until) ? 0 : (Number(s.n) || 0);
+      }
+      // ★ v480：静态条目 `resGate` 的**唯一读值口**（导出给 `Engine.Buff.resGateFail` 用）。
+      //   `map` = `Mech.initTeam` 建的队伍状态表；返回 **null** = 「这个角色没声明过这条状态」——
+      //   调用方据此判「读不到」并记 `window.__RESGATE_MISS`（运行时护栏，schema-check S2 同款契约拦静态面）。
+      //   ★ 不在这里 `ensure` / 不补建状态：校验与读取都只许读（26 号 D286 的教训 —— 探针会把陪跑行变成真伤害）。
+      function stackLive(map, chr, rid, t) {
+        if (!map || !map.size) return null;
+        const st = map.get(chrCN(chr));
+        if (!st) return null;
+        if (st.res[rid] === undefined && !((st.stk || {})[rid])) return null;
+        const v = _liveN(st, rid, (t == null ? 0 : t));
+        return isFinite(v) ? v : null;
+      }
       // 每事件一次：衰减 → 按当前层数重写「每层 buff」。必须在 `nowActive` 快照之前。
       function stackStep(map, t, buffMap) {
         if (!map || !map.size) return;
@@ -4597,7 +4687,8 @@
                 else { s.start = kept[0]; s.until = Math.max.apply(null, kept) + dur; }
               }
             } else if (decay !== "none") {
-              if (s.n > 0 && tt > s.until) { s.n = 0; st.res[sid] = 0; s.start = -1; s.until = -1; }
+              // ★ v480：过期判据改走 `_liveN()`（与静态条目的状态门**同一个读值口**，判据同源）
+              if (s.n > 0 && _liveN(st, sid, tt) === 0) { s.n = 0; st.res[sid] = 0; s.start = -1; s.until = -1; }
             }
             // ② 每层 buff
             const list = spec.buff || [];
@@ -5835,6 +5926,10 @@
         // ★ v432 未建模批 3：**自己身上的层数**（`DATA_STATES[x].stack`）的每事件推进入口 ——
         //   衰减过期层 + 按当前层数重写「每层 buff」。位置在 `nowActive` 快照之前（见 stackStep 上方注释）。
         stackStep: stackStep,
+        // ★ v480（112 号 J-36）：静态条目 `resGate` 的**只读**状态读值口 ——
+        //   `Mech.stackLive(map, chr, 资源名, t)` → 该角色该资源在 t 的**有效**层数（衰减已计入）；
+        //   `null` = 该角色没声明过这条状态（调用方记 `window.__RESGATE_MISS`）。
+        stackLive: stackLive,
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
         //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
         afterEffects: afterEffects,
@@ -6613,7 +6708,9 @@
         if (b.needFlag && !ev.flag && Engine.Cond.gate(b, ev.cond) !== true) continue;
         var act = Engine.Buff.isActive(b, {
           ev: ev, axisChrs: ctx.axisChrs, targetState: ctx.targetState,
-          appliedEffects: ctx.appliedEffects, cfg: ctx.cfg
+          appliedEffects: ctx.appliedEffects, cfg: ctx.cfg,
+          // ★ v480（112 号 J-36）：状态门的读值口原样透传（唯一接线点 = runSimulation）
+          resOf: ctx.resOf
         });
         if (!act.on) continue;
         if (b.forNext) {                       // 只给「下一个登场角色」
@@ -8006,7 +8103,11 @@
         //     ① 窗口到期 → 段位归 0；② 归属角色施放 open.when → 回到 open.stage 并重新计时；
         //     ③ 任一队员施放 advance.when（谁施放都算）→ 段位 +advance.add；④ close 条件成立 → 段位归 0。
         if (_fields.length) Mech.fieldStep(_fields, ev);
-        if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; } });   // P3b
+        if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; },
+          // ★ v480（112 号 J-36）：静态条目 `resGate` 的**状态读值口** —— 全库唯一接线点。
+          //   实参 = `Mech.stackLive(_mech, 角色, 资源名, t)`：只读、衰减已计入、不写簿记（`_liveN` 唯一出处）；
+          //   角色没声明过这条资源 ⇒ 返回 null ⇒ `Engine.Buff.resGateFail` 判 off 并记 `__RESGATE_MISS`。
+          resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; } });   // P3b
         // ★ v415 声明式场地的第二半：**段位门 + 窗口改写**（必须在 triggerBuffs 之后 —— 这一轮
         //   triggerBuffs 才把静态条目写进 buffMap）。字段 `DATA_FIELDS[].gate = { <条目id>: 需要第几段 }`：
         //   · 窗口改写：场地开着时，这些条目的 start/end = 场地窗口

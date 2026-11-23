@@ -321,6 +321,62 @@ for (const b of BUFFS) {
   if (b.chainOf && !isStar) {
     warn("S2", `${b.id} 写了 chainOf 但 chr="${b.chr}" 不是通配（引擎只在 chr:"*" 时才用 chainOf，这个字段在这里是死字段）`);
   }
+  /* ★ v480（112 号 J-36 · 「静态条目按角色状态门控」的**装牙**）：
+     `resGate:{res,min,max,eq,who?}` 是新原语（判定唯一出处 = `Engine.Buff.resGateFail`，读值口 `Mech.stackLive`）。
+     它有三种「写了会**静默失效**」的形状，常规闸（指纹/卡网/S1/schema 其它段）全都看不见：
+       ① `res` 写错名字、或主语角色根本没声明这条状态 ⇒ `stackLive` 返回 null ⇒ **恒 off**（D249/D252/D267 同族）；
+       ② 主语不唯一（`chr:"*"` 又没 `wear`，也没 `who`/`chainOf`）⇒ 读谁的状态取决于「谁恰好施放」，
+          而套装 5 件套的主语原文一律是「**自身**」= 穿戴者；
+       ③ 半截条件（写了 `res` 却没写 min/max/eq）⇒ 有门的形状、判定恒真。
+     ⇒ 三种全部升硬错误。`who:"caster"` 只在 `wear:true` 时允许（否则主语随任意施放者变）。 */
+  if (b.resGate !== undefined) {
+    const g = b.resGate;
+    if (!g || typeof g !== "object" || Array.isArray(g)) {
+      hard("S2", `${b.id} resGate 必须是对象 {res, min|max|eq, who?}`);
+    } else {
+      for (const k of Object.keys(g)) {
+        if (["res", "min", "max", "eq", "who", "note"].indexOf(k) < 0) warn("S2", `${b.id} resGate 有未知键 "${k}"（引擎不读）`);
+      }
+      const res = String(g.res == null ? "" : g.res);
+      if (!res) hard("S2", `${b.id} resGate 缺 res（读哪条状态）`);
+      if (g.min == null && g.max == null && g.eq == null) {
+        hard("S2", `${b.id} resGate 只有 res、没有 min/max/eq —— 判定恒真（等于没写门，但会让人以为有门）`);
+      }
+      for (const ck2 of ["min", "max", "eq"]) {
+        if (g[ck2] !== undefined && !isNum(Number(g[ck2]))) hard("S2", `${b.id} resGate.${ck2} 不是数字：${g[ck2]}`);
+      }
+      // ② 主语唯一性：显式 who → 配置主体（chainOf / 实名 chr）→ 都不行就必须靠 wear:true 收成「施放者本人」
+      const _whoRaw = (g.who == null ? "" : String(g.who));
+      let _subj = null;
+      if (_whoRaw) {
+        if (_whoRaw === "caster") {
+          if (!b.wear) hard("S2", `${b.id} resGate.who="caster" 但条目没有 wear:true —— 主语会随任意施放者变（套装效果的主语应是穿戴者）`);
+        } else if (!CHARS.has(_whoRaw) && !_PY2CN[_whoRaw]) {
+          hard("S2", `${b.id} resGate.who="${_whoRaw}" 不是 DATA_CHAR_DB 的角色名（也可以写 "caster"）`);
+        } else {
+          _subj = canonKey(_whoRaw);
+        }
+      } else {
+        _subj = canonKey(b.chainOf || (b.chr !== "*" ? b.chr : null));
+        if (!_subj && !b.wear) {
+          hard("S2", `${b.id} resGate 没有 who / chainOf，且 chr="*" 又没 wear:true —— 「读谁的状态」不唯一（写了等于随机失效）`);
+        }
+      }
+      // ③ 这条状态是否真的被声明过（写错名字 ⇒ 恒 off，而且没有人会告诉你）
+      const _declOf = {};
+      for (const _cn of Object.keys(STATES)) {
+        if (_cn.charAt(0) === "_") continue;
+        const _stx = STATES[_cn] || {};
+        for (const rid of Object.keys(_stx.res || {})) _declOf[rid] = (_declOf[rid] || []).concat([_cn]);
+        for (const rid of Object.keys(_stx.stack || {})) _declOf[rid] = (_declOf[rid] || []).concat([_cn]);
+      }
+      if (!_declOf[res]) {
+        hard("S2", `${b.id} resGate.res="${res}" 在 DATA_STATES 里没有任何角色声明过（res 与 stack 都没有）⇒ Mech.stackLive 返回 null ⇒ 条目**恒不生效**`);
+      } else if (_subj && _declOf[res].indexOf(canonKey(_subj)) < 0) {
+        hard("S2", `${b.id} resGate 的主语「${canonKey(_subj)}」没有声明状态 "${res}"（声明者只有 ${_declOf[res].join("/")}）⇒ 该角色恒不生效`);
+      }
+    }
+  }
 }
 // 声明层引用
 for (const chr of Object.keys(STATES)) {

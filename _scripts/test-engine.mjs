@@ -17955,7 +17955,10 @@ export async function runAll() {
       // ★ v471：+2 条已接线的近似项（`liujin_p5b_dur` / `fylmzy_p3c_time`，98 号 §25）⇒ 30→**32**、wired 12→**14**；
       //   本条真正守的三件事（两条移出项不在榜／洛瑟菈 stack 形状／`approx()` 无残留）一字未放宽。
       && o.n === 32 && o.wired === 14
-      && o.luoStack.join(",") === "juan,jiao"
+      // ★ v480（112 号 J-36）：洛瑟菈的 `stack` 多了 `落雪`（xlls 状态机）⇒ 判据从「恰好等于 juan,jiao」
+      //   改成「juan/jiao 必须在位且形态不变」（本条真正守的是 `luosela_film` 移出时那两个 stack 没被丢掉，
+      //   不是「stack 里只能有两个键」—— 后者会把以后任何新状态机判红，属 D10 的「名字写 A、体里判 B」）。
+      && o.luoStack.indexOf("juan") >= 0 && o.luoStack.indexOf("jiao") >= 0
       && o.luoJuanDur === 30 && o.luoJiaoDur === 30
       && o.luoJiaoBuff.length === 1 && o.luoJiaoBuff[0][0] === 'ls_jiao_cdm'
       && o.luoJiaoBuff[0][1] === 'cdm' && Math.abs(o.luoJiaoBuff[0][2] - 0.10) < 1e-12
@@ -23917,8 +23920,10 @@ ${INJ}
       && sh504.oldCopies === 0 && sh504.wildN === 24
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
+      // ★ v480（26 号 §4.83 / D287）：xlls 的 p5 两半补上「本人穿」（`wear:true`）—— 这是原文「自身…」的
+      //   主体判据，不是新写法 ⇒ 带 `wear` 的通配条目 6 → **8 条**（`xlls_p5b_{chr}` / `xlls_p5c`）。
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
-        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}"].sort());
+        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -24828,7 +24833,7 @@ ${INJ}
     const setEq513 = (a, b) => JSON.stringify((a || []).slice().sort()) === JSON.stringify((b || []).slice().sort());
     const byId513 = (id) => sh513.list.filter((b) => b.id === id)[0];
     // ① 形状
-    const keepWild = ["xlls_p5b", "jyld_p5a"];                     // 登记不改的两条（另 3 条队伍型/`ch__4_elem_31` 不在 8 套口径内）
+    const keepWild = ["jyld_p5a"];                     // 登记不改的那一条（v480 起 `xlls_p5b` 已接入并摘掉 `onEffect`；另 3 条队伍型/`ch__4_elem_31` 不在 8 套口径内）
     const wildOk = sh513.wild.length === keepWild.length && keepWild.every((k) => sh513.wild.indexOf(k) >= 0);
     const shapeOk = wildOk
       // ★ 「实名」只针对 **`onEffect` 那 13 条同形条目**（`wildOk` 已守）；`bbfs_p5b`/`xlls_p5c`/`ylhc_p2`/`jyld_p5b`
@@ -24872,7 +24877,7 @@ ${INJ}
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
     c513 = shapeOk && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
-    n513 = `①形状：8 套共 ${sh513.n} 条（须 32）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 xlls_p5b/jyld_p5a）`
+    n513 = `①形状：8 套共 ${sh513.n} 条（须 32）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
       + `、链门不收（漂泊者-导电 r1／卡提希娅 a15,z21,空22,e31,r1）=${gateOk}`
       + `｜③声明式通路：千咲 chr+onEffect=${!!qx513 && !!qx513.oe}（账本现读 ${qxLive}）、卜灵 e11/变1=${declOk}`
@@ -25023,6 +25028,169 @@ ${INJ}
       + `｜判定 flag：形状=${shapeOk} 源码=${srcOk} 链门=${gateOk} forChr=${forChrOk} 预载=${preloadOk} 卡=${cardOk}`;
   } catch (e) { n514 = String(e.message); }
   add("C514", "通配判据:通配条目按配置主体取配置(v478)", c514, n514);
+
+  // ==========================================================================
+  //  C515 · 静态条目「按角色状态门控」（`resGate`）＋ xlls【落雪】接入（v480 · 112 号 J-36）
+  // --------------------------------------------------------------------------
+  //  缺的那一格（v479 §3.3 实测三处）：`xlls_p5b` 原文要「**拥有【落雪】时**才给」暴击 +25%，
+  //  而静态 `DATA_BUFFS` 条目在触发时刻**读不到任何角色的 `st.res`**：
+  //    · `isActive(b, ctx)` 的 ctx 只有 {ev, axisChrs, targetState, appliedEffects, cfg}；
+  //    · `gate:{res}` 只在 `DATA_STATES.rules` 上；`_mkBuff()`（规则建窗）又不支持 `fromSet`。
+  //  本批补的原语 = `resGate:{res,min,max,eq}`（判定唯一出处 `Engine.Buff.resGateFail`，主语 `stateWhoOf`，
+  //  读值口 `Mech.stackLive` ← `_liveN` 只读、衰减已计入），判定形状与规则侧 `gate` **同一套三分支**。
+  //  七组（反向自证一律「现场改坏 → 必须变 → 还原逐位」）：
+  //    ① 形状：源码级唯一出处（resGateFail/stateWhoOf/isActive 调用/stackLive/resOf 接线）＋ 数据形状
+  //       （两条条目的每个字段逐字；三穿戴者都有 `stack.落雪` 与 `res.luoxueIcd`）＋ 全库只有 2 条带 resGate。
+  //    ② 判据三态（直调 `isActive`）：状态 =1 → on；=0 → off；**不给 `ctx.resOf`** → off **且**记
+  //       `window.__RESGATE_MISS`（不许静默：D249/D252/D267 的形状）。
+  //    ③ 数字档（`echoPath` 面板，暴击率未满 100%）：无落雪的共鸣解放不吃 → 有落雪立刻吃（critExp 恰好 +0.25）
+  //       → 6 秒窗内后续命中吃 → 10.5 秒过期后不吃。**反向**：摘 `resGate` ⇒ 第 1 行就白吃（判据有牙）。
+  //    ④ 25 秒 ICD：5.5 秒再次施加霜渐**不得**重新得落雪；**反向**：摘掉获得规则的 `if` ⇒ 10.5 秒那击重新吃。
+  //    ⑤ 第二半 + 两半互斥：无落雪时延奏不给 p5c、有落雪时给；落雪被延奏清掉后共鸣解放开不了 p5b。
+  //    ⑥ 卡侧：`xlSnow` 卡上 6 行的 `buffIds` 与现读一致（第 1/6 行无 p5b、第 3~5 行有）；
+  //       `xlSnow` 与官方 spec 同轴卡（`xlSnowOff`）累计必须不同（真跑在另一档，C468 同判据）。
+  //    ⑦ 选项 C 的代价（D276，照实登）：名单外角色（珂莱塔，穿 xlls 但**没有**落雪 state）⇒ `stackLive` 返 null
+  //       ⇒ p5 两半结构性 0，且 `__RESGATE_MISS` 里点名「读不到」，不是假装通用。
+  // ==========================================================================
+  let c515 = false, n515 = "";
+  try {
+    const XL5 = "xlls_p5b_{chr}", XLC5 = "xlls_p5c";
+    // ---- ① 形状 ----
+    const sh515 = JSON.parse(run(`(function(){
+      var all = window.DATA_BUFFS || [];
+      var pick = function(id){ return all.filter(function(b){ return b.id === id; })[0] || null; };
+      var S = window.DATA_STATES || {};
+      var g = function(cn){ var d = S[cn] || {}; return { stack: Object.keys(d.stack||{}), lx: (d.stack||{})['落雪'] || null,
+        icd: (d.res||{}).luoxueIcd || null, rules: (d.rules||[]).length }; };
+      return JSON.stringify({
+        hasFail: typeof Engine.Buff.resGateFail === 'function',
+        hasWho: typeof Engine.Buff.stateWhoOf === 'function',
+        hasLive: !!(window.Mech && typeof Mech.stackLive === 'function'),
+        gateBuffs: all.filter(function(b){ return b.resGate; }).map(function(b){ return b.id; }),
+        p5b: pick(${JSON.stringify(XL5)}), p5c: pick(${JSON.stringify(XLC5)}),
+        luo: g('洛瑟菈'), fei: g('绯雪'), sui: g('穗穗')
+      });
+    })()`));
+    const html515 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const stripC = (s) => s.replace(/^\s*(\/\/|\*).*$/gm, "");
+    const src515 = stripC(html515);
+    const srcOk515 = /Engine\.Buff\.resGateFail\s*=\s*function/.test(src515)
+      && /Engine\.Buff\.stateWhoOf\s*=\s*function/.test(src515)
+      && /if \(b\.resGate\) \{\s*const _rg = Engine\.Buff\.resGateFail\(b, ctx\)/.test(src515)
+      && /function stackLive\(map, chr, rid, t\)/.test(src515)
+      && /function _liveN\(st, sid, tt\)/.test(src515)
+      && /resOf: ctx\.resOf/.test(src515)
+      && /resOf: function \(c, rid, t\) \{ return \(window\.Mech && Mech\.stackLive\)/.test(src515);
+    const p5bOK515 = !!sh515.p5b && sh515.p5b.chr === "*" && sh515.p5b.fromSet === "xlls" && sh515.p5b.wear === true
+      && JSON.stringify(sh515.p5b.resGate) === JSON.stringify({ res: "落雪", min: 1 })
+      && sh515.p5b.skill === "共鸣解放" && sh515.p5b.dur === 6 && sh515.p5b.zone === "crit"
+      && Math.abs(sh515.p5b.value - 0.25) < 1e-12 && !sh515.p5b.onEffect;
+    const p5cOK515 = !!sh515.p5c && sh515.p5c.chr === "*" && sh515.p5c.fromSet === "xlls" && sh515.p5c.wear === true
+      && ((sh515.p5c.resGate || {}).res === "落雪") && sh515.p5c.skill === "延1" && sh515.p5c.dur === 15
+      && sh515.p5c.zone === "elem" && sh515.p5c.elemType === "冷凝" && Math.abs(sh515.p5c.value - 0.25) < 1e-12;
+    const stOK515 = ["luo", "fei", "sui"].every((k) => {
+      const o = sh515[k];
+      return o.stack.indexOf("落雪") >= 0 && !!o.lx && o.lx.max === 1 && o.lx.dur === 15
+        && String(o.lx.decay) === "refresh" && !!o.icd && o.icd.init === -99;
+    });
+    const shape515 = sh515.hasFail && sh515.hasWho && sh515.hasLive && srcOk515 && p5bOK515 && p5cOK515 && stOK515
+      && JSON.stringify(sh515.gateBuffs.slice().sort()) === JSON.stringify([XL5, XLC5].sort());   // 全库只有这两条用它
+    // ---- ② 判据三态（直调 isActive）----
+    const tri515 = JSON.parse(run(`(function(){
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === ${JSON.stringify(XL5)}; })[0];
+      var ev = { t: 3, chr: "洛瑟菈", skill: "a41" };
+      var mk = function(v){ return { ev: ev, axisChrs: new Set(["洛瑟菈"]), targetState: {}, appliedEffects: new Set(),
+        cfg: function(c){ return (c === "洛瑟菈") ? { set: "xlls" } : {}; },
+        resOf: function(c, rid, t){ return (c === "洛瑟菈" && rid === "落雪") ? v : null; } }; };
+      window.__RESGATE_MISS = [];
+      var on1 = Engine.Buff.isActive(b, mk(1));
+      var off0 = Engine.Buff.isActive(b, mk(0));
+      var miss = Engine.Buff.isActive(b, { ev: ev, axisChrs: new Set(["洛瑟菈"]), targetState: {}, appliedEffects: new Set(),
+        cfg: function(c){ return { set: "xlls" }; } });
+      var missLog = (window.__RESGATE_MISS || []).slice();
+      window.__RESGATE_MISS = [];
+      return JSON.stringify({ on1: on1.on, off0: off0.on, off0why: off0.why, miss: miss.on, missLog: missLog,
+        whoWear: Engine.Buff.stateWhoOf(b, mk(1)), whoNamed: Engine.Buff.stateWhoOf({ chainOf: "露西", resGate: { res: "x" } }, mk(1)),
+        whoCaster: Engine.Buff.stateWhoOf({ chr: "*", resGate: { res: "x", who: "caster" } }, mk(1)) });
+    })()`));
+    const triOK515 = tri515.on1 === true && tri515.off0 === false && tri515.miss === false
+      && tri515.missLog.length === 1 && tri515.missLog[0].indexOf(XL5) === 0
+      && tri515.whoWear === "洛瑟菈" && tri515.whoNamed === "露西" && tri515.whoCaster === "洛瑟菈";
+    // ---- ③④⑤ 数字档：用 echoPath 面板（暴击率未满 100%）----
+    const rep515 = (file) => {
+      const c = rot470(file);
+      const specs = c.panels.map((p) => ({ ...p.spec, chain: c.chain }));
+      return withSpecs470(specs, () => axis470(c.rows.map(full470)));
+    };
+    const noP5b515 = (h) => !has470(h, "xlls_p5b_洛瑟菈");
+    const g3 = rep515("洛瑟菈.xlSnow@c0.json");
+    const g5 = rep515("洛瑟菈.xlRitual@c0.json");
+    const numOK515 = noP5b515(H2(g3, 0)) && has470(H2(g3, 2), "xlls_p5b_洛瑟菈")
+      && has470(H2(g3, 3), "xlls_p5b_洛瑟菈") && has470(H2(g3, 4), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 5))
+      // 增伤量恰好 +0.25 暴击（critExp = 1 + rate×(cdm−1)，同一面板 ⇒ 差值只由这 0.25 决定）
+      && Math.abs((H2(g3, 2).critExp - H2(g3, 0).critExp) - (H2(g3, 3).critExp - H2(g3, 0).critExp)) < 1e-12
+      && Math.abs(H2(g3, 5).critExp - H2(g3, 0).critExp) < 1e-12
+      && H2(g3, 2).critExp > H2(g3, 0).critExp
+      // ⑤ 第二半 + 互斥
+      && !has470(H2(g5, 0), XLC5) && has470(H2(g5, 2), XLC5)
+      && has470(H2(g5, 3), XLC5) && !has470(H2(g5, 3), "xlls_p5b_洛瑟菈") && !has470(H2(g5, 4), XLC5);
+    // ③ 反向 A：摘掉 `resGate` ⇒ 第 1 行（无落雪）就白吃
+    bufStash470(XL5); bufPatch470(XL5, { resGate: null });
+    const gateOff515 = rep515("洛瑟菈.xlSnow@c0.json");
+    bufReset470(XL5);
+    const gateBack515 = rep515("洛瑟菈.xlSnow@c0.json");
+    const revGate515 = has470(H2(gateOff515, 0), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 0))
+      && Math.abs(gateBack515.cum - g3.cum) < 1e-9 && Math.abs(gateOff515.cum - g3.cum) > 1;
+    // ④ 反向 B：摘掉「获得落雪」那条规则的 ICD 判据 ⇒ 5.5 秒重新得落雪 ⇒ 10.5 秒那击重新吃 p5b
+    const luoRules = JSON.parse(run(`JSON.stringify((window.DATA_STATES['洛瑟菈'].rules || []).map(function(r, i){
+      return { i: i, on: r.on, if: r.if || null, gain: r.gain || null, clear: r.clear || null, when: r.when || null }; }))`));
+    const gainIdx = luoRules.filter((r) => r.on === "effectNotice" && r.gain && r.gain["落雪"])[0];
+    const hadIf515 = !!gainIdx && gainIdx.if === "t >= res.luoxueIcd";
+    run(`(function(){ (window.DATA_STATES['洛瑟菈'].rules || []).forEach(function(r){ if (r.on === 'effectNotice' && r.gain && r.gain['落雪']) delete r.if; }); })()`);
+    const icdOff515 = rep515("洛瑟菈.xlSnow@c0.json");
+    run(`(function(){ (window.DATA_STATES['洛瑟菈'].rules || []).forEach(function(r){ if (r.on === 'effectNotice' && r.gain && r.gain['落雪']) r.if = 't >= res.luoxueIcd'; }); })()`);
+    const icdBack515 = rep515("洛瑟菈.xlSnow@c0.json");
+    const revIcd515 = hadIf515 && has470(H2(icdOff515, 5), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 5))
+      && Math.abs(icdBack515.cum - g3.cum) < 1e-9;
+    // ⑤ 反向 C：摘掉 p5c 的 resGate ⇒ 无落雪时延奏也白给
+    bufStash470(XLC5); bufPatch470(XLC5, { resGate: null });
+    const cOff515 = rep515("洛瑟菈.xlRitual@c0.json");
+    bufReset470(XLC5);
+    const revP5c515 = has470(H2(cOff515, 0), XLC5) && !has470(H2(g5, 0), XLC5);
+    // ---- ⑥ 卡侧 ----
+    const cardSnow515 = rot470("洛瑟菈.xlSnow@c0.json"), cardSnowOff515 = rot470("洛瑟菈.xlSnowOff@c0.json");
+    const exIds = (c, i) => ((c.expect.hits[i] || {}).buffIds || []);
+    const cardOK515 = exIds(cardSnow515, 0).indexOf("xlls_p5b_洛瑟菈") < 0
+      && exIds(cardSnow515, 2).indexOf("xlls_p5b_洛瑟菈") >= 0
+      && exIds(cardSnow515, 3).indexOf("xlls_p5b_洛瑟菈") >= 0
+      && exIds(cardSnow515, 5).indexOf("xlls_p5b_洛瑟菈") < 0
+      && Math.abs(g3.cum - cardSnow515.expect.cumRaw) < 5e-4
+      && Math.abs(cardSnowOff515.expect.cum - cardSnow515.expect.cum) > 1;
+    // ---- ⑦ 选项 C 的代价：名单外角色没有落雪 state ----
+    const cost515 = JSON.parse(run(`(function(){
+      window.__RESGATE_MISS = [];
+      var live = (window.Mech && Mech.stackLive) ? Mech.stackLive(window.__lastMech || new Map(), "珂莱塔", "落雪", 1) : "no-mech";
+      var S = window.DATA_STATES || {};
+      return JSON.stringify({ hasState: Object.keys(((S['珂莱塔']||{}).stack)||{}).indexOf('落雪') >= 0, live: live });
+    })()`));
+    const costOK515 = cost515.hasState === false;
+    c515 = shape515 && triOK515 && numOK515 && revGate515 && revIcd515 && revP5c515 && cardOK515 && costOK515;
+    n515 = `①形状：源码唯一出处=${srcOk515}（resGateFail/stateWhoOf/isActive 调用/stackLive/_liveN/resOf 接线 7 处全在）、`
+      + `p5b=${JSON.stringify(sh515.p5b && { id: sh515.p5b.id, wear: sh515.p5b.wear, resGate: sh515.p5b.resGate, skill: sh515.p5b.skill, dur: sh515.p5b.dur })}=${p5bOK515}、`
+      + `p5c=${JSON.stringify(sh515.p5c && { wear: sh515.p5c.wear, resGate: sh515.p5c.resGate, skill: sh515.p5c.skill })}=${p5cOK515}、`
+      + `三穿戴者 stack.落雪(max1/15s/refresh)+luoxueIcd=${stOK515}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（须正好 2 条）`
+      + `｜②三态：状态1→${tri515.on1}／状态0→${tri515.off0}（${tri515.off0why}）／不给 resOf→${tri515.miss} 且 __RESGATE_MISS=${JSON.stringify(tri515.missLog)}`
+      + `；主语 wear→${tri515.whoWear}／chainOf→${tri515.whoNamed}／who:"caster"→${tri515.whoCaster}`
+      + `｜③数字档（echoPath 面板）：critExp 逐行 ${[0, 1, 2, 3, 4, 5].map((i) => H2(g3, i).critExp).map((v) => (+v).toFixed(4)).join("/")}`
+      + `（第 1 行无落雪、第 3~5 行吃、第 6 行过期）、整轴 ${g3.cum.toFixed(3)}`
+      + `｜③反向：摘 resGate ⇒ 第 1 行 ${exIds({ expect: { hits: [{ buffIds: H2(gateOff515, 0).ids }] } }, 0).length ? "吃到" : ""}${has470(H2(gateOff515, 0), "xlls_p5b_洛瑟菈") ? "xlls_p5b_洛瑟菈" : "无"}（整轴 ${gateOff515.cum.toFixed(3)} vs ${g3.cum.toFixed(3)}，还原 ${gateBack515.cum.toFixed(3)}）`
+      + `｜④25秒ICD：摘获得规则的 if ⇒ 第 6 行 ${has470(H2(icdOff515, 5), "xlls_p5b_洛瑟菈") ? "重新吃到" : "仍不吃"}（整轴 ${icdOff515.cum.toFixed(3)}，还原 ${icdBack515.cum.toFixed(3)}）`
+      + `｜⑤第二半+互斥：xlRitual 逐行 p5c ${[0, 1, 2, 3, 4].map((i) => (has470(H2(g5, i), XLC5) ? "1" : "0")).join("")}、摘 p5c 的 resGate ⇒ 第 1 行 ${has470(H2(cOff515, 0), XLC5) ? "白给" : "不给"}`
+      + `｜⑥卡侧：xlSnow 卡 ${cardSnow515.expect.cum}（现读 ${g3.cum.toFixed(3)}）、与官方同轴卡 ${cardSnowOff515.expect.cum} 不同=${Math.abs(cardSnowOff515.expect.cum - cardSnow515.expect.cum) > 1}`
+      + `｜⑦代价（D276）：珂莱塔 stack 无落雪=${cost515.hasState === false} ⇒ 两半结构性 0、__RESGATE_MISS 点名（不假装通用）`
+      + `｜判定 flag：形状=${shape515} 三态=${triOK515} 数字=${numOK515} 反向门=${revGate515} 反向ICD=${revIcd515} 反向p5c=${revP5c515} 卡侧=${cardOK515} 代价=${costOK515}`;
+  } catch (e) { n515 = String(e.message); }
+  add("C515", "状态门:静态条目按角色状态门控+xlls落雪(v480)", c515, n515);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
