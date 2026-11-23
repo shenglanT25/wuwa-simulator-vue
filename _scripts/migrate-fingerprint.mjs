@@ -96,6 +96,44 @@ const LEGACY_GONE = ["清宵", "锁暝", "爱弥斯", "陆·赫斯", "莫宁", "
   //   `_backup\v415-迁移批4-1守岸人场地原语\fp-删前\守岸人-迁前-legacyOff.txt` ←→ `…迁后-legacyOff.txt`。
   "守岸人"];
 
+// ---------------------------------------------------------------- 显式链声明表（v479）
+// ★ 为什么需要（v478 §4 遗留 / 112 号 J-36）：
+//   旧写法只给「当前轴的角色」写 `cfg.chain = chain`，队里其他角色的链数**沿用上一条轴残留的
+//   环境值**（`ECHO_CONFIG` 是跨 `runOnce` 共享的，最后一条轴的末次设值会留下来）。
+//   实测（v479 开工 `--dump-chains`）：跑 露西 轴之前 露西 = 6（从上一个轴继承），于是
+//   v478 新加的**跨角色链门** `lx_c4_elem`（`chr:"*"` + `chainOf:"露西"` + `chain:4`）在
+//   **丽贝卡** 的轴里白开窗（丽贝卡链 0 累计 +1,709.51）。
+//   v478 试过两版「把别人归零」都误伤（达妮娅 4 段累计 −42,707.94）——根因是那些轴里
+//   队友的链数**本来就是 6**（赞妮在达妮娅的轴里出 z13，"6 链"是历史口径的一部分）。
+//   ⇒ 修法 = **每条轴显式声明「队内每个参演角色各自的链数」**，不再继承、不再依赖跑轴顺序。
+//   规则：
+//     · `MATE_CHAINS[轴名]` 必须**恰好覆盖**该轴除自己以外的参演角色（`rows` 里出现的 chr ∪ `ensure`）；
+//       少写 ⇒ 直接报错退出（2），多写 ⇒ 同样报错（防发霉/防笔误）。
+//     · 轴自己的链数仍由 `chains` 驱动（等价比对的自变量）。
+//     · **没参演的角色一律归零**（否则它的 `chainOf` 条目会被别的轴白读）。
+//   数值来源：`--dump-chains` 实测的「继承态」（v479 开工）：保持历史口径，除**故意修掉**的
+//     丽贝卡轴（露西不参演 ⇒ 6 → 0）与心轴（露西不参演 ⇒ 6 → 0）外，一位不动。
+const MATE_CHAINS = {
+  // 值 = 该轴里这名队友**历史口径**的链数（`--dump-chains` 实测的继承态，v479 开工 HEAD 41ceb7d）。
+  // 只有「历史口径本来就是 0」与「本来就是 6」两类；写 0 的也要显式写（不许省略 ⇒ 遗漏会 exit 2）。
+  锁暝: { 心: 0 },
+  爱弥斯: { 琳奈: 0 },
+  千咲: { 赞妮: 0 },
+  赞妮: { 菲比: 0 },
+  // ★ 达妮娅轴的 赞妮 = **6**：这是历史口径（赞妮的轴排在前面、末次链 6 留在了 `ECHO_CONFIG` 里），
+  //   v478 两版「把队友归零」把它压成 0 ⇒ 达妮娅 4 段累计 −42,707.94（派单判据）。显式写 6 ⇒ 一位不动。
+  达妮娅: { 赞妮: 6 },
+  // ★ 心轴的 丽贝卡 = 0：心的轴排在丽贝卡之前，历史上她就是 0（不是「被归零」）。
+  心: { 丽贝卡: 0 },
+  露帕: { 安可: 0, 炽霞: 0 },
+  景燃: { 布兰特: 0 },
+  // ★ 穗穗轴的 达妮娅 = 6：历史口径（达妮娅的轴排在前面）。
+  穗穗: { 达妮娅: 6 },
+  尤诺: { 守岸人: 0 },
+  // ★ 守岸人轴的 折枝 = **6**：历史口径 —— 折枝自己的轴排在前面（末次链 6）。今汐没有任何轴 ⇒ 0。
+  守岸人: { 今汐: 0, 折枝: 6 },
+};
+
 // ---------------------------------------------------------------- 轴定义
 // 每个角色一条「能覆盖全部声明规则」的轴 + 要跑的链数。chain 会写进 ECHO_CONFIG。
 const AXES = {
@@ -939,6 +977,7 @@ const ARCHIVE_OUT = arg("--archive-out", null);
 const ARCHIVE_TAG = arg("--archive-tag", null);
 const VS_ARCHIVE = arg("--vs-archive", null);
 const INTENT_FILE = arg("--intent-diff", null);
+const DUMP_CHAINS = flag("--dump-chains");   // v479 诊断用：打印每段轴开跑前的「继承态链数表」
 const flagValues = new Set(VALUE_FLAGS.map((f) => arg(f, null)).filter(Boolean));
 const named = argv.filter((a) => !a.startsWith("--") && !flagValues.has(a));
 const targets = named.length ? named : Object.keys(AXES);
@@ -968,6 +1007,7 @@ function runOnce(run, cn, key, chain, legacy, mode) {
   const rawRows = def.rows
     ? def.rows(chain)                              // 多角色轴：[[t, chrKey, skill, res?], ...]（chain 可供轴内条件用）
     : def.build().map(([t, skill]) => [t, key, skill]);
+  const mates = MATE_CHAINS[cn] || {};
   const axisJson = JSON.stringify(
     // v378：第 5 元素可选 = 额外轴行字段（spend 消耗列 / pre 前置 / flag 满足 / buffStates …）
     rawRows.map(([t, chr, skill, res, extra]) => Object.assign(
@@ -976,10 +1016,21 @@ function runOnce(run, cn, key, chain, legacy, mode) {
   const out = run(`(function(){
     ensureChar(${JSON.stringify(key)});
     ${(def.ensure || []).map(function (n) { return "ensureChar(" + JSON.stringify(n) + ");"; }).join(" ")}
+    var _before = {};
+    Object.keys(ECHO_CONFIG).forEach(function(k){ var _c = ECHO_CONFIG[k]; if (_c && _c.chain) _before[k] = _c.chain; });
+    // ★ v479：显式链声明 —— 先全部归零（不再继承上一条轴的残留），再按声明写回。
+    //   ⚠ 不给队友补 ensureChar：ensure 是轴自己的口径（哪些陪跑角色要真注册），
+    //     在这里顺手注册会装好技能、把「0 伤害的陪跑行」变成真伤害（v479 第一版实测 129 行假差异）。
+    //     未注册的队友链数本来就没有读者，声明照写、写不进去就照实记（decl 里为 null）。
+    Object.keys(ECHO_CONFIG).forEach(function(k){ var _c = ECHO_CONFIG[k]; if (_c && _c.chain) _c.chain = 0; });
     var cfg = ECHO_CONFIG[${JSON.stringify(key)}] = ECHO_CONFIG[${JSON.stringify(key)}] || {};
     cfg.chain = ${chain};
     cfg.mode = ${JSON.stringify(mode || null)};
     if (!cfg.mode) delete cfg.mode;
+    var _mates = ${JSON.stringify(mates)};
+    Object.keys(_mates).forEach(function(k){
+      if (k in ECHO_CONFIG) ECHO_CONFIG[k].chain = _mates[k];   // 只改已注册的（不新建配置对象）
+    });
     FEATURES.legacyRoleBranches[${JSON.stringify(cn)}] = ${legacy ? "true" : "false"};
     var r = runSimulation(${axisJson}, null);
     return JSON.stringify({
@@ -993,6 +1044,10 @@ function runOnce(run, cn, key, chain, legacy, mode) {
         };
       }),
       cum: r.cum,
+      chains: _before,
+      decl: (function(){ var o = {}; o[${JSON.stringify(key)}] = cfg.chain;
+        Object.keys(_mates).forEach(function(k){ o[k] = (k in ECHO_CONFIG) ? ECHO_CONFIG[k].chain : null; }); return o; })(),
+      registered: Object.keys(_mates).map(function(k){ return k + ":" + (k in ECHO_CONFIG); }),
       mech: r.mech ? Object.keys(r.mech) : []
     });
   })()`);
@@ -1001,6 +1056,33 @@ function runOnce(run, cn, key, chain, legacy, mode) {
   o.lines = o.hits.map((h) => [r12(h.t), h.chr, h.sid, r12(h.dmg), r12(h.mult), j(h.types), j(h.castTypes), j(h.buffIds)].join("|")
     + "|" + j(h.buffs));
   return o;
+}
+
+// ---------------------------------------------------------------- 显式链声明表校验（v479）
+// 判据：某条轴的参演角色（rows 里的 chr ∪ ensure）除自己以外，**必须逐个在 MATE_CHAINS 里声明链数**；
+//   多声明的（轴里没这个角色）同样判红 —— 两条一起防「漏写 ⇒ 静默退回继承值」与「改名后声明发霉」。
+// 同一角色的两种键（拼音 `da` / 中文 `达妮娅`）不靠字符串比较，**直接比 ECHO_CONFIG 的对象身份**
+//   （Proxy 内置 canonKey 归一，D156 判据同源），避免再写一份归一表。
+function validateMates(run, cn, def, chain) {
+  const rawRows = def.rows ? def.rows(chain) : def.build().map(([t, skill]) => [t, def.key, skill]);
+  const parts = rawRows.map((r) => r[1]).concat(def.ensure || []);
+  const mates = MATE_CHAINS[cn] || {};
+  // ★ 只用 `canonKey`（引擎里的归一化唯一入口）比对，**不调用 `ensureChar`** ——
+  //   校验必须是无副作用的（v479 第一版在这里注册了全部参演角色，把「陪跑行」的技能提前装好，
+  //   结果 锁暝 轴里 心 的 a01 从 0 变成 2,457.84、景燃 轴里 布兰特 从 0 变成 31,021.45，
+  //   与存档一次比就冒出 129 行差异 = **校验污染了被测对象**）。
+  return JSON.parse(run(`(function(){
+    var parts = ${JSON.stringify(parts)};
+    var decl = ${JSON.stringify(mates)};
+    var errs = [], seen = {};
+    var self = canonKey(${JSON.stringify(def.key)});
+    parts.forEach(function(p){ var k = canonKey(p); if (k !== self) seen[k] = p; });
+    var dk = {};
+    Object.keys(decl).forEach(function(k){ dk[canonKey(k)] = k; });
+    Object.keys(seen).forEach(function(k){ if (!(k in dk)) errs.push("缺声明（轴里有这个角色却没写链数）: " + seen[k]); });
+    Object.keys(dk).forEach(function(k){ if (!(k in seen)) errs.push("多声明（轴里没有这个角色）: " + dk[k]); });
+    return JSON.stringify(errs);
+  })()`));
 }
 
 // ---------------------------------------------------------------- 比对
@@ -1073,6 +1155,28 @@ if (errs.length) {
 const report = [];
 let totalRows = 0, totalDiff = 0;
 
+// ★ v479：先校验「显式链声明表」——每条轴的参演角色必须逐个声明链数（少写/多写都判红，exit 2）。
+//   这一步在任何仿真之前跑，所以「表漏了人」不会静默退回继承值。
+{
+  const bad = [];
+  for (const cn of targets) {
+    const def = AXES[cn];
+    if (!def) continue;
+    const seen = new Set();
+    for (const chain of def.chains) {
+      for (const e of validateMates(run, cn, def, chain)) {
+        if (!seen.has(e)) { seen.add(e); bad.push(cn + "：" + e); }
+      }
+    }
+  }
+  if (bad.length) {
+    console.error("【显式链声明表 MATE_CHAINS】校验失败（" + bad.length + " 条）：");
+    for (const b of bad) console.error("  ✗ " + b);
+    console.error("  → 每条轴必须显式声明「队内每个参演角色各自的链数」，不许依赖上一条轴的残留值。");
+    process.exit(2);
+  }
+}
+
 for (const cn of targets) {
   const def = AXES[cn];
   if (!def) { console.error("没有内置轴：" + cn + "（可选：" + Object.keys(AXES).join(" / ") + "）"); process.exit(2); }
@@ -1084,6 +1188,14 @@ for (const cn of targets) {
     let a = null, b = null;
     if (ONLY_LEGACY !== "on") b = runOnce(run, cn, def.key, chain, false, mode);
     if (!oneSide && ONLY_LEGACY !== "off") a = runOnce(run, cn, def.key, chain, true, mode);
+    if (DUMP_CHAINS) {
+      const src = b || a;
+      const map = (src && src.chains) || {};
+      console.log("  [chains] " + cn + (mode ? " @" + mode : "") + " 链 " + chain + " → 继承态 "
+        + JSON.stringify(map) + " ｜ 声明后 " + JSON.stringify(src && src.decl)
+        + (src && src.registered && src.registered.some(function (s) { return /:false$/.test(s); })
+          ? " ｜ ⚠ 未注册（链数无读者）: " + src.registered.filter(function (s) { return /:false$/.test(s); }).join(",") : ""));
+    }
     if (oneSide && ONLY_LEGACY === "on") {
       console.warn("  ⚠ " + cn + " 的旧内联已在 v397 迁移批 1 删除，--legacy on 跑不出旧路径（只有声明侧）");
       per.push({ mode, chain, rows: 0, oneSide: true, fpOn: "-", lines: [] });
