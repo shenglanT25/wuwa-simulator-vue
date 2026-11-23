@@ -183,8 +183,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 158792,
-  "cumRaw": 158791.906,
+  "cum": 161917,
+  "cumRaw": 161917.386,
   "hits": [
    {
     "sid": "r1",
@@ -192,6 +192,7 @@
     "dmg": 87704.065,
     "buffIds": [
      "lh_c2_mult",
+     "liujin_own",
      "wp:陆·赫斯:0",
      "wp:陆·赫斯:top:atk"
     ]
@@ -199,8 +200,10 @@
    {
     "sid": "z1",
     "idx": 2,
-    "dmg": 6422.233,
+    "dmg": 6671.35,
     "buffIds": [
+     "liujin_own",
+     "liujin_p5a",
      "wp:陆·赫斯:0",
      "wp:陆·赫斯:top:atk"
     ]
@@ -208,9 +211,11 @@
    {
     "sid": "e31",
     "idx": 3,
-    "dmg": 47883.435,
+    "dmg": 50164.685,
     "buffIds": [
      "lh_c3_mult",
+     "liujin_own",
+     "liujin_p5a",
      "wp:陆·赫斯:0",
      "wp:陆·赫斯:top:atk"
     ]
@@ -218,9 +223,11 @@
    {
     "sid": "变1",
     "idx": 4,
-    "dmg": 16782.173,
+    "dmg": 17377.285,
     "buffIds": [
      "lh_c5_skl",
+     "liujin_own",
+     "liujin_p5a",
      "wp:陆·赫斯:0",
      "wp:陆·赫斯:top:atk"
     ]

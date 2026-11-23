@@ -5,9 +5,9 @@
  "canonKey": "陆·赫斯",
  "elem": "衍射",
  "role": "臂铠 · 主",
- "generatedAt": "2026-11-23T11:57:33.744Z",
+ "generatedAt": "2026-11-23T12:40:16.447Z",
  "engine": {
-  "git": "1c78415",
+  "git": "d3413cb",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -17,7 +17,7 @@
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
  },
- "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 r1），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计｜人工定档：机器派生 + 人工补 2 张「黄金的裁量档」轴（链 0 / 3），把 res≥300 的 +110% 钉住",
+ "why": "自动派生（名单 = DATA_CHAR_DB 减「已有卡文件」的差集）：单技能卡按「7 种伤害类型各取倍率最高一条」出，注入卡取 5 个增伤区（基质技能 r1），输出轴 = 上述技能串成的最短轴 × 链 0/1/3/6；对比卡（comp）为 0 张 —— 轴要人设计｜人工定档：机器派生 + 人工补 2 张「黄金的裁量档」轴（链 0 / 3），把 res≥300 的 +110% 钉住；v470 再补 3 张「流金层」轴（lj3 / lj2 / ljOff）把 5 件套的真层数与 3 层门钉在边界上",
  "panel": {
   "spec": {
    "key": "陆·赫斯",
@@ -215,7 +215,7 @@
    "声骸": 0
   },
   "verified": "pending",
-  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）",
+  "verifyNote": "面板由「官方套装 + 官方主词条 + 官方专武 + 抄赞妮副词条」算出；需人工核：套装是否官方主流、4C 取暴击率还是爆伤、统一副词条对非重击角色是否失真（见 skillByType）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）｜★ v470：流金溯真之式 5 件套已接线（`stack.流金层` 真层数 + 3 层门的 40%），由 lj3/lj2/ljOff 三张轴 + C501 守；**后半段「40% 的持续时间原文没给」** ⇒ 按「该次施放」落（`start/end = t`），口径见报告 §登记项",
   "handConfig": {
    "exists": false
   }
@@ -250,6 +250,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -267,6 +268,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -285,6 +287,7 @@
      ],
      "buffIds": [
       "lh_c2_mult",
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -303,6 +306,7 @@
      ],
      "buffIds": [
       "lh_c2_mult",
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -321,6 +325,7 @@
      ],
      "buffIds": [
       "lh_c2_mult",
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -339,6 +344,7 @@
      ],
      "buffIds": [
       "lh_c2_mult",
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -357,6 +363,7 @@
      ],
      "buffIds": [
       "lh_c2_mult",
+      "liujin_own",
       "wp:陆·赫斯:0",
       "wp:陆·赫斯:top:atk"
      ]
@@ -365,7 +372,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=87704.065（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+   "verifyNote": "链敏感：断点 c2=87704.065（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）｜★ v470：流金溯真之式 5 件套已接线（`stack.流金层` 真层数 + 3 层门的 40%），由 lj3/lj2/ljOff 三张轴 + C501 守；**后半段「40% 的持续时间原文没给」** ⇒ 按「该次施放」落（`start/end = t`），口径见报告 §登记项"
   },
   {
    "id": "case/陆·赫斯/z1",
@@ -396,6 +403,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -412,6 +420,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -428,6 +437,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -444,6 +454,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -460,6 +471,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -476,6 +488,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -492,6 +505,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     }
@@ -499,7 +513,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 5923.999）——按口径只存 1 条断言｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+   "verifyNote": "链不敏感（实测 7 链同值 5923.999）——按口径只存 1 条断言｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）｜★ v470：流金溯真之式 5 件套已接线（`stack.流金层` 真层数 + 3 层门的 40%），由 lj3/lj2/ljOff 三张轴 + C501 守；**后半段「40% 的持续时间原文没给」** ⇒ 按「该次施放」落（`start/end = t`），口径见报告 §登记项"
   },
   {
    "id": "case/陆·赫斯/e31",
@@ -530,6 +544,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -546,6 +561,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -562,6 +578,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -579,6 +596,7 @@
      ],
      "buffIds": [
       "lh_c3_mult",
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -596,6 +614,7 @@
      ],
      "buffIds": [
       "lh_c3_mult",
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -613,6 +632,7 @@
      ],
      "buffIds": [
       "lh_c3_mult",
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -630,6 +650,7 @@
      ],
      "buffIds": [
       "lh_c3_mult",
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     }
@@ -637,7 +658,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=43320.935（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+   "verifyNote": "链敏感：断点 c3=43320.935（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）｜★ v470：流金溯真之式 5 件套已接线（`stack.流金层` 真层数 + 3 层门的 40%），由 lj3/lj2/ljOff 三张轴 + C501 守；**后半段「40% 的持续时间原文没给」** ⇒ 按「该次施放」落（`start/end = t`），口径见报告 §登记项"
   },
   {
    "id": "case/陆·赫斯/变1",
@@ -668,6 +689,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -684,6 +706,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -700,6 +723,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -716,6 +740,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -732,6 +757,7 @@
       }
      ],
      "buffIds": [
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -749,6 +775,7 @@
      ],
      "buffIds": [
       "lh_c5_skl",
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -766,6 +793,7 @@
      ],
      "buffIds": [
       "lh_c5_skl",
+      "liujin_own",
       "wp:陆·赫斯:top:atk"
      ]
     }
@@ -773,7 +801,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=15591.948（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）"
+   "verifyNote": "链敏感：断点 c5=15591.948（共 2 档）｜本批仍不覆盖：变奏使【日髓能流】+100 的获取链（要轴行手填）、终局之释义/日髓点数（未建模，103 号登记）｜★ v470：流金溯真之式 5 件套已接线（`stack.流金层` 真层数 + 3 层门的 40%），由 lj3/lj2/ljOff 三张轴 + C501 守；**后半段「40% 的持续时间原文没给」** ⇒ 按「该次施放」落（`start/end = t`），口径见报告 §登记项"
   }
  ],
  "comps": [],

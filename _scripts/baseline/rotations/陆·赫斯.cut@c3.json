@@ -191,6 +191,7 @@
     "dmg": 39697.578,
     "buffIds": [
      "lh_c3_mult",
+     "liujin_own",
      "wp:陆·赫斯:top:atk"
     ]
    },
@@ -200,6 +201,7 @@
     "dmg": 51607.031,
     "buffIds": [
      "lh_c3_mult",
+     "liujin_own",
      "wp:陆·赫斯:top:atk"
     ]
    },
@@ -209,6 +211,7 @@
     "dmg": 63512.897,
     "buffIds": [
      "lh_c3_mult",
+     "liujin_own",
      "wp:陆·赫斯:top:atk"
     ]
    }

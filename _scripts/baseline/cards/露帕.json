@@ -5,9 +5,9 @@
  "canonKey": "露帕",
  "elem": "热熔",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-23T11:57:30.589Z",
+ "generatedAt": "2026-11-23T12:40:16.375Z",
  "engine": {
-  "git": "1c78415",
+  "git": "d3413cb",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
   "testBaseline": {
@@ -239,17 +239,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 58897.829,
+     "dmg": 67860.543,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 991.97,
-       "dmg": 58897.829,
+       "dmg": 67860.543,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "wp:露帕:0",
       "wp:露帕:1",
       "wp:露帕:top:atk"
@@ -257,17 +259,19 @@
     },
     {
      "chain": 1,
-     "dmg": 58897.829,
+     "dmg": 67860.543,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 991.97,
-       "dmg": 58897.829,
+       "dmg": 67860.543,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "wp:露帕:0",
       "wp:露帕:1",
       "wp:露帕:top:atk"
@@ -275,17 +279,19 @@
     },
     {
      "chain": 2,
-     "dmg": 58897.829,
+     "dmg": 67860.543,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 991.97,
-       "dmg": 58897.829,
+       "dmg": 67860.543,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "wp:露帕:0",
       "wp:露帕:1",
       "wp:露帕:top:atk"
@@ -293,17 +299,19 @@
     },
     {
      "chain": 3,
-     "dmg": 117795.659,
+     "dmg": 135721.085,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1983.94,
-       "dmg": 117795.659,
+       "dmg": 135721.085,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "lupa_c3_mult",
       "wp:露帕:0",
       "wp:露帕:1",
@@ -312,17 +320,19 @@
     },
     {
      "chain": 4,
-     "dmg": 117795.659,
+     "dmg": 135721.085,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1983.94,
-       "dmg": 117795.659,
+       "dmg": 135721.085,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "lupa_c3_mult",
       "wp:露帕:0",
       "wp:露帕:1",
@@ -331,17 +341,19 @@
     },
     {
      "chain": 5,
-     "dmg": 135465.008,
+     "dmg": 156079.248,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1983.94,
-       "dmg": 135465.008,
+       "dmg": 156079.248,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "lp_c5_skdeep",
       "lupa_c3_mult",
       "wp:露帕:0",
@@ -351,17 +363,19 @@
     },
     {
      "chain": 6,
-     "dmg": 160023.954,
+     "dmg": 184375.425,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1983.94,
-       "dmg": 160023.954,
+       "dmg": 184375.425,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "lp_c5_skdeep",
       "lupa_c3_mult",
       "lupa_c6_def",
@@ -374,7 +388,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=117795.659 / c5=135465.008 / c6=160023.954（共 4 档）"
+   "verifyNote": "链敏感：断点 c3=135721.085 / c5=156079.248 / c6=184375.425（共 4 档）"
   },
   {
    "id": "case/露帕/e22",
@@ -539,17 +553,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 48713.303,
+     "dmg": 56126.197,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 48713.303,
+       "dmg": 56126.197,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "wp:露帕:0",
       "wp:露帕:1",
       "wp:露帕:top:atk"
@@ -557,17 +573,19 @@
     },
     {
      "chain": 1,
-     "dmg": 56106.467,
+     "dmg": 64644.408,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 56106.467,
+       "dmg": 64644.408,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "lupa_c1_crit",
       "wp:露帕:0",
       "wp:露帕:1",
@@ -576,17 +594,19 @@
     },
     {
      "chain": 2,
-     "dmg": 65864.113,
+     "dmg": 74402.054,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 65864.113,
+       "dmg": 74402.054,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "ch__2_elem_27",
       "lupa_c1_crit",
       "wp:露帕:0",
@@ -596,17 +616,19 @@
     },
     {
      "chain": 3,
-     "dmg": 76841.466,
+     "dmg": 86802.396,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 76841.466,
+       "dmg": 86802.396,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "ch__2_elem_27",
       "lupa_c1_crit",
       "lupa_c3_res",
@@ -617,17 +639,19 @@
     },
     {
      "chain": 4,
-     "dmg": 76841.466,
+     "dmg": 86802.396,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 76841.466,
+       "dmg": 86802.396,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "ch__2_elem_27",
       "lupa_c1_crit",
       "lupa_c3_res",
@@ -638,17 +662,19 @@
     },
     {
      "chain": 5,
-     "dmg": 76841.466,
+     "dmg": 86802.396,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 76841.466,
+       "dmg": 86802.396,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "ch__2_elem_27",
       "lupa_c1_crit",
       "lupa_c3_res",
@@ -659,17 +685,19 @@
     },
     {
      "chain": 6,
-     "dmg": 90772.336,
+     "dmg": 102539.12,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 820.44,
-       "dmg": 90772.336,
+       "dmg": 102539.12,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bllyzy_p5a",
+      "bllyzy_p5b",
       "ch__2_elem_27",
       "lupa_c1_crit",
       "lupa_c3_res",
@@ -683,7 +711,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=56106.467 / c2=65864.113 / c3=76841.466 / c6=90772.336（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=64644.408 / c2=74402.054 / c3=86802.396 / c6=102539.120（共 5 档）"
   },
   {
    "id": "case/露帕/a01",
@@ -1369,6 +1397,7 @@
     "soloDmg": 4974.097,
     "soloHits": 1,
     "targetBuffIds": [
+     "bllyzy_p5a",
      "lp_hunt_atk",
      "lp_hunt_elem",
      "lp_rong_res",
@@ -1791,6 +1820,7 @@
     "soloDmg": 4974.097,
     "soloHits": 1,
     "targetBuffIds": [
+     "bllyzy_p5a",
      "ch__2_elem_27",
      "lp_hunt_atk",
      "lp_hunt_elem",
@@ -2220,6 +2250,421 @@
     ]
    },
    "note": "维度②「下一位登场角色」：露帕延1 = 热熔加深 20%（卡提希娅气动 → 不吃）+ 普攻加深 25%（a01 是普攻 → 吃）→ 比值 = (1+0.25+y)/(1+y)，y = 卡提希娅标准面板既有普攻加深（≈0.20）→ 1.208",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/露帕~嘉贝莉娜/a21/blWin",
+   "kind": "source",
+   "target": "嘉贝莉娜",
+   "targetSkill": "a21",
+   "panels": [
+    {
+     "chr": "露帕",
+     "spec": {
+      "key": "露帕",
+      "set": "bllyzy",
+      "setName": "奔狼燎原之焰",
+      "setAlt": [],
+      "weaponName": "焰痕",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 974,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "嘉贝莉娜",
+     "spec": {
+      "key": "嘉贝莉娜",
+      "set": "fylmzy",
+      "setName": "焚羽猎魔之影",
+      "setAlt": [
+       "奔狼燎原之焰",
+       "熔山裂谷"
+      ],
+      "weaponName": "光影双生",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1050,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 奔狼燎原之焰 / 熔山裂谷",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "露帕": 0,
+    "嘉贝莉娜": 0
+   },
+   "axis": [
+    {
+     "t": 0.3,
+     "chr": "露帕",
+     "skill": "r21"
+    },
+    {
+     "t": 1,
+     "chr": "嘉贝莉娜",
+     "skill": "a21"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 0.3,
+     "chr": "露帕",
+     "skill": "e22"
+    },
+    {
+     "t": 1,
+     "chr": "嘉贝莉娜",
+     "skill": "a21"
+    }
+   ],
+   "expect": {
+    "targetDmg": 3516.842,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 58.99,
+      "dmg": 3516.842,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 3266.829,
+    "soloHits": 1,
+    "targetBuffIds": [
+     "bllyzy_p5a",
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk",
+     "wp:露帕:1"
+    ],
+    "ratio": 1.076530789,
+    "compare": "ratio-range",
+    "expectExact": null,
+    "expectRange": [
+     1.044,
+     1.109
+    ]
+   },
+   "note": "维度②「吃/不吃」成对：吃侧 = 露帕施放**共鸣解放**（r21）→ 队伍中角色热熔 +15%/35s ⇒ 队友嘉贝莉娜的 a21（热熔）吃到；对照侧 = 露帕施放**共鸣技能**（e22）→ 窗不开。比值 = (1.96+0.15)/1.96 = 1.076531（1.96 = 嘉贝莉娜标准面板既有增伤桶，由 `targetDmg/soloDmg` 反解；实测 1.076536 与算术**逐位**吻合）⇒ 区间按 ±3% 取 [1.044, 1.109]。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

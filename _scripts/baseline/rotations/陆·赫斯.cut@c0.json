@@ -190,6 +190,7 @@
     "idx": 1,
     "dmg": 24093.906,
     "buffIds": [
+     "liujin_own",
      "wp:陆·赫斯:top:atk"
     ]
    },
@@ -198,6 +199,7 @@
     "idx": 2,
     "dmg": 31322.187,
     "buffIds": [
+     "liujin_own",
      "wp:陆·赫斯:top:atk"
     ]
    },
@@ -206,6 +208,7 @@
     "idx": 3,
     "dmg": 38548.29,
     "buffIds": [
+     "liujin_own",
      "wp:陆·赫斯:top:atk"
     ]
    }

@@ -23318,6 +23318,373 @@ ${INJ}
   } catch (e) { n499 = String(e.message); }
   add("C499", "菲比r1告解态加8层光噪(v469)", c499, n499);
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  v470 —— 三套「剩余未接」套装（v464 §2 上界排名 #4/#5/#6）：
+  //    `fylmzy` 焚羽猎魔之影（嘉贝莉娜，**3 件套**）｜`liujin` 流金溯真之式（陆·赫斯，5 件套）｜
+  //    `bllyzy` 奔狼燎原之焰（露帕，5 件套）
+  //  原文来源：`data\声骸-套装.js`（库街区官方 WIKI 合鸣 `catalogueId=1219`；生成器与文件头都没记抓取时间 ⇒ **未记**）
+  //  ★ 三套**各只有 1 个穿戴者**（`_scripts\baseline` 的 `spec.set` ∪ 手写配装表 ∪ `SET_BY_ELEM` 三条通路都查过：
+  //    fylmzy→嘉贝莉娜、liujin→陆·赫斯、bllyzy→露帕）⇒ 条目一律「绑穿戴者 + `fromSet` 门」，
+  //    不用 `chr:"*"`（v465 的白吃坑：`chr:"*"`+`fromSet` 的语义是「队里有人穿」）。
+  //  ★ 三套的 2 件套都是「<属性>伤害提升10%」⇒ 走 `echoBonus()` 的 `set.p2.includes(elem)` 属性通道，
+  //    **不另落 p2 条目**（本组断言钉住这一点，防将来重复落 = 双算）。
+  //  ── 共用助手（只定义一次，三个编号都用）────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════════════
+  const fs470 = (await import("node:fs")).default;
+  const card470 = (cn) => JSON.parse(fs470.readFileSync(path.join(WS, "_scripts", "baseline", "cards", cn + ".json"), "utf8"));
+  const rot470 = (f) => JSON.parse(fs470.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", f), "utf8"));
+  const row470 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+  const full470 = (r) => Object.assign({ mult: null, times: 1, res: r.res || 0, note: r.note || "" }, r);
+  const axis470 = (rows) => JSON.parse(run(`(function(rows){
+    var r = runSimulation(rows);
+    return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+      var d = h.detail || {};
+      return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, critExp: d.critExp,
+               ids: ((h.buffIds || d.appliedBuffIds) || []) };
+    }) });
+  })(${JSON.stringify(rows)})`));
+  const has470 = (h, id) => !!(h && (h.ids || []).indexOf(id) >= 0);
+  const last470 = (r) => (r.hits || [])[(r.hits || []).length - 1] || {};
+  // 装面板（照 C498 的 withSpecs 形状：**先存 ECHO_CONFIG 原值、finally 里整键还原**）
+  const withSpecs470 = (specs, fn) => {
+    const keys = specs.map((s) => s.key);
+    const prev = JSON.parse(run(`JSON.stringify(${JSON.stringify(keys)}.reduce(function(o,k){ o[k] = ECHO_CONFIG[k] || null; return o; }, {}))`));
+    run(`(function(specs){ specs.forEach(function(s){ try { ensureChar(s.key); } catch (e) {}
+      var o = { set: s.set, slots: s.slots, weaponName: s.weaponName, fixedAtk: s.fixedAtk !== false,
+        weapon: s.weapon || 1, echo4c: s.echo4c !== false, chain: s.chain || 0, subTier: s.subTier || 7 };
+      if (s.mode) o.mode = s.mode;
+      if (s.er != null) o.er = Number(s.er);
+      ECHO_CONFIG[s.key] = o; }); })(${JSON.stringify(specs)})`);
+    const lit = JSON.stringify(prev);
+    try { return fn(); }
+    finally { run(`(function(p){ Object.keys(p).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(p[k])); }); })(${lit})`); }
+  };
+  // 静态条目：按 id 找 → 暂存 / 改坏 / 还原（D244：还原原语必须自证真的还原了 —— 每个编号尾部都比「还原后 == 起点」）
+  const bufStash470 = (id) => Number(run(`(function(id){ var b=(window.DATA_BUFFS||[]).filter(function(x){return x.id===id;})[0]; if(!b) return 0;
+    window.__c470b = window.__c470b || {}; window.__c470b[id] = JSON.stringify(b); return 1; })(${JSON.stringify(id)})`));
+  const bufPatch470 = (id, patch) => Number(run(`(function(id,patch){ var b=(window.DATA_BUFFS||[]).filter(function(x){return x.id===id;})[0]; if(!b) return 0;
+    Object.keys(patch).forEach(function(k){ if (patch[k] === null) delete b[k]; else b[k] = patch[k]; }); return 1; })(${JSON.stringify(id)},${JSON.stringify(patch)})`));
+  const bufReset470 = (id) => Number(run(`(function(id){ var b=(window.DATA_BUFFS||[]).filter(function(x){return x.id===id;})[0];
+    var s = window.__c470b && window.__c470b[id]; if(!b||!s) return 0;
+    var o = JSON.parse(s); Object.keys(b).forEach(function(k){ delete b[k]; }); Object.keys(o).forEach(function(k){ b[k] = o[k]; });
+    delete window.__c470b[id]; return 1; })(${JSON.stringify(id)})`));
+  // 规则：**按形状找**（D249 教训：C476 曾按 `rules[7]/[12]` 下标找 ⇒ 插一条就假红），不按下标
+  const ruleIdx470 = (cn, predSrc) => Number(run(`(function(cn){ var rs=((window.DATA_STATES||{})[cn]||{}).rules||[];
+    for (var i=0;i<rs.length;i++){ var r=rs[i]; if (${predSrc}) return i; } return -1; })(${JSON.stringify(cn)})`));
+  const ruleStash470 = (cn, i) => Number(run(`(function(cn,i){ var rs=((window.DATA_STATES||{})[cn]||{}).rules||[]; if(!rs[i]) return 0;
+    window.__c470r = window.__c470r || {}; window.__c470r[cn+':'+i] = JSON.stringify(rs[i]); return 1; })(${JSON.stringify(cn)},${i})`));
+  const rulePatch470 = (cn, i, patch) => Number(run(`(function(cn,i,patch){ var rs=((window.DATA_STATES||{})[cn]||{}).rules||[]; var r=rs[i]; if(!r) return 0;
+    Object.keys(patch).forEach(function(k){ if (patch[k] === null) delete r[k]; else r[k] = patch[k]; }); return 1; })(${JSON.stringify(cn)},${i},${JSON.stringify(patch)})`));
+  const ruleReset470 = (cn, i) => Number(run(`(function(cn,i){ var rs=((window.DATA_STATES||{})[cn]||{}).rules||[]; var s=window.__c470r && window.__c470r[cn+':'+i];
+    if(!rs[i]||!s) return 0; var o=JSON.parse(s);
+    Object.keys(rs[i]).forEach(function(k){ delete rs[i][k]; }); Object.keys(o).forEach(function(k){ rs[i][k]=o[k]; });
+    delete window.__c470r[cn+':'+i]; return 1; })(${JSON.stringify(cn)},${i})`));
+
+  // ── C500 · 焚羽猎魔之影（fylmzy，嘉贝莉娜，3 件套）─────────────────────────────
+  //  原文逐字（`声骸-套装.js:30`）：「角色造成声骸技能伤害时，重击伤害的暴击提升20%，持续6秒；造成重击伤害时，
+  //    声骸技能伤害的暴击提升20%，持续6秒。同时拥有两种效果时，自身热熔伤害提升16%。」
+  //  落地：①② 两条**静态条目**（落 crit + `onlyTypes` 收窄限定语；触发词是「造成…伤害」= 伤害类型口径 ⇒ 不加 castOnly）；
+  //        ③ 一条 `DATA_STATES.嘉贝莉娜` 规则（`hasBuff` 双窗口）。⚠ **pre 档写的 buff 默认不影响本击**
+  //        （`nowActive` 在 `Mech.pre` 之前就快照好了）⇒ 窗口取 `[t,t]` 时必须标 `buff[].thisHit:true`，
+  //        否则「写了没人读」（第一版就踩到了：p3c 一条都不进 buffIds，见报告 §过程）。
+  //  五组判据：① 形状（含 thisHit / 限定语 / 无死字段）② 两窗同时在才有 16% ③ 限定语有牙（摘 onlyTypes ⇒ 声骸那一击自己也吃）
+  //            ④ 双窗判据有牙（摘 hasBuff(p3b) ⇒ 单窗也吃）⑤ 套装门 + 卡网三张成对轴逐位一致
+  let c500 = false, n500 = "";
+  try {
+    const FA = "fylmzy_p3a", FB = "fylmzy_p3b", FC = "fylmzy_p3c";
+    const sh500 = JSON.parse(run(`(function(){
+      var all = window.DATA_BUFFS || [];
+      var g = function(id){ return all.filter(function(x){ return x.id === id; })[0] || null; };
+      var rs = ((window.DATA_STATES||{})['嘉贝莉娜']||{}).rules || [];
+      var rc = rs.filter(function(r){ return (r.buff||[]).some(function(b){ return b && b.id === ${JSON.stringify('__FC__')}; }); });
+      var es = (window.DATA_ECHOES||[]).filter(function(e){ return e.id === 'fylmzy'; })[0] || {};
+      return JSON.stringify({ a: g(${JSON.stringify('__FA__')}), b: g(${JSON.stringify('__FB__')}),
+        n: rc.length, cIf: rc[0] ? String(rc[0].if || '') : '', buff: rc[0] ? rc[0].buff[0] : null,
+        bThisHit: rc[0] ? !!rc[0].buff[0].thisHit : false,
+        p2: (es.p2 === undefined ? null : es.p2), p3: es.p3 || null });
+    })()`.replace("__FA__", FA).replace("__FB__", FB).replace("__FC__", FC)));
+    const shape500 = !!sh500.a && !!sh500.b && sh500.n === 1 && sh500.p2 === null
+      && sh500.a.chr === "嘉贝莉娜" && sh500.a.fromSet === "fylmzy" && sh500.a.zone === "crit"
+      && Math.abs(sh500.a.value - 0.20) < 1e-12 && sh500.a.dur === 6 && sh500.a.skill === "声骸"
+      && JSON.stringify(sh500.a.onlyTypes) === JSON.stringify(["重击"])
+      && !sh500.a.onStack && !sh500.a.onEffect && !sh500.a.skills
+      && sh500.b.chr === "嘉贝莉娜" && sh500.b.fromSet === "fylmzy" && sh500.b.zone === "crit"
+      && Math.abs(sh500.b.value - 0.20) < 1e-12 && sh500.b.dur === 6 && sh500.b.skill === "重击"
+      && JSON.stringify(sh500.b.onlyTypes) === JSON.stringify(["声骸"])
+      && !sh500.b.onStack && !sh500.b.onEffect && !sh500.b.skills
+      && sh500.cIf.indexOf(FA) >= 0 && sh500.cIf.indexOf(FB) >= 0 && /hasBuff\(/.test(sh500.cIf)
+      && !!sh500.buff && sh500.buff.thisHit === true && sh500.buff.zone === "elem"
+      && sh500.buff.elemType === "热熔" && Math.abs(sh500.buff.value - 0.16) < 1e-12;
+
+    const gb500 = card470("嘉贝莉娜").panel.spec;
+    const iC500 = ruleIdx470("嘉贝莉娜", "(r.buff||[]).some(function(b){return b && b.id === '" + FC + "';})");
+    const R500 = withSpecs470([{ ...gb500, chain: 0 }], () => {
+      const use = (mid) => [row470(0.5, "嘉贝莉娜", "a04"), row470(1.0, "嘉贝莉娜", mid), row470(1.5, "嘉贝莉娜", "a21")];
+      const both = axis470(use("a01"));                                  // a04 开①、a01 开② ⇒ a21 两窗都在
+      const only = axis470(use("a22"));                                  // a22（普攻伤害）不开② ⇒ a21 只有①
+      bufStash470(FA); bufPatch470(FA, { onlyTypes: null });
+      const noLimit = axis470([row470(0.5, "嘉贝莉娜", "a04")]);          // 反向③：摘限定语 ⇒ 声骸那一击自己也吃①
+      bufReset470(FA);
+      ruleStash470("嘉贝莉娜", iC500); rulePatch470("嘉贝莉娜", iC500, { if: "hasBuff('" + FA + "')" });
+      const single = axis470(use("a22"));                                // 反向④：只判① ⇒ 单窗也吃 16%
+      ruleReset470("嘉贝莉娜", iC500);
+      const back = axis470(use("a22"));
+      const off = withSpecs470([{ ...gb500, chain: 0, set: "smwgzy" }], () => axis470(use("a01")));
+      const back2 = axis470(use("a01"));
+      return { both: both, only: only, noLimit: noLimit, single: single, back: back, off: off, back2: back2 };
+    });
+    const b0 = R500.both.hits[0], b1 = R500.both.hits[1], b2 = R500.both.hits[2];
+    const o2 = R500.only.hits[2];
+    const AOk500 = iC500 >= 0
+      && !has470(b0, FA) && !has470(b0, FB) && !has470(b0, FC)   // 声骸那一击：① 的限定语是「重击伤害」⇒ 不吃
+      && has470(b1, FA) && has470(b1, FC) && !has470(b1, FB)     // 重击那一击：① 自己刚开的窗当刻生效；② 限定「声骸」⇒ 不吃
+      && has470(b2, FC) && !has470(b2, FA) && !has470(b2, FB)    // 普攻那一击：只有 ③
+      && !has470(o2, FC) && !has470(o2, FA) && !has470(o2, FB)   // 单窗半边：一条都没有
+      && Math.abs((b2.dmgMult - o2.dmgMult) - 0.16) < 1e-9
+      && Math.abs(b2.mult - o2.mult) < 1e-12
+      && b2.dmg > o2.dmg + 1e-6
+      && has470(R500.noLimit.hits[0], FA)                        // 反向③ 有牙
+      && has470(R500.single.hits[2], FC)                         // 反向④ 有牙
+      && Math.abs(R500.back.hits[2].dmg - o2.dmg) < 1e-9         // 还原逐位
+      && !has470(R500.off.hits[1], FA) && !has470(R500.off.hits[2], FC)   // 套装门
+      && Math.abs(R500.back2.cum - R500.both.cum) < 1e-9;
+    const fyB500 = rot470("嘉贝莉娜.fyBoth@c0.json"), fyO500 = rot470("嘉贝莉娜.fyOnly@c0.json"), fyF500 = rot470("嘉贝莉娜.fyOff@c0.json");
+    const replay500 = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+    const rB500 = replay500(fyB500), rO500 = replay500(fyO500), rF500 = replay500(fyF500);
+    const cardOk500 = fyB500.rows.length === 3 && fyO500.rows.length === 3 && fyF500.rows.length === 3
+      && Math.abs(last470(rB500).dmg - fyB500.expect.hits[fyB500.expect.hits.length - 1].dmg) < 5e-4
+      && Math.abs(last470(rO500).dmg - fyO500.expect.hits[fyO500.expect.hits.length - 1].dmg) < 5e-4
+      && Math.abs(last470(rF500).dmg - fyF500.expect.hits[fyF500.expect.hits.length - 1].dmg) < 5e-4
+      && (fyB500.expect.hits[fyB500.expect.hits.length - 1].buffIds || []).indexOf(FC) >= 0
+      && (fyO500.expect.hits[fyO500.expect.hits.length - 1].buffIds || []).indexOf(FC) < 0
+      && (fyF500.expect.hits[fyF500.expect.hits.length - 1].buffIds || []).indexOf(FA) < 0
+      && Math.abs((last470(rB500).dmgMult - last470(rO500).dmgMult) - 0.16) < 1e-9;
+    c500 = shape500 && AOk500 && cardOk500;
+    n500 = `①形状：①② zone=crit/0.20/6s、onlyTypes=${JSON.stringify(sh500.a.onlyTypes)}／${JSON.stringify(sh500.b.onlyTypes)}`
+      + `、③ 规则 ${sh500.n} 条且 thisHit=${sh500.bThisHit ? "✓" : "✗"}、成套无 p2（走 echoBonus 属性通道）`
+      + `｜②两窗同时在：末击 ${b2.dmg.toFixed(3)}（dmgMult ${b2.dmgMult.toFixed(3)}、吃③）vs 单窗 ${o2.dmg.toFixed(3)}`
+      + `（${o2.dmgMult.toFixed(3)}、不吃）⇒ 差 ${(b2.dmgMult - o2.dmgMult).toFixed(6)}（应 0.16）${AOk500 ? "✓" : "✗"}`
+      + `｜③摘 onlyTypes ⇒ 声骸那一击也吃①=${has470(R500.noLimit.hits[0], FA) ? "✓" : "✗"}`
+      + `｜④只判① ⇒ 单窗也吃 16%=${has470(R500.single.hits[2], FC) ? "✓" : "✗"}`
+      + `｜⑤套装门（换 smwgzy）三条全不出=${(!has470(R500.off.hits[1], FA) && !has470(R500.off.hits[2], FC)) ? "✓" : "✗"}`
+      + `；卡网 fyBoth/fyOnly/fyOff 末击与引擎逐位一致=${cardOk500 ? "✓" : "✗"}`;
+  } catch (e) { n500 = String(e.message); }
+  add("C500", "套装判据:焚羽猎魔之影3件套(v470)", c500, n500);
+
+  // ── C501 · 流金溯真之式（liujin，陆·赫斯，5 件套）────────────────────────────
+  //  原文逐字（`声骸-套装.js:23`）：「角色造成普攻伤害时，自身衍射伤害提升10%，该效果可叠加3层，持续5秒。
+  //    叠至3层时，施放共鸣解放时，普攻伤害加成提升40%。」
+  //  落地：前半段 = `DATA_STATES.陆·赫斯.stack.流金层`（v432 原语，**真层数**：3 层封顶 / 5 秒整窗刷新 / 每层 10%）；
+  //        后半段 = 同一声明里的一条规则（`when.cast:"共鸣解放"` + `if:"res.流金层 >= 3"` + `buff[].thisHit`）。
+  //        ⚠ 两句都只该对**穿了这套的人**成立，而声明侧 buff 没有 `fromSet` 字段 ⇒ 用一条 `zone:"utility"` 的
+  //        静态门条目 `liujin_own`（`fromSet:"liujin"`，判定仍由 `Engine.Buff.isActive` 唯一给出）当套装门，
+  //        叠层规则与后半段都用 `hasBuff('liujin_own')` 判它。
+  //  ★ 后半段原文**没给持续时间** ⇒ 按「该次施放」落（`start/end = t` + `thisHit`），不给它凭空编窗口；
+  //    口径登记在 `_work\v470-套装三套.md` §登记项（本组断言钉住 thisHit，防有人把窗口改长而不说）。
+  //  五组判据：① 形状（stack 三字段 / 门条目 / 两条规则的 when+if / thisHit / 无 skills 死字段）
+  //            ② 层数边界 2→3（+0.10 衍射 + 0.40 普攻）与每层常量（+0.10/层）③ 上限 3 层 + 5 秒窗过期
+  //            ④ 反向（拆 3 层门 / 拆套装门）⑤ 套装门 + 卡网三张成对轴逐位一致
+  let c501 = false, n501 = "";
+  try {
+    const LO = "liujin_own", LA = "liujin_p5a", LB = "liujin_p5b", LST = "流金层";
+    const sh501 = JSON.parse(run(`(function(){
+      var all = window.DATA_BUFFS || [];
+      var g = function(id){ return all.filter(function(x){ return x.id === id; })[0] || null; };
+      var st = ((window.DATA_STATES||{})['陆·赫斯']||{});
+      var rs = st.rules || [];
+      return JSON.stringify({
+        own: g('liujin_own'),
+        stk: (st.stack || {})['流金层'] || null,
+        gain: rs.filter(function(r){ return r.gain && r.gain['流金层']; })[0] || null,
+        p5b: rs.filter(function(r){ return (r.buff||[]).some(function(b){ return b && b.id === 'liujin_p5b'; }); })[0] || null,
+      });
+    })()`));
+    const pBuf501 = sh501.p5b ? (sh501.p5b.buff || []).filter((b) => b && b.id === LB)[0] : null;
+    const stkBuf501 = sh501.stk ? (sh501.stk.buff || [])[0] : null;
+    const shape501 = !!sh501.own && sh501.own.chr === "陆·赫斯" && sh501.own.fromSet === "liujin"
+      && sh501.own.zone === "utility" && !sh501.own.skills && !sh501.own.onStack && !sh501.own.onEffect
+      && !!sh501.stk && sh501.stk.max === 3 && sh501.stk.dur === 5 && String(sh501.stk.decay) === "refresh"
+      && (sh501.stk.buff || []).length === 1 && !!stkBuf501
+      && stkBuf501.id === LA && stkBuf501.zone === "elem" && stkBuf501.elemType === "衍射"
+      && Math.abs(stkBuf501.per - 0.10) < 1e-12
+      && !!sh501.gain && String(sh501.gain.phase) === "after"
+      && !!sh501.gain.when && sh501.gain.when.stype === "普攻" && !sh501.gain.when.skill && !sh501.gain.when.cast
+      && String(sh501.gain.if || "").indexOf(LO) >= 0 && !sh501.gain.skills
+      && !!sh501.p5b && String(sh501.p5b.phase) === "pre"
+      && !!sh501.p5b.when && sh501.p5b.when.cast === "共鸣解放"
+      && !sh501.p5b.when.skill && !sh501.p5b.when.skills
+      && String(sh501.p5b.if || "").indexOf(LST) >= 0 && String(sh501.p5b.if || "").indexOf(LO) >= 0
+      && !sh501.p5b.skills && !sh501.p5b.onlySkills
+      && !!pBuf501 && pBuf501.thisHit === true && pBuf501.zone === "skill" && pBuf501.type === "普攻"
+      && Math.abs(pBuf501.value - 0.40) < 1e-12;
+
+    const lh501 = card470("陆·赫斯").panel.spec;
+    const iG501 = ruleIdx470("陆·赫斯", "(r.gain && r.gain['" + LST + "'])");
+    const iP501 = ruleIdx470("陆·赫斯", "(r.buff||[]).some(function(b){return b && b.id === '" + LB + "';})");
+    const R501 = withSpecs470([{ ...lh501, chain: 0 }], () => {
+      const mkAxis = (n, lastT) => {
+        const ids = ["a01", "a02", "a03", "a04", "a01"];
+        const rows = [];
+        for (let i = 0; i < n; i++) rows.push(row470(0.5 + 0.5 * i, "陆·赫斯", ids[i % ids.length]));
+        rows.push(row470(lastT, "陆·赫斯", "r1"));
+        return rows;
+      };
+      const l3 = axis470(mkAxis(3, 2.0));        // 3 层 ⇒ 衍射 0.30 + 普攻 0.40
+      const l2 = axis470(mkAxis(2, 2.0));        // 2 层 ⇒ 衍射 0.20、3 层门不达
+      const l5 = axis470(mkAxis(5, 3.0));        // 5 记普攻 ⇒ 上限 3 层（不许叠到 0.50）
+      const late = axis470(mkAxis(3, 9.0));      // 末记普攻后隔 7.5 秒（> 5 秒窗）⇒ 层已过期
+      const off = withSpecs470([{ ...lh501, chain: 0, set: "yongzhu" }], () => axis470(mkAxis(3, 2.0)));
+      ruleStash470("陆·赫斯", iP501); rulePatch470("陆·赫斯", iP501, { if: "hasBuff('" + LO + "')" });
+      const rev2 = axis470(mkAxis(2, 2.0));      // 反向①：拆 3 层门 ⇒ 2 层也吃 +40%
+      ruleReset470("陆·赫斯", iP501);
+      ruleStash470("陆·赫斯", iG501); rulePatch470("陆·赫斯", iG501, { if: null });
+      const revSet = withSpecs470([{ ...lh501, chain: 0, set: "yongzhu" }], () => axis470(mkAxis(3, 2.0)));
+      ruleReset470("陆·赫斯", iG501);            // 反向②：拆套装门 + 换套装 ⇒ 层照叠
+      const back = axis470(mkAxis(3, 2.0));
+      return { l3: l3, l2: l2, l5: l5, late: late, off: off, rev2: rev2, revSet: revSet, back: back };
+    });
+    const L3 = last470(R501.l3), L2 = last470(R501.l2), L5 = last470(R501.l5);
+    const LAte = last470(R501.late), LOff = last470(R501.off);
+    const BOk501 = iG501 >= 0 && iP501 >= 0
+      && has470(L3, LA) && has470(L3, LB)                 // 3 层：两半都在
+      && has470(L2, LA) && !has470(L2, LB)                // 2 层：只有前半段
+      && !has470(LOff, LA) && !has470(LOff, LB) && has470(LOff, LO) === false
+      && !has470(LAte, LA) && !has470(LAte, LB)           // 5 秒窗已过期
+      && Math.abs((L3.dmgMult - L2.dmgMult) - 0.50) < 1e-9   // +0.10 衍射（3 层 vs 2 层）+ 0.40 普攻
+      && Math.abs((L2.dmgMult - LOff.dmgMult) - 0.20) < 1e-9 // 2 层 = 0.20 衍射
+      && Math.abs((L3.dmgMult - LOff.dmgMult) - 0.70) < 1e-9
+      && Math.abs(L5.dmgMult - L3.dmgMult) < 1e-12           // 上限 3 层：5 记普攻不许叠到 0.50
+      && has470(R501.l3.hits[2], LA) && !has470(R501.l3.hits[0], LA)  // 第 1 击无层（本击叠的层下一击起生效）
+      && Math.abs((R501.l3.hits[2].dmgMult - R501.l3.hits[1].dmgMult) - 0.10) < 1e-9  // 每层恰好 0.10
+      && Math.abs(L3.mult - L2.mult) < 1e-12;
+    const COk501 = has470(last470(R501.rev2), LB)                       // 拆 3 层门 ⇒ 2 层也吃（有牙）
+      && has470(last470(R501.revSet), LA)                               // 拆套装门 ⇒ 换套也叠层（有牙）
+      && Math.abs(last470(R501.back).dmg - L3.dmg) < 1e-9               // 还原逐位
+      && !has470(last470(R501.back), LB) === false;
+    const lj3 = rot470("陆·赫斯.lj3@c0.json"), lj2 = rot470("陆·赫斯.lj2@c0.json"), ljOff = rot470("陆·赫斯.ljOff@c0.json");
+    const replay501 = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+    const r3 = replay501(lj3), r2 = replay501(lj2), rO = replay501(ljOff);
+    const cardOk501 = lj3.rows.length === 4 && lj2.rows.length === 3 && ljOff.rows.length === 4
+      && Math.abs(last470(r3).dmg - lj3.expect.hits[lj3.expect.hits.length - 1].dmg) < 5e-4
+      && Math.abs(last470(r2).dmg - lj2.expect.hits[lj2.expect.hits.length - 1].dmg) < 5e-4
+      && Math.abs(last470(rO).dmg - ljOff.expect.hits[ljOff.expect.hits.length - 1].dmg) < 5e-4
+      && (lj3.expect.hits[lj3.expect.hits.length - 1].buffIds || []).indexOf(LB) >= 0
+      && (lj2.expect.hits[lj2.expect.hits.length - 1].buffIds || []).indexOf(LB) < 0
+      && (ljOff.expect.hits[ljOff.expect.hits.length - 1].buffIds || []).indexOf(LA) < 0
+      && Math.abs((last470(r3).dmgMult - last470(r2).dmgMult) - 0.50) < 1e-9;
+    c501 = shape501 && BOk501 && COk501 && cardOk501;
+    n501 = `①形状：stack.流金层 max=${sh501.stk && sh501.stk.max}/dur=${sh501.stk && sh501.stk.dur}/${sh501.stk && sh501.stk.decay}、`
+      + `每层 per=${stkBuf501 && stkBuf501.per}；门条目 ${LO} zone=${sh501.own && sh501.own.zone}；p5b thisHit=${pBuf501 && pBuf501.thisHit ? "✓" : "✗"}`
+      + `｜②层数边界：3 层 ${L3.dmg.toFixed(3)}（dmgMult ${L3.dmgMult.toFixed(3)}）／2 层 ${L2.dmg.toFixed(3)}（${L2.dmgMult.toFixed(3)}）`
+      + `／0 层 ${LOff.dmg.toFixed(3)}（${LOff.dmgMult.toFixed(3)}）⇒ 差 ${(L3.dmgMult - L2.dmgMult).toFixed(6)}（应 0.50）`
+      + `、${(L2.dmgMult - LOff.dmgMult).toFixed(6)}（应 0.20）${BOk501 ? "✓" : "✗"}、每层 ${(R501.l3.hits[2].dmgMult - R501.l3.hits[1].dmgMult).toFixed(6)}（应 0.10）`
+      + `｜③5 记普攻仍 3 层（${L5.dmgMult.toFixed(3)} = 3 层）、5 秒窗过期 ${LAte.dmg.toFixed(3)}（无层）`
+      + `｜④反向：拆 3 层门 ⇒ 2 层也吃=${has470(last470(R501.rev2), LB) ? "✓" : "✗"}、拆套装门 ⇒ 层照叠=${has470(last470(R501.revSet), LA) ? "✓" : "✗"}`
+      + `｜⑤卡网 lj3/lj2/ljOff 与引擎逐位一致=${cardOk501 ? "✓" : "✗"}`;
+  } catch (e) { n501 = String(e.message); }
+  add("C501", "套装判据:流金溯真之式5件套(v470)", c501, n501);
+
+  // ── C502 · 奔狼燎原之焰（bllyzy，露帕，5 件套）──────────────────────────────
+  //  原文逐字（`声骸-套装.js:29`）：「施放共鸣解放时，队伍中角色热熔伤害提升15%，自身共鸣解放伤害提升20%，持续35秒。」
+  //  落地：两条静态条目 —— 前半句原文写了「**队伍中角色**」⇒ `team:true`（D246：原文没写「队伍中角色」**不许**挂 team，
+  //    反过来写了就必须挂，否则队友那 15% 会漏）；后半句写「**自身**」⇒ 不挂 team，只给露帕自己，且落 `zone:"skill"`+`type:"共鸣解放"`。
+  //  五组判据：① 形状（team/限定词/两条 id 唯一，套装无 p2 条目）② 窗口（r01/r21 吃、e22 不吃）
+  //            ③ 自身半 + 队伍半的**乘法关系**（dmgMult 差 0.35 = 0.15 衍射 + 0.20 普攻…✗ 是「共鸣解放」类型桶）
+  //            ④ 反向①：`chr` 改成 `"*"` ⇒ 队友的共鸣解放也能开窗（白吃）；反向②：摘 `team` ⇒ 队友丢那 15%、自己不受影响
+  //            ⑤ 套装门（换 rslg）+ 卡网 blWin/blOff 与引擎逐位一致
+  let c502 = false, n502 = "";
+  try {
+    const BA = "bllyzy_p5a", BB = "bllyzy_p5b";
+    const sh502 = JSON.parse(run(`(function(){
+      var all = window.DATA_BUFFS || [];
+      var g = function(id){ return all.filter(function(x){ return x.id === id; })[0] || null; };
+      var es = (window.DATA_ECHOES||[]).filter(function(e){ return e.id === 'bllyzy'; })[0] || {};
+      return JSON.stringify({ a: g('bllyzy_p5a'), b: g('bllyzy_p5b'),
+        p2: (es.p2 === undefined ? null : es.p2), p5: es.p5 || null,
+        ids: all.filter(function(x){ return x.id && x.id.indexOf('bllyzy') === 0; }).map(function(x){ return x.id; }).sort() });
+    })()`));
+    const shape502 = !!sh502.a && !!sh502.b
+      && sh502.a.chr === "露帕" && sh502.a.fromSet === "bllyzy" && sh502.a.skill === "共鸣解放"
+      && sh502.a.zone === "elem" && sh502.a.elemType === "热熔" && Math.abs(sh502.a.value - 0.15) < 1e-12
+      && sh502.a.dur === 35 && sh502.a.team === true
+      && !sh502.a.skills && !sh502.a.onStack && !sh502.a.onEffect
+      && sh502.b.chr === "露帕" && sh502.b.fromSet === "bllyzy" && sh502.b.skill === "共鸣解放"
+      && sh502.b.zone === "skill" && sh502.b.type === "共鸣解放" && Math.abs(sh502.b.value - 0.20) < 1e-12
+      && sh502.b.dur === 35 && !sh502.b.team && !sh502.b.scope && !sh502.b.forChr
+      && String(sh502.p2 || "").indexOf("热熔") >= 0            // 2 件套走 echoBonus 属性通道
+      && JSON.stringify(sh502.ids) === JSON.stringify([BA, BB]);  // 只有这两条（没有 p2 条目 = 没有双算）
+
+    const lp502 = card470("露帕").panel.spec, gb502 = card470("嘉贝莉娜").panel.spec;
+    const rotRows502 = () => [row470(0.4, "露帕", "变1"), row470(0.8, "露帕", "e22"),
+      row470(1.5, "露帕", "r01"), row470(2.5, "露帕", "r21"), row470(3.5, "露帕", "延1")];
+    const R502 = withSpecs470([{ ...lp502, chain: 0 }, { ...gb502, chain: 0 }], () => {
+      const solo = axis470(rotRows502());
+      const off = withSpecs470([{ ...lp502, chain: 0, set: "rslg" }, { ...gb502, chain: 0 }], () => axis470(rotRows502()));
+      const mate = axis470([row470(0.3, "露帕", "r21"), row470(1.0, "嘉贝莉娜", "a21")]);
+      const mateNoCast = axis470([row470(0.3, "露帕", "e22"), row470(1.0, "嘉贝莉娜", "a21")]);
+      bufStash470(BA); bufPatch470(BA, { chr: "*" });
+      const star = axis470([row470(0.25, "嘉贝莉娜", "r1"), row470(0.6, "露帕", "e22"), row470(1.4, "嘉贝莉娜", "a21")]);
+      bufReset470(BA);
+      const starBack = axis470([row470(0.25, "嘉贝莉娜", "r1"), row470(0.6, "露帕", "e22"), row470(1.4, "嘉贝莉娜", "a21")]);
+      bufStash470(BA); bufPatch470(BA, { team: null });
+      const noTeam = axis470([row470(0.3, "露帕", "r21"), row470(1.0, "嘉贝莉娜", "a21")]);
+      const noTeamSelf = axis470([row470(0.3, "露帕", "r21")]);
+      bufReset470(BA);
+      const back = axis470([row470(0.3, "露帕", "r21"), row470(1.0, "嘉贝莉娜", "a21")]);
+      return { solo: solo, off: off, mate: mate, mateNoCast: mateNoCast, star: star,
+        starBack: starBack, noTeam: noTeam, noTeamSelf: noTeamSelf, back: back };
+    });
+    const s0 = R502.solo.hits[0], s1 = R502.solo.hits[1], s2 = R502.solo.hits[2], s3 = R502.solo.hits[3];
+    const o2 = R502.off.hits[2], o3 = R502.off.hits[3];
+    const WOk502 = !has470(s1, BA) && !has470(s1, BB)          // e22（共鸣技能）不开窗
+      && has470(s2, BA) && has470(s2, BB)                      // r01（共鸣解放）开窗，当刻生效
+      && has470(s3, BA) && has470(s3, BB)                      // r21 在 35 秒窗内
+      && !has470(o2, BA) && !has470(o3, BA)                     // 换 rslg ⇒ 一条都不给
+      && Math.abs((s3.dmgMult - o3.dmgMult) - 0.35) < 1e-9      // 自身：0.15 衍射 + 0.20 共鸣解放桶
+      && Math.abs((s2.dmgMult - o2.dmgMult) - 0.35) < 1e-9;
+    const m1 = R502.mate.hits[1], n1 = R502.mateNoCast.hits[1];
+    const TOk502 = has470(m1, BA) && !has470(n1, BA)
+      && Math.abs((m1.dmgMult - n1.dmgMult) - 0.15) < 1e-9      // 队友（热熔）吃的是队伍半那 0.15
+      && m1.dmg > n1.dmg + 1e-6;
+    // 白吃反向（D236/D242）：把 `chr` 改成 `"*"` ⇒ 开窗主体退化成「队里有人穿」⇒ 嘉贝莉娜自己施放的共鸣解放
+    // 也会给窗（她那记 r1 之后的 a21 就吃上 15%）—— 必须**真的**白吃，否则说明这条反向没打到生产件；
+    // 还原后必须回到「不吃」（窗口只由露帕开）。
+    const c502Checks = WOk502 && TOk502
+      && has470(R502.star.hits[2], BA)                          // chr:"*" ⇒ 白吃（判据有牙）
+      && !has470(R502.starBack.hits[2], BA)                     // 还原 ⇒ 退回不吃
+      && !has470(R502.noTeam.hits[1], BA)                       // 摘 team ⇒ 队友丢
+      && has470(R502.noTeamSelf.hits[0], BA)                    // 自己不受影响
+      && Math.abs(R502.back.hits[1].dmg - R502.mate.hits[1].dmg) < 1e-9;
+    const blW = card470("露帕").comps.filter((c) => c.id === "comp/露帕~嘉贝莉娜/a21/blWin")[0];
+    const blOffCard = rot470("露帕.blOff@c0.json"), luRot = rot470("露帕.json");
+    const replay502 = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
+    const rOff = replay502(blOffCard), rRot = replay502(luRot);
+    const mateReplay = (() => {
+      const specs = blW.panels.map((p) => p.spec);
+      return withSpecs470(specs, () => {
+        const a = axis470(blW.axis.map(full470)), b = axis470(blW.soloAxis.map(full470));
+        return { t: last470(a).dmg, s: last470(b).dmg };
+      });
+    })();
+    const cardOk502 = Math.abs(mateReplay.t - blW.expect.targetDmg) < 5e-4
+      && Math.abs(mateReplay.s - blW.expect.soloDmg) < 5e-4
+      && (blW.expect.targetBuffIds || []).indexOf(BA) >= 0
+      && (blOffCard.expect.hits || []).every((h) => (h.buffIds || []).indexOf(BA) < 0 && (h.buffIds || []).indexOf(BB) < 0)
+      && Math.abs(last470(rOff).dmg - blOffCard.expect.hits[blOffCard.expect.hits.length - 1].dmg) < 5e-4
+      && Math.abs(last470(rRot).dmg - luRot.expect.hits[luRot.expect.hits.length - 1].dmg) < 5e-4
+      && luRot.expect.cum > blOffCard.expect.cum + 1;
+    c502 = shape502 && c502Checks && cardOk502;
+    n502 = `①形状：p5a team=${sh502.a && sh502.a.team}/elem 热熔 0.15/35s、p5b zone=${sh502.b && sh502.b.zone}+type=${sh502.b && sh502.b.type} 0.20、`
+      + `套装 id 只有 ${JSON.stringify(sh502.ids)}（无 p2 条目 ⇒ 2 件套仍走 echoBonus）`
+      + `｜②窗口：e22 不吃 ${s1.dmg.toFixed(3)}／r01 ${s2.dmg.toFixed(3)}／r21 ${s3.dmg.toFixed(3)}；换 rslg 后 r01 ${o2.dmg.toFixed(3)}／r21 ${o3.dmg.toFixed(3)}`
+      + `⇒ 自半 dmgMult 差 ${(s3.dmgMult - o3.dmgMult).toFixed(6)}（应 0.35）${WOk502 ? "✓" : "✗"}`
+      + `｜③队友半：嘉贝莉娜 a21 ${m1.dmg.toFixed(3)}（吃）vs ${n1.dmg.toFixed(3)}（不吃）⇒ 差 ${(m1.dmgMult - n1.dmgMult).toFixed(6)}（应 0.15）${TOk502 ? "✓" : "✗"}`
+      + `｜④反向：换 rslg 后一条不出=${!has470(R502.off.hits[2], BA) ? "✓" : "✗"}、摘 team ⇒ 队友丢 ${!has470(R502.noTeam.hits[1], BA) ? "✓" : "✗"}／自己不受影响 ${has470(R502.noTeamSelf.hits[0], BA) ? "✓" : "✗"}`
+      + `、还原逐位=${Math.abs(R502.back.hits[1].dmg - R502.mate.hits[1].dmg) < 1e-9 ? "✓" : "✗"}`
+      + `｜⑤卡网 blWin 吃/中 ${blW.expect.targetDmg}／${blW.expect.soloDmg}（比值 ${blW.expect.ratio}）与引擎逐位一致=${cardOk502 ? "✓" : "✗"}`;
+  } catch (e) { n502 = String(e.message); }
+  add("C502", "套装判据:奔狼燎原之焰5件套(v470)", c502, n502);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

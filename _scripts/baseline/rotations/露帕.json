@@ -188,8 +188,8 @@
  ],
  "why": "最短输出轴（5 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 155526,
-  "cumRaw": 155525.708,
+  "cum": 172425,
+  "cumRaw": 172425.49,
   "hits": [
    {
     "sid": "变1",
@@ -212,8 +212,10 @@
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 48713.303,
+    "dmg": 56126.197,
     "buffIds": [
+     "bllyzy_p5a",
+     "bllyzy_p5b",
      "wp:露帕:0",
      "wp:露帕:1",
      "wp:露帕:top:atk"
@@ -222,8 +224,10 @@
    {
     "sid": "r21",
     "idx": 4,
-    "dmg": 65052.949,
+    "dmg": 74539.838,
     "buffIds": [
+     "bllyzy_p5a",
+     "bllyzy_p5b",
      "lp_hunt_atk",
      "lp_hunt_elem",
      "lp_rong_res",
@@ -237,6 +241,8 @@
     "idx": 5,
     "dmg": 0,
     "buffIds": [
+     "bllyzy_p5a",
+     "bllyzy_p5b",
      "lp_hunt_atk",
      "lp_hunt_elem",
      "lp_rong_res",
