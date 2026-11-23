@@ -6837,10 +6837,16 @@
             existed.start = _winS; existed.end = _winE;
             // ★ v433：新一次激活 → 「延长次数」清零（`extend.max` 是**每次激活**的额度）
             if (existed.ext) existed.extN = 0;
+            // ★ v482（112 号 J-37）：`ext` 的另外两本账也跟着**每次激活**重置 ——
+            //   `extFrom` = 这条窗是哪一击开的（`noSelf` 用它挡住「开窗那一击自延长」）；
+            //   `extLast` = 上一次成功延长的时刻（`icd` 用它判「每 0.5 秒可触发 1 次」）。
+            //   ⚠ 窗**内**的刷新（上面那一支）**不**重置这两本账：那一刻「该效果」已经在持续期间了，
+            //     原文「该效果持续期间…将延长4秒」对它是成立的（不是开窗那一击）。
+            if (existed.ext) { existed.extFrom = ev.t; existed.extLast = null; }
           }
         } else {
           var _nb0 = Object.assign({}, b, { start: _winS, end: _winE });
-          if (b.ext) _nb0.extN = 0;
+          if (b.ext) { _nb0.extN = 0; _nb0.extFrom = ev.t; _nb0.extLast = null; }
           buffMap.set(b.id, _nb0);
         }
         if (b.erConv) _erConvIds.push(b.id);
@@ -6859,17 +6865,39 @@
           ? _evSd.castTypes : [String((_evSd && _evSd.type) || "")];
         for (var _ebx of buffMap.values()) {
           if (!_ebx.ext) continue;
+          /* ★ v482（112 号 J-37）：三个 **opt-in** 收窄 + 一个「伤害类型」口径 —— 不写就与 v433 的武器口径
+             （只认施放类型、不带归属/自延长/ICD）**逐位相同**，所以既有 `诸方玄枢` 那条一个数字都没动。
+             · `own:true`   只有**受益者本人**造成这类伤害才延长（归属判据与 v474 同源：`instOf` + `chrSame`）。
+                            原文「**角色**造成共鸣解放伤害时」的主语 = 持有该效果的人，队友的共鸣解放不该续她的窗。
+             · `noSelf:true` **开窗/重开那一击不自延长**（原文「该效果**持续期间**…时，将延长4秒」）。
+                            v433 靠「ext 循环在主循环**之后**」挡住过同一件事，但那只对「开窗技能 ≠ 延长技能」成立
+                            （武器：开窗=共鸣解放、延长=共鸣技能）；本条的延长触发与开窗是**同一个技能**
+                            ⇒ 只靠位置挡不住（会立刻 6 秒变 10 秒 = 系统性多算），必须显式记 `extFrom`。
+             · `icd:0.5`    原文「每0.5秒可触发1次」；判据与规则侧 ICD 逐字同源 `(ev.t - extLast) < icd`，
+                            **不加任何 epsilon**（D221：时序型比较照抄既有档位）。
+             · `kind:"dmg"` 触发面按「伤害类型 ∪ 施放类型」判（与 `isActive` 的 `skill:"<类型词>"` 同一句，D233）；
+                            缺省仍只认施放类型（武器那条原文写的是「**施放**共鸣技能时」）。
+             ⚠ 为什么不复用 `isActive`：它按**单条 buff**判定（还带链门/状态门/套装门），而这里是「任何一条带 ext
+               的窗」的通用循环；只把「类型词 → 本次命中的类型集合」这两行照抄过来，判据本身是同一条（D233）。 */
+          if (_ebx.ext.own && !chrSame(_ebx.instOf || _ebx.chr, ev.chr)) continue;
+          if (_ebx.ext.noSelf && _ebx.extFrom != null && !(ev.t > _ebx.extFrom)) continue;
+          var _extTypes = (_ebx.ext.kind === "dmg" && _evSd)
+            ? Array.from(new Set(((_evSd.types && _evSd.types.length) ? _evSd.types : [_evSd.type]).concat(_evSd.castTypes || [])))
+            : _extCast;
           var _wantCast = Array.isArray(_ebx.ext.cast) ? _ebx.ext.cast : [_ebx.ext.cast];
           var _castHit = false;
           for (var _wc = 0; _wc < _wantCast.length; _wc++) {
-            if (_extCast.indexOf(String(_wantCast[_wc])) >= 0) { _castHit = true; break; }
+            if (_extTypes.indexOf(String(_wantCast[_wc])) >= 0) { _castHit = true; break; }
           }
           if (!_castHit) continue;
           if (ev.t < _ebx.start || ev.t > _ebx.end) continue;
           var _extN = Number(_ebx.extN || 0);
           if (_extN >= Number(_ebx.ext.max || 0)) continue;
+          var _extIcd = Number(_ebx.ext.icd || 0);
+          if (_extIcd > 0 && _ebx.extLast != null && (ev.t - _ebx.extLast) < _extIcd) continue;
           _ebx.end += Number(_ebx.ext.plus || 0);
           _ebx.extN = _extN + 1;
+          if (_extIcd > 0) _ebx.extLast = ev.t;
           n++;
         }
       }

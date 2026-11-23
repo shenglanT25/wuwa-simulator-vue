@@ -363,16 +363,26 @@ for (const b of BUFFS) {
         }
       }
       // ③ 这条状态是否真的被声明过（写错名字 ⇒ 恒 off，而且没有人会告诉你）
-      const _declOf = {};
+      //   ★ v482（112 号 J-38）：**通用声明块 `DATA_STATES_GENERIC`** 也是一处合法声明来源 ——
+      //     块里的 `stack.*` / `res` 会按 `whenSet` 实例化进**每个穿戴者**的 `st`（v481 `_defWithGen`），
+      //     所以 `xlls_p5b_{chr}` 的 `resGate.res="落雪"` 由 `xlls_p5` 块声明，不能再按「逐角色」判死。
+      //     判据仍要有牙：**两边都没声明** ⇒ H（名字写错/块被删）；有块时才对「主语是否声明过」放宽。
+      const _declOf = {}, _genDeclOf = {};
       for (const _cn of Object.keys(STATES)) {
         if (_cn.charAt(0) === "_") continue;
         const _stx = STATES[_cn] || {};
         for (const rid of Object.keys(_stx.res || {})) _declOf[rid] = (_declOf[rid] || []).concat([_cn]);
         for (const rid of Object.keys(_stx.stack || {})) _declOf[rid] = (_declOf[rid] || []).concat([_cn]);
       }
-      if (!_declOf[res]) {
-        hard("S2", `${b.id} resGate.res="${res}" 在 DATA_STATES 里没有任何角色声明过（res 与 stack 都没有）⇒ Mech.stackLive 返回 null ⇒ 条目**恒不生效**`);
-      } else if (_subj && _declOf[res].indexOf(canonKey(_subj)) < 0) {
+      for (const _g of (W.DATA_STATES_GENERIC || [])) {
+        if (!_g || _g.disabled) continue;
+        const _gt = `DATA_STATES_GENERIC["${String((_g && _g.id) || "?")}"]`;
+        for (const rid of Object.keys(_g.res || {})) _genDeclOf[rid] = (_genDeclOf[rid] || []).concat([_gt]);
+        for (const rid of Object.keys(_g.stack || {})) _genDeclOf[rid] = (_genDeclOf[rid] || []).concat([_gt]);
+      }
+      if (!_declOf[res] && !_genDeclOf[res]) {
+        hard("S2", `${b.id} resGate.res="${res}" 在 DATA_STATES（含通用声明块）里都没有被声明过（res 与 stack 都没有）⇒ Mech.stackLive 返回 null ⇒ 条目**恒不生效**`);
+      } else if (_subj && !_genDeclOf[res] && _declOf[res].indexOf(canonKey(_subj)) < 0) {
         hard("S2", `${b.id} resGate 的主语「${canonKey(_subj)}」没有声明状态 "${res}"（声明者只有 ${_declOf[res].join("/")}）⇒ 该角色恒不生效`);
       }
     }
@@ -424,22 +434,30 @@ for (const b of BUFFS) {
           }
         }
       }
-      // ④ 门条目 ↔ 块：whenSet 有值 ⇒ 必须有「通配 + wear + utility + fromSet=whenSet」的门，
-      //    并且块内规则**真的引用**它（`hasBuff('<whenSet>_own_' + …)`）。缺任一半都判红。
+      // ④ 门条目 ↔ 块：两种合法形状（v482 收窄，见下），两种错法都判 H。
+      //   · **有门**（`chr:"*"` + `wear:true` + `zone:"utility"` + id 带 `{chr}` + `fromSet=whenSet`）⇒
+      //     块内规则**必须真的引用**它（`hasBuff('<whenSet>_own_' + selfCN)`），否则门是死数据。
+      //   · **无门**（v482 新增的合法形状，第一个用户 = `xlls_p5`）⇒ 块内规则**一处都不许引用**
+      //     `<whenSet>_own_` 门；此时「谁来实例化」完全由 `whenSet` 决定（判据唯一出处
+      //     `Engine.Buff.wearsSet`），规则不需要声明侧门 —— 写门却没有条目反而是**恒 false**（D249 形状）。
+      //   ⚠ 为什么允许无门：`xlls` 的【落雪】只能靠规则（`effectNotice` 拿状态）获得，语义上没有任何
+      //     「声明侧套装门」要读；而补一条 utility 门条目会把它加进每个穿戴者的 `buffIds` ⇒ 既有卡
+      //     账本漂移、等价重构证明直接失效（v482 报告 §2.3）。两半仍然都有牙：
+      //     「引用了门却没条目」与「有条目却没人引用」各判一条 H（反向实测见 C517 / v482 报告 §5）。
       if (g.whenSet) {
         const gate = BUFFS.filter((b) => b && b.chr === "*" && b.wear === true && b.zone === "utility"
           && b.fromSet === String(g.whenSet) && String(b.id || "").indexOf("{chr}") >= 0);
-        if (!gate.length) {
-          hard("S2", `${gtag}.whenSet="${g.whenSet}" 没有对应的**通用套装门**静态条目（要 chr:"*" + wear:true + zone:"utility" + id 带 {chr}）`
-            + `⇒ 声明侧 hasBuff 恒 false，通用块等于没接`);
-        } else {
+        const conv = String(g.whenSet) + "_own_";
+        const refdAny = (g.rules || []).some((r) => [r.if, ..._buffStrs(r)]
+          .some((s) => typeof s === "string"
+            && (s.indexOf(conv + "' + selfCN") >= 0 || s.indexOf(conv + '" + selfCN') >= 0)));
+        if (!gate.length && refdAny) {
+          hard("S2", `${gtag} 的规则引用了 \`hasBuff('${conv}…' + selfCN)\`，但没有对应的**通用套装门**静态条目`
+            + `（要 chr:"*" + wear:true + zone:"utility" + id 带 {chr}）⇒ 声明侧 hasBuff 恒 false，通用块等于没接`);
+        } else if (gate.length && !refdAny) {
           const gatePrefix = String(gate[0].id).split("{chr}")[0];
-          const refd = (g.rules || []).some((r) => [r.if, ..._buffStrs(r)]
-            .some((s) => typeof s === "string" && s.indexOf(gatePrefix + "' + selfCN") >= 0));
-          if (!refd) {
-            hard("S2", `${gtag} 的规则里没有任何 \`hasBuff('${gatePrefix}' + selfCN)\` —— 门条目 ${gate[0].id} 成了死数据`
-              + `（通用块的层数会在没人穿这套时也照叠，或规则永远拿不到门）`);
-          }
+          hard("S2", `${gtag} 的规则里没有任何 \`hasBuff('${gatePrefix}' + selfCN)\` —— 门条目 ${gate[0].id} 成了死数据`
+            + `（通用块的层数会在没人穿这套时也照叠，或规则永远拿不到门）`);
         }
       }
     }

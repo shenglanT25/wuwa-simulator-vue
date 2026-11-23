@@ -5,11 +5,11 @@
  "canonKey": "洛瑟菈",
  "elem": "冷凝",
  "role": "副C/辅助（",
- "generatedAt": "2026-11-23T23:30:27.598Z",
+ "generatedAt": "2026-11-23T23:48:00.300Z",
  "engine": {
-  "git": "ef495ae",
+  "git": "37c752a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "783345c1ca612c354656290df1aa0824a24dd61b6288c388232d92fcbf4fb679",
+  "htmlSha": "64902ee900b4511e43ef3a28a98d6f03cfc459c1f1e56f8ea1e6e8300e049843",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258

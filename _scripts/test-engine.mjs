@@ -25090,7 +25090,12 @@ ${INJ}
         hasLive: !!(window.Mech && typeof Mech.stackLive === 'function'),
         gateBuffs: all.filter(function(b){ return b.resGate; }).map(function(b){ return b.id; }),
         p5b: pick(${JSON.stringify(XL5)}), p5c: pick(${JSON.stringify(XLC5)}),
-        luo: g('洛瑟菈'), fei: g('绯雪'), sui: g('穗穗')
+        luo: g('洛瑟菈'), fei: g('绯雪'), sui: g('穗穗'),
+        gen: (function(){
+          var G = (window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id === 'xlls_p5'; })[0] || null;
+          return G ? { id: G.id, whenSet: G.whenSet, lx: (G.stack||{})['落雪'] || null,
+            icd: (G.res||{}).luoxueIcd || null, rules: (G.rules||[]).length } : null;
+        })()
       });
     })()`));
     const html515 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -25110,11 +25115,19 @@ ${INJ}
     const p5cOK515 = !!sh515.p5c && sh515.p5c.chr === "*" && sh515.p5c.fromSet === "xlls" && sh515.p5c.wear === true
       && ((sh515.p5c.resGate || {}).res === "落雪") && sh515.p5c.skill === "延1" && sh515.p5c.dur === 15
       && sh515.p5c.zone === "elem" && sh515.p5c.elemType === "冷凝" && Math.abs(sh515.p5c.value - 0.25) < 1e-12;
-    const stOK515 = ["luo", "fei", "sui"].every((k) => {
-      const o = sh515[k];
-      return o.stack.indexOf("落雪") >= 0 && !!o.lx && o.lx.max === 1 && o.lx.dur === 15
-        && String(o.lx.decay) === "refresh" && !!o.icd && o.icd.init === -99;
-    });
+    // ★ v482（112 号 J-38）：【落雪】状态机已从三份**逐角色复制**迁到通用声明块 `xlls_p5`
+    //   ⇒ 本节改成「块在位且形状逐项不变」＋「三原角色的副本已物理删除」（迁移彻底性由 C517 逐条取证）。
+    //   真正的判据仍是 ②③④⑤ 那四组（状态门三态 / 数字档 / 25 秒 ICD / 两半互斥），一位没放宽。
+    const stOK515 = (function () {
+      const g = sh515.gen;
+      const gone = ["luo", "fei", "sui"].every((k) => {
+        const o = sh515[k];
+        return o.stack.indexOf("落雪") < 0 && !o.icd;
+      });
+      return !!g && g.whenSet === "xlls" && !!g.lx && g.lx.max === 1 && g.lx.dur === 15
+        && String(g.lx.decay) === "refresh" && !g.lx.buff
+        && !!g.icd && g.icd.init === -99 && g.rules === 3 && gone;
+    })();
     const shape515 = sh515.hasFail && sh515.hasWho && sh515.hasLive && srcOk515 && p5bOK515 && p5cOK515 && stOK515
       && JSON.stringify(sh515.gateBuffs.slice().sort()) === JSON.stringify([XL5, XLC5].sort());   // 全库只有这两条用它
     // ---- ② 判据三态（直调 isActive）----
@@ -25164,13 +25177,16 @@ ${INJ}
     const revGate515 = has470(H2(gateOff515, 0), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 0))
       && Math.abs(gateBack515.cum - g3.cum) < 1e-9 && Math.abs(gateOff515.cum - g3.cum) > 1;
     // ④ 反向 B：摘掉「获得落雪」那条规则的 ICD 判据 ⇒ 5.5 秒重新得落雪 ⇒ 10.5 秒那击重新吃 p5b
-    const luoRules = JSON.parse(run(`JSON.stringify((window.DATA_STATES['洛瑟菈'].rules || []).map(function(r, i){
+    //   ★ v482（J-38）：这条规则已迁进通用声明块 `xlls_p5`（原来是 `DATA_STATES.洛瑟菈.rules` 的副本），
+    //     判据与取证方式不变，只把「改哪一份」指到通用块（`st.def` 合并时规则对象是同一份引用）。
+    const XLG515 = `(window.DATA_STATES_GENERIC||[]).filter(function(g){ return g.id === 'xlls_p5'; })[0]`;
+    const luoRules = JSON.parse(run(`JSON.stringify((${XLG515}.rules || []).map(function(r, i){
       return { i: i, on: r.on, if: r.if || null, gain: r.gain || null, clear: r.clear || null, when: r.when || null }; }))`));
     const gainIdx = luoRules.filter((r) => r.on === "effectNotice" && r.gain && r.gain["落雪"])[0];
     const hadIf515 = !!gainIdx && gainIdx.if === "t >= res.luoxueIcd";
-    run(`(function(){ (window.DATA_STATES['洛瑟菈'].rules || []).forEach(function(r){ if (r.on === 'effectNotice' && r.gain && r.gain['落雪']) delete r.if; }); })()`);
+    run(`(function(){ (${XLG515}.rules || []).forEach(function(r){ if (r.on === 'effectNotice' && r.gain && r.gain['落雪']) delete r.if; }); })()`);
     const icdOff515 = rep515("洛瑟菈.xlSnow@c0.json");
-    run(`(function(){ (window.DATA_STATES['洛瑟菈'].rules || []).forEach(function(r){ if (r.on === 'effectNotice' && r.gain && r.gain['落雪']) r.if = 't >= res.luoxueIcd'; }); })()`);
+    run(`(function(){ (${XLG515}.rules || []).forEach(function(r){ if (r.on === 'effectNotice' && r.gain && r.gain['落雪']) r.if = 't >= res.luoxueIcd'; }); })()`);
     const icdBack515 = rep515("洛瑟菈.xlSnow@c0.json");
     const revIcd515 = hadIf515 && has470(H2(icdOff515, 5), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 5))
       && Math.abs(icdBack515.cum - g3.cum) < 1e-9;
@@ -25188,19 +25204,28 @@ ${INJ}
       && exIds(cardSnow515, 5).indexOf("xlls_p5b_洛瑟菈") < 0
       && Math.abs(g3.cum - cardSnow515.expect.cumRaw) < 5e-4
       && Math.abs(cardSnowOff515.expect.cum - cardSnow515.expect.cum) > 1;
-    // ---- ⑦ 选项 C 的代价：名单外角色没有落雪 state ----
-    const cost515 = JSON.parse(run(`(function(){
-      window.__RESGATE_MISS = [];
-      var live = (window.Mech && Mech.stackLive) ? Mech.stackLive(window.__lastMech || new Map(), "珂莱塔", "落雪", 1) : "no-mech";
+    // ---- ⑦ D288 的代价在 v482 收口：名单外角色**自己没有声明**，但通用块按 `whenSet` 给她实例化 ----
+    //   v480 的形状是「珂莱塔 stack 里没有落雪 ⇒ `stackLive` 返 null ⇒ p5 两半**结构性 0**」；
+    //   v482 迁移后她仍然没有自己的声明（D288 的事实不变），但穿 xlls 时**通用块被实例化** ⇒
+    //   `res.落雪 = 0`（而不是读不到）⇒ 「有落雪就吃」由 C517 ⑤ 用注入的方式当场证明。
+    const cost515 = JSON.parse(withSpecs470([{ ...card470("珂莱塔").panel.spec, set: "xlls", chain: 0 }], () => run(`(function(){
+      var map = Mech.initTeam(new Set(['珂莱塔']), legacyOn);
+      var st = map.get('珂莱塔') || null;
+      var live = (window.Mech && Mech.stackLive) ? Mech.stackLive(map, '珂莱塔', '落雪', 1) : 'no-mech';
       var S = window.DATA_STATES || {};
-      return JSON.stringify({ hasState: Object.keys(((S['珂莱塔']||{}).stack)||{}).indexOf('落雪') >= 0, live: live });
-    })()`));
-    const costOK515 = cost515.hasState === false;
+      window.__RESGATE_MISS = [];
+      return JSON.stringify({ ownDecl: Object.keys(((S['珂莱塔']||{}).stack)||{}).indexOf('落雪') >= 0,
+        hasRes: !!(st && st.res && st.res['落雪'] !== undefined), live: live,
+        icd: (st && st.res) ? st.res['luoxueIcd'] : null,
+        gen: (typeof Mech.genOf === 'function') ? Mech.genOf('珂莱塔') : null });
+    })()`)));
+    const costOK515 = cost515.ownDecl === false && cost515.hasRes === true && cost515.live === 0
+      && cost515.icd === -99 && JSON.stringify(cost515.gen) === JSON.stringify(["xlls_p5"]);
     c515 = shape515 && triOK515 && numOK515 && revGate515 && revIcd515 && revP5c515 && cardOK515 && costOK515;
     n515 = `①形状：源码唯一出处=${srcOk515}（resGateFail/stateWhoOf/isActive 调用/stackLive/_liveN/resOf 接线 7 处全在）、`
       + `p5b=${JSON.stringify(sh515.p5b && { id: sh515.p5b.id, wear: sh515.p5b.wear, resGate: sh515.p5b.resGate, skill: sh515.p5b.skill, dur: sh515.p5b.dur })}=${p5bOK515}、`
       + `p5c=${JSON.stringify(sh515.p5c && { wear: sh515.p5c.wear, resGate: sh515.p5c.resGate, skill: sh515.p5c.skill })}=${p5cOK515}、`
-      + `三穿戴者 stack.落雪(max1/15s/refresh)+luoxueIcd=${stOK515}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（须正好 2 条）`
+      + `落雪状态机在通用块 ${JSON.stringify(sh515.gen && { id: sh515.gen.id, whenSet: sh515.gen.whenSet, rules: sh515.gen.rules })}（max1/15s/refresh + luoxueIcd init -99，v482 迁移）=${stOK515}、三原角色副本已删=${["luo", "fei", "sui"].every((k) => sh515[k].stack.indexOf("落雪") < 0 && !sh515[k].icd)}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（须正好 2 条）`
       + `｜②三态：状态1→${tri515.on1}／状态0→${tri515.off0}（${tri515.off0why}）／不给 resOf→${tri515.miss} 且 __RESGATE_MISS=${JSON.stringify(tri515.missLog)}`
       + `；主语 wear→${tri515.whoWear}／chainOf→${tri515.whoNamed}／who:"caster"→${tri515.whoCaster}`
       + `｜③数字档（echoPath 面板）：critExp 逐行 ${[0, 1, 2, 3, 4, 5].map((i) => H2(g3, i).critExp).map((v) => (+v).toFixed(4)).join("/")}`
@@ -25209,7 +25234,8 @@ ${INJ}
       + `｜④25秒ICD：摘获得规则的 if ⇒ 第 6 行 ${has470(H2(icdOff515, 5), "xlls_p5b_洛瑟菈") ? "重新吃到" : "仍不吃"}（整轴 ${icdOff515.cum.toFixed(3)}，还原 ${icdBack515.cum.toFixed(3)}）`
       + `｜⑤第二半+互斥：xlRitual 逐行 p5c ${[0, 1, 2, 3, 4].map((i) => (has470(H2(g5, i), XLC5) ? "1" : "0")).join("")}、摘 p5c 的 resGate ⇒ 第 1 行 ${has470(H2(cOff515, 0), XLC5) ? "白给" : "不给"}`
       + `｜⑥卡侧：xlSnow 卡 ${cardSnow515.expect.cum}（现读 ${g3.cum.toFixed(3)}）、与官方同轴卡 ${cardSnowOff515.expect.cum} 不同=${Math.abs(cardSnowOff515.expect.cum - cardSnow515.expect.cum) > 1}`
-      + `｜⑦代价（D276）：珂莱塔 stack 无落雪=${cost515.hasState === false} ⇒ 两半结构性 0、__RESGATE_MISS 点名（不假装通用）`
+      + `｜⑦代价（D288，v482 已收口）：珂莱塔自己的 stack 无落雪=${cost515.ownDecl === false}、穿 xlls 时通用块实例化 ${JSON.stringify(cost515.gen)}`
+      + ` ⇒ res.落雪=${cost515.live}（不是 null）、luoxueIcd=${cost515.icd}（v480 时这里是「读不到 ⇒ 两半结构性 0」）`
       + `｜判定 flag：形状=${shape515} 三态=${triOK515} 数字=${numOK515} 反向门=${revGate515} 反向ICD=${revIcd515} 反向p5c=${revP5c515} 卡侧=${cardOK515} 代价=${costOK515}`;
   } catch (e) { n515 = String(e.message); }
   add("C515", "状态门:静态条目按角色状态门控+xlls落雪(v480)", c515, n515);
@@ -25256,7 +25282,9 @@ ${INJ}
           return hasS || hasR;
         })
       }); })()`));
-    const shape516 = sh516.n === 1 && sh516.id === "nybs_p5" && sh516.whenSet === "nybs"
+    // ★ v482（112 号 J-38）：块数判据从「== 1」放宽成「>= 1」—— 每迁一套就 +1 块（v482 迁了 `xlls_p5`），
+    //   写成定数会让下一次迁移无故判红；块本身的判据仍按 `id` 取（下面 filter 就是），一处没放宽。
+    const shape516 = sh516.n >= 1 && sh516.id === "nybs_p5" && sh516.whenSet === "nybs"
       && sh516.max === 3 && sh516.dur === 15 && sh516.decay === "refresh"
       && Math.abs(sh516.per - 0.10) < 1e-12 && sh516.bid === "nybs_p5_{chr}"
       && sh516.zone === "elem" && sh516.el === "冷凝"
@@ -25363,6 +25391,369 @@ ${INJ}
       + `｜⑥源码：wearsSet 定义 1 处/调用 ≥3=${cnt516(/Engine\.Buff\.wearsSet\(/g)}、_genBlocksOf/_defWithGen/selfCN 各 1=${srcOk516}；schema 四条硬契约=${schemaSrc516.indexOf("DATA_STATES_GENERIC") >= 0 && schemaSrc516.indexOf("通用套装门") >= 0}；phase-fields 覆盖通用块=${pfSrc516.indexOf("locateGenRuleLines") >= 0}`;
   } catch (e) { n516 = String(e.message); }
   add("C516", "通用stack:按受益者实例化(v481)", c516, n516);
+
+  // ==========================================================================
+  //  C517 · `xlls` 迁通用 stack（v482 · 112 号 J-38）
+  // --------------------------------------------------------------------------
+  //  v481 把「通用 stack」这一层做出来时只迁了 `nybs`；`xlls` 的【落雪】仍是**三份逐角色复制**
+  //  （洛瑟菈／绯雪／穗穗）⇒ D288 的代价：名单外角色穿这套 = p5 两半**结构性 0**。
+  //  本批按同一范式（v481 §8）迁移，六组判据（反向一律「现场改坏 → 必须变 → 还原逐位」）：
+  //    ① 形态 + 迁移彻底性：块 `xlls_p5`（whenSet/stack.落雪/res.luoxueIcd/3 条规则逐项）在位；
+  //       三原角色的 `stack.落雪`、`res.luoxueIcd`、三条规则**物理删除**；静态条目 `xlls_p5b_{chr}`／
+  //       `xlls_p5c` **一字不动**（等价重构的前提 —— 动了就不叫迁移了）
+  //    ② 实例化按受益者：穿 xlls ⇒ `genOf` 里有块、`res.落雪=0`／`luoxueIcd=-99`；不穿 ⇒ 都没有
+  //    ③ 各自一份：两人同穿 xlls 时 A 拿到落雪不影响 B（读的是引擎自己的读值口 `Mech.stackLive`）
+  //    ④ **等价重构**：现场把块关掉、换回洛瑟菈的逐角色写法（stack + res + 三条规则）⇒ `xlSnow` 轴
+  //       的 cum／每行 dmg／每行 buffIds **逐位相同**；还原逐位（D4）
+  //    ⑤ **收益（D288 收口）**：名单外角色（珂莱塔）穿 xlls，现场注入「每次命中获得落雪」一条规则
+  //       ⇒ `xlls_p5b_{chr}` 真的给到她的共鸣解放伤害（critExp 变大、cum 变大）；同一注入挂在
+  //       **洛瑟菈的逐角色写法**上时对她**完全无效**（她没声明 ⇒ 结构性 0）⇒ 迁移确实撤掉了那个 0。
+  //       ⚠ 「可解释的 0」：全库能施加霜渐的只有洛瑟菈/绯雪/穗穗 ⇒ 她的落雪只能靠注入，不许假装实战可达。
+  //    ⑥ schema 牙：源码里 S2 ④ 的两种合法形状（有门必须被引用 / 无门必须一处都不引用）都在，
+  //       且 `{chr}`／`selfCN`／`whenSet` 三条硬契约原样；`resGate.res` 的「被谁声明过」检查已覆盖通用块。
+  let c517 = false, n517 = "";
+  try {
+    const XLG = `(window.DATA_STATES_GENERIC||[]).filter(function(g){ return g.id === 'xlls_p5'; })[0]`;
+    // 与 C515 的 `rep515` 逐字同形（那一份在 C515 的 try 作用域里，跨块不可见）
+    const repX = (file) => {
+      const c = rot470(file);
+      const specs = c.panels.map((p) => ({ ...p.spec, chain: c.chain }));
+      return withSpecs470(specs, () => axis470(c.rows.map(full470)));
+    };
+    // ---- ① 形状 + 迁移彻底性 + 静态条目一字不动 ----
+    const sh517 = JSON.parse(run(`(function(){
+      var G = ${XLG} || null;
+      var ST = window.DATA_STATES || {};
+      var s = (G && G.stack && G.stack['落雪']) || null;
+      var gone = ['洛瑟菈','绯雪','穗穗'].filter(function(cn){
+        var d = ST[cn] || {};
+        var hasS = !!(d.stack && d.stack['落雪']);
+        var hasI = !!(d.res && d.res.luoxueIcd);
+        var hasR = (d.rules||[]).some(function(x){ return (x.clear||[]).indexOf('落雪') >= 0 || !!(x.gain && x.gain['落雪']); });
+        return hasS || hasI || hasR;
+      });
+      var pick = function(id){ return (window.DATA_BUFFS||[]).filter(function(x){ return x.id === id; })[0] || null; };
+      var pb = pick('xlls_p5b_{chr}'), pc = pick('xlls_p5c');
+      return JSON.stringify({
+        id: G ? G.id : null, whenSet: G ? G.whenSet : null, disabled: G ? (G.disabled === true) : null,
+        lx: s ? { max: s.max, dur: s.dur, decay: s.decay || null, buff: s.buff || null } : null,
+        icd: (G && (G.res||{}).luoxueIcd) || null,
+        rules: ((G && G.rules) || []).map(function(x){ return { on: x.on, phase: x.phase||null, if: x.if||null,
+          clear: x.clear||null, gain: x.gain||null, set: x.set||null, when: x.when||null }; }),
+        gone: gone,
+        pb: pb ? { chr: pb.chr, wear: pb.wear === true, fromSet: pb.fromSet, resGate: pb.resGate,
+          skill: pb.skill, dur: pb.dur, zone: pb.zone, value: pb.value } : null,
+        pc: pc ? { chr: pc.chr, wear: pc.wear === true, fromSet: pc.fromSet, resGate: pc.resGate,
+          skill: pc.skill, dur: pc.dur, zone: pc.zone, el: pc.elemType, value: pc.value } : null
+      });
+    })()`));
+    const gain517 = sh517.rules.filter((r) => r.on === "effectNotice");           // 按形状找，不按下标
+    const clr517 = sh517.rules.filter((r) => r.clear && r.clear.indexOf("落雪") >= 0);
+    const shape517 = sh517.id === "xlls_p5" && sh517.whenSet === "xlls" && sh517.disabled === false
+      && !!sh517.lx && sh517.lx.max === 1 && sh517.lx.dur === 15 && String(sh517.lx.decay) === "refresh"
+      && !sh517.lx.buff                                            // 无 buff：它自己不产生任何伤害条目
+      && !!sh517.icd && sh517.icd.init === -99 && Math.abs(sh517.icd.max - 1e9) < 1e-3
+      && sh517.rules.length === 3
+      && gain517.length === 1 && gain517[0].if === "t >= res.luoxueIcd"
+      && JSON.stringify(gain517[0].gain) === JSON.stringify({ 落雪: 1 })
+      && JSON.stringify(gain517[0].set) === JSON.stringify({ luoxueIcd: "t + 25" })
+      && JSON.stringify(gain517[0].when) === JSON.stringify({ effect: ["霜渐效应", "霜冻效应"] })
+      && clr517.length === 2 && clr517.every((r) => r.on === "hit" && r.phase === "pre")
+      && clr517.some((r) => r.if.indexOf("共鸣解放") >= 0) && clr517.some((r) => JSON.stringify(r.when) === JSON.stringify({ skill: "延1" }))
+      && sh517.gone.length === 0                                    // 三份副本已物理删除
+      && !!sh517.pb && sh517.pb.chr === "*" && sh517.pb.wear === true && sh517.pb.fromSet === "xlls"
+      && JSON.stringify(sh517.pb.resGate) === JSON.stringify({ res: "落雪", min: 1 })
+      && sh517.pb.skill === "共鸣解放" && sh517.pb.dur === 6 && sh517.pb.zone === "crit"
+      && Math.abs(sh517.pb.value - 0.25) < 1e-12
+      && !!sh517.pc && sh517.pc.wear === true && sh517.pc.skill === "延1" && sh517.pc.dur === 15
+      && sh517.pc.zone === "elem" && sh517.pc.el === "冷凝" && Math.abs(sh517.pc.value - 0.25) < 1e-12;
+    // ---- ② 实例化按受益者 ----
+    const KE5 = [{ ...card470("珂莱塔").panel.spec, set: "xlls", chain: 0 }];
+    const FX5 = [{ ...card470("绯雪").panel.spec, set: "xlls", chain: 0 }];
+    const JY5 = [{ ...card470("忌炎").panel.spec, chain: 0 }];
+    const inst517 = JSON.parse(withSpecs470([...KE5, ...FX5, ...JY5], () => run(`(function(){
+      var map = Mech.initTeam(new Set(['珂莱塔','绯雪','忌炎']), legacyOn);
+      var res = function(cn, rid){ var st = map.get(cn); return (st && st.res) ? st.res[rid] : undefined; };
+      return JSON.stringify({ ke: Mech.genOf('珂莱塔'), fei: Mech.genOf('绯雪'), ji: Mech.genOf('忌炎'),
+        lxKe: res('珂莱塔','落雪'), lxFei: res('绯雪','落雪'), lxJi: res('忌炎','落雪'),
+        icdKe: res('珂莱塔','luoxueIcd') });
+    })()`)));
+    const instOk517 = JSON.stringify(inst517.ke) === JSON.stringify(["xlls_p5"])
+      && JSON.stringify(inst517.fei) === JSON.stringify(["xlls_p5"])
+      && JSON.stringify(inst517.ji) === JSON.stringify([])
+      && inst517.lxKe === 0 && inst517.lxFei === 0 && inst517.lxJi === undefined && inst517.icdKe === -99;
+    // ---- ③ 各自一份（绝对值判据）：绯雪自己施加霜渐 → 她拿到落雪并吃到 p5b；同队同穿 xlls 的珂莱塔
+    //   **看不到**绯雪那份落雪（她那两击共鸣解放一条 p5b 都没有）。两侧判定在同一轴、同一面板上。
+    const rowsIndep = () => [row470(0.5, "绯雪", "a03"), row470(1.0, "绯雪", "z01"),
+      row470(1.5, "珂莱塔", "e31"), row470(2.5, "珂莱塔", "e31")];
+    const indep517 = withSpecs470([...KE5, ...FX5], () => axis470(rowsIndep()));
+    const feiRows = indep517.hits.filter((h) => h.chr === "绯雪");
+    const keRows517 = indep517.hits.filter((h) => h.chr === "珂莱塔");
+    const indepOk517 = feiRows.length === 2 && keRows517.length === 2
+      && !has470(feiRows[0], "xlls_p5b_绯雪")                       // 施放霜渐那一击还没有落雪
+      && has470(feiRows[1], "xlls_p5b_绯雪")                        // 共鸣解放那击吃到了 ⇒ 她那份落雪真的在
+      && keRows517.every((h) => !has470(h, "xlls_p5b_珂莱塔"));      // 珂莱塔那份仍是 0（不串台）
+    // ---- ④ 等价重构：关块 + 换回洛瑟菈逐角色写法 ⇒ 逐位相同 ----
+    const base517 = repX("洛瑟菈.xlSnow@c0.json");
+    const perRole517 = (function () {
+      run(`(function(){
+        var G = ${XLG}, ST = window.DATA_STATES, R = ST['洛瑟菈'].rules;
+        window.__v482bak = { dis: G.disabled === true, rulesN: R.length };
+        G.disabled = true;
+        ST['洛瑟菈'].stack = ST['洛瑟菈'].stack || {};
+        ST['洛瑟菈'].stack['落雪'] = { label:'落雪', max:1, dur:15, decay:'refresh' };
+        ST['洛瑟菈'].res = ST['洛瑟菈'].res || {};
+        ST['洛瑟菈'].res.luoxueIcd = { label:'【落雪】下次可获得时刻', max:1e9, init:-99 };
+        R.push({ on:'effectNotice', when:{ effect:['霜渐效应','霜冻效应'] }, if:'t >= res.luoxueIcd',
+          gain:{ 落雪:1 }, set:{ luoxueIcd:'t + 25' }, why:'v482 等价档：逐角色写法（现场重建）' });
+        R.push({ on:'hit', phase:'pre',
+          if:"res.落雪 >= 1 && (stype === '共鸣解放' || cast.indexOf('共鸣解放') >= 0)", clear:['落雪'],
+          why:'v482 等价档' });
+        R.push({ on:'hit', phase:'pre', when:{ skill:'延1' }, if:'res.落雪 >= 1', clear:['落雪'], why:'v482 等价档' });
+        return 1; })()`);
+      try { return repX("洛瑟菈.xlSnow@c0.json"); }
+      finally {
+        run(`(function(){
+          var G = ${XLG}, ST = window.DATA_STATES, R = ST['洛瑟菈'].rules, bak = window.__v482bak;
+          G.disabled = bak.dis;
+          delete ST['洛瑟菈'].stack['落雪'];
+          delete ST['洛瑟菈'].res.luoxueIcd;
+          while (R.length > bak.rulesN) R.pop();
+          delete window.__v482bak;
+          return 1; })()`);
+      }
+    })();
+    const eqOk517 = Math.abs(perRole517.cum - base517.cum) < 1e-9
+      && perRole517.hits.length === base517.hits.length
+      && perRole517.hits.every((h, i) => Math.abs(h.dmg - base517.hits[i].dmg) < 1e-9
+        && JSON.stringify(h.ids) === JSON.stringify(base517.hits[i].ids));
+    // ---- ⑤ 收益：名单外角色（珂莱塔）靠通用块才吃得到 p5b ----
+    const rowsKe517 = () => [row470(0.5, "珂莱塔", "a01"), row470(1.5, "珂莱塔", "e31"), row470(2.0, "珂莱塔", "e31")];
+    const runKe517 = () => withSpecs470(KE5, () => axis470(rowsKe517()));
+    const baseKe517 = runKe517();                                  // 无注入：珂莱塔没有落雪 ⇒ p5b 一定不吃
+    const inject517 = (on) => run(`(function(){
+      var G = ${XLG}, R = G.rules;
+      if (${on} && !R.some(function(r){ return r.why === '__v482inject__'; })) {
+        R.push({ on:'hit', phase:'pre', anyChr:true, gain:{ 落雪:1 }, why:'__v482inject__' });
+      } else if (!${on}) {
+        for (var i = R.length - 1; i >= 0; i--) if (R[i].why === '__v482inject__') R.splice(i, 1);
+      }
+      return 1; })()`);
+    inject517(true);
+    const gainKe517 = runKe517();                                  // 有落雪 ⇒ 共鸣解放那两击吃到 p5b
+    inject517(false);
+    const backKe517 = runKe517();                                  // 摘注入 ⇒ 回到不吃
+    // 对照：同一注入挂在**洛瑟菈的逐角色写法**上（块关掉）⇒ 珂莱塔拿不到任何东西（结构性 0 原形）
+    const gainPerRole517 = (function () {
+      run(`(function(){
+        var G = ${XLG}, ST = window.DATA_STATES, R = ST['洛瑟菈'].rules;
+        window.__v482bak2 = { dis: G.disabled === true, rulesN: R.length };
+        G.disabled = true;
+        ST['洛瑟菈'].stack = ST['洛瑟菈'].stack || {};
+        ST['洛瑟菈'].stack['落雪'] = { label:'落雪', max:1, dur:15, decay:'refresh' };
+        ST['洛瑟菈'].res = ST['洛瑟菈'].res || {};
+        ST['洛瑟菈'].res.luoxueIcd = { label:'【落雪】下次可获得时刻', max:1e9, init:-99 };
+        R.push({ on:'hit', phase:'pre', anyChr:true, gain:{ 落雪:1 }, why:'__v482inject__' });
+        return 1; })()`);
+      try { return runKe517(); }
+      finally {
+        run(`(function(){
+          var G = ${XLG}, ST = window.DATA_STATES, R = ST['洛瑟菈'].rules, bak = window.__v482bak2;
+          G.disabled = bak.dis;
+          delete ST['洛瑟菈'].stack['落雪'];
+          delete ST['洛瑟菈'].res.luoxueIcd;
+          while (R.length > bak.rulesN) R.pop();
+          delete window.__v482bak2;
+          return 1; })()`);
+      }
+    })();
+    const KE5ID = "xlls_p5b_珂莱塔";
+    const incomeOk517 = !baseKe517.hits.some((h) => has470(h, KE5ID))          // 无落雪 ⇒ 不吃
+      && gainKe517.hits.some((h) => has470(h, KE5ID))                          // 有落雪 ⇒ 吃
+      && gainKe517.cum > baseKe517.cum + 1                                     // 绝对值：涨
+      && !gainPerRole517.hits.some((h) => has470(h, KE5ID))                    // 逐角色写法下她仍然 0
+      && Math.abs(gainPerRole517.cum - baseKe517.cum) < 1e-9                   // 结构性 0 == 无注入那一档
+      && Math.abs(backKe517.cum - baseKe517.cum) < 1e-9;                       // 摘注入 ⇒ 逐位回起点
+    const keIdx = gainKe517.hits.findIndex((h) => has470(h, KE5ID));
+    const keHit = keIdx >= 0 ? gainKe517.hits[keIdx] : null;
+    const keBase = keIdx >= 0 ? baseKe517.hits[keIdx] : null;      // **同一行**对照（换了技能就不可比）
+    const critOk517 = !!keHit && !!keBase && keHit.critExp > keBase.critExp
+      && Math.abs((keHit.dmg / keBase.dmg) - (keHit.critExp / keBase.critExp)) < 1e-9;   // 差异只能来自暴击期望
+    // ---- ⑥ 反向：删掉块 ⇒ 洛瑟菈那份掉到「无落雪」（p5b 一条都不给）；还原逐位 ----
+    const blockBak517 = run(`(function(){
+      var GEN = window.DATA_STATES_GENERIC;
+      var i = GEN.findIndex(function(g){ return g.id === 'xlls_p5'; });
+      window.__v482pop = GEN.splice(i, 1)[0];
+      return 1; })()`);
+    const noBlock517 = repX("洛瑟菈.xlSnow@c0.json");
+    run(`(function(){ window.DATA_STATES_GENERIC.push(window.__v482pop); delete window.__v482pop; return 1; })()`);
+    const blockBack517 = repX("洛瑟菈.xlSnow@c0.json");
+    const revOk517 = !!blockBak517
+      && !noBlock517.hits.some((h) => has470(h, "xlls_p5b_洛瑟菈"))
+      && noBlock517.cum < base517.cum - 1
+      && Math.abs(blockBack517.cum - base517.cum) < 1e-9;
+    // ---- ⑦ schema 牙（两种合法形状 + 三条硬契约）----
+    const sch517 = await fs.readFile(path.join(WS, "_scripts", "schema-check.mjs"), "utf8");
+    const teeth517 = sch517.indexOf("refdAny") >= 0
+      && sch517.indexOf("_genDeclOf") >= 0
+      && sch517.indexOf('bid.indexOf("{chr}") < 0') >= 0
+      && sch517.indexOf("selfCN") >= 0
+      && sch517.indexOf("通用套装门") >= 0
+      && sch517.indexOf("成了死数据") >= 0;
+    c517 = shape517 && instOk517 && indepOk517 && eqOk517 && incomeOk517 && critOk517 && revOk517 && teeth517;
+    n517 = `①形态：块 ${sh517.id}／whenSet=${sh517.whenSet}／落雪 max ${sh517.lx && sh517.lx.max}·${sh517.lx && sh517.lx.dur}s·${sh517.lx && sh517.lx.decay}·无buff=${sh517.lx && !sh517.lx.buff}／`
+      + `luoxueIcd init ${sh517.icd && sh517.icd.init}／规则 ${sh517.rules.length} 条（获得 ${gain517.length} + 清除 ${clr517.length}）、三原角色副本残留 ${sh517.gone.length} 个（须 0）、`
+      + `p5b/p5c 一字不动=${shape517 && !!sh517.pb && !!sh517.pc}`
+      + `｜②按受益者实例化：穿 xlls 的 genOf 珂莱塔=${JSON.stringify(inst517.ke)} 绯雪=${JSON.stringify(inst517.fei)}、没穿=${JSON.stringify(inst517.ji)}；res.落雪 ${inst517.lxKe}/${inst517.lxFei}/${String(inst517.lxJi)}、luoxueIcd=${inst517.icdKe}`
+      + `｜③各自一份（绝对值）：绯雪 a03 后 z01 吃到 xlls_p5b_绯雪=${feiRows.length === 2 && has470(feiRows[1], "xlls_p5b_绯雪")}、同队珂莱塔两击共鸣解放一条 p5b 都没有=${keRows517.every((h) => !has470(h, "xlls_p5b_珂莱塔"))}`
+      + `｜④等价重构（换回洛瑟菈逐角色写法）：cum ${perRole517.cum.toFixed(9)} vs ${base517.cum.toFixed(9)}（差 ${Math.abs(perRole517.cum - base517.cum).toExponential(2)}）、${perRole517.hits.length} 行 dmg+buffIds 逐位=${eqOk517}`
+      + `｜⑤收益（D288 收口）：珂莱塔穿 xlls 无落雪=${!baseKe517.hits.some((h) => has470(h, KE5ID))}（整轴 ${baseKe517.cum.toFixed(3)}）／注入落雪后吃到 ${gainKe517.hits.some((h) => has470(h, KE5ID))}（整轴 ${gainKe517.cum.toFixed(3)}，critExp ${keBase && keBase.critExp.toFixed(4)}→${keHit && keHit.critExp.toFixed(4)}）／`
+      + `同一注入挂在逐角色写法上=${gainPerRole517.hits.some((h) => has470(h, KE5ID)) ? "竟吃到" : "仍 0"}（整轴 ${gainPerRole517.cum.toFixed(3)}）／摘注入回到 ${backKe517.cum.toFixed(3)}`
+      + `｜⑥反向：删块 ⇒ 洛瑟菈 p5b ${noBlock517.hits.some((h) => has470(h, "xlls_p5b_洛瑟菈")) ? "还在" : "消失"}（整轴 ${noBlock517.cum.toFixed(3)} vs ${base517.cum.toFixed(3)}，还原 ${blockBack517.cum.toFixed(3)}）`
+      + `｜⑦schema 牙：两种合法形状+三条硬契约=${teeth517}`
+      + `｜判定 flag：形态=${shape517} 实例化=${instOk517} 各自一份=${indepOk517} 等价=${eqOk517} 收益=${incomeOk517} 暴击=${critOk517} 反向=${revOk517} 牙=${teeth517}`;
+  } catch (e) { n517 = String(e.message); }
+  add("C517", "通用stack:xlls落雪迁移(v482/J-38)", c517, n517);
+
+  // ==========================================================================
+  //  C518 · p5b 的「延长 4 秒 × 至多 6 次 × 0.5 秒 ICD」（v482 · 112 号 J-37）
+  // --------------------------------------------------------------------------
+  //  原文（`data\声骸-套装.js:17`）：「拥有【落雪】效果时：·角色造成共鸣解放伤害时，将清除【落雪】效果，
+  //  使自身暴击提升25%，持续6秒。**该效果持续期间角色造成共鸣解放伤害时，将延长4秒的持续时间，
+  //  每0.5秒可触发1次，每次清除【落雪】后该效果至多触发6次**。」⇒ 上限 6 + 6×4 = **30 秒**。
+  //  v480 宁缺的原因：v433 的 `ext` 会在**开窗那一击**上自延长（武器那条之所以没事，是因为开窗技能 ≠
+  //  延长技能；本条两者都是共鸣解放）⇒ 6 秒立刻变 10 秒 = 系统性多算。
+  //  本批给它补三个 **opt-in** 收窄（`noSelf` / `icd` / `own`）＋ `kind:"dmg"`，不写就与 v433 逐位相同。
+  //  七组（反向一律现场改坏 → 必须变 → 还原逐位）：
+  //    ① 形状/源码：`ext` 六个字段逐项 + 引擎里四处判据各 1 处（own/noSelf/icd/extFrom·extLast 重置）
+  //    ② 开窗不自延长：7.4 吃 / 7.6 不吃；反向摘 `noSelf` ⇒ 7.6 吃到
+  //    ③ 逐次延长：12.0 吃 / 16.0 不吃；反向 `plus:0` ⇒ 12.0 掉
+  //    ④ 至多 6 次：20.0 吃 / 32.0 不吃；反向 `max:99` ⇒ 32.0 吃到
+  //    ⑤ 0.5 秒 ICD：14.0 吃 / 17.0 不吃；反向摘 `icd` ⇒ 17.0 吃到
+  //    ⑥ 判据同源 + 归属：`kind:"dmg"` ⇒ 绯雪 z01（**伤害类型**共鸣解放 / 施放类型重击）也能延长；
+  //       `own:true` ⇒ 队友（珂莱塔）的共鸣解放**不**延长洛瑟菈的窗
+  //    ⑦ 卡侧：四张卡的 `buffIds` 形状与现读一致（按形状找，不按下标）
+  let c518 = false, n518 = "";
+  try {
+    const XLB = "xlls_p5b_{chr}";
+    const repY = (file) => {
+      const c = rot470(file);
+      const specs = c.panels.map((p) => ({ ...p.spec, chain: c.chain }));
+      return withSpecs470(specs, () => axis470(c.rows.map(full470)));
+    };
+    const snow = (h) => has470(h, "xlls_p5b_洛瑟菈");
+    // ---- ① 形状 + 源码 ----
+    const sh518 = JSON.parse(run(`(function(){
+      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === ${JSON.stringify(XLB)}; })[0] || null;
+      return JSON.stringify({ ext: b ? (b.ext || null) : null, dur: b ? b.dur : null, skill: b ? b.skill : null });
+    })()`));
+    const html518 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const src518 = html518.replace(/^\s*(\/\/|\*).*$/gm, "");
+    const cnt518 = (re) => (src518.match(re) || []).length;
+    const srcOk518 = cnt518(/if \(_ebx\.ext\.own && !chrSame\(/g) === 1
+      && cnt518(/if \(_ebx\.ext\.noSelf && _ebx\.extFrom != null/g) === 1
+      && cnt518(/var _extIcd = Number\(_ebx\.ext\.icd \|\| 0\);/g) === 1
+      && cnt518(/_ebx\.extLast = ev\.t;/g) === 1
+      && cnt518(/existed\.extFrom = ev\.t; existed\.extLast = null;/g) === 1
+      && cnt518(/_nb0\.extFrom = ev\.t; _nb0\.extLast = null;/g) === 1
+      && cnt518(/_ebx\.ext\.kind === "dmg"/g) === 1;
+    const extOk518 = !!sh518.ext && sh518.ext.kind === "dmg" && sh518.ext.cast === "共鸣解放"
+      && sh518.ext.plus === 4 && sh518.ext.max === 6 && Math.abs(sh518.ext.icd - 0.5) < 1e-12
+      && sh518.ext.noSelf === true && sh518.ext.own === true && sh518.dur === 6 && sh518.skill === "共鸣解放";
+    // ---- ② 开窗那一击不自延长 ----
+    const self518 = repY("洛瑟菈.xlExtSelf@c0.json");
+    bufStash470(XLB); bufPatch470(XLB, { ext: { ...sh518.ext, noSelf: false } });
+    const selfOff518 = repY("洛瑟菈.xlExtSelf@c0.json");
+    bufReset470(XLB);
+    const selfBack518 = repY("洛瑟菈.xlExtSelf@c0.json");
+    const okSelf518 = !snow(H2(self518, 0)) && snow(H2(self518, 1)) && snow(H2(self518, 2)) && !snow(H2(self518, 3))
+      && snow(H2(selfOff518, 3)) && selfOff518.cum > self518.cum + 1
+      && Math.abs(selfBack518.cum - self518.cum) < 1e-9;
+    // ---- ③ 逐次延长（6→10→14）----
+    const chain518 = repY("洛瑟菈.xlExtChain@c0.json");
+    bufStash470(XLB); bufPatch470(XLB, { ext: { ...sh518.ext, plus: 0 } });
+    const chainOff518 = repY("洛瑟菈.xlExtChain@c0.json");
+    bufReset470(XLB);
+    const chainBack518 = repY("洛瑟菈.xlExtChain@c0.json");
+    const okChain518 = snow(H2(chain518, 3)) && snow(H2(chain518, 4)) && !snow(H2(chain518, 5))
+      && !snow(H2(chainOff518, 4)) && chainOff518.cum < chain518.cum - 1
+      && Math.abs(chainBack518.cum - chain518.cum) < 1e-9;
+    // ---- ④ 至多 6 次（上限 30 秒）----
+    const max518 = repY("洛瑟菈.xlExtMax@c0.json");
+    bufStash470(XLB); bufPatch470(XLB, { ext: { ...sh518.ext, max: 99 } });
+    const maxOff518 = repY("洛瑟菈.xlExtMax@c0.json");
+    bufReset470(XLB);
+    const maxBack518 = repY("洛瑟菈.xlExtMax@c0.json");
+    const okMax518 = snow(H2(max518, 7)) && snow(H2(max518, 8)) && !snow(H2(max518, 9))
+      && snow(H2(maxOff518, 9)) && maxOff518.cum > max518.cum + 1
+      && Math.abs(maxBack518.cum - max518.cum) < 1e-9;
+    // ---- ⑤ 0.5 秒 ICD ----
+    const icd518 = repY("洛瑟菈.xlExtIcd@c0.json");
+    bufStash470(XLB); bufPatch470(XLB, { ext: { ...sh518.ext, icd: null } });
+    const icdOff518 = repY("洛瑟菈.xlExtIcd@c0.json");
+    bufReset470(XLB);
+    const icdBack518 = repY("洛瑟菈.xlExtIcd@c0.json");
+    const okIcd518 = snow(H2(icd518, 4)) && snow(H2(icd518, 5)) && !snow(H2(icd518, 6))
+      && snow(H2(icdOff518, 6)) && icdOff518.cum > icd518.cum + 1
+      && Math.abs(icdBack518.cum - icd518.cum) < 1e-9;
+    // ---- ⑥ 判据同源（kind:"dmg" = 伤害类型 ∪ 施放类型）＋ 归属（own）----
+    //   ⚠ 这两组的**判据只能用账本**（`buffIds`）：① 官方 spec 面板的暴击率已封顶 ⇒ `+25%` 被 `min(1,…)`
+    //     吃掉、延长只改窗口不改数字（D267：两半鉴别力分开证，数字那一半由 ②③④⑤ 的 echoPath 卡承担）；
+    //     ② 探针那一击在「伤害类型 / 施放类型」这一维上必须**不是**共鸣解放，否则它自己就会延长，
+    //     所以 probe 用 `e11`（共鸣技能）与 `a01`（普攻）这类普通伤害行。
+    //   (a) 绯雪 z01：伤害类型=共鸣解放、**施放类型=重击** ⇒ 只认施放类型时它不延长；并集才延长。
+    const FXS = [{ ...card470("绯雪").panel.spec, set: "xlls", chain: 0 }];
+    const rowsFx = () => [row470(0.5, "绯雪", "a03"), row470(1.5, "绯雪", "z01"),
+      row470(2.5, "绯雪", "z01"), row470(9.0, "绯雪", "e11")];
+    const fxUnion = withSpecs470(FXS, () => axis470(rowsFx()));
+    bufStash470(XLB); bufPatch470(XLB, { ext: { ...sh518.ext, kind: null } });
+    const fxCastOnly = withSpecs470(FXS, () => axis470(rowsFx()));
+    bufReset470(XLB);
+    const fxBack = withSpecs470(FXS, () => axis470(rowsFx()));
+    const fxRows = (r) => r.hits.filter((h) => h.chr === "绯雪");
+    const unionOk518 = has470(fxRows(fxUnion)[1], "xlls_p5b_绯雪")          // 开窗那一击（伤害类型=共鸣解放）
+      && has470(fxRows(fxUnion)[3], "xlls_p5b_绯雪")                        // 2.5 延长（并集口径）⇒ 9.0 仍在窗内
+      && !has470(fxRows(fxCastOnly)[3], "xlls_p5b_绯雪")                    // 只认施放类型 ⇒ 不延长
+      && Math.abs(fxBack.cum - fxUnion.cum) < 1e-9;
+    //   (b) own：洛瑟菈开窗 + 队友珂莱塔打共鸣解放 ⇒ 她的窗**不**被队友延长
+    const LSS = [{ ...card470("洛瑟菈").panel.spec, set: "xlls", chain: 0 }];
+    const KES = [{ ...card470("珂莱塔").panel.spec, set: "xlls", chain: 0 }];
+    const rowsOwn = () => [row470(0.5, "洛瑟菈", "e21"), row470(1.5, "洛瑟菈", "a41"),
+      row470(2.0, "珂莱塔", "e31"), row470(9.0, "洛瑟菈", "a01")];
+    const ownOn = withSpecs470([...LSS, ...KES], () => axis470(rowsOwn()));
+    bufStash470(XLB); bufPatch470(XLB, { ext: { ...sh518.ext, own: false } });
+    const ownOff = withSpecs470([...LSS, ...KES], () => axis470(rowsOwn()));
+    bufReset470(XLB);
+    const ownBack = withSpecs470([...LSS, ...KES], () => axis470(rowsOwn()));
+    const lsAt = (r, k) => r.hits.filter((h) => h.chr === "洛瑟菈")[k];
+    const ownOk518 = !has470(lsAt(ownOn, 2), "xlls_p5b_洛瑟菈")             // 7.5 之外 ⇒ 队友没续窗
+      && has470(lsAt(ownOff, 2), "xlls_p5b_洛瑟菈")                         // 摘 own ⇒ 被队友顶到 11.5
+      && Math.abs(ownBack.cum - ownOn.cum) < 1e-9;
+    // ---- ⑦ 卡侧（按形状找：读卡上 hits 的 buffIds）----
+    const card518 = (tag, want) => {
+      const c = rot470(`洛瑟菈.${tag}@c0.json`);
+      const flags = (c.expect.hits || []).map((h) => ((h.buffIds || []).indexOf("xlls_p5b_洛瑟菈") >= 0));
+      return JSON.stringify(flags) === JSON.stringify(want);
+    };
+    const cardOk518 = card518("xlExtSelf", [false, true, true, false])
+      && card518("xlExtChain", [false, true, true, true, true, false])
+      && card518("xlExtMax", [false, true, true, true, true, true, true, true, true, false])
+      && card518("xlExtIcd", [false, true, true, true, true, true, false])
+      && Math.abs(self518.cum - rot470("洛瑟菈.xlExtSelf@c0.json").expect.cumRaw) < 5e-4
+      && Math.abs(chain518.cum - rot470("洛瑟菈.xlExtChain@c0.json").expect.cumRaw) < 5e-4
+      && Math.abs(max518.cum - rot470("洛瑟菈.xlExtMax@c0.json").expect.cumRaw) < 5e-4
+      && Math.abs(icd518.cum - rot470("洛瑟菈.xlExtIcd@c0.json").expect.cumRaw) < 5e-4;
+    c518 = extOk518 && srcOk518 && okSelf518 && okChain518 && okMax518 && okIcd518 && unionOk518 && ownOk518 && cardOk518;
+    n518 = `①形状：p5b.ext=${JSON.stringify(sh518.ext)}（dur ${sh518.dur}／skill ${sh518.skill}）、引擎四处判据各 1 处=${srcOk518}`
+      + `｜②开窗不自延长：7.4 吃=${snow(H2(self518, 2))}／7.6 不吃=${!snow(H2(self518, 3))}；摘 noSelf ⇒ 7.6 吃=${snow(H2(selfOff518, 3))}（整轴 ${self518.cum.toFixed(3)}→${selfOff518.cum.toFixed(3)}，还原 ${selfBack518.cum.toFixed(3)}）`
+      + `｜③逐次延长：12.0 吃=${snow(H2(chain518, 4))}／16.0 不吃=${!snow(H2(chain518, 5))}；plus=0 ⇒ 12.0 掉=${!snow(H2(chainOff518, 4))}（${chain518.cum.toFixed(3)}→${chainOff518.cum.toFixed(3)}，还原 ${chainBack518.cum.toFixed(3)}）`
+      + `｜④至多6次：20.0 吃=${snow(H2(max518, 8))}／32.0 不吃=${!snow(H2(max518, 9))}；max=99 ⇒ 32.0 吃=${snow(H2(maxOff518, 9))}（${max518.cum.toFixed(3)}→${maxOff518.cum.toFixed(3)}，还原 ${maxBack518.cum.toFixed(3)}）`
+      + `｜⑤0.5s ICD：14.0 吃=${snow(H2(icd518, 5))}／17.0 不吃=${!snow(H2(icd518, 6))}；摘 icd ⇒ 17.0 吃=${snow(H2(icdOff518, 6))}（${icd518.cum.toFixed(3)}→${icdOff518.cum.toFixed(3)}，还原 ${icdBack518.cum.toFixed(3)}）`
+      + `｜⑥同源+归属（**账本判据**：官方 spec 暴击封顶 ⇒ 数字看不动，D267）：绯雪 z01（伤害类型=共鸣解放/施放=重击）在并集下延长=${has470(fxRows(fxUnion)[3], "xlls_p5b_绯雪")}、只认施放类型时不延长=${!has470(fxRows(fxCastOnly)[3], "xlls_p5b_绯雪")}；队友珂莱塔的共鸣解放不续洛瑟菈的窗=${!has470(lsAt(ownOn, 2), "xlls_p5b_洛瑟菈")}（摘 own ⇒ ${has470(lsAt(ownOff, 2), "xlls_p5b_洛瑟菈")}）`
+      + `｜⑦卡侧四张形状+现读=${cardOk518}（xlExtSelf ${Math.round(self518.cum)}／xlExtChain ${Math.round(chain518.cum)}／xlExtMax ${Math.round(max518.cum)}／xlExtIcd ${Math.round(icd518.cum)}）`
+      + `｜判定 flag：形状=${extOk518} 源码=${srcOk518} 自延长=${okSelf518} 逐次=${okChain518} 上限=${okMax518} ICD=${okIcd518} 同源=${unionOk518} 归属=${ownOk518} 卡=${cardOk518}`;
+  } catch (e) { n518 = String(e.message); }
+  add("C518", "p5b延长4秒x6次x0.5sICD(v482/J-37)", c518, n518);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

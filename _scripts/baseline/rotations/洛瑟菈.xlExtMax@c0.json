@@ -1,0 +1,245 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/洛瑟菈@c0.xlExtMax",
+ "chr": "洛瑟菈",
+ "key": "洛瑟菈",
+ "chain": 0,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "洛瑟菈",
+   "spec": {
+    "key": "洛瑟菈",
+    "setName": "xlls",
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0,
+    "mode": "霜渐"
+   },
+   "specFrom": "echoConfig",
+   "specAtGen": {
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "洛瑟菈",
+   "t": 0.5,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 1.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 2.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 3.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 4.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 5.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 6.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 7.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 20,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 32,
+   "skill": "a01"
+  }
+ ],
+ "why": "J-37 ③「**至多 6 次**」：6 次延长 ⇒ 上限 6+24=30 秒（边界 31.5）；20.0 那击在窗内、额度已满 ⇒ 窗口不动；32.0 因此不吃。反向证据 = 摘掉 `max` 后 20.0 会把它顶到 35.5、32.0 立刻吃到（v482 §5）。",
+ "expect": {
+  "cum": 81692,
+  "cumRaw": 81692.416,
+  "hits": [
+   {
+    "sid": "e21",
+    "idx": 1,
+    "dmg": 5123.971,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 2,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 3,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 4,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 5,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 6,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 7,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 8,
+    "dmg": 9573.163,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 9,
+    "dmg": 9074.56,
+    "buffIds": [
+     "ls_gy_res",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 10,
+    "dmg": 481.746,
+    "buffIds": []
+   }
+  ],
+  "hitCount": 10,
+  "effTotal": 395.687
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 xlls／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"
+}
