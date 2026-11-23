@@ -5,11 +5,11 @@
  "canonKey": "chun",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-11-23T11:57:31.174Z",
+ "generatedAt": "2026-11-23T16:31:21.895Z",
  "engine": {
-  "git": "1c78415",
+  "git": "8b5c48c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8e46891882998bf5b1bdf3a68dad4c55454ff1f05a2da337f413aba73b141912",
+  "htmlSha": "b8b507c295d043a6fa53d811c580fd3e2f7b37799eacba6e41e1cbf15459eeb2",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -275,7 +275,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -296,7 +296,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -317,7 +317,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -338,8 +338,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -360,8 +360,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -382,8 +382,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -404,8 +404,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -448,7 +448,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -469,7 +469,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -490,7 +490,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -511,8 +511,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -533,8 +533,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -555,8 +555,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -577,9 +577,9 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
       "chun_c6_mult",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -622,7 +622,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -643,7 +643,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -664,8 +664,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c2_mult",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -686,9 +686,9 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c2_mult",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -709,9 +709,9 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c2_mult",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -732,9 +732,9 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c2_mult",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -755,9 +755,9 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c2_mult",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -800,7 +800,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -821,7 +821,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -842,7 +842,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -863,8 +863,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -885,8 +885,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -907,8 +907,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -929,8 +929,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -973,7 +973,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -994,7 +994,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1015,7 +1015,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1036,8 +1036,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1058,8 +1058,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1080,8 +1080,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1102,8 +1102,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1146,7 +1146,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1167,7 +1167,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1188,7 +1188,7 @@
       }
      ],
      "buffIds": [
-      "chun_set5",
+      "chenri_p5_椿",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1209,8 +1209,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1231,8 +1231,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1253,8 +1253,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1275,8 +1275,8 @@
       }
      ],
      "buffIds": [
+      "chenri_p5_椿",
       "chun_c3_atk",
-      "chun_set5",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1846,10 +1846,10 @@
     "soloDmg": 28831.064,
     "soloHits": 1,
     "targetBuffIds": [
+     "chenri_p5_椿",
      "chun_c1_cdm",
      "chun_c3_atk",
      "chun_c4_skl",
-     "chun_set5",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
@@ -2084,7 +2084,7 @@
     "soloDmg": 23295.968,
     "soloHits": 1,
     "targetBuffIds": [
-     "chun_set5",
+     "chenri_p5_椿",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",

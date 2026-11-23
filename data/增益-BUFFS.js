@@ -82,7 +82,13 @@ window.DATA_BUFFS = [
   //   ⇒ 留着 `skills` 就是「存而不读」的死字段（D247 / v468 实测陷阱）。
   //   ★ 语义仍是「**触发即开 15 秒窗**」（`dur:15` 窗口，不是逐击过滤）：窗口一旦被满足层数的那一击打开，
   //     之后 15 秒内的所有命中都吃 —— 与 p5 另一半（crit）同一套窗口语义。
-  { id:"zan_set5_elem",   chr:"zan",  fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"赞妮"},
+  // ★ v474（112 号 J-30 · 经理裁决 A）：本条的 **elem 半条**已收敛为通用条目 `yongzhu_p5b_{chr}`
+  //   （`chr:"*"` + `wear:true` + id 模板；触发判据 `onStack:{光噪效应,min:10}` 一字未动，v469 的读法保留）。
+  //   收敛前是三条逐穿戴者复制：`zan_set5_elem`（赞妮）／`cjyd_p5b`（漂泊者-衍射）／`yongzhu_p5b_菲比`（菲比），
+  //   三者的 `fromSet/onStack/dur/zone/elemType/value/name` 逐字相同，只有 `chr` 与历史 id 不同。
+  //   ⚠ 账本 id 因此改名（`zan_set5_elem`／`cjyd_p5b` 是历史命名，模板逐字复现不出来）⇒ 重锁留痕、数字一位不动。
+  //   ⚠ crit 半条（`zan_set5_crit`／`cjyd_p5a`／`yongzhu_p5a_菲比`）**不合并**：三个白名单逐角色不同
+  //     （赞妮 6 条／光主 3 条／菲比 3 条，无法用类型词表达）⇒ 按经理裁决「保留逐角色条目」。
   { id:"zan_set5_crit",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(附加光噪后15s)", who:"赞妮"},
   { id:"shou_echo_atk",   chr:"shou", skill:"任意", dur:999, zone:"atk",   value:0.10, team:true, name:"守岸人声骸·全队攻击+10%(常驻)", who:"守岸人" },
   { id:"shou_c2_atk",     chr:"shou", chain:2, skill:"r01", dur:30, zone:"atk", value:0.40, team:true, name:"守岸人2链·浅析星域内全队攻击+40%", who:"守岸人" },
@@ -101,23 +107,20 @@ window.DATA_BUFFS = [
   // —— 椿（湮灭主C，固有技能 + 套装 + 武器）——
   { id:"chun_t_elem",  chr:"chun", skill:"任意", dur:999, zone:"elem", elemType:"湮灭",  value:0.15, name:"椿固有·温床 湮灭+15%(常驻)", who:"椿" },
   { id:"chun_t_skill", chr:"chun", skill:"任意", dur:999, zone:"skill", type:"普攻", value:0.15, name:"椿固有·侵占 普攻+15%(常驻)", who:"椿" },
-  // ★ v468（112 号 §7.3-④ 经理裁决 = 修）：原文 p5「使用**普攻或重击**时，湮灭伤害提升7.5%，该效果可叠加4层，持续15秒。」
-  //   ⇒ 触发面 = 椿**全部**普攻/重击技能。v467 的名单漏了 `空1`（空中攻击）/`s1`（闪避反击）/`a32`（永生花），
-  //   项目口径：**空中攻击、闪避反击算普攻**（`html:1176x` 技能的「通用归属」注释 + `TYPE_OVERRIDE`）。
-  //   逐条核 `SKILLS["椿"]` 的 type/castTypes（23 条技能）：
-  //     · 普攻：a01~a05、空1、s1、a21~a28、a11/a26/a31/a32（`type:"普攻"`，castTypes 里 a11/a26/a31/a32 是共鸣技能）
-  //     · 重击：z1（`castTypes:["重击"]`，type 写作普攻 —— 原文「重击时」照吃）
-  //     · 不算：延1（延奏）、r1（共鸣解放）、变1（变奏）、谐1（谐度破坏）
-  { id:"chun_set5",    chr:"chun", fromSet:"chenri", skills:["a01", "a02", "a03", "a04", "a05", "z1", "空1", "s1", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a31", "a32"], dur:15, zone:"elem", elemType:"湮灭", value:0.30, name:"沉日劫明5件套·湮灭+30%(普攻/重击后15s)", who:"椿"},
-  // ★ v467（112 号 J-28）：沉日劫明 5 件套**逐穿戴者解绑** —— 原文 p5「使用普攻或重击时，湮灭伤害提升7.5%，
-  //   该效果可叠加4层，持续15秒。」静态条目没有叠层原语 ⇒ 按满 4 层 0.30 落一条（与 chun_set5 同口径）。
-  //   为什么必须复制条目：`Engine.Buff.isActive` 对 `chr≠"*"` 的条目先判**归属**（`chrSame(b.chr, ev.chr)`），
-  //   绑 `chun` 的条目对丹瑾是 `归属不符` ⇒ 丹瑾穿这套时 p5 **一条都不给**（不是「给了但没触发」）。
-  //   为什么不用 `chr:"*"`：那是 v465 实测过的白吃（触发退化成「队里有人穿」，`html:3071`），
-  //   而本套原文是「使用普攻或重击时」= 穿戴者自己施放 ⇒ 只能逐穿戴者绑 `chr`。
-  //   触发面 = 丹瑾全部「普攻 / 重击」技能（逐条对 `SKILLS["丹瑾"]` 的 type/castTypes：a1~a3、空1、s1、
-  //   z01、z11、z12、z21、z22；不含 e*/r*/变1/延1/谐1/q）。
-  { id:"chenri_p5_丹瑾", chr:"丹瑾", fromSet:"chenri", skills:["a1", "a2", "a3", "空1", "s1", "z01", "z11", "z21", "z12", "z22"], dur:15, zone:"elem", elemType:"湮灭", value:0.30, name:"沉日劫明5件套·湮灭+30%(普攻/重击后15s)", who:"丹瑾"},
+  // ★ v474（112 号 J-30 · 经理裁决 A「接受账本 id 改名 + 重锁」）：沉日劫明 5 件套 **2 条 → 1 条通用条目**。
+  //   原两条（v467 逐穿戴者复制）：`chun_set5`（chr:"chun"，19 条技能白名单）／`chenri_p5_丹瑾`（chr:"丹瑾"，10 条）。
+  //   原文 p5 逐字（`data\声骸-套装.js`）：「使用**普攻或重击**时，湮灭伤害提升7.5%，该效果可叠加4层，持续15秒。」
+  //   ⇒ 触发面**没有点名技能**，只有「普攻或重击」这一条类型词 ⇒ 用类型词表达是**原文口径更近**的写法。
+  //   等价性（枚举实测，v474 §2.1）：`DATA_SKILLS_DB` 里两角色的
+  //     「伤害类型 ∪ 施放类型」命中 {普攻,重击} 的技能集合 = 各自白名单
+  //     —— 椿 **19/19**、丹瑾 **10/10**（双向差集都是空；含 椿 a11/a26/a31/a32 是 `type:普攻`+`castTypes:共鸣技能`、
+  //       丹瑾 z11/z12/z21/z22 是 `重击`+`castTypes:重击`、椿 z1 是 `type:普攻`+`castTypes:重击`）。
+  //   ⚠ 账本 id **必变**（`chun_set5` 是历史命名，模板逐字复现不出来）⇒ 12 张卡账本漂、**数字一位不动**
+  //     （v474 §3 实测）；按经理裁决走 `--relock=pending --reason=账本id改名（J-30/J-31）` + `oldValues` 留痕。
+  //   ⚠ 为什么用 `wear:true` 而不是裸 `chr:"*"`：裸通配的触发退化成「队里有人穿」（v465 实测白吃），
+  //     `wear` 把它收成「**本次施放者本人穿**」（v472）；命中遍再由 `selfSetOnly()` + 实例归属
+  //     （`Engine.Buff.selfSetOwnedBy`，v474 J-31）挡非本人。
+  { id:"chenri_p5_{chr}", chr:"*", wear:true, fromSet:"chenri", skill:"普攻", triggerTypes:["普攻", "重击"], dur:15, zone:"elem", elemType:"湮灭", value:0.30, name:"沉日劫明5件套·湮灭+30%(普攻/重击后15s)", who:"套装"},
   // v356 去双算：裁春「普攻+10%/层×3 + 顶层普攻+40%」由 weaponResoBuffs() 生成，静态 70% 副本已删。
   // —— 椿共鸣链（对齐 Excel 主C链数加成：1链爆伤+28%、3链攻击+58%、4链普攻+25%）——
   { id:"chun_c1_cdm", chr:"chun", chain:1, skill:"变1", dur:18, zone:"cdm", value:0.28, name:"椿1链·变奏后暴击伤害+28%(18s)", who:"椿" },
@@ -226,7 +229,9 @@ window.DATA_BUFFS = [
   //   ⚠ **必须删掉 `skills`**：`isActive` 的 onStack 分支直接 return（D247），留着就是「存而不读」。
   //   ★ 与 p5 第一半（`cjyd_p5a`，暴击）分家：那一半的原文是「**角色**为敌人添加【光噪效应】时」，
   //     主语是施加者自己 ⇒ 保留 v468 的技能白名单（`e11`/`e12`/`r1`），本批**不动它**。
-  { id:"cjyd_p5b", chr:"漂泊者-衍射", fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
+  // ★ v474（112 号 J-30）：本条的 **elem 半条**已收敛为通用条目 `yongzhu_p5b_{chr}`（见菲比那一段的落地行）——
+  //   `cjyd_p5b` 是历史 id（模板逐字复现不出来）⇒ 改名 + 重锁留痕，数字一位不动（§3 实测）。
+  //   `onStack:{光噪效应,min:10}` 判据因收敛而**移交给通用条目**，读法一字未改（v469 A-2 的口径原样保留）。
   // ★ v467（112 号 J-28）：此间永驻之光 5 件套**逐穿戴者解绑** —— 原文 p5 两半：
   //   ① 「角色为敌人添加【光噪效应】时，自身暴击提升20%，持续15秒」→ zone:"crit" 0.20
   //   ② 「攻击存在10层【光噪效应】的敌人时，自身衍射伤害加成提升15%，持续15秒」→ zone:"elem" 衍射 0.15
@@ -255,7 +260,14 @@ window.DATA_BUFFS = [
   //   （D177 三不管）。原文那半句也确实**没点名技能**（「攻击存在10层的敌人时」）⇒ 判据只有层数这一条。
   //   ★ 数字（按原文收窄，撤销虚高）：菲比 6 张输出轴 + 3 张单技能卡 + 5 张对比卡变，见报告 §4；
   //     成对卡 = `rotation/菲比.ln9@c0`（目标 9 层 → 不吃）／`rotation/菲比.ln10@c0`（10 层 → 吃）。
-  { id:"yongzhu_p5b_菲比", chr:"菲比", fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"菲比" },
+  // ★ v474（112 号 J-30 · 经理裁决 A）：elem 半条 **3 条 → 1 条通用条目**（落地行就是下面这条）。
+  //   三条原样：`zan_set5_elem`（赞妮）／`cjyd_p5b`（漂泊者-衍射）／`yongzhu_p5b_菲比`（菲比）——
+  //   `fromSet/onStack/dur/zone/elemType/value/name` 逐字相同，只有 `chr` 与历史 id 不同 ⇒ 收敛 = **只改名、不改判据**。
+  //   为什么现在能收敛：v472 的 `wear:true` 把触发遍收成「**本次施放者本人穿**」（裸 `chr:"*"` 是「队里有人穿」= 白吃），
+  //   v474 的 J-31 又给命中遍补了**实例归属**（`Engine.Buff.selfSetOwnedBy`）⇒ 「同队两人穿同一套」时
+  //   各吃各的窗（收敛前是复制条目、天然各吃各的；收敛后靠这两半判据守住，实测逐位等价）。
+  //   `{chr}` 实例 id 对菲比那条**逐字就是原名**（`yongzhu_p5b_菲比`）⇒ 她的卡一位不动。
+  { id:"yongzhu_p5b_{chr}", chr:"*", wear:true, fromSet:"yongzhu", onStack:{ effect:"光噪效应", min:10 }, dur:15, zone:"elem", elemType:"衍射", value:0.15, name:"此间永驻之光5件套·衍射+15%(10层光噪15s)", who:"套装" },
   // 长路启航之星（聚爆/震谐）
   // v356：2 件套的属性+10% 由 echoBonus() 按「装备者属性」统一加，这里不再重复挂（原来会双算）
   { id:"clqz_p5a", chr:"*", fromSet:"clqz", onEffect:"聚爆效应", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },

@@ -19233,10 +19233,11 @@ ${INJ}
       o.orphans = BUFFS.filter(function(b){ return b.fromSet && !ids[b.fromSet]; }).map(function(b){ return b.id + ":" + b.fromSet; });
       o.p2Gone = !BUFFS.some(function(b){ return b.id === "cjyd_p2"; });
       var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; }) || {};
-      var b2 = BUFFS.find(function(b){ return b.id === "cjyd_p5b"; }) || {};
+      // ★ v474（112 号 J-30）：elem 半条已收敛成通用条目 yongzhu_p5b_{chr}（三条复制 → 一条）
+      var b2 = BUFFS.find(function(b){ return b.id === "yongzhu_p5b_{chr}"; }) || {};
       o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect, sk: a.skills || null };
-      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null, st: b2.onStack || null };
-      o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_elem" || b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
+      o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null, st: b2.onStack || null, wear: b2.wear === true };
+      o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
       o.alias = JSON.stringify(SET_ID_ALIAS);
       o.buffsN = BUFFS.length;
       return JSON.stringify(o);
@@ -19261,12 +19262,16 @@ ${INJ}
       // ★ v469（经理派单 A-2）：`cjyd_p5b` 的触发判据再走一步 —— 由技能白名单改成 **`onStack:{光噪效应,min:10}`**
       //   （原文 p5 第二半「攻击**存在10层**光噪的敌人时」）。本项原意仍是「这两条锁光主、id 没改名、
       //   fromSet 是套装表真实 id」，只把 p5b 那半句改到新口径；`skills` 必须为 null（onStack 分支提前 return，D247）。
-      && s.p5b.fs === "yongzhu" && s.p5b.chr === "漂泊者-衍射" && !s.p5b.oe
+      // ★ v474（112 号 J-30）：`zan_set5_elem` 的 **elem 半条**已与 `cjyd_p5b`／`yongzhu_p5b_菲比` 收敛成
+      //   通用条目 `yongzhu_p5b_{chr}`（chr="*" + wear + id 模板，判据仍是 `onStack:{光噪效应,min:10}`）。
+      //   本项原意仍是「这条锁 yongzhu、fromSet 是套装表真实 id、onStack 读层数、skills 必须为 null」，
+      //   只把「锁谁」那半句从「锁光主一个人」改到新口径（`chr:"*"` + `wear:true` = 施放者本人穿才开窗）。
+      && s.p5b.fs === "yongzhu" && s.p5b.chr === "*" && s.p5b.wear === true && !s.p5b.oe
       && s.p5b.sk === null && !!s.p5b.st && s.p5b.st.effect === "光噪效应" && Number(s.p5b.st.min) === 10
-      && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan,zan_set5_elem/yongzhu/zan"
+      && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan"
       && s.alias === '{"cjyd":"yongzhu"}'
       && rev.caught.indexOf("__v447_orphan") >= 0 && rev.restored;
-    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "（锁光主；v468 起 p5a 触发判据 = 技能白名单 e11/e12/r1，v469 起 p5b = onStack 光噪≥10）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（未动）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
+    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "/" + s.p5b.chr + "（p5a 仍锁光主；v468 起 p5a 触发判据 = 技能白名单 e11/e12/r1，v469 起 p5b = onStack 光噪≥10，v474 起 p5b 收敛为通用条目）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（crit 半条保留、elem 半条已收敛）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
     add("C459", "套装id收敛孤儿0(v447)", c459, n459);
   }
 
@@ -19374,7 +19379,9 @@ ${INJ}
       function ledger(){
         var h = LAST_RES.hits || [];
         return {
-          zanP5: h.filter(function(x){ return x.chr === "zan" && ((x.buffIds || []).indexOf("cjyd_p5a") >= 0 || (x.buffIds || []).indexOf("cjyd_p5b") >= 0); }).length,
+          // v474（J-30）：cjyd_p5b 已收敛为 yongzhu_p5b_{chr} —— 这里只数 p5a（暴击那半仍锁光主）；
+          //   elem 半条（10 层光噪门）在两条预设队里一次都不开（§3 实测），数它恒 0、没有鉴别力。
+          zanP5: h.filter(function(x){ return x.chr === "zan" && (x.buffIds || []).indexOf("cjyd_p5a") >= 0; }).length,
           zanSet5: h.filter(function(x){ return x.chr === "zan" && (x.buffIds || []).indexOf("zan_set5_crit") >= 0; }).length,
           lumP5: h.filter(function(x){ return x.chr === LUM && (x.buffIds || []).indexOf("cjyd_p5a") >= 0; }).length,
           lumP2: h.filter(function(x){ return x.chr === LUM && (x.buffIds || []).indexOf("cjyd_p2") >= 0; }).length
@@ -19387,14 +19394,16 @@ ${INJ}
       o.p2likeRev = p2like();
       DATA_BUFFS.pop();
       o.p2likeBack = p2like();
-      // 反向②：p5a/b 放回 chr:"*" → 赞妮账本必须出现 cjyd_p5*（双算回潮必抓、KPI 必涨），还原后消失
+      // 反向②：p5a（暴击半条）放回 chr:"*" → 赞妮账本必须出现 cjyd_p5a（双算回潮必抓、KPI 必涨），还原后消失
+      //   v474（J-30）：elem 半条已收敛成 yongzhu_p5b_{chr}（本身 chr:"*" + wear + 实例归属），
+      //     「改回 chr:"*"」这个反向对它不再成立（它本来就是通配）⇒ 反向只留 p5a 这一条；
+      //     elem 半条那一半由 C510 的「摘 wear / 摘实例归属」两档反向守（各自动的是不同的一层）。
       var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; });
-      var b2 = BUFFS.find(function(b){ return b.id === "cjyd_p5b"; });
-      var ca = a.chr, cb = b2.chr;
-      a.chr = "*"; b2.chr = "*";
+      var ca = a.chr;
+      a.chr = "*";
       applyPlan("plan_zanfei"); recalc();
       o.ledgerRev = ledger(); o.kpiRev = Math.round(LAST_RES.cum);
-      a.chr = ca; b2.chr = cb;
+      a.chr = ca;
       applyPlan("plan_zanfei"); recalc();
       o.ledgerBack = ledger(); o.kpiBack = Math.round(LAST_RES.cum);
       return JSON.stringify(o);
@@ -19405,7 +19414,7 @@ ${INJ}
       && r.p2likeRev.indexOf("__v447_p2dup") >= 0 && r.p2likeBack.length === 0
       && r.ledgerRev.zanP5 > 0 && r.kpiRev > WANT
       && r.ledgerBack.zanP5 === 0 && r.kpiBack === WANT;
-    n461 = "整轴 KPI " + r.kpi0 + "（= 基线，D2 零差）｜通用 2件套：yongzhu−none=" + r.delta.toFixed(12) + "（恰 +0.10 一遍）、孤儿 cjyd−none=" + r.orphanDelta + "（改前踩空量化）｜结构守卫：yongzhu 手写常驻 2件套 " + r.p2like.length + " 条｜账本：赞妮吃 zan_set5_crit " + r.ledger0.zanSet5 + " 行、吃 cjyd_p5* " + r.ledger0.zanP5 + " 行；光主吃 cjyd_p5a " + r.ledger0.lumP5 + " 行、吃 cjyd_p2 " + r.ledger0.lumP2 + " 行（已删）｜反向①塞手写 2件套 → 点名=" + (r.p2likeRev.indexOf("__v447_p2dup") >= 0) + "（还原 " + r.p2likeBack.length + " 条）｜反向②p5 放回 chr:* → 赞妮账本 cjyd_p5* " + r.ledgerRev.zanP5 + " 行、KPI 涨到 " + r.kpiRev + "（双算回潮必抓）→ 还原 " + r.ledgerBack.zanP5 + " 行、KPI " + r.kpiBack;
+    n461 = "整轴 KPI " + r.kpi0 + "（= 基线，D2 零差）｜通用 2件套：yongzhu−none=" + r.delta.toFixed(12) + "（恰 +0.10 一遍）、孤儿 cjyd−none=" + r.orphanDelta + "（改前踩空量化）｜结构守卫：yongzhu 手写常驻 2件套 " + r.p2like.length + " 条｜账本：赞妮吃 zan_set5_crit " + r.ledger0.zanSet5 + " 行、吃 cjyd_p5* " + r.ledger0.zanP5 + " 行；光主吃 cjyd_p5a " + r.ledger0.lumP5 + " 行、吃 cjyd_p2 " + r.ledger0.lumP2 + " 行（已删）｜反向①塞手写 2件套 → 点名=" + (r.p2likeRev.indexOf("__v447_p2dup") >= 0) + "（还原 " + r.p2likeBack.length + " 条）｜反向②p5a 放回 chr:* → 赞妮账本 cjyd_p5a " + r.ledgerRev.zanP5 + " 行、KPI 涨到 " + r.kpiRev + "（双算回潮必抓）→ 还原 " + r.ledgerBack.zanP5 + " 行、KPI " + r.kpiBack;
     add("C461", "通用通道等价双算守卫(v447)", c461, n461);
   }
 
@@ -22530,13 +22539,17 @@ ${INJ}
   //    ⇒ 绑 `chun` 的条目对丹瑾是「归属不符」、绑 `漂泊者-衍射`/`zan` 的条目对菲比同样 ⇒ 改前这两位穿戴者
   //    p5 **一条都吃不到**（不是「吃了但没触发」）。`chr:"*"` 是 v465 实测过的白吃写法（队里有人穿 ⇒ 谁施放谁吃）。
   //  判据六组（成对 + 每组自带反向自证）：
-  //    ① 形状 + 名单双向：`fromSet:"chenri"` 恰 2 条（chun / 丹瑾）、`fromSet:"yongzhu"` 恰 6 条（zan×2 / 漂泊者-衍射×2 /
-  //       菲比×2）、`fromSet:"fuxing"` 恰 1 条（jin = 唯一穿戴者，本条解绑是**空操作**，如实登记）；**全局不许出现这三套的 `chr:"*"`**
+  //    ① 形状 + 名单双向（★ v474 起按 J-30 收敛后的口径）：`fromSet:"chenri"` 恰 **1 条**通用条目
+  //       （`chenri_p5_{chr}`，chr="*" + wear + 类型词触发面）、`fromSet:"yongzhu"` 恰 **4 条**（crit 逐角色 3 条
+  //       保留 + elem 1 条通用 `yongzhu_p5b_{chr}`）、`fromSet:"fuxing"` 恰 1 条（jin = 唯一穿戴者，空操作）；
+  //       **通配写法只许出现在这两条收敛条目上**（其余仍绑人 —— v465 的白吃坑不许扩大）
   //    ② 落区 = 增伤区（不是倍率）：穿着时 `dmgMult` 恰好 +0.30（丹瑾）/ +0.15（菲比）、`crit` +0.20（菲比），`mult` 逐位不动
   //    ③ 触发面 = 原文那句：丹瑾「普攻/重击」触发、共鸣技能/解放**不触发**；菲比只有 z11/e11/z21（她自己施加光噪的三个技能）
   //       触发、r1/延1 **不触发**
   //    ④ **本人穿**（fromSet 门）：菲比穿 fuxing、队里赞妮穿 yongzhu ⇒ 菲比 buff 清单里 0 条；换成 yongzhu ⇒ 有（丹瑾同构）
-  //    ⑤ **不白吃**反向：把条目的 `chr` 现场改成 `"*"` ⇒ 没穿的菲比/丹瑾立刻吃到（判据有牙）；还原后逐位回来
+  //    ⑤ **窗的实例归属**（★ v474 起，J-31 补的命中遍判据）：两人都穿 chenri 时，A 开的窗 B 吃不到；
+  //       摘掉 `Engine.Buff.selfSetOwnedBy` ⇒ B 白吃 +0.30（判据有牙）、还原后逐位回来。
+  //       （`wear` 那一半只在 `Engine.Buff.isActive` 上看得出，见 C508 ① —— 数字层面它与实例归属冗余，26 号 D267）
   //    ⑥ 卡侧成对：两张新反向卡（`comp/菲比~赞妮/z11/mateWearsMeNot` / `comp/丹瑾~椿/z11/mateWearsMeNot`）
   //       的吃/中侧绝对伤害 == 「没穿」值、账本里 0 条套装 id，且与「穿着」的正半之比 == 引擎当场算出的系数
   let c495 = false, n495 = "";
@@ -22547,33 +22560,39 @@ ${INJ}
       return b.fromSet && ["chenri", "yongzhu", "fuxing"].indexOf(b.fromSet) >= 0; }).map(function(b){
       return { id: b.id, chr: b.chr, cn: chrCN(b.chr), fromSet: b.fromSet, zone: b.zone, elemType: b.elemType || null,
                value: b.value, dur: b.dur, skills: b.skills || null, skill: b.skill || null,
+               triggerTypes: b.triggerTypes || null, wear: b.wear === true, scope: b.scope || null, forChr: b.forChr || null,
                onEffect: b.onEffect || null, onStack: b.onStack || null, team: !!b.team }; }))`));
     const ch495 = rows495.filter((x) => x.fromSet === "chenri");
     const yz495 = rows495.filter((x) => x.fromSet === "yongzhu");
     const fx495 = rows495.filter((x) => x.fromSet === "fuxing");
-    const dj495 = ch495.filter((x) => x.cn === "丹瑾").map((x) => x)[0] || null;
-    const fb495 = yz495.filter((x) => x.cn === "菲比");
-    const fbCrit = fb495.filter((x) => x.zone === "crit")[0] || null;
-    const fbElem = fb495.filter((x) => x.zone === "elem")[0] || null;
-    const WANT_DJ_SKILLS = ["空1", "s1", "z01", "z11", "z12", "z21", "z22", "a1", "a2", "a3"];
+    // ★ v474（112 号 J-30）：`chenri` **2 条 → 1 条通用条目**；`yongzhu` 的 **elem 半条** 3 条 → 1 条，
+    //   **crit 半条仍逐角色 3 条**（白名单 6/3/3 各不相同，按经理裁决「不硬合并」）。
+    const dj495 = ch495[0] || null;
+    const fbCrit = yz495.filter((x) => x.zone === "crit" && x.id === "yongzhu_p5a_菲比")[0] || null;
+    const fbElem = yz495.filter((x) => x.zone === "elem")[0] || null;
+    const WANT_DJ_TRIG = ["普攻", "重击"];
     const WANT_FB_SKILLS = ["z11", "e11", "z21"];
     const shapeOk495 =
-      ch495.length === 2 && JSON.stringify(ch495.map((x) => x.cn).sort()) === JSON.stringify(["丹瑾", "椿"].sort())
-      && yz495.length === 6 && JSON.stringify([...new Set(yz495.map((x) => x.cn))].sort()) === JSON.stringify(["菲比", "赞妮", "漂泊者-衍射"].sort())
-      && fx495.length === 1 && fx495[0].cn === "今汐"
-      && rows495.every((x) => x.chr !== "*")                       // 三套全局不许有通配写法（v465 的白吃坑）
-      && !!dj495 && dj495.zone === "elem" && dj495.elemType === "湮灭" && Math.abs(dj495.value - 0.30) < 1e-12
-      && dj495.dur === 15 && dj495.team === false
-      && JSON.stringify((dj495.skills || []).slice().sort()) === JSON.stringify(WANT_DJ_SKILLS.slice().sort())
-      && !!fbCrit && !!fbElem
-      && fbCrit.zone === "crit" && Math.abs(fbCrit.value - 0.20) < 1e-12 && fbCrit.dur === 15
+      // chenri：恰 1 条通用条目 —— chr "*" + wear + id 模板 + 类型词触发面（原文只写「普攻或重击」）
+      ch495.length === 1 && !!dj495 && dj495.id === "chenri_p5_{chr}" && dj495.chr === "*" && dj495.wear === true
+      && dj495.zone === "elem" && dj495.elemType === "湮灭" && Math.abs(dj495.value - 0.30) < 1e-12
+      && dj495.dur === 15 && dj495.team === false && !dj495.skills && !dj495.forChr && !dj495.scope
+      && dj495.skill === "普攻" && JSON.stringify(dj495.triggerTypes) === JSON.stringify(WANT_DJ_TRIG)
+      // 旧的逐穿戴者复制（`chun_set5`／`chenri_p5_丹瑾`）一条都不许剩 —— 留着就是双算
+      && JSON.stringify(ch495.map((x) => x.id).sort()) === JSON.stringify(["chenri_p5_{chr}"])
+      // yongzhu：crit 3 条逐角色（id 一字不改）+ elem 1 条通用
+      && yz495.length === 4
+      && JSON.stringify(yz495.filter((x) => x.zone === "crit").map((x) => x.id).sort())
+        === JSON.stringify(["cjyd_p5a", "yongzhu_p5a_菲比", "zan_set5_crit"])
+      && !!fbElem && fbElem.id === "yongzhu_p5b_{chr}" && fbElem.chr === "*" && fbElem.wear === true
       && fbElem.zone === "elem" && fbElem.elemType === "衍射" && Math.abs(fbElem.value - 0.15) < 1e-12 && fbElem.dur === 15
-      // ★ v468（112 号 §7.3-⑤）：`p5b`（衍射那半）的触发判据从「技能白名单」改成 **`onStack` 层数门**
-      //   （原文「攻击**存在10层**光噪效应的敌人时」）⇒ 这一条的 `skills` **必须为空**
-      //   （`isActive` 的 onStack 分支直接 return，留着 `skills` 就是「存而不读」的死字段 —— D177）。
-      && JSON.stringify((fbCrit.skills || []).slice().sort()) === JSON.stringify(WANT_FB_SKILLS.slice().sort())
-      && !!fbElem.onStack && fbElem.onStack.effect === "光噪效应" && fbElem.onStack.min === 10
-      && !fbElem.skills;
+      && !!fbElem.onStack && fbElem.onStack.effect === "光噪效应" && fbElem.onStack.min === 10 && !fbElem.skills
+      && fx495.length === 1 && fx495[0].cn === "今汐"
+      // 通配写法只许出现在**这两条 v474 收敛条目**上（其余仍绑人 —— v465 的白吃坑不许扩大）
+      && JSON.stringify(rows495.filter((x) => x.chr === "*").map((x) => x.id).sort())
+        === JSON.stringify(["chenri_p5_{chr}", "yongzhu_p5b_{chr}"])
+      && !!fbCrit && fbCrit.zone === "crit" && Math.abs(fbCrit.value - 0.20) < 1e-12 && fbCrit.dur === 15
+      && JSON.stringify((fbCrit.skills || []).slice().sort()) === JSON.stringify(WANT_FB_SKILLS.slice().sort());
     // ①b 第三通路登记：SET_BY_ELEM 六属性里 **衍射→yongzhu**（所以「默认配装」是这套的真通路），fuxing/chenri 不在表里
     const setByElem495 = JSON.parse(run(`JSON.stringify(["物理", "冷凝", "热熔", "导电", "气动", "衍射", "湮灭"]
       .map(function(e){ return buildDefaultEchoConfig(e, "佩枪").set; }))`));
@@ -22610,12 +22629,17 @@ ${INJ}
     const give495 = (ids) => run(`(function(ids){ ids.forEach(function(id){
       if (window.__c495 && window.__c495[id]) { DATA_BUFFS.push(window.__c495[id]); delete window.__c495[id]; } });
       return DATA_BUFFS.length; })(${JSON.stringify(ids)})`);
-    const DJID = "chenri_p5_丹瑾", FBID_A = "yongzhu_p5a_菲比", FBID_B = "yongzhu_p5b_菲比";
+    // ★ v474（112 号 J-30）：`chenri` 与 `yongzhu` 的 **elem 半条**已收敛成通用条目 ——
+    //   **条目 id** 变成 `chenri_p5_{chr}` / `yongzhu_p5b_{chr}`，**实例 id**（进账本）仍是
+    //   `chenri_p5_丹瑾` / `yongzhu_p5b_菲比`（模板按受益者实名展开，逐字等于原来的复制写法）。
+    //   ⇒ 账本判据继续用实例 id（FBID_B/DJID），「摘掉/放回条目」用条目 id（DJENT/YZB_ENT）。
+    const DJID = "chenri_p5_丹瑾", DJENT = "chenri_p5_{chr}";
+    const FBID_A = "yongzhu_p5a_菲比", FBID_B = "yongzhu_p5b_菲比", YZB_ENT = "yongzhu_p5b_{chr}";
 
     // ② 落区：增伤区（不是倍率）。同一技能「穿着 / 摘掉该条」对拍
     const R2d = withPanels495([{ chr: "丹瑾", set: "chenri" }], () => {
       const AX = [row495(1, "丹瑾", "z11")];
-      const on = axis495(AX); take495([DJID]); const off = axis495(AX); give495([DJID]);
+      const on = axis495(AX); take495([DJENT]); const off = axis495(AX); give495([DJENT]);
       const back = axis495(AX);
       return { on, off, back };
     });
@@ -22627,7 +22651,7 @@ ${INJ}
       const AX = [row495(0.5, "菲比", "e11"), row495(1.0, "菲比", "z21"), row495(1.2, "菲比", "e11"),
         row495(1.4, "菲比", "e11"), row495(1.6, "菲比", "e11"), row495(1.75, "菲比", "e11"),
         row495(2.0, "菲比", "z21")];
-      const on = axis495(AX); take495([FBID_A, FBID_B]); const off = axis495(AX); give495([FBID_A, FBID_B]);
+      const on = axis495(AX); take495([FBID_A, YZB_ENT]); const off = axis495(AX); give495([FBID_A, YZB_ENT]);
       const back = axis495(AX);
       return { on, off, back };
     });
@@ -22660,12 +22684,12 @@ ${INJ}
       { chr: "椿", set: "chenri" }, { chr: "丹瑾", set: "yyynzw" }], () => {
       const nowear = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
         dj: pick495(axis495([row495(1, "丹瑾", "z11")]), "z11") };
-      run(`(function(){ [${JSON.stringify(FBID_A)}, ${JSON.stringify(DJID)}].forEach(function(id){
+      run(`(function(){ [${JSON.stringify(FBID_A)}, ${JSON.stringify(DJENT)}].forEach(function(id){
         var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
         if (b) { b.__c495fs = b.fromSet; delete b.fromSet; } }); return 1; })()`);
       const noGate = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
         dj: pick495(axis495([row495(1, "丹瑾", "z11")]), "z11") };
-      run(`(function(){ [${JSON.stringify(FBID_A)}, ${JSON.stringify(DJID)}].forEach(function(id){
+      run(`(function(){ [${JSON.stringify(FBID_A)}, ${JSON.stringify(DJENT)}].forEach(function(id){
         var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
         if (b && b.__c495fs) { b.fromSet = b.__c495fs; delete b.__c495fs; } }); return 1; })()`);
       const back = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
@@ -22684,24 +22708,25 @@ ${INJ}
       && Math.abs(R4.back.fb.dmg - R4.nowear.fb.dmg) < 1e-9                   // 还原后逐位回来
       && Math.abs(R4.back.dj.dmg - R4.nowear.dj.dmg) < 1e-9;
 
-    // ⑤ 主语 = 穿戴者本人（`chr` 必须绑人）：让**不穿这套的赞妮**施放 z11（她的 z11 与丹瑾白名单同码），
-    //    再看穿 chenri 的丹瑾 e11 有没有被「别人施放」替她开门 —— 绑了 `chr` 就不许；现场改成 `"*"` 就会（判据有牙）
-    const R5 = withPanels495([{ chr: "赞妮", set: "yongzhu" }, { chr: "丹瑾", set: "chenri" }], () => {
-      const AX = [row495(0.5, "赞妮", "z11"), row495(1.0, "丹瑾", "e11")];
-      const bound = pick495(axis495(AX), "e11");
-      run(`(function(){ [${JSON.stringify(DJID)}, ${JSON.stringify(FBID_A)}, ${JSON.stringify(FBID_B)}].forEach(function(id){
-        var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
-        if (b) { b.__c495chr = b.chr; b.chr = "*"; } }); return 1; })()`);
-      const wild = pick495(axis495(AX), "e11");
-      run(`(function(){ [${JSON.stringify(DJID)}, ${JSON.stringify(FBID_A)}, ${JSON.stringify(FBID_B)}].forEach(function(id){
-        var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
-        if (b && b.__c495chr) { b.chr = b.__c495chr; delete b.__c495chr; } }); return 1; })()`);
+    // ⑤ 窗的实例归属（v474 J-31）：**椿与丹瑾都穿 chenri**；椿 a01（普攻）开 `chenri_p5_椿`，
+    //    丹瑾这一击 e11（共鸣技能、**不在触发面**）必须一条都不吃 —— 那条窗是**椿的实例**（`instOf=椿`）。
+    //    摘掉判据（`Engine.Buff.selfSetOwnedBy` 临时恒 true）⇒ 丹瑾白吃 +0.30（判据有牙）；还原后逐位回来。
+    //    ★ `wear` 那一半（不穿的人不许开窗）不在这里：它只能直调 `Engine.Buff.isActive` 看（C508 ①），
+    //      数字层面它与实例归属**冗余**（摘了 `wear` 也只有开窗者自己能吃，而开窗者不穿就吃不到）——
+    //      这正是 26 号 D267 记的「两半判据的鉴别力必须分开证」。
+    const R5 = withPanels495([{ chr: "椿", set: "chenri" }, { chr: "丹瑾", set: "chenri" }], () => {
+      const AX = [row495(0.5, "椿", "a01"), row495(1.0, "丹瑾", "e11")];
+      const own = pick495(axis495(AX), "e11");
+      run(`(function(){ window.__c495own = Engine.Buff.selfSetOwnedBy; Engine.Buff.selfSetOwnedBy = function(){ return true; }; return 1; })()`);
+      const leak = pick495(axis495(AX), "e11");
+      run(`(function(){ Engine.Buff.selfSetOwnedBy = window.__c495own; delete window.__c495own; return 1; })()`);
       const back = pick495(axis495(AX), "e11");
-      return { bound, wild, back };
+      return { own, leak, back };
     });
-    const antiOk495 = !hit495(R5.bound, DJID)                                  // 绑 chr ⇒ 别人的 z11 不能替她开门
-      && hit495(R5.wild, DJID) && R5.wild.dmg > R5.bound.dmg + 1e-6            // 改 "*" ⇒ 立刻白吃（判据有牙）
-      && Math.abs(R5.back.dmg - R5.bound.dmg) < 1e-9;                          // 还原后逐位回来
+    const antiOk495 = !hit495(R5.own, DJID) && !hit495(R5.own, "chenri_p5_椿")   // 窗是椿的 ⇒ 丹瑾一条都不吃（实例归属）
+      // 摘判据 ⇒ 账本冒出**椿那条窗的实例 id**、增伤桶 +0.30（判据有牙）
+      && hit495(R5.leak, "chenri_p5_椿") && Math.abs((R5.leak.dmgMult - R5.own.dmgMult) - 0.30) < 1e-9
+      && Math.abs(R5.back.dmg - R5.own.dmg) < 1e-9;                          // 还原后逐位回来
 
     // ⑥ 卡侧成对（反向卡）：把**卡上那两个面板**原样装回引擎跑一次
     //    → 没穿时的吃/中侧伤害 == 卡上的 targetDmg；把受益者换回本套装 → 数字必须**逐位等于**「穿着」那张卡
@@ -22753,9 +22778,9 @@ ${INJ}
     }
 
     c495 = shapeOk495 && pathsOk495 && restoreOk495 && binOk495 && trigOk495 && ownOk495 && antiOk495 && cardOk495;
-    n495 = `形状：chenri ${ch495.length} 条=${shapeOk495 ? "✓" : "✗"}（${ch495.map((x) => cn495(x.cn)).join("/")}）`
-      + `、yongzhu ${yz495.length} 条（${[...new Set(yz495.map((x) => cn495(x.cn)))].join("/")}）、fuxing ${fx495.length} 条（唯一穿戴者=绑定者，空操作）`
-      + `、三套 \`chr:"*"\` ${rows495.filter((x) => x.chr === "*").length} 条（须 0）`
+    n495 = `形状（v474 口径）：chenri ${ch495.length} 条（通用条目 ${dj495 ? dj495.id : "缺"}／chr="${dj495 ? dj495.chr : "?"}"／wear=${dj495 ? dj495.wear : "?"}／触发=${dj495 ? dj495.skill + "+" + JSON.stringify(dj495.triggerTypes) : "?"}）=${shapeOk495 ? "✓" : "✗"}`
+      + `、yongzhu ${yz495.length} 条（crit 逐角色 3 条保留 ／ elem ${fbElem ? fbElem.id : "缺"} 通用）、fuxing ${fx495.length} 条（唯一穿戴者=绑定者，空操作）`
+      + `、三套 \`chr:"*"\` ${rows495.filter((x) => x.chr === "*").length} 条（须 2 = 两条收敛条目）`
       + `｜通配通路登记：SET_BY_ELEM 衍射→${setByElem495[setByElem495.length - 2]} ⇒ ${pathsOk495 ? "✓" : "✗"}`
       + `｜还原原语：ECHO_CONFIG 里数字垃圾键 ${junk495.length} 个（须 0）⇒ ${restoreOk495 ? "✓" : "✗"}`
       + `｜落区=增伤区：丹瑾 dmgMult ${dOff.dmgMult.toFixed(6)} → ${dOn.dmgMult.toFixed(6)}（+0.30）、mult ${dOn.mult === dOff.mult ? "逐位不动" : "动了✗"}；`
@@ -22763,11 +22788,11 @@ ${INJ}
       + `｜触发面：丹瑾 a1/z11 触发=${hit495(R3.dj.a1, DJID) && hit495(R3.dj.z11, DJID) ? "✓" : "✗"}、e11/r1 不触发=${!hit495(R3.dj.e11, DJID) && !hit495(R3.dj.r1, DJID) ? "✓" : "✗"}；`
       + `菲比 z11/e11/z21 触发=${hit495(R3.fb.z11, FBID_A) && hit495(R3.fb.e11, FBID_A) && hit495(R3.fb.z21, FBID_A) ? "✓" : "✗"}、r1/延1 不触发=${!hit495(R3.fb.r1, FBID_A) && !hit495(R3.fb["延1"], FBID_A) ? "✓" : "✗"} ⇒ ${trigOk495 ? "✓" : "✗"}`
       + `｜本人穿：没穿 ${R4.nowear.fb.dmg.toFixed(3)}/${R4.nowear.dj.dmg.toFixed(3)} → 穿上 ${R4.wear.fb.dmg.toFixed(3)}/${R4.wear.dj.dmg.toFixed(3)}（摘 fromSet ⇒ ${R4.noGate.fb.dmg.toFixed(3)}/${R4.noGate.dj.dmg.toFixed(3)} 白吃被门抓住）⇒ ${ownOk495 ? "✓" : "✗"}`
-      + `｜主语=穿戴者：不穿的赞妮施放 z11 替丹瑾开门=${hit495(R5.bound, DJID) ? "有✗" : "无✓"}（${R5.bound.dmg.toFixed(3)}）；临时改 chr:"*" ⇒ ${R5.wild.dmg.toFixed(3)}（${hit495(R5.wild, DJID) ? "白吃✓判据有牙" : "仍不吃✗"}）、还原逐位=${Math.abs(R5.back.dmg - R5.bound.dmg) < 1e-9 ? "✓" : "✗"} ⇒ ${antiOk495 ? "✓" : "✗"}`
+      + `｜实例归属（v474 J-31）：两人都穿 chenri，椿 a01 开窗后丹瑾 e11 ${hit495(R5.own, DJID) || hit495(R5.own, "chenri_p5_椿") ? "白吃✗" : "不吃✓"}（${R5.own.dmg.toFixed(3)}）；摘掉判据 ⇒ ${R5.leak.dmg.toFixed(3)}（dmgMult +${(R5.leak.dmgMult - R5.own.dmgMult).toFixed(6)}、账本冒 ${hit495(R5.leak, "chenri_p5_椿") ? "chenri_p5_椿" : "✗"}）、还原逐位=${Math.abs(R5.back.dmg - R5.own.dmg) < 1e-9 ? "✓" : "✗"} ⇒ ${antiOk495 ? "✓" : "✗"}`
       + `｜卡侧成对：反半（没穿）${revMeasFB ? revMeasFB.off.dmg.toFixed(3) : "—"}/${revMeasDJ ? revMeasDJ.off.dmg.toFixed(3) : "—"}`
       + ` → 穿上 ${wearMeasFB ? wearMeasFB.dmg.toFixed(3) : "—"}/${wearMeasDJ ? wearMeasDJ.dmg.toFixed(3) : "—"}（卡上 ${revFB ? revFB.expect.targetDmg.toFixed(3) : "缺"}/${revDJ ? revDJ.expect.targetDmg.toFixed(3) : "缺"} → ${posFB ? posFB.expect.targetDmg.toFixed(3) : "缺"}/${posDJcase ? posDJcase.dmg.toFixed(3) : "缺"}）⇒ ${cardOk495 ? "✓" : "✗"}`;
   } catch (e) { n495 = String(e.message); }
-  add("C495", "沉日劫明/此间永驻之光逐穿戴者解绑(J-28,v467)", c495, n495);
+  add("C495", "沉日劫明/此间永驻之光解绑+J-30收敛口径(v467/v474)", c495, n495);
 
 //  C496 —— v468（112 号 §7.3 ①②③）：今汐套装「只给自己」＋ 光主套装「自己施加光噪才算」＋ 四人结构性 0 登记
   //  ────────────────────────────────────────────────────────────
@@ -22791,7 +22816,9 @@ ${INJ}
   //    C ③ 登记：四人 `canApplyEffect(…,"光噪效应")` 全 false、`DATA_STATES` 里 0 条光噪规则、三套条目里没有她们。
   let c496 = false, n496 = "";
   try {
-    const jin5 = "jin_set5", LA = "cjyd_p5a", LB = "cjyd_p5b";
+    // ★ v474（112 号 J-30）：elem 半条 `cjyd_p5b` 已与赞妮/菲比两条收敛成通用条目 `yongzhu_p5b_{chr}`
+    //   ⇒ 形状判据指向**条目 id**，「谁都不许退回 onEffect 粗判据」这条不变量原样保留
+    const jin5 = "jin_set5", LA = "cjyd_p5a", LB = "yongzhu_p5b_{chr}";
     const B496 = (id) => JSON.parse(run(`(function(){
       var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === ${JSON.stringify(id)}; })[0];
       if (!b) return "null";
@@ -22806,7 +22833,7 @@ ${INJ}
       && j5.zone === "elem" && j5.elemType === "衍射" && Math.abs(j5.value - 0.30) < 1e-12
       && j5.team === false                                        // ① 原文没写「队伍中角色」⇒ 不许是 team
       && la.cn === "漂泊者-衍射" && la.fromSet === "yongzhu" && la.zone === "crit" && Math.abs(la.value - 0.20) < 1e-12
-      && lb.cn === "漂泊者-衍射" && lb.fromSet === "yongzhu" && lb.zone === "elem" && lb.elemType === "衍射"
+      && lb.cn === "*" && lb.fromSet === "yongzhu" && lb.zone === "elem" && lb.elemType === "衍射"
       && Math.abs(lb.value - 0.15) < 1e-12
       // ★ v469（A-2）：**第一半**（p5a，暴击）仍是技能白名单；**第二半**（p5b，衍射）改成 `onStack` 层数门
       //   ⇒ 形状判据拆成两半（本项只守「谁都不许退回 `onEffect` 粗判据」这条不变量的那一半）
@@ -22917,7 +22944,7 @@ ${INJ}
 
 //  C497 —— v468（112 号 §7.3 ④⑤）：椿「普攻或重击」触发面补全 ＋ 菲比「10 层光噪」层数门
   //  ────────────────────────────────────────────────────────────
-  //  ④ `chun_set5`（沉日劫明 p5）原文（`data\声骸-套装.js:11`）「使用**普攻或重击**时，湮灭伤害提升7.5%，
+  //  ④ `chenri` p5（v474 起是通用条目 `chenri_p5_{chr}`；v468 时叫 `chun_set5`）原文（`data\声骸-套装.js:11`）「使用**普攻或重击**时，湮灭伤害提升7.5%，
   //     该效果可叠加4层，持续15秒。」⇒ 触发面 = 椿**全部**普攻/重击技能。v467 的名单漏了
   //     `空1`（空中攻击 131.22%）／`s1`（闪避反击 298.2%）／`a32`（永生花 1262.45%）——
   //     项目口径「**空中攻击、闪避反击算普攻**」（`html` 技能通用归属注释 + `TYPE_OVERRIDE`）。
@@ -22934,20 +22961,26 @@ ${INJ}
   //       两张卡（`rotation/菲比.ln9@c0` / `.ln10@c0`）就是卡网侧的那一对，这里再把引擎侧与卡上数字对起来。
   let c497 = false, n497 = "";
   try {
-    // ---- ④ 触发面：从 SKILLS 派生「普攻或重击」全集，与条目上的名单逐项比 ----
+    // ---- ④ 触发面：从 SKILLS 派生「普攻或重击」全集（伤害类型 ∪ 施放类型），与条目的**类型词**口径对拍 ----
+    //   ★ v474（112 号 J-30）：条目已从「19 条技能白名单」收敛成 `skill:"普攻"` + `triggerTypes:["普攻","重击"]`
+    //     （原文只写「使用**普攻或重击**时」，没点名技能）⇒ 形状判据改成「类型词写法」，再用**逐技能实测**
+    //     证明它与「枚举派生出来的全集」逐条相同（这就是「只改名、不改判据」的等价证据）。
     const c497chun = JSON.parse(run(`JSON.stringify((SKILLS["椿"] || []).map(function(s){
       return { id: s.id, type: s.type, cast: s.castTypes || null }; }))`));
-    const DERIVED = c497chun.filter((s) => s.type === "普攻" || s.type === "重击").map((s) => s.id);
+    const _isPH = (s) => s.type === "普攻" || s.type === "重击" || (s.cast || []).some((x) => x === "普攻" || x === "重击");
+    const DERIVED = c497chun.filter(_isPH).map((s) => s.id);
     const chunEntry = JSON.parse(run(`(function(){
-      var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "chun_set5"; })[0];
-      return JSON.stringify(b ? { id: b.id, cn: chrCN(b.chr), fromSet: b.fromSet, zone: b.zone,
-        elemType: b.elemType || null, value: b.value, dur: b.dur, skills: b.skills || null } : null);
+      var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "chenri_p5_{chr}"; })[0];
+      return JSON.stringify(b ? { id: b.id, chr: b.chr, wear: b.wear === true, fromSet: b.fromSet, zone: b.zone,
+        skill: b.skill || null, trig: b.triggerTypes || null, skills: b.skills || null,
+        elemType: b.elemType || null, value: b.value, dur: b.dur } : null);
     })()`)) || {};
-    const shapeOk497 = chunEntry.cn === "椿" && chunEntry.fromSet === "chenri" && chunEntry.zone === "elem"
+    const shapeOk497 = chunEntry.id === "chenri_p5_{chr}" && chunEntry.chr === "*" && chunEntry.wear === true
+      && chunEntry.fromSet === "chenri" && chunEntry.zone === "elem"
       && chunEntry.elemType === "湮灭" && Math.abs(chunEntry.value - 0.30) < 1e-12 && chunEntry.dur === 15
-      && JSON.stringify((chunEntry.skills || []).slice().sort()) === JSON.stringify(DERIVED.slice().sort())
-      && ["空1", "s1", "a32"].every((x) => DERIVED.indexOf(x) >= 0 && (chunEntry.skills || []).indexOf(x) >= 0)
-      && ["延1", "r1", "变1", "谐1"].every((x) => (chunEntry.skills || []).indexOf(x) < 0);   // 延奏/解放/变奏/处决 不吃
+      && chunEntry.skill === "普攻" && JSON.stringify(chunEntry.trig) === JSON.stringify(["普攻", "重击"])
+      && chunEntry.skills === null
+      && ["空1", "s1", "a32"].every((x) => DERIVED.indexOf(x) >= 0);
 
     const axis497 = (rows) => JSON.parse(run(`(function(rows){
       var r = runSimulation(rows);
@@ -22983,18 +23016,19 @@ ${INJ}
     const R4 = withPanels497([{ chr: "椿", set: "chenri" }], () => {
       const one = (sk) => pick497(axis497([row497(1, "椿", sk)]), sk);
       const on = { kong: one("空1"), s1: one("s1"), a32: one("a32"), z1: one("z1") };
-      stash497("chun_set5");
-      setField497("chun_set5", { skills: ["a01", "a02", "a03", "a04", "a05", "z1", "a11", "a21", "a22", "a23",
-        "a24", "a25", "a26", "a27", "a28", "a31"] });        // 反向：改回 v467 的旧名单
+      stash497("chenri_p5_{chr}");
+      // 反向：改回 v467 的白名单写法（漏 空1/s1/a32）—— 类型词那两格清掉，改走 `skills`
+      setField497("chenri_p5_{chr}", { skill: null, triggerTypes: null, skills: ["a01", "a02", "a03", "a04", "a05",
+        "z1", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a31"] });
       const old = { kong: one("空1"), s1: one("s1"), a32: one("a32"), z1: one("z1") };
-      reset497("chun_set5");
+      reset497("chenri_p5_{chr}");
       const back = { kong: one("空1"), s1: one("s1"), a32: one("a32") };
       return { on: on, old: old, back: back };
     });
-    const AOk497 = ["kong", "s1", "a32"].every((k) => has497(R4.on[k], "chun_set5") && !has497(R4.old[k], "chun_set5")
+    const AOk497 = ["kong", "s1", "a32"].every((k) => has497(R4.on[k], "chenri_p5_椿") && !has497(R4.old[k], "chenri_p5_椿")
         && R4.on[k].dmg > R4.old[k].dmg + 1e-6)
       && ["kong", "s1", "a32"].every((k) => Math.abs(R4.back[k].dmg - R4.on[k].dmg) < 1e-9)   // 还原后逐位回来
-      && has497(R4.on.z1, "chun_set5") && Math.abs(R4.on.z1.dmg - R4.old.z1.dmg) < 1e-9;      // 旧名单里就有的不许变
+      && has497(R4.on.z1, "chenri_p5_椿") && Math.abs(R4.on.z1.dmg - R4.old.z1.dmg) < 1e-9;    // 旧名单里就有的不许变
 
     // ⑤ 菲比：目标 9 层不吃 / 10 层吃（绝对值）；退回技能白名单 ⇒ 9 层也吃（判级有牙）
     //   ★ 面板必须用**卡上那份官方 spec**（不是 `ECHO_CONFIG` 里上一轮剩下的）——否则引擎侧绝对值
@@ -23018,10 +23052,10 @@ ${INJ}
       const LN9 = BASE.concat([row497(1.9, "菲比", "z21")]);                     // 探针前目标 9 层
       const LN10 = BASE.concat([row497(1.75, "菲比", "e11"), row497(2.0, "菲比", "z21")]);   // 探针前 10 层
       const n9 = pick497(axis497(LN9), "z21"), n10 = pick497(axis497(LN10), "z21");
-      stash497("yongzhu_p5b_菲比");
-      setField497("yongzhu_p5b_菲比", { onStack: null, skills: ["z11", "e11", "z21"] });       // 反向：退回 v467 白名单
+      stash497("yongzhu_p5b_{chr}");
+      setField497("yongzhu_p5b_{chr}", { onStack: null, skills: ["z11", "e11", "z21"] });       // 反向：退回 v467 白名单
       const old9 = pick497(axis497(LN9), "z21");
-      reset497("yongzhu_p5b_菲比");
+      reset497("yongzhu_p5b_{chr}");
       const back9 = pick497(axis497(LN9), "z21");
       return { n9: n9, n10: n10, old9: old9, back9: back9 };
     });
@@ -23045,7 +23079,7 @@ ${INJ}
 
     const junk497 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
     c497 = shapeOk497 && AOk497 && BOk497 && cardOk497 && junk497.length === 0;
-    n497 = `④chun_set5 名单 = 派生「普攻/重击」全集 ${DERIVED.length} 条（含 空1/s1/a32）${shapeOk497 ? "✓" : "✗"}`
+    n497 = `④chenri 触发面 = 类型词写法（skill=普攻 + triggerTypes=[普攻,重击]）对拍派生全集 ${DERIVED.length} 条（含 空1/s1/a32）${shapeOk497 ? "✓" : "✗"}`
       + `｜单技能：空1 ${R4.old.kong.dmg.toFixed(3)} → ${R4.on.kong.dmg.toFixed(3)}、s1 ${R4.old.s1.dmg.toFixed(3)} → ${R4.on.s1.dmg.toFixed(3)}`
       + `、a32 ${R4.old.a32.dmg.toFixed(3)} → ${R4.on.a32.dmg.toFixed(3)}（旧名单在这三个技能上 0 条）${AOk497 ? "✓" : "✗"}`
       + `｜⑤层数门：目标 9 层 ${R5.n9.dmg.toFixed(3)}（dmgMult ${R5.n9.dmgMult.toFixed(3)}，不吃）`
@@ -23058,6 +23092,7 @@ ${INJ}
   add("C497", "套装判据:椿名单补全/菲比层数门(v468)", c497, n497);
 
   //  C498 —— v469（经理派单 A）：「10 层光噪」层数门补到**赞妮** `zan_set5_elem` 与**光主** `cjyd_p5b`
+  //   （v474 J-30 起这两条 = 同一条通用条目 `yongzhu_p5b_{chr}`，判据与本项原意不变）
   //  ────────────────────────────────────────────────────────────
   //  原文（`data\声骸-套装.js:26` p5 第二半，逐字）：「攻击**存在10层**【光噪效应】的敌人时，自身衍射伤害加成
   //  提升15%，持续15秒。」v468 只修了菲比那一条（⑤）；赞妮 / 光主这两条**同族、同样没判层数**（v468 报告 §10
@@ -23067,7 +23102,9 @@ ${INJ}
   //    ⚠ p5 的**第一半**（「角色为敌人添加【光噪效应】时，自身暴击提升20%」）**本批一字不动** —— 那一半的主语是
   //      「施加者自己」，v468 的技能白名单（赞妮 `z11/z12/z13/z15/e11/延1`、光主 `e11/e12/r1`）是对的。
   //  四组判据：
-  //    ① 形状：两条都是 `onStack{光噪效应,10}`、**无 `skills` / 无 `onEffect`**；两个第一半仍是技能白名单。
+  //    ① 形状：`onStack{光噪效应,10}`、**无 `skills` / 无 `onEffect`**；两个第一半仍是技能白名单。
+  //       ★ v474（J-30）起这两条已收敛成**一条通用条目** `yongzhu_p5b_{chr}`（chr="*" + wear）——
+  //       「两条都读层数」变成「一条同时服务赞妮/光主/菲比」，账本仍按实例 id 点名（`yongzhu_p5b_赞妮` 等）。
   //    ② 赞妮：**引擎级 seed 成对**（目标 9 层 → 不吃 / 10 层 → 吃，`dmgMult` 恰好 +0.15、倍率一位不动）；
   //       反向退回 v468 的技能白名单 ⇒ 9 层也吃（有牙）。
   //       ⚠ 为什么赞妮**没有**「卡网成对卡」：她自己就在队里，`DATA_STATES.赞妮.effectConvert`【烈阳余烬】会把
@@ -23079,24 +23116,26 @@ ${INJ}
   //    ④ 常驻不变量：`ECHO_CONFIG` 不许出现数字垃圾键（v467 D244 的尾巴）。
   let c498 = false, n498 = "";
   try {
-    const ZE = "zan_set5_elem", LB498 = "cjyd_p5b", ZC498 = "zan_set5_crit", LA498 = "cjyd_p5a";
+    // ★ v474（112 号 J-30）：`zan_set5_elem` 与 `cjyd_p5b` 已收敛成**同一条**通用条目 `yongzhu_p5b_{chr}`
+    //   ⇒ 引擎级判据用**条目 id**摘放、用**实例 id**（`yongzhu_p5b_赞妮` / `yongzhu_p5b_漂泊者-衍射`）读账本。
+    const ZE = "yongzhu_p5b_{chr}", ZE_ZAN = "yongzhu_p5b_赞妮", ZE_LUM = "yongzhu_p5b_漂泊者-衍射";
+    const ZC498 = "zan_set5_crit", LA498 = "cjyd_p5a";
     const ZE_SKILLS_OLD = ["z11", "z12", "z13", "z15", "e11", "延1"];
     const CJYD_SKILLS = ["e11", "e12", "r1"];
     const B498 = (id) => JSON.parse(run(`(function(){
       var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === ${JSON.stringify(id)}; })[0];
       if (!b) return "null";
       return JSON.stringify({ id: b.id, cn: chrCN(b.chr), fromSet: b.fromSet || null, zone: b.zone,
-        elemType: b.elemType || null, value: b.value, dur: b.dur, skills: b.skills || null,
+        elemType: b.elemType || null, value: b.value, dur: b.dur, skills: b.skills || null, wear: b.wear === true,
         onEffect: b.onEffect || null, onStack: b.onStack || null, team: !!b.team });
     })()`)) || {};
-    const ze498 = B498(ZE), lb498 = B498(LB498), zc498 = B498(ZC498), la498 = B498(LA498);
+    const ze498 = B498(ZE), zc498 = B498(ZC498), la498 = B498(LA498);
     const wantStack498 = (x) => !!x.onStack && x.onStack.effect === "光噪效应" && Number(x.onStack.min) === 10;
-    const shapeOk498 = ze498.cn === "赞妮" && ze498.fromSet === "yongzhu" && ze498.zone === "elem"
+    // v474：一条通用条目同时覆盖赞妮/光主/菲比三个穿戴者（三条复制 → 一条）⇒ 形状只判这一条
+    const shapeOk498 = ze498.id === "yongzhu_p5b_{chr}" && ze498.cn === "*" && ze498.fromSet === "yongzhu" && ze498.zone === "elem"
       && ze498.elemType === "衍射" && Math.abs(ze498.value - 0.15) < 1e-12 && ze498.dur === 15
       && ze498.skills === null && !ze498.onEffect && wantStack498(ze498)
-      && lb498.cn === "漂泊者-衍射" && lb498.fromSet === "yongzhu" && lb498.zone === "elem"
-      && lb498.elemType === "衍射" && Math.abs(lb498.value - 0.15) < 1e-12 && lb498.dur === 15
-      && lb498.skills === null && !lb498.onEffect && wantStack498(lb498)
+      && ze498.wear === true
       // p5 的**第一半**本批不许动：仍是技能白名单、没有 onStack
       && zc498.zone === "crit" && Math.abs(zc498.value - 0.20) < 1e-12 && !zc498.onStack && !zc498.onEffect
       && JSON.stringify((zc498.skills || []).slice().sort()) === JSON.stringify(ZE_SKILLS_OLD.slice().sort())
@@ -23155,11 +23194,11 @@ ${INJ}
       const back9 = one(9), back10 = one(10);
       return { s0: s0, s9: s9, s10: s10, old9: old9, back9: back9, back10: back10 };
     });
-    const ZOk498 = !has498(R1.s0, ZE) && !has498(R1.s9, ZE) && has498(R1.s10, ZE)
+    const ZOk498 = !has498(R1.s0, ZE_ZAN) && !has498(R1.s9, ZE_ZAN) && has498(R1.s10, ZE_ZAN)
       && Math.abs((R1.s10.dmgMult - R1.s9.dmgMult) - 0.15) < 1e-9     // 9→10 层的差就是那 15%（增伤区）
       && Math.abs(R1.s9.mult - R1.s10.mult) < 1e-12                    // 倍率一位不动
       && R1.s10.dmg > R1.s9.dmg + 1e-6
-      && has498(R1.old9, ZE) && R1.old9.dmg > R1.s9.dmg + 1e-6         // 退回白名单 ⇒ 9 层也白吃（有牙）
+      && has498(R1.old9, ZE_ZAN) && R1.old9.dmg > R1.s9.dmg + 1e-6         // 退回白名单 ⇒ 9 层也白吃（有牙）
       && Math.abs(R1.back9.dmg - R1.s9.dmg) < 1e-9
       && Math.abs(R1.back10.dmg - R1.s10.dmg) < 1e-12;                 // 还原后逐位回来
 
@@ -23169,10 +23208,10 @@ ${INJ}
     const R2 = withSpecs498(specs498, () => {
       const g9 = lastHit498(axis498(ln9.rows.map(fullRow498)));
       const g10 = lastHit498(axis498(ln10.rows.map(fullRow498)));
-      stash498(LB498);
-      setField498(LB498, { onStack: null, skills: CJYD_SKILLS });     // 反向：退回 v468 的技能白名单
+      stash498(ZE);
+      setField498(ZE, { onStack: null, skills: CJYD_SKILLS });     // 反向：退回 v468 的技能白名单
       const rev10 = lastHit498(axis498(ln10.rows.map(fullRow498)));
-      reset498(LB498);
+      reset498(ZE);
       const back10 = lastHit498(axis498(ln10.rows.map(fullRow498)));
       return { g9: g9, g10: g10, rev10: rev10, back10: back10 };
     });
@@ -23180,11 +23219,11 @@ ${INJ}
     const LOk498 = k9.sid === "a02" && k10.sid === "a02"
       && ln9.rows.length === 6 && ln10.rows.length === 7
       && Math.abs(k9.dmg - R2.g9.dmg) < 5e-4 && Math.abs(k10.dmg - R2.g10.dmg) < 5e-4
-      && (k9.buffIds || []).indexOf(LB498) < 0 && (k10.buffIds || []).indexOf(LB498) >= 0
-      && !has498(R2.g9, LB498) && has498(R2.g10, LB498)
+      && (k9.buffIds || []).indexOf(ZE_LUM) < 0 && (k10.buffIds || []).indexOf(ZE_LUM) >= 0
+      && !has498(R2.g9, ZE_LUM) && has498(R2.g10, ZE_LUM)
       && Math.abs((R2.g10.dmgMult - R2.g9.dmgMult) - 0.15) < 1e-9
       && Math.abs(R2.g9.mult - R2.g10.mult) < 1e-12
-      && !has498(R2.rev10, LB498) && Math.abs(R2.rev10.dmg - R2.g9.dmg) < 1e-9   // 退回白名单 ⇒ 10 层也不吃
+      && !has498(R2.rev10, ZE_LUM) && Math.abs(R2.rev10.dmg - R2.g9.dmg) < 1e-9   // 退回白名单 ⇒ 10 层也不吃
       && Math.abs(R2.back10.dmg - R2.g10.dmg) < 1e-9;
 
     // ---- ④ 结构性：赞妮在场时光噪被【烈阳余烬】清零（所以赞妮没有卡网成对卡）----
@@ -23192,12 +23231,12 @@ ${INJ}
     const R3 = withSpecs498([feiSpec498, { ...zanSpec498, chain: 0 }], () =>
       axis498([row498(0.2, "菲比", "e11"), row498(0.5, "菲比", "z21"), row498(0.8, "赞妮", "z13")]));
     const SOk498 = R3.hits.length === 3
-      && !has498(R3.hits[2], ZE)
+      && !has498(R3.hits[2], ZE_ZAN)
       && R3.hits.every((h) => !(h.ss && h.ss["光噪效应"]));           // 每一击之后目标光噪层数都是 0
 
     const junk498 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
     c498 = shapeOk498 && ZOk498 && LOk498 && SOk498 && junk498.length === 0;
-    n498 = `①形状：zan_set5_elem／cjyd_p5b = onStack{光噪效应,10}、skills=${ze498.skills === null && lb498.skills === null ? "已删(✓)" : "还在(✗)"}`
+    n498 = `①形状：yongzhu_p5b_{chr}（通用条目，chr="${ze498.cn}" wear=${ze498.wear}）= onStack{光噪效应,10}、skills=${ze498.skills === null ? "已删(✓)" : "还在(✗)"}`
       + `、第一半仍白名单=${(zc498.skills || []).length === 6 && (la498.skills || []).length === 3 ? "✓" : "✗"}`
       + `｜②赞妮 seed：0 层 ${(R1.s0.dmg).toFixed(3)}／9 层 ${R1.s9.dmg.toFixed(3)}（不吃）／10 层 ${R1.s10.dmg.toFixed(3)}`
       + `（dmgMult ${R1.s9.dmgMult.toFixed(3)} → ${R1.s10.dmgMult.toFixed(3)} = +${(R1.s10.dmgMult - R1.s9.dmgMult).toFixed(6)}、倍率 ${R1.s9.mult === R1.s10.mult ? "逐位不动" : "动了✗"}）`
@@ -23699,7 +23738,7 @@ ${INJ}
   //    （本来就生效）⇒ 本批**只补 5 件套**，① 组钉住「该套装 id 的条目里没有 p2 型条目」防将来重复落 = 双算。
   //  触发词都是「使用 X 时」⇒ 按既有口径走「伤害类型 ∪ 施放类型」并集（D233；本批不新造 castOnly，
   //    `castOnly` 只由武器 `trigKind:"cast"` 产生，C463 钉着这一点）。
-  //  C503 = ckml（v473 起 = 通用化「等价重构」+ 收益/白吃卡）｜C504 = rslg（v472 起 = 通用化「等价重构」）｜C505 = xgcf（v473 起 = 通用化 + 收益/白吃卡）｜C506 = `liujin_p5b_dur`（40% 时长）｜C507 = `fylmzy_p3c_time`（16% 时点）｜**C509 = 收敛后的两半守门 + 「同队两人穿同一套」边界登记（v473）**
+  //  C503 = ckml（v473 起 = 通用化「等价重构」+ 收益/白吃卡）｜C504 = rslg（v472 起 = 通用化「等价重构」）｜C505 = xgcf（v473 起 = 通用化 + 收益/白吃卡）｜C506 = `liujin_p5b_dur`（40% 时长）｜C507 = `fylmzy_p3c_time`（16% 时点）｜**C509 = 收敛后的两半守门 + 「同队两人穿同一套」（v474 起由「边界登记」转正为「各吃各的窗」）**｜**C510 = J-30 改名收敛的等价性 + J-31 命中遍实例归属（v474）**
   //  ── 共用助手（复用 C500 那批：axis470 / withSpecs470 / bufStash470 / bufPatch470 / bufReset470 / card470 / rot470 / row470）
   // ═══════════════════════════════════════════════════════════════════════════
   // DATA_APPROX 的开关 / 手填（D244：每个编号尾部都比「还原后 == 起点」）
@@ -23865,8 +23904,13 @@ ${INJ}
       && g504.skill === "共鸣技能" && g504.zone === "elem" && g504.el === "热熔"
       && Math.abs(g504.v - 0.30) < 1e-12 && g504.dur === 15
       && !g504.team && !g504.scope && !g504.forChr && !g504.onStack && !g504.onEffect && !g504.skills
-      && sh504.oldCopies === 0 && sh504.wildN === 36
-      && JSON.stringify(sh504.wildWear) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}", RLGEN, "xgcf_p5_{chr}"]);
+      // ★ v474（J-30）：chenri 与 yongzhu 的 elem 半条也收敛成通用条目 ⇒ 通配条目 36 → **38**、
+      //   带 `wear` 的从 4 条变 **6 条**（顺序 = DATA_BUFFS 里的定义顺序）
+      && sh504.oldCopies === 0 && sh504.wildN === 38
+      // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
+      //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
+      && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
+        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -23928,7 +23972,7 @@ ${INJ}
       && tplRestored === 1;
     c504 = shape504 && cardOk504 && eqOk504 && winOk504 && gateOk504 && tplOk504;
     n504 = `①形状：${sh504.gen.length} 条（id 模板 ${g504.id}／chr="${g504.chr}"／wear=${g504.wear}／热熔 0.30/15s／触发=共鸣技能）`
-      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear`
+      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear（v474：6 条 = 5 套 5 件套的收敛条目 + 本套）`
       + `｜②等价①（卡未重生成 ⇒ 卡上数字 = 复制写法）：安可 ${RAK.r.cum.toFixed(3)}／炽霞 ${RCX.r.cum.toFixed(3)}／长离 ${RCL.r.cum.toFixed(3)}`
       + `，与卡上 cumRaw 逐位差 < 5e-4（3 位小数舍入）${cardOk504 ? "✓" : "✗"}`
       + `｜③等价②（现场换回三条复制）：` + eq504.map((x) => `${x.cn} ${x.same ? "逐位相同" : "✗差"}（${x.cum.toFixed(3)}）`).join("／")
@@ -24140,8 +24184,9 @@ ${INJ}
   //            ③ **复用** `selfSetOnly()`（命中遍既有判据，一字未改），旧 `chr:"*"` 语义未被波及
   //   ★ 为什么数字等价还不够：`wear` 的专属作用是**触发遍的归属**。命中遍的 `selfSetOnly()` 只挡
   //     「受益者没穿」，挡不住「我没穿、队友替我开窗，但那窗的 id 是队友的、我照样吃到」
-  //     （C508 ④ 的实测：摘掉 `wear` ⇒ 露帕的 e22 开窗、**安可**（穿 rslg）的 a21 dmgMult 2.34 → 2.64）。
-  //     ⇒ 两半各由谁守必须分开写（D205④）：卡 `mateWearsMeNot` 守「受益者没穿」，`wear` 那半只由本条守。
+  //     （v472 当时实测：摘掉 `wear` ⇒ 露帕的 e22 开窗、**安可**（穿 rslg）的 a21 dmgMult 2.34 → 2.64）。
+  //     ★ v474（J-31）补了命中遍实例归属之后，**只摘 `wear` 已经改不动数字**（④ 的 (b) 档）——
+  //     `wear` 的唯一可观察面是**直调 `Engine.Buff.isActive`**（① 档）；两半判据的鉴别力必须分开写（26 号 D267）。
   // ═══════════════════════════════════════════════════════════════════════════
   let c508 = false, n508 = "";
   try {
@@ -24178,17 +24223,28 @@ ${INJ}
       var g = (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'rslg_p5_{chr}'; })[0];
       var q = (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'qingyun_atk_安可'; })[0];
       return JSON.stringify({ g: window.selfSetOnly(g), q: window.selfSetOnly(q), qScope: (q && q.scope) || null }); })()`));
-    // ④ 数值隔离：同一轴、只摘 `wear` ⇒ 不穿的人替穿的人开窗（安可 dmgMult +0.30、账本冒 rslg_p5_露帕）
+    // ④ 数值隔离（★ v474 J-31 起重新划界）：同一轴、露帕（不穿 rslg，穿 clqz）先 e22 开窗、安可（穿 rslg）再 a21
+    //    (a) 现状 ⇒ 安可 dmgMult 2.34、账本无 rslg（露帕那条窗她吃不到）
+    //    (b) **只摘 `wear`** ⇒ 窗照样被露帕开出来，但**实例归属**让安可仍然吃不到 ⇒ 数字与账本都不变
+    //        （这是 v474 的新事实：`wear` 在数字上与实例归属冗余，只在 `Engine.Buff.isActive` 上看得见 —— ① 档）
+    //    (c) **`wear` + 实例归属一起摘** ⇒ 安可 2.64（+0.30）、账本冒 `rslg_p5_露帕`（判据合起来才有牙）
     const ak508 = card470("安可").panel.spec, lp508 = card470("露帕").panel.spec;
     const specs508 = [{ ...ak508, chain: 0 }, { ...lp508, chain: 0, set: "clqz" }];
     const rows508 = [row470(0.3, "露帕", "e22"), row470(1.0, "安可", "a21")];
     const A508 = withSpecs470(specs508, () => axis470(rows508));
     const B508 = withPatch508({ wear: null }, () => withSpecs470(specs508, () => axis470(rows508)));
+    const instOff508 = () => run(`(function(){ window.__c508own = Engine.Buff.selfSetOwnedBy; Engine.Buff.selfSetOwnedBy = function(){ return true; }; return 1; })()`);
+    const instOn508 = () => run(`(function(){ Engine.Buff.selfSetOwnedBy = window.__c508own; delete window.__c508own; return 1; })()`);
+    instOff508();
+    const BW508 = withPatch508({ wear: null }, () => withSpecs470(specs508, () => axis470(rows508)));
+    instOn508();
     const C508r = withSpecs470(specs508, () => axis470(rows508));
     const pickA = (r) => r.hits.filter((h) => h.sid === "a21")[0] || {};
-    const hA = pickA(A508), hB = pickA(B508), hC = pickA(C508r);
-    const teeth508 = noRl(hA) && has470(hB, RLof("露帕"))
-      && Math.abs((hB.dmgMult - hA.dmgMult) - 0.30) < 1e-9
+    const hA = pickA(A508), hB = pickA(B508), hBW = pickA(BW508), hC = pickA(C508r);
+    const teeth508 = noRl(hA) && Math.abs(hA.dmgMult - 2.34) < 1e-9
+      && noRl(hB) && Math.abs(hB.dmgMult - hA.dmgMult) < 1e-9 && Math.abs(hB.dmg - hA.dmg) < 1e-9
+      && has470(hBW, RLof("露帕"))
+      && Math.abs((hBW.dmgMult - hA.dmgMult) - 0.30) < 1e-9
       && Math.abs(hC.dmg - hA.dmg) < 1e-9;
     // ⑤ 反向卡 replay：「队里有人穿、受益者没穿 ⇒ 一条都不给」（比值精确 ×1、账本无 rslg）
     const cp508 = card470("露帕").comps.filter((x) => x.id === "comp/露帕~安可/z11/mateWearsMeNot")[0];
@@ -24206,8 +24262,8 @@ ${INJ}
       + `、摘 wear 退回旧语义 on=${B_old.on}、还原 on=${A_back.on}`
       + `｜②id 模板 {chr} → ${JSON.stringify(id508.slice(0, 3))}（拼音键经 chrCN 归一）${id508[3] ? "✓" : "✗"}`
       + `｜③selfSetOnly 复用：通用条目 ${self508.g}／qingyun_atk_安可（scope=${self508.qScope}）${self508.q}`
-      + `｜④摘 wear 的数值隔离：安可 a21 dmgMult ${hA.dmgMult} → ${hB.dmgMult}（+${(hB.dmgMult - hA.dmgMult).toFixed(6)}）`
-      + `、账本 ${has470(hB, RLof("露帕")) ? "冒 " + RLof("露帕") : "✗"}、还原逐位 ${Math.abs(hC.dmg - hA.dmg) < 1e-9 ? "✓" : "✗"}`
+      + `｜④数值隔离（v474 划界）：安可 a21 dmgMult ${hA.dmgMult} → 只摘 wear ${hB.dmgMult}（不变、实例归属兜住）`
+      + ` → wear+实例归属一起摘 ${hBW.dmgMult}（+${(hBW.dmgMult - hA.dmgMult).toFixed(6)}、账本 ${has470(hBW, RLof("露帕")) ? "冒 " + RLof("露帕") : "✗"}）、还原逐位 ${Math.abs(hC.dmg - hA.dmg) < 1e-9 ? "✓" : "✗"}`
       + `｜⑤反向卡 mateWearsMeNot 比值 ${cRatio}（须精确 1）、账本无 rslg=${pickZ(cw).every(noRl)}`;
   } catch (e) { n508 = String(e.message); }
   add("C508", "套装条目通用化:wear+id模板(v472)", c508, n508);
@@ -24218,12 +24274,12 @@ ${INJ}
   //    新增的三件事，以及一件**必须如实登记的语义边界**：
   //    ① 触发遍那半有牙：不穿的人**不能替穿的人开窗**（摘 `wear` ⇒ 数值 + 账本双变）
   //    ② id 模板真被读：换成常量 id ⇒ 账本里的实名消失（D249：形状字段不留死字段）
-  //    ③ ★**边界（不是等价）**：一个队里**两个人穿同一套**时，通用写法下两人的窗**互相可见**
-  //       （v472 的 `{chr}` 只保证「窗口各自独立」，没有给命中遍补「这条窗属于谁」的判据 ——
-  //        命中遍仍然只问 `selfSetOnly()`：「受益者本人穿没穿这套」）。逐穿戴者复制写法下各只有自己那条。
-  //       ⇒ 本批的「等价」严格限定在**卡网 1059 张 + 两条基线 + 指纹**上（实测零差异），
-  //         「两人同队穿同一套」这一态**是行为差异**，实测 ckml 渊武 a01 2.19 → **2.34**、卡卡罗 a01 1.97 → **2.12**。
-  //       登记进 26 号 D265；将来若给命中遍补「实例归属」判据（要改 html），本条按新口径重写 —— 它会先红。
+  //    ③ ★**两人穿同一套**：v473 只能登记成「边界（不是等价）」—— 那时命中遍只问 `selfSetOnly()`
+  //       （受益者本人穿没穿），不问「这条窗是谁开的」⇒ 通用写法下两人**互相可见**（渊武 2.34／卡卡罗 2.12）。
+  //       **v474（J-31）给命中遍补了实例归属**（`Engine.Buff.selfSetOwnedBy`）⇒ 这一态**转正成等价**：
+  //       通用写法与「复制写法」**逐位相同**（2.19／1.97、整轴 cum 相等）；摘掉实例归属才退化成 +539.245366883。
+  //       ⚠ 判据新划界（D267）：`wear` 与实例归属在**数字上冗余** —— 只摘 `wear` 数字与账本都不动（① 的 (b) 档），
+  //         所以「`wear` 还在不在」只能直调 `Engine.Buff.isActive` 看（C508 ①）。
   // ═══════════════════════════════════════════════════════════════════════════
   let c509 = false, n509 = "";
   try {
@@ -24232,31 +24288,50 @@ ${INJ}
     const noXg = (h) => !((h && h.ids) || []).some((x) => String(x).indexOf("xgcf_p5") === 0);
     const eq = (a, b) => Math.abs(a - b) < 1e-9;
     const pickHit = (r, chr, sid) => r.hits.filter((h) => h.chr === chr && h.sid === sid)[0] || {};
-    // ① ckml 触发遍：卡卡罗**穿** ckml、渊武**不穿**（xmzs）却施放了重击 ⇒ 摘 `wear` 后卡卡罗会白吃 0.15
+    // ★ v474（112 号 J-31）：命中遍补了**实例归属**（`Engine.Buff.selfSetOwnedBy`）⇒ 本条的「两半判据」
+    //   要重新划界：`wear`（触发遍：施放者本人穿）与实例归属（命中遍：窗归开窗的人）在**数字上冗余**——
+    //   摘掉 `wear` 之后，不穿的人开出来的窗也只有他自己能吃，而他没穿 ⇒ 一样吃不到。
+    //   ⇒ 鉴别力必须**分开证**：`wear` 只在 `Engine.Buff.isActive` 上看得见（C508 ①）；
+    //     实例归属在数字上看得见（下面的 ④ / C495 ⑤ / C510）。26 号 **D267**。
+    const instOff = () => run(`(function(){ window.__c509own = Engine.Buff.selfSetOwnedBy; Engine.Buff.selfSetOwnedBy = function(){ return true; }; return 1; })()`);
+    const instOn = () => run(`(function(){ Engine.Buff.selfSetOwnedBy = window.__c509own; delete window.__c509own; return 1; })()`);
+    // ① ckml：卡卡罗**穿** ckml、渊武**不穿**（xmzs）却先施放重击 z1 ——
+    //    (a) 现状：卡卡罗 a01 = 1.82（渊武那条窗他吃不到）；(b) **只摘 `wear`** ⇒ 数字与账本**都不变**；
+    //    (c) **`wear` + 实例归属一起摘** ⇒ 白吃 +0.15、账本冒 `ckml_p5a_渊武`（判据合起来才有牙）
     const kk = card470("卡卡罗").panel.spec, yw = card470("渊武").panel.spec;
     const spec1 = [{ ...kk, chain: 0 }, { ...yw, chain: 0, set: "xmzs" }];
     const rows1 = [row470(0.3, "渊武", "z1"), row470(1.0, "卡卡罗", "a01")];
     const S1 = withSpecs470(spec1, () => axis470(rows1));
     bufStash470(CKA); bufPatch470(CKA, { wear: null });
     const S1off = withSpecs470(spec1, () => axis470(rows1));
-    bufReset470(CKA);
+    instOff();
+    const S1offW = withSpecs470(spec1, () => axis470(rows1));
+    instOn(); bufReset470(CKA);
     const S1back = withSpecs470(spec1, () => axis470(rows1));
     const ckTeeth = noCk(pickHit(S1, "卡卡罗", "a01")) && eq(pickHit(S1, "卡卡罗", "a01").dmgMult, 1.82)
-      && has470(pickHit(S1off, "卡卡罗", "a01"), "ckml_p5a_渊武")
-      && eq(pickHit(S1off, "卡卡罗", "a01").dmgMult - pickHit(S1, "卡卡罗", "a01").dmgMult, 0.15)
+      // (b) 只摘 wear：数字一位不变、账本也不冒（实例归属兜住）—— 这是 v474 的新事实，必须钉住
+      && noCk(pickHit(S1off, "卡卡罗", "a01")) && eq(pickHit(S1off, "卡卡罗", "a01").dmgMult, 1.82)
+      && eq(S1off.cum, S1.cum)
+      // (c) 两半一起摘：白吃 +0.15
+      && has470(pickHit(S1offW, "卡卡罗", "a01"), "ckml_p5a_渊武")
+      && eq(pickHit(S1offW, "卡卡罗", "a01").dmgMult - pickHit(S1, "卡卡罗", "a01").dmgMult, 0.15)
       && eq(S1back.cum, S1.cum);
-    // ② xgcf 触发遍：秧秧**穿** xgcf、忌炎**不穿**（lyjs）却施放了变1 ⇒ 摘 `wear` 后秧秧会白吃 0.30
+    // ② xgcf 同构：秧秧**穿** xgcf、忌炎**不穿**（lyjs）却施放了变1
     const jy = card470("忌炎").panel.spec, yy = card470("秧秧").panel.spec;
     const spec2 = [{ ...jy, chain: 0, set: "lyjs" }, { ...yy, chain: 0 }];
     const rows2 = [row470(0.3, "忌炎", "变1"), row470(1.0, "秧秧", "a1")];
     const S2 = withSpecs470(spec2, () => axis470(rows2));
     bufStash470(XG); bufPatch470(XG, { wear: null });
     const S2off = withSpecs470(spec2, () => axis470(rows2));
-    bufReset470(XG);
+    instOff();
+    const S2offW = withSpecs470(spec2, () => axis470(rows2));
+    instOn(); bufReset470(XG);
     const S2back = withSpecs470(spec2, () => axis470(rows2));
     const xgTeeth = noXg(pickHit(S2, "秧秧", "a1")) && eq(pickHit(S2, "秧秧", "a1").dmgMult, 1.94)
-      && has470(pickHit(S2off, "秧秧", "a1"), "xgcf_p5_忌炎")
-      && eq(pickHit(S2off, "秧秧", "a1").dmgMult - pickHit(S2, "秧秧", "a1").dmgMult, 0.30)
+      && noXg(pickHit(S2off, "秧秧", "a1")) && eq(pickHit(S2off, "秧秧", "a1").dmgMult, 1.94)
+      && eq(S2off.cum, S2.cum)
+      && has470(pickHit(S2offW, "秧秧", "a1"), "xgcf_p5_忌炎")
+      && eq(pickHit(S2offW, "秧秧", "a1").dmgMult - pickHit(S2, "秧秧", "a1").dmgMult, 0.30)
       && eq(S2back.cum, S2.cum);
     // ③ id 模板真被读：关掉模板条目 + 临时 push 一条**常量 id** 的等价条目 ⇒ 账本从 `ckml_p5a_卡卡罗` 变 `ckml_p5a`
     //    （照 C504 ⑥ 的写法：`bufPatch/bufReset` 按 id 找条目，改 id 就找不回来 ⇒ 只能「关旧 + push 新 + splice」）
@@ -24274,7 +24349,8 @@ ${INJ}
       && !has470(pickHit(flat3, "卡卡罗", "a01"), "ckml_p5a_卡卡罗")
       && has470(pickHit(tpl3, "卡卡罗", "a01"), "ckml_p5a_卡卡罗")
       && eq(flat3.cum, tpl3.cum);        // 数字一位不变 ⇒ 只有断言看得见（D249）
-    // ④ 边界登记：两人穿同一套 ⇒ 窗互相可见（通用写法）vs 各只有自己那条（复制写法）
+    // ④ 边界**转正**（v474 J-31）：两人穿同一套 ⇒ **各吃各的窗**（与复制写法**逐位相同**）；
+    //    摘掉实例归属 ⇒ 退化成 v473 登记的「互相可见」：渊武 2.34／卡卡罗 2.12、整轴 +539.245366883。
     const spec4 = [{ ...kk, chain: 0 }, { ...yw, chain: 0 }];
     const rows4 = [row470(0.3, "卡卡罗", "z11"), row470(0.6, "渊武", "e01"),
       row470(1.0, "渊武", "a01"), row470(1.4, "卡卡罗", "a01")];
@@ -24291,29 +24367,177 @@ ${INJ}
       for (var i = a.length - 1; i >= 0; i--) if (a[i].__v473rep) a.splice(i, 1); return a.length; })()`);
     bufReset470(CKA); bufReset470("ckml_p5b_{chr}");
     const G4back = withSpecs470(spec4, () => axis470(rows4));
+    instOff();
+    const G4leak = withSpecs470(spec4, () => axis470(rows4));
+    instOn();
     const gY = pickHit(G4, "渊武", "a01"), rY = pickHit(R4, "渊武", "a01");
     const gK = pickHit(G4, "卡卡罗", "a01"), rK = pickHit(R4, "卡卡罗", "a01");
+    const lY = pickHit(G4leak, "渊武", "a01"), lK = pickHit(G4leak, "卡卡罗", "a01");
     const boundary =
-      // 通用写法：两人的窗互相可见（各自多 0.15）
-      eq(gY.dmgMult, 2.34) && eq(gK.dmgMult, 2.12)
-      && has470(gY, "ckml_p5a_卡卡罗") && has470(gY, "ckml_p5b_渊武")
-      // 复制写法：各只有自己那条
-      && eq(rY.dmgMult, 2.19) && eq(rK.dmgMult, 1.97)
+      // 现状 = 复制写法的绝对值：各吃各的窗（渊武只有 `ckml_p5b_渊武`，没有卡卡罗那条）
+      eq(gY.dmgMult, 2.19) && eq(gK.dmgMult, 1.97)
+      && eq(gY.dmgMult, rY.dmgMult) && eq(gK.dmgMult, rK.dmgMult) && eq(G4.cum, R4.cum)
+      && has470(gY, "ckml_p5b_渊武") && !has470(gY, "ckml_p5a_卡卡罗")
       && !has470(rY, "ckml_p5a_卡卡罗") && !has470(rK, "ckml_p5b_渊武")
-      // 差额恰好是「对方那一条 0.15」
-      && eq(gY.dmgMult - rY.dmgMult, 0.15) && eq(gK.dmgMult - rK.dmgMult, 0.15)
-      && Math.abs((G4.cum - R4.cum) - 539.245366883) < 1e-6
+      // 摘掉实例归属 ⇒ 退回「互相可见」（v473 实测的 2.34／2.12 与 +539.245366883）
+      && eq(lY.dmgMult, 2.34) && eq(lK.dmgMult, 2.12)
+      && eq(lY.dmgMult - gY.dmgMult, 0.15) && eq(lK.dmgMult - gK.dmgMult, 0.15)
+      && Math.abs((G4leak.cum - R4.cum) - 539.245366883) < 1e-6
       && eq(G4back.cum, G4.cum);
     c509 = ckTeeth && xgTeeth && tplOk && boundary;
-    n509 = `①ckml 触发遍：卡卡罗(穿 ckml) a01 dmgMult ${pickHit(S1, "卡卡罗", "a01").dmgMult}（账本无 ckml=${noCk(pickHit(S1, "卡卡罗", "a01"))}）`
-      + ` → 摘 wear ${pickHit(S1off, "卡卡罗", "a01").dmgMult}（账本冒 ${has470(pickHit(S1off, "卡卡罗", "a01"), "ckml_p5a_渊武") ? "ckml_p5a_渊武" : "✗"}）、还原逐位 ${eq(S1back.cum, S1.cum) ? "✓" : "✗"}`
-      + `｜②xgcf 触发遍：秧秧(穿 xgcf) a1 ${pickHit(S2, "秧秧", "a1").dmgMult} → 摘 wear ${pickHit(S2off, "秧秧", "a1").dmgMult}（账本冒 ${has470(pickHit(S2off, "秧秧", "a1"), "xgcf_p5_忌炎") ? "xgcf_p5_忌炎" : "✗"}）、还原逐位 ${eq(S2back.cum, S2.cum) ? "✓" : "✗"}`
+    n509 = `①ckml 两半：卡卡罗(穿 ckml) a01 dmgMult ${pickHit(S1, "卡卡罗", "a01").dmgMult}（账本无 ckml=${noCk(pickHit(S1, "卡卡罗", "a01"))}）`
+      + `／只摘 wear ${pickHit(S1off, "卡卡罗", "a01").dmgMult}（= 现状、实例归属兜住）`
+      + `／wear+实例归属一起摘 ${pickHit(S1offW, "卡卡罗", "a01").dmgMult}（账本冒 ${has470(pickHit(S1offW, "卡卡罗", "a01"), "ckml_p5a_渊武") ? "ckml_p5a_渊武" : "✗"}）、还原逐位 ${eq(S1back.cum, S1.cum) ? "✓" : "✗"}`
+      + `｜②xgcf 两半：秧秧(穿 xgcf) a1 ${pickHit(S2, "秧秧", "a1").dmgMult}／只摘 wear ${pickHit(S2off, "秧秧", "a1").dmgMult}`
+      + `／两半一起摘 ${pickHit(S2offW, "秧秧", "a1").dmgMult}（账本冒 ${has470(pickHit(S2offW, "秧秧", "a1"), "xgcf_p5_忌炎") ? "xgcf_p5_忌炎" : "✗"}）、还原逐位 ${eq(S2back.cum, S2.cum) ? "✓" : "✗"}`
       + `｜③id 模板真被读：常量 id ⇒ 账本 ${has470(pickHit(flat3, "卡卡罗", "a01"), "ckml_p5a") ? "ckml_p5a（实名消失）" : "✗"}、数字一位不变（${eq(flat3.cum, tpl3.cum) ? "✓" : "✗"}）`
-      + `｜④★边界登记（两人穿同一套）：通用 渊武 ${gY.dmgMult}／卡卡罗 ${gK.dmgMult} vs 复制 ${rY.dmgMult}／${rK.dmgMult}（各差 0.15 = 对方那条窗）、整轴 ${G4.cum.toFixed(3)} vs ${R4.cum.toFixed(3)}（差 ${(G4.cum - R4.cum).toFixed(3)}）、还原逐位 ${eq(G4back.cum, G4.cum) ? "✓" : "✗"}`
+      + `｜④★两人穿同一套（J-31 后 = 各吃各的窗）：通用 渊武 ${gY.dmgMult}／卡卡罗 ${gK.dmgMult} == 复制 ${rY.dmgMult}／${rK.dmgMult}（整轴 ${G4.cum.toFixed(3)} vs ${R4.cum.toFixed(3)} 逐位）`
+      + `；摘实例归属 ⇒ 退化互相可见 渊武 ${lY.dmgMult}／卡卡罗 ${lK.dmgMult}、整轴 +${(G4leak.cum - R4.cum).toFixed(9)}、还原逐位 ${eq(G4back.cum, G4.cum) ? "✓" : "✗"}`
       + `｜判定 flag：ckml两半=${ckTeeth} xgcf两半=${xgTeeth} 模板=${tplOk} 边界=${boundary}`;
   } catch (e) { n509 = String(e.message); }
   add("C509", "套装条目收敛:两半守门与同队双穿边界(v473)", c509, n509);
 
+
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  C510 —— v474（112 号 J-30 / J-31）：两套**改名收敛**的等价性 ＋ 命中遍**实例归属**的守门
+  //  ────────────────────────────────────────────────────────────
+  //  J-30（改名收敛）：`chenri` 2 条 → 1 条（`chenri_p5_{chr}`，触发面用类型词 `skill:"普攻"` +
+  //    `triggerTypes:["普攻","重击"]`）、`yongzhu` 的 **elem 半条** 3 条 → 1 条（`yongzhu_p5b_{chr}`）；
+  //    **crit 半条三条一字不动**（白名单 6/3/3 各不同，按经理裁决不硬合并）。账本 id 因此改名 ⇒ 重锁留痕，
+  //    但**数字必须一位不动** —— 这里用「现场换回逐穿戴者复制」证等价（同 id 下 cum/逐行 dmg/账本逐位相同）。
+  //  J-31（实例归属）：命中遍新增 `Engine.Buff.selfSetOwnedBy`（`TL.triggerBuffs` 实例化时记 `instOf`）⇒
+  //    **A 触发的窗只能 A 吃**。三组判据：
+  //    ① 等价：两个通用条目 ↔ 各自的复制写法，同一条轴**逐位相同**（含每行 `buffIds`）
+  //    ② 实例归属：两人同穿 chenri 时 —— 没触发的那一击**一条都不吃**、触发的那一击**只吃自己那条**；
+  //       摘掉判据 ⇒ 白吃 +0.30（判据有牙）、还原逐位回来
+  //    ③ 卡侧：两张 v474 成对卡（`comp/丹瑾~椿/z11/mateBothWear` ／ `.../e11/mateTriggersMeNot`）
+  //       比值精确 ×1、账本只含自己的实例 id；摘掉判据 ⇒ 比值 1.230769 / 1.30（卡能鉴别）
+  let c510 = false, n510 = "";
+  try {
+    const CN_E = "chenri_p5_{chr}", YZ_E = "yongzhu_p5b_{chr}";
+    const CHUN_SKILLS = ["a01", "a02", "a03", "a04", "a05", "z1", "空1", "s1", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a31", "a32"];
+    const DJ_SKILLS = ["a1", "a2", "a3", "空1", "s1", "z01", "z11", "z21", "z12", "z22"];
+    const mkCopy = (id, chr, skills, name) => ({ id: id, chr: chr, fromSet: "chenri", skills: skills, dur: 15,
+      zone: "elem", elemType: "湮灭", value: 0.30, name: name, __v474copy: true });
+    const pushCopies = (arr) => run(`(function(arr){ arr.forEach(function(o){ window.DATA_BUFFS.push(o); }); return window.DATA_BUFFS.length; })(${JSON.stringify(arr)})`);
+    const dropCopies = () => run(`(function(){ var a = window.DATA_BUFFS;
+      for (var i = a.length - 1; i >= 0; i--) if (a[i].__v474copy) a.splice(i, 1); return a.length; })()`);
+    const instOff510 = () => run(`(function(){ window.__c510own = Engine.Buff.selfSetOwnedBy; Engine.Buff.selfSetOwnedBy = function(){ return true; }; return 1; })()`);
+    const instOn510 = () => run(`(function(){ Engine.Buff.selfSetOwnedBy = window.__c510own; delete window.__c510own; return 1; })()`);
+    // 逐位比较「通用写法」与「复制写法」（cum / 行数 / 每行 dmg / 每行账本）
+    const same510 = (a, b) => Math.abs(a.cum - b.cum) < 1e-9 && a.hits.length === b.hits.length
+      && a.hits.every((h, i) => Math.abs(h.dmg - b.hits[i].dmg) < 1e-9
+        && JSON.stringify((h.ids || []).slice().sort()) === JSON.stringify((b.hits[i].ids || []).slice().sort()));
+
+    // ---- ① chenri：两条复制（19 条 / 10 条白名单）现场换回 ⇒ 逐位相同 ----
+    const chunSpec = card470("椿").panel.spec, djSpec = card470("丹瑾").panel.spec;
+    const pairChenri = (chr, spec, skills, rows) => {
+      const A = withSpecs470([{ ...spec, chain: 0 }], () => axis470(rows));
+      bufStash470(CN_E); bufPatch470(CN_E, { chr: "__off__" });
+      pushCopies([mkCopy("chenri_p5_" + chr, chr, skills, "v474 复制探针·" + chr)]);
+      const B = withSpecs470([{ ...spec, chain: 0 }], () => axis470(rows));
+      dropCopies(); bufReset470(CN_E);
+      const back = withSpecs470([{ ...spec, chain: 0 }], () => axis470(rows));
+      return { A: A, B: B, back: back };
+    };
+    const pcChun = pairChenri("椿", chunSpec, CHUN_SKILLS, [row470(0.4, "椿", "a01"), row470(1.0, "椿", "z1"),
+      row470(1.6, "椿", "a32"), row470(2.2, "椿", "a11"), row470(2.8, "椿", "r1"), row470(3.4, "椿", "延1")]);
+    const pcDj = pairChenri("丹瑾", djSpec, DJ_SKILLS, [row470(0.4, "丹瑾", "a1"), row470(1.0, "丹瑾", "z11"),
+      row470(1.6, "丹瑾", "空1"), row470(2.2, "丹瑾", "s1"), row470(2.8, "丹瑾", "e11"), row470(3.4, "丹瑾", "r1")]);
+    const cnEq510 = same510(pcChun.A, pcChun.B) && same510(pcDj.A, pcDj.B)
+      && Math.abs(pcChun.back.cum - pcChun.A.cum) < 1e-9 && Math.abs(pcDj.back.cum - pcDj.A.cum) < 1e-9;
+
+    // ---- ①b yongzhu elem 半条：三条复制里的「光主那条」现场换回（同实例 id）⇒ 逐位相同 ----
+    const ln10c = rot470("漂泊者-衍射.ln10@c0.json");
+    const lumSpecs = ln10c.panels.map((p) => ({ ...p.spec, key: p.chr }));
+    const lumRows = ln10c.rows.map(full470);
+    const yzA = withSpecs470(lumSpecs, () => axis470(lumRows));
+    bufStash470(YZ_E); bufPatch470(YZ_E, { chr: "__off__" });
+    pushCopies([{ id: "yongzhu_p5b_漂泊者-衍射", chr: "漂泊者-衍射", fromSet: "yongzhu",
+      onStack: { effect: "光噪效应", min: 10 }, dur: 15, zone: "elem", elemType: "衍射", value: 0.15,
+      name: "v474 复制探针·光主", __v474copy: true }]);
+    const yzB = withSpecs470(lumSpecs, () => axis470(lumRows));
+    dropCopies(); bufReset470(YZ_E);
+    const yzBack = withSpecs470(lumSpecs, () => axis470(lumRows));
+    const yzEq510 = same510(yzA, yzB) && Math.abs(yzBack.cum - yzA.cum) < 1e-9
+      && yzA.hits.some((h) => has470(h, "yongzhu_p5b_漂泊者-衍射"));      // 证「这条窗真开过」（不是两边都不算）
+
+    // ---- ② 实例归属：两人同穿 chenri；未触发那一击不吃、触发那一击只吃自己那条 ----
+    const duoRows = [row470(0.4, "椿", "a01"), row470(1.0, "丹瑾", "e11"),
+      row470(1.6, "丹瑾", "z11"), row470(2.2, "丹瑾", "e11")];
+    const duoSpecs = [{ ...chunSpec, chain: 0 }, { ...djSpec, chain: 0 }];
+    const duo = withSpecs470(duoSpecs, () => axis470(duoRows));
+    const duoLeak = (instOff510(), withSpecs470(duoSpecs, () => axis470(duoRows)));
+    instOn510();
+    const duoBack = withSpecs470(duoSpecs, () => axis470(duoRows));
+    const hE11a = duo.hits[1] || {}, hZ11 = duo.hits[2] || {}, hE11b = duo.hits[3] || {};
+    const lE11a = duoLeak.hits[1] || {}, lZ11 = duoLeak.hits[2] || {};
+    const duoOk510 = !has470(hE11a, "chenri_p5_椿") && !has470(hE11a, "chenri_p5_丹瑾")
+      && has470(hZ11, "chenri_p5_丹瑾") && !has470(hZ11, "chenri_p5_椿")
+      && has470(hE11b, "chenri_p5_丹瑾") && !has470(hE11b, "chenri_p5_椿")
+      // 只吃自己那条（0.30，不是 0.60）：z11/e11 的 dmgMult 各自只含 `chenri_p5_丹瑾`，摘掉判据各 +0.30
+      // 摘掉实例归属 ⇒ 未触发那一击白吃 +0.30、z11 变成双计
+      && has470(lE11a, "chenri_p5_椿") && Math.abs((lE11a.dmgMult - hE11a.dmgMult) - 0.30) < 1e-9
+      && Math.abs((lZ11.dmgMult - hZ11.dmgMult) - 0.30) < 1e-9
+      && Math.abs(duoBack.cum - duo.cum) < 1e-9;
+    // 「只有一人穿 ⇒ 另一人吃不到」（selfSetOnly 那半，v356 既有判据，v474 后原样）：丹瑾换穿 yyynzw
+    const soloSpecs = [{ ...chunSpec, chain: 0 }, { ...djSpec, chain: 0, set: "yyynzw" }];
+    const notWorn = withSpecs470(soloSpecs, () => axis470(duoRows));
+    const notWornOk510 = !has470(notWorn.hits[1] || {}, "chenri_p5_椿")
+      && !has470(notWorn.hits[2] || {}, "chenri_p5_丹瑾") && !has470(notWorn.hits[2] || {}, "chenri_p5_椿");
+
+    // ---- ③ 卡侧两张成对卡：比值精确 ×1、账本只含自己那条；摘判据 ⇒ 卡能鉴别 ----
+    const djCard510 = card470("丹瑾");
+    const cBoth = (djCard510.comps || []).filter((c) => c.id === "comp/丹瑾~椿/z11/mateBothWear")[0] || null;
+    const cTrig = (djCard510.comps || []).filter((c) => c.id === "comp/丹瑾~椿/e11/mateTriggersMeNot")[0] || null;
+    const sum510 = (a) => a.reduce((x, h) => x + h.dmg, 0);
+    const replay510 = (cp, off) => {
+      const specs = cp.panels.map((p) => ({ ...p.spec, key: p.chr, chain: (cp.chains || {})[p.chr] || 0 }));
+      const run1 = () => withSpecs470(specs, () => {
+        const w = axis470(cp.axis.map(full470));
+        const s = axis470(cp.soloAxis.map(full470));
+        return { w: w, s: s };
+      });
+      if (!off) return run1();
+      instOff510();
+      const r = run1();
+      instOn510();
+      return r;
+    };
+    const pickT = (r, sid) => r.w.hits.filter((h) => h.sid === sid);
+    let cardOk510 = !!(cBoth && cTrig) && cBoth.expect.expectExact === 1 && cTrig.expect.expectExact === 1;
+    let bothRatio = null, trigRatio = null, bothOff = null, trigOff = null;
+    if (cardOk510) {
+      const rB = replay510(cBoth, false), rT = replay510(cTrig, false);
+      const bW = pickT(rB, "z11"), tW = pickT(rT, "e11");
+      bothRatio = sum510(rB.s.hits) ? +(sum510(bW) / sum510(rB.s.hits)).toFixed(9) : null;
+      trigRatio = sum510(rT.s.hits) ? +(sum510(tW) / sum510(rT.s.hits)).toFixed(9) : null;
+      cardOk510 = bothRatio === 1 && trigRatio === 1
+        && bW.every((h) => has470(h, "chenri_p5_丹瑾")) && bW.every((h) => !has470(h, "chenri_p5_椿"))
+        && tW.every((h) => !has470(h, "chenri_p5_椿") && !has470(h, "chenri_p5_丹瑾"))
+        && Math.abs(sum510(bW) - cBoth.expect.targetDmg) < 5e-4
+        && Math.abs(sum510(tW) - cTrig.expect.targetDmg) < 5e-4;
+      const rBo = replay510(cBoth, true), rTo = replay510(cTrig, true);
+      const bWo = pickT(rBo, "z11"), tWo = pickT(rTo, "e11");
+      bothOff = sum510(rBo.s.hits) ? +(sum510(bWo) / sum510(rBo.s.hits)).toFixed(9) : null;
+      trigOff = sum510(rTo.s.hits) ? +(sum510(tWo) / sum510(rTo.s.hits)).toFixed(9) : null;
+      // 摘掉判据后：目标那一击的增伤桶**恰好 +0.30**（= 白吃了一层），比值随之 >1 ⇒ 卡能鉴别
+      cardOk510 = cardOk510
+        && bWo.length === 1 && tWo.length === 1
+        && Math.abs((bWo[0].dmgMult - bW[0].dmgMult) - 0.30) < 1e-9
+        && Math.abs((tWo[0].dmgMult - tW[0].dmgMult) - 0.30) < 1e-9
+        && bothOff > 1.05 && trigOff > 1.05;
+    }
+    c510 = cnEq510 && yzEq510 && duoOk510 && notWornOk510 && cardOk510;
+    n510 = `①等价：chenri 通用 ↔ 复制（椿 19 条／丹瑾 10 条）${cnEq510 ? "逐位相同✓" : "✗"}`
+      + `（椿 cum ${pcChun.A.cum.toFixed(3)}／丹瑾 ${pcDj.A.cum.toFixed(3)}）；yongzhu-elem ↔ 复制（光主 ln10）${yzEq510 ? "逐位相同✓" : "✗"}（cum ${yzA.cum.toFixed(3)}）`
+      + `｜②实例归属（两人同穿）：丹瑾 e11(未触发) 账本=${has470(hE11a, "chenri_p5_椿") ? "冒椿的窗✗" : "空✓"}、z11 只吃 ${has470(hZ11, "chenri_p5_丹瑾") && !has470(hZ11, "chenri_p5_椿") ? "自己那条✓" : "✗"}`
+      + `、摘判据 ⇒ e11 ${hE11a.dmgMult.toFixed(3)} → ${lE11a.dmgMult.toFixed(3)}（+${(lE11a.dmgMult - hE11a.dmgMult).toFixed(6)}）、还原逐位 ${Math.abs(duoBack.cum - duo.cum) < 1e-9 ? "✓" : "✗"}${duoOk510 ? "" : " ✗"}`
+      + `；只有一人穿 ⇒ 另一人吃不到=${notWornOk510 ? "✓" : "✗"}`
+      + `｜③卡侧：mateBothWear 比值 ${bothRatio}（摘判据 ${bothOff}）、mateTriggersMeNot 比值 ${trigRatio}（摘判据 ${trigOff}）${cardOk510 ? "✓" : "✗"}`;
+  } catch (e) { n510 = String(e.message); }
+  add("C510", "套装改名收敛等价+实例归属(v474)", c510, n510);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

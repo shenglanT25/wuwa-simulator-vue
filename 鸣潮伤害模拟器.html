@@ -3110,6 +3110,29 @@
          5. 条件：目标状态、已挂效应、forChr 等
        ★ 加新 buff 时优先只填数据字段；只有「条件」无法用数据表达时才改这里。
        ============================================================ */
+    /* ============================================================
+       Engine.Buff.selfSetOwnedBy(b, chr) —— 自身型套装条目的「**实例归属**」判据（v474 · 112 号 J-31）
+       ------------------------------------------------------------
+       问题（v473 实测，26 号 D265）：`{chr}` 模板只保证**窗口各自独立**，命中遍却只问
+         `selfSetOnly()`（「受益者本人穿没穿这套」），没问「**这条窗是谁开出来的**」⇒
+         同队两人穿同一套时，A 触发的窗 B 也吃（实测 渊武 a01 `dmgMult` 2.19 → **2.34**、
+         卡卡罗 1.97 → **2.12**、整轴 **+539.245366883**）。复制写法下不会，那是新写法引入的错。
+       判据：窗的实例归属（`instOf` = `TL.triggerBuffs` 实例化那一刻记下的**施放者**）
+         必须就是本次**受益者本人** —— `chrSame()` 是归属类判据的唯一出处（D182），此处复用它。
+       ★ 判据同源（D156）：`selfSetOnly()` 判「这条是不是自身型」、`chrSame()` 判「是不是本人」，
+         本函数**只组合这两个既有出处**，不新造第二套比法。
+       ★ 只对**自身型**生效。队伍型/前台型（`team` / `scope:team|onfield` / `forChr` / `forNext`）
+         的受益者不是穿戴者本人，本来就该全队共享 —— v472 D261② 判定「6 条队伍型不能照抄」，
+         本批**不碰**队伍型语义（`selfSetOnly()` 对它们恒 false）。
+       ★ **没有 `instOf` 的条目不设限**（旧语义一位不变）：只有带 id 模板的条目才存在「多份实例」，
+         才谈得上实例归属；无模板的条目全库共用一份窗（`clqz_p5a` 等 27 条），
+         给它们补「触发遍=本人穿」是另一件事（v472 §8.1 已登记：加 `wear` 会动数字、另批量）。
+       ============================================================ */
+    Engine.Buff.selfSetOwnedBy = function (b, chr) {
+      if (!b || !b.instOf) return true;
+      return chrSame(b.instOf, chr);
+    };
+
     Engine.Buff.isActive = function (b, ctx) {
       const cfg = ctx.cfg || function () { return {}; };
       if (b.chain) {
@@ -5891,6 +5914,10 @@
         if (selfSetOnly(b)) {
           const _ownCfg = echoCfg(chr);   // v369：canonKey 归一（旧写法会先命中空壳中文键）
           if (_ownCfg.set !== b.fromSet) continue;
+          // ★ v474（112 号 J-31）：**实例归属** —— A 触发的窗只能 A 吃（同队两人穿同一套时，
+          //   旧写法下 B 会吃到 A 开的那条窗：实测 2.19 → 2.34、整轴 +539.245366883）。
+          //   判据唯一出处 = `Engine.Buff.selfSetOwnedBy`（内部复用 `chrSame`，与上面几处归属判据同源）。
+          if (!Engine.Buff.selfSetOwnedBy(b, chr)) continue;
         }
         // onlyTypes：只对该技能类型生效（如武器「普攻无视防御」）
         if (b.onlyTypes && !b.onlyTypes.some(function (t) { return sdTypes.indexOf(t) >= 0; })) continue;
@@ -6502,7 +6529,11 @@
         var _bidTpl = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
         if (_bidTpl !== b.id) {
           if (ev._offBuffIds && ev._offBuffIds.indexOf(_bidTpl) >= 0) continue;
-          b = Object.assign({}, b, { id: _bidTpl });
+          // ★ v474（112 号 J-31）：**实例归属**在这里记一次（与 id 实例化同一个地方、同一时刻）。
+          //   `instOf` = 开这条窗的施放者；命中遍由 `Engine.Buff.selfSetOwnedBy()` 要求它 == 受益者本人
+          //   （否则同队两人穿同一套时 B 能吃到 A 的窗）。只给带 id 模板的条目记 —— 无模板的条目
+          //   全库共用一份窗、实例归属无从区分，保持旧语义（v472 §8.1 另批）。
+          b = Object.assign({}, b, { id: _bidTpl, instOf: chrCN(ev.chr) });
         }
         // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
         //   没填 → 回落旧口径（勾「满足」才触发）。
