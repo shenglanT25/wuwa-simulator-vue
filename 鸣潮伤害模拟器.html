@@ -3188,6 +3188,23 @@
     };
 
     /* ============================================================
+       Engine.Buff.wearsSet(cfg, chr, setId) —— 「**本人穿这套**」的唯一出处（v481 · D276/D288）
+       ------------------------------------------------------------
+       这一句判据在本批之前**存在两份写法**：`isActive` 的 `wear:true` 分支（`(cfg(chr)||{}).set !== b.fromSet`）
+       与 `wear` 缺省分支里的 `[...axisChrs].some(c => (cfg(c)||{}).set === b.fromSet)`；
+       再往下，`Engine.Damage.hit` 的命中遍还有第三份（`echoCfg(chr).set !== b.fromSet`，`selfSetOnly` 那一段）。
+       v481 要把「层数状态按受益者实例化」做成通用能力，实例化那一刻必须问**同一个问题**
+       （「这个队员穿了 `whenSet` 那套吗」）—— 于是先把这一句抽成唯一出处，三处调用都走它，
+       不新造第四种比法（D156/D182）。
+       ★ 口径与既有实现逐字等价：读 `cfg(chr).set`（`cfg` = 调用方给的面板配置取值器）与套装 id 全等比较。
+       ============================================================ */
+    Engine.Buff.wearsSet = function (cfg, chr, setId) {
+      if (!setId) return false;
+      var c = (typeof cfg === "function") ? cfg(chr) : null;
+      return !!(c && c.set === setId);
+    };
+
+    /* ============================================================
        Engine.Buff.stateWhoOf(b, ctx) / Engine.Buff.resGateFail(b, ctx)
        —— **静态条目按角色状态门控**的两条唯一出处（v480 · 112 号 J-36）
        ------------------------------------------------------------
@@ -3265,10 +3282,9 @@
              ★ 不碰 `chr:"*"` 的旧语义：没有 `wear` 的条目仍走「队里有人穿」（27 条现存通配条目一位不变）。 */
           const _wearWho = (ctx.ev && ctx.ev.chr) ? ctx.ev.chr : null;
           if (b.wear && _wearWho) {
-            const _wcfg = cfg(_wearWho) || {};
-            if (_wcfg.set !== b.fromSet) return { on: false, why: '施放者本人未装备套装 ' + b.fromSet + '（wear:true）' };
+            if (!Engine.Buff.wearsSet(cfg, _wearWho, b.fromSet)) return { on: false, why: '施放者本人未装备套装 ' + b.fromSet + '（wear:true）' };
           } else {
-            const anyEq = [...ctx.axisChrs].some(function (c) { return (cfg(c) || {}).set === b.fromSet; });
+            const anyEq = [...ctx.axisChrs].some(function (c) { return Engine.Buff.wearsSet(cfg, c, b.fromSet); });
             if (!anyEq) return { on: false, why: '队伍中无人装备套装 ' + b.fromSet };
           }
         } else {
@@ -3912,7 +3928,10 @@
             // ★ v430 未建模批 2：`axisVal('<key>')` = **轴级输入**的当前值（目标档位 / 目标阶级 / 谐振层数；
             //   声明见 `DATA_AXIS_FIELDS._axis`）。缺省 = 0；未声明的 key 记进 `window.__AXIS_IN_MISS`（S5 硬错误）。
             + "axisVal=env.axisVal||window.__axisVal||_zeroAxisV,"
-            + "skill=env.skill||'',chr=env.chr||'';"
+            // ★ v481：`selfCN` = **声明者自己的中文名**（`chrCN(st.key)` 归一；`self` 是归一前的原值）。
+            //   用途：声明侧的套装门要拼 id（`hasBuff('<套装>_own_' + selfCN)`）—— 静态条目的 id 模板
+            //   `{chr}` 由 `buffIdOf()` 按 `chrCN(施放者)` 实例化（唯一出处），两者必须同一套归一。
+            + "skill=env.skill||'',chr=env.chr||'',selfCN=env.selfCN||'';"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -4105,6 +4124,9 @@
           //   harmBoost = 本角色的【谐度破坏增幅】（v402 迁移批 2-5；缺省 0，由调用方从 ECHO_CONFIG 取，兜底 10）
           //   team/self = 队伍构成视图 + 声明者自己（v409；`self` 缺省空串 = 没有声明者上下文）
           spend: null, effName: "", effStacks: 0, harmBoost: 0, team: _TEAM_VIEW, self: (st && st.key) || "",
+          // ★ v481：`selfCN` = 声明者自己的**中文名**（`chrCN(st.key)`）—— `self` 保持「归一前的原值」语义不动
+          //   （`evChr !== self` 那类按原值比较的既有声明依赖它）；新字段只给「拼静态条目 id」用。
+          selfCN: (st ? String(((typeof chrCN === "function") ? chrCN(st.key) : st.key) || "") : ""),
           // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板 / `hasBuff` 的缺省值
           //   forChr  = 当前收益者（缺省空串 = 不在「按受益者建实例」的过程中）
           //   hasBuff = 读生效 buff 表的谓词（缺省恒 false；pre/post/preAny 会从 hooks 里接真实现）
@@ -4492,6 +4514,54 @@
       }
 
       // ---- 建队伍状态（只给「有声明 + legacy 已关」的角色建，其余一律 null）----
+      /* ============================================================
+         ★ v481（112 号 D276/D288）：**通用声明块按受益者实例化** —— `window.DATA_STATES_GENERIC`
+         ------------------------------------------------------------
+         问题（两批实证）：`DATA_STATES.<角色>.stack` 只能**逐角色**声明 ⇒ 凡「真层数」机制都无法通用化：
+           · D276（v476）`nybs` 改成真层数后被迫退回逐穿戴者复制 ⇒ 名单外角色穿上 = 0（珂莱塔 +15.46% → 0）；
+           · D288（v480）`xlls` 的【落雪】同理 ⇒ 名单外角色穿 = p5 两半结构性 0。
+         为什么「只能逐角色」（确切原因，不是循环写错）：`stack` 是**状态机声明**，它的三个消费者全都按角色寻址 ——
+           ① `initTeam` 一个队员建一份 `st`（`st.def` / `st.res` / `st.stk` 全从**那一个角色**的声明长出来），
+              而建不建由 `if (!def) continue` 决定 ⇒ 没有「谁能用这条声明」这一层；
+           ② 推层/清层的 `rules` 也挂在 `DATA_STATES.<角色>.rules` 上，由 `Mech.<phase>` 按 `st` 逐份求值；
+           ③ 读值口 `_liveN(st,…)` / `stackLive(map, chr, …)` 只认 `map.get(chrCN(chr))` ⇒ 没声明过就没有状态。
+         本批加的**只有「实例化」这一层**：通用块声明「作用于谁」（`whenSet` = 本人穿这套），
+           `initTeam` 把它**合并进每个匹配队员自己的 def**（`stack` / `res` / `rules` 三样按名字合并），
+           于是「A 的层数不影响 B」由**既有**的「一人一份 st」自然成立，`stackStep` / `_liveN` / `stackLive`
+           一个字都不用改。判据同源：`whenSet` 用的就是 `isActive` 的 `wear` 那一句
+           （`Engine.Buff.wearsSet`，v481 抽出的唯一出处），不新造第二套「谁穿这套」。
+         ============================================================ */
+      function _genBlocksOf(key, cn) {
+        const GEN = window.DATA_STATES_GENERIC || [];
+        if (!GEN.length) return [];
+        const out = [];
+        for (const g of GEN) {
+          if (!g || g.disabled) continue;
+          // `whenSet` 缺省 = 不过滤（给全队建）；写了就必须是「本人穿这套」
+          if (g.whenSet && !Engine.Buff.wearsSet(echoCfg, key, String(g.whenSet))) continue;
+          out.push(g);
+        }
+        return out;
+      }
+      // 合并产物：角色自己的声明优先（同名 stack/res 以自己为准），通用块的 rules 追加在**后面**
+      //（追加不改既有规则的下标 ⇒ `st.last[i]` 的 ICD 账不被挪位）
+      function _defWithGen(own, gens) {
+        if (!gens.length) return own;                 // 没有通用块 ⇒ **原对象引用**（行为逐位不变）
+        const res = Object.assign({}, (own || {}).res || {});
+        const stack = Object.assign({}, (own || {}).stack || {});
+        const rules = ((own || {}).rules || []).slice();
+        const ids = [];
+        for (const g of gens) {
+          ids.push(String(g.id == null ? "" : g.id));
+          for (const k in (g.res || {})) if (res[k] === undefined) res[k] = g.res[k];
+          for (const k in (g.stack || {})) if (stack[k] === undefined) stack[k] = g.stack[k];
+          for (const r of (g.rules || [])) rules.push(r);
+        }
+        const out = Object.assign({}, own || {});
+        out.res = res; out.stack = stack; out.rules = rules;
+        out._gen = ids;                               // 只读：本状态实例化了哪些通用块（诊断/断言用）
+        return out;
+      }
       function initTeam(axisChrs, legacyOnFn) {
         const map = new Map();
         const S = window.DATA_STATES || {};
@@ -4503,9 +4573,14 @@
         for (const c of axisChrs) {
           const cn = chrCN(c);
           if (cn.charAt(0) === "_") continue;
-          const def = S[cn];
-          if (!def) continue;
-          if (legacyOnFn && legacyOnFn(cn)) continue;      // 旧内联分支还在跑 → 解释器不介入
+          const own = S[cn];
+          // ★ v481：通用声明块（按受益者实例化）。没有任何声明、也没有通用块 ⇒ 与旧实现一样不建。
+          const gens = _genBlocksOf(c, cn);
+          if (!own && !gens.length) continue;
+          // 旧内联接管 ⇒ 解释器不介入（**只对「自己有声明」的角色生效**：`legacyOn` 的原始理由是
+          //   「该角色有声明但应急关掉了」；没有声明的角色本来就没有可关的东西，通用块是它唯一实现）
+          if (legacyOnFn && legacyOnFn(cn) && own) continue;
+          const def = _defWithGen(own, gens);
           const chain = ((ECHO_CONFIG[c] || {}).chain) || 0;
           const res = {};
           // ★ v432 未建模批 3（层数族 · 通用原语）：`DATA_STATES[x].stack` 声明的每一层**自带一个资源**
@@ -4693,7 +4768,7 @@
             // ② 每层 buff
             const list = spec.buff || [];
             if (!list.length || !buffMap) continue;
-            const env = _env(st.res, null, tt, { chain: st.chain, mode: _modeOf(st) }, st);
+            const env = _env(st.res, null, tt, { chain: st.chain, mode: _modeOf(st), chr: st.cn }, st);
             for (const bf of list) {
               const bid = String(_tpl(bf.id == null ? ("stk_" + sid) : bf.id, env));
               let ok = s.n > 0;
@@ -5940,6 +6015,12 @@
         hitAdds: hitAdds, modSets: modSets, audit: audit, setPanel: setPanel,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
+        // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
+        //   genOf(chr)      = 这个角色会实例化哪些通用块（id 数组；不建任何状态、只读配置）
+        //   genDefOf(chr)   = 合并后的**声明真身**（`res` / `stack` / `rules` / `_gen`；不建状态）
+        //   用途：schema/测试按形状取证（「谁拿到了这条状态机」），以及诊断面板显示。
+        genOf: function (chr) { return _genBlocksOf(chr, chrCN(chr)).map(function (g) { return String(g.id == null ? "" : g.id); }); },
+        genDefOf: function (chr) { const cn = chrCN(chr); return _defWithGen((window.DATA_STATES || {})[cn], _genBlocksOf(chr, cn)); },
         // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板的契约与撞名现场
         buffIdIssues: buffIdIssues,
         buffIdCollide: function () { return (window.__BUFF_ID_COLLIDE || []).slice(); },
@@ -6657,6 +6738,26 @@
             } else {
               var c2 = echoCfg(b.chainOf || b.chr); if (c2.set !== b.fromSet) continue;
             }
+          }
+          // ★ v481（D276）：**id 模板条目**（`{chr}`，v472 起的通用套装写法）的预加载 —— 按**受益者**各预一条。
+          //   此前预加载只会 `buffMap.set(b.id, …)`（原样写模板 id）⇒ 带模板的常驻条目会在账本里留下
+          //   `xxx_{chr}` 这种未展开的假 id。既有模板条目全是 dur<999（rslg/ckml/xgcf/chenri/yongzhu/xlls
+          //   各 6~15 秒）⇒ 这条分支是**纯增量**；第一个用户 = v481 的通配套装门 `nybs_own_{chr}`（dur 999）。
+          //   实例化与 `TL.triggerBuffs` **同源**（`buffIdOf` 唯一出处）；`wear:true` 的「本人穿」在预加载
+          //   这一刻就判得清（配置全场固定）⇒ 每人一条、各带自己的 `instOf`（`selfSetOwnedBy` 的归属来源）。
+          if (typeof b.id === "string" && b.id.indexOf("{chr}") >= 0) {
+            axisChrs.forEach(function (cc) {
+              if (b.wear && !Engine.Buff.wearsSet(echoCfg, cc, b.fromSet)) return;
+              var _tid = buffIdOf(b, cc);
+              if (buffMap.has(_tid)) return;
+              buffMap.set(_tid, Object.assign({}, b, {
+                id: _tid, instOf: chrCN(cc),
+                name: String(b.name == null ? "" : b.name).split("{chr}").join(String(chrCN(cc) || "")),
+                start: 0, end: 1e4,
+              }));
+              n++;
+            });
+            continue;
           }
           buffMap.set(b.id, Object.assign({}, b, { start: 0, end: 1e4 }));
           n++;

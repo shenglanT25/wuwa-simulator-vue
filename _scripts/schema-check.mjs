@@ -378,6 +378,74 @@ for (const b of BUFFS) {
     }
   }
 }
+// ============================================================
+// ★ v481（112 号 **D276 / D288**）：**通用声明块 `DATA_STATES_GENERIC`** 的四条硬契约
+// ------------------------------------------------------------
+// 为什么必须有（D249/D252/D267/D287 同族：「写了会静默失效」的形状，常规闸全绿）：
+//   ① 通用块是**按受益者实例化**的，实例化条件写错 ⇒ 一个受益者都不会被实例化，而**没有任何报错**；
+//   ② `stack.*.buff[].id` 忘了 `{chr}` ⇒ 同队两人共用一份窗、互相刷新（v473 D265 实测 +539）；
+//   ③ 规则里把套装门写死成某个实名 ⇒ 名单外角色永远拿不到门 = 结构性 0（正是本批要根治的 D276）；
+//   ④ 门条目与块脱节（有门没块 / 有块没门）⇒ 前者是死数据、后者是恒 false。
+// 四条都判 H（硬错误），并且**反向自证都实测过会红**（见 v481 报告 §5）。
+// ============================================================
+{
+  const GEN = W.DATA_STATES_GENERIC || [];
+  if (GEN.length) {
+    const genIds = new Set();
+    for (const g of GEN) {
+      const gid = String((g && g.id) || "");
+      const gtag = `DATA_STATES_GENERIC["${gid || "?"}"]`;
+      // ① 块身份：id 必填、唯一
+      if (!gid) hard("S2", `DATA_STATES_GENERIC 里有一块缺 id（诊断、genOf() 与断言取证都靠它）`);
+      else if (genIds.has(gid)) hard("S2", `DATA_STATES_GENERIC 的 id "${gid}" 重复`);
+      else genIds.add(gid);
+      // ①' 实例化条件：whenSet 必须是套装 id（写错 ⇒ 永不实例化 ⇒ 整块静默 0）
+      if (g.whenSet != null && !setIds.has(String(g.whenSet))) {
+        hard("S2", `${gtag}.whenSet="${g.whenSet}" 不在 DATA_ECHOES（套装 id 唯一来源）⇒ 没有任何受益者会被实例化，整块静默失效`);
+      }
+      // ② stack 的每层 buff id 必须带 `{chr}` 模板（否则多名受益者共用一份窗、互相刷新，D265）
+      for (const sid of Object.keys(g.stack || {})) {
+        for (const [bi, bf] of ((g.stack[sid] || {}).buff || []).entries()) {
+          const bid = String((bf && bf.id) == null ? "" : bf.id);
+          if (bid.indexOf("{chr}") < 0) {
+            hard("S2", `${gtag}.stack.${sid}.buff[${bi}].id="${bid}" 没有 \`{chr}\` 模板 —— 通用块的实例 id 会全库共用一份窗`
+              + `（同队两人穿同一套时互相刷新窗口，26 号 §4.76 D265 实测 +539.245366883）`);
+          }
+        }
+      }
+      // ③ 规则里不许写死实名套装门（`hasBuff('<套装>_own_<角色>')`）—— 必须拼 `selfCN`
+      for (const [i, rule] of (g.rules || []).entries()) {
+        const strs = [rule.if, rule.set && JSON.stringify(rule.set), ..._buffStrs(rule)].filter((x) => typeof x === "string");
+        for (const s of strs) {
+          for (const m of s.matchAll(/hasBuff\(\s*['"]([^'"{]+)['"]\s*\)/g)) {
+            const lit = m[1];
+            hard("S2", `${gtag}.rules[${i}] 把套装门写死成 hasBuff('${lit}') —— 通用块只能拼 \`selfCN\`（`
+              + `hasBuff('<套装>_own_' + selfCN)），写死实名 ⇒ 名单外角色永远拿不到门 = 结构性 0（D276）`);
+          }
+        }
+      }
+      // ④ 门条目 ↔ 块：whenSet 有值 ⇒ 必须有「通配 + wear + utility + fromSet=whenSet」的门，
+      //    并且块内规则**真的引用**它（`hasBuff('<whenSet>_own_' + …)`）。缺任一半都判红。
+      if (g.whenSet) {
+        const gate = BUFFS.filter((b) => b && b.chr === "*" && b.wear === true && b.zone === "utility"
+          && b.fromSet === String(g.whenSet) && String(b.id || "").indexOf("{chr}") >= 0);
+        if (!gate.length) {
+          hard("S2", `${gtag}.whenSet="${g.whenSet}" 没有对应的**通用套装门**静态条目（要 chr:"*" + wear:true + zone:"utility" + id 带 {chr}）`
+            + `⇒ 声明侧 hasBuff 恒 false，通用块等于没接`);
+        } else {
+          const gatePrefix = String(gate[0].id).split("{chr}")[0];
+          const refd = (g.rules || []).some((r) => [r.if, ..._buffStrs(r)]
+            .some((s) => typeof s === "string" && s.indexOf(gatePrefix + "' + selfCN") >= 0));
+          if (!refd) {
+            hard("S2", `${gtag} 的规则里没有任何 \`hasBuff('${gatePrefix}' + selfCN)\` —— 门条目 ${gate[0].id} 成了死数据`
+              + `（通用块的层数会在没人穿这套时也照叠，或规则永远拿不到门）`);
+          }
+        }
+      }
+    }
+  }
+}
+
 // 声明层引用
 for (const chr of Object.keys(STATES)) {
   if (chr.startsWith("_")) continue;              // _meta 等元信息块
@@ -1064,6 +1132,23 @@ for (const chr of Object.keys(STATES)) {
   }
 }
 
+// ★ v481：**通用声明块**的规则同样要过「场地拼写」这一关（`field.<id>.<成员>` 写错 = 读到零值场地，静默）
+for (const g of (W.DATA_STATES_GENERIC || [])) {
+  const gtag = `DATA_STATES_GENERIC["${String((g && g.id) || "?")}"]`;
+  for (const [i, rule] of (g.rules || []).entries()) {
+    for (const s of [rule.if, rule.set && JSON.stringify(rule.set), ..._buffStrs(rule)]) {
+      if (typeof s !== "string") continue;
+      for (const m of s.matchAll(/\bfield\.([^.\s,)\]}]+)\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (fieldIds.indexOf(m[1]) < 0) {
+          hard("S5", `${gtag}.rules[${i}] 引用了不存在的场地 field.${m[1]}（已声明：${fieldIds.join(" / ") || "无"}）`);
+        } else if (FIELD_API.indexOf(m[2]) < 0) {
+          hard("S5", `${gtag}.rules[${i}] 读了场地的不存在成员 field.${m[1]}.${m[2]}（可用：${FIELD_API.slice(0, 8).join(" / ")} …）`);
+        }
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- v414 迁移批 3f 的四个原语契约
 //   ★ 为什么都放在契约层：这四个原语**写错了都不报错，只是数字悄悄变**（`tick` 少跳、`seq` 判不出组合、
 //     `panel.*` 在别的档恒为 0、`repeat.byChain.count` 拼错 = 段数不涨）—— 正是「时序/序列型机制」
@@ -1651,6 +1736,17 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
         else if (bag && typeof bag === "object") for (const k of Object.keys(bag)) if (typeof bag[k] === "string") exprs.push([`DATA_STATES.${cn}`, bag[k]]);
       }
       for (const b of (r.buff || [])) for (const k of ["value", "start", "end", "dur", "if"]) if (typeof b[k] === "string") exprs.push([`DATA_STATES.${cn}.buff`, b[k]]);
+    }
+  }
+  // ★ v481：**通用声明块**的规则表达式也过同一套（否则通用块里的 approx 拼错没人管）
+  for (const g of (W.DATA_STATES_GENERIC || [])) {
+    const gtag = `DATA_STATES_GENERIC["${String((g && g.id) || "?")}"]`;
+    for (const r of (g.rules || [])) {
+      for (const bag of [r.if, r.set, r.gain, r.take, r.add, r.use]) {
+        if (typeof bag === "string") exprs.push([gtag, bag]);
+        else if (bag && typeof bag === "object") for (const k of Object.keys(bag)) if (typeof bag[k] === "string") exprs.push([gtag, bag[k]]);
+      }
+      for (const b of (r.buff || [])) for (const k of ["value", "start", "end", "dur", "if"]) if (typeof b[k] === "string") exprs.push([gtag + ".buff", b[k]]);
     }
   }
   for (const m of MODS) {

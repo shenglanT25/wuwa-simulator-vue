@@ -23917,13 +23917,19 @@ ${INJ}
       // ★ v477（26 号 §4.80 / D279）：13 条同形套装 `onEffect` 主语回扫 ⇒ 8 套的通配条目全部改成**逐穿戴者**
       //   （`bbfs`/`clqz`/`xlls`/`mlhy`/`ylhc`/`lyjs`/`xmzs`）⇒ 通配条目 38 → **24**（带 `wear` 的 6 条一位不变：
       //   本批动的是 `onEffect` 那 8 套，`wear` 那 6 条属于 v472~v475 的收敛条目）
-      && sh504.oldCopies === 0 && sh504.wildN === 24
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       // ★ v480（26 号 §4.83 / D287）：xlls 的 p5 两半补上「本人穿」（`wear:true`）—— 这是原文「自身…」的
       //   主体判据，不是新写法 ⇒ 带 `wear` 的通配条目 6 → **8 条**（`xlls_p5b_{chr}` / `xlls_p5c`）。
+      // ★ v481（26 号 D276/D288）：`nybs` 的堆层状态迁进**通用声明块** `DATA_STATES_GENERIC` ⇒
+      //   三条逐穿戴者的套装门（`nybs_own_凌阳/_釉瑚/_折枝`，chr 实名、不带 wear）收成**一条通配门**
+      //   `nybs_own_{chr}`（chr="*" + wear + id 模板）⇒ 通配条目 24 → **25**、带 `wear` 的 8 → **9 条**。
+      && sh504.oldCopies === 0 && sh504.wildN === 25
+      // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
+      //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
-        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c"].sort());
+        RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c",
+        "nybs_own_{chr}"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -23985,7 +23991,7 @@ ${INJ}
       && tplRestored === 1;
     c504 = shape504 && cardOk504 && eqOk504 && winOk504 && gateOk504 && tplOk504;
     n504 = `①形状：${sh504.gen.length} 条（id 模板 ${g504.id}／chr="${g504.chr}"／wear=${g504.wear}／热熔 0.30/15s／触发=共鸣技能）`
-      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear（v474：6 条 = 5 套 5 件套的收敛条目 + 本套）`
+      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear（v481：9 条 = 5 套 5 件套的收敛条目 + xlls 两半 + nybs 通用门）`
       + `｜②等价①（卡未重生成 ⇒ 卡上数字 = 复制写法）：安可 ${RAK.r.cum.toFixed(3)}／炽霞 ${RCX.r.cum.toFixed(3)}／长离 ${RCL.r.cum.toFixed(3)}`
       + `，与卡上 cumRaw 逐位差 < 5e-4（3 位小数舍入）${cardOk504 ? "✓" : "✗"}`
       + `｜③等价②（现场换回三条复制）：` + eq504.map((x) => `${x.cn} ${x.same ? "逐位相同" : "✗差"}（${x.cum.toFixed(3)}）`).join("／")
@@ -24567,45 +24573,58 @@ ${INJ}
   //    （`per:0.10` / `max:3` / `dur:15` / `decay:"refresh"`）+ `hit/after` 叠层规则 + 静态套装门
   //    `nybs_own_<穿戴者>`（`zone:"utility"` / `value:0` / `dur:999`，D156 同一件事只写一份判据）。
   //    三个穿戴者 = 卡网里穿这套的三人（凌阳／釉瑚／折枝）。
+  //  ★ v481（26 号 D276/D288）：`stack.霜层` 与叠层规则**迁进通用声明块** `DATA_STATES_GENERIC`
+  //    （`id:"nybs_p5"` / `whenSet:"nybs"`），三个原角色里的副本**物理删除**；套装门收成一条通配门
+  //    `nybs_own_{chr}`。于是「真层数」与「通用化」不再二选一：名单外角色（珂莱塔）穿上也能吃真层数。
   //  六组：
-  //    ① 形状：3 个套装门 + 三条 `stack.霜层`（per/max/dur/decay/buff.id 逐项）+ 静态 `nybs_p5_{chr}` 已不存在
-  //       + 本套**不重复落 p2 条目**（`echoBonus()` 的 `set.p2.includes(elem)` 通道管那 10%）
-  //    ② 卡网 replay：凌阳@c0 / 釉瑚@c0 与卡上逐位
+  //    ① 形状：**1 条**通配套装门（chr="*" + wear + id 模板）+ 三个原角色 `stack.霜层` **已删**
+  //       + 通用块 `genDefOf()` 给出的 `stack.霜层` 逐项（per/max/dur/decay/buff.id）+ 静态 `nybs_p5_` 0 条
+  //    ② 卡网 replay：凌阳@c0 / 釉瑚@c0 与卡上逐位（三张卡**没有重生成** ⇒ 等价重构的直接证据）
   //    ③ **层数递进 = 真层数的鉴别点**：四连普攻逐行 `dmgMult` = base / +0.10 / +0.20 / +0.30
-  //       （v475 的满层写法下四行会是**同一个数** ⇒ 这一组就是「满层 vs 真层数」的分界）
-  //    ④ **结构性 0**（J-32 选项 C 的既定代价）：珂莱塔（不在名单）穿 nybs 与穿 `xlls` **精确相等**、账本无 nybs
+  //    ④ **名单外角色的收益**（v481 由「结构性 0」翻案）：珂莱塔穿 nybs > 惰性 xlls，账本有 `nybs_p5_珂莱塔`
   //    ⑤ 白吃卡（受益者没穿）× 两人同穿卡（各吃各的窗）
-  //    ⑥ 反向自证：把套装门的 `fromSet` 摘掉 ⇒ 凌阳整轴掉到「无 nybs」；还原逐位
+  //    ⑥ 反向自证：把**通配门的** `fromSet` 摘掉 ⇒ 凌阳整轴掉到「无 nybs」；还原逐位
   let c511 = false, n511 = "";
   try {
     const NYof = (cn) => "nybs_p5_" + cn;
     const noNy = (h) => !((h && h.ids) || []).some((x) => String(x).indexOf("nybs_") === 0);
-    // ① 形状
+    // ① 形状（v481：门通用化 + 状态机搬进通用块）
     const sh511 = JSON.parse(run(`(function(){
       var all = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet === 'nybs'; });
       var es = (window.DATA_ECHOES||[]).filter(function(e){ return e.id === 'nybs'; })[0] || {};
       var ST = (window.DATA_STATES||{});
-      var lay = ['凌阳','釉瑚','折枝'].map(function(cn){
-        var s = (ST[cn] && ST[cn].stack && ST[cn].stack['霜层']) || null;
+      var oldCopies = ['凌阳','釉瑚','折枝'].map(function(cn){
+        return { cn: cn, hasStack: !!(ST[cn] && ST[cn].stack && ST[cn].stack['霜层']),
+          hasRule: ((ST[cn]||{}).rules||[]).some(function(r){ return JSON.stringify(r.gain||{}) === JSON.stringify({霜层:1}); }) };
+      });
+      var GEN = (window.Mech && Mech.genOf) ? ['凌阳','釉瑚','折枝'].map(function(cn){
+        // ★ 这里读**块本身的声明**（DATA_STATES_GENERIC[0]），不读 genDefOf：
+        //   genDefOf 的实例化看当前 ECHO_CONFIG 的套装，而这一段跑在默认配装下（冷凝→xlls）。
+        //   「按受益者实例化」那件事由 C516 ② 在装好面板之后单独证。
+        var g = (window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id === 'nybs_p5'; })[0] || null;
+        var s = (g && g.stack && g.stack['霜层']) || null;
         if (!s) return { cn: cn };
         var b0 = (s.buff && s.buff[0]) || {};
         return { cn: cn, max: s.max, dur: s.dur, decay: s.decay || null, per: b0.per,
-          bid: b0.id, zone: b0.zone, el: b0.elemType || null };
-      });
+          bid: b0.id, zone: b0.zone, el: b0.elemType || null, gen: [g.id] };
+      }) : [];
       return JSON.stringify({ n: all.length,
         gates: all.map(function(b){ return { id:b.id, chr:b.chr, set:b.fromSet, zone:b.zone, v:b.value, dur:b.dur,
           skill:b.skill, onEffect:!!b.onEffect, onStack:!!b.onStack, skills:b.skills||null, wear:b.wear===true }; }),
         staticP5: (window.DATA_BUFFS||[]).filter(function(b){ return /^nybs_p5_/.test(String(b.id)); }).length,
-        p2: (es.p2 === undefined ? null : es.p2), p5: (es.p5 || null), lay: lay });
+        p2: (es.p2 === undefined ? null : es.p2), p5: (es.p5 || null), oldCopies: oldCopies, gen: GEN });
     })()`));
     const NG511 = ["凌阳", "釉瑚", "折枝"];
-    const shape511 = sh511.n === 3 && sh511.staticP5 === 0
-      && sh511.gates.every((g) => g.set === "nybs" && g.zone === "utility" && Math.abs(g.v) < 1e-12
-        && g.dur === 999 && g.skill === "任意" && !g.onEffect && !g.onStack && !g.skills && !g.wear
-        && NG511.indexOf(g.chr) >= 0)
-      && NG511.every((cn) => sh511.gates.some((g) => g.chr === cn))
-      && sh511.lay.every((l) => l.per != null && Math.abs(l.per - 0.10) < 1e-12 && l.max === 3 && l.dur === 15
-        && l.decay === "refresh" && l.bid === NYof(l.cn) && l.zone === "elem" && l.el === "冷凝")
+    const shape511 = sh511.n === 1 && sh511.staticP5 === 0
+      && sh511.gates.length === 1
+      && (function (g) { return g.set === "nybs" && g.zone === "utility" && Math.abs(g.v) < 1e-12
+        && g.dur === 999 && g.skill === "任意" && !g.onEffect && !g.onStack && !g.skills
+        && g.wear === true && g.chr === "*" && g.id === "nybs_own_{chr}"; })(sh511.gates[0])
+      // v481：三个原角色里的副本必须**物理删除**（迁移彻底性；残留 = 双份层数）
+      && sh511.oldCopies.every((o) => !o.hasStack && !o.hasRule)
+      && sh511.gen.every((l) => l.per != null && Math.abs(l.per - 0.10) < 1e-12 && l.max === 3 && l.dur === 15
+        && l.decay === "refresh" && l.bid === "nybs_p5_{chr}" && l.zone === "elem" && l.el === "冷凝"
+        && JSON.stringify(l.gen) === JSON.stringify(["nybs_p5"]))
       && !!sh511.p2 && sh511.p2.indexOf("冷凝") >= 0;
     // ② 卡网 replay
     const rep511 = (file) => {
@@ -24625,11 +24644,12 @@ ${INJ}
     const layOk511 = dm511.length === 4 && isFinite(dm511[0])
       && Math.abs(dm511[1] - dm511[0] - 0.10) < 1e-9 && Math.abs(dm511[2] - dm511[0] - 0.20) < 1e-9
       && Math.abs(dm511[3] - dm511[0] - 0.30) < 1e-9;
-    // ④ 结构性 0（选项 C 的代价）：珂莱塔（不在名单）穿 nybs vs 惰性 xlls ⇒ **精确相等**
+    // ④ **名单外角色的收益**（v481：D276 翻案 —— 通用块按受益者实例化后不再是结构性 0）
     const Rnw511 = rep511("珂莱塔.nyWear@c0.json"), Rnl511 = rep511("珂莱塔.nyLazy@c0.json");
     const zero511 = Rnw511.ok && Rnl511.ok
-      && Rnw511.r.hits.every(noNy) && Rnl511.r.hits.every(noNy)
-      && Math.abs(Rnw511.r.cum - Rnl511.r.cum) < 1e-6;
+      && Rnw511.r.hits.some((h) => has470(h, NYof("珂莱塔")))      // 真层数窗出现了
+      && Rnl511.r.hits.every(noNy)                                 // 惰性对照一条 nybs 都没有
+      && Rnw511.r.cum > Rnl511.r.cum + 1;                          // 且真的有收益（绝对值判据）
     // ⑤ 白吃 + 两人同穿（都在 凌阳 的 comps 里）
     const cpL = card470("凌阳").comps;
     const cp511a = cpL.filter((x) => x.id === "comp/凌阳~釉瑚/a11/mateWearsMeNot")[0];
@@ -24654,25 +24674,27 @@ ${INJ}
       row470(2.2, "凌阳", "a11"), row470(2.8, "凌阳", "e01"), row470(3.6, "凌阳", "r1"),
       row470(4.4, "凌阳", "变1"), row470(5.2, "凌阳", "延1")];
     const lySpec511 = [{ ...card470("凌阳").panel.spec, chain: 0 }];
+    const LYGate = "nybs_own_{chr}";
     const base511 = withSpecs470(lySpec511, () => axis470(rowsLy()));
-    bufStash470("nybs_own_凌阳"); bufPatch470("nybs_own_凌阳", { fromSet: "__off__" });
+    bufStash470(LYGate); bufPatch470(LYGate, { fromSet: "__off__" });
     const offGate511 = withSpecs470(lySpec511, () => axis470(rowsLy()));
-    bufReset470("nybs_own_凌阳");
+    bufReset470(LYGate);
     const back511 = withSpecs470(lySpec511, () => axis470(rowsLy()));
     const rev511 = offGate511.cum < base511.cum - 1                              // 摘门 ⇒ 掉到「无 nybs」
       && Math.abs(back511.cum - base511.cum) < 1e-9                             // 还原逐位
       && base511.hits.some((h) => has470(h, NYof("凌阳")))                       // 正常态账本有它
       && offGate511.hits.every(noNy);                                           // 摘门后一条都没有
     c511 = shape511 && card511 && layOk511 && zero511 && noEat511 && both511 && rev511;
-    n511 = `①形状：fromSet=nybs 共 ${sh511.n} 条套装门（须 3：${NG511.join('/')}）、静态 nybs_p5 条目 ${sh511.staticP5} 条（须 0）`
-      + `／stack.霜层 ${sh511.lay.map((l) => l.cn + `(per ${l.per}·max ${l.max}·${l.dur}s·${l.decay}·${l.bid})`).join(' ')}`
+    n511 = `①形状：fromSet=nybs 共 ${sh511.n} 条通用套装门（${sh511.gates[0] ? sh511.gates[0].id + '／chr="' + sh511.gates[0].chr + '"／wear=' + sh511.gates[0].wear : "-"}）、静态 nybs_p5 条目 ${sh511.staticP5} 条（须 0）`
+      + `／原角色副本已删=${sh511.oldCopies.map((o) => o.cn + (!o.hasStack && !o.hasRule ? "✓" : "✗")).join("/")}`
+      + `／通用块 genDefOf 给出 stack.霜层 ${sh511.gen.map((l) => l.cn + `(per ${l.per}·max ${l.max}·${l.dur}s·${l.decay}·${l.bid}·gen ${JSON.stringify(l.gen)})`).join(' ')}`
       + `、p2「${sh511.p2}」走 echoBonus 通道（不重复落条目）`
       + `｜②卡网 replay：凌阳@c0 ${RLY0.r.cum.toFixed(3)}（卡上 ${RLY0.c.expect.cumRaw}）、釉瑚@c0 ${RYH0.r.cum.toFixed(3)}（卡上 ${RYH0.c.expect.cumRaw}）`
       + `｜③层数递进：四连普攻 dmgMult = ${dm511.map((x) => Number(x).toFixed(6)).join(' → ')}（逐档 +0.10，满层写法会全等）`
-      + `｜④结构性 0：珂莱塔穿 nybs ${Rnw511.r.cum.toFixed(3)} vs 惰性 xlls ${Rnl511.r.cum.toFixed(3)}（差 ${(Rnw511.r.cum - Rnl511.r.cum).toFixed(9)}，账本无 nybs=${Rnw511.r.hits.every(noNy)}）`
+      + `｜④名单外收益：珂莱塔穿 nybs ${Rnw511.r.cum.toFixed(3)} vs 惰性 xlls ${Rnl511.r.cum.toFixed(3)}（差 ${(Rnw511.r.cum - Rnl511.r.cum).toFixed(9)}，账本有 ${NYof("珂莱塔")}=${Rnw511.r.hits.some((h) => has470(h, NYof("珂莱塔"))) }）`
       + `｜⑤白吃：凌阳（没穿）a11 ${C511a.wd.toFixed(3)} = 对照 ${C511a.sd.toFixed(3)}（精确 ×1=${cp511a.expect.expectExact}）；`
       + `两人同穿：凌阳 a11 ${C511b.wd.toFixed(3)} = 对照 ${C511b.sd.toFixed(3)}，账本只有自己那条=${C511b.wid.every((h) => !has470(h, NYof("釉瑚")))}`
-      + `｜⑥反向：摘套装门 fromSet ⇒ cum ${base511.cum.toFixed(3)}→${offGate511.cum.toFixed(3)}（还原 ${back511.cum.toFixed(3)}）`
+      + `｜⑥反向：摘通配门 fromSet ⇒ cum ${base511.cum.toFixed(3)}→${offGate511.cum.toFixed(3)}（还原 ${back511.cum.toFixed(3)}）`
       + `｜判定 flag：形状=${shape511} 卡网=${card511} 层数=${layOk511} 结构性0=${zero511} 白吃=${noEat511} 两人同穿=${both511} 反向=${rev511}`;
   } catch (e) { n511 = String(e.message); }
   add("C511", "套装判据:凝夜白霜5件套真层数(v476)", c511, n511);
@@ -25191,6 +25213,156 @@ ${INJ}
       + `｜判定 flag：形状=${shape515} 三态=${triOK515} 数字=${numOK515} 反向门=${revGate515} 反向ICD=${revIcd515} 反向p5c=${revP5c515} 卡侧=${cardOK515} 代价=${costOK515}`;
   } catch (e) { n515 = String(e.message); }
   add("C515", "状态门:静态条目按角色状态门控+xlls落雪(v480)", c515, n515);
+
+  // ── C516 · **通用 `stack` 按受益者实例化（v481 · 112 号 D276/D288）** ────────────────
+  //  问题：`DATA_STATES.<角色>.stack` 只能逐角色声明 ⇒「真层数」与「通用化」只能二选一
+  //    （D276 v476 `nybs` 退回复制、D288 v480 `xlls` 落雪同理）。v481 新增通用声明块
+  //    `window.DATA_STATES_GENERIC`（`whenSet` = 本人穿这套），`Mech.initTeam` 把它**合并进每个匹配队员**，
+  //    「一人一份 st」让「A 的层数不影响 B」自然成立。
+  //  六组：
+  //    ① 形状+迁移彻底性：块 id/whenSet、stack buff id 带 `{chr}`、规则用 `selfCN`（不写实名门）、
+  //       三个原角色的 `stack.霜层` 与叠层规则**已物理删除**
+  //    ② 实例化按受益者：`Mech.genOf()` 只对穿戴者给出块；`initTeam` 后只有穿戴者有 `res.霜层`
+  //    ③ **各自独立计层**：同队两人都穿 nybs 时，A 叠的层不出现在 B 的账本与乘区里（绝对值判据）
+  //    ④ **等价重构**：现场把通用块换成「凌阳逐角色写法」（`stack` + 规则 + 实名门）⇒ 整轴 cum／每行 dmg／
+  //       每行 buffIds **逐位相同**；还原逐位（D4：「两边都不算」骗不过它）
+  //    ⑤ 反向自证：`whenSet` 改错 ⇒ 凌阳整轴掉到「无 nybs」（块真被实例化条件驱动）；还原逐位
+  //    ⑥ 源码唯一出处：`Engine.Buff.wearsSet` 定义 1 处、`isActive` 与 `initTeam` 都调它；
+  //       `schema-check.mjs` 里有通用块的四条硬契约（`{chr}`／`selfCN`／`whenSet`／门↔块）
+  let c516 = false, n516 = "";
+  try {
+    const NYof = (cn) => "nybs_p5_" + cn;
+    const LYSpec = [{ ...card470("凌阳").panel.spec, chain: 0 }];
+    const KLNy = [{ ...card470("珂莱塔").panel.spec, set: "nybs", chain: 0 }];
+    const JJSpec = [{ ...card470("忌炎").panel.spec, chain: 0 }];
+    // ① 形状 + 迁移彻底性
+    const sh516 = JSON.parse(run(`(function(){
+      var GEN = (window.DATA_STATES_GENERIC||[]);
+      var ST = (window.DATA_STATES||{});
+      var g = GEN.filter(function(x){ return x.id === 'nybs_p5'; })[0] || null;
+      var s = g && g.stack && g.stack['霜层'] || null;
+      var b0 = (s && s.buff && s.buff[0]) || {};
+      var r0 = (g && g.rules && g.rules[0]) || {};
+      return JSON.stringify({
+        n: GEN.length, id: g ? g.id : null, whenSet: g ? g.whenSet : null,
+        max: s ? s.max : null, dur: s ? s.dur : null, decay: s ? (s.decay||null) : null,
+        per: b0.per, bid: b0.id, zone: b0.zone, el: b0.elemType||null,
+        ruleIf: String(r0.if||''), rulePhase: r0.phase||null, ruleOn: r0.on||null,
+        ruleGain: r0.gain ? JSON.stringify(r0.gain) : null,
+        leftovers: ['凌阳','釉瑚','折枝'].filter(function(cn){
+          var d = ST[cn]||{};
+          var hasS = !!(d.stack && d.stack['霜层']);
+          var hasR = (d.rules||[]).some(function(r){ return r.gain && r.gain['霜层'] === 1; });
+          return hasS || hasR;
+        })
+      }); })()`));
+    const shape516 = sh516.n === 1 && sh516.id === "nybs_p5" && sh516.whenSet === "nybs"
+      && sh516.max === 3 && sh516.dur === 15 && sh516.decay === "refresh"
+      && Math.abs(sh516.per - 0.10) < 1e-12 && sh516.bid === "nybs_p5_{chr}"
+      && sh516.zone === "elem" && sh516.el === "冷凝"
+      && sh516.ruleOn === "hit" && sh516.rulePhase === "after"
+      && sh516.ruleGain === JSON.stringify({ 霜层: 1 })
+      && sh516.ruleIf.indexOf("hasBuff('nybs_own_' + selfCN)") >= 0       // 通用门（拼 selfCN，不写实名）
+      && sh516.ruleIf.indexOf("nybs_own_凌阳") < 0 && sh516.ruleIf.indexOf("nybs_own_釉瑚") < 0
+      && sh516.leftovers.length === 0;                                    // 迁移彻底（副本已物理删除）
+    // ② 实例化按受益者 + ③ 各自独立计层
+    // ② 实例化按受益者（判定必须在装了面板之后跑：`genOf` 读的是当前 ECHO_CONFIG 的套装）
+    const inst516b = JSON.parse(withSpecs470([...LYSpec, ...KLNy, ...JJSpec], () => run(`(function(){
+      var w = Mech.genOf('凌阳'), k = Mech.genOf('珂莱塔'), j = Mech.genOf('忌炎');
+      var map = Mech.initTeam(new Set(['凌阳','珂莱塔','忌炎']), legacyOn);
+      var has = function(cn){ var st = map.get(cn); return !!(st && st.res && st.res['霜层'] !== undefined); };
+      return JSON.stringify({ wearer: w, other: k, noSet: j,
+        resLing: has('凌阳'), resKe: has('珂莱塔'), resJi: has('忌炎') });
+    })()`)));
+    const instOk516 = JSON.stringify(inst516b.wearer) === JSON.stringify(["nybs_p5"])
+      && JSON.stringify(inst516b.other) === JSON.stringify(["nybs_p5"])   // 名单外（珂莱塔）同样拿到
+      && JSON.stringify(inst516b.noSet) === JSON.stringify([])            // 没穿这套（忌炎）没有
+      && inst516b.resLing === true && inst516b.resKe === true && inst516b.resJi === false;
+    // ③ 两人同队、各穿透这套：A 先叠 3 层，B 的第一击**不带自己的层**、更不带 A 的 id
+    const YHNy516 = [{ ...card470("釉瑚").panel.spec, set: "nybs", chain: 0 }];
+    const both516 = withSpecs470([...LYSpec, ...YHNy516], () => axis470([
+      row470(0.5, "凌阳", "a11"), row470(1.0, "凌阳", "a11"), row470(1.5, "凌阳", "a11"),
+      row470(2.0, "釉瑚", "a1"), row470(2.5, "釉瑚", "a1"),
+    ]));
+    const hitAt = (k) => both516.hits.filter((h) => h.chr === "釉瑚")[k];
+    const yh1 = hitAt(0), yh2 = hitAt(1);
+    const lingRows = both516.hits.filter((h) => h.chr === "凌阳");
+    const indep516 = !!yh1 && !!yh2
+      && !has470(yh1, NYof("釉瑚"))                       // B 第一击：自己还没叠到层
+      && !has470(yh1, NYof("凌阳"))                       // 也看不到 A 的层（实例归属）
+      && has470(yh2, NYof("釉瑚"))                        // B 第二击：自己叠到 1 层
+      && !has470(yh2, NYof("凌阳"))
+      && has470(lingRows[lingRows.length - 1], NYof("凌阳"));   // A 自己的层在
+    // ④ 等价重构：现场换回「凌阳逐角色写法」（stack + 规则 + 实名门），其余全同 ⇒ 逐位相同
+    const rowsLyC = () => [row470(0.4, "凌阳", "z11"), row470(1.0, "凌阳", "z12"), row470(1.6, "凌阳", "z14"),
+      row470(2.2, "凌阳", "a11"), row470(2.8, "凌阳", "e01"), row470(3.6, "凌阳", "r1"),
+      row470(4.4, "凌阳", "变1"), row470(5.2, "凌阳", "延1")];
+    const base516 = withSpecs470(LYSpec, () => axis470(rowsLyC()));
+    const perRole516 = (function () {
+      run(`(function(){
+        var GEN = window.DATA_STATES_GENERIC, ST = window.DATA_STATES;
+        window.__v481bak = { gen: GEN[0].disabled === true, rulesN: (ST['凌阳'].rules||[]).length,
+          hadStack: !!(ST['凌阳'].stack && ST['凌阳'].stack['霜层']) };
+        GEN[0].disabled = true;                                  // 关掉通用块
+        ST['凌阳'].stack = ST['凌阳'].stack || {};
+        ST['凌阳'].stack['霜层'] = { label:'凝夜白霜·普攻/重击层数', max:3, dur:15, decay:'refresh',
+          buff:[{ id:'nybs_p5_凌阳', zone:'elem', elemType:'冷凝', per:0.10,
+            name:'凝夜白霜5件套·{res.霜层}层 冷凝+{10*res.霜层}%(15s)' }] };
+        ST['凌阳'].rules.push({ on:'hit', phase:'after',
+          if:"hasBuff('nybs_own_凌阳') && (stype === '普攻' || stype === '重击' || cast.indexOf('普攻') >= 0 || cast.indexOf('重击') >= 0)",
+          gain:{ 霜层:1 } });
+        return 1; })()`);
+      try { return withSpecs470(LYSpec, () => axis470(rowsLyC())); }
+      finally {
+        run(`(function(){
+          var GEN = window.DATA_STATES_GENERIC, ST = window.DATA_STATES, bak = window.__v481bak;
+          GEN[0].disabled = bak.gen;
+          delete ST['凌阳'].stack['霜层'];
+          if (!Object.keys(ST['凌阳'].stack).length) delete ST['凌阳'].stack;
+          while ((ST['凌阳'].rules||[]).length > bak.rulesN) ST['凌阳'].rules.pop();
+          delete window.__v481bak;
+          return 1; })()`);
+      }
+    })();
+    const eqOk516 = Math.abs(perRole516.cum - base516.cum) < 1e-9
+      && perRole516.hits.length === base516.hits.length
+      && perRole516.hits.every((h, i) => Math.abs(h.dmg - base516.hits[i].dmg) < 1e-9
+        && JSON.stringify(h.ids) === JSON.stringify(base516.hits[i].ids));
+    // ⑤ 反向自证：whenSet 改错 ⇒ 整轴掉到「无 nybs」；还原逐位
+    run(`(function(){ window.__v481ws = window.DATA_STATES_GENERIC[0].whenSet;
+      window.DATA_STATES_GENERIC[0].whenSet = '__no_such_set__'; return 1; })()`);
+    const offSet516 = withSpecs470(LYSpec, () => axis470(rowsLyC()));
+    run(`(function(){ window.DATA_STATES_GENERIC[0].whenSet = window.__v481ws; delete window.__v481ws; return 1; })()`);
+    const back516 = withSpecs470(LYSpec, () => axis470(rowsLyC()));
+    const revOk516 = offSet516.cum < base516.cum - 1
+      // 账本判据只盯 `nybs_p5_*`（层数 buff 本身）：静态套装门 `nybs_own_*` 不随 `whenSet` 变（它是静态条目）
+      && offSet516.hits.every((h) => !((h && h.ids) || []).some((x) => String(x).indexOf("nybs_p5_") === 0))
+      && Math.abs(back516.cum - base516.cum) < 1e-9;
+    // ⑥ 源码唯一出处
+    const htmlSrc516 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const schemaSrc516 = await fs.readFile(path.join(WS, "_scripts", "schema-check.mjs"), "utf8");
+    const pfSrc516 = await fs.readFile(path.join(WS, "_scripts", "phase-fields.mjs"), "utf8");
+    const cnt516 = (re) => (htmlSrc516.match(re) || []).length;
+    const srcOk516 = cnt516(/Engine\.Buff\.wearsSet\s*=\s*function\s*\(/g) === 1
+      && cnt516(/Engine\.Buff\.wearsSet\(/g) >= 3                       // 定义 0（`= function` 已另计）+ isActive 两处 + initTeam 一处
+      && cnt516(/function _genBlocksOf\(/g) === 1 && cnt516(/function _defWithGen\(/g) === 1
+      && cnt516(/selfCN=env\.selfCN/g) === 1
+      && schemaSrc516.indexOf("DATA_STATES_GENERIC") >= 0
+      && schemaSrc516.indexOf('bid.indexOf("{chr}") < 0') >= 0
+      && schemaSrc516.indexOf("selfCN") >= 0
+      && schemaSrc516.indexOf("通用套装门") >= 0
+      && pfSrc516.indexOf("DATA_STATES_GENERIC") >= 0
+      && pfSrc516.indexOf("locateGenRuleLines") >= 0;
+    c516 = shape516 && instOk516 && indep516 && eqOk516 && revOk516 && srcOk516;
+    n516 = `①形状：块 ${sh516.n} 个（${sh516.id}／whenSet=${sh516.whenSet}／per ${sh516.per}·max ${sh516.max}·${sh516.dur}s·${sh516.decay}·id ${sh516.bid}／规则 ${sh516.ruleOn}/${sh516.rulePhase} gain ${sh516.ruleGain}／门拼 selfCN）`
+      + `、三原角色副本残留 ${sh516.leftovers.length} 个（须 0）`
+      + `｜②按受益者实例化：穿的人 genOf=${JSON.stringify(inst516b.wearer)}／${JSON.stringify(inst516b.other)}、没穿=${JSON.stringify(inst516b.noSet)}；res.霜层 凌阳=${inst516b.resLing} 珂莱塔=${inst516b.resKe} 忌炎=${inst516b.resJi}`
+      + `｜③各自独立：釉瑚首击无 ${NYof("釉瑚")}=${!has470(yh1, NYof("釉瑚"))}／看不到 A 的层=${!has470(yh1, NYof("凌阳"))}；次击有自己的=${has470(yh2, NYof("釉瑚"))} 且仍无 A 的=${!has470(yh2, NYof("凌阳"))}`
+      + `｜④等价重构（换回逐角色写法）：cum ${perRole516.cum.toFixed(9)} vs ${base516.cum.toFixed(9)}（差 ${Math.abs(perRole516.cum - base516.cum).toExponential(2)}）、${perRole516.hits.length} 行 dmg+buffIds 逐位=${eqOk516}`
+      + `｜⑤反向：whenSet 改错 ⇒ cum ${offSet516.cum.toFixed(3)}（原 ${base516.cum.toFixed(3)}）、账本 0 条 nybs=${offSet516.hits.every((h) => !((h && h.ids) || []).some((x) => String(x).indexOf("nybs_") === 0))}、还原 ${back516.cum.toFixed(3)}`
+      + `｜⑥源码：wearsSet 定义 1 处/调用 ≥3=${cnt516(/Engine\.Buff\.wearsSet\(/g)}、_genBlocksOf/_defWithGen/selfCN 各 1=${srcOk516}；schema 四条硬契约=${schemaSrc516.indexOf("DATA_STATES_GENERIC") >= 0 && schemaSrc516.indexOf("通用套装门") >= 0}；phase-fields 覆盖通用块=${pfSrc516.indexOf("locateGenRuleLines") >= 0}`;
+  } catch (e) { n516 = String(e.message); }
+  add("C516", "通用stack:按受益者实例化(v481)", c516, n516);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

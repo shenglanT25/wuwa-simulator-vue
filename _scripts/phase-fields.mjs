@@ -206,6 +206,28 @@ const lineAt = (src, pos) => {
   return n;
 };
 
+/** 通用声明块（`DATA_STATES_GENERIC`）的 rule 行号：`{ "*<块id>#序号": 行号 }`（v481） */
+export function locateGenRuleLines(src, gens) {
+  const map = {};
+  if (!src || !gens || !gens.length) return map;
+  const gi = src.indexOf("DATA_STATES_GENERIC");
+  if (gi < 0) return map;
+  const a = src.indexOf("[", gi);
+  if (a < 0) return map;
+  const blocks = ruleStarts(src, a);            // 数组顶层 `{` = 各块
+  for (let bi = 0; bi < blocks.length; bi++) {
+    const start = blocks[bi];
+    const end = (bi + 1 < blocks.length) ? blocks[bi + 1] : src.length;
+    const m = /id[\t ]*:[\t ]*"([^"]+)"/.exec(src.slice(start, end));
+    if (!m) continue;
+    const key = "*" + m[1];
+    const ra = rulesArrayStart(src, start);
+    if (ra < 0 || ra > end) continue;
+    ruleStarts(src, ra).forEach((pos, idx) => { map[key + "#" + idx] = lineAt(src, firstTokenPos(src, pos)); });
+  }
+  return map;
+}
+
 /** 一次算全库：`{ "角色#序号": 行号 }`（只给**真的有 rules 数组**的角色） */
 export function locateRuleLines(src, chars) {
   const map = Object.create(null);
@@ -239,6 +261,13 @@ async function main() {
   }
   const STATES = win.DATA_STATES || {};
   const chars = Object.keys(STATES).filter((k) => k.charAt(0) !== "_");
+  // ★ v481（112 号 D276/D288）：**通用声明块** `DATA_STATES_GENERIC` 的 `rules` 也要进矩阵 ——
+  //   否则「通用块里的字段写到该档不读的位置」这条静默失效通道整片没人管（新增一层 = 新增一片盲区）。
+  //   键前缀 `*` 是本文件的约定（打印时显示成 `DATA_STATES_GENERIC["<块id>"]`）。
+  const GEN = (win.DATA_STATES_GENERIC || []);
+  const genKey = (g) => "*" + String(g.id == null ? "?" : g.id);
+  const scanStates = Object.assign({}, STATES);
+  for (const g of GEN) scanStates[genKey(g)] = { rules: (g.rules || []) };
 
   // 逐档条数 + 全库字段并集
   const perBucket = Object.create(null);
@@ -252,13 +281,22 @@ async function main() {
       for (const k of Object.keys(r)) fields.add(k);
     }
   }
+  let genRules = 0;
+  for (const g of GEN) {
+    for (const r of (g.rules || [])) {
+      totalRules++; genRules++;
+      const b = bucketOf(r);
+      perBucket[b] = (perBucket[b] || 0) + 1;
+      for (const k of Object.keys(r)) fields.add(k);
+    }
+  }
   for (const b of Object.keys(PHASE_READS)) for (const f of PHASE_READS[b]) fields.add(f);
   for (const f of [...fields]) if (RULE_META.indexOf(f) >= 0) fields.delete(f);
 
-  const { violations, unknownBuckets } = scanPhaseFields(STATES, PHASE_FIELD_EXEMPT);
+  const { violations, unknownBuckets } = scanPhaseFields(scanStates, PHASE_FIELD_EXEMPT);
 
   console.log("== rule 字段 × 引擎档位 支持矩阵（唯一实现：_scripts\\phase-fields.mjs）==");
-  console.log(`实测：${totalRules} 条 rules ／ ${chars.length} 个已声明角色 ／ ${Object.keys(PHASE_READS).length} 个档位 ／ ${fields.size + RULE_META.length} 个字段（含元字段 ${RULE_META.join("/")}）`);
+  console.log(`实测：${totalRules} 条 rules（其中通用块 ${genRules} 条 / ${GEN.length} 个块）／ ${chars.length} 个已声明角色 ／ ${Object.keys(PHASE_READS).length} 个档位 ／ ${fields.size + RULE_META.length} 个字段（含元字段 ${RULE_META.join("/")}）`);
   console.log("");
   console.log("档位（on/有效 phase）        条数");
   for (const b of Object.keys(PHASE_READS)) console.log(`  ${b.padEnd(24)} ${String(perBucket[b] || 0).padStart(4)}`);
@@ -292,19 +330,26 @@ async function main() {
   // ---- 踩点（闸）----
   const srcPath = pathMod.join(DATA, "机制-状态.js");
   const src = fs.existsSync(srcPath) ? fs.readFileSync(srcPath, "utf8") : "";
-  const lineMap = src ? locateRuleLines(src, [...new Set(violations.concat(unknownBuckets).map((v) => v.chr))]) : {};
+  const _lineKeys = [...new Set(violations.concat(unknownBuckets).map((v) => v.chr))];
+  const lineMap = Object.assign(
+    src ? locateRuleLines(src, _lineKeys.filter((k) => k.charAt(0) !== "*")) : {},
+    src ? locateGenRuleLines(src, GEN) : {});
   const rel = "data\\机制-状态.js";
+  // ★ v481：通用块的点名用 `DATA_STATES_GENERIC["<块id>"]`（键前缀 `*` 只是本文件的内部约定）
+  const labelOf = (chr) => (String(chr).charAt(0) === "*")
+    ? `DATA_STATES_GENERIC["${String(chr).slice(1)}"]`
+    : `DATA_STATES.${chr}`;
   console.log("== 现存规则踩点（✗ 格上的条目）==");
   if (!violations.length && !unknownBuckets.length) {
-    console.log("（无）—— 现有 343 条 rules 里的每一个字段都落在「该档真的读」的位置上");
+    console.log(`（无）—— 现有 ${totalRules} 条 rules（含通用块 ${genRules} 条）里的每一个字段都落在「该档真的读」的位置上`);
   }
   for (const v of violations) {
     const ln = lineMap[v.chr + "#" + v.idx];
-    console.log(`  ✗ ${rel}:${ln == null ? "?" : ln}  DATA_STATES.${v.chr}.rules[${v.idx}] 字段 \`${v.field}\` 落在「${v.bucket}」档 —— 该档不读它`);
+    console.log(`  ✗ ${rel}:${ln == null ? "?" : ln}  ${labelOf(v.chr)}.rules[${v.idx}] 字段 \`${v.field}\` 落在「${v.bucket}」档 —— 该档不读它`);
   }
   for (const u of unknownBuckets) {
     const ln = lineMap[u.chr + "#" + u.idx];
-    console.log(`  ✗ ${rel}:${ln == null ? "?" : ln}  DATA_STATES.${u.chr}.rules[${u.idx}] 落在未登记的「${u.bucket}」档 —— PHASE_READS 里没有它`);
+    console.log(`  ✗ ${rel}:${ln == null ? "?" : ln}  ${labelOf(u.chr)}.rules[${u.idx}] 落在未登记的「${u.bucket}」档 —— PHASE_READS 里没有它`);
   }
   console.log("");
   if (violations.length || unknownBuckets.length) {
