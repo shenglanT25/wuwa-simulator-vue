@@ -427,22 +427,17 @@ window.DATA_BUFFS = [
   //     v472 已把 `rslg`（熔山裂谷）**通用化**成一条 `wear:true` + id 模板的条目（见下方 rslg 那段）：
   //     通用化之后 rslg 对**任何**穿它的角色都生效 ⇒ `rotation/露帕.blOff@c0`（v470 的 bllyzy 套装门对照卡）
   //     的替代套装必须从 `rslg` 换成 `clqz`，否则对照侧不再「一条都不给」（D258，v472 报告 §3.2）。
-  { id:"ckml_p5a_卡卡罗", chr:"卡卡罗", fromSet:"ckml", skill:"重击", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"卡卡罗" },
-  { id:"ckml_p5b_卡卡罗", chr:"卡卡罗", fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用共鸣技能后15s·第2层)", who:"卡卡罗" },
-  { id:"ckml_p5a_渊武", chr:"渊武", fromSet:"ckml", skill:"重击", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"渊武" },
-  { id:"ckml_p5b_渊武", chr:"渊武", fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用共鸣技能后15s·第2层)", who:"渊武" },
-  { id:"ckml_p5a_灯灯", chr:"灯灯", fromSet:"ckml", skill:"重击", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"灯灯" },
-  { id:"ckml_p5b_灯灯", chr:"灯灯", fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用共鸣技能后15s·第2层)", who:"灯灯" },
-  { id:"ckml_p5a_相里要", chr:"相里要", fromSet:"ckml", skill:"重击", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"相里要" },
-  { id:"ckml_p5b_相里要", chr:"相里要", fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
-    name:"彻空冥雷5件套·导电+15%(使用共鸣技能后15s·第2层)", who:"相里要" },
+  // ★ v473（112 号 J-29 家族 · 复制条目收敛）：`ckml` **8 条 → 2 条**（两层各一条通用条目，D257 的两层读法一字未动）。
+  //   原文 p5「使用重击或共鸣技能时，**各**获得一层导电伤害提升15%的效果，该效果可叠加两层，每层各持续15秒」
+  //   ⇒ 「两层 = 重击一层 + 共鸣技能一层、各自独立计时」这条口径**不动**，只把「逐穿戴者复制」换成
+  //     `chr:"*"` + **`wear:true`**（归属 = 本次施放者本人穿，v472 机制）+ **id 模板 `{chr}`**
+  //     ⇒ 实例 id 仍是 `ckml_p5a_卡卡罗` / `ckml_p5b_渊武` …**逐字相同**，卡网 `buffIds` / 窗口各自独立
+  //     ⇒ 与复制写法**逐位等价**（等价证明见报告 §2；卡网零漂移零重锁）。
+  //   ★ **不许把两层合成一条写死 30%**（D257①）：抄不到的那一层是真值还是上界，取决于该角色轴里有没有那种施放。
+  { id:"ckml_p5a_{chr}", chr:"*", wear:true, fromSet:"ckml", skill:"重击", dur:15, zone:"elem", elemType:"导电", value:0.15,
+    name:"彻空冥雷5件套·导电+15%(使用重击后15s·第1层)", who:"套装" },
+  { id:"ckml_p5b_{chr}", chr:"*", wear:true, fromSet:"ckml", skill:"共鸣技能", dur:15, zone:"elem", elemType:"导电", value:0.15,
+    name:"彻空冥雷5件套·导电+15%(使用共鸣技能后15s·第2层)", who:"套装" },
   // ★ v472（112 号 J-29 家族 · 本批试点）：`rslg` 熔山裂谷 5 件套改成**一条通用条目**（不绑角色、只给本人穿）
   //   —— 替代 v471 的 `rslg_p5_安可/炽霞/长离` 三条复制。
   //   原文（`data\声骸-套装.js:7`）p5：「使用共鸣技能时，热熔伤害提升30%，持续15秒。」主语 = 穿戴者自己。
@@ -453,10 +448,11 @@ window.DATA_BUFFS = [
   //   ★ 收益：名单外的角色穿上这套（卡网 `setOverride` / 用户手动换配装）**也能吃到**（复制写法吃不到）。
   { id:"rslg_p5_{chr}", chr:"*", wear:true, fromSet:"rslg", skill:"共鸣技能", dur:15, zone:"elem", elemType:"热熔", value:0.30,
     name:"熔山裂谷5件套·热熔+30%(使用共鸣技能后15s)", who:"套装" },
-  { id:"xgcf_p5_忌炎", chr:"忌炎", fromSet:"xgcf", skill:"变1", dur:15, zone:"elem", elemType:"气动", value:0.30,
-    name:"啸谷长风5件套·气动+30%(变奏技能登场后15s)", who:"忌炎" },
-  { id:"xgcf_p5_秧秧", chr:"秧秧", fromSet:"xgcf", skill:"变1", dur:15, zone:"elem", elemType:"气动", value:0.30,
-    name:"啸谷长风5件套·气动+30%(变奏技能登场后15s)", who:"秧秧" },
+  // ★ v473（复制条目收敛）：`xgcf` **2 条 → 1 条** —— `chr:"*"` + `wear:true` + id 模板 `{chr}`，
+  //   实例 id 仍是 `xgcf_p5_忌炎` / `xgcf_p5_秧秧`（账本逐字相同），只把「逐穿戴者复制」换成通用条目。
+  //   原文 p5「使用变奏技能登场时，气动伤害提升30%，持续15秒。」主语 = 穿戴者自己 ⇒ 判据照旧是 `skill:"变1"`。
+  { id:"xgcf_p5_{chr}", chr:"*", wear:true, fromSet:"xgcf", skill:"变1", dur:15, zone:"elem", elemType:"气动", value:0.30,
+    name:"啸谷长风5件套·气动+30%(变奏技能登场后15s)", who:"套装" },
   // ============================================================
   // ★ v465：**轻云出月 5 件套铺开到全部穿戴者**（112 号 J-26 经理裁决 = 接受「撤销低估」）
   // ------------------------------------------------------------

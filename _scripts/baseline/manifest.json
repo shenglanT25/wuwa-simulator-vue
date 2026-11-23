@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-23T14:42:52.623Z",
+ "generatedAt": "2026-11-23T15:37:43.848Z",
  "engine": {
-  "git": "55e866f",
+  "git": "1536012",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "eb63f2999e74996435ee893ab946276f6fcb793f633e68e4c1dbcbfe21f18474",
   "testBaseline": {
@@ -78,10 +78,10 @@
  "counts": {
   "panels": 60,
   "cases": 296,
-  "comps": 144,
+  "comps": 146,
   "units": 288,
   "exempt": 1,
-  "rotations": 264
+  "rotations": 268
  },
  "files": [
   {
@@ -114,7 +114,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "73e850947501d2a6a72953b1ada809c18f46184194085f53ef711557e5c28b8d"
+   "sha256": "b89f0e4e51f110d0cad32980612100adbe76998fd8da3d4efc5436eb062b1a21"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
@@ -206,11 +206,11 @@
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "5487d98e5022f8a17659c0c76c1495ade1cc03ddebc46ac566a6a87326b66b5a"
+   "sha256": "e6f51114a3c74156cebc88c38ee061eeb3d694415c35e4a50b9aa839072e27ea"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "8afbf8c46ab49cbfffd462a9ede65b3220afd27d45af4488c723a4dfc4575f72"
+   "sha256": "4fc5780e50b3aa9a37fe268e2e5d42c750ee00e06fe9e552d0c8fa47f2049f98"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "15a759895d266763a3fe47c9361bd9317dad5eab39a2960d80b75121b603a000"
+   "sha256": "8eecea211bf5ac4d57d63b48b2a65008af6c500261e7106e6da7ad3ba7f2e764"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -789,6 +789,14 @@
    "sha256": "4326e8172a1f307a580c912d3ca17317c5c5034092408000c8a852e11458b9b3"
   },
   {
+   "path": "_scripts/baseline/rotations/漂泊者-导电.ckLazy@c0.json",
+   "sha256": "fa9cb57288cb57125a0e1c9011fb9363f3df60d99192017215328d5256805761"
+  },
+  {
+   "path": "_scripts/baseline/rotations/漂泊者-导电.ckWear@c0.json",
+   "sha256": "e420d1e529638f139db16ff1c7ae0ae8a05b313a0fac9972e79e893d5e5fdffa"
+  },
+  {
    "path": "_scripts/baseline/rotations/漂泊者-导电@c0.json",
    "sha256": "f22ee3c53ce6d75e133578e0f34d776664000311d61ba3dfb79551cb0c6bea98"
   },
@@ -803,6 +811,14 @@
   {
    "path": "_scripts/baseline/rotations/漂泊者-导电@c6.json",
    "sha256": "d528f686c9a43696e97721b8a6fd9a4e6573f632b0fc698855653044375f3d0e"
+  },
+  {
+   "path": "_scripts/baseline/rotations/漂泊者-气动.xgLazy@c0.json",
+   "sha256": "38c86139448da05dc155a1a10fffd5c1b141c5819fbb5a9764607a99ac259847"
+  },
+  {
+   "path": "_scripts/baseline/rotations/漂泊者-气动.xgWear@c0.json",
+   "sha256": "03907f416cc55c7c4ffea4cda558714362db8ce543010aedb3089cf55f7d4261"
   },
   {
    "path": "_scripts/baseline/rotations/漂泊者-气动@c0.json",
@@ -1387,10 +1403,16 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v472 套装条目通用化：rslg 试点迁移（3 条逐穿戴者复制 -> 1 条 chr:* + wear:true + id 模板 {chr}），等价零数字影响；rotation/露帕@c0.blOff 的替代套装 rslg->clqz（cum 仍 = 改前绝对值 155525.708）；+2 张新卡（rlWear 收益卡 / mateWearsMeNot 白吃卡），其余 59 个角色卡一字未动",
-  "at": "2026-11-23T14:42:52.718Z",
+  "reason": "v473 复制条目收敛（ckml 8→2、xgcf 2→1）：零漂移零重锁；本 run 只刷 3 个角色卡以挂 6 张新判据卡，oldValues 为空",
+  "at": "2026-11-23T15:37:43.937Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-11-23T15:37:43.941Z",
+    "mode": "pending",
+    "reason": "v473 复制条目收敛（ckml 8→2、xgcf 2→1）：零漂移零重锁；本 run 只刷 3 个角色卡以挂 6 张新判据卡，oldValues 为空",
+    "oldValues": []
+   },
    {
     "at": "2026-11-23T14:42:52.719Z",
     "mode": "pending",
@@ -7809,35 +7831,6 @@
         "path": "comps[5].expect.ratio",
         "from": 1.111203,
         "to": 3.167883
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-23T10:32:27.563Z",
-    "mode": "pending",
-    "reason": "v467 J-28：comp/丹瑾~散华/qyNext 的比值改用比较器同口径 1.093649141（旧 1.093649118 = atk 桶比值；丹瑾穿上沉日劫明后两侧同乘 ×1.120096，比值语义不变，差 2.3e-8 = 3 位舍入残差）。",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/丹瑾.json",
-      "id": "panel/丹瑾",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "comps[2].expect.expectExact",
-        "from": 1.093649,
-        "to": 1.093649
-       },
-       {
-        "path": "comps[2].expect.expectRange[0]",
-        "from": 1.093649,
-        "to": 1.093649
-       },
-       {
-        "path": "comps[2].expect.expectRange[1]",
-        "from": 1.093649,
-        "to": 1.093649
        }
       ]
      }
