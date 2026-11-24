@@ -2143,6 +2143,16 @@
       width: min(980px, 96vw)
     }
 
+    .drawer.full {
+      width: min(1320px, 98vw)
+    }
+
+    /* ★ ui-merge2（D5）：抽屉里的三大块纵向排列（S曲线 / 三饼 / 说明书），卡片间距由 mountDrawers 统一给 */
+    .drawer.full .dw-body>.card,
+    .drawer.full .dw-body>.charts-row {
+      margin-bottom: 12px
+    }
+
     .dw-hd {
       display: flex;
       align-items: center;
@@ -2674,6 +2684,26 @@
       <span class="dw-x" onclick="closeDrawer()" title="关闭（Esc）">✕</span>
     </div>
     <div class="dw-body" id="srcBody"></div>
+  </aside>
+
+  <!-- ============================================================================
+       ★ ui-merge2（D5）：完整分析抽屉
+         · 内容 = 全尺寸累计曲线（#secCum：chartCum + buff 色带 + 时间轴过滤 5 组 11 个按钮 + hover 明细）
+                  + 三饼（#secPies：chartType/chartElem/chartChr，扇区点击 → #pieModal 明细）
+                  + 说明书（#secCalc：一~四段全文，链/阶下拉与「四、分析技能」的 ⚡必暴击 / ↧同步 都还在）
+         · 三块**按 id 归位**（mountFullAnalysis，appendChild 换父节点、节点不重建 ⇒ renderCum /
+           renderPies / buildCalcSheet / cbFilter / 饼图点击 全部零改动）
+         · ⚠ ECharts 容器在 display:none 里 init = 全空白 ⇒ **懒初始化**（openFullAnalysis 里 ensureFullCharts，
+           之前 renderCum/renderPies 一律不建实例不画图）+ **打开后 resize()**。
+         · 吸顶条迷你曲线（#miniCum）与这里的全尺寸曲线**共用同一份数据源**（res.cumSeries），滚动不逐帧重绘。
+       ============================================================================ -->
+  <aside class="drawer full" id="fullDrawer" aria-label="完整分析">
+    <div class="dw-hd">
+      <h2>📈 完整分析</h2>
+      <span class="hint">累计曲线（时间轴过滤 · hover 明细）· 三饼（点扇区看明细）· 配装计算说明书全文</span>
+      <span class="dw-x" onclick="closeDrawer()" title="关闭（Esc）">✕</span>
+    </div>
+    <div class="dw-body" id="fullBody"></div>
   </aside>
 
   <button class="fab" id="fabHelp" onclick="openDrawer('helpDrawer')"
@@ -14143,8 +14173,10 @@
       CUM_TIP_RES = res;
       renderBuffStrip(res, maxT);
       if (typeof echarts === "undefined") return; // echarts 未加载时仅显示色带横轴（defer 加载完成后由 script onload 补一次 recalc）
+      // ★ ui-merge2（D5）：完整分析抽屉还没打开 ⇒ 不 init（display:none 里 init = 全空白）、也不记签名
+      if (!FULL_CHARTS_READY) return;
+      if (!cumChart) return;                     // 防御：ensureFullCharts 没建出来（容器不在）
       // ★ 这时**不能**记签名：图表还没画过，补算那一次必须真画。
-      if (!cumChart) { cumChart = echarts.init(document.getElementById("chartCum")); CumReuse.sig = ""; }  // 新实例 → 作废签名
       // ① 输入判等：曲线点 / effDetail / hits 明细 / 层数开关一字没差 → 不组 pts、不拼 option、不 setOption
       if (sig === CumReuse.sig) { CumReuse.reuse++; return; }
       CumReuse.sig = sig; CumReuse.draw++;
@@ -14240,12 +14272,12 @@
     }
     function renderPies(ag) {
       if (typeof echarts === "undefined") return; // echarts 未加载时跳过饼图（defer 加载完成后由 script onload 补一次 recalc）
-      if (!typeChart) { typeChart = echarts.init(document.getElementById("chartType")); PieReuse.sig = ""; }
-      if (!elemChart) { elemChart = echarts.init(document.getElementById("chartElem")); PieReuse.sig = ""; }
-      if (!chrChart && document.getElementById("chartChr")) { chrChart = echarts.init(document.getElementById("chartChr")); PieReuse.sig = ""; }
       // 活引用（点击弹窗用）：即使这一帧跳过重画，也要指向当前这份 ag
       PIE_LIVE.byType = ag.byType; PIE_LIVE.byElem = ag.byElem; PIE_LIVE.byChr = ag.byChr || {};
       PIE_LIVE.typeDetail = ag.typeDetail || {}; PIE_LIVE.elemDetail = ag.elemDetail || {}; PIE_LIVE.chrDetail = ag.chrDetail || {};
+      // ★ ui-merge2（D5）：抽屉未打开 ⇒ 不 init、不画（同上：display:none 里 init = 全空白）
+      if (!FULL_CHARTS_READY) return;
+      if (!typeChart || !elemChart) return;      // 防御：ensureFullCharts 没建出来（容器不在）
       // ① 输入判等：三张饼的数据源 / 上屏值 / 弹窗明细一字没差 → 整段跳过（不组数据、不拼 option、不 setOption）
       const sig = pieSigOf(ag);
       if (sig === PieReuse.sig) { PieReuse.reuse++; return; }
@@ -15823,15 +15855,37 @@
         </div>`;
     }
 
+    /* ★ ui-merge2（D5 完整分析抽屉）：ECharts 懒初始化 + 打开后 resize
+       —— 容器在 `display:none` 的抽屉里，此时 init 只会得到 0×0 canvas（全空白）⇒ **抽屉第一次打开才 init**；
+       —— 之前 renderCum / renderPies 一律「不建实例、不记签名、不画图」（色带/明细数据照旧更新）；
+       —— 打开后必须 resize（容器从 0 尺寸变成真尺寸），并在打开的那一刻补画一次。 */
+var FULL_CHARTS_READY = false;   // ★ var（不是 let）：renderCum / renderPies 在脚本更早处就用到它，let 会踩 TDZ
+function ensureFullCharts() {
+      if (typeof echarts === "undefined") return false;
+      FULL_CHARTS_READY = true;
+      if (!cumChart && document.getElementById("chartCum")) { cumChart = echarts.init(document.getElementById("chartCum")); CumReuse.sig = ""; }
+      if (!typeChart && document.getElementById("chartType")) { typeChart = echarts.init(document.getElementById("chartType")); PieReuse.sig = ""; }
+      if (!elemChart && document.getElementById("chartElem")) { elemChart = echarts.init(document.getElementById("chartElem")); PieReuse.sig = ""; }
+      if (!chrChart && document.getElementById("chartChr")) { chrChart = echarts.init(document.getElementById("chartChr")); PieReuse.sig = ""; }
+      return true;
+    }
+    function resizeFullCharts() {
+      [cumChart, typeChart, elemChart, chrChart].forEach(function (c) { if (c && typeof c.resize === "function") { try { c.resize(); } catch (e) { } } });
+    }
     function openFullAnalysis() {
-      // ⚠ 完整分析抽屉（D5）在下一提交替换成「抽屉 + ECharts 懒初始化 + 打开后 resize」；
-      //    本提交先落到分析区（曲线/饼图/说明书都在主区，功能一件不少）。
-      var el = document.getElementById("secCum");
-      if (!el) return;
-      var bar = document.querySelector(".topbar"), sb = document.getElementById("stickBar");
-      var off = (bar ? bar.offsetHeight : 48) + (sb ? sb.offsetHeight : 53) + 10;
-      var top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
-      window.scrollTo({ top: top, behavior: "smooth" });
+      // 先让抽屉可见，再 init（display:none 里 init = 全空白）
+      openDrawer("fullDrawer");
+      var first = !FULL_CHARTS_READY;
+      ensureFullCharts();
+      // 首次打开：把「因为这个抽屉没打开而跳过」的那一帧补上（recalc 是既有唯一刷新链，
+      // 它内部会依次走 renderCum / renderPies —— 此时 FULL_CHARTS_READY 已 true，会真画）
+      if (first) { try { recalc(); } catch (e) { } }
+      // 打开后必须 resize：容器从「移出视口」变成真实尺寸，ECharts 要重新量宽高
+      var raf = (typeof requestAnimationFrame === "function")
+        ? requestAnimationFrame
+        : function (cb) { return setTimeout(cb, 0); };
+      raf(function () { resizeFullCharts(); });
+      if (typeof setTimeout === "function") setTimeout(resizeFullCharts, 0);
     }
 
     /* ★ ui-merge2（R 组）：轴表「精简 12 列 ↔ 完整 14 列」开关
@@ -15869,11 +15923,18 @@
     // 内容按 id 归位（节点不重建，只换父节点）⇒ 里面的 render* 函数零改动、id 一个没变。
     function mountDrawers() {
       var pairs = [["helpBody", "secNotes"], ["helpBody", "secSaveNote"],
-      ["srcBody", "secSrcEdit"], ["srcBody", "secSrcImp"]];
+      ["srcBody", "secSrcEdit"], ["srcBody", "secSrcImp"],
+      // ★ ui-merge2（D5）：完整分析抽屉 —— 曲线 / 三饼 / 说明书 三块按 id 归位（主区不再有分析卡）
+      ["fullBody", "secCum"], ["fullBody", "secPies"], ["fullBody", "secCalc"]];
       for (var i = 0; i < pairs.length; i++) {
         var box = document.getElementById(pairs[i][0]), el = document.getElementById(pairs[i][1]);
         if (box && el && el.parentNode !== box) box.appendChild(el);
       }
+      // 抽屉里的卡不再吃「主区卡片间距」，交给 .dw-body 自己排
+      ["secCum", "secPies", "secCalc"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.style.marginBottom = "12px";
+      });
     }
     function openDrawer(id) {
       var d = document.getElementById(id);

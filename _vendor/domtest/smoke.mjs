@@ -64,8 +64,12 @@ else rep.fail('KPI 不可用', String(kpi0));
 if (nTr === nState && nTr > 0) rep.ok('轴表 DOM 行数 == axisState', `${nTr} 行`);
 else rep.fail('轴表 DOM 与 axisState 不一致', `<tr> ${nTr} ／ state ${nState}`);
 
-// ---------- ④ 曲线：真的画了，且逐点 == 引擎 ----------
-const cum = w.eval(`(function(){
+// ---------- ④ 曲线：**打开完整分析抽屉后**真的画了，且逐点 == 引擎 ----------
+//   ★ ui-merge2（D5 抽屉化）：曲线/三饼住进「📈 完整分析」抽屉，ECharts 改为**懒初始化**
+//     —— 抽屉没打开前 `echarts.init` 一律不建实例（容器此刻在移出视口的抽屉里，init 会得到 0 尺寸画布 = 全空白）。
+//     所以这条断言同步成两半：① 没打开 ⇒ 必须没画过（懒初始化有效）；② 打开之后 ⇒ 必须画过且逐点等于引擎。
+//     （不是删断言、更不是放宽：原来那套「点数 / 逐点 == cumSeries / 单调不减 / 首末点」一条不少。）
+const probeCum = () => w.eval(`(function(){
   try {
     var sets = (window.__ECH_SETS || []).filter(function (x) { return x.id === 'chartCum'; });
     if (!sets.length) return { drawn: false, inits: window.__ECH_INITS || [] };
@@ -89,6 +93,14 @@ const cum = w.eval(`(function(){
     };
   } catch (e) { return { err: String(e && e.message || e) }; }
 })()`);
+const cumLazy = probeCum();
+console.log('\n[④ 累计曲线 · 懒初始化] 抽屉未打开时画过=', cumLazy.drawn, '｜INITS=', JSON.stringify(cumLazy.inits || []));
+if (cumLazy.err) rep.fail('曲线探针（懒初始化档）抛错', cumLazy.err);
+else if (!cumLazy.drawn) rep.ok('D5 懒初始化：完整分析抽屉没打开前，echarts 不为 #chartCum 建实例（避免 display:none/移出视口里 init 成全空白）');
+else rep.fail('抽屉还没打开就已经 init 并画过了', `__ECH_INITS=${JSON.stringify(cumLazy.inits || [])}`);
+w.eval('try{openFullAnalysis()}catch(e){String(e)}');
+await waitFrames(w, 4);
+const cum = probeCum();
 console.log('\n[④ 累计曲线]', JSON.stringify(cum));
 if (cum.err) rep.fail('曲线探针抛错', cum.err);
 else if (!cum.drawn) rep.fail('echarts 没有为 #chartCum 画过任何 option', `__ECH_INITS=${JSON.stringify(cum.inits || [])}`);

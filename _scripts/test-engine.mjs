@@ -18424,7 +18424,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   // C447 曲线输入判等：数据没变 → 一次 setOption 都不发；数据变了 → 必须发（且改回原值签名回到原值）
   let c447 = false, n447 = "";
   {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       var w = document.getElementById("cumBuffStrip");
       var store = String(w.innerHTML || ""), writes = 0;
       Object.defineProperty(w, "innerHTML", { configurable: true,
@@ -18477,7 +18477,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   //   反证：另算一个「只 hash 曲线点」的简化签名，它对改 hits.name 给出同一个值 → 证明本条有牙。
   let c448 = false, n448 = "";
   {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       applyPlan("plan_zanfei"); recalc();
       var res = LAST_RES, cs = res.cumSeries, hs = res.hits, dtl = res.effDetail || [];
       var zfI = -1; for (var i = 0; i < hs.length; i++) if (hs[i].zf) { zfI = i; break; }
@@ -18543,7 +18543,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   // C449 色带「产物判等」：内容没变就一次 DOM 写都不做；只改色带的筛选则必须写
   let c449 = false, n449 = "";
   {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       var w = document.getElementById("cumBuffStrip");
       var store = "", writes = 0;
       Object.defineProperty(w, "innerHTML", { configurable: true,
@@ -18579,7 +18579,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   //   时刻集合 == 引擎时刻集合）与两条预设基线。数据没变的步必须 0 setOption，变了的步必须 1 次。
   let c450 = false, n450 = "";
   {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       // 独立算一遍「应该画什么」（不依赖 CumReuse / 不读 DOM），与 renderCum 落给图表的产物逐位比
       function want(res){
         var cs = res.cumSeries || [], pts = cs.map(function(p){ return [p.t, Math.round(p.cum)]; });
@@ -19914,7 +19914,7 @@ ${INJ}
   //     这里守的是「同输入零重画 + 改回后逐位还原起点 + 三张饼的产物 == 独立算出的 want()」。
   let c465 = false, n465 = "";
   try {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       // ★ 本断言要求**干净起点**：上游断言（C449/C450 等）可能把近似开关 / 轴级输入留在非默认态
       //   （实测残留 approx={"yyxl_onfield":true,"changli_qianmou":true} + axisIn={"targetTier":1}
       //     → 起点 KPI 2,469,786 而不是 2,481,431）。这里按「整组回空 = 按声明默认」复位（与探针 traceReset 同口径），
@@ -19992,7 +19992,7 @@ ${INJ}
   //   反证：另算一个"只看三张饼的键与取整值"的简化签名，它对弹窗明细类改动一律无感 → 证明本条有牙。
   let c466 = false, n466 = "";
   try {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       // 干净起点（上游断言可能留下近似开关 / 轴级输入的非默认态）：整组回空 = 按声明默认
       var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
           snapI = JSON.stringify(FEATURES.axisIn || {});
@@ -20081,7 +20081,7 @@ ${INJ}
   //   ③ 同数据再 recalc 一次 → 必须 0 次 setOption（命中复用），且 PIE_LIVE 仍指向当前明细（弹窗不会旧）
   let c467 = false, n467 = "";
   try {
-    const r = RJ(`JSON.stringify((function(){
+    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
       // 干净起点（同 C465/C466）：整组回空 = 按声明默认；测完原样还原
       var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
           snapI = JSON.stringify(FEATURES.axisIn || {});
