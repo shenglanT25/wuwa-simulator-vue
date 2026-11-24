@@ -3408,8 +3408,9 @@
     //   ③ 血量 `hp` 默认 **`Infinity`** ⇒ 永不死亡 ⇒ 无击败/溢出事件 ⇒ 批 1 零数字影响。
     //      归一走 `monHpNorm()`（有限正数才采用，其余一律 Infinity）—— 必须这么做：
     //      `JSON.stringify(Infinity)` 产出 `null`，存档回读时不能把「无限血」读成 0 血。
-    //   ④ 多怪队列 `MON_QUEUE` / 当前下标 `MON_IDX` / 溢出模式 `MON_MODE` 是**批 3 的预留位**：
-    //      批 1 恒为「单只」，所以 `curMon()` 走同一引用分支；数量 > 1 时按 `MON_IDX` 取队列里的那一只。
+    //   ④ 多怪队列 `MON_QUEUE` / 当前下标 `MON_IDX` / 溢出模式 `MON_MODE`：**默认空**（= 单只 `TARGET_CFG`），
+    //      v498（批 3）起由 `Mon.setQueue()` 在运行期装填；队列非空时按 `MON_IDX` 取队列里的那一只
+    //      （★ v498 改口：判据由「长度 > 1」改成「长度 > 0」，否则单元素队列会静默不生效 —— 见 `curMon()`）。
     //   ⑤ 本批**不实现**：扣血 / 死亡 / 击败事件（批 2）、转火 / 两态溢出 / 状态归属（批 3、
     //      对应已裁决策 D1 溢出第二半 / D2 / D3 / D4）。入口签名本批也**不预留空函数**，
     //      免得「调用一个假函数 = 静默无事发生」；批 2 落地时只改 `curMon()` 的消费者，不动数据模型。
@@ -3456,17 +3457,38 @@
       };
     };
     let TARGET_CFG = targetDefaults();
-    // ★ v496：多怪队列（**批 3 预留位**）—— 目前恒为空数组 / 0 / 0，`curMon()` 因此恒返回 TARGET_CFG 本体
-    let MON_QUEUE = [];        // 每项与 TARGET_CFG 同形（批 3 才允许长度 > 1）
+    // ★ v496 建 / ★ v498（J-8 批3）启用：多怪队列
+    //   · **默认恒为空数组** ⇒ `curMon()` 仍返回 `TARGET_CFG` 本体引用 ⇒ 默认态与批 2 逐位相同；
+    //   · 队列只在**运行期**被 `Mon.setQueue()` 填（UI 在副本线重做，本批不碰界面、不进存档）；
+    //   · `MON_MODE` 默认 **0 = 状态1**（余量转移不重复计，= Wu 规格 6 的「默认是」那一档）
+    //     ⇒ 没有下一只怪时余量照旧丢弃 ⇒ **批 2 的行为逐位复现**（硬约束）。
+    let MON_QUEUE = [];        // 每项与 TARGET_CFG 同形；长度 ≤ 1 时 `curMon()` 不读它
     let MON_IDX = 0;           // 当前目标下标
     let MON_MODE = 0;          // 溢出模式：0 = 状态1（只转余量）/ 1 = 状态2（转临死那一击全额）
-    /** 当前目标（★ v496 唯一出处）：单怪时返回 `TARGET_CFG` **本体引用**，不新建副本 */
+    /** 当前目标（★ v496 唯一出处）：**队列为空时**返回 `TARGET_CFG` **本体引用**，不新建副本
+     *  ★ v498 改口（一处，按事实）：判据从 `length > 1` 改成 `length > 0` ——
+     *  队列只有一个元素时 `setQueue([{hp:100}])` 若仍回落 `TARGET_CFG`，等于**静默不生效**
+     *  （探针实测：单元素队列装填后扣血 0）；默认 `MON_QUEUE = []` ⇒ 仍走 `TARGET_CFG`，
+     *  与批 2 逐位相同。`MON_QUEUE` 的**唯一写入者**是 `Mon.setQueue()`（运行期），
+     *  没有第二条通路，所以这个改口不影响任何既有卡。 */
     function curMon() {
-      if (MON_QUEUE.length > 1) {
+      if (MON_QUEUE.length > 0) {
         const m = MON_QUEUE[MON_IDX];
         if (m) return m;
       }
       return TARGET_CFG;
+    }
+    /** ★ v498：装填多怪队列（运行期入口；`[]` = 回单怪）。每项与 `TARGET_CFG` 同形，缺字段回落默认怪 */
+    function monQueueSet(list) {
+      const arr = (Array.isArray(list) ? list : []).map(function (e) {
+        const base = targetDefaults();
+        const m = Object.assign(base, (e && typeof e === "object") ? e : {});
+        m.hp = monHpNorm(m.hp);              // 有限正数才采用，其余一律 Infinity
+        m.dead = false; delete m.hpCur; m.deadAt = null;
+        return m;
+      });
+      MON_QUEUE = arr; MON_IDX = 0; MON_SWITCHES = [];
+      return MON_QUEUE.length;
     }
     /** 取某属性的怪物抗性（小数）；缺省按 10% */
     function targetResistOf(elem) {
@@ -3533,9 +3555,10 @@
          转火清层（D3 的 S2）、单次粒度（D4）。`monAbsorb` 的返回值已经带 `over`（溢出量），
          批 3 只需在「有余量且队列里还有活怪」时把它转给下一只，本批一律丢弃。
        ============================================================ */
-    let MON_EVENTS = [];                     // 旁路账：{kind:"absorb"|"kill", t, src, dmg, dealt, over, hp, max, chr}
+    let MON_EVENTS = [];                     // 旁路账：{kind:"absorb"|"kill"|"over"|"switch", t, src, dmg, dealt, over, hp, max, chr}
     let MON_KILLS = [];                      // 待派发的 defeat（本轮模拟内；派发一次后清空）
     let MON_BOOK = { hit: 0, eff: 0 };       // 两本账各扣了多少血（诊断/测试的直接判据）
+    let MON_SWITCHES = [];                   // ★ v498：待消费的转火记录 {from,to,t,monId,name}（D3 hook 用）
     const MON_EVENT_CAP = 4000;              // 旁路账上限（超出只丢最老的记录，计数器不受影响）
     /** 当前目标剩余生命：有限上限才维护；未初始化 / 越界（读档换了目标）⇒ 回满血 */
     function monHpCur() {
@@ -3547,20 +3570,48 @@
       if (cur < 0) cur = 0;
       return cur;
     }
-    /** 一只怪的「一场模拟开始」：满血 + 清空旁路账/待派发/两本账计数（默认无限血时是空操作） */
+    /** 一只怪的「一场模拟开始」：满血 + 清空旁路账/待派发/两本账计数（默认无限血时是空操作）
+     *  ★ v498：多怪时**整个队列**逐只满血、下标归 0（默认队列为空 ⇒ 只重置 `TARGET_CFG`，与批 2 相同） */
     function monResetRun() {
-      const m = curMon();
       MON_EVENTS = [];
       MON_KILLS = [];
       MON_BOOK = { hit: 0, eff: 0 };
-      if (m) { m.dead = false; m.deadAt = null; delete m.hpCur; }
-      const max = targetHpMax();
-      if (isFinite(max) && max > 0 && m) m.hpCur = max;
+      MON_SWITCHES = [];
+      MON_IDX = 0;
+      const list = (Array.isArray(MON_QUEUE) && MON_QUEUE.length) ? MON_QUEUE : [TARGET_CFG];
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        if (!m) continue;
+        m.dead = false; m.deadAt = null; delete m.hpCur;
+        const mx = monHpNorm(m.hp);
+        if (isFinite(mx) && mx > 0) m.hpCur = mx;
+      }
     }
-    /** 扣血（★ 唯一出处）：`dmg` 先填当前这只怪，填不下的部分记成 `over`（批 3 才有人消费）。
+    /** ★ v498（J-8 批3 · 转火）：当前目标已死 → 前移到**下一只还活着的怪**；
+     *  返回新的当前目标（同时把一条 switch 记进 `MON_EVENTS` 与 `MON_SWITCHES`），没有下一只 ⇒ null。
+     *  · 队列长度 ≤ 1 时**恒 null** ⇒ 单怪/默认态一位不动；
+     *  · 已死的怪跳过（不重复派发 defeat，也不接收溢出的血）。 */
+    function monAdvance(t) {
+      if (!Array.isArray(MON_QUEUE) || MON_QUEUE.length <= 1) return null;
+      const from = MON_IDX;
+      for (let i = MON_IDX + 1; i < MON_QUEUE.length; i++) {
+        const m = MON_QUEUE[i];
+        if (m && !m.dead) {
+          MON_IDX = i;
+          const tt = (t == null ? 0 : (Number(t) || 0));
+          const rec = { from: from, to: i, t: tt, monId: (m.monId || ""), name: (m.name || "") };
+          MON_EVENTS.push(Object.assign({ kind: "switch" }, rec));
+          if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+          MON_SWITCHES.push(rec);
+          return m;
+        }
+      }
+      return null;
+    }
+    /** 扣血（★ 唯一出处）的**单只**那一层：`dmg` 先填当前这只怪，填不下的部分记成 `over`。
      *  `src` = "hit"（直伤账 TL.record）/ "eff"（效应账 pushEff）；`chr` = 造成这次伤害的角色键。
      *  返回 null = 血无限 / 伤害非正数（**默认态走这一条**）；否则 { dealt, over, dead, hp }。 */
-    function monAbsorb(dmg, t, src, chr) {
+    function monAbsorbOne(dmg, t, src, chr) {
       const m = curMon();
       const max = targetHpMax();
       if (!isFinite(max) || max <= 0) return null;      // ★ 无限血：默认态，一位不动
@@ -3588,6 +3639,67 @@
       }
       return { dealt: dealt, over: over, dead: !!(m && m.dead), hp: cur };
     }
+    /** ★ v498（J-8 批3 · D2 两态溢出）= 扣血唯一出处的**外层**：先填当前这只，填不下再按 `MON_MODE` 转给下一只
+     *  ------------------------------------------------------------
+     *  · **状态 1（`MON_MODE = 0`，默认）**「余量转移不重复计」：上一只剩余 5 受单次 10 ⇒ 它吃 5、
+     *    下一只吃 **5**（原文「此时下一个会吃到 5 的伤害」）。**总扣血量 = 这一击的量**，账不重复。
+     *  · **状态 2（`MON_MODE = 1`）**「额外计」：下一只吃 **10（临死那一击的全额）**（原文「此时下一个会吃到 10 的伤害」）；
+     *    上一只已经吃掉 5 ⇒ 两本账合计比这一击多出 `全额 − 余量`（这就是两档数字差）。
+     *  · 没有下一只活怪 ⇒ 余量照旧丢弃（= 批 2 的行为，逐位复现）；队列长度 ≤ 1 ⇒ 恒走这一条。
+     *  返回：{ dealt（Σ 各只实扣）, over（最后一只剩下的余量）, dead（最后一只是否死）, hp, target（最后落在第几只）}。
+     *  默认态（`hp = Infinity`）第一层就 null ⇒ 后续一行不走。 */
+    function monAbsorb(dmg, t, src, chr) {
+      const d0 = Number(dmg);
+      const tt = (t == null ? 0 : (Number(t) || 0));
+      let out = monAbsorbOne(d0, tt, src, chr);
+      if (!out) return null;
+      const key = (String(src) === "eff") ? "eff" : "hit";
+      let sumDealt = out.dealt;
+      let last = out;
+      const guardMax = (Array.isArray(MON_QUEUE) ? MON_QUEUE.length : 0) + 2;
+      let guard = 0;
+      while (out.over > 0 && guard++ < guardMax) {
+        const prevIdx = MON_IDX;
+        const nxt = monAdvance(tt);
+        if (!nxt) break;                                   // 没有下一只活怪 ⇒ 余量丢弃（批 2 行为）
+        // 状态2 转「临死那一击的全额」（d0）；状态1 转「填不下的那一部分」（over）
+        const pass = (MON_MODE === 1) ? d0 : out.over;
+        MON_EVENTS.push({ kind: "over", t: tt, src: key, from: prevIdx, to: MON_IDX, dmg: pass, mode: MON_MODE });
+        if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+        const o2 = monAbsorbOne(pass, tt, src, chr);
+        if (!o2) break;
+        sumDealt += o2.dealt;
+        last = o2; out = o2;
+      }
+      return { dealt: sumDealt, over: last.over, dead: !!last.dead, hp: last.hp, target: MON_IDX };
+    }
+    /** ★ v498（J-8 批3 · D4 单次粒度）：一次命中按 **`oneHit` 逐次**判死（忠于 Wu 原话「受到**单次** 10 的伤害」）。
+     *  ------------------------------------------------------------
+     *  引擎的一行命中 = `dmgVal = oneHit × times + fixDmg`（`html` 里 `calcHit` 的算法），所以：
+     *    · 前 `times−1` 段各 `oneHit`；
+     *    · 最后一段 `oneHit + fixDmg`（固定伤害跟在这一行的最后一跳上，保证 `Σ 段 = dmgVal`）；
+     *    · `oneHit` 不是正数（纯固定伤害 / 倍率 0 的行）⇒ 退回「整行一笔」，与批 2 口径一致。
+     *  每段都走 `monAbsorb`（溢出/转火/两态由它决定）⇒ 同一行里可以「前 2 段打死 A、后 3 段打 B」。
+     *  默认态（`hp = Infinity`）第一行就 null ⇒ 一次都不循环。 */
+    function monAbsorbHit(r, t, src, chr) {
+      const max = targetHpMax();
+      if (!isFinite(max) || max <= 0) return null;         // ★ 无限血：默认态，一位不动
+      const times = Math.max(1, Math.floor(Number(r && r.times) || 1));
+      const one = Number(r && r.oneHit);
+      const fix = Number(r && r.fixDmg);
+      if (!isFinite(one) || one <= 0 || times <= 1) {
+        return monAbsorb(Number(r && r.dmgVal) || 0, t, src, chr);   // 整行一笔（与批 2 逐位相同）
+      }
+      const fx = isFinite(fix) ? fix : 0;
+      let last = null;
+      for (let i = 0; i < times; i++) {
+        const seg = (i === times - 1) ? (one + fx) : one;
+        const o = monAbsorb(seg, t, src, chr);
+        if (!o) break;
+        last = o;
+      }
+      return last;
+    }
     /** 当前目标剩余生命%；血量无限（默认态）⇒ 满血 100。
      *  只给「目标生命 自动填充」开关（FEATURES.monAutoCond，**默认关**）用 ——
      *  打开 = 用血条自动判 `目标生命` 条件；关闭 = 仍走「轴行手填 / 满足勾选」的旧口径。 */
@@ -3598,10 +3710,11 @@
       if (!isFinite(cur)) return 100;
       return Math.max(0, Math.min(100, cur / max * 100));
     }
-    // ★ v496 建 / ★ v497 扩充：目标模型的对外入口
+    // ★ v496 建 / ★ v497 扩充 / ★ v498（J-8 批3）接线：目标模型的对外入口
     //   批 2 已接线：`absorb`（扣血唯一出处，`TL.record` 与 `pushEff` 各调一次）、`pending/clearPending`
     //   （`runSimulation` 每事件末尾派发 `defeat` 用）、`resetRun`（开场满血）。
-    //   批 3 入口：`queue()` / `idx()` 把状态归属按 D3（S2 转火清零）接上；`mode()` 是 Wu 规格 6 的两态溢出开关。
+    //   批 3 接线：`setQueue/clearQueue`（多怪队列，运行期入口）、`setMode`（Wu 规格 6 的两态溢出开关）、
+    //   `absorbHit`（D4 单次粒度，`TL.record` 改调它）、`switches/takeSwitches`（D3 转火 hook 的消费口）。
     window.Mon = {
       rowOf: monRowOf,
       cur: curMon,
@@ -3618,6 +3731,13 @@
       hpCur: monHpCur,
       absorb: monAbsorb,
       resetRun: monResetRun,
+      // —— v498（批 3）——
+      setQueue: monQueueSet,                                   // 装填多怪队列（`[]` = 回单怪）
+      clearQueue: function () { MON_QUEUE = []; MON_IDX = 0; MON_SWITCHES = []; return 0; },
+      setMode: function (m) { MON_MODE = (Number(m) === 1) ? 1 : 0; return MON_MODE; },   // 0 = 状态1（默认）/ 1 = 状态2
+      absorbHit: monAbsorbHit,                                 // D4 单次粒度（按 oneHit 逐次判死）
+      switches: function () { return MON_SWITCHES.slice(); },  // 待消费的转火记录（只读快照）
+      takeSwitches: function () { const a = MON_SWITCHES; MON_SWITCHES = []; return a; },  // 消费（D3 hook 唯一调用点）
       events: function () { return MON_EVENTS.slice(); },
       book: function () { return Object.assign({}, MON_BOOK); },
       kills: function () { return MON_EVENTS.filter(function (e) { return e.kind === "kill"; }); },
@@ -7642,8 +7762,10 @@
            · 记账口径一个字不动（`ledger.cum` / `hits[].dmg` / `cumSeries` 全是原值）；
            · 只把「这一击打掉了目标多少血」交给 `Mon.absorb`（唯一扣血出处）。
          ⚠ 不能在 `hits.push` 之后改 `r.dmgVal`（批 2 派单 §二 明写）：那会把账本一起改掉。
-         默认态（`hp = Infinity`）`Mon.absorb` 直接 return ⇒ 本行对现有卡零影响。 */
-      if (window.Mon && Mon.absorb) Mon.absorb(r.dmgVal, ev.t, "hit", ev.chr);
+         默认态（`hp = Infinity`）`Mon.absorbHit` 直接 return ⇒ 本行对现有卡零影响。
+         ★ v498（J-8 批3 · D4）：改调 `Mon.absorbHit`（按 `oneHit` **逐次**判死，忠于 Wu 原话「单次」）；
+           `times = 1` 的行与批 2 的 `Mon.absorb(r.dmgVal, …)` 逐位相同（`absorbHit` 里那条短路）。 */
+      if (window.Mon && Mon.absorbHit) Mon.absorbHit(r, ev.t, "hit", ev.chr);
       var snap = {};
       for (var n in targetState) { if (targetState[n].stacks) snap[n] = targetState[n].stacks; }
       // v356 修：appliedBuffIds 为空 = 这条命中没有吃到任何 buff；不能回退成 nowActive，
@@ -9680,6 +9802,31 @@
             Mon.clearPending();
           }
         }
+        /* ★ v498（J-8 批3 · 决策 D3 = **S2 转火清零**）：**唯一的转火 hook**
+           ------------------------------------------------------------
+           为什么在这里：扣血/转火发生在 `Mon`（模块作用域），拿不到本场的 `targetState` 与 `hg`；
+           所以 `Mon` 只把「A 死 → 下标前移到 B」记进 `Mon.takeSwitches()`，这里每事件末尾消费一次：
+             · `targetState` 的**每个效应条目整条删掉**（层数 / until / 偏移一起清，不留半条）——
+               口径：层数只属于「当前那只怪」，A 的狡痕/干涉/霜渐不能白送给 B（v458 §3.6 S2）；
+             · `hg.v = 0`（偏谐值槽是目标级共享的，A 的槽不能替 B 攒 —— v458 §3.7 的同一条口径）。
+           时序：先派发 `defeat`（规则读到的还是 A 活着时的状态），再清 —— 与「击败发生在转火之前」一致。
+           粒度近似（照实登记）：本事件内**已经结算完**，下一事件的命中看不到 A 的层数；
+             同一事件里转火之后的后续命中仍看得见（≤ 1 个事件的近似，见报告 §5）。
+           默认态：单怪 / 无限血 ⇒ `takeSwitches()` 恒空 ⇒ 本段是空操作，现有卡一位不动。 */
+        if (window.Mon && Mon.takeSwitches) {
+          const _sw = Mon.takeSwitches();
+          if (_sw.length) {
+            let _cn = 0;
+            for (const _k in targetState) {
+              if (Object.prototype.hasOwnProperty.call(targetState, _k)) { delete targetState[_k]; _cn++; }
+            }
+            const _hgBak = hg.v;
+            hg.v = 0;
+            // 旁路账里留一条证据（「真的清了」而不是「看起来清了」）——不进任何数字
+            MON_EVENTS.push({ kind: "clear", t: ev.t, switches: _sw.length, stacks: _cn, hgFrom: _hgBak });
+            if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+          }
+        }
       }
       const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;
       const duration = endT - (ledger.startT ?? 0);
@@ -9724,6 +9871,20 @@
             book: Object.assign({}, MON_BOOK),
             kills: MON_EVENTS.filter(function (e) { return e.kind === "kill"; }),
             events: MON_EVENTS.slice(),
+            // ★ v498（批 3）：多怪队列的终态视图（单怪/默认态：idx 0、mode 0、queue 空数组）
+            idx: MON_IDX, mode: MON_MODE,
+            queue: (Array.isArray(MON_QUEUE) ? MON_QUEUE : []).map(function (m) {
+              const _m = monHpNorm(m && m.hp);
+              const _c = Number(m && m.hpCur);
+              return {
+                monId: (m && m.monId) || "", name: (m && m.name) || "",
+                hpMax: _m, hpCur: isFinite(_m) ? (isFinite(_c) ? _c : _m) : Infinity,
+                dead: !!(m && m.dead), deadAt: (m && m.deadAt == null) ? null : m.deadAt,
+              };
+            }),
+            switches: MON_EVENTS.filter(function (e) { return e.kind === "switch"; }),
+            clears: MON_EVENTS.filter(function (e) { return e.kind === "clear"; }),
+            overs: MON_EVENTS.filter(function (e) { return e.kind === "over"; }),
           };
         })(),
         // ★ v422 批 5-1：进战作用点实际触发次数 + 进战时刻表（测试断言用；不影响任何数字）

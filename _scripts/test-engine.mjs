@@ -28406,7 +28406,11 @@ ${INJ}
   //      最多叠加2层。当叠加至2层时，额外获得全伤害加深5%，骇破伤害倍率提升5%。」
   //  五组判据：
   //   ① **数据规格**：`stack.后门` = max2 / dur120 / decay "layer"（逐层各 2 分钟）；
-  //      4 条 buff = 全伤加深 0.10/层 + 骇破倍率 0.10/层 + 满 2 层各再 0.05（`min:2`），受益者钉死「露西」「丽贝卡」；
+  //      · 0.10/层 两条 `per`；满 2 层的额外档 = `per: 0.025 + min: 2`（到 2 层正好 0.05）——
+//        ★ v498 改口：批 2 写的是 `value: 0.05`，而引擎「层数 buff 的值 = per × 层数」⇒ 到 2 层会变成 0.10
+//        （= +10%，原文是**固定的 +5%**）；批 2 到不了 2 层所以没暴露，v498 补第 2 层时按事实改正（C552 守）。
+//  ⚠ 层数上限 2：批 2 只有 1 层可达（单目标一生只发一次 defeat）⇒ 本条只断言到 1 层 + 数据规格；
+//    **v498（批 3 多怪队列）已把第 2 层真跑出来**，行为断言在 C552（1 层 64,000.613985 / 2 层 72,727.970437）。
   //      两条规则：傀儡标记（`when.skills` = e01/e11/e21、阶级门 `axisVal('targetTier')`、`set.markUntil = t + 120`）、
   //      击败（`on:"defeat"`、`gain.后门 = 1`、`if` 含 `killSrc === 'hit'`）。
   //   ② **默认态零影响**：血量无限时骇破响应 = **58,182.376350**（与 C347 逐位同值）、无【网络后门】buff、层数 0。
@@ -28496,8 +28500,8 @@ ${INJ}
       && sp.buff.length === 4
       && sp.buff[0][0] === "deep" && near7(sp.buff[0][1], 0.10) && sp.buff[0][4] === "露西|丽贝卡"
       && sp.buff[1][0] === "harmMult" && near7(sp.buff[1][1], 0.10)
-      && sp.buff[2][0] === "deep" && near7(sp.buff[2][2], 0.05) && sp.buff[2][3] === 2
-      && sp.buff[3][0] === "harmMult" && near7(sp.buff[3][2], 0.05) && sp.buff[3][3] === 2
+      && sp.buff[2][0] === "deep" && near7(sp.buff[2][1], 0.025) && sp.buff[2][3] === 2
+      && sp.buff[3][0] === "harmMult" && near7(sp.buff[3][1], 0.025) && sp.buff[3][3] === 2
       && o.rules.markWhen === "e01|e11|e21" && o.rules.markSet === "t + 120"
       && o.rules.markIf.indexOf("axisVal('targetTier')") >= 0
       && o.rules.dfOn === "defeat" && o.rules.dfGain === 1 && o.rules.dfIf.indexOf("killSrc === 'hit'") >= 0;
@@ -28624,6 +28628,334 @@ ${INJ}
       + "；还原 → jxUntil " + o.back.jx + "、虚湮 " + o.back.void + "、累计 " + o.back.cum.toFixed(6);
   } catch (e) { n548 = "ERR " + e.message; }
   add("C548", "千咲终点在此处后半(击败→解弦视界,v497)", c548, n548);
+
+  // ==========================================================================
+  //  C549 · 多怪队列 + 两态溢出（v498 · J-8 批3 · Wu 规格 6 + 决策 D2）
+  // --------------------------------------------------------------------------
+  //  原文（112 号 §1.8 Wu 第 6 条，逐字）：「某怪物伤害溢出时，默认是会让下一个怪物吃到溢出的伤害
+  //    （上一个剩余血量 5 时受到单次 10 的伤害，会死亡，此时下一个会吃到 5 的伤害）；不过还有状态 2：
+  //    伤害溢出时，会重复让下一个怪物吃到上一个怪物临死前吃到的所有伤害（上一个剩余血量 5 时受到单次
+  //    10 的伤害，会死亡，此时下一个会吃到 10 的伤害）。」
+  //  ⇒ 状态1（`MON_MODE = 0`，**默认**）= 余量转移**不重复计**；状态2（`MON_MODE = 1`）= 额外计，
+  //    下一只吃**临死那一击的全额**。两档差 = 全额 − 余量（可自算）。
+  //  五组判据：
+  //   ① **默认态仍是单怪**：队列空 ⇒ `Mon.queue().length 0`、`Mon.mode() 0`、`mon.max` Infinity、
+  //      events/kills 全 0（批 2 行为逐位复现的入口条件）；
+  //   ② **状态1 原例**（剩 5 受 10，两只）：A 吃 5 死、B 吃 **5**（`over` 记录 dmg 5），两本账合计 **10**
+  //      = 这一击的量（不重复）；余量能自算 = 10 − 5 = 5；
+  //   ③ **状态2 原例**：A 吃 5 死、B 吃 **10**（`over` 记录 dmg 10），两本账合计 **15**；
+  //      两档差 = 15 − 10 = **5** = 全额 − 余量 ⇒ 「开关真的换了计法」而不是「只换了个名字」；
+  //   ④ **端到端**（两只 2000/5000 血，露西 a01 ×3）：状态1 的合计扣血 = 直伤累计（转移不重复；
+  //      `cum` 一位不动 = 溢出**不进 KPI**，v458 §3.3 方案 ③），B 的剩余血 = 5000 − (cum − 2000)；
+  //      状态2 的合计扣血 = cum + (临死那一击 − 余量)，B 的剩余血 = 5000 − (cum − 2000 + 那一击)；
+  //   ⑤ 队列装 3 只时状态2 只转给下一只（第 3 只一点不动）—— 防「一次转多家」。
+  //  ⚠ 默认态硬约束：`MON_MODE` 默认 0 + 没有下一只怪时余量照旧丢弃 ⇒ 单怪/无限血下**一位不动**。
+  // ==========================================================================
+  let c549 = false, n549 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var out = {};
+      out.api = ['setQueue','clearQueue','setMode','absorbHit','takeSwitches'].map(function(k){ return k + ':' + (typeof Mon[k]); });
+      // ① 默认态
+      var r0 = runSimulation([mk(1,'露西','a01')], null);
+      out.def = { q: Mon.queue().length, mode: Mon.mode(), max: String(r0.mon.max), ev: r0.mon.events.length, kills: r0.mon.kills.length, cum: r0.cum };
+      // ②③ Wu 原例（剩 5 受 10）
+      function ex(mode){
+        Mon.setQueue([{hp:5,name:'A'},{hp:100,name:'B'}]); Mon.setMode(mode); Mon.resetRun();
+        var res = Mon.absorb(10, 1, 'hit', '露西');
+        var b = Mon.book(), q = Mon.queue();
+        var z = { mode: mode, dealt: res.dealt, book: b.hit, a: q[0].hpCur, bHp: q[1].hpCur,
+                  aDead: !!q[0].dead, bDead: !!q[1].dead,
+                  over: Mon.events().filter(function(e){ return e.kind === 'over'; }).map(function(e){ return e.dmg; }),
+                  sw: Mon.switches().length, idx: Mon.idx() };
+        Mon.takeSwitches(); Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return z;
+      }
+      out.s1 = ex(0); out.s2 = ex(1);
+      // ⑤ 三只怪（状态2 只转下一只）
+      Mon.setQueue([{hp:5,name:'A'},{hp:100,name:'B'},{hp:100,name:'C'}]); Mon.setMode(1); Mon.resetRun();
+      var q3 = Mon.absorb(10, 1, 'hit', '露西');
+      out.three = { book: Mon.book().hit, q: Mon.queue().map(function(m){ return m.hpCur; }), sw: Mon.switches().length };
+      Mon.takeSwitches(); Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      // ④ 端到端：血量按**实测单刀**推（不写死数字 —— 别的断言改过露西的链/配装，写死会假红）
+      var rD = runSimulation([mk(1,'露西','a01')], null);
+      var d1 = rD.hits[0].dmg;
+      out.d1 = d1;
+      var A0 = d1 * 1.5, B0 = d1 * 5;          // A：第 2 刀死（余量 = 0.5 刀）；B：够吃 3 刀还剩一半
+      function e2e(mode){
+        Mon.setQueue([{hp:A0,name:'A'},{hp:B0,name:'B'}]); Mon.setMode(mode); Mon.resetRun();
+        var r = runSimulation([mk(1,'露西','a01'), mk(2,'露西','a01'), mk(3,'露西','a01')], null);
+        var m = r.mon;
+        var z = { book: m.book.hit, cum: r.cum, b: m.queue[1].hpCur, a: m.queue[0].hpCur, a0: A0, b0: B0,
+                  kills: m.kills.length, killT: (m.kills[0]||{}).t, killOver: (m.kills[0]||{}).over,
+                  killDmg: (m.kills[0]||{}).dmg, sw: m.switches.length,
+                  overs: m.overs.map(function(x){ return x.dmg; }), dmg: r.hits.map(function(h){ return h.dmg; }) };
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return z;
+      }
+      out.e1 = e2e(0); out.e2 = e2e(1);
+      return JSON.stringify(out);
+    })()`));
+    const near9 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const apiOk = o.api.every(function (x) { return x.indexOf(":function") > 0; });
+    const g1 = apiOk && o.def.q === 0 && o.def.mode === 0 && o.def.max === "Infinity" && o.def.ev === 0 && o.def.kills === 0;
+    const g2 = o.s1.mode === 0 && near9(o.s1.book, 10, 1e-9) && o.s1.a === 0 && o.s1.aDead === true
+      && near9(o.s1.bHp, 95, 1e-9) && o.s1.bDead === false && o.s1.over.length === 1 && near9(o.s1.over[0], 5, 1e-9)
+      && o.s1.sw === 1 && o.s1.idx === 1;
+    const g3 = o.s2.mode === 1 && near9(o.s2.book, 15, 1e-9) && o.s2.a === 0 && o.s2.aDead === true
+      && near9(o.s2.bHp, 90, 1e-9) && o.s2.bDead === false && o.s2.over.length === 1 && near9(o.s2.over[0], 10, 1e-9)
+      && near9(o.s2.book - o.s1.book, 10 - 5, 1e-9);            // 两档差 = 全额 − 余量（自算）
+    const g5 = near9(o.three.book, 15, 1e-9) && near9(o.three.q[2], 100, 1e-9) && o.three.sw === 1;
+    const g4 = near9(o.e1.book, o.e1.cum, 1e-6)                    // 状态1：合计扣血 == 直伤累计（转移不重复）
+      && near9(o.e2.cum, o.e1.cum, 1e-9)                            // 溢出**不进 KPI**（`cum` 两档相同）
+      && near9(o.e2.book - o.e1.book, o.e1.killDmg - o.e1.killOver, 1e-6)   // 状态2 多出来的 = 那一击 − 余量
+      && near9(o.e1.b, o.e1.b0 - (o.e1.cum - o.e1.a0), 1e-6)
+      && near9(o.e2.b, o.e2.b0 - ((o.e1.cum - o.e1.a0) + (o.e1.killDmg - o.e1.killOver)), 1e-6)
+      && near9(o.e1.a0, o.d1 * 1.5, 1e-9) && near9(o.e1.killOver, o.e1.dmg[1] - o.d1 * 0.5, 1e-6)   // 余量自算 = 第 2 刀 − 0.5 刀
+      && o.e1.kills === 1 && o.e2.kills === 1 && o.e1.sw === 1 && o.e2.sw === 1
+      && o.e1.b > o.e2.b && o.e1.b !== o.e2.b;
+    c549 = g1 && g2 && g3 && g4 && g5;
+    const _f6 = function(x){ return (typeof x === "number" && isFinite(x)) ? x.toFixed(6) : String(x); };
+  n549 = "①默认态 队列 " + o.def.q + "、mode " + o.def.mode + "、mon.max " + o.def.max + "、events " + o.def.ev + "、kills " + o.def.kills
+      + "｜②状态1（剩5受10）A→" + o.s1.a + "（死 " + o.s1.aDead + "）、B→" + o.s1.bHp + "、转出 " + o.s1.over.join("/")
+      + "、合计扣血 " + _f6(o.s1.book) + "（= 这一击，不重复）"
+      + "｜③状态2 A→" + o.s2.a + "、B→" + o.s2.bHp + "、转出 " + o.s2.over.join("/") + "、合计扣血 " + _f6(o.s2.book)
+      + "（两档差 " + (_f6(o.s2.book - o.s1.book)) + " = 10 − 5）"
+      + "｜④端到端（A=1.5刀/" + _f6(o.e1.a0) + "、B=5刀 · a01×3）：状态1 合计 " + _f6(o.e1.book) + " = 直伤累计 " + _f6(o.e1.cum)
+      + "、B 剩 " + _f6(o.e1.b) + "；状态2 合计 " + _f6(o.e2.book) + "（+" + (_f6(o.e2.book - o.e1.book))
+      + " = 临死那击 " + _f6(o.e1.killDmg) + " − 余量 " + _f6(o.e1.killOver) + "）、B 剩 " + _f6(o.e2.b)
+      + "；两档 cum 相同 " + _f6(o.e1.cum) + "（溢出不进 KPI）"
+      + "｜⑤三只怪：状态2 只转下一只（第3只 " + o.three.q[2] + "、switch " + o.three.sw + "）";
+  } catch (e) { n549 = "ERR " + e.message; }
+  add("C549", "多怪队列+两态溢出(v498 D2)", c549, n549);
+
+  // ==========================================================================
+  //  C550 · 转火清零（v498 · J-8 批3 · 决策 D3 = **S2**）：`targetState` + `hg.v` 各清一次，1 处 hook
+  // --------------------------------------------------------------------------
+  //  口径（v458 §3.6 S2）：目标级状态只属于「当前那只怪」——A 死了，B 不该白拿 A 身上的效应层数/偏移，
+  //  也不该继承 A 的偏谐值槽（§3.7）。落点 = `runSimulation` 每个事件末尾的**唯一一处** hook
+  //  （`Mon.takeSwitches()` → 删 `targetState` 每个条目 + `hg.v = 0`）。
+  //  四组判据：
+  //   ① **真清了**：多怪轴（绯雪 a03 叠【霜冻效应】→ 露西 a01 杀 A → 转火）⇒ 旁路账里有 1 条 `clear`，
+  //      且它记下的 `stacks ≥ 1`（确实有层数被删）与 `hgFrom > 0`（偏谐槽确实清零了非零值）；
+  //   ② **层数真的不带过去**：同一条轴，转火之后第一击的 `stateSnap` 层数 **小于** 摘掉 hook 时的同位置
+  //      层数（不清 ⇒ B 白拿 A 的层数，数字更大）；
+  //   ③ **反向自证**：把 `Mon.takeSwitches` 换成空函数 ⇒ `clears` 0 条、`hg` 不清、末击层数更大
+  //      （hook 有牙）；还原后回到 ①；
+  //   ④ 默认态：单怪/无限血 ⇒ `clears` 0 条（本段是空操作）。
+  // ==========================================================================
+  let c550 = false, n550 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪'); ensureChar('露西');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      // t=1 绯雪 a03（霜渐本体走效应账，血量 0.5 ⇒ 第 1 跳即杀）→ t=2/3 露西 a01 → t=4/5 绯雪 a03 继续叠层
+      function ax(){ return [mk(1,'绯雪','a03'), mk(2,'绯雪','a03'), mk(3,'露西','a01'), mk(4,'绯雪','a03'), mk(5,'绯雪','a03')]; }
+      function go(withHook){
+        var bak = Mon.takeSwitches;
+        if (!withHook) Mon.takeSwitches = function(){ return []; };
+        Mon.setQueue([{hp:0.5,name:'A'},{hp:1e9,name:'B'}]); Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(ax(), null);
+        Mon.takeSwitches = bak; Mon.clearQueue(); Mon.resetRun();
+        return { cl: r.mon.clears.map(function(c){ return [c.stacks, c.hgFrom, c.t]; }),
+                 sw: r.mon.switches.length,
+                 snaps: r.hits.map(function(h){ var s = h.stateSnap || {}; return [h.t, (s['霜冻效应']||0)]; }),
+                 lastSnap: (function(){ var s = r.hits[r.hits.length-1].stateSnap || {}; var t=0; for (var k in s) t += s[k]; return t; })(),
+                 kills: r.mon.kills.length, cum: r.cum, hg: r.hg.v };
+      }
+      var out = {};
+      out.on = go(true);
+      out.off = go(false);
+      out.back = go(true);
+      var r0 = runSimulation([mk(1,'露西','a01')], null);
+      out.def = { cl: r0.mon.clears.length, sw: r0.mon.switches.length };
+      return JSON.stringify(out);
+    })()`));
+    const g1 = o.on.cl.length === 1 && o.on.cl[0][0] >= 1 && o.on.cl[0][1] > 0 && o.on.sw === 1 && o.on.kills === 1;
+    const g2 = o.on.lastSnap < o.off.lastSnap && o.off.cl.length === 0;
+    const g3 = o.off.cl.length === 0 && o.off.lastSnap > o.on.lastSnap
+      && o.back.cl.length === 1 && o.back.lastSnap === o.on.lastSnap && o.back.cum === o.on.cum;
+    const g4 = o.def.cl === 0 && o.def.sw === 0;
+    c550 = g1 && g2 && g3 && g4;
+    n550 = "①转火清了：clear " + JSON.stringify(o.on.cl) + "（stacks/hgFrom/t）、switch " + o.on.sw + "、击败 " + o.on.kills
+      + "｜②末击层数合计 清 " + o.on.lastSnap + " vs 不清 " + o.off.lastSnap
+      + "（逐击 [t,霜冻层] 清=" + JSON.stringify(o.on.snaps) + " 不清=" + JSON.stringify(o.off.snaps) + "）"
+      + "｜③反向摘 hook：clear " + o.off.cl.length + " 条、累计 " + o.off.cum.toFixed(6) + "；还原 clear " + o.back.cl.length
+      + " 条、末击层数 " + o.back.lastSnap + "、累计 " + o.back.cum.toFixed(6)
+      + "｜④默认态 clear " + o.def.cl + "、switch " + o.def.sw;
+  } catch (e) { n550 = "ERR " + e.message; }
+  add("C550", "转火清零targetState+hg.v(v498 D3)", c550, n550);
+
+  // ==========================================================================
+  //  C551 · 单次粒度（v498 · J-8 批3 · 决策 D4）：一行 `times>1` 的命中按 **`oneHit` 逐次**判死
+  // --------------------------------------------------------------------------
+  //  依据：Wu 原话是「受到**单次** 10 的伤害」（v458 §6.5），而引擎一行命中 = `oneHit × times + fixDmg`。
+  //  ⇒ `Mon.absorbHit` 把一行拆成 `times` 段（末段带 `fixDmg`），**每段单独走扣血/溢出/转火**。
+  //  四组判据（都用可自算的整数，避免浮点猜数）：
+  //   ① **逐次判死**：一行 `oneHit 10 × 3` 打在「A 剩 15 / B 100」上 ⇒ A 在第 **2** 段死（不是整行结束才死），
+  //      第 3 段落到 B；状态1 下 A 吃 15、B 吃 5 + 10 = 15 ⇒ 合计 **30** = 这一行的量（转移不重复）；
+  //   ② **与「整行一笔」不同**（状态2 才有数字差）：状态2 下逐次转「**段**全额 10」，整行转「**行**全额 30」
+  //      ⇒ 逐次合计 15 + 10 + 10 = **35**、B 剩 80；整行合计 15 + 30 = **45**、B 剩 70；
+  //   ③ **判死时机**（不是只看总数）：旁路账里 `kill` 记录必须出现在 A 的两条 absorb（10 / 5）之间、
+  //      且 `over` 记录的量是 **段**（10）而不是 **行**（30）；
+  //   ④ 默认态：`hp = Infinity` 时 `absorbHit` 返回 null（一位不动）；`times = 1` 的行走整行分支
+  //      （与批 2 的 `Mon.absorb(r.dmgVal, …)` 逐位相同 —— 这是「批量卡的默认态不受影响」的机制保证）。
+  // ==========================================================================
+  let c551 = false, n551 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var out = {};
+      var hitR = { oneHit: 10, times: 3, fixDmg: 0, dmgVal: 30 };
+      // ④ 默认态
+      out.inf = String(Mon.absorbHit(hitR, 1, 'hit', '露西'));
+      // ① 状态1 逐次
+      Mon.setQueue([{hp:15,name:'A'},{hp:100,name:'B'}]); Mon.setMode(0); Mon.resetRun();
+      var r1 = Mon.absorbHit(hitR, 1, 'hit', '露西');
+      out.g1 = { book: Mon.book().hit, q: Mon.queue().map(function(m){ return m.hpCur; }),
+                 ev: Mon.events().map(function(e){ return [e.kind, e.dmg, e.dealt]; }) };
+      Mon.takeSwitches(); Mon.clearQueue(); Mon.resetRun();
+      // ② 状态2 逐次 vs 整行
+      Mon.setQueue([{hp:15,name:'A'},{hp:100,name:'B'}]); Mon.setMode(1); Mon.resetRun();
+      var r2 = Mon.absorbHit(hitR, 1, 'hit', '露西');
+      out.g2 = { book: Mon.book().hit, q: Mon.queue().map(function(m){ return m.hpCur; }),
+                 ev: Mon.events().map(function(e){ return [e.kind, e.dmg, e.dealt]; }) };
+      Mon.takeSwitches(); Mon.clearQueue(); Mon.resetRun();
+      Mon.setQueue([{hp:15,name:'A'},{hp:100,name:'B'}]); Mon.setMode(1); Mon.resetRun();
+      var r3 = Mon.absorb(30, 1, 'hit', '露西');
+      out.row = { book: Mon.book().hit, q: Mon.queue().map(function(m){ return m.hpCur; }),
+                  ev: Mon.events().map(function(e){ return [e.kind, e.dmg, e.dealt]; }) };
+      Mon.takeSwitches(); Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      // ③ times=1 走整行分支（同一组数据）
+      Mon.setQueue([{hp:15,name:'A'},{hp:100,name:'B'}]); Mon.setMode(0); Mon.resetRun();
+      Mon.absorbHit({ oneHit: 30, times: 1, fixDmg: 0, dmgVal: 30 }, 1, 'hit', '露西');
+      out.one = { book: Mon.book().hit, q: Mon.queue().map(function(m){ return m.hpCur; }) };
+      Mon.takeSwitches(); Mon.clearQueue(); Mon.resetRun();
+      // ⑤ 端到端：**走 TL.record 的真实接线**（一行 times=3 的技能行 ⇒ 必须被拆成 3 段）
+      var row3 = function(){ return [{t:1, chr:'露西', skill:'a01', mult:null, times:3, res:0, note:''}]; };
+      var rP = runSimulation(row3(), null);
+      var d3 = rP.hits[0].detail.oneHit;
+      Mon.setQueue([{hp:d3*1.5,name:'A'},{hp:d3*5,name:'B'}]); Mon.setMode(1); Mon.resetRun();
+      var rE = runSimulation(row3(), null);
+      out.e2e3 = { one: d3, rowDmg: rP.hits[0].dmg, book: rE.mon.book.hit, b: rE.mon.queue[1].hpCur,
+                   a: rE.mon.queue[0].hpCur, kills: rE.mon.kills.length, sw: rE.mon.switches.length,
+                   ev: rE.mon.events.map(function(e){ return [e.kind, e.dmg, e.dealt]; }) };
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      return JSON.stringify(out);
+    })()`));
+    const near11 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-9 : tol);
+    const kinds = (ev) => ev.map(function (e) { return e[0]; }).join(",");
+    const g1 = near11(o.g1.book, 30, 1e-9) && near11(o.g1.q[0], 0, 1e-9) && near11(o.g1.q[1], 85, 1e-9);
+    const g2 = near11(o.g2.book, 35, 1e-9) && near11(o.g2.q[1], 80, 1e-9)
+      && near11(o.row.book, 45, 1e-9) && near11(o.row.q[1], 70, 1e-9)
+      && near11(o.row.book - o.g2.book, 30 - 20, 1e-9);         // 差 = 行全额 30 − 段全额 20（两段）
+    const g3 = kinds(o.g1.ev) === "absorb,absorb,kill,switch,over,absorb,absorb"
+      && near11(o.g1.ev[0][2], 10, 1e-9) && near11(o.g1.ev[1][2], 5, 1e-9);
+    const overSeg = (o.g2.ev.filter(function (e) { return e[0] === "over"; })[0] || [])[1];
+    const g3b = near11(overSeg, 10, 1e-9)                     // 状态2 逐次转的是「段」10，不是「行」30
+      && near11((o.row.ev.filter(function (e) { return e[0] === "over"; })[0] || [])[1], 30, 1e-9);
+    const g4 = o.inf === "null" && near11(o.one.book, 30, 1e-9) && near11(o.one.q[1], 85, 1e-9);
+    // ⑤ 真实接线：状态2 下逐次 = 1.5刀 + 2刀 = 3.5 刀；整行一笔会是 1.5刀 + 3刀 = 4.5 刀（两档必须分得开）
+    const e3 = o.e2e3 || {};
+    const g5 = near11(e3.rowDmg, e3.one * 3, 1e-6) && near11(e3.book, e3.one * 3.5, 1e-6)
+      && near11(e3.book / e3.one, 3.5, 1e-9) && near11(e3.b, e3.one * 3, 1e-6)
+      && near11(e3.a, 0, 1e-9) && e3.kills === 1 && e3.sw === 1;
+    c551 = g1 && g2 && g3 && g3b && g4 && g5;
+    n551 = "①逐次（状态1）：合计扣血 " + o.g1.book.toFixed(6) + "、A " + o.g1.q[0] + " / B " + o.g1.q[1]
+      + "、账序 " + kinds(o.g1.ev) + "（kill 在第 2 段之后 ⇒ 逐次判死）"
+      + "｜②状态2：逐次 合计 " + o.g2.book.toFixed(6) + "（B 剩 " + o.g2.q[1] + "、转出 " + overSeg + "）"
+      + " vs 整行一笔 合计 " + o.row.book.toFixed(6) + "（B 剩 " + o.row.q[1] + "、转出 30）"
+      + "、差 " + (o.row.book - o.g2.book).toFixed(6) + " = 30 − 20"
+      + "｜③times=1 走整行分支：合计 " + o.one.book.toFixed(6) + "、B 剩 " + o.one.q[1]
+      + "｜④默认态 absorbHit → " + o.inf
+      + "｜⑤真实接线（times=3 一行 · 状态2）：合计扣血 " + (o.e2e3 ? (o.e2e3.book / o.e2e3.one).toFixed(6) : "?") + " 刀"
+      + "（B 剩 " + (o.e2e3 ? (o.e2e3.b / o.e2e3.one).toFixed(6) : "?") + " 刀；整行一笔会是 4.5 刀 ⇒ 拆分真的生效）";
+  } catch (e) { n551 = "ERR " + e.message; }
+  add("C551", "单次粒度oneHit逐次判死(v498 D4)", c551, n551);
+
+  // ==========================================================================
+  //  C552 · 露西【网络后门】**真到第 2 层**（v498 · J-8 批3 补上批 2 到不了的第 2 层）
+  // --------------------------------------------------------------------------
+  //  原文：「…最多叠加2层。当叠加至2层时，额外获得全伤害加深5%，骇破伤害倍率提升5%。」
+  //  批 2 只有 1 层可达（单目标一生只发一次 defeat）；多怪后**两只各死一次** ⇒ 2 层可达。
+  //  五组判据：
+  //   ① **默认态一位不动**：无队列/无限血 ⇒ 骇破响应 **58,182.376350**（= C347 与 C547 的钉值）、层数 0；
+  //   ② **1 层**（单只 100 血）：1 次击败 ⇒ 层数 1、两条 buff 各 0.10、响应 ×1.10 = **64,000.613985**；
+  //   ③ **2 层**（两只各 100 血）：2 次击败 ⇒ 层数 2、四条 buff（0.20/0.20/0.05/0.05）、
+  //      响应 ×1.25 = **72,727.970437**、累计同步涨（`deep` 0.20+0.05 作用于其后的直伤）；
+  //   ④ **额外 5%/5% 就是那 5%**：把满层那两条（`min:2`）临时摘掉 ⇒ 2 层但只有 0.20/0.20，
+  //      响应 = **69,818.851620**；「带 / 不带」比值 = 1.25/1.20 = **1.041666…**（= 1 + 0.05/1.20），
+  //      不是 1.25/1.10（那是「2 层 vs 1 层」的 1.13636…）—— 两个比值必须**各自对上**，混了就红；
+  //   ⑤ **反向自证**：摘掉满层条目后 `deep2/harm2` 两条 buff 从生效表里消失（判据有牙，不是只改了个名字）。
+  //  ⚠ 本批改口一处（按事实，不是放宽）：`lx_backdoor_deep2/harm2` 原写 `value: 0.05`，而引擎的层数 buff
+  //    是「值 = per × 层数」⇒ 到 2 层会变成 **0.10**（= +10%，原文是固定的 +5%）。改为 `per: 0.025`
+  //    （口径 = 同族先例 西格莉卡 `per:0.05 + min:6` ⇒ 0.05×6 = 0.30）：2 层正好 0.05。见报告 §4。
+  // ==========================================================================
+  let c552 = false, n552 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      // e01 挂【骇破·偏移】→ 33 段普攻填满偏谐槽 → 谐1 处决触发骇破响应（与 C347/C547 同一组行）。
+      // ★ v498：多怪时第 1 段普攻就会击败 A 并把 B 一起收掉（余量远大于血量），转火清层会把【骇破·偏移】
+      //   一起清掉 ⇒ 之后必须**重新挂标记**（t=0.5 的 e01），否则响应条数 0（第一次探针实测）。
+      function harmAxis(){
+        var rows = [mk(0.2,'露西','e01'), mk(0.4,'露西','a01'), mk(0.5,'露西','e01')];
+        for (var i=0;i<32;i++) rows.push(mk(+(0.6+i*0.1).toFixed(2),'露西','a01'));
+        rows.push(mk(4.0,'露西','谐1'));
+        return rows;
+      }
+      function harmOf(r){ var hs=(r.effDetail||[]).filter(function(e){return e.kind;}); return { n:hs.length, dmg: hs.length?hs[0].dmg:0 }; }
+      function go(list, dropFull){
+        var D = DATA_STATES['露西'].stack['后门'], bak = D.buff.slice();
+        if (dropFull) D.buff = D.buff.filter(function(b){ return b.min !== 2; });
+        Mon.setQueue(list); Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(harmAxis(), null);
+        D.buff = bak; Mon.clearQueue(); Mon.resetRun();
+        return { harm: harmOf(r), cum: r.cum, layer: ((r.mech['露西']||{})['后门']),
+                 back: (r.buffs||[]).filter(function(b){ return b.id.indexOf('lx_backdoor') === 0; }).map(function(b){ return [b.id, b.value]; }),
+                 kills: r.mon.kills.length, sw: r.mon.switches.length, cl: r.mon.clears.length };
+      }
+      var out = {};
+      out.inf = go([], false);
+      out.L1 = go([{hp:100,name:'A'}], false);
+      out.L2 = go([{hp:100,name:'A'},{hp:100,name:'B'}], false);
+      out.L2no = go([{hp:100,name:'A'},{hp:100,name:'B'}], true);
+      out.back = go([{hp:100,name:'A'},{hp:100,name:'B'}], false);
+      return JSON.stringify(out);
+    })()`));
+    const near12 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const ids = (x) => x.back.map(function (e) { return e[0]; });
+    const val = (x, id) => { const e = x.back.filter(function (a) { return a[0] === id; })[0]; return e ? e[1] : null; };
+    const g1 = o.inf.layer === 0 && o.inf.back.length === 0 && near12(o.inf.harm.dmg, 58182.376350, 1e-6);
+    const g2 = o.L1.layer === 1 && o.L1.kills === 1 && near12(o.L1.harm.dmg, 64000.613985, 1e-6)
+      && near12(o.L1.harm.dmg / o.inf.harm.dmg, 1.10, 1e-9)
+      && near12(val(o.L1, "lx_backdoor_deep"), 0.10, 1e-9) && near12(val(o.L1, "lx_backdoor_harm"), 0.10, 1e-9);
+    const g3 = o.L2.layer === 2 && o.L2.kills === 2 && o.L2.back.length === 4
+      && near12(val(o.L2, "lx_backdoor_deep"), 0.20, 1e-9) && near12(val(o.L2, "lx_backdoor_harm"), 0.20, 1e-9)
+      && near12(val(o.L2, "lx_backdoor_deep2"), 0.05, 1e-9) && near12(val(o.L2, "lx_backdoor_harm2"), 0.05, 1e-9)
+      && near12(o.L2.harm.dmg / o.inf.harm.dmg, 1.25, 1e-9)
+      && near12(o.L2.harm.dmg, 72727.970437, 1e-6) && o.L2.cum > o.L1.cum;
+    const g4 = near12(o.L2.harm.dmg / o.L2no.harm.dmg, 1.25 / 1.20, 1e-9)     // 满层额外 5% = 1.25/1.20
+      && near12(o.L1.harm.dmg / o.inf.harm.dmg * 1.0, 1.10, 1e-9)
+      && near12(o.L2no.harm.dmg / o.inf.harm.dmg, 1.20, 1e-9);
+    const g5 = ids(o.L2no).indexOf("lx_backdoor_deep2") < 0 && ids(o.L2no).indexOf("lx_backdoor_harm2") < 0
+      && o.L2no.back.length === 2 && o.L2no.layer === 2
+      && o.back.back.length === 4 && near12(o.back.harm.dmg, o.L2.harm.dmg, 1e-9);
+    c552 = g1 && g2 && g3 && g4 && g5;
+    n552 = "①默认态 响应 " + o.inf.harm.dmg.toFixed(6) + "（C347/C547 同值）、层数 " + o.inf.layer
+      + "｜②1 层（单只）：击败 " + o.L1.kills + "、层数 " + o.L1.layer + "、buff " + JSON.stringify(o.L1.back)
+      + "、响应 " + o.L1.harm.dmg.toFixed(6) + "（×" + (o.L1.harm.dmg / o.inf.harm.dmg).toFixed(6) + "）"
+      + "｜③2 层（两只）：击败 " + o.L2.kills + "、层数 " + o.L2.layer + "、buff " + JSON.stringify(o.L2.back)
+      + "、响应 " + o.L2.harm.dmg.toFixed(6) + "（×" + (o.L2.harm.dmg / o.inf.harm.dmg).toFixed(6) + "）"
+      + "、累计 " + o.L1.cum.toFixed(6) + " → " + o.L2.cum.toFixed(6)
+      + "｜④满层额外 5%：摘掉 min:2 两条 ⇒ 响应 " + o.L2no.harm.dmg.toFixed(6) + "（×" + (o.L2no.harm.dmg / o.inf.harm.dmg).toFixed(6)
+      + "）、带/不带 = " + (o.L2.harm.dmg / o.L2no.harm.dmg).toFixed(9) + " = 1.25/1.20（与「2层/1层 " + (o.L2.harm.dmg / o.L1.harm.dmg).toFixed(6) + "」各自对上）"
+      + "｜⑤反向：摘掉后 buff " + JSON.stringify(ids(o.L2no)) + "；还原 buff " + JSON.stringify(ids(o.back)) + "、响应 " + o.back.harm.dmg.toFixed(6);
+  } catch (e) { n552 = "ERR " + e.message; }
+  add("C552", "露西网络后门第2层(v498 多怪)", c552, n552);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
