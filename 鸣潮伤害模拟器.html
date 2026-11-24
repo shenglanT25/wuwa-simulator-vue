@@ -2391,6 +2391,27 @@
       HEAL_JUMPS.set(chrName, (HEAL_JUMPS.get(chrName) || 0) + _j);
     }
 
+    // ★ v500（112 号 J-49）：`heal.chainMin` —— 「共鸣链 N 起才有的治疗」的唯一判据出处。
+    //   来历：布兰特 C4「施放【火焰归亡曲】时，会回复附近队伍所有角色的生命值」（`1206.json` mingzuo[3]）
+    //   ⇒ 治疗挂在 `a11`（共鸣回路·火焰归亡曲）上，但 `heal` 字段本身**没有链门**，不加门 = 0~3 链白吃。
+    //   与既有 `healChain:[{chain,mul}]`（白芷 C4「治疗倍率提升20%」）是同一族的两个语义：
+    //   那条改**量**、这条改**有没有**。返回值：`heal` 对象（可读）或 `null`（本链数下没有治疗）。
+    //   ⚠ 五个读点全部走它（Cond 的「治疗」触发词 / Damage 的量累计 / triggerBuffs 的跳数窗 / utility 窗 / pair 窗），
+    //     不写 `chainMin` 的技能返回**原对象本身** ⇒ 既有 29 条带 heal 的技能一位不变。
+    function healLiveOf(sd, chr) {
+      const h = (sd && sd.heal) ? sd.heal : null;
+      if (!h) return null;
+      // 布尔型 heal（= 「本技能造成治疗」的老写法）语义一字不动：没有 `chainMin` 可写，原样返回
+      if (typeof h !== "object") return h;
+      const cm = Number(h.chainMin) || 0;
+      if (cm > 0) {
+        const k = (chr === undefined || chr === null) ? "" : String(chr);
+        const c = ((ECHO_CONFIG[k] || ECHO_CONFIG[chrCN(k)] || {}).chain || 0);
+        if (!(Number(c) >= cm)) return null;
+      }
+      return h;
+    }
+
     // 基础攻击 = 角色90级白值 + 当前武器90级白值（换武器实时变化）
     function whiteAtkOf(chr) {
       const c = CHARS[chr] || {}, w = wpOf(chr) || {};
@@ -3342,7 +3363,7 @@
       const _evTypes = b.castOnly ? (_castTypes || []).slice() : Array.from(new Set(_dmgTypes.concat(_castTypes)));
       const _byType = SKILL_TRIG_TYPES.indexOf(sk) >= 0;
       const _trigTypes = (b.triggerTypes && b.triggerTypes.length) ? b.triggerTypes : (_byType ? [sk] : null);
-      const _healTrig = !!(_trigTypes && _trigTypes.indexOf("治疗") >= 0 && _sdTrig.heal);
+      const _healTrig = !!(_trigTypes && _trigTypes.indexOf("治疗") >= 0 && healLiveOf(_sdTrig, ev.chr));
       const _outroTrig = !!(_trigTypes && _trigTypes.indexOf("延奏") >= 0
         && (_sdTrig.type === "协奏" || _sdTrig.type === "延奏" || /延奏/.test(_sdTrig.branch || "")));
       const hitSkill = b.skills ? b.skills.includes(ev.skill)
@@ -4555,6 +4576,12 @@
           // ★ v391 B12b：本次命中的**技能倍率**（sd.mult）——「额外伤害 = 触发那一段的 N%」类声明要用
           //   （秋水 C3「额外 2 颗子弹共造成普攻/空中攻击的 50% 伤害」）。只读，不改任何乘区。
           mainMult: Number((sd && sd.mult) || 0),
+          // ★ v500（112 号 J-64）：本行**强制不触发**的 buff id（轴行「三态」面板 = `ev._offBuffIds`）。
+          //   判据同源：静态侧 `TL.triggerBuffs` 早就在 `b.id` 与「模板展开后的实名」两个写法上都看这份名单
+          //   （`html:7344 / 7352`），规则侧 `_writeBuffs` 以前**不看** ⇒ 关掉之后条目照样写进 buffMap，
+          //   账本 `buffs/buffIds` 与三态面板对不上；标了 `thisHit` 的条目更会**绕过** `nowActive` 的过滤
+          //   直接补进本击生效表（数字漏）。只读透传，不新增开关、不改任何既有判据。
+          offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
         };
       }
       // ★ v424 批 5-2（A2 · 97 号 §A2）：表达式 `segs` 改吃**真段数** —— 取运行时的 `hitSegs`
@@ -4578,8 +4605,14 @@
       function _writeBuffs(rule, env, hooks, t, st) {
         if (!rule.buff || !hooks || !hooks.buffMap) return;
         const ALL = window.DATA_BUFFS || [];
+        // ★ v500（112 号 J-64）：规则侧也吃「本行强制不触发」（`ev._offBuffIds`）—— 判据与静态侧
+        //   `TL.triggerBuffs` **同源**：同 id 两种写法都认（模板原文 + 展开后的实名），见 `html:7344 / 7352`。
+        //   只加「跳过」这一个分支：不带 off 状态时行为一字不改（`env.offIds` 缺省空数组）。
+        const _offIds = (env && env.offIds && env.offIds.length) ? env.offIds : null;
+        const _isOff = function (id) { return !!(_offIds && id != null && _offIds.indexOf(String(id)) >= 0); };
         for (const bf of rule.buff) {
           if (bf.if && !_num(bf.if, env)) continue;
+          if (!bf.off && _isOff(bf.id)) continue;   // 模板原文写法（静态侧 `ev._offBuffIds.indexOf(b.id)` 那一支）
           // ★ v410 迁移批 3b（26 号 §4.20 D69）：先解析「归属名单」，再决定建几条实例 ——
           //   `forNext` 有下一位 → 1 名；`forChr`（含 `{…}` 整串求值 + 数组展开）→ N 名；
           //   两者都没写 → null（老语义：不给 forChr，老声明一字不改）。
@@ -4601,6 +4634,7 @@
           if (bf.from) {
             const src = ALL.filter(function (x) { return x.id === bf.from; })[0];
             if (!src) continue;
+            if (_isOff(src.id)) continue;   // v500（J-64）：`from` 写法的实名也要认
             hooks.buffMap.set(src.id, Object.assign({}, src, { start: t, end: t + (src.dur || 30) }));
             continue;
           }
@@ -4610,12 +4644,14 @@
             for (const r of _recips) {
               const envR = Object.assign({}, env, { forChr: String(r) });
               const o = _mkBuff(bf, envR, t, st, [r], _tpl(bf.id, envR));
+              if (_isOff(o.id)) continue;   // v500（J-64）：展开后的实名（静态侧同一支）
               if (_staticIds().has(o.id)) _noteIdCollide(st, o.id);
               hooks.buffMap.set(o.id, o);
               if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(o.id);
             }
           } else {
             const o = _mkBuff(bf, env, t, st, _recips, null);
+            if (_isOff(o.id)) continue;   // v500（J-64）：无模板的实名
             hooks.buffMap.set(o.id, o);
             if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(o.id);
           }
@@ -6403,6 +6439,8 @@
               //   pre/post 加了这个变量，这一档当时漏了）；`hasBuff` = 读生效 buff 表（条件里判「我手上还有标记吗」）。
               //   纯增量：既有 effectNotice 规则（绯雪【细雪】/穗穗山河水境）都没用这两个变量。
               evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
+              // ★ v500（112 号 J-64）：本行强制不触发的 id 也要透传到这一档（同一份名单，同一个判据）
+              offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
             }, st);
             if (rule.chainMin && st.chain < rule.chainMin) continue;
             if (rule.if && !_num(rule.if, env)) continue;
@@ -6927,7 +6965,7 @@
       //   `ticks` = 原文「每 N 秒一跳 × 持续 M 秒」的跳数（白芷 延1 = 30÷3 = 10 跳）；缺字段 = 1 跳。
       //   口径：攻击/防御都取**当前面板**（含增益 buff，与伤害计算同一条 `atk` / 防御式），
       //     生命取与 `scale:"life"` 技能完全同一条算式 → 与「治疗不进伤害」不冲突，也不影响任何乘区。
-      if (sd.heal && typeof sd.heal === "object") {
+      if (healLiveOf(sd, chr)) {
         const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
         const _defH = (cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct);
         // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
@@ -7332,10 +7370,12 @@
       //   终点 = 末跳 + 条目自身时长（逐跳刷新等效覆盖，不重复叠条数）。
       var _evSd = (typeof skillDef === "function") ? (skillDef(ev.chr, ev.skill) || null) : null;
       var _hSpan = null;
-      if (_evSd && _evSd.heal && typeof _evSd.heal === "object") {
-        var _hTk = Math.max(1, Math.min(60, Number(_evSd.heal.ticks) || 1));
+      // ★ v500（112 号 J-49）：链门治好才谈跳数窗（`healLiveOf` 与其它四个读点同源）
+      var _evHeal = (typeof healLiveOf === "function") ? healLiveOf(_evSd, ev.chr) : (_evSd && _evSd.heal);
+      if (_evHeal && typeof _evHeal === "object") {
+        var _hTk = Math.max(1, Math.min(60, Number(_evHeal.ticks) || 1));
         if (_hTk > 1) {
-          var _hPer = Math.max(0.1, Number(_evSd.heal.per) || 3);
+          var _hPer = Math.max(0.1, Number(_evHeal.per) || 3);
           _hSpan = { first: _hPer, last: _hPer * _hTk, ticks: _hTk };
         }
       }
@@ -8888,7 +8928,7 @@
             if (chrCN(ev.chr) === _pp.cn) {
               const _sdP = skillDef(ev.chr, ev.skill);
               if (_sdP && skillEffectNames(_sdP, ev.chr).indexOf(_pp.a) >= 0) _stP.a = _tP;
-              if (_sdP && _sdP.heal) _stP.b = _tP;
+              if (_sdP && healLiveOf(_sdP, ev.chr)) _stP.b = _tP;
             }
             if (_tP <= _stP.a + _pp.win && _tP <= _stP.b + _pp.win) {
               buffMap.set(_pp.id, {
@@ -9351,7 +9391,7 @@
         //   ★ v393（B12-D）：持续治疗（`heal.ticks > 1`）的窗口按原文落在**首跳 → 末跳 + 套装时长**。
         //     例：守岸人 r01「每3秒可触发1次、星域持续30秒」= 10 跳 → 窗口 t+3 → t+30+30；
         //     瞬时治疗（缺 `ticks` / `ticks:1`）首尾都还是 t 本身 → 与 v392 逐位一致（C322 反向自证）。
-        if (sd.heal && !ev.skipUtility) {
+        if (healLiveOf(sd, ev.chr) && !ev.skipUtility) {
           const _tH = ev.t || 0;
           const _hTk3 = Math.max(1, Math.min(60, Number(sd.heal.ticks) || 1));
           const _hPer3 = Math.max(0.1, Number(sd.heal.per) || 3);

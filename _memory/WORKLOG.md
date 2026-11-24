@@ -2825,3 +2825,4 @@ KPI 未变（四把不在当前两方案），**51 项全绿**（新增 C49）�
 - **同类扫描（只报不修）**：`.jxai\tmp\v499\scan-localrefs.mjs` ⇒ 候选 10、**真同类 1** = `renderBuffTimeline()`（`html:14250`）← `renderBuffStrip()` 的 `_teamColsCN`（实测 `ReferenceError`，**0 调用点 = 死代码**）；9 个误报 = 多声明符 / 匿名形参 / 嵌套同名。→ 报经理，正解是随死代码一起删（另批）。
 - **纪律**：26 号 **§4.106（D358~D360）**；报告 `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`。
 - **提交**：**`a36fc3f`**（6 files / +167 / −1，显式路径 `git add`、未用 `-A`）。
+- **2026-11-25 v500**：J-64 规则侧吃 `offBuffs`（html 3 处，判据同源：静态侧 `html:7344/7352` 一字未动）＋ J-49 布兰特 `a11` C4 治疗（新原语 `heal.chainMin` + 唯一出处 `healLiveOf`，量侧记 0、98 号 §28）。`test-engine` 551→**553**（+C555/+C556），两档串行全绿；`verify-all --tag v500` 9 通过 / 0 失败；两条基线 1,089,427 / 2,339,258 一位未动；`baseline-run` 1173/1173 漂移 0（没有跑 `baseline-gen`）。纪律 26 号 §4.107 / D361~D363；报告 `_work\v500-J64与J49.md`。

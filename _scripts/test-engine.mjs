@@ -26610,7 +26610,7 @@ ${INJ}
     const src525 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const srcOk525 = src525.indexOf('_trigTypes.indexOf("治疗")') >= 0      // isActive 的 _healTrig
       && src525.indexOf('kind === "heal"') >= 0                            // onAny 的 heal 判据（_trigHit）
-      && src525.indexOf("if (sd.heal && !ev.skipUtility)") >= 0;           // 提供治疗 → 套装窗口（yinshi/xgxhz）
+      && src525.indexOf('healLiveOf(sd, ev.chr) && !ev.skipUtility') >= 0;   // 提供治疗 → 套装窗口（yinshi/xgxhz）
     const shape525 = sh525.ktrl.every((x) => x === true) && sh525.ktrlNo === false && sh525.br === true
       && sh525.bz === true && sh525.wln === true && sh525.bl === true && sh525.ss === true && srcOk525
       && Math.abs(sh525.liveAtk - 0.4536) < 1e-12;                          // 量按原文（171+45.36%攻击）
@@ -29189,6 +29189,124 @@ ${INJ}
       + "；复原后 elem=\"\" 再渲染 ⇒ err " + o.afterRestore.err + "、值 " + o.afterRestore.v;
   } catch (e) { n554 = "ERR " + e.message; }
   add("C554", "renderSetPanel潜伏RefError(v499)", c554, n554);
+
+  // ============================================================
+  //  C555 · 规则侧 buff 也吃「本行强制不触发」（112 号 J-64 · v500）
+  //    现象：静态条目早就能被轴行三态面板的 `offBuffs`（`ev._offBuffIds`）关掉
+  //          （`TL.triggerBuffs` 里两处：`b.id` 与「模板展开后的实名」），而规则侧 `_writeBuffs`
+  //          以前**不看**这份名单 ⇒ 关掉之后条目照样写进 buffMap（账本/三态面板对不上），
+  //          标了 `buff[].thisHit` 的更会**绕过** `nowActive` 的过滤直接补进本击生效表（数字漏）。
+  //    判据同源：两个 id 写法都认、同一份名单、同一时刻（命中事件）；**没有新开关**。
+  //    观测对象 = 穗穗固有【近水纳天光】的两条规则侧 buff（`ss_pass_crit_dyn` 暴击 +0.80 /
+  //    `ss_pass_ice_dyn` 冷凝 +2.40，`start=end=t` + `thisHit:true`，挂在 `e11` 那一击上）。
+  // ============================================================
+  let c555 = false, n555 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('穗穗');
+      var rows = function(bs){ return [
+        {t:1.0, chr:'穗穗', skill:'e11', mult:null, times:1, res:0, note:'c555', buffStates: bs || undefined},
+        {t:2.0, chr:'穗穗', skill:'a01', mult:null, times:1, res:0, note:'c555'}
+      ]; };
+      var pick = function(r){ return (r.hits||[]).filter(function(x){return x.sid==='e11';})[0]||{}; };
+      var ids = function(r){ return (r.buffs||[]).map(function(b){return b.id;}); };
+      var on = runSimulation(rows(null));
+      var off = runSimulation(rows({'ss_pass_crit_dyn':'off','ss_pass_ice_dyn':'off'}));
+      var half = runSimulation(rows({'ss_pass_crit_dyn':'off'}));
+      return JSON.stringify({
+        on:  { dmg: pick(on).dmg,  ids: (pick(on).buffIds||[]),  buffs: ids(on) },
+        off: { dmg: pick(off).dmg, ids: (pick(off).buffIds||[]), buffs: ids(off) },
+        half:{ dmg: pick(half).dmg, ids: (pick(half).buffIds||[]) },
+        white: whiteAtkOf('穗穗')
+      });
+    })()`));
+    const src555 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // 判据同源的两处源码证据：规则侧与静态侧都读同一份名单（模板原文写法 + 展开实名写法）
+    const srcRule555 = src555.indexOf("if (!bf.off && _isOff(bf.id)) continue;") >= 0
+      && src555.indexOf("if (_isOff(o.id)) continue;") >= 0
+      && src555.indexOf("const _isOff = function (id)") >= 0
+      && src555.indexOf("if (_isOff(src.id)) continue;") >= 0;
+    const srcStatic555 = src555.indexOf("if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;") >= 0
+      && src555.indexOf("if (ev._offBuffIds && ev._offBuffIds.indexOf(_bidTpl) >= 0) continue;") >= 0;
+    const pass555 = srcRule555 && srcStatic555
+      && o.on.dmg > o.off.dmg                                         // ① 数字：关掉就真的少算
+      && (o.half.dmg > o.off.dmg && o.half.dmg < o.on.dmg)            // ② 单条判据（只关 crit）落在两臂之间
+      && o.on.ids.indexOf('ss_pass_crit_dyn') >= 0 && o.on.ids.indexOf('ss_pass_ice_dyn') >= 0
+      && o.off.ids.indexOf('ss_pass_crit_dyn') < 0 && o.off.ids.indexOf('ss_pass_ice_dyn') < 0
+      && o.on.buffs.indexOf('ss_pass_crit_dyn') >= 0                  // ③ 账本：开 = 写进 buffMap
+      && o.off.buffs.indexOf('ss_pass_crit_dyn') < 0
+      && o.off.buffs.indexOf('ss_pass_ice_dyn') < 0;                  //   关 = 一条都不写（旧实现这里仍是 2 条）
+    c555 = pass555;
+    n555 = `①数字：e11 ${o.on.dmg.toFixed(3)}（开）→ ${o.off.dmg.toFixed(3)}（两条全关），Δ ${(o.on.dmg - o.off.dmg).toFixed(3)}`
+      + `；只关 crit ⇒ ${o.half.dmg.toFixed(3)}（严格夹在两臂之间 = 单条判据也生效）`
+      + `｜②账本：开 arm buffIds=[${o.on.ids.join(",")}]、buffMap=[${o.on.buffs.join(",")}]`
+      + `；关 arm buffIds=[${o.off.ids.join(",")}]、buffMap=[${o.off.buffs.join(",")}]`
+      + `｜③判据同源：规则侧 _isOff（原样 id + 展开实名）=${srcRule555}、静态侧两条名单判据原封不动=${srcStatic555}`;
+  } catch (e) { n555 = "ERR " + e.message; }
+  add("C555", "规则侧buff吃offBuffs(J-64/v500)", c555, n555);
+
+  // ============================================================
+  //  C556 · 布兰特 C4 治疗（`a11` 火焰归亡曲）＝ `heal.chainMin` 链门（112 号 J-49 · v500）
+  //    原文（`_scripts/_appfeng-cache/1206.json` mingzuo[3]）：「纵情放声歌唱 —— 火焰归亡曲获得的护盾量提升20%，
+  //      布兰特施放火焰归亡曲时，会回复附近队伍所有角色的生命值（每1%的共鸣效率回复6.60点生命值）。」
+  //    · 事件侧：`a11` 补 `heal`（治疗事件源 v486 已建，`sd.heal` 三条通路照旧）；
+  //    · **链门**：治疗是 C4 条款 ⇒ `heal.chainMin:4`，引擎判据唯一出处 `healLiveOf(sd, chr)`
+  //      （五个读点全走它）—— 不加门 = 0~3 链白吃（J-49 卡点①）；
+  //    · 量侧：6.60×ER 依赖共鸣效率，引擎 `heal` 只有 flat/lifePct/atkPct/defPct 四档、无 ER 档
+  //      ⇒ 量记 0（`healTotal` 少算，98 号 §27），**不编数**（Wu 口径，与 v486 r1 同）。
+  //    观测行 = `a01`（无 heal，不会自己再治一次；D306），触发行为 `a11`。
+  // ============================================================
+  let c556 = false, n556 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('布兰特');
+      var cfg = ECHO_CONFIG['布兰特'];
+      var bakSet = cfg.set, bakChain = cfg.chain;
+      function go(chain, set){
+        cfg.chain = chain; cfg.set = set;
+        var r = runSimulation([{t:1.0, chr:'布兰特', skill:'a11', mult:null, times:1, res:0, note:'c556'},
+                               {t:2.0, chr:'布兰特', skill:'a01', mult:null, times:1, res:0, note:'c556'}]);
+        var b = (r.buffs||[]).filter(function(x){return x.id==='set_yin_atk_布兰特';})[0]||null;
+        var h = (r.hits||[]).filter(function(x){return x.sid==='a01';})[0]||{};
+        return { win: b ? [+b.start.toFixed(3), +b.end.toFixed(3)] : null, val: b ? b.value : null,
+                 jumps: r.healJumps['布兰特']||0, total: r.healTotal['布兰特']||0, dmg: h.dmg||0 };
+      }
+      var out = {};
+      out.c0 = go(0, 'yinshi');
+      out.c4 = go(4, 'yinshi');
+      out.c4NoSet = go(4, '');
+      var hv = skillDef('布兰特','a11').heal || {};
+      out.chainMin = hv.chainMin; out.flat = hv.flat; out.hasNote = /共鸣效率/.test(String(hv.note||''));
+      out.r1Heal = !!skillDef('布兰特','r1').heal;
+      cfg.set = bakSet; cfg.chain = bakChain;
+      out.white = whiteAtkOf('布兰特');
+      return JSON.stringify(out);
+    })()`));
+    const src556 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // 判据唯一出处 + 五个读点全走它（源码证据，防止将来漏一个读点 ⇒ 部分通路仍然白吃）
+    const hits556 = (src556.match(/healLiveOf\(/g) || []).length;
+    const srcOk556 = src556.indexOf("function healLiveOf(sd, chr)") >= 0 && hits556 >= 6;
+    const dAtk556 = 0.15 * o.white;
+    const ratio556 = o.c4.dmg / o.c4NoSet.dmg;
+    const pass556 = srcOk556
+      && o.chainMin === 4 && o.flat === 0 && o.hasNote === true && o.r1Heal === true
+      && o.c0.win === null && o.c0.jumps === 0 && o.c0.total === 0                    // 0 链：一条都不触发
+      && Math.abs(o.c0.dmg - o.c4NoSet.dmg) < 1e-9                                    // 0 链 == 4 链但不穿 yinshi（纯链门，不是套装差）
+      && o.c4.win && Math.abs(o.c4.win[0] - 1) < 1e-9 && Math.abs(o.c4.win[1] - 31) < 1e-9  // 首跳 t=1 → 末跳 1+30
+      && Math.abs(o.c4.val - 0.15) < 1e-12
+      && o.c4.total === 0                                                              // 量不编数（ER 档缺失）
+      && o.c4.dmg > o.c4NoSet.dmg                                                      // 治疗事件真的驱动了乘区
+      && ratio556 > 1 && ratio556 < 1.15;
+    c556 = pass556;
+    n556 = `①形状：heal.chainMin=${o.chainMin}（须 4）、flat=${o.flat}（量记 0）、note 提到共鸣效率=${o.hasNote}、r1 的无条件治疗仍在=${o.r1Heal}`
+      + `、源码判据唯一出处 healLiveOf 出现 ${hits556} 处=${srcOk556}`
+      + `｜②链门：0 链穿 yinshi ⇒ 窗口 ${JSON.stringify(o.c0.win)}、跳数 ${o.c0.jumps}、量 ${o.c0.total}、a01 ${o.c0.dmg.toFixed(3)}`
+      + `；4 链穿 yinshi ⇒ 窗口 ${JSON.stringify(o.c4.win)}（首跳 1 → 末跳 1+30）`
+      + `｜③数字：a01 ${o.c4NoSet.dmg.toFixed(3)}（4 链不穿 yinshi = 0 链逐位 ${o.c0.dmg.toFixed(3)}）→ ${o.c4.dmg.toFixed(3)}（+${(o.c4.dmg - o.c4NoSet.dmg).toFixed(3)}），`
+      + `比值 ${ratio556.toFixed(9)}；自算 Δatk = 0.15×白字 ${o.white} = ${dAtk556.toFixed(3)} ⇒ 反解 atk0 = ${(dAtk556 / (ratio556 - 1)).toFixed(3)}`
+      + `｜④量侧：healTotal=${o.c4.total}（6.60×共鸣效率 无引擎档位 ⇒ 记 0，98 号 §27）`;
+  } catch (e) { n556 = "ERR " + e.message; }
+  add("C556", "布兰特C4治疗链门(J-49/v500)", c556, n556);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
