@@ -185,8 +185,8 @@
  ],
  "why": "最短输出轴（4 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 436983,
-  "cumRaw": 436983.242,
+  "cum": 470805,
+  "cumRaw": 470804.602,
   "hits": [
    {
     "sid": "变1",
@@ -202,13 +202,15 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 60747.752,
+    "dmg": 63058.229,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -217,13 +219,15 @@
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 21172.385,
+    "dmg": 22003.051,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -232,13 +236,15 @@
    {
     "sid": "z31",
     "idx": 4,
-    "dmg": 79999.114,
+    "dmg": 85430.311,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -247,13 +253,15 @@
    {
     "sid": "z31",
     "idx": 5,
-    "dmg": 26397.577,
+    "dmg": 28394.934,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -262,12 +270,14 @@
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 236456.17,
+    "dmg": 259707.833,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"

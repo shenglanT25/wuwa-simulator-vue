@@ -652,6 +652,46 @@ try {
 } catch (e) {
   warn("S5", `「字段 × 档位」矩阵无法执行：${e.message}`);
 }
+// ---------------------------------------------------------------- S5c 事件种类 × 引擎派发点（v489 装牙）
+// ★ v489（112 号 J-2；经理裁决 A）：两个**新事件种类** `on:"shieldSelf"` / `on:"shieldTeam"`。
+//   这一段的判据是「**声明用了这种 on，引擎里就必须真有派发点**」——反过来也守：
+//   引擎里有派发点、数据里一条都没用 ⇒ 只是**告警**（可能是过渡态，不判红）。
+//   为什么必须单写一段：S5b 只保证「字段落在该档读的格子里」，它**不保证这一档真的被调用**——
+//   一个从未被调用的循环体，字段契约再整齐也全是死字段（v489 之前的形状就是「on 值未知 ⇒ 该规则被所有档跳过」，
+//   而旧闸一声不响）。这也是「死字段常规闸全绿」的第 9 种形状（D249 家族）。
+try {
+  const engSrc2 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+  const SHIELD_KINDS = ["shieldSelf", "shieldTeam"];
+  const usedKinds = [];
+  const scanRules = (label, rules) => {
+    for (let i = 0; i < (rules || []).length; i++) {
+      const on = String(rules[i] && rules[i].on == null ? "" : rules[i].on);
+      if (SHIELD_KINDS.indexOf(on) >= 0) usedKinds.push(label + ".rules[" + i + "]");
+    }
+  };
+  for (const chr of Object.keys(STATES)) scanRules("DATA_STATES." + chr, STATES[chr].rules);
+  for (const g of (W.DATA_STATES_GENERIC || [])) scanRules('DATA_STATES_GENERIC["' + g.id + '"]', g.rules);
+  // 引擎侧的三处证据：函数体 / 模块导出 / 唯一调用点（少一处就是「声明有、没人派发」）
+  const hasFn = /function\s+onShield\s*\(/.test(engSrc2);
+  const hasExp = /onShield\s*:\s*onShield/.test(engSrc2);
+  const hasCall = /Mech\.onShield\s*\(/.test(engSrc2);
+  const hasMark = /_shEvRecv\s*=/.test(engSrc2);
+  if (usedKinds.length && !(hasFn && hasExp && hasCall && hasMark)) {
+    hard("S5", `${usedKinds.length} 条规则用了 on:"shieldSelf"/"shieldTeam"（${usedKinds.slice(0, 3).join("、")}…），`
+      + `但引擎里缺派发点（function onShield=${hasFn} / 导出=${hasExp} / 调用=${hasCall} / 收盾标记=${hasMark}）`
+      + `—— 这种规则会被**所有档位**跳过，写了等于没写`);
+  }
+  // 反向：引擎有派发点、数据里 0 条使用 ⇒ 告警（不是硬错误：允许「引擎先具备、数据后接」）
+  for (const k of SHIELD_KINDS) {
+    const inHtml = new RegExp('"' + k + '"').test(engSrc2);
+    if (inHtml && !usedKinds.some((u) => u)) {
+      warn("S5", `引擎里有 "${k}" 派发点，但 DATA_STATES / 通用块里一条规则都没用（确认不是拼错 on 值）`);
+      break;
+    }
+  }
+} catch (e) {
+  warn("S5", `「事件种类 × 派发点」核对无法执行：${e.message}`);
+}
 for (const m of MODS) {
   if (!CHARS.has(m.chr)) hard("S2", `DATA_MODS 里的「${m.chr}」不是角色名`);
   if (!m.why) warn("S2", `DATA_MODS ${m.chr} 某条缺 why`);

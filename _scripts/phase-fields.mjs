@@ -38,6 +38,8 @@ export function bucketOf(rule) {
 
 // 每档读了哪些字段（`STEPS` = 该档调用了 `_steps`
 const STEPS = ["take", "gain", "set", "clear", "seqPush", "seqClear", "target", "targets"];
+// ★ v489：`target`/`targets` 需要 `targetState` 上下文 —— 护盾事件两档没有目标状态对象 ⇒ 不含这两项
+const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear"];
 export const PHASE_READS = {
   // `Mech.pre` html:4671（循环 4690 / icd 分支 4710）—— v460 补上 icd
   "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
@@ -68,6 +70,17 @@ export const PHASE_READS = {
   "enter/pre": ["chainMin", "if", "gate", "buff", "write", "icd", ...STEPS],
   // `Mech.effectAdd` html:5660（循环 5667）
   "effectAdd/pre": ["if", ...STEPS],
+  // ★ v489（112 号 **J-2** / 经理 2026-11-24 23:45 裁决 A）：**护盾事件两档** ——
+  //   `Mech.onShield`（`鸣潮伤害模拟器.html` 的 `function onShield`，唯一调用点 = `_shEvRecv` 派发处）。
+  //   派发语义按「**谁收盾**」：`shieldSelf` 只派给收盾者自己、`shieldTeam` 派给其余每一个已声明角色
+  //   （= 原文「附近队伍中除 X 以外的角色获得护盾时」）。
+  //   本档循环体读：`when`/`chainMin`（走 `_match`）、`if`、`gate`、`icd`（账本键 `"sh"+下标`）、
+  //   以及 `_steps` 的资源原语 —— 但**不读** `target`/`targets`（该档传 `targetState = null`，
+  //   `_steps` 里那两截被 `&& targetState` 挡掉）⇒ 写在这档上就是静默丢弃，故从本格排除、由 schema-check 判红。
+  //   同样**不读** `buff` / `write` / `add` / `use` / `block` / `field` / `settle*` / `append` / `tick` 等
+  //   「需要本次命中上下文」的原语（本档**只读事件、不冒充供体**，D305）。
+  "shieldSelf/pre": ["when", "chainMin", "if", "gate", "icd", ...STEPS_NO_TARGET],
+  "shieldTeam/pre": ["when", "chainMin", "if", "gate", "icd", ...STEPS_NO_TARGET],
 };
 
 // 档位无关：`settleMods()`（html:4796）不看 on/phase，只要 `_match` 过就收集
@@ -315,6 +328,7 @@ async function main() {
     "hit/beforeHit": "befHit", "hit/after": "after", "hit/afterEffects": "aftEff",
     "effects/pre": "eff", "effects/preAny": "effAny", "effectNotice/pre": "effNtc",
     "harm/pre": "harm", "manual/pre": "manual", "enter/pre": "enter", "effectAdd/pre": "effAdd",
+    "shieldSelf/pre": "shSelf", "shieldTeam/pre": "shTeam",
   }[b] || b);
   const head = "字段".padEnd(14) + buckets.map((b) => shortOf(b).padStart(8)).join("");
   console.log(head);

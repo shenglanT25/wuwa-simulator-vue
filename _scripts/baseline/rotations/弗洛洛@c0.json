@@ -200,14 +200,15 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 254621,
-  "cumRaw": 254620.951,
+  "cum": 284300,
+  "cumRaw": 284299.917,
   "hits": [
    {
     "sid": "a21",
     "idx": 1,
     "dmg": 32188.402,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -216,8 +217,10 @@
    {
     "sid": "a33",
     "idx": 2,
-    "dmg": 18000.676,
+    "dmg": 21663.604,
     "buffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -226,8 +229,10 @@
    {
     "sid": "a34",
     "idx": 3,
-    "dmg": 17263.633,
+    "dmg": 20776.582,
     "buffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -236,8 +241,10 @@
    {
     "sid": "a35",
     "idx": 4,
-    "dmg": 18344.2,
+    "dmg": 22077.032,
     "buffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -246,8 +253,10 @@
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 113640.508,
+    "dmg": 132410.766,
     "buffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl2",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -258,6 +267,7 @@
     "idx": 6,
     "dmg": 30425.689,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -268,6 +278,7 @@
     "idx": 7,
     "dmg": 24757.842,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"

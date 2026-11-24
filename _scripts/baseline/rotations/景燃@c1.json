@@ -410,8 +410,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 741992,
-  "cumRaw": 741992.372,
+  "cum": 826220,
+  "cumRaw": 826220.42,
   "hits": [
    {
     "sid": "z01",
@@ -450,10 +450,11 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 43624.062,
+    "dmg": 44963.105,
     "buffIds": [
      "jr_c1_mult",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -462,10 +463,11 @@
    {
     "sid": "e21",
     "idx": 5,
-    "dmg": 23177.126,
+    "dmg": 24599.972,
     "buffIds": [
      "jr_c1_mult",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -474,10 +476,11 @@
    {
     "sid": "e31",
     "idx": 6,
-    "dmg": 44469.64,
+    "dmg": 47226.936,
     "buffIds": [
      "jr_c1_mult",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -486,9 +489,11 @@
    {
     "sid": "z11",
     "idx": 7,
-    "dmg": 50750.621,
+    "dmg": 56646.266,
     "buffIds": [
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -497,9 +502,11 @@
    {
     "sid": "z12",
     "idx": 8,
-    "dmg": 22539.371,
+    "dmg": 25157.745,
     "buffIds": [
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -522,10 +529,11 @@
    {
     "sid": "r1",
     "idx": 10,
-    "dmg": 72018.901,
+    "dmg": 77991.311,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -535,10 +543,11 @@
    {
     "sid": "z01",
     "idx": 11,
-    "dmg": 50979.563,
+    "dmg": 55207.215,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -548,10 +557,11 @@
    {
     "sid": "z11",
     "idx": 12,
-    "dmg": 52308.414,
+    "dmg": 56646.266,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -561,10 +571,11 @@
    {
     "sid": "z02",
     "idx": 13,
-    "dmg": 22642.657,
+    "dmg": 24520.376,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -574,10 +585,11 @@
    {
     "sid": "z21",
     "idx": 14,
-    "dmg": 8070.717,
+    "dmg": 8740.009,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -587,10 +599,12 @@
    {
     "sid": "变1",
     "idx": 15,
-    "dmg": 16565.048,
+    "dmg": 18777.634,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -600,10 +614,12 @@
    {
     "sid": "延1",
     "idx": 16,
-    "dmg": 66240.195,
+    "dmg": 101916.689,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -613,7 +629,7 @@
    {
     "sid": "z01",
     "idx": 17,
-    "dmg": 49461.344,
+    "dmg": 64682.185,
     "buffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
@@ -631,6 +647,7 @@
      "blt_pass_melt",
      "jr_c1_mult",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",

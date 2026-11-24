@@ -200,8 +200,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1115289,
-  "cumRaw": 1115289.399,
+  "cum": 1220176,
+  "cumRaw": 1220175.964,
   "hits": [
    {
     "sid": "a21",
@@ -212,6 +212,7 @@
      "ch__6_elem_26",
      "ch__6_vuln_25",
      "mu_12",
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -225,6 +226,7 @@
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -233,12 +235,14 @@
    {
     "sid": "a33",
     "idx": 3,
-    "dmg": 81661.696,
+    "dmg": 93981.348,
     "buffIds": [
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
      "mu_26",
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -247,12 +251,14 @@
    {
     "sid": "a34",
     "idx": 4,
-    "dmg": 78265.536,
+    "dmg": 90072.836,
     "buffIds": [
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
      "mu_26",
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -261,12 +267,14 @@
    {
     "sid": "a35",
     "idx": 5,
-    "dmg": 83109.598,
+    "dmg": 95647.684,
     "buffIds": [
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
      "mu_26",
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -275,12 +283,14 @@
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 529983.795,
+    "dmg": 598205.321,
     "buffIds": [
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
      "mu_14",
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl2",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -295,6 +305,7 @@
      "ch__6_elem_26",
      "ch__6_vuln_25",
      "mu_13",
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -308,6 +319,7 @@
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -321,6 +333,7 @@
      "ch__3_skilldeep_23",
      "ch__6_elem_26",
      "ch__6_vuln_25",
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"

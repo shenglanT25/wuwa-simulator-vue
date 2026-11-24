@@ -410,8 +410,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1444279,
-  "cumRaw": 1444278.673,
+  "cum": 1588019,
+  "cumRaw": 1588018.629,
   "hits": [
    {
     "sid": "z01",
@@ -455,11 +455,12 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 61073.687,
+    "dmg": 62948.347,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -468,11 +469,12 @@
    {
     "sid": "e21",
     "idx": 5,
-    "dmg": 23177.126,
+    "dmg": 24599.972,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -481,11 +483,12 @@
    {
     "sid": "e31",
     "idx": 6,
-    "dmg": 62257.496,
+    "dmg": 66117.71,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -494,10 +497,12 @@
    {
     "sid": "z11",
     "idx": 7,
-    "dmg": 71050.87,
+    "dmg": 79304.772,
     "buffIds": [
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -506,12 +511,14 @@
    {
     "sid": "z12",
     "idx": 8,
-    "dmg": 128997.325,
+    "dmg": 143982.805,
     "buffIds": [
      "jr_c2_deep",
      "jr_c2_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -535,12 +542,13 @@
    {
     "sid": "r1",
     "idx": 10,
-    "dmg": 127520.633,
+    "dmg": 137669.008,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -550,13 +558,14 @@
    {
     "sid": "z21",
     "idx": 11,
-    "dmg": 9455.261,
+    "dmg": 10304.977,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -566,12 +575,13 @@
    {
     "sid": "z01",
     "idx": 12,
-    "dmg": 90267.222,
+    "dmg": 97450.888,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -581,13 +591,14 @@
    {
     "sid": "z21",
     "idx": 13,
-    "dmg": 9455.261,
+    "dmg": 10304.977,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -597,12 +608,13 @@
    {
     "sid": "z11",
     "idx": 14,
-    "dmg": 92620.159,
+    "dmg": 99991.077,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -612,13 +624,14 @@
    {
     "sid": "z21",
     "idx": 15,
-    "dmg": 9455.261,
+    "dmg": 10304.977,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -628,7 +641,7 @@
    {
     "sid": "z02",
     "idx": 16,
-    "dmg": 163897.471,
+    "dmg": 176940.796,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c2_deep",
@@ -636,6 +649,7 @@
      "jr_c4_elem",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -645,13 +659,14 @@
    {
     "sid": "z21",
     "idx": 17,
-    "dmg": 9455.261,
+    "dmg": 10304.977,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -661,13 +676,14 @@
    {
     "sid": "z21",
     "idx": 18,
-    "dmg": 25722.821,
+    "dmg": 27769.901,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -677,13 +693,14 @@
    {
     "sid": "z21",
     "idx": 19,
-    "dmg": 9455.261,
+    "dmg": 10304.977,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
      "set_mt_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -693,12 +710,14 @@
    {
     "sid": "变1",
     "idx": 20,
-    "dmg": 21263.069,
+    "dmg": 23992.651,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -708,13 +727,15 @@
    {
     "sid": "z21",
     "idx": 21,
-    "dmg": 10060.61,
+    "dmg": 11348.519,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -724,12 +745,14 @@
    {
     "sid": "延1",
     "idx": 22,
-    "dmg": 85026.608,
+    "dmg": 127712.934,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -739,13 +762,15 @@
    {
     "sid": "z21",
     "idx": 23,
-    "dmg": 10060.61,
+    "dmg": 11348.519,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -755,7 +780,7 @@
    {
     "sid": "z01",
     "idx": 24,
-    "dmg": 73954.838,
+    "dmg": 95264.015,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -779,6 +804,7 @@
      "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
+     "set_mt_景燃",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",

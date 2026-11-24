@@ -5100,6 +5100,67 @@
         }
       }
       // ============================================================
+      //  ★ v489（112 号 J-2；经理 2026-11-24 23:45 裁决「批准选项 A」）：**护盾事件的声明式派发**
+      // ------------------------------------------------------------
+      //  为什么要有这一档：护盾和「治疗」一样是**驱动事件** —— 原文里有一大批条目是
+      //  「…获得护盾时…」「附近队伍中除 X 以外的角色获得护盾时…」，它们改的是乘区（Wu 的建模判据
+      //  明写「护盾和治疗、共鸣效率等这些，是真的会影响到某个 buff 的是否触发而变化了对应乘区大小的」）。
+      //  v486 补了治疗事件源（`sd.heal` 三条通路），护盾事件源是**对称的缺口**：在本档之前
+      //  `rule.on` 的合法值只有 hit/manual/harm/effects/effectNotice/enter/effectAdd，
+      //  表达式 env 又是**白名单**（`_fn` 只解构 env 上的键），读不到 `DATA_SHIELD_GRANT` 这张表 ⇒
+      //  「队友获盾 → 自身涨资源」这类条目在数据侧**结构性写不出来**。
+      //
+      //  规则种类（两个，语义按「**谁收盾**」分 —— 就是原文那两种主语，不新造任何表达式变量）：
+      //    · `on:"shieldSelf"` → 只派给**本次收盾的那一个角色**自己的状态
+      //    · `on:"shieldTeam"` → 派给**其余每一个**已声明角色
+      //      （= 原文「附近队伍中**除 X 以外**的角色获得护盾时」——收盾者自己不跑这一支）
+      //  队伍盾（`DATA_SHIELD_GRANT` 里 `team:true` 的条目）按「每个队员都收了盾」逐个当收盾者派发，
+      //  同一拍里的重复触发由 `rule.icd` 收（0.5 秒）。
+      //
+      //  支持的原语（与 pre 档**同一套**）：`when`/`chainMin`（`_match`）、`if`、`gate`(min/max/eq)、
+      //  `rule.icd`（**0 容差**，账本键 `"sh"+下标`，与 pre 的 `st.last[i]`、beforeHit 的 `"bh"+i` 分开）、
+      //  `take`/`gain`/`set`/`clear`/`seqPush`/`seqClear`（`_steps`）。
+      //  ⚠ **不支持** `add`/`use`/`buff`/`write`/`field`/`block`/`target`（这些要「本次命中」上下文）⇒
+      //    `schema-check` 判硬错误，不静默丢掉（D249 形状）。
+      //  ⚠ 本档**只读事件**：不写 `state:"shield"`、不改 `shieldState`（不冒充供体，D305）。
+      //  时序（经理硬约束 ①）：调用点在「盾已写入」之后 —— 见 runSimulation 里 `_shEvRecv` 的两处标记
+      //  与 `Mech.onShield` 的唯一调用点（`auto_shield_*` 条目写完之后），先后关系写进 v489 报告 §2.2。
+      function onShield(map, t, recvKeys, sd, hooks) {
+        if (!map || !map.size || !recvKeys || !recvKeys.length) return;
+        const recvs = recvKeys.map(function (x) { return chrCN(x); });
+        for (const st of map.values()) {
+          // 一个状态可能同时是「某个收盾者的自己」与「另一个收盾者的队友」⇒ 两种都跑（各自的 ICD 分开记账）
+          const kinds = [];
+          if (recvs.indexOf(st.cn) >= 0) kinds.push("shieldSelf");
+          if (recvs.some(function (x) { return x !== st.cn; })) kinds.push("shieldTeam");
+          if (!kinds.length) continue;
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (kinds.indexOf(rule.on) < 0) continue;
+            if (!_match(rule, st, sd, null)) continue;
+            const env = _env(st.res, null, t, Object.assign({
+              chain: st.chain, duet: (hooks && hooks.duet) || null,
+              segs: 1, mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+            }, { evChr: String(recvs[0] || "") }, { hasBuff: _buffHas(hooks) }), st);
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            if (rule.icd) {
+              const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+              const last = (st.last["sh" + i] == null) ? -1e9 : st.last["sh" + i];
+              if ((t - last) < _icd) continue;      // 0 容差（D221：时序比较照抄既有档位）
+              st.last["sh" + i] = t;
+            }
+            _steps(st, rule, env, t, null, hooks);
+          }
+        }
+      }
+      // ============================================================
       //  ★ v418 迁移批 4-4（26 号 §4.28 D100~D102）：**声明式效应结算**（两件，都不认角色名）
       // ------------------------------------------------------------
       //  ① `settleMod`（结算修饰）—— 「这一次事件里，某效应的结算规则怎么改」
@@ -6030,6 +6091,9 @@
         //   settle     = 主动结算一次（位置与旧内联同：DOT 之后、TL.applyEffects 之前）。
         settleMods: settleMods, settle: settle,
         hitAdds: hitAdds, modSets: modSets, audit: audit, setPanel: setPanel,
+        // ★ v489（112 号 J-2）：护盾事件的派发入口（`on:"shieldSelf"` / `on:"shieldTeam"`）——
+        //   唯一调用点在 runSimulation 的 `_shEvRecv` 派发处（盾已写入之后），见函数上方注释。
+        onShield: onShield,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
@@ -8173,6 +8237,10 @@
         return { mode: r.wide ? "广域" : "基准", jing: r.jing, xiang: r.xiang, z11: r.z11, z21: r.z21, blocked: r.blocked, wideUntil: r.wideUntil };
       };
       let prevChr = null;
+      // ★ v489（112 号 J-2）：本事件「收盾者」清单（`null` = 本事件没有护盾事件）——
+      //   两处护盾写入点（自身 `shieldOnHit` / 技能盾 `DATA_SHIELD_GRANT`）各标一次，派发在
+      //   `auto_shield_*` 条目写完之后（唯一调用点，见下方 `Mech.onShield`）。
+      let _shEvRecv = null;
       // ★ v422 批 5-1（26 号 §4.31 D117）：**进战时刻表**（「进入战斗状态时」类机制的驱动）
       //   · 缺省 = `[0]`（单轴 = 一场连续战斗，开战只有一次）→ 既有轴/卡/基线一位数字不动；
       //   · `seed.combatAt` 可以追加（测试 / 探针），**轴行「进战」（v424 · A1）**也追加（界面入口）；
@@ -8760,6 +8828,8 @@
             shieldState.source = ev.chr;
             shieldState.lastSoh = _tP;
             applyShieldSets(_tP);
+            // ★ v489（112 号 J-2）：本事件发生了「收盾」⇒ 记下收盾者，稍后统一派发（见 `auto_shield_*` 之后那一处）
+            _shEvRecv = [ev.chr];
           }
         }
         // 釉瑚：吉兆组合 → 诗中物伤害加成（2链额外生效一次）
@@ -8831,6 +8901,9 @@
           shieldState.source = ev.chr;
           const _tS = ev.t || 0;
           applyShieldSets(_tS);   // v356：护盾套统一走这里，删掉此前复制的一份（start 也统一成首次叠层时刻）
+          // ★ v489（112 号 J-2）：收盾者 = 施放者本人；`team:true` 的条目（尤诺 e4 等）是**全队都收了盾**
+          //   ⇒ 每个队员各算一个收盾事件（同一拍里的重复触发由声明侧 `rule.icd` 收）。
+          _shEvRecv = _shSpec.team ? Array.from(axisChrs) : [ev.chr];
         }
         // 爱弥斯 延1 的「附加对应状态 → 10%→20%」
         //   ★ v410 迁移批 3b：旧内联（`aimDeep` 的 up 标记）已物理删除 —— 现在是 `DATA_STATES.爱弥斯` 里
@@ -9108,6 +9181,19 @@
               scope: _sg.team ? "team" : "self", who: _cnE
             });
           }
+        }
+        // ★ v489（112 号 J-2；经理 2026-11-24 23:45 裁决 A）：**护盾事件的唯一派发点**
+        //   位置选在这里的理由（经理硬约束 ① 的「先后关系」）：本行之前 ——
+        //     ① 盾已写入：`shieldState.amount / until / source`（自身盾 html:8822~8826 / 技能盾 html:8892~8897）
+        //        且 `applyShieldSets(t)` 已被调用（荣斗/冥途的层数也吃到了这一次事件）；
+        //     ② `auto_shield_<角色>` 条目已写进 `buffMap`（= 上一段的 `if (_sg)`）。
+        //   ⇒ 规则里的 `res` / `if` / `hasBuff(...)` 读到的都是「这次盾之后」的状态。
+        //   既有写入时序**一字未动**（`stackStep` 在 `triggerBuffs` 之后仍是 D149 的既有约定）。
+        if (_shEvRecv) {
+          if (window.Mech && _mech && _mech.size) {
+            Mech.onShield(_mech, (ev.t || 0), _shEvRecv, sd, { buffMap: buffMap });
+          }
+          _shEvRecv = null;      // 一次性：本事件的盾只派发一次
         }
         // ★ v391 B12b：莫特斐 C1（浮翼狂想期间 · 队伍中登场角色施放共鸣技能 → 2 发加强音）
         //   与秋水 C3（穿雾额外 2 颗子弹）已搬到 data\机制-状态.js 的 DATA_STATES，
@@ -10113,6 +10199,13 @@
         harmResp: c.harmResp || null,
         duetResp: !!c.duetResp, duetCapBoost: !!c.duetCapBoost,   // 【同奏】可响应 / 增益层数上限+1
         jxResp: !!c.jxResp, harmGain: c.harmGain || 0,            // 【集谐响应】/ 每段偏谐值系数（0=缺省1）
+        // ★ v489（112 号 J-2；经理 2026-11-25 00:33 裁决③）：**这一条是缺口补丁** ——
+        //   `shieldOnHit`（「造成伤害时获得护盾」）此前**只在上面第一分支**（`CHARS[name]` 已存在 = 预置
+        //   `DATA_CHARS` 那 8 个角色）里复制，**第二分支（`ensureChar` 新建角色）漏了这一行** ⇒
+        //   非预置角色（含景燃）永远拿不到 `data\角色-面板.js` 里明明写着的那条配置（实测
+        //   `CHARS.景燃.shieldOnHit === undefined`，而 `DATA_CHAR_DB.景燃.shieldOnHit` 有完整值）。
+        //   形状与第一分支**逐字同源**（同一个字段、同一种复制），不新造第二套读法（D156/D182）。
+        shieldOnHit: c.shieldOnHit || null,
         multi: "其他", elem: c.elem, role: (c.role || "").slice(0, 6),
         wtype: c.wt, brkAtk: c.bAtk, brkCrit: c.bCrit, brkCdm: c.bCdm,
         effects: [], auto: true

@@ -182,14 +182,15 @@
  ],
  "why": "轴行「前置」= **填 12**：`if:\"pre > 0\"` 成立 ⇒ `ys = min(24,12) = 12`、`over = 0`。这张卡**补分支前后逐位相同** —— 它是「正常路径没被改坏」的对照卡（与 manualFlag 成对）。两卡的 a11 倍率差 = 2 层 × 82.55 = 165.1。",
  "expect": {
-  "cum": 137389,
-  "cumRaw": 137388.687,
+  "cum": 155099,
+  "cumRaw": 155099.171,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
     "dmg": 5636.177,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -198,8 +199,10 @@
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 107224.333,
+    "dmg": 124934.817,
     "buffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl2",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -210,6 +213,7 @@
     "idx": 3,
     "dmg": 24528.178,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"

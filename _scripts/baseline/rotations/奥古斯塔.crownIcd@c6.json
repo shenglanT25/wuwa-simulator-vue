@@ -186,8 +186,8 @@
  ],
  "why": "【以众愿为冕】6 链获取 ICD · **冷却内**半：变1(t=0.5) +1 层、z21(t=1.0) +2 层 → 3 层；z31(t=1.5) 距 z21 只隔 0.5 秒 ⇒ C6 的 `icd:1` 必须挡住（停在 3 层）。**观测量是最后那一击 r1**（层数 buff 由 `stackStep` 在**每个事件之前**重写 ⇒ 同一击的 gain 不会改善自己那一刀，必须再打一击才看得见 —— 第一版只写到 z31，两张卡给出同一个数 200527，就是踩了这个坑）。与 crownReset 成对。",
  "expect": {
-  "cum": 397157,
-  "cumRaw": 397156.873,
+  "cum": 427893,
+  "cumRaw": 427892.579,
   "hits": [
    {
     "sid": "变1",
@@ -203,13 +203,15 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 60747.752,
+    "dmg": 63058.229,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -218,13 +220,15 @@
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 21172.385,
+    "dmg": 22003.051,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -233,13 +237,15 @@
    {
     "sid": "z31",
     "idx": 4,
-    "dmg": 79999.114,
+    "dmg": 85430.311,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -248,13 +254,15 @@
    {
     "sid": "z31",
     "idx": 5,
-    "dmg": 26397.577,
+    "dmg": 28394.934,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_c3_mult",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"
@@ -263,12 +271,14 @@
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 196629.801,
+    "dmg": 216795.81,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
      "ags_crown_elem",
      "ch__4_atk_20",
+     "set_rd_cdm_奥古斯塔",
+     "set_rd_奥古斯塔",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
      "wp:奥古斯塔:top:atk"

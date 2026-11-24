@@ -17018,7 +17018,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17060,9 +17060,9 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy,xkMain,harmEff"
+    c416 = o.keys.join(",") === "harmCost,targetTier,weaponLy,xkMain,harmEff,resEnergy"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
-      && o.defs.harmEff === 100
+      && o.defs.harmEff === 100 && o.defs.resEnergy === 0
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17070,8 +17070,10 @@ export async function runAll() {
       && htmlOk
       && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
       && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3 && o.persisted.xkMain === 1;
-    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff].join(" / ")
-      + " = 4C / 怒涛海啸 / 满层 / 主音绿色 / 累积效率 100%）｜② 行内提示三项齐全 " + htmlOk
+    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff, o.defs.resEnergy].join(" / ")
+      + " = 4C / 怒涛海啸 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 —— 第 6 项 `resEnergy` 是 v489 加的"
+      + "（`sxbazm` 失序彼岸之梦 3 件套「共鸣能量为 0 时」的判据；默认 0 的依据见 `data\机制-状态.js` 的 `_axis.resEnergy`）"
+      + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
       + "｜⑤ 轴表 DOM 条 " + (String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0 ? "✓" : "✗")
@@ -23399,6 +23401,7 @@ ${INJ}
   const rot470 = (f) => JSON.parse(fs470.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", f), "utf8"));
   const row470 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
   const full470 = (r) => Object.assign({ mult: null, times: 1, res: r.res || 0, note: r.note || "" }, r);
+  const pick532d = (r, sid) => ((r && r.hits) || []).filter((h) => h.sid === sid).slice(-1)[0] || { dmg: NaN };
   const axis470 = (rows) => JSON.parse(run(`(function(rows){
     var r = runSimulation(rows);
     return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
@@ -25816,7 +25819,7 @@ ${INJ}
     // ---- ②③ 触发面 / 限定语 / 窗口 / 数字 ----
     const xg519 = card470("西格莉卡").panel.spec;
     const wSpec519 = Object.assign({}, xg519, { set: "xjtdzl", chain: 0 });
-    const lSpec519 = Object.assign({}, xg519, { set: "sxbazm", chain: 0 });   // 失序彼岸之梦：3 件套、0 读点 ⇒ 完整惰性
+    const lSpec519 = Object.assign({}, xg519, { set: "none", chain: 0 });     // ★ v489：对照用「无套装」（原来用 sxbazm，本批它的 p3 接上了 ⇒ 不再惰性）
     const run519 = (spec, rows) => withSpecs470([spec], () => axis470(rows.map(full470)));
     const A519 = [{ t: 0.5, chr: "西格莉卡", skill: "e11" }, { t: 1.2, chr: "西格莉卡", skill: "z11" }];
     const wA519 = run519(wSpec519, A519), lA519 = run519(lSpec519, A519);
@@ -25853,7 +25856,7 @@ ${INJ}
     const cy519 = card470("仇远").panel.spec;
     const W519 = [{ t: 0.5, chr: "仇远", skill: "q01" }, { t: 1.2, chr: "西格莉卡", skill: "z11" }];
     const free519 = withSpecs470([Object.assign({}, cy519, { set: "xjtdzl", chain: 0 }),
-      Object.assign({}, xg519, { set: "sxbazm", chain: 0 })], () => axis470(W519.map(full470)));
+      Object.assign({}, xg519, { set: "none", chain: 0 })], () => axis470(W519.map(full470)));
     const zFree519 = pick519(free519, "z11");
     // 基准同样取**单行轴**（noTrigL519）：两行轴里前置 e11 会改她的祝福层数，不能拿来当对照
     const eatNot519 = Math.abs(zFree519.dmg - noTrigL519.dmg) < 1e-9
@@ -26144,7 +26147,7 @@ ${INJ}
       && sh522.gates === 0;   // 无门 = schema S2 ④ 的第二种合法形状（v482/v483 同一判据；别补冗余门污染 buffIds）
     // ---- ② 实例化：通用块的 `seq` 真的合并进了 def（任务一），且「角色自己的优先」+ 还原逐位 ----
     const cyCfg522 = Object.assign({}, card470("仇远").panel.spec, { set: "xjtdzl", chain: 0 });
-    const sbCfg522 = Object.assign({}, cyCfg522, { set: "sxbazm" });   // 失序彼岸之梦：3 件套、0 读点 ⇒ 完整惰性（D258）
+    const sbCfg522 = Object.assign({}, cyCfg522, { set: "none" });      // ★ v489：对照用「无套装」（原来用 sxbazm；它的 p3 已接 ⇒ 不再惰性，D258）
     const merge522 = JSON.parse(withSpecs470([cyCfg522], () => run(`(function(){
       var S = window.DATA_STATES['仇远'] || {};
       var had = Object.prototype.hasOwnProperty.call(S, 'seq');
@@ -27024,6 +27027,267 @@ ${INJ}
       + `追加/主 = ${(kX[1] && kX[0]) ? (kX[1].dmg / kX[0].dmg).toFixed(9) : "—"} ⇒ ${cardOk531}`;
   } catch (e) { n531 = String(e.message); }
   add("C531", "凌阳固有·勤修苦练(v488)", c531, n531);
+
+  // ── C532 · 景燃【鬼护】→【祸兮福兮】（v489 · 112 号 J-2）──────────────────────
+  //  原文（1212.json，逐字见 data\机制-状态.js 的 res 注释块）：
+  //    skill[4]  「消耗全部【鬼护】，并转化为相同层数的祸兮福兮」「上限 50 层，每层…每 1000 生命上限 0.05%，
+  //               每层最多 2.5%，持续 15 秒」「景燃获得护盾时，可获得 1 点【鬼护】，每 0.5 秒可生效一次」
+  //    skill[6]  固有【画地】「施放变1/e01/e21 可获得。15 秒内…造成伤害时获得护盾…每 0.5 秒可生效一次」
+  //    skill[7]  「每次进入战斗时，若不足 25 点补充至 25 点，每 4 秒 1 次」＋「附近队伍中除景燃以外的角色获得护盾时
+  //               → 2 点（每 0.5 秒 1 次）」/「持【敛神】时 → 15 点并移除敛神」
+  //    mingzuo[2] C3「施放重击·劫魄或重击·踏罡时，获得 5 点【鬼护】」
+  //  五组判据：① 形状（**按形状找**，不按下标）② 数字（三张成对卡 replay + 它们自己的期望比值）
+  //            ③ 归因（账本差集**只许**盾窗口 `auto_shield_*`；禁 mtyxzd/set_mt_* 混入 = D308）
+  //            ④ 反向自证（**真·摘派发点** `Mech.onShield=noop` ⇒ 队友档必须逐位回对照，还原复绿）
+  //            ⑤ 上限鉴别 49/50/51/60（关掉全部获取路径）+ 第三角色获盾（千咲 r21，非紧邻）
+  let c532 = false, n532 = "";
+  try {
+    const sh532 = JSON.parse(run(`(function(){
+      // ★ v489：先 ensure 一次，否则 CHARS['景燃'] 还没从 CHAR_DB 建出来（shieldOnHit 读不到）
+      try { ensureChar('景燃'); } catch (e) {}
+      var st = (window.DATA_STATES||{})['景燃'] || {};
+      var rs = st.rules || [], res = st.res || {};
+      var byOn = function(k){ return rs.filter(function(r){ return r.on === k; }); };
+      var self1 = byOn('shieldSelf'), team = byOn('shieldTeam'), ent = byOn('enter');
+      var conv = rs.filter(function(r){ return r.when && r.when.skill === '变1' && r.set && String(r.set.ghx||'').indexOf('res.gh') >= 0; })[0] || null;
+      var per = rs.filter(function(r){ return r.phase === 'beforeHit' && r.add && r.add.elem && String(r.add.elem).indexOf('0.0005') >= 0; })[0] || null;
+      // ★ v489（裁决③）：【画地】**不在数据侧** —— 它是事件驱动，走引擎既有 shieldOnHit 通路。
+      //   下面两项就是这条纪律的牙：数据侧出现 res.hdUntil（定时合成写法）⇒ 判红；
+      //   CHARS.景燃.shieldOnHit 缺失或字段与原文对不上 ⇒ 判红。
+      var hd = rs.filter(function(r){ return r.if && String(r.if).indexOf('res.hdUntil') >= 0; })[0] || null;
+      var hdWin = rs.filter(function(r){ return r.set && String(r.set.hdUntil||'') !== ''; })[0] || null;
+      // ⚠ CHARS 是引擎顶层的 var（在 window 上取不到），必须裸引用 —— v489 实测
+      var soh = (typeof CHARS !== 'undefined' && CHARS['景燃'] && CHARS['景燃'].shieldOnHit) || null;
+      var sohDb = (window.DATA_CHAR_DB || []).filter(function(x){ return x.k === '景燃'; })[0] || null;
+      var c3 = rs.filter(function(r){ return r.gain && r.gain.gh === 5; })[0] || null;
+      return JSON.stringify({
+        nSelf: self1.length, nTeam: team.length, nEnter: ent.length,
+        selfGain: self1[0] ? self1[0].gain : null, selfIcd: self1[0] ? self1[0].icd : null,
+        teamGains: team.map(function(r){ return r.gain || null; }),
+        teamIfs: team.map(function(r){ return String(r.if || ''); }),
+        teamIcds: team.map(function(r){ return r.icd == null ? null : r.icd; }),
+        enterIcds: ent.map(function(r){ return r.icd == null ? null : r.icd; }),
+        convPhase: conv ? (conv.phase || '') : '', convSet: conv ? conv.set : null,
+        perIf: per ? String(per.if || '') : '', perAdd: per ? String(per.add.elem) : '',
+        hdInData: !!hd, hdWinInData: !!hdWin,
+        soh: soh, sohDb: (sohDb && sohDb.shieldOnHit) || null,
+        c3Chain: c3 ? c3.chainMin : null, c3When: c3 ? JSON.stringify(c3.when || {}) : '',
+        ghMax: res.gh && res.gh.max, ghInit: res.gh && res.gh.init,
+        ghxMax: res.ghx && res.ghx.max, lxFlag: !!(res.lx && res.lx.flag),
+        life: CHARS['景燃'] ? CHARS['景燃'].life : 0,
+        onShieldFn: typeof (window.Mech && Mech.onShield) });
+    })()`));
+    const shape532 = sh532.nSelf === 1 && sh532.nTeam === 2 && sh532.nEnter === 2
+      && !!sh532.selfGain && sh532.selfGain.gh === 1 && Math.abs((sh532.selfIcd || 0) - 0.5) < 1e-12
+      && sh532.teamGains.some(g => g && g.gh === 2) && sh532.teamGains.some(g => g && g.gh === 15)
+      && sh532.teamIcds.some(v => v != null && Math.abs(v - 0.5) < 1e-12)
+      && sh532.teamIfs.some(s => s.indexOf("res.lx") >= 0) && sh532.teamIfs.some(s => s === "")
+      && sh532.enterIcds.every(v => v != null && Math.abs(v - 4) < 1e-12)
+      && sh532.convPhase === "after" && !!sh532.convSet
+      && String(sh532.convSet.ghx).indexOf("res.gh") >= 0 && String(sh532.convSet.gh) === "0"
+      && String(sh532.convSet.ghxUntil).indexOf("t + 15") >= 0
+      && sh532.perIf.indexOf("res.ghx > 0") >= 0 && sh532.perIf.indexOf("res.ghxUntil") >= 0
+      && sh532.perAdd.indexOf("0.0005") >= 0 && sh532.perAdd.indexOf("min(0.025,") >= 0
+      // ★ v489（裁决③）：【画地】必须是**事件驱动**（引擎 `shieldOnHit` 通路），数据侧不许有定时合成规则
+      && sh532.hdInData === false && sh532.hdWinInData === false
+      && !!sh532.soh && Math.abs((sh532.soh.icd || 0) - 0.5) < 1e-12
+      && Math.abs((sh532.soh.pct || 0) - 0.016) < 1e-12 && sh532.soh.flat === 700
+      && sh532.soh.stat === "life" && !!sh532.soh.requires
+      && ["变1", "e01", "e21"].every(function(c){ return sh532.soh.requires.indexOf(c) >= 0; })
+      && JSON.stringify(sh532.soh) === JSON.stringify(sh532.sohDb)   // 引擎里的值 == 数据表里的值（第二分支复制没丢字段）
+      && sh532.c3Chain === 3 && sh532.c3When.indexOf("z01") >= 0 && sh532.c3When.indexOf("z11") >= 0
+      && sh532.ghMax === 50 && sh532.ghInit === 0 && sh532.ghxMax === 50 && sh532.lxFlag === true
+      && sh532.onShieldFn === "function";
+    // ---- ②③ 数字 + 归因：三张成对卡 replay（面板/轴全部取自卡本身，不改卡）----
+    const jr532 = card470("景燃"), gb532 = card470("布兰特"), qx532 = card470("千咲");
+    const replay532 = (tag) => {
+      const c = (jr532.comps || []).filter(x => x.id.indexOf(tag) >= 0)[0];
+      if (!c) return null;
+      const arm = (rows) => withSpecs470(c.panels.map(p => p.spec), () => axis470(rows.map(full470)));
+      const A = arm(c.axis), B = arm(c.soloAxis || c.axis);
+      const ha = (A.hits || []).filter(h => h.sid === c.targetSkill).slice(-1)[0] || {};
+      const hb = (B.hits || []).filter(h => h.sid === c.targetSkill).slice(-1)[0] || {};
+      return { ratio: ha.dmg / hb.dmg, dmg: ha.dmg, solo: hb.dmg, ids: ha.ids || [], soloIds: hb.ids || [], exp: c.expect };
+    };
+    const rT = replay532("ghTeam"), rN = replay532("ghNoShield"), rS = replay532("ghSelfOnly");
+    const dmg532 = !!rT && !!rN && !!rS
+      && Math.abs(rT.ratio - rT.exp.ratio) < 5e-6            // 手算换算式：replay == 卡自己的期望（成对卡就是判据）
+      && Math.abs(rN.ratio - 1) < 1e-12
+      && rS.ratio > 1.0 && rS.ratio < 1.02                   // 自己获盾 = 1~2 层（绝不是队友那 18 层）
+      && rT.ratio > rS.ratio + 1e-4                          // 队友 18 层 > 自己那 1 层
+      && Math.abs(rS.solo - rN.solo) < 1e-9;                 // 两个对照侧是同一击（同 solo 轴）
+    const dset532 = (rT.ids || []).filter(id => (rN.ids || []).indexOf(id) < 0);
+    const dsetOK532 = dset532.length > 0 && dset532.every(id => /^auto_shield_/.test(id))
+      && !dset532.some(id => /^set_mt|^mtyxzd/.test(id));
+    // ---- ④ 反向自证：摘掉派发点 ----
+    run(`(function(){ window.__c532fn = Mech.onShield; Mech.onShield = function(){}; })()`);
+    const oT = replay532("ghTeam");
+    run(`(function(){ Mech.onShield = window.__c532fn; delete window.__c532fn; })()`);
+    const bT = replay532("ghTeam");
+    const rev532 = !!oT && Math.abs(oT.ratio - 1) < 1e-12              // 摘掉 ⇒ 队友那 18 层全没了
+      && !!bT && Math.abs(bT.ratio - rT.exp.ratio) < 5e-6;             // 还原 ⇒ 复绿
+    // ---- ⑤ 上限鉴别 49/50/51/60：关掉**全部**获取路径（含数据侧【画地】）+ 第三角色获盾 ----
+    const idxBy = (src) => ruleIdx470("景燃", src);
+    const kill532 = [
+      idxBy(`r.on === "shieldSelf"`),
+      idxBy(`r.on === "shieldTeam" && r.gain && r.gain.gh === 2`),
+      idxBy(`r.on === "shieldTeam" && r.gain && r.gain.gh === 15`),
+      idxBy(`r.on === "enter" && r.set && r.set.gh !== undefined`),
+      idxBy(`!!(r.gain && r.gain.gh === 5)`),
+    ].filter(i => i >= 0);
+    const st532 = kill532.map(i => [i, ruleStash470("景燃", i)]);
+    kill532.forEach(i => rulePatch470("景燃", i, { on: "__off__" }));
+    const solo532 = [row470(6, "景燃", "变1"), row470(8, "景燃", "z02")];
+    const cap532 = [45, 49, 50, 51, 60].map((v) => {
+      run(`(function(){ DATA_STATES['景燃'].res.gh.init = ${v}; })()`);
+      const rr = pick532d(withSpecs470([Object.assign({}, jr532.panel.spec, { set: "none", chain: 0 })], () => axis470(solo532.map(full470))), "z02");
+      return Number(rr.dmg);
+    });
+    // 第三角色获盾（千咲 r21 队伍盾；布兰特这一轴**不给盾**）⇒ 与「布兰特给盾」同层数
+    run(`(function(){ DATA_STATES['景燃'].res.gh.init = 0; })()`);
+    st532.forEach(([i]) => ruleReset470("景燃", i));
+    //   判据取**派发日志**而不是伤害：`Mech.onShield` 包一层记 `{t, recv, Δgh}` ——
+    //   千咲（队伍第三位）的 r21 队伍盾也必须让景燃 25 → 43（+1 自身 +2 队友 +15 敛神），
+    //   与布兰特 a11 那一档**逐位相同**（原文「附近队伍中**除景燃以外的角色**获得护盾时」= 任何队友，不是紧邻）。
+    const specX = [Object.assign({}, jr532.panel.spec, { set: "none", chain: 0 }),
+                   Object.assign({}, gb532.panel.spec, { set: "wjltzy", chain: 0 }),
+                   Object.assign({}, qx532.panel.spec, { set: "none", chain: 0 })];
+    const logArm = (rows) => {
+      run(`(function(){ window.__c532log = []; window.__c532f0 = Mech.onShield; var f = Mech.onShield;
+        Mech.onShield = function(map, t, recv, sd, hooks){
+          var before = {}; map.forEach(function(st){ before[st.cn] = st.res.gh; });
+          var r = f.apply(null, arguments);
+          map.forEach(function(st){ if (before[st.cn] !== st.res.gh)
+            window.__c532log.push({ t: t, cn: st.cn, from: before[st.cn], to: st.res.gh }); });
+          return r; }; })()`);
+      withSpecs470(specX, () => axis470(rows.map(full470)));
+      return JSON.parse(run(`(function(){ Mech.onShield = window.__c532f0; delete window.__c532f0;
+        var l = window.__c532log || []; delete window.__c532log; return JSON.stringify(l); })()`));
+    };
+    const logX = logArm([row470(0.5, "布兰特", "a01"), row470(1, "千咲", "r21"), row470(6, "景燃", "变1"), row470(8, "景燃", "z02")]);
+    const logT = logArm([row470(1, "布兰特", "a11"), row470(6, "景燃", "变1"), row470(8, "景燃", "z02")]);
+    const jrDelta = (log) => log.filter(x => x.cn === "景燃" && Math.abs(x.t - 1) < 1e-9).map(x => x.to - x.from);
+    const dX = jrDelta(logX), dT = jrDelta(logT);
+    const third532 = dX.length === 1 && dT.length === 1 && dX[0] === 18 && dT[0] === 18;   // 25→43（+1+2+15）
+    const capOK532 = Math.abs(cap532[2] - cap532[3]) < 1e-9 && Math.abs(cap532[3] - cap532[4]) < 1e-9
+      && cap532[2] > cap532[1] + 1e-6 && cap532[1] > cap532[0] + 1e-6;
+    c532 = shape532 && dmg532 && dsetOK532 && rev532 && capOK532 && third532;
+    n532 = "①形状：" + sh532.nSelf + "/" + sh532.nTeam + "/" + sh532.nEnter + " 条（self/team/enter），self +"
+      + (sh532.selfGain && sh532.selfGain.gh) + " icd " + sh532.selfIcd + "，team +"
+      + sh532.teamGains.map(g => g && g.gh).join("/") + "，enter icd " + sh532.enterIcds.join("/")
+      + "，转化 phase=" + sh532.convPhase + " set=" + JSON.stringify(sh532.convSet)
+      + "，每层 add=\"" + sh532.perAdd + "\"，res gh.max=" + sh532.ghMax + " init=" + sh532.ghInit
+      + " ghx.max=" + sh532.ghxMax + " lx.flag=" + sh532.lxFlag + "，onShield=function｜"
+      + "②数字：队友档 ×" + rT.ratio.toFixed(6) + "（卡 " + rT.exp.ratio.toFixed(6) + "，18 层 = +1+2+15 再加【画地】1 层）"
+      + "；无盾档 ×" + rN.ratio.toFixed(6) + "；自己档 ×" + rS.ratio.toFixed(6) + "（卡 " + rS.exp.ratio.toFixed(6) + "，1 层）｜"
+      + "③归因：账本差集 [" + dset532.join(",") + "]（只许 auto_shield_*：" + dsetOK532 + "）｜"
+      + "④反向：Mech.onShield=noop ⇒ 队友档 ×" + (oT && oT.ratio.toFixed(6)) + "（须 1），还原 ×"
+      + (bT && bT.ratio.toFixed(6)) + "（" + rev532 + "）｜"
+      + "⑤上限 45/49/50/51/60 ⇒ " + cap532.map(v => v.toFixed(3)).join("/") + "（50==51==60>49：" + capOK532 + "）"
+      + "；第三角色（千咲 r21，队伍第三位）派发日志 Δgh=" + JSON.stringify(dX) + " == 布兰特那档 " + JSON.stringify(dT) + "（" + third532 + "）";
+  } catch (e) { n532 = "ERR " + e.message; }
+  add("C532", "景燃鬼护→祸兮福兮(v489)", c532, n532);
+
+  // ── C533 · 失序彼岸之梦 3 件套（sxbazm，v489 · v459 §2.4 J-14 的反例）─────────────
+  //  原文（声骸-套装.js:38）「角色共鸣能量为 0 时，自身暴击率提升 20%，声骸技能伤害加成提升 35%。」
+  //  落地 = 通用声明块 `DATA_STATES_GENERIC` 的 `id:"sxbazm_p3"`（`whenSet:"sxbazm"`），三条规则：
+  //    ① crit +0.20（if 读轴级输入 resEnergy === 0）② stype=声骸 +0.35 ③ cast 含声骸 +0.35（D233 并集拆两支）
+  //  判据：① 形状（块/规则/if/无声明侧门）② 数字（声骸行 > 重击行；crit/技能两半可分离自算）
+  //        ③ 归因（账本差集 = 两条 sxbazm id）④ 反向（resEnergy=100 ⇒ 逐位等于对照；清掉 value ⇒ crit 那一半消失）
+  //        ⑤ 不变量（全库无「type 含声骸 且 castTypes 含声骸」的技能 ⇒ 二三两条永不双算）
+  let c533 = false, n533 = "";
+  try {
+    const g533 = JSON.parse(run(`(function(){
+      var g = (window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id === 'sxbazm_p3'; })[0] || null;
+      var es = (window.DATA_ECHOES||[]).filter(function(x){ return x.id === 'sxbazm'; })[0] || {};
+      var both = 0, nT = 0, nC = 0;
+      var chrs = Object.keys(CHARS||{});
+      chrs.forEach(function(chr){
+        var lib = null; try { lib = (typeof skillLibOf === 'function') ? skillLibOf(chr) : null; } catch(e){}
+        if (!lib) return;
+        var codes = Array.isArray(lib) ? lib.map(function(x){ return x.id || x.code; }) : Object.keys(lib);
+        codes.forEach(function(code){
+          var sd = null; try { sd = skillDef(chr, code); } catch(e){}
+          if (!sd) return;
+          var t = String(sd.type||''), ct = (sd.castTypes||[]).join('|');
+          var a = t.indexOf('声骸') >= 0, b = ct.indexOf('声骸') >= 0;
+          if (a && b) both++; else if (a) nT++; else if (b) nC++;
+        });
+      });
+      return JSON.stringify({ has: !!g, whenSet: g && g.whenSet, n: g ? (g.rules||[]).length : -1,
+        rules: g ? (g.rules||[]).map(function(r){ return { on: r.on, ph: r.phase, if: String(r.if||''),
+          when: r.when || null, add: r.add || null, buff: (r.buff||[]).map(function(b){ return b.id; }) }; }) : [],
+        p2: (es.p2 === undefined ? null : es.p2), p3: es.p3 || '', both: both, nT: nT, nC: nC,
+        axisDef: (function(){ var f=((window.DATA_AXIS_FIELDS||{})._axis||{}).fields||[]; var x=f.filter(function(z){return z.key==='resEnergy';})[0]||null; return x? {def:x.def,min:x.min,max:x.max}:null; })() });
+    })()`));
+    const shape533 = g533.has && g533.whenSet === "sxbazm" && g533.n === 3
+      && g533.p2 === null && g533.p3.indexOf("共鸣能量为0时") >= 0
+      && g533.rules[0].add && Math.abs(g533.rules[0].add.crit - 0.20) < 1e-12
+      && g533.rules[0].if.indexOf("resEnergy") >= 0
+      && g533.rules[1].when && g533.rules[1].when.stype === "声骸" && Math.abs(g533.rules[1].add.skill - 0.35) < 1e-12
+      && g533.rules[2].when && g533.rules[2].when.cast === "声骸" && Math.abs(g533.rules[2].add.skill - 0.35) < 1e-12
+      && g533.rules.every(r => r.ph === "beforeHit")
+      && !!g533.axisDef && g533.axisDef.def === 0 && g533.axisDef.min === 0
+      && g533.both === 0;
+    const xg533 = card470("西格莉卡").panel.spec;
+    const specW = Object.assign({}, xg533, { set: "sxbazm", chain: 0 });
+    const specL = Object.assign({}, xg533, { set: "none", chain: 0 });
+    const rows533 = [row470(0.5, "西格莉卡", "e11"), row470(1.2, "西格莉卡", "z11"), row470(3.0, "西格莉卡", "e21"), row470(3.7, "西格莉卡", "z11")];
+    const run533 = (spec, rows, axisIn) => {
+      if (axisIn) run(`AxisIn.set('resEnergy', ${axisIn})`);
+      const r = withSpecs470([spec], () => axis470(rows.map(full470)));
+      if (axisIn) run(`AxisIn.reset()`);
+      return r;
+    };
+    const w533 = run533(specW, rows533), l533 = run533(specL, rows533);
+    const bySid = (r, sid, n) => (r.hits || []).filter(h => h.sid === sid)[n || 0];
+    const eW = bySid(w533, "e11"), eL = bySid(l533, "e11");
+    const zW = bySid(w533, "z11"), zL = bySid(l533, "z11");
+    const rE = eW.dmg / eL.dmg, rZ = zW.dmg / zL.dmg;
+    const sumDiff533 = (w533.hits || []).reduce((s, h, i) => s + (h.dmg - l533.hits[i].dmg), 0);
+    const dmg533 = rE > rZ + 1e-6 && rZ > 1.0
+      && Math.abs(sumDiff533 - (w533.cum - l533.cum)) < 1e-6;   // 逐行差额之和 == 整轴差额（自算闭合）
+    const dset533 = (eW.ids || []).filter(id => (eL.ids || []).indexOf(id) < 0);
+    const ledger533 = dset533.length === 2 && dset533.indexOf("sxbazm_p3_crit") >= 0
+      && (dset533.indexOf("sxbazm_p3_skl") >= 0 || dset533.indexOf("sxbazm_p3_skl2") >= 0);
+    const off533 = run533(specW, rows533, 100);
+    const rev533 = Math.abs(off533.cum - l533.cum) < 1e-9
+      && (off533.hits || []).every((h, i) => Math.abs(h.dmg - l533.hits[i].dmg) < 1e-9)
+      && Math.abs(run533(specW, rows533, 0).cum - w533.cum) < 1e-9;
+    // ④b 反向：把 crit 那条的 value 改 0 ⇒ 只剩声骸那一半
+    const gi = Number(run(`(function(){ var g=(window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id==='sxbazm_p3'; })[0];
+      for (var i=0;i<g.rules.length;i++) if (g.rules[i].add && g.rules[i].add.crit != null) return i; return -1; })()`));
+    const bak533 = Number(run(`(function(i){ var g=(window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id==='sxbazm_p3'; })[0];
+      window.__c533 = window.__c533 || {}; window.__c533['p3:'+i] = JSON.stringify(g.rules[i]); return 1; })(${gi})`));
+    run(`(function(i){ var g=(window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id==='sxbazm_p3'; })[0];
+      g.rules[i].add.crit = 0; })(${gi})`);
+    const half533 = run533(specW, rows533);
+    const hz = bySid(half533, "z11").dmg / zL.dmg;
+    run(`(function(i){ var g=(window.DATA_STATES_GENERIC||[]).filter(function(x){ return x.id==='sxbazm_p3'; })[0];
+      var o = JSON.parse(window.__c533['p3:'+i]); Object.keys(g.rules[i]).forEach(function(k){ delete g.rules[i][k]; });
+      Object.keys(o).forEach(function(k){ g.rules[i][k] = o[k]; }); delete window.__c533['p3:'+i]; })(${gi})`);
+    const back533 = run533(specW, rows533);
+    const revhalf533 = Math.abs(hz - 1.0) < 1e-6                       // 关掉 crit ⇒ 重击行回到对照（只有声骸行还有 35%）
+      && Math.abs(bySid(half533, "e11").dmg - eL.dmg) > 1e-6            // 声骸那一半仍在
+      && Math.abs(back533.cum - w533.cum) < 1e-9;
+    // ⑤ 卡侧（sbWear / xjLazy 两张成对轴）
+    const rs533 = rot470("西格莉卡.sbWear@c0.json"), rl533 = rot470("西格莉卡.xjLazy@c0.json");
+    const cardOK533 = !!rs533 && !!rl533 && Math.round(rs533.expect.cum) === Math.round(w533.cum)
+      && Math.round(rl533.expect.cum) === Math.round(l533.cum);
+    c533 = shape533 && dmg533 && ledger533 && rev533 && revhalf533 && cardOK533;
+    n533 = "①形状：块 sxbazm_p3 whenSet=sxbazm 规则 " + g533.n + " 条（crit+" + (g533.rules[0] && g533.rules[0].add && g533.rules[0].add.crit)
+      + " if含 resEnergy；stype=声骸 +" + (g533.rules[1] && g533.rules[1].add && g533.rules[1].add.skill)
+      + "；cast=声骸 +" + (g533.rules[2] && g533.rules[2].add && g533.rules[2].add.skill) + "，全 beforeHit）"
+      + "；p2=" + g533.p2 + " p3 原文含「共鸣能量为0时」=" + (g533.p3.indexOf("共鸣能量为0时") >= 0)
+      + "；轴级输入 resEnergy 默认 " + (g533.axisDef && g533.axisDef.def) + "（" + (g533.axisDef && g533.axisDef.min) + "~" + (g533.axisDef && g533.axisDef.max) + "）｜"
+      + "②数字：声骸行 e11 ×" + rE.toFixed(6) + " > 重击行 z11 ×" + rZ.toFixed(6) + "（类型鉴别）；"
+      + "整轴 " + l533.cum.toFixed(3) + " → " + w533.cum.toFixed(3) + "＝+" + ((w533.cum / l533.cum - 1) * 100).toFixed(4) + "%｜"
+      + "③归因：账本差集 [" + dset533.join(",") + "]（须恰 crit + 声骸两条）｜"
+      + "④反向：resEnergy=100 ⇒ 整轴 " + off533.cum.toFixed(3) + " 逐行 == 对照（" + rev533 + "）；"
+      + "crit 那半归零 ⇒ 重击行 ×" + hz.toFixed(6) + "（回 1）、声骸行仍 >对照（" + revhalf533 + "），还原 " + back533.cum.toFixed(3) + "｜"
+      + "⑤不变量：全库技能 both(type∩cast 都含声骸)=" + g533.both + "（type-only " + g533.nT + " / cast-only " + g533.nC + " ⇒ 二三两条永不双算）｜卡侧 sbWear/xjLazy " + cardOK533;
+  } catch (e) { n533 = "ERR " + e.message; }
+  add("C533", "sxbazm 3件套:共鸣能量0(v489)", c533, n533);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

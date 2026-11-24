@@ -182,14 +182,15 @@
  ],
  "why": "轴行「前置/满足」= **勾了满足 + 前置不填数字**（`_flag=true / _pre=0`）：`Mech.manual` 补 `if` 之前，`rules[7]` 的 `if:\"pre > 0\"` 不生效 ⇒ `ys = min(24,0) = 0`（进战 10 层被清空）；补之后 `if` 生效 ⇒ 这条规则**整条跳过** ⇒ `ys` 保持 10 层。与「两列都不填」逐位相同 = 修好的形状。a01 是普攻第一段（不涨余响、只当 manual 的落点），a11（谱曲终末）是观测量。",
  "expect": {
-  "cum": 124293,
-  "cumRaw": 124292.697,
+  "cum": 139933,
+  "cumRaw": 139933.389,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
     "dmg": 5530.63,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -198,8 +199,10 @@
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 94693.218,
+    "dmg": 110333.91,
     "buffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl2",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -210,6 +213,7 @@
     "idx": 3,
     "dmg": 24068.848,
     "buffIds": [
+     "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"

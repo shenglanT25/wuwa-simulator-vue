@@ -5,11 +5,11 @@
  "canonKey": "弗洛洛",
  "elem": "湮灭",
  "role": "主C/后台副",
- "generatedAt": "2026-11-24T15:08:21.191Z",
+ "generatedAt": "2026-11-24T16:41:22.020Z",
  "engine": {
-  "git": "2aecaae",
+  "git": "814d081",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
+  "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -241,17 +241,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 94693.218,
+     "dmg": 110333.91,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1485.66,
-       "dmg": 94693.218,
+       "dmg": 110333.91,
        "auto": 0
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -259,17 +261,19 @@
     },
     {
      "chain": 1,
-     "dmg": 94693.218,
+     "dmg": 110333.91,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1485.66,
-       "dmg": 94693.218,
+       "dmg": 110333.91,
        "auto": 0
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -277,18 +281,20 @@
     },
     {
      "chain": 2,
-     "dmg": 165713.131,
+     "dmg": 193084.342,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 165713.131,
+       "dmg": 193084.342,
        "auto": 0
       }
      ],
      "buffIds": [
       "mu_14",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -296,19 +302,21 @@
     },
     {
      "chain": 3,
-     "dmg": 165713.131,
+     "dmg": 193084.342,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 165713.131,
+       "dmg": 193084.342,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
       "mu_14",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -316,19 +324,21 @@
     },
     {
      "chain": 4,
-     "dmg": 165713.131,
+     "dmg": 193084.342,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 165713.131,
+       "dmg": 193084.342,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
       "mu_14",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -336,19 +346,21 @@
     },
     {
      "chain": 5,
-     "dmg": 165713.131,
+     "dmg": 193084.342,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 165713.131,
+       "dmg": 193084.342,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
       "mu_14",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -356,13 +368,13 @@
     },
     {
      "chain": 6,
-     "dmg": 297689.29,
+     "dmg": 336008.986,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2599.905,
-       "dmg": 297689.29,
+       "dmg": 336008.986,
        "auto": 0
       }
      ],
@@ -371,6 +383,8 @@
       "ch__6_elem_26",
       "ch__6_vuln_25",
       "mu_14",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl2",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -380,7 +394,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=165713.131 / c6=297689.290（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=193084.342 / c6=336008.986（共 3 档）"
   },
   {
    "id": "case/弗洛洛/a33",
@@ -400,17 +414,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 18000.676,
+     "dmg": 21663.604,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 18000.676,
+       "dmg": 21663.604,
        "auto": 0
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -418,17 +434,19 @@
     },
     {
      "chain": 1,
-     "dmg": 18000.676,
+     "dmg": 21663.604,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 18000.676,
+       "dmg": 21663.604,
        "auto": 0
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -436,17 +454,19 @@
     },
     {
      "chain": 2,
-     "dmg": 18000.676,
+     "dmg": 21663.604,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 18000.676,
+       "dmg": 21663.604,
        "auto": 0
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -454,18 +474,20 @@
     },
     {
      "chain": 3,
-     "dmg": 32401.217,
+     "dmg": 38994.487,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 32401.217,
+       "dmg": 38994.487,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -473,18 +495,20 @@
     },
     {
      "chain": 4,
-     "dmg": 32401.217,
+     "dmg": 38994.487,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 32401.217,
+       "dmg": 38994.487,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -492,18 +516,20 @@
     },
     {
      "chain": 5,
-     "dmg": 32401.217,
+     "dmg": 38994.487,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 347.93,
-       "dmg": 32401.217,
+       "dmg": 38994.487,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -511,13 +537,13 @@
     },
     {
      "chain": 6,
-     "dmg": 75870.086,
+     "dmg": 87316.004,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 431.433,
-       "dmg": 75870.086,
+       "dmg": 87316.004,
        "auto": 0
       }
      ],
@@ -526,6 +552,8 @@
       "ch__6_elem_26",
       "ch__6_vuln_25",
       "mu_26",
+      "sxbazm_p3_crit",
+      "sxbazm_p3_skl",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -535,7 +563,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=32401.217 / c6=75870.086（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=38994.487 / c6=87316.004（共 3 档）"
   },
   {
    "id": "case/弗洛洛/a21",
@@ -566,6 +594,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -585,6 +614,7 @@
      ],
      "buffIds": [
       "mu_12",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -604,6 +634,7 @@
      ],
      "buffIds": [
       "mu_12",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -624,6 +655,7 @@
      "buffIds": [
       "ch__3_skilldeep_23",
       "mu_12",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -644,6 +676,7 @@
      "buffIds": [
       "ch__3_skilldeep_23",
       "mu_12",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -664,6 +697,7 @@
      "buffIds": [
       "ch__3_skilldeep_23",
       "mu_12",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -686,6 +720,7 @@
       "ch__6_elem_26",
       "ch__6_vuln_25",
       "mu_12",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -726,6 +761,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -744,6 +780,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -762,6 +799,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -781,6 +819,7 @@
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -800,6 +839,7 @@
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -819,6 +859,7 @@
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -840,6 +881,7 @@
       "ch__3_skilldeep_23",
       "ch__6_elem_26",
       "ch__6_vuln_25",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -880,6 +922,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -898,6 +941,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -916,6 +960,7 @@
       }
      ],
      "buffIds": [
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -935,6 +980,7 @@
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -954,6 +1000,7 @@
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -973,6 +1020,7 @@
      ],
      "buffIds": [
       "ch__3_skilldeep_23",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -994,6 +1042,7 @@
       "ch__3_skilldeep_23",
       "ch__6_elem_26",
       "ch__6_vuln_25",
+      "sxbazm_p3_crit",
       "wp:弗洛洛:top:atk",
       "wp:弗洛洛:top:def",
       "wp:弗洛洛:top:skill:共鸣技能"
@@ -1222,24 +1271,26 @@
     }
    ],
    "expect": {
-    "targetDmg": 113640.508,
+    "targetDmg": 132410.766,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 4,
       "mult": 1733.31,
-      "dmg": 113640.508,
+      "dmg": 132410.766,
       "auto": 0
      }
     ],
-    "soloDmg": 94693.218,
+    "soloDmg": 110333.91,
     "soloHits": 1,
     "targetBuffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl2",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
     ],
-    "ratio": 1.20009131,
+    "ratio": 1.200091305,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

@@ -5,11 +5,11 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-24T15:08:20.720Z",
+ "generatedAt": "2026-11-24T16:41:21.542Z",
  "engine": {
-  "git": "2aecaae",
+  "git": "814d081",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
+  "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -1208,7 +1208,7 @@
      "chr": "弗洛洛",
      "spec": {
       "key": "弗洛洛",
-      "set": "sxbazm",
+      "set": "none",
       "setName": "失序彼岸之梦",
       "setAlt": [
        "幽夜隐匿之帷"
@@ -1829,19 +1829,21 @@
     }
    ],
    "expect": {
-    "targetDmg": 18000.676,
+    "targetDmg": 21663.604,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 347.93,
-      "dmg": 18000.676,
+      "dmg": 21663.604,
       "auto": 0
      }
     ],
-    "soloDmg": 18000.676,
+    "soloDmg": 21663.604,
     "soloHits": 1,
     "targetBuffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -2239,20 +2241,22 @@
     }
    ],
    "expect": {
-    "targetDmg": 27001.014,
+    "targetDmg": 32495.406,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 347.93,
-      "dmg": 27001.014,
+      "dmg": 32495.406,
       "auto": 0
      }
     ],
-    "soloDmg": 18000.676,
+    "soloDmg": 21663.604,
     "soloHits": 1,
     "targetBuffIds": [
      "cy_outro_skilldeep",
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -2455,7 +2459,7 @@
      "chr": "西格莉卡",
      "spec": {
       "key": "西格莉卡",
-      "set": "sxbazm",
+      "set": "none",
       "setName": "听唤语义之愿",
       "setAlt": [],
       "weaponName": "昭日译注",
@@ -2674,7 +2678,7 @@
      1
     ]
    },
-   "note": "★ v483 白吃卡：**队里有人穿【息界同调之律】、受益者没穿 ⇒ 精确 ×1**。仇远 q01（声骸技能）只开他自己那条 `xjtdzl_p3a_仇远` 窗（4 秒）；西格莉卡（换成 `sxbazm`）在窗内打 z11（重击伤害）必须**吃/中侧绝对伤害 == 对照侧、比值精确 ×1、账本无 `xjtdzl` id**。若把条目写成裸 `chr:\"*\"`（= 「队里有人穿」，v465 踩过的白吃写法）或摘掉 `fromSet`，她会白吃 +30%。",
+   "note": "★ v483 白吃卡：**队里有人穿【息界同调之律】、受益者没穿 ⇒ 精确 ×1**。仇远 q01（声骸技能）只开他自己那条 `xjtdzl_p3a_仇远` 窗（4 秒）；西格莉卡（换成 `none`，v489 起不再用 `sxbazm` —— 它的 p3 已接）在窗内打 z11（重击伤害）必须**吃/中侧绝对伤害 == 对照侧、比值精确 ×1、账本无 `xjtdzl` id**。若把条目写成裸 `chr:\"*\"`（= 「队里有人穿」，v465 踩过的白吃写法）或摘掉 `fromSet`，她会白吃 +30%。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
