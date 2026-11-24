@@ -5452,4 +5452,4 @@ schema S1~S5 全 H=0（W 未增）｜ audit ⑥=0 ⑦=0 ｜ scale-basis 0 ｜ 27
 - **断言 C554**（`test-engine` **550 → 551**）：源码静态（执行代码里 `curElem` 0 次，**注释不计**）+ `elem=""` 不抛 + **回落值 = 衍射**（注入 `first.elem={衍射:0.12,冷凝:0.07}` 映射形态 ⇒ 12.0% 且 `innerHTML` 与显式衍射逐字相同）+ 对照臂（冷凝 ⇒ 7.0%；`undefined`/`null` ⇒ 12.0%）+ 注入物删净复原。**反向退档 ⇒ 只有 C554 红**，点名 `ReferenceError: curElem is not defined`，还原 `sha256` 逐位相同。
 - **验收**：`verify-all --tag v499 --json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（指纹 4023/差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` 551、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）；**两条基线 1,089,427 / 2,339,258 一位未动**。
 - **同类扫描（只报不修）**：候选 10 个、**真同类 1 处** = `renderBuffTimeline()`（`html:14250`）引用 `renderBuffStrip()` 的局部 `_teamColsCN`（实测 `ReferenceError`），**全库 0 调用点 = 死代码**；另 9 个是**多声明符 / 匿名形参 / 嵌套同名**误报。处置 = 登记 + 报经理（正解是随死代码一起删，另批）。
-- **纪律**：26 号 **§4.106 / D358~D360**；报告 `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`；**提交 `（见报告 §七）`**。
+- **纪律**：26 号 **§4.106 / D358~D360**；报告 `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`；**提交 `a36fc3f`**（6 files / +167 / −1）。

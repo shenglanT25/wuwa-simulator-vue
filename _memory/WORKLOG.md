@@ -2824,4 +2824,4 @@ KPI 未变（四把不在当前两方案），**51 项全绿**（新增 C49）�
 - **验收**：`verify-all --tag v499 --json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（指纹 4023/差 0、`vs-archive` 差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` 551、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）；**两条基线 1,089,427 / 2,339,258 一位未动**。**两档串行**：完全访问档 551 项 exit 0 ＋ 沙箱档子会话（`workspace-write`，见报告 §四）。
 - **同类扫描（只报不修）**：`.jxai\tmp\v499\scan-localrefs.mjs` ⇒ 候选 10、**真同类 1** = `renderBuffTimeline()`（`html:14250`）← `renderBuffStrip()` 的 `_teamColsCN`（实测 `ReferenceError`，**0 调用点 = 死代码**）；9 个误报 = 多声明符 / 匿名形参 / 嵌套同名。→ 报经理，正解是随死代码一起删（另批）。
 - **纪律**：26 号 **§4.106（D358~D360）**；报告 `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`。
-- **提交**：**`（见报告 §七）`**。
+- **提交**：**`a36fc3f`**（6 files / +167 / −1，显式路径 `git add`、未用 `-A`）。
