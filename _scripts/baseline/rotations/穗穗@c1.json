@@ -580,6 +580,7 @@
     "buffIds": [
      "bbfs_p5b",
      "sui_effcap_dyn",
+     "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
      "ylhc_p5c"
@@ -597,6 +598,7 @@
      "wp:da:0",
      "wp:da:1",
      "wp:da:top:atk",
+     "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
      "ylhc_p5c"

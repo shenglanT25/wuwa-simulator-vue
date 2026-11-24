@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-湮灭",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-11-24T10:10:47.454Z",
+ "generatedAt": "2026-11-24T13:57:09.250Z",
  "engine": {
-  "git": "6e871e2",
+  "git": "53b6a90",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ed184b2261979c098282196bc89a77a64df261c330784312f2f8550f60dbb347",
+  "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258

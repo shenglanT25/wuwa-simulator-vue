@@ -188,8 +188,8 @@
  ],
  "why": "最短输出轴（5 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 21011,
-  "cumRaw": 21010.804,
+  "cum": 21938,
+  "cumRaw": 21938.428,
   "hits": [
    {
     "sid": "变1",
@@ -203,9 +203,10 @@
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 11166.035,
+    "dmg": 11720.797,
     "buffIds": [
      "bl_c1_crit",
+     "set_yin_atk_卜灵",
      "wp:卜灵:0",
      "wp:卜灵:top:er"
     ]
@@ -213,8 +214,9 @@
    {
     "sid": "z01",
     "idx": 3,
-    "dmg": 4784.794,
+    "dmg": 5022.517,
     "buffIds": [
+     "set_yin_atk_卜灵",
      "wp:卜灵:0",
      "wp:卜灵:top:er"
     ]
@@ -222,8 +224,9 @@
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 380.051,
+    "dmg": 398.933,
     "buffIds": [
+     "set_yin_atk_卜灵",
      "wp:卜灵:0",
      "wp:卜灵:top:er"
     ]
@@ -231,8 +234,9 @@
    {
     "sid": "变1",
     "idx": 5,
-    "dmg": 2339.962,
+    "dmg": 2456.219,
     "buffIds": [
+     "set_yin_atk_卜灵",
      "wp:卜灵:0",
      "wp:卜灵:top:er"
     ]
@@ -244,6 +248,7 @@
     "buffIds": [
      "bl_outro_deep",
      "bl_sanji",
+     "set_yin_atk_卜灵",
      "wp:卜灵:0",
      "wp:卜灵:top:er"
     ]

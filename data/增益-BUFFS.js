@@ -1541,7 +1541,16 @@ window.DATA_BUFFS = [
   { id:"tq_c4_def", chr:"桃祈", chain:4, skill:"a11", forChr:["桃祈"], dur:5, zone:"defPct", value:0.50, name:"桃祈4链·后发制人后防御+50%(5s)", who:"桃祈" },
   { id:"wy_c6_def", chr:"渊武", chain:6, skill:"e01", dur:12, zone:"defPct", value:0.32, team:1, name:"渊武6链·雷之楔范围内全队防御+32%(12s)", who:"渊武" },
   { id:"wy_pass_jd", chr:"渊武", skill:"任意", onlySkills:["e21"], dur:999, zone:"mult", value:0.40, name:"渊武固有·决电 掀雷倍率+40%", who:"渊武" },
-  { id:"st_tq_c1", chr:"桃祈", chain:1, skill:"任意", dur:999, state:"shield", zone:"utility", name:"桃祈1链·攻防转换护盾量+40%（无伤害数值）", who:"桃祈" },
+  //   ★ v486（112 号 J-4 落地 · 护盾供体）：`st_tq_c1` 的 `state:"shield"` **已摘掉**。
+  //     原文（1601.json mingzuo[0]）「共鸣回路<攻防转换>获得的护盾量提升40%」—— 这是**盾量**（量侧，全库 0 读者），
+  //     并**不是**一个护盾事件。旧写法 `skill:"任意" + dur:999 + state:"shield"` 等于「桃祈 1 链起永久有盾」⇒
+  //     把 6 链的 `tq_c6_na/hv`（requires:"shield"）从「磐岩护壁持续期间」放大成「永久生效」（虚高）。
+  //     真供体查清了 = **e1【固若金汤】生成的【磐岩护壁】**（原文：「当队伍中登场角色受到攻击时，消耗1个【磐岩护壁】」，
+  //     C3 把它的持续时间延长至 30 秒）⇒ 由下面 `st_tq_c3`（`skill:"e1" dur:30 chain:3`）承担；
+  //     C6 要 6 链 ⇒ 必然已解锁 C3 ⇒ 6 链那档的窗口有原文依据（30 秒）。
+  //     0~2 链的**基础时长**原文未给（112 号 D-3 / J-7，Wu 判「做手填入口」；它今天是 0 读者 ——
+  //     磐岩护壁驱动的另一条【护心】防御+15% 尚未接线 ⇒ 无数字后果）。
+  { id:"st_tq_c1", chr:"桃祈", chain:1, skill:"任意", dur:999, zone:"utility", name:"桃祈1链·攻防转换护盾量+40%（量侧无读者；v486 起不再冒充护盾窗口）", who:"桃祈" },
   { id:"st_tq_c3", chr:"桃祈", chain:3, skill:"e1", dur:30, state:"shield", zone:"utility", name:"桃祈3链·磐岩护壁持续时间30秒（无伤害数值）", who:"桃祈" },
   { id:"st_tq_c4", chr:"桃祈", chain:4, skill:"a11", dur:5, zone:"utility", name:"桃祈4链·后发制人回25%生命（防御+50%已由 tq_c4_def 实算）", who:"桃祈" },
   { id:"st_yw_c1", chr:"渊武", chain:1, skill:"任意", dur:10, zone:"utility", name:"渊武1链·雷厉风行期间普攻/重击攻速+20%（无伤害数值）", who:"渊武" },

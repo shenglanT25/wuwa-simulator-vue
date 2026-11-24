@@ -3515,7 +3515,10 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       var b=BUFFS.filter(function(x){return x.id==='jr_c4_elem';})[0];
-      var s=BUFFS.filter(function(x){return x.id==='st_tq_c1';})[0];
+      // ★ v486：供体从 st_tq_c1 换成 st_tq_c3 —— 桃祈 C1 原文只是「护盾量+40%」（量侧无读者），
+      //   它在 v486 之前被当成「永久护盾窗口」，掩盖了 C6/景燃 C4 的真供体问题；现在唯一还带
+      //   state:"shield" 的桃祈条目是 C3【磐岩护壁 30 秒】（e1 生成），用它当判据的盾源。
+      var s=BUFFS.filter(function(x){return x.id==='st_tq_c3';})[0];
       var a=Engine.Damage.hit('景燃','a01',[b],1000,null,1,0).dmgVal;
       var c=Engine.Damage.hit('景燃','a01',[b,s],1000,null,1,0).dmgVal;
       return JSON.stringify({a:a,c:c});
@@ -26517,6 +26520,147 @@ ${INJ}
       + `｜⑦卡侧 5 张=${cardOk524}（ygNext ${k1 && k1.expect.ratio} / ygHbHigh ${k2 && k2.expect.ratio} / ygCap ${k3 && k3.expect.ratio} / ygLeave ${k4 && k4.expect.ratio} / ygKeep ${k5 && k5.expect.ratio}）`;
   } catch (e) { n524 = String(e.message); }
   add("C524", "ygyczy p5:forNext+受益者谐度破坏增幅+换人结束(v485)", c524, n524);
+
+
+  //  C525 · 治疗事件驱动乘区（112 号 J-4 落地 · v486）
+  // --------------------------------------------------------------------------
+  //  判据（Wu 原文）：「护盾和治疗、共鸣效率等这些，是真的会影响到某个 buff 是否触发而变化了对应乘区大小的」
+  //  ⇒ **治疗「量」不建模**（Wu 2026-11-23 对 J-4 的结论 = 量侧不进 KPI、healTotal 只是展示），
+  //    但「治疗时」条目的**门**必须建模 —— 门不开 = 那条乘区永久少算（静默漏）。
+  //  本批补的是**治疗源**（缺源 ⇒ 门永不打开）：布兰特 r1／坎特蕾拉 a21~a25+a31／白芷 z1／
+  //  维里奈 r1／卜灵 变1／穗穗 延1；量级与原文逐字见 `_work\v486-治疗与护盾驱动.md` §2。
+  //  载体 = 【隐世回光】5 件套 p5「自身为友方提供治疗时，全队共鸣者攻击力提升15%，持续30秒」
+  //        （`set_yin_atk_<角色>`，html:8797 起，`sd.heal` 存在 + `!ev.skipUtility` 才进）。
+  //  判据五组：①形状（治疗源清单 + 对照技能无 heal + 通路唯一出处）／②数字（有治疗 ⇒ 吃）／
+  //            ③归因（两臂账本差集**恰** = `set_yin_atk_坎特蕾拉`，D187 自算）／④反向（删 a21.heal ⇒ 差归零、还原逐位）／
+  //            ⑤卡侧两张成对卡在册（healOn 观测行 > healOff，且只有 healOn 带那条 id）。
+  //  ⚠ 对照姿势（D243）：**同一份面板、同一时点、同一个观测技能 a31**，只把「治疗源」那一行 a21（治疗技能）
+  //    换成 a01（第一段普攻，无 heal）⇒ 差值只可能来自治疗事件；不用"换成另一个带增益的技能"当对照。
+  let c525 = false, n525 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh525 = JSON.parse(run(`(function(){
+      function h(cn, code){ var a=(window.DATA_SKILLS_DB||{})[cn]||[]; for (var i=0;i<a.length;i++) if(a[i].code===code) return !!a[i].heal; return null; }
+      ensureChar('坎特蕾拉'); ensureChar('布兰特');
+      var live = (SKILLS['坎特蕾拉']||[]).filter(function(x){ return x.code==='a21'; })[0] || {};
+      return JSON.stringify({
+        ktrl: [h('坎特蕾拉','a21'), h('坎特蕾拉','a22'), h('坎特蕾拉','a23'), h('坎特蕾拉','a24'), h('坎特蕾拉','a25'), h('坎特蕾拉','a31')],
+        ktrlNo: h('坎特蕾拉','a01'), br: h('布兰特','r1'), bz: h('白芷','z1'),
+        wln: h('维里奈','r1'), bl: h('卜灵','变1'), ss: h('穗穗','延1'),
+        liveFlat: (live.heal && live.heal.flat) || 0, liveAtk: (live.heal && live.heal.atkPct) || 0
+      });
+    })()`));
+    const src525 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const srcOk525 = src525.indexOf('_trigTypes.indexOf("治疗")') >= 0      // isActive 的 _healTrig
+      && src525.indexOf('kind === "heal"') >= 0                            // onAny 的 heal 判据（_trigHit）
+      && src525.indexOf("if (sd.heal && !ev.skipUtility)") >= 0;           // 提供治疗 → 套装窗口（yinshi/xgxhz）
+    const shape525 = sh525.ktrl.every((x) => x === true) && sh525.ktrlNo === false && sh525.br === true
+      && sh525.bz === true && sh525.wln === true && sh525.bl === true && sh525.ss === true && srcOk525
+      && Math.abs(sh525.liveAtk - 0.4536) < 1e-12;                          // 量按原文（171+45.36%攻击）
+    // ---- ②③ 数字 + 归因（同一面板、只差治疗源）----
+    const kt525 = Object.assign({}, card470("坎特蕾拉").panel.spec, { set: "yinshi", chain: 0 });
+    const R525 = (t, sk) => ({ t: t, chr: "坎特蕾拉", skill: sk });
+    const ax525 = (rows) => withSpecs470([kt525], () => axis470(rows.map(full470)));
+    const pk525 = (r) => (r.hits || []).filter((h) => h.sid === "a11")[0] || {};   // 观测行 = a11（惊醒伤害，**无 heal**，不会被自己再治一次）
+    const on525 = ax525([R525(0.5, "a21"), R525(1.0, "a11")]);
+    const off525 = ax525([R525(0.5, "a01"), R525(1.0, "a11")]);
+    const onHit525 = pk525(on525), offHit525 = pk525(off525);
+    const onlyIds525 = (onHit525.ids || []).filter((x) => (offHit525.ids || []).indexOf(x) < 0);
+    const num525 = (onHit525.dmg - offHit525.dmg) > 1e-6
+      && JSON.stringify(onlyIds525) === JSON.stringify(["set_yin_atk_坎特蕾拉"])     // 账本差集恰是那一条
+      && !has470(offHit525, "set_yin_atk_坎特蕾拉");
+    // ---- ④ 反向自证：删 a21 的 heal 字段 ⇒ 两臂拉平；还原 ⇒ 逐位回起点 ----
+    const patchHeal525 = (fn) => {
+      run(`(function(){ var a=(SKILLS['坎特蕾拉']||[]).filter(function(x){return x.code==='a21';})[0]; window.__h525 = a.heal; delete a.heal; })()`);
+      try { return fn(); } finally {
+        run(`(function(){ var a=(SKILLS['坎特蕾拉']||[]).filter(function(x){return x.code==='a21';})[0]; a.heal = window.__h525; delete window.__h525; })()`);
+      }
+    };
+    const onNo525 = patchHeal525(() => ax525([R525(0.5, "a21"), R525(1.0, "a11")]));
+    const rev525 = Math.abs(pk525(onNo525).dmg - offHit525.dmg) < 1e-9 && !has470(pk525(onNo525), "set_yin_atk_坎特蕾拉");
+    const onBack525 = ax525([R525(0.5, "a21"), R525(1.0, "a11")]);
+    const back525 = Math.abs(onBack525.cum - on525.cum) < 1e-9;
+    // ---- ⑤ 卡侧：两张成对卡在册（按形状读，不认下标）----
+    const cOn525 = rot470("坎特蕾拉.healOn@c0.json"), cOff525 = rot470("坎特蕾拉.healOff@c0.json");
+    const hOn525 = ((cOn525.expect || {}).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const hOff525 = ((cOff525.expect || {}).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const cardOk525 = !!cOn525 && !!cOff525 && (hOn525.dmg - hOff525.dmg) > 1e-3
+      && ((hOn525.buffIds || []).indexOf("set_yin_atk_坎特蕾拉") >= 0)
+      && ((hOff525.buffIds || []).indexOf("set_yin_atk_坎特蕾拉") < 0);
+    c525 = shape525 && num525 && rev525 && back525 && cardOk525;
+    n525 = `①形状：治疗源 heal 字段 坎特蕾拉 a21~a25+a31/布兰特 r1/白芷 z1/维里奈 r1/卜灵 变1/穗穗 延1 全在=${shape525}、`
+      + `对照 a01 无 heal=${sh525.ktrlNo === false}、量 atkPct=${sh525.liveAtk}（原文 45.36%）、通路三处源码=${srcOk525}`
+      + `｜②数字：观测行 a11 ${offHit525.dmg.toFixed(3)}（无治疗）→ ${onHit525.dmg.toFixed(3)}（有治疗），Δ ${(onHit525.dmg - offHit525.dmg).toFixed(3)}`
+      + `｜③归因：两臂账本差集 = [${onlyIds525.join(",")}]（须恰一条）`
+      + `｜④反向：删 a21.heal ⇒ ${pk525(onNo525).dmg.toFixed(3)}（== 无治疗臂，差 ${(pk525(onNo525).dmg - offHit525.dmg).toExponential(2)}）、还原 ${onBack525.cum.toFixed(3)}（起点 ${on525.cum.toFixed(3)}）`
+      + `｜⑤卡侧：healOn a11 ${(hOn525.dmg || 0).toFixed(3)} > healOff ${(hOff525.dmg || 0).toFixed(3)}＝${cardOk525}`;
+  } catch (e) { n525 = String(e.message); }
+  add("C525", "治疗事件驱动乘区(J-4/v486)", c525, n525);
+
+  //  C526 · 护盾供体：`st_tq_c1` 不再冒充护盾窗口，C6 的窗口回到 e1【磐岩护壁】（112 号 J-4 · v486）
+  // --------------------------------------------------------------------------
+  //  原文（1601.json）：C1 mingzuo[0]「共鸣回路<攻防转换>获得的护盾量提升40%」（**量侧**，全库 0 读者）；
+  //    C6 mingzuo[5]「共鸣技能<磐岩护壁>获得的护盾持续期间，桃祈普攻和重击的伤害提升40%」；
+  //    共鸣技能【固若金汤】「…同时生成3个【磐岩护壁】…当队伍中登场角色受到攻击时，消耗1个」＋ C3「持续时间延长至30秒」。
+  //  ⇒ 真供体 = **e1 的磐岩护壁窗口**（`st_tq_c3`：`skill:"e1"`＋`dur:30`＋`chain:3`＋`state:"shield"`），
+  //    不是 C1。改前 `st_tq_c1` 带 `state:"shield" skill:"任意" dur:999` ⇒ 1 链起**永久有盾** ⇒
+  //    C6 从「窗口内」被放大成「永久」（`rotation/桃祈@c6` 实测 −1,690.1395 / −2.96% 撤销的正是这块虚高）。
+  //  判据四组：①形状（st_tq_c1 无 state、st_tq_c3 有 state 且绑定 e1/30s/chain3、tq_c6_* 仍是 requires:"shield"）／
+  //            ②数字（6 链：e1 前置 ⇒ z1/a01 吃 C6；无 e1 ⇒ 不吃，差值 = 0.40 技能增伤格的绝对值）／
+  //            ③反向（把 `state:"shield"` 塞回 st_tq_c1 ⇒ 无 e1 也吃 = 旧虚高复现；还原 ⇒ 不吃）／
+  //            ④卡侧（pyShield / pyNoShield 两张成对卡在册）。
+  let c526 = false, n526 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh526 = JSON.parse(run(`(function(){
+      var a = window.DATA_BUFFS || [];
+      function g(id){ for (var i=0;i<a.length;i++) if (a[i].id===id) return a[i]; return null; }
+      var c1 = g('st_tq_c1'), c3 = g('st_tq_c3'), na = g('tq_c6_na'), hv = g('tq_c6_hv');
+      return JSON.stringify({
+        c1: c1 && { state: c1.state || null, skill: c1.skill, dur: c1.dur, zone: c1.zone },
+        c3: c3 && { state: c3.state || null, skill: c3.skill, dur: c3.dur, chain: c3.chain, zone: c3.zone },
+        na: na && { req: na.requires, chain: na.chain, zone: na.zone, type: na.type, value: na.value },
+        hv: hv && { req: hv.requires, chain: hv.chain, zone: hv.zone, type: hv.type, value: hv.value }
+      });
+    })()`));
+    const shape526 = !!sh526.c1 && sh526.c1.state === null && sh526.c1.zone === "utility"
+      && !!sh526.c3 && sh526.c3.state === "shield" && sh526.c3.skill === "e1" && sh526.c3.dur === 30 && sh526.c3.chain === 3
+      && sh526.na.req === "shield" && sh526.na.type === "普攻" && Math.abs(sh526.na.value - 0.4) < 1e-12
+      && sh526.hv.req === "shield" && sh526.hv.type === "重击" && Math.abs(sh526.hv.value - 0.4) < 1e-12;
+    // ---- ② 数字（6 链：e1 前置 / 无 e1）----
+    const tq526 = Object.assign({}, card470("桃祈").panel.spec, { chain: 6 });
+    const R526 = (t, sk) => ({ t: t, chr: "桃祈", skill: sk });
+    const ax526 = (rows) => withSpecs470([tq526], () => axis470(rows.map(full470)));
+    const in526 = ax526([R526(0.5, "e1"), R526(1.0, "z1"), R526(1.4, "a01")]);
+    const out526 = ax526([R526(0.5, "a01"), R526(1.0, "z1"), R526(1.4, "a01")]);
+    const z1In526 = (in526.hits || []).filter((h) => h.sid === "z1")[0] || {};
+    const z1Out526 = (out526.hits || []).filter((h) => h.sid === "z1")[0] || {};
+    const num526 = has470(z1In526, "tq_c6_hv") && !has470(z1Out526, "tq_c6_hv")
+      && (z1In526.dmg - z1Out526.dmg) > 1e-6;
+    // ---- ③ 反向自证：把 state 塞回 st_tq_c1（旧写法）⇒ 无 e1 那一臂也白吃 ----
+    bufStash470("st_tq_c1"); bufPatch470("st_tq_c1", { state: "shield" });
+    const outBug526 = ax526([R526(0.5, "a01"), R526(1.0, "z1"), R526(1.4, "a01")]);
+    bufReset470("st_tq_c1");
+    const z1Bug526 = (outBug526.hits || []).filter((h) => h.sid === "z1")[0] || {};
+    const rev526 = has470(z1Bug526, "tq_c6_hv") && Math.abs(z1Bug526.dmg - z1In526.dmg) < 1e-9;
+    const outBack526 = ax526([R526(0.5, "a01"), R526(1.0, "z1"), R526(1.4, "a01")]);
+    const back526 = Math.abs(outBack526.cum - out526.cum) < 1e-9
+      && !has470((outBack526.hits || []).filter((h) => h.sid === "z1")[0] || {}, "tq_c6_hv");
+    // ---- ④ 卡侧 ----
+    const cPy526 = rot470("桃祈.pyShield@c6.json"), cPyOff526 = rot470("桃祈.pyNoShield@c6.json");
+    const hPy526 = ((cPy526.expect || {}).hits || []).filter((h) => h.sid === "z1")[0] || {};
+    const hPyOff526 = ((cPyOff526.expect || {}).hits || []).filter((h) => h.sid === "z1")[0] || {};
+    const cardOk526 = !!cPy526 && !!cPyOff526 && (hPy526.dmg - hPyOff526.dmg) > 1e-3
+      && ((hPy526.buffIds || []).indexOf("tq_c6_hv") >= 0)
+      && ((hPyOff526.buffIds || []).indexOf("tq_c6_hv") < 0);
+    c526 = shape526 && num526 && rev526 && back526 && cardOk526;
+    n526 = `①形状：st_tq_c1 state=${sh526.c1 && sh526.c1.state}（须 null）/ st_tq_c3 state=${sh526.c3 && sh526.c3.state} skill=${sh526.c3 && sh526.c3.skill} ${sh526.c3 && sh526.c3.dur}s chain=${sh526.c3 && sh526.c3.chain}`
+      + ` / tq_c6_na requires=${sh526.na && sh526.na.req} ${sh526.na && sh526.na.type}+${sh526.na && sh526.na.value}`
+      + `｜②数字：6 链 z1 无 e1 ${z1Out526.dmg.toFixed(3)} → 有 e1 ${z1In526.dmg.toFixed(3)}（Δ ${(z1In526.dmg - z1Out526.dmg).toFixed(3)}）`
+      + `｜③反向：把 state 塞回 st_tq_c1 ⇒ 无 e1 那臂 ${z1Bug526.dmg.toFixed(3)}（== 有 e1，差 ${(z1Bug526.dmg - z1In526.dmg).toExponential(2)}）、还原 ${outBack526.cum.toFixed(3)}（起点 ${out526.cum.toFixed(3)}）`
+      + `｜④卡侧：pyShield z1 ${(hPy526.dmg || 0).toFixed(3)} > pyNoShield ${(hPyOff526.dmg || 0).toFixed(3)}＝${cardOk526}`;
+  } catch (e) { n526 = String(e.message); }
+  add("C526", "护盾供体st_tq_c1改由e1开窗(v486)", c526, n526);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
