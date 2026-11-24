@@ -5,9 +5,9 @@
  "canonKey": "凌阳",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-11-24T16:41:23.758Z",
+ "generatedAt": "2026-11-24T17:59:28.630Z",
  "engine": {
-  "git": "814d081",
+  "git": "878fd89",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
@@ -519,7 +519,6 @@
       }
      ],
      "buffIds": [
-      "ch__6_skill_58",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:0",
@@ -704,34 +703,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 18289.219,
+     "dmg": 23002.935,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "wp:凌阳:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 18289.219,
+     "dmg": 23002.935,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
@@ -739,17 +740,18 @@
     },
     {
      "chain": 2,
-     "dmg": 18289.219,
+     "dmg": 23002.935,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
@@ -757,17 +759,18 @@
     },
     {
      "chain": 3,
-     "dmg": 18289.219,
+     "dmg": 23002.935,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
@@ -775,17 +778,18 @@
     },
     {
      "chain": 4,
-     "dmg": 18289.219,
+     "dmg": 23002.935,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
@@ -793,23 +797,24 @@
     },
     {
      "chain": 5,
-     "dmg": 27488.564,
+     "dmg": 34573.246,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 200,
-       "dmg": 9199.346,
+       "dmg": 11570.311,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
@@ -817,23 +822,24 @@
     },
     {
      "chain": 6,
-     "dmg": 27488.564,
+     "dmg": 34573.246,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 397.62,
-       "dmg": 18289.219,
+       "dmg": 23002.935,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 200,
-       "dmg": 9199.346,
+       "dmg": 11570.311,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_sfx_elem",
       "nybs_own_凌阳",
       "st_ly_c1",
       "wp:凌阳:top:er"
@@ -843,7 +849,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=27488.564（共 2 档）"
+   "verifyNote": "链敏感：断点 c5=34573.246（共 2 档）"
   },
   {
    "id": "case/凌阳/a11",

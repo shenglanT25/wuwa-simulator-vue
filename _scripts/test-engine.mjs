@@ -27289,6 +27289,158 @@ ${INJ}
   } catch (e) { n533 = "ERR " + e.message; }
   add("C533", "sxbazm 3件套:共鸣能量0(v489)", c533, n533);
 
+  //  C534 · 凌阳 共鸣解放【狮子奋迅】「冷凝伤害加成提升50%」/14 秒（v491 · 112 号 J-53）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`_scripts\_appfeng-cache\1104.json` skill[3]）：
+  //    「攻击目标，造成冷凝伤害，并受到**狮子奋迅**祝福。…【狮子奋迅】凌阳的**冷凝伤害加成提升50%**。」
+  //    时长 = 同一条 `skillInfo` 的「狮子奋迅持续时间」列（首档~10 级全 **14 秒**）。
+  //  落地（`data\增益-BUFFS.js`）= 静态条目 `lx_sfx_elem`（`chr:"凌阳"` / `skill:"r1"` / `dur:14` /
+  //    `zone:"elem"`+`elemType:"冷凝"` / `0.50` / **不挂 team、不挂 scope**）。
+  //  ★ 判据形状（D306/D308）：**同一角色、同一批技能，只挪 `r1` 的位置**，观测行 = `变1`／`延1`
+  //    （它们不是触发行）；两臂的霜层与武器层完全同步（这两条轴都没有 `z11`/`z12`）⇒ 差集只该是那一条窗。
+  //  五组：①形状／②数字+归因（比值 = 1+0.5/本行 dmgMult）／③**14 秒边界**（14.0 吃 vs 14.5 不吃，两臂只差 0.5 秒）／
+  //        ④反向（value→0 ⇒ 逐位回到「没这条 buff」的臂；还原逐位）／⑤卡侧（4 张新轴在册且大小关系成立）。
+  let c534 = false, n534 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh534 = JSON.parse(run(`(function(){
+      var a = window.DATA_BUFFS || [], b = null;
+      for (var i=0;i<a.length;i++) if (a[i].id === 'lx_sfx_elem') b = a[i];
+      return JSON.stringify(b && { id:b.id, chr:b.chr, skill:(b.skill === undefined ? null : b.skill), dur:b.dur,
+        zone:b.zone, elemType:b.elemType || null, value:b.value, team:!!b.team, forChr:b.forChr || null,
+        scope:b.scope || null, chain:b.chain || null, onlySkills:b.onlySkills || null,
+        requires:b.requires || null, state:b.state || null, resGate:b.resGate || null });
+    })()`));
+    const shape534 = !!sh534 && sh534.chr === "凌阳" && sh534.skill === "r1" && sh534.dur === 14
+      && sh534.zone === "elem" && sh534.elemType === "冷凝" && Math.abs(sh534.value - 0.5) < 1e-12
+      && sh534.team === false && sh534.forChr === null && sh534.scope === null && sh534.chain === null
+      && sh534.onlySkills === null && sh534.requires === null && sh534.state === null && sh534.resGate === null;
+    // ---- ②③ 数字 + 归因 + 14 秒边界（同一面板、链 0）----
+    const ly534 = Object.assign({}, card470("凌阳").panel.spec, { chain: 0 });
+    const ax534 = (rows) => withSpecs470([ly534], () => axis470(rows.map(full470)));
+    const R534 = (t, sk) => ({ t: t, chr: "凌阳", skill: sk });
+    const axOn534 = ax534([R534(0.4, "r1"), R534(1.2, "变1"), R534(2.0, "延1")]);
+    const axOff534 = ax534([R534(1.2, "变1"), R534(2.0, "延1"), R534(2.8, "r1")]);
+    const axIn534 = ax534([R534(0.4, "r1"), R534(14.0, "延1")]);
+    const axOut534 = ax534([R534(0.4, "r1"), R534(14.5, "延1")]);
+    const pk534 = (r, sid) => (r.hits || []).filter((h) => h.sid === sid)[0] || {};
+    const onB534 = pk534(axOn534, "变1"), offB534 = pk534(axOff534, "变1");
+    const onY534 = pk534(axOn534, "延1"), offY534 = pk534(axOff534, "延1");
+    const inY534 = pk534(axIn534, "延1"), outY534 = pk534(axOut534, "延1");
+    const only534 = (onB534.ids || []).filter((x) => (offB534.ids || []).indexOf(x) < 0).sort();
+    const revIds534 = (offB534.ids || []).filter((x) => (onB534.ids || []).indexOf(x) < 0);
+    const num534 = has470(onB534, "lx_sfx_elem") && !has470(offB534, "lx_sfx_elem")
+      && has470(onY534, "lx_sfx_elem") && !has470(offY534, "lx_sfx_elem")
+      && (onB534.dmg - offB534.dmg) > 1e-6 && (onY534.dmg - offY534.dmg) > 1e-6;
+    // 归因（D187 可自算）：增伤区的加法项 ⇒ ΔdmgMult 恰 0.5、比值恰 1+0.5/本行 dmgMult（两行同一系数）
+    const attr534 = JSON.stringify(only534) === JSON.stringify(["lx_sfx_elem"]) && revIds534.length === 0
+      && Math.abs((onB534.dmgMult - offB534.dmgMult) - 0.5) < 1e-9
+      && Math.abs((onY534.dmgMult - offY534.dmgMult) - 0.5) < 1e-9
+      && Math.abs((onB534.dmg / offB534.dmg) - (1 + 0.5 / offB534.dmgMult)) < 1e-6
+      && Math.abs((onY534.dmg / offY534.dmg) - (1 + 0.5 / offY534.dmgMult)) < 1e-6;
+    // 14 秒边界：14.0 那一臂 == 正档值、14.5 那一臂 == 对照值（两臂只差 0.5 秒，其余状态逐位同）
+    const dur534 = Math.abs(inY534.dmg - onY534.dmg) < 1e-9 && Math.abs(outY534.dmg - offY534.dmg) < 1e-9
+      && has470(inY534, "lx_sfx_elem") && !has470(outY534, "lx_sfx_elem");
+    // ---- ④ 反向自证：value → 0（＝没有这条 buff 的效果）----
+    const st534 = bufStash470("lx_sfx_elem");
+    const pt534 = bufPatch470("lx_sfx_elem", { value: 0 });
+    const bugB534 = pk534(ax534([R534(0.4, "r1"), R534(1.2, "变1"), R534(2.0, "延1")]), "变1");
+    const rs534 = bufReset470("lx_sfx_elem");
+    const backB534 = pk534(ax534([R534(0.4, "r1"), R534(1.2, "变1"), R534(2.0, "延1")]), "变1");
+    const rev534 = st534 === 1 && pt534 === 1 && rs534 === 1
+      && Math.abs(bugB534.dmg - offB534.dmg) < 1e-9
+      && Math.abs(backB534.dmg - onB534.dmg) < 1e-9;
+    // ---- ⑤ 卡侧：4 张新轴在册，且大小关系与上面两条判据同向 ----
+    const rOn534 = rot470("凌阳.lxSfxOn@c0.json"), rOff534 = rot470("凌阳.lxSfxOff@c0.json");
+    const rIn534 = rot470("凌阳.lxDurIn@c0.json"), rOut534 = rot470("凌阳.lxDurOut@c0.json");
+    const rowOf534 = (rc, sid) => ((rc.expect || {}).hits || []).filter((h) => h.sid === sid)[0] || {};
+    const cardOK534 = rOn534.expect.cum > rOff534.expect.cum && rIn534.expect.cum > rOut534.expect.cum
+      && Math.abs(rowOf534(rIn534, "延1").dmg - onY534.dmg) < 5e-4
+      && Math.abs(rowOf534(rOut534, "延1").dmg - offY534.dmg) < 5e-4
+      && Math.abs(rowOf534(rOn534, "变1").dmg - onB534.dmg) < 5e-4;
+    c534 = shape534 && num534 && attr534 && dur534 && rev534 && cardOK534;
+    n534 = `①形状：lx_sfx_elem chr=${sh534 && sh534.chr} ${sh534 && sh534.zone}/${sh534 && sh534.elemType}+${sh534 && sh534.value}`
+      + ` dur=${sh534 && sh534.dur} skill=${sh534 && sh534.skill} team=${sh534 && sh534.team}（须 false）scope=${sh534 && sh534.scope}`
+      + `｜②数字：观测行 变1 ${offB534.dmg.toFixed(3)} → ${onB534.dmg.toFixed(3)}（Δ ${(onB534.dmg - offB534.dmg).toFixed(3)}）、`
+      + `延1 ${offY534.dmg.toFixed(3)} → ${onY534.dmg.toFixed(3)}（Δ ${(onY534.dmg - offY534.dmg).toFixed(3)}）`
+      + `｜③归因：账本差集 [${only534.join(",")}]（须恰一条）、反向差集空=${revIds534.length === 0}；ΔdmgMult=${(onB534.dmgMult - offB534.dmgMult).toFixed(9)}（须 0.5）、`
+      + `比值 ${(onB534.dmg / offB534.dmg).toFixed(9)} == 1+0.5/${offB534.dmgMult.toFixed(6)} ⇒ ${attr534}`
+      + `；延1 同一系数 ${(onY534.dmg / offY534.dmg).toFixed(9)}`
+      + `｜④14 秒边界：14.0 ⇒ ${inY534.dmg.toFixed(3)}（== 正档）、14.5 ⇒ ${outY534.dmg.toFixed(3)}（== 对照）⇒ ${dur534}`
+      + `｜⑤反向：value→0 ⇒ ${bugB534.dmg.toFixed(3)}（== 对照臂，差 ${(bugB534.dmg - offB534.dmg).toExponential(2)}）、还原 ${backB534.dmg.toFixed(3)}（起点 ${onB534.dmg.toFixed(3)}）`
+      + `｜⑥卡侧：lxSfxOn ${rOn534.expect.cum} > lxSfxOff ${rOff534.expect.cum}、lxDurIn ${rIn534.expect.cum} > lxDurOut ${rOut534.expect.cum} ⇒ ${cardOK534}`;
+  } catch (e) { n534 = "ERR " + e.message; }
+  add("C534", "凌阳狮子奋迅冷凝+50%/14s(v491)", c534, n534);
+
+  //  C535 · 凌阳 C6 的「行狮状态」门（v491 · 112 号 J-54）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`1104.json` mingzuo[5] = C6）：「**处于共鸣回路行狮状态时**，凌阳每次施放共鸣技能
+  //    **飞身式·翻山越涧**后3秒内，下1次普攻的**普攻伤害加成**提升100%。」
+  //  落地（v491）：条目**从 `data\增益-BUFFS.js` 搬到 `DATA_STATES.凌阳.rules`**（id 仍 `ch__6_skill_58`），
+  //    唯一原因 = 形态门要拿 `t` 与 `res.xing`（行狮窗终点）比，静态 `resGate` 只有 min/max/eq 读数值 ⇒ 表达不了。
+  //  五组：①形状（规则在册 + **静态表里必须没有它** = 单一出处，防双算）／②数字（行狮内 vs 外，观测行 `a11`）／
+  //        ③归因（ΔdmgMult 恰 1.0、账本差集恰一条）／④反向（`if`→`"true"` = 门去掉 ⇒ 行狮外那一臂涨到行狮内，还原逐位）／
+  //        ⑤卡侧（lyC6In / lyC6Out 在册且同向）。
+  let c535 = false, n535 = "";
+  try {
+    // ---- ① 形状 ----
+    const iC535 = ruleIdx470("凌阳", "(r.buff||[]).some(function(b){ return b && b.id === 'ch__6_skill_58'; })");
+    const sh535 = JSON.parse(run(`(function(i){
+      var rs = ((window.DATA_STATES || {})['凌阳'] || {}).rules || [], r = rs[i] || {}, b = (r.buff || [])[0] || {};
+      var stat = (window.DATA_BUFFS || []).filter(function(x){ return x.id === 'ch__6_skill_58'; }).length;
+      return JSON.stringify({ i: i, n: rs.length, phase: r.phase || null, chainMin: r.chainMin || null,
+        whenSkill: (r.when && r.when.skill) || null, iff: (r.if === undefined ? null : String(r.if)),
+        id: b.id || null, zone: b.zone || null, type: b.type || null, value: b.value,
+        dur: b.dur, forChr: b.forChr || null, staticCount: stat });
+    })(${iC535})`));
+    const shape535 = iC535 >= 0 && sh535.phase === "after" && sh535.chainMin === 6
+      && sh535.whenSkill === "z14" && String(sh535.iff).indexOf("res.xing") >= 0
+      && sh535.id === "ch__6_skill_58" && sh535.zone === "skill" && sh535.type === "普攻"
+      && Math.abs(sh535.value - 1.0) < 1e-12 && sh535.dur === 3
+      && JSON.stringify(sh535.forChr) === JSON.stringify(["凌阳"])
+      && sh535.staticCount === 0;      // ★ 单一出处：静态表里若还有一条 = 双算（v491 搬家的核心不变量）
+    // ---- ②③ 数字 + 归因（链 6；两臂只差 z14/a11 的时刻）----
+    const ly535 = Object.assign({}, card470("凌阳").panel.spec, { chain: 6 });
+    const ax535 = (rows) => withSpecs470([ly535], () => axis470(rows.map(full470)));
+    const R535 = (t, sk) => ({ t: t, chr: "凌阳", skill: sk });
+    const IN535 = [R535(0.4, "z11"), R535(1.6, "z14"), R535(2.2, "a11")];
+    const OUT535 = [R535(0.4, "z11"), R535(6.0, "z14"), R535(6.6, "a11")];
+    const pk535 = (r, sid) => (r.hits || []).filter((h) => h.sid === sid).slice(-1)[0] || {};
+    const inA535 = ax535(IN535), outA535 = ax535(OUT535);
+    const inH535 = pk535(inA535, "a11"), outH535 = pk535(outA535, "a11");
+    const only535 = (inH535.ids || []).filter((x) => (outH535.ids || []).indexOf(x) < 0).sort();
+    const num535 = has470(inH535, "ch__6_skill_58") && !has470(outH535, "ch__6_skill_58")
+      && (inH535.dmg - outH535.dmg) > 1e-6;
+    const attr535 = JSON.stringify(only535) === JSON.stringify(["ch__6_skill_58"])
+      && Math.abs((inH535.dmgMult - outH535.dmgMult) - 1.0) < 1e-9
+      && Math.abs((inH535.dmg / outH535.dmg) - (1 + 1.0 / outH535.dmgMult)) < 1e-6;
+    // ---- ④ 反向：把门去掉（if → "true"）⇒ 行狮外那一臂必须涨到与行狮内同值；还原逐位 ----
+    const st535 = ruleStash470("凌阳", iC535);
+    const pt535 = rulePatch470("凌阳", iC535, { if: "true" });
+    const badOut535 = pk535(ax535(OUT535), "a11");
+    const rs535 = ruleReset470("凌阳", iC535);
+    const backOut535 = pk535(ax535(OUT535), "a11");
+    const rev535 = st535 === 1 && pt535 === 1 && rs535 === 1
+      && Math.abs(badOut535.dmg - inH535.dmg) < 1e-9
+      && Math.abs(backOut535.dmg - outH535.dmg) < 1e-9;
+    // ---- ⑤ 卡侧 ----
+    const rIn535 = rot470("凌阳.lyC6In@c6.json"), rOut535 = rot470("凌阳.lyC6Out@c6.json");
+    const rowA11 = (rc) => ((rc.expect || {}).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const cardOK535 = rIn535.expect.cum > rOut535.expect.cum
+      && Math.abs(rowA11(rIn535).dmg - inH535.dmg) < 5e-4
+      && Math.abs(rowA11(rOut535).dmg - outH535.dmg) < 5e-4;
+    c535 = shape535 && num535 && attr535 && rev535 && cardOK535;
+    n535 = `①形状：规则#${sh535.i}（共 ${sh535.n} 条）phase=${sh535.phase} chainMin=${sh535.chainMin} when.skill=${sh535.whenSkill}`
+      + ` if=${sh535.iff}｜buff id=${sh535.id} ${sh535.zone}/${sh535.type}+${sh535.value} dur=${sh535.dur} forChr=${JSON.stringify(sh535.forChr)}`
+      + `｜静态表同 id 条数=${sh535.staticCount}（须 0 = 单一出处、不双算）`
+      + `｜②数字：观测行 a11 行狮外 ${outH535.dmg.toFixed(3)} → 行狮内 ${inH535.dmg.toFixed(3)}（Δ ${(inH535.dmg - outH535.dmg).toFixed(3)}）`
+      + `｜③归因：账本差集 [${only535.join(",")}]（须恰一条）；ΔdmgMult=${(inH535.dmgMult - outH535.dmgMult).toFixed(9)}（须 1.0）、`
+      + `比值 ${(inH535.dmg / outH535.dmg).toFixed(9)} == 1+1.0/${outH535.dmgMult.toFixed(6)} ⇒ ${attr535}`
+      + `｜④反向：if→"true"（门去掉）⇒ 行狮外 a11 ${badOut535.dmg.toFixed(3)}（== 行狮内，差 ${(badOut535.dmg - inH535.dmg).toExponential(2)}）、还原 ${backOut535.dmg.toFixed(3)}（起点 ${outH535.dmg.toFixed(3)}）`
+      + `｜⑤卡侧：lyC6In ${rIn535.expect.cum} > lyC6Out ${rOut535.expect.cum}、a11 行 ${rowA11(rIn535).dmg} vs ${rowA11(rOut535).dmg} ⇒ ${cardOK535}`;
+  } catch (e) { n535 = "ERR " + e.message; }
+  add("C535", "凌阳C6行狮门(v491)", c535, n535);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
