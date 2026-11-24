@@ -5304,7 +5304,8 @@ schema S1~S5 全 H=0（W 未增）｜ audit ⑥=0 ⑦=0 ｜ scale-basis 0 ｜ 27
 - **`ckml` 两层读法回原文（任务四）**：官方 WIKI《彻空冥雷》「使用重击或共鸣技能时，**各获得一层**导电伤害提升15%的效果，该效果可叠加两层，每层各持续15秒」⇒ `各` 把两种触发分开 ⇒ **现读法正确，登记确认、不改**（若按「不限类型可叠 2 层」，渊武 +7.59%／灯灯 +5.26% 会上涨；代价留档）。
 - **验收**：指纹 exit 0／2935／差 0 与 `--vs-archive` 差 0 = **构造性的 0**（`--rows` 3,130 行里 `rslg`/`wear` **0 命中**，指纹轴走 `SET_BY_ELEM` 的 `bbfs` ⇒ `fromSet` 恒假）｜`baseline-run` **1053/1053**（闸0 ✓、闸1 60/296/2、**闸1b 三处逐字** 1089427／2339258、闸1c 140、闸2 **17/17**）｜`test-engine` **两档串行均 508 项**（沙箱档唯一跳过 = C454 CLI 子判据 `EPERM spawnSync`，**跳过 ≠ 通过**）｜schema **H=0**（W S3 73／S4 1 不新增）｜`phase-fields` exit 0（349 条 rules、踩点 0）｜⑥⑦=（无）｜rb `--strict` 0｜`domtest` **9/9**。
 - **纪律**：26 号 **§4.75 / D260~D262**（通用化必须同时改两半判据且保住实例 id／`wear` 只解决归属、反向卡抓不到触发遍那一半／通用化会废掉「惰性替代套装」）。报告 `_work\v472-套装通用化.md`；备份 `_backup\v472-套装通用化\pre\`（含 html ＋ `fp-archive-55e866f.json`）。
-- **后续（下一批材料）**：`ckml` 2×4 = 8 条 → 两条通用条目（每层一条，与 D257 不冲突）｜`xgcf` 2 条｜`chenri` 2 条｜`yongzhu` 6 条（半条口径差异要先核）｜**27 条自身型通配条目**加 `wear` 会动数字（要逐条量化 + 基线改口）｜**6 条队伍/前台型 + `qingyun_atk_*` 19 条 `forNext` 不能照抄 `wear`**（受益者是别人/全队，需另案）。
+- **后续（下一批材料）**：`ckml` 2×4 = 8 条 → 两条通用条目（每层一条，与 D257 不冲突）｜`xgcf` 2 条｜`chenri` 2 条｜`yongzhu` 6 条（半条口径差异要先核）｜**27 条自身型通配条目**加 `wear` 会动数字（要逐条量化 + 基线改口）｜**6 条队伍/前台型 + `qingyun_atk_*` 19 条 `forNext` 不能照抄 `wear`**（受益者是别人/全队，需另案）。
+
 
 ## v473（2026-11-23）复制条目收敛：`ckml` 8→2、`xgcf` 2→1（等价重构）· `chenri`/`yongzhu` 因历史 id 不收敛
 
@@ -5377,3 +5378,17 @@ schema S1~S5 全 H=0（W 未增）｜ audit ⑥=0 ⑦=0 ｜ scale-basis 0 ｜ 27
 - **验收**：`verify-all --tag ui-merge-0/1/2` 各一次 ⇒ **三次都是 9 通过 / 0 失败 / 0 跳过**（31~32s）：指纹 **4023 行 / 差异 0**、`vs-archive` 差 0、`baseline-run` **1173/1173 · 闸0 ✓ · 闸2 17/17**（闸1b 三处逐字 **1,089,427 / 2,339,258 一位未动**）、`test-engine` **539**、schema H=0、⑥⑦ 0、rb 0、phase-fields 踩点 0、`domtest` **9/9**。
 - **没搬的（下批入口）**：**R 组行模板 14 列 + 行首 ▶**（碰 `axisRowHtml` ⇒ 同步 **C438 指纹自证** + `_vendor\domtest\smoke.mjs` 里「倍率在第 7 列」的硬编码）/ **A-B 行进面板**（tbody 外 `position:fixed` 单节点 + 面板头两按钮，A=`buildCfgSrc()`、B=`LAST_RES.hits[idx]`+`buildCalcSheet` 折叠四）/ **D5 完整分析抽屉**（ECharts 懒初始化 + 打开后 resize + 同一条 domtest 断言「`#chartCum` 必须画过」）/ D9/D10 偏谐块与轴级输入归位（搬家后补 `renderTargetPanel()`）/ ECharts 18 行配色。
 - **纪律**：26 号 **§4.99 / D338~D340**；报告 `_work\UI合并-20261125.md`；备份 `_backup\ui-merge\pre\鸣潮伤害模拟器.html`（982,469 B / `B7F84F07…00E41`）。
+
+
+## ui-merge-batch2（2026-11-25 · **UI 草稿 v6 合并第 2 批：R 组行模板 14 列 + A/B 行进面板 + D5 完整分析抽屉 + D9/D10 归位 + ECharts 配色**（**仍然不动任何数字**）
+
+- **授权口径**：经理派单正文（第 2 批）；依据 = `C:\002START\鸣潮伤害模拟器2\_work\UI合并-20261125.md` §4 + `C:\002START\_work\UI合并前功能自核-20261125.md` §9.5/§10 + 草稿 `index-v6.html`（只读参考）。**`data\*` 5 个数据文件一字未动**。
+- **两道闸（先改后动行模板）**：① `_vendor\domtest\smoke.mjs` 的 `td:nth-child(7)`（「倍率在第 7 列」）⇒ **语义定位**三档兜底（`td[data-col="mult"]` → 表头文本「倍率」→ 命中后核 `onchange` 真写 `.mult`），**不换数字**；② 行模板 byte 锚 = **C442**（不是派单写的 C438 —— C438 是「焦点按身份找回」）⇒ 按新结构**精确重录** `ROWTPL 581520/a10a6148 → 589282/b445ea42`（`plan_jin` 403642/70e601a5 → 409200/74a5bb83），判据形态一字未放宽；新增 **C540** 逐项结构断言 + 三档反向自证。
+- **R 组（`f880bd0`）**：16→**14 列**（精简 12 可见）、`前置/满足/条件` 合成 `td.precond`（3 控件）、`不吃增伤`/`消耗` 降级 `col-dim`（**独立键 `ui.coldim`**，`SAVE_VER` 仍 2）、**进战行同步 14 列**、行首 ▶、操作列 ⤵↑↓✎✕、模态徽章保留、**`patchAxisRows()` 一行未改**、轴表**未加链/阶列**。
+- **A/B 面板（`2fbe80a`）**：行首 ▶ → 单个 `position:fixed` 浮层（tbody 之外，`#rowPanel` 全页 1 个），面板头 `B · 本行来源（默认）`/`A · 技能合计`；B = `LAST_RES.hits` 该行命中的逐乘区 8 行 + 该步实际伤害 + 命中快照 + buff + ⚡必暴击 + ↧同步到总伤害；A = `buildCfgSrc` 的 11 列表 + 选轴步；左栏单入口 `#secAnaEntry`；**切 A/B 不重绘轴表**（连切 6 次 `[67×6]` + `data-probe` 存活）；🔍/⚙ 仍独立弹窗。`sumCfgSrc`/`cfgSrcRowsHtml` 抽成单一出处。
+- **D5 抽屉（`0c2b49f`）**：`#fullDrawer` 按 id 归位 `secCum`/`secPies`/`secCalc`（**主区不再有分析卡**）；**ECharts 懒初始化** `ensureFullCharts()`（抽屉没开 = 不建实例不记签名，`__ECH_INITS=[]`）+ 打开后 `resize()` + 首次打开补 `recalc()`；`domtest` ④ 同步成「未打开必须没画过 / 打开后必须画过且逐点==cumSeries」两半；`test-engine` 7 处图表断言先 `ensureFullCharts()`。★ 实测差异：本页抽屉是 `transform: translateX(101%)` **不是 `display:none`**（容器仍有真实宽高）⇒「init 全空白」非必然，但口径照做。
+- **D9/D10 + 配色（`1d9c030`）**：轴级输入 6 项搬进左栏「目标」卡（`#axisInBox`），`setAxisIn()` 补 `renderTargetPanel/renderEchoPanel/renderWeaponPanel/renderHarmPanel/renderAxisBars`；偏谐块维持轴卡内，`harmCost=1` ⇒ 读数与 `#harmPanel` 下拉同步；配色 13 组/18 行收成单一出处 **`window.ECH_PALETTE`**，**C467 改为读生产件**（原来它自带手抄配色表 ⇒ 本批唯一一次真红）。
+- **`1d27c58`**：饼图扇区明细抽成具名 `showPieDetail(which,name,title)`（行为一字未改）⇒ `smoke` 新增 ⑪（11 按钮 + 按秒/逐击真重排 + 明细弹窗真开 5 行）。
+- **验收**：`verify-all` **5 次全 9 通过 / 0 失败 / 0 跳过**（32~34s）：指纹 4023/差 0、`vs-archive` 差 0、`baseline-run` **1173/1173 · 闸0 ✓ · 闸2 17/17**（闸1b 三处逐字 **1,089,427 / 2,339,258 一位未动**）、`test-engine` **540 项**（+C540）、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、`domtest` **9/9**。
+- **功能实测**：链 0↔6 `2339258 ⇄ 5733470`、阶 1↔5 `2339258 ⇄ 2819478`（改回逐位还原）；进战行插入 ⇒ 68 行/td=14/面板写「时刻标记不产伤害」；环编辑历史弹窗能开；**零新增 box-shadow/filter/backdrop-filter**。
+- **纪律**：26 号 **§4.100 / D341~D344**（按语义定位替换序号定位｜byte 锚改结构要重录+配结构断言｜懒初始化判据成对｜搬家补刷新链、测试不许复制生产常量）；报告 `_work\UI合并-20261125.md` **§8**；备份 `_backup\ui-merge2\pre\`（HEAD 版 html + test-engine.mjs + smoke.mjs）。
