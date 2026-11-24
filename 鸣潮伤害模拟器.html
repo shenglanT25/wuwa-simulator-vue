@@ -13054,7 +13054,9 @@
       const f = (firstCur && firstCur.first) || {};
 
       // 首位加成拆解（属性增伤 / 技能类型增伤）
-      const fElem = (() => { const v = firstElemOf(f, (CHARS[chr] && CHARS[chr].elem) || curElem || ""); return v ? `${(v * 100).toFixed(1)}%` : "—"; })();
+      // v499：回落值 = 该角色属性，取不到时用「衍射」（与 renderEchoPanel 的 curElem / curElem0 同一口径）。
+      //       原写法引用了另一个函数局部的 curElem ⇒ elem 为假时抛 ReferenceError（被 || 短路掩盖的潜伏缺陷）。
+      const fElem = (() => { const v = firstElemOf(f, (CHARS[chr] && CHARS[chr].elem) || "衍射"); return v ? `${(v * 100).toFixed(1)}%` : "—"; })();
       const fSkill = f.skill ? Object.entries(f.skill).map(([k, v]) => `${k}+${(v * 100).toFixed(1)}%`).join("、") : "—";
 
       el.innerHTML = `

@@ -29076,6 +29076,120 @@ ${INJ}
   } catch (e) { n553 = "ERR " + e.message; }
   add("C553", "多怪队列进存档(v498)", c553, n553);
 
+  // ==========================================================================
+  //  C554 · `renderSetPanel` 的潜伏 ReferenceError 修复（v499）
+  // --------------------------------------------------------------------------
+  //  缺陷：`renderSetPanel` 取首位加成属性那一行写的是
+  //      `firstElemOf(f, (CHARS[chr] && CHARS[chr].elem) || curElem || "")`
+  //   而 `curElem` 只存在于 **`renderEchoPanel` 的局部作用域**（`const curElem = (CHARS[echoCur] && CHARS[echoCur].elem) || "衍射"`）
+  //   ⇒ 只要 `CHARS[chr].elem` 为假，这一支就会被求值并抛 `ReferenceError: curElem is not defined`。
+  //   平时每个角色都有 elem ⇒ `||` 短路，一直没炸（v498 的 C553 只能把 `renderSetPanel` 换成空函数绕开）。
+  //  修法：回落值改成 **`"衍射"`**，与 `renderEchoPanel` 的 `curElem`、`curElem0` 的 `|| "衍射"` 同口径；
+  //   只换回落取值，渲染逻辑/样式/别的函数一行未动（默认态 = 有 elem ⇒ 一位不变）。
+  //  五组判据：
+  //    ① **源码静态**：`renderSetPanel` 函数体里 `curElem` 出现 **0** 次；全库 `curElem` 只出现在
+  //       `renderEchoPanel` 之后（即不再有「引用别处局部变量」）；修复后的回落字面量是 `"衍射"`；
+  //    ② **不抛异常**：`CHARS['露西'].elem = ""` ⇒ `renderSetPanel()` 正常返回（抛异常 ⇒ 红）；
+  //    ③ **回落值 = 角色属性 → 衍射**：临时注入一个「首位加成是属性映射 {衍射:0.12, 冷凝:0.07}」的首位声骸
+  //       ⇒ elem 缺失时「属性增伤」格必须是 **12.0%**（回落到 `""` 会得到 `—`），且整块 innerHTML 与
+  //       「elem 显式 = 衍射」时**逐字相同**；
+  //    ④ **对照臂**：同一首位、elem 显式改成 `冷凝` ⇒ 必须是 **7.0%**（证明这一格真的按角色属性取值、不是常量或写死）；
+  //       另测 `undefined` / `null` 两种「假 elem」形态 ⇒ 都必须不抛且 = 12.0%；
+  //    ⑤ **不留痕**：注入的首位删净，`CHARS`/`ECHO_CONFIG`/`echoCur` 复原；复原后再把 elem 置假渲染一次仍不抛。
+  //  ⚠ 反向自证（手工退档，不在断言里）：把那行退回 `|| curElem || ""` ⇒ C554 立刻红，
+  //    报文带 `ReferenceError: curElem is not defined`；还原后逐位恢复（`verify-all` 复绿）。
+  // ==========================================================================
+  let c554 = false, n554 = "";
+  try {
+    const html554 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // ★ 口径：**注释不计**（与 audit-role-branches.mjs 的扫描口径一致）—— 缺陷说明里会引用标识符本身，
+    //   若把注释算进去，「引用了别处局部变量」这件事就永远判不出来。逐行清掉 `//` 整行注释（行数不变）。
+    const clean554 = html554.split("\n").map(l => /^\s*\/\//.test(l) ? "" : l).join("\n");
+    const iP0 = clean554.indexOf("function renderSetPanel()");
+    const iP1 = clean554.indexOf("function renderTargetPanel()", iP0);
+    const setBody = (iP0 >= 0 && iP1 > iP0) ? clean554.slice(iP0, iP1) : "";
+    const iEcho0 = clean554.indexOf("function renderEchoPanel()");
+    const cwIdx = [];
+    {
+      const re554 = /\bcurElem\b/g;
+      let mm554;
+      while ((mm554 = re554.exec(clean554))) cwIdx.push(mm554.index);
+    }
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var o = {};
+      var bakCur = echoCur;
+      var keepElem = CHARS['露西'].elem;
+      var cfg = ECHO_CONFIG['露西'];
+      var bakFirst = cfg.first4c, hadFirst = Object.prototype.hasOwnProperty.call(cfg, 'first4c');
+      echoCur = '露西';
+      // 合成首位声骸：first.elem 是**属性映射**（衍射 0.12 / 冷凝 0.07）—— 只有映射形态才区分得出「回落到了哪个属性」
+      var FAKE = '__v499_首位__';
+      ECHO_4C_DB.push({ name: FAKE, elem:'衍射', q:[100], pctQ:1.0,
+                        first:{ elem: {"衍射":0.12, "冷凝":0.07} }, desc:'v499 断言用（探针内注入）' });
+      cfg.first4c = FAKE;
+      var el = document.getElementById('setPanel');
+      var grab = function(){ var m = /属性增伤<\\/td><td>([^<]*)</.exec(el.innerHTML || ''); return m ? m[1] : null; };
+      var one = function(elem){
+        CHARS['露西'].elem = elem;
+        el.innerHTML = '';
+        try { renderSetPanel(); return { err:null, v:grab(), len:(el.innerHTML||'').length, html:(el.innerHTML||'') }; }
+        catch(e) { return { err: e.name + ': ' + e.message, v:null, len:0, html:null }; }
+      };
+      var aReal = one('衍射'), aMiss = one(''), aOther = one('冷凝'), aUndef = one(undefined), aNull = one(null);
+      o.real  = { err:aReal.err, v:aReal.v, len:aReal.len };
+      o.miss  = { err:aMiss.err, v:aMiss.v, len:aMiss.len };
+      o.other = { err:aOther.err, v:aOther.v, len:aOther.len };
+      o.undef = { err:aUndef.err, v:aUndef.v };
+      o.nullv = { err:aNull.err, v:aNull.v };
+      o.sameHtml = (aReal.html !== null && aMiss.html !== null && aReal.html === aMiss.html);
+      o.hasDesc = (aMiss.html || '').indexOf('v499 断言用（探针内注入）') >= 0;
+      o.hasFirstRow = (aMiss.html || '').indexOf('首位加成') >= 0 && (aMiss.html || '').indexOf('技能类型增伤') >= 0;
+      // 还原
+      CHARS['露西'].elem = keepElem;
+      if (hadFirst) cfg.first4c = bakFirst; else delete cfg.first4c;
+      var ii = ECHO_4C_DB.length; while (ii--) if (ECHO_4C_DB[ii] && ECHO_4C_DB[ii].name === FAKE) ECHO_4C_DB.splice(ii, 1);
+      // ⑤ 复原后再验一次「elem 为假也不抛」（此时首位已回到真实配置：万囮牢·朽躯，first.elem 是数字 0.12）
+      var keep2 = CHARS['露西'].elem;
+      CHARS['露西'].elem = '';
+      el.innerHTML = '';
+      var e5 = null, v5 = null;
+      try { renderSetPanel(); v5 = grab(); } catch(e) { e5 = e.name + ': ' + e.message; }
+      CHARS['露西'].elem = keep2;
+      o.afterRestore = { err:e5, v:v5 };
+      o.clean = { fakeLeft: ECHO_4C_DB.filter(function(x){ return x && x.name === FAKE; }).length,
+                  elem: CHARS['露西'].elem,
+                  first4cHasKey: Object.prototype.hasOwnProperty.call(ECHO_CONFIG['露西'], 'first4c'),
+                  first4c: ECHO_CONFIG['露西'].first4c || null };
+      echoCur = bakCur;
+      return JSON.stringify(o);
+    })()`));
+    const g1 = setBody.length > 0
+      && setBody.indexOf("curElem") < 0
+      && cwIdx.length > 0 && iEcho0 > 0 && cwIdx.every(ix => ix > iEcho0)
+      && setBody.indexOf('CHARS[chr] && CHARS[chr].elem) || "衍射"') >= 0;
+    const g2 = o.miss.err === null && o.miss.len > 1000;
+    const g3 = o.miss.v === "12.0%" && o.real.v === "12.0%" && o.sameHtml === true
+      && o.hasDesc === true && o.hasFirstRow === true;
+    const g4 = o.other.err === null && o.other.v === "7.0%"
+      && o.undef.err === null && o.undef.v === "12.0%"
+      && o.nullv.err === null && o.nullv.v === "12.0%";
+    const g5 = o.afterRestore.err === null && o.afterRestore.v === "12.0%"
+      && o.clean.fakeLeft === 0 && o.clean.elem === "衍射" && o.clean.first4cHasKey === false;
+    c554 = g1 && g2 && g3 && g4 && g5;
+    n554 = "①源码：renderSetPanel 体内 curElem×" + (setBody.split("curElem").length - 1)
+      + "、全库 curElem " + cwIdx.length + " 处全部在 renderEchoPanel 之后 " + (cwIdx.length > 0 && iEcho0 > 0 && cwIdx.every(ix => ix > iEcho0))
+      + "、回落字面量 \"衍射\" 在位 " + (setBody.indexOf('CHARS[chr] && CHARS[chr].elem) || "衍射"') >= 0)
+      + "｜②elem=\"\" 渲染「不抛 " + (o.miss.err === null) + "、长度 " + o.miss.len + "」"
+      + "｜③属性映射首位{衍射:0.12,冷凝:0.07}：elem 缺失 ⇒ " + o.miss.v + "、elem=衍射 ⇒ " + o.real.v
+      + "、两者 innerHTML 逐字相同 " + o.sameHtml + "、首位 desc/行在位 " + (o.hasDesc && o.hasFirstRow)
+      + "｜④对照臂 elem=冷凝 ⇒ " + o.other.v + "；undefined/null ⇒ " + o.undef.v + " / " + o.nullv.v
+      + "（err " + o.undef.err + "/" + o.nullv.err + "）"
+      + "｜⑤复原：注入残留 " + o.clean.fakeLeft + "、elem " + o.clean.elem + "、first4c 键 " + o.clean.first4cHasKey
+      + "；复原后 elem=\"\" 再渲染 ⇒ err " + o.afterRestore.err + "、值 " + o.afterRestore.v;
+  } catch (e) { n554 = "ERR " + e.message; }
+  add("C554", "renderSetPanel潜伏RefError(v499)", c554, n554);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

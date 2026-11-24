@@ -5443,3 +5443,13 @@ schema S1~S5 全 H=0（W 未增）｜ audit ⑥=0 ⑦=0 ｜ scale-basis 0 ｜ 27
 - **断言 C553**（`test-engine` 549 → **550**）：不升版 + 往返逐字（A 500 / B **Infinity** / C 1000·Lv110、idx 1、mode 状态2、`hpMax Infinity`）+ 旧档回落（队列 0、`cum` 与从没存过档逐位相同）+ 清档 false。反向 2 档真红（`hp` 不归一 ⇒ 0 血；`MON: []` ⇒ 不进档），`html 15b6f858…` / 1,028,180 B 还原。
 - `verify-all --tag v498b` ⇒ **9 通过 / 0 失败 · 36.1s**；两条基线一位未动；**提交 `ffce10c`**；纪律 26 号 **§4.105（D356~D357）**。
 - **未修的潜伏缺陷（另立小批）**：`html:13057` `renderSetPanel` 的 `curElem` 只存在于别的函数局部（`html:13232`）⇒ `CHARS[chr].elem` 为假时抛 `ReferenceError`（浏览器被 `||` 短路掩盖）。
+
+## v499（2026-11-25 · 修 `renderSetPanel` 的 `curElem` 潜伏 ReferenceError —— 1 行级小批）
+
+- **授权口径**：本批**没有用户直接授权**（`role=user` 拍板 0 条）；依据 = 数字助理 2026-11-25 06:59 派单正文。只做「1 处修复 + 1 条断言」，不接机制、不动 UI（UI 走副本线）、不跑 pack。
+- **缺陷实测**：`renderSetPanel()`（`html:13037`）里 `firstElemOf(f, (CHARS[chr] && CHARS[chr].elem) || curElem || "")`，`curElem` 是 `renderEchoPanel()`（`html:13155`）的 `const` 局部 ⇒ elem 为假时 **`ReferenceError: curElem is not defined`**（探针 `noElem.html:0` = 抛在 `innerHTML=` 之前）。60 角色都有 `elem` ⇒ `||` 首项恒真 ⇒ 该名字**从不求值**（潜伏）。正确值 = 角色属性，取不到回落 **`"衍射"`**。
+- **修法**：`|| curElem || ""` → **`|| "衍射"`**（1 行 + 2 行注释）；改后 `html` `AB7607F4…D63A` / 1,028,459 B；默认态（有 elem）**逐位不变**。
+- **断言 C554**（`test-engine` **550 → 551**）：源码静态（执行代码里 `curElem` 0 次，**注释不计**）+ `elem=""` 不抛 + **回落值 = 衍射**（注入 `first.elem={衍射:0.12,冷凝:0.07}` 映射形态 ⇒ 12.0% 且 `innerHTML` 与显式衍射逐字相同）+ 对照臂（冷凝 ⇒ 7.0%；`undefined`/`null` ⇒ 12.0%）+ 注入物删净复原。**反向退档 ⇒ 只有 C554 红**，点名 `ReferenceError: curElem is not defined`，还原 `sha256` 逐位相同。
+- **验收**：`verify-all --tag v499 --json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（指纹 4023/差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` 551、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）；**两条基线 1,089,427 / 2,339,258 一位未动**。
+- **同类扫描（只报不修）**：候选 10 个、**真同类 1 处** = `renderBuffTimeline()`（`html:14250`）引用 `renderBuffStrip()` 的局部 `_teamColsCN`（实测 `ReferenceError`），**全库 0 调用点 = 死代码**；另 9 个是**多声明符 / 匿名形参 / 嵌套同名**误报。处置 = 登记 + 报经理（正解是随死代码一起删，另批）。
+- **纪律**：26 号 **§4.106 / D358~D360**；报告 `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`；**提交 `（见报告 §七）`**。

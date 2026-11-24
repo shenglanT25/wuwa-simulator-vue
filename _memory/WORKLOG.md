@@ -2813,3 +2813,15 @@ KPI 未变（四把不在当前两方案），**51 项全绿**（新增 C49）�
 - **验收**：`verify-all --tag v498b` ⇒ **9 通过 / 0 失败 / 0 跳过 · 36.1s**（指纹 4023/差 0、`baseline-run` 1173/1173、`test-engine` 550、schema H=0 W 75、⑥⑦ 0、踩点 0、domtest 9/9）；两条基线一位未动；`SAVE_VER` 仍 2。
 - **顺带发现（未修，另立小批）**：`html:13057` `renderSetPanel` 里的 `curElem` 是**别的函数局部名**（`html:13232`）⇒ `CHARS[chr].elem` 为假时抛 `ReferenceError`；探针里 `echoCur` 为空会走到，浏览器里被 `||` 短路掩盖。断言里以「`renderSetPanel` 换空函数」隔离。
 - **提交**：**`ffce10c`**（2 files / +181 / −2，显式路径 `git add`）。
+
+## 2026-11-25 · v499  修 `renderSetPanel` 的 `curElem` 潜伏 ReferenceError（1 行级小批）
+
+- **派单**：数字助理 2026-11-25 06:59（本批无 `role=user` 拍板）；硬边界 = **只做这一处修复 + 断言**，不接机制、不动 UI 布局（UI 走副本线）、不跑 pack；08:20 截止（小批，做完收口）。
+- **缺陷（实测）**：`renderSetPanel()`（`html:13037`）引用 `curElem` —— 该名字只在 `renderEchoPanel()`（`html:13155`）里 `const` 声明 ⇒ `CHARS[chr].elem` 为假时抛 `ReferenceError: curElem is not defined`（探针 `{"curElemType":"undefined","noElem":{"err":"ReferenceError: curElem is not defined","html":0}}`）。60 角色都有 `elem` ⇒ `||` 短路 ⇒ 潜伏。
+- **修法**：回落值 `curElem || ""` → **`"衍射"`**（与 `renderEchoPanel.curElem` / `buildCalcSheet.curElem0` / `base.elem` 同口径）；1 行逻辑 + 2 行注释；`html` sha256 **`AB7607F4…D63A` / 1,028,459 B**。
+- **测试**：+**C554** 五组（源码静态注释不计 / `elem=""` 不抛 / 映射形态首位 ⇒ 回落 12.0% 且 innerHTML 与显式衍射逐字相同 / 对照臂冷凝 7.0% + `undefined`·`null` 12.0% / 注入物删净复原）。`test-engine` **550 → 551**。
+- **反向自证**：退回 `|| curElem || ""` ⇒ **只有 C554 红**（其余 550 绿），点名 `ReferenceError: curElem is not defined`；还原后 `sha256` 逐位相同。
+- **验收**：`verify-all --tag v499 --json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（指纹 4023/差 0、`vs-archive` 差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` 551、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）；**两条基线 1,089,427 / 2,339,258 一位未动**。**两档串行**：完全访问档 551 项 exit 0 ＋ 沙箱档子会话（`workspace-write`，见报告 §四）。
+- **同类扫描（只报不修）**：`.jxai\tmp\v499\scan-localrefs.mjs` ⇒ 候选 10、**真同类 1** = `renderBuffTimeline()`（`html:14250`）← `renderBuffStrip()` 的 `_teamColsCN`（实测 `ReferenceError`，**0 调用点 = 死代码**）；9 个误报 = 多声明符 / 匿名形参 / 嵌套同名。→ 报经理，正解是随死代码一起删（另批）。
+- **纪律**：26 号 **§4.106（D358~D360）**；报告 `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`。
+- **提交**：**`（见报告 §七）`**。

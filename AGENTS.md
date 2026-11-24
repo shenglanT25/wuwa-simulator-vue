@@ -1431,3 +1431,15 @@ v361 的 −22,972 / −1,231 是属性过滤生效，都不是退化；必须�
 - **反向 2 档**：读档血量不做归一（`Number(null)=0` ⇒ 0 血）⇒ C553 红；`MON: []` ⇒ C553 红；逐档字节+`sha256` 还原（`html 15b6f858…` / 1,028,180 B）。
 - **纪律**：26 号 **§4.105（D356~D357）**（存档加字段三条铁律｜存档断言必须先破坏现场 + 必须造旧档）；**顺带发现未修**：`html:13057` `renderSetPanel` 的 `curElem` 是别的函数局部名（潜伏 `ReferenceError`，浏览器里被 `||` 短路掩盖）；
 - **提交 `ffce10c`**。
+
+## v499（2026-11-25 · 修 `renderSetPanel` 的 `curElem` 潜伏 ReferenceError —— 1 行级小批：缺陷实测确认 + 最小修复 + 1 条断言 + 全库同类扫描）
+
+- **授权口径**：本批**没有用户直接授权**（`role=user` 拍板 0 条）；执行依据 = 数字助理 2026-11-25 06:59 派单正文（v498b 顺带发现、未修）。范围**只有**「这 1 处修复 + 断言」，不接机制、不动 UI 布局（UI 走副本线）、不跑 pack。
+- **缺陷实测（不照抄行号）**：`renderSetPanel()`（`html:13037`）取首位加成属性那行写的是 `firstElemOf(f, (CHARS[chr] && CHARS[chr].elem) || curElem || "")`，而 `curElem` 是 `renderEchoPanel()`（`html:13155`）里 `const` 的**块级局部变量**（两个平级顶层函数）⇒ `CHARS[chr].elem` 为假时抛 **`ReferenceError: curElem is not defined`**（探针：`noElem.html:0` = 抛在 `el.innerHTML =` 之前、整块面板没渲染）。60 个角色**全有 `elem`** ⇒ `||` 首项恒真 ⇒ 该标识符**从不被求值**（潜伏）。正确取值 = 该角色属性，取不到回落 **`"衍射"`**（判据 = `renderEchoPanel.curElem` / `buildCalcSheet.curElem0` / 角色面板 `base.elem` 三处同口径）。
+- **修法**：`... || curElem || ""` → **`... || "衍射"`**（1 行逻辑 + 2 行注释）；`firstElemOf` / 模板 / 样式 / 别的函数一行未动；改后 `html` sha256 **`AB7607F4…D63A` / 1,028,459 B**。
+- **断言 C554**（`test-engine` **550 → 551**）五组：① 源码静态（`renderSetPanel` 执行代码里 `curElem` **0** 次、全库 `curElem` 都在 `renderEchoPanel` 起点之后、回落字面量 `"衍射"` 在位；**注释不计**）② `elem=""` 不抛 ③ **回落值 = 衍射**（临时注入 `first.elem = {衍射:0.12, 冷凝:0.07}` 的映射形态 ⇒ 缺失 `12.0%` 且整块 `innerHTML` 与显式衍射**逐字相同**）④ 对照臂 `冷凝 ⇒ 7.0%`、`undefined`/`null` ⇒ 都 `12.0%` ⑤ 注入物删净 + `CHARS`/`ECHO_CONFIG`/`echoCur` 复原后再验一次。
+- **反向自证（退回原样）**：退成 `|| curElem || ""` ⇒ **551 项里只有 C554 红**，报文点名 `ReferenceError: curElem is not defined`；还原后 `sha256` 逐位相同。
+- **验收**：`verify-all --tag v499 --json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（指纹 **4023 行/差异 0**、`vs-archive` 差 0、`baseline-run` **1173/1173 · 闸0 ✓ · 闸2 17/17**、`test-engine` **551**、schema **H=0** W 75、⑥⑦ 0、rb 0、踩点 0、`domtest` 9/9）；**两条基线 1,089,427 / 2,339,258 一位未动**（闸1b 三处逐字）。
+- **全库同类扫描（只报不修）**：脚本 `.jxai\tmp\v499\scan-localrefs.mjs`（注释/字符串/正则/**模板文本**置空但 `${}` 内代码保留 → 258 个具名函数体 → 「自己+祖先+顶层」声明表，含解构/匿名形参/多声明符）⇒ **候选 10 个，真同类 1 处**：`renderBuffTimeline()`（`html:14250`）引用 `renderBuffStrip()` 局部 **`_teamColsCN`**（实测 `ReferenceError`），**但该函数全库 0 调用点 = 死代码**；另 9 个全是**多声明符 / 匿名函数形参 / 嵌套同名**三源误报。处置 = 登记 + 报经理（正确去向是随死代码一起删，另批），本批**没顺手修**（硬边界）。
+- **纪律**：26 号 **§4.106 / D358~D360**（「引用别处局部变量」要当一类缺陷守：源码静态 + 两条运行期臂、反向退档点名 `ReferenceError`｜回落值断言必须用「只有映射形态才区分得出」的输入＋对照臂｜同类扫描的噪声三源 + 残余候选逐条定性 + **死代码里的同类点也要报**）。
+- **报告** `_work\v499-curElem修复.md`；备份 `_backup\v499-curElem修复\pre\`；**提交 `（见报告 §七）`**。
