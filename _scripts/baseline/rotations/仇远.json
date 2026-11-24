@@ -186,8 +186,8 @@
  ],
  "why": "最短输出轴（4 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 51582,
-  "cumRaw": 51581.952,
+  "cum": 52469,
+  "cumRaw": 52468.719,
   "hits": [
    {
     "sid": "变1",
@@ -202,16 +202,18 @@
     "idx": 2,
     "dmg": 9184.676,
     "buffIds": [
-     "wp:仇远:top:atk"
+     "wp:仇远:top:atk",
+     "xjtdzl_p3a_仇远"
     ]
    },
    {
     "sid": "a11",
     "idx": 3,
-    "dmg": 8507.051,
+    "dmg": 9393.818,
     "buffIds": [
      "wp:仇远:0",
-     "wp:仇远:top:atk"
+     "wp:仇远:top:atk",
+     "xjtdzl_p3a_仇远"
     ]
    },
    {
@@ -220,7 +222,8 @@
     "dmg": 33890.226,
     "buffIds": [
      "wp:仇远:0",
-     "wp:仇远:top:atk"
+     "wp:仇远:top:atk",
+     "xjtdzl_p3a_仇远"
     ]
    }
   ],

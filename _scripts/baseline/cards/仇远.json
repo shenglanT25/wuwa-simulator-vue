@@ -5,11 +5,11 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-11-23T23:30:24.655Z",
+ "generatedAt": "2026-11-24T00:04:57.763Z",
  "engine": {
-  "git": "ef495ae",
+  "git": "b74fd4f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "783345c1ca612c354656290df1aa0824a24dd61b6288c388232d92fcbf4fb679",
+  "htmlSha": "64902ee900b4511e43ef3a28a98d6f03cfc459c1f1e56f8ea1e6e8300e049843",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
@@ -253,7 +253,8 @@
       }
      ],
      "buffIds": [
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -270,7 +271,8 @@
      ],
      "buffIds": [
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -288,7 +290,8 @@
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -307,7 +310,8 @@
       "ch__2_skilldeep_10",
       "cy_c1_crit",
       "cy_c3_r1",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -327,7 +331,8 @@
       "ch__4_atk_11",
       "cy_c1_crit",
       "cy_c3_r1",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -348,7 +353,8 @@
       "ch__5_defIgnore_12",
       "cy_c1_crit",
       "cy_c3_r1",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -369,7 +375,8 @@
       "ch__5_defIgnore_12",
       "cy_c1_crit",
       "cy_c3_r1",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     }
    ],
@@ -396,48 +403,50 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 32602.042,
+     "dmg": 36000.448,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 32602.042,
+       "dmg": 36000.448,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 1,
-     "dmg": 32602.042,
+     "dmg": 36000.448,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 32602.042,
+       "dmg": 36000.448,
        "auto": 0
       }
      ],
      "buffIds": [
       "cy_c1_crit",
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 2,
-     "dmg": 32602.042,
+     "dmg": 36000.448,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 32602.042,
+       "dmg": 36000.448,
        "auto": 0
       }
      ],
@@ -445,18 +454,19 @@
       "ch__2_skilldeep_10",
       "cy_c1_crit",
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 3,
-     "dmg": 32602.042,
+     "dmg": 36000.448,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 32602.042,
+       "dmg": 36000.448,
        "auto": 0
       }
      ],
@@ -464,18 +474,19 @@
       "ch__2_skilldeep_10",
       "cy_c1_crit",
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 4,
-     "dmg": 35242.311,
+     "dmg": 38915.936,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 35242.311,
+       "dmg": 38915.936,
        "auto": 0
       }
      ],
@@ -484,18 +495,19 @@
       "ch__4_atk_11",
       "cy_c1_crit",
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 5,
-     "dmg": 38171.402,
+     "dmg": 42150.353,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 38171.402,
+       "dmg": 42150.353,
        "auto": 0
       }
      ],
@@ -505,18 +517,19 @@
       "ch__5_defIgnore_12",
       "cy_c1_crit",
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 6,
-     "dmg": 38171.402,
+     "dmg": 42150.353,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 457.2,
-       "dmg": 38171.402,
+       "dmg": 42150.353,
        "auto": 0
       }
      ],
@@ -526,14 +539,15 @@
       "ch__5_defIgnore_12",
       "cy_c1_crit",
       "wp:仇远:0",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=35242.311 / c5=38171.402（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=38915.936 / c5=42150.353（共 3 档）"
   },
   {
    "id": "case/仇远/z21",
@@ -553,82 +567,86 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 11834.17,
+     "dmg": 13392.665,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 11834.17,
+       "dmg": 13392.665,
        "auto": 0
       }
      ],
      "buffIds": [
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 1,
-     "dmg": 11834.17,
+     "dmg": 13392.665,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 11834.17,
+       "dmg": 13392.665,
        "auto": 0
       }
      ],
      "buffIds": [
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 2,
-     "dmg": 11834.17,
+     "dmg": 13392.665,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 11834.17,
+       "dmg": 13392.665,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 3,
-     "dmg": 11834.17,
+     "dmg": 13392.665,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 11834.17,
+       "dmg": 13392.665,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 4,
-     "dmg": 12792.558,
+     "dmg": 14477.267,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 12792.558,
+       "dmg": 14477.267,
        "auto": 0
       }
      ],
@@ -636,18 +654,19 @@
       "ch__2_skilldeep_10",
       "ch__4_atk_11",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 5,
-     "dmg": 13855.784,
+     "dmg": 15680.514,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 13855.784,
+       "dmg": 15680.514,
        "auto": 0
       }
      ],
@@ -656,18 +675,19 @@
       "ch__4_atk_11",
       "ch__5_defIgnore_12",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
      "chain": 6,
-     "dmg": 13855.784,
+     "dmg": 15680.514,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 209.67,
-       "dmg": 13855.784,
+       "dmg": 15680.514,
        "auto": 0
       }
      ],
@@ -676,14 +696,15 @@
       "ch__4_atk_11",
       "ch__5_defIgnore_12",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=12792.558 / c5=13855.784（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=14477.267 / c5=15680.514（共 3 档）"
   },
   {
    "id": "case/仇远/e1",
@@ -714,7 +735,8 @@
       }
      ],
      "buffIds": [
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -731,7 +753,8 @@
      ],
      "buffIds": [
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -749,7 +772,8 @@
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -767,7 +791,8 @@
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -786,7 +811,8 @@
       "ch__2_skilldeep_10",
       "ch__4_atk_11",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -806,7 +832,8 @@
       "ch__4_atk_11",
       "ch__5_defIgnore_12",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -826,7 +853,8 @@
       "ch__4_atk_11",
       "ch__5_defIgnore_12",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     }
    ],
@@ -864,7 +892,8 @@
       }
      ],
      "buffIds": [
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -881,7 +910,8 @@
      ],
      "buffIds": [
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -899,7 +929,8 @@
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -917,7 +948,8 @@
      "buffIds": [
       "ch__2_skilldeep_10",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -936,7 +968,8 @@
       "ch__2_skilldeep_10",
       "ch__4_atk_11",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -956,7 +989,8 @@
       "ch__4_atk_11",
       "ch__5_defIgnore_12",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     },
     {
@@ -976,7 +1010,8 @@
       "ch__4_atk_11",
       "ch__5_defIgnore_12",
       "cy_c1_crit",
-      "wp:仇远:top:atk"
+      "wp:仇远:top:atk",
+      "xjtdzl_p3a_仇远"
      ]
     }
    ],
@@ -2231,6 +2266,835 @@
     ]
    },
    "note": "维度②「吃」：仇远延1【出其不趋】「下一个登场角色声骸技能伤害加深 50%/14s」（cy_outro_skilldeep，本轮新补的缺失条目）。实测 ×1.5000 = 加深区 1+0.50（空面板 base deep=0，比值就是纯公式）",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/仇远~西格莉卡/z11/mateWearsMeNot",
+   "kind": "source",
+   "target": "西格莉卡",
+   "targetSkill": "z11",
+   "panels": [
+    {
+     "chr": "仇远",
+     "spec": {
+      "key": "仇远",
+      "set": "xjtdzl",
+      "setName": "息界同调之律",
+      "setAlt": [
+       "愿戴荣光之旅",
+       "啸谷长风"
+      ],
+      "weaponName": "裁竹",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动增伤",
+       "3★气动增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 963,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 愿戴荣光之旅 / 啸谷长风",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "西格莉卡",
+     "spec": {
+      "key": "西格莉卡",
+      "set": "sxbazm",
+      "setName": "听唤语义之愿",
+      "setAlt": [],
+      "weaponName": "昭日译注",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动伤害加成+共鸣效率",
+       "3★气动伤害加成+共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动伤害加成+共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动伤害加成+共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1025,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "仇远": 0,
+    "西格莉卡": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "仇远",
+     "skill": "q01"
+    },
+    {
+     "t": 1.2,
+     "chr": "西格莉卡",
+     "skill": "z11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1.2,
+     "chr": "西格莉卡",
+     "skill": "z11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 5993.01,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 132.51,
+      "dmg": 5993.01,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 5993.01,
+    "soloHits": 1,
+    "targetBuffIds": [
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er"
+    ],
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "★ v483 白吃卡：**队里有人穿【息界同调之律】、受益者没穿 ⇒ 精确 ×1**。仇远 q01（声骸技能）只开他自己那条 `xjtdzl_p3a_仇远` 窗（4 秒）；西格莉卡（换成 `sxbazm`）在窗内打 z11（重击伤害）必须**吃/中侧绝对伤害 == 对照侧、比值精确 ×1、账本无 `xjtdzl` id**。若把条目写成裸 `chr:\"*\"`（= 「队里有人穿」，v465 踩过的白吃写法）或摘掉 `fromSet`，她会白吃 +30%。",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/仇远~西格莉卡/z11/mateBothWear",
+   "kind": "source",
+   "target": "西格莉卡",
+   "targetSkill": "z11",
+   "panels": [
+    {
+     "chr": "仇远",
+     "spec": {
+      "key": "仇远",
+      "set": "xjtdzl",
+      "setName": "息界同调之律",
+      "setAlt": [
+       "愿戴荣光之旅",
+       "啸谷长风"
+      ],
+      "weaponName": "裁竹",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动增伤",
+       "3★气动增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 963,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.72,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": "引擎未建模混搭（2+2）：官方备选 愿戴荣光之旅 / 啸谷长风",
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "西格莉卡",
+     "spec": {
+      "key": "西格莉卡",
+      "set": "xjtdzl",
+      "setName": "听唤语义之愿",
+      "setAlt": [],
+      "weaponName": "昭日译注",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★气动伤害加成+共鸣效率",
+       "3★气动伤害加成+共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动伤害加成+共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "气动伤害加成+共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 1025,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.22,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 1.356
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "仇远": 0,
+    "西格莉卡": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "仇远",
+     "skill": "q01"
+    },
+    {
+     "t": 1,
+     "chr": "西格莉卡",
+     "skill": "e11"
+    },
+    {
+     "t": 1.6,
+     "chr": "西格莉卡",
+     "skill": "z11"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1,
+     "chr": "西格莉卡",
+     "skill": "e11"
+    },
+    {
+     "t": 1.6,
+     "chr": "西格莉卡",
+     "skill": "z11"
+    }
+   ],
+   "expect": {
+    "targetDmg": 7445.346,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 3,
+      "mult": 132.51,
+      "dmg": 7445.346,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 7445.346,
+    "soloHits": 1,
+    "targetBuffIds": [
+     "wp:西格莉卡:0",
+     "wp:西格莉卡:1",
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er",
+     "xjtdzl_p3a_西格莉卡"
+    ],
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "★ v483 两人同穿卡：**同队两人穿同一套、各开各的窗、各吃各的**。仇远 q01 与西格莉卡 e11 各自开一条 4 秒窗（两个实例 `xjtdzl_p3a_仇远` / `xjtdzl_p3a_西格莉卡`，窗口与账本各自独立）⇒ 她 1.6 秒后的 z11 只吃自己那条 +0.30：**吃/中侧绝对伤害 == 对照侧（solo 同样穿这套）、比值精确 ×1**。摘掉 `Engine.Buff.selfSetOwnedBy`（判据恒真）⇒ 她吃 0.30+0.30 = +0.60，绝对值当场翻档。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

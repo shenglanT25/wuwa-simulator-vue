@@ -522,8 +522,8 @@
  ],
  "why": "【语义共鸣】「满 6 层」档 —— 6 个**不同 code** 的施放声骸技能（西格莉卡 q / 仇远 z11·z21·e1 / 坎特蕾拉 e11·a31，全库 castTypes 含「声骸」的 code 只有这 7 个 + q）⇒ 层数顶到 6：每层 气动+3%/声骸技能增伤+3%（全队），满 6 层再给她自己两条 +30%（气动 / 声骸技能增伤）。末两行**故意一行是声骸技能（e11）、一行不是（r1）**：r1 只该吃气动那条、**不该吃声骸技能增伤那条** ⇒ 把 `zone:\"skill\", type:\"声骸\"` 的类型过滤也钉住",
  "expect": {
-  "cum": 262718,
-  "cumRaw": 262717.565,
+  "cum": 267674,
+  "cumRaw": 267674.466,
   "hits": [
    {
     "sid": "a01",
@@ -550,23 +550,25 @@
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 32941.883,
+    "dmg": 36340.289,
     "buffIds": [
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xg_pass_qd",
-     "xg_pass_sh"
+     "xg_pass_sh",
+     "xjtdzl_p3a_仇远"
     ]
    },
    {
     "sid": "z21",
     "idx": 4,
-    "dmg": 15262.859,
+    "dmg": 16821.353,
     "buffIds": [
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xg_pass_qd",
-     "xg_pass_sh"
+     "xg_pass_sh",
+     "xjtdzl_p3a_仇远"
     ]
    },
    {
@@ -577,7 +579,8 @@
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xg_pass_qd",
-     "xg_pass_sh"
+     "xg_pass_sh",
+     "xjtdzl_p3a_仇远"
     ]
    },
    {
