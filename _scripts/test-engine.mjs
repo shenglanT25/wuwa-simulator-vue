@@ -29308,6 +29308,68 @@ ${INJ}
   } catch (e) { n556 = "ERR " + e.message; }
   add("C556", "布兰特C4治疗链门(J-49/v500)", c556, n556);
 
+  // ============================================================
+  //  C557 · J-70（v501）：`enter` / `defeat` / `manual` 三档吃 `offBuffs`（经理 2026-11-25 07:24 裁决）
+  //    口径：`offBuffs` = 「用户在界面把某条 buff 关掉了」⇒ **不该因为触发档位不同而漏关**。
+  //    判据同源：复用 v500 的 `offIds` 通路（`_writeBuffs` 里的 `_isOff`），**不新造第二套**。
+  //    · `enter` / `defeat`：两档都**有 buff 写入口**（`_writeBuffs`）⇒ 由**派发点**把本次事件所在行的
+  //      `ev._offBuffIds` 透传进 hooks，再由各自的 env 交给 `_writeBuffs`（与命中档同一份名单、同一时刻语义）。
+  //    · `manual`：**该档没有 buff 写入口**（`Mech.manual` 只跑 `_steps`，连 `buffMap` 都不接）
+  //      ⇒ **不适用**，如实登记、不硬造（判据 = 源码层 manual 函数体内 `_writeBuffs` 出现 0 次）。
+  //    三臂都用**注入的临时规则**（跑完 `D.rules.length` 复位），不依赖真实的链/资源条件：
+  //      `__t_enter_off` / `__t_defeat_off`（各写一条 `zone:"atk"` buff）+ `__t_manual_off`（只用来证明 manual 不写）。
+  // ============================================================
+  let c557 = false, n557 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丹瑾');
+      var D = DATA_STATES['丹瑾'];
+      var bakLen = D.rules.length;
+      var bw = function(){ return new Map(); };
+      D.rules.push({ on:'enter',  buff:[{ id:'__t_enter_off',  zone:'atk', value:0.5, dur:30, forChr:['丹瑾'], name:'t' }], why:'C557 注入' });
+      D.rules.push({ on:'defeat', buff:[{ id:'__t_defeat_off', zone:'atk', value:0.5, dur:30, forChr:['丹瑾'], name:'t' }], why:'C557 注入' });
+      D.rules.push({ on:'manual', buff:[{ id:'__t_manual_off', zone:'atk', value:0.5, dur:30, forChr:['丹瑾'], name:'t' }], why:'C557 注入' });
+      var out = { injected: D.rules.length - bakLen };
+      try {
+        var map = Mech.initTeam(['丹瑾'], function(){ return false; });
+        var ts = {};
+        var m1 = bw(); Mech.enter(map, 0, ts, { buffMap: m1 });
+        var m2 = bw(); Mech.enter(map, 0, ts, { buffMap: m2, offIds: ['__t_enter_off'] });
+        out.enter = [m1.has('__t_enter_off'), m2.has('__t_enter_off')];
+        var k = [{ t:10, src:'hit', chr:'丹瑾', dealt:5, over:0 }];
+        var m3 = bw(); Mech.onDefeat(map, k, ts, { buffMap: m3 });
+        var m4 = bw(); Mech.onDefeat(map, k, ts, { buffMap: m4, offIds: ['__t_defeat_off'] });
+        out.defeat = [m3.has('__t_defeat_off'), m4.has('__t_defeat_off')];
+        // manual：连 buffMap 都不接 ⇒ 注入的 buff 不会出现（且不影响别的档）
+        var m5 = bw(); Mech.manual(map, { t:0, chr:'丹瑾', skill:'a01' }, 0, 1, true);
+        out.manual = [m5.has('__t_manual_off'), m5.size];
+      } finally { D.rules.length = bakLen; }
+      out.after = D.rules.length;
+      return JSON.stringify(out);
+    })()`));
+    const src557 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const disp557 = (src557.match(/offIds: ev\._offBuffIds/g) || []).length;
+    const env557 = (src557.match(/offIds: \(hooks && hooks\.offIds/g) || []).length;
+    const mStart = src557.indexOf("function manual(map, ev2, t, preVal, flag)");
+    const mEnd = src557.indexOf("\n      function ", mStart + 10);
+    const manualBody557 = (mStart >= 0 && mEnd > mStart) ? src557.slice(mStart, mEnd) : "";
+    const manualNoWrite557 = manualBody557.length > 0
+      && manualBody557.indexOf("_writeBuffs") < 0 && manualBody557.indexOf("buffMap") < 0;
+    const ok557 = o.injected === 3
+      && o.enter[0] === true && o.enter[1] === false        // enter：不关就写、关掉不写
+      && o.defeat[0] === true && o.defeat[1] === false     // defeat：同上
+      && o.manual[0] === false && o.manual[1] === 0        // manual：注入的 buff 一条也不会被写
+      && manualNoWrite557                                   // 源码：manual 档没有 buff 写入口
+      && disp557 >= 2 && env557 >= 2;                       // 两档的透传都在位（判据同源）
+    c557 = ok557;
+    n557 = `①enter：不关=${o.enter[0]}（写入）/ 关=${o.enter[1]}（不写）`
+      + `｜②defeat：不关=${o.defeat[0]} / 关=${o.defeat[1]}`
+      + `｜③manual：该档无 buff 写入口 ⇒ 注入的 buff 也不写=${o.manual[0]}、buffMap 条数 ${o.manual[1]}、源码「manual 体内 _writeBuffs/buffMap 0 次」=${manualNoWrite557}`
+      + `｜④判据同源：派发点透传 ${disp557} 处、env 接 offIds ${env557} 处（复用 v500 的 _isOff，不新造）`
+      + `｜⑤注入物删净：注入 ${o.injected} 条、复原后 rules.len=${o.after}`;
+  } catch (e) { n557 = "ERR " + e.message; }
+  add("C557", "enter_defeat_manual吃offBuffs(J-70/v501)", c557, n557);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

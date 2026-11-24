@@ -5622,6 +5622,8 @@
               const env = _env(st.res, targetState, t, {
                 chain: st.chain, segs: 1, mode: _modeOf(st), resCol: 0,
                 evChr: who, killSrc: src, hasBuff: _buffHas(hooks),
+                // ★ v501ï¼J-70ï¼ï¼è¿ä¸¤æ¡£ä¹åãæ¬è¡å¼ºå¶ä¸è§¦åã
+                offIds: (hooks && hooks.offIds && hooks.offIds.length) ? hooks.offIds.slice() : []
               }, st);
               if (rule.if && !_num(rule.if, env)) continue;
               if (rule.gate) {
@@ -6493,6 +6495,8 @@
             const env = _env(st.res, targetState, t, {
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: 1, mode: _modeOf(st), resCol: 0, hasBuff: _buffHas(hooks),
+                // ★ v501ï¼J-70ï¼ï¼è¿ä¸¤æ¡£ä¹åãæ¬è¡å¼ºå¶ä¸è§¦åã
+                offIds: (hooks && hooks.offIds && hooks.offIds.length) ? hooks.offIds.slice() : []
             }, st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
@@ -8843,7 +8847,7 @@
           const _enterT = _combatAt[_combatIdx];
           while (_combatIdx < _combatAt.length && _combatAt[_combatIdx] <= (ev.t || 0) + 1e-9) _combatIdx++;
           if (_mech.size && window.Mech && Mech.enter) {
-            Mech.enter(_mech, _enterT, targetState, { duet: duet, buffMap: buffMap });
+            Mech.enter(_mech, _enterT, targetState, { duet: duet, buffMap: buffMap, offIds: ev._offBuffIds });   // v501（J-70）
             enterCount++;
           }
         }
@@ -9872,7 +9876,7 @@
           const _kills = Mon.pending();
           if (_kills.length) {
             if (window.Mech && _mech && _mech.size && Mech.onDefeat) {
-              Mech.onDefeat(_mech, _kills, targetState, { buffMap: buffMap });
+              Mech.onDefeat(_mech, _kills, targetState, { buffMap: buffMap, offIds: ev._offBuffIds });   // v501（J-70）
             }
             Mon.clearPending();
           }

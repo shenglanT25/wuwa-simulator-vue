@@ -5444,6 +5444,18 @@ schema S1~S5 全 H=0（W 未增）｜ audit ⑥=0 ⑦=0 ｜ scale-basis 0 ｜ 27
 - `verify-all --tag v498b` ⇒ **9 通过 / 0 失败 · 36.1s**；两条基线一位未动；**提交 `ffce10c`**；纪律 26 号 **§4.105（D356~D357）**。
 - **未修的潜伏缺陷（另立小批）**：`html:13057` `renderSetPanel` 的 `curElem` 只存在于别的函数局部（`html:13232`）⇒ `CHARS[chr].elem` 为假时抛 `ReferenceError`（浏览器被 `||` 短路掩盖）。
 
+## v501（2026-11-25 · **J-70：`enter` / `defeat` / `manual` 三档吃 `offBuffs`**（经理 07:24 裁决）—— 「关掉」不因触发档位而漏；`manual` 档证得无写入口 ⇒ 不适用）
+
+- **授权口径**：**没有用户直接授权**（`role=user` 0 条）；执行依据 = 经理 2026-11-25 07:24 裁决。**UI/DOM/样式一个字符未改**。
+- **改了什么（4 处 html）**：两个**唯一派发点**（`Mech.enter` / `Mech.onDefeat`）各补 `offIds: ev._offBuffIds`；两档各自的 `env` 补 `offIds: (hooks && hooks.offIds && hooks.offIds.length) ? hooks.offIds.slice() : []`。**判据同源**：复用 v500 的 `_isOff`，没有第二套；名单仍只有 `ev._offBuffIds` 一份。
+- **三档**：`enter` **有** buff 写入口（真数据实例 = 达妮娅 ㉑ `dania_entropy_atk`，条件 `res.huan`）⇒ 已接；`defeat` **有**（今天 0 实例，两条 defeat 规则只 `set`/`gain`）⇒ 已接并在位；`manual` **没有**（`manual()` 里 `_writeBuffs`/`buffMap` 各 **0** 次，只跑 `_steps`）⇒ **不适用，如实登记**（不硬造，D365）。
+- **断言 C557**（553 → **554**）：注入 3 条临时规则（跑完 `rules.length` 复位）⇒ `enter` 不关 `true`/关 `false`；`defeat` 不关 `true`/关 `false`；`manual` 注入的 buff 也不写（`buffMap.size 0`）+ 源码判据；判据同源（派发点 2 处、env 2 处）。
+- **反向自证 REV3**：摘掉两处 env 的 `offIds` ⇒ **失败 1 项 / 共 554**（`①enter：关=true ②defeat：关=true ④env 接 offIds 0 处`）；还原 `html` **5B36124D…1348 1E / 1,032,740 B** 逐位相同。
+- **★ 两条预设基线一位未动**：**1,089,427 / 2,339,258**（闸1b 三处逐字）；`baseline-run` **1173/1173 · 漂移 0** ⇒ **没有跑 `baseline-gen`**。
+- **0 影响的性质**：指纹/`vs-archive` = **构造性**（指纹轴无 `buffStates`，且达妮娅进场形态是布景 `res.bu`、`res.huan` 不成立）；卡网 1173/1173 = **条件不达**（无「enter/defeat 写 buff + 该行关掉」的组合）；`manual` = **结构性不适用**。
+- **验收**：`verify-all --tag v501 --vs-archive _backup\v500\post\fp-archive-004cbbe.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 36.1s**（指纹 4023/差 0、`vs-archive` 差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` **554 项**、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）。两档 `test-engine`：完全访问档 554/exit 0；沙箱档子会话 **`f7d5084f28fa459235`**。
+- **纪律** 26 号 **§4.108 / D364~D366**（关掉不因档位而漏｜没有写入口的档要先证再登记、并源码钉住｜零实例机制也要先装闸、断言能造实例且注入物删净）。报告 `_work\v501-J70三档offBuffs.md`；112 号 **§7.25**；备份 `_backup\v501\pre\`。
+
 ## v500（2026-11-25 · **J-64「规则侧 buff 吃 `offBuffs`」（改 html 引擎逻辑）＋ J-49「布兰特 C4 治疗」= 新原语 `heal.chainMin`** —— 一份名单两个消费面收口；两条预设基线一位不动、卡网零漂移）
 
 - **授权口径**：本批**没有用户直接授权**（`role=user` 拍板 0 条）；执行依据 = 数字助理 2026-11-25 07:11 派单正文（其中「**本批授权改 html（最小改动）**」= J-64 的授权）。依据链 = 112 号 **J-64**（v494 登记）/ **J-49**（v486 登记）。
