@@ -203,14 +203,15 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 241432,
-  "cumRaw": 241432.05,
+  "cum": 253205,
+  "cumRaw": 253204.982,
   "hits": [
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 3634.748,
+    "dmg": 3773.669,
     "buffIds": [
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -218,9 +219,10 @@
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 2200.622,
+    "dmg": 2284.73,
     "buffIds": [
      "ch__5_atk_44",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -228,11 +230,12 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 28076.841,
+    "dmg": 29116.415,
     "buffIds": [
      "ch__3_cdm_42",
      "ch__5_atk_44",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -240,11 +243,12 @@
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 11012.769,
+    "dmg": 11420.528,
     "buffIds": [
      "ch__3_cdm_42",
      "ch__5_atk_44",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -252,12 +256,13 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 103250.319,
+    "dmg": 107073.268,
     "buffIds": [
      "ch__3_cdm_42",
      "ch__4_skill_43",
      "ch__5_atk_44",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL"
@@ -266,12 +271,13 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 11601.888,
+    "dmg": 12031.46,
     "buffIds": [
      "ch__3_cdm_42",
      "ch__4_skill_43",
      "ch__5_atk_44",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL"
@@ -280,13 +286,15 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 16996.835,
+    "dmg": 18258.808,
     "buffIds": [
      "ch__2_atk_41",
      "ch__3_cdm_42",
      "ch__4_skill_43",
      "ch__5_atk_44",
      "jy_c3_crit",
+     "jy_pass_atk",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL",
@@ -296,7 +304,7 @@
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 64658.028,
+    "dmg": 69246.104,
     "buffIds": [
      "ch__2_atk_41",
      "ch__3_cdm_42",
@@ -304,6 +312,8 @@
      "ch__5_atk_44",
      "jy_c3_crit",
      "jy_c5_mult",
+     "jy_pass_atk",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL",

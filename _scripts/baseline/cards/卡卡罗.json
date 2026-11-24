@@ -5,9 +5,9 @@
  "canonKey": "卡卡罗",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-24T18:29:29.748Z",
+ "generatedAt": "2026-11-24T18:55:31.263Z",
  "engine": {
-  "git": "4dce4e6",
+  "git": "ea9eff8",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
@@ -251,6 +251,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     },
@@ -268,6 +269,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     },
@@ -285,6 +287,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     },
@@ -302,6 +305,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     },
@@ -319,6 +323,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     },
@@ -336,6 +341,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     },
@@ -353,6 +359,7 @@
      ],
      "buffIds": [
       "ckml_p5a_卡卡罗",
+      "kk_pass_skill",
       "wp:卡卡罗:top:er"
      ]
     }
@@ -1351,6 +1358,7 @@
     "soloHits": 1,
     "targetBuffIds": [
      "ckml_p5a_卡卡罗",
+     "kk_pass_skill",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:卡卡罗:top:er"

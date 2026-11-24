@@ -203,46 +203,51 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 128285,
-  "cumRaw": 128284.828,
+  "cum": 134499,
+  "cumRaw": 134499.372,
   "hits": [
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 3634.748,
+    "dmg": 3773.669,
     "buffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:top:elem:ALL"
     ]
    },
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 2172.602,
+    "dmg": 2255.639,
     "buffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:top:elem:ALL"
     ]
    },
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 21997.51,
+    "dmg": 22838.26,
     "buffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:top:elem:ALL"
     ]
    },
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 8521.098,
+    "dmg": 8846.776,
     "buffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:top:elem:ALL"
     ]
    },
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 54494.943,
+    "dmg": 56577.753,
     "buffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -250,8 +255,9 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 8081.008,
+    "dmg": 8389.866,
     "buffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -259,8 +265,10 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 11404.733,
+    "dmg": 12349.66,
     "buffIds": [
+     "jy_pass_atk",
+     "jy_pass_cdm",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL",
      "xgcf_p5_忌炎"
@@ -269,8 +277,10 @@
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 17978.187,
+    "dmg": 19467.75,
     "buffIds": [
+     "jy_pass_atk",
+     "jy_pass_cdm",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL",
      "xgcf_p5_忌炎"

@@ -8644,7 +8644,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var N = ['忌炎','吟霖','卡卡罗','白芷','丹瑾','凌阳','秋水','桃祈','渊武','莫特斐','维里奈','安可','鉴心','秧秧','散华'];
       var need = BUFFS.filter(function(b){ return N.indexOf(b.chr)>=0 && b.needFlag; })
-                      .map(function(b){ return b.chr+'C'+b.chain+'|'+b.id; });
+                      .map(function(b){ return b.chr+'C'+(b.chain == null ? '-' : b.chain)+'|'+b.id; });
       // 这些必须是「纯记录/无伤害」：utility 条目一个都不该再要求勾选
       var utilNeed = BUFFS.filter(function(b){ return N.indexOf(b.chr)>=0 && b.needFlag && b.zone==='utility'; })
                           .map(function(b){ return b.id; });
@@ -8655,7 +8655,11 @@ export async function runAll() {
     //     条件门 → 由 10 条变 **11 条**（这正是 62 号的第二项）。
     const want = ['安可C1|ake_c1_elem','白芷C2|ch__2_elem_71','白芷C6|ch__6_elem_72','丹瑾C2|dj_c2_dmg',
                   '丹瑾C4|dj_c4_crit','丹瑾C5|dj_c5_low','卡卡罗C3|kk_c3_elem','散华C3|sh_c3_dmg',
-                  '凌阳C3|ch__3_skill_55','凌阳C3|ch__3_skill_56','吟霖C5|yl_c5_mult'].sort();
+                  '凌阳C3|ch__3_skill_55','凌阳C3|ch__3_skill_56','吟霖C5|yl_c5_mult',
+                  // ★ v493（纯接线 B-11/B-01）：三条**固有技能**的真条件门（都带 cond + condText，链 = null）——
+                  //   吟霖【目标专注】两个半边（目标带【缚罪标记】）、丹瑾【绯光】前半（这一击由【闪避反击·逐影】触发）。
+                  //   判据语义不变：仍然是「15 人里除真条件门之外，一条需要勾选的门都没有」。
+                  '丹瑾C-|dj_pass_gz','吟霖C-|yl_pass_focus_atk','吟霖C-|yl_pass_focus_dmg'].sort();
     c284 = JSON.stringify(o.need.slice().sort()) === JSON.stringify(want) && o.utilNeed.length === 0;
     n284 = "15 人 remaining 门 " + o.need.length + " 条（utility 再要求勾选 " + o.utilNeed.length + " 条，应 0）｜"
       + o.need.join("、") + "｜全库 needFlag 合计 " + o.all + " 条";
@@ -23788,7 +23792,7 @@ ${INJ}
   //  六组：① 形状（**2 条**、id 模板、`wear`、无 `skills`/`team`、旧复制 0 条）
   //        ② 卡卡罗官方轴：e1 只开第 2 层、z11 两层都在（+0.30）、20 秒后过期
   //        ③ 单层鉴别：摘掉任一层 ⇒ z11 只掉 0.15
-  //        ④ 套装门：换 xmzs ⇒ 一条都不出（卡网 `ckOff` = 改前绝对值 165,249.231）
+  //        ④ 套装门：换 xmzs ⇒ 一条都不出（卡网 `ckOff` = 165,249.231；★ v493 起 **169,194.636**
   //        ⑤ 单层穿戴者（渊武的轴里只有共鸣技能 ⇒ 只 1 层）
   //        ⑥ **v473 收益/白吃**：名单外的 `漂泊者-导电` 穿 ckml 应吃到（对惰性 `xmzs` 对照 +7.58%）；
   //           队里有人穿、受益者没穿 ⇒ 精确 ×1、账本无 ckml id
@@ -23861,7 +23865,7 @@ ${INJ}
       const rep = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
       const r1 = rep(c1), r2 = rep(c2);
       return Math.abs(r1.cum - c1.expect.cumRaw) < 5e-4 && Math.abs(r2.cum - c2.expect.cumRaw) < 5e-4
-        && Math.abs(c2.expect.cumRaw - 165249.231) < 5e-4
+        && Math.abs(c2.expect.cumRaw - 169194.636) < 5e-4
         && r2.hits.every((h) => noCk(h))
         && has470(r1.hits[3], CKof("卡卡罗", "a")) && has470(r1.hits[3], CKof("卡卡罗", "b"))
         && has470(r1.hits[2], CKof("卡卡罗", "b")) && !has470(r1.hits[2], CKof("卡卡罗", "a"));
@@ -24051,7 +24055,9 @@ ${INJ}
   //  ★ v473：2 条逐穿戴者复制（忌炎/秧秧）→ **1 条** `xgcf_p5_{chr}`（`chr:"*"` + `wear:true` + id 模板）
   //    ⇒ 实例 id 仍是 `xgcf_p5_忌炎` / `xgcf_p5_秧秧`（账本逐字相同）⇒ 等价重构（卡网零漂移零重锁）。
   //  四组：① 形状（1 条、id 模板、wear、无 skills/team、旧复制 0 条）
-  //        ② 忌炎轴：变1 当刻起吃 0.30、25 秒后过期｜③ 套装门：换 lyjs 一条不出（`xgOff` = 改前绝对值 124,349.615）
+  //        ② 忌炎轴：变1 当刻起吃 0.30、25 秒后过期｜③ 套装门：换 lyjs 一条不出（`xgOff` = 124,349.615；
+  //           ★ v493 起 **130,238.112** —— 忌炎新接了固有【蕴风集流】暴伤+12%（命中刷新）与【垂天平澜】攻击+10%，
+  //           本轴 8 行整段同乘、变1/延1 再多一层攻击桶；判据语义（「换 lyjs ⇒ 一条 xgcf 都不出」）一字未动）
   //        ④ **v473 收益/白吃**：名单外的 `漂泊者-气动` 穿 xgcf 应吃到（对惰性 `lyjs` 对照 +15.81%）；
   //           队里有人穿、受益者没穿 ⇒ 精确 ×1、账本无 xgcf id
   let c505 = false, n505 = "";
@@ -24094,7 +24100,7 @@ ${INJ}
       const rep = (c) => withSpecs470(c.panels.map((p) => ({ ...p.spec, chain: c.chain })), () => axis470(c.rows.map(full470)));
       const r1 = rep(c1), r2 = rep(c2);
       return Math.abs(r1.cum - c1.expect.cumRaw) < 5e-4 && Math.abs(r2.cum - c2.expect.cumRaw) < 5e-4
-        && Math.abs(c2.expect.cumRaw - 124349.615) < 5e-4
+        && Math.abs(c2.expect.cumRaw - 130238.112) < 5e-4
         && r2.hits.every((h) => noXg(h)) && has470(r1.hits[6], XGof("忌炎"));
     })();
     const repRot505 = (file) => {
@@ -27620,6 +27626,237 @@ ${INJ}
       + `dj ${rD1.expect.cum}/${rD0.expect.cum}、mtf ${rM1.expect.cum}/${rM0.expect.cum} ⇒ ${cardOK536}`;
   } catch (e) { n536 = "ERR " + e.message; }
   add("C536", "纯接线五条固有(v492)", c536, n536);
+
+  //  C537 · M3 剩余 · 纯接线六条（v493 · v492 §10「未做交接」清单 B-23/B-06/B-03/B-11/B-22/B-01）
+  // --------------------------------------------------------------------------
+  //  六条（七条静态条目，B-11 一句话两个半边）全部 = `skill[]` 里 `type:"固有技能"` 那一条，原文见 BUFFS 注释：
+  //    · `jy_pass_cdm`        忌炎【蕴风集流】`1404.json` skill[7]「攻击命中目标时，忌炎的暴击伤害提升12%，持续8秒」
+  //                           ⇒ `zone:"cdm"` + `skill:"任意"` + `dur:8`（命中刷新由 triggerBuffs 的 max(end) 天然成立）
+  //    · `jy_pass_atk`        忌炎【垂天平澜】skill[6]「施放变奏技能攻其不备后，忌炎的攻击提升10%，持续15秒」⇒ `atk`+`变1`
+  //    · `kk_pass_skill`      卡卡罗【喋血觉悟】`1301.json` skill[6]「施放重击「仁慈」时，共鸣解放伤害加成提升10%／15秒」
+  //                           ⇒ `zone:"skill"` + `type:"共鸣解放"` + 触发 `z11`
+  //    · `ly_pass_dmg`        凌阳【狮班免掠，逢场避让】`1104.json` skill[6]「变奏技能出洞·睡狮蛰醒的伤害提升50%」
+  //                           ⇒ `zone:"dmg"` + `onlySkills:["变1"]` + `dur:999`（原文无条件常驻）
+  //    · `yl_pass_focus_dmg`  吟霖【目标专注】`1302.json` skill[7] 前半「召雷磁爆命中带缚罪标记的目标伤害提升10%」
+  //                           ⇒ `zone:"dmg"` + `onlySkills:["e11"]` + `dur:0`（只作用那一击）+ cond/needFlag
+  //    · `yl_pass_focus_atk`  同句后半「触发该效果时攻击提升10%，持续4秒」⇒ `zone:"atk"` + `dur:4` + cond/needFlag
+  //    · `dj_pass_gz`         丹瑾【绯光】`1602.json` skill[6] 前半「以闪避反击·逐影触发的共鸣技能朱蚀伤害提升20%」
+  //                           ⇒ `zone:"dmg"` + `onlySkills:["e11","e12"]` + cond/needFlag（术语 `闪避反击` 本批新增）
+  //  ★ 归因口径（D187，全部可自算）：cdm 型 ΔcritExp == 0.12 × 本面板暴击率（暴击率由「同一条目 value 0.24」那一档
+  //    的 ΔcritExp/0.24 反解，**线性关系**是第二条独立读数，不是把 0.12 抄回去）；atk 型 Δatk == 0.10 × 白字攻击；
+  //    dmg/skill 型 ΔdmgMult == value 且 dmg 比值 == 1 + value/该行 dmgMult（摘掉条目那一档的 dmgMult）。
+  //  ★ 「0」的三处性质分开写：丹瑾/吟霖的**官方轴 Δ0 = 条件不达**（条件列默认不填 ⇒ needFlag 挡住）；
+  //    忌炎 cdm 的 `dur` **结构性不可观测**（任意命中自开/续窗 ⇒ 8 与 999 同值）。
+  //  八组：①形状（七条 + 术语）／②忌炎 cdm 自算（含线性反解）／③忌炎 atk 自算／④卡卡罗 skill+type 自算／
+  //        ⑤凌阳 dmg+onlySkills 自算（含摘 onlySkills 反向）／⑥吟霖条件门两半（门开/门关 + 摘门反向）／
+  //        ⑦丹瑾条件门（门开/门关）／⑧卡侧（8 张新轴 + 1 张白吃卡 + 观测行与内存臂一致）。
+  let c537 = false, n537 = "";
+  try {
+    const J537 = (x) => JSON.stringify(x);
+    // ---- ① 形状 ----
+    const sh537 = JSON.parse(run(`(function(){
+      var want = ['jy_pass_cdm','jy_pass_atk','kk_pass_skill','ly_pass_dmg','yl_pass_focus_dmg','yl_pass_focus_atk','dj_pass_gz'];
+      var a = window.DATA_BUFFS || [], o = {};
+      want.forEach(function(id){
+        var b = a.filter(function(x){ return x.id === id; })[0] || null;
+        o[id] = b && { chr:b.chr, skills:b.skills || null, skill:(b.skill === undefined ? null : b.skill),
+          dur:b.dur, zone:b.zone, elemType:b.elemType || null, type:b.type || null, onlySkills:b.onlySkills || null,
+          value:b.value, needFlag:!!b.needFlag, cond:b.cond || null, condText:b.condText || null,
+          team:!!b.team, forChr:b.forChr || null, scope:b.scope || null, chain:b.chain || null };
+      });
+      o.count = want.filter(function(id){ return a.filter(function(x){ return x.id === id; }).length === 1; }).length;
+      o.term = !!((window.DATA_COND_TERMS || {})['闪避反击']);
+      return JSON.stringify(o);
+    })()`));
+    const s537 = sh537;
+    const shape537 = sh537.count === 7 && sh537.term === true
+      && s537.jy_pass_cdm.chr === "忌炎" && s537.jy_pass_cdm.zone === "cdm" && s537.jy_pass_cdm.dur === 8
+      && s537.jy_pass_cdm.skill === "任意" && Math.abs(s537.jy_pass_cdm.value - 0.12) < 1e-12
+      && s537.jy_pass_cdm.onlySkills === null && s537.jy_pass_cdm.team === false && s537.jy_pass_cdm.chain === null
+      && s537.jy_pass_atk.chr === "忌炎" && s537.jy_pass_atk.zone === "atk" && s537.jy_pass_atk.dur === 15
+      && s537.jy_pass_atk.skill === "变1" && Math.abs(s537.jy_pass_atk.value - 0.10) < 1e-12
+      && s537.kk_pass_skill.chr === "卡卡罗" && s537.kk_pass_skill.zone === "skill" && s537.kk_pass_skill.type === "共鸣解放"
+      && s537.kk_pass_skill.dur === 15 && s537.kk_pass_skill.skill === "z11" && Math.abs(s537.kk_pass_skill.value - 0.10) < 1e-12
+      && s537.kk_pass_skill.team === false && s537.kk_pass_skill.needFlag === false
+      && s537.ly_pass_dmg.chr === "凌阳" && s537.ly_pass_dmg.zone === "dmg" && s537.ly_pass_dmg.dur === 999
+      && s537.ly_pass_dmg.skill === "任意" && J537(s537.ly_pass_dmg.onlySkills) === J537(["变1"])
+      && Math.abs(s537.ly_pass_dmg.value - 0.50) < 1e-12 && s537.ly_pass_dmg.needFlag === false
+      && s537.yl_pass_focus_dmg.chr === "吟霖" && s537.yl_pass_focus_dmg.zone === "dmg" && s537.yl_pass_focus_dmg.dur === 0
+      && s537.yl_pass_focus_dmg.skill === "e11" && J537(s537.yl_pass_focus_dmg.onlySkills) === J537(["e11"])
+      && Math.abs(s537.yl_pass_focus_dmg.value - 0.10) < 1e-12 && s537.yl_pass_focus_dmg.needFlag === true
+      && J537(s537.yl_pass_focus_dmg.cond) === J537({ "缚罪标记": { op: ">=", v: 1 } })
+      && /缚罪标记/.test(s537.yl_pass_focus_dmg.condText || "")
+      && s537.yl_pass_focus_atk.zone === "atk" && s537.yl_pass_focus_atk.dur === 4 && s537.yl_pass_focus_atk.skill === "e11"
+      && s537.yl_pass_focus_atk.onlySkills === null && Math.abs(s537.yl_pass_focus_atk.value - 0.10) < 1e-12
+      && s537.yl_pass_focus_atk.needFlag === true && J537(s537.yl_pass_focus_atk.cond) === J537({ "缚罪标记": { op: ">=", v: 1 } })
+      && s537.dj_pass_gz.chr === "丹瑾" && s537.dj_pass_gz.zone === "dmg" && s537.dj_pass_gz.dur === 999
+      && s537.dj_pass_gz.skill === "任意" && J537(s537.dj_pass_gz.onlySkills) === J537(["e11", "e12"])
+      && Math.abs(s537.dj_pass_gz.value - 0.20) < 1e-12 && s537.dj_pass_gz.needFlag === true
+      && J537(s537.dj_pass_gz.cond) === J537({ "闪避反击": { op: ">=", v: 1 } });
+
+    // ---- 共用：带 atk/critExp/dmgMult 的轴读数（同 C536 的 axis536，本编号自带一份）----
+    const axis537 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, sid: h.sid, dmg: h.dmg, atk: d.atk, dmgMult: d.dmgMult, critExp: d.critExp,
+                 ids: ((h.buffIds || d.appliedBuffIds) || []) };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const spec537 = (cn) => Object.assign({}, card470(cn).panel.spec, { chain: 0 });
+    const ax537 = (cn, arr, specs) => withSpecs470(specs || [spec537(cn)],
+      () => axis537(arr.map((r) => full470({ t: r[0], chr: cn, skill: r[1], cond: r[2] || undefined }))));
+    const read537 = (cn, src) => withSpecs470([spec537(cn)], () => JSON.parse(run(src)));
+    const hit537 = (r, i) => (r.hits || [])[i] || {};
+    const lastSid537 = (r, sid) => (r.hits || []).filter((h) => h.sid === sid).slice(-1)[0] || {};
+    const has537 = (h, id) => ((h && h.ids) || []).indexOf(id) >= 0;
+
+    // ---- ② 忌炎 cdm：ΔcritExp == 0.12 × 暴击率（暴击率由 value 0.24 那一档反解；比值逐行同倍数）----
+    const JY = [[0.4, "a1"], [0.9, "a2"], [1.4, "e1"], [2.0, "z01"], [2.6, "r1"], [3.6, "z11"], [4.4, "变1"], [5.2, "延1"]];
+    const jyOn = ax537("忌炎", JY);
+    bufStash470("jy_pass_cdm"); bufStash470("jy_pass_atk");
+    bufPatch470("jy_pass_atk", { value: 0 });                       // 只留 cdm
+    const jyCdm = ax537("忌炎", JY);
+    bufPatch470("jy_pass_cdm", { value: 0 });                       // 两条都归零 = 改前
+    const jyBase = ax537("忌炎", JY);
+    bufPatch470("jy_pass_cdm", { value: 0.24 });                    // 线性反解那一条
+    const jy24 = ax537("忌炎", JY);
+    bufReset470("jy_pass_cdm"); bufReset470("jy_pass_atk");
+    const jyBack = ax537("忌炎", JY);
+    const dcr = (R, i) => hit537(R, i).critExp;
+    const cdmRatioOK = (function () {
+      const r0 = hit537(jyCdm, 0).critExp / hit537(jyBase, 0).critExp;
+      for (let i = 0; i < 6; i++) {
+        if (Math.abs(hit537(jyCdm, i).critExp / hit537(jyBase, i).critExp - r0) > 1e-12) return false;
+        if (Math.abs(hit537(jyCdm, i).dmgMult - hit537(jyBase, i).dmgMult) > 1e-12) return false;      // cdm 不进 dmgMult
+        if (Math.abs(hit537(jyCdm, i).dmg / hit537(jyBase, i).dmg
+          - hit537(jyCdm, i).critExp / hit537(jyBase, i).critExp) > 1e-12) return false;              // dmg 比值 == critExp 比值
+      }
+      return true;
+    })();
+    const d12 = dcr(jyCdm, 0) - dcr(jyBase, 0);
+    const d24 = dcr(jy24, 0) - dcr(jyBase, 0);
+    const critRate537 = d24 / 0.24;                                  // 由 0.24 那一档独立反解
+    const cdmSelfOK = cdmRatioOK && Math.abs(d12 - 0.12 * critRate537) < 1e-12
+      && (function () { for (let i = 1; i < 6; i++) if (Math.abs((dcr(jyCdm, i) - dcr(jyBase, i)) - d12) > 1e-12) return false; return true; })()
+      && J537(jyBack.hits.map((h) => h.dmg)) === J537(jyOn.hits.map((h) => h.dmg));
+
+    // ---- ③ 忌炎 atk：Δatk == 0.10 × 白字攻击（`变1`／`延1` 两行；cdm 那半边已被 0 档抹掉）----
+    const jyWhite = read537("忌炎", `JSON.stringify(whiteAtkOf("忌炎"))`);
+    const atkOK537 = Math.abs((hit537(jyOn, 6).atk - hit537(jyCdm, 6).atk) - 0.10 * jyWhite) < 1e-9
+      && Math.abs((hit537(jyOn, 7).atk - hit537(jyCdm, 7).atk) - 0.10 * jyWhite) < 1e-9
+      && Math.abs((hit537(jyOn, 6).dmg / hit537(jyCdm, 6).dmg) - (hit537(jyOn, 6).atk / hit537(jyCdm, 6).atk)) < 1e-12
+      && Math.abs((hit537(jyOn, 7).dmg / hit537(jyCdm, 7).dmg) - (hit537(jyOn, 7).atk / hit537(jyCdm, 7).atk)) < 1e-12
+      && Math.abs(hit537(jyCdm, 6).atk - hit537(jyCdm, 0).atk) < 1e-9      // 窗未开前 atk 与首行一致
+      && !has537(hit537(jyOn, 5), "jy_pass_atk") && has537(hit537(jyOn, 6), "jy_pass_atk");
+
+    // ---- ④ 卡卡罗：ΔdmgMult == 0.10 只落在**共鸣解放**伤害类型那两行；触发那一击（重击 z11）Δ0 但带账本 ----
+    const KK = [[0.4, "a01"], [0.9, "a02"], [1.4, "e1"], [2.0, "z11"], [2.6, "z21"], [3.4, "变02"], [4.2, "变01"], [5.0, "延1"]];
+    const kkOn = ax537("卡卡罗", KK);
+    bufStash470("kk_pass_skill"); bufPatch470("kk_pass_skill", { value: 0 });
+    const kkBase = ax537("卡卡罗", KK);
+    bufReset470("kk_pass_skill");
+    const kkOf = (R, i) => hit537(R, i).dmgMult;
+    const kkOK = Math.abs((kkOf(kkOn, 4) - kkOf(kkBase, 4)) - 0.10) < 1e-12        // z21「死告」= 共鸣解放
+      && Math.abs((kkOf(kkOn, 6) - kkOf(kkBase, 6)) - 0.10) < 1e-12                // 变01「幻影蚀刻」= 共鸣解放
+      && Math.abs(hit537(kkOn, 4).dmg / hit537(kkBase, 4).dmg - (1 + 0.10 / kkOf(kkBase, 4))) < 1e-12
+      && Math.abs(hit537(kkOn, 6).dmg / hit537(kkBase, 6).dmg - (1 + 0.10 / kkOf(kkBase, 6))) < 1e-12
+      && Math.abs(kkOf(kkOn, 3) - kkOf(kkBase, 3)) < 1e-12                          // z11 触发那一击：重击、不吃
+      && Math.abs(kkOf(kkOn, 5) - kkOf(kkBase, 5)) < 1e-12                          // 变02「必要的手段」：变奏伤害
+      && Math.abs(kkOf(kkOn, 7) - kkOf(kkBase, 7)) < 1e-12                          // 延1：协奏
+      && has537(hit537(kkOn, 3), "kk_pass_skill") && has537(hit537(kkOn, 7), "kk_pass_skill")
+      && !has537(hit537(kkOn, 2), "kk_pass_skill");                                 // 窗未开（t=1.4 < 2.0）
+
+    // ---- ⑤ 凌阳：ΔdmgMult == 0.50 只在 `变1`；摘 `onlySkills` ⇒ 其余技能也变（反向）----
+    const LY = [[0.4, "z11"], [1.0, "z12"], [1.6, "z14"], [2.2, "a11"], [2.8, "e01"], [3.6, "r1"], [4.4, "变1"], [5.2, "延1"]];
+    const lyOn = ax537("凌阳", LY);
+    bufStash470("ly_pass_dmg"); bufPatch470("ly_pass_dmg", { value: 0 });
+    const lyBase = ax537("凌阳", LY);
+    bufPatch470("ly_pass_dmg", { value: 0.50, onlySkills: null });                 // 反向：受益面放开
+    const lyLoose = ax537("凌阳", LY);
+    bufReset470("ly_pass_dmg");
+    const lyB = lastSid537(lyBase, "变1"), lyO = lastSid537(lyOn, "变1");
+    const lyOK = Math.abs((lyO.dmgMult - lyB.dmgMult) - 0.50) < 1e-12
+      && Math.abs(lyO.dmg / lyB.dmg - (1 + 0.50 / lyB.dmgMult)) < 1e-12
+      && (function () {                                                             // 其余行一位不动
+        for (let i = 0; i < 7; i++) if (Math.abs(hit537(lyOn, i).dmg - hit537(lyBase, i).dmg) > 1e-9) return false;
+        return true;
+      })()
+      && Math.abs(lastSid537(lyLoose, "延1").dmgMult - (lastSid537(lyBase, "延1").dmgMult + 0.50)) < 1e-12  // 反向下 延1 也吃
+      && Math.abs(lastSid537(lyOn, "延1").dmgMult - lastSid537(lyBase, "延1").dmgMult) < 1e-12;
+
+    // ---- ⑥ 吟霖：条件门两半（门开 vs 门关）+ 摘门反向 ----
+    const ylOn = ax537("吟霖", [[0.5, "e01"], [2.0, "e11", { "缚罪标记": 1 }], [3.0, "a1"]]);
+    const ylOff = ax537("吟霖", [[0.5, "e01"], [2.0, "e11"], [3.0, "a1"]]);
+    bufStash470("yl_pass_focus_dmg"); bufStash470("yl_pass_focus_atk");
+    bufPatch470("yl_pass_focus_dmg", { cond: null, needFlag: null });
+    bufPatch470("yl_pass_focus_atk", { cond: null, needFlag: null });
+    const ylLoose = ax537("吟霖", [[0.5, "e01"], [2.0, "e11"], [3.0, "a1"]]);     // 门被摘掉 ⇒ 门关档也吃
+    bufReset470("yl_pass_focus_dmg"); bufReset470("yl_pass_focus_atk");
+    const ylWhite = read537("吟霖", `JSON.stringify(whiteAtkOf("吟霖"))`);
+    const ylE_on = hit537(ylOn, 1), ylE_off = hit537(ylOff, 1);
+    const ylA_on = hit537(ylOn, 2), ylA_off = hit537(ylOff, 2);
+    const ylOK = Math.abs((ylE_on.dmgMult - ylE_off.dmgMult) - 0.10) < 1e-12
+      // ★ e11 那一行**同时**吃两个半边（dmg +10% 与 atk +10%）⇒ 比值 = (1+0.10/dm) × (atk_on/atk_off)，不是单乘区
+      && Math.abs(ylE_on.dmg / ylE_off.dmg - (1 + 0.10 / ylE_off.dmgMult) * (ylE_on.atk / ylE_off.atk)) < 1e-12
+      && Math.abs((ylA_on.atk - ylA_off.atk) - 0.10 * ylWhite) < 1e-9
+      && Math.abs(ylA_on.dmg / ylA_off.dmg - ylA_on.atk / ylA_off.atk) < 1e-12
+      && !has537(ylE_off, "yl_pass_focus_dmg") && !has537(ylE_off, "yl_pass_focus_atk")
+      && !has537(ylA_off, "yl_pass_focus_atk")                                     // 门关 = 两条都不生效
+      && has537(ylE_on, "yl_pass_focus_dmg") && has537(ylA_on, "yl_pass_focus_atk")
+      && Math.abs((hit537(ylLoose, 1).dmgMult - hit537(ylOff, 1).dmgMult) - 0.10) < 1e-12   // 摘门 ⇒ 门关档也变
+      && Math.abs(hit537(ylLoose, 1).dmg - ylE_on.dmg) < 1e-6;
+
+    // ---- ⑦ 丹瑾：条件门（门开 vs 门关；观测行 = 朱蚀 `e11`）----
+    const djOn = ax537("丹瑾", [[0.5, "e01"], [2.0, "e11", { "闪避反击": 1 }], [3.0, "z11"]]);
+    const djOff = ax537("丹瑾", [[0.5, "e01"], [2.0, "e11"], [3.0, "z11"]]);
+    const djE_on = hit537(djOn, 1), djE_off = hit537(djOff, 1);
+    const djOK = Math.abs((djE_on.dmgMult - djE_off.dmgMult) - 0.20) < 1e-12
+      && Math.abs(djE_on.dmg / djE_off.dmg - (1 + 0.20 / djE_off.dmgMult)) < 1e-12
+      && Math.abs(hit537(djOn, 2).dmg - hit537(djOff, 2).dmg) < 1e-9               // z11（重击）两臂一位不动
+      && !has537(djE_off, "dj_pass_gz") && has537(djE_on, "dj_pass_gz");
+
+    // ---- ⑧ 卡侧 ----
+    const rJyIn = rot470("忌炎.jyAtkIn@c0.json"), rJyOut = rot470("忌炎.jyAtkOut@c0.json");
+    const rKkIn = rot470("卡卡罗.kkSklIn@c0.json"), rKkOut = rot470("卡卡罗.kkSklOut@c0.json");
+    const rYlOn = rot470("吟霖.ylFocusOn@c0.json"), rYlOff = rot470("吟霖.ylFocusOff@c0.json");
+    const rDjOn = rot470("丹瑾.djGzOn@c0.json"), rDjOff = rot470("丹瑾.djGzOff@c0.json");
+    const comp537 = (card470("凌阳").comps || []).filter((c) => c.id === "comp/散华~忌炎~凌阳/变1/passNotTeam")[0] || null;
+    //  ★ 两张带 `setOverride` 的成对轴要按**卡上的面板**复跑（套装换掉、其余字段一位不动），
+    //    否则拿官方轴（xgcf／ckml）的绝对值去比 lyjs／xmzs 的卡必然不等（第一版就错在这里）。
+    const jyPair = lastSid537(ax537("忌炎", [[0.5, "a1"], [1.0, "变1"], [2.0, "延1"]],
+      [Object.assign({}, spec537("忌炎"), { set: "lyjs" })]), "延1");
+    const kkPair = lastSid537(ax537("卡卡罗", [[1.0, "z11"], [2.0, "变01"], [3.0, "a01"]],
+      [Object.assign({}, spec537("卡卡罗"), { set: "xmzs" })]), "变01");
+    const cardOK537 = rJyIn.expect.cum > rJyOut.expect.cum && rKkIn.expect.cum > rKkOut.expect.cum
+      && rYlOn.expect.cum > rYlOff.expect.cum && rDjOn.expect.cum > rDjOff.expect.cum
+      && Math.abs(lastSid537({ hits: rJyIn.expect.hits }, "延1").dmg - jyPair.dmg) < 5e-4
+      && Math.abs(lastSid537({ hits: rKkIn.expect.hits }, "变01").dmg - kkPair.dmg) < 5e-4
+      && Math.abs(lastSid537({ hits: rYlOn.expect.hits }, "e11").dmg - ylE_on.dmg) < 5e-4
+      && Math.abs(lastSid537({ hits: rDjOn.expect.hits }, "e11").dmg - djE_on.dmg) < 5e-4
+      && !!comp537 && comp537.expect && comp537.expect.expectExact === 1
+      && Math.abs(comp537.expect.ratio - 1) < 1e-12
+      && (comp537.expect.targetBuffIds || []).indexOf("jy_pass_cdm") < 0
+      && (comp537.expect.targetBuffIds || []).indexOf("ly_pass_dmg") < 0;
+
+    c537 = shape537 && cdmSelfOK && atkOK537 && kkOK && lyOK && ylOK && djOK && cardOK537;
+    n537 = `①形状：7 条齐全（${sh537.count}/7）、术语「闪避反击」在册 ${sh537.term}`
+      + `｜cdm 0.12@${s537.jy_pass_cdm.dur}s(任意)／atk 0.10@${s537.jy_pass_atk.dur}s(变1)／skill/共鸣解放 0.10@${s537.kk_pass_skill.dur}s(z11)`
+      + `／dmg+onlySkills[${(s537.ly_pass_dmg.onlySkills || []).join(",")}] 0.50 常驻／吟霖 dmg 0.10(dur ${s537.yl_pass_focus_dmg.dur})+atk 0.10@4s(条件)／丹瑾 dmg 0.20 条件`
+      + `｜②忌炎 cdm：critExp ${dcr(jyBase, 0).toFixed(6)}（两条归零）→ ${dcr(jyCdm, 0).toFixed(6)}（只留 cdm），Δ=${d12.toFixed(9)}；`
+      + `用 value 0.24 那一档独立反解 crit=${critRate537.toFixed(6)} ⇒ 0.12×crit=${(0.12 * critRate537).toFixed(9)}（差 ${Math.abs(d12 - 0.12 * critRate537).toExponential(2)}）；`
+      + `6 行 dmg 比值逐位相同 ${(dcr(jyCdm, 0) / dcr(jyBase, 0)).toFixed(9)}、dmgMult 一位不动 ⇒ ${cdmSelfOK}`
+      + `｜③忌炎 atk：${hit537(jyCdm, 6).atk.toFixed(3)} → ${hit537(jyOn, 6).atk.toFixed(3)}（Δ ${(hit537(jyOn, 6).atk - hit537(jyCdm, 6).atk).toFixed(3)} == 0.1×white ${jyWhite}）⇒ ${atkOK537}`
+      + `｜④卡卡罗：z21 Δdm ${(kkOf(kkOn, 4) - kkOf(kkBase, 4)).toFixed(6)}（${(hit537(kkOn, 4).dmg / hit537(kkBase, 4).dmg).toFixed(9)}）、`
+      + `变01 Δdm ${(kkOf(kkOn, 6) - kkOf(kkBase, 6)).toFixed(6)}（${(hit537(kkOn, 6).dmg / hit537(kkBase, 6).dmg).toFixed(9)}）、`
+      + `触发那一击 z11 Δdm ${(kkOf(kkOn, 3) - kkOf(kkBase, 3)).toFixed(6)} ⇒ ${kkOK}`
+      + `｜⑤凌阳：变1 Δdm ${(lyO.dmgMult - lyB.dmgMult).toFixed(6)}（${(lyO.dmg / lyB.dmg).toFixed(9)}）、摘 onlySkills ⇒ 延1 Δdm ${(lastSid537(lyLoose, "延1").dmgMult - lastSid537(lyBase, "延1").dmgMult).toFixed(6)} ⇒ ${lyOK}`
+      + `｜⑥吟霖：门开/门关 e11 Δdm ${(ylE_on.dmgMult - ylE_off.dmgMult).toFixed(6)}（${(ylE_on.dmg / ylE_off.dmg).toFixed(9)}）、a1 Δatk ${(ylA_on.atk - ylA_off.atk).toFixed(3)} == 0.1×white ${ylWhite}、摘门后门关档也吃（${hit537(ylLoose, 1).dmg.toFixed(3)}）⇒ ${ylOK}`
+      + `｜⑦丹瑾：门开/门关 e11 Δdm ${(djE_on.dmgMult - djE_off.dmgMult).toFixed(6)}（${(djE_on.dmg / djE_off.dmg).toFixed(9)}）、z11 两臂同值 ⇒ ${djOK}`
+      + `｜⑧卡侧：jyAtk ${rJyIn.expect.cum}/${rJyOut.expect.cum}、kkSkl ${rKkIn.expect.cum}/${rKkOut.expect.cum}、`
+      + `ylFocus ${rYlOn.expect.cum}/${rYlOff.expect.cum}、djGz ${rDjOn.expect.cum}/${rDjOff.expect.cum}、白吃卡 ratio ${comp537 ? comp537.expect.ratio : "缺"} ⇒ ${cardOK537}`;
+  } catch (e) { n537 = "ERR " + e.message; }
+  add("C537", "纯接线六条固有(v493)", c537, n537);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

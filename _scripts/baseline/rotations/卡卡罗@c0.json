@@ -203,8 +203,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 188083,
-  "cumRaw": 188083.187,
+  "cum": 192029,
+  "cumRaw": 192028.592,
   "hits": [
    {
     "sid": "a01",
@@ -239,6 +239,7 @@
     "buffIds": [
      "ckml_p5a_卡卡罗",
      "ckml_p5b_卡卡罗",
+     "kk_pass_skill",
      "wp:卡卡罗:0",
      "wp:卡卡罗:top:er"
     ]
@@ -246,10 +247,11 @@
    {
     "sid": "z21",
     "idx": 5,
-    "dmg": 57096.676,
+    "dmg": 59547.177,
     "buffIds": [
      "ckml_p5a_卡卡罗",
      "ckml_p5b_卡卡罗",
+     "kk_pass_skill",
      "wp:卡卡罗:0",
      "wp:卡卡罗:top:er"
     ]
@@ -261,6 +263,7 @@
     "buffIds": [
      "ckml_p5a_卡卡罗",
      "ckml_p5b_卡卡罗",
+     "kk_pass_skill",
      "wp:卡卡罗:0",
      "wp:卡卡罗:top:er"
     ]
@@ -268,10 +271,11 @@
    {
     "sid": "变01",
     "idx": 7,
-    "dmg": 34831.256,
+    "dmg": 36326.159,
     "buffIds": [
      "ckml_p5a_卡卡罗",
      "ckml_p5b_卡卡罗",
+     "kk_pass_skill",
      "wp:卡卡罗:0",
      "wp:卡卡罗:top:er"
     ]
@@ -283,6 +287,7 @@
     "buffIds": [
      "ckml_p5a_卡卡罗",
      "ckml_p5b_卡卡罗",
+     "kk_pass_skill",
      "wp:卡卡罗:0",
      "wp:卡卡罗:top:er"
     ]

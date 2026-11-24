@@ -5,9 +5,9 @@
  "canonKey": "忌炎",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-11-24T18:29:29.617Z",
+ "generatedAt": "2026-11-24T18:55:31.124Z",
  "engine": {
-  "git": "4dce4e6",
+  "git": "ea9eff8",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
@@ -239,34 +239,36 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 54494.943,
+     "dmg": 56577.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 54494.943,
+       "dmg": 56577.753,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 54494.943,
+     "dmg": 56577.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 54494.943,
+       "dmg": 56577.753,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
@@ -274,17 +276,18 @@
     },
     {
      "chain": 2,
-     "dmg": 54494.943,
+     "dmg": 56577.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 54494.943,
+       "dmg": 56577.753,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
@@ -292,19 +295,20 @@
     },
     {
      "chain": 3,
-     "dmg": 67806.39,
+     "dmg": 70316.992,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 67806.39,
+       "dmg": 70316.992,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
@@ -312,13 +316,13 @@
     },
     {
      "chain": 4,
-     "dmg": 73498.666,
+     "dmg": 76220.03,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 73498.666,
+       "dmg": 76220.03,
        "auto": 0
       }
      ],
@@ -326,6 +330,7 @@
       "ch__3_cdm_42",
       "ch__4_skill_43",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
@@ -333,13 +338,13 @@
     },
     {
      "chain": 5,
-     "dmg": 73498.666,
+     "dmg": 76220.03,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 73498.666,
+       "dmg": 76220.03,
        "auto": 0
       }
      ],
@@ -347,6 +352,7 @@
       "ch__3_cdm_42",
       "ch__4_skill_43",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
@@ -354,13 +360,13 @@
     },
     {
      "chain": 6,
-     "dmg": 73498.666,
+     "dmg": 76220.03,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 714.55,
-       "dmg": 73498.666,
+       "dmg": 76220.03,
        "auto": 0
       }
      ],
@@ -368,6 +374,7 @@
       "ch__3_cdm_42",
       "ch__4_skill_43",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL"
@@ -377,7 +384,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=67806.390 / c4=73498.666（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=70316.992 / c4=76220.030（共 3 档）"
   },
   {
    "id": "case/忌炎/z01",
@@ -397,118 +404,125 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 8521.098,
+     "dmg": 8846.776,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 133.2,
-       "dmg": 8521.098,
+       "dmg": 8846.776,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
@@ -517,7 +531,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 8521.098）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 8846.776）——按口径只存 1 条断言"
   },
   {
    "id": "case/忌炎/z11",
@@ -537,118 +551,125 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 6778.495,
+     "dmg": 7037.571,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 105.96,
-       "dmg": 6778.495,
+       "dmg": 7037.571,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
@@ -657,7 +678,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 6778.495）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 7037.571）——按口径只存 1 条断言"
   },
   {
    "id": "case/忌炎/e1",
@@ -677,126 +698,133 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 21997.51,
+     "dmg": 22838.26,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 21997.51,
+       "dmg": 22838.26,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 21997.51,
+     "dmg": 22838.26,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 21997.51,
+       "dmg": 22838.26,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 21997.51,
+     "dmg": 22838.26,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 21997.51,
+       "dmg": 22838.26,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 27370.829,
+     "dmg": 28384.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 27370.829,
+       "dmg": 28384.262,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 27370.829,
+     "dmg": 28384.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 27370.829,
+       "dmg": 28384.262,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 27370.829,
+     "dmg": 28384.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 27370.829,
+       "dmg": 28384.262,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 27370.829,
+     "dmg": 28384.262,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 425.44,
-       "dmg": 27370.829,
+       "dmg": 28384.262,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:top:elem:ALL"
      ]
@@ -805,7 +833,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=27370.829（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=28384.262（共 2 档）"
   },
   {
    "id": "case/忌炎/变1",
@@ -825,17 +853,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 11404.733,
+     "dmg": 12349.66,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 11404.733,
+       "dmg": 12349.66,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
       "xgcf_p5_忌炎"
@@ -843,17 +873,19 @@
     },
     {
      "chain": 1,
-     "dmg": 11404.733,
+     "dmg": 12349.66,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 11404.733,
+       "dmg": 12349.66,
        "auto": 0
       }
      ],
      "buffIds": [
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
@@ -862,18 +894,20 @@
     },
     {
      "chain": 2,
-     "dmg": 12777.561,
+     "dmg": 13774.957,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 12777.561,
+       "dmg": 13774.957,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_atk_41",
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
@@ -882,13 +916,13 @@
     },
     {
      "chain": 3,
-     "dmg": 15898.728,
+     "dmg": 17120.042,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 15898.728,
+       "dmg": 17120.042,
        "auto": 0
       }
      ],
@@ -896,6 +930,8 @@
       "ch__2_atk_41",
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
@@ -904,13 +940,13 @@
     },
     {
      "chain": 4,
-     "dmg": 15898.728,
+     "dmg": 17120.042,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 15898.728,
+       "dmg": 17120.042,
        "auto": 0
       }
      ],
@@ -918,6 +954,8 @@
       "ch__2_atk_41",
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
@@ -926,13 +964,13 @@
     },
     {
      "chain": 5,
-     "dmg": 15898.728,
+     "dmg": 17120.042,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 15898.728,
+       "dmg": 17120.042,
        "auto": 0
       }
      ],
@@ -940,6 +978,8 @@
       "ch__2_atk_41",
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
@@ -948,13 +988,13 @@
     },
     {
      "chain": 6,
-     "dmg": 15898.728,
+     "dmg": 17120.042,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 15898.728,
+       "dmg": 17120.042,
        "auto": 0
       }
      ],
@@ -962,6 +1002,8 @@
       "ch__2_atk_41",
       "ch__3_cdm_42",
       "jy_c3_crit",
+      "jy_pass_atk",
+      "jy_pass_cdm",
       "st_jy_c1",
       "wp:忌炎:0",
       "wp:忌炎:top:elem:ALL",
@@ -972,7 +1014,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=12777.561 / c3=15898.728（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=13774.957 / c3=17120.042（共 3 档）"
   }
  ],
  "comps": [
@@ -1353,24 +1395,25 @@
     }
    ],
    "expect": {
-    "targetDmg": 12896.558,
+    "targetDmg": 13389.468,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 133.2,
-      "dmg": 12896.558,
+      "dmg": 13389.468,
       "auto": 0
      }
     ],
-    "soloDmg": 8521.098,
+    "soloDmg": 8846.776,
     "soloHits": 1,
     "targetBuffIds": [
+     "jy_pass_cdm",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:忌炎:top:elem:ALL"
     ],
-    "ratio": 1.513485469,
+    "ratio": 1.513485591,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1759,32 +1802,33 @@
     }
    ],
    "expect": {
-    "targetDmg": 24125.3,
+    "targetDmg": 25047.375,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 425.44,
-      "dmg": 24125.3,
+      "dmg": 25047.375,
       "auto": 0
      }
     ],
-    "soloDmg": 21997.51,
+    "soloDmg": 22838.26,
     "soloHits": 1,
     "targetBuffIds": [
+     "jy_pass_cdm",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
      "wp:忌炎:top:elem:ALL"
     ],
-    "ratio": 1.096728675,
+    "ratio": 1.096728691,
     "compare": "ratio-exact",
-    "expectExact": 1.096728675,
+    "expectExact": 1.096728691,
     "expectRange": [
-     1.096728675,
-     1.096728675
+     1.096728691,
+     1.096728691
     ]
    },
-   "note": "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。＋**轻云出月 5 件套**（莫特斐穿，v465 接线）也落在「吃」这一侧：延1 后下一个登场角色 +22.5% 攻击 ⇒ 比值**不再是 ×1**，而是攻击桶比值（atk 2381.92 → 2612.32 逐位相除 = ×1.096728689；卡上按生成器同口径记 1.096728675，差 ≤2e-8 = 两侧先按 3 位小数取值再相除的舍入残差，与其余 12 张同口径）。**怒意移调的 38% 重击加深仍必须不生效** —— 若误生效，比值会再多 ×1.38，这半边的鉴别力不变。",
+   "note": "维度②「不吃」对照：同一条延奏只加**重击** → 该技能不是重击，必须一位不变（同组另一半）。＋**轻云出月 5 件套**（莫特斐穿，v465 接线）也落在「吃」这一侧：延1 后下一个登场角色 +22.5% 攻击 ⇒ 比值**不再是 ×1**，而是攻击桶比值（atk 2381.92 → 2612.32 逐位相除 = ×1.096728689；卡上按生成器同口径记 1.096728691，差 1.5e-9 = 两侧先按 3 位小数取值再相除的舍入残差，与其余 12 张同口径）。**怒意移调的 38% 重击加深仍必须不生效** —— 若误生效，比值会再多 ×1.38，这半边的鉴别力不变。★ v493 只改末位（1.096728675 → **1.096728691**，判据「精确比值」一个字没动）：忌炎新接了固有【蕴风集流】（`jy_pass_cdm`，暴伤 +12% 命中刷新）⇒ 两臂绝对值同时变大（吃/中 24125.300→25047.375、对照 21997.510→22838.260），**比值语义不变**（两侧同乘同一个 critExp 比值），变的只是 3 位舍入残差；新值反而离解析值 1.096728689 更近（1.5e-9）。同族先例：v492 的 `comp/安可~莫特斐/e01/noEat`（1.077431049 → 1.077431073）。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -2344,19 +2388,20 @@
     }
    ],
    "expect": {
-    "targetDmg": 8521.098,
+    "targetDmg": 8846.776,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 133.2,
-      "dmg": 8521.098,
+      "dmg": 8846.776,
       "auto": 0
      }
     ],
-    "soloDmg": 8521.098,
+    "soloDmg": 8846.776,
     "soloHits": 1,
     "targetBuffIds": [
+     "jy_pass_cdm",
      "wp:忌炎:top:elem:ALL"
     ],
     "ratio": 1,

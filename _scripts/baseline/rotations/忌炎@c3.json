@@ -203,14 +203,15 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 162603,
-  "cumRaw": 162603.216,
+  "cum": 170261,
+  "cumRaw": 170260.645,
   "hits": [
    {
     "sid": "a1",
     "idx": 1,
-    "dmg": 3634.748,
+    "dmg": 3773.669,
     "buffIds": [
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -218,8 +219,9 @@
    {
     "sid": "a2",
     "idx": 2,
-    "dmg": 2172.602,
+    "dmg": 2255.639,
     "buffIds": [
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -227,10 +229,11 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 27370.829,
+    "dmg": 28384.262,
     "buffIds": [
      "ch__3_cdm_42",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -238,10 +241,11 @@
    {
     "sid": "z01",
     "idx": 4,
-    "dmg": 10602.541,
+    "dmg": 10995.111,
     "buffIds": [
      "ch__3_cdm_42",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:top:elem:ALL"
     ]
@@ -249,10 +253,11 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 67806.39,
+    "dmg": 70316.992,
     "buffIds": [
      "ch__3_cdm_42",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL"
@@ -261,10 +266,11 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 10054.951,
+    "dmg": 10427.246,
     "buffIds": [
      "ch__3_cdm_42",
      "jy_c3_crit",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL"
@@ -273,11 +279,13 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 15898.728,
+    "dmg": 17120.042,
     "buffIds": [
      "ch__2_atk_41",
      "ch__3_cdm_42",
      "jy_c3_crit",
+     "jy_pass_atk",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL",
@@ -287,11 +295,13 @@
    {
     "sid": "延1",
     "idx": 8,
-    "dmg": 25062.428,
+    "dmg": 26987.683,
     "buffIds": [
      "ch__2_atk_41",
      "ch__3_cdm_42",
      "jy_c3_crit",
+     "jy_pass_atk",
+     "jy_pass_cdm",
      "st_jy_c1",
      "wp:忌炎:0",
      "wp:忌炎:top:elem:ALL",
