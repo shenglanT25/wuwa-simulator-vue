@@ -5,9 +5,9 @@
  "canonKey": "秧秧",
  "elem": "气动",
  "role": "副C（共鸣技",
- "generatedAt": "2026-11-24T18:55:31.865Z",
+ "generatedAt": "2026-11-24T19:15:33.178Z",
  "engine": {
-  "git": "ea9eff8",
+  "git": "3d66861",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
@@ -794,66 +794,69 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7232.717,
+     "dmg": 7491.028,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7232.717,
+       "dmg": 7491.028,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧:top:er",
-      "xgcf_p5_秧秧"
+      "xgcf_p5_秧秧",
+      "yy_pass_huaimin"
      ]
     },
     {
      "chain": 1,
-     "dmg": 7717.051,
+     "dmg": 7975.362,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7717.051,
+       "dmg": 7975.362,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧:top:er",
       "xgcf_p5_秧秧",
-      "yy_c1_elem"
+      "yy_c1_elem",
+      "yy_pass_huaimin"
      ]
     },
     {
      "chain": 2,
-     "dmg": 7717.051,
+     "dmg": 7975.362,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7717.051,
+       "dmg": 7975.362,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧:top:er",
       "xgcf_p5_秧秧",
-      "yy_c1_elem"
+      "yy_c1_elem",
+      "yy_pass_huaimin"
      ]
     },
     {
      "chain": 3,
-     "dmg": 7717.051,
+     "dmg": 7975.362,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7717.051,
+       "dmg": 7975.362,
        "auto": 0
       }
      ],
@@ -861,18 +864,19 @@
       "ch__3_skill_66",
       "wp:秧秧:top:er",
       "xgcf_p5_秧秧",
-      "yy_c1_elem"
+      "yy_c1_elem",
+      "yy_pass_huaimin"
      ]
     },
     {
      "chain": 4,
-     "dmg": 7717.051,
+     "dmg": 7975.362,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7717.051,
+       "dmg": 7975.362,
        "auto": 0
       }
      ],
@@ -880,18 +884,19 @@
       "ch__3_skill_66",
       "wp:秧秧:top:er",
       "xgcf_p5_秧秧",
-      "yy_c1_elem"
+      "yy_c1_elem",
+      "yy_pass_huaimin"
      ]
     },
     {
      "chain": 5,
-     "dmg": 7717.051,
+     "dmg": 7975.362,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7717.051,
+       "dmg": 7975.362,
        "auto": 0
       }
      ],
@@ -899,18 +904,19 @@
       "ch__3_skill_66",
       "wp:秧秧:top:er",
       "xgcf_p5_秧秧",
-      "yy_c1_elem"
+      "yy_c1_elem",
+      "yy_pass_huaimin"
      ]
     },
     {
      "chain": 6,
-     "dmg": 7717.051,
+     "dmg": 7975.362,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 159.04,
-       "dmg": 7717.051,
+       "dmg": 7975.362,
        "auto": 0
       }
      ],
@@ -918,14 +924,15 @@
       "ch__3_skill_66",
       "wp:秧秧:top:er",
       "xgcf_p5_秧秧",
-      "yy_c1_elem"
+      "yy_c1_elem",
+      "yy_pass_huaimin"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=7717.051（共 2 档）"
+   "verifyNote": "链敏感：断点 c1=7975.362（共 2 档）"
   }
  ],
  "comps": [

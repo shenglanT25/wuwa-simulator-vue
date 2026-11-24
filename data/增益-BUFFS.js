@@ -1198,8 +1198,18 @@ window.DATA_BUFFS = [
   { id:"ch__5_skill_52", chr:"安可", chain:5, dur:999, zone:"skill", value:0.35, type:"共鸣技能", name:"安可5链·共鸣技能 技能增伤+35.0%", who:"安可" },
   { id:"ake_c1_elem", chr:"安可", chain:1, dur:6, needFlag:true, zone:"elem", elemType:"热熔", value:0.12, name:"安可1链·普攻4层热熔+12%(条件)", cond:{"普攻叠层":{op:">=",v:4}}, condText:"普攻命中叠满 4 层", who:"安可" },
   { id:"ch__4_elem_54", chr:"维里奈", chain:4, dur:24, zone:"elem", elemType:"衍射", value:0.15, team:1, name:"维里奈4链·衍射 属性增伤+15.0%", who:"维里奈" },
-  { id:"ch__3_skill_55", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.2, type:"普攻", name:"凌阳3链·狮子奋迅期间普攻+20%(条件)", cond:{"狮子奋迅":{op:">=",v:1}}, condText:"共鸣解放【狮子奋迅】状态持续期间", who:"凌阳" },
-  { id:"ch__3_skill_56", chr:"凌阳", chain:3, dur:999, needFlag:true, zone:"skill", value:0.1, type:"共鸣技能", name:"凌阳3链·狮子奋迅期间共鸣技能+10%(条件)", cond:{"狮子奋迅":{op:">=",v:1}}, condText:"共鸣解放【狮子奋迅】状态持续期间", who:"凌阳" },
+  // ★ v494（112 号 **J-56**）：凌阳 **C3** 两条 `ch__3_skill_55/56` **搬到 `机制-状态` 规则侧**（id 一位不改，
+  //   账本 id 逐字相同）。原文逐字（`1104.json` `mingzuo[2]` = C3，name「瞠目顾盼，其声昂昂」）：
+  //     「共鸣解放**狮子奋迅**持续期间，凌阳的**普攻伤害加成提升20%，共鸣技能伤害加成提升10%**。」
+  //   · 旧写法 = 静态条目 + `cond:{"狮子奋迅":{op:">=",v:1}}` + `needFlag`（**轴行条件列手填、`dur:999` 整轴常驻**）
+  //     —— 也就是说「狮子奋迅期间」这个窗口**根本没有被判**，勾了就整场吃（口径错、且与 v488 建出的 `res.sfx` 14 秒窗脱钩）。
+  //   · 新写法 = `DATA_STATES.凌阳.rules` 里一条规则（`when:{skill:"r1"}` + `chainMin:3`），buff 的窗口
+  //     `start:"t"` / `end:"res.sfx"` —— **窗口终点就是狮子奋迅窗终点**（`res.sfx` = r1 后 14 秒，
+  //     出处 = 同一条 `skill[3].skillInfo`「狮子奋迅持续时间 14」，与 `lx_sfx_elem` 的 `dur:14` 同一个数）。
+  //   · 为什么搬家：窗口是「时刻」判据，静态条目的 `resGate`（v480）只有 min/max/eq 读数值 ⇒ 表达不了（D319）；
+  //     为什么不写 `if`：C3 的窗口**就是 buff 的持续期本身**（不像 C6 那样「形态门 + 3 秒窗」两层），
+  //     用 `end:"res.sfx"` 直接钉住窗尾；若改成「每击 `if` 重建 + `dur:14`」，窗内第 13 秒那一击会把窗拉到 27 秒 = 多算。
+  //   ⇒ **本表里没有 `ch__3_skill_55/56`**，别在这儿再补一条（会双算；C539 ① 硬断言静态表同 id 条数 = 0）。
   { id:"ch__4_elem_57", chr:"凌阳", chain:4, skill:"延1", dur:30, zone:"elem", elemType:"冷凝", value:0.2, team:1, name:"凌阳4链·延奏后全队冷凝+20%(30s)", who:"凌阳" },
   // ★ v386 B10：凌阳 C6 原文「处于行狮状态时，每次施放共鸣技能**飞身式·翻山越涧**（z14）后 **3 秒内**，
   //   下 1 次普攻的普攻伤害加成提升100%」→ 原来是无条件的手动门，改成 z14 触发的 3 秒窗口（去掉 needFlag）。
@@ -1249,6 +1259,20 @@ window.DATA_BUFFS = [
   //   写法与布兰特 C1（v379 满层近似）一致；层数逐增那一档已登记 23 号 §6 与 49 号 §6 拍板项 P3。
   { id:"ch__2_elem_71", chr:"白芷", chain:2, dur:12, needFlag:true, zone:"elem", elemType:"冷凝", value:0.15, name:"白芷2链·4念意冷凝+15%(条件)", cond:{"念意":{op:">=",v:4}}, condText:"施放时有 4 点【念意】", who:"白芷" },
   { id:"ch__6_elem_72", chr:"白芷", chain:6, dur:20, needFlag:true, zone:"elem", elemType:"冷凝", value:0.12, team:1, name:"白芷6链·拾取天籁后全队冷凝+12%(条件)", cond:{"天籁":{op:">=",v:1}}, condText:"拾取固有【天籁】后", who:"白芷" },
+  // ★ v494（M3 剩余 · 纯接线收尾 · **B-30**）：白芷 固有【泛音区间】—— 原文逐字
+  //   （`_scripts\_appfeng-cache\1103.json` `skill[6]`，type=固有技能，name=泛音区间）：
+  //     「施放共鸣技能**应急预案**时，忧昙会留下一片**天籁**，存在时间15秒。
+  //       **拾取天籁的角色攻击提升15%，持续20秒。**」
+  //   · 落区：原文写「**攻击**提升15%」⇒ `zone:"atk"`（不是任何增伤区）；无「倍率」二字 ⇒ 不是 `mult`。
+  //   · 受益面：「**拾取天籁的角色**」= 队伍里任何人拾到谁就吃（天籁是地面掉落物）⇒ `team:true`
+  //     （同角色 C6 的 `ch__6_elem_72` 就是 `team:1` + 同一个 `天籁` 门；D246 在这里**成立**，原文确有队伍语义）。
+  //   · 触发面 `skill:"e1"`（`data\角色-技能.js`：白芷 e1 = 共鸣技能·应急预案）；`dur:20` = 原文「持续20秒」。
+  //   · 条件门：原文的生效前提是「**拾取**天籁」，而引擎没有「拾取地面掉落物」这个事件源 ⇒ 走**条件列手填**
+  //     （`cond:{"天籁":{op:">=",v:1}}` + `needFlag`，术语 `天籁` 早在 `DATA_COND_TERMS` 里，先例 `ch__6_elem_72`）。
+  //     ⚠ 官方轴不填 ⇒ **门关 ⇒ Δ0（可解释的 0 = 条件不达）**；门开档的增量在成对卡上给（v494 报告 §4）。
+  { id:"bz_pass_harmony", chr:"白芷", skill:"e1", dur:20, needFlag:true, zone:"atk", value:0.15, team:true,
+    name:"白芷固有·泛音区间·拾取天籁后攻击+15%(20s)", cond:{"天籁":{op:">=",v:1}},
+    condText:"拾取固有【天籁】后（天籁存在 15 秒，本效果 20 秒）", who:"白芷" },
   { id:"ch__6_skill_73", chr:"炽霞", chain:6, skill:"e21", dur:15, zone:"skill", value:0.25, type:"普攻", team:1, name:"炽霞6链·轰轰后全队普攻+25%(15s)", who:"炽霞" },
   // ★ v386 B10：散华 3 链原有一条「全伤加深+35%（常驻）」，与同链的 `sh_c3_dmg`（dmg+0.35，手动门）**叠着算**。
   //   原文（1102.json mingzuo C3）：「散华攻击**生命低于70%的目标**时，造成的伤害提升35%」——是**条件**加成，
@@ -1428,6 +1452,15 @@ window.DATA_BUFFS = [
   { id:"yn_c6_mult", chr:"尤诺", chain:6, skill:"任意", onlySkills:["e4"], dur:999, zone:"multAdd", value:1600, name:"尤诺6链·至臻的完满倍率+1600%", who:"尤诺" },
   { id:"chx_c1_crit", chr:"炽霞", chain:1, skill:"任意", onlySkills:["e21"], dur:999, zone:"crit", value:1.00, name:"炽霞1链·轰轰必定暴击", who:"炽霞" },
   { id:"yy_c1_elem", chr:"秧秧", chain:1, skill:"变1", forChr:["秧秧"], dur:8, zone:"elem", elemType:"气动", value:0.15, name:"秧秧1链·湛蓝礼赞后气动+15%(8s)", who:"秧秧" },
+  // ★ v494（M3 剩余 · 纯接线收尾 · **B-32**）：秧秧 固有【怀悯】—— 原文逐字
+  //   （`_scripts\_appfeng-cache\1402.json` `skill[7]`，type=固有技能，name=怀悯）：
+  //     「施放变奏技能**湛蓝礼赞**后，秧秧的**气动伤害加成提升8%**，效果持续8秒。」
+  //   · 落区：「气动伤害加成」⇒ `zone:"elem"` + `elemType:"气动"`（不是 `dmg`、不是 `mult`）；
+  //   · 主语「**秧秧的**」⇒ 只给自己（`forChr:["秧秧"]`，与同形先例 `yy_c1_elem` 逐字同形、只差 value/无链门）；
+  //   · 触发面 `skill:"变1"`（湛蓝礼赞 = 变奏）；`dur:8` = 原文「持续8秒」；
+  //   · **无条件门**（原文没有任何「若/带有/层数」限定）⇒ 官方轴上直接生效（见 v494 报告 §4 的逐行归因）。
+  { id:"yy_pass_huaimin", chr:"秧秧", skill:"变1", forChr:["秧秧"], dur:8, zone:"elem", elemType:"气动", value:0.08,
+    name:"秧秧固有·怀悯·湛蓝礼赞后气动+8%(8s)", who:"秧秧" },
   // ★ v458 M2d A-07｜原文逐字（1402.json mingzuo[3] C4【若可侧耳倾听】）「空中攻击释羽的**伤害提升**95%。」
   { id:"yy_c4_mult", chr:"秧秧", chain:4, skill:"任意", onlySkills:["空11"], dur:999, zone:"dmg", value:0.95, name:"秧秧4链·释羽伤害提升95%", who:"秧秧" },
   // ★ v458 M2d A-08｜原文逐字（1402.json mingzuo[4] C5【绪风于此响彻】）「共鸣解放朔风旋涌的**伤害提升**85%。」

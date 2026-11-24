@@ -319,6 +319,8 @@
     "idx": 9,
     "dmg": 15273.209,
     "buffIds": [
+     "ch__3_skill_55",
+     "ch__3_skill_56",
      "ch__6_skill_58",
      "lx_sfx_elem",
      "ly_pass_dmg",
@@ -336,6 +338,8 @@
     "idx": 10,
     "dmg": 40983.17,
     "buffIds": [
+     "ch__3_skill_55",
+     "ch__3_skill_56",
      "ch__4_elem_57",
      "lx_sfx_elem",
      "nybs_own_凌阳",

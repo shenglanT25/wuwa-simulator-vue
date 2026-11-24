@@ -8653,13 +8653,17 @@ export async function runAll() {
     // 期望：只剩真条件门（层数/血量/计数/印记），utility 一个不留
     //   ★ v392：吟霖 C5（破天雷灭击 ×2，原文「命中带有缚罪标记/惩罚印记的目标」）从「近似常驻」改成
     //     条件门 → 由 10 条变 **11 条**（这正是 62 号的第二项）。
+    //   ★ v493（纯接线 B-11/B-01）：三条**固有技能**的真条件门（都带 cond + condText，链 = null）——
+    //     吟霖【目标专注】两个半边（目标带【缚罪标记】）、丹瑾【绯光】前半（这一击由【闪避反击·逐影】触发）。
+    //   ★ v494（J-56）：凌阳 C3 的两条 `ch__3_skill_55/56` **从静态条目搬到规则侧**（窗口判据 `end:"res.sfx"`），
+    //     它们不再是「需要勾选的条件门」⇒ 从本清单**移除**（不是放宽判据：判据语义仍是
+    //     「15 人里除真条件门之外、一条需要勾选的门都没有」）；
+    //     同时 **B-30 白芷【泛音区间】** 是新增的真条件门（「拾取天籁」无事件源 ⇒ `cond:{天籁}` + `needFlag`，链 = null）。
     const want = ['安可C1|ake_c1_elem','白芷C2|ch__2_elem_71','白芷C6|ch__6_elem_72','丹瑾C2|dj_c2_dmg',
                   '丹瑾C4|dj_c4_crit','丹瑾C5|dj_c5_low','卡卡罗C3|kk_c3_elem','散华C3|sh_c3_dmg',
-                  '凌阳C3|ch__3_skill_55','凌阳C3|ch__3_skill_56','吟霖C5|yl_c5_mult',
-                  // ★ v493（纯接线 B-11/B-01）：三条**固有技能**的真条件门（都带 cond + condText，链 = null）——
-                  //   吟霖【目标专注】两个半边（目标带【缚罪标记】）、丹瑾【绯光】前半（这一击由【闪避反击·逐影】触发）。
-                  //   判据语义不变：仍然是「15 人里除真条件门之外，一条需要勾选的门都没有」。
-                  '丹瑾C-|dj_pass_gz','吟霖C-|yl_pass_focus_atk','吟霖C-|yl_pass_focus_dmg'].sort();
+                  '吟霖C5|yl_c5_mult',
+                  '丹瑾C-|dj_pass_gz','吟霖C-|yl_pass_focus_atk','吟霖C-|yl_pass_focus_dmg',
+                  '白芷C-|bz_pass_harmony'].sort();
     c284 = JSON.stringify(o.need.slice().sort()) === JSON.stringify(want) && o.utilNeed.length === 0;
     n284 = "15 人 remaining 门 " + o.need.length + " 条（utility 再要求勾选 " + o.utilNeed.length + " 条，应 0）｜"
       + o.need.join("、") + "｜全库 needFlag 合计 " + o.all + " 条";
@@ -10103,8 +10107,11 @@ export async function runAll() {
           if(sp.op && ['>=','>','<=','<','=='].indexOf(sp.op) < 0) badOp.push(b.id + ':' + sp.op);
         });
       });
-      var ten = ['kk_c3_elem','ake_c1_elem','ch__3_skill_55','ch__3_skill_56','ch__2_elem_71',
-                 'ch__6_elem_72','dj_c2_dmg','dj_c4_crit','dj_c5_low','sh_c3_dmg'];
+      //   ★ v494（J-56）：凌阳 C3 的 ch__3_skill_55/56 从静态条目搬到规则侧（窗口判据 end:"res.sfx"）
+      //     ⇒ 它们不再是「条件门」⇒ 本清单按事实缩到 8 条（判据语义不变：这 8 条必须仍是 cond + needFlag）；
+      //     同时把本批新增的真条件门 B-30 bz_pass_harmony（「拾取天籁」无事件源 ⇒ cond:{天籁} + needFlag）点名进来。
+      var ten = ['kk_c3_elem','ake_c1_elem','ch__2_elem_71','ch__6_elem_72','dj_c2_dmg',
+                 'dj_c4_crit','dj_c5_low','sh_c3_dmg','bz_pass_harmony'];
       var tenOk = ten.filter(function(id){ var b = BUFFS.filter(function(x){ return x.id === id; })[0]; return !!(b && b.cond && b.needFlag); });
       var stillFlag = BUFFS.filter(function(b){ return b.needFlag && b.zone !== 'utility' && !b.cond; }).map(function(b){ return b.id; });
       var utilFlag = BUFFS.filter(function(b){ return b.needFlag && b.zone === 'utility'; }).length;
@@ -10114,11 +10121,11 @@ export async function runAll() {
           return b ? { flag: !!b.needFlag, cond: b.cond || null, text: b.condText || '' } : null; })() });
     })()`));
     c316 = o.badTerm.length === 0 && o.badOp.length === 0 && o.missText.length === 0
-      && o.ten === 10 && o.stillFlag.length === 0
+      && o.ten === 9 && o.stillFlag.length === 0
       && o.gated >= 20 && o.terms >= 17
       && !!o.yl && o.yl.flag === true && !!o.yl.cond && !!o.yl.cond["缚罪标记"] && /缚罪标记/.test(o.yl.text);
     n316 = "术语表 " + o.terms + " 个术语｜带条件门的条目 " + o.gated + " 条（全部写了 condText、术语/比较符都合法）"
-      + "｜56 号 §6 的 10 条真条件门 " + o.ten + "/10 已改成 cond｜" +
+      + "｜56 号 §6 的真条件门 + v494 新增，共 " + o.ten + "/9 已改成 cond（凌阳 C3 两条 v494 已搬到规则侧、不再是门）｜" +
       "「有伤害/乘区却只靠勾选」的残留 " + o.stillFlag.length + " 条（应 0）｜utility 记录类仍带勾选 " + o.utilFlag + " 条（不进伤害，保持原样）"
       + "｜吟霖 C5 = needFlag:" + o.yl.flag + " + cond「缚罪标记≥1」（" + o.yl.text + "）";
   } catch (e) { n316 = String(e.message); }
@@ -27857,6 +27864,207 @@ ${INJ}
       + `ylFocus ${rYlOn.expect.cum}/${rYlOff.expect.cum}、djGz ${rDjOn.expect.cum}/${rDjOff.expect.cum}、白吃卡 ratio ${comp537 ? comp537.expect.ratio : "缺"} ⇒ ${cardOK537}`;
   } catch (e) { n537 = "ERR " + e.message; }
   add("C537", "纯接线六条固有(v493)", c537, n537);
+
+  //  C538 · M3 剩余 · 纯接线收尾两条固有（v494 · B-30 白芷【泛音区间】／B-32 秧秧【怀悯】）
+  // --------------------------------------------------------------------------
+  //  B-30 原文（`1103.json` skill[6]）：「施放共鸣技能应急预案时，忧昙会留下一片天籁，存在时间15秒。
+  //    拾取天籁的角色攻击提升15%，持续20秒。」⇒ `bz_pass_harmony`：`atk` 0.15 / `dur:20` / `team:true` / `skill:"e1"`
+  //    ＋ 条件门 `cond:{天籁}` + `needFlag`（「拾取」没有事件源 ⇒ 手填，先例 `ch__6_elem_72`）。
+  //  B-32 原文（`1402.json` skill[7]）：「施放变奏技能湛蓝礼赞后，秧秧的气动伤害加成提升8%，效果持续8秒。」
+  //    ⇒ `yy_pass_huaimin`：`elem` 气动 0.08 / `dur:8` / `skill:"变1"` / `forChr:["秧秧"]`、**无条件门**。
+  //  判据四组：①形状（两条逐字段；B-30 有门、B-32 无门）／②B-32 窗内 vs 窗外（ΔdmgMult 0.38 = 0.30 xgcf + 0.08）／
+  //            ③B-30 门开 vs 门关（Δatk == 0.15 × 白字，D325 同域读数）／④反向两档 + 卡侧。
+  let c538 = false, n538 = "";
+  try {
+    const spec538 = (cn, chain) => Object.assign({}, card470(cn).panel.spec, { chain: chain == null ? 0 : chain });
+    //  ★ 本编号自带一份读数（含 `atk` —— `axis470` 的字段里没有 atk，B-30 是 atk 区，必须读它）
+    const axis538 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, atk: d.atk, dmgMult: d.dmgMult, critExp: d.critExp,
+                 ids: ((h.buffIds || d.appliedBuffIds) || []) };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const ax538 = (cn, arr) => withSpecs470([spec538(cn)],
+      () => axis538(arr.map((r) => full470({ t: r[0], chr: cn, skill: r[1], cond: r[2] || undefined }))));
+    const last538 = (r, sid) => (r.hits || []).filter((h) => h.sid === sid).slice(-1)[0] || {};
+    const has538 = (h, id) => ((h && h.ids) || []).indexOf(id) >= 0;
+
+    // ---- ① 形状 ----
+    const sh538 = JSON.parse(run(`(function(){
+      function g(id){ return (window.DATA_BUFFS||[]).filter(function(b){ return b.id===id; })[0] || null; }
+      return JSON.stringify({ a:g('bz_pass_harmony'), b:g('yy_pass_huaimin'),
+        terms: Object.keys(window.DATA_COND_TERMS||{}).indexOf('天籁') >= 0 });
+    })()`));
+    const A538 = sh538.a || {}, B538 = sh538.b || {};
+    const shape538 = !!sh538.a && !!sh538.b && sh538.terms
+      && A538.chr === "白芷" && A538.skill === "e1" && A538.dur === 20 && A538.zone === "atk"
+      && Math.abs(A538.value - 0.15) < 1e-12 && A538.team === true && A538.needFlag === true
+      && !!(A538.cond && A538.cond["天籁"] && A538.cond["天籁"].op === ">=" && A538.cond["天籁"].v === 1)
+      && B538.chr === "秧秧" && B538.skill === "变1" && B538.dur === 8 && B538.zone === "elem"
+      && B538.elemType === "气动" && Math.abs(B538.value - 0.08) < 1e-12
+      && !B538.team && !B538.needFlag && !B538.cond
+      && JSON.stringify(B538.forChr) === JSON.stringify(["秧秧"]);
+
+    // ---- ② B-32 数字 + 归因（窗内 vs 窗外；观测行 = 第 2 记 a1）----
+    const yyIn = ax538("秧秧", [[0.4, "a1"], [1.0, "变1"], [2.0, "a1"]]);
+    const yyOut = ax538("秧秧", [[0.4, "a1"], [2.0, "a1"], [2.8, "变1"]]);
+    const yyI = last538(yyIn, "a1"), yyO = last538(yyOut, "a1");
+    const yyOnly = (yyI.ids || []).filter((x) => (yyO.ids || []).indexOf(x) < 0).sort();
+    //  ★ 反向：`value` 0.08 → 0.16 ⇒ Δ 应变成 0.46（窗内臂必须跟着涨）
+    bufStash470("yy_pass_huaimin"); bufPatch470("yy_pass_huaimin", { value: 0.16 });
+    const yyBad = last538(ax538("秧秧", [[0.4, "a1"], [1.0, "变1"], [2.0, "a1"]]), "a1");
+    bufReset470("yy_pass_huaimin");
+    const yyBack = last538(ax538("秧秧", [[0.4, "a1"], [1.0, "变1"], [2.0, "a1"]]), "a1");
+    const yyOK = has538(yyI, "yy_pass_huaimin") && !has538(yyO, "yy_pass_huaimin")
+      && JSON.stringify(yyOnly) === JSON.stringify(["xgcf_p5_秧秧", "yy_pass_huaimin"])
+      && Math.abs((yyI.dmgMult - yyO.dmgMult) - 0.38) < 1e-12
+      && Math.abs(yyI.dmg / yyO.dmg - (1 + 0.38 / yyO.dmgMult)) < 1e-12
+      && Math.abs(yyIn.hits[0].dmg - yyOut.hits[0].dmg) < 1e-9                    // 第 1 记 a1 两臂逐位相同
+      && Math.abs((yyBad.dmgMult - yyO.dmgMult) - 0.46) < 1e-12
+      && Math.abs(yyBack.dmg - yyI.dmg) < 1e-9;
+
+    // ---- ③ B-30 数字（门开 vs 门关；Δatk == 0.15 × 白字）+ 反向（摘 needFlag ⇒ 门关臂也吃）----
+    const bzOn = ax538("白芷", [[0.4, "e1", { "天籁": 1 }], [1.2, "a1"], [2.0, "a2"]]);
+    const bzOff = ax538("白芷", [[0.4, "e1"], [1.2, "a1"], [2.0, "a2"]]);
+    const bzWhite = withSpecs470([spec538("白芷")], () => JSON.parse(run(`JSON.stringify(whiteAtkOf("白芷"))`)));
+    bufStash470("bz_pass_harmony");
+    bufPatch470("bz_pass_harmony", { cond: null, needFlag: null });
+    const bzLoose = ax538("白芷", [[0.4, "e1"], [1.2, "a1"], [2.0, "a2"]]);
+    bufReset470("bz_pass_harmony");
+    const bzBack = ax538("白芷", [[0.4, "e1"], [1.2, "a1"], [2.0, "a2"]]);
+    const bzA_on = last538(bzOn, "a1"), bzA_off = last538(bzOff, "a1");
+    const bzB_on = last538(bzOn, "a2"), bzB_off = last538(bzOff, "a2");
+    const bzOK = has538(bzA_on, "bz_pass_harmony") && !has538(bzA_off, "bz_pass_harmony")
+      && Math.abs((bzA_on.atk - bzA_off.atk) - 0.15 * bzWhite) < 1e-9
+      && Math.abs(bzA_on.dmg / bzA_off.dmg - bzA_on.atk / bzA_off.atk) < 1e-12
+      && Math.abs((bzB_on.atk - bzB_off.atk) - 0.15 * bzWhite) < 1e-9            // 窗覆盖 a2（20 秒）
+      && Math.abs(bzOn.hits[0].dmg - bzOff.hits[0].dmg) < 1e-9                    // e1 自己那一击（触发行）两臂同值
+      && Math.abs((last538(bzLoose, "a1").atk - bzA_off.atk) - 0.15 * bzWhite) < 1e-9   // 摘门 ⇒ 门关档也吃
+      && Math.abs(last538(bzBack, "a1").atk - bzA_off.atk) < 1e-9;
+
+    // ---- ④ 卡侧 ----
+    const rYyIn = rot470("秧秧.yyHmIn@c0.json"), rYyOut = rot470("秧秧.yyHmOut@c0.json");
+    const rBzOn = rot470("白芷.bzHarmOn@c0.json"), rBzOff = rot470("白芷.bzHarmOff@c0.json");
+    const rYyInA1 = (rYyIn.expect.hits || []).filter((h) => h.sid === "a1").slice(-1)[0] || {};
+    const rYyOutA1 = (rYyOut.expect.hits || []).filter((h) => h.sid === "a1").slice(-1)[0] || {};
+    const rBzOnA1 = (rBzOn.expect.hits || []).filter((h) => h.sid === "a1")[0] || {};
+    const cardOK538 = rYyIn.expect.cum > rYyOut.expect.cum && rBzOn.expect.cum > rBzOff.expect.cum
+      && Math.abs(rYyInA1.dmg - yyI.dmg) < 5e-4 && Math.abs(rYyOutA1.dmg - yyO.dmg) < 5e-4
+      && Math.abs(rBzOnA1.dmg - bzA_on.dmg) < 5e-4;
+
+    c538 = shape538 && yyOK && bzOK && cardOK538;
+    const f3 = (x) => (typeof x === "number" ? x.toFixed(3) : String(x));
+    n538 = `①形状：B-30 ${A538.chr}/${A538.skill}/${A538.zone}+${A538.value}/${A538.dur}s team=${A538.team} cond=${JSON.stringify(A538.cond)}`
+      + `｜B-32 ${B538.chr}/${B538.skill}/${B538.zone}+${B538.elemType}+${B538.value}/${B538.dur}s forChr=${JSON.stringify(B538.forChr)} 无门 ⇒ ${shape538}`
+      + `｜②B-32：观测行 a1 窗内 ${f3(yyI.dmg)}(dm ${yyI.dmgMult}) vs 窗外 ${f3(yyO.dmg)}(dm ${yyO.dmgMult})、`
+      + `Δdm ${(yyI.dmgMult - yyO.dmgMult).toFixed(9)}（须 0.30+0.08）、比值 ${(yyI.dmg / yyO.dmg).toFixed(9)}、账本差集 [${yyOnly.join(",")}]、`
+      + `value→0.16 反向 Δdm ${(yyBad.dmgMult - yyO.dmgMult).toFixed(6)}、还原 ${f3(yyBack.dmg)} ⇒ ${yyOK}`
+      + `｜③B-30：门开/门关 a1 Δatk ${f3(bzA_on.atk - bzA_off.atk)} == 0.15×白字 ${bzWhite}、a2 ${f3(bzB_on.atk - bzB_off.atk)}、`
+      + `e1 两臂同值 ${f3(bzOn.hits[0].dmg)}、摘门后门关档也吃（${f3(last538(bzLoose, "a1").atk)}）⇒ ${bzOK}`
+      + `｜④卡侧：yyHm ${rYyIn.expect.cum}/${rYyOut.expect.cum}、bzHarm ${rBzOn.expect.cum}/${rBzOff.expect.cum} ⇒ ${cardOK538}`;
+  } catch (e) { n538 = "ERR " + e.message; }
+  add("C538", "纯接线收尾两条固有(v494)", c538, n538);
+
+  //  C539 · 凌阳 C3 从「条件列手填」改成窗口判据（v494 · 112 号 J-56）
+  // --------------------------------------------------------------------------
+  //  原文（`1104.json` mingzuo[2]）：「共鸣解放狮子奋迅持续期间，凌阳的普攻伤害加成提升20%，共鸣技能伤害加成提升10%。」
+  //  落地：两条条目 `ch__3_skill_55/56` **从 `data\增益-BUFFS.js` 搬到 `DATA_STATES.凌阳.rules`**（id 不变），
+  //    规则 `when:{skill:"r1"}` + `chainMin:3` + `phase:"after"`，buff 窗口 `start:"t"` / `end:"res.sfx"`
+  //    （= 狮子奋迅持续期 = r1 后 14 秒；不再有 `dur:999` + 手填条件列）。
+  //  六组：①形状 + **静态表同 id 条数 0**（单一出处，D319）／②数字（普攻 0.70 / 共鸣技能 0.60，D327 和式）／
+  //        ③归因（账本差集三条、比值等式）／④**窗尾边界**（14.3 吃 / 14.5 不吃 ⇒ 窗长确实是 `res.sfx` = t+14，D321）／
+  //        ⑤反向（`end` → `"t"` 零长窗 ⇒ 窗内也不吃；还原逐位）／⑥卡侧（4 张成对轴逐位对齐）。
+  let c539 = false, n539 = "";
+  try {
+    const spec539 = (cn, chain) => Object.assign({}, card470(cn).panel.spec, { chain: chain });
+    const ax539 = (arr) => withSpecs470([spec539("凌阳", 3)],
+      () => axis470(arr.map((r) => full470({ t: r[0], chr: "凌阳", skill: r[1], cond: r[2] || undefined }))));
+    const hit539 = (r, sid) => (r.hits || []).filter((h) => h.sid === sid).slice(-1)[0] || {};
+
+    // ---- ① 形状 + 单一出处 ----
+    const iC539 = ruleIdx470("凌阳", "(r.buff||[]).some(function(b){ return b && b.id === 'ch__3_skill_55'; })");
+    const sh539 = JSON.parse(run(`(function(i){
+      var rs = ((window.DATA_STATES||{})['凌阳']||{}).rules || [], r = rs[i] || {}, bs = r.buff || [];
+      var stat = (window.DATA_BUFFS||[]).filter(function(x){ return x.id==='ch__3_skill_55' || x.id==='ch__3_skill_56'; }).length;
+      return JSON.stringify({ i:i, n:rs.length, phase:r.phase||null, chainMin:r.chainMin||null,
+        whenSkill:(r.when&&r.when.skill)||null,
+        buffs: bs.map(function(b){ return { id:b.id, zone:b.zone, type:b.type, value:b.value, start:b.start, end:b.end, forChr:b.forChr||null }; }),
+        staticCount: stat });
+    })(${iC539})`));
+    const b55 = (sh539.buffs || []).filter((b) => b.id === "ch__3_skill_55")[0] || {};
+    const b56 = (sh539.buffs || []).filter((b) => b.id === "ch__3_skill_56")[0] || {};
+    const shape539 = iC539 >= 0 && sh539.phase === "after" && sh539.chainMin === 3 && sh539.whenSkill === "r1"
+      && b55.zone === "skill" && b55.type === "普攻" && Math.abs(b55.value - 0.2) < 1e-12
+      && b56.zone === "skill" && b56.type === "共鸣技能" && Math.abs(b56.value - 0.1) < 1e-12
+      && String(b55.start) === "t" && String(b55.end) === "res.sfx"
+      && String(b56.start) === "t" && String(b56.end) === "res.sfx"
+      && JSON.stringify(b55.forChr) === JSON.stringify(["凌阳"])
+      && JSON.stringify(b56.forChr) === JSON.stringify(["凌阳"])
+      && sh539.staticCount === 0;
+
+    // ---- ②③ 数字 + 归因（只挪 r1 的位置）----
+    const atkIn = ax539([[0.4, "r1"], [1.2, "延1"], [1.8, "a01"]]);
+    const atkOut = ax539([[1.2, "延1"], [1.8, "a01"], [2.4, "r1"]]);
+    const sklIn = ax539([[0.4, "r1"], [1.2, "延1"], [1.8, "e01"]]);
+    const sklOut = ax539([[1.2, "延1"], [1.8, "e01"], [2.4, "r1"]]);
+    const aIn = hit539(atkIn, "a01"), aOut = hit539(atkOut, "a01");
+    const eIn = hit539(sklIn, "e01"), eOut = hit539(sklOut, "e01");
+    const only539 = (aIn.ids || []).filter((x) => (aOut.ids || []).indexOf(x) < 0).sort();
+    const num539 = has470(aIn, "ch__3_skill_55") && !has470(aOut, "ch__3_skill_55")
+      && has470(eIn, "ch__3_skill_56") && !has470(eOut, "ch__3_skill_56")
+      && Math.abs((aIn.dmgMult - aOut.dmgMult) - 0.70) < 1e-12        // 0.50(lx_sfx_elem) + 0.20(C3 普攻)
+      && Math.abs((eIn.dmgMult - eOut.dmgMult) - 0.60) < 1e-12        // 0.50 + 0.10(C3 共鸣技能)
+      && Math.abs(aIn.dmg / aOut.dmg - (1 + 0.70 / aOut.dmgMult)) < 1e-12
+      && Math.abs(eIn.dmg / eOut.dmg - (1 + 0.60 / eOut.dmgMult)) < 1e-12
+      && JSON.stringify(only539) === JSON.stringify(["ch__3_skill_55", "ch__3_skill_56", "lx_sfx_elem"]);
+
+    // ---- ④ 窗尾边界：`r1`(0.4) ⇒ sfx = 14.4 ⇒ a01@14.3 吃 / @14.5 不吃（0.5 秒差 = 唯一鉴别点）----
+    const bdIn = hit539(ax539([[0.4, "r1"], [1.0, "e01"], [14.3, "a01"]]), "a01");
+    const bdOut = hit539(ax539([[0.4, "r1"], [1.0, "e01"], [14.5, "a01"]]), "a01");
+    const bound539 = has470(bdIn, "ch__3_skill_55") && !has470(bdOut, "ch__3_skill_55")
+      && Math.abs((bdIn.dmgMult - bdOut.dmgMult) - 0.70) < 1e-12;
+
+    // ---- ⑤ 反向：`end` → `"t"`（零长窗）⇒ 窗内也不吃；还原逐位 ----
+    const st539 = ruleStash470("凌阳", iC539);
+    const pt539 = rulePatch470("凌阳", iC539, { buff: [
+      { id: "ch__3_skill_55", zone: "skill", type: "普攻", value: 0.2, start: "t", end: "t", forChr: ["凌阳"], name: "probe55" },
+      { id: "ch__3_skill_56", zone: "skill", type: "共鸣技能", value: 0.1, start: "t", end: "t", forChr: ["凌阳"], name: "probe56" }] });
+    const badA = hit539(ax539([[0.4, "r1"], [1.2, "延1"], [1.8, "a01"]]), "a01");
+    const rs539 = ruleReset470("凌阳", iC539);
+    const backA = hit539(ax539([[0.4, "r1"], [1.2, "延1"], [1.8, "a01"]]), "a01");
+    const rev539 = st539 === 1 && pt539 === 1 && rs539 === 1
+      //  零长窗只关掉 C3 那一条 ⇒ 该行应只剩 `lx_sfx_elem` 的 0.50 ⇒ `dmgMult` 恰少 0.20；
+      //  判据写成**关系式**（比值 == 乘区比值），不写死绝对值（D187：改口靠算术、不抄实测）。
+      && Math.abs((badA.dmgMult - aIn.dmgMult) + 0.20) < 1e-12
+      && Math.abs(badA.dmg / aIn.dmg - badA.dmgMult / aIn.dmgMult) < 1e-12
+      && !has470(badA, "ch__3_skill_55") && has470(badA, "lx_sfx_elem")
+      && Math.abs(backA.dmg - aIn.dmg) < 1e-9;
+
+    // ---- ⑥ 卡侧 ----
+    const rAtkIn = rot470("凌阳.lyC3AtkIn@c3.json"), rAtkOut = rot470("凌阳.lyC3AtkOut@c3.json");
+    const rSklIn = rot470("凌阳.lyC3SklIn@c3.json"), rSklOut = rot470("凌阳.lyC3SklOut@c3.json");
+    const rowOf = (rc, sid) => ((rc.expect || {}).hits || []).filter((h) => h.sid === sid).slice(-1)[0] || {};
+    const cardOK539 = rAtkIn.expect.cum > rAtkOut.expect.cum && rSklIn.expect.cum > rSklOut.expect.cum
+      && Math.abs(rowOf(rAtkIn, "a01").dmg - aIn.dmg) < 5e-4
+      && Math.abs(rowOf(rAtkOut, "a01").dmg - aOut.dmg) < 5e-4
+      && Math.abs(rowOf(rSklIn, "e01").dmg - eIn.dmg) < 5e-4
+      && Math.abs(rowOf(rSklOut, "e01").dmg - eOut.dmg) < 5e-4;
+
+    c539 = shape539 && num539 && bound539 && rev539 && cardOK539;
+    n539 = `①形状：规则#${sh539.i}（共 ${sh539.n} 条）phase=${sh539.phase} chainMin=${sh539.chainMin} when.skill=${sh539.whenSkill}`
+      + `｜55 ${b55.zone}/${b55.type}+${b55.value} [${b55.start},${b55.end}] forChr=${JSON.stringify(b55.forChr)}`
+      + `｜56 ${b56.zone}/${b56.type}+${b56.value} [${b56.start},${b56.end}]`
+      + `｜静态表同 id 条数=${sh539.staticCount}（须 0 = 单一出处）`
+      + `｜②数字：a01 ${aOut.dmg.toFixed(3)}(dm ${aOut.dmgMult}) → ${aIn.dmg.toFixed(3)}(dm ${aIn.dmgMult})、Δdm ${(aIn.dmgMult - aOut.dmgMult).toFixed(9)}；`
+      + `e01 ${eOut.dmg.toFixed(3)} → ${eIn.dmg.toFixed(3)}、Δdm ${(eIn.dmgMult - eOut.dmgMult).toFixed(9)}`
+      + `｜③归因：账本差集 [${only539.join(",")}]、比值 a01 ${(aIn.dmg / aOut.dmg).toFixed(9)} / e01 ${(eIn.dmg / eOut.dmg).toFixed(9)}`
+      + `｜④窗尾：a01@14.3 ${bdIn.dmg.toFixed(3)}(dm ${bdIn.dmgMult}) vs @14.5 ${bdOut.dmg.toFixed(3)}(dm ${bdOut.dmgMult}) ⇒ ${bound539}`
+      + `｜⑤反向：end→"t"（零长窗）⇒ 窗内 a01 掉到 ${badA.dmg.toFixed(3)}(dm ${badA.dmgMult})、还原 ${backA.dmg.toFixed(3)}（起点 ${aIn.dmg.toFixed(3)}）`
+      + `｜⑥卡侧：lyC3Atk ${rAtkIn.expect.cum}/${rAtkOut.expect.cum}、lyC3Skl ${rSklIn.expect.cum}/${rSklOut.expect.cum} ⇒ ${cardOK539}`;
+  } catch (e) { n539 = "ERR " + e.message; }
+  add("C539", "凌阳C3窗口判据(v494 J-56)", c539, n539);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

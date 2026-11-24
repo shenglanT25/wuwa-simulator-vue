@@ -198,8 +198,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 117845,
-  "cumRaw": 117845.441,
+  "cum": 118138,
+  "cumRaw": 118138.065,
   "hits": [
    {
     "sid": "a1",
@@ -257,14 +257,15 @@
    {
     "sid": "变1",
     "idx": 6,
-    "dmg": 8742.146,
+    "dmg": 9034.77,
     "buffIds": [
      "ch__3_skill_66",
      "ch__6_atk_68",
      "wp:秧秧:0",
      "wp:秧秧:top:er",
      "xgcf_p5_秧秧",
-     "yy_c1_elem"
+     "yy_c1_elem",
+     "yy_pass_huaimin"
     ]
    },
    {
@@ -277,7 +278,8 @@
      "wp:秧秧:0",
      "wp:秧秧:top:er",
      "xgcf_p5_秧秧",
-     "yy_c1_elem"
+     "yy_c1_elem",
+     "yy_pass_huaimin"
     ]
    }
   ],
