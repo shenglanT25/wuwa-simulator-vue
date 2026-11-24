@@ -208,8 +208,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 149781,
-  "cumRaw": 149781.214,
+  "cum": 155942,
+  "cumRaw": 155941.623,
   "hits": [
    {
     "sid": "a01",
@@ -223,8 +223,9 @@
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 33300.032,
+    "dmg": 34717.658,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -234,8 +235,9 @@
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 17537.13,
+    "dmg": 18309.69,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -245,8 +247,9 @@
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 10137.543,
+    "dmg": 10554.725,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -256,8 +259,9 @@
    {
     "sid": "a22",
     "idx": 5,
-    "dmg": 9627.68,
+    "dmg": 10019.049,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -267,8 +271,9 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 14534.575,
+    "dmg": 15037.85,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -278,8 +283,9 @@
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 41699.567,
+    "dmg": 43489.248,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -289,8 +295,9 @@
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 10714.708,
+    "dmg": 11174.567,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",
@@ -300,8 +307,9 @@
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 9526.341,
+    "dmg": 9935.196,
     "buffIds": [
+     "ake_pass_melt",
      "an_c1_elem",
      "rslg_p5_安可",
      "wp:安可:0",

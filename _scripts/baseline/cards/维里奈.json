@@ -5,9 +5,9 @@
  "canonKey": "维里奈",
  "elem": "衍射",
  "role": "辅助（治疗+",
- "generatedAt": "2026-11-24T17:59:28.838Z",
+ "generatedAt": "2026-11-24T18:29:30.146Z",
  "engine": {
-  "git": "878fd89",
+  "git": "4dce4e6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
@@ -239,101 +239,106 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 4896.271,
+     "dmg": 5228.334,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 4896.271,
+       "dmg": 5228.334,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 4896.271,
+     "dmg": 5228.334,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 4896.271,
+       "dmg": 5228.334,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 4896.271,
+     "dmg": 5228.334,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 4896.271,
+       "dmg": 5228.334,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 4896.271,
+     "dmg": 5228.334,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 4896.271,
+       "dmg": 5228.334,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_wln_c3",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 5333.96,
+     "dmg": 5695.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 5333.96,
+       "dmg": 5695.706,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__4_elem_54",
       "st_wln_c3",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 5333.96,
+     "dmg": 5695.706,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 5333.96,
+       "dmg": 5695.706,
        "auto": 0
       }
      ],
@@ -341,19 +346,20 @@
       "ch__4_elem_54",
       "st_wln_c3",
       "st_wln_c5",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 5917.544,
+     "dmg": 6318.869,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.37,
-       "dmg": 5917.544,
+       "dmg": 6318.869,
        "auto": 0
       }
      ],
@@ -362,6 +368,7 @@
       "st_wln_c3",
       "st_wln_c5",
       "wln_c6_mult",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
@@ -370,7 +377,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=5333.960 / c6=5917.544（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=5695.706 / c6=6318.869（共 3 档）"
   },
   {
    "id": "case/维里奈/r1",
@@ -390,101 +397,106 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 4001.511,
+     "dmg": 4272.891,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4001.511,
+       "dmg": 4272.891,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 4001.511,
+     "dmg": 4272.891,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4001.511,
+       "dmg": 4272.891,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 4001.511,
+     "dmg": 4272.891,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4001.511,
+       "dmg": 4272.891,
        "auto": 0
       }
      ],
      "buffIds": [
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 4001.511,
+     "dmg": 4272.891,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4001.511,
+       "dmg": 4272.891,
        "auto": 0
       }
      ],
      "buffIds": [
       "st_wln_c3",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 4537.427,
+     "dmg": 4845.154,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4537.427,
+       "dmg": 4845.154,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__4_elem_54",
       "st_wln_c3",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 4537.427,
+     "dmg": 4845.154,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4537.427,
+       "dmg": 4845.154,
        "auto": 0
       }
      ],
@@ -492,19 +504,20 @@
       "ch__4_elem_54",
       "st_wln_c3",
       "st_wln_c5",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 4537.427,
+     "dmg": 4845.154,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 198.81,
-       "dmg": 4537.427,
+       "dmg": 4845.154,
        "auto": 0
       }
      ],
@@ -512,6 +525,7 @@
       "ch__4_elem_54",
       "st_wln_c3",
       "st_wln_c5",
+      "wln_pass_atk",
       "wp:维里奈:0",
       "wp:维里奈:top:er"
      ]
@@ -520,7 +534,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=4537.427（共 2 档）"
+   "verifyNote": "链敏感：断点 c4=4845.154（共 2 档）"
   },
   {
    "id": "case/维里奈/r2",
@@ -1356,25 +1370,26 @@
     }
    ],
    "expect": {
-    "targetDmg": 7272.382,
+    "targetDmg": 7730.629,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 162.37,
-      "dmg": 7272.382,
+      "dmg": 7730.629,
       "auto": 0
      }
     ],
-    "soloDmg": 4896.271,
+    "soloDmg": 5228.334,
     "soloHits": 1,
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ],
-    "ratio": 1.485289928,
+    "ratio": 1.478602744,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

@@ -23990,9 +23990,16 @@ ${INJ}
     const eq504 = [[RAK, "安可"], [RCX, "炽霞"], [RCL, "长离"]].map(([R, cn]) => {
       const specs = R.c.panels.map((p) => ({ ...p.spec, chain: R.c.chain }));
       const alt = copyMode504(() => withSpecs470(specs, () => axis470(R.c.rows.map(full470))));
+      // ★ v492：账本 id 的**顺序** = `DATA_BUFFS` 数组顺序（真实语义上是**集合**）——
+      //   v492 在静态表末尾追加了 5 条固有条目（`ake_pass_melt` 落在 安可 那几行），
+      //   而本档的「复制写法」是把 `rslg_p5_安可` **append 到数组最后** ⇒ 同一条账本在两种写法里位置互换、
+      //   `JSON.stringify` 顺序不同，但 `cum` 与每行 `dmg` **逐位相同**（实测 152079.088 == 卡上值）。
+      //   ⇒ 这里改成比**排序后的集合**（判据的语义是「账本内容等价」，不是「数组位置等价」）；
+      //     数字判据（cum / 每行 dmg）一个字没动。
+      const srt = (a) => JSON.stringify([...((a) || [])].sort());
       const same = Math.abs(alt.cum - R.r.cum) < 1e-9 && alt.hits.length === R.r.hits.length
         && alt.hits.every((h, i) => Math.abs(h.dmg - R.r.hits[i].dmg) < 1e-9
-          && JSON.stringify(h.ids) === JSON.stringify(R.r.hits[i].ids));
+          && srt(h.ids) === srt(R.r.hits[i].ids));
       return { cn, same, cum: alt.cum };
     });
     const eqOk504 = eq504.every((x) => x.same);
@@ -24002,7 +24009,11 @@ ${INJ}
     const winOk504 = has470(H2(win504, 1), RLof("长离")) && noRl(H2(win504, 2));
     // ③ 套装门：换 clqz（完整惰性）⇒ 一条 rslg 都不出、整轴 = 改前绝对值 127,437.452
     const rlOff504 = rep504("安可.rlOff@c0.json");
-    const gateOk504 = rlOff504.ok && Math.abs(rlOff504.c.expect.cumRaw - 127437.452) < 5e-4
+    // ③ 套装门：换 clqz（完整惰性）⇒ 一条 rslg 都不出、整轴 = 「本批改动后」的绝对值 133,597.861
+    //    ★ v492 改口（按事实、判据不变）：v471 写死 127,437.452，本批 安可 固有【咩咩加油歌】接线后
+    //      同一条轴 +6,161.409（实测 133,597.861 = 卡上 cumRaw）；鉴别力仍在 —— 若 clqz 真的开不出 rslg 窗，
+    //      整轴就等于这个常数；一旦 rslg 泄漏，数值会再 +(rslg 5 件套那 30%)，与本常数差出量级。
+    const gateOk504 = rlOff504.ok && Math.abs(rlOff504.c.expect.cumRaw - 133597.861) < 5e-4
       && rlOff504.r.hits.every(noRl);
     // ⑤ 反向自证：把 id 模板换成常量 id（`rslg_p5`）⇒ 账本实名消失（模板**真被读**，D249）；还原后逐位回起点
     //    ⚠ 不能直接 `bufPatch470(id:"rslg_p5")` —— `bufPatch/bufReset` 都是**按 id 找条目**的，改了 id 就找不回
@@ -27440,6 +27451,175 @@ ${INJ}
       + `｜⑤卡侧：lyC6In ${rIn535.expect.cum} > lyC6Out ${rOut535.expect.cum}、a11 行 ${rowA11(rIn535).dmg} vs ${rowA11(rOut535).dmg} ⇒ ${cardOK535}`;
   } catch (e) { n535 = "ERR " + e.message; }
   add("C535", "凌阳C6行狮门(v491)", c535, n535);
+
+  //  C536 · M3 剩余 · 纯接线五条（v492 · v491 §6 清单 B-36/B-10/B-17/B-02/B-37）
+  // --------------------------------------------------------------------------
+  //  五条全是**固有技能**、原文都给全了「数值 + 时长 + 触发技能」，落 `data\增益-BUFFS.js` 五条静态条目：
+  //    · `wln_pass_atk`  维里奈【自然的献礼】`1503.json` skill[7]：「…队伍中的角色攻击提升20%，持续20秒」
+  //      ⇒ `zone:"atk"` + `team:true` + `skills:[z11,空11,空12,空13,r1,延1]`（原文点名四处）
+  //    · `yl_pass_crit`  吟霖【浸渍痛楚】`1302.json` skill[6]：「使用共鸣技能磁殛咆哮后，暴击提升15%，持续5秒」
+  //      ⇒ `zone:"crit"` + `skill:"e01"`
+  //    · `ake_pass_melt` 安可【咩咩加油歌】`1203.json` skill[7]：「…安可的热熔伤害加成提升10%，效果持续10秒」
+  //      ⇒ `zone:"elem"`+热熔 + `skills:[e01,e21]`
+  //    · `dj_pass_hv`    丹瑾【盈溢】`1602.json` skill[7]：「…丹瑾的重击伤害提升30%，效果持续5秒」
+  //      ⇒ `zone:"skill"`+`type:"重击"` + `skills:[e21,e22,e23]`
+  //    · `mtf_pass_dmg`  莫特斐【密接和应】`1204.json` skill[6]：「施放共鸣技能激昂变奏后8秒内，共鸣技能怒火赋格的伤害提升25%」
+  //      ⇒ `zone:"dmg"` + `skill:"e01"`（触发）+ `onlySkills:["e11"]`（受益）
+  //  ★ 判据形状（D306/D321）：五对成对轴都是**触发行不动、只挪观测行的时刻**（窗内 vs 窗外）⇒ 差集只该是那一条；
+  //    观测行刻意都选「不是触发行」的技能（D306），且都真的吃那个乘区（D309：丹瑾观测行是重击、莫特斐是 e11）。
+  //  六组：①形状（五条的 chr/触发面/dur/落区/主语）／②atk 型自算（Δatk 恰 0.2×whiteAtk、dmg 比值 == atk 比值）／
+  //        ③四条的 dmgMult 自算（ΔdmgMult == value、比值 == 1+value/本行 dmgMult、账本差集恰一条）／
+  //        ④crit 型自算（ΔdmgMult==0、比值 == critExp 比值、critExp 按 `1+min(1,crit)*(cdm−1)` 解出 c 后逐位成立）／
+  //        ⑤反向两条（维里奈 `team` 真的给队友 && value→0 还原；莫特斐摘 `onlySkills` ⇒ `a1` 也吃）／
+  //        ⑥卡侧（10 张新轴在册、大小关系同向、观测行与内存臂一致）。
+  let c536 = false, n536 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh536 = JSON.parse(run(`(function(){
+      var want = ['wln_pass_atk','yl_pass_crit','ake_pass_melt','dj_pass_hv','mtf_pass_dmg'];
+      var a = window.DATA_BUFFS || [], o = {};
+      want.forEach(function(id){
+        var b = a.filter(function(x){ return x.id === id; })[0] || null;
+        o[id] = b && { chr:b.chr, skills:b.skills || null, skill:(b.skill === undefined ? null : b.skill),
+          dur:b.dur, zone:b.zone, elemType:b.elemType || null, type:b.type || null,
+          onlySkills:b.onlySkills || null, value:b.value, team:!!b.team,
+          forChr:b.forChr || null, scope:b.scope || null, chain:b.chain || null };
+      });
+      o.count = want.filter(function(id){ return a.filter(function(x){ return x.id === id; }).length === 1; }).length;
+      return JSON.stringify(o);
+    })()`));
+    const J536 = (x) => JSON.stringify(x);
+    const shape536 = sh536.count === 5
+      && sh536.wln_pass_atk.chr === "维里奈" && sh536.wln_pass_atk.zone === "atk" && sh536.wln_pass_atk.dur === 20
+      && Math.abs(sh536.wln_pass_atk.value - 0.20) < 1e-12 && sh536.wln_pass_atk.team === true
+      && J536(sh536.wln_pass_atk.skills) === J536(["z11", "空11", "空12", "空13", "r1", "延1"])
+      && sh536.wln_pass_atk.skill === null && sh536.wln_pass_atk.chain === null && sh536.wln_pass_atk.scope === null
+      && sh536.yl_pass_crit.chr === "吟霖" && sh536.yl_pass_crit.zone === "crit" && sh536.yl_pass_crit.dur === 5
+      && sh536.yl_pass_crit.skill === "e01" && Math.abs(sh536.yl_pass_crit.value - 0.15) < 1e-12
+      && sh536.yl_pass_crit.team === false && sh536.yl_pass_crit.forChr === null
+      && sh536.ake_pass_melt.chr === "安可" && sh536.ake_pass_melt.zone === "elem" && sh536.ake_pass_melt.elemType === "热熔"
+      && sh536.ake_pass_melt.dur === 10 && Math.abs(sh536.ake_pass_melt.value - 0.10) < 1e-12
+      && J536(sh536.ake_pass_melt.skills) === J536(["e01", "e21"]) && sh536.ake_pass_melt.team === false
+      && sh536.dj_pass_hv.chr === "丹瑾" && sh536.dj_pass_hv.zone === "skill" && sh536.dj_pass_hv.type === "重击"
+      && sh536.dj_pass_hv.dur === 5 && Math.abs(sh536.dj_pass_hv.value - 0.30) < 1e-12
+      && J536(sh536.dj_pass_hv.skills) === J536(["e21", "e22", "e23"]) && sh536.dj_pass_hv.team === false
+      && sh536.mtf_pass_dmg.chr === "莫特斐" && sh536.mtf_pass_dmg.zone === "dmg" && sh536.mtf_pass_dmg.skill === "e01"
+      && J536(sh536.mtf_pass_dmg.onlySkills) === J536(["e11"]) && sh536.mtf_pass_dmg.dur === 8
+      && Math.abs(sh536.mtf_pass_dmg.value - 0.25) < 1e-12 && sh536.mtf_pass_dmg.team === false;
+
+    // ---- ②③④ 数字 + 自算（同一面板、链 0；两臂只差观测行的时刻）----
+    //  ★ 自带一个 axis 助手（比 axis470 多取 `atk`：维里奈那条是 atk 区，判据要拿 atk 比值自算）
+    const axis536 = (rows) => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+        var d = h.detail || {};
+        return { t:h.t, sid:h.sid, dmg:h.dmg, atk:d.atk, dmgMult:d.dmgMult, critExp:d.critExp, ids:((h.buffIds || d.appliedBuffIds) || []) };
+      }) });
+    })(${JSON.stringify(rows)})`));
+    const specOf536 = (cn) => Object.assign({}, card470(cn).panel.spec, { chain: 0 });
+    //  ★ `whiteAtkOf` / `echoBonus` 都读**当前装着的面板** ⇒ 必须在 `withSpecs470` 里读（外面读到的是「空面板」值）
+    const read536 = (cn, src) => withSpecs470([specOf536(cn)], () => JSON.parse(run(src)));
+    const pair536 = (cn, rows, sid, skPick) => {
+      const spec = specOf536(cn);
+      const ax = (rs) => withSpecs470([spec], () => axis536(rs.map(full470)));
+      const mk = (rs) => rs.map((r) => ({ t: r[0], chr: cn, skill: r[1] }));
+      const A = ax(mk(rows.in)), B = ax(mk(rows.out));
+      const pk = (r) => (r.hits || []).filter((h) => h.sid === sid).slice(-1)[0] || {};
+      const a = pk(A), b = pk(B);
+      return { a: a, b: b, ax: ax, mk: mk,
+        only: (a.ids || []).filter((x) => (b.ids || []).indexOf(x) < 0).sort(),
+        rev: (b.ids || []).filter((x) => (a.ids || []).indexOf(x) < 0) };
+    };
+    const dup536 = (id) => [id];
+    // 维里奈（atk 型：dmgMult 不变、atk 与 dmg 同比例）
+    const W = pair536("维里奈", { in: [[0.5, "z11"], [2.0, "a1"], [3.0, "a2"]], out: [[0.5, "z11"], [22.0, "a1"], [23.0, "a2"]] }, "a1");
+    const wWhite = read536("维里奈", `JSON.stringify(whiteAtkOf("维里奈"))`);
+    const wOK = J536(W.only) === J536(dup536("wln_pass_atk")) && W.rev.length === 0
+      && Math.abs(W.a.dmgMult - W.b.dmgMult) < 1e-12
+      && Math.abs((W.a.atk - W.b.atk) - 0.20 * wWhite) < 1e-9
+      && Math.abs((W.a.dmg / W.b.dmg) - (W.a.atk / W.b.atk)) < 1e-12;
+    // 安可 / 丹瑾 / 莫特斐（纯 dmgMult 型）
+    const A = pair536("安可", { in: [[0.5, "e01"], [2.0, "a01"], [3.0, "a02"]], out: [[0.5, "e01"], [12.0, "a01"], [13.0, "a02"]] }, "a01");
+    const D = pair536("丹瑾", { in: [[0.5, "e21"], [2.0, "z11"], [3.0, "z21"]], out: [[0.5, "e21"], [7.0, "z11"], [8.0, "z21"]] }, "z11");
+    const M = pair536("莫特斐", { in: [[0.5, "e01"], [2.0, "e11"], [3.0, "a1"]], out: [[0.5, "e01"], [12.0, "e11"], [13.0, "a1"]] }, "e11");
+    const multOK = (P, id, v) => J536(P.only) === J536(dup536(id)) && P.rev.length === 0
+      && Math.abs((P.a.dmgMult - P.b.dmgMult) - v) < 1e-9
+      && Math.abs((P.a.dmg / P.b.dmg) - (1 + v / P.b.dmgMult)) < 1e-6;
+    const aOK = multOK(A, "ake_pass_melt", 0.10);
+    const dOK = multOK(D, "dj_pass_hv", 0.30);
+    const mOK = multOK(M, "mtf_pass_dmg", 0.25);
+    // 吟霖（crit 型：不进 dmgMult，critExp 按 1+min(1,crit)*(cdm−1) 自算）
+    const Y = pair536("吟霖", { in: [[0.5, "e01"], [2.0, "z1"], [3.0, "a1"]], out: [[0.5, "e01"], [7.0, "z1"], [8.0, "a1"]] }, "z1");
+    const yData = read536("吟霖", `JSON.stringify((function(){ var eb = echoBonus("吟霖","导电","普攻"); var ch = CHARS[chrCN("吟霖")] || {};
+      return { baseCdm: ch.cdm, ebCdm: eb.cdm }; })())`);
+    const yK = (yData.baseCdm || 1.5) + yData.ebCdm - 1;                 // critDmg − 1
+    const yC = (Y.b.critExp - 1) / yK;                                    // 解出本面板的暴击率
+    const yWant = 1 + Math.min(1, yC + 0.15) * yK;                        // ★ 引擎同一条公式（html:6549）
+    const yOK = J536(Y.only) === J536(dup536("yl_pass_crit")) && Y.rev.length === 0
+      && Math.abs(Y.a.dmgMult - Y.b.dmgMult) < 1e-12
+      && Math.abs((Y.a.dmg / Y.b.dmg) - (Y.a.critExp / Y.b.critExp)) < 1e-12
+      && Math.abs(Y.a.critExp - yWant) < 1e-9;
+
+    // ---- ⑤ 反向两条 ----
+    // （a）维里奈 `team:true` 真的发给队友：2 角色轴（维里奈 z11 → 安可 a01），把 value 改 0 队友必须掉回
+    const wSpecA = Object.assign({}, card470("安可").panel.spec, { chain: 0 });
+    const duo = () => {
+      const specW = Object.assign({}, card470("维里奈").panel.spec, { chain: 0 });
+      return withSpecs470([specW, wSpecA], () => axis536([full470({ t: 0.5, chr: "维里奈", skill: "z11" }),
+        full470({ t: 2.0, chr: "安可", skill: "a01" })]));
+    };
+    const duoOn = (duo().hits || []).filter((h) => h.sid === "a01")[0] || {};
+    const st536a = bufStash470("wln_pass_atk");
+    const pt536a = bufPatch470("wln_pass_atk", { value: 0 });
+    const duoOff = (duo().hits || []).filter((h) => h.sid === "a01")[0] || {};
+    const rs536a = bufReset470("wln_pass_atk");
+    const backW = (duo().hits || []).filter((h) => h.sid === "a01")[0] || {};
+    const aWhite = read536("安可", `JSON.stringify(whiteAtkOf("安可"))`);
+    const revA = st536a === 1 && pt536a === 1 && rs536a === 1
+      && Math.abs((duoOn.atk - duoOff.atk) - 0.20 * aWhite) < 1e-9
+      && Math.abs(backW.atk - duoOn.atk) < 1e-12 && duoOn.atk > duoOff.atk;
+    // （b）莫特斐摘 `onlySkills` ⇒「触发后所有技能都吃」⇒ 同一轴里 a1 也会变（现写法两臂该逐位相同）
+    const mAx = pair536("莫特斐", { in: [[0.5, "e01"], [2.0, "e11"], [3.0, "a1"]], out: [[0.5, "e01"], [12.0, "e11"], [13.0, "a1"]] }, "a1");
+    const a1Same = Math.abs(mAx.a.dmg - mAx.b.dmg) < 1e-12;
+    const st536b = bufStash470("mtf_pass_dmg");
+    const pt536b = bufPatch470("mtf_pass_dmg", { onlySkills: null });
+    const mAx2 = pair536("莫特斐", { in: [[0.5, "e01"], [2.0, "e11"], [3.0, "a1"]], out: [[0.5, "e01"], [12.0, "e11"], [13.0, "a1"]] }, "a1");
+    const a1Bug = Math.abs(mAx2.a.dmg - mAx2.b.dmg) > 1e-6;
+    const rs536b = bufReset470("mtf_pass_dmg");
+    const mAx3 = pair536("莫特斐", { in: [[0.5, "e01"], [2.0, "e11"], [3.0, "a1"]], out: [[0.5, "e01"], [12.0, "e11"], [13.0, "a1"]] }, "a1");
+    const revB = st536b === 1 && pt536b === 1 && rs536b === 1 && a1Same && a1Bug
+      && Math.abs(mAx3.a.dmg - mAx.a.dmg) < 1e-12;
+
+    // ---- ⑥ 卡侧 ----
+    const rW1 = rot470("维里奈.wlnAtkIn@c0.json"), rW0 = rot470("维里奈.wlnAtkOut@c0.json");
+    const rY1 = rot470("吟霖.ylCritIn@c0.json"), rY0 = rot470("吟霖.ylCritOut@c0.json");
+    const rA1 = rot470("安可.akeMeltIn@c0.json"), rA0 = rot470("安可.akeMeltOut@c0.json");
+    const rD1 = rot470("丹瑾.djHvIn@c0.json"), rD0 = rot470("丹瑾.djHvOut@c0.json");
+    const rM1 = rot470("莫特斐.mtfSongIn@c0.json"), rM0 = rot470("莫特斐.mtfSongOut@c0.json");
+    const rowOf536 = (rc, sid) => ((rc.expect || {}).hits || []).filter((h) => h.sid === sid)[0] || {};
+    const cardOK536 = rW1.expect.cum > rW0.expect.cum && rY1.expect.cum > rY0.expect.cum
+      && rA1.expect.cum > rA0.expect.cum && rD1.expect.cum > rD0.expect.cum && rM1.expect.cum > rM0.expect.cum
+      && Math.abs(rowOf536(rW1, "a1").dmg - W.a.dmg) < 5e-4 && Math.abs(rowOf536(rA1, "a01").dmg - A.a.dmg) < 5e-4
+      && Math.abs(rowOf536(rD1, "z11").dmg - D.a.dmg) < 5e-4 && Math.abs(rowOf536(rM1, "e11").dmg - M.a.dmg) < 5e-4
+      && Math.abs(rowOf536(rY1, "z1").dmg - Y.a.dmg) < 5e-4;
+
+    c536 = shape536 && wOK && aOK && dOK && mOK && yOK && revA && revB && cardOK536;
+    n536 = `①形状：5 条齐全（${sh536.count}/5）｜atk ${sh536.wln_pass_atk.value}@${sh536.wln_pass_atk.dur}s team=${sh536.wln_pass_atk.team}`
+      + `｜crit ${sh536.yl_pass_crit.value}@${sh536.yl_pass_crit.dur}s｜elem热熔 ${sh536.ake_pass_melt.value}@${sh536.ake_pass_melt.dur}s`
+      + `｜skill/重击 ${sh536.dj_pass_hv.value}@${sh536.dj_pass_hv.dur}s｜dmg+onlySkills[${(sh536.mtf_pass_dmg.onlySkills || []).join(",")}] ${sh536.mtf_pass_dmg.value}@${sh536.mtf_pass_dmg.dur}s`
+      + `｜②维里奈 atk：${W.b.atk.toFixed(3)} → ${W.a.atk.toFixed(3)}（Δ ${(W.a.atk - W.b.atk).toFixed(3)} == 0.2×white ${wWhite} ⇒ ${wOK}）、`
+      + `dmg 比值 ${(W.a.dmg / W.b.dmg).toFixed(9)} == atk 比值 ${(W.a.atk / W.b.atk).toFixed(9)}`
+      + `｜③dmgMult 型：安可 Δ${(A.a.dmgMult - A.b.dmgMult).toFixed(6)}（比值 ${(A.a.dmg / A.b.dmg).toFixed(9)}）、`
+      + `丹瑾 Δ${(D.a.dmgMult - D.b.dmgMult).toFixed(6)}（${(D.a.dmg / D.b.dmg).toFixed(9)}）、`
+      + `莫特斐 Δ${(M.a.dmgMult - M.b.dmgMult).toFixed(6)}（${(M.a.dmg / M.b.dmg).toFixed(9)}）⇒ ${aOK && dOK && mOK}`
+      + `｜④吟霖 crit：ΔdmgMult=${(Y.a.dmgMult - Y.b.dmgMult).toExponential(2)}（须 0）、critExp ${Y.b.critExp.toFixed(4)} → ${Y.a.critExp.toFixed(4)}、`
+      + `解出 crit=${yC.toFixed(4)} 与 cdm−1=${yK} ⇒ 预期 ${yWant.toFixed(4)}（被 min(1,…) 夹住 ⇒ 实收 ${(0.15 * yK).toFixed(4)} 里的 ${(Y.a.critExp - Y.b.critExp).toFixed(4)}）⇒ ${yOK}`
+      + `｜⑤反向：维里奈 team 队友 atk ${duoOff.atk.toFixed(3)} → ${duoOn.atk.toFixed(3)}（Δ ${(duoOn.atk - duoOff.atk).toFixed(3)} == 0.2×white ${aWhite} ⇒ ${revA}）；`
+      + `莫特斐摘 onlySkills ⇒ a1 两臂 ${mAx.a.dmg.toFixed(3)}/${mAx.b.dmg.toFixed(3)}（相同）→ ${mAx2.a.dmg.toFixed(3)}/${mAx2.b.dmg.toFixed(3)}（不同）⇒ ${revB}`
+      + `｜⑥卡侧：wln ${rW1.expect.cum}/${rW0.expect.cum}、ylCrit ${rY1.expect.cum}/${rY0.expect.cum}、ake ${rA1.expect.cum}/${rA0.expect.cum}、`
+      + `dj ${rD1.expect.cum}/${rD0.expect.cum}、mtf ${rM1.expect.cum}/${rM0.expect.cum} ⇒ ${cardOK536}`;
+  } catch (e) { n536 = "ERR " + e.message; }
+  add("C536", "纯接线五条固有(v492)", c536, n536);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

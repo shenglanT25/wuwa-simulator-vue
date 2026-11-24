@@ -5,9 +5,9 @@
  "canonKey": "丹瑾",
  "elem": "湮灭",
  "role": "主C（重击/",
- "generatedAt": "2026-11-24T17:59:28.547Z",
+ "generatedAt": "2026-11-24T18:29:29.859Z",
  "engine": {
-  "git": "878fd89",
+  "git": "4dce4e6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
   "testBaseline": {
@@ -397,6 +397,7 @@
       }
      ],
      "buffIds": [
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]
@@ -414,6 +415,7 @@
       }
      ],
      "buffIds": [
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]
@@ -431,6 +433,7 @@
       }
      ],
      "buffIds": [
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]
@@ -449,6 +452,7 @@
      ],
      "buffIds": [
       "ch__3_skill_80",
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]
@@ -467,6 +471,7 @@
      ],
      "buffIds": [
       "ch__3_skill_80",
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]
@@ -486,6 +491,7 @@
      "buffIds": [
       "ch__3_skill_80",
       "ch__5_elem_81",
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]
@@ -505,6 +511,7 @@
      "buffIds": [
       "ch__3_skill_80",
       "ch__5_elem_81",
+      "dj_pass_hv",
       "wp:丹瑾:0",
       "wp:丹瑾:top:er"
      ]

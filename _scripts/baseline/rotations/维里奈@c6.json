@@ -203,8 +203,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 20825,
-  "cumRaw": 20824.512,
+  "cum": 21868,
+  "cumRaw": 21868.01,
   "hits": [
    {
     "sid": "a1",
@@ -234,13 +234,14 @@
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 5917.544,
+    "dmg": 6318.869,
     "buffIds": [
      "ch__4_elem_54",
      "st_wln_c2",
      "st_wln_c3",
      "st_wln_c5",
      "wln_c6_mult",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -248,12 +249,13 @@
    {
     "sid": "r2",
     "idx": 4,
-    "dmg": 227.088,
+    "dmg": 242.489,
     "buffIds": [
      "ch__4_elem_54",
      "st_wln_c2",
      "st_wln_c3",
      "st_wln_c5",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -261,12 +263,13 @@
    {
     "sid": "空11",
     "idx": 5,
-    "dmg": 1981.34,
+    "dmg": 2115.713,
     "buffIds": [
      "ch__4_elem_54",
      "st_wln_c3",
      "st_wln_c5",
      "wln_c6_mult",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -274,11 +277,12 @@
    {
     "sid": "r2",
     "idx": 6,
-    "dmg": 227.088,
+    "dmg": 242.489,
     "buffIds": [
      "ch__4_elem_54",
      "st_wln_c3",
      "st_wln_c5",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -286,11 +290,12 @@
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 4537.427,
+    "dmg": 4845.154,
     "buffIds": [
      "ch__4_elem_54",
      "st_wln_c3",
      "st_wln_c5",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -298,12 +303,13 @@
    {
     "sid": "r2",
     "idx": 8,
-    "dmg": 238.639,
+    "dmg": 254.04,
     "buffIds": [
      "ch__4_elem_54",
      "set_yin_atk_维里奈",
      "st_wln_c3",
      "st_wln_c5",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -311,12 +317,13 @@
    {
     "sid": "变1",
     "idx": 9,
-    "dmg": 2384.231,
+    "dmg": 2538.102,
     "buffIds": [
      "ch__4_elem_54",
      "set_yin_atk_维里奈",
      "st_wln_c3",
      "st_wln_c5",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -331,6 +338,7 @@
      "st_wln_c1",
      "st_wln_c3",
      "st_wln_c5",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]

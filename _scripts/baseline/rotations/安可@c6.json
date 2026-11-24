@@ -208,8 +208,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 166430,
-  "cumRaw": 166429.697,
+  "cum": 172813,
+  "cumRaw": 172813.399,
   "hits": [
    {
     "sid": "a01",
@@ -225,9 +225,10 @@
    {
     "sid": "e01",
     "idx": 2,
-    "dmg": 38261.723,
+    "dmg": 39679.349,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__5_skill_52",
      "rslg_p5_安可",
@@ -238,9 +239,10 @@
    {
     "sid": "r01",
     "idx": 3,
-    "dmg": 17537.13,
+    "dmg": 18309.69,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__5_skill_52",
      "rslg_p5_安可",
@@ -251,9 +253,10 @@
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 10137.543,
+    "dmg": 10554.725,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__5_skill_52",
      "rslg_p5_安可",
@@ -264,9 +267,10 @@
    {
     "sid": "a22",
     "idx": 5,
-    "dmg": 9627.68,
+    "dmg": 10019.049,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__5_skill_52",
      "rslg_p5_安可",
@@ -277,9 +281,10 @@
    {
     "sid": "z11",
     "idx": 6,
-    "dmg": 20348.406,
+    "dmg": 21052.99,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__5_skill_52",
      "rslg_p5_安可",
@@ -290,9 +295,10 @@
    {
     "sid": "r11",
     "idx": 7,
-    "dmg": 45278.929,
+    "dmg": 47068.61,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__4_elem_51",
      "ch__5_skill_52",
@@ -304,9 +310,10 @@
    {
     "sid": "变1",
     "idx": 8,
-    "dmg": 11834.618,
+    "dmg": 12302.389,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__4_elem_51",
      "ch__5_skill_52",
@@ -319,9 +326,10 @@
    {
     "sid": "延1",
     "idx": 9,
-    "dmg": 10700.03,
+    "dmg": 11122.956,
     "buffIds": [
      "ake_c3_hv",
+     "ake_pass_melt",
      "an_c1_elem",
      "ch__4_elem_51",
      "ch__5_skill_52",

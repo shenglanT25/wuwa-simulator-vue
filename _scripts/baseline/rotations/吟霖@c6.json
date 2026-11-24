@@ -226,152 +226,164 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 222671,
-  "cumRaw": 222670.826,
+  "cum": 232872,
+  "cumRaw": 232871.744,
   "hits": [
    {
     "sid": "e01",
     "idx": 1,
-    "dmg": 13517.645,
+    "dmg": 14261.743,
     "buffIds": [
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL",
-     "yl_c1_mult"
+     "yl_c1_mult",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 27033.78,
+    "dmg": 28521.891,
     "buffIds": [
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL",
-     "yl_c1_mult"
+     "yl_c1_mult",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 1100.889,
+    "dmg": 1161.489,
     "buffIds": [
      "gtgzzq_p2",
      "st_yl_c2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "z1",
     "idx": 4,
-    "dmg": 4126.352,
+    "dmg": 4353.493,
     "buffIds": [
      "gtgzzq_p2",
      "st_yl_c2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "e41",
     "idx": 5,
-    "dmg": 7239.537,
+    "dmg": 7638.047,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
      "wp:吟霖:top:elem:ALL",
-     "yl_c3_mult"
+     "yl_c3_mult",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "r1",
     "idx": 6,
-    "dmg": 46465.005,
+    "dmg": 49022.736,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "a1",
     "idx": 7,
-    "dmg": 1640.672,
+    "dmg": 1730.985,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "e21",
     "idx": 8,
-    "dmg": 24920.726,
+    "dmg": 26292.522,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "a2",
     "idx": 9,
-    "dmg": 3851.962,
+    "dmg": 4063.999,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "e21",
     "idx": 10,
-    "dmg": 24920.726,
+    "dmg": 26292.522,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "a3",
     "idx": 11,
-    "dmg": 5576.917,
+    "dmg": 5883.906,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {
     "sid": "e21",
     "idx": 12,
-    "dmg": 24920.726,
+    "dmg": 26292.522,
     "buffIds": [
      "ch__4_atk_40",
      "gtgzzq_p2",
      "wp:吟霖:0",
      "wp:吟霖:top:atk",
-     "wp:吟霖:top:elem:ALL"
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
     ]
    },
    {

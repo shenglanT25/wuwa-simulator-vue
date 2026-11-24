@@ -203,8 +203,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 77957,
-  "cumRaw": 77956.878,
+  "cum": 80872,
+  "cumRaw": 80872.313,
   "hits": [
    {
     "sid": "a1",
@@ -244,6 +244,7 @@
     "buffIds": [
      "ch__1_atk_79",
      "chenri_p5_丹瑾",
+     "dj_pass_hv",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -251,10 +252,11 @@
    {
     "sid": "z11",
     "idx": 5,
-    "dmg": 27191.289,
+    "dmg": 30106.723,
     "buffIds": [
      "ch__1_atk_79",
      "chenri_p5_丹瑾",
+     "dj_pass_hv",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -266,6 +268,7 @@
     "buffIds": [
      "ch__1_atk_79",
      "chenri_p5_丹瑾",
+     "dj_pass_hv",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -277,6 +280,7 @@
     "buffIds": [
      "ch__1_atk_79",
      "chenri_p5_丹瑾",
+     "dj_pass_hv",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
@@ -288,6 +292,7 @@
     "buffIds": [
      "ch__1_atk_79",
      "chenri_p5_丹瑾",
+     "dj_pass_hv",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]

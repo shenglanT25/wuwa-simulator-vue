@@ -203,8 +203,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 17493,
-  "cumRaw": 17493.48,
+  "cum": 18352,
+  "cumRaw": 18351.723,
   "hits": [
    {
     "sid": "a1",
@@ -227,8 +227,9 @@
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 4896.271,
+    "dmg": 5228.334,
     "buffIds": [
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -236,8 +237,9 @@
    {
     "sid": "空11",
     "idx": 4,
-    "dmg": 1555.899,
+    "dmg": 1661.419,
     "buffIds": [
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -245,8 +247,9 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 4001.511,
+    "dmg": 4272.891,
     "buffIds": [
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -254,9 +257,10 @@
    {
     "sid": "r2",
     "idx": 6,
-    "dmg": 210.453,
+    "dmg": 224.035,
     "buffIds": [
      "set_yin_atk_维里奈",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -264,9 +268,10 @@
    {
     "sid": "变1",
     "idx": 7,
-    "dmg": 2102.629,
+    "dmg": 2238.326,
     "buffIds": [
      "set_yin_atk_维里奈",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
@@ -277,6 +282,7 @@
     "dmg": 0,
     "buffIds": [
      "set_yin_atk_维里奈",
+     "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ]
