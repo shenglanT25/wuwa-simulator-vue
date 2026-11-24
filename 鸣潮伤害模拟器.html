@@ -600,6 +600,96 @@
       color: var(--gold)
     }
 
+    /* ★ ui-merge2（A/B 行进面板）：单个 position:fixed 浮层（tbod 之外），零 box-shadow / backdrop-filter */
+    .axis-table .row-open {
+      display: inline-block;
+      cursor: pointer;
+      font-size: 9px;
+      opacity: .5;
+      margin-right: 2px;
+      vertical-align: middle
+    }
+
+    .axis-table .row-open:hover {
+      opacity: 1;
+      color: var(--gold)
+    }
+
+    .row-panel {
+      position: fixed;
+      z-index: 60;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1020px, 95vw);
+      max-height: 76vh;
+      display: none;
+      flex-direction: column;
+      background: var(--card2, #131a26);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .row-panel.open {
+      display: flex
+    }
+
+    .row-panel .rp-hd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap
+    }
+
+    .row-panel .rp-t {
+      font-size: 12px;
+      color: var(--txt);
+      font-weight: 600
+    }
+
+    .row-panel .rp-tabs {
+      display: flex;
+      gap: 6px;
+      margin-left: auto
+    }
+
+    .row-panel .rp-tabs .btn {
+      font-size: 11px;
+      padding: 3px 10px
+    }
+
+    .row-panel .rp-x {
+      cursor: pointer;
+      color: var(--txt3);
+      font-size: 13px;
+      padding: 0 2px
+    }
+
+    .row-panel .rp-x:hover {
+      color: var(--txt)
+    }
+
+    .row-panel .rp-body {
+      overflow: auto;
+      padding: 8px 12px 4px
+    }
+
+    .row-panel .rp-ft {
+      padding: 6px 12px;
+      border-top: 1px solid var(--line);
+      font-size: 10.5px;
+      color: var(--txt3)
+    }
+
+    .row-panel .rp-hint {
+      font-size: 11px;
+      color: var(--txt3);
+      margin: 4px 0 8px
+    }
+
     details:not([open])>.axis-summary .axis-arrow {
       transform: rotate(-90deg)
     }
@@ -2168,6 +2258,15 @@
          renderWeaponPanel / renderSetPanel / toggleCard 全部零改动。
        ============================================================================ -->
   <aside class="side" id="sideBar">
+    <!-- ★ ui-merge2：A/B 行进面板的**唯一左栏入口**（主区不再有独立分析卡）
+         点行首 ▶ 与本卡片打开的是**同一个** #rowPanel（同一个节点、同一份状态） -->
+    <div class="card" id="secAnaEntry">
+      <div class="card-h">
+        <h2>行来源分析</h2><span class="hint">A 技能合计 / B 本行来源（点轴行行首 ▶ 也是这个面板）</span>
+      </div>
+      <div class="card-b" id="anaEntryBody"></div>
+    </div>
+
     <!-- 声骸配置面板 -->
     <div class="card collapsible" id="secEcho">
       <div class="card-h" onclick="toggleCard('secEcho')">
@@ -11792,7 +11891,7 @@
       // ★ ui-merge2（R 组）：进战行是**另一份行模板**，必须与普通行一起改成 14 列（td 数 == th 数 == 14）
       //   —— 「前置/满足/条件」那格在进战行恒为 3 个「—」（不给控件）；「不吃增伤/消耗」跟随 col-dim 显隐。
       return `<tr style="background:rgba(124,196,255,.05)">
-      <td class="idx" data-col="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#7cc4ff">进战</span></td>
+      <td class="idx" data-col="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序"><span class="row-open" onclick="event.stopPropagation();openRowPanel(${idx})" title="打开本行面板（进战行不产伤害）">▶</span>${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#7cc4ff">进战</span></td>
       <td data-col="t"><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
       <td data-col="chr"><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
       <td data-col="skill"><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
@@ -12128,7 +12227,7 @@
         //   ② 「不吃增伤」「消耗」加 class="col-dim"（默认 display:none，点「完整列」可开）
         //   ③ 每格带 data-col="…"，供 domtest 按语义定位（不再靠 nth-child 数格子）
         return `<tr>
-      <td class="idx" data-col="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span class="diag-btn" onclick="event.stopPropagation();openRowDiag(${idx})" title="查看本行：吃到的buff、乘区、目标状态、手动列是否生效">🔍</span><span class="diag-btn" onclick="event.stopPropagation();openManualModal(${idx})" title="手动开关/原始技能文本：关闭自动 buff/效应/治疗护盾">⚙</span></td>
+      <td class="idx" data-col="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序"><span class="row-open" onclick="event.stopPropagation();openRowPanel(${idx})" title="打开本行面板：B 本行来源（默认）/ A 技能合计">▶</span>${idx + 1}<span style="opacity:.45"> ⠿</span><span class="diag-btn" onclick="event.stopPropagation();openRowDiag(${idx})" title="查看本行：吃到的buff、乘区、目标状态、手动列是否生效">🔍</span><span class="diag-btn" onclick="event.stopPropagation();openManualModal(${idx})" title="手动开关/原始技能文本：关闭自动 buff/效应/治疗护盾">⚙</span></td>
       <td data-col="t"><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
       <td data-col="chr"><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
       <td data-col="skill"><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
@@ -12258,6 +12357,8 @@
       AXIS_ROW_SIG = axisRowsSigOf(axisState);
       if (body) setInnerHtmlKeepFocus(body, AXIS_ROW_HTML.join(""));
       UI_TICK.table = 0; UI_TICK.full = 0;   // 已经整表重画过 → 排期里的「重绘」标记销账（「重算」标记留着）
+      // ★ ui-merge2：轴行变了（增删/换序/载入方案）⇒ 左栏入口的下拉跟着刷新
+      if (typeof renderAnaEntry === "function") renderAnaEntry();
     }
     let AXIS_DRAG = -1;
     function axisDragStart(i) { AXIS_DRAG = i; }
@@ -13499,6 +13600,39 @@
       recalc();
       if (typeof renderAxisTable === "function") renderAxisTable();
     }
+    /* ★ ui-merge2（J4/A 视图）：配装来源的两段纯计算/渲染抽成单一出处 ——
+       `buildCalcSheet()` 的「一、配装来源」 与 行面板 A 视图 共用它们（不各写一份，免得漂移）。
+       · sumCfgSrc(SRC)               = 11 列逐列求和（Excel 合计行口径）
+       · cfgSrcRowsHtml(SRC, S)       = 分组行 + 逐来源行 + 合计行（11 列表） */
+    function sumCfgSrc(SRC) {
+      const S = { atk: 0, fix: 0, add: {}, deep: 0, crit: 0, cdm: 0, def: 0, res: 0, elemDeep: 0 };
+      for (const r of SRC) {
+        for (const k of ["atk", "fix", "deep", "crit", "cdm", "def", "res", "elemDeep"]) S[k] += (r[k] || 0);
+        if (r.add) for (const t in r.add) S.add[t] = (S.add[t] || 0) + r.add[t];
+      }
+      return S;
+    }
+    function cfgSrcRowsHtml(SRC, S) {
+      const CFG_COLS = window.DATA_CFG_COLS;   // v447 单一来源：data\枚举-声骸.js
+      const P = n => (n * 100).toFixed(1) + "%";
+      const cellv = (k, v) => {
+        if (k === "fix") return v ? `<td class="num">${v.toFixed(0)}</td>` : '<td class="num" style="opacity:.25">—</td>';
+        if (k === "add") {
+          const o = v || {}; const ks = Object.keys(o).filter(t => o[t]);
+          if (!ks.length) return '<td class="num" style="opacity:.25">—</td>';
+          return `<td class="num" style="line-height:1.5">${ks.map(t => `${t} ${P(o[t])}`).join("<br>")}</td>`;
+        }
+        return v ? `<td class="num">${P(v)}</td>` : '<td class="num" style="opacity:.25">—</td>';
+      };
+      const valOf = (r, k) => (r[k] == null ? 0 : r[k]);
+      const mkRow = r => `<tr><td class="note" style="color:var(--txt2)">${r.n}</td>` + CFG_COLS.map(c => cellv(c[0], valOf(r, c[0]))).join("") + `<td class="note">${r.d || ""}</td></tr>`;
+      const srcFixed = SRC.filter(r => r.fixed);
+      const srcTrig = SRC.filter(r => !r.fixed);
+      const groupRow = (title, list) => `<tr><td colspan="${CFG_COLS.length + 2}" style="background:rgba(232,163,61,.07);color:var(--gold);font-weight:700;font-size:11px;padding:4px 8px">${title}（${list.length} 条）</td></tr>` + list.map(mkRow).join("");
+      const sumRow = `<tr class="sum"><td>合&nbsp;计</td>` + CFG_COLS.map(c => cellv(c[0], valOf(S, c[0]))).join("") + `<td class="note">由左侧配置实时求和</td></tr>`;
+      return groupRow("① 固定加成 · 穿戴／装备即生效（常驻面板）", srcFixed)
+        + groupRow("② 触发型加成 · 战斗内触发后生效（战斗满buff）", srcTrig) + sumRow;
+    }
     function buildCalcSheet() {
       const wrap = document.getElementById("calcSheet"); if (!wrap) return;
       const chr = TEAM.main || "zan";
@@ -13509,11 +13643,7 @@
       // ===== 1) 来源合计（由当前配置实时推导）=====
       const curElem0 = (CHARS[chr] && CHARS[chr].elem) || "衍射";
       const SRC = buildCfgSrc(chr, curElem0);
-      const S = { atk: 0, fix: 0, add: {}, deep: 0, crit: 0, cdm: 0, def: 0, res: 0, elemDeep: 0 };
-      for (const r of SRC) {
-        for (const k of ["atk", "fix", "deep", "crit", "cdm", "def", "res", "elemDeep"]) S[k] += (r[k] || 0);
-        if (r.add) for (const t in r.add) S.add[t] = (S.add[t] || 0) + r.add[t];
-      }
+      const S = sumCfgSrc(SRC);     // ★ ui-merge2：与行面板 A 视图共用同一份求和（单一出处）
       const S_attr = (S.add["属性"] || 0) + (S.add[(CHARS[chr] && CHARS[chr].elem) || "衍射"] || 0) + (S.add["全伤"] || 0);
       const skillTypes = ["普攻", "重击", "共鸣技能", "共鸣解放"];
       const mainType = skillTypes.reduce((a, t) => (S.add[t] || 0) > (S.add[a] || 0) ? t : a, "重击");
@@ -13579,23 +13709,8 @@
       const mainDmg = sumChr(TEAM.main);
       const allDmg = LAST_RES ? LAST_RES.cum : 0;
 
-      // ===== 3) 来源表渲染 =====
-      const cellv = (k, v) => {
-        if (k === "fix") return v ? `<td class="num">${v.toFixed(0)}</td>` : '<td class="num" style="opacity:.25">—</td>';
-        if (k === "add") {
-          const o = v || {}; const ks = Object.keys(o).filter(t => o[t]);
-          if (!ks.length) return '<td class="num" style="opacity:.25">—</td>';
-          return `<td class="num" style="line-height:1.5">${ks.map(t => `${t} ${P(o[t])}`).join("<br>")}</td>`;
-        }
-        return v ? `<td class="num">${P(v)}</td>` : '<td class="num" style="opacity:.25">—</td>';
-      };
-      const valOf = (r, k) => (r[k] == null ? 0 : r[k]);
-      const mkRow = r => `<tr><td class="note" style="color:var(--txt2)">${r.n}</td>` + CFG_COLS.map(c => cellv(c[0], valOf(r, c[0]))).join("") + `<td class="note">${r.d || ""}</td></tr>`;
-      const srcFixed = SRC.filter(r => r.fixed);
-      const srcTrig = SRC.filter(r => !r.fixed);
-      const groupRow = (title, list, cls) => `<tr><td colspan="${CFG_COLS.length + 2}" style="background:rgba(232,163,61,.07);color:var(--gold);font-weight:700;font-size:11px;padding:4px 8px">${title}（${list.length} 条）</td></tr>` + list.map(mkRow).join("");
-      const srcRows = groupRow("① 固定加成 · 穿戴／装备即生效（常驻面板）", srcFixed) + groupRow("② 触发型加成 · 战斗内触发后生效（战斗满buff）", srcTrig);
-      const sumRow = `<tr class="sum"><td>合&nbsp;计</td>` + CFG_COLS.map(c => cellv(c[0], valOf(S, c[0]))).join("") + `<td class="note">由左侧配置实时求和</td></tr>`;
+      // ===== 3) 来源表渲染（★ ui-merge2：抽成 cfgSrcRowsHtml，与行面板 A 视图共用；合计行已含在其中）=====
+      const srcRows = cfgSrcRowsHtml(SRC, S);
 
       // ===== 4) 乘区汇总 =====
       const wrow = (name, factor, detail) => `<tr><td class="wn">${name}</td><td class="wf">${factor}</td><td class="ws">${detail}</td></tr>`;
@@ -13653,7 +13768,7 @@
       <div style="overflow-x:auto">
         <table class="cs-table">
           <thead><tr><th>来源</th>${CFG_COLS.map(c => `<th>${c[1]}</th>`).join("")}<th>说明</th></tr></thead>
-          <tbody>${srcRows}${sumRow}</tbody>
+          <tbody>${srcRows}</tbody>
         </table>
       </div>
     </div>
@@ -15448,6 +15563,8 @@
       renderPies(ag);
       if (typeof renderHarmPanel === "function") renderHarmPanel();   // 回填「本次轴」偏谐值槽读数（LAST_RES 已更新）
       const maxT = axis.length ? axis[axis.length - 1].t : 30;
+      // ★ ui-merge2：行面板开着就跟着重算（只重写面板本体，不碰轴表）
+      if (ROW_PANEL && ROW_PANEL.open && typeof renderRowPanel === "function") renderRowPanel();
       saveState();          // P2：每次重算后节流写档（400ms）
     }
 
@@ -15554,6 +15671,158 @@
       }
       miniDraw(res);
     }
+    /* ==================== A/B 行进面板（ui-merge2 · Wu 点名） ====================
+       形态：`#rowPanel` 是**单个 position:fixed 浮层**（DOM 在 tbody 之外，见 html 里那段注释）
+         ⇒ `#axisBody` 子节点数恒等于轴行数（`patchAxisRows()` 的 1:1 不变式一行未改）。
+       切换 A/B：只重写 `#rowPanelBody` + 两颗按钮的 class，**不调 renderAxisTable / patchAxisRows / recalc**
+         ⇒ 判据「#axisBody 节点数连切 6 次恒定 + 某行 data-probe 存活」。
+       数据来源（不造第二份）：
+         B = `LAST_RES.hits` 里 `rowIdx` 对上这一行的那条（`hitOfAxisRow`），逐乘区取 `hit.detail`
+             （atk / dmgMult / deepMult / critExp / defF / resF / vulnMult）+ 该步实际伤害 hit.dmg
+         A = `buildCfgSrc(chr, elem)` → `sumCfgSrc` / `cfgSrcRowsHtml`（与说明书「一、配装来源」同一份）
+       ⚡必暴击 / ↧同步到总伤害：与说明书「四、分析技能」是**同两颗按钮、同一份状态**
+         （`CALC_CRIT` / `CRIT_MODE`），不是第二套口径。 */
+    var ROW_PANEL = { open: false, idx: -1, tab: "b" };   // ★ var（不是 const）：recalc 里要判它，而 recalc 可能在脚本初始化前就被调
+    function rowPanelTitle(idx, r) {
+      if (!r) return "本行（轴为空）";
+      const cn = (CHARS[r.chr] || {}).name || r.chr;
+      const sd = (typeof skillDef === "function") ? skillDef(r.chr, r.skill) : { name: r.skill, mult: "" };
+      const isEnter = (typeof ENTER_SKILL_ID !== "undefined") && String(r.skill) === ENTER_SKILL_ID;
+      if (isEnter) return "#" + (idx + 1) + " · " + (r.t || 0) + "s · " + cn + " · 重新进战（时刻标记，不产伤害）";
+      return "#" + (idx + 1) + " · " + (r.t || 0) + "s · " + cn + " · " + (sd.name || r.skill)
+        + " ｜ 倍率 " + (r.mult != null && r.mult !== "" ? r.mult : sd.mult) + "%"
+        + " × " + (r.times || 1) + " 次 ｜ " + sd.elem + "·" + sd.type;
+    }
+    function openRowPanel(idx, tab) {
+      if (idx == null || idx < 0) {
+        // 左栏入口：没指定行时用下拉里的值（默认第一行）
+        const sel = document.getElementById("anaRowSel");
+        idx = sel ? (parseInt(sel.value) || 0) : 0;
+      }
+      ROW_PANEL.open = true;
+      ROW_PANEL.idx = idx;
+      if (tab === "a" || tab === "b") ROW_PANEL.tab = tab;
+      const el = document.getElementById("rowPanel");
+      if (el) el.classList.add("open");
+      renderRowPanel();
+    }
+    function closeRowPanel() {
+      ROW_PANEL.open = false;
+      const el = document.getElementById("rowPanel");
+      if (el) el.classList.remove("open");
+    }
+    function setAnaTab(v) {
+      // ★ 只改这两个状态 + 重写面板本体：轴表一个节点都不碰
+      ROW_PANEL.tab = (v === "a") ? "a" : "b";
+      renderRowPanel();
+    }
+    function renderRowPanel() {
+      const box = document.getElementById("rowPanelBody");
+      if (!box) return;
+      const i = ROW_PANEL.idx;
+      const r = (typeof axisState !== "undefined" && axisState) ? axisState[i] : null;
+      const ti = document.getElementById("rowPanelTitle");
+      if (ti) ti.textContent = rowPanelTitle(i, r);
+      const bB = document.getElementById("rpTabB"), bA = document.getElementById("rpTabA");
+      if (bB) { bB.classList.toggle("on", ROW_PANEL.tab !== "a"); bB.textContent = ROW_PANEL.tab !== "a" ? "B · 本行来源（默认）" : "B · 本行来源"; }
+      if (bA) bA.classList.toggle("on", ROW_PANEL.tab === "a");
+      box.innerHTML = (ROW_PANEL.tab === "a") ? anaAHtml(i) : anaBHtml(i);
+    }
+    // B：本行来源 —— 逐乘区 8 行 + 该步实际伤害 + ⚡必暴击 + ↧同步到总伤害
+    function anaBHtml(i) {
+      const r = (axisState || [])[i];
+      if (!r) return `<div class="rp-hint">轴为空：先在输出轴里加一行技能</div>`;
+      if (typeof ENTER_SKILL_ID !== "undefined" && String(r.skill) === ENTER_SKILL_ID)
+        return `<div class="rp-hint">这一行是「重新进战」时刻标记，不产生伤害 ⇒ 没有乘区与 buff。要改它的时刻/备注请直接在轴表里改。</div>`;
+      const h = hitOfAxisRow(r, i);
+      if (!h) return `<div class="rp-hint">这一行本次没有命中记录（可能倍率为 0、被条件门挡住或还没算）—— 先点一次「运行模拟」。</div>`;
+      const d = h.detail || {};
+      const num = (v, n) => (v == null || !isFinite(v)) ? "—" : Number(v).toFixed(n == null ? 3 : n);
+      const wrow = (name, factor, detail) => `<tr><td class="wn">${name}</td><td class="wf">${factor}</td><td class="ws">${detail}</td></tr>`;
+      const buffs = (h.buffs || []);
+      const rows = `
+      ${wrow("该步实际伤害", Math.round(h.dmg || 0).toLocaleString("zh-CN"),
+        "#" + (h.idx || "?") + " " + ((CHARS[h.chr] || {}).name || h.chr) + " [" + (h.code || h.sid) + "] " + (h.name || "")
+        + " ｜ " + (h.t || 0).toFixed(2) + "s ｜ 倍率 <b>" + (h.mult != null ? h.mult : "—") + "%</b>"
+        + (h.detail && h.detail.times > 1 ? " × " + h.detail.times + " 次" : "")
+        + (h.auto ? " ｜ <span style='color:#7fd6c0'>协同/后台</span>" : ""))}
+      ${wrow("① 技能倍率", (d.mult != null ? (d.mult / 100).toFixed(3) : "—"), "该行实际倍率 " + (d.mult != null ? d.mult + "%" : "—") + "（含输出轴自定义值 / 资源层数加成）")}
+      ${wrow("② 基础攻击", num(d.atk, 2), "面板攻击（白值×(1+攻击%) + 固定攻 + 瞬时 buff 攻击），与引擎同一口径")}
+      ${wrow("③ 增伤区", num(d.dmgMult, 3), "1 + 增伤 + 属性增伤 + 技能类型增伤（该步生效的那批 buff）")}
+      ${wrow("④ 加深区", num(d.deepMult, 3), "1 + 加深（+ 谐度加深 或 属性加深）+ Σ 技能类型加深")}
+      ${wrow("⑤ 双爆期望", num(d.critExp, 5), "1 + 暴击 ×(爆伤 − 1)（总伤害口径：<b>" + (CRIT_MODE === "crit" ? "全暴击" : "期望值") + "</b>）")}
+      ${wrow("⑥ 防御区", num(d.defF, 6), "(800+8×90) ÷ [1592×(1−无视防御) + 800+8×90]（目标等级/防御提升来自左栏目标面板）")}
+      ${wrow("⑦ 抗性区", num(d.resF, 2), "max(0.1, 1 − (0.10 + 抗性降低))")}
+      ${wrow("⑧ 易伤区", num(d.vulnMult, 3), "目标受到伤害提升")}
+      ${wrow("命中快照", (h.stateSnap ? Object.keys(h.stateSnap).length + " 个效应" : "—"),
+        h.stateSnap ? Object.keys(h.stateSnap).map(k => k + "×" + h.stateSnap[k]).join(" ｜ ") : "（本击无效应层数快照）")}
+      ${wrow("该步生效的 buff", buffs.length + " 个", buffs.length ? buffs.map(x => "<b>" + x + "</b>").join(" ｜ ") : "（无）")}
+      `;
+      const finalLine = `<div class="cs-final" style="margin-top:8px">
+        <span class="cf-label">该步实际造成伤害</span>
+        <span class="cf-val">${Math.round(h.dmg || 0).toLocaleString("zh-CN")}</span>
+        <span class="cf-formula">= 攻击${num(d.atk, 2)} × 倍率${d.mult != null ? (d.mult / 100).toFixed(3) : "—"} × 增伤${num(d.dmgMult, 3)} × 加深${num(d.deepMult, 3)} × 双爆${num(d.critExp, 5)} × 防御${num(d.defF, 4)} × 抗性${num(d.resF, 2)}</span>
+      </div>`;
+      const btns = `<div class="cs-row1" style="margin:8px 0 2px;align-items:center;gap:8px">
+        <button class="btn" onclick="toggleCalcCrit()" title="与说明书「四、分析技能」同一颗开关（只切本界面口径，不影响总伤害）"
+          style="${CALC_CRIT ? "background:var(--gold);color:#1a1206;font-weight:700" : ""}">${CALC_CRIT ? "⚡ 必暴击：开" : "⚡ 必暴击：关"}</button>
+        <button class="btn" onclick="syncCalcCritToTotal()" title="把本界面双爆口径写回输出轴并重算（会动总伤害）">↧ 同步到总伤害</button>
+        <span style="font-size:11px;color:var(--txt3)">（本界面口径独立于总伤害；总伤害当前为 <b>${CRIT_MODE === "crit" ? "全暴击" : "期望值"}</b>）</span>
+      </div>`;
+      return `<div class="rp-hint">逐乘区取自本行**真实命中**（LAST_RES.hits 里 rowIdx 对上这条），不是按配置重算的估算值；与说明书「四、分析技能」的 8 行同口径。</div>`
+        + `<table class="cs-water"><colgroup><col style="width:18%"><col style="width:14%"><col style="width:68%"></colgroup><tbody>${rows}</tbody></table>`
+        + finalLine + btns;
+    }
+    // A：技能合计 —— 配装来源 11 列表（buildCfgSrc）+ 选轴步下拉
+    function anaAHtml(i) {
+      const CFG_COLS = window.DATA_CFG_COLS;
+      const r0 = (axisState || [])[i] || (axisState || [])[0] || null;
+      const chr = (r0 && r0.chr) || TEAM.main || "zan";
+      const elem = (CHARS[chr] && CHARS[chr].elem) || "衍射";
+      const SRC = buildCfgSrc(chr, elem);
+      const S = sumCfgSrc(SRC);
+      const rowsHtml = cfgSrcRowsHtml(SRC, S);
+      const opts = (axisState || []).map((r, k) => {
+        const sd = skillDef(r.chr, r.skill) || {};
+        const cn = (CHARS[r.chr] || {}).name || r.chr;
+        const isEnter = (typeof ENTER_SKILL_ID !== "undefined") && String(r.skill) === ENTER_SKILL_ID;
+        return `<option value="${k}" ${k === i ? "selected" : ""}>#${k + 1} · ${(r.t || 0)}s · ${cn} · ${isEnter ? "重新进战" : (sd.name || r.skill)}</option>`;
+      }).join("");
+      const cfg = ECHO_CONFIG[chr] || {};
+      return `<div class="rp-hint">配装来源 = 当前左侧配置实时推导（与说明书「一、配装来源」同一份计算：<code>buildCfgSrc</code>）。
+        下面是 <b>${(CHARS[chr] && CHARS[chr].name) || chr}</b>（${elem}）的 11 列合计；「选轴步」只切换查看的行，不改轴。</div>
+      <div class="cs-row1" style="margin:2px 0 8px;align-items:center;gap:8px">
+        <span class="cs-title">选输出轴步骤
+          <select class="cs-sel" style="max-width:520px" onchange="ROW_PANEL.idx=parseInt(this.value)||0;renderRowPanel()">${opts || `<option value="0">（输出轴为空）</option>`}</select></span>
+        <span style="font-size:11px;color:var(--txt3)">${(CHARS[chr] && CHARS[chr].name) || chr} 共鸣链 ${cfg.chain || 0} ｜ 谐振 ${cfg.weapon || 1} 阶</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="cs-table">
+          <thead><tr><th>来源</th>${CFG_COLS.map(c => `<th>${c[1]}</th>`).join("")}<th>说明</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+    }
+    // 左栏唯一入口：选行 + 两颗按钮（打开的是同一个 #rowPanel / 同一份 ROW_PANEL 状态）
+    function renderAnaEntry() {
+      const box = document.getElementById("anaEntryBody");
+      if (!box) return;
+      const rows = (typeof axisState !== "undefined" && axisState) ? axisState : [];
+      const cur = Math.min(Math.max(0, (typeof ROW_PANEL !== "undefined" ? ROW_PANEL.idx : 0)), Math.max(0, rows.length - 1));
+      const opts = rows.map((r, k) => {
+        const sd = skillDef(r.chr, r.skill) || {};
+        const cn = (CHARS[r.chr] || {}).name || r.chr;
+        const isEnter = (typeof ENTER_SKILL_ID !== "undefined") && String(r.skill) === ENTER_SKILL_ID;
+        return `<option value="${k}" ${k === cur ? "selected" : ""}>#${k + 1} · ${(r.t || 0)}s · ${cn} · ${isEnter ? "重新进战" : (sd.name || r.skill)}</option>`;
+      }).join("");
+      box.innerHTML = `<div style="font-size:11px;color:var(--txt3);margin-bottom:6px">选一行 → 点 B/A 打开面板（与轴行行首 ▶ 同一个面板）</div>
+        <select id="anaRowSel" style="width:100%;margin-bottom:6px">${opts || `<option value="0">（输出轴为空）</option>`}</select>
+        <div style="display:flex;gap:6px">
+          <button class="btn" style="flex:1" onclick="openRowPanel(null,'b')" title="B · 本行来源（默认）">B · 本行来源</button>
+          <button class="btn" style="flex:1" onclick="openRowPanel(null,'a')" title="A · 技能合计">A · 技能合计</button>
+        </div>`;
+    }
+
     function openFullAnalysis() {
       // ⚠ 完整分析抽屉（D5）在下一提交替换成「抽屉 + ECharts 懒初始化 + 打开后 resize」；
       //    本提交先落到分析区（曲线/饼图/说明书都在主区，功能一件不少）。
@@ -15812,8 +16081,36 @@
     restoreColDim();      // ★ ui-merge2：轴表 12/14 列显隐（独立键 ui.coldim；无记录 = 精简 12 列）
     applyStick();         // ★ UI 合并：吸顶条挂锁二态（独立键 ui.stick，不进存档）
     mountDrawers();       // ★ UI 合并：说明与口径 / 源数据 四块按 id 归位进抽屉
+    renderAnaEntry();     // ★ ui-merge2：左栏「行来源分析」唯一入口（与轴行 ▶ 同一个面板）
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeRowPanel(); });
   </script>
+
+  <!-- ============================================================================
+       ★ ui-merge2（A/B 行进面板，Wu 点名）：点轴行行首 ▶ 打开本面板
+         · 形态 = **单个 `position:fixed` 浮层**，节点在 tbody 之外（不开在 <tr> 里）
+           ⇒ `#axisBody` 子节点数恒等于轴行数，`patchAxisRows()` 的 1:1 不变式不受影响（一行未改）
+         · 面板头两颗按钮：`B · 本行来源（默认）` / `A · 技能合计`
+           B = 该行的命中（LAST_RES.hits 里 rowIdx 对上的那条）+ 逐乘区 8 行 + 该步实际伤害 + ⚡必暴击 + ↧同步到总伤害
+           A = 配装来源 11 列表（buildCfgSrc）+ 选轴步下拉
+         · 切 A/B 只重写 #rowPanelBody，**不重绘轴表**（判据：连切 N 次 #axisBody 节点数不变、行内 data-probe 存活）
+       ============================================================================ -->
+  <div class="row-panel" id="rowPanel" role="dialog" aria-label="本行来源 / 技能合计">
+    <div class="rp-hd">
+      <span class="rp-t" id="rowPanelTitle">本行</span>
+      <span class="rp-tabs">
+        <button class="btn on" id="rpTabB" onclick="setAnaTab('b')"
+          title="B · 本行来源（默认）：这一行实际吃到的 buff 与逐乘区数值，来自 LAST_RES.hits">B · 本行来源（默认）</button>
+        <button class="btn" id="rpTabA" onclick="setAnaTab('a')"
+          title="A · 技能合计：配装来源 11 列表（buildCfgSrc）+ 选轴步">A · 技能合计</button>
+      </span>
+      <span class="rp-x" onclick="closeRowPanel()" title="关闭（Esc）">✕</span>
+    </div>
+    <div class="rp-body" id="rowPanelBody"></div>
+    <div class="rp-ft">
+      切 A/B 只换面板本身，轴表一个节点都不动 ｜ 🔍 行诊断 / ⚙ 手动开关仍是独立弹窗（行首那两个图标）
+    </div>
+  </div>
 
   <!-- 伤害构型明细浮窗 -->
   <div id="pieModal" class="modal-mask" onclick="if(event.target===this)this.classList.remove('open')">

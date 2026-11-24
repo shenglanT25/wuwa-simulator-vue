@@ -192,6 +192,61 @@ if (!multEl) {
   else rep.fail('col-dim 格数不是 2', String(dimTd));
 }
 
+// ---------- ⑩ ui-merge2（A/B 行进面板）：切 A/B 不许重绘轴表 ----------
+//   判据（比「行数相等」更硬）：① `#axisBody` 子节点数连切 6 次恒定；② 给某一行打的 `data-probe` 全程存活
+//   （说明那一行的 DOM 节点根本没被销毁重建）；③ `#rowPanel` 全页只有 1 个（浮层在 tbody 之外，不在 <tr> 里）；
+//   ④ B 视图含 8 个乘区行 + 「该步实际伤害」+ ⚡必暴击 + ↧同步到总伤害；⑤ A 视图是 11 列表 + 选轴步下拉。
+console.log('\n[⑩ A/B 行进面板]');
+{
+  const body = d.getElementById('axisBody');
+  const before = body ? body.children.length : -1;
+  const probeRow = body && body.children[3];
+  if (probeRow) probeRow.setAttribute('data-probe', '1');
+  const openBtn = d.querySelector('#axisBody .row-open');
+  let via = '点击行首 ▶';
+  if (openBtn && typeof openBtn.onclick === 'function') openBtn.click();
+  else { w.eval('try{openRowPanel(0)}catch(e){String(e)}'); via = '直接调用 openRowPanel(0)（jsdom 未初始化内联 onclick）'; }
+  const opened = (d.getElementById('rowPanel') || {}).classList?.contains('open');
+  console.log(`  打开方式：${via}｜#rowPanel open=${opened}`);
+  if (opened) rep.ok('行首 ▶ 能打开行进面板', via);
+  else rep.fail('行首 ▶ 打不开面板', String(opened));
+  if (d.querySelectorAll('#rowPanel').length === 1) rep.ok('#rowPanel 全页只有 1 个（浮层在 tbody 之外）');
+  else rep.fail('#rowPanel 数量不是 1', String(d.querySelectorAll('#rowPanel').length));
+
+  const bTxt = (d.getElementById('rowPanelBody') || {}).textContent || '';
+  const zones = ['① 技能倍率', '② 基础攻击', '③ 增伤区', '④ 加深区', '⑤ 双爆期望', '⑥ 防御区', '⑦ 抗性区', '⑧ 易伤区'];
+  const missZ = zones.filter((z) => bTxt.indexOf(z) < 0);
+  const hasStep = bTxt.indexOf('该步实际伤害') >= 0;
+  const hasCrit = bTxt.indexOf('必暴击') >= 0 && bTxt.indexOf('同步到总伤害') >= 0;
+  console.log(`  B 视图：缺乘区 ${JSON.stringify(missZ)}｜该步实际伤害=${hasStep}｜⚡必暴击+↧同步=${hasCrit}`);
+  if (!missZ.length && hasStep && hasCrit) rep.ok('B 视图 8 个乘区 + 该步实际伤害 + ⚡必暴击 + ↧同步到总伤害 一个不少');
+  else rep.fail('B 视图有缺项', JSON.stringify({ missZ, hasStep, hasCrit }));
+
+  const seq = [];
+  for (let i = 0; i < 6; i++) {
+    w.eval(`setAnaTab('${i % 2 === 0 ? 'a' : 'b'}')`);
+    seq.push(d.getElementById('axisBody').children.length);
+  }
+  const steady = new Set(seq).size === 1 && seq[0] === before;
+  const probeAlive = !!d.querySelector('#axisBody tr[data-probe="1"]');
+  const nAxis = w.eval('(typeof axisState !== "undefined" && axisState) ? axisState.length : -1');
+  console.log(`  连切 6 次 #axisBody 节点序列 ${JSON.stringify(seq)}（开面板前 ${before}）｜probe 存活=${probeAlive}｜轴行 ${nAxis}`);
+  if (steady) rep.ok('切 A/B 不重绘轴表（#axisBody 节点数连切 6 次恒定）', `序列 ${JSON.stringify(seq)}`);
+  else rep.fail('切 A/B 动了轴表节点', `序列 ${JSON.stringify(seq)}（开面板前 ${before}）`);
+  if (probeAlive) rep.ok('那一行的 data-probe 全程存活（DOM 节点没被销毁重建）');
+  else rep.fail('data-probe 丢了（那行被重建过）');
+
+  w.eval(`setAnaTab('a')`);
+  const aTable = d.querySelector('#rowPanelBody table');
+  const aTh = aTable ? aTable.querySelectorAll('thead th').length : -1;
+  const aSel = !!d.querySelector('#rowPanelBody select.cs-sel');
+  console.log(`  A 视图：表列 ${aTh}｜选轴步下拉=${aSel}`);
+  if (aTh === 11 && aSel) rep.ok('A 视图 = 配装来源 11 列表 + 选轴步下拉');
+  else rep.fail('A 视图不完整', JSON.stringify({ aTh, aSel }));
+  w.eval(`closeRowPanel()`);
+  if (probeRow) probeRow.removeAttribute('data-probe');
+}
+
 // ---------- ⑦ 三个弹窗入口 ----------
 // ⚠ jsdom 已知限制（v438 实测查清，**不是页面缺陷**）：上面 ⑤⑥ 走的是 v436 的局部行更新，
 //   它用 `axisRowNode()` 把新行**经 `<template>` 解析**出来再 `replaceChild`。jsdom 不会为

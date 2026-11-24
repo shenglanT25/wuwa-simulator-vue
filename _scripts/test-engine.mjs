@@ -18276,11 +18276,11 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**上一次定稿实测**逐字节相同。
     //   改前字符串 = _backup/v436-R7性能/pre/鸣潮伤害模拟器.html 在同一桩里跑出来的产物（2026-11-22 实测录下长度与 FNV-1a；
     //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
-    //   ★ ui-merge2（R 组行模板 16→14 列）**按新结构重录**：这条锚点的语义是「渲染产物逐字节可复现」，
+    //   ★ ui-merge2（R 组行模板 16→14 列 + 行首 ▶）**按新结构重录**：这条锚点的语义是「渲染产物逐字节可复现」，
     //     不是「跟 v436 那一版长得一样」—— 行模板本来就是要改的。重录 **不是放宽**：仍然是整段 innerHTML 的
     //     长度 + FNV-1a 双条件（差一个字符就红），并另配 **C540** 的新结构逐项断言（14 th/td、data-col 顺序、
-    //     合并格 3 控件、col-dim 2 列、操作列 5 键、进战行 td==th）。重生法同前：故意改一个字符看本条是否红。
-    const ROWTPL = { plan_zanfei: { len: 581520, fnv: "a10a6148" }, plan_jin: { len: 403642, fnv: "70e601a5" } };
+    //     合并格 3 控件、col-dim 2 列、操作列 5 键、进战行 td==th、▶ 在位）。重生法同前：故意改一个字符看本条是否红。
+    const ROWTPL = { plan_zanfei: { len: 589282, fnv: "b445ea42" }, plan_jin: { len: 409200, fnv: "74a5bb83" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -18346,7 +18346,11 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
         var kinds = pc ? (function(){ var out = [], re = /type="([^"]+)"[^>]*\\bdata-field="([^"]+)"/g, m; while ((m = re.exec(pc))) out.push(m[1] + ":" + m[2]); return out.join(","); })() : "";
         var opc = cellOf(h, "op");
         var op = opc ? (function(){ var out = [], re = />([^<>]+)<\\/button>/g, m; while ((m = re.exec(opc))) out.push(m[1].trim()); return out.join(""); })() : "";
-        return { n: tdN(h), cols: colsOf(h), pre: ins, kinds: kinds, dim: dimOf(h), op: op, pcCls: preClassOf(h) };
+        var idxc = cellOf(h, "idx");
+        var idxTag = (new RegExp('<td[^>]*data-col="idx"[^>]*>')).exec(h);
+        var drag = idxTag ? ["ondragstart", "ondragover", "ondrop", "ondragend"].map(function (k) { return idxTag[0].indexOf(k + "=") >= 0 ? 1 : 0; }).join("") : "";
+        var rowOpen = idxc ? /class="row-open"[^>]*openRowPanel\\(/.test(idxc) : false;
+        return { n: tdN(h), cols: colsOf(h), pre: ins, kinds: kinds, dim: dimOf(h), op: op, pcCls: preClassOf(h), drag: drag, rowOpen: rowOpen };
       }
       // 找一行**真的有条件术语**的（合并格才会出第 3 个控件）；两条预设轴都没有就临时挂一个全局条件并还原
       function pickCondRow(){
@@ -18377,12 +18381,14 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     })())`);
     const S = r.spec;
     c540 = r.normal.n === 14 && r.normal.cols === S && r.normal.pcCls === true
+      && r.normal.rowOpen === true && r.normal.drag === "1111"
       && r.normal.pre === 2 && r.normal.kinds === "number:pre,checkbox:flag"
       && r.normal.dim === "nobuff,spend" && r.normal.op === "⤵↑↓✎✕"
       && r.cond.pre === 3 && r.cond.kinds === "number:pre,checkbox:flag,text:cond"
       && r.enter.n === 14 && r.enter.cols === S && r.enter.dim === "nobuff,spend" && r.enter.pcCls === true
+      && r.enter.rowOpen === true && r.enter.drag === "1111"
       && r.brokenN === 13 && r.noPreCls === false && r.noDownOp === "⤵↑✎✕";
-    n540 = "普通行 td=" + r.normal.n + "（" + r.normal.cols + "）、合并格 class/控件=" + r.normal.pcCls + "/" + r.normal.pre + " 个（" + r.normal.kinds + "）、col-dim=[" + r.normal.dim + "]、操作列 " + r.normal.op
+    n540 = "普通行 td=" + r.normal.n + "（" + r.normal.cols + "）、行首 ▶/拖拽四件套=" + r.normal.rowOpen + "/" + r.normal.drag + "、合并格 class/控件=" + r.normal.pcCls + "/" + r.normal.pre + " 个（" + r.normal.kinds + "）、col-dim=[" + r.normal.dim + "]、操作列 " + r.normal.op
       + "｜有条件术语那行（" + r.condVia + "）合并格 " + r.cond.pre + " 个控件（" + r.cond.kinds + "）"
       + "｜进战行 td=" + r.enter.n + "、data-col 同序=" + (r.enter.cols === S) + "、合并格 class=" + r.enter.pcCls
       + "｜反向自证：抠 </td> → " + r.brokenN + " 格（须 13）／去掉 precond class → " + r.noPreCls + "（须 false）／抠下移 ↓ → 键串 " + r.noDownOp + "（须 ⤵↑✎✕）";
