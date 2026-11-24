@@ -959,6 +959,107 @@ const AXES = {
     ],
   },
 };
+
+// ============================================================================
+// ★ v495 · J-65：官方轴覆盖 —— 把「指纹 `AXES` 里没有的角色」接进指纹
+// ---------------------------------------------------------------------------
+// 为什么做（v491~v494 连续四批的同一句遗留）：
+//   手写 `AXES` 只覆盖上面这 32 个角色，其余角色**一行都进不了指纹** ⇒ 对它们「指纹全绿 /
+//   `--vs-archive` 差异 0」是空话（26 号 D205 第一种缺口：不是「等价」，是「没覆盖」）。
+//   实例：v494 唯一真实数字差（秧秧 +271.179、凌阳 +20%）一格都没进指纹；v493 三个大数字同理。
+//
+// 做法：**用现成的官方轴卡，一行都不新造** ——
+//   数据源 = `_scripts\baseline\rotations\<角色>@cN.json` 的 `rows`（`baseline-gen` 生成、
+//   `baseline-run` 天天在跑的正式轴），轴集合 = 该角色**实际存在**的那几张多链卡。
+//   映射与手写轴逐字同形：`[t, chr, skill, res, extra]`；`extra` 只搬卡里出现过的其它轴行字段
+//   （`spend` / `pre` / `flag` / `buffStates` / `note` …）；`key` 取卡里的 `key`（引擎注册键同源）。
+//   ⚠ **不动面板**：指纹从来只跑「默认配装 + 这条轴」（既有 32 条手写轴同一口径）⇒ 这里的数字
+//     与 `baseline-run` 的 `rotation/<角色>@cN` 卡（官方面板）**不是同一套面板，不许横向比**。
+//   ⚠ **不进 `MATE_CHAINS`**：官方轴卡的 `rows` 里只有该角色自己（v495 实测 28 张卡 `chr` 全同），
+//     所以「显式链声明表」校验对它们无参演队友可声明 —— 将来卡里出现队友，那道闸会立刻报红。
+//
+// ★ 只跑声明侧（`DECL_ONLY`）—— 对「有 `DATA_STATES` 声明」的缺口角色：
+//   它们**从来没有旧内联实现**（v397~v415 迁移批把全库内联清空，开工实测
+//   `FEATURES.legacyRoleBranches` = `{}`），而 `--legacy on` 对「有声明」的角色只是把声明**关掉**
+//   （html `Mech.initTeam`：`legacyOnFn(cn) && own ⇒ continue`）—— 那不是历史实现、是破配置 ⇒
+//   不做 on/off 对拍，等价性由 `--vs-archive` 逐行承担（与 `LEGACY_GONE` 同一处置）。
+//   没有 `DATA_STATES` 的 6 人（漂泊者-衍射/桃祈/椿/渊武/灯灯/秧秧）两档跑的是同一条通路 ⇒
+//   照旧两档对拍（差异 0 是构造性的，与 炽霞/琳奈 同理）。
+// ============================================================================
+const ROT_DIR = path.join(WS, "_scripts", "baseline", "rotations");
+// 角色 → 轴卡（缺省文件名 = `<角色>@c<chain>.json`；`file` 用于单链卡，如 卡提希娅.json）
+const OFFICIAL = {
+  "漂泊者-导电": { chains: [0, 1, 3, 6] },
+  "漂泊者-气动": { chains: [0, 1, 3, 6] },
+  "漂泊者-衍射": { chains: [0, 1, 3, 6] },
+  "今汐": { chains: [0, 1, 3, 6] },
+  "凌阳": { chains: [0, 1, 3, 6] },
+  "卡卡罗": { chains: [0, 1, 3, 6] },
+  卡提希娅: { file: "卡提希娅.json", chains: [6] },   // 官方只有单链卡（chain 6），没有 @cN 家族
+  "吟霖": { chains: [0, 1, 3, 6] },
+  "坎特蕾拉": { chains: [0, 1, 3, 6] },
+  "布兰特": { chains: [0, 1, 3, 6] },
+  "弗洛洛": { chains: [0, 1, 3, 6] },
+  "忌炎": { chains: [0, 1, 3, 6] },
+  "散华": { chains: [0, 1, 3, 6] },
+  "桃祈": { chains: [0, 1, 3, 6] },
+  "椿": { chains: [0, 1, 3, 6] },
+  "洛可可": { chains: [0, 1, 3, 6] },
+  "洛瑟菈": { chains: [0, 1, 3, 6] },
+  "渊武": { chains: [0, 1, 3, 6] },
+  "灯灯": { chains: [0, 1, 3, 6] },
+  "秋水": { chains: [0, 1, 3, 6] },
+  "秧秧": { chains: [0, 1, 3, 6] },
+  "秧秧·玄翎": { chains: [0, 1, 3, 6] },
+  "绯雪": { chains: [0, 1, 3, 6] },
+  "维里奈": { chains: [0, 1, 3, 6] },
+  "莫特斐": { chains: [0, 1, 3, 6] },
+  "西格莉卡": { chains: [0, 1, 3, 6] },
+  "鉴心": { chains: [0, 1, 3, 6] },
+  "长离": { chains: [0, 1, 3, 6] },
+};
+// 有 `DATA_STATES` 声明的缺口角色（22 人）→ 只跑声明侧。另外 6 人两档对拍（见上面注释）。
+const DECL_ONLY = [
+  "漂泊者-导电", "漂泊者-气动", "今汐", "凌阳", "卡卡罗", "卡提希娅", "吟霖", "坎特蕾拉",
+  "布兰特", "弗洛洛", "忌炎", "散华", "洛可可", "洛瑟菈", "秋水", "秧秧·玄翎", "绯雪",
+  "维里奈", "莫特斐", "西格莉卡", "鉴心", "长离",
+];
+
+function officialCardOf(cn, chain) {
+  const spec = OFFICIAL[cn];
+  const file = spec.file || (cn + "@c" + chain + ".json");
+  const abs = path.join(ROT_DIR, file);
+  if (!fs.existsSync(abs)) {
+    throw new Error("官方轴卡不存在：" + abs + "（v495 的 OFFICIAL 表与 `_scripts\\baseline\\rotations\\` 不同步）");
+  }
+  const card = JSON.parse(fs.readFileSync(abs, "utf8"));
+  if (Number(card.chain) !== Number(chain)) {
+    throw new Error("官方轴卡链号不符：" + abs + " 的 chain=" + card.chain + "，但 OFFICIAL 声明链 " + chain);
+  }
+  return { card, file };
+}
+function officialRows(cn, chain) {
+  const { card } = officialCardOf(cn, chain);
+  return card.rows.map((r) => {
+    const extra = {};
+    for (const k of Object.keys(r)) {
+      if (k !== "t" && k !== "chr" && k !== "skill" && k !== "res") extra[k] = r[k];
+    }
+    return Object.keys(extra).length ? [r.t, r.chr, r.skill, r.res, extra] : [r.t, r.chr, r.skill, r.res];
+  });
+}
+for (const cn of Object.keys(OFFICIAL)) {
+  if (AXES[cn]) throw new Error("v495 OFFICIAL 表里的「" + cn + "」已经有手写轴 —— 两套轴会打架，先删一个");
+  const spec = OFFICIAL[cn];
+  const key = officialCardOf(cn, spec.chains[0]).card.key;
+  AXES[cn] = {
+    key,
+    chains: spec.chains.slice(),
+    official: true,
+    rows: (chain) => officialRows(cn, chain),
+  };
+}
+
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 // v457：同时支持 `--flag value` 与 `--flag=value` 两种写法（新开关的文件路径带空格时更好写）
@@ -1183,7 +1284,12 @@ for (const cn of targets) {
   const per = [];
   // ★ v396 批 0：`modes` = 同一套轴按多个共鸣模态各跑一遍（不传 = 沿用默认模态，老轴行数不变）
   const modes = (def.modes && def.modes.length) ? def.modes : [null];
-  const oneSide = LEGACY_GONE.indexOf(cn) >= 0;   // v397：旧内联已删 → 只跑声明侧
+  const gone = LEGACY_GONE.indexOf(cn) >= 0;      // v397：旧内联已删 → 只跑声明侧
+  const declOnly = DECL_ONLY.indexOf(cn) >= 0;    // v495：有声明、但从来没有旧内联实现 → 只跑声明侧
+  const oneSide = gone || declOnly;
+  const oneSideWhy = gone
+    ? "旧内联已删（v397 批 1 / v398 批 2-1）→ 只跑声明侧"
+    : "无旧内联实现（声明是唯一实现，v495 J-65）→ 只跑声明侧";
   for (const mode of modes) for (const chain of def.chains) {
     let a = null, b = null;
     if (ONLY_LEGACY !== "on") b = runOnce(run, cn, def.key, chain, false, mode);
@@ -1197,14 +1303,14 @@ for (const cn of targets) {
           ? " ｜ ⚠ 未注册（链数无读者）: " + src.registered.filter(function (s) { return /:false$/.test(s); }).join(",") : ""));
     }
     if (oneSide && ONLY_LEGACY === "on") {
-      console.warn("  ⚠ " + cn + " 的旧内联已在 v397 迁移批 1 删除，--legacy on 跑不出旧路径（只有声明侧）");
-      per.push({ mode, chain, rows: 0, oneSide: true, fpOn: "-", lines: [] });
+      console.warn("  ⚠ " + cn + " 只有声明侧实现（" + oneSideWhy + "），--legacy on 跑不出旧路径");
+      per.push({ mode, chain, rows: 0, oneSide: true, oneSideWhy, fpOn: "-", lines: [] });
       continue;
     }
     if (oneSide) {
       totalRows += b.rows.length;
       // v457：dataRows = 判定用的原始行（`rows` 这个键历史上是**行数**，别混用）
-      per.push({ mode, chain, rows: b.rows.length, oneSide: true, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines, dataRows: b.rows });
+      per.push({ mode, chain, rows: b.rows.length, oneSide: true, oneSideWhy, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines, dataRows: b.rows });
       continue;
     }
     if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, dataRows: a.rows, lines: a.lines }); continue; }
@@ -1293,7 +1399,7 @@ if (AS_JSON) {
     for (const p of r.per) {
       const tag = (p.mode ? "模态 " + p.mode + " · " : "") + "链 " + p.chain;
       if (p.oneSide) {
-        console.log("  " + tag + "：hit " + p.rows + " 行 ｜ 旧内联已删（v397 批 1 / v398 批 2-1）→ 只跑声明侧 ｜ 指纹 " + p.fpOff);
+        console.log("  " + tag + "：hit " + p.rows + " 行 ｜ " + p.oneSideWhy + " ｜ 指纹 " + p.fpOff);
         if (SHOW_ROWS) for (const l of p.lines) console.log("    " + l);
         continue;
       }
@@ -1316,9 +1422,13 @@ if (AS_JSON) {
     console.log("");
     console.log("合计：命中 " + totalRows + " 行（阈值 |Δ| < " + TOL + "）｜差异 " + totalDiff + " 行");
     const _gone = targets.filter(function (c) { return LEGACY_GONE.indexOf(c) >= 0; });
-    if (totalDiff === 0 && _gone.length) {
-      console.log("结论：逐位等价 ✅（两边都有实现的角色 legacy on = legacy off；" + _gone.length
-        + " 个角色的旧内联已删 → 只跑声明侧，等价性由「删前 --rows 存档 vs 删后」证明，见 68 号 §5 / 69 号 §3）");
+    const _decl = targets.filter(function (c) { return DECL_ONLY.indexOf(c) >= 0 && LEGACY_GONE.indexOf(c) < 0; });
+    if (totalDiff === 0 && (_gone.length || _decl.length)) {
+      console.log("结论：逐位等价 ✅（两边都有实现的角色 legacy on = legacy off；"
+        + (_gone.length ? _gone.length + " 个角色的旧内联已删" : "")
+        + (_gone.length && _decl.length ? "、" : "")
+        + (_decl.length ? _decl.length + " 个角色从来没有旧内联实现（v495 J-65 官方轴覆盖）" : "")
+        + " → 只跑声明侧，等价性由「删前 --rows 存档 vs 删后」+ `--vs-archive` 证明，见 68 号 §5 / 69 号 §3 / v495 报告）");
     } else {
       console.log(totalDiff === 0 ? "结论：逐位等价 ✅（legacy on = legacy off）" : "结论：不等价 ❌（按上面差异逐条查）");
     }
