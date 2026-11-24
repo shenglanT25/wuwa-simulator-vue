@@ -3459,7 +3459,8 @@
     let TARGET_CFG = targetDefaults();
     // ★ v496 建 / ★ v498（J-8 批3）启用：多怪队列
     //   · **默认恒为空数组** ⇒ `curMon()` 仍返回 `TARGET_CFG` 本体引用 ⇒ 默认态与批 2 逐位相同；
-    //   · 队列只在**运行期**被 `Mon.setQueue()` 填（UI 在副本线重做，本批不碰界面、不进存档）；
+    //   · 队列由 `Mon.setQueue()` 装填（UI 在副本线重做，本批不碰界面）；★ v498 起**进存档**（`MON`/`MONMODE`/`MONIDX`
+    //     三个字段，旧档没有就回落单怪默认态、`SAVE_VER` **不升版**）；
     //   · `MON_MODE` 默认 **0 = 状态1**（余量转移不重复计，= Wu 规格 6 的「默认是」那一档）
     //     ⇒ 没有下一只怪时余量照旧丢弃 ⇒ **批 2 的行为逐位复现**（硬约束）。
     let MON_QUEUE = [];        // 每项与 TARGET_CFG 同形；长度 ≤ 1 时 `curMon()` 不读它
@@ -3489,6 +3490,40 @@
       });
       MON_QUEUE = arr; MON_IDX = 0; MON_SWITCHES = [];
       return MON_QUEUE.length;
+    }
+    /** ★ v498（批 3 · 存档）：一只怪的**可存档副本** —— 去掉运行期字段（`hpCur` / `dead` / `deadAt`）。
+     *  为什么必须去掉：`dead=true` 存进档再读回来，会让下一场模拟开场就是尸体（`monResetRun` 会修，但
+     *  「存档里带着上一局的战况」本身就没意义）；`hpCur` 同理（开场满血由 `monResetRun` 负责）。
+     *  `hp: Infinity` 会被 `JSON.stringify` 写成 `null` ⇒ 读档一律走 `monHpNorm`（与 `TARGET.hp` 同一手法）。 */
+    function monSaveOne(m) {
+      const o = {};
+      if (!m || typeof m !== "object") return o;
+      for (const k in m) {
+        if (k === "hpCur" || k === "dead" || k === "deadAt") continue;
+        o[k] = m[k];
+      }
+      return o;
+    }
+    /** ★ v498（批 3 · 存档）：把一个存档里的「怪」逐字段兜底成完整配置（缺字段回落默认怪；
+     *  身份必须能在怪物表里查到，否则回落默认怪 —— 与 `TARGET` 分支同一套判据，不另写第二套）。 */
+    function monFromSave(e, bd) {
+      const o = (e && typeof e === "object") ? e : {};
+      const base = bd || targetDefaults();
+      const id = (typeof o.monId === "string" && monRowOf(o.monId)) ? o.monId : base.monId;
+      const row = monRowOf(id) || {};
+      const df = Number(row.防御), cs = Number(row.cost档);
+      return {
+        level: Number(o.level) > 0 ? Number(o.level) : base.level,
+        defenseUp: isFinite(Number(o.defenseUp)) ? Number(o.defenseUp) : 0,
+        dmgReduction: isFinite(Number(o.dmgReduction)) ? Number(o.dmgReduction) : 0,
+        resist: Object.assign({}, base.resist, o.resist || {}),
+        monId: id,
+        name: (typeof o.name === "string" && o.name) ? o.name : (row.名称 || base.name),
+        tier: (typeof o.tier === "string" && o.tier) ? o.tier : (row.危险等级 || base.tier),
+        cost: (isFinite(cs) && cs > 0) ? cs : ((isFinite(Number(o.cost)) && Number(o.cost) > 0) ? Number(o.cost) : base.cost),
+        defense: (isFinite(df) && df > 0) ? df : base.defense,
+        hp: monHpNorm(o.hp),          // ← `null`（原 Infinity）/ 缺字段 / 0 ⇒ Infinity
+      };
     }
     /** 取某属性的怪物抗性（小数）；缺省按 10% */
     function targetResistOf(elem) {
@@ -14272,7 +14307,13 @@
             APPROX: { on: FEATURES.approx, vals: FEATURES.approxVals },
             // ★ v430：轴级输入（目标档位 / 目标阶级 / 谐振层数；旧档没有 → 全默认 = 旧口径）
             AXISIN: FEATURES.axisIn,
-            TARGET: TARGET_CFG
+            // ★ v498（J-8 批3）：多怪队列 + 溢出模式 + 当前下标（**旧档没有这三个字段 → 单怪默认态**，`SAVE_VER` 不升）
+            //   `TARGET` 仍是「第 0 只的快照」（回退到旧版 HTML 的人不至于丢目标配置，v458 §7 的 D179 手法）；
+            //   但**写出去的是去运行期字段的副本**（`hpCur`/`dead`/`deadAt` 不该进档）。
+            TARGET: monSaveOne(MON_QUEUE.length ? MON_QUEUE[0] : TARGET_CFG),
+            MON: MON_QUEUE.map(function (m) { return monSaveOne(m); }),
+            MONMODE: MON_MODE,
+            MONIDX: MON_IDX
           }));
           const el = document.getElementById("saveHint");
           if (el) el.textContent = "已自动保存 " + new Date().toLocaleTimeString("zh-CN", { hour12: false });
@@ -14410,6 +14451,25 @@
             defense: (isFinite(_mdef) && _mdef > 0) ? _mdef : _bd.defense,
             hp: monHpNorm(d.TARGET.hp),
           };
+        }
+        // ★ v498（J-8 批3）：**多怪队列 + 溢出模式 + 当前下标** 的恢复
+        //   · 旧档（没有 `MON`）⇒ 队列空 = 单怪默认态，`curMon()` 仍返回 `TARGET_CFG`（**与批 2 逐位相同**）；
+        //   · 逐字段兜底全走 `monFromSave`（与上面 `TARGET` 分支**同一套判据**，不再写第二套 ——
+        //     批 1 的教训就是 `TARGET` 分支曾只恢复四字段、把 `defense`/`hp` 丢掉，C149 现在守着）；
+        //   · `hp` 一律走 `monHpNorm`：`JSON.stringify(Infinity)` 是 `null` ⇒ `Number(null) = 0` 会把
+        //     「无限血」读成「0 血」（批 2 接扣血之后就是必死 + 溢出全开）；
+        //   · 队列非空时把 `TARGET_CFG` 指到**第 0 只本体**（`TARGET` = 第 0 只的别名）：两处配置永远同一份，
+        //     不重演 D179/D180/D182 的「同一判据两处写」。
+        MON_MODE = (Number(d.MONMODE) === 1) ? 1 : 0;
+        MON_QUEUE = [];
+        MON_IDX = 0;
+        MON_SWITCHES = [];
+        if (Array.isArray(d.MON) && d.MON.length) {
+          const _bd2 = targetDefaults();
+          MON_QUEUE = d.MON.map(function (e) { return monFromSave(e, _bd2); });
+          const _ix = Math.floor(Number(d.MONIDX));
+          MON_IDX = (isFinite(_ix) && _ix > 0) ? Math.min(MON_QUEUE.length - 1, _ix) : 0;
+          TARGET_CFG = MON_QUEUE[0];
         }
         teamKeys();                                 // 确保配队角色已注册
         repairStaleAxis();

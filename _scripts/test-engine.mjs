@@ -28957,6 +28957,125 @@ ${INJ}
   } catch (e) { n552 = "ERR " + e.message; }
   add("C552", "露西网络后门第2层(v498 多怪)", c552, n552);
 
+  // ==========================================================================
+  //  C553 · 多怪队列**进存档**（v498 · J-8 批3 补）：`MON`/`MONMODE`/`MONIDX` 三字段往返、旧档回落单怪、`SAVE_VER` 不升
+  // --------------------------------------------------------------------------
+  //  派单（数字助理 2026-11-25 06:50 转达 §二）：`Mon.setQueue()` 原本只在运行期有效（刷新/读档就丢）
+  //  ⇒ 让它进 `saveState`/`loadState`，**但 `SAVE_VER` 不许升版**（`loadState` 的 `d.v !== SAVE_VER` 是硬门，
+  //  升版 = 整体拒绝旧存档、用户 50 步轴全没）。⇒ 判据必须落在「**缺字段回落**」上。
+  //  五组判据：
+  //   ① **不升版**：`SAVE_VER === 2`；写出的 payload `v === 2`；写出形状里 `TARGET` 与 `MON[i]` **都不含**
+  //      运行期字段（`hpCur`/`dead`/`deadAt`）—— 否则「上一局的战况」会跟着档走；
+  //   ② **往返逐字**：装 3 只（A hp500 / 衍射抗 30；B hp **Infinity**；C hp1000 / Lv110）、状态2、先把 A 打死
+  //      使 `MON_IDX = 1` ⇒ 存档 → **破坏现场**（清队列 / mode 回 0 / `TARGET_CFG` 回默认）→ 读档 ⇒
+  //      队列长度 2… 里的每一项（name/hp/level/defense/resist）与 mode/idx **逐字保住**，
+  //      `TARGET_CFG` 指到第 0 只本体（`TARGET` = 第 0 只的别名，防 D179/D180/D182 的双轨），
+  //      `Mon.cur()` = B、`Mon.hpMax()` 仍是 **Infinity**（`JSON.stringify(Infinity)` 是 `null`，
+  //      读回若直接 `Number(null)` 会变成 **0 血** —— 批 1 的 C149 就是这条教训）；
+  //   ③ **旧档回落**：造一份**没有** `MON/MONMODE/MONIDX` 的 v2 存档 ⇒ `loadState()` 成功 ⇒
+  //      队列 0 / mode 0 / idx 0 / `hp` 仍 `Infinity`（`Mon.absorb` 返回 null = 永不死亡）、
+  //      且同一条轴的 `cum` 与「从来没存过档」时**逐位相同**（默认态零影响）；
+  //   ④ **清档回默认**：`localStorage.removeItem` 后 `loadState()` 返回 false（不报错、不改现场）；
+  //   ⑤ **别重蹈批 1**：每只怪的 `defense`/`hp`/`name`/`tier`/`cost`/`resist` 必须逐个断言（不是只测队列长度）。
+  //  ⚠ 探针环境的两处隔离（都与本批无关，写在断言里免得下批误判）：
+  //    · `loadState()` 末尾会 `recalc()` → `renderSetPanel()`，而后者在 `CHARS[chr].elem` 为假时会落到
+  //      `curElem`（一个只存在于**别的函数局部**的名字，html:13057）⇒ 探针里 `echoCur` 为空时抛
+  //      `ReferenceError`。这是**既有的潜伏缺陷**（浏览器里 `echoCur` 永远有值，`||` 短路所以不触发），
+  //      本批**不修**（不在范围），断言里临时把 `renderSetPanel` 换成空函数，只测存档恢复本身。
+  //    · `saveState` 有 `if (!BOOTED) return` 守卫 ⇒ 临时 `BOOTED = true`，跑完还原。
+  // ==========================================================================
+  let c553 = false, n553 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var out = {};
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var ax = [mk(1,'露西','a01'), mk(2,'露西','a01')];
+      var KEY = 'ww_sim_state_v1';
+      var bakBooted = BOOTED, bakRSP = renderSetPanel;
+      renderSetPanel = function(){};            // 只隔离探针里那条既有缺陷（见头注释）
+      BOOTED = true;
+      out.ver = SAVE_VER;
+      // 基准（从来没存过档）
+      localStorage.removeItem(KEY);
+      out.cumBase = runSimulation(ax, null).cum;
+      // ① 写一份「没队列」的档（默认态存档）
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      saveState(true);
+      var d0 = JSON.parse(localStorage.getItem(KEY));
+      out.def = { v: d0.v, mons: (d0.MON || []).length, mode: d0.MONMODE, idx: d0.MONIDX,
+                  tk: Object.keys(d0.TARGET || {}) };
+      // ② 装 3 只 + 杀 A（idx → 1）+ 状态2 → 存档 → 破坏现场 → 读档
+      Mon.setQueue([{monId:'340000331', name:'A', hp:500, resist:{衍射:30}},
+                    {monId:'340000331', name:'B', hp:Infinity},
+                    {monId:'340000331', name:'C', hp:1000, level:110}]);
+      Mon.setMode(1); Mon.resetRun();
+      var rA = Mon.absorb(800, 1, 'hit', '露西');
+      out.pre = { n: Mon.queue().length, mode: Mon.mode(), idx: Mon.idx(), aDead: !!Mon.queue()[0].dead };
+      saveState(true);
+      var d1 = JSON.parse(localStorage.getItem(KEY));
+      out.shape = { v: d1.v, n: (d1.MON || []).length, mode: d1.MONMODE, idx: d1.MONIDX,
+                    m0: Object.keys((d1.MON || [])[0] || {}), hpJson: JSON.stringify((d1.MON || [])[1] && (d1.MON || [])[1].hp),
+                    tName: (d1.TARGET || {}).name, tHasRuntime: ['hpCur','dead','deadAt'].filter(function(k){ return (d1.TARGET||{})[k] !== undefined; }).length,
+                    mHasRuntime: ['hpCur','dead','deadAt'].filter(function(k){ return ((d1.MON||[])[0]||{})[k] !== undefined; }).length };
+      // 破坏现场
+      Mon.clearQueue(); Mon.setMode(0); TARGET_CFG = targetDefaults();
+      var ok1 = loadState();
+      out.after = { ok: ok1, n: Mon.queue().length, mode: Mon.mode(), idx: Mon.idx(),
+                    q: Mon.queue().map(function(m){ return [m.name, String(m.hp), m.level, m.defense, m.resist['衍射'], m.cost, m.tier]; }),
+                    tIsQ0: (TARGET_CFG === Mon.queue()[0]), tName: TARGET_CFG.name,
+                    curName: Mon.cur().name, curHp: String(Mon.hpMax()),
+                    absorbOnInf: (function(){ Mon.setMode(0); var x = Mon.absorb(999, 2, 'hit', '露西'); return x === null ? 'null' : JSON.stringify(x); })() };
+      // ③ 旧档（没有 MON/MONMODE/MONIDX）
+      var old = { v: 2, ts: 1, TEAM: { main: '', sub1: null, sub2: null }, axisState: [], ECHO_CONFIG: {},
+                  PLANS: [], CUR_PLAN: null, COND: {}, CRIT_MODE: null, echoCur: null, calcStep: 1, calcSid: '',
+                  FOLD: {}, HG: null, APPROX: null, AXISIN: {},
+                  TARGET: { level: 100, defenseUp: 0, dmgReduction: 0, resist: {}, monId: '340000331',
+                            name: '天演溯心', tier: '海啸级', cost: 4, defense: 1592, hp: null } };
+      localStorage.setItem(KEY, JSON.stringify(old));
+      var ok2 = loadState();
+      out.old = { ok: ok2, n: Mon.queue().length, mode: Mon.mode(), idx: Mon.idx(),
+                  tName: TARGET_CFG.name, tHp: String(TARGET_CFG.hp), tDef: TARGET_CFG.defense,
+                  curHp: String(Mon.hpMax()), cum: runSimulation(ax, null).cum };
+      // ④ 清档
+      localStorage.removeItem(KEY);
+      out.cleared = loadState();
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); TARGET_CFG = targetDefaults();
+      out.cumEnd = runSimulation(ax, null).cum;
+      BOOTED = bakBooted; renderSetPanel = bakRSP;
+      localStorage.removeItem(KEY);
+      return JSON.stringify(out);
+    })()`));
+    const near13 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-9 : tol);
+    const q = o.after.q || [];
+    const g1 = o.ver === 2 && o.def.v === 2 && o.def.mons === 0 && o.def.mode === 0 && o.def.idx === 0
+      && o.shape.v === 2 && o.shape.mHasRuntime === 0 && o.shape.tHasRuntime === 0;
+    // 存档**存全部 3 只**（含已死的那只：它是「第 0 只」，`TARGET` 的别名靠它；死亡旗标不进档、开场由 resetRun 复原）
+    const g3 = o.pre.n === 3 && o.pre.idx === 1 && o.pre.aDead === true && o.shape.n === 3
+      && o.after.ok === true && o.after.n === 3 && o.after.mode === 1 && o.after.idx === 1
+      && q.length === 3
+      && q[0][0] === "A" && near13(q[0][1], 500, 1e-9) && q[0][3] === 1592 && near13(q[0][4], 30, 1e-9)
+      && q[1][0] === "B" && q[1][1] === "Infinity"
+      && q[2][0] === "C" && near13(q[2][1], 1000, 1e-9) && q[2][2] === 110
+      && o.after.curName === "B" && o.after.curHp === "Infinity" && o.after.absorbOnInf === "null";
+    const g4 = o.after.tIsQ0 === true && o.after.tName === "A";
+    const g5 = o.old.ok === true && o.old.n === 0 && o.old.mode === 0 && o.old.idx === 0
+      && o.old.tHp === "Infinity" && o.old.tDef === 1592 && o.old.curHp === "Infinity"
+      && near13(o.old.cum, o.cumBase, 1e-6) && near13(o.cumEnd, o.cumBase, 1e-6)
+      && o.cleared === false;
+    c553 = g1 && g3 && g4 && g5;
+    n553 = "①不升版 SAVE_VER " + o.ver + "（写出 v " + o.def.v + "）、运行期字段进档数 " + o.shape.mHasRuntime + "/" + o.shape.tHasRuntime
+      + "｜②装 3 只（A500 / B Infinity / C1000·Lv110）+ 杀 A ⇒ idx " + o.pre.idx + "；存档后读回 ⇒ 队列 " + o.after.n
+      + "、mode " + o.after.mode + "、idx " + o.after.idx + "、逐只 " + JSON.stringify(q)
+      + "、TARGET==第0只 " + o.after.tIsQ0 + "、当前 " + o.after.curName + "（hpMax " + o.after.curHp + "）、无限血 absorb→"
+      + o.after.absorbOnInf + "（`Infinity` 经 JSON 存成 " + o.shape.hpJson + "，读回走 monHpNorm）"
+      + "｜③旧档（无 MON）读入 ok " + o.old.ok + " ⇒ 队列 " + o.old.n + "、mode " + o.old.mode + "、idx " + o.old.idx
+      + "、TARGET " + o.old.tName + "（hp " + o.old.tHp + "、defense " + o.old.tDef + "）、cum " + o.old.cum.toFixed(6)
+      + " = 基准 " + o.cumBase.toFixed(6)
+      + "｜④清档 loadState → " + o.cleared + "；末态 cum " + o.cumEnd.toFixed(6) + " = 基准";
+  } catch (e) { n553 = "ERR " + e.message; }
+  add("C553", "多怪队列进存档(v498)", c553, n553);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
