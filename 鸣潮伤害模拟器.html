@@ -3516,20 +3516,92 @@
     function targetHpMax() {
       return monHpNorm(curMon() && curMon().hp);
     }
-    /** 当前目标剩余生命%；血量无限（批 1 的默认态）⇒ 满血 100。
+    /* ============================================================
+       ★ v497（J-8 批2 · 决策 D1 的**第二步**）：**单目标扣血 + `defeat` 事件源**
+       ------------------------------------------------------------
+       派单口径（112 号 §1.8 = Wu 2026-11-23「J-8 要做」＋6 条规格原文；v458 设计 §3.2/§4.2）：
+         ① **两本账都要扣**：直伤扣血挂在 `TL.record`（唯一收口，`ledger.cum +=` 之后一行）、
+            效应伤害挂 `pushEff`（批 1 收成的那一个收口）⇒ 任何一条新伤害通路都自动进账，不需要第三处；
+         ② 血量归零 → 派发**一次** `defeat`（同刻去重 = 每只怪一生只发一次，靠 `dead` 旗标）；
+            派发点是 `runSimulation` **每个事件末尾的唯一一处**（见那里 `Mon.pending()` 的注释），
+            因为 `TL.record` / `pushEff` 都在模块作用域、拿不到本场模拟的 `Mech` 状态表；
+         ③ `Mon.events` 是**旁路账**（v458 §3.3 方案 ③，AI 倾向档）：`ledger.cum` / `effTotal` / `hits[]`
+            一个字不改，溢出/击杀只进这张表 ⇒ 将来若要「溢出也算 KPI」只是搬一条数，不返工；
+         ④ **默认态零影响**：`hp` 缺省 `Infinity` ⇒ `monAbsorb()` 第一行就 return ——
+            不扣血、无 `defeat`、无溢出 ⇒ 现有卡与两条预设基线一位不动（派单 §三 硬约束）。
+       批 3 才做的（本批**只留接口、不实现**）：多怪队列转火、两态溢出（`MON_MODE`）、
+         转火清层（D3 的 S2）、单次粒度（D4）。`monAbsorb` 的返回值已经带 `over`（溢出量），
+         批 3 只需在「有余量且队列里还有活怪」时把它转给下一只，本批一律丢弃。
+       ============================================================ */
+    let MON_EVENTS = [];                     // 旁路账：{kind:"absorb"|"kill", t, src, dmg, dealt, over, hp, max, chr}
+    let MON_KILLS = [];                      // 待派发的 defeat（本轮模拟内；派发一次后清空）
+    let MON_BOOK = { hit: 0, eff: 0 };       // 两本账各扣了多少血（诊断/测试的直接判据）
+    const MON_EVENT_CAP = 4000;              // 旁路账上限（超出只丢最老的记录，计数器不受影响）
+    /** 当前目标剩余生命：有限上限才维护；未初始化 / 越界（读档换了目标）⇒ 回满血 */
+    function monHpCur() {
+      const m = curMon();
+      const max = targetHpMax();
+      if (!isFinite(max) || max <= 0) return Infinity;
+      let cur = Number(m && m.hpCur);
+      if (!isFinite(cur) || cur > max) { cur = max; if (m) m.hpCur = max; }
+      if (cur < 0) cur = 0;
+      return cur;
+    }
+    /** 一只怪的「一场模拟开始」：满血 + 清空旁路账/待派发/两本账计数（默认无限血时是空操作） */
+    function monResetRun() {
+      const m = curMon();
+      MON_EVENTS = [];
+      MON_KILLS = [];
+      MON_BOOK = { hit: 0, eff: 0 };
+      if (m) { m.dead = false; m.deadAt = null; delete m.hpCur; }
+      const max = targetHpMax();
+      if (isFinite(max) && max > 0 && m) m.hpCur = max;
+    }
+    /** 扣血（★ 唯一出处）：`dmg` 先填当前这只怪，填不下的部分记成 `over`（批 3 才有人消费）。
+     *  `src` = "hit"（直伤账 TL.record）/ "eff"（效应账 pushEff）；`chr` = 造成这次伤害的角色键。
+     *  返回 null = 血无限 / 伤害非正数（**默认态走这一条**）；否则 { dealt, over, dead, hp }。 */
+    function monAbsorb(dmg, t, src, chr) {
+      const m = curMon();
+      const max = targetHpMax();
+      if (!isFinite(max) || max <= 0) return null;      // ★ 无限血：默认态，一位不动
+      const d = Number(dmg);
+      if (!isFinite(d) || d <= 0) return null;
+      const key = (String(src) === "eff") ? "eff" : "hit";
+      const tt = (t == null ? 0 : (Number(t) || 0));
+      let cur = monHpCur();
+      const alive = cur > 0;
+      const dealt = alive ? Math.min(cur, d) : 0;
+      const over = d - dealt;
+      cur = (cur - dealt);
+      if (m) m.hpCur = cur;
+      if (alive) MON_BOOK[key] += dealt;
+      const rec = { kind: "absorb", t: tt, src: key, dmg: d, dealt: dealt, over: over, hp: cur, max: max, chr: String(chr || "") };
+      MON_EVENTS.push(rec);
+      if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+      // ★ 击败：每只怪**一生只发一次**（同刻去重），且只由「把血打到 0 的那一条伤害」发
+      if (alive && cur <= 0 && m && !m.dead) {
+        m.dead = true; m.deadAt = tt;
+        const kill = { t: tt, src: key, dmg: d, dealt: dealt, over: over, chr: String(chr || ""), monId: (m.monId || ""), name: (m.name || "") };
+        MON_EVENTS.push(Object.assign({ kind: "kill", hp: 0, max: max }, kill));
+        if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+        MON_KILLS.push(kill);
+      }
+      return { dealt: dealt, over: over, dead: !!(m && m.dead), hp: cur };
+    }
+    /** 当前目标剩余生命%；血量无限（默认态）⇒ 满血 100。
      *  只给「目标生命 自动填充」开关（FEATURES.monAutoCond，**默认关**）用 ——
      *  打开 = 用血条自动判 `目标生命` 条件；关闭 = 仍走「轴行手填 / 满足勾选」的旧口径。 */
     function monLifePct() {
       const max = targetHpMax();
       if (!isFinite(max) || max <= 0) return 100;
-      const cur = Number(curMon() && curMon().hpCur);
+      const cur = monHpCur();
       if (!isFinite(cur)) return 100;
       return Math.max(0, Math.min(100, cur / max * 100));
     }
-    // ★ v496：目标模型的对外入口（批 2/批 3 的接线点；本批只读，不改任何数字）
-    //   批 2 入口 = 在 `TL.record`（直伤唯一收口）里调 `Mon.hpMax()`/扣血并派发 `defeat`；
-    //   批 3 入口 = 写 `Mon.queue()` / `Mon.idx` 并把状态归属按 D3（S2 转火清零）接上。
-    //   `Mon.mode` 是 Wu 规格 6 的两态溢出开关（0 = 状态1，1 = 状态2），批 3 才有人读。
+    // ★ v496 建 / ★ v497 扩充：目标模型的对外入口
+    //   批 2 已接线：`absorb`（扣血唯一出处，`TL.record` 与 `pushEff` 各调一次）、`pending/clearPending`
+    //   （`runSimulation` 每事件末尾派发 `defeat` 用）、`resetRun`（开场满血）。
+    //   批 3 入口：`queue()` / `idx()` 把状态归属按 D3（S2 转火清零）接上；`mode()` 是 Wu 规格 6 的两态溢出开关。
     window.Mon = {
       rowOf: monRowOf,
       cur: curMon,
@@ -3542,6 +3614,16 @@
       queue: function () { return MON_QUEUE; },
       idx: function () { return MON_IDX; },
       mode: function () { return MON_MODE; },
+      // —— v497（批 2）——
+      hpCur: monHpCur,
+      absorb: monAbsorb,
+      resetRun: monResetRun,
+      events: function () { return MON_EVENTS.slice(); },
+      book: function () { return Object.assign({}, MON_BOOK); },
+      kills: function () { return MON_EVENTS.filter(function (e) { return e.kind === "kill"; }); },
+      dead: function () { const m = curMon(); return !!(m && m.dead); },
+      pending: function () { return MON_KILLS.slice(); },
+      clearPending: function () { MON_KILLS = []; },
     };
 
     // ============================================================
@@ -4038,6 +4120,11 @@
             //   「把这条 buff 给**触发者**」——事件驱动语义，不认角色名。
             //   第一个用户：穗穗 C2（触发异常效应者暴伤 +50%，触发者可能是队友达妮娅）。
             + "evChr=env.evChr||'',"
+            // ★ v497（J-8 批2 · `on:"defeat"` 档）：`killSrc` = 击败这一下的**伤害来源账**
+            //   （"hit" = 直伤账 `TL.record`／"eff" = 效应账 `pushEff`）。原文判据要它：
+            //   露西【进程破解】明写「队伍中的角色**直接造成的伤害**击败该目标时」⇒ 效应击杀不给，
+            //   而千咲【终点在此处】没有这层限定（只要「击败」）⇒ 两处都用同一个变量表达，不另造一套。
+            + "killSrc=env.killSrc||'',"
             // ★ v402 迁移批 2-5：`harmBoost` = 本角色的【谐度破坏增幅】（ECHO_CONFIG.harmBoost，缺省 10）。
             //   通用变量、不认角色名；第一个用户是陆·赫斯 C6「对拥有【集谐·干涉】的目标视为额外 +2 层」
             //   （每层 = 谐度破坏增幅 × 0.12% 最终伤害 —— 旧内联直接把 ECHO_CONFIG.harmBoost 硬编码在这一条里）。
@@ -5307,6 +5394,64 @@
         }
       }
       // ============================================================
+      //  ★ v497（J-8 批2 · 112 号 §1.8 / 派单 §二-2）：**击败事件的声明式派发**
+      // ------------------------------------------------------------
+      //  与 v486 治疗、v489 护盾**同一个族**的第四个事件源（不新造第二套）：
+      //    · 事件从哪来：`Mon.absorb`（唯一扣血出处）把「血打到 0」的那一刻记成一条 kill；
+      //    · 谁派发：`runSimulation` **每个事件末尾的唯一一处**（见那里注释 —— 扣血点在模块作用域，
+      //      拿不到本场模拟的 `_mech`，所以只能「先记账、事件末尾派发」）；
+      //    · 派给谁：**每一个**已声明角色（「击败」是全队的事件，与 `enter` / `harm` 同一口径），
+      //      每条规则自己用 `if` 收窄（谁算「拥有虚湮之线的角色」、目标身上有没有标记…）。
+      //
+      //  表达式环境的两个专用变量（都进了 `_fn` 白名单，不认角色名）：
+      //    `evChr`   = **击败者**（造成这一击的角色键；效应击杀 = 该事件的角色）
+      //    `killSrc` = 这一下是**哪本账**打死的："hit"（直伤 `TL.record`）/"eff"（效应 `pushEff`）
+      //      ⇒ 露西【进程破解】的「**直接造成的伤害**击败」= `killSrc === 'hit'`（原文判据，不靠猜）；
+      //        千咲【终点在此处】没有这层限定 = 不写这一项。
+      //  另可用：`target.<状态名>`（「击败带傀儡标记的目标」读它）、`res.<资源>`、`chain`、`t`、`gate`、`hasBuff`。
+      //
+      //  支持的原语：`chainMin` / `if` / `gate`(min/max/eq) / `rule.icd`（账本键 `"df"+下标`）/
+      //    `buff`（按受益者实例化）/ `take`/`gain`/`set`/`clear`/`seqPush`/`seqClear`/`target`/`targets`。
+      //  ⚠ **不支持** `when`（击败事件没有「技能」上下文 —— 要按技能收窄请用 `killSrc` 或写 `if`）、
+      //    `add`/`use`（要「本次命中」上下文）、`write`/`field`/`block`/`settle*`/`append`/`emit`/`log`。
+      //    `_scripts\phase-fields.mjs` 的 `"defeat/pre"` 行**逐条**登记了这张清单，schema-check S5 判硬错误。
+      //  时序：`t` = **击败时刻**（不是事件末尾时刻）⇒ 「获得 X，持续 N 秒」从击败那一拍起算。
+      function onDefeat(map, kills, targetState, hooks) {
+        if (!map || !map.size || !kills || !kills.length) return;
+        for (const k of kills) {
+          const t = Number(k && k.t) || 0;
+          const who = String((k && k.chr) || "");
+          const src = String((k && k.src) || "");
+          for (const st of map.values()) {
+            const rules = st.def.rules || [];
+            for (let i = 0; i < rules.length; i++) {
+              const rule = rules[i];
+              if (rule.on !== "defeat") continue;
+              if (rule.chainMin && st.chain < rule.chainMin) continue;
+              const env = _env(st.res, targetState, t, {
+                chain: st.chain, segs: 1, mode: _modeOf(st), resCol: 0,
+                evChr: who, killSrc: src, hasBuff: _buffHas(hooks),
+              }, st);
+              if (rule.if && !_num(rule.if, env)) continue;
+              if (rule.gate) {
+                const g = rule.gate, v = Number(st.res[g.res]) || 0;
+                if (g.min != null && !(v >= g.min)) continue;
+                if (g.max != null && !(v <= g.max)) continue;
+                if (g.eq != null && v !== g.eq) continue;
+              }
+              if (rule.icd) {
+                const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+                const last = (st.last["df" + i] == null) ? -1e9 : st.last["df" + i];
+                if ((t - last) < _icd) continue;      // 0 容差（D221：时序比较照抄既有档位）
+                st.last["df" + i] = t;
+              }
+              _writeBuffs(rule, env, hooks, t, st);
+              _steps(st, rule, env, t, targetState, hooks);
+            }
+          }
+        }
+      }
+      // ============================================================
       //  ★ v418 迁移批 4-4（26 号 §4.28 D100~D102）：**声明式效应结算**（两件，都不认角色名）
       // ------------------------------------------------------------
       //  ① `settleMod`（结算修饰）—— 「这一次事件里，某效应的结算规则怎么改」
@@ -6240,6 +6385,9 @@
         // ★ v489（112 号 J-2）：护盾事件的派发入口（`on:"shieldSelf"` / `on:"shieldTeam"`）——
         //   唯一调用点在 runSimulation 的 `_shEvRecv` 派发处（盾已写入之后），见函数上方注释。
         onShield: onShield,
+        // ★ v497（J-8 批2）：击败事件的派发入口（`on:"defeat"`）——
+        //   唯一调用点在 runSimulation 的「每事件末尾」派发处（见那里注释与 `Mon.pending()`）。
+        onDefeat: onDefeat,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
@@ -7274,6 +7422,24 @@
               }
               if (_hlBest !== null) mult = mult * (Number(hr.chainMult[_hlBest]) || 1);
             }
+            /* ★ v497（J-8 批2）：**`zone:"harmMult"` = 骇破/震谐响应的「倍率提升」旁路乘区**
+               ------------------------------------------------------------
+               原文依据（露西【进程破解】= 1511.json 固有）：【网络后门】「全伤害加深10%，**骇破伤害倍率提升10%**」，
+               满 2 层再各 +5%。「倍率提升」不是「伤害加深」⇒ 不能落 `deep`，也不能落上面的 `harm`
+               （那是**谐度破坏增幅点数**，加在 `hb` 上、进 `harmResponseDamage` 的增幅项，语义不同）。
+               落法与 C3【数据崩解】的 `chainMult` **同一根基数、同一乘法位置**：`mult *= (1 + Σ value)`。
+               受益面判据与上面 `zone:"harm"` 循环**同一份**（`Engine.Buff.benefitOf` —— D156/D182：
+               受益面只许有一个出处，v478 就是这里漏了判据才让露西白吃丽贝卡的 30 点）。
+               ★ 乘区词表登记：`data\枚举-乘区.js` 的 `sideChannel`（写在 buff 表里、由本函数读）。
+               默认态：没有任何条目声明 `harmMult` ⇒ 本循环 0 次、`_hm = 0` ⇒ 数字一位不动。 */
+            var _hm = 0;
+            for (var _mbi = 0; _mbi < (nowActive || []).length; _mbi++) {
+              var _mbb = nowActive[_mbi];
+              if (!_mbb || _mbb.zone !== "harmMult") continue;
+              if (!Engine.Buff.benefitOf(_mbb, c)) continue;
+              _hm += Number(_mbb.value) || 0;
+            }
+            if (_hm) mult = mult * (1 + _hm);
             var d = harmResponseDamage(mult, 90, null, null, hb);
             dmgSum += d;
             details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter });
@@ -7470,6 +7636,14 @@
     // 记账：一次直伤写入账本（累计、序号、buff 快照、层数快照）
     TL.record = function (ledger, ev, sd, r, nowActive, targetState) {
       ledger.cum += r.dmgVal;
+      /* ★ v497（J-8 批2 · 决策 D1 第二步）：**直伤账的扣血点**
+         ------------------------------------------------------------
+         位置口径（v458 §3.2）：`ledger.cum += r.dmgVal` **之后**、`hits.push` **之前** ——
+           · 记账口径一个字不动（`ledger.cum` / `hits[].dmg` / `cumSeries` 全是原值）；
+           · 只把「这一击打掉了目标多少血」交给 `Mon.absorb`（唯一扣血出处）。
+         ⚠ 不能在 `hits.push` 之后改 `r.dmgVal`（批 2 派单 §二 明写）：那会把账本一起改掉。
+         默认态（`hp = Infinity`）`Mon.absorb` 直接 return ⇒ 本行对现有卡零影响。 */
+      if (window.Mon && Mon.absorb) Mon.absorb(r.dmgVal, ev.t, "hit", ev.chr);
       var snap = {};
       for (var n in targetState) { if (targetState[n].stacks) snap[n] = targetState[n].stacks; }
       // v356 修：appliedBuffIds 为空 = 这条命中没有吃到任何 buff；不能回退成 nowActive，
@@ -7748,6 +7922,10 @@
       // ★ v386 B10（白芷）：治疗量累计清零 —— 口径见 HEAL_ACC 定义处（D1：不进伤害，只做事件累计）
       HEAL_ACC.clear();
       HEAL_JUMPS.clear();          // v392：治疗跳数（与 HEAL_ACC 同源，一起清零）
+      // ★ v497（J-8 批2）：**目标血量每场模拟回满** + 清空旁路账/待派发/两本账计数。
+      //   放在这里（与其他累计器清零同一处）而不是 `recalc()`：一场模拟 = 一次战斗，
+      //   同一只怪的血量必须从上限开始扣；血量无限（默认态）时这里是空操作。
+      if (window.Mon && Mon.resetRun) Mon.resetRun();
       // 武器谐振 buff（按当前配装动态生成），与常驻 BUFFS 合并
       // ★ v366：带 `pair`（双条件窗口）的武器条目**不进** _allBuffs —— 它们不是「某技能触发 → 生效 dur 秒」，
       //   而是「两个标记各自还剩多久」的状态窗口，由下面的 _wpPairList 在每次事件按时间判活。
@@ -7842,16 +8020,21 @@
       let prevT = 0;                                    // 上一步时间（用于 stateTick）
       let effTotal = 0;                                 // 效应自身伤害累计
       const effDetail = [];                             // 效应伤害明细
-      /* ★ v496（J-8 批1 · 决策 D1 的**第一步**）：效应账的唯一收口 `pushEff(dmg, details)`
+      /* ★ v496（J-8 批1 · 决策 D1 的**第一步**）：效应账的唯一收口 `pushEff(dmg, details, t, chr)`
          ------------------------------------------------------------
          改前：`effTotal += …` 散在 6 处（DOT 跳伤 / 主动结算 / 震谐响应 / 附加即结算 / afterEffects / settleOnce），
                每处各写一遍「先加总额、再逐条 push 明细」⇒ 批 3 要接「溢出伤害也作用于效应账」时
                必须同时改 6 处且保序（`html` 曲线注释里写明：条数/顺序一变，1ulp 就能让指纹分叉）。
-         本批只做**收口**（纯重构）：把那一对操作收成唯一出处，**累加顺序与条数一位不变**
+         批 1 只做**收口**（纯重构）：把那一对操作收成唯一出处，**累加顺序与条数一位不变**
                （`effTotal += dmg` 在前、`details` 依次 push 在后，与原各处逐字同序）。
-         ★ 判据：收口前后 `verify-all` 的全量指纹与两条预设基线**逐位相同**；批 3 才在这一个函数里接溢出。 */
-      function pushEff(dmg, details) {
+         ★ v497（J-8 批2 · 决策 D1 的**第二步**）：在收口里接**效应账的扣血**
+               （`Mon.absorb(..., "eff", ...)` = 两本账的第二本；直伤那一本在 `TL.record`）。
+               为什么必须有第 3/4 参：`Mon.absorb` 要「这一下打在哪一刻、算谁的」——
+               时刻进旁路账与 `defeat` 事件、角色进「队伍中的角色击败…」类判据。
+               默认态（`hp = Infinity`）`Mon.absorb` 直接 return ⇒ 本函数行为与批 1 逐字相同。 */
+      function pushEff(dmg, details, t, chr) {
         effTotal += dmg;
+        if (window.Mon && Mon.absorb) Mon.absorb(dmg, t, "eff", chr);
         if (details) { for (const _pe of details) effDetail.push(_pe); }
       }
       // 赞妮【焰光】追踪（不在队就不产生任何影响）
@@ -8581,7 +8764,7 @@
           ? Mech.settleMods(_mech, ev, sd, (ev.t || 0), targetState, { buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0 })
           : null;
         const _dot = TL.dotStep(ev, targetState, nowActive, _effMods ? { mods: _effMods } : null);   // P3c
-        if (_dot.dmg) pushEff(_dot.dmg, _dot.details);
+        if (_dot.dmg) pushEff(_dot.dmg, _dot.details, (ev.t || 0), ev.chr);
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
         // 爱弥斯【同步率】/【共鸣率】推进（二段蓄力 +100 / 光翼共奏与终结消耗 / r31 清零）
         //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
@@ -8721,7 +8904,7 @@
           })
           : null;
         if (_stl && _stl.dmg) {
-          pushEff(_stl.dmg, _stl.details);
+          pushEff(_stl.dmg, _stl.details, (ev.t || 0), ev.chr);
         }
         // 莫宁：静质量能 / 相对动能 / 广域观测（官方原文见 MONING 注释）
         //   ★ v397 迁移批 1：mo 旧状态对象与整段旧内联已物理删除 ——
@@ -8810,7 +8993,7 @@
         // 爱弥斯·震谐轨迹（队友响应震谐干涉 → +10 层；r21 星屑共振 + 下一次光翼共奏免消耗）
         //   ★ v397 迁移批 1：aimState 旧内联已物理删除，这段推进由 DATA_STATES.爱弥斯 的
         //   on:"harm" / on:"hit" 规则（Mech.harm / Mech.post）在同一位置执行。
-        if (_hs.dmg) pushEff(_hs.dmg, _hs.details);
+        if (_hs.dmg) pushEff(_hs.dmg, _hs.details, (ev.t || 0), ev.chr);
         // ---- 赞妮【焰光】状态推进 + 菲比的赦罪/告解态 ----
         //   ★ v397 迁移批 1：zf（赞妮焰光/烈阳余烬/灼焰）与 feiState（菲比祈愿/福音/赦罪·告解）
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
@@ -8818,7 +9001,7 @@
         const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });   // P3d
         // ★ v371：`_ap.dmg` 为 0 但仍有明细 = 本次只有【电磁爆发】溢出（无伤害）→ 也要进明细，
         //   否则「溢出了几层」在诊断面板/测试里看不到（此前 v370 及以前不会出现 0 伤害明细）
-        if (_ap.dmg || (_ap.details && _ap.details.length)) pushEff(_ap.dmg, _ap.details);
+        if (_ap.dmg || (_ap.details && _ap.details.length)) pushEff(_ap.dmg, _ap.details, (ev.t || 0), ev.chr);
         // ★ v371：心·共鸣回路（_scripts\_appfeng-cache\1311.json 共鸣回路·共鸣模态·电磁）——
         //   「队伍中的角色为目标添加【电磁爆发】后，每添加 1 层【电磁爆发】使心获得 1 层霆心域，
         //     可叠加 100 层，并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
@@ -8848,7 +9031,7 @@
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
           });
           if (_aeOut && (_aeOut.dmg || (_aeOut.details && _aeOut.details.length))) {
-            pushEff(_aeOut.dmg, _aeOut.details);
+            pushEff(_aeOut.dmg, _aeOut.details, (ev.t || 0), ev.chr);
           }
           // ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` 产出的追加命中 —— 交回引擎记账。
           //   口径与旧内联逐字一致：每跳一次 `Engine.Damage.hit`（倍率 0 覆盖、次数 1），
@@ -9127,7 +9310,7 @@
               pushEff(_d2, [{
                 t: _tEv, name: _pend.effect, stacks: _st2, ticks: 1, dmg: _d2, boost: _bo2,
                 settleOnce: true, settleBy: _pend.id, added: _pend.stacks, before: _pre2
-              }]);
+              }], (ev.t || 0), ev.chr);
             }
             _so1.pend.delete(_own);
           }
@@ -9477,6 +9660,26 @@
           } else if (buffMap.has("duet_gain")) buffMap.delete("duet_gain");
           prevChr = ev.chr;
         }
+        /* ★ v497（J-8 批2 · 112 号 §1.8）：**`defeat` 事件的唯一派发点**
+           ------------------------------------------------------------
+           为什么挂在「每个事件末尾」而不是扣血那一刻：扣血发生在本事件里的任意一条伤害上
+             （`TL.record` 6 个调用点 + `pushEff` 6 个调用点），而它们都在**模块作用域**、
+             拿不到本场模拟的 `Mech` 状态表（`_mech` 是 `runSimulation` 的局部量）。所以：
+             · `Mon.absorb`（唯一扣血出处）只负责记账 + 把 defeat 塞进 `Mon.pending()`；
+             · 这里是**唯一**消费点 ⇒ 规则里读到的 `res` / `target` / `hasBuff` 都是「本事件全部
+               伤害结算完之后」的状态（与 v489 护盾派发点同一条口径：事件已落定再派发）。
+           时序：`_steps` 拿到的 `t` = **击败时刻**（可能早于 `ev.t`，例如 DOT 跳伤回溯到本跳时刻），
+             所以「获得 X 持续 N 秒」的窗口从击败那一刻起算，不是从事件末尾起算。
+           默认态（`hp = Infinity`）`Mon.pending()` 恒空 ⇒ 本段是空操作，现有卡一位不动。 */
+        if (window.Mon && Mon.pending) {
+          const _kills = Mon.pending();
+          if (_kills.length) {
+            if (window.Mech && _mech && _mech.size && Mech.onDefeat) {
+              Mech.onDefeat(_mech, _kills, targetState, { buffMap: buffMap });
+            }
+            Mon.clearPending();
+          }
+        }
       }
       const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;
       const duration = endT - (ledger.startT ?? 0);
@@ -9507,6 +9710,22 @@
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
         hg: { v: hg.v, peak: hg.peak, exec: hg.exec, blocked: hg.blocked, max: HARM_GAUGE.max, lockUntil: hg.lockUntil },   // 偏谐值槽终态
+        /* ★ v497（J-8 批2）：**目标血量与击败事件的只读视图**（诊断面板 / 测试 / 报告都读这一份）
+           `max`/`hp` 在默认态（无限血）时是 `Infinity`（`JSON.stringify` 会变成 `null`，
+           所以测试里判「默认态」请用 `String(r.mon.max) === "Infinity"`，别用数字比较）。
+           `book` = 两本账各扣了多少血（`hit` = 直伤 `TL.record`／`eff` = 效应 `pushEff`）；
+           `kills` = 本场模拟派发过的 `defeat`（每只怪一生一条）；`events` = 旁路账明细（含 over）。
+           口径：这三个都不进 `ledger.cum` / `effTotal` / `hits[]`（v458 §3.3 方案 ③）。 */
+        mon: (function () {
+          const _mx = targetHpMax();
+          return {
+            max: _mx, hp: (isFinite(_mx) ? monHpCur() : Infinity),
+            lifePct: monLifePct(), dead: !!(curMon() && curMon().dead),
+            book: Object.assign({}, MON_BOOK),
+            kills: MON_EVENTS.filter(function (e) { return e.kind === "kill"; }),
+            events: MON_EVENTS.slice(),
+          };
+        })(),
         // ★ v422 批 5-1：进战作用点实际触发次数 + 进战时刻表（测试断言用；不影响任何数字）
         combat: { at: _combatAt.slice(), enters: enterCount },
         jx: { layers: _jxLayersLive, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数（6 链集谐 +1）

@@ -11111,6 +11111,8 @@ export async function runAll() {
   //   70 号 §5.5 的第二个盲区：引擎里有两张**不一样的**乘区表 —— 加算侧 22 个（`Mech.hitAdds` 的
   //   `add/use` 与 `DATA_MODS.add`）、生效 buff 表 28 个（静态 BUFFS / 声明里的 buff/emit），
   //   ★ v427（D2 · gndeep 下线）：两张表各减 1（23 → 22 / 29 → 28），all 32 → 31 —— 旧字段「光噪加深」已删，
+  //   ★ v497（J-8 批2）：旁路乘区 3 → **4**（新增 `harmMult` = 骇破/震谐响应的「倍率提升」，读点 `TL.harmStep`，
+  //     首个用户 = 露西【进程破解】【网络后门】）⇒ all 31 → **32**。add/buff 两张 switch 表一位未动（22/28）。
   //     它的语义被 effectdeep + effect:"光噪效应" 完全覆盖（等价证据见机制交流\102 号）。
   //   而 schema-check 当时还抄了第三份（比两张都宽）→ 在 DATA_STATES 写 `add:{effectdeep:…}`
   //   会被静默丢弃却不报错；`fixLife`/`fixDef` 引擎根本没有也被放行。
@@ -11202,7 +11204,7 @@ export async function runAll() {
     })()`));
     const ok = o.bad0.length === 0 && o.bad1.length === 0 && o.bad2.length === 0
       && o.zoneMiss.length === 0
-      && o.dz.add === 22 && o.dz.buff === 28 && o.dz.side === 3 && o.dz.all === 31
+      && o.dz.add === 22 && o.dz.buff === 28 && o.dz.side === 4 && o.dz.all === 32
       && o.eng.add === 22 && o.eng.buff === 28
       && o.revA.length === 1 && o.revB.length === 1 && o.revC === 0;
     c335 = ok;
@@ -16241,7 +16243,8 @@ export async function runAll() {
   //   本测试守四件事（第 ④ 项带反向自证）：
   //    ① 数据侧：`DATA_BUFFS` 里 zone:"gndeep" 条目 **0 条**；原三条（zan_deep / fei_deep / fei_c2_deep）
   //       改成 `zone:"effectdeep" + effect:"光噪效应"`，值仍 0.20 / 1.00 / 1.20；
-  //    ② 词表侧：`DATA_ZONES` 三张表都不再有 gndeep（add 22 / buff 28 / all 31）；
+  //    ② 词表侧：`DATA_ZONES` 三张表都不再有 gndeep（add 22 / buff 28 / all 31；
+  //       ★ v497 起 all = 32 —— 旁路 sideChannel 由 3 增到 4（+harmMult），与 gndeep 下线无关）；
   //    ③ 引擎侧：源码里 `case "gndeep"` **0 处**（旧字段不再有任何读取通路）；
   //    ④ 行为侧：赞妮 z13（它本身 `effect:"光噪效应"`）注入「效应加深 0.2」→ ×1.200；
   //       注入【旧字段】`zone:"gndeep"` 0.2 → ×1.000（写回也不生效 = 不许绕过）；
@@ -16286,7 +16289,7 @@ export async function runAll() {
     c404 = o.bad.length === 0 && engCases404 === 0 && o.sdEffect === "光噪效应"
       && isEff(o.zan, 0.20) && isEff(o.fei, 1.00) && isEff(o.fei2, 1.20)
       && !o.zone.add && !o.zone.buff && !o.zone.all
-      && o.zone.addN === 22 && o.zone.buffN === 28 && o.zone.allN === 31
+      && o.zone.addN === 22 && o.zone.buffN === 28 && o.zone.allN === 32
       && near404(o.eff, 1.2) && near404(o.gn, 1) && near404(o.dp, 1.2)
       && o.rev.length === 1 && o.rev[0] === "zan_deep" && o.back.length === 0;
     n404 = "① 数据：旧字段条目 " + o.bad.length + " 条（zan_deep " + (o.zan && o.zan.zone) + "+" + (o.zan && o.zan.effect)
@@ -28260,6 +28263,367 @@ ${INJ}
       + " ｜③空账 " + o.zEff + " / " + o.zN;
   } catch (e) { n545 = "ERR " + e.message; }
   add("C545", "效应账唯一收口pushEff(v496 D1)", c545, n545);
+
+  // ==========================================================================
+  //  C546 · 单目标扣血（两本账）+ `defeat` 事件源（v497 · J-8 批2 · 112 号 §1.8）
+  // --------------------------------------------------------------------------
+  //  派单 §二-1/§二-2：直伤扣血走 `TL.record`（唯一收口）、效应伤害走批 1 收成的 `pushEff`
+  //  ⇒ **两本账都要扣**；血量归零派发**一次** `defeat`（同刻去重）。五组判据：
+  //   ① **默认态零影响**：`hp` 缺省 `Infinity` ⇒ 扣血入口直接返回 null、不动剩余血量；
+  //      跑一条混合轴后 events / kills 空、两本账计数恒 0/0、`dead` false、生命% 仍 100；
+  //   ② **两本账各扣一份且逐位对得上**（大血量 = 不夹取）：`book.hit` 与 Σhits[].dmg 逐位相等、
+  //      `book.eff` 与 `effTotal` 逐位相等、`上限 − 剩余` 与两者之和相等、生命% 同式；
+  //   ③ **两本账都能致死**（这是「两本账都接上了」的第三重证据）：
+  //      · 绯雪轴（霜渐本体 + DOT 走效应账）在血量很小时**由效应账打死** ⇒ `kills[0].src === 'eff'`；
+  //      · 露西轴（纯直伤）在同血量下**由直伤账打死** ⇒ `kills[0].src === 'hit'`；
+  //      两边都必须：`hp = 0`、合计扣血 == 上限（多打的不算）、`kills` 恰好 1 条、其后的命中 dealt 恒 0。
+  //   ④ **反向自证 A**：把 `Mon.absorb` 包一层「效应账丢弃」⇒ `book.eff` 归 0 而 `effTotal`/`cum` 一字不变
+  //      （证明效应那一本真的接在 pushEff 上，不是只接了直伤）。
+  //   ⑤ **反向自证 B（每场回满）**：把 `Mon.resetRun` 换成空函数 ⇒ 第二场从上一场的剩余血继续扣
+  //      （明显更少），还原后回到同一剩余值。
+  //  还原后必须复原：`TARGET_CFG.hp` 回 `Infinity`，默认态的 cum/eff 与开头逐位相同。
+  // ==========================================================================
+  let c546 = false, n546 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪'); ensureChar('露西');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      // 混合轴（有直伤也有效应伤害：霜渐本体 + DOT），与 C545 同一组行
+      function axis(){ return [ mk(1,'绯雪','a03'), mk(2,'绯雪','a03'), mk(3,'绯雪','r01') ]; }
+      // 纯直伤轴（露西 e01/e11 没有 DOT）
+      // 第 3 行专门用来验「击败之后的命中 dealt 恒 0、且不再产生 kill」
+      function axisLx(){ return [ mk(1,'露西','e01'), mk(2,'露西','e11'), mk(3,'露西','a01') ]; }
+      var out = {};
+      var bakHp = TARGET_CFG.hp;
+      // ① 默认态（无限血）
+      var r0 = runSimulation(axis(), null);
+      out.inf = { max: String(r0.mon.max), hp: String(r0.mon.hp), dead: r0.mon.dead,
+                  book: r0.mon.book, ev: r0.mon.events.length, kills: r0.mon.kills.length,
+                  lc: r0.mon.lifePct, cum: r0.cum, eff: r0.effTotal,
+                  absorbInf: (function(){ var x = Mon.absorb(1000, 1, 'hit', '绯雪');
+                    return x === null ? 'null' : JSON.stringify(x); })(),
+                  hpCur: String(Mon.hpCur()) };
+      // ② 大血量（表值 1,093,347.9 = 天演溯心 Lv100 生命）：两本账逐位对账
+      TARGET_CFG.hp = 1093347.9;
+      var r1 = runSimulation(axis(), null);
+      var sumDir1 = (r1.hits||[]).reduce(function(s,h){ return s + h.dmg; }, 0);
+      out.big = { max: r1.mon.max, hp: r1.mon.hp, book: r1.mon.book, dead: r1.mon.dead,
+                  kills: r1.mon.kills.length, cum: r1.cum, eff: r1.effTotal, sumDir: sumDir1,
+                  back: r1.mon.max - r1.mon.hp, lc: r1.mon.lifePct,
+                  srcs: r1.mon.events.map(function(e){ return e.src; }) };
+      // ③a 小血量 · 效应账致死（绯雪轴：DOT 在本事件直伤之前结算）
+      TARGET_CFG.hp = 1000;
+      var r2 = runSimulation(axis(), null);
+      out.smallEff = { max: r2.mon.max, hp: r2.mon.hp, book: r2.mon.book, dead: r2.mon.dead,
+                       kills: r2.mon.kills, ev: r2.mon.events.map(function(e){ return [e.kind, e.src, e.dealt, e.over, e.t]; }),
+                       cum: r2.cum, eff: r2.effTotal, lc: r2.mon.lifePct };
+      // ③b 小血量 · 直伤账致死（露西轴；她的两击合计约 754，所以上限取 500 ⇒ 第一击即杀）
+      TARGET_CFG.hp = 500;
+      var r2b = runSimulation(axisLx(), null);
+      out.smallHit = { max: r2b.mon.max, hp: r2b.mon.hp, book: r2b.mon.book, dead: r2b.mon.dead,
+                       kills: r2b.mon.kills, ev: r2b.mon.events.map(function(e){ return [e.kind, e.src, e.dealt, e.over, e.t]; }),
+                       cum: r2b.cum, eff: r2b.effTotal };
+      // ④ 反向 A：只在 Mon.absorb 这一层丢效应账（effTotal / cum 一字不动）
+      TARGET_CFG.hp = 1093347.9;
+      var bakAbs = window.Mon.absorb;
+      window.Mon.absorb = function(dmg, t, src, chr){
+        if (String(src) === 'eff') return null;
+        return bakAbs(dmg, t, src, chr);
+      };
+      var r3 = runSimulation(axis(), null);
+      out.revA = { book: r3.mon.book, eff: r3.effTotal, cum: r3.cum };
+      window.Mon.absorb = bakAbs;
+      // ⑤ 反向 B：开场不回满 —— 同一轴连跑三场（有重置 / 无重置 / 还原后）
+      var rA = runSimulation(axis(), null);
+      var rB = runSimulation(axis(), null);
+      var bakReset = window.Mon.resetRun;
+      window.Mon.resetRun = function(){};
+      var rC = runSimulation(axis(), null);
+      window.Mon.resetRun = bakReset;
+      var rD = runSimulation(axis(), null);
+      out.res = { a: rA.mon.hp, b: rB.mon.hp, c: rC.mon.hp, d: rD.mon.hp, perRun: rA.mon.book.hit + rA.mon.book.eff };
+      // 还原
+      TARGET_CFG.hp = bakHp;
+      var r6 = runSimulation(axis(), null);
+      out.restore = { max: String(r6.mon.max), hp: String(r6.mon.hp), book: r6.mon.book,
+                      kills: r6.mon.kills.length, cum: r6.cum, eff: r6.effTotal };
+      return JSON.stringify(out);
+    })()`));
+    const near6 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const g1 = o.inf.max === "Infinity" && o.inf.hp === "Infinity" && o.inf.dead === false
+      && o.inf.book.hit === 0 && o.inf.book.eff === 0 && o.inf.ev === 0 && o.inf.kills === 0
+      && o.inf.absorbInf === "null" && o.inf.hpCur === "Infinity" && o.inf.lc === 100;
+    const g2 = o.big.dead === false && o.big.kills === 0
+      && o.big.book.hit === o.big.sumDir && o.big.book.eff === o.big.eff
+      && o.big.book.hit > 0 && o.big.book.eff > 0
+      && near6(o.big.back, o.big.book.hit + o.big.book.eff, 1e-6)
+      && o.big.srcs.indexOf("hit") >= 0 && o.big.srcs.indexOf("eff") >= 0
+      && near6(o.big.lc, (o.big.max - o.big.book.hit - o.big.book.eff) / o.big.max * 100, 1e-9);
+    const kE = o.smallEff.kills[0] || {}, kH = o.smallHit.kills[0] || {};
+    // 只取「击败之后」的扣血记录：击败那一击本身 dealt > 0 是正常的（还活着的时候扣的血）
+    const laterE = o.smallEff.ev.filter(function (e) { return e[0] === "absorb" && e[4] > (o.smallEff.kills[0] || {}).t; });
+    const laterH = o.smallHit.ev.filter(function (e) { return e[0] === "absorb" && e[4] > (o.smallHit.kills[0] || {}).t; });
+    const g3 = o.smallEff.kills.length === 1 && o.smallEff.hp === 0 && o.smallEff.dead === true && kE.src === "eff"
+      && near6(o.smallEff.book.hit + o.smallEff.book.eff, o.smallEff.max, 1e-9) && kE.over > 0 && kE.hp === 0
+      && o.smallEff.book.eff > 0
+      && laterE.length > 0 && laterE.every(function (e) { return e[2] === 0; })
+      && o.smallHit.kills.length === 1 && o.smallHit.hp === 0 && o.smallHit.dead === true && kH.src === "hit"
+      && near6(o.smallHit.book.hit + o.smallHit.book.eff, o.smallHit.max, 1e-9) && kH.over > 0 && kH.hp === 0
+      && o.smallHit.book.hit > 0
+      && laterH.length > 0 && laterH.every(function (e) { return e[2] === 0; });
+    const g4 = o.revA.book.eff === 0 && o.revA.book.hit === o.big.book.hit
+      && o.revA.eff === o.big.eff && o.revA.cum === o.big.cum;
+    const g5 = o.res.a === o.res.b && o.res.b === o.res.d
+      && near6(o.res.a - o.res.c, o.res.perRun, 1e-6) && o.res.c < o.res.a;
+    const gR = o.restore.max === "Infinity" && o.restore.hp === "Infinity"
+      && o.restore.book.hit === 0 && o.restore.book.eff === 0 && o.restore.kills === 0
+      && o.restore.cum === o.inf.cum && o.restore.eff === o.inf.eff;
+    c546 = g1 && g2 && g3 && g4 && g5 && gR;
+    n546 = "①默认态 血量 " + o.inf.max + "、book " + o.inf.book.hit + "/" + o.inf.book.eff
+      + "、events " + o.inf.ev + "、kills " + o.inf.kills + "、absorb→" + o.inf.absorbInf + "、生命% " + o.inf.lc
+      + "｜②大血量 " + o.big.max + "：book 直伤 " + o.big.book.hit.toFixed(6) + " = Σhits " + o.big.sumDir.toFixed(6)
+      + "、效应 " + o.big.book.eff.toFixed(6) + " = effTotal " + o.big.eff.toFixed(6)
+      + "、扣血合计 " + o.big.back.toFixed(6) + "（两源 " + o.big.srcs.filter(function (x, i, a) { return a.indexOf(x) === i; }).join("/") + "）"
+      + "、剩余生命% " + o.big.lc.toFixed(6)
+      + "｜③a 效应致死（绯雪/1000 血）：src " + kE.src + " t=" + kE.t + " 溢出 " + (kE.over || 0).toFixed(6)
+      + "、合计扣血 " + (o.smallEff.book.hit + o.smallEff.book.eff).toFixed(6) + "（其后 " + laterE.length + " 条 dealt 全 0）"
+      + "｜③b 直伤致死（露西/1000 血）：src " + kH.src + " t=" + kH.t + " 溢出 " + (kH.over || 0).toFixed(6)
+      + "、合计扣血 " + (o.smallHit.book.hit + o.smallHit.book.eff).toFixed(6) + "（其后 " + laterH.length + " 条 dealt 全 0）"
+      + "｜④断效应本 → book.eff " + o.revA.book.eff + "（effTotal 仍 " + o.revA.eff.toFixed(6) + "，cum 仍 " + o.revA.cum.toFixed(6) + "）"
+      + "｜⑤不回满 → 三场剩余血 " + o.res.a.toFixed(6) + " / " + o.res.b.toFixed(6) + " / " + o.res.c.toFixed(6)
+      + "（差 " + (o.res.a - o.res.c).toFixed(6) + " = 单场扣血 " + o.res.perRun.toFixed(6) + "）→ 还原 " + o.res.d.toFixed(6)
+      + "｜回 Infinity 后 cum " + o.restore.cum.toFixed(6) + " = 默认态 " + o.inf.cum.toFixed(6)
+  } catch (e) { n546 = "ERR " + e.message; }
+  add("C546", "单目标扣血两本账+defeat事件源(v497)", c546, n546);
+
+  // ==========================================================================
+  //  C547 · 露西【进程破解】（v497 · J-8 批2 · 112 号 §1.8）：傀儡标记 + 【网络后门】真层数 + 「直接造成的伤害」判据
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1511.json` skill[7] 固有，逐字见数据侧注释）：
+  //    「共鸣技能·有效载荷、共鸣技能·脉冲干扰或共鸣技能·死锁对怒涛级或海啸级敌人造成伤害时，露西为其附加傀儡标记，
+  //      持续2分钟。傀儡标记持续时间内，队伍中的角色**直接造成的伤害**击败该目标时，露西获得【网络后门】效果，
+  //      若丽贝卡在队伍中则也能获得同等效果。【网络后门】全伤害加深10%，骇破伤害倍率提升10%。效果持续2分钟，
+  //      最多叠加2层。当叠加至2层时，额外获得全伤害加深5%，骇破伤害倍率提升5%。」
+  //  五组判据：
+  //   ① **数据规格**：`stack.后门` = max2 / dur120 / decay "layer"（逐层各 2 分钟）；
+  //      4 条 buff = 全伤加深 0.10/层 + 骇破倍率 0.10/层 + 满 2 层各再 0.05（`min:2`），受益者钉死「露西」「丽贝卡」；
+  //      两条规则：傀儡标记（`when.skills` = e01/e11/e21、阶级门 `axisVal('targetTier')`、`set.markUntil = t + 120`）、
+  //      击败（`on:"defeat"`、`gain.后门 = 1`、`if` 含 `killSrc === 'hit'`）。
+  //   ② **默认态零影响**：血量无限时骇破响应 = **58,182.376350**（与 C347 逐位同值）、无【网络后门】buff、层数 0。
+  //   ③ **真触发有数**：血量 100（一击即死）⇒ 层数 1、两条 buff 各 value 0.10（窗口 [击败时刻, +120]）、
+  //      骇破响应 ×1.10 = **64,000.613985**（归因：只有 `harmMult` 那一条作用于响应，`deep` 作用于其后的直伤）。
+  //   ④ **反向自证 A**：把 `Mech.onDefeat` 换成空函数 ⇒ 响应与累计**逐位回到默认态**、层数 0（派发点有牙）。
+  //   ⑤ **反向自证 B（原文判据）**：直接给 `Mech.onDefeat` 投喂两条合成击杀 —— `src:"eff"`（效应账打死）
+  //      **不给**层数、`src:"hit"`（直伤账打死）**给** 1 层（「直接造成的伤害」这条判据真的被读）。
+  //  ⚠ 层数上限 2 在批 2 只有 1 层可达（单目标一生只发一次 defeat，第 2 层要等批 3 的多怪队列）；
+  //    第二档（`min:2` 的 +5%）靠 ① 的数据规格守着，不假装跑到了（照实记在报告里）。
+  // ==========================================================================
+  let c547 = false, n547 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var cfg = ECHO_CONFIG['露西'] = ECHO_CONFIG['露西'] || {};
+      var bakChain = cfg.chain;
+      cfg.chain = 0;
+      var out = {};
+      // ① 数据规格
+      var D = DATA_STATES['露西'] || {};
+      var sk = (D.stack || {})['后门'] || null;
+      out.spec = sk ? {
+        max: sk.max, dur: sk.dur, decay: String(sk.decay || ''),
+        buff: (sk.buff || []).map(function(b){
+          return [String(b.zone), (b.per == null ? null : b.per), (b.value == null ? null : b.value),
+                  (b.min == null ? null : b.min), (b.forChr || []).join('|')];
+        }),
+      } : null;
+      var rs = D.rules || [];
+      var mark = rs.filter(function(r){ return r.set && r.set.markUntil !== undefined; })[0] || {};
+      var df = rs.filter(function(r){ return r.on === 'defeat'; })[0] || {};
+      out.rules = {
+        markWhen: ((mark.when && mark.when.skills) || []).join('|'),
+        markSet: String(mark.set && mark.set.markUntil),
+        markIf: String(mark.if || ''),
+        dfOn: String(df.on || ''), dfIf: String(df.if || ''),
+        dfGain: (df.gain && df.gain['后门'] == null) ? null : (df.gain || {})['后门'],
+      };
+      // 骇破轴：e01 挂【骇破·偏移】→ 33 段普攻填满偏谐槽 → 谐1 处决触发骇破响应（与 C347 同一组行）
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function harmAxis(){
+        var rows = [mk(0.2,'露西','e01')];
+        for (var i=0;i<33;i++) rows.push(mk(+(0.4+i*0.1).toFixed(2),'露西','a01'));
+        rows.push(mk(4.0,'露西','谐1'));
+        return rows;
+      }
+      function harmOf(r){
+        var hs = (r.effDetail||[]).filter(function(e){ return e.kind; });
+        return { n: hs.length, dmg: hs.length ? hs[0].dmg : 0 };
+      }
+      var bakHp = TARGET_CFG.hp;
+      // ② 默认态（无限血）
+      var r0 = runSimulation(harmAxis(), null);
+      out.inf = { harm: harmOf(r0), cum: r0.cum, back: (r0.buffs||[]).filter(function(b){ return b.id.indexOf('lx_backdoor') === 0; }).length,
+                  n: ((r0.mech['露西']||{})['后门'] == null ? null : r0.mech['露西']['后门']) };
+      // ③ 有限血（100 ⇒ 第一击即死）→ 【网络后门】1 层
+      TARGET_CFG.hp = 100;
+      var r1 = runSimulation(harmAxis(), null);
+      out.fin = { harm: harmOf(r1), cum: r1.cum,
+                  n: (r1.mech['露西']||{})['后门'], mark: (r1.mech['露西']||{}).markUntil,
+                  kills: r1.mon.kills.length, killSrc: (r1.mon.kills[0]||{}).src,
+                  back: (r1.buffs||[]).filter(function(b){ return b.id.indexOf('lx_backdoor') === 0; })
+                          .map(function(b){ return [b.id, b.value, b.start, b.end, (b.forChr||[]).join('|')]; }) };
+      // ④ 反向 A：派发点摘掉
+      var bakOD = Mech.onDefeat;
+      Mech.onDefeat = function(){};
+      var r2 = runSimulation(harmAxis(), null);
+      out.revA = { harm: harmOf(r2), cum: r2.cum, n: (r2.mech['露西']||{})['后门'],
+                   back: (r2.buffs||[]).filter(function(b){ return b.id.indexOf('lx_backdoor') === 0; }).length };
+      Mech.onDefeat = bakOD;
+      // ⑤ 反向 B：原文判据「直接造成的伤害」—— 合成两条击杀直接投喂规则
+      var map = Mech.initTeam(['露西'], function(){ return false; });
+      var st = map.get('露西'), bm = new Map(), ts = {};
+      st.res.markUntil = 200;
+      Mech.onDefeat(map, [{ t: 10, src: 'eff', chr: '露西', dealt: 5, over: 0 }], ts, { buffMap: bm });
+      out.judgeEff = st.res['后门'];
+      Mech.onDefeat(map, [{ t: 20, src: 'hit', chr: '露西', dealt: 5, over: 0 }], ts, { buffMap: bm });
+      out.judgeHit = st.res['后门'];
+      TARGET_CFG.hp = bakHp;
+      cfg.chain = bakChain;
+      return JSON.stringify(out);
+    })()`));
+    const near7 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const sp = o.spec || {};
+    const g1 = !!o.spec && sp.max === 2 && sp.dur === 120 && sp.decay === "layer"
+      && sp.buff.length === 4
+      && sp.buff[0][0] === "deep" && near7(sp.buff[0][1], 0.10) && sp.buff[0][4] === "露西|丽贝卡"
+      && sp.buff[1][0] === "harmMult" && near7(sp.buff[1][1], 0.10)
+      && sp.buff[2][0] === "deep" && near7(sp.buff[2][2], 0.05) && sp.buff[2][3] === 2
+      && sp.buff[3][0] === "harmMult" && near7(sp.buff[3][2], 0.05) && sp.buff[3][3] === 2
+      && o.rules.markWhen === "e01|e11|e21" && o.rules.markSet === "t + 120"
+      && o.rules.markIf.indexOf("axisVal('targetTier')") >= 0
+      && o.rules.dfOn === "defeat" && o.rules.dfGain === 1 && o.rules.dfIf.indexOf("killSrc === 'hit'") >= 0;
+    const g2 = o.inf.n === 0 && o.inf.back === 0 && o.inf.harm.n === 1 && near7(o.inf.harm.dmg, 58182.376350);
+    const g3 = o.fin.n === 1 && o.fin.kills === 1 && o.fin.killSrc === "hit"
+      && o.fin.back.length === 2
+      && o.fin.back[0][0] === "lx_backdoor_deep" && near7(o.fin.back[0][1], 0.10)
+      && o.fin.back[1][0] === "lx_backdoor_harm" && near7(o.fin.back[1][1], 0.10)
+      && near7(o.fin.back[1][3] - o.fin.back[1][2], 120, 1e-9)
+      && near7(o.fin.harm.dmg, 64000.613985, 1e-6) && near7(o.fin.harm.dmg / o.inf.harm.dmg, 1.10, 1e-9)
+      && o.fin.cum > o.inf.cum;
+    const g4 = o.revA.n === 0 && o.revA.back === 0
+      && near7(o.revA.harm.dmg, o.inf.harm.dmg, 1e-9) && o.revA.cum === o.inf.cum;
+    const g5 = o.judgeEff === 0 && o.judgeHit === 1;
+    c547 = g1 && g2 && g3 && g4 && g5;
+    n547 = "①规格：stack 后门 max" + sp.max + "/dur" + sp.dur + "/decay " + sp.decay + "、buff " + JSON.stringify(sp.buff)
+      + "、标记 rule when " + o.rules.markWhen + " set " + o.rules.markSet + " if[" + o.rules.markIf + "]"
+      + "、击败 rule " + o.rules.dfOn + " gain " + o.rules.dfGain + " if[" + o.rules.dfIf + "]"
+      + "｜②默认态 骇破响应 " + o.inf.harm.dmg.toFixed(6) + "（C347 同值）、层数 " + o.inf.n + "、buff " + o.inf.back + " 条"
+      + "｜③有限血 100：层数 " + o.fin.n + "、buff " + JSON.stringify(o.fin.back)
+      + "、骇破响应 " + o.fin.harm.dmg.toFixed(6) + "（×" + (o.fin.harm.dmg / o.inf.harm.dmg).toFixed(6) + "）"
+      + "、累计 " + o.inf.cum.toFixed(6) + " → " + o.fin.cum.toFixed(6) + "（+" + (o.fin.cum - o.inf.cum).toFixed(6) + " = 直伤吃 deep 10%）"
+      + "、击败来源 " + o.fin.killSrc
+      + "｜④摘掉派发点 → 响应 " + o.revA.harm.dmg.toFixed(6) + "、累计 " + o.revA.cum.toFixed(6) + "、层数 " + o.revA.n
+      + "｜⑤原文判据：效应账击杀 → 层数 " + o.judgeEff + "（应 0）／直伤账击杀 → 层数 " + o.judgeHit + "（应 1）";
+  } catch (e) { n547 = "ERR " + e.message; }
+  add("C547", "露西进程破解(傀儡标记+网络后门,v497)", c547, n547);
+
+  // ==========================================================================
+  //  C548 · 千咲【终点在此处】后半（v497 · J-8 批2 · 112 号 §1.8）：击败 → 解弦视界 3 秒 → 队友命中续绞痕 → 虚湮效应
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1508.json` skill[7] 固有【终点在此处】逐字）：
+  //    「队伍中拥有虚湮之线的角色击败拥有虚无绞痕的目标时，千咲获得解弦视界，持续3秒。
+  //      处于解弦视界下，队伍中拥有虚湮之线的角色造成伤害时，千咲对目标附加虚无绞痕，持续30秒。」
+  //  四组判据：
+  //   ① **数据规格**：`res.jxUntil` 在位（init −99）；击败规则 `on:"defeat"` + `set.jxUntil = t + 3`
+  //      + `if` 是「目标身上还有虚无绞痕」（`t <= res.jiaoUntil`）——与露西那条**刻意不同**：
+  //      原文没有「直接造成的伤害」限定 ⇒ 不含 `killSrc`；
+  //      解弦视界规则 = `on:"hit"` + `anyChr:true` + `phase:"pre"` + `set.jiaoUntil = t + 30` + `if` 含 `res.jxUntil`。
+  //   ② **默认态零影响**：血量无限 ⇒ `jxUntil` 仍 −99、末击 `stateSnap` 无【虚湮效应】、累计一位不动。
+  //   ③ **真触发且有数**（轴：千咲 t=1 一击 + 队友露西 t=2 / t=32 两击）：
+  //      血量 100 ⇒ t=1 击败、`jxUntil = 4`；t=2（窗口内）把绞痕续到 **32**；t=32 那一击**吃得到**
+  //      （`t <= jiaoUntil` 边界）⇒ 千咲给目标补 1 层【虚湮效应】（每层 2% 无视防御）⇒
+  //      t=32 那一击从 **264.392228**（默认态：虚湮已过期）涨到 **267.125284**（×1.010334 = 防御区 0.488432→0.493481），
+  //      整轴累计 817.084880 → **819.817936**（+2.733055）。
+  //   ④ **反向自证两条**：A 把 `Mech.onDefeat` 换成空函数 ⇒ 回到 `jxUntil −99 / jiaoUntil 31 / 虚湮 0`（派发点有牙）；
+  //      B 把击败规则的 `if` 临时改成 `"false"`（判据摘掉）⇒ 同样退化（**判据本身**也有牙），还原后复原。
+  //  ⚠ 近似登记（98 号 §22）：主语「拥有虚湮之线的角色」未建模（虚湮之线本体自 23 号 B4-1 起未建模）
+  //    ⇒ 当期按「任一角色击败/造成伤害」放行；只影响有击杀的轴，默认态（无限血）永不进入。
+  //  ⚠ 另一条【无解的命途】（击败 → 重置共鸣技能冷却）按 v458 §4.2 结案为 **0 数字**（引擎没有技能冷却模型），
+  //    本批**只登记不接**（不断言一条永远 0 的机制没有意义）。
+  // ==========================================================================
+  let c548 = false, n548 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('千咲'); ensureChar('露西');
+      var out = {};
+      var D = DATA_STATES['千咲'] || {};
+      var rs = D.rules || [];
+      var df = rs.filter(function(r){ return r.on === 'defeat'; })[0] || {};
+      var jx = rs.filter(function(r){ return r.on === 'hit' && r.anyChr && r.set && r.set.jiaoUntil !== undefined; })[0] || {};
+      out.spec = {
+        resInit: (D.res && D.res.jxUntil) ? D.res.jxUntil.init : null,
+        dfOn: String(df.on || ''), dfIf: String(df.if || ''), dfSet: String(df.set && df.set.jxUntil),
+        jxOn: String(jx.on || ''), jxAny: !!jx.anyChr, jxPhase: String(jx.phase || ''),
+        jxIf: String(jx.if || ''), jxSet: String(jx.set && jx.set.jiaoUntil),
+      };
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      // t=1 千咲（血少则在此击败）；t=2 队友命中（解弦视界 3 秒窗内 ⇒ 续绞痕到 32）；
+      // t=32 队友命中（只有绞痕被续到 32、虚湮效应还在，才吃得到那 2% 无视防御）
+      function axis(){ return [ mk(1,'千咲','a01'), mk(2,'露西','e01'), mk(32,'露西','e01') ]; }
+      function go(hp){
+        var bak = TARGET_CFG.hp; TARGET_CFG.hp = hp;
+        var r = runSimulation(axis(), null);
+        TARGET_CFG.hp = bak;
+        var me = r.mech['千咲'] || {};
+        var last = r.hits[r.hits.length - 1] || {};
+        var snap = last.stateSnap || {};
+        return { jx: me.jxUntil, jiao: me.jiaoUntil, void: (snap['虚湮效应'] || 0),
+                 kills: r.mon.kills.length, killSrc: (r.mon.kills[0] || {}).src,
+                 cum: r.cum, lastDmg: last.dmg, lastDefF: last.detail ? last.detail.defF : null,
+                 snap: snap, n: r.hits.length };
+      }
+      out.inf = go(Infinity);
+      out.fin = go(100);
+      // ④A 反向：派发点摘掉
+      var bakOD = Mech.onDefeat;
+      Mech.onDefeat = function(){};
+      out.revA = go(100);
+      Mech.onDefeat = bakOD;
+      // ④B 反向：把「击败带虚无绞痕的目标」这条判据摘掉（改 if 为 false）
+      var bakIf = df.if;
+      df.if = 'false';
+      out.revB = go(100);
+      df.if = bakIf;
+      out.back = go(100);
+      return JSON.stringify(out);
+    })()`));
+    const near8 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-9 : tol);
+    const sp = o.spec || {};
+    const g1 = sp.resInit === -99 && sp.dfOn === "defeat" && sp.dfIf === "t <= res.jiaoUntil"
+      && sp.dfSet === "t + 3" && sp.jxOn === "hit" && sp.jxAny === true && sp.jxPhase === "pre"
+      && sp.jxSet === "t + 30" && sp.jxIf.indexOf("res.jxUntil") >= 0;
+    const g2 = o.inf.jx === -99 && o.inf.void === 0 && o.inf.kills === 0;
+    const g3 = near8(o.fin.jx, 4) && near8(o.fin.jiao, 32) && o.fin.void === 1
+      && o.fin.kills === 1 && o.fin.killSrc === "hit" && o.fin.n === 3
+      && o.fin.cum > o.inf.cum && o.fin.lastDmg > o.inf.lastDmg * 1.005
+      && near8(o.fin.lastDmg / o.inf.lastDmg, o.fin.lastDefF / o.inf.lastDefF, 1e-9);
+    const g4 = o.revA.jx === -99 && near8(o.revA.jiao, 31) && o.revA.void === 0
+      && o.revB.jx === -99 && near8(o.revB.jiao, 31) && o.revB.void === 0
+      && near8(o.back.jx, 4) && near8(o.back.jiao, 32) && o.back.void === 1
+      && o.back.cum === o.fin.cum;
+    c548 = g1 && g2 && g3 && g4;
+    n548 = "①规格：jxUntil init " + sp.resInit + "、击败 rule " + sp.dfOn + " if[" + sp.dfIf + "] set[" + sp.dfSet + "]"
+      + "、解弦视界 rule " + sp.jxOn + "/anyChr " + sp.jxAny + "/" + sp.jxPhase + " if[" + sp.jxIf + "] set[" + sp.jxSet + "]"
+      + "｜②默认态 jxUntil " + o.inf.jx + "、jiaoUntil " + o.inf.jiao + "、末击虚湮 " + o.inf.void
+      + "、末击伤害 " + o.inf.lastDmg.toFixed(6) + "（defF " + o.inf.lastDefF.toFixed(9) + "）、累计 " + o.inf.cum.toFixed(6)
+      + "｜③有限血 100：jxUntil " + o.fin.jx + "、jiaoUntil " + o.fin.jiao + "（队友 t=2 续窗）、t=32 吃到 ⇒ 虚湮 " + o.fin.void + " 层"
+      + "、末击伤害 " + o.fin.lastDmg.toFixed(6) + "（defF " + o.fin.lastDefF.toFixed(9) + "，×" + (o.fin.lastDmg / o.inf.lastDmg).toFixed(6) + "）"
+      + "、累计 " + o.inf.cum.toFixed(6) + " → " + o.fin.cum.toFixed(6) + "（+" + (o.fin.cum - o.inf.cum).toFixed(6) + "）"
+      + "、击败 " + o.fin.kills + " 次（src " + o.fin.killSrc + "）"
+      + "｜④A 摘派发点 → jxUntil " + o.revA.jx + "、虚湮 " + o.revA.void + "、累计 " + o.revA.cum.toFixed(6)
+      + "；④B 摘判据(if=false) → jxUntil " + o.revB.jx + "、虚湮 " + o.revB.void + "、累计 " + o.revB.cum.toFixed(6)
+      + "；还原 → jxUntil " + o.back.jx + "、虚湮 " + o.back.void + "、累计 " + o.back.cum.toFixed(6);
+  } catch (e) { n548 = "ERR " + e.message; }
+  add("C548", "千咲终点在此处后半(击败→解弦视界,v497)", c548, n548);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

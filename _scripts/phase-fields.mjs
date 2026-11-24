@@ -81,6 +81,14 @@ export const PHASE_READS = {
   //   「需要本次命中上下文」的原语（本档**只读事件、不冒充供体**，D305）。
   "shieldSelf/pre": ["when", "chainMin", "if", "gate", "icd", ...STEPS_NO_TARGET],
   "shieldTeam/pre": ["when", "chainMin", "if", "gate", "icd", ...STEPS_NO_TARGET],
+  // ★ v497（J-8 批2 · 112 号 §1.8）：**击败事件派发档** —— `Mech.onDefeat`（`鸣潮伤害模拟器.html` 的
+  //   `function onDefeat`，唯一调用点 = `runSimulation` 每事件末尾的 `Mon.pending()` 派发处）。
+  //   本档循环体读：`chainMin`（手判，不认 `when` —— 击败事件没有「技能」上下文）、`if`、`gate`、
+  //   `icd`（账本键 `"df"+下标`）、`buff`（按受益者实例化）、以及 `_steps` 的全部资源原语
+  //   （本档**有** `targetState`，所以 `target`/`targets` 也算可读 —— 与护盾那两档不同）。
+  //   ⚠ **不读** `when` / `add` / `use` / `write` / `field` / `block` / `settle*` / `append` / `emit` /
+  //     `log` / `logEff` / `dmgMult` —— 这些都要「本次命中」或「技能」上下文，写在击败规则上等于静默丢弃。
+  "defeat/pre": ["chainMin", "if", "gate", "icd", "buff", ...STEPS],
 };
 
 // 档位无关：`settleMods()`（html:4796）不看 on/phase，只要 `_match` 过就收集
@@ -328,7 +336,7 @@ async function main() {
     "hit/beforeHit": "befHit", "hit/after": "after", "hit/afterEffects": "aftEff",
     "effects/pre": "eff", "effects/preAny": "effAny", "effectNotice/pre": "effNtc",
     "harm/pre": "harm", "manual/pre": "manual", "enter/pre": "enter", "effectAdd/pre": "effAdd",
-    "shieldSelf/pre": "shSelf", "shieldTeam/pre": "shTeam",
+    "shieldSelf/pre": "shSelf", "shieldTeam/pre": "shTeam", "defeat/pre": "defeat",
   }[b] || b);
   const head = "字段".padEnd(14) + buckets.map((b) => shortOf(b).padStart(8)).join("");
   console.log(head);

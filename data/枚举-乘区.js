@@ -41,9 +41,13 @@ window.DATA_ZONES = {
     "utility",         // 只登记状态/开关，不进伤害（requires 门槛用 state 字段）
   ],
 
-  // ③ 旁路乘区：写在 buff 表里，但**不进** buff 那个大 switch，由专用函数读（3）
+  // ③ 旁路乘区：写在 buff 表里，但**不进** buff 那个大 switch，由专用函数读（4）
   //    effCap → effCapOf()/effectMaxStacks()；effectSettle → settleWindowOf()；effectSettleOnce → _settleOnce 布防表
-  sideChannel: ["effCap", "effectSettle", "effectSettleOnce"],
+  //    ★ v497（J-8 批2）：`harmMult` → `TL.harmStep`（骇破/震谐响应的**倍率提升**，
+  //      `mult *= (1 + Σ value)`；原文依据 = 露西【进程破解】【网络后门】「骇破伤害倍率提升10%/+5%」）。
+  //      为什么不进 ②：② 的六个乘区都读 `Engine.Damage.hit` 的 buff 循环，而响应倍率的唯一消费点
+  //      在 `TL.harmStep`（与 C3 `harmResp.chainMult` 同一位置）—— 写进 ② 会被 hit 循环静默忽略。
+  sideChannel: ["effCap", "effectSettle", "effectSettleOnce", "harmMult"],
 
   // ④ 两个表都有 case 但**不进伤害**的乘区（共鸣效率只影响循环手感）
   nonDamage: ["er"],
