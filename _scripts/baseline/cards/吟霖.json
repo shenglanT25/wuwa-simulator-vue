@@ -5,9 +5,9 @@
  "canonKey": "吟霖",
  "elem": "导电",
  "role": "副C/辅助",
- "generatedAt": "2026-11-24T13:57:08.381Z",
+ "generatedAt": "2026-11-24T14:33:07.847Z",
  "engine": {
-  "git": "53b6a90",
+  "git": "bdf943f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {

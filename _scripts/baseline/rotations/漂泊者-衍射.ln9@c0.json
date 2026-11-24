@@ -348,8 +348,8 @@
  ],
  "why": "「10 层光噪」层数门·对着**光主**的那半边·**不吃**（v469 / 经理派单 A-2）—— 菲比搭到 **9 层**（e11 进告解 +1 → z21 告解 +5 → e11×3 各 +1）→ 光主 a02 探针：`onStack.min=10` 不满足 ⇒ `cjyd_p5b` 不在生效清单里（实测 3,358.383 ／ dmgMult 1.940）。与 `rotation/漂泊者-衍射.ln10@c0` **只差一记 e11**，两张卡互为对照（绝对值判据，D243）。",
  "expect": {
-  "cum": 50580,
-  "cumRaw": 50580.078,
+  "cum": 53470,
+  "cumRaw": 53469.892,
   "hits": [
    {
     "sid": "e11",
@@ -365,9 +365,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16029.496,
+    "dmg": 16912.664,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -376,9 +377,10 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -387,9 +389,10 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -398,9 +401,10 @@
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"

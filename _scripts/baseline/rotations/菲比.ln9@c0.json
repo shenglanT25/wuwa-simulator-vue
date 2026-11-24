@@ -196,8 +196,8 @@
  ],
  "why": "「10 层光噪」层数门·**不吃**半边（v468 / 112 号 §7.3-⑤）—— 轴 = e11(告解,+1 层) → z21(告解,+5) → e11×3(+1 each) ⇒ 最后那记 z21 命中前目标**恰好 9 层**，`onStack.min=10` 不满足 ⇒ `yongzhu_p5b_菲比` 必须不在生效清单里（实测 16,029.496 ／ dmgMult 2.178）。退回 v467 的「技能白名单触发即给」写法 ⇒ 这一击会变 17,133.456 ⇒ 本卡判红。",
  "expect": {
-  "cum": 63251,
-  "cumRaw": 63251.191,
+  "cum": 67024,
+  "cumRaw": 67024.173,
   "hits": [
    {
     "sid": "e11",
@@ -213,9 +213,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16029.496,
+    "dmg": 16912.664,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -224,9 +225,10 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -235,9 +237,10 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -246,9 +249,10 @@
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -257,9 +261,10 @@
    {
     "sid": "z21",
     "idx": 6,
-    "dmg": 16029.496,
+    "dmg": 16912.664,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"

@@ -198,8 +198,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 40975,
-  "cumRaw": 40975.412,
+  "cum": 44306,
+  "cumRaw": 44306.358,
   "hits": [
    {
     "sid": "a01",
@@ -228,13 +228,14 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 4944.948,
+    "dmg": 5588.821,
     "buffIds": [
      "ch__2_cdm_87",
      "qingyun_p2",
      "st_tq_c1",
      "st_tq_c3",
      "tq_c2_crit",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -242,7 +243,7 @@
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 3029.253,
+    "dmg": 3423.687,
     "buffIds": [
      "auto_shield_now",
      "ch__2_cdm_87",
@@ -250,6 +251,7 @@
      "st_tq_c1",
      "st_tq_c3",
      "tq_c2_crit",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -257,7 +259,7 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 17607.464,
+    "dmg": 19900.102,
     "buffIds": [
      "auto_shield_桃祈",
      "ch__2_cdm_87",
@@ -265,6 +267,7 @@
      "st_tq_c1",
      "st_tq_c3",
      "tq_c2_crit",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -280,6 +283,7 @@
      "st_tq_c1",
      "st_tq_c3",
      "tq_c2_crit",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -295,6 +299,7 @@
      "st_tq_c1",
      "st_tq_c3",
      "tq_c2_crit",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]

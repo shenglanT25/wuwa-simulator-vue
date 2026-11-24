@@ -353,8 +353,8 @@
  ],
  "why": "「10 层光噪」层数门·对着**光主**的那半边·**吃**（v469 / 经理派单 A-2）—— 与 `rotation/漂泊者-衍射.ln9@c0` **只差一记 e11**（顶到 **10 层**）⇒ 光主 a02 探针的 `cjyd_p5b` 必须在生效清单里（实测 3,618.052 ／ dmgMult 2.090 = 1.940 + 0.15，倍率一位不动）。退回 v468 的技能白名单/或摘掉 `onStack` ⇒ 两态都吃 ⇒ 本卡与 ln9 的差消失 ⇒ 判红。",
  "expect": {
-  "cum": 58638,
-  "cumRaw": 58637.796,
+  "cum": 62196,
+  "cumRaw": 62196.492,
   "hits": [
    {
     "sid": "e11",
@@ -370,9 +370,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16029.496,
+    "dmg": 16912.664,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -381,9 +382,10 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -392,9 +394,10 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -403,9 +406,10 @@
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -414,9 +418,10 @@
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"

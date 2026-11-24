@@ -201,8 +201,8 @@
  ],
  "why": "「10 层光噪」层数门·**吃**半边（v468 / 112 号 §7.3-⑤）—— 与 `rotation/菲比.ln9@c0` **同一条轴只差一行**（多插一记 e11 @1.75 把层数顶到 10）⇒ 最后那记 z21 命中前目标 **10 层**，`onStack.min=10` 满足 ⇒ `yongzhu_p5b_菲比` 必须在清单里（实测 17,133.456 ／ dmgMult 2.328 = 2.178 + 0.15，倍率一位不动）。两张卡互为对照：**层数 9→10 的差就是这一条门**，不是别的机制（探针与 ln9 逐行同面板同链号）。",
  "expect": {
-  "cum": 72153,
-  "cumRaw": 72153.2,
+  "cum": 76595,
+  "cumRaw": 76595.064,
   "hits": [
    {
     "sid": "e11",
@@ -218,9 +218,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16029.496,
+    "dmg": 16912.664,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -229,9 +230,10 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -240,9 +242,10 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -251,9 +254,10 @@
    {
     "sid": "e11",
     "idx": 5,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -262,9 +266,10 @@
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -273,9 +278,10 @@
    {
     "sid": "z21",
     "idx": 7,
-    "dmg": 17133.456,
+    "dmg": 18016.623,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比",

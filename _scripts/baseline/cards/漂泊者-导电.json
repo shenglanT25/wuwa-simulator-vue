@@ -5,9 +5,9 @@
  "canonKey": "漂泊者-导电",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-11-24T13:57:09.128Z",
+ "generatedAt": "2026-11-24T14:33:08.947Z",
  "engine": {
-  "git": "53b6a90",
+  "git": "bdf943f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
@@ -1560,26 +1560,27 @@
     }
    ],
    "expect": {
-    "targetDmg": 9747.562,
+    "targetDmg": 10583.665,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 187.88,
-      "dmg": 9747.562,
+      "dmg": 10583.665,
       "auto": 0
      }
     ],
-    "soloDmg": 7798.05,
+    "soloDmg": 8466.932,
     "soloHits": 1,
     "targetBuffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "mce_yy_diemi_deep",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
     ],
-    "ratio": 1.249999936,
+    "ratio": 1.25,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

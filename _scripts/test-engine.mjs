@@ -23322,15 +23322,24 @@ ${INJ}
       const conf1 = axis499(CONF499);
       run(`ECHO_CONFIG[${JSON.stringify(feiSpec499.key)}].chain = 0;`);
       // 反向：把 ⑦b（r1 告解 +8 层）从声明里摘掉
+      //   ★ v487：摘之前先把本批新加的 ⑩【启示】临时关掉（`if` 改 false）—— 它也是「赦罪/告解期间衍射+12%」，
+      //     不关的话「摘 ⑦b 后与**非告解侧**逐位相同」这条判据会被那 +12% 撑破（差 333.6）。
+      //     这不是放宽判据：隔离的仍然是「⑦b 的 8 层」这一条，量到的差里不该混着别的条目。
       const pulled = JSON.parse(run(`(function(){
         var st = (window.DATA_STATES || {})["菲比"]; if (!st) return '"null"';
         for (var i = 0; i < st.rules.length; i++) { var r = st.rules[i];
           if (r.on === "effects" && r.when && r.when.skill === "r1" && r.say && r.say.effect === "光噪效应") {
-            window.__c499 = { idx: i, rule: r }; st.rules.splice(i, 1); return JSON.stringify({ idx: i }); } }
+            window.__c499 = { idx: i, rule: r }; st.rules.splice(i, 1);
+            for (var j = 0; j < st.rules.length; j++) { var q = st.rules[j];
+              if (q && q.add && Math.abs(Number(q.add.elem) - 0.12) < 1e-12 && String(q.if || "").indexOf("res.gaojie") >= 0) {
+                window.__c499v487 = { idx: j, ifSrc: q.if }; q.if = "false"; } }
+            return JSON.stringify({ idx: i, shi: !!window.__c499v487 }); } }
         return '"null"';
       })()`));
       const rev = axis499(CONF499);
       run(`(function(){ var s = window.__c499; if (!s) return 0;
+        var p = window.__c499v487;
+        if (p) { var rr = window.DATA_STATES["菲比"].rules[p.idx]; if (rr) rr.if = p.ifSrc; delete window.__c499v487; }
         (window.DATA_STATES["菲比"].rules).splice(s.idx, 0, s.rule); delete window.__c499; return 1; })()`);
       const back = axis499(CONF499);
       return { conf: conf, atone: atone, conf1: conf1, rev: rev, back: back, pulled: pulled };
@@ -23343,8 +23352,12 @@ ${INJ}
     const rc499 = JSON.parse(fsx499.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", "菲比.r1confess@c0.json"), "utf8"));
     const ra499 = JSON.parse(fsx499.readFileSync(path.join(WS, "_scripts", "baseline", "rotations", "菲比.r1atone@c0.json"), "utf8"));
     const kc = (rc499.expect.hits || []).slice(-1)[0] || {}, ka = (ra499.expect.hits || []).slice(-1)[0] || {};
+    // ★ v487：`dmgMult` 那一档从 0.15 改成 0.27 —— 告解侧的探针（z21）现在同时吃两条**真**buff：
+    //   ① `yongzhu_p5b_菲比` 的 15%（10 层光噪门，v469 那条）；② 本批新加的 `fei_pass_dyn`（启示，衍射+12%，告解态）。
+    //   这不是放宽判据（判据仍是「差 == 两条各自的格数之和」），而是**如实把新落地的那一条计进期望值**；
+    //   反向自证（④）里把 ⑩ 临时关掉，所以「⑦b 一摘就掉」这条鉴别力一位没减。
     const BOk499 = hasP5b(cConf) && !hasP5b(cAtone)
-      && Math.abs((cConf.dmgMult - cAtone.dmgMult) - 0.15) < 1e-9
+      && Math.abs((cConf.dmgMult - cAtone.dmgMult) - (0.15 + 0.12)) < 1e-9
       && Math.abs(cConf.mult - cAtone.mult) < 1e-12
       && cConf.dmg > cAtone.dmg + 1e-6
       && (cConf.ss["光噪效应"] || 0) === 10 && (cAtone.ss["光噪效应"] || 0) === 2;
@@ -23360,7 +23373,7 @@ ${INJ}
     n499 = `①形状：r1+8 层规则 ${add8.length} 条（须 1）、if="${String(add8[0] && add8[0].if)}"、C1 补到上限那条 ${capRule.length} 条`
       + `｜②成对：告解侧探针 ${cConf.dmg.toFixed(3)}（层 ${cConf.ss["光噪效应"]}、p5b=${hasP5b(cConf) ? "吃" : "不吃"}）`
       + ` vs 非告解侧 ${cAtone.dmg.toFixed(3)}（层 ${cAtone.ss["光噪效应"]}、p5b=${hasP5b(cAtone) ? "吃" : "不吃"}）`
-      + `、dmgMult 差 ${(cConf.dmgMult - cAtone.dmgMult).toFixed(6)}（应 0.15）${BOk499 ? "✓" : "✗"}`
+      + `、dmgMult 差 ${(cConf.dmgMult - cAtone.dmgMult).toFixed(6)}（应 0.27 = 0.15 光噪层数门 ＋ 0.12 启示/v487）${BOk499 ? "✓" : "✗"}`
       + `｜③1 链不叠加：层 ${cConf1.ss["光噪效应"]}（应 10，不是 18）${COk499 ? "✓" : "✗"}`
       + `｜④反向：摘 ⑦b ⇒ 告解侧 ${cRev.dmg.toFixed(3)}（= 非告解侧、层 ${cRev.ss["光噪效应"]}）${DOk499 ? "✓" : "✗"}`
       + `｜卡网成对 ${kc.dmg.toFixed(3)}／${ka.dmg.toFixed(3)} 与引擎逐位一致=${cardOk499 ? "✓" : "✗"}`
@@ -26661,6 +26674,188 @@ ${INJ}
       + `｜④卡侧：pyShield z1 ${(hPy526.dmg || 0).toFixed(3)} > pyNoShield ${(hPyOff526.dmg || 0).toFixed(3)}＝${cardOk526}`;
   } catch (e) { n526 = String(e.message); }
   add("C526", "护盾供体st_tq_c1改由e1开窗(v486)", c526, n526);
+
+  //  C527 · 千咲固有【终点在此处】：变奏/解放命中 → 湮灭伤害 +20%/12s（v454 §2 B-05 · v487）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`_scripts\_appfeng-cache\1508.json` skill[7]）：
+  //    「施放变奏技能**鸣响·再临**或共鸣解放**即刻·归无**时，湮灭伤害加成提升20%，治疗加成提升20%，持续12秒。」
+  //  落地 = 静态条目 `qx_pass_elem`（`skills:["变1","r31"]` + `dur:12` + `zone:"elem"`/`elemType:"湮灭"` + 0.20，
+  //  **不挂 `team`/`forChr`/`scope`** —— 原文这句没写「队伍中的角色」，D246）。
+  //  五组判据：①形状（含「无 team」这一半）／②数字（同面板只差中间那一击）／③归因（两臂账本差集**恰**一条）／
+  //            ④反向（`value` 归零 ⇒ 两臂拉平；还原 ⇒ 逐位回起点）／⑤卡侧（qxWin/qxNoWin 两张成对轴在册）。
+  //  ⚠ 观测行 = `e11`（齿轨轮回，湮灭/共鸣技能），**不是** `变1`/`r31` —— 它们自己就是触发词，两臂会各自开窗（D306）。
+  let c527 = false, n527 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh527 = JSON.parse(run(`(function(){
+      var a = window.DATA_BUFFS || [], b = null;
+      for (var i=0;i<a.length;i++) if (a[i].id === 'qx_pass_elem') b = a[i];
+      return JSON.stringify(b && { id:b.id, chr:b.chr, skills:b.skills || null, dur:b.dur, zone:b.zone,
+        elemType:b.elemType || null, value:b.value, team:!!b.team, forChr:b.forChr || null,
+        scope:b.scope || null, requires:b.requires || null, onlySkills:b.onlySkills || null, fromSet:b.fromSet || null });
+    })()`));
+    const shape527 = !!sh527 && sh527.chr === "千咲"
+      && JSON.stringify(sh527.skills) === JSON.stringify(["变1", "r31"]) && sh527.dur === 12
+      && sh527.zone === "elem" && sh527.elemType === "湮灭" && Math.abs(sh527.value - 0.20) < 1e-12
+      && sh527.team === false && sh527.forChr === null && sh527.scope === null && sh527.fromSet === null
+      && sh527.requires === null && sh527.onlySkills === null;
+    // ---- ②③ 数字 + 归因（同一面板、只差中间那一击：变1 开窗 vs a01 不开窗）----
+    const qx527 = Object.assign({}, card470("千咲").panel.spec, { chain: 0 });
+    const R527 = (t, sk) => ({ t: t, chr: "千咲", skill: sk });
+    const ax527 = (rows) => withSpecs470([qx527], () => axis470(rows.map(full470)));
+    const pk527 = (r) => (r.hits || []).filter((h) => h.sid === "e11")[0] || {};
+    const on527 = ax527([R527(0.5, "a01"), R527(1.0, "r31"), R527(2.0, "e11")]);
+    const off527 = ax527([R527(0.5, "a01"), R527(1.0, "a01"), R527(2.0, "e11")]);
+    const onH527 = pk527(on527), offH527 = pk527(off527);
+    const only527 = (onH527.ids || []).filter((x) => (offH527.ids || []).indexOf(x) < 0);
+    const num527 = has470(onH527, "qx_pass_elem") && !has470(offH527, "qx_pass_elem")
+      && (onH527.dmg - offH527.dmg) > 1e-6;
+    const attr527 = JSON.stringify(only527) === JSON.stringify(["qx_pass_elem"]);
+    // ---- ④ 反向自证：value 归零 ⇒ 两臂拉平；还原 ⇒ 逐位回起点 ----
+    bufStash470("qx_pass_elem"); bufPatch470("qx_pass_elem", { value: 0 });
+    const onBug527 = ax527([R527(0.5, "a01"), R527(1.0, "r31"), R527(2.0, "e11")]);
+    bufReset470("qx_pass_elem");
+    const onBack527 = ax527([R527(0.5, "a01"), R527(1.0, "r31"), R527(2.0, "e11")]);
+    const rev527 = Math.abs(pk527(onBug527).dmg - offH527.dmg) < 1e-9
+      && Math.abs(onBack527.cum - on527.cum) < 1e-9;
+    // ---- ⑤ 卡侧（按形状读：两卡同面板、观测行 e11 差 > 0，只有 qxWin 带该 id）----
+    const cOn527 = rot470("千咲.qxWin@c0.json"), cOff527 = rot470("千咲.qxNoWin@c0.json");
+    const hOn527 = ((cOn527.expect || {}).hits || []).filter((h) => h.sid === "e11")[0] || {};
+    const hOff527 = ((cOff527.expect || {}).hits || []).filter((h) => h.sid === "e11")[0] || {};
+    const cardOk527 = (hOn527.dmg - hOff527.dmg) > 1e-3
+      && (hOn527.buffIds || []).indexOf("qx_pass_elem") >= 0
+      && (hOff527.buffIds || []).indexOf("qx_pass_elem") < 0;
+    c527 = shape527 && num527 && attr527 && rev527 && cardOk527;
+    n527 = `①形状：chr=${sh527 && sh527.chr} skills=[${sh527 && sh527.skills && sh527.skills.join(",")}] ${sh527 && sh527.dur}s `
+      + `${sh527 && sh527.zone}/${sh527 && sh527.elemType} +${sh527 && sh527.value}，team=${sh527 && sh527.team}（须 false）、forChr/scope/fromSet/requires 全空=${shape527}`
+      + `｜②数字：观测行 e11 无窗 ${offH527.dmg.toFixed(3)} → 有窗 ${onH527.dmg.toFixed(3)}（Δ ${(onH527.dmg - offH527.dmg).toFixed(3)}）`
+      + `｜③归因：两臂 e11 账本差集 = [${only527.join(",")}]（须恰一条）`
+      + `｜④反向：value 归零 ⇒ ${pk527(onBug527).dmg.toFixed(3)}（== 无窗臂，差 ${(pk527(onBug527).dmg - offH527.dmg).toExponential(2)}）、还原 ${onBack527.cum.toFixed(3)}（起点 ${on527.cum.toFixed(3)}）`
+      + `｜⑤卡侧：qxWin ${(hOn527.dmg || 0).toFixed(3)} > qxNoWin ${(hOff527.dmg || 0).toFixed(3)}＝${cardOk527}`;
+  } catch (e) { n527 = String(e.message); }
+  add("C527", "千咲固有·终点在此处(v487)", c527, n527);
+
+  //  C528 · 菲比固有【启示】：赦罪/告解期间 衍射伤害 +12%（v454 §2 B-39 · v487）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`1506.json` skill[7]）：「处于赦罪状态、告解状态时，衍射伤害加成提升12%。」
+  //  落地 = `DATA_STATES.菲比.rules` 里一条规则（`phase:"beforeHit"` + `if:"res.shuzui || res.gaojie"` + `add:{elem:0.12}`）：
+  //  **必须走规则**，因为门是两个**布尔状态旗标**，而静态条目的 `resGate`（v480 J-36）只支持 min/max/eq 的数值资源。
+  //  四组判据：①形状（按形状找规则、不按下标；D249）／②数字（同面板只差中间那一击：e11 进告解 vs a01 不进）／
+  //            ③归因（观测行账本差集恰 `fei_pass_dyn`）／④反向（把 `if` 改成 false ⇒ 两臂拉平；还原逐位回起点）
+  //            ＋⑤卡侧（fsWin/fsNoWin 两张成对轴在册）。
+  //  ⚠ 观测行 = `a13`（夏弥尔之星第二段，衍射）；特意不选 `z21`（告解态还会吃 C3 倍率 ⑥ 与 +5 层光噪 ⑦ = 混杂项）。
+  let c528 = false, n528 = "";
+  try {
+    // ---- ① 形状（按形状找）----
+    const i528 = ruleIdx470("菲比", "r && r.if === 'res.shuzui || res.gaojie' && r.add && Math.abs(Number(r.add.elem) - 0.12) < 1e-12");
+    const sh528 = JSON.parse(run(`(function(i){
+      var rs = ((window.DATA_STATES || {})['菲比'] || {}).rules || []; var r = rs[i] || null;
+      if (!r) return JSON.stringify(null);
+      var b = (r.buff || [])[0] || null;
+      return JSON.stringify({ i: i, on: r.on || null, phase: r.phase || null, ifSrc: r.if || null,
+        addElem: r.add && r.add.elem, hasWhen: !!r.when, chainMin: r.chainMin || null,
+        buffId: b && b.id, buffZone: b && b.zone, buffValue: b && b.value, buffDur: b && b.dur });
+    })(${i528})`));
+    const shape528 = i528 >= 0 && !!sh528 && sh528.on === "hit" && sh528.phase === "beforeHit"
+      && sh528.hasWhen === false && sh528.chainMin === null        // 固有 ⇒ 0 链起，不许有链门
+      && Math.abs(Number(sh528.addElem) - 0.12) < 1e-12
+      && sh528.buffId === "fei_pass_dyn" && sh528.buffZone === "elem" && Math.abs(Number(sh528.buffValue) - 0.12) < 1e-12
+      && sh528.buffDur === 0;
+    // ---- ②③ 数字 + 归因 ----
+    const fei528 = Object.assign({}, card470("菲比").panel.spec, { chain: 0 });
+    const R528 = (t, sk) => ({ t: t, chr: "菲比", skill: sk });
+    const ax528 = (rows) => withSpecs470([fei528], () => axis470(rows.map(full470)));
+    const pk528 = (r) => (r.hits || []).filter((h) => h.sid === "a13")[0] || {};
+    const axOn528 = [R528(0.5, "a01"), R528(1.5, "e11"), R528(3.0, "a13")];
+    const axOff528 = [R528(0.5, "a01"), R528(1.5, "z21"), R528(3.0, "a13")];
+    const onH528 = pk528(ax528(axOn528)), offH528 = pk528(ax528(axOff528));
+    const only528 = (onH528.ids || []).filter((x) => (offH528.ids || []).indexOf(x) < 0);
+    const num528 = has470(onH528, "fei_pass_dyn") && !has470(offH528, "fei_pass_dyn")
+      && (onH528.dmg - offH528.dmg) > 1e-6;
+    const attr528 = JSON.stringify(only528) === JSON.stringify(["fei_pass_dyn"]);
+    // ---- ④ 反向自证：把 if 改成 false ⇒ 两臂拉平；还原 ⇒ 逐位回起点 ----
+    ruleStash470("菲比", i528); rulePatch470("菲比", i528, { if: "false" });
+    const onBug528 = pk528(ax528(axOn528));
+    ruleReset470("菲比", i528);
+    const onBack528 = ax528(axOn528);
+    const rev528 = Math.abs(onBug528.dmg - offH528.dmg) < 1e-9
+      && !has470(onBug528, "fei_pass_dyn")
+      && Math.abs(pk528(onBack528).dmg - onH528.dmg) < 1e-9;
+    // ---- ⑤ 卡侧 ----
+    const cOn528 = rot470("菲比.fsWin@c0.json"), cOff528 = rot470("菲比.fsNoWin@c0.json");
+    const hOn528 = ((cOn528.expect || {}).hits || []).filter((h) => h.sid === "a13")[0] || {};
+    const hOff528 = ((cOff528.expect || {}).hits || []).filter((h) => h.sid === "a13")[0] || {};
+    const cardOk528 = (hOn528.dmg - hOff528.dmg) > 1e-3
+      && (hOn528.buffIds || []).indexOf("fei_pass_dyn") >= 0
+      && (hOff528.buffIds || []).indexOf("fei_pass_dyn") < 0;
+    c528 = shape528 && num528 && attr528 && rev528 && cardOk528;
+    n528 = `①形状：规则 idx=${i528} on/phase=${sh528 && sh528.on}/${sh528 && sh528.phase} if="${sh528 && sh528.ifSrc}" `
+      + `add.elem=${sh528 && sh528.addElem} buff=${sh528 && sh528.buffId}/${sh528 && sh528.buffZone}+${sh528 && sh528.buffValue}/dur${sh528 && sh528.buffDur}，无 when/无链门=${shape528}`
+      + `｜②数字：观测行 a13 无状态 ${offH528.dmg.toFixed(3)} → 有状态 ${onH528.dmg.toFixed(3)}（Δ ${(onH528.dmg - offH528.dmg).toFixed(3)}）`
+      + `｜③归因：两臂 a13 账本差集 = [${only528.join(",")}]（须恰一条）`
+      + `｜④反向：if 改 false ⇒ ${onBug528.dmg.toFixed(3)}（== 无状态臂，差 ${(onBug528.dmg - offH528.dmg).toExponential(2)}）、还原 ${pk528(onBack528).dmg.toFixed(3)}（起点 ${onH528.dmg.toFixed(3)}）`
+      + `｜⑤卡侧：fsWin ${(hOn528.dmg || 0).toFixed(3)} > fsNoWin ${(hOff528.dmg || 0).toFixed(3)}＝${cardOk528}`;
+  } catch (e) { n528 = String(e.message); }
+  add("C528", "菲比固有·启示(v487)", c528, n528);
+
+  //  C529 · 桃祈固有【护心】：磐岩护壁期间 防御 +15%（v454 §2 B-25 · v487）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`1601.json` skill[6]）：「共鸣技能磐岩护壁持续期间，角色的防御提升15%。」
+  //  落地 = 静态条目 `tq_pass_def`（`requires:"shield"` + `zone:"defPct"` 0.15 + `dur:999`，与 C6 两条／景燃 4 链同一判据）。
+  //  ★ 0~2 链的口径差（照实断言，不假装完整）：磐岩护壁基础时长原文没给（112 号 J-7/J-50），
+  //    所以这张**链 0** 的成对卡用同角色 `a21`（御反之隙第一段护盾 18 秒，`DATA_SHIELD_GRANT.桃祈`）当开窗行。
+  //  四组判据：①形状／②数字（有盾 ⇒ z1 吃防御+15%；无盾 ⇒ 不吃）／③归因（差集 ⊆ {tq_pass_def, auto_shield_桃祈}，
+  //  后者是护盾窗口本身进账、不是第二条数值）／④反向（`value` 归零 ⇒ 两臂拉平）＋⑤卡侧（hxShield/hxNoShield 在册）。
+  let c529 = false, n529 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh529 = JSON.parse(run(`(function(){
+      var a = window.DATA_BUFFS || [], b = null;
+      for (var i=0;i<a.length;i++) if (a[i].id === 'tq_pass_def') b = a[i];
+      return JSON.stringify(b && { id:b.id, chr:b.chr, dur:b.dur, requires:b.requires || null, zone:b.zone,
+        value:b.value, team:!!b.team, forChr:b.forChr || null, scope:b.scope || null, chain:b.chain || null,
+        state:b.state || null });
+    })()`));
+    const shape529 = !!sh529 && sh529.chr === "桃祈" && sh529.requires === "shield" && sh529.zone === "defPct"
+      && Math.abs(sh529.value - 0.15) < 1e-12 && sh529.dur === 999 && sh529.chain === null
+      && sh529.team === false && sh529.forChr === null && sh529.scope === null
+      && sh529.state === null;      // ★ 消费者不许自己冒充供体（D305 / v486 的 st_tq_c1 教训）
+    // ---- ②③ 数字 + 归因（链 0：a21 给盾 / a01 不给，观测行 z1 重击）----
+    const tq529 = Object.assign({}, card470("桃祈").panel.spec, { chain: 0 });
+    const R529 = (t, sk) => ({ t: t, chr: "桃祈", skill: sk });
+    const ax529 = (rows) => withSpecs470([tq529], () => axis470(rows.map(full470)));
+    const pk529 = (r) => (r.hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const axOn529 = [R529(0.5, "a01"), R529(1.0, "a21"), R529(1.5, "a11")];
+    const axOff529 = [R529(0.5, "a01"), R529(1.0, "a01"), R529(1.5, "a11")];
+    const onH529 = pk529(ax529(axOn529)), offH529 = pk529(ax529(axOff529));
+    const only529 = (onH529.ids || []).filter((x) => (offH529.ids || []).indexOf(x) < 0).sort();
+    const num529 = has470(onH529, "tq_pass_def") && !has470(offH529, "tq_pass_def")
+      && (onH529.dmg - offH529.dmg) > 1e-6;
+    const attr529 = only529.indexOf("tq_pass_def") >= 0
+      && only529.every((x) => x === "tq_pass_def" || x === "auto_shield_桃祈");
+    // ---- ④ 反向自证 ----
+    bufStash470("tq_pass_def"); bufPatch470("tq_pass_def", { value: 0 });
+    const onBug529 = pk529(ax529(axOn529));
+    bufReset470("tq_pass_def");
+    const onBack529 = ax529(axOn529);
+    const rev529 = Math.abs(onBug529.dmg - offH529.dmg) < 1e-9
+      && Math.abs(pk529(onBack529).dmg - onH529.dmg) < 1e-9;
+    // ---- ⑤ 卡侧 ----
+    const cOn529 = rot470("桃祈.hxShield@c0.json"), cOff529 = rot470("桃祈.hxNoShield@c0.json");
+    const hOn529 = ((cOn529.expect || {}).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const hOff529 = ((cOff529.expect || {}).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const cardOk529 = (hOn529.dmg - hOff529.dmg) > 1e-3
+      && (hOn529.buffIds || []).indexOf("tq_pass_def") >= 0
+      && (hOff529.buffIds || []).indexOf("tq_pass_def") < 0;
+    c529 = shape529 && num529 && attr529 && rev529 && cardOk529;
+    n529 = `①形状：chr=${sh529 && sh529.chr} requires=${sh529 && sh529.requires} ${sh529 && sh529.zone}+${sh529 && sh529.value} `
+      + `dur=${sh529 && sh529.dur} chain=${sh529 && sh529.chain}（须 null）state=${sh529 && sh529.state}（须 null，不冒充供体）`
+      + `｜②数字：观测行 a11 无盾 ${offH529.dmg.toFixed(3)} → 有盾 ${onH529.dmg.toFixed(3)}（Δ ${(onH529.dmg - offH529.dmg).toFixed(3)}）`
+      + `｜③归因：两臂 a11 账本差集 = [${only529.join(",")}]（只许 tq_pass_def ＋ 护盾窗口本身 auto_shield_桃祈）`
+      + `｜④反向：value 归零 ⇒ ${onBug529.dmg.toFixed(3)}（== 无盾臂，差 ${(onBug529.dmg - offH529.dmg).toExponential(2)}）、还原 ${pk529(onBack529).dmg.toFixed(3)}（起点 ${onH529.dmg.toFixed(3)}）`
+      + `｜⑤卡侧：hxShield ${(hOn529.dmg || 0).toFixed(3)} > hxNoShield ${(hOff529.dmg || 0).toFixed(3)}＝${cardOk529}`;
+  } catch (e) { n529 = String(e.message); }
+  add("C529", "桃祈固有·护心(v487)", c529, n529);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

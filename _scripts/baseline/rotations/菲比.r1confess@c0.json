@@ -186,8 +186,8 @@
  ],
  "why": "「r1 告解态 +8 层光噪」·**加**半边（v469 / 经理派单 B）—— e11 进【告解】(+1 层) → r1（告解，+按原文 8 层 ⇒ 9 层）→ e11(+1 ⇒ **10 层**) → z21 探针：目标 10 层 ⇒ `yongzhu_p5b_菲比` 生效（实测 17,133.456 ／ dmgMult 2.328）。与 `rotation/菲比.r1atone@c0` 逐行同面板同链号，**只差「r1 那一击是否在告解态」**。★ 摘掉数据侧 ⑦b 的 8 层 ⇒ 告解侧层数只到 2、探针掉回 16,029.496（= 非告解侧）⇒ 本卡判红。",
  "expect": {
-  "cum": 48457,
-  "cumRaw": 48456.899,
+  "cum": 51439,
+  "cumRaw": 51438.707,
   "hits": [
    {
     "sid": "e11",
@@ -203,9 +203,10 @@
    {
     "sid": "r1",
     "idx": 2,
-    "dmg": 15727.344,
+    "dmg": 17157.102,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -214,9 +215,10 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -225,9 +227,10 @@
    {
     "sid": "z21",
     "idx": 4,
-    "dmg": 17133.456,
+    "dmg": 18016.623,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比",

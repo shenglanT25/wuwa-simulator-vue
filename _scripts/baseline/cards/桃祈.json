@@ -5,9 +5,9 @@
  "canonKey": "桃祈",
  "elem": "湮灭",
  "role": "副C/护盾辅",
- "generatedAt": "2026-11-24T13:57:08.695Z",
+ "generatedAt": "2026-11-24T14:33:08.254Z",
  "engine": {
-  "git": "53b6a90",
+  "git": "bdf943f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
@@ -450,13 +450,13 @@
     },
     {
      "chain": 3,
-     "dmg": 4944.948,
+     "dmg": 5588.821,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 134.92,
-       "dmg": 4944.948,
+       "dmg": 5588.821,
        "auto": 0
       }
      ],
@@ -466,19 +466,20 @@
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
+      "tq_pass_def",
       "wp:桃祈:0",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 4944.948,
+     "dmg": 5588.821,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 134.92,
-       "dmg": 4944.948,
+       "dmg": 5588.821,
        "auto": 0
       }
      ],
@@ -488,19 +489,20 @@
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
+      "tq_pass_def",
       "wp:桃祈:0",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 4944.948,
+     "dmg": 5588.821,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 134.92,
-       "dmg": 4944.948,
+       "dmg": 5588.821,
        "auto": 0
       }
      ],
@@ -510,19 +512,20 @@
       "st_tq_c1",
       "st_tq_c3",
       "tq_c2_crit",
+      "tq_pass_def",
       "wp:桃祈:0",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 4944.948,
+     "dmg": 5588.821,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 134.92,
-       "dmg": 4944.948,
+       "dmg": 5588.821,
        "auto": 0
       }
      ],
@@ -534,6 +537,7 @@
       "tq_c2_crit",
       "tq_c6_hv",
       "tq_c6_na",
+      "tq_pass_def",
       "wp:桃祈:0",
       "wp:桃祈:top:er"
      ]
@@ -542,7 +546,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=4944.948（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=4944.948 / c3=5588.821（共 3 档）"
   },
   {
    "id": "case/桃祈/r1",
@@ -719,31 +723,32 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 2459.186,
+     "dmg": 2779.393,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 2459.186,
+       "dmg": 2779.393,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
       "qingyun_p2",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 1,
-     "dmg": 2459.186,
+     "dmg": 2779.393,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 2459.186,
+       "dmg": 2779.393,
        "auto": 0
       }
      ],
@@ -751,18 +756,19 @@
       "auto_shield_now",
       "qingyun_p2",
       "st_tq_c1",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 2,
-     "dmg": 3029.253,
+     "dmg": 3423.687,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 3029.253,
+       "dmg": 3423.687,
        "auto": 0
       }
      ],
@@ -772,18 +778,19 @@
       "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 3,
-     "dmg": 3029.253,
+     "dmg": 3423.687,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 3029.253,
+       "dmg": 3423.687,
        "auto": 0
       }
      ],
@@ -793,18 +800,19 @@
       "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 4,
-     "dmg": 3029.253,
+     "dmg": 3423.687,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 3029.253,
+       "dmg": 3423.687,
        "auto": 0
       }
      ],
@@ -814,18 +822,19 @@
       "qingyun_p2",
       "st_tq_c1",
       "tq_c2_crit",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 5,
-     "dmg": 3852.419,
+     "dmg": 4354.036,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 3852.419,
+       "dmg": 4354.036,
        "auto": 0
       }
      ],
@@ -836,18 +845,19 @@
       "st_tq_c1",
       "tq_c2_crit",
       "tq_c5_mult",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     },
     {
      "chain": 6,
-     "dmg": 4510.952,
+     "dmg": 5098.316,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 86.2,
-       "dmg": 4510.952,
+       "dmg": 5098.316,
        "auto": 0
       }
      ],
@@ -860,6 +870,7 @@
       "tq_c5_mult",
       "tq_c6_hv",
       "tq_c6_na",
+      "tq_pass_def",
       "wp:桃祈:top:er"
      ]
     }
@@ -867,7 +878,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=3029.253 / c5=3852.419 / c6=4510.952（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=3423.687 / c5=4354.036 / c6=5098.316（共 4 档）"
   },
   {
    "id": "case/桃祈/变1",

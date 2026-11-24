@@ -186,14 +186,15 @@
  ],
  "why": "最短输出轴（4 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 99711,
-  "cumRaw": 99710.976,
+  "cum": 108924,
+  "cumRaw": 108923.54,
   "hits": [
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 5142.521,
+    "dmg": 5667.268,
     "buffIds": [
+     "qx_pass_elem",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
@@ -202,10 +203,11 @@
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 8456.948,
+    "dmg": 9286.467,
     "buffIds": [
      "mlhy_p3a_千咲",
      "mlhy_p3b_千咲",
+     "qx_pass_elem",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
@@ -214,10 +216,11 @@
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 4176.375,
+    "dmg": 4586.025,
     "buffIds": [
      "mlhy_p3a_千咲",
      "mlhy_p3b_千咲",
+     "qx_pass_elem",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
@@ -226,10 +229,11 @@
    {
     "sid": "r31",
     "idx": 4,
-    "dmg": 81935.132,
+    "dmg": 89383.78,
     "buffIds": [
      "mlhy_p3a_千咲",
      "mlhy_p3b_千咲",
+     "qx_pass_elem",
      "wp:千咲:0",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"

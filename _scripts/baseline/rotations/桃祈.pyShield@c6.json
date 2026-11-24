@@ -179,13 +179,13 @@
  ],
  "why": "「有盾 ⇒ 吃」档：e1 生成磐岩护壁（30 秒窗口，C3）→ 后两行 z1（重击）/ a01（普攻）应吃到 `tq_c6_na`／`tq_c6_hv`（+40% 技能增伤）。",
  "expect": {
-  "cum": 23739,
-  "cumRaw": 23738.708,
+  "cum": 24383,
+  "cumRaw": 24382.582,
   "hits": [
    {
     "sid": "e1",
     "idx": 1,
-    "dmg": 4944.948,
+    "dmg": 5588.821,
     "buffIds": [
      "ch__2_cdm_87",
      "qingyun_p2",
@@ -194,6 +194,7 @@
      "tq_c2_crit",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -210,6 +211,7 @@
      "tq_c2_crit",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -226,6 +228,7 @@
      "tq_c2_crit",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]

@@ -198,8 +198,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 55404,
-  "cumRaw": 55403.748,
+  "cum": 58928,
+  "cumRaw": 58927.623,
   "hits": [
    {
     "sid": "a01",
@@ -230,7 +230,7 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 7091.192,
+    "dmg": 7735.066,
     "buffIds": [
      "ch__2_cdm_87",
      "qingyun_p2",
@@ -241,6 +241,7 @@
      "tq_c4_def",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -248,7 +249,7 @@
    {
     "sid": "a21",
     "idx": 4,
-    "dmg": 6468.831,
+    "dmg": 7056.194,
     "buffIds": [
      "auto_shield_now",
      "ch__2_cdm_87",
@@ -261,6 +262,7 @@
      "tq_c5_mult",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -268,7 +270,7 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 25249.592,
+    "dmg": 27542.231,
     "buffIds": [
      "auto_shield_桃祈",
      "ch__2_cdm_87",
@@ -280,6 +282,7 @@
      "tq_c4_def",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -299,6 +302,7 @@
      "tq_c4_def",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]
@@ -318,6 +322,7 @@
      "tq_c4_def",
      "tq_c6_hv",
      "tq_c6_na",
+     "tq_pass_def",
      "wp:桃祈:0",
      "wp:桃祈:top:er"
     ]

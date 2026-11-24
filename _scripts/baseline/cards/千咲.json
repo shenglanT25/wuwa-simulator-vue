@@ -5,9 +5,9 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-24T13:57:06.823Z",
+ "generatedAt": "2026-11-24T14:33:05.853Z",
  "engine": {
-  "git": "53b6a90",
+  "git": "bdf943f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
@@ -246,48 +246,50 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 51424.673,
+     "dmg": 56672.089,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 51424.673,
+       "dmg": 56672.089,
        "auto": 0
       }
      ],
      "buffIds": [
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 113227.673,
+     "dmg": 118475.089,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 113227.673,
+       "dmg": 118475.089,
        "auto": 0
       }
      ],
      "buffIds": [
       "qx_c1_fix",
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 129863.987,
+     "dmg": 135397.401,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 129863.987,
+       "dmg": 135397.401,
        "auto": 0
       }
      ],
@@ -295,19 +297,20 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "qx_c1_fix",
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 129863.987,
+     "dmg": 135397.401,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 129863.987,
+       "dmg": 135397.401,
        "auto": 0
       }
      ],
@@ -315,19 +318,20 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "qx_c1_fix",
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 129863.987,
+     "dmg": 135397.401,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 129863.987,
+       "dmg": 135397.401,
        "auto": 0
       }
      ],
@@ -335,19 +339,20 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "qx_c1_fix",
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 157531.055,
+     "dmg": 163064.469,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 157531.055,
+       "dmg": 163064.469,
        "auto": 0
       }
      ],
@@ -356,19 +361,20 @@
       "ch__2_elem_7",
       "qx_c1_fix",
       "qx_c5_mult",
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 157531.055,
+     "dmg": 163064.469,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 157531.055,
+       "dmg": 163064.469,
        "auto": 0
       }
      ],
@@ -379,6 +385,7 @@
       "ch__6_effectdeep_9",
       "qx_c1_fix",
       "qx_c5_mult",
+      "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
@@ -387,7 +394,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=113227.673 / c2=129863.987 / c5=157531.055（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=118475.089 / c2=135397.401 / c5=163064.469（共 4 档）"
   },
   {
    "id": "case/千咲/r21",

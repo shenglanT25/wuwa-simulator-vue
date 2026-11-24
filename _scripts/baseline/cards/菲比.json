@@ -5,9 +5,9 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-11-24T13:57:07.359Z",
+ "generatedAt": "2026-11-24T14:33:06.518Z",
  "engine": {
-  "git": "53b6a90",
+  "git": "bdf943f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
@@ -1232,13 +1232,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 105373.202,
+    "targetDmg": 114952.584,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 2690.72,
-      "dmg": 105373.202,
+      "dmg": 114952.584,
       "auto": 0
      }
     ],
@@ -1248,11 +1248,12 @@
      "fei_c1_dyn",
      "fei_c1_mult",
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
     ],
-    "ratio": 3.947918951,
+    "ratio": 4.306820674,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1703,13 +1704,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 95856.385,
+    "targetDmg": 101137.728,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1483.459,
-      "dmg": 95856.385,
+      "dmg": 101137.728,
       "auto": 0
      }
     ],
@@ -1719,11 +1720,12 @@
      "fei_c3_dyn",
      "fei_c3_mult",
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
     ],
-    "ratio": 1.713467061,
+    "ratio": 1.807872951,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
