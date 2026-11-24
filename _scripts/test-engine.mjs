@@ -18273,10 +18273,14 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
 
   let c442 = false, n442 = "";
   {
-    // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**改前实测**逐字节相同。
+    // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**上一次定稿实测**逐字节相同。
     //   改前字符串 = _backup/v436-R7性能/pre/鸣潮伤害模拟器.html 在同一桩里跑出来的产物（2026-11-22 实测录下长度与 FNV-1a；
     //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
-    const PRE_R7 = { plan_zanfei: { len: 561893, fnv: "c76c04e6" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
+    //   ★ ui-merge2（R 组行模板 16→14 列）**按新结构重录**：这条锚点的语义是「渲染产物逐字节可复现」，
+    //     不是「跟 v436 那一版长得一样」—— 行模板本来就是要改的。重录 **不是放宽**：仍然是整段 innerHTML 的
+    //     长度 + FNV-1a 双条件（差一个字符就红），并另配 **C540** 的新结构逐项断言（14 th/td、data-col 顺序、
+    //     合并格 3 控件、col-dim 2 列、操作列 5 键、进战行 td==th）。重生法同前：故意改一个字符看本条是否红。
+    const ROWTPL = { plan_zanfei: { len: 581520, fnv: "a10a6148" }, plan_jin: { len: 403642, fnv: "70e601a5" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -18284,7 +18288,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
       const s = String(run(`(function(){ return String(document.getElementById("axisBody").innerHTML); })()`))
         .split(";uiCell()").join(";renderAxisTable();recalc()")
         .split(";uiRecalc()").join(";recalc()");
-      cmp.push({ plan: planId, len: s.length, fnv: fnv1a(s), pre: PRE_R7[planId], kpi: Math.round(run("(function(){ return LAST_RES.cum; })()")) });
+      cmp.push({ plan: planId, len: s.length, fnv: fnv1a(s), pre: ROWTPL[planId], kpi: Math.round(run("(function(){ return LAST_RES.cum; })()")) });
     }
     // ★ v458：改成现读 BASELINE（原来手抄 2481431/1091342 = 第四处账本副本，改一次基线就要扫一遍）
     const kpiOk = cmp[0].kpi === BASELINE.plan_zanfei && cmp[1].kpi === BASELINE.plan_jin;
@@ -18314,6 +18318,75 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     n443 = "改时间 → 签名不变=" + r.sigTimeSame + "、diff 不判结构变 full=" + r.full1 + "、只报 " + r.changed1 + "/" + r.n + " 行 " + JSON.stringify(r.touched) +
       "（除本行外还含被「前置」下拉引用到的行）｜改角色 → 签名变=" + r.sigChrDiff;
     add("C443", "时间不进行身份签名(R7②补丁)", c443, n443);
+  }
+
+  // C540 ui-merge2（R 组）：轴表 **14 列行模板** 的结构断言 —— 打在生产件（`axisRowHtml()` / `enterRowHtml()`
+  //   的真实返回值）上。★ 这一层是**字符串层**：C442 同桩实测 `template`/`querySelectorAll` 在桩 DOM 上不可用，
+  //   真正的**节点级**结构断言放在 domtest/smoke.mjs（jsdom），两处互补、判据同源（同一张 data-col 规格表）。
+  //   六条：① 普通行 `<td` 数 == 14，data-col 顺序 == 规格；② 合并格 `td.precond` 里 3 个控件
+  //   （number:pre / checkbox:flag / text:cond）；③ 「不吃增伤」「消耗」两格带 class="col-dim" 且只有这两格；
+  //   ④ 操作列 5 键顺序 ⤵↑↓✎✕（含草稿曾漏的「下移 ↓」）；⑤ **进战行是另一份模板**，td 数 == 14 且 data-col 顺序相同；
+  //   ⑥ thead 14 个 th（`<th` 计数）与同一张规格表对齐。
+  //   反向自证（三档，同一份判据）：抠掉一个 `</td>` → 13；去掉 `class="precond"` → 合并格控件 0；
+  //   把操作列的下移按钮删掉 → 键串变 4 个字。判据不放宽：全是「== 精确值」。
+  let c540 = false, n540 = "";
+  {
+    const r = RJ(`JSON.stringify((function(){
+      var SPEC = "idx,t,chr,skill,type,nobuff,mult,res,spend,times,precond,name,note,op";
+      function colsOf(h){ var out = [], re = /<td[^>]*\\bdata-col="([^"]+)"/g, m; while ((m = re.exec(h))) out.push(m[1]); return out.join(","); }
+      function tdN(h){ var out = [], re = /<\\/td>/g; while (re.exec(h)) out.push(1); return out.length; }
+      function dimOf(h){ var out = [], re = /<td[^>]*>/g, m;
+        while ((m = re.exec(h))) { var tag = m[0]; if (tag.indexOf('class="col-dim"') >= 0) { var c = /data-col="([^"]+)"/.exec(tag); if (c) out.push(c[1]); } }
+        return out.join(","); }
+      function cellOf(h, col){ var re = new RegExp('<td[^>]*data-col="' + col + '"[^>]*>([\\\\s\\\\S]*?)</td>'); var m = re.exec(h); return m ? m[1] : null; }
+      function preClassOf(h){ return /<td[^>]*data-col="precond"[^>]*class="precond"/.test(h); }
+      function specOf(h){
+        var pc = cellOf(h, "precond");
+        var ins = pc ? (pc.match(/<input/g) || []).length : 0;
+        var kinds = pc ? (function(){ var out = [], re = /type="([^"]+)"[^>]*\\bdata-field="([^"]+)"/g, m; while ((m = re.exec(pc))) out.push(m[1] + ":" + m[2]); return out.join(","); })() : "";
+        var opc = cellOf(h, "op");
+        var op = opc ? (function(){ var out = [], re = />([^<>]+)<\\/button>/g, m; while ((m = re.exec(opc))) out.push(m[1].trim()); return out.join(""); })() : "";
+        return { n: tdN(h), cols: colsOf(h), pre: ins, kinds: kinds, dim: dimOf(h), op: op, pcCls: preClassOf(h) };
+      }
+      // 找一行**真的有条件术语**的（合并格才会出第 3 个控件）；两条预设轴都没有就临时挂一个全局条件并还原
+      function pickCondRow(){
+        var plans = ["plan_zanfei", "plan_jin"], k;
+        for (k = 0; k < plans.length; k++) {
+          applyPlan(plans[k]); renderAxisTable(); recalc();
+          for (var i = 0; i < axisState.length; i++) if (condKeysOfRow(axisState[i]).length) return { r: axisState[i], i: i, plan: plans[k], via: "轴内本行有条件术语" };
+        }
+        var g = COND_GLOBAL, r0 = axisState[0];
+        COND_GLOBAL = { "测试条件": 1 };
+        var h = axisRowHtml(r0, 0);
+        COND_GLOBAL = g;
+        return { r: r0, i: 0, plan: plans[0], via: "临时挂全局条件(COND_GLOBAL)后还原", html: h };
+      }
+      applyPlan("plan_zanfei"); renderAxisTable(); recalc();
+      var rowHtml = axisRowHtml(axisState[0], 0);
+      var normal = specOf(rowHtml);
+      var enter = specOf(axisRowHtml({ t: 12.6, chr: axisState[0].chr, skill: ENTER_SKILL_ID, mult: null, times: 1, res: 0, spend: null, pre: 0, flag: false, note: "x" }, 0));
+      var picked = pickCondRow();
+      var condHtml = picked.html || axisRowHtml(picked.r, picked.i);
+      var cond = specOf(condHtml);
+      applyPlan("plan_zanfei"); renderAxisTable(); recalc();
+      var broken = specOf(String(rowHtml).replace("</td>", ""));
+      var noPre = specOf(String(rowHtml).replace('class="precond"', ""));
+      var noDown = specOf(String(rowHtml).replace(">↓</button>", "></button>"));
+      return { spec: SPEC, normal: normal, enter: enter, cond: cond, condVia: picked.via,
+        brokenN: broken.n, noPreCls: noPre.pcCls, noDownOp: noDown.op };
+    })())`);
+    const S = r.spec;
+    c540 = r.normal.n === 14 && r.normal.cols === S && r.normal.pcCls === true
+      && r.normal.pre === 2 && r.normal.kinds === "number:pre,checkbox:flag"
+      && r.normal.dim === "nobuff,spend" && r.normal.op === "⤵↑↓✎✕"
+      && r.cond.pre === 3 && r.cond.kinds === "number:pre,checkbox:flag,text:cond"
+      && r.enter.n === 14 && r.enter.cols === S && r.enter.dim === "nobuff,spend" && r.enter.pcCls === true
+      && r.brokenN === 13 && r.noPreCls === false && r.noDownOp === "⤵↑✎✕";
+    n540 = "普通行 td=" + r.normal.n + "（" + r.normal.cols + "）、合并格 class/控件=" + r.normal.pcCls + "/" + r.normal.pre + " 个（" + r.normal.kinds + "）、col-dim=[" + r.normal.dim + "]、操作列 " + r.normal.op
+      + "｜有条件术语那行（" + r.condVia + "）合并格 " + r.cond.pre + " 个控件（" + r.cond.kinds + "）"
+      + "｜进战行 td=" + r.enter.n + "、data-col 同序=" + (r.enter.cols === S) + "、合并格 class=" + r.enter.pcCls
+      + "｜反向自证：抠 </td> → " + r.brokenN + " 格（须 13）／去掉 precond class → " + r.noPreCls + "（须 false）／抠下移 ↓ → 键串 " + r.noDownOp + "（须 ⤵↑✎✕）";
+    add("C540", "轴表14列行模板结构(R组)", c540, n540);
   }
 
   // ==========================================================================

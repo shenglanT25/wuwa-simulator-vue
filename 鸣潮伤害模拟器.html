@@ -539,6 +539,67 @@
       transition: transform .15s
     }
 
+    /* ★ ui-merge2（R 组）：轴表 14 列，精简态 12 列可见
+       —— 「不吃增伤」「消耗」降级成「完整列」才显示（默认收起，状态记本机键 ui.coldim，不进存档）
+       —— 「前置 / 满足 / 条件」三列合并成一格：td.precond 里 3 个控件（数字框 + ☑满足 + 条件文本）
+       —— DOM 里恒 14 个 th / 14 个 td（少的是 display:none，不是节点） */
+    .axis-table th.col-dim,
+    .axis-table td.col-dim {
+      display: none
+    }
+
+    .axis-table.col-full th.col-dim,
+    .axis-table.col-full td.col-dim {
+      display: table-cell
+    }
+
+    .axis-table td.precond {
+      white-space: nowrap
+    }
+
+    .axis-table td.precond .pc-row {
+      display: flex;
+      align-items: center;
+      gap: 3px
+    }
+
+    .axis-table td.precond .pc-row+.pc-row {
+      margin-top: 3px
+    }
+
+    .axis-table td.precond input[type=number] {
+      width: 44px
+    }
+
+    .axis-table td.precond input[type=text] {
+      width: 120px;
+      min-width: 0
+    }
+
+    .axis-table td.precond .pc-lb {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 9px;
+      color: var(--txt3);
+      cursor: pointer;
+      white-space: nowrap
+    }
+
+    .axis-table td.precond .pc-st {
+      font-size: 9px;
+      color: var(--txt3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 126px
+    }
+
+    .btn.on {
+      border-color: var(--gold);
+      color: var(--gold)
+    }
+
     details:not([open])>.axis-summary .axis-arrow {
       transform: rotate(-90deg)
     }
@@ -2216,22 +2277,20 @@
             <table class="axis-table" id="axisTable">
               <thead>
                 <tr>
-                  <th style="width:36px">#</th>
-                  <th style="width:68px">时间(s)</th>
-                  <th style="width:70px">角色</th>
-                  <th style="width:180px">技能</th>
-                  <th style="width:100px">伤害类型(可改)</th>
-                  <th style="width:56px" title="勾选后该技能跳过 增伤区/加深区/易伤区（对应游戏内「不受伤害加成影响」）">不吃增伤</th>
-                  <th style="width:74px">倍率(%)</th>
-                  <th style="width:62px" title="资源（如今汐【韶光】）：勾「自动」= 按原文自动积累（属性/协同各按属性 3 秒 1 次；延奏【驭时】窗口内 1 秒 1 次、持续 20 秒）；取消勾选 = 手填层数（以手填为起点，本次施放消耗掉）。每层使该技能倍率 +resPerPoint%">资源</th>
-                  <th style="width:54px" title="本行手动消耗（焰光等）。留空=按自动规则；填 0=明确不消耗。赞妮 z13 填 0/40 可控制倍率加成；z11/z12 只扣焰光、不加倍率。">消耗</th>
-                  <th style="width:52px" title="伤害次数：实际伤害 = 单次伤害 × 次数（今汐韶光这类「倍率×次数」用）">次数</th>
-                  <th style="width:54px" title="前置资源量：释放该技能前，手动填入能量/层数（留空=0）；释放时按技能文本消耗/清零">前置</th>
-                  <th style="width:44px" title="前置满足：勾选后视为该技能所需的能量/同奏响应/延奏等前置条件已满足（用于无法建模的获取量）">满足</th>
-                  <th style="width:76px" title="条件（v392）：把「真条件门」（杀戮武装期间 / 彤华≥60 / 自身生命&lt;60% / 目标&lt;70% …）按数值判定。写法「彤华=60」，多个用空格隔开；顶部条件条填的值对全轴生效、行内优先。不填 = 回落「满足」勾选（旧口径）">条件</th>
-                  <th style="min-width:190px">简称 / 完整描述</th>
-                  <th style="min-width:150px">备注</th>
-                  <th style="width:32px"></th>
+                  <th data-col="idx" style="width:36px">#</th>
+                  <th data-col="t" style="width:68px">时间(s)</th>
+                  <th data-col="chr" style="width:70px">角色</th>
+                  <th data-col="skill" style="width:180px">技能</th>
+                  <th data-col="type" style="width:100px">伤害类型(可改)</th>
+                  <th data-col="nobuff" class="col-dim" style="width:56px" title="勾选后该技能跳过 增伤区/加深区/易伤区（对应游戏内「不受伤害加成影响」）。★ 精简态默认收起：点轴表下方「完整列」按钮打开">不吃增伤</th>
+                  <th data-col="mult" style="width:74px">倍率(%)</th>
+                  <th data-col="res" style="width:62px" title="资源（如今汐【韶光】）：勾「自动」= 按原文自动积累（属性/协同各按属性 3 秒 1 次；延奏【驭时】窗口内 1 秒 1 次、持续 20 秒）；取消勾选 = 手填层数（以手填为起点，本次施放消耗掉）。每层使该技能倍率 +resPerPoint%">资源</th>
+                  <th data-col="spend" class="col-dim" style="width:54px" title="本行手动消耗（焰光等）。留空=按自动规则；填 0=明确不消耗。赞妮 z13 填 0/40 可控制倍率加成；z11/z12 只扣焰光、不加倍率。★ 精简态默认收起：点「完整列」打开">消耗</th>
+                  <th data-col="times" style="width:52px" title="伤害次数：实际伤害 = 单次伤害 × 次数（今汐韶光这类「倍率×次数」用）">次数</th>
+                  <th data-col="precond" style="width:150px" title="前置 / 满足 / 条件 三合一（v496 列合并）：① 数字框 = 前置资源量（释放前手动填入能量/层数，留空=0）② ☑ 满足 = 把前置视为已满足（用于无法建模的获取量）③ 文本框 = 数值条件（写法「彤华=60」，多个空格隔开；行内优先于顶部条件条，不填 = 回落 ☑ 满足）">前置 / 满足 / 条件</th>
+                  <th data-col="name" style="min-width:190px">简称 / 完整描述</th>
+                  <th data-col="note" style="min-width:150px">备注</th>
+                  <th data-col="op" style="width:32px"></th>
                 </tr>
               </thead>
               <tbody id="axisBody"></tbody>
@@ -2240,6 +2299,8 @@
           <div class="axis-ctrl">
             <button class="btn" onclick="addRow()" title="追加到末尾（插到中间请用行尾的 ⤵ 按钮）">+ 添加技能</button>
             <button class="btn" onclick="sortAxisByTime()" title="按时间重新排序整个轴">⏱ 按时间排序</button>
+            <button class="btn" id="btnColDim" onclick="toggleColDim()"
+              title="精简 12 列 ↔ 完整 14 列（多出「不吃增伤」「消耗」两列）。状态记在本机，不进存档">完整列</button>
             <button class="btn" onclick="loadDefaultAxis()">重载当前方案</button>
             <button class="btn" onclick="clearAxis()">清空</button>
           </div>
@@ -11728,28 +11789,28 @@
     function enterRowHtml(r, idx) {
       const opts = skillOptionsFor(r.chr, r.skill);
       const cOpts = charOptions(r.chr);
+      // ★ ui-merge2（R 组）：进战行是**另一份行模板**，必须与普通行一起改成 14 列（td 数 == th 数 == 14）
+      //   —— 「前置/满足/条件」那格在进战行恒为 3 个「—」（不给控件）；「不吃增伤/消耗」跟随 col-dim 显隐。
       return `<tr style="background:rgba(124,196,255,.05)">
-      <td class="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#7cc4ff">进战</span></td>
-      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
-      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
-      <td><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
-      <td style="font-size:11px;color:#7cc4ff">重新进战</td>
-      <td style="text-align:center;color:var(--txt3)">—</td>
-      <td style="color:var(--txt3)">—</td>
-      <td style="color:var(--txt3)">—</td>
-      <td style="color:var(--txt3)">—</td>
-      <td style="color:var(--txt3)">—</td>
-      <td style="color:var(--txt3)">—</td>
-      <td style="text-align:center;color:var(--txt3)">—</td>
-      <td style="color:var(--txt3)">—</td>
-      <td title="${ENTER_SKILL.desc.replace(/"/g, "&quot;")}">
+      <td class="idx" data-col="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#7cc4ff">进战</span></td>
+      <td data-col="t"><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
+      <td data-col="chr"><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
+      <td data-col="skill"><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
+      <td data-col="type" style="font-size:11px;color:#7cc4ff">重新进战</td>
+      <td data-col="nobuff" class="col-dim" style="text-align:center;color:var(--txt3)">—</td>
+      <td data-col="mult" style="color:var(--txt3)">—</td>
+      <td data-col="res" style="color:var(--txt3)">—</td>
+      <td data-col="spend" class="col-dim" style="color:var(--txt3)">—</td>
+      <td data-col="times" style="color:var(--txt3)">—</td>
+      <td data-col="precond" class="precond" style="color:var(--txt3)">— — —</td>
+      <td data-col="name" title="${ENTER_SKILL.desc.replace(/"/g, "&quot;")}">
         <div style="font-size:12px;color:#7cc4ff">${ENTER_SKILL.name}</div>
         <div style="font-size:7px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">只记「这一秒重新进战」，不算伤害</div>
       </td>
-      <td>
+      <td data-col="note">
         <input type="text" value="${r.note || ''}" placeholder="备注（第几波）" onchange="axisState[${idx}].note=this.value">
       </td>
-      <td style="white-space:nowrap">
+      <td data-col="op" style="white-space:nowrap">
         <button class="del" style="color:var(--green,#5cc98d)" onclick="addRow(${idx})" title="在这一行【之后】插入一个新技能">⤵</button>
         <button class="del" onclick="moveRow(${idx},-1)" title="上移">↑</button>
         <button class="del" onclick="moveRow(${idx},1)" title="下移">↓</button>
@@ -12062,26 +12123,30 @@
         const _mh = manualHintFor(r.chr, r.skill);
         const _mapped = !!MANUAL_HINTS[chrCN(r.chr) + "|" + String(r.skill)];
         const isCustom = (r.mult != null && r.mult !== "");
+        // ★ ui-merge2（R 组）：14 列（精简态 12 列可见）
+        //   ① 「前置 / 满足 / 条件」三列合并成一格 `td.precond`（3 个控件：数字 / checkbox / 文本 + 条件状态行）
+        //   ② 「不吃增伤」「消耗」加 class="col-dim"（默认 display:none，点「完整列」可开）
+        //   ③ 每格带 data-col="…"，供 domtest 按语义定位（不再靠 nth-child 数格子）
         return `<tr>
-      <td class="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span class="diag-btn" onclick="event.stopPropagation();openRowDiag(${idx})" title="查看本行：吃到的buff、乘区、目标状态、手动列是否生效">🔍</span><span class="diag-btn" onclick="event.stopPropagation();openManualModal(${idx})" title="手动开关/原始技能文本：关闭自动 buff/效应/治疗护盾">⚙</span></td>
-      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
-      <td><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
-      <td><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
-      <td>
+      <td class="idx" data-col="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span class="diag-btn" onclick="event.stopPropagation();openRowDiag(${idx})" title="查看本行：吃到的buff、乘区、目标状态、手动列是否生效">🔍</span><span class="diag-btn" onclick="event.stopPropagation();openManualModal(${idx})" title="手动开关/原始技能文本：关闭自动 buff/效应/治疗护盾">⚙</span></td>
+      <td data-col="t"><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
+      <td data-col="chr"><select onchange="axisState[${idx}].chr=this.value;axisState[${idx}].skill=firstSkillOf(this.value);uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
+      <td data-col="skill"><select onchange="axisState[${idx}].skill=this.value;uiCell()">${opts}</select></td>
+      <td data-col="type">
         <select class="type-sel" onchange="setSkillType('${r.chr}','${r.skill}',this.value)">
           ${SKILL_TYPES.map(t => `<option value="${t}" ${t === sd.type ? "selected" : ""}>${t}</option>`).join("")}
         </select>
         <div style="font-size:10px;color:var(--txt3)">${sd.elem}伤害${sd.typeEdited ? ' <b style="color:var(--gold)">*已改</b>' : ""}</div>
       </td>
-      <td style="text-align:center">
+      <td data-col="nobuff" class="col-dim" style="text-align:center">
         <input type="checkbox" ${sd.noBuff ? "checked" : ""} title="不受伤害加成影响（跳过增伤/加深/易伤区）"
           style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer"
           onchange="setSkillNoBuff('${r.chr}','${r.skill}',this.checked)">
       </td>
-      <td><input type="number" step="0.01" min="0" value="${isCustom ? r.mult : ''}" placeholder="${sd.mult}"
+      <td data-col="mult"><input type="number" step="0.01" min="0" value="${isCustom ? r.mult : ''}" placeholder="${sd.mult}"
            style="${isCustom ? "border-color:var(--gold);color:var(--gold)" : ""}" title="留空 = 用技能库默认倍率 ${sd.mult}%"
            onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));uiCell()"></td>
-      <td>${sd.resPerPoint
+      <td data-col="res">${sd.resPerPoint
             ? (function () {
                 // ★ v388：资源列 = 「自动 / 手填」切换 + 层数输入（自动时输入框只读）
                 const _raOn = !!(FEATURES.resAuto && FEATURES.resAuto[chrCN(r.chr)]);
@@ -12105,43 +12170,47 @@
                   + `</div>`;
               })()
             : `<span style="font-size:10px;color:var(--txt3)">—</span>`}</td>
-      <td><input type="number" step="1" min="0" value="${r.spend == null ? '' : r.spend}"
+      <td data-col="spend" class="col-dim"><input type="number" step="1" min="0" value="${r.spend == null ? '' : r.spend}"
            style="width:46px;font-size:11px;padding:2px 4px;${r.spend != null ? "border-color:#e8a33d;color:#ffe1a6" : ""}"
            title="本行手动消耗：留空=自动；0=明确不消耗。赞妮 z13 填 0/40 控制倍率；z11/z12 只扣焰光，不加倍率"
            placeholder="自动"
            onchange="axisState[${idx}].spend=(this.value.trim()===''?null:Math.max(0,parseInt(this.value)||0));uiCell()"></td>
-      <td><input type="number" step="1" min="1" value="${r.times || 1}"
+      <td data-col="times"><input type="number" step="1" min="1" value="${r.times || 1}"
            style="width:52px;font-size:11px;padding:2px 4px;${(r.times && r.times > 1) ? "border-color:var(--green,#5cc98d);color:var(--green,#5cc98d)" : ""}"
            title="伤害次数：实际伤害 = 单次伤害 × 次数（今汐韶光这类「倍率×次数」用）"
            onchange="axisState[${idx}].times=Math.max(1, parseInt(this.value)||1);uiCell()"></td>
-      <td><input type="number" step="1" min="0" value="${r.pre || 0}"
-           style="width:48px;font-size:11px;padding:2px 4px;${(r.pre && r.pre > 0) ? "border-color:var(--gold);color:var(--gold)" : ""}${_mapped ? "" : ";opacity:.55"}"
-           title="${_mapped ? ("释放前填" + (_mh.what || "前置资源") + "；" + (_mh.note || "")) : "该技能未接入前置逻辑，填写不生效（点行号 🔍 查看）"}"
-           placeholder="${_mapped ? (_mh.what || "") : "—"}"
-           onchange="axisState[${idx}].pre=Math.max(0,parseInt(this.value)||0);uiRecalc()"></td>
-      <td style="text-align:center"><input type="checkbox" ${r.flag ? "checked" : ""}
-           style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer"
-           title="${_mapped ? ("勾选=把「" + (_mh.what || "前置") + "」视为满足；" + (_mh.note || "")) : "该技能未接入前置逻辑；勾选只会给 1 层同奏"}"
-           onchange="axisState[${idx}].flag=this.checked;uiRecalc()"></td>
-      <td>${(() => {
-            // ★ v392 条件列：本行填的数值条件（行内优先于顶部条件条）；只列该角色真的会用到的术语
+      <td data-col="precond" class="precond">${(() => {
+            // ★ ui-merge2（R 组）：前置 / 满足 / 条件 合并成一格 —— 3 个控件，onchange 排期照抄现状：
+            //    前置、满足 = uiRecalc()（只重算）；条件 = setRowCond()（行内条件优先于顶部条件条）
             const _keys = condKeysOfRow(r);
-            if (!_keys.length) return `<span style="font-size:10px;color:var(--txt3)" title="该角色没有需要按数值判定的条件门">—</span>`;
-            const _txt = condTextOfRow(r);
-            const _T = Engine.Cond.terms();
-            const _hint = _keys.map(function (k) { return k + "=" + ((_T[k] && _T[k].unit === "%") ? "60" : "4"); }).join(" ");
             const _st = condStateOfRow(r);
-            return `<input type="text" value="${_txt}" placeholder="${_hint}"
+            const _T = Engine.Cond.terms();
+            const _txt = condTextOfRow(r);
+            const _hint = _keys.map(function (k) { return k + "=" + ((_T[k] && _T[k].unit === "%") ? "60" : "4"); }).join(" ");
+            const _preTitle = _mapped ? ("释放前填" + (_mh.what || "前置资源") + "；" + (_mh.note || "")) : "该技能未接入前置逻辑，填写不生效（点行号 🔍 查看）";
+            const _flagTitle = _mapped ? ("勾选=把「" + (_mh.what || "前置") + "」视为满足；" + (_mh.note || "")) : "该技能未接入前置逻辑；勾选只会给 1 层同奏";
+            const _condHtml = _keys.length
+              ? `<input type="text" data-field="cond" value="${_txt}" placeholder="${_hint}"
                style="width:120px;font-size:11px;padding:2px 4px;${_st.indexOf("✘") >= 0 ? "border-color:#e26d5c;color:#e26d5c" : (_st.indexOf("✔") >= 0 ? "border-color:var(--gold);color:var(--gold)" : "")}"
-               title="条件（可写多个，空格隔开）：${_keys.map(function (k) { return k + "（" + ((_T[k] || {}).hint || "") + "）"; }).join("；")}。不填 = 回落右边「满足」勾选"
+               title="条件（可写多个，空格隔开）：${_keys.map(function (k) { return k + "（" + ((_T[k] || {}).hint || "") + "）"; }).join("；")}。不填 = 回落左边「满足」勾选"
                onchange="setRowCond(${idx}, this.value)">
-             <div style="font-size:9px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">${diagEsc(_st)}</div>`;
+             <div class="pc-st">${diagEsc(_st)}</div>`
+              : `<span style="font-size:10px;color:var(--txt3)" title="该角色没有需要按数值判定的条件门">条件 —</span>`;
+            return `<div class="pc-row">`
+              + `<input type="number" step="1" min="0" data-field="pre" value="${r.pre || 0}"
+               style="font-size:11px;padding:2px 4px;${(r.pre && r.pre > 0) ? "border-color:var(--gold);color:var(--gold)" : ""}${_mapped ? "" : ";opacity:.55"}"
+               title="${_preTitle}" placeholder="${_mapped ? (_mh.what || "前置") : "前置"}"
+               onchange="axisState[${idx}].pre=Math.max(0,parseInt(this.value)||0);uiRecalc()">`
+              + `<label class="pc-lb" title="${_flagTitle}"><input type="checkbox" data-field="flag" ${r.flag ? "checked" : ""}`
+              + ` style="width:14px;height:14px;accent-color:var(--gold);cursor:pointer"`
+              + ` onchange="axisState[${idx}].flag=this.checked;uiRecalc()">满足</label>`
+              + `</div><div class="pc-row">${_condHtml}</div>`;
           })()}</td>
-      <td title="${(sd.desc || '').replace(/"/g, '&quot;')}">
+      <td data-col="name" title="${(sd.desc || '').replace(/"/g, '&quot;')}">
         <div style="font-size:12px;color:var(--txt2)">${sd.name || sd.sname || "—"}</div>
         <div style="font-size:7px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${(sd.desc || "—").slice(0, 40)}</div>
       </td>
-      <td>
+      <td data-col="note">
         <input type="text" value="${r.note || ''}" placeholder="备注" onchange="axisState[${idx}].note=this.value">
         ${(r.pre || r.flag) ? `<div style="font-size:9px;color:${_mapped ? "#c9a0ff" : "#e26d5c"};white-space:nowrap">${_mapped ? "" : "⚠前置未接 "}${r.flag ? "✔满足 " : ""}${r.pre ? ("前置" + r.pre) : ""}</div>` : ""}
         ${(() => {
@@ -12169,7 +12238,7 @@
           })()}
         ${(window.Approx && window.Approx.rowHtml) ? window.Approx.rowHtml(r.chr, r.skill) : ""}
       </td>
-      <td style="white-space:nowrap">
+      <td data-col="op" style="white-space:nowrap">
         <button class="del" style="color:var(--green,#5cc98d)" onclick="addRow(${idx})" title="在这一行【之后】插入一个新技能">⤵</button>
         <button class="del" onclick="moveRow(${idx},-1)" title="上移">↑</button>
         <button class="del" onclick="moveRow(${idx},1)" title="下移">↓</button>
@@ -15486,14 +15555,45 @@
       miniDraw(res);
     }
     function openFullAnalysis() {
-      // ⚠ 完整分析抽屉（D5）下一批替换为「抽屉 + ECharts 懒初始化 + resize」；
-      //    本批先落到分析区（曲线/饼图/说明书都在主区，功能一件不少）。
+      // ⚠ 完整分析抽屉（D5）在下一提交替换成「抽屉 + ECharts 懒初始化 + 打开后 resize」；
+      //    本提交先落到分析区（曲线/饼图/说明书都在主区，功能一件不少）。
       var el = document.getElementById("secCum");
       if (!el) return;
       var bar = document.querySelector(".topbar"), sb = document.getElementById("stickBar");
       var off = (bar ? bar.offsetHeight : 48) + (sb ? sb.offsetHeight : 53) + 10;
       var top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
       window.scrollTo({ top: top, behavior: "smooth" });
+    }
+
+    /* ★ ui-merge2（R 组）：轴表「精简 12 列 ↔ 完整 14 列」开关
+       —— 「不吃增伤」「消耗」两列默认 display:none（th/td 都带 .col-dim），本开关只切 #axisTable 的 class；
+       —— 内存状态只跟着 class 走，持久化用**独立 localStorage 键 `ui.coldim`**（不碰 saveState / SAVE_VER）。 */
+    const COLDIM_KEY = "ui.coldim";
+    function applyColDim(on) {
+      var t = document.getElementById("axisTable");
+      if (!t) return false;
+      t.classList.toggle("col-full", !!on);
+      var b = document.getElementById("btnColDim");
+      if (b) {
+        b.textContent = on ? "精简列" : "完整列";
+        b.classList.toggle("on", !!on);
+        b.title = on
+          ? "当前显示完整 14 列（含「不吃增伤」「消耗」）：点一下收成精简 12 列"
+          : "当前精简 12 列：点一下显示「不吃增伤」「消耗」（完整 14 列）";
+      }
+      return true;
+    }
+    function toggleColDim() {
+      var t = document.getElementById("axisTable");
+      var on = !!(t && t.classList.contains("col-full"));
+      on = !on;
+      try { localStorage.setItem(COLDIM_KEY, on ? "full" : "lite"); } catch (e) { /* 隐私模式：只管本次 */ }
+      applyColDim(on);
+    }
+    function restoreColDim() {
+      var v = null;
+      try { v = localStorage.getItem(COLDIM_KEY); } catch (e) { v = null; }
+      applyColDim(v === "full");   // 默认 = 精简 12 列（Wu 已拍「16 → 12 列」）
     }
 
     /* ==================== 抽屉（❓ 说明与口径 / ⛁ 源数据） ==================== */
@@ -15709,6 +15809,7 @@
     }
     initNav();
     applyFold();          // 恢复各模块的折叠状态（localStorage）
+    restoreColDim();      // ★ ui-merge2：轴表 12/14 列显隐（独立键 ui.coldim；无记录 = 精简 12 列）
     applyStick();         // ★ UI 合并：吸顶条挂锁二态（独立键 ui.stick，不进存档）
     mountDrawers();       // ★ UI 合并：说明与口径 / 源数据 四块按 id 归位进抽屉
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });

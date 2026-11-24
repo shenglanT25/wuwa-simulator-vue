@@ -108,11 +108,39 @@ else {
 
 // ---------- ⑤⑥ v436 合帧：改一格当场见效 + 改回逐位还原 ----------
 console.log('\n[⑤⑥ 轴表合帧 / 局部行更新]');
-const multSel = '#axisBody tr:nth-child(1) td:nth-child(7) input[type=number]';
-const multEl = d.querySelector(multSel);
+// ★ ui-merge2：这里原来写死 `td:nth-child(7)`（「倍率在第 7 列」），列序一变就假红。
+//   改成**按语义定位**，两条通路互相兜底，都不写死数字：
+//     ① 行内单元格的 data-col 标记（行模板给出 `td[data-col="mult"]`，最稳）；
+//     ② 表头文本（thead 里文本以「倍率」开头的 th 的序号）—— 老页面没有 data-col 也能用。
+//   定位完再核对命中控件的 onchange 真的写的是 `axisState[…].mult`（防「定位到外观相似的格子」）。
+const locateMult = (doc) => {
+  const body = doc.getElementById('axisBody');
+  const row0 = body && body.querySelector('tr');
+  if (!row0) return { el: null, why: '轴表第 1 行不存在（tbody 空？）' };
+  const byData = row0.querySelector('td[data-col="mult"]');
+  if (byData) {
+    const el = byData.querySelector('input[type=number]');
+    if (el) return { el, why: '按 td[data-col="mult"] 定位（第 ' + (Array.from(row0.children).indexOf(byData) + 1) + ' 格）' };
+  }
+  const table = doc.getElementById('axisTable');
+  const ths = table ? Array.from(table.querySelectorAll('thead th')) : [];
+  const idx = ths.findIndex((th) => /^倍率/.test((th.textContent || '').replace(/\s+/g, '')));
+  if (idx >= 0) {
+    const td = row0.children[idx];
+    const el = td ? td.querySelector('input[type=number]') : null;
+    if (el) return { el, why: '按表头文本「倍率」定位（第 ' + (idx + 1) + ' 列／共 ' + ths.length + ' 列）' };
+  }
+  return { el: null, why: '既没有 td[data-col="mult"]，表头里也找不到「倍率」列；当前表头 = ' + JSON.stringify(ths.map((t) => (t.textContent || '').replace(/\s+/g, ''))) };
+};
+const located = locateMult(d);
+const multEl = located.el;
+const multOc = multEl ? String(multEl.getAttribute('onchange') || '') : '';
 if (!multEl) {
-  rep.fail('找不到第 1 行的「倍率」输入格', `选择器 ${multSel}（列序变了？请同步本脚本）`);
+  rep.fail('找不到第 1 行的「倍率」输入格', located.why);
+} else if (!/\.mult\s*=/.test(multOc)) {
+  rep.fail('定位到的格子不是「倍率」列', `onchange=${multOc || '(空)'}（${located.why}）`);
 } else {
+  console.log('  倍率格定位：' + located.why + '｜onchange=' + multOc);
   const before = multEl.value;
   const kpiBefore = kpi0;
   multEl.value = '0.5';
@@ -135,6 +163,33 @@ if (!multEl) {
   const nTr2 = (d.getElementById('axisBody')?.innerHTML.match(/<tr/g) || []).length;
   if (nTr2 === nTr) rep.ok('两轮改动后行数不变', `${nTr2} 行`);
   else rep.fail('行数变了（本轮没加删行）', `${nTr} → ${nTr2}`);
+}
+
+// ---------- ⑥b ui-merge2（R 组）轴表列结构（jsdom 真节点级；test-engine C540 是字符串层的同一张规格） ----------
+//   14 列 = thead 14 个 th；每行 14 个 td；「前置/满足/条件」合并成 td.precond（里面 3 个 input：
+//   number:pre / checkbox:flag / text:cond）；「不吃增伤」「消耗」两格带 class="col-dim"（精简态收起，节点仍在）。
+//   ★ 这条是「按语义定位」的地基：下面 ⑤ 找倍率格走的就是 td[data-col="mult"]。
+{
+  const ths = [...d.querySelectorAll('#axisTable thead th')];
+  const SPEC = 'idx,t,chr,skill,type,nobuff,mult,res,spend,times,precond,name,note,op';
+  const colOf = (ths) => ths.map((x) => x.getAttribute('data-col') || '').join(',');
+  const trs = [...d.querySelectorAll('#axisBody tr')];
+  const tdN = trs.map((tr) => tr.children.length);
+  const rowCols = trs.length ? [...trs[0].children].map((x) => x.getAttribute('data-col') || '').join(',') : '';
+  const dimTd = d.querySelectorAll('#axisBody tr:first-child td.col-dim').length;
+  const pre = trs.length ? trs[0].querySelector('td.precond') : null;
+  const preIns = pre ? [...pre.querySelectorAll('input')].map((i) => i.type + ':' + (i.getAttribute('data-field') || '')) : [];
+  const badRow = tdN.findIndex((n) => n !== 14);
+  console.log(`  thead ${ths.length} 个 th（${colOf(ths)}）｜行 ${trs.length}，td 数不等的行 ${badRow < 0 ? '（无）' : '#' + (badRow + 1)}`);
+  console.log(`  合并格控件 [${preIns.join(', ')}]｜col-dim 格数 ${dimTd}`);
+  if (ths.length === 14 && colOf(ths) === SPEC) rep.ok('轴表表头 14 列，data-col 与规格一致');
+  else rep.fail('轴表表头结构不符', `${ths.length} 个 th：${colOf(ths)}`);
+  if (trs.length && badRow < 0 && rowCols === SPEC) rep.ok('每行 14 个 td，data-col 与表头逐项相同', `${trs.length} 行`);
+  else rep.fail('有行的 td 数与表头不一致', `首个不合格行 #${badRow + 1}｜首行 data-col=${rowCols}`);
+  if (preIns.length === 2 && preIns[0] === 'number:pre' && preIns[1] === 'checkbox:flag') rep.ok('「前置/满足」在合并格里（2 个控件；该行无条件术语 ⇒ 无第 3 个）');
+  else rep.fail('合并格控件不对', JSON.stringify(preIns));
+  if (dimTd === 2) rep.ok('「不吃增伤」「消耗」两格带 col-dim（精简态 12 列可见、DOM 仍 14 格）');
+  else rep.fail('col-dim 格数不是 2', String(dimTd));
 }
 
 // ---------- ⑦ 三个弹窗入口 ----------
