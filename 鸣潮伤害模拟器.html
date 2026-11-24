@@ -14318,6 +14318,27 @@
       feedDetail(ag.typeDetail); feedDetail(ag.elemDetail); feedDetail(ag.chrDetail);
       return n0(ag.byType) + "#" + n0(ag.byElem) + "#" + n0(ag.byChr) + "#" + h.toString(16);
     }
+    /* ★ ui-merge2：饼图扇区点击的明细渲染抽成**具名函数**（原来是一段内联闭包）
+         —— 行为一字未改（仍旧读 PIE_LIVE 的活引用、仍写 #pieModalTitle / #pieModalBody / #pieModal.open），
+            好处是这条链路可以被 domtest 直接调用复验（jsdom 的 echarts 桩 on() 是空实现，点不到扇区）。 */
+    function showPieDetail(which, name, title) {
+      if (!name) return false;
+      const detail = PIE_LIVE[which + "Detail"] || {};
+      const items = Object.values(detail[name] || {});
+      if (!items.length) return false;
+      const total = items.reduce((s, x) => s + x.dmg, 0) || 1;
+      const rows = items.sort((a, b) => b.dmg - a.dmg).map(x => {
+        const pct = (x.dmg / total * 100).toFixed(2);
+        const chn = CHARS[x.chr] ? CHARS[x.chr].name : "";
+        return `<tr><td>${chn}</td><td>${x.name}${x.sid ? ' <span class="m-code">[' + x.sid + ']</span>' : ''}</td><td>${x.n} 段</td><td>${x.dmg.toFixed(0)}</td><td>${pct}%</td></tr>`;
+      }).join("");
+      const totHtml = `<tr class="m-total"><td>合计 ${name}</td><td></td><td>${items.reduce((s, x) => s + x.n, 0)} 段</td><td>${total.toFixed(0)}</td><td>100%</td></tr>`;
+      document.getElementById("pieModalTitle").textContent = (title || "伤害明细") + " · " + name;
+      document.getElementById("pieModalBody").innerHTML = `<table class="m-table"><thead><tr><th>角色</th><th>技能</th><th>段数</th><th>伤害</th><th>占比</th></tr></thead><tbody>${rows}${totHtml}</tbody></table>`;
+      document.getElementById("pieModal").classList.add("open");
+      return true;
+    }
+    window.showPieDetail = showPieDetail;
     function renderPies(ag) {
       if (typeof echarts === "undefined") return; // echarts 未加载时跳过饼图（defer 加载完成后由 script onload 补一次 recalc）
       // 活引用（点击弹窗用）：即使这一帧跳过重画，也要指向当前这份 ag
@@ -14347,22 +14368,7 @@
       const wireClick = (chart, which, title) => {
         if (!chart) return;
         chart.off("click");
-        chart.on("click", p => {
-          if (!p || !p.name) return;
-          // 读**活引用**（v450）：跳过重画时 handler 也不会停在旧的 ag 上
-          const detail = PIE_LIVE[which + "Detail"] || {};
-          const items = Object.values(detail[p.name] || {});
-          const total = items.reduce((s, x) => s + x.dmg, 0) || 1;
-          const rows = items.sort((a, b) => b.dmg - a.dmg).map(x => {
-            const pct = (x.dmg / total * 100).toFixed(2);
-            const chn = CHARS[x.chr] ? CHARS[x.chr].name : "";
-            return `<tr><td>${chn}</td><td>${x.name}${x.sid ? ' <span class="m-code">[' + x.sid + ']</span>' : ''}</td><td>${x.n} 段</td><td>${x.dmg.toFixed(0)}</td><td>${pct}%</td></tr>`;
-          }).join("");
-          const totHtml = `<tr class="m-total"><td>合计 ${p.name}</td><td></td><td>${items.reduce((s, x) => s + x.n, 0)} 段</td><td>${total.toFixed(0)}</td><td>100%</td></tr>`;
-          document.getElementById("pieModalTitle").textContent = title + " · " + p.name;
-          document.getElementById("pieModalBody").innerHTML = `<table class="m-table"><thead><tr><th>角色</th><th>技能</th><th>段数</th><th>伤害</th><th>占比</th></tr></thead><tbody>${rows}${totHtml}</tbody></table>`;
-          document.getElementById("pieModal").classList.add("open");
-        });
+        chart.on("click", p => { if (p && p.name) showPieDetail(which, p.name, title); });   // ★ 支路逻辑在 showPieDetail（同一份）
       };
       // 角色调色板：主C 金、副C1 蓝、副C2 绿（按定位着色）
       const chrPalette = {};

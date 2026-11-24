@@ -259,6 +259,38 @@ console.log('\n[⑩ A/B 行进面板]');
   if (probeRow) probeRow.removeAttribute('data-probe');
 }
 
+// ---------- ⑪ ui-merge2（D5）：抽屉里的时间轴过滤 + 饼图明细链路 ----------
+console.log('\n[⑪ 完整分析抽屉：过滤 / 饼图明细]');
+{
+  const strip = () => w.eval(`(function(){var e=document.getElementById('cumBuffStrip');
+    return { sec: e.querySelectorAll('.cb-sec').length, hits: e.querySelectorAll('.cb-hit').length, btns: e.querySelectorAll('.cb-f').length };})()`);
+  const s0 = strip();
+  w.eval('cbFilter("dmgMode","hit")');
+  const s1 = strip();
+  w.eval('cbFilter("dmgMode","sec")');
+  const s2 = strip();
+  console.log(`  色带：默认 ${JSON.stringify(s0)}｜逐击 ${JSON.stringify(s1)}｜回按秒 ${JSON.stringify(s2)}`);
+  if (s0.btns === 11) rep.ok('时间轴过滤 5 组共 11 个按钮在位');
+  else rep.fail('过滤按钮数不是 11', String(s0.btns));
+  if (s1.hits > 0 && s2.sec > 0 && s1.hits !== s2.sec) rep.ok('「按秒 / 逐击」切换真的重排伤害点带', `${s2.sec} 柱 ⇄ ${s1.hits} 击`);
+  else rep.fail('按秒/逐击切换没生效', JSON.stringify({ s1, s2 }));
+  // 饼图明细：jsdom 的 echarts 桩 on() 是空实现 → 直接调同一条支路（showPieDetail，生产函数）
+  const pie = JSON.parse(w.eval(`(function(){
+    var keys = Object.keys(PIE_LIVE.typeDetail || {});
+    if (!keys.length) return JSON.stringify({ ok: false, why: "no-detail" });
+    var k = keys[0];
+    var r = showPieDetail("type", k, "伤害明细 · 按技能类型");
+    return JSON.stringify({ ok: !!r, key: k,
+      open: document.getElementById("pieModal").classList.contains("open"),
+      rows: document.querySelectorAll("#pieModalBody tr").length,
+      title: document.getElementById("pieModalTitle").textContent });
+  })()`));
+  console.log(`  饼图明细：键「${pie.key}」→ 弹窗 open=${pie.open}｜行数 ${pie.rows}｜标题「${pie.title}」`);
+  if (pie.ok && pie.open && pie.rows > 1) rep.ok('饼图扇区明细链路可用（showPieDetail 生产函数驱动 #pieModal）', `${pie.key}：${pie.rows} 行`);
+  else rep.fail('饼图明细打不开', JSON.stringify(pie));
+  w.eval(`document.getElementById("pieModal").classList.remove("open")`);
+}
+
 // ---------- ⑦ 三个弹窗入口 ----------
 // ⚠ jsdom 已知限制（v438 实测查清，**不是页面缺陷**）：上面 ⑤⑥ 走的是 v436 的局部行更新，
 //   它用 `axisRowNode()` 把新行**经 `<template>` 解析**出来再 `replaceChild`。jsdom 不会为
