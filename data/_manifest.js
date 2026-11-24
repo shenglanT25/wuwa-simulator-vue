@@ -50,6 +50,11 @@ window.DATA_MANIFEST = {
     // ★ v457（第三件）：`怪物-数据.js` 登记为 **draft**（并行会话 2026-11-23 新建，310 只怪 / Lv100）。
     //   为什么是 draft 而不是 live：**live 的语义是「引擎已 <script> 载入」**（见本文件第 12 行注释），
     //   而它现在**没有** `<script src>`（接线排在 J-8 批1），也**不在**引擎 `DATA_FILES`。
+    // ★ v496（J-8 批1）：**接线了 ⇒ status 改 live**（html 已加 `<script src="data/怪物-数据.js">`、
+    //   引擎 `DATA_FILES` 也已登记）。改 live 是**契约要求**，不是「提高完成度」：
+    //   schema-check S5 判「draft 不许被加载」（接线不改成 live 就红），
+    //   `_vendor\domtest\auditDataLists()` ③ 判「live 必须被加载」⇒ 两边合起来 = live ⇔ 已加载。
+    //   本批读它的只有四处（默认怪四字段 + 防御 1592 的出处），其余字段仍不进计算（批 2 起）。
     //   ⇒ 卡片式三选一里选的是「登记 + status:draft」这条（先例 = 同表里的 `角色-官方面板.js`）：
     //   ① 台账（磁盘 ↔ manifest）当场对齐 → `_vendor\domtest\check-data-list` / `smoke` 复绿；
     //   ② **不动 html**：v439 立的硬契约 S5「登记进 `DATA_FILES` 的文件必须被页面 `<script src>` 加载」
@@ -59,7 +64,7 @@ window.DATA_MANIFEST = {
     //      `_vendor\domtest\auditDataLists()` ③ 守着。两边合起来 = 「live ⇔ 已加载」双向闭环。
     //   ⚠ 数据等级：**非官方来源**（wuther.in 第三方站点，官方渠道不公开怪物数值），只能当占位/导入源，
     //     不得记成「官方原文有数」；本表自述见文件头。
-    { file: "怪物-数据.js", vars: ["DATA_MONSTERS", "DATA_MONSTER_SCALE", "DATA_MONSTER_META"], layer: "monster", status: "draft", note: "★ v457 登记：敌对生物数值表（310 只 × Lv100 生命/攻击/防御/韧性 + 等级换算系数 DATA_MONSTER_SCALE）。**status:draft = 已建未接线**：html 里没有 `<script src>`、引擎 `DATA_FILES` 里也没有它 ⇒ 改它不影响任何数字。接线（J-8 批1 喂 TARGET_CFG 的 level/resist/defenseUp/dmgReduction）时**必须把 status 改成 live 并补 `<script src>`**，否则 schema-check S5 判红（draft 不许被加载）。数据来源=第三方站 wuther.in，**非官方原文**，只能当占位/导入源。" },
+    { file: "怪物-数据.js", vars: ["DATA_MONSTERS", "DATA_MONSTER_SCALE", "DATA_MONSTER_META"], layer: "monster", status: "live", note: "★ v457 登记 / **v496 转 live（J-8 批1 接线）**：敌对生物数值表（310 只 × Lv100 生命/攻击/防御/韧性 + 等级换算系数 DATA_MONSTER_SCALE）。引擎读法：**默认怪 `340000331 天演溯心` 的四字段**（level 100 / 七抗全 10 / defenseUp 0 / dmgReduction 0）由 `TARGET_CFG` 的 `targetDefaults()` 从本表推导（值与旧硬编码逐字相同 ⇒ 零数字影响），**防御项**改读本表的 `DATA_MONSTER_SCALE`（Lv100 = 1592 = 旧常量）。血量/攻击/韧性/质量仍不进计算（批 2 起）。数据来源=第三方站 wuther.in，**非官方原文**，只能当占位/导入源。" },
     { file: "_manifest.js", vars: ["DATA_MANIFEST"], layer: "meta", status: "live", note: "本文件" },
   ],
   // 角色在各文件里的定位锚点（认领粒度 = 一个角色的一个块，避免多会话改整文件）

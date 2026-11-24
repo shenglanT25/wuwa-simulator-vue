@@ -6590,7 +6590,9 @@ function unitBasis(engine, cn, key) {
     var b = (typeof brkOf === 'function') ? brkOf(key) : {crit:0, cdm:0};
     return JSON.stringify({ baseCrit: c.crit, baseCdm: c.cdm, wpCrit: wp.crit || 0, wpCdm: wp.cdm || 0,
       brkCrit: b.crit || 0, brkCdm: b.cdm || 0,
-      targetLevel: targetLevel(), targetDefUp: targetDefenseUp(), charTerm: 800 + 8 * 90, defTerm100: 1592 });
+      targetLevel: targetLevel(), targetDefUp: targetDefenseUp(), charTerm: 800 + 8 * 90,
+      // ★ v496（D344）：防御项不再在本脚本里复刻 `1592 × (等级+120)/220`，直接读引擎唯一出处
+      defTermNow: targetDefenseTerm() });
   })(${JSON.stringify(key)})`));
   // ★ v390 B12：突破属性六项里的「暴击 8% / 爆伤 16%」也进 Engine.Damage.hit 的双爆累加器
   //   → 注入卡的公式基数必须跟着算进去（否则 critExp(cr+Δ)/critExp(cr) 与实测比值对不上，49 张卡报漂移）
@@ -6601,7 +6603,7 @@ function unitBasis(engine, cn, key) {
     critTotal: `${cr}（角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit} + 突破 ${o.brkCrit}）`,
     cdmTotal: `${cd}（基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm} + 突破 ${o.brkCdm}）`,
     charTerm: o.charTerm,
-    defTerm: +(o.defTerm100 * ((o.targetLevel + 120) / 220) * (1 + o.targetDefUp)).toFixed(6),
+    defTerm: +o.defTermNow.toFixed(6),
     targetLevel: o.targetLevel,
     targetDefUp: o.targetDefUp
   };

@@ -82,7 +82,10 @@ export async function boot(file = "鸣潮伤害模拟器.html") {
   // 2026-11-15（v362 B0）：新增两个声明文件（引擎已 <script> 载入，探针必须同步，否则 DATA_STATES 缺失）
   // 2026-11-18（v400）：新增乘区词表 data\枚举-乘区.js（引擎运行时按它断言乘区合法性）
   // ★ v421 迁移批 4-7：新增 `方案-配装.js`（配装源表）与 `效应-倍率.js`（倍率函数表，非写回文件）
-  const dataFiles = ["角色-面板.js","角色-技能.js","增益-BUFFS.js","声骸-套装.js","声骸-首位.js","武器-数据.js","枚举-声骸.js","枚举-效应.js","枚举-乘区.js","效应-倍率.js","机制-状态.js","机制-修正.js","方案-预设.js","方案-配装.js","声骸-推荐.js"];
+  // ★ v496（J-8 批1）：新增 `怪物-数据.js`（怪物数值表；引擎 4 处真读 + 防御出处）——
+  //   **探针必须与 html 的 `<script src>` 同步**，否则 `DATA_MONSTERS` 缺失，
+  //   `targetDefaults()` 会静默回落到旧硬编码常量（数字恰好相同，但 C540/C541 会立刻red出来）。
+  const dataFiles = ["角色-面板.js","角色-技能.js","增益-BUFFS.js","声骸-套装.js","声骸-首位.js","武器-数据.js","枚举-声骸.js","枚举-效应.js","枚举-乘区.js","效应-倍率.js","机制-状态.js","机制-修正.js","方案-预设.js","方案-配装.js","声骸-推荐.js","怪物-数据.js"];
   for (const f of dataFiles) {
     const code = await fs.readFile(path.join(WS, "data", f), "utf8");
     vm.runInContext(code, ctx, { filename: f });

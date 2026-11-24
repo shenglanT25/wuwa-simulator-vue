@@ -3502,12 +3502,18 @@ export async function runAll() {
       TARGET_CFG = targetDefaults();
       var ok = loadState();
       var b = {level:TARGET_CFG.level, def:TARGET_CFG.defenseUp, red:TARGET_CFG.dmgReduction, res:TARGET_CFG.resist['热熔']};
+      // ★ v496（J-8 批1）：存档往返还要带住**怪物身份 / 防御 / 血量** ——
+      //   血量必须仍是 Infinity（JSON.stringify(Infinity) 产出 null，回读若按 Number 走就是 0 血）；
+      //   防御按当前等级现算（Lv130 ⇒ 1592+8×30 = 1832，不是旧式 1592×250/220 = 1809.09）。
+      var m = { id: TARGET_CFG.monId, def: targetDefense(), hp: String(window.Mon.hpMax()) };
       resetTargetCfg(); recalc();
-      return JSON.stringify({ok:ok, back:b});
+      return JSON.stringify({ok:ok, back:b, m:m});
     })()`));
     const b = o.back;
-    c149 = o.ok === true && b.level === 130 && b.def === 50 && b.red === 15 && b.res === 55;
-    n149 = "存读档 等级" + b.level + "/防御提升" + b.def + "%/免伤" + b.red + "%/热熔抗" + b.res + "%";
+    c149 = o.ok === true && b.level === 130 && b.def === 50 && b.red === 15 && b.res === 55
+      && o.m.id === "340000331" && Math.abs(o.m.def - 1832) < 1e-9 && o.m.hp === "Infinity";
+    n149 = "存读档 等级" + b.level + "/防御提升" + b.def + "%/免伤" + b.red + "%/热熔抗" + b.res + "%"
+      + "｜v496 怪物身份 " + o.m.id + "、Lv130 防御 " + o.m.def + "、血量 " + o.m.hp;
   } catch (e) { n149 = String(e.message); }
   add("C149", "目标配置存读档", c149, n149);
   // C150 护盾状态才让「景燃4链」生效
@@ -10763,7 +10769,9 @@ export async function runAll() {
       out.r3 = +(out.h3 / out.h0).toFixed(9); out.r6 = +(out.h6 / out.h0).toFixed(9);
       // 期望值：虚湮走「无视/削减防御」这条路 —— defF = charTerm / (defTerm×(1−defStack) + charTerm)
       var charTerm = 800 + 8 * 90;
-      var defTerm = 1592 * ((targetLevel() + 120) / 220) * (1 + targetDefenseUp());
+      // ★ v496（D344：测试不许复制生产常量）：防御项只从引擎的**唯一出处**取，不再自己复刻
+      //   「1592 × (等级+120)/220」。默认等级 100 时两式同为 1592 ⇒ 本断言数字一位未动。
+      var defTerm = targetDefenseTerm();
       out.want3 = +((defTerm + charTerm) / (defTerm * (1 - 0.02 * 3) + charTerm)).toFixed(9);
       out.want6 = +((defTerm + charTerm) / (defTerm * (1 - 0.02 * 6) + charTerm)).toFixed(9);
       out.defTerm = +defTerm.toFixed(4);
@@ -20887,16 +20895,21 @@ ${INJ}
       return bad;
     };
     const bad0 = judge(MF3.files || [], loaded);
-    const fakeLoaded = new Set(loaded); fakeLoaded.add("怪物-数据.js");
-    const badFake = judge(MF3.files || [], fakeLoaded);
+    // ★ v496：反向样本**不再写死身份**（原来写死 `怪物-数据.js` 当 draft 样本；它 v496 转 live 了，
+    //   写死就会让「两个方向都有牙」这件事凭空失效）。按当下的台账取样本：任一 draft 文件、任一 live 文件。
     const draftFiles = (MF3.files || []).filter((f) => f.status === "draft").map((f) => f.file);
-    // 反向：把 怪物-数据.js 改成 live 但不加载 → 也必须红
-    const asLive = (MF3.files || []).map((f) => (f.file === "怪物-数据.js" ? Object.assign({}, f, { status: "live" }) : f));
-    const badLive = judge(asLive, loaded);
-    c480 = bad0.length === 0 && badFake.length === 1 && badLive.length === 1
-      && draftFiles.indexOf("怪物-数据.js") >= 0;
+    const fakeLoaded = new Set(loaded);
+    if (draftFiles.length) fakeLoaded.add(draftFiles[0]);          // 假装加载了一个 draft → 必须红
+    const badFake = judge(MF3.files || [], fakeLoaded);
+    const liveSample = (MF3.files || []).find((f) => f.status === "live" && f.file !== "_manifest.js");
+    const dropLoaded = new Set(loaded);
+    if (liveSample) dropLoaded.delete(liveSample.file);            // live 却没加载 → 也必须红
+    const badLive = judge(MF3.files || [], dropLoaded);
+    c480 = bad0.length === 0 && draftFiles.length >= 1 && !!liveSample
+      && badFake.length === 1 && badLive.length === 1;
     n480 = `现状违规=${bad0.length}（draft: ${draftFiles.join("/") || "无"}）`
-      + `｜反向①「draft 被加载」被拦=${badFake.length === 1}｜反向②「接线了却仍标 draft / 标了 live 却没加载」被拦=${badLive.length === 1}`
+      + `｜反向①「draft 被加载」被拦=${badFake.length === 1}（样本 ${draftFiles[0] || "-"}）`
+      + `｜反向②「live 却没加载」被拦=${badLive.length === 1}（样本 ${liveSample ? liveSample.file : "-"}）`
       + `｜html 加载 ${loaded.size} 个 / manifest ${(MF3.files || []).length} 条`;
   } catch (e) { n480 = String(e.message); }
   add("C480", "数据台账draft双向契约(D213)", c480, n480);
@@ -28065,6 +28078,188 @@ ${INJ}
       + `｜⑥卡侧：lyC3Atk ${rAtkIn.expect.cum}/${rAtkOut.expect.cum}、lyC3Skl ${rSklIn.expect.cum}/${rSklOut.expect.cum} ⇒ ${cardOK539}`;
   } catch (e) { n539 = "ERR " + e.message; }
   add("C539", "凌阳C3窗口判据(v494 J-56)", c539, n539);
+
+  // ==========================================================================
+  //  C543 · 怪物目标模型「默认态四字段真从怪物表读」(v496 · J-8 批1 · 112 号 §1.8)
+  // --------------------------------------------------------------------------
+  //  Wu 6 条规格里的产品形态（多怪队列 / 两态溢出）属批 3；本批只落**数据模型 + 引擎侧**：
+  //    `TARGET_CFG` 扩成一只怪的完整配置（monId/名称/危险等级/cost档/防御/血量），
+  //    四个**真读字段**（level / resist / defenseUp / dmgReduction）的默认值由
+  //    `data\怪物-数据.js` 里的默认怪 `340000331 天演溯心`（海啸级 / COST 4 / 七抗全 10% / 防御 1592）推导。
+  //  六组判据：
+  //   ① 表已加载（DATA_MONSTERS 310 条 / 默认怪在 / SCALE.defBase=800、defPerLv=0.01）；
+  //   ② 四字段与**旧硬编码**逐字相同（100 / 0 / 0 / 七抗全 10，键集 == TARGET_ELEMS）⇒ 默认态零数字影响；
+  //   ③ `curMon()` 单怪时返回 `TARGET_CFG` **本体**（改一个字段两边同时变 = 不是副本，D179 老坑的反面）；
+  //   ④ 血量默认 `Infinity`；`Mon.hpNorm` 把 null/0/负数/NaN/Infinity 归一成 Infinity
+  //      （必须：`JSON.stringify(Infinity)` = `null`，存档回读不能把「无限血」读成 0 血）；
+  //   ⑤ 防御读表：Lv100 = 1592（= 旧常量，逐位）｜Lv120 = 1752（旧式 `1592×(等级+120)/220` 给 1736.727… = 错）；
+  //   ⑥ 微观反向：把默认怪那一行临时改成 level 105 ⇒ `targetDefaults().level` 立刻 105（证明"真读表"），复原。
+  // ==========================================================================
+  let c543 = false, n543 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      var list = window.DATA_MONSTERS || [];
+      var row = window.Mon.rowOf(window.Mon.defaultId);
+      out.n = list.length;
+      out.hasDef = !!row;
+      out.rowName = row ? row.名称 : null;
+      out.scale = { b: window.DATA_MONSTER_SCALE.defBase, p: window.DATA_MONSTER_SCALE.defPerLv };
+      var bd = targetDefaults();
+      out.four = { level: bd.level, du: bd.defenseUp, dr: bd.dmgReduction, res: bd.resist };
+      out.elems = TARGET_ELEMS.slice();
+      out.meta = { id: bd.monId, name: bd.name, tier: bd.tier, cost: bd.cost, def: bd.defense, hp: String(bd.hp) };
+      // ③ 同一引用（不是副本）
+      out.sameRef = Object.is(curMon(), TARGET_CFG);
+      var bakLv = TARGET_CFG.level;
+      TARGET_CFG.level = 101;
+      out.syncLv = curMon().level;                 // 必须跟着变 = 同一对象
+      TARGET_CFG.level = bakLv;
+      // ④ 血量归一
+      out.hpMax = String(window.Mon.hpMax());
+      out.norm = [null, undefined, 0, -5, Infinity, "abc", 5000].map(function(v){ return String(window.Mon.hpNorm(v)); });
+      // ⑤ 防御读表
+      out.def100 = targetDefense();
+      out.defTerm100 = targetDefenseTerm();
+      var bak2 = TARGET_CFG.level;
+      TARGET_CFG.level = 120;
+      out.def120 = targetDefense();
+      out.old120 = +(1592 * ((120 + 120) / 220)).toFixed(6);
+      TARGET_CFG.level = bak2;
+      out.defBack = targetDefense();
+      // ⑥ 微观反向：改默认怪那一行
+      if (row) {
+        var bak3 = row.level;
+        row.level = 105;
+        out.rowLevel = targetDefaults().level;
+        row.level = bak3;
+        out.rowLevelBack = targetDefaults().level;
+      }
+      out.desc = window.Mon.lifePct();
+      return JSON.stringify(out);
+    })()`));
+    const near0 = (a, b) => Math.abs(a - b) < 1e-12;
+    const g1 = o.n === 310 && o.hasDef === true && o.rowName === "天演溯心" && o.scale.b === 800 && o.scale.p === 0.01;
+    const g2 = o.four.level === 100 && o.four.du === 0 && o.four.dr === 0
+      && o.elems.every(function (e) { return o.four.res[e] === 10; })
+      && Object.keys(o.four.res).length === o.elems.length;
+    const g3 = o.sameRef === true && o.syncLv === 101;
+    const g4 = o.hpMax === "Infinity" && o.norm.slice(0, 6).every(function (v) { return v === "Infinity"; }) && o.norm[6] === "5000";
+    const g5 = near0(o.def100, 1592) && near0(o.defTerm100, 1592) && near0(o.def120, 1752)
+      && Math.abs(o.def120 - o.old120) > 10 && near0(o.defBack, 1592);
+    const g6 = o.rowLevel === 105 && o.rowLevelBack === 100;
+    const gM = o.meta.id === "340000331" && o.meta.name === "天演溯心" && o.meta.tier === "海啸级"
+      && o.meta.cost === 4 && near0(o.meta.def, 1592) && o.desc === 100;
+    c543 = g1 && g2 && g3 && g4 && g5 && g6 && gM;
+    n543 = "①表 " + o.n + " 只 / 默认怪 " + o.rowName + "（SCALE " + o.scale.b + "+" + o.scale.p + "/级）"
+      + "｜②四字段 " + o.four.level + "/" + o.four.du + "/" + o.four.dr + "/七抗全10（键 " + Object.keys(o.four.res).length + "）"
+      + "｜③curMon 同一引用 " + o.sameRef + "（改 level 101 ⇒ 读回 " + o.syncLv + "）"
+      + "｜④血量 " + o.hpMax + "、归一 [" + o.norm.join("|") + "]"
+      + "｜⑤防御 Lv100 " + o.def100 + "（旧常量 1592）/ Lv120 " + o.def120 + "（旧式 " + o.old120 + "）/ 复位 " + o.defBack
+      + "｜⑥默认行 level→105 ⇒ " + o.rowLevel + "、复原 " + o.rowLevelBack
+      + "｜身份 " + o.meta.id + " " + o.meta.name + " " + o.meta.tier + " COST" + o.meta.cost + " 防" + o.meta.def + " 生命% " + o.desc;
+  } catch (e) { n543 = "ERR " + e.message; }
+  add("C543", "怪物目标模型默认态(v496 J-8批1)", c543, n543);
+
+  // ==========================================================================
+  //  C544 · 怪物表接线契约（`<script src>` / `DATA_FILES` / manifest live / 只加载不读零影响）
+  // --------------------------------------------------------------------------
+  //  四件事，缺一条这批就是「登记未加载」或「加载未登记」（v439 硬契约 S5 两个方向）：
+  //   ① 结构性登记（**剥注释后**，D169④：不许按文本搜，否则解释注释会造出假红）：
+  //      html 有 `<script src="data/怪物-数据.js"></script>` 这一行、
+  //      `DATA_FILES` 有结构化键定义行 `"怪物-数据.js":`；
+  //   ② `data\_manifest.js` 的 status = **live**（schema-check S5：draft 不许被加载；auditDataLists：live 必须被加载）；
+  //   ③ 三个全局真的在页面上（DATA_MONSTERS / DATA_MONSTER_SCALE / DATA_MONSTER_META 都非 undefined
+  //      —— `DATA_FILES.vars()` 缺一个，保存源数据就会被护栏拒写）；
+  //   ④ **只加载不读也零影响**：把 `window.DATA_MONSTERS` 清空后重建 `TARGET_CFG`
+  //      ⇒ 总伤与默认态**逐字相同**（回落字面量 = 行值），复原后仍相同；
+  //   ⑤ 批 3 预留位恒为单只（队列空 / 下标 0 / 溢出模式 0 = 状态1）—— 批 1 不许悄悄多怪。
+  // ==========================================================================
+  let c544 = false, n544 = "";
+  try {
+    const html541 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const man544 = fs470.readFileSync(path.join(WS, "data", "_manifest.js"), "utf8")
+      .replace(/^[ \t]*\/\/.*$/gm, "");
+    // ⚠ 这里**不剥块注释**：文件里 `data/*.js` 这类写法（P3 数据回写段）会让朴素的 `/*…*/` 剥法
+    //   把后面几千字一并吃掉（实测本文件的 DATA_FILES 键就在被吃掉的区间里）⇒ 假红。
+    //   改按**行首锚点**匹配结构化键定义行（D169④ 的口径：只认键定义行，不按文本搜）；
+    //   注释行都从 `//` / `*` 开头，不可能匹配到 `"怪物-数据.js":`。
+    const hasSrc = /^\s*<script src="data\/怪物-数据\.js"><\/script>\s*$/m.test(html541);
+    const hasDf = /^\s{4,8}"怪物-数据\.js":\s*\{/m.test(html541);
+    const hasLive = /\{ file: "怪物-数据\.js",[^}]*status: "live"/.test(man544);
+    const o = JSON.parse(run(`(function(){
+      var t = function(n){ return typeof window[n]; };
+      var out = { g: [t("DATA_MONSTERS"), t("DATA_MONSTER_SCALE"), t("DATA_MONSTER_META")] };
+      applyPlan('plan_jin'); recalc(); out.a = LAST_RES.cum;
+      var bak = window.DATA_MONSTERS;
+      window.DATA_MONSTERS = [];                       // 模拟「表没加载」
+      TARGET_CFG = targetDefaults(); recalc(); out.b = LAST_RES.cum;
+      window.DATA_MONSTERS = bak;
+      resetTargetCfg(); recalc(); out.c = LAST_RES.cum;
+      out.q = window.Mon.queue().length; out.i = window.Mon.idx(); out.m = window.Mon.mode();
+      return JSON.stringify(out);
+    })()`));
+    const same = (a, b) => a === b;
+    c544 = hasSrc && hasDf && hasLive
+      && o.g.every(function (x) { return x === "object"; })
+      && same(o.a, o.b) && same(o.b, o.c) && o.q === 0 && o.i === 0 && o.m === 0;
+    n544 = "①<script src> " + hasSrc + " ｜DATA_FILES 键 " + hasDf + " ｜②manifest live " + hasLive
+      + " ｜③全局 [" + o.g.join("|") + "]"
+      + " ｜④表清空前后总伤逐字：" + o.a + " / " + o.b + " / 复原 " + o.c
+      + " ｜⑤预留位 队列 " + o.q + " / 下标 " + o.i + " / 模式 " + o.m;
+  } catch (e) { n544 = "ERR " + e.message; }
+  add("C544", "怪物表接线契约(script/DATA_FILES/live)", c544, n544);
+
+  // ==========================================================================
+  //  C545 · 效应账唯一收口 `pushEff`（v496 · 决策 D1 的第一步，**纯重构**）
+  // --------------------------------------------------------------------------
+  //  改前 `effTotal += …` 散在 6 处（DOT 跳伤 / 主动结算 / 震谐响应 / 附加即结算 / afterEffects / settleOnce），
+  //  每处各写一遍「先加总额、再 push 明细」。批 3 要接「溢出也作用于效应账」时必须改 6 处且保序
+  //  （html 曲线注释写明：条数/顺序一变，1ulp 就能让指纹分叉）⇒ 本批先收成一个函数。
+  //  三组判据：
+  //   ① 源码（剥注释后）：`effTotal +=` 与 `effDetail.push` **各只出现 1 次**（都在 `pushEff` 里）；
+  //      `pushEff(` 出现 7 次（1 定义 + 6 调用）；六条旧写法的特征串 0 命中；
+  //   ② 行为（有效应伤害的轴，绯雪 a03×2 + r01）：`effTotal` 与 `Σ effDetail[].dmg` 差 < 1e-6 且 > 0；
+  //   ③ 空账：一条纯直伤轴 ⇒ `effTotal === 0` 且 `effDetail.length === 0`。
+  //  ★ 收口的"零数字变化"证明不在这条断言里 —— 它靠 `verify-all` 全量指纹 + 两条预设基线逐位相同
+  //    （外加一次反向：把 `effTotal += dmg` 改成 `dmg*1.000001` ⇒ 有效应账的卡判红）。
+  // ==========================================================================
+  let c545 = false, n545 = "";
+  try {
+    const html542 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    const cntAdd = (html542.match(/effTotal \+=/g) || []).length;
+    const cntPush = (html542.match(/effDetail\.push/g) || []).length;
+    const cntFn = (html542.match(/pushEff\(/g) || []).length;
+    const oldForms = ["effTotal += _dot.dmg", "effTotal += _stl.dmg", "effTotal += _hs.dmg",
+      "effTotal += _ap.dmg", "effTotal += _aeOut.dmg", "effTotal += _d2"]
+      .filter(function (s) { return html542.indexOf(s) >= 0; });
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      ensureChar('绯雪');
+      var rows = [
+        {t:1, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''},
+        {t:2, chr:'绯雪', skill:'a03', mult:null, times:1, res:0, note:''},
+        {t:3, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''}
+      ];
+      var r = runSimulation(rows);
+      out.eff = r.effTotal || 0;
+      out.n = (r.effDetail || []).length;
+      out.sum = (r.effDetail || []).reduce(function(s,d){ return s + (d.dmg || 0); }, 0);
+      var r2 = runSimulation([{t:1, chr:'绯雪', skill:'a01', mult:null, times:1, res:0, note:''}]);
+      out.zEff = r2.effTotal || 0; out.zN = (r2.effDetail || []).length;
+      return JSON.stringify(out);
+    })()`));
+    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 7 && oldForms.length === 0;
+    const g2 = o.eff > 0 && o.n > 0 && Math.abs(o.sum - o.eff) <= Math.max(1e-6, o.eff * 1e-12);
+    const g3 = o.zEff === 0 && o.zN === 0;
+    c545 = g1 && g2 && g3;
+    n545 = "①源码：effTotal+= " + cntAdd + " 处 / effDetail.push " + cntPush + " 处 / pushEff( " + cntFn
+      + " 处（1 定义+6 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
+      + " ｜②效应账 " + o.eff.toFixed(6) + " = Σ明细 " + o.sum.toFixed(6) + "（" + o.n + " 条）"
+      + " ｜③空账 " + o.zEff + " / " + o.zN;
+  } catch (e) { n545 = "ERR " + e.message; }
+  add("C545", "效应账唯一收口pushEff(v496 D1)", c545, n545);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

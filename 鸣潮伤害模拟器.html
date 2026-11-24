@@ -2103,6 +2103,11 @@
   <script src="data/效应-倍率.js"></script>
   <!-- ★ v424 批 5-2（D1）：官方推荐配装**只读展示**表（65 角色；刻意不进 DATA_FILES，见该文件头注释） -->
   <script src="data/声骸-推荐.js"></script>
+  <!-- ★ v496（J-8 批1）：敌对生物数值表（310 只 × Lv1~Lv120；**非官方**来源 —— 第三方站 wuther.in）。
+       本批只接四个真读字段（默认怪的 level/resist/defenseUp/dmgReduction）+ 防御 1592 的出处；
+       血量/攻击/韧性等字段仍不进计算（批 2 起）。schema-check S5：「draft ⇔ 未加载」双向闭环，
+       所以接线同时把 `data\_manifest.js` 的 status 从 draft 改成 live（C544 守）。 -->
+  <script src="data/怪物-数据.js"></script>
 
   <script>
     // ============================================================
@@ -3055,9 +3060,23 @@
         return have === want;
       }
       // 条目判定：true = 满足（生效）｜false = 不满足（不生效）｜null = 未填（交回 needFlag）
+      // ★ v496（J-8 批1 · 默认态硬约束）：`目标生命` 的**自动填充**挂在 `FEATURES.monAutoCond`，**默认关**。
+      //   为什么默认必须关：散华 C3（`sh_c3_dmg`，cond 目标生命 <70）与炽霞 C3（`chx_c3_dmg`，<50）
+      //   都写成 `cond + needFlag:true`。gate 的三态里「没填 → 回落打勾」= 生效；一旦引擎**自动**塞进
+      //   一个「目标生命 = 100」，这两条就从「打勾生效」变成「数值判定不满足」⇒ 必掉 buff、基线必动。
+      //   打开后：用手填优先、没填才用血条（`Mon.lifePct()`；批 1 血量无限 ⇒ 满血 100）。
+      function autoVals(values) {
+        var vals = values || {};
+        if (!(window.FEATURES && window.FEATURES.monAutoCond)) return vals;
+        if (num(vals["目标生命"]) !== null) return vals;
+        var out = {};
+        for (var k in vals) out[k] = vals[k];
+        out["目标生命"] = (typeof monLifePct === "function") ? monLifePct() : 100;
+        return out;
+      }
       function gate(b, values) {
         if (!b || !b.cond) return null;
-        var vals = values || {}, decided = false, ok = true;
+        var vals = autoVals(values), decided = false, ok = true;
         for (var k in b.cond) {
           var have = num(vals[k]);
           if (have === null) continue;               // 这个术语没填 → 这一项不下结论
@@ -3069,7 +3088,7 @@
       // 人话：把判定过程写成 "彤华 = 60 >= 60"，诊断面板 / 账本用
       function why(b, values) {
         if (!b || !b.cond) return "";
-        var vals = values || {}, out = [];
+        var vals = autoVals(values), out = [];
         for (var k in b.cond) {
           var spec = b.cond[k] || {}, have = num(vals[k]);
           out.push(k + (have === null ? "（未填）" : " = " + have) + " " + (OPS.indexOf(spec.op) >= 0 ? spec.op : ">=") + " " + spec.v);
@@ -3372,36 +3391,158 @@
     //  目标（敌人）配置 —— 参与全轴总伤
     // ------------------------------------------------------------
     //  · level        怪物等级（进处决/响应的等级区）
-    //  · defense      怪物防御（进防御区）
+    //  · defense      怪物防御（进防御区）★ v496：从 data\怪物-数据.js 读，不再写死 1592
     //  · resist       各属性抗性%（可同时给多个属性；命中时按该段伤害属性取对应项）
     //  · dmgReduction 免伤%（独立乘区 (1-免伤)，直接乘在最终伤害上）
     //  默认值刻意等于旧口径（100 级 / 1592 防 / 全抗 10% / 免伤 0）→ 不改则所有数字不变
+    //
+    //  ★ v496（J-8 批1「怪物目标建模 · 数据模型 + 引擎侧」，112 号 §1.8 Wu 6 条规格）：
+    //   ① `TARGET_CFG` 扩成「一只怪的完整配置」：monId / 名称 / 危险等级 / cost档 / 血量 / 防御。
+    //      四个**真读字段**（level / resist / defenseUp / dmgReduction）的默认值**由默认怪那一行推导** ——
+    //      默认怪 = `340000331 天演溯心`（海啸级 / COST 4 / 七抗全 10% / 防御 1592），
+    //      它的四字段与旧硬编码**逐字相同**（100 / 全 10 / 0 / 0）⇒ 切过去所有数字一位不动。
+    //      为什么改成「从表推导」而不是「照旧写死」：写死的话「改坏默认怪那一行」不会有任何反应，
+    //      反向自证（C543）就证不出「引擎真的在读怪物表」。
+    //   ② `curMon()` = **当前目标**的唯一出处：单怪时**直接返回 `TARGET_CFG` 本体引用**
+    //      （不新建副本 —— 两处读两份配置是这个项目踩过的老坑 D179/D180/D182）。
+    //   ③ 血量 `hp` 默认 **`Infinity`** ⇒ 永不死亡 ⇒ 无击败/溢出事件 ⇒ 批 1 零数字影响。
+    //      归一走 `monHpNorm()`（有限正数才采用，其余一律 Infinity）—— 必须这么做：
+    //      `JSON.stringify(Infinity)` 产出 `null`，存档回读时不能把「无限血」读成 0 血。
+    //   ④ 多怪队列 `MON_QUEUE` / 当前下标 `MON_IDX` / 溢出模式 `MON_MODE` 是**批 3 的预留位**：
+    //      批 1 恒为「单只」，所以 `curMon()` 走同一引用分支；数量 > 1 时按 `MON_IDX` 取队列里的那一只。
+    //   ⑤ 本批**不实现**：扣血 / 死亡 / 击败事件（批 2）、转火 / 两态溢出 / 状态归属（批 3、
+    //      对应已裁决策 D1 溢出第二半 / D2 / D3 / D4）。入口签名本批也**不预留空函数**，
+    //      免得「调用一个假函数 = 静默无事发生」；批 2 落地时只改 `curMon()` 的消费者，不动数据模型。
     // ============================================================
     const TARGET_ELEMS = ["物理", "冷凝", "热熔", "导电", "气动", "衍射", "湮灭"];
-    const targetDefaults = () => ({
-      level: 100, defenseUp: 0, dmgReduction: 0,
-      resist: { 物理: 10, 冷凝: 10, 热熔: 10, 导电: 10, 气动: 10, 衍射: 10, 湮灭: 10 }
-    });
+    const MON_DEFAULT_ID = "340000331";        // 天演溯心：海啸级 / COST 4 / 七抗全 10% / 防御 1592
+    /** 怪物表里按 id 取一行；表没加载 / 取不到 → null（绝不猜数） */
+    function monRowOf(id) {
+      const list = window.DATA_MONSTERS;
+      if (!Array.isArray(list) || !id) return null;
+      const key = String(id);
+      for (const m of list) { if (m && String(m.id) === key) return m; }
+      return null;
+    }
+    /** 血量字段归一：有限正数才采用，其余（缺字段 / null / 0 / 负数 / Infinity / NaN）一律 Infinity */
+    function monHpNorm(v) {
+      const n = Number(v);
+      return (isFinite(n) && n > 0) ? n : Infinity;
+    }
+    /** 默认目标配置：四字段由默认怪那一行推导（取不到表 → 回落旧硬编码，两份值必须逐字相同，C544② 守） */
+    const targetDefaults = () => {
+      const row = monRowOf(MON_DEFAULT_ID) || {};
+      const lv = Number(row.level);
+      const src = row.resist || {};
+      const resist = {};
+      for (const e of TARGET_ELEMS) {
+        const n = Number(src[e]);
+        resist[e] = (isFinite(n) ? n : 10);
+      }
+      const _du = Number(row.defenseUp), _dr = Number(row.dmgReduction), _cost = Number(row.cost档), _def = Number(row.防御);
+      return {
+        // —— 四个**真读**字段（旧硬编码口径 = 100 / 0 / 0 / 全 10）——
+        level: (isFinite(lv) && lv > 0) ? lv : 100,
+        defenseUp: isFinite(_du) ? _du : 0,
+        dmgReduction: isFinite(_dr) ? _dr : 0,
+        resist: resist,
+        // —— v496 新增：身份 + 血量 + 防御（批 2/批 3 才进计算）——
+        monId: (row.id ? String(row.id) : MON_DEFAULT_ID),
+        name: (row.名称 || ""),
+        tier: (row.危险等级 || ""),
+        cost: (isFinite(_cost) && _cost > 0) ? _cost : 4,
+        defense: (isFinite(_def) && _def > 0) ? _def : 1592,   // 表里的 Lv100 防御（全部怪 = 1592）
+        hp: Infinity,                                          // ★ 默认无限血 = 不参与死亡判定
+      };
+    };
     let TARGET_CFG = targetDefaults();
+    // ★ v496：多怪队列（**批 3 预留位**）—— 目前恒为空数组 / 0 / 0，`curMon()` 因此恒返回 TARGET_CFG 本体
+    let MON_QUEUE = [];        // 每项与 TARGET_CFG 同形（批 3 才允许长度 > 1）
+    let MON_IDX = 0;           // 当前目标下标
+    let MON_MODE = 0;          // 溢出模式：0 = 状态1（只转余量）/ 1 = 状态2（转临死那一击全额）
+    /** 当前目标（★ v496 唯一出处）：单怪时返回 `TARGET_CFG` **本体引用**，不新建副本 */
+    function curMon() {
+      if (MON_QUEUE.length > 1) {
+        const m = MON_QUEUE[MON_IDX];
+        if (m) return m;
+      }
+      return TARGET_CFG;
+    }
     /** 取某属性的怪物抗性（小数）；缺省按 10% */
     function targetResistOf(elem) {
-      const r = TARGET_CFG && TARGET_CFG.resist ? TARGET_CFG.resist[elem] : undefined;
+      const m = curMon();
+      const r = m && m.resist ? m.resist[elem] : undefined;
       const n = Number(r);
       return (isFinite(n) ? n : 10) / 100;
     }
     /** 防御提升（小数）：只有技能/敌怪文本提到「防御提升」时才需要填，默认 0 */
     function targetDefenseUp() {
-      const n = Number(TARGET_CFG && TARGET_CFG.defenseUp);
+      const n = Number(curMon() && curMon().defenseUp);
       return (isFinite(n) ? Math.max(-100, Math.min(500, n)) : 0) / 100;
     }
     function targetLevel() {
-      const n = Number(TARGET_CFG && TARGET_CFG.level);
+      const n = Number(curMon() && curMon().level);
       return (isFinite(n) && n > 0) ? n : 100;
     }
     function targetDmgRed() {
-      const n = Number(TARGET_CFG && TARGET_CFG.dmgReduction);
+      const n = Number(curMon() && curMon().dmgReduction);
       return (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) / 100;
     }
+    /** 当前目标在当前等级下的**防御值**（★ v496：不再写死 1592）
+     *  口径 = 怪物表自己的规律（`DATA_MONSTER_SCALE`，277 只 × 120 级逐位验过）：
+     *    防御(Lv) = Lv1 基础 800 × (1 + 0.01×(Lv−1))  ⇒  Lv100 = 1592（= 旧硬编码，故默认态一位不动）
+     *  写成「以表里的 Lv100 值为锚 + 每级 +defBase×defPerLv 的绝对增量」而不是重算相对式：
+     *    · Lv100 时**直接返回表值**，与旧常量逐位相同（浮点也不差 ulp —— 实测 800×(1+0.01×99) === 1592）；
+     *    · 等级≠100 时按表增长（Lv120 ⇒ 1752），旧写法 `1592×(Lv+120)/220` 在 Lv120 会给 1736.7（错，112 号 §1.8）。
+     */
+    function targetDefense() {
+      const m = curMon();
+      const lv = targetLevel();
+      const sc = window.DATA_MONSTER_SCALE || {};
+      const d100 = Number(m && m.defense);
+      const base = Number(sc.defBase), per = Number(sc.defPerLv);
+      if (isFinite(d100) && d100 > 0 && isFinite(base) && base > 0 && isFinite(per)) {
+        if (lv === 100) return d100;
+        return d100 + (base * per) * (lv - 100);
+      }
+      // 退化：怪物表没加载 → 旧口径（Lv100 即 1592）
+      return 1592 * ((lv + 120) / 220);
+    }
+    /** 防御区里的「防御项」= 防御值 ×(1+防御提升) —— 引擎与 test/baseline 的**唯一出处**（v496 起） */
+    function targetDefenseTerm() {
+      return targetDefense() * (1 + targetDefenseUp());
+    }
+    /** 当前目标的生命上限（默认 `Infinity`）—— 批 2 的扣血/击败从这里取上限 */
+    function targetHpMax() {
+      return monHpNorm(curMon() && curMon().hp);
+    }
+    /** 当前目标剩余生命%；血量无限（批 1 的默认态）⇒ 满血 100。
+     *  只给「目标生命 自动填充」开关（FEATURES.monAutoCond，**默认关**）用 ——
+     *  打开 = 用血条自动判 `目标生命` 条件；关闭 = 仍走「轴行手填 / 满足勾选」的旧口径。 */
+    function monLifePct() {
+      const max = targetHpMax();
+      if (!isFinite(max) || max <= 0) return 100;
+      const cur = Number(curMon() && curMon().hpCur);
+      if (!isFinite(cur)) return 100;
+      return Math.max(0, Math.min(100, cur / max * 100));
+    }
+    // ★ v496：目标模型的对外入口（批 2/批 3 的接线点；本批只读，不改任何数字）
+    //   批 2 入口 = 在 `TL.record`（直伤唯一收口）里调 `Mon.hpMax()`/扣血并派发 `defeat`；
+    //   批 3 入口 = 写 `Mon.queue()` / `Mon.idx` 并把状态归属按 D3（S2 转火清零）接上。
+    //   `Mon.mode` 是 Wu 规格 6 的两态溢出开关（0 = 状态1，1 = 状态2），批 3 才有人读。
+    window.Mon = {
+      rowOf: monRowOf,
+      cur: curMon,
+      hpMax: targetHpMax,
+      hpNorm: monHpNorm,
+      lifePct: monLifePct,
+      defense: targetDefense,
+      defenseTerm: targetDefenseTerm,
+      defaultId: MON_DEFAULT_ID,
+      queue: function () { return MON_QUEUE; },
+      idx: function () { return MON_IDX; },
+      mode: function () { return MON_MODE; },
+    };
 
     // ============================================================
     //  特性开关 FEATURES（重构设计\05 §C · B0 v362 首次接线 · ★ v397 迁移批 1 收口）
@@ -3445,6 +3586,11 @@
     //     → 口径冲突消失，**开关转默认开**（用户明示「倍率已有明确值 → 正式开启」）。
     //   关掉仍然可用（反向自证/对照用）：FEATURES.xiangjianBody = false; recalc();
     FEATURES.xiangjianBody = (FEATURES.xiangjianBody === undefined) ? true : FEATURES.xiangjianBody;
+    // ★ v496（J-8 批1）：「目标生命%」自动填充 —— **默认关**（默认态硬约束，见 Engine.Cond 的 autoVals 长注释）。
+    //   打开 = 用血条自动判 `目标生命` 条件；关闭 = 仍走「轴行手填数值 / 满足勾选」的旧口径。
+    //   批 1 没有 UI 入口（UI 另一条线在重做）：只能在控制台切 `FEATURES.monAutoCond = true; recalc();`。
+    //   不进存档（旧档没有该字段、SAVE_VER 不升；批 2 接 UI 时再决定是否持久化）。
+    FEATURES.monAutoCond = (FEATURES.monAutoCond === undefined) ? false : FEATURES.monAutoCond;
     function legacyOn(chr) {
       const cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
       // 应急开关：显式写 true = 临时关掉该角色的声明侧（批 1 删过旧内联的角色慎用，见上）
@@ -6555,10 +6701,12 @@
           if (_dm && _dm.defPerStack) _defStack += _dm.defPerStack * (opts.targetState[_dn].stacks || 0);
         }
       }
-      //   等级推导：defTerm = 1592 × (怪物等级+120)/220 —— 100 级时正好 1592（旧口径），其它等级按等级线性走
-      //   「防御提升」是独立的一项，只有文本明确说防御提升时才填
+      //   ★ v496：防御项不再写死 1592、也不再按 `(等级+120)/220` 近似 ——
+      //     改读 `data\怪物-数据.js` 的「防御(Lv) = 800×(1+0.01×(Lv−1))」（Lv100 = 1592 = 旧常量，默认态一位不动；
+      //     等级≠100 时旧写法是错的，如 Lv120 旧 1736.7 / 真值 1752）。
+      //     唯一出处 = `targetDefenseTerm()`（test-engine C330 与 baseline-gen 也读它，不许各自复刻公式）。
       const _charTerm = 800 + 8 * 90;
-      const _defTerm = 1592 * ((targetLevel() + 120) / 220) * (1 + targetDefenseUp());
+      const _defTerm = targetDefenseTerm();
       const defF = _charTerm / (_defTerm * (1 - Math.min(0.9, defIgn + _defStack)) + _charTerm);
       // 抗性区：抗性按「该段伤害属性」从目标配置里取（默认 10%），再叠加减抗 res（负值）
       const resF = Math.max(0.1, 1 - (targetResistOf(sd.elem) + res));
@@ -7694,6 +7842,18 @@
       let prevT = 0;                                    // 上一步时间（用于 stateTick）
       let effTotal = 0;                                 // 效应自身伤害累计
       const effDetail = [];                             // 效应伤害明细
+      /* ★ v496（J-8 批1 · 决策 D1 的**第一步**）：效应账的唯一收口 `pushEff(dmg, details)`
+         ------------------------------------------------------------
+         改前：`effTotal += …` 散在 6 处（DOT 跳伤 / 主动结算 / 震谐响应 / 附加即结算 / afterEffects / settleOnce），
+               每处各写一遍「先加总额、再逐条 push 明细」⇒ 批 3 要接「溢出伤害也作用于效应账」时
+               必须同时改 6 处且保序（`html` 曲线注释里写明：条数/顺序一变，1ulp 就能让指纹分叉）。
+         本批只做**收口**（纯重构）：把那一对操作收成唯一出处，**累加顺序与条数一位不变**
+               （`effTotal += dmg` 在前、`details` 依次 push 在后，与原各处逐字同序）。
+         ★ 判据：收口前后 `verify-all` 的全量指纹与两条预设基线**逐位相同**；批 3 才在这一个函数里接溢出。 */
+      function pushEff(dmg, details) {
+        effTotal += dmg;
+        if (details) { for (const _pe of details) effDetail.push(_pe); }
+      }
       // 赞妮【焰光】追踪（不在队就不产生任何影响）
       //   ★ v378 B6 声明化 / ★ v397 迁移批 1：zf 旧状态对象已物理删除 ——
       //     焰光/烈阳余烬/灼焰/斩棘/3&6 链全部由 data\机制-状态.js 的 DATA_STATES.赞妮 驱动（_mech 里）。
@@ -8421,7 +8581,7 @@
           ? Mech.settleMods(_mech, ev, sd, (ev.t || 0), targetState, { buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0 })
           : null;
         const _dot = TL.dotStep(ev, targetState, nowActive, _effMods ? { mods: _effMods } : null);   // P3c
-        if (_dot.dmg) { effTotal += _dot.dmg; for (const _dd of _dot.details) effDetail.push(_dd); }
+        if (_dot.dmg) pushEff(_dot.dmg, _dot.details);
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
         // 爱弥斯【同步率】/【共鸣率】推进（二段蓄力 +100 / 光翼共奏与终结消耗 / r31 清零）
         //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
@@ -8561,8 +8721,7 @@
           })
           : null;
         if (_stl && _stl.dmg) {
-          effTotal += _stl.dmg;
-          for (const _sdd of _stl.details) effDetail.push(_sdd);
+          pushEff(_stl.dmg, _stl.details);
         }
         // 莫宁：静质量能 / 相对动能 / 广域观测（官方原文见 MONING 注释）
         //   ★ v397 迁移批 1：mo 旧状态对象与整段旧内联已物理删除 ——
@@ -8651,7 +8810,7 @@
         // 爱弥斯·震谐轨迹（队友响应震谐干涉 → +10 层；r21 星屑共振 + 下一次光翼共奏免消耗）
         //   ★ v397 迁移批 1：aimState 旧内联已物理删除，这段推进由 DATA_STATES.爱弥斯 的
         //   on:"harm" / on:"hit" 规则（Mech.harm / Mech.post）在同一位置执行。
-        if (_hs.dmg) { effTotal += _hs.dmg; for (const _hd of _hs.details) effDetail.push(_hd); }
+        if (_hs.dmg) pushEff(_hs.dmg, _hs.details);
         // ---- 赞妮【焰光】状态推进 + 菲比的赦罪/告解态 ----
         //   ★ v397 迁移批 1：zf（赞妮焰光/烈阳余烬/灼焰）与 feiState（菲比祈愿/福音/赦罪·告解）
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
@@ -8659,7 +8818,7 @@
         const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });   // P3d
         // ★ v371：`_ap.dmg` 为 0 但仍有明细 = 本次只有【电磁爆发】溢出（无伤害）→ 也要进明细，
         //   否则「溢出了几层」在诊断面板/测试里看不到（此前 v370 及以前不会出现 0 伤害明细）
-        if (_ap.dmg || (_ap.details && _ap.details.length)) { effTotal += _ap.dmg; for (const _ad of _ap.details) effDetail.push(_ad); }
+        if (_ap.dmg || (_ap.details && _ap.details.length)) pushEff(_ap.dmg, _ap.details);
         // ★ v371：心·共鸣回路（_scripts\_appfeng-cache\1311.json 共鸣回路·共鸣模态·电磁）——
         //   「队伍中的角色为目标添加【电磁爆发】后，每添加 1 层【电磁爆发】使心获得 1 层霆心域，
         //     可叠加 100 层，并消耗目标全部的【电磁爆发】层数。心切换模态时移除霆心域。」
@@ -8689,8 +8848,7 @@
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
           });
           if (_aeOut && (_aeOut.dmg || (_aeOut.details && _aeOut.details.length))) {
-            effTotal += _aeOut.dmg;
-            for (const _aed of _aeOut.details) effDetail.push(_aed);
+            pushEff(_aeOut.dmg, _aeOut.details);
           }
           // ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` 产出的追加命中 —— 交回引擎记账。
           //   口径与旧内联逐字一致：每跳一次 `Engine.Damage.hit`（倍率 0 覆盖、次数 1），
@@ -8966,11 +9124,10 @@
               const _lv2 = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
               const _bo2 = effBoostOf(nowActive, _pend.effect);
               const _d2 = effectHitDamage(_pend.effect, _st2, _lv2, null, null, _bo2, 0);
-              effTotal += _d2;
-              effDetail.push({
+              pushEff(_d2, [{
                 t: _tEv, name: _pend.effect, stacks: _st2, ticks: 1, dmg: _d2, boost: _bo2,
                 settleOnce: true, settleBy: _pend.id, added: _pend.stacks, before: _pre2
-              });
+              }]);
             }
             _so1.pend.delete(_own);
           }
@@ -13853,11 +14010,25 @@
         }
         if (d.TARGET && typeof d.TARGET === "object") {   // 目标（敌人）配置（v351 起保存；旧档没有则用默认）
           const _bd = targetDefaults();
+          // ★ v496（J-8 批1）：除四个旧字段，还要恢复**怪物身份 / 防御 / 血量** —— 否则「读档」会把
+          //   `TARGET_CFG` 换成一个只有 4 个字段的字面量对象，`defense` 丢失 ⇒ `targetDefense()` 退到
+          //   「表没加载」分支（Lv≠100 时悄悄回到错值）。旧档没有这几位 → 全部回落默认怪，四字段值不变。
+          //   ⚠ 血量必须走 `monHpNorm`：`JSON.stringify(Infinity)` 产出 `null`，直接 `Number(null)` = 0
+          //     会把「无限血」读成「0 血」（批 2 接扣血之后就是必死 + 溢出全开）。
+          const _mid = (typeof d.TARGET.monId === "string" && monRowOf(d.TARGET.monId)) ? d.TARGET.monId : _bd.monId;
+          const _mrow = monRowOf(_mid) || {};
+          const _mdef = Number(_mrow.防御), _mcost = Number(_mrow.cost档);
           TARGET_CFG = {
             level: Number(d.TARGET.level) > 0 ? Number(d.TARGET.level) : _bd.level,
             defenseUp: isFinite(Number(d.TARGET.defenseUp)) ? Number(d.TARGET.defenseUp) : 0,
             dmgReduction: isFinite(Number(d.TARGET.dmgReduction)) ? Number(d.TARGET.dmgReduction) : 0,
-            resist: Object.assign({}, _bd.resist, d.TARGET.resist || {})
+            resist: Object.assign({}, _bd.resist, d.TARGET.resist || {}),
+            monId: _mid,
+            name: (typeof d.TARGET.name === "string" && d.TARGET.name) ? d.TARGET.name : (_mrow.名称 || _bd.name),
+            tier: (typeof d.TARGET.tier === "string" && d.TARGET.tier) ? d.TARGET.tier : (_mrow.危险等级 || _bd.tier),
+            cost: (isFinite(_mcost) && _mcost > 0) ? _mcost : _bd.cost,
+            defense: (isFinite(_mdef) && _mdef > 0) ? _mdef : _bd.defense,
+            hp: monHpNorm(d.TARGET.hp),
           };
         }
         teamKeys();                                 // 确保配队角色已注册
@@ -13920,6 +14091,13 @@
       //   （否则「保存」会用空文本把文件覆盖掉）。`ECHO_CONFIG_SRC` 就是 `window.DATA_ECHO_CONFIG` 本体
       //   （引擎只 `const ECHO_CONFIG_SRC = window.DATA_ECHO_CONFIG || {}`），所以面板改动直接可序列化。
       "方案-配装.js": { note: "配装源表（11 角色声骸 5 槽 / 套装 / 首位 / 专武 / 共鸣链）+ 声骸预设模板", vars: () => [["DATA_ECHO_CONFIG", ECHO_CONFIG_SRC], ["DATA_ECHO_PRESETS", ECHO_PRESETS]] },
+      // ★ v496（J-8 批1）：**怪物数值表**（310 只 × Lv100 + 等级换算系数）。它是**只读抓取表**
+      //   （抓取/生成脚本在 `_scripts\`，界面没有编辑入口），登记进清单的唯一目的 = 「整包历史 / 整包快照」带上它
+      //   （与 `方案-预设.js` 同口径）。⚠ 代价照实记：真走「保存源数据」会把它 JSON 化成
+      //   `window.DATA_MONSTERS = [...]` 一行（文件头那 40 行来源/口径注释会被冲掉，数值不丢）——
+      //   与 `增益-BUFFS.js` 的既有代价同性质，属可接受；要恢复注释请重跑抓取脚本。
+      //   三个全局都必须进 vars()：否则 v439 护栏会拒写（`serializeDataFile` 见 undefined 就抛错）。
+      "怪物-数据.js": { note: "敌对生物数值表（310 只 × Lv1~Lv120，非官方来源 wuther.in）+ 等级换算系数", vars: () => [["DATA_MONSTERS", window.DATA_MONSTERS], ["DATA_MONSTER_SCALE", window.DATA_MONSTER_SCALE], ["DATA_MONSTER_META", window.DATA_MONSTER_META]] },
       // ⚠ `效应-倍率.js` 同样**不在**这里：表里装的是**函数**（f(n[,m])），JSON.stringify 会丢 → 见数据文件头注释。
     };
 
