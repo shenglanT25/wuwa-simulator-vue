@@ -2309,7 +2309,18 @@
         <h2>目标（敌人）</h2>
         <span class="hint">等级（防御区按等级推导）/ 防御提升 / 各属性抗性 / 免伤 —— 直接进总伤；默认 = 旧口径</span>
       </div>
-      <div class="card-b" id="targetPanel"></div>
+      <div class="card-b" id="targetPanelWrap">
+        <div id="targetPanel"></div>
+        <!-- ★ ui-merge2（D10）：轴级输入 6 项（目标档位 / 目标阶级 / 谐振层数 / 主音颜色 / 偏谐值累积效率 / 共鸣能量）
+             从轴表上方搬进左栏「目标」卡尾部 —— 与「目标」同屏，改完立刻重算并刷新本卡（setAxisIn）。
+             语义照旧：**不动 = 用声明默认值（= 旧口径）**；改了随存档保存（AXISIN，旧档全默认、SAVE_VER 不升）。 -->
+        <div id="axisInBox" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:4px">
+            轴级输入（整条轴共用 · 与轴行无关）：不动 = 用声明默认值（= 旧口径）
+          </div>
+          <div id="axisInBar" style="font-size:11px;color:var(--txt3)"></div>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -2379,7 +2390,12 @@
             角色下方的徽章可切换共鸣模态 ｜「前置/满足」只对已接资源逻辑的技能生效，未接会红字提示
           </div>
           <div id="resAutoBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
-          <div id="axisInBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
+          <!-- ★ ui-merge2（D10）：轴级输入 6 项已搬到左栏「目标」卡（#axisInBox）。这里留一行只读提示，
+               避免「找不到了」；值仍在同一处改（setAxisIn → recalc + 刷新左栏）。 -->
+          <div style="font-size:11px;color:var(--txt3);padding:0 6px 6px">
+            轴级输入（目标档位 / 目标阶级 / 谐振层数 / 主音颜色 / 偏谐值累积效率 / 共鸣能量）
+            <b style="color:var(--gold)">已移到左栏「目标（敌人）」卡底部</b>（与目标设置同屏；不动 = 用声明默认值）
+          </div>
           <div id="condBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div id="approxBar" style="font-size:11px;color:var(--txt3);padding:0 6px 6px"></div>
           <div class="axis-scroll">
@@ -4389,7 +4405,17 @@
     window.__axisVal = axisVal;
     // 界面写回：立即重算 + 落存档（与资源列勾选、近似开关同一体验）
     function setAxisIn(key, v) {
-      if (window.AxisIn && window.AxisIn.set(key, v)) { uiSave(); }
+      if (window.AxisIn && window.AxisIn.set(key, v)) {
+        uiSave();
+        // ★ ui-merge2（D10）：轴级输入已搬到左栏「目标」卡里 ⇒ 改完必须**当场**把同一屏的左栏跟刷，
+        //   否则「现在：…」那行读数不更新、偏谐块里的「目标 Cost」下拉（同一个 harmCost）也不同步。
+        //   现状只走 uiSave→recalc，recalc 只刷 echo/weapon/set/plan/team/legend，**不刷 targetPanel**。
+        try { if (typeof renderTargetPanel === "function") renderTargetPanel(); } catch (e) { }
+        try { if (typeof renderEchoPanel === "function") renderEchoPanel(); } catch (e) { }
+        try { if (typeof renderWeaponPanel === "function") renderWeaponPanel(); } catch (e) { }
+        try { if (typeof renderHarmPanel === "function") renderHarmPanel(); } catch (e) { }
+        try { if (typeof renderAxisBars === "function") renderAxisBars(); } catch (e) { }
+      }
     }
     window.setAxisIn = setAxisIn;
 
@@ -13876,6 +13902,28 @@
     }
     // ---- 累计伤害曲线 ----
     let cumChart = null, typeChart = null, elemChart = null, chrChart = null;
+    /* ★ ui-merge2（ECharts 配色 · 13 组 / 18 行「旧→新」的**单一出处**）
+       依据 = UI 草稿 v3 报告 §11 映射（最小改动 11 行）。曲线主线、三饼三套 palette、buff 色带 zoneColor
+       全部从这里取；页面上的文字色 / tooltip 内联色也照这张表改过。
+       ★ 测试（test-engine C467）读的也是这一份 ⇒ 不再各自复制一套颜色表（D173：断言不许验副本）。
+       ★ var（不是 let）：renderPies / renderBuffStrip 在脚本更早处就被 boot 调到，let 会踩 TDZ。 */
+    var ECH_PALETTE = {
+      line: "#e8c281",                       // 累计总伤害主线（原来 #e8a33d）
+      other: "#7f9799",                      // 其他 / 未知项兜底（原来 #9aa9bd）
+      type: {
+        "普攻": "#8fd8cf", "重击": "#e8c281", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c",
+        "变奏": "#b6aaf6", "协奏": "#f2d9a8", "声骸": "#90b4d8", "其他": "#7f9799"
+      },
+      elem: { "衍射": "#e8c281", "热熔": "#e26d5c", "冷凝": "#8fd8cf", "导电": "#90b4d8", "湮灭": "#b6aaf6", "气动": "#63c7a8" },
+      chr: ["#e8c281", "#8fd8cf", "#63c7a8", "#b6aaf6"],   // 角色色轮（主C / 副C1 / 副C2 / 第四）
+      zone: {
+        atk: "#e8c281", dmg: "#f2d9a8", elem: "#e8c281", skill: "#8fd8cf", deep: "#e26d5c",
+        elemdeep: "#63c7a8", vuln: "#e26d5c", crit: "#63c7a8", cdm: "#63c7a8",
+        res: "#b6aaf6", def: "#8fa0b8", mult: "#90b4d8"
+      },
+      text: { legend: "#7f9799", axis: "#2a3a42", label: "#7f9799", right: "#8f8570", split: "#1d2a30" }
+    };
+    if (typeof window !== "undefined") window.ECH_PALETTE = ECH_PALETTE;
     let CB_FILTER = { dmg: "all", buff: "all", group: "role", dmgMode: "sec", stackLine: true };   // P8b：时间轴过滤（只影响显示）；dmgMode: sec=按秒聚合 / hit=逐击；stackLine=曲线叠层数
     function toggleStackLine() {
       CB_FILTER.stackLine = !(CB_FILTER.stackLine !== false);
@@ -13891,7 +13939,7 @@
     function cbFilter(k, v) { CB_FILTER[k] = v; if (typeof LAST_RES !== "undefined" && LAST_RES) renderCum(LAST_RES); }
     function renderBuffStrip(res, maxT) {
       // 下方：buff 覆盖率色带横轴（每行一条，起点=触发技能坐标点）
-      const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", elemdeep: "#63c7a8", vuln: "#e26d5c", crit: "#63c7a8", cdm: "#63c7a8", res: "#9a7bff", def: "#8fa0b8", mult: "#b07bff" };
+      const zoneColor = ECH_PALETTE.zone;   // ★ ui-merge2：配色单一出处（ECH_PALETTE.zone）
       const zoneLabel = { atk: "攻击", dmg: "全伤", elem: "属性增伤", skill: "技能增伤", deep: "加深", elemdeep: "衍射加深", vuln: "易伤", crit: "暴击", cdm: "爆伤", res: "抗性", def: "破防", mult: "倍率" };
       const _rowsAll = buffCoverage(res);
       const _roleChr = { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 };
@@ -14158,11 +14206,11 @@
       let skillLine = "";
       if (h) {
         const sc = h.code || h.sid;
-        skillLine = `<br><span style="color:#6ee7a8">◆ #${h.idx} ${charPrefix(h.chr)}[${sc}]</span>` +
-          ` <span style="color:#9aa9bd">${h.name} · 倍率 ${h.mult}% · ${h.type}/${h.elem}</span><span style="color:#ffd75e"> · 本次 <b>${Math.round(h.dmg).toLocaleString()}</b></span>`;
+        skillLine = `<br><span style="color:#63c7a8">◆ #${h.idx} ${charPrefix(h.chr)}[${sc}]</span>` +
+          ` <span style="color:#7f9799">${h.name} · 倍率 ${h.mult}% · ${h.type}/${h.elem}</span><span style="color:#f2d9a8"> · 本次 <b>${Math.round(h.dmg).toLocaleString()}</b></span>`;
       }
       const stackLine = (h && h.zf)
-        ? `<br><span style="color:#8a7a5a">焰光 <b style="color:#ffd75e">${h.zf.yan}</b> ｜ 烈阳余烬 <b style="color:#e26d5c">${h.zf.embers}</b> ｜ 累计转化 ${h.zf.conv} 层</span>`
+        ? `<br><span style="color:#8f8570">焰光 <b style="color:#f2d9a8">${h.zf.yan}</b> ｜ 烈阳余烬 <b style="color:#e26d5c">${h.zf.embers}</b> ｜ 累计转化 ${h.zf.conv} 层</span>`
         : "";
       return `${t.toFixed(1)}s　累计 <b>${Math.round(val).toLocaleString()}</b>${skillLine}${stackLine}`;
     }
@@ -14184,8 +14232,8 @@
       // 层数叠加：焰光（赞妮资源）与烈阳余烬（敌人身上的转化层数），没有赞妮时自动为空
       const _series = [{
         type: "line", data: pts, smooth: false, symbol: "none", z: 3,
-        lineStyle: { width: 3, color: "#e8a33d" },
-        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "rgba(232,163,61,.28)" }, { offset: 1, color: "rgba(232,163,61,0)" }]) }
+        lineStyle: { width: 3, color: ECH_PALETTE.line },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "rgba(232,194,129,.28)" }, { offset: 1, color: "rgba(232,194,129,0)" }]) }
       }];
       const _zfHit = res.hits.filter(h => h.zf);
       const _stackOn = (CB_FILTER.stackLine !== false) && _zfHit.length > 0;
@@ -14194,7 +14242,7 @@
         if (_stackOn) {
           _series.push({
             name: "焰光", type: "line", step: "end", yAxisIndex: 1, symbol: "none", z: 2,
-            data: _zf.map(h => [h.t || 0, h.zf.yan]), lineStyle: { width: 1.6, color: "#ffd75e", opacity: .95 }
+            data: _zf.map(h => [h.t || 0, h.zf.yan]), lineStyle: { width: 1.6, color: "#f2d9a8", opacity: .95 }
           });
           _series.push({
             name: "烈阳余烬", type: "line", step: "end", yAxisIndex: 1, symbol: "none", z: 2,
@@ -14210,12 +14258,12 @@
           formatter: cumTooltipFormatter
         },
         grid: { left: 70, right: _stackOn ? 52 : 20, top: _stackOn ? 22 : 18, bottom: 34 },
-        legend: _stackOn ? { show: true, top: 0, right: 56, itemWidth: 12, itemHeight: 8, textStyle: { color: "#9aa9bd", fontSize: 10 }, data: ["焰光", "烈阳余烬"] } : { show: false },
-        xAxis: { type: "value", min: 0, max: maxT, axisLine: { lineStyle: { color: "#3a4a63" } }, axisLabel: { color: "#9aa9bd", formatter: v => v.toFixed(0) }, splitLine: { show: false }, name: "时间(s)" },
+        legend: _stackOn ? { show: true, top: 0, right: 56, itemWidth: 12, itemHeight: 8, textStyle: { color: "#7f9799", fontSize: 10 }, data: ["焰光", "烈阳余烬"] } : { show: false },
+        xAxis: { type: "value", min: 0, max: maxT, axisLine: { lineStyle: { color: "#2a3a42" } }, axisLabel: { color: "#7f9799", formatter: v => v.toFixed(0) }, splitLine: { show: false }, name: "时间(s)" },
         yAxis: [
-          { type: "value", name: "累计伤害", axisLabel: { color: "#9aa9bd", formatter: v => v >= 10000 ? (v / 10000).toFixed(1) + "w" : v }, splitLine: { lineStyle: { color: "#1c2636" } } },
+          { type: "value", name: "累计伤害", axisLabel: { color: "#7f9799", formatter: v => v >= 10000 ? (v / 10000).toFixed(1) + "w" : v }, splitLine: { lineStyle: { color: "#1d2a30" } } },
           _stackOn
-            ? { type: "value", name: "层", min: 0, max: 160, position: "right", axisLabel: { color: "#8a7a5a", fontSize: 10 }, splitLine: { show: false }, axisLine: { show: true, lineStyle: { color: "#3a4a63" } } }
+            ? { type: "value", name: "层", min: 0, max: 160, position: "right", axisLabel: { color: "#8f8570", fontSize: 10 }, splitLine: { show: false }, axisLine: { show: true, lineStyle: { color: "#2a3a42" } } }
             : { type: "value", show: false }
         ],
         series: _series
@@ -14282,13 +14330,13 @@
       const sig = pieSigOf(ag);
       if (sig === PieReuse.sig) { PieReuse.reuse++; return; }
       PieReuse.sig = sig; PieReuse.draw++;
-      const typePalette = { "普攻": "#5ec8e6", "重击": "#e8a33d", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c", "变奏": "#9a7bff", "协奏": "#f4c26a", "声骸": "#7fd6c0", "其他": "#9aa9bd" };
-      const elemPalette = { "衍射": "#e8a33d", "热熔": "#e26d5c", "冷凝": "#5ec8e6", "导电": "#b07bff", "湮灭": "#9a7bff", "气动": "#63c7a8" };
+      const typePalette = ECH_PALETTE.type;   // ★ ui-merge2：配色单一出处
+      const elemPalette = ECH_PALETTE.elem;   // ★ ui-merge2：配色单一出处
       const mkPie = (obj, palette) => {
         const data = Object.entries(obj).filter(([, v]) => v > 0).map(([k, v]) => ({ name: k, value: Math.round(v) }));
         return {
-          tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" }, legend: { bottom: 0, textStyle: { color: "#9aa9bd" }, type: "scroll" },
-          color: data.map(d => palette[d.name] || "#9aa9bd"),
+          tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" }, legend: { bottom: 0, textStyle: { color: "#7f9799" }, type: "scroll" },
+          color: data.map(d => palette[d.name] || ECH_PALETTE.other),
           series: [{
             type: "pie", radius: ["42%", "68%"], center: ["50%", "45%"], avoidLabelOverlap: true,
             label: { color: "#e6edf7", formatter: "{b}\n{d}%" },
@@ -14318,7 +14366,7 @@
       };
       // 角色调色板：主C 金、副C1 蓝、副C2 绿（按定位着色）
       const chrPalette = {};
-      const chrColors = ["#e8a33d", "#5ec8e6", "#63c7a8", "#9a7bff"];
+      const chrColors = ECH_PALETTE.chr;      // ★ ui-merge2：配色单一出处
       Object.keys(ag.byChr || {}).forEach((k, i) => { chrPalette[k] = chrColors[i % chrColors.length]; });
 
       typeChart.setOption(mkPie(ag.byType, typePalette));
@@ -14339,12 +14387,12 @@
       const wrap = document.getElementById("buffTimeline");
       const totalT = Math.max(maxT, 1);
       const zoneLabel = { atk: "基础攻击区", dmg: "增伤·全伤", elem: "增伤·属性", skill: "增伤·技能", deep: "加深区", vuln: "易伤区", crit: "暴击区", cdm: "爆伤区", res: "抗性区", mult: "倍率区" };
-      const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", vuln: "#e26d5c", crit: "#63c7a8", cdm: "#63c7a8", res: "#9a7bff", mult: "#b07bff" };
+      const zoneColor = ECH_PALETTE.zone;   // ★ ui-merge2：配色单一出处（renderBuffTimeline 与色带同源）
       let html = "";
       for (const b of rows) {
         const left = (b.start / totalT * 100).toFixed(1);
         const width = Math.max(0.5, (b.end - b.start) / totalT * 100).toFixed(1);
-        const color = (b.chr === "*") ? "#9aa9bd" : (_teamColsCN[chrCN(b.chr)] || zoneColor[b.zone] || "#5ec8e6");
+        const color = (b.chr === "*") ? "#7f9799" : (_teamColsCN[chrCN(b.chr)] || zoneColor[b.zone] || "#8fd8cf");
         const tags = b.inSkills.map(ev => { const _d = skillDef(ev.chr, ev.skill); return `<span class="mtag" style="border-color:${color}55;color:${color}" title="${ev.chr}·${_d.name}(${_d.type}/${_d.elem})">${ev.t.toFixed(1)}s ${charPrefix(ev.chr)}${_d.name}</span>`; }).join("");
         html += `<div class="buff-row">
       <div class="buff-name"><span class="dot" style="background:${color}"></span>${b.name}<span class="buff-zone">${zoneLabel[b.zone] || b.zone} · 触发：${b.who}${b.skills ? ("·" + b.skills.join("/")) : (b.skill !== "任意" ? "·" + b.skill : "")} ${b.dur >= 999 ? "常驻" : `${b.dur}s`}</span></div>

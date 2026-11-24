@@ -20107,12 +20107,13 @@ ${INJ}
           type: o.series[0].type, radius: o.series[0].radius });
       }
       // 独立算出「应该画什么」（照 mkPie 的口径重写一遍，不调 mkPie、不碰 PieReuse）
-      var TP = { "普攻": "#5ec8e6", "重击": "#e8a33d", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c", "变奏": "#9a7bff", "协奏": "#f4c26a", "声骸": "#7fd6c0", "其他": "#9aa9bd" };
-      var EP = { "衍射": "#e8a33d", "热熔": "#e26d5c", "冷凝": "#5ec8e6", "导电": "#b07bff", "湮灭": "#9a7bff", "气动": "#63c7a8" };
-      var CC = ["#e8a33d", "#5ec8e6", "#63c7a8", "#9a7bff"];
+      // ★ ui-merge2：配色**不再在这里复制一份**（D173：断言不许验副本）—— 直接读页面上的生产件
+      //   window.ECH_PALETTE（曲线/三饼/色带共用的那一份），改配色时这里自动跟着走。
+      var _P = window.ECH_PALETTE;
+      var TP = _P.type, EP = _P.elem, CC = _P.chr, FALLBACK = _P.other;
       function wantOne(obj, pal){
         var d = Object.keys(obj || {}).filter(function(k){ return obj[k] > 0; }).map(function(k){ return [k, Math.round(obj[k])]; });
-        return JSON.stringify({ data: d, color: d.map(function(x){ return pal[x[0]] || "#9aa9bd"; }),
+        return JSON.stringify({ data: d, color: d.map(function(x){ return pal[x[0]] || FALLBACK; }),
           legend: d.map(function(x){ return x[0]; }), type: "pie", radius: ["42%", "68%"] });
       }
       function want(ag){
