@@ -1710,6 +1710,247 @@
     ::-webkit-scrollbar-track {
       background: transparent
     }
+
+    /* ============================================================================
+       UI 合并（2026-11-25 · 按 v6 草稿契约落地）· C 组 + 布局
+         顶栏 48px 常驻 / 左侧 288px 常驻配置栏（独立滚动）/ 主区 / 吸顶条 ≤56px
+         左栏三组：声骸（展开）· 套装（折叠）· 武器（折叠）· 目标（折叠）
+       ★ 红线：零新增 box-shadow / filter / backdrop-filter；
+               一律只增不改（既有选择器除了 .topbar-inner 的尺寸外一个字没动）
+       ★ 吸顶条里的迷你曲线用 `.stickbar .mini` 收窄作用域
+         （草稿里那条全局 `.mini{display:block;height:26px}` 会把左栏所有 .mini 表压成 26px）
+       ============================================================================ */
+    :root {
+      --side-w: 288px;
+      --top-h: 48px
+    }
+
+    /* ---- 顶栏压到 48px（原 ~66px）：内容一件不少，只是更紧 ---- */
+    .topbar-inner {
+      max-width: none;
+      height: 47px;
+      padding: 0 14px;
+      gap: 10px;
+      flex-wrap: nowrap
+    }
+
+    .topbar-inner .brand {
+      gap: 8px;
+      min-width: 0
+    }
+
+    .topbar-inner .brand .logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 15px
+    }
+
+    .topbar-inner .brand h1 {
+      font-size: 15px;
+      white-space: nowrap
+    }
+
+    .topbar-inner .brand .sub {
+      font-size: 10.5px;
+      margin-top: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 46vw
+    }
+
+    .topbar-inner .nav-toggle {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+      border-radius: 8px
+    }
+
+    .topbar-inner .cur-mod {
+      padding: 3px 10px;
+      font-size: 11px
+    }
+
+    /* ---- 左：288px 常驻配置栏（自己滚，不跟主区一起走） ---- */
+    .side {
+      position: fixed;
+      left: 0;
+      top: var(--top-h);
+      bottom: 0;
+      width: var(--side-w);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 10px 26px;
+      background: var(--bg2);
+      border-right: 1px solid var(--line);
+      z-index: 40
+    }
+
+    .side>.card {
+      margin: 0 0 10px
+    }
+
+    .side .card .card-h {
+      padding: 9px 11px;
+      gap: 7px;
+      align-items: flex-start
+    }
+
+    .side .card .card-h h2 {
+      font-size: 13px;
+      line-height: 1.5
+    }
+
+    .side .card .card-h .hint {
+      margin-left: auto;
+      font-size: 10px;
+      line-height: 1.4;
+      text-align: right
+    }
+
+    .side .card .card-b {
+      padding: 10px 11px
+    }
+
+    /* ---- 主区：让开左栏 ---- */
+    .main {
+      margin-left: var(--side-w);
+      min-width: 0
+    }
+
+    .main .wrap {
+      max-width: 1500px;
+      margin: 12px auto 0
+    }
+
+    /* ---- 吸顶条 ≤56px：总伤 + 迷你累计曲线 + 查看全部分析 + 挂锁二态 ---- */
+    .stickbar {
+      position: sticky;
+      top: var(--top-h);
+      z-index: 45;
+      background: linear-gradient(180deg, rgba(13, 17, 23, .99), rgba(13, 17, 23, .95));
+      border-bottom: 1px solid var(--line)
+    }
+
+    .sb-in {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 22px;
+      min-width: 0
+    }
+
+    .sb-k {
+      color: var(--txt3);
+      font-size: 11.5px;
+      flex: 0 0 auto
+    }
+
+    .sb-v {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto
+    }
+
+    .sb-sub {
+      color: var(--txt3);
+      font-size: 11.5px;
+      flex: 0 0 auto;
+      white-space: nowrap
+    }
+
+    /* ★ 收窄作用域：只给吸顶条的迷你曲线（草稿是全局 .mini，会压坏左栏所有 .mini 表） */
+    .stickbar .mini {
+      width: min(340px, 28vw);
+      height: 26px;
+      display: block;
+      flex: 0 1 auto;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #0d151a
+    }
+
+    .stickbar .btn {
+      height: 26px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      flex: 0 0 auto
+    }
+
+    .sb-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto
+    }
+
+    .btn.lock {
+      border-color: #2b3b42;
+      color: var(--txt3);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .btn.lock.on {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(232, 163, 61, .10)
+    }
+
+    .btn.lock .ico-closed {
+      display: inline-block
+    }
+
+    .btn.lock .ico-open {
+      display: none
+    }
+
+    .btn.lock.on .ico-closed {
+      display: none
+    }
+
+    .btn.lock.on .ico-open {
+      display: inline-block
+    }
+
+    /* 挂锁关掉 = 不吸顶（position:static），状态存独立 localStorage 键，不进存档 */
+    body.stick-off .stickbar {
+      position: static;
+      border-bottom-style: dashed;
+      background: transparent
+    }
+
+    body.stick-off .stickbar .sb-v {
+      color: var(--txt2)
+    }
+
+    body.stick-off .stickbar .mini {
+      opacity: .75
+    }
+
+    /* 窄屏：左栏收窄（不新增移动端样式，只改宽度变量） */
+    @media (max-width:1300px) {
+      :root {
+        --side-w: 260px
+      }
+
+      .topbar-inner .brand .sub {
+        display: none
+      }
+    }
+
+    @media (max-width:1100px) {
+      :root {
+        --side-w: 236px
+      }
+    }
   </style>
 </head>
 
@@ -1739,6 +1980,83 @@
     <div class="nav-body" id="navBody"></div>
   </nav>
   <button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">▲</button>
+
+  <!-- ============================================================================
+       ★ UI 合并（C/D 组）：左侧 288px 常驻配置栏（自己滚）
+         三组：声骸（展开）· 套装 / 武器 / 目标（折叠，点标题展开）
+         这四块原先在 .grid 里，容器 id 一个都没改 ⇒ renderTargetPanel / renderEchoPanel /
+         renderWeaponPanel / renderSetPanel / toggleCard 全部零改动。
+       ============================================================================ -->
+  <aside class="side" id="sideBar">
+    <!-- 声骸配置面板 -->
+    <div class="card collapsible" id="secEcho">
+      <div class="card-h" onclick="toggleCard('secEcho')">
+        <h2>声骸配置</h2><span class="hint">主/副词条 + 套装（按角色保存，换配队自动复用）</span>
+      </div>
+      <div class="card-b" id="echoPanel"></div>
+    </div>
+
+    <!-- P5b：声骸套装（独立模块） -->
+    <div class="card collapsible" id="secSet">
+      <div class="card-h" onclick="toggleCard('secSet')">
+        <h2>声骸套装</h2>
+        <span class="hint">2件套 / 5件套 / 首位声骸及其加成</span>
+      </div>
+      <div class="card-b" id="setPanel"></div>
+    </div>
+
+    <!-- P5a：武器（独立模块） -->
+    <div class="card collapsible" id="secWeapon">
+      <div class="card-h" onclick="toggleCard('secWeapon')">
+        <h2>武器</h2>
+        <span class="hint">武器名 → 白值 / 副词条 / 1~5 阶谐振效果（跟随当前角色）</span>
+      </div>
+      <div class="card-b" id="weaponPanel"></div>
+    </div>
+
+    <!-- 目标（敌人）配置 -->
+    <div class="card collapsible" id="secTarget">
+      <div class="card-h" onclick="toggleCard('secTarget')">
+        <h2>目标（敌人）</h2>
+        <span class="hint">等级（防御区按等级推导）/ 防御提升 / 各属性抗性 / 免伤 —— 直接进总伤；默认 = 旧口径</span>
+      </div>
+      <div class="card-b" id="targetPanel"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <!-- ★ 吸顶条（≤56px）：总伤害 + 迷你累计曲线 + 查看全部分析 + 挂锁二态
+         挂锁状态存独立 localStorage 键 `ui.stick`，★ 不碰 saveState() / SAVE_VER -->
+    <div class="stickbar" id="stickBar">
+      <div class="sb-in">
+        <span class="sb-k">总伤害</span>
+        <span class="sb-v" id="sbTotal">—</span>
+        <span class="sb-sub" id="sbSub">DPS — · — 段 · —s</span>
+        <svg class="mini" id="miniCum" viewBox="0 0 340 26" preserveAspectRatio="none"
+          aria-label="累计总伤害迷你曲线">
+          <path id="miniArea" d="" fill="rgba(232,163,61,.15)"></path>
+          <path id="miniLine" d="" fill="none" stroke="#e8c281" stroke-width="1.6" stroke-linejoin="round"></path>
+        </svg>
+        <span class="sb-right">
+          <button class="btn" onclick="openFullAnalysis()"
+            title="打开完整分析：累计曲线 + 时间轴过滤 / 三饼明细 / 说明书二三段">查看全部分析 →</button>
+          <button class="btn lock on" id="btnLock" onclick="toggleStick()"
+            title="吸顶中：滚动时这条始终可见。点一下改为「不吸顶」（状态记在本机，不进存档）">
+            <svg class="ico ico-closed" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+              <path
+                d="M8 1a3.2 3.2 0 0 1 3.2 3.2V6H13v7.2A1.8 1.8 0 0 1 11.2 15H4.8A1.8 1.8 0 0 1 3 13.2V6h1.8V4.2A3.2 3.2 0 0 1 8 1Zm0 1.5A1.7 1.7 0 0 0 6.3 4.2V6h3.4V4.2A1.7 1.7 0 0 0 8 2.5Z"
+                fill="currentColor" />
+            </svg>
+            <svg class="ico ico-open" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+              <path
+                d="M8 1a3.2 3.2 0 0 1 3.2 3.2h-1.5A1.7 1.7 0 0 0 6.3 4.2V6H13v7.2A1.8 1.8 0 0 1 11.2 15H4.8A1.8 1.8 0 0 1 3 13.2V6h1.8V4.2A3.2 3.2 0 0 1 8 1Z"
+                fill="currentColor" />
+            </svg>
+            <span id="lockTxt">吸顶</span>
+          </button>
+        </span>
+      </div>
+    </div>
 
   <div class="wrap">
     <div class="notice">
@@ -1831,40 +2149,8 @@
         <!-- KPI -->
         <div class="kpis" id="kpiArea"></div>
 
-        <!-- 目标（敌人）配置 -->
-        <div class="card collapsible" id="secTarget" style="margin-bottom:16px">
-          <div class="card-h" onclick="toggleCard('secTarget')">
-            <h2>目标（敌人）</h2>
-            <span class="hint">等级（防御区按等级推导）/ 防御提升 / 各属性抗性 / 免伤 —— 直接进总伤；默认 = 旧口径</span>
-          </div>
-          <div class="card-b" id="targetPanel"></div>
-        </div>
-
-        <!-- 声骸配置面板 -->
-        <div class="card collapsible" id="secEcho" style="margin-bottom:16px">
-          <div class="card-h" onclick="toggleCard('secEcho')">
-            <h2>声骸配置</h2><span class="hint">主/副词条 + 套装（常驻面板，按角色保存，换配队自动复用）</span>
-          </div>
-          <div class="card-b" id="echoPanel"></div>
-        </div>
-
-        <!-- P5a：武器（独立模块） -->
-        <div class="card collapsible" id="secWeapon" style="margin-top:16px">
-          <div class="card-h" onclick="toggleCard('secWeapon')">
-            <h2>武器</h2>
-            <span class="hint">母：武器名 → 子：白值 / 副词条 / 1~5 阶谐振效果（跟随当前角色）</span>
-          </div>
-          <div class="card-b" id="weaponPanel"></div>
-        </div>
-
-        <!-- P5b：声骸套装（独立模块） -->
-        <div class="card collapsible" id="secSet" style="margin-top:16px">
-          <div class="card-h" onclick="toggleCard('secSet')">
-            <h2>声骸套装</h2>
-            <span class="hint">母：套装 → 子：2件套 / 5件套 / 首位声骸及其加成</span>
-          </div>
-          <div class="card-b" id="setPanel"></div>
-        </div>
+        <!-- ★ UI 合并：目标 / 声骸 / 武器 / 套装 四块已搬到左侧常驻配置栏（#sideBar），
+             容器 id 未改 ⇒ 渲染函数零改动；主区只留结果与分析。 -->
 
         <!-- 配装计算说明书（实时推导，数据来自当前配置） -->
         <div class="card collapsible" id="secCalc" style="margin-bottom:16px">
@@ -2081,6 +2367,8 @@
     <b>免责声明：</b>本工具为交互式伤害模拟模板。内置的赞菲守数值取自《赞菲守_珂折守_椿洛守伤害对比.xlsx》示范表与角色 buff 档案；
     技能倍率、前后摇耗时、buff 持续时间为示例校准值，供验证计算逻辑与可视化效果，实际配装请以游戏内数值为准。产出为本地 HTML，可离线打开。
   </div>
+  </main>
+  <!-- /mainArea -->
 
   <!-- ===== 数据文件（P1：外部化，改文件即生效）===== -->
   <script src="data/角色-面板.js"></script>
@@ -2292,6 +2580,9 @@
     //  【可折叠模块】点标题栏收起 / 展开，状态记忆在 localStorage
     // ============================================================
     const FOLD_KEY = "ww_fold_v1";
+    // ★ UI 合并（2026-11-25）：左栏三组默认折叠（套装 / 武器 / 目标）。
+    //   有存档态时以用户选择为准（`st[id]` 存在就听它的），旧档没有这几项 ⇒ 走默认。
+    const FOLD_DEFAULT_OFF = { secSet: 1, secWeapon: 1, secTarget: 1 };
     function foldState() {
       try { return JSON.parse(localStorage.getItem(FOLD_KEY) || "{}"); } catch (e) { return {}; }
     }
@@ -2299,7 +2590,8 @@
       const st = foldState();
       document.querySelectorAll(".card.collapsible").forEach(function (c) {
         if (!c.id) return;
-        if (st[c.id]) c.classList.add("collapsed"); else c.classList.remove("collapsed");
+        var on = (c.id in st) ? !!st[c.id] : !!FOLD_DEFAULT_OFF[c.id];
+        if (on) c.classList.add("collapsed"); else c.classList.remove("collapsed");
       });
     }
     function toggleCard(id) {
@@ -14934,6 +15226,7 @@
       buildCalcSheet();
       renderKPI(res, ag);
       renderCum(res);
+      stickSync(res);       // ★ UI 合并：吸顶条（总伤 / 段数 / 迷你累计曲线）—— 只读 res，不碰任何乘区
       renderPies(ag);
       if (typeof renderHarmPanel === "function") renderHarmPanel();   // 回填「本次轴」偏谐值槽读数（LAST_RES 已更新）
       const maxT = axis.length ? axis[axis.length - 1].t : 30;
@@ -14982,6 +15275,77 @@
       if (typeChart) typeChart.resize();
       if (elemChart) elemChart.resize();
     });
+
+    /* ==================== 吸顶条（总伤 + 迷你累计曲线 + 挂锁二态） ==================== */
+    // ★ UI 合并（2026-11-25）：挂锁状态存**独立 localStorage 键** `ui.stick`
+    //   —— 不碰 saveState() / loadState() / SAVE_VER（存档格式一位不变）。
+    const STICK_KEY = "ui.stick";
+    function stickStateOn() {
+      try { return localStorage.getItem(STICK_KEY) !== "off"; } catch (e) { return true; }
+    }
+    function applyStick() {
+      var on = stickStateOn();
+      document.body.classList.toggle("stick-off", !on);
+      var b = document.getElementById("btnLock");
+      if (b) {
+        b.classList.toggle("on", on);
+        b.title = on ? "吸顶中：滚动时这条始终可见。点击改为「不吸顶」（状态记在本机，不进存档）"
+          : "不吸顶：随页面滚走。点击重新吸顶（状态记在本机，不进存档）";
+      }
+      var t = document.getElementById("lockTxt");
+      if (t) t.textContent = on ? "吸顶" : "不吸顶";
+    }
+    function toggleStick() {
+      try { localStorage.setItem(STICK_KEY, stickStateOn() ? "off" : "on"); } catch (e) { }
+      applyStick();
+    }
+    // 迷你曲线：签名只依赖数据（res.cumSeries），不读布局 ⇒ 不用监听 resize、不引起逐帧重排
+    var _miniSig = "";
+    function miniDraw(res) {
+      var line = document.getElementById("miniLine"), area = document.getElementById("miniArea");
+      if (!line) return;
+      var cs = (res && res.cumSeries) ? res.cumSeries : [];
+      if (cs.length < 2) { line.setAttribute("d", ""); if (area) area.setAttribute("d", ""); return; }
+      var W = 340, H = 26, pad = 2, tMax = 0, cMax = 0;
+      for (var i = 0; i < cs.length; i++) {
+        if (cs[i].t > tMax) tMax = cs[i].t;
+        if (cs[i].cum > cMax) cMax = cs[i].cum;
+      }
+      if (!(tMax > 0) || !(cMax > 0)) { line.setAttribute("d", ""); if (area) area.setAttribute("d", ""); return; }
+      var d = "", xs = [];
+      for (var j = 0; j < cs.length; j++) {
+        var x = pad + (cs[j].t / tMax) * (W - pad * 2);
+        var y = H - pad - (cs[j].cum / cMax) * (H - pad * 2);
+        d += (j ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+        xs.push([x.toFixed(1), y.toFixed(1)]);
+      }
+      line.setAttribute("d", d);
+      if (area) {
+        area.setAttribute("d", "M" + xs[0][0] + " " + (H - pad) + " L" + d.slice(1)
+          + " L" + xs[xs.length - 1][0] + " " + (H - pad) + " Z");
+      }
+    }
+    function stickSync(res) {
+      var tv = document.getElementById("sbTotal"), sv = document.getElementById("sbSub");
+      if (tv) tv.textContent = (res && isFinite(res.cum))
+        ? res.cum.toLocaleString("zh-CN", { maximumFractionDigits: 0 }) : "—";
+      if (sv && res) {
+        var n = (res.hits || []).filter(function (h) { return h.dmg > 0; }).length;
+        sv.textContent = "DPS " + Math.round((res.cum || 0) / (res.duration || 1)).toLocaleString("zh-CN")
+          + " · " + n + " 段 · " + (res.duration || 0).toFixed(1) + "s";
+      }
+      miniDraw(res);
+    }
+    function openFullAnalysis() {
+      // ⚠ 完整分析抽屉（D5）下一批替换为「抽屉 + ECharts 懒初始化 + resize」；
+      //    本批先落到分析区（曲线/饼图/说明书都在主区，功能一件不少）。
+      var el = document.getElementById("secCum");
+      if (!el) return;
+      var bar = document.querySelector(".topbar"), sb = document.getElementById("stickBar");
+      var off = (bar ? bar.offsetHeight : 48) + (sb ? sb.offsetHeight : 53) + 10;
+      var top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
+      window.scrollTo({ top: top, behavior: "smooth" });
+    }
 
     /* ==================== 模块导航（左上角抽屉） ==================== */
     const NAV_MODULES = [
@@ -15034,6 +15398,9 @@
       navSetActive(navCurrentId());
     }
 
+    // ★ UI 合并：左栏（#sideBar）里的模块是常驻的，不参与「当前模块」判定，导航也只滚左栏自己
+    function inSideBar(el) { return !!(el && el.closest && el.closest("#sideBar")); }
+
     function navSetActive(id) {
       const box = document.getElementById("navBody");
       if (box) Array.prototype.forEach.call(box.querySelectorAll(".nav-item"), function (el) {
@@ -15052,7 +15419,7 @@
       let cur = "", best = -Infinity;
       for (let i = 0; i < NAV_FLAT.length; i++) {
         const el = document.getElementById(NAV_FLAT[i].id);
-        if (!el) continue;
+        if (!el || inSideBar(el)) continue;          // ★ 左栏常驻模块不参与判定
         const t = el.getBoundingClientRect().top;
         if (t <= line && t > best) { best = t; cur = NAV_FLAT[i].id; }
       }
@@ -15064,7 +15431,7 @@
         let vb = -Infinity, vid = cur;
         for (let i = 0; i < NAV_FLAT.length; i++) {
           const el = document.getElementById(NAV_FLAT[i].id);
-          if (!el) continue;
+          if (!el || inSideBar(el)) continue;        // ★ 同上
           const r = el.getBoundingClientRect();
           const vis = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, line);
           if (vis > vb) { vb = vis; vid = NAV_FLAT[i].id; }
@@ -15089,8 +15456,21 @@
     function navGoto(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      // ★ UI 合并：左栏常驻模块 —— 只滚左栏自己，不动主区、不碰 window 滚动
+      if (inSideBar(el)) {
+        const box = document.getElementById("sideBar");
+        if (box) {
+          const boxTop = box.getBoundingClientRect().top;
+          const to = Math.max(0, el.getBoundingClientRect().top - boxTop + box.scrollTop - 10);
+          box.scrollTo({ top: to, behavior: "smooth" });
+        }
+        navSetActive(id);
+        el.classList.remove("nav-flash"); void el.offsetWidth; el.classList.add("nav-flash");
+        if (window.matchMedia("(max-width:640px)").matches) navClose();
+        return;
+      }
       const bar = document.querySelector(".topbar");
-      const off = (bar ? bar.offsetHeight : 60) + 12;
+      const off = (bar ? bar.offsetHeight : 60) + (document.getElementById("stickBar") ? 52 : 0) + 12;
       const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
       navLock = true; navSetActive(id);
       el.classList.remove("nav-flash"); void el.offsetWidth; el.classList.add("nav-flash");
@@ -15141,6 +15521,7 @@
     }
     initNav();
     applyFold();          // 恢复各模块的折叠状态（localStorage）
+    applyStick();         // ★ UI 合并：吸顶条挂锁二态（独立键 ui.stick，不进存档）
   </script>
 
   <!-- 伤害构型明细浮窗 -->
