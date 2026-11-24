@@ -102,6 +102,11 @@ export async function openEngine() {
         };
         if (spec.mode) ECHO_CONFIG[k].mode = spec.mode;
         if (spec.er != null) ECHO_CONFIG[k].er = Number(spec.er);
+        // ★ v485（112 号 J-34）：spec.hb = 该角色的【谐度破坏增幅】点数手填（ECHO_CONFIG[k].harmBoost）。
+        //   为什么需要：hbAdd 类条目按**受益者**换算，而「施放者高 / 受益者低」这种成对卡必须能把两个人的
+        //   值拉开 —— 不写 = 不设该键 = 引擎缺省 10（旧口径一位不变）。
+        //   （这段注释不能写进下面的模板字符串 —— 反引号会截断 JS 字符串。）
+        if (spec.hb != null) ECHO_CONFIG[k].harmBoost = Number(spec.hb);
       })(${L(s)})`);
     }
     if (opts.bare) return;

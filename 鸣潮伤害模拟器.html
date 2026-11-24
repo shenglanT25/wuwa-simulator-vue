@@ -4012,7 +4012,13 @@
       //   ★ 只在 `Engine.Damage.hit` 内部有真值（命中内的 `before` / `beforeHit` 两档读得到）；
       //     其它档（pre/post/afterEffects/manual）读到的恒为 0 —— schema-check S5 把「panel.* 写在别的档」当硬错误。
       let _PANEL_CTX = null;
-      const _ZERO_PANEL = { life: 0, lifeBase: 0, atk: 0, def: 0, crit: 0, cdm: 0, er: 0 };
+      //   ★ v485（112 号 J-34 · 方案 A）：补第 8 项 `hb` = 本击**受益者本人**的【谐度破坏增幅】点数
+      //     （`ECHO_CONFIG[chr].harmBoost`，缺省 10 —— 与命中尾部 `_hb` 同一算式，见 `_hbOf`）。
+      //     为什么需要：`harmBoost` 这个 env 变量只在 `hitAdds`（before / beforeHit）里被喂真值，
+      //     `pre`/`post` 档恒 0；而 J-34「其每点谐度破坏增幅还会使攻击额外提升0.3%」必须按**受益者**读
+      //     ⇒ 让面板快照带上它，`before`/`beforeHit` 的规则就能写 `panel.hb`。
+      //     ⚠ 一样只在命中内有真值：别的档读到的是 `_ZERO_PANEL.hb = 0`（schema-check S5 的 PANEL_API 判硬错误）。
+      const _ZERO_PANEL = { life: 0, lifeBase: 0, atk: 0, def: 0, crit: 0, cdm: 0, er: 0, hb: 0 };
       // ★ v418 迁移批 4-4（26 号 §4.28 D100）：**效应结算返回值视图**（表达式变量 `settle.*`）——
       //   以前 `TL.applyEffects` 的返回值只在引擎里被直接读（`_ap.burst`），声明侧一个字都看不到，
       //   于是「读本次结算了什么 / 结算了几层 / 有没有触发」这类机制只能写成引擎内联。
@@ -6126,9 +6132,26 @@
          保证「当前受益者本人就穿着这套」⇒ 读 `panelEROf(chr)`，用与触发遍**同一份** `erConvValue()` 换算。
          三处读者共用本函数（主 switch ＋ 尾部两处补算循环：`skilldeep`、带 type 的 `vuln`）。 */
       const zoneValOf = function (bb) {
-        return (selfSetOnly(bb) && bb.erConv)
+        let _v = (selfSetOnly(bb) && bb.erConv)
           ? erConvValue((typeof panelEROf === "function") ? panelEROf(chr, activeBuffs) * 100 : 100, bb.erConv)
           : bb.value;
+        // ★ v485（112 号 J-34）：`hbAdd:{per,cap}` = 「受益者本人的每点谐度破坏增幅 → 本乘区再加 per，
+        //   上限 cap」——**逐受益者换算**的第二条，形状与上面 `erConv` 那半**同源**（v466 D156：
+        //   「本击读到的值」的唯一出处就是这里；`erConv` 读受益者面板 ER，`hbAdd` 读受益者面板谐度破坏增幅）。
+        //   为什么必须在命中遍算：这类条目的受益者（`forNext` 的那一位 / 队伍型里的任何人）在**触发时刻**
+        //   还不确定，触发时刻能拿到的只有施放者自己那一份值（读错了主语 = v466 踩过的坑）。
+        //   ⚠ 主语读 `chr` = **本击的受益者本人**，不是条目归属者（`bb.chr` / `bb.instOf`）。
+        if (bb.hbAdd) {
+          _v += Math.min(Number(bb.hbAdd.cap), Number(bb.hbAdd.per) * _hbOf(chr));
+        }
+        return _v;
+      };
+      /* ★ v485（112 号 J-34）：【谐度破坏增幅】点数的**唯一算式**（D156）——
+         三处读者：面板快照 `panel.hb`（上面 `Mech.setPanel`）、`hbAdd` 换算（本函数）、命中尾部的 `_hb`
+         （集谐干涉 / 谐度破坏处决）。口径与 v402 迁移批 2-5 一致：`ECHO_CONFIG[chr].harmBoost`，缺省 10。 */
+      const _hbOf = function (c) {
+        const e = ECHO_CONFIG[c] || {};
+        return (e.harmBoost !== undefined) ? Number(e.harmBoost) : 10;
       };
       for (const b of activeBuffs) {
         // onlySkills = 该 buff 只对指定技能生效（与 skills=触发条件 区分）
@@ -6277,6 +6300,9 @@
           crit: ((_pSelf.crit || 0) + crit),
           cdm: ((_pSelf.cdm || 0) + cdm),
           er: (typeof panelEROf === "function") ? Number(panelEROf(chr)) || 0 : 0,
+          // ★ v485（112 号 J-34 · 方案 A）：受益者本人的【谐度破坏增幅】点数进面板快照（`panel.hb`）。
+          //   唯一算式 = `_hbOf()`（与命中尾部的 `_hb`、`zoneValOf` 的 `hbAdd` 同源，D156）。
+          hb: _hbOf(chr),
         });
         const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
         // ★ v400（校验盲区 2）：加算侧乘区**按词表白名单**核对 —— 词表在 data\枚举-乘区.js（唯一来源）。
@@ -6476,7 +6502,7 @@
       const redF = 1 - targetDmgRed();
       // 最终伤害区：集谐干涉 = 谐度破坏增幅 × 0.12% × 层数（自动从 ECHO_CONFIG 取）
       const _ecfg = ECHO_CONFIG[chr] || {};
-      const _hb = _ecfg.harmBoost !== undefined ? _ecfg.harmBoost : 10;
+      const _hb = _hbOf(chr);   // ★ v485：与 `panel.hb` / `hbAdd` 共用同一份算式（`_hbOf`，D156）
       // 集谐干涉：官方「只有集谐响应角色吃，每点谐度破坏增幅 = 0.12% 最终伤害/层」
       //   层数 = 1 + 队伍中集谐响应角色数（opts.jxLayers 由 runSimulation 传入；直接调用时退回配置值）
       const _cJx = CHARS[chr] || {};
@@ -8225,7 +8251,14 @@
         if (buffMap.size) {
           for (const [_bidL, _bL] of [...buffMap]) {
             if (!_bL.untilLeave) continue;
-            const _ownL = chrCN(_bL.chr);
+            // ★ v485（112 号 J-34）：**通配条目的归属者**取 `instOf`（= 开这条窗的施放者）。
+            //   为什么：`untilLeave` 的闭合点一直是「**条目归属者**再次登场」，而 `chr:"*"` 的条目
+            //   `chr` 是字面量 `"*"` ⇒ `chrCN("*") === ev.chr` 恒 false ⇒ 这条判据**永远不会闭合**
+            //   （= 写进去没人读的死字段，D298 同族）。带上 `{chr}` id 模板的条目在实例化那一刻
+            //   已经把施放者记进 `instOf`（v472/v474），这里直接用它。
+            //   ⚠ 纯增量：既有 4 条 `untilLeave` 全是**绑角色名**的条目（漂泊者-导电/夏空/漂泊者-湮灭/坎特蕾拉），
+            //     `_bL.chr !== "*"` ⇒ 走的还是原来那一行，数字一位不动。
+            const _ownL = chrCN((_bL.chr === "*" && _bL.instOf) ? _bL.instOf : _bL.chr);
             if (!_bL._left) {
               if (chrCN(ev.chr) !== _ownL) _bL._left = true;
             } else if (chrCN(ev.chr) === _ownL) {

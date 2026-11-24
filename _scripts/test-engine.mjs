@@ -722,7 +722,10 @@ export async function runAll() {
     // v465：轻云出月 5 件套铺开到 19 个穿戴者（`qingyun_atk_*` 16 条新增 ＋ `lok_set_atk`/`zhe_set_atk` 补上
     //           `forNext:true`，原文「下一个登场的共鸣者」）⇒ 14 条变 32 条。**不是放宽**：这 18 条都是
     //           原文里明写「下一个登场」的套装条目（`_scripts\test-engine.mjs` C491 逐条守形状）。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 32;
+    // v485（112 号 J-44 / J-34）：+`yyynzw_p5_next`（幽夜隐匿之帷 p5 后半「使下一个登场角色湮灭属性伤害加成
+    //           提升15%」）与 +`ygyczy_p5_next_{chr}`（逆光跃彩之约 p5「下一个变奏技能登场的角色攻击提升15%」）
+    //           ⇒ 32 条变 **34 条**；两条都是原文逐字写「下一个…登场角色」的套装修辞，不是把近似条数放宽。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 34;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -23398,6 +23401,9 @@ ${INJ}
         weapon: s.weapon || 1, echo4c: s.echo4c !== false, chain: s.chain || 0, subTier: s.subTier || 7 };
       if (s.mode) o.mode = s.mode;
       if (s.er != null) o.er = Number(s.er);
+      // ★ v485（112 号 J-34）：spec.hb = 该角色的【谐度破坏增幅】点数（ECHO_CONFIG[k].harmBoost）。
+      //   与 _scripts/baseline/core.mjs 的 installPanels 同一口径；不写 = 不设该键 = 引擎缺省 10。
+      if (s.hb != null) o.harmBoost = Number(s.hb);
       ECHO_CONFIG[s.key] = o; }); })(${JSON.stringify(specs)})`);
     const lit = JSON.stringify(prev);
     try { return fn(); }
@@ -23928,12 +23934,16 @@ ${INJ}
       //   `xjtdzl_p3a_{chr}`（3 件套 p3 前半：施放声骸技能后 重击+30%/4s）与 `mtyxzd_p2_{chr}`
       //   （2 件套「生命提升10%」，p2 不含属性名 ⇒ `echoBonus()` 通道结构性失效，必须落条目）
       //   ⇒ 通配条目 25 → **27**、带 `wear` 的 9 → **11 条**（下面按排序后的形状比，不依赖定义顺序）
-      && sh504.oldCopies === 0 && sh504.wildN === 27
+      // ★ v485（112 号 J-44 / J-34）：本批又用同一条通用写法接入两条**队伍型**条目 ——
+      //   `yyynzw_p5_next`（p5 后半「下一登场角色湮灭 +15%/15s」）与 `ygyczy_p5_next_{chr}`
+      //   （p5 整套「下一变奏登场角色攻击 +15% + 谐度破坏增幅×0.3%（上限15%）/15s、换人即结束」）
+      //   ⇒ 通配条目 27 → **29**、带 `wear` 的 11 → **13 条**（下面按排序后的形状比，不依赖定义顺序）
+      && sh504.oldCopies === 0 && sh504.wildN === 29
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
         RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c",
-        "nybs_own_{chr}", "xjtdzl_p3a_{chr}", "mtyxzd_p2_{chr}"].sort());
+        "nybs_own_{chr}", "xjtdzl_p3a_{chr}", "mtyxzd_p2_{chr}", "yyynzw_p5_next", "ygyczy_p5_next_{chr}"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -26234,6 +26244,279 @@ ${INJ}
       + `｜⑥卡侧 9 张=${cardOk522}（dzL1 ${c1 && c1.expect.cum} < dzL5 ${c5 && c5.expect.cum}；dzExpire ${c8 && c8.expect.cum} < dzRefresh ${c7 && c7.expect.cum}；dzLazy ${c10 && c10.expect.cum} < dzTeam ${c9 && c9.expect.cum}）`;
   } catch (e) { n522 = String(e.message); }
   add("C522", "通用块seq合并+xjtdzl p3后半(v484)", c522, n522);
+
+  //  C523 · `yyynzw` 幽夜隐匿之帷 p5 **后半** —— 「下一个登场角色」湮灭伤害加成 +15%/15s（v485 · 112 号 J-44）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`data\声骸-套装.js:27`）：「…**并使下一个登场角色湮灭属性伤害加成提升15%，持续15秒。**」
+  //  落地 = **静态条目** `yyynzw_p5_next`（`chr:"*"` + `wear:true` + `fromSet:"yyynzw"` + `skill:"延1"`
+  //         + `forNext:true` + `zone:"elem"` + `elemType:"湮灭"` + `value:0.15` + `dur:15`），本批**不改 html**。
+  //  判据五组：①形状／②数字（受益面 + 只给下一位 + 15 秒窗口）／③主语（`wear`：施放者本人穿才开窗）／
+  //            ④反向自证（数据侧：摘 `wear` ⇒ ③ 白吃；摘 `forNext` ⇒ ② 非下一位白吃）／⑤卡侧 5 张成对卡在册。
+  //  ⚠ 对照方式一律「**同一份面板**、只把触发那一行的延1 换成 a01」—— 面板一位不动 ⇒ 差值只可能来自这条窗
+  //     （D258：不用换套装当对照，因为本案的目标击可能正是穿戴者本人，换套装会把 p2 的 +10% 混进差值）。
+  let c523 = false, n523 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh523 = JSON.parse(run(`(function(){
+      var a = (window.DATA_BUFFS || []), b = null;
+      for (var i = 0; i < a.length; i++) if (a[i].id === 'yyynzw_p5_next') b = a[i];
+      var gates = a.filter(function(x){ return String(x.id || '').indexOf('yyynzw_own_') === 0; });
+      if (!b) return JSON.stringify({ missing: true, gates: gates.length });
+      return JSON.stringify({ missing: false, gates: gates.length, chr: b.chr, wear: b.wear === true,
+        fromSet: b.fromSet, skill: b.skill, dur: b.dur, zone: b.zone, elemType: b.elemType,
+        value: b.value, forNext: b.forNext === true, team: b.team === true, scope: b.scope || null,
+        forChr: b.forChr || null });
+    })()`));
+    const shape523 = !sh523.missing && sh523.chr === "*" && sh523.wear === true && sh523.fromSet === "yyynzw"
+      && sh523.skill === "延1" && sh523.dur === 15 && sh523.zone === "elem" && sh523.elemType === "湮灭"
+      && Math.abs(sh523.value - 0.15) < 1e-12 && sh523.forNext === true
+      && sh523.team === false && sh523.scope === null && sh523.forChr === null   // 不是队伍型、不是自身型
+      && sh523.gates === 0;                                                     // 无冗余门（S2 ④ 第二种合法形状）
+    // ---- ②/③ 数字：同一份面板，只把「丹瑾那一行的延1」换成 a01（= 不开窗）----
+    const dj523 = Object.assign({}, card470("丹瑾").panel.spec, { set: "yyynzw", chain: 0 });
+    const kt523 = Object.assign({}, card470("坎特蕾拉").panel.spec, { chain: 0 });
+    const ch523 = Object.assign({}, card470("椿").panel.spec, { chain: 0 });
+    const sa523 = Object.assign({}, card470("散华").panel.spec, { set: "chenri", chain: 0 });   // 她没穿这套
+    const sw523 = Object.assign({}, card470("散华").panel.spec, { set: "yyynzw", chain: 0 });   // 她自己穿（反向自证用）
+    const ax523 = (rows, cfgs) => withSpecs470(cfgs, () => axis470(rows.map(full470)));
+    const pk523 = (r, cn, sid) => (r.hits || []).filter((h) => h.chr === cn && h.sid === sid).pop() || {};
+    const dc523 = (r, cn, sid) => Number(pk523(r, cn, sid).dmgMult) || 0;
+    const R523 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk });
+    // ① 正半：丹瑾（穿 yyynzw）延1 @0.5 → 下一位登场的坎特蕾拉 a01@1.5 必须吃 +0.15
+    const r523on = ax523([R523(0.5, "丹瑾", "延1"), R523(1.5, "坎特蕾拉", "a01")], [dj523, kt523]);
+    const r523off = ax523([R523(0.5, "丹瑾", "a01"), R523(1.5, "坎特蕾拉", "a01")], [dj523, kt523]);
+    const dOn523 = dc523(r523on, "坎特蕾拉", "a01"), dOff523 = dc523(r523off, "坎特蕾拉", "a01");
+    const next523 = Math.abs((dOn523 - dOff523) - 0.15) < 1e-12
+      && has470(pk523(r523on, "坎特蕾拉", "a01"), "yyynzw_p5_next")      // 账本上有它
+      && !has470(pk523(r523off, "坎特蕾拉", "a01"), "yyynzw_p5_next");   // 不触发就没有
+    // ② 窗口内（10 秒）/ 过期（18 秒）成对
+    const r523in = ax523([R523(0.5, "丹瑾", "延1"), R523(10, "坎特蕾拉", "a01")], [dj523, kt523]);
+    const r523in0 = ax523([R523(0.5, "丹瑾", "a01"), R523(10, "坎特蕾拉", "a01")], [dj523, kt523]);
+    const r523ex = ax523([R523(0.5, "丹瑾", "延1"), R523(18, "坎特蕾拉", "a01")], [dj523, kt523]);
+    const r523ex0 = ax523([R523(0.5, "丹瑾", "a01"), R523(18, "坎特蕾拉", "a01")], [dj523, kt523]);
+    const win523 = Math.abs((dc523(r523in, "坎特蕾拉", "a01") - dc523(r523in0, "坎特蕾拉", "a01")) - 0.15) < 1e-12
+      && Math.abs(dc523(r523ex, "坎特蕾拉", "a01") - dc523(r523ex0, "坎特蕾拉", "a01")) < 1e-12
+      && !has470(pk523(r523ex, "坎特蕾拉", "a01"), "yyynzw_p5_next");
+    // ③ 只给下一位：坎特蕾拉之后登场的椿（湮灭）不吃
+    const r523nn = ax523([R523(0.5, "丹瑾", "延1"), R523(1.0, "坎特蕾拉", "a01"), R523(1.5, "椿", "z1")],
+      [dj523, kt523, ch523]);
+    const r523nn0 = ax523([R523(0.5, "丹瑾", "a01"), R523(1.0, "坎特蕾拉", "a01"), R523(1.5, "椿", "z1")],
+      [dj523, kt523, ch523]);
+    const notNext523 = Math.abs(dc523(r523nn, "椿", "z1") - dc523(r523nn0, "椿", "z1")) < 1e-12
+      && !has470(pk523(r523nn, "椿", "z1"), "yyynzw_p5_next");
+    // ④ 主语 = 施放者本人穿：散华（chenri）延1 → 下一位丹瑾（**她**穿着 yyynzw）不吃
+    const r523cw = ax523([R523(0.5, "散华", "延1"), R523(1.5, "丹瑾", "z11")], [sa523, dj523]);
+    const r523cw0 = ax523([R523(0.5, "散华", "a01"), R523(1.5, "丹瑾", "z11")], [sa523, dj523]);
+    const caster523 = Math.abs(dc523(r523cw, "丹瑾", "z11") - dc523(r523cw0, "丹瑾", "z11")) < 1e-12
+      && !has470(pk523(r523cw, "丹瑾", "z11"), "yyynzw_p5_next");
+    // ---- ⑤ 反向自证（数据侧，D244：改坏→判据必须翻、还原→逐位回起点）----
+    // ⚠ `bufReset470` 还原后会把 stash 删掉 ⇒ 每一步都必须自己 `bufStash470`（v485 实测：连着用第二次还原是空操作）
+    const patch523 = (patch, fn) => {
+      bufStash470("yyynzw_p5_next"); bufPatch470("yyynzw_p5_next", patch);
+      try { return fn(); } finally { bufReset470("yyynzw_p5_next"); }
+    };
+    // (a) 摘 `wear` ⇒ 语义退化「队里有人穿」⇒ 散华那条延1 白开窗、丹瑾白吃 +0.15（③ 必须翻）
+    const r523cwBug = patch523({ wear: null }, () =>
+      ax523([R523(0.5, "散华", "延1"), R523(1.5, "丹瑾", "z11")], [sa523, dj523]));
+    const bugWear523 = Math.abs((dc523(r523cwBug, "丹瑾", "z11") - dc523(r523cw0, "丹瑾", "z11")) - 0.15) < 1e-12
+      && has470(pk523(r523cwBug, "丹瑾", "z11"), "yyynzw_p5_next");
+    const r523cwBack = ax523([R523(0.5, "散华", "延1"), R523(1.5, "丹瑾", "z11")], [sa523, dj523]);
+    const backWear523 = Math.abs(dc523(r523cwBack, "丹瑾", "z11") - dc523(r523cw0, "丹瑾", "z11")) < 1e-12;
+    // (b) 摘 `forNext` ⇒ 受益面退化：条目变回**自身型**（`selfSetOnly` 成立）⇒ **非穿戴者**（椿）拿不到；
+    //     再补一刀 `forNext`→`team:true` ⇒ 真正的「全队白吃」，此时椿必须涨 +0.15。
+    const r523nnBug = patch523({ forNext: null }, () =>
+      ax523([R523(0.5, "丹瑾", "延1"), R523(1.0, "坎特蕾拉", "a01"), R523(1.5, "椿", "z1")], [dj523, kt523, ch523]));
+    const bugNext523 = Math.abs(dc523(r523nnBug, "椿", "z1") - dc523(r523nn0, "椿", "z1")) < 1e-12;   // 退化成自身型 ⇒ 0
+    const r523team = patch523({ forNext: null, team: true }, () =>
+      ax523([R523(0.5, "丹瑾", "延1"), R523(1.0, "坎特蕾拉", "a01"), R523(1.5, "椿", "z1")], [dj523, kt523, ch523]));
+    const team523 = Math.abs((dc523(r523team, "椿", "z1") - dc523(r523nn0, "椿", "z1")) - 0.15) < 1e-12;
+    const r523nnBack = ax523([R523(0.5, "丹瑾", "延1"), R523(1.0, "坎特蕾拉", "a01"), R523(1.5, "椿", "z1")],
+      [dj523, kt523, ch523]);
+    const backNext523 = Math.abs(dc523(r523nnBack, "椿", "z1") - dc523(r523nn0, "椿", "z1")) < 1e-12;
+    // (c) 自己穿的散华施放延1 ⇒ 照样开窗（证明 `wear` 没有把「本人穿」这条路一起挡住）
+    const r523sw = ax523([R523(0.5, "散华", "延1"), R523(1.5, "丹瑾", "z11")], [sw523, dj523]);
+    const selfOk523 = Math.abs((dc523(r523sw, "丹瑾", "z11") - dc523(r523cw0, "丹瑾", "z11")) - 0.15) < 1e-12;
+    const rev523 = bugWear523 && backWear523 && bugNext523 && team523 && backNext523 && selfOk523;
+    // ---- ⑥ 卡侧：5 张成对卡在册且关系对得上（吃侧 ≈ 79/74、三条反半精确 ×1）----
+    const cj523 = card470("丹瑾");
+    const cf523 = (id) => (cj523.comps || []).filter((c) => c.id === id)[0] || null;
+    const c1 = cf523("comp/丹瑾~坎特蕾拉/a01/yyNext");
+    const c2 = cf523("comp/丹瑾~坎特蕾拉~椿/z1/yyNotNext");
+    const c3 = cf523("comp/丹瑾~坎特蕾拉/a01/yyExpired");
+    const c4 = cf523("comp/丹瑾~坎特蕾拉/a01/yyInWindow");
+    const c5 = cf523("comp/丹瑾~散华/z11/yyCasterNoWear");
+    const cardOk523 = !!c1 && !!c2 && !!c3 && !!c4 && !!c5
+      && Math.abs(c1.expect.ratio - 79 / 74) < 1e-6 && Math.abs(c4.expect.ratio - 79 / 74) < 1e-6
+      && c2.expect.compare === "ratio-exact" && c2.expect.expectExact === 1 && Math.abs(c2.expect.ratio - 1) < 1e-12
+      && c3.expect.compare === "ratio-exact" && Math.abs(c3.expect.ratio - 1) < 1e-12
+      && c5.expect.compare === "ratio-exact" && Math.abs(c5.expect.ratio - 1) < 1e-12
+      && (c1.expect.targetBuffIds || []).indexOf("yyynzw_p5_next") >= 0
+      && (c2.expect.targetBuffIds || []).indexOf("yyynzw_p5_next") < 0
+      && (c5.expect.targetBuffIds || []).indexOf("yyynzw_p5_next") < 0;
+    c523 = shape523 && next523 && win523 && notNext523 && caster523 && rev523 && cardOk523;
+    n523 = `①形状：chr=${sh523.chr} wear=${sh523.wear} fromSet=${sh523.fromSet} skill=${sh523.skill} dur=${sh523.dur}`
+      + ` ${sh523.zone}/${sh523.elemType} value=${sh523.value} forNext=${sh523.forNext} team=${sh523.team} 门=${sh523.gates}`
+      + `｜②受益面(同一面板、延1→a01 对照)：下一位 ${dOff523.toFixed(12)} → ${dOn523.toFixed(12)}（差 ${(dOn523 - dOff523).toFixed(12)}，须恰 0.15）`
+      + ` 窗口内(10s) 差 ${(dc523(r523in, "坎特蕾拉", "a01") - dc523(r523in0, "坎特蕾拉", "a01")).toFixed(12)}（须 0.15）`
+      + ` 过期(18s) 差 ${(dc523(r523ex, "坎特蕾拉", "a01") - dc523(r523ex0, "坎特蕾拉", "a01")).toExponential(2)}（须 0）`
+      + ` 非下一位(椿) 差 ${(dc523(r523nn, "椿", "z1") - dc523(r523nn0, "椿", "z1")).toExponential(2)}（须 0）`
+      + `｜③主语：散华没穿/丹瑾穿 ⇒ 丹瑾 z11 差 ${(dc523(r523cw, "丹瑾", "z11") - dc523(r523cw0, "丹瑾", "z11")).toExponential(2)}（须 0）`
+      + `｜④反向：摘 wear ⇒ 差 ${(dc523(r523cwBug, "丹瑾", "z11") - dc523(r523cw0, "丹瑾", "z11")).toFixed(12)}（须 0.15）还原=${backWear523}`
+      + ` 摘 forNext ⇒ 椿差 ${(dc523(r523nnBug, "椿", "z1") - dc523(r523nn0, "椿", "z1")).toFixed(12)}（须 0：退化成自身型）`
+      + ` forNext→team ⇒ 椿差 ${(dc523(r523team, "椿", "z1") - dc523(r523nn0, "椿", "z1")).toFixed(12)}（须 0.15）还原=${backNext523}`
+      + ` 本人穿仍开窗=${selfOk523}`
+      + `｜⑤卡侧 5 张=${cardOk523}（yyNext ${c1 && c1.expect.ratio} / yyNotNext ${c2 && c2.expect.ratio} / yyExpired ${c3 && c3.expect.ratio} / yyInWindow ${c4 && c4.expect.ratio} / yyCasterNoWear ${c5 && c5.expect.ratio}）`;
+  } catch (e) { n523 = String(e.message); }
+  add("C523", "yyynzw p5后半:下一位登场湮灭+15%/15s(v485)", c523, n523);
+
+  //  C524 · `ygyczy` 逆光跃彩之约 p5 —— forNext + **受益者**谐度破坏增幅 + 换人提前结束（v485 · 112 号 J-34）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`data\声骸-套装.js:28`）：「角色施放延奏技能后，下一个变奏技能登场的角色攻击提升15%，
+  //    其每点谐度破坏增幅还会使攻击额外提升0.3%，上限15%，持续15秒，若切换至其他角色则该效果提前结束。」
+  //  落地 = 静态条目 `ygyczy_p5_next_{chr}`（wear + forNext + untilLeave + `zone:"atk"` value 0.15
+  //         + `hbAdd:{per:0.003, cap:0.15}`）；新原语 = **`hbAdd`**（`zoneValOf` 命中遍按受益者换算，方案 A）
+  //         + 面板快照第 8 项 `panel.hb` + `untilLeave` 通配条目取 `instOf` 当归属者。
+  //  判据六组：①形状／②数字（+0.18 / +0.30 / 上限）／③主语（按受益者、不按施放者）／
+  //            ④提前结束（施放者再登场 ⇒ 关窗）／⑤反向自证（cap → 999、删 hbAdd、删 untilLeave）／
+  //            ⑥面板装牙 `panel.hb`（beforeHit 有真值、hit/pre 恒 0）+ 卡侧 5 张。
+  //  ⚠ 「谐度破坏增幅」= `ECHO_CONFIG[chr].harmBoost`（缺省 10）；**不是**「偏谐值累积效率」（v466 J-27 的坑）。
+  let c524 = false, n524 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh524 = JSON.parse(run(`(function(){
+      var a = (window.DATA_BUFFS || []), b = null;
+      for (var i = 0; i < a.length; i++) if (String(a[i].id) === 'ygyczy_p5_next_{chr}') b = a[i];
+      if (!b) return JSON.stringify({ missing: true });
+      return JSON.stringify({ missing: false, id: b.id, chr: b.chr, wear: b.wear === true, fromSet: b.fromSet,
+        skill: b.skill, dur: b.dur, zone: b.zone, value: b.value, forNext: b.forNext === true,
+        untilLeave: b.untilLeave === true, team: b.team === true, hbPer: (b.hbAdd || {}).per, hbCap: (b.hbAdd || {}).cap,
+        hbKeys: Object.keys(b.hbAdd || {}).sort().join(',') });
+    })()`));
+    const shape524 = !sh524.missing && sh524.chr === "*" && sh524.wear === true && sh524.fromSet === "ygyczy"
+      && sh524.skill === "延1" && sh524.dur === 15 && sh524.zone === "atk" && Math.abs(sh524.value - 0.15) < 1e-12
+      && sh524.forNext === true && sh524.untilLeave === true && sh524.team === false
+      && Math.abs(sh524.hbPer - 0.003) < 1e-12 && Math.abs(sh524.hbCap - 0.15) < 1e-12
+      && sh524.hbKeys === "cap,per"
+      && String(sh524.id).indexOf("{chr}") >= 0;   // 模板 ⇒ triggerBuffs 记 instOf（untilLeave 的归属者）
+    // ---- ②/③/④ 数字（同一份面板，只动 hb 与轴行）----
+    const dj524 = (hb) => Object.assign({}, card470("丹瑾").panel.spec, { chain: 0 }, hb == null ? {} : { hb: hb });
+    const sh524cfg = (hb) => Object.assign({}, card470("散华").panel.spec, { set: "ygyczy", chain: 0 },
+      hb == null ? {} : { hb: hb });
+    const ax524 = (rows, cfgs) => withSpecs470(cfgs, () => axis470(rows.map(full470)));
+    const pk524 = (r, cn, sid) => (r.hits || []).filter((h) => h.chr === cn && h.sid === sid).pop() || {};
+    // ⚠ `axis470` 的 hit 视图只带 { t, chr, sid, dmg, mult, dmgMult, critExp, ids } —— **没有 atk**。
+    //   本组要的是「攻击桶加了 Δ」⇒ 用**同一技能同一面板**的 dmg（dmg ∝ atk，其余乘区两侧完全一致）。
+    const at524 = (r, cn, sid) => Number(pk524(r, cn, sid).dmg) || 0;
+    const R524 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk });
+    const NEXT524 = [R524(0.5, "散华", "延1"), R524(1.5, "丹瑾", "变1")];
+    const SOLO524 = [R524(1.5, "丹瑾", "变1")];
+    // 基准白值：丹瑾 变1 的 atk（无任何 window）
+    const shBase = ax524(SOLO524, [sh524cfg(10), dj524(10)]);
+    const a0 = at524(shBase, "丹瑾", "变1");
+    const at = (shHb, djHb) => at524(ax524(NEXT524, [sh524cfg(shHb), dj524(djHb)]), "丹瑾", "变1");
+    const a10 = at(10, 10), a50 = at(10, 50), a200 = at(10, 200), subj1 = at(50, 10), subj2 = at(10, 50);
+    // 白值推算：+Δ 直接进 atkPct ⇒ Δatk = 白值 × Δ（白值 = a0 / (1+P)，这里用两态差值反解，写成自适应式）
+    const dPct = (a) => (a - a0);
+    const num524 = Math.abs(dPct(a50) / dPct(a10) - (0.30 / 0.18)) < 1e-9   // 两档增量比 = 0.30/0.18（同一白值、线性）
+      && Math.abs((dPct(a50) / 0.30) - (dPct(a10) / 0.18)) < 1e-6         // 同一白值：Δ/系数 恒定 ⇒ 白值一致
+      && Math.abs(a200 - a50) < 1e-12                                     // 上限：hb 200 == hb 50（逐位相等）
+      && a50 > a10 + 1e-9 && a10 > a0 + 1e-9;                             // 两档都真的加上去了
+    const subj524 = Math.abs(subj1 - a10) < 1e-12      // 施放者 50 / 受益者 10 ⇒ 读**受益者**（= a10，不是 a50）
+      && Math.abs(subj2 - a50) < 1e-12                 // 施放者 10 / 受益者 50 ⇒ = a50
+      && Math.abs(a50 - a10) > 1e-9;                   // 两态必须真不同（否则本组无鉴别力）
+    // ④ 提前结束：散华 8.0s 再登场 ⇒ 9.0s 的 z11 不吃；没那一行 ⇒ 照吃
+    const zSolo = ax524([R524(9.0, "丹瑾", "z11")], [sh524cfg(10), dj524(10)]);
+    const zLeave = ax524([R524(0.5, "散华", "延1"), R524(1.0, "丹瑾", "变1"),
+      R524(8.0, "散华", "a01"), R524(9.0, "丹瑾", "z11")], [sh524cfg(10), dj524(10)]);
+    const zKeep = ax524([R524(0.5, "散华", "延1"), R524(1.0, "丹瑾", "变1"),
+      R524(9.0, "丹瑾", "z11")], [sh524cfg(10), dj524(10)]);
+    const z0 = at524(zSolo, "丹瑾", "z11"), zL = at524(zLeave, "丹瑾", "z11"), zK = at524(zKeep, "丹瑾", "z11");
+    // ⚠ z11 与 变1 的倍率不同 ⇒ 增量不能直接相减，一律比**比值**（同一份 atk 比例）
+    const atkR = a10 / a0;
+    const leave524 = Math.abs(zL - z0) < 1e-12                       // 关窗：与 solo 逐位相同
+      && Math.abs(zK / z0 - atkR) < 1e-12                            // 开窗：+同一份 atk 比例
+      && !has470(pk524(zLeave, "丹瑾", "z11"), "ygyczy_p5_next_散华")
+      && has470(pk524(zKeep, "丹瑾", "z11"), "ygyczy_p5_next_散华");
+    // ---- ⑤ 反向自证（数据侧，D244：改坏→判据翻、还原→逐位回起点）----
+    // ⚠ 每一步都要自己 stash（`bufReset470` 还原后会把 stash 删掉，连着用第二次还原是空操作 —— v485 实测）
+    const patch524 = (patch, fn) => {
+      bufStash470("ygyczy_p5_next_{chr}"); bufPatch470("ygyczy_p5_next_{chr}", patch);
+      try { return fn(); } finally { bufReset470("ygyczy_p5_next_{chr}"); }
+    };
+    const LEAVE524 = () => ax524([R524(0.5, "散华", "延1"), R524(1.0, "丹瑾", "变1"),
+      R524(8.0, "散华", "a01"), R524(9.0, "丹瑾", "z11")], [sh524cfg(10), dj524(10)]);
+    const a200bug = patch524({ hbAdd: { per: 0.003, cap: 999 } }, () => at(10, 200));   // 摘掉上限
+    const a200back = at(10, 200);
+    const n10no = patch524({ hbAdd: null }, () => [at(10, 10), at(10, 50)]);            // 整段换算不存在
+    const a10no = n10no[0], a50no = n10no[1];
+    const a50back = at(10, 50);
+    const zLbug = patch524({ untilLeave: null }, () => at524(LEAVE524(), "丹瑾", "z11")); // 提前结束不存在
+    const zLback = at524(LEAVE524(), "丹瑾", "z11");
+    const rev524 = true
+      && Math.abs(a200bug - a50) > 1e-9                            // cap 999 ⇒ hb 200 涨到 +0.75（不再是 +0.30）
+      && Math.abs(a200back - a50) < 1e-12                          // 还原后逐位回 a50
+      && Math.abs(a50no - a10no) < 1e-12                           // 删 hbAdd ⇒ hb 50 与 hb 10 完全同值（换算没了）
+      && (a10no < a10 - 1e-9)                                      // 且确实比有换算时小（量化那一半真的没了）
+      && Math.abs(a50back - a50) < 1e-12
+      && Math.abs(zLbug / z0 - atkR) < 1e-12                       // 删 untilLeave ⇒ 关窗失效（白吃 +0.18）
+      && Math.abs(zLback - z0) < 1e-12;
+    // ---- ⑥ 面板装牙：`panel.hb` 只在 before/beforeHit 有真值 ----
+    // ⚠ 基准必须在**同一份面板**下取（散华的武器谐振会给全队加属性 ⇒ 少装一个面板就不是同一个基准）
+    const hbHit = (hb) => withSpecs470([sh524cfg(10), dj524(hb)], () => axis470([full470(R524(1.5, "丹瑾", "变1"))]));
+    const a0p = at524(hbHit(10), "丹瑾", "变1");
+    const pn524 = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES['丹瑾'];
+      var n0 = S.rules.length;
+      window.__c524n = n0;
+      S.rules.push({ on: 'hit', phase: 'beforeHit', if: 'panel.hb >= 8', add: { atk: 0.5 }, why: 'v485 C524 自证' });
+      return JSON.stringify({ n0: n0 });
+    })()`));
+    const aHB10 = at524(hbHit(10), "丹瑾", "变1");
+    run(`(function(){ var S = window.DATA_STATES['丹瑾']; S.rules[S.rules.length - 1].if = 'panel.hb >= 800'; return 1; })()`);
+    const aHB10off = at524(hbHit(10), "丹瑾", "变1");
+    run(`(function(){ var S = window.DATA_STATES['丹瑾']; S.rules[S.rules.length - 1].if = 'panel.hb >= 8';
+      S.rules[S.rules.length - 1].phase = 'pre'; return 1; })()`);
+    const aHBpre = at524(hbHit(10), "丹瑾", "变1");
+    run(`(function(){ var S = window.DATA_STATES['丹瑾']; S.rules.length = window.__c524n; delete window.__c524n; return 1; })()`);
+    // panel.hb 真的按**受益者本人**取值：丹瑾 hb=10 时门 `panel.hb >= 8` 过（+0.5 atk 生效）、改门到 800 就不过
+    const panel524 = pn524.n0 > 0
+      && Math.abs(aHB10 - a0p) > 1e-9             // beforeHit 读到真值 ⇒ +0.5 atk 生效
+      && Math.abs(aHB10off - a0p) < 1e-12         // 门抬到 800 ⇒ 不生效（说明读到的确实是 10）
+      && Math.abs(aHBpre - a0p) < 1e-12;          // 同一句写到 hit/pre ⇒ `panel.hb` 恒 0 ⇒ 不生效（档位判据真的在）
+    // ---- ⑦ 卡侧：5 张成对卡在册 ----
+    const cs524 = card470("散华");
+    const cf524 = (id) => (cs524.comps || []).filter((c) => c.id === id)[0] || null;
+    const k1 = cf524("comp/散华~丹瑾/变1/ygNext");
+    const k2 = cf524("comp/散华~丹瑾/变1/ygHbHigh");
+    const k3 = cf524("comp/散华~丹瑾/变1/ygCap");
+    const k4 = cf524("comp/散华~丹瑾/z11/ygLeave");
+    const k5 = cf524("comp/散华~丹瑾/z11/ygKeep");
+    const cardOk524 = !!k1 && !!k2 && !!k3 && !!k4 && !!k5
+      && k1.expect.ratio > 1.07 && k1.expect.ratio < 1.08
+      && k2.expect.ratio > 1.12 && k2.expect.ratio < 1.13
+      && Math.abs(k3.expect.targetDmg - k2.expect.targetDmg) < 1e-6   // 上限：hb 200 == hb 50（绝对值判据）
+      && k4.expect.compare === "ratio-exact" && Math.abs(k4.expect.ratio - 1) < 1e-12
+      && k5.expect.ratio > 1.07 && k5.expect.ratio < 1.08
+      && (k1.expect.targetBuffIds || []).indexOf("ygyczy_p5_next_散华") >= 0
+      && (k4.expect.targetBuffIds || []).indexOf("ygyczy_p5_next_散华") < 0;
+    c524 = shape524 && num524 && subj524 && leave524 && rev524 && panel524 && cardOk524;
+    n524 = `①形状：id=${sh524.id} wear=${sh524.wear} fromSet=${sh524.fromSet} ${sh524.skill}/${sh524.dur}s ${sh524.zone}`
+      + ` value=${sh524.value} hbAdd={${sh524.hbPer}/${sh524.hbCap}} forNext=${sh524.forNext} untilLeave=${sh524.untilLeave}`
+      + `｜②数字：丹瑾 变1 dmg 基准 ${a0.toFixed(3)} → hb10 ${a10.toFixed(3)}（Δ ${dPct(a10).toFixed(3)}）`
+      + ` / hb50 ${a50.toFixed(3)}（Δ ${dPct(a50).toFixed(3)}，须 1.6667×hb10）/ hb200 ${a200.toFixed(3)}（须 == hb50，差 ${(a200 - a50).toExponential(2)}）`
+      + `｜③主语：施放者50/受益者10 ⇒ ${subj1.toFixed(3)}（须 == hb10 ${a10.toFixed(3)}）`
+      + ` 施放者10/受益者50 ⇒ ${subj2.toFixed(3)}（须 == hb50 ${a50.toFixed(3)}）`
+      + `｜④提前结束：z11 关窗 ${zL.toFixed(3)} == solo ${z0.toFixed(3)}（差 ${(zL - z0).toExponential(2)}）`
+      + ` 开窗 ${zK.toFixed(3)}（Δ ${(zK - z0).toFixed(3)}）`
+      + `｜⑤反向：cap→999 时 hb200 ${a200bug.toFixed(3)}（> hb50）/ 还原 ${a200back.toFixed(3)}`
+      + ` 删 hbAdd ⇒ hb10 ${a10no.toFixed(3)}、hb50 ${a50no.toFixed(3)}（须同值）/ 还原 ${a50back.toFixed(3)}`
+      + ` 删 untilLeave ⇒ 关窗 ${zLbug.toFixed(3)}（白吃 +0.18）/ 还原 ${zLback.toFixed(3)}`
+      + `｜⑥面板装牙：基准 ${a0p.toFixed(3)} ｜ beforeHit 门过 ⇒ ${aHB10.toFixed(3)}（Δ ${(aHB10 - a0p).toFixed(3)}）`
+      + ` 门抬到 800 ⇒ ${aHB10off.toFixed(3)}（Δ ${(aHB10off - a0p).toExponential(2)}）`
+      + ` 同一句写 hit/pre ⇒ ${aHBpre.toFixed(3)}（Δ ${(aHBpre - a0p).toExponential(2)}，panel.hb 恒 0）`
+      + `｜⑦卡侧 5 张=${cardOk524}（ygNext ${k1 && k1.expect.ratio} / ygHbHigh ${k2 && k2.expect.ratio} / ygCap ${k3 && k3.expect.ratio} / ygLeave ${k4 && k4.expect.ratio} / ygKeep ${k5 && k5.expect.ratio}）`;
+  } catch (e) { n524 = String(e.message); }
+  add("C524", "ygyczy p5:forNext+受益者谐度破坏增幅+换人结束(v485)", c524, n524);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

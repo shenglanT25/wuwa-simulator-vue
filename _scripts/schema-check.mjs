@@ -262,6 +262,19 @@ for (const b of BUFFS) {
     }
   }
   if (b.condText && !b.cond) warn("S1", `${where} 写了 condText 但没有 cond（判定不会发生）`);
+  // ★ v485（112 号 J-34）：`hbAdd` = 「受益者本人每点【谐度破坏增幅】→ 本乘区再加 per」，上限 cap。
+  //   换算唯一出处 = `Engine.Damage.hit` 的 `zoneValOf`（命中遍、主语 = 当时吃这条窗的人）。
+  //   没有它就会被写成「触发时按施放者读一次」—— 那正是 v466 踩过的主语错位，所以形状在这里当硬错误。
+  if (b.hbAdd !== undefined) {
+    const ha = b.hbAdd;
+    if (!ha || typeof ha !== "object" || Array.isArray(ha)) hard("S1", `${where} hbAdd 必须是对象 {per, cap}`);
+    else {
+      for (const k of Object.keys(ha)) if (k !== "per" && k !== "cap") hard("S1", `${where} hbAdd 有未知键 "${k}"（只有 per / cap；多写的没人读）`);
+      if (!isNum(Number(ha.per)) || !(Number(ha.per) > 0)) hard("S1", `${where} hbAdd.per 必须是正数（= 每点谐度破坏增幅换算到本乘区的系数）`);
+      if (!isNum(Number(ha.cap)) || !(Number(ha.cap) > 0)) hard("S1", `${where} hbAdd.cap 必须是正数（原文的「上限」）`);
+      if (Number(ha.cap) < Number(ha.per)) warn("S1", `${where} hbAdd.cap < per（1 点就顶到上限，检查是否写反）`);
+    }
+  }
   // ★ v415 迁移批 4-1：**段位门槛不许写在静态条目上** —— 它已搬到 `window.DATA_FIELDS[].gate`
   //   （「什么时候算生效」是队伍场地的属性，不是这条 buff 的属性，80 号 §4 的 D65/D67）。
   //   为什么是硬错误：引擎 `fieldGate()` 只读场地的 `gate`，条目上的 `starStage` 从此**没人读** ——
@@ -1214,8 +1227,36 @@ for (const g of (W.DATA_STATES_GENERIC || [])) {
 //   ③ `tick`：键白名单 + `every>0` + `untilRes`/`lastRes` 必须是**数字资源** + `hit.skill` 必须在技能库里
 //      （S2）。写错 = 永不跳或跳在错的地方。
 //   ④ `target.log` / `targets[].log`：账本明细（旧内联的 `effDetail.push`）形状 —— `from` 必填。
-const PANEL_API = ["life", "lifeBase", "atk", "def", "crit", "cdm", "er"];
+const PANEL_API = ["life", "lifeBase", "atk", "def", "crit", "cdm", "er", "hb"];
+      //   ★ v485（112 号 J-34）：`hb` = 本击受益者本人的【谐度破坏增幅】点数（`ECHO_CONFIG[chr].harmBoost`，
+      //     缺省 10）。**唯一算式** `_hbOf()`（html 命中内的 `_hbOf`：面板快照 / `hbAdd` 换算 / 集谐干涉 `_hb`
+      //     三处共用）。与其余 7 项同一约束：**只有 before / beforeHit 两档有真值**，别的档读到 `_ZERO_PANEL.hb = 0`
+      //     —— 所以本清单 + 上面那道 `ph` 判据就是它的「装牙」：写在 hit/pre、hit/after 等档 ⇒ 这里判**硬错误**。
+      //     ⚠ 别拿 `harmBoost`（env 变量）顶替：那个变量只在 `hitAdds` 里被喂真值、`pre`/`post` 档恒 0，
+      //       且它不是面板快照（「单位是点数」这一点两边一样，但读数时刻不同）。
 const SEQ_API = ["n", "max", "pairs", "codes", "count"];
+// ★ v485：**通用声明块**也要过 `panel.*` 这两道（档位 + 成员白名单）——
+//   v481 起 `DATA_STATES_GENERIC` 是合法声明来源，但它**不进**下面按角色的 `STATES` 循环 ⇒
+//   此前在通用块里写 `panel.hb`（或把成员拼成 `panel.lif`）**一道闸都过不去**（实测：往通用块塞一条
+//   `phase:"pre"` + `if:"panel.hb >= 8"` 的规则，schema-check 照样 exit 0）。本批补上，与按角色的那一份
+//   同源（同一份 `PANEL_API`、同一条 phase 判据，D173）。
+for (const g of (W.DATA_STATES_GENERIC || [])) {
+  const gtag = `DATA_STATES_GENERIC["${String((g && g.id) || "?")}"]`;
+  for (const [i, rule] of (g.rules || []).entries()) {
+    const strs = [rule.if].concat(_buffStrs(rule));
+    for (const bag of [rule.add, rule.use]) for (const v of Object.values(bag || {})) strs.push(v);
+    for (const s of strs) {
+      if (typeof s !== "string" || s.indexOf("panel.") < 0) continue;
+      const ph = rule.phase || ((rule.add || rule.use) ? "before" : "pre");
+      if (ph !== "before" && ph !== "beforeHit") {
+        hard("S5", `${gtag}.rules[${i}] 用了 panel.* 但 phase="${ph}"：面板快照只在命中内（before / beforeHit）有真值，别的档恒为 0`);
+      }
+      for (const m of s.matchAll(/\bpanel\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+        if (PANEL_API.indexOf(m[1]) < 0) hard("S5", `${gtag}.rules[${i}] 用了不存在的面板成员 panel.${m[1]}（可用：${PANEL_API.join(" / ")}）`);
+      }
+    }
+  }
+}
 const TICK_KEYS = ["every", "untilRes", "lastRes", "skipAuto", "effect", "hit", "note"];
 for (const chr of Object.keys(STATES)) {
   if (chr.startsWith("_")) continue;
