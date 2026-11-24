@@ -460,6 +460,42 @@ for (const b of BUFFS) {
             + `（通用块的层数会在没人穿这套时也照叠，或规则永远拿不到门）`);
         }
       }
+      // ⑤ ★ v484（112 号 J-43）：**通用块的 `seq`（去重名单）**两条硬契约 ——
+      //   `_defWithGen` 从 v484 起按名合并 `seq`（与 `res`/`stack` 同一套语义：角色自己的优先）。
+      //   在这之前，通用块里写 `seq` 会被**静默丢掉**：`_seqOf(st)` 只认 `st.def.seq` ⇒ `seq.count(code)`
+      //   恒 0 ⇒ 去重恒失效（每次都算「第一次」，新造虚高），且 `max` 退回默认 4 —— 不报错、不告警。
+      //   与 D249/D252/D267/D287/D292/D298 同族 ⇒ 两半各判一条 H：
+      //     · **声明了却没有规则引用** ⇒ 死数据（看起来「去重已接」，其实没有任何读点）；
+      //     · **规则 push / clear / 读了一个本块没声明的名单** ⇒ `_seqOf` 里没有那张名单 ⇒ `count` 恒 0。
+      {
+        const seqNames = Object.keys(g.seq || {});
+        const seqUses = [];                       // [名单名, 出处]
+        for (const [i, rule] of (g.rules || []).entries()) {
+          const where = `${gtag}.rules[${i}]`;
+          if (rule.seqPush && rule.seqPush.list) seqUses.push([String(rule.seqPush.list), `${where}.seqPush.list`]);
+          for (const nm of (Array.isArray(rule.seqClear) ? rule.seqClear : [])) seqUses.push([String(nm), `${where}.seqClear`]);
+          const strs = [rule.if, rule.set && JSON.stringify(rule.set), rule.gain && JSON.stringify(rule.gain), ..._buffStrs(rule)]
+            .filter((x) => typeof x === "string");
+          for (const s of strs) {
+            // 只认「点名到具体名单」的写法（`seq.<名单>.count(...)` / `seq.<名单>.n`）——
+            // 短名（`seq.n` / `seq.count(x)` = 第一张名单）不在这里判，它是合法的既有写法。
+            for (const m of s.matchAll(/seq\.([A-Za-z0-9_\u4e00-\u9fa5]+)\./g)) seqUses.push([m[1], where + " 表达式"]);
+          }
+        }
+        for (const [nm, where] of seqUses) {
+          if (seqNames.indexOf(nm) < 0) {
+            hard("S2", `${where} 用了 \`seq.${nm}\`，但本块的 \`seq\` 里没有声明这张名单 —— `
+              + `\`_seqOf(st)\` 只按 \`st.def.seq\` 的键建视图 ⇒ \`seq.${nm}.count(...)\` 恒 0、`
+              + `\`seqPush\` 的 max 退回默认 4（去重恒失效且不报错，D249 同族）`);
+          }
+        }
+        for (const nm of seqNames) {
+          if (!seqUses.some((u) => u[0] === nm)) {
+            hard("S2", `${gtag}.seq["${nm}"] 在块内**没有任何规则引用**（if 表达式 / seqPush.list / seqClear）`
+              + `⇒ 死数据：看上去「去重已接」，实际没有读点（v484 之前 \`_defWithGen\` 连合并都没有，形状更难发现）`);
+          }
+        }
+      }
     }
   }
 }

@@ -4549,16 +4549,27 @@
         if (!gens.length) return own;                 // 没有通用块 ⇒ **原对象引用**（行为逐位不变）
         const res = Object.assign({}, (own || {}).res || {});
         const stack = Object.assign({}, (own || {}).stack || {});
+        // ★ v484（112 号 J-43）：**`seq` 也按名合并**（第三样，与 `res`/`stack` 同一套语义：角色自己的优先）。
+        //   为什么必须补：`_seqOf(st)` 只认 `st.def.seq`（本文件 _seqOf 上方注释）、`_seqInit(def)` 只认
+        //   `def.seq`、`_seqPush` 的 `max` 也只从 `st.def.seq` 取 ⇒ 通用块里写 `seq` 会被**静默丢掉**：
+        //   `seq.count(code)` 恒 0（去重恒失效 = 每次都算「第一次」，新造虚高）＋ `max` 退回默认 4 —— 不报错、
+        //   不告警，正是 D249/D252/D267/D287/D292/D298 那一族「写了会静默失效」的形状。
+        //   装牙：`schema-check.mjs` S2 对通用块新增两条硬契约（声明了就必须被引用／引用了就必须声明），
+        //   运行时形状由 `test-engine` 的 C522 直读 `st.def.seq` 守（反向自证：摘掉本行 ⇒ C522 判红）。
+        const seq = Object.assign({}, (own || {}).seq || {});
         const rules = ((own || {}).rules || []).slice();
         const ids = [];
         for (const g of gens) {
           ids.push(String(g.id == null ? "" : g.id));
           for (const k in (g.res || {})) if (res[k] === undefined) res[k] = g.res[k];
           for (const k in (g.stack || {})) if (stack[k] === undefined) stack[k] = g.stack[k];
+          for (const k in (g.seq || {})) if (seq[k] === undefined) seq[k] = g.seq[k];
           for (const r of (g.rules || [])) rules.push(r);
         }
         const out = Object.assign({}, own || {});
         out.res = res; out.stack = stack; out.rules = rules;
+        // 只有真的合并到名单时才挂（空对象也等价，但不给 `st.def` 添无意义的键，形状断言看得清）
+        if (Object.keys(seq).length) out.seq = seq;
         out._gen = ids;                               // 只读：本状态实例化了哪些通用块（诊断/断言用）
         return out;
       }

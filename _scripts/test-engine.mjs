@@ -25850,16 +25850,20 @@ ${INJ}
     const rj519 = rot470("西格莉卡.xjWear@c0.json"), rl519 = rot470("西格莉卡.xjLazy@c0.json");
     const cardOk519 = !!cd519a && !!cd519b && !!rj519 && !!rl519
       && cd519a.expect.ratio === 1 && cd519a.expect.targetDmg === cd519a.expect.soloDmg
-      && !(cd519a.expect.targetBuffIds || []).some((x) => String(x).indexOf("xjtdzl") === 0)
+      // ★ v484：p3 **后半**（队伍型声骸增伤 +4%×层）接上之后，本卡账本里**会**出现 `xjtdzl_p3b_仇远`
+      //   （队伍型条目对他全队可见，z11 是重击伤害 ⇒ 数字不吃，但账本记它）——所以「白吃」判据要收窄成
+      //   **p3a（自身型重击 +30%）不泄漏**，而不是「一个 xjtdzl id 都没有」（那是 v483 当时的事实，现在已不成立）。
+      && !(cd519a.expect.targetBuffIds || []).some((x) => String(x).indexOf("xjtdzl_p3a") === 0)
+      && (cd519a.expect.targetBuffIds || []).some((x) => String(x) === "xjtdzl_p3b_仇远")
       && cd519b.expect.ratio === 1 && rj519.expect.cum > rl519.expect.cum;
     c519 = shape519 && tq519 && trig519 && win519 && num519 && rev519 && eatNot519 && bothOk519 && cardOk519;
     n519 = `①形状：条目 chr=${sh519.b && sh519.b.chr} wear=${sh519.b && sh519.b.wear} fromSet=${sh519.b && sh519.b.fromSet}`
       + ` skill=${sh519.b && sh519.b.skill} dur=${sh519.b && sh519.b.dur} zone=${sh519.b && sh519.b.zone}/${sh519.b && sh519.b.type} value=${sh519.b && sh519.b.value}；`
-      + `本套 p2=${sh519.set && String(sh519.set.p2)} p5=${sh519.set && String(sh519.set.p5)}（只有 p3，后半队伍型未接=J-43）`
+      + `本套 p2=${sh519.set && String(sh519.set.p2)} p5=${sh519.set && String(sh519.set.p5)}（只有 p3；后半队伍型 v484 已接 = C522）`
       + `｜②限定语：e11（伤害类型声骸）不被重击那条命中=${tq519}；触发面：无声骸施放时 z11 不吃=${trig519}；4 秒窗过期 z11@5.0 不吃=${win519}`
       + `｜③数字：dmgMult +${(zW519.dmgMult - zL519.dmgMult).toFixed(12)}（须恰 0.30）、倍率差 ${(zW519.mult - zL519.mult).toExponential(2)}；z11 ${zL519.dmg.toFixed(3)} → ${zW519.dmg.toFixed(3)}`
       + `｜④反向：value→0 ⇒ z11 ${off519.dmg.toFixed(3)}（对照 ${zL519.dmg.toFixed(3)}）；还原 ${back519.dmg.toFixed(3)}`
-      + `｜⑤白吃：仇远穿、她不穿 ⇒ z11 ${zFree519.dmg.toFixed(3)}（== 单行对照 ${noTrigL519.dmg.toFixed(3)}）、账本无 xjtdzl=${eatNot519}；两人同穿 ⇒ 只吃自己那条 ${zBoth519.dmg.toFixed(3)} == 单独 ${alone519.dmg.toFixed(3)}`
+      + `｜⑤白吃：仇远穿、她不穿 ⇒ z11 ${zFree519.dmg.toFixed(3)}（== 单行对照 ${noTrigL519.dmg.toFixed(3)}）、账本无 p3a=${eatNot519}；两人同穿 ⇒ 只吃自己那条 ${zBoth519.dmg.toFixed(3)} == 单独 ${alone519.dmg.toFixed(3)}`
       + `｜卡侧 4 张=${cardOk519}（xjWear ${rj519 && rj519.expect.cum} vs xjLazy ${rl519 && rl519.expect.cum}；两张 comp 比值 ×1）`;
   } catch (e) { n519 = String(e.message); }
   add("C519", "xjtdzl p3前半:声骸后重击30%/4s(v483)", c519, n519);
@@ -26068,6 +26072,168 @@ ${INJ}
       + `｜判定 flag：形状=${shape521} 实例=${inst521} 同常数=${same521} 纯生命=${pure521} 区间=${band521} 反向=${rev521} 归属=${eatNot521} p5=${p5ok521} 源码=${srcOk521} 卡=${cardOk521}`;
   } catch (e) { n521 = String(e.message); }
   add("C521", "mtyxzd p2生命+10%与护盾层数(v483)", c521, n521);
+
+  // ==========================================================================
+  //  C522 · 通用块 `seq` 合并 ＋ `xjtdzl` p3 **后半**（v484 · 112 号 J-43）
+  // --------------------------------------------------------------------------
+  //  ① **任务一**（其余的前提）：`_defWithGen()` 此前只合并 `res`/`stack`/`rules`，**不合并 `seq`** ⇒
+  //     通用块里写 `seq` 被**静默丢掉**：`_seqOf(st)` 只按 `st.def.seq` 的键建视图 ⇒ `seq.count(x)` 恒 0
+  //     （「同名声骸仅可触发 1 次」恒失效 = 每次都算第一次，新造虚高）、`_seqPush` 的 `max` 退回默认 4。
+  //     v484 补上合并，语义与 `res`/`stack` **完全一致**（按名合并、**角色自己的优先**）。
+  //     本节直读 `Mech.initTeam()` 之后的 `st.def.seq` / `st.seq`：摘掉那两行 ⇒ 本编号判红（§5 反向自证）。
+  //  ② **任务二**：p3 后半四件事全建模（4%×真层数 / 同名声骸去重 / 消失时重置记录 / 4 层刷新）。
+  //  判据五组：形状／实例化（seq 真的合并进来 + 角色优先 + 还原逐位）／数字（每层恰好 +0.04、去重 0、
+  //           上限 0、重置 +0.04、刷新 +0.12）／队伍型（队友施放推进穿戴者账本 + 队友吃穿戴者的层）／
+  //           对照套装完整惰性（`sxbazm`，D258）。
+  //  ⚠ 观测行本身一定 ≥1 层：受益面是「声骸技能增伤」，而声骸类型的伤害必然来自一次声骸施放 ⇒
+  //    每张卡都比**对照侧**（换 `sxbazm`、或把多出来的声骸施放换成 a01）取**绝对差值**，不比绝对值。
+  let c522 = false, n522 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh522 = JSON.parse(run(`(function(){
+      var arr = (window.DATA_STATES_GENERIC || []), G = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === 'xjtdzl_p3b') G = arr[i];
+      var gates = (window.DATA_BUFFS || []).filter(function(x){ return String(x.id || '').indexOf('xjtdzl_own_') === 0; });
+      if (!G) return JSON.stringify({ missing: true, gates: gates.length });
+      var stk = (G.stack || {})['声骸层'] || {}, bf = ((stk.buff) || [])[0] || {};
+      var res = (G.res || {}).xjzdUntil || {}, sq = (G.seq || {})['声骸'] || {};
+      return JSON.stringify({ missing: false, gates: gates.length, whenSet: G.whenSet, max: stk.max, dur: stk.dur,
+        decay: stk.decay, bid: bf.id, team: bf.team === true, zone: bf.zone, type: bf.type, per: bf.per, gate: bf.if,
+        resMax: res.max, resInit: res.init, seqMax: sq.max,
+        rules: (G.rules || []).map(function(r){ return { on: r.on, phase: r.phase, anyChr: r.anyChr === true,
+          gain: r.gain ? Object.keys(r.gain)[0] : null, push: (r.seqPush || {}).list || null,
+          clr: (r.seqClear || []).join(','), set: r.set ? Object.keys(r.set)[0] : null }; }) });
+    })()`));
+    const R522 = sh522.rules || [];
+    const shape522 = !sh522.missing && sh522.whenSet === "xjtdzl" && sh522.max === 4 && sh522.dur === 30
+      && sh522.decay === "none" && String(sh522.bid).indexOf("{chr}") >= 0 && sh522.team === true
+      && sh522.zone === "skill" && sh522.type === "声骸技能" && Math.abs(sh522.per - 0.04) < 1e-12
+      && typeof sh522.gate === "string" && sh522.gate.indexOf("res.xjzdUntil") >= 0
+      && sh522.resMax === 1e9 && sh522.resInit === -99 && sh522.seqMax === 40
+      && R522.length === 3 && R522.every((r) => r.on === "hit" && r.phase === "pre" && r.anyChr === true)
+      && R522.filter((r) => r.gain === "声骸层" && r.push === "声骸").length === 1
+      && R522.filter((r) => r.clr === "声骸").length === 1
+      && R522.filter((r) => !r.gain && !r.push && !r.clr && r.set === "xjzdUntil").length === 1
+      && sh522.gates === 0;   // 无门 = schema S2 ④ 的第二种合法形状（v482/v483 同一判据；别补冗余门污染 buffIds）
+    // ---- ② 实例化：通用块的 `seq` 真的合并进了 def（任务一），且「角色自己的优先」+ 还原逐位 ----
+    const cyCfg522 = Object.assign({}, card470("仇远").panel.spec, { set: "xjtdzl", chain: 0 });
+    const sbCfg522 = Object.assign({}, cyCfg522, { set: "sxbazm" });   // 失序彼岸之梦：3 件套、0 读点 ⇒ 完整惰性（D258）
+    const merge522 = JSON.parse(withSpecs470([cyCfg522], () => run(`(function(){
+      var S = window.DATA_STATES['仇远'] || {};
+      var had = Object.prototype.hasOwnProperty.call(S, 'seq');
+      var bak = had ? JSON.stringify(S.seq) : null;
+      var out = {};
+      var st0 = Mech.initTeam(new Set(['仇远']), legacyOn).get('仇远');
+      out.defSeq = (st0 && st0.def && st0.def.seq) ? Object.keys(st0.def.seq).sort().join(',') : null;
+      out.seqLen = (st0 && st0.seq && Object.prototype.toString.call(st0.seq['声骸']) === '[object Array]')
+        ? st0.seq['声骸'].length : 'missing';
+      out.max0 = (st0 && st0.def && st0.def.seq && st0.def.seq['声骸']) ? st0.def.seq['声骸'].max : null;
+      S.seq = Object.assign({}, had ? S.seq : {}, { '声骸': { max: 7 }, '自证': { max: 3 } });
+      var st1 = Mech.initTeam(new Set(['仇远']), legacyOn).get('仇远');
+      out.max1 = (st1.def.seq['声骸'] || {}).max;
+      out.ownKeys = Object.keys(st1.def.seq).sort().join(',');
+      if (had) S.seq = JSON.parse(bak); else delete S.seq;
+      var st2 = Mech.initTeam(new Set(['仇远']), legacyOn).get('仇远');
+      out.max2 = (st2.def.seq['声骸'] || {}).max;
+      out.restored = had ? (JSON.stringify(S.seq) === bak) : !Object.prototype.hasOwnProperty.call(S, 'seq');
+      return JSON.stringify(out);
+    })()`)));
+    const mergeOk522 = String(merge522.defSeq || "").split(",").indexOf("声骸") >= 0
+      && merge522.seqLen === 0 && merge522.max0 === 40          // 通用块的声明生效（max 40，不是缺省的 4）
+      && merge522.max1 === 7                                     // 角色自己的优先（同名被角色的 7 顶住）
+      && String(merge522.ownKeys || "").indexOf("自证") >= 0      // 角色独有的名单也在
+      && merge522.max2 === 40 && merge522.restored === true;      // 还原逐位
+    // ---- ③ 数字：层数 / 去重 / 上限 / 重置 / 刷新（全部与对照侧取**绝对差**）----
+    const ax522 = (rows, cfgs) => withSpecs470(cfgs || [cyCfg522], () => axis470(rows.map(full470)));
+    const pk522 = (r, sid) => r.hits.filter((h) => h.sid === sid)[0] || {};
+    // ⚠ 同一张卡里可能有多行同 sid（dzRefresh/dzExpire/T3）⇒ 取**最后一行**或**指定角色**那一行，
+    //   否则会拿错行（v484 首次运行时 `d6/d7` 取到的是 1.4 秒那行、`team` 取到的是仇远那行，双双假红）
+    const pkLast522 = (r, sid) => r.hits.filter((h) => h.sid === sid).pop() || {};
+    const pkChr522 = (r, cn, sid) => r.hits.filter((h) => h.chr === cn && h.sid === sid)[0] || {};
+    const row522 = (t, sk, cn) => ({ t: t, chr: cn || "仇远", skill: sk });
+    // 基线：3 个 a01 填充 + q01（q01 自己那一次施放 = 1 层）
+    const A0 = [row522(0.5, "a01"), row522(0.8, "a01"), row522(1.1, "a01"), row522(1.4, "q01")];
+    // 4 层：3 个不同名的声骸施放（z11 / z21 / e1）⇒ q01 是第 4 层，q11 是第 5 次（必须仍 4 层）
+    const A4 = [row522(0.5, "z11"), row522(0.8, "z21"), row522(1.1, "e1"), row522(1.4, "q01"), row522(1.7, "q11")];
+    // 去重：第二次换「同名」（同一个 code z11）／对照侧换成 a01（不是声骸施放）
+    const A3 = [row522(0.5, "z11"), row522(0.8, "z11"), row522(1.0, "q01")];
+    const A3c = [row522(0.5, "z11"), row522(0.8, "a01"), row522(1.0, "q01")];
+    // 消失重置：z11@0.5 的窗到 30.5；40 秒时窗口早关 ⇒ 同名 z11 必须**能再叠一层**（对照侧换成 a01）
+    const A5 = [row522(0.5, "z11"), row522(40.0, "z11"), row522(41.0, "q01")];
+    const A5c = [row522(0.5, "z11"), row522(40.0, "a01"), row522(41.0, "q01")];
+    // 满层刷新：4 层在 1.4 建好（窗到 31.4）；20 秒再施放声骸技能 q11 ⇒ 窗顶到 50 ⇒ 45 秒还是 4 层；
+    //   对照侧（A7）没有 20 秒那一次 ⇒ 45 秒时窗早关、层数已重置 ⇒ 只有 q01 自己那 1 层。
+    const A6 = [row522(0.5, "z11"), row522(0.8, "z21"), row522(1.1, "e1"), row522(1.4, "q01"),
+      row522(20.0, "q11"), row522(45.0, "q01")];
+    const A7 = [row522(0.5, "z11"), row522(0.8, "z21"), row522(1.1, "e1"), row522(1.4, "q01"),
+      row522(45.0, "q01")];
+    const r0 = ax522(A0), r4 = ax522(A4), r3 = ax522(A3), r3c = ax522(A3c);
+    const r5 = ax522(A5), r5c = ax522(A5c), r6 = ax522(A6), r7 = ax522(A7);
+    const dm = (r, sid) => Number(pk522(r, sid).dmgMult) || 0;
+    const dmLast = (r, sid) => Number(pkLast522(r, sid).dmgMult) || 0;
+    const dmChr = (r, cn, sid) => Number(pkChr522(r, cn, sid).dmgMult) || 0;
+    const d0 = dm(r0, "q01"), d4a = dm(r4, "q01"), d4b = dm(r4, "q11");
+    const d3 = dm(r3, "q01"), d3c = dm(r3c, "q01");
+    const d5 = dm(r5, "q01"), d5c = dm(r5c, "q01");
+    const d6 = dmLast(r6, "q01"), d7 = dmLast(r7, "q01");   // 45 秒那一行（同卡里 q01 出现两次）
+    const step522 = Math.abs((d4a - d0) - 0.12) < 1e-12          // 3 层 = +0.12（每层恰 0.04）
+      && Math.abs(d4a - d0) > 1e-12;
+    const dedup522 = Math.abs(d3 - d3c) < 1e-12                  // 同名第二次不叠（差 = 0）；丢了去重就会是 +0.04
+      && Math.abs((d3 - d0) - 0.04) < 1e-12;                     // 但「不同名那一次」确实还在（1 层 = +0.04）
+    const cap522 = Math.abs((d4b - d0) - 0.16) < 1e-12           // 第 5 次施放仍 4 层（+0.16）；max=5 才会是 +0.20
+      && Math.abs(d4b - d4a - 0.04) < 1e-12;                     // 且 q11 比 q01 多恰一层（4 vs 3）
+    const reset522 = Math.abs((d5 - d5c) - 0.04) < 1e-12;        // 窗口消失后同名**可再叠**（+1 层 = +0.04）
+    const refresh522 = Math.abs((d6 - d7) - 0.16) < 1e-12;       // 满层刷新 ⇒ 45 秒仍是 4 层 vs 对照组 0 层
+    // ---- ④ 队伍型：队友（西格莉卡）的声骸施放推进**穿戴者**的账本，且她**吃到**穿戴者的层 ----
+    //   ⚠ 本击自己那一次施放不计入本击（`stackStep` 在 `nowActive` 快照之后 = D149 既有口径）⇒
+    //     她自己那一次永远读不到，验的是**仇远已经叠好的层**。
+    const sbPanel522 = Object.assign({}, card470("西格莉卡").panel.spec, { chain: 0 });   // 她自己的套装（不是 xjtdzl）
+    const T1 = [row522(0.5, "a01", "仇远"), row522(1.0, "q01", "西格莉卡")];
+    const T2 = [row522(0.3, "z11", "仇远"), row522(0.6, "z21", "仇远"), row522(1.0, "q01", "西格莉卡")];
+    const T3 = [row522(0.3, "z11", "仇远"), row522(0.6, "z21", "仇远"), row522(0.9, "e1", "仇远"),
+      row522(1.2, "q01", "仇远"), row522(2.0, "q01", "西格莉卡")];
+    const tW1 = ax522(T1, [cyCfg522, sbPanel522]), tL1 = ax522(T1, [sbCfg522, sbPanel522]);
+    const tW2 = ax522(T2, [cyCfg522, sbPanel522]), tL2 = ax522(T2, [sbCfg522, sbPanel522]);
+    const tW3 = ax522(T3, [cyCfg522, sbPanel522]), tL3 = ax522(T3, [sbCfg522, sbPanel522]);
+    const xg = (r) => dmChr(r, "西格莉卡", "q01");   // T3 里仇远也施放 q01 ⇒ 必须按角色取行
+    const team522 = Math.abs(xg(tW1) - xg(tL1)) < 1e-12            // 0 层：她那一击不吃任何队伍的层（无泄漏）
+      && Math.abs((xg(tW2) - xg(tL2)) - 0.08) < 1e-12              // 仇远两次不同名声骸 ⇒ 她看 2 层（+0.08）
+      && Math.abs((xg(tW3) - xg(tL3)) - 0.16) < 1e-12              // 仇远四次 ⇒ 她看 4 层（+0.16，满层）
+      && has470(pkChr522(tW3, "西格莉卡", "q01"), "xjtdzl_p3b_仇远")   // 账本上的 id 是**穿戴者**那份
+      && !has470(pkChr522(tL3, "西格莉卡", "q01"), "xjtdzl_p3b_仇远");  // 对照套装：完整惰性，账本无该 id
+    // ---- ⑤ 反向自证（数据侧）：`per` 0.04 → 0 ⇒ 层数效应必须**整体归零**；还原后逐位回到原值 ----
+    run(`(function(){ var a = window.DATA_STATES_GENERIC || [], G = null;
+      for (var i = 0; i < a.length; i++) if (a[i].id === 'xjtdzl_p3b') G = a[i];
+      if (!G) return 0; window.__v484b = G.stack['声骸层'].buff[0].per; G.stack['声骸层'].buff[0].per = 0; return 1; })()`);
+    const dOff522 = dm(ax522(A4), "q01");
+    run(`(function(){ var a = window.DATA_STATES_GENERIC || [], G = null;
+      for (var i = 0; i < a.length; i++) if (a[i].id === 'xjtdzl_p3b') G = a[i];
+      if (!G) return 0; G.stack['声骸层'].buff[0].per = window.__v484b; delete window.__v484b; return 1; })()`);
+    const dBack522 = dm(ax522(A4), "q01");
+    const rev522 = Math.abs(dOff522 - d0) < 1e-9 && Math.abs(dBack522 - d4a) < 1e-12;
+    // ---- ⑥ 卡侧：8 张新成对卡都在册（`baseline-gen` 的 rotation.extra），且关系对得上 ----
+    const rj522 = (t) => rot470("仇远." + t + "@c0.json");
+    const c1 = rj522("dzL1"), c2 = rj522("dzL2"), c3 = rj522("dzSame"), c5 = rj522("dzL5");
+    const c6 = rj522("dzReset"), c7 = rj522("dzRefresh"), c8 = rj522("dzExpire");
+    const c9 = rj522("dzTeam"), c10 = rj522("dzLazy");
+    const cardOk522 = !!c1 && !!c2 && !!c3 && !!c5 && !!c6 && !!c7 && !!c8 && !!c9 && !!c10
+      && c5.expect.cum > c1.expect.cum && c7.expect.cum > c8.expect.cum && c9.expect.cum > c10.expect.cum;
+    c522 = shape522 && mergeOk522 && step522 && dedup522 && cap522 && reset522 && refresh522 && team522 && rev522 && cardOk522;
+    n522 = `①形状：max=${sh522.max} dur=${sh522.dur} decay=${sh522.decay} id=${sh522.bid} team=${sh522.team}`
+      + ` ${sh522.zone}/${sh522.type} per=${sh522.per} 门=${sh522.gate} res=${sh522.resMax}/${sh522.resInit} seq.max=${sh522.seqMax}`
+      + ` 规则=${(sh522.rules || []).length} 条(全 hit/pre/anyChr) 静态门=${sh522.gates} 条`
+      + `｜②实例化(任务一 seq 合并)：def.seq={${merge522.defSeq}} st.seq.声骸 长度=${merge522.seqLen} max=${merge522.max0}`
+      + ` 角色优先(自己 max=7 顶住)=${merge522.max1} 独有名单=${merge522.ownKeys} 还原=${merge522.max2}/${merge522.restored}`
+      + `｜③数字：0层 ${d0.toFixed(12)} → q01@3层 ${d4a.toFixed(12)}（差 ${(d4a - d0).toFixed(12)}，须恰 0.12）`
+      + ` 同名去重 ${d3.toFixed(12)} vs 对照 ${d3c.toFixed(12)}（差 ${(d3 - d3c).toExponential(2)}，须 0）`
+      + ` 第5次 q11 ${d4b.toFixed(12)}（差 ${(d4b - d0).toFixed(12)}，须恰 0.16 = 仍是 4 层）`
+      + ` 消失后再叠 ${d5.toFixed(12)} − ${d5c.toFixed(12)} = ${(d5 - d5c).toFixed(12)}（须 0.04）`
+      + ` 满层刷新 ${d6.toFixed(12)} − 不刷新 ${d7.toFixed(12)} = ${(d6 - d7).toFixed(12)}（须 0.16）`
+      + `｜④队伍型：西格莉卡 q01 吃穿戴者 0/2/4 层 ⇒ 差值 ${(xg(tW1) - xg(tL1)).toFixed(12)} / ${(xg(tW2) - xg(tL2)).toFixed(12)} / ${(xg(tW3) - xg(tL3)).toFixed(12)}（须 0 / 0.08 / 0.16）`
+      + `｜⑤反向(数据侧)：per→0 ⇒ ${dOff522.toFixed(12)}（== 1 层基准 ${d0.toFixed(12)}）；还原 ${dBack522.toFixed(12)}`
+      + `｜⑥卡侧 9 张=${cardOk522}（dzL1 ${c1 && c1.expect.cum} < dzL5 ${c5 && c5.expect.cum}；dzExpire ${c8 && c8.expect.cum} < dzRefresh ${c7 && c7.expect.cum}；dzLazy ${c10 && c10.expect.cum} < dzTeam ${c9 && c9.expect.cum}）`;
+  } catch (e) { n522 = String(e.message); }
+  add("C522", "通用块seq合并+xjtdzl p3后半(v484)", c522, n522);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

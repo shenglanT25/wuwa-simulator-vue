@@ -5,11 +5,11 @@
  "canonKey": "嘉贝莉娜",
  "elem": "热熔",
  "role": "主C（重击+",
- "generatedAt": "2026-11-24T00:04:57.658Z",
+ "generatedAt": "2026-11-24T10:10:45.043Z",
  "engine": {
-  "git": "b74fd4f",
+  "git": "6e871e2",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "64902ee900b4511e43ef3a28a98d6f03cfc459c1f1e56f8ea1e6e8300e049843",
+  "htmlSha": "ed184b2261979c098282196bc89a77a64df261c330784312f2f8550f60dbb347",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2339258
