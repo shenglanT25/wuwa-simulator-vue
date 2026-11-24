@@ -18273,14 +18273,10 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
 
   let c442 = false, n442 = "";
   {
-    // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**上一次定稿实测**逐字节相同。
+    // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**改前实测**逐字节相同。
     //   改前字符串 = _backup/v436-R7性能/pre/鸣潮伤害模拟器.html 在同一桩里跑出来的产物（2026-11-22 实测录下长度与 FNV-1a；
     //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
-    //   ★ ui-merge2（R 组行模板 16→14 列 + 行首 ▶）**按新结构重录**：这条锚点的语义是「渲染产物逐字节可复现」，
-    //     不是「跟 v436 那一版长得一样」—— 行模板本来就是要改的。重录 **不是放宽**：仍然是整段 innerHTML 的
-    //     长度 + FNV-1a 双条件（差一个字符就红），并另配 **C540** 的新结构逐项断言（14 th/td、data-col 顺序、
-    //     合并格 3 控件、col-dim 2 列、操作列 5 键、进战行 td==th、▶ 在位）。重生法同前：故意改一个字符看本条是否红。
-    const ROWTPL = { plan_zanfei: { len: 589282, fnv: "b445ea42" }, plan_jin: { len: 409200, fnv: "74a5bb83" } };
+    const PRE_R7 = { plan_zanfei: { len: 561893, fnv: "c76c04e6" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -18288,7 +18284,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
       const s = String(run(`(function(){ return String(document.getElementById("axisBody").innerHTML); })()`))
         .split(";uiCell()").join(";renderAxisTable();recalc()")
         .split(";uiRecalc()").join(";recalc()");
-      cmp.push({ plan: planId, len: s.length, fnv: fnv1a(s), pre: ROWTPL[planId], kpi: Math.round(run("(function(){ return LAST_RES.cum; })()")) });
+      cmp.push({ plan: planId, len: s.length, fnv: fnv1a(s), pre: PRE_R7[planId], kpi: Math.round(run("(function(){ return LAST_RES.cum; })()")) });
     }
     // ★ v458：改成现读 BASELINE（原来手抄 2481431/1091342 = 第四处账本副本，改一次基线就要扫一遍）
     const kpiOk = cmp[0].kpi === BASELINE.plan_zanfei && cmp[1].kpi === BASELINE.plan_jin;
@@ -18320,81 +18316,6 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     add("C443", "时间不进行身份签名(R7②补丁)", c443, n443);
   }
 
-  // C540 ui-merge2（R 组）：轴表 **14 列行模板** 的结构断言 —— 打在生产件（`axisRowHtml()` / `enterRowHtml()`
-  //   的真实返回值）上。★ 这一层是**字符串层**：C442 同桩实测 `template`/`querySelectorAll` 在桩 DOM 上不可用，
-  //   真正的**节点级**结构断言放在 domtest/smoke.mjs（jsdom），两处互补、判据同源（同一张 data-col 规格表）。
-  //   六条：① 普通行 `<td` 数 == 14，data-col 顺序 == 规格；② 合并格 `td.precond` 里 3 个控件
-  //   （number:pre / checkbox:flag / text:cond）；③ 「不吃增伤」「消耗」两格带 class="col-dim" 且只有这两格；
-  //   ④ 操作列 5 键顺序 ⤵↑↓✎✕（含草稿曾漏的「下移 ↓」）；⑤ **进战行是另一份模板**，td 数 == 14 且 data-col 顺序相同；
-  //   ⑥ thead 14 个 th（`<th` 计数）与同一张规格表对齐。
-  //   反向自证（三档，同一份判据）：抠掉一个 `</td>` → 13；去掉 `class="precond"` → 合并格控件 0；
-  //   把操作列的下移按钮删掉 → 键串变 4 个字。判据不放宽：全是「== 精确值」。
-  let c540 = false, n540 = "";
-  {
-    const r = RJ(`JSON.stringify((function(){
-      var SPEC = "idx,t,chr,skill,type,nobuff,mult,res,spend,times,precond,name,note,op";
-      function colsOf(h){ var out = [], re = /<td[^>]*\\bdata-col="([^"]+)"/g, m; while ((m = re.exec(h))) out.push(m[1]); return out.join(","); }
-      function tdN(h){ var out = [], re = /<\\/td>/g; while (re.exec(h)) out.push(1); return out.length; }
-      function dimOf(h){ var out = [], re = /<td[^>]*>/g, m;
-        while ((m = re.exec(h))) { var tag = m[0]; if (tag.indexOf('class="col-dim"') >= 0) { var c = /data-col="([^"]+)"/.exec(tag); if (c) out.push(c[1]); } }
-        return out.join(","); }
-      function cellOf(h, col){ var re = new RegExp('<td[^>]*data-col="' + col + '"[^>]*>([\\\\s\\\\S]*?)</td>'); var m = re.exec(h); return m ? m[1] : null; }
-      function preClassOf(h){ return /<td[^>]*data-col="precond"[^>]*class="precond"/.test(h); }
-      function specOf(h){
-        var pc = cellOf(h, "precond");
-        var ins = pc ? (pc.match(/<input/g) || []).length : 0;
-        var kinds = pc ? (function(){ var out = [], re = /type="([^"]+)"[^>]*\\bdata-field="([^"]+)"/g, m; while ((m = re.exec(pc))) out.push(m[1] + ":" + m[2]); return out.join(","); })() : "";
-        var opc = cellOf(h, "op");
-        var op = opc ? (function(){ var out = [], re = />([^<>]+)<\\/button>/g, m; while ((m = re.exec(opc))) out.push(m[1].trim()); return out.join(""); })() : "";
-        var idxc = cellOf(h, "idx");
-        var idxTag = (new RegExp('<td[^>]*data-col="idx"[^>]*>')).exec(h);
-        var drag = idxTag ? ["ondragstart", "ondragover", "ondrop", "ondragend"].map(function (k) { return idxTag[0].indexOf(k + "=") >= 0 ? 1 : 0; }).join("") : "";
-        var rowOpen = idxc ? /class="row-open"[^>]*openRowPanel\\(/.test(idxc) : false;
-        return { n: tdN(h), cols: colsOf(h), pre: ins, kinds: kinds, dim: dimOf(h), op: op, pcCls: preClassOf(h), drag: drag, rowOpen: rowOpen };
-      }
-      // 找一行**真的有条件术语**的（合并格才会出第 3 个控件）；两条预设轴都没有就临时挂一个全局条件并还原
-      function pickCondRow(){
-        var plans = ["plan_zanfei", "plan_jin"], k;
-        for (k = 0; k < plans.length; k++) {
-          applyPlan(plans[k]); renderAxisTable(); recalc();
-          for (var i = 0; i < axisState.length; i++) if (condKeysOfRow(axisState[i]).length) return { r: axisState[i], i: i, plan: plans[k], via: "轴内本行有条件术语" };
-        }
-        var g = COND_GLOBAL, r0 = axisState[0];
-        COND_GLOBAL = { "测试条件": 1 };
-        var h = axisRowHtml(r0, 0);
-        COND_GLOBAL = g;
-        return { r: r0, i: 0, plan: plans[0], via: "临时挂全局条件(COND_GLOBAL)后还原", html: h };
-      }
-      applyPlan("plan_zanfei"); renderAxisTable(); recalc();
-      var rowHtml = axisRowHtml(axisState[0], 0);
-      var normal = specOf(rowHtml);
-      var enter = specOf(axisRowHtml({ t: 12.6, chr: axisState[0].chr, skill: ENTER_SKILL_ID, mult: null, times: 1, res: 0, spend: null, pre: 0, flag: false, note: "x" }, 0));
-      var picked = pickCondRow();
-      var condHtml = picked.html || axisRowHtml(picked.r, picked.i);
-      var cond = specOf(condHtml);
-      applyPlan("plan_zanfei"); renderAxisTable(); recalc();
-      var broken = specOf(String(rowHtml).replace("</td>", ""));
-      var noPre = specOf(String(rowHtml).replace('class="precond"', ""));
-      var noDown = specOf(String(rowHtml).replace(">↓</button>", "></button>"));
-      return { spec: SPEC, normal: normal, enter: enter, cond: cond, condVia: picked.via,
-        brokenN: broken.n, noPreCls: noPre.pcCls, noDownOp: noDown.op };
-    })())`);
-    const S = r.spec;
-    c540 = r.normal.n === 14 && r.normal.cols === S && r.normal.pcCls === true
-      && r.normal.rowOpen === true && r.normal.drag === "1111"
-      && r.normal.pre === 2 && r.normal.kinds === "number:pre,checkbox:flag"
-      && r.normal.dim === "nobuff,spend" && r.normal.op === "⤵↑↓✎✕"
-      && r.cond.pre === 3 && r.cond.kinds === "number:pre,checkbox:flag,text:cond"
-      && r.enter.n === 14 && r.enter.cols === S && r.enter.dim === "nobuff,spend" && r.enter.pcCls === true
-      && r.enter.rowOpen === true && r.enter.drag === "1111"
-      && r.brokenN === 13 && r.noPreCls === false && r.noDownOp === "⤵↑✎✕";
-    n540 = "普通行 td=" + r.normal.n + "（" + r.normal.cols + "）、行首 ▶/拖拽四件套=" + r.normal.rowOpen + "/" + r.normal.drag + "、合并格 class/控件=" + r.normal.pcCls + "/" + r.normal.pre + " 个（" + r.normal.kinds + "）、col-dim=[" + r.normal.dim + "]、操作列 " + r.normal.op
-      + "｜有条件术语那行（" + r.condVia + "）合并格 " + r.cond.pre + " 个控件（" + r.cond.kinds + "）"
-      + "｜进战行 td=" + r.enter.n + "、data-col 同序=" + (r.enter.cols === S) + "、合并格 class=" + r.enter.pcCls
-      + "｜反向自证：抠 </td> → " + r.brokenN + " 格（须 13）／去掉 precond class → " + r.noPreCls + "（须 false）／抠下移 ↓ → 键串 " + r.noDownOp + "（须 ⤵↑✎✕）";
-    add("C540", "轴表14列行模板结构(R组)", c540, n540);
-  }
-
   // ==========================================================================
   // C447 ~ C450 v437 审视报告 R7 残留：累计曲线「输入判等复用」（纯渲染层，引擎与 data\ 一字未动）
   //   【改前实测 · 探针 v32/v33（真浏览器 Edge + file:// + 本地 echarts，每档 9 次中位数，
@@ -18424,7 +18345,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   // C447 曲线输入判等：数据没变 → 一次 setOption 都不发；数据变了 → 必须发（且改回原值签名回到原值）
   let c447 = false, n447 = "";
   {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       var w = document.getElementById("cumBuffStrip");
       var store = String(w.innerHTML || ""), writes = 0;
       Object.defineProperty(w, "innerHTML", { configurable: true,
@@ -18477,7 +18398,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   //   反证：另算一个「只 hash 曲线点」的简化签名，它对改 hits.name 给出同一个值 → 证明本条有牙。
   let c448 = false, n448 = "";
   {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       applyPlan("plan_zanfei"); recalc();
       var res = LAST_RES, cs = res.cumSeries, hs = res.hits, dtl = res.effDetail || [];
       var zfI = -1; for (var i = 0; i < hs.length; i++) if (hs[i].zf) { zfI = i; break; }
@@ -18543,7 +18464,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   // C449 色带「产物判等」：内容没变就一次 DOM 写都不做；只改色带的筛选则必须写
   let c449 = false, n449 = "";
   {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       var w = document.getElementById("cumBuffStrip");
       var store = "", writes = 0;
       Object.defineProperty(w, "innerHTML", { configurable: true,
@@ -18579,7 +18500,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
   //   时刻集合 == 引擎时刻集合）与两条预设基线。数据没变的步必须 0 setOption，变了的步必须 1 次。
   let c450 = false, n450 = "";
   {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       // 独立算一遍「应该画什么」（不依赖 CumReuse / 不读 DOM），与 renderCum 落给图表的产物逐位比
       function want(res){
         var cs = res.cumSeries || [], pts = cs.map(function(p){ return [p.t, Math.round(p.cum)]; });
@@ -19914,7 +19835,7 @@ ${INJ}
   //     这里守的是「同输入零重画 + 改回后逐位还原起点 + 三张饼的产物 == 独立算出的 want()」。
   let c465 = false, n465 = "";
   try {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       // ★ 本断言要求**干净起点**：上游断言（C449/C450 等）可能把近似开关 / 轴级输入留在非默认态
       //   （实测残留 approx={"yyxl_onfield":true,"changli_qianmou":true} + axisIn={"targetTier":1}
       //     → 起点 KPI 2,469,786 而不是 2,481,431）。这里按「整组回空 = 按声明默认」复位（与探针 traceReset 同口径），
@@ -19992,7 +19913,7 @@ ${INJ}
   //   反证：另算一个"只看三张饼的键与取整值"的简化签名，它对弹窗明细类改动一律无感 → 证明本条有牙。
   let c466 = false, n466 = "";
   try {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       // 干净起点（上游断言可能留下近似开关 / 轴级输入的非默认态）：整组回空 = 按声明默认
       var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
           snapI = JSON.stringify(FEATURES.axisIn || {});
@@ -20081,7 +20002,7 @@ ${INJ}
   //   ③ 同数据再 recalc 一次 → 必须 0 次 setOption（命中复用），且 PIE_LIVE 仍指向当前明细（弹窗不会旧）
   let c467 = false, n467 = "";
   try {
-    const r = RJ(`JSON.stringify((function(){ ensureFullCharts();
+    const r = RJ(`JSON.stringify((function(){
       // 干净起点（同 C465/C466）：整组回空 = 按声明默认；测完原样还原
       var snapA = JSON.stringify(FEATURES.approx || {}), snapV = JSON.stringify(FEATURES.approxVals || {}),
           snapI = JSON.stringify(FEATURES.axisIn || {});
@@ -20107,13 +20028,12 @@ ${INJ}
           type: o.series[0].type, radius: o.series[0].radius });
       }
       // 独立算出「应该画什么」（照 mkPie 的口径重写一遍，不调 mkPie、不碰 PieReuse）
-      // ★ ui-merge2：配色**不再在这里复制一份**（D173：断言不许验副本）—— 直接读页面上的生产件
-      //   window.ECH_PALETTE（曲线/三饼/色带共用的那一份），改配色时这里自动跟着走。
-      var _P = window.ECH_PALETTE;
-      var TP = _P.type, EP = _P.elem, CC = _P.chr, FALLBACK = _P.other;
+      var TP = { "普攻": "#5ec8e6", "重击": "#e8a33d", "共鸣技能": "#63c7a8", "共鸣解放": "#e26d5c", "变奏": "#9a7bff", "协奏": "#f4c26a", "声骸": "#7fd6c0", "其他": "#9aa9bd" };
+      var EP = { "衍射": "#e8a33d", "热熔": "#e26d5c", "冷凝": "#5ec8e6", "导电": "#b07bff", "湮灭": "#9a7bff", "气动": "#63c7a8" };
+      var CC = ["#e8a33d", "#5ec8e6", "#63c7a8", "#9a7bff"];
       function wantOne(obj, pal){
         var d = Object.keys(obj || {}).filter(function(k){ return obj[k] > 0; }).map(function(k){ return [k, Math.round(obj[k])]; });
-        return JSON.stringify({ data: d, color: d.map(function(x){ return pal[x[0]] || FALLBACK; }),
+        return JSON.stringify({ data: d, color: d.map(function(x){ return pal[x[0]] || "#9aa9bd"; }),
           legend: d.map(function(x){ return x[0]; }), type: "pie", radius: ["42%", "68%"] });
       }
       function want(ag){
