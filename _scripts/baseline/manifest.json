@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-11-24T14:33:11.133Z",
+ "generatedAt": "2026-11-24T15:08:25.572Z",
  "engine": {
-  "git": "bdf943f",
+  "git": "2aecaae",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
@@ -78,255 +78,255 @@
  "counts": {
   "panels": 60,
   "cases": 296,
-  "comps": 171,
+  "comps": 172,
   "units": 288,
   "exempt": 1,
-  "rotations": 313
+  "rotations": 318
  },
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "8336014989f6ccc05f348d1b99a3c2b202bf6e58bc68577cf6fd08703ecd133c"
+   "sha256": "27b2ff65a6878fd948293ccee0aa5140df95437357c9a297fe375412af13f5d5"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
-   "sha256": "6b7abc2504926bf8a5f0aa369d3d6a999f16805425ea39b15d4fa5c0a144dfbd"
+   "sha256": "7e8810ba26b35ca5c94dd1b1bbc44c78ac69b8d4ba8a3c1669b63c754af5f5ed"
   },
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "d6bd5fcb769b8f18fe28a4de7a40daea034567c95089dbcd96eaa7dc8fee71e9"
+   "sha256": "456b814df605cca90cef51a4704fdb71a2130f21c82a8459fddb4e2e6552196b"
   },
   {
    "path": "_scripts/baseline/cards/今汐.json",
-   "sha256": "1461b7a9078d281b19d0ef31061775ee9068635820ef452283afdd2b2ea82dca"
+   "sha256": "c1e09043201c6a388cd0b345685bca1a4edfb79d61a75d84a16308202ef494a9"
   },
   {
    "path": "_scripts/baseline/cards/凌阳.json",
-   "sha256": "9834e7908cd81ccaa0d49ba6b8f4e877510f8db7919a733694ad5496a88a24cd"
+   "sha256": "b9cc037d3a6ad1225d32104f7933febe6980cdb3003cc1b4684ee37039ef41fe"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "db6cba005f4f7a115fad5f1d64aa431975ed2c407ec10ea004af5fbd4500a56f"
+   "sha256": "c006931a2b1c2da0ed327218233e65d7d6f5bdcaa5dc38ca9a73d2cc11560ef4"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "16829bfa1e09c87333d52e7af34f9fbc43cb991f36639e0fb999405c4898cb90"
+   "sha256": "fbeaad22aec11dcb9595a552b181afd7e6d5d30eb373b266b87995974bb12520"
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "d923b158bea3a83d2b6b8d74fee389e968fcff52bdb1e4eab743fd115c7ebe26"
+   "sha256": "957d36254f21b3f669c9568e43ede77c7cb5fe82a160e629c8e81ca17f44363c"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "019c1d9bf5571f57cb7d8bde7660e63946803a5821b6777b0cc83400d3af156c"
+   "sha256": "240655175076a53515c5bd439c029beb7c4d1810be4b896a59df3e3d40c4e523"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
-   "sha256": "5e0007e7d06ac9774a93aa295d800c40060a643ad3c5f587a0fe6859e5e5c13a"
+   "sha256": "9d76a0ebdffd83f713bad1058de8e2ab421c8e7306959b297bbd7d743eecdcb8"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "b94dac5a1df9d615849d253ef7f1093d6f7dc005a05389aee265b66430932216"
+   "sha256": "b5e7749e71557ac2ab989cffc437fabeaf826841410b719459510cf3852f1eb9"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "61bfe15d8c5589ead3c058d5c3885bd42b55d9f0010bb8cf49e0d6ff06babab2"
+   "sha256": "8e2c7a6c6c802f9a2dd8509f6ea4c9c9fee28e2714f31fd99262751dfea3f3ca"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "cd8db444953ea72b156c183ed9acc28bb6f5f8731ec803224fed69bea36eefd8"
+   "sha256": "b3059195999e5482c0a7fd005c1358fb5a26f336eb6fb8e85dcb76a4c33291e7"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "73ccf1ee1fb119f0e8fcbbb41520bb73118078bd07d4d4e2f962c17a40ac7e2c"
+   "sha256": "92cc015b77714ac60b755cc3bb1c36adf686828f467b9a6aae70909323931afb"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "7dd2812f09964564bd08c6ed0cce48001a83d74e1ffaecb7b430bad0d2177368"
+   "sha256": "5f7fd2439a9804ec09462ed3a84237cd4876b433140f5fa76a295c068fbd313e"
   },
   {
    "path": "_scripts/baseline/cards/安可.json",
-   "sha256": "e6c27b17a4ebd7a5733574193fcafe3c3375fe2bac5b99ffef7fb02b6b07237c"
+   "sha256": "0dfe1888c3ffcb4e2e7fc13be6ecb85cbb714fca597f1ba335e736d218b12725"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "228e6f5bd6c812a5f4aaf30d5a2a19fe7e3fafcb05146a73aaa88e5900c083a8"
+   "sha256": "91bfef82a84931d09d8275176064bbb5e6ed14a251bbbd61e5246b2c1c371d69"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "54b2d6cc4ab9ee192470c81f3538ec0c7b7554766e210741a849b719de11e410"
+   "sha256": "3d4f5efa099a1b60359cf3ceefacf50157fd262bf35c2d2aebbe6a4373c61c61"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "d10ac77ce1ed22aeb156670c3b8da15e0b2aa89714994310d9a26036fcd05f77"
+   "sha256": "8f4cc37f47f70e0cad6e1ccdd57c6b8bec2457f91c9f3d15d7e243aa8cbf0b96"
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "3bee4813e97d6965f7746a6cb3e924822bf6d4950e9bca671fd6743c253e68d5"
+   "sha256": "b43ca02213512807dac9882159b3cd92e80f7a7c08b2aab90fcdc46855039a50"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
-   "sha256": "98466e322a06613a6834e669dc7e30ccf74d0788174447c08bc02dd61e621c09"
+   "sha256": "f2f79a2c9c2bc3bd08f48bcd16ef52c0bf84cee7d2e827343cf36660ff376f82"
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "9cbe7ac988d0833e1dc00b7e8974bb78fd081fc80c3d2bf2023abe21e0b576af"
+   "sha256": "9f0b479b4c77ba2fd338e507cd37749c115ac6a79efd52752f72f7290f66de4e"
   },
   {
    "path": "_scripts/baseline/cards/散华.json",
-   "sha256": "50470e11367642ccb1d5e6da33e0e90e81ca05f6973f9eea1288a9b717085b1d"
+   "sha256": "162fc28ba75acb453449f136976e84241e92998eda02b5a3e8341fb575c090df"
   },
   {
    "path": "_scripts/baseline/cards/景燃.json",
-   "sha256": "cb01a63426ba817b484e735f0b3327728861dbccf92714dd51758e76e3e54668"
+   "sha256": "d28a9234ee12cbfeea90b5f0b4be48848794fca759b36ab90d527e077227d4d4"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
-   "sha256": "3fae929f7f92d91ea2bc6126379caaf86aff9605196f2f893e4766e2b7c8c21e"
+   "sha256": "518d81d87eebc8f17e04b1d2f4c7665dbd21a4ab9af82021a0f6bb3737cb76dc"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "438e9c7b03a199754b0d3b44ff15645ad8685fbb667e72de6871881a6e46bc0e"
+   "sha256": "2528bc45370e0dd3aecc2f2697f0d97251e58b2a425a68ba7ee4ac9d0e851a0f"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "f4940da83618ca6ea5ca61fc994fa22dc3994b549f036fea9658bf7f647186ea"
+   "sha256": "be917be5a319ac1d094bd1702840c0aabe3458a586cfa0defb9ce35ed4e42289"
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "fa720b31920be8dbefa3fce504f83a27a29849d0a20daa17b510f43fa213f1f6"
+   "sha256": "7416d8d93213d0735b119a994f0586c252ce20f9e818bb58c5d7c71097452e86"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "5492c174266a36bb8ece09b5e4ea68dae29fe8c6100408fa56b185ff2e86b63d"
+   "sha256": "3ff5cf65a29bfcccb9c67975e6ec4f4f729ba59a318b6e32721711a4ecea273d"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
-   "sha256": "0387ed8e0d22f5acc848c6ec5d070ba893123ac5a0b50c9a10a958fb2f6f6303"
+   "sha256": "e6cb23004c3fd4a536b36dd1e655225bc107ff5abb9ad90c25f47a2fa21794fb"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "45b2570632ad3b9ce34c1d2dba050c5f77f9392b6fa090bbf67cee4d037eb552"
+   "sha256": "64c1dd75946cb9bba047f41482574c48c152e9bdac9e4e2a6d5f51b8ba5f6cc7"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "ce73cc46d5e1faeb847d0f2f26ac6827e18da8c9674dedff86bff006bef8f8c4"
+   "sha256": "33a7e8353ed9d0d3f3efc7fc38eb176c5265f393023b582a784eb6d7ab599c45"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
-   "sha256": "da51a95d0612870cb76527d35ea5ba846d3d7ecbbcf8892e1c7bf565e9fbdd51"
+   "sha256": "ab0b49eb5da64f87a55fb5d674fb185af94fd8c3fb7c1aafee614f234d796e9f"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "07b64f0f51cb7d3d11464a515619176d3b1821205a74dc8600dbc19cbc630342"
+   "sha256": "d8d9a9d5c1538f0e52215b1b7b6a027c7a0549d308558c5d37252f2d60f83627"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "eeed965a07b9400d8fee3d0560ad2a2909c9eeaf8474c2fd1d12b98f70cc77f4"
+   "sha256": "f20f49e4689a59d09de7de2188bd4493b49136faa5c5298edb7db06eb93eada7"
   },
   {
    "path": "_scripts/baseline/cards/炽霞.json",
-   "sha256": "519a1f2036a76e2f958b59c1db265da575b50f95b653196bed4105a71d1d83aa"
+   "sha256": "d9538773afb1357a87edbde3bc45f5dfabc8ce540edd90ba2d0c9d98a20c0e4e"
   },
   {
    "path": "_scripts/baseline/cards/爱弥斯.json",
-   "sha256": "a7e3a9a816ad6a79b49a1ffda87824687c5173c221351475e810f15b8003bb08"
+   "sha256": "00f18351ae827f59eb864a9395968bd89a5f6c705378c32bc96dc16fbe44b58f"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "6a7ce6e8ccbe6f1254a8502abac1e677c3d0ccfb49df5f4b7a63e324ce2b77f2"
+   "sha256": "33968d472f0a4576bfdef0fe69e21d3883b64102649e1d84e04f1f17ad7c4608"
   },
   {
    "path": "_scripts/baseline/cards/琳奈.json",
-   "sha256": "5220008fc5e6eed75580fd0439bcf4df9d775c20822c5bbfecb1943c98bf1e34"
+   "sha256": "3a1e2ff9dcfeab5013ee9ed7f5b7070232ea1ed0d076d10d068de3819a9a8932"
   },
   {
    "path": "_scripts/baseline/cards/白芷.json",
-   "sha256": "3b7063303c5317310290a12ce12f256e64efea444a24e5c7bf623ba31a0075dd"
+   "sha256": "ea797a7f75fa72f1e2cb00144109be6b1d165346ac201d210500bc67a3f3802c"
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "84c8755ee006c7bafc48d3b15641f994dd623a75aed2b45e2e98730e2cb21eba"
+   "sha256": "5117dadd3eb55321f369d37a68e2d8b25173aa813de4595d42937323156a8415"
   },
   {
    "path": "_scripts/baseline/cards/秋水.json",
-   "sha256": "edba10802b1ef5c0af0f9b9fcc43fc34c8002c1d9e41a5b26c4c932fc11a9254"
+   "sha256": "bc6b612e19a976196c1557c0e124a0e730a9e1a39f2407da05b9ccb7defea139"
   },
   {
    "path": "_scripts/baseline/cards/秧秧.json",
-   "sha256": "4933b09d472e7e5d1091ef63404d47c5b589bb6a62684dd4a65219c25b0ca158"
+   "sha256": "cfa50a6cd9dc1a7a25af6e2b73d70c41bb40b5e8f7472d0b3752e99ccb7c1576"
   },
   {
    "path": "_scripts/baseline/cards/秧秧·玄翎.json",
-   "sha256": "d5426f9ee9f3800b0c9e17f9f95c47c739dcf099c17363072dc38bc89efbc9a5"
+   "sha256": "87055cb24c143877b7df939bba141fae1967775d3821501f9421604e826e3798"
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "b4eca58f223597a40c46c53939ec05629e8ed80b59b297cf7b508b4f0c2e3bba"
+   "sha256": "d91501866b5a1d67b7fb5e97646ba9af86435edde2acb3884177ddde3548b780"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
-   "sha256": "2dacf97a3ceed919c008cc163d61d7786c89ec619117810c788c56fc2e305400"
+   "sha256": "c0da55bdb52be2e15a514d08811e6ba660a9fea426d496109d21206f19cd1000"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
-   "sha256": "79315f35663bc1627685153a048ead9a8a3758685c98a79e5f90d86858f01747"
+   "sha256": "c973fde140eecd52628c3cc80d55274c43193e79b8ba8579059164b9e15a720a"
   },
   {
    "path": "_scripts/baseline/cards/莫宁.json",
-   "sha256": "d0cb23e6197e90e1a019abbed7eaf45b610f8ddac266f4a377544bf0df4da505"
+   "sha256": "78e5ca7d7f6dcf37ea9ac93808db6351458084b0a966868734d38f76ff463525"
   },
   {
    "path": "_scripts/baseline/cards/莫特斐.json",
-   "sha256": "6fa1e212dad09ea7aaad38e0819d17a7dedc1327fbcf7f9792b88d582ebc296e"
+   "sha256": "e8d6fc85bbaf8bf13a72217c6ac5fb883c9316530d88371a91db056a5f3308fe"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "e5849be4abc6ac6c5391e86125ee3065decf16fa06978935d97e0a351acd4622"
+   "sha256": "c759f85684c1c0987446caf6b0e87dfcc569a26ce4fd0fbc01004675f6d36bae"
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
-   "sha256": "05f748ac97da69d7c9e0b5b8347fd91656616d334d5685e00f69b0369fa797a9"
+   "sha256": "f0b4e2795c1cde2944dabbfd409f6b5498476727ae19f82338a63ae2d91d66eb"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "f481e7f9953b2d16af9e7824e765b2b604359bf0afec48a803804a587c1f6512"
+   "sha256": "ab563d5c539cc4c16e419a5f01c0919d67de825f09078142f78f295d7146c729"
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "3cda3d6bfbdc089fb86bc666fe7e0b99fd6fe991ae96867f4d5dc225b26c6e82"
+   "sha256": "9ac3a0eeefb97d1136ee7fd8d813a60440596c206d81b62d227ac0293caa4e6e"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "b6a760fc33f2942dfe1d3e8a3ad0a50bac75149e09f3a24160a41861c93e54da"
+   "sha256": "e0d94ed823e47851b08fd65a5c5420e752b2589eb24d445e687a1a8d230fc043"
   },
   {
    "path": "_scripts/baseline/cards/鉴心.json",
-   "sha256": "6f948ec18d62003dd5b48fc1db067da2d6314aa27a325e20d9dd3e4037abff2a"
+   "sha256": "c0d531bac97d6be8db3ed62da7cacff05abcc3626379e359da6e055a2dd285c1"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "d28c3084dbf4de23d1793047bc1d527dc8658f718feba2d07560e3bab7792a50"
+   "sha256": "83f2f3be6341689b652d8e8dece179d53959ad2c4b9a2e0bde9443cf95211760"
   },
   {
    "path": "_scripts/baseline/cards/长离.json",
-   "sha256": "cd5d1bd9c9c1f71e5f369d66a183a187c8d10d05f815aa44ac6c3d8911cd2a52"
+   "sha256": "2b9a09909c023294ba3371cad26fe096fe779058452f1494fd82f02b798d676d"
   },
   {
    "path": "_scripts/baseline/cards/陆·赫斯.json",
-   "sha256": "c249e647e168ee5ff44641bace5c97ebf87f2d17431f9c198a750990d0c027bc"
+   "sha256": "199f9b0d302380d92b22662d42eac163b31701158e1cf22fcb7e3c2b21b325b1"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "eb7bc6331719803054752f6f2c6144e9e3ebc53395290f81979c712b472e2f9c"
+   "sha256": "81bb13401fe81c2565e9c1225edc510da65435b4b1353b9b8496516a3f4b96cc"
   },
   {
    "path": "_scripts/baseline/cards/露西.json",
-   "sha256": "5d08b6f491be61c25da4c53f4efcd060cab7dcc9ad03bb90f3b12d0e6687c6c4"
+   "sha256": "60ce274701ad85c78179305a1ac1856abaf1a1aa533e140ebdbc5cdb155dfa80"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "16c7c7028be3eee2c8d7a59f90ca0eecb09143c63bdf005084428e4f9d9d4747"
+   "sha256": "a4f4b80f0f408238d396d393561b24d2905bc01ad9b31a422e1755ab9f0fc01c"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -429,20 +429,40 @@
    "sha256": "9c92e1f16984cd6721e3c6dcb353b62c625b55e9976bdf0b21902fdb0387265c"
   },
   {
+   "path": "_scripts/baseline/rotations/凌阳.lyNoPs@c0.json",
+   "sha256": "fb02c991d3e89a4da8b66c767a6efdcc24948b99367d372c02f75aa9a33690eb"
+  },
+  {
+   "path": "_scripts/baseline/rotations/凌阳.lyNoXing@c0.json",
+   "sha256": "978e6f9864c28b6c075abf3df6ef5968a83c59c5ca57e697c911eef7f97abe5c"
+  },
+  {
+   "path": "_scripts/baseline/rotations/凌阳.lySfx10@c0.json",
+   "sha256": "a21fe4d7ed8c3403dc7269689a7460b572c1eeb9fba5b256452a15966e7701dd"
+  },
+  {
+   "path": "_scripts/baseline/rotations/凌阳.lySfx5@c0.json",
+   "sha256": "145487f7ca3084148ae4288be49c42384d9cab030031c6f803850ed277fd0252"
+  },
+  {
+   "path": "_scripts/baseline/rotations/凌阳.lyXing@c0.json",
+   "sha256": "a14e462ff70edcea2aa45bba253598332f53d35b8f1fff2a40ec742c18dae92c"
+  },
+  {
    "path": "_scripts/baseline/rotations/凌阳@c0.json",
-   "sha256": "2b619a7c9d5887b16bc34c68d4fd777098155ac179a1b24a1ee9c86dc02988a9"
+   "sha256": "8cd17ba3f66eabafe33b4dc0ab8c9b8e56a71e210750e40483de02ad8cefd1ad"
   },
   {
    "path": "_scripts/baseline/rotations/凌阳@c1.json",
-   "sha256": "749f89203166dc4001328702b7692aeae7cc38d7317d25dc8525b5b8508d0947"
+   "sha256": "f88439bda1d02fc5d64e0e86ed8a9e1a62481fb366d38bfef1ae1d6d21125dda"
   },
   {
    "path": "_scripts/baseline/rotations/凌阳@c3.json",
-   "sha256": "31aed7bb73c881440c1381e9149eee8fd34f13f506fbbabdadb934d0760ae2f0"
+   "sha256": "fb0e30777ceb5b90ac547f918a26d4a45cd724b5ad2eb061e9af004c17819e1f"
   },
   {
    "path": "_scripts/baseline/rotations/凌阳@c6.json",
-   "sha256": "66daa30885d6ce58a93206b7d105ceb012900b88855d51d2192ed9b2e2b838ac"
+   "sha256": "21eac8959362f5e88b09d2399532d01fdabd778d0783193cdfc875fb53ace9d9"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.json",
@@ -606,27 +626,27 @@
   },
   {
    "path": "_scripts/baseline/rotations/布兰特.erHigh@c6.json",
-   "sha256": "f552ce89ad528d8fe1b4506c839e33b6af11917cb7b05725b3398f6e29dab982"
+   "sha256": "e8d58e62222f08879c3fd9bf09db10c7f2bbc7da60363fdb76b583ac67c0b457"
   },
   {
    "path": "_scripts/baseline/rotations/布兰特.erLow@c6.json",
-   "sha256": "0702150409ae5fdccd733b539abe2e067f03c757ff842d5ba49e656ec05f0945"
+   "sha256": "ec36312ae0a6bf3a3eeb3ec505280b5d02e646b74167cf84bdb53db9827e76aa"
   },
   {
    "path": "_scripts/baseline/rotations/布兰特@c0.json",
-   "sha256": "dbbce356df08cdaa5caff2d0bc54308ef847fb03586db3934435a6e91fca5d90"
+   "sha256": "553e14f9ad686673ad5a4c2ae985a779176fe6bf2bba902f9ca61f5ef7f1e7cb"
   },
   {
    "path": "_scripts/baseline/rotations/布兰特@c1.json",
-   "sha256": "b856ffa76db903923c6148d784df787e248d8da173aacb47e14b752d504efd67"
+   "sha256": "080cf76f1391c35def590afefbb5d48a14edc8b9eacaed1994f3eeca7bac4f30"
   },
   {
    "path": "_scripts/baseline/rotations/布兰特@c3.json",
-   "sha256": "c72e9f817dd3b6b78f5e93aba6a98edfea44d2246c905a278a0cb6a1340d627a"
+   "sha256": "048a6c85c2b3ce8083840885537c0da04ecec1016b94680e69c8a74d5511927f"
   },
   {
    "path": "_scripts/baseline/rotations/布兰特@c6.json",
-   "sha256": "cc1d8e9353d2ddd57f0aa82902c972317a5bf4ecde6c6034645fc4db86ebc020"
+   "sha256": "4796cca7e26b4829fdb6128096f01f7c50d979cd499363bd9b5e9d1a05e7ea50"
   },
   {
    "path": "_scripts/baseline/rotations/弗洛洛.manualFlag@c0.json",
@@ -754,19 +774,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c0.json",
-   "sha256": "42fff5a21dafbfa42a755e18706dd2e718112883b2e861dfc9e1d6c45e7e0116"
+   "sha256": "8421fc80275d12036982f673689f770295889548e0b0d35949119933f8d02ba3"
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c1.json",
-   "sha256": "30f2d40a8e49f73f0785869980cf8dbc76fd724c861c3b21f964b322081bfd2a"
+   "sha256": "cba7cb5836d47aa1c7df92575149ac3a8d49b0c2994662b92cc717233989e24d"
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c3.json",
-   "sha256": "0ea76d71edd8539109b6d0b2d6a715d40881c77bd1813139c2114fc79237072c"
+   "sha256": "1a09d3f9ebe419072698d8e157ee1fe1b83f206b18412dcd816f42dcf19b4521"
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c6.json",
-   "sha256": "66b2addc275ff9a49b9097c9e222624067fcd0e4bda7870c7cb45aef4eeba389"
+   "sha256": "abc8ee304a05ec5eba4a1cac52b5645414f4478be6832b20cf34a703786e4200"
   },
   {
    "path": "_scripts/baseline/rotations/桃祈.hxNoShield@c0.json",
@@ -1583,1288 +1603,1808 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v487 M3 剩余 A 类：千咲固有终点在此处(qx_pass_elem)/菲比固有启示(rules 10)/桃祈固有护心(tq_pass_def) 三条接线 —— 千咲 1 卡 + 桃祈 4 卡 + 菲比若干卡数字变；新增 6 张成对轴卡",
-  "at": "2026-11-24T14:33:11.318Z",
+  "reason": "v488 B-04 凌阳固有勤修苦练（行狮窗+普攻后3秒窗+追加150%）+ B-20 布兰特固有迎海投火的决意（热熔+15% 常驻，J-9 已判）—— 凌阳4张输出轴+布兰特4张+景燃等含布兰特行的卡数字变；新增成对轴 lyXing/lyNoXing/lyNoPs/lySfx10/lySfx5 + 白吃卡 comp/炽霞~布兰特/z2/passNotTeam",
+  "at": "2026-11-24T15:08:25.701Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/千咲.json",
-    "id": "rotation/千咲",
-    "changed": 10,
+    "file": "_scripts/baseline/rotations/布兰特@c0.json",
+    "id": "rotation/布兰特@c0",
+    "changed": 13,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 99711,
-      "to": 108924
+      "from": 84784,
+      "to": 94601
      },
      {
       "path": "expect.cumRaw",
-      "from": 99710.976,
-      "to": 108923.54
+      "from": 84783.556,
+      "to": 94601.273
      },
      {
       "path": "expect.hits[0].dmg",
-      "from": 5142.521,
-      "to": 5667.268
+      "from": 3256.369,
+      "to": 3615.528
      },
      {
       "path": "expect.hits[0].buffIds",
-      "from": "wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "expect.hits[1].dmg",
-      "from": 8456.948,
-      "to": 9286.467
+      "from": 8812.288,
+      "to": 9784.231
      },
      {
       "path": "expect.hits[1].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "expect.hits[2].dmg",
-      "from": 4176.375,
-      "to": 4586.025
+      "from": 7802.717,
+      "to": 8778.87
      },
      {
       "path": "expect.hits[2].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "expect.hits[3].dmg",
-      "from": 81935.132,
-      "to": 89383.78
+      "from": 50059.72,
+      "to": 55581.012
      },
      {
       "path": "expect.hits[3].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 14852.463,
+      "to": 16841.632
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/千咲.json",
-    "id": "panel/千咲",
-    "changed": 21,
+    "file": "_scripts/baseline/rotations/布兰特@c1.json",
+    "id": "rotation/布兰特@c1",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 84784,
+      "to": 94601
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 84783.556,
+      "to": 94601.273
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 3256.369,
+      "to": 3615.528
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 8812.288,
+      "to": 9784.231
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 7802.717,
+      "to": 8778.87
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 50059.72,
+      "to": 55581.012
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 14852.463,
+      "to": 16841.632
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/布兰特@c3.json",
+    "id": "rotation/布兰特@c3",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 113188,
+      "to": 126138
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 113187.604,
+      "to": 126138.12
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 3545.337,
+      "to": 3936.366
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "blt_c2_crit/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 9594.282,
+      "to": 10652.475
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "blt_c2_crit/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 7802.717,
+      "to": 8778.87
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 77392.806,
+      "to": 85928.777
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "auto_shield_now/blt_c2_crit/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 14852.463,
+      "to": 16841.632
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/布兰特@c6.json",
+    "id": "rotation/布兰特@c6",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 145703,
+      "to": 160892
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 145703.417,
+      "to": 160892.074
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 5117.276,
+      "to": 5625.615
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 13848.218,
+      "to": 15223.869
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 7802.717,
+      "to": 8778.87
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 104082.744,
+      "to": 114422.089
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 14852.463,
+      "to": 16841.632
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/布兰特.erLow@c6.json",
+    "id": "rotation/布兰特@c6.erLow",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 145703,
+      "to": 160892
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 145703.417,
+      "to": 160892.074
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 5117.276,
+      "to": 5625.615
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 13848.218,
+      "to": 15223.869
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 7802.717,
+      "to": 8778.87
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 104082.744,
+      "to": 114422.089
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 14852.463,
+      "to": 16841.632
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/布兰特.erHigh@c6.json",
+    "id": "rotation/布兰特@c6.erHigh",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 176081,
+      "to": 191269
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 176080.731,
+      "to": 191269.388
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 6133.954,
+      "to": 6642.292
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 16599.519,
+      "to": 17975.17
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 9755.023,
+      "to": 10731.176
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 124761.434,
+      "to": 135100.78
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 18830.801,
+      "to": 20819.97
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/布兰特.json",
+    "id": "panel/布兰特",
+    "changed": 117,
     "changes": [
      {
       "path": "cases[0].rows[0].dmg",
-      "from": 51424.673,
-      "to": 56672.089
+      "from": 50059.72,
+      "to": 55581.012
      },
      {
       "path": "cases[0].rows[0].parts[0].dmg",
-      "from": 51424.673,
-      "to": 56672.089
+      "from": 50059.72,
+      "to": 55581.012
      },
      {
       "path": "cases[0].rows[0].buffIds",
-      "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "cases[0].rows[1].dmg",
-      "from": 113227.673,
-      "to": 118475.089
+      "from": 50059.72,
+      "to": 55581.012
      },
      {
       "path": "cases[0].rows[1].parts[0].dmg",
-      "from": 113227.673,
-      "to": 118475.089
+      "from": 50059.72,
+      "to": 55581.012
      },
      {
       "path": "cases[0].rows[1].buffIds",
-      "from": "qx_c1_fix/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "cases[0].rows[2].dmg",
-      "from": 129863.987,
-      "to": 135397.401
+      "from": 54501.976,
+      "to": 60513.223
      },
      {
       "path": "cases[0].rows[2].parts[0].dmg",
-      "from": 129863.987,
-      "to": 135397.401
+      "from": 54501.976,
+      "to": 60513.223
      },
      {
       "path": "cases[0].rows[2].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/blt_c2_crit/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "cases[0].rows[3].dmg",
-      "from": 129863.987,
-      "to": 135397.401
+      "from": 77392.806,
+      "to": 85928.777
      },
      {
       "path": "cases[0].rows[3].parts[0].dmg",
-      "from": 129863.987,
-      "to": 135397.401
+      "from": 77392.806,
+      "to": 85928.777
      },
      {
       "path": "cases[0].rows[3].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/blt_c2_crit/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "cases[0].rows[4].dmg",
-      "from": 129863.987,
-      "to": 135397.401
+      "from": 77392.806,
+      "to": 85928.777
      },
      {
       "path": "cases[0].rows[4].parts[0].dmg",
-      "from": 129863.987,
-      "to": 135397.401
+      "from": 77392.806,
+      "to": 85928.777
      },
      {
       "path": "cases[0].rows[4].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/blt_c2_crit/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "cases[0].rows[5].dmg",
-      "from": 157531.055,
-      "to": 163064.469
+      "from": 85928.777,
+      "to": 94464.748
      },
      {
       "path": "cases[0].rows[5].parts[0].dmg",
-      "from": 157531.055,
-      "to": 163064.469
+      "from": 85928.777,
+      "to": 94464.748
      },
      {
       "path": "cases[0].rows[5].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/blt_c2_crit/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      },
      {
       "path": "cases[0].rows[6].dmg",
-      "from": 157531.055,
-      "to": 163064.469
+      "from": 104082.744,
+      "to": 114422.089
      },
      {
       "path": "cases[0].rows[6].parts[0].dmg",
-      "from": 157531.055,
-      "to": 163064.469
+      "from": 104082.744,
+      "to": 114422.089
      },
      {
       "path": "cases[0].rows[6].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/qx_c1_fix/qx_c5_mult/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "cases[1].rows[0].dmg",
+      "from": 6728.222,
+      "to": 7470.305
+     },
+     {
+      "path": "cases[1].rows[0].parts[0].dmg",
+      "from": 6728.222,
+      "to": 7470.305
+     },
+     {
+      "path": "cases[1].rows[0].buffIds",
+      "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/菲比@c0.json",
-    "id": "rotation/菲比@c0",
-    "changed": 13,
+    "file": "_scripts/baseline/rotations/凌阳@c0.json",
+    "id": "rotation/凌阳@c0",
+    "changed": 8,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 192759,
-      "to": 205345
+      "from": 112318,
+      "to": 125989
      },
      {
       "path": "expect.cumRaw",
-      "from": 192758.992,
-      "to": 205345.495
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 55832.07,
-      "to": 60907.712
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_c1_dyn/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "from": 112317.79,
+      "to": 125988.685
      },
      {
       "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "from": 8447.617,
+      "to": 13670.895
      },
      {
       "path": "expect.hits[4].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "from": 7605.668,
+      "to": 8447.617
      },
      {
       "path": "expect.hits[5].dmg",
-      "from": 55832.07,
-      "to": 60907.712
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_c1_dyn/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_deep/fei_echo_elem/fei_pass_dyn/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比@c1.json",
-    "id": "rotation/菲比@c1",
-    "changed": 13,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 291841,
-      "to": 313435
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 291841.257,
-      "to": 313435.238
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_deep/fei_echo_elem/fei_pass_dyn/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比@c3.json",
-    "id": "rotation/菲比@c3",
-    "changed": 13,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 400842,
-      "to": 428441
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 400841.828,
-      "to": 428441.351
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 70529.781,
-      "to": 74415.72
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 70529.781,
-      "to": 74415.72
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "fei_c2_deep/fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c2_deep/fei_deep/fei_echo_elem/fei_pass_dyn/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比@c6.json",
-    "id": "rotation/菲比@c6",
-    "changed": 13,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 400842,
-      "to": 428441
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 400841.828,
-      "to": 428441.351
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 70529.781,
-      "to": 74415.72
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 70529.781,
-      "to": 74415.72
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "fei_c2_deep/fei_deep/fei_echo_elem/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c2_deep/fei_deep/fei_echo_elem/fei_pass_dyn/fei_res/wp:fei:0/wp:fei:1/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比.confess@c0.json",
-    "id": "rotation/菲比@c0.confess",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 24558,
-      "to": 25988
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 24558.341,
-      "to": 25988.099
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 15727.344,
-      "to": 17157.102
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比.confess@c1.json",
-    "id": "rotation/菲比@c1.confess",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 52868,
-      "to": 56871
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 52867.559,
-      "to": 56870.883
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 44036.562,
-      "to": 48039.886
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比.ln9@c0.json",
-    "id": "rotation/菲比@c0.ln9",
-    "changed": 12,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 63251,
-      "to": 67024
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 63251.191,
-      "to": 67024.173
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/菲比.ln10@c0.json",
-    "id": "rotation/菲比@c0.ln10",
-    "changed": 14,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 72153,
-      "to": 76595
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 72153.2,
-      "to": 76595.064
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "from": 21117.449,
+      "to": 7605.668
      },
      {
       "path": "expect.hits[6].dmg",
-      "from": 17133.456,
-      "to": 18016.623
+      "from": 10559.255,
+      "to": 21117.449
      },
      {
-      "path": "expect.hits[6].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比"
+      "path": "expect.hits[7].dmg",
+      "from": 31225.272,
+      "to": 10559.255
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 8,
+      "to": 9
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/菲比.r1confess@c0.json",
-    "id": "rotation/菲比@c0.r1confess",
+    "file": "_scripts/baseline/rotations/凌阳@c1.json",
+    "id": "rotation/凌阳@c1",
     "changed": 8,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 48457,
-      "to": 51439
+      "from": 112318,
+      "to": 125989
      },
      {
       "path": "expect.cumRaw",
-      "from": 48456.899,
-      "to": 51438.707
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 15727.344,
-      "to": 17157.102
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "from": 112317.79,
+      "to": 125988.685
      },
      {
       "path": "expect.hits[3].dmg",
-      "from": 17133.456,
-      "to": 18016.623
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比/yongzhu_p5b_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/菲比.json",
-    "id": "panel/菲比",
-    "changed": 8,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 105373.202,
-      "to": 114952.584
-     },
-     {
-      "path": "comps[0].expect.targetBuffIds",
-      "from": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c1_dyn/fei_c1_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 3.947919,
-      "to": 4.306821
-     },
-     {
-      "path": "comps[2].expect.targetDmg",
-      "from": 95856.385,
-      "to": 101137.728
-     },
-     {
-      "path": "comps[2].expect.targetParts[0].dmg",
-      "from": 95856.385,
-      "to": 101137.728
-     },
-     {
-      "path": "comps[2].expect.targetBuffIds",
-      "from": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_c3_dyn/fei_c3_mult/fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "comps[2].expect.ratio",
-      "from": 1.713467,
-      "to": 1.807873
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/桃祈@c0.json",
-    "id": "rotation/桃祈@c0",
-    "changed": 8,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 33264,
-      "to": 35446
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 33264.368,
-      "to": 35445.768
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 2459.186,
-      "to": 2779.393
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "auto_shield_now/qingyun_p2/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_now/qingyun_p2/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
+      "from": 8447.617,
+      "to": 13670.895
      },
      {
       "path": "expect.hits[4].dmg",
-      "from": 14293.966,
-      "to": 16155.16
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "auto_shield_桃祈/qingyun_p2/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/qingyun_p2/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "auto_shield_桃祈/qingyun_p2/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/qingyun_p2/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "auto_shield_桃祈/qingyun_p2/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/qingyun_p2/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/桃祈@c1.json",
-    "id": "rotation/桃祈@c1",
-    "changed": 8,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 33264,
-      "to": 35446
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 33264.368,
-      "to": 35445.768
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 2459.186,
-      "to": 2779.393
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "auto_shield_now/qingyun_p2/st_tq_c1/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_now/qingyun_p2/st_tq_c1/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 14293.966,
-      "to": 16155.16
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "auto_shield_桃祈/qingyun_p2/st_tq_c1/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/qingyun_p2/st_tq_c1/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "auto_shield_桃祈/qingyun_p2/st_tq_c1/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/qingyun_p2/st_tq_c1/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "auto_shield_桃祈/qingyun_p2/st_tq_c1/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/qingyun_p2/st_tq_c1/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/桃祈@c3.json",
-    "id": "rotation/桃祈@c3",
-    "changed": 10,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 40975,
-      "to": 44306
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 40975.412,
-      "to": 44306.358
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 3029.253,
-      "to": 3423.687
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 17607.464,
-      "to": 19900.102
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/桃祈@c6.json",
-    "id": "rotation/桃祈@c6",
-    "changed": 10,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 55404,
-      "to": 58928
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 55403.748,
-      "to": 58927.623
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 7091.192,
-      "to": 7735.066
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 6468.831,
-      "to": 7056.194
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c5_mult/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c5_mult/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 25249.592,
-      "to": 27542.231
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "auto_shield_桃祈/ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/st_tq_c4/tq_c2_crit/tq_c4_def/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/桃祈.pyShield@c6.json",
-    "id": "rotation/桃祈@c6.pyShield",
-    "changed": 6,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 23739,
-      "to": 24383
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 23738.708,
-      "to": 24382.582
-     },
-     {
-      "path": "expect.hits[0].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "expect.hits[0].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/桃祈.json",
-    "id": "panel/桃祈",
-    "changed": 33,
-    "changes": [
-     {
-      "path": "cases[1].rows[3].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[3].parts[0].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[3].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[1].rows[4].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[4].parts[0].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[4].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[1].rows[5].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[5].parts[0].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[5].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[1].rows[6].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[6].parts[0].dmg",
-      "from": 4944.948,
-      "to": 5588.821
-     },
-     {
-      "path": "cases[1].rows[6].buffIds",
-      "from": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/wp:桃祈:0/wp:桃祈:top:er",
-      "to": "ch__2_cdm_87/qingyun_p2/st_tq_c1/st_tq_c3/tq_c2_crit/tq_c6_hv/tq_c6_na/tq_pass_def/wp:桃祈:0/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[3].rows[0].dmg",
-      "from": 2459.186,
-      "to": 2779.393
-     },
-     {
-      "path": "cases[3].rows[0].parts[0].dmg",
-      "from": 2459.186,
-      "to": 2779.393
-     },
-     {
-      "path": "cases[3].rows[0].buffIds",
-      "from": "auto_shield_now/qingyun_p2/wp:桃祈:top:er",
-      "to": "auto_shield_now/qingyun_p2/tq_pass_def/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[3].rows[1].dmg",
-      "from": 2459.186,
-      "to": 2779.393
-     },
-     {
-      "path": "cases[3].rows[1].parts[0].dmg",
-      "from": 2459.186,
-      "to": 2779.393
-     },
-     {
-      "path": "cases[3].rows[1].buffIds",
-      "from": "auto_shield_now/qingyun_p2/st_tq_c1/wp:桃祈:top:er",
-      "to": "auto_shield_now/qingyun_p2/st_tq_c1/tq_pass_def/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[3].rows[2].dmg",
-      "from": 3029.253,
-      "to": 3423.687
-     },
-     {
-      "path": "cases[3].rows[2].parts[0].dmg",
-      "from": 3029.253,
-      "to": 3423.687
-     },
-     {
-      "path": "cases[3].rows[2].buffIds",
-      "from": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/tq_c2_crit/wp:桃祈:top:er",
-      "to": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/tq_c2_crit/tq_pass_def/wp:桃祈:top:er"
-     },
-     {
-      "path": "cases[3].rows[3].dmg",
-      "from": 3029.253,
-      "to": 3423.687
-     },
-     {
-      "path": "cases[3].rows[3].parts[0].dmg",
-      "from": 3029.253,
-      "to": 3423.687
-     },
-     {
-      "path": "cases[3].rows[3].buffIds",
-      "from": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/tq_c2_crit/wp:桃祈:top:er",
-      "to": "auto_shield_now/ch__2_cdm_87/qingyun_p2/st_tq_c1/tq_c2_crit/tq_pass_def/wp:桃祈:top:er"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/漂泊者-导电.json",
-    "id": "panel/漂泊者-导电",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 9747.562,
-      "to": 10583.665
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 9747.562,
-      "to": 10583.665
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "comps[1].expect.targetBuffIds",
-      "from": "fei_echo_elem/mce_yy_diemi_deep/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/mce_yy_diemi_deep/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "comps[1].expect.ratio",
-      "from": 1.25,
-      "to": 1.25
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/漂泊者-衍射.ln9@c0.json",
-    "id": "rotation/漂泊者-衍射@c0.ln9",
-    "changed": 10,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 50580,
-      "to": 53470
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 50580.078,
-      "to": 53469.892
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/漂泊者-衍射.ln10@c0.json",
-    "id": "rotation/漂泊者-衍射@c0.ln10",
-    "changed": 12,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 58638,
-      "to": 62196
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 58637.796,
-      "to": 62196.492
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 16029.496,
-      "to": 16912.664
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[3].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
-     },
-     {
-      "path": "expect.hits[4].dmg",
-      "from": 7798.05,
-      "to": 8466.932
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "from": 7605.668,
+      "to": 8447.617
      },
      {
       "path": "expect.hits[5].dmg",
-      "from": 7798.05,
-      "to": 8466.932
+      "from": 21117.449,
+      "to": 7605.668
      },
      {
-      "path": "expect.hits[5].buffIds",
-      "from": "fei_echo_elem/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比",
-      "to": "fei_echo_elem/fei_pass_dyn/wp:fei:0/wp:fei:top:atk/yongzhu_p5a_菲比"
+      "path": "expect.hits[6].dmg",
+      "from": 10559.255,
+      "to": 21117.449
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 31225.272,
+      "to": 10559.255
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 8,
+      "to": 9
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/凌阳@c3.json",
+    "id": "rotation/凌阳@c3",
+    "changed": 9,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 112318,
+      "to": 125989
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 112317.79,
+      "to": 125988.685
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 8447.617,
+      "to": 13670.895
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 7605.668,
+      "to": 8447.617
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 21117.449,
+      "to": 7605.668
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 10559.255,
+      "to": 21117.449
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
+      "to": "nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 31225.272,
+      "to": 10559.255
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 8,
+      "to": 9
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/凌阳@c6.json",
+    "id": "rotation/凌阳@c6",
+    "changed": 11,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 129499,
+      "to": 143170
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 129498.943,
+      "to": 143169.838
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 12218.874,
+      "to": 13670.895
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 7605.668,
+      "to": 12218.874
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 21117.449,
+      "to": 7605.668
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 10621.925,
+      "to": 21117.449
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 10559.255,
+      "to": 10621.925
+     },
+     {
+      "path": "expect.hits[7].buffIds",
+      "from": "ch__6_skill_58/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
+      "to": "ch__6_skill_58/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 34013.243,
+      "to": 10559.255
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "ch__4_elem_57/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
+      "to": "ch__6_skill_58/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 9,
+      "to": 10
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/景燃@c0.json",
+    "id": "rotation/景燃@c0",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 676716,
+      "to": 682238
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 676716.433,
+      "to": 682237.725
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 50059.72,
+      "to": 55581.012
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[17].buffIds",
+      "from": "auto_shield_布兰特/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+      "to": "auto_shield_布兰特/blt_pass_melt/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/景燃@c1.json",
+    "id": "rotation/景燃@c1",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 736471,
+      "to": 741992
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 736471.079,
+      "to": 741992.372
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 50059.72,
+      "to": 55581.012
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[17].buffIds",
+      "from": "auto_shield_布兰特/jr_c1_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+      "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/景燃@c3.json",
+    "id": "rotation/景燃@c3",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1009920,
+      "to": 1015442
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 1009920.488,
+      "to": 1015441.781
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 50059.72,
+      "to": 55581.012
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[17].buffIds",
+      "from": "auto_shield_布兰特/jr_c1_mult/jr_c2_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+      "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/景燃@c6.json",
+    "id": "rotation/景燃@c6",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1438757,
+      "to": 1444279
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 1438757.381,
+      "to": 1444278.673
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 57421.443,
+      "to": 62942.736
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "auto_shield_now/jr_c4_elem/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+      "to": "auto_shield_now/blt_pass_melt/jr_c4_elem/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+     },
+     {
+      "path": "expect.hits[24].buffIds",
+      "from": "auto_shield_布兰特/jr_c1_mult/jr_c2_mult/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+      "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-11-24T15:08:25.773Z",
+    "mode": "pending",
+    "reason": "v488 B-04 凌阳固有勤修苦练（行狮窗+普攻后3秒窗+追加150%）+ B-20 布兰特固有迎海投火的决意（热熔+15% 常驻，J-9 已判）—— 凌阳4张输出轴+布兰特4张+景燃等含布兰特行的卡数字变；新增成对轴 lyXing/lyNoXing/lyNoPs/lySfx10/lySfx5 + 白吃卡 comp/炽霞~布兰特/z2/passNotTeam",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/布兰特@c0.json",
+      "id": "rotation/布兰特@c0",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 84784,
+        "to": 94601
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 84783.556,
+        "to": 94601.273
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 3256.369,
+        "to": 3615.528
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 8812.288,
+        "to": 9784.231
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7802.717,
+        "to": 8778.87
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 14852.463,
+        "to": 16841.632
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/布兰特@c1.json",
+      "id": "rotation/布兰特@c1",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 84784,
+        "to": 94601
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 84783.556,
+        "to": 94601.273
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 3256.369,
+        "to": 3615.528
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 8812.288,
+        "to": 9784.231
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7802.717,
+        "to": 8778.87
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 14852.463,
+        "to": 16841.632
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/布兰特@c3.json",
+      "id": "rotation/布兰特@c3",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 113188,
+        "to": 126138
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 113187.604,
+        "to": 126138.12
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 3545.337,
+        "to": 3936.366
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "blt_c2_crit/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 9594.282,
+        "to": 10652.475
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "blt_c2_crit/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7802.717,
+        "to": 8778.87
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 77392.806,
+        "to": 85928.777
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 14852.463,
+        "to": 16841.632
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "auto_shield_布兰特/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/布兰特@c6.json",
+      "id": "rotation/布兰特@c6",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 145703,
+        "to": 160892
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 145703.417,
+        "to": 160892.074
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 5117.276,
+        "to": 5625.615
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 13848.218,
+        "to": 15223.869
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7802.717,
+        "to": 8778.87
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 104082.744,
+        "to": 114422.089
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 14852.463,
+        "to": 16841.632
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/布兰特.erLow@c6.json",
+      "id": "rotation/布兰特@c6.erLow",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 145703,
+        "to": 160892
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 145703.417,
+        "to": 160892.074
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 5117.276,
+        "to": 5625.615
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 13848.218,
+        "to": 15223.869
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7802.717,
+        "to": 8778.87
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 104082.744,
+        "to": 114422.089
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 14852.463,
+        "to": 16841.632
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/布兰特.erHigh@c6.json",
+      "id": "rotation/布兰特@c6.erHigh",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 176081,
+        "to": 191269
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 176080.731,
+        "to": 191269.388
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 6133.954,
+        "to": 6642.292
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 16599.519,
+        "to": 17975.17
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "blt_c2_crit/blt_c6_mult/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_c2_crit/blt_c6_mult/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 9755.023,
+        "to": 10731.176
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 124761.434,
+        "to": 135100.78
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 18830.801,
+        "to": 20819.97
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "auto_shield_布兰特/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_布兰特/blt_pass_melt/ch__5_skill_33/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:0/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/布兰特.json",
+      "id": "panel/布兰特",
+      "changed": 117,
+      "changes": [
+       {
+        "path": "cases[0].rows[0].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "cases[0].rows[0].parts[0].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "cases[0].rows[0].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[0].rows[1].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "cases[0].rows[1].parts[0].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "cases[0].rows[1].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[0].rows[2].dmg",
+        "from": 54501.976,
+        "to": 60513.223
+       },
+       {
+        "path": "cases[0].rows[2].parts[0].dmg",
+        "from": 54501.976,
+        "to": 60513.223
+       },
+       {
+        "path": "cases[0].rows[2].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[0].rows[3].dmg",
+        "from": 77392.806,
+        "to": 85928.777
+       },
+       {
+        "path": "cases[0].rows[3].parts[0].dmg",
+        "from": 77392.806,
+        "to": 85928.777
+       },
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[0].rows[4].dmg",
+        "from": 77392.806,
+        "to": 85928.777
+       },
+       {
+        "path": "cases[0].rows[4].parts[0].dmg",
+        "from": 77392.806,
+        "to": 85928.777
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[0].rows[5].dmg",
+        "from": 85928.777,
+        "to": 94464.748
+       },
+       {
+        "path": "cases[0].rows[5].parts[0].dmg",
+        "from": 85928.777,
+        "to": 94464.748
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[0].rows[6].dmg",
+        "from": 104082.744,
+        "to": 114422.089
+       },
+       {
+        "path": "cases[0].rows[6].parts[0].dmg",
+        "from": 104082.744,
+        "to": 114422.089
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "auto_shield_now/blt_c2_crit/blt_c6_ignite/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_c2_crit/blt_c6_ignite/blt_pass_melt/ch__5_skill_33/mu_17/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "cases[1].rows[0].dmg",
+        "from": 6728.222,
+        "to": 7470.305
+       },
+       {
+        "path": "cases[1].rows[0].parts[0].dmg",
+        "from": 6728.222,
+        "to": 7470.305
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/凌阳@c0.json",
+      "id": "rotation/凌阳@c0",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 112318,
+        "to": 125989
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 112317.79,
+        "to": 125988.685
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8447.617,
+        "to": 13670.895
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 7605.668,
+        "to": 8447.617
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 21117.449,
+        "to": 7605.668
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 10559.255,
+        "to": 21117.449
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 31225.272,
+        "to": 10559.255
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 8,
+        "to": 9
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/凌阳@c1.json",
+      "id": "rotation/凌阳@c1",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 112318,
+        "to": 125989
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 112317.79,
+        "to": 125988.685
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8447.617,
+        "to": 13670.895
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 7605.668,
+        "to": 8447.617
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 21117.449,
+        "to": 7605.668
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 10559.255,
+        "to": 21117.449
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 31225.272,
+        "to": 10559.255
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 8,
+        "to": 9
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/凌阳@c3.json",
+      "id": "rotation/凌阳@c3",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 112318,
+        "to": 125989
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 112317.79,
+        "to": 125988.685
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 8447.617,
+        "to": 13670.895
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 7605.668,
+        "to": 8447.617
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 21117.449,
+        "to": 7605.668
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 10559.255,
+        "to": 21117.449
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
+        "to": "nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 31225.272,
+        "to": 10559.255
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 8,
+        "to": 9
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/凌阳@c6.json",
+      "id": "rotation/凌阳@c6",
+      "changed": 11,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 129499,
+        "to": 143170
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 129498.943,
+        "to": 143169.838
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 12218.874,
+        "to": 13670.895
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 7605.668,
+        "to": 12218.874
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 21117.449,
+        "to": 7605.668
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 10621.925,
+        "to": 21117.449
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 10559.255,
+        "to": 10621.925
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "ch__6_skill_58/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
+        "to": "ch__6_skill_58/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 34013.243,
+        "to": 10559.255
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "ch__4_elem_57/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
+        "to": "ch__6_skill_58/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 9,
+        "to": 10
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c0.json",
+      "id": "rotation/景燃@c0",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 676716,
+        "to": 682238
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 676716.433,
+        "to": 682237.725
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+        "to": "auto_shield_布兰特/blt_pass_melt/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c1.json",
+      "id": "rotation/景燃@c1",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 736471,
+        "to": 741992
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 736471.079,
+        "to": 741992.372
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "auto_shield_布兰特/jr_c1_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+        "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c3.json",
+      "id": "rotation/景燃@c3",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1009920,
+        "to": 1015442
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1009920.488,
+        "to": 1015441.781
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 50059.72,
+        "to": 55581.012
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "auto_shield_now/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "auto_shield_布兰特/jr_c1_mult/jr_c2_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+        "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c6.json",
+      "id": "rotation/景燃@c6",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1438757,
+        "to": 1444279
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1438757.381,
+        "to": 1444278.673
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 57421.443,
+        "to": 62942.736
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "auto_shield_now/jr_c4_elem/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻",
+        "to": "auto_shield_now/blt_pass_melt/jr_c4_elem/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻"
+       },
+       {
+        "path": "expect.hits[24].buffIds",
+        "from": "auto_shield_布兰特/jr_c1_mult/jr_c2_mult/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
+        "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-11-24T14:33:11.412Z",
     "mode": "pending",
@@ -5667,75 +6207,6 @@
     "mode": "pending",
     "reason": "v481 通用 stack 按受益者实例化（D276/D288）：nybs 霜层迁进 DATA_STATES_GENERIC ⇒ 名单外角色（珂莱塔）恢复真层数收益，珂莱塔.nyWear 从结构性 0（63108.754）变 69552.426；本 run 只刷新卡头 why 文案（数字差已在上一条 history 留痕）",
     "oldValues": []
-   },
-   {
-    "at": "2026-11-23T23:24:45.637Z",
-    "mode": "pending",
-    "reason": "v481 通用 stack 按受益者实例化（D276/D288）：nybs 霜层迁进 DATA_STATES_GENERIC ⇒ 名单外角色（珂莱塔）恢复真层数收益，珂莱塔.nyWear 从结构性 0（63108.754）变 69552.426",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/珂莱塔.nyWear@c0.json",
-      "id": "rotation/珂莱塔@c0.nyWear",
-      "changed": 11,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 63109,
-        "to": 69552
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 63108.754,
-        "to": 69552.426
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "kl_jl_def/wp:珂莱塔:top:atk",
-        "to": "kl_jl_def/nybs_own_珂莱塔/wp:珂莱塔:top:atk"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 10937.437,
-        "to": 11397.38
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "kl_jl_def/wp:珂莱塔:top:atk",
-        "to": "kl_jl_def/nybs_own_珂莱塔/nybs_p5_珂莱塔/wp:珂莱塔:top:atk"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 32362.657,
-        "to": 35771.046
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "kl_jl_def/wp:珂莱塔:top:atk",
-        "to": "kl_jl_def/nybs_own_珂莱塔/nybs_p5_珂莱塔/wp:珂莱塔:top:atk"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 3626.938,
-        "to": 4025.502
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "kl_jl_def/wp:珂莱塔:top:atk",
-        "to": "kl_jl_def/nybs_own_珂莱塔/nybs_p5_珂莱塔/wp:珂莱塔:top:atk"
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 13205.773,
-        "to": 15382.549
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "kl_jl_def/wp:珂莱塔:top:atk",
-        "to": "kl_jl_def/nybs_own_珂莱塔/nybs_p5_珂莱塔/wp:珂莱塔:top:atk"
-       }
-      ]
-     }
-    ]
    }
   ]
  }

@@ -5,9 +5,9 @@
  "canonKey": "布兰特",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-11-24T14:33:06.785Z",
+ "generatedAt": "2026-11-24T15:08:21.598Z",
  "engine": {
-  "git": "bdf943f",
+  "git": "2aecaae",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "0c4777a1b28a9a9c6f3d71c8d70617475fe1c6efd91b53312d3477cd6cbffb63",
   "testBaseline": {
@@ -239,18 +239,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 50059.72,
+     "dmg": 55581.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 50059.72,
+       "dmg": 55581.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -260,18 +261,19 @@
     },
     {
      "chain": 1,
-     "dmg": 50059.72,
+     "dmg": 55581.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 50059.72,
+       "dmg": 55581.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -281,19 +283,20 @@
     },
     {
      "chain": 2,
-     "dmg": 54501.976,
+     "dmg": 60513.223,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 54501.976,
+       "dmg": 60513.223,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
       "blt_c2_crit",
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -303,52 +306,6 @@
     },
     {
      "chain": 3,
-     "dmg": 77392.806,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 2681.968,
-       "dmg": 77392.806,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "auto_shield_now",
-      "blt_c2_crit",
-      "mu_17",
-      "wjltzy_p2",
-      "wjltzy_p5a",
-      "wjltzy_p5b",
-      "wp:布兰特:top:crit",
-      "wp:布兰特:top:skill:普攻"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 77392.806,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 2681.968,
-       "dmg": 77392.806,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "auto_shield_now",
-      "blt_c2_crit",
-      "mu_17",
-      "wjltzy_p2",
-      "wjltzy_p5a",
-      "wjltzy_p5b",
-      "wp:布兰特:top:crit",
-      "wp:布兰特:top:skill:普攻"
-     ]
-    },
-    {
-     "chain": 5,
      "dmg": 85928.777,
      "hits": 1,
      "parts": [
@@ -362,6 +319,55 @@
      "buffIds": [
       "auto_shield_now",
       "blt_c2_crit",
+      "blt_pass_melt",
+      "mu_17",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
+      "wp:布兰特:top:crit",
+      "wp:布兰特:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 85928.777,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2681.968,
+       "dmg": 85928.777,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "blt_c2_crit",
+      "blt_pass_melt",
+      "mu_17",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
+      "wp:布兰特:top:crit",
+      "wp:布兰特:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 94464.748,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 2681.968,
+       "dmg": 94464.748,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "auto_shield_now",
+      "blt_c2_crit",
+      "blt_pass_melt",
       "ch__5_skill_33",
       "mu_17",
       "wjltzy_p2",
@@ -373,13 +379,13 @@
     },
     {
      "chain": 6,
-     "dmg": 104082.744,
+     "dmg": 114422.089,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3248.581,
-       "dmg": 104082.744,
+       "dmg": 114422.089,
        "auto": 0
       }
      ],
@@ -387,6 +393,7 @@
       "auto_shield_now",
       "blt_c2_crit",
       "blt_c6_ignite",
+      "blt_pass_melt",
       "ch__5_skill_33",
       "mu_17",
       "wjltzy_p2",
@@ -400,7 +407,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=54501.976 / c3=77392.806 / c5=85928.777 / c6=104082.744（共 5 档）"
+   "verifyNote": "链敏感：断点 c2=60513.223 / c3=85928.777 / c5=94464.748 / c6=114422.089（共 5 档）"
   },
   {
    "id": "case/布兰特/空10",
@@ -420,17 +427,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 6728.222,
+     "dmg": 7470.305,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6728.222,
+       "dmg": 7470.305,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -440,17 +448,18 @@
     },
     {
      "chain": 1,
-     "dmg": 6728.222,
+     "dmg": 7470.305,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 6728.222,
+       "dmg": 7470.305,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -460,69 +469,6 @@
     },
     {
      "chain": 2,
-     "dmg": 7325.278,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 253.85,
-       "dmg": 7325.278,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "blt_c2_crit",
-      "wjltzy_p2",
-      "wjltzy_p5a",
-      "wjltzy_p5b",
-      "wp:布兰特:top:crit",
-      "wp:布兰特:top:skill:普攻"
-     ]
-    },
-    {
-     "chain": 3,
-     "dmg": 7325.278,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 253.85,
-       "dmg": 7325.278,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "blt_c2_crit",
-      "wjltzy_p2",
-      "wjltzy_p5a",
-      "wjltzy_p5b",
-      "wp:布兰特:top:crit",
-      "wp:布兰特:top:skill:普攻"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 7325.278,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 253.85,
-       "dmg": 7325.278,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "blt_c2_crit",
-      "wjltzy_p2",
-      "wjltzy_p5a",
-      "wjltzy_p5b",
-      "wp:布兰特:top:crit",
-      "wp:布兰特:top:skill:普攻"
-     ]
-    },
-    {
-     "chain": 5,
      "dmg": 8133.214,
      "hits": 1,
      "parts": [
@@ -535,6 +481,73 @@
      ],
      "buffIds": [
       "blt_c2_crit",
+      "blt_pass_melt",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
+      "wp:布兰特:top:crit",
+      "wp:布兰特:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 8133.214,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 8133.214,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "blt_c2_crit",
+      "blt_pass_melt",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
+      "wp:布兰特:top:crit",
+      "wp:布兰特:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 8133.214,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 8133.214,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "blt_c2_crit",
+      "blt_pass_melt",
+      "wjltzy_p2",
+      "wjltzy_p5a",
+      "wjltzy_p5b",
+      "wp:布兰特:top:crit",
+      "wp:布兰特:top:skill:普攻"
+     ]
+    },
+    {
+     "chain": 5,
+     "dmg": 8941.149,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 253.85,
+       "dmg": 8941.149,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "blt_c2_crit",
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -545,19 +558,20 @@
     },
     {
      "chain": 6,
-     "dmg": 10573.178,
+     "dmg": 11623.493,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 330.005,
-       "dmg": 10573.178,
+       "dmg": 11623.493,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
       "blt_c6_mult",
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -570,7 +584,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=7325.278 / c5=8133.214 / c6=10573.178（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=8133.214 / c5=8941.149 / c6=11623.493（共 4 档）"
   },
   {
    "id": "case/布兰特/z11",
@@ -590,17 +604,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -610,17 +625,18 @@
     },
     {
      "chain": 1,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -630,17 +646,18 @@
     },
     {
      "chain": 2,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -650,17 +667,18 @@
     },
     {
      "chain": 3,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -670,17 +688,18 @@
     },
     {
      "chain": 4,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -690,17 +709,18 @@
     },
     {
      "chain": 5,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -711,17 +731,18 @@
     },
     {
      "chain": 6,
-     "dmg": 5526.335,
+     "dmg": 6020.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 5526.335,
+       "dmg": 6020.346,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -734,7 +755,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 5526.335）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 6020.346）——按口径只存 1 条断言"
   },
   {
    "id": "case/布兰特/r1",
@@ -754,17 +775,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -775,17 +797,18 @@
     },
     {
      "chain": 1,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -796,17 +819,18 @@
     },
     {
      "chain": 2,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -817,17 +841,18 @@
     },
     {
      "chain": 3,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -838,17 +863,18 @@
     },
     {
      "chain": 4,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -859,17 +885,18 @@
     },
     {
      "chain": 5,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -881,17 +908,18 @@
     },
     {
      "chain": 6,
-     "dmg": 14852.463,
+     "dmg": 16841.632,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 14852.463,
+       "dmg": 16841.632,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -905,7 +933,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 14852.463）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 16841.632）——按口径只存 1 条断言"
   },
   {
    "id": "case/布兰特/e1",
@@ -925,17 +953,18 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -945,17 +974,18 @@
     },
     {
      "chain": 1,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -965,17 +995,18 @@
     },
     {
      "chain": 2,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -985,17 +1016,18 @@
     },
     {
      "chain": 3,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -1005,17 +1037,18 @@
     },
     {
      "chain": 4,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -1025,17 +1058,18 @@
     },
     {
      "chain": 5,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -1046,17 +1080,18 @@
     },
     {
      "chain": 6,
-     "dmg": 7802.717,
+     "dmg": 8778.87,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 7802.717,
+       "dmg": 8778.87,
        "auto": 0
       }
      ],
      "buffIds": [
+      "blt_pass_melt",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -1069,7 +1104,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7802.717）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 8778.870）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1276,21 +1311,22 @@
     }
    ],
    "expect": {
-    "targetDmg": 54501.976,
+    "targetDmg": 60513.223,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1888.71,
-      "dmg": 54501.976,
+      "dmg": 60513.223,
       "auto": 0
      }
     ],
-    "soloDmg": 54501.976,
+    "soloDmg": 60513.223,
     "soloHits": 1,
     "targetBuffIds": [
      "auto_shield_now",
      "blt_c2_crit",
+     "blt_pass_melt",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1512,20 +1548,21 @@
     }
    ],
    "expect": {
-    "targetDmg": 7325.278,
+    "targetDmg": 8133.214,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 253.85,
-      "dmg": 7325.278,
+      "dmg": 8133.214,
       "auto": 0
      }
     ],
-    "soloDmg": 7325.278,
+    "soloDmg": 8133.214,
     "soloHits": 1,
     "targetBuffIds": [
      "blt_c2_crit",
+     "blt_pass_melt",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1747,19 +1784,20 @@
     }
    ],
    "expect": {
-    "targetDmg": 14852.463,
+    "targetDmg": 16841.632,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 680.45,
-      "dmg": 14852.463,
+      "dmg": 16841.632,
       "auto": 0
      }
     ],
-    "soloDmg": 14852.463,
+    "soloDmg": 16841.632,
     "soloHits": 1,
     "targetBuffIds": [
+     "blt_pass_melt",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1776,6 +1814,410 @@
     ]
    },
    "note": "「不吃」对照组：0 链 r1 与空中攻击窗口无关",
+   "verified": "pending",
+   "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
+  },
+  {
+   "id": "comp/炽霞~布兰特/z2/passNotTeam",
+   "kind": "source",
+   "target": "炽霞",
+   "targetSkill": "z2",
+   "panels": [
+    {
+     "chr": "布兰特",
+     "spec": {
+      "key": "布兰特",
+      "set": "wjltzy",
+      "setName": "无惧浪涛之勇",
+      "setAlt": [],
+      "weaponName": "不灭航路",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★共鸣效率",
+       "3★共鸣效率",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "共鸣效率",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 787,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.12,
+      "skill": 0,
+      "crit": 0.649,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    },
+    {
+     "chr": "炽霞",
+     "spec": {
+      "key": "炽霞",
+      "set": "rslg",
+      "setName": "熔山裂谷",
+      "setAlt": [],
+      "weaponName": "停驻之烟",
+      "mains": [
+       "1★攻击%",
+       "1★攻击%",
+       "3★热熔增伤",
+       "3★热熔增伤",
+       "4★暴击率"
+      ],
+      "subTier": 7,
+      "fixedAtk": true,
+      "echo4c": true,
+      "slots": [
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "生命%",
+          "t": 3
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 2
+         },
+         {
+          "k": "攻击%",
+          "t": 5
+         }
+        ]
+       },
+       {
+        "star": 1,
+        "main": "攻击%",
+        "subs": [
+         {
+          "k": "重击增伤",
+          "t": 7
+         },
+         {
+          "k": "暴击率",
+          "t": 8
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "共鸣技能增伤",
+          "t": 6
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 5
+         },
+         {
+          "k": "暴击伤害",
+          "t": 1
+         },
+         {
+          "k": "暴击率",
+          "t": 3
+         },
+         {
+          "k": "生命%",
+          "t": 7
+         },
+         {
+          "k": "重击增伤",
+          "t": 4
+         }
+        ]
+       },
+       {
+        "star": 3,
+        "main": "热熔增伤",
+        "subs": [
+         {
+          "k": "暴击伤害",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 1
+         },
+         {
+          "k": "生命%",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 3
+         },
+         {
+          "k": "攻击%",
+          "t": 3
+         }
+        ]
+       },
+       {
+        "star": 4,
+        "main": "暴击率",
+        "subs": [
+         {
+          "k": "攻击%",
+          "t": 3
+         },
+         {
+          "k": "攻击固定",
+          "t": 4
+         },
+         {
+          "k": "暴击伤害",
+          "t": 8
+         },
+         {
+          "k": "重击增伤",
+          "t": 5
+         },
+         {
+          "k": "暴击率",
+          "t": 7
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "whiteAtk": 887,
+      "atkPct": 0.835,
+      "fixAtk": 380,
+      "lifePct": 0.236,
+      "flatLife": 4560,
+      "defPct": 0,
+      "erPct": 0,
+      "elem": 0.82,
+      "skill": 0,
+      "crit": 0.892,
+      "cdm": 0.87
+     },
+     "source": {
+      "set": "official-wiki",
+      "setConflict": null,
+      "setAltNote": null,
+      "weapon": "official-appfeng(official.weapon[0])",
+      "mains": "official-wiki(取每行首选项)",
+      "subs": "zan-copy（赞妮 slots[*].subs，25 条含档位）"
+     }
+    }
+   ],
+   "chains": {
+    "布兰特": 0,
+    "炽霞": 0
+   },
+   "axis": [
+    {
+     "t": 0.5,
+     "chr": "布兰特",
+     "skill": "a01"
+    },
+    {
+     "t": 1.2,
+     "chr": "炽霞",
+     "skill": "z2"
+    }
+   ],
+   "soloAxis": [
+    {
+     "t": 1.2,
+     "chr": "炽霞",
+     "skill": "z2"
+    }
+   ],
+   "expect": {
+    "targetDmg": 4281.57,
+    "targetHits": 1,
+    "targetParts": [
+     {
+      "idx": 2,
+      "mult": 80.52,
+      "dmg": 4281.57,
+      "auto": 0
+     }
+    ],
+    "soloDmg": 4281.57,
+    "soloHits": 1,
+    "targetBuffIds": [
+     "wp:炽霞:top:er"
+    ],
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
+    "expectRange": [
+     1,
+     1
+    ]
+   },
+   "note": "★ v488 白吃卡：**布兰特在轴里、受益者不是他 ⇒ 一条都不给**（鉴别点取绝对值，D243）。布兰特 a01（热熔普攻，账本里应带 `blt_pass_melt`）之后炽霞 z2（热熔重击）必须**一位不变** ⇒ 比值精确 ×1、炽霞的账本里不该出现 `blt_pass_melt`。若把条目写成裸 `chr:\"*\"` 或加上 `team:true`/`scope`，炽霞会白吃 +15% 热熔 ⇒ 本卡判红。（同族先例：`chun_t_elem`／`dd_t_elem` 都是裸常驻属性增伤，同样只给本人。）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

@@ -195,16 +195,17 @@
  ],
  "why": "「ER 门槛内」档 —— 面板手填 ER 66%（合计 187.04+66 = 253.04% > 250%）⇒ 除「攻击+15%」外还该拿满「全属性伤害+30%」。**既有卡网结构上做不到这一档**（四张输出轴 ER 全 187.04%），而 250% 就是原文门槛 ⇒ 这张卡是「30% 到底接没接、是不是按 ER 线性打折」的唯一鉴别点",
  "expect": {
-  "cum": 176081,
-  "cumRaw": 176080.731,
+  "cum": 191269,
+  "cumRaw": 191269.388,
   "hits": [
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 6133.954,
+    "dmg": 6642.292,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
+     "blt_pass_melt",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -216,10 +217,11 @@
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 16599.519,
+    "dmg": 17975.17,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
+     "blt_pass_melt",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -231,8 +233,9 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 9755.023,
+    "dmg": 10731.176,
     "buffIds": [
+     "blt_pass_melt",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -244,11 +247,12 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 124761.434,
+    "dmg": 135100.78,
     "buffIds": [
      "auto_shield_now",
      "blt_c2_crit",
      "blt_c6_ignite",
+     "blt_pass_melt",
      "ch__5_skill_33",
      "mu_17",
      "wjltzy_p2",
@@ -261,9 +265,10 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 18830.801,
+    "dmg": 20819.97,
     "buffIds": [
      "auto_shield_布兰特",
+     "blt_pass_melt",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -279,6 +284,7 @@
     "dmg": 0,
     "buffIds": [
      "auto_shield_布兰特",
+     "blt_pass_melt",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",

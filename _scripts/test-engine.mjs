@@ -10034,12 +10034,13 @@ export async function runAll() {
     const seven = ["吟霖","卡卡罗","凌阳","秋水","莫特斐","维里奈","鉴心"];
     c314 = o.missing.length === 0
       && seven.every((c) => o.legacy[c] === false)
-      && o.totalAppendRules === 10
-      && o.tags.length === 10
+      && o.totalAppendRules === 11
+      && o.tags.length === 11
       && o.zones.length === 3 && o.zones.every(function(x){ return x === "莫特斐"; })   // v431：C1 + 基础浮翼狂想（普攻/重击）
       && Object.keys(o.caps).sort().join(",") === ["卡卡罗","秋水","莫特斐"].sort().join(",");
     n314 = "7 人 legacy 全部关闭（声明式）" + JSON.stringify(o.legacy)
-      + "｜append 规则共 " + o.totalAppendRules + " 条（7 条机制 = 8 条规则 + v431 莫特斐基础【浮翼狂想】普攻1发/重击2发 = 10 条）"
+      + "｜append 规则共 " + o.totalAppendRules + " 条（7 条机制 = 8 条规则 + v431 莫特斐基础【浮翼狂想】普攻1发/重击2发 = 10 条"
+      + " + v488 凌阳固有【勤修苦练】的追加规则 = 11 条）"
       + "｜带 tag 的 " + o.tags.length + " 条｜by:\"owner\" 只有 " + JSON.stringify(o.zones)
       + "（跨角色协同）｜split（逐发一行）用在 " + JSON.stringify(Object.keys(o.caps));
   } catch (e) { n314 = String(e.message); }
@@ -26856,6 +26857,173 @@ ${INJ}
       + `｜⑤卡侧：hxShield ${(hOn529.dmg || 0).toFixed(3)} > hxNoShield ${(hOff529.dmg || 0).toFixed(3)}＝${cardOk529}`;
   } catch (e) { n529 = String(e.message); }
   add("C529", "桃祈固有·护心(v487)", c529, n529);
+
+  //  C530 · 布兰特固有【迎海投火的决意】：热熔伤害 +15%（**无条件常驻** · v454 §2 B-20 · v488）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`1206.json` skill[7]）：「布兰特**空中攻击**抗打断提升，**热熔伤害加成**提升15%。」
+  //  ★ 口径 = **无条件常驻**（112 号 **J-9 已判**：v457 §2 判据链 = 「范围词的位置」＋ 同角色三条对照，
+  //    2026-11-23 经理追认）。⇒ 落地 = 静态 `zone:"elem"` + `elemType:"热熔"` + 0.15 + `dur:999`，
+  //    **不锁 `onlySkills:["空1"…"空10"]`**、**不挂 `team/scope`**（B-20 的量级：@c0 84,783.556 → 94,601.273 = +11.5797%）。
+  //  五组判据：①形状（含「不许锁空中攻击」与「不许挂 team」这两条判据本身）／②数字（摘掉 ⇒ 该行按热熔增伤桶回落）／
+  //            ③归因（观测行账本差集恰 `blt_pass_melt`）／④反向（`value` 归零 ⇒ 逐位回旧值、还原逐位回起点）
+  //            ＋⑤卡侧（白吃卡 `comp/炽霞~布兰特/z2/passNotTeam` 比值精确 ×1，且**炽霞账本无该 id**）。
+  let c530 = false, n530 = "";
+  try {
+    // ---- ① 形状 ----
+    const sh530 = JSON.parse(run(`(function(){
+      var a = window.DATA_BUFFS || [], b = null;
+      for (var i=0;i<a.length;i++) if (a[i].id === 'blt_pass_melt') b = a[i];
+      return JSON.stringify(b && { id:b.id, chr:b.chr, skill:b.skill || null, dur:b.dur, zone:b.zone,
+        elemType:b.elemType || null, value:b.value, team:!!b.team, forChr:b.forChr || null, scope:b.scope || null,
+        chain:b.chain || null, onlySkills:b.onlySkills || null, requires:b.requires || null, state:b.state || null });
+    })()`));
+    const shape530 = !!sh530 && sh530.chr === "布兰特" && sh530.zone === "elem" && sh530.elemType === "热熔"
+      && Math.abs(sh530.value - 0.15) < 1e-12 && sh530.dur === 999 && sh530.skill === "任意"
+      && sh530.chain === null && sh530.team === false && sh530.forChr === null && sh530.scope === null
+      && sh530.requires === null && sh530.state === null
+      && sh530.onlySkills === null;   // ★ J-9 的判据本身：无条件 ⇒ 一条 onlySkills 都不许有（锁了就等于「只在空中」）
+    // ---- ②③ 数字 + 归因（同一面板、只差这一条：把它从 BUFFS 里摘掉再放回原位）----
+    const blt530 = Object.assign({}, card470("布兰特").panel.spec, { chain: 0 });
+    const ax530 = (rows) => withSpecs470([blt530], () => axis470(rows.map(full470)));
+    const rows530 = [{ t: 0.5, chr: "布兰特", skill: "空1" }, { t: 1.2, chr: "布兰特", skill: "a11" }];
+    const iBuf530 = Number(run(`(function(){ var a = window.DATA_BUFFS || [];
+      for (var i=0;i<a.length;i++) if (a[i].id === 'blt_pass_melt') return i; return -1; })()`));
+    const saved530 = run(`JSON.stringify((window.DATA_BUFFS || [])[${iBuf530}])`);
+    const drop530 = () => Number(run(`(function(i){ window.DATA_BUFFS.splice(i,1); return 1; })(${iBuf530})`));
+    const put530 = () => Number(run(`(function(i,s){ window.DATA_BUFFS.splice(i,0,JSON.parse(s)); return 1; })(${iBuf530},${JSON.stringify(saved530)})`));
+    const onA530 = ax530(rows530);
+    drop530();
+    const offA530 = ax530(rows530);
+    put530();
+    const restored530 = run(`JSON.stringify((window.DATA_BUFFS || [])[${iBuf530}])`) === saved530;   // 还原原语自证（D244）
+    const onH530 = (onA530.hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const offH530 = (offA530.hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const only530 = (onH530.ids || []).filter((x) => (offH530.ids || []).indexOf(x) < 0).sort();
+    const num530 = restored530 && iBuf530 >= 0
+      && has470(onH530, "blt_pass_melt") && !has470(offH530, "blt_pass_melt")
+      && (onH530.dmg - offH530.dmg) > 1e-6;
+    // 归因自算（D187）：整行 Δ 必须等于「热熔属性增伤桶 +0.15」按该行增伤桶换算出来的量
+    const attr530 = JSON.stringify(only530) === JSON.stringify(["blt_pass_melt"])
+      && Math.abs((onH530.dmg / offH530.dmg) - (1 + 0.15 / ((onH530.dmgMult || 0) - 0.15))) < 1e-6;
+    // ---- ④ 反向自证：摘掉 ⇒ 与「同一条被摘掉」逐位相同；放回 ⇒ 逐位回起点 ----
+    drop530();
+    const bug530 = (ax530(rows530).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    put530();
+    const back530 = (ax530(rows530).hits || []).filter((h) => h.sid === "a11")[0] || {};
+    const rev530 = Math.abs(bug530.dmg - offH530.dmg) < 1e-9
+      && Math.abs(back530.dmg - onH530.dmg) < 1e-9;
+    // ---- ⑤ 卡侧：白吃卡（受益者不是布兰特 ⇒ 一条都不给）----
+    const bltCard530 = card470("布兰特");
+    const cx530 = (bltCard530.comps || []).filter((c) => c.id === "comp/炽霞~布兰特/z2/passNotTeam")[0] || null;
+    const e530 = (cx530 && cx530.expect) || {};
+    const cardOk530 = !!cx530 && e530.compare === "ratio-exact" && Math.abs(e530.expectExact - 1) < 1e-12
+      && Math.abs((e530.targetDmg || 0) - (e530.soloDmg || 0)) < 1e-6
+      && (e530.targetBuffIds || []).indexOf("blt_pass_melt") < 0;
+    c530 = shape530 && num530 && attr530 && rev530 && cardOk530;
+    n530 = `①形状：chr=${sh530 && sh530.chr} ${sh530 && sh530.zone}/${sh530 && sh530.elemType}+${sh530 && sh530.value} `
+      + `dur=${sh530 && sh530.dur} skill=${sh530 && sh530.skill} onlySkills=${sh530 && sh530.onlySkills}（须 null = 不锁空中攻击）`
+      + ` team=${sh530 && sh530.team}（须 false）`
+      + `｜②数字：观测行 a11 摘掉 ${offH530.dmg.toFixed(3)} → 有 ${onH530.dmg.toFixed(3)}（Δ ${(onH530.dmg - offH530.dmg).toFixed(3)}）`
+      + `｜③归因：差集 = [${only530.join(",")}]（须恰一条）；比值 ${(onH530.dmg / offH530.dmg).toFixed(9)} == 1+0.15/热熔桶 ⇒ ${attr530}`
+      + `｜④反向：value 归零 ⇒ ${bug530.dmg.toFixed(3)}（== 摘掉臂，差 ${(bug530.dmg - offH530.dmg).toExponential(2)}）、还原 ${back530.dmg.toFixed(3)}（起点 ${onH530.dmg.toFixed(3)}）`
+      + `｜⑤卡侧：passNotTeam 吃/中 ${(e530.targetDmg || 0).toFixed(3)} vs 对照 ${(e530.soloDmg || 0).toFixed(3)}＝×${e530.expectExact}，炽霞账本无 blt_pass_melt ⇒ ${cardOk530}`;
+  } catch (e) { n530 = String(e.message); }
+  add("C530", "布兰特固有·迎海投火(v488)", c530, n530);
+
+  //  C531 · 凌阳固有【勤修苦练，锯牙磨砺】：行狮态下「普攻后 3 秒内、下次 z14 追加 150%」（v454 §2 B-04 · v488）
+  // --------------------------------------------------------------------------
+  //  原文逐字（`1104.json` skill[7]）：「在共鸣回路**行狮**状态下，每次施放**普攻**后3秒内，下次共鸣回路
+  //    **飞身式·翻山越涧**将额外造成1次冷凝伤害，伤害为…的**150%**，此次伤害为**共鸣技能伤害**。」
+  //  落地（`DATA_STATES.凌阳`）：3 个时刻 res（`xing` 行狮窗 / `sfx` 狮子奋迅窗 / `ps3` 普攻 3 秒窗）＋ 5 条规则
+  //    （r1→sfx 14s｜z11→行狮 5s/10s｜cast:普攻→ps3=t+3｜z14 且两窗都开→`append{skill:"z14",mult:"1.5*mainMult"}`｜用掉即清）。
+  //  ★ 判据形状：**追加必然落在 z14 那一击上**（原文「下次…飞身式…额外造成1次」）⇒ 观测行就是 `z14`
+  //    本条的 D306 混杂方向不成立（两臂都施放 z14，差的是窗）；真正的风险在**触发行**（D308），
+  //    下面每一档都核过「两臂观测行的 `buffIds` 集合完全相同」（差集为空 = 没有第二个量在动）。
+  //  五组判据：①形状（按形状找 5 条规则、不按下标；含「先追加后清窗」的顺序判据）／②数字（三档 + 5/10 秒档 + 「只兑现一次」）／
+  //            ③归因（观测行账本差集为空、只差一行命中；追加段 = 1.5 × 主段，D187 可自算）／
+  //            ④反向（把追加规则的 `if` 改成 false ⇒ 两个窗都开也不再追加；还原逐位）／⑤卡侧（5 张成对轴在册且行数关系成立）。
+  let c531 = false, n531 = "";
+  try {
+    // ---- ① 形状 ----
+    const iApp531 = ruleIdx470("凌阳", "r && r.when && r.when.skill === 'z14' && r.append && r.append.skill === 'z14'");
+    const iXing531 = ruleIdx470("凌阳", "r && r.when && r.when.skill === 'z11' && r.set && r.set.xing");
+    const iPs531 = ruleIdx470("凌阳", "r && r.when && r.when.cast === '普攻' && r.set && r.set.ps3");
+    const iSfx531 = ruleIdx470("凌阳", "r && r.when && r.when.skill === 'r1' && r.set && r.set.sfx");
+    const iClr531 = ruleIdx470("凌阳", "r && r.when && r.when.skill === 'z14' && r.set && String(r.set.ps3) === '-99'");
+    const sh531 = JSON.parse(run(`(function(iA,iX,iP,iS){
+      var D = (window.DATA_STATES || {})['凌阳'] || {}, rs = D.rules || [], res = D.res || {};
+      var a = rs[iA] || {}, x = rs[iX] || {}, p = rs[iP] || {}, s = rs[iS] || {};
+      return JSON.stringify({
+        resKeys: Object.keys(res).sort(),
+        initX: (res.xing || {}).init, initS: (res.sfx || {}).init, initP: (res.ps3 || {}).init,
+        aPhase: a.phase || null, aChain: a.chainMin || null, aTimes: a.append && a.append.times,
+        aMult: a.append && a.append.mult, aIf: a.if || null, aTag: (a.append && a.append.tag) || null,
+        xSet: x.set && x.set.xing, pSet: p.set && p.set.ps3, sSet: s.set && s.set.sfx });
+    })(${iApp531},${iXing531},${iPs531},${iSfx531})`));
+    const shape531 = iApp531 >= 0 && iXing531 >= 0 && iPs531 >= 0 && iSfx531 >= 0 && iClr531 >= 0
+      && iApp531 < iClr531                       // 必须先追加、再用掉即清（after 阶段按数组顺序执行）
+      && JSON.stringify(sh531.resKeys) === JSON.stringify(["ps3", "sfx", "xing"])
+      && sh531.initX === -99 && sh531.initS === -99 && sh531.initP === -99
+      && sh531.aPhase === "after" && sh531.aChain === null      // 固有 ⇒ 0 链起、无链门
+      && sh531.aTimes === 1                                     // 原文「额外造成**1次**」
+      && String(sh531.aMult).indexOf("mainMult") >= 0            // 150% × 本技能倍率（= 248.64）
+      && String(sh531.aIf).indexOf("res.xing") >= 0 && String(sh531.aIf).indexOf("res.ps3") >= 0
+      && String(sh531.xSet).indexOf("res.sfx") >= 0              // 行狮 10 秒档由狮子奋迅窗分流
+      && String(sh531.pSet).replace(/\s/g, "") === "t+3"         // 原文「普攻后3秒内」
+      && String(sh531.sSet).replace(/\s/g, "") === "t+14";       // skillInfo「狮子奋迅持续时间 14」
+    // ---- ②③ 数字 + 归因（六条轴，全用同一块面板、链 0）----
+    const ly531 = Object.assign({}, card470("凌阳").panel.spec, { chain: 0 });
+    const ax531 = (rows) => withSpecs470([ly531], () => axis470(rows.map(full470)));
+    const R531 = (t, sk) => ({ t: t, chr: "凌阳", skill: sk });
+    const z14s = (r) => (r.hits || []).filter((h) => h.sid === "z14");
+    const axOn531 = ax531([R531(0.5, "z11"), R531(1.0, "z12"), R531(1.6, "z14")]);
+    const axNoX531 = ax531([R531(0.5, "z01"), R531(1.0, "z12"), R531(1.6, "z14")]);
+    const axNoP531 = ax531([R531(0.5, "z11"), R531(1.0, "z12"), R531(4.2, "z14")]);
+    const axOne531 = ax531([R531(0.5, "z11"), R531(1.0, "z12"), R531(1.6, "z14"), R531(2.0, "z14")]);
+    const axS10_531 = ax531([R531(0.5, "r1"), R531(1.0, "z11"), R531(7.0, "z12"), R531(8.0, "z14")]);
+    const axS5_531 = ax531([R531(1.0, "z11"), R531(7.0, "z12"), R531(8.0, "z14")]);
+    const on531 = z14s(axOn531), noX531 = z14s(axNoX531), noP531 = z14s(axNoP531);
+    const one531 = z14s(axOne531), s10_531 = z14s(axS10_531), s5_531 = z14s(axS5_531);
+    const base531 = on531[0] || {}, add531 = on531[1] || {};
+    const sameIds531 = (a, b) => JSON.stringify((a.ids || []).slice().sort()) === JSON.stringify((b.ids || []).slice().sort());
+    const num531 = on531.length === 2 && noX531.length === 1 && noP531.length === 1
+      && Math.abs(noX531[0].dmg - base531.dmg) < 1e-9 && Math.abs(noP531[0].dmg - base531.dmg) < 1e-9
+      && Math.abs(Number(add531.mult) - 248.64) < 1e-9                       // 165.76 × 150%
+      && Math.abs(add531.dmg / base531.dmg - 1.5) < 1e-9                     // 追加段 = 主段 ×1.5（D187 可自算）
+      && one531.length === 3 && one531.filter((h) => Math.abs(Number(h.mult) - 248.64) < 1e-9).length === 1
+      && s10_531.length === 2 && s5_531.length === 1;
+    const attr531 = sameIds531(base531, add531) && sameIds531(base531, noX531[0] || {})
+      && sameIds531(base531, noP531[0] || {});
+    // ---- ④ 反向自证：追加规则的 if 改 false ⇒ 两窗都开也不再追加 ----
+    ruleStash470("凌阳", iApp531); rulePatch470("凌阳", iApp531, { if: "false" });
+    const bug531 = z14s(ax531([R531(0.5, "z11"), R531(1.0, "z12"), R531(1.6, "z14")]));
+    ruleReset470("凌阳", iApp531);
+    const back531 = z14s(ax531([R531(0.5, "z11"), R531(1.0, "z12"), R531(1.6, "z14")]));
+    const rev531 = bug531.length === 1 && Math.abs(bug531[0].dmg - base531.dmg) < 1e-9
+      && back531.length === 2 && Math.abs(back531[1].dmg - add531.dmg) < 1e-9;
+    // ---- ⑤ 卡侧：五张成对轴 ----
+    const cX_531 = rot470("凌阳.lyXing@c0.json"), cNX_531 = rot470("凌阳.lyNoXing@c0.json");
+    const cNP_531 = rot470("凌阳.lyNoPs@c0.json"), c10_531 = rot470("凌阳.lySfx10@c0.json"), c5_531 = rot470("凌阳.lySfx5@c0.json");
+    const cz14 = (c) => ((c.expect || {}).hits || []).filter((h) => h.sid === "z14");
+    const kX = cz14(cX_531), kNX = cz14(cNX_531), kNP = cz14(cNP_531), k10 = cz14(c10_531), k5 = cz14(c5_531);
+    const cardOk531 = kX.length === 2 && kNX.length === 1 && kNP.length === 1 && k10.length === 2 && k5.length === 1
+      && Math.abs(kX[1].dmg / kX[0].dmg - 1.5) < 1e-9
+      && Math.abs(kNX[0].dmg - kX[0].dmg) < 1e-6 && Math.abs(kNP[0].dmg - kX[0].dmg) < 1e-6;
+    c531 = shape531 && num531 && attr531 && rev531 && cardOk531;
+    n531 = `①形状：规则 idx 追加=${iApp531}/行狮=${iXing531}/普攻窗=${iPs531}/狮子奋迅=${iSfx531}/清窗=${iClr531}`
+      + `（须 追加<清窗）；res=${JSON.stringify(sh531.resKeys)} init=${sh531.initX}/${sh531.initS}/${sh531.initP}`
+      + ` aPhase=${sh531.aPhase} chain=${sh531.aChain} times=${sh531.aTimes} mult="${sh531.aMult}" if="${sh531.aIf}"`
+      + ` xing="${sh531.xSet}" ps3=${sh531.pSet} sfx=${sh531.sSet}`
+      + `｜②数字：z14 命中行 正档 ${on531.length} / 关行狮 ${noX531.length} / 关普攻窗 ${noP531.length}；`
+      + `主段 ${(base531.dmg || 0).toFixed(3)}（mult ${base531.mult}）→ 追加段 ${(add531.dmg || 0).toFixed(3)}（mult ${add531.mult}）= ×${(add531.dmg / base531.dmg).toFixed(9)}；`
+      + `只兑现一次：三记里 248.64 段 ${one531.filter((h) => Math.abs(Number(h.mult) - 248.64) < 1e-9).length} 条；`
+      + `5/10 秒档 ${s5_531.length} / ${s10_531.length} 行`
+      + `｜③归因：两臂观测行账本差集 = [] （须空：本条只多一段命中、不多一条 buff）⇒ ${attr531}`
+      + `｜④反向：if 改 false ⇒ ${bug531.length} 行（${(bug531[0] ? bug531[0].dmg.toFixed(3) : "—")}），还原 ${back531.length} 行（追加段 ${back531[1] ? back531[1].dmg.toFixed(3) : "—"}）`
+      + `｜⑤卡侧：lyXing ${kX.length} / lyNoXing ${kNX.length} / lyNoPs ${kNP.length} / lySfx10 ${k10.length} / lySfx5 ${k5.length} 行，`
+      + `追加/主 = ${(kX[1] && kX[0]) ? (kX[1].dmg / kX[0].dmg).toFixed(9) : "—"} ⇒ ${cardOk531}`;
+  } catch (e) { n531 = String(e.message); }
+  add("C531", "凌阳固有·勤修苦练(v488)", c531, n531);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
