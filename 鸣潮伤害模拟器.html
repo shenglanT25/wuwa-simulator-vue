@@ -8064,15 +8064,6 @@
     // ★ v397 迁移批 1：zanfeiInit / zanfeiCap / zanfeiGain / zanfeiConvert 四个旧内联工具函数
     //   与 ZANFEI_PASSIVE 常量表已物理删除 —— 焰光的「层数→资源」换算现在只有一条通路：
     //   data\机制-状态.js 的 DATA_STATES.赞妮（res + effectConvert + 规则），引擎不再持有这份数值。
-    // 该技能是否会给目标「附加」光噪（与 TL.applyEffects 的判定保持一致：技能级 eff/applyEffect + 角色级 effects）
-    function spectroApplier(sd, chr) {
-      const list = [];
-      if (sd.eff) list.push(sd.eff);
-      if (sd.applyEffect) list.push(sd.applyEffect);
-      const ce = (CHARS[chr] && CHARS[chr].effects) || [];
-      for (let i = 0; i < ce.length; i++) list.push(ce[i]);
-      return list.indexOf("光噪效应") >= 0 || list.indexOf("光噪") >= 0;
-    }
     /* ============================================================
        runSimulation(axis, seed) —— 整条输出轴的总模拟
        ------------------------------------------------------------
@@ -14290,35 +14281,6 @@
       wireClick(chrChart, "chr", "伤害构型 · 按角色");
     }
 
-    // ---- buff 时间条 ----
-    function renderBuffTimeline(res, maxT) {
-      const _rowsAll = buffCoverage(res);
-      const _roleChr = { main: TEAM.main, sub1: TEAM.sub1, sub2: TEAM.sub2 };
-      const rows = (CB_FILTER.buff === "all")
-        ? _rowsAll
-        : _rowsAll.filter(function (b) { var tgt = _roleChr[CB_FILTER.buff]; return tgt && chrSame(b.chr, tgt); });
-      const wrap = document.getElementById("buffTimeline");
-      const totalT = Math.max(maxT, 1);
-      const zoneLabel = { atk: "基础攻击区", dmg: "增伤·全伤", elem: "增伤·属性", skill: "增伤·技能", deep: "加深区", vuln: "易伤区", crit: "暴击区", cdm: "爆伤区", res: "抗性区", mult: "倍率区" };
-      const zoneColor = { atk: "#e8a33d", dmg: "#f4c26a", elem: "#e8a33d", skill: "#5ec8e6", deep: "#e26d5c", vuln: "#e26d5c", crit: "#63c7a8", cdm: "#63c7a8", res: "#9a7bff", mult: "#b07bff" };
-      let html = "";
-      for (const b of rows) {
-        const left = (b.start / totalT * 100).toFixed(1);
-        const width = Math.max(0.5, (b.end - b.start) / totalT * 100).toFixed(1);
-        const color = (b.chr === "*") ? "#9aa9bd" : (_teamColsCN[chrCN(b.chr)] || zoneColor[b.zone] || "#5ec8e6");
-        const tags = b.inSkills.map(ev => { const _d = skillDef(ev.chr, ev.skill); return `<span class="mtag" style="border-color:${color}55;color:${color}" title="${ev.chr}·${_d.name}(${_d.type}/${_d.elem})">${ev.t.toFixed(1)}s ${charPrefix(ev.chr)}${_d.name}</span>`; }).join("");
-        html += `<div class="buff-row">
-      <div class="buff-name"><span class="dot" style="background:${color}"></span>${b.name}<span class="buff-zone">${zoneLabel[b.zone] || b.zone} · 触发：${b.who}${b.skills ? ("·" + b.skills.join("/")) : (b.skill !== "任意" ? "·" + b.skill : "")} ${b.dur >= 999 ? "常驻" : `${b.dur}s`}</span></div>
-      <div class="buff-track">
-        <div class="buff-bar" style="left:${left}%;width:${width}%;background:${color}"></div>
-        ${b.inSkills.map(ev => { const _d = skillDef(ev.chr, ev.skill); return `<div class="buff-marker" style="left:${(ev.t / totalT * 100).toFixed(1)}%" title="${ev.t.toFixed(1)}s ${charPrefix(ev.chr)}${_d.name} · ${_d.type}/${_d.elem}伤害"></div>`; }).join("")}
-      </div>
-      <div class="buff-cov">覆盖 <b>${(b.pct * 100).toFixed(1)}%</b></div>
-      <div style="grid-column:1/-1"><div class="marker-tags">${tags}</div></div>
-    </div>`;
-      }
-      wrap.innerHTML = html || `<div style="color:var(--txt3);padding:10px">暂无可显示的 buff（请载入默认轴）</div>`;
-    }
 
     // ============================================================
     //  【持久化】P2 —— localStorage 存档
@@ -14587,8 +14549,6 @@
       // ⚠ `效应-倍率.js` 同样**不在**这里：表里装的是**函数**（f(n[,m])），JSON.stringify 会丢 → 见数据文件头注释。
     };
 
-    const HIST_PREFIX = "ww_hist:";
-    let HIST_MAX = 5;                  // 每文件保留版本数（写入失败会自动降为 2）
 
     // 能否直接写回原文件？（file:// 下 showSaveFilePicker 不可用）
     function canWriteDirectly() {
@@ -14620,28 +14580,6 @@
       return out;
     }
 
-    // ---- ① localStorage 历史 ----
-    function histKey(name) { return HIST_PREFIX + name; }
-    function getHistory(name) {
-      try {
-        const a = JSON.parse(localStorage.getItem(histKey(name)) || "[]");
-        return Array.isArray(a) ? a : [];
-      } catch (e) { return []; }
-    }
-    // 把「即将被覆盖的内容」压入历史；配额不足时自动降低保留数
-    function pushHistory(name, content) {
-      const k = histKey(name);
-      const prev = getHistory(name);
-      const next = [{ ts: Date.now(), size: content.length, content }, ...prev];
-      for (const max of [HIST_MAX, 2, 1]) {
-        try {
-          localStorage.setItem(k, JSON.stringify(next.slice(0, max)));
-          return true;
-        } catch (e) { /* 配额满 → 降低保留数重试 */ }
-      }
-      console.warn("[P3] 历史保存失败（localStorage 配额不足）");
-      return false;
-    }
 
     // ============================================================
     //  【源数据修改】要求3

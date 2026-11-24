@@ -5444,6 +5444,18 @@ schema S1~S5 全 H=0（W 未增）｜ audit ⑥=0 ⑦=0 ｜ scale-basis 0 ｜ 27
 - `verify-all --tag v498b` ⇒ **9 通过 / 0 失败 · 36.1s**；两条基线一位未动；**提交 `ffce10c`**；纪律 26 号 **§4.105（D356~D357）**。
 - **未修的潜伏缺陷（另立小批）**：`html:13057` `renderSetPanel` 的 `curElem` 只存在于别的函数局部（`html:13232`）⇒ `CHARS[chr].elem` 为假时抛 `ReferenceError`（浏览器被 `||` 短路掩盖）。
 
+## v502（2026-11-25 · **清死代码**：`renderBuffTimeline` / `spectroApplier` / per-file 历史三件套共 **7 个死符号** ＋ **补 v501 沙箱档**）—— 「0 引用」不等于「死」；删符号会连坐锚点
+
+- **授权口径**：**没有用户直接授权**（`role=user` 0 条）；执行依据 = 经理 2026-11-25 07:28 指令（v499 建议 ＋ 补沙箱档）。**未接机制、未改 UI 布局**。
+- **删（html −4,126 B / 16,258→16,185 行，纯 LF）**：`renderBuffTimeline`（0 调用 + `#buffTimeline` 元素不存在 + v499 已扫出 `_teamColsCN` ReferenceError）、`spectroApplier`（0 调用，v397 后光噪判定只剩 `TL.applyEffects`）、`histKey`+`getHistory`+`pushHistory`+`HIST_PREFIX`+`HIST_MAX`（组内闭环、0 外部引用；**活的编辑历史是另一套** `BUNDLE_KEY`/`pushBundleHistory`）。
+- **不删（候选待定）**：`effectCapBreakdown`（**C332 直接调用** ⇒ 测试专用诊断函数，不是死代码）；`__errBox`（动态生成 id）、`impSt_*`/`submenu_*`（前缀拼接的假阳性）。
+- **连带同步（唯一超删除改动）**：`_vendor\domtest\lib\domtest.mjs` `parseEngineDataFiles()` 原以 `const HIST_PREFIX` 当 `DATA_FILES` 块**结束锚点** ⇒ 删后 domtest `check-data-list` 抛错（首跑 2/9 红）⇒ 改**结构锚** `'\n    };'`，不动任何常量名，domtest 回到 **9/9**。
+- **断言 C558**（554→**555**）：7 个死符号 html 全库 **0 命中** + `"buffTimeline"` 引用 0 + **误删护栏**（`effectCapBreakdown`/`pushBundleHistory`/`buffCoverage` 三者仍在，防「一起删掉反而绿」的空断言）。**REV4** 退回删除前 ⇒ **失败 1 项 / 共 555**；还原 `html 6960F72A…C9C94EF54 / 1,028,614 B` 逐位相同。
+- **★ 两条预设基线一位未动**：**1,089,427 / 2,339,258**；`baseline-run` 1173/1173 漂移 0 ⇒ **没有跑 `baseline-gen`**。0 影响性质 = **结构性**（删的都是 0 调用点符号，计算路径不经过；这与 v500/v501 的「构造性/条件不达」不同，别混用）。
+- **验收**：`verify-all --tag v502b --vs-archive _backup\v501\post\fp-archive-d4b5c3e.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（指纹 4023/差 0、`vs-archive` 差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` **555 项**、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）。
+- **两档 `test-engine`**：完全访问档 **555/exit 0/FAIL 0**；沙箱档 **`7e2fcedc93d1f43abd`** ⇒ **`全部通过 (555 项)` / EXIT=0 / FAIL 0**（PRE==POST）；**补 v501 沙箱档** `f7d5084f28fa459235` ⇒ **`全部通过 (554 项)` / EXIT=0**，两档唯一跳过皆 **C454 的 CLI 子判据 `EPERM spawnSync`**（跳过≠通过）。
+- **纪律** 26 号 **§4.109 / D367~D369**（四反射+测试harness 全核才判死｜删符号前还要搜「谁拿它当边界锚」，换结构锚而非留死符号｜守尸断言必须配误删护栏）。报告 `_work\v502-清死代码.md`；112 号 **§7.26**；备份 `_backup\v502\pre\`。
+
 ## v501（2026-11-25 · **J-70：`enter` / `defeat` / `manual` 三档吃 `offBuffs`**（经理 07:24 裁决）—— 「关掉」不因触发档位而漏；`manual` 档证得无写入口 ⇒ 不适用）
 
 - **授权口径**：**没有用户直接授权**（`role=user` 0 条）；执行依据 = 经理 2026-11-25 07:24 裁决。**UI/DOM/样式一个字符未改**。

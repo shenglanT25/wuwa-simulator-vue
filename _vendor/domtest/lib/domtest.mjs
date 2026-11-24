@@ -91,7 +91,11 @@ export function parseDataScripts(htmlText) {
  */
 export function parseEngineDataFiles(htmlText) {
   const start = htmlText.indexOf('const DATA_FILES = {');
-  const end = htmlText.indexOf('const HIST_PREFIX');
+  // ★ v502：原来用 `const HIST_PREFIX` 当**结束锚点**，而 `HIST_PREFIX`/`histKey`/`getHistory`/`pushHistory`
+  //   这套 per-file 历史在 v502 清死代码时被物理删除（活的编辑历史走 `BUNDLE_KEY`/`pushBundleHistory`）
+  //   ⇒ 锚点失效、本解析器抛错（domtest check-data-list 红）。改成**结构锚点**：块结束的那个 `};`
+  //   （缩进 4 空格的顶格收尾，与块内各条目 `},` 不同）。不再依赖任何常量名。
+  const end = htmlText.indexOf('\n    };', start);
   if (start < 0 || end < 0 || end <= start) {
     throw new Error('在 html 里读不到 `const DATA_FILES = { … }` 区块（引擎段结构变了？请同步本解析器）');
   }

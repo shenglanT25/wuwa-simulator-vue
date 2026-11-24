@@ -29370,6 +29370,38 @@ ${INJ}
   } catch (e) { n557 = "ERR " + e.message; }
   add("C557", "enter_defeat_manual吃offBuffs(J-70/v501)", c557, n557);
 
+  // ============================================================
+  //  C558 · v502 清死代码（守尸断言）：删掉的 7 个死符号**全库 0 命中**
+  //    背景：全库扫「定义了但 0 调用点」的函数 ⇒ 4 个候选，逐个核**反射入口**（`window[...]` /
+  //    `getElementById("…")` 字符串 / `onclick="…"` 内联字符串 / `eval` 拼名）与**关联元素是否真的存在**：
+  //      · `renderBuffTimeline`（原 html:14294）—— 0 调用点 + `#buffTimeline` 元素**不存在** ⇒ 删；
+  //      · `spectroApplier`（原 html:8068）—— 0 调用点（v397 迁移后光噪附加判定只剩 `TL.applyEffects`）⇒ 删；
+  //      · `pushHistory` / `getHistory` / `histKey` / `HIST_PREFIX` / `HIST_MAX`（原 html:14590/14624/14632）
+  //        —— 0 外部引用，且**活的编辑历史走另一套**（`BUNDLE_KEY` / `getBundleHist` / `pushBundleHistory`）⇒ 删；
+  //      · `effectCapBreakdown`（原 html:12682）—— **不是死代码**：C332 直接调用它做「上限拆解」⇒ 保留。
+  //    本断言 = 守尸：将来谁把这些名字又写回来（复制粘贴/回滚半截），这里立刻红。
+  // ============================================================
+  let c558 = false, n558 = "";
+  try {
+    const src558 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dead558 = ["renderBuffTimeline", "spectroApplier", "pushHistory", "getHistory", "histKey", "HIST_PREFIX", "HIST_MAX"];
+    const live558 = src558.split("\n").map((l, i) => [i + 1, l]);
+    const left558 = [];
+    for (const nm of dead558) {
+      const re558 = new RegExp("(?<![\\w$])" + nm + "(?![\\w$])");
+      for (const [ln, l] of live558) if (re558.test(l)) left558.push(nm + "@" + ln);
+    }
+    const el558 = src558.indexOf('"buffTimeline"');
+    const keep558 = src558.indexOf("function effectCapBreakdown") >= 0
+      && src558.indexOf("function pushBundleHistory") >= 0
+      && src558.indexOf("function buffCoverage") >= 0;
+    c558 = left558.length === 0 && el558 < 0 && keep558;
+    n558 = `①7 个死符号 0 命中=${left558.length === 0}（残留 ${left558.join("|") || "无"}）`
+      + `｜②#buffTimeline 元素引用 0 处=${el558 < 0}`
+      + `｜③误删护栏：effectCapBreakdown（C332 用）/ pushBundleHistory（活的编辑历史）/ buffCoverage（13859 用）三者仍在=${keep558}`;
+  } catch (e) { n558 = "ERR " + e.message; }
+  add("C558", "清死代码守尸(C558/v502)", c558, n558);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
