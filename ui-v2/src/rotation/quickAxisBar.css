@@ -1,4 +1,4 @@
-.app-shell { padding-bottom: calc(11rem + env(safe-area-inset-bottom)); }
+.app-shell:has(.quick-axis) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); }
 .quick-axis {
   position: fixed;
   inset: auto 0 0;
@@ -18,7 +18,7 @@
 .quick-axis-more button { min-height: 44px; }
 .quick-axis-status { min-height: 1.2em; font-size: .8rem; color: var(--muted); }
 @media (min-width: 1024px) {
-  .app-shell { padding-bottom: 6rem; }
+  .app-shell:has(.quick-axis) { padding-bottom: 6rem; }
   .quick-axis-inner { grid-template-columns: max-content minmax(0, 1fr) minmax(10rem, 17rem); }
   .quick-axis-status { grid-column: 1 / -1; }
 }

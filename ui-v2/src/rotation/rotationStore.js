@@ -48,7 +48,9 @@ export function createRotationStore({ current, replaceRows }) {
     const source = state.input.rows
     // 沿用原版新增动作的半秒间隔，空轴从零秒开始。
     const t = source.length ? Number((source.at(-1).t + 0.5).toFixed(2)) : 0
-    return replaceRows([...source, { t, chr, skill, mult: null, times: 1, res: 0 }])
+    // 导入轴沿用同一角色原有的键，避免动态 Buff 标识因别名变化。
+    const actor = source.findLast(row => row.chr === chr || row.chr === member.name)?.chr ?? chr
+    return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }])
   }
 
   return { rows, edit, appendSkill }

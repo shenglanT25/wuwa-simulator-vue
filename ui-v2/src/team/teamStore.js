@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { importAxisCard } from '../rotation/importAxisCard.js'
 import { getCatalog, getPresetInput, getTeamAxis, getTeamView, simulateAxis } from '../engine/bridge.js'
 
 export function createTeamStore() {
@@ -29,10 +30,14 @@ export function createTeamStore() {
     update(() => getPresetInput(id))
   }
 
+  function importCard(text) {
+    return update(() => importAxisCard(text, catalog))
+  }
+
   function changeCharacter(slot, key) {
     const { input, members } = current.value
     if (members.some(member => member.key === key)) return
-    const team = Object.fromEntries(members.map(member => [member.slot, member.key]))
+    const team = { ...input.team, ...Object.fromEntries(members.map(member => [member.slot, member.key])) }
     team[slot] = key
     update(() => {
       const next = { ...input, team }
@@ -49,5 +54,5 @@ export function createTeamStore() {
   }
 
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows }
+  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows, importCard }
 }

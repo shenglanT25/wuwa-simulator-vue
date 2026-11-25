@@ -7,7 +7,8 @@ export function selectSummary(result, members) {
   // 占比以总伤为分母，效应按原版独立账本显示。
   const byCharacter = new Map()
   for (const hit of result.hits) {
-    byCharacter.set(hit.chr, (byCharacter.get(hit.chr) ?? 0) + hit.dmg)
+    const key = members.find(member => member.key === hit.chr || member.name === hit.chr)?.key ?? hit.chr
+    byCharacter.set(key, (byCharacter.get(key) ?? 0) + hit.dmg)
   }
   const parts = members.map(({ key, name }) => ({ name, damage: byCharacter.get(key) ?? 0 }))
   const other = [...byCharacter].reduce((sum, [key, damage]) =>

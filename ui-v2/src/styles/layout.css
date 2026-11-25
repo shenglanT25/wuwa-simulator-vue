@@ -6,7 +6,9 @@ h2 { font-size: 1.05rem; }
 h3 { font-size: 1rem; }
 h3 small { margin-inline-start: .4rem; color: var(--muted); font-weight: normal; }
 .app-heading select { margin-inline-start: .35rem; max-width: 15rem; }
-.app-error { color: var(--danger); }
+.heading-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
+.import-status { color: var(--muted); overflow-wrap: anywhere; }
+.app-error { color: var(--danger); overflow-wrap: anywhere; }
 .app-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 main { min-width: 0; }
 .team-panel { display: none; }

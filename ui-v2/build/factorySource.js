@@ -19,7 +19,34 @@ export function factorySource({ data, body }) {
     function renderTeamBar() {}
     function renderAxisTable() {}
     function recalc() {}
+    // 角色轴卡从原版回归工具的启动配装出发，再按卡片安装面板。
+    function installCardPanels(input) {
+      for (const char of CHAR_DB) ensureChar(char.k);
+      for (const [key, cfg] of Object.entries(ECHO_CONFIG)) {
+        if (!Object.hasOwn(input.cardPanels, canonKey(key))) {
+          cfg.weaponName = '';
+          cfg.chain = 0;
+        }
+      }
+      for (const [key, panel] of Object.entries(input.cardPanels)) {
+        if (panel.live) continue;
+        const spec = panel.spec;
+        ECHO_CONFIG[key] = {
+          set: spec.set, slots: spec.slots, weaponName: spec.weaponName,
+          fixedAtk: spec.fixedAtk !== false, weapon: spec.weapon || 1,
+          echo4c: spec.echo4c !== false, chain: spec.chain || 0, subTier: spec.subTier || 7
+        };
+        if (spec.mode) ECHO_CONFIG[key].mode = spec.mode;
+        if (spec.er != null) ECHO_CONFIG[key].er = Number(spec.er);
+        if (spec.hb != null) ECHO_CONFIG[key].harmBoost = Number(spec.hb);
+      }
+      ECHO_CONFIG[input.cardChain.key].chain = input.cardChain.value;
+    }
     function applyInput(input) {
+      if (input.cardPanels) {
+        applyPlan('plan_zanfei');
+        installCardPanels(input);
+      }
       if (input.presetId !== undefined) {
         if (!PLANS.some(plan => plan.id === input.presetId)) throw new RangeError('未知预设：' + input.presetId);
         applyPlan(input.presetId);
@@ -47,7 +74,7 @@ export function factorySource({ data, body }) {
       },
       teamView(input) {
         applyInput(input);
-        return Object.entries(TEAM).map(([slot, key]) => {
+        return Object.entries(TEAM).filter(([, key]) => key).map(([slot, key]) => {
           const cfg = ECHO_CONFIG[key];
           const weaponName = wpOf(key).name || '';
           const first4c = first4cOf(key)?.name || '';
@@ -78,7 +105,9 @@ export function factorySource({ data, body }) {
         for (const [key, value] of Object.entries(input.axisInputs ?? {})) {
           if (!AxisIn.set(key, value)) throw new RangeError('无效轴级输入：' + key);
         }
-        const res = runSimulation(currentAxis());
+        // 基准回放直接使用轴卡行，只补 UI 需要的命中归属。
+        const axis = input.cardPanels ? axisState.map((row, _rowIdx) => ({ ...row, _rowIdx })) : currentAxis();
+        const res = runSimulation(axis);
         const effect = res.effTotal || 0;
         return {
           total: res.cum + effect,
