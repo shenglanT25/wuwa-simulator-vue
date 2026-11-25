@@ -12,6 +12,14 @@ export function getPresetInput(id) {
   return copyJson(createLegacy().preset(id))
 }
 
+export function getTeamView(input) {
+  return copyJson(createLegacy().teamView(copyJson(input)))
+}
+
+export function getTeamAxis(input) {
+  return copyJson(createLegacy().teamAxis(copyJson(input)))
+}
+
 export function simulateAxis(input) {
   // JSON 往返隔离调用方对象，兼容 Vue 响应式对象。禁止非有限数字静默变成默认值。
   const validateValue = (key, value) => {

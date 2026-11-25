@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { boot } from '../../_scripts/回归探针.mjs'
 import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
+import { createTeamStore } from '../src/team/teamStore.js'
 
 async function original(id, change = '') {
   const legacy = await boot()
@@ -53,4 +54,26 @@ test('消费 JSON 轴行与暴击口径，修改只影响当次计算', async ()
   compare(simulateAxis(edited), expected)
   assert.notEqual(expected.total, before.total)
   assert.deepEqual(simulateAxis(input), before)
+})
+
+test('队伍配置修改通过原版配装入口逐项重算', async t => {
+  const store = createTeamStore()
+  store.selectPreset('plan_zanfei')
+  const baseline = store.current.value.result
+  for (const [field, value] of [['chain', 6], ['weapon', 5], ['weaponName', '白昼之脊'], ['set', 'nybs'], ['first4c', '凝水贵族']]) {
+    store.changeLoadout('zan', field, value)
+    assert.equal(store.error.value, '', field)
+    const expected = await original('plan_zanfei', `ECHO_CONFIG.zan[${JSON.stringify(field)}] = ${JSON.stringify(value)};`)
+    compare(store.current.value.result, expected)
+    assert.notEqual(store.current.value.result.total, baseline.total, field)
+    const changedRows = store.current.value.result.rows.filter((row, index) => row.direct !== baseline.rows[index].direct)
+    t.diagnostic(`${field}=${value}：${expected.total}，${changedRows.length} 行直伤变化`)
+    store.selectPreset('plan_zanfei')
+    assert.deepEqual(store.current.value.result, baseline)
+  }
+  store.changeCharacter('main', '琳奈')
+  assert.equal(store.error.value, '')
+  assert.equal(store.current.value.members[0].name, '琳奈')
+  const expected = await original('plan_zanfei', `TEAM.main = '琳奈'; ensureChar('琳奈'); axisState = buildDefaultAxisForTeam([TEAM.main, TEAM.sub1, TEAM.sub2]);`)
+  compare(store.current.value.result, expected)
 })

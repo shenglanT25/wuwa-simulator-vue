@@ -46,6 +46,6 @@ export function sliceEngine(body) {
   const effects = block(locate('EFFECTS'), locate('canApplyEffect'))
   const helpers = ['applyPlan', 'axisState', 'COND_GLOBAL', 'axisFieldsDecl', '_axisRowFieldValues', 'currentAxis',
     'loadSkillsFor', 'ensureChar', 'brkOf', 'buildDefaultEchoConfig', 'firstSkillOf',
-    'harmCfg', 'modeOfChr', 'echoCur', 'calcSid', 'effCumSeries']
+    'harmCfg', 'CHAR_MODES', 'modeOfChr', 'echoCur', 'calcSid', 'effCumSeries', 'buildDefaultAxisForTeam']
   return [core, plan, effects, ...helpers.map(name => block(locate(name), locate(name)))].join('\n\n')
 }

@@ -19,32 +19,56 @@ export function factorySource({ data, body }) {
     function renderTeamBar() {}
     function renderAxisTable() {}
     function recalc() {}
+    function applyInput(input) {
+      if (input.presetId !== undefined) {
+        if (!PLANS.some(plan => plan.id === input.presetId)) throw new RangeError('未知预设：' + input.presetId);
+        applyPlan(input.presetId);
+      }
+      if (input.team) Object.assign(TEAM, input.team);
+      for (const chr of new Set([...Object.values(TEAM), ...(input.rows ?? []).map(row => row.chr)])) {
+        if (chr && !ensureChar(chr)) throw new RangeError('未知角色：' + chr);
+      }
+      for (const [chr, cfg] of Object.entries(input.loadout ?? {})) {
+        if (!ensureChar(chr)) throw new RangeError('未知配装角色：' + chr);
+        ECHO_CONFIG[chr] = migrateEchoCfg({ ...ECHO_CONFIG[chr], ...cfg });
+      }
+    }
     return {
       catalog: () => ({
         presets: PLANS.map(({id, name}) => ({id, name})),
-        axisInputs: AxisIn.fields()
+        axisInputs: AxisIn.fields(),
+        characters: [...new Set(CHAR_DB.map(char => canonKey(char.k)))].map(key => ({ key, name: chrCN(key) })),
+        sets: ECHOES.map(({id, name}) => ({id, name}))
       }),
       preset(id) {
         const plan = PLANS.find(item => item.id === id);
         if (!plan) throw new RangeError('未知预设：' + id);
         return {version: 1, presetId: id, rows: plan.axis};
       },
+      teamView(input) {
+        applyInput(input);
+        return Object.entries(TEAM).map(([slot, key]) => {
+          const cfg = ECHO_CONFIG[key];
+          const weaponName = wpOf(key).name || '';
+          const first4c = first4cOf(key)?.name || '';
+          return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
+            weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c,
+            weapons: [...new Set([weaponName, ...(WEAPON_DB[charWType(key)] || []).map(w => w.n)])].filter(Boolean),
+            echoes: [...new Set([first4c, ...first4cList(key).map(e => e.name)])].filter(Boolean)
+          };
+        });
+      },
+      teamAxis(input) {
+        applyInput(input);
+        const keys = [TEAM.main, TEAM.sub1, TEAM.sub2];
+        const plan = PLANS.find(p => keys.every((key, i) => key === [p.team.main, p.team.sub1, p.team.sub2][i]));
+        return plan ? plan.axis : buildDefaultAxisForTeam(keys);
+      },
       calculate(input) {
-        if (input.presetId !== undefined) {
-          this.preset(input.presetId);
-          applyPlan(input.presetId);
-        }
-        if (input.team) Object.assign(TEAM, input.team);
+        applyInput(input);
         axisState = input.rows;
         COND_GLOBAL = input.conditions ?? {};
         if (input.critMode !== undefined) CRIT_MODE = input.critMode;
-        for (const chr of new Set([...Object.values(TEAM), ...axisState.map(row => row.chr)])) {
-          if (chr && !ensureChar(chr)) throw new RangeError('未知角色：' + chr);
-        }
-        for (const [chr, cfg] of Object.entries(input.loadout ?? {})) {
-          if (!ensureChar(chr)) throw new RangeError('未知配装角色：' + chr);
-          ECHO_CONFIG[chr] = migrateEchoCfg({ ...ECHO_CONFIG[chr], ...cfg });
-        }
         if (input.target) {
           const { resist, hp, ...other } = input.target;
           Object.assign(TARGET_CFG, other, { resist: { ...TARGET_CFG.resist, ...resist } });
@@ -58,6 +82,7 @@ export function factorySource({ data, body }) {
         return {
           total: res.cum + effect,
           direct: res.cum,
+          duration: res.duration,
           effect,
           hits: res.hits,
           effectDetails: res.effDetail ?? [],
