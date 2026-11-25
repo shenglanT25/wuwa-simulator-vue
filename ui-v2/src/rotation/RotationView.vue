@@ -1,5 +1,7 @@
 <script setup>
-import { toRef } from 'vue'
+import { computed, ref, toRef } from 'vue'
+import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
+import { selectRowBreakdown } from './rowBreakdown.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
 import './rotation.css'
@@ -8,6 +10,16 @@ const props = defineProps({ rows: Array, names: Map, result: Object })
 const emit = defineEmits(['edit'])
 const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+const drawer = ref(null)
+const inspectedKey = ref(null)
+const inspected = computed(() => selectRowBreakdown(props.result,
+  props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
+
+function inspect(row, event) {
+  if (event.target.closest('.row-actions')) return
+  inspectedKey.value = row.key
+  drawer.value.open(event.target.closest('button') ?? event.currentTarget.querySelector('.inspect-row'))
+}
 </script>
 
 <template>
@@ -24,8 +36,8 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
         <thead><tr><th>步</th><th>秒</th><th>角色</th><th>技能</th><th>命中</th><th>直伤</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${before}px` }"></td></tr>
-          <tr v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-rowindex="row.rowIndex + 2">
-            <td>{{ row.rowIndex + 1 }}</td><td>{{ row.t }}</td><td>{{ names.get(row.chr) ?? row.chr }}</td>
+          <tr v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-rowindex="row.rowIndex + 2" @click="inspect(row, $event)">
+            <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`拆解第 ${row.rowIndex + 1} 步`">{{ row.rowIndex + 1 }}</button></td><td>{{ row.t }}</td><td>{{ names.get(row.chr) ?? row.chr }}</td>
             <td>{{ row.skill }}</td><td>{{ row.hitCount }}</td><td>{{ format.format(row.direct) }}</td>
             <td><RowActions :index="row.rowIndex" :count="rows.length" @edit="action => emit('edit', action, row.key)" /></td>
           </tr>
@@ -35,8 +47,10 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
-          <article>
-            <div class="rotation-card-head"><strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><strong>{{ format.format(row.direct) }}</strong></div>
+          <article @click="inspect(row, $event)">
+            <button type="button" class="rotation-card-head inspect-row" aria-haspopup="dialog" :aria-label="`拆解第 ${row.rowIndex + 1} 步`">
+              <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><strong>{{ format.format(row.direct) }}</strong>
+            </button>
             <div class="rotation-card-meta">第 {{ row.rowIndex + 1 }} 步 · {{ row.t }} 秒 · {{ row.hitCount }} 命中</div>
             <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => emit('edit', action, row.key)" />
           </article>
@@ -44,5 +58,6 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
+    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" />
   </section>
 </template>

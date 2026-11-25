@@ -1,0 +1,60 @@
+<script setup>
+import { ref } from 'vue'
+
+const props = defineProps({ row: Object, names: Map })
+const drawer = ref(null)
+const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
+let opener
+function open(trigger) {
+  opener = trigger
+  drawer.value.showModal()
+  drawer.value.scrollTop = 0
+}
+function restoreFocus() {
+  if (opener?.isConnected) opener.focus()
+}
+defineExpose({ open })
+</script>
+
+<template>
+  <dialog ref="drawer" class="breakdown-drawer" aria-labelledby="breakdown-title" @close="restoreFocus" @click.self="drawer.close()">
+    <header class="drawer-header">
+      <h2 id="breakdown-title">单行乘区拆解</h2>
+      <button type="button" autofocus @click="drawer.close()">关闭</button>
+    </header>
+    <template v-if="props.row">
+      <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }} · {{ row.t }} 秒</p>
+      <p>本行直伤 {{ format.format(row.direct) }}</p>
+      <p v-if="!row.hits.length">原版账本未归属命中到此行。</p>
+      <section v-for="(hit, index) in row.hits" :key="hit.idx ?? index" class="breakdown-hit">
+        <h3>命中 {{ index + 1 }} · {{ hit.name || hit.sid }} · {{ format.format(hit.dmg) }}</h3>
+        <dl v-if="hit.factors.length" class="breakdown-factors">
+          <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}</dt><dd>{{ format.format(factor.value) }}</dd></div>
+        </dl>
+        <p v-else>原版未记录这次命中的乘区明细。</p>
+        <h4>{{ Array.isArray(hit.detail?.appliedBuffIds) ? '本次命中生效的 Buff' : '原版记录的 Buff 上下文' }}</h4>
+        <ul v-if="hit.buffs?.length">
+          <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }}</li>
+        </ul>
+        <p v-else>无</p>
+      </section>
+    </template>
+  </dialog>
+</template>
+
+<style scoped>
+.breakdown-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(34rem, 100%); max-width: 100%;
+  height: 100dvh; max-height: 100dvh; padding: 1rem; overflow: auto; overscroll-behavior: contain;
+  background: var(--background); color: var(--text); border: 1px solid var(--line);
+}
+.breakdown-drawer::backdrop { background: rgb(0 0 0 / 58%); }
+.breakdown-hit { padding: .75rem; margin-block: .65rem; background: var(--surface); overflow-wrap: anywhere; }
+.breakdown-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+.breakdown-factors dd { font-size: 1rem; }
+.breakdown-hit h4 { margin-block: .5rem .2rem; }
+.breakdown-hit ul { margin-block: 0; padding-inline-start: 1.3rem; }
+@media (max-width: 1023px) {
+  .breakdown-drawer { inset: auto 0 0; height: 72dvh; border-radius: .8rem .8rem 0 0; }
+}
+</style>

@@ -47,3 +47,7 @@
 .rotation-card-head strong:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rotation-card-head strong:last-child { flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
 .rotation-cards .row-actions button { min-height: 32px; min-width: 36px; }
+.rotation-table tr[data-step], .rotation-cards article { cursor: pointer; }
+.inspect-row { border: 0; background: transparent; padding: .1rem .25rem; }
+.rotation-card-head.inspect-row { text-align: start; }
+body:has(.breakdown-drawer[open]) { overflow: hidden; }

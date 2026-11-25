@@ -53,6 +53,7 @@ export function factorySource({ data, body }) {
           const first4c = first4cOf(key)?.name || '';
           return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
             weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c,
+            skills: (SKILLS[key] || []).map(({id, name, type}) => ({id, name, type})),
             weapons: [...new Set([weaponName, ...(WEAPON_DB[charWType(key)] || []).map(w => w.n)])].filter(Boolean),
             echoes: [...new Set([first4c, ...first4cList(key).map(e => e.name)])].filter(Boolean)
           };

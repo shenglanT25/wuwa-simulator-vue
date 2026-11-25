@@ -4,6 +4,7 @@ import { boot } from '../../_scripts/回归探针.mjs'
 import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
+import { selectRowBreakdown } from '../src/rotation/rowBreakdown.js'
 
 async function original(id, change = '') {
   const legacy = await boot()
@@ -111,4 +112,36 @@ test('轴编辑保留时间槽，复制独立，并逐行匹配原版重算', as
   assert.equal(rotation.edit('delete', copied.key), true)
   assert.equal(rotation.edit('delete', copied.key), false)
   assert.deepEqual(team.current.value.result, baseline.result)
+})
+
+test('连续快捷追加后，单行拆解读取原版逐击快照', async t => {
+  const team = createTeamStore()
+  const rotation = createRotationStore(team)
+  const baseline = team.current.value
+  assert.equal(rotation.appendSkill('jin', 'unknown'), false)
+  assert.equal(team.current.value, baseline)
+  assert.equal(rotation.appendSkill('jin', 'a1'), true)
+  assert.equal(rotation.appendSkill('jin', 'a2'), true)
+  const { input, result } = team.current.value
+  assert.deepEqual(input.rows.slice(-2).map(({t, chr, skill}) => [t, chr, skill]), [
+    [28.3, 'jin', 'a1'], [28.8, 'jin', 'a2'],
+  ])
+  const expected = await original(input.presetId, `axisState.push(
+    {t:28.3,chr:'jin',skill:'a1',mult:null,times:1,res:0},
+    {t:28.8,chr:'jin',skill:'a2',mult:null,times:1,res:0});`)
+  compare(result, expected)
+  const index = input.rows.length - 1
+  const inspected = selectRowBreakdown(result, index)
+  const hits = expected.hits.filter(hit => hit.rowIdx === index)
+  assert.ok(hits.length && hits.some(hit => hit.buffs.length))
+  assert.deepEqual(inspected.hits.map(({factors, ...hit}) => hit), hits)
+  for (const hit of inspected.hits) {
+    const factors = Object.fromEntries(hit.factors.map(({key, value}) => [key, value]))
+    const numeric = Object.entries(hit.detail).filter(([key, value]) => key !== 'dmgVal' && Number.isFinite(value))
+    assert.deepEqual(factors, Object.fromEntries(numeric))
+  }
+  const markerResult = simulateAxis({ ...input, rows: [{ t: 0, chr: 'jin', skill: '进战' }] })
+  assert.deepEqual(selectRowBreakdown(markerResult, 0).hits, [])
+  assert.equal(selectRowBreakdown(result, -1), null)
+  t.diagnostic(`第 49、50 步直伤 ${result.rows.slice(-2).map(row => row.direct).join(' / ')}，总伤 ${baseline.result.total} → ${result.total}`)
 })

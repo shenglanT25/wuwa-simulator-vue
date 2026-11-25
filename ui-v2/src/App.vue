@@ -1,5 +1,7 @@
 <script setup>
+import { computed, ref } from 'vue'
 import RotationView from './rotation/RotationView.vue'
+import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
 import MobileNavDrawer from './layout/MobileNavDrawer.vue'
@@ -10,7 +12,18 @@ import './styles/layout.css'
 
 const team = createTeamStore()
 const { catalog, current, error, changeCharacter, changeLoadout, selectPreset } = team
-const { rows, edit } = createRotationStore(team)
+const { rows, edit, appendSkill } = createRotationStore(team)
+const lastAdded = ref(null)
+const latest = computed(() => {
+  const row = rows.value.find(row => row.key === lastAdded.value)
+  if (!row) return null
+  const member = current.value?.members.find(member => member.key === row.chr)
+  const name = member?.skills.find(skill => skill.id === row.skill)?.name || row.skill
+  return { label: `已追加第 ${row.rowIndex + 1} 步 · ${name} · ${row.t} 秒` }
+})
+function append(chr, skill) {
+  if (appendSkill(chr, skill)) lastAdded.value = rows.value.at(-1).key
+}
 const options = selectPresetOptions(catalog)
 const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
 </script>
@@ -35,5 +48,6 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
         <RotationView :rows="rows" :names="names" :result="current.result" @edit="edit" />
       </main>
     </div>
+    <QuickAxisBar v-if="current" :members="current.members" :latest="latest" @append="append" />
   </div>
 </template>

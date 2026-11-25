@@ -41,5 +41,15 @@ export function createRotationStore({ current, replaceRows }) {
     return replaceRows(next)
   }
 
-  return { rows, edit }
+  function appendSkill(chr, skill) {
+    const state = current.value
+    const member = state?.members.find(member => member.key === chr)
+    if (!member?.skills.some(entry => entry.id === skill)) return false
+    const source = state.input.rows
+    // 沿用原版新增动作的半秒间隔，空轴从零秒开始。
+    const t = source.length ? Number((source.at(-1).t + 0.5).toFixed(2)) : 0
+    return replaceRows([...source, { t, chr, skill, mult: null, times: 1, res: 0 }])
+  }
+
+  return { rows, edit, appendSkill }
 }
