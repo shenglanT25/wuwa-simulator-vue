@@ -1,0 +1,48 @@
+<script setup>
+import { toRef } from 'vue'
+import RowActions from './RowActions.vue'
+import { useRotationWindow } from './useRotationWindow.js'
+import './rotation.css'
+
+const props = defineProps({ rows: Array, names: Map, result: Object })
+const emit = defineEmits(['edit'])
+const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
+const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+</script>
+
+<template>
+  <section class="axis-panel" aria-labelledby="rotation-title">
+    <header class="rotation-heading">
+      <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
+      <p>直伤 {{ format.format(result.direct) }} · 效应 {{ format.format(result.effect) }}</p>
+    </header>
+    <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
+    <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
+      :style="{ '--rotation-row': `${rowHeight}px` }" :tabindex="virtual ? 0 : undefined"
+      :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="measure">
+      <table v-if="desktop && rows.length" class="rotation-table" :aria-rowcount="rows.length + 1" aria-label="输出轴">
+        <thead><tr><th>步</th><th>秒</th><th>角色</th><th>技能</th><th>命中</th><th>直伤</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${before}px` }"></td></tr>
+          <tr v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-rowindex="row.rowIndex + 2">
+            <td>{{ row.rowIndex + 1 }}</td><td>{{ row.t }}</td><td>{{ names.get(row.chr) ?? row.chr }}</td>
+            <td>{{ row.skill }}</td><td>{{ row.hitCount }}</td><td>{{ format.format(row.direct) }}</td>
+            <td><RowActions :index="row.rowIndex" :count="rows.length" @edit="action => emit('edit', action, row.key)" /></td>
+          </tr>
+          <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${after}px` }"></td></tr>
+        </tbody>
+      </table>
+      <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤">
+        <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
+        <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
+          <article>
+            <div class="rotation-card-head"><strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><strong>{{ format.format(row.direct) }}</strong></div>
+            <div class="rotation-card-meta">第 {{ row.rowIndex + 1 }} 步 · {{ row.t }} 秒 · {{ row.hitCount }} 命中</div>
+            <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => emit('edit', action, row.key)" />
+          </article>
+        </li>
+        <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
+      </ol>
+    </div>
+  </section>
+</template>

@@ -7,16 +7,22 @@ export function createTeamStore() {
   const error = shallowRef('')
 
   // 配置、轴和结果一并提交，计算失败时保留上一次完整结果。
-  function update(buildInput) {
+  function update(buildInput, reuseMembers = false) {
     try {
       const input = buildInput()
-      const members = getTeamView(input)
+      const members = reuseMembers ? current.value.members : getTeamView(input)
       const result = simulateAxis(input)
       current.value = { input, members, result }
       error.value = ''
+      return true
     } catch (cause) {
       error.value = cause.message
+      return false
     }
+  }
+
+  function replaceRows(rows) {
+    return update(() => ({ ...current.value.input, rows }), true)
   }
 
   function selectPreset(id) {
@@ -43,5 +49,5 @@ export function createTeamStore() {
   }
 
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout }
+  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows }
 }

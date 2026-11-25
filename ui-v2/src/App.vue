@@ -1,17 +1,18 @@
 <script setup>
-import { computed } from 'vue'
+import RotationView from './rotation/RotationView.vue'
+import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
 import MobileNavDrawer from './layout/MobileNavDrawer.vue'
 import TeamPanel from './team/TeamPanel.vue'
 import { createTeamStore } from './team/teamStore.js'
-import { selectDamageRows, selectPresetOptions } from './engine/selectors.js'
+import { selectPresetOptions } from './engine/selectors.js'
 import './styles/layout.css'
 
-const { catalog, current, error, changeCharacter, changeLoadout, selectPreset } = createTeamStore()
+const team = createTeamStore()
+const { catalog, current, error, changeCharacter, changeLoadout, selectPreset } = team
+const { rows, edit } = createRotationStore(team)
 const options = selectPresetOptions(catalog)
-const rows = computed(() => current.value ? selectDamageRows(current.value.result) : [])
 const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
-const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 </script>
 
 <template>
@@ -31,19 +32,7 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
-        <section class="axis-panel" aria-label="输出轴">
-          <p class="axis-totals">直伤 {{ format.format(current.result.direct) }} · 效应 {{ format.format(current.result.effect) }}</p>
-          <table>
-            <caption>输出轴</caption>
-            <thead><tr><th>秒</th><th>角色</th><th>技能</th><th>命中</th><th>直伤</th></tr></thead>
-            <tbody>
-              <tr v-for="row in rows" :key="row.rowIndex">
-                <td>{{ row.t }}</td><td>{{ names.get(row.chr) ?? row.chr }}</td><td>{{ row.skill }}</td>
-                <td>{{ row.hitCount }}</td><td>{{ format.format(row.direct) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+        <RotationView :rows="rows" :names="names" :result="current.result" @edit="edit" />
       </main>
     </div>
   </div>

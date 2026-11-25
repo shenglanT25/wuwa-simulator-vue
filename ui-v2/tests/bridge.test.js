@@ -3,6 +3,7 @@ import test from 'node:test'
 import { boot } from '../../_scripts/回归探针.mjs'
 import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
 import { createTeamStore } from '../src/team/teamStore.js'
+import { createRotationStore } from '../src/rotation/rotationStore.js'
 
 async function original(id, change = '') {
   const legacy = await boot()
@@ -76,4 +77,38 @@ test('队伍配置修改通过原版配装入口逐项重算', async t => {
   assert.equal(store.current.value.members[0].name, '琳奈')
   const expected = await original('plan_zanfei', `TEAM.main = '琳奈'; ensureChar('琳奈'); axisState = buildDefaultAxisForTeam([TEAM.main, TEAM.sub1, TEAM.sub2]);`)
   compare(store.current.value.result, expected)
+})
+
+test('轴编辑保留时间槽，复制独立，并逐行匹配原版重算', async t => {
+  const team = createTeamStore()
+  const rotation = createRotationStore(team)
+  const baseline = team.current.value
+  const [first] = rotation.rows.value
+  const [earlier, later] = rotation.rows.value.slice(4, 6)
+  assert.equal(rotation.edit('up', first.key), false)
+  assert.equal(rotation.edit('up', later.key), true)
+  assert.equal(rotation.rows.value[4].key, later.key)
+  assert.equal(rotation.rows.value[5].key, earlier.key)
+  assert.equal(rotation.rows.value[4].t, earlier.t)
+  assert.equal(rotation.rows.value[5].t, later.t)
+  assert.notEqual(team.current.value.result.total, baseline.result.total)
+  const changes = team.current.value.result.rows.filter((row, i) => row.direct !== baseline.result.rows[i].direct)
+  t.diagnostic(`调序影响 ${changes.length} 行直伤，总伤 ${baseline.result.total} → ${team.current.value.result.total}`)
+  const expected = await original(baseline.input.presetId, `
+    const [a,b] = axisState.slice(4,6);
+    axisState.splice(4,2,{...b,t:a.t},{...a,t:b.t});
+  `)
+  compare(team.current.value.result, expected)
+  assert.equal(rotation.edit('down', later.key), true)
+  assert.deepEqual(team.current.value.result, baseline.result)
+  assert.equal(rotation.edit('copy', later.key), true)
+  const copied = rotation.rows.value[6]
+  assert.notEqual(copied.key, later.key)
+  assert.notEqual(team.current.value.input.rows[5], team.current.value.input.rows[6])
+  assert.deepEqual(team.current.value.input.rows[5], team.current.value.input.rows[6])
+  const duplicated = await original(baseline.input.presetId, 'axisState.splice(6,0,{...axisState[5]});')
+  compare(team.current.value.result, duplicated)
+  assert.equal(rotation.edit('delete', copied.key), true)
+  assert.equal(rotation.edit('delete', copied.key), false)
+  assert.deepEqual(team.current.value.result, baseline.result)
 })

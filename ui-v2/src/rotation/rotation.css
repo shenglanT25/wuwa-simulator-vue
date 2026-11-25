@@ -1,0 +1,49 @@
+.rotation-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  margin-bottom: .5rem;
+}
+.rotation-heading p, .rotation-heading small, .rotation-card-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: normal;
+}
+.rotation-heading small { margin-inline-start: .35rem; }
+.rotation-viewport.is-virtual {
+  max-height: min(60dvh, 34rem);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+}
+.rotation-table th:nth-child(2) { width: 9%; }
+.rotation-table th:nth-child(3) { width: 17%; }
+.rotation-table th:nth-child(6), .rotation-table td:nth-child(6) { text-align: end; }
+.rotation-table th:nth-child(6) { width: 17%; }
+.rotation-table th:last-child { width: 190px; }
+.rotation-table td:last-child, .rotation-table th:last-child { text-align: start; padding-inline-start: .7rem; }
+.rotation-table thead { position: sticky; top: 0; z-index: 1; background: var(--background); }
+.rotation-table tr[data-step] { height: var(--rotation-row); }
+.rotation-table tr[data-step] td:not(:last-child) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rotation-table .rotation-spacer td { padding: 0; border: 0; }
+.row-actions { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.row-actions button { padding: .22rem .45rem; font-size: .82rem; }
+.row-actions button:disabled { cursor: default; opacity: .45; }
+.rotation-cards { margin: 0; padding: 0; list-style: none; }
+.rotation-cards li[data-step] { block-size: var(--rotation-row); padding-bottom: .45rem; }
+.rotation-cards article {
+  display: grid;
+  align-content: space-between;
+  height: 100%;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+.rotation-card-head { display: flex; justify-content: space-between; gap: .5rem; min-width: 0; }
+.rotation-card-head strong:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rotation-card-head strong:last-child { flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+.rotation-cards .row-actions button { min-height: 32px; min-width: 36px; }
