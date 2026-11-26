@@ -1,4 +1,5 @@
 import { sliceEngine } from './legacySource.js'
+import { rowOverridesSource } from './rowOverridesSource.js'
 
 // 旧引擎使用可变全局。每场计算独立执行原始声明，外部只取得限定的读数接口。
 export function factorySource({ data, body }) {
@@ -60,7 +61,9 @@ export function factorySource({ data, body }) {
         ECHO_CONFIG[chr] = migrateEchoCfg({ ...ECHO_CONFIG[chr], ...cfg });
       }
     }
+    ${rowOverridesSource}
     return {
+      rowSettings, parseRowOverrides,
       catalog: () => ({
         presets: PLANS.map(({id, name}) => ({id, name})),
         axisInputs: AxisIn.fields(),
@@ -112,9 +115,10 @@ export function factorySource({ data, body }) {
         const hasGlobalConditions = Object.keys(COND_GLOBAL).length > 0;
         const mergedAxis = !input.cardPanels || hasGlobalConditions ? currentAxis() : null;
         const axis = input.cardPanels ? axisState.map((row, _rowIdx) => ({
-          ...row, _rowIdx, ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
+          ...row, _rowIdx, ...(row.offBuffs && !row.buffStates ? { buffStates: rowBuffStates(row) } : {}),
+          ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
         })) : mergedAxis;
-        const res = runSimulation(axis);
+        const res = simulateWithBuffOverrides(axis);
         const effect = res.effTotal || 0;
         return {
           total: res.cum + effect,
@@ -130,6 +134,7 @@ export function factorySource({ data, body }) {
           },
           effect,
           hits: res.hits,
+          buffs: res.buffs,
           effectDetails: res.effDetail ?? [],
           cumulative: effect && res.cumSeries
             ? effCumSeries(res.cumSeries, res.effDetail, effect) : res.cumSeries

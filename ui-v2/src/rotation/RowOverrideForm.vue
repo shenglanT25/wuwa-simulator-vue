@@ -1,0 +1,100 @@
+<script setup>
+import { computed, ref } from 'vue'
+import RowBuffOverrides from './RowBuffOverrides.vue'
+
+const props = defineProps({ row: Object, settings: Object, apply: Function })
+const draft = ref({})
+const error = ref('')
+const overrides = computed(() => draft.value.buffStates ?? props.settings.states)
+const resource = computed(() => props.settings.resource)
+const manualResource = ref(Number(props.row.res) > 0)
+const conditionText = computed(() => Object.entries(props.row.cond ?? {}).map(([key, value]) => `${key}=${value}`).join(' '))
+const flags = [
+  ['flag', '满足前置／条件'], ['skipBuffs', '关闭本行触发的 Buff'],
+  ['skipEffects', '关闭本行附加效应'], ['skipUtility', '关闭本行治疗／护盾等辅助效果'],
+]
+
+function toggleResource(event) {
+  const { used, cap } = resource.value
+  manualResource.value = event.target.checked
+  draft.value.res = manualResource.value ? String(Math.max(1, Math.min(cap, used || cap))) : '0'
+}
+
+function submit() {
+  error.value = props.apply(draft.value)
+  if (!error.value) {
+    if ('res' in draft.value) manualResource.value = Number(draft.value.res) > 0
+    draft.value = {}
+  }
+}
+</script>
+
+<template>
+  <details class="row-settings" open>
+    <summary>本行设置</summary>
+    <form @submit.prevent="submit">
+      <fieldset>
+        <legend>倍率与资源</legend>
+        <div class="row-inputs">
+          <label>倍率（%）
+            <input type="number" min="0" step="any" :placeholder="`技能库 ${settings.mult}%`"
+              :value="draft.mult ?? row.mult ?? ''" @input="draft.mult = $event.target.value">
+          </label>
+          <label>次数
+            <input type="number" min="1" step="1" :value="draft.times ?? row.times ?? 1" @input="draft.times = $event.target.value">
+          </label>
+          <label v-if="resource.auto" class="row-check">
+            <input type="checkbox" :checked="manualResource" @change="toggleResource"> 手填{{ resource.label }}
+          </label>
+          <label :title="resource.hint">{{ resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
+            <input type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
+              :value="draft.res ?? row.res ?? 0" @input="draft.res = $event.target.value">
+          </label>
+          <label>消耗（留空自动）
+            <input type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
+              @input="draft.spend = $event.target.value">
+          </label>
+        </div>
+        <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
+        <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
+      </fieldset>
+      <fieldset>
+        <legend>前置与条件</legend>
+        <div class="row-inputs">
+          <label>前置{{ settings.manualHint?.what ? ` · ${settings.manualHint.what}` : '' }}
+            <input type="number" min="0" step="1" :value="draft.pre ?? row.pre ?? 0" @input="draft.pre = $event.target.value">
+          </label>
+          <label v-for="field in settings.fields" :key="field.row" :title="field.note">{{ field.label }}
+            <input type="number" :min="field.min" :max="field.max" :step="field.type === 'int' ? 1 : 'any'"
+              :value="draft.fields?.[field.row] ?? row[field.row] ?? field.def ?? ''"
+              @input="(draft.fields ??= {})[field.row] = $event.target.value">
+          </label>
+        </div>
+        <p>{{ settings.manualHint?.note || '原版有对应前置规则时才读取前置数值。' }}</p>
+        <label>条件
+          <input type="text" placeholder="例如 彤华=60" :value="draft.cond ?? conditionText" @input="draft.cond = $event.target.value">
+        </label>
+        <p v-if="settings.conditionKeys.length">本行术语 {{ settings.conditionKeys.join('、') }}</p>
+        <p>多个条件用空格分隔。行内数值覆盖全轴同名条件。两处都留空时，条件门可按「满足」判定。已开启的 Buff 按原版窗口结算。</p>
+        <label v-for="[key, label] in flags" :key="key" class="row-check">
+          <input type="checkbox" :checked="draft[key] ?? !!row[key]" @change="draft[key] = $event.target.checked"> {{ label }}
+        </label>
+      </fieldset>
+      <RowBuffOverrides :groups="settings.buffs" :states="overrides" @change="draft.buffStates = $event" />
+      <p v-if="error" role="alert" class="row-settings-error">{{ error }}</p>
+      <button type="submit" :disabled="!Object.keys(draft).length">应用到本行并重算</button>
+    </form>
+  </details>
+</template>
+
+<style scoped>
+.row-settings { margin-block: .65rem; }
+summary { cursor: pointer; font-weight: 650; }
+fieldset { min-width: 0; border: 1px solid var(--line); margin: .55rem 0; }
+.row-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem .6rem; }
+label { display: grid; gap: .15rem; margin-block: .25rem; font-size: .85rem; }
+input:not([type=checkbox]) { width: 100%; min-width: 0; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: .35rem; }
+.row-check { display: flex; align-items: center; gap: .35rem; }
+p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
+.row-settings-error { color: var(--danger, #ff9e95); }
+</style>

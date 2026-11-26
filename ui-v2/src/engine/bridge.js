@@ -20,6 +20,14 @@ export function getTeamAxis(input) {
   return copyJson(createLegacy().teamAxis(copyJson(input)))
 }
 
+export function getRowSettings(input, index, result) {
+  return copyJson(createLegacy().rowSettings(copyJson(input), index, result))
+}
+
+export function parseRowOverrides(input, index, draft) {
+  return createLegacy().parseRowOverrides(copyJson(input), index, copyJson(draft))
+}
+
 export function simulateAxis(input) {
   // JSON 往返隔离调用方对象，兼容 Vue 响应式对象。禁止非有限数字静默变成默认值。
   const validateValue = (key, value) => {

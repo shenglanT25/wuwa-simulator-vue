@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 
 const props = defineProps({ row: Object, names: Map })
+const emit = defineEmits(['closed'])
 const drawer = ref(null)
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
 let restore
@@ -11,6 +12,7 @@ function open(onClose) {
   drawer.value.scrollTop = 0
 }
 function restoreFocus() {
+  emit('closed')
   const callback = restore
   restore = null
   callback?.()
@@ -25,7 +27,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
 <template>
   <dialog ref="drawer" class="breakdown-drawer" aria-labelledby="breakdown-title" @close="restoreFocus" @click.self="drawer.close()">
     <header class="drawer-header">
-      <h2 id="breakdown-title">单行乘区拆解</h2>
+      <h2 id="breakdown-title">行检查器</h2>
       <button type="button" autofocus @click="drawer.close()">关闭</button>
     </header>
     <slot />

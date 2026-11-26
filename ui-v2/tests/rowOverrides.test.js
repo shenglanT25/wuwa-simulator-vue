@@ -1,0 +1,179 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { boot } from '../../_scripts/回归探针.mjs'
+import { openEngine } from '../../_scripts/baseline/core.mjs'
+import { createPlanStore } from '../src/plans/planStore.js'
+import { createRotationStore } from '../src/rotation/rotationStore.js'
+import { createTeamStore } from '../src/team/teamStore.js'
+
+const signature = hits => hits.map(hit => [hit.rowIdx, hit.dmg, hit.buffIds, hit.mult])
+function compare(result, legacy) {
+  assert.equal(result.total, legacy.cum + (legacy.effTotal || 0))
+  assert.deepEqual(signature(result.hits), signature(legacy.hits))
+  assert.deepEqual(result.buffs, legacy.buffs)
+}
+
+function setup(preset) {
+  const team = createTeamStore()
+  if (preset) assert.ok(team.selectPreset(preset), team.error.value)
+  const rotation = createRotationStore(team)
+  const current = () => team.current.value
+  const edit = (row, draft) => assert.equal(rotation.applyRowOverrides(row.key, draft), '')
+  const hit = row => current().result.hits.find(hit => hit.rowIdx === row.rowIndex)
+  return { team, rotation, current, edit, hit }
+}
+
+function legacyRun(legacy, changes) {
+  return JSON.parse(legacy.run(`${changes}\nJSON.stringify(runSimulation(currentAxis()))`))
+}
+
+test('普通轴按原版使用倍率、次数和韶光，清空恢复自动', async t => {
+  const { rotation, current, edit, hit } = setup('plan_jin')
+  const legacy = await boot()
+  assert.deepEqual(legacy.errs, [])
+  legacy.run("applyPlan('plan_jin')")
+  const row = rotation.rows.value.find(row => row.chr === 'jin' && row.skill === 'e42')
+  const index = row.rowIndex
+  const baseline = current()
+  const auto = hit(row).shgSpend.use
+  assert.ok(auto > 0)
+  const witness = () => compare(current().result, legacyRun(legacy, 'LAST_RES = null;'))
+  assert.equal(rotation.inspectSettings(index).settings.resource.used, auto)
+  for (const [draft, patch] of [
+    [{ mult: '123.5' }, { mult: 123.5 }],
+    [{ times: '2' }, { times: 2 }],
+    [{ res: '7' }, { res: 7 }],
+  ]) {
+    const damage = hit(row).dmg
+    edit(row, draft)
+    legacy.run(`Object.assign(axisState[${index}], ${JSON.stringify(patch)})`)
+    witness()
+    assert.notEqual(hit(row).dmg, damage)
+    t.diagnostic(`第 ${index + 1} 步 ${Object.keys(draft)[0]}：${damage} → ${hit(row).dmg}`)
+  }
+  assert.equal(hit(row).shgSpend.use, 7)
+  assert.equal(hit(row).shgSpend.manual, true)
+  edit(row, { mult: '', times: '', res: '0' })
+  assert.deepEqual(current().result, baseline.result)
+  assert.equal(rotation.rows.value[index].key, row.key)
+  assert.ok(current().input.rows.every((entry, i) => i === index || entry === baseline.input.rows[i]))
+})
+
+test('赞妮消耗留空与 0 区分，Buff 三态按原版计算并随方案恢复', async t => {
+  const { team, rotation, current, edit, hit } = setup('plan_zanfei')
+  const disk = new Map()
+  const storage = { getItem: key => disk.get(key) ?? null, setItem: (key, value) => disk.set(key, value) }
+  const plans = createPlanStore(team, () => storage)
+  plans.saveAs('逐行覆盖')
+  const row = rotation.rows.value.find(row => row.chr === 'zan' && row.skill === 'z13')
+  const i = row.rowIndex
+  const legacy = await boot()
+  assert.deepEqual(legacy.errs, [])
+  legacy.run("applyPlan('plan_zanfei')")
+  const baseline = current().result
+  const damage = hit(row).dmg
+  edit(row, { spend: '0' })
+  compare(current().result, legacyRun(legacy, `axisState[${i}].spend = 0;`))
+  assert.equal(hit(row).zf.spent, 0)
+  assert.notEqual(hit(row).dmg, damage)
+  t.diagnostic(`第 ${i + 1} 步 z13 消耗自动→0：${damage} → ${hit(row).dmg}`)
+  edit(row, { spend: '' })
+  assert.equal(current().input.rows[i].spend, null)
+  assert.deepEqual(current().result, baseline)
+  const testRow = rotation.rows.value.find(row => row.chr === 'zan' && row.direct > 0)
+  const j = testRow.rowIndex
+  const buffId = 'set_yin_atk_guang'
+  // 选原版候选中生效的常规增伤，再使用动态治疗套装的保底定义做强制开启。
+  const offId = Object.values(rotation.inspectSettings(i).settings.buffs).flat()
+    .find(buff => buff.live && buff.id === 'zan_talent_elem')?.id
+  assert.equal(offId, 'zan_talent_elem')
+  edit(row, { buffStates: { [offId]: 'off' } })
+  compare(current().result, legacyRun(legacy, `axisState[${i}].spend = null; axisState[${i}].buffStates = {'${offId}':'off'};`))
+  assert.ok(!hit(row).buffIds.includes(offId))
+  assert.notEqual(hit(row).dmg, damage)
+  assert.equal(rotation.inspectSettings(i).settings.states[offId], 'off')
+  edit(testRow, { buffStates: { [buffId]: 'on' } })
+  compare(current().result, legacyRun(legacy, `LAST_RES = runSimulation(currentAxis()); axisState[${j}].buffStates = {'${buffId}':'on'};`))
+  assert.ok(hit(testRow).buffIds.includes(buffId))
+  const restored = createTeamStore()
+  createPlanStore(restored, () => storage)
+  assert.deepEqual(restored.current.value, current())
+  edit(row, { buffStates: {} })
+  edit(testRow, { buffStates: {} })
+  assert.deepEqual(current().result, baseline)
+})
+
+test('动态 Buff 强制开启使用原版上一轮定义，并从当前行起算', async t => {
+  const { rotation, current, edit, hit } = setup('plan_jin')
+  const legacy = await boot()
+  assert.deepEqual(legacy.errs, [])
+  const row = rotation.rows.value.find(row => row.chr === 'zhe' && row.skill === 'a01')
+  const id = 'wp_dyn_on_zhe'
+  const option = Object.values(rotation.inspectSettings(row.rowIndex).settings.buffs).flat().find(buff => buff.id === id)
+  assert.equal(option?.state, 'auto')
+  assert.equal(option?.live, false)
+  const baseline = current().result
+  edit(row, { buffStates: { [id]: 'on' } })
+  compare(current().result, legacyRun(legacy, `applyPlan('plan_jin'); LAST_RES = runSimulation(currentAxis());
+    axisState[${row.rowIndex}].buffStates = {'${id}':'on'};`))
+  assert.ok(hit(row).buffIds.includes(id))
+  assert.notEqual(hit(row).dmg, row.direct)
+  t.diagnostic(`第 ${row.rowIndex + 1} 步强制开启动态 Buff：${row.direct} → ${hit(row).dmg}`)
+  edit(row, { buffStates: {} })
+  assert.deepEqual(current().result, baseline)
+})
+
+test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足；前置交给原版', async t => {
+  const { team, rotation, current, edit, hit } = setup()
+  const raw = readFileSync(new URL('../../_scripts/baseline/rotations/丹瑾.djGzOff@c0.json', import.meta.url), 'utf8')
+  assert.ok(team.importCard(raw), team.error.value)
+  const card = JSON.parse(raw)
+  const engine = await openEngine()
+  engine.installPanels(card.panels.filter(p => p.specFrom !== 'echoConfig').map(p => p.spec))
+  for (const panel of card.panels.filter(p => p.specFrom === 'echoConfig')) engine.useEchoConfig(panel.chr)
+  engine.setChain(card.key, card.chain)
+  const row = rotation.rows.value.find(row => row.skill === 'e11')
+  const i = row.rowIndex
+  const run = (draft, cond) => {
+    const rows = card.rows.map((r, _rowIdx) => ({ ...r, _rowIdx, mult: null, times: 1, res: r.res || 0, note: r.note || '',
+      ...(_rowIdx === i ? draft : {}) }))
+    return JSON.parse(engine.run(`COND_GLOBAL = ${JSON.stringify(cond)}; axisState = ${JSON.stringify(rows)};
+      JSON.stringify(runSimulation(axisState.map((r, i) => ({ ...r, cond: currentAxis()[i].cond }))))`))
+  }
+  const baseline = current().result
+  assert.ok(team.applyCalculationSettings({ conditions: { 闪避反击: 0 } }))
+  assert.equal(hit(row).dmg, baseline.rows[i].direct)
+  edit(row, { cond: '闪避反击=1' })
+  compare(current().result, run({ cond: { 闪避反击: 1 } }, { 闪避反击: 0 }))
+  assert.ok(hit(row).buffIds.includes('dj_pass_gz'))
+  assert.notEqual(hit(row).dmg, baseline.rows[i].direct)
+  t.diagnostic(`第 ${i + 1} 步全轴 0→行内 1：${baseline.rows[i].direct} → ${hit(row).dmg}`)
+  edit(row, { cond: '' })
+  compare(current().result, run({ cond: {} }, { 闪避反击: 0 }))
+  assert.equal(hit(row).dmg, baseline.rows[i].direct)
+  const beforeInvalid = current()
+  assert.match(rotation.applyRowOverrides(row.key, { cond: '未知条件=12' }), /未识别/)
+  assert.equal(current(), beforeInvalid)
+  assert.ok(team.applyCalculationSettings())
+  edit(row, { flag: true })
+  compare(current().result, run({ cond: {}, flag: true }, {}))
+  assert.ok(hit(row).buffIds.includes('dj_pass_gz'))
+  edit(row, { flag: false })
+  assert.equal(hit(row).dmg, baseline.rows[i].direct)
+
+  const legacy = await boot()
+  assert.deepEqual(legacy.errs, [])
+  const input = { version: 1, team: { main: '莫宁', sub1: null, sub2: null }, rows: [
+    { t: 0.5, chr: '莫宁', skill: '变1' }, { t: 1.5, chr: '莫宁', skill: 'a11' }, { t: 2.5, chr: '莫宁', skill: 'z21' },
+  ] }
+  assert.ok(team.restoreInput(input), team.error.value)
+  const manual = rotation.rows.value.at(-1)
+  assert.equal(hit(manual).dmg, 0)
+  edit(manual, { pre: '100' })
+  compare(current().result, legacyRun(legacy, `Object.assign(TEAM, ${JSON.stringify(input.team)}); ensureChar('莫宁');
+    axisState = ${JSON.stringify(input.rows)}; axisState[2].pre = 100; LAST_RES = null;`))
+  assert.ok(hit(manual).dmg > 0)
+  edit(manual, { pre: '0' })
+  assert.equal(hit(manual).dmg, 0)
+})

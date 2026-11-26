@@ -3,6 +3,7 @@ import { computed, nextTick, ref, toRef } from 'vue'
 import AxisRowFields from './AxisRowFields.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
+import RowOverrideForm from './RowOverrideForm.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
@@ -17,6 +18,8 @@ const focusedKey = ref(null)
 defineExpose({ focusRow })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
+
+const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 
 function inspect(row, event) {
   if (event.target.closest('.row-actions, .axis-field')) return
@@ -95,11 +98,13 @@ function sort() {
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names">
+    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" @closed="inspectedKey = null">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
+      <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext"
+        :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)" />
     </RowBreakdownDrawer>
   </section>
 </template>

@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { selectDamageRows } from '../engine/selectors.js'
+import { getRowSettings, parseRowOverrides } from '../engine/bridge.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
@@ -87,6 +88,27 @@ export function createRotationStore({ current, replaceRows, error }) {
     return replaceRows(input.rows.map((row, i) => i === index ? updated : row))
   }
 
+  function inspectSettings(index) {
+    const { input, result } = current.value
+    const row = input.rows[index]
+    if (!row || row.skill === enterSkill) return null
+    return { row, settings: getRowSettings(input, index, result) }
+  }
+
+  function applyRowOverrides(key, draft) {
+    const input = current.value?.input
+    const index = input?.rows.findIndex(row => keyOf(row) === key) ?? -1
+    if (index < 0 || input.rows[index].skill === enterSkill) return '此行无法编辑覆盖项'
+    if (!Object.keys(draft).length) return ''
+    try {
+      const updated = parseRowOverrides(input, index, draft)
+      keys.set(updated, key)
+      return replaceRows(input.rows.map((row, i) => i === index ? updated : row)) ? '' : error.value
+    } catch (cause) {
+      return cause.message
+    }
+  }
+
   function insertAfter(key, marker = false) {
     const { input, members } = current.value
     const index = key == null ? input.rows.length - 1 : input.rows.findIndex(row => keyOf(row) === key)
@@ -123,5 +145,5 @@ export function createRotationStore({ current, replaceRows, error }) {
     return replaceRows(sorted(next))
   }
 
-  return { rows, edit, appendSkill, updateRow, insertAfter, sortByTime, copySegment }
+  return { rows, edit, appendSkill, updateRow, inspectSettings, applyRowOverrides, insertAfter, sortByTime, copySegment }
 }
