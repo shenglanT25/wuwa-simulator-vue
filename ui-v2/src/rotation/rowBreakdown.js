@@ -1,3 +1,5 @@
+import { selectShaoguangLedger } from './shaoguangLedger.js'
+
 const fields = [
   ['atk', '基础属性'], ['mult', '技能倍率（%）'], ['fixDmg', '固定伤害项'],
   ['dmgMult', '增伤系数'], ['deepMult', '加深系数'], ['vulnMult', '易伤系数'],
@@ -11,6 +13,7 @@ export function selectRowBreakdown(result, index) {
   // 使用原版逐击快照，零值照常展示，未提供的乘区不补值。
   return {
     ...row,
+    shaoguang: selectShaoguangLedger(result, row.hitIndexes.find(i => result.hits[i].shgSpend)),
     hits: row.hitIndexes.map(hitIndex => {
       const hit = result.hits[hitIndex]
       return {

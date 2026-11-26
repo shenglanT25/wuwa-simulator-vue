@@ -1,10 +1,10 @@
 <script setup>
-defineProps({ hit: Object })
+defineProps({ hit: Object, showShaoguang: { type: Boolean, default: true } })
 </script>
 
 <template>
   <section class="hit-state" aria-label="资源和目标状态（只读）">
-    <template v-if="hit.shg?.length || hit.shgSpend">
+    <template v-if="showShaoguang && (hit.shg?.length || hit.shgSpend)">
       <h4>韶光账本（只读）</h4>
       <p v-if="hit.shgSpend">
         {{ hit.shgSpend.manual ? '手填后' : '消耗前' }} {{ hit.shgSpend.pool + hit.shgSpend.use }} 层，

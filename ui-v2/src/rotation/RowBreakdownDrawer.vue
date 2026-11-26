@@ -1,19 +1,21 @@
 <script setup>
-import { ref, watchPostEffect } from 'vue'
+import { ref, watch } from 'vue'
 import HitStateDetails from './HitStateDetails.vue'
 
-const props = defineProps({ row: Object, names: Map, selectedHit: Number })
+const props = defineProps({ row: Object, names: Map, selectedHit: Number, showShaoguangSummary: Boolean })
 const emit = defineEmits(['closed'])
 const drawer = ref(null)
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
 let restore
-watchPostEffect(() => {
-  if (props.selectedHit == null) return
-  drawer.value?.querySelector('[data-selected-hit]')?.scrollIntoView?.({ block: 'start' })
-})
+watch([() => props.selectedHit, () => props.row?.rowIndex], ([index]) => {
+  if (index == null) return
+  const hit = drawer.value?.querySelector('[data-selected-hit]')
+  hit?.focus({ preventScroll: true })
+  hit?.scrollIntoView?.({ block: 'start' })
+}, { flush: 'post' })
 function open(onClose) {
   restore = onClose
-  drawer.value.showModal()
+  if (!drawer.value.open) drawer.value.showModal()
   drawer.value.scrollTop = 0
 }
 function restoreFocus() {
@@ -42,7 +44,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <p v-if="row.skill === '进战'">此行记录进战时刻，供原版进战机制判定。</p>
       <p v-else-if="!row.hits.length">原版账本未归属命中到此行。</p>
       <section v-for="(hit, index) in row.hits" :key="hit.idx ?? index" class="breakdown-hit"
-        :data-selected-hit="index === selectedHit ? '' : undefined">
+        :data-selected-hit="index === selectedHit ? '' : undefined" :tabindex="index === selectedHit ? -1 : undefined">
         <h3>命中 {{ index + 1 }} · {{ hit.name || hit.sid }} · {{ format.format(hit.dmg) }}</h3>
         <button v-if="index === selectedHit" type="button" @click="drawer.scrollTop = 0">回到本行设置</button>
         <dl v-if="hit.factors.length" class="breakdown-factors">
@@ -54,7 +56,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
           <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }}</li>
         </ul>
         <p v-else>无</p>
-        <HitStateDetails :hit="hit" />
+        <HitStateDetails :hit="hit" :show-shaoguang="!showShaoguangSummary || !hit.shgSpend" />
       </section>
     </template>
   </dialog>

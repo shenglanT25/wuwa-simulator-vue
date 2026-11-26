@@ -18,13 +18,15 @@ export const rowOverridesSource = String.raw`
       buffs.saved = Object.entries(states).filter(([id]) => !listed.has(id)).map(([id, state]) => ({
         id, name: result.buffs.find(buff => buff.id === id)?.name || id, state, live: liveIds.has(id)
       }));
-      const resource = window.DATA_AXIS_RES_COL?.[chrCN(row.chr)];
+      const owner = chrCN(row.chr);
+      const resource = window.DATA_AXIS_RES_COL?.[owner];
       const cap = skill.resPerPoint ? (skill.resMax || 50) : undefined;
+      const shaoguang = owner === '今汐' && row.skill === 'e42';
       return {
         mult: skill.mult,
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
-          cap, auto: !!(cap && FEATURES.resAuto?.[chrCN(row.chr)]),
+          cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang,
           used: hits[0]?.shgSpend?.use
         },
         manualHint: MANUAL_HINTS[chrCN(row.chr) + '|' + row.skill],

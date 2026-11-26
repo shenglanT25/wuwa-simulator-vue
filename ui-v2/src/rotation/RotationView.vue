@@ -4,6 +4,7 @@ import AxisRowFields from './AxisRowFields.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
+import ShaoguangLedger from './ShaoguangLedger.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
@@ -37,7 +38,7 @@ function openRow(row, hitIndex = null) {
 async function inspectHit(rowIndex, hitIndex) {
   const row = props.rows[rowIndex]
   if (!row || !props.result.rows[rowIndex]?.hitIndexes.includes(hitIndex)) return
-  await focusRow(row.key)
+  if (!drawer.value.isOpen()) await focusRow(row.key)
   openRow(row, props.result.rows[rowIndex].hitIndexes.indexOf(hitIndex))
 }
 
@@ -112,13 +113,18 @@ function sort() {
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :selected-hit="selectedHit" @closed="inspectedKey = selectedHit = null">
+    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :selected-hit="selectedHit"
+      :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang"
+      @closed="inspectedKey = selectedHit = null">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
       <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext"
-        :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)" />
+        :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
+        <ShaoguangLedger v-if="inspected.shaoguang" :ledger="inspected.shaoguang" :names="names" @jump="inspectHit" />
+        <p v-else>引擎未记录本行的韶光结算。</p>
+      </RowOverrideForm>
     </RowBreakdownDrawer>
   </section>
 </template>

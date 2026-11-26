@@ -46,17 +46,21 @@ function submit() {
           <label v-if="resource.auto" class="row-check">
             <input type="checkbox" :checked="manualResource" @change="toggleResource"> 手填{{ resource.label }}
           </label>
-          <label :title="resource.hint">{{ resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
+          <label v-if="!resource.shaoguang || manualResource" :title="resource.hint">{{ resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
             <input type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
               :value="draft.res ?? row.res ?? 0" @input="draft.res = $event.target.value">
           </label>
-          <label>消耗（留空自动）
+          <label v-if="!resource.shaoguang">消耗（留空自动）
             <input type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
               @input="draft.spend = $event.target.value">
           </label>
         </div>
-        <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
-        <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
+        <p v-if="resource.shaoguang">自动沿用本轴累积。手填 1–{{ resource.cap }} 层会替换当时的累积，再按手填量计入倍率并扣除。留空或填 0 恢复自动。此技能不读取「消耗」列。</p>
+        <template v-else>
+          <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
+          <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
+        </template>
+        <slot v-if="resource.shaoguang" />
       </fieldset>
       <fieldset>
         <legend>前置与条件</legend>
