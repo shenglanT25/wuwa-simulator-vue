@@ -15,6 +15,8 @@ export const rowOverridesSource = String.raw`
       const shaoguang = owner === '今汐' && row.skill === 'e42';
       const blaze = owner === '赞妮' && row.skill === 'z13';
       return {
+        trackedResource: resourceRule(row),
+        resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
         mult: skill.mult,
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
@@ -55,6 +57,12 @@ export const rowOverridesSource = String.raw`
       if (Object.hasOwn(draft, 'buffStates')) {
         row.buffStates = draft.buffStates;
         normalizeBuffStates(row);
+      }
+      if (Object.hasOwn(draft, "resourceOverrides")) {
+        const rule = resourceRule(row);
+        if (!rule) throw new Error("本技能尚无资源账本规则");
+        row.resourceOverrides = { ...draft.resourceOverrides };
+        for (const key of ["before", "spend"]) readResourceOverride(row, key, rule.cap);
       }
       AxisFieldsApply(row, field => draft.fields?.[field.row]);
       return row;

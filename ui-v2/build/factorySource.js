@@ -1,6 +1,7 @@
 import { sliceEngine } from './legacySource.js'
 import { observeBlaze } from './blazeTraceSource.js'
 import { engineObservation } from './engineObservation.js'
+import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
 import { observeSpectro } from './spectroTraceSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
@@ -11,6 +12,7 @@ export function factorySource({ data, body }) {
   const observation = engineObservation(sliceEngine(body))
   observeBlaze(observation)
   observeSpectro(observation)
+  observeResourceLedger(observation)
   return `function createLegacy() {
     const window = Object.create(null);
     const Engine = window.Engine = {};
@@ -70,6 +72,7 @@ export function factorySource({ data, body }) {
       }
     }
     ${rowBuffCandidatesSource}
+    ${resourceLedgerSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
     return {
@@ -129,6 +132,7 @@ export function factorySource({ data, body }) {
           ...row, _rowIdx, ...(row.offBuffs && !row.buffStates ? { buffStates: rowBuffStates(row) } : {}),
           ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
         })) : mergedAxis;
+        for (const ev of axis) ev.resourceOverrides = input.rows[ev._rowIdx]?.resourceOverrides;
         const res = simulateWithBuffOverrides(axis);
         const effect = res.effTotal || 0;
         return {
@@ -148,6 +152,7 @@ export function factorySource({ data, body }) {
           buffs: res.buffs,
           effectDetails: res.effDetail ?? [],
           spectroApplications: res.spectroApplications,
+          resourceLedger: res.resourceLedger,
           cumulative: effect && res.cumSeries
             ? effCumSeries(res.cumSeries, res.effDetail, effect) : res.cumSeries
         };
