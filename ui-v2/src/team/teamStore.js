@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { echoFields, validateEchoLoadout } from './echoLoadout.js'
 import { importAxisCard } from '../rotation/importAxisCard.js'
 import { getCatalog, getPresetInput, getTeamAxis, getTeamView, simulateAxis } from '../engine/bridge.js'
 
@@ -71,6 +72,26 @@ export function createTeamStore() {
     }))
   }
 
+  function applyEchoLoadout(key, draft) {
+    return update(() => {
+      const { input, members } = current.value
+      const member = members.find(item => item.key === key)
+      if (!member) throw new Error('该角色已不在队伍中')
+      const patch = draft === null ? {} : validateEchoLoadout(draft, catalog.echo, member.echo)
+      const loadout = { ...input.loadout }
+      const config = { ...loadout[key] }
+      if (draft === null) for (const field of echoFields) delete config[field]
+      Object.assign(config, patch)
+      if (Object.keys(config).length) loadout[key] = config
+      else delete loadout[key]
+      const next = { ...input }
+      if (Object.keys(loadout).length) next.loadout = loadout
+      else delete next.loadout
+      return next
+    })
+  }
+
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows, importCard, restoreInput, applyCalculationSettings }
+  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
+    replaceRows, importCard, restoreInput, applyCalculationSettings }
 }

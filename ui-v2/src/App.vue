@@ -30,6 +30,9 @@ const latest = computed(() => {
 function append(chr, skill) {
   if (appendSkill(chr, skill)) lastAdded.value = rows.value.at(-1).key
 }
+function applyEcho(key, draft) {
+  return team.applyEchoLoadout(key, draft) ? '' : error.value
+}
 const options = selectPresetOptions(catalog)
 const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
 </script>
@@ -42,7 +45,7 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
     </header>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
     <div v-if="current" class="app-grid">
-      <TeamPanel :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout">
+      <TeamPanel :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout">
         <CalculationSettings :snapshot="current" :catalog="catalog" @apply="team.applyCalculationSettings" />
       </TeamPanel>
       <main>

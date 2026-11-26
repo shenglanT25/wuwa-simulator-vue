@@ -44,5 +44,6 @@ function occupied(key) {
         </select>
       </label>
     </div>
+    <slot />
   </section>
 </template>

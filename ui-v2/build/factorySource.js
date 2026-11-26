@@ -1,5 +1,6 @@
 import { sliceEngine } from './legacySource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
+import { echoLoadoutSource } from './echoLoadoutSource.js'
 
 // 旧引擎使用可变全局。每场计算独立执行原始声明，外部只取得限定的读数接口。
 export function factorySource({ data, body }) {
@@ -62,6 +63,7 @@ export function factorySource({ data, body }) {
       }
     }
     ${rowOverridesSource}
+    ${echoLoadoutSource}
     return {
       rowSettings, parseRowOverrides,
       catalog: () => ({
@@ -71,7 +73,8 @@ export function factorySource({ data, body }) {
         critModeDefault: CRIT_MODE,
         conditionTerms: Engine.Cond.terms(),
         characters: [...new Set(CHAR_DB.map(char => canonKey(char.k)))].map(key => ({ key, name: chrCN(key) })),
-        sets: ECHOES.map(({id, name}) => ({id, name}))
+        sets: ECHOES.map(({id, name}) => ({id, name})),
+        echo: echoOptions()
       }),
       preset(id) {
         const plan = PLANS.find(item => item.id === id);
@@ -85,7 +88,7 @@ export function factorySource({ data, body }) {
           const weaponName = wpOf(key).name || '';
           const first4c = first4cOf(key)?.name || '';
           return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
-            weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c,
+            weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c, echo: echoLoadoutView(input, key),
             skills: (SKILLS[key] || []).map(({id, name, type}) => ({id, name, type})),
             weapons: [...new Set([weaponName, ...(WEAPON_DB[charWType(key)] || []).map(w => w.n)])].filter(Boolean),
             echoes: [...new Set([first4c, ...first4cList(key).map(e => e.name)])].filter(Boolean)
