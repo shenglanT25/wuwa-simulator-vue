@@ -11,7 +11,7 @@ import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
 import './rotation.css'
 
-const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object })
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function })
 const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
@@ -123,7 +123,7 @@ function sort() {
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
-      <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext"
+      <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
         :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" />

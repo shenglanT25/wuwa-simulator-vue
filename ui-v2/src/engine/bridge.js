@@ -1,4 +1,5 @@
 import createLegacy from '#legacyFactory'
+import { validateResourceRules } from '../rotation/resourceRules.js'
 
 const version = 1
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -54,6 +55,7 @@ export function simulateAxis(input) {
       throw new TypeError(`第 ${index + 1} 步需要角色与技能键`)
     }
   }
+  validateResourceRules(request.resourceRules)
   const result = createLegacy().calculate(request)
   if (![result.total, result.direct, result.effect, ...result.hits.map(hit => hit.dmg)].every(Number.isFinite)) {
     throw new Error('原版计算返回了非有限伤害')

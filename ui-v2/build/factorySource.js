@@ -132,7 +132,10 @@ export function factorySource({ data, body }) {
           ...row, _rowIdx, ...(row.offBuffs && !row.buffStates ? { buffStates: rowBuffStates(row) } : {}),
           ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
         })) : mergedAxis;
-        for (const ev of axis) ev.resourceOverrides = input.rows[ev._rowIdx]?.resourceOverrides;
+        for (const ev of axis) {
+          ev.resourceOverrides = input.rows[ev._rowIdx]?.resourceOverrides;
+          ev.resourceGain = input.resourceRules?.[ev.skill];
+        }
         const res = simulateWithBuffOverrides(axis);
         const effect = res.effTotal || 0;
         return {

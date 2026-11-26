@@ -14,7 +14,34 @@ import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import './styles/layout.css'
 
-const team = createTeamStore()
+import { readEmbeddedRules, validateResourceRules, shareResourceRules } from './rotation/resourceRules.js'
+let initialRules = readEmbeddedRules(document)
+const storageKey = 'ww-resource-rules/1/' + JSON.stringify(initialRules)
+try {
+  const saved = localStorage.getItem(storageKey)
+  if (saved !== null) initialRules = validateResourceRules(JSON.parse(saved))
+} catch { /* embedded rules remain usable */ }
+const rules = ref(initialRules)
+const team = createTeamStore(rules.value)
+function applyRules(next) {
+  try {
+    next = validateResourceRules(next)
+    if (!team.applyResourceRules(next)) return team.error.value
+    rules.value = next
+    try { localStorage.setItem(storageKey, JSON.stringify(next)) } catch { return '已重算，请导出 HTML 保存规则' }
+    return '已确认并保存'
+  } catch (cause) { return cause.message }
+}
+function exportRules() {
+  try {
+    const url = URL.createObjectURL(new Blob([shareResourceRules(document, rules.value)], { type: 'text/html;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = '鸣潮伤害模拟器-含生成规则.html'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch (cause) { team.error.value = cause.message }
+}
 const { catalog, current, error, changeCharacter, changeLoadout } = team
 const workspace = createPlanStore(team)
 const rotation = createRotationStore(team)
@@ -43,6 +70,7 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
     <header class="app-heading">
       <h1>鸣潮伤害模拟器</h1>
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
+      <button type="button" @click="exportRules">导出含生成规则的 HTML</button>
     </header>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
     <div v-if="current" class="app-grid">
@@ -54,7 +82,7 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
-        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" />
+        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :latest="latest" @append="append"

@@ -3,7 +3,15 @@ import { echoFields, validateEchoLoadout } from './echoLoadout.js'
 import { importAxisCard } from '../rotation/importAxisCard.js'
 import { getCatalog, getPresetInput, getTeamAxis, getTeamView, simulateAxis } from '../engine/bridge.js'
 
-export function createTeamStore() {
+export function createTeamStore(initialRules = null) {
+  let resourceRules = initialRules
+  function applyResourceRules(rules) {
+    const previous = resourceRules
+    resourceRules = rules
+    if (update(() => current.value.input, true)) return true
+    resourceRules = previous
+    return false
+  }
   const catalog = getCatalog()
   const current = shallowRef(null)
   const error = shallowRef('')
@@ -11,7 +19,8 @@ export function createTeamStore() {
   // 配置、轴和结果一并提交，计算失败时保留上一次完整结果。
   function update(buildInput, reuseMembers = false) {
     try {
-      const input = buildInput()
+      const base = buildInput()
+      const input = resourceRules === null ? base : { ...base, resourceRules }
       const members = reuseMembers ? current.value.members : getTeamView(input)
       const result = simulateAxis(input)
       current.value = { input, members, result }
@@ -92,6 +101,6 @@ export function createTeamStore() {
   }
 
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
+  return { catalog, current, error, applyResourceRules, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
     replaceRows, importCard, restoreInput, applyCalculationSettings }
 }

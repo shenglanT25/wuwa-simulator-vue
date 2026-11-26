@@ -1,4 +1,5 @@
 // 排轴资源试算：目前只接尘微之声。原版没有该资源池，伤害公式仍按选定技能结算。
+import { dustGainSkills } from "../src/rotation/resourceRules.js"
 export const resourceLedgerSource = String.raw`
     function resourceRule(row) {
       if (chrCN(row.chr) !== '漂泊者-衍射') return null;
@@ -6,7 +7,7 @@ export const resourceLedgerSource = String.raw`
       if (!skill || row.skill === '进战') return null;
       const consumption = row.skill === 'e11' ? 50 : 0;
       return { key: 'roverDust', label: '尘微之声', cap: 100, minimum: consumption ? 51 : 0,
-        consumption, unknownGain: ['a01','a02','a03','a04','s1','z01','z11','z21','空1','变1'].includes(row.skill) };
+        consumption, unknownGain: ${JSON.stringify(dustGainSkills)}.includes(row.skill) };
     }
     function readResourceOverride(row, key, cap) {
       const value = row.resourceOverrides?.[key];
@@ -23,11 +24,13 @@ export const resourceLedgerSource = String.raw`
       const before = manualBefore ?? Math.max(opening, rule.minimum);
       const requested = manualSpend ?? rule.consumption;
       const spent = Math.min(before, requested);
-      const after = before - spent;
+      const gain = rule.unknownGain ? ev.resourceGain ?? null : null;
+      const gained = Math.min(rule.cap - (before - spent), gain ?? 0);
+      const after = before - spent + gained;
       pools.set(rule.key, after);
       records.push({ rowIndex: ev._rowIdx, opening, before, adjustment: before - opening,
         manualBefore, manualSpend, requested, spent, after, sufficient: before >= rule.minimum,
-        unknownGain: rule.unknownGain });
+        gain, gained, unknownGain: rule.unknownGain && gain === null });
     }
 `;
 export function observeResourceLedger({ after, before }) {

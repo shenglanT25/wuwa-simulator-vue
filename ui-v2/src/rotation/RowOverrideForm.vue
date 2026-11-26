@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
+import ResourceRuleEditor from './ResourceRuleEditor.vue'
 
-const props = defineProps({ row: Object, settings: Object, apply: Function })
+const props = defineProps({ row: Object, settings: Object, apply: Function, resourceRules: Object, applyResourceRules: Function })
 const draft = ref({})
 const error = ref('')
 const overrides = computed(() => draft.value.buffStates ?? props.settings.states)
@@ -64,6 +65,7 @@ function submit() {
           <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
           <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
         </template>
+        <ResourceRuleEditor v-if="settings.trackedResource?.unknownGain && resourceRules" :skill="row.skill" :rules="resourceRules" :apply="applyResourceRules" />
         <slot v-if="resource.shaoguang || resource.blaze" />
       </fieldset>
       <fieldset>

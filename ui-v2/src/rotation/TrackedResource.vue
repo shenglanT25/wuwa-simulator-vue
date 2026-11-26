@@ -23,7 +23,8 @@ function change(key, value) {
       <p>请求消耗 {{ record.requested }} 点，实际扣 {{ record.spent }} 点，剩余 {{ record.after }} 点。</p>
       <p v-if="!record.sufficient">资源低于技能门槛，当前伤害仍按选定技能结算。</p>
     </template>
-    <p v-if="rule.unknownGain">本技能的常规回复量缺少明确数值，本次未计入生成量。</p>
+    <p v-if="record?.gain != null">已确认生成 {{ record.gain }} 点，实际入账 {{ record.gained }} 点。</p>
+    <p v-if="record?.unknownGain">本技能的常规回复量缺少明确数值，本次未计入生成量。</p>
     <p>资源试算采用独立账本，原版按所选技能计算伤害。</p>
   </section>
 </template>
