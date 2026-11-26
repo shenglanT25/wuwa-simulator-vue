@@ -1,10 +1,41 @@
-export function observeBlaze({ replace, before, after }) {
+// Only these legacy actions read the spend column. Every Zani action can set the pre-action pool.
+export const blazeRowSource = String.raw`
+    function hasBlaze(row) {
+      return row.skill !== '进战' && chrCN(row.chr) === '赞妮';
+    }
+    function canSpendBlaze(row) {
+      return hasBlaze(row) && ['z11', 'z12', 'z13'].includes(row.skill);
+    }
+    function readBlazeBefore(row) {
+      const value = row.blazeBefore;
+      if (value == null) return null;
+      if (!hasBlaze(row) || !Number.isInteger(value) || value < 0 || value > 150) {
+        throw new RangeError('释放前焰光须为 0 至 150 的整数，仅适用于赞妮动作');
+      }
+      return value;
+    }
+`;
 
+export function observeBlaze({ replace, before, after }) {
+  after('initTeam: initTeam, pre: pre, preAny: preAny, enter: enter, post: post, harm: harm, manual: manual, postAny: postAny,', `
+        blazeCap(st, t) { return _max(st, 'yan', _env(st.res, null, t, {}, st)); },
+        setBlaze(st, t, value) { _set(st, 'yan', value, _env(st.res, null, t, {}, st)); },`)
   before('const _pre = Math.max(0, Number(ev.pre) || 0);', `
-    const _blazeState = ev.skill === 'z13' && chrCN(ev.chr) === '赞妮' ? _mech.get('赞妮') : null;
-    const _blaze = _blazeState ? { opening: _blazeState.res.yan, conversions: [], spendMult: 0 } : null;`)
+    const _blazeState = hasBlaze(ev) ? _mech.get('赞妮') : null;
+    const _blaze = _blazeState ? {
+      opening: _blazeState.res.yan, manualBefore: ev.blazeBefore ?? null,
+      conversions: [], spendMult: 0, spent: 0, actionGain: 0, refill: 0,
+      requestedSpend: canSpendBlaze(ev) && ev.spend !== '' ? ev.spend ?? null : null,
+    } : null;`)
   after('if (_mech.size && window.Mech) Mech.manual(_mech, ev, (ev.t || 0), _pre, _flag);', `
     if (_blaze) _blaze.afterManual = _blazeState.res.yan;`)
+  // Write through the legacy setter before the action and keep the original conversion and spend rules.
+  before('if (_combatIdx < _combatAt.length && _combatAt[_combatIdx] <= (ev.t || 0) + 1e-9) {', `
+    if (_blaze) {
+      _blaze.cap = Mech.blazeCap(_blazeState, ev.t || 0);
+      if (_blaze.manualBefore != null) Mech.setBlaze(_blazeState, ev.t || 0, _blaze.manualBefore);
+      _blaze.appliedBefore = _blazeState.res.yan;
+    }`)
   before('const _ap = ev.skipEffects ? { dmg: 0, details: [] }', `
     if (_blaze) _blaze.beforeEffects = _blazeState.res.yan;`)
   replace('nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });',
@@ -18,18 +49,16 @@ export function observeBlaze({ replace, before, after }) {
     if (_blazePool) _blaze.conversions.push({ effect: eff, layers: st, gained: _blazePool.yan - _blazeBefore });`)
 
   before('const r = (_execOK && _moOK)', `
-    if (_blaze && _hitOpts.mech) _hitOpts.mech.blazeTrace = _blaze;`)
+    if (_blaze) {
+      _blaze.before = _blaze.after = _blaze.afterRules = _blazeState.res.yan;
+      if (_hitOpts.mech) _hitOpts.mech.blazeTrace = _blaze;
+    }`)
   before('TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d', `
     if (_blaze && _hitOpts.mech) delete _hitOpts.mech.blazeTrace;`)
   after('TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d', `
-    if (_blaze && Number.isFinite(_blaze.resourceMult)) ledger.hits.at(-1).blaze = _blaze;`)
+    if (_blaze) ledger.hits.at(-1).blaze = _blaze;`)
 
-  after('token.bhDone = true;', `
-    const _blaze = token.blazeTrace;
-    if (_blaze) {
-      _blaze.before = st.res.yan;
-      _blaze.after = st.res.yan;
-    }`)
+  after('token.bhDone = true;', '    const _blaze = token.blazeTrace;')
   replace('if (rule.add) for (const z in rule.add) out[z] = (out[z] || 0) + Number(_num(rule.add[z], envB));', `
     if (rule.add) for (const z in rule.add) {
       const previous = out[z] || 0;
@@ -40,20 +69,39 @@ export function observeBlaze({ replace, before, after }) {
   const step = '_steps(st, rule, envB, token.t, targetState, token.hooks);'
   before(step, `
     const _blazeTake = _blaze && Object.hasOwn(rule.take || {}, 'yan');
-    if (_blazeTake) _blaze.before = st.res.yan;`)
-  after(step, '    if (_blazeTake) _blaze.after = st.res.yan;')
+    if (_blazeTake) _blaze.before = st.res.yan;
+    const _blazeC6 = _blaze && !st.res.c6used;
+    const _blazeBeforeStep = _blaze ? st.res.yan : 0;`)
+  after(step, `
+    if (_blazeTake) {
+      _blaze.after = st.res.yan;
+      _blaze.spent += _blaze.before - _blaze.after;
+    }
+    if (_blazeC6 && st.res.c6used) _blaze.refill += st.res.yan - _blazeBeforeStep;`)
   before('        }\n        for (const m of st.mods) {\n          if (!m.add) continue;',
     '          if (_blaze) _blaze.afterRules = st.res.yan;')
   after('const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv * (1 + resBoost)) : 0;', `
     const _blazeFinal = opts?.mech?.blazeTrace;
-    if (_blazeFinal && Number.isFinite(_blazeFinal.afterRules)) {
+    if (_blazeFinal && sd.resPerPoint) {
       _blazeFinal.resourcePoints = _resLv;
       _blazeFinal.resourceMult = _resAdd;
-      _blazeFinal.requestedSpend = opts.mech.spend;
     }`)
   after('const _ovBase = (multOverride != null && multOverride >= 0);', `
-    if (_blazeFinal && _ovBase) {
+    if (_blazeFinal && _ovBase && _blazeFinal.spendMult) {
       _blazeFinal.overriddenSpendMult = _blazeFinal.spendMult;
       _blazeFinal.spendMult = 0;
     }`)
+
+  replace('let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,\n            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects });', `
+    let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
+      { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, blaze: _blaze });`)
+  const postStep = 'const removed = _steps(st, rule, env, t, targetState, hooks);'
+  before(postStep, `
+    const _blaze = hooks?.blaze;
+    const _blazeBeforeStep = _blaze ? st.res.yan : 0;`)
+  after(postStep, `
+    if (_blaze && Object.hasOwn(rule.gain || {}, 'yan')) _blaze.actionGain += st.res.yan - _blazeBeforeStep;
+    if (_blaze && rule.set?.c6used === true) _blaze.refill += st.res.yan - _blazeBeforeStep;`)
+  before('      }\n      const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;',
+    '        if (_blaze) _blaze.remaining = _blazeState.res.yan;')
 }

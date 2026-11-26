@@ -30,7 +30,7 @@ function compare(actual, expected) {
   expected.hits.forEach((hit, index) => {
     // Vue 专用焰光读数由 blaze.test.js 单独验收，所有原版字段仍逐一对照。
     const { blaze, buffTrace, effectBuffIds, ...originalFields } = actual.hits[index]
-    if (blaze) assert.deepEqual([hit.chr, hit.sid], ['zan', 'z13'])
+    if (blaze) assert.equal(hit.chr, 'zan')
     assert.deepEqual(originalFields, hit, `命中 ${index + 1}`)
   })
   assert.equal(actual.rows.length, expected.rows.length)

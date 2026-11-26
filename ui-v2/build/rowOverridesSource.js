@@ -13,17 +13,24 @@ export const rowOverridesSource = String.raw`
       const resource = window.DATA_AXIS_RES_COL?.[owner];
       const cap = skill.resPerPoint ? (skill.resMax || 50) : undefined;
       const shaoguang = owner === '今汐' && row.skill === 'e42';
-      const blaze = owner === '赞妮' && row.skill === 'z13';
+      const blaze = hasBlaze(row);
+      const blazeTrace = hits.find(hit => hit.blaze)?.blaze;
       return {
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
         mult: skill.mult,
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
-          cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze,
+          cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze, blazeMult: blaze && !!skill.resPerPoint,
           used: hits[0]?.shgSpend?.use
         },
-        manualHint: blaze ? { what: '焰光', note: '前置填正数会设定焰光池。只勾「满足」会将焰光补到至少 40 点。' }
+        blazeRule: blaze ? {
+          canSpend: canSpendBlaze(row), autoSpend: row.skill === 'z13',
+          spendCap: window.DATA_STATES[owner].res.lastUse.max,
+          before: Math.min(blazeTrace?.beforeEffects ?? 0, blazeTrace?.cap ?? 100),
+          cap: blazeTrace?.cap ?? 100, spent: blazeTrace?.spent ?? 0,
+        } : null,
+        manualHint: blaze && row.skill === 'z13' ? { what: '旧版焰光前置', note: '释放前焰光为自动时沿用旧版前置：正数设定余额，只勾「满足」补到至少 40 点。' }
           : MANUAL_HINTS[owner + '|' + row.skill],
         fields: axisFieldsDecl(row.chr)?.fields ?? [],
         conditionKeys: condKeysOfRow(row), buffs, states
@@ -37,7 +44,7 @@ export const rowOverridesSource = String.raw`
       const integer = value => Math.max(0, Math.trunc(value));
       for (const field of ['mult', 'times', 'res', 'spend', 'pre']) {
         if (!Object.hasOwn(draft, field)) continue;
-        const text = String(draft[field]).trim();
+        const text = String(draft[field] ?? '').trim();
         const value = Number(text);
         if (!Number.isFinite(value) || value < 0) throw new RangeError('行设置需要非负有限数值');
         if (field === 'mult' || field === 'spend') row[field] = text === '' ? null : field === 'mult' ? value : integer(value);
@@ -63,6 +70,12 @@ export const rowOverridesSource = String.raw`
         if (!rule) throw new Error("本技能尚无资源账本规则");
         row.resourceOverrides = { ...draft.resourceOverrides };
         for (const key of ["before", "spend"]) readResourceOverride(row, key, rule.cap);
+      }
+      if (Object.hasOwn(draft, 'blazeBefore')) {
+        if (!hasBlaze(row)) throw new Error('本动作不支持手填焰光');
+        const value = draft.blazeBefore;
+        row.blazeBefore = typeof value === 'string' && value.trim() ? Number(value) : value;
+        readBlazeBefore(row);
       }
       AxisFieldsApply(row, field => draft.fields?.[field.row]);
       return row;

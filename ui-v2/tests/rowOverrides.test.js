@@ -81,6 +81,14 @@ test('赞妮消耗留空与 0 区分，Buff 三态按原版计算并随方案恢
   edit(row, { spend: '' })
   assert.equal(current().input.rows[i].spend, null)
   assert.deepEqual(current().result, baseline)
+  edit(row, { blazeBefore: '0', spend: '10' })
+  const restoredBlaze = createTeamStore()
+  createPlanStore(restoredBlaze, () => storage)
+  assert.equal(restoredBlaze.current.value.input.rows[i].blazeBefore, 0)
+  assert.equal(restoredBlaze.current.value.input.rows[i].spend, 10)
+  assert.deepEqual(restoredBlaze.current.value.result, current().result)
+  edit(row, { blazeBefore: null, spend: null })
+  assert.deepEqual(current().result, baseline)
   const testRow = rotation.rows.value.find(row => row.chr === 'zan' && row.direct > 0)
   const j = testRow.rowIndex
   const buffId = 'set_yin_atk_guang'

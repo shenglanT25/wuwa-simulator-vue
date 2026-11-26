@@ -126,7 +126,7 @@ function sort() {
       <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
         :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
         <template v-if="editContext.settings.resource.blaze">
-          <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" />
+          <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>
         </template>
         <template v-else-if="editContext.settings.resource.shaoguang">

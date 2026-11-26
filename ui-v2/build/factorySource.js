@@ -1,5 +1,5 @@
 import { sliceEngine } from './legacySource.js'
-import { observeBlaze } from './blazeTraceSource.js'
+import { blazeRowSource, observeBlaze } from './blazeTraceSource.js'
 import { observeBuffTrace } from './buffTraceSource.js'
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
@@ -75,6 +75,7 @@ export function factorySource({ data, body }) {
     }
     ${rowBuffCandidatesSource}
     ${resourceLedgerSource}
+    ${blazeRowSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
     return {
@@ -135,8 +136,10 @@ export function factorySource({ data, body }) {
           ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
         })) : mergedAxis;
         for (const ev of axis) {
-          ev.resourceOverrides = input.rows[ev._rowIdx]?.resourceOverrides;
+          const row = input.rows[ev._rowIdx];
+          ev.resourceOverrides = row?.resourceOverrides;
           ev.resourceGain = input.resourceRules?.[ev.skill];
+          ev.blazeBefore = hasBlaze(ev) ? readBlazeBefore(row) : null;
         }
         const res = simulateWithBuffOverrides(axis);
         const effect = res.effTotal || 0;
