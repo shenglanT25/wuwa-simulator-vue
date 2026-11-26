@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import RotationView from './rotation/RotationView.vue'
+import AxisAnalysis from './analysis/AxisAnalysis.vue'
 import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
@@ -50,6 +51,8 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
       </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
+        <AxisAnalysis :result="current.result" :members="current.members" :names="names"
+          @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" />
       </main>

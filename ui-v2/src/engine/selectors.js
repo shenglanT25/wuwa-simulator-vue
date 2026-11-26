@@ -17,7 +17,7 @@ export function selectSummary(result, members) {
   if (other) parts.push({ name: '其他直伤', damage: other })
   return {
     dps: result.total / result.duration,
-    shares: parts.map(({ name, damage }) => ({ name, share: result.total ? damage / result.total : 0 })),
+    shares: parts.map(part => ({ ...part, share: result.total ? part.damage / result.total : 0 })),
   }
 }
 

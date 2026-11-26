@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, toRef } from 'vue'
+import { computed, nextTick, ref, toRef, watch } from 'vue'
 import AxisRowFields from './AxisRowFields.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
@@ -15,7 +15,9 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
 const inspectedKey = ref(null)
 const focusedKey = ref(null)
-defineExpose({ focusRow })
+const selectedHit = ref(null)
+watch(() => props.result, () => { selectedHit.value = null })
+defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 
@@ -23,8 +25,20 @@ const editContext = computed(() => inspected.value && props.rotation.inspectSett
 
 function inspect(row, event) {
   if (event.target.closest('.row-actions, .axis-field')) return
+  openRow(row)
+}
+
+function openRow(row, hitIndex = null) {
   inspectedKey.value = row.key
+  selectedHit.value = hitIndex
   drawer.value.open(() => focusRow(row.key))
+}
+
+async function inspectHit(rowIndex, hitIndex) {
+  const row = props.rows[rowIndex]
+  if (!row || !props.result.rows[rowIndex]?.hitIndexes.includes(hitIndex)) return
+  await focusRow(row.key)
+  openRow(row, props.result.rows[rowIndex].hitIndexes.indexOf(hitIndex))
 }
 
 async function focusRow(key) {
@@ -98,7 +112,7 @@ function sort() {
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" @closed="inspectedKey = null">
+    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :selected-hit="selectedHit" @closed="inspectedKey = selectedHit = null">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>

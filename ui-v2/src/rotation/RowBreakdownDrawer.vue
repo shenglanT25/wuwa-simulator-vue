@@ -1,11 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watchPostEffect } from 'vue'
+import HitStateDetails from './HitStateDetails.vue'
 
-const props = defineProps({ row: Object, names: Map })
+const props = defineProps({ row: Object, names: Map, selectedHit: Number })
 const emit = defineEmits(['closed'])
 const drawer = ref(null)
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
 let restore
+watchPostEffect(() => {
+  if (props.selectedHit == null) return
+  drawer.value?.querySelector('[data-selected-hit]')?.scrollIntoView?.({ block: 'start' })
+})
 function open(onClose) {
   restore = onClose
   drawer.value.showModal()
@@ -36,8 +41,10 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <p>本行直伤 {{ format.format(row.direct) }}</p>
       <p v-if="row.skill === '进战'">此行记录进战时刻，供原版进战机制判定。</p>
       <p v-else-if="!row.hits.length">原版账本未归属命中到此行。</p>
-      <section v-for="(hit, index) in row.hits" :key="hit.idx ?? index" class="breakdown-hit">
+      <section v-for="(hit, index) in row.hits" :key="hit.idx ?? index" class="breakdown-hit"
+        :data-selected-hit="index === selectedHit ? '' : undefined">
         <h3>命中 {{ index + 1 }} · {{ hit.name || hit.sid }} · {{ format.format(hit.dmg) }}</h3>
+        <button v-if="index === selectedHit" type="button" @click="drawer.scrollTop = 0">回到本行设置</button>
         <dl v-if="hit.factors.length" class="breakdown-factors">
           <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}</dt><dd>{{ format.format(factor.value) }}</dd></div>
         </dl>
@@ -47,6 +54,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
           <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }}</li>
         </ul>
         <p v-else>无</p>
+        <HitStateDetails :hit="hit" />
       </section>
     </template>
   </dialog>
@@ -60,6 +68,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
 }
 .breakdown-drawer::backdrop { background: rgb(0 0 0 / 58%); }
 .breakdown-hit { padding: .75rem; margin-block: .65rem; background: var(--surface); overflow-wrap: anywhere; }
+.breakdown-hit[data-selected-hit] { outline: 1px solid var(--accent); outline-offset: -1px; }
 .breakdown-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .breakdown-factors dd { font-size: 1rem; }
 .breakdown-hit h4 { margin-block: .5rem .2rem; }
