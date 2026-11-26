@@ -1,0 +1,14 @@
+<script setup>
+defineProps({ status: String, effect: Boolean })
+const labels = { skill: '本技能享受', character: '角色享受', red: '角色未享受', unknown: '待确认' }
+</script>
+<template>
+  <strong class="buff-status" :class="status || 'unknown'">{{ effect ? '本行独立效应享受' : labels[status] || labels.unknown }}</strong>
+</template>
+<style scoped>
+.buff-status { margin-inline-start: .35rem; }
+.skill { color: #65bd80; }
+.character { color: #e5c15c; }
+.red { color: #f08080; }
+.unknown { color: var(--muted); }
+</style>

@@ -1,5 +1,6 @@
 import { sliceEngine } from './legacySource.js'
 import { observeBlaze } from './blazeTraceSource.js'
+import { observeBuffTrace } from './buffTraceSource.js'
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
 import { observeSpectro } from './spectroTraceSource.js'
@@ -11,6 +12,7 @@ import { echoLoadoutSource } from './echoLoadoutSource.js'
 export function factorySource({ data, body }) {
   const observation = engineObservation(sliceEngine(body))
   observeBlaze(observation)
+  observeBuffTrace(observation)
   observeSpectro(observation)
   observeResourceLedger(observation)
   return `function createLegacy() {

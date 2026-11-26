@@ -34,11 +34,15 @@ export const rowBuffCandidatesSource = String.raw`
           if ((template && windows.has(id)) || seen.has(id)) continue;
           seen.add(id);
           const live = liveIds.has(id);
+          const evidence = hits.map(hit => hit.buffTrace?.find(trace => trace.id === id)?.status ?? (hit.buffTrace ? 'red' : 'unknown'));
+          const effect = hits.some(hit => hit.effectBuffIds?.includes(id));
+          const status = effect || evidence.includes('skill') ? 'skill' : evidence.includes('character') ? 'character' : !evidence.length || evidence.includes('unknown') ? 'unknown' : 'red';
+          const direct = evidence.includes('skill');
           const kind = _manualSrcKind(b);
           const bucket = kind === "set" ? (self || selfSetOnly(b) ? "selfSet" : "teamSet")
             : kind === "weapon" ? (self ? "selfWeapon" : "teamWeapon") : group;
           buffs[bucket].push({ id, name: b.name || id, who: b.who,
-            state: template ? rowBuffStates(row)[id] || 'auto' : state, live, zone: b.zone, canForceOn: !template });
+            state: template ? rowBuffStates(row)[id] || 'auto' : state, live, status, direct, effect, zone: b.zone, canForceOn: !template });
         }
       }
       return buffs;

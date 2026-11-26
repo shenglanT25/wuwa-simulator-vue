@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import BuffStatus from './BuffStatus.vue'
 
 const props = defineProps({ groups: Object, states: Object })
 const candidates = computed(() => Object.values(props.groups).flat())
@@ -38,7 +39,7 @@ function change(id, value) {
       <fieldset v-if="entries.length">
         <legend>{{ labels[group] }}</legend>
         <label v-for="buff in entries" :key="buff.id" :title="buff.id">
-          <span>{{ buff.name }}<small v-if="buff.who"> · {{ buff.who }}</small><strong v-if="buff.live"> · 本行命中已记录</strong><small v-else> · 本行未记录生效</small><small v-if="buff.zone === 'er'"> · 共鸣效率</small></span>
+          <span>{{ buff.name }}<small v-if="buff.who"> · {{ buff.who }}</small><BuffStatus :status="buff.status" :effect="buff.effect && !buff.direct" /><BuffStatus v-if="buff.effect && buff.direct" status="skill" effect /><small v-if="buff.zone === 'er'"> · 共鸣效率</small></span>
           <select :value="states[buff.id] ?? 'auto'" @change="change(buff.id, $event.target.value)">
             <option value="auto">自动</option>
             <option value="on" :disabled="buff.canForceOn === false">强制生效</option>

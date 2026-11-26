@@ -29,7 +29,7 @@ function compare(actual, expected) {
   assert.equal(actual.hits.length, expected.hits.length)
   expected.hits.forEach((hit, index) => {
     // Vue 专用焰光读数由 blaze.test.js 单独验收，所有原版字段仍逐一对照。
-    const { blaze, ...originalFields } = actual.hits[index]
+    const { blaze, buffTrace, effectBuffIds, ...originalFields } = actual.hits[index]
     if (blaze) assert.deepEqual([hit.chr, hit.sid], ['zan', 'z13'])
     assert.deepEqual(originalFields, hit, `命中 ${index + 1}`)
   })
@@ -140,7 +140,7 @@ test('连续快捷追加后，单行拆解读取原版逐击快照', async t => 
   const inspected = selectRowBreakdown(result, index)
   const hits = expected.hits.filter(hit => hit.rowIdx === index)
   assert.ok(hits.length && hits.some(hit => hit.buffs.length))
-  assert.deepEqual(inspected.hits.map(({factors, ...hit}) => hit), hits)
+  assert.deepEqual(inspected.hits.map(({factors, buffTrace, effectBuffIds, ...hit}) => hit), hits)
   for (const hit of inspected.hits) {
     const factors = Object.fromEntries(hit.factors.map(({key, value}) => [key, value]))
     const numeric = Object.entries(hit.detail).filter(([key, value]) => key !== 'dmgVal' && Number.isFinite(value))

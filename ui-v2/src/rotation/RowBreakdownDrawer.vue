@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import HitStateDetails from './HitStateDetails.vue'
+import BuffStatus from './BuffStatus.vue'
 import SpectroApplications from './SpectroApplications.vue'
 import { skillOptionLabel } from './skillOptions.js'
 
@@ -56,9 +57,9 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
           <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}</dt><dd>{{ format.format(factor.value) }}</dd></div>
         </dl>
         <p v-else>原版未记录这次命中的乘区明细。</p>
-        <h4>{{ Array.isArray(hit.detail?.appliedBuffIds) ? '本次命中生效的 Buff' : '原版记录的 Buff 上下文' }}</h4>
+        <h4>本次命中 Buff 状态</h4>
         <ul v-if="hit.buffs?.length">
-          <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }}</li>
+          <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }} <BuffStatus :status="hit.buffTrace?.find(b => b.id === hit.buffIds[i])?.status" /><BuffStatus v-if="hit.effectBuffIds?.includes(hit.buffIds[i])" status="skill" effect /></li>
         </ul>
         <p v-else>无</p>
         <HitStateDetails :hit="hit" :show-shaoguang="!showShaoguangSummary || !hit.shgSpend" />
