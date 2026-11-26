@@ -26,6 +26,20 @@ export function createTeamStore() {
     return update(() => ({ ...current.value.input, rows }), true)
   }
 
+  function applyCalculationSettings(settings) {
+    return update(() => {
+      const { target, critMode, axisInputs, conditions, ...input } = current.value.input
+      // 保留当前面板未提供的目标参数，例如导入方案的血量。
+      const { level, defenseUp, dmgReduction, resist, ...otherTarget } = target ?? {}
+      const nextTarget = { ...otherTarget, ...settings?.target }
+      if (Object.keys(nextTarget).length) input.target = nextTarget
+      if (settings?.critMode !== undefined) input.critMode = settings.critMode
+      if (settings?.axisInputs !== undefined) input.axisInputs = settings.axisInputs
+      if (settings?.conditions !== undefined) input.conditions = settings.conditions
+      return input
+    }, true)
+  }
+
   function selectPreset(id) {
     return update(() => getPresetInput(id))
   }
@@ -58,5 +72,5 @@ export function createTeamStore() {
   }
 
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows, importCard, restoreInput }
+  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows, importCard, restoreInput, applyCalculationSettings }
 }

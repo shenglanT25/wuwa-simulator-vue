@@ -64,6 +64,9 @@ export function factorySource({ data, body }) {
       catalog: () => ({
         presets: PLANS.map(({id, name}) => ({id, name})),
         axisInputs: AxisIn.fields(),
+        targetDefaults: { ...targetDefaults(), hp: null },
+        critModeDefault: CRIT_MODE,
+        conditionTerms: Engine.Cond.terms(),
         characters: [...new Set(CHAR_DB.map(char => canonKey(char.k)))].map(key => ({ key, name: chrCN(key) })),
         sets: ECHOES.map(({id, name}) => ({id, name}))
       }),
@@ -105,8 +108,12 @@ export function factorySource({ data, body }) {
         for (const [key, value] of Object.entries(input.axisInputs ?? {})) {
           if (!AxisIn.set(key, value)) throw new RangeError('无效轴级输入：' + key);
         }
-        // 基准回放直接使用轴卡行，只补 UI 需要的命中归属。
-        const axis = input.cardPanels ? axisState.map((row, _rowIdx) => ({ ...row, _rowIdx })) : currentAxis();
+        // 角色卡保留原始回放字段。显式设置全轴条件时，只借用原版的条件合并结果。
+        const hasGlobalConditions = Object.keys(COND_GLOBAL).length > 0;
+        const mergedAxis = !input.cardPanels || hasGlobalConditions ? currentAxis() : null;
+        const axis = input.cardPanels ? axisState.map((row, _rowIdx) => ({
+          ...row, _rowIdx, ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
+        })) : mergedAxis;
         const res = runSimulation(axis);
         const effect = res.effTotal || 0;
         return {
@@ -114,6 +121,13 @@ export function factorySource({ data, body }) {
           direct: res.cum,
           duration: res.duration,
           combat: res.combat,
+          calculationSettings: {
+            axisInputs: Object.fromEntries(AxisIn.fields().map(field => [field.key, AxisIn.val(field.key)])),
+            conditionKeys: [...new Set([
+              ...axisState.flatMap(row => [...condKeysOf(row.chr), ...Object.keys(row.cond ?? {})]),
+              ...Object.keys(COND_GLOBAL)
+            ])]
+          },
           effect,
           hits: res.hits,
           effectDetails: res.effDetail ?? [],

@@ -6,6 +6,7 @@ import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
 import MobileNavDrawer from './layout/MobileNavDrawer.vue'
 import TeamPanel from './team/TeamPanel.vue'
+import CalculationSettings from './calculation/CalculationSettings.vue'
 import { createTeamStore } from './team/teamStore.js'
 import { selectPresetOptions } from './engine/selectors.js'
 import PlanControls from './plans/PlanControls.vue'
@@ -41,7 +42,9 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
     </header>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
     <div v-if="current" class="app-grid">
-      <TeamPanel :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
+      <TeamPanel :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout">
+        <CalculationSettings :snapshot="current" :catalog="catalog" @apply="team.applyCalculationSettings" />
+      </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
