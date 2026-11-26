@@ -27,7 +27,11 @@ export function createTeamStore() {
   }
 
   function selectPreset(id) {
-    update(() => getPresetInput(id))
+    return update(() => getPresetInput(id))
+  }
+
+  function restoreInput(input) {
+    return update(() => input)
   }
 
   function importCard(text) {
@@ -54,5 +58,5 @@ export function createTeamStore() {
   }
 
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows, importCard }
+  return { catalog, current, error, selectPreset, changeCharacter, changeLoadout, replaceRows, importCard, restoreInput }
 }
