@@ -46,21 +46,22 @@ function submit() {
           <label v-if="resource.auto" class="row-check">
             <input type="checkbox" :checked="manualResource" @change="toggleResource"> 手填{{ resource.label }}
           </label>
-          <label v-if="!resource.shaoguang || manualResource" :title="resource.hint">{{ resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
+          <label v-if="!resource.shaoguang || manualResource" :title="resource.blaze ? undefined : resource.hint">{{ resource.blaze ? '资源列焰光（只加倍率）' : resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
             <input type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
               :value="draft.res ?? row.res ?? 0" @input="draft.res = $event.target.value">
           </label>
-          <label v-if="!resource.shaoguang">消耗（留空自动）
+          <label v-if="!resource.shaoguang">{{ resource.blaze ? '消耗焰光（点）' : '消耗（留空自动）' }}
             <input type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
               @input="draft.spend = $event.target.value">
           </label>
         </div>
         <p v-if="resource.shaoguang">自动沿用本轴累积。手填 1–{{ resource.cap }} 层会替换当时的累积，再按手填量计入倍率并扣除。留空或填 0 恢复自动。此技能不读取「消耗」列。</p>
+        <p v-else-if="resource.blaze">两列可同时生效。资源列填正数只加倍率。消耗留空时，仅资源列为 0 才自动扣焰光。指定消耗按池内余量和 {{ resource.cap }} 点上限扣除，填 0 停止扣除。</p>
         <template v-else>
           <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
           <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
         </template>
-        <slot v-if="resource.shaoguang" />
+        <slot v-if="resource.shaoguang || resource.blaze" />
       </fieldset>
       <fieldset>
         <legend>前置与条件</legend>

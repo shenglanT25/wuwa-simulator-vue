@@ -27,7 +27,12 @@ function compare(actual, expected) {
   }
   assert.ok(expected.hits.length > 0)
   assert.equal(actual.hits.length, expected.hits.length)
-  expected.hits.forEach((hit, index) => assert.deepEqual(actual.hits[index], hit, `命中 ${index + 1}`))
+  expected.hits.forEach((hit, index) => {
+    // Vue 专用焰光读数由 blaze.test.js 单独验收，所有原版字段仍逐一对照。
+    const { blaze, ...originalFields } = actual.hits[index]
+    if (blaze) assert.deepEqual([hit.chr, hit.sid], ['zan', 'z13'])
+    assert.deepEqual(originalFields, hit, `命中 ${index + 1}`)
+  })
   assert.equal(actual.rows.length, expected.rows.length)
   for (const [index, row] of actual.rows.entries()) {
     const indexes = expected.hits.flatMap((hit, i) => hit.rowIdx === index ? [i] : [])

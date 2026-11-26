@@ -1,4 +1,5 @@
 import { sliceEngine } from './legacySource.js'
+import { observeBlaze } from './blazeTraceSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
 import { echoLoadoutSource } from './echoLoadoutSource.js'
 
@@ -16,7 +17,7 @@ export function factorySource({ data, body }) {
     }
     ${data.join('\n;\n')}
     ;
-    ${sliceEngine(body)}
+    ${observeBlaze(sliceEngine(body))}
     function renderPlanBar() {}
     function renderTeamBar() {}
     function renderAxisTable() {}

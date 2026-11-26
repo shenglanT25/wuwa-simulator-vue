@@ -5,6 +5,7 @@ import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
 import ShaoguangLedger from './ShaoguangLedger.vue'
+import BlazeLedger from './BlazeLedger.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
@@ -122,8 +123,14 @@ function sort() {
       </div>
       <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext"
         :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
-        <ShaoguangLedger v-if="inspected.shaoguang" :ledger="inspected.shaoguang" :names="names" @jump="inspectHit" />
-        <p v-else>引擎未记录本行的韶光结算。</p>
+        <template v-if="editContext.settings.resource.blaze">
+          <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" />
+          <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>
+        </template>
+        <template v-else-if="editContext.settings.resource.shaoguang">
+          <ShaoguangLedger v-if="inspected.shaoguang" :ledger="inspected.shaoguang" :names="names" @jump="inspectHit" />
+          <p v-else>引擎未记录本行的韶光结算。</p>
+        </template>
       </RowOverrideForm>
     </RowBreakdownDrawer>
   </section>

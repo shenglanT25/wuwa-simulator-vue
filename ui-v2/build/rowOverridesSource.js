@@ -22,14 +22,16 @@ export const rowOverridesSource = String.raw`
       const resource = window.DATA_AXIS_RES_COL?.[owner];
       const cap = skill.resPerPoint ? (skill.resMax || 50) : undefined;
       const shaoguang = owner === '今汐' && row.skill === 'e42';
+      const blaze = owner === '赞妮' && row.skill === 'z13';
       return {
         mult: skill.mult,
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
-          cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang,
+          cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze,
           used: hits[0]?.shgSpend?.use
         },
-        manualHint: MANUAL_HINTS[chrCN(row.chr) + '|' + row.skill],
+        manualHint: blaze ? { what: '焰光', note: '前置填正数会设定焰光池。只勾「满足」会将焰光补到至少 40 点。' }
+          : MANUAL_HINTS[owner + '|' + row.skill],
         fields: axisFieldsDecl(row.chr)?.fields ?? [],
         conditionKeys: condKeysOfRow(row), buffs, states
       };
