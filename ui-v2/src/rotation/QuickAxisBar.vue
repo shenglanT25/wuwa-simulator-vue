@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import './quickAxisBar.css'
 
 const props = defineProps({ members: Array, latest: Object })
-const emit = defineEmits(['append'])
+const emit = defineEmits(['append', 'locate'])
 const activeKey = ref('')
 const extraSkill = ref('')
 const member = computed(() => props.members.find(item => item.key === activeKey.value) ?? props.members[0])
@@ -53,7 +53,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
         </select>
         <button type="button" :disabled="!extraSkill" @click="append(extraSkill)">追加</button>
       </div>
-      <output class="quick-axis-status" aria-live="polite">{{ latest?.label }}</output>
+      <div class="quick-axis-status">
+        <output aria-live="polite">{{ latest?.label }}</output>
+        <button v-if="latest" class="quick-axis-locate" type="button" @click="emit('locate')">定位新增行</button>
+      </div>
     </div>
   </footer>
 </template>

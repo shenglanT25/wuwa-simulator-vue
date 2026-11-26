@@ -5,6 +5,7 @@ import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
 import { selectRowBreakdown } from '../src/rotation/rowBreakdown.js'
+import { createPlanStore } from '../src/plans/planStore.js'
 
 async function original(id, change = '') {
   const legacy = await boot()
@@ -15,7 +16,7 @@ async function original(id, change = '') {
     const raw = runSimulation(currentAxis());
     recalc();
     return JSON.stringify({rows: axisState, hits: LAST_RES.hits,
-      direct: raw.cum, total: LAST_RES.cum, effect: LAST_RES.effTotal || 0,
+      direct: raw.cum, combat: raw.combat, total: LAST_RES.cum, effect: LAST_RES.effTotal || 0,
       effectDetails: LAST_RES.effDetail, cumulative: LAST_RES.cumSeries});
   })()`))
 }
@@ -144,4 +145,48 @@ test('连续快捷追加后，单行拆解读取原版逐击快照', async t => 
   assert.deepEqual(selectRowBreakdown(markerResult, 0).hits, [])
   assert.equal(selectRowBreakdown(result, -1), null)
   t.diagnostic(`第 49、50 步直伤 ${result.rows.slice(-2).map(row => row.direct).join(' / ')}，总伤 ${baseline.result.total} → ${result.total}`)
+})
+
+test('精确编辑、进战和循环复制与原版一致，方案可恢复', async t => {
+  const team = createTeamStore()
+  const rotation = createRotationStore(team)
+  const disk = new Map()
+  const storage = { getItem: key => disk.get(key) ?? null, setItem: (key, value) => disk.set(key, value) }
+  const workspace = createPlanStore(team, () => storage)
+  workspace.saveAs('精确排轴')
+  const [first, second] = rotation.rows.value
+  assert.equal(rotation.updateRow(first.key, 't', -1), false)
+  assert.equal(rotation.updateRow(first.key, 't', second.t), true)
+  const member = team.current.value.members.find(member => member.key !== first.chr)
+  assert.equal(rotation.updateRow(first.key, 'chr', member.key), true)
+  const skill = member.skills[1].id
+  assert.equal(rotation.updateRow(first.key, 'skill', skill), true)
+  assert.equal(rotation.rows.value[0].key, first.key)
+  const action = rotation.insertAfter(first.key)
+  const marker = rotation.insertAfter(action, true)
+  assert.equal(rotation.sortByTime(), true)
+  const ordered = rotation.rows.value.map(row => row.key)
+  assert.ok(ordered.indexOf(first.key) < ordered.indexOf(second.key))
+  assert.equal(rotation.copySegment(1, 2, 3, 0.25), true)
+  const expected = await original('plan_jin', `
+    Object.assign(axisState[0], {t: axisState[1].t, chr: ${JSON.stringify(member.key)}, skill: ${JSON.stringify(skill)}});
+    addRow(0); addRow(1); axisState[2].skill = '进战';
+    sortAxisByTime(); loopCopyAxis(1, 2, 3, 0.25);
+  `)
+  const { input, result } = team.current.value
+  assert.deepEqual(input.rows.map(({ t, chr, skill }) => ({ t, chr, skill })),
+    expected.rows.map(({ t, chr, skill }) => ({ t, chr, skill })))
+  compare(result, expected)
+  const enter = rotation.rows.value.find(row => row.key === marker)
+  assert.equal(enter.skill, '进战')
+  assert.equal(enter.hitCount, 0)
+  assert.ok(expected.combat.enters > 1)
+  assert.ok(result.combat.at.includes(enter.t))
+  assert.deepEqual(result.combat, expected.combat)
+  const restored = createTeamStore()
+  createPlanStore(restored, () => storage)
+  assert.deepEqual(restored.current.value, team.current.value)
+  const baseline = simulateAxis(getPresetInput('plan_jin'))
+  const changed = result.rows.filter((row, i) => row.direct !== baseline.rows[i]?.direct)
+  t.diagnostic(`${result.rows.length} 行，${result.hits.length} 条命中，总伤 ${result.total}，按位置对照 ${changed.length} 行直伤有差异`)
 })

@@ -15,7 +15,9 @@ import './styles/layout.css'
 const team = createTeamStore()
 const { catalog, current, error, changeCharacter, changeLoadout } = team
 const workspace = createPlanStore(team)
-const { rows, edit, appendSkill } = createRotationStore(team)
+const rotation = createRotationStore(team)
+const { rows, appendSkill } = rotation
+const rotationView = ref(null)
 const lastAdded = ref(null)
 const latest = computed(() => {
   const row = rows.value.find(row => row.key === lastAdded.value)
@@ -43,9 +45,10 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
-        <RotationView :rows="rows" :names="names" :result="current.result" @edit="edit" />
+        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" />
       </main>
     </div>
-    <QuickAxisBar v-if="current" :members="current.members" :latest="latest" @append="append" />
+    <QuickAxisBar v-if="current" :members="current.members" :latest="latest" @append="append"
+      @locate="rotationView?.focusRow(lastAdded)" />
   </div>
 </template>

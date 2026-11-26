@@ -1,7 +1,11 @@
 import { computed } from 'vue'
 import { selectDamageRows } from '../engine/selectors.js'
 
-export function createRotationStore({ current, replaceRows }) {
+const enterSkill = '进战'
+const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
+const sorted = rows => [...rows].sort((a, b) => a.t - b.t)
+
+export function createRotationStore({ current, replaceRows, error }) {
   const keys = new WeakMap()
   let nextKey = 0
 
@@ -53,5 +57,71 @@ export function createRotationStore({ current, replaceRows }) {
     return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }])
   }
 
-  return { rows, edit, appendSkill }
+  function fail(message) {
+    error.value = message
+    return false
+  }
+
+  function updateRow(key, field, value) {
+    const { input, members } = current.value
+    const index = input.rows.findIndex(row => keyOf(row) === key)
+    if (index < 0) return false
+    const row = input.rows[index]
+    let updated
+    if (field === 't') {
+      if (!Number.isFinite(value) || value < 0) return fail('时间须为非负数字')
+      updated = { ...row, t: value }
+    } else if (field === 'chr') {
+      const member = members.find(member => member.key === value)
+      if (!member?.skills.length) return fail('该角色没有可用技能')
+      if (row.chr === member.key || row.chr === member.name) return true
+      const actor = input.rows.findLast(r => r.chr === member.key || r.chr === member.name)?.chr ?? member.key
+      updated = { ...row, chr: actor, skill: row.skill === enterSkill ? enterSkill : member.skills[0].id }
+    } else if (field === 'skill') {
+      const member = members.find(member => [member.key, member.name].includes(row.chr))
+      if (value !== enterSkill && !member?.skills.some(skill => skill.id === value)) return fail('请选择该角色的技能')
+      if (value === row.skill) return true
+      updated = { ...row, skill: value }
+    } else return false
+    keys.set(updated, key)
+    return replaceRows(input.rows.map((row, i) => i === index ? updated : row))
+  }
+
+  function insertAfter(key, marker = false) {
+    const { input, members } = current.value
+    const index = key == null ? input.rows.length - 1 : input.rows.findIndex(row => keyOf(row) === key)
+    if (key != null && index < 0) return null
+    const previous = input.rows[index]
+    const chr = previous?.chr ?? members[0]?.key
+    if (!chr) return null
+    const member = members.find(member => [member.key, member.name].includes(chr))
+    const skill = marker ? enterSkill : previous?.skill !== enterSkill && previous?.skill || member?.skills[0]?.id
+    if (!skill) return null
+    const t = previous ? Number((previous.t + 0.5).toFixed(2)) : 0
+    const row = freshRow(t, chr, skill)
+    const next = [...input.rows]
+    next.splice(index + 1, 0, row)
+    return replaceRows(next) ? keyOf(row) : null
+  }
+
+  function sortByTime() {
+    // ECMAScript 稳定排序，同刻动作保留当前顺序。
+    return replaceRows(sorted(current.value.input.rows))
+  }
+
+  function copySegment(from, to, count, gap) {
+    const source = current.value.input.rows
+    if (![from, to, count].every(Number.isInteger) || from < 1 || to < from || to > source.length ||
+      count < 2 || count > 50 || !Number.isFinite(gap) || gap < 0) return fail('请输入有效的段落、次数和间隔')
+    const segment = source.slice(from - 1, to)
+    const times = segment.map(row => row.t)
+    const span = Math.max(...times) - Math.min(...times) + gap
+    const next = [...source]
+    for (let i = 1; i < count; i++) {
+      for (const row of segment) next.push({ ...structuredClone(row), t: Number((row.t + span * i).toFixed(2)) })
+    }
+    return replaceRows(sorted(next))
+  }
+
+  return { rows, edit, appendSkill, updateRow, insertAfter, sortByTime, copySegment }
 }

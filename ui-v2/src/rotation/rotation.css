@@ -19,7 +19,20 @@
   scrollbar-gutter: stable;
   overflow-anchor: none;
 }
-.rotation-table th:nth-child(2) { width: 9%; }
+.rotation-table th:first-child { width: 3rem; }
+.rotation-table th:nth-child(2) { width: 12%; }
+.rotation-table th:nth-child(5) { width: 3.5rem; }
+.axis-field { width: 100%; min-width: 0; padding: .2rem .3rem; font: inherit; text-overflow: ellipsis; }
+input.axis-field, .axis-range input {
+  color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .35rem;
+}
+.axis-toolbar, .axis-range { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.axis-toolbar { margin-bottom: .5rem; font-size: .85rem; }
+.axis-toolbar details { flex-basis: 100%; }
+.axis-toolbar summary { cursor: pointer; width: fit-content; }
+.axis-range { margin-top: .35rem; }
+.axis-range input { width: 4.5rem; padding: .2rem; margin-inline-start: .25rem; }
+.rotation-table tr:focus-within { background: var(--surface); }
 .rotation-table th:nth-child(3) { width: 17%; }
 .rotation-table th:nth-child(6), .rotation-table td:nth-child(6) { text-align: end; }
 .rotation-table th:nth-child(6) { width: 17%; }

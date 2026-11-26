@@ -74,3 +74,21 @@ test('导入替换当前轴，失败保留已导入状态，仍可继续编辑',
   assert.equal(team.importCard(readFileSync(new URL('plan_jin.json', dir), 'utf8')), true)
   assert.equal(Math.round(team.current.value.result.total), 1089427)
 })
+
+test('角色轴卡精确编辑保留原始角色键与基准面板', () => {
+  const team = createTeamStore()
+  const rotation = createRotationStore(team)
+  const raw = readFileSync(new URL(encodeURIComponent('守岸人@c3.json'), dir), 'utf8')
+  assert.equal(team.importCard(raw), true, team.error.value)
+  const { input } = team.current.value
+  const first = rotation.rows.value[0]
+  assert.equal(rotation.updateRow(first.key, 't', first.t + 0.125), true)
+  const marker = rotation.insertAfter(first.key, true)
+  assert.notEqual(marker, null)
+  assert.equal(rotation.sortByTime(), true)
+  const next = team.current.value
+  assert.deepEqual(next.input.cardPanels, input.cardPanels)
+  assert.equal(rotation.rows.value.find(row => row.key === first.key).chr, first.chr)
+  assert.equal(rotation.rows.value.find(row => row.key === marker).hitCount, 0)
+  assert.deepEqual(next.result, simulateAxis(next.input))
+})

@@ -1,24 +1,58 @@
 <script setup>
-import { computed, ref, toRef } from 'vue'
+import { computed, nextTick, ref, toRef } from 'vue'
+import AxisRowFields from './AxisRowFields.vue'
+import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
 import './rotation.css'
 
-const props = defineProps({ rows: Array, names: Map, result: Object })
-const emit = defineEmits(['edit'])
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object })
 const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
 const inspectedKey = ref(null)
+const focusedKey = ref(null)
+defineExpose({ focusRow })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 
 function inspect(row, event) {
-  if (event.target.closest('.row-actions')) return
+  if (event.target.closest('.row-actions, .axis-field')) return
   inspectedKey.value = row.key
-  drawer.value.open(event.target.closest('button') ?? event.currentTarget.querySelector('.inspect-row'))
+  drawer.value.open(() => focusRow(row.key))
+}
+
+async function focusRow(key) {
+  await nextTick()
+  const row = props.rows.find(row => row.key === key)
+  if (!row) return
+  const selector = `[data-row-key="${key}"] .inspect-row`
+  if (virtual.value && !viewport.value.querySelector(selector)) {
+    viewport.value.scrollTop = row.rowIndex * rowHeight.value
+    measure()
+    await nextTick()
+  }
+  const button = viewport.value.querySelector(selector)
+  button?.focus({ preventScroll: true })
+  button?.scrollIntoView?.({ block: 'nearest' })
+}
+
+function insert(marker, key = inspectedKey.value) {
+  const inserted = props.rotation.insertAfter(key, marker)
+  if (inserted == null) return
+  if (drawer.value.isOpen()) drawer.value.close(() => focusRow(inserted))
+  else focusRow(inserted)
+}
+
+function onEdit(action, row) {
+  const fallback = props.rows[row.rowIndex + 1]?.key ?? props.rows[row.rowIndex - 1]?.key
+  if (props.rotation.edit(action, row.key)) focusRow(action === 'delete' ? fallback : row.key)
+}
+
+function sort() {
+  if (props.rotation.sortByTime() && focusedKey.value !== null) focusRow(focusedKey.value)
 }
 </script>
 
@@ -28,6 +62,8 @@ function inspect(row, event) {
       <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
       <p>直伤 {{ format.format(result.direct) }} · 效应 {{ format.format(result.effect) }}</p>
     </header>
+    <AxisToolbar v-if="desktop" :count="rows.length" @sort="sort"
+      @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px` }" :tabindex="virtual ? 0 : undefined"
@@ -36,28 +72,34 @@ function inspect(row, event) {
         <thead><tr><th>步</th><th>秒</th><th>角色</th><th>技能</th><th>命中</th><th>直伤</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${before}px` }"></td></tr>
-          <tr v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-rowindex="row.rowIndex + 2" @click="inspect(row, $event)">
-            <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`拆解第 ${row.rowIndex + 1} 步`">{{ row.rowIndex + 1 }}</button></td><td>{{ row.t }}</td><td>{{ names.get(row.chr) ?? row.chr }}</td>
-            <td>{{ row.skill }}</td><td>{{ row.hitCount }}</td><td>{{ format.format(row.direct) }}</td>
-            <td><RowActions :index="row.rowIndex" :count="rows.length" @edit="action => emit('edit', action, row.key)" /></td>
+          <tr v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :data-row-key="row.key" :aria-rowindex="row.rowIndex + 2" @focusin="focusedKey = row.key" @click="inspect(row, $event)">
+            <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${row.rowIndex + 1} 步`">{{ row.rowIndex + 1 }}</button></td>
+            <AxisRowFields :row="row" :members="members" :names="names" @commit="(field, value) => rotation.updateRow(row.key, field, value)" />
+            <td>{{ row.hitCount }}</td><td>{{ format.format(row.direct) }}</td>
+            <td><RowActions :index="row.rowIndex" :count="rows.length" @edit="action => onEdit(action, row)" /></td>
           </tr>
           <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${after}px` }"></td></tr>
         </tbody>
       </table>
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
-        <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
+        <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :data-row-key="row.key" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
           <article @click="inspect(row, $event)">
             <button type="button" class="rotation-card-head inspect-row" aria-haspopup="dialog" :aria-label="`拆解第 ${row.rowIndex + 1} 步`">
               <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><strong>{{ format.format(row.direct) }}</strong>
             </button>
             <div class="rotation-card-meta">第 {{ row.rowIndex + 1 }} 步 · {{ row.t }} 秒 · {{ row.hitCount }} 命中</div>
-            <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => emit('edit', action, row.key)" />
+            <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => onEdit(action, row)" />
           </article>
         </li>
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" />
+    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names">
+      <div v-if="desktop && inspected" class="axis-toolbar">
+        <button type="button" @click="insert(false)">行后插入动作</button>
+        <button type="button" @click="insert(true)">行后加进战标记</button>
+      </div>
+    </RowBreakdownDrawer>
   </section>
 </template>

@@ -4,16 +4,22 @@ import { ref } from 'vue'
 const props = defineProps({ row: Object, names: Map })
 const drawer = ref(null)
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
-let opener
-function open(trigger) {
-  opener = trigger
+let restore
+function open(onClose) {
+  restore = onClose
   drawer.value.showModal()
   drawer.value.scrollTop = 0
 }
 function restoreFocus() {
-  if (opener?.isConnected) opener.focus()
+  const callback = restore
+  restore = null
+  callback?.()
 }
-defineExpose({ open })
+function close(onClose) {
+  if (onClose) restore = onClose
+  drawer.value.close()
+}
+defineExpose({ open, close, isOpen: () => drawer.value.open })
 </script>
 
 <template>
@@ -22,10 +28,12 @@ defineExpose({ open })
       <h2 id="breakdown-title">单行乘区拆解</h2>
       <button type="button" autofocus @click="drawer.close()">关闭</button>
     </header>
+    <slot />
     <template v-if="props.row">
       <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }} · {{ row.t }} 秒</p>
       <p>本行直伤 {{ format.format(row.direct) }}</p>
-      <p v-if="!row.hits.length">原版账本未归属命中到此行。</p>
+      <p v-if="row.skill === '进战'">此行记录进战时刻，供原版进战机制判定。</p>
+      <p v-else-if="!row.hits.length">原版账本未归属命中到此行。</p>
       <section v-for="(hit, index) in row.hits" :key="hit.idx ?? index" class="breakdown-hit">
         <h3>命中 {{ index + 1 }} · {{ hit.name || hit.sid }} · {{ format.format(hit.dmg) }}</h3>
         <dl v-if="hit.factors.length" class="breakdown-factors">

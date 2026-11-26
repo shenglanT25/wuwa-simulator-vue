@@ -113,6 +113,7 @@ export function factorySource({ data, body }) {
           total: res.cum + effect,
           direct: res.cum,
           duration: res.duration,
+          combat: res.combat,
           effect,
           hits: res.hits,
           effectDetails: res.effDetail ?? [],
