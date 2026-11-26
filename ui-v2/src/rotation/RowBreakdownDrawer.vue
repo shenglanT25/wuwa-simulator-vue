@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import HitStateDetails from './HitStateDetails.vue'
+import SpectroApplications from './SpectroApplications.vue'
 
 const props = defineProps({ row: Object, names: Map, selectedHit: Number, showShaoguangSummary: Boolean })
 const emit = defineEmits(['closed'])
@@ -37,9 +38,12 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <h2 id="breakdown-title">行检查器</h2>
       <button type="button" autofocus @click="drawer.close()">关闭</button>
     </header>
-    <slot />
-    <template v-if="props.row">
+    <template v-if="row">
       <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }} · {{ row.t }} 秒</p>
+      <SpectroApplications v-if="row.spectroApplications.length" :applications="row.spectroApplications" />
+    </template>
+    <slot />
+    <template v-if="row">
       <p>本行直伤 {{ format.format(row.direct) }}</p>
       <p v-if="row.skill === '进战'">此行记录进战时刻，供原版进战机制判定。</p>
       <p v-else-if="!row.hits.length">原版账本未归属命中到此行。</p>

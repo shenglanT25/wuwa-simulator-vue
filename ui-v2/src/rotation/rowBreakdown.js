@@ -13,6 +13,7 @@ export function selectRowBreakdown(result, index) {
   // 使用原版逐击快照，零值照常展示，未提供的乘区不补值。
   return {
     ...row,
+    spectroApplications: (result.spectroApplications ?? []).filter(event => event.rowIndex === index),
     blaze: row.hitIndexes.map(i => result.hits[i].blaze).filter(Boolean),
     shaoguang: selectShaoguangLedger(result, row.hitIndexes.find(i => result.hits[i].shgSpend)),
     hits: row.hitIndexes.map(hitIndex => {

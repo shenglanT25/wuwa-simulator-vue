@@ -1,14 +1,4 @@
-// 只给 Vue 所用的原版切片加观测。锚点变动时显式报错，避免静默显示错账。
-export function observeBlaze(source) {
-  function replace(anchor, code) {
-    const index = source.indexOf(anchor)
-    if (index < 0 || source.indexOf(anchor, index + anchor.length) >= 0) {
-      throw new Error(`原版焰光观测锚点缺失或重复：${anchor}`)
-    }
-    source = source.slice(0, index) + code + source.slice(index + anchor.length)
-  }
-  function before(anchor, code) { replace(anchor, `${code}\n${anchor}`) }
-  function after(anchor, code) { replace(anchor, `${anchor}\n${code}`) }
+export function observeBlaze({ replace, before, after }) {
 
   before('const _pre = Math.max(0, Number(ev.pre) || 0);', `
     const _blazeState = ev.skill === 'z13' && chrCN(ev.chr) === '赞妮' ? _mech.get('赞妮') : null;
@@ -66,5 +56,4 @@ export function observeBlaze(source) {
       _blazeFinal.overriddenSpendMult = _blazeFinal.spendMult;
       _blazeFinal.spendMult = 0;
     }`)
-  return source
 }

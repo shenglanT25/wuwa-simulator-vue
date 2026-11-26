@@ -1,10 +1,15 @@
 import { sliceEngine } from './legacySource.js'
 import { observeBlaze } from './blazeTraceSource.js'
+import { engineObservation } from './engineObservation.js'
+import { observeSpectro } from './spectroTraceSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
 import { echoLoadoutSource } from './echoLoadoutSource.js'
 
 // 旧引擎使用可变全局。每场计算独立执行原始声明，外部只取得限定的读数接口。
 export function factorySource({ data, body }) {
+  const observation = engineObservation(sliceEngine(body))
+  observeBlaze(observation)
+  observeSpectro(observation)
   return `function createLegacy() {
     const window = Object.create(null);
     const Engine = window.Engine = {};
@@ -17,7 +22,7 @@ export function factorySource({ data, body }) {
     }
     ${data.join('\n;\n')}
     ;
-    ${observeBlaze(sliceEngine(body))}
+    ${observation.result()}
     function renderPlanBar() {}
     function renderTeamBar() {}
     function renderAxisTable() {}
@@ -140,6 +145,7 @@ export function factorySource({ data, body }) {
           hits: res.hits,
           buffs: res.buffs,
           effectDetails: res.effDetail ?? [],
+          spectroApplications: res.spectroApplications,
           cumulative: effect && res.cumSeries
             ? effCumSeries(res.cumSeries, res.effDetail, effect) : res.cumSeries
         };
