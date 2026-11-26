@@ -2,6 +2,7 @@ import { sliceEngine } from './legacySource.js'
 import { observeBlaze } from './blazeTraceSource.js'
 import { engineObservation } from './engineObservation.js'
 import { observeSpectro } from './spectroTraceSource.js'
+import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
 import { echoLoadoutSource } from './echoLoadoutSource.js'
 
@@ -68,6 +69,7 @@ export function factorySource({ data, body }) {
         ECHO_CONFIG[chr] = migrateEchoCfg({ ...ECHO_CONFIG[chr], ...cfg });
       }
     }
+    ${rowBuffCandidatesSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
     return {
@@ -95,7 +97,7 @@ export function factorySource({ data, body }) {
           const first4c = first4cOf(key)?.name || '';
           return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
             weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c, echo: echoLoadoutView(input, key),
-            skills: (SKILLS[key] || []).map(({id, name, type}) => ({id, name, type})),
+            skills: (SKILLS[key] || []).map(({id, name, type, branch, group, sname}) => ({id, name, type, branch, group, sname})),
             weapons: [...new Set([weaponName, ...(WEAPON_DB[charWType(key)] || []).map(w => w.n)])].filter(Boolean),
             echoes: [...new Set([first4c, ...first4cList(key).map(e => e.name)])].filter(Boolean)
           };

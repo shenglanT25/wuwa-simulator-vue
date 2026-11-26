@@ -1,0 +1,46 @@
+// 配置资格独立于本轴是否已经触发。时间、触发动作和动态条件仍由原版结算。
+export const rowBuffCandidatesSource = String.raw`
+    function rowBuffCandidates(row, result, hits) {
+      const tc = manualTeamCtx();
+      const liveIds = new Set(hits.flatMap(hit => hit.detail?.appliedBuffIds ?? []));
+      const { groups } = collectManualBuffs(row, tc, liveIds);
+      const buffs = Object.fromEntries(Object.keys(groups).map(group => [group, []]));
+      const windows = new Set(result.buffs.map(buff => buff.id));
+      const seen = new Set();
+      for (const [group, entries] of Object.entries(groups)) {
+        for (const { b, owner, state } of entries) {
+          const source = b.owner || b.instOf || Engine.Buff.cfgOf(b) || (b.who !== '套装' ? b.who : null) || owner;
+          if (source && !_manualInTeam(source, tc)) continue;
+          if (!source && !b.fromSet && !windows.has(b.id)) continue;
+          const configOwner = Engine.Buff.cfgOf(b);
+          if (b.chain && (!configOwner || (echoCfg(configOwner).chain || 0) < b.chain)) continue;
+          if (b.fromSet) {
+            const wears = chr => Engine.Buff.wearsSet(echoCfg, chr, b.fromSet);
+            if (b.chr !== '*' && !wears(configOwner || source)) continue;
+            if (b.chr === '*' && !tc.setOf.has(b.fromSet)) continue;
+            if (selfSetOnly(b) && (!wears(row.chr) || !Engine.Buff.selfSetOwnedBy(b, row.chr))) continue;
+          }
+          const dynamicSet = /^set_(yin|xg)_atk_(.+)$/.exec(b.id);
+          if (dynamicSet && echoCfg(dynamicSet[2]).set !== (dynamicSet[1] === 'yin' ? 'yinshi' : 'xgxhz')) continue;
+          if (!Engine.Buff.benefitOf(b, row.chr)) continue;
+          const self = source && chrSame(source, row.chr);
+          if (source && !self && !_manualAffectsRow(b, row)) continue;
+          if (b.onlyMode && modeOfChr(row.chr) !== b.onlyMode) continue;
+          if (b.onlySkills && !b.onlySkills.includes(row.skill) && !liveIds.has(b.id)) continue;
+          // 优先使用账本中的同 ID 实例。未建窗的自身套装可以关触发，原版此时找不到强开定义。
+          const template = b.id.includes('{chr}');
+          if (template && !selfSetOnly(b)) continue;
+          const id = template ? buffIdOf(b, row.chr) : b.id;
+          if ((template && windows.has(id)) || seen.has(id)) continue;
+          seen.add(id);
+          const live = liveIds.has(id);
+          const kind = _manualSrcKind(b);
+          const bucket = kind === "set" ? (self || selfSetOnly(b) ? "selfSet" : "teamSet")
+            : kind === "weapon" ? (self ? "selfWeapon" : "teamWeapon") : group;
+          buffs[bucket].push({ id, name: b.name || id, who: b.who,
+            state: template ? rowBuffStates(row)[id] || 'auto' : state, live, zone: b.zone, canForceOn: !template });
+        }
+      }
+      return buffs;
+    }
+`;

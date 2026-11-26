@@ -23,6 +23,8 @@ defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 
+const inspectedSkill = computed(() => props.members.find(member => [member.key, member.name].includes(inspected.value?.chr))
+  ?.skills.find(skill => skill.id === inspected.value?.skill))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 
 function inspect(row, event) {
@@ -114,7 +116,7 @@ function sort() {
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :selected-hit="selectedHit"
+    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang"
       @closed="inspectedKey = selectedHit = null">
       <div v-if="desktop && inspected" class="axis-toolbar">

@@ -2,8 +2,9 @@
 import { ref, watch } from 'vue'
 import HitStateDetails from './HitStateDetails.vue'
 import SpectroApplications from './SpectroApplications.vue'
+import { skillOptionLabel } from './skillOptions.js'
 
-const props = defineProps({ row: Object, names: Map, selectedHit: Number, showShaoguangSummary: Boolean })
+const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean })
 const emit = defineEmits(['closed'])
 const drawer = ref(null)
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
@@ -39,7 +40,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <button type="button" autofocus @click="drawer.close()">关闭</button>
     </header>
     <template v-if="row">
-      <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }} · {{ row.t }} 秒</p>
+      <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ skill ? skillOptionLabel(skill) : row.skill }} · {{ row.t }} 秒</p>
       <SpectroApplications v-if="row.spectroApplications.length" :applications="row.spectroApplications" />
     </template>
     <slot />

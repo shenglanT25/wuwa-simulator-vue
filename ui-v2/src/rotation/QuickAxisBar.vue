@@ -1,4 +1,5 @@
 <script setup>
+import { groupSkillOptions, skillOptionLabel } from './skillOptions.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import './quickAxisBar.css'
 
@@ -8,6 +9,7 @@ const activeKey = ref('')
 const extraSkill = ref('')
 const member = computed(() => props.members.find(item => item.key === activeKey.value) ?? props.members[0])
 const skills = computed(() => member.value?.skills ?? [])
+const skillGroups = computed(() => [...groupSkillOptions(skills.value)])
 const quickSkills = computed(() => {
   const primaryTypes = ['普攻', '共鸣技能', '共鸣解放', '声骸技能']
   const primary = primaryTypes.map(type => skills.value.find(skill => skill.type === type)).filter(Boolean)
@@ -49,7 +51,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
       <div class="quick-axis-more">
         <select v-model="extraSkill" aria-label="全部技能">
           <option value="" disabled>全部技能</option>
-          <option v-for="skill in skills" :key="skill.id" :value="skill.id">{{ skill.name || skill.id }}（{{ skill.id }}）</option>
+          <optgroup v-for="[branch, entries] in skillGroups" :key="branch" :label="branch">
+          <option v-for="skill in entries" :key="skill.id" :value="skill.id">{{ skillOptionLabel(skill) }}</option>
+        </optgroup>
         </select>
         <button type="button" :disabled="!extraSkill" @click="append(extraSkill)">追加</button>
       </div>

@@ -7,17 +7,8 @@ export const rowOverridesSource = String.raw`
       const row = input.rows[index];
       const skill = skillDef(row.chr, row.skill);
       const hits = result.rows[index].hitIndexes.map(i => result.hits[i]);
-      const liveIds = new Set(hits.flatMap(hit => hit.buffIds ?? []));
       const states = rowBuffStates(row);
-      const { groups } = collectManualBuffs(row, manualTeamCtx(), liveIds);
-      const buffs = Object.fromEntries(Object.entries(groups).map(([group, entries]) => [group,
-        entries.map(({ b, state, live }) => ({ id: b.id, name: b.name || b.id, who: b.who, state, live }))
-      ]));
-      const listed = new Set(Object.values(buffs).flatMap(entries => entries.map(buff => buff.id)));
-      // 调整配装或切技能后仍可撤掉已存的覆盖，即使该条已不在候选列表。
-      buffs.saved = Object.entries(states).filter(([id]) => !listed.has(id)).map(([id, state]) => ({
-        id, name: result.buffs.find(buff => buff.id === id)?.name || id, state, live: liveIds.has(id)
-      }));
+      const buffs = rowBuffCandidates(row, result, hits);
       const owner = chrCN(row.chr);
       const resource = window.DATA_AXIS_RES_COL?.[owner];
       const cap = skill.resPerPoint ? (skill.resMax || 50) : undefined;
