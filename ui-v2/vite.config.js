@@ -25,4 +25,6 @@ function legacyEngine() {
 export default defineConfig({
   base: './',
   plugins: [legacyEngine(), vue(), viteSingleFile()],
+  // 开发服务器把存档接口转给 npm run serve，手机连开发版也能共用同一份工作区。
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
 })

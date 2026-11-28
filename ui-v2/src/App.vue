@@ -12,6 +12,7 @@ import { createTeamStore } from './team/teamStore.js'
 import { selectPresetOptions } from './engine/selectors.js'
 import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
+import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
 import './styles/layout.css'
 
 import { readEmbeddedRules, validateResourceRules, shareResourceRules } from './rotation/resourceRules.js'
@@ -43,7 +44,8 @@ function exportRules() {
   } catch (cause) { team.error.value = cause.message }
 }
 const { catalog, current, error, changeCharacter, changeLoadout } = team
-const workspace = createPlanStore(team)
+const workspace = createPlanStore(team, undefined,
+  globalThis.location?.protocol?.startsWith('http') ? createRemoteWorkspace() : null)
 const rotation = createRotationStore(team)
 const { rows, appendSkill } = rotation
 const rotationView = ref(null)
