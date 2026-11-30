@@ -33,10 +33,18 @@ export function createWorkspaceFile(dir) {
     }
   }
 
-  async function writeOnce(data) {
-    readWorkspace(data)
+  async function writeOnce(data, expectedVersion) {
+    try {
+      readWorkspace(data)
+    } catch (cause) {
+      throw Object.assign(new Error(`工作区存档格式错误：${cause.message}`), { status: 400 })
+    }
     await mkdir(historyDir, { recursive: true })
     const current = await read()
+    // baseVersion 对不上说明另一端已写入：拒绝本次保存，交给前端提示冲突。
+    if (expectedVersion != null && expectedVersion !== current.version) {
+      throw Object.assign(new Error('另一端已更新，保存已取消'), { status: 409, version: current.version })
+    }
     if (current.data !== null) {
       await copyFile(file, join(historyDir, `${String(current.version).padStart(6, '0')}.json`)).catch(() => {})
       await pruneHistory()
@@ -50,11 +58,11 @@ export function createWorkspaceFile(dir) {
   }
 
   // 串行化写入，避免两端同时保存时 rename 交错。
-  function write(data) {
+  function write(data, expectedVersion = null) {
     if (typeof data !== 'string' || Buffer.byteLength(data) > maxWorkspaceBytes) {
       return Promise.reject(Object.assign(new Error('工作区存档超过 2 MiB'), { status: 413 }))
     }
-    const run = queue.then(() => writeOnce(data))
+    const run = queue.then(() => writeOnce(data, expectedVersion))
     queue = run.catch(() => {})
     return run
   }

@@ -10,6 +10,8 @@ import TeamPanel from './team/TeamPanel.vue'
 import CalculationSettings from './calculation/CalculationSettings.vue'
 import { createTeamStore } from './team/teamStore.js'
 import { selectPresetOptions } from './engine/selectors.js'
+import { getZoneCatalog } from './engine/bridge.js'
+import { createZoneLabels } from './rotation/zoneLabels.js'
 import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
@@ -65,6 +67,7 @@ function applyEcho(key, draft) {
 }
 const options = selectPresetOptions(catalog)
 const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
+const zoneLabels = createZoneLabels(getZoneCatalog())
 </script>
 
 <template>
@@ -84,7 +87,7 @@ const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />
-        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" />
+        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :latest="latest" @append="append"

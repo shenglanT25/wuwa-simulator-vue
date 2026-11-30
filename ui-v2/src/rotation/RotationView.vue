@@ -11,7 +11,7 @@ import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
 import './rotation.css'
 
-const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function })
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
 const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
@@ -106,25 +106,32 @@ function sort() {
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :data-row-key="row.key" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
           <article @click="inspect(row, $event)">
-            <button type="button" class="rotation-card-head inspect-row" aria-haspopup="dialog" :aria-label="`拆解第 ${row.rowIndex + 1} 步`">
-              <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><strong>{{ format.format(row.direct) }}</strong>
-            </button>
-            <div class="rotation-card-meta">第 {{ row.rowIndex + 1 }} 步 · {{ row.t }} 秒 · {{ row.hitCount }} 命中</div>
-            <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => onEdit(action, row)" />
+            <div class="card-main">
+              <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`">第 {{ row.rowIndex + 1 }} 步</button>
+              <strong class="card-title">{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong>
+              <strong class="card-damage">{{ format.format(row.direct) }}</strong>
+            </div>
+            <div class="card-edit">
+              <label class="card-time">秒
+                <AxisTimeInput :time="row.t" :step="row.rowIndex + 1" @commit="value => rotation.updateRow(row.key, 't', value)" />
+              </label>
+              <span class="card-meta">{{ row.hitCount }} 命中</span>
+              <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => onEdit(action, row)" />
+            </div>
           </article>
         </li>
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
     <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
-      :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang"
+      :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
       @closed="inspectedKey = selectedHit = null">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
-      <RowOverrideForm v-if="desktop && editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
-        :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
+      <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
+        :zone-labels="zoneLabels" :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>

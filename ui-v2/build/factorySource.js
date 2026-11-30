@@ -80,6 +80,14 @@ export function factorySource({ data, body }) {
     ${echoLoadoutSource}
     return {
       rowSettings, parseRowOverrides,
+      // 乘区词表与中文名取自原版（DATA_ZONES / ZONE_LABEL），UI 只补原版没登记的键。
+      zones: () => ({
+        add: window.DATA_ZONES?.add ?? [],
+        buffOnly: window.DATA_ZONES?.buffOnly ?? [],
+        sideChannel: window.DATA_ZONES?.sideChannel ?? [],
+        all: window.DATA_ZONES?.all ?? [],
+        labels: typeof ZONE_LABEL === 'object' ? { ...ZONE_LABEL } : {},
+      }),
       catalog: () => ({
         presets: PLANS.map(({id, name}) => ({id, name})),
         axisInputs: AxisIn.fields(),

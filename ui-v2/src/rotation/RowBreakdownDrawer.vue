@@ -54,7 +54,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
         <h3>命中 {{ index + 1 }} · {{ hit.name || hit.sid }} · {{ format.format(hit.dmg) }}</h3>
         <button v-if="index === selectedHit" type="button" @click="drawer.scrollTop = 0">回到本行设置</button>
         <dl v-if="hit.factors.length" class="breakdown-factors">
-          <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}</dt><dd>{{ format.format(factor.value) }}</dd></div>
+          <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}<small class="factor-key">{{ factor.key }}</small></dt><dd>{{ format.format(factor.value) }}</dd></div>
         </dl>
         <p v-else>原版未记录这次命中的乘区明细。</p>
         <h4>本次命中 Buff 状态</h4>
@@ -79,6 +79,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
 .breakdown-hit[data-selected-hit] { outline: 1px solid var(--accent); outline-offset: -1px; }
 .breakdown-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .breakdown-factors dd { font-size: 1rem; }
+.factor-key { margin-inline-start: .3rem; font-size: .7rem; color: var(--muted); }
 .breakdown-hit h4 { margin-block: .5rem .2rem; }
 .breakdown-hit ul { margin-block: 0; padding-inline-start: 1.3rem; }
 @media (max-width: 1023px) {

@@ -87,6 +87,8 @@ test('坏存档保留原文，存储读取或写入失败后仍可导出', () =>
   assert.match(blocked.status.value, /无法恢复/)
   const quota = boot({ getItem: () => null, setItem: () => { throw new Error('配额已满') } })
   quota.workspace.saveAs('配额已满')
-  assert.match(quota.workspace.status.value, /保存失败/)
+  // 失败必须可见：文案从「保存失败」改成更具体的「写入失败」，判据仍是"界面上能看到失败原因"。
+  assert.match(quota.workspace.status.value, /写入失败/)
+  assert.equal(quota.workspace.saveState.value, 'failed')
   assert.match(quota.workspace.exportFile(), /配额已满/)
 })

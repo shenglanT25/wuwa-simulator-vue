@@ -6,7 +6,7 @@ export function useRotationWindow(rows) {
   const viewport = ref(null)
   const scrollTop = ref(0)
   const viewportHeight = ref(0)
-  const rowHeight = computed(() => desktop.value ? 48 : 108)
+  const rowHeight = computed(() => desktop.value ? 48 : 84)
   const virtual = computed(() => rows.value.length > 50)
 
   // 两种视图各用固定行高，保留上下占位以维持完整滚动范围。

@@ -1,13 +1,36 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { maxFileBytes } from './planFile.js'
 
 const props = defineProps({ workspace: Object, options: Array })
 const emit = defineEmits(['error'])
-const { plans, active, source, status, saveAs, rename, open, importFile, selectPreset, exportFile } = props.workspace
+const { plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
+  saveAs, rename, open, importFile, selectPreset, exportFile } = props.workspace
 const name = ref('')
 const picker = ref(null)
 const busy = ref(false)
+const timeFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+const saveLabel = computed(() => {
+  if (saveState.value === 'saving') return { state: 'saving', text: '保存中…' }
+  if (saveState.value === 'dirty') return { state: 'dirty', text: '未保存' }
+  if (saveState.value === 'failed') return { state: 'failed', text: `保存失败：${lastError.value || '未知原因'}` }
+  return { state: 'saved', text: savedAt.value ? `已保存 ${timeFormat.format(savedAt.value)}` : '已保存' }
+})
+// 载入另一端会丢弃本机改动：先点一次进入确认态，再点才执行。
+const confirming = ref(false)
+watch(syncState, () => { confirming.value = false })
+function loadRemote() {
+  if (!confirming.value) {
+    confirming.value = true
+    return
+  }
+  confirming.value = false
+  retryRemote()
+}
+const syncLabel = computed(() => ({
+  connecting: '正在连接局域网存档', online: '已同步到电脑存档', offline: '局域网存档未连接',
+  conflict: '另一端已更新，本机改动未上传', local: '',
+}[syncState.value] ?? ''))
 
 function save(action = saveAs) {
   try {
@@ -55,6 +78,14 @@ function download() {
 <template>
   <section class="workspace-controls" aria-label="方案管理">
     <div class="heading-controls">
+      <button type="button" class="save-now" :data-state="saveLabel.state" @click="saveNow()">保存</button>
+      <output class="save-state" :data-state="saveLabel.state" role="status">{{ saveLabel.text }}</output>
+      <button v-if="saveLabel.state === 'failed'" type="button" @click="download">导出备份</button>
+      <button v-if="syncState === 'offline'" type="button" @click="retryRemote()">重试连接</button>
+      <button v-if="syncState === 'conflict'" type="button" :class="{ 'is-confirming': confirming }" @click="loadRemote()">{{ confirming ? '确认放弃本机改动' : '载入另一端' }}</button>
+      <span v-if="syncLabel" class="sync-state" :data-state="syncState">{{ syncLabel }}</span>
+    </div>
+    <div class="heading-controls">
       <label>载入预设
         <select :disabled="busy" value="" @change="selectPreset($event.target.value); $event.target.value = ''">
           <option value="" disabled>选择预设</option>
@@ -93,4 +124,9 @@ function download() {
   border-radius: .35rem;
 }
 .import-status { margin: .35rem 0 0; }
+.save-now[data-state=failed], .save-state[data-state=failed] { color: var(--danger, #ff9e95); }
+.save-state { font-size: .8rem; color: var(--muted); }
+.sync-state { font-size: .8rem; color: var(--muted); }
+.sync-state[data-state=conflict] { color: var(--danger, #ff9e95); }
+.is-confirming { border-color: var(--danger, #ff9e95); color: var(--danger, #ff9e95); }
 </style>

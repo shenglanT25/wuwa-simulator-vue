@@ -48,7 +48,8 @@ async function handleApi(request, response, url) {
   if (request.method === 'PUT' && url.pathname === '/api/workspace') {
     const body = JSON.parse(await readBody(request) || '{}')
     if (typeof body.data !== 'string') throw Object.assign(new Error('缺少 data 字段'), { status: 400 })
-    const result = await workspace.write(body.data)
+    const expected = Number.isInteger(body.baseVersion) ? body.baseVersion : null
+    const result = await workspace.write(body.data, expected)
     return send(response, 200, result)
   }
   return send(response, 404, { error: '接口不存在' })
@@ -69,7 +70,7 @@ const server = http.createServer(async (request, response) => {
     return await serveStatic(response, url, request.method === 'HEAD')
   } catch (cause) {
     const status = cause.status ?? (cause instanceof SyntaxError ? 400 : 500)
-    return send(response, status, { error: cause.message })
+    return send(response, status, cause.version ? { error: cause.message, version: cause.version } : { error: cause.message })
   }
 })
 

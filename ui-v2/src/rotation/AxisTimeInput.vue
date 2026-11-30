@@ -15,7 +15,7 @@ function cancel(event) {
 </script>
 
 <template>
-  <input class="axis-field" type="number" min="0" step="any" :value="time"
+  <input class="axis-field" type="number" min="0" step="any" inputmode="decimal" :value="time"
     :aria-label="`第 ${step} 步时间（秒）`" @change="commit"
     @keydown.enter.prevent="!$event.isComposing && commit($event)" @keydown.esc.stop.prevent="cancel">
 </template>

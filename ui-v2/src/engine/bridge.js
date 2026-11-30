@@ -9,6 +9,10 @@ export function getCatalog() {
   return copyJson(createLegacy().catalog())
 }
 
+export function getZoneCatalog() {
+  return copyJson(createLegacy().zones())
+}
+
 export function getPresetInput(id) {
   return copyJson(createLegacy().preset(id))
 }

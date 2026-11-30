@@ -6,6 +6,11 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
   const active = ref(null)
   const source = ref(null)
   const status = ref('')
+  // saveState 只描述本地存档：saved 已落盘、dirty 有改动未落盘、saving 正在写、failed 写入失败。
+  const saveState = ref('saved')
+  const savedAt = ref(null)
+  const lastError = ref('')
+  const syncState = ref(remote ? 'connecting' : 'local')
   let storage
   let switching = false
 
@@ -26,27 +31,98 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
   }
 
   function writeLocal(text) {
-    if (!storage) return false
+    if (!storage) return { ok: false, error: '浏览器未提供本地存储，本次改动没有落盘' }
     try {
       storage.setItem(storageKey, text)
-      return true
-    } catch {
-      status.value = '本地保存失败，可导出 JSON 备份'
-      return false
+      return { ok: true }
+    } catch (cause) {
+      return { ok: false, error: `本地存储写入失败（${cause?.name ?? '未知错误'}），可导出 JSON 备份` }
     }
+  }
+
+  function markSaved() {
+    savedAt.value = Date.now()
+    saveState.value = 'saved'
+    lastError.value = ''
   }
 
   function persist() {
     const text = encode()
     const local = writeLocal(text)
+    if (local.ok) markSaved()
+    else {
+      saveState.value = 'failed'
+      lastError.value = local.error
+    }
     if (!remote) {
-      if (local) status.value = '已保存到本地'
+      if (local.ok) status.value = '已保存到本地'
+      else status.value = local.error
       return
     }
+    // 连不上服务端时拒绝上传，避免用本地旧档覆盖另一端的方案。
+    if (remote.connection === 'offline') {
+      syncState.value = 'offline'
+      status.value = local.ok ? '已保存到本地 · 局域网存档未连接，暂停上传' : local.error
+      return
+    }
+    saveState.value = local.ok ? 'saving' : 'failed'
     remote.save(text).then(() => {
-      status.value = local ? '已保存到本地与局域网存档' : '已同步到局域网存档'
-    }).catch(() => {
-      if (local) status.value = '已保存到本地 · 局域网存档未同步'
+      syncState.value = 'online'
+      if (local.ok) {
+        markSaved()
+        status.value = '已保存到本地与局域网存档'
+      } else {
+        status.value = '已同步到局域网存档 · 本地未落盘，建议导出 JSON'
+      }
+    }).catch(cause => {
+      if (cause?.status === 409) {
+        syncState.value = 'conflict'
+        lastError.value = '另一端已更新，本次保存未覆盖'
+        status.value = '局域网存档有更新，本机改动未上传（可导出备份后再载入另一端）'
+        if (local.ok) savedAt.value = Date.now()
+        return
+      }
+      syncState.value = 'offline'
+      lastError.value = cause?.message ?? '局域网存档未同步'
+      status.value = local.ok ? '已保存到本地 · 局域网存档未同步' : local.error
+    })
+  }
+
+  // 手动保存：立即写本地，并在连接可用时立刻上传。
+  function saveNow() {
+    const text = encode()
+    const local = writeLocal(text)
+    if (local.ok) markSaved()
+    else {
+      saveState.value = 'failed'
+      lastError.value = local.error
+    }
+    if (!remote || remote.connection === 'offline') {
+      syncState.value = remote ? 'offline' : 'local'
+      status.value = local.ok
+        ? (remote ? '已保存到本地 · 局域网存档未连接' : '已保存到本地')
+        : local.error
+      return Promise.resolve(local.ok)
+    }
+    saveState.value = local.ok ? 'saving' : 'failed'
+    return remote.pushNow(text).then(() => {
+      syncState.value = 'online'
+      if (local.ok) {
+        markSaved()
+        status.value = '已保存到本地与局域网存档'
+      }
+      return true
+    }).catch(cause => {
+      if (cause?.status === 409) {
+        syncState.value = 'conflict'
+        lastError.value = '另一端已更新，本次保存未覆盖'
+        status.value = '局域网存档有更新，本机改动未上传'
+      } else {
+        syncState.value = 'offline'
+        lastError.value = cause?.message ?? '局域网存档未同步'
+        status.value = local.ok ? '已保存到本地 · 局域网存档未同步' : local.error
+      }
+      return false
     })
   }
 
@@ -58,29 +134,43 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     } finally {
       switching = false
     }
-    writeLocal(encode())
+    const local = writeLocal(encode())
+    if (local.ok) markSaved()
     status.value = message
     team.error.value = ''
     return true
   }
 
-  function connectRemote() {
+  function connectRemote({ adoptRemote = true } = {}) {
+    syncState.value = 'connecting'
     remote.load().then(saved => {
+      syncState.value = 'online'
       if (saved.data) {
-        adopt(readWorkspace(saved.data), '已连接局域网存档')
+        // 只有明确读到服务端存档时才接管；读不到一律不动本地，更不上传。
+        if (adoptRemote) adopt(readWorkspace(saved.data), '已连接局域网存档')
       } else {
-        // 服务端还没有存档：把当前工作区作为初始版本上传。
-        remote.save(encode()).then(() => { status.value = '已上传当前工作区' }).catch(() => {})
+        remote.save(encode()).then(() => { status.value = '已上传当前工作区' }).catch(() => { syncState.value = 'offline' })
       }
+      remote.stop()
       remote.watch(() => {
         remote.load().then(next => {
           if (!next.data) return
           adopt(readWorkspace(next.data), '已载入另一端的编辑')
-        }).catch(() => { status.value = '局域网存档读取失败，保留当前编辑' })
+        }).catch(() => {
+          syncState.value = 'offline'
+          status.value = '局域网存档读取失败，保留当前编辑'
+        })
       })
-    }).catch(() => {
+    }).catch(cause => {
+      syncState.value = 'offline'
+      lastError.value = cause?.message ?? '局域网存档不可用'
       status.value = '局域网存档不可用，使用本地保存'
     })
+  }
+
+  function retryRemote() {
+    if (!remote) return
+    connectRemote()
   }
 
   try {
@@ -95,6 +185,8 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
   } catch {
     status.value = '无法恢复本地工作区，可导入或导出 JSON'
     team.error.value = ''
+    saveState.value = 'failed'
+    lastError.value = '本地存档不可用，本次改动不会自动落盘'
     // 保留损坏的原始存档，当前会话仍可通过文件保存方案。
     storage = undefined
   }
@@ -168,7 +260,8 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
   }
 
   return {
-    plans, active, source, status, saveAs, rename, open, importFile,
+    plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
+    saveAs, rename, open, importFile,
     selectPreset: id => switchTo(() => team.selectPreset(id), null, null),
     exportFile: () => encodePlan(active.value ?? '当前方案', snapshot()),
   }

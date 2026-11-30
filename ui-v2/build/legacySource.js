@@ -49,6 +49,6 @@ export function sliceEngine(body) {
     'harmCfg', 'CHAR_MODES', 'modeOfChr', 'echoCur', 'calcSid', 'effCumSeries', 'buildDefaultAxisForTeam',
     'LAST_RES', 'condKeysOfRow', 'resNameOfChr', 'MANUAL_HINTS', 'AxisFieldsApply', 'rowBuffStates', 'normalizeBuffStates',
     'setNameOf', 'manualTeamCtx', '_manualSrcKind', '_manualOwner', '_manualInTeam', '_manualTrigMatch',
-    '_manualAffectsRow', 'collectManualBuffs']
+    '_manualAffectsRow', 'collectManualBuffs', 'ZONE_LABEL']
   return [core, plan, effects, ...helpers.map(name => block(locate(name), locate(name)))].join('\n\n')
 }

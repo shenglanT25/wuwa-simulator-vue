@@ -5,7 +5,7 @@ import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
 import ResourceRuleEditor from './ResourceRuleEditor.vue'
 
-const props = defineProps({ row: Object, settings: Object, apply: Function, resourceRules: Object, applyResourceRules: Function })
+const props = defineProps({ row: Object, settings: Object, apply: Function, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
 const draft = ref({})
 const error = ref('')
 const overrides = computed(() => draft.value.buffStates ?? props.settings.states)
@@ -97,7 +97,7 @@ function submit() {
           <input type="checkbox" :checked="draft[key] ?? !!row[key]" @change="draft[key] = $event.target.checked"> {{ label }}
         </label>
       </fieldset>
-      <RowBuffOverrides :groups="settings.buffs" :states="overrides" @change="draft.buffStates = $event" />
+      <RowBuffOverrides :groups="settings.buffs" :states="overrides" :zone-labels="zoneLabels" @change="draft.buffStates = $event" />
       <p v-if="error" role="alert" class="row-settings-error">{{ error }}</p>
       <button type="submit" :disabled="!Object.keys(draft).length">应用到本行并重算</button>
     </form>
