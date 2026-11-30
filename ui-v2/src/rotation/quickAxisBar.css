@@ -24,6 +24,7 @@
   .quick-axis-status { grid-column: 1 / -1; }
 }
 @media (max-width: 1023px) {
-  .quick-axis-skills kbd { display: none; }
+  .app-shell:has(.quick-axis) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  .quick-axis-skills { display: none; }
   .quick-axis-team button { flex: 1; }
 }

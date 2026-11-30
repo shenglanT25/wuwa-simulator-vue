@@ -10,6 +10,7 @@
 - 2026-11-30：UI v2 保存反馈批。新增四态保存状态（未保存/保存中/已保存时刻/失败附原因）+ 手动保存按钮；localStorage 写失败与不可用不再静默；远端载入失败进入 offline 并暂停上传，PUT 带 baseVersion，另一端先写返回 409 不覆盖，坏档改 400。实测 409/400 与版本递增，Vue 56/56。
 - 2026-11-30：乘区中文名批。原版 ZONE_LABEL 经 factory zones() 暴露，UI 只补 effect/multType/skillBoostMult/resBoost/utility/effCap/effectSettle/effectSettleOnce/harmMult/er/fixDmg，并把 def→无视防御%、res→抗性穿透；界面统一「中文（原字段）」，行检查器系数后标原字段。测试断言 DATA_ZONES.all 全覆盖。
 - 2026-11-30：移动端排轴批。手机卡片改两行：步号+角色技能+直伤、秒数输入+命中数+操作按钮；秒数就地可编辑，操作按钮右移，行高 108→84，输入与按钮 36px；行检查器本行设置去掉 desktop 限制，手机可编辑；AxisTimeInput 加 inputmode=decimal。
+- 2026-11-30：手机真机反馈秒数空白，Vue 渲染复现 AxisTimeInput 未解析；补 RotationView 导入后手机与桌面均渲染实际数值。手机底栏隐藏重复的四个快捷技能，保留全部技能与追加；桌面不变。Vue 58/58，原版九闸 9/9，已构建；未做真机复验。
 - 2026-11-30：核对用户"两条自建轴消失"。服务端 ui-v2/.workspace/workspace.json（v8）实存 1 条「01赞菲光冒烟轴」68 行，history 7 版均只有该 1 条，未见第二条；消失的可能是 file:// 或不同 origin 的浏览器本地存档，需同路径同方式打开才可见。
 
 - 2026-11-27：Buff 三色首批，Vue 观测原版乘区读取及附加效应。赞妮第13步无视防御使直伤6648.73→6932.44，光噪加深使即时结算484.51→726.77。Vue 40/40、原版九闸9/9、离线构建通过。其他效应旁路仍待确认。

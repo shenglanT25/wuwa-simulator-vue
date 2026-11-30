@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, toRef, watch } from 'vue'
 import AxisRowFields from './AxisRowFields.vue'
+import AxisTimeInput from './AxisTimeInput.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
@@ -28,7 +29,7 @@ const inspectedSkill = computed(() => props.members.find(member => [member.key, 
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 
 function inspect(row, event) {
-  if (event.target.closest('.row-actions, .axis-field')) return
+  if (event.target.closest('.row-actions, .axis-field, .card-time')) return
   openRow(row)
 }
 

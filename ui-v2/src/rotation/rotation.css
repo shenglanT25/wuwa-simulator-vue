@@ -63,7 +63,7 @@ input.axis-field, .axis-range input {
 .card-damage { flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
 .card-edit { display: flex; align-items: center; gap: .35rem; min-width: 0; }
 .card-time { display: flex; align-items: center; flex: none; gap: .25rem; font-size: .82rem; color: var(--muted); }
-.card-time .axis-field { width: 4.4rem; min-height: 36px; padding: .1rem .25rem; }
+.card-time .axis-field { width: 4.8rem; min-height: 36px; padding: .1rem .25rem; color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
 .card-meta { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 操作按钮右移，给左侧的时间输入让出位置。 */
 .rotation-cards .row-actions { margin-inline-start: auto; gap: .25rem; }
