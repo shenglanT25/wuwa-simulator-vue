@@ -60,6 +60,7 @@ input.axis-field, .axis-range input {
 .card-main { display: flex; align-items: center; gap: .4rem; min-width: 0; }
 .card-step { flex: none; min-height: 28px; padding: .05rem .2rem; font-size: .8rem; }
 .card-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-title small { font-size: .75rem; font-weight: normal; color: var(--muted); }
 .card-damage { flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
 .card-edit { display: flex; align-items: center; gap: .35rem; min-width: 0; }
 .card-time { display: flex; align-items: center; flex: none; gap: .25rem; font-size: .82rem; color: var(--muted); }

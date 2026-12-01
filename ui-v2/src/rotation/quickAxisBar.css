@@ -19,6 +19,7 @@
 .quick-axis-status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
 .quick-axis-locate { padding: .12rem .35rem; }
 @media (min-width: 1024px) {
+  .quick-axis-locate-last { display: none; }
   .app-shell:has(.quick-axis) { padding-bottom: 6rem; }
   .quick-axis-inner { grid-template-columns: max-content minmax(0, 1fr) minmax(10rem, 17rem); }
   .quick-axis-status { grid-column: 1 / -1; }
@@ -27,4 +28,7 @@
   .app-shell:has(.quick-axis) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
   .quick-axis-skills { display: none; }
   .quick-axis-team button { flex: 1; }
+  /* 编辑秒数时让开输入区；离开输入框自动恢复。 */
+  .app-shell:has(.card-time input:focus) .quick-axis { visibility: hidden; }
+  .app-shell:has(.card-time input:focus) .summary { position: static; }
 }

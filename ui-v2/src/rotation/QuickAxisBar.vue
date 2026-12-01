@@ -3,7 +3,7 @@ import { groupSkillOptions, skillOptionLabel } from './skillOptions.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import './quickAxisBar.css'
 
-const props = defineProps({ members: Array, latest: Object })
+const props = defineProps({ members: Array, latest: Object, hasRows: Boolean })
 const emit = defineEmits(['append', 'locate'])
 const activeKey = ref('')
 const extraSkill = ref('')
@@ -59,7 +59,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
       </div>
       <div class="quick-axis-status">
         <output aria-live="polite">{{ latest?.label }}</output>
-        <button v-if="latest" class="quick-axis-locate" type="button" @click="emit('locate')">定位新增行</button>
+        <button v-if="latest || hasRows" class="quick-axis-locate" :class="{ 'quick-axis-locate-last': !latest }"
+          type="button" @click="emit('locate')">{{ latest ? '定位新增行' : '定位最后一行' }}</button>
       </div>
     </div>
   </footer>

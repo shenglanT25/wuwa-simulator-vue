@@ -18,7 +18,7 @@ test('手机卡片和桌面表格都渲染带实际秒数的可编辑输入框',
   const { default: RotationView } = await server.ssrLoadModule('/src/rotation/RotationView.vue')
   const props = {
     rows: [{ key: 'row-1', rowIndex: 0, t: 0.18, chr: 'fei', skill: 'r1', direct: 0, hitCount: 0 }],
-    names: new Map(), members: [], result: { rows: [], direct: 0, effect: 0 },
+    names: new Map(), members: [{ key: 'fei', name: '菲比', skills: [{ id: 'r1', name: '解放伤害', group: '解放分支' }] }], result: { rows: [], direct: 0, effect: 0 },
   }
   let desktop = false
   const previousMatchMedia = globalThis.matchMedia
@@ -39,6 +39,7 @@ test('手机卡片和桌面表格都渲染带实际秒数的可编辑输入框',
     assert.match(input, /\binputmode="decimal"/)
     assert.match(input, /\bvalue="0\.18"/)
     assert.doesNotMatch(input, /\s(?:readonly|disabled)\b/)
+    if (!desktop) assert.match(html, /<strong>fei · r1<\/strong><small> · 解放分支 · 解放伤害<\/small>/)
   }
 })
 
@@ -48,7 +49,10 @@ test('只在窄屏隐藏快捷技能，角色、全部技能和追加入口保�
   css.walkDecls('display', decl => {
     if (decl.value === 'none') hidden.push([decl.parent.selector, decl.parent.parent.params])
   })
-  assert.deepEqual(hidden, [['.quick-axis-skills', '(max-width: 1023px)']])
+  assert.deepEqual(hidden, [
+    ['.quick-axis-locate-last', '(min-width: 1024px)'],
+    ['.quick-axis-skills', '(max-width: 1023px)'],
+  ])
 
   const server = await createServer({
     root: fileURLToPath(new URL('../', import.meta.url)),
@@ -68,4 +72,7 @@ test('只在窄屏隐藏快捷技能，角色、全部技能和追加入口保�
   assert.match(html, /aria-label="排轴角色"/)
   assert.match(html, />追加<\/button>/)
   assert.match(html, />定位新增行<\/button>/)
+  const render = hasRows => renderToString(createSSRApp(QuickAxisBar, { members: [], hasRows }))
+  assert.match(await render(true), /class="[^"]*\bquick-axis-locate-last\b[^"]*"[^>]*>定位最后一行<\/button>/)
+  assert.doesNotMatch(await render(false), /定位最后一行|定位新增行/)
 })

@@ -10,10 +10,13 @@ import BlazeLedger from './BlazeLedger.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
+import { useMobileTimeFocus } from './useMobileTimeFocus.js'
+import { skillDescription } from './skillOptions.js'
 import './rotation.css'
 
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
 const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
+const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
 const inspectedKey = ref(null)
@@ -24,8 +27,15 @@ defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 
-const inspectedSkill = computed(() => props.members.find(member => [member.key, member.name].includes(inspected.value?.chr))
-  ?.skills.find(skill => skill.id === inspected.value?.skill))
+const skillByActor = computed(() => new Map(props.members.flatMap(member => {
+  const skills = new Map(member.skills.map(skill => [skill.id, skill]))
+  return [[member.key, skills], [member.name, skills]]
+})))
+function rowSkillDescription(row) {
+  const skill = skillByActor.value.get(row.chr)?.get(row.skill)
+  return skill?.name && skill.name !== skill.id ? skillDescription(skill) : ''
+}
+const inspectedSkill = computed(() => skillByActor.value.get(inspected.value?.chr)?.get(inspected.value?.skill))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 
 function inspect(row, event) {
@@ -58,7 +68,8 @@ async function focusRow(key) {
   }
   const button = viewport.value.querySelector(selector)
   button?.focus({ preventScroll: true })
-  button?.scrollIntoView?.({ block: 'nearest' })
+  if (desktop.value) button?.scrollIntoView?.({ block: 'nearest' })
+  else button?.closest('li')?.scrollIntoView({ block: 'center', inline: 'nearest' })
 }
 
 function insert(marker, key = inspectedKey.value) {
@@ -79,7 +90,8 @@ function sort() {
 </script>
 
 <template>
-  <section class="axis-panel" aria-labelledby="rotation-title">
+  <section class="axis-panel" aria-labelledby="rotation-title"
+    :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
     <header class="rotation-heading">
       <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
       <p>直伤 {{ format.format(result.direct) }} · 效应 {{ format.format(result.effect) }}</p>
@@ -103,13 +115,15 @@ function sort() {
           <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${after}px` }"></td></tr>
         </tbody>
       </table>
-      <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤">
+      <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :data-row-key="row.key" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
           <article @click="inspect(row, $event)">
             <div class="card-main">
               <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`">第 {{ row.rowIndex + 1 }} 步</button>
-              <strong class="card-title">{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong>
+              <span class="card-title" :title="rowSkillDescription(row)">
+                <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="rowSkillDescription(row)"> · {{ rowSkillDescription(row) }}</small>
+              </span>
               <strong class="card-damage">{{ format.format(row.direct) }}</strong>
             </div>
             <div class="card-edit">

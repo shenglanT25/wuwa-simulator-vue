@@ -1,7 +1,11 @@
-export function skillOptionLabel(skill) {
+export function skillDescription(skill) {
   const name = skill.name || skill.id
   const subbranch = skill.group || skill.sname
-  return `${subbranch && subbranch !== name && subbranch !== skill.branch ? `${subbranch} · ` : ''}${name}（${skill.id}）`
+  return `${subbranch && subbranch !== name && subbranch !== skill.branch ? `${subbranch} · ` : ''}${name}`
+}
+
+export function skillOptionLabel(skill) {
+  return `${skillDescription(skill)}（${skill.id}）`
 }
 
 export function groupSkillOptions(skills) {

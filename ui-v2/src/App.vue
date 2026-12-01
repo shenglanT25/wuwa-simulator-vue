@@ -52,8 +52,9 @@ const rotation = createRotationStore(team)
 const { rows, appendSkill } = rotation
 const rotationView = ref(null)
 const lastAdded = ref(null)
+const latestRow = computed(() => rows.value.find(row => row.key === lastAdded.value))
 const latest = computed(() => {
-  const row = rows.value.find(row => row.key === lastAdded.value)
+  const row = latestRow.value
   if (!row) return null
   const member = current.value?.members.find(member => member.key === row.chr || member.name === row.chr)
   const name = member?.skills.find(skill => skill.id === row.skill)?.name || row.skill
@@ -90,7 +91,7 @@ const zoneLabels = createZoneLabels(getZoneCatalog())
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" />
       </main>
     </div>
-    <QuickAxisBar v-if="current" :members="current.members" :latest="latest" @append="append"
-      @locate="rotationView?.focusRow(lastAdded)" />
+    <QuickAxisBar v-if="current" :members="current.members" :latest="latest" :has-rows="rows.length > 0" @append="append"
+      @locate="rotationView?.focusRow(latestRow?.key ?? rows.at(-1)?.key)" />
   </div>
 </template>
