@@ -29623,6 +29623,71 @@ ${INJ}
   } catch (e) { n561 = "ERR " + e.message; }
   add("C561", "穗穗变1/e11附加霜渐(J-74/v506)", c561, n561);
 
+  // ============================================================
+  //  C562 · v507（J-75）：秧秧·玄翎 重击·苍剑式 / 羽剑式（z21/z31）的【虚湮效应】**层数**
+  //    原文（`_scripts\_appfeng-cache\1610.json`，逐字）：
+  //      · 共鸣回路【万声浮道】：「重击·苍剑式会为命中的目标附加**2层**【虚湮效应】。」「重击·羽剑式…**2层**…」
+  //      · mingzuo C3【追念暨云陵】：「普攻·苍剑式第4段、普攻·羽剑式第4段、重击·苍剑式、重击·羽剑式
+  //        **额外**为目标附加**1层**【虚湮效应】。」
+  //    改前实测（探针 `probe-z2` 对 HEAD 9d28df5）：z21/z31 任何链都只挂 **1 层**（`applyStacks:1`、C3 那句没建模）。
+  //    断言：① 链 0：z21/z31 各 → 目标 **2 层**；② 链 3：各 → **3 层**（C3 额外 +1）
+  //          ③ 伤害随之走：z21@c0 4,835.695395 → 5,330.405133（deep 10%/层 ×2 + 虚湮 defPerStack 2%/层）
+  //          ④ **范围红线**：普攻 a04 在链 0/链 3 **层数都还是 1**（C3 的普攻那一半属后续批，本批不得蹭进来）
+  //          ⑤ 数据字段：z21/z31 `applyStacks === 2`、`applyEffect === "虚湮效应"`；a04/a14 仍 1
+  //          ⑥ 规则存在且口径对：`DATA_STATES['秧秧·玄翎']` 里有一条 `phase:"afterEffects" + chainMin:3 +
+  //             when.skills=[z21,z31] + target{虚湮效应, add:1}`（位置在 applyEffects 之后、命中之前 —— 与「一次挂 3 层」同刻）
+  // ============================================================
+  let c562 = false, n562 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['秧秧·玄翎'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var bak = ((ECHO_CONFIG['秧秧·玄翎']||{}).chain)||0;
+      function go(sid, chain){
+        (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = chain||0;
+        var r = runSimulation([mk(1,'秧秧·玄翎',sid), mk(3,'秧秧·玄翎','a01')], null);
+        var t = r.targetState || {};
+        var hit = (r.hits||[]).filter(function(h){ return h.sid === sid; })[0] || {};
+        return { stk: (t['虚湮效应']||{}).stacks || 0, dmg: Math.round((hit.dmg||0)*1e6)/1e6 };
+      }
+      var out = {};
+      [0,3].forEach(function(c){
+        out['z21_'+c] = go('z21', c); out['z31_'+c] = go('z31', c); out['a04_'+c] = go('a04', c);
+      });
+      (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = bak;
+      var db = (DATA_SKILLS_DB['秧秧·玄翎']||[]).reduce(function(m,s){ m[s.code]=s; return m; }, {});
+      out.fld = ['z21','z31','a04','a14'].map(function(c){ var s=db[c]||{}; return [c, s.applyEffect||'', s.applyStacks||0]; });
+      var st = DATA_STATES['秧秧·玄翎'] || {};
+      var rg = (st.rules||[]).filter(function(r){
+        return r.phase === 'afterEffects' && r.chainMin === 3 && r.when && (r.when.skills||[]).join(',') === 'z21,z31'
+          && r.target && r.target.name === '虚湮效应' && Number(r.target.add) === 1;
+      }).length;
+      out.rg = rg;
+      return JSON.stringify(out);
+    })()`));
+    const near562 = (a, b) => Math.abs(a - b) < 1e-6;
+    // ③ 伤害一律用**结构判据**（链 3 > 链 0 > 0），不钉绝对值 —— test-engine 的全局环境与临时探针不同，
+    //    绝对值随队伍/面板配置变化（探针里 z21@c0 = 5,330.405133，本环境是另一个值，属正常）。
+    c562 = o['z21_0'].stk === 2 && o['z31_0'].stk === 2
+      && o['z21_3'].stk === 3 && o['z31_3'].stk === 3
+      && o['a04_0'].stk === 1 && o['a04_3'].stk === 1
+      && o['z21_3'].dmg > o['z21_0'].dmg && o['z21_0'].dmg > 0
+      && o['z31_3'].dmg > o['z31_0'].dmg && o['z31_0'].dmg > 0
+      && near562(o['a04_3'].dmg, o['a04_0'].dmg)      // 本批不得改普攻两支一个数
+      && o.fld[0][1] === '虚湮效应' && o.fld[0][2] === 2
+      && o.fld[1][1] === '虚湮效应' && o.fld[1][2] === 2
+      && o.fld[2][2] === 1 && o.fld[3][2] === 1
+      && o.rg === 1;
+    n562 = "①链0 层数 z21=" + o['z21_0'].stk + " z31=" + o['z31_0'].stk + "（须 2）"
+      + "｜②链3 层数 z21=" + o['z21_3'].stk + " z31=" + o['z31_3'].stk + "（须 3）"
+      + "｜③伤害 z21@c0=" + o['z21_0'].dmg.toFixed(6) + "、z21@c3=" + o['z21_3'].dmg.toFixed(6)
+      + "、z31@c0=" + o['z31_0'].dmg.toFixed(6) + "、z31@c3=" + o['z31_3'].dmg.toFixed(6)
+      + "｜④红线 a04 层数 c0=" + o['a04_0'].stk + " c3=" + o['a04_3'].stk + "（须都是 1）"
+      + "｜⑤字段 " + o.fld.map(function(x){ return x[0] + "=" + (x[1] || '空') + "/" + x[2]; }).join("、")
+      + "｜⑥C3 规则命中=" + o.rg + " 条";
+  } catch (e) { n562 = "ERR " + e.message; }
+  add("C562", "秧秧玄翎重击虚湮层数(J-75/v507)", c562, n562);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
