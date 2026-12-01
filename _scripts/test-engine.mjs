@@ -29416,6 +29416,76 @@ ${INJ}
   } catch (e) { n558 = "ERR " + e.message; }
   add("C558", "清死代码守尸(C558/v502)", c558, n558);
 
+  // ============================================================
+  //  C559 · v504：**声明式附加**（`on:"effects"` + `say`）也要被「附加【X效应】后…」的触发看到
+  //    修的链路：「效应已经**真的附加**到目标身上，后续触发读不到它」。
+  //    根因：`TL.applyEffects` 的附加清单有**四个来源** —— ① 技能字段 `applyEffect`/`applyEffectAlt`
+  //    ② 技能字段 `eff` ③ 角色级 `CHARS[x].effects` ④ 声明式 `on:"effects"` + `say`；
+  //    而 `when.effAny` / `when.applied` 只读前三个 ⇒ 凡把附加写在 `DATA_STATES` 里的机制
+  //    （菲比 3 条 / 漂泊者-衍射 2 条 / 洛瑟菈胶卷 1 条）对这类触发**天然不成立**。
+  //    第一个用户 = 穗穗 C2（`when.effAny` → 触发者爆伤 +50%/30s，见 C349）。
+  //    断言：① 菲比 z11（say 1 层【光噪效应】）→ 穗穗 2 链触发、归属 = **菲比**（不是穗穗）、a01 变高
+  //          ② 漂泊者-衍射 e11（say 2 层）同形
+  //          ③ **判据红线**：赞妮 e11/z13 只有 `effect:"光噪效应"`（「此次伤害**同时视为**光噪效应伤害」）
+  //             ≠ 附加 ⇒ **不许**触发（混进来就会让「只是被视为该效应伤害」的技能凭空点亮附加类触发）
+  //          ④ 反向自证：摘掉菲比全部 `on:"effects"` 规则 → 不触发、伤害掉回去；还原 → 逐位回来
+  //          ⑤ 源码：`_declSayNames` 是**唯一**收集点（`when.effAny` 与 `when.applied` 两处都调它），
+  //             队伍表由 `_ST_MAP`（WeakMap）挂到状态对象上，不靠给 12 个 `_match` 调用点补参数
+  //    口径：触发在 t=1、观测在 t=2（观测行不带该事件，D306）；链号写进断言体（D201④）。
+  // ============================================================
+  let c559 = false, n559 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var K = ['穗穗','菲比','漂泊者-衍射','赞妮'];
+      K.forEach(function(k){ ensureChar(k); });
+      var bak = {}; K.forEach(function(k){ bak[k] = ((ECHO_CONFIG[k]||{}).chain)||0; });
+      function setCh(){ K.forEach(function(k){ var c = ECHO_CONFIG[k] = ECHO_CONFIG[k] || {}; c.chain = (k === '穗穗' ? 2 : 0); }); }
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(chr, sid, obs){
+        setCh();
+        var r = runSimulation([mk(1,chr,sid), mk(2,chr,obs||'a01'), mk(3,'穗穗','a01')], null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'ss_c2_cdm'; })[0] || null;
+        var h = (r.hits||[]).filter(function(x){ return x.chr === chr && x.sid === (obs||'a01'); })[0] || {};
+        return { has: !!b, forChr: b ? b.forChr.join('/') : '', v: b ? b.value : null, dmg: h.dmg || 0 };
+      }
+      var fei    = go('菲比', 'z11');
+      var feiE11 = go('菲比', 'e11');
+      var mcE11  = go('漂泊者-衍射', 'e11');
+      var zanE11 = go('赞妮', 'e11', 'z13');
+      var zanZ13 = go('赞妮', 'z13', 'z13');
+      // 反向自证：摘掉菲比的 on:"effects" 声明（= 她不再有「附加光噪」这条路）
+      var F = window.DATA_STATES['菲比'], keep = F.rules;
+      F.rules = keep.filter(function(r){ return r.on !== 'effects'; });
+      var rev = go('菲比', 'z11');
+      F.rules = keep;
+      var back = go('菲比', 'z11');
+      K.forEach(function(k){ (ECHO_CONFIG[k] = ECHO_CONFIG[k] || {}).chain = bak[k]; });
+      return JSON.stringify({ fei: fei, feiE11: feiE11, mc: mcE11, zan: zanE11, zan2: zanZ13, rev: rev, back: back });
+    })()`));
+    const src559 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const hasFn = /function _declSayNames\(/.test(src559);
+    const nCall = (src559.match(/_declSayNames\(/g) || []).length;      // 定义 1 + 调用 2 = 3
+    const inEffAny = /if \(w\.effAny\)[\s\S]{0,900}?_declSayNames\(/.test(src559);
+    const inApplied = /if \(w\.applied\)[\s\S]{0,900}?_declSayNames\(/.test(src559);
+    const hasMap = /_ST_MAP\.set\(stNew, map\)/.test(src559);
+    const noSdEffect = !/_ap2?\.push\(String\(sd\.effect\)\)/.test(src559);   // 「视为」不许混进附加清单
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c559 = o.fei.has && o.fei.forChr === '菲比' && o.fei.v === 0.5 && o.fei.dmg > o.rev.dmg
+      && o.feiE11.has && o.mc.has && o.mc.forChr === '漂泊者-衍射'
+      && !o.zan.has && !o.zan2.has
+      && !o.rev.has && o.back.has && near(o.back.dmg, o.fei.dmg)
+      && hasFn && nCall >= 3 && inEffAny && inApplied && hasMap && noSdEffect;
+    n559 = "①菲比 z11 → 触发=" + o.fei.has + "、归属=" + (o.fei.forChr || "—") + "、cdm=" + o.fei.v
+      + "、a01 " + o.rev.dmg.toFixed(6) + " → " + o.fei.dmg.toFixed(6)
+      + "｜②菲比 e11 " + o.feiE11.has + "、光主 e11 " + o.mc.has + "（归属 " + (o.mc.forChr || "—") + "）"
+      + "｜③红线：赞妮 e11 " + (o.zan.has ? "误触发 ✗" : "不触发 ✓") + "、z13 " + (o.zan2.has ? "误触发 ✗" : "不触发 ✓")
+      + "｜④反向：摘掉菲比 effects 声明 → " + (o.rev.has ? "仍触发 ✗" : "不触发 ✓") + "（a01 " + o.rev.dmg.toFixed(6) + "）、还原 → "
+      + (o.back.has ? "回来 ✓" : "没回来 ✗") + "（" + o.back.dmg.toFixed(6) + "）"
+      + "｜⑤源码：_declSayNames " + nCall + " 处、effAny/applied 各 1 处调用=" + (inEffAny && inApplied)
+      + "、_ST_MAP 挂表=" + hasMap + "、未混入 sd.effect=" + noSdEffect;
+  } catch (e) { n559 = "ERR " + e.message; }
+  add("C559", "声明式附加对触发可见(v504)", c559, n559);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

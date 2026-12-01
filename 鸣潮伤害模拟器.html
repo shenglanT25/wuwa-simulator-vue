@@ -5003,6 +5003,12 @@
         out._gen = ids;                               // 只读：本状态实例化了哪些通用块（诊断/断言用）
         return out;
       }
+      // ★ v504：`st` → 它所在的队伍表。唯一用途 = `_match` 的声明式附加收集器 `_declSayNames`
+      //   要查「本次事件那个角色」的那一份 `DATA_STATES` 声明（见 `_match` 的 `when.effAny` 块）。
+      //   为什么用 WeakMap 而不是给 `_match` 的 12 个调用点加一个 `map` 参数：调用点分散在
+      //   pre/preAny/settleMods/settle/manual/_afterRules/afterEffects/effects 八处，漏传一处就是
+      //   「同一份声明在不同阶段读到不同答案」的静默分叉（html:2952 的判据）。键是状态对象、随它一起回收。
+      const _ST_MAP = new WeakMap();
       function initTeam(axisChrs, legacyOnFn) {
         const map = new Map();
         const S = window.DATA_STATES || {};
@@ -5049,14 +5055,17 @@
               ? (Number(_num(r.init, _env({}, null, 0, { chain: chain, mode: _modeOf({ key: c }) }, { key: c }))) || 0)
               : (Number(r.init) || 0);
           }
-          map.set(cn, {
+          const stNew = {
             cn: cn, key: c, chain: chain, def: def, res: res, resDef: _resDefs, last: {},
             // ★ v414 迁移批 3f：序列窗口（`def.seq` 声明的名单各一条空列表；见 _seqOf）
             seq: _seqInit(def),
             // ★ v432：层数簿记（`def.stack` 声明的每一层：层数 n / 首层时刻 start / 窗口终点 until / 逐层时刻 at）
             stk: _stkInit(def, res),
             mods: MODS.filter(function (m) { return chrCN(m.chr) === cn; }),
-          });
+          };
+          // ★ v504：把队伍表挂到这个状态对象上（`_ST_MAP`），供 `_match` 的声明式附加收集器反查
+          _ST_MAP.set(stNew, map);
+          map.set(cn, stNew);
         }
         return map;
       }
@@ -5254,7 +5263,46 @@
       //   ★ v412 迁移批 3d（26 号 §4.21 D78）：第 5 参 `burstNames` = 本次**效应结算**里发生的「引爆」效应名数组。
       //     只有 `phase:"afterEffects"` 这一档传得进来（别的档在效应结算之前/之后，拿不到这份清单）——
       //     所以 `when.burst` 写在别的 phase 里等于永不触发，schema-check 把它当硬错误拦。
-      function _match(rule, st, sd, ev2, burstNames) {
+      // ============================================================
+      //  ★ v504：声明式附加（`on:"effects"` + `say`）也要被「附加【X效应】后…」的触发看到
+      // ------------------------------------------------------------
+      //  修的是这条链路：**效应已经真的附加到目标身上，但后续触发读不到它**。
+      //  一句话根因：`TL.applyEffects` 的附加清单有**四个来源** —— ① 技能字段 `applyEffect`/`applyEffectAlt`
+      //  ② 技能字段 `eff` ③ 角色级 `CHARS[x].effects` ④ 声明式 `on:"effects"` + `say`；
+      //  而 `_match` 的 `when.effAny` / `when.applied` 只读前三个 ⇒ 凡把附加写在 `DATA_STATES` 里的机制
+      //  （菲比 3 条 / 漂泊者-衍射 2 条 / 洛瑟菈胶卷 1 条）对这类触发**天然不成立**。
+      //  实测（v504 前）：穗穗 2 链在队时，菲比 z11／e11／z21／r1、光主 e11／r1 附加光噪，`ss_c2_cdm` 一条不出。
+      //  判据同源：与 `Mech.effects`（真正往目标身上加的那个函数）**同一份规则、同一个 `_match`**。
+      //  ★ 刻意**不读** `sd.effect`：那是「此次伤害**同时视为**【X效应】伤害」（赞妮 e11/e12/延1 的写法），
+      //    **不是附加** —— 混进来就会让「只是被视为该效应伤害」的技能凭空点亮附加类触发（本批的判据红线）。
+      //  ★ 刻意**跳过** `rule.anyChr`：那是「别人附加 → 我追加」的跨角色反应（洛瑟菈【胶卷】，由
+      //    `Mech.effectsAny` 单独处理，且原文限定「除洛瑟菈以外」）；算进来会让她每次施放都报「声明了霜渐」。
+      //  ★ `_inDeclSay` = 递归护栏：`Mech.effects` 自己也走 `_match`，没有它会自噬（嵌套时内层退回旧口径）。
+      //  ★ 回读口径：本函数返回的是「本次**声明**要附加什么」，不看层数是否顶上限、不看是否被霜冻替换 ——
+      //    与 `when.effAny` 的既有注释、与 `TL.applyEffects` 的附加顺序都一致。
+      // ============================================================
+      let _inDeclSay = 0;
+      function _declSayNames(mapx, ev2, sd, t) {
+        if (!mapx || !ev2 || !ev2.chr || _inDeclSay) return [];
+        const st2 = mapx.get(chrCN(ev2.chr));
+        if (!st2) return [];
+        const rules = st2.def.rules || [];
+        const out = [];
+        _inDeclSay++;
+        try {
+          for (let i = 0; i < rules.length; i++) {
+            const r = rules[i];
+            if (r.on !== "effects" || r.anyChr) continue;
+            if (!r.say || r.say.effect == null) continue;
+            if (!_match(r, st2, sd, ev2, null, null)) continue;
+            const env = _env(st2.res, null, (t == null ? 0 : t), { chain: st2.chain, code: _codes(sd, ev2) }, st2);
+            if (r.if && !_num(r.if, env)) continue;
+            out.push(String(_tpl(r.say.effect, env)));
+          }
+        } finally { _inDeclSay--; }
+        return out;
+      }
+      function _match(rule, st, sd, ev2, burstNames, mapx) {
         if (rule.chainMin && st.chain < rule.chainMin) return false;
         const code = _codes(sd, ev2);
         const w = rule.when;
@@ -5283,6 +5331,12 @@
             if (sd && sd.eff) _ap.push(String(sd.eff));
             const _ce = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
             for (const _e of _ce) _ap.push(String(_e));
+            // ★ v504：**第四来源** = 声明式 `on:"effects"` + `say`（菲比/漂泊者-衍射的【光噪效应】、
+            //   洛瑟菈的【霜渐效应】都写在这里）。判据同源 = `Mech.effects` 那一份规则、同一个 `_match`；
+            //   刻意不读 `sd.effect`（「同时视为该效应伤害」≠ 附加），取舍见 `_declSayNames` 的注释块。
+            const _mapD = mapx || (_ST_MAP.get(st) || null);
+            const _ds1 = _declSayNames(_mapD, ev2, sd, ev2 && ev2.t);
+            for (const _s1 of _ds1) _ap.push(_s1);
             const _wantEff = Array.isArray(w.effAny) ? w.effAny : [w.effAny];
             if (!_wantEff.some(function (x) { return _ap.indexOf(String(x)) >= 0; })) return false;
           }
@@ -5301,6 +5355,11 @@
             if (sd && sd.eff) _ap2.push(String(sd.eff));
             const _ce2 = (CHARS[ev2 && ev2.chr] && CHARS[ev2.chr].effects) || [];
             for (const _e of _ce2) _ap2.push(String(_e));
+            // ★ v504：同上 —— 声明式 `on:"effects"` + `say` 也属于「技能声明附加了什么」，
+            //   与 `effAny` 读到同一份答案（差别仍只有 `applyOffset` / `appliedAuto` 那两项，口径不变）。
+            const _mapD2 = mapx || (_ST_MAP.get(st) || null);
+            const _ds2 = _declSayNames(_mapD2, ev2, sd, ev2 && ev2.t);
+            for (const _s2 of _ds2) _ap2.push(_s2);
             // ★ v412 迁移批 3d（D78）：`appliedAuto:true` —— 再把「按**共鸣模态**自动附加的偏移」算进来
             //   （`offsetMode` 二选一 / `offsetModeIn` 指定模态，两者都要求**施放者**的模态相符）。
             //   为什么要单独一个开关：v410 的 `when.applied` 刻意**不认**这两种（爱弥斯延1 的旧内联不认，
