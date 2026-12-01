@@ -69,6 +69,7 @@ node _scripts\verify-all.mjs --tag vNNN --json
 - **★ 两条预设基线一位未动**（1,089,427 / 2,339,258）；卡网 **1173/1173 漂移 0**；指纹 `--vs-archive`（`_backup\v504\pre\fp-archive-0e085ed.json`，干净 worktree `0e085ed` 现拍）**差异 0**。**0 漂移的性质 = 条件不达**（全库无「穗穗≥2链 + 声明的附加者」卡、两条预设队无穗穗），**不许当「没改数字」的证据**。
 - **反向自证（打在引擎上）**：REV1 `_mapD=null` ⇒ **失败 1 项／556**；REV2 塞回 `sd.effect` ⇒ **失败 1 项／556**（③ 赞妮两条红线 + ⑤ 源码判据同时红）；还原 `html 111F0A0F…D097F8E7／1,033,548 B` 逐位相同。
 - **验收**：`verify-all --tag v504` ⇒ **9 通过 / 0 失败 / 0 跳过 · 31.8s**（指纹 4023/差 0、`baseline-run` 1173/1173 + 闸0 ✓ + 闸2 17/17、`test-engine` **555 → 556**（+C559）、schema H=0 W 75、⑥⑦ 0、rb 0、踩点 0、domtest 9/9）。**首跑 9 道全红 = `spawnSync EPERM`（受限令牌，环境不代码）**，用户常设授权「允许工作区外执行命令」后复跑全绿。
+- **两档串行**：完全访问档 556/exit 0/FAIL 0；沙箱档子会话 `ffe1f85cb279f81d18`（`workspace-write`）**`全部通过 (556 项)` / FAIL 0**（无跳过项，起跑前自证 html sha256）。提交后拍 `_backup\v504\post\fp-archive-5cd9f74.json` ⇒ `verify-all --tag v504-post` **9 通过 / 0 失败 · 31.9s**；提交 `5cd9f74`（5 files / +156 / −3）。
 - **登记（交下批/经理排）**：**J-71** 卡级成对轴待出（`穗穗@c0 × 菲比`，需跑 `baseline-gen`）｜**J-72** `target:{name,add}` 即时附加仍不进 `effAny`（千咲加虚湮 ⇒ 秧秧·玄翎【羽誓】不叠层）｜**J-73** `skillEffectNames`（`onAny` 侧）是否与 `_match` 统一，静态条目面需先量。**其他角色单项漏配与偏移批次不在本批**。
 - 纪律 26 号 **§4.110 / D370~D372**；报告 `_work\v504-声明式附加触发.md`；112 号 **§7.27**；备份 `_backup\v504\pre\`。
 
