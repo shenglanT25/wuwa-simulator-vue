@@ -2535,19 +2535,31 @@ export async function runAll() {
   } catch (e) { n88 = String(e.message); }
   add("C88", "陆·赫斯6链终局之释义+40%", c88, n88);
   // C89 陆·赫斯黄金裁量：非黄金状态（日髓<300）e31 不应强化后续 a21
+  //   ★ v511（J-79）改写：**「不应强化」的判据要扣掉「附加偏移」这一层的合法影响**。
+  //     e31 现在按原文给目标附加【集谐·偏移】⇒ 专武【白昼之脊】的「附加【集谐·偏移】后普攻伤害加深20%」
+  //     被点亮（a21 的伤害类型 = 普攻）⇒ 非黄金档变成 ×1.20。这 20% **不是**黄金的 +110%（×2.1），
+  //     所以判据改成三段比值，把两个来源分开：
+  //       ① 不附加偏移的填充（z1）→ ×1.000（既无武器项、也无黄金）
+  //       ② 非黄金 e31 → ×1.20（**只有**武器那 20%）
+  //       ③ 黄金 e31 → ×2.52 = 1.20 × **2.1**（黄金的 +110% 确实只在 res≥300 生效）
   let c89 = false, n89 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('陆·赫斯');
       function dmg(r){var h=r.hits.filter(function(x){return x.sid==='a21';})[0];return h?h.detail.dmgVal:0;}
-      var base=runSimulation([{t:1,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
-      var a=runSimulation([{t:1,chr:'陆·赫斯',skill:'e31',mult:null,times:1,res:0,note:''},
-                           {t:2,chr:'陆·赫斯',skill:'a21',mult:null,times:1,res:0,note:''}]);
-      return JSON.stringify({base:dmg(base),d:dmg(a)});
+      function mk(t,sid,res){ return {t:t, chr:'陆·赫斯', skill:sid, mult:null, times:1, res:res||0, note:''}; }
+      var base = dmg(runSimulation([mk(1,'a21')], null));
+      var z1   = dmg(runSimulation([mk(1,'z1'),  mk(2,'a21')], null));
+      var e31  = dmg(runSimulation([mk(1,'e31'), mk(2,'a21')], null));
+      var gold = dmg(runSimulation([mk(1,'e31',300), mk(2,'a21')], null));
+      return JSON.stringify({ base:base, z1:z1/base, e31:e31/base, gold:gold/base });
     })()`));
-    const ratio = o.d / o.base;
-    c89 = Math.abs(ratio - 1) < 0.05;
-    n89 = "陆·赫斯 非黄金 e31→a21 → ×" + ratio.toFixed(3) + "（不应强化）";
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    c89 = near(o.z1, 1) && near(o.e31, 1.2) && near(o.gold, 2.52)
+      && near(o.gold / o.e31, 2.1) && o.e31 < 1.5;
+    n89 = "陆·赫斯 不附加偏移(z1)→a21 ×" + o.z1.toFixed(3)
+      + "｜非黄金 e31→a21 ×" + o.e31.toFixed(3) + "（= 武器【白昼之脊】附加偏移后普攻+20%，不含黄金）"
+      + "｜黄金 e31→a21 ×" + o.gold.toFixed(3) + "（= 1.20 × 2.1）";
   } catch (e) { n89 = String(e.message); }
   add("C89", "陆·赫斯非黄金不强化日髓", c89, n89);
   // C90 陆·赫斯6链：对集谐干涉目标视为+2层
@@ -29824,6 +29836,71 @@ ${INJ}
       + "、三条规则 " + o.r1 + "/" + o.r2 + "/" + o.r3;
   } catch (e) { n564 = "ERR " + e.message; }
   add("C564", "秧秧风息相依→风我同频(J-78/v510)", c564, n564);
+
+  // ============================================================
+  //  C565 · v511（J-79）：陆·赫斯 原文写明「附加【集谐·偏移】」的五招补接
+  //    原文（`_scripts\_appfeng-cache\1510.json`，逐字）：
+  //      · 共鸣技能·流金回潮（e01）：「高速位移至目标位置，造成衍射伤害，并为命中目标附加【集谐·偏移】，持续25秒。」
+  //      · 共鸣技能·斩杀日冕（e11/e21/e31）：「斩杀日冕造成的伤害为普攻伤害，并为命中目标附加【集谐·偏移】，持续25秒。」
+  //      · 变奏技能·注入黎明以前（变1）：「造成衍射伤害，为命中目标附加【集谐·偏移】，并发出日髓碎刃。」
+  //      · 空中攻击·镰刀·裁断（空04/空05）：原文那句「通过短按跳跃施放时…对命中目标附加【集谐·偏移】」——**早已接**
+  //    改前实测：`DATA_SKILLS_DB['陆·赫斯']` 里只有 空02/空03/空04/空05 带 `applyOffset`，五招一个都没有 ⇒ 打了不挂偏移。
+  //    断言：
+  //      ① 五招逐个施放 ⇒ 目标【集谐·偏移】**≥1 层**（改前 0）
+  //      ② 数据面：`applyOffset === "集谐·偏移"` 的技能码集合 = 空02/空03/空04/空05 + e01/e11/e21/e31/变1（逐字比对）
+  //      ③ **不重复附加**：`a11`（普攻·流金贯行）与 `r1`（共鸣解放）**不**挂（原文没有那句）
+  //      ④ 触发面真的动：`e31 → a21` 时专武【白昼之脊】的「附加偏移后普攻伤害加深20%」被点亮 → a21 ×1.20（C89 同源数字）
+  //      ⑤ 反向自证（现场摘 `applyOffset`）：e01 的偏移层数掉回 0、e31→a21 回到 ×1.000，还原逐位
+  //    ★ 登记（未改，交后续批）：`空02/空03`（镰刀·剖解）在数据里也挂着 `applyOffset`，
+  //      而原文那句「附加【集谐·偏移】」只写在**镰刀·裁断**（短按跳跃）那半句里 —— 见 112 号 §7.34「J-79b」。
+  // ============================================================
+  let c565 = false, n565 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      function mk(t,sid){ return {t:t, chr:'陆·赫斯', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function offOf(sid){
+        var r = runSimulation([mk(1,sid), mk(2,'a11')], null);
+        return ((r.targetState||{})['集谐·偏移']||{}).stacks || 0;
+      }
+      var out = {};
+      ['e01','e11','e21','e31','变1','a11','r1','空04'].forEach(function(sid){ out['o_'+sid] = offOf(sid); });
+      var db = (DATA_SKILLS_DB['陆·赫斯']||[]).filter(function(s){ return s.applyOffset === '集谐·偏移'; })
+        .map(function(s){ return s.code; }).sort();
+      out.list = db;
+      function a21dmg(r){ var h=(r.hits||[]).filter(function(x){return x.sid==='a21';})[0]; return h? h.detail.dmgVal : 0; }
+      out.base = a21dmg(runSimulation([mk(1,'a21')], null));
+      out.viaE31 = a21dmg(runSimulation([mk(1,'e31'), mk(2,'a21')], null));
+      // ⑤ 反向自证：现场摘掉 e01 的 applyOffset
+      // ⑤ 反向自证：改的是**引擎真正读的那份**（skillDef 返回的运行时技能定义，C348 同法）
+      var sd = skillDef('陆·赫斯','e01');
+      var bak = sd.applyOffset;
+      sd.applyOffset = null;
+      out.rev = offOf('e01');
+      sd.applyOffset = bak;
+      out.back = offOf('e01');
+      var sd2 = skillDef('陆·赫斯','e31');
+      var bak2 = sd2.applyOffset; sd2.applyOffset = null;
+      out.revE31 = a21dmg(runSimulation([mk(1,'e31'), mk(2,'a21')], null));
+      sd2.applyOffset = bak2;
+      return JSON.stringify(out);
+    })()`));
+    const want = ['e01','e11','e21','e31','变1','空02','空03','空04','空05'].sort();
+    c565 = o.o_e01 >= 1 && o.o_e11 >= 1 && o.o_e21 >= 1 && o.o_e31 >= 1 && o.o_变1 >= 1
+      && o.o_空04 >= 1
+      && o.o_a11 === 0 && o.o_r1 === 0
+      && JSON.stringify(o.list) === JSON.stringify(want)
+      && Math.abs(o.viaE31 / o.base - 1.2) < 1e-6
+      && o.rev === 0 && o.back >= 1
+      && Math.abs(o.revE31 / o.base - 1) < 1e-9;
+    n565 = "①五招偏移层数 e01=" + o.o_e01 + " e11=" + o.o_e11 + " e21=" + o.o_e21 + " e31=" + o.o_e31
+      + " 变1=" + o.o_变1 + "（须各 ≥1；改前全 0）、空04=" + o.o_空04 + "（既有）"
+      + "｜③不挂：a11=" + o.o_a11 + "、r1=" + o.o_r1 + "（须 0）"
+      + "｜②数据白名单 " + o.list.join("/") + "（须 9 条逐字）"
+      + "｜④e31→a21 ×" + (o.viaE31 / o.base).toFixed(3) + "（须 1.200 = 白昼之脊附加偏移后普攻+20%）"
+      + "｜⑤反向：摘 e01.applyOffset → " + o.rev + " 层、还原 " + o.back + " 层；摘 e31 → ×" + (o.revE31 / o.base).toFixed(3);
+  } catch (e) { n565 = "ERR " + e.message; }
+  add("C565", "陆·赫斯五招附加集谐偏移(J-79/v511)", c565, n565);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

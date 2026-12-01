@@ -5,9 +5,9 @@
  "canonKey": "陆·赫斯",
  "elem": "衍射",
  "role": "臂铠 · 主",
- "generatedAt": "2026-12-01T19:23:35.242Z",
+ "generatedAt": "2026-12-01T19:39:24.774Z",
  "engine": {
-  "git": "b59e6f4",
+  "git": "814eec0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
   "testBaseline": {
@@ -545,6 +545,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -562,6 +563,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -579,6 +581,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -597,6 +600,7 @@
      "buffIds": [
       "lh_c3_mult",
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -615,6 +619,7 @@
      "buffIds": [
       "lh_c3_mult",
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -633,6 +638,7 @@
      "buffIds": [
       "lh_c3_mult",
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -651,6 +657,7 @@
      "buffIds": [
       "lh_c3_mult",
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     }
@@ -690,6 +697,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -707,6 +715,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -724,6 +733,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -741,6 +751,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -758,6 +769,7 @@
      ],
      "buffIds": [
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -776,6 +788,7 @@
      "buffIds": [
       "lh_c5_skl",
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     },
@@ -794,6 +807,7 @@
      "buffIds": [
       "lh_c5_skl",
       "liujin_own",
+      "wp:陆·赫斯:1",
       "wp:陆·赫斯:top:atk"
      ]
     }
