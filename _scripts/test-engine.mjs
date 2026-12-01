@@ -274,7 +274,15 @@ const BASELINE = {
   //     ② 漂泊者-衍射 DATA_STATES 补光噪（data/机制-状态.js）—— e11(旋音)+2层、r1(回响奏鸣)+6层
   //        → 7 条效应结算 18,858 → 烈阳余烬 + 焰光 → **+277,076**
   //   ⇒ **两条贡献相加 −318,321 + 277,076 = −41,245 = 总差**（2,339,258 → 2,298,013）。
-  plan_zanfei: 2298013,
+  // v513（2026-12-02）基线改口：plan_zanfei 2,298,013 → **2,332,270**（+34,257.286781 8878）。
+  //   ★ 授权口径：经理 2026-12-02 03:48 派单（J-80，只做赞妮集中压制/破袭反击的直接附加）。
+  //   机制来源：1507.json 共鸣技能【无眠守望】「施放集中压制或破袭反击时…对命中的目标附加1层【烈阳余烬】」——
+  //     改前只给 10 点焰光、**不加层**。预设轴 e11@6.28s 那一发在延1@19.27s 之前 ⇒ 目标余烬 +1 层
+  //     ⇒ 延1 这一击同时开门两条（本体 vuln 0.1×层数 + A17「队伍对带余烬目标的衍射伤害 +20%」）。
+  //   归因（指纹 `--vs-archive` 对 v512 档，4 条累计）：链 0 第 12 行 `延1` 17,599.176203 → 19,199.101312；
+  //     链 0/1/3/6 累计差 +1,599.925 / +2,012.277 / +2,040.119 / +2,040.119。
+  //   今折守 1,089,427 **一位未动**（该队没有赞妮）。
+  plan_zanfei: 2332270,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -18312,7 +18320,9 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
     //   ★ v503：plan_zanfei 基线改口（2,339,258→2,298,013）→ 轴表数字变化 → hash 随实测重录（561,893→561,790）。
     //   ★ v503b：微光 target 状态行进轴表 → 渲染多 ~250 字符 → hash 随实测重录（561,790→562,040）。
-    const PRE_R7 = { plan_zanfei: { len: 562040, fnv: "df6f426c" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
+    //   ★ v513：赞妮「集中压制/破袭反击 直接附加 1 层烈阳余烬」（J-80）→ 预设轴 `延1` 那一行数字变
+    //      → 轴表渲染再录一次（562,040→562,069）；plan_jin untouched（389,578 一位没变）。
+    const PRE_R7 = { plan_zanfei: { len: 562069, fnv: "6154f25f" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -20738,7 +20748,8 @@ ${INJ}
       ["爱弥斯", 3, 6],                                          // 「光翼共奏追加段数/免消耗」在技能 desc（本体），不是 C6
       ["琳奈", 1, 3],                                            // 预调色只能由 rules[0] 的 `chain >= 3` 拿到 → 门在上游
       ["仇远", 2, 2], ["仇远", 8, 6],                            // 竹照窗口 / 退出淋漓醉墨都是共鸣回路本体（C2 的加深、C6 的 600% 另有门）
-      ["赞妮", 3, 6], ["赞妮", 11, 3],                           // 【重燃】【引燃明灯】本体；C6 开关与 C3 消费侧各自有门
+      ["赞妮", 4, 6], ["赞妮", 12, 3],                           // 【重燃】【引燃明灯】本体；C6 开关与 C3 消费侧各自有门
+                                                                //   ★ v513：下标 +1 —— 新插的「③b 直接附加 1 层烈阳余烬」在第 3 位（本表按**数组下标**登记，插规则要同步）
       ["达妮娅", 5, 1], ["达妮娅", 29, 2], ["达妮娅", 33, 6], ["达妮娅", 40, 3], ["达妮娅", 43, 2],
       ["心", 16, 1],                                             // 「先结算 C1、再清零」——清零是共鸣回路本体
       ["景燃", 1, 3], ["景燃", 3, 1], ["景燃", 3, 2],
@@ -29908,6 +29919,62 @@ ${INJ}
       + "｜⑤反向：摘 e01.applyOffset → " + o.rev + " 层、还原 " + o.back + " 层；摘 e31 → ×" + (o.revE31 / o.base).toFixed(3);
   } catch (e) { n565 = "ERR " + e.message; }
   add("C565", "陆·赫斯五招附加集谐偏移(J-79/v511)", c565, n565);
+
+  // ============================================================
+  //  C566 · v513（J-80）：赞妮「集中压制 / 破袭反击」**直接附加 1 层【烈阳余烬】**
+  //    原文（`_scripts\_appfeng-cache\1507.json` skill 共鸣技能·无眠守望，逐字）：
+  //      「施放集中压制或破袭反击时，进入斩棘状态，对命中的目标附加1层【烈阳余烬】。最后一段攻击施放后自身获得【焰光】。」
+  //    改前实测：e11/e12 只给 10 点焰光（③），**不加层**（`res.ember` 恒由 ② 的光噪转化驱动）。
+  //    三条口径（本批要守住的分界）：
+  //      ① **直接附加**：不结算光噪伤害、不按「每 1 层光噪转化 +5 焰光」汲取 ⇒ e11 之后 `conv` 仍 0、焰光只有 10
+  //      ② **与光噪转化的区别**：菲比 z11 附加光噪 → `effectConvert` 走 ② ⇒ `conv` +1、焰光 **+5**、余烬 +1
+  //      ③ **计时沿用既有裁定**：`emberT` + 「6 秒整批过期」（不是本批新造的逐层计时）⇒ 6 秒内两发叠 2 层、隔 7 秒只剩 1 层
+  //    断言：a) e11/e12 各 +1 层且 conv=0/焰光=10；b) 6 秒内两发 2 层；c) 隔 7 秒回 1 层；
+  //          d) 转化对照（conv=1、焰光 5）；e) 延1 吃到 +1 层：本体 vuln 0.1 + A17 那条队伍衍射加深 0.2 同时开门 ⇒ ×1.32；
+  //          f) 源码/数据判据：规则 `skills:["e11","e12"]` + `phase` 不是 pre（本击命中后才挂）+ ② 的 effectAdd 那条没被改
+  // ============================================================
+  let c566 = false, n566 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['赞妮','菲比'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(ax){
+        var r = runSimulation(ax, null), z = r.zf || {};
+        return { ember: z.embers, yan: z.yan, conv: z.conv };
+      }
+      var out = {};
+      out.e11 = go([mk(1,'赞妮','e11')]);
+      out.e12 = go([mk(1,'赞妮','e12')]);
+      out.two = go([mk(1,'赞妮','e11'), mk(2,'赞妮','e12')]);
+      out.far = go([mk(1,'赞妮','e11'), mk(8,'赞妮','e12')]);
+      out.conv = go([mk(1,'菲比','z11'), mk(2,'赞妮','e01')]);
+      function dmg(r){ var h=(r.hits||[]).filter(function(x){return x.sid==='延1';})[0]; return h? h.dmg : 0; }
+      out.yyWith = dmg(runSimulation([mk(1,'赞妮','e11'), mk(3,'赞妮','延1')], null));
+      out.yyNone = dmg(runSimulation([mk(1,'赞妮','e01'), mk(3,'赞妮','延1')], null));
+      // f) 规则源检
+      var rs = (DATA_STATES['赞妮'].rules || []);
+      var hit = rs.filter(function(x){ return x.set && typeof x.set.ember === 'string'
+        && Array.isArray(x.when && x.when.skills) && x.when.skills.indexOf('e11') >= 0 && x.when.skills.indexOf('e12') >= 0; });
+      out.rule = hit.map(function(x){ return x.phase + '|' + x.when.skills.join('+'); });
+      out.convRule = rs.filter(function(x){ return x.on === 'effectAdd' && x.when && x.when.effect === '光噪效应'; }).length;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(a - b) < 1e-9;
+    c566 = o.e11.ember === 1 && o.e11.conv === 0 && o.e11.yan === 10
+      && o.e12.ember === 1 && o.e12.conv === 0 && o.e12.yan === 10
+      && o.two.ember === 2 && o.far.ember === 1
+      && o.conv.conv === 1 && o.conv.yan === 5 && o.conv.ember === 1
+      // 1 层 → 两条同时开门：vuln 0.1（延1 本体）+ 队伍衍射加深 0.2（A17 那条，条件是「目标拥有余烬」）
+      && near(o.yyWith / o.yyNone, 1.32)
+      && o.rule.length === 1 && /^after\|/.test(o.rule[0]) && o.convRule === 1;
+    n566 = "①直接附加 e11: 层=" + o.e11.ember + " conv=" + o.e11.conv + " 焰光=" + o.e11.yan
+      + "｜e12: 层=" + o.e12.ember + " conv=" + o.e12.conv + " 焰光=" + o.e12.yan
+      + "｜②6s 内两发→" + o.two.ember + " 层、隔 7 秒→" + o.far.ember + " 层（既有整批 6 秒口径）"
+      + "｜③转化对照 菲比 z11 → conv=" + o.conv.conv + " 焰光=" + o.conv.yan + " 层=" + o.conv.ember + "（5/层）"
+      + "｜④延1：有层 ×" + (o.yyWith / o.yyNone).toFixed(3) + "（= 1.1 本体 vuln × 1.2 队伍衍射加深，两条都以「目标有余烬」为门）"
+      + "｜⑤规则 " + o.rule.join("、") + "、② effectAdd 规则 " + o.convRule + " 条";
+  } catch (e) { n566 = "ERR " + e.message; }
+  add("C566", "赞妮集中压制/破袭反击直接附加余烬(J-80/v513)", c566, n566);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
