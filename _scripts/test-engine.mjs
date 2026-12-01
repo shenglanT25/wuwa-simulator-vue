@@ -29624,7 +29624,7 @@ ${INJ}
   add("C561", "穗穗变1/e11附加霜渐(J-74/v506)", c561, n561);
 
   // ============================================================
-  //  C562 · v507（J-75）：秧秧·玄翎 重击·苍剑式 / 羽剑式（z21/z31）的【虚湮效应】**层数**
+  //  C562 · v507（J-75）+ v508（J-76）：秧秧·玄翎 四招的【虚湮效应】**层数族**
   //    原文（`_scripts\_appfeng-cache\1610.json`，逐字）：
   //      · 共鸣回路【万声浮道】：「重击·苍剑式会为命中的目标附加**2层**【虚湮效应】。」「重击·羽剑式…**2层**…」
   //      · mingzuo C3【追念暨云陵】：「普攻·苍剑式第4段、普攻·羽剑式第4段、重击·苍剑式、重击·羽剑式
@@ -29652,14 +29652,16 @@ ${INJ}
       }
       var out = {};
       [0,3].forEach(function(c){
-        out['z21_'+c] = go('z21', c); out['z31_'+c] = go('z31', c); out['a04_'+c] = go('a04', c);
+        out['z21_'+c] = go('z21', c); out['z31_'+c] = go('z31', c);
+        out['a04_'+c] = go('a04', c); out['a14_'+c] = go('a14', c);
+        out['b1_'+c]  = go('变1', c);      // 变奏（羽挟苍空）—— 本批不碰，当范围红线
       });
       (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = bak;
       var db = (DATA_SKILLS_DB['秧秧·玄翎']||[]).reduce(function(m,s){ m[s.code]=s; return m; }, {});
       out.fld = ['z21','z31','a04','a14'].map(function(c){ var s=db[c]||{}; return [c, s.applyEffect||'', s.applyStacks||0]; });
       var st = DATA_STATES['秧秧·玄翎'] || {};
       var rg = (st.rules||[]).filter(function(r){
-        return r.phase === 'afterEffects' && r.chainMin === 3 && r.when && (r.when.skills||[]).join(',') === 'z21,z31'
+        return r.phase === 'afterEffects' && r.chainMin === 3 && r.when && (r.when.skills||[]).slice().sort().join(',') === 'a04,a14,z21,z31'
           && r.target && r.target.name === '虚湮效应' && Number(r.target.add) === 1;
       }).length;
       out.rg = rg;
@@ -29670,10 +29672,13 @@ ${INJ}
     //    绝对值随队伍/面板配置变化（探针里 z21@c0 = 5,330.405133，本环境是另一个值，属正常）。
     c562 = o['z21_0'].stk === 2 && o['z31_0'].stk === 2
       && o['z21_3'].stk === 3 && o['z31_3'].stk === 3
-      && o['a04_0'].stk === 1 && o['a04_3'].stk === 1
+      && o['a04_0'].stk === 1 && o['a14_0'].stk === 1
+      && o['a04_3'].stk === 2 && o['a14_3'].stk === 2      // v508：普攻两支 C3 +1
+      && o['b1_0'].stk === 0 && o['b1_3'].stk === 0        // 红线：变奏仍不附加（留后续批）
+      && near562(o['b1_3'].dmg, o['b1_0'].dmg)
       && o['z21_3'].dmg > o['z21_0'].dmg && o['z21_0'].dmg > 0
       && o['z31_3'].dmg > o['z31_0'].dmg && o['z31_0'].dmg > 0
-      && near562(o['a04_3'].dmg, o['a04_0'].dmg)      // 本批不得改普攻两支一个数
+      && o['a04_3'].dmg > o['a04_0'].dmg && o['a14_3'].dmg > o['a14_0'].dmg
       && o.fld[0][1] === '虚湮效应' && o.fld[0][2] === 2
       && o.fld[1][1] === '虚湮效应' && o.fld[1][2] === 2
       && o.fld[2][2] === 1 && o.fld[3][2] === 1
@@ -29682,11 +29687,14 @@ ${INJ}
       + "｜②链3 层数 z21=" + o['z21_3'].stk + " z31=" + o['z31_3'].stk + "（须 3）"
       + "｜③伤害 z21@c0=" + o['z21_0'].dmg.toFixed(6) + "、z21@c3=" + o['z21_3'].dmg.toFixed(6)
       + "、z31@c0=" + o['z31_0'].dmg.toFixed(6) + "、z31@c3=" + o['z31_3'].dmg.toFixed(6)
-      + "｜④红线 a04 层数 c0=" + o['a04_0'].stk + " c3=" + o['a04_3'].stk + "（须都是 1）"
-      + "｜⑤字段 " + o.fld.map(function(x){ return x[0] + "=" + (x[1] || '空') + "/" + x[2]; }).join("、")
-      + "｜⑥C3 规则命中=" + o.rg + " 条";
+      + "｜④普攻 a04 层数 c0=" + o['a04_0'].stk + " c3=" + o['a04_3'].stk
+      + "、a14 c0=" + o['a14_0'].stk + " c3=" + o['a14_3'].stk + "（须 1→2，v508）"
+      + "、a04@c3 伤害=" + o['a04_3'].dmg.toFixed(6) + "、a14@c3 伤害=" + o['a14_3'].dmg.toFixed(6)
+      + "｜⑤红线 变1 层数 c0=" + o['b1_0'].stk + " c3=" + o['b1_3'].stk + "（须都是 0，变奏留后续批）"
+      + "｜⑥字段 " + o.fld.map(function(x){ return x[0] + "=" + (x[1] || '空') + "/" + x[2]; }).join("、")
+      + "｜⑦C3 规则（4 技能）命中=" + o.rg + " 条";
   } catch (e) { n562 = "ERR " + e.message; }
-  add("C562", "秧秧玄翎重击虚湮层数(J-75/v507)", c562, n562);
+  add("C562", "秧秧玄翎重击/普攻虚湮层数(J-75+J-76)", c562, n562);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
