@@ -408,8 +408,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 88095,
-  "cumRaw": 88095.339,
+  "cum": 89839,
+  "cumRaw": 89839.45,
   "hits": [
    {
     "sid": "a01",
@@ -544,8 +544,9 @@
    {
     "sid": "e31",
     "idx": 14,
-    "dmg": 1453.23,
+    "dmg": 1663.376,
     "buffIds": [
+     "ss_c2_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -555,8 +556,9 @@
    {
     "sid": "e41",
     "idx": 15,
-    "dmg": 1490.191,
+    "dmg": 1705.681,
     "buffIds": [
+     "ss_c2_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -566,8 +568,9 @@
    {
     "sid": "变1",
     "idx": 16,
-    "dmg": 9117.747,
+    "dmg": 10436.223,
     "buffIds": [
+     "ss_c2_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -580,6 +583,7 @@
     "dmg": 0,
     "buffIds": [
      "bbfs_p5b",
+     "ss_c2_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
@@ -608,7 +612,7 @@
    }
   ],
   "hitCount": 18,
-  "effTotal": 395.687
+  "effTotal": 2152.214
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"

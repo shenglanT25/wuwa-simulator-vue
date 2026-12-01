@@ -309,7 +309,9 @@ const ROLES = [
         target: "赞妮", targetSkill: "z13", panels: ["赞妮"], chains: { zan: 0 },
         axis: [{ t: 0.5, chr: "赞妮", skill: "r01" }, { t: 1, chr: "赞妮", skill: "z13" }],
         soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
-        expectRange: [1.6, 1.95],
+        // ★ v506：区间按**已核卡面**回填（实测比值 2.000930519）—— 旧 spec [1.6,1.95] 不含真值，
+        //   是「v459 手改卡面未同步 spec」留下的坑：那样每次 baseline-gen 都会把人工区间静默改窄、当场判红。
+        expectRange: [1.9, 2.1],
         note: "维度③：重燃 r01 前置 → 焰光窗口，z13 应大涨（多乘区专武同时作用）"
       },
       {
@@ -317,7 +319,7 @@ const ROLES = [
         target: "赞妮", targetSkill: "z13", panels: ["赞妮"], chains: { zan: 6 },
         axis: [{ t: 0.5, chr: "赞妮", skill: "r01" }, { t: 1, chr: "赞妮", skill: "z13" }],
         soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
-        expectRange: [2.8, 3.5],
+        expectRange: [4.4, 4.8],   // v506：同上，按已核卡面回填（实测比值 4.589122691）
         note: "6 链：焰光动态倍率（zan_c6_dyn）叠 C6 倍率，比值应远高于 0 链"
       },
       // ---- v378 B6：声明化（zf → DATA_STATES.赞妮）后的「机制落点」卡 ----

@@ -29558,6 +29558,71 @@ ${INJ}
   } catch (e) { n560 = "ERR " + e.message; }
   add("C560", "target实际附加对触发可见(J-72/v505)", c560, n560);
 
+  // ============================================================
+  //  C561 · v506（J-74）：穗穗「附加 1 次【霜渐效应】」的两条漏配 —— 变1（泠泠漱玉声）／e11（醒春潮）
+  //    原文（`_scripts\_appfeng-cache\1110.json`，逐字）：
+  //      · 变奏技能【泠泠漱玉声】：「攻击目标，造成冷凝伤害，**为命中的目标附加1次【霜渐效应】**。」
+  //      · 共鸣技能【翠落画屏】· 醒春潮段：「浣尘时期间，【水云息】满时…施放时，消耗所有【水云息】，
+  //        牵引周围的目标，**进入濯雨时，造成冷凝伤害，为命中的目标附加1次【霜渐效应】**。」
+  //      · 共鸣技能【翠落画屏】· **濯雨时段（e21）原文没有这句** —— 见下方 ④ 红线。
+  //    改前实测：变1／e11 的 `applyEffect` 都是空 ⇒ 霜渐层数不增、`effDetail` 0 条；
+  //      而 a14（普攻·濯雨时第4段）早就带 `applyEffect:"霜渐效应", applyStacks:1`（同一条路的正例）。
+  //    断言：① 变1 单独施放 → `effDetail` 出 1 条「霜渐效应 / 1 层 / 395.687」
+  //          ② e11 单独施放 → 同形（逐位相等 = 同一口径，不是两份实现）
+  //          ③ a14 既有正例仍 1 条（本批不得动它）
+  //          ④ **红线**：只放 e21（濯雨时）→ `effDetail` **0 条**（原文那段没有附加句；别按「共鸣技能」
+  //             三个字泛化到它的兄弟行）
+  //          ⑤ 二链互动：chain=2 时 e11 附加后，紧接着的 `e01` 吃到 `ss_c2_cdm`（C2「附加…后」判据走 v504 的 effAny）
+  //          ⑥ 套装配方触发面：`xlls_p5a_穗穗` / `ylhc_p5c` 的 `skills` 名单含 `e11`/`变1`/`a14`
+  //             （两件套装的原文触发语都是「角色为敌人**添加【霜渐效应】时**」⇒ 触发面 = 所有附加技能）
+  // ============================================================
+  let c561 = false, n561 = "";
+  const near561 = (x, y) => Math.abs(x - y) < 1e-6;   // 本断言等值判据（外层 `near` 不在本作用域）
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['穗穗','达妮娅'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var bak = ((ECHO_CONFIG['穗穗']||{}).chain)||0;
+      function go(skills, chain){
+        (ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗']||{}).chain = chain||0;
+        var ax = skills.map(function(s,i){ return mk(1+i,'穗穗',s); });
+        ax.push(mk(skills.length+2,'达妮娅','a01'));
+        var r = runSimulation(ax, null);
+        var eff = (r.effDetail||[]).filter(function(e){ return e.name === '霜渐效应'; });
+        var hit2 = (r.hits||[]).filter(function(h){ return h.sid === 'e01'; })[0] || {};
+        return { n: eff.length, stk: eff.length ? eff[0].stacks : 0, dmg: eff.length ? eff[0].dmg : 0,
+                 c2: (hit2.buffIds||[]).indexOf('ss_c2_cdm') >= 0 };
+      }
+      var out = { b1: go(['变1'],0), e11: go(['e11'],0), a14: go(['a14'],0), e21: go(['e21'],0), c2: go(['e11','e01'],2) };
+      (ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗']||{}).chain = bak;
+      var db = (DATA_SKILLS_DB['穗穗']||[]).reduce(function(m,s){ m[s.code]=s; return m; }, {});
+      out.fld = ['变1','e11','e21'].map(function(c){ var s=db[c]||{}; return [c, s.applyEffect||'', s.applyStacks||0]; });
+      var bf = DATA_BUFFS || [];
+      function wh(id){ var e = bf.filter(function(x){ return x.id === id; })[0] || {}; return (e.skills||[]).slice(); }
+      out.wh = { xlls: wh('xlls_p5a_穗穗'), ylhc: wh('ylhc_p5c') };
+      return JSON.stringify(out);
+    })()`));
+    const has = (arr, x) => (arr || []).indexOf(x) >= 0;
+    const whOk = ['e11', '变1', 'a14'].every(k => has(o.wh.xlls, k) && has(o.wh.ylhc, k));
+    c561 = o.b1.n === 1 && o.b1.stk === 1 && o.e11.n === 1 && o.e11.stk === 1
+      && near561(o.b1.dmg, 395.6869665809769) && near561(o.e11.dmg, o.b1.dmg)
+      && o.a14.n === 1 && o.a14.stk === 1
+      && o.e21.n === 0
+      && o.c2.c2 === true
+      && o.fld[0][1] === '霜渐效应' && o.fld[0][2] === 1
+      && o.fld[1][1] === '霜渐效应' && o.fld[1][2] === 1
+      && o.fld[2][1] === ''                    // e21 不许有 applyEffect（原文没有）
+      && whOk;
+    n561 = "①变1 → 霜渐 " + o.b1.n + " 条/" + o.b1.stk + " 层/" + o.b1.dmg.toFixed(6)
+      + "｜②e11 → " + o.e11.n + " 条/" + o.e11.stk + " 层/" + o.e11.dmg.toFixed(6) + "（与变1 逐位相等=" + near561(o.e11.dmg, o.b1.dmg) + "）"
+      + "｜③a14 既有 → " + o.a14.n + " 条/" + o.a14.stk + " 层"
+      + "｜④红线 e21（濯雨时）→ " + o.e21.n + " 条（须 0）"
+      + "｜⑤二链：e01 吃 ss_c2_cdm=" + o.c2.c2
+      + "｜⑥数据字段 变1=" + o.fld[0][1] + "/" + o.fld[0][2] + "、e11=" + o.fld[1][1] + "/" + o.fld[1][2] + "、e21=" + (o.fld[2][1] || "空")
+      + "｜⑦套装配方名单 xlls=" + o.wh.xlls.join("+") + "、ylhc=" + o.wh.ylhc.join("+");
+  } catch (e) { n561 = "ERR " + e.message; }
+  add("C561", "穗穗变1/e11附加霜渐(J-74/v506)", c561, n561);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

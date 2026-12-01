@@ -300,7 +300,7 @@ window.DATA_BUFFS = [
   //   ⚠ 洛瑟菈的 `e21`/`a11` 带 `effectMode:"霜渐"`、`变01`/`变11` 不带 ⇒ 不加 `onlyMode`（声骸模态下经 变01/变11 仍能施加，加了会少算）。
   { id:"xlls_p5a", chr:"洛瑟菈", fromSet:"xlls", skills:["e21","a11","变01","变11"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
   { id:"xlls_p5a_绯雪", chr:"绯雪", fromSet:"xlls", skills:["a03","a13","a14","a15","z21","空12","空13","r01","r21"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
-  { id:"xlls_p5a_穗穗", chr:"穗穗", fromSet:"xlls", skills:["a14"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  { id:"xlls_p5a_穗穗", chr:"穗穗", fromSet:"xlls", skills:["a14","e11","变1"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
   // ★ v480（112 号 J-36）：p5 的两半都要「**拥有【落雪】时**」才生效，而 v479 实测引擎缺那一格
   //   （静态条目的 `isActive` ctx 拿不到 `st.res`、`gate:{res}` 只在 rules 上、`_mkBuff` 不支持 `fromSet`）。
   //   本批补的新原语 = `resGate:{res,min,max,eq}`（判定唯一出处 `Engine.Buff.resGateFail`，
@@ -343,7 +343,7 @@ window.DATA_BUFFS = [
   // v477：原文「角色为敌人添加【霜渐效应】时，获得【重明之羽】：自身每1%共鸣效率使**队伍中角色**攻击提升0.1%，上限25%」
   //   ⇒ 触发主语 = 穿戴者（白名单 = `applyEffect:"霜渐效应"`；卡网里只有 穗穗 用 a14 施加）、受益 = 全队（`scope:"team"` 保留）。
   //   ⚠ 「每 1% 共鸣效率 → 0.1%、上限 25%」这一半本批**不动**（现写法是常量 0.25 = 上限档），登记报告 §6。
-  { id:"ylhc_p5c", chr:"穗穗", fromSet:"ylhc", skills:["a14"], dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", scope:"team", who:"套装" },
+  { id:"ylhc_p5c", chr:"穗穗", fromSet:"ylhc", skills:["a14","e11","变1"], dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", scope:"team", who:"套装" },
   // 流云逝尽之空（风蚀）
   // v477：原文「角色为敌人添加【风蚀效应】时，**队伍中角色**气动伤害提升15%，**自身**气动伤害额外提升15%，持续20秒」
   //   ⇒ 两半的**触发主语都是穿戴者**（受益者：p5a = 全队、p5b = 本人），所以两半都要逐穿戴者 + 白名单。

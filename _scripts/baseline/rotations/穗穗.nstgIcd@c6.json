@@ -179,8 +179,8 @@
  ],
  "why": "【近水纳天光】25 秒 ICD · **生效**半：e11(t=1.5) 吃满 crit+0.80/冷凝+2.40，变1(t=2.5) 在冷却内 ⇒ 必须回到「未接该机制」的值（对照 nstgReset）。链 0/6 成对：6 链另有 C6 爆伤 +500%，两半一起放大。",
  "expect": {
-  "cum": 153405,
-  "cumRaw": 153405.271,
+  "cum": 154724,
+  "cumRaw": 154723.747,
   "hits": [
    {
     "sid": "a01",
@@ -200,22 +200,26 @@
      "ss_pass_crit_dyn",
      "ss_pass_ice_dyn",
      "wp:穗穗:top:hpPct",
-     "ylhc_p2"
+     "ylhc_p2",
+     "ylhc_p5c"
     ]
    },
    {
     "sid": "变1",
     "idx": 3,
-    "dmg": 22302.512,
+    "dmg": 23620.988,
     "buffIds": [
+     "ss_c2_cdm",
      "ss_c6_cdm",
+     "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
-     "ylhc_p2"
+     "ylhc_p2",
+     "ylhc_p5c"
     ]
    }
   ],
   "hitCount": 3,
-  "effTotal": 0
+  "effTotal": 1113.092
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"

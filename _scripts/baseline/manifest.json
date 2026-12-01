@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-01T17:44:50.412Z",
+ "generatedAt": "2026-12-01T18:59:32.624Z",
  "engine": {
-  "git": "fbac168",
+  "git": "ecb7da3",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "6960f72afca449b7defd699c49bd98d70fba4a94265395aa1b4c677c9c94ef54",
+  "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2298013
@@ -86,247 +86,247 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "c7dc5fc96474332f0fe8ec0eea36d78517314193a7f21c006a57869db26c6a92"
+   "sha256": "f727c2a5c755fc0edc2f4d2303874830648d1b49c863b7c6b311d5fc22c288ec"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
-   "sha256": "9d8587b04199d81d0565184a29a19b0d025a92f152413dab893df3c5e8e0a092"
+   "sha256": "26d57bc16ec54394b62f60fe52f4e565297993e70adb15f4004257e77e1e666f"
   },
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "33f14eb6d22b41e0d300bb48ef91d288b5da7918c591110cadb8889a2fc9aef5"
+   "sha256": "1a2cf31b4f933e4eec8589291c9a52ec78960d35f7d4e40ddffc592dda0efc34"
   },
   {
    "path": "_scripts/baseline/cards/今汐.json",
-   "sha256": "df94c3139b69bdeb2ee612127697ca925b4e4b70418c78e04e9d3d608f333d40"
+   "sha256": "35731c1f597d128f0bdca7ed5b0d7a70e0ea85e572c6e829d3db2bec114d45f5"
   },
   {
    "path": "_scripts/baseline/cards/凌阳.json",
-   "sha256": "a9db0efbd8f41f87f648f84b6a53e52f97222aa5fbb22825c1e49c6cc9defceb"
+   "sha256": "c9720d68f4ef66b31ee14234f8970b444193ce5337d90a0fb9193e9fd4974024"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "c28ee9ef111cfdf932d4641d4288c0ad69c728e4e8156d45a92d5f997396975b"
+   "sha256": "b15fe78b11c277658153ac775ece04a2994cd701d4203f94f07fc0f0991210e7"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "1b669b431562284b8c66d7b74b6acf3d2e85f0f3177d7115b112f2edb30d52ba"
+   "sha256": "56d4d878eef8b84ab5cf05cd3ee8e0fe73eec16730111e51735fb76b181c797b"
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "a49024c499f9d2403dbd014449f660cd83aff9fb976346c276c34560963f039b"
+   "sha256": "848bad67535e200c4d3849c00b3e29d5272d4bedb9a6379d5e24489c5a20ec13"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "25a1801b0a80e65a1e3e64ba2a12caf1d3e7d27bea229e963b50483b050153fc"
+   "sha256": "c1239b24eb6f202216a5a41f0562d23a78a494b798e569c050ba792cf118de89"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
-   "sha256": "cfb3bd10d6b9c87b92508e7b5137ee47858e76d5a720dd1b624f088387af4167"
+   "sha256": "8da2bd6e537063495bcdfe07b8db0799bea26275a8536265198e02755c293b32"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "41ac17304327a01e242509cdd02fe44028e611f2185a983ba4453fec20c029c5"
+   "sha256": "12083ad6c789d58d3f10140d6d6c3352cf423974181eec7a5b6373a56cc9fe1f"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "3515319abe51afc3745e4d1ad49d8f03860d62f606837eebc3fde432f0f1f99d"
+   "sha256": "e2a1436e54a69ebf4932f6c0d14a30715ed989f93f43a36cdfbd2137a44fda1a"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "e3a78bc66c3e663ef6a9011d41e16cd9c82e22c3ca335a1f5af32c56ceaa927c"
+   "sha256": "71720fabb95ffb92059deb0816e31346d8e0ba7f2928369cae2d8577f35c9a52"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "9a60fbba933f18af6a0cb4578952a01b66862eeee516a125ba8ab9eb9c54749a"
+   "sha256": "3d805be4ed10901c89c775648f7f2f1d2caaecf27ccdf9c0d97d077002bf557a"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "58ec139b370c582a5b72294bf792a875527a9149eb0bc473c5c20b4ab6ddca40"
+   "sha256": "f536a7d58ff3326e0e993a0cf5d5b7023058e37b54ae8ed403ea807c35275748"
   },
   {
    "path": "_scripts/baseline/cards/安可.json",
-   "sha256": "02a9cd375dab14109014e12bf17b27690e26b10335f0ec5030216bb2790270f7"
+   "sha256": "8d3fd7f194182696c22787eeeae14d51ba675e0c525d838940fd0bd66fd64843"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "b97d18653ed6f0de2a0b510f523a5265f6cf617fefdd58a4fe8987df23b9c718"
+   "sha256": "e9074a6312990dac46847b8a97d515bdea093e2a75c6aefecb2313d4239d340d"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "e97f305922f587af3ddbcf652f3f064ac85ccb51466729439ef5e382d6b67beb"
+   "sha256": "eb93c0f2c4e16780b887cd4719958844b2a9428f9b4ab121ed02d7d91d8ed2db"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "318109d7ce2a56fb0f1fc9a9ff8563a5681023ea4a2172331f0da1a183b275c1"
+   "sha256": "77f74014eefd1ff919ecdb744854d2ad3f1ffa47a9085cf4927635858c5b9334"
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "268470dcd900fdde1d06e73ac318938005f12929098960294b8cbe8007c8d51b"
+   "sha256": "ba3a97cad0bb48448c27a772b173fc8868d74faab4cf6296b127043f8bbf3699"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
-   "sha256": "7ce889f6cbb3740a4c3297b78bfe8e71f632dee69278c53468d511d98b729da2"
+   "sha256": "a76475aed8c5cf0f1641805c3ab1a2ba60c1cda7ee5eedde6587d651c6a6590f"
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "dd268355a51d05903f2b20fedb8fabc4382d1f8cff3107d8033cda448d73ebf7"
+   "sha256": "22355483ea9e050e937d1e024c8827fca9e22f53c168a1dbef3d5af9135a0040"
   },
   {
    "path": "_scripts/baseline/cards/散华.json",
-   "sha256": "e82ae766e4b6b83bc0a7988a934470ff455d116e247d1709820600dd4127b364"
+   "sha256": "e1a752406bf8eee471ecc852049f29932dda1d1bc3e8da3b8313aaf36b4e8fc4"
   },
   {
    "path": "_scripts/baseline/cards/景燃.json",
-   "sha256": "24a17436e8e49fe8336b4d19bc010aec5e42bfe0e153c3b79bc0ba2f35393183"
+   "sha256": "e0e035a1c5feee995e463891db822d03528282119514a6d9db8f76baad9c7844"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
-   "sha256": "9aae1eb3b535ac4e9e1f5d8edfd53ccc055eb1f036a5b9e9c219d0939ce8ad1e"
+   "sha256": "673547f35029050e2a521fac3596693e1444c68357f4f48bf238f52645f6f4f3"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "52d3af714081a73d7c8fc4417b865ee6f35b66713b2b50fc5e4774c452a0fd45"
+   "sha256": "086bbafcfeacab691b784615c3cc9f6e8032a5457866fb63794721fd7e49217a"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "9fc1742afe945fc272e77aa534a36caa30bec28ca5b27fd9477a56c7b13aa063"
+   "sha256": "a52f6431354346c2d17155ddf48c92ab0482edd3ff738a23b7b4ed9472eabc98"
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "f2f4a18a2d571d242272dcb7f483fd58a9f084711d393f7efebffa482e150c61"
+   "sha256": "df1cc25cbf840be48ed3d0eb38f039de5eef82d07fd82cac6271a9c28cc04498"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "1449dc778b1490c01ab95f5102047d0126f54bd45d694478fbc50e6de8e03f00"
+   "sha256": "543dac278450bd51344f6c35d9890226931506705db776ad6c605c51521fbf8b"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
-   "sha256": "f7bb0e3611d364376027ec6746d59d97d349ff89daefcf671ae447f3dfadfe1b"
+   "sha256": "aa73919f0afb7d2287333a4e09a1d3fb797a305773182e362616c6602a74cc7e"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "cf12700b5a20d362028ce6b23bade896245c299090be9f9291f58dc0e37d0a86"
+   "sha256": "dfb000f3b594ff6f3bf457314e7c8f1d705974b3f50917769e1f9f201d965978"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "127f1399e33dd41a95f577393f74ee7f97426c8e6da468fea98e39c0535ed41a"
+   "sha256": "59e11b5a2d55263d85082587eca26fca2850bcaad211b268e9202e7efc80ab17"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
-   "sha256": "5d276d93e6e9b50dcc0b8eea2127e50eb257643266272b95f9f62fbdd2c1421d"
+   "sha256": "81165f6c3f5db3ade9892e5d001ac1671997ba10d503c258ade385bc59c27715"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "bf8a54b1cb66080b84a01d1fd3681bc57597f95d31709b5e65d141d134a26c40"
+   "sha256": "681398a6a5ac275692ce408362a0f1ddfb50c622b88db1fe15643dc984477408"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "d573389739e9f75848d02ea914619dd66331f960282c99172f91565d83d5153b"
+   "sha256": "641df71d78bab7b8c2388a0d9cbe7e3afc7996f5ac21c47d18811714a6272643"
   },
   {
    "path": "_scripts/baseline/cards/炽霞.json",
-   "sha256": "1efc358c84be73ea3df416ad4b4b363242514dc0482f25021015a3d0109bb7bd"
+   "sha256": "adfc98ad7bcf38fd7041f453e14ca2f8753eb98240e2b5296973d3fab5f077ec"
   },
   {
    "path": "_scripts/baseline/cards/爱弥斯.json",
-   "sha256": "78e3fe88e3298cb54cf244a44bb3db16480646c43ba771870ec5cc136a4b89c4"
+   "sha256": "7f7d290a676c337eced9744bdcb35634c2eb40bf0d487b0635e827aaecc35121"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "22da67a2113d79be5ca7760bbc47a82067af6642d15075b4d880206c29564b04"
+   "sha256": "68683041df51dde35a7f753916929e1add6cbf5c07fe08e3054bafd48673d9e8"
   },
   {
    "path": "_scripts/baseline/cards/琳奈.json",
-   "sha256": "375bc6908311c3fb8c4dc7563a8d6b22849206080159cb9be23cb2b8497aed38"
+   "sha256": "947aecb2a2e606199b5431a542a5066e3e1c4582b8fc4266c6706c41f735c349"
   },
   {
    "path": "_scripts/baseline/cards/白芷.json",
-   "sha256": "e52f5b68fd7cd74b7359a9449c8aabebe19e9fb1d17c9e3a505db56003808640"
+   "sha256": "e62de9cddf5b2ba2cb172e9003c657739341e5a1bc0c1b2b498e9a6911c6cd1f"
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "078ecd9d7222ca40fe208c6d521e01cee8897e504b1cbcae7f33f527101670d1"
+   "sha256": "31dbdb9f5a3d94012d1be9b863773d0d4badca4ec0d6fce1d99086083c9ec32a"
   },
   {
    "path": "_scripts/baseline/cards/秋水.json",
-   "sha256": "ceebffd1c241c4be602d7a15a0523673a6dd19e031fe9289d68301a5661ccd9a"
+   "sha256": "af93b777f37eb44ba8d5ee589f2794998e8a045950edd8c4608ab50221e0c7be"
   },
   {
    "path": "_scripts/baseline/cards/秧秧.json",
-   "sha256": "e01bbf8f6d0e4b29b4f67cb5865bbfe366466179a4e0137d9d2dcbba6bebbc0b"
+   "sha256": "0dd5adde91c0ed47ef8e7007b7a8b83f3da63adc36c10a4981695f2abfd1290d"
   },
   {
    "path": "_scripts/baseline/cards/秧秧·玄翎.json",
-   "sha256": "944c1ac6a55f171c3e8e4591045001367122759889d6c113abf386c68aac3ded"
+   "sha256": "1afc1f6467e8554fa3276e1b3560a3cc3faf5e395498fbb37160d7cab4656d9d"
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "0fd7a8008c8a26f78756bbf0c56ddf4023dc8bc67dca47ab2df3963b7ad1780a"
+   "sha256": "0b245545f6e9eeaa58ebad385886361765f17483280ee45ec3b305ec931d7fe1"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
-   "sha256": "babd8b2a9dac6e934f05767759eb253f052db65a7d39a82cdb6f2d560b43bee5"
+   "sha256": "359f2a13cab53cddb8aa00e494d915cf98143bd1146ef87c2016231275ef3682"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
-   "sha256": "9c17270c7e1033cef6a245626b33a75c3b47464146b86d6662db8fa3edf22ed0"
+   "sha256": "57202d524d98b4a1227c3164dc811d9a3c66476606c7d13be4ccb6a074bb32c5"
   },
   {
    "path": "_scripts/baseline/cards/莫宁.json",
-   "sha256": "d7b8c95d07d1e1a3f7fac14611472b17a2f533c15bcf55e298e6d10a53ca488b"
+   "sha256": "39901a2cef2e3162b16fe75d118bce6d6751465f0ab0a26796e6be4567e597cb"
   },
   {
    "path": "_scripts/baseline/cards/莫特斐.json",
-   "sha256": "d774cbb483a680d75ef5b2f68a930a95ebd2415a2f256398b58272272efccdcd"
+   "sha256": "f09118bbba2ed8d7fd6b22a3accc969b9586520f0c020dc0bac848cb4d78fca6"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "a2c5162817d0444005572c5d0f791737bd81cc5e33f8b424aac6d65ec23a9daf"
+   "sha256": "2757a68a0bdf0815fcc6a60f9776b6e49d5b99c919c3eda34029a9a3e347ce86"
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
-   "sha256": "cdf09403e1ba26b6cb5adc5a53e474f7067b4f6416b219d5c97c27c50ecae9d9"
+   "sha256": "fef22ea2bf0da29044e93c271bf63d766ce167204565fb0d632f2b703ef2caea"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "cb485f88b9edb07077ad8469dce3cce45897c663258319047b2bea56a22dc22e"
+   "sha256": "64d8bbf3c23f99e18979a184c551a922fd93fc5b550dc5e585abc3abc4fd32df"
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "d0bbde55eae1b8d0d5642b74b12c4f0f42cf8e2d4f0c4a381a7fcc6506226ead"
+   "sha256": "4d12d8e8b8c601179508437092f6f650cc796a92423b5557608f30da9db44bdc"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "7074d17656b8744fc25512169a673cbb736921382a937e0a851ece915a58f044"
+   "sha256": "a03e8ec3e1afbd1437194d1e9d50ade8a0c56bfbe754a8f06d16bfb76e9de515"
   },
   {
    "path": "_scripts/baseline/cards/鉴心.json",
-   "sha256": "6a3d92a5df801182479d6f180d7ee78136c6d48667b333083a8c3e9c7fdb3f8b"
+   "sha256": "10f80a0882f7033de803653d66ad51f1f8c0eee3c35c14b776be52ab0a1145df"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "de43697c90265dbfe348e15f68a78ae1b6b462fc981221be736c10b93bb4b231"
+   "sha256": "6cc3b2951ff568da4f8827380748c39bc55d611211d4f05e0b43a163e6dfb020"
   },
   {
    "path": "_scripts/baseline/cards/长离.json",
-   "sha256": "4c0c6021070e43299fe32fbf143ec2ceb0e135a9ec17a5e874f94c68e186de24"
+   "sha256": "8786b32e9ca7ca3034dde0ef912968d68931a5d2eab2a08472f229061cdedcac"
   },
   {
    "path": "_scripts/baseline/cards/陆·赫斯.json",
-   "sha256": "5409fb02ba972ee0f6f2a1a2f98bc6d446f1b9b07c97d9d438a695b7614b8af9"
+   "sha256": "691cd530f8d1f7eba4466d1dd5f1355c1a92fc07c61bf5930859bf80082963db"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "78e8b426d43017ae27c0868b8e9ea4a05982a3ed6920c67de87052ca6fa54804"
+   "sha256": "462edbb4f4be265b9749b56e3a2bd6215960d04b37d6781a4c48d34448ed8cde"
   },
   {
    "path": "_scripts/baseline/cards/露西.json",
-   "sha256": "0f1f05af105c436f11604f3a9fa7f5e6f3f2aa396c3f63837e2585a5de3b283d"
+   "sha256": "d857983d259ef5515bb784fd55f4043a8d847f25b5a97b88f17145125ed9a35d"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "281f47c0acc4ad9434fe53161ed1f831db325e1de1551629868253de6a0f6fcb"
+   "sha256": "37b2dd2eb2a658cb640d6d35977b5ac842d0377a8f45d425a91b4f81f618e9f5"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1334,35 +1334,35 @@
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.nstgIcd@c0.json",
-   "sha256": "e5bc70eda5f3bbfb4ec9e2091a0e1667463ebcd1c3831fb7e93e692e68a22bca"
+   "sha256": "abddfe61d9bbd191413cf6ba3313324c01afa17632d5135dcdb543b638e7a1d1"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.nstgIcd@c6.json",
-   "sha256": "ca92229e79e2bb8d67d23e59935f75ca1f65a446c472c14e1c1d0eaad6ff59ba"
+   "sha256": "c9462cf92db55452eb2ff7091950656e950542f90395298c3bcd409d9f6ef530"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.nstgReset@c0.json",
-   "sha256": "480734a061b5aab35a2d78526beabb620012e9e2232589506b55bfe6928c7b8f"
+   "sha256": "1a398cf6beee96cc72d8c78f21a3c3ba5ba7ec4c9a46754258dc8ad28f9b01a1"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.nstgReset@c6.json",
-   "sha256": "cf07cfb2530394f24e0cfa74587a4b7a0c84e95c1f291de225986859ec95b5f1"
+   "sha256": "6ba9a97b8c90b79868eacd58e995160cba104078d760a31bf215bb355df5303f"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c0.json",
-   "sha256": "d8d74fefc31a2db5ab7125033014ba7158d4659e690297222ebc2e1f9c88616d"
+   "sha256": "615256aae2258aa897d90587f79d016019c95b64aa78c67ca66521a72ef63fb3"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c1.json",
-   "sha256": "eeb1a3ff76a40d54fdfbccf563e2bdf14d02a9855aed3c1068540f06fcdd98e1"
+   "sha256": "fb59cb9c06f2e3e435faf57e95f827a2a6ae8915aee44f8216e291bfabeaa632"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c3.json",
-   "sha256": "e829a9c1d5bf065d8c15d6aba1df83d43623e34c7040c0a0dc4be9ddb763ee8c"
+   "sha256": "55847002e71bca5470aa6b6bbafb95776f69b3cd6d81798db7faabbf4d1f2deb"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c6.json",
-   "sha256": "538f83f42f6e577d8c4bdc9a1a65406558c153ef47bbb229a5da6477eddf298e"
+   "sha256": "a8c2ec995a56f0656e13ba25a31232fed77c9ef51618c1790c958edb96f75761"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c0.json",
@@ -1735,806 +1735,708 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "",
-  "at": "2026-12-01T17:44:50.522Z",
+  "reason": "v506(J-74): 穗穗 变1/e11 补 applyEffect 霜渐效应 1 层（1110.json 原文）+ 两件套装配方触发面补 e11/变1 ⇒ 穗穗 10 张卡按新机制重锁",
+  "at": "2026-12-01T18:59:32.763Z",
   "oldValues": [
-   {
-    "file": "_scripts/baseline/cards/清宵.json",
-    "id": "panel/清宵",
-    "changed": 14,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 73974.94,
-      "to": 65748.704
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 73974.94,
-      "to": 65748.704
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.433333,
-      "to": 1.433333
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 80023.354,
-      "to": 71124.516
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 80023.354,
-      "to": 71124.516
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.ratio",
-      "from": 1.550527,
-      "to": 1.550527
-     },
-     {
-      "path": "comps[2].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[2].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[2].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[2].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/锁暝.json",
-    "id": "panel/锁暝",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "comps[4].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[4].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[4].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[4].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/赞妮@c0.json",
-    "id": "rotation/赞妮@c0",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 294774,
-      "to": 284892
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 294773.513,
-      "to": 284891.623
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 23998.877,
-      "to": 14116.986
-     },
-     {
-      "path": "expect.effTotal",
-      "from": 4602.889,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/赞妮@c1.json",
-    "id": "rotation/赞妮@c1",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 294774,
-      "to": 284892
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 294773.513,
-      "to": 284891.623
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 23998.877,
-      "to": 14116.986
-     },
-     {
-      "path": "expect.effTotal",
-      "from": 4602.889,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/赞妮@c3.json",
-    "id": "rotation/赞妮@c3",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 322958,
-      "to": 312940
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 322958.288,
-      "to": 312939.673
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 24330.922,
-      "to": 14312.307
-     },
-     {
-      "path": "expect.effTotal",
-      "from": 4602.889,
-      "to": 0
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/赞妮@c6.json",
-    "id": "rotation/赞妮@c6",
-    "changed": 4,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 628324,
-      "to": 617486
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 628323.815,
-      "to": 617486.048
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 26320.292,
-      "to": 15482.525
-     },
-     {
-      "path": "expect.effTotal",
-      "from": 4602.889,
-      "to": 0
-     }
-    ]
-   },
    {
     "file": "_scripts/baseline/cards/赞妮.json",
     "id": "panel/赞妮",
-    "changed": 46,
-    "changes": [
-     {
-      "path": "cases[2].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "cases[2].rows[0].parts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[0].parts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "cases[2].rows[1].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "cases[2].rows[1].parts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[1].parts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "cases[2].rows[2].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[2].parts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[2].parts[0].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[3].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[3].parts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[3].parts[0].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[4].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[4].parts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[4].parts[0].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[5].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[5].parts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "cases[2].rows[5].parts[0].dmg",
-      "from": 52324.498,
-      "to": 46505.857
-     },
-     {
-      "path": "cases[2].rows[6].dmg",
-      "from": 94318.365,
-      "to": 65108.2
-     },
-     {
-      "path": "cases[2].rows[6].parts[0].mult",
-      "from": 806.432,
-      "to": 556.682
-     },
-     {
-      "path": "cases[2].rows[6].parts[0].dmg",
-      "from": 94318.365,
-      "to": 65108.2
-     },
-     {
-      "path": "cases[2].rows[6].buffIds",
-      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c6/zan_c6_dyn/zan_set5_crit/zan_talent_elem",
-      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c6/zan_set5_crit/zan_talent_elem"
-     },
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 107043.84,
-      "to": 95140.244
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/嘉贝莉娜.json",
-    "id": "panel/嘉贝莉娜",
-    "changed": 9,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 55951.081,
-      "to": 49729.153
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 55951.081,
-      "to": 49729.153
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.084104,
-      "to": 1.084104
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/千咲.json",
-    "id": "panel/千咲",
-    "changed": 9,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 63135.595,
-      "to": 56114.728
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 63135.595,
-      "to": 56114.728
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.223311,
-      "to": 1.223311
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 52166.937,
-      "to": 46365.817
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 52166.937,
-      "to": 46365.817
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/奥古斯塔.json",
-    "id": "panel/奥古斯塔",
-    "changed": 14,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetDmg",
-      "from": 56771.465,
-      "to": 50458.308
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 56771.465,
-      "to": 50458.308
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.1,
-      "to": 1.1
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 55830.247,
-      "to": 49621.756
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 55830.247,
-      "to": 49621.756
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.ratio",
-      "from": 1.081763,
-      "to": 1.081763
-     },
-     {
-      "path": "comps[2].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[2].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[2].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[2].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/菲比.json",
-    "id": "panel/菲比",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "comps[3].expect.targetDmg",
-      "from": 57349.657,
-      "to": 51610.423
-     },
-     {
-      "path": "comps[3].expect.targetParts[0].mult",
-      "from": 497.13,
-      "to": 447.38
-     },
-     {
-      "path": "comps[3].expect.targetParts[0].dmg",
-      "from": 57349.657,
-      "to": 51610.423
-     },
-     {
-      "path": "comps[3].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[3].expect.ratio",
-      "from": 1.111203,
-      "to": 1.125116
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/椿.json",
-    "id": "panel/椿",
     "changed": 4,
     "changes": [
      {
-      "path": "comps[2].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "comps[4].expect.expectRange[0]",
+      "from": 1.9,
+      "to": 1.6
      },
      {
-      "path": "comps[2].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
+      "path": "comps[4].expect.expectRange[1]",
+      "from": 2.1,
+      "to": 1.95
      },
      {
-      "path": "comps[2].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "comps[5].expect.expectRange[0]",
+      "from": 4.4,
+      "to": 2.8
      },
      {
-      "path": "comps[2].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "comps[5].expect.expectRange[1]",
+      "from": 4.8,
+      "to": 3.5
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/漂泊者-衍射@c0.json",
-    "id": "rotation/漂泊者-衍射@c0",
+    "file": "_scripts/baseline/rotations/穗穗@c0.json",
+    "id": "rotation/穗穗@c0",
     "changed": 1,
     "changes": [
      {
       "path": "expect.effTotal",
-      "from": 0,
-      "to": 3241.888
+      "from": 395.687,
+      "to": 2152.214
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/漂泊者-衍射@c1.json",
-    "id": "rotation/漂泊者-衍射@c1",
+    "file": "_scripts/baseline/rotations/穗穗@c1.json",
+    "id": "rotation/穗穗@c1",
     "changed": 1,
     "changes": [
      {
       "path": "expect.effTotal",
-      "from": 0,
-      "to": 3241.888
+      "from": 395.687,
+      "to": 2152.214
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/漂泊者-衍射@c3.json",
-    "id": "rotation/漂泊者-衍射@c3",
-    "changed": 1,
+    "file": "_scripts/baseline/rotations/穗穗@c3.json",
+    "id": "rotation/穗穗@c3",
+    "changed": 10,
     "changes": [
+     {
+      "path": "expect.cum",
+      "from": 88095,
+      "to": 89839
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 88095.339,
+      "to": 89839.45
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 1453.23,
+      "to": 1663.376
+     },
+     {
+      "path": "expect.hits[13].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[14].dmg",
+      "from": 1490.191,
+      "to": 1705.681
+     },
+     {
+      "path": "expect.hits[14].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[15].dmg",
+      "from": 9117.747,
+      "to": 10436.223
+     },
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[16].buffIds",
+      "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.effTotal",
+      "from": 395.687,
+      "to": 2152.214
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗@c6.json",
+    "id": "rotation/穗穗@c6",
+    "changed": 10,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 201709,
+      "to": 203453
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 201708.758,
+      "to": 203452.869
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 1453.23,
+      "to": 1663.376
+     },
+     {
+      "path": "expect.hits[13].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[14].dmg",
+      "from": 1490.191,
+      "to": 1705.681
+     },
+     {
+      "path": "expect.hits[14].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[15].dmg",
+      "from": 22302.512,
+      "to": 23620.988
+     },
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_c2_cdm/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[16].buffIds",
+      "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.effTotal",
+      "from": 395.687,
+      "to": 2152.214
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗.nstgIcd@c0.json",
+    "id": "rotation/穗穗@c0.nstgIcd",
+    "changed": 3,
+    "changes": [
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
      {
       "path": "expect.effTotal",
       "from": 0,
-      "to": 3241.888
+      "to": 1113.092
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/漂泊者-衍射@c6.json",
-    "id": "rotation/漂泊者-衍射@c6",
-    "changed": 1,
+    "file": "_scripts/baseline/rotations/穗穗.nstgIcd@c6.json",
+    "id": "rotation/穗穗@c6.nstgIcd",
+    "changed": 6,
     "changes": [
+     {
+      "path": "expect.cum",
+      "from": 153405,
+      "to": 154724
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 153405.271,
+      "to": 154723.747
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 22302.512,
+      "to": 23620.988
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ss_c6_cdm/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c2_cdm/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
      {
       "path": "expect.effTotal",
       "from": 0,
-      "to": 3241.888
+      "to": 1113.092
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/达妮娅.json",
-    "id": "panel/达妮娅",
-    "changed": 9,
+    "file": "_scripts/baseline/rotations/穗穗.nstgReset@c0.json",
+    "id": "rotation/穗穗@c0.nstgReset",
+    "changed": 3,
     "changes": [
      {
-      "path": "comps[0].expect.targetDmg",
-      "from": 56771.465,
-      "to": 50458.308
+      "path": "expect.hits[1].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
+      "path": "expect.hits[2].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 56771.465,
-      "to": 50458.308
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.1,
-      "to": 1.1
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "expect.effTotal",
+      "from": 0,
+      "to": 791.374
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/露西.json",
-    "id": "panel/露西",
-    "changed": 9,
+    "file": "_scripts/baseline/rotations/穗穗.nstgReset@c6.json",
+    "id": "rotation/穗穗@c6.nstgReset",
+    "changed": 3,
     "changes": [
      {
-      "path": "comps[0].expect.targetDmg",
-      "from": 55951.081,
-      "to": 49729.153
+      "path": "expect.hits[1].buffIds",
+      "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
+      "path": "expect.hits[2].buffIds",
+      "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 55951.081,
-      "to": 49729.153
-     },
-     {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[0].expect.ratio",
-      "from": 1.084104,
-      "to": 1.084104
-     },
-     {
-      "path": "comps[1].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
-     },
-     {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
-     },
-     {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "expect.effTotal",
+      "from": 0,
+      "to": 791.374
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/丽贝卡.json",
-    "id": "panel/丽贝卡",
-    "changed": 9,
+    "file": "_scripts/baseline/cards/穗穗.json",
+    "id": "panel/穗穗",
+    "changed": 14,
     "changes": [
      {
-      "path": "comps[0].expect.targetDmg",
-      "from": 55830.247,
-      "to": 49621.756
+      "path": "cases[2].rows[0].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
+      "path": "cases[2].rows[1].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.targetParts[0].dmg",
-      "from": 55830.247,
-      "to": 49621.756
+      "path": "cases[2].rows[2].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "cases[2].rows[3].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[0].expect.ratio",
-      "from": 1.081763,
-      "to": 1.081763
+      "path": "cases[2].rows[4].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[1].expect.targetDmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "cases[2].rows[5].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[1].expect.targetParts[0].mult",
-      "from": 447.38,
-      "to": 397.63
+      "path": "cases[2].rows[6].buffIds",
+      "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[1].expect.targetParts[0].dmg",
-      "from": 51610.423,
-      "to": 45871.189
+      "path": "cases[4].rows[0].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      },
      {
-      "path": "comps[1].expect.soloDmg",
-      "from": 51610.423,
-      "to": 45871.189
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/plan_zanfei.json",
-    "id": "rotation/plan_zanfei",
-    "changed": 1,
-    "changes": [
+      "path": "cases[4].rows[1].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
      {
-      "path": "expect.kpi",
-      "from": 2339258,
-      "to": 2298013
+      "path": "cases[4].rows[2].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "cases[4].rows[3].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "cases[4].rows[4].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "cases[4].rows[5].buffIds",
+      "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "cases[4].rows[6].buffIds",
+      "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-01T18:59:32.843Z",
+    "mode": "pending",
+    "reason": "v506(J-74): 穗穗 变1/e11 补 applyEffect 霜渐效应 1 层（1110.json 原文）+ 两件套装配方触发面补 e11/变1 ⇒ 穗穗 10 张卡按新机制重锁",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/赞妮.json",
+      "id": "panel/赞妮",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "comps[4].expect.expectRange[0]",
+        "from": 1.9,
+        "to": 1.6
+       },
+       {
+        "path": "comps[4].expect.expectRange[1]",
+        "from": 2.1,
+        "to": 1.95
+       },
+       {
+        "path": "comps[5].expect.expectRange[0]",
+        "from": 4.4,
+        "to": 2.8
+       },
+       {
+        "path": "comps[5].expect.expectRange[1]",
+        "from": 4.8,
+        "to": 3.5
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c0.json",
+      "id": "rotation/穗穗@c0",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.effTotal",
+        "from": 395.687,
+        "to": 2152.214
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c1.json",
+      "id": "rotation/穗穗@c1",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.effTotal",
+        "from": 395.687,
+        "to": 2152.214
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c3.json",
+      "id": "rotation/穗穗@c3",
+      "changed": 10,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 88095,
+        "to": 89839
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 88095.339,
+        "to": 89839.45
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 1453.23,
+        "to": 1663.376
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 1490.191,
+        "to": 1705.681
+       },
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 9117.747,
+        "to": 10436.223
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.effTotal",
+        "from": 395.687,
+        "to": 2152.214
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗@c6.json",
+      "id": "rotation/穗穗@c6",
+      "changed": 10,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 201709,
+        "to": 203453
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 201708.758,
+        "to": 203452.869
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 1453.23,
+        "to": 1663.376
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[14].dmg",
+        "from": 1490.191,
+        "to": 1705.681
+       },
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 22302.512,
+        "to": 23620.988
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_c2_cdm/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.effTotal",
+        "from": 395.687,
+        "to": 2152.214
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.nstgIcd@c0.json",
+      "id": "rotation/穗穗@c0.nstgIcd",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.effTotal",
+        "from": 0,
+        "to": 1113.092
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.nstgIcd@c6.json",
+      "id": "rotation/穗穗@c6.nstgIcd",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 153405,
+        "to": 154724
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 153405.271,
+        "to": 154723.747
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 22302.512,
+        "to": 23620.988
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ss_c6_cdm/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c2_cdm/ss_c6_cdm/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.effTotal",
+        "from": 0,
+        "to": 1113.092
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.nstgReset@c0.json",
+      "id": "rotation/穗穗@c0.nstgReset",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.effTotal",
+        "from": 0,
+        "to": 791.374
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.nstgReset@c6.json",
+      "id": "rotation/穗穗@c6.nstgReset",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.effTotal",
+        "from": 0,
+        "to": 791.374
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/穗穗.json",
+      "id": "panel/穗穗",
+      "changed": 14,
+      "changes": [
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[2].rows[1].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[2].rows[2].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[0].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[1].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[2].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[3].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[4].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[5].buffIds",
+        "from": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "cases[4].rows[6].buffIds",
+        "from": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_c6_cdm/ss_pass_crit_dyn/ss_pass_ice_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-01T17:44:50.587Z",
     "mode": "pending",
@@ -8089,692 +7991,6 @@
         "path": "comps[7].expect.targetBuffIds",
         "from": "mtyxzd_p2_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
         "to": "wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-24T16:08:10.135Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/仇远.json",
-      "id": "panel/仇远",
-      "changed": 13,
-      "changes": [
-       {
-        "path": "comps[0].expect.targetDmg",
-        "from": 21140.329,
-        "to": 24803.257
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].dmg",
-        "from": 21140.329,
-        "to": 24803.257
-       },
-       {
-        "path": "comps[0].expect.soloDmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "comps[0].expect.targetBuffIds",
-        "from": "cy_zhuzhao_skill/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "cy_zhuzhao_skill/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 1.174419,
-        "to": 1.144928
-       },
-       {
-        "path": "comps[1].expect.targetDmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "comps[1].expect.targetParts[0].dmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "comps[1].expect.soloDmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "comps[1].expect.targetBuffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "comps[2].expect.targetDmg",
-        "from": 27001.014,
-        "to": 32495.406
-       },
-       {
-        "path": "comps[2].expect.targetParts[0].dmg",
-        "from": 27001.014,
-        "to": 32495.406
-       },
-       {
-        "path": "comps[2].expect.soloDmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "comps[2].expect.targetBuffIds",
-        "from": "cy_outro_skilldeep/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "cy_outro_skilldeep/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c0.json",
-      "id": "rotation/弗洛洛@c0",
-      "changed": 13,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 254621,
-        "to": 284300
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 254620.951,
-        "to": 284299.917
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 17263.633,
-        "to": 20776.582
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 18344.2,
-        "to": 22077.032
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 113640.508,
-        "to": 132410.766
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c1.json",
-      "id": "rotation/弗洛洛@c1",
-      "changed": 13,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 304712,
-        "to": 334391
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 304712.224,
-        "to": 334391.19
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "mu_12/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "mu_12/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 17263.633,
-        "to": 20776.582
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 18344.2,
-        "to": 22077.032
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 113640.508,
-        "to": 132410.766
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "mu_13/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "mu_13/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c3.json",
-      "id": "rotation/弗洛洛@c3",
-      "changed": 13,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 432829,
-        "to": 485313
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 432829.412,
-        "to": 485313.039
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "ch__3_skilldeep_23/mu_12/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/mu_12/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 32401.217,
-        "to": 38994.487
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "ch__3_skilldeep_23/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 31074.54,
-        "to": 37397.848
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "ch__3_skilldeep_23/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 33019.56,
-        "to": 39738.657
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "ch__3_skilldeep_23/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 198870.889,
-        "to": 231718.841
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "ch__3_skilldeep_23/mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "ch__3_skilldeep_23/mu_13/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/mu_13/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "ch__3_skilldeep_23/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c6.json",
-      "id": "rotation/弗洛洛@c6",
-      "changed": 15,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 1115289,
-        "to": 1220176
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1115289.399,
-        "to": 1220175.964
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_12/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_12/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 81661.696,
-        "to": 93981.348
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_26/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_26/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 78265.536,
-        "to": 90072.836
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_26/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_26/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 83109.598,
-        "to": 95647.684
-       },
-       {
-        "path": "expect.hits[4].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_26/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_26/sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 529983.795,
-        "to": 598205.321
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_13/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_13/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[8].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛.manualFlag@c0.json",
-      "id": "rotation/弗洛洛@c0.manualFlag",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 124293,
-        "to": 139933
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 124292.697,
-        "to": 139933.389
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 94693.218,
-        "to": 110333.91
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛.manualPre12@c0.json",
-      "id": "rotation/弗洛洛@c0.manualPre12",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 137389,
-        "to": 155099
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 137388.687,
-        "to": 155099.171
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 107224.333,
-        "to": 124934.817
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "expect.hits[2].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/弗洛洛.json",
-      "id": "panel/弗洛洛",
-      "changed": 68,
-      "changes": [
-       {
-        "path": "cases[0].rows[0].dmg",
-        "from": 94693.218,
-        "to": 110333.91
-       },
-       {
-        "path": "cases[0].rows[0].parts[0].dmg",
-        "from": 94693.218,
-        "to": 110333.91
-       },
-       {
-        "path": "cases[0].rows[0].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[0].rows[1].dmg",
-        "from": 94693.218,
-        "to": 110333.91
-       },
-       {
-        "path": "cases[0].rows[1].parts[0].dmg",
-        "from": 94693.218,
-        "to": 110333.91
-       },
-       {
-        "path": "cases[0].rows[1].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[0].rows[2].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[2].parts[0].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[2].buffIds",
-        "from": "mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[0].rows[3].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[3].parts[0].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[3].buffIds",
-        "from": "ch__3_skilldeep_23/mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[0].rows[4].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[4].parts[0].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[4].buffIds",
-        "from": "ch__3_skilldeep_23/mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 165713.131,
-        "to": 193084.342
-       },
-       {
-        "path": "cases[0].rows[5].buffIds",
-        "from": "ch__3_skilldeep_23/mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 297689.29,
-        "to": 336008.986
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 297689.29,
-        "to": 336008.986
-       },
-       {
-        "path": "cases[0].rows[6].buffIds",
-        "from": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_14/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "ch__3_skilldeep_23/ch__6_elem_26/ch__6_vuln_25/mu_14/sxbazm_p3_crit/sxbazm_p3_skl2/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       },
-       {
-        "path": "cases[1].rows[0].dmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "cases[1].rows[0].parts[0].dmg",
-        "from": 18000.676,
-        "to": 21663.604
-       },
-       {
-        "path": "cases[1].rows[0].buffIds",
-        "from": "wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能",
-        "to": "sxbazm_p3_crit/sxbazm_p3_skl/wp:弗洛洛:top:atk/wp:弗洛洛:top:def/wp:弗洛洛:top:skill:共鸣技能"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c0.json",
-      "id": "rotation/景燃@c0",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 682238,
-        "to": 716963
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 682237.725,
-        "to": 716962.94
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 66240.195,
-        "to": 87875.487
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 49461.344,
-        "to": 62551.267
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c1.json",
-      "id": "rotation/景燃@c1",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 741992,
-        "to": 776718
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 741992.372,
-        "to": 776717.586
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 66240.195,
-        "to": 87875.487
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 49461.344,
-        "to": 62551.267
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c3.json",
-      "id": "rotation/景燃@c3",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 1015442,
-        "to": 1060454
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1015441.781,
-        "to": 1060454.48
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 78443.128,
-        "to": 108234.986
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 49461.344,
-        "to": 64682.185
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c6.json",
-      "id": "rotation/景燃@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 1444279,
-        "to": 1495380
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1444278.673,
-        "to": 1495379.709
-       },
-       {
-        "path": "expect.hits[21].dmg",
-        "from": 85026.608,
-        "to": 114818.466
-       },
-       {
-        "path": "expect.hits[23].dmg",
-        "from": 73954.838,
-        "to": 95264.015
        }
       ]
      }
