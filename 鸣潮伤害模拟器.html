@@ -5009,6 +5009,16 @@
       //   pre/preAny/settleMods/settle/manual/_afterRules/afterEffects/effects 八处，漏传一处就是
       //   「同一份声明在不同阶段读到不同答案」的静默分叉（html:2952 的判据）。键是状态对象、随它一起回收。
       const _ST_MAP = new WeakMap();
+      // ★ v505（J-72）：**本事件「实际附加」记账** —— 由 `_applyTargetStep` 在真的往目标身上写层时 push，
+      //   由 `runSimulation` 每个事件开头 `Mech.attachClear()` 清空。
+      //   用途：`when.effAny` / `when.applied` 的「附加【X效应】后…」要能读到**真的发生了什么** ——
+      //   千咲的【虚湮效应】就写在 `target` 步骤里（技能字段里没有 `applyEffect`），
+      //   与上一批（v504）补的声明式 `say` 是同一族缺口的第二半。
+      //   ★ 只记 `add > 0`：清层 / 负增量（漂泊者-气动「移除全部效应」）不是附加；
+      //   ★ 记录点在 `add` 求值之后：`if` / `gate` / 表达式为 0 的增量此时已被挡掉（未通过条件的增量不算）。
+      //   ★ 按事件清空而不是按 `t` 过滤：同一秒内可能有多条事件，用时间戳会串。
+      let _evAttach = [];
+      function attachClear() { _evAttach = []; }
       function initTeam(axisChrs, legacyOnFn) {
         const map = new Map();
         const S = window.DATA_STATES || {};
@@ -5337,6 +5347,10 @@
             const _mapD = mapx || (_ST_MAP.get(st) || null);
             const _ds1 = _declSayNames(_mapD, ev2, sd, ev2 && ev2.t);
             for (const _s1 of _ds1) _ap.push(_s1);
+            // ★ v505（J-72）：**已实际写入目标**的附加（`target` / `targets` 步骤，本事件内、本阶段之前发生的）。
+            //   第一个用户 = 千咲的【虚湮效应】（写在规则 ②的 `target` 里，技能字段没有 `applyEffect`）
+            //   ⇒ 秧秧·玄翎【羽誓】要按「真的附加了」叠层。只收 `add > 0`、只收**本事件**（见 `_evAttach`）。
+            for (const _a1 of _evAttach) _ap.push(_a1);
             const _wantEff = Array.isArray(w.effAny) ? w.effAny : [w.effAny];
             if (!_wantEff.some(function (x) { return _ap.indexOf(String(x)) >= 0; })) return false;
           }
@@ -5360,6 +5374,8 @@
             const _mapD2 = mapx || (_ST_MAP.get(st) || null);
             const _ds2 = _declSayNames(_mapD2, ev2, sd, ev2 && ev2.t);
             for (const _s2 of _ds2) _ap2.push(_s2);
+            // ★ v505（J-72）：同 `effAny` —— 已实际写进目标状态的附加（`target`/`targets`，本事件、本阶段之前）
+            for (const _a2 of _evAttach) _ap2.push(_a2);
             // ★ v412 迁移批 3d（D78）：`appliedAuto:true` —— 再把「按**共鸣模态**自动附加的偏移」算进来
             //   （`offsetMode` 二选一 / `offsetModeIn` 指定模态，两者都要求**施放者**的模态相符）。
             //   为什么要单独一个开关：v410 的 `when.applied` 刻意**不认**这两种（爱弥斯延1 的旧内联不认，
@@ -5436,6 +5452,9 @@
         const name = spec.name;
         const cur = (targetState[name] && targetState[name].stacks) || 0;
         const add = Number(_num(spec.add == null ? 0 : spec.add, env)) || 0;
+        // ★ v505（J-72）：**实际附加**记账（只记正增量；清层/负增量不是附加）。
+        //   必须在 `add` 求值之后、两个分支之前 —— `if`/`gate`/表达式 0 增量在这之前就被挡掉了。
+        if (add > 0) _evAttach.push(String(name));
         if (spec.effect) {
           const teff = (hooks && hooks.teff) || null;
           let r = null;
@@ -6645,6 +6664,7 @@
         //   唯一调用点在 runSimulation 的「每事件末尾」派发处（见那里注释与 `Mon.pending()`）。
         onDefeat: onDefeat,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
+        attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
         //   genOf(chr)      = 这个角色会实例化哪些通用块（id 数组；不建任何状态、只读配置）
@@ -9038,6 +9058,8 @@
         let _mechBlocked = false;   // v365 B3：声明判定「本条不可施放」时为 true（替代旧 mo 的 _moOK）
         if (_mech.size && window.Mech) {
           _mechThisHit.length = 0;   // ★ v410：本事件「声明侧要求作用于本击」的 buff id 收集器（`buff[].thisHit`）
+          // ★ v505（J-72）：本事件「实际附加」记账清零（`target`/`targets` 写层时 push，见 `_applyTargetStep`）
+          if (Mech.attachClear) Mech.attachClear();
           _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）

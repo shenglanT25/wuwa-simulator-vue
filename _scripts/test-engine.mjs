@@ -29486,6 +29486,78 @@ ${INJ}
   } catch (e) { n559 = "ERR " + e.message; }
   add("C559", "声明式附加对触发可见(v504)", c559, n559);
 
+  // ============================================================
+  //  C560 · v505（J-72）：**`target`/`targets` 步骤的实际附加**也要被「附加【X效应】后…」的触发看到
+  //    修的链路：v504 补的是「技能**声明**附加了什么」的第四来源（声明式 `say`），这里补的是另一半 ——
+  //    **已经真写进目标状态**的那种附加（`_applyTargetStep`）。第一个用户 = 千咲：
+  //    她的【虚湮效应】写在规则 ②的 `target:{name:"虚湮效应", add:1, effect:true}` 里
+  //    （技能字段没有 `applyEffect`），而秧秧·玄翎的固有【羽誓】判据是 `when.effAny:["虚湮效应"]`
+  //    ⇒ 修前「千咲每 2 秒真的往目标身上写一层虚湮，羽誓一层都不叠」。
+  //    断言（四臂，同一套轴）：
+  //      ① 千咲 C0（附加 ICD 2s）：羽誓 **2 层**（0.50）→ 末次 z21 吃到 `yy_gy_yushi`
+  //      ② 千咲 C4（附加 ICD 1s）：羽誓 **3 层**（0.75）—— 层数跟着**千咲自己的 ICD** 走，
+  //         不是「每击都算一次附加」（若实现不看 ICD，两臂会一样）
+  //      ③ 无千咲：羽誓 **0 层**、不吃、伤害回到低值 —— 「实际附加」不能凭空产生
+  //      ④ 目标已有层数 ≠ 附加：t=5.6 时目标身上有 **3 层虚湮**（恒守之誓 deep=1.30 为证），
+  //         但羽誓窗口（4s）早过期 ⇒ z21 这一击 **不吃** 羽誓 —— 「读到目标有层数」不算「本次附加」
+  //      ⑤ 源码：`_evAttach` 只有**一个**收集点（`_applyTargetStep` 的 `add > 0` 门槛）、
+  //         每个事件开头 `Mech.attachClear()` 一处清零、`when.effAny`/`when.applied` 各一处读取；
+  //         数据侧羽誓规则 = `phase:"after"`（pre 档按队伍顺序执行，读它会把结果挂在队伍排序上）
+  //    口径：`r.buffs` 的 `yy_gy_yushi` 值是 **1 层 0.25**（`stack.羽誓`），末次事件命中**之前**的快照
+  //      ⇒ 观测行自己那一层不计入（D149/D301 同源）。
+  // ============================================================
+  let c560 = false, n560 = "";
+  const eq560 = (x, y) => Math.abs(x - y) < 1e-9;   // 本断言自己的等值判据（外层 `near` 不在本作用域）
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['千咲','秧秧·玄翎'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var bakQ = ((ECHO_CONFIG['千咲']||{}).chain)||0, bakY = ((ECHO_CONFIG['秧秧·玄翎']||{}).chain)||0;
+      function go(withQX, qxChain, late){
+        (ECHO_CONFIG['千咲'] = ECHO_CONFIG['千咲']||{}).chain = qxChain||0;
+        (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = 0;
+        var ax = [];
+        if (withQX) ax.push(mk(0.5,'千咲','a01'));
+        if (late) {
+          ax.push(mk(1.0,'秧秧·玄翎','a01'), mk(5.6,'秧秧·玄翎','z21'));
+        } else {
+          ax.push(mk(1.0,'秧秧·玄翎','a01'), mk(1.5,'秧秧·玄翎','a01'), mk(2.6,'秧秧·玄翎','a01'), mk(4.0,'秧秧·玄翎','z21'));
+        }
+        var r = runSimulation(ax, null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id==='yy_gy_yushi'; })[0]||null;
+        var z = (r.hits||[]).filter(function(h){ return h.sid==='z21'; })[0]||{};
+        return { v: b?b.value:0, zHas: (z.buffIds||[]).indexOf('yy_gy_yushi')>=0, zDmg: z.dmg||0,
+                 deep: (z.detail && z.detail.deepMult) || 0 };
+      }
+      var out = { a: go(true,0,false), b: go(true,4,false), c: go(false,0,false), d: go(true,0,true) };
+      (ECHO_CONFIG['千咲'] = ECHO_CONFIG['千咲']||{}).chain = bakQ;
+      (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = bakY;
+      return JSON.stringify(out);
+    })()`));
+    const src560 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dsrc560 = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
+    const push560 = (src560.match(/_evAttach\.push\(/g) || []).length;
+    const clr560 = (src560.match(/if \(Mech\.attachClear\) Mech\.attachClear\(\);/g) || []).length;   // 调用点（注释里的名字不算）
+    const rdA560 = (src560.match(/for \(const _a1 of _evAttach\)/g) || []).length;
+    const rdB560 = (src560.match(/for \(const _a2 of _evAttach\)/g) || []).length;
+    const gate560 = src560.indexOf("if (add > 0) _evAttach.push(String(name));") >= 0;
+    const after560 = dsrc560.indexOf('on: "hit", phase: "after", anyChr: true, when: { effAny: ["虚湮效应"] }, icd: 1,') >= 0;
+    c560 = eq560(o.a.v, 0.50) && o.a.zHas
+      && eq560(o.b.v, 0.75) && o.b.zHas && o.b.zDmg > o.a.zDmg
+      && eq560(o.c.v, 0) && !o.c.zHas && o.c.zDmg < o.a.zDmg
+      && eq560(o.d.v, 0) && !o.d.zHas && eq560(o.d.deep, 1.30)
+      && push560 === 1 && clr560 === 1 && rdA560 === 1 && rdB560 === 1 && gate560 && after560;
+    n560 = "①千咲C0：羽誓=" + o.a.v.toFixed(4) + "（" + Math.round(o.a.v/0.25) + " 层）、末次 z21 吃=" + o.a.zHas
+      + "、z21 " + o.c.zDmg.toFixed(6) + "(无千咲) → " + o.a.zDmg.toFixed(6)
+      + "｜②千咲C4(ICD 1s)：" + o.b.v.toFixed(4) + "（" + Math.round(o.b.v/0.25) + " 层）、z21 " + o.b.zDmg.toFixed(6)
+      + "｜③无千咲：羽誓=" + o.c.v.toFixed(4) + "、吃=" + o.c.zHas + "、z21 " + o.c.zDmg.toFixed(6)
+      + "｜④已有层数≠附加（t=5.6 目标 3 层虚湮 deep=" + o.d.deep.toFixed(2) + "）：羽誓=" + o.d.v.toFixed(4)
+      + "、z21 吃=" + o.d.zHas
+      + "｜⑤源码：_evAttach 收集点 " + push560 + " 处、attachClear " + clr560 + " 处、effAny/applied 各 " + rdA560 + "/" + rdB560
+      + " 处、add>0 门槛=" + gate560 + "、羽誓规则 phase=after=" + after560;
+  } catch (e) { n560 = "ERR " + e.message; }
+  add("C560", "target实际附加对触发可见(J-72/v505)", c560, n560);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
