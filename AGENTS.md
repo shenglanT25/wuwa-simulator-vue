@@ -69,6 +69,7 @@ node _scripts\verify-all.mjs --tag vNNN --json
 - **★ 两条预设基线一位未动**：**1,089,427 / 2,298,013**（账本 = `BASELINE.plan_zanfei`；**2,339,258 是 v503 之前的旧值，勿沿用**）；卡网 **1173/1173 漂移 0**；指纹 `--vs-archive` `_backup\v504\post\fp-archive-5cd9f74.json` **差异 0** = **条件不达**（预设队无「千咲+秧秧·玄翎」）。
 - **反向自证（打在引擎上）**：`if (false && add > 0)` ⇒ **失败 1 项／557**（只 C560，**C559 仍绿** = 两半独立）；还原后 `git diff` 无删行、无 REV 残留。
 - **验收**：`verify-all --tag v505` ⇒ **9 通过 / 0 失败 / 1 跳过 · 33.3s**（`test-engine` **556 → 557**（+C560））；跳过 = `test-engine@sandbox`（需独立受限令牌子会话，**跳过≠通过**）。
+- **两档串行**：完全访问档 557 项 / exit 0；沙箱档子会话 `86c9a8c1be74ec79f1`（`workspace-write`）⇒ **`全部通过 (557 项)` / EXIT=0 / FAIL 0**（跑后 html `C1270223…041B0C` / 1,035,869 B 逐位未变；**唯一跳过 = C454 的 CLI 子判据 `EPERM spawnSync`，跳过≠通过**）。提交后拍 `_backup\v505\post\fp-archive-5b5f293.json` ⇒ `verify-all --tag v505-post` **9 通过 / 0 失败 / 0 跳过 · 37.6s**；提交 `5b5f293`（6 files / +132 / −7）。
 - **登记**：**J-72 结案**；仍挂 **J-71**（卡级成对轴 `穗穗@c0 × 菲比`，需 `baseline-gen`）｜**J-73**（`skillEffectNames`/`onAny` 侧是否与 `_match` 统一，静态条目面需先量）。**其他角色单项漏配与偏移批次不在本批**。
 - 纪律 26 号 **§4.111 / D376~D378**；报告 `_work\v505-target附加触发.md`；112 号 **§7.28**。
 
