@@ -29707,7 +29707,8 @@ ${INJ}
   //      ② z51 单独（0 链，虚湮基础上限 3）→ **3 层**（= 至上限）
   //      ③ **上限是动态的**：先 变1（触发 C3 的 `effcap_yyxl` +3 ⇒ 上限 6）再 z51 → **6 层**
   //      ④ **「至上限」是补满不是叠加**：先 z21 铺 2 层再 z51 → 仍是 **3 层**（不是 2+99）
-  //      ⑤ **红线**：`e01`（共鸣技能·剑式流转·苍，风我同频那一半）单独施放 → **0 层**（本批不碰风我同频）
+  //      ⑤ **红线（v510 起收窄）**：**没有**风我同频时 `e01`（共鸣技能·剑式流转·苍）单独施放 → **0 层**；
+  //         「有风我同频 → 附加 6 层」那一半在 v510 落地，见 C564 ③④（D389：上一批的红线本批转正例、只留「条件不满足就不发生」这半边）
   //      ⑥ 层数真的进乘区：z51 在 6 层上限下 > 在 3 层上限下 > 0（deep 与 defPerStack 都读 targetState）
   //      ⑦ 数据/规则：`变1` 有 `applyEffect:"虚湮效应", applyStacks:1`；`DATA_STATES` 里有且只有一条
   //         `phase:"beforeHit" + when.skill==="z51" + target{虚湮效应, add:99, effect:true}`（`add:99` 靠 `stackAdd` 夹上限）
@@ -29750,10 +29751,79 @@ ${INJ}
       + "｜②z51 单独 → " + o.z51.stk + " 层（须 3 = 0 链上限）、伤害 " + o.z51.z51.toFixed(6)
       + "｜③变1(→上限6) 后 z51 → " + o.cap6.stk + " 层（须 6）、伤害 " + o.cap6.z51.toFixed(6)
       + "｜④先铺 2 层再 z51 → " + o.top.stk + " 层（须 3，补满不叠加）"
-      + "｜⑤红线 e01（风我同频）→ " + o.e01.stk + " 层（须 0）"
+      + "｜⑤红线 无风我同频时 e01 → " + o.e01.stk + " 层（须 0）"
       + "｜⑥字段 变1=" + (o.fld[0] || '空') + "/" + o.fld[1] + "｜⑦至上限规则命中=" + o.rg + " 条";
   } catch (e) { n563 = "ERR " + e.message; }
   add("C563", "秧秧变1附加/解放至上限(J-77/v509)", c563, n563);
+
+  // ============================================================
+  //  C564 · v510（J-78）：秧秧·玄翎 固有【一生一器】的 **风息相依 → 风我同频 → 剑式流转·苍/羽附加 6 层**
+  //    原文（`_scripts\_appfeng-cache\1610.json` 固有·一生一器，逐字五句）：
+  //      「附近队伍中的角色对目标附加【虚湮效应】时，秧秧·玄翎获得1层风息相依，风息相依获得间隔1秒，
+  //       最多叠加6层。风息相依叠加至6层时，秧秧·玄翎移除全部风息相依，并获得风我同频。
+  //       拥有风我同频时，秧秧·玄翎施放共鸣技能·剑式流转·苍或共鸣技能·剑式流转·羽时，召唤释羽·玄翎，
+  //       为目标附加6层【虚湮效应】。拥有风我同频时，无法获得风息相依。召唤释羽·玄翎后，移除风我同频状态。」
+  //    改前实测：**全链 0 条**（`fengxi`/`fengwo` 两个 res 都不存在）。
+  //    断言（六个臂 + 数据形状）：
+  //      ① 6 次「附加虚湮」→ 风息相依清零、风我同频 = **true**
+  //      ② 转化后再附加 → 风息相依**仍是 0**（「拥有风我同频时，无法获得风息相依」）
+  //      ③ 有风我同频时施放 `e01` → 目标**新挂 6 层**（层数早已过期 ⇒ 从 0 起算）、风我同频被**消耗**
+  //      ④ 只有 3 层风息时施放 `e01` → **不挂**（0 层）、风我同频 false ——「实际没满 6 层就什么也不发生」
+  //      ⑤ **队伍通路**：全部由**千咲**的 `target` 直挂驱动（`anyChr` + v505 的 `_evAttach`）也能叠到 6 层
+  //      ⑥ `a01` 不消耗风我同频（只有剑式流转·苍/羽两支触发）
+  //      ⑦ 数据：`res.fengxi`(max 6) / `res.fengwo`(flag) 存在；三条规则逐字（`after`+anyChr+effAny+icd:1+`!res.fengwo`；
+  //         `after`+anyChr+`res.fengxi>=6`+set；`pre`+skills=[e01,e11]+`res.fengwo`+target add 6+set false）
+  // ============================================================
+  let c564 = false, n564 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['秧秧·玄翎','千咲'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(ax, chain){
+        (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = chain||0;
+        var r = runSimulation(ax, null);
+        var m = (r.mech||{})['秧秧·玄翎'] || {};
+        return { stk: ((r.targetState||{})['虚湮效应']||{}).stacks||0, fx: m.fengxi, fw: m.fengwo };
+      }
+      var Z = '秧秧·玄翎';
+      var six = [mk(1,Z,'变1'), mk(3,Z,'z21'), mk(5,Z,'z31'), mk(7,Z,'a04'), mk(9,Z,'a14'), mk(11,Z,'z21')];
+      var q6 = []; for (var i=0;i<6;i++) q6.push(mk(1+i*2,'千咲','a01'));
+      var out = {};
+      out.six     = go(six, 0);                                   // ① 转化
+      out.sixAtt  = go(six.concat([mk(13,Z,'a14')]), 0);          // ② 转化后不能再获得
+      out.fw      = go(q6.concat([mk(40,Z,'e01')]), 0);           // ③ 有风我同频 → e01 新挂 6 层 + 消耗
+      out.nofw    = go(q6.slice(0,3).concat([mk(40,Z,'e01')]), 0);// ④ 风息不足 → 不挂
+      out.qian    = go(q6.concat([mk(40,Z,'a01')]), 0);           // ⑤ + ⑥ 千咲驱动 / a01 不消耗
+      var st = DATA_STATES[Z] || {};
+      out.res = [!!(st.res||{}).fengxi, ((st.res||{}).fengxi||{}).max, !!(st.res||{}).fengwo, !!((st.res||{}).fengwo||{}).flag];
+      out.r1 = (st.rules||[]).filter(function(r){
+        return r.phase==='after' && r.anyChr && r.when && r.when.effAny && r.icd===1 && /fengwo/.test(r.if||'') && r.gain && r.gain.fengxi===1;
+      }).length;
+      out.r2 = (st.rules||[]).filter(function(r){
+        return r.phase==='after' && r.anyChr && /fengxi\\s*>=\\s*6/.test(r.if||'') && r.set && r.set.fengwo===true;
+      }).length;
+      out.r3 = (st.rules||[]).filter(function(r){
+        return r.phase==='pre' && r.when && (r.when.skills||[]).join()==='e01,e11' && /fengwo/.test(r.if||'')
+          && r.target && r.target.name==='虚湮效应' && Number(r.target.add)===6 && r.set && r.set.fengwo===false;
+      }).length;
+      return JSON.stringify(out);
+    })()`));
+    c564 = o.six.fx === 0 && o.six.fw === true
+      && o.sixAtt.fx === 0 && o.sixAtt.fw === true
+      && o.fw.stk === 6 && o.fw.fw === false
+      && o.nofw.stk === 0 && o.nofw.fw === false
+      && o.qian.fw === true
+      && o.res[0] && o.res[1] === 6 && o.res[2] && o.res[3]
+      && o.r1 === 1 && o.r2 === 1 && o.r3 === 1;
+    n564 = "①6 次附加 → 风息相依 " + o.six.fx + "、风我同频 " + o.six.fw + "（须 0 / true）"
+      + "｜②转化后再附加 → 风息相依 " + o.sixAtt.fx + "（须仍 0）"
+      + "｜③有风我同频时 e01 → 目标 " + o.fw.stk + " 层（须 6）、风我同频 " + o.fw.fw + "（须已消耗）"
+      + "｜④只有 3 层风息时 e01 → " + o.nofw.stk + " 层（须 0）、风我同频 " + o.nofw.fw
+      + "｜⑤千咲 target 直挂驱动 → 风我同频 " + o.qian.fw + "（a01 不消耗：须仍 true）"
+      + "｜⑦res fengxi=" + o.res[0] + "/max " + o.res[1] + "、fengwo=" + o.res[2] + "/flag " + o.res[3]
+      + "、三条规则 " + o.r1 + "/" + o.r2 + "/" + o.r3;
+  } catch (e) { n564 = "ERR " + e.message; }
+  add("C564", "秧秧风息相依→风我同频(J-78/v510)", c564, n564);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
