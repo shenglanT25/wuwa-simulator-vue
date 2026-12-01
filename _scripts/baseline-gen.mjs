@@ -6591,7 +6591,7 @@ function unitBasis(engine, cn, key) {
     return JSON.stringify({ baseCrit: c.crit, baseCdm: c.cdm, wpCrit: wp.crit || 0, wpCdm: wp.cdm || 0,
       brkCrit: b.crit || 0, brkCdm: b.cdm || 0,
       targetLevel: targetLevel(), targetDefUp: targetDefenseUp(), charTerm: 800 + 8 * 90,
-      // ★ v496（D344）：防御项不再在本脚本里复刻 `1592 × (等级+120)/220`，直接读引擎唯一出处
+      // ★ v496（D344）：防御项不再在本脚本里复刻「1592 × (等级+120)/220」，直接读引擎唯一出处
       defTermNow: targetDefenseTerm() });
   })(${JSON.stringify(key)})`));
   // ★ v390 B12：突破属性六项里的「暴击 8% / 爆伤 16%」也进 Engine.Damage.hit 的双爆累加器

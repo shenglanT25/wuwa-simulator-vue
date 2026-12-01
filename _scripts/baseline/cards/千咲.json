@@ -5,14 +5,14 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-11-24T19:15:30.879Z",
+ "generatedAt": "2026-12-01T17:44:46.363Z",
  "engine": {
-  "git": "3d66861",
+  "git": "fbac168",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "b7f84f07ec346cb7d5d42f75f7bf09f5dd00cdf698ded7506926f9577bc00e41",
+  "htmlSha": "6960f72afca449b7defd699c49bd98d70fba4a94265395aa1b4c677c9c94ef54",
   "testBaseline": {
    "plan_jin": 1089427,
-   "plan_zanfei": 2339258
+   "plan_zanfei": 2298013
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1429,17 +1429,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 63135.595,
+    "targetDmg": 56114.728,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 447.38,
-      "dmg": 63135.595,
+      "mult": 397.63,
+      "dmg": 56114.728,
       "auto": 0
      }
     ],
-    "soloDmg": 51610.423,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__2_elem_7",
@@ -1449,7 +1449,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.223310939,
+    "ratio": 1.223310955,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1841,17 +1841,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 52166.937,
+    "targetDmg": 46365.817,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 447.38,
-      "dmg": 52166.937,
+      "mult": 397.63,
+      "dmg": 46365.817,
       "auto": 0
      }
     ],
-    "soloDmg": 51610.423,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "targetBuffIds": [
      "wp:zan:0",
@@ -1860,7 +1860,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.010782977,
+    "ratio": 1.010782978,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

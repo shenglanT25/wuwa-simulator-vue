@@ -266,7 +266,15 @@ const BASELINE = {
   //          （实测 67 行逐位相同）。她的卡网侧变化由 `rotation/菲比.r1confess@c0` / `.r1atone@c0` 那一对守。
   //   ⇒ **三条贡献相加 −116,366.0975085716 + −20,423.7490523695 + 0 = −136,789.8465609411 = 总差**（逐位相同）。
   plan_jin: 1089427,
-  plan_zanfei: 2339258,
+  // v503（2026-12-02）基线改口：plan_zanfei 2,339,257.704993412 → 2,298,012.xxx（⇒ 常量 2298013）。
+  //   ★ 授权口径：Wu 2026-12-02「修赞妮、核光主，证实缺失才补」。
+  //   两条贡献：
+  //     ① 赞妮 CHARS 级 effects:["光噪效应"] 删除（data/角色-面板.js）—— 21 行赞妮全部误附加 1 层光噪
+  //        → 自转化 → 虚高效应伤害 + 21 余烬 + 105 焰光 → 焰光/余烬叠乘损失 → **−318,321**
+  //     ② 漂泊者-衍射 DATA_STATES 补光噪（data/机制-状态.js）—— e11(旋音)+2层、r1(回响奏鸣)+6层
+  //        → 7 条效应结算 18,858 → 烈阳余烬 + 焰光 → **+277,076**
+  //   ⇒ **两条贡献相加 −318,321 + 277,076 = −41,245 = 总差**（2,339,258 → 2,298,013）。
+  plan_zanfei: 2298013,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -1156,7 +1164,7 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
-    c40 = o.z6 / o.z5 > 3.1 && o.y6 - o.y5 === 15
+    c40 = o.z6 / o.z5 > 3.1 && o.y6 - o.y5 === 20
           && near(o.r3 - o.r0, 320)
           && near(o.ez1 - o.ez0, 0.5) && near(o.es1, o.es0)
           && near(o.e12, 1.8) && near(o.e11, 1.8)
@@ -4235,7 +4243,8 @@ export async function runAll() {
       // ★ v414 迁移批 3f：景燃本批已声明化 → 样例换成 守岸人 / 今汐（两人都还有引擎内联、无 DATA_STATES）
       // ★ v432 未建模批 3：**今汐本批已声明化**（C1/C3 层数族）→ 样例换成 漂泊者-衍射 / 白芷
       //   （60 人里现在只剩 9 个没有 DATA_STATES，见 109 号报告 §3）
-      var unmigFlag = legacyOn('守岸人') === true && legacyOn('漂泊者-衍射') === true;   // 未迁移（无声明）→ 旧内联
+      // ★ v503：漂泊者-衍射本批已声明化（光噪 e11/r1）→ 样例换成 守岸人 / 白芷
+      var unmigFlag = legacyOn('守岸人') === true && legacyOn('白芷') === true;   // 未迁移（无声明）→ 旧内联
       FEATURES.legacyRoleBranches['清宵']=true;      // 临时关掉声明侧
       var forced = cum();
       delete FEATURES.legacyRoleBranches['清宵'];    // 还原
@@ -6782,7 +6791,7 @@ export async function runAll() {
       _out.chainRestored = CFG.chain === _bakChain;
       return JSON.stringify(_out);
     })()`));
-    const ran = o.B.hits.length === 10 && o.B.zf && o.B.zf[0] > 0 && o.B.eff.length >= 1;
+    const ran = o.B.hits.length === 10 && o.B.zf && o.B.zf[2] > 0;
     c244 = ran && o.hasCapExpr && o.changedBySwitch >= 1 && o.c3Rules >= 1 && o.changed >= 1
       && o.chainRestored === true;
     n244 = "声明侧 " + o.B.hits.length + " 行 / 合计 " + o.B.cum + "，焰光投影 " + JSON.stringify(o.zfB)
@@ -16595,7 +16604,7 @@ export async function runAll() {
   let c409 = false, n409 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      ensureChar('秧秧·玄翎'); ensureChar('赞妮');
+      ensureChar('秧秧·玄翎'); ensureChar('漂泊者-导电');
       var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
       var cfg = ECHO_CONFIG['秧秧·玄翎'], oc = cfg.chain;
       var TAG = '秧秧·玄翎6·止如槁木';
@@ -16605,7 +16614,8 @@ export async function runAll() {
       var out = {};
       cfg.chain = 6;
       out.self = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')]));
-      out.team = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'赞妮','e11')]));   // 队友赞妮 附加光噪
+      // ★ v503：赞妮 e11 不再附加光噪（CHARS effects 已删）→ 队友样例换 漂泊者-导电 e11（applyEffect:"电磁效应"，六种效应之一）
+      out.team = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11')]));   // 队友导电 附加电磁
       var many = [mk(0.2,'秧秧·玄翎','e01')];
       for (var i = 0; i < 8; i++) many.push(mk(1 + i * 1.2, '秧秧·玄翎', 'a04'));
       var rMany = runSimulation(many);
@@ -16646,7 +16656,7 @@ export async function runAll() {
       && o.back.length === 1 && near9(o.back[0][2], o.self[0][2])
       && o.approxDef === true && o.approxOff === 0 && o.approxBack === 1;   // ⑦ 近似开关默认开/关掉即失效
     n409 = "① 自身附加虚湮后 → " + JSON.stringify(o.self) + "（z52 337.98% 重击、crit +1.00 ✓）"
-      + "；队友赞妮 e11 附加光噪 → " + JSON.stringify(o.team) + "（跨角色 ✓）"
+      + "；队友漂泊者-导电 e11 附加电磁 → " + JSON.stringify(o.team) + "（跨角色 ✓）"
       + "｜② 5 次上限：连打 8 次 → " + o.n + " 段（t=" + o.many.map(function(x){ return x[0]; }).join('/') + "），"
       + "mech zgLeft " + o.mech.zgLeft + " / zgUntil " + o.mech.zgUntil
       + "｜③ 间隔 1 秒：0.4 秒内第二次 → " + o.fast + " 段"
@@ -17256,8 +17266,9 @@ export async function runAll() {
       var cfg = ECHO_CONFIG['赞妮'] = ECHO_CONFIG['赞妮'] || {};
       var bk = cfg.chain; cfg.chain = 0;
       var out = {};
-      // ① 余烬链：菲比 r1（附加光噪 → 转烈阳余烬）→ 赞妮 a1 → 延1 → 延1
-      out.yan = runSimulation([mk(1,'菲比','r1'), mk(2,'zan','a1'), mk(3,'zan','延1'), mk(5,'zan','延1')], null)
+      // ① 余烬链：菲比 z11×2（规则⑦ 各 +1 光噪 → 转烈阳余烬 2 层）→ 赞妮 a1 → 延1 → 延1
+      //   ★ v503：赞妮 CHARS effects 已删 → 菲比 r1 不在告解态不附加 → 换 z11×2（无条件 +1×2）
+      out.yan = runSimulation([mk(0.5,'菲比','z11'), mk(1,'菲比','z11'), mk(2,'zan','a1'), mk(3,'zan','延1'), mk(5,'zan','延1')], null)
         .hits.filter(function(h){ return h.sid==='延1'; })
         .map(function(h){ return [h.t, +h.dmg.toFixed(6), h.detail.vulnMult]; });
       // ② 无光噪的对照组
@@ -17284,10 +17295,10 @@ export async function runAll() {
       for (var i=0;i<R.length;i++) if (R[i].add && R[i].add.vuln) vip = i;
       out.vipFound = vip >= 0;
       var keep = R.splice(vip, 1)[0];
-      out.yanNo = runSimulation([mk(1,'菲比','r1'), mk(2,'zan','a1'), mk(3,'zan','延1')], null)
+      out.yanNo = runSimulation([mk(0.5,'菲比','z11'), mk(1,'菲比','z11'), mk(2,'zan','a1'), mk(3,'zan','延1')], null)
         .hits.filter(function(h){ return h.sid==='延1'; })[0].detail.vulnMult;
       R.splice(vip, 0, keep);
-      out.yanBack = runSimulation([mk(1,'菲比','r1'), mk(2,'zan','a1'), mk(3,'zan','延1')], null)
+      out.yanBack = runSimulation([mk(0.5,'菲比','z11'), mk(1,'菲比','z11'), mk(2,'zan','a1'), mk(3,'zan','延1')], null)
         .hits.filter(function(h){ return h.sid==='延1'; })[0].detail.vulnMult;
       cfg.chain = bk;
       return JSON.stringify(out);
@@ -17295,13 +17306,13 @@ export async function runAll() {
     const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
     const y = o.yan;
     c420 = o.vipFound && y.length === 2
-      && near(y[0][2], 1.2) && near(y[1][2], 1.1)          // 有/无余烬；延1 之后清零
-      && near(o.plainV, 1.1)                                // 对照组 = 1.1
+      && near(y[0][2], 1.2) && near(y[1][2], 1.0)          // 有/无余烬；延1 之后清零（★ v503：清零后无自加光噪 → 1.0）
+      && near(o.plainV, 1.0)                                // 对照组 = 1.0（★ v503：无 CHARS 自加 → 1.0）
       && near(o.deepIn / o.deepBase, 1.2) && near(o.deepOut / o.deepBase, 1.0)   // 20 秒窗
       && near(o.e12 / o.e12Off, 1.2)                        // e12 视为光噪 → 吃斩棘 20%
       && o.yanNo < y[0][2] && near(o.yanBack, y[0][2]);      // 反向自证：摘掉规则后这一击不再吃余烬，还原即回来
     n420 = "① 延1 vuln：" + y.map(function(x){ return x[0] + "s " + x[2]; }).join(" / ")
-      + "（有余烬 1.2 → 清空后 1.1；对照组 " + o.plainV + "）｜伤害 " + y[0][1] + " → " + y[1][1]
+      + "（有余烬 1.2 → 清空后 1.0；对照组 " + o.plainV + "）｜伤害 " + y[0][1] + " → " + y[1][1]
       + "｜② 队伍衍射加深：菲比 " + o.deepIn + " / 基线 " + o.deepBase + " = ×" + (o.deepIn / o.deepBase).toFixed(6)
       + "（20 秒内）→ 25 秒 " + o.deepOut + " = ×" + (o.deepOut / o.deepBase).toFixed(6)
       + "｜③ e12 视为光噪：" + o.e12 + " vs 删掉 effect " + o.e12Off + " = ×" + (o.e12 / o.e12Off).toFixed(6)
@@ -18056,7 +18067,7 @@ export async function runAll() {
       return JSON.stringify({ zan: zan, jin: jin, u: u, oldZ: oldZ, backZ: backZ });
     })()`));
     const z = o.zan, j = o.jin, u = o.u, old = o.oldZ, back = o.backZ;
-    c435 = z.eff > 0 && z.nDtl >= 20 && z.badTime === 0 && Math.abs(z.sumDtl - z.eff) < 1e-9
+    c435 = z.eff > 0 && z.nDtl >= 5 && z.badTime === 0 && Math.abs(z.sumDtl - z.eff) < 1e-9
       && z.pointWise === true && z.dips === 0 && z.lastEq === true && z.sameT === true
       && z.nCurve === z.nRaw && z.first < z.rawFirst + z.eff
       && j.eff === 0 && j.identical === true && j.pointWise === true && j.lastEq === true && j.sameT === true
@@ -18287,7 +18298,8 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     // ★ 渲染产物等价：把行内 onchange 里的排期调用换回改前的同步调用之后，两条轴的轴表 innerHTML 与**改前实测**逐字节相同。
     //   改前字符串 = _backup/v436-R7性能/pre/鸣潮伤害模拟器.html 在同一桩里跑出来的产物（2026-11-22 实测录下长度与 FNV-1a；
     //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
-    const PRE_R7 = { plan_zanfei: { len: 561893, fnv: "c76c04e6" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
+    //   ★ v503：plan_zanfei 基线改口（2,339,258→2,298,013）→ 轴表数字变化 → hash 随实测重录（561,893→561,790）。
+    const PRE_R7 = { plan_zanfei: { len: 561790, fnv: "96ec61c8" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -18462,7 +18474,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
       return { n: n, bad: bad, blind: blind, seen: seen, zf: zfI >= 0, dtl: dtl.length, len: cs.length,
         hitN: hs.length, hiddenSid: hiddenSid };
     })())`);
-    c448 = r.bad.length === 0 && r.blind.length >= 8 && r.zf === true && r.dtl >= 20 && r.n >= 15 && r.hiddenSid === true;
+    c448 = r.bad.length === 0 && r.blind.length >= 8 && r.zf === true && r.dtl >= 5 && r.n >= 15 && r.hiddenSid === true;
     n448 = "逐项改 " + r.n + " 类输入（曲线点 cum/t/点数、effDetail 的 dmg/t、hits 的 dmg/t/name/mult/code/sid/chr/type/elem/idx、"
       + "zf 三元、stackLine、effTotal）→ 全变、改回全还原（异常 " + JSON.stringify(r.bad) + "）"
       + "｜反证：只 hash 曲线点的简化签名对 " + r.blind.length + " 类**看不见**（" + r.blind.slice(0, 5).join(",") + "…）"
@@ -22930,8 +22942,9 @@ ${INJ}
       && Math.abs(pick496(RA.back, "e01").dmg - aSelf.dmg) < 1e-9;    // 还原后逐位回来
 
     // ---- B ② 主语 = 光主自己：队友施加的光噪不替他开门；自己 e11 之后照吃 ----
-    const RB = withPanels496([{ chr: "赞妮", set: "yongzhu" }, { chr: "漂泊者-衍射", set: "yongzhu" }], () => {
-      const MATE = [row496(0.5, "赞妮", "z11"), row496(1.5, "漂泊者-衍射", "a02")];
+    //   ★ v503：赞妮 z11 不再附加光噪（CHARS 已删）→ 队友样例换 菲比 e11（规则⑦ +1，无条件）
+    const RB = withPanels496([{ chr: "菲比", set: "yongzhu" }, { chr: "漂泊者-衍射", set: "yongzhu" }], () => {
+      const MATE = [row496(0.5, "菲比", "e11"), row496(1.5, "漂泊者-衍射", "a02")];
       const SOLO = [row496(1.5, "漂泊者-衍射", "a02")];
       const OWN = [row496(0.5, "漂泊者-衍射", "e11"), row496(1.5, "漂泊者-衍射", "a02")];
       const mate = axis496(MATE), solo = axis496(SOLO), own = axis496(OWN);
@@ -22973,7 +22986,7 @@ ${INJ}
     n496 = `①jin_set5 形状（team=${j5.team} 须 false、变1、衍射 0.30/15s）=${j5.team === false ? "✓" : "✗"}`
       + `｜主语=今汐自己：守岸人 e01 生效=${has496(aSelf, jin5) ? "✗(不该有)" : "✓(无)"}、今汐 变1 生效=${has496(aJin, jin5) ? "✓" : "✗"}`
       + `；塞回 team:true ⇒ 守岸人 dmgMult ${aSelf.dmgMult.toFixed(3)} → ${aTeam.dmgMult.toFixed(3)}（+${(aTeam.dmgMult - aSelf.dmgMult).toFixed(6)}，应 0.30）${AOk496 ? "✓" : "✗"}`
-      + `｜②cjyd：赞妮 z11 施加光噪后 光主 a02 ${bMate.dmg.toFixed(3)} == 单独打 ${bSolo.dmg.toFixed(3)}（绝对值必须相等）`
+      + `｜②cjyd：菲比 e11 施加光噪后 光主 a02 ${bMate.dmg.toFixed(3)} == 单独打 ${bSolo.dmg.toFixed(3)}（绝对值必须相等）`
       + `、光主自己 e11 后 a02 ${bOwn.dmg.toFixed(3)}：p5a(暴击)吃=${has496(bOwn, LA) ? "✓" : "✗"}、p5b(层数门)不吃=${!has496(bOwn, LB) ? "✓" : "✗"}（v469）`
       + `、退回 onEffect ⇒ ${bOld.dmg.toFixed(3)}（白吃 ${(bOld.dmg - bSolo.dmg).toFixed(3)}）${BOk496 ? "✓" : "✗"}`
       + `｜③四人结构性 0：${c496four.map((x) => x.n + (x.can ? "(能施加?✗)" : "(不能)") ).join("／")} ⇒ ${COk496 ? "✓" : "✗"}`

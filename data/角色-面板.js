@@ -16,7 +16,7 @@
 //     **不要再按角色写成 `*_bp_*` 增益**（v390 已把那 11 条手工增益全删）。
 
 window.DATA_CHARS = {
-  zan: { name:"赞妮", atk:437, crit:0.05, cdm:1.5, multi:"普攻/重击", elem:"衍射", role:"主C", wtype:"臂铠" , effects:["光噪效应"] ,"life":10775,"def":1136},
+  zan: { name:"赞妮", atk:437, crit:0.05, cdm:1.5, multi:"普攻/重击", elem:"衍射", role:"主C", wtype:"臂铠" ,"life":10775,"def":1136},
   fei: { name:"菲比", atk:412, crit:0.05, cdm:1.5, multi:"普攻/重击", elem:"衍射", role:"辅助", wtype:"音感仪" ,"life":10825,"def":1258},
   shou:{ name:"守岸人", atk:287, crit:0.05, cdm:1.5, multi:"普攻", elem:"衍射", role:"辅助", wtype:"音感仪" ,"life":16712,"def":1099},
   chun:{ name:"椿",     atk:450, crit:0.05, cdm:1.5, multi:"普攻",  elem:"湮灭", role:"主C", wtype:"迅刀" ,"life":10325,"def":1161},
