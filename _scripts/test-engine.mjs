@@ -18299,7 +18299,8 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //   改前字符串 = _backup/v436-R7性能/pre/鸣潮伤害模拟器.html 在同一桩里跑出来的产物（2026-11-22 实测录下长度与 FNV-1a；
     //   比对脚本 .jxai/tmp/<会话>/fpconst2.mjs：pre 与「改后归一化」两份字符串 `same: true`，长度 561,893 / 389,578）。
     //   ★ v503：plan_zanfei 基线改口（2,339,258→2,298,013）→ 轴表数字变化 → hash 随实测重录（561,893→561,790）。
-    const PRE_R7 = { plan_zanfei: { len: 561790, fnv: "96ec61c8" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
+    //   ★ v503b：微光 target 状态行进轴表 → 渲染多 ~250 字符 → hash 随实测重录（561,790→562,040）。
+    const PRE_R7 = { plan_zanfei: { len: 562040, fnv: "df6f426c" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
