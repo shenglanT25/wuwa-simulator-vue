@@ -178,8 +178,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 469569,
-  "cumRaw": 469568.892,
+  "cum": 486243,
+  "cumRaw": 486242.719,
   "hits": [
    {
     "sid": "e12",
@@ -194,7 +194,7 @@
    {
     "sid": "z51",
     "idx": 2,
-    "dmg": 450994.768,
+    "dmg": 465275.99,
     "buffIds": [
      "wp:秧秧·玄翎:top:elem:ALL",
      "ylhc_p2",
@@ -205,11 +205,14 @@
    {
     "sid": "变1",
     "idx": 3,
-    "dmg": 5723.475,
+    "dmg": 8116.081,
     "buffIds": [
      "effcap_yyxl",
+     "wp:秧秧·玄翎:0",
      "wp:秧秧·玄翎:top:elem:ALL",
      "ylhc_p2",
+     "ylhc_p5a",
+     "ylhc_p5b",
      "yy_c4_atk",
      "yy_c6_vuln"
     ]

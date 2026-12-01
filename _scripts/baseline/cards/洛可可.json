@@ -5,9 +5,9 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-12-01T18:59:28.471Z",
+ "generatedAt": "2026-12-01T19:23:31.463Z",
  "engine": {
-  "git": "ecb7da3",
+  "git": "b59e6f4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
   "testBaseline": {

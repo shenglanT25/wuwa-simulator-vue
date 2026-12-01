@@ -5,9 +5,9 @@
  "canonKey": "秧秧·玄翎",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-12-01T18:59:32.438Z",
+ "generatedAt": "2026-12-01T19:23:35.316Z",
  "engine": {
-  "git": "ecb7da3",
+  "git": "b59e6f4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
   "testBaseline": {
@@ -381,13 +381,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 117141.498,
+     "dmg": 120850.906,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 117141.498,
+       "dmg": 120850.906,
        "auto": 0
       }
      ],
@@ -398,13 +398,13 @@
     },
     {
      "chain": 1,
-     "dmg": 117141.498,
+     "dmg": 120850.906,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 117141.498,
+       "dmg": 120850.906,
        "auto": 0
       }
      ],
@@ -415,13 +415,13 @@
     },
     {
      "chain": 2,
-     "dmg": 117141.498,
+     "dmg": 120850.906,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 117141.498,
+       "dmg": 120850.906,
        "auto": 0
       }
      ],
@@ -432,13 +432,13 @@
     },
     {
      "chain": 3,
-     "dmg": 322139.12,
+     "dmg": 332339.993,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 322139.12,
+       "dmg": 332339.993,
        "auto": 0
       }
      ],
@@ -450,13 +450,13 @@
     },
     {
      "chain": 4,
-     "dmg": 322139.12,
+     "dmg": 332339.993,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 322139.12,
+       "dmg": 332339.993,
        "auto": 0
       }
      ],
@@ -468,13 +468,13 @@
     },
     {
      "chain": 5,
-     "dmg": 322139.12,
+     "dmg": 332339.993,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 322139.12,
+       "dmg": 332339.993,
        "auto": 0
       }
      ],
@@ -486,13 +486,13 @@
     },
     {
      "chain": 6,
-     "dmg": 450994.768,
+     "dmg": 465275.99,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 450994.768,
+       "dmg": 465275.99,
        "auto": 0
       }
      ],
@@ -507,7 +507,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=322139.120 / c6=450994.768（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=332339.993 / c6=465275.990（共 3 档）"
   },
   {
    "id": "case/秧秧·玄翎/变1",
@@ -527,85 +527,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 5271.115,
+     "dmg": 5858.164,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 116.59,
-       "dmg": 5271.115,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "effcap_yyxl",
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 1,
-     "dmg": 5271.115,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 116.59,
-       "dmg": 5271.115,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "effcap_yyxl",
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 2,
-     "dmg": 5271.115,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 116.59,
-       "dmg": 5271.115,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "effcap_yyxl",
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 3,
-     "dmg": 5271.115,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 116.59,
-       "dmg": 5271.115,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "effcap_yyxl",
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 5723.475,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 116.59,
-       "dmg": 5723.475,
+       "dmg": 5858.164,
        "auto": 0
       }
      ],
@@ -613,18 +541,100 @@
       "effcap_yyxl",
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 5858.164,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 116.59,
+       "dmg": 5858.164,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "effcap_yyxl",
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 5858.164,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 116.59,
+       "dmg": 5858.164,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "effcap_yyxl",
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 5858.164,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 116.59,
+       "dmg": 5858.164,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "effcap_yyxl",
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 4,
+     "dmg": 6360.904,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 116.59,
+       "dmg": 6360.904,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "effcap_yyxl",
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c4_atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 5723.475,
+     "dmg": 6360.904,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 116.59,
-       "dmg": 5723.475,
+       "dmg": 6360.904,
        "auto": 0
       }
      ],
@@ -632,18 +642,20 @@
       "effcap_yyxl",
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c4_atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 5723.475,
+     "dmg": 6360.904,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 116.59,
-       "dmg": 5723.475,
+       "dmg": 6360.904,
        "auto": 0
       }
      ],
@@ -651,6 +663,8 @@
       "effcap_yyxl",
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c4_atk",
       "yy_c6_vuln"
      ]
@@ -659,7 +673,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=5723.475（共 2 档）"
+   "verifyNote": "链敏感：断点 c4=6360.904（共 2 档）"
   }
  ],
  "comps": [],

@@ -331,15 +331,15 @@ window.DATA_BUFFS = [
   //   ⚠ 这一条是「白名单漏通路」的实证：只按 `applyEffect`/`applyOffset` 现推会把千咲判成「不能施加」，
   //     实测 `rotation/千咲` 白名单档 **99,711→75,158（−24.62%）** = 把真收益删掉了（少算）。
   { id:"mlhy_p3a_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
-  { id:"mlhy_p3a", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31"], dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
+  { id:"mlhy_p3a", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31","变1"], dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
   { id:"mlhy_p3b_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
-  { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31"], dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
+  { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31","变1"], dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   // 羽落空尘之歌（虚湮/霜渐）
   { id:"ylhc_p2", chr:"*", fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },
   // v477：原文「角色为敌人添加【虚湮效应】时，获得【玄翎之羽】：**自身**暴击提升20%、重击伤害加成提升35%」⇒ 逐穿戴者 + 白名单。
   //   虚湮只有 秧秧·玄翎 能施加（`applyEffect:"虚湮效应"` 的 4 个技能）；本批实测 p5a/p5b **Δ0**（她的卡本来就走这条窗）。
-  { id:"ylhc_p5a", chr:"秧秧·玄翎", fromSet:"ylhc", skills:["a04","a14","z21","z31"], dur:15, zone:"crit", value:0.20, name:"羽落空尘之歌5件套·【玄翎之羽】暴击+20%(15s)", who:"套装" },
-  { id:"ylhc_p5b", chr:"秧秧·玄翎", fromSet:"ylhc", skills:["a04","a14","z21","z31"], dur:15, zone:"skilldeep", type:"重击", value:0.35, name:"羽落空尘之歌5件套·【玄翎之羽】重击+35%(15s)", who:"套装" },
+  { id:"ylhc_p5a", chr:"秧秧·玄翎", fromSet:"ylhc", skills:["a04","a14","z21","z31","变1"], dur:15, zone:"crit", value:0.20, name:"羽落空尘之歌5件套·【玄翎之羽】暴击+20%(15s)", who:"套装" },
+  { id:"ylhc_p5b", chr:"秧秧·玄翎", fromSet:"ylhc", skills:["a04","a14","z21","z31","变1"], dur:15, zone:"skilldeep", type:"重击", value:0.35, name:"羽落空尘之歌5件套·【玄翎之羽】重击+35%(15s)", who:"套装" },
   // v477：原文「角色为敌人添加【霜渐效应】时，获得【重明之羽】：自身每1%共鸣效率使**队伍中角色**攻击提升0.1%，上限25%」
   //   ⇒ 触发主语 = 穿戴者（白名单 = `applyEffect:"霜渐效应"`；卡网里只有 穗穗 用 a14 施加）、受益 = 全队（`scope:"team"` 保留）。
   //   ⚠ 「每 1% 共鸣效率 → 0.1%、上限 25%」这一半本批**不动**（现写法是常量 0.25 = 上限档），登记报告 §6。

@@ -29674,7 +29674,7 @@ ${INJ}
       && o['z21_3'].stk === 3 && o['z31_3'].stk === 3
       && o['a04_0'].stk === 1 && o['a14_0'].stk === 1
       && o['a04_3'].stk === 2 && o['a14_3'].stk === 2      // v508：普攻两支 C3 +1
-      && o['b1_0'].stk === 0 && o['b1_3'].stk === 0        // 红线：变奏仍不附加（留后续批）
+      && o['b1_0'].stk === 1 && o['b1_3'].stk === 1        // v509 起：变奏已附加 1 层（上一批的红线转正例）
       && near562(o['b1_3'].dmg, o['b1_0'].dmg)
       && o['z21_3'].dmg > o['z21_0'].dmg && o['z21_0'].dmg > 0
       && o['z31_3'].dmg > o['z31_0'].dmg && o['z31_0'].dmg > 0
@@ -29690,11 +29690,70 @@ ${INJ}
       + "｜④普攻 a04 层数 c0=" + o['a04_0'].stk + " c3=" + o['a04_3'].stk
       + "、a14 c0=" + o['a14_0'].stk + " c3=" + o['a14_3'].stk + "（须 1→2，v508）"
       + "、a04@c3 伤害=" + o['a04_3'].dmg.toFixed(6) + "、a14@c3 伤害=" + o['a14_3'].dmg.toFixed(6)
-      + "｜⑤红线 变1 层数 c0=" + o['b1_0'].stk + " c3=" + o['b1_3'].stk + "（须都是 0，变奏留后续批）"
+      + "｜⑤变1（v509 已接）层数 c0=" + o['b1_0'].stk + " c3=" + o['b1_3'].stk + "（须都是 1）"
       + "｜⑥字段 " + o.fld.map(function(x){ return x[0] + "=" + (x[1] || '空') + "/" + x[2]; }).join("、")
       + "｜⑦C3 规则（4 技能）命中=" + o.rg + " 条";
   } catch (e) { n562 = "ERR " + e.message; }
   add("C562", "秧秧玄翎重击/普攻虚湮层数(J-75+J-76)", c562, n562);
+
+  // ============================================================
+  //  C563 · v509（J-77）：秧秧·玄翎 **变奏【羽挟苍空】** 的 1 层虚湮 ＋ **解放【裁羽寂万音】** 的「至上限」
+  //    原文（`_scripts\_appfeng-cache\1610.json`，逐字）：
+  //      · 变奏技能【羽挟苍空】：「变奏技能·羽挟苍空造成伤害时，会为目标附加 **1 层**【虚湮效应】。」
+  //      · 固有【一生一器】：「秧秧·玄翎施放共鸣解放裁羽寂万音**命中目标时**，附加【虚湮效应】**至目标可附加层数的上限**。」
+  //    改前实测（`b59e6f4` worktree）：变1 层数 0、z51 层数 0（两条都没接）。
+  //    断言：
+  //      ① 变1 单独 → **1 层**
+  //      ② z51 单独（0 链，虚湮基础上限 3）→ **3 层**（= 至上限）
+  //      ③ **上限是动态的**：先 变1（触发 C3 的 `effcap_yyxl` +3 ⇒ 上限 6）再 z51 → **6 层**
+  //      ④ **「至上限」是补满不是叠加**：先 z21 铺 2 层再 z51 → 仍是 **3 层**（不是 2+99）
+  //      ⑤ **红线**：`e01`（共鸣技能·剑式流转·苍，风我同频那一半）单独施放 → **0 层**（本批不碰风我同频）
+  //      ⑥ 层数真的进乘区：z51 在 6 层上限下 > 在 3 层上限下 > 0（deep 与 defPerStack 都读 targetState）
+  //      ⑦ 数据/规则：`变1` 有 `applyEffect:"虚湮效应", applyStacks:1`；`DATA_STATES` 里有且只有一条
+  //         `phase:"beforeHit" + when.skill==="z51" + target{虚湮效应, add:99, effect:true}`（`add:99` 靠 `stackAdd` 夹上限）
+  // ============================================================
+  let c563 = false, n563 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['秧秧·玄翎'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var bak = ((ECHO_CONFIG['秧秧·玄翎']||{}).chain)||0;
+      function go(ax, chain){
+        (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = chain||0;
+        var r = runSimulation(ax, null);
+        var t = r.targetState || {};
+        var z = (r.hits||[]).filter(function(h){ return h.sid === 'z51'; })[0] || {};
+        return { stk: (t['虚湮效应']||{}).stacks||0, z51: Math.round((z.dmg||0)*1e6)/1e6 };
+      }
+      var out = {};
+      out.b1  = go([mk(1,'秧秧·玄翎','变1')], 0);
+      out.z51 = go([mk(1,'秧秧·玄翎','z51')], 0);
+      out.cap6= go([mk(1,'秧秧·玄翎','变1'), mk(2,'秧秧·玄翎','z51')], 3);
+      out.top = go([mk(1,'秧秧·玄翎','z21'), mk(2,'秧秧·玄翎','z51')], 0);
+      out.e01 = go([mk(1,'秧秧·玄翎','e01')], 0);
+      (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = bak;
+      var db = (DATA_SKILLS_DB['秧秧·玄翎']||[]).reduce(function(m,s){ m[s.code]=s; return m; }, {});
+      var b1 = db['变1'] || {};
+      out.fld = [b1.applyEffect||'', b1.applyStacks||0];
+      var st = DATA_STATES['秧秧·玄翎'] || {};
+      out.rg = (st.rules||[]).filter(function(r){
+        return r.phase === 'beforeHit' && r.when && r.when.skill === 'z51'
+          && r.target && r.target.name === '虚湮效应' && Number(r.target.add) > 0 && r.target.effect === true;
+      }).length;
+      return JSON.stringify(out);
+    })()`));
+    c563 = o.b1.stk === 1 && o.z51.stk === 3 && o.cap6.stk === 6 && o.top.stk === 3 && o.e01.stk === 0
+      && o.cap6.z51 > o.z51.z51 && o.z51.z51 > 0
+      && o.fld[0] === '虚湮效应' && o.fld[1] === 1
+      && o.rg === 1;
+    n563 = "①变1 → 虚湮 " + o.b1.stk + " 层（须 1）"
+      + "｜②z51 单独 → " + o.z51.stk + " 层（须 3 = 0 链上限）、伤害 " + o.z51.z51.toFixed(6)
+      + "｜③变1(→上限6) 后 z51 → " + o.cap6.stk + " 层（须 6）、伤害 " + o.cap6.z51.toFixed(6)
+      + "｜④先铺 2 层再 z51 → " + o.top.stk + " 层（须 3，补满不叠加）"
+      + "｜⑤红线 e01（风我同频）→ " + o.e01.stk + " 层（须 0）"
+      + "｜⑥字段 变1=" + (o.fld[0] || '空') + "/" + o.fld[1] + "｜⑦至上限规则命中=" + o.rg + " 条";
+  } catch (e) { n563 = "ERR " + e.message; }
+  add("C563", "秧秧变1附加/解放至上限(J-77/v509)", c563, n563);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

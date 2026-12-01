@@ -103,8 +103,8 @@
  ],
  "why": "配装通路覆盖轴（链 0，与 rotation/秧秧·玄翎@c0 **同一条轴**）—— 唯一差别是面板：它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。",
  "expect": {
-  "cum": 21161,
-  "cumRaw": 21160.993,
+  "cum": 22245,
+  "cumRaw": 22244.521,
   "hits": [
    {
     "sid": "e12",
@@ -115,15 +115,17 @@
    {
     "sid": "z51",
     "idx": 2,
-    "dmg": 17666.703,
+    "dmg": 18226.138,
     "buffIds": []
    },
    {
     "sid": "变1",
     "idx": 3,
-    "dmg": 968.477,
+    "dmg": 1492.57,
     "buffIds": [
-     "effcap_yyxl"
+     "effcap_yyxl",
+     "mlhy_p3a",
+     "mlhy_p3b"
     ]
    }
   ],
