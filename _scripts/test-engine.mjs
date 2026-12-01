@@ -5319,16 +5319,16 @@ export async function runAll() {
       var def  = all.filter(function(b){ return b.zone==='def'; })[0] || {};
       // 触发门：偏移类条目应当「目标身上没有【集谐·偏移】且本技能不附加它」时不给
       //   注：skillEffectNames 也认「本技能附加的偏移」→ 用不附加偏移的普攻 a01 验门，
-      //   另用空02（原文那四个附加集谐·偏移 的空中攻击段）验「本技能附加即满足」
+      //   另用空04（原文那四个附加集谐·偏移 的空中攻击段）验「本技能附加即满足」
       var ctxOff = { ev:{ chr:'陆·赫斯', skill:'a01' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
       var ctxOn  = { ev:{ chr:'陆·赫斯', skill:'a01' }, axisChrs:new Set(['陆·赫斯']), targetState:{'集谐·偏移':{stacks:1,until:999,offset:true}}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
-      var ctxSelf= { ev:{ chr:'陆·赫斯', skill:'空02' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
+      var ctxSelf= { ev:{ chr:'陆·赫斯', skill:'空04' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
       var onOff = Engine.Buff.isActive(def, ctxOff).on, onOn = Engine.Buff.isActive(def, ctxOn).on;
       var onSelf = Engine.Buff.isActive(def, ctxSelf).on;
       var wa = whiteAtkOf('陆·赫斯');
-      var w0 = Engine.Damage.hit('陆·赫斯','空02',[],wa,null,1,0).dmgVal;
-      var w1 = Engine.Damage.hit('陆·赫斯','空02',[def],wa,null,1,0).dmgVal;
-      var wd = Engine.Damage.hit('陆·赫斯','空02',[deep],wa,null,1,0).dmgVal;
+      var w0 = Engine.Damage.hit('陆·赫斯','空04',[],wa,null,1,0).dmgVal;
+      var w1 = Engine.Damage.hit('陆·赫斯','空04',[def],wa,null,1,0).dmgVal;
+      var wd = Engine.Damage.hit('陆·赫斯','空04',[deep],wa,null,1,0).dmgVal;
       return JSON.stringify({ name:w && w.name, white:w && w.white, crit:w && w.crit,
         atkTop: (all.filter(function(b){ return /:top:atk$/.test(b.id); })[0]||{}).value,
         elemV:elem.value, elemEl:elem.elemType, elemDur:elem.dur,
@@ -13059,7 +13059,7 @@ export async function runAll() {
         return (h.buffs||[]).filter(function(x){ return x.indexOf('达妮娅延奏') >= 0; }).join('|');
       }
       function probe(){
-        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'陆·赫斯','空02'), mk(3,'陆·赫斯','a11')], null);
+        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'陆·赫斯','空04'), mk(3,'陆·赫斯','a11')], null);
         var b = (r.buffs||[]).filter(function(x){ return String(x.id).indexOf('da_yy_jx_') === 0; })[0] || null;
         return { b: b ? { id:b.id, v:b.value, start:b.start, end:b.end } : null,
           up: nmOf(r, 2, '陆·赫斯'), after: nmOf(r, 3, '陆·赫斯') };
@@ -13076,7 +13076,7 @@ export async function runAll() {
       var bakIf = idxUp >= 0 ? S.rules[idxUp].if : null;
       if (idxUp >= 0) S.rules[idxUp].if = "mode === '集谐' && res.jxUntil > 0 && t <= res.jxUntil";
       var rev = (function(){
-        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'赞妮','z13'), mk(3,'陆·赫斯','空02'), mk(4,'陆·赫斯','a11')], null);
+        var r = runSimulation([mk(1,'达妮娅','延1'), mk(2,'赞妮','z13'), mk(3,'陆·赫斯','空04'), mk(4,'陆·赫斯','a11')], null);
         var lu = (r.buffs||[]).filter(function(x){ return x.id === 'da_yy_jx_陆·赫斯'; })[0] || null;
         var zan = (r.buffs||[]).filter(function(x){ return x.id === 'da_yy_jx_赞妮'; })[0] || null;
         return { lu: lu ? lu.value : null, zan: zan ? zan.value : null };
@@ -29847,12 +29847,17 @@ ${INJ}
   //    改前实测：`DATA_SKILLS_DB['陆·赫斯']` 里只有 空02/空03/空04/空05 带 `applyOffset`，五招一个都没有 ⇒ 打了不挂偏移。
   //    断言：
   //      ① 五招逐个施放 ⇒ 目标【集谐·偏移】**≥1 层**（改前 0）
-  //      ② 数据面：`applyOffset === "集谐·偏移"` 的技能码集合 = 空02/空03/空04/空05 + e01/e11/e21/e31/变1（逐字比对）
+  //      ② 数据面：`applyOffset === "集谐·偏移"` 的技能码集合 = 空04/空05 + e01/e11/e21/e31/变1（逐字比对）
+  //        ★ v512（J-79b）按原文收窄：`空02/空03`（镰刀·**剖解**，短按普攻）不再挂偏移 ——
+  //          原文那句「附加【集谐·偏移】」只写在「通过短按**跳跃**施放时，使用镰刀·**裁断**进行攻击」那半句里；
+  //          23 号 v356 核查表早就点过「e01/e11/e21/e31/变1 漏挂、空02/空03 剖解**反而多挂**」。
+  //          释放口同样按原文：`空02/空03` ⇒ 偏移 **0 层**（下方 o_空02/o_空03 断言）
   //      ③ **不重复附加**：`a11`（普攻·流金贯行）与 `r1`（共鸣解放）**不**挂（原文没有那句）
   //      ④ 触发面真的动：`e31 → a21` 时专武【白昼之脊】的「附加偏移后普攻伤害加深20%」被点亮 → a21 ×1.20（C89 同源数字）
   //      ⑤ 反向自证（现场摘 `applyOffset`）：e01 的偏移层数掉回 0、e31→a21 回到 ×1.000，还原逐位
-  //    ★ 登记（未改，交后续批）：`空02/空03`（镰刀·剖解）在数据里也挂着 `applyOffset`，
-  //      而原文那句「附加【集谐·偏移】」只写在**镰刀·裁断**（短按跳跃）那半句里 —— 见 112 号 §7.34「J-79b」。
+  //    ★ v512（J-79b）已结：`空02/空03`（镰刀·剖解，短按普攻）的 `applyOffset` **已按原文删除**。
+  //      依据 = 1510.json「通过短按**跳跃**施放时，使用镰刀·**裁断**进行攻击，对命中目标附加【集谐·偏移】」
+  //      ＋ 23 号 v356 核查表「空02/空03 剖解反而多挂」的既有结论 ⇒ 见 112 号 §7.35。
   // ============================================================
   let c565 = false, n565 = "";
   try {
@@ -29864,7 +29869,7 @@ ${INJ}
         return ((r.targetState||{})['集谐·偏移']||{}).stacks || 0;
       }
       var out = {};
-      ['e01','e11','e21','e31','变1','a11','r1','空04'].forEach(function(sid){ out['o_'+sid] = offOf(sid); });
+      ['e01','e11','e21','e31','变1','a11','r1','空02','空03','空04','空05'].forEach(function(sid){ out['o_'+sid] = offOf(sid); });
       var db = (DATA_SKILLS_DB['陆·赫斯']||[]).filter(function(s){ return s.applyOffset === '集谐·偏移'; })
         .map(function(s){ return s.code; }).sort();
       out.list = db;
@@ -29885,9 +29890,10 @@ ${INJ}
       sd2.applyOffset = bak2;
       return JSON.stringify(out);
     })()`));
-    const want = ['e01','e11','e21','e31','变1','空02','空03','空04','空05'].sort();
+    const want = ['e01','e11','e21','e31','变1','空04','空05'].sort();
     c565 = o.o_e01 >= 1 && o.o_e11 >= 1 && o.o_e21 >= 1 && o.o_e31 >= 1 && o.o_变1 >= 1
-      && o.o_空04 >= 1
+      && o.o_空04 >= 1 && o.o_空05 >= 1
+      && o.o_空02 === 0 && o.o_空03 === 0        // v512：剖解段按原文不挂（多挂已删）
       && o.o_a11 === 0 && o.o_r1 === 0
       && JSON.stringify(o.list) === JSON.stringify(want)
       && Math.abs(o.viaE31 / o.base - 1.2) < 1e-6
@@ -29896,7 +29902,8 @@ ${INJ}
     n565 = "①五招偏移层数 e01=" + o.o_e01 + " e11=" + o.o_e11 + " e21=" + o.o_e21 + " e31=" + o.o_e31
       + " 变1=" + o.o_变1 + "（须各 ≥1；改前全 0）、空04=" + o.o_空04 + "（既有）"
       + "｜③不挂：a11=" + o.o_a11 + "、r1=" + o.o_r1 + "（须 0）"
-      + "｜②数据白名单 " + o.list.join("/") + "（须 9 条逐字）"
+      + "｜③b 剖解 空02/空03 = " + o.o_空02 + "/" + o.o_空03 + " 层（v512 起须 0）、裁断 空04/空05 = " + o.o_空04 + "/" + o.o_空05 + "（须 ≥1）"
+      + "｜②数据白名单 " + o.list.join("/") + "（须 7 条逐字）"
       + "｜④e31→a21 ×" + (o.viaE31 / o.base).toFixed(3) + "（须 1.200 = 白昼之脊附加偏移后普攻+20%）"
       + "｜⑤反向：摘 e01.applyOffset → " + o.rev + " 层、还原 " + o.back + " 层；摘 e31 → ×" + (o.revE31 / o.base).toFixed(3);
   } catch (e) { n565 = "ERR " + e.message; }
