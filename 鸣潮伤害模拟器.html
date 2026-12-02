@@ -4262,6 +4262,14 @@
       const _fns = new Map();
       // ★ v410 迁移批 3b（26 号 §4.20 D69）：`hasBuff` 的缺省实现 —— 没有生效 buff 表时恒为 false
       function _noBuff() { return false; }
+      // ★ v527（J-94-b）：`wears(setId)` 的缺省实现 —— 没有声明者状态时恒为 false（不静默放宽）
+      function _noWears() { return false; }
+      // ★ v527（J-94-b）：`wears(setId)` —— 「**声明者本人**穿这套吗」的表达式侧入口。
+      //   判据**唯一出处** = `Engine.Buff.wearsSet`（v481 · D276/D288：读 `echoCfg(chr).set` 与套装 id 全等），
+      //   这里只做「按声明者状态取 chr」这一层，不新造第二种比法（D156/D182）。
+      //   为什么需要它：静态条目的 `fromSet` 门在规则侧**不存在**（`_mkBuff` 不支持 `fromSet`，v480 已登记），
+      //   而本批要把套装 p5 的触发面从「技能白名单」改成「**真的附加了效应**」⇒ 规则必须自己带「本人穿」门。
+      //   第一个用户 = 爱弥斯 【长路启航之星】五件套（`clqz_p5c`，见 `data\机制-状态.js`）。
       // ★ v423：近似开关的缺省实现（`_env` 里挂的是全局 `approxOn/approxVal`，这两个只在
       //   构造 env 时被显式覆盖的场合兜底；未声明 id 一律「开」，见 window.Approx 的注释）
       function _noApprox() { return true; }
@@ -4340,7 +4348,10 @@
             // ★ v481：`selfCN` = **声明者自己的中文名**（`chrCN(st.key)` 归一；`self` 是归一前的原值）。
             //   用途：声明侧的套装门要拼 id（`hasBuff('<套装>_own_' + selfCN)`）—— 静态条目的 id 模板
             //   `{chr}` 由 `buffIdOf()` 按 `chrCN(施放者)` 实例化（唯一出处），两者必须同一套归一。
-            + "skill=env.skill||'',chr=env.chr||'',selfCN=env.selfCN||'',stamped=env.stamped||0;"
+            //   `skill` = 技能 code；`chr` = 本次事件的施放者；`selfCN` = 声明者的中文名（v481）；
+            //   `wears(setId)` = 声明者本人是否装备该套装（v527 · J-94-b）—— 规则侧唯一可用的 `fromSet` 等价门。
+            + "skill=env.skill||'',chr=env.chr||'',selfCN=env.selfCN||'',stamped=env.stamped||0,"
+            + "wears=env.wears||function(){return false;};"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -4542,6 +4553,10 @@
           // ★ v481：`selfCN` = 声明者自己的**中文名**（`chrCN(st.key)`）—— `self` 保持「归一前的原值」语义不动
           //   （`evChr !== self` 那类按原值比较的既有声明依赖它）；新字段只给「拼静态条目 id」用。
           selfCN: (st ? String(((typeof chrCN === "function") ? chrCN(st.key) : st.key) || "") : ""),
+          // ★ v527（J-94-b）：`wears(setId)` —— 见上方 `_noWears` 那段注释（唯一出处 = `Engine.Buff.wearsSet`）。
+          //   按**声明者状态**取 chr（`st.key`，与 `_genBlocksOf` 的裸键写法同源）；没有 st 时走缺省恒 false。
+          //   每次 `_env` 建一个闭包（一个事件~几十条规则，开销可忽略），不往 st 上挂新字段。
+          wears: st ? function (_sid) { return Engine.Buff.wearsSet(echoCfg, st.key, String(_sid == null ? "" : _sid)); } : _noWears,
           // ★ v410 迁移批 3b（26 号 §4.20 D69）：`buff[].id` 模板 / `hasBuff` 的缺省值
           //   forChr  = 当前收益者（缺省空串 = 不在「按受益者建实例」的过程中）
           //   hasBuff = 读生效 buff 表的谓词（缺省恒 false；pre/post/preAny 会从 hooks 里接真实现）
@@ -4636,6 +4651,11 @@
             if (!src) continue;
             if (_isOff(src.id)) continue;   // v500（J-64）：`from` 写法的实名也要认
             hooks.buffMap.set(src.id, Object.assign({}, src, { start: t, end: t + (src.dur || 30) }));
+            // ★ v527（J-94-b）：`from` 写法也要认 `thisHit`（与下面两条内联写法同口径）——
+            //   本批的第一处用户是套装 p5 的 `phase:"afterEffects"` 规则：它在**命中之前**才写窗，
+            //   而 `nowActive` 的快照更早 ⇒ 不补进本击生效表就丢掉「触发那一击自己也吃」的既有语义
+            //   （静态条目正是这个语义：`TL.triggerBuffs` 在快照之前写窗）。
+            if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(src.id);
             continue;
           }
           if (_tplId && _recips && _recips.length) {
@@ -6054,13 +6074,19 @@
       }
       // 事件命中后：target / take / append / emit / log / buff（单个角色的状态）
       //   onlyAnyChr: false = 只跑「本角色的普通规则」；true = 只跑 rule.anyChr 的跨角色规则（v374）
+      // ★ v524（J-94-a）：把「本次事件真的附加了什么」带给 `_match`（`when.appliedReal` 读它）——
+      //   逐事件、非枚举（不进指纹/诊断/`stateSnap`），每次调用都重写，不会跨事件残留。
+      //   ★ v527（J-94-b）：抽成一处（`hit/after` 与 `hit/afterEffects` 共用）—— 两个档位的判据必须同源，
+      //     否则同一份 `appliedReal` 在两个档会读出两种答案。
+      function _stampAppliedNow(st, hooks) {
+        if (!st) return;
+        Object.defineProperty(st, "__appliedNow", {
+          value: (hooks && hooks.appliedNow) || null, enumerable: false, writable: true, configurable: true,
+        });
+      }
       function _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, onlyAnyChr) {
-        // ★ v524（J-94-a）：把「本次事件真的附加了什么」带给 `_match`（`when.appliedReal` 读它）——
-        //   逐事件、非枚举（不进指纹/诊断/`stateSnap`），每次调用都重写，不会跨事件残留。
         if (st) {
-          Object.defineProperty(st, "__appliedNow", {
-            value: (hooks && hooks.appliedNow) || null, enumerable: false, writable: true, configurable: true,
-          });
+          _stampAppliedNow(st, hooks);
           // ★ v525（J-95）：本次事件里**真的打出来的**响应种类（`dmg > 0` 才算）—— `when.harmKind` 读它。
           //   与 `whenDetail`（`Mech.harm`，看**转出了干涉**）不同：这里看的是**伤害**，而且只在 hit/after 档有效。
           Object.defineProperty(st, "__harmKinds", {
@@ -6352,6 +6378,10 @@
           .map(function (d) { return String(d.name); });
         const cnEv = chrCN(ev2 && ev2.chr);
         for (const st of map.values()) {
+          // ★ v527（J-94-b）：本档也把「本次事件真的附加了什么」交给 `_match` —— v524 的 `when.appliedReal`
+          //   此前只在 `hit/after` 有真值（那一档在命中**之后**），而套装 p5 这类「附加当刻开窗、本击就吃」
+          //   的条款必须在本档写 buff（命中之前）⇒ 两档共用同一个判据出处（`_stampAppliedNow`），不新造比法。
+          _stampAppliedNow(st, hooks);
           const rules = st.def.rules || [];
           for (let i = 0; i < rules.length; i++) {
             const rule = rules[i];
@@ -9199,6 +9229,20 @@
           }
         }
         const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated);
+        // ★ v527（J-94-b）：`buff[].thisHit:true` 的**唯一补表口** —— 把「本事件要求作用于本击」的 buff
+        //   补进 `nowActive`（判据：窗口覆盖本击 + 还没进表）。v410 起它只在 pre/beforeHit 之后跑一次；
+        //   v527 让 `phase:"afterEffects"` 档也能写 `thisHit`（套装 p5 的「附加当刻开窗、本击就吃」），
+        //   于是同一个函数在那一档之后再调用一次（调用点在下文 `Mech.afterEffects` 之后）。
+        //   抽出来的理由：两份逐字相同的循环会各自漂移（D204 同族教训），这里保持单一出处。
+        const _pushThisHitNow = function () {
+          for (const _thId of _mechThisHit) {
+            const _thB = buffMap.get(_thId);
+            if (!_thB) continue;
+            if (_thB.start > (ev.t || 0) || _thB.end < (ev.t || 0)) continue;
+            if (nowActive.some(function (b) { return b.id === _thId; })) continue;
+            nowActive.push(_thB);
+          }
+        };
         // 莫宁·共鸣解放·临界协议（r11）：「莫宁自身共鸣效率大于 100% 时，每超过 1% 的共鸣效率使该技能
         //   造成伤害的暴击提升 0.5%（上限 80%），并使造成的暴击伤害提升 1%（上限 160%）」（1209.json skill[3]）
         //   ★ v401 迁移批 2-4：整段内联已删除 —— 两条改由静态条目 mo_crit_proto / mo_cdm_proto 承担
@@ -9290,13 +9334,9 @@
           //   标了 `thisHit` 的那几条，在这里补进本击生效表（= 旧内联「在阶段 2 写 buffMap」的等价写法）：
           //   `nowActive` 按 start/end + forChr 过滤，所以补进来只会作用于本来该生效的那些行。
           //   第一个用户：达妮娅延1·聚爆（`da_yy_pb` 在旧代码里是阶段 2 写的，延奏那一击的账本就带着它）。
-          for (const _thId of _mechThisHit) {
-            const _thB = buffMap.get(_thId);
-            if (!_thB) continue;
-            if (_thB.start > (ev.t || 0) || _thB.end < (ev.t || 0)) continue;
-            if (nowActive.some(function (b) { return b.id === _thId; })) continue;
-            nowActive.push(_thB);
-          }
+          //   ★ v527（J-94-b）：补进本击生效表的代码抽成 `_pushThisHitNow()`（定义在 `nowActive` 快照之后，
+          //     因为 `phase:"afterEffects"` 档也要再补一次 —— 那个调用点在下面、不在本块内）。
+          _pushThisHitNow();
         }
         // ★ v411 迁移批 3c：C6「熵变强化期间 攻击 +60% / 热熔 +60%（**每一击**）」的旧内联
         //   （两条「本击现算」的 nowActive 追加，id 为 da_c6_atk_dyn / da_c6_elem_dyn）**已物理删除** ——
@@ -9509,7 +9549,15 @@
           _aeOut = Mech.afterEffects(_mech, ev, sd, _tEv, targetState, (_ap && _ap.details) || [], nowActive, {
             buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
+            // ★ v527（J-94-b）：本档也要「真的附加了什么」（`when.appliedReal`）——
+            //   v524 只在 post/postAny 传过它；套装 p5 的触发面要从「技能白名单」改成「实际附加」，
+            //   而窗口必须在**命中之前**开（本击就吃）⇒ 把 `TL.applyEffects` 的实跑清单也交给本档。
+            appliedNow: (_ap && _ap.appliedNow) || null,
           });
+          // ★ v527（J-94-b）：`phase:"afterEffects"` 写出的 `buff[].thisHit:true` 要在**本击命中之前**补进
+          //   `nowActive`（上面那次 push 在 pre/beforeHit 之后就跑完了）—— 与 9296 的既有补法同一份代码，
+          //   只多调用一次。不补的话「附加那一击自己也吃」的语义会在本档丢掉（静态条目一直是这个语义）。
+          if (_mechThisHit.length) _pushThisHitNow();
           if (_aeOut && (_aeOut.dmg || (_aeOut.details && _aeOut.details.length))) {
             pushEff(_aeOut.dmg, _aeOut.details, (ev.t || 0), ev.chr);
           }

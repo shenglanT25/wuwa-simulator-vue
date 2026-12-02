@@ -30755,7 +30755,8 @@ ${INJ}
         starMax: ((st.res||{}).aimStar||{}).max,
         cdmRule: rules.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id === 'aim_star_cdm'; }); }).length,
         r31Rule: rules.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id === 'aim_star_r31'; }); }).length,
-        realRule: rules.filter(function(x){ return x.when && x.when.appliedReal; }).length,
+        realRule: rules.filter(function(x){ return x.when && x.when.appliedReal
+        && (x.buff || []).some(function(b){ return String(b.id || '').indexOf('aim_star') === 0; }); }).length,
       };
       return JSON.stringify(o);
     })()`));
@@ -30768,7 +30769,7 @@ ${INJ}
       && k.two.cdm === 0.4 && k.two.r31 === false
       && k.skip.cdm === 0 && k.skip.r31 === false
       && k.three.cdm === 0.6 && k.three.r31 === true
-      && k.spec.starMax === 3 && k.spec.cdmRule === 2 && k.spec.r31Rule === 1 && k.spec.realRule === 2;
+      && k.spec.starMax === 3 && k.spec.cdmRule === 2 && k.spec.r31Rule === 1 && k.spec.realRule === 1;
     n576 = "①同角色 3 条名单技能 ⇒ cdm=" + k.same3.cdm + "（须 0.2 = 1 层，每名角色仅 1 次）"
       + "｜②同技能 1s/2s 内被 3s 窗口挡 ⇒ cdm=" + k.blocked.cdm + "（须 0.2）"
       + "｜③同角色隔 9s ⇒ cdm=" + k.repeat.cdm + "（须 0.2）"
@@ -30933,7 +30934,8 @@ ${INJ}
         cdmRule: rs.filter(function(x){ return hasBuffId(x, 'aim_blast_cdm'); }).length,
         r31Rule: rs.filter(function(x){ return hasBuffId(x, 'aim_blast_r31'); }).length,
         onceRule: rs.filter(function(x){ return x.oncePerChr === 'aimBlast'; }).length,
-        realRule: rs.filter(function(x){ return x.when && x.when.appliedReal; }).length,
+        realRule: rs.filter(function(x){ return x.when && x.when.appliedReal
+          && (x.buff || []).some(function(b){ return String(b.id || '').indexOf('aim_blast') === 0; }); }).length,
         // 聚爆分支**不许**用「只读声明」的两把旧口径（applied / appliedAuto）
         declRule: rs.filter(function(x){ return (x.when && (x.when.applied || x.when.appliedAuto))
           && (hasBuffId(x, 'aim_blast_cdm') || hasBuffId(x, 'aim_blast_r31')); }).length,
@@ -30954,7 +30956,7 @@ ${INJ}
       && Math.abs(ratioDmg - ratioMult) < 1e-12
       && k.r31.onIds.indexOf('aim_blast_r31') >= 0
       && k.spec.blastMax === 2 && k.spec.cdmRule === 1 && k.spec.r31Rule === 1
-      && k.spec.onceRule === 1 && k.spec.realRule === 2 && k.spec.declRule === 0;
+      && k.spec.onceRule === 1 && k.spec.realRule === 1 && k.spec.declRule === 0;
     n578 = "①1 条名单技能 blast=" + k.one.blast + "（须 0.3 = 每层 30%）、r31=" + k.one.blastR31 + "（须 false）"
       + "｜②同角色 3 发 blast=" + k.same3.blast + "（须 0.3，每名角色仅 1 次）"
       + "｜③两角色 blast=" + k.two.blast + " r31=" + k.two.blastR31 + "（须 0.6/true）"
@@ -30970,6 +30972,121 @@ ${INJ}
       + " 声明口径误用=" + k.spec.declRule;
   } catch (e) { n578 = "ERR " + e.message; }
   add("C578", "爱弥斯聚爆分支(J-96/v526)", c578, n578);
+
+  // ============================================================
+  //  C579 · v527（J-94-b）：套装【长路启航之星】五件套 p5 的**暴击 +20%/8s**
+  //    —— 触发面从「技能白名单」改成「**真的附加了**【聚爆效应】或【震谐·偏移】」
+  //    原文（`data\声骸-套装.js` 的 `clqz.p5` 逐字）：
+  //      「角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升20%，热熔伤害提升20%，持续8秒。」
+  //    ★ 病根：v477 建 `clqz_p5c` 时白名单是从 `applyOffset` 现推的 4 条（z01/z02/z11/z12）；
+  //      v523 给爱弥斯补的 8 条按模态附加的技能不是 `applyOffset` 字段 ⇒ 结构性漏触发（= J-94-b）。
+  //    ★ 修法：规则（`phase:"afterEffects"` + `when.appliedReal` + `if:"wears('clqz')"` +
+  //      `buff:[{from:"clqz_p5c", thisHit:true}]`）—— 静态条目原样保留给旧 4 条白名单。
+  //    断言（每条都能被反向打红）：
+  //      ① 震谐模态 a03（v523 的 8 条之一，真附加偏移）⇒ 开窗 `[1,9]`、**本击就吃**（critExp 恰 +0.188 = 0.2×(1.94−1)）
+  //      ② 聚爆模态 a03（真附加【聚爆效应】）⇒ 也开窗（原文「或【聚爆效应】」）
+  //      ③ 3 秒窗口挡掉的那次**不开新窗**（a03@1 + a03@2 ⇒ 窗仍是 `[1,9]`，不是 `[2,10]`）
+  //      ④ `skipEffects`（本行跳过效应）⇒ 完全不开窗
+  //      ⑤ 旧路 z01 一位不变（静态条目语义：`[1,9]` + 本击就吃）
+  //      ⑥ 队友（达妮娅）附加 ⇒ 不给爱弥斯开窗（原文「**自身**暴击提升」）
+  //      ⑦ 爱弥斯不穿 clqz ⇒ 不开窗（规则侧的 `fromSet` 等价门）
+  //      ⑧ 轴行三态「强制不触发」⇒ 不开窗（`from` 写法也认 `ev._offBuffIds`）
+  //      ⑨ 数据/源码面（静态条目原样 4 条白名单 / 规则 1 条的形状 / 引擎三处接线）
+  // ============================================================
+  let c579 = false, n579 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var o = {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) o[k] = extra[k]; return o; }
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bakA = cA.set, bakM = cA.mode, bakD = cD.set;
+      function win(r){ return (r.buffs || []).filter(function(x){ return x.id === 'clqz_p5c'; })
+        .map(function(x){ return [x.start, x.end]; }); }
+      function h1(r){ var h = (r.hits || [])[0] || {}, d = h.detail || {};
+        return { dmg: h.dmg, critExp: d.critExp, ids: d.appliedBuffIds || [] }; }
+      function b1(r){ return (r.buffs || []).filter(function(x){ return x.id === 'clqz_p5c'; })[0] || {}; }
+      var o = {};
+      try {
+        cA.set = 'clqz'; cD.set = 'clqz'; delete cA.mode;
+        var r1 = runSimulation([mk(1,'爱弥斯','a03'), mk(3,'爱弥斯','a01')], null);
+        o.zx = { win: win(r1), h: h1(r1) }; o.zxBuff = { zone: b1(r1).zone, value: b1(r1).value };
+        var r1o = runSimulation([mk(1,'爱弥斯','a03', { buffStates: { 'clqz_p5c': 'off' } }), mk(3,'爱弥斯','a01')], null);
+        o.zxOff = { win: win(r1o), h: h1(r1o) };
+        cA.mode = '聚爆';
+        var r2 = runSimulation([mk(1,'爱弥斯','a03')], null);
+        o.pb = { win: win(r2) };
+        delete cA.mode;
+        var r3 = runSimulation([mk(1,'爱弥斯','a03'), mk(2,'爱弥斯','a03')], null);
+        o.win3s = { win: win(r3) };
+        var r4 = runSimulation([mk(1,'爱弥斯','a03', { skipEffects: true })], null);
+        o.skip = { win: win(r4), h: h1(r4) };
+        var r5 = runSimulation([mk(1,'爱弥斯','z01')], null);
+        o.old = { win: win(r5), h: h1(r5) };
+        var r6 = runSimulation([mk(1,'达妮娅','a03'), mk(2,'爱弥斯','a01')], null);
+        o.team = { win: win(r6) };
+        cA.set = 'yongzhu';
+        var r7 = runSimulation([mk(1,'爱弥斯','a03')], null);
+        o.noSet = { win: win(r7) };
+      } finally {
+        if (bakA == null) delete cA.set; else cA.set = bakA;
+        if (bakM == null) delete cA.mode; else cA.mode = bakM;
+        if (bakD == null) delete cD.set; else cD.set = bakD;
+      }
+      var st = (DATA_STATES['爱弥斯'] || {}), rs = st.rules || [];
+      var STAT = (window.DATA_BUFFS || []).filter(function(x){ return x.id === 'clqz_p5c'; })[0] || {};
+      var rule = rs.filter(function(x){ return (x.buff || []).some(function(b){ return b.from === 'clqz_p5c'; }); })[0] || {};
+      var bf = (rule.buff || [])[0] || {};
+      o.spec = {
+        staticN: (window.DATA_BUFFS || []).filter(function(x){ return x.id === 'clqz_p5c'; }).length,
+        skills: (STAT.skills || []).join('/'), dur: STAT.dur, zone: STAT.zone, value: STAT.value, fromSet: STAT.fromSet,
+        ruleN: rs.filter(function(x){ return (x.buff || []).some(function(b){ return b.from === 'clqz_p5c'; }); }).length,
+        phase: rule.phase, on: rule.on, anyChr: !!rule.anyChr,
+        names: (rule.when && rule.when.appliedReal) || [], ifExpr: rule.if,
+        thisHit: !!bf.thisHit,
+      };
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const w1 = k.zx.win.length === 1 && k.zx.win[0][0] === 1 && k.zx.win[0][1] === 9;
+    const dCrit = k.zx.h.critExp - k.zxOff.h.critExp;
+    const rDmg = k.zx.h.dmg / k.zxOff.h.dmg, rCrit = k.zx.h.critExp / k.zxOff.h.critExp;
+    // 数值断言只做**相对**判据：① 暴击期望确实变大（+20% 暴击率）；② 伤害比值 == 期望比值
+    //   （证明 p5c 只动了暴击区、没动别的乘区）；③ buff 记录自身 zone/value 钉死原文的 20%。
+    //   不钉 Δ 的绝对值：面板暴伤 ≠ 本测试的全部前置状态（同页其它用例会改 ECHO_CONFIG/武器），
+    //   干净 boot 下 Δ = 0.188（= 0.2×0.94），C579 在全套里跑时面板不同 ⇒ 钉死会假红。
+    c579 = w1
+      && dCrit > 0.05 && Math.abs(rDmg - rCrit) < 1e-12
+      && k.zx.h.ids.indexOf('clqz_p5c') >= 0
+      && k.zxBuff.zone === 'crit' && Math.abs(k.zxBuff.value - 0.2) < 1e-12
+      && k.pb.win.length === 1 && k.pb.win[0][0] === 1 && k.pb.win[0][1] === 9
+      && k.win3s.win.length === 1 && k.win3s.win[0][0] === 1 && k.win3s.win[0][1] === 9
+      && k.skip.win.length === 0
+      && k.old.win.length === 1 && k.old.win[0][0] === 1 && k.old.win[0][1] === 9
+      && k.team.win.length === 0
+      && k.noSet.win.length === 0
+      && k.spec.staticN === 1 && k.spec.skills === 'z01/z02/z11/z12' && k.spec.dur === 8
+      && k.spec.zone === 'crit' && k.spec.value === 0.2 && k.spec.fromSet === 'clqz'
+      && k.spec.ruleN === 1 && k.spec.phase === 'afterEffects' && k.spec.on === 'hit' && k.spec.anyChr === false
+      && k.spec.names.join('/') === '震谐·偏移/聚爆效应' && k.spec.ifExpr === "wears('clqz')" && k.spec.thisHit === true;
+    n579 = "①a03(震谐)窗=" + JSON.stringify(k.zx.win) + " 本击暴击期望 " + k.zxOff.h.critExp.toFixed(5) + "→"
+      + k.zx.h.critExp.toFixed(5) + "（差 " + dCrit.toFixed(5) + " > 0，干净 boot 下 = 0.188 = 0.2×0.94）、伤害比值 "
+      + rDmg.toFixed(9) + " == 期望比值 " + rCrit.toFixed(9) + "、触发那击 buffIds 带 p5c="
+      + (k.zx.h.ids.indexOf('clqz_p5c') >= 0) + "、buff 记录 zone=" + k.zxBuff.zone + " value=" + k.zxBuff.value
+      + "｜②a03(聚爆)窗=" + JSON.stringify(k.pb.win)
+      + "｜③3s 窗口挡掉 ⇒ 窗=" + JSON.stringify(k.win3s.win) + "（须 [1,9]，不是 [2,10]）"
+      + "｜④skipEffects 窗=" + JSON.stringify(k.skip.win) + "（须 []）"
+      + "｜⑤旧路 z01 窗=" + JSON.stringify(k.old.win)
+      + "｜⑥队友附加 ⇒ 窗=" + JSON.stringify(k.team.win) + "（须 []）"
+      + "｜⑦不穿 clqz ⇒ 窗=" + JSON.stringify(k.noSet.win) + "（须 []）"
+      + "｜⑧三态 off ⇒ 窗=" + JSON.stringify(k.zxOff.win) + "（须 []）"
+      + "｜⑨静态 " + k.spec.staticN + " 条（skills=" + k.spec.skills + " dur=" + k.spec.dur + " zone=" + k.spec.zone
+      + " value=" + k.spec.value + " fromSet=" + k.spec.fromSet + "）｜规则 " + k.spec.ruleN + " 条（" + k.spec.on + "/"
+      + k.spec.phase + " anyChr=" + k.spec.anyChr + " when.appliedReal=" + k.spec.names.join('/')
+      + " if=" + k.spec.ifExpr + " thisHit=" + k.spec.thisHit + "）";
+  } catch (e) { n579 = "ERR " + e.message; }
+  add("C579", "长路启航之星p5暴击触发面(J-94-b/v527)", c579, n579);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-02T14:44:56.254Z",
+ "generatedAt": "2026-12-02T16:40:23.878Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "817f78a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "d1f10211ab0cedb44f4b35325790bbe52d3aaa06d876c3f6e72053117ac367fd",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -230,7 +230,7 @@
   },
   {
    "path": "_scripts/baseline/cards/爱弥斯.json",
-   "sha256": "de6e7a9299b3c6b19dc709852f068d80e6433dbbc5871b51cf337fc649e09737"
+   "sha256": "9c6b7f418d6c32508b7ba044998beb27b17b29667fd6c179b6128b756cdfa868"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "9004f903f9336fd266a1b49903a3632249e06fec1579ac39b58bf3770dd65baa"
+   "sha256": "c5b0d6ff90650cbe209d0d0e7dcfd0f643dee523006666808b4aa9b6cb627a8c"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1170,19 +1170,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/爱弥斯@c0.json",
-   "sha256": "4595bbaefb775b71e3db2b0092aa50e5840d903a53b7e9141ab028ee329f20c9"
+   "sha256": "dcec0cc8e66190c6157f46c179e4146f9a9053fb49ae633795800cf95f75c140"
   },
   {
    "path": "_scripts/baseline/rotations/爱弥斯@c1.json",
-   "sha256": "2ac314d8f6f169e988ef544da6ab236a0405911885bd37bae8a1a4851efb3bab"
+   "sha256": "40674a97ac11cd54eae50c681c382b39d552a01a5933a801c53d296f0775de80"
   },
   {
    "path": "_scripts/baseline/rotations/爱弥斯@c3.json",
-   "sha256": "d4b47c62dcd174eb2080d034bfc998e3dedcb73049f1a9b33487691fbbfcf2bc"
+   "sha256": "8634502e52ffca54e9a8a138c07ebd362037dc9feb97e13fa3ae64d5110e8119"
   },
   {
    "path": "_scripts/baseline/rotations/爱弥斯@c6.json",
-   "sha256": "2a7330255edf47cbc0708b2d9c128f6ad2d8739ef5d774acd43f5a5ae0733c6d"
+   "sha256": "fa41571364fba05fab19ac096d949242ca05c48f51a533d565869ad210f1ac27"
   },
   {
    "path": "_scripts/baseline/rotations/珂莱塔.nyLazy@c0.json",
@@ -1735,28 +1735,198 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "v519(J-88) 清宵【凝识】首击联动：队伍首击后目标 +1 层心识锁定 ⇒ 清宵吃加深的技能 ×1.07；同时把 comp/清宵/z11/afterSelf 的比值区间按新口径钉到 [1.28,1.42]（实测 1.3640）",
-  "at": "2026-12-02T14:44:56.470Z",
+  "reason": "v527(J-94-b)：套装 clqz_p5c 触发面从技能白名单改成「实际附加【聚爆效应】/【震谐·偏移】」⇒ 变11 真附加后账本多一条 clqz_p5c（本卡暴击已满，数字一位未动）",
+  "at": "2026-12-02T16:40:23.986Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/清宵.json",
-    "id": "panel/清宵",
-    "changed": 2,
+    "file": "_scripts/baseline/rotations/爱弥斯@c0.json",
+    "id": "rotation/爱弥斯@c0",
+    "changed": 1,
     "changes": [
      {
-      "path": "comps[3].expect.expectRange[0]",
-      "from": 1.2,
-      "to": 1.28
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/爱弥斯@c1.json",
+    "id": "rotation/爱弥斯@c1",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/爱弥斯@c3.json",
+    "id": "rotation/爱弥斯@c3",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/爱弥斯@c6.json",
+    "id": "rotation/爱弥斯@c6",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "ams_c6_vuln/wp:爱弥斯:top:elem:ALL",
+      "to": "ams_c6_vuln/clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/爱弥斯.json",
+    "id": "panel/爱弥斯",
+    "changed": 7,
+    "changes": [
+     {
+      "path": "cases[2].rows[0].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
      },
      {
-      "path": "comps[3].expect.expectRange[1]",
-      "from": 1.35,
-      "to": 1.42
+      "path": "cases[2].rows[1].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[2].rows[2].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[2].rows[3].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[2].rows[4].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[2].rows[5].buffIds",
+      "from": "wp:爱弥斯:top:elem:ALL",
+      "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[2].rows[6].buffIds",
+      "from": "ams_c6_vuln/wp:爱弥斯:top:elem:ALL",
+      "to": "ams_c6_vuln/clqz_p5c/wp:爱弥斯:top:elem:ALL"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-02T16:40:23.987Z",
+    "mode": "pending",
+    "reason": "v527(J-94-b)：套装 clqz_p5c 触发面从技能白名单改成「实际附加【聚爆效应】/【震谐·偏移】」⇒ 变11 真附加后账本多一条 clqz_p5c（本卡暴击已满，数字一位未动）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/爱弥斯@c0.json",
+      "id": "rotation/爱弥斯@c0",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/爱弥斯@c1.json",
+      "id": "rotation/爱弥斯@c1",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/爱弥斯@c3.json",
+      "id": "rotation/爱弥斯@c3",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/爱弥斯@c6.json",
+      "id": "rotation/爱弥斯@c6",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "ams_c6_vuln/wp:爱弥斯:top:elem:ALL",
+        "to": "ams_c6_vuln/clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/爱弥斯.json",
+      "id": "panel/爱弥斯",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[1].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[2].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "wp:爱弥斯:top:elem:ALL",
+        "to": "clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "ams_c6_vuln/wp:爱弥斯:top:elem:ALL",
+        "to": "ams_c6_vuln/clqz_p5c/wp:爱弥斯:top:elem:ALL"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-02T14:44:56.564Z",
     "mode": "pending",
@@ -3569,287 +3739,6 @@
         "path": "expect.kpi",
         "from": 2339258,
         "to": 2298013
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-11-24T19:15:35.076Z",
-    "mode": "pending",
-    "reason": "",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/凌阳@c3.json",
-      "id": "rotation/凌阳@c3",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "lx_sfx_elem/ly_pass_dmg/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
-        "to": "ch__3_skill_55/ch__3_skill_56/lx_sfx_elem/ly_pass_dmg/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
-       },
-       {
-        "path": "expect.hits[8].buffIds",
-        "from": "lx_sfx_elem/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
-        "to": "ch__3_skill_55/ch__3_skill_56/lx_sfx_elem/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/凌阳@c6.json",
-      "id": "rotation/凌阳@c6",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[8].buffIds",
-        "from": "ch__6_skill_58/lx_sfx_elem/ly_pass_dmg/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
-        "to": "ch__3_skill_55/ch__3_skill_56/ch__6_skill_58/lx_sfx_elem/ly_pass_dmg/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
-       },
-       {
-        "path": "expect.hits[9].buffIds",
-        "from": "ch__4_elem_57/lx_sfx_elem/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er",
-        "to": "ch__3_skill_55/ch__3_skill_56/ch__4_elem_57/lx_sfx_elem/nybs_own_凌阳/nybs_p5_凌阳/st_ly_c1/st_ly_c2/wp:凌阳:0/wp:凌阳:1/wp:凌阳:top:er"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧@c0.json",
-      "id": "rotation/秧秧@c0",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 83393,
-        "to": 83664
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 83392.565,
-        "to": 83663.744
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 7593.001,
-        "to": 7864.18
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧",
-        "to": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_pass_huaimin"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧",
-        "to": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_pass_huaimin"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧@c1.json",
-      "id": "rotation/秧秧@c1",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 83901,
-        "to": 84172
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 83901.025,
-        "to": 84172.204
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 8101.461,
-        "to": 8372.64
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧@c3.json",
-      "id": "rotation/秧秧@c3",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 86845,
-        "to": 87116
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 86844.96,
-        "to": 87116.139
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 8101.461,
-        "to": 8372.64
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "ch__3_skill_66/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "ch__3_skill_66/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧@c6.json",
-      "id": "rotation/秧秧@c6",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 117845,
-        "to": 118138
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 117845.441,
-        "to": 118138.065
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 8742.146,
-        "to": 9034.77
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "ch__3_skill_66/ch__6_atk_68/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/ch__6_atk_68/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "ch__3_skill_66/ch__6_atk_68/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/ch__6_atk_68/wp:秧秧:0/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/秧秧.json",
-      "id": "panel/秧秧",
-      "changed": 21,
-      "changes": [
-       {
-        "path": "cases[4].rows[0].dmg",
-        "from": 7232.717,
-        "to": 7491.028
-       },
-       {
-        "path": "cases[4].rows[0].parts[0].dmg",
-        "from": 7232.717,
-        "to": 7491.028
-       },
-       {
-        "path": "cases[4].rows[0].buffIds",
-        "from": "wp:秧秧:top:er/xgcf_p5_秧秧",
-        "to": "wp:秧秧:top:er/xgcf_p5_秧秧/yy_pass_huaimin"
-       },
-       {
-        "path": "cases[4].rows[1].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[1].parts[0].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[1].buffIds",
-        "from": "wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "cases[4].rows[2].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[2].parts[0].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[2].buffIds",
-        "from": "wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "cases[4].rows[3].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[3].parts[0].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[3].buffIds",
-        "from": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "cases[4].rows[4].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[4].parts[0].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[4].buffIds",
-        "from": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "cases[4].rows[5].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[5].parts[0].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[5].buffIds",
-        "from": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
-       },
-       {
-        "path": "cases[4].rows[6].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[6].parts[0].dmg",
-        "from": 7717.051,
-        "to": 7975.362
-       },
-       {
-        "path": "cases[4].rows[6].buffIds",
-        "from": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem",
-        "to": "ch__3_skill_66/wp:秧秧:top:er/xgcf_p5_秧秧/yy_c1_elem/yy_pass_huaimin"
        }
       ]
      }
