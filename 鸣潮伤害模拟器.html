@@ -8670,9 +8670,15 @@
       const jxRespCount = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).jxResp; }).length;
       const jxLayers = 1 + jxRespCount;
       let _jxLayersLive = jxLayers;
-      // ★ v517：干涉层数的「额外 +N 层」各处累加到这里（目前两处：达妮娅 C6、清宵【凝识】的谐度破坏句）。
-      //   两处都只改这一格标量 —— 干涉层数在公式里只有 `0.12% × 谐度破坏增幅` 一个落点（见 Engine.Damage.hit）。
+      // ★ v517：干涉层数的「额外 +N 层」累加器 —— 目前**只剩达妮娅 C6** 走伤害标量（v402「常驻 +1」近似）；
+      //   清宵【凝识】v518 起只写目标状态层、不动标量（见处决段注释）。`_jxLayersLive` = 伤害侧所读层数。
       let _jxBonus = 0;
+      // ★ v518（J-86）：**上限**与「伤害侧所读层数」是同一个数 —— `1 + 队内集谐响应者数`，
+      //   因为 5 位响应者各有一句「X 在编队中时，目标的【集谐·干涉】层数上限增加1层」（清宵/达妮娅/莫宁/琳奈/陆·赫斯）。
+      //   ⇒ 清宵在队那 +1 上限**已经在 `jxLayers` 里**，任何「+N 层」都不许再把伤害标量推高（v517 犯过，已撤正）；
+      //   目标状态层数按 `min(上限, 1 + 额外层)` 填。⚠ 达妮娅 C6 那句仍是 v402 的「标量 +1」近似，**会越过上限**
+      //   （登记 J-87，待 Wu 定；本批不动它 —— 动它会改 `panel/达妮娅` 等既有卡）。
+      const _jxCapLive = jxLayers;
       const _qxSlot = _bridgeSlot("qingJx");                                  // 清宵在队才有【凝识】
       const qxKey = _qxSlot ? _qxSlot.key : null;
       let _jxQingDone = false, _jxQingBonus = 0;
@@ -9247,19 +9253,21 @@
         }
         // 清宵【凝识】：「队伍中的角色施放【谐度破坏】时，如果目标有【集谐·偏移】效果，将额外附加1层【集谐·干涉】，
         //   该效果对同一目标只能触发1次。」（1413.json skill[6]）＋ C3「凝识效果附加【集谐·干涉】层数提升至2层」。
-        //   ★ 口径（与达妮娅 C6「额外附加1层干涉」同一处）：干涉层数只进 `0.12%/层` 的**最终伤害区**
-        //     （`_hitOpts.jxLayers`），所以伤害侧改的是那个标量；`targetState` 的层数同步 +1 只为状态可读。
-        //   ★ 「对同一目标只能触发1次」按**同一目标只触发一次**落地（与同段【凝识】心识锁定句同一读法）：
-        //     首次满足条件的处决之后常驻；之后的处决只把状态层数按同一幅度补回（harmStep 每次都会重置成 1）。
+        //   ★★ v518（J-86）**口径撤正**：这 +N 层是**目标状态层数**，不是「伤害侧所读层数」。
+        //     依据：`1 + 响应者数` 那条**本身就是上限** —— 5 位响应者各一句原文
+        //       「X 在编队中时，目标的【集谐·干涉】效果的**层数上限**增加1层」（清宵 1413 / 达妮娅 1211 /
+        //       莫宁 1209 / 琳奈 1509 / 陆·赫斯 1510，逐字同构）⇒ 清宵在队那 +1 上限**已经在 `jxLayers` 里**。
+        //     所以：伤害侧保持读上限（`_jxLayersLive` = 1 + 响应者数，v402 的「常驻按上限」近似，见 J-87），
+        //     本句只把**状态层数**按 `min(上限, 1 + 额外层)` 填进去；v517 曾把它加到标量上 ⇒ 与上限重复计数（撤正）。
+        //   ★ 「对同一目标只能触发1次」按**同一目标只触发一次**落地（与同段【凝识】心识锁定句同一读法）。
         if (qxKey && _hs.jxInterfere) {
           if (!_jxQingDone) {
             _jxQingDone = true;
             _jxQingBonus = (((ECHO_CONFIG[qxKey] || {}).chain) || 0) >= 3 ? 2 : 1;
-            _jxBonus += _jxQingBonus;
-            _jxLayersLive = jxLayers + _jxBonus;
-            _hitOpts.jxLayers = _jxLayersLive;   // `diag.jx.layers` 读的是 `_jxLayersLive`，两处同步
           }
-          if (targetState["集谐·干涉"]) targetState["集谐·干涉"].stacks += _jxQingBonus;
+          if (targetState["集谐·干涉"]) {
+            targetState["集谐·干涉"].stacks = Math.min(_jxCapLive, 1 + _jxQingBonus);
+          }
         }
         // 清宵【心识锁定】：队伍每次附加【集谐·干涉】→ 目标 +1 层（上限 15；2链 25；3链每次 +2 层）
         //   ★ v397 迁移批 1：旧内联已物理删除，由上面的 Mech harm 规则求值。
@@ -10088,7 +10096,8 @@
         })(),
         // ★ v422 批 5-1：进战作用点实际触发次数 + 进战时刻表（测试断言用；不影响任何数字）
         combat: { at: _combatAt.slice(), enters: enterCount },
-        jx: { layers: _jxLayersLive, resp: jxRespCount },   // 集谐干涉层数（自动）= 1 + 响应者人数（6 链集谐 +1）
+        jx: { layers: _jxLayersLive, resp: jxRespCount, cap: _jxCapLive,
+              state: (((targetState["集谐·干涉"] || {}).stacks) || 0), stateUntil: (((targetState["集谐·干涉"] || {}).until) || 0) },   // 集谐干涉：layers = 伤害所读（= 上限近似）；state = 目标状态实际层数
         aim: aimMode ? (function (_av) {
           return {
             mode: aimMode, targets: _aimTargets(),

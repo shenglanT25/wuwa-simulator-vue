@@ -30185,26 +30185,96 @@ ${INJ}
     const nDone = (src569.match(/_jxQingDone/g) || []).length;
     const nJx = (src569.match(/jxInterfere/g) || []).length;
     const r0 = o.rule[0] || {};
-    c569 = o.self.inter === 2 && o.self.lock === 4 && o.self.layers === 3
-      && o.mate.inter === 2 && o.mate.lock === 4 && o.mate.layers === 3
+    c569 = o.self.inter === 2 && o.self.lock === 4 && o.self.layers === 2
+      && o.mate.inter === 2 && o.mate.lock === 4 && o.mate.layers === 2
       && o.noOff.inter === 0 && o.noOff.lock === 0 && o.noOff.layers === 2
-      && o.c3.inter === 3 && o.c3.lock === 7 && o.c3.layers === 4
-      && o.twice.exec === 2 && o.twice.inter === 2 && o.twice.lock === 15 && o.twice.layers === 3
+      && o.c3.inter === 2 && o.c3.lock === 7 && o.c3.layers === 2
+      && o.twice.exec === 2 && o.twice.inter === 2 && o.twice.lock === 15 && o.twice.layers === 2
       && o.afterExec.hits.length === 3 && o.plain.hits.length === 2
       && o.afterExec.hits[2] > o.plain.hits[1]
       && o.slot === "清宵" && r0.add === 1 && String(r0.max).indexOf("25") >= 0 && r0.detail === "集谐·干涉"
       && nDone === 3 && nJx >= 6;
     n569 = "①清宵处决 干涉=" + o.self.inter + " 心识=" + o.self.lock + " 层标量=" + o.self.layers
-      + "（须 2/4/3）｜②队友处决 干涉=" + o.mate.inter + " 心识=" + o.mate.lock + " 标量=" + o.mate.layers
+      + "（须 2/4/2 —— v518 起额外层只填状态、不推标量）｜②队友处决 干涉=" + o.mate.inter + " 心识=" + o.mate.lock + " 标量=" + o.mate.layers
       + "｜③无偏移 干涉=" + o.noOff.inter + " 心识=" + o.noOff.lock + " 标量=" + o.noOff.layers + "（须 0/0/2）"
-      + "｜④3链 干涉=" + o.c3.inter + " 心识=" + o.c3.lock + " 标量=" + o.c3.layers + "（须 3/7/4）"
+      + "｜④3链 干涉=" + o.c3.inter + " 心识=" + o.c3.lock + " 标量=" + o.c3.layers + "（须 2/7/2 —— C3 的 +2 顶到上限即止）"
       + "｜⑤两次处决 exec=" + o.twice.exec + " 干涉=" + o.twice.inter + " 心识=" + o.twice.lock
-      + " 标量=" + o.twice.layers + "（须 2/2/15/3）"
+      + " 标量=" + o.twice.layers + "（须 2/2/15/2）"
       + "｜⑥槽位=" + o.slot + " add=" + r0.add + " max=" + r0.max
       + "｜⑦源码 _jxQingDone=" + nDone + " jxInterfere=" + nJx
       + "｜伤害侧：处决后 z01=" + o.afterExec.hits[2] + " > 无处决 " + o.plain.hits[1];
   } catch (e) { n569 = "ERR " + e.message; }
-  add("C569", "清宵谐度破坏+1干涉(J-85/v517)", c569, n569);
+  add("C569", "清宵谐度破坏+1干涉(J-85/v517·v518撤正)", c569, n569);
+
+  // ============================================================
+  //  C570 · v518（J-86）：【集谐·干涉】的**层数上限**与「伤害所读层数」「目标状态层数」三者的关系
+  //    原文（5 位集谐响应者各一句，逐字同构）：
+  //      「X 在编队中时，目标的【集谐·干涉】效果的**层数上限增加1层**」
+  //      —— 清宵 1413.json / 达妮娅 1211.json / 莫宁 1209.json / 琳奈 1509.json / 陆·赫斯 1510.json
+  //    ★ 引擎口径（v518）：`cap = 1 + 队内响应者数`（`_jxCapLive`）；**伤害侧所读 `layers` 就取这个上限**
+  //      （v402「常驻按上限」近似，J-87 登记未改）；**额外层只填目标状态**，`state = min(cap, 1 + 额外层)`。
+  //      ⇒ v517 曾把清宵【凝识】的 +1 也加到 `layers` 上（状态 2 = 上限 2、标量却读 3）= **重复计数**，本批撤正。
+  //    断言（每条都能被「把 +1 加回标量 / 去掉夹紧 / 换错上限」反向打红）：
+  //      ① 清宵单独（0 链，处决后）：resp 1、cap **2**、state **2**、layers **2**
+  //      ② 清宵 + 达妮娅（两位响应者）：cap **3**、state **2**（只有清宵那 +1）、layers **3**
+  //      ③ 同上但清宵 3 链（C3「提升至2层」）：state **3**（= min(3, 1+2)，这条只在 cap≥3 时才看得见）
+  //      ④ 陆·赫斯单独、无谐度破坏：cap 2、state **0**（状态没被凭空写出来）、layers 仍 2（近似口径，J-87）
+  //      ⑤ 不变式：所有场景 `state ≤ cap` 且 `layers === cap`
+  //      ⑥ 数据面：`DATA_CHAR_DB` 里 jxResp 的正好这 5 位（每个 +1 上限都能对上号）
+  //      ⑦ 源码面：`_jxCapLive` 在引擎里成对存在（声明 + diag 暴露）
+  // ============================================================
+  let c570 = false, n570 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['清宵','达妮娅','陆·赫斯'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function probe(rows){
+        var r = runSimulation(rows, {hgV:100});
+        var j = r.jx || {}, ts = r.targetState || {};
+        return { cap: j.cap, layers: j.layers, resp: j.resp,
+                 state: (((ts['集谐·干涉'] || {}).stacks) || 0),
+                 lock: (((ts['心识锁定'] || {}).stacks) || 0) };
+      }
+      var out = {};
+      var qc = ECHO_CONFIG['清宵'] = ECHO_CONFIG['清宵'] || {};
+      try {
+        qc.chain = 0;
+        out.qx_alone  = probe([mk(1,'清宵','z01'), mk(3,'清宵','谐1')]);
+        out.qx_noexec = probe([mk(1,'清宵','z01')]);
+        out.qx_da     = probe([mk(1,'清宵','z01'), mk(3,'达妮娅','谐1')]);
+        qc.chain = 3;
+        out.qx3_da    = probe([mk(1,'清宵','z01'), mk(3,'达妮娅','谐1')]);
+        qc.chain = 0;
+        out.lh_alone  = probe([mk(1,'陆·赫斯','a01')]);
+      } finally { delete qc.chain; }
+      out.respNames = (window.DATA_CHAR_DB || []).filter(function(c){ return c.jxResp; })
+        .map(function(c){ return c.k; }).sort();
+      return JSON.stringify(out);
+    })()`));
+    const src570 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const nCap = (src570.match(/_jxCapLive/g) || []).length;
+    const need5 = ["清宵", "达妮娅", "莫宁", "琳奈", "陆·赫斯"];
+    const k = o;
+    const inv = [k.qx_alone, k.qx_noexec, k.qx_da, k.qx3_da, k.lh_alone].every(function (x) {
+      return x.state <= x.cap && x.layers === x.cap;
+    });
+    c570 = k.qx_alone.resp === 1 && k.qx_alone.cap === 2 && k.qx_alone.state === 2 && k.qx_alone.layers === 2
+      && k.qx_da.resp === 2 && k.qx_da.cap === 3 && k.qx_da.state === 2 && k.qx_da.layers === 3
+      && k.qx3_da.cap === 3 && k.qx3_da.state === 3 && k.qx3_da.layers === 3
+      && k.lh_alone.cap === 2 && k.lh_alone.state === 0 && k.lh_alone.layers === 2
+      && inv
+      && need5.every(function (n) { return k.respNames.indexOf(n) >= 0; }) && k.respNames.length === 5
+      && nCap >= 2;
+    n570 = "①清宵单独 resp=" + k.qx_alone.resp + " cap=" + k.qx_alone.cap + " state=" + k.qx_alone.state
+      + " layers=" + k.qx_alone.layers + "（须 1/2/2/2）"
+      + "｜②清宵+达妮娅 cap=" + k.qx_da.cap + " state=" + k.qx_da.state + " layers=" + k.qx_da.layers + "（须 3/2/3）"
+      + "｜③同上3链 cap=" + k.qx3_da.cap + " state=" + k.qx3_da.state + "（须 3/3，C3 只在 cap≥3 时可见）"
+      + "｜④陆·赫斯无谐度破坏 state=" + k.lh_alone.state + " cap=" + k.lh_alone.cap + " layers=" + k.lh_alone.layers
+      + "（须 0/2/2 = 状态不凭空写）｜⑤不变式 state≤cap 且 layers===cap：" + (inv ? "✓" : "✗")
+      + "｜⑥响应者=" + k.respNames.join("/") + "（须 5 位）"
+      + "｜⑦源码 _jxCapLive=" + nCap + " 处（须 ≥2）";
+  } catch (e) { n570 = "ERR " + e.message; }
+  add("C570", "集谐干涉层数上限=1+响应者数(J-86/v518)", c570, n570);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
