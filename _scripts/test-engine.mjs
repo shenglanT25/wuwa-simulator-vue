@@ -25054,7 +25054,7 @@ ${INJ}
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
     c513 = shapeOk && clqzGone && daniaGone && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
-    n513 = `①形状：8 套共 ${sh513.n} 条（须 32）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
+    n513 = `①形状：8 套共 ${sh513.n} 条（须 28；v530 删 3 条：bbfs_p5a/clqz_p5a/clqz_p5b）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
       + `｜①b爱弥斯 clqz 静态 0 条 + 规则 1 条=${clqzGone}`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
       + `、链门不收（漂泊者-导电 r1／卡提希娅 a15,z21,空22,e31,r1）=${gateOk}`
