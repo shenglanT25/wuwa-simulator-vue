@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import HitStateDetails from './HitStateDetails.vue'
 import BuffStatus from './BuffStatus.vue'
 import SpectroApplications from './SpectroApplications.vue'
+import SkillOriginal from './SkillOriginal.vue'
 import { skillOptionLabel } from './skillOptions.js'
 
 const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean })
@@ -43,6 +44,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
     <template v-if="row">
       <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ skill ? skillOptionLabel(skill) : row.skill }} · {{ row.t }} 秒</p>
       <SpectroApplications v-if="row.spectroApplications.length" :applications="row.spectroApplications" />
+      <SkillOriginal :key="`${row.rowIndex}:${row.chr}:${row.skill}`" :actor="names.get(row.chr) ?? row.chr" :code="row.skill" :skill="skill" />
     </template>
     <slot />
     <template v-if="row">

@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { legacyHtml, legacySources } from './build/legacySource.js'
 import { factorySource } from './build/factorySource.js'
+import { skillOriginalSource } from './build/skillOriginalSource.js'
 
 const virtualId = '\0virtual:legacy-engine'
 
@@ -24,7 +25,7 @@ function legacyEngine() {
 
 export default defineConfig({
   base: './',
-  plugins: [legacyEngine(), vue(), viteSingleFile()],
+  plugins: [legacyEngine(), skillOriginalSource(), vue(), viteSingleFile()],
   // 开发服务器把存档接口转给 npm run serve，手机连开发版也能共用同一份工作区。
   server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
 })
