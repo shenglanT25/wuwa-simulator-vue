@@ -31685,6 +31685,147 @@ ${INJ}
   } catch (e) { n586 = "ERR " + e.message; }
   add("C586", "心·转相后万阙连衡5次可生效(J-107/v538)", c586, n586);
 
+  // ============================================================
+  //  C587 · v540（J-110）：卡提希娅 C1【集意】——
+  //    「自身技能直接造成的伤害击败被附加【风蚀效应】状态的目标 ⇒ 获得【集意】10 秒，保留那层数，
+  //      下一次技能直接造成的伤害立即为命中目标附加该层数（≤ 当前目标上限），随后清除 + 冷却 1 秒」
+  //    原文（`_scripts\_appfeng-cache\1409.json` mingzuo[0]「因命运戴上冠冕」）逐字见 `data\机制-状态.js` 三条注释。
+  //    ★ 为什么必须用**多怪队列**：单目标 `hp = Infinity` ⇒ `Mon.absorb` 直接 return、一生没有 `defeat`；
+  //      而「带到下一个目标」本身就要 A 死后转火到 B（`Mon.setQueue` + `Mon.setMode(0)`）。
+  //    ★ 数字全部**就地校准**，不写死任何伤害量（D198/D199：公式与面板随环境变）：
+  //      `dK` = 「两发 e01（mult 0 建 3 层）后 a01 ×1」的伤害（含 决意/固有 加成）；`dP` = 漂泊者 a01 ×1 的伤害。
+  //      A 的血 = ⌊0.5·dK⌋（被 a01×1 打死，余量 ≈ 0.5·dK 溢给 B），B 的血 = ⌊0.75·dK⌋（吃得下余量、自己再被 a01×1 打死）。
+  //      ⚠ `mult:0` 的行**照样附加效应、伤害 0**（本批实测）⇒ 建层阶段不伤人，也不会被 `mainMult > 0` 的消费规则吃掉。
+  //      ⚠ 击杀**不能用 1e6**：`MON_MODE=0` 的余量会顺着把下一只一起打死（本批实测踩过，报告 §5）。
+  //    八组判据（每条都能被「摘掉那条规则 / 去掉那道门」反向打红）：
+  //      ① 形状：res 三字段 + 三条规则（defeat 门 / afterEffects 消费 / pre 到期清窗）各恰 1 条
+  //      ② 链 1 主行为：A 带 3 层被自身直伤击败 ⇒ 下一次命中把 **3 层**附加到 B，且只加一次
+  //      ③ 链 0 成对：同轴一层都不附加（`chainMin:1`）
+  //      ④ 击败者门：队友（漂泊者-导电）打死 A ⇒ 不获得集意（`evChr === self`）
+  //      ⑤ 冷却：消费后 1 秒内再击败 ⇒ 不再获得；1 秒外 ⇒ 重新获得（层数 = B 的 3 层，C 吃到 3）
+  //      ⑥ 记录量原样带走：链 2（cap 6）下 A 叠 **5 层**被击败 ⇒ B 拿到 **5 层**（不是"补满 6"）
+  //        —— 这一条同时守住「附加量 = 记录量」与「上限只是上界、不是补满目标」；
+  //        真正「记录量 > 当前目标上限」的情形在本引擎不可达（记录量 ≤ 当场上限，而上限只会变宽或不变），
+  //        所以 `target.effect:true` 走 `stackAdd` 的上界夹取在这里**如实不假装跑到**（报告 §6 登记）。
+  //      ⑦ 进战（mult 0 的伪技能）不吃集意：消费时刻仍是 t=5（`mainMult > 0`）
+  //      ⑧ 到期：击败后到 t=30 再打（窗口 10 秒）⇒ 不附加，且 `集意层` 已被到期规则清成 0
+  // ============================================================
+  let c587 = false, n587 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅','漂泊者-导电'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
+      var bakChain = cfg.chain;
+      var S = window.DATA_STATES['卡提希娅'] || {};
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'卡提希娅', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function go(cfgIn){
+        cfg.chain = cfgIn.chain;
+        Mon.setQueue(cfgIn.q.map(function(m){ return {hp:m[0], name:m[1]}; }));
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(cfgIn.rows.map(function(x){ return mk(x[0], x[1], x[2], x[3]); }), null);
+        var out = {
+          kills: (r.mon && r.mon.kills || []).map(function(k){ return [k.t, k.src, k.chr, k.name]; }),
+          hits: (r.hits||[]).map(function(h){ return [h.t, h.sid, Math.round(h.dmg),
+            (h.targetState && h.targetState['风蚀效应'] ? h.targetState['风蚀效应'].stacks : null)]; }),
+          ts: r.targetState,
+          mech: (r.mech||{})['卡提希娅'] || {},
+        };
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return out;
+      }
+      // ---------- ① 数据形状（按形状找规则，不按下标） ----------
+      var R = S.rules || [];
+      var getR = R.filter(function(r){
+        return r.on === 'defeat' && Number(r.chainMin) === 1 && r.set
+          && String(r.if||'').indexOf("killSrc === 'hit'") >= 0 && String(r.if||'').indexOf('evChr === self') >= 0
+          && String(r.if||'').indexOf("target['风蚀效应'] > 0") >= 0 && String(r.if||'').indexOf('res.集意Cd') >= 0
+          && r.set['集意层'] === "target['风蚀效应']" && r.set['集意Until'] === 't + 10';
+      });
+      var useR = R.filter(function(r){
+        return r.on === 'hit' && r.phase === 'afterEffects' && Number(r.chainMin) === 1
+          && r.take && r.take['集意层'] === 'all'
+          && r.target && r.target.name === '风蚀效应' && r.target.effect === true && r.target.add === 'removed'
+          && r.set && r.set['集意Cd'] === 't + 1'
+          && String(r.if||'').indexOf('mainMult > 0') >= 0 && String(r.if||'').indexOf('!auto') >= 0
+          && String(r.if||'').indexOf('t <= res.集意Until') >= 0;
+      });
+      var expR = R.filter(function(r){
+        return r.on === 'hit' && r.phase === 'pre' && Array.isArray(r.clear) && r.clear.indexOf('集意层') >= 0
+          && String(r.if||'').indexOf('t > res.集意Until') >= 0;
+      });
+      var shape = {
+        res: { a: S.res['集意层'] && { max: S.res['集意层'].max, init: S.res['集意层'].init },
+               b: S.res['集意Until'] && S.res['集意Until'].init,
+               c: S.res['集意Cd'] && S.res['集意Cd'].init },
+        n: [getR.length, useR.length, expR.length],
+      };
+      // ---------- 就地校准（同一环境两发，不写死伤害量） ----------
+      cfg.chain = 1;
+      var dK = runSimulation([mk(1,'卡提希娅','e01',0), mk(2,'卡提希娅','e01',0), mk(3,'卡提希娅','a01',1)], null).hits[2].dmg;
+      var dP = runSimulation([mk(1,'漂泊者-导电','a01',1)], null).hits[0].dmg;
+      var AHP = Math.max(1, Math.floor(dK * 0.5));      // A：被 a01×1 打死
+      var BHP = Math.max(1, Math.floor(dK * 0.75));     // B：吃得下 A 的余量、自己也能被 a01×1 打死
+      var PAHP = Math.max(1, Math.floor(dP * 0.5));     // 队友击杀那一臂的 A 血
+      // ---------- ② ~ ⑧ 行为 ----------
+      var out = { shape: shape, cal: { dK: Math.round(dK), dP: Math.round(dP), AHP: AHP, BHP: BHP } };
+      var BUILD = [[1,'卡提希娅','e01',0],[2,'卡提希娅','e01',0]];
+      out.main   = go({chain:1, q:[[AHP,'A'],[1e9,'B'],[1e9,'C']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001],[6,'卡提希娅','a01',0.0001]])});
+      out.c0     = go({chain:0, q:[[AHP,'A'],[1e9,'B'],[1e9,'C']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001],[6,'卡提希娅','a01',0.0001]])});
+      out.teamKill = go({chain:1, q:[[PAHP,'A'],[1e9,'B']], rows:[[1,'卡提希娅','e01',0],[2,'卡提希娅','e01',0],
+        [3,'漂泊者-导电','a01',1],[5,'卡提希娅','a01',0.0001]]});
+      out.cdIn   = go({chain:1, q:[[AHP,'A'],[BHP,'B'],[1e9,'C']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001],[5.5,'卡提希娅','a01',1],[8,'卡提希娅','a01',0.0001]])});
+      out.cdOut  = go({chain:1, q:[[AHP,'A'],[BHP,'B'],[1e9,'C']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001],[6.5,'卡提希娅','a01',1],[9,'卡提希娅','a01',0.0001]])});
+      out.cap    = go({chain:2, q:[[AHP,'A'],[1e9,'B']],
+        rows:[[1,'卡提希娅','a04',0],[2,'卡提希娅','e01',0],[3,'卡提希娅','e01',0],[3.5,'卡提希娅','a01',1],
+              [6,'卡提希娅','a01',0.0001],[8,'卡提希娅','a01',0.0001]]});
+      out.enter  = go({chain:1, q:[[AHP,'A'],[1e9,'B']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[4,'卡提希娅','进战',null],[5,'卡提希娅','a01',0.0001]])});
+      out.expire = go({chain:1, q:[[AHP,'A'],[1e9,'B']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[30,'卡提希娅','a01',0.0001]])});
+      if (bakChain == null) delete cfg.chain; else cfg.chain = bakChain;
+      return JSON.stringify(out);
+    })()`));
+    const sh = o.shape;
+    const at = (arm, t) => (arm.hits || []).filter((h) => h[0] === t)[0] || [];
+    const lv = (arm, t) => { const v = at(arm, t)[3]; return (v == null) ? 0 : v; };
+    const killedAt = (arm, t) => { const k = (arm.kills || []).filter((x) => x[3] === 'A')[0] || []; return k[0] === t && k[1] === 'hit' && String(k[2]) === '卡提希娅'; };
+    const shOk = sh.res.a && sh.res.a.max === 30 && sh.res.a.init === 0
+      && sh.res.b === -99 && sh.res.c === -99
+      && JSON.stringify(sh.n) === '[1,1,1]';
+    // ② 链 1：B 在 t=5 吃到 3 层、t=6 不再加；集意在 t=5 被消费（Cd=6）
+    const mainOk = killedAt(o.main, 3) && lv(o.main, 5) === 3 && lv(o.main, 6) === 3
+      && o.main.mech['集意层'] === 0 && o.main.mech['集意Until'] === 0 && o.main.mech['集意Cd'] === 6;
+    // ③ 链 0：同轴一层都没有，集意从未获得
+    const c0Ok = killedAt(o.c0, 3) && lv(o.c0, 5) === 0 && lv(o.c0, 6) === 0
+      && o.c0.mech['集意Until'] === -99 && !o.c0.ts['风蚀效应'];
+    // ④ 队友击杀：不获得（evChr 门）
+    const teamOk = JSON.stringify((o.teamKill.kills || [])[0] || []) === JSON.stringify([3, 'hit', '漂泊者-导电', 'A'])
+      && o.teamKill.mech['集意Until'] === -99 && lv(o.teamKill, 5) === 0 && !o.teamKill.ts['风蚀效应'];
+    // ⑤a 冷却内（t=5.5，Cd=6）：不重新获得 ⇒ C 上一无所有；⑤b 冷却外（t=6.5）：重新获得 B 的 3 层 ⇒ C 吃到 3
+    const cdInOk = o.cdIn.mech['集意Until'] === 0 && o.cdIn.mech['集意Cd'] === 6 && lv(o.cdIn, 8) === 0;
+    const cdOutOk = o.cdOut.mech['集意Cd'] === 10 && lv(o.cdOut, 9) === 3;
+    // ⑥ 上限夹取：链 2（上限 6）下 B 2 + 集意 3 = 5
+    const capOk = killedAt(o.cap, 3.5) && lv(o.cap, 6) === 5 && lv(o.cap, 8) === 5;
+    // ⑦ 进战不消费：Cd 仍是 6（消费发生在 t=5，不是 t=4）
+    const enterOk = o.enter.mech['集意Cd'] === 6 && lv(o.enter, 5) === 3;
+    // ⑧ 到期：窗口 10 秒过了不再附加，且集意层被到期规则清 0
+    const expOk = o.expire.mech['集意层'] === 0 && o.expire.mech['集意Until'] === 13 && lv(o.expire, 30) === 0;
+    c587 = !!shOk && mainOk && c0Ok && teamOk && cdInOk && cdOutOk && capOk && enterOk && expOk;
+    n587 = "①形状 res=" + JSON.stringify(sh.res) + " 规则(findDefeat/use/expire)=" + JSON.stringify(sh.n)
+      + "｜校准 dK=" + o.cal.dK + " dP=" + o.cal.dP + "（A=" + o.cal.AHP + "/B=" + o.cal.BHP + "）"
+      + "｜②链1 击杀=" + JSON.stringify((o.main.kills || [])[0] || []) + " B 层数 t5=" + lv(o.main, 5) + "/t6=" + lv(o.main, 6) + "、Cd=" + o.main.mech['集意Cd']
+      + "｜③链0 t5=" + lv(o.c0, 5) + "、集意Until=" + o.c0.mech['集意Until']
+      + "｜④队友击杀 集意Until=" + o.teamKill.mech['集意Until'] + "、t5=" + lv(o.teamKill, 5)
+      + "｜⑤冷却内 t8=" + lv(o.cdIn, 8) + "、冷却外 t9=" + lv(o.cdOut, 9) + "（Cd " + o.cdOut.mech['集意Cd'] + "）"
+      + "｜⑥记录量原样带走 击杀 t=" + JSON.stringify((o.cap.kills || [])[0] || []) + "、B t6=" + lv(o.cap, 6) + "/t8=" + lv(o.cap, 8) + "（须 5/5）"
+      + "｜⑦进战不吃 Cd=" + o.enter.mech['集意Cd'] + "、t5=" + lv(o.enter, 5)
+      + "｜⑧到期 集意层=" + o.expire.mech['集意层'] + "、t30=" + lv(o.expire, 30);
+  } catch (e) { n587 = "ERR " + e.message; }
+  add("C587", "卡提希娅C1集意(击败带风蚀目标→下次直伤附加,链0无)", c587, n587);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
