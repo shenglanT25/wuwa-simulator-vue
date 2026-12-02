@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import SingleTargetSettings from './SingleTargetSettings.vue'
 import { targetAxisKeys, targetDraft, targetPatch } from './targetSettings.js'
 
-const props = defineProps({ snapshot: Object, catalog: Object })
+const props = defineProps({ snapshot: Object, catalog: Object, expanded: Boolean })
 const emit = defineEmits(['apply'])
 const formVersion = ref(0)
 const readTarget = () => targetDraft(props.snapshot.input.target, props.snapshot.result.calculationSettings.axisInputs, props.catalog)
@@ -31,7 +31,7 @@ function apply(event) {
 </script>
 
 <template>
-  <details class="calculation-settings">
+  <details class="calculation-settings" :open="expanded">
     <summary>目标与计算口径 · {{ (snapshot.input.critMode ?? catalog.critModeDefault) === 'crit' ? '全暴击' : '期望值' }}</summary>
     <form :key="formVersion" @submit.prevent="apply">
       <SingleTargetSettings v-model:draft="draft" :catalog="catalog" />
@@ -45,13 +45,21 @@ function apply(event) {
       </fieldset>
       <fieldset>
         <legend>轴级输入</legend>
-        <label v-for="field in axisFields" :key="field.key" :title="field.note">{{ field.label }}{{ field.unit ? `（${field.unit}）` : '' }}
-          <select v-if="field.type === 'select'" :name="`axis:${field.key}`" :value="settings.axisInputs[field.key]">
-            <option v-for="option in field.opts" :key="option.v" :value="option.v">{{ option.label }}</option>
-          </select>
-          <input v-else :name="`axis:${field.key}`" type="number" :min="field.min" :max="field.max"
-            :step="field.type === 'int' ? 1 : 'any'" :value="settings.axisInputs[field.key]" required>
-        </label>
+        <p>这些参数作用于整条轴，只影响读取它们的技能或装备。不确定时保留默认；修改后点「应用并重算」。</p>
+        <div v-for="field in axisFields" :key="field.key" class="axis-setting">
+          <label>{{ field.label }}{{ field.unit ? `（${field.unit}）` : '' }}
+            <select v-if="field.type === 'select'" :name="`axis:${field.key}`" :value="settings.axisInputs[field.key]">
+              <option v-for="option in field.opts" :key="option.v" :value="option.v">{{ option.label }}</option>
+            </select>
+            <input v-else :name="`axis:${field.key}`" type="number" :min="field.min" :max="field.max"
+              :step="field.type === 'int' ? 1 : 'any'" :value="settings.axisInputs[field.key]" required>
+          </label>
+          <details class="axis-help">
+            <summary>用法与默认值</summary>
+            <p>默认：{{ field.opts?.find(option => option.v === field.def)?.label ?? `${field.def}${field.unit ?? ''}` }}</p>
+            <p v-if="field.note">{{ field.note }}</p>
+          </details>
+        </div>
       </fieldset>
       <fieldset v-if="settings.conditionKeys.length">
         <legend>全轴条件</legend>
@@ -76,5 +84,7 @@ fieldset { min-width: 0; margin: .6rem 0; border: 1px solid var(--line); }
 .calculation-settings :deep(label) { display: grid; gap: .15rem; margin-block: .35rem; font-size: .85rem; }
 .calculation-settings :deep(input), .calculation-settings :deep(select) { width: 100%; min-width: 0; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .35rem; }
 .calculation-settings :deep(p) { margin: .1rem 0; font-size: .8rem; color: var(--muted); }
+.axis-setting + .axis-setting { margin-top: .5rem; }
+.axis-help summary { color: var(--muted); padding-block: .3rem; font-size: .8rem; }
 .calculation-actions { display: flex; gap: .35rem; flex-wrap: wrap; }
 </style>

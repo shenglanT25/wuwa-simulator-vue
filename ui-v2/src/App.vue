@@ -6,6 +6,7 @@ import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
 import MobileNavDrawer from './layout/MobileNavDrawer.vue'
+import MobileTargetDrawer from './layout/MobileTargetDrawer.vue'
 import TeamPanel from './team/TeamPanel.vue'
 import CalculationSettings from './calculation/CalculationSettings.vue'
 import { createTeamStore } from './team/teamStore.js'
@@ -85,6 +86,7 @@ const zoneLabels = createZoneLabels(getZoneCatalog())
       </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
+        <MobileTargetDrawer :snapshot="current" :catalog="catalog" :apply-settings="team.applyCalculationSettings" :error="error" />
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" @character="changeCharacter" @loadout="changeLoadout" />

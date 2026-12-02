@@ -92,9 +92,9 @@ export function observeBlaze({ replace, before, after }) {
       _blazeFinal.spendMult = 0;
     }`)
 
-  replace('let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,\n            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects });', `
-    let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-      { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, blaze: _blaze });`)
+  // 只插入焰光观测字段；原版 hooks（含 appliedNow）及 postAny 调用原样保留。
+  const postHooks = 'let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,\n            { '
+  replace(postHooks, `${postHooks}blaze: _blaze, `)
   const postStep = 'const removed = _steps(st, rule, env, t, targetState, hooks);'
   before(postStep, `
     const _blaze = hooks?.blaze;
