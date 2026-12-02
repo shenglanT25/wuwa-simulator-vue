@@ -60,6 +60,8 @@ function _buffStrs(rule) {
     if (rule.burst && rule.burst[k] != null) out.push(rule.burst[k]);
   }
   if (rule.write && rule.write.harmGauge != null) out.push(rule.write.harmGauge);
+  // ★ v533（J-92b）：同族的「累加」写也要过同一套表达式校验
+  if (rule.write && rule.write.harmGaugeAdd != null) out.push(rule.write.harmGaugeAdd);
   // ★ v418 迁移批 4-4（26 号 §4.28 D101~D103）：声明式效应结算的表达式字符串也过同一套
   //   `res.*` / `team.*` / `settle.*` / `gained.*` 内容校验。
   if (rule.settleMod) {
@@ -967,7 +969,7 @@ for (const chr of Object.keys(STATES)) {
     //        `harmGauge` 的值只能是 "max" 或数字表达式、且**只能写在 `phase:"afterEffects"`**
     //        （别的档没有偏谐值槽通路 → 运行时进 `__WRITE_MISS`）；`concerto` 只能是数字表达式，
     //        可写在 pre / preAny / afterEffects（v413 迁移批 3e：协奏能量是跨角色累计量、与命中结算无关）。
-    const WRITE_ALLOWED = { harmGauge: ["afterEffects"], concerto: ["pre", "preAny", "afterEffects"], targetClear: ["afterEffects"] };
+    const WRITE_ALLOWED = { harmGauge: ["afterEffects"], harmGaugeAdd: ["afterEffects"], concerto: ["pre", "preAny", "afterEffects"], targetClear: ["afterEffects"] };
     if (rule.burst || rule.write) {
       const _isExprLike = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
       // `burst` 只在 afterEffects 有意义（引爆是效应结算的产物）；`write` 按目标分档（见上表）

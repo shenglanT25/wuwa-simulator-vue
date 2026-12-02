@@ -6330,7 +6330,18 @@
             if (!isFinite(v)) continue;
             if (sink && sink.harm) sink.harm.push(v);
             else _miss("write:harmGauge（本档没有偏谐值槽通路，只能写在 phase:\"afterEffects\"）");
-          } else if (wk === "concerto") {
+          } else if (wk === "harmGaugeAdd") {
+          // ★ v533（J-92b）：**累加**写（原文「积累偏谐值上限50%的【偏谐值】」= 加 50% 再夹上限）。
+          //   与 `harmGauge`（覆盖）分开：其他调用者的覆盖语义一位不动。
+          const rawA = rule.write[wk];
+          const _mA2 = /^max\s*\*\s*([0-9.]+)$/.exec(String(rawA == null ? "" : rawA));
+          const vA = (rawA === "max") ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100)
+            : _mA2 ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100) * Number(_mA2[1])
+            : Number(_num(rawA, env));
+          if (!isFinite(vA)) continue;
+          if (sink && sink.harmAdd) sink.harmAdd.push(vA);
+          else _miss("write:harmGaugeAdd（本档没有偏谐值槽通路，只能写在 phase:\"afterEffects\"）");
+        } else if (wk === "concerto") {
             const v = Number(_num(rule.write[wk], env)) || 0;
             if (!v) continue;
             const ec = (hooks && hooks.evChr) || null;
@@ -6366,6 +6377,8 @@
         let dmgSum = 0;
         const details = [];
         const harm = [];
+        // ★ v533（J-92b）：「累加」写（`write.harmGaugeAdd`）单独一条漏斗 —— 覆盖写 `harm` 语义不动
+        const harmAdd = [];
         // ★ v414 迁移批 3f（26 号 §4.24 D90）：`tick` 产出的「追加命中」清单（由引擎按序记账）——
         //   [{ chr, skill, times, tag, note }]，`times` = 本次补齐了几跳。
         const hits = [];
@@ -6421,7 +6434,7 @@
             // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写 → ⑤ 账本明细
             _steps(st, rule, env, t, targetState, hk);
             _writeBuffs(rule, env, hk, t, st);
-            _writeDo(rule, env, hk, { harm: harm, targetState: targetState });
+            _writeDo(rule, env, hk, { harm: harm, harmAdd: (typeof harmAdd !== "undefined" ? harmAdd : null), targetState: targetState });
             // ★ v418 迁移批 4-4（26 号 §4.28 D103）：`logEff` —— 往 `effDetail` 写一条**效应侧的账本明细**。
             //   来历：心的「电磁爆发 → 霆心域」旧内联直接 `effDetail.push({name:"电磁爆发→霆心域",
             //   txyGain, txy, eaten, …})`；这类「不是伤害、只是资源进出的留痕」此前声明侧写不出来。
@@ -6494,7 +6507,7 @@
             if (_at >= 0) nowActive[_at] = b; else nowActive.push(b);
           }
         }
-        return { dmg: dmgSum, details: details, harm: harm, hits: hits };
+        return { dmg: dmgSum, details: details, harm: harm, harmAdd: harmAdd, hits: hits };
       }
       // 声明 ↔ 静态 BUFFS 一致性（链条目全落在静态数据上的角色用它当契约；C179 / schema-check 都读它）
       function audit() {
@@ -9593,6 +9606,11 @@
           // 跨系统写「偏谐值槽」（原文：集谐偏移 → 目标积累偏谐值上限 100%，同一目标 300 秒 1 次）
           if (_aeOut && _aeOut.harm && _aeOut.harm.length) {
             for (const _hv of _aeOut.harm) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, Number(_hv)));
+        }
+        // ★ v533（J-92b）：**累加**写（「积累上限50%」）—— 在既有值上相加后夹上限；
+        //   与上一段的覆盖写分开（C2「100%」仍走覆盖，两者在 clamp 后等价，且互斥不同拍）。
+        if (_aeOut && _aeOut.harmAdd && _aeOut.harmAdd.length) {
+          for (const _ha of _aeOut.harmAdd) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, hg.v + Number(_ha)));
           }
         }
         // 心4链：附加【电磁效应】/【电磁爆发】→ 全队全属性伤害+20%/30s

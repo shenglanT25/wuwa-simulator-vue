@@ -4210,7 +4210,7 @@ window.DATA_STATES = {
         if: "chain < 2 && mode === '集谐' && t >= res.jianHarmUntil",
         when: { appliedReal: ["集谐·偏移"] },
         set: { jianHarmUntil: "t + 300" },
-        write: { harmGauge: "max*0.5" },
+        write: { harmGaugeAdd: "max*0.5" },
         why: "共鸣回路（集谐）基础 ——「队伍中的角色附加【集谐·偏移】时，目标将积累偏谐值上限**50%**的【偏谐值】，"
           + "该效果对同一目标300秒内只能触发1次」（`write.harmGauge:\"max*0.5\"` = 上限的一半）",
       },

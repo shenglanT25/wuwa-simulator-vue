@@ -13573,7 +13573,8 @@ export async function runAll() {
       var oc = cfg.chain, om = cfg.mode;
       function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
       var orig = Mech.afterEffects, writes = 0;
-      Mech.afterEffects = function(){ var r = orig.apply(null, arguments); if (r && r.harm) writes += r.harm.length; return r; };
+      // ★ v533（J-92b）：两条漏斗都要数（覆盖 harm + 累加 harmAdd）
+      Mech.afterEffects = function(){ var r = orig.apply(null, arguments); if (r) writes += ((r.harm||[]).length + (r.harmAdd||[]).length); return r; };
       function go(mode, chain, rows){
         cfg.mode = mode; cfg.chain = chain;
         writes = 0;
@@ -13632,7 +13633,7 @@ export async function runAll() {
       && h3.ex === 1 && !h3.blocked                            // ① 处决成功
       && h6.hg > 0 && h6.hg < 100 && h7.blocked === true       // ② 300 秒冷却内不再写满
       && o.long.writes === 2                                   // ④ 跨过 300 秒 → 第 2 次
-      && G.writes === 1 && G.hits[0].hg > 50 && G.hits[0].hg < 60 && G.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ③ 链 0 只写一半（50）⇒ 处决仍不可用
+      && G.writes === 1 && G.hits[0].hg > 50 && G.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ③ 链 0 只写一半（50）⇒ 处决仍不可用
       && o.noWrite.writes === 0 && o.noWrite.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ⑤A
       && o.miss.join('/') === 'write:harmGuage'                // ⑥ 运行时护栏
       && o.back.writes === 1 && o.back.hits.filter(h => h.sid === '谐1')[0].ex === 1;                // 还原
@@ -31509,6 +31510,62 @@ ${INJ}
       + "｜⑥静态 " + k.spec.stat + " 条（须 0）、规则 " + k.spec.rules + " 条（须 1）";
   } catch (e) { n583 = "ERR " + e.message; }
   add("C583", "bbfs_p5b延奏后下一位·持续期间内前置(J-105/v531)", c583, n583);
+
+  // ============================================================
+  //  C584 · v533（J-92b）：偏谐值「积累 50%」是**加**不是**设** —— 用非空槽定向对照
+  //    原文（`1211.json` skill[2] 集谐）：「…目标将**积累**偏谐值上限50%的【偏谐值】…」
+  //    ★ 病根：`_aeOut.harm` 的消费点原本是 `hg.v = clamp(v)`（**覆盖**），空槽（0）时「设 50」与
+  //      「加 50」结果一样 ⇒ 空槽测试**分辨不出**。本用例故意先把槽养成 **约 11 / 约 32**（连续普攻），
+  //      再让 a14 真附加【集谐·偏移】⇒ 若覆盖则两者都停在 ~54；若累加则各 +50（65.4 / 86.4）。
+  //    ★ 修法：新增 `write.harmGaugeAdd`（加后夹上限），只给**基础 50%** 用；`harmGauge` 的覆盖语义
+  //      一位不动（C2「100%」仍走覆盖，clamp 后等价 ⇒ C2 那两格都 100、**不叠 150%**）。
+  //    断言：
+  //      ① 种子 ~11.2 ⇒ 写后 **65.4**（= 11.2 + 50 + 4.2 后续收益）——若覆盖只会是 ~54
+  //      ② 种子 ~32.2 ⇒ 写后 **86.4**（同上）——★ 两格随种子而变，正是「加」的判据
+  //      ③ 两格差恰 = 种子差（32.2-11.2 = 21；86.4-65.4 = 21）
+  //      ④ C2（chain 2）同一对种子 ⇒ 都 **100**（覆盖/夹上限，等价），且**不是 150%** 那种叠加痕迹
+  // ============================================================
+  let c584 = false, n584 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var oc = cfg.chain, om = cfg.mode;
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(chain, seedN){
+        cfg.chain = chain; cfg.mode = '集谐';
+        var rows = [];
+        for (var i = 1; i <= seedN; i++) rows.push(mk(i, 'a01'));
+        var tA = seedN + 2;
+        rows.push(mk(tA, 'a14'));
+        rows.push(mk(tA + 1, 'a01'));
+        var r = runSimulation(rows, null);
+        function hgAt(t){ var h = (r.hits||[]).filter(function(x){ return x.t === t; })[0] || {}; return h.hg ? h.hg.v : null; }
+        return { seed: hgAt(seedN), after: hgAt(tA + 1) };
+      }
+      var out = {};
+      try {
+        out.s11 = go(0, 8);
+        out.s32 = go(0, 23);
+        out.c2a = go(2, 8);
+        out.c2b = go(2, 23);
+      } finally {
+        cfg.chain = oc; if (om === undefined) delete cfg.mode; else cfg.mode = om;
+      }
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const near = (a, b, t) => a != null && b != null && Math.abs(a - b) <= (t || 1e-6);
+    c584 = near(k.s11.seed, 11.2) && near(k.s11.after, 65.4)
+      && near(k.s32.seed, 32.2) && near(k.s32.after, 86.4)
+      && near((k.s32.after - k.s11.after), (k.s32.seed - k.s11.seed))
+      && near(k.c2a.after, 100) && near(k.c2b.after, 100);
+    n584 = "①种子 " + k.s11.seed + " ⇒ 写后 " + k.s11.after + "（须 65.4；覆盖只会 ~54）"
+      + "｜②种子 " + k.s32.seed + " ⇒ 写后 " + k.s32.after + "（须 86.4）"
+      + "｜③两格差 " + (k.s32.after - k.s11.after) + " = 种子差 " + (k.s32.seed - k.s11.seed)
+      + "｜④C2 同两种子 ⇒ " + k.c2a.after + " / " + k.c2b.after + "（须 100/100，不叠 150%）";
+  } catch (e) { n584 = "ERR " + e.message; }
+  add("C584", "偏谐值积累50%是加不是设(J-92b/v533)", c584, n584);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
