@@ -7772,14 +7772,32 @@
         var _declEff = Mech.effects(mechMap, ev, sd, ev.t || 0) || [];
         for (var _de = 0; _de < _declEff.length; _de++) list.push([_declEff[_de][0], _declEff[_de][1]]);
       }
+      // ★ v516：**偏移类「每次施放对同一目标只附加一次」**（清宵 `1413.json` skill[9]「清宵技能造成伤害后，
+      //   对目标附加【集谐·偏移】，**每次技能对同一目标只能触发1次**」；达妮娅 `1211.json` 同族条款
+      //   「同一技能同一目标 2 秒 1 次」的可判部分）——
+      //   同一次施放里可能有**多个来源**都指向同一条偏移（角色级 `CHARS[].effects` ／ 技能 `applyOffset` ／
+      //   `offsetMode`/`offsetModeIn` ／ 声明式 `on:"effects"` 的 `say`），它们必须**合成 1 次**；
+      //   而「再次施放」是**新的一个事件**（新轴行 / 新追加命中）⇒ 照常再附加、窗口照常刷新。
+      //   ★ 判据边界：只去重**偏移**（`OFFSET_MECH` 的键 —— 1 层状态，重复附加只会把同一个窗口重复刷新），
+      //     **异常效应**（霜渐/光噪/虚湮…）是**层数**模型，一次施放里多来源各附加 N 层是合法的
+      //     （洛瑟菈【胶卷】一次追加 2 次霜渐），不许并。
+      var _offDone = {};
       for (var k = 0; k < list.length; k++) {
         var eff = list[k][0], n = list[k][1];
         // ★ v403：霜冻替换（原文「绯雪处于编队时…对目标附加【霜渐效应】时，改为附加【霜冻效应】」）
         //   `appliedEffects` 两个名字都记（霜冻「可同时视为霜渐」→ 霜渐类套装/武器触发照旧成立）。
         var _origEff = eff;
         if (eff === "霜渐效应" && _fxOn) { appliedEffects.add(eff); eff = "霜冻效应"; }
+        if (OFFSET_MECH[eff]) {
+          // v516：同一次施放里同一条偏移只落一次 —— 第二个来源**连「已附加」也不重复记**
+          //   （`appliedEffects` 是 Set，成员本来就只有一份；这里提前返回只是为了把「附加次数」钉成 1）
+          if (_offDone[eff]) continue;
+          _offDone[eff] = 1;
+          appliedEffects.add(eff);
+          targetState[eff] = { stacks: 1, until: (ev.t || 0) + (OFFSET_MECH[eff].offsetDur || 1e4), offset: true };
+          continue;
+        }
         appliedEffects.add(eff);
-        if (OFFSET_MECH[eff]) { targetState[eff] = { stacks: 1, until: (ev.t || 0) + (OFFSET_MECH[eff].offsetDur || 1e4), offset: true }; continue; }
         // ★ v375 B5：「满层后再附加 → 立即结算一次」窗口（通用，不认角色名）
         //   数据里出现 `{ zone:"effectSettle", effect:"<效应名>", team:true, dur:N }` 时启用：
         //   附加前该效应**已经在层数上限**、本次又附加 → 立即按当前层数结算一次，且**不移除层数**

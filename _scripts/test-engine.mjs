@@ -30040,6 +30040,87 @@ ${INJ}
   } catch (e) { n567 = "ERR " + e.message; }
   add("C567", "折枝CHARS级偏移误挂已删(J-82/v515)", c567, n567);
 
+  // ============================================================
+  //  C568 · v516：清宵【集谐·偏移】的**频次** —— 「每次技能对同一目标只能触发1次」
+  //    原文 `_scripts\_appfeng-cache\1413.json` skill[9]（谐度破坏·引剑破万法）：
+  //      「清宵技能造成伤害后，对目标附加【集谐·偏移】，**每次技能对同一目标只能触发1次**。」
+  //    ★ 引擎口径（v516，`鸣潮伤害模拟器.html` 的 `TL.applyEffects`）：
+  //      一次**施放** = 一个事件 → 同一次施放里多个来源（角色级 `CHARS[].effects` / 技能 `applyOffset` /
+  //      `offsetMode`/`offsetModeIn` / 声明式 `on:"effects"` 的 `say`）指向同一条偏移时**只落 1 次**；
+  //      换一次施放（新事件）照常再附加、窗口从新时刻起算。只去重**偏移**（1 层状态），
+  //      异常效应是层数模型、一次施放多来源各加 N 层合法（洛瑟菈胶卷）→ 不并。
+  //    断言（每一条都能被「删去重判据」反向打红）：
+  //      ① 同一次施放的多段：z01（十段）/ a01（次数 5）⇒ 附加 **1 次**、目标 1 层
+  //      ② 再次施放：a01@1 + a01@3 ⇒ **2 次**；a01@1 + a01@30（超出 25 秒窗口）⇒ 2 次且 until = 55（窗口刷新）
+  //      ③ 不产伤害的时刻行（进战）⇒ **0 次**
+  //      ④ 同一次施放的两个来源（达妮娅 集谐模态白名单 a04 = `offsetModeIn` + 角色级 effects）⇒ **1 次**（改前 2）
+  //      ⑤ 相关套装/链数触发不因去重掉档：清宵 4 链 a01 的 buffIds 仍含 qing_4c_trig / qing_set5 / qing_set5c /
+  //         qing_c4_atk，且四条 zone:value 逐字不变
+  //      ⑥ 数据面：`DATA_CHARS.qing.effects` 仍含「集谐·偏移」（原文全称句 ⇒ 合法保留）
+  //      ⑦ 源码面：去重判据在 `TL.applyEffects` 里成对存在（`_offDone[eff]` 判 + 记 = 2 处）
+  // ============================================================
+  let c568 = false, n568 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['清宵','达妮娅'].forEach(ensureChar);
+      var cnt = 0, _add = Set.prototype.add;
+      Set.prototype.add = function(v){ if (String(v).indexOf('·偏移') >= 0) cnt++; return _add.apply(this, arguments); };
+      function mk(t,chr,sid,times){ return {t:t, chr:chr, skill:sid, mult:null, times:times||1, res:0, note:''}; }
+      function probe(rows){
+        cnt = 0;
+        var r = runSimulation(rows, null);
+        var ts = r.targetState || {}, off = ts['集谐·偏移'] || {};
+        return { n: cnt, stacks: off.stacks || 0, until: Math.round((off.until || 0) * 100) / 100,
+                 ids: (r.buffs || []).map(function(b){ return b.id; }) };
+      }
+      var out = {};
+      try {
+        out.z01    = probe([mk(1,'清宵','z01')]);
+        out.a01x5  = probe([mk(1,'清宵','a01',5)]);
+        out.twice  = probe([mk(1,'清宵','a01'), mk(3,'清宵','a01')]);
+        out.recast = probe([mk(1,'清宵','a01'), mk(30,'清宵','a01')]);
+        out.enter  = probe([mk(1,'清宵','进战')]);
+        var dc = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+        var dm = dc.mode; dc.mode = '集谐';
+        out.daA04  = probe([mk(1,'达妮娅','a04')]);
+        out.daE01  = probe([mk(1,'达妮娅','e01')]);
+        dc.mode = dm; if (dm === undefined) delete dc.mode;
+        var qc = ECHO_CONFIG['清宵'] = ECHO_CONFIG['清宵'] || {};
+        var qch = qc.chain; qc.chain = 4;
+        out.c4 = probe([mk(1,'清宵','a01')]);
+        qc.chain = qch; if (qch === undefined) delete qc.chain;
+        out.effQing = (DATA_CHARS.qing && DATA_CHARS.qing.effects) || null;
+        out.vals = (window.DATA_BUFFS || []).filter(function(b){
+          return ['qing_4c_trig','qing_set5','qing_set5c','qing_c4_atk'].indexOf(b.id) >= 0;
+        }).map(function(b){ return b.id + '=' + b.zone + ':' + b.value; }).sort();
+      } finally { Set.prototype.add = _add; }
+      return JSON.stringify(out);
+    })()`));
+    const src568 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dedupe568 = (src568.match(/_offDone\[eff\]/g) || []).length;
+    const wantVals = ["qing_4c_trig=elem:0.1", "qing_c4_atk=atk:0.2", "qing_set5=elem:0.3", "qing_set5c=cdm:0.2"];
+    const c4ids = ["qing_4c_trig", "qing_set5", "qing_set5c", "qing_c4_atk"];
+    c568 = o.z01.n === 1 && o.z01.stacks === 1
+      && o.a01x5.n === 1 && o.a01x5.stacks === 1
+      && o.twice.n === 2 && o.twice.stacks === 1
+      && o.recast.n === 2 && o.recast.until === 55
+      && o.enter.n === 0 && o.enter.stacks === 0
+      && o.daA04.n === 1 && o.daE01.n === 1
+      && o.c4.n === 1 && c4ids.every(function (id) { return o.c4.ids.indexOf(id) >= 0; })
+      && Array.isArray(o.effQing) && o.effQing.indexOf("集谐·偏移") >= 0
+      && o.vals.join("|") === wantVals.join("|")
+      && dedupe568 === 2;
+    n568 = "①z01十段 附加=" + o.z01.n + " 层=" + o.z01.stacks + "、a01次数5 附加=" + o.a01x5.n
+      + "（须各 1）｜②再次施放 3s=" + o.twice.n + " 条、30s=" + o.recast.n + " 条且 until=" + o.recast.until
+      + "（须 2 / 2 / 55 = 窗口刷新）｜③进战行 附加=" + o.enter.n + "（须 0）"
+      + "｜④达妮娅集谐模态 a04 双来源 附加=" + o.daA04.n + "（须 1；改前 2）、单来源 e01=" + o.daE01.n
+      + "｜⑤清宵4链 a01 buffIds=" + o.c4.ids.filter(function (x) { return c4ids.indexOf(x) >= 0; }).join("/")
+      + "、四条 zone:value=" + o.vals.join(" ")
+      + "｜⑥DATA_CHARS.qing.effects=" + JSON.stringify(o.effQing)
+      + "｜⑦源码判据 _offDone[eff]=" + dedupe568 + " 处（须 2）";
+  } catch (e) { n568 = "ERR " + e.message; }
+  add("C568", "清宵集谐偏移每施放1次(J-83/v516)", c568, n568);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
