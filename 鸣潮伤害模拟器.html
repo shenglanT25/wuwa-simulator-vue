@@ -4340,7 +4340,7 @@
             // ★ v481：`selfCN` = **声明者自己的中文名**（`chrCN(st.key)` 归一；`self` 是归一前的原值）。
             //   用途：声明侧的套装门要拼 id（`hasBuff('<套装>_own_' + selfCN)`）—— 静态条目的 id 模板
             //   `{chr}` 由 `buffIdOf()` 按 `chrCN(施放者)` 实例化（唯一出处），两者必须同一套归一。
-            + "skill=env.skill||'',chr=env.chr||'',selfCN=env.selfCN||'';"
+            + "skill=env.skill||'',chr=env.chr||'',selfCN=env.selfCN||'',stamped=env.stamped||0;"
             + "return (" + expr + ");");
           _fns.set(expr, f);
         }
@@ -5395,6 +5395,14 @@
           //   这里读 `TL.applyEffects` 实跑出来的 `appliedNow`（被挡的施放什么都不记）。
           //   ⚠ 只在 `phase:"after"`（`Mech.post/postAny`，跑在 `TL.applyEffects` 之后）有真值；
           //     放在 `pre` 阶段永远是空数组 ⇒ 规则静默不触发（不会误点亮）。
+          // ★ v525（J-95）：`when.harmKind` —— **本次事件真的打出了这种响应伤害**（`dmg > 0` 才算，
+          //   由 `TL.harmStep` 的 `details[]` 汇总）。与 `whenDetail` 的分工：`whenDetail` 看「转出了哪种干涉」
+          //   （`Mech.harm` 档，哪怕伤害是 0 也算），`harmKind` 看「**真造成了**这种伤害」（`hit/after` 档）。
+          if (w.harmKind) {
+            const _wantH = Array.isArray(w.harmKind) ? w.harmKind : [w.harmKind];
+            const _nowH = (st && st.__harmKinds) || null;
+            if (!_nowH || !_nowH.length || !_wantH.some(function (x) { return _nowH.indexOf(String(x)) >= 0; })) return false;
+          }
           if (w.appliedReal) {
             const _wantR = Array.isArray(w.appliedReal) ? w.appliedReal : [w.appliedReal];
             const _nowR = (st && st.__appliedNow) || null;
@@ -6053,6 +6061,11 @@
           Object.defineProperty(st, "__appliedNow", {
             value: (hooks && hooks.appliedNow) || null, enumerable: false, writable: true, configurable: true,
           });
+          // ★ v525（J-95）：本次事件里**真的打出来的**响应种类（`dmg > 0` 才算）—— `when.harmKind` 读它。
+          //   与 `whenDetail`（`Mech.harm`，看**转出了干涉**）不同：这里看的是**伤害**，而且只在 hit/after 档有效。
+          Object.defineProperty(st, "__harmKinds", {
+            value: (hooks && hooks.harmKinds) || null, enumerable: false, writable: true, configurable: true,
+          });
         }
         const rules = st.def.rules || [];
         const appends = [];
@@ -6077,9 +6090,32 @@
           //   `effectNotice` 那一档有）。语义与那边一致：按**施放者**去重，账记在 `st.last`。
           //   用在「星与星之间」的暴伤层数上（原文「该效果每名角色仅可触发1次」）。
           if (rule.oncePerChr) {
-            const _ok = "oc" + i + ":" + chrCN(ev2 && ev2.chr);
+            // `true` = 本条规则自己的命名空间（键带规则下标）；**字符串** = 自定义命名空间，
+            //   供「同一条原文的两条触发臂共用一次去重」（v525：附加偏移臂 + 造成震谐伤害臂 = `"aimStar"`）。
+            const _ns = (typeof rule.oncePerChr === "string") ? rule.oncePerChr : ("r" + i);
+            const _ok = "oc" + _ns + ":" + chrCN(ev2 && ev2.chr);
             if (st.last[_ok]) continue;
             st.last[_ok] = 1;
+          }
+          // ★ v525（J-95）：`rule.stamp` —— **按事件提供的一串角色**逐个记账（「每名角色仅可触发1次」的
+          //   多角色版本）。语义：把 `hooks[list]` 里**还没记过**的角色各记一次，记到 `st.last`；
+          //   一个都没记到 ⇒ 本条规则不触发（`continue`）；记到的条数以 `stamped` 暴露给表达式（`set` 里能用）。
+          //   用例：爱弥斯「星与星之间」的「造成震谐伤害时」那一臂 —— 一次处决可能有多名应答者各打一发。
+          if (rule.stamp) {
+            const _src = (hooks && hooks[rule.stamp.list]) || null;
+            const _nsS = rule.stamp.ns || ("s" + i);
+            let _n = 0;
+            if (_src && _src.length) {
+              for (const _c of _src) {
+                if (_c == null || _c === "") continue;
+                const _kk = "oc" + _nsS + ":" + chrCN(_c);
+                if (st.last[_kk]) continue;
+                st.last[_kk] = 1;
+                _n++;
+              }
+            }
+            if (_n < ((rule.stamp.min == null) ? 1 : rule.stamp.min)) continue;
+            env.stamped = _n;
           }
           if (rule.icd) {
             // v374：icd 允许写表达式（千咲「4 链 1 秒 / 基础 2 秒」那种随链变化的间隔）
@@ -7748,7 +7784,9 @@
             if (_hm) mult = mult * (1 + _hm);
             var d = harmResponseDamage(mult, 90, null, null, hb);
             dmgSum += d;
-            details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter });
+            details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter, chr: c });
+            //   ★ v525（J-95）：`chr` = **应答者**的 key —— 原文「队伍中的角色…造成震谐伤害时」的主语是**打伤害的那个人**
+            //     （应答者），不是施放谐度破坏的人；规则侧按它做「每名角色仅可触发1次」的去重（`stamp.list`）。
           });
         }
       }
@@ -9781,11 +9819,17 @@
         // 声明式「命中后」（B0 · v362 · Mech）：target / take / append / emit / log
         //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
         if (_mech.size && window.Mech) {
+          // ★ v525（J-95）：**本次事件里「真的造成了震谐伤害」的应答者**。
+          //   归属：`TL.harmStep` 在处决（谐度破坏）里让每个 `harmResp` 角色各打一发响应，
+          //   原文「队伍中的角色…造成震谐伤害时」的主语是**打伤害的那个人（应答者）**，不是处决者；
+          //   故按 `details[].chr`（v525 起带）与 `dmg > 0` 取名单，`kind` 区分震谐/骇破。
+          const _hk = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0; }).map(function (d) { return d.kind; });
+          const _hc = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0 && d.kind === "震谐·干涉"; }).map(function (d) { return d.chr; });
           let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null });
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc });
           // v374 B4：跨角色规则（rule.anyChr）—— 队友的命中也能驱动我的资源/目标状态（千咲·虚湮效应、嘉贝莉娜·余火）
           const _mpA = (Mech.postAny ? Mech.postAny(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null }) : null);
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc }) : null);
           if (_mpA) {
             if (_mpA.mainLog && !(_mp && _mp.mainLog)) ledger.hits[ledger.hits.length - 1][_mpA.mainLog.key] = _mpA.mainLog.value;
             if (_mpA.appends && _mpA.appends.length) {

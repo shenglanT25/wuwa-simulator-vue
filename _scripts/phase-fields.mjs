@@ -52,7 +52,8 @@ export const PHASE_READS = {
   // `Mech.hitAdds` 第二遍 html:4985（循环 4985 / icd 4994）
   "hit/beforeHit": ["when", "chainMin", "if", "gate", "add", "use", "buff", "icd", ...STEPS],
   // `Mech._afterRules` html:5075（循环 5081 / icd 5095）
-  "hit/after": ["when", "chainMin", "if", "gate", "anyChr", "mainLog", "buff", "append", "emit", "log", "icd", "oncePerChr", ...STEPS],
+  "hit/after": ["when", "chainMin", "if", "gate", "anyChr", "mainLog", "buff", "append", "emit", "log", "icd", "oncePerChr", "stamp", ...STEPS],
+// ★ v525（J-95）：`hit/after` 再补 `stamp`（按事件给出的角色名单逐个记账，配 `oncePerChr` 命名空间共用去重）。
 // ★ v524（J-94-a）：`hit/after` 补读 `oncePerChr`（「该效果每名角色仅可触发1次」）—— 引擎侧是同批在
 //   `Mech._afterRules` 里加的判据；C485① 的「现库零违规」与 C576 的行为断言两边同时守着。
   // `Mech.afterEffects` html:5311（循环 5333 / icd 5336）

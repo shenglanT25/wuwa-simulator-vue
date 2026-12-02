@@ -1340,13 +1340,32 @@ window.DATA_STATES = {
         on: "hit", phase: "after", anyChr: true,
         when: { appliedReal: ["震谐·偏移"] },
         if: "mode === '震谐'",
-        oncePerChr: true,                     // 原文「该效果每名角色仅可触发1次」→ 按**施放者**去重
+        oncePerChr: "aimStar",                // ★ v525：改成**命名空间**，与下面「造成震谐伤害」臂共用同一份去重（原文「该效果每名角色仅可触发1次」是整条效果一次，不是每条臂各一次）
         set: { aimStar: "min(3, res.aimStar + 1)" },
         buff: [{ id: "aim_star_cdm", zone: "cdm", value: "0.20 * res.aimStar", forChr: ["爱弥斯"], dur: 9999,
           name: "星与星之间·震谐偏移触发·暴伤+20%/层(上限3层)" }],
         why: "skill[7] 星与星之间（震谐）——「队伍中的角色附加【震谐·偏移】时，爱弥斯暴击伤害提升20%，"
           + "最多可叠加3层；该效果每名角色仅可触发1次」；`appliedReal` 保证「被窗口挡掉的那次」不计数",
       },
+      {
+        // ★ v525（J-95）：**同一条原文的第二条触发臂** ——「或**造成震谐伤害**时」。
+        //   事件归属：主语是**应答者**（在处决里各打一发【震谐响应】的角色，`TL.harmStep` 的 `details[].chr`），
+        //   不是施放谐度破坏的人 ⇒ 用 `stamp.list:"harmChrs"` 按应答者逐个记账。
+        //   判据 `when.harmKind:["震谐·干涉"]` = 本次事件**真的打出了**震谐响应伤害（`dmg > 0`；
+        //   骇破响应的 `kind` 是「骇破·干涉」不会误命中；伤害 0 的应答者不算「造成伤害」）。
+        //   ★ 与上一条臂**共用** `oncePerChr:"aimStar"` / `stamp.ns:"aimStar"` —— 同一角色无论先满足哪条臂
+        //     都只算 1 层；同一事件若既附加偏移又打出震谐伤害，也只 +1（不扣重）。
+        on: "hit", phase: "after", anyChr: true,
+        when: { harmKind: ["震谐·干涉"] },
+        if: "mode === '震谐'",
+        stamp: { list: "harmChrs", ns: "aimStar" },     // 每名**应答者**仅 1 次；一条事件可有多名新应答者
+        set: { aimStar: "min(3, res.aimStar + stamped)" },
+        buff: [{ id: "aim_star_cdm", zone: "cdm", value: "0.20 * res.aimStar", forChr: ["爱弥斯"], dur: 9999,
+          name: "星与星之间·震谐偏移触发·暴伤+20%/层(上限3层)" }],
+        why: "skill[7] 星与星之间（震谐）——「…或**造成震谐伤害**时，爱弥斯暴击伤害提升20%，最多可叠加3层；"
+          + "该效果每名角色仅可触发1次」；按应答者去重（同一名应答者 8 秒 CD 内多次响应也只 1 层）",
+      },
+
       {
         on: "hit", phase: "after", anyChr: true,
         gate: { res: "aimStar", min: 3 },

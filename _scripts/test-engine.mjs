@@ -30768,7 +30768,7 @@ ${INJ}
       && k.two.cdm === 0.4 && k.two.r31 === false
       && k.skip.cdm === 0 && k.skip.r31 === false
       && k.three.cdm === 0.6 && k.three.r31 === true
-      && k.spec.starMax === 3 && k.spec.cdmRule === 1 && k.spec.r31Rule === 1 && k.spec.realRule === 1;
+      && k.spec.starMax === 3 && k.spec.cdmRule === 2 && k.spec.r31Rule === 1 && k.spec.realRule === 1;
     n576 = "①同角色 3 条名单技能 ⇒ cdm=" + k.same3.cdm + "（须 0.2 = 1 层，每名角色仅 1 次）"
       + "｜②同技能 1s/2s 内被 3s 窗口挡 ⇒ cdm=" + k.blocked.cdm + "（须 0.2）"
       + "｜③同角色隔 9s ⇒ cdm=" + k.repeat.cdm + "（须 0.2）"
@@ -30778,6 +30778,81 @@ ${INJ}
       + "｜⑦数据 aimStar.max=" + k.spec.starMax + " cdm 规则=" + k.spec.cdmRule + " r31 规则=" + k.spec.r31Rule + " appliedReal 规则=" + k.spec.realRule;
   } catch (e) { n576 = "ERR " + e.message; }
   add("C576", "爱弥斯星与星之间暴伤(appliedReal/v524)", c576, n576);
+
+  // ============================================================
+  //  C577 · v525（J-95）：爱弥斯【星与星之间】震谐分支的**第二臂** ——「或**造成震谐伤害**时」
+  //    原文（`1210.json` skill[7]）：「…队伍中的角色附加【震谐·偏移】**或造成震谐伤害**时，爱弥斯暴击伤害提升20%，
+  //      最多可叠加3层。**该效果每名角色仅可触发1次**。达到3层时，…终结伤害加深25%」
+  //    ★ 事件归属：主语是**应答者**（处在处决里各打一发【震谐响应】的角色 = `harmResp`），不是施放谐度破坏的人。
+  //      引擎侧：`harmStep` 的 `details[]` 带 `chr`；`hit` 汇总 `harmChrs`（只取 `kind==="震谐·干涉"` 且 `dmg>0`）
+  //      经 hooks 传进 `_afterRules`；规则用 `stamp.list:"harmChrs"` 按应答者逐个记账。
+  //    ★ 两臂**共用一次去重**（原文「该效果」是整条效果）：`oncePerChr:"aimStar"` 与 `stamp.ns:"aimStar"`
+  //      写的是同一批 `st.last["ocaimStar:<角色>"]` 键 ⇒ 同一角色无论先满足哪臂都只 1 层，同一事件也只 +1。
+  //    断言（每条都能被反向打红）：
+  //      ① **只靠震谐伤害**：琳奈挂【震谐·偏移】(+1)、爱弥斯只打不附加的 a01 但当应答者(+1) ⇒ **2 层**
+  //      ② 对照：没有处决 ⇒ 没有响应 ⇒ 只剩琳奈那 1 层（**2 层不是凭空来的**）
+  //      ③ **同事件不扣重**：爱弥斯自己挂偏移并被处决（两臂都满足）⇒ **1 层**
+  //      ④ **反序共用**：先响应(+1) 后自己附加 ⇒ 仍 **2 层**（不是 3）
+  //      ⑤ **多应答者**：琳奈/爱弥斯/莫宁 三名应答 ⇒ **3 层** 且出 `aim_star_r31`
+  //      ⑥ **0 伤害不算「造成伤害」**：丽贝卡只有骇破倍率（震谐响应伤害 0）⇒ 不给她加层
+  //      ⑦ **聚爆模态**：这条臂吃模态门 ⇒ **0 层**
+  //      ⑧ 数据/源码面：两臂的 `oncePerChr`/`stamp.ns` 同名 `aimStar`；引擎有 `harmChrs`；矩阵登记了 `stamp`
+  // ============================================================
+  let c577 = false, n577 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','琳奈','莫宁','清宵','丽贝卡'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = cfg.mode;
+      function probe(rows, mode){
+        if (mode == null) delete cfg.mode; else cfg.mode = mode;
+        var r = runSimulation(rows, {hgV: 100});
+        var ids = (r.buffs||[]).map(function(b){ return b.id; });
+        var cdm = (r.buffs||[]).filter(function(b){ return b.id === 'aim_star_cdm'; })
+                    .map(function(b){ return Math.round((b.value||0) * 1000) / 1000; })[0];
+        // 层数 = cdm / 0.2（每层 +20%；从 buff 反算比读内部资源稳，探针里 r.mech 结构不保证可读）
+        return { star: (cdm == null ? 0 : Math.round(cdm / 0.2)), cdm: (cdm == null ? 0 : cdm),
+                 r31: ids.indexOf('aim_star_r31') >= 0,
+                 exec: ((r.hg||{}).exec||0),
+                 harm: (r.effDetail||[]).filter(function(e){ return e.harm; }).map(function(e){ return e.name; }) };
+      }
+      var o = {};
+      try {
+        o.armOnly   = probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01'), mk(3,'清宵','谐1')], '震谐');
+        o.ctrlNoHarm= probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01')], '震谐');
+        o.bothArms  = probe([mk(1,'爱弥斯','z01'), mk(3,'清宵','谐1')], '震谐');
+        o.revOrder  = probe([mk(1,'琳奈','a51'), mk(2,'清宵','谐1'), mk(6,'爱弥斯','z01')], '震谐');
+        o.twoResp   = probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01'), mk(2.5,'莫宁','a01'), mk(3,'清宵','谐1')], '震谐');
+        o.zeroDmg   = probe([mk(1,'琳奈','a51'), mk(1.5,'丽贝卡','a01'), mk(2,'爱弥斯','a01'), mk(3,'清宵','谐1')], '震谐');
+        o.pb        = probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01'), mk(3,'清宵','谐1')], '聚爆');
+      } finally { cfg.mode = bak; }
+      var rs = ((DATA_STATES['爱弥斯']||{}).rules) || [];
+      var arm1 = rs.filter(function(x){ return x.oncePerChr === 'aimStar'; }).length;
+      var arm2 = rs.filter(function(x){ return x.stamp && x.stamp.ns === 'aimStar'; }).length;
+      o.spec = { arm1: arm1, arm2: arm2,
+                 harmKind: rs.filter(function(x){ return x.when && x.when.harmKind; }).length };
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    c577 = k.armOnly.star === 2 && k.armOnly.exec === 1
+      && k.ctrlNoHarm.star === 1
+      && k.bothArms.star === 1
+      && k.revOrder.star === 2
+      && k.twoResp.star === 3 && k.twoResp.r31 === true
+      && k.zeroDmg.star === 2
+      && k.pb.star === 0
+      && k.spec.arm1 === 1 && k.spec.arm2 === 1 && k.spec.harmKind === 1;
+    n577 = "①只靠震谐伤害 star=" + k.armOnly.star + "（须 2 = 琳奈附加1 + 爱弥斯响应1）"
+      + "｜②无处决 star=" + k.ctrlNoHarm.star + "（须 1）"
+      + "｜③同事件两臂 star=" + k.bothArms.star + "（须 1，不扣重）"
+      + "｜④反序 star=" + k.revOrder.star + "（须 2，共用去重）"
+      + "｜⑤三应答 star=" + k.twoResp.star + " r31=" + k.twoResp.r31 + "（须 3/true）"
+      + "｜⑥丽贝卡0伤害 star=" + k.zeroDmg.star + "（须 2）"
+      + "｜⑦聚爆 star=" + k.pb.star + "（须 0）"
+      + "｜⑧数据 臂1=" + k.spec.arm1 + " 臂2=" + k.spec.arm2 + " harmKind规则=" + k.spec.harmKind;
+  } catch (e) { n577 = "ERR " + e.message; }
+  add("C577", "爱弥斯造成震谐伤害臂(J-95/v525)", c577, n577);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
