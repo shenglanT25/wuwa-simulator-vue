@@ -33082,6 +33082,138 @@ ${INJ}
       + "｜⑨layers 临时改 7 ⇒ stacks=" + (k.cap3.onKill[0] ? k.cap3.onKill[0][2] : "—") + "（须 7，证明按配置层数不是按当前 " + (k.main.onKill[0] ? k.main.onKill[0][5] : "?") + " 层）、还原=" + k.capKept;
   } catch (e) { n597 = "ERR " + e.message; }
   add("C597", "爱弥斯C2击败即按聚爆上限引爆(J-109/v551:来源无关/死亡那一刻的目标/不移除层数/不产生击败)", c597, n597);
+  // ============================================================
+  //  C598 · v552（J-109）：爱弥斯 C6「【聚爆效应】触发的伤害可暴击（固定 80% / 275%）」
+  //    原文（`_scripts\_appfeng-cache\1210.json` `mingzuo[5]`「春风祝颂你的旅途」·聚爆 那一句，逐字）：
+  //      「处于共鸣模态·聚爆，并处于战斗状态，队伍中登场角色附近的敌人**受到【聚爆效应】触发的伤害可暴击**，
+  //        **暴击固定为80%，暴击伤害固定为275%**。」
+  //    ★ 口径（与心·电磁 C6 同一个原语 `settleMod.crit`）：
+  //      · 期望倍率 = 1 + 0.80×(2.75−1) = **2.40**；`mods[eff].crit` 已是数字，DOT 也是 `d *= _crit`
+  //        ⇒ 本项**不看 CRIT_MODE**（全暴击模式下仍 2.40，与 DOT 既有行为一致；登记）。
+  //      · `anyChr:true`（主语是「敌人受到」，不是「爱弥斯造成的」）；模态门 `聚爆`、链门 6。
+  //      · 生效面 = **三条引爆路径**（光翼共奏 `_doBurst` / 超 5 层 `burstPass` / 击败即爆 `burstOnKillPass`）——
+  //        【聚爆效应】是 `kind:"burst"`，**没有 DOT 跳伤**，不在这三处乘就接不上。
+  //    判据（每条都有配对臂/反向臂）：
+  //      ① 形状：rule 的 settleMod = {effect:"聚爆效应", crit:{rate:0.8, dmg:2.75}}、anyChr、chainMin 6、模态门；
+  //         引擎 `_critMulOf(hooks && hooks.mods, eff)` 三条路径各 1 处
+  //      ② 光翼共奏引爆：链 6 ⇒ `critMult=2.4`、dmg = 摘掉 settleMod 时的 **2.4 倍**
+  //      ③ 链 5 成对：无 critMult（= 1）
+  //      ④ 震谐模态：无 critMult
+  //      ⑤ `CRIT_MODE="crit"` 下仍 2.4（与 DOT 同口径，不吃全暴击模式）
+  //      ⑥ **不碰直伤**：同链 6 下摘掉 settleMod，`hits` 逐位相同
+  //      ⑦ 超 5 层被动引爆也吃（`overBurst` 明细 critMult 2.4）
+  //      ⑧ 击败即爆也吃（`onKill` 明细：链 6 的 dmg = 链 2 口径的 2.4 倍 —— 用同一轴、只改 settleMod 有无来配平）
+  //      ⑨ 反向：把 dmg 改 2.30 ⇒ critMult 2.04（数值来自原文，不是拍脑袋）
+  // ============================================================
+  let c598 = false, n598 = "";
+  try {
+    const html598 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    const nPath = (html598.match(/_critMulOf\(hooks && hooks\.mods, eff\)/g) || []).length;
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','漂泊者-导电'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var stA = window.DATA_STATES['爱弥斯'];" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "cA.set = 'clqz';" +
+      "function run1(rows, q){" +
+      "  if (q) { Mon.setQueue(q.map(function(m){ return {hp:m[0], name:m[1]}; })); Mon.setMode(0); Mon.resetRun(); }" +
+      "  var r = runSimulation(rows, null);" +
+      "  if (q) { Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); }" +
+      "  return r;" +
+      "}" +
+      "function pack(r){" +
+      "  return {" +
+      "    bursts: (r.effDetail||[]).filter(function(d){ return d.burst; }).map(function(d){" +
+      "      return [d.t, d.name, d.stacks, Math.round(d.dmg), d.critMult == null ? null : Number(d.critMult.toFixed(3))," +
+      "        d.overBurst ? 1 : 0, d.onKill ? 1 : 0]; })," +
+      "    hits: (r.hits||[]).map(function(h){ return [h.t, h.sid, Math.round(h.dmg)]; })," +
+      "    effTotal: Math.round(r.effTotal || 0)," +
+      "    lastPB: ((r.targetState||{})['聚爆效应']||{}).stacks || 0," +
+      "  };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var sm = (stA.rules || []).filter(function(r){ return r.settleMod && r.settleMod.effect === '聚爆效应'; });" +
+      "  out.shape = { n: sm.length, spec: sm[0] ? sm[0].settleMod : null, anyChr: !!(sm[0] && sm[0].anyChr)," +
+      "    chainMin: sm[0] && sm[0].chainMin, iff: sm[0] && sm[0].if };" +
+      "  var AX = [mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')];" +
+      "  var AX2 = [mk(1,'爱弥斯','a03'), mk(3,'爱弥斯','a04'), mk(5,'爱弥斯','a13'), mk(7,'爱弥斯','a14'), mk(9,'爱弥斯','r01')];" +
+      "  cA.mode = '聚爆'; cA.chain = 6;" +
+      "  out.c6 = pack(run1(AX));" +
+      "  cA.chain = 5;" +
+      "  out.c5 = pack(run1(AX));" +
+      "  cA.mode = '震谐'; cA.chain = 6;" +
+      "  out.zx = pack(run1(AX));" +
+      "  cA.mode = '聚爆';" +
+      "  var bakMode = window.CRIT_MODE;" +
+      "  window.CRIT_MODE = 'crit';" +
+      "  try { out.critMode = pack(run1(AX)); } finally { window.CRIT_MODE = bakMode; }" +
+      "  out.modeKept = (window.CRIT_MODE === bakMode);" +
+      "  cA.chain = 6;" +
+      "  out.over5 = pack(run1(AX2));" +
+      "  var bakSm = sm[0].settleMod;" +
+      "  sm[0].settleMod = undefined;" +
+      "  try {" +
+      "    out.noSm = pack(run1(AX));" +
+      "    out.noSmOver5 = pack(run1(AX2));" +
+      "  } finally { sm[0].settleMod = bakSm; }" +
+      "  out.smKept = (sm[0].settleMod === bakSm);" +
+      "  var bakDmg = bakSm.crit.dmg;" +
+      "  bakSm.crit.dmg = 2.30;" +
+      "  try { out.dmg230 = pack(run1(AX)); } finally { bakSm.crit.dmg = bakDmg; }" +
+      "  out.dmgKept = (bakSm.crit.dmg === bakDmg);" +
+      "  cA.chain = 2;" +
+      "  var AHP = 20000000, BHP = 100000000, QA = [[AHP,'A'],[BHP,'B']];" +
+      "  var pre = run1([mk(1,'爱弥斯','a03'), mk(7,'爱弥斯','a01',1)], [[1e9,'X']]);" +
+      "  var perUnit = (pre.hits||[]).filter(function(h){ return h.sid==='a01'; })[0].dmg;" +
+      "  var mKill = AHP / perUnit * 1.05;" +
+      "  var KAX = [mk(1,'爱弥斯','a03'), mk(3,'爱弥斯','a04'), mk(5,'爱弥斯','a13'), mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)];" +
+      "  cA.chain = 6;" +
+      "  out.killC6 = pack(run1(KAX, QA));" +
+      "  cA.chain = 2;" +
+      "  out.killC2 = pack(run1(KAX, QA));" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const b1 = k.c6.bursts[0], b5 = k.c5.bursts[0], bn = k.noSm.bursts[0];
+    const ok1 = k.shape.n === 1 && k.shape.spec && k.shape.spec.effect === '聚爆效应'
+      && k.shape.spec.crit && Number(k.shape.spec.crit.rate) === 0.8 && Number(k.shape.spec.crit.dmg) === 2.75
+      && k.shape.anyChr === true && k.shape.chainMin === 6 && k.shape.iff === "mode === '聚爆'" && nPath === 3;
+    const ok2 = b1 && b1[4] === 2.4 && bn && Math.abs(b1[3] / bn[3] - 2.4) < 0.01;
+    const ok3 = b5 && b5[4] === null;
+    const ok4 = k.zx.bursts.length === 0;
+    const ok5 = k.critMode.bursts[0] && k.critMode.bursts[0][4] === 2.4 && k.modeKept;
+    const ok6 = JSON.stringify(k.c6.hits) === JSON.stringify(k.noSm.hits);
+    const ok7 = k.over5.bursts[0] && k.over5.bursts[0][4] === 2.4 && k.over5.bursts[0][5] === 1
+      && k.noSmOver5.bursts[0] && k.noSmOver5.bursts[0][4] === null && k.smKept;
+    const ok8 = (function () {
+      const a = k.killC6.bursts.filter(function (x) { return x[6] === 1; })[0];
+      const b = k.killC2.bursts.filter(function (x) { return x[6] === 1; })[0];
+      if (!a || !b) return false;
+      return a[4] === 2.4 && b[4] === null && Math.abs(a[3] / b[3] - 2.4) < 0.01;
+    })();
+    const ok9 = k.dmg230.bursts[0] && k.dmg230.bursts[0][4] === 2.04 && k.dmgKept;
+    c598 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9;
+    n598 = "①形状 n=" + k.shape.n + " spec=" + JSON.stringify(k.shape.spec) + " anyChr=" + k.shape.anyChr
+      + " chainMin=" + k.shape.chainMin + " 引擎乘点=" + nPath + "（须 3）"
+      + "｜②光翼共奏引爆 burst=" + JSON.stringify(b1) + " vs 摘掉 " + JSON.stringify(bn) + "（须 critMult 2.4、比值 2.4）"
+      + "｜③链5 burst=" + JSON.stringify(b5)
+      + "｜④震谐 burst 数=" + k.zx.bursts.length
+      + "｜⑤CRIT_MODE=crit ⇒ " + JSON.stringify(k.critMode.bursts[0] && k.critMode.bursts[0][4]) + "、还原=" + k.modeKept
+      + "｜⑥直伤 " + JSON.stringify(k.c6.hits) + " vs 摘掉 " + JSON.stringify(k.noSm.hits)
+      + "｜⑦超5层 burst=" + JSON.stringify(k.over5.bursts[0]) + "（须 overBurst=1 且 2.4）、摘掉 " + JSON.stringify(k.noSmOver5.bursts[0])
+      + "｜⑧击败即爆 链6=" + JSON.stringify(k.killC6.bursts.filter(function (x) { return x[6] === 1; })[0])
+      + "／链2=" + JSON.stringify(k.killC2.bursts.filter(function (x) { return x[6] === 1; })[0])
+      + "｜⑨dmg 改 2.30 ⇒ " + JSON.stringify(k.dmg230.bursts[0] && k.dmg230.bursts[0][4]) + "、还原=" + k.dmgKept;
+  } catch (e) { n598 = "ERR " + e.message; }
+  add("C598", "爱弥斯C6聚爆可暴击(J-109/v552:80%/275%⇒期望2.4,三条引爆路径都吃,不碰直伤)", c598, n598);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

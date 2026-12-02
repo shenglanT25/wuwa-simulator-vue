@@ -5246,13 +5246,14 @@
             const lv = (CHARS[st.key] && CHARS[st.key].lv) || 90;
             const boost = ((typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0)
               + (Number(_num(spec.multAdd == null ? 0 : spec.multAdd, env)) || 0);
-            const d = (typeof effectHitDamage === "function")
-              ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
+            const _cm = _critMulOf(hooks && hooks.mods, eff);   // ★ v552：效应可暴击（无声明 = 1）
+            const d = ((typeof effectHitDamage === "function")
+              ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0) * _cm;
             if (!(d > 0)) continue;
             dmgSum += d;
             (details = details || []).push({
               t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: d, boost: boost,
-              burst: true, burstBy: cnx, overBurst: true, from: String(spec.log == null ? "" : spec.log),
+              burst: true, burstBy: cnx, overBurst: true, critMult: (_cm > 1 ? _cm : undefined), from: String(spec.log == null ? "" : spec.log),
               layersBefore: cur,
             });
             // ③ 移除层数：整条清空（与 `stateTick` 的超时清零同一形态：条目留着、层数归零）
@@ -5305,13 +5306,14 @@
             layers = Math.max(1, Math.min(capU, layers || 0));
             const lv = (CHARS[st.key] && CHARS[st.key].lv) || 90;
             const boost = (typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0;
-            const d = (typeof effectHitDamage === "function")
-              ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
+            const _cm = _critMulOf(hooks && hooks.mods, eff);   // ★ v552：效应可暴击（无声明 = 1）
+            const d = ((typeof effectHitDamage === "function")
+              ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0) * _cm;
             if (!(d > 0)) continue;
             dmgSum += d;
             (details = details || []).push({
               t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: d, boost: boost,
-              burst: true, burstBy: cnx, onKill: true, from: String(spec.log == null ? "" : spec.log),
+              burst: true, burstBy: cnx, onKill: true, critMult: (_cm > 1 ? _cm : undefined), from: String(spec.log == null ? "" : spec.log),
               layersBefore: cur,
             });
             if (spec.clear) targetState[eff] = { stacks: 0, until: (t || 0) };   // ④ 缺省不清层
@@ -6605,6 +6607,21 @@
       //    buff / gain / take / set / clear / target / if / gate / icd / anyChr —— 与别的档同一套原语
       //  顺序（与本解释器其它档一致）：burst（没层数就整条不做）→ _steps → _writeBuffs → write
       // ============================================================
+      // ★ v552（J-109）：**效应「可暴击」的期望倍率** —— `settleMod.crit` 的同一口径
+      //   （`{rate, dmg}`；期望 = 1 + rate×(dmg−1)，与全局 `CRIT_MODE=expect` 同源；`CRIT_MODE=crit` ⇒ 直接取 dmg）。
+      //   为什么需要它：v418 的 `settleMod.crit` 只喂 `TL.dotStep`（周期 DOT）与 `Mech.settle`（主动结算），
+      //   而【聚爆效应】是 `kind:"burst"` —— **没有 DOT 跳伤**，它全部的伤害都来自「引爆」这三条路径
+      //   （`_doBurst` / `burstPass` 超 5 层 / `burstOnKillPass` 击败即爆）⇒ 不在这三处乘，C6 的暴击条款接不上。
+      //   第一个用户：爱弥斯 C6「敌人受到【聚爆效应】触发的伤害可暴击，暴击固定为80%，暴击伤害固定为275%」
+      //   ⇒ 期望 1 + 0.80×(2.75−1) = **2.40**。
+      //   ★ 口径与 `TL.dotStep` **逐字同源**（不要第二把尺子）：`mods[eff].crit` 在那里已经是**期望倍率数字**
+      //     （`settleMods` 算好的 `max(crit, 1 + rate×(dmg−1))`），DOT 也是 `d *= _crit` —— 所以这里同样
+      //     只取那个数字、不看 `CRIT_MODE`（登记：全暴击模式下本项仍是期望值，与 DOT 的既有行为一致）。
+      function _critMulOf(mods, eff) {
+        const m = mods && mods[eff];
+        const v = m ? Number(m.crit) : 1;
+        return (v > 1) ? v : 1;
+      }
       // 主动引爆一次：返回 { dmg, detail } 或 null（没层数 = 什么都不做，连旗标都不置）
       //   口径与旧内联 C6（v364 B2）逐字同源：层数取 **effectMaxStacks（层数上限）**、
       //   加成 = effBoostOf(nowActive, effect) + multAdd、走 `effectHitDamage`（防御/抗性/减伤同一套）。
@@ -6645,8 +6662,9 @@
           ? _env(st.res, targetState, t || 0, Object.assign({}, env, { trailTaken: taken }), st) : env;
         const boost = ((typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0)
           + (Number(_num(spec.multAdd == null ? 0 : spec.multAdd, envB)) || 0);
-        const dmg = (typeof effectHitDamage === "function")
-          ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
+        const _critMul = _critMulOf(hooks && hooks.mods, eff);   // ★ v552：效应可暴击（无声明 = 1）
+        const dmg = ((typeof effectHitDamage === "function")
+          ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0) * _critMul;
         if (!(dmg > 0)) return null;
         // 移除层数：原文写「引爆后移除层数」的效应（本批第一个用户是**不移除**的 C6）→ `remove:true`
         if (spec.remove) {
@@ -6657,7 +6675,7 @@
           dmg: dmg,
           detail: {
             t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: dmg, boost: boost,
-            burst: true, burstBy: st.cn, forced: true,
+            burst: true, burstBy: st.cn, forced: true, critMult: (_critMul > 1 ? _critMul : undefined),
             // ★ v543：本次取走的轨迹层数（0 = 没写 takeTrail 或没轨迹）——只做取证/诊断
             trailTaken: taken,
           },
@@ -9946,7 +9964,7 @@
         //     同事件的光翼共奏再引爆时 `cur > 0` 不成立 = 同事件不重复引爆）。
         if (_mech.size && window.Mech && Mech.burstOver && _ap) {
           const _bOut = Mech.burstOver(_mech, ev, (ev.t || 0), targetState, nowActive,
-            { teff: { hasQX: teamHasQX, cap: _effCap } });
+            { teff: { hasQX: teamHasQX, cap: _effCap }, mods: _effMods });
           if (_bOut) {
             _ap.dmg = (Number(_ap.dmg) || 0) + _bOut.dmg;
             _ap.details = (_ap.details || []).concat(_bOut.details);
@@ -9992,6 +10010,9 @@
           _aeOut = Mech.afterEffects(_mech, ev, sd, _tEv, targetState, (_ap && _ap.details) || [], nowActive, {
             buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
+            // ★ v552（J-109）：`settleMod.crit` 的收集结果也交给引爆路径（聚爆效应没有 DOT 跳伤，
+            //   它的伤害全来自引爆 —— 不传这里，C6「聚爆可暴击」就接不上）
+            mods: _effMods,
             // ★ v527（J-94-b）：本档也要「真的附加了什么」（`when.appliedReal`）——
             //   v524 只在 post/postAny 传过它；套装 p5 的触发面要从「技能白名单」改成「实际附加」，
             //   而窗口必须在**命中之前**开（本击就吃）⇒ 把 `TL.applyEffects` 的实跑清单也交给本档。
@@ -10677,7 +10698,7 @@
             if (window.Mech && _mech && _mech.size && Mech.burstOnKill) {
               const _bkT = Number((_kills[0] && _kills[0].t) || ev.t || 0);
               const _bkOut = Mech.burstOnKill(_mech, _kills, _bkT, targetState, nowActive,
-                { teff: { hasQX: teamHasQX, cap: _effCap } });
+                { teff: { hasQX: teamHasQX, cap: _effCap }, mods: _effMods });
               if (_bkOut) pushEff(_bkOut.dmg, _bkOut.details, _bkT, ev.chr);
             }
             Mon.clearPending();
