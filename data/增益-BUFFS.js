@@ -293,7 +293,10 @@ window.DATA_BUFFS = [
   //   本批实测：p5a/p5b **Δ0**（达妮娅在卡网里不穿 clqz；clqz 只当惰性对照套装）⇒ 结构性 0，改动只为判据正确。
   { id:"clqz_p5a", chr:"达妮娅", fromSet:"clqz", skills:["a03","a04","a13","a14","空13","空14","r11","r21","r31","变01","变11"], onlyMode:"聚爆", dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(添加聚爆效应8s)", who:"套装" },
   { id:"clqz_p5b", chr:"达妮娅", fromSet:"clqz", skills:["a03","a04","a13","a14","空13","空14","r11","r21","r31","变01","变11"], onlyMode:"聚爆", dur:8, zone:"elem", elemType:"热熔", value:0.20, name:"长路启航之星5件套·热熔+20%(8s)", who:"套装" },
-  { id:"clqz_p5c", chr:"爱弥斯", fromSet:"clqz", skills:["z01","z02","z11","z12"], dur:8, zone:"crit", value:0.20, name:"长路启航之星5件套·暴击+20%(震谐·偏移8s)", who:"套装" },
+  // ★ v528（J-94-d）：`clqz_p5c`（爱弥斯）的**静态条目已删** —— 它原来靠 `skills:["z01","z02","z11","z12"]` 白名单开窗，
+  //   而 C3 原文的四条重击技能带「即刻响应 + 模态 + 3 链」三重条件（v528 已按原文改口），白名单对**没真正附加**的
+  //   施放照样开窗 ⇒ 虚开暴击。现在改由 `DATA_STATES.爱弥斯` 的一条 `phase:"afterEffects"` 规则产出（`when.appliedReal`
+  //   + `wears('clqz')` + `thisHit`），id 仍是 `clqz_p5c`（账本 `buffIds` 的名字不变）⇒ 静态表 530 → 529。
   // 雪落无声之愿（霜渐）
   // v477：原文「角色为敌人添加【霜渐效应】时，冷凝伤害提升10%，持续15秒」⇒ 逐穿戴者 + 白名单（`applyEffect:"霜渐效应"`）。
   //   洛瑟菈（保留原 id：她 7 张卡）／绯雪（4 张）／穗穗（0 张卡，只在 `SET_BY_ELEM` 冷凝→xlls 的默认通路里，D194 第三条通路）。

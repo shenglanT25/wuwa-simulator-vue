@@ -7855,27 +7855,36 @@
 
       // effectMode：技能自带效应只在指定【共鸣模态】下才附加（心的电磁效应只在电磁模态；原文见 1311.json 共鸣回路）
       var _effGate = !sd.effectMode || (typeof modeOfChr === "function" && modeOfChr(ev.chr) === sd.effectMode);
-      if (_effGate) {
+      // ★ v528（J-94-d）：**技能级附加门槛** —— 与 v375 的 `applyChainMin` 并列的第二道门，且两道门从本批起
+      //   管**本次施放的全部附加**（偏移 + 效应）：
+      //   · `applyChainMin`（v375，卡提希娅 C3「附加 2 层风蚀」只在 3 链起）—— 改前**只判 applyEffect 分支**，
+      //     偏移是**无条件** `list.push`；爱弥斯 C3 的四条重击技能正是这么误附加的（`applyOffset` 裸写）。
+      //   · `applyResMin`（v528 新增）—— 该技能的附加只在**轴行「资源」列 ≥ N** 时才有。第一个用户 =
+      //     爱弥斯 C3「处于**即刻响应**状态，施放重击·爱弥斯/重击·机兵时…附加」。状态本体未建模，
+      //     沿用 C1 已登记的同一口径（`data\机制-修正.js`：轴行「资源」列 > 0 = 处于即刻响应）⇒ `resMin:1`。
+      //   ★ 零影响证明（改前实测）：全库 `applyChainMin` 使用者 6 条（漂泊者-导电 r1 ／ 卡提希娅
+      //     a15/z21/空22/e31/r1）**都不带 `applyOffset` / `offsetMode` / `offsetModeIn` / `eff`**；
+      //     `applyResMin` 全库 **0 处**。C580③④ 守着这两件事（登记≠消音）。
+      var _chOk = !sd.applyChainMin || ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= sd.applyChainMin);
+      var _resOk = !sd.applyResMin || ((Number(ev.res) || 0) >= sd.applyResMin);
+      var _attOk = _chOk && _resOk;
+      if (_effGate && _attOk) {
         if (sd.eff) list.push([sd.eff, sd.applyStacks || 1]);
-        // v375 B5：applyChainMin —— 「该效应只在 N 链起附加」（卡提希娅 C3 的 4 条技能）；0/缺省 = 无门槛
         // ★ v433（103 号 A26）：效应名统一走 `applyEffectOf(sd)` —— 技能可以声明 `applyEffectAlt`
         //   （夏空·交响诗·主音「绿 = 风蚀 / 黄 = 光噪」，由轴级输入 `xkMain` 二选一）
         var _aeTgt = applyEffectOf(sd);
-        if (_aeTgt) {
-          var _chOk = !sd.applyChainMin || ((((ECHO_CONFIG[ev.chr] || {}).chain) || 0) >= sd.applyChainMin);
-          if (_chOk) list.push([_aeTgt, sd.applyStacks || 1]);
-        }
+        if (_aeTgt) list.push([_aeTgt, sd.applyStacks || 1]);
       }
-      if (sd.applyOffset) list.push([sd.applyOffset, 1]);
+      if (sd.applyOffset && _attOk) list.push([sd.applyOffset, 1]);
       // 琳奈：光致变染按「共鸣模态」附加 震谐/集谐·偏移（官方：两种偏移均持续 25 秒）
-      if (sd.offsetMode) {
+      if (sd.offsetMode && _attOk) {
         var _md = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "震谐";
         list.push([(_md === "集谐") ? "集谐·偏移" : "震谐·偏移", 1]);
       }
       // v364 B2：只在指定模态下附加对应偏移（达妮娅：共鸣模态·集谐 → 【集谐·偏移】，
       //   原文 1211.json 共鸣回路「处于共鸣模态·集谐时，以下技能造成伤害时可为目标附加【集谐·偏移】」
       //   —— 聚爆模态下不能附加，所以不能用琳奈那种「二选一」的 offsetMode）
-      if (sd.offsetModeIn) {
+      if (sd.offsetModeIn && _attOk) {
         var _mdIn = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "";
         if (_mdIn === sd.offsetModeIn) list.push([sd.offsetModeIn + "·偏移", 1]);
       }
@@ -11069,6 +11078,10 @@
           applyStacks: it.applyStacks || 0,
           // v375 B5：该效应的附加有链数门槛（卡提希娅 C3 的 4 条技能「附加 2 层风蚀」只在 3 链起才有）
           applyChainMin: it.applyChainMin || 0,
+          // ★ v528（J-94-d）：同族的第二道门槛 —— 该技能的附加只在**轴行「资源」列 ≥ N** 时才有
+          //   （爱弥斯 C3：处于【即刻响应】→ 轴行「资源」列 > 0，与 `data\机制-修正.js` 的 C1 同一口径）。
+          //   ★ 白名单式拷贝必须加这一行，否则数据写了引擎读不到（D83）。
+          applyResMin: it.applyResMin || 0,
           applyOffset: it.applyOffset || "",
           offsetMode: !!it.offsetMode,       // 琳奈：光致变染按共鸣模态附加 震谐/集谐·偏移
           offsetModeIn: it.offsetModeIn || "",  // v364：只在指定【共鸣模态】下附加对应偏移（达妮娅 集谐）

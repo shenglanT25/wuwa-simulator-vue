@@ -1428,13 +1428,17 @@ window.DATA_STATES = {
       //      队友（达妮娅）附加不给爱弥斯开窗（C579⑥ 守着）。
       //    ★ 「本人穿这套」：规则侧没有 `fromSet`（`_mkBuff` 不支持，v480 已登记），用 v527 的
       //      `wears('clqz')`（判据唯一出处 = `Engine.Buff.wearsSet`，D276/D288）。
-      //    ★ id 仍用静态那条 `clqz_p5c`（`buff[].from` 引用，不新造实名 ⇒ 账本 `buffIds` 零漂移）；
-      //      静态条目**原样保留**给既有 4 条白名单（旧招的窗口语义本批不动，后续更正另批）。
+      //    ★★ v528（J-94-d）：**静态条目 `clqz_p5c` 已删**（`data\增益-BUFFS.js`，530 → 529）。
+      //      原因：它的 `skills:["z01","z02","z11","z12"]` 白名单**对没真正附加的施放照样开窗** ——
+      //      而这四条重击技能本轮按 C3 原文补上了「即刻响应 + 模态 + 3 链」三重门（`applyResMin:1` /
+      //      `offsetModeIn`+`effectMode` / `applyChainMin:3`）⇒ 白名单那一半就变成**虚开暴击**。
+      //      现在**唯一条触发面** = 本规则（`appliedReal`），定义就地内联（id 仍是 `clqz_p5c`，账本名字不变）。
       {
         on: "hit", phase: "afterEffects",
         when: { appliedReal: ["震谐·偏移", "聚爆效应"] },
         if: "wears('clqz')",
-        buff: [{ from: "clqz_p5c", thisHit: true }],
+        buff: [{ id: "clqz_p5c", zone: "crit", value: 0.20, dur: 8, forChr: ["爱弥斯"], thisHit: true,
+          name: "长路启航之星5件套·暴击+20%(震谐·偏移/聚爆效应8s)", who: "套装" }],
         why: "clqz.p5 ——「角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升20%…持续8秒」；"
           + "`appliedReal` 只认真的落进目标状态的那次（3 秒窗口挡掉 / 跳过效应都不算）",
       },

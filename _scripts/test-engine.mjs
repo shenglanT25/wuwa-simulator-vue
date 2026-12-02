@@ -24959,7 +24959,9 @@ ${INJ}
   let c513 = false, n513 = "";
   try {
     const V477 = ["bbfs", "xmzs", "xlls", "ylhc", "lyjs", "mlhy", "clqz", "jyld"];
-    const V477_WANT = { "达妮娅": "聚爆效应", "心": "电磁效应", "绯雪": "霜渐效应", "秧秧·玄翎": "虚湮效应", "夏空": "风蚀效应", "爱弥斯": "震谐·偏移" };
+    // ★ v528（J-94-d）：**爱弥斯已移出本表** —— 她的 `clqz_p5c` 静态条目已删（C3 四招补齐三重门后，
+    //   白名单会虚开暴击），改由 `DATA_STATES.爱弥斯` 的规则按 `when.appliedReal` 触发（见 C579/C580）。
+    const V477_WANT = { "达妮娅": "聚爆效应", "心": "电磁效应", "绯雪": "霜渐效应", "秧秧·玄翎": "虚湮效应", "夏空": "风蚀效应" };
     const sh513 = JSON.parse(run(`(function(){
       var sets = ${JSON.stringify(V477)};
       var all = window.DATA_BUFFS || [];
@@ -24989,8 +24991,12 @@ ${INJ}
       //   这 4 条是**延奏/常驻型**（`skill:"延1"`/`"任意"` + `forNext`/`zone:er`），v472 判定它们不许用 `wear`、保持通配 —— 不在本批射程
       // 每条必须有**触发面**：技能白名单 / 声明式 `onEffect` / 类型词触发（`skill`，如 xlls_p5c 的「延奏」）
       && sh513.list.every((b) => (b.sk && b.sk.length) || b.oe || b.sk1)
-      && sh513.list.length === 32;                                 // 8 套的 fromSet 条目总条数（32 = 本条注释即事实源，改数据时同步）
+      && sh513.list.length === 31;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31。改数据时同步）
     // ② 白名单逐字 = 数据现推（含"链门不收"）
+    // ★ v528：爱弥斯**不许再有** clqz 静态条目（触发面已改规则；两条并存 = 虚开暴击回来）
+    const clqzGone = sh513.list.filter((b) => b.chr === "爱弥斯").length === 0
+      && ((JSON.parse(run(`(function(){ var rs=(DATA_STATES['爱弥斯']||{}).rules||[];
+        return JSON.stringify(rs.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id==='clqz_p5c'; }); }).length); })()`))) === 1);
     const skOk = Object.keys(want513).every((cn) => {
       const ent = sh513.list.filter((b) => b.chr === cn);
       return ent.length >= 1 && ent.every((b) => b.sk.length && setEq513(b.sk, want513[cn]));
@@ -25025,15 +25031,16 @@ ${INJ}
     bufReset470("lyjs_p5a"); bufReset470("lyjs_p5b");
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
-    c513 = shapeOk && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
+    c513 = shapeOk && clqzGone && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
     n513 = `①形状：8 套共 ${sh513.n} 条（须 32）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
+      + `｜①b爱弥斯 clqz 静态 0 条 + 规则 1 条=${clqzGone}`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
       + `、链门不收（漂泊者-导电 r1／卡提希娅 a15,z21,空22,e31,r1）=${gateOk}`
       + `｜③声明式通路：千咲 chr+onEffect=${!!qx513 && !!qx513.oe}（账本现读 ${qxLive}）、卜灵 e11/变1=${declOk}`
       + `｜④白吃撤销：心轴丽贝卡 ${lbkRows.length} 行无 xmzs_*=${noEatOk}`
       + `｜⑤施加即开窗：夏空首行 ${firstXs.sid} ${firstXs.dmg.toFixed(3)} 带 lyjs_p5a/p5b=${openOk}`
       + `｜⑥反向：白名单摘 变1 ⇒ 夏空整轴 ${base513.cum.toFixed(3)}→${bad513.cum.toFixed(3)}（还原 ${back513.cum.toFixed(3)}）`
-      + `｜判定 flag：形状=${shapeOk} 白名单=${skOk} 链门=${gateOk} 声明式=${declOk} 千咲在效=${qxLive} 白吃=${noEatOk} 开窗=${openOk} 反向=${revOk}`;
+      + `｜判定 flag：形状=${shapeOk} 爱弥斯静态已清=${clqzGone} 白名单=${skOk} 链门=${gateOk} 声明式=${declOk} 千咲在效=${qxLive} 白吃=${noEatOk} 开窗=${openOk} 反向=${revOk}`;
   } catch (e) { n513 = String(e.message); }
   add("C513", "套装判据:同形套装onEffect主语回扫(v477)", c513, n513);
 
@@ -30792,7 +30799,9 @@ ${INJ}
   //    断言（每条都能被反向打红）：
   //      ① **只靠震谐伤害**：琳奈挂【震谐·偏移】(+1)、爱弥斯只打不附加的 a01 但当应答者(+1) ⇒ **2 层**
   //      ② 对照：没有处决 ⇒ 没有响应 ⇒ 只剩琳奈那 1 层（**2 层不是凭空来的**）
-  //      ③ **同事件不扣重**：爱弥斯自己挂偏移并被处决（两臂都满足）⇒ **1 层**
+  //      ③ **同事件不扣重**：爱弥斯自己挂偏移（用 **a03**，v523 的共鸣回路 8 条之一）并被处决 ⇒ **1 层**
+  //         ★ v528：这里原来用 `z01` 当「她自己的附加」杠杆 —— C3 四招按原文加了「即刻响应 + 3 链」门之后
+  //           它不再无条件附加（见 C580），故改用 `a03`（无门、震谐模态下真附加【震谐·偏移】）。
   //      ④ **反序共用**：先响应(+1) 后自己附加 ⇒ 仍 **2 层**（不是 3）
   //      ⑤ **多应答者**：琳奈/爱弥斯/莫宁 三名应答 ⇒ **3 层** 且出 `aim_star_r31`
   //      ⑥ **0 伤害不算「造成伤害」**：丽贝卡只有骇破倍率（震谐响应伤害 0）⇒ 不给她加层
@@ -30822,8 +30831,8 @@ ${INJ}
       try {
         o.armOnly   = probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01'), mk(3,'清宵','谐1')], '震谐');
         o.ctrlNoHarm= probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01')], '震谐');
-        o.bothArms  = probe([mk(1,'爱弥斯','z01'), mk(3,'清宵','谐1')], '震谐');
-        o.revOrder  = probe([mk(1,'琳奈','a51'), mk(2,'清宵','谐1'), mk(6,'爱弥斯','z01')], '震谐');
+        o.bothArms  = probe([mk(1,'爱弥斯','a03'), mk(3,'清宵','谐1')], '震谐');
+        o.revOrder  = probe([mk(1,'琳奈','a51'), mk(2,'清宵','谐1'), mk(6,'爱弥斯','a03')], '震谐');
         o.twoResp   = probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01'), mk(2.5,'莫宁','a01'), mk(3,'清宵','谐1')], '震谐');
         o.zeroDmg   = probe([mk(1,'琳奈','a51'), mk(1.5,'丽贝卡','a01'), mk(2,'爱弥斯','a01'), mk(3,'清宵','谐1')], '震谐');
         o.pb        = probe([mk(1,'琳奈','a51'), mk(2,'爱弥斯','a01'), mk(3,'清宵','谐1')], '聚爆');
@@ -30987,11 +30996,13 @@ ${INJ}
   //      ② 聚爆模态 a03（真附加【聚爆效应】）⇒ 也开窗（原文「或【聚爆效应】」）
   //      ③ 3 秒窗口挡掉的那次**不开新窗**（a03@1 + a03@2 ⇒ 窗仍是 `[1,9]`，不是 `[2,10]`）
   //      ④ `skipEffects`（本行跳过效应）⇒ 完全不开窗
-  //      ⑤ 旧路 z01 一位不变（静态条目语义：`[1,9]` + 本击就吃）
+  //      ⑤ 旧路 z01（不带即刻响应、0 链）⇒ **不开窗**（★ v528：静态白名单已删，见 C580）
   //      ⑥ 队友（达妮娅）附加 ⇒ 不给爱弥斯开窗（原文「**自身**暴击提升」）
   //      ⑦ 爱弥斯不穿 clqz ⇒ 不开窗（规则侧的 `fromSet` 等价门）
-  //      ⑧ 轴行三态「强制不触发」⇒ 不开窗（`from` 写法也认 `ev._offBuffIds`）
-  //      ⑨ 数据/源码面（静态条目原样 4 条白名单 / 规则 1 条的形状 / 引擎三处接线）
+  //      ⑧ 轴行三态「强制不触发」⇒ 不开窗（内联写法也认 `ev._offBuffIds`）
+  //      ⑨ 数据面（★ v528：静态条目 **0** 条 / 规则 1 条且**就地内联**定义 id `clqz_p5c`）
+  //    ★ v528（J-94-d）：静态条目删除的原因见 `data\增益-BUFFS.js` 那一行注释与 C580 ——
+  //      四条重击技能按 C3 原文补齐「即刻响应 + 模态 + 3 链」三重门后，白名单那一半就变成**虚开暴击**。
   // ============================================================
   let c579 = false, n579 = "";
   try {
@@ -31022,6 +31033,7 @@ ${INJ}
         o.win3s = { win: win(r3) };
         var r4 = runSimulation([mk(1,'爱弥斯','a03', { skipEffects: true })], null);
         o.skip = { win: win(r4), h: h1(r4) };
+        // ★ v528：z01 不带即刻响应（res:0）、0 链 ⇒ 按 C3 原文**不该附加** ⇒ 不开窗（改前靠白名单虚开）
         var r5 = runSimulation([mk(1,'爱弥斯','z01')], null);
         o.old = { win: win(r5), h: h1(r5) };
         var r6 = runSimulation([mk(1,'达妮娅','a03'), mk(2,'爱弥斯','a01')], null);
@@ -31035,13 +31047,13 @@ ${INJ}
         if (bakD == null) delete cD.set; else cD.set = bakD;
       }
       var st = (DATA_STATES['爱弥斯'] || {}), rs = st.rules || [];
-      var STAT = (window.DATA_BUFFS || []).filter(function(x){ return x.id === 'clqz_p5c'; })[0] || {};
-      var rule = rs.filter(function(x){ return (x.buff || []).some(function(b){ return b.from === 'clqz_p5c'; }); })[0] || {};
+      // ★ v528：静态条目已删 ⇒ 形状全在**规则的 buff 内联定义**上判（from 写法不再出现；模板串内不许写反引号）
+      var rule = rs.filter(function(x){ return (x.buff || []).some(function(b){ return b.id === 'clqz_p5c'; }); })[0] || {};
       var bf = (rule.buff || [])[0] || {};
       o.spec = {
         staticN: (window.DATA_BUFFS || []).filter(function(x){ return x.id === 'clqz_p5c'; }).length,
-        skills: (STAT.skills || []).join('/'), dur: STAT.dur, zone: STAT.zone, value: STAT.value, fromSet: STAT.fromSet,
-        ruleN: rs.filter(function(x){ return (x.buff || []).some(function(b){ return b.from === 'clqz_p5c'; }); }).length,
+        inlineFrom: !!bf.from, dur: bf.dur, zone: bf.zone, value: bf.value, forChr: (bf.forChr || []).join('/'), who: bf.who,
+        ruleN: rs.filter(function(x){ return (x.buff || []).some(function(b){ return b.id === 'clqz_p5c'; }); }).length,
         phase: rule.phase, on: rule.on, anyChr: !!rule.anyChr,
         names: (rule.when && rule.when.appliedReal) || [], ifExpr: rule.if,
         thisHit: !!bf.thisHit,
@@ -31063,11 +31075,11 @@ ${INJ}
       && k.pb.win.length === 1 && k.pb.win[0][0] === 1 && k.pb.win[0][1] === 9
       && k.win3s.win.length === 1 && k.win3s.win[0][0] === 1 && k.win3s.win[0][1] === 9
       && k.skip.win.length === 0
-      && k.old.win.length === 1 && k.old.win[0][0] === 1 && k.old.win[0][1] === 9
+      && k.old.win.length === 0
       && k.team.win.length === 0
       && k.noSet.win.length === 0
-      && k.spec.staticN === 1 && k.spec.skills === 'z01/z02/z11/z12' && k.spec.dur === 8
-      && k.spec.zone === 'crit' && k.spec.value === 0.2 && k.spec.fromSet === 'clqz'
+      && k.spec.staticN === 0 && k.spec.inlineFrom === false && k.spec.dur === 8
+      && k.spec.zone === 'crit' && k.spec.value === 0.2 && k.spec.forChr === '爱弥斯' && k.spec.who === '套装'
       && k.spec.ruleN === 1 && k.spec.phase === 'afterEffects' && k.spec.on === 'hit' && k.spec.anyChr === false
       && k.spec.names.join('/') === '震谐·偏移/聚爆效应' && k.spec.ifExpr === "wears('clqz')" && k.spec.thisHit === true;
     n579 = "①a03(震谐)窗=" + JSON.stringify(k.zx.win) + " 本击暴击期望 " + k.zxOff.h.critExp.toFixed(5) + "→"
@@ -31077,16 +31089,136 @@ ${INJ}
       + "｜②a03(聚爆)窗=" + JSON.stringify(k.pb.win)
       + "｜③3s 窗口挡掉 ⇒ 窗=" + JSON.stringify(k.win3s.win) + "（须 [1,9]，不是 [2,10]）"
       + "｜④skipEffects 窗=" + JSON.stringify(k.skip.win) + "（须 []）"
-      + "｜⑤旧路 z01 窗=" + JSON.stringify(k.old.win)
+      + "｜⑤旧路 z01（无即刻响应/0 链）窗=" + JSON.stringify(k.old.win) + "（须 []）"
       + "｜⑥队友附加 ⇒ 窗=" + JSON.stringify(k.team.win) + "（须 []）"
       + "｜⑦不穿 clqz ⇒ 窗=" + JSON.stringify(k.noSet.win) + "（须 []）"
       + "｜⑧三态 off ⇒ 窗=" + JSON.stringify(k.zxOff.win) + "（须 []）"
-      + "｜⑨静态 " + k.spec.staticN + " 条（skills=" + k.spec.skills + " dur=" + k.spec.dur + " zone=" + k.spec.zone
-      + " value=" + k.spec.value + " fromSet=" + k.spec.fromSet + "）｜规则 " + k.spec.ruleN + " 条（" + k.spec.on + "/"
+      + "｜⑨静态 " + k.spec.staticN + " 条（须 0）｜内联 dur=" + k.spec.dur + " zone=" + k.spec.zone
+      + " value=" + k.spec.value + " forChr=" + k.spec.forChr + " who=" + k.spec.who + " from=" + k.spec.inlineFrom
+      + "｜规则 " + k.spec.ruleN + " 条（" + k.spec.on + "/"
       + k.spec.phase + " anyChr=" + k.spec.anyChr + " when.appliedReal=" + k.spec.names.join('/')
       + " if=" + k.spec.ifExpr + " thisHit=" + k.spec.thisHit + "）";
   } catch (e) { n579 = "ERR " + e.message; }
   add("C579", "长路启航之星p5暴击触发面(J-94-b/v527)", c579, n579);
+
+  // ============================================================
+  //  C580 · v528（J-94-d）：爱弥斯 C3 的四条重击（z01/z02/z11/z12）**误附加**改口
+  //    原文（`_scripts\_appfeng-cache\1210.json` mingzuo[2] = 共鸣链 3，逐字）：
+  //      「处于<color=Highlight>即刻响应</color>状态，施放【重击·爱弥斯】、【重击·机兵】时，根据自身处于
+  //        <共鸣模态·震谐/共鸣模态·聚爆>，为附近目标附加【<te href=850011>震谐·偏移</te>】/【聚爆效应】。」
+  //    ★ 病根：四条技能的数据里裸写 `applyOffset:"震谐·偏移"` ⇒ ① 不看否处于即刻响应 ② 永远给偏移
+  //      （聚爆模态错）③ 不看链数（C3 才给这一条）④ 与**共鸣回路**那 8 条技能混为一谈（那 8 条才是
+  //      「同一技能对同一目标 3 秒内只能触发 1 次」= `attachIcd:3`）。
+  //    ★ 改法（数据只用既有原语 + 引擎新增的一道门）：
+  //      `offsetModeIn:"震谐"`（震谐 → 偏移）／`applyEffect:"聚爆效应"`+`effectMode:"聚爆"`（聚爆 → 效应）／
+  //      `applyChainMin:3`（C3 才给）／**`applyResMin:1`**（v528 新增：轴行「资源」列 > 0 = 处于即刻响应 ——
+  //      状态本体未建模，沿用 `data\机制-修正.js` C1 已登记的同一口径）／**不加** `attachIcd`（3 秒只属于那 8 条）。
+  //      引擎侧：`applyChainMin` 从「只管 applyEffect」扩到「管本次施放的全部附加（偏移 + 效应）」，
+  //      并新增并列的 `applyResMin`（零影响证明见 ⑦；白名单拷贝见 ⑥ 的 normResMin）。
+  //    断言（每条都能被反向打红）：
+  //      ① 0 链 / 2 链 + 即刻响应 ⇒ **0 附加**
+  //      ② 3 链 + **无**即刻响应 ⇒ **0 附加**
+  //      ③ 3 链 + 即刻响应 + 震谐 ⇒【震谐·偏移】+ p5c 开窗（= 真附加才给套装开窗）
+  //      ④ 3 链 + 即刻响应 + 聚爆 ⇒【聚爆效应】+ p5c 开窗
+  //      ⑤ 四条技能**同判据**（z01/z02/z11/z12 各跑 ①②③④ 六档）
+  //      ⑥ 数据形状 + **归一化副本**带 `applyResMin`（证明 D83 白名单拷贝没漏）
+  //      ⑦ 零影响：全库 `applyChainMin` 6 条**都不带**偏移字段；`applyResMin` 只有这 4 条
+  //      ⑧ 反向 A：摘 `applyResMin` ⇒ 无即刻响应也附加（红）／反向 B：摘 `applyChainMin` ⇒ 0 链也附加（红），
+  //         还原后逐位回到原判定
+  //      ⑨ 8 条共鸣回路技能不被牵连（`a03` 0 链 0 资源照旧附加 —— 它们没有本批这两道门）
+  // ============================================================
+  let c580 = false, n580 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯'].forEach(ensureChar);
+      function mk(t,sid,extra){ var o = {t:t, chr:'爱弥斯', skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) o[k] = extra[k]; return o; }
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = { set: cA.set, mode: cA.mode, chain: cA.chain };
+      function go(sid, chain, res, mode){
+        cA.set = 'clqz'; cA.chain = chain;
+        if (mode == null) delete cA.mode; else cA.mode = mode;
+        var r = runSimulation([mk(1, sid, { res: res })], null);
+        return { att: Object.keys(r.targetState || {}),
+                 p5c: (r.buffs || []).filter(function(x){ return x.id === 'clqz_p5c'; }).length };
+      }
+      var o = { z: {} };
+      try {
+        ['z01','z02','z11','z12'].forEach(function(sd){
+          o.z[sd] = {
+            c0res:   go(sd, 0, 1, '震谐'),
+            c2res:   go(sd, 2, 1, '震谐'),
+            c3nores: go(sd, 3, 0, '震谐'),
+            c3res:   go(sd, 3, 1, '震谐'),
+            c3pb:    go(sd, 3, 1, '聚爆'),
+            c3pbNo:  go(sd, 3, 0, '聚爆'),
+          };
+        });
+        o.circuit = { 震谐: go('a03', 0, 0, '震谐'), 聚爆: go('a03', 0, 0, '聚爆') };
+        var s0 = (SKILLS['爱弥斯'] || []).filter(function(y){ return y.id === 'z01'; })[0] || {};
+        var bR = s0.applyResMin, bC = s0.applyChainMin;
+        s0.applyResMin = 0;   o.revA = go('z01', 3, 0, '震谐');
+        s0.applyResMin = bR; s0.applyChainMin = 0; o.revB = go('z01', 0, 1, '震谐');
+        s0.applyChainMin = bC;
+        o.back = { c3res: go('z01', 3, 1, '震谐'), c0res: go('z01', 0, 1, '震谐') };
+        o.patched = { resMin: s0.applyResMin, chainMin: s0.applyChainMin };
+      } finally {
+        if (bak.set == null) delete cA.set; else cA.set = bak.set;
+        if (bak.mode == null) delete cA.mode; else cA.mode = bak.mode;
+        if (bak.chain == null) delete cA.chain; else cA.chain = bak.chain;
+      }
+      var db = window.DATA_SKILLS_DB || {};
+      o.shape = {};
+      ['z01','z02','z11','z12'].forEach(function(sd){
+        var it = (db['爱弥斯']||[]).filter(function(y){ return y.code === sd; })[0] || {};
+        var nz = (SKILLS['爱弥斯']||[]).filter(function(y){ return y.id === sd; })[0] || {};
+        o.shape[sd] = { offsetModeIn: it.offsetModeIn||'', applyEffect: it.applyEffect||'', applyStacks: it.applyStacks||0,
+          effectMode: it.effectMode||'', applyChainMin: it.applyChainMin||0, applyResMin: it.applyResMin||0,
+          applyOffset: it.applyOffset||'', attachIcd: it.attachIcd||0, normResMin: nz.applyResMin||0 };
+      });
+      var chUsers = [], resUsers = [], badOff = [];
+      Object.keys(db).forEach(function(chr){ (db[chr]||[]).forEach(function(x){
+        if (x.applyChainMin) { chUsers.push(chr + '.' + x.code);
+          if (x.applyOffset || x.offsetMode || x.offsetModeIn) badOff.push(chr + '.' + x.code); }
+        if (x.applyResMin) resUsers.push(chr + '.' + x.code);
+      }); });
+      o.spec = { chUsers: chUsers, resUsers: resUsers, badOff: badOff };
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const none = (x) => x.att.length === 0 && x.p5c === 0;
+    const offOk = (x) => x.att.length === 1 && x.att[0] === '震谐·偏移' && x.p5c === 1;
+    const pbOk = (x) => x.att.length === 1 && x.att[0] === '聚爆效应' && x.p5c === 1;
+    const codes = ['z01','z02','z11','z12'];
+    const gatesOk = codes.every((sd) => none(k.z[sd].c0res) && none(k.z[sd].c2res) && none(k.z[sd].c3nores)
+      && offOk(k.z[sd].c3res) && pbOk(k.z[sd].c3pb) && none(k.z[sd].c3pbNo));
+    const shapeOk = codes.every((sd) => { const q = k.shape[sd];
+      return q.offsetModeIn === '震谐' && q.applyEffect === '聚爆效应' && q.applyStacks === 1 && q.effectMode === '聚爆'
+        && q.applyChainMin === 3 && q.applyResMin === 1 && q.applyOffset === '' && q.attachIcd === 0 && q.normResMin === 1; });
+    // ★ 零影响的正确定式：`applyChainMin` 使用者 **10** 条 = 改前 6 条（漂泊者-导电 r1／卡提希娅 5 条）
+    //   + 本批新增的 4 条（爱弥斯 z01/z02/z11/z12）。**带偏移字段的必须恰好是本批这 4 条** ——
+    //   改前那 6 条一条都不带（`badOff` 里出现别的名字 = 这次扩门会改到它们的行为 ⇒ 红）。
+    const zeroOk = k.spec.chUsers.length === 10
+      && k.spec.badOff.length === 4 && codes.every((sd) => k.spec.badOff.indexOf('爱弥斯.' + sd) >= 0)
+      && k.spec.resUsers.length === 4 && codes.every((sd) => k.spec.resUsers.indexOf('爱弥斯.' + sd) >= 0);
+    const revOk = offOk(k.revA) && offOk(k.revB) && offOk(k.back.c3res) && none(k.back.c0res)
+      && k.patched.resMin === 1 && k.patched.chainMin === 3;
+    const circOk = offOk(k.circuit.震谐) && pbOk(k.circuit.聚爆);
+    c580 = gatesOk && shapeOk && zeroOk && revOk && circOk;
+    const fmt = (x) => JSON.stringify(x.att) + (x.p5c ? "+p5c" : "");
+    n580 = "①0链/2链+即刻响应 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c0res) + "/" + fmt(k.z[sd].c2res)).join(" ")
+      + "（须全空）"
+      + "｜②3链无即刻响应 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3nores)).join(" ") + "（须全空）"
+      + "｜③3链+即刻响应+震谐 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3res)).join(" ") + "（须震谐·偏移+p5c）"
+      + "｜④同上+聚爆 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3pb)).join(" ") + "（须聚爆效应+p5c）"
+      + "｜⑤口径收敛=" + gatesOk + "｜⑥形状=" + shapeOk + "（4 条字段逐字 + 归一化副本 resMin=1）"
+      + "｜⑦零影响：chainMin 使用者 " + k.spec.chUsers.length + " 条（须 10 = 改前 6 + 本批 4）、带偏移字段的 "
+      + k.spec.badOff.join("/") + "（须恰好本批 4 条）、resMin 使用者 " + k.spec.resUsers.join("/")
+      + "｜⑧反向：摘 resMin ⇒ " + fmt(k.revA) + "（须有）、摘 chainMin ⇒ " + fmt(k.revB) + "（须有）、"
+      + "还原 ⇒ " + fmt(k.back.c3res) + " / " + fmt(k.back.c0res) + "（须有/空）"
+      + "｜⑨8 条共鸣回路不受牵连：a03 0链0资源 震谐=" + fmt(k.circuit.震谐) + " 聚爆=" + fmt(k.circuit.聚爆);
+  } catch (e) { n580 = "ERR " + e.message; }
+  add("C580", "爱弥斯C3四招附加条件(J-94-d/v528)", c580, n580);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

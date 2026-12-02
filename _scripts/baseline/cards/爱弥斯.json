@@ -5,11 +5,11 @@
  "canonKey": "爱弥斯",
  "elem": "热熔",
  "role": "主C（聚爆/",
- "generatedAt": "2026-12-02T16:40:23.828Z",
+ "generatedAt": "2026-12-02T16:53:22.788Z",
  "engine": {
-  "git": "817f78a",
+  "git": "7026829",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d1f10211ab0cedb44f4b35325790bbe52d3aaa06d876c3f6e72053117ac367fd",
+  "htmlSha": "fe9eb1db922166b63d7b3a32aa20534ac32d2bb641546a57fc73d012d0f2ac84",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -666,7 +666,6 @@
       }
      ],
      "buffIds": [
-      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -684,7 +683,6 @@
       }
      ],
      "buffIds": [
-      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
@@ -702,7 +700,6 @@
       }
      ],
      "buffIds": [
-      "clqz_p5c",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
