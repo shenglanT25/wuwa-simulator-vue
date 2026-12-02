@@ -7742,6 +7742,16 @@
       }
       return ts.__offIcd;
     }
+    // ★ v523：技能级窗口（`sd.attachIcd`）用另一张表 —— 与角色级 `offsetIcd` 的键空间分开，互不污染。
+    function _atIcdMapOf(ts) {
+      if (!ts) return Object.create(null);
+      if (!Object.prototype.hasOwnProperty.call(ts, "__atIcd")) {
+        Object.defineProperty(ts, "__atIcd", {
+          value: Object.create(null), enumerable: false, writable: true, configurable: true,
+        });
+      }
+      return ts.__atIcd;
+    }
     TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap, teamHasFX, hooksExt) {
       var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
@@ -7816,6 +7826,27 @@
           list = list.filter(function (x) { return !OFFSET_MECH[x[0]]; });
         } else {
           _offMap[_offKey] = _offNow;
+        }
+      }
+      // ★ v523（J-91 爱弥斯部分）：**技能级「同一技能同一目标 N 秒 1 次」** —— 管**本次施放的全部附加**
+      //   （偏移 **和** 异常效应），与上面 v521 的**角色级** `offsetIcd` 是两套，各管各的原文句，不能互相顶替：
+      //   达妮娅的 2 秒句只说「附加【集谐·偏移】、刷新干涉」⇒ 只吃偏移；爱弥斯 1210.json skill[2] 那句是
+      //   「以下技能造成伤害时，可为目标附加【震谐·偏移】/【聚爆效应】，同一技能对同一目标3秒内只能触发1次」
+      //   ⇒ **两条模态分支共用同一个 3 秒窗口**（同一技能同一拍只会走一条分支，所以按 (施放者, 技能) 记时即可）。
+      //   · 声明在**技能**上（`DATA_SKILLS_DB[<角色>][i].attachIcd = 3`）：窗口只属于这一句原文，不外溢到别的技能；
+      //   · 被挡时本次施放的附加**一个都不落**（这些技能的「附加」就是那一句的全部产物）；
+      //   · 窗口表另用非枚举属性 `__atIcd`（与 `__offIcd` 分开，两套窗口互不干扰）。
+      var _atIcd = Number((sd && sd.attachIcd) || 0);
+      if (_atIcd > 0 && targetState) {
+        var _atSk = String((sd && sd.code) || ev.skill || "");
+        var _atMap = _atIcdMapOf(targetState);
+        var _atKey = String(ev.chr) + "|" + _atSk;
+        var _atNow = ev.t || 0;
+        var _atLast = _atMap[_atKey];
+        if (_atLast != null && (_atNow - _atLast) < _atIcd) {
+          list = [];   // 窗口内再次施放同一技能 ⇒ 本次施放不附加（偏移/效应都不落；账本也不记）
+        } else {
+          _atMap[_atKey] = _atNow;
         }
       }
       for (var k = 0; k < list.length; k++) {
@@ -10917,6 +10948,9 @@
           applyOffset: it.applyOffset || "",
           offsetMode: !!it.offsetMode,       // 琳奈：光致变染按共鸣模态附加 震谐/集谐·偏移
           offsetModeIn: it.offsetModeIn || "",  // v364：只在指定【共鸣模态】下附加对应偏移（达妮娅 集谐）
+          // ★ v523（J-91 爱弥斯部分）：技能级「同一技能同一目标 N 秒 1 次」窗口（爱弥斯 8 条白名单 = 3 秒），
+          //   管**本次施放的全部附加**（偏移 + 效应）。★ 白名单式拷贝必须加这一行 —— 数据写了引擎读不到（D83）。
+          attachIcd: it.attachIcd || 0,
           eff: it.eff || "",
           backstage: !!it.backstage,
           auto: it.auto || null,

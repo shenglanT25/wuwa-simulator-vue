@@ -30610,6 +30610,93 @@ ${INJ}
   } catch (e) { n574 = "ERR " + e.message; }
   add("C574", "达妮娅附加偏移刷新干涉时长(J-91/v522)", c574, n574);
 
+  // ============================================================
+  //  C575 · v523（J-91 爱弥斯部分）：共鸣回路 8 条白名单的**双模态附加** + **同一技能同一目标 3 秒 1 次**
+  //    原文（`1210.json` skill[2] 共鸣回路「为寂静赋形」）：
+  //      「处于共鸣模态·震谐/共鸣模态·聚爆时，以下技能造成伤害时，可为目标附加【震谐·偏移】/【聚爆效应】，
+  //        同一技能对同一目标3秒内只能触发1次。
+  //        普攻·爱弥斯第3段、普攻·爱弥斯第4段、普攻·机兵第3段、普攻·机兵第4段、
+  //        共鸣技能合击·突刺·兵装融合、共鸣技能合击·突刺·启明之音、变奏技能以旋律穿越长空、变奏技能携星辉降临于此。」
+  //    ★ 改前实测：这 8 条**一条附加都没有**（审计 A12）；项目只把 `applyOffset:"震谐·偏移"` 给了 z01/z02/z11/z12，
+  //      而那是 **C3 + 即刻响应** 的另一句（本批不动，留后续）⇒ 本批只补这 8 条，并**不**沿用 `offsetIcd`。
+  //    ★★ 判据分界（dispatch 点名）：v521 的 `offsetIcd` 是**角色级、只吃偏移**（达妮娅那句只说附加偏移）；
+  //      爱弥斯这句同时管**偏移和聚爆效应** ⇒ 用**技能级** `sd.attachIcd`（另用非枚举表 `__atIcd`），
+  //      一条技能被挡时**整次施放的附加都**不落 —— 两条分支共用同一个窗口，不靠 `offsetIcd` 顶替。
+  //    断言（每一条都能被反向打红）：
+  //      ① 震谐模态：8 条各 1 次【震谐·偏移】、聚爆 0
+  //      ② 聚爆模态：8 条各 1 次【聚爆效应】、偏移 0
+  //      ③ 名单外（a01/a02/a11/a12/e01/e11/r21）两模态都 0
+  //      ④ 3 秒窗口：同技能 1s ⇒ 1、隔 4s ⇒ 2、不同技能 1s ⇒ 2（**震谐与聚爆两条分支各测一遍**）
+  //      ⑤ 默认模态 = 震谐（`modeOfChr` 缺省值）⇒ a03 挂偏移 1（不是「无模态就不挂」）
+  //      ⑥ 数据面：8 条技能 `attachIcd=3` / `offsetModeIn="震谐"` / `applyEffect="聚爆效应"` / `effectMode="聚爆"`
+  //      ⑦ 实现面：窗口表 `__atIcd` 不出现在 `Object.keys(targetState)`（非枚举，不进指纹/诊断）
+  // ============================================================
+  let c575 = false, n575 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('爱弥斯');
+      var cnt = {}, _add = Set.prototype.add;
+      var NAMES = ['震谐·偏移','聚爆效应'];
+      function reset(){ cnt = {}; NAMES.forEach(function(n){ cnt[n] = 0; }); }
+      Set.prototype.add = function(v){ if (cnt[String(v)] !== undefined) cnt[String(v)]++; return _add.apply(this, arguments); };
+      function mk(t,sid){ return {t:t, chr:'爱弥斯', skill:sid, mult:null, times:1, res:0, note:''}; }
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = cfg.mode;
+      function probe(rows, mode){
+        if (mode == null) delete cfg.mode; else cfg.mode = mode;
+        reset();
+        var r = runSimulation(rows, null);
+        var keysHidden = Object.keys(r.targetState || {}).indexOf('__atIcd') < 0;
+        return { off: cnt['震谐·偏移'], pb: cnt['聚爆效应'], hidden: keysHidden };
+      }
+      var out = {};
+      var list = ['a03','a04','a13','a14','r01','r11','变01','变11'];
+      try {
+        out.zx = list.map(function(s){ return probe([mk(1,s)], '震谐').off; });
+        out.pb = list.map(function(s){ return probe([mk(1,s)], '聚爆').pb; });
+        out.zxPb = list.map(function(s){ return probe([mk(1,s)], '震谐').pb; });
+        out.pbOff = list.map(function(s){ return probe([mk(1,s)], '聚爆').off; });
+        var others = ['a01','a02','a11','a12','e01','e11','r21'];
+        out.outZx = others.map(function(s){ return probe([mk(1,s)], '震谐').off; });
+        out.outPb = others.map(function(s){ return probe([mk(1,s)], '聚爆').pb; });
+        out.icd1  = probe([mk(1,'a03'), mk(2,'a03')], '震谐').off;
+        out.icd4  = probe([mk(1,'a03'), mk(5,'a03')], '震谐').off;
+        out.icdDif= probe([mk(1,'a03'), mk(2,'a04')], '震谐').off;
+        out.icdPb1= probe([mk(1,'a03'), mk(2,'a03')], '聚爆').pb;
+        out.icdPb4= probe([mk(1,'a03'), mk(5,'a03')], '聚爆').pb;
+        out.icdPbDif = probe([mk(1,'a03'), mk(2,'a04')], '聚爆').pb;
+        var dm = probe([mk(1,'a03')], null);
+        out.defMode = { off: dm.off, pb: dm.pb, hidden: dm.hidden };
+        out.modeNow = modeOfChr('爱弥斯');
+      } finally { cfg.mode = bak; }
+      var db = DATA_SKILLS_DB['爱弥斯'] || [];
+      function pick(c){ return db.filter(function(x){ return x.code === c; })[0] || {}; }
+      out.spec = list.map(function(c){
+        var s = pick(c);
+        return [c, s.attachIcd, s.offsetModeIn, s.applyEffect, s.effectMode].join(':');
+      });
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const all = (arr, v) => arr.every(function (x) { return x === v; });
+    const want = 'a03:3:震谐:聚爆效应:聚爆';
+    c575 = all(k.zx, 1) && all(k.pb, 1) && all(k.zxPb, 0) && all(k.pbOff, 0)
+      && all(k.outZx, 0) && all(k.outPb, 0)
+      && k.icd1 === 1 && k.icd4 === 2 && k.icdDif === 2
+      && k.icdPb1 === 1 && k.icdPb4 === 2 && k.icdPbDif === 2
+      && k.defMode.off === 1 && k.defMode.pb === 0 && k.defMode.hidden === true
+      && k.modeNow === '震谐'
+      && k.spec.length === 8 && k.spec.every(function (x) { return x === want || /^(a04|a13|a14|r01|r11|变01|变11):3:震谐:聚爆效应:聚爆$/.test(x); });
+    n575 = "①震谐模态 8 条偏移=" + k.zx.join("/") + "（须全 1）、聚爆=" + k.zxPb.join("/") + "（须全 0）"
+      + "｜②聚爆模态 8 条聚爆=" + k.pb.join("/") + "（须全 1）、偏移=" + k.pbOff.join("/") + "（须全 0）"
+      + "｜③名单外 a01/a02/a11/a12/e01/e11/r21=" + k.outZx.join("/") + "｜" + k.outPb.join("/") + "（须全 0）"
+      + "｜④3s 窗口 同技能1s=" + k.icd1 + " 隔4s=" + k.icd4 + " 不同技能1s=" + k.icdDif
+      + " ｜聚爆分支 同技能1s=" + k.icdPb1 + " 隔4s=" + k.icdPb4 + " 不同技能=" + k.icdPbDif + "（须 1/2/2 与 1/2/2）"
+      + "｜⑤默认模态=" + k.modeNow + " ⇒ a03 偏移=" + k.defMode.off + "、聚爆=" + k.defMode.pb + "（须 1/0；窗口表不进 key=" + k.defMode.hidden + "）"
+      + "｜⑥数据=" + k.spec.join(" , ");
+  } catch (e) { n575 = "ERR " + e.message; }
+  add("C575", "爱弥斯回路8条双模态附加+3s(J-91/v523)", c575, n575);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
