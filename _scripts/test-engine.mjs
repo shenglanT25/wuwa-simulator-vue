@@ -31210,8 +31210,11 @@ ${INJ}
         cA.set = 'clqz'; cA.chain = chain;
         if (mode == null) delete cA.mode; else cA.mode = mode;
         var r = runSimulation([mk(1, sid, { res: res })], null);
-        return { att: Object.keys(r.targetState || {}),
+        // ★ v542（J-109）：目标状态多了「聚爆轨迹」这个**非效应**计数器（轨迹，不是效应）——
+        //   本测试判的是「附加了哪个**效应**」，所以把它滤掉；轨迹本身由 C589 守。
+        return { att: Object.keys(r.targetState || {}).filter(function(k){ return k !== '聚爆轨迹'; }),
                  pb: ((r.targetState || {})['聚爆效应'] || {}).stacks || 0,
+                 trail: ((r.targetState || {})['聚爆轨迹'] || {}).stacks || 0,
                  p5c: (r.buffs || []).filter(function(x){ return x.id === 'clqz_p5c'; }).length };
       }
       var o = { z: {} };
@@ -31991,6 +31994,136 @@ ${INJ}
       + "｜⑨形状 floor=" + JSON.stringify(k.spec);
   } catch (e) { n588 = "ERR " + e.message; }
   add("C588", "爱弥斯聚爆环境补层(J-108/v541:0层→1层,归属=爱弥斯)", c588, n588);
+
+  // ============================================================
+  //  C589 · v542（J-109）：**【聚爆轨迹】的叠加与计时/层数规则**
+  //    原文（`_scripts\_appfeng-cache\1210.json` skill[2] 共鸣模态·聚爆 第一句，逐字）：
+  //      「处于共鸣模态·聚爆，队伍中的角色附加【聚爆效应】时，附加1层聚爆轨迹，上限为30层，持续30秒。」
+  //    C6（`mingzuo[5]`）：「共鸣回路为寂静赋形为目标附加震谐轨迹、聚爆轨迹层数翻倍。」＋
+  //                     「…（震谐轨迹/聚爆轨迹）层数上限提升至60层。」
+  //    ★ 三条不可越界的口径（派单点名）：
+  //      ① **不能把轨迹当聚爆层**：⑤ 用 `per:40` 打满轨迹 ⇒ 聚爆层数仍是 2、`aim_blast_cdm` 仍是 0.3（不是 0.6）
+  //         ⇒ 轨迹既不进【聚爆效应】层数、也不产生「又一次聚爆附加」；
+  //      ② **不能改队友的归属**：⑩ 达妮娅自己附加聚爆 ⇒ 她的 C2 实例是 `da_c2_elem_达妮娅`（不是被改成爱弥斯）；
+  //      ③ **计数按「附加动作数」而不是「谁加的」**：② 达妮娅先手那一拍 = 补层（爱弥斯）+ 她自己的真实附加
+  //         ⇒ 轨迹 **+2**（v541 的 `attachBy` 只有末笔归属者，用它猜数只会得 +1 —— 本批不这么算）。
+  //    载体：`targetState["聚爆轨迹"]`（原文三处都写「目标」）⇒ ⑨ 转火清零自动带走、`stateTick` 自动过期。
+  //    未接（同批余项）：光翼共奏「移除轨迹 + 每层 +10%（C2 15%）」、C1 轨迹封存、C6「光翼共奏期间附加10层」、引爆。
+  // ============================================================
+  let c589 = false, n589 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅','卡提希娅','穗穗'].forEach(function(k){ ensureChar(k); });
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var cS = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {};
+      var bak = { am: cA.mode, dm: cD.mode, ac: cA.chain, dc: cD.chain, sc: cS.chain, as: cA.set };
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function run1(rows){
+        var r = runSimulation(rows, null);
+        var ts = r.targetState || {};
+        return {
+          pb: (ts['聚爆效应']||{}).stacks || 0,
+          trail: (ts['聚爆轨迹']||{}).stacks || 0,
+          until: (ts['聚爆轨迹']||{}).until || 0,
+          hasTrail: Object.prototype.hasOwnProperty.call(ts, '聚爆轨迹'),
+          keys: Object.keys(ts),
+          trails: (r.trails||[]).map(function(x){ return [x.t, x.add, x.stacks, x.cap, x.decl, x.src]; }),
+          blast: (function(){ var b=(r.buffs||[]).filter(function(x){return x.id==='aim_blast_cdm';})[0]; return b?b.value:null; })(),
+          daA: (r.buffs||[]).some(function(b){return b.id==='da_c2_elem_爱弥斯';}),
+          daD: (r.buffs||[]).some(function(b){return b.id==='da_c2_elem_达妮娅';}),
+          kills: (r.mon&&r.mon.kills||[]).map(function(k){return [k.t,k.chr,k.name];}),
+          clears: (r.mon&&r.mon.clears||[]).length,
+        };
+      }
+      var o = {};
+      try {
+        cA.set = 'clqz'; cD.chain = 0; cS.chain = 2;
+        // ① 单事件双附加：爱弥斯 a03（补层 1 动作 + 技能 1 动作）
+        cA.mode = '聚爆'; cA.chain = 0; cD.mode = '聚爆';
+        o.one = run1([mk(1,'爱弥斯','a03')]);
+        // ② 队友先手（同一事件里补层 + 队友真实附加，分别计数）
+        o.duo = run1([mk(1,'达妮娅','a03'), mk(9,'爱弥斯','a01',0.0001)]);
+        // ③ 队友后手（目标已有层 ⇒ 不再补层 ⇒ 只 +1）
+        o.late = run1([mk(1,'爱弥斯','a03'), mk(5,'达妮娅','a03')]);
+        // ④ C6 翻倍 + 上限 60
+        cA.chain = 6;
+        o.c6 = run1([mk(1,'爱弥斯','a03')]);
+        // ⑤ 上限夹取（临时 per 打满，走真实代码路径；顺带证「轨迹≠聚爆层」）
+        var spec = window.DATA_STATES['爱弥斯'].bloomTrail[0], bakPer = spec.per;
+        cA.chain = 0; spec.per = 40;
+        o.cap30 = run1([mk(1,'爱弥斯','a03')]);
+        cA.chain = 6; spec.per = 80;
+        o.cap60 = run1([mk(1,'爱弥斯','a03')]);
+        spec.per = bakPer; cA.chain = 0;
+        // ⑥ 30 秒到期（t=1 得 2 层、until=31；t=40 再来一击：旧层已归零，只补层那 1 次）
+        o.expire = run1([mk(1,'爱弥斯','a03'), mk(40,'爱弥斯','a01',0.0001)]);
+        // ⑦ 空槽：队伍里没有爱弥斯
+        o.empty = run1([mk(1,'卡提希娅','a01',0.0001), mk(2,'达妮娅','a03')]);
+        // ⑧ 震谐模态：爱弥斯是震谐（达妮娅照旧聚爆附加）
+        cA.mode = '震谐';
+        o.zx = run1([mk(1,'达妮娅','a03'), mk(9,'爱弥斯','a01',0.0001)]);
+        cA.mode = '聚爆';
+        // ⑨ 转火清零：A 带 2 层被击杀 ⇒ 下一拍的增益从 0 起算（账上 stacks=1 而不是 3）
+        cD.chain = 2;
+        (function(){
+          Mon.setQueue([{hp: 300, name:'A'}, {hp: 1e9, name:'B'}]);
+          Mon.setMode(0); Mon.resetRun();
+          o.switch = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','a02',5), mk(9,'爱弥斯','a01',0.0001)]);
+          Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        })();
+        // ⑩ 归属不改写：达妮娅（2 链）自己附加聚爆 ⇒ 她的 C2 实例仍归她自己
+        o.attr = run1([mk(1,'达妮娅','a03'), mk(9,'爱弥斯','a01',0.0001)]);
+        // ⑪ 反向自证：摘掉 bloomTrail ⇒ ① 的轨迹消失、聚爆层数不变
+        var stA = window.DATA_STATES['爱弥斯'], keepB = stA.bloomTrail;
+        delete stA.bloomTrail;
+        try { o.rev = run1([mk(1,'爱弥斯','a03')]); } finally { stA.bloomTrail = keepB; }
+        o.kept = !!(stA.bloomTrail && stA.bloomTrail.length);
+        o.spec = { n: (stA.bloomTrail||[]).length, eff: stA.bloomTrail[0].effect, label: stA.bloomTrail[0].label,
+                   mode: stA.bloomTrail[0].mode, per: stA.bloomTrail[0].per, cap: stA.bloomTrail[0].cap, dur: stA.bloomTrail[0].dur };
+      } finally {
+        if (bak.am == null) delete cA.mode; else cA.mode = bak.am;
+        if (bak.dm == null) delete cD.mode; else cD.mode = bak.dm;
+        if (bak.as == null) delete cA.set; else cA.set = bak.as;
+        cA.chain = bak.ac; cD.chain = bak.dc; cS.chain = bak.sc;
+      }
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const ok1 = k.one.pb === 2 && k.one.trail === 2 && k.one.until === 31 && k.one.blast === 0.3
+      && k.one.trails.length === 1 && k.one.trails[0][4] === '爱弥斯' && k.one.trails[0][5] === '聚爆效应';
+    const ok2 = k.duo.pb === 2 && k.duo.trail === 2 && k.duo.blast === 0.6;
+    const ok3 = k.late.pb === 3 && k.late.trail === 3 && k.late.trails.length === 2;
+    const ok4 = k.c6.trail === 4 && k.c6.trails[0][3] === 60;
+    const ok5 = k.cap30.trail === 30 && k.cap30.pb === 2 && k.cap30.blast === 0.3
+      && k.cap60.trail === 60 && k.cap60.trails[0][3] === 60;
+    const ok6 = k.expire.trail === 1 && k.expire.until === 70 && k.expire.trails.length === 2;
+    const ok7 = k.empty.hasTrail === false;
+    const ok8 = k.zx.hasTrail === false;
+    const ok9 = k.switch.kills.length >= 1 && k.switch.clears >= 1
+      && k.switch.trails.length === 2 && k.switch.trails[1][2] === 1;
+    const ok10 = k.attr.daD === true && k.attr.daA === true;
+    const ok11 = k.rev.hasTrail === false && k.rev.pb === 2 && k.kept === true;
+    const ok12 = k.spec.n === 1 && k.spec.eff === '聚爆效应' && k.spec.label === '聚爆轨迹' && k.spec.mode === '聚爆'
+      && k.spec.per === 'chain >= 6 ? 2 : 1' && k.spec.cap === 'chain >= 6 ? 60 : 30' && k.spec.dur === 30;
+    c589 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10 && ok11 && ok12;
+    n589 = "①a03(聚爆) 聚爆=" + k.one.pb + " 层、轨迹=" + k.one.trail + "（须 2 = 补层1+技能1）、until=" + k.one.until
+      + "、blast=" + k.one.blast + "（须 0.3 = 轨迹不产生附加事件）"
+      + "｜②队友先手 轨迹=" + k.duo.trail + "（须 2 = 补层+达妮娅各自计数）、blast=" + k.duo.blast + "（须 0.6）"
+      + "｜③队友后手 聚爆=" + k.late.pb + " 轨迹=" + k.late.trail + "（须 3/3，增益账 2 条）"
+      + "｜④C6 轨迹=" + k.c6.trail + " cap=" + k.c6.trails[0][3] + "（须 4/60）"
+      + "｜⑤上限 per=40→" + k.cap30.trail + "（须 30）、per=80+6链→" + k.cap60.trail + "（须 60）；"
+      + "轨迹打满时 聚爆=" + k.cap30.pb + " blast=" + k.cap30.blast + "（须 2/0.3 = 不把轨迹当聚爆层）"
+      + "｜⑥到期 t=40 轨迹=" + k.expire.trail + " until=" + k.expire.until + "（须 1/70：旧 2 层归零、只补层那 1 次）"
+      + "｜⑦空槽 有轨迹键=" + k.empty.hasTrail + "（须 false）"
+      + "｜⑧震谐模态 有轨迹键=" + k.zx.hasTrail + "（须 false）"
+      + "｜⑨转火 kills=" + JSON.stringify(k.switch.kills) + " clears=" + k.switch.clears
+      + "、下一拍账 stacks=" + (k.switch.trails[1] ? k.switch.trails[1][2] : "—") + "（须 1，不是 3）"
+      + "｜⑩归属 达妮娅C2=" + k.attr.daD + " 爱弥斯C2=" + k.attr.daA + "（须 true/true：各自附加各归各）"
+      + "｜⑪反向（摘 bloomTrail）有轨迹键=" + k.rev.hasTrail + " 聚爆=" + k.rev.pb + "（须 false/2）、还原=" + k.kept
+      + "｜⑫形状 bloomTrail=" + JSON.stringify(k.spec);
+  } catch (e) { n589 = "ERR " + e.message; }
+  add("C589", "爱弥斯聚爆轨迹叠加(J-109/v542:每次附加+1,C6翻倍,上限30/60,30s)", c589, n589);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
