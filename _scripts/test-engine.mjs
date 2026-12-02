@@ -32598,10 +32598,11 @@ ${INJ}
     const ok2 = k.multi.stacks === 0 && k.multi.kills === 1 && k.multi.clears >= 1
       && k.multi.aimTrail === 0 && k.multi.peak === 10;
     const ok3 = k.cap3[0] === 30 && k.cap6[0] === 60 && k.cap3[2] === 30 && k.cap6[2] === 60;
+    //    ★ v554（J-109）：写入点 3 → **4** —— 新增 C6「光翼共奏期间 +10 层震谐轨迹」（`add:10`）。
     const ok4 = k.data.hasTrailKey === false && k.data.hasUntilKey === false
-      && k.data.writers === 3 && k.data.setTrailRules === 0
+      && k.data.writers === 4 && k.data.setTrailRules === 0
       && k.data.adds.indexOf('chain >= 6 ? 20 : 10') >= 0 && k.data.adds.indexOf('-1e9') >= 0
-      && k.data.adds.indexOf('removed') >= 0;
+      && k.data.adds.indexOf('removed') >= 0 && k.data.adds.indexOf('10') >= 0;
     c593 = ok1 && ok2 && ok3 && ok4;
     n593 = "①单怪 目标侧=" + k.one.stacks + "（until " + k.one.until + "）、res.trail=" + k.one.resTrail
       + "（须 undefined）、视图=" + k.one.aimTrail + "/峰值" + k.one.peak
@@ -32609,7 +32610,7 @@ ${INJ}
       + "（须 0 = S2 清掉，旧实现残留 10）、视图=" + k.multi.aimTrail + "（须 0）、峰值仍=" + k.multi.peak
       + "｜③上限 3链=" + k.cap3[0] + "/6链=" + k.cap6[0] + "（须 30/60，峰值同）"
       + "｜④数据面 res 有 trail=" + k.data.hasTrailKey + "（须 false）、写入点=" + k.data.writers
-      + "（须 3 = 获得+消耗+封存）、add=" + JSON.stringify(k.data.adds) + "、过期 set 规则=" + k.data.setTrailRules + "（须 0）";
+      + "（须 4 = 获得+消耗+封存+C6+10）、add=" + JSON.stringify(k.data.adds) + "、过期 set 规则=" + k.data.setTrailRules + "（须 0）";
   } catch (e) { n593 = "ERR " + e.message; }
   add("C593", "震谐轨迹按目标记录·防回归(J-109/B1 v547:响应写目标侧10/30s、转火清零、上限30-60、res无trail)", c593, n593);
 
@@ -33325,6 +33326,116 @@ ${INJ}
       + "｜⑨删 harmCrit ⇒ 爱弥斯响应=" + JSON.stringify(c) + "、还原=" + k.hcKept;
   } catch (e) { n599 = "ERR " + e.message; }
   add("C599", "爱弥斯C6震谐响应可暴击(J-109/v553:只她本人的震谐响应×2.4,队友不吃,e31直伤不动)", c599, n599);
+  // ============================================================
+  //  C600 · v554（J-109）：C6「光翼共奏期间，对附近目标**附加10层震谐轨迹**，持续30秒」（震谐那一半）
+  //    原文（`_scripts\_appfeng-cache\1210.json` `mingzuo[5]`「春风祝颂你的旅途」同一段，逐字）：
+  //      「…队伍中登场角色附近的敌人震谐轨迹/聚爆轨迹**层数上限提升至60层**。
+  //        爱弥斯**施放共鸣技能光翼共奏期间**，对附近目标**附加10层**震谐轨迹/聚爆轨迹，**持续30秒**。」
+  //   （聚爆那一半 = v550 的 C596；本批只补震谐。）
+  //    ★ 四条口径：
+  //      ① 加的是**震谐轨迹**层，走 `target` 非 effect 分支 ⇒ 不记附加账；
+  //      ② **不翻倍**（翻倍句管的是共鸣回路自己的附加量：响应 10→20，见 `add:"chain >= 6 ? 20 : 10"`）；
+  //      ③ 位置：与本击的「消耗全部轨迹」**同级 after、数组在后** ⇒ 这 10 层不被同拍吃掉
+  //         （依据同句「持续30秒」；**不照抄聚爆的「移除→引爆」顺序** —— 震谐没有那套）；
+  //         推论：当次 e31 读的是「消耗前」的层数，看不到这 +10（⑤），下一次才吃（⑥）；
+  //      ④ 上限 60、`dur:30` 刷新。
+  //    判据：
+  //      ① 形状：规则存在（`chainMin 6` / `mode === '震谐'` / `skills:[e01,e11]` / `add:10` / `max:"chain >= 6 ? 60 : 30"` / `dur:30`）
+  //      ② 主行为：链 6，t=1 放 e01（轨迹 0）⇒ 施放后目标侧 **10**；t=6.4 再放 e11 ⇒ 该拍 e31 倍率 ×1.4（读 10）
+  //      ③ 链 5 成对：同轴施放后轨迹仍 0、e31 倍率不变
+  //      ④ 聚爆模态不触发（模态门）
+  //      ⑤ **当次不吃**：同一拍 `aim.trail`（追加段读到的层数）== 施放**前**的层数，而不是 +10 之后的
+  //      ⑥ 下一次才吃：t=6.4 的 e31 mult = 109.35×(1+0.04×10) = **153.09**
+  //      ⑦ 上限：临时把 `add` 改 100 ⇒ 目标侧夹到 **60**（C6 上限）
+  //      ⑧ 反向：摘掉 `target` 步 ⇒ ②⑥ 红（轨迹 0、mult 回到 109.35）
+  //      ⑨ 不吃免耗窗口的语义：r21（星屑）给 `free` ⇒ 本拍不消耗 ⇒ 轨迹 = 20（响应 20？不，本例为「原有 10 + C6 10」）
+  // ============================================================
+  let c600 = false, n600 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','琳奈'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var stA = window.DATA_STATES['爱弥斯'];" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "var bakMax = HARM_GAUGE.max, bakGain = HARM_GAUGE.gain;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;" +
+      "cA.set = 'clqz';" +
+      "function run1(rows){" +
+      "  var r = runSimulation(rows, null);" +
+      "  var ts = r.targetState || {};" +
+      "  return {" +
+      "    trail: (ts['震谐轨迹']||{}).stacks || 0," +
+      "    until: (ts['震谐轨迹']||{}).until || 0," +
+      "    e31: (r.hits||[]).filter(function(h){ return h.sid === 'e31'; }).map(function(h){" +
+      "      return [h.t, Number((h.detail && h.detail.mult != null ? h.detail.mult : 0)).toFixed(2)," +
+      "        h.aim ? h.aim.trail : null]; })," +
+      "    c6: (r.effDetail||[]).filter(function(d){ return d.from === 'aim_trail_c6_zx'; }).map(function(d){ return [d.t, d.stacks]; })," +
+      "  };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var rs = stA.rules || [];" +
+      "  var c6r = rs.filter(function(r){ return r.target && String((r.target.log||{}).from||'') === 'aim_trail_c6_zx'; });" +
+      "  out.shape = { n: c6r.length, spec: c6r[0] ? c6r[0].target : null, chainMin: c6r[0] && c6r[0].chainMin," +
+      "    iff: c6r[0] && c6r[0].if, skills: c6r[0] && c6r[0].when && c6r[0].when.skills, phase: c6r[0] && c6r[0].phase };" +
+      "  cA.mode = '震谐'; cA.chain = 6;" +
+      "  out.c6 = run1([mk(1,'爱弥斯','e01'), mk(5,'爱弥斯','e11')]);" +
+      "  cA.chain = 5;" +
+      "  out.c5 = run1([mk(1,'爱弥斯','e01'), mk(5,'爱弥斯','e11')]);" +
+      "  cA.chain = 6; cA.mode = '聚爆';" +
+      "  out.bloom = run1([mk(1,'爱弥斯','e01'), mk(5,'爱弥斯','e11')]);" +
+      "  cA.mode = '震谐';" +
+      "  var bakAdd = c6r[0].target.add;" +
+      "  c6r[0].target.add = 100;" +
+      "  try { out.cap = run1([mk(1,'爱弥斯','e01')]); } finally { c6r[0].target.add = bakAdd; }" +
+      "  out.capKept = (c6r[0].target.add === bakAdd);" +
+      "  var bakTgt = c6r[0].target;" +
+      "  c6r[0].target = undefined;" +
+      "  try { out.rev = run1([mk(1,'爱弥斯','e01'), mk(5,'爱弥斯','e11')]); } finally { c6r[0].target = bakTgt; }" +
+      "  out.revKept = (c6r[0].target === bakTgt);" +
+      "  out.r21free = run1([mk(1,'爱弥斯','e01'), mk(3,'爱弥斯','r21'), mk(5,'爱弥斯','e11')]);" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "  HARM_GAUGE.max = bakMax; HARM_GAUGE.gain = bakGain;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const ok1 = k.shape.n === 1 && k.shape.spec && Number(k.shape.spec.add) === 10
+      && String(k.shape.spec.max) === 'chain >= 6 ? 60 : 30' && Number(k.shape.spec.dur) === 30
+      && k.shape.spec.name === '震谐轨迹' && !k.shape.spec.effect
+      && k.shape.chainMin === 6 && k.shape.iff === "mode === '震谐'"
+      && JSON.stringify(k.shape.skills) === JSON.stringify(['e01', 'e11']) && k.shape.phase === 'after';
+    // ② 链 6：e01 后轨迹 10；下一拍 e11 的 e31 倍率 = 109.35×1.4（读 10）
+    const b = k.c6.e31.filter(function (x) { return x[0] === 5; })[0];
+    const ok2 = k.c6.trail >= 10 && b && b[1] === '153.09' && b[2] === 10;
+    // ③ 链 5：同轴轨迹 0、e11 的 e31 倍率仍 109.35
+    const b5 = k.c5.e31.filter(function (x) { return x[0] === 5; })[0];
+    const ok3 = k.c5.trail === 0 && b5 && b5[1] === '109.35' && b5[2] === 0;
+    const ok4 = k.bloom.trail === 0 && (k.bloom.e31 || []).every(function (x) { return x[2] === 0; });
+    // ⑤ 当次不吃：t=1 那一拍的 e31 读到的仍是 0（施放前层数）
+    const first = k.c6.e31.filter(function (x) { return x[0] === 1; });
+    const ok5 = first.length > 0 && first.every(function (x) { return x[2] === 0 && x[1] === '109.35'; });
+    const ok6 = b && b[1] === '153.09';
+    const ok7 = k.cap.trail === 60 && k.capKept;
+    const ok8 = k.rev.trail === 0 && (k.rev.e31.filter(function (x) { return x[0] === 5; })[0] || [])[1] === '109.35' && k.revKept;
+    // ⑨ 免耗：r21 之后那一拍不消耗 ⇒ 轨迹 = 10（上一拍留的）+ 10（本拍 C6） = 20
+    const ok9 = k.r21free.trail === 20;
+    c600 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9;
+    n600 = "①形状 n=" + k.shape.n + " spec=" + JSON.stringify(k.shape.spec) + " chainMin=" + k.shape.chainMin + " phase=" + k.shape.phase
+      + "｜②链6 轨迹=" + k.c6.trail + "、t5 e31=" + JSON.stringify(b) + "（须 mult 153.09、读 10）"
+      + "｜③链5 轨迹=" + k.c5.trail + "、t5 e31=" + JSON.stringify(b5)
+      + "｜④聚爆 轨迹=" + k.bloom.trail + "、e31 读到的层数=" + JSON.stringify((k.bloom.e31 || []).map(function (x) { return x[2]; }))
+      + "｜⑤当次不吃 t1 e31=" + JSON.stringify(first)
+      + "｜⑥下一次才吃 " + (b ? b[1] : "—")
+      + "｜⑦上限（add 临时 100）=" + k.cap.trail + "（须 60）、还原=" + k.capKept
+      + "｜⑧反向摘 target 步 轨迹=" + k.rev.trail + "、t5 e31=" + JSON.stringify((k.rev.e31.filter(function (x) { return x[0] === 5; })[0] || [])) + "、还原=" + k.revKept
+      + "｜⑨r21 免耗叠层 轨迹=" + k.r21free.trail + "（须 20）";
+  } catch (e) { n600 = "ERR " + e.message; }
+  add("C600", "爱弥斯C6光翼共奏+10层震谐轨迹(J-109/v554:不翻倍/在消耗之后附加/当次不吃下次吃/上限60)", c600, n600);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
