@@ -39,9 +39,10 @@ export function createTeamStore(initialRules = null) {
   function applyCalculationSettings(settings) {
     return update(() => {
       const { target, critMode, axisInputs, conditions, ...input } = current.value.input
-      // 保留当前面板未提供的目标参数，例如导入方案的血量。
+      // 单目标表单提交完整目标，清空或切换怪物时不沿用上一只的数值。
+      // 其他调用仍保留未暴露的导入字段（例如已有血量）。
       const { level, defenseUp, dmgReduction, resist, ...otherTarget } = target ?? {}
-      const nextTarget = { ...otherTarget, ...settings?.target }
+      const nextTarget = { ...(settings?.replaceTarget ? {} : otherTarget), ...settings?.target }
       if (Object.keys(nextTarget).length) input.target = nextTarget
       if (settings?.critMode !== undefined) input.critMode = settings.critMode
       if (settings?.axisInputs !== undefined) input.axisInputs = settings.axisInputs

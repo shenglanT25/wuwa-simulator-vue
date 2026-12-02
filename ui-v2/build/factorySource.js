@@ -92,6 +92,12 @@ export function factorySource({ data, body }) {
         presets: PLANS.map(({id, name}) => ({id, name})),
         axisInputs: AxisIn.fields(),
         targetDefaults: { ...targetDefaults(), hp: null },
+        monsters: (window.DATA_MONSTERS ?? []).map(row => ({
+          monId: String(row.id), name: row.名称, tier: row.危险等级, cost: row.cost档,
+          level: row.数据等级 === '未获取' ? null : row.level, referenceHp: row.生命,
+          defense: row.防御, resist: row.resist
+        })),
+        monsterTiers: window.DATA_MONSTER_META?.危险等级档 ?? [],
         critModeDefault: CRIT_MODE,
         conditionTerms: Engine.Cond.terms(),
         characters: [...new Set(CHAR_DB.map(char => canonKey(char.k)))].map(key => ({ key, name: chrCN(key) })),
@@ -156,6 +162,7 @@ export function factorySource({ data, body }) {
           direct: res.cum,
           duration: res.duration,
           combat: res.combat,
+          mon: { max: res.mon.max, hp: res.mon.hp, dead: res.mon.dead },
           calculationSettings: {
             axisInputs: Object.fromEntries(AxisIn.fields().map(field => [field.key, AxisIn.val(field.key)])),
             conditionKeys: [...new Set([
