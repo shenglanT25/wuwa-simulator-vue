@@ -7655,8 +7655,9 @@
 
     // 偏谐：处决 -> 偏移转干涉 -> 震谐/骇破响应（8s CD）
     TL.harmStep = function (sd, ev, targetState, axisChrs, nowActive) {
-      if (sd.type !== "谐度破坏") return { dmg: 0, details: [] };
+      if (sd.type !== "谐度破坏") return { dmg: 0, details: [], jxInterfere: 0 };
       var dmgSum = 0, details = [];
+      var jxInterfere = 0;   // ★ v517：本次处决是否把【集谐·偏移】转成了【集谐·干涉】
       var now = ev.t || 0;
       for (var off in OFFSET_MECH) {
         var st = targetState[off];
@@ -7664,6 +7665,7 @@
         var inter = OFFSET_MECH[off].toInterfere;
         targetState[off] = { stacks: 0, until: now };
         targetState[inter] = { stacks: 1, until: now + OFFSET_MECH[off].dur, interfere: true };
+        if (inter === "集谐·干涉") jxInterfere = 1;
         if (inter === "震谐·干涉" || inter === "骇破·干涉") {
           axisChrs.forEach(function (c) {
             var hr = CHARS[c] && CHARS[c].harmResp;
@@ -7724,7 +7726,7 @@
           });
         }
       }
-      return { dmg: dmgSum, details: details };
+      return { dmg: dmgSum, details: details, jxInterfere: jxInterfere };
     };
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
     //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
@@ -8668,6 +8670,12 @@
       const jxRespCount = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).jxResp; }).length;
       const jxLayers = 1 + jxRespCount;
       let _jxLayersLive = jxLayers;
+      // ★ v517：干涉层数的「额外 +N 层」各处累加到这里（目前两处：达妮娅 C6、清宵【凝识】的谐度破坏句）。
+      //   两处都只改这一格标量 —— 干涉层数在公式里只有 `0.12% × 谐度破坏增幅` 一个落点（见 Engine.Damage.hit）。
+      let _jxBonus = 0;
+      const _qxSlot = _bridgeSlot("qingJx");                                  // 清宵在队才有【凝识】
+      const qxKey = _qxSlot ? _qxSlot.key : null;
+      let _jxQingDone = false, _jxQingBonus = 0;
       const _hitOpts = { jxLayers: jxLayers, targetState: targetState };
       // 爱弥斯【共鸣模态】：延1「不可见的守候」→ 除自己外全队 +10% 全伤 20s；
       //   窗口内该角色附加【震谐·偏移】/【聚爆效应】后，自己的这份加深提升到 20%。
@@ -8701,7 +8709,8 @@
       //   近似：原文是「每次谐度破坏时附加」（按次），引擎里干涉层数只参与 0.12%/层 的最终伤害区，
       //   所以按「常驻 +1 层」处理（29 号报告已登记）。
       if (dyKey && (((ECHO_CONFIG[dyKey] || {}).chain) || 0) >= 6 && dyMode === "集谐") {
-        _jxLayersLive = jxLayers + 1;
+        _jxBonus += 1;
+        _jxLayersLive = jxLayers + _jxBonus;
         _hitOpts.jxLayers = _jxLayersLive;
       }
       // 达妮娅延1·集谐的 `dyNext` Map 已在 v410 迁移批 3b 删除（同上：每位受益者一条 `da_yy_jx_<角色>` buff，
@@ -9226,10 +9235,31 @@
             hg.exec++;
           }
         }
-        const _hs = (_isHarm && _execOK) ? TL.harmStep(sd, ev, targetState, axisChrs, nowActive) : { dmg: 0, details: [] };   // P3c
+        const _hs = (_isHarm && _execOK) ? TL.harmStep(sd, ev, targetState, axisChrs, nowActive) : { dmg: 0, details: [], jxInterfere: 0 };   // P3c
         // 声明式 harm 规则（B0 · v362）：处决/震谐/集谐结算后按 details[].kind 匹配（清宵心识锁定就走这条）
-        if (_mech.size && window.Mech && _hs.details && _hs.details.length) {
-          Mech.harm(_mech, _tEv, targetState, _hs.details);
+        //   ★ v517 修：集谐这一路**原本一条 detail 都没有**（只有震谐/骇破响应会 push），
+        //     ⇒ 清宵的 `on:"harm", whenDetail:"集谐·干涉"` 从 v397 迁移过来一直是**死规则**（实测见报告 §2）。
+        //     这里给**规则引擎**补一条零伤害的合成 detail；`_hs.details` 本身不动（账本 `pushEff` 只吃真实响应）。
+        var _harmSeen = (_hs.details || []);
+        if (_hs.jxInterfere) _harmSeen = _harmSeen.concat([{ t: _tEv, name: "集谐·干涉", kind: "集谐·干涉", stacks: 1, ticks: 0, dmg: 0 }]);
+        if (_mech.size && window.Mech && _harmSeen.length) {
+          Mech.harm(_mech, _tEv, targetState, _harmSeen);
+        }
+        // 清宵【凝识】：「队伍中的角色施放【谐度破坏】时，如果目标有【集谐·偏移】效果，将额外附加1层【集谐·干涉】，
+        //   该效果对同一目标只能触发1次。」（1413.json skill[6]）＋ C3「凝识效果附加【集谐·干涉】层数提升至2层」。
+        //   ★ 口径（与达妮娅 C6「额外附加1层干涉」同一处）：干涉层数只进 `0.12%/层` 的**最终伤害区**
+        //     （`_hitOpts.jxLayers`），所以伤害侧改的是那个标量；`targetState` 的层数同步 +1 只为状态可读。
+        //   ★ 「对同一目标只能触发1次」按**同一目标只触发一次**落地（与同段【凝识】心识锁定句同一读法）：
+        //     首次满足条件的处决之后常驻；之后的处决只把状态层数按同一幅度补回（harmStep 每次都会重置成 1）。
+        if (qxKey && _hs.jxInterfere) {
+          if (!_jxQingDone) {
+            _jxQingDone = true;
+            _jxQingBonus = (((ECHO_CONFIG[qxKey] || {}).chain) || 0) >= 3 ? 2 : 1;
+            _jxBonus += _jxQingBonus;
+            _jxLayersLive = jxLayers + _jxBonus;
+            _hitOpts.jxLayers = _jxLayersLive;   // `diag.jx.layers` 读的是 `_jxLayersLive`，两处同步
+          }
+          if (targetState["集谐·干涉"]) targetState["集谐·干涉"].stacks += _jxQingBonus;
         }
         // 清宵【心识锁定】：队伍每次附加【集谐·干涉】→ 目标 +1 层（上限 15；2链 25；3链每次 +2 层）
         //   ★ v397 迁移批 1：旧内联已物理删除，由上面的 Mech harm 规则求值。

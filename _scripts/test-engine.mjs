@@ -30121,6 +30121,91 @@ ${INJ}
   } catch (e) { n568 = "ERR " + e.message; }
   add("C568", "清宵集谐偏移每施放1次(J-83/v516)", c568, n568);
 
+  // ============================================================
+  //  C569 · v517：清宵【凝识】的谐度破坏句 —— 「目标有【集谐·偏移】时，队员的【谐度破坏】额外附加 1 层【集谐·干涉】」
+  //    原文 `_scripts\_appfeng-cache\1413.json` skill[6]（固有技能·识海浩渺，尘世万千）：
+  //      「队伍中的角色施放【谐度破坏】时，如果目标有【集谐·偏移】效果，将额外附加1层【集谐·干涉】，
+  //        该效果对同一目标只能触发1次。」
+  //    同一段还有：「每次队伍中的角色对目标附加【集谐·干涉】后，对目标附加1层心识锁定」（skill[2] 回路）
+  //    C3（mingzuo[2]）：「固有技能·识海浩渺的【凝识】效果附加【集谐·干涉】层数提升至2层」
+  //    ★ 改前实测（报告 §2）：`TL.harmStep` 只在**震谐/骇破响应**时 push detail，集谐一路一条都没有
+  //      ⇒ `DATA_STATES.清宵` 的 `on:"harm", whenDetail:"集谐·干涉"` 从 v397 迁移过来**从未触发**（死规则）；
+  //      干涉层数恒为 1（无额外层）。
+  //    本批口径：① harmStep 记 `jxInterfere`，规则引擎看得到一条零伤害合成 detail；
+  //              ② 额外层 = `chain >= 3 ? 2 : 1`（C3），落 `_hitOpts.jxLayers` 标量（与达妮娅 C6 同一处）＋ 状态层数；
+  //              ③ 心识锁定恒 +1（旧写法的「3 链 +2」是 C3 的二次解读，与回路原文冲突 ⇒ 改回 1）。
+  //    断言（每一条都能被「删去重判据」反向打红）：
+  //      ① 清宵自己处决：干涉 **2** 层、心识锁定 3→**4**、`jx.layers` **3**
+  //      ② 队友（折枝）处决：同上 —— 「队伍中的角色」不是只有清宵
+  //      ③ 目标没有偏移时的处决：无干涉、无心识锁定、`jx.layers` 仍 **2**（未触发）
+  //      ④ 3 链：干涉 **3** 层（C3 +2）、心识锁定 6+1=**7**、`jx.layers` **4**
+  //      ⑤ 两次处决：干涉仍 **2** 层（「对同一目标只能触发1次」）、心识锁定封顶 **15**、`jx.layers` 仍 **3**
+  //      ⑥ 数据面：`DATA_BRIDGES.slots.qingJx.owner = 清宵`、清宵 harm 规则 `add === 1` 且 `max` 含 25
+  //      ⑦ 源码面：`_jxQingDone` 3 处（声明/判/置）、`jxInterfere` 成对贯通
+  // ============================================================
+  let c569 = false, n569 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['清宵','折枝'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function probe(rows){
+        var r = runSimulation(rows, {hgV:100});
+        var ts = r.targetState || {};
+        return { inter: ((ts['集谐·干涉']||{}).stacks)||0,
+                 lock: ((ts['心识锁定']||{}).stacks)||0,
+                 off: ((ts['集谐·偏移']||{}).stacks)||0,
+                 layers: (r.jx && r.jx.layers), exec: (r.hg && r.hg.exec),
+                 hits: (r.hits||[]).map(function(h){ return Math.round(h.dmg*1000)/1000; }) };
+      }
+      var out = {};
+      var qc = ECHO_CONFIG['清宵'] = ECHO_CONFIG['清宵'] || {};
+      try {
+        qc.chain = 0;
+        out.self   = probe([mk(1,'清宵','z01'), mk(3,'清宵','谐1')]);
+        out.mate   = probe([mk(1,'清宵','z01'), mk(3,'折枝','谐1')]);
+        out.noOff  = probe([mk(3,'清宵','谐1')]);
+        qc.chain = 3;
+        out.c3     = probe([mk(1,'清宵','z01'), mk(3,'清宵','谐1')]);
+        qc.chain = 0;
+        var rows = [mk(1,'清宵','z01'), mk(3,'清宵','谐1')];
+        for (var t = 5; t <= 45; t += 5) rows.push(mk(t,'清宵','z01'));
+        rows.push(mk(50,'清宵','谐1'));
+        out.twice  = probe(rows);
+        out.afterExec = probe([mk(1,'清宵','z01'), mk(3,'清宵','谐1'), mk(30,'清宵','z01')]);
+        out.plain     = probe([mk(1,'清宵','z01'), mk(30,'清宵','z01')]);
+      } finally { delete qc.chain; }
+      out.slot = (((window.DATA_BRIDGES||{}).slots||{}).qingJx||{}).owner || null;
+      var hr = ((window.DATA_STATES||{}).清宵||{}).rules || [];
+      out.rule = hr.filter(function(x){ return x.on === 'harm'; }).map(function(x){
+        return { add: (x.target||{}).add, max: String((x.target||{}).max), detail: x.whenDetail };
+      });
+      return JSON.stringify(out);
+    })()`));
+    const src569 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const nDone = (src569.match(/_jxQingDone/g) || []).length;
+    const nJx = (src569.match(/jxInterfere/g) || []).length;
+    const r0 = o.rule[0] || {};
+    c569 = o.self.inter === 2 && o.self.lock === 4 && o.self.layers === 3
+      && o.mate.inter === 2 && o.mate.lock === 4 && o.mate.layers === 3
+      && o.noOff.inter === 0 && o.noOff.lock === 0 && o.noOff.layers === 2
+      && o.c3.inter === 3 && o.c3.lock === 7 && o.c3.layers === 4
+      && o.twice.exec === 2 && o.twice.inter === 2 && o.twice.lock === 15 && o.twice.layers === 3
+      && o.afterExec.hits.length === 3 && o.plain.hits.length === 2
+      && o.afterExec.hits[2] > o.plain.hits[1]
+      && o.slot === "清宵" && r0.add === 1 && String(r0.max).indexOf("25") >= 0 && r0.detail === "集谐·干涉"
+      && nDone === 3 && nJx >= 6;
+    n569 = "①清宵处决 干涉=" + o.self.inter + " 心识=" + o.self.lock + " 层标量=" + o.self.layers
+      + "（须 2/4/3）｜②队友处决 干涉=" + o.mate.inter + " 心识=" + o.mate.lock + " 标量=" + o.mate.layers
+      + "｜③无偏移 干涉=" + o.noOff.inter + " 心识=" + o.noOff.lock + " 标量=" + o.noOff.layers + "（须 0/0/2）"
+      + "｜④3链 干涉=" + o.c3.inter + " 心识=" + o.c3.lock + " 标量=" + o.c3.layers + "（须 3/7/4）"
+      + "｜⑤两次处决 exec=" + o.twice.exec + " 干涉=" + o.twice.inter + " 心识=" + o.twice.lock
+      + " 标量=" + o.twice.layers + "（须 2/2/15/3）"
+      + "｜⑥槽位=" + o.slot + " add=" + r0.add + " max=" + r0.max
+      + "｜⑦源码 _jxQingDone=" + nDone + " jxInterfere=" + nJx
+      + "｜伤害侧：处决后 z01=" + o.afterExec.hits[2] + " > 无处决 " + o.plain.hits[1];
+  } catch (e) { n569 = "ERR " + e.message; }
+  add("C569", "清宵谐度破坏+1干涉(J-85/v517)", c569, n569);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
