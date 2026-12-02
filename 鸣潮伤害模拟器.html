@@ -4304,6 +4304,11 @@
             //   「把这条 buff 给**触发者**」——事件驱动语义，不认角色名。
             //   第一个用户：穗穗 C2（触发异常效应者暴伤 +50%，触发者可能是队友达妮娅）。
             + "evChr=env.evChr||'',"
+            // ★ v541（J-108）：**附加者**三件（归属口径的唯一出处，不认角色名）——
+            //   `attachBy` = 本事件最后一笔附加的归属者（只有环境补层写非空）；`byChr` = 空串回落施放者；
+            //   `effRecips` = 让本次 `when.effAny` 成立的人（数组；`forChr:["{effRecips}"]` 会展开成多名受益者）。
+            //   第一个用户：爱弥斯环境补层（1210.json 共鸣模态·聚爆）→ 穗穗 C2 / 达妮娅 C2 / 星与星之间 的归属。
+            + "attachBy=env.attachBy||'',byChr=env.byChr||evChr,effRecips=env.effRecips||[],"
             // ★ v497（J-8 批2 · `on:"defeat"` 档）：`killSrc` = 击败这一下的**伤害来源账**
             //   （"hit" = 直伤账 `TL.record`／"eff" = 效应账 `pushEff`）。原文判据要它：
             //   露西【进程破解】明写「队伍中的角色**直接造成的伤害**击败该目标时」⇒ 效应击杀不给，
@@ -4597,6 +4602,15 @@
           //   账本 `buffs/buffIds` 与三态面板对不上；标了 `thisHit` 的条目更会**绕过** `nowActive` 的过滤
           //   直接补进本击生效表（数字漏）。只读透传，不新增开关、不改任何既有判据。
           offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
+          // ★ v541（J-108）：**附加者** 两个通用量 —— 归属口径的唯一出处（不认角色名）。
+          //   · `attachBy` = 本事件最后一笔附加的归属者（只有环境补层会写非空；其余全是空串）
+          //   · `byChr`    = 上面那个人的**回落版**：空串就退回本次事件的施放者（既有声明的默认语义）
+          //   用法：`forChr:["{byChr}"]`（把效果发给「真的附加的人」）、`if:"byChr === self"`（只认自己加的）。
+          attachBy: _lastAttachBy(),
+          byChr: _lastAttachBy() || String((ev2 && ev2.chr) || ""),
+          // `effRecips` = 本次 `when.effAny` 命中时**真的让这条规则成立的人**（由 `_match` 写进 `ev2.__effRecips`）；
+          //   数组语义（`forChr:["{effRecips}"]` 会被 `_recipsOf` 展开成多名受益者）。
+          effRecips: (ev2 && ev2.__effRecips) ? ev2.__effRecips.slice() : [],
         };
       }
       // ★ v424 批 5-2（A2 · 97 号 §A2）：表达式 `segs` 改吃**真段数** —— 取运行时的 `hitSegs`
@@ -5038,7 +5052,84 @@
       //   ★ 记录点在 `add` 求值之后：`if` / `gate` / 表达式为 0 的增量此时已被挡掉（未通过条件的增量不算）。
       //   ★ 按事件清空而不是按 `t` 过滤：同一秒内可能有多条事件，用时间戳会串。
       let _evAttach = [];
-      function attachClear() { _evAttach = []; }
+      // ★ v541（J-108）：**与 `_evAttach` 平行的「附加者」账**（同一长度、一一对应）。
+      //   空串 = 这一笔就是本次事件的施放者（既有 40 个角色的 `target` 步全部写空串 ⇒ 行为一字不改）。
+      //   目前唯一的生产者 = **环境补层**（`DATA_STATES[x].floor` → `Mech.floor`），归属写声明者（爱弥斯）：
+      //   原文（1210.json skill[2] 共鸣模态·聚爆）「处于战斗状态时，…层数为0，将对目标附加1层【聚爆效应】」
+      //   的主语是**爱弥斯自己的模态**，不是当次出手的人 ⇒ 补出来的那 1 层不许记在施放者头上。
+      let _evAttachBy = [];
+      // ★ v541（J-108）：环境补层真的落进目标状态的效应名 —— `when.appliedReal` 的清单也要看得见它
+      //   （`_stampAppliedNow` 会把这份并进 `__appliedNow`；`TL.applyEffects` 那份一字不动）。
+      let _evReal = [];
+      function attachClear() { _evAttach = []; _evAttachBy = []; _evReal = []; }
+      // ★ v541（J-108）：本事件**最后一笔**附加的归属者（空串 = 施放者自己）—— `byChr` 的取值口。
+      //   为什么取「最后一笔」而不是「第一笔」：环境补层永远排在事件最前，之后施放者的真实附加会覆盖它 ⇒
+      //   `byChr` 天然回答「这一拍最后是谁加的」，与 `forChr` 的直觉一致（见 `_evInfo` 的注释）。
+      function _lastAttachBy() {
+        return _evAttachBy.length ? String(_evAttachBy[_evAttachBy.length - 1] || "") : "";
+      }
+      // ============================================================
+      //  ★ v541（J-108）：**环境补层**（`DATA_STATES[x].floor`）—— 「层数为 0 → 补齐到 min 层」
+      // ------------------------------------------------------------
+      //  原文（`_scripts\_appfeng-cache\1210.json` skill[2]「为寂静赋形」·共鸣模态·聚爆 小节第二句，逐字）：
+      //    「处于战斗状态时，队伍中登场角色周围的敌人【聚爆效应】层数为0，将对目标附加1层【聚爆效应】。」
+      //  ★ 为什么是**引擎的每事件前奏**、不是一条 `on:"hit"` 规则：
+      //    这句话没有「某技能命中」的前置（主语是「处于战斗状态时」）+ 归属是**声明者自己**。
+      //    写成 `anyChr` 规则时，谁先求值取决于「队伍顺序 / 规则数组序」—— v539 的注入实验实测
+      //    「哪几条联动被点亮随顺序变」⇒ 时序不确定，不是机制。B 批（本批）把它固定在
+      //    `Mech.pre` **之前**、每个事件一次 ⇒ 所有后续规则（含 `anyChr` 的穗穗 C2 / 达妮娅 C2）都看得见。
+      //  ★ 记账三件事（缺一就成了「静默写层」，正是本批禁止的）：
+      //    ① `_evAttach` / `appliedEffects`：让「附加【X效应】后…」的**跨角色**触发照常成立；
+      //    ② `_evAttachBy` / `_attachByEff`：归属写**声明者**（爱弥斯），不是本次出手的人；
+      //    ③ `_evReal`：`when.appliedReal` 也看得见这一笔（否则爱弥斯自己的两条附加类声明会漏）。
+      //  ⚠ 有意不做的（112 号 J-108 登记）：不跑 `Mech.effectNotice`（穗穗山河水境的「上限+3」）——
+      //    补的是 0→1 层，上限夹取在这一刻不产生数字差，下一笔真实附加会照常通知；
+      //    也不写 `effDetail`（用 `log` 字段留一个 `from` 标记，由调用方决定要不要落账）。
+      function floorPass(map, ev2, t, targetState, hooks) {
+        if (!map || !map.size || !targetState) return null;
+        let details = null;
+        for (const st of map.values()) {
+          const fs = st.def && st.def.floor;
+          if (!fs || !fs.length) continue;
+          const cnx = chrCN(st.key);
+          for (const spec of fs) {
+            const nm = String(spec.effect || "");
+            if (!nm) continue;
+            // 模态门：原文这一句写在「·处于共鸣模态·聚爆」那一段里（震谐段没有对应句）
+            if (spec.mode && _modeOf(st) !== String(spec.mode)) continue;
+            const env = _env(st.res, targetState, t || 0, { chain: st.chain, mode: _modeOf(st) }, st);
+            if (spec.if && !_num(spec.if, env)) continue;
+            const min = Math.max(0, Number(_num(spec.min == null ? 1 : spec.min, env)) || 0);
+            const cur = (targetState[nm] && targetState[nm].stacks) || 0;
+            if (cur >= min) continue;                 // 已有层 ⇒ 什么都不做（原文只写「层数为0」这一支）
+            const add = min - cur;
+            if (!(add > 0)) continue;
+            const teff = (hooks && hooks.teff) || null;
+            if (typeof stackAdd === "function") {
+              stackAdd(targetState, nm, add, t || 0, teff ? !!teff.hasQX : false, teff ? teff.cap : null);
+            } else {
+              targetState[nm] = { stacks: cur + add, until: (t || 0) + 15 };
+            }
+            _evAttach.push(nm);
+            _evAttachBy.push(cnx);
+            _evReal.push(nm);
+            // 「按效应名分组的归属者」写进**调用方持有的**那张表（`runSimulation` 每个事件建一张，供 `stamp.eff` 读）
+            if (hooks && hooks.floorBy) (hooks.floorBy[nm] = hooks.floorBy[nm] || []).push(cnx);
+            if (hooks && hooks.applied && hooks.applied.add) hooks.applied.add(nm);
+            if (hooks && hooks.effLog) {
+              hooks.effLog.push({
+                t: t || 0, name: nm, stacks: (targetState[nm] && targetState[nm].stacks) || 0,
+                ticks: 0, dmg: 0, from: String(spec.log == null ? "" : spec.log), srcTick: true,
+              });
+            }
+            (details = details || []).push({
+              t: t || 0, name: nm, stacks: (targetState[nm] && targetState[nm].stacks) || 0,
+              ticks: 0, dmg: 0, from: String(spec.log == null ? "" : spec.log), srcTick: true, floor: cnx,
+            });
+          }
+        }
+        return details;
+      }
       function initTeam(axisChrs, legacyOnFn) {
         const map = new Map();
         const S = window.DATA_STATES || {};
@@ -5370,9 +5461,27 @@
             // ★ v505（J-72）：**已实际写入目标**的附加（`target` / `targets` 步骤，本事件内、本阶段之前发生的）。
             //   第一个用户 = 千咲的【虚湮效应】（写在规则 ②的 `target` 里，技能字段没有 `applyEffect`）
             //   ⇒ 秧秧·玄翎【羽誓】要按「真的附加了」叠层。只收 `add > 0`、只收**本事件**（见 `_evAttach`）。
+            const _declHit = (function () {
+              const _want0 = Array.isArray(w.effAny) ? w.effAny : [w.effAny];
+              return _want0.some(function (x) { return _ap.indexOf(String(x)) >= 0; });
+            })();
             for (const _a1 of _evAttach) _ap.push(_a1);
             const _wantEff = Array.isArray(w.effAny) ? w.effAny : [w.effAny];
             if (!_wantEff.some(function (x) { return _ap.indexOf(String(x)) >= 0; })) return false;
+            // ★ v541（J-108）：`effRecips` = **让这条规则成立的附加者名单**（`forChr:["{effRecips}"]` 的唯一出处）。
+            //   两个来源分开记：① 技能**声明**里就有该项 ⇒ 声明者 = 本次施放者 `ev.chr`；
+            //   ② `_evAttach` 里真的写过 ⇒ 用逐笔账记下的归属者（空串 = 施放者）。
+            //   为什么要分开：环境补层（`Mech.floor`）会在**施放者什么也没声明**的事件里把 `_evAttach` 写成
+            //   「聚爆效应」，此时 `ev.chr` **不是**附加者 —— 只有 ② 能给出正确的人（爱弥斯）。
+            if (ev2) {
+              const _rc = [];
+              if (_declHit) _rc.push(String(ev2.chr || ""));
+              for (let _i1 = 0; _i1 < _evAttach.length; _i1++) {
+                if (_wantEff.indexOf(String(_evAttach[_i1])) < 0) continue;
+                _rc.push(String(_evAttachBy[_i1] || ev2.chr || ""));
+              }
+              ev2.__effRecips = _rc.filter(function (v, _i2, _a2) { return v && _a2.indexOf(v) === _i2; });
+            }
           }
           // ★ v410 迁移批 3b（26 号 §4.20 D69）：`when.applied` = 与 `effAny` 同一份「技能声明附加了什么」清单，
           //   但**多一项 `sd.applyOffset`**（偏谐偏移：震谐·偏移 / 集谐·偏移 / 骇破·偏移）。
@@ -5381,7 +5490,7 @@
           //   达妮娅 dyNext 的 `_apD` 逐字如此）—— 少了 `applyOffset` 就永远升不了级；
           //   多了 `offsetMode` / `offsetModeIn`（琳奈/达妮娅按模态**自动**附加的那种）就会**凭空点亮**
           //   （旧代码不认这两种，实测：琳奈 a51 不触发爱弥斯延1的升级）。
-          if (w.applied) {
+          if (w.applied || w.declEff) {
             const _ap2 = [];
             if (sd && sd.applyOffset) _ap2.push(String(sd.applyOffset));
             const _ae2 = applyEffectOf(sd);          // ★ v433：`applyEffectAlt` 二选一（夏空主音颜色）
@@ -5394,6 +5503,10 @@
             const _mapD2 = mapx || (_ST_MAP.get(st) || null);
             const _ds2 = _declSayNames(_mapD2, ev2, sd, ev2 && ev2.t);
             for (const _s2 of _ds2) _ap2.push(_s2);
+            // ★ v541（J-108）：`declEff` = **只看声明**（不含下面那笔「已经真的写下去了」的 `_evAttach`）——
+            //   给「该角色附加【X效应】后升级」这类**按施放者归属**的声明用：环境补层（爱弥斯）不该把
+            //   队友的窗口升级（原文的「该角色」= 真正附加的人）。快照必须在 push `_evAttach` 之前。
+            const _ap2decl = _ap2.slice();
             // ★ v505（J-72）：同 `effAny` —— 已实际写进目标状态的附加（`target`/`targets`，本事件、本阶段之前）
             for (const _a2 of _evAttach) _ap2.push(_a2);
             // ★ v412 迁移批 3d（D78）：`appliedAuto:true` —— 再把「按**共鸣模态**自动附加的偏移」算进来
@@ -5406,8 +5519,11 @@
               if (sd && sd.offsetMode) _ap2.push(_mdA === "集谐" ? "集谐·偏移" : "震谐·偏移");
               if (sd && sd.offsetModeIn && _mdA === String(sd.offsetModeIn)) _ap2.push(String(sd.offsetModeIn) + "·偏移");
             }
-            const _wantAp = Array.isArray(w.applied) ? w.applied : [w.applied];
-            if (!_wantAp.some(function (x) { return _ap2.indexOf(String(x)) >= 0; })) return false;
+            const _wantAp = (w.declEff || w.applied);
+            const _wantApL = Array.isArray(_wantAp) ? _wantAp : [_wantAp];
+            // ★ v541（J-108）：`declEff` 只认声明快照（`_ap2decl`）；`applied` 照旧认全表（含 `_evAttach`）
+            const _checkL = w.declEff ? _ap2decl : _ap2;
+            if (!_wantApL.some(function (x) { return _checkL.indexOf(String(x)) >= 0; })) return false;
           }
           // ★ v524（J-94-a）：`when.appliedReal` —— **只认「本次事件真的落进目标状态」的附加**。
           //   与 `applied`（读技能**声明**了什么）和 `appliedAuto`（再加上「按模态自动附加」的声明）都不同：
@@ -5493,7 +5609,14 @@
         const add = Number(_num(spec.add == null ? 0 : spec.add, env)) || 0;
         // ★ v505（J-72）：**实际附加**记账（只记正增量；清层/负增量不是附加）。
         //   必须在 `add` 求值之后、两个分支之前 —— `if`/`gate`/表达式 0 增量在这之前就被挡掉了。
-        if (add > 0) _evAttach.push(String(name));
+        // ★ v541（J-108）：`spec.by` = 这一笔附加的**归属者**（表达式或字面角色名；不写 = 本次事件的施放者）。
+        //   目前只有环境补层会写它；`_evAttachBy` 与 `_evAttach` 一一对应，供 `byChr` / `effRecips` / `stamp.eff` 读。
+        if (add > 0) {
+          const _by = (spec.by == null) ? "" : String(_tpl(spec.by, env));
+          _evAttach.push(String(name));
+          _evAttachBy.push(_by);
+          if (_by) _evReal.push(String(name));
+        }
         if (spec.effect) {
           const teff = (hooks && hooks.teff) || null;
           let r = null;
@@ -6080,8 +6203,14 @@
       //     否则同一份 `appliedReal` 在两个档会读出两种答案。
       function _stampAppliedNow(st, hooks) {
         if (!st) return;
+        // ★ v541（J-108）：把**环境补层**真的落进目标状态的效应名并进来（`_evReal`，逐事件清零）。
+        //   为什么必须并：`TL.applyEffects` 那份清单只含「技能声明」的附加，补层不经过它 ⇒ 不并的话
+        //   爱弥斯自己的「附加【聚爆效应】后」声明（星与星之间的暴伤、长路启航之星 p5 的暴击）会漏。
+        //   ★ 纯增量：`_evReal` 只由 `Mech.floor` 写（既有 40 个角色的 `target` 步一个都不写）⇒ 别的组合一字不改。
+        const _base = (hooks && hooks.appliedNow) || null;
+        const _val = (_evReal && _evReal.length) ? ((_base || []).concat(_evReal)) : _base;
         Object.defineProperty(st, "__appliedNow", {
-          value: (hooks && hooks.appliedNow) || null, enumerable: false, writable: true, configurable: true,
+          value: _val, enumerable: false, writable: true, configurable: true,
         });
       }
       function _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, onlyAnyChr) {
@@ -6128,7 +6257,11 @@
           //   一个都没记到 ⇒ 本条规则不触发（`continue`）；记到的条数以 `stamped` 暴露给表达式（`set` 里能用）。
           //   用例：爱弥斯「星与星之间」的「造成震谐伤害时」那一臂 —— 一次处决可能有多名应答者各打一发。
           if (rule.stamp) {
-            const _src = (hooks && hooks[rule.stamp.list]) || null;
+            // ★ v541（J-108）：`stamp.eff` —— 来源是「按效应名分组的名单」时，先按效应名取那一组
+            //   （`hooks.attachChrs = { "聚爆效应": ["爱弥斯", ...] }`；不写 `eff` = 老语义，名单本身就是数组）。
+            const _rawS = (hooks && hooks[rule.stamp.list]) || null;
+            const _src = (rule.stamp.eff != null && _rawS && !Array.isArray(_rawS))
+              ? (_rawS[String(rule.stamp.eff)] || null) : _rawS;
             const _nsS = rule.stamp.ns || ("s" + i);
             let _n = 0;
             if (_src && _src.length) {
@@ -6773,6 +6906,7 @@
         onDefeat: onDefeat,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
+        floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
         //   genOf(chr)      = 这个角色会实例化哪些通用块（id 数组；不建任何状态、只读配置）
@@ -9309,10 +9443,26 @@
         // 声明式机制（B0 · v362）：命中前快照资源 + 施加 pre 规则（顺序同旧内联：先快照，再改状态）
         //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
         let _mechBlocked = false;   // v365 B3：声明判定「本条不可施放」时为 true（替代旧 mo 的 _moOK）
+        // ★ v541（J-108）：**环境补层的落点**（`DATA_STATES[x].floor`）——
+        //   必须在 `attachClear()` **之后**（不然刚记的附加账会被清掉）且**先于 `Mech.pre`**（含 `preAny`）：
+        //   原文「处于战斗状态时，…层数为0，将对目标附加1层【聚爆效应】」没有「某技能命中」的前置，
+        //   也不能让归属随队伍顺序变（v539 实测：写成 `anyChr` 规则时点亮的联动会随规则序/队伍序漂）。
+        //   ③ 顺序 = 本事件 → 手动前置 → 时间推进/进战 → 生效表快照 → **补层** → pre/preAny → 命中。
+        let _floorDetails = null;
+        // ★ v541（J-108）：本事件的「**附加者**按效应名分组」表 —— `floor` 与 `applyEffects` 各写一半，
+        //   交给 `Mech.afterEffects` / `post` / `postAny` 的 hooks（`stamp.eff` 读它做「每名角色仅1次」去重）。
+        const _attachByEff = {};
         if (_mech.size && window.Mech) {
           _mechThisHit.length = 0;   // ★ v410：本事件「声明侧要求作用于本击」的 buff id 收集器（`buff[].thisHit`）
           // ★ v505（J-72）：本事件「实际附加」记账清零（`target`/`targets` 写层时 push，见 `_applyTargetStep`）
           if (Mech.attachClear) Mech.attachClear();
+          if (Mech.floor) {
+            _floorDetails = Mech.floor(_mech, ev, (ev.t || 0), targetState, {
+              hasQX: teamHasQX, cap: _effCap, applied: appliedEffects, floorBy: _attachByEff,
+            });
+            // 补出来的那一笔也进 `effDetail`（`from` = 数据里 `floor[].log` 的标记；dmg 0 —— 它是附加不是伤害）
+            if (_floorDetails && _floorDetails.length) pushEff(0, _floorDetails, (ev.t || 0), ev.chr);
+          }
           _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
@@ -9544,6 +9694,16 @@
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
         //   pre/post/effects 规则跑（Mech.pre / Mech.post / Mech.convertOf 在各自位置）。
         const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });   // P3d
+        // ★ v541（J-108）：`applyEffects` 真跑出来的附加，归属 = **本次施放者**（`ev.chr`）——
+        //   与补层那一半（归属 = 声明者）合在同一张表里，`stamp.eff` 就能一个人一人地记账。
+        if (_ap && _ap.appliedNow && _ap.appliedNow.length) {
+          for (const _nA of _ap.appliedNow) {
+            const _kA = String(_nA);
+            const _arrA = _attachByEff[_kA] = _attachByEff[_kA] || [];
+            const _cA = String(ev.chr || "");
+            if (_arrA.indexOf(_cA) < 0) _arrA.push(_cA);
+          }
+        }
         // ★ v371：`_ap.dmg` 为 0 但仍有明细 = 本次只有【电磁爆发】溢出（无伤害）→ 也要进明细，
         //   否则「溢出了几层」在诊断面板/测试里看不到（此前 v370 及以前不会出现 0 伤害明细）
         if (_ap.dmg || (_ap.details && _ap.details.length)) pushEff(_ap.dmg, _ap.details, (ev.t || 0), ev.chr);
@@ -9578,6 +9738,8 @@
             //   v524 只在 post/postAny 传过它；套装 p5 的触发面要从「技能白名单」改成「实际附加」，
             //   而窗口必须在**命中之前**开（本击就吃）⇒ 把 `TL.applyEffects` 的实跑清单也交给本档。
             appliedNow: (_ap && _ap.appliedNow) || null,
+            // ★ v541（J-108）：按效应名分组的**附加者**（补层 = 声明者 / 技能 = 施放者）→ `stamp.eff` 读
+            attachChrs: _attachByEff,
           });
           // ★ v527（J-94-b）：`phase:"afterEffects"` 写出的 `buff[].thisHit:true` 要在**本击命中之前**补进
           //   `nowActive`（上面那次 push 在 pre/beforeHit 之后就跑完了）—— 与 9296 的既有补法同一份代码，
@@ -9904,10 +10066,10 @@
           const _hk = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0; }).map(function (d) { return d.kind; });
           const _hc = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0 && d.kind === "震谐·干涉"; }).map(function (d) { return d.chr; });
           let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc });
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff });
           // v374 B4：跨角色规则（rule.anyChr）—— 队友的命中也能驱动我的资源/目标状态（千咲·虚湮效应、嘉贝莉娜·余火）
           const _mpA = (Mech.postAny ? Mech.postAny(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc }) : null);
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff }) : null);
           if (_mpA) {
             if (_mpA.mainLog && !(_mp && _mp.mainLog)) ledger.hits[ledger.hits.length - 1][_mpA.mainLog.key] = _mpA.mainLog.value;
             if (_mpA.appends && _mpA.appends.length) {

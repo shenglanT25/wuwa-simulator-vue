@@ -1183,7 +1183,8 @@ window.DATA_STATES = {
   // ============================================================
   "爱弥斯": {
     appfengId: 1210,
-    status: "live（v365 B3 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"爱弥斯\"]）",
+    status: "live（v365 B3 接线，逐位等价；legacy 开关 = FEATURES.legacyRoleBranches[\"爱弥斯\"]；"
+      + "v541：共鸣模态·聚爆的环境补层（`floor`：0 层 → 附加 1 层，归属=爱弥斯，每事件在 pre 之前））",
     res: {
       trail: { label: "震谐轨迹", max: 60, init: 0, note: "响应【震谐·干涉】+10 层（6 链 +20、上限 60）；30 秒内没有新增就归零" },
       trailUntil: { label: "震谐轨迹截止时刻", max: 1e9, init: -1, note: "存时间戳；每次 +10 时刷新为 t+30" },
@@ -1210,8 +1211,19 @@ window.DATA_STATES = {
       //   共鸣解放星辉破界而来·终结伤害加深25%。角色编入队伍或切换模态时，重置该效果。」
       //   ★ 与震谐分支**各记一份层数**：两段原文各自一句「该效果每名角色仅可触发1次」= 两条独立效果；
       //     两条分支还各自带 `mode === '…'` 门，而模态由 `CHAR_MODES` 二选一（切换模态原文要求重置）⇒ 不会串。
-      aimBlast: { label: "星与星之间·聚爆暴伤层数", max: 2, init: 0, note: "每名角色仅触发1次（按触发者去重），上限 2；切模态/编队重置 = 单场 init 0" },
+      aimBlast: { label: "星与星之间·聚爆暴伤层数", max: 2, init: 0, note: "每名角色仅触发1次（按**附加者**去重：环境补层算爱弥斯，Wu 裁定），上限 2；切模态/编队重置 = 单场 init 0" },
     },
+    // ★ v541（J-108）：**环境补层** —— 「处于战斗状态时，队伍中登场角色周围的敌人【聚爆效应】层数为0，
+    //   将对目标附加1层【聚爆效应】」（`_scripts\_appfeng-cache\1210.json` skill[2] 共鸣模态·聚爆 段落第二句）。
+    //   ★ 归属：Wu 2026-12-03 裁定「为0时自动补1的机制…算是爱弥斯叠加的」⇒ 这一层的**附加者 = 爱弥斯**，
+    //     不是当次出手的人（引擎 `Mech.floor` 会把 `_evAttachBy` 写成声明者）。
+    //   ★ 时机：引擎**每事件一次、在 `Mech.pre` 之前**（`attachClear` 之后）—— 原文没有「某技能命中」的前置，
+    //     写成 `anyChr` 规则会随队伍顺序/规则序漂（v539 的注入实验实测），所以固定在事件开场。
+    //   ★ 模态门 `mode:"聚爆"`：这句话写在「·处于共鸣模态·聚爆」那一段里（震谐段没有对应句）。
+    //   ★ `min:1` = 原文「层数为0 → 附加1层」；已有层（>0）什么都不做；被引爆/到期归零后下一拍补回 1。
+    floor: [
+      { effect: "聚爆效应", mode: "聚爆", min: 1, log: "aim_bloom_floor" },
+    ],
     rules: [
       // ---------- 轨迹过期（旧代码在每次事件开头做，这里挂在自己的事件前） ----------
       {
@@ -1319,7 +1331,7 @@ window.DATA_STATES = {
           + "（旧代码的收集口径 —— 琳奈那种 `offsetMode` 自动附加的不算，实测不升级）",
       },
       {
-        on: "hit", phase: "pre", anyChr: true, when: { applied: ["聚爆效应"] },
+        on: "hit", phase: "pre", anyChr: true, when: { declEff: ["聚爆效应"] },
         if: "mode === '聚爆' && res.aimUntil > 0 && t <= res.aimUntil && hasBuff('aim_mode_' + evChr)",
         buff: [{ id: "aim_mode_{forChr}", zone: "deep", value: 0.20, start: "res.aimStart", end: "res.aimUntil",
           forChr: ["{evChr}"], scope: "team", who: "爱弥斯",
@@ -1397,8 +1409,12 @@ window.DATA_STATES = {
         on: "hit", phase: "after", anyChr: true,
         when: { appliedReal: ["聚爆效应"] },
         if: "mode === '聚爆'",
-        oncePerChr: "aimBlast",               // 「该效果每名角色仅可触发1次」—— 按**触发者**（施放者）去重
-        set: { aimBlast: "min(2, res.aimBlast + 1)" },
+        // ★ v541（J-108）：去重键从「施放者」改成「**附加者**」（`hooks.attachChrs` = 按效应名分组的人名表）——
+        //   「该效果每名角色仅可触发1次」的主语是**附加的人**：环境补层算爱弥斯（Wu 裁定），不算当次出手的人。
+        //   用 `stamp`（一次事件可有多名附加者，各记 1 层）而不是 `oncePerChr`（一次事件只能记 1 个人）：
+        //   补层与「同一事件里施放者的真实附加」会同时成立。
+        stamp: { list: "attachChrs", eff: "聚爆效应", ns: "aimBlast" },
+        set: { aimBlast: "min(2, res.aimBlast + stamped)" },
         buff: [{ id: "aim_blast_cdm", zone: "cdm", value: "0.30 * res.aimBlast", forChr: ["爱弥斯"], dur: 9999,
           name: "星与星之间·聚爆效应触发·暴伤+30%/层(上限2层)" }],
         why: "skill[7] 星与星之间（聚爆）——「队伍中的角色附加【聚爆效应】时，爱弥斯暴击伤害提升30%，"
@@ -1434,9 +1450,12 @@ window.DATA_STATES = {
       //      `offsetModeIn`+`effectMode` / `applyChainMin:3`）⇒ 白名单那一半就变成**虚开暴击**。
       //      现在**唯一条触发面** = 本规则（`appliedReal`），定义就地内联（id 仍是 `clqz_p5c`，账本名字不变）。
       {
-        on: "hit", phase: "afterEffects",
+        on: "hit", phase: "afterEffects", anyChr: true,
         when: { appliedReal: ["震谐·偏移", "聚爆效应"] },
-        if: "wears('clqz')",
+        // ★ v541（J-108）：`byChr === self` —— 「角色为敌人添加…时，**自身**…」的判据必须落到**附加者**身上：
+        //   环境补层是爱弥斯自己加的（`byChr` = 爱弥斯）⇒ 该开窗；队友加的（byChr = 队友）⇒ 不该开。
+        //   同时改成 `anyChr:true`：补层可能发生在**队友的事件**里（那一拍没有爱弥斯的规则求值）。
+        if: "wears('clqz') && byChr === self",
         buff: [{ id: "clqz_p5c", zone: "crit", value: 0.20, dur: 8, forChr: ["爱弥斯"], thisHit: true,
           name: "长路启航之星5件套·暴击+20%(震谐·偏移/聚爆效应8s)", who: "套装" }],
         why: "clqz.p5 ——「角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升20%…持续8秒」；"
@@ -4154,8 +4173,11 @@ window.DATA_STATES = {
       {
         on: "hit", phase: "pre", anyChr: true, chainMin: 2, if: "mode === '聚爆'",
         when: { effAny: ["聚爆效应"] },
-        buff: [{ id: "da_c2_elem_{evChr}", zone: "elem", elemType: "热熔", value: 0.50,
-          forChr: ["{evChr}"], dur: 15, scope: "team", who: "达妮娅", name: "达妮娅2链·聚爆后热熔+50%(15s)" }],
+        // ★ v541（J-108）：`{effRecips}` = **让这条规则成立的附加者名单**（引擎 v541 新增）——
+        //   陈规写法 `{evChr}` 会把「环境补层」（归属=爱弥斯）记到当次出手的人头上（v539 实测的「误给队友」）。
+        //   ⚠ id 模板同步改成 `{forChr}`：`_recipsOf` 展开后每人一条实例（`da_c2_elem_<人>`，账本名不变）。
+        buff: [{ id: "da_c2_elem_{forChr}", zone: "elem", elemType: "热熔", value: 0.50,
+          forChr: ["{effRecips}"], dur: 15, scope: "team", who: "达妮娅", name: "达妮娅2链·聚爆后热熔+50%(15s)" }],
         why: "C2·聚爆前半 ——「队伍中的角色施加【聚爆效应】后，该角色热熔伤害加成提升50%，持续15秒」"
           + "（`when.effAny` = 与旧内联 `_apD2` 同一份「技能声明附加了什么」清单；缺省不含按模态自动附加的偏移）",
       },
@@ -4415,7 +4437,9 @@ window.DATA_STATES = {
       {
         on: "hit", phase: "afterEffects",
         when: { appliedReal: ["聚爆效应"] },
-        if: "wears('bbfs')",
+        // ★ v541（J-108）：`byChr === self` —— 原文「角色为敌人添加【聚爆效应】时，**自身**…」，
+        //   环境补层（附加者=爱弥斯）不能给达妮娅开窗（v539 的注入实验里这正是「误给队友」的一条）。
+        if: "wears('bbfs') && byChr === self",
         // ★ v531（J-105）：给后一半（`bbfs_p5b`）留一个**可判的窗口截止时刻** —— 「持续期间内」的判据。
         //   `hasBuff('bbfs_p5a')` 只答「这条 id 在不在生效表里」（**过期条目仍在表里**，本批实测会误判），
         //   真正的窗口边界读这里（`res.bbfsUntil`；`t` 是表达式环境里的当前时刻）。
@@ -4429,7 +4453,8 @@ window.DATA_STATES = {
       {
         on: "hit", phase: "afterEffects",
         when: { appliedReal: ["聚爆效应", "震谐·偏移"] },
-        if: "wears('clqz')",
+        // ★ v541（J-108）：同 bbfs —— 「自身」= 附加者本人（补层算爱弥斯，不给达妮娅开窗）
+        if: "wears('clqz') && byChr === self",
         buff: [{ id: "clqz_p5a", zone: "crit", value: 0.20, dur: 8, forChr: ["达妮娅"], thisHit: true, who: "套装",
           name: "长路启航之星5件套·暴击+20%(添加聚爆效应8s)" },
           { id: "clqz_p5b", zone: "elem", elemType: "热熔", value: 0.20, dur: 8, forChr: ["达妮娅"], thisHit: true, who: "套装",
@@ -5144,8 +5169,11 @@ window.DATA_STATES = {
         when: { effAny: ["光噪效应", "聚爆效应", "霜渐效应", "风蚀效应", "电磁效应"] },
         buff: [
           {
+            // ★ v541（J-108）：`{effRecips}` —— 「触发该效果的角色」= **真的把效应加上去的人**。
+            //   环境补层（爱弥斯）也算一次「为目标附加【聚爆效应】」⇒ 爱弥斯拿这 50%；
+            //   写成 `{evChr}` 会在补层那一拍把它错发给出招的队友（v539 实测）。
             id: "ss_c2_cdm", zone: "cdm", value: 0.50, dur: 30, scope: "team", who: "穗穗",
-            forChr: ["{evChr}"],
+            forChr: ["{effRecips}"],
             name: "穗穗2链·触发异常效应者爆伤+50%(30s)",
           },
         ],

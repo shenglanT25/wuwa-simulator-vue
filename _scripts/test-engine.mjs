@@ -28340,7 +28340,9 @@ ${INJ}
       out.zEff = r2.effTotal || 0; out.zN = (r2.effDetail || []).length;
       return JSON.stringify(out);
     })()`));
-    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 7 && oldForms.length === 0;
+    // ★ v541（J-108）：`pushEff(` 1 定义 + 7 调用（v496 那 6 处 + 环境补层的明细那一处）——
+    //   新增的调用照样**走同一个收口**（`effTotal +=` / `effDetail.push` 仍各只有 1 处），所以不变式更强了。
+    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 8 && oldForms.length === 0;
     const g2 = o.eff > 0 && o.n > 0 && Math.abs(o.sum - o.eff) <= Math.max(1e-6, o.eff * 1e-12);
     const g3 = o.zEff === 0 && o.zN === 0;
     c545 = g1 && g2 && g3;
@@ -29539,7 +29541,9 @@ ${INJ}
     const hasFn = /function _declSayNames\(/.test(src559);
     const nCall = (src559.match(/_declSayNames\(/g) || []).length;      // 定义 1 + 调用 2 = 3
     const inEffAny = /if \(w\.effAny\)[\s\S]{0,900}?_declSayNames\(/.test(src559);
-    const inApplied = /if \(w\.applied\)[\s\S]{0,900}?_declSayNames\(/.test(src559);
+    // ★ v541（J-108）：判据从 `if (w.applied)` 扩成 `if (w.applied || w.declEff)`（新增「只看声明」的口径）——
+    //   两种写法都要能读到同一份 `_declSayNames`（同一个调用点），所以正则放宽但仍是「1 处」。
+    const inApplied = /if \(w\.applied(?:\s*\|\|\s*w\.declEff)?\)[\s\S]{0,900}?_declSayNames\(/.test(src559);
     const hasMap = /_ST_MAP\.set\(stNew, map\)/.test(src559);
     const noSdEffect = !/_ap2?\.push\(String\(sd\.effect\)\)/.test(src559);   // 「视为」不许混进附加清单
     const near = (a, b) => Math.abs(a - b) < 1e-6;
@@ -29613,13 +29617,15 @@ ${INJ}
     const clr560 = (src560.match(/if \(Mech\.attachClear\) Mech\.attachClear\(\);/g) || []).length;   // 调用点（注释里的名字不算）
     const rdA560 = (src560.match(/for \(const _a1 of _evAttach\)/g) || []).length;
     const rdB560 = (src560.match(/for \(const _a2 of _evAttach\)/g) || []).length;
-    const gate560 = src560.indexOf("if (add > 0) _evAttach.push(String(name));") >= 0;
+    // ★ v541（J-108）：`add > 0` 的门从单行变成块（里面还要写归属者 `_evAttachBy`），判据同步：
+    //   「`_evAttach.push` 必须在 `if (add > 0)` 的块内」。
+    const gate560 = /if \(add > 0\) \{\s*const _by =[\s\S]{0,200}?_evAttach\.push\(String\(name\)\);/.test(src560);
     const after560 = dsrc560.indexOf('on: "hit", phase: "after", anyChr: true, when: { effAny: ["虚湮效应"] }, icd: 1,') >= 0;
     c560 = eq560(o.a.v, 0.50) && o.a.zHas
       && eq560(o.b.v, 0.75) && o.b.zHas && o.b.zDmg > o.a.zDmg
       && eq560(o.c.v, 0) && !o.c.zHas && o.c.zDmg < o.a.zDmg
       && eq560(o.d.v, 0) && !o.d.zHas && eq560(o.d.deep, 1.30)
-      && push560 === 1 && clr560 === 1 && rdA560 === 1 && rdB560 === 1 && gate560 && after560;
+      && push560 === 2 && clr560 === 1 && rdA560 === 1 && rdB560 === 1 && gate560 && after560;
     n560 = "①千咲C0：羽誓=" + o.a.v.toFixed(4) + "（" + Math.round(o.a.v/0.25) + " 层）、末次 z21 吃=" + o.a.zHas
       + "、z21 " + o.c.zDmg.toFixed(6) + "(无千咲) → " + o.a.zDmg.toFixed(6)
       + "｜②千咲C4(ICD 1s)：" + o.b.v.toFixed(4) + "（" + Math.round(o.b.v/0.25) + " 层）、z21 " + o.b.zDmg.toFixed(6)
@@ -30702,6 +30708,16 @@ ${INJ}
         var dm = probe([mk(1,'a03')], null);
         out.defMode = { off: dm.off, pb: dm.pb, hidden: dm.hidden };
         out.modeNow = modeOfChr('爱弥斯');
+        // ★ v541（J-108）⑧反向自证：摘掉 DATA_STATES.爱弥斯.floor ⇒ ②③④ 的 +1 全部消失
+        var stA = window.DATA_STATES['爱弥斯'], keepF = stA.floor;
+        delete stA.floor;
+        try {
+          out.rev = { pb: probe([mk(1,'a03')], '聚爆').pb,
+                      outPb: probe([mk(1,'a01')], '聚爆').pb,
+                      icd1: probe([mk(1,'a03'), mk(2,'a03')], '聚爆').pb,
+                      icd4: probe([mk(1,'a03'), mk(5,'a03')], '聚爆').pb,
+                      icdDif: probe([mk(1,'a03'), mk(2,'a04')], '聚爆').pb };
+        } finally { stA.floor = keepF; out.rev.kept = !!stA.floor; }
       } finally { cfg.mode = bak; }
       var db = DATA_SKILLS_DB['爱弥斯'] || [];
       function pick(c){ return db.filter(function(x){ return x.code === c; })[0] || {}; }
@@ -30714,18 +30730,28 @@ ${INJ}
     const k = o;
     const all = (arr, v) => arr.every(function (x) { return x === v; });
     const want = 'a03:3:震谐:聚爆效应:聚爆';
-    c575 = all(k.zx, 1) && all(k.pb, 1) && all(k.zxPb, 0) && all(k.pbOff, 0)
-      && all(k.outZx, 0) && all(k.outPb, 0)
+    // ★ v541（J-108）：**聚爆模态**的每个只跑一次 `runSimulation` 的 probe 都多了 1 笔
+    //   「环境补层」（`DATA_STATES.爱弥斯.floor`：0 层 → 附加 1 层，从第一行开始就成立）——
+    //   本测试数的是 `appliedEffects.add` 的次数（= 附加**事件**数），所以：
+    //     ② 8 条技能 1→2；③ 名单外 0→1；④ 聚爆分支 1/2/2→2/3/3（补层只在 0 层那一拍发生，后面的行不再补）。
+    //   震谐模态不受影响（补层有 `mode:"聚爆"` 门）⇒ ①④（震谐那半）与 ⑤ 的期望值一字不动。
+    //   反向自证（`⑧摘 floor`）：摘掉声明 ⇒ 聚爆那半回到 1 / 1 / 1 / 0 / 1 / 2 / 2。
+    c575 = all(k.zx, 1) && all(k.pb, 2) && all(k.zxPb, 0) && all(k.pbOff, 0)
+      && all(k.outZx, 0) && all(k.outPb, 1)
       && k.icd1 === 1 && k.icd4 === 2 && k.icdDif === 2
-      && k.icdPb1 === 1 && k.icdPb4 === 2 && k.icdPbDif === 2
+      && k.icdPb1 === 2 && k.icdPb4 === 3 && k.icdPbDif === 3
+      && k.rev.pb === 1 && k.rev.outPb === 0 && k.rev.icd1 === 1 && k.rev.icd4 === 2 && k.rev.icdDif === 2
+      && k.rev.kept === true
       && k.defMode.off === 1 && k.defMode.pb === 0 && k.defMode.hidden === true
       && k.modeNow === '震谐'
       && k.spec.length === 8 && k.spec.every(function (x) { return x === want || /^(a04|a13|a14|r01|r11|变01|变11):3:震谐:聚爆效应:聚爆$/.test(x); });
     n575 = "①震谐模态 8 条偏移=" + k.zx.join("/") + "（须全 1）、聚爆=" + k.zxPb.join("/") + "（须全 0）"
-      + "｜②聚爆模态 8 条聚爆=" + k.pb.join("/") + "（须全 1）、偏移=" + k.pbOff.join("/") + "（须全 0）"
-      + "｜③名单外 a01/a02/a11/a12/e01/e11/r21=" + k.outZx.join("/") + "｜" + k.outPb.join("/") + "（须全 0）"
+      + "｜②聚爆模态 8 条聚爆=" + k.pb.join("/") + "（须全 2 = 补层1 + 技能1）、偏移=" + k.pbOff.join("/") + "（须全 0）"
+      + "｜③名单外 a01/a02/a11/a12/e01/e11/r21=" + k.outZx.join("/") + "｜" + k.outPb.join("/") + "（须全 0 / 全 1＝只有补层）"
       + "｜④3s 窗口 同技能1s=" + k.icd1 + " 隔4s=" + k.icd4 + " 不同技能1s=" + k.icdDif
-      + " ｜聚爆分支 同技能1s=" + k.icdPb1 + " 隔4s=" + k.icdPb4 + " 不同技能=" + k.icdPbDif + "（须 1/2/2 与 1/2/2）"
+      + " ｜聚爆分支 同技能1s=" + k.icdPb1 + " 隔4s=" + k.icdPb4 + " 不同技能=" + k.icdPbDif + "（须 1/2/2 与 2/3/3）"
+      + "｜⑧反向（摘 floor）聚爆=" + k.rev.pb + " 名单外=" + k.rev.outPb + " 窗口=" + k.rev.icd1 + "/" + k.rev.icd4 + "/" + k.rev.icdDif
+      + "（须 1/0/1/2/2）、还原=" + k.rev.kept
       + "｜⑤默认模态=" + k.modeNow + " ⇒ a03 偏移=" + k.defMode.off + "、聚爆=" + k.defMode.pb + "（须 1/0；窗口表不进 key=" + k.defMode.hidden + "）"
       + "｜⑥数据=" + k.spec.join(" , ");
   } catch (e) { n575 = "ERR " + e.message; }
@@ -30961,6 +30987,13 @@ ${INJ}
         o.r31 = { on: (hOn.detail || {}).dmgMult, off: (hOff.detail || {}).dmgMult,
                   dOn: hOn.dmg, dOff: hOff.dmg,
                   onIds: (hOn.detail || {}).appliedBuffIds || [] };
+        // ★ v541（J-108）⑩反向自证：摘掉 floor ⇒ ⑥⑦（不附加聚爆的两条）回到 0
+        var stA2 = window.DATA_STATES['爱弥斯'], keepF2 = stA2.floor;
+        delete stA2.floor;
+        try {
+          o.revOut  = probe([mk(1,'爱弥斯','a01'), mk(4,'爱弥斯','a02')], '聚爆', null);
+          o.revSkip = probe([mk(1,'爱弥斯','a03', { skipEffects: true })], '聚爆', null);
+        } finally { stA2.floor = keepF2; o.kept = !!stA2.floor; }
       } finally { if (bakA == null) delete cfgA.mode; else cfgA.mode = bakA;
                   if (bakD == null) delete cfgD.mode; else cfgD.mode = bakD; }
       var st = (DATA_STATES['爱弥斯'] || {}), rs = st.rules || [];
@@ -30969,6 +31002,9 @@ ${INJ}
         blastMax: ((st.res || {}).aimBlast || {}).max,
         cdmRule: rs.filter(function(x){ return hasBuffId(x, 'aim_blast_cdm'); }).length,
         r31Rule: rs.filter(function(x){ return hasBuffId(x, 'aim_blast_r31'); }).length,
+        // ★ v541（J-108）：去重原语从 oncePerChr（每事件只记 1 人）换成 stamp（按 hooks.attachChrs
+        //   逐人记账，能同时容纳「补层的爱弥斯」与「同事件真附加的施放者」）⇒ 形状判据同步换。
+        stampRule: rs.filter(function(x){ return x.stamp && x.stamp.ns === 'aimBlast'; }).length,
         onceRule: rs.filter(function(x){ return x.oncePerChr === 'aimBlast'; }).length,
         realRule: rs.filter(function(x){ return x.when && x.when.appliedReal
           && (x.buff || []).some(function(b){ return String(b.id || '').indexOf('aim_blast') === 0; }); }).length,
@@ -30986,25 +31022,30 @@ ${INJ}
       && k.two.blast === 0.6 && k.two.blastR31 === true
       && k.three.blast === 0.6 && k.three.blastR31 === true
       && k.zxMode.blast === 0 && k.zxMode.star === 0.2 && k.pbMode.blast === 0.6
-      && k.outList.blast === 0
-      && k.skip.blast === 0 && k.skip.blastR31 === false
+      // ★ v541（J-108）：⑥⑦ 的期望值 0 → 0.30 —— 聚爆模态下，**从 0 层开始的每一拍**都会先补 1 层
+      //   （`DATA_STATES.爱弥斯.floor`，归属=爱弥斯）⇒ 星与星之间的聚爆分支在**进战那一拍**就 +1 层，
+      //   与「这一行有没有附加」无关。要证「只有真附加才点亮」得用 ⑩ 的反向自证（摘 floor ⇒ 回到 0）。
+      && k.outList.blast === 0.3
+      && k.skip.blast === 0.3 && k.skip.blastR31 === false
+      && k.revOut.blast === 0 && k.revSkip.blast === 0 && k.kept === true
       && Math.abs((dmOn - dmOff) - 0.25) < 1e-9
       && Math.abs(ratioDmg - ratioMult) < 1e-12
       && k.r31.onIds.indexOf('aim_blast_r31') >= 0
       && k.spec.blastMax === 2 && k.spec.cdmRule === 1 && k.spec.r31Rule === 1
-      && k.spec.onceRule === 1 && k.spec.realRule === 1 && k.spec.declRule === 0;
+      && k.spec.stampRule === 1 && k.spec.onceRule === 0
+      && k.spec.realRule === 1 && k.spec.declRule === 0;
     n578 = "①1 条名单技能 blast=" + k.one.blast + "（须 0.3 = 每层 30%）、r31=" + k.one.blastR31 + "（须 false）"
       + "｜②同角色 3 发 blast=" + k.same3.blast + "（须 0.3，每名角色仅 1 次）"
       + "｜③两角色 blast=" + k.two.blast + " r31=" + k.two.blastR31 + "（须 0.6/true）"
       + "｜④第三角色 blast=" + k.three.blast + "（须 0.6，上限 2 层）r31=" + k.three.blastR31
       + "｜⑤队友真附加聚爆、爱弥斯在**震谐**模态 ⇒ blast=" + k.zxMode.blast + "（须 0 = 模态门）而既有 star="
       + k.zxMode.star + "（须 0.2 = 震谐分支保留）；同串换**聚爆**模态 ⇒ blast=" + k.pbMode.blast + "（须 0.6 = 爱弥斯+折枝各 1 层，证明上面那个 0 是模态门而不是「折枝的附加不算」）"
-      + "｜⑥名单外 blast=" + k.outList.blast + "（须 0）"
-      + "｜⑦skipEffects blast=" + k.skip.blast + "（须 0 = 真没附加就不点亮）"
+      + "｜⑥名单外 blast=" + k.outList.blast + "（须 0.3 = 只有补层那一层）"
+      + "｜⑦skipEffects blast=" + k.skip.blast + "（须 0.3；⑩摘 floor ⇒ " + k.revOut.blast + "/" + k.revSkip.blast + "，须 0/0）"
       + "｜⑧r31 dmgMult " + dmOff + "→" + dmOn + "（差须 0.25）、伤害比值 " + ratioDmg.toFixed(9)
       + " == dmgMult 比值 " + ratioMult.toFixed(9)
       + "｜⑨数据 aimBlast.max=" + k.spec.blastMax + " cdm 规则=" + k.spec.cdmRule + " r31 规则=" + k.spec.r31Rule
-      + " oncePerChr(aimBlast)=" + k.spec.onceRule + " appliedReal 规则=" + k.spec.realRule
+      + " stamp(aimBlast)=" + k.spec.stampRule + " oncePerChr(aimBlast)=" + k.spec.onceRule + " appliedReal 规则=" + k.spec.realRule
       + " 声明口径误用=" + k.spec.declRule;
   } catch (e) { n578 = "ERR " + e.message; }
   add("C578", "爱弥斯聚爆分支(J-96/v526)", c578, n578);
@@ -31107,8 +31148,11 @@ ${INJ}
       && k.noSet.win.length === 0
       && k.spec.staticN === 0 && k.spec.inlineFrom === false && k.spec.dur === 8
       && k.spec.zone === 'crit' && k.spec.value === 0.2 && k.spec.forChr === '爱弥斯' && k.spec.who === '套装'
-      && k.spec.ruleN === 1 && k.spec.phase === 'afterEffects' && k.spec.on === 'hit' && k.spec.anyChr === false
-      && k.spec.names.join('/') === '震谐·偏移/聚爆效应' && k.spec.ifExpr === "wears('clqz')" && k.spec.thisHit === true;
+      // ★ v541（J-108）：`anyChr` false→true + 判据加 `byChr === self` —— 环境补层可能发生在**队友的事件**里，
+      //   而「自身暴击 +20%」只在「附加者就是穿着这套的人」时开窗（补层的归属 = 爱弥斯，见 C588⑤）。
+      && k.spec.ruleN === 1 && k.spec.phase === 'afterEffects' && k.spec.on === 'hit' && k.spec.anyChr === true
+      && k.spec.names.join('/') === '震谐·偏移/聚爆效应'
+      && k.spec.ifExpr === "wears('clqz') && byChr === self" && k.spec.thisHit === true;
     n579 = "①a03(震谐)窗=" + JSON.stringify(k.zx.win) + " 本击暴击期望 " + k.zxOff.h.critExp.toFixed(5) + "→"
       + k.zx.h.critExp.toFixed(5) + "（差 " + dCrit.toFixed(5) + " > 0，干净 boot 下 = 0.188 = 0.2×0.94）、伤害比值 "
       + rDmg.toFixed(9) + " == 期望比值 " + rCrit.toFixed(9) + "、触发那击 buffIds 带 p5c="
@@ -31167,6 +31211,7 @@ ${INJ}
         if (mode == null) delete cA.mode; else cA.mode = mode;
         var r = runSimulation([mk(1, sid, { res: res })], null);
         return { att: Object.keys(r.targetState || {}),
+                 pb: ((r.targetState || {})['聚爆效应'] || {}).stacks || 0,
                  p5c: (r.buffs || []).filter(function(x){ return x.id === 'clqz_p5c'; }).length };
       }
       var o = { z: {} };
@@ -31215,10 +31260,13 @@ ${INJ}
     const k = o;
     const none = (x) => x.att.length === 0 && x.p5c === 0;
     const offOk = (x) => x.att.length === 1 && x.att[0] === '震谐·偏移' && x.p5c === 1;
-    const pbOk = (x) => x.att.length === 1 && x.att[0] === '聚爆效应' && x.p5c === 1;
+    // ★ v541（J-108）：聚爆模态下**从 0 层开始的那一拍**一定先补 1 层（`DATA_STATES.爱弥斯.floor`）——
+    //   所以 ④ 的真附加要看**层数**：技能真附加 ⇒ 2 层；没有即刻响应（技能不附加）⇒ 只剩补层那 1 层。
+    const pbOk = (x) => x.att.length === 1 && x.att[0] === '聚爆效应' && x.p5c === 1 && x.pb === 2;
+    const floorOnly = (x) => x.att.length === 1 && x.att[0] === '聚爆效应' && x.p5c === 1 && x.pb === 1;
     const codes = ['z01','z02','z11','z12'];
     const gatesOk = codes.every((sd) => none(k.z[sd].c0res) && none(k.z[sd].c2res) && none(k.z[sd].c3nores)
-      && offOk(k.z[sd].c3res) && pbOk(k.z[sd].c3pb) && none(k.z[sd].c3pbNo));
+      && offOk(k.z[sd].c3res) && pbOk(k.z[sd].c3pb) && floorOnly(k.z[sd].c3pbNo));
     const shapeOk = codes.every((sd) => { const q = k.shape[sd];
       return q.offsetModeIn === '震谐' && q.applyEffect === '聚爆效应' && q.applyStacks === 1 && q.effectMode === '聚爆'
         && q.applyChainMin === 3 && q.applyResMin === 1 && q.applyOffset === '' && q.attachIcd === 0 && q.normResMin === 1; });
@@ -31237,7 +31285,9 @@ ${INJ}
       + "（须全空）"
       + "｜②3链无即刻响应 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3nores)).join(" ") + "（须全空）"
       + "｜③3链+即刻响应+震谐 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3res)).join(" ") + "（须震谐·偏移+p5c）"
-      + "｜④同上+聚爆 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3pb)).join(" ") + "（须聚爆效应+p5c）"
+      + "｜④同上+聚爆 ⇒ " + codes.map((sd) => sd + ":" + fmt(k.z[sd].c3pb) + "@" + k.z[sd].c3pb.pb + "层").join(" ")
+      + "（须聚爆效应+p5c+2 层）、无即刻响应 ⇒ " + codes.map((sd) => fmt(k.z[sd].c3pbNo) + "@" + k.z[sd].c3pbNo.pb + "层").join(" ")
+      + "（须只剩补层那 1 层）"
       + "｜⑤口径收敛=" + gatesOk + "｜⑥形状=" + shapeOk + "（4 条字段逐字 + 归一化副本 resMin=1）"
       + "｜⑦零影响：chainMin 使用者 " + k.spec.chUsers.length + " 条（须 10 = 改前 6 + 本批 4）、带偏移字段的 "
       + k.spec.badOff.join("/") + "（须恰好本批 4 条）、resMin 使用者 " + k.spec.resUsers.join("/")
@@ -31826,6 +31876,121 @@ ${INJ}
       + "｜⑧到期 集意层=" + o.expire.mech['集意层'] + "、t30=" + lv(o.expire, 30);
   } catch (e) { n587 = "ERR " + e.message; }
   add("C587", "卡提希娅C1集意(击败带风蚀目标→下次直伤附加,链0无)", c587, n587);
+
+  // ============================================================
+  //  C588 · v541（J-108）：爱弥斯「共鸣模态·聚爆」的**环境补层**
+  //    原文（`_scripts\_appfeng-cache\1210.json` skill[2]「为寂静赋形」·共鸣模态·聚爆 小节第二句，逐字）：
+  //      「处于战斗状态时，队伍中登场角色周围的敌人【聚爆效应】层数为0，将对目标附加1层【聚爆效应】。」
+  //    ★ 归属（Wu 2026-12-03 裁定）：「关于爱弥斯的机制，叠加的聚爆轨迹和为0时自动补1的机制，
+  //      都算是爱弥斯叠加的」⇒ 这一层的**附加者 = 爱弥斯**，不是当次出手的人。
+  //    ★ 实现 = 引擎每事件一次的前奏（`DATA_STATES.爱弥斯.floor` → `Mech.floor`，在 `Mech.pre` 之前）：
+  //      原文没有「某技能命中」的前置，写成 `anyChr` 规则会随队伍顺序/规则序漂（v539 的注入实验实测）。
+  //    场景（派单点名：进战 / 空槽 / 已有层 / 归零 / 错误归属）：
+  //      ① 进战（第一行就是别人的普通攻击）⇒ 目标【聚爆效应】1 层，且 `effDetail` 有一条补层账
+  //      ② 已有层 ⇒ 不再补（a03 自己附加 1 层 ⇒ 2 层，不是 3）
+  //      ③ 空槽（爱弥斯不在队）⇒ 一层都不补
+  //      ④ 归零（15 秒到期清零后的下一拍）⇒ 补回 1 层
+  //      ⑤ **错误归属**（达妮娅出手那一拍补的层）⇒ 穗穗 C2 的受益者是**爱弥斯**、不是达妮娅；
+  //         达妮娅 C2 的实例是 `da_c2_elem_爱弥斯`、没有 `da_c2_elem_达妮娅`
+  //      ⑥ 爱弥斯自己的两条附加类声明照常点亮（星与星之间 暴伤 / 长路启航之星 p5 暴击）
+  //      ⑦ 震谐模态 ⇒ 不补（原文这一句写在「·处于共鸣模态·聚爆」段里）
+  //      ⑧ 反向自证：摘掉 `DATA_STATES['爱弥斯'].floor` ⇒ ①②④ 全部回到「没补」的状态
+  // ============================================================
+  let c588 = false, n588 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅','穗穗','卡提希娅'].forEach(function(k){ ensureChar(k); });
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var cS = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {};
+      var bak = { a: cA.mode, d: cD.mode, s: cS.chain, as: cA.set };
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr, skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function go(team, rows, modeA, modeD){
+        if (modeA == null) delete cA.mode; else cA.mode = modeA;
+        if (modeD == null) delete cD.mode; else cD.mode = modeD;
+        cS.chain = 2;
+        var r = runSimulation(rows, null);
+        var ts = r.targetState || {};
+        var pb = ts['聚爆效应'] || {};
+        var bs = (r.buffs || []);
+        function has(id){ return bs.some(function(b){ return b.id === id; }); }
+        var ss = bs.filter(function(b){ return b.id === 'ss_c2_cdm'; })[0] || null;
+        var floorRows = (r.effDetail || []).filter(function(d){ return d.from === 'aim_bloom_floor'; });
+        return {
+          pb: pb.stacks || 0,
+          floorN: floorRows.length,
+          floorAt: floorRows.map(function(d){ return [d.t, d.stacks, d.name, d.floor]; }),
+          ssFor: ss ? (ss.forChr || []).join('/') : '',
+          daA: has('da_c2_elem_爱弥斯'), daD: has('da_c2_elem_达妮娅'),
+          blast: (function(){ var x = bs.filter(function(b){ return b.id === 'aim_blast_cdm'; })[0];
+            return x ? Math.round((x.value || 0) * 1000) / 1000 : 0; })(),
+          p5c: has('clqz_p5c'),
+        };
+      }
+      var o = {};
+      try {
+        cA.set = 'clqz';
+        // ① 进战：第一行是达妮娅的普攻（她自己不附加聚爆 ⇒ 目标上的 1 层只可能来自补层）；
+        //   爱弥斯本人**在队但不出手**（轴末一行倍率 0.0001 = 只占位）—— 这正是「补层归属 ≠ 出手的人」的形态。
+        o.enter = go(null, [mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001)], '聚爆', '聚爆');
+        // ② 已有层：爱弥斯 a03 自己附加 1 层（8 条回路技能之一）
+        o.has   = go(null, [mk(1,'爱弥斯','a03')], '聚爆', null);
+        // ③ 空槽：队伍里没有爱弥斯（卡提希娅 + 达妮娅）
+        o.empty = go(null, [mk(1,'卡提希娅','a01',0.0001), mk(2,'达妮娅','a01',0.0001)], '聚爆', '聚爆');
+        // ④ 归零：a03 后 20 秒（15 秒到期清零）再来一击
+        o.expire = go(null, [mk(1,'爱弥斯','a03'), mk(20,'爱弥斯','a01',0.0001)], '聚爆', null);
+        // ⑤ 错误归属：达妮娅先手（补层那一拍由她触发）、而她自己**不附加聚爆** ⇒
+        //   两个「触发者归属」类规则（穗穗 C2 / 达妮娅 C2）只该点亮爱弥斯
+        //   （穗穗在队且 2 链：她的 C2 是任何角色附加效应后给**触发者**爆伤 +50%/30s）
+        o.attr = go(null, [mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001), mk(9.5,'穗穗','a01',0.0001)], '聚爆', '聚爆');
+        // ⑦ 震谐模态：同轴不补
+        o.zx = go(null, [mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001)], '震谐', '聚爆');
+        // ⑧ 反向自证：摘掉 floor
+        var stA = window.DATA_STATES['爱弥斯'], keepF = stA.floor;
+        delete stA.floor;
+        try {
+          o.revEnter = go(null, [mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001)], '聚爆', '聚爆');
+          o.revHas   = go(null, [mk(1,'爱弥斯','a03')], '聚爆', null);
+          o.revExp   = go(null, [mk(1,'爱弥斯','a03'), mk(20,'爱弥斯','a01',0.0001)], '聚爆', null);
+        } finally { stA.floor = keepF; }
+        o.kept = !!(stA.floor && stA.floor.length);
+        // 形状：floor 声明本身
+        o.spec = { n: (stA.floor || []).length, eff: (stA.floor || [])[0] ? stA.floor[0].effect : '',
+                   mode: (stA.floor || [])[0] ? stA.floor[0].mode : '', min: (stA.floor || [])[0] ? stA.floor[0].min : null };
+      } finally {
+        if (bak.a == null) delete cA.mode; else cA.mode = bak.a;
+        if (bak.d == null) delete cD.mode; else cD.mode = bak.d;
+        if (bak.as == null) delete cA.set; else cA.set = bak.as;
+        cS.chain = bak.s;
+      }
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const ok1 = k.enter.pb === 1 && k.enter.floorN === 1 && k.enter.floorAt[0][3] === '爱弥斯';
+    const ok2 = k.has.pb === 2 && k.has.floorN === 1;
+    const ok3 = k.empty.pb === 0 && k.empty.floorN === 0;
+    const ok4 = k.expire.pb === 1 && k.expire.floorN === 2;      // 进战那一拍 + 到期后那一拍
+    const ok5 = k.attr.ssFor === '爱弥斯' && k.attr.daA === true && k.attr.daD === false;
+    const ok6 = k.enter.blast === 0.3 && k.enter.p5c === true;
+    const ok7 = k.zx.pb === 0 && k.zx.floorN === 0;
+    const ok8 = k.revEnter.pb === 0 && k.revEnter.floorN === 0
+      && k.revHas.pb === 1 && k.revHas.floorN === 0
+      && k.revExp.pb === 0 && k.revExp.floorN === 0 && k.kept === true;
+    const ok9 = k.spec.n === 1 && k.spec.eff === '聚爆效应' && k.spec.mode === '聚爆' && k.spec.min === 1;
+    c588 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9;
+    n588 = "①进战：" + k.enter.pb + " 层、补层账 " + JSON.stringify(k.enter.floorAt) + "（须 1 层/1 条/归属爱弥斯）"
+      + "｜②已有层 a03 ⇒ " + k.has.pb + " 层（须 2 = 补 1 + 技能 1）"
+      + "｜③空槽（无爱弥斯）⇒ " + k.empty.pb + " 层 / 账 " + k.empty.floorN + "（须 0/0）"
+      + "｜④到期归零 ⇒ " + k.expire.pb + " 层 / 账 " + k.expire.floorN + "（须 1 层、2 条：进战 + 到期后）"
+      + "｜⑤归属：穗穗C2 受益者=" + (k.attr.ssFor || '—') + "（须爱弥斯）、达妮娅C2 实例 爱弥斯="
+      + k.attr.daA + " 达妮娅=" + k.attr.daD + "（须 true/false）"
+      + "｜⑥爱弥斯自身联动 blast=" + k.enter.blast + "（须 0.3）、clqz p5c=" + k.enter.p5c
+      + "｜⑦震谐模态 ⇒ " + k.zx.pb + " 层 / 账 " + k.zx.floorN + "（须 0/0）"
+      + "｜⑧反向：摘 floor ⇒ 进战 " + k.revEnter.pb + "/账" + k.revEnter.floorN + "、a03 " + k.revHas.pb
+      + "/账" + k.revHas.floorN + "、到期 " + k.revExp.pb + "/账" + k.revExp.floorN + "（须 0/0、1/0、0/0）、还原=" + k.kept
+      + "｜⑨形状 floor=" + JSON.stringify(k.spec);
+  } catch (e) { n588 = "ERR " + e.message; }
+  add("C588", "爱弥斯聚爆环境补层(J-108/v541:0层→1层,归属=爱弥斯)", c588, n588);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
