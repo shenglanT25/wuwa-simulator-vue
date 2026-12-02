@@ -28342,14 +28342,15 @@ ${INJ}
       out.zEff = r2.effTotal || 0; out.zN = (r2.effDetail || []).length;
       return JSON.stringify(out);
     })()`));
-    // ★ v541（J-108）：`pushEff(` 1 定义 + 7 调用（v496 那 6 处 + 环境补层的明细那一处）——
+    // ★ v541（J-108）：`pushEff(` 1 定义 + 7 调用（v496 那 6 处 + 环境补层的明细那一处）；
+    //   ★ v551（J-109）：再 +1 = **8 调用**（C2「敌人被击败时按上限引爆」那条效应账）。
     //   新增的调用照样**走同一个收口**（`effTotal +=` / `effDetail.push` 仍各只有 1 处），所以不变式更强了。
-    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 8 && oldForms.length === 0;
+    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 9 && oldForms.length === 0;
     const g2 = o.eff > 0 && o.n > 0 && Math.abs(o.sum - o.eff) <= Math.max(1e-6, o.eff * 1e-12);
     const g3 = o.zEff === 0 && o.zN === 0;
     c545 = g1 && g2 && g3;
     n545 = "①源码：effTotal+= " + cntAdd + " 处 / effDetail.push " + cntPush + " 处 / pushEff( " + cntFn
-      + " 处（1 定义+6 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
+      + " 处（1 定义+8 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
       + " ｜②效应账 " + o.eff.toFixed(6) + " = Σ明细 " + o.sum.toFixed(6) + "（" + o.n + " 条）"
       + " ｜③空账 " + o.zEff + " / " + o.zN;
   } catch (e) { n545 = "ERR " + e.message; }
@@ -32970,6 +32971,117 @@ ${INJ}
       + "｜⑧不加【聚爆效应】层 聚爆=" + k.c6.pb + " vs C5 " + k.c5.pb;
   } catch (e) { n596 = "ERR " + e.message; }
   add("C596", "爱弥斯C6光翼共奏+10层聚爆轨迹(J-109/v550:不翻倍/在本次引爆之后/上限60/不记附加账)", c596, n596);
+  // ============================================================
+  //  C597 · v551（J-109）：爱弥斯 C2「处于战斗状态，队伍中登场角色附近的敌人**被击败时**，
+  //        立即根据【聚爆效应】**层数上限引爆**【聚爆效应】」
+  //    原文（`_scripts\_appfeng-cache\1210.json` `mingzuo[1]`「如雪绒般漂浮的音符」·共鸣模态·聚爆 第三条，逐字）：
+  //      「·处于战斗状态，队伍中登场角色附近的敌人**被击败时**，立即根据【聚爆效应】层数上限引爆【聚爆效应】。」
+  //    ★ 五条口径（每条都有成对臂/反向臂）：
+  //      ① **来源无关**：原文不限定击杀者（对照 C1 封存那句明写「爱弥斯自身施放的技能直接造成的伤害击败」）
+  //         ⇒ 不写 evChr/killSrc 门（③④）
+  //      ② **死亡那一刻的目标**：pass 在 defeat 派发之后、S2 转火清零之前 ⇒ 读被击败那只怪的层数（⑤⑥）
+  //      ③ **要有层数才引爆**（原文没写「若目标拥有」，但 0 层还按上限结算 = 每杀一只白送一发）⇒ `cur > 0`（⑦）
+  //      ④ **不移除层数**：原文这一句没有「并移除层数」（对照 >5 层那句）⇒ 形状里 `clear` 缺省（⑨）
+  //      ⑤ **不产生击败/不递归**：走效应账（`pushEff`），不经 `Mon.absorb`（⑥⑧）
+  //    ★ 位置锚点：`Mech.burstOnKill` —— 唯一调用点在 `Mon.pending()` 那段里（onDefeat 之后、S2 清零之前）。
+  // ============================================================
+  let c597 = false, n597 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','漂泊者-导电','琳奈','达妮娅'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var stA = window.DATA_STATES['爱弥斯'];" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "cA.set = 'clqz';" +
+      "function run1(rows, q){" +
+      "  if (q) { Mon.setQueue(q.map(function(m){ return {hp:m[0], name:m[1]}; })); Mon.setMode(0); Mon.resetRun(); }" +
+      "  var r = runSimulation(rows, null);" +
+      "  if (q) { Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); }" +
+      "  return r;" +
+      "}" +
+      "function pack(r){" +
+      "  return {" +
+      "    kills: (r.mon && r.mon.kills || []).length," +
+      "    onKill: (r.effDetail||[]).filter(function(d){ return d.onKill; }).map(function(d){" +
+      "      return [d.t, d.name, d.stacks, Math.round(d.dmg), d.burstBy, d.layersBefore, d.from || '']; })," +
+      "    bursts: (r.effDetail||[]).filter(function(d){ return d.burst; }).length," +
+      "    hits: (r.hits||[]).map(function(h){ return [h.t, h.sid, Math.round(h.dmg)]; })," +
+      "    effTotal: Math.round(r.effTotal || 0)," +
+      "  };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var list = stA.burstOnKill || [];" +
+      "  out.shape = { n: list.length, spec: list[0] || null," +
+      "    eng: (typeof Mech.burstOnKill === 'function') };" +
+      "  cA.mode = '聚爆'; cA.chain = 2;" +
+      "  var BUILD = [mk(1,'爱弥斯','a03'), mk(3,'爱弥斯','a04'), mk(5,'爱弥斯','a13')];" +
+      "  var pre = run1(BUILD.concat([mk(7,'爱弥斯','a01',1)]), [[1e9,'X']]);" +
+      "  var perUnit = (pre.hits||[]).filter(function(h){ return h.sid==='a01'; })[0].dmg;" +
+      "  var AHP = 20000000, BHP = 100000000, QA = [[AHP,'A'],[BHP,'B']];" +
+      "  var mKill = AHP / perUnit * 1.05;" +
+      "  out.main = pack(run1(BUILD.concat([mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)]), QA));" +
+      "  cA.chain = 1;" +
+      "  out.c1 = pack(run1(BUILD.concat([mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)]), QA));" +
+      "  cA.chain = 2;" +
+      "  out.ally = pack(run1(BUILD.concat([mk(7,'漂泊者-导电','a01',mKill * 40), mk(11,'爱弥斯','a01',0.0001)]), QA));" +
+      "  cA.mode = '震谐';" +
+      "  out.zx = pack(run1(BUILD.concat([mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)]), QA));" +
+      "  cA.mode = '聚爆';" +
+      "  var bakFloor = stA.floor;" +
+      "  stA.floor = [];" +
+      "  try { out.zero = pack(run1([mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)], QA)); }" +
+      "  finally { stA.floor = bakFloor; }" +
+      "  out.floorKept = (stA.floor === bakFloor);" +
+      "  var bakList = stA.burstOnKill;" +
+      "  stA.burstOnKill = [];" +
+      "  try { out.rev = pack(run1(BUILD.concat([mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)]), QA)); }" +
+      "  finally { stA.burstOnKill = bakList; }" +
+      "  out.revKept = (stA.burstOnKill === bakList);" +
+      "  var bakLayers = bakList[0].layers;" +
+      "  bakList[0].layers = 7;" +
+      "  try { out.cap3 = pack(run1(BUILD.concat([mk(7,'爱弥斯','a01',mKill), mk(11,'爱弥斯','a01',0.0001)]), QA)); }" +
+      "  finally { bakList[0].layers = bakLayers; }" +
+      "  out.capKept = (bakList[0].layers === bakLayers);" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const ok1 = k.shape.n === 1 && k.shape.spec && k.shape.spec.effect === '聚爆效应'
+      && k.shape.spec.mode === '聚爆' && k.shape.spec.layers === 'cap'
+      && String(k.shape.spec.if) === 'chain >= 2' && k.shape.spec.clear === undefined
+      && k.shape.spec.log === 'aim_kill_burst' && k.shape.eng === true;
+    const ok2 = k.main.onKill.length === 1 && k.main.onKill[0][1] === '聚爆效应'
+      && k.main.onKill[0][2] === 10 && k.main.onKill[0][3] > 0
+      && k.main.onKill[0][4] === '爱弥斯' && k.main.onKill[0][6] === 'aim_kill_burst'
+      && k.main.onKill[0][5] > 0;
+    const ok3 = k.c1.onKill.length === 0;
+    const ok4 = k.ally.onKill.length === 1 && k.ally.onKill[0][2] === 10;
+    const ok5 = k.zx.onKill.length === 0;
+    const ok6 = k.main.kills === 1 && k.main.onKill.length === 1;
+    const ok7 = k.zero.onKill.length === 0 && k.floorKept;
+    const ok8 = JSON.stringify(k.main.hits) === JSON.stringify(k.rev.hits)
+      && k.rev.onKill.length === 0 && k.main.effTotal > k.rev.effTotal && k.revKept;
+    //    ★ 用 7 而不是 3：聚爆效应公式在 <5 层时结算值为 0（引擎既有口径），3 层会被 `d > 0` 挡掉、看不出差别
+    const ok9 = k.cap3.onKill.length === 1 && k.cap3.onKill[0][2] === 7 && k.capKept;
+    c597 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9;
+    n597 = "①形状 n=" + k.shape.n + " spec=" + JSON.stringify(k.shape.spec) + " 引擎导出=" + k.shape.eng
+      + "｜②主行为 击败数=" + k.main.kills + " onKill=" + JSON.stringify(k.main.onKill) + "（须 stacks=10、layersBefore>0）"
+      + "｜③链1 onKill=" + JSON.stringify(k.c1.onKill)
+      + "｜④队友击杀 onKill=" + JSON.stringify(k.ally.onKill)
+      + "｜⑤震谐 onKill=" + JSON.stringify(k.zx.onKill)
+      + "｜⑥击败数=" + k.main.kills + "（须 1，不重复报）"
+      + "｜⑦0 层（临时摘 floor）onKill=" + JSON.stringify(k.zero.onKill) + " 还原=" + k.floorKept
+      + "｜⑧直伤 " + JSON.stringify(k.main.hits) + " vs 摘掉后 " + JSON.stringify(k.rev.hits)
+      + "（effTotal " + k.main.effTotal + " vs " + k.rev.effTotal + "）、还原=" + k.revKept
+      + "｜⑨layers 临时改 7 ⇒ stacks=" + (k.cap3.onKill[0] ? k.cap3.onKill[0][2] : "—") + "（须 7，证明按配置层数不是按当前 " + (k.main.onKill[0] ? k.main.onKill[0][5] : "?") + " 层）、还原=" + k.capKept;
+  } catch (e) { n597 = "ERR " + e.message; }
+  add("C597", "爱弥斯C2击败即按聚爆上限引爆(J-109/v551:来源无关/死亡那一刻的目标/不移除层数/不产生击败)", c597, n597);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

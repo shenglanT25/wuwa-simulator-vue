@@ -5263,6 +5263,62 @@
         }
         return details ? { dmg: dmgSum, details: details } : null;
       }
+      // ============================================================
+      //  ★ v551（J-109）：**C2「处于战斗状态，队伍中登场角色附近的敌人被击败时，立即根据【聚爆效应】层数上限引爆【聚爆效应】」**
+      // ------------------------------------------------------------
+      //  原文（`_scripts\_appfeng-cache\1210.json` `mingzuo[1]`「如雪绒般漂浮的音符」·共鸣模态·聚爆 第三条，逐字）：
+      //    「·处于战斗状态，队伍中登场角色附近的敌人**被击败时**，立即根据【聚爆效应】**层数上限引爆**【聚爆效应】。」
+      //  ★ 为什么是新 pass（不是一条 `on:"defeat"` 规则）：`phase-fields` 的 `defeat/pre` 档**没有 `burst` 原语**
+      //    （onDefeat 只跑 `_steps`：add/use/write/field/block/settle*/append/emit/log），而「引爆」要 `_doBurst`
+      //    那套（层数上限 + `effectHitDamage` + 明细）。这里做成与 `burstOver` 同形的声明式 pass。
+      //  ★ 五条口径（都能被 C597 反向打红）：
+      //    ① **来源无关**：原文只说「敌人被击败时」，不限定击杀者/伤害来源 ⇒ **不写** `evChr === self`、也不限 `killSrc`
+      //       （对照 C1 封存那句明写「爱弥斯自身施放的技能直接造成的伤害击败」）。
+      //    ② **死亡那一刻的目标**：本 pass 在 `defeat` 派发之后、**S2 转火清零之前**跑 ⇒ 读到的 `targetState`
+      //       还是**被击败那只怪**的层数（不会落到下一目标；C597⑤ 守着）。
+      //    ③ **要有层数才引爆**：原文没写「若目标拥有」（与光翼共奏那句不同），但「引爆」的前提是身上有效应 ——
+      //       0 层还按上限结算等于每杀一只白送一发，本条按引擎既有语义 `cur > 0` 才算（照实登记）。
+      //    ④ **不移除层数**：原文这一句没有「并移除层数」（对照 >5 层那句明写）⇒ `clear` 缺省为 **false**。
+      //    ⑤ **不产生击败、不递归**：伤害走 `effectHitDamage` + `pushEff` 的**效应账**，不经 `Mon.absorb`
+      //       ⇒ 不会再生 `defeat`、也不会把死亡记到下一目标（C597⑥）。
+      //  ★ 归属：`burstBy` = 声明者（爱弥斯），走效应账（`from:"aim_kill_burst"`）；「对附近目标」单目标近似（登记）。
+      function burstOnKillPass(map, kills, t, targetState, nowActive, hooks) {
+        if (!map || !map.size || !kills || !kills.length || !targetState) return null;
+        const teff = (hooks && hooks.teff) || null;
+        let dmgSum = 0, details = null;
+        for (const st of map.values()) {
+          const list = st.def && st.def.burstOnKill;
+          if (!list || !list.length) continue;
+          const cnx = chrCN(st.key);
+          for (const spec of list) {
+            const eff = String(spec.effect || "");
+            if (!eff) continue;
+            if (spec.mode && _modeOf(st) !== String(spec.mode)) continue;   // 模态门
+            const cur = Number((targetState[eff] && targetState[eff].stacks) || 0);
+            if (!(cur > 0)) continue;                                       // ③ 没层数 = 没有可引爆的
+            const env = _env(st.res, targetState, t || 0, { chain: st.chain, mode: _modeOf(st), effName: eff, killSrc: "" }, st);
+            if (spec.if && !_num(spec.if, env)) continue;
+            const cap = (typeof effectMaxStacks === "function")
+              ? Number(effectMaxStacks(eff, teff ? !!teff.hasQX : false, teff ? teff.cap : null)) : cur;
+            const capU = (isFinite(cap) && cap > 0) ? cap : cur;
+            let layers = (spec.layers == null || spec.layers === "cap") ? capU : (Number(_num(spec.layers, env)) || 0);
+            layers = Math.max(1, Math.min(capU, layers || 0));
+            const lv = (CHARS[st.key] && CHARS[st.key].lv) || 90;
+            const boost = (typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0;
+            const d = (typeof effectHitDamage === "function")
+              ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
+            if (!(d > 0)) continue;
+            dmgSum += d;
+            (details = details || []).push({
+              t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: d, boost: boost,
+              burst: true, burstBy: cnx, onKill: true, from: String(spec.log == null ? "" : spec.log),
+              layersBefore: cur,
+            });
+            if (spec.clear) targetState[eff] = { stacks: 0, until: (t || 0) };   // ④ 缺省不清层
+          }
+        }
+        return details ? { dmg: dmgSum, details: details } : null;
+      }
       function initTeam(axisChrs, legacyOnFn) {
         const map = new Map();
         const S = window.DATA_STATES || {};
@@ -7081,6 +7137,7 @@
         floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         trail: trailPass,           // ★ v542（J-109）：【聚爆轨迹】叠加（`DATA_STATES[x].bloomTrail`）—— 事件末尾、转火清零之前
         burstOver: burstPass,       // ★ v544（J-109）：【聚爆效应】>5 层被动引爆（`DATA_STATES[x].burstOver`）—— applyEffects 之后、afterEffects 之前
+        burstOnKill: burstOnKillPass,   // ★ v551（J-109）：C2「敌人被击败时按层数上限引爆」（`DATA_STATES[x].burstOnKill`）—— defeat 派发之后、S2 转火清零之前
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
         //   genOf(chr)      = 这个角色会实例化哪些通用块（id 数组；不建任何状态、只读配置）
@@ -10613,6 +10670,15 @@
           if (_kills.length) {
             if (window.Mech && _mech && _mech.size && Mech.onDefeat) {
               Mech.onDefeat(_mech, _kills, targetState, { buffMap: buffMap, offIds: ev._offBuffIds });   // v501（J-70）
+            }
+            // ★ v551（J-109）：C2「敌人被击败时立即按【聚爆效应】层数上限引爆」——
+            //   位置：**defeat 派发之后**（角色规则读到的状态一字不改）、**S2 转火清零之前**
+            //   （`targetState` 还是被击败那只怪的）。伤害走效应账（`pushEff`）⇒ 不会再生 defeat、不碰下一目标。
+            if (window.Mech && _mech && _mech.size && Mech.burstOnKill) {
+              const _bkT = Number((_kills[0] && _kills[0].t) || ev.t || 0);
+              const _bkOut = Mech.burstOnKill(_mech, _kills, _bkT, targetState, nowActive,
+                { teff: { hasQX: teamHasQX, cap: _effCap } });
+              if (_bkOut) pushEff(_bkOut.dmg, _bkOut.details, _bkT, ev.chr);
             }
             Mon.clearPending();
           }
