@@ -84,7 +84,7 @@ node _scripts\verify-all.mjs --tag vNNN --json
   ③ `thisHit` 补表抽成 `_pushThisHitNow()`，`Mech.afterEffects` 之后再调一次（该档跑在命中之前、`nowActive` 快照更早）；
   ④ 新表达式变量 **`wears('<套装id>')`**（判据唯一出处 `Engine.Buff.wearsSet`，规则侧原先没有 `fromSet` 等价门）。
   数据 = `DATA_STATES.爱弥斯` 1 条：`phase:"afterEffects"` + `when.appliedReal:["震谐·偏移","聚爆效应"]` + `if:"wears('clqz')"` + `buff:[{from:"clqz_p5c", thisHit:true}]`。
-- **口径三条**：档位必须 `afterEffects`（原文「添加**时**」⇒ 本击就吃，与静态条目同语义）；`anyChr` 缺省 false（原文「**自身**」）；id 走 `from` 引用（账本 `buffIds` 零漂移，静态条目继续服务旧 4 条白名单 —— **旧招的窗口语义本批故意不动**，D436）。
+- **口径三条**：档位必须 `afterEffects`（原文「添加**时**」⇒ 本击就吃，与静态条目同语义）；`anyChr` 缺省 false（原文「**自身**」）；id 走 `from` 引用（账本 `buffIds` 零漂移，静态条目继续服务旧 4 条白名单 —— **旧招的窗口语义本批故意不动**，D436 —— ★ **v528 已关闭：静态条目 `clqz_p5c` 删除、触发面只剩规则，见最新进度**）。
 - **行为（C579 九组）**：震谐 `a03` ⇒ 窗 `[1,9]` + 本击就吃（暴击期望 1.35062→1.53862）｜聚爆 `a03` ⇒ 也开窗｜`a03@1+a03@2`（3s 窗口挡）⇒ 仍 `[1,9]`（不是 `[2,10]`）｜`skipEffects` ⇒ 0｜旧路 `z01` ⇒ `[1,9]` 不变｜队友附加 ⇒ 0（自身）｜不穿 clqz ⇒ 0｜三态 off ⇒ 0。
 - **测试 575 → 576**（+C579；C576/C578 的「`appliedReal` 规则数」收窄到本分支命名空间 `aim_star*`/`aim_blast*`）；**REV1** `appliedReal→appliedAuto` ⇒ 窗 `[3,11]`（红）；**REV2** 摘 `wears` 门 ⇒ ⑦ 红；**REV3** 摘 `thisHit` ⇒ ① 红（本击不吃）。逐档还原 `sha256 176DAAB7…524347` / 642,443 B 逐位相同。
 - **数字**：`baseline-run` 首次 **1168/1173**（5 张爱弥斯卡漂移，**全部只有 `buffIds +[clqz_p5c]`、dmg 一位未动 = 该卡暴击已满**）⇒ `baseline-gen --chars=爱弥斯 --relock=pending` 重锁（`manifest.relock.oldValues` 记 from→to），复跑 **1173/1173 · 闸0 ✓ · 闸2 17/17**；两轮 `verify-all`（`v527b` vs v526 post、`v527c` vs 本批 post）各 **9/0/0 · 31~32s**；`schema-check` H=0/W 75；`phase-fields` **401→402 规则**踩点 0。
