@@ -12393,7 +12393,8 @@ export async function runAll() {
     //   ★ 数字口味变了（开局就有 2 枚黯核 / 20 点虚质粒子、变奏再 +1 枚）：
     //     k3/k0（r21 → 13s）：3 链 起手5 + floor(12/6)=2 → 5（封顶）/ 0 链 起手2 +1 → 3
     //     cap3/cap0（r31 → 31s）：都顶到上限（5 / 3）
-    c352 = o.rules === 44 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v530：规则 44 → **46**（达妮娅两套 p5 的 `wears` 规则 2 条；静态条目同时删了 3 条，见 C513）
+    c352 = o.rules === 46 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
       && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
@@ -25002,13 +25003,23 @@ ${INJ}
       //   这 4 条是**延奏/常驻型**（`skill:"延1"`/`"任意"` + `forNext`/`zone:er`），v472 判定它们不许用 `wear`、保持通配 —— 不在本批射程
       // 每条必须有**触发面**：技能白名单 / 声明式 `onEffect` / 类型词触发（`skill`，如 xlls_p5c 的「延奏」）
       && sh513.list.every((b) => (b.sk && b.sk.length) || b.oe || b.sk1)
-      && sh513.list.length === 31;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31。改数据时同步）
+      && sh513.list.length === 28;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31；★ v530 再删 达妮娅 clqz_p5a/p5b + bbfs_p5a ⇒ 28。改数据时同步）
     // ② 白名单逐字 = 数据现推（含"链门不收"）
     // ★ v528：爱弥斯**不许再有** clqz 静态条目（触发面已改规则；两条并存 = 虚开暴击回来）
     const clqzGone = sh513.list.filter((b) => b.chr === "爱弥斯").length === 0
       && ((JSON.parse(run(`(function(){ var rs=(DATA_STATES['爱弥斯']||{}).rules||[];
         return JSON.stringify(rs.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id==='clqz_p5c'; }); }).length); })()`))) === 1);
-    const skOk = Object.keys(want513).every((cn) => {
+    // ★ v530：达妮娅**不许再有** clqz/bbfs 静态条目（三条触发面已改规则；留着 = 虚开回来），
+    //   并且她的 DATA_STATES 里必须正好有 2 条 `wears(...)` + `appliedReal` 的 p5 规则。
+    const dania513 = JSON.parse(run(`(function(){
+      var rs=(DATA_STATES['达妮娅']||{}).rules||[];
+      var hit=rs.filter(function(x){ return x.phase==='afterEffects' && x.if && x.if.indexOf("wears(")>=0
+        && x.when && x.when.appliedReal && (x.buff||[]).some(function(b){ return /^(clqz_p5a|bbfs_p5a)$/.test(b.id); }); });
+      return JSON.stringify({ n: hit.length, stat: (BUFFS||[]).filter(function(b){
+        return b.chr==='达妮娅' && /^(clqz_p5a|clqz_p5b|bbfs_p5a)$/.test(b.id); }).length });
+    })()`));
+    const daniaGone = dania513.n === 2 && dania513.stat === 0;
+    const skOk = Object.keys(want513).filter((cn) => cn !== '达妮娅').every((cn) => {
       const ent = sh513.list.filter((b) => b.chr === cn);
       return ent.length >= 1 && ent.every((b) => b.sk.length && setEq513(b.sk, want513[cn]));
     });
@@ -25042,7 +25053,7 @@ ${INJ}
     bufReset470("lyjs_p5a"); bufReset470("lyjs_p5b");
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
-    c513 = shapeOk && clqzGone && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
+    c513 = shapeOk && clqzGone && daniaGone && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
     n513 = `①形状：8 套共 ${sh513.n} 条（须 32）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
       + `｜①b爱弥斯 clqz 静态 0 条 + 规则 1 条=${clqzGone}`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
@@ -31330,6 +31341,104 @@ ${INJ}
       + "；集谐档 __atIcd=" + k.jx.atKeys.join(",") + " / __offIcd=" + k.jx.offKeys.join(",");
   } catch (e) { n581 = "ERR " + e.message; }
   add("C581", "达妮娅聚爆2秒技能窗口(J-94-c/v529)", c581, n581);
+
+  // ============================================================
+  //  C582 · v530（J-94-b 姊妹批）：达妮娅身上**两条套装 p5** 的触发面 = **实际附加**（不再靠技能白名单）
+  //    原文（`data\声骸-套装.js` 逐字）：
+  //      · `bbfs` 斑驳粉饰之沫 p5 第一句：「角色为敌人添加【聚爆效应】时，**自身**获得下述效果：
+  //        热熔伤害提升 **10%**，持续 **15 秒**。」
+  //      · `clqz` 长路启航之星 p5：「角色为敌人添加【聚爆效应】或【震谐·偏移】时，**自身**暴击提升 **20%**，
+  //        热熔伤害提升 **20%**，持续 **8 秒**。」
+  //    ★ 两个条目**各按自己那套的原文**：数值（10% vs 20%）、时长（15s vs 8s）、作用面（elem vs crit+elem）
+  //      全不互相借用；爱弥斯那条是**她自己的** `clqz_p5c`（暴击半句）—— 三套口径分开（D444）。
+  //    ★ 判据 `when.appliedReal`（`TL.applyEffects` 实跑后真的落进目标状态）+ `wears('<套装id>')`（v527 原语）
+  //      + `phase:"afterEffects"`（原文「添加**时**」⇒ 本击就吃）+ `thisHit`。
+  //    断言（每条都能被反向打红）：
+  //      ① 真附加（bbfs、聚爆模态 a03）⇒ `bbfs_p5a` = **0.10**、窗 `[1,16]`、**本击就吃**（dmgMult 1.80）
+  //      ② 同技能 2 秒内第二发（被 v529 的 `attachIcd:2` 挡）⇒ 窗**不刷新**（仍 `[1,16]`，不是 `[2,17]`）
+  //      ③ `skipEffects` ⇒ **无窗**（真没附加）
+  //      ④ 不穿 bbfs ⇒ 无窗
+  //      ⑤ 集谐模态（只附加集谐·偏移）⇒ 无窗（bbfs 只认【聚爆效应】）
+  //      ⑥ 穿 clqz ⇒ `clqz_p5a` 0.20/**8s** + `clqz_p5b` 0.20/**8s**（两半都在）
+  //      ⑦ 队友（爱弥斯）真附加 ⇒ 达妮娅**不开窗**（原文「**自身**」）
+  //      ⑧ 数据面：三条静态条目已删（`BUFFS` 内 `clqz_p5a/p5b`、`bbfs_p5a` 各 0 条），
+  //         `bbfs_p5b`（延奏→下一位登场）**仍在**（不在本批）；两条规则形状 = afterEffects + appliedReal + wears
+  // ============================================================
+  let c582 = false, n582 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅','爱弥斯'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var o = {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) o[k] = extra[k]; return o; }
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = { setD: cD.set, modeD: cD.mode, setA: cA.set, modeA: cA.mode };
+      function go(rows, setD, modeD, setA, modeA){
+        cD.set = setD; if (modeD == null) delete cD.mode; else cD.mode = modeD;
+        if (setA) cA.set = setA; if (modeA == null) delete cA.mode; else cA.mode = modeA;
+        var r = runSimulation(rows, null);
+        function pick(id){ var b=(r.buffs||[]).filter(function(x){ return x.id===id; })[0];
+          return b ? [b.value, b.start, b.end] : null; }
+        return { a: pick('bbfs_p5a'), c1: pick('clqz_p5a'), c2: pick('clqz_p5b'),
+          hit1: ((r.hits||[])[0] && (r.hits||[])[0].detail) ? (r.hits||[])[0].detail.dmgMult : null };
+      }
+      var out = {};
+      try {
+        out.real    = go([mk(1,'达妮娅','a03')], 'bbfs', '聚爆');
+        out.blocked = go([mk(1,'达妮娅','a03'), mk(2,'达妮娅','a03')], 'bbfs', '聚爆');
+        out.skip    = go([mk(1,'达妮娅','a03',{skipEffects:true})], 'bbfs', '聚爆');
+        out.noSet   = go([mk(1,'达妮娅','a03')], 'yongzhu', '聚爆');
+        out.jx      = go([mk(1,'达妮娅','a03')], 'bbfs', '集谐');
+        out.clqz    = go([mk(1,'达妮娅','a03')], 'clqz', '聚爆');
+        out.mate    = go([mk(1,'爱弥斯','a03'), mk(2,'达妮娅','a01')], 'bbfs', '聚爆', 'clqz', '聚爆');
+      } finally {
+        if (bak.setD == null) delete cD.set; else cD.set = bak.setD;
+        if (bak.modeD == null) delete cD.mode; else cD.mode = bak.modeD;
+        if (bak.setA == null) delete cA.set; else cA.set = bak.setA;
+        if (bak.modeA == null) delete cA.mode; else cA.mode = bak.modeA;
+      }
+      var S = window.DATA_STATES['达妮娅'], rs = (S && S.rules) || [];
+      out.spec = {
+        statA: BUFFS.filter(function(b){ return b.id === 'bbfs_p5a'; }).length,
+        statC1: BUFFS.filter(function(b){ return b.id === 'clqz_p5a'; }).length,
+        statC2: BUFFS.filter(function(b){ return b.id === 'clqz_p5b'; }).length,
+        keepB: BUFFS.filter(function(b){ return b.id === 'bbfs_p5b'; }).length,
+        rBbfs: rs.filter(function(r){ return r.phase === 'afterEffects' && r.if && r.if.indexOf("wears('bbfs')") >= 0
+          && JSON.stringify(r.buff||[]).indexOf('bbfs_p5a') >= 0; }).length,
+        rClqz: rs.filter(function(r){ return r.phase === 'afterEffects' && r.if && r.if.indexOf("wears('clqz')") >= 0
+          && JSON.stringify(r.buff||[]).indexOf('clqz_p5a') >= 0; }).length,
+        realB: rs.filter(function(r){ return r.if && r.if.indexOf("wears('bbfs')") >= 0
+          && r.when && r.when.appliedReal && r.when.appliedReal.indexOf('聚爆效应') >= 0; }).length,
+      };
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const near = (a, b, t) => a != null && Math.abs(a - b) <= (t || 1e-9);
+    const w = (x, s, e) => !!x && near(x[1], s) && near(x[2], e);
+    c582 = near(k.real.a && k.real.a[0], 0.10) && w(k.real.a, 1, 16)
+      // 「本击就吃」用**同一技能、只差套装**的对照比（绝对值随测试环境的既有 buff 漂移，比值不会）
+      && k.real.hit1 != null && k.noSet.hit1 != null && k.real.hit1 > k.noSet.hit1
+      && near(k.blocked.a && k.blocked.a[0], 0.10) && w(k.blocked.a, 1, 16)
+      && k.skip.a === null && k.noSet.a === null && k.jx.a === null
+      && near(k.clqz.c1 && k.clqz.c1[0], 0.20) && w(k.clqz.c1, 1, 9)
+      && near(k.clqz.c2 && k.clqz.c2[0], 0.20) && w(k.clqz.c2, 1, 9)
+      && k.mate.a === null && k.mate.c1 === null
+      && k.spec.statA === 0 && k.spec.statC1 === 0 && k.spec.statC2 === 0 && k.spec.keepB === 1
+      && k.spec.rBbfs === 1 && k.spec.rClqz === 1 && k.spec.realB >= 1;
+    n582 = "①真附加 ⇒ bbfs_p5a " + (k.real.a ? k.real.a[0] : "无") + " 窗 " + (k.real.a ? k.real.a[1] + "~" + k.real.a[2] : "-")
+      + "、本击 dmgMult " + k.real.hit1 + " vs 不穿 " + k.noSet.hit1
+      + "｜②2 秒内第二发（被 v529 窗口挡）⇒ 窗仍 " + (k.blocked.a ? k.blocked.a[1] + "~" + k.blocked.a[2] : "-") + "（不刷新）"
+      + "｜③skipEffects ⇒ " + (k.skip.a ? "有窗 ✗" : "无窗 ✓")
+      + "｜④不穿 ⇒ " + (k.noSet.a ? "有窗 ✗" : "无窗 ✓")
+      + "｜⑤集谐模态 ⇒ " + (k.jx.a ? "有窗 ✗" : "无窗 ✓")
+      + "｜⑥clqz ⇒ crit " + (k.clqz.c1 ? k.clqz.c1[0] + " 窗 " + k.clqz.c1[1] + "~" + k.clqz.c1[2] : "无")
+      + " + elem " + (k.clqz.c2 ? k.clqz.c2[0] + " 窗 " + k.clqz.c2[1] + "~" + k.clqz.c2[2] : "无")
+      + "｜⑦队友附加 ⇒ " + (k.mate.a ? "开窗 ✗" : "不开 ✓")
+      + "｜⑧静态条目 clqz_p5a/p5b/bbfs_p5a = " + k.spec.statC1 + "/" + k.spec.statC2 + "/" + k.spec.statA
+      + "（须 0/0/0）、bbfs_p5b 仍在 = " + k.spec.keepB
+      + "、规则 bbfs/clqz = " + k.spec.rBbfs + "/" + k.spec.rClqz;
+  } catch (e) { n582 = "ERR " + e.message; }
+  add("C582", "达妮娅两套p5触发面=实际附加(J-94-b姊妹/v530)", c582, n582);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

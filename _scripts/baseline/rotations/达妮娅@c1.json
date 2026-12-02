@@ -257,8 +257,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 335398,
-  "cumRaw": 335397.556,
+  "cum": 336677,
+  "cumRaw": 336676.564,
   "hits": [
    {
     "sid": "变01",
@@ -574,8 +574,9 @@
    {
     "sid": "r11",
     "idx": 23,
-    "dmg": 8526.725,
+    "dmg": 8953.061,
     "buffIds": [
+     "bbfs_p5a",
      "da_c1_cdm",
      "da_echo_atk",
      "dania_etch_elem",
@@ -585,8 +586,9 @@
    {
     "sid": "r11",
     "idx": 24,
-    "dmg": 8526.725,
+    "dmg": 8953.061,
     "buffIds": [
+     "bbfs_p5a",
      "da_c1_cdm",
      "da_echo_atk",
      "dania_etch_elem",
@@ -596,8 +598,9 @@
    {
     "sid": "r11",
     "idx": 25,
-    "dmg": 8526.725,
+    "dmg": 8953.061,
     "buffIds": [
+     "bbfs_p5a",
      "da_c1_cdm",
      "da_echo_atk",
      "dania_etch_elem",
