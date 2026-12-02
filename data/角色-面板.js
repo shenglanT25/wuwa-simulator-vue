@@ -23,7 +23,13 @@ window.DATA_CHARS = {
   lok:{ name:"洛可可",  atk:375, crit:0.05, cdm:1.5, multi:"普攻/重击", elem:"湮灭", role:"副C", wtype:"臂铠" ,"life":12250,"def":1197},
   jin: { name:"今汐",    atk:412, crit:0.05, cdm:1.5, multi:"共鸣技能",  elem:"衍射", role:"主C", wtype:"长刃" ,"life":10825,"def":1258},
   qing:{ name:"清宵", atk:462, crit:0.05, cdm:1.5, multi:"主力输出（集", elem:"气动", role:"主力输出", wtype:"迅刀" , effects:["集谐·偏移"] ,"life":10300,"def":1112},
-  da:{ name:"达妮娅", atk:425, crit:0.05, cdm:1.5, multi:"副C/辅助（", elem:"热熔", role:"副C/辅", wtype:"音感仪" , effects:["集谐·偏移"] ,"life":11025,"def":1148},
+  // ★ v521（J-84 达妮娅部分）：**删掉 `effects:["集谐·偏移"]`** —— 达妮娅的原文（1211.json skill[2] 共鸣回路）
+  //   是「处于共鸣模态·集谐时…**以下技能**造成伤害时，可为目标附加【集谐·偏移】…同一技能对同一目标2秒内只能触发1次」，
+  //   带**模态门** + **11 条技能名单** + **2 秒 ICD**；而 `CHARS[].effects` 是「**全体技能、无条件**都挂」的强断言
+  //   （v515/J-82 对折枝就是这么判的）⇒ 这里属于误挂，删掉后由技能级 `offsetModeIn:"集谐"`（11 条）承载。
+  //   `offsetIcd:2` = 原文「同一技能对同一目标2秒内只能触发1次」的窗口（引擎 `TL.applyEffects` 读它）。
+  //   ★ 清宵的 `effects:["集谐·偏移"]` **保留**（她的原文是无模态门、无技能名单的全称句，见 skill[9]）。
+  da:{ name:"达妮娅", atk:425, crit:0.05, cdm:1.5, multi:"副C/辅助（", elem:"热熔", role:"副C/辅", wtype:"音感仪" , offsetIcd:2 ,"life":11025,"def":1148},
   mo:{ name:"莫宁", atk:287, crit:0.05, cdm:1.5, multi:"辅助/治疗（", elem:"热熔", role:"辅助/治", wtype:"长刃" ,"life":15375,"def":1356},
   zhe: { name:"折枝",    atk:375, crit:0.05, cdm:1.5, multi:"协同/普攻", elem:"冷凝", role:"副C", wtype:"音感仪" ,"life":12250,"def":1197},
 };

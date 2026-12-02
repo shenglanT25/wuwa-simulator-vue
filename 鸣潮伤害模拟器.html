@@ -7730,7 +7730,18 @@
     };
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
     //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
-    // ★ v397 迁移批 1：第 8 参 `zf`（赞妮旧焰光状态对象）已删除 —— 现在只剩 mechMap（声明侧）。
+    // ★ v521（J-84 达妮娅部分）：偏移的「同一技能同一目标 N 秒 1 次」窗口表 ——
+    //   挂在 `targetState` 的**非枚举**属性上：不进 `JSON.stringify`（指纹行 / 诊断面板 / `stateSnap` 都看不见），
+    //   也不参与任何比较；一次模拟一个 `targetState`，所以窗口天然按「场」重置。
+    function _offIcdMapOf(ts) {
+      if (!ts) return Object.create(null);
+      if (!Object.prototype.hasOwnProperty.call(ts, "__offIcd")) {
+        Object.defineProperty(ts, "__offIcd", {
+          value: Object.create(null), enumerable: false, writable: true, configurable: true,
+        });
+      }
+      return ts.__offIcd;
+    }
     TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap, teamHasFX, hooksExt) {
       var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
@@ -7784,6 +7795,29 @@
       //     **异常效应**（霜渐/光噪/虚湮…）是**层数**模型，一次施放里多来源各附加 N 层是合法的
       //     （洛瑟菈【胶卷】一次追加 2 次霜渐），不许并。
       var _offDone = {};
+      // ★ v521（J-84 达妮娅部分）：**偏移的「同一技能对同一目标 N 秒内只能触发1次」** ——
+      //   原文 1211.json skill[2] 共鸣回路·共鸣模态·集谐：「以下技能造成伤害时，可为目标附加【集谐·偏移】，
+      //   刷新目标【集谐·干涉】的持续时间，**同一技能对同一目标2秒内只能触发1次**。」
+      //   窗口值由**数据侧**声明（`DATA_CHARS[<键>].offsetIcd`，达妮娅 = 2；爱弥斯同族 3 秒留后续批）。
+      //   · 键 = 施放者 + **技能 code**（原文是「同一**技能**」；不同技能各算各的，所以 a04@1s + a14@2s 仍是两次）；
+      //   · 作用面 = 本次施放的**全部偏移**（四个来源同一技能同一拍，本来就该一起被挡）；
+      //   · 存储 = `targetState` 上一个**非枚举**属性（`__offIcd`）⇒ 不进指纹行/诊断 JSON，天然随一次模拟重置；
+      //   · 没声明 `offsetIcd` 的角色（含清宵）**一位不变** —— 她的原文只有「每次技能对同一目标只能触发1次」，
+      //     没有时间窗口（v516 已按「每次施放一次」落地）。
+      var _offIcd = Number((CHARS[ev.chr] || {}).offsetIcd) || 0;
+      if (_offIcd > 0 && targetState) {
+        var _offSk = String((sd && sd.code) || ev.skill || "");
+        var _offMap = _offIcdMapOf(targetState);
+        var _offKey = String(ev.chr) + "|" + _offSk;
+        var _offNow = ev.t || 0;
+        var _offLast = _offMap[_offKey];
+        if (_offLast != null && (_offNow - _offLast) < _offIcd) {
+          // 窗口内再次施放同一技能 ⇒ 本次施放**不附加偏移**（其余效应照旧；≠ 「已附加」，账本也不记）
+          list = list.filter(function (x) { return !OFFSET_MECH[x[0]]; });
+        } else {
+          _offMap[_offKey] = _offNow;
+        }
+      }
       for (var k = 0; k < list.length; k++) {
         var eff = list[k][0], n = list[k][1];
         // ★ v403：霜冻替换（原文「绯雪处于编队时…对目标附加【霜渐效应】时，改为附加【霜冻效应】」）

@@ -3886,7 +3886,9 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ensureChar('da');
       var cfg=ECHO_CONFIG['da']=ECHO_CONFIG['da']||{};
-      function one(chain){cfg.chain=chain;cfg.mode='集谐';return runSimulation([{t:1,chr:'da',skill:'a01',mult:null,times:1,res:0,note:''}]);}
+      // ★ v521：要用**原文 11 条名单里的技能**（a04 = 普攻·布景之形第4段）—— a01 不在名单里，
+      //   集谐模态下也不附加【集谐·偏移】（旧写法能过是因为 CHARS.effects 误挂，v521 已撤）。
+      function one(chain){cfg.chain=chain;cfg.mode='集谐';return runSimulation([{t:1,chr:'da',skill:'a04',mult:null,times:1,res:0,note:''}]);}
       var a=one(1), b=one(2);
       var ha=a.hits[0], hb=b.hits[0];
       return JSON.stringify({a:ha.buffIds.filter(function(x){return /da_c2_harm/.test(x);}).length,
@@ -30023,7 +30025,13 @@ ${INJ}
       var out = {};
       out.zhe = { a01: off('a01'), e01: off('e01'), r1: off('r1') };
       out.qing = off('a01','清宵');
-      out.da = off('a01','达妮娅');
+      // ★ v521：达妮娅的合法通路 = **集谐模态 + 原文 11 条名单里的技能**（a04 是「普攻·布景之形第4段」）；
+      //   a01 不在名单里 ⇒ 挂不上（改前靠 CHARS.effects 误挂才 1）。
+      var dc = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var dm = dc.mode; dc.mode = '集谐';
+      out.da = off('a04','达妮娅');
+      out.daA01 = off('a01','达妮娅');
+      dc.mode = dm; if (dm === undefined) delete dc.mode;
       out.effZhe = (DATA_CHARS.zhe && DATA_CHARS.zhe.effects) || null;
       out.effQing = (DATA_CHARS.qing && DATA_CHARS.qing.effects) || null;
       out.effDa = (DATA_CHARS.da && DATA_CHARS.da.effects) || null;
@@ -30035,16 +30043,17 @@ ${INJ}
       return JSON.stringify(out);
     })()`));
     c567 = o.zhe.a01 === 0 && o.zhe.e01 === 0 && o.zhe.r1 === 0
-      && o.qing === 1 && o.da === 1
+      && o.qing === 1 && o.da === 1 && o.daA01 === 0
       && !o.effZhe
       && Array.isArray(o.effQing) && o.effQing.indexOf('集谐·偏移') >= 0
-      && Array.isArray(o.effDa) && o.effDa.indexOf('集谐·偏移') >= 0
+      // ★ v521：达妮娅的 `CHARS.effects` 也删了（原文带模态门 + 11 条技能名单，不是全称句）
+      && o.effDa === null
       && o.zheOff.length === 0
       && o.c2 === 0;
     n567 = "①折枝命中后偏移层数 a01=" + o.zhe.a01 + " e01=" + o.zhe.e01 + " r1=" + o.zhe.r1 + "（须全 0；改前 1）"
       + "｜②DATA_CHARS：折枝.effects=" + JSON.stringify(o.effZhe) + "、清宵=" + JSON.stringify(o.effQing) + "、达妮娅=" + JSON.stringify(o.effDa)
       + "｜③折枝技能里挂附加的码=" + (o.zheOff.length ? o.zheOff.join("/") : "无")
-      + "｜④反证：清宵命中偏移=" + o.qing + "、达妮娅命中偏移=" + o.da + "（须各 1）"
+      + "｜④反证：清宵命中偏移=" + o.qing + "、达妮娅(集谐+a04)偏移=" + o.da + "、达妮娅(集谐+a01 非名单)=" + o.daA01 + "（须 1 / 1 / 0）"
       + "｜⑤达妮娅C2 被折枝点亮=" + o.c2 + " 条（须 0）";
   } catch (e) { n567 = "ERR " + e.message; }
   add("C567", "折枝CHARS级偏移误挂已删(J-82/v515)", c567, n567);
@@ -30114,7 +30123,7 @@ ${INJ}
       && o.twice.n === 2 && o.twice.stacks === 1
       && o.recast.n === 2 && o.recast.until === 55
       && o.enter.n === 0 && o.enter.stacks === 0
-      && o.daA04.n === 1 && o.daE01.n === 1
+      && o.daA04.n === 1 && o.daE01.n === 0
       && o.c4.n === 1 && c4ids.every(function (id) { return o.c4.ids.indexOf(id) >= 0; })
       && Array.isArray(o.effQing) && o.effQing.indexOf("集谐·偏移") >= 0
       && o.vals.join("|") === wantVals.join("|")
@@ -30122,7 +30131,7 @@ ${INJ}
     n568 = "①z01十段 附加=" + o.z01.n + " 层=" + o.z01.stacks + "、a01次数5 附加=" + o.a01x5.n
       + "（须各 1）｜②再次施放 3s=" + o.twice.n + " 条、30s=" + o.recast.n + " 条且 until=" + o.recast.until
       + "（须 2 / 2 / 55 = 窗口刷新）｜③进战行 附加=" + o.enter.n + "（须 0）"
-      + "｜④达妮娅集谐模态 a04 双来源 附加=" + o.daA04.n + "（须 1；改前 2）、单来源 e01=" + o.daE01.n
+      + "｜④达妮娅集谐模态 a04 双来源 附加=" + o.daA04.n + "（须 1；改前 2）、非名单 e01=" + o.daE01.n + "（v521 起 0）"
       + "｜⑤清宵4链 a01 buffIds=" + o.c4.ids.filter(function (x) { return c4ids.indexOf(x) >= 0; }).join("/")
       + "、四条 zone:value=" + o.vals.join(" ")
       + "｜⑥DATA_CHARS.qing.effects=" + JSON.stringify(o.effQing)
@@ -30452,6 +30461,84 @@ ${INJ}
       + "｜⑥轴级输入 测后恢复=" + k.back + "（须 1）";
   } catch (e) { n572 = "ERR " + e.message; }
   add("C572", "清宵怒涛海啸额外+1心识锁定(J-90/v520)", c572, n572);
+
+  // ============================================================
+  //  C573 · v521（J-84 达妮娅部分）：【集谐·偏移】的**适用模态 / 技能范围 / 同一技能同一目标 2 秒 1 次**
+  //    原文（`1211.json` skill[2] 共鸣回路「天衣无缝」·共鸣模态·集谐，逐字）：
+  //      「处于共鸣模态·集谐时，获得以下效果：
+  //        ·以下技能造成伤害时，可为目标附加【集谐·偏移】，刷新目标【集谐·干涉】的持续时间，
+  //          **同一技能对同一目标2秒内只能触发1次**。
+  //        变奏技能久疏问候！、变奏技能轻叩门扉、共鸣解放帷幕终景·布景之形、共鸣解放帷幕终景·幻灭之形、蚀域、
+  //        普攻·布景之形第3段、普攻·布景之形第4段、普攻·幻灭之形第3段、普攻·幻灭之形第4段、
+  //        空中攻击·幻灭之形第3段、空中攻击·幻灭之形第4段。」
+  //    ★ 改前实测（报告 §2）：`CHARS.达妮娅.effects = ["集谐·偏移"]` 是**无条件、全技能**的强断言
+  //      ⇒ 任何技能、任何模态都挂（a01/e01/z01 也挂、聚爆模态也挂），且**没有 2 秒窗口**（同技能 1 秒内连打两次 = 2 次）。
+  //    ① 技能范围：11 条名单（变01/变11/r21/r31/r11/a03/a04/a13/a14/空13/空14）各 1 次；
+  //       不在名单的 a01/a02/e01/z01/r1 ⇒ **0**（技能级 `offsetModeIn:"集谐"` 承载，角色级 effects 已删）
+  //    ② 模态门：聚爆模态 / 未设模态 ⇒ 全 0
+  //    ③ 2 秒 ICD：同技能 1s 内两次 ⇒ **1**；隔 3s ⇒ **2**；不同技能 1s 内 ⇒ **2**（原文是「同一**技能**」）
+  //    ④ 清宵不受影响：她**没有** `offsetIcd`（原文只有「每次技能对同一目标只能触发1次」，v516 已落地）⇒ 同技能 1s 内两次仍是 2 次
+  //    ⑤ 数据面：`DATA_CHARS.da.offsetIcd === 2`、`da.effects` 已删、`qing.effects` 仍在
+  //    ⑥ 实现面：ICD 窗口表挂在 `targetState` 的**非枚举**属性上 ⇒ `Object.keys(targetState)` 里看不到（不进指纹/诊断）
+  // ============================================================
+  let c573 = false, n573 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅','清宵'].forEach(ensureChar);
+      var n = 0, _add = Set.prototype.add;
+      Set.prototype.add = function(v){ if (String(v) === '集谐·偏移') n++; return _add.apply(this, arguments); };
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function probe(rows, mode){
+        var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+        var bak = cfg.mode;
+        if (mode == null) delete cfg.mode; else cfg.mode = mode;
+        n = 0;
+        var r = runSimulation(rows, null);
+        cfg.mode = bak;
+        return { n: n, keysHidden: Object.keys(r.targetState || {}).indexOf('__offIcd') < 0 };
+      }
+      var out = {};
+      // r31 单独看：它本体一击 + 开【蚀域】后每次 r11 都是**不同的技能**（原文名单里也各算一条）⇒ 总数 > 1 正常
+      var list = ['变01','变11','r21','r11','a03','a04','a13','a14','空13','空14'];
+      out.list = list.map(function(sid){ return probe([mk(1,'达妮娅',sid)], '集谐').n; });
+      out.r31 = probe([mk(1,'达妮娅','r31')], '集谐').n;
+      var non = ['a01','a02','e01','z01','r1'];
+      out.non = non.map(function(sid){ return probe([mk(1,'达妮娅',sid)], '集谐').n; });
+      out.bj = ['变01','r21','a04','a01'].map(function(sid){ return probe([mk(1,'达妮娅',sid)], '聚爆').n; });
+      out.none = ['a04','a01','r21'].map(function(sid){ return probe([mk(1,'达妮娅',sid)], null).n; });
+      var w = probe([mk(1,'达妮娅','a04'), mk(2,'达妮娅','a04')], '集谐');
+      out.icd1s = w.n; out.hidden = w.keysHidden;
+      out.icd3s = probe([mk(1,'达妮娅','a04'), mk(4,'达妮娅','a04')], '集谐').n;
+      out.icdDiff = probe([mk(1,'达妮娅','a04'), mk(2,'达妮娅','a14')], '集谐').n;
+      // 清宵：没有 offsetIcd ⇒ 同技能 1s 内两次 = 2（「每次施放 1 次」）
+      out.qing1s = probe([mk(1,'清宵','a01'), mk(2,'清宵','a01')], null).n;
+      out.spec = {
+        daIcd: (DATA_CHARS.da || {}).offsetIcd,
+        daEff: (DATA_CHARS.da || {}).effects === undefined ? 'undefined' : JSON.stringify((DATA_CHARS.da||{}).effects),
+        qingEff: JSON.stringify((DATA_CHARS.qing || {}).effects),
+        qingIcd: (DATA_CHARS.qing || {}).offsetIcd === undefined ? 'undefined' : (DATA_CHARS.qing||{}).offsetIcd,
+      };
+      Set.prototype.add = _add;
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const sum = (arr) => arr.reduce(function (a, b) { return a + b; }, 0);
+    c573 = k.list.length === 10 && k.list.every(function (x) { return x === 1; }) && k.r31 >= 2
+      && k.non.every(function (x) { return x === 0; })
+      && k.bj.every(function (x) { return x === 0; })
+      && k.none.every(function (x) { return x === 0; })
+      && k.icd1s === 1 && k.icd3s === 2 && k.icdDiff === 2 && k.hidden === true
+      && k.qing1s === 2
+      && k.spec.daIcd === 2 && k.spec.daEff === 'undefined'
+      && String(k.spec.qingEff).indexOf('集谐·偏移') >= 0 && k.spec.qingIcd === 'undefined';
+    n573 = "①名单 10 条单发技能附加=" + k.list.join("/") + "（须全 1，合计 " + sum(k.list) + "）、r31 本体+蚀域=" + k.r31 + "（须 ≥2）"
+      + "｜②非名单 a01/a02/e01/z01/r1=" + k.non.join("/") + "（须全 0）"
+      + "｜③聚爆=" + k.bj.join("/") + "、无模态=" + k.none.join("/") + "（须全 0）"
+      + "｜④2s ICD 同技能1s=" + k.icd1s + " 隔3s=" + k.icd3s + " 不同技能1s=" + k.icdDiff + "（须 1/2/2；窗口表不进 key=" + k.hidden + "）"
+      + "｜⑤清宵同技能1s=" + k.qing1s + "（须 2 = 无 ICD）"
+      + "｜⑥数据 da.offsetIcd=" + k.spec.daIcd + " da.effects=" + k.spec.daEff + " qing.effects=" + k.spec.qingEff + " qing.offsetIcd=" + k.spec.qingIcd;
+  } catch (e) { n573 = "ERR " + e.message; }
+  add("C573", "达妮娅集谐偏移模态/范围/2s(J-84/v521)", c573, n573);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
