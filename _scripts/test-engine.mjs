@@ -32502,6 +32502,81 @@ ${INJ}
       + "｜⑩反向摘 defeat 规则 封存=" + k.revD.seal.length + " 轨迹=" + k.revD.trail + "（须 0/1）、还原=" + k.kept;
   } catch (e) { n592 = "ERR " + e.message; }
   add("C592", "爱弥斯C1轨迹封存·聚爆(J-109/v545:击败带轨迹目标→下次直伤把层数带到命中目标,链0无)", c592, n592);
+
+  // ============================================================
+  //  C593 · v546（J-109）：**现状护栏** —— 【震谐轨迹】在引擎里是**角色侧**（爱弥斯 `res.trail`），
+  //    不是目标侧；因此 C1「轨迹封存·震谐」（原文要求「被击败目标」→「命中目标」两个不同目标的量）
+  //    **不能**用这份共享 res 硬接（112 号 §7.67 的登记，本批只取证不改码）。
+  //    护栏三条（谁把震谐轨迹改成目标侧、或偷偷接上震谐封存，这条会红 ⇒ 逼着重审登记）：
+  //      ① 单怪：琳奈 a51（挂【震谐·偏移】）+ 谐1（处决 → 响应【震谐·干涉】）⇒ `res.trail = 10`，
+  //         而 `targetState` 里**没有**「震谐轨迹」这个键（只有 震谐·偏移 / 震谐·干涉 / cd:*）；
+  //      ② 多怪：A 带 10 层被爱弥斯直伤击败 → S2 转火把 `targetState` 清空（clears ≥ 1），
+  //         但 `res.trail` **仍是 10**（角色侧不被转火清零）⇒ 读它分不清 A/B 两只怪（误触发与错量都在这里）；
+  //      ③ 数据面：`trailSave*`（C1 封存）只写在 `mode === '聚爆'` 的规则里；`res` 里没有震谐侧的封存字段。
+  //    ⚠ 这不是「功能验收」，是**建模边界的证据锁**：真接时要先做「震谐轨迹目标侧迁移」独立批（§7.67）。
+  // ============================================================
+  let c593 = false, n593 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','琳奈'].forEach(function(k){ ensureChar(k); });
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = cA.mode;
+      cA.mode = '震谐'; cA.chain = 1;
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      var out = {};
+      try {
+        // ① 单怪
+        var r1 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','a01',0.0001)], { hgV: 100 });
+        var m1 = (r1.mech||{})['爱弥斯'] || {};
+        out.one = { trail: m1.trail, until: m1.trailUntil,
+          tsKeys: Object.keys(r1.targetState||{}),
+          hasTsTrail: Object.prototype.hasOwnProperty.call(r1.targetState||{}, '震谐轨迹') };
+        // ② 多怪：A 带 10 层被杀 → 转 B
+        Mon.setQueue([{hp: 200000, name:'A'}, {hp: 1e9, name:'B'}]);
+        Mon.setMode(0); Mon.resetRun();
+        var r2 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)], { hgV: 100 });
+        var m2 = (r2.mech||{})['爱弥斯'] || {};
+        out.multi = { trail: m2.trail,
+          kills: (r2.mon&&r2.mon.kills||[]).map(function(k){ return [k.t, k.chr, k.name]; }),
+          clears: (r2.mon&&r2.mon.clears||[]).length,
+          tsKeys: Object.keys(r2.targetState||{}),
+          hasTsTrail: Object.prototype.hasOwnProperty.call(r2.targetState||{}, '震谐轨迹') };
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        // ③ 数据面
+        var st = window.DATA_STATES['爱弥斯'] || {};
+        var resKeys = Object.keys(st.res || {});
+        var sealRules = (st.rules||[]).filter(function(r){
+          return JSON.stringify(r).indexOf('trailSave') >= 0;
+        });
+        out.data = { resKeys: resKeys,
+          zxSaveKeys: resKeys.filter(function(k){ return /trailSave/.test(k) && /Zx|Zhenxie|震谐/.test(k); }),
+          sealRules: sealRules.length,
+          sealZy: sealRules.filter(function(r){ return String(r.if||'').indexOf("mode === '聚爆'") >= 0; }).length,
+          tsTrailWriters: (st.rules||[]).filter(function(r){
+            var t = r.target || null;
+            return t && String(t.name) === '震谐轨迹';
+          }).length,
+          bloomTrailEffect: (st.bloomTrail||[]).map(function(b){ return b.effect; }),
+        };
+      } finally { if (bak == null) delete cA.mode; else cA.mode = bak; }
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const ok1 = k.one.trail === 10 && k.one.until === 32 && k.one.hasTsTrail === false;
+    const ok2 = k.multi.trail === 10 && k.multi.kills.length === 1 && k.multi.clears >= 1
+      && k.multi.hasTsTrail === false && k.multi.tsKeys.length === 0;
+    const ok3 = k.data.zxSaveKeys.length === 0 && k.data.sealRules === 3 && k.data.sealZy === 3
+      && k.data.tsTrailWriters === 0
+      && JSON.stringify(k.data.bloomTrailEffect) === JSON.stringify(['聚爆效应']);
+    c593 = ok1 && ok2 && ok3;
+    n593 = "①角色侧 轨迹=" + k.one.trail + "（until " + k.one.until + "）、targetState 有震谐轨迹键=" + k.one.hasTsTrail
+      + "（键：" + k.one.tsKeys.join("/") + "）｜②转火 A死 kills=" + JSON.stringify(k.multi.kills)
+      + "、clears=" + k.multi.clears + "、res.trail 仍=" + k.multi.trail + "（须 10 = 分不清 A/B）"
+      + "、targetState 全清=" + (k.multi.tsKeys.length === 0) + "｜③数据面 震谐侧封存字段=" + k.data.zxSaveKeys.length
+      + "、封存规则 " + k.data.sealZy + "/" + k.data.sealRules + " 带聚爆门、震谐轨迹 target 写入点=" + k.data.tsTrailWriters
+      + "、bloomTrail=" + JSON.stringify(k.data.bloomTrailEffect);
+  } catch (e) { n593 = "ERR " + e.message; }
+  add("C593", "现状护栏·震谐轨迹=角色侧(J-109/v546:C1封存·震谐不可共享res硬接,登记112 §7.67)", c593, n593);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
