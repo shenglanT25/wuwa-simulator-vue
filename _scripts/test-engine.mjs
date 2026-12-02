@@ -32416,9 +32416,12 @@ ${INJ}
       try {
         var stA = window.DATA_STATES['爱弥斯'];
         var rs = stA.rules || [];
-        var rd = rs.filter(function(r){ return r.on === 'defeat' && r.if && r.if.indexOf('trailSaveCd') >= 0; });
-        var rc = rs.filter(function(r){ return r.take && r.take.trailSave; });
-        var rx = rs.filter(function(r){ return r.on === 'hit' && r.phase === 'pre' && r.clear && r.clear.indexOf('trailSave') >= 0; });
+        //    ★ v548（B2）：震谐侧加了**同构的三条**（共用同一组 res）⇒ 形状按**模态门**过滤，
+        //      本测试只管聚爆侧那三条（震谐侧由 C594 守），计数仍是 1/1/1。
+        function _blast(r){ return String((r && r.if) || '').indexOf("mode === '聚爆'") >= 0; }
+        var rd = rs.filter(function(r){ return r.on === 'defeat' && _blast(r) && r.if.indexOf('trailSaveCd') >= 0; });
+        var rc = rs.filter(function(r){ return r.take && r.take.trailSave && _blast(r); });
+        var rx = rs.filter(function(r){ return r.on === 'hit' && _blast(r) && r.phase === 'pre' && r.clear && r.clear.indexOf('trailSave') >= 0; });
         o.shape = { n: rs.length, d: rd.length, c: rc.length, x: rx.length,
           res: ['trailSave','trailSaveUntil','trailSaveCd'].filter(function(k){ return !!stA.res[k]; }).length,
           spec: rc[0] ? { iff: rc[0].if, target: rc[0].target, set: rc[0].set } : null,
@@ -32538,10 +32541,13 @@ ${INJ}
         out.one = { stacks: t1 ? t1.stacks : null, until: t1 ? t1.until : null,
           resTrail: m1.trail, resTrailUntil: m1.trailUntil,
           aimTrail: (r1.aim || {}).trail, peak: (r1.aim || {}).peak };
-        // ② 多怪：A 带 10 层被杀 → B
+        // ② 多怪：A 带 10 层，被**队友**（漂泊者-导电）击败 → B
+        //    ★ v548（B2）起「爱弥斯自己击杀」会武装封存、下一击把层数带到 B（那是 C594 的正向行为）
+        //      ⇒ 这里验的是「S2 转火把目标侧轨迹清掉」，所以用队友击杀（evChr 不是自己 ⇒ 不武装封存）。
+        ensureChar('漂泊者-导电');
         Mon.setQueue([{hp: 200000, name:'A'}, {hp: 1e9, name:'B'}]);
         Mon.setMode(0); Mon.resetRun();
-        var r2 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)], { hgV: 100 });
+        var r2 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'漂泊者-导电','a01',1e6), mk(9,'爱弥斯','a01',0.0001)], { hgV: 100 });
         var t2 = r2.targetState['震谐轨迹'] || null;
         out.multi = { stacks: t2 ? t2.stacks : 0, hasKey: !!t2,
           kills: (r2.mon&&r2.mon.kills||[]).length, clears: (r2.mon&&r2.mon.clears||[]).length,
@@ -32588,8 +32594,9 @@ ${INJ}
       && k.multi.aimTrail === 0 && k.multi.peak === 10;
     const ok3 = k.cap3[0] === 30 && k.cap6[0] === 60 && k.cap3[2] === 30 && k.cap6[2] === 60;
     const ok4 = k.data.hasTrailKey === false && k.data.hasUntilKey === false
-      && k.data.writers === 2 && k.data.setTrailRules === 0
-      && k.data.adds.indexOf('chain >= 6 ? 20 : 10') >= 0 && k.data.adds.indexOf('-1e9') >= 0;
+      && k.data.writers === 3 && k.data.setTrailRules === 0
+      && k.data.adds.indexOf('chain >= 6 ? 20 : 10') >= 0 && k.data.adds.indexOf('-1e9') >= 0
+      && k.data.adds.indexOf('removed') >= 0;
     c593 = ok1 && ok2 && ok3 && ok4;
     n593 = "①单怪 目标侧=" + k.one.stacks + "（until " + k.one.until + "）、res.trail=" + k.one.resTrail
       + "（须 undefined）、视图=" + k.one.aimTrail + "/峰值" + k.one.peak
@@ -32597,9 +32604,154 @@ ${INJ}
       + "（须 0 = S2 清掉，旧实现残留 10）、视图=" + k.multi.aimTrail + "（须 0）、峰值仍=" + k.multi.peak
       + "｜③上限 3链=" + k.cap3[0] + "/6链=" + k.cap6[0] + "（须 30/60，峰值同）"
       + "｜④数据面 res 有 trail=" + k.data.hasTrailKey + "（须 false）、写入点=" + k.data.writers
-      + "（须 2 = 获得+消耗）、add=" + JSON.stringify(k.data.adds) + "、过期 set 规则=" + k.data.setTrailRules + "（须 0）";
+      + "（须 3 = 获得+消耗+封存）、add=" + JSON.stringify(k.data.adds) + "、过期 set 规则=" + k.data.setTrailRules + "（须 0）";
   } catch (e) { n593 = "ERR " + e.message; }
   add("C593", "震谐轨迹按目标记录·防回归(J-109/B1 v547:响应写目标侧10/30s、转火清零、上限30-60、res无trail)", c593, n593);
+
+  // ============================================================
+  //  C594 · v548（J-109 · B2）：爱弥斯 C1「轨迹封存·震谐」
+  //    原文（_scripts\_appfeng-cache\1210.json 的 mingzuo[0]「如金粉般洒落的初煦」震谐那一半，逐字）：
+  //      「处于共鸣模态·震谐时，爱弥斯自身施放的技能直接造成的伤害击败被附加震谐轨迹状态的敌人时，
+  //        获得轨迹封存·震谐状态，持续10秒。…保留击败目标被附加震谐轨迹的最高层数。
+  //        爱弥斯下一次自身施放的技能直接造成的伤害立即为命中目标附加对应层数的震谐轨迹，
+  //        最高可叠加至当前目标的震谐轨迹层数上限，同时清除轨迹封存·震谐状态，1秒内无法再次获得。」
+  //    ★ 与 v545 的聚爆侧**逐行同构**，差别只在模态门与载荷（targetState 里的震谐轨迹，v547 的 B1 已迁到目标侧）。
+  //    ★ 击杀用**校准倍率**（先量 a01 每单位倍率的伤害，再乘到刚好够血）：直接用 1e6 会让溢出
+  //      按 MON_MODE=0 灌给下一只怪（B 只有 500 血会被连带打死，实测踩过）。
+  //    ★ 「进战」是伪技能行（倍率 0、不产生命中，见 C397）⇒ 那一拍既不消费封存，下一次真直伤才搬。
+  //    ★ 血量口径：A 用固定 20 万（不能用「总伤+1」—— 造轨迹要打一发【谐1】处决，它的伤害走**效应账**，
+  //      会把 A 提前打死，`killSrc` 变成 eff ⇒ 封存不武装。第一版踩过，实测 kills=[[2,琳奈,eff,A]]）。
+  //    十组判据（每组都能被「摘掉那条规则 / 去掉那道门」反向打红）：
+  //      ① 形状：震谐侧三条规则各 1（defeat / take / pre-clear）且都带震谐模态门；消费写震谐轨迹、add 为 removed
+  //      ② 主行为：A 带 10 层被爱弥斯直伤击败 → 下一次直伤把 10 层附加到 B，且只加一次
+  //      ③ 链 0：同轴一层不搬（chainMin 1）
+  //      ④ 队友击杀：不获得（evChr 必须是自己）
+  //      ⑤ 冷却：消费后 1 秒内再击败不再获得（明细只有 1 条）；1 秒外可（明细 2 条）
+  //      ⑥ C6：上限 60（同轴记 10 层 ⇒ 说明口径是「上层上限」不是「改数值」）
+  //      ⑦ 到期：击败后 20 秒（窗口 10 秒）再打 ⇒ 不附加
+  //      ⑧ 进战（mult 0 的伪技能）不吃
+  //      ⑨ **不误触发聚爆**：震谐同轴里聚爆轨迹 0 层、aimBlast 不出、轨迹账 0 条；聚爆模态下震谐封存也不触发
+  //      ⑩ **峰值不冒充目标实际层**：轨迹被光翼共奏「消耗全部」清成 0 之后再击败 ⇒ 不获得
+  // ============================================================
+  let c594 = false, n594 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','琳奈','漂泊者-导电'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "var bakMax = HARM_GAUGE.max, bakGain = HARM_GAUGE.gain;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;" +
+      "cA.mode = '震谐'; cA.set = 'clqz';" +
+      "function tre(r){ var t = (r.targetState||{})['震谐轨迹'] || null; return t ? t.stacks : 0; }" +
+      "function pbv(r){ var t = (r.targetState||{})['聚爆效应'] || null; return t ? t.stacks : 0; }" +
+      "function save(r){ var m = (r.mech||{})['爱弥斯'] || {}; return [m.trailSave, m.trailSaveUntil, m.trailSaveCd]; }" +
+      "function seal(r){ return (r.effDetail||[]).filter(function(d){ return d.from === 'aim_trail_save'; }).map(function(d){ return [d.t, d.stacks]; }); }" +
+      "function run1(rows, q){" +
+      "  if (q) { Mon.setQueue(q.map(function(m){ return {hp:m[0], name:m[1]}; })); Mon.setMode(0); Mon.resetRun(); }" +
+      "  var r = runSimulation(rows, null);" +
+      "  if (q) { Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); }" +
+      "  return r;" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var st = window.DATA_STATES['爱弥斯'], rs = st.rules || [];" +
+      "  function zx(r){ return String((r && r.if) || '').indexOf(\"mode === '震谐'\") >= 0; }" +
+      "  var rd = rs.filter(function(r){ return r.on === 'defeat' && zx(r) && String(r.if).indexOf(\"target['震谐轨迹'] > 0\") >= 0; });" +
+      "  var rc = rs.filter(function(r){ return r.take && r.take.trailSave && zx(r); });" +
+      "  var rx = rs.filter(function(r){ return r.on === 'hit' && zx(r) && r.phase === 'pre' && r.clear && r.clear.indexOf('trailSave') >= 0; });" +
+      "  out.shape = { d: rd.length, c: rc.length, x: rx.length, tgt: rc[0] && rc[0].target," +
+      "    iff: rc[0] && rc[0].if, defIf: rd[0] && rd[0].if, chainMin: rd[0] && rd[0].chainMin };" +
+      "  var BUILD = [mk(1,'琳奈','a51'), mk(2,'琳奈','谐1')];" +
+      "  var AHP = 200000;" +
+      "  var Q = [[AHP,'A'],[1e9,'B']];" +
+      "  cA.chain = 1;" +
+      "  var r2 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001), mk(13,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.main = { trail: tre(r2), save: save(r2), seal: seal(r2), kills: (r2.mon&&r2.mon.kills||[]).length };" +
+      "  cA.chain = 0;" +
+      "  var r3 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.c0 = { trail: tre(r3), save: save(r3), seal: seal(r3) };" +
+      "  cA.chain = 1;" +
+      "  var r4 = run1(BUILD.concat([mk(5,'漂泊者-导电','a01',1e6), mk(9,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.ally = { save: save(r4), seal: seal(r4), trail: tre(r4) };" +
+      //      直接用 1e6 会把溢出按 MON_MODE=0 灌给下一只怪（B 只有 500 血，会被连带打死，实测踩过）。" +
+      "  /* 校准必须在**同一个队伍上下文**里量：不带 BUILD（琳奈不在队）会少掉队伍 buff，实测 perUnit 21.28 vs 29.3 ⇒ 会打过头、溢出把 B 连带打死 */" +
+      "  var perUnit = (function(){ var t = run1(BUILD.concat([mk(5,'爱弥斯','a01',1)]), [[1e9,'X']]); return (t.hits||[]).filter(function(h){ return h.sid==='a01'; })[0].dmg; })();" +
+      "  /* 冷却这一组用「大血量 + 大倍率」：a01 是多段命中，小血量下第一段杀 A、后面的段会顺手把 B 也打死 */" +
+      "  var BHP = 100000000;" +
+      "  var multKillA2 = 20000000 / perUnit * 1.05;" +
+      "  var multKillB2 = BHP / perUnit * 1.15;" +
+      "  var QA = [[20000000,'A'],[BHP,'B'],[1e9,'C']];" +
+      "  var r5a = run1(BUILD.concat([mk(5,'爱弥斯','a01',multKillA2), mk(9,'爱弥斯','a01',0.0001)," +
+      "    mk(9.5,'爱弥斯','a01',multKillB2), mk(11,'爱弥斯','a01',0.0001)]), QA);" +
+      "  out.cdIn = { seal: seal(r5a), save: save(r5a), kills: (r5a.mon&&r5a.mon.kills||[]).length };" +
+      "  var r5b = run1(BUILD.concat([mk(5,'爱弥斯','a01',multKillA2), mk(9,'爱弥斯','a01',0.0001)," +
+      "    mk(11,'爱弥斯','a01',multKillB2), mk(13,'爱弥斯','a01',0.0001)]), QA);" +
+      "  out.cdOut = { seal: seal(r5b), save: save(r5b), kills: (r5b.mon&&r5b.mon.kills||[]).length };" +
+      "  cA.chain = 6;" +
+      "  var r6 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.c6 = { trail: tre(r6), save: save(r6), seal: seal(r6) };" +
+      "  cA.chain = 1;" +
+      "  var r7 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(25,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.expire = { trail: tre(r7), save: save(r7), seal: seal(r7) };" +
+      "  var r8 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','进战'), mk(13,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.enter = { save: save(r8), seal: seal(r8), trail: tre(r8) };" +
+      "  var r9 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)]), Q);" +
+      "  out.noBlast = { pb: pbv(r9)," +
+      "    blast: (function(){ var b=(r9.buffs||[]).filter(function(x){ return x.id==='aim_blast_cdm'; })[0]; return b?b.value:null; })()," +
+      "    trailsLog: (r9.trails||[]).length };" +
+      "  cA.mode = '聚爆';" +
+      "  var r9b = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)], [[400,'A'],[1e9,'B']]);" +
+      "  out.blastMode = { save: save(r9b), seal: seal(r9b), zxTrail: tre(r9b) };" +
+      "  cA.mode = '震谐'; cA.chain = 1;" +
+      "  var r10 = run1([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','e01')," +
+      "    mk(9,'爱弥斯','a01',1e6), mk(13,'爱弥斯','a01',0.0001)], [[AHP,'A'],[1e9,'B']]);" +
+      "  out.peak = { save: save(r10), seal: seal(r10), peak: ((r10.aim||{}).peak), trail: tre(r10) };" +
+      "} finally {" +
+      "  HARM_GAUGE.max = bakMax; HARM_GAUGE.gain = bakGain;" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const ok1 = k.shape.d === 1 && k.shape.c === 1 && k.shape.x === 1
+      && k.shape.tgt && k.shape.tgt.name === '震谐轨迹' && k.shape.tgt.add === 'removed'
+      && k.shape.tgt.max === 'chain >= 6 ? 60 : 30' && !k.shape.tgt.effect
+      && String(k.shape.defIf).indexOf("killSrc === 'hit'") >= 0
+      && String(k.shape.defIf).indexOf('evChr === self') >= 0
+      && k.shape.chainMin === 1;
+    const ok2 = k.main.seal.length === 1 && k.main.seal[0][1] === 10 && k.main.trail === 10 && k.main.kills === 1;
+    const ok3 = k.c0.seal.length === 0 && k.c0.save[0] === 0;
+    const ok4 = k.ally.seal.length === 0 && k.ally.save[0] === 0;
+    //    ★ 击杀数 = 2（A@5、B@9.5 或 @11；C 一直活着）
+    const ok5 = k.cdIn.kills === 2 && k.cdIn.seal.length === 1
+      && k.cdOut.kills === 2 && k.cdOut.seal.length === 2 && k.cdOut.seal[1][1] === 10;
+    //    ★ C6 是「层数翻倍」⇒ 一次响应就是 20 层，搬过去的自然是 20（不是 10）
+    const ok6 = k.c6.seal.length === 1 && k.c6.seal[0][1] === 20 && k.c6.trail === 20;
+    const ok7 = k.expire.seal.length === 0 && k.expire.save[0] === 0;
+    const ok8 = k.enter.seal.length === 1 && k.enter.seal[0][0] === 13;
+    //    ★ 反向只认「聚爆模态下**震谐轨迹**没被写」：`aim_trail_save` 这条账两个模态共用
+    //      （聚爆侧 v545 也会写），所以在聚爆模态里看到封存账是正常的 —— 不能拿它当「震谐封存被误触发」。
+    const ok9 = k.noBlast.pb === 0 && k.noBlast.blast === null && k.noBlast.trailsLog === 0
+      && k.blastMode.zxTrail === 0;
+    const ok10 = k.peak.seal.length === 0 && k.peak.save[0] === 0;
+    c594 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10;
+    n594 = "①形状 defeat/take/clear=" + k.shape.d + "/" + k.shape.c + "/" + k.shape.x
+      + "（target=" + JSON.stringify(k.shape.tgt) + "、chainMin=" + k.shape.chainMin + "）"
+      + "｜②主行为 封存明细=" + JSON.stringify(k.main.seal) + "（须 [[9,10]]）、B 轨迹=" + k.main.trail + "、kills=" + k.main.kills
+      + "｜③链0 明细=" + JSON.stringify(k.c0.seal)
+      + "｜④队友击杀 明细=" + JSON.stringify(k.ally.seal)
+      + "｜⑤冷却 冷却内=" + JSON.stringify(k.cdIn.seal) + "（须 1 条）、冷却外=" + JSON.stringify(k.cdOut.seal) + "（须 2 条）"
+      + "｜⑥C6 明细=" + JSON.stringify(k.c6.seal) + " 轨迹=" + k.c6.trail
+      + "｜⑦到期 明细=" + JSON.stringify(k.expire.seal)
+      + "｜⑧进战 明细=" + JSON.stringify(k.enter.seal)
+      + "｜⑨不误触发聚爆 聚爆=" + k.noBlast.pb + " aimBlast=" + k.noBlast.blast + " 轨迹账=" + k.noBlast.trailsLog
+      + "、聚爆模态下 震谐轨迹=" + k.blastMode.zxTrail + "（须 0）" + JSON.stringify(k.blastMode.seal)
+      + "｜⑩峰值 " + k.peak.peak + " 而目标轨迹 " + k.peak.trail + " ⇒ 明细=" + JSON.stringify(k.peak.seal);
+  } catch (e) { n594 = "ERR " + e.message; }
+  add("C594", "爱弥斯C1轨迹封存·震谐(J-109/B2:击败带震谐轨迹目标→下次直伤搬层数,不误触发聚爆)", c594, n594);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
