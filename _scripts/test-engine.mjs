@@ -330,7 +330,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1347 技能", s2.chars === 60 && s2.skills === 1347, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4（雷厉风行三/五段、蹑风追雷、闪避反击）=1347
+  add("C2", "60 角色 / 1348 技能", s2.chars === 60 && s2.skills === 1348, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-106）心 +1「转相」=1348
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -5450,7 +5450,7 @@ export async function runAll() {
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 448 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448（+渊武4、+秋水/莫特斐4）
+    c215 = o.withCast === 449 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；★ v537 心「转相」+1=449
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
@@ -5516,9 +5516,9 @@ export async function runAll() {
     //   漂泊者-导电 e211/e212/e213（千声翻涌空中攻击，与 空14/空15/空16 同一伤害的重复 code）
     //     共鸣技能 → **普攻**（原文「空中短按共鸣技能进行至多6段的空中攻击」→ 动作类型 = 普攻）
     //   净变化：普攻 605→619（+14）、重击 193→180（−13）、共鸣技能 210→209（−1，另 +2 自 z23/z210）
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 619, '共鸣技能': 209, '共鸣解放': 125, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 619, '共鸣技能': 209, '共鸣解放': 126, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
-    c216 = o.n === 1347 && distOk && o.withCast === 448 && o.typesBad.length === 0
+    c216 = o.n === 1348 && distOk && o.withCast === 449 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5650,7 +5650,7 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 448 && o.actBad.length === 0   // v386 B10：440→448 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 449 && o.actBad.length === 0   // v386 B10：440→448；★ v537 +1=449 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
@@ -5907,7 +5907,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1347 && o.withCast === 448   // v386 B10：1343→1347、440→448 && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1348 && o.withCast === 449   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1 && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -12736,7 +12736,7 @@ export async function runAll() {
       && gone.noDecay && gone.c1dmg && gone.c3dmg && gone.burst && gone.crit
       && kept.outroMoved && kept.slotMoved
       && kept.declMod && kept.declSettle && kept.declClear && kept.declRes
-      && st.res.length === 4 && st.rules === 19;
+      && st.res.length === 5   // ★ v537（J-106）：+zxReady（转相解锁标记） && st.rules === 22;   // ★ v537（J-106）：+3 条（z04/z05 置解锁 / 转相消费 / 转相 target 附加 5 层）
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
       + "｜机制分支 `=== 「心」` " + branchSelf + " 处 / `!== 「心」` " + branchOther
       + " 处 / `_cn === 「心」` " + branchDuet + " 处｜角色查找族 " + findKey + " 处"
@@ -31566,6 +31566,72 @@ ${INJ}
       + "｜④C2 同两种子 ⇒ " + k.c2a.after + " / " + k.c2b.after + "（须 100/100，不叠 150%）";
   } catch (e) { n584 = "ERR " + e.message; }
   add("C584", "偏谐值积累50%是加不是设(J-92b/v533)", c584, n584);
+
+  // ============================================================
+  //  C585 · v537（J-106）：心「共鸣解放·转相」= 独立可选轴动作（无直伤 + 解锁前置才附加 5 层电磁）
+  //    原文（1311.json 共鸣回路）：
+  //      ① 「施放重击·应世相·步红尘 或 重击·应世相·镇红尘 后，解锁【共鸣解放·转相】」
+  //      ② 「施放【共鸣解放·转相】后，为附近一定范围内的目标附加 5 层【电磁效应】…」
+  //    ★ 实现走**既有原语**：技能条目 `mult:0 / hits:[0]`（无直伤）；附加由
+  //      `DATA_STATES.心` 的 `target:{name:"电磁效应", add:5, effect:true}` 规则承载（v507 秧秧 C3 同一通路）；
+  //      解锁前置放在规则 `if:"res.zxReady > 0"` ⇒ **不加引擎字段、不进套装白名单的「数据现推」**。
+  //    断言：
+  //      ① 形态：条目存在、mult 0、hits 全 0、castTypes 只含「共鸣解放」；心 rules 里**正好 1 条** target 规则
+  //         （name 电磁效应 / add 5 / effect true / if 含 res.zxReady）
+  //      ② 无直伤：单放转相 → 该行 dmg 0、整轴累计 0
+  //      ③ 未解锁（没打 z04/z05）→ 目标电磁 **0** 层
+  //      ④ 打过 z04 → 转相附加 **5 层**
+  //      ⑤ 一次性：同轴第二次转相 → 仍 **5 层**（不叠到 10）
+  //      ⑥ 不导通解放/套装：转相那行不带 `xin_c2_heavy`（重击倍率）与 `xmzs_p5a/p5b`（套装）
+  // ============================================================
+  let c585 = false, n585 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['心'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var bak = { mode: cfg.mode, chain: cfg.chain };
+      function mk(t,sid){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:''}; }
+      var sk = (window.DATA_SKILLS_DB['心']||[]).filter(function(s){ return s.code === '转相'; })[0] || null;
+      var tr = (window.DATA_STATES['心'].rules||[]).filter(function(r){ return r.target && r.target.name === '电磁效应'; });
+      var shape = sk ? { mult: sk.mult, hits: sk.hits, cast: sk.castTypes, hasApplyEffect: !!sk.applyEffect } : null;
+      var ruleOk = tr.length === 1 && tr[0].target.add === 5 && tr[0].target.effect === true
+        && String(tr[0].if||'').indexOf('zxReady') >= 0 && tr[0].phase === 'afterEffects';
+      function go(rows){
+        cfg.mode = '电磁'; cfg.chain = 0;
+        var r = runSimulation(rows, null);
+        var st = r.targetState || {};
+        var em = st['电磁效应'] ? (st['电磁效应'].stacks || 0) : 0;
+        var zr = (r.hits||[]).filter(function(h){ return h.sid === '转相' || h.code === '转相'; })[0] || null;
+        return { em: em, cum: r.cum, zDmg: zr ? zr.dmg : null, ids: zr ? (zr.buffIds||[]) : [] };
+      }
+      var out = {};
+      try {
+        out.solo  = go([mk(1,'转相')]);
+        out.unl   = go([mk(1,'z04'), mk(3,'转相')]);
+        out.twice = go([mk(1,'z04'), mk(3,'转相'), mk(5,'转相')]);
+      } finally {
+        if (bak.mode == null) delete cfg.mode; else cfg.mode = bak.mode;
+        if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
+      }
+      return JSON.stringify({ shape: shape, ruleOk: ruleOk, out: out });
+    })()`));
+    const sh = o.shape, u = o.out;
+    const noSet = (u.unl.ids.indexOf('xmzs_p5a') < 0) && (u.unl.ids.indexOf('xmzs_p5b') < 0) && (u.unl.ids.indexOf('xin_c2_heavy') < 0);
+    c585 = !!sh && sh.mult === 0 && (sh.hits||[]).every(function(x){ return x === 0; })
+      && JSON.stringify(sh.cast) === '["共鸣解放"]' && sh.hasApplyEffect === false && o.ruleOk === true
+      && u.solo.zDmg === 0 && u.solo.cum === 0 && u.solo.em === 0
+      && u.unl.em === 5
+      && u.twice.em === 5
+      && noSet;
+    n585 = "①形态 mult=" + (sh && sh.mult) + " hits=" + JSON.stringify(sh && sh.hits) + " cast=" + JSON.stringify(sh && sh.cast)
+      + " 无applyEffect=" + (sh && sh.hasApplyEffect === false) + " target规则=" + o.ruleOk
+      + "｜②单放转相 dmg " + u.solo.zDmg + "、整轴 " + u.solo.cum
+      + "｜③未解锁 电磁 " + u.solo.em + " 层（须 0）"
+      + "｜④z04 后 电磁 " + u.unl.em + " 层（须 5）"
+      + "｜⑤同轴再转 " + u.twice.em + " 层（须 5，不叠加）"
+      + "｜⑥不导通套装/重击倍率 " + (noSet ? "✓" : "✗ ids=" + (u.unl.ids||[]).join("/"));
+  } catch (e) { n585 = "ERR " + e.message; }
+  add("C585", "心·转相独立动作·无直伤+解锁5层(J-106/v537)", c585, n585);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
