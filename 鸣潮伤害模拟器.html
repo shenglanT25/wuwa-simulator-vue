@@ -6322,7 +6322,10 @@
         for (const wk in rule.write) {
           if (wk === "harmGauge") {
             const raw = rule.write[wk];
+            // ★ v532（J-92）：`"max*<k>"` = 上限的 k 倍（达妮娅 基础回路 50% / C2 100% 都由它表达）
+            const _mA = /^max\s*\*\s*([0-9.]+)$/.exec(String(raw == null ? "" : raw));
             const v = (raw === "max") ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100)
+              : _mA ? (typeof HARM_GAUGE !== "undefined" ? HARM_GAUGE.max : 100) * Number(_mA[1])
               : Number(_num(raw, env));
             if (!isFinite(v)) continue;
             if (sink && sink.harm) sink.harm.push(v);

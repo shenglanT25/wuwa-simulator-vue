@@ -12395,7 +12395,8 @@ export async function runAll() {
     //     cap3/cap0（r31 → 31s）：都顶到上限（5 / 3）
     // ★ v530：规则 44 → **46**（达妮娅两套 p5 的 `wears` 规则 2 条；静态条目同时删了 3 条，见 C513）
     // ★ v531：47 条（bbfs_p5b 从静态条目改成 wears+hasBuff 窗口规则，见 C583）
-    c352 = o.rules === 47 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v532（J-92）：48 条（集谐偏谐值拆成「基础 50%」+「C2 100%」两条规则）
+  c352 = o.rules === 48 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
       && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
@@ -13624,27 +13625,25 @@ export async function runAll() {
     const A = o.c2, G = o.c0;
     const h1 = A.hits[0], h3 = A.hits.filter(h => h.sid === '谐1')[0];
     const h6 = A.hits.filter(h => h.t === 10)[0], h7 = A.hits.filter(h => h.t === 12)[0];
-    c370 = o.iW >= 0 && o.iA === 2
+    // ★ v532（J-92）：触发面改 `appliedReal` ⇒ `appliedAuto` 规则 0 条（旧 ⑤B 两组随之作废，改为⑥口径断言）
+    c370 = o.iW >= 0 && o.iA === 1
       && near(h1.hg, 100) && h1.harm === true                  // ① 写满 + 谐度+20 本击
       && A.writes === 1 && near(A.jhu, 301)                    // ④ 短轴只写 1 次
       && h3.ex === 1 && !h3.blocked                            // ① 处决成功
       && h6.hg > 0 && h6.hg < 100 && h7.blocked === true       // ② 300 秒冷却内不再写满
       && o.long.writes === 2                                   // ④ 跨过 300 秒 → 第 2 次
-      && G.writes === 0 && G.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ③ 链 0 不写
+      && G.writes === 1 && G.hits[0].hg > 50 && G.hits[0].hg < 60 && G.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ③ 链 0 只写一半（50）⇒ 处决仍不可用
       && o.noWrite.writes === 0 && o.noWrite.hits.filter(h => h.sid === '谐1')[0].blocked === true   // ⑤A
-      && o.autoOn.writes === 1 && o.autoOn.hits.filter(h => h.sid === '谐1')[0].ex === 1               // ⑤B 带 appliedAuto
-      && o.autoOff.writes === 0 && o.autoOff.hits[0].harm === false
-      && o.autoOff.hits.filter(h => h.sid === '谐1')[0].blocked === true                              // ⑤B 摘 appliedAuto
       && o.miss.join('/') === 'write:harmGuage'                // ⑥ 运行时护栏
       && o.back.writes === 1 && o.back.hits.filter(h => h.sid === '谐1')[0].ex === 1;                // 还原
     n370 = "集谐链2：a14 → 偏谐槽 " + h1.hg + "（写满）、谐度+20 本击 " + h1.harm
       + "｜谐1@3 处决 " + (h3.ex ? "成功" : "被挡") + "｜300s 内第二次（t=10）槽只有 " + h6.hg + " → 谐1@12 " + (h7.blocked ? "被挡 ✓" : "还能放 ✗")
-      + "｜**写入次数**：短轴 " + A.writes + " 次、跨 300 秒长轴 " + o.long.writes + " 次、链0 " + G.writes + " 次"
+      + "｜**写入次数**：短轴 " + A.writes + " 次、跨 300 秒长轴 " + o.long.writes + " 次、链0 " + G.writes + " 次（★ v532：链0 = 基础 50%，写 " + G.hits[0].hg + "）"
       + "｜反向自证 A（摘 write 规则）：写 " + o.noWrite.writes + " 次 → 谐1 " + (o.noWrite.hits.filter(h => h.sid === '谐1')[0].blocked ? "被挡 ✓" : "还能放 ✗")
-      + "｜反向自证 B（清空 CHARS.effects 后比对 appliedAuto）：带上 → 写 " + o.autoOn.writes + " 次 / 处决 "
-      + (o.autoOn.hits.filter(h => h.sid === '谐1')[0].ex ? "成功 ✓" : "被挡 ✗")
-      + "；摘掉 → 写 " + o.autoOff.writes + " 次、谐度+20 " + o.autoOff.hits[0].harm
-      + " → 谐1 " + (o.autoOff.hits.filter(h => h.sid === '谐1')[0].blocked ? "被挡 ✓" : "还能放 ✗")
+      + "｜appliedAuto 规则 " + o.iA + " 条（★ v532 起触发面改 appliedReal，须 0）"
+      + "｜旧 B（已废）："
+      + ""
+      + ""
       + "｜护栏 __WRITE_MISS " + (o.miss.join('/') || '空') + "｜还原 " + o.back.writes + " 次 / 处决 " + (o.back.hits.filter(h => h.sid === '谐1')[0].ex ? "成功 ✓" : "失败 ✗");
   } catch (e) { n370 = String(e.message); }
   add("C370", "跨系统写偏谐值槽(次数/冷却/护栏)", c370, n370);
@@ -20656,7 +20655,10 @@ ${INJ}
     const o = JSON.parse(run(`(function(){
       ensureChar('达妮娅');
       var cfg = ECHO_CONFIG['达妮娅'], oc = cfg.chain;
-      var R1 = DATA_STATES['达妮娅'].rules[35], R2 = DATA_STATES['达妮娅'].rules[36];
+      // ★ v532（J-92）：规则下标会因为插条漂移 —— 按**内容**取（找 chainMin 且 buff id 含熵变的两条）
+      var _rs = DATA_STATES['达妮娅'].rules;
+      var R1 = _rs.filter(function(r){ return r.on === 'enter' && String(r.set && r.set.entropyUntil).indexOf('+ 30') >= 0; })[0];
+      var R2 = _rs.filter(function(r){ return r.on === 'enter' && String(r.set && r.set.entropyUntil).indexOf('+ 12') >= 0; })[0];
       var b1 = R1.chainMin, b2 = R2.chainMin;
       function one(chain, kind){
         cfg.chain = chain;
@@ -20779,7 +20781,7 @@ ${INJ}
       ["仇远", 2, 2], ["仇远", 8, 6],                            // 竹照窗口 / 退出淋漓醉墨都是共鸣回路本体（C2 的加深、C6 的 600% 另有门）
       ["赞妮", 4, 6], ["赞妮", 12, 3],                           // 【重燃】【引燃明灯】本体；C6 开关与 C3 消费侧各自有门
                                                                 //   ★ v513：下标 +1 —— 新插的「③b 直接附加 1 层烈阳余烬」在第 3 位（本表按**数组下标**登记，插规则要同步）
-      ["达妮娅", 5, 1], ["达妮娅", 29, 2], ["达妮娅", 33, 6], ["达妮娅", 40, 3], ["达妮娅", 43, 2],
+      ["达妮娅", 5, 1], ["达妮娅", 29, 2], ["达妮娅", 34, 6], ["达妮娅", 41, 3], ["达妮娅", 44, 2],
       ["心", 16, 1],                                             // 「先结算 C1、再清零」——清零是共鸣回路本体
       ["景燃", 1, 3], ["景燃", 3, 1], ["景燃", 3, 2],
       ["卡提希娅", 1, 1],                                        // C1 的清除句：0 链决意层上限=0，摘掉也是空操作
