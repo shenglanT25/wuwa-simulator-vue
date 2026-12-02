@@ -32090,18 +32090,23 @@ ${INJ}
       return JSON.stringify(o);
     })()`));
     const k = o;
+    // ★ v543：轨迹入账拆成两档（补层那笔在规则之前、施放者那笔在事件末）⇒ ① 的增益账是**两条**：
+    //   [t=1, add=1, stacks=1]（补层）+ [t=1, add=1, stacks=2]（a03 自己附加）
     const ok1 = k.one.pb === 2 && k.one.trail === 2 && k.one.until === 31 && k.one.blast === 0.3
-      && k.one.trails.length === 1 && k.one.trails[0][4] === '爱弥斯' && k.one.trails[0][5] === '聚爆效应';
+      && k.one.trails.length === 2 && k.one.trails[0][2] === 1 && k.one.trails[1][2] === 2
+      && k.one.trails[1][4] === '爱弥斯' && k.one.trails[1][5] === '聚爆效应';
     const ok2 = k.duo.pb === 2 && k.duo.trail === 2 && k.duo.blast === 0.6;
-    const ok3 = k.late.pb === 3 && k.late.trail === 3 && k.late.trails.length === 2;
+    const ok3 = k.late.pb === 3 && k.late.trail === 3 && k.late.trails.length === 3;
     const ok4 = k.c6.trail === 4 && k.c6.trails[0][3] === 60;
     const ok5 = k.cap30.trail === 30 && k.cap30.pb === 2 && k.cap30.blast === 0.3
       && k.cap60.trail === 60 && k.cap60.trails[0][3] === 60;
-    const ok6 = k.expire.trail === 1 && k.expire.until === 70 && k.expire.trails.length === 2;
+    const ok6 = k.expire.trail === 1 && k.expire.until === 70 && k.expire.trails.length === 3
+      && k.expire.trails[2][0] === 40 && k.expire.trails[2][2] === 1;
     const ok7 = k.empty.hasTrail === false;
     const ok8 = k.zx.hasTrail === false;
     const ok9 = k.switch.kills.length >= 1 && k.switch.clears >= 1
-      && k.switch.trails.length === 2 && k.switch.trails[1][2] === 1;
+      && k.switch.trails.filter(function (x) { return x[0] === 5; }).length === 1
+      && k.switch.trails.filter(function (x) { return x[0] === 5; })[0][2] === 1;
     const ok10 = k.attr.daD === true && k.attr.daA === true;
     const ok11 = k.rev.hasTrail === false && k.rev.pb === 2 && k.kept === true;
     const ok12 = k.spec.n === 1 && k.spec.eff === '聚爆效应' && k.spec.label === '聚爆轨迹' && k.spec.mode === '聚爆'
@@ -32118,12 +32123,127 @@ ${INJ}
       + "｜⑦空槽 有轨迹键=" + k.empty.hasTrail + "（须 false）"
       + "｜⑧震谐模态 有轨迹键=" + k.zx.hasTrail + "（须 false）"
       + "｜⑨转火 kills=" + JSON.stringify(k.switch.kills) + " clears=" + k.switch.clears
-      + "、下一拍账 stacks=" + (k.switch.trails[1] ? k.switch.trails[1][2] : "—") + "（须 1，不是 3）"
+      + "、下一拍账 stacks=" + (k.switch.trails.filter(function (x) { return x[0] === 5; }).map(function (x) { return x[2]; }).join("/") || "—") + "（须 1，不是 3）"
       + "｜⑩归属 达妮娅C2=" + k.attr.daD + " 爱弥斯C2=" + k.attr.daA + "（须 true/true：各自附加各归各）"
       + "｜⑪反向（摘 bloomTrail）有轨迹键=" + k.rev.hasTrail + " 聚爆=" + k.rev.pb + "（须 false/2）、还原=" + k.kept
       + "｜⑫形状 bloomTrail=" + JSON.stringify(k.spec);
   } catch (e) { n589 = "ERR " + e.message; }
   add("C589", "爱弥斯聚爆轨迹叠加(J-109/v542:每次附加+1,C6翻倍,上限30/60,30s)", c589, n589);
+
+  // ============================================================
+  //  C590 · v543（J-109）：**光翼共奏·聚爆分支** —— 移除目标【聚爆轨迹】+ 按实际移除层数加引爆倍率
+  //    原文（`1210.json` skill[2] 共鸣技能光翼共奏 强化效果·聚爆，逐字）：
+  //      「处于共鸣模态·聚爆时，共鸣技能光翼共奏期间，**若目标拥有聚爆轨迹**，则**移除目标的聚爆轨迹**，
+  //        并根据【聚爆效应】层数上限**引爆**【聚爆效应】，**本次引爆不移除**【聚爆效应】层数。
+  //        根据目标被移除的聚爆轨迹层数，提升本次【聚爆效应】对【聚爆效应】主目标的伤害倍率，**每层提升10%**。」
+  //    C2（`mingzuo[1]`）：「聚爆轨迹…每层对主目标的伤害倍率提升效果提升至**15%**。」
+  //    ★ 六条判据（都能被「摘掉/改坏」反向打红）：
+  //      ① 形状：`phase:"afterEffects"` + `when.skills:[e01,e11]` + `if:"mode === '聚爆'"` +
+  //         `burst:{effect:聚爆效应, layers:"cap", remove:false, takeTrail:聚爆轨迹, multAdd:"(chain >= 2 ? 0.15 : 0.10) * trailTaken"}`
+  //      ② 移除：轨迹 2 ⇒ 施放后轨迹 **0**、`trailTaken=2`、`boost` 比无加成多 **0.20**
+  //      ③ 按上限引爆且**不移除层数**：聚爆只有 2 层，burst 明细 `stacks=10`（cap），施放后聚爆仍 **2 层**
+  //      ④ C2：chain 2 ⇒ 每层 15% ⇒ `boost` 多 **0.30**
+  //      ⑤ **同一拍新产生的轨迹**：补层（发生在施放之前）那一笔**可消费** —— 0 层 0 轨迹直接放 e01
+  //         ⇒ `trailTaken=1`、`boost` 多 0.10；施放者自己的 applyEffects 那笔在事件末才入账（C589 守）
+  //      ⑥ 前提与边界：目标没有轨迹 ⇒ **不引爆**（同轴第二次 e01）；震谐模态 ⇒ 不触发（既有震谐侧一位不动）
+  //    未接（留独立批）：星屑共振「本次引爆对主目标 +200%（C2 400%）」—— 它要先把【星屑共振】在聚爆模态下的
+  //      开启条件补上（现表 `starUntil` 只由震谐分支写），且 400% 是「提升至」替换语义，单独一批更稳。
+  // ============================================================
+  let c590 = false, n590 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅','卡提希娅','穗穗'].forEach(function(k){ ensureChar(k); });
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var cS = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {};
+      var bak = { am: cA.mode, ac: cA.chain, as: cA.set, dc: cD.chain, sc: cS.chain, ad: cA.dur };
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function run1(rows){
+        var r = runSimulation(rows, null);
+        var ts = r.targetState || {};
+        return {
+          pb: (ts['聚爆效应']||{}).stacks || 0,
+          trail: (ts['聚爆轨迹']||{}).stacks || 0,
+          hasTrail: Object.prototype.hasOwnProperty.call(ts, '聚爆轨迹'),
+          burst: (r.effDetail||[]).filter(function(d){ return d.burst; }).map(function(d){
+            return [d.t, d.name, d.stacks, Number((d.trailTaken||0)), Number((d.boost||0).toFixed(4)), Math.round(d.dmg)]; }),
+          effRows: (r.effDetail||[]).length,
+          hits: (r.hits||[]).map(function(h){ return [h.t, h.sid]; }),
+        };
+      }
+      var o = {};
+      try {
+        cA.set = 'clqz'; cD.chain = 0; cS.chain = 2;
+        var R = window.DATA_STATES['爱弥斯'].rules, idx = -1;
+        for (var i = 0; i < R.length; i++) if (R[i].burst && R[i].burst.takeTrail) { idx = i; break; }
+        o.idx = idx;
+        var rule = R[idx] || null;
+        o.spec = rule ? { on: rule.on, phase: rule.phase, skills: rule.when && rule.when.skills, iff: rule.if,
+          burst: rule.burst } : null;
+        // ② 有 2 层轨迹：a03 造轨迹，e01 消费
+        cA.mode = '聚爆'; cA.chain = 0;
+        o.two = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);
+        // ④ C2：每层 15%
+        cA.chain = 2;
+        o.c2 = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);
+        cA.chain = 0;
+        // ⑤ 当拍补层可消费：0 层 0 轨迹直接放
+        o.fresh = run1([mk(1,'爱弥斯','e01')]);
+        // ⑥ 没有轨迹 ⇒ 不引爆（同轴第二次 e01）
+        o.none = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01'), mk(9,'爱弥斯','e01')]);
+        // ⑥b 震谐模态 ⇒ 不触发
+        cA.mode = '震谐';
+        o.zx = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);
+        cA.mode = '聚爆';
+        // ⑦ 反向 A：摘 takeTrail ⇒ 轨迹保留、没有加成
+        var bakTake = rule.burst.takeTrail;
+        delete rule.burst.takeTrail;
+        try { o.revA = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]); }
+        finally { rule.burst.takeTrail = bakTake; }
+        // ⑧ 反向 B：把 multAdd 改成 0 ⇒ 轨迹照样被移除、但没有加成
+        var bakMult = rule.burst.multAdd;
+        rule.burst.multAdd = '0';
+        try { o.revB = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]); }
+        finally { rule.burst.multAdd = bakMult; }
+        o.kept = (rule.burst.multAdd === bakMult) && (rule.burst.takeTrail === bakTake);
+      } finally {
+        if (bak.am == null) delete cA.mode; else cA.mode = bak.am;
+        if (bak.as == null) delete cA.set; else cA.set = bak.as;
+        cA.chain = bak.ac; cD.chain = bak.dc; cS.chain = bak.sc;
+      }
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const B = function (x) { return (x.burst && x.burst[0]) || null; };
+    const ok1 = k.idx >= 0 && k.spec && k.spec.on === 'hit' && k.spec.phase === 'afterEffects'
+      && JSON.stringify(k.spec.skills) === JSON.stringify(['e01', 'e11']) && k.spec.iff === "mode === '聚爆'"
+      && k.spec.burst && k.spec.burst.effect === '聚爆效应' && k.spec.burst.layers === 'cap'
+      && k.spec.burst.remove === false && k.spec.burst.takeTrail === '聚爆轨迹'
+      && k.spec.burst.multAdd === '(chain >= 2 ? 0.15 : 0.10) * trailTaken';
+    const ok2 = k.two.trail === 0 && k.two.burst.length === 1 && B(k.two)[3] === 2
+      && Math.abs(B(k.two)[4] - 0.20) < 1e-9 && k.two.pb === 2;
+    const ok3 = B(k.two)[2] === 10 && k.two.pb === 2;   // 按上限引爆、不移除层数
+    const ok4 = Math.abs(B(k.c2)[4] - 0.30) < 1e-9 && B(k.c2)[3] === 2;
+    const ok5 = B(k.fresh) && B(k.fresh)[3] === 1 && Math.abs(B(k.fresh)[4] - 0.10) < 1e-9 && k.fresh.trail === 0;
+    const ok6 = k.none.burst.length === 1 && k.none.trail === 0;
+    const ok7 = k.zx.burst.length === 0 && k.zx.hasTrail === false;
+    const ok8 = k.revA.burst.length === 1 && k.revA.trail === 2 && Math.abs(B(k.revA)[4]) < 1e-9;
+    const ok9 = k.revB.burst.length === 1 && k.revB.trail === 0 && Math.abs(B(k.revB)[4]) < 1e-9;
+    c590 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && k.kept;
+    n590 = "①形状 idx=" + k.idx + " burst=" + JSON.stringify(k.spec && k.spec.burst)
+      + "｜②移除 轨迹=" + k.two.trail + " trailTaken=" + (B(k.two) ? B(k.two)[3] : "—")
+      + " boost=" + (B(k.two) ? B(k.two)[4] : "—") + "（须 0 / 2 / 0.2）、聚爆=" + k.two.pb + "（须 2）"
+      + "｜③按上限引爆 stacks=" + (B(k.two) ? B(k.two)[2] : "—") + "（须 10）、施放后聚爆=" + k.two.pb + "（须 2 = 不移除层数）"
+      + "｜④C2 boost=" + (B(k.c2) ? B(k.c2)[4] : "—") + "（须 0.3）"
+      + "｜⑤当拍补层 轨迹=" + k.fresh.trail + " trailTaken=" + (B(k.fresh) ? B(k.fresh)[3] : "—")
+      + " boost=" + (B(k.fresh) ? B(k.fresh)[4] : "—") + "（须 0 / 1 / 0.1）"
+      + "｜⑥无轨迹 burst 行=" + k.none.burst.length + "（须 1 = 第二次 e01 不引爆）、轨迹=" + k.none.trail
+      + "｜⑥b震谐 burst 行=" + k.zx.burst.length + " 有轨迹键=" + k.zx.hasTrail + "（须 0/false）"
+      + "｜⑦反向摘 takeTrail：轨迹=" + k.revA.trail + "（须 2 保留）、boost=" + (B(k.revA) ? B(k.revA)[4] : "—") + "（须 0）"
+      + "｜⑧反向 multAdd=0：轨迹=" + k.revB.trail + "（须 0 仍移除）、boost=" + (B(k.revB) ? B(k.revB)[4] : "—") + "（须 0）"
+      + "、还原=" + k.kept;
+  } catch (e) { n590 = "ERR " + e.message; }
+  add("C590", "爱弥斯光翼共奏聚爆(J-109/v543:移除轨迹+按实际层数加引爆倍率,10%/C2 15%)", c590, n590);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

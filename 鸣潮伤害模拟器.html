@@ -4309,6 +4309,8 @@
             //   `effRecips` = 让本次 `when.effAny` 成立的人（数组；`forChr:["{effRecips}"]` 会展开成多名受益者）。
             //   第一个用户：爱弥斯环境补层（1210.json 共鸣模态·聚爆）→ 穗穗 C2 / 达妮娅 C2 / 星与星之间 的归属。
             + "attachBy=env.attachBy||'',byChr=env.byChr||evChr,effRecips=env.effRecips||[],"
+            // ★ v543（J-109）：`trailTaken` = 本次引爆**实际移除**的【聚爆轨迹】层数（`burst.takeTrail` 产出，缺省 0）
+            + "trailTaken=env.trailTaken||0,"
             // ★ v497（J-8 批2 · `on:"defeat"` 档）：`killSrc` = 击败这一下的**伤害来源账**
             //   （"hit" = 直伤账 `TL.record`／"eff" = 效应账 `pushEff`）。原文判据要它：
             //   露西【进程破解】明写「队伍中的角色**直接造成的伤害**击败该目标时」⇒ 效应击杀不给，
@@ -5157,10 +5159,21 @@
       function trailPass(map, ev2, t, targetState, hooks) {
         if (!map || !map.size || !targetState) return null;
         // 计数表：`_evAttach`（`target` 步 + 环境补层，IIFE 作用域内）+ `hooks.appliedNow`（applyEffects 实跑）
+        // ★ v543（J-109）：`evFrom` / `apFrom` 两个**游标**——同一事件会调两趟：
+        //   ① 补层之后、规则之前（只数补层/此前 target 步写进去的那几笔）
+        //   ② 事件末尾（只数这一档新出现的 applyEffects / post 里的 target 步）
+        //   这样「同一拍新产生的轨迹」才有明确归属：补层那笔算「施放之前」⇒ 当拍可被光翼共奏消费；
+        //   施放者自己那一笔在引爆之后才入账 ⇒ 当拍不可消费（原文「若目标拥有聚爆轨迹」= 施放时的状态）。
+        const evFrom = Math.max(0, Number(hooks && hooks.evFrom) || 0);
+        const apFrom = Math.max(0, Number(hooks && hooks.apFrom) || 0);
         const cnt = {};
-        for (const _nA2 of _evAttach) { const _kA2 = String(_nA2); cnt[_kA2] = (cnt[_kA2] || 0) + 1; }
+        for (let _iA = evFrom; _iA < _evAttach.length; _iA++) {
+          const _kA2 = String(_evAttach[_iA]); cnt[_kA2] = (cnt[_kA2] || 0) + 1;
+        }
         const _apL = (hooks && hooks.appliedNow) || [];
-        for (const _nA3 of _apL) { const _kA3 = String(_nA3); cnt[_kA3] = (cnt[_kA3] || 0) + 1; }
+        for (let _iB = apFrom; _iB < _apL.length; _iB++) {
+          const _kA3 = String(_apL[_iB]); cnt[_kA3] = (cnt[_kA3] || 0) + 1;
+        }
         let out = null;
         for (const st of map.values()) {
           const list = st.def && st.def.bloomTrail;
@@ -6452,7 +6465,8 @@
       //  语法（`on:"hit", phase:"afterEffects"`）：
       //    when          通用（skill/skills/stype/cast/effAny/applied[+appliedAuto]）
       //                  ＋ **when.burst:["聚爆效应"]** = 本次结算里引爆过它（「引爆」事件）
-      //    burst         { effect, layers:"cap"|表达式, remove:bool, multAdd:表达式, notify:bool }
+      //    burst         { effect, layers:"cap"|表达式, remove:bool, multAdd:表达式, notify:bool,
+      //                    takeTrail:"<目标侧名称>"（v543：先整条移除目标轨迹，层数进 `multAdd` 的 `trailTaken`）}
       //                  主动引爆：按 effect 的**当前层数**（封顶 cap）结算一次效应伤害
       //    write         { harmGauge:"max"|表达式 } 跨系统写（偏谐值槽；未知键记进 `window.__WRITE_MISS`）
       //                  ★ v413 迁移批 3e：新增 `{ concerto:N|表达式 }`（给施放者加协奏能量，**pre 档也能写**）
@@ -6466,6 +6480,21 @@
         const spec = rule.burst || {};
         const eff = String(_tpl(spec.effect == null ? "" : spec.effect, env));
         if (!eff || !targetState) return null;
+        // ★ v543（J-109）`burst.takeTrail："<名称>"`：原文「**若目标拥有聚爆轨迹，则移除目标的聚爆轨迹**，
+        //   并…引爆」——「拥有轨迹」是**前提**（没有就整条不做），移除发生在引爆**之前**、且是整条移走。
+        //   取到的层数进 `trailTaken`，供 `multAdd` 算「按**实际移除**层数的伤害加成」。
+        //   位置在 `cur > 0` 之前：原文顺序是「先移除轨迹、再引爆」，引爆那一步没层数只是不结算伤害。
+        let taken = 0;
+        if (spec.takeTrail) {
+          const tKey = String(_tpl(spec.takeTrail, env));
+          const tSt = targetState[tKey];
+          if (!tSt || !(Number(tSt.stacks) > 0)) return null;
+          taken = Number(tSt.stacks);
+          tSt.stacks = 0;
+          tSt.until = t || 0;            // 与 `stateTick` 的超时清零同一形态：条目留着、层数归零
+          tSt.takenAt = t || 0;          // 诊断：什么时候、被谁取走（不进任何数字）
+          tSt.takenBy = String(st.cn || "");
+        }
         const cur = Number((targetState[eff] && targetState[eff].stacks) || 0);
         if (!(cur > 0)) return null;                       // 目标身上没有这个效应 → 不引爆
         const teff = (hooks && hooks.teff) || null;
@@ -6479,8 +6508,11 @@
         //   目标身上只有 4 层时，引爆的仍然是上限层数（10）那一下。照抄旧内联（它直接用了 cap）。
         layers = Math.max(1, Math.min(capU, layers || 0));
         const lv = (CHARS[st.key] && CHARS[st.key].lv) || 90;
+        // ★ v543：`multAdd` 的求值环境带上 `trailTaken`（本次被移除的轨迹层数；没写 takeTrail 时恒 0）
+        const envB = (taken && typeof _env === "function")
+          ? _env(st.res, targetState, t || 0, Object.assign({}, env, { trailTaken: taken }), st) : env;
         const boost = ((typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0)
-          + (Number(_num(spec.multAdd == null ? 0 : spec.multAdd, env)) || 0);
+          + (Number(_num(spec.multAdd == null ? 0 : spec.multAdd, envB)) || 0);
         const dmg = (typeof effectHitDamage === "function")
           ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
         if (!(dmg > 0)) return null;
@@ -6494,6 +6526,8 @@
           detail: {
             t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: dmg, boost: boost,
             burst: true, burstBy: st.cn, forced: true,
+            // ★ v543：本次取走的轨迹层数（0 = 没写 takeTrail 或没轨迹）——只做取证/诊断
+            trailTaken: taken,
           },
         };
       }
@@ -6965,6 +6999,9 @@
         onDefeat: onDefeat,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
+        // ★ v543（J-109）：本事件「实际附加」账的**当前长度**——给 `Mech.trail` 的分档游标用
+        //   （`_evAttach` 在 IIFE 作用域里，runSimulation 读不到它本身，只能问长度）
+        attachLen: function () { return _evAttach.length; },
         floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         trail: trailPass,           // ★ v542（J-109）：【聚爆轨迹】叠加（`DATA_STATES[x].bloomTrail`）—— 事件末尾、转火清零之前
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
@@ -9511,6 +9548,8 @@
         //   也不能让归属随队伍顺序变（v539 实测：写成 `anyChr` 规则时点亮的联动会随规则序/队伍序漂）。
         //   ③ 顺序 = 本事件 → 手动前置 → 时间推进/进战 → 生效表快照 → **补层** → pre/preAny → 命中。
         let _floorDetails = null;
+        // ★ v543（J-109）：【聚爆轨迹】两档入账的游标（见 `Mech.trail` 与下面 ①② 的注释）
+        let _trailEv = 0, _trailAp = 0;
         // ★ v541（J-108）：本事件的「**附加者**按效应名分组」表 —— `floor` 与 `applyEffects` 各写一半，
         //   交给 `Mech.afterEffects` / `post` / `postAny` 的 hooks（`stamp.eff` 读它做「每名角色仅1次」去重）。
         const _attachByEff = {};
@@ -9524,7 +9563,15 @@
             });
             // 补出来的那一笔也进 `effDetail`（`from` = 数据里 `floor[].log` 的标记；dmg 0 —— 它是附加不是伤害）
             if (_floorDetails && _floorDetails.length) pushEff(0, _floorDetails, (ev.t || 0), ev.chr);
+            // ★ v543（J-109）：补层那一笔的【聚爆轨迹】**先入账**（补层是「处于战斗状态时」的持续规则，
+            //   发生在本次施放**之前**）⇒ 同一拍里光翼共奏能消费它。规则里/applyEffects 里的附加留到②。
+            if (window.Mech && Mech.trail && _floorDetails && _floorDetails.length) {
+              const _tOut1 = Mech.trail(_mech, ev, (ev.t || 0), targetState, { evFrom: 0, apFrom: 0 });
+              if (_tOut1) for (const _rT1 of _tOut1) _trailLog.push(_rT1);
+            }
           }
+          _trailEv = (window.Mech && Mech.attachLen) ? Mech.attachLen() : 0;   // ① 之后的游标
+          _trailAp = 0;
           _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
@@ -10453,8 +10500,10 @@
         //   写完之后才轮到下面的 S2 转火清零（轨迹属于当前这只怪，转火即清）。
         if (_mech.size && window.Mech && Mech.trail) {
           const _tOut = Mech.trail(_mech, ev, (ev.t || 0), targetState,
-            { appliedNow: (_ap && _ap.appliedNow) || null, applied: appliedEffects });
+            { evFrom: _trailEv, apFrom: _trailAp, appliedNow: (_ap && _ap.appliedNow) || null, applied: appliedEffects });
           if (_tOut) for (const _rT of _tOut) _trailLog.push(_rT);
+          _trailEv = (window.Mech && Mech.attachLen) ? Mech.attachLen() : 0;
+          _trailAp = ((_ap && _ap.appliedNow) || []).length;
         }
         /* ★ v497（J-8 批2 · 112 号 §1.8）：**`defeat` 事件的唯一派发点**
            ------------------------------------------------------------

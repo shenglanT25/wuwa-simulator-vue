@@ -961,10 +961,12 @@ for (const chr of Object.keys(STATES)) {
     //   这一档就是把它变成硬错误。三条：
     //     ① `burst` 只能挂在 `phase:"afterEffects"`（引擎只有这一档会执行它；`write` 见 ③）；
     //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
-    //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式；
+    //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式，
+    //        `takeTrail` 必须是非空字符串（v543：先整条移除目标侧计数器，层数进 `trailTaken`）；
     //     ① `burst` 只能挂在 `phase:"afterEffects"`（引擎只有这一档执行它）；
     //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
-    //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式；
+    //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式，
+    //        `takeTrail` 必须是非空字符串（v543：先整条移除目标侧计数器，层数进 `trailTaken`）；
     //     ③ `write` 的键必须在白名单里（`harmGauge` 偏谐值槽 / `concerto` 协奏能量），
     //        `harmGauge` 的值只能是 "max" 或数字表达式、且**只能写在 `phase:"afterEffects"`**
     //        （别的档没有偏谐值槽通路 → 运行时进 `__WRITE_MISS`）；`concerto` 只能是数字表达式，
@@ -997,8 +999,8 @@ for (const chr of Object.keys(STATES)) {
       }
       if (rule.burst) {
         for (const k of Object.keys(rule.burst)) {
-          if (!["effect", "layers", "remove", "multAdd", "notify"].includes(k)) {
-            hard("S5", `${tag} burst 有未知参数 "${k}"（可用：effect / layers / remove / multAdd / notify）`);
+          if (!["effect", "layers", "remove", "multAdd", "notify", "takeTrail"].includes(k)) {
+            hard("S5", `${tag} burst 有未知参数 "${k}"（可用：effect / layers / remove / multAdd / notify / takeTrail）`);
           }
         }
         if (!rule.burst.effect) hard("S5", `${tag} burst 缺 effect（要引爆哪个效应）`);
@@ -1015,6 +1017,13 @@ for (const chr of Object.keys(STATES)) {
         }
         if (rule.burst.multAdd != null && !_isExprLike(rule.burst.multAdd)) {
           hard("S5", `${tag} burst.multAdd 必须是数字/表达式`);
+        }
+        // ★ v543（J-109）：`takeTrail` = 「先整条移除**目标侧**的某个计数器（层数进 `trailTaken`）」
+        //   只接受非空字符串（要一个目标状态名）；写错名字不会报错、只是永远取不到 ⇒ 判硬错误。
+        if (rule.burst.takeTrail != null) {
+          if (typeof rule.burst.takeTrail !== "string" || !rule.burst.takeTrail.trim()) {
+            hard("S5", `${tag} burst.takeTrail 必须是非空字符串（目标侧状态名，如 "聚爆轨迹"）`);
+          }
         }
       }
     }
