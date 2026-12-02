@@ -74,6 +74,7 @@ node _scripts\verify-all.mjs --tag vNNN --json
 - **测试 575 → 576**（+C579；C576/C578 的「`appliedReal` 规则数」收窄到本分支命名空间 `aim_star*`/`aim_blast*`）；**REV1** `appliedReal→appliedAuto` ⇒ 窗 `[3,11]`（红）；**REV2** 摘 `wears` 门 ⇒ ⑦ 红；**REV3** 摘 `thisHit` ⇒ ① 红（本击不吃）。逐档还原 `sha256 176DAAB7…524347` / 642,443 B 逐位相同。
 - **数字**：`baseline-run` 首次 **1168/1173**（5 张爱弥斯卡漂移，**全部只有 `buffIds +[clqz_p5c]`、dmg 一位未动 = 该卡暴击已满**）⇒ `baseline-gen --chars=爱弥斯 --relock=pending` 重锁（`manifest.relock.oldValues` 记 from→to），复跑 **1173/1173 · 闸0 ✓ · 闸2 17/17**；两轮 `verify-all`（`v527b` vs v526 post、`v527c` vs 本批 post）各 **9/0/0 · 31~32s**；`schema-check` H=0/W 75；`phase-fields` **401→402 规则**踩点 0。
 - **★ 同批更正**：v526 回执把赞菲光 KPI 写成 **2,339,258**（v503 之前旧值）；磁盘 `BASELINE`/manifest/赞菲光卡三处逐字 = **2,291,162**（C453 PASS）⇒ 只改 v526 三处文档，**基线一位未动**。两条预设 KPI 本批 **1,089,427 / 2,291,162 一位未动**。
+- **两档 `test-engine`（串行）**：完全访问档 **576 / exit 0**；沙箱档子会话 `62b46b525958ce3c9b`（`workspace-write`，跑前自证三文件 sha256 逐位一致）⇒ **`全部通过 (576 项)` / `EXIT=0` / `PASS ` 576 / 大小写敏感 `FAIL ` 0 条**，跑后三文件 sha256 逐位相同；唯一跳过 = **C454 的 CLI 子判据 `EPERM spawnSync`**（函数级三条拒绝判据照旧硬判，**跳过 ≠ 通过**）。
 - **Vue 接点：无**（`ui-v2/**` 0 字节；`DATA_BUFFS` 条数/id 一位未变；新变量只在表达式环境）。
 - 纪律 26 号 **§4.133 / D434~D436**；112 号 **§7.50**；报告 `_work\v527-长路启航之星p5暴击触发面.md`；post 档 `_backup\v527\post\fp-archive-f92a26f.json`；提交 **`f92a26f`**。
 - **仍挂**：三链四招｜聚爆其他｜**达妮娅 p5a/p5b 白名单同病根**｜**J-92**｜**J-87**｜**J-89**｜独立补卡｜**J-71**｜**J-73**。
