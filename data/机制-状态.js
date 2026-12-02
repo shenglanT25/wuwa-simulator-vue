@@ -1187,8 +1187,17 @@ window.DATA_STATES = {
       + "v541：共鸣模态·聚爆的环境补层（`floor`：0 层 → 附加 1 层，归属=爱弥斯，每事件在 pre 之前）；"
       + "v542：聚爆轨迹的叠加侧（`trail`：队伍每次真附加【聚爆效应】→ 目标 +1 层/C6 翻倍、上限 30/C6 60、30 秒））",
     res: {
-      trail: { label: "震谐轨迹", max: 60, init: 0, note: "响应【震谐·干涉】+10 层（6 链 +20、上限 60）；30 秒内没有新增就归零" },
-      trailUntil: { label: "震谐轨迹截止时刻", max: 1e9, init: -1, note: "存时间戳；每次 +10 时刷新为 t+30" },
+      // ★ v547（J-109 · B1）：**【震谐轨迹】已从「角色侧共享标量」迁到「按目标记录」** ——
+      //   原 `res.trail` / `res.trailUntil` 两个字段**删除**，改由目标状态 `targetState["震谐轨迹"]`
+      //   （`{stacks, until}`，与【聚爆轨迹】同构）承载。三处读写者随之改口径：
+      //     ① 获得（`on:"harm"` 响应【震谐·干涉】）→ `target:{name:"震谐轨迹", add:10/20, max:30/60, dur:30}`；
+      //     ② 过期 → `Target.stateTick`（`until` 到点整条归零），原来的两条 `set:{trail:0}` 规则删除；
+      //     ③ 消费（光翼共奏「消耗全部【震谐轨迹】」）→ `target:{add:-1e9}` 清到 0；
+      //     ④ 倍率（每条追加段 +4%）/ 账本字段 → 读 `target['震谐轨迹']`。
+      //   ★ 为什么必须迁：C1「轨迹封存·震谐」原文要在**被击败目标**与**命中目标**之间搬运层数，
+      //     而角色侧共享标量在转火时**不清零**（v546 实测：A 死后仍 10）⇒ 分不清两只怪（112 号 §7.67）。
+      //   ★ 单目标等价：现有卡全是单目标无限血 ⇒ 目标唯一、转火清零永不触发 ⇒ 数值逐位相同
+      //     （指纹 4023 行 0 差异 + C38 的 10/20/30/段数/倍率断言全部保持）。
       starUntil: { label: "星屑共振窗口截止时刻", max: 1e9, init: -1, note: "r21（星辉破界而来）后 30 秒内光翼共奏追加 10 段" },
       free: { label: "下一次光翼共奏免消耗轨迹", flag: true, init: false, note: "r21 给的，用一次就消" },
       extra: { label: "光翼共奏追加段累计", max: 99999, init: 0, note: "只做诊断统计（旧 aim.extra）" },
@@ -1262,23 +1271,28 @@ window.DATA_STATES = {
       { effect: "聚爆效应", mode: "聚爆", over: 5, layers: "cap", clear: true, log: "aim_bloom_over" },
     ],
     rules: [
-      // ---------- 轨迹过期（旧代码在每次事件开头做，这里挂在自己的事件前） ----------
-      {
-        on: "hit", phase: "pre", if: "mode === '震谐' && t > res.trailUntil", set: { trail: 0 },
-        why: "共鸣回路【震谐轨迹】—— 30 秒内未再次响应【震谐·干涉】则轨迹清空",
-      },
       // ---------- 响应【震谐·干涉】→ +10 层（上限 30，窗口 30s） ----------
-      //   处决/震谐结算可能发生在**队友**的事件里（琳奈·谐1 等），所以 harm 侧也要先做过期判定
-      {
-        on: "harm", whenDetail: "震谐·干涉", if: "mode === '震谐' && t > res.trailUntil", set: { trail: 0 },
-        why: "同上（过期判定在 harm 侧再判一次：响应来自队友事件）",
-      },
+      //   ★ v547（J-109 · B1）：写入目标侧计数器 `targetState["震谐轨迹"]`（与【聚爆轨迹】同构）。
+      //   ★ 两条「过期清零」规则（旧 `res.trailUntil`）**已删除** —— 目标状态的 `until` 由 `Target.stateTick`
+      //     统一处理（`now > until ⇒ stacks 0`），与【聚爆轨迹】完全同一条路径，不再需要各档重复判过期。
+      //   ★ `peak` 仍是**角色侧诊断量**（旧 UI 行「峰值 {peak}」照旧）：`set` 在 `target` 步之前求值 ⇒
+      //     读到的是**加层前**的层数，与旧写法 `max(res.peak, res.trail)`（同样读加层前值）逐位相同。
       {
         on: "harm", whenDetail: "震谐·干涉", if: "mode === '震谐'",
         // v365 B3：C6 两条按原文接上 ——「层数翻倍」（6 链）与「层数上限提升至 60 层」（6 链；否则 30）
-        set: { trail: "min(chain >= 6 ? 60 : 30, res.trail + (chain >= 6 ? 20 : 10))", trailUntil: "t + 30", peak: "max(res.peak, res.trail)" },
+        target: { name: "震谐轨迹", add: "chain >= 6 ? 20 : 10", max: "chain >= 6 ? 60 : 30", dur: 30 },
         why: "共鸣回路【震谐轨迹】—— 队伍中角色响应【震谐·干涉】时，爱弥斯获得 10 层【震谐轨迹】（上限 30，持续 30 秒）；" +
-          "mingzuo C6 —— 共鸣回路为寂静赋形使震谐轨迹层数翻倍（10→20）、层数上限提升至 60 层",
+          "mingzuo C6 —— 共鸣回路为寂静赋形使震谐轨迹层数翻倍（10→20）、层数上限提升至 60 层。" +
+          "★ v547：载体 = 目标状态（`targetState['震谐轨迹']`），转火由 S2 整条清掉 ⇒ 后续「轨迹封存」能真正「读 A 写 B」",
+      },
+      {
+        // ★ v547：`peak`（诊断用「峰值」，UI 行「/30（峰值 {peak}）」）必须读**加层后**的值 ——
+        //   旧写法 `set:{trail:…, peak:"max(res.peak, res.trail)"}` 靠「`_set` 顺序赋值」拿到新值；
+        //   而 `target` 步排在 `set` 之后，同一条规则里读到的必然是加层前的旧值（实测 r4 的 peak 20≠30）。
+        //   拆成紧随其后的一条规则 ⇒ 读到的就是刚写过的层数，与旧口径逐位相同。
+        on: "harm", whenDetail: "震谐·干涉", if: "mode === '震谐'",
+        set: { peak: "max(res.peak, target['震谐轨迹'])" },
+        why: "同上（诊断量：震谐轨迹的历史峰值，只做统计不进任何伤害）",
       },
       // ---------- r21 星屑共振：30s 内追加段 5→10，并给下一次免消耗 ----------
       {
@@ -1318,20 +1332,28 @@ window.DATA_STATES = {
           "【聚爆效应】主目标的伤害倍率，每层提升10%」（C2：每层提升至15%）",
       },
       // ---------- 光翼共奏：追加 n 段（每层轨迹 +4% 倍率） ----------
+      //   ★ v547（J-109 · B1）：轨迹的**倍率与账本字段**改读目标侧计数器（`target['震谐轨迹']`）。
+      //     `_env.target` 是 `_targetView(targetState)`（Proxy，缺键返回 0）⇒ 无需 `||0` 兜底。
+      //     时序不变：本规则的 `mainLog` 在任何 `_steps` 之前取值、`append.mult` 在本次 `_steps` 之后取值，
+      //     而消费轨迹是**下一条规则**（见下）⇒ 两处读到的都是「消耗前」的层数，与旧的 `res.trail` 同源。
       {
         on: "hit", phase: "after", when: { skills: ["e01", "e11"] }, if: "mode === '震谐'",
-        mainLog: { key: "aimMain", fields: { trail: "res.trail", n: "t < res.starUntil ? 10 : 5", star: "t < res.starUntil", free: "res.free" } },
+        mainLog: { key: "aimMain", fields: { trail: "target['震谐轨迹']", n: "t < res.starUntil ? 10 : 5", star: "t < res.starUntil", free: "res.free" } },
         append: {
-          skill: "e31", times: "t < res.starUntil ? 10 : 5", mult: "109.35*(1+0.04*res.trail)",
-          log: { key: "aim", idx: true, fields: { trail: "res.trail", n: "t < res.starUntil ? 10 : 5", star: "t < res.starUntil", free: "res.free" } },
+          skill: "e31", times: "t < res.starUntil ? 10 : 5", mult: "109.35*(1+0.04*target['震谐轨迹'])",
+          log: { key: "aim", idx: true, fields: { trail: "target['震谐轨迹']", n: "t < res.starUntil ? 10 : 5", star: "t < res.starUntil", free: "res.free" } },
         },
         gain: { extra: "t < res.starUntil ? 10 : 5" },
         why: "技能 desc —— 光翼共奏·登台/降临造成伤害时追加 5 段【光翼共奏追加伤害】（每段 109.35%）；星屑共振期间追加 10 段；每层【震谐轨迹】使追加伤害倍率 +4%",
       },
       // ---------- 消耗轨迹（顺序：先判「不是免消耗」再清 free，否则同一轮里会把轨迹也清掉） ----------
+      //   ★ v547：清的是**目标侧**计数器。用 `add:"-1e9"` 而不是 `write.targetClear`：
+      //     后者被契约限定只能写在 `afterEffects` 档（本规则是 `after`，改档会改变与追加段的先后）；
+      //     `_applyTargetStep` 的非效应分支 `nv = max(0, min(max, cur + add))` ⇒ 一步清到 0，
+      //     且负增量**不记**附加账（`add > 0` 才 push）—— 与「消耗」语义一致。
       {
         on: "hit", phase: "after", when: { skills: ["e01", "e11"] }, if: "mode === '震谐' && !res.free",
-        set: { trail: 0, trailUntil: -1 },
+        target: { name: "震谐轨迹", add: "-1e9" },
         why: "技能 desc —— 光翼共奏消耗全部【震谐轨迹】",
       },
       {

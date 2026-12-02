@@ -20777,7 +20777,8 @@ ${INJ}
     const REG = [
       ["清宵", 5, 1], ["清宵", 5, 6], ["清宵", 13, 3],          // 共鸣回路【心识锁定】本体 2%/5%；万物和鸣本体只在 3 链获得 → 清除是空操作
       ["露西", 2, 2],                                            // 「无论是否 2 链消费者一致」——消耗 SQL 是共鸣回路本体
-      ["爱弥斯", 3, 6],                                          // 「光翼共奏追加段数/免消耗」在技能 desc（本体），不是 C6
+      ["爱弥斯", 2, 6],                                          // 「光翼共奏追加段数/免消耗」在技能 desc（本体），不是 C6
+                                                                //   ★ v547：下标 3→2 —— B1 删掉了【震谐轨迹】的两条过期规则（改由 Target.stateTick 管）
       ["琳奈", 1, 3],                                            // 预调色只能由 rules[0] 的 `chain >= 3` 拿到 → 门在上游
       ["仇远", 2, 2], ["仇远", 8, 6],                            // 竹照窗口 / 退出淋漓醉墨都是共鸣回路本体（C2 的加深、C6 的 600% 另有门）
       ["赞妮", 4, 6], ["赞妮", 12, 3],                           // 【重燃】【引燃明灯】本体；C6 开关与 C3 消费侧各自有门
@@ -32504,79 +32505,101 @@ ${INJ}
   add("C592", "爱弥斯C1轨迹封存·聚爆(J-109/v545:击败带轨迹目标→下次直伤把层数带到命中目标,链0无)", c592, n592);
 
   // ============================================================
-  //  C593 · v546（J-109）：**现状护栏** —— 【震谐轨迹】在引擎里是**角色侧**（爱弥斯 `res.trail`），
-  //    不是目标侧；因此 C1「轨迹封存·震谐」（原文要求「被击败目标」→「命中目标」两个不同目标的量）
-  //    **不能**用这份共享 res 硬接（112 号 §7.67 的登记，本批只取证不改码）。
-  //    护栏三条（谁把震谐轨迹改成目标侧、或偷偷接上震谐封存，这条会红 ⇒ 逼着重审登记）：
-  //      ① 单怪：琳奈 a51（挂【震谐·偏移】）+ 谐1（处决 → 响应【震谐·干涉】）⇒ `res.trail = 10`，
-  //         而 `targetState` 里**没有**「震谐轨迹」这个键（只有 震谐·偏移 / 震谐·干涉 / cd:*）；
-  //      ② 多怪：A 带 10 层被爱弥斯直伤击败 → S2 转火把 `targetState` 清空（clears ≥ 1），
-  //         但 `res.trail` **仍是 10**（角色侧不被转火清零）⇒ 读它分不清 A/B 两只怪（误触发与错量都在这里）；
-  //      ③ 数据面：`trailSave*`（C1 封存）只写在 `mode === '聚爆'` 的规则里；`res` 里没有震谐侧的封存字段。
-  //    ⚠ 这不是「功能验收」，是**建模边界的证据锁**：真接时要先做「震谐轨迹目标侧迁移」独立批（§7.67）。
+  //  C593 · v547（J-109 · B1）：【震谐轨迹】**按目标记录**的防回归闸（v546 的旧护栏已随 B1 反转）
+  //    原文依据：1210.json 共鸣回路「队伍中角色响应【震谐·干涉】时…附加 10 层【震谐轨迹】」＋
+  //      光翼共奏「消耗全部【震谐轨迹】」＋ C6「层数上限提升至 60 层」。
+  //    ★ v546 曾用这条测试锁住旧缺陷（角色侧共享 `res.trail`、转火不清 ⇒ C1 封存无法「读 A 写 B」）。
+  //      v547 把载体迁到**目标状态**（`targetState['震谐轨迹']`，与【聚爆轨迹】同构）之后，锁的**方向反转**：
+  //      转火必须**清零**、`res` 里必须**没有** trail 字段、诊断视图必须显示**当前目标**的层数。
+  //    四条断言（每条都能被「改回角色侧共享」反向打红）：
+  //      ① 单怪：琳奈 a51（挂【震谐·偏移】）+ 谐1（处决 → 响应【震谐·干涉】）⇒ 目标侧 `震谐轨迹` = **10**、
+  //         `until = 32`（30 秒）；同时 `res` 里**没有** trail / trailUntil（`mech['爱弥斯'].trail === undefined`）。
+  //      ② 多怪：A 带 10 层被爱弥斯直伤击败 → S2 转火整条清掉 ⇒ 目标侧 = **0**（旧实现会残留 10）、
+  //         诊断视图 `aim.trail` 也读 **0**（= 当前目标 B 的层数，不是爱弥斯身上的残留）。
+  //      ③ 上限：C6 下响应 4 次 ⇒ 目标侧夹在 **60**（3 链夹在 30）——「上限 30/60」仍按链判。
+  //      ④ 数据面：`res` 无 trail/trailUntil；`target:{name:"震谐轨迹"}` 的写入点 = **2**（获得 + 消耗），
+  //         且**没有**任何 `set:{trail:…}` 的过期规则（过期由 `Target.stateTick` 统一处理）。
   // ============================================================
   let c593 = false, n593 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ['爱弥斯','琳奈'].forEach(function(k){ ensureChar(k); });
       var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
-      var bak = cA.mode;
-      cA.mode = '震谐'; cA.chain = 1;
+      var bakM = cA.mode, bakC = cA.chain;
+      cA.mode = '震谐';
       function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
       var out = {};
       try {
-        // ① 单怪
+        // ① 单怪：响应一次
+        cA.chain = 1;
         var r1 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','a01',0.0001)], { hgV: 100 });
+        var t1 = r1.targetState['震谐轨迹'] || null;
         var m1 = (r1.mech||{})['爱弥斯'] || {};
-        out.one = { trail: m1.trail, until: m1.trailUntil,
-          tsKeys: Object.keys(r1.targetState||{}),
-          hasTsTrail: Object.prototype.hasOwnProperty.call(r1.targetState||{}, '震谐轨迹') };
-        // ② 多怪：A 带 10 层被杀 → 转 B
+        out.one = { stacks: t1 ? t1.stacks : null, until: t1 ? t1.until : null,
+          resTrail: m1.trail, resTrailUntil: m1.trailUntil,
+          aimTrail: (r1.aim || {}).trail, peak: (r1.aim || {}).peak };
+        // ② 多怪：A 带 10 层被杀 → B
         Mon.setQueue([{hp: 200000, name:'A'}, {hp: 1e9, name:'B'}]);
         Mon.setMode(0); Mon.resetRun();
         var r2 = runSimulation([mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)], { hgV: 100 });
-        var m2 = (r2.mech||{})['爱弥斯'] || {};
-        out.multi = { trail: m2.trail,
-          kills: (r2.mon&&r2.mon.kills||[]).map(function(k){ return [k.t, k.chr, k.name]; }),
-          clears: (r2.mon&&r2.mon.clears||[]).length,
-          tsKeys: Object.keys(r2.targetState||{}),
-          hasTsTrail: Object.prototype.hasOwnProperty.call(r2.targetState||{}, '震谐轨迹') };
+        var t2 = r2.targetState['震谐轨迹'] || null;
+        out.multi = { stacks: t2 ? t2.stacks : 0, hasKey: !!t2,
+          kills: (r2.mon&&r2.mon.kills||[]).length, clears: (r2.mon&&r2.mon.clears||[]).length,
+          aimTrail: (r2.aim || {}).trail, peak: (r2.aim || {}).peak,
+          tsKeys: Object.keys(r2.targetState||{}) };
         Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
-        // ③ 数据面
+        // ③ 上限：3 链 4 次响应 ⇒ 30；6 链 4 次 ⇒ 60
+        //    ★ 多次响应要把【偏谐槽】调成「每事件回满」（与 C38 ④ 同一手法），
+        //      否则第一次处决就把 hgV 用光、后面几发【谐1】打 0 ⇒ 根本不响应（第一版踩过）。
+        var bakMax = HARM_GAUGE.max, bakGain = HARM_GAUGE.gain;
+        HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;
+        function capOf(chain){
+          cA.chain = chain;
+          var rows = [], t = 1;
+          for (var i = 0; i < 4; i++) { rows.push(mk(t,'琳奈','a51')); rows.push(mk(t+0.5,'琳奈','谐1')); t += 9; }
+          rows.push(mk(t,'爱弥斯','a01',0.0001));
+          var r = runSimulation(rows, null);
+          var tt = r.targetState['震谐轨迹'] || null;
+          return [tt ? tt.stacks : 0, (r.aim||{}).trail, (r.aim||{}).peak];
+        }
+        try { out.cap3 = capOf(3); out.cap6 = capOf(6); }
+        finally { HARM_GAUGE.max = bakMax; HARM_GAUGE.gain = bakGain; }
+        // ④ 数据面
         var st = window.DATA_STATES['爱弥斯'] || {};
         var resKeys = Object.keys(st.res || {});
-        var sealRules = (st.rules||[]).filter(function(r){
-          return JSON.stringify(r).indexOf('trailSave') >= 0;
+        var tw = (st.rules||[]).filter(function(r){ return r.target && String(r.target.name) === '震谐轨迹'; });
+        var setTrail = (st.rules||[]).filter(function(r){
+          var k = r.set || {}; return Object.prototype.hasOwnProperty.call(k, 'trail')
+            || Object.prototype.hasOwnProperty.call(k, 'trailUntil');
         });
-        out.data = { resKeys: resKeys,
-          zxSaveKeys: resKeys.filter(function(k){ return /trailSave/.test(k) && /Zx|Zhenxie|震谐/.test(k); }),
-          sealRules: sealRules.length,
-          sealZy: sealRules.filter(function(r){ return String(r.if||'').indexOf("mode === '聚爆'") >= 0; }).length,
-          tsTrailWriters: (st.rules||[]).filter(function(r){
-            var t = r.target || null;
-            return t && String(t.name) === '震谐轨迹';
-          }).length,
-          bloomTrailEffect: (st.bloomTrail||[]).map(function(b){ return b.effect; }),
-        };
-      } finally { if (bak == null) delete cA.mode; else cA.mode = bak; }
+        out.data = { hasTrailKey: resKeys.indexOf('trail') >= 0, hasUntilKey: resKeys.indexOf('trailUntil') >= 0,
+          writers: tw.length, adds: tw.map(function(r){ return String(r.target.add); }),
+          setTrailRules: setTrail.length };
+      } finally {
+        if (bakM == null) delete cA.mode; else cA.mode = bakM;
+        if (bakC == null) delete cA.chain; else cA.chain = bakC;
+      }
       return JSON.stringify(out);
     })()`));
     const k = o;
-    const ok1 = k.one.trail === 10 && k.one.until === 32 && k.one.hasTsTrail === false;
-    const ok2 = k.multi.trail === 10 && k.multi.kills.length === 1 && k.multi.clears >= 1
-      && k.multi.hasTsTrail === false && k.multi.tsKeys.length === 0;
-    const ok3 = k.data.zxSaveKeys.length === 0 && k.data.sealRules === 3 && k.data.sealZy === 3
-      && k.data.tsTrailWriters === 0
-      && JSON.stringify(k.data.bloomTrailEffect) === JSON.stringify(['聚爆效应']);
-    c593 = ok1 && ok2 && ok3;
-    n593 = "①角色侧 轨迹=" + k.one.trail + "（until " + k.one.until + "）、targetState 有震谐轨迹键=" + k.one.hasTsTrail
-      + "（键：" + k.one.tsKeys.join("/") + "）｜②转火 A死 kills=" + JSON.stringify(k.multi.kills)
-      + "、clears=" + k.multi.clears + "、res.trail 仍=" + k.multi.trail + "（须 10 = 分不清 A/B）"
-      + "、targetState 全清=" + (k.multi.tsKeys.length === 0) + "｜③数据面 震谐侧封存字段=" + k.data.zxSaveKeys.length
-      + "、封存规则 " + k.data.sealZy + "/" + k.data.sealRules + " 带聚爆门、震谐轨迹 target 写入点=" + k.data.tsTrailWriters
-      + "、bloomTrail=" + JSON.stringify(k.data.bloomTrailEffect);
+    const ok1 = k.one.stacks === 10 && k.one.until === 32 && k.one.resTrail === undefined
+      && k.one.resTrailUntil === undefined && k.one.aimTrail === 10 && k.one.peak === 10;
+    const ok2 = k.multi.stacks === 0 && k.multi.kills === 1 && k.multi.clears >= 1
+      && k.multi.aimTrail === 0 && k.multi.peak === 10;
+    const ok3 = k.cap3[0] === 30 && k.cap6[0] === 60 && k.cap3[2] === 30 && k.cap6[2] === 60;
+    const ok4 = k.data.hasTrailKey === false && k.data.hasUntilKey === false
+      && k.data.writers === 2 && k.data.setTrailRules === 0
+      && k.data.adds.indexOf('chain >= 6 ? 20 : 10') >= 0 && k.data.adds.indexOf('-1e9') >= 0;
+    c593 = ok1 && ok2 && ok3 && ok4;
+    n593 = "①单怪 目标侧=" + k.one.stacks + "（until " + k.one.until + "）、res.trail=" + k.one.resTrail
+      + "（须 undefined）、视图=" + k.one.aimTrail + "/峰值" + k.one.peak
+      + "｜②转火 A死=" + k.multi.kills + "、clears=" + k.multi.clears + "、目标侧=" + k.multi.stacks
+      + "（须 0 = S2 清掉，旧实现残留 10）、视图=" + k.multi.aimTrail + "（须 0）、峰值仍=" + k.multi.peak
+      + "｜③上限 3链=" + k.cap3[0] + "/6链=" + k.cap6[0] + "（须 30/60，峰值同）"
+      + "｜④数据面 res 有 trail=" + k.data.hasTrailKey + "（须 false）、写入点=" + k.data.writers
+      + "（须 2 = 获得+消耗）、add=" + JSON.stringify(k.data.adds) + "、过期 set 规则=" + k.data.setTrailRules + "（须 0）";
   } catch (e) { n593 = "ERR " + e.message; }
-  add("C593", "现状护栏·震谐轨迹=角色侧(J-109/v546:C1封存·震谐不可共享res硬接,登记112 §7.67)", c593, n593);
+  add("C593", "震谐轨迹按目标记录·防回归(J-109/B1 v547:响应写目标侧10/30s、转火清零、上限30-60、res无trail)", c593, n593);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
