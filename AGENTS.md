@@ -68,7 +68,7 @@ node _scripts\verify-all.mjs --tag vNNN --json
 - **实现**：数据 `harmCrit:{interfere:"震谐·干涉",mode:"震谐",chainMin:6,rate:0.8,dmg:2.75}`；引擎 `TL.harmStep` 新增第 6 参 `mechMap`（唯一调用点传 `_mech`）+ `_hmc` 乘点 + 明细 `critMult`（默认无人声明 ⇒ 一位不动）。
 - **C599 九组**：形状｜爱弥斯响应 69403/2.4 vs 摘掉 28918｜链5 无｜**队友不吃**｜聚爆模态 0｜**直伤逐位不变**（含 10 条 e31）｜`CRIT_MODE=crit` 仍 2.4｜rate 0.5 ⇒ 1.875｜删 harmCrit 回到无 critMult。
 - **反向自证**：删 harmCrit ⇒ 红｜rate 0.5 ⇒ ②⑧红｜去模态门 ⇒ ⑤红（逐字节还原）。
-- **验收**：test-engine **596 项全绿**｜baseline **1173/1173**、闸0 ✓、闸2 17/17｜指纹 vs v552 存档 **4023 行差异 0**（响应走效应账、不进 `hits[]`）｜schema H=0（W 75）｜audit ⑥0⑦0｜真分支 0｜KPI 常量未动｜**domtest / verify-all 汇总需 full（spawnSync），本轮升级审批被拒 ⇒ 未跑，如实说明**（check-paths 单跑 PASS）。
+- **验收**：test-engine **596 项全绿**｜baseline **1173/1173**、闸0 ✓、闸2 17/17｜指纹 vs v552 存档 **4023 行差异 0**（响应走效应账、不进 `hits[]`）｜schema H=0（W 75）｜audit ⑥0⑦0｜真分支 0｜KPI 常量未动｜**verify-all 9/9 全绿（33.0s，0 失败 0 跳过）**——先在原权限实测 9 项全部 `spawnSync EPERM`（日志 `_work\verify\v553\*.log`），再对该**同一条命令**单次申请权限后跑通；`test-engine@sandbox` 仍 SKIP（需独立受限令牌子会话，跳过≠通过）。
 - **夹具调整**：C594 ⑥（链 6）响应 ×2.4 ⇒ 处决更痛，20 万血会被处决直接打死（killSrc 变 eff）⇒ 改用 2000 万血 + 校准倍率；断言不变（1 条明细 + 20 层）。
 - **登记**：e21 未走独立技能条｜**e31 是否也属「震谐伤害」+ 固定暴击是否替换面板暴击 = 待 Wu 裁**（会改指纹/KPI）｜不吃 CRIT_MODE｜处决本体不动。
 - **边界**：未动震谐 C6 +10、光翼免耗、聚爆 0 层争议；未碰 `ui-v2/**`（含 dist）；右栏未开。报告 `_work\v553-爱弥斯C6震谐伤害可暴击.md`；112 号 **§7.74**。
