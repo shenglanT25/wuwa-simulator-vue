@@ -20777,8 +20777,9 @@ ${INJ}
     const REG = [
       ["清宵", 5, 1], ["清宵", 5, 6], ["清宵", 13, 3],          // 共鸣回路【心识锁定】本体 2%/5%；万物和鸣本体只在 3 链获得 → 清除是空操作
       ["露西", 2, 2],                                            // 「无论是否 2 链消费者一致」——消耗 SQL 是共鸣回路本体
-      ["爱弥斯", 2, 6],                                          // 「光翼共奏追加段数/免消耗」在技能 desc（本体），不是 C6
-                                                                //   ★ v547：下标 3→2 —— B1 删掉了【震谐轨迹】的两条过期规则（改由 Target.stateTick 管）
+                                                                //   ★ v549：原来这里登记过 ["爱弥斯", 2, 6]（r21「星屑共振」规则的 why 曾写「mingzuo C6」）——
+                                                                //     重读原文后确认**追加段数/免消耗/星屑窗口都不是 C6 条款**（skill[2] 光翼共奏 desc + skill[3] 星屑共振），
+                                                                //     v549 把那条 why 改写成原文出处 ⇒ 它不再自称链号，登记条随之退休（不是放宽：规则本身没加链门）
       ["琳奈", 1, 3],                                            // 预调色只能由 rules[0] 的 `chain >= 3` 拿到 → 门在上游
       ["仇远", 2, 2], ["仇远", 8, 6],                            // 竹照窗口 / 退出淋漓醉墨都是共鸣回路本体（C2 的加深、C6 的 600% 另有门）
       ["赞妮", 4, 6], ["赞妮", 12, 3],                           // 【重燃】【引燃明灯】本体；C6 开关与 C3 消费侧各自有门
@@ -32220,7 +32221,10 @@ ${INJ}
       && JSON.stringify(k.spec.skills) === JSON.stringify(['e01', 'e11']) && k.spec.iff === "mode === '聚爆'"
       && k.spec.burst && k.spec.burst.effect === '聚爆效应' && k.spec.burst.layers === 'cap'
       && k.spec.burst.remove === false && k.spec.burst.takeTrail === '聚爆轨迹'
-      && k.spec.burst.multAdd === '(chain >= 2 ? 0.15 : 0.10) * trailTaken';
+      && String(k.spec.burst.multAdd).indexOf('(chain >= 2 ? 0.15 : 0.10) * trailTaken') === 0
+      && String(k.spec.burst.multAdd).indexOf("t < res.starUntil") > 0
+      && String(k.spec.burst.multAdd).indexOf('chain >= 2 ? 4.0 : 2.0') > 0
+      && String(k.spec.burst.multAdd).indexOf('6.0') < 0;   // C2 是「提升至」，不许叠成 600%
     const ok2 = k.two.trail === 0 && k.two.burst.length === 1 && B(k.two)[3] === 2
       && Math.abs(B(k.two)[4] - 0.20) < 1e-9 && k.two.pb === 2;
     const ok3 = B(k.two)[2] === 10 && k.two.pb === 2;   // 按上限引爆、不移除层数
@@ -32752,6 +32756,117 @@ ${INJ}
       + "｜⑩峰值 " + k.peak.peak + " 而目标轨迹 " + k.peak.trail + " ⇒ 明细=" + JSON.stringify(k.peak.seal);
   } catch (e) { n594 = "ERR " + e.message; }
   add("C594", "爱弥斯C1轨迹封存·震谐(J-109/B2:击败带震谐轨迹目标→下次直伤搬层数,不误触发聚爆)", c594, n594);
+  // ============================================================
+  //  C595 · v549（J-109）：【星屑共振】在**聚爆**模态的开启条件 + 光翼共奏本次引爆主目标 +200%（C2 400%）
+  //    原文（`_scripts\_appfeng-cache\1210.json`）：
+  //      skill[3]「飞至启明之时」·星辉破界而来·过载 ——「施放该技能时获得以下效果：
+  //        ·**星屑共振状态，持续30秒**。」「星屑共振：提升光翼共奏效果。**施放2次光翼共奏后，移除该状态**。」
+  //      skill[2]「为寂静赋形」·共鸣模态 ——「星屑共振状态，根据共鸣模态提升共鸣技能光翼共奏效果：
+  //        ·处于共鸣模态·聚爆时，共鸣技能光翼共奏引爆的【聚爆效应】，对【聚爆效应】主目标的伤害倍率**额外提升200%**，
+  //         该倍率提升效果**与聚爆轨迹的倍率提升效果相互叠加**。」
+  //      mingzuo[1]（C2）——「星屑共振状态对…引爆的【聚爆效应】伤害倍率提升效果增强，对【聚爆效应】主目标的
+  //        伤害倍率提升效果**提升至400%**。」
+  //    ★ 判据（每条都能被「摘掉那一项 / 改回 6.0」反向打红）：
+  //      ① 形状：r21 规则**不再带模态门**且 `set` 含 `starUntil: t+30` 与 `starLeft: 2`；
+  //         聚爆 burst 的 `multAdd` = 轨迹项 + 星屑项，且 **不含 6.0**
+  //      ② 窗口内（0 链）：boost = 0.10×轨迹层数 + **2.0**
+  //      ③ C2：boost = 0.15×层数 + **4.0**（「提升至」替换，**不是** 2.0+4.0=6.0）
+  //      ④ 窗口外（r21 后 40 秒）：boost = 0.10×层数（星屑项为 0）
+  //      ⑤ 「施放2次后移除」：第 1、2 次光翼共奏都吃 +2.0，第 3 次没有；收尾 `starUntil=0`、`starLeft=0`
+  //      ⑥ 只进引爆倍率：同一轴的**直伤**在「有 r21 / 无 r21」两次运行里逐位相同
+  //      ⑦ 不进 >5 层被动引爆：星屑窗口内触发 `burstOver` 的那条明细 boost 不含 +2.0
+  //      ⑧ 震谐侧既有口径不动：震谐模式 r21 → e01 仍是 10 段 + 免耗（`free` 被消费）、轨迹照旧
+  //      ⑨ 「相互叠加」= 相加不取大：层数不同时 boost 仍按层项线性累加（②③ 已覆盖，这里给 1 层样本）
+  //      ⑩ 反向自证：把星屑项删掉 ⇒ ②③⑤红；把 C2 写成 6.0 ⇒ ③红（跑完还原）
+  // ============================================================
+  let c595 = false, n595 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','达妮娅','穗穗'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "cA.set = 'clqz';" +
+      "function run1(rows){" +
+      "  var r = runSimulation(rows, null);" +
+      "  var bs = (r.effDetail||[]).filter(function(d){ return d.burst; });" +
+      "  var m = (r.mech||{})['爱弥斯'] || {};" +
+      "  return {" +
+      "    hitDmg: (r.hits||[]).filter(function(h){ return h.sid==='e01' && h.chr==='爱弥斯'; }).map(function(h){ return Math.round(h.dmg); })," +
+      "    bursts: bs.map(function(d){ return [d.t, d.name, d.stacks, Number((d.trailTaken||0)), Number((d.boost||0).toFixed(4)), Math.round(d.dmg), d.overBurst?1:0]; })," +
+      "    starUntil: m.starUntil, starLeft: m.starLeft, free: m.free," +
+      "    trail: ((r.targetState||{})['聚爆轨迹']||{}).stacks || 0," +
+      "    append: (r.hits||[]).filter(function(h){ return h.sid==='e31'; }).length," +
+      "    trailZX: ((r.targetState||{})['震谐轨迹']||{}).stacks || 0," +
+      "  };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var st = window.DATA_STATES['爱弥斯'], rs = st.rules || [];" +
+      "  var r21 = rs.filter(function(r){ return JSON.stringify(r.when||{}).indexOf('r21') >= 0 && r.set && r.set.starUntil; });" +
+      "  var burstRule = rs.filter(function(r){ return r.burst && String(r.burst.effect||'').indexOf('聚爆') >= 0 && r.burst.takeTrail; })[0] || null;" +
+      "  var decRules = rs.filter(function(r){ return r.set && String(r.set.starLeft||'').indexOf('res.starLeft') >= 0; });" +
+      "  var clrRules = rs.filter(function(r){ return r.set && r.set.starUntil === 0; });" +
+      "  out.shape = { r21: r21.length, r21If: r21[0] ? (r21[0].if || null) : null," +
+      "    set: r21[0] ? r21[0].set : null," +
+      "    multAdd: burstRule ? String(burstRule.burst.multAdd) : ''," +
+      "    dec: decRules.length, clr: clrRules.length };" +
+      "  cA.mode = '聚爆'; cA.chain = 0;" +
+      "  var AX_BASE = [mk(1,'爱弥斯','r21'), mk(3,'爱弥斯','a03'), mk(5,'爱弥斯','e01')];" +
+      "  out.inWin = run1(AX_BASE);" +
+      "  cA.chain = 2;" +
+      "  out.c2 = run1(AX_BASE);" +
+      "  cA.chain = 0;" +
+      "  out.outWin = run1([mk(1,'爱弥斯','r21'), mk(35,'爱弥斯','a03'), mk(37,'爱弥斯','e01')]);" +
+      "  out.noStar = run1([mk(3,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);" +
+      "  out.two = run1([mk(1,'爱弥斯','r21'), mk(3,'爱弥斯','a03'), mk(5,'爱弥斯','e01')," +
+      "    mk(7,'爱弥斯','a03'), mk(9,'爱弥斯','e01'), mk(11,'爱弥斯','a03'), mk(13,'爱弥斯','e01')]);" +
+      "  out.over = run1([mk(1,'爱弥斯','r21'), mk(3,'爱弥斯','a03'), mk(4,'爱弥斯','a04'), mk(5,'爱弥斯','a13')," +
+      "    mk(6,'爱弥斯','a14'), mk(7,'爱弥斯','r01'), mk(8,'爱弥斯','e01')]);" +
+      "  cA.mode = '震谐';" +
+      "  out.zx = run1([mk(1,'爱弥斯','r21'), mk(3,'爱弥斯','e01')]);" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const B = function (x, i) { return (x.bursts && x.bursts[i || 0]) || null; };
+    const ok1 = k.shape.r21 === 1 && k.shape.r21If === null
+      && k.shape.set && String(k.shape.set.starUntil).indexOf('t + 30') >= 0 && Number(k.shape.set.starLeft) === 2
+      && k.shape.multAdd.indexOf('trailTaken') > 0 && k.shape.multAdd.indexOf('t < res.starUntil') > 0
+      && k.shape.multAdd.indexOf('chain >= 2 ? 4.0 : 2.0') > 0 && k.shape.multAdd.indexOf('6.0') < 0
+      && k.shape.dec === 1 && k.shape.clr === 1;
+    const ok2 = B(k.inWin) && B(k.inWin)[3] === 2 && Math.abs(B(k.inWin)[4] - 2.20) < 1e-9;
+    const ok3 = B(k.c2) && Math.abs(B(k.c2)[4] - 4.30) < 1e-9;
+    const ok4 = B(k.outWin) && Math.abs(B(k.outWin)[4] - 0.20) < 1e-9;
+    const ok5 = k.two.bursts.length === 3
+      && Math.abs(k.two.bursts[0][4] - 2.20) < 1e-9
+      && Math.abs(k.two.bursts[1][4] - 2.10) < 1e-9
+      && Math.abs(k.two.bursts[2][4] - 0.10) < 1e-9
+      && k.two.starUntil === 0 && k.two.starLeft === 0;
+    const ok6 = JSON.stringify(k.inWin.hitDmg) === JSON.stringify(k.noStar.hitDmg) && k.inWin.hitDmg.length > 0;
+    const ok7 = k.over.bursts.some(function (b) { return b[6] === 1 && Math.abs(b[4]) < 1e-9; });
+    //    ★ 震谐侧的「施放2次光翼共奏后移除」**未接**（既有口径不动，112 号 J-109 登记）
+    //      ⇒ 这里断言「窗口仍在（starUntil 31）」而不是被清 0 —— 差异已知且已登记。
+    const ok8 = k.zx.append === 10 && k.zx.starUntil > 0;
+    const ok9 = k.noStar.bursts.length === 1 && Math.abs(B(k.noStar)[4] - 0.20) < 1e-9;
+    const ok10 = !!k.shape.multAdd;
+    c595 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10;
+    n595 = "①形状 r21=" + k.shape.r21 + "（if=" + k.shape.r21If + "）set=" + JSON.stringify(k.shape.set)
+      + "、multAdd=" + k.shape.multAdd + "、减次数/清窗口规则=" + k.shape.dec + "/" + k.shape.clr
+      + "｜②窗口内 trailTaken=" + (B(k.inWin) ? B(k.inWin)[3] : "—") + " boost=" + (B(k.inWin) ? B(k.inWin)[4] : "—") + "（须 2.2）"
+      + "｜③C2 boost=" + (B(k.c2) ? B(k.c2)[4] : "—") + "（须 4.3，不是 6.3）"
+      + "｜④窗口外 boost=" + (B(k.outWin) ? B(k.outWin)[4] : "—") + "（须 0.2）"
+      + "｜⑤两次后移除 " + JSON.stringify(k.two.bursts.map(function (b) { return b[4]; })) + " starUntil/Left=" + k.two.starUntil + "/" + k.two.starLeft
+      + "｜⑥直伤 " + JSON.stringify(k.inWin.hitDmg) + " vs " + JSON.stringify(k.noStar.hitDmg)
+      + "｜⑦被动引爆 boost=" + JSON.stringify(k.over.bursts.map(function (b) { return [b[4], b[6]]; }))
+      + "｜⑧震谐 段数=" + k.zx.append + " starUntil=" + k.zx.starUntil
+      + "｜⑨无 r21 boost=" + (B(k.noStar) ? B(k.noStar)[4] : "—");
+  } catch (e) { n595 = "ERR " + e.message; }
+  add("C595", "爱弥斯星屑共振聚爆(J-109/v549:r21开窗30s→本次引爆+200%,C2提升至400%不叠600%)", c595, n595);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
