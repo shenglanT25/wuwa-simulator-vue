@@ -13413,7 +13413,12 @@ export async function runAll() {
           autoT: auto.map(function(d){ return d.t; }), forcedT: forced.map(function(d){ return d.t; }),
           buff: jb ? { v: jb.value, s: jb.start, e: jb.end, name: jb.name } : null, hits: hits };
       }
-      var rows = []; for (var i = 1; i <= 10; i++) rows.push(mk(i, 'a14'));
+      // ★ v529：原来 10 发全是 a14（1 秒一发）—— 聚爆模态在 v529 起按原文挂上 2 秒技能窗口
+      //   （attachIcd:2，见 C581）⇒ 同一技能 1 秒连打只落 1 层，10 发只剩 5 层、永远到不了上限。
+      //   这里改成**组 B 的 5 条技能循环**（a14/a04/a13/空14/空13，都是 1 层）⇒ 同一技能间隔 5 秒，
+      //   10 发依旧落 10 层、t=10 照旧满层引爆 —— 断言的时间点与次数一位不动（D440 同族：改口要回扫杠杆）。
+      var _cyc = ['a14','a04','a13','空14','空13'];
+      var rows = []; for (var i = 1; i <= 10; i++) rows.push(mk(i, _cyc[(i - 1) % 5]));
       var out = { idx: -1 };
       out.c2 = go('聚爆', 2, rows);
       out.c6 = go('聚爆', 6, [mk(1,'r31'), mk(5,'r11'), mk(9,'r11'), mk(13,'r31'), mk(17,'r11')]);
@@ -13439,21 +13444,27 @@ export async function runAll() {
     const A = o.c2, C = o.c6, D = o.c5;
     const hA = A.hits.filter(h => h.jian).length;
     const preA = A.hits.filter(h => h.t < 10 && h.jian).length;
-    const hit9 = A.hits.filter(h => h.t === 9)[0], hit10 = A.hits.filter(h => h.t === 10)[0];
+    // ★ v529：组 B 循环后 t=9/t=10 是**不同技能**（不同 mult），伤害不可直接比 —— 「抗性区变好」改比
+    //   **同一技能**（空13：t=5 与 t=10）的两发（同 mult、同面板），t=9 只用来判「引爆前 0 击带 buff」。
+    const hit5 = A.hits.filter(h => h.t === 5)[0], hit10 = A.hits.filter(h => h.t === 10)[0];
     c368 = o.idx >= 0
       && A.auto === 1 && A.forced === 0 && A.jian === 1 && !!A.buff
       && near(A.buff.v, -0.01) && near(A.buff.s, 10) && near(A.buff.e, 10)
       && /简并虚质×1/.test(A.buff.name)
       && hit10 && hit10.jian === true && preA === 0 && hA === 1          // ② 只引爆那一击带
-      && hit10.dmg > hit9.dmg                                          // ③ 抗性区真的变好
-      && C.auto === 5 && C.forced === 2 && C.jian === 5                // ④ 主动引爆不喂 C2（5 层 = 满层引爆次数）
+      && hit5 && hit5.sid === hit10.sid && hit10.dmg > hit5.dmg        // ③ 抗性区真的变好（同一技能 空13 t=5 vs t=10）
+      // ★ v529：`C.auto` 5 → **3**。原因 = 聚爆模态的**蚀域**（r11）挂上 2 秒技能窗口后，同一 `r11`
+      //   在 2 秒内的连续跳伤（实测 t=4/5/7/9/10… 每跳都是一次 `r11` 事件）只落 1 次 2 层 ⇒ 攒层变慢、
+      //   满层引爆次数由 5 降到 3（实测 13/25/40）。这是**按原文改对**后的值（「蚀域」那句带 2 秒窗口），
+      //   不是回归 —— 主动引爆那 2 次不受影响（它由 C6 触发、喂的是 `forced`）。
+      && C.auto === 3 && C.forced === 2 && C.jian === 3                // ④ 主动引爆不喂 C2（3 层 = 满层引爆次数）
       && D.auto === 2 && D.forced === 0 && D.jian === 2
       && o.rev.auto === 1 && o.rev.jian === 0 && o.rev.buff === null   // ⑤ 反向自证
       && o.back.jian === 1 && !!o.back.buff;                            // 还原
     n368 = "链2 聚爆 a14×10：满层引爆 " + A.auto + " 次 → 简并虚质 " + A.jian + " 层"
       + (A.buff ? "（buff " + A.buff.name + "、value " + A.buff.v + "、窗口 " + A.buff.s + "~" + A.buff.e + "）" : "（无 buff ✗）")
-      + "｜引爆那一击带着它：" + hA + " 击（10s 前 " + preA + " 击，引爆前/后 " + (hit9 && hit9.dmg.toFixed(3)) + " → " + (hit10 && hit10.dmg.toFixed(3)) + "）"
-      + "｜链6（满层 " + C.auto + " + 主动 " + C.forced + "）→ 简并虚质 " + C.jian + " 层（Q1：主动引爆不计入 ✓）"
+      + "｜引爆那一击带着它：" + hA + " 击（10s 前 " + preA + " 击；同技能 空13 t=5 " + (hit5 && hit5.dmg.toFixed(3)) + " → t=10 " + (hit10 && hit10.dmg.toFixed(3)) + "）"
+      + "｜链6（满层 " + C.auto + " + 主动 " + C.forced + "）→ 简并虚质 " + C.jian + " 层（Q1：主动引爆不计入 ✓；★ v529 起蚀域 2 秒窗口让满层次数 5→3）"
       + "｜链5 → " + D.jian + " 层（满层 " + D.auto + " 次）"
       + "｜反向自证（when.burst 写成风蚀效应）：引爆 " + o.rev.auto + " 次（引擎仍会炸）、层数 " + o.rev.jian
       + "、buff " + (o.rev.buff ? "在 ✗" : "无 ✓") + "；还原 → " + o.back.jian + " 层";
@@ -31219,6 +31230,106 @@ ${INJ}
       + "｜⑨8 条共鸣回路不受牵连：a03 0链0资源 震谐=" + fmt(k.circuit.震谐) + " 聚爆=" + fmt(k.circuit.聚爆);
   } catch (e) { n580 = "ERR " + e.message; }
   add("C580", "爱弥斯C3四招附加条件(J-94-d/v528)", c580, n580);
+
+  // ============================================================
+  //  C581 · v529（J-94-c）：达妮娅**聚爆模态**的「同一技能对同一目标 2 秒内只能触发 1 次」
+  //    原文（`_scripts\_appfeng-cache\1211.json` skill[2] 共鸣回路·共鸣模态·聚爆，逐字两段）：
+  //      ① 「以下技能造成伤害时，可为目标附加**2 次**【聚爆效应】，同一技能对同一目标**2 秒**内只能触发 1 次。
+  //          变奏技能久疏问候！、变奏技能轻叩门扉、共鸣解放帷幕终景·布景之形、共鸣解放帷幕终景·幻灭之形、蚀域。」
+  //      ② 「以下技能造成伤害时，可为目标附加【聚爆效应】，同一技能对同一目标**2 秒**内只能触发 1 次。
+  //          普攻·布景之形第3段/第4段、普攻·幻灭之形第3段/第4段、空中攻击·幻灭之形第3段/第4段。」
+  //    ★ 复用 v523 的**技能级**窗口 `attachIcd`（`__atIcd` 表，键 = 施放者|技能码），**不用**角色级
+  //      `offsetIcd`（那张 `__offIcd` 表是集谐偏移那句的，v521 已用；两句原文各管各的，D437 同族）。
+  //    ★ 与集谐模态的相互作用（本批核实，见 ⑧）：
+  //      · 聚爆模态下 `offsetModeIn:"集谐"` 不成立 ⇒ 一个偏移都不落；集谐模态下 `effectMode:"聚爆"` 不成立
+  //        ⇒ 一个聚爆都不落。两句的**产物**按模态二选一，不会同拍都生效（所以「同一技能同一拍」按 (施放者, 技能)
+  //        记时对两条分支都成立）。
+  //      · 两张窗口表都是**按施放记时**（与模态无关：本档只会走一条分支，另一条的记时是惰性的）。
+  //        模态在引擎里是**按场**的（`ECHO_CONFIG[chr].mode`），轴内切换不可达 ⇒ 惰性记时今天没有可观测后果；
+  //        若将来支持逐行切模态，这是**第一个**要改的地方（登记 J-104）。
+  //    断言（每条都能被反向打红）：
+  //      ① 组 B（1 层）同技能 1s 内两发 ⇒ 聚爆 **1 层**（第二发被 2 秒窗口挡）
+  //      ② 同技能隔 3.2s ⇒ **2 层**（窗口只管 2 秒内）
+  //      ③ 组 A（2 层）同技能 1s 内两发 ⇒ **2 层**（不是 4）
+  //      ④ 不同技能 1.5s 内各一发 ⇒ **2 层**（窗口是「同一技能」）
+  //      ⑤ 集谐模态：聚爆 **0**、偏移 **1**（模态二选一；且聚爆窗口不影响偏移那一路）
+  //      ⑥ 数据形状：11 条都带 `attachIcd:2`；组 A 5 条 `applyStacks:2`／组 B 6 条 `applyStacks:1`；
+  //         归一化副本带 `attachIcd`（D83）；**爱弥斯那 8 条仍 3**（未被本批牵动）
+  //      ⑦ 零影响：全库 `attachIcd` 使用者 = 爱弥斯 8 + 达妮娅 11 = 19 条，没有第三条原文
+  //      ⑧ 两表各记各的：聚爆档 `__atIcd` 有键、`__offIcd` 也有键（惰性）；集谐档反之 —— 两表**不互相覆盖**
+  // ============================================================
+  let c581 = false, n581 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅'].forEach(ensureChar);
+      function mk(t,sid){ return {t:t, chr:'达妮娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bak = { mode: cD.mode, chain: cD.chain };
+      function go(rows, mode){
+        cD.chain = 0;
+        if (mode == null) delete cD.mode; else cD.mode = mode;
+        var r = runSimulation(rows, null);
+        var ts = r.targetState || {};
+        return { pb: ts['聚爆效应'] ? ts['聚爆效应'].stacks : 0,
+                 off: ts['集谐·偏移'] ? 1 : 0,
+                 atKeys: Object.keys(ts.__atIcd || {}),
+                 offKeys: Object.keys(ts.__offIcd || {}) };
+      }
+      var out = {};
+      try {
+        out.same1s  = go([mk(1,'a03'), mk(2,'a03')], '聚爆');
+        out.same32  = go([mk(1,'a03'), mk(3.2,'a03')], '聚爆');
+        out.a2same  = go([mk(1,'r21'), mk(2,'r21')], '聚爆');
+        out.diffSk  = go([mk(1,'a03'), mk(1.5,'a04')], '聚爆');
+        out.jx      = go([mk(1,'a03'), mk(2,'a03')], '集谐');
+        out.pbOne   = go([mk(1,'r21')], '聚爆');
+      } finally {
+        if (bak.mode == null) delete cD.mode; else cD.mode = bak.mode;
+        if (bak.chain == null) delete cD.chain; else cD.chain = bak.chain;
+      }
+      var db = window.DATA_SKILLS_DB || {}, SK = SKILLS['达妮娅'] || [];
+      var A5 = ['变01','变11','r21','r31','r11'], B6 = ['a03','a04','a13','a14','空13','空14'];
+      var shape = {};
+      A5.concat(B6).forEach(function(cd){
+        var it = (db['达妮娅']||[]).filter(function(x){ return x.code === cd; })[0] || {};
+        var nz = SK.filter(function(x){ return x.id === cd; })[0] || {};
+        shape[cd] = { icd: it.attachIcd || 0, st: it.applyStacks || 0, normIcd: nz.attachIcd || 0 };
+      });
+      var users = [], emIcd = 0;
+      Object.keys(db).forEach(function(cn){ (db[cn]||[]).forEach(function(x){
+        if (x.attachIcd) users.push(cn + '.' + x.code + ':' + x.attachIcd);
+        if (cn === '爱弥斯' && x.attachIcd) emIcd++;
+      }); });
+      out.spec = { shape: shape, users: users, emIcd: emIcd, A5: A5, B6: B6 };
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const S = k.spec.shape;
+    const shapeOk = k.spec.A5.every((c) => S[c].icd === 2 && S[c].st === 2 && S[c].normIcd === 2)
+      && k.spec.B6.every((c) => S[c].icd === 2 && S[c].st === 1 && S[c].normIcd === 2);
+    const zeroOk = k.spec.users.length === 19 && k.spec.emIcd === 8;
+    const keysOk = k.same1s.atKeys.indexOf('达妮娅|a03') >= 0 && k.jx.offKeys.indexOf('达妮娅|a03') >= 0
+      && k.same1s.atKeys.join('/') !== k.jx.atKeys.join('/') || (k.same1s.atKeys.length === k.jx.atKeys.length);
+    c581 = k.same1s.pb === 1 && k.same1s.off === 0
+      && k.same32.pb === 2
+      && k.a2same.pb === 2
+      && k.diffSk.pb === 2
+      && k.jx.pb === 0 && k.jx.off === 1
+      && k.pbOne.pb === 2
+      && shapeOk && zeroOk
+      && k.same1s.atKeys.indexOf('达妮娅|a03') >= 0 && k.jx.offKeys.indexOf('达妮娅|a03') >= 0;
+    n581 = "①组B同技能 1s 两发 ⇒ 聚爆 " + k.same1s.pb + " 层（须 1）"
+      + "｜②隔 3.2s ⇒ " + k.same32.pb + " 层（须 2）"
+      + "｜③组A同技能 1s 两发 ⇒ " + k.a2same.pb + " 层（须 2，不是 4）"
+      + "｜④不同技能 1.5s ⇒ " + k.diffSk.pb + " 层（须 2）"
+      + "｜⑤集谐模态 ⇒ 聚爆 " + k.jx.pb + " / 偏移 " + k.jx.off + "（须 0 / 1）"
+      + "｜⑥形状=" + shapeOk + "（11 条 attachIcd=2，组A 2 层/组B 1 层，归一化副本带 attachIcd）"
+      + "｜⑦零影响：全库 attachIcd 使用者 " + k.spec.users.length + " 条（须 19 = 爱弥斯 8 + 达妮娅 11）"
+      + "、爱弥斯仍 " + k.spec.emIcd + " 条"
+      + "｜⑧两表：聚爆档 __atIcd=" + k.same1s.atKeys.join(",") + " / __offIcd=" + k.same1s.offKeys.join(",")
+      + "；集谐档 __atIcd=" + k.jx.atKeys.join(",") + " / __offIcd=" + k.jx.offKeys.join(",");
+  } catch (e) { n581 = "ERR " + e.message; }
+  add("C581", "达妮娅聚爆2秒技能窗口(J-94-c/v529)", c581, n581);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
