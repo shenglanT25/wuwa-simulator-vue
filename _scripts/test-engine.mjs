@@ -30155,6 +30155,10 @@ ${INJ}
   let c569 = false, n569 = "";
   try {
     const o = JSON.parse(run(`(function(){
+      // ★ v520：本测只证「附加【集谐·干涉】→ 心识锁定 +1」这条回路句 ⇒ 把**目标阶级**钉成「其他」（0），
+      //   否则默认「怒涛/海啸」会让 skill[7] 那条「额外附加1层」同时命中（那是 C572 的判据）。
+      var _bakTier = AxisIn.val('targetTier');
+      AxisIn.set('targetTier', 0);
       ['清宵','折枝'].forEach(ensureChar);
       function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
       function probe(rows){
@@ -30188,6 +30192,7 @@ ${INJ}
       out.rule = hr.filter(function(x){ return x.on === 'harm'; }).map(function(x){
         return { add: (x.target||{}).add, max: String((x.target||{}).max), detail: x.whenDetail };
       });
+      AxisIn.set('targetTier', _bakTier);
       return JSON.stringify(out);
     })()`));
     const src569 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -30204,7 +30209,7 @@ ${INJ}
       && o.slot === "清宵" && r0.add === 1 && String(r0.max).indexOf("25") >= 0 && r0.detail === "集谐·干涉"
       && nDone === 3 && nJx >= 6;
     n569 = "①清宵处决 干涉=" + o.self.inter + " 心识=" + o.self.lock + " 层标量=" + o.self.layers
-      + "（须 2/4/2 —— v518 起额外层只填状态、不推标量）｜②队友处决 干涉=" + o.mate.inter + " 心识=" + o.mate.lock + " 标量=" + o.mate.layers
+      + "（须 2/5/2 —— 心识含 v519 凝识首击 1 层；v518 起额外层只填状态、不推标量）｜②队友处决 干涉=" + o.mate.inter + " 心识=" + o.mate.lock + " 标量=" + o.mate.layers
       + "｜③无偏移 干涉=" + o.noOff.inter + " 心识=" + o.noOff.lock + " 标量=" + o.noOff.layers + "（须 0/1/2 —— 心识那 1 层是 v519 的凝识首击，不是干涉规则）"
       + "｜④3链 干涉=" + o.c3.inter + " 心识=" + o.c3.lock + " 标量=" + o.c3.layers + "（须 2/8/2 —— C3 的 +2 顶到上限即止）"
       + "｜⑤两次处决 exec=" + o.twice.exec + " 干涉=" + o.twice.inter + " 心识=" + o.twice.lock
@@ -30379,6 +30384,74 @@ ${INJ}
       + k.spec.enter + "/" + k.spec.expire + "/" + k.spec.first + "/" + k.spec.defeat;
   } catch (e) { n571 = "ERR " + e.message; }
   add("C571", "清宵凝识首击联动心识锁定(J-88/v519)", c571, n571);
+
+  // ============================================================
+  //  C572 · v520（J-90）：怒涛级/海啸级目标「额外附加 1 层心识锁定」（阶级门）
+  //    原文（`1413.json` **skill[7] 通晓万物，指名破祟（固有技能）**，逐字）：
+  //      「每次队伍中的角色对**怒涛级或海啸级**目标附加【集谐·干涉】后，对目标**额外附加1层**心识锁定。」
+  //    与回路句（skill[2]「每次队伍中的角色对目标附加【集谐·干涉】后，对目标附加1层心识锁定」）是**两句原文**
+  //    ⇒ 数据侧拆两条规则、各带 why：同一个「附加干涉」事件在怒涛/海啸目标上**同时命中**两条 ⇒ 一次 +2 层。
+  //    阶级表示 = 轴级输入 `axisVal('targetTier')`（`DATA_AXIS_FIELDS._axis`：1=怒涛/海啸、0=其他；默认 1=旧口径，
+  //    与露帕【追猎】、露西【傀儡标记】同一出处）。
+  //    断言（每条都能被「删掉那条规则 / 去掉阶级门」反向打红）：
+  //      ① 默认（targetTier=1）：z01→谐1 ⇒ 心识锁定 **6** = 弦剑3 + 凝识首击1 + 回路1 + 阶级额外1
+  //      ② targetTier=0 ⇒ **5**（阶级那条不触发）
+  //      ③ 上限照旧夹：8 轮 z01/谐1 ⇒ 0 链 **15**、2 链 **25**
+  //      ④ 没有谐度破坏（没有干涉）⇒ **4**（阶级附加不会凭空给）
+  //      ⑤ 数据面：两条 harm 规则都在（无门那条 add 1；阶级门那条 `if` 含 `axisVal('targetTier')`、add 1、
+  //        `whenDetail` = 集谐·干涉、why 指向 skill[7]）
+  //      ⑥ 轴级输入契约：`AxisIn.set('targetTier',0)` 真生效、测完恢复默认 1（不污染其他用例）
+  // ============================================================
+  let c572 = false, n572 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('清宵');
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function lockOf(r){ return (((r.targetState||{})['心识锁定']||{}).stacks)||0; }
+      var out = {};
+      var bak = AxisIn.val('targetTier');
+      var qc = ECHO_CONFIG['清宵'] = ECHO_CONFIG['清宵'] || {};
+      var bakCh = qc.chain;
+      try {
+        AxisIn.set('targetTier', 1);
+        out.tier1 = lockOf(runSimulation([mk(1,'清宵','z01'), mk(3,'清宵','谐1')], {hgV:100}));
+        AxisIn.set('targetTier', 0);
+        out.tier0 = lockOf(runSimulation([mk(1,'清宵','z01'), mk(3,'清宵','谐1')], {hgV:100}));
+        AxisIn.set('targetTier', 1);
+        var rows = [];
+        for (var i = 0; i < 8; i++) { rows.push(mk(1 + i*4,'清宵','z01')); rows.push(mk(3 + i*4,'清宵','谐1')); }
+        qc.chain = 0; out.cap0 = lockOf(runSimulation(rows, {hgV:100}));
+        qc.chain = 2; out.cap2 = lockOf(runSimulation(rows, {hgV:100}));
+        qc.chain = bakCh;
+        out.noHarm = lockOf(runSimulation([mk(1,'清宵','z01')], {hgV:100}));
+      } finally { AxisIn.set('targetTier', bak); }
+      out.back = AxisIn.val('targetTier');
+      var rs = (DATA_STATES['清宵']||{}).rules||[];
+      var tier = rs.filter(function(r){ return r.on==='harm' && String(r.if||'').indexOf("axisVal('targetTier')")>=0; })[0] || {};
+      var plain = rs.filter(function(r){ return r.on==='harm' && r.whenDetail==='集谐·干涉' && !r.if; })[0] || {};
+      out.spec = {
+        tierOn: !!tier.on, tierAdd: (tier.target||{}).add, tierDetail: String(tier.whenDetail||''),
+        tierWhy: String(tier.why||'').indexOf('skill[7]') >= 0,
+        plainOn: !!plain.on, plainAdd: (plain.target||{}).add,
+      };
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    c572 = k.tier1 === 6 && k.tier0 === 5
+      && k.cap0 === 15 && k.cap2 === 25
+      && k.noHarm === 4
+      && k.back === 1
+      && k.spec.tierOn && k.spec.tierAdd === 1 && k.spec.tierDetail === '集谐·干涉' && k.spec.tierWhy
+      && k.spec.plainOn && k.spec.plainAdd === 1;
+    n572 = "①怒涛/海啸(默认) 锁定=" + k.tier1 + "（须 6=弦剑3+首击1+回路1+阶级1）"
+      + "｜②其他阶级 锁定=" + k.tier0 + "（须 5）"
+      + "｜③上限 0链=" + k.cap0 + " 2链=" + k.cap2 + "（须 15/25）"
+      + "｜④无谐度破坏 锁定=" + k.noHarm + "（须 4 = 阶级附加不凭空给）"
+      + "｜⑤两条规则 add=" + k.spec.plainAdd + "/" + k.spec.tierAdd + " detail=" + k.spec.tierDetail
+      + " why指 skill[7]=" + k.spec.tierWhy
+      + "｜⑥轴级输入 测后恢复=" + k.back + "（须 1）";
+  } catch (e) { n572 = "ERR " + e.message; }
+  add("C572", "清宵怒涛海啸额外+1心识锁定(J-90/v520)", c572, n572);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
