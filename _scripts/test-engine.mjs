@@ -30697,6 +30697,88 @@ ${INJ}
   } catch (e) { n575 = "ERR " + e.message; }
   add("C575", "爱弥斯回路8条双模态附加+3s(J-91/v523)", c575, n575);
 
+  // ============================================================
+  //  C576 · v524（J-94-a）：爱弥斯固有【星与星之间】·震谐分支的暴伤
+  //    原文（`1210.json` skill[7]）：「处于共鸣模态·震谐时，队伍中的角色附加【震谐·偏移】**或**造成震谐伤害时，
+  //      爱弥斯暴击伤害提升20%，最多可叠加3层。**该效果每名角色仅可触发1次**。达到3层时，
+  //      共鸣解放星辉破界而来·终结伤害加深25%。角色编入队伍或切换模态时，重置该效果。」
+  //    ★★ 匹配口径（本批核心）：新原语 `when.appliedReal` = **本次事件真的落进目标状态**的附加名
+  //      （`TL.applyEffects` 实跑产出 `appliedNow`）。**不用** `applied`（读技能声明）、
+  //      **不用** `appliedAuto`（声明 + 按模态自动附加的声明）—— 那两个对「被 v516 去重 / v521~v523 窗口
+  //      **挡掉**」的施放照样命中 ⇒ 会凭空点亮（dispatch 点名要避免的正是这个）。
+  //    断言（每条都能被反向打红）：
+  //      ① 同一角色连放 3 条名单技能（a03/a04/a13）⇒ 层数 **1**（每名角色仅 1 次）、cdm **0.2**
+  //      ② 同一技能 1s/2s 内连放（被 v523 的 3 秒窗口挡掉）⇒ 仍 **0.2**（`appliedReal` 不认被挡的那次）
+  //      ③ 同一角色隔 9 秒再放 ⇒ 仍 **0.2**（oncePerChr 按施放者去重，不是按次）
+  //      ④ **聚爆**模态 ⇒ 不附加震谐·偏移 ⇒ **无 buff**（错误模态不点亮）
+  //      ⑤ **名单外**技能（a01/a02）⇒ 不附加 ⇒ **无 buff**
+  //      ⑥ 两名角色（爱弥斯 + 琳奈）⇒ **0.4**；第三名角色（临时给折枝挂 震谐·偏移）⇒ **0.6** 且出现
+  //         `aim_star_r31`（满 3 层的终结加深 25%）
+  //      ⑦ 数据/源码面：`aimStar` 上限 3、两条规则（cdm/r31）在 `DATA_STATES.爱弥斯`、引擎有 `appliedReal`
+  // ============================================================
+  let c576 = false, n576 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','琳奈','折枝'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var o = {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) o[k] = extra[k]; return o; }
+      var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var bak = cfg.mode;
+      function probe(rows, mode){
+        if (mode == null) delete cfg.mode; else cfg.mode = mode;
+        var r = runSimulation(rows, null);
+        var ids = (r.buffs||[]).map(function(b){ return b.id; });
+        var cdm = (r.buffs||[]).filter(function(b){ return b.id === 'aim_star_cdm'; })
+                    .map(function(b){ return Math.round((b.value||0)*1000)/1000; })[0];
+        return { cdm: (cdm == null ? 0 : cdm), r31: ids.indexOf('aim_star_r31') >= 0 };
+      }
+      var o = {};
+      try {
+        o.same3  = probe([mk(1,'爱弥斯','a03'), mk(4,'爱弥斯','a04'), mk(8,'爱弥斯','a13')], '震谐');
+        o.blocked= probe([mk(1,'爱弥斯','a03'), mk(2,'爱弥斯','a03'), mk(3,'爱弥斯','a03')], '震谐');
+        o.repeat = probe([mk(1,'爱弥斯','a03'), mk(10,'爱弥斯','a03')], '震谐');
+        o.pb     = probe([mk(1,'爱弥斯','a03'), mk(4,'爱弥斯','a04')], '聚爆');
+        o.outList= probe([mk(1,'爱弥斯','a01'), mk(4,'爱弥斯','a02')], '震谐');
+        o.two    = probe([mk(1,'爱弥斯','a03'), mk(5,'琳奈','a51')], '震谐');
+        // ⑧ 用户手动「关闭本行挂效应」（轴行 skipEffects）⇒ 本行什么都没附加 ⇒ **不点亮**
+        //   （这是 appliedReal 与 applied/appliedAuto 唯一可被玩家触达的区别：后两者只看**声明**）
+        o.skip   = probe([mk(1,'爱弥斯','a03', { skipEffects: true })], '震谐');
+        var bakEff = (CHARS['折枝']||{}).effects;
+        CHARS['折枝'].effects = ['震谐·偏移'];
+        try {
+          o.three = probe([mk(1,'爱弥斯','a03'), mk(5,'琳奈','a51'), mk(9,'折枝','a01')], '震谐');
+        } finally { CHARS['折枝'].effects = bakEff || []; }
+      } finally { cfg.mode = bak; }
+      var st = (DATA_STATES['爱弥斯']||{});
+      var rules = st.rules || [];
+      o.spec = {
+        starMax: ((st.res||{}).aimStar||{}).max,
+        cdmRule: rules.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id === 'aim_star_cdm'; }); }).length,
+        r31Rule: rules.filter(function(x){ return (x.buff||[]).some(function(b){ return b.id === 'aim_star_r31'; }); }).length,
+        realRule: rules.filter(function(x){ return x.when && x.when.appliedReal; }).length,
+      };
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    c576 = k.same3.cdm === 0.2 && k.same3.r31 === false
+      && k.blocked.cdm === 0.2
+      && k.repeat.cdm === 0.2
+      && k.pb.cdm === 0 && k.pb.r31 === false
+      && k.outList.cdm === 0
+      && k.two.cdm === 0.4 && k.two.r31 === false
+      && k.skip.cdm === 0 && k.skip.r31 === false
+      && k.three.cdm === 0.6 && k.three.r31 === true
+      && k.spec.starMax === 3 && k.spec.cdmRule === 1 && k.spec.r31Rule === 1 && k.spec.realRule === 1;
+    n576 = "①同角色 3 条名单技能 ⇒ cdm=" + k.same3.cdm + "（须 0.2 = 1 层，每名角色仅 1 次）"
+      + "｜②同技能 1s/2s 内被 3s 窗口挡 ⇒ cdm=" + k.blocked.cdm + "（须 0.2）"
+      + "｜③同角色隔 9s ⇒ cdm=" + k.repeat.cdm + "（须 0.2）"
+      + "｜④聚爆模态 ⇒ cdm=" + k.pb.cdm + "（须 0）⑤名单外 ⇒ cdm=" + k.outList.cdm + "（须 0）"
+      + "｜⑥两角色 ⇒ cdm=" + k.two.cdm + "（须 0.4）、三角色 ⇒ cdm=" + k.three.cdm + " 且 r31 增伤=" + k.three.r31 + "（须 0.6/true）"
+      + "｜⑧关闭本行挂效应(skipEffects) ⇒ cdm=" + k.skip.cdm + "（须 0 = 真没附加就不点亮）"
+      + "｜⑦数据 aimStar.max=" + k.spec.starMax + " cdm 规则=" + k.spec.cdmRule + " r31 规则=" + k.spec.r31Rule + " appliedReal 规则=" + k.spec.realRule;
+  } catch (e) { n576 = "ERR " + e.message; }
+  add("C576", "爱弥斯星与星之间暴伤(appliedReal/v524)", c576, n576);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

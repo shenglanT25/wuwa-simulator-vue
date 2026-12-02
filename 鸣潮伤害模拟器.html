@@ -5389,6 +5389,17 @@
             const _wantAp = Array.isArray(w.applied) ? w.applied : [w.applied];
             if (!_wantAp.some(function (x) { return _ap2.indexOf(String(x)) >= 0; })) return false;
           }
+          // ★ v524（J-94-a）：`when.appliedReal` —— **只认「本次事件真的落进目标状态」的附加**。
+          //   与 `applied`（读技能**声明**了什么）和 `appliedAuto`（再加上「按模态自动附加」的声明）都不同：
+          //   那两个只有「声明」这一层证据，被**窗口/去重挡掉**的施放照样会命中 ⇒ 会凭空点亮。
+          //   这里读 `TL.applyEffects` 实跑出来的 `appliedNow`（被挡的施放什么都不记）。
+          //   ⚠ 只在 `phase:"after"`（`Mech.post/postAny`，跑在 `TL.applyEffects` 之后）有真值；
+          //     放在 `pre` 阶段永远是空数组 ⇒ 规则静默不触发（不会误点亮）。
+          if (w.appliedReal) {
+            const _wantR = Array.isArray(w.appliedReal) ? w.appliedReal : [w.appliedReal];
+            const _nowR = (st && st.__appliedNow) || null;
+            if (!_nowR || !_nowR.length || !_wantR.some(function (x) { return _nowR.indexOf(String(x)) >= 0; })) return false;
+          }
           // ★ v412 迁移批 3d（D78）：`when.burst` = 本次效应结算里**发生过该效应的引爆**。
           //   「引爆」有两个来源，都在本轮结算的 details 里带 `burst:true`：
           //     ① 效应叠满时自动引爆（`TL.applyEffects` 的 `m.kind === "burst"` 分支）；
@@ -6036,6 +6047,13 @@
       // 事件命中后：target / take / append / emit / log / buff（单个角色的状态）
       //   onlyAnyChr: false = 只跑「本角色的普通规则」；true = 只跑 rule.anyChr 的跨角色规则（v374）
       function _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, onlyAnyChr) {
+        // ★ v524（J-94-a）：把「本次事件真的附加了什么」带给 `_match`（`when.appliedReal` 读它）——
+        //   逐事件、非枚举（不进指纹/诊断/`stateSnap`），每次调用都重写，不会跨事件残留。
+        if (st) {
+          Object.defineProperty(st, "__appliedNow", {
+            value: (hooks && hooks.appliedNow) || null, enumerable: false, writable: true, configurable: true,
+          });
+        }
         const rules = st.def.rules || [];
         const appends = [];
         let mainLog = null;
@@ -6054,6 +6072,14 @@
             if (g.min != null && !(v >= g.min)) continue;
             if (g.max != null && !(v <= g.max)) continue;
             if (g.eq != null && v !== g.eq) continue;
+          }
+          // ★ v524（J-94-a）：「每名角色仅可触发 1 次」—— `_afterRules` 补上这个原语（此前只有
+          //   `effectNotice` 那一档有）。语义与那边一致：按**施放者**去重，账记在 `st.last`。
+          //   用在「星与星之间」的暴伤层数上（原文「该效果每名角色仅可触发1次」）。
+          if (rule.oncePerChr) {
+            const _ok = "oc" + i + ":" + chrCN(ev2 && ev2.chr);
+            if (st.last[_ok]) continue;
+            st.last[_ok] = 1;
           }
           if (rule.icd) {
             // v374：icd 允许写表达式（千咲「4 链 1 秒 / 基础 2 秒」那种随链变化的间隔）
@@ -7805,6 +7831,10 @@
       //     **异常效应**（霜渐/光噪/虚湮…）是**层数**模型，一次施放里多来源各附加 N 层是合法的
       //     （洛瑟菈【胶卷】一次追加 2 次霜渐），不许并。
       var _offDone = {};
+      // ★ v524（J-94-a）：**本次事件真的落进目标状态**的附加名（给规则的 `when.appliedReal` 用）。
+      //   与 `appliedEffects`（整场累计的 Set）不同：这里是**逐事件**的 —— 被「同事件去重(v516)」
+      //   「2 秒/3 秒窗口(v521/v523)」挡掉的施放**什么都不记**，所以规则不会在「没附加」的施放上凭空点亮。
+      var _appliedNow = [];
       // ★ v521（J-84 达妮娅部分）：**偏移的「同一技能对同一目标 N 秒内只能触发1次」** ——
       //   原文 1211.json skill[2] 共鸣回路·共鸣模态·集谐：「以下技能造成伤害时，可为目标附加【集谐·偏移】，
       //   刷新目标【集谐·干涉】的持续时间，**同一技能对同一目标2秒内只能触发1次**。」
@@ -7854,13 +7884,14 @@
         // ★ v403：霜冻替换（原文「绯雪处于编队时…对目标附加【霜渐效应】时，改为附加【霜冻效应】」）
         //   `appliedEffects` 两个名字都记（霜冻「可同时视为霜渐」→ 霜渐类套装/武器触发照旧成立）。
         var _origEff = eff;
-        if (eff === "霜渐效应" && _fxOn) { appliedEffects.add(eff); eff = "霜冻效应"; }
+        if (eff === "霜渐效应" && _fxOn) { appliedEffects.add(eff); _appliedNow.push(eff); eff = "霜冻效应"; }
         if (OFFSET_MECH[eff]) {
           // v516：同一次施放里同一条偏移只落一次 —— 第二个来源**连「已附加」也不重复记**
           //   （`appliedEffects` 是 Set，成员本来就只有一份；这里提前返回只是为了把「附加次数」钉成 1）
           if (_offDone[eff]) continue;
           _offDone[eff] = 1;
           appliedEffects.add(eff);
+          _appliedNow.push(eff);
           targetState[eff] = { stacks: 1, until: (ev.t || 0) + (OFFSET_MECH[eff].offsetDur || 1e4), offset: true };
           // ★ v522（J-91 达妮娅部分）：**附加偏移时刷新已有【集谐·干涉】的持续时间**。
           //   原文 1211.json skill[2] 共鸣模态·集谐：「以下技能造成伤害时，可为目标附加【集谐·偏移】，
@@ -7881,6 +7912,7 @@
           continue;
         }
         appliedEffects.add(eff);
+        _appliedNow.push(eff);
         // ★ v375 B5：「满层后再附加 → 立即结算一次」窗口（通用，不认角色名）
         //   数据里出现 `{ zone:"effectSettle", effect:"<效应名>", team:true, dur:N }` 时启用：
         //   附加前该效应**已经在层数上限**、本次又附加 → 立即按当前层数结算一次，且**不移除层数**
@@ -8009,7 +8041,7 @@
           }
         }
       }
-      return { dmg: dmgSum, details: details, burst: burstTotal };
+      return { dmg: dmgSum, details: details, burst: burstTotal, appliedNow: _appliedNow };
     };
 
     // 记账：一次直伤写入账本（累计、序号、buff 快照、层数快照）
@@ -9750,10 +9782,10 @@
         //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
         if (_mech.size && window.Mech) {
           let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects });
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null });
           // v374 B4：跨角色规则（rule.anyChr）—— 队友的命中也能驱动我的资源/目标状态（千咲·虚湮效应、嘉贝莉娜·余火）
           const _mpA = (Mech.postAny ? Mech.postAny(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects }) : null);
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null }) : null);
           if (_mpA) {
             if (_mpA.mainLog && !(_mp && _mp.mainLog)) ledger.hits[ledger.hits.length - 1][_mpA.mainLog.key] = _mpA.mainLog.value;
             if (_mpA.appends && _mpA.appends.length) {

@@ -1199,6 +1199,12 @@ window.DATA_STATES = {
       // ★ v410 迁移批 3b：延1【不可见的守候】的 20 秒窗口（旧内联 `aimDeep` 里那份 until/start）
       aimStart: { label: "延1窗口·开始", max: 1e6, init: 0, note: "延1 写入 t；`aim_mode_{forChr}` 的 start 读它" },
       aimUntil: { label: "延1窗口·截止", max: 1e6, init: 0, note: "延1 写入 t + 20；升级与过期清理都按 `t <= / > aimUntil` 判" },
+      // ★ v524（J-94-a）：固有技能「星与星之间」·震谐分支的**暴伤层数** = 「触发过的角色数」（每名角色仅 1 次，上限 3）。
+      //   原文（1210.json skill[7]）：「处于共鸣模态·震谐时，队伍中的角色附加【震谐·偏移】或造成震谐伤害时，
+      //   爱弥斯暴击伤害提升20%，最多可叠加3层。**该效果每名角色仅可触发1次**。达到3层时，共鸣解放
+      //   星辉破界而来·终结伤害加深25%。角色编入队伍或切换模态时，重置该效果。」
+      //   「编入队伍／切换模态重置」在单场模拟里等价于 init 0（与千咲等条目的既有口径一致）。
+      aimStar: { label: "星与星之间·暴伤层数", max: 3, init: 0, note: "每名角色仅触发1次（按施放者去重），上限 3；切模态/编队重置 = 单场 init 0" },
     },
     rules: [
       // ---------- 轨迹过期（旧代码在每次事件开头做，这里挂在自己的事件前） ----------
@@ -1318,6 +1324,35 @@ window.DATA_STATES = {
         on: "hit", phase: "pre", anyChr: true, if: "res.aimUntil > 0 && t > res.aimUntil",
         buff: [{ id: "aim_mode_{forChr}", off: true, forChr: ["{team.all}"] }],
         why: "旧内联每事件都跑一遍过期清理（`if (t > _st.until) { aimDeep.delete; buffMap.delete }`）",
+      },
+      // ==========================================================
+      //  ★ v524（J-94-a）：固有技能【星与星之间】·震谐分支的暴伤（原文 1210.json skill[7]）
+      //    「处于共鸣模态·震谐时，队伍中的角色附加【震谐·偏移】**或**造成震谐伤害时，爱弥斯暴击伤害提升20%，
+      //     最多可叠加3层。该效果每名角色仅可触发1次。达到3层时，共鸣解放星辉破界而来·终结伤害加深25%。
+      //     角色编入队伍或切换模态时，重置该效果。」
+      //    ★★ 匹配口径（本批核心）：用 `when.appliedReal`（= `TL.applyEffects` **实跑后**真的落进目标状态的
+      //      附加名），**不用** `applied`（读技能声明）也**不用** `appliedAuto`（= 声明 + 「按模态自动附加」的声明）：
+      //      那两个只有「声明」这一层证据 —— 被 v516 去重 / v521-v523 窗口**挡掉**的施放照样命中 ⇒ 会凭空点亮。
+      //      `appliedReal` 只在 `phase:"after"`（`Mech.post/postAny`，跑在 applyEffects 之后）有真值。
+      //    ★ 另一条触发臂「**造成震谐伤害时**」本批**未接**（「震谐伤害」与「震谐响应伤害」的边界要单独裁）→ 登记 J-95。
+      // ==========================================================
+      {
+        on: "hit", phase: "after", anyChr: true,
+        when: { appliedReal: ["震谐·偏移"] },
+        if: "mode === '震谐'",
+        oncePerChr: true,                     // 原文「该效果每名角色仅可触发1次」→ 按**施放者**去重
+        set: { aimStar: "min(3, res.aimStar + 1)" },
+        buff: [{ id: "aim_star_cdm", zone: "cdm", value: "0.20 * res.aimStar", forChr: ["爱弥斯"], dur: 9999,
+          name: "星与星之间·震谐偏移触发·暴伤+20%/层(上限3层)" }],
+        why: "skill[7] 星与星之间（震谐）——「队伍中的角色附加【震谐·偏移】时，爱弥斯暴击伤害提升20%，"
+          + "最多可叠加3层；该效果每名角色仅可触发1次」；`appliedReal` 保证「被窗口挡掉的那次」不计数",
+      },
+      {
+        on: "hit", phase: "after", anyChr: true,
+        gate: { res: "aimStar", min: 3 },
+        buff: [{ id: "aim_star_r31", zone: "dmg", value: 0.25, onlySkills: ["r31"], forChr: ["爱弥斯"], dur: 9999,
+          name: "星与星之间·满3层：终结伤害加深25%" }],
+        why: "同句后半 ——「达到3层时，共鸣解放星辉破界而来·终结伤害加深25%」（`onlySkills:[\"r31\"]` = 只给终结）",
       },
     ],
     note: "震谐轨迹（trail）只在本角色是【震谐】模态时存在；【聚爆】模态下旧代码 aimState 为 null，本声明也一律不触发（C38 覆盖）。" +
