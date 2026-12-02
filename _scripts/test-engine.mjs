@@ -12394,7 +12394,8 @@ export async function runAll() {
     //     k3/k0（r21 → 13s）：3 链 起手5 + floor(12/6)=2 → 5（封顶）/ 0 链 起手2 +1 → 3
     //     cap3/cap0（r31 → 31s）：都顶到上限（5 / 3）
     // ★ v530：规则 44 → **46**（达妮娅两套 p5 的 `wears` 规则 2 条；静态条目同时删了 3 条，见 C513）
-    c352 = o.rules === 46 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
+    // ★ v531：47 条（bbfs_p5b 从静态条目改成 wears+hasBuff 窗口规则，见 C583）
+    c352 = o.rules === 47 && o.res.indexOf('cores') >= 0 && o.res.indexOf('vpor') >= 0
       && o.res.indexOf('jxStart') >= 0 && o.res.indexOf('jxUntil') >= 0
       && o.res.indexOf('jian') >= 0 && o.res.indexOf('jianUntil') >= 0
       && o.res.indexOf('jianHarmUntil') >= 0 && o.res.indexOf('pbBurst') >= 0
@@ -24050,7 +24051,8 @@ ${INJ}
       //   `yyynzw_p5_next`（p5 后半「下一登场角色湮灭 +15%/15s」）与 `ygyczy_p5_next_{chr}`
       //   （p5 整套「下一变奏登场角色攻击 +15% + 谐度破坏增幅×0.3%（上限15%）/15s、换人即结束」）
       //   ⇒ 通配条目 27 → **29**、带 `wear` 的 11 → **13 条**（下面按排序后的形状比，不依赖定义顺序）
-      && sh504.oldCopies === 0 && sh504.wildN === 29
+      // ★ v531：通配条目 29 → **28**（`bbfs_p5b` 是 `chr:"*"` 的静态条目，v531 改成达妮娅的规则）
+      && sh504.oldCopies === 0 && sh504.wildN === 28
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
@@ -25003,7 +25005,7 @@ ${INJ}
       //   这 4 条是**延奏/常驻型**（`skill:"延1"`/`"任意"` + `forNext`/`zone:er`），v472 判定它们不许用 `wear`、保持通配 —— 不在本批射程
       // 每条必须有**触发面**：技能白名单 / 声明式 `onEffect` / 类型词触发（`skill`，如 xlls_p5c 的「延奏」）
       && sh513.list.every((b) => (b.sk && b.sk.length) || b.oe || b.sk1)
-      && sh513.list.length === 28;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31；★ v530 再删 达妮娅 clqz_p5a/p5b + bbfs_p5a ⇒ 28。改数据时同步）
+      && sh513.list.length === 27;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31；★ v530 再删 达妮娅 clqz_p5a/p5b + bbfs_p5a ⇒ 28。改数据时同步）
     // ② 白名单逐字 = 数据现推（含"链门不收"）
     // ★ v528：爱弥斯**不许再有** clqz 静态条目（触发面已改规则；两条并存 = 虚开暴击回来）
     const clqzGone = sh513.list.filter((b) => b.chr === "爱弥斯").length === 0
@@ -25054,7 +25056,7 @@ ${INJ}
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
     c513 = shapeOk && clqzGone && daniaGone && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
-    n513 = `①形状：8 套共 ${sh513.n} 条（须 28；v530 删 3 条：bbfs_p5a/clqz_p5a/clqz_p5b）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
+    n513 = `①形状：8 套共 ${sh513.n} 条（须 27；v530 删 3 条、v531 再删 bbfs_p5b）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
       + `｜①b爱弥斯 clqz 静态 0 条 + 规则 1 条=${clqzGone}`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
       + `、链门不收（漂泊者-导电 r1／卡提希娅 a15,z21,空22,e31,r1）=${gateOk}`
@@ -31402,7 +31404,7 @@ ${INJ}
         statA: BUFFS.filter(function(b){ return b.id === 'bbfs_p5a'; }).length,
         statC1: BUFFS.filter(function(b){ return b.id === 'clqz_p5a'; }).length,
         statC2: BUFFS.filter(function(b){ return b.id === 'clqz_p5b'; }).length,
-        keepB: BUFFS.filter(function(b){ return b.id === 'bbfs_p5b'; }).length,
+        keepB: BUFFS.filter(function(b){ return b.id === 'bbfs_p5b'; }).length,   // ★ v531：静态已删（改规则，C583 守）
         rBbfs: rs.filter(function(r){ return r.phase === 'afterEffects' && r.if && r.if.indexOf("wears('bbfs')") >= 0
           && JSON.stringify(r.buff||[]).indexOf('bbfs_p5a') >= 0; }).length,
         rClqz: rs.filter(function(r){ return r.phase === 'afterEffects' && r.if && r.if.indexOf("wears('clqz')") >= 0
@@ -31423,7 +31425,7 @@ ${INJ}
       && near(k.clqz.c1 && k.clqz.c1[0], 0.20) && w(k.clqz.c1, 1, 9)
       && near(k.clqz.c2 && k.clqz.c2[0], 0.20) && w(k.clqz.c2, 1, 9)
       && k.mate.a === null && k.mate.c1 === null
-      && k.spec.statA === 0 && k.spec.statC1 === 0 && k.spec.statC2 === 0 && k.spec.keepB === 1
+      && k.spec.statA === 0 && k.spec.statC1 === 0 && k.spec.statC2 === 0 && k.spec.keepB === 0
       && k.spec.rBbfs === 1 && k.spec.rClqz === 1 && k.spec.realB >= 1;
     n582 = "①真附加 ⇒ bbfs_p5a " + (k.real.a ? k.real.a[0] : "无") + " 窗 " + (k.real.a ? k.real.a[1] + "~" + k.real.a[2] : "-")
       + "、本击 dmgMult " + k.real.hit1 + " vs 不穿 " + k.noSet.hit1
@@ -31435,10 +31437,76 @@ ${INJ}
       + " + elem " + (k.clqz.c2 ? k.clqz.c2[0] + " 窗 " + k.clqz.c2[1] + "~" + k.clqz.c2[2] : "无")
       + "｜⑦队友附加 ⇒ " + (k.mate.a ? "开窗 ✗" : "不开 ✓")
       + "｜⑧静态条目 clqz_p5a/p5b/bbfs_p5a = " + k.spec.statC1 + "/" + k.spec.statC2 + "/" + k.spec.statA
-      + "（须 0/0/0）、bbfs_p5b 仍在 = " + k.spec.keepB
+      + "（须 0/0/0）、bbfs_p5b 静态（须 0，v531 起改规则）= " + k.spec.keepB
       + "、规则 bbfs/clqz = " + k.spec.rBbfs + "/" + k.spec.rClqz;
   } catch (e) { n582 = "ERR " + e.message; }
   add("C582", "达妮娅两套p5触发面=实际附加(J-94-b姊妹/v530)", c582, n582);
+
+  // ============================================================
+  //  C583 · v531（J-105）：`bbfs` p5 的**后一半** ——「**持续期间内**施放延奏技能后，
+  //    下一个变奏技能登场的角色热熔伤害提升 **25%**，持续 **15 秒**。」
+  //    ★ 改前：静态条目 `bbfs_p5b`（`chr:"*"` + `skill:"延1"` + `scope:"onfield"`）——
+  //      ① **没有「持续期间内」前置**（p5a 窗口不在也照样点亮 = 凭空）；
+  //      ② 受益者写的是 onfield（施放者自己），原文是「**下一个变奏技能登场的角色**」。
+  //    ★ 现在：`when.skills:["延1"]` + `if:"wears('bbfs') && res.bbfsUntil > 0 && t <= res.bbfsUntil"`
+  //      + `buff[].forNext:true`（受益人 = `ctx.nextChr`，与静态 forNext 同源）。
+  //    ★ 为什么不用 `hasBuff('bbfs_p5a')`：那张表**过期条目仍在里面**（本批实测：t=20 的延1 仍被判在窗内），
+  //      所以真正的边界读 `res.bbfsUntil`（p5a 每次真附加写 `t+15`）。
+  //    断言（每条都能被反向打红）：
+  //      ① 窗内（t=1 真附加 → 延1@5）⇒ `bbfs_p5b` = 0.25、窗 `[5,20]`、**受益人 = 下一位（爱弥斯）**
+  //      ② 无窗（直接延1，从没附加过）⇒ **无** p5b（不许凭空点亮）
+  //      ③ 窗过期（附加@1 → 延1@20，超 15s）⇒ **无** p5b
+  //      ④ 不穿 bbfs ⇒ 无 p5b
+  //      ⑤ 行为面：有窗时下一位的 a01 `dmgMult` 比无窗时**更高**（真的吃到 25% 热熔）
+  //      ⑥ 数据面：静态 `bbfs_p5b` = 0 条；达妮娅 rules 里正好 1 条 `skills:['延1']` + `forNext` 的规则
+  // ============================================================
+  let c583 = false, n583 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅','爱弥斯'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bak = { s: cD.set, m: cD.mode };
+      function go(rows, setD){
+        cD.set = setD; cD.mode = '聚爆';
+        var r = runSimulation(rows, null);
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'bbfs_p5b'; })[0];
+        var h = (r.hits||[]).filter(function(x){ return x.sid === 'a01' || x.code === 'a01'; })[0] || {};
+        return { p5b: b ? [b.value, b.start, b.end, (b.forChr||[]).join('+')] : null,
+                 a01: (h.detail && h.detail.dmgMult) || null };
+      }
+      var out = {};
+      try {
+        out.win     = go([mk(1,'达妮娅','a03'), mk(5,'达妮娅','延1'), mk(6,'爱弥斯','a01')], 'bbfs');
+        out.noWin   = go([mk(5,'达妮娅','延1'), mk(6,'爱弥斯','a01')], 'bbfs');
+        out.expired = go([mk(1,'达妮娅','a03'), mk(20,'达妮娅','延1'), mk(21,'爱弥斯','a01')], 'bbfs');
+        out.noSet   = go([mk(1,'达妮娅','a03'), mk(5,'达妮娅','延1'), mk(6,'爱弥斯','a01')], 'yongzhu');
+      } finally {
+        if (bak.s == null) delete cD.set; else cD.set = bak.s;
+        if (bak.m == null) delete cD.mode; else cD.mode = bak.m;
+      }
+      var rs = ((window.DATA_STATES['达妮娅']||{}).rules)||[];
+      out.spec = { stat: (BUFFS||[]).filter(function(b){ return b.id === 'bbfs_p5b'; }).length,
+        rules: rs.filter(function(r){ return r.when && r.when.skills && String(r.when.skills).indexOf('延1') >= 0
+          && (r.buff||[]).some(function(b){ return b.forNext && b.id === 'bbfs_p5b'; }); }).length };
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    const near = (a, b, t) => a != null && Math.abs(a - b) <= (t || 1e-9);
+    const w = (x, s, e) => !!x && near(x[1], s) && near(x[2], e);
+    c583 = near(k.win.p5b && k.win.p5b[0], 0.25) && w(k.win.p5b, 5, 20)
+      && k.win.p5b && k.win.p5b[3] === '爱弥斯'
+      && k.noWin.p5b === null && k.expired.p5b === null && k.noSet.p5b === null
+      && k.win.a01 != null && k.noWin.a01 != null && k.win.a01 > k.noWin.a01
+      && k.spec.stat === 0 && k.spec.rules === 1;
+    n583 = "①窗内 ⇒ p5b " + (k.win.p5b ? k.win.p5b[0] + " 窗 " + k.win.p5b[1] + "~" + k.win.p5b[2] + " 受益人 " + k.win.p5b[3] : "无")
+      + "｜②无窗 ⇒ " + (k.noWin.p5b ? "有 ✗" : "无 ✓")
+      + "｜③过期（附加@1→延1@20）⇒ " + (k.expired.p5b ? "有 ✗" : "无 ✓")
+      + "｜④不穿 ⇒ " + (k.noSet.p5b ? "有 ✗" : "无 ✓")
+      + "｜⑤下一位 a01 dmgMult " + k.win.a01 + "（有窗）vs " + k.noWin.a01 + "（无窗）"
+      + "｜⑥静态 " + k.spec.stat + " 条（须 0）、规则 " + k.spec.rules + " 条（须 1）";
+  } catch (e) { n583 = "ERR " + e.message; }
+  add("C583", "bbfs_p5b延奏后下一位·持续期间内前置(J-105/v531)", c583, n583);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

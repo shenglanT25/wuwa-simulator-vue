@@ -582,7 +582,6 @@
     "idx": 17,
     "dmg": 0,
     "buffIds": [
-     "bbfs_p5b",
      "ss_c2_cdm",
      "sui_effcap_dyn",
      "wp:穗穗:0",
@@ -597,7 +596,6 @@
     "dmg": 0,
     "buffIds": [
      "bbfs_p5a",
-     "bbfs_p5b",
      "da_echo_atk",
      "ss_c2_cdm",
      "sui_effcap_dyn",

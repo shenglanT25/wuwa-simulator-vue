@@ -3841,6 +3841,9 @@ window.DATA_STATES = {
     appfengId: 1211,
     status: "live（v413 迁移批 3e 收官：引擎里已**无达妮娅专属机制** —— 蚀域走 `repeat`、C3 协奏能量走 `write.concerto`）",
     res: {
+        // ★ v531（J-105）：`bbfs` p5a 窗的**截止时刻**（`bbfs_p5a` 规则每次真附加写 `t+15`）；
+        //   后一半「持续期间内」的判据读它（`hasBuff` 分不清「在表里」与「还没过期」）。
+        bbfsUntil: { label: "斑驳粉饰之沫p5a窗截止", max: 9999, init: 0 },
       cores: { label: "黯核", max: "chain >= 3 ? 5 : 3", init: 0,
         note: "共鸣回路「上限3枚」；C3「上限提升至5枚、获取间隔缩短至6秒」" },
       coresNow: { label: "本次命中黯核口径", max: 5, init: 0,
@@ -4393,6 +4396,10 @@ window.DATA_STATES = {
         on: "hit", phase: "afterEffects",
         when: { appliedReal: ["聚爆效应"] },
         if: "wears('bbfs')",
+        // ★ v531（J-105）：给后一半（`bbfs_p5b`）留一个**可判的窗口截止时刻** —— 「持续期间内」的判据。
+        //   `hasBuff('bbfs_p5a')` 只答「这条 id 在不在生效表里」（**过期条目仍在表里**，本批实测会误判），
+        //   真正的窗口边界读这里（`res.bbfsUntil`；`t` 是表达式环境里的当前时刻）。
+        set: { bbfsUntil: "t + 15" },
         buff: [{ id: "bbfs_p5a", zone: "elem", elemType: "热熔", value: 0.10, dur: 15,
           forChr: ["达妮娅"], thisHit: true, who: "套装",
           name: "斑驳粉饰之沫5件套·自身热熔+10%(15s)" }],
@@ -4409,6 +4416,25 @@ window.DATA_STATES = {
           name: "长路启航之星5件套·热熔+20%(8s)" }],
         why: "clqz.p5 ——「角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升20%，热熔伤害提升20%，持续8秒」；"
           + "**两半都在**（≠ 爱弥斯那条只取暴击半句）；震谐·偏移分支她今天接不到（她只附加集谐·偏移），写上只为忠于原文",
+      },
+
+      // ==========================================================
+      //  ★ v531（J-105）：`bbfs` p5 的**后一半** ——「**持续期间内**施放延奏技能后，下一个变奏技能登场的角色
+      //    热熔伤害提升 **25%**，持续 **15 秒**。」（`data\声骸-套装.js` 的 `bbfs.p5` 逐字）
+      //    ★ 改前：静态条目 `bbfs_p5b`（`chr:"*"` + `skill:"延1"` + `scope:"onfield"`）——
+      //      ① **没有「持续期间内」前置**（`bbfs_p5a` 窗口不在时也照样点亮 = 凭空）；
+      //      ② 受益者是 **onfield**（施放者自己），而原文是「**下一个变奏技能登场的角色**」⇒ 应走 `forNext`。
+      //    ★ 现在：`when.skills:["延1"]` + `if:"wears('bbfs') && hasBuff('bbfs_p5a')"` + `buff[].forNext:true`。
+      //      `hasBuff` 读的是**生效 buff 表**（`_buffHas(hooks)`），即 p5a 的 15 秒窗真的盖住这次延奏；
+      //      `forNext` 由 `ctx.nextChr` 解析（与静态条目的 forNext 同源，D69/v410）。
+      {
+        on: "hit", phase: "after",
+        when: { skills: ["延1"] },
+        if: "wears('bbfs') && res.bbfsUntil > 0 && t <= res.bbfsUntil",
+        buff: [{ id: "bbfs_p5b", zone: "elem", elemType: "热熔", value: 0.25, dur: 15, forNext: true, who: "套装",
+          name: "斑驳粉饰之沫5件套·延奏后下一位登场热熔+25%" }],
+        why: "bbfs.p5 后一半 ——「**持续期间内**施放延奏技能后，下一个变奏技能登场的角色热熔伤害提升25%，持续15秒」；"
+          + "`hasBuff('bbfs_p5a')` = 那条 15 秒窗真的在（否则不许凭空给），`forNext` = 受益人写死「下一位登场」",
       },
 ],
     note: "★ 本表搬「资源机 + 2 条 MODS + r02 倍率 + 熵变 buff + 延1 模态延奏（⑮~⑲）+ C2/C6 引爆（v412）"
