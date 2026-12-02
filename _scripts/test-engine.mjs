@@ -32867,6 +32867,109 @@ ${INJ}
       + "｜⑨无 r21 boost=" + (B(k.noStar) ? B(k.noStar)[4] : "—");
   } catch (e) { n595 = "ERR " + e.message; }
   add("C595", "爱弥斯星屑共振聚爆(J-109/v549:r21开窗30s→本次引爆+200%,C2提升至400%不叠600%)", c595, n595);
+  // ============================================================
+  //  C596 · v550（J-109）：爱弥斯 C6「光翼共奏期间，对附近目标**附加10层聚爆轨迹**，持续30秒」——**聚爆侧**
+  //    原文（`_scripts\_appfeng-cache\1210.json` `mingzuo[5]`「春风祝颂你的旅途」，同一段，逐字）：
+  //      「共鸣回路为寂静赋形为目标附加震谐轨迹、聚爆轨迹**层数翻倍**。
+  //        …（震谐轨迹/聚爆轨迹）**层数上限提升至60层**。爱弥斯**施放共鸣技能光翼共奏期间**，
+  //        对附近目标**附加10层**震谐轨迹/聚爆轨迹，**持续30秒**。」
+  //    ★ 四条口径（每条都有成对臂/反向臂）：
+  //      ① 加的是**聚爆轨迹**层（不是【聚爆效应】层）；非 effect 分支 ⇒ 不记附加账
+  //      ② **不翻倍**：上一句「层数翻倍」管的是**共鸣回路自己的附加量**（`bloomTrail.per` 1→2、震谐响应 10→20）；
+  //         本句是同一段里另起的显式「10层」⇒ 就是 10
+  //      ③ **在该击引爆之后**：先「移除轨迹→引爆→按移除层数加倍率」，再 +10 ⇒ 这 10 层不被本击移除
+  //         （证据 = 同句「持续30秒」：若本击就移走，单目标下它一秒都留不住）
+  //      ④ 上限 60、`dur:30` 刷新
+  //    ★ 轴设计：a03 先在目标上挂【聚爆效应】（⇒ 有层数，后续事件的补层规则不再触发），
+  //      这样「e01 那一拍没有任何附加动作」，轨迹只由 C6 的 +10 决定（否则补层/技能附加会各 +2，数字混在一起）。
+  // ============================================================
+  let c596 = false, n596 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','达妮娅','穗穗'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "cA.set = 'clqz';" +
+      "function run1(rows){" +
+      "  var r = runSimulation(rows, null);" +
+      "  var ts = r.targetState || {};" +
+      "  var bs = (r.effDetail||[]).filter(function(d){ return d.burst; });" +
+      "  return {" +
+      "    trail: (ts['聚爆轨迹']||{}).stacks || 0," +
+      "    until: (ts['聚爆轨迹']||{}).until || 0," +
+      "    pb: (ts['聚爆效应']||{}).stacks || 0," +
+      "    burst: bs.map(function(d){ return [d.t, d.stacks, Number((d.trailTaken||0)), Number((d.boost||0).toFixed(4))]; })," +
+      "    c6: (r.effDetail||[]).filter(function(d){ return d.from === 'aim_trail_c6'; }).map(function(d){ return [d.t, d.stacks, d.name]; })," +
+      "    attachN: (r.attachLog||[]).length," +
+      "    applyN: (r.appliedEffects||[]).length," +
+      "    trailZX: (ts['震谐轨迹']||{}).stacks || 0," +
+      "  };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var st = window.DATA_STATES['爱弥斯'], rs = st.rules || [];" +
+      "  var c6r = rs.filter(function(r){ return r.target && String(r.target.log && r.target.log.from || '') === 'aim_trail_c6'; });" +
+      "  out.shape = { n: c6r.length, spec: c6r[0] ? c6r[0].target : null, on: c6r[0] && c6r[0].on," +
+      "    phase: c6r[0] && c6r[0].phase, chainMin: c6r[0] && c6r[0].chainMin, iff: c6r[0] && c6r[0].if," +
+      "    skills: c6r[0] && c6r[0].when && c6r[0].when.skills };" +
+      "  cA.mode = '聚爆';" +
+      "  cA.chain = 6;" +
+      "  out.c6 = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);" +
+      "  cA.chain = 5;" +
+      "  out.c5 = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);" +
+      "  cA.chain = 6;" +
+      "  out.twice = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01'), mk(9,'爱弥斯','e01')]);" +
+      "  cA.mode = '震谐';" +
+      "  out.zx = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]);" +
+      "  cA.mode = '聚爆';" +
+      "  var spec = c6r[0] ? c6r[0].target : null;" +
+      "  if (spec) {" +
+      "    var bakAdd = spec.add;" +
+      "    spec.add = 100;" +
+      "    try { out.cap = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01')]); }" +
+      "    finally { spec.add = bakAdd; }" +
+      "    out.capKept = (spec.add === bakAdd);" +
+      "    var bakTgt = c6r[0].target;" +
+      "    c6r[0].target = undefined;" +
+      "    try { out.rev = run1([mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','e01'), mk(9,'爱弥斯','e01')]); }" +
+      "    finally { c6r[0].target = bakTgt; }" +
+      "    out.revKept = (c6r[0].target === bakTgt);" +
+      "  }" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const ok1 = k.shape.n === 1 && k.shape.spec && Number(k.shape.spec.add) === 10
+      && String(k.shape.spec.max) === 'chain >= 6 ? 60 : 30' && Number(k.shape.spec.dur) === 30
+      && k.shape.spec.name === '聚爆轨迹' && !k.shape.spec.effect
+      && k.shape.on === 'hit' && k.shape.phase === 'afterEffects' && k.shape.chainMin === 6
+      && k.shape.iff === "mode === '聚爆'" && JSON.stringify(k.shape.skills) === JSON.stringify(['e01', 'e11']);
+    const ok2 = k.c6.trail === 10 && k.c6.burst.length === 1 && k.c6.burst[0][2] === 4
+      && k.c6.c6.length === 1 && k.c6.c6[0][1] === 10;
+    const ok3 = k.c5.trail === 0 && k.c5.c6.length === 0 && k.c5.burst.length === 1 && k.c5.burst[0][2] === 2;
+    const ok4 = k.twice.burst.length === 2 && k.twice.burst[1][2] === 10 && k.twice.trail === 10
+      && k.twice.c6.length === 2;
+    const ok5 = k.zx.trail === 0 && k.zx.c6.length === 0;
+    const ok6 = k.cap && k.cap.trail === 60;
+    //    ★ 摘掉 target 步后：第 1 次照样引爆（4 层），第 2 次**没有轨迹可移除** ⇒ 不引爆（burst 只有 1 行）
+    const ok7 = k.rev && k.rev.trail === 0 && k.rev.burst.length === 1 && k.rev.burst[0][2] === 4;
+    const ok8 = k.c6.pb === k.c5.pb;
+    c596 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && k.capKept && k.revKept;
+    n596 = "①形状 规则=" + k.shape.n + " spec=" + JSON.stringify(k.shape.spec) + " chainMin=" + k.shape.chainMin
+      + "｜②C6 主行为 轨迹=" + k.c6.trail + "（须 10 = 不翻倍）、本击 trailTaken=" + (k.c6.burst[0] && k.c6.burst[0][2]) + "（须 4）、C6 账=" + JSON.stringify(k.c6.c6)
+      + "｜③C5 对照 轨迹=" + k.c5.trail + "（须 0）、爆发 trailTaken=" + (k.c5.burst[0] && k.c5.burst[0][2]) + "（须 2）"
+      + "｜④连续两次 第 2 次 trailTaken=" + (k.twice.burst[1] && k.twice.burst[1][2]) + "（须 10）、收尾轨迹=" + k.twice.trail
+      + "｜⑤震谐模式 轨迹=" + k.zx.trail + "、C6 账=" + JSON.stringify(k.zx.c6 || [])
+      + "｜⑥上限（add 临时 100）=" + (k.cap ? k.cap.trail : "—") + "（须 60）、还原=" + k.capKept
+      + "｜⑦反向摘 target 步 轨迹=" + (k.rev ? k.rev.trail : "—") + "、爆发行数=" + (k.rev ? k.rev.burst.length : "—") + "（须 1 = 第2次无轨迹不引爆）、还原=" + k.revKept
+      + "｜⑧不加【聚爆效应】层 聚爆=" + k.c6.pb + " vs C5 " + k.c5.pb;
+  } catch (e) { n596 = "ERR " + e.message; }
+  add("C596", "爱弥斯C6光翼共奏+10层聚爆轨迹(J-109/v550:不翻倍/在本次引爆之后/上限60/不记附加账)", c596, n596);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
