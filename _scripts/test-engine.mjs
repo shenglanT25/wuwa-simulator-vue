@@ -12736,7 +12736,7 @@ export async function runAll() {
       && gone.noDecay && gone.c1dmg && gone.c3dmg && gone.burst && gone.crit
       && kept.outroMoved && kept.slotMoved
       && kept.declMod && kept.declSettle && kept.declClear && kept.declRes
-      && st.res.length === 5   // ★ v537（J-106）：+zxReady（转相解锁标记） && st.rules === 22;   // ★ v537（J-106）：+3 条（z04/z05 置解锁 / 转相消费 / 转相 target 附加 5 层）
+      && st.res.length === 6   // ★ v537 +zxReady；v538（J-107）+zx5Left && st.rules === 23;   // ★ v538（J-107）：+1 条（万阙连衡 5 次可生效计数）
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
       + "｜机制分支 `=== 「心」` " + branchSelf + " 处 / `!== 「心」` " + branchOther
       + " 处 / `_cn === 「心」` " + branchDuet + " 处｜角色查找族 " + findKey + " 处"
@@ -31592,7 +31592,7 @@ ${INJ}
       var bak = { mode: cfg.mode, chain: cfg.chain };
       function mk(t,sid){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:''}; }
       var sk = (window.DATA_SKILLS_DB['心']||[]).filter(function(s){ return s.code === '转相'; })[0] || null;
-      var tr = (window.DATA_STATES['心'].rules||[]).filter(function(r){ return r.target && r.target.name === '电磁效应'; });
+      var tr = (window.DATA_STATES['心'].rules||[]).filter(function(r){ return r.target && r.target.name === '电磁效应' && r.target.add === 5; });
       var shape = sk ? { mult: sk.mult, hits: sk.hits, cast: sk.castTypes, hasApplyEffect: !!sk.applyEffect } : null;
       var ruleOk = tr.length === 1 && tr[0].target.add === 5 && tr[0].target.effect === true
         && String(tr[0].if||'').indexOf('zxReady') >= 0 && tr[0].phase === 'afterEffects';
@@ -31632,6 +31632,58 @@ ${INJ}
       + "｜⑥不导通套装/重击倍率 " + (noSet ? "✓" : "✗ ids=" + (u.unl.ids||[]).join("/"));
   } catch (e) { n585 = "ERR " + e.message; }
   add("C585", "心·转相独立动作·无直伤+解锁5层(J-106/v537)", c585, n585);
+
+  // ============================================================
+  //  C586 · v538（J-107）：转相后「普攻/闪避反击·照世相·万阙连衡」命中附加电磁，**至多生效 5 次**
+  //    原文（1311.json 共鸣回路）：「…并使【普攻·照世相·万阙连衡】【闪避反击·照世相·万阙连衡】可为命中的
+  //      目标附加【电磁效应】，**至多生效5次**。施放【共鸣解放·转相】**重置**可生效次数，**切换模态时移除**可生效次数。」
+  //    ★ 技能映射（skill 段逐字）：普攻 = **a09/a10/a11/a12**（四段）、闪避反击 = **s03**；
+  //      **e03（共鸣技能·照世相·万阙连衡）不参与**（它有自带的 5 层条款，混进来就会多给）。
+  //    ★ 计数 = `res.zx5Left`（转相**成功**才置 5；命中各 −1；0 之后不再附加）⇒ 未转相一次都不附加。
+  //    ★ **切模态移除**：轴内没有「切模态」事件（模态按场设置）⇒ 未覆盖，登记 112 号 §7.61（不拿任意动作冒充）。
+  //    断言：①转相后 left=5/em=5 ②a09 一次 left=4/em=6 ③五次（a09..a12,s03）left=0/em=10
+  //          ④第六次不再加 ⑤未转相 em=0/left=0 ⑥e03 不消耗（left 仍 5） ⑦再转一次 left 重置 5
+  // ============================================================
+  let c586 = false, n586 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['心'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      function mk(t,sid){ return {t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(rows){
+        cfg.mode = '电磁'; cfg.chain = 0;
+        var r = runSimulation(rows, null);
+        var st = r.targetState || {};
+        var m = (r.mech||{})['心'] || {};
+        return { em: st['电磁效应'] ? (st['电磁效应'].stacks || 0) : 0, left: m.zx5Left };
+      }
+      var out = {};
+      out.afterZx  = go([mk(1,'z04'), mk(3,'转相')]);
+      out.oneHit   = go([mk(1,'z04'), mk(3,'转相'), mk(5,'a09')]);
+      out.fiveHit  = go([mk(1,'z04'), mk(3,'转相'), mk(5,'a09'), mk(7,'a10'), mk(9,'a11'), mk(11,'a12'), mk(13,'s03')]);
+      out.sixHit   = go([mk(1,'z04'), mk(3,'转相'), mk(5,'a09'), mk(7,'a10'), mk(9,'a11'), mk(11,'a12'), mk(13,'s03'), mk(15,'a09')]);
+      out.noZx     = go([mk(5,'a09')]);
+      out.e03      = go([mk(1,'z04'), mk(3,'转相'), mk(5,'e03')]);
+      out.reset    = go([mk(1,'z04'), mk(3,'转相'), mk(5,'a09'), mk(7,'z05'), mk(9,'转相')]);
+      return JSON.stringify(out);
+    })()`));
+    const u = o;
+    c586 = u.afterZx.left === 5 && u.afterZx.em === 5
+      && u.oneHit.left === 4 && u.oneHit.em === 6
+      && u.fiveHit.left === 0 && u.fiveHit.em === 10
+      && u.sixHit.left === 0 && u.sixHit.em === 10
+      && u.noZx.em === 0 && u.noZx.left === 0
+      && u.e03.left === 5
+      && u.reset.left === 5;
+    n586 = "①转相后 left=" + u.afterZx.left + "/em=" + u.afterZx.em
+      + "｜②a09 一次 left=" + u.oneHit.left + "/em=" + u.oneHit.em
+      + "｜③五次 left=" + u.fiveHit.left + "/em=" + u.fiveHit.em
+      + "｜④第六次 left=" + u.sixHit.left + "/em=" + u.sixHit.em + "（不再加）"
+      + "｜⑤未转相 em=" + u.noZx.em + "/left=" + u.noZx.left
+      + "｜⑥e03 后 left=" + u.e03.left + "（不消耗；em=" + u.e03.em + "）"
+      + "｜⑦再转一次 left=" + u.reset.left;
+  } catch (e) { n586 = "ERR " + e.message; }
+  add("C586", "心·转相后万阙连衡5次可生效(J-107/v538)", c586, n586);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
