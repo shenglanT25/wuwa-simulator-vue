@@ -1410,7 +1410,8 @@ for (const chr of Object.keys(STATES)) {
       for (const k of Object.keys(sp.log)) {
         if (!["from", "burstFrom"].includes(k)) hard("S5", `${tag} target.log 有未知参数 "${k}"（可用：from / burstFrom）`);
       }
-      if (!sp.effect) warn("S5", `${tag} target.log 只对 effect:true 的附加生效（直接写层数没有「附加」这一步）`);
+      // ★ v545（J-109）：非 `effect:true` 的目标侧计数器（如【聚爆轨迹】）也支持 `log`（引擎 `_applyTargetStep`
+      //   的非 effect 分支会写同样形态的明细）⇒ 这条警告退休；`effect:true` 才有的 `burstFrom` 仍然照旧。
     }
     // `buff[].skillTypes` 必须是类型枚举
     for (const bf of (rule.buff || [])) {

@@ -32356,6 +32356,152 @@ ${INJ}
       + "｜⑩反向 over=4：5层即引爆 聚爆=" + k.revB.pb + " burst=" + k.revB.bursts.length + "（须 0/1）、还原=" + k.kept;
   } catch (e) { n591 = "ERR " + e.message; }
   add("C591", "爱弥斯聚爆>5层被动引爆(J-109/v544:严格大于5,按上限结算,清层,同事件至多一次)", c591, n591);
+
+  // ============================================================
+  //  C592 · v545（J-109）：C1「**轨迹封存·聚爆**」——
+  //    爱弥斯自身直伤击败带【聚爆轨迹】的目标 ⇒ 封存那层数 10 秒 ⇒ 下一次自身直伤把层数带到**命中目标**
+  //    （≤ 当前目标轨迹上限）⇒ 清除封存 + 1 秒内无法再获得。
+  //  原文（`1210.json` mingzuo[0]「如金粉般洒落的初煦」，逐字，本批只接聚爆这一半）：
+  //    「…爱弥斯自身施放的技能直接造成的伤害击败被附加震谐轨迹/聚爆轨迹状态的敌人时，获得轨迹封存·…状态，持续10秒。
+  //      …保留击败目标被附加…的最高层数。爱弥斯下一次自身施放的技能直接造成的伤害立即为命中目标附加对应层数的
+  //      …聚爆轨迹，最高可叠加至当前目标的…层数上限，同时清除…状态，1秒内无法再次获得…。」
+  //    ★ 与 v540 卡提希娅 C1【集意】同构；差别 = 主语是爱弥斯自己（`evChr === self`）+ 载荷是目标侧计数器
+  //      （`targetState["聚爆轨迹"]`，`target` 步的非 effect 分支 ⇒ 不记附加账、不涨【聚爆效应】、不触发「附加后」）。
+  //  十组判据：
+  //    ① 形状：3 条规则（defeat 门 / afterEffects 消费 / pre 到期清窗）+ 3 个 res
+  //    ② 主行为：A 带 5 层轨迹被爱弥斯直伤击败 ⇒ 打 B 时 B 的轨迹 = **1（补层）+ 5 = 6**，`effDetail` 一条 `from=aim_trail_save`
+  //    ③ 链 0 成对：同轴一层都不带（`chainMin:1`）
+  //    ④ 击败者门：队友（漂泊者-导电）打死 A ⇒ 不封存
+  //    ⑤ 冷却：消费后 `t+1` 内再击败 ⇒ 不得；1 秒后 ⇒ 可以重新封存
+  //    ⑥ 上限夹取：临时把 `max` 改成 `"2"` ⇒ 写入被夹到 2（证明 `max` 真的生效）
+  //    ⑦ 到期：击败后 23 秒再打 ⇒ 不附加、封存已被 pre 规则清 0
+  //    ⑧ 震谐模态 ⇒ 不封存（本批只接聚爆侧）
+  //    ⑨ 不是「聚爆附加」：封存恢复不涨【聚爆效应】层数、不涨「星与星之间」的附加层数（与只跑 BUILD 时同值）
+  //    ⑩ 反向：摘掉 defeat 规则 ⇒ 不封存（轨迹只剩补层那 1 层）
+  //    ★ 血量不写死：先在不设队列（无限血）上跑一遍 BUILD 量出总伤，A 的血 = 总伤 + 1
+  //      （避免不同上下文下数字漂移把「击杀」做成「没死」——本批第一版就是踩了这个坑）。
+  // ============================================================
+  let c592 = false, n592 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅','卡提希娅','穗穗','漂泊者-导电'].forEach(function(k){ ensureChar(k); });
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var cP = ECHO_CONFIG['漂泊者-导电'] = ECHO_CONFIG['漂泊者-导电'] || {};
+      var bak = { am: cA.mode, ac: cA.chain, as: cA.set, dc: cD.chain, pc: cP.chain };
+      cA.set = 'clqz'; cD.chain = 0;
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function pack(r){
+        var ts = r.targetState || {};
+        var m = (r.mech||{})['爱弥斯'] || {};
+        return {
+          pb: (ts['聚爆效应']||{}).stacks || 0,
+          trail: (ts['聚爆轨迹']||{}).stacks || 0,
+          save: m['trailSave'], until: m['trailSaveUntil'], cd: m['trailSaveCd'], aimBlast: m['aimBlast'],
+          seal: (r.effDetail||[]).filter(function(d){ return d.from === 'aim_trail_save'; }).map(function(d){ return [d.t, d.stacks]; }),
+          kills: (r.mon&&r.mon.kills||[]).map(function(k){ return [k.t, k.chr, k.name]; }),
+          dmg: (r.hits||[]).reduce(function(a, h){ return a + (Number(h.dmg) || 0); }, 0),
+        };
+      }
+      function run1(rows, q){
+        if (q) { Mon.setQueue(q.map(function(m){ return {hp:m[0], name:m[1]}; })); Mon.setMode(0); Mon.resetRun(); }
+        var r = runSimulation(rows, null);
+        var out = pack(r);
+        if (q) { Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); }
+        return out;
+      }
+      var BUILD = [mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','a04'), mk(9,'爱弥斯','a13'), mk(13,'爱弥斯','a14')];
+      var o = {};
+      try {
+        var stA = window.DATA_STATES['爱弥斯'];
+        var rs = stA.rules || [];
+        var rd = rs.filter(function(r){ return r.on === 'defeat' && r.if && r.if.indexOf('trailSaveCd') >= 0; });
+        var rc = rs.filter(function(r){ return r.take && r.take.trailSave; });
+        var rx = rs.filter(function(r){ return r.on === 'hit' && r.phase === 'pre' && r.clear && r.clear.indexOf('trailSave') >= 0; });
+        o.shape = { n: rs.length, d: rd.length, c: rc.length, x: rx.length,
+          res: ['trailSave','trailSaveUntil','trailSaveCd'].filter(function(k){ return !!stA.res[k]; }).length,
+          spec: rc[0] ? { iff: rc[0].if, target: rc[0].target, set: rc[0].set } : null,
+          defIf: rd[0] ? rd[0].if : null };
+        cA.mode = '聚爆'; cA.chain = 1;
+        // 血量：先量 BUILD 的总伤（无限血）
+        var pre = run1(BUILD);
+        var AHP = Math.round(pre.dmg) + 1;
+        var Q = [[AHP, 'A'], [1e9, 'B']];
+        // ② 主行为
+        o.main = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001)]), Q);
+        // ③ 链 0
+        cA.chain = 0;
+        o.chain0 = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001)]), Q);
+        cA.chain = 1;
+        // ④ 队友击杀（漂泊者-导电 收掉 A）
+        cP.chain = 6;
+        o.ally = run1(BUILD.concat([mk(17,'漂泊者-导电','a01',1e6), mk(21,'爱弥斯','a01',0.0001)]), Q);
+        cP.chain = 0;
+        // ⑤ 冷却：消费后 t+1 内再击败（B 有 6 层轨迹）
+        var Q3 = [[AHP, 'A'], [400, 'B'], [1e9, 'C']];
+        o.cdIn = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001), mk(21.5,'爱弥斯','a01',1e6)]), Q3);
+        o.cdOut = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001), mk(22.5,'爱弥斯','a01',1e6)]), Q3);
+        // ⑥ 上限夹取：临时把 max 改成 "2"
+        var bakMax = rc[0].target.max;
+        rc[0].target.max = '2';
+        try { o.clamp = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001)]), Q); }
+        finally { rc[0].target.max = bakMax; }
+        // ⑦ 到期（击败后 23 秒才打）
+        o.expire = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(40,'爱弥斯','a01',0.0001)]), Q);
+        // ⑧ 震谐模态
+        cA.mode = '震谐';
+        o.zx = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001)]), Q);
+        cA.mode = '聚爆';
+        // ⑩ 反向：摘 defeat 规则 ⇒ 不封存
+        var keepD = rd[0], idxD = rs.indexOf(keepD);
+        rs.splice(idxD, 1);
+        try { o.revD = run1(BUILD.concat([mk(17,'爱弥斯','a01',20), mk(21,'爱弥斯','a01',0.0001)]), Q); }
+        finally { rs.splice(idxD, 0, keepD); }
+        o.pre = pre;
+        o.kept = (rs.indexOf(keepD) >= 0) && (rc[0].target.max === bakMax);
+      } finally {
+        if (bak.am == null) delete cA.mode; else cA.mode = bak.am;
+        if (bak.as == null) delete cA.set; else cA.set = bak.as;
+        cA.chain = bak.ac; cD.chain = bak.dc; cP.chain = bak.pc;
+      }
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const ok1 = k.shape.d === 1 && k.shape.c === 1 && k.shape.x === 1 && k.shape.res === 3
+      && k.shape.spec && k.shape.spec.target && k.shape.spec.target.name === '聚爆轨迹'
+      && k.shape.spec.target.add === 'removed' && k.shape.spec.target.max === 'chain >= 6 ? 60 : 30'
+      && !k.shape.spec.target.effect
+      && k.shape.spec.iff.indexOf("mode === '聚爆'") >= 0 && k.shape.spec.iff.indexOf('mainMult > 0') >= 0
+      && String(k.shape.spec.set.trailSaveCd).indexOf('t + 1') >= 0;
+    const ok2 = k.main.kills.length === 1 && k.main.kills[0][1] === '爱弥斯'
+      && k.main.trail === 6 && k.main.seal.length === 1 && k.main.seal[0][1] === 6
+      && k.main.save === 0 && k.main.until === 0 && k.main.cd === 22;
+    const ok3 = k.chain0.kills.length === 1 && k.chain0.trail === 1 && k.chain0.seal.length === 0
+      && k.chain0.save === 0;
+    const ok4 = k.ally.kills.length === 1 && k.ally.kills[0][1] === '漂泊者-导电'
+      && k.ally.seal.length === 0 && k.ally.trail === 1;
+    const ok5 = k.cdIn.seal.length === 1 && k.cdIn.save === 0
+      && k.cdOut.save === 6;
+    const ok6 = k.clamp.seal.length === 1 && k.clamp.seal[0][1] === 2 && k.clamp.trail === 2;
+    const ok7 = k.expire.seal.length === 0 && k.expire.save === 0 && k.expire.trail === 1;
+    const ok8 = k.zx.seal.length === 0 && k.zx.save === 0;
+    const ok9 = k.main.pb === 1 && k.main.aimBlast === k.pre.aimBlast;
+    const ok10 = k.revD.seal.length === 0 && k.revD.trail === 1;
+    c592 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10 && k.kept;
+    n592 = "①形状 规则=" + k.shape.d + "/" + k.shape.c + "/" + k.shape.x + " res=" + k.shape.res
+      + " target=" + JSON.stringify(k.shape.spec && k.shape.spec.target)
+      + "｜②主行为 kills=" + JSON.stringify(k.main.kills) + " 轨迹=" + k.main.trail + "（须 6）"
+      + " 封存明细=" + JSON.stringify(k.main.seal) + " save/until/cd=" + k.main.save + "/" + k.main.until + "/" + k.main.cd
+      + "｜③链0 轨迹=" + k.chain0.trail + " 封存=" + k.chain0.seal.length + "（须 1/0）"
+      + "｜④队友击杀 轨迹=" + k.ally.trail + " 封存=" + k.ally.seal.length + "（须 1/0）"
+      + "｜⑤冷却 冷却内 save=" + k.cdIn.save + "（须 0）、1 秒后 save=" + k.cdOut.save + "（须 6）"
+      + "｜⑥夹取(max=2) 轨迹=" + k.clamp.trail + " 明细=" + JSON.stringify(k.clamp.seal) + "（须 2）"
+      + "｜⑦到期 轨迹=" + k.expire.trail + " 封存=" + k.expire.seal.length + "（须 1/0）"
+      + "｜⑧震谐 封存=" + k.zx.seal.length + "（须 0）"
+      + "｜⑨不涨聚爆/不涨附加层 聚爆=" + k.main.pb + "（须 1） aimBlast=" + k.main.aimBlast + "（须 = " + k.pre.aimBlast + "）"
+      + "｜⑩反向摘 defeat 规则 封存=" + k.revD.seal.length + " 轨迹=" + k.revD.trail + "（须 0/1）、还原=" + k.kept;
+  } catch (e) { n592 = "ERR " + e.message; }
+  add("C592", "爱弥斯C1轨迹封存·聚爆(J-109/v545:击败带轨迹目标→下次直伤把层数带到命中目标,链0无)", c592, n592);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

@@ -5788,7 +5788,22 @@
         }
         const max = spec.max == null ? Infinity : (Number(_num(spec.max, env)) || 0);
         const nv = Math.max(0, Math.min(max, cur + add));
-        targetState[name] = { stacks: nv, until: (t || 0) + (spec.dur || 30) };
+        // ★ v545（J-109）：**目标侧计数器**（非 EFFECTS 效应名，如【聚爆轨迹】）的两点兼容：
+        //   ① 载体带 `trail:true`（v542 的 `Mech.trail` 写的那些）⇒ 保留它的诊断字段（`by` / `srcEff` / `trail`），
+        //      只改 `stacks` / `until`；其余计数器沿用旧形态（整条替换），一个字不动。
+        //   ② 声明了 `log` 也写一条账本明细（此前只有 `effect:true` 的附加会写）——
+        //      条目形态与效应附加一致：`{t, name, stacks(写入后), ticks:0, dmg:0, from, srcTick:true}`。
+        const _prev = targetState[name];
+        const _keep = (_prev && _prev.trail === true) ? _prev : null;
+        targetState[name] = _keep
+          ? Object.assign({}, _keep, { stacks: nv, until: (t || 0) + (spec.dur || 30) })
+          : { stacks: nv, until: (t || 0) + (spec.dur || 30) };
+        if (spec.log && hooks && hooks.effLog) {
+          hooks.effLog.push({
+            t: t || 0, name: name, stacks: nv, ticks: 0, dmg: 0,
+            from: String(_tpl(spec.log.from == null ? "" : spec.log.from, env)), srcTick: true,
+          });
+        }
       }
       // 事件命中前：先快照（命中内修正读「本次命中开始时」的资源，与旧内联分支一致），再施加 pre 规则
       //   hooks（可选）：{ duet } —— 同奏是跨角色系统，声明里的表达式可以只读引用 duet.stacks / duet.until
