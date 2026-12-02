@@ -18325,7 +18325,9 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //      → 轴表渲染再录一次（562,040→562,069）；plan_jin untouched（389,578 一位没变）。
     //   ★ v514：烈阳余烬改**逐层 6 秒**（J-81）→ 延1 那一行又变（数字降回窗口内层数）→ 再录（562,069→562,040）；
     //      plan_jin 仍 389,578/b7fba35d 一位没动（该队没有赞妮）。
-    const PRE_R7 = { plan_zanfei: { len: 562040, fnv: "330cb956" }, plan_jin: { len: 389578, fnv: "b7fba35d" } };
+    //   ★ v515：折枝 CHARS 级 `effects:["集谐·偏移"]` 误挂已删（J-82）→ plan_jin 轴表里那些「目标带偏移」的
+    //      标注消失 ⇒ 渲染 389,578→385,493；plan_zanfei 一位没变（该队没有折枝）。数字（KPI）两条都没动。
+    const PRE_R7 = { plan_zanfei: { len: 562040, fnv: "330cb956" }, plan_jin: { len: 385493, fnv: "0c6ba183" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -29983,6 +29985,60 @@ ${INJ}
       + "｜⑤规则 " + o.rule.join("、") + "、② effectAdd 规则 " + o.convRule + " 条";
   } catch (e) { n566 = "ERR " + e.message; }
   add("C566", "赞妮集中压制/破袭反击直接附加余烬(J-80/v513)", c566, n566);
+
+  // ============================================================
+  //  C567 · v515（J-82）：折枝 CHARS 级 `effects:["集谐·偏移"]` **误挂已删**（与 v503 赞妮`effects:[光噪]`同一类）
+  //    证据链：
+  //      ① 原文 `_scripts\_appfeng-cache\1105.json`（折枝）**10 个技能里 0 处**含「集谐·偏移」
+  //         （唯一带「偏谐」的是通用【谐度破坏·音感仪】那句「目标【偏谐值】满时，可对其施放【谐度破坏】」）；
+  //      ② `data\角色-技能.js` 折枝 17 个技能码**没有一个** `applyEffect` / `applyOffset`；
+  //      ③ 该条目在 `data\角色-面板.js` 里从**初始提交（v357 状态）**就存在，没有任何后续提交/文档给它依据；
+  //      ④ 术语约定把「折枝=集谐·偏移」写成**示例**（同一句里还写着「赞妮=光噪」—— 那条已在 v503 判为误配置删掉）
+  //         ⇒ 该清单是**描述现状**、不是裁定，且已经滞后。
+  //    对照（防过度删除）：清宵（1413.json「清宵技能造成伤害后，对目标附加【集谐·偏移】，每次技能对同一目标只能触发1次」）
+  //      与达妮娅（1211.json 共鸣回路/延奏）**原文确有**该句 ⇒ 他们的 CHARS 级 `effects` 保留。
+  //    断言：
+  //      ① 行为：折枝 a01/e01/r1 命中后目标【集谐·偏移】= **0 层**（改前 1 层）
+  //      ② 数据：`DATA_CHARS.zhe.effects` **不存在**；`qing`/`da` 的 `effects` 仍含「集谐·偏移」
+  //      ③ 折枝自己的技能面没有替代通路（无 `applyEffect`/`applyOffset` 指向偏移）
+  //      ④ 反证没删错人：清宵命中 → 目标仍挂 1 层；达妮娅命中 → 仍挂 1 层
+  //      ⑤ 连带面：达妮娅 C2「施加集谐·偏移后谐度+20」在**折枝单独出手**时不再被点亮（`da_c2_harm_折枝` 不出）
+  // ============================================================
+  let c567 = false, n567 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['折枝','清宵','达妮娅'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function off(sid, chr){ var r=runSimulation([mk(1,chr||'折枝',sid), mk(2,chr||'折枝','a01')], null);
+        return ((r.targetState||{})['集谐·偏移']||{}).stacks||0; }
+      var out = {};
+      out.zhe = { a01: off('a01'), e01: off('e01'), r1: off('r1') };
+      out.qing = off('a01','清宵');
+      out.da = off('a01','达妮娅');
+      out.effZhe = (DATA_CHARS.zhe && DATA_CHARS.zhe.effects) || null;
+      out.effQing = (DATA_CHARS.qing && DATA_CHARS.qing.effects) || null;
+      out.effDa = (DATA_CHARS.da && DATA_CHARS.da.effects) || null;
+      var db = (DATA_SKILLS_DB['折枝'] || []);
+      out.zheOff = db.filter(function(s){ return s.applyOffset || s.applyEffect; }).map(function(s){ return s.code; });
+      // ⑤ 达妮娅 C2：折枝单独出手时不该出现 da_c2_harm_折枝
+      var r2 = runSimulation([mk(1,'折枝','a01'), mk(2,'折枝','a02')], null);
+      out.c2 = (r2.buffs||[]).filter(function(b){ return String(b.id||'').indexOf('da_c2_harm_折枝') === 0; }).length;
+      return JSON.stringify(out);
+    })()`));
+    c567 = o.zhe.a01 === 0 && o.zhe.e01 === 0 && o.zhe.r1 === 0
+      && o.qing === 1 && o.da === 1
+      && !o.effZhe
+      && Array.isArray(o.effQing) && o.effQing.indexOf('集谐·偏移') >= 0
+      && Array.isArray(o.effDa) && o.effDa.indexOf('集谐·偏移') >= 0
+      && o.zheOff.length === 0
+      && o.c2 === 0;
+    n567 = "①折枝命中后偏移层数 a01=" + o.zhe.a01 + " e01=" + o.zhe.e01 + " r1=" + o.zhe.r1 + "（须全 0；改前 1）"
+      + "｜②DATA_CHARS：折枝.effects=" + JSON.stringify(o.effZhe) + "、清宵=" + JSON.stringify(o.effQing) + "、达妮娅=" + JSON.stringify(o.effDa)
+      + "｜③折枝技能里挂附加的码=" + (o.zheOff.length ? o.zheOff.join("/") : "无")
+      + "｜④反证：清宵命中偏移=" + o.qing + "、达妮娅命中偏移=" + o.da + "（须各 1）"
+      + "｜⑤达妮娅C2 被折枝点亮=" + o.c2 + " 条（须 0）";
+  } catch (e) { n567 = "ERR " + e.message; }
+  add("C567", "折枝CHARS级偏移误挂已删(J-82/v515)", c567, n567);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
