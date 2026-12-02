@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-01T19:53:39.201Z ｜ 引擎 717bee5
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-02T12:58:46.666Z ｜ 引擎 e93dd1c
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1481,6 +1481,6 @@
 - `rotation/露西@c3`（输出轴 17 步 / 链 3）：整轴 801261，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/露西@c6`（输出轴 17 步 / 链 6）：整轴 1574518，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/plan_jin`（预设方案镜像 1089427）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
-- `rotation/plan_zanfei`（预设方案镜像 2332270）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
+- `rotation/plan_zanfei`（预设方案镜像 2291162）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 
 **合计待人工核 1173 条**

@@ -5,14 +5,14 @@
  "canonKey": "漂泊者-气动",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-12-01T19:53:36.870Z",
+ "generatedAt": "2026-12-02T12:58:44.339Z",
  "engine": {
-  "git": "717bee5",
+  "git": "e93dd1c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
   "testBaseline": {
    "plan_jin": 1089427,
-   "plan_zanfei": 2332270
+   "plan_zanfei": 2291162
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"

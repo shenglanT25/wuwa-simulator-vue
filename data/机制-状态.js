@@ -2174,6 +2174,18 @@ window.DATA_STATES = {
   "赞妮": {
     appfengId: 1507,
     status: "live（v378 B6：焰光/烈阳余烬/灼焰 + 3/6 链焰光加成 + 斩棘来源；逐位等价见 47 号报告）",
+    // ★ v514（J-81）：【烈阳余烬】**逐层独立 6 秒**（原文「【烈阳余烬】层数上限为60层，每层持续6秒」）。
+    //   `decay:"layer"` = 每层自己的时刻表（`stk.ember.at[]`）；`stackStep` 每事件把 `t > ts + 6` 的层剔掉
+    //   （末端含等：正好 6 秒那一击还算在），并把有效层数写回 `res.ember`。
+    //   ★ 上限与计时分开声明：上限仍在 `res.ember.max`（60），`stack` 只补计时（`_resDefs` 优先 `res`）。
+    //   ★ 这一条同时覆盖**两条进账路径**：② 光噪转化（`gain.ember = effStacks`）与 ③b 直接附加（`gain.ember = 1`），
+    //     两者都走 `_set` ⇒ 都按层记时刻；清层只有延1（`set:{ember:0}`，一次清空 `at[]`）。
+    stack: {
+      ember: {
+        label: "烈阳余烬层数（目标）", max: 60, dur: 6, decay: "layer",
+        note: "原文「每层持续6秒」⇒ 逐层独立过期；上限 60 由 res.ember.max 管（到顶后新层不再进账）",
+      },
+    },
     res: {
       yan: { label: "焰光", max: "t <= res.blazeUntil ? 150 : 100", init: 0,
         note: "上限随【灼焰形态】变化（100 / 150）——v378 起 res.max 支持表达式；150 是「处于灼焰形态时」" },
@@ -2182,8 +2194,9 @@ window.DATA_STATES = {
       spentBlaze: { label: "灼焰内累计消耗焰光", max: 9999, init: 0, note: "C3 用；每次重燃清零" },
       spent: { label: "累计消耗焰光", max: 99999, init: 0, note: "只进账本/诊断（C28 读）" },
       conv: { label: "累计转化层数", max: 99999, init: 0, note: "光噪 → 烈阳余烬 的累计层数" },
-      ember: { label: "烈阳余烬层数", max: 60, init: 0, note: "上限 60 层 / 每层 6 秒（原文）" },
-      emberT: { label: "余烬最后一批时刻", max: 99999, init: -99, note: "只用于「整批过期」近似，见 note" },
+      ember: { label: "烈阳余烬层数", max: 60, init: 0,
+        note: "★ v514（J-81）：**逐层 6 秒**（`stack.ember` 的 `decay:\"layer\"`）—— 原文「每层持续6秒」；" +
+          "v513 及以前是「整批 6 秒」近似（拿层就重置整批），会把早已过期的层算到后面的延1 上" },
       c6used: { label: "6链·灼焰内已回焰光", flag: true, init: false, note: "原文「灼焰形态期间可触发 1 次」，每次重燃重置" },
       lastUse: { label: "本次重斩消耗焰光", max: 40, init: 0, note: "命中内计算（beforeHit），同时进账本 zf.res" },
     },
@@ -2212,8 +2225,7 @@ window.DATA_STATES = {
       //    伤害与清层仍在引擎里（TL.applyEffects 的 effectConvert 分支），这里只做资源账。
       {
         on: "effectAdd", when: { effect: "光噪效应" },
-        gain: { conv: "effStacks", yan: "5 * effStacks" },
-        set: { ember: "min(60, (t - res.emberT > 6 ? 0 : res.ember) + effStacks)", emberT: "t" },
+        gain: { conv: "effStacks", yan: "5 * effStacks", ember: "effStacks" },
         why: "【烈阳余烬】「转化为相同层数的【烈阳余烬】…每次发生转化，赞妮根据转化层数汲取【焰光】」＋" +
           "【焰光获取规则】「每 1 层【光噪效应】转化为【烈阳余烬】时，获得 5 点【焰光】」＋" +
           "「【烈阳余烬】层数上限为 60 层，每层持续 6 秒」",
@@ -2229,11 +2241,12 @@ window.DATA_STATES = {
       //   ★ 与 ② 的**区别**（本批判据红线）：② 是「附近队伍中的角色对目标附加【光噪效应】时…转化为相同层数的
       //     【烈阳余烬】…每 1 层转化获得 5 点【焰光】」——那条**先结算光噪伤害再转化**、且按层数汲取焰光；
       //     本条是**直接附加**：不结算光噪、不汲取焰光（焰光只走 ③ 的「施放后获得 10 点」）。
-      //   ★ 归属 = 赞妮自己（斩棘是她的状态）；层数记进 `res.ember`（= 目标身上的【烈阳余烬】，与 ② 同一本账），
-      //     计时沿用同一套既有口径：`emberT` + 「6 秒整批过期」近似（见 res.emberT 的 note，不是本批新造）。
+      //   ★ 归属 = 赞妮自己（斩棘是她的状态）；层数记进 `res.ember`（= 目标身上的【烈阳余烬】，与 ② 同一本账）。
+      //   ★ v514（J-81）：计时改成 **`stack.ember` 的 `decay:"layer"`（逐层独立 6 秒）** —— 原文「每层持续6秒」；
+      //     写 `gain`（不是手写「整批 6 秒」），`_set` 会按层记时刻，`stackStep` 每事件按层过期。
       {
         on: "hit", phase: "after", when: { skills: ["e11", "e12"] },
-        set: { ember: "min(60, (t - res.emberT > 6 ? 0 : res.ember) + 1)", emberT: "t" },
+        gain: { ember: 1 },
         why: "共鸣技能【无眠守望】——「施放集中压制或破袭反击时，进入斩棘状态，对命中的目标附加1层【烈阳余烬】」" +
           "（直接附加：不结算光噪伤害、不按 5 点/层汲取焰光；焰光只走 ③ 的 +10）",
       },
@@ -2337,7 +2350,7 @@ window.DATA_STATES = {
       },
       {
         on: "hit", phase: "after", when: { skill: "延1" },
-        set: { ember: 0, emberT: -99 },
+        set: { ember: 0 },
         why: "延1「…并清空其拥有的【烈阳余烬】」",
       },
       {
