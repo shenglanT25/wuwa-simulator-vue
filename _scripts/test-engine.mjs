@@ -30768,7 +30768,7 @@ ${INJ}
       && k.two.cdm === 0.4 && k.two.r31 === false
       && k.skip.cdm === 0 && k.skip.r31 === false
       && k.three.cdm === 0.6 && k.three.r31 === true
-      && k.spec.starMax === 3 && k.spec.cdmRule === 2 && k.spec.r31Rule === 1 && k.spec.realRule === 1;
+      && k.spec.starMax === 3 && k.spec.cdmRule === 2 && k.spec.r31Rule === 1 && k.spec.realRule === 2;
     n576 = "①同角色 3 条名单技能 ⇒ cdm=" + k.same3.cdm + "（须 0.2 = 1 层，每名角色仅 1 次）"
       + "｜②同技能 1s/2s 内被 3s 窗口挡 ⇒ cdm=" + k.blocked.cdm + "（须 0.2）"
       + "｜③同角色隔 9s ⇒ cdm=" + k.repeat.cdm + "（须 0.2）"
@@ -30853,6 +30853,123 @@ ${INJ}
       + "｜⑧数据 臂1=" + k.spec.arm1 + " 臂2=" + k.spec.arm2 + " harmKind规则=" + k.spec.harmKind;
   } catch (e) { n577 = "ERR " + e.message; }
   add("C577", "爱弥斯造成震谐伤害臂(J-95/v525)", c577, n577);
+
+  // ============================================================
+  //  C578 · v526（J-96）：爱弥斯【星与星之间】的**聚爆分支**（原文 `1210.json` skill[7] 第二段）
+  //    「处于共鸣模态·聚爆时，队伍中的角色附加【聚爆效应】时，爱弥斯暴击伤害提升30%，最多可叠加2层。
+  //      **该效果每名角色仅可触发1次**。达到2层时，共鸣解放星辉破界而来·终结伤害加深25%。
+  //      角色编入队伍或切换模态时，重置该效果。」
+  //    ★★ 匹配口径与震谐分支同源：`when.appliedReal` = **本次事件真的落进目标状态**的附加名。
+  //      **不用** `applied`（读技能声明）／**不用** `appliedAuto`（声明 + 按模态自动附加的声明）——
+  //      那两个对「被 3 秒窗口挡掉」「轴行 `skipEffects` 跳过效应」的施放照样命中 ⇒ 凭空点亮。
+  //    ★ 与震谐分支**各记一份层数**（命名空间 `aimBlast` ≠ `aimStar`）：原文两段各一句「该效果」。
+  //    断言（每条都能被反向打红）：
+  //      ① 聚爆模态 1 条名单技能 ⇒ cdm **0.30**（= 每层 30%）、无 `aim_blast_r31`
+  //      ② 同一角色连放 3 条名单技能 ⇒ 仍 **0.30**（「每名角色仅可触发1次」）
+  //      ③ 两名角色（爱弥斯 + 达妮娅）⇒ **0.60** 且出现 `aim_blast_r31`（满 2 层）
+  //      ④ 第三名角色 ⇒ 仍 **0.60**（上限 2 层），r31 仍生效
+  //      ⑤ **震谐模态**同一串 ⇒ 聚爆层数 **0**，而**既有震谐分支仍 0.20**（保留既有机制，双向门）
+  //      ⑥ 名单外技能（a01/a02，不附加聚爆）⇒ **0**
+  //      ⑦ `skipEffects`（本行跳过效应）⇒ **0**（真没附加 ⇒ 不点亮；`applied` 写法会误点亮）
+  //      ⑧ 满 2 层的「终结 +25%」**真落到 r31 那一击**：`dmgMult` 差 **0.25**、伤害比值 == dmgMult 比值
+  //      ⑨ 数据/源码面：`aimBlast.max` = 2、cdm 规则 1、r31 规则 1、`oncePerChr:"aimBlast"` 规则 1、
+  //         `appliedReal` 规则 2（震谐 + 聚爆两条分支）、聚爆分支无 `applied`/`appliedAuto` 写法
+  // ============================================================
+  let c578 = false, n578 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅','折枝'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var o = {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) o[k] = extra[k]; return o; }
+      var cfgA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cfgD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bakA = cfgA.mode, bakD = cfgD.mode;
+      function probe(rows, modeA, modeD){
+        if (modeA == null) delete cfgA.mode; else cfgA.mode = modeA;
+        if (modeD == null) delete cfgD.mode; else cfgD.mode = modeD;
+        var r = runSimulation(rows, null);
+        var bs = (r.buffs || []);
+        function pick(id){ var x = bs.filter(function(b){ return b.id === id; })[0];
+          return x ? Math.round((x.value || 0) * 1000) / 1000 : 0; }
+        return { blast: pick('aim_blast_cdm'), star: pick('aim_star_cdm'),
+                 blastR31: bs.some(function(b){ return b.id === 'aim_blast_r31'; }),
+                 starR31: bs.some(function(b){ return b.id === 'aim_star_r31'; }) };
+      }
+      var o = {};
+      try {
+        o.one    = probe([mk(1,'爱弥斯','a03')], '聚爆', null);
+        o.same3  = probe([mk(1,'爱弥斯','a03'), mk(4,'爱弥斯','a04'), mk(8,'爱弥斯','a13')], '聚爆', null);
+        o.two    = probe([mk(1,'爱弥斯','a03'), mk(5,'达妮娅','a04')], '聚爆', '聚爆');
+        o.outList= probe([mk(1,'爱弥斯','a01'), mk(4,'爱弥斯','a02')], '聚爆', null);
+        o.skip   = probe([mk(1,'爱弥斯','a03', { skipEffects: true })], '聚爆', null);
+        // ⑤ **模态门的唯一可观测形态**：爱弥斯自己在聚爆模态时，她自己的 8 条技能才会附加【聚爆效应】
+        //   （技能数据 effectMode 也是按她的模态把关）⇒ 用她自己的技能测「震谐模态 ⇒ 0」是**双门**、
+        //   摘掉规则里的 if 也照样 0（反向自证打不红）。所以这里让**队友**真附加：临时给折枝挂角色级
+        //   effects:["聚爆效应"]（不受模态门限制），爱弥斯自己分别处于震谐 / 聚爆两种模态。
+        var bakEff = (CHARS['折枝'] || {}).effects;
+        CHARS['折枝'].effects = ['聚爆效应'];
+        try {
+          o.zxMode = probe([mk(1,'爱弥斯','a03'), mk(4,'折枝','a01')], '震谐', null);
+          o.pbMode = probe([mk(1,'爱弥斯','a03'), mk(4,'折枝','a01')], '聚爆', null);
+          o.three = probe([mk(1,'爱弥斯','a03'), mk(5,'达妮娅','a04'), mk(9,'折枝','a01')], '聚爆', '聚爆');
+        } finally { CHARS['折枝'].effects = bakEff || []; }
+        // ⑧ 「满 2 层的终结 +25%」真落到 r31：同一轴只把 r31 那行的 aim_blast_r31 设成「强制不触发」（轴行三态）
+        var rowsOn  = [mk(1,'爱弥斯','a03'), mk(2,'达妮娅','a04'), mk(3,'爱弥斯','r31')];
+        var rowsOff = [mk(1,'爱弥斯','a03'), mk(2,'达妮娅','a04'),
+                       mk(3,'爱弥斯','r31', { buffStates: { 'aim_blast_r31': 'off' } })];
+        cfgA.mode = '聚爆'; cfgD.mode = '聚爆';
+        var rOn = runSimulation(rowsOn, null), rOff = runSimulation(rowsOff, null);
+        function r31of(r){ return (r.hits || []).filter(function(h){ return h.code === 'r31'; })[0] || {}; }
+        var hOn = r31of(rOn), hOff = r31of(rOff);
+        o.r31 = { on: (hOn.detail || {}).dmgMult, off: (hOff.detail || {}).dmgMult,
+                  dOn: hOn.dmg, dOff: hOff.dmg,
+                  onIds: (hOn.detail || {}).appliedBuffIds || [] };
+      } finally { if (bakA == null) delete cfgA.mode; else cfgA.mode = bakA;
+                  if (bakD == null) delete cfgD.mode; else cfgD.mode = bakD; }
+      var st = (DATA_STATES['爱弥斯'] || {}), rs = st.rules || [];
+      function hasBuffId(x, id){ return (x.buff || []).some(function(b){ return b.id === id; }); }
+      o.spec = {
+        blastMax: ((st.res || {}).aimBlast || {}).max,
+        cdmRule: rs.filter(function(x){ return hasBuffId(x, 'aim_blast_cdm'); }).length,
+        r31Rule: rs.filter(function(x){ return hasBuffId(x, 'aim_blast_r31'); }).length,
+        onceRule: rs.filter(function(x){ return x.oncePerChr === 'aimBlast'; }).length,
+        realRule: rs.filter(function(x){ return x.when && x.when.appliedReal; }).length,
+        // 聚爆分支**不许**用「只读声明」的两把旧口径（applied / appliedAuto）
+        declRule: rs.filter(function(x){ return (x.when && (x.when.applied || x.when.appliedAuto))
+          && (hasBuffId(x, 'aim_blast_cdm') || hasBuffId(x, 'aim_blast_r31')); }).length,
+      };
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const dmOn = k.r31.on, dmOff = k.r31.off;
+    const ratioDmg = k.r31.dOn / k.r31.dOff, ratioMult = dmOn / dmOff;
+    c578 = k.one.blast === 0.3 && k.one.blastR31 === false
+      && k.same3.blast === 0.3
+      && k.two.blast === 0.6 && k.two.blastR31 === true
+      && k.three.blast === 0.6 && k.three.blastR31 === true
+      && k.zxMode.blast === 0 && k.zxMode.star === 0.2 && k.pbMode.blast === 0.6
+      && k.outList.blast === 0
+      && k.skip.blast === 0 && k.skip.blastR31 === false
+      && Math.abs((dmOn - dmOff) - 0.25) < 1e-9
+      && Math.abs(ratioDmg - ratioMult) < 1e-12
+      && k.r31.onIds.indexOf('aim_blast_r31') >= 0
+      && k.spec.blastMax === 2 && k.spec.cdmRule === 1 && k.spec.r31Rule === 1
+      && k.spec.onceRule === 1 && k.spec.realRule === 2 && k.spec.declRule === 0;
+    n578 = "①1 条名单技能 blast=" + k.one.blast + "（须 0.3 = 每层 30%）、r31=" + k.one.blastR31 + "（须 false）"
+      + "｜②同角色 3 发 blast=" + k.same3.blast + "（须 0.3，每名角色仅 1 次）"
+      + "｜③两角色 blast=" + k.two.blast + " r31=" + k.two.blastR31 + "（须 0.6/true）"
+      + "｜④第三角色 blast=" + k.three.blast + "（须 0.6，上限 2 层）r31=" + k.three.blastR31
+      + "｜⑤队友真附加聚爆、爱弥斯在**震谐**模态 ⇒ blast=" + k.zxMode.blast + "（须 0 = 模态门）而既有 star="
+      + k.zxMode.star + "（须 0.2 = 震谐分支保留）；同串换**聚爆**模态 ⇒ blast=" + k.pbMode.blast + "（须 0.6 = 爱弥斯+折枝各 1 层，证明上面那个 0 是模态门而不是「折枝的附加不算」）"
+      + "｜⑥名单外 blast=" + k.outList.blast + "（须 0）"
+      + "｜⑦skipEffects blast=" + k.skip.blast + "（须 0 = 真没附加就不点亮）"
+      + "｜⑧r31 dmgMult " + dmOff + "→" + dmOn + "（差须 0.25）、伤害比值 " + ratioDmg.toFixed(9)
+      + " == dmgMult 比值 " + ratioMult.toFixed(9)
+      + "｜⑨数据 aimBlast.max=" + k.spec.blastMax + " cdm 规则=" + k.spec.cdmRule + " r31 规则=" + k.spec.r31Rule
+      + " oncePerChr(aimBlast)=" + k.spec.onceRule + " appliedReal 规则=" + k.spec.realRule
+      + " 声明口径误用=" + k.spec.declRule;
+  } catch (e) { n578 = "ERR " + e.message; }
+  add("C578", "爱弥斯聚爆分支(J-96/v526)", c578, n578);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
