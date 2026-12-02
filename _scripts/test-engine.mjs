@@ -2736,8 +2736,10 @@ export async function runAll() {
       var st=a.targetState&&a.targetState['心识锁定'];
       return JSON.stringify({stacks:st&&st.stacks});
     })()`));
-    c99 = o.stacks === 3;
-    n99 = "清宵 z01→z11：心识锁定 " + o.stacks + " 层";
+    // ★ v519：+1 来自【凝识】首击联动（「队伍中的角色对目标造成伤害后，附加等同凝识层数的心识锁定」，
+    //   开战 1 层）⇒ 弦剑的 +3 之上还有首击的 +1，合计 4；弦剑那 +3 的独立判据在 C572。
+    c99 = o.stacks === 4;
+    n99 = "清宵 z01→z11：心识锁定 " + o.stacks + " 层（弦剑 3 + 凝识首击 1，v519）";
   } catch (e) { n99 = String(e.message); }
   add("C99", "清宵弦剑+3层心识锁定", c99, n99);
   // C100 人工前置：轴行 pre/flag 顶满资源，释放后按文本消耗
@@ -3923,26 +3925,29 @@ export async function runAll() {
   add("C169", "清宵1链巨阙灭迹自动触发", c169, n169);
 
   // C170 清宵3链·万物和鸣：每层使 z11 倍率 +3%（层数取自施放弦剑时目标的心识锁定）
-  //   v362（B0 声明化）：旧版直接调 hit(…,{qingWanwu:5}) 读旧内联参数；清宵翻成声明式后
-  //   层数存在 Mech 状态里（不再有 opts.qingWanwu），所以改成**端到端**比层：
-  //   弦剑 1 次 → 锁定 6 层 → +18%、弦剑 2 次 → 12 层 → +36%，比值必须正好 (2+0.36)/(2+0.18)。
+  //   ★ v519：3 链 z01 的锁定变成 **7**（弦剑 6 + 【凝识】首击 1），但【万物和鸣】读的是
+  //     「施放弦剑时那一刻」的锁定 —— 首击的 +1 在**同档更后面**才挂（after 档规则顺序），
+  //     所以 wanwu 仍是 **6**；弦剑 2 次 ⇒ 锁定 13、wanwu **13**。
+  //     判据：mult = 2 + 0.03×wanwu（倍率那 2 是有无双弦剑的基值），比值必须是 (2+0.03·13)/(2+0.03·6)。
   let c170 = false, n170 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('qing');
       var cfg=ECHO_CONFIG['qing']=ECHO_CONFIG['qing']||{}; var old=cfg.chain; cfg.chain=3;
-      function pick(r){var h=r.hits.filter(function(x){return x.sid==='z11';});return h.length?h[0].mult:0;}
-      var a=runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
-                           {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
-      var b=runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
-                           {t:2,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
-                           {t:3,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
-      var c=runSimulation([{t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]);
+      function pick(r){var h=r.hits.filter(function(x){return x.sid==='z11';});return h.length?h[0]:null;}
+      var a=pick(runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                                {t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]));
+      var b=pick(runSimulation([{t:1,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                                {t:2,chr:'qing',skill:'z01',mult:null,times:1,res:0,note:''},
+                                {t:3,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]));
+      var c=pick(runSimulation([{t:2,chr:'qing',skill:'z11',mult:null,times:1,res:0,note:''}]));
       cfg.chain=old;
-      return JSON.stringify({ma:pick(a),mb:pick(b),mc:pick(c),want:(2+0.36)/(2+0.18)});
+      return JSON.stringify({ma:a.mult,mb:b.mult,mc:c?c.mult:0,
+        la:(a.stateSnap||{})['心识锁定'],lb:(b.stateSnap||{})['心识锁定'],
+        want:(2+0.39)/(2+0.18)});
     })()`));
-    c170 = Math.abs(o.mb / o.ma - o.want) < 1e-9 && o.ma > o.mc * 2;
-    n170 = "z11 倍率 弦剑1次/2次 " + o.ma.toFixed(1) + "/" + o.mb.toFixed(1)
+    c170 = Math.abs(o.mb / o.ma - o.want) < 1e-9 && o.ma > o.mc * 2 && o.la === 7 && o.lb === 13;
+    n170 = "锁定(首击后) " + o.la + "/" + o.lb + " ｜ z11 倍率 弦剑1次/2次 " + o.ma.toFixed(1) + "/" + o.mb.toFixed(1)
       + "（×" + (o.mb / o.ma).toFixed(5) + "，期望 " + o.want.toFixed(5) + "）｜ 不打弦剑 " + o.mc.toFixed(1);
   } catch (e) { n170 = String(e.message); }
   add("C170", "清宵3链万物和鸣按层数", c170, n170);
@@ -3963,8 +3968,11 @@ export async function runAll() {
       return JSON.stringify({d6:lock6?Math.round(lock6.dmg):0,d0:lock0?Math.round(lock0.dmg):0,
         has6:has6,has0:has0,lk6:lock6?lock6.qingJue.lock:0});
     })()`));
-    c171 = o.has6 === 1 && o.has0 === 0 && o.d6 > o.d0 * 1.05 && o.lk6 === 6;
-    n171 = "锁定6层/0层 灭迹 " + o.d6 + "/" + o.d0 + "（×" + (o.d6 / o.d0).toFixed(3) + "）｜ 6链加深 buff " + o.has6 + "/" + o.has0;
+    // ★ v519：6 链 z01 的锁定由 6 → **7**（弦剑 6 层 + 【凝识】首击 1 层）；对照组仍是 a01 单独 ——
+    //   首击的 +1 在**本击之后**才挂（after 档，与灭迹同档但排在灭迹规则之后），所以灭迹那一刻锁定仍 0 ⇒
+    //   「有锁定才加深」的门照旧可证。
+    c171 = o.has6 === 1 && o.has0 === 0 && o.d6 > o.d0 * 1.05 && o.lk6 === 7;
+    n171 = "锁定" + o.lk6 + "层/0层 灭迹 " + o.d6 + "/" + o.d0 + "（×" + (o.d6 / o.d0).toFixed(3) + "）｜ 6链加深 buff " + o.has6 + "/" + o.has0;
   } catch (e) { n171 = String(e.message); }
   add("C171", "清宵6链灭迹按锁定加深", c171, n171);
 
@@ -3984,8 +3992,9 @@ export async function runAll() {
       var a=lockAfter(0,1), b=lockAfter(2,1), c=lockAfter(0,2), d=lockAfter(2,5);
       return JSON.stringify({a:a,b:b,c:c,d:d});
     })()`));
-    c172 = o.a === 3 && o.b === 6 && o.c === 6 && o.d === 25;
-    n172 = "z01 ×1 层数 0链/2链 " + o.a + "/" + o.b + " ｜ 0链两次 " + o.c + " ｜ 2链五次 " + o.d + "（上限 25）";
+    // ★ v519：每档 +1（【凝识】首击联动）：0链×1 = 3+1 = 4、2链×1 = 6+1 = 7、0链×2 = 3+3+1 = 7。
+    c172 = o.a === 4 && o.b === 7 && o.c === 7 && o.d === 25;
+    n172 = "z01 ×1 层数 0链/2链 " + o.a + "/" + o.b + "（v519 含凝识首击）｜ 0链两次 " + o.c + " ｜ 2链五次 " + o.d + "（上限 25）";
   } catch (e) { n172 = String(e.message); }
   add("C172", "清宵2链心识锁定上限", c172, n172);
 
@@ -30185,10 +30194,10 @@ ${INJ}
     const nDone = (src569.match(/_jxQingDone/g) || []).length;
     const nJx = (src569.match(/jxInterfere/g) || []).length;
     const r0 = o.rule[0] || {};
-    c569 = o.self.inter === 2 && o.self.lock === 4 && o.self.layers === 2
-      && o.mate.inter === 2 && o.mate.lock === 4 && o.mate.layers === 2
-      && o.noOff.inter === 0 && o.noOff.lock === 0 && o.noOff.layers === 2
-      && o.c3.inter === 2 && o.c3.lock === 7 && o.c3.layers === 2
+    c569 = o.self.inter === 2 && o.self.lock === 5 && o.self.layers === 2
+      && o.mate.inter === 2 && o.mate.lock === 5 && o.mate.layers === 2
+      && o.noOff.inter === 0 && o.noOff.lock === 1 && o.noOff.layers === 2
+      && o.c3.inter === 2 && o.c3.lock === 8 && o.c3.layers === 2
       && o.twice.exec === 2 && o.twice.inter === 2 && o.twice.lock === 15 && o.twice.layers === 2
       && o.afterExec.hits.length === 3 && o.plain.hits.length === 2
       && o.afterExec.hits[2] > o.plain.hits[1]
@@ -30196,8 +30205,8 @@ ${INJ}
       && nDone === 3 && nJx >= 6;
     n569 = "①清宵处决 干涉=" + o.self.inter + " 心识=" + o.self.lock + " 层标量=" + o.self.layers
       + "（须 2/4/2 —— v518 起额外层只填状态、不推标量）｜②队友处决 干涉=" + o.mate.inter + " 心识=" + o.mate.lock + " 标量=" + o.mate.layers
-      + "｜③无偏移 干涉=" + o.noOff.inter + " 心识=" + o.noOff.lock + " 标量=" + o.noOff.layers + "（须 0/0/2）"
-      + "｜④3链 干涉=" + o.c3.inter + " 心识=" + o.c3.lock + " 标量=" + o.c3.layers + "（须 2/7/2 —— C3 的 +2 顶到上限即止）"
+      + "｜③无偏移 干涉=" + o.noOff.inter + " 心识=" + o.noOff.lock + " 标量=" + o.noOff.layers + "（须 0/1/2 —— 心识那 1 层是 v519 的凝识首击，不是干涉规则）"
+      + "｜④3链 干涉=" + o.c3.inter + " 心识=" + o.c3.lock + " 标量=" + o.c3.layers + "（须 2/8/2 —— C3 的 +2 顶到上限即止）"
       + "｜⑤两次处决 exec=" + o.twice.exec + " 干涉=" + o.twice.inter + " 心识=" + o.twice.lock
       + " 标量=" + o.twice.layers + "（须 2/2/15/2）"
       + "｜⑥槽位=" + o.slot + " add=" + r0.add + " max=" + r0.max
@@ -30275,6 +30284,101 @@ ${INJ}
       + "｜⑦源码 _jxCapLive=" + nCap + " 处（须 ≥2）";
   } catch (e) { n570 = "ERR " + e.message; }
   add("C570", "集谐干涉层数上限=1+响应者数(J-86/v518)", c570, n570);
+
+  // ============================================================
+  //  C571 · v519（J-88）：清宵【凝识】本身 —— 开战 1 层 / 上限 15 / 持续 30 秒 / **首击联动心识锁定**
+  //    原文（1413.json skill[6] 识海浩渺，尘世万千）：
+  //      「进入战斗时，获得1层【凝识】。」
+  //      「队伍中的角色对目标造成伤害后，将附加等同清宵的【凝识】层数的心识锁定，该效果对同一目标只能触发1次。」
+  //      「【凝识】层数上限为15，持续30秒。」
+  //      「队伍中的角色直接造成的伤害击败带有心识锁定效果的目标后：没有凝识则获得（层数与锁定相同）；
+  //        已有且锁定层数不小于凝识时取锁定层数。」
+  //    ★ 落地：`res.ningshi / ningshiUntil / ningshiFirst` ＋ 4 条规则（enter / pre anyChr 到期失效 /
+  //      after anyChr 首击（gate 一次性）/ defeat（`killSrc === 'hit'`，与露西【进程破解】同一判据））。
+  //    断言（每条都能被「摘掉那条规则」反向打红）：
+  //      ① 清宵 z01 ⇒ 锁定 **4**（弦剑 3 + 首击 1）；再打两次仍是 **4**（只触发 1 次）
+  //      ② 队友（折枝）先手 ⇒ 首击给 **1** 层，清宵弦剑后 **4**（「队伍中的角色」不是只有清宵）
+  //      ③ 清宵不在队 ⇒ 锁定 **0**（别的角色没有凝识）
+  //      ④ 40 秒才打（超过 30 秒窗口）⇒ 凝识 **0**、锁定 **3**（首击没给，只剩弦剑那 3 层）
+  //      ⑤ 开战状态：`ningshi === 1`、`ningshiUntil === 30`、`ningshiFirst === false`（首次命中后）
+  //      ⑥ 击败联动（合成击杀，与 C547 同一手法）：`src:"eff"` ⇒ 凝识不变；`src:"hit"` + 锁定 9 ⇒ **9** 且窗口刷新；
+  //        锁定 20（> 上限）⇒ 夹到 **15**
+  //      ⑦ 数据规格：`res.ningshi.max === 15`、`ningshiFirst.flag === true`、四条规则的形状（enter / pre+anyChr /
+  //        after+anyChr+gate / defeat+killSrc）
+  // ============================================================
+  let c571 = false, n571 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['清宵','折枝'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function lockOf(r){ return (((r.targetState||{})['心识锁定']||{}).stacks)||0; }
+      function qres(r){ return (r.mech||{})['清宵'] || {}; }
+      var out = {};
+      // ① 首击 + 一次性
+      var a1 = runSimulation([mk(1,'清宵','z01')], null);
+      var a3 = runSimulation([mk(1,'清宵','z01'), mk(3,'清宵','a01'), mk(5,'清宵','a01')], null);
+      out.one = lockOf(a1); out.three = lockOf(a3);
+      out.res = { n: qres(a3).ningshi, until: qres(a3).ningshiUntil, first: qres(a3).ningshiFirst };
+      // ② 队友先手
+      var b = runSimulation([mk(1,'折枝','a01'), mk(3,'清宵','z01')], null);
+      // 判据：折枝那一击之后、清宵出手**之前**目标身上已有几层锁定 —— 读清宵 z01 那一击的 stateSnap
+      //   （stateSnap 是命中前的状态快照）⇒ 1 = 首击是折枝那一下给的；0 = 首击还没发生。
+      var bFirst = (b.hits && b.hits[1] && b.hits[1].stateSnap) ? ((b.hits[1].stateSnap['心识锁定'])||0) : -1;
+      out.mate = { after: lockOf(b), mateOnly: bFirst };
+      // ③ 无清宵
+      out.noQx = lockOf(runSimulation([mk(1,'折枝','a01'), mk(3,'折枝','a01')], null));
+      // ④ 窗口（40 秒）
+      var d = runSimulation([mk(40,'清宵','z01')], null);
+      out.late = { lock: lockOf(d), n: qres(d).ningshi, first: qres(d).ningshiFirst };
+      // ⑤ 开战状态（单行无命中时段？用一次普通轴看窗口）
+      out.enter = { until: qres(a1).ningshiUntil };
+      // ⑥ 击败联动（合成击杀）
+      var map = Mech.initTeam(['清宵'], function(){ return false; });
+      var st = map.get('清宵'), bm = new Map();
+      st.res.ningshi = 1; st.res.ningshiUntil = 30;
+      var ts9 = {'心识锁定': {stacks: 9, until: 99}};
+      Mech.onDefeat(map, [{t: 10, src: 'eff', chr: '清宵', dealt: 5, over: 0}], ts9, { buffMap: bm });
+      out.kEff = { n: st.res.ningshi, until: st.res.ningshiUntil };
+      Mech.onDefeat(map, [{t: 20, src: 'hit', chr: '清宵', dealt: 5, over: 0}], ts9, { buffMap: bm });
+      out.kHit = { n: st.res.ningshi, until: st.res.ningshiUntil };
+      st.res.ningshi = 15;
+      Mech.onDefeat(map, [{t: 30, src: 'hit', chr: '清宵', dealt: 5, over: 0}], {'心识锁定': {stacks: 20, until: 99}}, { buffMap: bm });
+      out.kCap = st.res.ningshi;
+      // ⑦ 数据规格
+      var D = DATA_STATES['清宵'] || {}, rs = D.rules || [];
+      function has(fn){ return rs.filter(fn).length; }
+      out.spec = {
+        max: (D.res || {}).ningshi ? D.res.ningshi.max : null,
+        flag: (D.res || {}).ningshiFirst ? !!D.res.ningshiFirst.flag : null,
+        enter: has(function(r){ return r.on === 'enter' && r.set && r.set.ningshi === 1; }),
+        expire: has(function(r){ return r.on === 'hit' && r.phase === 'pre' && r.anyChr === true && (r.clear||[]).indexOf('ningshi') >= 0; }),
+        first: has(function(r){ return r.on === 'hit' && r.phase === 'after' && r.anyChr === true && r.gate && r.gate.res === 'ningshiFirst'; }),
+        defeat: has(function(r){ return r.on === 'defeat' && String(r.if||'').indexOf("killSrc === 'hit'") >= 0; }),
+      };
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    c571 = k.one === 4 && k.three === 4
+      && k.res.n === 1 && k.res.until === 30 && k.res.first === false
+      && k.mate.after === 4 && k.mate.mateOnly === 1
+      && k.noQx === 0
+      && k.late.lock === 3 && k.late.n === 0 && k.late.first === true
+      && k.enter.until === 30
+      && k.kEff.n === 1 && k.kEff.until === 30
+      && k.kHit.n === 9 && k.kHit.until === 50
+      && k.kCap === 15
+      && k.spec.max === 15 && k.spec.flag === true
+      && k.spec.enter === 1 && k.spec.expire === 1 && k.spec.first === 1 && k.spec.defeat === 1;
+    n571 = "①z01 ⇒ 锁定 " + k.one + "（须 4=弦剑3+首击1）、三击仍 " + k.three
+      + "｜②折枝先手 ⇒ 锁定 " + k.mate.after + "（首击给折枝那次 " + k.mate.mateOnly + " 层，须 1）"
+      + "｜③无清宵 ⇒ " + k.noQx + "（须 0）"
+      + "｜④40 秒 ⇒ 凝识 " + k.late.n + "、锁定 " + k.late.lock + "（须 0/3）"
+      + "｜⑤开战 ningshi=" + k.res.n + " until=" + k.res.until + " 首击已用=" + (k.res.first === false)
+      + "｜⑥击败 eff=" + k.kEff.n + "（不变）/ hit=" + k.kHit.n + "（until " + k.kHit.until + "）/ 上限=" + k.kCap
+      + "｜⑦规格 max=" + k.spec.max + " flag=" + k.spec.flag + " 规则 enter/expire/first/defeat="
+      + k.spec.enter + "/" + k.spec.expire + "/" + k.spec.first + "/" + k.spec.defeat;
+  } catch (e) { n571 = "ERR " + e.message; }
+  add("C571", "清宵凝识首击联动心识锁定(J-88/v519)", c571, n571);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

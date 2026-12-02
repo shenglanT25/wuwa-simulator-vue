@@ -5,11 +5,11 @@
  "canonKey": "桃祈",
  "elem": "湮灭",
  "role": "副C/护盾辅",
- "generatedAt": "2026-12-02T12:58:43.497Z",
+ "generatedAt": "2026-12-02T14:44:53.372Z",
  "engine": {
-  "git": "e93dd1c",
+  "git": "f6d43c2",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
+  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162

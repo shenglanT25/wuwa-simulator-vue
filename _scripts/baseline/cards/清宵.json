@@ -5,11 +5,11 @@
  "canonKey": "qing",
  "elem": "气动",
  "role": "主力输出",
- "generatedAt": "2026-12-02T12:58:41.038Z",
+ "generatedAt": "2026-12-02T14:44:51.047Z",
  "engine": {
-  "git": "e93dd1c",
+  "git": "f6d43c2",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c1270223197e2040b342d39d15ea3e6bb9eaa0573fe6bbeff06d16f109041b0c",
+  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -2555,13 +2555,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 71449.475,
+    "targetDmg": 76450.939,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 695.9,
-      "dmg": 71449.475,
+      "dmg": 76450.939,
       "auto": 0
      }
     ],
@@ -2575,15 +2575,15 @@
      "wp:qing:top:atk",
      "wp:qing:top:def"
     ],
-    "ratio": 1.274779182,
+    "ratio": 1.364013738,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.2,
-     1.35
+     1.28,
+     1.42
     ]
    },
-   "note": "维度③：清宵 r1（共鸣解放）前置 → z11 吃到集谐偏移/套装窗口，观测量级",
+   "note": "维度③：清宵 r1（共鸣解放）前置 → z11 吃到集谐偏移/套装窗口 + 【凝识】首击的 1 层心识锁定（v519），观测量级",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }
