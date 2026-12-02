@@ -30540,6 +30540,76 @@ ${INJ}
   } catch (e) { n573 = "ERR " + e.message; }
   add("C573", "达妮娅集谐偏移模态/范围/2s(J-84/v521)", c573, n573);
 
+  // ============================================================
+  //  C574 · v522（J-91 达妮娅部分）：附加【集谐·偏移】时**刷新已有【集谐·干涉】的持续时间**
+  //    原文（`1211.json` skill[2] 共鸣回路·共鸣模态·集谐）：
+  //      「以下技能造成伤害时，可为目标附加【集谐·偏移】，**刷新目标【集谐·干涉】的持续时间**，
+  //        同一技能对同一目标2秒内只能触发1次。」
+  //    ★ 口径（三条，缺一条就是错）：
+  //      ① **只刷新、不新建**：没有干涉就什么都不做（干涉只能由【谐度破坏】把偏移转出来）；
+  //      ② **不改层数**：只把 `until` 推到 `t + 干涉自身持续`（`OFFSET_MECH["集谐·偏移"].dur = 30`）；
+  //      ③ **必须真的附加了偏移**：被「同事件去重(v516)」或「2 秒窗口(v521)」挡掉的那次施放**不刷新**。
+  //    数据面：`DATA_CHARS.da.offsetRefresh = "集谐·干涉"`（引擎只在 `toInterfere` 对得上时才刷新）。
+  //    断言（每条都能被「删掉刷新 / 删掉存在性判断 / 删掉层数保护」反向打红）：
+  //      ① 只有偏移、没有干涉（a04@1）⇒ **干涉不出现**（不凭空建）
+  //      ② 干涉在 t=2 建成（until=32）→ t=10 再附加偏移 ⇒ `until` **40**、`stacks` 仍 **1**
+  //      ③ 同轴把 t=10 换成**非名单**技能 a01 ⇒ `until` 仍 **32**（没附加偏移 ⇒ 不刷新）
+  //      ④ 聚爆模态同轴 ⇒ 不附加偏移 ⇒ **无干涉**、不刷新
+  //      ⑤ 2 秒窗口：a04@10 刷新到 40、a04@11 被窗口挡掉 ⇒ `until` 仍 **40**（被挡的那次不刷新）
+  //      ⑥ 清宵附加偏移（她没声明 offsetRefresh）⇒ `until` 仍 **32**
+  //      ⑦ 数据/源码面：`da.offsetRefresh === "集谐·干涉"`、`qing` 未声明、引擎里 `offsetRefresh` ≥ 2 处
+  // ============================================================
+  let c574 = false, n574 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['达妮娅','清宵'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function view(r){
+        var ts = r.targetState || {};
+        var jx = ts['集谐·干涉'] || null;
+        return { stacks: jx ? jx.stacks : 0, until: jx ? Math.round((jx.until||0)*100)/100 : -1 };
+      }
+      var cfg = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bak = cfg.mode;
+      function setMode(m){ if (m == null) delete cfg.mode; else cfg.mode = m; }
+      var out = {};
+      try {
+        setMode('集谐');
+        out.noInter = view(runSimulation([mk(1,'达妮娅','a04')], {hgV:100}));
+        out.refresh = view(runSimulation([mk(1,'达妮娅','a04'), mk(2,'达妮娅','谐1'), mk(10,'达妮娅','a04')], {hgV:100}));
+        out.plain   = view(runSimulation([mk(1,'达妮娅','a04'), mk(2,'达妮娅','谐1'), mk(10,'达妮娅','a01')], {hgV:100}));
+        setMode('聚爆');
+        out.bj = view(runSimulation([mk(1,'达妮娅','a04'), mk(2,'达妮娅','谐1'), mk(10,'达妮娅','a04')], {hgV:100}));
+        setMode('集谐');
+        out.icd = view(runSimulation([mk(1,'达妮娅','a04'), mk(2,'达妮娅','谐1'), mk(10,'达妮娅','a04'), mk(11,'达妮娅','a04')], {hgV:100}));
+        out.qing = view(runSimulation([mk(1,'清宵','a01'), mk(2,'达妮娅','谐1'), mk(10,'清宵','a01')], {hgV:100}));
+      } finally { cfg.mode = bak; }
+      var html = String(window.__HTML_SRC__ || '');
+      out.spec = {
+        da: (DATA_CHARS.da || {}).offsetRefresh || null,
+        qing: (DATA_CHARS.qing || {}).offsetRefresh || null,
+        icd: (DATA_CHARS.da || {}).offsetIcd,
+      };
+      return JSON.stringify(out);
+    })()`));
+    const k = o;
+    c574 = k.noInter.stacks === 0
+      && k.refresh.until === 40 && k.refresh.stacks === 1
+      && k.plain.until === 32
+      && k.bj.stacks === 0
+      && k.icd.until === 40
+      && k.qing.until === 32
+      && k.spec.da === '集谐·干涉' && k.spec.qing === null && k.spec.icd === 2;
+    n574 = "①只有偏移无干涉 ⇒ 干涉层=" + k.noInter.stacks + "（须 0，不凭空建）"
+      + "｜②t2 处决(until=32) → t10 附加偏移 ⇒ until=" + k.refresh.until + "、层=" + k.refresh.stacks + "（须 40/1）"
+      + "｜③非名单 a01 ⇒ until=" + k.plain.until + "（须 32）"
+      + "｜④聚爆 ⇒ 干涉层=" + k.bj.stacks + "（须 0）"
+      + "｜⑤2s 窗口内 a04@11 被挡 ⇒ until=" + k.icd.until + "（须 40 = 不再刷新）"
+      + "｜⑥清宵附加偏移 ⇒ until=" + k.qing.until + "（须 32，无声明不刷新）"
+      + "｜⑦数据 da.offsetRefresh=" + k.spec.da + " qing=" + k.spec.qing + " da.offsetIcd=" + k.spec.icd;
+  } catch (e) { n574 = "ERR " + e.message; }
+  add("C574", "达妮娅附加偏移刷新干涉时长(J-91/v522)", c574, n574);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

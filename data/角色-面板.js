@@ -28,8 +28,10 @@ window.DATA_CHARS = {
   //   带**模态门** + **11 条技能名单** + **2 秒 ICD**；而 `CHARS[].effects` 是「**全体技能、无条件**都挂」的强断言
   //   （v515/J-82 对折枝就是这么判的）⇒ 这里属于误挂，删掉后由技能级 `offsetModeIn:"集谐"`（11 条）承载。
   //   `offsetIcd:2` = 原文「同一技能对同一目标2秒内只能触发1次」的窗口（引擎 `TL.applyEffects` 读它）。
+  //   `offsetRefresh:"集谐·干涉"` = 同一句里的「**刷新目标【集谐·干涉】的持续时间**」（v522/J-91 达妮娅部分）：
+  //     真的附加偏移时才刷新目标身上**已有**的干涉（不新建、不加层；干涉只能由【谐度破坏】转出来）。
   //   ★ 清宵的 `effects:["集谐·偏移"]` **保留**（她的原文是无模态门、无技能名单的全称句，见 skill[9]）。
-  da:{ name:"达妮娅", atk:425, crit:0.05, cdm:1.5, multi:"副C/辅助（", elem:"热熔", role:"副C/辅", wtype:"音感仪" , offsetIcd:2 ,"life":11025,"def":1148},
+  da:{ name:"达妮娅", atk:425, crit:0.05, cdm:1.5, multi:"副C/辅助（", elem:"热熔", role:"副C/辅", wtype:"音感仪" , offsetIcd:2, offsetRefresh:"集谐·干涉" ,"life":11025,"def":1148},
   mo:{ name:"莫宁", atk:287, crit:0.05, cdm:1.5, multi:"辅助/治疗（", elem:"热熔", role:"辅助/治", wtype:"长刃" ,"life":15375,"def":1356},
   zhe: { name:"折枝",    atk:375, crit:0.05, cdm:1.5, multi:"协同/普攻", elem:"冷凝", role:"副C", wtype:"音感仪" ,"life":12250,"def":1197},
 };

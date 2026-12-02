@@ -7831,6 +7831,22 @@
           _offDone[eff] = 1;
           appliedEffects.add(eff);
           targetState[eff] = { stacks: 1, until: (ev.t || 0) + (OFFSET_MECH[eff].offsetDur || 1e4), offset: true };
+          // ★ v522（J-91 达妮娅部分）：**附加偏移时刷新已有【集谐·干涉】的持续时间**。
+          //   原文 1211.json skill[2] 共鸣模态·集谐：「以下技能造成伤害时，可为目标附加【集谐·偏移】，
+          //   **刷新目标【集谐·干涉】的持续时间**，同一技能对同一目标2秒内只能触发1次。」
+          //   三条口径（都写在判据里，缺一条就是错）：
+          //   ① **只刷新、不新建**：目标身上没有干涉（或层数为 0）⇒ 什么都不做 —— 干涉只能由【谐度破坏】转出来；
+          //   ② **不改层数**：`stacks` 一位不动，只把 `until` 推到 `t + 干涉自身的持续`（`OFFSET_MECH[偏移].dur`，集谐 = 30 秒）；
+          //   ③ **必须真的附加了偏移**：本分支只在偏移**未被**「同事件去重(v516)/2 秒窗口(v521)」挡掉时才会走到
+          //      ⇒ 被挡住的那次施放既不加偏移、也不刷新（C574⑤ 守着）。
+          //   谁有这条能力由数据声明：`DATA_CHARS[<键>].offsetRefresh = "<干涉名>"`（达妮娅 = 集谐·干涉）。
+          var _offRf = (CHARS[ev.chr] || {}).offsetRefresh;
+          if (_offRf && OFFSET_MECH[eff].toInterfere === _offRf) {
+            var _rfSt = targetState[_offRf];
+            if (_rfSt && (_rfSt.stacks || 0) > 0) {
+              _rfSt.until = (ev.t || 0) + (OFFSET_MECH[eff].dur || 0);
+            }
+          }
           continue;
         }
         appliedEffects.add(eff);
