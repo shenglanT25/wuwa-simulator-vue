@@ -32244,6 +32244,118 @@ ${INJ}
       + "、还原=" + k.kept;
   } catch (e) { n590 = "ERR " + e.message; }
   add("C590", "爱弥斯光翼共奏聚爆(J-109/v543:移除轨迹+按实际层数加引爆倍率,10%/C2 15%)", c590, n590);
+
+  // ============================================================
+  //  C591 · v544（J-109）：**【聚爆效应】层数大于 5 ⇒ 按层数上限被动引爆 + 移除层数**
+  //    原文（`1210.json` skill[2] 共鸣模态·聚爆 段第二句，逐字）：
+  //      「敌人【聚爆效应】**层数大于5层**时，根据【聚爆效应】**层数上限引爆**【聚爆效应】，并**移除**【聚爆效应】层数。」
+  //    ★ 五条口径（都能被反向打红）：
+  //      ① **严格大于 5**：恰好 5 层**不**引爆（②），第 6 层当拍引爆（③）；
+  //      ② **按层数上限结算**：burst 明细 `stacks = cap`（10），不是当前层数（③）；
+  //      ③ **移除层数**：引爆后 `stacks = 0`（③），下一拍由 v541 的补层规则补回 **1 层**（④）；
+  //      ④ **与光翼共奏独立**：5 层时放 e01 ⇒ 光翼共奏引爆但**不清层**（层数仍 5，被动不触发）（⑤）；
+  //      ⑤ **同事件至多一次引爆**：被动在 `applyEffects` 之后、`afterEffects` 之前跑并先把层数清 0
+  //         ⇒ 同事件的光翼共奏再引爆时 `cur > 0` 不成立（⑥ 按 t 分组每组至多 1 条 burst 明细）。
+  //    另外：明细并回 `_ap.details` ⇒ 达妮娅 C2「敌人触发【聚爆效应】引爆后获得1层简并虚质」看得见（⑦）。
+  // ============================================================
+  let c591 = false, n591 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅','卡提希娅','穗穗'].forEach(function(k){ ensureChar(k); });
+      var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
+      var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var cS = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {};
+      var bak = { am: cA.mode, ac: cA.chain, as: cA.set, dc: cD.chain, dm: cD.mode, sc: cS.chain };
+      cA.set = 'clqz'; cD.chain = 0; cS.chain = 2;
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function run1(rows){
+        var r = runSimulation(rows, null);
+        var ts = r.targetState || {};
+        var bs = (r.effDetail||[]).filter(function(d){ return d.burst; });
+        var byT = {};
+        bs.forEach(function(d){ byT[String(d.t)] = (byT[String(d.t)]||0) + 1; });
+        var maxPerT = 0; for (var k2 in byT) if (byT[k2] > maxPerT) maxPerT = byT[k2];
+        return {
+          pb: (ts['聚爆效应']||{}).stacks || 0,
+          trail: (ts['聚爆轨迹']||{}).stacks || 0,
+          bursts: bs.map(function(d){ return [d.t, d.stacks, Math.round(d.dmg), d.overBurst?1:0, d.layersBefore==null?-1:d.layersBefore, d.trailTaken||0]; }),
+          maxPerT: maxPerT,
+          effRows: (r.effDetail||[]).length,
+          mechD: (r.mech||{})['达妮娅'] || null,
+        };
+      }
+      var o = {};
+      var BASE = function(){ return [mk(1,'爱弥斯','a03'), mk(5,'爱弥斯','a04'), mk(9,'爱弥斯','a13'), mk(13,'爱弥斯','a14')]; };
+      try {
+        // ① 形状
+        var spec = (window.DATA_STATES['爱弥斯'].burstOver||[])[0] || null;
+        o.spec = spec ? { n: (window.DATA_STATES['爱弥斯'].burstOver||[]).length, effect: spec.effect, mode: spec.mode,
+          over: spec.over, layers: spec.layers, clear: spec.clear, log: spec.log } : null;
+        // ② 恰好 5 层（a03 + a04 + a13 + a14；首拍补层 1 + 4 次附加）
+        cA.mode = '聚爆'; cA.chain = 0; cD.mode = '聚爆'; cD.chain = 0;
+        o.five = run1(BASE());
+        // ③ 第 6 层（+ r01）当拍引爆 + 清层
+        var six = BASE().concat([mk(17,'爱弥斯','r01')]);
+        o.six = run1(six);
+        // ④ 引爆后下一拍：补层补回 1 层
+        o.after = run1(six.concat([mk(21,'爱弥斯','a01',0.0001)]));
+        // ⑤ 与光翼共奏独立：5 层时放 e01 ⇒ 光翼共奏引爆、不清层；被动不触发
+        o.e01at5 = run1(BASE().concat([mk(17,'爱弥斯','e01')]));
+        // ⑥ 同事件至多一次：在 ③ 的轴上再放一发 e01（它在下一拍、被动已把层数清 0）
+        o.same = run1(six.concat([mk(21,'爱弥斯','e01')]));
+        // ⑦ 达妮娅 C2「引爆后 +1 简并虚质」看得见被动引爆
+        cD.chain = 2;
+        o.c2 = run1(six.concat([mk(30,'达妮娅','a01',0.0001)]));
+        cD.chain = 0;
+        // ⑧ 震谐模态 ⇒ 不引爆（原文这一句在「·处于共鸣模态·聚爆」条里）
+        cA.mode = '震谐';
+        o.zx = run1(six);
+        cA.mode = '聚爆';
+        // ⑨ 反向 A：摘 burstOver ⇒ 6 层不引爆（层数留 6）
+        var stA = window.DATA_STATES['爱弥斯'], keepB = stA.burstOver;
+        delete stA.burstOver;
+        try { o.revA = run1(six); } finally { stA.burstOver = keepB; }
+        // ⑩ 反向 B：门槛 over 改 4 ⇒ 5 层就引爆（证明门槛就是那个数字）
+        var bakOver = spec.over;
+        spec.over = 4;
+        try { o.revB = run1(BASE()); } finally { spec.over = bakOver; }
+        o.kept = (spec.over === bakOver) && !!stA.burstOver;
+      } finally {
+        if (bak.am == null) delete cA.mode; else cA.mode = bak.am;
+        if (bak.as == null) delete cA.set; else cA.set = bak.as;
+        if (bak.dm == null) delete cD.mode; else cD.mode = bak.dm;
+        cA.chain = bak.ac; cD.chain = bak.dc; cS.chain = bak.sc;
+      }
+      return JSON.stringify(o);
+    })()`));
+    const k = o;
+    const ok1 = k.spec && k.spec.n === 1 && k.spec.effect === '聚爆效应' && k.spec.mode === '聚爆'
+      && k.spec.over === 5 && k.spec.layers === 'cap' && k.spec.clear === true && k.spec.log === 'aim_bloom_over';
+    const ok2 = k.five.pb === 5 && k.five.bursts.length === 0;
+    const ok3 = k.six.pb === 0 && k.six.bursts.length === 1 && k.six.bursts[0][1] === 10
+      && k.six.bursts[0][3] === 1 && k.six.bursts[0][4] === 6;
+    const ok4 = k.after.pb === 1 && k.after.bursts.length === 1;
+    const ok5 = k.e01at5.pb === 5 && k.e01at5.bursts.length === 1 && k.e01at5.bursts[0][3] === 0
+      && k.e01at5.bursts[0][5] === 5 && k.e01at5.trail === 0;
+    const ok6 = k.same.maxPerT <= 1 && k.same.bursts.length === 2;
+    const ok7 = k.c2.mechD && k.c2.mechD['jian'] === 1 && k.c2.mechD['jianUntil'] === 32;
+    const ok8 = k.zx.pb === 0 && k.zx.bursts.length === 0;
+    const ok9 = k.revA.pb === 6 && k.revA.bursts.length === 0;
+    const ok10 = k.revB.pb === 0 && k.revB.bursts.length === 1 && k.revB.bursts[0][4] === 5;
+    c591 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10 && k.kept;
+    n591 = "①形状 burstOver=" + JSON.stringify(k.spec)
+      + "｜②恰好5层 聚爆=" + k.five.pb + " burst=" + k.five.bursts.length + "（须 5/0）"
+      + "｜③第6层 聚爆=" + k.six.pb + " burst=" + JSON.stringify(k.six.bursts) + "（须 0 / [t,10,dmg,1,6,…]）"
+      + "｜④引爆后补层 聚爆=" + k.after.pb + "（须 1）"
+      + "｜⑤5层放e01 聚爆=" + k.e01at5.pb + " burst=" + JSON.stringify(k.e01at5.bursts) + "、轨迹=" + k.e01at5.trail
+      + "（须 5 / 光翼共奏那条 overBurst=0 且 trailTaken=5 / 0 = 不清层、被动不触发）"
+      + "｜⑥同事件至多一次 每拍最多 burst=" + k.same.maxPerT + "、总条数=" + k.same.bursts.length + "（须 ≤1 / 2）"
+      + "｜⑦达妮娅C2 简并虚质=" + (k.c2.mechD ? k.c2.mechD['jian'] : "—") + " until=" + (k.c2.mechD ? k.c2.mechD['jianUntil'] : "—") + "（须 1 / 32）"
+      + "｜⑧震谐 聚爆=" + k.zx.pb + " burst=" + k.zx.bursts.length + "（须 0/0）"
+      + "｜⑨反向摘 burstOver：聚爆=" + k.revA.pb + " burst=" + k.revA.bursts.length + "（须 6/0）"
+      + "｜⑩反向 over=4：5层即引爆 聚爆=" + k.revB.pb + " burst=" + k.revB.bursts.length + "（须 0/1）、还原=" + k.kept;
+  } catch (e) { n591 = "ERR " + e.message; }
+  add("C591", "爱弥斯聚爆>5层被动引爆(J-109/v544:严格大于5,按上限结算,清层,同事件至多一次)", c591, n591);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

@@ -5202,6 +5202,67 @@
         }
         return out;
       }
+      // ============================================================
+      //  ★ v544（J-109）：**【聚爆效应】层数大于 5 的被动引爆**（`DATA_STATES[x].burstOver`）
+      // ------------------------------------------------------------
+      //  原文（`_scripts\_appfeng-cache\1210.json` skill[2] 共鸣模态·聚爆 段第二句，逐字）：
+      //    「敌人【聚爆效应】**层数大于5层**时，根据【聚爆效应】**层数上限引爆**【聚爆效应】，
+      //      并**移除**【聚爆效应】层数。」
+      //  ★ 四条口径（都能被 C591 反向打红）：
+      //    ① **严格大于 5**：`cur > over`（恰好 5 层**不**引爆，与「大于」逐字一致）；
+      //    ② **按层数上限结算**：`layers = effectMaxStacks(...)`（与「根据层数上限引爆」同字）；
+      //    ③ **移除层数**：`stacks = 0`（整条清空；下一拍由 v541 的补层规则补回 1 层 —— 两句话的先后）；
+      //    ④ **模态门**：这段文字在「·处于共鸣模态·聚爆」那一条里（震谐段没有对应句）。
+      //  ★ 位置 = `TL.applyEffects` **之后、`Mech.afterEffects` 之前**（本 pass 的明细并回 `_ap.details`）：
+      //    · 这样「本事件附加到 6 层」当拍就引爆（不等下一拍）；
+      //    · 引爆明细并进 `_ap.details` ⇒ `when.burst`（达妮娅 C2「敌人触发【聚爆效应】引爆后」）看得见；
+      //    · 层数先被清 0 ⇒ 同事件的光翼共奏再引爆时 `cur > 0` 不成立 ⇒ **同事件不重复引爆**（C591⑦）。
+      //  ★ 归属：这是**效应自身的伤害**（走 `pushEff` 的效应账、击杀 `src = "eff"`），不是施放者的直伤；
+      //    数值只吃 `effBoostOf`（本批无 multAdd —— 原文这一句没有倍率加成）。
+      function burstPass(map, ev2, t, targetState, nowActive, hooks) {
+        if (!map || !map.size || !targetState) return null;
+        const teff = (hooks && hooks.teff) || null;
+        let dmgSum = 0, details = null;
+        for (const st of map.values()) {
+          const list = st.def && st.def.burstOver;
+          if (!list || !list.length) continue;
+          const cnx = chrCN(st.key);
+          for (const spec of list) {
+            const eff = String(spec.effect || "");
+            if (!eff) continue;
+            if (spec.mode && _modeOf(st) !== String(spec.mode)) continue;   // 模态门
+            const cur = Number((targetState[eff] && targetState[eff].stacks) || 0);
+            const env = _env(st.res, targetState, t || 0, { chain: st.chain, mode: _modeOf(st), effName: eff }, st);
+            if (spec.if && !_num(spec.if, env)) continue;
+            const over = Number(_num(spec.over == null ? 5 : spec.over, env));
+            if (!(cur > over)) continue;                                   // 「大于5层」严格大于
+            const cap = (typeof effectMaxStacks === "function")
+              ? Number(effectMaxStacks(eff, teff ? !!teff.hasQX : false, teff ? teff.cap : null)) : cur;
+            const capU = (isFinite(cap) && cap > 0) ? cap : cur;
+            let layers;
+            if (spec.layers == null || spec.layers === "cap") layers = capU;
+            else layers = Number(_num(spec.layers, env)) || 0;
+            layers = Math.max(1, Math.min(capU, layers || 0));
+            const lv = (CHARS[st.key] && CHARS[st.key].lv) || 90;
+            const boost = ((typeof effBoostOf === "function") ? effBoostOf(nowActive, eff, st.key) : 0)
+              + (Number(_num(spec.multAdd == null ? 0 : spec.multAdd, env)) || 0);
+            const d = (typeof effectHitDamage === "function")
+              ? Number(effectHitDamage(eff, layers, lv, null, null, boost, 0)) : 0;
+            if (!(d > 0)) continue;
+            dmgSum += d;
+            (details = details || []).push({
+              t: t || 0, name: eff, stacks: layers, ticks: 1, dmg: d, boost: boost,
+              burst: true, burstBy: cnx, overBurst: true, from: String(spec.log == null ? "" : spec.log),
+              layersBefore: cur,
+            });
+            // ③ 移除层数：整条清空（与 `stateTick` 的超时清零同一形态：条目留着、层数归零）
+            if (spec.clear !== false) {
+              targetState[eff] = { stacks: 0, until: (t || 0) };
+            }
+          }
+        }
+        return details ? { dmg: dmgSum, details: details } : null;
+      }
       function initTeam(axisChrs, legacyOnFn) {
         const map = new Map();
         const S = window.DATA_STATES || {};
@@ -7004,6 +7065,7 @@
         attachLen: function () { return _evAttach.length; },
         floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         trail: trailPass,           // ★ v542（J-109）：【聚爆轨迹】叠加（`DATA_STATES[x].bloomTrail`）—— 事件末尾、转火清零之前
+        burstOver: burstPass,       // ★ v544（J-109）：【聚爆效应】>5 层被动引爆（`DATA_STATES[x].burstOver`）—— applyEffects 之后、afterEffects 之前
         isLive: function (chr) { return !legacyOn(chr) && !!(window.DATA_STATES || {})[chrCN(chr)]; },
         // ★ v481（D276/D288）：**通用声明块按受益者实例化**的两个只读入口 ——
         //   genOf(chr)      = 这个角色会实例化哪些通用块（id 数组；不建任何状态、只读配置）
@@ -9803,6 +9865,18 @@
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
         //   pre/post/effects 规则跑（Mech.pre / Mech.post / Mech.convertOf 在各自位置）。
         const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });   // P3d
+        // ★ v544（J-109）：【聚爆效应】层数**大于 5** ⇒ 按层数上限被动引爆并**移除层数**。
+        //   位置：`applyEffects` 之后（本事件刚附加的层数要算上）、`afterEffects` 之前
+        //   （明细并回 `_ap.details` ⇒ 达妮娅 C2 的 `when.burst` 看得见；层数先清 0 ⇒
+        //     同事件的光翼共奏再引爆时 `cur > 0` 不成立 = 同事件不重复引爆）。
+        if (_mech.size && window.Mech && Mech.burstOver && _ap) {
+          const _bOut = Mech.burstOver(_mech, ev, (ev.t || 0), targetState, nowActive,
+            { teff: { hasQX: teamHasQX, cap: _effCap } });
+          if (_bOut) {
+            _ap.dmg = (Number(_ap.dmg) || 0) + _bOut.dmg;
+            _ap.details = (_ap.details || []).concat(_bOut.details);
+          }
+        }
         // ★ v541（J-108）：`applyEffects` 真跑出来的附加，归属 = **本次施放者**（`ev.chr`）——
         //   与补层那一半（归属 = 声明者）合在同一张表里，`stamp.eff` 就能一个人一人地记账。
         if (_ap && _ap.appliedNow && _ap.appliedNow.length) {
