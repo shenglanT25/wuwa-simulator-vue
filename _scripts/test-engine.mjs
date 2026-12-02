@@ -32694,8 +32694,11 @@ ${INJ}
       "    mk(11,'爱弥斯','a01',multKillB2), mk(13,'爱弥斯','a01',0.0001)]), QA);" +
       "  out.cdOut = { seal: seal(r5b), save: save(r5b), kills: (r5b.mon&&r5b.mon.kills||[]).length };" +
       "  cA.chain = 6;" +
-      "  var r6 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(9,'爱弥斯','a01',0.0001)]), Q);" +
-      "  out.c6 = { trail: tre(r6), save: save(r6), seal: seal(r6) };" +
+      "  // ★ v553（J-109）：链 6 时爱弥斯的震谐响应要吃 C6 固定暴击（×2.4）⇒ 处决那一响更痛，\n" +
+      "  //   原来的 20 万血会被处决直接打死（killSrc 变 eff、封存不武装）⇒ 本臂改用 2000 万血 + 校准倍率。\n" +
+      "  var Q6 = [[20000000,'A'],[500,'B'],[1e9,'C']];" +
+      "  var r6 = run1(BUILD.concat([mk(5,'爱弥斯','a01',multKillA2), mk(9,'爱弥斯','a01',0.0001)]), Q6);" +
+      "  out.c6 = { trail: tre(r6), save: save(r6), seal: seal(r6), kills: (r6.mon&&r6.mon.kills||[]).length };" +
       "  cA.chain = 1;" +
       "  var r7 = run1(BUILD.concat([mk(5,'爱弥斯','a01',1e6), mk(25,'爱弥斯','a01',0.0001)]), Q);" +
       "  out.expire = { trail: tre(r7), save: save(r7), seal: seal(r7) };" +
@@ -33214,6 +33217,114 @@ ${INJ}
       + "｜⑨dmg 改 2.30 ⇒ " + JSON.stringify(k.dmg230.bursts[0] && k.dmg230.bursts[0][4]) + "、还原=" + k.dmgKept;
   } catch (e) { n598 = "ERR " + e.message; }
   add("C598", "爱弥斯C6聚爆可暴击(J-109/v552:80%/275%⇒期望2.4,三条引爆路径都吃,不碰直伤)", c598, n598);
+  // ============================================================
+  //  C599 · v553（J-109）：爱弥斯 C6「**爱弥斯的震谐伤害**可暴击（固定 80% / 275%）」
+  //    原文（`_scripts\_appfeng-cache\1210.json` `mingzuo[5]`「春风祝颂你的旅途」·震谐 那一句，逐字）：
+  //      「处于共鸣模态·震谐时，**爱弥斯的震谐伤害**可暴击，暴击固定为80%，暴击伤害固定为275%。」
+  //    ★ **什么是「震谐伤害」**（本批最先要核的事）：
+  //      · 项目既有裁定（v525 / 112 号 J-95）：「造成震谐伤害时」那一臂的主语 = `TL.harmStep` 的**应答者**
+  //        （`details[].chr`，即 `harmResp` 角色各打一发的「震谐响应·<名>」）⇒ **震谐伤害 = 震谐响应伤害**。
+  //      · `角色-技能.js` 的 e21「震谐响应·星爆」desc 逐字：「…造成热熔伤害，**此次伤害为震谐伤害**」；
+  //        她的 `harmResp.mult = 5.9643` = 596.43%（= e21 的百分比形态）⇒ 同一个东西。
+  //      · **不是** `e31`「光翼共奏追加伤害」：那是**追加伤害/普通直伤段**（`hits[]`、已经吃面板暴击）。
+  //        若把 C6 也乘到 e31 上，就成了「凭 e31 名称或『在队』扩大到普通直伤」——派单明确禁止（⑧ 守着）。
+  //    ★ 「爱弥斯的」⇒ 只吃**她本人**的响应：队友（琳奈/莫宁）的响应一分不动（④）。
+  //    ★ 口径与 `settleMod.crit` 同源：期望 1 + 0.80×(2.75−1) = **2.40**（不看 `CRIT_MODE`，登记）。
+  //    判据：
+  //      ① 形状：`DATA_STATES.爱弥斯.harmCrit = {interfere:"震谐·干涉", mode:"震谐", chainMin:6, rate:0.8, dmg:2.75}`
+  //         且 `TL.harmStep` 里有 `_hmc` 乘点、明细带 `critMult`
+  //      ② 主行为（链 6 震谐，琳奈处决 ⇒ 双应答）：爱弥斯那条 `震谐响应` 明细 `critMult=2.4`、dmg ×2.4
+  //      ③ 链 5 成对：无 `critMult`（= 1）
+  //      ④ **队友不吃**：同为应答者的琳奈，`critMult` 仍为空（她的响应一分不动）
+  //      ⑤ 聚爆模态：不吃（模态门；此时没有震谐响应，用 `harmCrit.mode` 与行为双证）
+  //      ⑥ **不碰直伤**：同一轴 `hits[]` 与「摘掉 harmCrit」逐位相同（尤其 e31/e11/e01 段）
+  //      ⑦ `CRIT_MODE="crit"` 下仍 2.40（与 DOT/settleMod 同口径）
+  //      ⑧ 反向：把 rate 改 0.5 ⇒ `critMult` = 1 + 0.5×1.75 = 1.875（数值来自原文两端）
+  //      ⑨ 反向：删掉 `harmCrit` ⇒ ② 红（明细回到无 critMult）
+  // ============================================================
+  let c599 = false, n599 = "";
+  try {
+    const html599 = fs470.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    const nHarm = (html599.match(/_hmc/g) || []).length;
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','琳奈','漂泊者-导电'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var stA = window.DATA_STATES['爱弥斯'];" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "var bakMax = HARM_GAUGE.max, bakGain = HARM_GAUGE.gain;" +
+      "function mk(t,chr,sid,mult){ return {t:t, chr:chr||'爱弥斯', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }" +
+      "HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;" +
+      "cA.set = 'clqz';" +
+      "function run1(rows){" +
+      "  var r = runSimulation(rows, { hgV: 100 });" +
+      "  return {" +
+      "    resp: (r.effDetail||[]).filter(function(d){ return d.harm; }).map(function(d){" +
+      "      return [d.t, d.name, d.chr, Math.round(d.dmg), d.critMult == null ? null : Number(d.critMult.toFixed(3))]; })," +
+      "    hits: (r.hits||[]).map(function(h){ return [h.t, h.sid, Math.round(h.dmg)]; })," +
+      "    effTotal: Math.round(r.effTotal || 0)," +
+      "  };" +
+      "}" +
+      "var out = {};" +
+      "var AX = [mk(1,'琳奈','a51'), mk(2,'琳奈','谐1'), mk(5,'爱弥斯','e11'), mk(9,'爱弥斯','e01')];" +
+      "try {" +
+      "  var hc = stA.harmCrit || null;" +
+      "  out.shape = { spec: hc };" +
+      "  cA.mode = '震谐'; cA.chain = 6;" +
+      "  out.c6 = run1(AX);" +
+      "  cA.chain = 5;" +
+      "  out.c5 = run1(AX);" +
+      "  cA.chain = 6; cA.mode = '聚爆';" +
+      "  out.bloom = run1(AX);" +
+      "  cA.mode = '震谐';" +
+      "  var bakMode = window.CRIT_MODE;" +
+      "  window.CRIT_MODE = 'crit';" +
+      "  try { out.critMode = run1(AX); } finally { window.CRIT_MODE = bakMode; }" +
+      "  out.modeKept = (window.CRIT_MODE === bakMode);" +
+      "  var bak = hc;" +
+      "  stA.harmCrit = undefined;" +
+      "  try { out.noHc = run1(AX); } finally { stA.harmCrit = bak; }" +
+      "  out.hcKept = (stA.harmCrit === bak);" +
+      "  var bakRate = hc.rate;" +
+      "  hc.rate = 0.5;" +
+      "  try { out.rate05 = run1(AX); } finally { hc.rate = bakRate; }" +
+      "  out.rateKept = (hc.rate === bakRate);" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "  HARM_GAUGE.max = bakMax; HARM_GAUGE.gain = bakGain;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const own = function (p) { return (p.resp || []).filter(function (x) { return x[2] === '爱弥斯'; })[0]; };
+    const ally = function (p) { return (p.resp || []).filter(function (x) { return x[2] === '琳奈'; })[0]; };
+    const a = own(k.c6), b = own(k.c5), c = own(k.noHc), al = ally(k.c6), al5 = ally(k.c5);
+    const ok1 = k.shape.spec && k.shape.spec.interfere === '震谐·干涉' && k.shape.spec.mode === '震谐'
+      && k.shape.spec.chainMin === 6 && Number(k.shape.spec.rate) === 0.8 && Number(k.shape.spec.dmg) === 2.75
+      && nHarm >= 3;
+    const ok2 = a && a[4] === 2.4 && c && Math.abs(a[3] / c[3] - 2.4) < 0.01;
+    const ok3 = b && b[4] === null;
+    const ok4 = al && al[4] === null && al5 && al5[4] === null
+      && Math.abs(al[3] - ally(k.c5)[3]) < 1e-6;
+    const ok5 = (k.bloom.resp || []).filter(function (x) { return x[4] != null; }).length === 0;
+    const ok6 = JSON.stringify(k.c6.hits) === JSON.stringify(k.noHc.hits);
+    const ok7 = k.critMode.resp.filter(function (x) { return x[2] === '爱弥斯'; })[0][4] === 2.4 && k.modeKept;
+    const ok8 = k.rate05.resp.filter(function (x) { return x[2] === '爱弥斯'; })[0][4] === 1.875 && k.rateKept;
+    const ok9 = c && c[4] === null && k.hcKept;
+    c599 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9;
+    n599 = "①形状 spec=" + JSON.stringify(k.shape.spec) + " harmStep 乘点=" + nHarm
+      + "｜②主行为 爱弥斯响应=" + JSON.stringify(a) + " vs 摘掉 " + JSON.stringify(c) + "（须 critMult 2.4、比值 2.4）"
+      + "｜③链5=" + JSON.stringify(b)
+      + "｜④队友琳奈 链6=" + JSON.stringify(al) + "／链5=" + JSON.stringify(al5) + "（须都没有 critMult、数值相同）"
+      + "｜⑤聚爆模态 带 critMult 的响应数=" + (k.bloom.resp || []).filter(function (x) { return x[4] != null; }).length
+      + "｜⑥直伤 " + JSON.stringify(k.c6.hits) + " vs 摘掉 " + JSON.stringify(k.noHc.hits)
+      + "｜⑦CRIT_MODE=crit ⇒ " + (k.critMode.resp.filter(function (x) { return x[2] === '爱弥斯'; })[0] || [])[4] + "、还原=" + k.modeKept
+      + "｜⑧rate 改 0.5 ⇒ " + (k.rate05.resp.filter(function (x) { return x[2] === '爱弥斯'; })[0] || [])[4] + "、还原=" + k.rateKept
+      + "｜⑨删 harmCrit ⇒ 爱弥斯响应=" + JSON.stringify(c) + "、还原=" + k.hcKept;
+  } catch (e) { n599 = "ERR " + e.message; }
+  add("C599", "爱弥斯C6震谐响应可暴击(J-109/v553:只她本人的震谐响应×2.4,队友不吃,e31直伤不动)", c599, n599);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

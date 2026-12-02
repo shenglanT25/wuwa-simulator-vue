@@ -8145,7 +8145,9 @@
     };
 
     // 偏谐：处决 -> 偏移转干涉 -> 震谐/骇破响应（8s CD）
-    TL.harmStep = function (sd, ev, targetState, axisChrs, nowActive) {
+    //   ★ v553（J-109）：第 6 个参数 `mechMap` = 本场声明的状态表（只读）——
+    //     `harmCrit`（震谐响应的固定暴击）要按**应答者自己的链数/模态**判，只有这张表里有。
+    TL.harmStep = function (sd, ev, targetState, axisChrs, nowActive, mechMap) {
       if (sd.type !== "谐度破坏") return { dmg: 0, details: [], jxInterfere: 0 };
       var dmgSum = 0, details = [];
       var jxInterfere = 0;   // ★ v517：本次处决是否把【集谐·偏移】转成了【集谐·干涉】
@@ -8212,8 +8214,31 @@
             }
             if (_hm) mult = mult * (1 + _hm);
             var d = harmResponseDamage(mult, 90, null, null, hb);
+            /* ★ v553（J-109）：**`DATA_STATES[x].harmCrit` = 本人震谐响应的「固定暴击」**
+               ------------------------------------------------------------
+               原文（1210.json mingzuo[5]）：「处于共鸣模态·震谐时，**爱弥斯的震谐伤害**可暴击，
+                 暴击固定为80%，暴击伤害固定为275%。」
+               ★ 「震谐伤害」= **震谐响应伤害**（项目既有裁定：v525 / 112 号 J-95 —— 那一臂的主语就是
+                 `harmStep` 的应答者 `details[].chr`）；不是 e31 追加段（那是普通直伤段，另有面板暴击）。
+               ★ 主语「**爱弥斯的**」⇒ 只按**应答者自己**的声明生效：`st.def.harmCrit` 只看该应答者的状态表，
+                 队友（琳奈/莫宁）的响应一分不动（C599④ 守着）。
+               ★ 口径与 `settleMod.crit` 同源：`mods` 里存的是**期望倍率数字**、不看 `CRIT_MODE`
+                 ⇒ 1 + 0.80×(2.75−1) = **2.40**（登记：全暴击模式下仍是期望值）。
+               ★ 默认态：没有任何角色声明 `harmCrit` ⇒ `_hmc = 1` ⇒ 现网一位不动。 */
+            var _hmc = 1;
+            {
+              var _hcSt = mechMap ? mechMap.get(chrCN(c)) : null;
+              var _hc = _hcSt && _hcSt.def && _hcSt.def.harmCrit;
+              if (_hc && inter === (_hc.interfere || "震谐·干涉")
+                && (!_hc.mode || ((typeof modeOfChr === "function" && _hcSt && _hcSt.key) ? (modeOfChr(_hcSt.key) || "") : "") === _hc.mode)
+                && _hcSt.chain >= (_hc.chainMin == null ? 0 : _hc.chainMin)) {
+                var _hr = Number(_hc.rate) || 0, _hd = Number(_hc.dmg) || 1;
+                if (_hr > 0 && _hd > 1) _hmc = 1 + _hr * (_hd - 1);
+              }
+            }
+            if (_hmc > 1) d = d * _hmc;
             dmgSum += d;
-            details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter, chr: c });
+            details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter, chr: c, critMult: (_hmc > 1 ? _hmc : undefined) });
             //   ★ v525（J-95）：`chr` = **应答者**的 key —— 原文「队伍中的角色…造成震谐伤害时」的主语是**打伤害的那个人**
             //     （应答者），不是施放谐度破坏的人；规则侧按它做「每名角色仅可触发1次」的去重（`stamp.list`）。
           });
@@ -9871,7 +9896,7 @@
             hg.exec++;
           }
         }
-        const _hs = (_isHarm && _execOK) ? TL.harmStep(sd, ev, targetState, axisChrs, nowActive) : { dmg: 0, details: [], jxInterfere: 0 };   // P3c
+        const _hs = (_isHarm && _execOK) ? TL.harmStep(sd, ev, targetState, axisChrs, nowActive, _mech) : { dmg: 0, details: [], jxInterfere: 0 };   // P3c  ★ v553：带 _mech（harmCrit 要读应答者自己的链数/模态）
         // 声明式 harm 规则（B0 · v362）：处决/震谐/集谐结算后按 details[].kind 匹配（清宵心识锁定就走这条）
         //   ★ v517 修：集谐这一路**原本一条 detail 都没有**（只有震谐/骇破响应会 push），
         //     ⇒ 清宵的 `on:"harm", whenDetail:"集谐·干涉"` 从 v397 迁移过来一直是**死规则**（实测见报告 §2）。
