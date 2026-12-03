@@ -28,7 +28,7 @@
   .app-shell:has(.quick-axis) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
   .quick-axis-skills { display: none; }
   .quick-axis-team button { flex: 1; }
-  /* 编辑秒数时让开输入区；离开输入框自动恢复。 */
-  .app-shell:has(.card-time input:focus) .quick-axis { visibility: hidden; }
-  .app-shell:has(.card-time input:focus) .summary { position: static; }
+  /* 键盘收起时输入框仍可能保持焦点，底栏跟随视口恢复。 */
+  .app-shell:has(.is-time-keyboard-open) .quick-axis { visibility: hidden; }
+  .app-shell:has(.is-time-keyboard-open) .summary { position: static; }
 }

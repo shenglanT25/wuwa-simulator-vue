@@ -5,19 +5,28 @@ export function useMobileTimeFocus() {
   let input
   let frame = 0
   let visual
+  let restingHeight = 0
 
   function schedule() {
-    if (!input || frame) return
+    if (!input) {
+      restingHeight = visual?.height ?? document.documentElement.clientHeight
+      return
+    }
+    if (frame) return
     frame = requestAnimationFrame(async () => {
       frame = 0
       const field = input
-      if (!field || field !== document.activeElement) return
-      const layoutHeight = document.documentElement.clientHeight
-      keyboardSpace.value = Math.max(0, Math.ceil(layoutHeight - (visual?.height ?? layoutHeight)))
+      if (!field || field !== document.activeElement) {
+        if (field) blur({ target: field })
+        return
+      }
+      const height = visual?.height ?? document.documentElement.clientHeight
+      keyboardSpace.value = keyboardInset(restingHeight, height, visual?.scale ?? 1)
+      if (!keyboardSpace.value) return
       // 先增加页面滚动余量，让末行也能移到软键盘上方。
       await nextTick()
       if (field !== input || field !== document.activeElement) return
-      revealTimeField(field, visual?.offsetTop ?? 0, visual?.height ?? layoutHeight)
+      revealTimeField(field, visual?.offsetTop ?? 0, height)
     })
   }
 
@@ -35,6 +44,7 @@ export function useMobileTimeFocus() {
 
   onMounted(() => {
     visual = window.visualViewport
+    schedule()
     visual?.addEventListener('resize', schedule)
     visual?.addEventListener('scroll', schedule)
     window.addEventListener('resize', schedule)
@@ -47,6 +57,12 @@ export function useMobileTimeFocus() {
     window.removeEventListener('resize', schedule)
   })
   return { keyboardSpace, focus, blur }
+}
+
+export function keyboardInset(restingHeight, visibleHeight, scale) {
+  // 地址栏的伸缩也会触发 resize，只有明显的视口缩小才按键盘处理。
+  const inset = Math.ceil(restingHeight - visibleHeight)
+  return scale === 1 && inset >= 80 ? inset : 0
 }
 
 export function revealTimeField(field, top, height) {

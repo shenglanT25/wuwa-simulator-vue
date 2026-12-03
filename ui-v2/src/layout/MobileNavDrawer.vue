@@ -1,10 +1,12 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import CharSlotCard from '../team/CharSlotCard.vue'
-defineProps({ members: Array, catalog: Object })
+import EchoLoadoutDialog from '../team/EchoLoadoutDialog.vue'
+const props = defineProps({ members: Array, catalog: Object, applyEcho: Function })
 const emit = defineEmits(['character', 'loadout'])
 const drawer = ref(null)
 const activeSlot = ref('')
+const activeMember = computed(() => props.members.find(member => member.slot === activeSlot.value))
 let opener
 let desktop
 
@@ -24,7 +26,8 @@ function open(slot, event) {
   drawer.value.showModal()
 }
 function restoreFocus() {
-  opener?.focus()
+  activeSlot.value = ''
+  if (!desktop?.matches) opener?.focus()
 }
 </script>
 
@@ -42,9 +45,11 @@ function restoreFocus() {
         <h2 id="drawer-title">队员配置</h2>
         <button type="button" autofocus @click="drawer.close()">关闭</button>
       </header>
-      <CharSlotCard v-if="activeSlot" :member="members.find(member => member.slot === activeSlot)"
+      <CharSlotCard v-if="activeMember" :member="activeMember"
         v-bind="{ members, catalog }" @character="(...args) => emit('character', ...args)"
-        @loadout="(...args) => emit('loadout', ...args)" />
+        @loadout="(...args) => emit('loadout', ...args)">
+        <EchoLoadoutDialog :key="activeMember.key" :member="activeMember" :options="catalog.echo" :apply="applyEcho" />
+      </CharSlotCard>
     </dialog>
   </div>
 </template>

@@ -90,7 +90,7 @@ function sort() {
 </script>
 
 <template>
-  <section class="axis-panel" aria-labelledby="rotation-title"
+  <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
     :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
     <header class="rotation-heading">
       <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
