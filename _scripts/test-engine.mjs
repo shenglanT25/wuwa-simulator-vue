@@ -34410,10 +34410,10 @@ ${INJ}
   //         `a03@3`/`a03@5` ⇒ 爱弥斯武器窗 **`[]`**、同轴目标真的到 2 层（证明「别人加的」进不来）。
   //         挡它的是 `Engine.Buff.isActive` 的「归属不符」门（`chrSame(b.chr, ev.chr)`，既有）——
   //         本批**只在 ① 的源码锚里把它钉住**，没有在 `_trigHit` 里再加第二道（重复判据会各自漂移）
-  //      ⑤ 负臂 B（案例 A 护栏 · 环境补层）：爱弥斯（聚爆）只放 `a01@1`/`a01@3`（自身不声明）
-  //         ⇒ 目标 1 层（floor 补的）、武器窗 **`[]`** —— 补层发生在 `TL.triggerBuffs` **之后**，
-  //         本档读不到；**登记** J-73 案例 A 仍挂（归属已写对，等补层时序批）。谁把补层挪到前面/加晚判 pass，
-  //         这一臂会红 ⇒ 必须同步更新登记与断言（不是消音）
+  //      ⑤ 案例 A（**v566 起已接通**）：爱弥斯（聚爆）只放 `a01@1`/`a01@3`（自身不声明）
+  //         ⇒ 目标 1 层（floor 补的）、武器窗 **`[1,9]`** —— 补层发生在 `TL.triggerBuffs` **之后**，
+  //         由 v566 的晚判 pass（`TL.lateTrig`）当拍接上。⚠ v565 时这一臂断言的是 `[]`
+  //         （当时的**登记**：谁接上谁改口）—— 改口依据见 C610 与 112 号 §7.87。
   //      ⑥ 护栏（本批不碰 offset）：爱弥斯（震谐）`a03@1` → `a01@3` ⇒ 窗 `[1,11]`（t=3 因【震谐·偏移】
   //         仍在目标身上而刷新 = 既有 `offset:` 口径，未改；偏移批次若动它，这里要跟着改并登记）
   // ============================================================
@@ -34485,8 +34485,11 @@ ${INJ}
     const singleOk = o.single.win.length === 2 && W(o.single.win) === "8-16,8-16";
     // ④ 负臂 A：队友（达妮娅）附加 ⇒ 持有者武器窗为空；但目标确实到了 2 层
     const otherOk = o.other.win.length === 0 && o.other.eff.length === 3 && o.other.eff[2][1] === 2;
-    // ⑤ 负臂 B（案例 A 护栏）：floor 补层 1 层 ⇒ 本档读不到（窗空）
-    const floorOk = o.floorOnly.win.length === 0 && o.floorOnly.eff.length === 2 && o.floorOnly.eff[0][1] === 1;
+    // ⑤ 案例 A（**v566 起已接通**）：floor 补层 1 层 ⇒ 晚判 pass 当拍开窗 `[1,9]`
+    //    （v565 那条「护栏 = 窗必须为空」是**登记**：谁把补层接上，这一臂就红、必须同步改口。
+    //      v566 正是那一批 —— 断言按事实改口，不是放宽：改前 `[]`/`[3,11]` 都算错）
+    const floorOk = o.floorOnly.win.length === 2 && W(o.floorOnly.win) === "1-9,1-9"
+      && o.floorOnly.eff.length === 2 && o.floorOnly.eff[0][1] === 1;
     // ⑥ 护栏：震谐侧 offset 口径未动（t=3 仍刷新到 11）
     const zxOk = o.zhenxie.win.length === 2 && W(o.zhenxie.win) === "1-11,1-11";
     c609 = shOk && noMono && ownGate && mainOk && singleOk && otherOk && floorOk && zxOk && !!o.restored;
@@ -34495,10 +34498,138 @@ ${INJ}
       + "｜②主臂（聚爆 a03@1→a01@3→a01@5）武器窗 " + JSON.stringify(o.main.win) + "（须 1-9；改前 1-13）、逐拍 聚爆[层,until]=" + JSON.stringify(o.main.eff)
       + "｜③对照（a03@8）窗 " + JSON.stringify(o.single.win) + "（须 8-16）"
       + "｜④负臂A（达妮娅聚爆附加、爱弥斯持武）窗 " + JSON.stringify(o.other.win) + "（须空）、目标 聚爆[层,until]=" + JSON.stringify(o.other.eff)
-      + "｜⑤负臂B（案例A护栏：爱弥斯聚爆 a01 仅 floor 补层）窗 " + JSON.stringify(o.floorOnly.win) + "（须空；J-73 案例A 仍挂）、聚爆=" + JSON.stringify(o.floorOnly.eff)
+      + "｜⑤案例A（v566 已接：爱弥斯聚爆 a01 仅 floor 补层）窗 " + JSON.stringify(o.floorOnly.win) + "（须 1-9）、聚爆=" + JSON.stringify(o.floorOnly.eff)
       + "｜⑥护栏（震谐 offset 未动）窗 " + JSON.stringify(o.zhenxie.win) + "（须 1-11）｜配置还原=" + o.restored;
   } catch (e) { n609 = "ERR " + e.message; }
   add("C609", "永远的启明星聚爆触发不跨事件跨目标(J-73/v565:归属门+去整场单调集)", c609, n609);
+
+  // ============================================================
+  //  C610 · v566（J-73 **案例 A 结案**）：`onAny:"effect:X"` 的触发面 = **本事件真实附加**
+  //    ------------------------------------------------------------
+  //    缺口（v563 §2 表 P3 行 / v565 §6 登记）：环境补层（`DATA_STATES[爱弥斯].floor`：聚爆模态、
+  //    目标层数 0 → 补 1 层）由 `Mech.floor` 落账，跑在 `TL.triggerBuffs` **之后** ⇒ 早判读不到本拍的
+  //    `_evAttach`（那时还是上一拍的账），武器窗 `[]`；而 v565 的声明腿在「真没附加」时又会虚开。
+  //    落地：① `_trigHit` 的 `effect:` **只认真实附加账**（不再让 `names` 声明开窗 —— 被 `attachIcd`
+  //    冷却挡住、轴行 `skipEffects` 关掉、链门/模态门拦下的施放**照样声明** ⇒ 凭空点亮，与 v528 删
+  //    `clqz_p5c` 白名单同一条教训）；② 新增**晚判 pass** `TL.lateTrig`（`Mech.afterEffects` 之后、
+  //    主伤害之前）：读 `Mech.attachOf()`（floor / `target` 步 / P4）＋ `appliedNow`（`applyEffects` 实跑
+  //    清单）两张**真实**表，命中就按唯一出处 `_openStaticWin` 开窗并补进本击的 `nowActive`。
+  //    九组判据（反向两条见 ⑨）：
+  //      ① 形状/源码：`TL.lateTrig` 定义 1 处 + 调用 1 处；`_openStaticWin` 定义 1 处 + 触发 2 处
+  //         （早判/晚判共用，`existed.extFrom` 仍只有 1 处 = C518 的锚没被复制品冲掉）；
+  //         `_trigHit` 里 `kind !== "effect" && names.indexOf(nm)` 在、`ctx.evAttach` 在、`Mech.attachOf` 在
+  //      ② 主臂（案例 A）：爱弥斯 聚爆 S5 `a01@1`（自身不声明，全靠 floor 补 1 层）
+  //         ⇒ 窗 **`[1,9]`**、目标 1 层、**当拍就吃到**（dmg = 无 buff 臂 × 4/3 = 1.2/0.9，热熔抗 −30%）
+  //      ③ 声明路径不回退：`a03@1` ⇒ 窗 `[1,9]`、dmg 与 v565 逐位相同（2670.564）
+  //      ④ 旧拍不残留：`a01@1` 之后 `a01@3`（目标已有 1 层、floor 不补、技能不声明）⇒ 窗仍 `[1,9]`
+  //      ⑤ 他人附加不开窗：达妮娅（聚爆）`a03@1`（floor 也会补，但归属=爱弥斯）⇒ 爱弥斯窗 `[]`
+  //      ⑥ 冷却挡掉：`a03@1` → `a03@2`（技能级 `attachIcd = 3`）⇒ 第二发不附加（层数仍 2）、窗不刷新
+  //      ⑦ `skipEffects`（关闭本行附加）且本拍**真的什么都没附加**：达妮娅先补 2 层 → 爱弥斯 `a03@5`
+  //         关本行 ⇒ 窗 `[]`、层数仍 2；对照臂（不关）⇒ 窗 `[5,13]`、层数 3（证明差别只来自真附加）
+  //      ⑧ 三态「强制不触发」：`buffStates` 关掉 `wp:爱弥斯:0/1` ⇒ 窗 `[]`、dmg 回到无 buff 值
+  //      ⑨ 反向（现场改坏 → 必须红 → 逐位还原，见报告 §?）：a) `_trigHit` 放开声明腿 ⇒ ⑦ 的窗变 `[5,13]`；
+  //         b) 注释掉 `TL.lateTrig` 调用点 ⇒ ② 的窗变空
+  // ============================================================
+  let c610 = false, n610 = "";
+  try {
+    const o610 = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var q={t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) q[k]=extra[k]; return q; }
+      var A = (ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {});
+      var D = (ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {});
+      var bak = { am:A.mode, as:A.set, aw:A.weapon, an:A.weaponName, ac:A.chain,
+                  dm:D.mode, ds:D.set, dw:D.weapon, dn:D.weaponName, dc:D.chain };
+      function arm(rows){
+        A.mode='聚爆'; A.set='none'; A.weapon=5; A.weaponName='永远的启明星'; A.chain=0;
+        D.mode='聚爆'; D.set='none'; D.weapon=1; D.weaponName='教学迅刀'; D.chain=0;
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var win = (r.buffs||[]).filter(function(b){ return /^wp:爱弥斯:[0-9]+$/.test(String(b.id)); })
+          .map(function(b){ return [b.id, b.start, b.end]; });
+        var hits = (r.hits||[]).map(function(h){
+          var w = h.targetState && h.targetState['聚爆效应'];
+          return [h.t, h.sid, h.dmg, (w&&w.stacks)||0]; });
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, hits: hits };
+      }
+      var out = {};
+      out.main   = arm([mk(1,'爱弥斯','a01')]);                                            // ②
+      out.mainOff= arm([mk(1,'爱弥斯','a01',{buffStates:{'wp:爱弥斯:0':'off','wp:爱弥斯:1':'off'}})]); // ② 对照
+      out.decl   = arm([mk(1,'爱弥斯','a03')]);                                            // ③
+      out.declOff= arm([mk(1,'爱弥斯','a03',{buffStates:{'wp:爱弥斯:0':'off','wp:爱弥斯:1':'off'}})]); // ③ 对照
+      out.stale  = arm([mk(1,'爱弥斯','a01'), mk(3,'爱弥斯','a01')]);                      // ④
+      out.ally   = arm([mk(1,'达妮娅','a03')]);                                            // ⑤
+      out.icd    = arm([mk(1,'爱弥斯','a03'), mk(2,'爱弥斯','a03')]);                      // ⑥
+      out.skipNo = arm([mk(1,'达妮娅','a03'), mk(5,'爱弥斯','a03',{skipEffects:true})]);   // ⑦
+      out.skipOn = arm([mk(1,'达妮娅','a03'), mk(5,'爱弥斯','a03')]);                      // ⑦ 对照
+      out.triOff = arm([mk(1,'爱弥斯','a01',{buffStates:{'wp:爱弥斯:0':'off','wp:爱弥斯:1':'off'}})]); // ⑧
+      out.triOn  = arm([mk(1,'爱弥斯','a01')]);                                            // ⑧ 对照（= ②）
+      A.mode=bak.am; if(bak.as==null) delete A.set; else A.set=bak.as;
+      if(bak.aw==null) delete A.weapon; else A.weapon=bak.aw;
+      if(bak.an==null) delete A.weaponName; else A.weaponName=bak.an;
+      if(bak.ac==null) delete A.chain; else A.chain=bak.ac;
+      D.mode=bak.dm; if(bak.ds==null) delete D.set; else D.set=bak.ds;
+      if(bak.dw==null) delete D.weapon; else D.weapon=bak.dw;
+      if(bak.dn==null) delete D.weaponName; else D.weaponName=bak.dn;
+      if(bak.dc==null) delete D.chain; else D.chain=bak.dc;
+      out.restored = (A.mode===bak.am) && (D.mode===bak.dm) && (A.weapon===bak.aw) && (D.weapon===bak.dw);
+      return JSON.stringify(out);
+    })()`));
+    const src610 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt610 = (re) => (src610.match(re) || []).length;
+    // ① 形状/源码（每条都能被「复制一份实现」或「改回声明腿」打红）
+    const defLate = cnt610(/TL\.lateTrig = function \(ev, allBuffs, buffMap, nowActive, ctx\) \{/g) === 1;
+    const callLate = cnt610(/TL\.lateTrig\(ev, _allBuffs, buffMap, nowActive, \{/g) === 1;
+    const openDef = cnt610(/function _openStaticWin\(b, ev, buffMap, winS, winE\) \{/g) === 1;
+    const openA = cnt610(/_openStaticWin\(b, ev, buffMap, _winS, _winE\);/g) === 1;      // 早判
+    const openB = cnt610(/_openStaticWin\(b, ev, buffMap, _ws, _we\);/g) === 1;          // 晚判
+    const extOne = cnt610(/existed\.extFrom = ev\.t; existed\.extLast = null;/g) === 1;  // 与 C518 的锚同源（没被复制品冲掉）
+    const noDecl = cnt610(/if \(kind !== "effect" && names\.indexOf\(nm\) >= 0\) return true;/g) === 1;
+    const hasRa = cnt610(/const ra = ctx && ctx\.evAttach;/g) === 1;
+    const hasOf = cnt610(/attachOf: function \(\) \{/g) === 1;
+    const shape610 = defLate && callLate && openDef && openA && openB && extOne && noDecl && hasRa && hasOf;
+    const W610 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
+    const d1 = (o) => o.hits[0] && o.hits[0][2];
+    // ② 主臂：窗 [1,9]、1 层、当拍吃到（×4/3 = 1.2/0.9 = 热熔抗 −30%）
+    const main610 = o610.main.win.length === 2 && W610(o610.main.win) === "1-9,1-9"
+      && o610.main.hits.length === 1 && o610.main.hits[0][3] === 1
+      && Math.abs(d1(o610.main) / d1(o610.mainOff) - 4 / 3) < 1e-9;
+    // ③ 声明路径不回退：窗 [1,9]、当拍 dmg 与 v565 逐位相同
+    const decl610 = o610.decl.win.length === 2 && W610(o610.decl.win) === "1-9,1-9"
+      && o610.declOff.win.length === 0 && Math.abs(d1(o610.decl) / d1(o610.declOff) - 4 / 3) < 1e-9;
+    // ④ 旧拍不残留：t=3 不刷新（end 仍 9）
+    const stale610 = o610.stale.win.length === 2 && W610(o610.stale.win) === "1-9,1-9"
+      && o610.stale.hits.length === 2 && o610.stale.hits[1][3] === 1;
+    // ⑤ 他人附加不开窗（floor 由爱弥斯补，但本拍施放者是达妮娅）
+    const ally610 = o610.ally.win.length === 0 && o610.ally.hits[0][3] === 1;
+    // ⑥ 冷却挡掉：第二发不附加（层数仍 2）、窗不刷新（end 仍 9）
+    const icd610 = o610.icd.win.length === 2 && W610(o610.icd.win) === "1-9,1-9"
+      && o610.icd.hits.length === 2 && o610.icd.hits[1][3] === 2;
+    // ⑦ skipEffects 且无真实附加 ⇒ 不开；对照臂开 [5,13] 且层数 3
+    const skip610 = o610.skipNo.win.length === 0 && o610.skipNo.hits[1][3] === 2
+      && o610.skipOn.win.length === 2 && W610(o610.skipOn.win) === "5-13,5-13"
+      && o610.skipOn.hits[1][3] === 3
+      && o610.skipOn.hits[1][2] > o610.skipNo.hits[1][2] * 1.3;
+    // ⑧ 三态「强制不触发」：窗空、dmg 回到无 buff 值（与 ② 的未开窗值同）
+    const tri610 = o610.triOff.win.length === 0
+      && Math.abs(d1(o610.triOff) - d1(o610.mainOff)) < 1e-12      // 与 ② 的无 buff 臂逐位相同
+      && o610.triOn.win.length === 2 && W610(o610.triOn.win) === "1-9,1-9";
+    c610 = shape610 && main610 && decl610 && stale610 && ally610 && icd610 && skip610 && tri610 && !!o610.restored;
+    n610 = "①源码 定义/调用=" + defLate + "/" + callLate + "、_openStaticWin 1+2=" + openDef + "/" + openA + "/" + openB
+      + "、extFrom 唯一=" + extOne + "、effect 只认真实附加=" + noDecl + "、evAttach 读口=" + hasRa + "、attachOf=" + hasOf
+      + "｜②主臂（floor 补层 a01@1）窗 " + JSON.stringify(o610.main.win) + "（须 1-9）、层 " + (o610.main.hits[0]||[])[3]
+      + "、当拍 dmg " + (d1(o610.main)||0).toFixed(3) + " / 无 buff " + (d1(o610.mainOff)||0).toFixed(3)
+      + " = " + ((d1(o610.main)||0)/(d1(o610.mainOff)||1)).toFixed(9) + "（须 4/3）"
+      + "｜③声明路径 a03@1 窗 " + JSON.stringify(o610.decl.win) + "、dmg 比 " + ((d1(o610.decl)||0)/(d1(o610.declOff)||1)).toFixed(9) + "（须 4/3）"
+      + "｜④旧拍 a01@3 窗 " + JSON.stringify(o610.stale.win) + "（须仍 1-9）、层级 " + JSON.stringify(o610.stale.hits.map(function(h){return h[3];}))
+      + "｜⑤他人附加（达妮娅 a03@1）窗 " + JSON.stringify(o610.ally.win) + "（须空）、层 " + o610.ally.hits[0][3]
+      + "｜⑥ICD（a03@1→a03@2）窗 " + JSON.stringify(o610.icd.win) + "（须 1-9）、层级 " + JSON.stringify(o610.icd.hits.map(function(h){return h[3];}))
+      + "｜⑦skipEffects 窗 " + JSON.stringify(o610.skipNo.win) + "（须空）/对照 " + JSON.stringify(o610.skipOn.win) + "（须 5-13）、层级 " + JSON.stringify(o610.skipNo.hits.map(function(h){return h[3];})) + "/" + JSON.stringify(o610.skipOn.hits.map(function(h){return h[3];}))
+      + "｜⑧三态关行 窗 " + JSON.stringify(o610.triOff.win) + "（须空）、dmg " + (d1(o610.triOff)||0).toFixed(3)
+      + "｜配置还原=" + o610.restored;
+  } catch (e) { n610 = "ERR " + e.message; }
+  add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

@@ -3010,25 +3010,41 @@
         //   已经挡过 `chrSame(b.chr, ev.chr)`（「归属不符」那一行）：武器条目的 `chr` = 穿戴者，
         //   所以跑进 `_trigHit` 的事件必然是**持有者自己**的施放 ⇒「他人附加」结构上进不来（C609④ 护栏）。
         //   这一句只是把不变量写清楚：谁把 isActive 的归属门放宽，就得在这里补回来（112 号 §7.86 登记）。
-        if (names.indexOf(nm) >= 0) return true;
+        //   ★ v566（J-73 案例 A）：**`effect:` 不认「声明」**（见下）—— 声明只说明「这一招会附加」，
+        //   被 `attachIcd` 冷却挡住、被轴行 `skipEffects` 关掉、被链门/模态门拦下的施放**照样声明**
+        //   ⇒ 拿声明开窗 = 凭空点亮（与 v528 删 `clqz_p5c` 白名单同一条教训）。所以这里只让
+        //   `offset:` / `heal` 走声明腿。
+        if (kind !== "effect" && names.indexOf(nm) >= 0) return true;
         if (kind === "offset") {
           const st = ctx && ctx.targetState && ctx.targetState[nm];
           if (st && st.offset && (st.until || 0) >= evT) return true;
+        } else if (kind === "effect") {
+          // ★ v566（J-73 案例 A）：**本事件真实附加账**这一腿 —— 只由 `TL.lateTrig`（晚判 pass）传入。
+          //   早判 pass（`TL.triggerBuffs`）**不传** `ctx.evAttach`：那时 `_evAttach` 还是**上一拍**的账
+          //   （`Mech.attachClear()` 排在本事件 `floor`/`pre` 之前、`triggerBuffs` 之后），
+          //   读它会把上一拍的附加算进这一拍 —— 那正是 v565 拒绝的那条路（比单调集更糟，只差一拍）。
+          //   这一腿的成立条件三条：① 名字在**本事件**的账里；② 归属是**施放者本人**（`by` 空串 = 本人）
+          //   或与条目持有者同名（floor 写的是**声明者**）；③ 其余门槛（链门/套装门/条件门/归属门）由
+          //   `Engine.Buff.isActive` 在调用本函数**之前**判过 —— 本函数不重复判。
+          const ra = ctx && ctx.evAttach;
+          if (ra && ra.names) {
+            for (let k = 0; k < ra.names.length; k++) {
+              if (String(ra.names[k]) !== nm) continue;
+              const by = (ra.by && ra.by[k] != null) ? String(ra.by[k]) : "";
+              if (by && !chrSame(by, chr)) continue;
+              return true;
+            }
+          }
         }
-        // ★ v565（J-73 案例 B）：`effect:` 到此结束 —— **不再读 `appliedEffects`**。
+        // ★ v565（J-73 案例 B）：`effect:` **不再读 `appliedEffects`**。
         //   病根（v563 案例 B 实测）：`appliedEffects` 是 `new Set()`，从开场**累计到本场结束**，
         //   跨事件、跨目标 ⇒ 它回答的是「这场战斗里**有人曾经**附加过 X」，被当成「这一击附加了 X /
         //   目标身上有 X」。于是「a03@1 真附加 → 换到全新目标 → a01@3 什么也没附加」时窗口照旧刷新
         //   （`end = 3 + 8`，v563 实测 `[1,13]`）。这正是 `onAny:effect:` 与 `when.effAny`（逐事件账）
         //   两个面给出相反答案的那一半。
-        //   为什么现在只剩「声明」这一条腿：本事件的**真实附加**全部发生在 `TL.triggerBuffs` **之后** ——
-        //   环境补层（`Mech.floor`，`runSimulation` 里排在 triggerBuffs 之后、`Mech.pre` 之前）、
-        //   `pre` 档的 `target` 步、`TL.applyEffects`（更晚）。`_evAttach` 那时还是**上一拍**的账
-        //   （`attachClear()` 也在其后），读它会把「上一拍的附加」算到这一拍 ⇒ 比单调集更糟（只差一拍）。
-        //   ⇒ 案例 A（环境补层「层数为 0 → 补 1 层」）在**本档读不到**，是时序约束、不是口径问题：
-        //     它的归属（`_evAttachBy` = 声明者「爱弥斯」）已经写对了，等补层时序批（或一条晚判 pass）
-        //     再点亮，见 112 号 §7.86 的登记（J-73 案例 A 仍挂）。
-        //   ⚠ 本批**只改这一族**：`appliedEffects` 本身、`onEffect`（具名 / 通配）与 `offset:` 分支一字未动
+        //   ⇒ `effect:` 现在两条腿：**声明**（`names`，早判 pass 唯一能用的那条，v565）＋
+        //     **本事件真实附加账**（`ctx.evAttach`，只在晚判 pass 里给，v566）。
+        //   ⚠ `appliedEffects` 本身、`onEffect`（具名 / 通配）与 `offset:` 分支一字未动
         //     （「通用账本」与「武器偏移」各自独立成批）。
       }
       return false;
@@ -7238,6 +7254,15 @@
           _evAttachBy.push(by == null ? "" : String(by));
           _evReal.push(nm);
         },
+        // ★ v566（J-73 案例 A）：本事件「实际附加」账的**只读快照**（names + by 一一对应）。
+        //   唯一消费者 = `TL.lateTrig`（晚判 pass，跑在 `Mech.afterEffects` 之后、主伤害之前）：
+        //   那一刻本事件的 floor 补层 / `target` 步 / `applyEffects` 都已经落账，是**唯一**能同时看到
+        //   「真的附加了什么」与「谁附加的」的位置。
+        //   ⚠ 早判 pass（`TL.triggerBuffs`）**不许**读它 —— 那时账还是**上一拍**的（`attachClear` 在其后）。
+        //   为什么返回副本：调用方可能在遍历中触发别的写账动作（`stackAdd` 溢出等），共享引用会边遍历边变。
+        attachOf: function () {
+          return { names: _evAttach.slice(), by: _evAttachBy.slice() };
+        },
         floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         trail: trailPass,           // ★ v542（J-109）：【聚爆轨迹】叠加（`DATA_STATES[x].bloomTrail`）—— 事件末尾、转火清零之前
         burstOver: burstPass,       // ★ v544（J-109）：【聚爆效应】>5 层被动引爆（`DATA_STATES[x].burstOver`）—— applyEffects 之后、afterEffects 之前
@@ -8017,6 +8042,26 @@
     };
     // 触发 buff：该技能触发的 buff 从当前时刻起生效 dur 秒；同 id 重复触发则刷新窗口
     // 返回本次新开/刷新的条数（供账本统计）
+    // ★ v566（J-73 案例 A）：**静态条目的开窗 / 续窗**唯一出处 —— 早判（`TL.triggerBuffs`）与晚判
+    //   （`TL.lateTrig`）共用这一段。为什么抽出来：两份逐字相同的写法迟早各自漂移（26 号 D204 同族教训），
+    //   而 C518 的源码锚正是钉「`ext` 三本账只在**一处**重置」—— 复制一份会让那条锚点变成假绿。
+    //   口径与 v433/v482 一字不差：窗内 → 只把 end 往后顶（不动 `extN/extFrom/extLast`）；
+    //   过期 → 重开（`ext` 三本账按「新一次激活」清零）；没有 → 新建。
+    function _openStaticWin(b, ev, buffMap, winS, winE) {
+      var existed = buffMap.get(b.id);
+      if (existed) {
+        if (ev.t <= existed.end) { existed.end = Math.max(existed.end, winE); }
+        else {
+          existed.start = winS; existed.end = winE;
+          if (existed.ext) { existed.extN = 0; existed.extFrom = ev.t; existed.extLast = null; }
+        }
+      } else {
+        var _nb0 = Object.assign({}, b, { start: winS, end: winE });
+        if (b.ext) { _nb0.extN = 0; _nb0.extFrom = ev.t; _nb0.extLast = null; }
+        buffMap.set(b.id, _nb0);
+      }
+      return buffMap.get(b.id);
+    }
     TL.triggerBuffs = function (ev, allBuffs, buffMap, ctx) {
       if (ev.auto) return 0;
       var n = 0;
@@ -8082,25 +8127,8 @@
           buffMap.set(b.id, Object.assign({}, b, { start: ev.t, end: ev.t }));
           n++; continue;
         }
-        var existed = buffMap.get(b.id);
-        if (existed) {
-          if (ev.t <= existed.end) { existed.end = Math.max(existed.end, _winE); }
-          else {
-            existed.start = _winS; existed.end = _winE;
-            // ★ v433：新一次激活 → 「延长次数」清零（`extend.max` 是**每次激活**的额度）
-            if (existed.ext) existed.extN = 0;
-            // ★ v482（112 号 J-37）：`ext` 的另外两本账也跟着**每次激活**重置 ——
-            //   `extFrom` = 这条窗是哪一击开的（`noSelf` 用它挡住「开窗那一击自延长」）；
-            //   `extLast` = 上一次成功延长的时刻（`icd` 用它判「每 0.5 秒可触发 1 次」）。
-            //   ⚠ 窗**内**的刷新（上面那一支）**不**重置这两本账：那一刻「该效果」已经在持续期间了，
-            //     原文「该效果持续期间…将延长4秒」对它是成立的（不是开窗那一击）。
-            if (existed.ext) { existed.extFrom = ev.t; existed.extLast = null; }
-          }
-        } else {
-          var _nb0 = Object.assign({}, b, { start: _winS, end: _winE });
-          if (b.ext) { _nb0.extN = 0; _nb0.extFrom = ev.t; _nb0.extLast = null; }
-          buffMap.set(b.id, _nb0);
-        }
+        // ★ v566：开窗/续窗的唯一出处（与晚判 `TL.lateTrig` 同一段，见 `_openStaticWin`）
+        _openStaticWin(b, ev, buffMap, _winS, _winE);
         if (b.erConv) _erConvIds.push(b.id);
         n++;
       }
@@ -8192,6 +8220,78 @@
             .replace(/\{v\}/g, (_newVal * 100).toFixed(2))
             .replace(/\{er\}/g, _erPct.toFixed(2));
         }
+      }
+      return n;
+    };
+    // ★ v566（J-73 案例 A）：**晚判 pass** —— 「本事件**真的**附加了 X」也要能触发 `onAny:"effect:X"` 的条目。
+    // ------------------------------------------------------------
+    // 为什么非要有这一道（时序是结构性的，不是口径问题）：
+    //   · `_evAttach` 每个事件开头被 `Mech.attachClear()` 清空；
+    //   · 本事件的真实附加**全部发生在 `TL.triggerBuffs` 之后** —— 环境补层 `Mech.floor`、
+    //     `pre`/`preAny` 的 `target` 步、`TL.applyEffects`；
+    //   · 而 `triggerBuffs` 必须早于 `nowActive` 快照（D149 契约）⇒ 早判那一遍**读不到本拍的账**。
+    //   ⇒ 在 `Mech.afterEffects` 之后、主伤害之前再判一遍；命中就按**同一套窗口写法**开窗，
+    //     并把窗口补进本击的 `nowActive`（=「附加那一击自己也吃」，与声明路径同一语义 —— 静态条目
+    //     在早判里就是这么开窗的，`start = ev.t`）。
+    // 口径（三条，缺一条就会误开）：
+    //   ① 只认**本事件真实附加账**（`Mech.attachOf()`）：`by` 空串 = 施放者本人，非空 = 那一笔的**声明者**
+    //      （floor 写声明者）—— 与条目持有者不同就不算 ⇒「队友附加不开持有者的窗」；
+    //   ② 只认 `effect:` 这一族：`offset:` 的「目标身上还在」是另一套语义（武器偏移批单独量）；
+    //   ③ 归属门/链门/套装门/条件门**全部复用 `Engine.Buff.isActive`**，本函数零重复判据。
+    // ⚠ 窗口写法与 `triggerBuffs` 的非 `once` 分支逐行同源；`once` / 治疗跳数窗 / `ext` 三条不进这一道
+    //   （全库没有 `onAny:effect:` 的条目用它们 —— 将来要用先在这里补齐，别指望它「顺便」生效）。
+    // ⚠ 只影响**直伤读取面**（`nowActive` 里的乘区条目）：本事件的 DOT / 主动结算 / `effCap` 已在上游跑完
+    //   —— 本批唯一消费者（永远的启明星 S5 = 共鸣解放无视防御/抗性）不读那些面；谁要读，得把本道往前挪
+    //   并重新量顺序（登记在 112 号 §7.87）。
+    TL.lateTrig = function (ev, allBuffs, buffMap, nowActive, ctx) {
+      if (!ev || ev.auto || ev.skipBuffs) return 0;
+      if (!window.Mech || !Mech.attachOf) return 0;
+      const ra = Mech.attachOf();                       // 本事件真实附加账（副本）
+      // 两个来源合并成一张「本事件真的附加了什么」的表：
+      //   ① `_evAttach`（`Mech.attachOf()`）= 环境补层 / `target` 步 / 引擎侧 `attachPush`（P4），带**归属**；
+      //   ② `appliedNow`（`TL.applyEffects` 的实跑清单）= 技能自带的 `applyEffect`，被 ICD / 链门 / 模态门
+      //      / `skipEffects` 挡掉的施放**什么都不记** ⇒ 这一份就是「真的落到了目标上」的唯一证据面。
+      //   ⚠ 只有 ① 带归属（`by`）；② 的附着者 = 本次施放者本人，故写空串（与 `_applyTargetStep` 缺省同口径）。
+      const _apList = (ctx && ctx.appliedNow) || null;
+      const _names = (ra && ra.names) ? ra.names.slice() : [];
+      const _by = (ra && ra.by) ? ra.by.slice() : [];
+      if (_apList) {
+        for (let k = 0; k < _apList.length; k++) { _names.push(String(_apList[k])); _by.push(""); }
+      }
+      if (!_names.length) return 0;
+      const _real = { names: _names, by: _by };
+      let n = 0;
+      for (let i = 0; i < allBuffs.length; i++) {
+        let b = allBuffs[i];
+        if (!b || !b.onAny || !b.onAny.length || !b.dur) continue;
+        let hasEff = false;
+        for (let k = 0; k < b.onAny.length; k++) {
+          if (String(b.onAny[k] || "").indexOf("effect:") === 0) { hasEff = true; break; }
+        }
+        if (!hasEff) continue;
+        if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // 三态「强制不触发」：本行关掉就别开
+        // id 模板实例化 + 实例归属：与 `triggerBuffs` 同一处口径（`buffIdOf` 唯一出处）
+        const _bid = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
+        if (_bid !== b.id) {
+          if (ev._offBuffIds && ev._offBuffIds.indexOf(_bid) >= 0) continue;
+          b = Object.assign({}, b, { id: _bid, instOf: chrCN(ev.chr) });
+        }
+        const act = Engine.Buff.isActive(b, {
+          ev: ev, axisChrs: ctx.axisChrs, targetState: ctx.targetState,
+          appliedEffects: ctx.appliedEffects, cfg: ctx.cfg, resOf: ctx.resOf,
+          evAttach: _real,                                // ★ 这一条 = 本道与早判的唯一差别
+        });
+        if (!act.on) continue;
+        const _ws = ev.t, _we = ev.t + Number(b.dur);
+        // 开窗/续窗走**唯一出处**（与早判同一段 `_openStaticWin`）—— 窗内只顶 end、过期才重开
+        const cur = _openStaticWin(b, ev, buffMap, _ws, _we);
+        // 「附加那一击自己也吃」：把窗口补进本击生效表（与 `buff[].thisHit` 同一做法）
+        if (cur && ev.t >= cur.start && ev.t <= cur.end && !cur.gated
+            && !(ev._offBuffIds && ev._offBuffIds.indexOf(cur.id) >= 0)
+            && !nowActive.some(function (x) { return x.id === cur.id; })) {
+          nowActive.push(cur);
+        }
+        n++;
       }
       return n;
     };
@@ -10164,6 +10264,18 @@
         if (_aeOut && _aeOut.harmAdd && _aeOut.harmAdd.length) {
           for (const _ha of _aeOut.harmAdd) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, hg.v + Number(_ha)));
           }
+        }
+        // ★ v566（J-73 案例 A）：**晚判 pass 的调用点** —— 本事件的真实附加（环境补层 / `target` 步 /
+        //   `applyEffects`）到这里已经全部落账，而主伤害 `Engine.Damage.hit` 还没算 ⇒ 这是「附加那一拍
+        //   就触发」唯一可能的窗口（早判 `TL.triggerBuffs` 结构性读不到本拍的账，见 `TL.lateTrig` 的注释）。
+        //   口径：只对 `onAny:"effect:X"` 一族生效；`offset:` 的「目标身上还在」不动（武器偏移批）。
+        if (window.Mech && TL.lateTrig) {
+          TL.lateTrig(ev, _allBuffs, buffMap, nowActive, {
+            axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects,
+            appliedNow: (_ap && _ap.appliedNow) || null,
+            cfg: function (c) { return ECHO_CONFIG[c] || {}; },
+            resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; },
+          });
         }
         // 心4链：附加【电磁效应】/【电磁爆发】→ 全队全属性伤害+20%/30s
         //   ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（`on:"effectNotice", anyChr:true, chainMin:4,
