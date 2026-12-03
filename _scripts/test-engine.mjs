@@ -6270,10 +6270,12 @@ export async function runAll() {
       && o.out.C0.layers === 1 && o.out.C0.settleN === 0    // 0 链：上限 3（C2 才 +3）→ r1 清层 → a04 +1
       && o.out.C2.layers === 1 && o.out.C2.settleN === 0
       && o.out.C3.layers === 1 && o.out.C3.settleN === 0
-      && o.out.C6.layers === 6 && o.out.C6.settleN === 2 && o.out.C6.stacks === 6 && o.out.C6.dmg > 0;
+      //   ★ v562 改口（不是放宽）：C2 的「+3 层」那一笔现在也进 C6 窗口 ⇒ 这条轴上 6 链的满层结算从
+      //     2 次变 **3 次**（t=5 r1 附加 1 次 / t=6 a04 自带附加 1 次 / t=6 C2 那笔 +3 附加 1 次）
+      && o.out.C6.layers === 6 && o.out.C6.settleN === 3 && o.out.C6.stacks === 6 && o.out.C6.dmg > 0;
     n233 = "风蚀来源 8 条（a04+1/e01+2/变01+2；C3 的 a15·空22·z21·e31 各+2；C6 的 r1 附加至上限）｜"
       + "上限：C0 3 层 → C2 6 层（+3）｜★ v560 起 r1 命中后清层（链<6）⇒ C0/C2/C3 收尾只剩末尾 a04 的 1 层"
-      + "｜满层再附加结算：C6 命中 2 次、每次 " + o.out.C6.stacks
+      + "｜满层再附加结算：C6 命中 3 次（v562 起含 C2 那笔 +3 的附加）、每次 " + o.out.C6.stacks
       + " 层 " + o.out.C6.dmg.toLocaleString();
   } catch (e) { n233 = String(e.message); }
   add("C233", "卡提希娅风蚀来源+6链立即结算", c233, n233);
@@ -6606,7 +6608,10 @@ export async function runAll() {
     const noOnceLow = C0.once.length === 0 && C1.once.length === 0;      // 0/1 链没有这条
     const notOnArm = o.out.onlyR1.once.length === 0;                     // 布防那一击不消费
     const noArmNo = o.out.noArm.once.length === 0;                       // 没布防就没有
-    const c6OnlyAt6 = C2.c6.length === 0 && C5.c6.length === 0 && C6.c6.length === 1;   // C6 满层才结算
+    //   ★ v562 改口（不是放宽）：C6 的「满层再附加」现在**也认 C2 那笔 +3 的附加**（原文「队伍中的角色…再次附加」），
+    //     这条轴（r1@1 布防并顶到 6 层 / a04@2 消费 C2）上 6 链的 C6 结算从 1 次变 **2 次**：
+    //     t=1 r1 自己那一笔 + t=2 C2 那笔 +3 —— 两笔附加各 1 次。2/5 链仍然 0 次（没有 C6 窗口）。
+    const c6OnlyAt6 = C2.c6.length === 0 && C5.c6.length === 0 && C6.c6.length === 2;   // C6 满层才结算
     const onceAt6 = C6.once.length === 1;                                // 6 链一次性结算照旧
     const noConsume = C2.once[0] && C2.stAfter === C2.once[0].stacks;    // 结算不消耗层数
     c241 = defOk && onceOnce && noOnceLow && notOnArm && noArmNo && c6OnlyAt6 && onceAt6 && noConsume;
@@ -6615,7 +6620,8 @@ export async function runAll() {
       + "），结算后层数仍 " + C2.stAfter + "（不消耗）"
       + "｜0/1 链一次性结算 " + (C0.once.length + C1.once.length) + " 次"
       + "｜C6（满层才结算）次数：2 链 " + C2.c6.length + " / 5 链 " + C5.c6.length + " / 6 链 " + C6.c6.length
-      + "｜6 链同一轴上一次性结算 " + C6.once.length + " 次 —— 两套窗口各记各的，互不顶替";
+      + "｜6 链同一轴上一次性结算 " + C6.once.length + " 次、C6 满层结算 " + C6.c6.length
+      + " 次（v562 起 C2 那笔附加也进 C6 窗口 ⇒ 2 次：r1 自己 1 次 + C2 +3 那次 1 次）—— 两套窗口各记各的、可同时命中";
   } catch (e) { n241 = String(e.message); }
   add("C241", "卡提希娅C2一次性结算（新原语）", c241, n241);
 
@@ -28382,12 +28388,13 @@ ${INJ}
     // ★ v541（J-108）：`pushEff(` 1 定义 + 7 调用（v496 那 6 处 + 环境补层的明细那一处）；
     //   ★ v551（J-109）：再 +1 = **8 调用**（C2「敌人被击败时按上限引爆」那条效应账）。
     //   新增的调用照样**走同一个收口**（`effTotal +=` / `effDetail.push` 仍各只有 1 处），所以不变式更强了。
-    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 9 && oldForms.length === 0;
+    //   ★ v562（J-110 C2×C6）：再 +1 = **9 调用**（C2 那笔 +3 的附加命中满层时，也要追加一条 C6 结算明细）。
+    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 10 && oldForms.length === 0;
     const g2 = o.eff > 0 && o.n > 0 && Math.abs(o.sum - o.eff) <= Math.max(1e-6, o.eff * 1e-12);
     const g3 = o.zEff === 0 && o.zN === 0;
     c545 = g1 && g2 && g3;
     n545 = "①源码：effTotal+= " + cntAdd + " 处 / effDetail.push " + cntPush + " 处 / pushEff( " + cntFn
-      + " 处（1 定义+8 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
+      + " 处（1 定义+9 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
       + " ｜②效应账 " + o.eff.toFixed(6) + " = Σ明细 " + o.sum.toFixed(6) + "（" + o.n + " 条）"
       + " ｜③空账 " + o.zEff + " / " + o.zN;
   } catch (e) { n545 = "ERR " + e.message; }
@@ -34181,6 +34188,94 @@ ${INJ}
       + "｜⑥反向B value=0：a11=" + o.arms.valBad + "（还原 " + o.arms.valOk + "）、逐项还原=" + o.restored;
   } catch (e) { n606 = "ERR " + e.message; }
   add("C606", "卡提希娅C6目标受到芙露德莉斯伤害+40%(J-110/v561 核对:vuln区/16条形态技能/不含DOT)", c606, n606);
+
+  // ============================================================
+  //  C607 · v562（J-110）：二链「主动结算」× 六链「满层再附加」的**交互** —— C2 那笔 +3 的附加也要进 C6 窗口
+  //    原文（两处，各自独立成立）：
+  //      · C2（`1409.json` mingzuo[1]）：「…自身技能下一次直接造成伤害后，对自身一定范围内的目标**附加3层**【风蚀效应】，
+  //        并**立刻结算1次**目标身上的【风蚀效应】效果，此次结算不消耗【风蚀效应】层数。」
+  //      · C6（`mingzuo[5]` 第二句）：「…30秒内，**队伍中的角色对【风蚀效应】层数到达上限的目标再次附加【风蚀效应】时，
+  //        立即结算一次【风蚀效应】**。」
+  //    ⇒ C2 那一笔「+3 层」也是「队伍中的角色再次附加」：**附加前已在上限**时，C2 自己结算 1 次、C6 再结算 1 次（各 1 次）。
+  //    ★ 改前的结构性缺口（与 v540 §8② / v558「集意转移」同一类）：C2 的附加走引擎侧（`TL.applyEffects` **之后**），
+  //      而 C6 的窗口判据长在 `TL.applyEffects` 里 ⇒ 看不见这一笔，只剩 1 行结算；但**同一件事**换成
+  //      「技能自带 `applyEffect` 的附加」（如 r1 的 99 层）时两个窗口都能命中 ⇒ 引擎自己的口径不一致（C607④ 对拍）。
+  //    ★ v560 的 `settleAfter`（`target` 步）与本条是**第三、第四**条附加路径，口径现在四条一致。
+  //    判据（每条都能被「摘掉/改坏」反向打红）：
+  //      ① 形状：C2 定义（`effectSettleOnce` / skills=["r1"] / +3 层）与 C6 窗口（`effectSettle` / chain 6 / 风蚀）都在
+  //      ② 主臂（链 6）：r1@1（顶到 6 层并开窗、布防 C2）→ a01@2 消费 C2 ⇒ 该拍 **2 行**：
+  //         `settleOnce`（kty_c2_settleOnce、层数 6、+3）＋ `settle`（kty_c6_fsSettle、层数 6）；`effTotal` 恰好翻倍
+  //      ③ 负臂（链 2，无 C6 窗口）：同轴 ⇒ 只有 `settleOnce` 1 行、无 C6 行
+  //      ④ 对拍（证明引擎本来就这么算）：链 6 的 r1@1 → r1@2 ⇒ 该拍 **3 行**（r1 自带附加 1 + C2 一次 + C2 附加 1）
+  //      ⑤ 反向 A：把 C6 窗口的 `effect` 改成别的效应名 ⇒ ② 主臂回落 1 行（还原 2 行）
+  //      ⑥ 反向 B：把 C6 窗口的 `chain` 改成 7 ⇒ 同 ⑤
+  // ============================================================
+  let c607 = false, n607 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('卡提希娅');
+      var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
+      var bak = { chain: cfg.chain, set: cfg.set };
+      var B6 = (window.DATA_BUFFS||[]).filter(function(b){ return b.zone==='effectSettle' && String(b.effect||'').indexOf('风蚀')>=0; })[0] || null;
+      var B2 = (window.DATA_BUFFS||[]).filter(function(b){ return b.zone==='effectSettleOnce'; })[0] || null;
+      function mk(t,sid){ return {t:t, chr:'卡提希娅', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function go(chain, rows){
+        cfg.chain = chain; cfg.set='none'; Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows.map(function(x){ return mk(x[0],x[1]); }), null);
+        var res = {
+          rows: (r.effDetail||[]).filter(function(d){ return d.settle || d.settleOnce; })
+            .map(function(d){ return [d.t, d.name, d.stacks, Math.round(d.dmg), d.settle?'settle':'settleOnce', d.settleBy||'']; }),
+          effTotal: Math.round((r.effTotal||0)*1000)/1000,
+        };
+        Mon.setMode(0); Mon.resetRun(); return res;
+      }
+      var out = { shape:{ c6: B6?B6.id:null, c6chain: B6?B6.chain:null, c6eff: B6?String(B6.effect):null,
+        c2: B2?B2.id:null, c2skills: B2?JSON.stringify(B2.skills):null, c2stacks: B2?B2.stacks:null } };
+      var AX = [[1,'r1'],[2,'a01'],[3,'a01']];
+      out.c6 = go(6, AX);
+      out.c2 = go(2, AX);
+      out.rr = go(6, [[1,'r1'],[2,'r1']]);
+      // 反向 A：C6 窗口换效应名
+      var eBak = B6 ? B6.effect : null;
+      try { if (B6) B6.effect = '电磁效应'; out.revEff = go(6, AX); } finally { if (B6) B6.effect = eBak; }
+      out.backEff = go(6, AX);
+      // 反向 B：C6 窗口改 7 链
+      var cBak = B6 ? B6.chain : null;
+      try { if (B6) B6.chain = 7; out.revChain = go(6, AX); } finally { if (B6) B6.chain = cBak; }
+      out.backChain = go(6, AX);
+      out.restored = (B6 ? (B6.effect === eBak && B6.chain === cBak) : true);
+      if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
+      if (bak.set == null) delete cfg.set; else cfg.set = bak.set;
+      return JSON.stringify(out);
+    })()`));
+    const sh = o.shape;
+    const shOk = sh.c6 === 'kty_c6_fsSettle' && sh.c6chain === 6 && String(sh.c6eff).indexOf('风蚀') >= 0
+      && sh.c2 === 'kty_c2_settleOnce' && sh.c2skills === '["r1"]' && Number(sh.c2stacks) === 3;
+    const at2 = (x) => (x.rows || []).filter((r) => r[0] === 2);
+    const main = at2(o.c6);
+    const mainOk = main.length === 2
+      && main.filter((r) => r[4] === 'settleOnce' && r[5] === 'kty_c2_settleOnce' && r[2] === 6).length === 1
+      && main.filter((r) => r[4] === 'settle' && r[5] === 'kty_c6_fsSettle' && r[2] === 6).length === 1
+      && Math.abs(o.c6.effTotal - 2 * 9084.65) < 0.02;
+    const c2Only = at2(o.c2);
+    const negOk = c2Only.length === 1 && c2Only[0][4] === 'settleOnce'
+      && (o.c2.rows || []).every((r) => r[4] !== 'settle');
+    const rr = at2(o.rr);
+    const rrOk = rr.length === 3
+      && rr.filter((r) => r[4] === 'settle').length === 2
+      && rr.filter((r) => r[4] === 'settleOnce').length === 1;
+    const revOk = at2(o.revEff).length === 1 && at2(o.revChain).length === 1;
+    const backOk = at2(o.backEff).length === 2 && at2(o.backChain).length === 2;
+    c607 = shOk && mainOk && negOk && rrOk && revOk && backOk && !!o.restored;
+    n607 = "①形状 C6 窗口=" + sh.c6 + "（chain " + sh.c6chain + " / effect " + sh.c6eff + "）、C2=" + sh.c2
+      + "（skills " + sh.c2skills + " / +" + sh.c2stacks + " 层）"
+      + "｜②主臂 t=2 结算行 " + JSON.stringify(main) + "、effTotal=" + o.c6.effTotal + "（须 2×9,084.65）"
+      + "｜③负臂（链 2 无 C6 窗口）t=2 " + JSON.stringify(c2Only) + "、全轴无 settle 行=" + (o.c2.rows || []).every((r) => r[4] !== 'settle')
+      + "｜④对拍（r1 附加）t=2 " + JSON.stringify(rr) + "（须 3 行：settle×2 + settleOnce×1）"
+      + "｜⑤反向 A（C6 窗口换效应名）t=2 " + at2(o.revEff).length + " 行（还原 " + at2(o.backEff).length + "）"
+      + "｜⑥反向 B（窗口改 7 链）t=2 " + at2(o.revChain).length + " 行（还原 " + at2(o.backChain).length + "）、逐项还原=" + o.restored;
+  } catch (e) { n607 = "ERR " + e.message; }
+  add("C607", "卡提希娅C2主动结算×C6满层再附加(J-110/v562:C2那笔+3也进C6窗口, 与applyEffects同口径)", c607, n607);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

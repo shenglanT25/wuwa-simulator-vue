@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-03T11:51:55.111Z",
+ "generatedAt": "2026-12-03T13:15:02.449Z",
  "engine": {
-  "git": "319675e",
+  "git": "154a382",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ba5e4bfdce5461fcdf4d079d63139b8e7b941fbfd18a270e883061a8376b76a1",
+  "htmlSha": "79bf7b7f76fa4378bf2f41ad5fbdaedeae389ef15f9c3841f7ec6dd9b2a7bc65",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -118,7 +118,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "a0dce09bfa1df725c014d7d43a3ae47f9ab6ca48ce2acd41fad4b5187f63a319"
+   "sha256": "3c4daed480c934a5ff21d2e45308b22982fd3bd9053f077b13182a2c1bd22cc1"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "e1feeba403a4cdc4573768d4a2436fe66d4a7ebb202c83ac597244e7cfec9ff9"
+   "sha256": "ea6bae35418db04c8ba5f79eecfc20d62671d8c3fa3df8a31fdc62a44cae6e3d"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -574,7 +574,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.json",
-   "sha256": "71d3c55667b737ebc5b9f3c957fb159afe729a22dcc1f7a6de24d1a5ef38b72c"
+   "sha256": "0643786aa2e035056d5d7b657d9dbcbb6dff2fd43255fa78cdd140a6df3c1bd6"
   },
   {
    "path": "_scripts/baseline/rotations/吟霖.ylCritIn@c0.json",
@@ -1735,50 +1735,42 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "v560 修正 C6 首句：基础 r1 命中后清空风蚀(链<6)、每层+20%至多5层；六链补至上限不清空；v559 的 keep 永久保留已撤销",
-  "at": "2026-12-03T11:51:55.245Z",
+  "reason": "v562 修正 C2×C6 交互：C2 那笔 +3 的附加在满层时也要触发 C6「满层再附加→立即结算一次」（原文 mingzuo[5]『队伍中的角色…再次附加』），与技能自带 applyEffect 的口径统一；rotation/卡提希娅 的 a11 那拍因此多 1 次 C6 结算（effTotal 9084.65→18169.299）",
+  "at": "2026-12-03T13:15:02.560Z",
   "oldValues": [
    {
     "file": "_scripts/baseline/rotations/卡提希娅.json",
     "id": "rotation/卡提希娅",
-    "changed": 3,
+    "changed": 1,
     "changes": [
      {
-      "path": "expect.cum",
-      "from": 573585,
-      "to": 770830
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 573584.556,
-      "to": 770829.655
-     },
-     {
-      "path": "expect.hits[3].dmg",
-      "from": 457608.63,
-      "to": 654853.729
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/卡提希娅.json",
-    "id": "panel/卡提希娅",
-    "changed": 2,
-    "changes": [
-     {
-      "path": "cases[4].rows[6].dmg",
-      "from": 240691.351,
-      "to": 372939.347
-     },
-     {
-      "path": "cases[4].rows[6].parts[0].dmg",
-      "from": 240691.351,
-      "to": 372939.347
+      "path": "expect.effTotal",
+      "from": 9084.65,
+      "to": 18169.299
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-03T13:15:02.561Z",
+    "mode": "verified",
+    "reason": "v562 修正 C2×C6 交互：C2 那笔 +3 的附加在满层时也要触发 C6「满层再附加→立即结算一次」（原文 mingzuo[5]『队伍中的角色…再次附加』），与技能自带 applyEffect 的口径统一；rotation/卡提希娅 的 a11 那拍因此多 1 次 C6 结算（effTotal 9084.65→18169.299）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/卡提希娅.json",
+      "id": "rotation/卡提希娅",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.effTotal",
+        "from": 9084.65,
+        "to": 18169.299
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-03T11:51:55.247Z",
     "mode": "verified",
@@ -2433,12 +2425,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-12-01T19:53:39.489Z",
-    "mode": "pending",
-    "reason": "v513(J-80): 赞妮直接附加1层烈阳余烬 ⇒ KPI 2,332,270 重锁（第二次：把新常量写进 manifest 账本）",
-    "oldValues": []
    }
   ]
  }

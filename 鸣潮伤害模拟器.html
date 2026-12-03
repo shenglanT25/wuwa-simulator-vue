@@ -10385,6 +10385,25 @@
                 t: _tEv, name: _pend.effect, stacks: _st2, ticks: 1, dmg: _d2, boost: _bo2,
                 settleOnce: true, settleBy: _pend.id, added: _pend.stacks, before: _pre2
               }], (ev.t || 0), ev.chr);
+              // ★ v562（J-110 C2×C6 交互）：这一笔 `stacks` 层**也是**「队伍中的角色对目标再次附加【风蚀效应】」，
+              //   所以 C6 的「满层再附加 → 立即结算一次」窗口（`zone:"effectSettle"`）**也要**在这里认——
+              //   原文（`1409.json` mingzuo[5] 第二句）：「队伍中的角色对【风蚀效应】层数到达上限的目标再次附加
+              //   【风蚀效应】时，立即结算一次【风蚀效应】」；C2 那一句（mingzuo[1]）自己只写「附加3层…并立刻结算1次」，
+              //   两句独立成立 ⇒ 附加前已在上限时**两条都要结算**（各 1 次）。
+              //   ★ 为什么以前只有 1 次：C2 的附加走的是这里（引擎侧、在 `TL.applyEffects` 之后），
+              //   而 C6 的窗口判据长在 `TL.applyEffects` 里 ⇒ 结构性看不见（与 v540 §8②/v558 的「集意转移」同一类缺口）；
+              //   反过来「技能自带 applyEffect 的那一笔」两个窗口都能看到（C607④ 用 r1 对拍证明引擎本来就这么算）。
+              //   口径与 applyEffects 那条逐字同源：`settleWindowOf` + `effectMaxStacks` + `effectHitDamage`，
+              //   层数取**附加前**（已在上限，与附加后同值），并不消耗层数（C2 原文「不消耗」）。
+              const _cap2 = effectMaxStacks(_pend.effect, teamHasQX, _effCap);
+              const _w2 = (_pre2 > 0 && _cap2 && _pre2 >= _cap2) ? settleWindowOf(nowActive, _pend.effect) : null;
+              if (_w2) {
+                const _d6 = effectHitDamage(_pend.effect, _pre2, _lv2, null, null, _bo2, 0);
+                pushEff(_d6, [{
+                  t: _tEv, name: _pend.effect, stacks: _pre2, ticks: 1, dmg: _d6, boost: _bo2,
+                  settle: true, settleBy: _w2.id,
+                }], (ev.t || 0), ev.chr);
+              }
             }
             _so1.pend.delete(_own);
           }

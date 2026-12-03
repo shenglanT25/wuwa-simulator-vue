@@ -5,11 +5,11 @@
  "canonKey": "卡提希娅",
  "elem": "气动",
  "role": "主C（生命倍",
- "generatedAt": "2026-12-03T11:51:55.034Z",
+ "generatedAt": "2026-12-03T13:15:02.384Z",
  "engine": {
-  "git": "319675e",
+  "git": "154a382",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ba5e4bfdce5461fcdf4d079d63139b8e7b941fbfd18a270e883061a8376b76a1",
+  "htmlSha": "79bf7b7f76fa4378bf2f41ad5fbdaedeae389ef15f9c3841f7ec6dd9b2a7bc65",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
