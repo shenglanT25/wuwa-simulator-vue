@@ -35551,6 +35551,91 @@ ${INJ}
   } catch (e) { n617 = "ERR " + e.message; }
   add("C617", "jyld_p5a=穿戴者本人真附加电磁(J-73/v574:wear:true+realAttach:self,队友不算)", c617, n617);
 
+  // ============================================================
+  //  C618 · v575（112 号 §7.96）：`jyld_p5a` 的**双穿戴者**不串窗、不叠加（原文「自身」那一半）
+  //     ------------------------------------------------------------
+  //    原文（`声骸-套装.js` `jyld` p5 前半句）：「施加【电磁效应】后**自身**导电伤害提升」——
+  //      「自身」= **开自己那条窗的穿戴者**。所以「A 开窗、B 也穿这套」时 **B 不许白吃**；
+  //      「两人各开一窗」时每人只吃自己那条、**不许叠加**。
+  //    机制来源（**本批核对结论 = 已经成立，本项只作回归护栏**）：
+  //      · `{chr}` 模板（v472 `buffIdOf`）⇒ 两名穿戴者**各开各窗**、互不刷新；
+  //      · 命中遍 `Engine.Buff.selfSetOwnedBy`（**v474** · 112 号 J-31）⇒ 窗的实例归属
+  //        `instOf` 必须 == 受益者本人 ⇒ A 的窗 B 吃不到。
+  //      ★ 本批订正 v574 报告 §2 的一句话：那里写「两名穿戴者同场时两人都会吃到任一方的窗」——
+  //        当时只看 `selfSetOnly`（「本人穿没穿」）、漏了 v474 的实例归属判据 ⇒ **该句不成立**，
+  //        实测见下（`pzOnly` 里心 1607.405 = `base` 逐位相同；`both` 里两人各等于自己的单窗臂）。
+  //    判据（读数为同一套配置下的**臂间等式**，不绑绝对数）：
+  //      ① 基线 `base`（两人都穿、都不附加）⇒ 窗 `[]`、两人都不带
+  //      ② **A 开窗 B 不白吃**：`xinOnly`（心 `z05@1`）⇒ 心 a01@6 高于 `base`；漂泊者 a01@7 **== base 逐位**
+  //      ③ **反向同理**：`pzOnly`（漂泊者 `e11@1`）⇒ 漂泊者 a01@7 高于 `base`；心 a01@6 **== base 逐位**
+  //      ④ **不叠加**：`both`（两人各附加）⇒ 两条窗并存；心 a01@6 **== xinOnly**、漂泊者 a01@7 **== pzOnly**
+  //         （若叠加，心会变成两条窗的乘积 ≈ ×1.155）
+  //      ⑤ 窗各自独立：`both` 的窗字符串 = `jyld_p5a_心@1-16,jyld_p5a_漂泊者-导电@2-17`
+  // ============================================================
+  let c618 = false, n618 = "";
+  try {
+    const o618 = JSON.parse(run(`(function(){
+      ['心','漂泊者-导电'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function isJ(x){ return String(x).indexOf('jyld_p5a') === 0; }
+      function arm(cfgs, rows){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, m:cfg.mode, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ if (cfgs[c][k]===undefined) delete cfg[k]; else cfg[k]=cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var win = (r.buffs||[]).filter(function(b){ return isJ(b.id); })
+          .map(function(b){ return [b.id, b.start, b.end]; });
+        var hits = (r.hits||[]).map(function(h){ return [h.t, h.chr, Math.round(h.dmg*1000)/1000,
+          (h.buffIds||[]).filter(isJ)]; });
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['m','mode'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, hits: hits };
+      }
+      var N = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var XL = Object.assign({}, N, { set:'jyld', chain:0, mode:'电磁' });
+      var PZ = Object.assign({}, N, { set:'jyld', chain:0 });
+      var o = {};
+      o.base    = arm({ '心': XL, '漂泊者-导电': PZ }, [mk(6,'心','a01'), mk(7,'漂泊者-导电','a01')]);
+      o.xinOnly = arm({ '心': XL, '漂泊者-导电': PZ }, [mk(1,'心','z05'), mk(6,'心','a01'), mk(7,'漂泊者-导电','a01')]);
+      o.pzOnly  = arm({ '心': XL, '漂泊者-导电': PZ }, [mk(1,'漂泊者-导电','e11'), mk(6,'心','a01'), mk(7,'漂泊者-导电','a01')]);
+      o.both    = arm({ '心': XL, '漂泊者-导电': PZ }, [mk(1,'心','z05'), mk(2,'漂泊者-导电','e11'),
+                                                        mk(6,'心','a01'), mk(7,'漂泊者-导电','a01')]);
+      return JSON.stringify(o);
+    })()`));
+    const W618 = (a) => (a || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
+    const eq = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-6;
+    // 索引：base/xinOnly/pzOnly 的 hits = [心@6, 漂泊者@7]；both = [心 z05, 漂泊者 e11, 心@6, 漂泊者@7]
+    const bX = o618.base.hits[0][2], bP = o618.base.hits[1][2];
+    const xOnlyX = o618.xinOnly.hits[1][2], xOnlyP = o618.xinOnly.hits[2][2];
+    const pOnlyX = o618.pzOnly.hits[1][2],  pOnlyP = o618.pzOnly.hits[2][2];
+    const bothX = o618.both.hits[2][2],     bothP = o618.both.hits[3][2];
+    const baseOk = (o618.base.win || []).length === 0
+      && (o618.base.hits[0][3] || []).length === 0 && (o618.base.hits[1][3] || []).length === 0;
+    const noCross1 = xOnlyX > bX * 1.02 && eq(xOnlyP, bP);          // A 开窗，B 不白吃
+    const noCross2 = pOnlyP > bP * 1.02 && eq(pOnlyX, bX);          // 反向
+    // ★ 不叠加 = 「两窗并存时每人仍等于自己的单窗臂」；若叠加，`bothX` 会再乘一次那条窗的增幅
+    //   （实测单窗 615.805/548.381 = ×1.1229 ⇒ 叠加会落到 ≈663，与 `xOnlyX` 不等）
+    const noStack = eq(bothX, xOnlyX) && eq(bothP, pOnlyP) && bothX < xOnlyX * 1.02;
+    const twoWin = W618(o618.both.win);
+    const winOk = twoWin === "jyld_p5a_心@1-16,jyld_p5a_漂泊者-导电@2-17";
+    c618 = baseOk && noCross1 && noCross2 && noStack && winOk;
+    n618 = "①基线 窗 " + JSON.stringify(o618.base.win) + "（须空）、心 " + bX + "／漂泊者 " + bP
+      + "｜②A开窗B不白吃 心 " + xOnlyX + "（>" + bX + "）、漂泊者 " + xOnlyP + "（须 == " + bP + "）"
+      + "｜③反向 漂泊者 " + pOnlyP + "（>" + bP + "）、心 " + pOnlyX + "（须 == " + bX + "）"
+      + "｜④不叠加 both 心 " + bothX + "（须 == " + xOnlyX + "）、漂泊者 " + bothP + "（须 == " + pOnlyP + "）"
+      + "｜⑤窗各自独立 " + twoWin + "（须 jyld_p5a_心@1-16,jyld_p5a_漂泊者-导电@2-17）";
+  } catch (e) { n618 = "ERR " + e.message; }
+  add("C618", "jyld_p5a双穿戴者不串窗不叠加(J-73/v575:核对=v474实例归属+{chr}已成立,回归护栏)", c618, n618);
+
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
   add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);
