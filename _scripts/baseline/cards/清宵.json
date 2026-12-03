@@ -5,11 +5,11 @@
  "canonKey": "qing",
  "elem": "气动",
  "role": "主力输出",
- "generatedAt": "2026-12-02T14:44:51.047Z",
+ "generatedAt": "2026-12-03T15:51:26.441Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "75ea2ee",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "2be1312fd28ac7c9ad4f62227785b062aed591d410707e0b295322fe1f205b4d",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -366,7 +366,7 @@
       "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -389,7 +389,7 @@
       "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -412,7 +412,7 @@
       "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
       "qing_set5",
@@ -541,7 +541,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -563,7 +563,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -585,7 +585,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_set5",
       "qing_set5c",
@@ -713,7 +713,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -735,7 +735,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -757,7 +757,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
       "qing_set5",
@@ -889,7 +889,7 @@
       "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -912,7 +912,7 @@
       "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -935,7 +935,7 @@
       "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
       "qing_set5",
@@ -1064,7 +1064,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -1086,7 +1086,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_set5",
       "qing_set5c",
       "wp:qing:top:atk",
@@ -1108,7 +1108,7 @@
      "buffIds": [
       "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk",
+      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
       "qing_set5",
@@ -1911,20 +1911,19 @@
     }
    ],
    "expect": {
-    "targetDmg": 71124.516,
+    "targetDmg": 65748.704,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 397.63,
-      "dmg": 71124.516,
+      "dmg": 65748.704,
       "auto": 0
      }
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
     "targetBuffIds": [
-     "qing_c4_atk",
      "qing_lock",
      "wp:zan:0",
      "wp:zan:1",
@@ -1932,15 +1931,15 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.550526977,
+    "ratio": 1.433333328,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.45,
-     1.65
+     1.4,
+     1.47
     ]
    },
-   "note": "同上且清宵 4 链：qing_c4_atk（攻击+20%，team:true）叠上 → 比例再高一点（链门对照）",
+   "note": "同上且清宵 4 链：qing_c4_atk 自 v571 起是「附加者本人 +20% 攻击(8s)」（原文 C4「该角色」）—— 清宵 a01 附加只给她自己，赞妮不吃；本卡比例只剩 qing_lock 的 deep+65% ⇒ 1.433333（改前 team:true 时 1.550527）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },

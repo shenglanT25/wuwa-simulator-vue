@@ -3264,6 +3264,20 @@
         const _l = Array.isArray(b.forChr) ? b.forChr : [b.forChr];
         if (!_l.some(function (c) { return chrSame(c, chr); })) return false;
       }
+      /* ★ v571（112 号 §7.92）：`forCaster:true` = **受益者 = 开窗那一刻的施放者本人**
+         ------------------------------------------------------------
+         原文依据（`_appfeng-cache\1413.json` 清宵 C4 逐字）：「**队伍中的角色**附加【集谐·偏移】后，
+         **该角色**攻击提升20%，持续8秒。」⇒ 触发跨角色、受益 = **附加者本人**（不是全队，也不是条目归属者）。
+         `forChr` 是**静态名单**，表达不了「谁附加谁吃」；`forNext` 是「下一位登场角色」，语义也不同 ⇒
+         补这一条与两者并列的受益面判据（仍然**只写在这里** —— D156/D182 的「受益面只有一个出处」）。
+         判据：窗的实例归属 `instOf`（`TL.triggerBuffs` / `TL.lateTrig` 实例化那一刻记下的**施放者**）
+         必须等于当前受益者。★ **没有 `instOf` 一律 off**（fail-closed）：这个标记的全部意义就是
+         「按人分账」，拿不到归属就不许放行；也别拿 `b.chr` 兜底（通配条目 `chr:"*"` 会变成全队。
+         数据侧配套：① id 带 `{chr}` 模板 ⇒ 每人一份独立窗（否则两人互刷窗口）；② 引擎在实例化时
+         `forCaster` 即便无模板也记 `instOf`（见 `TL.triggerBuffs` / `TL.lateTrig`）。 */
+      if (b.forCaster) {
+        if (!b.instOf || !chrSame(b.instOf, chr)) return false;
+      }
       if (b.owner && !b.team && !chrSame(b.owner, chr)) return false;
       return true;
     };
@@ -8136,12 +8150,14 @@
         //   ⚠ 展开必须在 `_offBuffIds` 判定之后、`isActive` 之前，并且**两种写法都要认**
         //     （关闭开关可能写模板原文，也可能写展开后的实名）。
         var _bidTpl = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
-        if (_bidTpl !== b.id) {
+        if (_bidTpl !== b.id || b.forCaster) {
           if (ev._offBuffIds && ev._offBuffIds.indexOf(_bidTpl) >= 0) continue;
           // ★ v474（112 号 J-31）：**实例归属**在这里记一次（与 id 实例化同一个地方、同一时刻）。
           //   `instOf` = 开这条窗的施放者；命中遍由 `Engine.Buff.selfSetOwnedBy()` 要求它 == 受益者本人
           //   （否则同队两人穿同一套时 B 能吃到 A 的窗）。只给带 id 模板的条目记 —— 无模板的条目
           //   全库共用一份窗、实例归属无从区分，保持旧语义（v472 §8.1 另批）。
+          //   ★ v571：`forCaster` 条目**即便没有 id 模板也记** `instOf`（受益面 = 开窗那一刻的施放者，
+          //   判据在 `Engine.Buff.benefitOf` 的 `forCaster` 分支；不记 = 该条恒 off，见清宵 C4）。
           b = Object.assign({}, b, { id: _bidTpl, instOf: chrCN(ev.chr) });
         }
         // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
@@ -8319,8 +8335,9 @@
         if (!hasEff && !(b.onEffect && b.realAttach)) continue;
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // 三态「强制不触发」：本行关掉就别开
         // id 模板实例化 + 实例归属：与 `triggerBuffs` 同一处口径（`buffIdOf` 唯一出处）
+        //   ★ v571：`forCaster` 条目即便无模板也记 `instOf`（与早判同一条口径，缺它 = 该条恒 off）
         const _bid = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
-        if (_bid !== b.id) {
+        if (_bid !== b.id || b.forCaster) {
           if (ev._offBuffIds && ev._offBuffIds.indexOf(_bid) >= 0) continue;
           b = Object.assign({}, b, { id: _bid, instOf: chrCN(ev.chr) });
         }

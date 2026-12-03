@@ -1055,7 +1055,17 @@ window.DATA_BUFFS = [
   { id:"qing_c3_cdm",   chr:"qing", chain:3, skill:"a01", onlySkills:["r1"], dur:999, zone:"cdm", value:1.00, name:"清宵3链·天光云影沧澜兴爆伤提升100%", who:"清宵" },
   // v357：qing_c3_mult（万物和鸣每层 +3%）原来固定按 1 层估，已改为按心识锁定层数动态计算
   //       （opts.qingWanwu，见 Engine.Damage.hit 的清宵段），此处删除以免双算。
-  { id:"qing_c4_atk",   chr:"qing", chain:4, onEffect:"集谐·偏移", dur:8, zone:"atk", value:0.20, team:true, name:"清宵4链·附加集谐偏移后攻击提升20%(8s)", who:"清宵" },
+  // ★ v571（J-73 · 套装 `onEffect` 批 3；112 号 §7.92）：清宵 C4 改为**按原文**的「附加者本人」——
+  //   原文（`_appfeng-cache\1413.json` mingzuo[3]「红尘杳渺且偕行」，逐字）：「**队伍中的角色**附加
+  //   【集谐·偏移】**后，该角色**攻击提升20%，持续8秒。」⇒ ① 触发 = 本事件真的附加了（跨角色，v570 同口径
+  //   `realAttach:true`）；② 受益 = **附加者本人**（不是全队、也不是条目归属者清宵）。
+  //   旧写法 `chr:"qing" + team:true`：`canApplyEffect(清宵)` 恒真 ⇒ 她的**每一击**都开窗，且 `team:true`
+  //   把 +20% 攻击发给全队（v568 §4.2 判为受益面错）。改法（数据 + 两条引擎受益面判据）：
+  //     · `chr:"*" + chainOf:"清宵" + chain:4`（C4 是她的链，链门读她的链数 —— v478 J-35 同一坑）；
+  //     · id 带 `{chr}` 模板 ⇒ **每个附加者一份独立窗**（否则两人互刷窗口，`buffIdOf` 唯一出处会展开成
+  //       施放者中文名，如 `qing_c4_atk_达妮娅`）；
+  //     · `forCaster:true` ⇒ `Engine.Buff.benefitOf` 只放行「窗的 `instOf` == 当前受益者」的那一位（v571 新原语）。
+  { id:"qing_c4_atk_{chr}", chr:"*", chainOf:"清宵", chain:4, onEffect:"集谐·偏移", realAttach:true, forCaster:true, dur:8, zone:"atk", value:0.20, name:"清宵4链·附加集谐偏移后该角色攻击提升20%(8s)", who:"清宵" },
   { id:"qing_c5_mult",  chr:"qing", chain:5, skill:"a01", onlySkills:["e01"], dur:999, zone:"mult", value:1.00, name:"清宵5链·浮声一刹·行罚倍率提升100%", who:"清宵" },
   { id:"qing_c6_vuln",  chr:"qing", chain:6, onlySkills:["z01","z11","r1","a9"], dur:999, zone:"vuln", value:0.40, name:"清宵6链·目标受到清宵重击/天钧荡煞/解放/巨阙灭迹伤害提升40%", who:"清宵" },
   // v357：qing_c6_vuln2（每层心识锁定 +2%，前 7 层额外 +5%）原来固定按 1 层算，
