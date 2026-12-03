@@ -332,9 +332,19 @@ window.DATA_BUFFS = [
   //   ⚠ 这一条是「白名单漏通路」的实证：只按 `applyEffect`/`applyOffset` 现推会把千咲判成「不能施加」，
   //     实测 `rotation/千咲` 白名单档 **99,711→75,158（−24.62%）** = 把真收益删掉了（少算）。
   { id:"mlhy_p3a_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
-  { id:"mlhy_p3a", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31","变1"], dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
+  // ★ v580（J-73 套装 `onEffect` 批 12）：秧秧·玄翎两条从**技能白名单**改成「**本人（条目归属角色）真的添加了虚湮**」那一拍
+  //   —— `onEffect:"虚湮效应"` + `realAttach:"owner"`（v579 的原语，同一条套装原文、与千咲两条同族），**删掉 `skills`**。
+  //   三条证据（探针 `.jxai\tmp\v580\probe-mlhy.mjs`，改前/改后同臂）：
+  //   ① 白名单 = **声明腿**：`a04` 带轴行 `skipEffects`（目标 0 层）时窗照样开 `1-6`、`a04` 还多算 278.638 ⇒ 改后 `[]`；
+  //   ② 白名单**漏掉规则式附加**：风我同频（`DATA_STATES.秧秧·玄翎.rules` 的 `pre` 步）在 `e01/e11` 发 6 层，
+  //      这四个技能不在名单里 ⇒ 改前 `e01@20` 目标 6 层却**无窗**，改后 `20-25`；
+  //   ③ 队友附加：千咲规则（`by:"千咲"`，v579）在秧秧自己的 `a01` 上附加 ⇒ 白名单本来就不认（`a01` 不在名单），
+  //      改后按**归属**判（`by` ≠ 秧秧·玄翎 ⇒ 不算）⇒ 行为不变、判据换成原文主语。
+  //   ⚠ 仍读不到的一格（登记 112 号）：`z51` 的「至上限」写在 `phase:"beforeHit"`（v509 的选择，为了【恒守之誓】本击 deep
+  //      读**附加前**层数）⇒ 晚判 `TL.lateTrig` 已在命中之前跑完 ⇒ z51 自己那一拍开的窗读不到（白名单时代同样不开）。
+  { id:"mlhy_p3a", chr:"秧秧·玄翎", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
   { id:"mlhy_p3b_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
-  { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31","变1"], dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
+  { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   // 羽落空尘之歌（虚湮/霜渐）
   { id:"ylhc_p2", chr:"*", fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },
   // v477：原文「角色为敌人添加【虚湮效应】时，获得【玄翎之羽】：**自身**暴击提升20%、重击伤害加成提升35%」⇒ 逐穿戴者 + 白名单。
