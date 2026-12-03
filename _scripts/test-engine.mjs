@@ -32810,8 +32810,11 @@ ${INJ}
       "  var st = window.DATA_STATES['爱弥斯'], rs = st.rules || [];" +
       "  var r21 = rs.filter(function(r){ return JSON.stringify(r.when||{}).indexOf('r21') >= 0 && r.set && r.set.starUntil; });" +
       "  var burstRule = rs.filter(function(r){ return r.burst && String(r.burst.effect||'').indexOf('聚爆') >= 0 && r.burst.takeTrail; })[0] || null;" +
-      "  var decRules = rs.filter(function(r){ return r.set && String(r.set.starLeft||'').indexOf('res.starLeft') >= 0; });" +
-      "  var clrRules = rs.filter(function(r){ return r.set && r.set.starUntil === 0; });" +
+      //    ★ v555（J-109）：震谐侧也补了同一对规则（同一句原文、同一对 res，按模态门分流）⇒
+      //      这里按**聚爆模态门**过滤，仍然要求 1/1（震谐那一对由 C601 守）。
+      "  function _bl(r){ return String((r && r.if) || '').indexOf(\"mode === '聚爆'\") >= 0; }" +
+      "  var decRules = rs.filter(function(r){ return _bl(r) && r.set && String(r.set.starLeft||'').indexOf('res.starLeft') >= 0; });" +
+      "  var clrRules = rs.filter(function(r){ return _bl(r) && r.set && r.set.starUntil === 0; });" +
       "  out.shape = { r21: r21.length, r21If: r21[0] ? (r21[0].if || null) : null," +
       "    set: r21[0] ? r21[0].set : null," +
       "    multAdd: burstRule ? String(burstRule.burst.multAdd) : ''," +
@@ -32854,8 +32857,8 @@ ${INJ}
       && k.two.starUntil === 0 && k.two.starLeft === 0;
     const ok6 = JSON.stringify(k.inWin.hitDmg) === JSON.stringify(k.noStar.hitDmg) && k.inWin.hitDmg.length > 0;
     const ok7 = k.over.bursts.some(function (b) { return b[6] === 1 && Math.abs(b[4]) < 1e-9; });
-    //    ★ 震谐侧的「施放2次光翼共奏后移除」**未接**（既有口径不动，112 号 J-109 登记）
-    //      ⇒ 这里断言「窗口仍在（starUntil 31）」而不是被清 0 —— 差异已知且已登记。
+    //    ★ 震谐侧的「施放2次光翼共奏后移除」已由 **v555** 接上（C601 守 10/10/5）。
+    //      本臂只放 **1 次**光翼共奏 ⇒ 窗口理应仍在（starUntil 31），与「2 次才移除」不矛盾。
     const ok8 = k.zx.append === 10 && k.zx.starUntil > 0;
     const ok9 = k.noStar.bursts.length === 1 && Math.abs(B(k.noStar)[4] - 0.20) < 1e-9;
     const ok10 = !!k.shape.multAdd;
@@ -33436,6 +33439,100 @@ ${INJ}
       + "｜⑨r21 免耗叠层 轨迹=" + k.r21free.trail + "（须 20）";
   } catch (e) { n600 = "ERR " + e.message; }
   add("C600", "爱弥斯C6光翼共奏+10层震谐轨迹(J-109/v554:不翻倍/在消耗之后附加/当次不吃下次吃/上限60)", c600, n600);
+  // ============================================================
+  //  C601 · v555（J-109）：星屑共振「施放2次光翼共奏后，移除该状态」—— **震谐侧**（v549 只接了聚爆侧）
+  //    原文（`_scripts\_appfeng-cache\1210.json` skill[3]「飞至启明之时」·星辉破界而来·过载，逐字；**不带模态限定**）：
+  //      「星屑共振：提升光翼共奏效果。**施放2次光翼共奏后，移除该状态**。」
+  //    ★ 依据（为什么震谐侧也要有）：v549 已按同一份原文把 r21 的**获得**去掉了模态门
+  //      （「施放该技能时获得…星屑共振状态，持续30秒」也不分模态）⇒ 窗口既然在震谐下同样存在，
+  //      它的移除条件就没有理由只作用于聚爆。
+  //    ★ 两条状态**不是各自一份**：`starUntil`/`starLeft` 是同一对 res，模态由 `CHAR_MODES` 二选一
+  //      ⇒ 同场只有一种模态在跑，照抄一对**带模态门**的规则即可，不新增字段、不会双扣。
+  //    ★ 顺序（本批踩过的坑）：必须排在**追加段规则之后**。第一版把它放在聚爆那一对旁边（数组更前面）
+  //      ⇒ 第 2 次光翼共奏就被清掉，掉到 5 段（实测 e31 计数 15→20 而不是 →25）；挪到震谐块末尾才对。
+  //    判据：
+  //      ① 形状：震谐侧 dec/clr 各 1（都带 `mode === '震谐'`），聚爆侧仍各 1（C595 守着）
+  //      ② 第 1/2/3 次：10 / 10 / 5 段（`starUntil` 在第 2 次之后才清 0、`starLeft` 2→1→0）
+  //      ③ 计数对象 = 光翼共奏（e01/e11）；`r21` 自己与普攻不计数（只放 r21/a01 时 `starLeft` 保持 2）
+  //      ④ 无链门：链 0 同样计数与移除（原文这句没有链数限定）
+  //      ⑤ **聚爆侧零改变**：同一对 res 在聚爆模态下仍由聚爆那对规则管，C595⑤ 的 [2.2,2.1,0.1] 不变
+  //      ⑥ 反向：摘掉震谐"清窗口"规则 ⇒ 第 3 次仍是 10 段
+  // ============================================================
+  let c601 = false, n601 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','琳奈'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var stA = window.DATA_STATES['爱弥斯'];" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set;" +
+      "function mk(t,sid){ return {t:t, chr:'爱弥斯', skill:sid, mult:null, times:1, res:0, note:''}; }" +
+      "cA.set = 'clqz';" +
+      "function run1(rows){" +
+      "  var r = runSimulation(rows.map(function(x){ return mk(x[0], x[1]); }), null);" +
+      "  var m = (r.mech||{})['爱弥斯'] || {};" +
+      "  var per = {};" +
+      "  (r.hits||[]).filter(function(h){ return h.sid==='e31'; }).forEach(function(h){ per[h.t] = (per[h.t]||0)+1; });" +
+      "  return { perCast: per, until: m.starUntil, left: m.starLeft, free: m.free };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var rs = stA.rules || [];" +
+      "  function zx(r){ return String((r && r.if) || '').indexOf(\"mode === '震谐'\") >= 0; }" +
+      "  function bl(r){ return String((r && r.if) || '').indexOf(\"mode === '聚爆'\") >= 0; }" +
+      "  out.shape = {" +
+      "    zxDec: rs.filter(function(r){ return zx(r) && r.set && String(r.set.starLeft||'').indexOf('res.starLeft') >= 0; }).length," +
+      "    zxClr: rs.filter(function(r){ return zx(r) && r.set && r.set.starUntil === 0; }).length," +
+      "    blDec: rs.filter(function(r){ return bl(r) && r.set && String(r.set.starLeft||'').indexOf('res.starLeft') >= 0; }).length," +
+      "    blClr: rs.filter(function(r){ return bl(r) && r.set && r.set.starUntil === 0; }).length };" +
+      "  cA.mode = '震谐'; cA.chain = 0;" +
+      "  out.c1 = run1([[1,'e01'],[3,'r21'],[5,'e11']]);" +
+      "  out.c2 = run1([[1,'e01'],[3,'r21'],[5,'e11'],[7,'e11']]);" +
+      "  out.c3 = run1([[1,'e01'],[3,'r21'],[5,'e11'],[7,'e11'],[9,'e11']]);" +
+      "  out.noCast = run1([[1,'r21'],[3,'a01'],[5,'a01']]);" +
+      "  cA.chain = 6;" +
+      "  out.c6cast3 = run1([[1,'e01'],[3,'r21'],[5,'e11'],[7,'e11'],[9,'e11']]);" +
+      "  cA.chain = 0;" +
+      "  // ⑤ 聚爆侧零改变：同 v549 的 C595⑤ 轴（r21 → 两次 e01）\n" +
+      "  cA.mode = '聚爆';" +
+      "  var rB = runSimulation([mk(1,'r21'), mk(3,'a03'), mk(5,'e01')," +
+      "    mk(7,'a03'), mk(9,'e01'), mk(11,'a03'), mk(13,'e01')], null);" +
+      "  out.bloom = { boosts: (rB.effDetail||[]).filter(function(d){ return d.burst; }).map(function(d){ return Number((d.boost||0).toFixed(2)); })," +
+      "    until: ((rB.mech||{})['爱弥斯']||{}).starUntil, left: ((rB.mech||{})['爱弥斯']||{}).starLeft };" +
+      "  // ⑥ 反向：摘掉震谐清窗口规则\n" +
+      "  cA.mode = '震谐';" +
+      "  var clr = rs.filter(function(r){ return zx(r) && r.set && r.set.starUntil === 0; });" +
+      "  var bakSet2 = clr[0] ? clr[0].set : null;" +
+      "  var bakIf = clr[0] ? clr[0].if : null;" +
+      "  if (clr[0]) clr[0].if = 'false';" +
+      "  try { out.rev = run1([[1,'e01'],[3,'r21'],[5,'e11'],[7,'e11'],[9,'e11']]); } finally { if (clr[0]) clr[0].if = bakIf; }" +
+      "  out.revKept = !!(clr[0] && clr[0].if === bakIf);" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const n1 = (k.c1.perCast[5] || 0), n2 = (k.c2.perCast[7] || 0), n3 = (k.c3.perCast[9] || 0);
+    const ok1 = k.shape.zxDec === 1 && k.shape.zxClr === 1 && k.shape.blDec === 1 && k.shape.blClr === 1;
+    const ok2 = n1 === 10 && n2 === 10 && n3 === 5
+      && k.c1.left === 1 && k.c2.left === 0 && k.c2.until === 0 && k.c3.until === 0;
+    const ok3 = k.noCast.left === 2 && k.noCast.until > 0 && Object.keys(k.noCast.perCast).length === 0;
+    const ok4 = (k.c6cast3.perCast[9] || 0) === 5 && k.c6cast3.until === 0;
+    const ok5 = JSON.stringify(k.bloom.boosts) === JSON.stringify([2.2, 2.1, 0.1]) && k.bloom.until === 0 && k.bloom.left === 0;
+    const rev3 = (k.rev.perCast[9] || 0);
+    const ok6 = rev3 === 10 && k.rev.until > 0 && k.revKept;
+    c601 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
+    n601 = "①形状 震谐 dec/clr=" + k.shape.zxDec + "/" + k.shape.zxClr + "、聚爆=" + k.shape.blDec + "/" + k.shape.blClr
+      + "｜②第1/2/3次段数 " + n1 + "/" + n2 + "/" + n3 + "（须 10/10/5）、left " + k.c1.left + "/" + k.c2.left
+      + "、until " + k.c1.until + "/" + k.c2.until + "/" + k.c3.until
+      + "｜③只放 r21+普攻 ⇒ left=" + k.noCast.left + "、e31=" + Object.keys(k.noCast.perCast).length
+      + "｜④链6 第3次=" + (k.c6cast3.perCast[9] || 0) + "、until=" + k.c6cast3.until
+      + "｜⑤聚爆侧 boost=" + JSON.stringify(k.bloom.boosts) + "、until/left=" + k.bloom.until + "/" + k.bloom.left
+      + "｜⑥反向摘清窗口 ⇒ 第3次=" + rev3 + "、until=" + k.rev.until + "、还原=" + k.revKept;
+  } catch (e) { n601 = "ERR " + e.message; }
+  add("C601", "爱弥斯星屑共振2次移除·震谐侧(J-109/v555:第1/2/3次10/10/5,聚爆侧零改变)", c601, n601);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
