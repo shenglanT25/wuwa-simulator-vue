@@ -5,11 +5,11 @@
  "canonKey": "卡提希娅",
  "elem": "气动",
  "role": "主C（生命倍",
- "generatedAt": "2026-12-02T14:44:51.637Z",
+ "generatedAt": "2026-12-03T11:51:55.034Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "319675e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "ba5e4bfdce5461fcdf4d079d63139b8e7b941fbfd18a270e883061a8376b76a1",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -963,13 +963,13 @@
     },
     {
      "chain": 6,
-     "dmg": 240691.351,
+     "dmg": 372939.347,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 183.68,
-       "dmg": 240691.351,
+       "dmg": 372939.347,
        "auto": 0
       }
      ],
@@ -987,7 +987,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=115244.682 / c6=240691.351（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=115244.682 / c6=372939.347（共 3 档）"
   }
  ],
  "comps": [

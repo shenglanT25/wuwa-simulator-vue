@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-02T17:22:23.865Z",
+ "generatedAt": "2026-12-03T11:51:55.111Z",
  "engine": {
-  "git": "aacccd8",
+  "git": "319675e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "fe9eb1db922166b63d7b3a32aa20534ac32d2bb641546a57fc73d012d0f2ac84",
+  "htmlSha": "ba5e4bfdce5461fcdf4d079d63139b8e7b941fbfd18a270e883061a8376b76a1",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -118,7 +118,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "1e429c7a16f1b7acca2df6ab86c29bcc4298ccb857a3a9d72e939f1b976bded1"
+   "sha256": "a0dce09bfa1df725c014d7d43a3ae47f9ab6ca48ce2acd41fad4b5187f63a319"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "b54acf90508b412eaacf7d01e3035f5028186cd6e9af03615e89640ea6532766"
+   "sha256": "e1feeba403a4cdc4573768d4a2436fe66d4a7ebb202c83ac597244e7cfec9ff9"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -574,7 +574,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.json",
-   "sha256": "f75b3f37f57736deb79f665ac34e3ff27172e3e69c91efdd5f1452fbf833a40e"
+   "sha256": "71d3c55667b737ebc5b9f3c957fb159afe729a22dcc1f7a6de24d1a5ef38b72c"
   },
   {
    "path": "_scripts/baseline/rotations/吟霖.ylCritIn@c0.json",
@@ -1734,140 +1734,97 @@
   }
  ],
  "relock": {
-  "mode": "pending",
-  "reason": "v531(J-105)：bbfs_p5b 从静态(chr:* + scope:onfield，见延1就点亮)改成「持续期间内 + forNext」规则 ⇒ 单角色轴/集谐模态里没有「下一位登场角色」(或 p5a 窗不在)时不再凭空点亮 ⇒ 9 条轴/对比的延1 行只掉 bbfs_p5b 账本项、伤害一位未动",
-  "at": "2026-12-02T17:22:23.976Z",
+  "mode": "verified",
+  "reason": "v560 修正 C6 首句：基础 r1 命中后清空风蚀(链<6)、每层+20%至多5层；六链补至上限不清空；v559 的 keep 永久保留已撤销",
+  "at": "2026-12-03T11:51:55.245Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/达妮娅@c0.json",
-    "id": "rotation/达妮娅@c0",
-    "changed": 1,
+    "file": "_scripts/baseline/rotations/卡提希娅.json",
+    "id": "rotation/卡提希娅",
+    "changed": 3,
     "changes": [
      {
-      "path": "expect.hits[12].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-      "to": "bbfs_p5a/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
+      "path": "expect.cum",
+      "from": 573585,
+      "to": 770830
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 573584.556,
+      "to": 770829.655
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 457608.63,
+      "to": 654853.729
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/达妮娅@c1.json",
-    "id": "rotation/达妮娅@c1",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.hits[12].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_c1_cdm/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-      "to": "bbfs_p5a/da_c1_cdm/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/达妮娅@c3.json",
-    "id": "rotation/达妮娅@c3",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.hits[12].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_c1_cdm/da_c2_elem_达妮娅/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-      "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/达妮娅@c6.json",
-    "id": "rotation/达妮娅@c6",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.hits[12].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_c1_cdm/da_c2_elem_达妮娅/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/da_yy_pb/dania_c6_elem/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-      "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/da_yy_pb/dania_c6_elem/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/达妮娅.json",
-    "id": "panel/达妮娅",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "comps[0].expect.targetBuffIds",
-      "from": "bbfs_p5b/da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
-      "to": "da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/穗穗@c0.json",
-    "id": "rotation/穗穗@c0",
+    "file": "_scripts/baseline/cards/卡提希娅.json",
+    "id": "panel/卡提希娅",
     "changed": 2,
     "changes": [
      {
-      "path": "expect.hits[16].buffIds",
-      "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+      "path": "cases[4].rows[6].dmg",
+      "from": 240691.351,
+      "to": 372939.347
      },
      {
-      "path": "expect.hits[17].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "bbfs_p5a/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/穗穗@c1.json",
-    "id": "rotation/穗穗@c1",
-    "changed": 2,
-    "changes": [
-     {
-      "path": "expect.hits[16].buffIds",
-      "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-     },
-     {
-      "path": "expect.hits[17].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "bbfs_p5a/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/穗穗@c3.json",
-    "id": "rotation/穗穗@c3",
-    "changed": 2,
-    "changes": [
-     {
-      "path": "expect.hits[16].buffIds",
-      "from": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-     },
-     {
-      "path": "expect.hits[17].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "bbfs_p5a/da_echo_atk/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/穗穗@c6.json",
-    "id": "rotation/穗穗@c6",
-    "changed": 2,
-    "changes": [
-     {
-      "path": "expect.hits[16].buffIds",
-      "from": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-     },
-     {
-      "path": "expect.hits[17].buffIds",
-      "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-      "to": "bbfs_p5a/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+      "path": "cases[4].rows[6].parts[0].dmg",
+      "from": 240691.351,
+      "to": 372939.347
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-03T11:51:55.247Z",
+    "mode": "verified",
+    "reason": "v560 修正 C6 首句：基础 r1 命中后清空风蚀(链<6)、每层+20%至多5层；六链补至上限不清空；v559 的 keep 永久保留已撤销",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/卡提希娅.json",
+      "id": "rotation/卡提希娅",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 573585,
+        "to": 770830
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 573584.556,
+        "to": 770829.655
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 457608.63,
+        "to": 654853.729
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/卡提希娅.json",
+      "id": "panel/卡提希娅",
+      "changed": 2,
+      "changes": [
+       {
+        "path": "cases[4].rows[6].dmg",
+        "from": 240691.351,
+        "to": 372939.347
+       },
+       {
+        "path": "cases[4].rows[6].parts[0].dmg",
+        "from": 240691.351,
+        "to": 372939.347
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-02T17:22:23.980Z",
     "mode": "pending",
@@ -2482,25 +2439,6 @@
     "mode": "pending",
     "reason": "v513(J-80): 赞妮直接附加1层烈阳余烬 ⇒ KPI 2,332,270 重锁（第二次：把新常量写进 manifest 账本）",
     "oldValues": []
-   },
-   {
-    "at": "2026-12-01T19:52:22.742Z",
-    "mode": "pending",
-    "reason": "v513(J-80): 赞妮 集中压制/破袭反击 直接附加1层烈阳余烬（1610→1507.json 原文）⇒ 延1 目标层数 +1（vuln 与队伍衍射加深同时开门）⇒ KPI 2,298,013→2,332,270 重锁",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/plan_zanfei.json",
-      "id": "rotation/plan_zanfei",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 2298013,
-        "to": 2332270
-       }
-      ]
-     }
-    ]
    }
   ]
  }

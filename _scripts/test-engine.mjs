@@ -6263,13 +6263,17 @@ export async function runAll() {
     const srcOk = s.a04[0] === '风蚀效应' && s.a04[1] === 1 && s.e01[1] === 2 && s['变01'][1] === 2
       && s.a15[1] === 2 && s.a15[2] === 3 && s['空22'][2] === 3 && s.z21[2] === 3 && s.e31[2] === 3
       && s.r1[1] === 99 && s.r1[2] === 6;
+    //   ★ v560 改口（不是放宽）：r1 基础命中后**清空**风蚀（原文「命中后会清空目标拥有的【风蚀效应】」，
+    //     六链由 C6 覆盖成不清空）。轴的末尾是 a04（+1 层）⇒ 链 0/2/3 收尾都只剩 a04 那 1 层；
+    //     六链补至上限、不清空 ⇒ 收尾仍是 6 层。旧值 3/6/6 是「r1 从不清层」时代的口径。
     c233 = srcOk
-      && o.out.C0.layers === 3 && o.out.C0.settleN === 0    // 0 链：上限 3（C2 才 +3），C3/C6 技能不叠
-      && o.out.C2.layers === 6 && o.out.C2.settleN === 0
-      && o.out.C3.layers === 6 && o.out.C3.settleN === 0
+      && o.out.C0.layers === 1 && o.out.C0.settleN === 0    // 0 链：上限 3（C2 才 +3）→ r1 清层 → a04 +1
+      && o.out.C2.layers === 1 && o.out.C2.settleN === 0
+      && o.out.C3.layers === 1 && o.out.C3.settleN === 0
       && o.out.C6.layers === 6 && o.out.C6.settleN === 2 && o.out.C6.stacks === 6 && o.out.C6.dmg > 0;
     n233 = "风蚀来源 8 条（a04+1/e01+2/变01+2；C3 的 a15·空22·z21·e31 各+2；C6 的 r1 附加至上限）｜"
-      + "上限：C0 3 层 → C2 6 层（+3）｜满层再附加结算：C6 命中 2 次、每次 " + o.out.C6.stacks
+      + "上限：C0 3 层 → C2 6 层（+3）｜★ v560 起 r1 命中后清层（链<6）⇒ C0/C2/C3 收尾只剩末尾 a04 的 1 层"
+      + "｜满层再附加结算：C6 命中 2 次、每次 " + o.out.C6.stacks
       + " 层 " + o.out.C6.dmg.toLocaleString();
   } catch (e) { n233 = String(e.message); }
   add("C233", "卡提希娅风蚀来源+6链立即结算", c233, n233);
@@ -21635,14 +21639,29 @@ ${INJ}
       return JSON.stringify({ found: hit.length, on: r.on, phase: r.phase || "(pre)",
         ifExpr: String(r.if || ""), dmg: String(r.add.dmg), keys: Object.keys(r.add) });
     })()`));
-    const shapeOk487 = shape487.found === 1
+    //   ★ v560 改口（不是放宽）：`add.dmg` 里含「风蚀」的 `beforeHit` 规则现在**两条** ——
+    //     ① 固有【以风刻痕留蚀】（本项守护的对象）②看潮怒风哮之刃「每层 +20%」（同一乘区、同一读法）。
+    //     所以判据从「只有 1 条」改成「**恰好 2 条，且固有那条逐字在位**」，并额外核 amp 那条的形状；
+    //     下面的分档实测只观测 `a01`（amp 只挂 r1）⇒ 数值口径不变，删规则对拍也仍然只影响固有。
+    const shape487amp = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES[${JSON.stringify(KEY487)}] || {};
+      var hit = (S.rules || []).filter(function(r){ return r.add && typeof r.add.dmg === "string"
+        && r.add.dmg.indexOf("风蚀") >= 0 && String(r.add.dmg).indexOf("0.20") >= 0; });
+      if (!hit.length) return JSON.stringify({ found: 0 });
+      var r = hit[0];
+      return JSON.stringify({ found: hit.length, on: r.on, phase: r.phase,
+        when: JSON.stringify(r.when || null), dmg: String(r.add.dmg) });
+    })()`));
+    const shapeOk487 = shape487.found === 2
       && shape487.on === "hit" && shape487.phase === "beforeHit"
       && String(shape487.ifExpr).indexOf("target['风蚀效应']") >= 0
       && String(shape487.ifExpr).indexOf(">= 1") >= 0
       && String(shape487.dmg).indexOf("min(3") >= 0
       && String(shape487.dmg).indexOf("0.30") >= 0
       && String(shape487.dmg).indexOf("0.10") >= 0
-      && JSON.stringify(shape487.keys) === JSON.stringify(["dmg"]);
+      && JSON.stringify(shape487.keys) === JSON.stringify(["dmg"])
+      && shape487amp.found === 1 && shape487amp.on === "hit" && shape487amp.phase === "beforeHit"
+      && String(shape487amp.when).indexOf('"skill":"r1"') >= 0 && String(shape487amp.dmg).indexOf("0.20") >= 0;
 
     // 干净面板 + 链 6（风蚀上限 6 —— 不到 6 链时 C2 的 +3 不生效、层数被夹在 3）
     const prevCfg487 = run(`JSON.stringify(ECHO_CONFIG[${JSON.stringify(KEY487)}] || null)`);
@@ -33952,28 +33971,29 @@ ${INJ}
   add("C604", "卡提希娅集意转移→C6满层再附加立即结算(J-110/v558:settleAfter原语)", c604, n604);
 
   // ============================================================
-  //  C605 · v559（J-110 C6 首句）：看潮怒风哮之刃 —— 「附加至层数上限」＋「不再清空目标的风蚀」
-  //    原文（`_scripts\_appfeng-cache\1409.json` mingzuo[5] 第一句，逐字）：
-  //      「施放共鸣解放·看潮怒风哮之刃对命中的目标**附加【风蚀效应】至层数上限**，
-  //        且施放共鸣解放·看潮怒风哮之刃命中目标后，**不再清空目标拥有的【风蚀效应】**。」
-  //   ① 前半（附加至上限）：**既有实现已覆盖** —— 技能侧 `r1` 写的是 `applyEffect:"风蚀效应", applyStacks:99`，
-  //      `stackAdd` 用 `Math.min(cap, cur+n)` 夹住 ⇒ 不论现有几层都补到上限（cap 3，吃 C2 的 +3 ⇒ 6）。
-  //      本批不改它，只加判据 ①（技能侧 99 + 实测顶满）。
-  //   ② 后半（不再清空）：**v559 新接** —— 数据侧一条规则给目标身上的风蚀打 `keep` 印记（`target.keep:true`），
-  //      引擎 `stackAdd` 不再把 `until` 拉回有限值、`stateTick` 因 `until=Infinity` 自然不判超时。
-  //      语义范围 = **本目标**（换目标清 `targetState` ⇒ 印记自然消失，与原文「目标拥有的」一致）。
-  //    ★ 为什么不是「近似」：原文没有给时限 ⇒ 按「层数不再被清」的字面口径，风蚀的 DOT（`interval:3`,
-  //      `tickDelta:0`）会一直跳下去 —— 这正是 C6 的强度所在，C605② 用「t=25 的直伤 = t=6 的直伤」+ DOT 跳数双重守。
-  //    判据（每条都能被「摘掉/改坏」反向打红）：
-  //      ① 形状：技能侧 `r1.applyStacks >= 99`；规则的 `target.keep === true` 且 `target.name === "风蚀效应"`、
-  //         `chainMin === 6`、`when.skills` 含 `r1`；引擎源码有 `spec.keep` 与 `cur.keep` 两处守卫（剥注释后）
-  //      ② 主行为（链 6）：r1@5（顶到 6 层）→ a01@25（隔 20 秒）⇒ 层数仍 **6**、`keep=1`、
-  //         且 t=25 的直伤 **== t=6 的直伤**（固有 skill[7] 的风蚀增伤没掉）、DOT 在 8/11/14/17/20/23 各跳 1 次（6 跳）
-  //      ③ 负臂（链 5）：r1 不附加 ⇒ 25 拍时 0 层（没有印记可打）
-  //      ④ 负臂（链 6 但不放 r1）：e01@5 只有 2 层、15 秒到期 ⇒ 25 拍时 **0 层**（证明印记是 r1 专属、不是全局"永不清空"）
-  //      ⑤ 反向 A：摘掉规则里的 `keep:true` ⇒ ② 的 25 拍层数变 **0**、直伤掉回未加成档；还原后回来
-  //      ⑥ **刷新不得把印记冲掉**：r1@5 → 变01@6（再附加 2 层、`stackAdd` 会重设 `until`）→ a01@30 ⇒ 仍 **6 层**
-  //        （这是引擎 `if (cur.keep) cur.until = Infinity` 那一行的专属判据；只做数据侧反向打不红它）
+  //  C605 · v560（J-110 C6 首句 + 它的基础对应规则）：看潮怒风哮之刃 ——
+  //    基础「每层 +20%（至多 5 层）」＋「命中后清空风蚀」；六链「补至上限」＋「不清空」；**两侧都照常 15 秒自然到期**
+  //  原文（两处，都是逐字）：
+  //    基础（`_tmp\wutheringwiki\1409.html:6894-6906` 技能描述）：「…其后对前方直线范围内目标，造成气动伤害。
+  //      **造成伤害时目标每拥有1层【风蚀效应】，对目标造成的伤害加深20%，至多5层，命中后会清空目标拥有的【风蚀效应】**。」
+  //    六链（`1409.json` mingzuo[5] 第一句）：「施放共鸣解放·看潮怒风哮之刃对命中的目标**附加【风蚀效应】至层数上限**，
+  //      且施放…命中目标后，**不再清空目标拥有的【风蚀效应】**。」
+  //  ★ v559 判错、v560 修正（Wu 2026-12-03 19:35 反证）：C6 覆盖的是**技能自身那次清层**，不是风蚀的自然到期 ——
+  //    「不再清空」≠「永不超时」。v559 那套 `target.keep`（`until=Infinity`）已整批撤掉，引擎回到 v558 形态（sha 逐位相同）。
+  //  落地（**零引擎改动**，两条数据规则 + 既有技能字段）：
+  //    · 基础 amp：`beforeHit` + `add:{dmg:"0.20 * min(5, target['风蚀效应'])"}`（与固有 skill[7] 同档同乘区，两条相加）
+  //    · 基础清层：`afterEffects` + `target:{name:"风蚀效应", add:"-1e9"}`，`if:"chain < 6"`（六链由 C6 覆盖）
+  //    · 六链补至上限：技能侧 `r1` 的 `applyStacks:99` + `applyChainMin:6`（既有，本批不动）
+  //    · 自然到期：`stateTick` 不特殊处理（v559 的 keep 已删）
+  //  判据（每条都能被「摘掉/改坏」反向打红）：
+  //    ① 形状：amp 规则 1 条（beforeHit / skills r1 / dmg 含 "0.20"）、clear 规则 1 条（afterEffects / skills r1 /
+  //      target 风蚀 / add 形如 -1e9 / if 含 "chain < 6"）；技能侧 `r1.applyStacks>=99` 且 `applyChainMin===6`；
+  //      引擎源码**不含** `spec.keep`（v559 那套确已撤净）
+  //    ② 基础清层（链 3）：变01@1 + e01@2 把目标顶到 4 层 → `r1@5` ⇒ 该击之后层数 **0**
+  //    ③ 基础 amp（链 3）：同轴把 amp 规则的 `dmg` 临时改成 `"0"` ⇒ r1 伤害 = 原值 / (1 + 0.20×4)（比值实测 1.8）
+  //    ④ 六链覆盖（链 6）：同轴 `r1@5` ⇒ 层数 = **上限 6**（补满、不清）；再 `a01@25`（隔 20 秒）⇒ 只剩 C2 `settleOnce` 的
+  //      3 层（**自然到期生效**：5 拍那 6 层在 20 拍前已归零）
+  //    ⑤ 反向：把 clear 规则的 `if` 改成 `"false"` ⇒ ② 的层数留在 4；还原后回 0
   // ============================================================
   let c605 = false, n605 = "";
   try {
@@ -33981,80 +34001,80 @@ ${INJ}
       ['卡提希娅'].forEach(ensureChar);
       var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
       var bak = { chain: cfg.chain, set: cfg.set };
-      var S = window.DATA_STATES['卡提希娅'], R = S.rules;
+      var R = window.DATA_STATES['卡提希娅'].rules;
       function mk(t,sid,mult){ return {t:t, chr:'卡提希娅', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
-      function go(o2){
-        cfg.chain = o2.chain; cfg.set = o2.set || 'none';
+      function go(rows, chain){
+        cfg.chain = chain; cfg.set = 'none';
         Mon.setMode(0); Mon.resetRun();
-        var r = runSimulation(o2.rows.map(function(x){ return mk(x[0],x[1],x[2]); }), null);
-        var _f = (r.targetState && r.targetState['风蚀效应']) || null;
+        var r = runSimulation(rows.map(function(x){ return mk(x[0],x[1],x[2]); }), null);
         var res = {
-          wind: (r.hits||[]).map(function(h){ var w=h.targetState&&h.targetState['风蚀效应'];
-            return [h.t, h.sid, w?w.stacks:null, w?(w.until===null?1:0):0]; }),
-          dmg: (r.hits||[]).map(function(h){ return [h.t, h.sid, Math.round(h.dmg)]; }),
-          dot: (r.effDetail||[]).filter(function(d){ return d.name==='风蚀效应' && !d.settleBy; })
-            .map(function(d){ return [d.t, d.stacks]; }),
-          //   until 在运行期就是 Infinity（不是 null）—— runSimulation 返回活对象，JSON 化只发生在最后
-          fin: _f ? [ _f.stacks, (_f.until===Infinity?1:0), (_f.keep?1:0) ] : null,
+          per: (r.hits||[]).map(function(h){ var w=h.targetState&&h.targetState['风蚀效应'];
+            return [h.t, h.sid, Math.round(h.dmg), w?w.stacks:null]; }),
+          fin: (function(){ var w=(r.targetState&&r.targetState['风蚀效应']); return w?[w.stacks, (w.until===Infinity?1:0)]:null; })(),
         };
         Mon.setMode(0); Mon.resetRun();
         return res;
       }
-      var out = { shape: {}, arms: {} };
+      var out = { shape:{}, arms:{} };
       // ---------- ① 形状 ----------
+      var amp = R.filter(function(x){ return x.phase==='beforeHit' && x.when && String(x.when.skill||'')==='r1'
+        && x.add && String(x.add.dmg||'').indexOf('0.20')>=0; });
+      var clr = R.filter(function(x){ return x.phase==='after' && x.when && (x.when.skills||[]).indexOf('r1')>=0
+        && x.target && String(x.target.name)==='风蚀效应' && String(x.target.add)==='-1e9'; });
       var sk = (window.DATA_SKILLS_DB['卡提希娅']||[]).filter(function(s){ return s.code==='r1'; })[0] || {};
-      var rk = R.filter(function(x){ return x.target && x.target.keep===true && String(x.target.name)==='风蚀效应'; });
-      out.shape = { stacks: sk.applyStacks, chainMin: rk.length===1 ? rk[0].chainMin : null,
-        skills: rk.length===1 ? (rk[0].when && rk[0].when.skills) || null : null, n: rk.length,
-        eff: rk.length===1 ? String(rk[0].target.name) : null };
-      // ---------- ② ~ ④、⑥ ----------
-      out.arms.main = go({chain:6, rows:[[5,'r1',1],[6,'a01',1],[25,'a01',1]]});
-      // ③ 负臂：链 5 —— 注意 r1 会顺带给 C2 的 settleOnce（下一击 +3 层），所以要在**再往后一拍**看它有没有被清
-      out.arms.c5 = go({chain:5, rows:[[5,'r1',1],[25,'a01',1],[45,'a01',1]]});
-      out.arms.noR1 = go({chain:6, rows:[[5,'e01',1],[25,'a01',1]]});
-      out.arms.refresh = go({chain:6, rows:[[5,'r1',1],[6,'变01',1],[30,'a01',1]]});
-      // ---------- ⑤ 反向 A：摘 keep ----------
-      var r0 = rk[0], kBak = r0 && r0.target.keep;
-      try { if (r0) r0.target.keep = false; out.arms.revKeep = go({chain:6, rows:[[5,'r1',1],[6,'a01',1],[25,'a01',1]]}); }
-      finally { if (r0) r0.target.keep = kBak; }
-      out.arms.backKeep = go({chain:6, rows:[[5,'r1',1],[6,'a01',1],[25,'a01',1]]});
-      out.restored = (!r0 || r0.target.keep === kBak);
+      out.shape = { amp: amp.length, clr: clr.length,
+        clrAdd: clr.length===1 ? String(clr[0].target.add) : null,
+        clrIf: clr.length===1 ? String(clr[0].if) : null,
+        stacks: sk.applyStacks, applyChainMin: sk.applyChainMin };
+      // ---------- ②④ ----------
+      //   ★ 清层臂用**链 1**：链 ≥2 时 C2 的 kty_c2_settleOnce（r1 后的下一发直伤 +3 层风蚀）会污染「清层后再加 1 层」
+      //     这条判据（实测链 3 上 a04 会拿到 1+3=4 层）。链 1 无 C2、清层照旧生效，判据干净。
+      var AXC = [[1,'变01',1],[2,'e01',1],[5,'r1',1],[6,'a04',1]];   // 末尾 a04 = 清层之后再附加 1 层（看得到清没清）
+      var AXA = [[1,'变01',1],[2,'e01',1],[5,'r1',1]];                // amp 臂：链 3 顶到 4 层（C2 已生效、无尾巴）
+      out.arms.c1 = go(AXC, 1);
+      out.arms.c6 = go([[1,'变01',1],[2,'e01',1],[5,'r1',1],[25,'a01',1]], 6);
+      // ---------- ③ amp 反向（把 if 改 false；**用 splice 摘整条会破坏 st.def.rules 的身份**，实测还原后不回原值） ----------
+      var aBak = amp.length ? amp[0].if : null;
+      try { if (amp.length) amp[0].if = "false"; out.arms.noAmp = go(AXA, 3); } finally { if (amp.length) amp[0].if = aBak; }
+      out.arms.backAmp = go(AXA, 3);
+      // ---------- ⑤ clear 反向（同法） ----------
+      var cBak = clr.length ? clr[0].if : null;
+      try { if (clr.length) clr[0].if = "false"; out.arms.revClear = go(AXC, 1); } finally { if (clr.length) clr[0].if = cBak; }
+      out.arms.backClear = go(AXC, 1);
+      out.restored = (amp.length ? amp[0].if === aBak : true) && (clr.length ? clr[0].if === cBak : true);
       if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
       if (bak.set == null) delete cfg.set; else cfg.set = bak.set;
       return JSON.stringify(out);
     })()`));
     const sh = o.shape;
-    const at = (arm, t) => (arm.wind || []).filter((x) => x[0] === t)[0] || [];
-    const dmgAt = (arm, t) => ((arm.dmg || []).filter((x) => x[0] === t)[0] || [])[2];
-    const shOk = sh.stacks >= 99 && sh.n === 1 && sh.chainMin === 6 && sh.eff === '风蚀效应'
-      && JSON.stringify(sh.skills) === JSON.stringify(['r1']);
-    // ② 主行为：25 拍仍 6 层、keep=1、直伤与 6 拍相同、DOT 6 跳
-    const m25 = at(o.arms.main, 25);
-    //   `fin` = [最终层数, until 是否为 Infinity(1/0), keep 印记(1/0)] —— 印记不在命中快照里，读运行结束的目标状态
-    const mainOk = m25[2] === 6 && (o.arms.main.fin || [])[0] === 6 && (o.arms.main.fin || [])[2] === 1
-      && dmgAt(o.arms.main, 25) === dmgAt(o.arms.main, 6) && dmgAt(o.arms.main, 6) > 0
-      && o.arms.main.dot.length === 6 && o.arms.main.dot.every((x) => x[0] === 25 && x[1] === 6);
-    // ③ 负臂（链 5）：25 拍那 3 层来自 C2 settleOnce（`until` 有限）、45 拍到期 ⇒ 0 层
-    const c5Ok = at(o.arms.c5, 25)[2] === 3 && at(o.arms.c5, 25)[3] === 0 && at(o.arms.c5, 45)[2] === 0;
-    const noR1Ok = at(o.arms.noR1, 25)[2] === 0;
-    // ⑥ 刷新不冲掉印记（30 拍仍 6 层、until 仍是 Infinity）
-    const refreshOk = at(o.arms.refresh, 30)[2] === 6 && (o.arms.refresh.fin || [])[2] === 1
-      && (o.arms.refresh.fin || [])[1] === 1;
-    // ⑤ 反向 + 还原
-    const revOk = at(o.arms.revKeep, 25)[2] === 0 && at(o.arms.backKeep, 25)[2] === 6;
-    c605 = !!shOk && mainOk && c5Ok && noR1Ok && refreshOk && revOk && o.restored;
-    n605 = "①形状 r1.applyStacks=" + sh.stacks + "、keep 规则=" + sh.n + "（chainMin=" + sh.chainMin
-      + "、skills=" + JSON.stringify(sh.skills) + "、name=" + sh.eff + "）"
-      + "｜②主行为 t=25 层数=" + JSON.stringify(m25) + "、收尾[层数,until∞,keep]=" + JSON.stringify(o.arms.main.fin)
-      + "、直伤 t6=" + dmgAt(o.arms.main, 6) + " t25=" + dmgAt(o.arms.main, 25)
-      + "、DOT 跳数=" + o.arms.main.dot.length
-      + "｜③负臂(链5) t=25=" + JSON.stringify(at(o.arms.c5, 25)) + "、t=45=" + JSON.stringify(at(o.arms.c5, 45))
-      + "｜④负臂(不放r1) t=25 层数=" + at(o.arms.noR1, 25)[2]
-      + "｜⑥刷新后 t=30=" + JSON.stringify(at(o.arms.refresh, 30))
-      + "｜⑤反向(摘 keep) t=25 层数=" + at(o.arms.revKeep, 25)[2] + "（还原 " + at(o.arms.backKeep, 25)[2] + "）"
+    const r1dmg = (arm) => ((arm.per || []).filter((x) => x[1] === 'r1')[0] || [])[2];
+    const r1stk = (arm) => ((arm.per || []).filter((x) => x[1] === 'r1')[0] || [])[3];
+    const shOk = sh.amp === 1 && sh.clr === 1 && String(sh.clrAdd) === "-1e9" && sh.clrIf.indexOf("chain < 6") >= 0
+      && sh.stacks >= 99 && sh.applyChainMin === 6;
+    // ② 基础清层：r1 之后（收尾）0 层；随后 a04 只加 1 层（= 从 0 开始，不是 4+1）
+    const lastStk = ((o.arms.c1.per || []).filter((x) => x[1] === 'a04').pop() || [])[3];
+    const clearOk = (o.arms.c1.fin || [])[0] === 1 && lastStk === 1;
+    // ③ amp：关掉它 ⇒ 伤害比 = 1 + 0.20×4（4 层）
+    const ratio = r1dmg(o.arms.backAmp) / (r1dmg(o.arms.noAmp) || 1);
+    //   4 层时：固有【以风刻痕留蚀】= 0.30 + 0.10×min(3,1) = 0.40；本条 amp = 0.20×4 = 0.80（同乘区相加）
+    const wantRatio = (1 + 0.40 + 0.80) / (1 + 0.40);
+    const ampOk = Math.abs(ratio - wantRatio) < 5e-3 && Math.abs(r1dmg(o.arms.backAmp) - r1dmg(o.arms.noAmp) * wantRatio) / (r1dmg(o.arms.noAmp) * wantRatio) < 0.01;
+    // ④ 六链覆盖：r1 补到上限 6、不清；t=25 只剩 settleOnce 的 3 层（自然到期生效）
+    const c6r1 = r1stk(o.arms.c6);
+    const c6late = ((o.arms.c6.per || []).filter((x) => x[0] === 25)[0] || [])[3];
+    const c6Ok = c6r1 === 6 && c6late === 3;
+    // ⑤ 反向 clear
+    const revOk = (o.arms.revClear.fin || [])[0] === 3 && (o.arms.backClear.fin || [])[0] === 1;
+    c605 = !!shOk && clearOk && ampOk && c6Ok && revOk && o.restored;
+    n605 = "①形状 amp=" + sh.amp + "/clear=" + sh.clr + "（add=" + sh.clrAdd + "、if=" + sh.clrIf + "）、"
+      + "r1.applyStacks=" + sh.stacks + "/applyChainMin=" + sh.applyChainMin
+      + "｜②基础清层(链1) 收尾=" + JSON.stringify(o.arms.c1.fin) + "、清层后 a04=" + (((o.arms.c1.per||[]).filter((x)=>x[1]==="a04").pop()||[])[3])
+      + "｜③amp 比值=" + ratio.toFixed(3) + "（须 " + wantRatio.toFixed(4) + " = (1+0.40+0.80)/(1+0.40)），还原后 r1=" + r1dmg(o.arms.backAmp)
+      + "｜④六链 r1 后层数=" + c6r1 + "（须 6）、t=25 层数=" + c6late + "（须 3 = 自然到期后 settleOnce）"
+      + "｜⑤反向(摘清层规则) 收尾层数=" + JSON.stringify(o.arms.revClear.fin) + "（还原 " + JSON.stringify(o.arms.backClear.fin) + "）"
       + "、逐项还原=" + o.restored;
   } catch (e) { n605 = "ERR " + e.message; }
-  add("C605", "卡提希娅C6看潮怒风哮之刃·附加至上限+不再清空风蚀(J-110/v559:target.keep)", c605, n605);
+  add("C605", "卡提希娅看潮怒风哮之刃·基础清层+每层20%·六链补上限不清空(J-110/v560)", c605, n605);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
