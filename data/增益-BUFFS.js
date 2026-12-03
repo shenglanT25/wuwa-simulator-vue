@@ -732,8 +732,21 @@ window.DATA_BUFFS = [
   { id:"qing_4c_trig", chr:"qing", onEffect:"集谐·偏移", realAttach:"self", dur:15, zone:"elem", elemType:"气动", value:0.10,
     name:"天傀劫煞首位触发·气动+10%(附加集谐偏移后15s)", who:"清宵" },
   // —— 清宵（气动·集谐主C）——
-  { id:"qing_set5",   chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", dur:15, zone:"elem", elemType:"气动", value:0.30, name:"清邪荡煞之心5件套·气动+30%(集谐偏移后15s)", who:"清宵" },
-  { id:"qing_set5c",  chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", dur:15, zone:"cdm",  value:0.20, name:"清邪荡煞之心5件套·爆伤+20%(集谐偏移后15s)", who:"清宵" },
+  // ★ v578（J-73 · 套装 `onEffect` 批 10；112 号 §7.99）：`qing_set5`/`qing_set5c` 触发面按原文收成「**穿戴者本人真附加那一拍**」。
+  //   原文（`data\声骸-套装.js` `qingxie` p5，逐字）：「**角色**为敌人添加【集谐·偏移】**时**，
+  //   自身暴击伤害提升20%，气动伤害提升30%，持续15秒。」
+  //   ⇒ ① 触发 = **穿戴者（清宵）本人真附加**那一拍；② 受益 = **自身**（`chr:"qing"` + 无 team/forChr，
+  //     命中遍「角色专属」分支只给清宵）；③ 刷新 = **每次真附加**各刷 15s。
+  //   「角色…时，自身…」在这套里 = **穿戴者本人**（不是"队伍中的任意角色"）—— 同句式在本库的既定口径有先例：
+  //     `xjtdzl` p3「**角色**施放声骸技能时，**自身**重击伤害加成…」= `wear:true` + 自身受益（v483 批，
+  //     `baseline-gen.mjs` 该处注释原话「主语是**穿戴者本人**」）；`rdzfzg`「角色获得护盾时，自身…」、
+  //     `mtyxzd`「角色获得护盾时，自身…」、`sxbazm`「角色共鸣能量为0时，自身…」同族。
+  //     ⚠ 与此对照：同角色的 `qing_c4_atk` 原文写的是「**队伍中的角色**附加…**该角色**攻击提升」（v571 = 跨角色 + 附加者本人），
+  //     `qing_4c_trig`（天傀劫煞）写的是「**自身**…为目标附加…时」（v577 = 本人）—— 三处原文主语不同，不可互抄。
+  //   旧写法 `onEffect` 无 `realAttach` ⇒ 读 `canApplyEffect(清宵,"集谐·偏移")` 恒真（`CHARS.effects` 就带它）
+  //     ⇒ **每一击**都开窗/续窗 + 「声明≠附加」（`skipEffects` 关掉附加时窗照开）。改法 = `realAttach:"self"`（v569 原语，引擎 0 行）。
+  { id:"qing_set5",   chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", realAttach:"self", dur:15, zone:"elem", elemType:"气动", value:0.30, name:"清邪荡煞之心5件套·气动+30%(集谐偏移后15s)", who:"清宵" },
+  { id:"qing_set5c",  chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", realAttach:"self", dur:15, zone:"cdm",  value:0.20, name:"清邪荡煞之心5件套·爆伤+20%(集谐偏移后15s)", who:"清宵" },
   { id:"qing_lock",   chr:"qing", skill:"a01", dur:15, zone:"deep", value:0.65, team:true, name:"心识锁定15层·伤害加深+65%(队友集谐干涉)", who:"清宵" },
   // v356 去双算：云琅「附加效应后气动+56%(2s)」由 weaponResoBuffs() 的 wp:qing:0 产生，
   //            「无视防御10%」由 wp:qing:top:def 产生；静态常驻副本（qing_wp/qing_wpdef）已删。

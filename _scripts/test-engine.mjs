@@ -34896,8 +34896,9 @@ ${INJ}
     const src612 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const cnt612 = (re) => (src612.match(re) || []).length;
     const W612 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
-    // ① 形状（★ v577 改口：`realAttach` 全库清单 = **8 条** —— v577 加 `qing_4c_trig`（天傀劫煞首位），由 C620 守行为）
-    const onlyOne = (o612.realIds || []).join(",") === "jyld_p5a_{chr},qing_4c_trig,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
+    // ① 形状（★ v578 改口：`realAttach` 全库清单 = **10 条** —— v577 加 `qing_4c_trig`（C620 守）、v578 加 `qing_set5`/`qing_set5c`（C621 守））
+    // ★ v578：+`qing_set5` / `qing_set5c`（清邪荡煞之心 p5「角色为敌人添加【集谐·偏移】时」）⇒ 8 条变 **10 条**
+    const onlyOne = (o612.realIds || []).join(",") === "jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
     const anchorA = cnt612(/Engine\.Buff\.realAttachHit = function \(b, ctx\) \{/g) === 1;
     const anchorB = cnt612(/if \(b\.onEffect && b\.realAttach\) \{/g) === 1;
     const anchorC = cnt612(/if \(!hasEff && !\(b\.onEffect && b\.realAttach\)\) continue;/g) === 1;
@@ -34920,7 +34921,7 @@ ${INJ}
     const guardWin = W612(o612.guard.win.filter((x) => String(x[0]).indexOf('mlhy_p3a') === 0 || String(x[0]).indexOf('mlhy_p3b') === 0));
     const guardOk = guardWin === "5-11,5-11";   // 千咲自己没附加 ⇒ 只有旧读法能开出这两条窗
     c612 = shapeOk && mainOk && staleOk && allyOk && noC4Ok && noApplyOk && guardOk;
-    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 jyld_p5a_{chr},qing_4c_trig,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
+    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
       + "｜②主臂(e01@1→@5/@25) 窗 " + mainWin + "（须 1-21）、同拍吃 " + JSON.stringify(o612.main.hits.map(function(h){ return h[3]; }))
       + "｜③旧记录(z31@1→@10/@30) 窗 " + staleWin + "（须 1-21）、带 " + JSON.stringify(o612.stale.hits.map(function(h){ return h[3]; }))
       + "｜④跨角色(丽贝卡 z31@1→露西 @3/@30) 窗 " + allyWin + "（须 1-21）、带 " + JSON.stringify(o612.ally.hits.map(function(h){ return h[3]; }))
@@ -35799,9 +35800,11 @@ ${INJ}
     const normalOk = nWin === "qing_4c_trig@25-40"
       && o620.normal.hits.map(hasQ).join(",") === "true,true,true"
       && Math.abs(o620.normal.hits[1][3] - o620.normal.hits[2][3]) < 1e-6;   // 带 buff 的两发同一数值
+    // ★ v578：`qing_set5`/`qing_set5c` 同批收口后，「三击全 skipEffects」臂里它们也不再补贴 ⇒
+    //   无 buff 基线由 7966.64 降到 **6363.887**（v577 时那两条还在补贴）。本条仍只断言「一点补贴都没有」。
     const skipAllOk = (o620.skipAll.win || []).length === 0
       && o620.skipAll.hits.map(hasQ).join(",") === "false,false,false"
-      && Math.abs(o620.skipAll.hits[1][3] - 7966.64) < 0.01;
+      && Math.abs(o620.skipAll.hits[1][3] - 6363.887) < 0.01;
     const skipFirstOk = o620.skipFirst.hits.map(hasQ).join(",") === "false,true,true"
       && o620.skipFirst.hits[0][3] < o620.normal.hits[0][3];
     const mateOk = o620.mate.hits.every(function(h){ return h[1] !== '赞妮' || !hasQ(h); });
@@ -35811,12 +35814,108 @@ ${INJ}
       + "｜②正常路径 窗 " + nWin + "（须 qing_4c_trig@25-40）、带 " + JSON.stringify(o620.normal.hits.map(hasQ))
       + "、a01 " + o620.normal.hits[1][3] + "／" + o620.normal.hits[2][3]
       + "｜③skipEffects 全关 窗 " + JSON.stringify(o620.skipAll.win) + "（须空）、带 "
-      + JSON.stringify(o620.skipAll.hits.map(hasQ)) + "、a01 " + o620.skipAll.hits[1][3] + "（须 7966.64）"
+      + JSON.stringify(o620.skipAll.hits.map(hasQ)) + "、a01 " + o620.skipAll.hits[1][3] + "（须 6363.887 = 三件全无补贴）"
       + "｜④部分附加 带 " + JSON.stringify(o620.skipFirst.hits.map(hasQ)) + "（须 false,true,true）、首击 "
       + o620.skipFirst.hits[0][3] + " < " + o620.normal.hits[0][3]
       + "｜⑤队友（赞妮）那不带你（须不带）";
   } catch (e) { n620 = "ERR " + e.message; }
   add("C620", "qing_4c_trig=天傀劫煞首位需清宵本人真附加(J-73/v577:realAttach self,声明≠附加)", c620, n620);
+
+  // ============================================================
+  //  C621 · v578（112 号 §7.99 · 套装 `onEffect` 批 10）：`qing_set5` / `qing_set5c`（清邪荡煞之心 p5）
+  //     ------------------------------------------------------------
+  //    原文（`data\声骸-套装.js` `qingxie` p5，逐字）：「**角色**为敌人添加【集谐·偏移】**时**，
+  //      自身暴击伤害提升20%，气动伤害提升30%，持续15秒。」
+  //      ⇒ ① 触发 = **穿戴者（清宵）本人真附加那一拍**；② 受益 = **自身**；③ 刷新 = 每次真附加各刷 15s。
+  //    「角色…时，自身…」= **穿戴者本人**，本库同句式先例：`xjtdzl` p3「角色施放声骸技能时，自身重击伤害加成…」
+  //      （v483 批，`wear:true` + 自身受益；`baseline-gen.mjs` 注释原话「主语是**穿戴者本人**」）、
+  //      `rdzfzg` / `mtyxzd`（角色获得护盾时，自身…）、`sxbazm`（角色共鸣能量为0时，自身…）。
+  //      ⚠ 反例对照（不可互抄）：`qing_c4_atk` 原文是「**队伍中的角色**附加…**该角色**攻击提升」（跨角色+附加者本人，v571）；
+  //      `qing_4c_trig` 是「**自身**…为目标附加…时」（本人，v577）。
+  //    旧写法 `onEffect` 无 `realAttach` ⇒ `canApplyEffect(清宵,"集谐·偏移")` 恒真 ⇒ 每击开窗 + 声明≠附加。
+  //    判据（每条都能被打红）：
+  //      ① 形状：两条都 `realAttach:"self"` + `onEffect:"集谐·偏移"` + `chr:"qing"` + `fromSet:"qingxie"` +
+  //         无 team/forChr；`qing_set5` = elem/气动/0.30/15s、`qing_set5c` = cdm/0.20/15s
+  //      ② 正常路径：`z11@1 / a01@5 / a01@25` ⇒ 两窗都 `25-40`、三击都带、`a01` 4399.049、`z11` 28959.749（改前逐位相同）
+  //      ③ **声明≠附加**：三击全 `skipEffects` ⇒ 两窗 `[]`、三击都不带、`a01` **3377.734**（改前 4181.274）
+  //      ④ 部分附加：首击 `skipEffects`、后续正常 ⇒ 首击不带（**21889.482**）、后两击带
+  //      ⑤ 受益面 = 清宵本人：队友（赞妮）那一发不带
+  //      ⑥ **触发人 = 穿戴者**：达妮娅（集谐模态）`a04@1` 真附加集谐·偏移，但窗 **`5-20`**（由清宵自己 `a01@5` 开）
+  //         —— 若按「队伍中的角色」读法，窗会从 **1** 起（1-16），本条即为此钉住
+  // ============================================================
+  let c621 = false, n621 = "";
+  try {
+    const o621 = JSON.parse(run(`(function(){
+      ['清宵','赞妮','达妮娅'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function mk(t,chr,sid,skip){ var r={t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; if(skip) r.skipEffects=true; return r; }
+      function isS(x){ return /^qing_set5c?$/.test(String(x)); }
+      function arm(cfgs, rows){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, m:cfg.mode, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ if (cfgs[c][k]===undefined) delete cfg[k]; else cfg[k]=cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var res = { win: (r.buffs||[]).filter(function(b){ return isS(b.id); }).map(function(b){ return [b.id,b.start,b.end]; }),
+          hits: (r.hits||[]).map(function(h){ return [h.t, h.chr, h.sid, Math.round(h.dmg*1000)/1000, (h.buffIds||[]).filter(isS)]; }) };
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['m','mode'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return res;
+      }
+      var N = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var QX = Object.assign({}, N, { set:'qingxie', chain:0 });
+      var DA = Object.assign({}, N, { set:'none', chain:0, mode:'集谐' });
+      var o = {};
+      o.d5  = (function(){ var b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if (x.id==='qing_set5') b=x; }); return b; })();
+      o.d5c = (function(){ var b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if (x.id==='qing_set5c') b=x; }); return b; })();
+      o.normal    = arm({ '清宵': QX }, [mk(1,'清宵','z11'), mk(5,'清宵','a01'), mk(25,'清宵','a01')]);
+      o.skipAll   = arm({ '清宵': QX }, [mk(1,'清宵','z11',true), mk(5,'清宵','a01',true), mk(25,'清宵','a01',true)]);
+      o.skipFirst = arm({ '清宵': QX }, [mk(1,'清宵','z11',true), mk(5,'清宵','a01'), mk(25,'清宵','a01')]);
+      o.mate      = arm({ '清宵': QX, '达妮娅': DA }, [mk(1,'达妮娅','a04'), mk(5,'清宵','a01')]);
+      o.qingMateZan = arm({ '清宵': QX, '赞妮': Object.assign({}, N, {chain:0}) }, [mk(1,'清宵','z11'), mk(4,'赞妮','a1')]);
+      return JSON.stringify(o);
+    })()`));
+    const W621 = (a) => (a || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
+    const hasS = (hit) => (hit[4] || []).length > 0;
+    const d5 = o621.d5 || {}, d5c = o621.d5c || {};
+    const shapeOk = d5.id === "qing_set5" && d5.chr === "qing" && d5.fromSet === "qingxie"
+      && d5.onEffect === "集谐·偏移" && d5.realAttach === "self" && Number(d5.dur) === 15
+      && d5.zone === "elem" && d5.elemType === "气动" && Math.abs(Number(d5.value) - 0.30) < 1e-9
+      && !d5.team && !d5.forChr
+      && d5c.id === "qing_set5c" && d5c.chr === "qing" && d5c.fromSet === "qingxie"
+      && d5c.onEffect === "集谐·偏移" && d5c.realAttach === "self" && Number(d5c.dur) === 15
+      && d5c.zone === "cdm" && Math.abs(Number(d5c.value) - 0.20) < 1e-9
+      && !d5c.team && !d5c.forChr;
+    const nWin = W621(o621.normal.win);
+    const normalOk = nWin === "qing_set5@25-40,qing_set5c@25-40"
+      && o621.normal.hits.every(hasS)
+      && Math.abs(o621.normal.hits[1][3] - 4399.049) < 0.01
+      && Math.abs(o621.normal.hits[0][3] - 28959.749) < 0.01;
+    const skipAllOk = (o621.skipAll.win || []).length === 0
+      && o621.skipAll.hits.every((h) => !hasS(h))
+      && Math.abs(o621.skipAll.hits[1][3] - 3377.734) < 0.01;
+    const skipFirstOk = o621.skipFirst.hits.map(hasS).join(",") === "false,true,true"
+      && Math.abs(o621.skipFirst.hits[0][3] - 21889.482) < 0.01;
+    const mateOk = o621.qingMateZan.hits.every((h) => h[1] !== '赞妮' || !hasS(h));
+    const trigWin = W621(o621.mate.win);
+    const casterOk = trigWin === "qing_set5@5-20,qing_set5c@5-20";   // 队友 t=1 附加**不**开窗
+    c621 = shapeOk && normalOk && skipAllOk && skipFirstOk && mateOk && casterOk;
+    n621 = "①形状 qing_set5=" + d5.realAttach + "/" + d5.zone + "/" + d5.value + " qing_set5c=" + d5c.realAttach + "/" + d5c.zone + "/" + d5c.value
+      + "（均 fromSet qingxie、无 team/forChr）"
+      + "｜②正常路径 窗 " + nWin + "（须各 25-40）、三击都带、" + o621.normal.hits[0][3] + " / " + o621.normal.hits[1][3]
+      + "｜③skipEffects 全关 窗 " + JSON.stringify(o621.skipAll.win) + "（须空）、a01 " + o621.skipAll.hits[1][3] + "（须 3377.734）"
+      + "｜④部分附加 带 " + JSON.stringify(o621.skipFirst.hits.map(hasS)) + "（须 false,true,true）、首击 " + o621.skipFirst.hits[0][3]
+      + "｜⑤队友那不带（须不带）"
+      + "｜⑥触发人=穿戴者：达妮娅 a04@1 附加后窗 " + trigWin + "（须 5-20；若从 1 起 = 跨角色读法）";
+  } catch (e) { n621 = "ERR " + e.message; }
+  add("C621", "qing_set5/set5c=清邪荡煞p5需清宵本人真附加(J-73/v578:realAttach self,角色=穿戴者)", c621, n621);
 
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
