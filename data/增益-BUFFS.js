@@ -386,7 +386,21 @@ window.DATA_BUFFS = [
   { id:"xmzs_p5b_卜灵", chr:"卜灵", fromSet:"xmzs", skills:["e11","变1"], dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
   { id:"xmzs_p5b_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", skills:["e11"], dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
   // 镜影流电之瞬（电磁）
-  { id:"jyld_p5a", chr:"*", fromSet:"jyld", onEffect:"电磁效应", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·自身导电+15%(15s)", who:"套装" },
+  // ★ v574（J-73 · 套装 `onEffect` 批 6；112 号 §7.95）：`jyld_p5a` 触发面按原文收口。
+  //   原文（`data\声骸-套装.js` `jyld` p5，逐字）：「**施加【电磁效应】后自身导电伤害提升**；
+  //   施放延奏技能时为下一个登场角色提供导电伤害加成。」⇒ 前半句 ① 触发 = **穿戴者本人**的施加；
+  //   ② 受益 = 本人（「自身」）；后半句是 `jyld_p5b`（`skill:"延1"` + `scope:"onfield"`），**本批不动**。
+  //   旧写法 `chr:"*"` + `fromSet` + `onEffect`（无 `wear`）= 触发读**整场单调集**：
+  //   · 队友施加也算（实测：漂泊者-导电 `e11@1` 附加电磁 ⇒ 穿 jyld 的心在 `a01@5` 就吃到 +15%）；
+  //   · 滞后一拍 + 永不闭合（15s 窗被后续每一击续开，实测窗末段 `25-40`）。
+  //   改法 = `wear:true`（施放者本人必须穿着这套）+ `realAttach:"self"`（那一笔的**声明者**必须是他本人）
+  //   + id 模板 `{chr}`（两名穿戴者各开各窗、互不刷新 —— v472 对 `wear:true` 条目的既定写法）。
+  //   ★ 穿戴者现状（三通路都查过，v477 同一结论）：卡网 `panels[].spec.set` **0 人** ／ 手写配装
+  //     `DATA_ECHO_CONFIG` **0 人** ／ `SET_BY_ELEM["导电"] = "xmzs"`（默认导电套是衔梦照世，不是本套）
+  //     ⇒ **当前 0 穿戴者**，本批改前改后数字均为**结构性 0**（baseline 1173/1173、指纹差 0）。
+  //   ⚠ 受益面仍是既有 `selfSetOnly` 口径（只给穿这套的人；两名穿戴者同时在场时两人都会吃到任一方的窗，
+  //     属该判据的既有近似，本批不改 —— 要按实例分账需动 `Engine.Damage.hit`，另批）。
+  { id:"jyld_p5a_{chr}", chr:"*", fromSet:"jyld", wear:true, onEffect:"电磁效应", realAttach:"self", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·自身导电+15%(15s)", who:"套装" },
   { id:"jyld_p5b", chr:"*", fromSet:"jyld", skill:"延1", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·延奏后下一位登场导电+15%", who:"套装", scope:"onfield" },
   // 斑驳粉饰之沫（聚爆）
   // v477：原文「角色为敌人添加【聚爆效应】时，**自身**获得下述效果：热熔伤害提升10%，持续15秒」（`:17`）
