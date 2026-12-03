@@ -5,11 +5,11 @@
  "canonKey": "露西",
  "elem": "衍射",
  "role": "主C/副C（",
- "generatedAt": "2026-12-02T14:44:54.955Z",
+ "generatedAt": "2026-12-03T15:06:30.019Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "2512e37",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "77d17b7797a037902d311c0073cd25610c053bc6360b8a08ac3aff437355554c",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -601,17 +601,18 @@
     },
     {
      "chain": 4,
-     "dmg": 22906.07,
+     "dmg": 24649.302,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 22906.07,
+       "dmg": 24649.302,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_c4_elem",
       "smwgzy_p1a_露西",
       "smwgzy_p1b_露西",
       "wp:露西:1",
@@ -621,17 +622,18 @@
     },
     {
      "chain": 5,
-     "dmg": 22906.07,
+     "dmg": 24649.302,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 22906.07,
+       "dmg": 24649.302,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_c4_elem",
       "lx_c5_util",
       "smwgzy_p1a_露西",
       "smwgzy_p1b_露西",
@@ -642,17 +644,18 @@
     },
     {
      "chain": 6,
-     "dmg": 45812.141,
+     "dmg": 49298.605,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 238.6,
-       "dmg": 45812.141,
+       "dmg": 49298.605,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lx_c4_elem",
       "lx_c5_util",
       "lx_c6_vulnH",
       "lx_c6_vulnZ",
@@ -667,7 +670,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=45812.141（共 2 档）"
+   "verifyNote": "链敏感：断点 c4=24649.302 / c6=49298.605（共 3 档）"
   },
   {
    "id": "case/露西/e11",

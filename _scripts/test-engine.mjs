@@ -25185,28 +25185,35 @@ ${INJ}
       && !/var c1 = echoCfg\(b\.chr\)/.test(html514);
     // ③④ 直调 isActive（链数由本次临时设置决定，尾部整键还原）
     const chainPrev = JSON.parse(run(`JSON.stringify({ lx: ECHO_CONFIG["露西"].chain, lb: ECHO_CONFIG["丽贝卡"].chain })`));
-    const on514 = (bid, evChr, applied, patch) => {
+    // ★ v569：`real` = 本事件真实附加账（`realAttach` 条目必须有它才可能成立）。
+    //   本臂测的是「归属门 / 链门按 owner」那一层，所以对 `lx_c4_elem` 要给出"真的附加了"；
+    //   不给 ⇒ 恒 false（本批新语义，由 x514 反向臂单独守）。
+    const on514 = (bid, evChr, applied, patch, real) => {
       const b = JSON.parse(run(`JSON.stringify((function(){ var x=null; (window.DATA_BUFFS||[]).forEach(function(y){ if(y.id===${JSON.stringify(bid)}) x=y; }); return x; })())`));
       const bb = Object.assign({}, b, patch || {});
+      const ra = real ? JSON.stringify({ names: real, by: real.map(function(){ return ""; }) }) : "null";
       return JSON.parse(run(`(function(){
         var b = ${JSON.stringify(bb)};
         var ctx = { ev: { t: 1, chr: ${JSON.stringify(evChr)}, skill: "z31" },
           axisChrs: new Set(["露西", "丽贝卡"]), targetState: {},
           appliedEffects: new Set(${JSON.stringify(applied)}),
+          evAttach: ${ra},
           cfg: function(c){ return ECHO_CONFIG[c] || {}; } };
         return JSON.stringify(Engine.Buff.isActive(b, ctx));
       })()`));
     };
     run(`ECHO_CONFIG["露西"].chain = 4; ECHO_CONFIG["丽贝卡"].chain = 2;`);
-    const a514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"]);          // 队友施加 + owner 4 链
-    const b514 = on514("lbk_c2_deep", "露西", ["骇破·偏移"]);           // 队友施加 + owner 2 链
-    const c514r = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], { chainOf: "*" });   // 反向：摘掉 chainOf
+    const a514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], null, ["骇破·偏移"]);      // 队友**真附加** + owner 4 链
+    const b514 = on514("lbk_c2_deep", "露西", ["骇破·偏移"]);           // 队友施加 + owner 2 链（未打标记，旧读法）
+    const x514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"]);          // ★ v569 反向：没有真实附加账 ⇒ 必须 off
+    const c514r = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], { chainOf: "*" }, ["骇破·偏移"]);   // 反向：摘掉 chainOf
     const d514r = on514("lbk_c2_deep", "露西", ["骇破·偏移"], { chainOf: "*" });
     run(`ECHO_CONFIG["露西"].chain = 0; ECHO_CONFIG["丽贝卡"].chain = 0;`);
-    const g514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"]);          // owner 0 链 ⇒ 必须 off
+    const g514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], null, ["骇破·偏移"]);   // owner 0 链 ⇒ 必须 off
     run(`ECHO_CONFIG["露西"].chain = ${chainPrev.lx}; ECHO_CONFIG["丽贝卡"].chain = ${chainPrev.lb};`);
     const chainBack = JSON.parse(run(`JSON.stringify({ lx: ECHO_CONFIG["露西"].chain, lb: ECHO_CONFIG["丽贝卡"].chain })`));
     const gateOk = a514.on === true && b514.on === true && g514.on === false
+      && x514.on === false && /本事件未附加/.test(x514.why || "")
       && c514r.on === false && d514r.on === false
       && /链数不足 0\/4/.test(c514r.why || "") && /链数不足 0\/2/.test(d514r.why || "")
       && chainBack.lx === chainPrev.lx && chainBack.lb === chainPrev.lb;
@@ -25263,7 +25270,7 @@ ${INJ}
       + `lbk_hb30 forChr=[${hb514 && (hb514.forChr || []).join("/")}]+无链门；全库「通配+chain」${sh514.wc.length} 条、`
       + `缺 chainOf / 非角色 ${sh514.bad.length} 条 = ${sh514.bad.join("/") || "无"}`
       + `｜②源码唯一出处 Engine.Buff.cfgOf：${srcOk}（isActive 读 _ck、旧 cfg(b.chr)/echoCfg(b.chr) 已无）`
-      + `｜③链门按 owner：露西 4 链+队友事件=${a514.on}、丽贝卡 2 链+队友事件=${b514.on}、owner 0 链=${g514.on}（须 false）`
+      + `｜③链门按 owner：露西 4 链+队友**真附加**=${a514.on}、无真实附加账=${x514.on}（须 false，${x514.why}）、丽贝卡 2 链+队友事件=${b514.on}、owner 0 链=${g514.on}（须 false）`
       + `｜④反向：摘 chainOf ⇒ ${c514r.on}/${d514r.on}（why=${c514r.why}）`
       + `｜⑤lbk_hb30 forChr：丽贝卡 ${lbkBare514.dmg.toFixed(3)}→${lbk514.dmg.toFixed(3)}（×${(lbk514.dmg / lbkBare514.dmg).toFixed(6)} = 1.4/1.1）、`
       + `赞妮 ${zanBare514.dmg.toFixed(3)}→${zan514.dmg.toFixed(3)}（须一位不变）`
@@ -34773,6 +34780,114 @@ ${INJ}
       + JSON.stringify(o611.skipOn.win) + "（须 1-17）"
       + "｜⑦附加拍自己吃到 " + selfOk;
   } catch (e) { n611 = "ERR " + e.message; }
+  // ============================================================
+  //  C612 · v569（J-73 · 套装 `onEffect` 批 1）：露西 C4 `lx_c4_elem` 的 `onEffect` = **本事件真附加**
+  //    ------------------------------------------------------------
+  //    原文（appfeng 1511 露西 C4「夜之城没有活着的传奇」，与 v478 J-35 同源）：
+  //      「**队伍中的角色**附加【骇破·偏移】**后**，使队伍中的角色全属性伤害加成提升20%，持续20秒。」
+  //    ⇒ 触发 = **本事件真的附加了骇破·偏移**（跨角色：任何队友都算）；受益 = 全队。
+  //    病根（v568 §4.1 实测）：旧读法 `appliedEffects.has("骇破·偏移")` = 本场有人附加过一次就**永久为真**
+  //      ⇒ ① 滞后一拍（施加那一击自己吃不到，实测 `start=12`）；② 永不闭合（20s 窗被后续每击续到 45）。
+  //    本批口径：**只改这一条**（数据打 `realAttach:true`，引擎 `Engine.Buff.realAttachHit` 只认
+  //      `ctx.evAttach`，该 ctx 只由晚判 `TL.lateTrig` 提供）；其余 12 条 `onEffect` 一字不动。
+  //    判据（每条都能被打红）：
+  //      ① 形状：全库 `realAttach` 条目**只有** `lx_c4_elem`；源码三处锚（`realAttachHit` 定义 /
+  //         isActive 早判 / lateTrig 族过滤）
+  //      ② 主臂（C4）：`e01@1` 真附加 → 普攻 `@5` / `@25`：窗 **`1-21`**（20s，改前 `12-45`）；
+  //         t=1 那一击 `buffIds` 就含它（**同拍吃**，改前 t=1 没有）；`@25` 不带
+  //      ③ 旧记录不续窗：`z31@1` 附加 → `@10` 带、`@30` 不带（窗仍 `1-21`）
+  //      ④ 跨角色：丽贝卡 `z31@1` 真附加 → 露西 `@3` 带、`@30` 不带（原文「队伍中的角色」）
+  //      ⑤ 链门：露西 C3（无 C4）⇒ `e01@1` 附加也不开（窗 `[]`）
+  //      ⑥ 没附加的击：纯普攻两拍 ⇒ `[]`
+  //      ⑦ 护栏（本批不外溢）：丽贝卡 C2 `lbk_c2_deep`（**未**打标记）仍按旧读法 ⇒ 窗 `10-70`
+  // ============================================================
+  let c612 = false, n612 = "";
+  try {
+    const o612 = JSON.parse(run(`(function(){
+      ['露西','丽贝卡'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function firstAtk(chr){
+        var db = window.DATA_SKILLS_DB[chr] || [];
+        for (var i=0;i<db.length;i++){ if (db[i].type === '普攻') return db[i].code; }
+        return null;
+      }
+      function arm(cfgs, rows){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ cfg[k] = cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var win = (r.buffs||[]).filter(function(b){ return /^(lx_c4_elem|lbk_c2_deep|lbk_hb30)$/.test(String(b.id)); })
+          .map(function(b){ return [b.id, b.start, b.end]; });
+        var hits = (r.hits||[]).map(function(h){
+          return [h.t, h.chr, h.sid,
+                  (h.buffIds||[]).indexOf('lx_c4_elem') >= 0,
+                  (h.buffIds||[]).filter(function(x){ return /^(lbk_c2_deep|lbk_hb30)$/.test(String(x)); }),
+                  (h.targetState && h.targetState['骇破·偏移'] && h.targetState['骇破·偏移'].until) || 0]; });
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, hits: hits };
+      }
+      var LP = firstAtk('露西'), RP = firstAtk('丽贝卡');
+      var L4 = { set:'none', chain:4, weapon:1, weaponName:'教学迅刀' };
+      var R0 = { set:'none', chain:0, weapon:1, weaponName:'教学迅刀' };
+      var out = {};
+      out.codes = { LP: LP, RP: RP };
+      out.realIds = (BUFFS||[]).filter(function(b){ return b.realAttach; }).map(function(b){ return b.id; });
+      out.main   = arm({ '露西': L4 }, [mk(1,'露西','e01'), mk(5,'露西',LP), mk(25,'露西',LP)]);
+      out.stale  = arm({ '露西': L4 }, [mk(1,'露西','z31'), mk(10,'露西',LP), mk(30,'露西',LP)]);
+      out.ally   = arm({ '露西': L4, '丽贝卡': R0 }, [mk(1,'丽贝卡','z31'), mk(3,'露西',LP), mk(30,'露西',LP)]);
+      out.noC4   = arm({ '露西': { set:'none', chain:3, weapon:1, weaponName:'教学迅刀' } }, [mk(1,'露西','e01'), mk(3,'露西',LP)]);
+      out.noApply= arm({ '露西': L4 }, [mk(1,'露西',LP), mk(3,'露西',LP)]);
+      out.guard  = arm({ '丽贝卡': { set:'none', chain:2, weapon:1, weaponName:'教学迅刀' } },
+                       [mk(1,'丽贝卡','z31'), mk(10,'丽贝卡',RP), mk(40,'丽贝卡',RP)]);
+      return JSON.stringify(out);
+    })()`));
+    const src612 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt612 = (re) => (src612.match(re) || []).length;
+    const W612 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
+    // ① 形状
+    const onlyOne = (o612.realIds || []).length === 1 && o612.realIds[0] === 'lx_c4_elem';
+    const anchorA = cnt612(/Engine\.Buff\.realAttachHit = function \(b, ctx\) \{/g) === 1;
+    const anchorB = cnt612(/if \(b\.onEffect && b\.realAttach\) \{/g) === 1;
+    const anchorC = cnt612(/if \(!hasEff && !\(b\.onEffect && b\.realAttach\)\) continue;/g) === 1;
+    const shapeOk = onlyOne && anchorA && anchorB && anchorC;
+    // ② 主臂
+    const mainWin = W612(o612.main.win.filter((x) => x[0] === 'lx_c4_elem'));
+    const mainOk = mainWin === "1-21" && o612.main.hits.length === 3
+      && o612.main.hits[0][3] === true && o612.main.hits[1][3] === true && o612.main.hits[2][3] === false;
+    // ③ 旧记录不续窗
+    const staleWin = W612(o612.stale.win.filter((x) => x[0] === 'lx_c4_elem'));
+    const staleOk = staleWin === "1-21" && o612.stale.hits[1][3] === true && o612.stale.hits[2][3] === false;
+    // ④ 跨角色
+    const allyWin = W612(o612.ally.win.filter((x) => x[0] === 'lx_c4_elem'));
+    const allyOk = allyWin === "1-21" && o612.ally.hits[1][3] === true && o612.ally.hits[2][3] === false;
+    // ⑤ 链门 / ⑥ 没附加（`lbk_hb30` 等未打标记条目由旧读法开窗，本臂只看 `lx_c4_elem`）
+    const lxWinOf = (arm) => W612((arm.win || []).filter((x) => x[0] === 'lx_c4_elem'));
+    const noC4Ok = lxWinOf(o612.noC4) === "" && o612.noC4.hits.every((h) => h[3] === false);
+    const noApplyOk = lxWinOf(o612.noApply) === "" && o612.noApply.hits.every((h) => h[3] === false);
+    // ⑦ 护栏：未打标记的 lbk_c2_deep 仍 10-70
+    const guardOk = W612(o612.guard.win.filter((x) => x[0] === 'lbk_c2_deep')) === "10-70"
+      && (o612.guard.hits[2][4] || []).indexOf('lbk_c2_deep') >= 0;
+    c612 = shapeOk && mainOk && staleOk && allyOk && noC4Ok && noApplyOk && guardOk;
+    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须仅 lx_c4_elem）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
+      + "｜②主臂(e01@1→@5/@25) 窗 " + mainWin + "（须 1-21）、同拍吃 " + JSON.stringify(o612.main.hits.map(function(h){ return h[3]; }))
+      + "｜③旧记录(z31@1→@10/@30) 窗 " + staleWin + "（须 1-21）、带 " + JSON.stringify(o612.stale.hits.map(function(h){ return h[3]; }))
+      + "｜④跨角色(丽贝卡 z31@1→露西 @3/@30) 窗 " + allyWin + "（须 1-21）、带 " + JSON.stringify(o612.ally.hits.map(function(h){ return h[3]; }))
+      + "｜⑤链3 窗 " + JSON.stringify(o612.noC4.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
+      + "｜⑥纯普攻 窗 " + JSON.stringify(o612.noApply.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
+      + "｜⑦护栏 lbk_c2_deep 窗 " + W612(o612.guard.win.filter((x) => x[0] === 'lbk_c2_deep')) + "（须 10-70，未打标记=旧读法）";
+  } catch (e) { n612 = "ERR " + e.message; }
+  add("C612", "露西C4的onEffect=本事件真附加(J-73/v569:旧记录不续窗.跨角色.其余12条不动)", c612, n612);
+
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
   add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);

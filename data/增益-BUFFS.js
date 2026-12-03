@@ -771,7 +771,14 @@ window.DATA_BUFFS = [
   //     队友（丽贝卡）施加骇破不会给她开窗 = **少算**（v477 §7-1 登记）。
   //     改通配后**必须**声明 `chainOf:"露西"`：本条目是**露西的**共鸣链 C4 条款，链门要读**她**的链数 ——
   //     读 `b.chr`（`"*"`）会得到 `cfg("*") = {}` ⇒ `0 < 4` 恒假 ⇒ 条目**直接失效**（第三层坑，v478 J-35）。
-  { id:"lx_c4_elem", chr:"*", chainOf:"露西", chain:4, onEffect:"骇破·偏移", dur:20, zone:"elem", elemType:"ALL", value:0.20, name:"露西4链·附加骇破偏移后全队全属性伤害+20%(20s)", who:"露西", scope:"team" },
+  //   ★ v569（J-73 · 套装 `onEffect` 批 1）：**唯一**带 `realAttach:true` 的条目 ——
+  //     `onEffect` 改为只认「**本事件真的附加了【骇破·偏移】**」（引擎 `Engine.Buff.realAttachHit`，
+  //     由晚判 pass `TL.lateTrig` 供 `ctx.evAttach`；早判恒 false ⇒ 不会用整场单调集开窗）。
+  //     病根（v568 §4.1 实测）：旧读法 = `appliedEffects.has("骇破·偏移")`（本场有人附加过一次就永久为真）
+  //     ⇒ ① 滞后一拍（施加那一击自己吃不到，实测 start=12）；② 永不闭合（20s 窗被后续每一击续到 45）。
+  //     本批口径：**只改这一条**；其余 12 条 `onEffect`（丽贝卡 C2/`lbk_hb30` 等）一字不动，
+  //     "全局切换读法"留给各自的批（112 号 §7.89 分类表）。
+  { id:"lx_c4_elem", chr:"*", chainOf:"露西", chain:4, onEffect:"骇破·偏移", realAttach:true, dur:20, zone:"elem", elemType:"ALL", value:0.20, name:"露西4链·附加骇破偏移后全队全属性伤害+20%(20s)", who:"露西", scope:"team" },
   // 露西6链：目标（有骇破偏移/干涉）受到重击伤害+40%、骇破伤害+60%
   { id:"lx_c6_vulnZ",chr:"露西", chain:6, skill:"任意", type:"重击", dur:999, zone:"vuln", value:0.40, name:"露西6链·目标受到重击伤害提升40%", who:"露西" },
   { id:"lx_c6_vulnH",chr:"露西", chain:6, skill:"任意", dur:999, zone:"vuln", value:0.60, name:"露西6链·目标受到骇破伤害提升60%", who:"露西" },

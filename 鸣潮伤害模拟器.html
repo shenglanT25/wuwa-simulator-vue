@@ -3333,6 +3333,31 @@
       return null;
     };
 
+    /* ★ v569（J-73 · 套装 `onEffect` 批 1；112 号 §7.90）：
+       `realAttach:true` 条目的 `onEffect` **只认「本事件真实附加账」**（`ctx.evAttach`，只由晚判
+       pass `TL.lateTrig` 传入）；早判（`TL.triggerBuffs`）不传 ⇒ 该条恒 false（不会用整场单调集开窗）。
+       为什么只给这一条打标记、不全局切换读法（本批口径）：其余 12 条 `onEffect` 的语义核定见
+       `_work\v568-onEffect静态触发核查.md`，各自按批次处理；本批唯一用户 = `lx_c4_elem`（露西 C4）。
+       归属：`by` 空串 = 施放者本人；带值 = 那一笔的声明者（`floor` 步写**声明者**）。
+       原文「**队伍中的角色**附加【骇破·偏移】后…」= 跨角色 ⇒ 默认不校验 `by`；
+       将来若要「本人施加」（原文主语是穿戴者），数据侧写 `realAttach:"self"`（本批不用，避免造空档）。 */
+    Engine.Buff.realAttachHit = function (b, ctx) {
+      const _ra = ctx && ctx.evAttach;
+      if (!_ra || !_ra.names || !_ra.names.length) return false;
+      const want = String((b && b.onEffect) || '');
+      if (!want) return false;
+      for (let k = 0; k < _ra.names.length; k++) {
+        if (String(_ra.names[k]) !== want) continue;
+        if (b.realAttach === 'self') {
+          const by = (_ra.by && _ra.by[k] != null) ? String(_ra.by[k]) : '';
+          const ev = (ctx && ctx.ev) || {};
+          if (by && !chrSame(by, ev.chr)) continue;
+        }
+        return true;
+      }
+      return false;
+    };
+
     Engine.Buff.isActive = function (b, ctx) {
       const cfg = ctx.cfg || function () { return {}; };
       if (b.chain) {
@@ -3391,6 +3416,15 @@
       }
       if (b.onEffect === "*") {        // 武器「附加效应」：任意效应已施加即可
         return (ctx.appliedEffects && ctx.appliedEffects.size) ? { on: true, why: '' } : { on: false, why: '尚未附加任何效应' };
+      }
+      // ★ v569：`realAttach` 条目（本批唯一 = `lx_c4_elem`）在**早判**就返回 false ——
+      //   它的窗口只能由晚判 `TL.lateTrig` 开（那时本事件的真实附加账才完整）。
+      //   ⚠ 放在 skill 判据之前：这几条不按"技能类型"触发，按"本事件真附加"。
+      if (b.onEffect && b.realAttach) {
+        if (!(b.chr === '*' || chrSame(b.chr, ev.chr))) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
+        return Engine.Buff.realAttachHit(b, ctx)
+          ? { on: true, why: '' }
+          : { on: false, why: '本事件未附加 ' + b.onEffect };
       }
       const sk = (b.skill === undefined || b.skill === null || b.skill === '') ? '任意' : b.skill;
       const SKILL_TRIG_TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "效应", "治疗"];
@@ -8269,14 +8303,17 @@
       let n = 0;
       for (let i = 0; i < allBuffs.length; i++) {
         let b = allBuffs[i];
-        if (!b || !b.onAny || !b.onAny.length || !b.dur) continue;
+        // ★ v569：`realAttach` 条目（`onEffect` 族，无 `onAny`）也走这一道 —— 它们的窗口只能由晚判开。
+        if (!b || !b.dur) continue;
         let hasEff = false;
-        for (let k = 0; k < b.onAny.length; k++) {
-          // ★ v567：`offset:` 也在这一道（它同样只认真实附加账，早判读不到本拍的账）
-          const _sp = String(b.onAny[k] || "");
-          if (_sp.indexOf("effect:") === 0 || _sp.indexOf("offset:") === 0) { hasEff = true; break; }
+        if (b.onAny && b.onAny.length) {
+          for (let k = 0; k < b.onAny.length; k++) {
+            // ★ v567：`offset:` 也在这一道（它同样只认真实附加账，早判读不到本拍的账）
+            const _sp = String(b.onAny[k] || "");
+            if (_sp.indexOf("effect:") === 0 || _sp.indexOf("offset:") === 0) { hasEff = true; break; }
+          }
         }
-        if (!hasEff) continue;
+        if (!hasEff && !(b.onEffect && b.realAttach)) continue;
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // 三态「强制不触发」：本行关掉就别开
         // id 模板实例化 + 实例归属：与 `triggerBuffs` 同一处口径（`buffIdOf` 唯一出处）
         const _bid = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
