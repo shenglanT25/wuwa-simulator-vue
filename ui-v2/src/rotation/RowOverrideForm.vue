@@ -1,16 +1,26 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BlazeControls from './BlazeControls.vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
 import ResourceRuleEditor from './ResourceRuleEditor.vue'
+import { mergeResourceDraft, resourceDraft } from './resourceDraft.js'
 
-const props = defineProps({ row: Object, settings: Object, apply: Function, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
+const props = defineProps({ row: Object, settings: Object, apply: Function, saveResources: Function,
+  resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
 const draft = ref({})
 const error = ref('')
+const resourceError = ref('')
+const resourceStatus = ref('')
+const resourceEdits = computed(() => resourceDraft(draft.value))
+watch(resourceEdits, () => { resourceError.value = '' }, { flush: 'sync' })
+const trackedEdits = computed(() => mergeResourceDraft(props.row, resourceEdits.value).resourceOverrides ?? props.row.resourceOverrides)
 const overrides = computed(() => draft.value.buffStates ?? props.settings.states)
 const resource = computed(() => props.settings.resource)
 const manualResource = ref(Number(props.row.res) > 0)
+watch(() => props.row.res, value => {
+  if (!Object.hasOwn(draft.value, 'res')) manualResource.value = Number(value) > 0
+})
 const conditionText = computed(() => Object.entries(props.row.cond ?? {}).map(([key, value]) => `${key}=${value}`).join(' '))
 const flags = [
   ['flag', '满足前置／条件'], ['skipBuffs', '关闭本行触发的 Buff'],
@@ -23,11 +33,28 @@ function toggleResource(event) {
   draft.value.res = manualResource.value ? String(Math.max(1, Math.min(cap, used || cap))) : '0'
 }
 
+function saveResourceEdits(sameSkill) {
+  resourceStatus.value = ''
+  const edits = resourceEdits.value
+  if (resource.value.blaze && edits.spend === '') {
+    resourceError.value = '请填写手动消耗量，或切换为自动'
+    return
+  }
+  const result = props.saveResources(edits, sameSkill)
+  resourceError.value = result.error ?? ''
+  if (resourceError.value || !result.count) return
+  if (Object.hasOwn(resourceEdits.value, 'res')) manualResource.value = Number(resourceEdits.value.res) > 0
+  for (const key of Object.keys(resourceEdits.value)) delete draft.value[key]
+  resourceStatus.value = sameSkill ? `已应用到 ${result.count} 行并重算` : '已应用到本行并重算'
+}
+
 function submit() {
-  error.value = props.apply(draft.value)
+  error.value = props.apply(mergeResourceDraft(props.row, draft.value))
   if (!error.value) {
-    if ('res' in draft.value) manualResource.value = Number(draft.value.res) > 0
+    if (Object.hasOwn(draft.value, 'res')) manualResource.value = Number(draft.value.res) > 0
     draft.value = {}
+    resourceError.value = ''
+    resourceStatus.value = ''
   }
 }
 </script>
@@ -60,7 +87,7 @@ function submit() {
           </label>
         </div>
         <TrackedResource v-if="settings.trackedResource" :rule="settings.trackedResource" :record="settings.resourceRecord"
-          :overrides="draft.resourceOverrides ?? row.resourceOverrides ?? {}" @change="draft.resourceOverrides = $event" />
+          :overrides="trackedEdits" @change="(key, value) => (draft.resourceOverrides ??= {})[key] = value" />
         <p v-else-if="resource.shaoguang">自动沿用本轴累积。手填 1–{{ resource.cap }} 层会替换当时的累积，再按手填量计入倍率并扣除。留空或填 0 恢复自动。此技能不读取「消耗」列。</p>
         <template v-else-if="resource.blaze">
           <BlazeControls :before="Object.hasOwn(draft, 'blazeBefore') ? draft.blazeBefore : row.blazeBefore"
@@ -72,9 +99,16 @@ function submit() {
           <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
           <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
         </template>
-        <ResourceRuleEditor v-if="settings.trackedResource?.unknownGain && resourceRules" :skill="row.skill" :rules="resourceRules" :apply="applyResourceRules" />
+        <div class="resource-save">
+          <button type="button" :disabled="!Object.keys(resourceEdits).length" @click="saveResourceEdits(false)">保存资源到本行</button>
+          <button type="button" :disabled="!Object.keys(resourceEdits).length" @click="saveResourceEdits(true)">保存资源到同技能行</button>
+        </div>
+        <p>同技能行仅指当前方案内同一角色、同一技能的已有行。</p>
+        <p v-if="resourceError" role="alert" class="row-settings-error">{{ resourceError }}</p>
+        <p v-else-if="resourceStatus && !Object.keys(resourceEdits).length" role="status">{{ resourceStatus }}</p>
         <slot v-if="resource.shaoguang || resource.blaze" />
       </fieldset>
+      <ResourceRuleEditor v-if="settings.trackedResource?.unknownGain && resourceRules" :skill="row.skill" :rules="resourceRules" :apply="applyResourceRules" />
       <fieldset>
         <legend>前置与条件</legend>
         <div class="row-inputs">
@@ -113,5 +147,7 @@ label { display: grid; gap: .15rem; margin-block: .25rem; font-size: .85rem; }
 input:not([type=checkbox]) { width: 100%; min-width: 0; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: .35rem; }
 .row-check { display: flex; align-items: center; gap: .35rem; }
 p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
+.resource-save { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .6rem .25rem; }
+.resource-save button { min-height: 36px; }
 .row-settings-error { color: var(--danger, #ff9e95); }
 </style>

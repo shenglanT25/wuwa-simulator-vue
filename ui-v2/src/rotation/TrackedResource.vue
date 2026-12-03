@@ -1,9 +1,6 @@
 <script setup>
-const props = defineProps({ rule: Object, record: Object, overrides: Object })
+defineProps({ rule: Object, record: Object, overrides: Object })
 const emit = defineEmits(['change'])
-function change(key, value) {
-  emit('change', { ...props.overrides, [key]: value })
-}
 </script>
 
 <template>
@@ -11,11 +8,11 @@ function change(key, value) {
     <h4>{{ rule.label }} · 排轴资源试算</h4>
     <div v-for="[key, label, fallback] in [['before', '释放前资源', record?.before ?? rule.minimum], ['spend', '释放后消耗', rule.consumption]]" :key="key">
       <label>{{ label }}
-        <select :value="overrides?.[key] == null ? 'auto' : 'manual'" @change="change(key, $event.target.value === 'auto' ? null : fallback)">
+        <select :value="overrides?.[key] == null ? 'auto' : 'manual'" @change="emit('change', key, $event.target.value === 'auto' ? null : fallback)">
           <option value="auto">自动</option><option value="manual">手动</option>
         </select>
       </label>
-      <input v-if="overrides?.[key] != null" :aria-label="label + '手填点数'" type="number" min="0" :max="rule.cap" step="1" :value="overrides[key]" @input="change(key, $event.target.value === '' ? '' : Number($event.target.value))">
+      <input v-if="overrides?.[key] != null" :aria-label="label + '手填点数'" type="number" min="0" :max="rule.cap" step="1" :value="overrides[key]" @input="emit('change', key, $event.target.value === '' ? '' : Number($event.target.value))">
     </div>
     <p v-if="rule.minimum">旋音要求超过 50 点，整数试算自动补至 {{ rule.minimum }} 点，自动扣 {{ rule.consumption }} 点。</p>
     <template v-if="record">

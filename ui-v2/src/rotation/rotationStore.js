@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { selectDamageRows } from '../engine/selectors.js'
 import { getRowSettings, parseRowOverrides } from '../engine/bridge.js'
+import { mergeResourceDraft, parsedResourceFields, resourceDraft } from './resourceDraft.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
@@ -95,18 +96,37 @@ export function createRotationStore({ current, replaceRows, error }) {
     return { row, settings: getRowSettings(input, index, result) }
   }
 
-  function applyRowOverrides(key, draft) {
-    const input = current.value?.input
+  function applyOverrides(key, draft, resourceScope) {
+    const state = current.value
+    const input = state?.input
     const index = input?.rows.findIndex(row => keyOf(row) === key) ?? -1
-    if (index < 0 || input.rows[index].skill === enterSkill) return '此行无法编辑覆盖项'
-    if (!Object.keys(draft).length) return ''
+    if (index < 0 || input.rows[index].skill === enterSkill) return { error: '此行无法编辑覆盖项' }
+    if (!Object.keys(draft).length) return { count: 0 }
+    const source = input.rows[index]
+    const member = state.members.find(member => member.key === source.chr || member.name === source.chr)
+    const actors = new Set([source.chr, member?.key, member?.name])
+    let count = 0
     try {
-      const updated = parseRowOverrides(input, index, draft)
-      keys.set(updated, key)
-      return replaceRows(input.rows.map((row, i) => i === index ? updated : row)) ? '' : error.value
+      const rows = input.rows.map((row, i) => {
+        if (i !== index && (resourceScope !== 'skill' || row.skill !== source.skill || !actors.has(row.chr))) return row
+        const parsed = parseRowOverrides(input, i, resourceScope ? mergeResourceDraft(row, draft) : draft)
+        const updated = resourceScope ? { ...row, ...parsedResourceFields(parsed, draft) } : parsed
+        keys.set(updated, keyOf(row))
+        count++
+        return updated
+      })
+      return replaceRows(rows) ? { count } : { error: error.value }
     } catch (cause) {
-      return cause.message
+      return { error: cause.message }
     }
+  }
+
+  function applyRowOverrides(key, draft) {
+    return applyOverrides(key, draft).error ?? ''
+  }
+
+  function saveRowResources(key, draft, sameSkill) {
+    return applyOverrides(key, resourceDraft(draft), sameSkill ? 'skill' : 'row')
   }
 
   function insertAfter(key, marker = false) {
@@ -145,5 +165,5 @@ export function createRotationStore({ current, replaceRows, error }) {
     return replaceRows(sorted(next))
   }
 
-  return { rows, edit, appendSkill, updateRow, inspectSettings, applyRowOverrides, insertAfter, sortByTime, copySegment }
+  return { rows, edit, appendSkill, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }
 }

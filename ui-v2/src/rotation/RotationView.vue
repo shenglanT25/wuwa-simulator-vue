@@ -146,7 +146,8 @@ function sort() {
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
       <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
-        :zone-labels="zoneLabels" :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)">
+        :zone-labels="zoneLabels" :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)"
+        :save-resources="(draft, sameSkill) => rotation.saveRowResources(inspectedKey, draft, sameSkill)">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>
