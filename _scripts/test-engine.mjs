@@ -29624,9 +29624,13 @@ ${INJ}
   //      ③ 无千咲：羽誓 **0 层**、不吃、伤害回到低值 —— 「实际附加」不能凭空产生
   //      ④ 目标已有层数 ≠ 附加：t=5.6 时目标身上有 **3 层虚湮**（恒守之誓 deep=1.30 为证），
   //         但羽誓窗口（4s）早过期 ⇒ z21 这一击 **不吃** 羽誓 —— 「读到目标有层数」不算「本次附加」
-  //      ⑤ 源码：`_evAttach` 只有**一个**收集点（`_applyTargetStep` 的 `add > 0` 门槛）、
-  //         每个事件开头 `Mech.attachClear()` 一处清零、`when.effAny`/`when.applied` 各一处读取；
+  //      ⑤ 源码：`_evAttach` 的收集点（`_applyTargetStep` 的 `add > 0` 门槛）＋ 每个事件开头
+  //         `Mech.attachClear()` 一处清零、`when.effAny`/`when.applied` 各一处读取；
   //         数据侧羽誓规则 = `phase:"after"`（pre 档按队伍顺序执行，读它会把结果挂在队伍排序上）
+  //    ★ v564（J-73 案例 C）：收集点从 2 处变 3 处 —— 新增 `Mech.attachPush`（引擎侧附加的记账入口，
+  //      调用点在 `_settleOnce` 消费块，卡提希娅 C2 那笔 +3）。本条判据随之改口（**不是放宽**）：
+  //      计数 2 → 3，并补两条**结构锚**（入口三笔齐 + 调用点在 `appliedEffects.add` 之后），
+  //      行为面由 C608 守（真实消费者 = 秧秧·玄翎 C6 止如槁木）。
   //    口径：`r.buffs` 的 `yy_gy_yushi` 值是 **1 层 0.25**（`stack.羽誓`），末次事件命中**之前**的快照
   //      ⇒ 观测行自己那一层不计入（D149/D301 同源）。
   // ============================================================
@@ -29667,20 +29671,27 @@ ${INJ}
     // ★ v541（J-108）：`add > 0` 的门从单行变成块（里面还要写归属者 `_evAttachBy`），判据同步：
     //   「`_evAttach.push` 必须在 `if (add > 0)` 的块内」。
     const gate560 = /if \(add > 0\) \{\s*const _by =[\s\S]{0,200}?_evAttach\.push\(String\(name\)\);/.test(src560);
+    // ★ v564（J-73 案例 C）：第 3 处收集点 = `Mech.attachPush`（引擎侧附加的记账入口）——
+    //   判据两条：① 入口把三笔账一起写（`_evAttach` / `_evAttachBy` / `_evReal`）；
+    //            ② 调用点在 `_settleOnce` 消费块、且排在 `appliedEffects.add(_pend.effect)` 之后（顺序 = 语义）。
+    const pushFn560 = /attachPush: function \(name, by\) \{[\s\S]{0,400}?_evAttach\.push\(nm\);[\s\S]{0,200}?_evAttachBy\.push\(by == null \? "" : String\(by\)\);[\s\S]{0,200}?_evReal\.push\(nm\);/.test(src560);
+    const callPush560 = /appliedEffects\.add\(_pend\.effect\);[\s\S]{0,1600}?if \(Mech\.attachPush\) Mech\.attachPush\(_pend\.effect, ""\);/.test(src560);
     const after560 = dsrc560.indexOf('on: "hit", phase: "after", anyChr: true, when: { effAny: ["虚湮效应"] }, icd: 1,') >= 0;
     c560 = eq560(o.a.v, 0.50) && o.a.zHas
       && eq560(o.b.v, 0.75) && o.b.zHas && o.b.zDmg > o.a.zDmg
       && eq560(o.c.v, 0) && !o.c.zHas && o.c.zDmg < o.a.zDmg
       && eq560(o.d.v, 0) && !o.d.zHas && eq560(o.d.deep, 1.30)
-      && push560 === 2 && clr560 === 1 && rdA560 === 1 && rdB560 === 1 && gate560 && after560;
+      && push560 === 3 && clr560 === 1 && rdA560 === 1 && rdB560 === 1 && gate560
+      && pushFn560 && callPush560 && after560;
     n560 = "①千咲C0：羽誓=" + o.a.v.toFixed(4) + "（" + Math.round(o.a.v/0.25) + " 层）、末次 z21 吃=" + o.a.zHas
       + "、z21 " + o.c.zDmg.toFixed(6) + "(无千咲) → " + o.a.zDmg.toFixed(6)
       + "｜②千咲C4(ICD 1s)：" + o.b.v.toFixed(4) + "（" + Math.round(o.b.v/0.25) + " 层）、z21 " + o.b.zDmg.toFixed(6)
       + "｜③无千咲：羽誓=" + o.c.v.toFixed(4) + "、吃=" + o.c.zHas + "、z21 " + o.c.zDmg.toFixed(6)
       + "｜④已有层数≠附加（t=5.6 目标 3 层虚湮 deep=" + o.d.deep.toFixed(2) + "）：羽誓=" + o.d.v.toFixed(4)
       + "、z21 吃=" + o.d.zHas
-      + "｜⑤源码：_evAttach 收集点 " + push560 + " 处、attachClear " + clr560 + " 处、effAny/applied 各 " + rdA560 + "/" + rdB560
-      + " 处、add>0 门槛=" + gate560 + "、羽誓规则 phase=after=" + after560;
+      + "｜⑤源码：_evAttach 收集点 " + push560 + " 处（target 步/补层/attachPush）、attachClear " + clr560 + " 处、effAny/applied 各 " + rdA560 + "/" + rdB560
+      + " 处、add>0 门槛=" + gate560 + "、attachPush 三笔齐=" + pushFn560 + "、调用点在 appliedEffects.add 之后=" + callPush560
+      + "、羽誓规则 phase=after=" + after560;
   } catch (e) { n560 = "ERR " + e.message; }
   add("C560", "target实际附加对触发可见(J-72/v505)", c560, n560);
 
@@ -34276,6 +34287,108 @@ ${INJ}
       + "｜⑥反向 B（窗口改 7 链）t=2 " + at2(o.revChain).length + " 行（还原 " + at2(o.backChain).length + "）、逐项还原=" + o.restored;
   } catch (e) { n607 = "ERR " + e.message; }
   add("C607", "卡提希娅C2主动结算×C6满层再附加(J-110/v562:C2那笔+3也进C6窗口, 与applyEffects同口径)", c607, n607);
+
+  // ============================================================
+  //  C608 · v564（J-73 案例 C）：卡提希娅 C2 布防消费那笔 +3 的附加，要进**逐事件附加账**
+  //    （`_evAttach` / `_evAttachBy` / `_evReal`），否则「附加【X效应】后…」类条件结构性漏认。
+  //    缺口（v563 报告 §2 表 P4 行实测）：C2 那笔附加写在引擎侧（`_settleOnce` 消费块，跑在 `TL.applyEffects`
+  //    **之后**），只写了整场单调集 `appliedEffects`（⇒ `onAny:effect:` / `onEffect` 看得见），**没写 `_evAttach`**
+  //    ⇒ `when.effAny` / `when.applied`（「附加【X效应】后…」）看不见 —— 与案例 A（环境补层只写 `_evAttach`）
+  //    正好相反的不对称；同一笔真实附加在两个触发面给出相反答案（与 v562 C607④ 同型的口径不统一）。
+  //    生产消费者（本条的靶）= 秧秧·玄翎 C6【止如槁木】：「附近队伍中的角色为目标附加【霜渐/聚爆/电磁/风蚀/
+  //    光噪/虚湮效应】后，召唤【玄翎之影·止如槁木】攻击目标」= `phase:"after"` + `anyChr` + `effAny` 含风蚀。
+  //    判据（每条都能被反向打红）：
+  //      ① 形状：C2 定义（`effectSettleOnce` / skills ["r1"] / +3）＋ 秧秧 C6 规则（after / anyChr / effAny 含风蚀）
+  //         ＋ 源码：`Mech.attachPush` 三笔一起写、调用点排在 `appliedEffects.add(_pend.effect)` 之后
+  //      ② 主臂（卡提希娅链 2）：秧秧 e01@0（开止如槁木）→ 卡提希娅 r1@1（布防）→ a01@2（消费 C2）
+  //         ⇒ t=2 目标 **3 层风蚀**、**该拍出现 1 行 z52**（改前 0 行；由 ⑤ 反向证明）
+  //      ③ 负臂 A（不布防）：同队、`a01@2` 前面没有 r1 ⇒ 目标 0 层、t=2 无 z52
+  //      ④ 负臂 B（秧秧链 0，无 C6 规则）：主臂全轴 z52 = 0
+  //      ⑤ 反向 A：`Mech.attachPush` 换 noop（记账点失效）⇒ t=2 的 z52 消失（还原 1 行）
+  //      ⑥ 反向 B：秧秧 C6 规则的 effAny 摘掉「风蚀效应」⇒ 同上（还原 1 行）
+  //      ⑦ 结算不受影响（保住 v562）：卡提希娅链 6 主臂 t=2 仍是 `settleOnce` + `settle` 两行、层数都 6
+  // ============================================================
+  let c608 = false, n608 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅','秧秧·玄翎'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var K = (ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {});
+      var Y = (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎'] || {});
+      var bak = { kc: K.chain, ks: K.set, yc: Y.chain, ys: Y.set };
+      var S2 = (window.DATA_BUFFS||[]).filter(function(b){ return b.zone==='effectSettleOnce'; })[0] || null;
+      var Y6 = ((window.DATA_STATES['秧秧·玄翎']||{}).rules||[]).filter(function(r){
+        return r.on==='hit' && r.phase==='after' && r.anyChr && r.when && r.when.effAny
+          && r.when.effAny.indexOf ? r.when.effAny.indexOf('风蚀效应')>=0 : false; })[0] || null;
+      function go(kc, yc, rows){
+        K.chain = kc; K.set='none'; Y.chain = yc; Y.set='none';
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows.map(function(x){ return mk(x[0],x[1],x[2]); }), null);
+        var res = {
+          z52: (r.hits||[]).filter(function(h){ return h.sid==='z52'; }).map(function(h){ return [h.t, h.chr, Math.round(h.dmg)]; }),
+          z52at2: (r.hits||[]).filter(function(h){ return h.sid==='z52' && h.t===2; }).length,
+          wind2: (function(){ var h=(r.hits||[]).filter(function(x){ return x.t===2 && x.chr==='卡提希娅'; })[0];
+                    var w=h&&h.targetState&&h.targetState['风蚀效应']; return w?w.stacks:0; })(),
+          settles: (r.effDetail||[]).filter(function(d){ return d.settle || d.settleOnce; })
+            .map(function(d){ return [d.t, d.name, d.stacks, Math.round(d.dmg), d.settle?'settle':'settleOnce', d.settleBy||'']; }),
+        };
+        Mon.setMode(0); Mon.resetRun(); return res;
+      }
+      var AX = [[0,'秧秧·玄翎','e01'],[1,'卡提希娅','r1'],[2,'卡提希娅','a01'],[3,'卡提希娅','a01']];
+      var NOARM = [[0,'秧秧·玄翎','e01'],[2,'卡提希娅','a01']];
+      var out = { shape:{ c2: S2?S2.id:null, c2skills: S2?JSON.stringify(S2.skills):null, c2stacks: S2?S2.stacks:null,
+        y6: !!Y6, y6phase: Y6?Y6.phase:null, y6any: Y6?!!Y6.anyChr:null } };
+      out.c2 = go(2, 6, AX);          // ② 主臂
+      out.c6 = go(6, 6, AX);          // ⑦ 结算（保住 v562）
+      out.noArm = go(2, 6, NOARM);    // ③ 负臂 A
+      out.noYY = go(2, 0, AX);        // ④ 负臂 B
+      // ⑤ 反向 A：记账入口失效
+      var bakPush = Mech.attachPush;
+      try { Mech.attachPush = function(){}; out.revPush = go(2, 6, AX); } finally { Mech.attachPush = bakPush; }
+      out.backPush = go(2, 6, AX);
+      // ⑥ 反向 B：C6 规则摘掉风蚀
+      var eBak = Y6 ? Y6.when.effAny.slice() : null;
+      try { if (Y6) Y6.when.effAny = Y6.when.effAny.filter(function(x){ return x !== '风蚀效应'; }); out.revEff = go(2, 6, AX); }
+      finally { if (Y6) Y6.when.effAny = eBak; }
+      out.backEff = go(2, 6, AX);
+      out.restored = (Y6 ? JSON.stringify(Y6.when.effAny) === JSON.stringify(eBak) : true) && Mech.attachPush === bakPush;
+      if (bak.kc==null) delete K.chain; else K.chain = bak.kc;
+      if (bak.ks==null) delete K.set; else K.set = bak.ks;
+      if (bak.yc==null) delete Y.chain; else Y.chain = bak.yc;
+      if (bak.ys==null) delete Y.set; else Y.set = bak.ys;
+      return JSON.stringify(out);
+    })()`));
+    const src608 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const sh = o.shape;
+    const shOk = sh.c2 === 'kty_c2_settleOnce' && sh.c2skills === '["r1"]' && Number(sh.c2stacks) === 3
+      && sh.y6 === true && sh.y6phase === 'after' && sh.y6any === true;
+    // ① 源码：入口三笔齐 + 调用点在 appliedEffects.add(_pend.effect) 之后（顺序 = 语义）
+    const fn608 = /attachPush: function \(name, by\) \{[\s\S]{0,400}?_evAttach\.push\(nm\);[\s\S]{0,200}?_evAttachBy\.push\(by == null \? "" : String\(by\)\);[\s\S]{0,200}?_evReal\.push\(nm\);/.test(src608); 
+    const call608 = /appliedEffects\.add\(_pend\.effect\);[\s\S]{0,1600}?if \(Mech\.attachPush\) Mech\.attachPush\(_pend\.effect, ""\);/.test(src608);
+    // ② 主臂：C2 真的加了 3 层、且该拍「附加后」条件被点亮
+    const mainOk = o.c2.wind2 === 3 && o.c2.z52at2 === 1;
+    // ③ 负臂 A：不布防 ⇒ 没附加、不点亮
+    const negAOk = o.noArm.wind2 === 0 && o.noArm.z52at2 === 0;
+    // ④ 负臂 B：秧秧无 C6 规则 ⇒ 全轴 0
+    const negBOk = (o.noYY.z52 || []).length === 0;
+    // ⑦ 结算不受影响：链 6 主臂 t=2 仍是 2 行（settleOnce + settle）、层数都 6
+    const s2 = (o.c6.settles || []).filter((r) => r[0] === 2);
+    const settleOk = s2.length === 2
+      && s2.filter((r) => r[4] === 'settleOnce' && r[5] === 'kty_c2_settleOnce' && r[2] === 6).length === 1
+      && s2.filter((r) => r[4] === 'settle' && r[5] === 'kty_c6_fsSettle' && r[2] === 6).length === 1;
+    // ⑤⑥ 反向 + 还原
+    const revOk = o.revPush.z52at2 === 0 && o.backPush.z52at2 === 1 && o.revEff.z52at2 === 0 && o.backEff.z52at2 === 1;
+    c608 = shOk && fn608 && call608 && mainOk && negAOk && negBOk && settleOk && revOk && !!o.restored;
+    n608 = "①形状 C2=" + sh.c2 + "（skills " + sh.c2skills + " / +" + sh.c2stacks + " 层）、秧秧C6规则=" + sh.y6
+      + "（phase " + sh.y6phase + " / anyChr " + sh.y6any + "）、attachPush 三笔齐=" + fn608 + "、调用点在 appliedEffects.add 之后=" + call608
+      + "｜②主臂（卡提希娅链2）t=2 风蚀层数=" + o.c2.wind2 + "、该拍 z52 行数=" + o.c2.z52at2 + "（全轴 " + JSON.stringify(o.c2.z52) + "）"
+      + "｜③负臂A（不布防）层数=" + o.noArm.wind2 + "、t=2 z52=" + o.noArm.z52at2
+      + "｜④负臂B（秧秧链0）全轴 z52=" + (o.noYY.z52 || []).length
+      + "｜⑤反向A（attachPush noop）t=2 z52=" + o.revPush.z52at2 + "（还原 " + o.backPush.z52at2 + "）"
+      + "｜⑥反向B（摘 effAny 风蚀）t=2 z52=" + o.revEff.z52at2 + "（还原 " + o.backEff.z52at2 + "）、逐项还原=" + o.restored
+      + "｜⑦链6主臂 t=2 结算行 " + JSON.stringify(s2) + "（须 settleOnce+settle 各 1、层数 6）";
+  } catch (e) { n608 = "ERR " + e.message; }
+  add("C608", "卡提希娅C2布防附加进逐事件账(J-73/v564:effAny看得见.r1布防→a01消费)", c608, n608);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

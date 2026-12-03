@@ -7202,6 +7202,23 @@
         // ★ v543（J-109）：本事件「实际附加」账的**当前长度**——给 `Mech.trail` 的分档游标用
         //   （`_evAttach` 在 IIFE 作用域里，runSimulation 读不到它本身，只能问长度）
         attachLen: function () { return _evAttach.length; },
+        // ★ v564（J-73 案例 C）：**引擎侧真实附加**的记账入口 —— 给「跑在 `TL.applyEffects` 之后」的那些附加用
+        //   （第一个用户 = 卡提希娅 C2 布防消费那笔 +3 层，调用点在 runSimulation 的 `_settleOnce` 消费块）。
+        //   为什么要入口：`_evAttach` / `_evAttachBy` / `_evReal` 都在这个 IIFE 里，runSimulation 写不到
+        //   （既有先例 = `attachClear` / `attachLen`）。
+        //   与 `_applyTargetStep` / `floorPass` 记的是**同一本账**（三笔一起写，缺一就分叉）：
+        //     ① `_evAttach`（→ `when.effAny` / `when.applied` 的「附加【X效应】后…」）
+        //     ② `_evAttachBy`（→ `byChr` / `effRecips`；空串 = 这一笔就是本次事件的施放者）
+        //     ③ `_evReal`（→ `when.appliedReal`）—— C2 那笔不经过 `applyEffects` ⇒ 不并进来就结构性漏
+        //   ⚠ 与 `target` 步的区别只在「谁来调」：那边是声明侧步骤，这边是引擎侧一次性动作；
+        //     归属语义相同（不写 by = 施放者本人）。
+        attachPush: function (name, by) {
+          const nm = String(name || "");
+          if (!nm) return;
+          _evAttach.push(nm);
+          _evAttachBy.push(by == null ? "" : String(by));
+          _evReal.push(nm);
+        },
         floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         trail: trailPass,           // ★ v542（J-109）：【聚爆轨迹】叠加（`DATA_STATES[x].bloomTrail`）—— 事件末尾、转火清零之前
         burstOver: burstPass,       // ★ v544（J-109）：【聚爆效应】>5 层被动引爆（`DATA_STATES[x].burstOver`）—— applyEffects 之后、afterEffects 之前
@@ -10377,6 +10394,16 @@
             stackAdd(targetState, _pend.effect, _pend.stacks, _tEv, teamHasQX, _effCap);
             const _st2 = (targetState[_pend.effect] && targetState[_pend.effect].stacks) || 0;
             appliedEffects.add(_pend.effect);
+            // ★ v564（J-73 案例 C）：这一笔 `stacks` 层**也是**「队伍中的角色为目标附加【X效应】」——
+            //   补上**逐事件附加账**，否则同一笔真实附加在两个触发面给出相反答案（v563 §2 表 P4 行）：
+            //   `appliedEffects`（整场单调集 → `onAny:effect:` / `onEffect`）**看得见**，
+            //   而 `when.effAny` / `when.applied` 读的 `_evAttach`（逐事件）**看不见** ⇒ 「附加【风蚀效应】后」类条件漏认。
+            //   实测（v563 案例 C）：「链 2 `r1@1` 布防 → `a01@2` 消费」时目标真的到 3 层，但 `effAny` 窗口是空的；
+            //   同一条条件换成技能自带 `applyEffect` 的附加就命中 ⇒ 引擎自己的口径不一致（与 v562 C607④ 同型）。
+            //   归属 = 本次事件的施放者（C2 原文「**自身**技能下一次直接造成伤害后…附加 3 层」，附加者就是她自己）
+            //   ⇒ `by` 写空串（= 施放者），与 `_applyTargetStep` 不写 `spec.by` 时的口径逐字相同。
+            //   ⚠ 只补账、不改任何读取侧：`onAny` / `onEffect` 仍读整场单调集（那是另一批的口径）。
+            if (Mech.attachPush) Mech.attachPush(_pend.effect, "");
             if (_st2 > 0) {
               const _lv2 = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
               const _bo2 = effBoostOf(nowActive, _pend.effect);
