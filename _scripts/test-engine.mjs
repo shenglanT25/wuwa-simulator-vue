@@ -33950,6 +33950,111 @@ ${INJ}
       + "、逐项还原=" + o.restored;
   } catch (e) { n604 = "ERR " + e.message; }
   add("C604", "卡提希娅集意转移→C6满层再附加立即结算(J-110/v558:settleAfter原语)", c604, n604);
+
+  // ============================================================
+  //  C605 · v559（J-110 C6 首句）：看潮怒风哮之刃 —— 「附加至层数上限」＋「不再清空目标的风蚀」
+  //    原文（`_scripts\_appfeng-cache\1409.json` mingzuo[5] 第一句，逐字）：
+  //      「施放共鸣解放·看潮怒风哮之刃对命中的目标**附加【风蚀效应】至层数上限**，
+  //        且施放共鸣解放·看潮怒风哮之刃命中目标后，**不再清空目标拥有的【风蚀效应】**。」
+  //   ① 前半（附加至上限）：**既有实现已覆盖** —— 技能侧 `r1` 写的是 `applyEffect:"风蚀效应", applyStacks:99`，
+  //      `stackAdd` 用 `Math.min(cap, cur+n)` 夹住 ⇒ 不论现有几层都补到上限（cap 3，吃 C2 的 +3 ⇒ 6）。
+  //      本批不改它，只加判据 ①（技能侧 99 + 实测顶满）。
+  //   ② 后半（不再清空）：**v559 新接** —— 数据侧一条规则给目标身上的风蚀打 `keep` 印记（`target.keep:true`），
+  //      引擎 `stackAdd` 不再把 `until` 拉回有限值、`stateTick` 因 `until=Infinity` 自然不判超时。
+  //      语义范围 = **本目标**（换目标清 `targetState` ⇒ 印记自然消失，与原文「目标拥有的」一致）。
+  //    ★ 为什么不是「近似」：原文没有给时限 ⇒ 按「层数不再被清」的字面口径，风蚀的 DOT（`interval:3`,
+  //      `tickDelta:0`）会一直跳下去 —— 这正是 C6 的强度所在，C605② 用「t=25 的直伤 = t=6 的直伤」+ DOT 跳数双重守。
+  //    判据（每条都能被「摘掉/改坏」反向打红）：
+  //      ① 形状：技能侧 `r1.applyStacks >= 99`；规则的 `target.keep === true` 且 `target.name === "风蚀效应"`、
+  //         `chainMin === 6`、`when.skills` 含 `r1`；引擎源码有 `spec.keep` 与 `cur.keep` 两处守卫（剥注释后）
+  //      ② 主行为（链 6）：r1@5（顶到 6 层）→ a01@25（隔 20 秒）⇒ 层数仍 **6**、`keep=1`、
+  //         且 t=25 的直伤 **== t=6 的直伤**（固有 skill[7] 的风蚀增伤没掉）、DOT 在 8/11/14/17/20/23 各跳 1 次（6 跳）
+  //      ③ 负臂（链 5）：r1 不附加 ⇒ 25 拍时 0 层（没有印记可打）
+  //      ④ 负臂（链 6 但不放 r1）：e01@5 只有 2 层、15 秒到期 ⇒ 25 拍时 **0 层**（证明印记是 r1 专属、不是全局"永不清空"）
+  //      ⑤ 反向 A：摘掉规则里的 `keep:true` ⇒ ② 的 25 拍层数变 **0**、直伤掉回未加成档；还原后回来
+  //      ⑥ **刷新不得把印记冲掉**：r1@5 → 变01@6（再附加 2 层、`stackAdd` 会重设 `until`）→ a01@30 ⇒ 仍 **6 层**
+  //        （这是引擎 `if (cur.keep) cur.until = Infinity` 那一行的专属判据；只做数据侧反向打不红它）
+  // ============================================================
+  let c605 = false, n605 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
+      var bak = { chain: cfg.chain, set: cfg.set };
+      var S = window.DATA_STATES['卡提希娅'], R = S.rules;
+      function mk(t,sid,mult){ return {t:t, chr:'卡提希娅', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function go(o2){
+        cfg.chain = o2.chain; cfg.set = o2.set || 'none';
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(o2.rows.map(function(x){ return mk(x[0],x[1],x[2]); }), null);
+        var _f = (r.targetState && r.targetState['风蚀效应']) || null;
+        var res = {
+          wind: (r.hits||[]).map(function(h){ var w=h.targetState&&h.targetState['风蚀效应'];
+            return [h.t, h.sid, w?w.stacks:null, w?(w.until===null?1:0):0]; }),
+          dmg: (r.hits||[]).map(function(h){ return [h.t, h.sid, Math.round(h.dmg)]; }),
+          dot: (r.effDetail||[]).filter(function(d){ return d.name==='风蚀效应' && !d.settleBy; })
+            .map(function(d){ return [d.t, d.stacks]; }),
+          //   until 在运行期就是 Infinity（不是 null）—— runSimulation 返回活对象，JSON 化只发生在最后
+          fin: _f ? [ _f.stacks, (_f.until===Infinity?1:0), (_f.keep?1:0) ] : null,
+        };
+        Mon.setMode(0); Mon.resetRun();
+        return res;
+      }
+      var out = { shape: {}, arms: {} };
+      // ---------- ① 形状 ----------
+      var sk = (window.DATA_SKILLS_DB['卡提希娅']||[]).filter(function(s){ return s.code==='r1'; })[0] || {};
+      var rk = R.filter(function(x){ return x.target && x.target.keep===true && String(x.target.name)==='风蚀效应'; });
+      out.shape = { stacks: sk.applyStacks, chainMin: rk.length===1 ? rk[0].chainMin : null,
+        skills: rk.length===1 ? (rk[0].when && rk[0].when.skills) || null : null, n: rk.length,
+        eff: rk.length===1 ? String(rk[0].target.name) : null };
+      // ---------- ② ~ ④、⑥ ----------
+      out.arms.main = go({chain:6, rows:[[5,'r1',1],[6,'a01',1],[25,'a01',1]]});
+      // ③ 负臂：链 5 —— 注意 r1 会顺带给 C2 的 settleOnce（下一击 +3 层），所以要在**再往后一拍**看它有没有被清
+      out.arms.c5 = go({chain:5, rows:[[5,'r1',1],[25,'a01',1],[45,'a01',1]]});
+      out.arms.noR1 = go({chain:6, rows:[[5,'e01',1],[25,'a01',1]]});
+      out.arms.refresh = go({chain:6, rows:[[5,'r1',1],[6,'变01',1],[30,'a01',1]]});
+      // ---------- ⑤ 反向 A：摘 keep ----------
+      var r0 = rk[0], kBak = r0 && r0.target.keep;
+      try { if (r0) r0.target.keep = false; out.arms.revKeep = go({chain:6, rows:[[5,'r1',1],[6,'a01',1],[25,'a01',1]]}); }
+      finally { if (r0) r0.target.keep = kBak; }
+      out.arms.backKeep = go({chain:6, rows:[[5,'r1',1],[6,'a01',1],[25,'a01',1]]});
+      out.restored = (!r0 || r0.target.keep === kBak);
+      if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
+      if (bak.set == null) delete cfg.set; else cfg.set = bak.set;
+      return JSON.stringify(out);
+    })()`));
+    const sh = o.shape;
+    const at = (arm, t) => (arm.wind || []).filter((x) => x[0] === t)[0] || [];
+    const dmgAt = (arm, t) => ((arm.dmg || []).filter((x) => x[0] === t)[0] || [])[2];
+    const shOk = sh.stacks >= 99 && sh.n === 1 && sh.chainMin === 6 && sh.eff === '风蚀效应'
+      && JSON.stringify(sh.skills) === JSON.stringify(['r1']);
+    // ② 主行为：25 拍仍 6 层、keep=1、直伤与 6 拍相同、DOT 6 跳
+    const m25 = at(o.arms.main, 25);
+    //   `fin` = [最终层数, until 是否为 Infinity(1/0), keep 印记(1/0)] —— 印记不在命中快照里，读运行结束的目标状态
+    const mainOk = m25[2] === 6 && (o.arms.main.fin || [])[0] === 6 && (o.arms.main.fin || [])[2] === 1
+      && dmgAt(o.arms.main, 25) === dmgAt(o.arms.main, 6) && dmgAt(o.arms.main, 6) > 0
+      && o.arms.main.dot.length === 6 && o.arms.main.dot.every((x) => x[0] === 25 && x[1] === 6);
+    // ③ 负臂（链 5）：25 拍那 3 层来自 C2 settleOnce（`until` 有限）、45 拍到期 ⇒ 0 层
+    const c5Ok = at(o.arms.c5, 25)[2] === 3 && at(o.arms.c5, 25)[3] === 0 && at(o.arms.c5, 45)[2] === 0;
+    const noR1Ok = at(o.arms.noR1, 25)[2] === 0;
+    // ⑥ 刷新不冲掉印记（30 拍仍 6 层、until 仍是 Infinity）
+    const refreshOk = at(o.arms.refresh, 30)[2] === 6 && (o.arms.refresh.fin || [])[2] === 1
+      && (o.arms.refresh.fin || [])[1] === 1;
+    // ⑤ 反向 + 还原
+    const revOk = at(o.arms.revKeep, 25)[2] === 0 && at(o.arms.backKeep, 25)[2] === 6;
+    c605 = !!shOk && mainOk && c5Ok && noR1Ok && refreshOk && revOk && o.restored;
+    n605 = "①形状 r1.applyStacks=" + sh.stacks + "、keep 规则=" + sh.n + "（chainMin=" + sh.chainMin
+      + "、skills=" + JSON.stringify(sh.skills) + "、name=" + sh.eff + "）"
+      + "｜②主行为 t=25 层数=" + JSON.stringify(m25) + "、收尾[层数,until∞,keep]=" + JSON.stringify(o.arms.main.fin)
+      + "、直伤 t6=" + dmgAt(o.arms.main, 6) + " t25=" + dmgAt(o.arms.main, 25)
+      + "、DOT 跳数=" + o.arms.main.dot.length
+      + "｜③负臂(链5) t=25=" + JSON.stringify(at(o.arms.c5, 25)) + "、t=45=" + JSON.stringify(at(o.arms.c5, 45))
+      + "｜④负臂(不放r1) t=25 层数=" + at(o.arms.noR1, 25)[2]
+      + "｜⑥刷新后 t=30=" + JSON.stringify(at(o.arms.refresh, 30))
+      + "｜⑤反向(摘 keep) t=25 层数=" + at(o.arms.revKeep, 25)[2] + "（还原 " + at(o.arms.backKeep, 25)[2] + "）"
+      + "、逐项还原=" + o.restored;
+  } catch (e) { n605 = "ERR " + e.message; }
+  add("C605", "卡提希娅C6看潮怒风哮之刃·附加至上限+不再清空风蚀(J-110/v559:target.keep)", c605, n605);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
