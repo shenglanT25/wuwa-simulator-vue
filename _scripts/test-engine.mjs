@@ -6072,19 +6072,22 @@ export async function runAll() {
         var b = run(4, [[1,'千咲','e01'], [2.0,'赞妮','a01'], [2.4,'赞妮','a01'], [3.1,'赞妮','a01']]);
         // 30 秒窗口：千咲 t=1 命中后，队友 t=40 命中 → 不再加
         var c = run(0, [[1,'千咲','e01'], [40,'赞妮','a01']]);
-        // 每层 2% 无视防御：有 1 层 vs 无层（先不挂绞痕）同技能的伤害
-        var d1 = run(0, [[1,'千咲','e01'], [1.5,'千咲','a01']]);
-        var d0 = run(0, [[1,'千咲','a01']]);
-        var cfgq = (window.DATA_EFFECT_MECH||{}).x;
+        // 每层 2% 无视防御：**同一技能**在 2 层 / 3 层下的伤害（层多 ⇒ 无视防御高 ⇒ 伤害高）。
+        //   ★ v579 改口：原来比的是「1 层 vs 0 层」，但套装条目现在**附加那一拍就生效**（同拍吃），
+        //     两个臂都带同一个 +攻击 窗、又都各带 1 层 ⇒ 数值相等，判据失效。改成比**层数**只动 defPerStack。
+        var d2 = run(0, [[1,'千咲','a01'], [4,'千咲','a01']]);
+        var d3 = run(0, [[1,'千咲','a01'], [4,'千咲','a01'], [7,'千咲','a01']]);
         return JSON.stringify({ a: a.stacks, b: b.stacks, c: c.stacks,
-          d1: d1.dmg[d1.dmg.length - 1], d0: d0.dmg[d0.dmg.length - 1],
+          d1: d3.dmg[d3.dmg.length - 1], d0: d2.dmg[d2.dmg.length - 1],
+          n2: (d2.stacks || 0), n3: (d3.stacks || 0),
           defPerStack: (typeof EFFECT_MECH !== 'undefined' && EFFECT_MECH['虚湮效应'] ? EFFECT_MECH['虚湮效应'].defPerStack : null),
           maxStacks: (typeof EFFECT_MECH !== 'undefined' && EFFECT_MECH['虚湮效应'] ? EFFECT_MECH['虚湮效应'].maxStacks : null) });
       } finally { cfg.chain = oc; }
     })()`));
     c227 = o.a === 2 && o.b === 3 && o.c === 0 && o.defPerStack === 0.02 && o.d1 > o.d0;
     n227 = "0链 2s ICD → " + o.a + " 层（3 次机会只加 2）｜4链 1s ICD → " + o.b + " 层（3 次全吃到）"
-      + "｜30s 窗口外 → " + o.c + " 层｜每层无视防御 " + o.defPerStack + " → 同技能 " + o.d1.toFixed(1) + " > " + o.d0.toFixed(1);
+      + "｜30s 窗口外 → " + o.c + " 层｜每层无视防御 " + o.defPerStack + " → 3 层 " + o.d1.toFixed(1) + " > 2 层 " + o.d0.toFixed(1)
+      + "（层数 " + o.n2 + "→" + o.n3 + "）";
   } catch (e) { n227 = String(e.message); }
   add("C227", "千咲虚湮效应（ICD/窗口/每层）", c227, n227);
 
@@ -34523,7 +34526,9 @@ ${INJ}
     const i1 = src609.indexOf("// Engine.Cond", i0);
     const body = (i0 >= 0 && i1 > i0) ? src609.slice(i0, i1) : "";
     const noMono = body.length > 200 && body.indexOf("appliedEffects.has(nm)") < 0;
-    const ownGate = /if \(!chrSame\(b\.chr, ev\.chr\)\) return \{ on: false, why: '归属不符 /.test(src609);
+    // ★ v579 改口：归属门那一行前面多了 `b.realAttach !== 'owner' &&`（owner 条目按「声明者==归属角色」判）
+    //   ⇒ 锚改成匹配新形态，判据仍是「归属门还在（只是 owner 条目例外）」
+    const ownGate = /if \(b\.realAttach !== 'owner' && !chrSame\(b\.chr, ev\.chr\)\) return \{ on: false, why: '归属不符 /.test(src609);
     const sh = o.shape;
     const shOk = !!sh.found && sh.n === 2 && sh.ons.length === 2
       && sh.ons[0].indexOf("effect:聚爆效应") >= 0 && sh.ons[1].indexOf("effect:聚爆效应") >= 0
@@ -34858,7 +34863,8 @@ ${INJ}
         });
         Mon.setMode(0); Mon.resetRun();
         var r = runSimulation(rows, null);
-        var win = (r.buffs||[]).filter(function(b){ return /^(lx_c4_elem|lbk_c2_deep|lbk_hb30|mlhy_p3a_千咲|mlhy_p3b_千咲)$/.test(String(b.id)); })
+        // ★ v579：护栏改 lyjs 之后，这里必须把它的两条 id 也收进来（否则窗被过滤掉、护栏永远「空」）
+        var win = (r.buffs||[]).filter(function(b){ return /^(lx_c4_elem|lbk_c2_deep|lbk_hb30|lyjs_p5a_漂泊者-气动|lyjs_p5b_漂泊者-气动)$/.test(String(b.id)); })
           .map(function(b){ return [b.id, b.start, b.end]; });
         var hits = (r.hits||[]).map(function(h){
           return [h.t, h.chr, h.sid,
@@ -34885,20 +34891,23 @@ ${INJ}
       out.ally   = arm({ '露西': L4, '丽贝卡': R0 }, [mk(1,'丽贝卡','z31'), mk(3,'露西',LP), mk(30,'露西',LP)]);
       out.noC4   = arm({ '露西': { set:'none', chain:3, weapon:1, weaponName:'教学迅刀' } }, [mk(1,'露西','e01'), mk(3,'露西',LP)]);
       out.noApply= arm({ '露西': L4 }, [mk(1,'露西',LP), mk(3,'露西',LP)]);
-      // ⑦ 护栏臂（v572 改口）：秧秧·玄翎 a04@1 真附加【虚湮效应】→ 千咲 a01@5/@6（她自己既不附加也不施加）
-      //   ⇒ 未打标记的 mlhy_p3a/b_千咲 仍按整场单调集开窗 5-11（旧读法活着的硬证据）
-      ensureChar('千咲'); ensureChar('秧秧·玄翎');
-      out.guard  = arm({ '千咲': { set:'mlhy', chain:0, mode:undefined, weapon:1, weaponName:'教学迅刀' },
-                         '秧秧·玄翎': { set:'none', chain:0, mode:undefined, weapon:1, weaponName:'教学迅刀' } },
-                       [mk(1,'秧秧·玄翎','a04'), mk(5,'千咲','a01'), mk(6,'千咲','a01')]);
+      // ⑦ 护栏臂（★ v579 改口）：卡提希娅 e01@1 真附加【风蚀效应】→ 漂泊者-气动 a01@5/@6
+      //   （她自己**没有**附加风蚀的手段）⇒ 仍未打标记的 lyjs_p5a/b_漂泊者-气动 按整场单调集开窗 **5-26**
+      //   ★ v579：原护栏用 mlhy_p3a/b_千咲 —— 它们本批打了 realAttach:"owner"（行为由 C622 守），
+      //     护栏改由仍未打标记的 lyjs（v568 §0④ 登记待裁那族）承担；判据仍是「旧读法活着」。
+      ensureChar('漂泊者-气动'); ensureChar('卡提希娅');
+      out.guard  = arm({ '漂泊者-气动': { set:'lyjs', chain:0, weapon:1, weaponName:'教学迅刀' },
+                         '卡提希娅': { set:'none', chain:0, weapon:1, weaponName:'教学迅刀' } },
+                       [mk(1,'卡提希娅','e01'), mk(5,'漂泊者-气动','a01'), mk(6,'漂泊者-气动','a01')]);
       return JSON.stringify(out);
     })()`));
     const src612 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const cnt612 = (re) => (src612.match(re) || []).length;
     const W612 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
-    // ① 形状（★ v578 改口：`realAttach` 全库清单 = **10 条** —— v577 加 `qing_4c_trig`（C620 守）、v578 加 `qing_set5`/`qing_set5c`（C621 守））
+    // ① 形状（★ v579 改口：`realAttach` 全库清单 = **12 条** —— v577 `qing_4c_trig`（C620 守）、v578 `qing_set5`/`qing_set5c`（C621 守）、v579 `mlhy_p3a/b_千咲`（C622 守））
     // ★ v578：+`qing_set5` / `qing_set5c`（清邪荡煞之心 p5「角色为敌人添加【集谐·偏移】时」）⇒ 8 条变 **10 条**
-    const onlyOne = (o612.realIds || []).join(",") === "jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
+    // ★ v579：+`mlhy_p3a_千咲` / `mlhy_p3b_千咲`（`realAttach:"owner"`）⇒ 10 条变 **12 条**
+    const onlyOne = (o612.realIds || []).join(",") === "mlhy_p3a_千咲,mlhy_p3b_千咲,jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
     const anchorA = cnt612(/Engine\.Buff\.realAttachHit = function \(b, ctx\) \{/g) === 1;
     const anchorB = cnt612(/if \(b\.onEffect && b\.realAttach\) \{/g) === 1;
     const anchorC = cnt612(/if \(!hasEff && !\(b\.onEffect && b\.realAttach\)\) continue;/g) === 1;
@@ -34917,17 +34926,18 @@ ${INJ}
     const lxWinOf = (arm) => W612((arm.win || []).filter((x) => x[0] === 'lx_c4_elem'));
     const noC4Ok = lxWinOf(o612.noC4) === "" && o612.noC4.hits.every((h) => h[3] === false);
     const noApplyOk = lxWinOf(o612.noApply) === "" && o612.noApply.hits.every((h) => h[3] === false);
-    // ⑦ 护栏：未打标记的 `mlhy_p3a/b_千咲` 仍读整场单调集 ⇒ 两条窗都 `5-11`（千咲自己没附加）
-    const guardWin = W612(o612.guard.win.filter((x) => String(x[0]).indexOf('mlhy_p3a') === 0 || String(x[0]).indexOf('mlhy_p3b') === 0));
-    const guardOk = guardWin === "5-11,5-11";   // 千咲自己没附加 ⇒ 只有旧读法能开出这两条窗
+    // ⑦ 护栏：未打标记的 `lyjs_p5a/b_漂泊者-气动` 仍读整场单调集 ⇒ 两条窗都 `5-26`（漂泊者-气动自己没附加风蚀）
+    const guardWin = W612(o612.guard.win.filter((x) => String(x[0]).indexOf('lyjs_p5a') === 0 || String(x[0]).indexOf('lyjs_p5b') === 0));
+    const guardOk = guardWin === "5-26,5-26";   // 她自己没附加 ⇒ 只有旧读法能开出这两条窗
     c612 = shapeOk && mainOk && staleOk && allyOk && noC4Ok && noApplyOk && guardOk;
-    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
+    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 mlhy_p3a_千咲,mlhy_p3b_千咲,jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
       + "｜②主臂(e01@1→@5/@25) 窗 " + mainWin + "（须 1-21）、同拍吃 " + JSON.stringify(o612.main.hits.map(function(h){ return h[3]; }))
       + "｜③旧记录(z31@1→@10/@30) 窗 " + staleWin + "（须 1-21）、带 " + JSON.stringify(o612.stale.hits.map(function(h){ return h[3]; }))
       + "｜④跨角色(丽贝卡 z31@1→露西 @3/@30) 窗 " + allyWin + "（须 1-21）、带 " + JSON.stringify(o612.ally.hits.map(function(h){ return h[3]; }))
       + "｜⑤链3 窗 " + JSON.stringify(o612.noC4.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
       + "｜⑥纯普攻 窗 " + JSON.stringify(o612.noApply.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
-      + "｜⑦护栏 mlhy_p3a/b_千咲 窗 " + guardWin + "（须 5-11,5-11，未打标记=旧读法仍在；千咲自己没附加）";
+      + "｜⑦护栏 lyjs_p5a/b_漂泊者-气动 窗 " + guardWin + "（须 5-26,5-26，未打标记=旧读法仍在；她自己没附加风蚀）"
+      ;
   } catch (e) { n612 = "ERR " + e.message; }
   add("C612", "露西C4的onEffect=本事件真附加(J-73/v569:旧记录不续窗.跨角色.其余条目不动)", c612, n612);
 
@@ -35916,6 +35926,113 @@ ${INJ}
       + "｜⑥触发人=穿戴者：达妮娅 a04@1 附加后窗 " + trigWin + "（须 5-20；若从 1 起 = 跨角色读法）";
   } catch (e) { n621 = "ERR " + e.message; }
   add("C621", "qing_set5/set5c=清邪荡煞p5需清宵本人真附加(J-73/v578:realAttach self,角色=穿戴者)", c621, n621);
+
+  // ============================================================
+  //  C622 · v579（112 号 §7.100 · 套装 `onEffect` 批 11）：`mlhy_p3a_千咲` / `mlhy_p3b_千咲`（命理崩毁之弦 p3）
+  //     ------------------------------------------------------------
+  //    原文（`data\声骸-套装.js` `mlhy` p3，逐字）：「为敌人添加【虚湮效应】时，攻击提升20%、
+  //      共鸣解放伤害提升30%，持续5秒。」⇒ ① 触发 = **穿戴者（千咲）添加虚湮**那一拍；② 受益 = 自身。
+  //    ★ 千咲的「添加虚湮」**不是技能字段**，是**规则式附加**（`DATA_STATES.千咲.rules[1]`，逐字）：
+  //      「拥有虚无绞痕的目标受到**角色**直接造成的伤害时，千咲为目标附加 1 层【虚湮效应】，
+  //        该效果每 2 秒最多触发 1 次（4 链 1 秒）」= `anyChr` ⇒ **队友的命中也会驱动它**。
+  //      所以判据必须是「**声明者 == 千咲**」，不是「施放者 == 千咲」：
+  //        · `realAttach:"self"`（声明者必须 == 本次施放者）会把「队友打出、千咲规则附加」漏掉（少算）；
+  //        · `realAttach:true`（不校验声明者）会把「秧秧·玄翎自己技能附加的虚湮」算进来（多算）；
+  //        ⇒ 本批新增 `realAttach:"owner"`（声明者 == **条目归属角色** `b.chr`；`by` 空则退化成施放者==归属角色），
+  //          并在 `Engine.Buff.isActive` 两处归属门上给 `owner` 条目**放行队友事件**（其余条目一位不变）。
+  //    ★ 配套数据：规则步 `target:{…, by:"千咲"}` —— `by` 是 v541 就有的字段（`spec.by` = 这一笔的归属者），
+  //      不写时 `_applyTargetStep` 记「本次事件的施放者」⇒ 队友打出来的那笔记在队友头上、`owner` 条目看不见（少算）。
+  //    判据（每条都能被打红）：
+  //      ① 形状：两条都 `realAttach:"owner"` + `onEffect:"虚湮效应"` + `chr:"千咲"` + `fromSet:"mlhy"`；
+  //         规则步带 `by:"千咲"`；引擎三处锚（`realAttachHit` 的 owner 分支 / isActive 两处 `!== 'owner'` 放行）
+  //      ② 直调四方格（`realAttachHit` 直接喂 `evAttach`）：by=千咲+ev=赞妮 ⇒ **on**（千咲规则附加、队友打的那一下）；
+  //         by=秧秧+ev=秧秧 ⇒ **off**（别人自己附加的）；by=空+ev=千咲 ⇒ on；by=空+ev=赞妮 ⇒ off
+  //      ③ 集成·同拍吃：千咲 a01@1 附加 ⇒ 那一击就带两条（改前 285.567 ⇒ 310.607）
+  //      ④ 集成·队友命中驱动：千咲 a01@1 → 赞妮 a1@4 / a1@8 ⇒ 窗被 4 / 8 刷新为 **1-13**（改前停在 1-6）
+  //      ⑤ 无绞痕 ⇒ 规则② 不触发 ⇒ 窗 `[]`（千咲不出手，队友打多少下都不开）
+  //      ⑥ 套装门：千咲不穿 mlhy ⇒ 窗 `[]`
+  // ============================================================
+  let c622 = false, n622 = "";
+  try {
+    const o622 = JSON.parse(run(`(function(){
+      ['千咲','赞妮','秧秧·玄翎'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function isM(x){ return /^mlhy_p3[ab]_千咲$/.test(String(x)); }
+      function arm(cfgs, rows){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, m:cfg.mode, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ if (cfgs[c][k]===undefined) delete cfg[k]; else cfg[k]=cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var res = { win: (r.buffs||[]).filter(function(b){ return isM(b.id); }).map(function(b){ return [b.id,b.start,b.end]; }),
+          hits: (r.hits||[]).map(function(h){ return [h.t, h.chr, h.sid, Math.round(h.dmg*1000)/1000, (h.buffIds||[]).filter(isM)]; }) };
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['m','mode'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return res;
+      }
+      var N = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var QX = Object.assign({}, N, { set:'mlhy', chain:0 });
+      var ZN = Object.assign({}, N, { chain:0 });
+      var o = {};
+      o.d5  = (function(){ var b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if (x.id==='mlhy_p3a_千咲') b=x; }); return b; })();
+      o.d5b = (function(){ var b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if (x.id==='mlhy_p3b_千咲') b=x; }); return b; })();
+      o.qxRules = (function(){
+        var st = (window.DATA_STATES||{})['千咲'] || {};
+        var rl = (st.rules||[]).filter(function(r){ return r && r.target && String(r.target.name)==='虚湮效应'; });
+        return rl.map(function(r){ return String(r.target.by==null?'':r.target.by); });
+      })();
+      // ② 直调四方格（与 C514 同法：直接喂 evAttach）
+      var mkHit = function(by, evChr){
+        return Engine.Buff.realAttachHit({ id:'mlhy_p3a_千咲', chr:'千咲', onEffect:'虚湮效应', realAttach:'owner' },
+          { ev: { chr: evChr }, evAttach: { names: ['虚湮效应'], by: [by] } });
+      };
+      o.grid = [ mkHit('千咲','赞妮'), mkHit('秧秧·玄翎','秧秧·玄翎'), mkHit('','千咲'), mkHit('','赞妮') ];
+      o.self    = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'千咲','a01'), mk(6,'千咲','a01')]);
+      o.mateHit = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'千咲','a01'), mk(4,'赞妮','a1'), mk(8,'赞妮','a1')]);
+      o.noJiao  = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'赞妮','a1'), mk(6,'赞妮','a1')]);
+      o.noSet   = arm({ '千咲': Object.assign({}, N, { chain:0 }), '赞妮': ZN }, [mk(1,'千咲','a01'), mk(4,'赞妮','a1')]);
+      return JSON.stringify(o);
+    })()`));
+    const src622 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const W622 = (a) => (a || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
+    const d5 = o622.d5 || {}, d5b = o622.d5b || {};
+    const a1 = (src622.match(/if \(b\.realAttach === 'owner'\) \{/g) || []).length;
+    const a2 = (src622.match(/b\.realAttach !== 'owner'/g) || []).length;   // isActive 两处归属门放行 owner
+    const shapeOk = d5.id === "mlhy_p3a_千咲" && d5.chr === "千咲" && d5.fromSet === "mlhy"
+      && d5.onEffect === "虚湮效应" && d5.realAttach === "owner" && Number(d5.dur) === 5
+      && d5.zone === "atk" && Math.abs(Number(d5.value) - 0.20) < 1e-9
+      && d5b.id === "mlhy_p3b_千咲" && d5b.realAttach === "owner" && Number(d5b.dur) === 5
+      && d5b.zone === "skilldeep" && Math.abs(Number(d5b.value) - 0.30) < 1e-9
+      && JSON.stringify(o622.qxRules) === JSON.stringify(["千咲"])
+      && a1 === 1 && a2 === 2;
+    const gridOk = JSON.stringify(o622.grid) === JSON.stringify([true, false, true, false]);
+    const selfWin = W622(o622.self.win);
+    // 同拍吃 = **t=1 那一击的 buffIds 里就有这两条**（不跨臂比数字：换了套装，面板本身不同）
+    const selfOk = selfWin === "mlhy_p3a_千咲@1-11,mlhy_p3b_千咲@1-11"
+      && (o622.self.hits[0][4] || []).length === 2
+      && (o622.self.hits[1][4] || []).length === 2;
+    const mateWin = W622(o622.mateHit.win);
+    const mateOk = mateWin === "mlhy_p3a_千咲@1-13,mlhy_p3b_千咲@1-13"
+      && Math.abs(o622.mateHit.hits[1][3] - 3106.870) < 0.01;   // 赞妮自己不白吃（与无套装臂同数）
+    const noJiaoOk = (o622.noJiao.win || []).length === 0;
+    const noSetOk = (o622.noSet.win || []).length === 0;
+    c622 = shapeOk && gridOk && selfOk && mateOk && noJiaoOk && noSetOk;
+    n622 = "①形状 p3a=" + d5.realAttach + "/" + d5.zone + "/" + d5.value + " p3b=" + d5b.realAttach + "/" + d5b.zone + "/" + d5b.value
+      + "、规则 by=" + JSON.stringify(o622.qxRules) + "、锚 " + a1 + "/" + a2 + "（须 1/2）"
+      + "｜②四方格 [by千咲+ev赞妮, by秧秧+ev秧秧, by空+ev千咲, by空+ev赞妮] = " + JSON.stringify(o622.grid) + "（须 [true,false,true,false]）"
+      + "｜③同拍吃 窗 " + selfWin + "、首击带 " + JSON.stringify((o622.self.hits[0][4] || []).length) + " 条、dmg " + o622.self.hits[0][3]
+      + "｜④队友命中驱动 窗 " + mateWin + "（须 1-13）、赞妮 " + o622.mateHit.hits[1][3] + "（须 3106.870 = 不白吃）"
+      + "｜⑤无绞痕 窗 " + JSON.stringify(o622.noJiao.win) + "（须空）｜⑥不穿套装 窗 " + JSON.stringify(o622.noSet.win) + "（须空）";
+  } catch (e) { n622 = "ERR " + e.message; }
+  add("C622", "mlhy_p3a/b_千咲=命理崩毁p3添加虚湮(本人规则附加即可,队友命中驱动也算;J-73/v579:realAttach owner)", c622, n622);
 
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 

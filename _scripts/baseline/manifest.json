@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-03T16:09:08.158Z",
+ "generatedAt": "2026-12-03T18:00:24.977Z",
  "engine": {
-  "git": "475335f",
+  "git": "5fdfb3c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7d8b75dc3dc58eb22abeaaa653693231b057f5c0970c8e286b1199058b2f5672",
+  "htmlSha": "5a57cba93a6a22f8712d9e2e65d28f597a26a4e6442ad4967cf47f732905b66a",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -106,7 +106,7 @@
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "e1617044e13ec8aee36540e90969c30b33293ea41a2e0d693f71c601c8a525d0"
+   "sha256": "5997d1852da168e0385c57988396f3ac66f78500fedfe2c57e4986d689356547"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "1c281100d9ac3657eafe5ee8fb13110d2a236e7de6615a6eff014964a1c3a8a7"
+   "sha256": "6f09149fcf1845fb377996f45a3c4279fb25d199a4bacdd8c596caa209f48cdd"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -522,15 +522,15 @@
   },
   {
    "path": "_scripts/baseline/rotations/千咲.json",
-   "sha256": "b6eef2c3f3c5df998446afb018ff0364a8d526fc6acab6347c18c87f4afa3c03"
+   "sha256": "8b630f14ca4abdc6be70caaa61c62e567bb3031e420c2be08d130ae3fcb1123c"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
-   "sha256": "cae7d00bc4a97c7325ca25c7f33c1d8f9e8cf396e43cec290d9b21e53f405c85"
+   "sha256": "e4bbe1967a7ca4ea8799edff8b1a853a192f4aa52a439775a76b1c55ad7fa6f1"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
-   "sha256": "35b97b0bcded89cc7e3c9ae98a37046fca1d991632fa769c8bdde5b655bcea1b"
+   "sha256": "352171b2ef4c26e3dd0a0e09dd4d13d7e1ca3fca6c5de433af71e4384f41c351"
   },
   {
    "path": "_scripts/baseline/rotations/卜灵.json",
@@ -1735,219 +1735,434 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "v572 卡提希娅C4 ch__4_elem_31 按原文收口：触发=队伍中角色真附加六种异常效应之一(realAttach+onEffect数组,跨角色chr:*+chainOf),受益=全队全属性(team:1 维持);旧写法 chr:卡提希娅 漏队友、onEffect:* 把偏移也算、读整场单调集导致滞后+续窗;她本人自附加同拍吃 ⇒ case/卡提希娅 c4~c6 约+13%, rotation/卡提希娅 +2007/@c6.feng1,feng4 +4182",
-  "at": "2026-12-03T16:09:08.269Z",
+  "reason": "v579 千咲 mlhy_p3a/b 触发改「声明者=千咲」(realAttach:owner + 规则步 by:千咲): 附加那一拍同拍吃到 → case/千咲 a01/e11/e21/r21/r31 c0~c6 与 rotation/千咲(+qxWin/qxNoWin) 漂移; 队友命中触发的规则附加现在也算(zan a1 不白吃)",
+  "at": "2026-12-03T18:00:25.117Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/卡提希娅.json",
-    "id": "rotation/卡提希娅",
+    "file": "_scripts/baseline/rotations/千咲.json",
+    "id": "rotation/千咲",
     "changed": 4,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 770830,
-      "to": 772837
+      "from": 108924,
+      "to": 109380
      },
      {
       "path": "expect.cumRaw",
-      "from": 770829.655,
-      "to": 772837.28
+      "from": 108923.54,
+      "to": 109380.477
      },
      {
       "path": "expect.hits[0].dmg",
-      "from": 15257.952,
-      "to": 17265.578
+      "from": 5667.268,
+      "to": 6124.205
      },
      {
       "path": "expect.hits[0].buffIds",
-      "from": "effcap_ktxy/kty_c2_ground/kty_c6_fsSettle/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/kty_c6_fsSettle/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "from": "qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/卡提希娅.feng1@c6.json",
-    "id": "rotation/卡提希娅@c6.feng1",
+    "file": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
+    "id": "rotation/千咲@c0.qxWin",
     "changed": 4,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 49708,
-      "to": 53890
+      "from": 90701,
+      "to": 90846
      },
      {
       "path": "expect.cumRaw",
-      "from": 49708.234,
-      "to": 53890.136
+      "from": 90701.228,
+      "to": 90846.433
      },
      {
-      "path": "expect.hits[1].dmg",
-      "from": 33434.305,
-      "to": 37616.206
+      "path": "expect.hits[0].dmg",
+      "from": 1800.933,
+      "to": 1946.138
      },
      {
-      "path": "expect.hits[1].buffIds",
-      "from": "ch__1_cdm_30/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__1_cdm_30/ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "expect.hits[0].buffIds",
+      "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/卡提希娅.feng4@c6.json",
-    "id": "rotation/卡提希娅@c6.feng4",
+    "file": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
+    "id": "rotation/千咲@c0.qxNoWin",
     "changed": 4,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 108868,
-      "to": 113050
+      "from": 12204,
+      "to": 12349
      },
      {
       "path": "expect.cumRaw",
-      "from": 108868.005,
-      "to": 113049.907
+      "from": 12204.019,
+      "to": 12349.223
      },
      {
-      "path": "expect.hits[1].dmg",
-      "from": 33434.305,
-      "to": 37616.206
+      "path": "expect.hits[0].dmg",
+      "from": 1800.933,
+      "to": 1946.138
      },
      {
-      "path": "expect.hits[1].buffIds",
-      "from": "ch__1_cdm_30/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__1_cdm_30/ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "expect.hits[0].buffIds",
+      "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/卡提希娅.json",
-    "id": "panel/卡提希娅",
-    "changed": 30,
+    "file": "_scripts/baseline/cards/千咲.json",
+    "id": "panel/千咲",
+    "changed": 105,
     "changes": [
      {
-      "path": "cases[1].rows[4].dmg",
-      "from": 22806.238,
-      "to": 25807.058
+      "path": "cases[0].rows[0].dmg",
+      "from": 56672.089,
+      "to": 79613.828
      },
      {
-      "path": "cases[1].rows[4].parts[0].dmg",
-      "from": 22806.238,
-      "to": 25807.058
+      "path": "cases[0].rows[0].parts[0].dmg",
+      "from": 56672.089,
+      "to": 79613.828
      },
      {
-      "path": "cases[1].rows[4].buffIds",
-      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[0].buffIds",
+      "from": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[1].rows[5].dmg",
-      "from": 22806.238,
-      "to": 25807.058
+      "path": "cases[0].rows[1].dmg",
+      "from": 118475.089,
+      "to": 141416.828
      },
      {
-      "path": "cases[1].rows[5].parts[0].dmg",
-      "from": 22806.238,
-      "to": 25807.058
+      "path": "cases[0].rows[1].parts[0].dmg",
+      "from": 118475.089,
+      "to": 141416.828
      },
      {
-      "path": "cases[1].rows[5].buffIds",
-      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[1].buffIds",
+      "from": "qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[1].rows[6].dmg",
-      "from": 31928.733,
-      "to": 36129.882
+      "path": "cases[0].rows[2].dmg",
+      "from": 135397.401,
+      "to": 165189.553
      },
      {
-      "path": "cases[1].rows[6].parts[0].dmg",
-      "from": 31928.733,
-      "to": 36129.882
+      "path": "cases[0].rows[2].parts[0].dmg",
+      "from": 135397.401,
+      "to": 165189.553
      },
      {
-      "path": "cases[1].rows[6].buffIds",
-      "from": "ch__6_vuln_32/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/ch__6_vuln_32/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[2].buffIds",
+      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[2].rows[4].dmg",
-      "from": 24283.49,
-      "to": 27320.824
+      "path": "cases[0].rows[3].dmg",
+      "from": 135397.401,
+      "to": 165189.553
      },
      {
-      "path": "cases[2].rows[4].parts[0].dmg",
-      "from": 24283.49,
-      "to": 27320.824
+      "path": "cases[0].rows[3].parts[0].dmg",
+      "from": 135397.401,
+      "to": 165189.553
      },
      {
-      "path": "cases[2].rows[4].buffIds",
-      "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[3].buffIds",
+      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[2].rows[5].dmg",
-      "from": 24283.49,
-      "to": 27320.824
+      "path": "cases[0].rows[4].dmg",
+      "from": 135397.401,
+      "to": 165189.553
      },
      {
-      "path": "cases[2].rows[5].parts[0].dmg",
-      "from": 24283.49,
-      "to": 27320.824
+      "path": "cases[0].rows[4].parts[0].dmg",
+      "from": 135397.401,
+      "to": 165189.553
      },
      {
-      "path": "cases[2].rows[5].buffIds",
-      "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[4].buffIds",
+      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[2].rows[6].dmg",
-      "from": 24283.49,
-      "to": 27320.824
+      "path": "cases[0].rows[5].dmg",
+      "from": 163064.469,
+      "to": 204056.679
      },
      {
-      "path": "cases[2].rows[6].parts[0].dmg",
-      "from": 24283.49,
-      "to": 27320.824
+      "path": "cases[0].rows[5].parts[0].dmg",
+      "from": 163064.469,
+      "to": 204056.679
      },
      {
-      "path": "cases[2].rows[6].buffIds",
-      "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[5].buffIds",
+      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[3].rows[4].dmg",
-      "from": 15257.952,
-      "to": 17265.578
+      "path": "cases[0].rows[6].dmg",
+      "from": 163064.469,
+      "to": 204056.679
      },
      {
-      "path": "cases[3].rows[4].parts[0].dmg",
-      "from": 15257.952,
-      "to": 17265.578
+      "path": "cases[0].rows[6].parts[0].dmg",
+      "from": 163064.469,
+      "to": 204056.679
      },
      {
-      "path": "cases[3].rows[4].buffIds",
-      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[0].rows[6].buffIds",
+      "from": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      },
      {
-      "path": "cases[3].rows[5].dmg",
-      "from": 15257.952,
-      "to": 17265.578
+      "path": "cases[1].rows[0].dmg",
+      "from": 13885.292,
+      "to": 19506.274
      },
      {
-      "path": "cases[3].rows[5].parts[0].dmg",
-      "from": 15257.952,
-      "to": 17265.578
+      "path": "cases[1].rows[0].parts[0].dmg",
+      "from": 13885.292,
+      "to": 19506.274
      },
      {
-      "path": "cases[3].rows[5].buffIds",
-      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
-      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+      "path": "cases[1].rows[0].buffIds",
+      "from": "auto_shield_now/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+      "to": "auto_shield_now/mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-03T18:00:25.118Z",
+    "mode": "verified",
+    "reason": "v579 千咲 mlhy_p3a/b 触发改「声明者=千咲」(realAttach:owner + 规则步 by:千咲): 附加那一拍同拍吃到 → case/千咲 a01/e11/e21/r21/r31 c0~c6 与 rotation/千咲(+qxWin/qxNoWin) 漂移; 队友命中触发的规则附加现在也算(zan a1 不白吃)",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/千咲.json",
+      "id": "rotation/千咲",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 108924,
+        "to": 109380
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 108923.54,
+        "to": 109380.477
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 5667.268,
+        "to": 6124.205
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
+      "id": "rotation/千咲@c0.qxWin",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 90701,
+        "to": 90846
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 90701.228,
+        "to": 90846.433
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 1800.933,
+        "to": 1946.138
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
+      "id": "rotation/千咲@c0.qxNoWin",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 12204,
+        "to": 12349
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 12204.019,
+        "to": 12349.223
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 1800.933,
+        "to": 1946.138
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/千咲.json",
+      "id": "panel/千咲",
+      "changed": 105,
+      "changes": [
+       {
+        "path": "cases[0].rows[0].dmg",
+        "from": 56672.089,
+        "to": 79613.828
+       },
+       {
+        "path": "cases[0].rows[0].parts[0].dmg",
+        "from": 56672.089,
+        "to": 79613.828
+       },
+       {
+        "path": "cases[0].rows[0].buffIds",
+        "from": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[0].rows[1].dmg",
+        "from": 118475.089,
+        "to": 141416.828
+       },
+       {
+        "path": "cases[0].rows[1].parts[0].dmg",
+        "from": 118475.089,
+        "to": 141416.828
+       },
+       {
+        "path": "cases[0].rows[1].buffIds",
+        "from": "qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[0].rows[2].dmg",
+        "from": 135397.401,
+        "to": 165189.553
+       },
+       {
+        "path": "cases[0].rows[2].parts[0].dmg",
+        "from": 135397.401,
+        "to": 165189.553
+       },
+       {
+        "path": "cases[0].rows[2].buffIds",
+        "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[0].rows[3].dmg",
+        "from": 135397.401,
+        "to": 165189.553
+       },
+       {
+        "path": "cases[0].rows[3].parts[0].dmg",
+        "from": 135397.401,
+        "to": 165189.553
+       },
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[0].rows[4].dmg",
+        "from": 135397.401,
+        "to": 165189.553
+       },
+       {
+        "path": "cases[0].rows[4].parts[0].dmg",
+        "from": 135397.401,
+        "to": 165189.553
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[0].rows[5].dmg",
+        "from": 163064.469,
+        "to": 204056.679
+       },
+       {
+        "path": "cases[0].rows[5].parts[0].dmg",
+        "from": 163064.469,
+        "to": 204056.679
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[0].rows[6].dmg",
+        "from": 163064.469,
+        "to": 204056.679
+       },
+       {
+        "path": "cases[0].rows[6].parts[0].dmg",
+        "from": 163064.469,
+        "to": 204056.679
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       },
+       {
+        "path": "cases[1].rows[0].dmg",
+        "from": 13885.292,
+        "to": 19506.274
+       },
+       {
+        "path": "cases[1].rows[0].parts[0].dmg",
+        "from": 13885.292,
+        "to": 19506.274
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "auto_shield_now/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
+        "to": "auto_shield_now/mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-03T16:09:08.271Z",
     "mode": "verified",
@@ -2957,221 +3172,6 @@
         "path": "expect.hits[17].buffIds",
         "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
         "to": "bbfs_p5a/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-02T17:14:17.729Z",
-    "mode": "pending",
-    "reason": "v530(J-94-b姊妹)：bbfs_p5a 触发面改为「实际附加【聚爆效应】」（wears+appliedReal，15s/10% 按原文）⇒ t>=30.5 的 a04/r31 真附加会刷新窗（旧白名单条目在这段没刷新=漏触发），4 条轴第 23/24 行 r11 带 bbfs_p5a、整轴 +0.22~0.40%",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c0.json",
-      "id": "rotation/达妮娅@c0",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 289005,
-        "to": 290173
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 289004.939,
-        "to": 290173.112
-       },
-       {
-        "path": "expect.hits[22].dmg",
-        "from": 7787.818,
-        "to": 8177.209
-       },
-       {
-        "path": "expect.hits[22].buffIds",
-        "from": "da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[23].dmg",
-        "from": 7787.818,
-        "to": 8177.209
-       },
-       {
-        "path": "expect.hits[23].buffIds",
-        "from": "da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[24].dmg",
-        "from": 7787.818,
-        "to": 8177.209
-       },
-       {
-        "path": "expect.hits[24].buffIds",
-        "from": "da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c1.json",
-      "id": "rotation/达妮娅@c1",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 335398,
-        "to": 336677
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 335397.556,
-        "to": 336676.564
-       },
-       {
-        "path": "expect.hits[22].dmg",
-        "from": 8526.725,
-        "to": 8953.061
-       },
-       {
-        "path": "expect.hits[22].buffIds",
-        "from": "da_c1_cdm/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[23].dmg",
-        "from": 8526.725,
-        "to": 8953.061
-       },
-       {
-        "path": "expect.hits[23].buffIds",
-        "from": "da_c1_cdm/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[24].dmg",
-        "from": 8526.725,
-        "to": 8953.061
-       },
-       {
-        "path": "expect.hits[24].buffIds",
-        "from": "da_c1_cdm/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c3.json",
-      "id": "rotation/达妮娅@c3",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 597981,
-        "to": 599270
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 597981.259,
-        "to": 599269.742
-       },
-       {
-        "path": "expect.hits[22].dmg",
-        "from": 10776.833,
-        "to": 11207.906
-       },
-       {
-        "path": "expect.hits[22].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[23].dmg",
-        "from": 10776.833,
-        "to": 11207.906
-       },
-       {
-        "path": "expect.hits[23].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[24].dmg",
-        "from": 10658.406,
-        "to": 11084.742
-       },
-       {
-        "path": "expect.hits[24].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c6.json",
-      "id": "rotation/达妮娅@c6",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 955661,
-        "to": 958368
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 955660.862,
-        "to": 958368.032
-       },
-       {
-        "path": "expect.hits[23].dmg",
-        "from": 17704.328,
-        "to": 18275.436
-       },
-       {
-        "path": "expect.hits[23].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[24].dmg",
-        "from": 16464.027,
-        "to": 16995.124
-       },
-       {
-        "path": "expect.hits[24].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[25].dmg",
-        "from": 16464.027,
-        "to": 16995.124
-       },
-       {
-        "path": "expect.hits[25].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[26].dmg",
-        "from": 16644.95,
-        "to": 17181.884
-       },
-       {
-        "path": "expect.hits[26].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[27].dmg",
-        "from": 16644.95,
-        "to": 17181.884
-       },
-       {
-        "path": "expect.hits[27].buffIds",
-        "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk"
        }
       ]
      }

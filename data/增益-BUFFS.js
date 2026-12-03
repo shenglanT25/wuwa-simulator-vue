@@ -331,9 +331,9 @@ window.DATA_BUFFS = [
   //   anyChr + ICD 2/1 秒）⇒ 她是**任意命中即可施加**型，白名单表达不了 ⇒ 保留 `onEffect`（只把 `chr` 收到实名）。
   //   ⚠ 这一条是「白名单漏通路」的实证：只按 `applyEffect`/`applyOffset` 现推会把千咲判成「不能施加」，
   //     实测 `rotation/千咲` 白名单档 **99,711→75,158（−24.62%）** = 把真收益删掉了（少算）。
-  { id:"mlhy_p3a_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
+  { id:"mlhy_p3a_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
   { id:"mlhy_p3a", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31","变1"], dur:5, zone:"atk", value:0.20, name:"命理崩毁之弦3件套·攻击+20%(添加虚湮效应5s)", who:"套装" },
-  { id:"mlhy_p3b_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
+  { id:"mlhy_p3b_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", skills:["a04","a14","z21","z31","变1"], dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   // 羽落空尘之歌（虚湮/霜渐）
   { id:"ylhc_p2", chr:"*", fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },

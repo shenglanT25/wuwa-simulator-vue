@@ -3369,10 +3369,27 @@
       if (!want.length) return false;
       for (let k = 0; k < _ra.names.length; k++) {
         if (want.indexOf(String(_ra.names[k])) < 0) continue;
-        if (b.realAttach === 'self') {
+        if (b.realAttach === 'self' || b.realAttach === 'owner') {
           const by = (_ra.by && _ra.by[k] != null) ? String(_ra.by[k]) : '';
           const ev = (ctx && ctx.ev) || {};
-          if (by && !chrSame(by, ev.chr)) continue;
+          if (b.realAttach === 'owner') {
+            /* ★ v579（J-73 · 套装 `onEffect` 批 11）：「**条目归属角色自己**添加的才算」——
+               与 `"self"` 的区别只在「声明者 ≠ 本次施放者」那一格：
+                 · `"self"`：声明者必须 == **本次施放者**（`by` 空 ⇒ 施放者本人用自己的技能附加）；
+                 · `"owner"`：声明者必须 == **条目归属角色**（`b.chr`）；`by` 空时退化成「施放者 == 归属角色」。
+               为什么需要它（千咲 `mlhy_p3a/b_千咲`）：她的虚湮是**规则式附加**（`DATA_STATES.千咲.rules[1]`：
+               「拥有虚无绞痕的目标受到**角色**直接造成的伤害时，千咲为目标附加 1 层【虚湮效应】」`anyChr`）
+               ⇒ 附加账的 `by` = **千咲**（声明者），而 `ev.chr` 可能是**队友**（谁打的那一下）。
+               用 `"self"` 会把「队友打出的、由千咲规则附加」漏掉（少算）；用 `true`（不校验 by）又会把
+               「秧秧·玄翎自己技能附加的虚湮」算进来（多算）。`"owner"` 正好只认千咲自己那一份。
+               ★ 判据同源：仍复用 `chrSame`（D182），不新造比法。 */
+            const _own = (b.chr == null) ? '' : String(b.chr);
+            if (by) {
+              if (!chrSame(by, _own)) continue;
+            } else if (!chrSame(ev.chr, _own)) continue;
+          } else {
+            if (by && !chrSame(by, ev.chr)) continue;
+          }
         }
         return true;
       }
@@ -3439,7 +3456,13 @@
         }
       }
       const ev = ctx.ev;
-      if (!chrSame(b.chr, ev.chr)) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
+      /* ★ v579（J-73 · 套装 `onEffect` 批 11）：`realAttach:"owner"` 条目**放队友的事件进来** ——
+         它的归属判据在 `realAttachHit` 里按「**声明者** == 条目归属角色」判，不是「施放者 == 归属角色」。
+         为什么需要（千咲 `mlhy_p3a/b_千咲`）：她的虚湮由**规则**附加（`DATA_STATES.千咲.rules[1]`：
+         「拥有虚无绞痕的目标受到**角色**直接造成的伤害时，千咲为目标附加 1 层【虚湮效应】」= `anyChr`）
+         ⇒ 附加账 `by` = 千咲、`ev.chr` = 打那一下的队友。若沿用这条「施放者必须是他本人」的门，
+         「队友打出、千咲规则附加」那一格会被**结构性**挡掉（少算）。其余条目一位不受影响（`!== 'owner'`）。 */
+      if (b.realAttach !== 'owner' && !chrSame(b.chr, ev.chr)) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
       // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定；
       //   没填 → 回落 needFlag（调用方 TL.triggerBuffs 负责，这里只挡「明确不满足」）。
       if (b.cond) {
@@ -3460,7 +3483,8 @@
       //   v570 起用户 = `lx_c4_elem` / `lbk_c2_deep` / `lbk_hb30` 三条（同一原文句式「队伍中的角色附加…时/后」）。
       //   ⚠ 放在 skill 判据之前：这几条不按"技能类型"触发，按"本事件真附加"。
       if (b.onEffect && b.realAttach) {
-        if (!(b.chr === '*' || chrSame(b.chr, ev.chr))) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
+        // ★ v579：`owner` 条目同上 —— 归属改由 `realAttachHit` 的 `by == b.chr` 判（队友事件也放行）
+        if (b.realAttach !== 'owner' && !(b.chr === '*' || chrSame(b.chr, ev.chr))) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
         return Engine.Buff.realAttachHit(b, ctx)
           ? { on: true, why: '' }
           : { on: false, why: '本事件未附加 ' + _effNameOf(b) };

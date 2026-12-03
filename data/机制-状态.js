@@ -2193,7 +2193,12 @@ window.DATA_STATES = {
         // ② 跨角色：任何角色直接造成伤害 → 窗口内 + ICD 内附加 1 层虚湮效应（同样必须在命中前）
         on: "hit", phase: "pre", anyChr: true,
         if: "!auto && t <= res.jiaoUntil", icd: "chain >= 4 ? 1 : 2",
-        target: { name: "虚湮效应", add: 1, effect: true },
+        // ★ v579（J-73 · 套装 `onEffect` 批 11）：补 `by:"千咲"` —— 这一笔的**归属者是千咲**
+        //   （原文逐字「**千咲**为目标附加 1 层【虚湮效应】」），而 `ev.chr` 是**打那一下的人**（`anyChr`）。
+        //   不写 `by` 时 `_applyTargetStep` 记成「本次事件的施放者」（v541 口径）⇒ 队友打出来的那一笔记在队友头上，
+        //   套装 `mlhy_p3a_千咲`/`mlhy_p3b_千咲`（`realAttach:"owner"`）就看不见它（少算）。
+        //   `by` 是 v541 就有的字段（`spec.by`：表达式或字面角色名），本批是**第一次给规则步用它**。
+        target: { name: "虚湮效应", add: 1, effect: true, by: "千咲" },
         why: "共鸣回路 ——「拥有虚无绞痕的目标受到角色直接造成的伤害时，千咲为目标附加 1 层【虚湮效应】，该效果每 2 秒最多触发 1 次」；" +
           "mingzuo C4【斩断循环的劫章】—— 虚无绞痕效果替换为「每 1 秒最多触发 1 次」",
       },

@@ -182,14 +182,16 @@
  ],
  "why": "「无窗 ⇒ 不吃」档（与 qxWin **逐行对齐**：只把中间的 变1 换成 a01 第二段普攻，它不在 `skills` 白名单里） ⇒ e11 观测行**不该**带 `qx_pass_elem`（判据取绝对值，D243）。",
  "expect": {
-  "cum": 12204,
-  "cumRaw": 12204.019,
+  "cum": 12349,
+  "cumRaw": 12349.223,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 1800.933,
+    "dmg": 1946.138,
     "buffIds": [
+     "mlhy_p3a_千咲",
+     "mlhy_p3b_千咲",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
     ]

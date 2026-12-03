@@ -5,11 +5,11 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-02T14:44:51.309Z",
+ "generatedAt": "2026-12-03T18:00:24.908Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "5fdfb3c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "5a57cba93a6a22f8712d9e2e65d28f597a26a4e6442ad4967cf47f732905b66a",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -246,17 +246,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 56672.089,
+     "dmg": 79613.828,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 56672.089,
+       "dmg": 79613.828,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_pass_elem",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -264,17 +266,19 @@
     },
     {
      "chain": 1,
-     "dmg": 118475.089,
+     "dmg": 141416.828,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 118475.089,
+       "dmg": 141416.828,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "qx_pass_elem",
       "wp:千咲:top:atk",
@@ -283,19 +287,21 @@
     },
     {
      "chain": 2,
-     "dmg": 135397.401,
+     "dmg": 165189.553,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 135397.401,
+       "dmg": 165189.553,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "qx_pass_elem",
       "wp:千咲:top:atk",
@@ -304,19 +310,21 @@
     },
     {
      "chain": 3,
-     "dmg": 135397.401,
+     "dmg": 165189.553,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 135397.401,
+       "dmg": 165189.553,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "qx_pass_elem",
       "wp:千咲:top:atk",
@@ -325,19 +333,21 @@
     },
     {
      "chain": 4,
-     "dmg": 135397.401,
+     "dmg": 165189.553,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 135397.401,
+       "dmg": 165189.553,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "qx_pass_elem",
       "wp:千咲:top:atk",
@@ -346,19 +356,21 @@
     },
     {
      "chain": 5,
-     "dmg": 163064.469,
+     "dmg": 204056.679,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 163064.469,
+       "dmg": 204056.679,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "qx_c5_mult",
       "qx_pass_elem",
@@ -368,13 +380,13 @@
     },
     {
      "chain": 6,
-     "dmg": 163064.469,
+     "dmg": 204056.679,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 163064.469,
+       "dmg": 204056.679,
        "auto": 0
       }
      ],
@@ -383,6 +395,8 @@
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
       "ch__6_effectdeep_9",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "qx_c5_mult",
       "qx_pass_elem",
@@ -394,7 +408,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=118475.089 / c2=135397.401 / c5=163064.469（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=141416.828 / c2=165189.553 / c5=204056.679（共 4 档）"
   },
   {
    "id": "case/千咲/r21",
@@ -414,36 +428,40 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 13885.292,
+     "dmg": 19506.274,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.67,
-       "dmg": 13885.292,
+       "dmg": 19506.274,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 75688.292,
+     "dmg": 81309.274,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.67,
-       "dmg": 75688.292,
+       "dmg": 81309.274,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -451,13 +469,13 @@
     },
     {
      "chain": 2,
-     "dmg": 80180.301,
+     "dmg": 87619.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 257.67,
-       "dmg": 80180.301,
+       "dmg": 87619.717,
        "auto": 0
       }
      ],
@@ -465,6 +483,8 @@
       "auto_shield_now",
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -472,13 +492,13 @@
     },
     {
      "chain": 3,
-     "dmg": 102233.062,
+     "dmg": 118599.777,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 566.874,
-       "dmg": 102233.062,
+       "dmg": 118599.777,
        "auto": 0
       }
      ],
@@ -486,6 +506,8 @@
       "auto_shield_now",
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -494,13 +516,13 @@
     },
     {
      "chain": 4,
-     "dmg": 102233.062,
+     "dmg": 118599.777,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 566.874,
-       "dmg": 102233.062,
+       "dmg": 118599.777,
        "auto": 0
       }
      ],
@@ -508,6 +530,8 @@
       "auto_shield_now",
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -516,13 +540,13 @@
     },
     {
      "chain": 5,
-     "dmg": 102233.062,
+     "dmg": 118599.777,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 566.874,
-       "dmg": 102233.062,
+       "dmg": 118599.777,
        "auto": 0
       }
      ],
@@ -530,6 +554,8 @@
       "auto_shield_now",
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -538,13 +564,13 @@
     },
     {
      "chain": 6,
-     "dmg": 102233.062,
+     "dmg": 118599.777,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 566.874,
-       "dmg": 102233.062,
+       "dmg": 118599.777,
        "auto": 0
       }
      ],
@@ -554,6 +580,8 @@
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
       "ch__6_effectdeep_9",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -564,7 +592,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=75688.292 / c2=80180.301 / c3=102233.062（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=81309.274 / c2=87619.717 / c3=118599.777（共 4 档）"
   },
   {
    "id": "case/千咲/e11",
@@ -584,34 +612,38 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7825.962,
+     "dmg": 8456.948,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 7825.962,
+       "dmg": 8456.948,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 69628.962,
+     "dmg": 70259.948,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 69628.962,
+       "dmg": 70259.948,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -619,19 +651,21 @@
     },
     {
      "chain": 2,
-     "dmg": 72079.161,
+     "dmg": 72907.7,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72079.161,
+       "dmg": 72907.7,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -639,19 +673,21 @@
     },
     {
      "chain": 3,
-     "dmg": 72079.161,
+     "dmg": 72907.7,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72079.161,
+       "dmg": 72907.7,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -659,19 +695,21 @@
     },
     {
      "chain": 4,
-     "dmg": 72079.161,
+     "dmg": 72907.7,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72079.161,
+       "dmg": 72907.7,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -679,19 +717,21 @@
     },
     {
      "chain": 5,
-     "dmg": 72079.161,
+     "dmg": 72907.7,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72079.161,
+       "dmg": 72907.7,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -699,13 +739,13 @@
     },
     {
      "chain": 6,
-     "dmg": 72079.161,
+     "dmg": 72907.7,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72079.161,
+       "dmg": 72907.7,
        "auto": 0
       }
      ],
@@ -714,6 +754,8 @@
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
       "ch__6_effectdeep_9",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -723,7 +765,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=69628.962 / c2=72079.161（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=70259.948 / c2=72907.700（共 3 档）"
   },
   {
    "id": "case/千咲/e21",
@@ -743,34 +785,38 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 3864.77,
+     "dmg": 4176.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 68.94,
-       "dmg": 3864.77,
+       "dmg": 4176.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 65667.77,
+     "dmg": 65979.375,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 68.94,
-       "dmg": 65667.77,
+       "dmg": 65979.375,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -778,19 +824,21 @@
     },
     {
      "chain": 2,
-     "dmg": 66877.774,
+     "dmg": 67286.94,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 68.94,
-       "dmg": 66877.774,
+       "dmg": 67286.94,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -798,19 +846,21 @@
     },
     {
      "chain": 3,
-     "dmg": 72967.504,
+     "dmg": 73867.667,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 151.668,
-       "dmg": 72967.504,
+       "dmg": 73867.667,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -819,19 +869,21 @@
     },
     {
      "chain": 4,
-     "dmg": 72967.504,
+     "dmg": 73867.667,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 151.668,
-       "dmg": 72967.504,
+       "dmg": 73867.667,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -840,19 +892,21 @@
     },
     {
      "chain": 5,
-     "dmg": 72967.504,
+     "dmg": 73867.667,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 151.668,
-       "dmg": 72967.504,
+       "dmg": 73867.667,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -861,13 +915,13 @@
     },
     {
      "chain": 6,
-     "dmg": 72967.504,
+     "dmg": 73867.667,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 151.668,
-       "dmg": 72967.504,
+       "dmg": 73867.667,
        "auto": 0
       }
      ],
@@ -876,6 +930,8 @@
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
       "ch__6_effectdeep_9",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "mu_8",
       "qx_c1_fix",
       "wp:千咲:top:atk",
@@ -886,7 +942,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=65667.770 / c2=66877.774 / c3=72967.504（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=65979.375 / c2=67286.940 / c3=73867.667（共 4 档）"
   },
   {
    "id": "case/千咲/a01",
@@ -906,34 +962,38 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 1800.933,
+     "dmg": 1946.138,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 1800.933,
+       "dmg": 1946.138,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 63603.933,
+     "dmg": 63749.138,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 63603.933,
+       "dmg": 63749.138,
        "auto": 0
       }
      ],
      "buffIds": [
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -941,19 +1001,21 @@
     },
     {
      "chain": 2,
-     "dmg": 64186.55,
+     "dmg": 64378.729,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 64186.55,
+       "dmg": 64378.729,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -961,19 +1023,21 @@
     },
     {
      "chain": 3,
-     "dmg": 64186.55,
+     "dmg": 64378.729,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 64186.55,
+       "dmg": 64378.729,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -981,19 +1045,21 @@
     },
     {
      "chain": 4,
-     "dmg": 64186.55,
+     "dmg": 64378.729,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 64186.55,
+       "dmg": 64378.729,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -1001,19 +1067,21 @@
     },
     {
      "chain": 5,
-     "dmg": 64186.55,
+     "dmg": 64378.729,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 64186.55,
+       "dmg": 64378.729,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -1021,13 +1089,13 @@
     },
     {
      "chain": 6,
-     "dmg": 64186.55,
+     "dmg": 64378.729,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 64186.55,
+       "dmg": 64378.729,
        "auto": 0
       }
      ],
@@ -1036,6 +1104,8 @@
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
       "ch__6_effectdeep_9",
+      "mlhy_p3a_千咲",
+      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -1045,7 +1115,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=63603.933 / c2=64186.550（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=63749.138 / c2=64378.729（共 3 档）"
   }
  ],
  "comps": [
