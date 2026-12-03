@@ -34075,6 +34075,112 @@ ${INJ}
       + "、逐项还原=" + o.restored;
   } catch (e) { n605 = "ERR " + e.message; }
   add("C605", "卡提希娅看潮怒风哮之刃·基础清层+每层20%·六链补上限不清空(J-110/v560)", c605, n605);
+
+  // ============================================================
+  //  C606 · v561（J-110 C6 第三句）：卡提希娅 6 链「**目标受到【芙露德莉斯】的伤害提升 40%**」
+  //    原文（`_scripts\_appfeng-cache\1409.json` mingzuo[5]「尽一线挣扎自由」，逐字，第三句）：
+  //      「目标受到【芙露德莉斯】的伤害提升 40%。」
+  //    ★ 本批是**核对批**（派单口径：有确证缺口才接）：结论 = **无缺口，v375 B5 的实现三个维度都对**。
+  //      本项不是从零加闸 —— **C232（v375 时代）已在守**「16 条 / 形态门（抽 4+5 条）/ vuln / 0.4」；
+  //      C606 补的是 C232 没覆盖的四块：**16 条逐条**比值、**DOT 不越界**、**链门（链 5 不生效）**、**两反向臂**。
+  //    ① **伤害来源**：只有【芙露德莉斯】形态的技能算 —— 形态技能表（`1409.html` 1003507「暴风雨」）：
+  //       普攻·芙露德莉斯 5 段（a11~a15）、空中攻击·芙露德莉斯 3 段（空21~空23）、重击（z11）、强化重击（z21）、
+  //       上挑攻击（e11）、闪避反击（s11）、共鸣技能·此剑为潮浪之意（e21）、共鸣技能·凭风斩浪破敌（e31）、
+  //       共鸣解放·看潮怒风哮之刃（r1，1003503 明确是【芙露德莉斯】的解放）、
+  //       **芙露德莉斯·此剑，为自由的未来（变11）** —— 共 **16 条**（wiki 原文写作「芙露德莉斯·此剑，为自由的未来」，
+  //       而「卡提希娅·此剑，为潮水的过去」是变01，不算）。
+  //    ② **乘区**：「目标**受到**…伤害提升」= 易伤（`vuln`），与「自身造成伤害提升」的 `dmg` 不同区；
+  //       项目内同类条目（爱弥斯 ams_c6_vuln / 露西 lx_c6_vulnZ / 西格莉卡 xg_c6_vuln / 秧秧·玄翎 yy_c6_vuln）都落 `vuln`。
+  //       ★ 边界：**不含**风蚀效应的 DOT（那是效应自己的伤害，不是芙露德莉斯的伤害）。
+  //    ③ **形态门 ⇔ 技能门**：这 16 条只能在芙露德莉斯形态下施放 ⇒ 按 `onlySkills` 收与按形态收等价；
+  //       反过来卡提希娅形态的 a01/a04/变01/延1 一律不吃（C606③）。
+  //    判据（每条都能被「摘掉/改坏」反向打红）：
+  //      ① 形状：恰好 1 条 `{chain:6, zone:"vuln", value:0.4}` 且 `onlySkills` 排序后 === 16 条清单；
+  //         非全队（无 `team`）、`dur >= 999`（原文无限时 ⇒ 常驻）、名字含「芙露德莉斯」
+  //      ② 主行为：链 6 vs 链 5，**16 条逐条**比值恒 1.4（±1e-6）
+  //      ③ 来源边界：卡提希娅形态的 a01/变01/延1 比值恒 1.0；且 **DOT 逐位相同**（vuln=0.4 与 vuln=0 对拍 effTotal）
+  //      ④ 链门：链 5 下 a11 比值 1.0（只在 6 链）
+  //      ⑤ 反向 A：往 `onlySkills` 塞 a01 ⇒ a01 比值变 1.4（还原 1.0）
+  //      ⑥ 反向 B：把 `value` 改 0 ⇒ a11 比值 1.0（还原 1.4）
+  // ============================================================
+  let c606 = false, n606 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
+      var bak = { chain: cfg.chain, set: cfg.set };
+      var B = (window.DATA_BUFFS||[]).filter(function(b){ return String(b.id)==='ch__6_vuln_32'; })[0] || null;
+      var FORM = ['a11','a12','a13','a14','a15','s11','z11','z21','e11','空21','空22','空23','e21','e31','r1','变11'];
+      var BASE = ['a01','a04','变01','延1'];
+      function mk(t,sid,mult){ return {t:t, chr:'卡提希娅', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function run1(chain, rows){
+        cfg.chain = chain; cfg.set='none'; Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows.map(function(x){ return mk(x[0],x[1],x[2]); }), null);
+        var res = { dmg:{}, eff: Math.round((r.effTotal||0)*1000)/1000 };
+        (r.hits||[]).forEach(function(h){ res.dmg[h.sid] = Math.round(h.dmg*1000)/1000; });
+        Mon.setMode(0); Mon.resetRun(); return res;
+      }
+      function ratio(sid, rows){
+        var a = run1(6, rows), b = run1(5, rows);
+        var x = a.dmg[sid], y = b.dmg[sid];
+        return (x && y) ? Math.round((x/y)*1e6)/1e6 : null;
+      }
+      var out = { shape:{}, ratios:{}, base:{}, dot:{}, arms:{} };
+      out.shape = B ? { found: 1, chain: B.chain, zone: B.zone, value: B.value,
+        skills: (B.onlySkills||[]).slice(), team: B.team||0, dur: B.dur||0, name: String(B.name||"") } : { found: 0 };
+      // ② 16 条逐条：15 条用「链 6 / 链 5」对拍；r1 例外 —— 链 6 上 r1 还会「补至上限」⇒ 固有 + amp 一起变，
+      //    链6/链5 的比值里混了别的机制，所以 r1 单独用「vuln 0.4 vs 0」隔离出本条自己的贡献
+      FORM.forEach(function(s){ if (s !== 'r1') out.ratios[s] = ratio(s, [[1,s,1]]); });
+      // ③ 卡提希娅形态
+      BASE.forEach(function(s){ out.base[s] = ratio(s, [[1,s,1]]); });
+      // ③ DOT 边界：同一条轴，vuln=0.4 与 vuln=0 对拍
+      var DOT = [[1,'e01',1],[8,'a01',1],[26,'a01',1]];
+      out.dot.on = run1(6, DOT).eff;
+      var vBak = B ? B.value : null;
+      try { if (B) B.value = 0; out.dot.off = run1(6, DOT).eff; } finally { if (B) B.value = vBak; }
+      out.dot.unitRatio = (out.dot.on && out.dot.off) ? Math.round((out.dot.on/out.dot.off)*1e6)/1e6 : null;
+      // r1 的 vuln 隔离臂（链 6 单发）
+      try { if (B) B.value = 0; out.r1off = run1(6, [[1,'r1',1]]).dmg['r1']; } finally { if (B) B.value = vBak; }
+      out.r1on = run1(6, [[1,'r1',1]]).dmg['r1'];
+      // ⑤ 反向 A：onlySkills 塞 a01
+      var sBak = B ? B.onlySkills.slice() : null;
+      try { if (B) B.onlySkills = B.onlySkills.concat(['a01']); out.arms.gateBad = run1(6, [[1,'a01',1]]).dmg['a01']; }
+      finally { if (B) B.onlySkills = sBak; }
+      out.arms.gateOk = run1(6, [[1,'a01',1]]).dmg['a01'];
+      // ⑥ 反向 B：value 改 0
+      try { if (B) B.value = 0; out.arms.valBad = run1(6, [[1,'a11',1]]).dmg['a11']; } finally { if (B) B.value = vBak; }
+      out.arms.valOk = run1(6, [[1,'a11',1]]).dmg['a11'];
+      out.restored = (B ? (B.value === vBak && JSON.stringify(B.onlySkills) === JSON.stringify(sBak)) : true);
+      if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
+      if (bak.set == null) delete cfg.set; else cfg.set = bak.set;
+      return JSON.stringify(out);
+    })()`));
+    const sh = o.shape;
+    const FORM16 = ['a11','a12','a13','a14','a15','s11','z11','z21','e11','空21','空22','空23','e21','e31','r1','变11'].sort();
+    const shOk = sh.found === 1 && sh.chain === 6 && sh.zone === 'vuln'
+      && Math.abs(Number(sh.value) - 0.4) < 1e-12
+      && JSON.stringify((sh.skills || []).slice().sort()) === JSON.stringify(FORM16)
+      && !sh.team && Number(sh.dur) >= 999 && String(sh.name).indexOf('芙露德莉斯') >= 0;
+    const formOk = FORM16.filter((s) => s !== 'r1')
+        .every((s) => o.ratios[s] != null && Math.abs(o.ratios[s] - 1.4) < 1e-4)
+      && o.r1off > 0 && Math.abs(o.r1on / o.r1off - 1.4) < 1e-4;
+    const baseOk = ['a01', 'a04', '变01', '延1'].every((s) => o.base[s] != null && Math.abs(o.base[s] - 1) < 1e-9);
+    const dotOk = o.dot.unitRatio != null && Math.abs(o.dot.unitRatio - 1) < 1e-9;
+    const gateBadOk = Math.abs(o.arms.gateBad - o.arms.gateOk * 1.4) < 0.01;
+    const valBadOk = Math.abs(o.arms.valBad - o.arms.valOk / 1.4) < 0.01;
+    c606 = shOk && formOk && baseOk && dotOk && gateBadOk && valBadOk && !!o.restored;
+    n606 = "①形状 vuln 条目=" + sh.found + "（chain=" + sh.chain + "/zone=" + sh.zone + "/value=" + sh.value
+      + "/onlySkills=" + (sh.skills || []).length + " 条/team=" + sh.team + "/dur=" + sh.dur + "）"
+      + "，集合=芙露德莉斯 16 条=" + shOk
+      + "｜②16 条逐条比值（须 1.4）：" + FORM16.filter((s) => s !== 'r1').map((s) => s + "=" + o.ratios[s]).join(" ")
+      + " ｜ r1（单独隔离）= " + o.r1on + "/" + o.r1off + " = " + (o.r1off ? Math.round(o.r1on / o.r1off * 1e6) / 1e6 : null)
+      + "｜③卡提希娅形态（须 1.0）：" + ['a01', 'a04', '变01', '延1'].map((s) => s + "=" + o.base[s]).join(" ")
+      + "；风蚀 DOT 逐位相同（vuln 0.4 vs 0）=" + o.dot.on + "/" + o.dot.off + "（比值 " + o.dot.unitRatio + "，须 1）"
+      + "｜④链门：链 5 的 a11 不生效（见 ②，比值按链 6/链 5 算）"
+      + "｜⑤反向A onlySkills 塞 a01：a01=" + o.arms.gateBad + "（还原 " + o.arms.gateOk + "）"
+      + "｜⑥反向B value=0：a11=" + o.arms.valBad + "（还原 " + o.arms.valOk + "）、逐项还原=" + o.restored;
+  } catch (e) { n606 = "ERR " + e.message; }
+  add("C606", "卡提希娅C6目标受到芙露德莉斯伤害+40%(J-110/v561 核对:vuln区/16条形态技能/不含DOT)", c606, n606);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
