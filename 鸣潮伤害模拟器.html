@@ -6600,7 +6600,9 @@
       //    when          通用（skill/skills/stype/cast/effAny/applied[+appliedAuto]）
       //                  ＋ **when.burst:["聚爆效应"]** = 本次结算里引爆过它（「引爆」事件）
       //    burst         { effect, layers:"cap"|表达式, remove:bool, multAdd:表达式, notify:bool,
-      //                    takeTrail:"<目标侧名称>"（v543：先整条移除目标轨迹，层数进 `multAdd` 的 `trailTaken`）}
+      //                    takeTrail:"<目标侧名称>"（v543：先整条移除目标轨迹，层数进 `multAdd` 的 `trailTaken`），
+      //                    keepTrail:"表达式"（v556：这一次**只读层数、不移除** = 「不消耗轨迹」；
+      //                                      `trailTaken` 照读当时层数、另记 `trailKept`）}
       //                  主动引爆：按 effect 的**当前层数**（封顶 cap）结算一次效应伤害
       //    write         { harmGauge:"max"|表达式 } 跨系统写（偏谐值槽；未知键记进 `window.__WRITE_MISS`）
       //                  ★ v413 迁移批 3e：新增 `{ concerto:N|表达式 }`（给施放者加协奏能量，**pre 档也能写**）
@@ -6633,16 +6635,27 @@
         //   并…引爆」——「拥有轨迹」是**前提**（没有就整条不做），移除发生在引爆**之前**、且是整条移走。
         //   取到的层数进 `trailTaken`，供 `multAdd` 算「按**实际移除**层数的伤害加成」。
         //   位置在 `cur > 0` 之前：原文顺序是「先移除轨迹、再引爆」，引爆那一步没层数只是不结算伤害。
-        let taken = 0;
+        let taken = 0, kept = 0;
         if (spec.takeTrail) {
           const tKey = String(_tpl(spec.takeTrail, env));
           const tSt = targetState[tKey];
           if (!tSt || !(Number(tSt.stacks) > 0)) return null;
           taken = Number(tSt.stacks);
-          tSt.stacks = 0;
-          tSt.until = t || 0;            // 与 `stateTick` 的超时清零同一形态：条目留着、层数归零
-          tSt.takenAt = t || 0;          // 诊断：什么时候、被谁取走（不进任何数字）
-          tSt.takenBy = String(st.cn || "");
+          // ★ v556（J-109 · 聚爆免耗·方案 A）：`keepTrail` = 这一次**只读层数、不移除**。
+          //   原文（`1210.json` skill[3]）：「施放该技能后30秒内，**下一次光翼共奏不消耗震谐轨迹/聚爆轨迹**」；
+          //   Wu 2026-12-03 裁定方案 A = **保留轨迹、照常引爆、倍率按当时轨迹层数**算
+          //   ⇒ `trailTaken` 照读（喂 `multAdd`），只有「清零」这一步跳过（另记 `trailKept` 做取证）。
+          //   ★ 与 v543 的 `takeTrail` 唯一差别就是 `stacks` 是否归零 —— 别的口径（前提「拥有轨迹」、
+          //     引爆层数按上限、`remove` 只管【聚爆效应】层）一字不动。
+          const _keep = (spec.keepTrail != null) && !!_num(spec.keepTrail, env);
+          if (_keep) {
+            kept = taken;
+          } else {
+            tSt.stacks = 0;
+            tSt.until = t || 0;          // 与 `stateTick` 的超时清零同一形态：条目留着、层数归零
+            tSt.takenAt = t || 0;        // 诊断：什么时候、被谁取走（不进任何数字）
+            tSt.takenBy = String(st.cn || "");
+          }
         }
         const cur = Number((targetState[eff] && targetState[eff].stacks) || 0);
         if (!(cur > 0)) return null;                       // 目标身上没有这个效应 → 不引爆
@@ -6678,6 +6691,8 @@
             burst: true, burstBy: st.cn, forced: true, critMult: (_critMul > 1 ? _critMul : undefined),
             // ★ v543：本次取走的轨迹层数（0 = 没写 takeTrail 或没轨迹）——只做取证/诊断
             trailTaken: taken,
+            // ★ v556：本次因「不消耗」而**留下来**的层数（等于 `trailTaken` 就是免耗那一发；0 = 真移除）
+            trailKept: kept,
           },
         };
       }

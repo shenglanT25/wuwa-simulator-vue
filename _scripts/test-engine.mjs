@@ -32778,6 +32778,7 @@ ${INJ}
   //      ③ C2：boost = 0.15×层数 + **4.0**（「提升至」替换，**不是** 2.0+4.0=6.0）
   //      ④ 窗口外（r21 后 40 秒）：boost = 0.10×层数（星屑项为 0）
   //      ⑤ 「施放2次后移除」：第 1、2 次光翼共奏都吃 +2.0，第 3 次没有；收尾 `starUntil=0`、`starLeft=0`
+  //         ★ v556（免耗方案 A）：第 1 次「不消耗聚爆轨迹」⇒ 那 2 层留下，第 2 次读到 3 层 ⇒ boost 2.3（见 ok5 注释）
   //      ⑥ 只进引爆倍率：同一轴的**直伤**在「有 r21 / 无 r21」两次运行里逐位相同
   //      ⑦ 不进 >5 层被动引爆：星屑窗口内触发 `burstOver` 的那条明细 boost 不含 +2.0
   //      ⑧ 震谐侧既有口径不动：震谐模式 r21 → e01 仍是 10 段 + 免耗（`free` 被消费）、轨迹照旧
@@ -32852,7 +32853,11 @@ ${INJ}
     const ok4 = B(k.outWin) && Math.abs(B(k.outWin)[4] - 0.20) < 1e-9;
     const ok5 = k.two.bursts.length === 3
       && Math.abs(k.two.bursts[0][4] - 2.20) < 1e-9
-      && Math.abs(k.two.bursts[1][4] - 2.10) < 1e-9
+      //    ★ v556（J-109 免耗·方案 A）：第 1 次光翼共奏「不消耗聚爆轨迹」⇒ 这 2 层**留下**，
+      //      于是第 2 次读到的是 2 + 1（t=7 的 a03）= **3 层** ⇒ boost 0.3 + 2.0 = **2.3**
+      //      （v555 时是 2.1 —— 那 2 层被第 1 次拿走、第 2 次只剩 a03 的 1 层）。
+      //      改口依据 = Wu 2026-12-03 裁定方案 A；新口径由 **C602** 用成对臂守着（不是放宽）。
+      && Math.abs(k.two.bursts[1][4] - 2.30) < 1e-9
       && Math.abs(k.two.bursts[2][4] - 0.10) < 1e-9
       && k.two.starUntil === 0 && k.two.starLeft === 0;
     const ok6 = JSON.stringify(k.inWin.hitDmg) === JSON.stringify(k.noStar.hitDmg) && k.inWin.hitDmg.length > 0;
@@ -33455,7 +33460,9 @@ ${INJ}
   //      ② 第 1/2/3 次：10 / 10 / 5 段（`starUntil` 在第 2 次之后才清 0、`starLeft` 2→1→0）
   //      ③ 计数对象 = 光翼共奏（e01/e11）；`r21` 自己与普攻不计数（只放 r21/a01 时 `starLeft` 保持 2）
   //      ④ 无链门：链 0 同样计数与移除（原文这句没有链数限定）
-  //      ⑤ **聚爆侧零改变**：同一对 res 在聚爆模态下仍由聚爆那对规则管，C595⑤ 的 [2.2,2.1,0.1] 不变
+  //      ⑤ **聚爆侧不受本条影响**：同一对 res 在聚爆模态下仍由聚爆那对规则管｜
+  //         ★ v556（免耗方案 A）之后这一轴是 `[2.2, 2.3, 0.1]`（第 1 次那 2 层被**留下** ⇒ 第 2 次读到 3 层），
+  //         与本条（震谐侧的 2 次移除）无关 —— 这里只是把断言面同步到新口径，口径本身由 C602 守。
   //      ⑥ 反向：摘掉震谐"清窗口"规则 ⇒ 第 3 次仍是 10 段
   // ============================================================
   let c601 = false, n601 = "";
@@ -33520,7 +33527,7 @@ ${INJ}
       && k.c1.left === 1 && k.c2.left === 0 && k.c2.until === 0 && k.c3.until === 0;
     const ok3 = k.noCast.left === 2 && k.noCast.until > 0 && Object.keys(k.noCast.perCast).length === 0;
     const ok4 = (k.c6cast3.perCast[9] || 0) === 5 && k.c6cast3.until === 0;
-    const ok5 = JSON.stringify(k.bloom.boosts) === JSON.stringify([2.2, 2.1, 0.1]) && k.bloom.until === 0 && k.bloom.left === 0;
+    const ok5 = JSON.stringify(k.bloom.boosts) === JSON.stringify([2.2, 2.3, 0.1]) && k.bloom.until === 0 && k.bloom.left === 0;
     const rev3 = (k.rev.perCast[9] || 0);
     const ok6 = rev3 === 10 && k.rev.until > 0 && k.revKept;
     c601 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
@@ -33533,6 +33540,157 @@ ${INJ}
       + "｜⑥反向摘清窗口 ⇒ 第3次=" + rev3 + "、until=" + k.rev.until + "、还原=" + k.revKept;
   } catch (e) { n601 = "ERR " + e.message; }
   add("C601", "爱弥斯星屑共振2次移除·震谐侧(J-109/v555:第1/2/3次10/10/5,聚爆侧零改变)", c601, n601);
+  // ============================================================
+  //  C602 · v556（J-109）：光翼共奏·**聚爆**「不消耗聚爆轨迹」——**方案 A**（Wu 2026-12-03 裁定）
+  //    原文（`_scripts\_appfeng-cache\1210.json` skill[3]「飞至启明之时」·星辉破界而来·过载，逐字）：
+  //      「**施放该技能后30秒内，下一次光翼共奏不消耗震谐轨迹/聚爆轨迹**。」
+  //    裁定 A = **保留轨迹、照常引爆、倍率按当时的轨迹层数**。依据（两条都是项目内既有物）：
+  //      ① 同句式先例 卡提希娅 C2「立刻结算1次…**此次结算不消耗【风蚀效应】层数**」：
+  //         Wu 2026-11-16 Q4 拍板「做」，落地为「仍结算、层数不动、**该次结算按当前层数**算伤害」
+  //         （`机制交流\45-B5补丁批报告.md` §5.4 实测：2 链 t=2、4 层、6,352 伤害、结算后仍 4 层）；
+  //      ② 同一句的另一半（震谐侧）现状：轨迹保留、e31 倍率照读当前层数（C38①：10 段、×153.09、残留 10）。
+  //    ★ 落地：引擎新参数 `burst.keepTrail`（只读层数、不移除；`trailTaken` 照读、另记 `trailKept`）
+  //      ＋ `res.freeUntil`（r21 后 30 秒；**与 `starUntil` 分开** —— 「不消耗」与「星屑共振」是两条独立效果）。
+  //      ★ 同批修一个既有缺口：`free` 此前**没有到期日**（r21(0) 后 e11(40) 仍免耗）⇒ 把「30秒内」判进
+  //        震谐/聚爆两条消耗规则（同一句原文、同一对 res）。
+  //    判据（每条都带成对臂/反向臂）：
+  //      ① 形状：`res.freeUntil` 声明；r21 `set` 含 `freeUntil:"t + 30"`；burst 有 `takeTrail`+`keepTrail`
+  //         （判据含 `res.free`/`freeUntil`、**不含 `starUntil`** = 资格独立于星屑共振）；聚爆「消费资格」规则 1 条；
+  //         震谐那两条消耗规则都带 `freeUntil` 窗口
+  //      ② 主行为（链 0）：r21@1 → a03@3（环境补层 1 + 技能附加 1 = 2 层轨迹）→ e01@5
+  //         ⇒ 引爆 1 条、`trailTaken=2`、`trailKept=2`、boost **2.2**、**目标轨迹仍 2**、`free` 用掉
+  //      ③ ★ 方案 A 的全部内容 = 「本发伤害不变、只多留层」：同轴把 r21 的 `set.free` 临时改 false（= 不免耗）
+  //         ⇒ 引爆伤害**逐位相同**、boost 都是 2.2，唯一差别 = `trailKept` 2 vs 0、收尾轨迹 2 vs 0
+  //      ④ 「下一次」只用一次：再放一次 e01@9 ⇒ 第二发 `trailTaken=2`（读到留下的层）、`trailKept=0`、boost 2.2、收尾 **0**
+  //      ⑤ 30 秒窗口：r21@1 →（t=35 重造 2 层）→ e01@37 ⇒ 资格过期（freeUntil=31）⇒ `trailKept=0`、收尾 **0**
+  //      ⑥ 空轨迹施放也吃掉资格（**实现判断**：原文「下一次光翼共奏」不限定有没有轨迹 + 与震谐侧同口径）：
+  //         临时摘掉环境补层 `floor` ⇒ r21@1 → e01@5（无轨迹、不引爆）⇒ `free=false`；a03@7 造 1 层 → e01@9
+  //         ⇒ `trailTaken=1`、`trailKept=0`、boost 2.1、收尾 0
+  //      ⑦ 震谐侧：窗口内照旧（10 段、轨迹 10 留下、`free` 用掉）；r21@1 → 谐1@20 → e01@35
+  //         ⇒ 5 段且轨迹 **0**（v556 起 30 秒外的资格作废；v555 时会被保留）
+  //      ⑧ 反向四变体（跑完逐项还原并核引用/字符串相等）：a 摘 `keepTrail` ⇒ ② 轨迹 0；b 消费规则 `if=false` ⇒ ④ 第二发仍保留；
+  //         c `freeUntil → t+300` ⇒ ⑤ 保留；d 震谐两条去掉窗口 ⇒ ⑦ 轨迹 10
+  // ============================================================
+  let c602 = false, n602 = "";
+  try {
+    const o = JSON.parse(run("(function(){" +
+      "['爱弥斯','琳奈'].forEach(function(k){ ensureChar(k); });" +
+      "var cA = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};" +
+      "var stA = window.DATA_STATES['爱弥斯'], rs = stA.rules || [];" +
+      "var bakM = cA.mode, bakC = cA.chain, bakSet = cA.set, bakMax = HARM_GAUGE.max, bakGain = HARM_GAUGE.gain;" +
+      "function mk(t,sid,chr){ return {t:t, chr:(chr||'爱弥斯'), skill:sid, mult:null, times:1, res:0, note:''}; }" +
+      "cA.set = 'clqz';" +
+      "function run1(rows){" +
+      "  var r = runSimulation(rows, null);" +
+      "  var ts = r.targetState || {};" +
+      "  var m = (r.mech||{})['爱弥斯'] || {};" +
+      "  return {" +
+      "    trail: (ts['聚爆轨迹']||{}).stacks || 0," +
+      "    pb: (ts['聚爆效应']||{}).stacks || 0," +
+      "    bursts: (r.effDetail||[]).filter(function(d){ return d.burst; }).map(function(d){" +
+      "      return [d.t, d.stacks, Number(d.trailTaken||0), Number(d.trailKept||0), Number((d.boost||0).toFixed(4)), Math.round(d.dmg)]; })," +
+      "    free: m.free, freeUntil: m.freeUntil, starUntil: m.starUntil, starLeft: m.starLeft," +
+      "    zxTrail: (ts['震谐轨迹']||{}).stacks || 0," +
+      "    app: (r.hits||[]).filter(function(h){ return h.sid==='e31'; }).length };" +
+      "}" +
+      "var out = {};" +
+      "try {" +
+      "  var r21r = rs.filter(function(r){ return JSON.stringify(r.when||{}).indexOf('r21') >= 0 && r.set && r.set.starUntil; })[0] || null;" +
+      "  var bR = rs.filter(function(r){ return r.burst && r.burst.takeTrail; })[0] || null;" +
+      "  function isBl(r){ return String((r && r.if) || '').indexOf(\"mode === '聚爆'\") >= 0; }" +
+      "  function isZx(r){ return String((r && r.if) || '').indexOf(\"mode === '震谐'\") >= 0; }" +
+      "  var blFreeR = rs.filter(function(r){ return isBl(r) && r.set && r.set.free === false; })[0] || null;" +
+      "  var zxUse = rs.filter(function(r){ return isZx(r) && r.set && r.set.free === false; })[0] || null;" +
+      "  var zxClr = rs.filter(function(r){ return isZx(r) && r.target && String(r.target.add) === '-1e9'; })[0] || null;" +
+      "  out.shape = { decl: !!(stA.res && stA.res.freeUntil), r21set: r21r ? r21r.set : null," +
+      "    takeTrail: bR ? bR.burst.takeTrail : '', keepTrail: bR ? String(bR.burst.keepTrail || '') : ''," +
+      "    blFree: rs.filter(function(r){ return isBl(r) && r.set && r.set.free === false; }).length," +
+      "    zxWin: rs.filter(function(r){ return isZx(r) && String(r.if||'').indexOf('freeUntil') >= 0; }).length," +
+      "    zxUse: !!zxUse, zxClr: !!zxClr };" +
+      "  cA.mode = '聚爆'; cA.chain = 0;" +
+      "  out.main = run1([mk(1,'r21'), mk(3,'a03'), mk(5,'e01')]);" +
+      "  var bakFree = r21r.set.free; r21r.set.free = false;" +
+      "  try { out.noFree = run1([mk(1,'r21'), mk(3,'a03'), mk(5,'e01')]); } finally { r21r.set.free = bakFree; }" +
+      "  out.noFreeKept = (r21r.set.free === true);" +
+      "  out.two = run1([mk(1,'r21'), mk(3,'a03'), mk(5,'e01'), mk(9,'e01')]);" +
+      "  out.bound = run1([mk(1,'r21'), mk(35,'a03'), mk(37,'e01')]);" +
+      "  var bakFloor = stA.floor; stA.floor = [];" +
+      "  try { out.empty = run1([mk(1,'r21'), mk(5,'e01'), mk(7,'a03'), mk(9,'e01')]); } finally { stA.floor = bakFloor; }" +
+      "  out.emptyKept = (stA.floor === bakFloor);" +
+      "  cA.mode = '震谐';" +
+      "  HARM_GAUGE.max = 1; HARM_GAUGE.gain = 1;" +
+      "  out.zxIn = run1([mk(1,'r21'), mk(2,'a51','琳奈'), mk(3,'谐1','琳奈'), mk(4,'e01')]);" +
+      "  out.zxLate = run1([mk(1,'r21'), mk(19,'a51','琳奈'), mk(20,'谐1','琳奈'), mk(35,'e01')]);" +
+      "  cA.mode = '聚爆';" +
+      "  var bakKeep = bR.burst.keepTrail; bR.burst.keepTrail = undefined;" +
+      "  try { out.revKeep = run1([mk(1,'r21'), mk(3,'a03'), mk(5,'e01')]); } finally { bR.burst.keepTrail = bakKeep; }" +
+      "  out.revKeepOk = (bR.burst.keepTrail === bakKeep);" +
+      "  var bakUseIf = blFreeR ? blFreeR.if : null; if (blFreeR) blFreeR.if = 'false';" +
+      "  try { out.revUse = run1([mk(1,'r21'), mk(3,'a03'), mk(5,'e01'), mk(9,'e01')]); } finally { if (blFreeR) blFreeR.if = bakUseIf; }" +
+      "  out.revUseOk = !!(blFreeR && blFreeR.if === bakUseIf);" +
+      "  var bakFU = r21r.set.freeUntil; r21r.set.freeUntil = 't + 300';" +
+      "  try { out.revWin = run1([mk(1,'r21'), mk(35,'a03'), mk(37,'e01')]); } finally { r21r.set.freeUntil = bakFU; }" +
+      "  out.revWinOk = (r21r.set.freeUntil === bakFU);" +
+      "  var bakCIf = zxClr ? zxClr.if : null, bakUIf = zxUse ? zxUse.if : null;" +
+      "  if (zxClr) zxClr.if = zxClr.if.replace('t < res.freeUntil', 'true');" +
+      "  if (zxUse) zxUse.if = zxUse.if.replace('t < res.freeUntil', 'true');" +
+      "  cA.mode = '震谐';" +
+      "  try { out.revZx = run1([mk(1,'r21'), mk(19,'a51','琳奈'), mk(20,'谐1','琳奈'), mk(35,'e01')]); } finally {" +
+      "    if (zxClr) zxClr.if = bakCIf; if (zxUse) zxUse.if = bakUIf; }" +
+      "  out.revZxOk = !!(zxClr && zxClr.if === bakCIf && zxUse && zxUse.if === bakUIf);" +
+      "} finally {" +
+      "  if (bakM == null) delete cA.mode; else cA.mode = bakM;" +
+      "  if (bakC == null) delete cA.chain; else cA.chain = bakC;" +
+      "  if (bakSet == null) delete cA.set; else cA.set = bakSet;" +
+      "  HARM_GAUGE.max = bakMax; HARM_GAUGE.gain = bakGain;" +
+      "}" +
+      "return JSON.stringify(out);" +
+      "})()"));
+    const k = o;
+    const B = function (x, i) { return (x.bursts && x.bursts[i || 0]) || null; };
+    const ok1 = k.shape.decl && k.shape.r21set && String(k.shape.r21set.freeUntil).indexOf('t + 30') >= 0
+      && k.shape.r21set.free === true && k.shape.takeTrail === '聚爆轨迹'
+      && k.shape.keepTrail.indexOf('res.free') >= 0 && k.shape.keepTrail.indexOf('freeUntil') >= 0
+      && k.shape.keepTrail.indexOf('starUntil') < 0
+      && k.shape.blFree === 1 && k.shape.zxWin === 2 && k.shape.zxUse && k.shape.zxClr;
+    const ok2 = B(k.main) && B(k.main)[0] === 5 && B(k.main)[2] === 2 && B(k.main)[3] === 2
+      && Math.abs(B(k.main)[4] - 2.20) < 1e-9
+      && k.main.trail === 2 && k.main.free === false && k.main.freeUntil === 31;
+    const ok3 = B(k.noFree) && Math.abs(B(k.noFree)[4] - 2.20) < 1e-9
+      && B(k.main)[5] === B(k.noFree)[5]
+      && B(k.main)[3] === 2 && B(k.noFree)[3] === 0
+      && k.noFree.trail === 0 && k.noFreeKept;
+    const ok4 = k.two.bursts.length === 2
+      && Math.abs(k.two.bursts[0][4] - 2.20) < 1e-9 && k.two.bursts[0][2] === 2 && k.two.bursts[0][3] === 2
+      && Math.abs(k.two.bursts[1][4] - 2.20) < 1e-9 && k.two.bursts[1][2] === 2 && k.two.bursts[1][3] === 0
+      && k.two.trail === 0;
+    const ok5 = B(k.bound) && B(k.bound)[0] === 37 && B(k.bound)[2] === 2 && B(k.bound)[3] === 0
+      && Math.abs(B(k.bound)[4] - 0.20) < 1e-9 && k.bound.trail === 0 && k.bound.freeUntil === 31;
+    const ok6 = k.empty.bursts.length === 1
+      && k.empty.bursts[0][0] === 9 && k.empty.bursts[0][2] === 1 && k.empty.bursts[0][3] === 0
+      && Math.abs(k.empty.bursts[0][4] - 2.10) < 1e-9
+      && k.empty.free === false && k.empty.trail === 0 && k.emptyKept;
+    const ok7 = k.zxIn.app === 10 && k.zxIn.zxTrail === 10 && k.zxIn.free === false
+      && k.zxLate.app === 5 && k.zxLate.zxTrail === 0;
+    const ok8 = k.revKeep && B(k.revKeep)[3] === 0 && k.revKeep.trail === 0 && k.revKeepOk
+      && k.revUse.trail === 2 && k.revUseOk
+      && k.revWin.trail === 2 && k.revWinOk
+      && k.revZx.zxTrail === 10 && k.revZxOk;
+    c602 = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8;
+    n602 = "①形状 freeUntil 声明=" + k.shape.decl + "、r21.set=" + JSON.stringify(k.shape.r21set)
+      + "、takeTrail=" + k.shape.takeTrail + "、keepTrail=" + k.shape.keepTrail
+      + "、聚爆消费规则=" + k.shape.blFree + "、震谐带窗规则=" + k.shape.zxWin
+      + "｜②免耗那一发 " + JSON.stringify(B(k.main)) + "、收尾轨迹=" + k.main.trail + "（须 2）、free=" + k.main.free
+      + "｜③成对（关 free）" + JSON.stringify(B(k.noFree)) + "、收尾轨迹=" + k.noFree.trail + "（须 0）、伤害相等=" + (B(k.main)[5] === B(k.noFree)[5])
+      + "｜④第二发 " + JSON.stringify(k.two.bursts.map(function (b) { return [b[2], b[3], b[4]]; })) + "、收尾=" + k.two.trail
+      + "｜⑤30秒外 " + JSON.stringify(B(k.bound)) + "、收尾=" + k.bound.trail + "、freeUntil=" + k.bound.freeUntil
+      + "｜⑥空轨迹（摘 floor）" + JSON.stringify(k.empty.bursts) + "、free=" + k.empty.free
+      + "｜⑦震谐 窗口内 app/trail=" + k.zxIn.app + "/" + k.zxIn.zxTrail + "、窗口外=" + k.zxLate.app + "/" + k.zxLate.zxTrail
+      + "｜⑧反向 摘keepTrail 轨迹=" + k.revKeep.trail + "、不消费 free=" + k.revUse.trail
+      + "、freeUntil→t+300 轨迹=" + k.revWin.trail + "、震谐去窗 轨迹=" + k.revZx.zxTrail
+      + "（还原 " + [k.revKeepOk, k.revUseOk, k.revWinOk, k.revZxOk].join("/") + "）";
+  } catch (e) { n602 = "ERR " + e.message; }
+  add("C602", "爱弥斯光翼共奏聚爆免耗·方案A(J-109/v556:保留轨迹仍引爆,倍率按当时层数;30s窗口;空轨迹也吃掉资格)", c602, n602);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

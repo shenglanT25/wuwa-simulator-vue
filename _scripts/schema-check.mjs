@@ -56,7 +56,7 @@ function _buffStrs(rule) {
   for (const e of (rule.emit || [])) each(e);
   // ★ v412 迁移批 3d（26 号 §4.21 D78）：`burst` / `write` 的表达式字符串也要过同一套
   //   `res.*` / `team.*` 拼写校验（写错 = 运行时 TypeError = 整条模拟静默失效）。
-  for (const k of ["effect", "layers", "multAdd"]) {
+  for (const k of ["effect", "layers", "multAdd", "keepTrail"]) {
     if (rule.burst && rule.burst[k] != null) out.push(rule.burst[k]);
   }
   if (rule.write && rule.write.harmGauge != null) out.push(rule.write.harmGauge);
@@ -963,10 +963,11 @@ for (const chr of Object.keys(STATES)) {
     //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
     //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式，
     //        `takeTrail` 必须是非空字符串（v543：先整条移除目标侧计数器，层数进 `trailTaken`）；
-    //     ① `burst` 只能挂在 `phase:"afterEffects"`（引擎只有这一档执行它）；
+    //        `keepTrail` 必须是表达式字符串（v556：这一次**只读层数、不移除** = 「不消耗轨迹」）；
     //     ② `burst` 的键必须在白名单里，`effect` 必填且是枚举里的效应名，`layers` ∈ "cap" / 数字表达式，
     //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式，
     //        `takeTrail` 必须是非空字符串（v543：先整条移除目标侧计数器，层数进 `trailTaken`）；
+    //        `keepTrail` 必须是表达式字符串（v556：这一次**只读层数、不移除** = 「不消耗轨迹」）；
     //     ③ `write` 的键必须在白名单里（`harmGauge` 偏谐值槽 / `concerto` 协奏能量），
     //        `harmGauge` 的值只能是 "max" 或数字表达式、且**只能写在 `phase:"afterEffects"`**
     //        （别的档没有偏谐值槽通路 → 运行时进 `__WRITE_MISS`）；`concerto` 只能是数字表达式，
@@ -999,8 +1000,8 @@ for (const chr of Object.keys(STATES)) {
       }
       if (rule.burst) {
         for (const k of Object.keys(rule.burst)) {
-          if (!["effect", "layers", "remove", "multAdd", "notify", "takeTrail"].includes(k)) {
-            hard("S5", `${tag} burst 有未知参数 "${k}"（可用：effect / layers / remove / multAdd / notify / takeTrail）`);
+          if (!["effect", "layers", "remove", "multAdd", "notify", "takeTrail", "keepTrail"].includes(k)) {
+            hard("S5", `${tag} burst 有未知参数 "${k}"（可用：effect / layers / remove / multAdd / notify / takeTrail / keepTrail）`);
           }
         }
         if (!rule.burst.effect) hard("S5", `${tag} burst 缺 effect（要引爆哪个效应）`);
@@ -1023,6 +1024,17 @@ for (const chr of Object.keys(STATES)) {
         if (rule.burst.takeTrail != null) {
           if (typeof rule.burst.takeTrail !== "string" || !rule.burst.takeTrail.trim()) {
             hard("S5", `${tag} burst.takeTrail 必须是非空字符串（目标侧状态名，如 "聚爆轨迹"）`);
+          }
+        }
+        // ★ v556（J-109）：`keepTrail` = 「这一次**只读层数、不移除**」（原文「不消耗震谐轨迹/聚爆轨迹」）。
+        //   写错（布尔 true / 写成字符串 "false" 之类）都会让判据恒真或恒假 ⇒ 静默改变整条机制，判硬错误。
+        if (rule.burst.keepTrail != null) {
+          if (typeof rule.burst.keepTrail !== "string" || !rule.burst.keepTrail.trim()) {
+            hard("S5", `${tag} burst.keepTrail 必须是表达式字符串（如 "res.free && t < res.freeUntil"）`);
+          } else if (!_isExprLike(rule.burst.keepTrail)) {
+            hard("S5", `${tag} burst.keepTrail="${String(rule.burst.keepTrail).slice(0, 24)}…" 不是合法表达式`);
+          } else if (rule.burst.takeTrail == null) {
+            hard("S5", `${tag} burst.keepTrail 必须与 takeTrail 一起写（要保留的是哪个目标侧计数器？）`);
           }
         }
       }
