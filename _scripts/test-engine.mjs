@@ -25010,7 +25010,7 @@ ${INJ}
       //   这 4 条是**延奏/常驻型**（`skill:"延1"`/`"任意"` + `forNext`/`zone:er`），v472 判定它们不许用 `wear`、保持通配 —— 不在本批射程
       // 每条必须有**触发面**：技能白名单 / 声明式 `onEffect` / 类型词触发（`skill`，如 xlls_p5c 的「延奏」）
       && sh513.list.every((b) => (b.sk && b.sk.length) || b.oe || b.sk1)
-      && sh513.list.length === 27;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31；★ v530 再删 达妮娅 clqz_p5a/p5b + bbfs_p5a ⇒ 28。改数据时同步）
+      && sh513.list.length === 25;                                 // 8 套的 fromSet 条目总条数（v477 建时 32；★ v528 删 `clqz_p5c` ⇒ 31；★ v530 再删 达妮娅 clqz_p5a/p5b + bbfs_p5a ⇒ 28；★ v557 再删 卡提希娅 `lyjs_p5a/p5b`（改规则建窗）⇒ 25。改数据时同步）
     // ② 白名单逐字 = 数据现推（含"链门不收"）
     // ★ v528：爱弥斯**不许再有** clqz 静态条目（触发面已改规则；两条并存 = 虚开暴击回来）
     const clqzGone = sh513.list.filter((b) => b.chr === "爱弥斯").length === 0
@@ -25030,10 +25030,28 @@ ${INJ}
       const ent = sh513.list.filter((b) => b.chr === cn);
       return ent.length >= 1 && ent.every((b) => b.sk.length && setEq513(b.sk, want513[cn]));
     });
-    // 链门反半：漂泊者-导电 的 r1（applyChainMin 2）、卡提希娅 的 a15/z21/空22/e31/r1（3/3/3/3/6）都不许在
+    // 链门反半：漂泊者-导电 的 r1（applyChainMin 2）不许在
     const noGate = (id, bad) => { const b = byId513(id); return !!b && bad.every((c) => b.sk.indexOf(c) < 0); };
+    // ★ v557（J-110 套装部分）：卡提希娅 的两条 `lyjs` 静态条目**已删**（白名单既看不见 C1【集意】的转移附加，
+    //   也收不进带链门的 a15/z21/空22/e31/r1），改由 `DATA_STATES.卡提希娅` 的规则建窗：
+    //   ① `appliedReal:["风蚀效应"]` + `wears('lyjs')`（真附加口，链门未过不点亮）；
+    //   ② 集意消费规则自带 `buff`（转移口，`if:"wears('lyjs')"` 逐条门）。
+    //   所以这一半的判据从「白名单里不许有链门技能」改成「静态 0 条 + 两条规则真的在、且门都装了」。
+    const kqt513 = JSON.parse(run(`(function(){
+      var rs=(DATA_STATES['卡提希娅']||{}).rules||[];
+      var byReal=rs.filter(function(x){ return x.phase==='afterEffects' && x.when && x.when.appliedReal
+        && (x.buff||[]).some(function(b){ return b.id==='lyjs_p5a_卡提希娅'; }); });
+      var byJiYi=rs.filter(function(x){ return x.take && x.take['集意层']
+        && (x.buff||[]).some(function(b){ return /^lyjs_p5/.test(b.id); }); });
+      var stat=(BUFFS||[]).filter(function(b){ return b.chr==='卡提希娅' && /^lyjs_p5/.test(b.id); }).length;
+      return JSON.stringify({ real:byReal.length, jiyi:byJiYi.length, stat:stat,
+        gate: byReal.length===1 && (byReal[0].when.appliedReal||[]).indexOf('风蚀效应')>=0
+          && String(byReal[0].if).indexOf("wears('lyjs')")>=0,
+        jiyiGate: byJiYi.length===1 && (byJiYi[0].buff||[]).filter(function(b){ return /^lyjs_p5/.test(b.id); })
+          .every(function(b){ return String(b.if||'').indexOf("wears('lyjs')")>=0; }) });
+    })()`));
     const gateOk = noGate("xmzs_p5a_漂泊者-导电", ["r1"]) && noGate("xmzs_p5b_漂泊者-导电", ["r1"])
-      && noGate("lyjs_p5a_卡提希娅", ["a15", "z21", "空22", "e31", "r1"]) && noGate("lyjs_p5b_卡提希娅", ["a15", "z21", "空22", "e31", "r1"]);
+      && kqt513.stat === 0 && kqt513.real === 1 && kqt513.jiyi === 1 && kqt513.gate && kqt513.jiyiGate;
     // ③ 声明式通路：千咲（chr+onEffect）与 卜灵（白名单 e11/变1）
     const qx513 = byId513("mlhy_p3a_千咲"), bl513 = byId513("xmzs_p5a_卜灵"), bl513b = byId513("xmzs_p5b_卜灵");
     const declOk = !!qx513 && qx513.chr === "千咲" && qx513.oe === "虚湮效应" && qx513.sk.length === 0
@@ -25061,10 +25079,10 @@ ${INJ}
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     const revOk = Math.abs(bad513.cum - base513.cum) > 1 && Math.abs(back513.cum - base513.cum) < 1e-9;   // 摘掉首行的白名单项 ⇒ 整轴必变（方向 = 降）
     c513 = shapeOk && clqzGone && daniaGone && skOk && gateOk && declOk && qxLive && noEatOk && openOk && revOk;
-    n513 = `①形状：8 套共 ${sh513.n} 条（须 27；v530 删 3 条、v531 再删 bbfs_p5b）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
+    n513 = `①形状：8 套共 ${sh513.n} 条（须 25；v530 删 3 条、v531 再删 bbfs_p5b、v557 再删 卡提希娅 lyjs_p5a/p5b）、通配 onEffect ${sh513.wild.length} 条 = ${sh513.wild.join("/") || "无"}（须正好 jyld_p5a —— v480 起 xlls_p5b 已接入）`
       + `｜①b爱弥斯 clqz 静态 0 条 + 规则 1 条=${clqzGone}`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
-      + `、链门不收（漂泊者-导电 r1／卡提希娅 a15,z21,空22,e31,r1）=${gateOk}`
+      + `、链门不收（漂泊者-导电 r1）＋ 卡提希娅静态 0/规则 2（real=${kqt513.real}/jiyi=${kqt513.jiyi}/stat=${kqt513.stat}/门=${kqt513.gate && kqt513.jiyiGate}）=${gateOk}`
       + `｜③声明式通路：千咲 chr+onEffect=${!!qx513 && !!qx513.oe}（账本现读 ${qxLive}）、卜灵 e11/变1=${declOk}`
       + `｜④白吃撤销：心轴丽贝卡 ${lbkRows.length} 行无 xmzs_*=${noEatOk}`
       + `｜⑤施加即开窗：夏空首行 ${firstXs.sid} ${firstXs.dmg.toFixed(3)} 带 lyjs_p5a/p5b=${openOk}`
@@ -33691,6 +33709,132 @@ ${INJ}
       + "（还原 " + [k.revKeepOk, k.revUseOk, k.revWinOk, k.revZxOk].join("/") + "）";
   } catch (e) { n602 = "ERR " + e.message; }
   add("C602", "爱弥斯光翼共奏聚爆免耗·方案A(J-109/v556:保留轨迹仍引爆,倍率按当时层数;30s窗口;空轨迹也吃掉资格)", c602, n602);
+
+  // ============================================================
+  //  C603 · v557（J-110 套装部分）：流云逝尽之空 p5 × 卡提希娅 ——
+  //    「角色为敌人添加【风蚀效应】时，队伍中角色气动伤害提升15%，自身气动伤害额外提升15%，持续20秒。」
+  //    （`data\声骸-套装.js` `lyjs` p5 逐字；主语 = 穿戴者，触发 = **真的添加了**）
+  //  为什么本批才做：v477 给卡提希娅写的是 `skills:["a04","e01","变01"]` 白名单，注释里自己记了两处漏算：
+  //    ① 只认这三个技能码 —— 带链门的 `a15`/`z21`/`空22`/`e31`（3 链起）与 `r1`（6 链起）也附加风蚀，
+  //       但 `skills` 触发面**不看链门**，收进来会低链白开窗（v477 实测把 `ckLazy` 对照卡弄脏 +9.47%）；
+  //    ② 更根本：**C1【集意】的转移附加**（`target` 步、无技能名）白名单永远看不见。
+  //  本批改法（两条规则、静态条目清零）：
+  //    · 真附加口：`when:{appliedReal:["风蚀效应"]}` + `if:"wears('lyjs') && byChr === self"`（链门未过不点亮）；
+  //    · 转移口：**集意消费规则自带** `buff`（`if:"wears('lyjs')"` 逐条门）——
+  //      为什么不能也用 `appliedReal`：`_stampAppliedNow` 在 `_afterRules` 开头盖章，而集意那一笔在同档规则执行
+  //      **期间**才写 `_evAttach`，且 `after` 档跑在 `afterEffects` 之前 ⇒ `appliedReal` **结构性**看不到它（本批实测）。
+  //    判据（每组都能被「摘掉/改坏」反向打红）：
+  //      ① 形状：静态 `lyjs_p5*_卡提希娅` = 0 条；`appliedReal` 规则 1 条（含 `wears('lyjs')` 与 `风蚀效应`）；
+  //         集意规则（`take.集意层`）自带 2 条 `lyjs_p5*` 且每条都带 `wears('lyjs')`
+  //      ② 主行为：e01×2 建 3 层 → a01 击杀 → **t=5 的 a01（不在任何白名单）**转移 3 层 ⇒ p5 窗口刷新到 `[5,25]`
+  //      ③ 成对（链 0）：同轴没有集意 ⇒ 不刷新（窗口仍是 `[2,22]`，来自 e01 的真附加）
+  //      ④ 链门修复：链 3 的 `z21`（原白名单没有）单独一击 ⇒ 窗口 `[1,21]`（v477 口径下这里是空的）
+  //      ⑤ 不穿 `lyjs` ⇒ 一条都没有
+  //      ⑥ 反向 A：摘掉集意规则自带的 buff ⇒ ② 的窗口退回 `[2,22]`（证明转移口真的是它在点）
+  //      ⑦ 反向 B：把真附加规则的 `appliedReal` 改成别名的效应 ⇒ ④ 的窗口消失（证明真附加口是它在点）
+  //        两个反向都逐位还原（还原后再跑一遍，值与基线相等）
+  // ============================================================
+  let c603 = false, n603 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅','漂泊者-导电'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
+      var bak = { chain: cfg.chain, set: cfg.set };
+      var S = window.DATA_STATES['卡提希娅'], R = S.rules;
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'卡提希娅', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function go(o2){
+        cfg.chain = o2.chain; cfg.set = o2.set || 'lyjs';
+        Mon.setQueue(o2.q.map(function(m){ return {hp:m[0], name:m[1]}; }));
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(o2.rows.map(function(x){ return mk(x[0], x[1], x[2], x[3]); }), null);
+        var out = {
+          ly: (r.buffs||[]).filter(function(b){ return /^lyjs_p5[ab]_卡提希娅$/.test(String(b.id)); })
+            .map(function(b){ return [b.id.replace('lyjs_p5','p5'), b.value, b.start, b.end]; }),
+          wind: (r.hits||[]).filter(function(h){ return h.t === 5; })
+            .map(function(h){ return (h.targetState && h.targetState['风蚀效应'] ? h.targetState['风蚀效应'].stacks : null); }),
+          cum: r.hits.length ? r.hits[r.hits.length-1].cum : 0,
+        };
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return out;
+      }
+      var out = { shape: {}, arms: {} };
+      // ---------- ① 形状 ----------
+      var byReal = R.filter(function(x){ return x.phase==='afterEffects' && x.when && x.when.appliedReal
+        && (x.buff||[]).some(function(b){ return /^lyjs_p5/.test(String(b.id)); }); });
+      var byJiYi = R.filter(function(x){ return x.take && x.take['集意层']
+        && (x.buff||[]).some(function(b){ return /^lyjs_p5/.test(String(b.id)); }); });
+      out.shape = {
+        stat: (window.DATA_BUFFS||[]).filter(function(b){ return b.chr==='卡提希娅' && /^lyjs_p5/.test(String(b.id)); }).length,
+        real: byReal.length, jiyi: byJiYi.length,
+        realGate: byReal.length===1 && (byReal[0].when.appliedReal||[]).indexOf('风蚀效应')>=0
+          && String(byReal[0].if).indexOf("wears('lyjs')")>=0 && String(byReal[0].if).indexOf('byChr === self')>=0,
+        jiyiGate: byJiYi.length===1 && (byJiYi[0].buff||[]).filter(function(b){ return /^lyjs_p5/.test(String(b.id)); })
+          .every(function(b){ return String(b.if||'').indexOf("wears('lyjs')")>=0; }),
+      };
+      // ---------- 就地校准（两套建层各一发，不写死伤害量） ----------
+      var dK = runSimulation([mk(1,'卡提希娅','e01',0), mk(2,'卡提希娅','e01',0), mk(3,'卡提希娅','a01',1)], null).hits[2].dmg;
+      var dZ = runSimulation([mk(1,'卡提希娅','z21',0), mk(2,'卡提希娅','z21',0), mk(3,'卡提希娅','a01',1)], null).hits[2].dmg;
+      var AHP = Math.max(1, Math.floor(dK*0.5)), AZ = Math.max(1, Math.floor(dZ*0.5));
+      out.cal = { dK: Math.round(dK), dZ: Math.round(dZ), AHP: AHP, AZ: AZ };
+      function armA(){ return go({chain:1, q:[[AHP,'A'],[1e9,'B']],
+        rows:[[1,'卡提希娅','e01',0],[2,'卡提希娅','e01',0],[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001]]}); }
+      function armC(){ return go({chain:3, q:[[AZ,'A'],[1e9,'B']],
+        rows:[[1,'卡提希娅','z21',0],[2,'卡提希娅','z21',0],[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001]]}); }
+      // ⑦ 专用臂：链 3 只放一发 z21、**不击杀**（没有集意 ⇒ 窗口只可能来自「真附加口」，不会被转移口兜住）
+      function armG(){ return go({chain:3, q:[[1e9,'A']], rows:[[1,'卡提希娅','z21',1]]}); }
+      // ---------- ② ~ ⑤ ----------
+      out.arms.main = armA();
+      out.arms.c0 = go({chain:0, q:[[AHP,'A'],[1e9,'B']],
+        rows:[[1,'卡提希娅','e01',0],[2,'卡提希娅','e01',0],[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001]]});
+      out.arms.gate = armG();
+      out.arms.noSet = go({chain:1, set:'xmzs', q:[[AHP,'A'],[1e9,'B']],
+        rows:[[1,'卡提希娅','e01',0],[2,'卡提希娅','e01',0],[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001]]});
+      // ---------- ⑥ 反向 A：摘掉集意规则自带的 buff ----------
+      var jr = byJiYi[0], jiBak = jr && jr.buff;
+      try { if (jr) jr.buff = []; out.arms.revJiyi = armA(); } finally { if (jr) jr.buff = jiBak; }
+      out.arms.backJiyi = armA();
+      // ---------- ⑦ 反向 B：真附加口换成别名的效应 ----------
+      var rr = byReal[0], reBak = rr.when.appliedReal;
+      try { rr.when.appliedReal = ['电磁效应']; out.arms.revReal = armG(); } finally { rr.when.appliedReal = reBak; }
+      out.arms.backReal = armG();
+      out.restored = (jiBak === undefined || jr.buff === jiBak) && (rr.when.appliedReal === reBak);
+      if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
+      if (bak.set == null) delete cfg.set; else cfg.set = bak.set;
+      return JSON.stringify(out);
+    })()`));
+    const ly = (arm, id) => ((arm.ly || []).filter((x) => x[0] === id)[0] || []);
+    const mainA = ly(o.arms.main, 'p5a_卡提希娅'), mainB = ly(o.arms.main, 'p5b_卡提希娅');
+    const c0A = ly(o.arms.c0, 'p5a_卡提希娅');
+    const gateA = ly(o.arms.gate, 'p5a_卡提希娅');
+    const sh = o.shape;
+    const shOk = sh.stat === 0 && sh.real === 1 && sh.jiyi === 1 && sh.realGate && sh.jiyiGate;
+    // ② 转移那一拍刷新到 [5,25]，且这一拍真的带过去 3 层
+    const mainOk = mainA[2] === 5 && mainA[3] === 25 && mainB[2] === 5 && mainB[3] === 25
+      && JSON.stringify(o.arms.main.wind) === '[3]';
+    // ③ 链 0 成对：不刷新（来自 e01 真附加的 [2,22]），t=5 目标身上没有风蚀
+    const c0Ok = c0A[2] === 2 && c0A[3] === 22 && JSON.stringify(o.arms.c0.wind) === '[null]';
+    // ④ 链门修复：链 3 单独一发 z21 就开窗 [1,21]
+    const gateOk = gateA[2] === 1 && gateA[3] === 21;
+    // ⑤ 不穿套装 ⇒ 一条都没有
+    const noSetOk = (o.arms.noSet.ly || []).length === 0;
+    // ⑥⑦ 反向 + 还原
+    const revJ = ly(o.arms.revJiyi, 'p5a_卡提希娅'), backJ = ly(o.arms.backJiyi, 'p5a_卡提希娅');
+    const revJOk = revJ[2] === 2 && revJ[3] === 22 && backJ[2] === 5 && backJ[3] === 25;
+    const revR = ly(o.arms.revReal, 'p5a_卡提希娅'), backR = ly(o.arms.backReal, 'p5a_卡提希娅');
+    const revROk = revR.length === 0 && backR[2] === 1 && backR[3] === 21;
+    c603 = !!shOk && mainOk && c0Ok && gateOk && noSetOk && revJOk && revROk && o.restored;
+    n603 = "①形状 静态=" + sh.stat + "（须0）｜appliedReal 规则=" + sh.real + "、集意自带=" + sh.jiyi
+      + "、门=" + sh.realGate + "/" + sh.jiyiGate
+      + "｜校准 dK=" + o.cal.dK + " dZ=" + o.cal.dZ + "（A=" + o.cal.AHP + "/AZ=" + o.cal.AZ + "）"
+      + "｜②转移那一拍 窗口=" + JSON.stringify(mainA) + "/" + JSON.stringify(mainB) + "、带层=" + JSON.stringify(o.arms.main.wind)
+      + "｜③链0（成对）窗口=" + JSON.stringify(c0A) + "、带层=" + JSON.stringify(o.arms.c0.wind)
+      + "｜④链门技能 z21@c3 窗口=" + JSON.stringify(gateA)
+      + "｜⑤不穿套 " + (o.arms.noSet.ly || []).length + " 条"
+      + "｜⑥反向摘集意buff 窗口=" + JSON.stringify(revJ) + "（还原 " + JSON.stringify(backJ) + "）"
+      + "｜⑦反向换效应名 窗口=" + JSON.stringify(revR) + "（还原 " + JSON.stringify(backR) + "）"
+      + "、逐项还原=" + o.restored;
+  } catch (e) { n603 = "ERR " + e.message; }
+  add("C603", "卡提希娅lyjs套装·集意转移触发(J-110/v557:appliedReal真附加口+集意自带buff转移口)", c603, n603);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

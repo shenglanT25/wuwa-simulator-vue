@@ -360,10 +360,12 @@ window.DATA_BUFFS = [
   //   ★ 实测 Δ0：他的轴（`@c0`、`xgLazy`、`xgWear`）里 `延1` 都在**最后一行** ⇒ 之后没有命中，`appliedEffects` 永远不会被写上
   //     ⇒ 「对照套装完整惰性」的前提（D258/D272）在这张卡上**仍然是成立的**（`xgLazy` 74,888.796 一位不动）。
   { id:"lyjs_p5a_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
-  { id:"lyjs_p5a_卡提希娅", chr:"卡提希娅", fromSet:"lyjs", skills:["a04","e01","变01"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
+  // ★ v557（J-110 套装部分）：卡提希娅那两条（原 `skills:["a04","e01","变01"]`）**移出静态表**，改由
+  //   `DATA_STATES.卡提希娅.rules` 末尾的套装规则按 `when.appliedReal:["风蚀效应"]` 逐事件真附加触发
+  //   （id / 数值 / 时长 / 受益面逐字保留）。原因：白名单看不见 C1【集意】的转移附加（`target` 步、无技能名），
+  //   也收不进带链门的 `a15`/`z21`/`空22`/`e31`/`r1`。夏空 / 漂泊者-气动 两条**本批不动**。
   { id:"lyjs_p5b", chr:"夏空", fromSet:"lyjs", skills:["a4","e1","z21","r11","变1"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
   { id:"lyjs_p5b_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
-  { id:"lyjs_p5b_卡提希娅", chr:"卡提希娅", fromSet:"lyjs", skills:["a04","e01","变01"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
   // 衔梦照世之心（电磁/同奏）
   // v477：原文「为敌人添加【电磁效应】或触发同奏时，**自身**暴击提升15%、**自身**导电伤害提升22.5%，持续30秒」
   //   ⇒ 两句都是「自身」⇒ 逐穿戴者 + 白名单；⚠ **p5b 原来挂 `scope:"team"`（把「自身导电」发给了全队 = 白吃）本批摘掉**。

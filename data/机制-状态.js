@@ -6447,14 +6447,27 @@ window.DATA_STATES = {
         //     改读 `env.removed`（`take` 写进去的实际拿走量）就与顺序无关，且「拿多少就附加多少」是同一个数。
         //   ★ 档位 = `phase:"afterEffects"`：与技能自带的 `applyEffect` 同处命中内、命中计算之前
         //     ⇒ 「这一击造成伤害时立即附加」的语义，且本击的 `beforeHit`（固有【以风刻痕留蚀】）看得见新层数。
-        //   ⚠ 已知缺口（登记 112 号 J-110）：这一笔附加不经过 `TL.applyEffects`，所以
-        //     ① C6 的 `zone:"effectSettle"`（满层再附加 → 立即结算一次）不会被它触发；
-        //     ② 套装 p5 的 `when.appliedReal`（逐事件真附加清单）也看不到它。两者都只在 6 链/特定套装才有感。
+        //   ⚠ 已知缺口（登记 112 号 J-110）：
+        //     ① C6 的 `zone:"effectSettle"`（满层再附加 → 立即结算一次）不会被它触发（这一笔不经过 `TL.applyEffects`）；
+        //     ② **已关闭（v557）—— 但不是靠 `appliedReal` 关的**：`_stampAppliedNow` 在 `_afterRules` 开头盖一次章，
+        //        本步却在同档规则执行**期间**才写 `_evAttach`（而 `after` 档又跑在 `afterEffects` 之前）
+        //        ⇒ 任何 `when.appliedReal` 都**结构性地**看不到这一笔。套装那一半因此改由**本规则自己的** `buff` 点亮
+        //        （见下方 `buff` 的 `if:"wears('lyjs')"`）：交付点与附加点同拍同规则，比扩 `appliedReal` 更小更准。
         on: "hit", phase: "afterEffects", chainMin: 1,
         if: "res.集意层 > 0 && t <= res.集意Until && !auto && mainMult > 0",
         take: { 集意层: "all" },
         target: { name: "风蚀效应", add: "removed", effect: true, log: { from: "kqt_jiyi" } },
         set: { 集意Until: 0, 集意Cd: "t + 1" },
+        // ★ v557（J-110 套装部分）：**流云逝尽之空 p5 的「转移口」** —— 这一笔附加不在 `appliedReal` 里（见上 ②），
+        //   所以套装在这里直接点亮。两个定义与表末尾那条 `appliedReal` 规则**逐字相同**（同一句原文的两个触发面：
+        //   ① 技能/环境的真实附加走 `appliedReal`；② 集意转移只能写在本规则里）；`if:"wears('lyjs')"` = 穿戴者门
+        //   （内联 buff 不吃 `fromSet`，v480 已登记）。受益面照原文：p5a 全队、p5b 自身。
+        buff: [
+          { id: "lyjs_p5a_卡提希娅", zone: "elem", elemType: "气动", value: 0.15, dur: 20, scope: "team", thisHit: true,
+            who: "套装", name: "流云逝尽之空5件套·全队气动+15%(20s)", if: "wears('lyjs')" },
+          { id: "lyjs_p5b_卡提希娅", zone: "elem", elemType: "气动", value: 0.15, dur: 20, thisHit: true,
+            who: "套装", name: "流云逝尽之空5件套·自身气动额外+15%(20s)", if: "wears('lyjs')" },
+        ],
         why: "mingzuo C1 ——「【集意】状态下保留击败目标被附加【风蚀效应】的最高层数，自身下一次技能直接造成的伤害"
           + "立即为命中目标附加该层数，最高可叠加至当前目标的【风蚀效应】层数上限，同时清除【集意】状态，"
           + "清除【集意】状态后进入冷却时间1秒」",
@@ -6466,6 +6479,36 @@ window.DATA_STATES = {
         clear: ["集意层"],
         why: "mingzuo C1 ——「获得【集意】状态，持续10秒」：窗口到期即失效（层数与窗口一起清；"
           + "下一拍再击败目标可重新获得，冷却只看 `res.集意Cd`）",
+      },
+      // ---------- v557（J-110 套装部分）：流云逝尽之空 p5 —— 触发面从「技能白名单」改成**逐事件真附加** ----------
+      //   原文（`data\声骸-套装.js` `lyjs` p5，逐字）：「角色为敌人添加【风蚀效应】时，队伍中角色气动伤害提升15%，
+      //     自身气动伤害额外提升15%，持续20秒。」⇒ 触发 = **真的添加了**风蚀，主语 = 穿戴者（受益：全队 / 自身）。
+      //   ★ 为什么必须改（v477 的白名单 `skills:["a04","e01","变01"]` 有三处漏，注释里自己写了「漏算」）：
+      //     ① **C1【集意】的转移附加**（本批的正题）：那一笔走 `target` 步、不带技能名 ⇒ 白名单永远看不见，
+      //        即使她这一击确实把 N 层风蚀加到了目标身上（C603②③ 成对守）。
+      //     ② **带链门的技能**：`a15`/`z21`/`空22`/`e31`（3 链起）、`r1`（6 链起）也会附加风蚀；
+      //        v477 因为 `skills` 触发面**不看链门**（低链会白开窗）而不敢收进来 ⇒ 只能记成漏算。
+      //     ③ `skills` 触发面还**不看实际**：轴行是这个技能就开窗，与这一击有没有真的附加无关。
+      //   ★ 改用 `when.appliedReal`（v524 的**逐事件真附加**清单）+ `byChr === self`（附加者 = 穿戴者本人）：
+      //     链门未过 / 被窗口挡掉 / `skipEffects` —— 一律不点亮；这就是 v527/v530 对 `clqz`/`bbfs` 的同一裁定。
+      //   ★ 集意那一笔怎么进入 `appliedReal`：`target` 步声明 `by:"self"`（v541 的归属字段）⇒ 引擎把效应名并进
+      //     逐事件真附加清单（`_evReal` → `__appliedNow`）。归属 = 卡提希娅本人：原文「自身技能直接造成的伤害」，
+      //     附加者就是她（不是队友、不是环境补层）。
+      //   ★ 受益面照原文：p5a 全队（`scope:"team"`）、p5b 自身（无 scope）—— id / 数值 / 时长与 v477 两条静态条目逐字相同。
+      //   ★ **两个触发面**：本条管「技能/环境真的附加了风蚀」（`appliedReal`，含带链门的 a15/z21/空22/e31/r1）；
+      //     C1【集意】的**转移**那一笔结构上不在 `appliedReal` 里 ⇒ 由集意消费规则自身的 `buff` 点亮
+      //     （两个 buff 定义与本条逐字相同，见上方规则）。两处同时成立时同 id 重复写 = 刷新，无副作用。
+      {
+        on: "hit", phase: "afterEffects", when: { appliedReal: ["风蚀效应"] },
+        if: "wears('lyjs') && byChr === self",
+        buff: [
+          { id: "lyjs_p5a_卡提希娅", zone: "elem", elemType: "气动", value: 0.15, dur: 20, scope: "team", thisHit: true, who: "套装",
+            name: "流云逝尽之空5件套·全队气动+15%(20s)" },
+          { id: "lyjs_p5b_卡提希娅", zone: "elem", elemType: "气动", value: 0.15, dur: 20, thisHit: true, who: "套装",
+            name: "流云逝尽之空5件套·自身气动额外+15%(20s)" },
+        ],
+        why: "lyjs.p5 ——「角色为敌人添加【风蚀效应】时，队伍中角色气动伤害提升15%，自身气动伤害额外提升15%，持续20秒」"
+          + "；`appliedReal` 只认**真的落进目标状态**的那一次（白名单版本看不见集意转移与带链门的技能，v557 改）",
       },
     ],
     note: "★ C1（103 号 A68）与固有【以风刻痕留蚀】（v462）在本表；C2/C3/C4/C6 与 effcap 两条都是静态条目；"
