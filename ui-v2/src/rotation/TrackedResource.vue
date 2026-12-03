@@ -1,5 +1,15 @@
 <script setup>
+import ResourceAutoReadout from './ResourceAutoReadout.vue'
+
 defineProps({ rule: Object, record: Object, overrides: Object })
+
+function autoValues(record, key) {
+  if (!record) return []
+  if (key === 'spend') return record.manualSpend == null ? [['实际扣除', record.spent]] : []
+  if (record.manualBefore != null) return []
+  const before = [['释放前余额', record.before], ['自动补足', record.adjustment]]
+  return [...before, ['动作入账', record.unknownGain && record.gain == null ? null : record.gained]]
+}
 const emit = defineEmits(['change'])
 </script>
 
@@ -13,6 +23,8 @@ const emit = defineEmits(['change'])
         </select>
       </label>
       <input v-if="overrides?.[key] != null" :aria-label="label + '手填点数'" type="number" min="0" :max="rule.cap" step="1" :value="overrides[key]" @input="emit('change', key, $event.target.value === '' ? '' : Number($event.target.value))">
+      <ResourceAutoReadout v-else :values="autoValues(record, key)" />
+      <small v-if="key === 'before' && overrides?.[key] == null && record?.unknownGain">常规回复量未记录</small>
     </div>
     <p v-if="rule.minimum">旋音要求超过 50 点，整数试算自动补至 {{ rule.minimum }} 点，自动扣 {{ rule.consumption }} 点。</p>
     <template v-if="record">

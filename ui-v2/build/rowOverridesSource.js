@@ -22,11 +22,12 @@ export const rowOverridesSource = String.raw`
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
           cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze, blazeMult: blaze && !!skill.resPerPoint,
-          used: hits[0]?.shgSpend?.use
+          used: hits[0]?.shgSpend?.use, manual: hits[0]?.shgSpend?.manual
         },
         blazeRule: blaze ? {
           canSpend: canSpendBlaze(row), autoSpend: row.skill === 'z13',
           spendCap: window.DATA_STATES[owner].res.lastUse.max,
+          trace: blazeTrace,
           before: Math.min(blazeTrace?.beforeEffects ?? 0, blazeTrace?.cap ?? 100),
           cap: blazeTrace?.cap ?? 100, spent: blazeTrace?.spent ?? 0,
         } : null,

@@ -1,5 +1,23 @@
 <script setup>
-defineProps({ before: [Number, String], spend: [Number, String], rule: Object })
+import { computed } from 'vue'
+import ResourceAutoReadout from './ResourceAutoReadout.vue'
+
+const props = defineProps({ before: [Number, String], spend: [Number, String], rule: Object })
+const beforeValues = computed(() => {
+  const trace = props.rule.trace
+  if (!trace || trace.manualBefore != null) return []
+  return [['释放前余额（转化前）', trace.beforeEffects], ...gains.value]
+})
+const spendValues = computed(() => {
+  const trace = props.rule.trace
+  return trace?.requestedSpend == null ? [['实际扣除', trace?.spent]] : []
+})
+const gains = computed(() => {
+  const trace = props.rule.trace
+  if (!trace) return []
+  return [['效应转化入账', trace.conversions?.reduce((sum, item) => sum + item.gained, 0)],
+    ['动作入账', trace.actionGain], ['六链回补', trace.refill]]
+})
 const emit = defineEmits(['change'])
 </script>
 
@@ -13,7 +31,8 @@ const emit = defineEmits(['change'])
           <option value="manual">手动</option>
         </select>
       </label>
-      <input v-if="before != null" type="number" min="0" max="150" step="1" required
+      <ResourceAutoReadout v-if="before == null" :values="beforeValues" />
+      <input v-else type="number" min="0" max="150" step="1" required
         aria-label="手填释放前焰光点数" :value="before" @input="emit('change', 'blazeBefore', $event.target.value)">
     </div>
     <div v-if="rule.canSpend" class="blaze-control">
@@ -24,7 +43,8 @@ const emit = defineEmits(['change'])
           <option value="manual">手动</option>
         </select>
       </label>
-      <input v-if="spend != null" type="number" min="0" step="1" required
+      <ResourceAutoReadout v-if="spend == null" :values="spendValues" />
+      <input v-else type="number" min="0" step="1" required
         aria-label="手填实际消耗焰光点数" :value="spend" @input="emit('change', 'spend', $event.target.value)">
     </div>
     <p>释放前焰光自动沿用本轴结算，手填可设为 0，本行池上限 {{ rule.cap }} 点。</p>

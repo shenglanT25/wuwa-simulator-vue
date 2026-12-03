@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, toRef, watch } from 'vue'
 import AxisRowFields from './AxisRowFields.vue'
 import AxisTimeInput from './AxisTimeInput.vue'
+import AxisSkillSelect from './AxisSkillSelect.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
@@ -27,15 +28,13 @@ defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 
-const skillByActor = computed(() => new Map(props.members.flatMap(member => {
-  const skills = new Map(member.skills.map(skill => [skill.id, skill]))
-  return [[member.key, skills], [member.name, skills]]
-})))
+const memberByActor = computed(() => new Map(props.members.flatMap(member => [[member.key, member], [member.name, member]])))
+const rowSkill = row => memberByActor.value.get(row?.chr)?.skills.find(skill => skill.id === row?.skill)
 function rowSkillDescription(row) {
-  const skill = skillByActor.value.get(row.chr)?.get(row.skill)
+  const skill = rowSkill(row)
   return skill?.name && skill.name !== skill.id ? skillDescription(skill) : ''
 }
-const inspectedSkill = computed(() => skillByActor.value.get(inspected.value?.chr)?.get(inspected.value?.skill))
+const inspectedSkill = computed(() => rowSkill(inspected.value))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 
 function inspect(row, event) {
@@ -121,9 +120,13 @@ function sort() {
           <article @click="inspect(row, $event)">
             <div class="card-main">
               <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`">第 {{ row.rowIndex + 1 }} 步</button>
-              <span class="card-title" :title="rowSkillDescription(row)">
-                <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="rowSkillDescription(row)"> · {{ rowSkillDescription(row) }}</small>
-              </span>
+              <div class="card-skill" @click.stop>
+                <span class="card-title" :title="rowSkillDescription(row)">
+                  <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="rowSkillDescription(row)"> · {{ rowSkillDescription(row) }}</small>
+                </span>
+                <AxisSkillSelect :skill="row.skill" :skills="memberByActor.get(row.chr)?.skills" :step="row.rowIndex + 1"
+                  @commit="value => rotation.updateRow(row.key, 'skill', value)" />
+              </div>
               <strong class="card-damage">{{ format.format(row.direct) }}</strong>
             </div>
             <div class="card-edit">

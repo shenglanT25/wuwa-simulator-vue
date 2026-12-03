@@ -4,6 +4,7 @@ import BlazeControls from './BlazeControls.vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
 import ResourceRuleEditor from './ResourceRuleEditor.vue'
+import ResourceAutoReadout from './ResourceAutoReadout.vue'
 import { mergeResourceDraft, resourceDraft } from './resourceDraft.js'
 
 const props = defineProps({ row: Object, settings: Object, apply: Function, saveResources: Function,
@@ -76,6 +77,8 @@ function submit() {
           <label v-if="!settings.trackedResource && resource.auto" class="row-check">
             <input type="checkbox" :checked="manualResource" @change="toggleResource"> 手填{{ resource.label }}
           </label>
+          <ResourceAutoReadout v-if="!settings.trackedResource && resource.auto && !manualResource"
+            :values="resource.manual === false ? [['实际使用', resource.used, '层']] : []" />
           <label v-if="!settings.trackedResource && (!resource.blaze || resource.blazeMult) && (!resource.shaoguang || manualResource)"
             :title="resource.blaze ? undefined : resource.hint">{{ resource.blaze ? '资源列焰光（额外倍率）' : resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
             <input type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
@@ -84,6 +87,7 @@ function submit() {
           <label v-if="!settings.trackedResource && !resource.shaoguang && !resource.blaze">消耗（留空自动）
             <input type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
               @input="draft.spend = $event.target.value">
+            <ResourceAutoReadout v-if="(draft.spend ?? row.spend ?? '') === ''" />
           </label>
         </div>
         <TrackedResource v-if="settings.trackedResource" :rule="settings.trackedResource" :record="settings.resourceRecord"

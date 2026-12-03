@@ -59,7 +59,11 @@ input.axis-field, .axis-range input {
 }
 .card-main { display: flex; align-items: center; gap: .4rem; min-width: 0; }
 .card-step { flex: none; min-height: 28px; padding: .05rem .2rem; font-size: .8rem; }
-.card-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-skill { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .25rem; min-height: 32px; }
+.card-skill::after { content: ''; flex: none; border: .25rem solid transparent; border-top-color: var(--muted); transform: translateY(.125rem); }
+.card-skill:focus-within { outline: 2px solid var(--accent); border-radius: .25rem; }
+.card-skill select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-title small { font-size: .75rem; font-weight: normal; color: var(--muted); }
 .card-damage { flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
 .card-edit { display: flex; align-items: center; gap: .35rem; min-width: 0; }
