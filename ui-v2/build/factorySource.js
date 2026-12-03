@@ -1,5 +1,6 @@
 import { sliceEngine } from './legacySource.js'
 import { blazeRowSource, observeBlaze } from './blazeTraceSource.js'
+import { observeAutoSource } from './autoSourceTrace.js'
 import { observeBuffTrace } from './buffTraceSource.js'
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
@@ -12,6 +13,7 @@ import { echoLoadoutSource } from './echoLoadoutSource.js'
 export function factorySource({ data, body }) {
   const observation = engineObservation(sliceEngine(body))
   observeBlaze(observation)
+  observeAutoSource(observation)
   observeBuffTrace(observation)
   observeSpectro(observation)
   observeResourceLedger(observation)
@@ -173,6 +175,7 @@ export function factorySource({ data, body }) {
           effect,
           hits: res.hits,
           buffs: res.buffs,
+          autoSources: res.autoSources,
           effectDetails: res.effDetail ?? [],
           spectroApplications: res.spectroApplications,
           resourceLedger: res.resourceLedger,

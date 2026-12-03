@@ -2,6 +2,9 @@ import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 export function useMobileTimeFocus() {
   const keyboardSpace = ref(0)
+  // 卸载时可能已离开浏览器环境（测试宿主），捕获本场引用。
+  const win = globalThis.window
+  const doc = globalThis.document
   let input
   let frame = 0
   let visual
@@ -9,23 +12,23 @@ export function useMobileTimeFocus() {
 
   function schedule() {
     if (!input) {
-      restingHeight = visual?.height ?? document.documentElement.clientHeight
+      restingHeight = visual?.height ?? doc.documentElement.clientHeight
       return
     }
     if (frame) return
     frame = requestAnimationFrame(async () => {
       frame = 0
       const field = input
-      if (!field || field !== document.activeElement) {
+      if (!field || field !== doc.activeElement) {
         if (field) blur({ target: field })
         return
       }
-      const height = visual?.height ?? document.documentElement.clientHeight
+      const height = visual?.height ?? doc.documentElement.clientHeight
       keyboardSpace.value = keyboardInset(restingHeight, height, visual?.scale ?? 1)
       if (!keyboardSpace.value) return
       // 先增加页面滚动余量，让末行也能移到软键盘上方。
       await nextTick()
-      if (field !== input || field !== document.activeElement) return
+      if (field !== input || field !== doc.activeElement) return
       revealTimeField(field, visual?.offsetTop ?? 0, height)
     })
   }
@@ -43,18 +46,18 @@ export function useMobileTimeFocus() {
   }
 
   onMounted(() => {
-    visual = window.visualViewport
+    visual = win.visualViewport
     schedule()
     visual?.addEventListener('resize', schedule)
     visual?.addEventListener('scroll', schedule)
-    window.addEventListener('resize', schedule)
+    win.addEventListener('resize', schedule)
   })
   onUnmounted(() => {
     input = null
-    cancelAnimationFrame(frame)
+    globalThis.cancelAnimationFrame?.(frame)
     visual?.removeEventListener('resize', schedule)
     visual?.removeEventListener('scroll', schedule)
-    window.removeEventListener('resize', schedule)
+    win.removeEventListener('resize', schedule)
   })
   return { keyboardSpace, focus, blur }
 }

@@ -9,7 +9,7 @@ test('手机轴卡片带可编辑秒数，操作按钮右移', () => {
   const view = read('RotationView.vue')
   const cards = view.slice(view.indexOf('class="rotation-cards"'), view.indexOf('</ol>'))
   assert.match(cards, /class="card-edit"/, '卡片应有第二行编辑区')
-  assert.match(cards, /<AxisTimeInput[^>]*@commit="value => rotation\.updateRow\(row\.key, 't', value\)"/,
+  assert.match(cards, /<AxisTimeInput[^>]*@commit="value => rotation\.updateRow\((?:row|item)\.key, 't', value\)"/,
     '秒数必须能就地编辑并提交到 updateRow')
   const edit = cards.slice(cards.indexOf('class="card-edit"'))
   assert.ok(edit.indexOf('<RowActions') > edit.indexOf('<AxisTimeInput'), '复制/删除应排在时间输入右侧')

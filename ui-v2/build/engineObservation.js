@@ -9,6 +9,11 @@ export function engineObservation(source) {
   }
   return {
     replace,
+    replaceAll: (anchor, code, expected) => {
+      const count = source.split(anchor).length - 1
+      if (count !== expected) throw new Error(`原版观测锚点数量不符：${anchor}（${count} ≠ ${expected}）`)
+      source = source.split(anchor).join(code)
+    },
     before: (anchor, code) => replace(anchor, `${code}\n${anchor}`),
     after: (anchor, code) => replace(anchor, `${anchor}\n${code}`),
     result: () => source,

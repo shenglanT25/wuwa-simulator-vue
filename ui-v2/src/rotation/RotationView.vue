@@ -1,14 +1,17 @@
 <script setup>
-import { computed, nextTick, ref, toRef, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import AxisRowFields from './AxisRowFields.vue'
 import AxisTimeInput from './AxisTimeInput.vue'
 import AxisSkillSelect from './AxisSkillSelect.vue'
+import AxisFollowUpRow from './AxisFollowUpRow.vue'
+import AxisFollowUpCard from './AxisFollowUpCard.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
 import ShaoguangLedger from './ShaoguangLedger.vue'
 import BlazeLedger from './BlazeLedger.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
+import { selectFollowUps } from './followUps.js'
 import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
 import { useMobileTimeFocus } from './useMobileTimeFocus.js'
@@ -16,13 +19,28 @@ import { skillDescription } from './skillOptions.js'
 import './rotation.css'
 
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
-const { desktop, viewport, rowHeight, virtual, visible, before, after, measure } = useRotationWindow(toRef(props, 'rows'))
+// 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
+const showFollowUps = ref(true)
+const followUps = computed(() => selectFollowUps(props.rows, props.result))
+const displayItems = computed(() => {
+  const list = props.rows.map(row => ({ kind: 'row', key: row.key, row, t: row.t, order: row.rowIndex }))
+  if (showFollowUps.value) {
+    for (const item of followUps.value.items) list.push({ ...item, key: `fu-${item.hit.idx}`, t: item.hit.t, order: item.hit.idx ?? 0 })
+    for (const group of followUps.value.unknownSeconds) list.push({ kind: 'unknown', key: `unk-${group.second}`, group, t: group.second, order: 0 })
+  }
+  const rank = { row: 0, auto: 1, attach: 1, unknown: 2 }
+  return list.sort((a, b) => a.t - b.t || rank[a.kind] - rank[b.kind] || a.order - b.order)
+})
+const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, offsetOf } = useRotationWindow(displayItems)
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
 const inspectedKey = ref(null)
 const focusedKey = ref(null)
 const selectedHit = ref(null)
+const selectedFollowUp = ref(null)
+const selectedFollowUpKind = ref(null)
+const selectedUnknown = ref(null)
 watch(() => props.result, () => { selectedHit.value = null })
 defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
@@ -37,15 +55,45 @@ function rowSkillDescription(row) {
 const inspectedSkill = computed(() => rowSkill(inspected.value))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 
+const followUpSummary = row => followUps.value.byRowIndex.get(row.rowIndex)
+function followUpTitle(row) {
+  const bucket = followUpSummary(row)
+  if (!bucket) return ''
+  const parts = []
+  if (bucket.auto) parts.push(`自动协同 ${bucket.auto} 笔`)
+  if (bucket.attach) parts.push(`同次施放追加 ${bucket.attach} 笔`)
+  return `${parts.join('，')}，合计 ${format.format(bucket.total)}，至第 ${format.format(bucket.until)} 秒。本行直伤与派生分列，未重复计入。`
+}
+
 function inspect(row, event) {
-  if (event.target.closest('.row-actions, .axis-field, .card-time')) return
+  if (event.target.closest('.row-actions, .axis-field, .card-time, .card-skill')) return
   openRow(row)
 }
 
 function openRow(row, hitIndex = null) {
   inspectedKey.value = row.key
   selectedHit.value = hitIndex
+  selectedFollowUp.value = null
+  selectedFollowUpKind.value = null
+  selectedUnknown.value = null
   drawer.value.open(() => focusRow(row.key))
+}
+
+function openFollowUp(item) {
+  if (item.kind === 'unknown') {
+    inspectedKey.value = null
+    selectedHit.value = null
+    selectedFollowUp.value = null
+    selectedFollowUpKind.value = null
+    selectedUnknown.value = item.group
+    drawer.value.open(null)
+    return
+  }
+  const owner = props.rows.find(row => row.rowIndex === item.ownerRowIndex)
+  if (!owner) return
+  openRow(owner)
+  selectedFollowUp.value = item.hit
+  selectedFollowUpKind.value = item.kind
 }
 
 async function inspectHit(rowIndex, hitIndex) {
@@ -60,8 +108,10 @@ async function focusRow(key) {
   const row = props.rows.find(row => row.key === key)
   if (!row) return
   const selector = `[data-row-key="${key}"] .inspect-row`
+  const index = displayItems.value.findIndex(item => item.kind === 'row' && item.row.key === key)
   if (virtual.value && !viewport.value.querySelector(selector)) {
-    viewport.value.scrollTop = row.rowIndex * rowHeight.value
+    // 按展示列表的累计高度定位，派生小行也算在内。
+    if (index >= 0) viewport.value.scrollTop = offsetOf(index)
     measure()
     await nextTick()
   }
@@ -94,56 +144,75 @@ function sort() {
     <header class="rotation-heading">
       <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
       <p>直伤 {{ format.format(result.direct) }} · 效应 {{ format.format(result.effect) }}</p>
+      <button v-if="followUps.items.length || followUps.unknownSeconds.length" type="button" class="followup-toggle"
+        :aria-pressed="showFollowUps" @click="showFollowUps = !showFollowUps">
+        自动派生 {{ followUps.items.length }} 笔<template v-if="followUps.unknownSeconds.length"> · 未确认 {{ followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0) }} 笔</template>
+      </button>
     </header>
     <AxisToolbar v-if="desktop" :count="rows.length" @sort="sort"
       @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
-      :style="{ '--rotation-row': `${rowHeight}px` }" :tabindex="virtual ? 0 : undefined"
+      :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="measure">
-      <table v-if="desktop && rows.length" class="rotation-table" :aria-rowcount="rows.length + 1" aria-label="输出轴">
+      <table v-if="desktop && rows.length" class="rotation-table" :aria-rowcount="visible.length + 1" aria-label="输出轴">
         <thead><tr><th>步</th><th>秒</th><th>角色</th><th>技能</th><th>命中</th><th>直伤</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${before}px` }"></td></tr>
-          <tr v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :data-row-key="row.key" :aria-rowindex="row.rowIndex + 2" @focusin="focusedKey = row.key" @click="inspect(row, $event)">
-            <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${row.rowIndex + 1} 步`">{{ row.rowIndex + 1 }}</button></td>
-            <AxisRowFields :row="row" :members="members" :names="names" @commit="(field, value) => rotation.updateRow(row.key, field, value)" />
-            <td>{{ row.hitCount }}</td><td>{{ format.format(row.direct) }}</td>
-            <td><RowActions :index="row.rowIndex" :count="rows.length" @edit="action => onEdit(action, row)" /></td>
-          </tr>
+          <template v-for="item in visible" :key="item.key">
+            <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :aria-rowindex="item.row.rowIndex + 2" @focusin="focusedKey = item.key" @click="inspect(item.row, $event)">
+              <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`">{{ item.row.rowIndex + 1 }}</button></td>
+              <AxisRowFields :row="item.row" :members="members" :names="names" @commit="(field, value) => rotation.updateRow(item.key, field, value)" />
+              <td>{{ item.row.hitCount }}</td>
+              <td class="row-direct">
+                <span>{{ format.format(item.row.direct) }}</span>
+                <small v-if="followUpSummary(item.row)" class="followup-sum" :data-followup-sum="item.row.rowIndex" :title="followUpTitle(item.row)">
+                  派生 {{ followUpSummary(item.row).count }} 击 · {{ format.format(followUpSummary(item.row).total) }}
+                </small>
+              </td>
+              <td><RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => onEdit(action, item.row)" /></td>
+            </tr>
+            <AxisFollowUpRow v-else :item="item" :names="names" @open="openFollowUp" />
+          </template>
           <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${after}px` }"></td></tr>
         </tbody>
       </table>
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
-        <li v-for="row in visible" :key="row.key" :data-step="row.rowIndex + 1" :data-row-key="row.key" :aria-posinset="row.rowIndex + 1" :aria-setsize="rows.length">
-          <article @click="inspect(row, $event)">
-            <div class="card-main">
-              <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`">第 {{ row.rowIndex + 1 }} 步</button>
-              <div class="card-skill" @click.stop>
-                <span class="card-title" :title="rowSkillDescription(row)">
-                  <strong>{{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="rowSkillDescription(row)"> · {{ rowSkillDescription(row) }}</small>
-                </span>
-                <AxisSkillSelect :skill="row.skill" :skills="memberByActor.get(row.chr)?.skills" :step="row.rowIndex + 1"
-                  @commit="value => rotation.updateRow(row.key, 'skill', value)" />
+        <template v-for="item in visible" :key="item.key">
+          <li v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :aria-posinset="item.row.rowIndex + 1" :aria-setsize="rows.length">
+            <article @click="inspect(item.row, $event)">
+              <div class="card-main">
+                <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${item.row.rowIndex + 1} 步行检查器`">第 {{ item.row.rowIndex + 1 }} 步</button>
+                <div class="card-skill" @click.stop>
+                  <span class="card-title" :title="rowSkillDescription(item.row)">
+                    <strong>{{ names.get(item.row.chr) ?? item.row.chr }} · {{ item.row.skill }}</strong><small v-if="rowSkillDescription(item.row)"> · {{ rowSkillDescription(item.row) }}</small>
+                  </span>
+                  <AxisSkillSelect :skill="item.row.skill" :skills="memberByActor.get(item.row.chr)?.skills" :step="item.row.rowIndex + 1"
+                    @commit="value => rotation.updateRow(item.key, 'skill', value)" />
+                </div>
+                <strong class="card-damage">{{ format.format(item.row.direct) }}</strong>
               </div>
-              <strong class="card-damage">{{ format.format(row.direct) }}</strong>
-            </div>
-            <div class="card-edit">
-              <label class="card-time">秒
-                <AxisTimeInput :time="row.t" :step="row.rowIndex + 1" @commit="value => rotation.updateRow(row.key, 't', value)" />
-              </label>
-              <span class="card-meta">{{ row.hitCount }} 命中</span>
-              <RowActions :index="row.rowIndex" :count="rows.length" @edit="action => onEdit(action, row)" />
-            </div>
-          </article>
-        </li>
+              <div class="card-edit">
+                <label class="card-time">秒
+                  <AxisTimeInput :time="item.row.t" :step="item.row.rowIndex + 1" @commit="value => rotation.updateRow(item.key, 't', value)" />
+                </label>
+                <span class="card-meta" :title="followUpTitle(item.row)">
+                  {{ item.row.hitCount }} 命中<template v-if="followUpSummary(item.row)"> · 派生 {{ followUpSummary(item.row).count }} 击 {{ format.format(followUpSummary(item.row).total) }}</template>
+                </span>
+                <RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => onEdit(action, item.row)" />
+              </div>
+            </article>
+          </li>
+          <AxisFollowUpCard v-else :item="item" :names="names" @open="openFollowUp" />
+        </template>
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
     <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
+      :follow-up="selectedFollowUp" :follow-up-kind="selectedFollowUpKind" :unknown-group="selectedUnknown" :follow-up-summary="inspected ? followUpSummary(inspected) : null"
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
-      @closed="inspectedKey = selectedHit = null">
+      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>

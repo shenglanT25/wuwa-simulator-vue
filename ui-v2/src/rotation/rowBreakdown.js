@@ -7,6 +7,11 @@ const fields = [
   ['redF', '减伤系数'], ['finalMult', '最终伤害系数'], ['oneHit', '单次伤害'], ['times', '次数'],
 ]
 
+export function selectHitFactors(hit) {
+  return fields.flatMap(([key, label]) => Number.isFinite(hit.detail?.[key])
+    ? [{ key, label, value: hit.detail[key] }] : [])
+}
+
 export function selectRowBreakdown(result, index) {
   const row = result?.rows[index]
   if (!row) return null
@@ -20,8 +25,7 @@ export function selectRowBreakdown(result, index) {
       const hit = result.hits[hitIndex]
       return {
         ...hit,
-        factors: fields.flatMap(([key, label]) => Number.isFinite(hit.detail?.[key])
-          ? [{ key, label, value: hit.detail[key] }] : []),
+        factors: selectHitFactors(hit),
       }
     }),
   }
