@@ -4830,8 +4830,17 @@ export async function runAll() {
       var cfg = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {};
       var om = cfg.chain;
       function go(chain, res){
+        // ★ v567：本臂只量 C1 倍率本身 ⇒ **武器钉成中性**（教学迅刀）。
+        //   原因（实测）：爱弥斯默认专武是「永远的启明星」，它的 offset:震谐·偏移 窗在 v567 之前
+        //   会被**声明腿**在「没真附加」的第一击就点亮（链 1 的 z02 不附加偏移，链 3 才附加 —— applyChainMin:3），
+        //   ⇒ 旧 c1 数字里混着那笔虚开的穿防窗，c1≠c3 的差值其实来自武器、不是 C1。武器窗本身由 C611 守。
         cfg.chain = chain;
-        var r = runSimulation([{t:1, chr:'爱弥斯', skill:'z02', mult:null, times:1, res:res, note:''}], null);
+        var wb = cfg.weapon, wnb = cfg.weaponName;
+        cfg.weapon = 1; cfg.weaponName = '教学迅刀';
+        var r;
+        try {
+          r = runSimulation([{t:1, chr:'爱弥斯', skill:'z02', mult:null, times:1, res:res, note:''}], null);
+        } finally { if (wb==null) delete cfg.weapon; else cfg.weapon = wb; if (wnb==null) delete cfg.weaponName; else cfg.weaponName = wnb; }
         var h = r.hits.filter(function(x){return x.sid==='z02';})[0];
         return h ? h.detail.dmgVal : 0;
       }
@@ -5326,8 +5335,9 @@ export async function runAll() {
   add("C213", "莫宁延奏 25%（原 15%）", c213, n213);
 
   // C214 Q5：陆·赫斯专武「白昼之脊」（appfeng 1510.json official.weapon[0]）
-  //   谐振「缝合晨昏」原文（1 阶）：攻击+12%；造成普攻伤害后衍射+20%/4s；
-  //   附加【集谐·偏移】后普攻伤害加深 20%（6s）且普攻无视 10% 防御（6s）
+  //   谐振「缝合晨昏」原文（1 阶，appfeng 21040056 逐字）：攻击+12%；造成普攻伤害后衍射+20%/4s；
+  //   **每次为敌方怪物附加【集谐·偏移】后**普攻伤害加深 20%（6s）且普攻无视 10% 防御（6s）
+  //   ★ v567：触发口径改成「本事件真附加了该偏移」—— 「目标有偏移」与「仅声明」都不再满足（见测试体内注释）
   let c214 = false, n214 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -5343,8 +5353,14 @@ export async function runAll() {
       var ctxOff = { ev:{ chr:'陆·赫斯', skill:'a01' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
       var ctxOn  = { ev:{ chr:'陆·赫斯', skill:'a01' }, axisChrs:new Set(['陆·赫斯']), targetState:{'集谐·偏移':{stacks:1,until:999,offset:true}}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
       var ctxSelf= { ev:{ chr:'陆·赫斯', skill:'空04' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; } };
+      // ★ v567（J-73 武器偏移批）改口：原文是「**每次为敌方怪物附加【集谐·偏移】后**…」
+      //   ⇒ 判据 = **本事件真的附加了该偏移**。三种「没真附加」都不该给（旧口径全给，已删）：
+      //     ctxOn（目标身上有偏移，但这一击没附加）、ctxSelf（技能**声明**附加，但没落账）。
+      var ctxReal= { ev:{ chr:'陆·赫斯', skill:'空04' }, axisChrs:new Set(['陆·赫斯']), targetState:{}, appliedEffects:new Set(), cfg:function(){ return { chain:0 }; },
+                     evAttach:{ names:['集谐·偏移'], by:[''] } };
       var onOff = Engine.Buff.isActive(def, ctxOff).on, onOn = Engine.Buff.isActive(def, ctxOn).on;
       var onSelf = Engine.Buff.isActive(def, ctxSelf).on;
+      var onReal = Engine.Buff.isActive(def, ctxReal).on;
       var wa = whiteAtkOf('陆·赫斯');
       var w0 = Engine.Damage.hit('陆·赫斯','空04',[],wa,null,1,0).dmgVal;
       var w1 = Engine.Damage.hit('陆·赫斯','空04',[def],wa,null,1,0).dmgVal;
@@ -5353,7 +5369,7 @@ export async function runAll() {
         atkTop: (all.filter(function(b){ return /:top:atk$/.test(b.id); })[0]||{}).value,
         elemV:elem.value, elemEl:elem.elemType, elemDur:elem.dur,
         deepV:deep.value, deepDur:deep.dur, defV:def.value, defDur:def.dur, defOnly:def.onlyCastTypes,
-        onOff:onOff, onOn:onOn, onSelf:onSelf, defGain:w1/w0, deepGain:wd/w0,
+        onOff:onOff, onOn:onOn, onSelf:onSelf, onReal:onReal, defGain:w1/w0, deepGain:wd/w0,
         whiteAtk:wa, atk:(CHARS['陆·赫斯']||{}).atk });
     })()`));
     c214 = o.name === '白昼之脊' && o.white === 588 && Math.abs(o.crit - 0.243) < 1e-9
@@ -5361,14 +5377,14 @@ export async function runAll() {
       && Math.abs(o.elemV - 0.2) < 1e-9 && o.elemEl === '衍射' && o.elemDur === 4
       && Math.abs(o.deepV - 0.2) < 1e-9 && o.deepDur === 6
       && Math.abs(o.defV - 0.1) < 1e-9 && o.defDur === 6 && (o.defOnly || []).indexOf('普攻') >= 0
-      && o.onOff === false && o.onOn === true && o.onSelf === true
+      && o.onOff === false && o.onOn === false && o.onSelf === false && o.onReal === true
       && o.defGain > 1.01 && o.deepGain > 1.19
       && Math.abs(o.whiteAtk - (o.atk + 588)) < 1e-6;
     n214 = "专武 " + o.name + "（白值 " + o.white + "，暴击 " + (o.crit * 100).toFixed(1) + "%）｜顶层攻击 +"
       + (o.atkTop * 100).toFixed(0) + "%｜衍射 +" + (o.elemV * 100).toFixed(0) + "%/" + o.elemDur + "s"
       + "｜普攻加深 +" + (o.deepV * 100).toFixed(0) + "%/" + o.deepDur + "s"
-      + "｜普攻穿防 " + (o.defV * 100).toFixed(1) + "%/" + o.defDur + "s（门：无偏移 " + o.onOff
-      + " → 目标有偏移 " + o.onOn + " → 本技能附加即满足 " + o.onSelf + "）"
+      + "｜普攻穿防 " + (o.defV * 100).toFixed(1) + "%/" + o.defDur + "s（v567 门：无偏移 " + o.onOff
+      + " → 目标有偏移 " + o.onOn + " → 仅声明 " + o.onSelf + " → **本事件真附加** " + o.onReal + "）"
       + "｜穿防 ×" + o.defGain.toFixed(4) + "／加深 ×" + o.deepGain.toFixed(4)
       + "｜攻击白值 " + o.atk + " + 588 = " + o.whiteAtk.toFixed(0);
   } catch (e) { n214 = String(e.message); }
@@ -34490,8 +34506,8 @@ ${INJ}
     //      v566 正是那一批 —— 断言按事实改口，不是放宽：改前 `[]`/`[3,11]` 都算错）
     const floorOk = o.floorOnly.win.length === 2 && W(o.floorOnly.win) === "1-9,1-9"
       && o.floorOnly.eff.length === 2 && o.floorOnly.eff[0][1] === 1;
-    // ⑥ 护栏：震谐侧 offset 口径未动（t=3 仍刷新到 11）
-    const zxOk = o.zhenxie.win.length === 2 && W(o.zhenxie.win) === "1-11,1-11";
+    // ⑥ 震谐侧（★ v567 改口）：`offset:` 与 `effect:` 同一口径 —— t=3 那一拍没附加 ⇒ **不再刷新**（end 仍 9）
+    const zxOk = o.zhenxie.win.length === 2 && W(o.zhenxie.win) === "1-9,1-9";
     c609 = shOk && noMono && ownGate && mainOk && singleOk && otherOk && floorOk && zxOk && !!o.restored;
     n609 = "①形状 数据两条 on=" + JSON.stringify(sh.ons) + "（defIgnore 5 阶 " + sh.ref + "）、_trigHit 无 appliedEffects.has(nm)=" + noMono
       + "、isActive 归属门（归属不符）仍在=" + ownGate
@@ -34499,7 +34515,7 @@ ${INJ}
       + "｜③对照（a03@8）窗 " + JSON.stringify(o.single.win) + "（须 8-16）"
       + "｜④负臂A（达妮娅聚爆附加、爱弥斯持武）窗 " + JSON.stringify(o.other.win) + "（须空）、目标 聚爆[层,until]=" + JSON.stringify(o.other.eff)
       + "｜⑤案例A（v566 已接：爱弥斯聚爆 a01 仅 floor 补层）窗 " + JSON.stringify(o.floorOnly.win) + "（须 1-9）、聚爆=" + JSON.stringify(o.floorOnly.eff)
-      + "｜⑥护栏（震谐 offset 未动）窗 " + JSON.stringify(o.zhenxie.win) + "（须 1-11）｜配置还原=" + o.restored;
+      + "｜⑥震谐侧（v567 同口径）窗 " + JSON.stringify(o.zhenxie.win) + "（须 1-9）｜配置还原=" + o.restored;
   } catch (e) { n609 = "ERR " + e.message; }
   add("C609", "永远的启明星聚爆触发不跨事件跨目标(J-73/v565:归属门+去整场单调集)", c609, n609);
 
@@ -34585,10 +34601,12 @@ ${INJ}
     const openA = cnt610(/_openStaticWin\(b, ev, buffMap, _winS, _winE\);/g) === 1;      // 早判
     const openB = cnt610(/_openStaticWin\(b, ev, buffMap, _ws, _we\);/g) === 1;          // 晚判
     const extOne = cnt610(/existed\.extFrom = ev\.t; existed\.extLast = null;/g) === 1;  // 与 C518 的锚同源（没被复制品冲掉）
-    const noDecl = cnt610(/if \(kind !== "effect" && names\.indexOf\(nm\) >= 0\) return true;/g) === 1;
+    // ★ v567：声明腿已整条删除（`offset:` 并入同一条真实账腿）—— 锚改成「0 处 + 合并腿 1 处」
+    const noDecl = cnt610(/if \(kind !== "effect" && names\.indexOf\(nm\) >= 0\) return true;/g) === 0;
+    const oneLeg = cnt610(/if \(kind === "effect" \|\| kind === "offset"\) \{/g) === 1;
     const hasRa = cnt610(/const ra = ctx && ctx\.evAttach;/g) === 1;
     const hasOf = cnt610(/attachOf: function \(\) \{/g) === 1;
-    const shape610 = defLate && callLate && openDef && openA && openB && extOne && noDecl && hasRa && hasOf;
+    const shape610 = defLate && callLate && openDef && openA && openB && extOne && noDecl && oneLeg && hasRa && hasOf;
     const W610 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
     const d1 = (o) => o.hits[0] && o.hits[0][2];
     // ② 主臂：窗 [1,9]、1 层、当拍吃到（×4/3 = 1.2/0.9 = 热熔抗 −30%）
@@ -34617,7 +34635,7 @@ ${INJ}
       && o610.triOn.win.length === 2 && W610(o610.triOn.win) === "1-9,1-9";
     c610 = shape610 && main610 && decl610 && stale610 && ally610 && icd610 && skip610 && tri610 && !!o610.restored;
     n610 = "①源码 定义/调用=" + defLate + "/" + callLate + "、_openStaticWin 1+2=" + openDef + "/" + openA + "/" + openB
-      + "、extFrom 唯一=" + extOne + "、effect 只认真实附加=" + noDecl + "、evAttach 读口=" + hasRa + "、attachOf=" + hasOf
+      + "、extFrom 唯一=" + extOne + "、无声明腿=" + noDecl + "、合并腿=" + oneLeg + "、evAttach 读口=" + hasRa + "、attachOf=" + hasOf
       + "｜②主臂（floor 补层 a01@1）窗 " + JSON.stringify(o610.main.win) + "（须 1-9）、层 " + (o610.main.hits[0]||[])[3]
       + "、当拍 dmg " + (d1(o610.main)||0).toFixed(3) + " / 无 buff " + (d1(o610.mainOff)||0).toFixed(3)
       + " = " + ((d1(o610.main)||0)/(d1(o610.mainOff)||1)).toFixed(9) + "（须 4/3）"
@@ -34629,6 +34647,134 @@ ${INJ}
       + "｜⑧三态关行 窗 " + JSON.stringify(o610.triOff.win) + "（须空）、dmg " + (d1(o610.triOff)||0).toFixed(3)
       + "｜配置还原=" + o610.restored;
   } catch (e) { n610 = "ERR " + e.message; }
+  // ============================================================
+  //  C611 · v567（J-73 武器偏移批）：`onAny:"offset:X"` 的触发面 = **本事件真的附加了该偏移**
+  //    ------------------------------------------------------------
+  //    原文（appfeng 逐字，四把武器；`mc.appfeng.com/json/weapon/<id>.json`）：
+  //      白昼之脊 21040056「**每次为敌方怪物附加【集谐·偏移】后**，普攻伤害加深…持续6秒」
+  //      蜃影     21030056「**每次为敌方怪物附加【骇破·偏移】后**，重击伤害加深…持续14秒」
+  //      碎骨     21030066「**施放变奏技能时**…；**附加【骇破·偏移】时**，自身普攻…，队伍中的角色攻击…」
+  //      永远的启明星 21020076「**附加震谐·偏移或聚爆效应时**，共鸣解放伤害无视…」
+  //    四条都写「（每次）附加…后 / 时」= **施加那一击**，没有一条写「目标身上有…时」。旧读法
+  //    （`st.offset && st.until >= evT`）的后果：`骇破·偏移` 无 `offsetDur` ⇒ 1e4 永久 ⇒ 一旦有人附加过，
+  //    持有者那几条窗**每一击都刷新、永不闭合**。判据（每条都能被打红）：
+  //      ① 形状：四把武器 reso5 的 `on` 与原文逐条对齐（条数/名字/`dur`/`onlyTypes`/`team`）；
+  //         源码 `TL.lateTrig` 的族过滤含 `offset:`（早判那条路已经不存在，C610 ① 钉着）
+  //      ② 蜃影（露西 `e01@1` 真附加骇破）→ `a01@3` / `a01@5`：窗 **`[1,15]`**（14s，改前 `[1,19]`）；
+  //         两拍目标骇破 `until` **保持 10001** ⇒ 偏移一直在、窗却不刷新 = 「目标已有偏移」不再算数
+  //      ③ 白昼之脊（陆·赫斯 `e01@1` 真附加集谐）→ 普攻：窗 **`[1,7]`**（6s，改前 `[1,11]`）
+  //      ④ 碎骨（丽贝卡 `变01@1` 真附加骇破）→ 普攻：自身普攻 **`[1,15]`**（14s）、队伍攻击 **`[1,31]`**（30s）
+  //         （改前 `[1,19]` / `[1,35]`）
+  //      ⑤ 他人附加不开窗：露西（骇破）在队、丽贝卡持碎骨且**自己没附加** ⇒ 碎骨两条窗 **`[]`**
+  //         （目标身上有骇破，旧读法会开）
+  //      ⑥ 轴行 `skipEffects`（关闭本行附加）挡掉的施放不算附加：露西 `e01@1` → `e01@3`（关）⇒ 窗仍 `[1,15]`；
+  //         对照臂（不关）⇒ `[1,17]`（证明差别只来自「真的没附加」）
+  //      ⑦ 附加那一拍自己吃到：② 的 t=1 那一击 `buffIds` 就含 `wp:露西:1`（窗 `start = ev.t`）
+  // ============================================================
+  let c611 = false, n611 = "";
+  try {
+    const o611 = JSON.parse(run(`(function(){
+      ['露西','陆·赫斯','丽贝卡'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var q={t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''};
+        if (extra) for (var k in extra) q[k]=extra[k]; return q; }
+      function firstAtk(chr){
+        var db = window.DATA_SKILLS_DB[chr] || [];
+        for (var i=0;i<db.length;i++){ if (db[i].type === '普攻') return db[i].code; }
+        return null;
+      }
+      function arm(chr, weapon, wn, rows){
+        var c = (ECHO_CONFIG[chr] = ECHO_CONFIG[chr] || {});
+        var bak = { w:c.weapon, wn:c.weaponName, s:c.set, m:c.mode, ch:c.chain };
+        c.weapon = weapon; c.weaponName = wn; c.set = 'none'; c.chain = 0;
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var re = new RegExp('^wp:' + chr + ':[0-9]+$');
+        var win = (r.buffs||[]).filter(function(b){ return re.test(String(b.id)); })
+          .map(function(b){ return [b.id, b.start, b.end]; });
+        var hits = (r.hits||[]).map(function(h){
+          return [h.t, h.sid, h.dmg, (h.buffIds||[]).filter(function(x){ return /^wp:/.test(String(x)); }),
+                  (h.targetState && h.targetState['骇破·偏移'] && h.targetState['骇破·偏移'].until) || 0,
+                  (h.targetState && h.targetState['集谐·偏移'] && h.targetState['集谐·偏移'].until) || 0]; });
+        if (bak.w == null) delete c.weapon; else c.weapon = bak.w;
+        if (bak.wn == null) delete c.weaponName; else c.weaponName = bak.wn;
+        if (bak.s == null) delete c.set; else c.set = bak.s;
+        if (bak.m == null) delete c.mode; else c.mode = bak.m;
+        if (bak.ch == null) delete c.chain; else c.chain = bak.ch;
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, hits: hits };
+      }
+      var LP = firstAtk('露西'), HP = firstAtk('陆·赫斯'), RP = firstAtk('丽贝卡');
+      var out = {};
+      out.codes = { LP: LP, HP: HP, RP: RP };
+      out.shadow = arm('露西', 5, '蜃影', [mk(1,'露西','e01'), mk(3,'露西',LP), mk(5,'露西',LP)]);          // ②
+      out.daybreak = arm('陆·赫斯', 5, '白昼之脊', [mk(1,'陆·赫斯','e01'), mk(3,'陆·赫斯',HP), mk(5,'陆·赫斯',HP)]); // ③
+      out.bone = arm('丽贝卡', 5, '碎骨', [mk(1,'丽贝卡','变01'), mk(3,'丽贝卡',RP), mk(5,'丽贝卡',RP)]);     // ④
+      out.other = arm('丽贝卡', 5, '碎骨', [mk(1,'露西','e01'), mk(3,'丽贝卡',RP), mk(5,'丽贝卡',RP)]);      // ⑤
+      out.skipNo = arm('露西', 5, '蜃影', [mk(1,'露西','e01'), mk(3,'露西','e01',{skipEffects:true})]); // ⑥ 关本行附加
+      out.skipOn = arm('露西', 5, '蜃影', [mk(1,'露西','e01'), mk(3,'露西','e01')]);                      // ⑥ 对照
+      // ① 形状：四把武器 reso5 的 on
+      var shp = {};
+      var T = (window.DATA_WEAPON_DB || {});
+      Object.keys(T).forEach(function(k){
+        (T[k]||[]).forEach(function(w){
+          if (!w || !w.reso || !w.reso['5']) return;
+          if (['白昼之脊','蜃影','碎骨','永远的启明星'].indexOf(w.n) < 0) return;
+          shp[w.n] = (w.reso['5'].eff || []).map(function(e){
+            return [e.z, (e.on||[]).join('|'), e.dur==null?null:e.dur, (e.onlyTypes||[]).join(','), e.team?1:0, e.trig||'']; });
+        });
+      });
+      out.shape = shp;
+      return JSON.stringify(out);
+    })()`));
+    const src611 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const cnt611 = (re) => (src611.match(re) || []).length;
+    // ① 形状：四把武器条目与原文对齐 + 源码族过滤含 offset:
+    const S = o611.shape || {};
+    const W611 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
+    const dayOk = (S['白昼之脊'] || []).some((e) => e[0] === 'skilldeep' && e[1] === 'offset:集谐·偏移' && e[2] === 6)
+      && (S['白昼之脊'] || []).some((e) => e[0] === 'defIgnore' && e[1] === 'offset:集谐·偏移' && e[2] === 6 && e[3] === '普攻');
+    const shOk = (S['蜃影'] || []).some((e) => e[0] === 'skilldeep' && e[1] === 'offset:骇破·偏移' && e[2] === 14)
+      && (S['蜃影'] || []).some((e) => e[0] === 'defIgnore' && e[1] === 'offset:骇破·偏移' && e[2] === 14 && e[3] === '重击');
+    const boneOk = (S['碎骨'] || []).some((e) => e[0] === 'skill' && e[1] === '' && e[2] === 14 && e[5] === '变奏技能')
+      && (S['碎骨'] || []).some((e) => e[0] === 'skill' && e[1] === 'offset:骇破·偏移' && e[2] === 14)
+      && (S['碎骨'] || []).some((e) => e[0] === 'atk' && e[1] === 'offset:骇破·偏移' && e[2] === 30 && e[4] === 1);
+    const starOk = (S['永远的启明星'] || []).every((e) => e[1] === 'offset:震谐·偏移|effect:聚爆效应' && e[2] === 8);
+    const srcOk = cnt611(/if \(_sp\.indexOf\("effect:"\) === 0 \|\| _sp\.indexOf\("offset:"\) === 0\)/g) === 1;
+    // ② 蜃影：窗 1-15、偏移一直在（until 10001）却不刷新
+    const shadowOk = W611(o611.shadow.win.filter((x) => x[0] === 'wp:露西:1')) === "1-15"
+      && W611(o611.shadow.win.filter((x) => x[0] === 'wp:露西:2')) === "1-15"
+      && o611.shadow.hits.length === 3 && o611.shadow.hits[1][4] === 10001 && o611.shadow.hits[2][4] === 10001;
+    // ③ 白昼之脊：窗 1-7
+    const dayWin = W611(o611.daybreak.win.filter((x) => x[0] === 'wp:陆·赫斯:1'));
+    const dayOk2 = dayWin === "1-7" && o611.daybreak.hits[1][5] === 26 && o611.daybreak.hits[2][5] === 26;
+    // ④ 碎骨：1-15（自身普攻）/ 1-31（队伍攻击）
+    const boneWin = W611(o611.bone.win.filter((x) => x[0] === 'wp:丽贝卡:2'));
+    const boneOk2 = W611(o611.bone.win.filter((x) => x[0] === 'wp:丽贝卡:1')) === "1-15" && boneWin === "1-31";
+    // ⑤ 他人附加：碎骨两条窗都空（目标是露西加的骇破）
+    const otherOk = o611.other.win.length === 0 && o611.other.hits[1][4] === 10001;
+    // ⑥ 轴行 skipEffects（关闭本行附加）挡掉的第二发不刷新（窗仍 1-15）；对照臂刷新到 1-17
+    const icdOk = W611(o611.skipNo.win.filter((x) => x[0] === 'wp:露西:1')) === "1-15"
+      && W611(o611.skipOn.win.filter((x) => x[0] === 'wp:露西:1')) === "1-17";
+    // ⑦ 附加那一拍自己吃到
+    const selfOk = (o611.shadow.hits[0][3] || []).indexOf('wp:露西:1') >= 0;
+    c611 = dayOk && shOk && boneOk && starOk && srcOk && shadowOk && dayOk2 && boneOk2 && otherOk && icdOk && selfOk;
+    n611 = "①形状 白昼 " + JSON.stringify(S['白昼之脊'] || [])
+      + "｜蜃影 " + JSON.stringify(S['蜃影'] || [])
+      + "｜碎骨 " + JSON.stringify(S['碎骨'] || [])
+      + "、启明星 on 全 offset|effect " + starOk + "、源码族过滤含 offset: " + srcOk
+      + "｜②蜃影(露西 e01@1) 窗 " + JSON.stringify(o611.shadow.win) + "（须 wp:1/wp:2 = 1-15）、骇破 until "
+      + JSON.stringify(o611.shadow.hits.map(function(h){ return h[4]; })) + "（须 10001 不动）"
+      + "｜③白昼(陆·赫斯 e01@1) wp:1 窗 " + dayWin + "（须 1-7）、集谐 until "
+      + JSON.stringify(o611.daybreak.hits.map(function(h){ return h[5]; }))
+      + "｜④碎骨(丽贝卡 变01@1) 窗 " + JSON.stringify(o611.bone.win) + "（须 wp:1 1-15 / wp:2 1-31）"
+      + "｜⑤他人附加（露西 e01@1、丽贝卡持碎骨）窗 " + JSON.stringify(o611.other.win) + "（须空）、骇破 until "
+      + JSON.stringify(o611.other.hits.map(function(h){ return h[4]; }))
+      + "｜⑥skipEffects（e01@1→e01@3 关本行）窗 " + JSON.stringify(o611.skipNo.win) + "（须 wp:1 仍 1-15）/ 对照 "
+      + JSON.stringify(o611.skipOn.win) + "（须 1-17）"
+      + "｜⑦附加拍自己吃到 " + selfOk;
+  } catch (e) { n611 = "ERR " + e.message; }
+  add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
+
   add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -5,11 +5,11 @@
  "canonKey": "爱弥斯",
  "elem": "热熔",
  "role": "主C（聚爆/",
- "generatedAt": "2026-12-02T16:53:22.788Z",
+ "generatedAt": "2026-12-03T14:49:33.056Z",
  "engine": {
-  "git": "7026829",
+  "git": "823f70e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "fe9eb1db922166b63d7b3a32aa20534ac32d2bb641546a57fc73d012d0f2ac84",
+  "htmlSha": "987ce2db913fad5a2d88b09901a1c080be3162f6a747f51c5b217d0869b76e12",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -655,52 +655,49 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 12287.699,
+     "dmg": 11058.929,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 12287.699,
+       "dmg": 11058.929,
        "auto": 0
       }
      ],
      "buffIds": [
-      "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 27841.749,
+     "dmg": 25057.574,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 27841.749,
+       "dmg": 25057.574,
        "auto": 0
       }
      ],
      "buffIds": [
-      "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 27841.749,
+     "dmg": 25057.574,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 27841.749,
+       "dmg": 25057.574,
        "auto": 0
       }
      ],
      "buffIds": [
-      "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
@@ -785,7 +782,7 @@
    "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=27841.749 / c6=38978.449（共 3 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
+   "verifyNote": "链敏感：断点 c1=25057.574 / c3=27841.749 / c6=38978.449（共 4 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
   }
  ],
  "comps": [],

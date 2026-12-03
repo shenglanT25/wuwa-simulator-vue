@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-03T13:15:02.449Z",
+ "generatedAt": "2026-12-03T14:49:33.107Z",
  "engine": {
-  "git": "154a382",
+  "git": "823f70e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "79bf7b7f76fa4378bf2f41ad5fbdaedeae389ef15f9c3841f7ec6dd9b2a7bc65",
+  "htmlSha": "987ce2db913fad5a2d88b09901a1c080be3162f6a747f51c5b217d0869b76e12",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -230,7 +230,7 @@
   },
   {
    "path": "_scripts/baseline/cards/爱弥斯.json",
-   "sha256": "159c80a0529d99a1b1a0a3f3fc165716ef3b6c91217eb6e4d4bbd75fd11de045"
+   "sha256": "1f2b64c0687e5ba671c89b06062f7e29baea557eb5e7c2eaf0c4cc3f73227494"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "ea6bae35418db04c8ba5f79eecfc20d62671d8c3fa3df8a31fdc62a44cae6e3d"
+   "sha256": "e884ada18bdd67e53e61743dde53f8361968f2f35d83b1a998727ce2ce841ac1"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1735,23 +1735,122 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "v562 修正 C2×C6 交互：C2 那笔 +3 的附加在满层时也要触发 C6「满层再附加→立即结算一次」（原文 mingzuo[5]『队伍中的角色…再次附加』），与技能自带 applyEffect 的口径统一；rotation/卡提希娅 的 a11 那拍因此多 1 次 C6 结算（effTotal 9084.65→18169.299）",
-  "at": "2026-12-03T13:15:02.560Z",
+  "reason": "v567（J-73 武器偏移批）offset:触发口径改证据：原文四把武器（白昼之脊/蜃影/碎骨/永远的启明星）全写「（每次）附加【X偏移】后/时」，旧实现另有一条『技能声明』腿（skillEffectNames 含偏移名）⇒ 装永远的启明星且模态=震谐时窗凭空打开。case/爱弥斯/z02（单技能卡，无任何附加事件）c0/c1 因此虚开 wp:爱弥斯:1（共鸣解放无视防御32%/抗性10%，8s）⇒ 新值 −10.00%（仅少 res 那条）。链≥2 因 z02 自身真附加偏移而窗合法，数值不变。",
+  "at": "2026-12-03T14:49:33.211Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/卡提希娅.json",
-    "id": "rotation/卡提希娅",
-    "changed": 1,
+    "file": "_scripts/baseline/cards/爱弥斯.json",
+    "id": "panel/爱弥斯",
+    "changed": 9,
     "changes": [
      {
-      "path": "expect.effTotal",
-      "from": 9084.65,
-      "to": 18169.299
+      "path": "cases[3].rows[0].dmg",
+      "from": 12287.699,
+      "to": 11058.929
+     },
+     {
+      "path": "cases[3].rows[0].parts[0].dmg",
+      "from": 12287.699,
+      "to": 11058.929
+     },
+     {
+      "path": "cases[3].rows[0].buffIds",
+      "from": "wp:爱弥斯:1/wp:爱弥斯:top:elem:ALL",
+      "to": "wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[3].rows[1].dmg",
+      "from": 27841.749,
+      "to": 25057.574
+     },
+     {
+      "path": "cases[3].rows[1].parts[0].dmg",
+      "from": 27841.749,
+      "to": 25057.574
+     },
+     {
+      "path": "cases[3].rows[1].buffIds",
+      "from": "wp:爱弥斯:1/wp:爱弥斯:top:elem:ALL",
+      "to": "wp:爱弥斯:top:elem:ALL"
+     },
+     {
+      "path": "cases[3].rows[2].dmg",
+      "from": 27841.749,
+      "to": 25057.574
+     },
+     {
+      "path": "cases[3].rows[2].parts[0].dmg",
+      "from": 27841.749,
+      "to": 25057.574
+     },
+     {
+      "path": "cases[3].rows[2].buffIds",
+      "from": "wp:爱弥斯:1/wp:爱弥斯:top:elem:ALL",
+      "to": "wp:爱弥斯:top:elem:ALL"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-03T14:49:33.212Z",
+    "mode": "verified",
+    "reason": "v567（J-73 武器偏移批）offset:触发口径改证据：原文四把武器（白昼之脊/蜃影/碎骨/永远的启明星）全写「（每次）附加【X偏移】后/时」，旧实现另有一条『技能声明』腿（skillEffectNames 含偏移名）⇒ 装永远的启明星且模态=震谐时窗凭空打开。case/爱弥斯/z02（单技能卡，无任何附加事件）c0/c1 因此虚开 wp:爱弥斯:1（共鸣解放无视防御32%/抗性10%，8s）⇒ 新值 −10.00%（仅少 res 那条）。链≥2 因 z02 自身真附加偏移而窗合法，数值不变。",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/爱弥斯.json",
+      "id": "panel/爱弥斯",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "cases[3].rows[0].dmg",
+        "from": 12287.699,
+        "to": 11058.929
+       },
+       {
+        "path": "cases[3].rows[0].parts[0].dmg",
+        "from": 12287.699,
+        "to": 11058.929
+       },
+       {
+        "path": "cases[3].rows[0].buffIds",
+        "from": "wp:爱弥斯:1/wp:爱弥斯:top:elem:ALL",
+        "to": "wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[3].rows[1].dmg",
+        "from": 27841.749,
+        "to": 25057.574
+       },
+       {
+        "path": "cases[3].rows[1].parts[0].dmg",
+        "from": 27841.749,
+        "to": 25057.574
+       },
+       {
+        "path": "cases[3].rows[1].buffIds",
+        "from": "wp:爱弥斯:1/wp:爱弥斯:top:elem:ALL",
+        "to": "wp:爱弥斯:top:elem:ALL"
+       },
+       {
+        "path": "cases[3].rows[2].dmg",
+        "from": 27841.749,
+        "to": 25057.574
+       },
+       {
+        "path": "cases[3].rows[2].parts[0].dmg",
+        "from": 27841.749,
+        "to": 25057.574
+       },
+       {
+        "path": "cases[3].rows[2].buffIds",
+        "from": "wp:爱弥斯:1/wp:爱弥斯:top:elem:ALL",
+        "to": "wp:爱弥斯:top:elem:ALL"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-03T13:15:02.561Z",
     "mode": "verified",
@@ -2402,25 +2501,6 @@
         "path": "comps[3].expect.ratio",
         "from": 1.274779,
         "to": 1.364014
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-02T12:58:46.953Z",
-    "mode": "pending",
-    "reason": "v514(J-81): 赞妮【烈阳余烬】改逐层独立 6 秒（stack.ember decay:layer，覆盖光噪转化+直接附加两条进账）⇒ 预设轴 延1 只剩窗口内层 ⇒ KPI 2,332,270→2,291,162 重锁",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/plan_zanfei.json",
-      "id": "rotation/plan_zanfei",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 2332270,
-        "to": 2291162
        }
       ]
      }

@@ -2989,14 +2989,24 @@
       return out;
     }
     // 「本次命中是否属于某个触发条件」——onAny 的每一项都是 "kind:名字"
-    //   effect:虚湮效应 → **本技能声明会附加该效应**（`skillEffectNames`；「施放者 = 条目持有者」由
-    //                      `Engine.Buff.isActive` 的「归属不符」门保证，本函数不再重复判）
-    //                      ★ v565（J-73 案例 B）改口：不再读 `appliedEffects`（整场单调集），见下方长注释
-    //   offset:骇破·偏移 → 本技能附加该偏移（或目标身上该偏移仍未过期）—— **本批不动**（偏移批次）
+    //   effect:虚湮效应 → **本事件真的附加了该效应**（`ctx.evAttach`，只由晚判 pass `TL.lateTrig` 传入）
+    //   offset:骇破·偏移 → **本事件真的附加了该偏移**（同一条腿）★ v567 改口，原文与实测见下
     //   heal            → 本技能造成治疗
+    // ★ v567（J-73 武器偏移批）：`offset:` 从「目标身上该偏移仍未过期」改成「**本事件真的附加了该偏移**」。
+    //   原文四条（appfeng 逐字，`mc.appfeng.com/json/weapon/<id>.json`）：
+    //     · 白昼之脊 21040056：「**每次为敌方怪物附加【集谐·偏移】后**，普攻伤害加深…持续6秒」
+    //     · 蜃影     21030056：「**每次为敌方怪物附加【骇破·偏移】后**，重击伤害加深…持续14秒」
+    //     · 碎骨     21030066：「**附加【骇破·偏移】时**，自身普攻伤害加成提升…队伍中的角色攻击提升…」
+    //     · 永远的启明星 21020076：「**附加震谐·偏移或聚爆效应时**，共鸣解放伤害无视…」（聚爆半边 v566 已改）
+    //   四条主语都是「（每次）附加…后 / 时」= **施加那一击**，没有一条写「目标身上有…时」。
+    //   旧读法的后果（v567 实测）：`骇破·偏移` 的 `offsetDur` 未声明 ⇒ 回落 1e4 = 永久 ⇒ 一旦有人附加过
+    //   骇破，持有者那几条窗**每一击都刷新、永不闭合**（露西 [1,19]→应 [1,15]、丽贝卡队伍攻击 [1,35]→[1,31]）；
+    //   集谐 / 震谐 25 秒内同型（陆·赫斯 [1,11]→[1,7]、爱弥斯 [1,13]→[1,9]）。
+    //   ⚠ 也不能退回「声明」腿：`skillEffectNames` **包含偏移名**（`applyOffset` / `offsetMode`），
+    //     被 2 秒窗口（v521）/ 同事件去重（v516）/ `skipEffects` 挡掉的施放照样「声明」⇒ 提前开窗。
+    //     所以原来那条通用声明腿（`kind !== "effect" && names.indexOf(nm) >= 0`）**整条删除**：
+    //     `heal` 有自己的分支，`effect:` / `offset:` 只认真实账。
     function _trigHit(b, sd, chr, ctx) {
-      const evT = ((ctx && ctx.ev) || {}).t || 0;
-      const names = skillEffectNames(sd, chr);
       for (let i = 0; i < b.onAny.length; i++) {
         const spec = String(b.onAny[i] || "");
         const cut = spec.indexOf(":");
@@ -3012,13 +3022,9 @@
         //   这一句只是把不变量写清楚：谁把 isActive 的归属门放宽，就得在这里补回来（112 号 §7.86 登记）。
         //   ★ v566（J-73 案例 A）：**`effect:` 不认「声明」**（见下）—— 声明只说明「这一招会附加」，
         //   被 `attachIcd` 冷却挡住、被轴行 `skipEffects` 关掉、被链门/模态门拦下的施放**照样声明**
-        //   ⇒ 拿声明开窗 = 凭空点亮（与 v528 删 `clqz_p5c` 白名单同一条教训）。所以这里只让
-        //   `offset:` / `heal` 走声明腿。
-        if (kind !== "effect" && names.indexOf(nm) >= 0) return true;
-        if (kind === "offset") {
-          const st = ctx && ctx.targetState && ctx.targetState[nm];
-          if (st && st.offset && (st.until || 0) >= evT) return true;
-        } else if (kind === "effect") {
+        //   ⇒ 拿声明开窗 = 凭空点亮（与 v528 删 `clqz_p5c` 白名单同一条教训）。
+        //   ★ v567：`offset:` 并入同一条腿（见函数头注释的原文四条）—— 两支都只认 `ctx.evAttach`。
+        if (kind === "effect" || kind === "offset") {
           // ★ v566（J-73 案例 A）：**本事件真实附加账**这一腿 —— 只由 `TL.lateTrig`（晚判 pass）传入。
           //   早判 pass（`TL.triggerBuffs`）**不传** `ctx.evAttach`：那时 `_evAttach` 还是**上一拍**的账
           //   （`Mech.attachClear()` 排在本事件 `floor`/`pre` 之前、`triggerBuffs` 之后），
@@ -3042,10 +3048,10 @@
         //   目标身上有 X」。于是「a03@1 真附加 → 换到全新目标 → a01@3 什么也没附加」时窗口照旧刷新
         //   （`end = 3 + 8`，v563 实测 `[1,13]`）。这正是 `onAny:effect:` 与 `when.effAny`（逐事件账）
         //   两个面给出相反答案的那一半。
-        //   ⇒ `effect:` 现在两条腿：**声明**（`names`，早判 pass 唯一能用的那条，v565）＋
-        //     **本事件真实附加账**（`ctx.evAttach`，只在晚判 pass 里给，v566）。
-        //   ⚠ `appliedEffects` 本身、`onEffect`（具名 / 通配）与 `offset:` 分支一字未动
-        //     （「通用账本」与「武器偏移」各自独立成批）。
+        //   ⇒ `effect:` / `offset:` 现在**只余一条腿**：本事件真实附加账（`ctx.evAttach`，只在晚判 pass 里给）。
+        //     v565 曾用的「声明」腿已删除（理由见函数头，v567）。
+        //   ⚠ `appliedEffects` 本身与 `onEffect`（具名 / 通配）一字未动（「通用账本」独立成批）；
+        //     `offset:` 的读取口径已在本批（v567）改口，武器数据一行未改 —— 原文与现数据本就一致。
       }
       return false;
     }
@@ -8266,7 +8272,9 @@
         if (!b || !b.onAny || !b.onAny.length || !b.dur) continue;
         let hasEff = false;
         for (let k = 0; k < b.onAny.length; k++) {
-          if (String(b.onAny[k] || "").indexOf("effect:") === 0) { hasEff = true; break; }
+          // ★ v567：`offset:` 也在这一道（它同样只认真实附加账，早判读不到本拍的账）
+          const _sp = String(b.onAny[k] || "");
+          if (_sp.indexOf("effect:") === 0 || _sp.indexOf("offset:") === 0) { hasEff = true; break; }
         }
         if (!hasEff) continue;
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // 三态「强制不触发」：本行关掉就别开
