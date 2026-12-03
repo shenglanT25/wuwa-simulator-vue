@@ -34389,6 +34389,116 @@ ${INJ}
       + "｜⑦链6主臂 t=2 结算行 " + JSON.stringify(s2) + "（须 settleOnce+settle 各 1、层数 6）";
   } catch (e) { n608 = "ERR " + e.message; }
   add("C608", "卡提希娅C2布防附加进逐事件账(J-73/v564:effAny看得见.r1布防→a01消费)", c608, n608);
+
+  // ============================================================
+  //  C609 · v565（J-73 案例 B）：永远的启明星 `onAny:["offset:震谐·偏移","effect:聚爆效应"]`
+  //    的 `effect:` 分支不再读**整场单调集** `appliedEffects`（只认「本技能声明」；归属由既有
+  //    `Engine.Buff.isActive` 的「归属不符」门保证，本批**没有**再加第二道）。
+  //    缺口（v563 §3 案例 B 实测）：`appliedEffects` 从开场累计到结束，回答的是「这场战斗里**有人曾经**
+  //    附加过 X」；被当成「这一击附加了 X / 目标身上有 X」⇒ 换到全新目标、当拍什么也没附加的普攻
+  //    也照旧刷新窗口（实测窗 `[1,13]`，最后一拍 `a01@5` 把 end 顶到 13）。
+  //    另一面（本批 REV-B 反证）：把 `isActive` 的归属门拆掉后，`names`（本技能声明）会让**队友**
+  //    附加聚爆也点亮持有者的武器窗（④ 实测 `[[3,13]]`、全库 92 项红）—— 所以那道门是承重的。
+  //    判据（每条都能被反向打红）：
+  //      ① 形状：武器数据 reso[5] 的两条 `on` 都含 `effect:聚爆效应`；源码 `_trigHit` 体内
+  //         `appliedEffects.has(nm)` 出现 **0 次**；且 `Engine.Buff.isActive` 的「归属不符」门仍在
+  //         （= 队友附加结构上进不来，④ 这一臂的行为面靠它；本批**没有**在 `_trigHit` 里加第二道）
+  //      ② 主臂（案例 B 修正）：爱弥斯（聚爆）S5 `a03@1`（声明附加，真附加 2 层）→ `a01@3` → `a01@5`
+  //         ⇒ 武器窗 **`[1,9]`**（改前 `[1,13]`）；t=3/5 目标层数保持 2、until 保持 16（证明那两拍真的没附加）
+  //      ③ 对照臂：只放 `a03@8`（第一次命中就是 8）⇒ 窗 `[8,16]`（声明照样开窗，收紧没有收错）
+  //      ④ 负臂 A（他人附加 · **护栏**，不是本批新增）：爱弥斯（震谐，无 floor）+ 达妮娅（聚爆）
+  //         `a03@3`/`a03@5` ⇒ 爱弥斯武器窗 **`[]`**、同轴目标真的到 2 层（证明「别人加的」进不来）。
+  //         挡它的是 `Engine.Buff.isActive` 的「归属不符」门（`chrSame(b.chr, ev.chr)`，既有）——
+  //         本批**只在 ① 的源码锚里把它钉住**，没有在 `_trigHit` 里再加第二道（重复判据会各自漂移）
+  //      ⑤ 负臂 B（案例 A 护栏 · 环境补层）：爱弥斯（聚爆）只放 `a01@1`/`a01@3`（自身不声明）
+  //         ⇒ 目标 1 层（floor 补的）、武器窗 **`[]`** —— 补层发生在 `TL.triggerBuffs` **之后**，
+  //         本档读不到；**登记** J-73 案例 A 仍挂（归属已写对，等补层时序批）。谁把补层挪到前面/加晚判 pass，
+  //         这一臂会红 ⇒ 必须同步更新登记与断言（不是消音）
+  //      ⑥ 护栏（本批不碰 offset）：爱弥斯（震谐）`a03@1` → `a01@3` ⇒ 窗 `[1,11]`（t=3 因【震谐·偏移】
+  //         仍在目标身上而刷新 = 既有 `offset:` 口径，未改；偏移批次若动它，这里要跟着改并登记）
+  // ============================================================
+  let c609 = false, n609 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['爱弥斯','达妮娅'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      var A = (ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {});
+      var D = (ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {});
+      var bak = { am:A.mode, as:A.set, aw:A.weapon, an:A.weaponName, ach:A.chain,
+                  dm:D.mode, ds:D.set, dw:D.weapon, dn:D.weaponName, dch:D.chain };
+      function arm(o2){
+        A.mode = o2.amode || '聚爆'; A.set='none'; A.chain=0; A.weapon=5; A.weaponName='永远的启明星';
+        D.mode = o2.dmode || '震谐'; D.set='none'; D.chain=0; D.weapon=1; D.weaponName='教学迅刀';
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(o2.rows.map(function(x){ return mk(x[0],x[1]||'爱弥斯',x[2]); }), null);
+        var win = (r.buffs||[]).filter(function(b){ return /^wp:爱弥斯:[0-9]+$/.test(String(b.id)); })
+          .map(function(b){ return [b.start, b.end]; });
+        var eff = (r.hits||[]).map(function(h){
+          var w = h.targetState && h.targetState['聚爆效应'];
+          return [h.t, (w&&w.stacks)||0, (w&&w.until)||0]; });
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, eff: eff };
+      }
+      var out = {};
+      out.main = arm({ rows:[[1,'爱弥斯','a03'],[3,'爱弥斯','a01'],[5,'爱弥斯','a01']] });   // ②
+      out.single = arm({ rows:[[8,'爱弥斯','a03']] });                                        // ③
+      out.other = arm({ amode:'震谐', dmode:'聚爆', rows:[[0,'爱弥斯','a01'],[3,'达妮娅','a03'],[5,'达妮娅','a03']] }); // ④
+      out.floorOnly = arm({ rows:[[1,'爱弥斯','a01'],[3,'爱弥斯','a01']] });                   // ⑤
+      out.zhenxie = arm({ amode:'震谐', rows:[[1,'爱弥斯','a03'],[3,'爱弥斯','a01']] });        // ⑥
+      // 形状：武器数据原文两条 on
+      var wp = null, T = (window.DATA_WEAPON_DB||{});
+      Object.keys(T).forEach(function(k){
+        (T[k]||[]).forEach(function(w){ if (w && w.n === '永远的启明星') wp = w; });
+      });
+      var r5 = wp && wp.reso && wp.reso['5'];
+      out.shape = { found: !!wp, n: r5 && r5.eff ? r5.eff.length : 0,
+        ons: r5 && r5.eff ? r5.eff.map(function(e){ return (e.on||[]).join('|'); }) : [],
+        ref: r5 && r5.eff ? r5.eff[0].v : null };
+      A.mode=bak.am; if(bak.as==null) delete A.set; else A.set=bak.as;
+      if(bak.aw==null) delete A.weapon; else A.weapon=bak.aw;
+      if(bak.an==null) delete A.weaponName; else A.weaponName=bak.an;
+      if(bak.ach==null) delete A.chain; else A.chain=bak.ach;
+      D.mode=bak.dm; if(bak.ds==null) delete D.set; else D.set=bak.ds;
+      if(bak.dw==null) delete D.weapon; else D.weapon=bak.dw;
+      if(bak.dn==null) delete D.weaponName; else D.weaponName=bak.dn;
+      if(bak.dch==null) delete D.chain; else D.chain=bak.dch;
+      out.restored = (A.mode===bak.am) && (D.mode===bak.dm);
+      return JSON.stringify(out);
+    })()`));
+    const src609 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // ① 源码锚：`_trigHit` 函数体内不再**读** `appliedEffects`（`appliedEffects.has(nm)` 消失；
+    //    注释里可以提到它），且有归属门 `sameChr(b.chr, chr)`
+    const i0 = src609.indexOf("function _trigHit(b, sd, chr, ctx) {");
+    const i1 = src609.indexOf("// Engine.Cond", i0);
+    const body = (i0 >= 0 && i1 > i0) ? src609.slice(i0, i1) : "";
+    const noMono = body.length > 200 && body.indexOf("appliedEffects.has(nm)") < 0;
+    const ownGate = /if \(!chrSame\(b\.chr, ev\.chr\)\) return \{ on: false, why: '归属不符 /.test(src609);
+    const sh = o.shape;
+    const shOk = !!sh.found && sh.n === 2 && sh.ons.length === 2
+      && sh.ons[0].indexOf("effect:聚爆效应") >= 0 && sh.ons[1].indexOf("effect:聚爆效应") >= 0
+      && Math.abs(Number(sh.ref) - 0.64) < 1e-9;
+    const W = (a) => (a || []).map((x) => x[0] + "-" + x[1]).join(",");
+    // ② 主臂：只在 t=1 开窗（[1,9]），t=3 / t=5 都没有刷新；层数/until 不动
+    const mainOk = o.main.win.length === 2 && W(o.main.win) === "1-9,1-9"
+      && JSON.stringify(o.main.eff) === "[[1,2,16],[3,2,16],[5,2,16]]";
+    // ③ 对照臂：第一拍 t=8 就开窗 [8,16]
+    const singleOk = o.single.win.length === 2 && W(o.single.win) === "8-16,8-16";
+    // ④ 负臂 A：队友（达妮娅）附加 ⇒ 持有者武器窗为空；但目标确实到了 2 层
+    const otherOk = o.other.win.length === 0 && o.other.eff.length === 3 && o.other.eff[2][1] === 2;
+    // ⑤ 负臂 B（案例 A 护栏）：floor 补层 1 层 ⇒ 本档读不到（窗空）
+    const floorOk = o.floorOnly.win.length === 0 && o.floorOnly.eff.length === 2 && o.floorOnly.eff[0][1] === 1;
+    // ⑥ 护栏：震谐侧 offset 口径未动（t=3 仍刷新到 11）
+    const zxOk = o.zhenxie.win.length === 2 && W(o.zhenxie.win) === "1-11,1-11";
+    c609 = shOk && noMono && ownGate && mainOk && singleOk && otherOk && floorOk && zxOk && !!o.restored;
+    n609 = "①形状 数据两条 on=" + JSON.stringify(sh.ons) + "（defIgnore 5 阶 " + sh.ref + "）、_trigHit 无 appliedEffects.has(nm)=" + noMono
+      + "、isActive 归属门（归属不符）仍在=" + ownGate
+      + "｜②主臂（聚爆 a03@1→a01@3→a01@5）武器窗 " + JSON.stringify(o.main.win) + "（须 1-9；改前 1-13）、逐拍 聚爆[层,until]=" + JSON.stringify(o.main.eff)
+      + "｜③对照（a03@8）窗 " + JSON.stringify(o.single.win) + "（须 8-16）"
+      + "｜④负臂A（达妮娅聚爆附加、爱弥斯持武）窗 " + JSON.stringify(o.other.win) + "（须空）、目标 聚爆[层,until]=" + JSON.stringify(o.other.eff)
+      + "｜⑤负臂B（案例A护栏：爱弥斯聚爆 a01 仅 floor 补层）窗 " + JSON.stringify(o.floorOnly.win) + "（须空；J-73 案例A 仍挂）、聚爆=" + JSON.stringify(o.floorOnly.eff)
+      + "｜⑥护栏（震谐 offset 未动）窗 " + JSON.stringify(o.zhenxie.win) + "（须 1-11）｜配置还原=" + o.restored;
+  } catch (e) { n609 = "ERR " + e.message; }
+  add("C609", "永远的启明星聚爆触发不跨事件跨目标(J-73/v565:归属门+去整场单调集)", c609, n609);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
