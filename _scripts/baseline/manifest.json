@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-03T15:06:30.120Z",
+ "generatedAt": "2026-12-03T15:32:13.222Z",
  "engine": {
-  "git": "2512e37",
+  "git": "f2dded8",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "77d17b7797a037902d311c0073cd25610c053bc6360b8a08ac3aff437355554c",
+  "htmlSha": "bc0333b280f3cc604b8ed4f9f2139a35468611ca8099fae9ca4cdecbfee730a9",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -90,7 +90,7 @@
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
-   "sha256": "0cf0d3354a201bb630e95fddb73cfcdcd56df38bf95d8511d1a224cb904b1b41"
+   "sha256": "91bdfc5bff5f1423c3004a30c0b4df6793947727165de2a3bbaec217fb6e2522"
   },
   {
    "path": "_scripts/baseline/cards/仇远.json",
@@ -162,7 +162,7 @@
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "5503c0f33920c4fb6f764ed9a38f1a371801b8869ec59e6ef46e5aff1b885b05"
+   "sha256": "0a7fee656ccb8b3411b8587a66511f619ecc3ebade5bd4824725d37de9b8d633"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "4b45091018f08e48a793cc23543f9fe9370a4217980a62158ef972e18a1e921a"
+   "sha256": "8bce0d961b2dd884457a8bb53205cc05f59e94d254108e80c9ddddd50b584019"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -370,19 +370,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/丽贝卡@c0.json",
-   "sha256": "f728c768a1e49dd38d3a3f6df200e0f7f1275c76721af7768039c8e07669ef74"
+   "sha256": "48678312542cd0d1b4389539accb71c9babde016540c58dd28f6925c3ef1ad50"
   },
   {
    "path": "_scripts/baseline/rotations/丽贝卡@c1.json",
-   "sha256": "678b42424024d7e6398a89c07fea18cb16f919eafe2c8d8447b019542a317262"
+   "sha256": "543b8542af0c4c63e047ef5513c709a9a769af414936ac3bdeb408356fcb10d1"
   },
   {
    "path": "_scripts/baseline/rotations/丽贝卡@c3.json",
-   "sha256": "0d3f78347161138cd69e9404abab978695fd2a85f89beed657ac48cde1f5665b"
+   "sha256": "a33a88e6dfc4baf6431eed41a8d3cbf837f56c3fd33b533355798d525e12d0e3"
   },
   {
    "path": "_scripts/baseline/rotations/丽贝卡@c6.json",
-   "sha256": "c1542ca6fa9ead6aa3fdbe5451542615b2ab7e804270e0bcbf299e5d3ee73210"
+   "sha256": "d9f213071c85cf9cfb8fb14ab297107b2fbff93f05cdcc65a3bebc819d01b554"
   },
   {
    "path": "_scripts/baseline/rotations/仇远.dzExpire@c0.json",
@@ -770,27 +770,27 @@
   },
   {
    "path": "_scripts/baseline/rotations/心.smLazy@c0.json",
-   "sha256": "1096051fac7c3eb91ab0ee9fab0627a5dd9708b1e1ef60722abbb759bbcb9040"
+   "sha256": "0b915d005cf8e2eba502aa5667d4c4dffd0f5af5b2bcf818ec36b85b7edeba94"
   },
   {
    "path": "_scripts/baseline/rotations/心.smWear@c0.json",
-   "sha256": "ca55a5aab7831fd850be340d13fba62dbcf45319e9b1f536e11a069d2caec547"
+   "sha256": "c5fdb40eb7c8eb4ff5593905219ca3a7f2dc97981002d3dc8994e2d854ee6790"
   },
   {
    "path": "_scripts/baseline/rotations/心@c0.json",
-   "sha256": "2d92cafe63e788241f71890ec29f2a280a963fc2a07a20490819ae8f2eca2ee7"
+   "sha256": "1617dfe0bd6615ffacd8490c9b0027332c69d89b7e9cd01d32bc4587f431b2b8"
   },
   {
    "path": "_scripts/baseline/rotations/心@c1.json",
-   "sha256": "6c88f8fef41cd369ed946b5d4fda10d39cef0c10c7e4598d1c3c64bf5ec0d390"
+   "sha256": "fcffd573f4f243d0fa578573b12aaa3de02d6b4a1f2c747c3c663450a18fac61"
   },
   {
    "path": "_scripts/baseline/rotations/心@c3.json",
-   "sha256": "944d3facf198a340a4ec68f9e96cd1ad1ac5c58d58f6faa5fcdcc47d8464408a"
+   "sha256": "beee8b92f609aa83cb0e67344bf8439a01941f427f4aeaeff4f641908b583f18"
   },
   {
    "path": "_scripts/baseline/rotations/心@c6.json",
-   "sha256": "32694fdadf747ac6e180b36a826ccb351e0a012eaf7248bbf5455321552b320d"
+   "sha256": "7e836fb47a96231b684a96c19deac00bf21a7827abc0bc806d73cda97c50a13e"
   },
   {
    "path": "_scripts/baseline/rotations/忌炎.jyAtkIn@c0.json",
@@ -1735,90 +1735,626 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "v569（J-73 套装 onEffect 批 1）露西 C4 lx_c4_elem 触发口径改为『本事件真的附加了骇破·偏移』（原文『队伍中的角色附加【骇破·偏移】后，使队伍中的角色全属性伤害加成提升20%，持续20秒』）：旧读法 appliedEffects 整场集合 ⇒ ①施加那一拍吃不到（滞后一击，case/露西/z31 整轴因此少 20% ⇒ 新值 +7.61%）②20s 窗被后续每击续命、永不闭合（rotation/露西@c6 只有 e01 那一拍由 0→+20%，整轴 +0.02%）。其余 12 条 onEffect 条目一字未动。",
-  "at": "2026-12-03T15:06:30.227Z",
+  "reason": "v570 丽贝卡 onEffect 触发改本事件真附加：施加骇破偏移那一拍同拍吃到 lbk_c2_deep(deep 0.15)/lbk_hb30 入账（旧读法滞后一拍+永不闭合）",
+  "at": "2026-12-03T15:32:13.335Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/露西@c6.json",
-    "id": "rotation/露西@c6",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/心@c0.json",
+    "id": "rotation/心@c0",
+    "changed": 1,
     "changes": [
      {
-      "path": "expect.cum",
-      "from": 1574518,
-      "to": 1574775
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 1574518.079,
-      "to": 1574774.724
-     },
-     {
-      "path": "expect.hits[6].dmg",
-      "from": 2821.818,
-      "to": 3078.463
-     },
-     {
-      "path": "expect.hits[6].buffIds",
-      "from": "lx_c5_util/lx_c6_vulnH/lx_c6_vulnZ/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk",
-      "to": "lx_c4_elem/lx_c5_util/lx_c6_vulnH/lx_c6_vulnZ/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk"
+      "path": "expect.hits[14].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/露西.json",
-    "id": "panel/露西",
-    "changed": 9,
+    "file": "_scripts/baseline/rotations/心@c1.json",
+    "id": "rotation/心@c1",
+    "changed": 1,
     "changes": [
      {
-      "path": "cases[2].rows[4].dmg",
-      "from": 22906.07,
-      "to": 24649.302
+      "path": "expect.hits[14].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心@c3.json",
+    "id": "rotation/心@c3",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[14].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心@c6.json",
+    "id": "rotation/心@c6",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[14].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_c4_elem/xin_outro_elem",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_c4_elem/xin_outro_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心.smWear@c0.json",
+    "id": "rotation/心@c0.smWear",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心.smLazy@c0.json",
+    "id": "rotation/心@c0.smLazy",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/心.json",
+    "id": "panel/心",
+    "changed": 2,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
      },
      {
-      "path": "cases[2].rows[4].parts[0].dmg",
-      "from": 22906.07,
-      "to": 24649.302
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/丽贝卡@c0.json",
+    "id": "rotation/丽贝卡@c0",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/丽贝卡@c1.json",
+    "id": "rotation/丽贝卡@c1",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/丽贝卡@c3.json",
+    "id": "rotation/丽贝卡@c3",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 235866,
+      "to": 239914
      },
      {
-      "path": "cases[2].rows[4].buffIds",
-      "from": "smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:1/wp:露西:2/wp:露西:top:atk",
-      "to": "lx_c4_elem/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:1/wp:露西:2/wp:露西:top:atk"
+      "path": "expect.cumRaw",
+      "from": 235865.84,
+      "to": 239914.275
      },
      {
-      "path": "cases[2].rows[5].dmg",
-      "from": 22906.07,
-      "to": 24649.302
+      "path": "expect.hits[6].dmg",
+      "from": 26989.566,
+      "to": 31038.001
      },
      {
-      "path": "cases[2].rows[5].parts[0].dmg",
-      "from": 22906.07,
-      "to": 24649.302
+      "path": "expect.hits[6].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/丽贝卡@c6.json",
+    "id": "rotation/丽贝卡@c6",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 428242,
+      "to": 445062
      },
      {
-      "path": "cases[2].rows[5].buffIds",
-      "from": "lx_c5_util/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:1/wp:露西:2/wp:露西:top:atk",
-      "to": "lx_c4_elem/lx_c5_util/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:1/wp:露西:2/wp:露西:top:atk"
+      "path": "expect.cumRaw",
+      "from": 428242.025,
+      "to": 445061.841
      },
      {
-      "path": "cases[2].rows[6].dmg",
-      "from": 45812.141,
-      "to": 49298.605
+      "path": "expect.hits[6].dmg",
+      "from": 34362.202,
+      "to": 39516.532
      },
      {
-      "path": "cases[2].rows[6].parts[0].dmg",
-      "from": 45812.141,
-      "to": 49298.605
+      "path": "expect.hits[6].buffIds",
+      "from": "lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
      },
      {
-      "path": "cases[2].rows[6].buffIds",
-      "from": "lx_c5_util/lx_c6_vulnH/lx_c6_vulnZ/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:1/wp:露西:2/wp:露西:top:atk",
-      "to": "lx_c4_elem/lx_c5_util/lx_c6_vulnH/lx_c6_vulnZ/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:1/wp:露西:2/wp:露西:top:atk"
+      "path": "expect.hits[7].dmg",
+      "from": 77769.909,
+      "to": 89435.395
+     },
+     {
+      "path": "expect.hits[7].buffIds",
+      "from": "lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/丽贝卡.json",
+    "id": "panel/丽贝卡",
+    "changed": 70,
+    "changes": [
+     {
+      "path": "cases[0].rows[0].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[0].rows[1].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[0].rows[2].dmg",
+      "from": 26989.566,
+      "to": 31038.001
+     },
+     {
+      "path": "cases[0].rows[2].parts[0].dmg",
+      "from": 26989.566,
+      "to": 31038.001
+     },
+     {
+      "path": "cases[0].rows[2].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[0].rows[3].dmg",
+      "from": 26989.566,
+      "to": 31038.001
+     },
+     {
+      "path": "cases[0].rows[3].parts[0].dmg",
+      "from": 26989.566,
+      "to": 31038.001
+     },
+     {
+      "path": "cases[0].rows[3].buffIds",
+      "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[0].rows[4].dmg",
+      "from": 28311.972,
+      "to": 32558.768
+     },
+     {
+      "path": "cases[0].rows[4].parts[0].dmg",
+      "from": 28311.972,
+      "to": 32558.768
+     },
+     {
+      "path": "cases[0].rows[4].buffIds",
+      "from": "lbk_c4_cdm/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_c4_cdm/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[0].rows[5].dmg",
+      "from": 30897.541,
+      "to": 35532.172
+     },
+     {
+      "path": "cases[0].rows[5].parts[0].dmg",
+      "from": 30897.541,
+      "to": 35532.172
+     },
+     {
+      "path": "cases[0].rows[5].buffIds",
+      "from": "lbk_c4_cdm/lbk_c5_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[0].rows[6].dmg",
+      "from": 112132.111,
+      "to": 128951.928
+     },
+     {
+      "path": "cases[0].rows[6].parts[0].dmg",
+      "from": 34362.202,
+      "to": 39516.532
+     },
+     {
+      "path": "cases[0].rows[6].parts[1].dmg",
+      "from": 77769.909,
+      "to": 89435.395
+     },
+     {
+      "path": "cases[0].rows[6].buffIds",
+      "from": "lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[1].rows[0].buffIds",
+      "from": "lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[1].rows[1].buffIds",
+      "from": "lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_hb30/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[1].rows[2].dmg",
+      "from": 18790.402,
+      "to": 21608.963
+     },
+     {
+      "path": "cases[1].rows[2].parts[0].dmg",
+      "from": 18790.402,
+      "to": 21608.963
+     },
+     {
+      "path": "cases[1].rows[2].buffIds",
+      "from": "lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+      "to": "lbk_c2_deep/lbk_hb30/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+     },
+     {
+      "path": "cases[1].rows[3].dmg",
+      "from": 18790.402,
+      "to": 21608.963
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-03T15:32:13.339Z",
+    "mode": "verified",
+    "reason": "v570 丽贝卡 onEffect 触发改本事件真附加：施加骇破偏移那一拍同拍吃到 lbk_c2_deep(deep 0.15)/lbk_hb30 入账（旧读法滞后一拍+永不闭合）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/心@c0.json",
+      "id": "rotation/心@c0",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c1.json",
+      "id": "rotation/心@c1",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c3.json",
+      "id": "rotation/心@c3",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c6.json",
+      "id": "rotation/心@c6",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[14].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_c4_elem/xin_outro_elem",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_c4_elem/xin_outro_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心.smWear@c0.json",
+      "id": "rotation/心@c0.smWear",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心.smLazy@c0.json",
+      "id": "rotation/心@c0.smLazy",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/心.json",
+      "id": "panel/心",
+      "changed": 2,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/xin_outro_elem"
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/丽贝卡@c0.json",
+      "id": "rotation/丽贝卡@c0",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/丽贝卡@c1.json",
+      "id": "rotation/丽贝卡@c1",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/丽贝卡@c3.json",
+      "id": "rotation/丽贝卡@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 235866,
+        "to": 239914
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 235865.84,
+        "to": 239914.275
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 26989.566,
+        "to": 31038.001
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/丽贝卡@c6.json",
+      "id": "rotation/丽贝卡@c6",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 428242,
+        "to": 445062
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 428242.025,
+        "to": 445061.841
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 34362.202,
+        "to": 39516.532
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 77769.909,
+        "to": 89435.395
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/丽贝卡.json",
+      "id": "panel/丽贝卡",
+      "changed": 70,
+      "changes": [
+       {
+        "path": "cases[0].rows[0].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[0].rows[1].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[0].rows[2].dmg",
+        "from": 26989.566,
+        "to": 31038.001
+       },
+       {
+        "path": "cases[0].rows[2].parts[0].dmg",
+        "from": 26989.566,
+        "to": 31038.001
+       },
+       {
+        "path": "cases[0].rows[2].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[0].rows[3].dmg",
+        "from": 26989.566,
+        "to": 31038.001
+       },
+       {
+        "path": "cases[0].rows[3].parts[0].dmg",
+        "from": 26989.566,
+        "to": 31038.001
+       },
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[0].rows[4].dmg",
+        "from": 28311.972,
+        "to": 32558.768
+       },
+       {
+        "path": "cases[0].rows[4].parts[0].dmg",
+        "from": 28311.972,
+        "to": 32558.768
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "lbk_c4_cdm/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_c4_cdm/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[0].rows[5].dmg",
+        "from": 30897.541,
+        "to": 35532.172
+       },
+       {
+        "path": "cases[0].rows[5].parts[0].dmg",
+        "from": 30897.541,
+        "to": 35532.172
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "lbk_c4_cdm/lbk_c5_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[0].rows[6].dmg",
+        "from": 112132.111,
+        "to": 128951.928
+       },
+       {
+        "path": "cases[0].rows[6].parts[0].dmg",
+        "from": 34362.202,
+        "to": 39516.532
+       },
+       {
+        "path": "cases[0].rows[6].parts[1].dmg",
+        "from": 77769.909,
+        "to": 89435.395
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_c4_cdm/lbk_c5_skl/lbk_c6_skl/lbk_hb30/lbk_mod_cdm/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[1].rows[1].buffIds",
+        "from": "lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_hb30/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[1].rows[2].dmg",
+        "from": 18790.402,
+        "to": 21608.963
+       },
+       {
+        "path": "cases[1].rows[2].parts[0].dmg",
+        "from": 18790.402,
+        "to": 21608.963
+       },
+       {
+        "path": "cases[1].rows[2].buffIds",
+        "from": "lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk",
+        "to": "lbk_c2_deep/lbk_hb30/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk"
+       },
+       {
+        "path": "cases[1].rows[3].dmg",
+        "from": 18790.402,
+        "to": 21608.963
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-03T15:06:30.228Z",
     "mode": "verified",
@@ -2539,30 +3075,6 @@
         "path": "cases[2].rows[6].buffIds",
         "from": "ams_c6_vuln/wp:爱弥斯:top:elem:ALL",
         "to": "ams_c6_vuln/clqz_p5c/wp:爱弥斯:top:elem:ALL"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-02T14:44:56.564Z",
-    "mode": "pending",
-    "reason": "v519(J-88) 清宵【凝识】首击联动：队伍首击后目标 +1 层心识锁定 ⇒ 清宵吃加深的技能 ×1.07；同时把 comp/清宵/z11/afterSelf 的比值区间按新口径钉到 [1.28,1.42]（实测 1.3640）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/清宵.json",
-      "id": "panel/清宵",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "comps[3].expect.expectRange[0]",
-        "from": 1.2,
-        "to": 1.28
-       },
-       {
-        "path": "comps[3].expect.expectRange[1]",
-        "from": 1.35,
-        "to": 1.42
        }
       ]
      }

@@ -5,11 +5,11 @@
  "canonKey": "丽贝卡",
  "elem": "导电",
  "role": "主C（骇破/",
- "generatedAt": "2026-12-02T14:44:55.074Z",
+ "generatedAt": "2026-12-03T15:32:13.149Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "f2dded8",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "bc0333b280f3cc604b8ed4f9f2139a35468611ca8099fae9ca4cdecbfee730a9",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -240,6 +240,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -261,6 +262,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -271,17 +273,19 @@
     },
     {
      "chain": 2,
-     "dmg": 26989.566,
+     "dmg": 31038.001,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 26989.566,
+       "dmg": 31038.001,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -292,17 +296,19 @@
     },
     {
      "chain": 3,
-     "dmg": 26989.566,
+     "dmg": 31038.001,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 26989.566,
+       "dmg": 31038.001,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -313,18 +319,20 @@
     },
     {
      "chain": 4,
-     "dmg": 28311.972,
+     "dmg": 32558.768,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 28311.972,
+       "dmg": 32558.768,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c4_cdm",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -335,19 +343,21 @@
     },
     {
      "chain": 5,
-     "dmg": 30897.541,
+     "dmg": 35532.172,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 30897.541,
+       "dmg": 35532.172,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c4_cdm",
       "lbk_c5_skl",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -358,26 +368,28 @@
     },
     {
      "chain": 6,
-     "dmg": 112132.111,
+     "dmg": 128951.928,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 397.66,
-       "dmg": 34362.202,
+       "dmg": 39516.532,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 900,
-       "dmg": 77769.909,
+       "dmg": 89435.395,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c4_cdm",
       "lbk_c5_skl",
       "lbk_c6_skl",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -390,7 +402,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=28311.972 / c5=30897.541 / c6=112132.111（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=31038.001 / c4=32558.768 / c5=35532.172 / c6=128951.928（共 5 档）"
   },
   {
    "id": "case/丽贝卡/z41",
@@ -421,6 +433,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -442,6 +455,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -452,17 +466,19 @@
     },
     {
      "chain": 2,
-     "dmg": 18790.402,
+     "dmg": 21608.963,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 18790.402,
+       "dmg": 21608.963,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -473,17 +489,19 @@
     },
     {
      "chain": 3,
-     "dmg": 18790.402,
+     "dmg": 21608.963,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 18790.402,
+       "dmg": 21608.963,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -494,18 +512,20 @@
     },
     {
      "chain": 4,
-     "dmg": 19776.618,
+     "dmg": 22743.11,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 19776.618,
+       "dmg": 22743.11,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c4_def",
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -516,19 +536,21 @@
     },
     {
      "chain": 5,
-     "dmg": 21582.702,
+     "dmg": 24820.107,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 21582.702,
+       "dmg": 24820.107,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c4_def",
       "lbk_c5_skl",
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -539,26 +561,28 @@
     },
     {
      "chain": 6,
-     "dmg": 101615.014,
+     "dmg": 116857.266,
      "hits": 2,
      "parts": [
       {
        "idx": 1,
        "mult": 278.34,
-       "dmg": 24002.854,
+       "dmg": 27603.282,
        "auto": 0
       },
       {
        "idx": 2,
        "mult": 900,
-       "dmg": 77612.16,
+       "dmg": 89253.984,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c4_def",
       "lbk_c5_skl",
       "lbk_c6_skl",
+      "lbk_hb30",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -571,7 +595,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=19776.618 / c5=21582.702 / c6=101615.014（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=21608.963 / c4=22743.110 / c5=24820.107 / c6=116857.266（共 5 档）"
   },
   {
    "id": "case/丽贝卡/r02",
@@ -602,6 +626,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
@@ -622,6 +647,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
@@ -631,17 +657,19 @@
     },
     {
      "chain": 2,
-     "dmg": 31143.307,
+     "dmg": 35814.803,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 636.2,
-       "dmg": 31143.307,
+       "dmg": 35814.803,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
       "wp:丽贝卡:1",
@@ -651,17 +679,19 @@
     },
     {
      "chain": 3,
-     "dmg": 49829.291,
+     "dmg": 57303.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1017.92,
-       "dmg": 49829.291,
+       "dmg": 57303.685,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "reb_c3_mult",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -672,17 +702,19 @@
     },
     {
      "chain": 4,
-     "dmg": 49829.291,
+     "dmg": 57303.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1017.92,
-       "dmg": 49829.291,
+       "dmg": 57303.685,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
+      "lbk_hb30",
       "reb_c3_mult",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -693,18 +725,20 @@
     },
     {
      "chain": 5,
-     "dmg": 49829.291,
+     "dmg": 57303.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1017.92,
-       "dmg": 49829.291,
+       "dmg": 57303.685,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c5_skl",
+      "lbk_hb30",
       "reb_c3_mult",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -715,19 +749,21 @@
     },
     {
      "chain": 6,
-     "dmg": 49829.291,
+     "dmg": 57303.685,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1017.92,
-       "dmg": 49829.291,
+       "dmg": 57303.685,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c5_skl",
       "lbk_c6_skl",
+      "lbk_hb30",
       "reb_c3_mult",
       "smwgzy_p1a_丽贝卡",
       "smwgzy_p1b_丽贝卡",
@@ -740,7 +776,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=49829.291（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=35814.803 / c3=57303.685（共 3 档）"
   },
   {
    "id": "case/丽贝卡/变01",
@@ -771,6 +807,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -794,6 +831,7 @@
       }
      ],
      "buffIds": [
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -806,18 +844,20 @@
     },
     {
      "chain": 2,
-     "dmg": 17426.955,
+     "dmg": 20040.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 270.4,
-       "dmg": 17426.955,
+       "dmg": 20040.999,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c2_elem",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -830,18 +870,20 @@
     },
     {
      "chain": 3,
-     "dmg": 17426.955,
+     "dmg": 20040.999,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 270.4,
-       "dmg": 17426.955,
+       "dmg": 20040.999,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c2_elem",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -854,20 +896,22 @@
     },
     {
      "chain": 4,
-     "dmg": 19240.293,
+     "dmg": 22126.337,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 270.4,
-       "dmg": 19240.293,
+       "dmg": 22126.337,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c2_elem",
       "lbk_c4_cdm",
       "lbk_c4_def",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -880,21 +924,23 @@
     },
     {
      "chain": 5,
-     "dmg": 19240.293,
+     "dmg": 22126.337,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 270.4,
-       "dmg": 19240.293,
+       "dmg": 22126.337,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c2_elem",
       "lbk_c4_cdm",
       "lbk_c4_def",
       "lbk_c5_skl",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -907,22 +953,24 @@
     },
     {
      "chain": 6,
-     "dmg": 19240.293,
+     "dmg": 22126.337,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 270.4,
-       "dmg": 19240.293,
+       "dmg": 22126.337,
        "auto": 0
       }
      ],
      "buffIds": [
+      "lbk_c2_deep",
       "lbk_c2_elem",
       "lbk_c4_cdm",
       "lbk_c4_def",
       "lbk_c5_skl",
       "lbk_c6_skl",
+      "lbk_hb30",
       "lbk_mod_cdm",
       "lbk_mod_def",
       "smwgzy_p1a_丽贝卡",
@@ -937,7 +985,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=17426.955 / c4=19240.293（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=20040.999 / c4=22126.337（共 3 档）"
   },
   {
    "id": "case/丽贝卡/a01",

@@ -25204,10 +25204,12 @@ ${INJ}
     };
     run(`ECHO_CONFIG["露西"].chain = 4; ECHO_CONFIG["丽贝卡"].chain = 2;`);
     const a514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], null, ["骇破·偏移"]);      // 队友**真附加** + owner 4 链
-    const b514 = on514("lbk_c2_deep", "露西", ["骇破·偏移"]);           // 队友施加 + owner 2 链（未打标记，旧读法）
+    // ★ v570：`lbk_c2_deep` 也打了 `realAttach`（跨角色三条的第三条），本臂测的是「链门按 owner」那一层
+    //   ⇒ 同样要给出"本事件真的附加了"；不给 ⇒ 恒 false（这条新语义由 C613 单独守，这里不是放宽）。
+    const b514 = on514("lbk_c2_deep", "露西", ["骇破·偏移"], null, ["骇破·偏移"]);      // 队友真附加 + owner 2 链
     const x514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"]);          // ★ v569 反向：没有真实附加账 ⇒ 必须 off
     const c514r = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], { chainOf: "*" }, ["骇破·偏移"]);   // 反向：摘掉 chainOf
-    const d514r = on514("lbk_c2_deep", "露西", ["骇破·偏移"], { chainOf: "*" });
+    const d514r = on514("lbk_c2_deep", "露西", ["骇破·偏移"], { chainOf: "*" }, ["骇破·偏移"]);
     run(`ECHO_CONFIG["露西"].chain = 0; ECHO_CONFIG["丽贝卡"].chain = 0;`);
     const g514 = on514("lx_c4_elem", "丽贝卡", ["骇破·偏移"], null, ["骇破·偏移"]);   // owner 0 链 ⇒ 必须 off
     run(`ECHO_CONFIG["露西"].chain = ${chainPrev.lx}; ECHO_CONFIG["丽贝卡"].chain = ${chainPrev.lb};`);
@@ -34791,20 +34793,24 @@ ${INJ}
   //    本批口径：**只改这一条**（数据打 `realAttach:true`，引擎 `Engine.Buff.realAttachHit` 只认
   //      `ctx.evAttach`，该 ctx 只由晚判 `TL.lateTrig` 提供）；其余 12 条 `onEffect` 一字不动。
   //    判据（每条都能被打红）：
-  //      ① 形状：全库 `realAttach` 条目**只有** `lx_c4_elem`；源码三处锚（`realAttachHit` 定义 /
-  //         isActive 早判 / lateTrig 族过滤）
+  //      ① 形状：全库 `realAttach` 条目 = 跨角色三条（v569 `lx_c4_elem` + v570 `lbk_c2_deep`/`lbk_hb30`）；
+  //         源码三处锚（`realAttachHit` 定义 / isActive 早判 / lateTrig 族过滤）
   //      ② 主臂（C4）：`e01@1` 真附加 → 普攻 `@5` / `@25`：窗 **`1-21`**（20s，改前 `12-45`）；
   //         t=1 那一击 `buffIds` 就含它（**同拍吃**，改前 t=1 没有）；`@25` 不带
   //      ③ 旧记录不续窗：`z31@1` 附加 → `@10` 带、`@30` 不带（窗仍 `1-21`）
   //      ④ 跨角色：丽贝卡 `z31@1` 真附加 → 露西 `@3` 带、`@30` 不带（原文「队伍中的角色」）
   //      ⑤ 链门：露西 C3（无 C4）⇒ `e01@1` 附加也不开（窗 `[]`）
   //      ⑥ 没附加的击：纯普攻两拍 ⇒ `[]`
-  //      ⑦ 护栏（本批不外溢）：丽贝卡 C2 `lbk_c2_deep`（**未**打标记）仍按旧读法 ⇒ 窗 `10-70`
+  //      ⑦ 护栏（不外溢、也不全局切换读法）：卡提希娅 C4 `ch__4_elem_31` 是 `onEffect:"*"` 的
+  //         **未打标记**条目 ⇒ 仍读整场单调集 `appliedEffects.size`：`e01@1` 真附加风蚀（当拍还看不见）
+  //         ⇒ `@5` 开窗 `5-25`、`@25` 续到 `45` ⇒ 窗 **`5-45`**（v568 §4.1 实测值；谁去全局改读法这条就红）。
+  //         ★ v570 改口：本条原先是拿 `lbk_c2_deep` 的 `10-70` 当护栏 —— 它现在也是 `realAttach` 条目
+  //         （行为由 C613 守），护栏改由仍未打标记的 `ch__4_elem_31` 承担（不是放宽：判据仍是「旧读法活着」）。
   // ============================================================
   let c612 = false, n612 = "";
   try {
     const o612 = JSON.parse(run(`(function(){
-      ['露西','丽贝卡'].forEach(ensureChar);
+      ['露西','丽贝卡','卡提希娅'].forEach(ensureChar);
       function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
       function firstAtk(chr){
         var db = window.DATA_SKILLS_DB[chr] || [];
@@ -34820,7 +34826,7 @@ ${INJ}
         });
         Mon.setMode(0); Mon.resetRun();
         var r = runSimulation(rows, null);
-        var win = (r.buffs||[]).filter(function(b){ return /^(lx_c4_elem|lbk_c2_deep|lbk_hb30)$/.test(String(b.id)); })
+        var win = (r.buffs||[]).filter(function(b){ return /^(lx_c4_elem|lbk_c2_deep|lbk_hb30|ch__4_elem_31)$/.test(String(b.id)); })
           .map(function(b){ return [b.id, b.start, b.end]; });
         var hits = (r.hits||[]).map(function(h){
           return [h.t, h.chr, h.sid,
@@ -34836,26 +34842,26 @@ ${INJ}
         Mon.setMode(0); Mon.resetRun();
         return { win: win, hits: hits };
       }
-      var LP = firstAtk('露西'), RP = firstAtk('丽贝卡');
+      var LP = firstAtk('露西'), RP = firstAtk('丽贝卡'), KP = firstAtk('卡提希娅');
       var L4 = { set:'none', chain:4, weapon:1, weaponName:'教学迅刀' };
       var R0 = { set:'none', chain:0, weapon:1, weaponName:'教学迅刀' };
       var out = {};
-      out.codes = { LP: LP, RP: RP };
+      out.codes = { LP: LP, RP: RP, KP: KP };
       out.realIds = (BUFFS||[]).filter(function(b){ return b.realAttach; }).map(function(b){ return b.id; });
       out.main   = arm({ '露西': L4 }, [mk(1,'露西','e01'), mk(5,'露西',LP), mk(25,'露西',LP)]);
       out.stale  = arm({ '露西': L4 }, [mk(1,'露西','z31'), mk(10,'露西',LP), mk(30,'露西',LP)]);
       out.ally   = arm({ '露西': L4, '丽贝卡': R0 }, [mk(1,'丽贝卡','z31'), mk(3,'露西',LP), mk(30,'露西',LP)]);
       out.noC4   = arm({ '露西': { set:'none', chain:3, weapon:1, weaponName:'教学迅刀' } }, [mk(1,'露西','e01'), mk(3,'露西',LP)]);
       out.noApply= arm({ '露西': L4 }, [mk(1,'露西',LP), mk(3,'露西',LP)]);
-      out.guard  = arm({ '丽贝卡': { set:'none', chain:2, weapon:1, weaponName:'教学迅刀' } },
-                       [mk(1,'丽贝卡','z31'), mk(10,'丽贝卡',RP), mk(40,'丽贝卡',RP)]);
+      out.guard  = arm({ '卡提希娅': { set:'none', chain:4, weapon:1, weaponName:'教学迅刀' } },
+                       [mk(1,'卡提希娅','e01'), mk(5,'卡提希娅',KP), mk(25,'卡提希娅',KP)]);
       return JSON.stringify(out);
     })()`));
     const src612 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const cnt612 = (re) => (src612.match(re) || []).length;
     const W612 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
     // ① 形状
-    const onlyOne = (o612.realIds || []).length === 1 && o612.realIds[0] === 'lx_c4_elem';
+    const onlyOne = (o612.realIds || []).join(",") === "lx_c4_elem,lbk_c2_deep,lbk_hb30";
     const anchorA = cnt612(/Engine\.Buff\.realAttachHit = function \(b, ctx\) \{/g) === 1;
     const anchorB = cnt612(/if \(b\.onEffect && b\.realAttach\) \{/g) === 1;
     const anchorC = cnt612(/if \(!hasEff && !\(b\.onEffect && b\.realAttach\)\) continue;/g) === 1;
@@ -34870,23 +34876,169 @@ ${INJ}
     // ④ 跨角色
     const allyWin = W612(o612.ally.win.filter((x) => x[0] === 'lx_c4_elem'));
     const allyOk = allyWin === "1-21" && o612.ally.hits[1][3] === true && o612.ally.hits[2][3] === false;
-    // ⑤ 链门 / ⑥ 没附加（`lbk_hb30` 等未打标记条目由旧读法开窗，本臂只看 `lx_c4_elem`）
+    // ⑤ 链门 / ⑥ 没附加（本臂只看 `lx_c4_elem`；丽贝卡两条的行为由 C613 守）
     const lxWinOf = (arm) => W612((arm.win || []).filter((x) => x[0] === 'lx_c4_elem'));
     const noC4Ok = lxWinOf(o612.noC4) === "" && o612.noC4.hits.every((h) => h[3] === false);
     const noApplyOk = lxWinOf(o612.noApply) === "" && o612.noApply.hits.every((h) => h[3] === false);
-    // ⑦ 护栏：未打标记的 lbk_c2_deep 仍 10-70
-    const guardOk = W612(o612.guard.win.filter((x) => x[0] === 'lbk_c2_deep')) === "10-70"
-      && (o612.guard.hits[2][4] || []).indexOf('lbk_c2_deep') >= 0;
+    // ⑦ 护栏：未打标记的 `ch__4_elem_31`（onEffect:"*"）仍读整场单调集 ⇒ 5-45
+    const guardWin = W612(o612.guard.win.filter((x) => x[0] === 'ch__4_elem_31'));
+    const guardOk = guardWin === "5-45"
+      && o612.guard.hits[0][3] === false && o612.guard.hits[1][3] === false
+      && (o612.guard.hits[1][4] || []).length === 0;
     c612 = shapeOk && mainOk && staleOk && allyOk && noC4Ok && noApplyOk && guardOk;
-    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须仅 lx_c4_elem）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
+    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 lx_c4_elem,lbk_c2_deep,lbk_hb30）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
       + "｜②主臂(e01@1→@5/@25) 窗 " + mainWin + "（须 1-21）、同拍吃 " + JSON.stringify(o612.main.hits.map(function(h){ return h[3]; }))
       + "｜③旧记录(z31@1→@10/@30) 窗 " + staleWin + "（须 1-21）、带 " + JSON.stringify(o612.stale.hits.map(function(h){ return h[3]; }))
       + "｜④跨角色(丽贝卡 z31@1→露西 @3/@30) 窗 " + allyWin + "（须 1-21）、带 " + JSON.stringify(o612.ally.hits.map(function(h){ return h[3]; }))
       + "｜⑤链3 窗 " + JSON.stringify(o612.noC4.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
       + "｜⑥纯普攻 窗 " + JSON.stringify(o612.noApply.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
-      + "｜⑦护栏 lbk_c2_deep 窗 " + W612(o612.guard.win.filter((x) => x[0] === 'lbk_c2_deep')) + "（须 10-70，未打标记=旧读法）";
+      + "｜⑦护栏 ch__4_elem_31 窗 " + guardWin + "（须 5-45，未打标记=旧读法仍在）";
   } catch (e) { n612 = "ERR " + e.message; }
-  add("C612", "露西C4的onEffect=本事件真附加(J-73/v569:旧记录不续窗.跨角色.其余12条不动)", c612, n612);
+  add("C612", "露西C4的onEffect=本事件真附加(J-73/v569:旧记录不续窗.跨角色.其余条目不动)", c612, n612);
+
+  // ============================================================
+  //  C613 · v570（J-73 · 套装 `onEffect` 批 2）：丽贝卡 C2 `lbk_c2_deep` / 固有 `lbk_hb30`
+  //     ------------------------------------------------------------
+  //    原文（`_appfeng-cache\1308.json`，逐字）：
+  //      · C2「哦，原来是你啊！」第二句：「**队伍中的角色**附加【骇破·偏移】**时**，全伤害加深15%，持续30秒。」
+  //        ⇒ 触发 = 本事件真附加（跨角色）；受益 = **全队**（目标承伤面，未再限定人 ⇒ `scope:"team"`）。
+  //      · skill[6]「该你了！」第二句：「**队伍中的角色**附加【骇破·偏移】**时**，谐度破坏增幅提升30点，持续30秒。」
+  //        ⇒ 触发 = 本事件真附加（跨角色）；受益主语没写，承前主语 = 丽贝卡 ＋ 谐度破坏增幅是她本人面板属性
+  //        ⇒ 受益 = **丽贝卡本人**（`forChr` 维持原样，本批只碰触发面）。
+  //    病根（v568 §4.1 实测）：两条旧读法都是 `canApplyEffect(...) || appliedEffects.has("骇破·偏移")`，
+  //      后者是**整场单调集** ⇒ ① 滞后一拍（施加那一击自己吃不到，实测 `start=10`）；② 永不闭合
+  //      （30s 窗被后续每一击续到 70；★ 骇破·偏移没有 `offsetDur` ⇒ 目标身上 until=10001「一直有」，
+  //      这正是「目标当前带有效应」不能当触发的那一格）。
+  //    判据（每条都能被打红）：
+  //      ① 形状：两条 `realAttach===true` + `onEffect:"骇破·偏移"` + `dur 30`；`lbk_c2_deep` 仍是
+  //         `chr:"*"+chainOf:丽贝卡+chain:2+scope:team`；`lbk_hb30` 仍是 `chr:"*"+forChr:["丽贝卡"]+无链门`
+  //      ② 主臂（丽贝卡 C2）：`z31@1` 真附加 → 普攻 `@10` / `@40`：两条窗都 **`1-31`**（改前 `10-70`）；
+  //         t=1 那一击 `buffIds` 两条都在（**同拍吃**，改前 t=1 没有）；`@10` 都带；`@40` 都不带
+  //         （★ `@40` 那一击 `targetState['骇破·偏移'].until` 仍是 10001 —— 目标「一直有」也**不**续窗）
+  //      ③ 跨角色：露西（C0）`e01@1` 真附加 → 丽贝卡 `@3` 两条都带、`@40` 都不带；露西自己那一击只有
+  //         `lbk_c2_deep`（全队受益）没有 `lbk_hb30`（`forChr` 只给丽贝卡）
+  //      ④ 链门：丽贝卡 C1 ⇒ `lbk_c2_deep` 窗 `[]`；`lbk_hb30`（固有、无链门）仍 `1-31`
+  //      ⑤ 没附加的击：纯普攻两拍 ⇒ 两条都 `[]`、目标 `until=0`（本场从未附加）
+  //      ⑥ 受益面（直调）：`lbk_c2_deep` 对普通技能 = 丽贝卡/赞妮都 ×1.15（全队）；`lbk_hb30` 对 `谐1`
+  //         = 丽贝卡 ×1.4/1.1、赞妮一位不变
+  //      ⑦ 反向：摘 `realAttach` ⇒ 窗回旧读法（同 v568 的 `10-70`），由 §4 的真机反向自证覆盖
+  // ============================================================
+  let c613 = false, n613 = "";
+  try {
+    const o613 = JSON.parse(run(`(function(){
+      ['丽贝卡','露西','赞妮'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function P(chr){
+        var db = window.DATA_SKILLS_DB[chr] || [];
+        for (var i=0;i<db.length;i++){ if (db[i].type === '普攻') return db[i].code; }
+        return null;
+      }
+      function arm(cfgs, rows){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ cfg[k] = cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var IDS = /^(lx_c4_elem|lbk_c2_deep|lbk_hb30)$/;
+        var win = (r.buffs||[]).filter(function(b){ return IDS.test(String(b.id)); })
+          .map(function(b){ return [b.id, b.start, b.end]; });
+        var hits = (r.hits||[]).map(function(h){
+          return [h.t, h.chr, h.sid, Math.round(h.dmg*1000)/1000,
+                  (h.buffIds||[]).filter(function(x){ return IDS.test(String(x)); }),
+                  (h.targetState && h.targetState['骇破·偏移'] && h.targetState['骇破·偏移'].until) || 0]; });
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, hits: hits };
+      }
+      var RP = P('丽贝卡'), LP = P('露西'), ZP = P('赞妮');
+      var N = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var out = {};
+      out.codes = { RP: RP, LP: LP, ZP: ZP };
+      out.defs = (function(){
+        var g = function(id){ var b = null; (window.DATA_BUFFS||[]).forEach(function(x){ if (x.id === id) b = x; }); return b; };
+        return { dep: g('lbk_c2_deep'), hb: g('lbk_hb30') };
+      })();
+      out.main    = arm({ '丽贝卡': Object.assign({}, N, { chain:2 }) },
+                        [mk(1,'丽贝卡','z31'), mk(10,'丽贝卡',RP), mk(40,'丽贝卡',RP)]);
+      out.ally    = arm({ '丽贝卡': Object.assign({}, N, { chain:2 }), '露西': Object.assign({}, N, { chain:0 }) },
+                        [mk(1,'露西','e01'), mk(3,'丽贝卡',RP), mk(40,'丽贝卡',RP)]);
+      out.c1      = arm({ '丽贝卡': Object.assign({}, N, { chain:1 }) },
+                        [mk(1,'丽贝卡','z31'), mk(10,'丽贝卡',RP), mk(40,'丽贝卡',RP)]);
+      out.noApply = arm({ '丽贝卡': Object.assign({}, N, { chain:2 }) },
+                        [mk(1,'丽贝卡',RP), mk(10,'丽贝卡',RP)]);
+      // ⑥ 受益面直调（普通技能 = 普攻 a01；谐1 走谐度破坏路径读 zone:harm）
+      var dep = out.defs.dep, hb = out.defs.hb;
+      function h(skill, who, arr){ var r = Engine.Damage.hit(who, skill, arr, 1000, null, 1, 0); return r.dmgVal; }
+      out.benefit = {
+        rebDeep: h(RP,'丽贝卡',[dep]),  zanDeep: h(ZP,'赞妮',[dep]),
+        rebBare: h(RP,'丽贝卡',[]),     zanBare: h(ZP,'赞妮',[]),
+        rebHb:   h('谐1','丽贝卡',[hb]), zanHb:  h('谐1','赞妮',[hb]),
+        rebHbBare: h('谐1','丽贝卡',[]), zanHbBare: h('谐1','赞妮',[]),
+      };
+      return JSON.stringify(out);
+    })()`));
+    const W613 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
+    const has = (arr, id) => (arr || []).indexOf(id) >= 0;
+    // ① 形状
+    const d613 = o613.defs.dep, h613 = o613.defs.hb;
+    const shapeOk = !!d613 && d613.realAttach === true && d613.onEffect === "骇破·偏移" && Number(d613.dur) === 30
+      && d613.chr === "*" && d613.chainOf === "丽贝卡" && Number(d613.chain) === 2 && d613.scope === "team"
+      && !!h613 && h613.realAttach === true && h613.onEffect === "骇破·偏移" && Number(h613.dur) === 30
+      && h613.chr === "*" && !h613.chain && !h613.chainOf
+      && JSON.stringify(h613.forChr) === JSON.stringify(["丽贝卡"]);
+    // ② 主臂
+    const mainDep = W613(o613.main.win.filter((x) => x[0] === 'lbk_c2_deep'));
+    const mainHb = W613(o613.main.win.filter((x) => x[0] === 'lbk_hb30'));
+    const mainOk = mainDep === "1-31" && mainHb === "1-31" && o613.main.hits.length === 3
+      && has(o613.main.hits[0][4], 'lbk_c2_deep') && has(o613.main.hits[0][4], 'lbk_hb30')
+      && has(o613.main.hits[1][4], 'lbk_c2_deep') && has(o613.main.hits[1][4], 'lbk_hb30')
+      && (o613.main.hits[2][4] || []).length === 0
+      && o613.main.hits[2][5] === 10001;                       // ★ 目标「一直有偏移」也不续窗
+    // ③ 跨角色 + 受益面（同一击里谁带谁不带）
+    const allyDep = W613(o613.ally.win.filter((x) => x[0] === 'lbk_c2_deep'));
+    const allyHb = W613(o613.ally.win.filter((x) => x[0] === 'lbk_hb30'));
+    const allyOk = allyDep === "1-31" && allyHb === "1-31"
+      && has(o613.ally.hits[1][4], 'lbk_c2_deep') && has(o613.ally.hits[1][4], 'lbk_hb30')
+      && (o613.ally.hits[2][4] || []).length === 0
+      && has(o613.ally.hits[0][4], 'lbk_c2_deep') && !has(o613.ally.hits[0][4], 'lbk_hb30');
+    // ④ 链门 / ⑤ 没附加
+    const c1Dep = W613(o613.c1.win.filter((x) => x[0] === 'lbk_c2_deep'));
+    const c1Hb = W613(o613.c1.win.filter((x) => x[0] === 'lbk_hb30'));
+    const gateOk = c1Dep === "" && c1Hb === "1-31"
+      && (o613.c1.hits[0][4] || []).indexOf('lbk_c2_deep') < 0;
+    const noApplyOk = (o613.noApply.win || []).length === 0
+      && o613.noApply.hits.every((hh) => (hh[4] || []).length === 0 && hh[5] === 0);
+    // ⑥ 受益面
+    const b613 = o613.benefit;
+    const benefitOk = Math.abs(b613.rebDeep / b613.rebBare - 1.15) < 1e-9
+      && Math.abs(b613.zanDeep / b613.zanBare - 1.15) < 1e-9
+      && Math.abs(b613.rebHb / b613.rebHbBare - 1.4 / 1.1) < 1e-9
+      && Math.abs(b613.zanHb - b613.zanHbBare) < 1e-9;
+    c613 = shapeOk && mainOk && allyOk && gateOk && noApplyOk && benefitOk;
+    n613 = "①形状 dep(chainOf=" + (d613 && d613.chainOf) + "/chain=" + (d613 && d613.chain)
+      + "/scope=" + (d613 && d613.scope) + "/realAttach=" + !!(d613 && d613.realAttach) + ")"
+      + " hb(realAttach=" + !!(h613 && h613.realAttach) + "/forChr=" + JSON.stringify(h613 && h613.forChr)
+      + "/无链门=" + !!(h613 && !h613.chain) + ")"
+      + "｜②主臂(z31@1→@10/@40) dep 窗 " + mainDep + " / hb 窗 " + mainHb + "（须都 1-31）、带 "
+      + JSON.stringify(o613.main.hits.map(function(x){ return x[4]; })) + "、@40 时目标 until=" + o613.main.hits[2][5]
+      + "｜③跨角色(露西 e01@1→丽贝卡 @3/@40) dep " + allyDep + " / hb " + allyHb
+      + "、露西那击 " + JSON.stringify(o613.ally.hits[0][4]) + "（须只有 dep）"
+      + "｜④链1 dep 窗 " + JSON.stringify(c1Dep) + "（须空）/ hb 窗 " + c1Hb + "（须 1-31）"
+      + "｜⑤纯普攻 窗 " + JSON.stringify(o613.noApply.win) + "（须空）"
+      + "｜⑥受益 dep 丽贝卡 " + b613.rebBare.toFixed(3) + "→" + b613.rebDeep.toFixed(3)
+      + "、赞妮 " + b613.zanBare.toFixed(3) + "→" + b613.zanDeep.toFixed(3)
+      + "（须都 ×1.15）；hb 丽贝卡 " + b613.rebHbBare.toFixed(3) + "→" + b613.rebHb.toFixed(3)
+      + "（须 ×1.4/1.1）、赞妮 " + b613.zanHbBare.toFixed(3) + "→" + b613.zanHb.toFixed(3) + "（须不变）";
+  } catch (e) { n613 = "ERR " + e.message; }
+  add("C613", "丽贝卡C2/固有的onEffect=本事件真附加(J-73/v570:旧记录不续窗.跨角色.受益面)", c613, n613);
 
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
