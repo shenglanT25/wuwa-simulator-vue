@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-03T15:51:26.591Z",
+ "generatedAt": "2026-12-03T16:09:08.158Z",
  "engine": {
-  "git": "75ea2ee",
+  "git": "475335f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2be1312fd28ac7c9ad4f62227785b062aed591d410707e0b295322fe1f205b4d",
+  "htmlSha": "7d8b75dc3dc58eb22abeaaa653693231b057f5c0970c8e286b1199058b2f5672",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -118,7 +118,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "3c4daed480c934a5ff21d2e45308b22982fd3bd9053f077b13182a2c1bd22cc1"
+   "sha256": "f97e5b3480d9907a47a1e40e470fe14c84077c50577cee7e468b9098d8186529"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "6a5222199067bc249c0b52cd8e2eaa773f7bce447f0fa76882dc41b14ecb79c7"
+   "sha256": "1c281100d9ac3657eafe5ee8fb13110d2a236e7de6615a6eff014964a1c3a8a7"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -566,15 +566,15 @@
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.feng1@c6.json",
-   "sha256": "4982045a38490a7e7b057ce0fa3221bec39ea3c384707045ec000b90ddf89488"
+   "sha256": "50771285544ebede765b9b688e867a2cb897f32004e0ffc8c99e144411d2838b"
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.feng4@c6.json",
-   "sha256": "b4ae563e60a76fa0acc8eabe76d4ef7ea9a971d022dc5fd803922e414271825f"
+   "sha256": "151a436ec39fa52073f30072c596fc85aacdddce4db72458741950c108bb91f0"
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.json",
-   "sha256": "0643786aa2e035056d5d7b657d9dbcbb6dff2fd43255fa78cdd140a6df3c1bd6"
+   "sha256": "8cae85eb4289e963f7b5336028d2e6b0cf2e891ba4deb3fca841ab6cde2015ee"
   },
   {
    "path": "_scripts/baseline/rotations/吟霖.ylCritIn@c0.json",
@@ -1735,28 +1735,434 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "v571 清宵C4 qing_c4_atk 按原文改为附加者本人受益(模板+forCaster)：清宵自己数字不变仅账本改名 qing_c4_atk_清宵；comp/清宵~赞妮 z13 withMate-c4 不再吃清宵的+20%攻击(ratio 1.550527->1.433333, band 改口1.40~1.47)",
-  "at": "2026-12-03T15:51:26.700Z",
+  "reason": "v572 卡提希娅C4 ch__4_elem_31 按原文收口：触发=队伍中角色真附加六种异常效应之一(realAttach+onEffect数组,跨角色chr:*+chainOf),受益=全队全属性(team:1 维持);旧写法 chr:卡提希娅 漏队友、onEffect:* 把偏移也算、读整场单调集导致滞后+续窗;她本人自附加同拍吃 ⇒ case/卡提希娅 c4~c6 约+13%, rotation/卡提希娅 +2007/@c6.feng1,feng4 +4182",
+  "at": "2026-12-03T16:09:08.269Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/清宵.json",
-    "id": "panel/清宵",
-    "changed": 2,
+    "file": "_scripts/baseline/rotations/卡提希娅.json",
+    "id": "rotation/卡提希娅",
+    "changed": 4,
     "changes": [
      {
-      "path": "comps[1].expect.expectRange[0]",
-      "from": 1.45,
-      "to": 1.4
+      "path": "expect.cum",
+      "from": 770830,
+      "to": 772837
      },
      {
-      "path": "comps[1].expect.expectRange[1]",
-      "from": 1.65,
-      "to": 1.47
+      "path": "expect.cumRaw",
+      "from": 770829.655,
+      "to": 772837.28
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 15257.952,
+      "to": 17265.578
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "effcap_ktxy/kty_c2_ground/kty_c6_fsSettle/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/kty_c6_fsSettle/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/卡提希娅.feng1@c6.json",
+    "id": "rotation/卡提希娅@c6.feng1",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 49708,
+      "to": 53890
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 49708.234,
+      "to": 53890.136
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 33434.305,
+      "to": 37616.206
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "ch__1_cdm_30/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__1_cdm_30/ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/卡提希娅.feng4@c6.json",
+    "id": "rotation/卡提希娅@c6.feng4",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 108868,
+      "to": 113050
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 108868.005,
+      "to": 113049.907
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 33434.305,
+      "to": 37616.206
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "ch__1_cdm_30/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__1_cdm_30/ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/卡提希娅.json",
+    "id": "panel/卡提希娅",
+    "changed": 30,
+    "changes": [
+     {
+      "path": "cases[1].rows[4].dmg",
+      "from": 22806.238,
+      "to": 25807.058
+     },
+     {
+      "path": "cases[1].rows[4].parts[0].dmg",
+      "from": 22806.238,
+      "to": 25807.058
+     },
+     {
+      "path": "cases[1].rows[4].buffIds",
+      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[1].rows[5].dmg",
+      "from": 22806.238,
+      "to": 25807.058
+     },
+     {
+      "path": "cases[1].rows[5].parts[0].dmg",
+      "from": 22806.238,
+      "to": 25807.058
+     },
+     {
+      "path": "cases[1].rows[5].buffIds",
+      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[1].rows[6].dmg",
+      "from": 31928.733,
+      "to": 36129.882
+     },
+     {
+      "path": "cases[1].rows[6].parts[0].dmg",
+      "from": 31928.733,
+      "to": 36129.882
+     },
+     {
+      "path": "cases[1].rows[6].buffIds",
+      "from": "ch__6_vuln_32/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/ch__6_vuln_32/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[2].rows[4].dmg",
+      "from": 24283.49,
+      "to": 27320.824
+     },
+     {
+      "path": "cases[2].rows[4].parts[0].dmg",
+      "from": 24283.49,
+      "to": 27320.824
+     },
+     {
+      "path": "cases[2].rows[4].buffIds",
+      "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[2].rows[5].dmg",
+      "from": 24283.49,
+      "to": 27320.824
+     },
+     {
+      "path": "cases[2].rows[5].parts[0].dmg",
+      "from": 24283.49,
+      "to": 27320.824
+     },
+     {
+      "path": "cases[2].rows[5].buffIds",
+      "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[2].rows[6].dmg",
+      "from": 24283.49,
+      "to": 27320.824
+     },
+     {
+      "path": "cases[2].rows[6].parts[0].dmg",
+      "from": 24283.49,
+      "to": 27320.824
+     },
+     {
+      "path": "cases[2].rows[6].buffIds",
+      "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[3].rows[4].dmg",
+      "from": 15257.952,
+      "to": 17265.578
+     },
+     {
+      "path": "cases[3].rows[4].parts[0].dmg",
+      "from": 15257.952,
+      "to": 17265.578
+     },
+     {
+      "path": "cases[3].rows[4].buffIds",
+      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+     },
+     {
+      "path": "cases[3].rows[5].dmg",
+      "from": 15257.952,
+      "to": 17265.578
+     },
+     {
+      "path": "cases[3].rows[5].parts[0].dmg",
+      "from": 15257.952,
+      "to": 17265.578
+     },
+     {
+      "path": "cases[3].rows[5].buffIds",
+      "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+      "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-03T16:09:08.271Z",
+    "mode": "verified",
+    "reason": "v572 卡提希娅C4 ch__4_elem_31 按原文收口：触发=队伍中角色真附加六种异常效应之一(realAttach+onEffect数组,跨角色chr:*+chainOf),受益=全队全属性(team:1 维持);旧写法 chr:卡提希娅 漏队友、onEffect:* 把偏移也算、读整场单调集导致滞后+续窗;她本人自附加同拍吃 ⇒ case/卡提希娅 c4~c6 约+13%, rotation/卡提希娅 +2007/@c6.feng1,feng4 +4182",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/卡提希娅.json",
+      "id": "rotation/卡提希娅",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 770830,
+        "to": 772837
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 770829.655,
+        "to": 772837.28
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 15257.952,
+        "to": 17265.578
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "effcap_ktxy/kty_c2_ground/kty_c6_fsSettle/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/kty_c6_fsSettle/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/卡提希娅.feng1@c6.json",
+      "id": "rotation/卡提希娅@c6.feng1",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 49708,
+        "to": 53890
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 49708.234,
+        "to": 53890.136
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 33434.305,
+        "to": 37616.206
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ch__1_cdm_30/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__1_cdm_30/ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/卡提希娅.feng4@c6.json",
+      "id": "rotation/卡提希娅@c6.feng4",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 108868,
+        "to": 113050
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 108868.005,
+        "to": 113049.907
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 33434.305,
+        "to": 37616.206
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ch__1_cdm_30/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__1_cdm_30/ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/卡提希娅.json",
+      "id": "panel/卡提希娅",
+      "changed": 30,
+      "changes": [
+       {
+        "path": "cases[1].rows[4].dmg",
+        "from": 22806.238,
+        "to": 25807.058
+       },
+       {
+        "path": "cases[1].rows[4].parts[0].dmg",
+        "from": 22806.238,
+        "to": 25807.058
+       },
+       {
+        "path": "cases[1].rows[4].buffIds",
+        "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[1].rows[5].dmg",
+        "from": 22806.238,
+        "to": 25807.058
+       },
+       {
+        "path": "cases[1].rows[5].parts[0].dmg",
+        "from": 22806.238,
+        "to": 25807.058
+       },
+       {
+        "path": "cases[1].rows[5].buffIds",
+        "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[1].rows[6].dmg",
+        "from": 31928.733,
+        "to": 36129.882
+       },
+       {
+        "path": "cases[1].rows[6].parts[0].dmg",
+        "from": 31928.733,
+        "to": 36129.882
+       },
+       {
+        "path": "cases[1].rows[6].buffIds",
+        "from": "ch__6_vuln_32/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/ch__6_vuln_32/effcap_ktxy/kty_c2_ground/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[2].rows[4].dmg",
+        "from": 24283.49,
+        "to": 27320.824
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].dmg",
+        "from": 24283.49,
+        "to": 27320.824
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[2].rows[5].dmg",
+        "from": 24283.49,
+        "to": 27320.824
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].dmg",
+        "from": 24283.49,
+        "to": 27320.824
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[2].rows[6].dmg",
+        "from": 24283.49,
+        "to": 27320.824
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].dmg",
+        "from": 24283.49,
+        "to": 27320.824
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[3].rows[4].dmg",
+        "from": 15257.952,
+        "to": 17265.578
+       },
+       {
+        "path": "cases[3].rows[4].parts[0].dmg",
+        "from": 15257.952,
+        "to": 17265.578
+       },
+       {
+        "path": "cases[3].rows[4].buffIds",
+        "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       },
+       {
+        "path": "cases[3].rows[5].dmg",
+        "from": 15257.952,
+        "to": 17265.578
+       },
+       {
+        "path": "cases[3].rows[5].parts[0].dmg",
+        "from": 15257.952,
+        "to": 17265.578
+       },
+       {
+        "path": "cases[3].rows[5].buffIds",
+        "from": "effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct",
+        "to": "ch__4_elem_31/effcap_ktxy/kty_c2_ground/wp:卡提希娅:0/wp:卡提希娅:top:deep/wp:卡提希娅:top:hpPct"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-03T15:51:26.704Z",
     "mode": "verified",
@@ -2766,45 +3172,6 @@
         "path": "expect.hits[27].buffIds",
         "from": "da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk",
         "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:top:atk"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-02T17:04:55.967Z",
-    "mode": "pending",
-    "reason": "v529(J-94-c)：聚爆模态 11 条技能按原文挂 2 秒技能窗口（attachIcd:2）⇒ 蚀域(r11) 2 秒内的连续跳伤只落 1 次 2 层，攒层变慢 ⇒ rotation/达妮娅@c6 第 21 行 r11 20331.422→20108.000、整轴 956065→955661（-0.04%）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c6.json",
-      "id": "rotation/达妮娅@c6",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 956065,
-        "to": 955661
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 956065.208,
-        "to": 955660.862
-       },
-       {
-        "path": "expect.hits[20].dmg",
-        "from": 20331.422,
-        "to": 20108
-       },
-       {
-        "path": "expect.hits[20].buffIds",
-        "from": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c2_jian_res/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-       },
-       {
-        "path": "expect.hits[25].dmg",
-        "from": 16644.95,
-        "to": 16464.027
        }
       ]
      }

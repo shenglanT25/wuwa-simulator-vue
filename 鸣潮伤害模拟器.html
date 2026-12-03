@@ -3360,16 +3360,38 @@
     Engine.Buff.realAttachHit = function (b, ctx) {
       const _ra = ctx && ctx.evAttach;
       if (!_ra || !_ra.names || !_ra.names.length) return false;
-      const want = String((b && b.onEffect) || '');
-      if (!want) return false;
+      /* ★ v572（112 号 §7.93）：`onEffect` 允许写**数组**（原文枚举多个效应）——
+         卡提希娅 C4「队伍中的角色为目标附加【虚湮】【聚爆】【光噪】【电磁】【霜渐】【风蚀】后」= 六个里任一。
+         判据仍然是「本事件真的附加了其中**任意一个**」；单字符串写法一位不变。 */
+      const _wantRaw = b && b.onEffect;
+      const want = (Array.isArray(_wantRaw) ? _wantRaw : [_wantRaw]).map(function (x) { return String(x == null ? '' : x); })
+        .filter(function (x) { return !!x; });
+      if (!want.length) return false;
       for (let k = 0; k < _ra.names.length; k++) {
-        if (String(_ra.names[k]) !== want) continue;
+        if (want.indexOf(String(_ra.names[k])) < 0) continue;
         if (b.realAttach === 'self') {
           const by = (_ra.by && _ra.by[k] != null) ? String(_ra.by[k]) : '';
           const ev = (ctx && ctx.ev) || {};
           if (by && !chrSame(by, ev.chr)) continue;
         }
         return true;
+      }
+      return false;
+    };
+    /* `onEffect` 的显示名 —— why 文案与错误信息用（数组写成 `A/B/C`；单字符串原样） */
+    const _effNameOf = function (b) {
+      const v = b && b.onEffect;
+      return Array.isArray(v) ? v.join('/') : String(v == null ? '' : v);
+    };
+    /* `onEffect` 的「本场曾经施加过」判据（**旧读法**，只给没打 `realAttach` 的条目用）：
+       数组 = 任一效应满足（任一被施加过即真）；单字符串 = 原样。
+       ★ 唯一的第二处调用在下面 `isActive` 的两条 `onEffect` 分支里，口径同一份。 */
+    const _effectSeen = function (ev, ctx, b) {
+      const list = Array.isArray(b.onEffect) ? b.onEffect : [b.onEffect];
+      const seen = (ctx && ctx.appliedEffects) || null;
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i];
+        if (canApplyEffect(ev.chr, e) || (seen && seen.has(e))) return true;
       }
       return false;
     };
@@ -3441,7 +3463,7 @@
         if (!(b.chr === '*' || chrSame(b.chr, ev.chr))) return { on: false, why: '归属不符 ' + b.chr + ' ≠ ' + ev.chr };
         return Engine.Buff.realAttachHit(b, ctx)
           ? { on: true, why: '' }
-          : { on: false, why: '本事件未附加 ' + b.onEffect };
+          : { on: false, why: '本事件未附加 ' + _effNameOf(b) };
       }
       const sk = (b.skill === undefined || b.skill === null || b.skill === '') ? '任意' : b.skill;
       const SKILL_TRIG_TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "延奏", "声骸", "效应", "治疗"];
@@ -3463,8 +3485,8 @@
           || (_trigTypes && _trigTypes.some(function (t) { return _evTypes.indexOf(t) >= 0; })));
       if (b.chr === '*') {
         if (b.onEffect) {
-          const ok = canApplyEffect(ev.chr, b.onEffect) || ctx.appliedEffects.has(b.onEffect);
-          return ok ? { on: true, why: '' } : { on: false, why: '未施加效应 ' + b.onEffect };
+          const ok = _effectSeen(ev, ctx, b);
+          return ok ? { on: true, why: '' } : { on: false, why: '未施加效应 ' + _effNameOf(b) };
         }
         if (b.onStack) {
           const n = stateStacks(ctx.targetState, b.onStack.effect);
@@ -3473,8 +3495,8 @@
         return hitSkill ? { on: true, why: '' } : { on: false, why: '通配：本次技能 ' + ev.skill + ' 不在触发列表' };
       }
       if (b.onEffect) {
-        const ok = chrSame(b.chr, ev.chr) && (canApplyEffect(ev.chr, b.onEffect) || ctx.appliedEffects.has(b.onEffect));   // v369：chrSame
-        return ok ? { on: true, why: '' } : { on: false, why: '未施加效应 ' + b.onEffect };
+        const ok = chrSame(b.chr, ev.chr) && _effectSeen(ev, ctx, b);   // v369：chrSame
+        return ok ? { on: true, why: '' } : { on: false, why: '未施加效应 ' + _effNameOf(b) };
       }
       if (b.onStack) {
         const n = stateStacks(ctx.targetState, b.onStack.effect);
