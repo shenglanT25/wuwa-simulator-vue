@@ -33835,6 +33835,121 @@ ${INJ}
       + "、逐项还原=" + o.restored;
   } catch (e) { n603 = "ERR " + e.message; }
   add("C603", "卡提希娅lyjs套装·集意转移触发(J-110/v557:appliedReal真附加口+集意自带buff转移口)", c603, n603);
+
+  // ============================================================
+  //  C604 · v558（J-110 剩余的 C6 联动）：C1【集意】转移风蚀 → **C6「满层再附加 → 立即结算一次」**
+  //    原文（`_scripts\_appfeng-cache\1409.json` mingzuo[5]「尽一线挣扎自由」，逐字）：
+  //      「施放【变奏技能·此剑，为潮水的过去】、【变奏技能·此剑，为自由的未来】、共鸣解放·听骑士从心祈愿、
+  //        共鸣解放·看潮怒风哮之刃后，30秒内，**队伍中的角色对【风蚀效应】层数到达上限的目标再次附加【风蚀效应】时，
+  //        立即结算一次【风蚀效应】**。」
+  //    旧口径为什么漏：v375 那条窗口（`zone:"effectSettle"`）长在 `TL.applyEffects` 里，只服务**技能自带**的
+  //      `applyEffect`；C1 的转移附加走 `target` 步 ⇒ 结构性看不见它（v540 §8 ② 的挂账）。
+  //    本批接法：引擎新增规则字段 **`settleAfter:{effect:"<名>"}`**（`afterEffects` 档、`_steps` 之后）：
+  //      判据 = 本规则自己的 `target` 步**真的加了该效应**（`hooks.__tgtAdds` 的逐笔记录，`add>0`）
+  //        ＋ **加之前已在上限**（`pre >= effectMaxStacks`）＋ `settleWindowOf(nowActive, …)` 在
+  //        ⇒ 按 `pre` 层数结算一次、不移除层数（与 `applyEffects` 那条同一组函数、同一套明细字段）。
+  //      ★ 为什么用「逐笔记录」而不是「前后层数比大小」：**满层上限下再加也不会变多**（本批实测：层数前后都是 6，
+  //        比大小会把「真的加了」误判成「没加」）。
+  //    判据（每条都能被「摘掉/改坏」反向打红）：
+  //      ① 形状：集意规则带 `settleAfter.effect==="风蚀效应"`；窗口条目 `kty_c6_fsSettle`（chain 6 / effectSettle / dur 30 /
+  //         skills 三个码）；引擎侧 `settleAfter` 原语在（源码层三条命中，剥注释后）
+  //      ② 主行为：链 6 —— 变01(t=1，开窗并给 A 2 层) → e01(t=2，A 到 4 层) → a01(t=3，**击杀 A**，集意记 4 层)
+  //         → **t=5 r1 打 B**：r1 自带 99 层把空目标直接顶到上限（6），随后转移 4 层**又加在满层目标上**
+  //         ⇒ **恰好 1 行结算**、`settleBy=kty_c6_fsSettle`、`stacks=6`（= 上限）、`dmg>0`、`effTotal>0`
+  //      ③ 负臂「转移前没到上限」：同轴但 t=5 换成 a01（不自带风蚀）⇒ B 空 ⇒ 转移 4 层后是 4 层、**0 行结算**
+  //      ④ 负臂「链 5」：窗口（chain 6）不在 ⇒ **0 行结算**
+  //      ⑤ 反向 A：把窗口条目 `chain` 改成 7 ⇒ ② 的结算消失；还原后回来
+  //      ⑥ 反向 B：把集意规则的 `settleAfter` 摘掉 ⇒ ② 的结算消失；还原后回来
+  //      ⑦ **不重复结算**：② 那一击「自带风蚀 + 转移风蚀」两笔附加，settle 行数 **= 1**（不是 2）
+  //        —— 自带那一笔由 `applyEffects` 判（`pre=0 < 上限` ⇒ 不结算），转移那一笔由本条判（`pre=6 ≥ 上限` ⇒ 结算 1 次）
+  // ============================================================
+  let c604 = false, n604 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅','漂泊者-导电'].forEach(ensureChar);
+      var cfg = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {};
+      var bak = { chain: cfg.chain, set: cfg.set };
+      var S = window.DATA_STATES['卡提希娅'], R = S.rules;
+      function mk(t,chr,sid,mult){ return {t:t, chr:chr||'卡提希娅', skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; }
+      function go(o2){
+        cfg.chain = o2.chain; cfg.set = o2.set || 'none';
+        Mon.setQueue(o2.q.map(function(m){ return {hp:m[0], name:m[1]}; }));
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(o2.rows.map(function(x){ return mk(x[0], x[1], x[2], x[3]); }), null);
+        var res = {
+          settle: (r.effDetail||[]).filter(function(d){ return d.settle; })
+            .map(function(d){ return [d.t, d.name, d.stacks, Math.round(d.dmg), d.settleBy||'']; }),
+          wind: (r.hits||[]).map(function(h){ return [h.t, h.sid,
+            (h.targetState && h.targetState['风蚀效应'] ? h.targetState['风蚀效应'].stacks : null)]; }),
+          effTot: r.effTotal||0,
+        };
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return res;
+      }
+      var out = { shape: {}, arms: {} };
+      // ---------- ① 形状 ----------
+      var bySA = R.filter(function(x){ return x.settleAfter && String(x.settleAfter.effect||'')==='风蚀效应'
+        && x.take && x.take['集意层']; });
+      var win = (window.DATA_BUFFS||[]).filter(function(b){ return b.id==='kty_c6_fsSettle'; })[0] || null;
+      out.shape = { n: bySA.length, win: !!win,
+        winOk: !!win && win.zone==='effectSettle' && Number(win.chain)===6 && Number(win.dur)===30
+          && win.effect==='风蚀效应' && JSON.stringify(win.skills)===JSON.stringify(['变01','变11','r1']) };
+      // ---------- 校准 ----------
+      var dK = runSimulation([mk(1,'卡提希娅','e01',0), mk(2,'卡提希娅','e01',0), mk(3,'卡提希娅','a01',1)], null).hits[2].dmg;
+      var AHP = Math.max(1, Math.floor(dK*0.5));
+      out.cal = { dK: Math.round(dK), AHP: AHP };
+      var BUILD = [[1,'卡提希娅','变01',0],[2,'卡提希娅','e01',0]];
+      function armMain(){ return go({chain:6, q:[[AHP,'A'],[1e9,'B']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','r1',0.0001]])}); }
+      // ---------- ② ~ ④ ----------
+      out.arms.main = armMain();
+      out.arms.noOwn = go({chain:6, q:[[AHP,'A'],[1e9,'B']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','a01',0.0001]])});
+      out.arms.c5 = go({chain:5, q:[[AHP,'A'],[1e9,'B']],
+        rows:BUILD.concat([[3,'卡提希娅','a01',1],[5,'卡提希娅','r1',0.0001]])});
+      // ---------- ⑤ 反向 A：窗口设成 7 链 ----------
+      var wBak = win ? win.chain : null;
+      try { if (win) win.chain = 7; out.arms.revWin = armMain(); } finally { if (win) win.chain = wBak; }
+      out.arms.backWin = armMain();
+      // ---------- ⑥ 反向 B：摘掉 settleAfter ----------
+      var sb = bySA[0], sBak = sb && sb.settleAfter;
+      try { if (sb) delete sb.settleAfter; out.arms.revSA = armMain(); } finally { if (sb) sb.settleAfter = sBak; }
+      out.arms.backSA = armMain();
+      out.restored = (wBak === null || win.chain === wBak) && (!sb || sb.settleAfter === sBak);
+      if (bak.chain == null) delete cfg.chain; else cfg.chain = bak.chain;
+      if (bak.set == null) delete cfg.set; else cfg.set = bak.set;
+      return JSON.stringify(out);
+    })()`));
+    const sh = o.shape;
+    const st5 = (arm) => (arm.settle || []).filter((x) => x[0] === 5);
+    const shOk = sh.n === 1 && sh.win && sh.winOk;
+    // ② 主臂：恰好 1 行、settleBy 是 C6 窗口、按上限层数（6）结、有真伤害
+    const m5 = st5(o.arms.main);
+    const mainOk = m5.length === 1 && m5[0][1] === '风蚀效应' && m5[0][2] === 6
+      && m5[0][3] > 0 && m5[0][4] === 'kty_c6_fsSettle' && o.arms.main.effTot > 0
+      && JSON.stringify(o.arms.main.wind.filter((w) => w[0] === 5).map((w) => w[2])) === '[6]';
+    // ③ 负臂：转移前没到上限（空目标 → 只到 4 层）⇒ 0 行
+    const noOwnOk = st5(o.arms.noOwn).length === 0
+      && JSON.stringify(o.arms.noOwn.wind.filter((w) => w[0] === 5).map((w) => w[2])) === '[4]';
+    // ④ 负臂：链 5 ⇒ 窗口不在 ⇒ 0 行
+    const c5Ok = st5(o.arms.c5).length === 0;
+    // ⑤⑥ 反向 + 还原
+    const revWinOk = st5(o.arms.revWin).length === 0 && st5(o.arms.backWin).length === 1;
+    const revSAOk = st5(o.arms.revSA).length === 0 && st5(o.arms.backSA).length === 1;
+    // ⑦ 同一击「自带风蚀 + 转移风蚀」只结算 1 次（= 主臂那 1 行；不是 2 行）
+    const onceOk = m5.length === 1;
+    c604 = !!shOk && mainOk && noOwnOk && c5Ok && revWinOk && revSAOk && onceOk && o.restored;
+    n604 = "①形状 集意带 settleAfter=" + sh.n + "、窗口 kty_c6_fsSettle=" + sh.win + "（zone/chain6/dur30/三技能=" + sh.winOk + "）"
+      + "｜校准 dK=" + o.cal.dK + " A=" + o.cal.AHP
+      + "｜②主行为 t=5 结算行=" + JSON.stringify(m5) + "、收尾层数=" + JSON.stringify(o.arms.main.wind.filter((w) => w[0] === 5)) + "、effTotal=" + Math.round(o.arms.main.effTot)
+      + "｜③负臂(转移前未满) 结算=" + st5(o.arms.noOwn).length + " 行、t=5 层数=" + JSON.stringify(o.arms.noOwn.wind.filter((w) => w[0] === 5))
+      + "｜④负臂(链5) 结算=" + st5(o.arms.c5).length + " 行"
+      + "｜⑤反向(窗口→7链) 结算=" + st5(o.arms.revWin).length + "（还原 " + st5(o.arms.backWin).length + "）"
+      + "｜⑥反向(摘 settleAfter) 结算=" + st5(o.arms.revSA).length + "（还原 " + st5(o.arms.backSA).length + "）"
+      + "｜⑦同一击两笔附加 settle 行数=" + m5.length + "（须 1）"
+      + "、逐项还原=" + o.restored;
+  } catch (e) { n604 = "ERR " + e.message; }
+  add("C604", "卡提希娅集意转移→C6满层再附加立即结算(J-110/v558:settleAfter原语)", c604, n604);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

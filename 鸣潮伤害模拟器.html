@@ -5807,6 +5807,13 @@
           _evAttach.push(String(name));
           _evAttachBy.push(_by);
           if (_by) _evReal.push(String(name));
+          // ★ v558（J-110 C6 联动）：**本步附加的逐笔记录**（给规则的 `settleAfter` 用）——
+          //   只记正增量、`pre` = 本步**之前**的层数。为什么要它：满层上限下「再加也不会变多」，
+          //   光比前后层数会把「真的加了、但被上限夹住」误判成「没加」。
+          if (hooks) {
+            if (!hooks.__tgtAdds) hooks.__tgtAdds = [];
+            hooks.__tgtAdds.push({ name: String(name), add: add, pre: Number(cur) || 0 });
+          }
         }
         if (spec.effect) {
           const teff = (hooks && hooks.teff) || null;
@@ -6823,7 +6830,35 @@
               if (rule.burst.notify) bursts.push(String(b.detail.name));
             }
             // ② 资源/目标状态 → ③ 生效 buff → ④ 跨系统写 → ⑤ 账本明细
+            // ★ v558（J-110 C6 联动）：`settleAfter:{ effect:"<效应名>" }` —— 「本条规则的 `target` 步真的把该效应
+            //   加上去了、且**加之前已经在上限**、且 `effectSettle` 窗口在」⇒ 立刻按（加之前的）当前层数结算一次、
+            //   不移除层数。口径与 `TL.applyEffects` 里那条**逐字同源**（同一组 `settleWindowOf` / `effectMaxStacks` /
+            //   `effectHitDamage`，明细字段 `settle/settleBy/stacks` 也一样），唯一差别是服务对象：
+            //   那边服务技能自带的 `applyEffect`，这边服务 `target` 步 —— C1【集意】的转移附加不经过
+            //   `TL.applyEffects`，v375 那个窗口**结构性**看不见它（v540 §8 ② 的挂账）。
+            //   ★ 为什么不会重复结算：判据读**本条规则自己的 `target` 步之前/之后**的层数 —— 同一招「自带风蚀」那一笔
+            //   由 `applyEffects` 那条结算、转移那一笔由本条结算，各按自己那「一次附加」各算一次；C604 ⑥ 用
+            //   「同一击里 settle 行数」和「自带那一笔已在上限时才多出第 2 行」两个成对臂守住次数。
+            const _saSpec = rule.settleAfter || null;
+            const _saName = _saSpec ? String(_tpl(_saSpec.effect == null ? "" : _saSpec.effect, env)) : "";
+            const _saMark = (_saSpec && hk.__tgtAdds) ? hk.__tgtAdds.length : 0;
             _steps(st, rule, env, t, targetState, hk);
+            if (_saSpec && _saName) {
+              // 「本步真的加了这个效应」以 `__tgtAdds` 的逐笔记录为准（被上限夹住时前后层数相同，比不出来）
+              const _saAdds = hk.__tgtAdds ? hk.__tgtAdds.slice(_saMark) : [];
+              const _saHit2 = _saAdds.filter(function (a) { return a.name === _saName && a.add > 0; })[0] || null;
+              const _saWin = _saHit2 ? settleWindowOf(nowActive, _saName) : null;
+              const _saCap = _saWin
+                ? effectMaxStacks(_saName, hooks && hooks.teff && hooks.teff.hasQX, hooks && hooks.teff && hooks.teff.cap) : 0;
+              if (_saWin && _saCap && _saHit2.pre > 0 && _saHit2.pre >= _saCap) {
+                const _saLv = (typeof CHARS !== "undefined" && CHARS[ev2.chr] && CHARS[ev2.chr].lv) || 90;
+                const _saBo = effBoostOf(nowActive, _saName, ev2 && ev2.chr);
+                const _saD = effectHitDamage(_saName, _saHit2.pre, _saLv, null, null, _saBo, 0);
+                dmgSum += _saD;
+                details.push({ t: t || 0, name: _saName, stacks: _saHit2.pre, ticks: 1, dmg: _saD, boost: _saBo,
+                  settle: true, settleBy: _saWin.id });
+              }
+            }
             _writeBuffs(rule, env, hk, t, st);
             _writeDo(rule, env, hk, { harm: harm, harmAdd: (typeof harmAdd !== "undefined" ? harmAdd : null), targetState: targetState });
             // ★ v418 迁移批 4-4（26 号 §4.28 D103）：`logEff` —— 往 `effDetail` 写一条**效应侧的账本明细**。

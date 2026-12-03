@@ -57,7 +57,10 @@ export const PHASE_READS = {
 // ★ v524（J-94-a）：`hit/after` 补读 `oncePerChr`（「该效果每名角色仅可触发1次」）—— 引擎侧是同批在
 //   `Mech._afterRules` 里加的判据；C485① 的「现库零违规」与 C576 的行为断言两边同时守着。
   // `Mech.afterEffects` html:5311（循环 5333 / icd 5336）
-  "hit/afterEffects": ["when", "chainMin", "if", "gate", "anyChr", "burst", "buff", "write", "logEff", "tick", "icd", ...STEPS],
+  // ★ v558（J-110 C6 联动）：补 `settleAfter` —— 「本规则的 `target` 步真的把该效应加上去、且加之前已在上限、
+  //   且 `effectSettle` 窗口在 ⇒ 立刻按（加之前的）层数结算一次」；实现在 `_steps` 之后、`_writeBuffs` 之前，
+  //   读 `hooks.__tgtAdds` 的逐笔记录（满层上限下前后层数相同，比大小看不出「真的加了」）。只有本档认这个字段。
+  "hit/afterEffects": ["when", "chainMin", "if", "gate", "anyChr", "burst", "buff", "write", "logEff", "tick", "icd", "settleAfter", ...STEPS],
   // `Mech.effects` html:5465（循环 5472）
   "effects/pre": ["when", "chainMin", "if", "say"],
   // `Mech.effectsAny` html:5490（循环 5497）
