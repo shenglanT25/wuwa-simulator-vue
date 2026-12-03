@@ -401,7 +401,19 @@ window.DATA_BUFFS = [
   //   ⚠ 受益面仍是既有 `selfSetOnly` 口径（只给穿这套的人；两名穿戴者同时在场时两人都会吃到任一方的窗，
   //     属该判据的既有近似，本批不改 —— 要按实例分账需动 `Engine.Damage.hit`，另批）。
   { id:"jyld_p5a_{chr}", chr:"*", fromSet:"jyld", wear:true, onEffect:"电磁效应", realAttach:"self", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·自身导电+15%(15s)", who:"套装" },
-  { id:"jyld_p5b", chr:"*", fromSet:"jyld", skill:"延1", dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·延奏后下一位登场导电+15%", who:"套装", scope:"onfield" },
+  // ★ v576（J-73 · 套装 `onEffect` 批 8；112 号 §7.97）：`jyld_p5b`（同一条套装原文的**后半句**）按原文收口。
+  //   原文（`data\声骸-套装.js` `jyld` p5）：「…；**施放延奏技能时为下一个登场角色提供导电伤害加成**。」
+  //   ⇒ ① 触发 = **穿戴者本人**施放延奏（同句主语承前是穿戴者）；② 受益 = **下一个登场角色**（不是全队、也不是施放者）。
+  //   旧写法 `chr:"*"` + `fromSet` + `skill:"延1"` + **`scope:"onfield"`**（无 `wear`、无 `forNext`）：
+  //   · 谁施放都算（实测：没穿 jyld 的漂泊者-导电施放 `延1` ⇒ 窗照开、心/赞妮都吃）；
+  //   · 受益面是「**在场**的所有伤害」⇒ 实测施放者心、下一位漂泊者、第三位赞妮**全都带** `jyld_p5b`，
+  //     而原文只给「下一个登场角色」那一位。
+  //   改法 = `wear:true`（施放者本人穿）+ `forNext:true`（受益 = 轴上的下一名不同角色，`nextChrMap` 唯一出处）
+  //   + id 模板 `{chr}`（两名穿戴者各开各窗；否则 A 的窗会被 B 的 `forChr` 覆盖，A 的下一位就丢 buff）。
+  //   `scope:"onfield"` **保留**：受益者必须是「登场的」那一位，其协同/后台伤害不该吃（与 qingyun_atk_* 同口径）。
+  //   ★ 与 `yyynzw_p5_next`/`ygyczy_p5_next_{chr}` 同一结构（`wear:true` + `forNext`）—— 命中遍不会进 `selfSetOnly`
+  //     的自身型分支（实例被 `triggerBuffs` 打上 `forChr` ⇒ `selfSetOnly` 恒 false），受益面由 `benefitOf` 的 `forChr` 判。
+  { id:"jyld_p5b_{chr}", chr:"*", fromSet:"jyld", wear:true, skill:"延1", forNext:true, dur:15, zone:"elem", elemType:"导电", value:0.15, name:"镜影流电之瞬5件套·延奏后下一位登场导电+15%", who:"套装", scope:"onfield" },
   // 斑驳粉饰之沫（聚爆）
   // v477：原文「角色为敌人添加【聚爆效应】时，**自身**获得下述效果：热熔伤害提升10%，持续15秒」（`:17`）
   //   ⇒ 逐穿戴者 + 白名单（`applyEffect:"聚爆效应"` 全库只有达妮娅的 11 条）。⚠ 她是**多张卡的对照套装**（`bbfs` 也被当惰性对照），

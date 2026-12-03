@@ -742,7 +742,9 @@ export async function runAll() {
     // v485（112 号 J-44 / J-34）：+`yyynzw_p5_next`（幽夜隐匿之帷 p5 后半「使下一个登场角色湮灭属性伤害加成
     //           提升15%」）与 +`ygyczy_p5_next_{chr}`（逆光跃彩之约 p5「下一个变奏技能登场的角色攻击提升15%」）
     //           ⇒ 32 条变 **34 条**；两条都是原文逐字写「下一个…登场角色」的套装修辞，不是把近似条数放宽。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 34;
+    // v576：+`jyld_p5b_{chr}`（镜影流电之瞬 p5 后半「施放延奏技能时为下一个登场角色提供导电伤害加成」）
+    //       ⇒ 34 条变 **35 条**；同样是原文逐字写「下一个登场角色」的套装修辞。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 35;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -24113,13 +24115,14 @@ ${INJ}
       //   ⇒ 通配条目 27 → **29**、带 `wear` 的 11 → **13 条**（下面按排序后的形状比，不依赖定义顺序）
       // ★ v531：通配条目 29 → **28**（`bbfs_p5b` 是 `chr:"*"` 的静态条目，v531 改成达妮娅的规则）
       // ★ v574：带 `wear` 的 13 → **14 条**（`jyld_p5a` 打上 `wear:true` + `{chr}` 模板；通配总数不变）
+      // ★ v576：14 → **15 条**（`jyld_p5b` 也打上 `wear:true` + `{chr}` 模板，与 p5 前半同一条原文的主语）
       && sh504.oldCopies === 0 && sh504.wildN === 28
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
         RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c",
         "nybs_own_{chr}", "xjtdzl_p3a_{chr}", "mtyxzd_p2_{chr}", "yyynzw_p5_next", "ygyczy_p5_next_{chr}",
-        "jyld_p5a_{chr}"].sort());
+        "jyld_p5a_{chr}", "jyld_p5b_{chr}"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -24192,7 +24195,7 @@ ${INJ}
       && tplRestored === 1;
     c504 = shape504 && cardOk504 && eqOk504 && winOk504 && gateOk504 && tplOk504;
     n504 = `①形状：${sh504.gen.length} 条（id 模板 ${g504.id}／chr="${g504.chr}"／wear=${g504.wear}／热熔 0.30/15s／触发=共鸣技能）`
-      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear（v481：9 条 = 5 套 5 件套的收敛条目 + xlls 两半 + nybs 通用门；v574 起加 jyld_p5a_{chr} = 14 条）`
+      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear（v481：9 条 = 5 套 5 件套的收敛条目 + xlls 两半 + nybs 通用门；v574 起加 jyld_p5a_{chr}、v576 加 jyld_p5b_{chr} = 15 条）`
       + `｜②等价①（卡未重生成 ⇒ 卡上数字 = 复制写法）：安可 ${RAK.r.cum.toFixed(3)}／炽霞 ${RCX.r.cum.toFixed(3)}／长离 ${RCL.r.cum.toFixed(3)}`
       + `，与卡上 cumRaw 逐位差 < 5e-4（3 位小数舍入）${cardOk504 ? "✓" : "✗"}`
       + `｜③等价②（现场换回三条复制）：` + eq504.map((x) => `${x.cn} ${x.same ? "逐位相同" : "✗差"}（${x.cum.toFixed(3)}）`).join("／")
@@ -35635,6 +35638,114 @@ ${INJ}
       + "｜⑤窗各自独立 " + twoWin + "（须 jyld_p5a_心@1-16,jyld_p5a_漂泊者-导电@2-17）";
   } catch (e) { n618 = "ERR " + e.message; }
   add("C618", "jyld_p5a双穿戴者不串窗不叠加(J-73/v575:核对=v474实例归属+{chr}已成立,回归护栏)", c618, n618);
+
+  // ============================================================
+  //  C619 · v576（112 号 §7.97 · 套装 `onEffect` 批 8）：`jyld_p5b`（镜影流电之瞬 p5 后半句）
+  //     ------------------------------------------------------------
+  //    原文（`声骸-套装.js` `jyld` p5）：「…；**施放延奏技能时为下一个登场角色提供导电伤害加成**。」
+  //      ⇒ ① 触发 = **穿戴者本人**施放延奏；② 受益 = **下一个登场角色**（不是全队、也不是施放者）。
+  //    旧写法 `chr:"*"`+`fromSet`+`skill:"延1"`+`scope:"onfield"`（无 `wear`/无 `forNext`）：
+  //      · 谁施放都算（实测：没穿 jyld 的漂泊者-导电 `延1` ⇒ 窗照开、心/赞妮都吃）；
+  //      · 受益面 = 「在场的一切」⇒ 施放者心、下一位漂泊者、第三位赞妮**全都带**（原文只给下一位）。
+  //    改法 = `wear:true` + `forNext:true` + id 模板 `{chr}`；`scope:"onfield"` 保留（受益者必须是登场那位）。
+  //    判据（每条都能被打红）：
+  //      ① 形状：`jyld_p5b_{chr}` / `wear:true` / `forNext:true` / `skill:"延1"` / `fromSet:"jyld"` /
+  //         dur 15 / elem 导电 0.15 / `scope:"onfield"` 仍在 / 无 `forChr` 静态名单
+  //      ② 穿戴者施放（心 `延1@1`，下一位 = 漂泊者-导电）⇒ 窗 **`jyld_p5b_心@1-16`**、
+  //         实例 `forChr` = 漂泊者-导电、`instOf` = 心；**只有漂泊者那一发带**，心自己 `a01@5` 不带、赞妮 `a1@7` 不带
+  //      ③ **非穿戴者施放不算**（漂泊者不穿 jyld、心穿：他施放 `延1` ⇒ 窗 `[]`）
+  //      ④ 没人穿 jyld ⇒ 窗 `[]`
+  //      ⑤ 受益者真吃到：同一发（漂泊者 `a01`）在有窗臂 > 无窗臂（同一套配置下的臂间比较）
+  //      ⑥ 两名穿戴者各施放 ⇒ 两条窗**各带自己的 `forChr`**（`jyld_p5b_心`→漂泊者 / `jyld_p5b_漂泊者-导电`→赞妮），
+  //         每击只带自己那条（若共用 id，后者会把前者的 `forChr` 覆盖掉 ⇒ 心 的下一位丢 buff）
+  // ============================================================
+  let c619 = false, n619 = "";
+  try {
+    const o619 = JSON.parse(run(`(function(){
+      ['心','漂泊者-导电','赞妮'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function isB(x){ return String(x).indexOf('jyld_p5b') === 0; }
+      function arm(cfgs, rows){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, m:cfg.mode, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ if (cfgs[c][k]===undefined) delete cfg[k]; else cfg[k]=cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var win = (r.buffs||[]).filter(function(b){ return isB(b.id); })
+          .map(function(b){ return [b.id, b.start, b.end,
+            b.forChr ? (Array.isArray(b.forChr)? b.forChr.join('/'): String(b.forChr)) : null, b.instOf||null]; });
+        var hits = (r.hits||[]).map(function(h){ return [h.t, h.chr, h.sid, Math.round(h.dmg*1000)/1000,
+          (h.buffIds||[]).filter(isB)]; });
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['m','mode'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return { win: win, hits: hits };
+      }
+      var N = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var XL = Object.assign({}, N, { set:'jyld', chain:0 });
+      var PZ0 = Object.assign({}, N, { chain:0 });
+      var PZ = Object.assign({}, N, { set:'jyld', chain:0 });
+      var ZN = Object.assign({}, N, { chain:0 });
+      var o = {};
+      o.defs = (function(){ var b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if (x.id === 'jyld_p5b_{chr}') b = x; }); return b; })();
+      // 穿戴者施放；下一位 = 漂泊者；随后 漂泊者 / 心 / 赞妮 各一发
+      o.wearerCast = arm({ '心': XL, '漂泊者-导电': PZ0, '赞妮': ZN },
+        [mk(1,'心','延1'), mk(3,'漂泊者-导电','a01'), mk(5,'心','a01'), mk(7,'赞妮','a1')]);
+      // 同一发、但没有窗（心 不穿 jyld、也不施放延1）⇒ ⑤ 的对照臂
+      o.noWin = arm({ '心': Object.assign({}, XL, { set:'none' }), '漂泊者-导电': PZ0, '赞妮': ZN },
+        [mk(1,'心','延1'), mk(3,'漂泊者-导电','a01'), mk(5,'心','a01'), mk(7,'赞妮','a1')]);
+      // 非穿戴者施放（漂泊者不穿；心穿）
+      o.mateCast = arm({ '心': XL, '漂泊者-导电': PZ0, '赞妮': ZN },
+        [mk(1,'漂泊者-导电','延1'), mk(3,'心','a01'), mk(5,'赞妮','a1')]);
+      // 没人穿
+      o.noWear = arm({ '心': Object.assign({}, XL, { set:'none' }), '漂泊者-导电': PZ0, '赞妮': ZN },
+        [mk(1,'心','延1'), mk(3,'漂泊者-导电','a01')]);
+      // 两人都穿、各施放一次
+      o.two = arm({ '心': XL, '漂泊者-导电': PZ, '赞妮': ZN },
+        [mk(1,'心','延1'), mk(3,'漂泊者-导电','a01'), mk(8,'漂泊者-导电','延1'), mk(12,'赞妮','a1'), mk(13,'心','a01')]);
+      return JSON.stringify(o);
+    })()`));
+    const W619 = (a) => (a || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
+    const hasB = (hit) => (hit[4] || []).length > 0;
+    const d619 = o619.defs || {};
+    const shapeOk = d619.id === "jyld_p5b_{chr}" && d619.chr === "*" && d619.fromSet === "jyld"
+      && d619.wear === true && d619.forNext === true && d619.skill === "延1"
+      && Number(d619.dur) === 15 && d619.zone === "elem" && d619.elemType === "导电"
+      && Math.abs(Number(d619.value) - 0.15) < 1e-9 && d619.scope === "onfield" && !d619.forChr && !d619.team;
+    const w = o619.wearerCast;
+    const selfWin = W619(w.win);
+    const selfOk = selfWin === "jyld_p5b_心@1-16"
+      && w.win[0][3] === "漂泊者-导电" && w.win[0][4] === "心"
+      && !hasB(w.hits[0]) && hasB(w.hits[1]) && !hasB(w.hits[2]) && !hasB(w.hits[3]);
+    const mateOk = (o619.mateCast.win || []).length === 0
+      && !hasB(o619.mateCast.hits[1]) && !hasB(o619.mateCast.hits[2]);
+    const noWearOk = (o619.noWear.win || []).length === 0;
+    const benefitOk = w.hits[1][3] > o619.noWin.hits[1][3] * 1.02;
+    const twoWin = W619(o619.two.win);
+    const twoOk = twoWin === "jyld_p5b_心@1-16,jyld_p5b_漂泊者-导电@8-23"
+      && o619.two.win[0][3] === "漂泊者-导电" && o619.two.win[1][3] === "赞妮"
+      && JSON.stringify(o619.two.hits[1][4]) === JSON.stringify(["jyld_p5b_心"])
+      && JSON.stringify(o619.two.hits[3][4]) === JSON.stringify(["jyld_p5b_漂泊者-导电"])
+      && !hasB(o619.two.hits[4]);
+    c619 = shapeOk && selfOk && mateOk && noWearOk && benefitOk && twoOk;
+    n619 = "①形状 id=" + d619.id + " wear=" + d619.wear + " forNext=" + d619.forNext
+      + " skill=" + d619.skill + " scope=" + d619.scope + " dur=" + d619.dur
+      + " zone=" + d619.zone + "/" + d619.elemType + "/" + d619.value
+      + "｜②穿戴者施放 窗 " + selfWin + "（须 jyld_p5b_心@1-16）、forChr=" + (w.win[0] && w.win[0][3])
+      + " instOf=" + (w.win[0] && w.win[0][4]) + "、带 " + JSON.stringify(w.hits.map(hasB)) + "（须 false,true,false,false）"
+      + "｜③非穿戴者施放 窗 " + JSON.stringify(o619.mateCast.win) + "（须空）"
+      + "｜④没人穿 窗 " + JSON.stringify(o619.noWear.win) + "（须空）"
+      + "｜⑤受益者吃到 " + o619.noWin.hits[1][3] + " → " + w.hits[1][3] + "（须 >×1.02）"
+      + "｜⑥两人各施放 窗 " + twoWin + "（forChr 各归各的）、每击只带自己那条";
+  } catch (e) { n619 = "ERR " + e.message; }
+  add("C619", "jyld_p5b=穿戴者延奏后只给下一位登场(J-73/v576:wear+forNext+{chr})", c619, n619);
 
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
