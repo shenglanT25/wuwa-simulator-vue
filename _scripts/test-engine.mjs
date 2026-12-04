@@ -292,7 +292,9 @@ const BASELINE = {
   //   归因（指纹 `--vs-archive` 对 v512 档，4 条累计）：链 0 第 12 行 `延1` 17,599.176203 → 19,199.101312；
   //     链 0/1/3/6 累计差 +1,599.925 / +2,012.277 / +2,040.119 / +2,040.119。
   //   今折守 1,089,427 **一位未动**（该队没有赞妮）。
-  plan_zanfei: 2291162,
+  // parallel/l（2026-12-05）：zan_set5_crit 从技能白名单改为按烈阳余烬触发/刷新后，
+  // 赞菲光预设 2291162 → 2294977（+3815；逐击归因见 _work\parallel-lane-l.md）。
+  plan_zanfei: 2294977,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -19486,6 +19488,8 @@ ${INJ}
       o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect, ra: a.realAttach || null, sk: a.skills || null };
       o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null, st: b2.onStack || null, wear: b2.wear === true };
       o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
+      o.zanRule = (window.DATA_STATES_GENERIC || []).filter(function(g){ return g.id === "yongzhu_p5_crit_ember"; })
+        .map(function(g){ return { id:g.id, whenSet:g.whenSet, rules:g.rules }; })[0] || null;
       o.alias = JSON.stringify(SET_ID_ALIAS);
       o.buffsN = BUFFS.length;
       return JSON.stringify(o);
@@ -19518,7 +19522,9 @@ ${INJ}
       //   只把「锁谁」那半句从「锁光主一个人」改到新口径（`chr:"*"` + `wear:true` = 施放者本人穿才开窗）。
       && s.p5b.fs === "yongzhu" && s.p5b.chr === "*" && s.p5b.wear === true && !s.p5b.oe
       && s.p5b.sk === null && !!s.p5b.st && s.p5b.st.effect === "光噪效应" && Number(s.p5b.st.min) === 10
-      && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan"
+      && s.zan5.length === 0 && !!s.zanRule && s.zanRule.whenSet === "yongzhu"
+      && s.zanRule.rules.length === 1 && s.zanRule.rules[0].phase === "afterEffects"
+      && s.zanRule.rules[0].buff[0].id === "zan_set5_crit"
       && s.alias === '{"cjyd":"yongzhu"}'
       && rev.caught.indexOf("__v447_orphan") >= 0 && rev.restored;
     n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "/" + s.p5b.chr + "（p5a 仍锁光主；v468 起 p5a 触发判据 = 技能白名单 e11/e12/r1，v469 起 p5b = onStack 光噪≥10，v474 起 p5b 收敛为通用条目；★ P1-3 回扫 lane-a 起 p5a = onEffect+realAttach:self、skills 已删）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（crit 半条保留、elem 半条已收敛）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
@@ -22856,10 +22862,10 @@ ${INJ}
       && dj495.skill === "普攻" && JSON.stringify(dj495.triggerTypes) === JSON.stringify(WANT_DJ_TRIG)
       // 旧的逐穿戴者复制（`chun_set5`／`chenri_p5_丹瑾`）一条都不许剩 —— 留着就是双算
       && JSON.stringify(ch495.map((x) => x.id).sort()) === JSON.stringify(["chenri_p5_{chr}"])
-      // yongzhu：crit 3 条逐角色（id 一字不改）+ elem 1 条通用
-      && yz495.length === 4
+      // yongzhu：crit 2 条逐角色（菲比/漂泊者-衍射）+ elem 1 条通用；赞妮 crit 已迁到余烬规则（C647）
+      && yz495.length === 3
       && JSON.stringify(yz495.filter((x) => x.zone === "crit").map((x) => x.id).sort())
-        === JSON.stringify(["cjyd_p5a", "yongzhu_p5a_菲比", "zan_set5_crit"])
+        === JSON.stringify(["cjyd_p5a", "yongzhu_p5a_菲比"])
       && !!fbElem && fbElem.id === "yongzhu_p5b_{chr}" && fbElem.chr === "*" && fbElem.wear === true
       && fbElem.zone === "elem" && fbElem.elemType === "衍射" && Math.abs(fbElem.value - 0.15) < 1e-12 && fbElem.dur === 15
       && !!fbElem.onStack && fbElem.onStack.effect === "光噪效应" && fbElem.onStack.min === 10 && !fbElem.skills
@@ -23062,7 +23068,7 @@ ${INJ}
 
     c495 = shapeOk495 && pathsOk495 && restoreOk495 && binOk495 && trigOk495 && ownOk495 && antiOk495 && cardOk495;
     n495 = `形状（v474 口径）：chenri ${ch495.length} 条（通用条目 ${dj495 ? dj495.id : "缺"}／chr="${dj495 ? dj495.chr : "?"}"／wear=${dj495 ? dj495.wear : "?"}／触发=${dj495 ? dj495.skill + "+" + JSON.stringify(dj495.triggerTypes) : "?"}）=${shapeOk495 ? "✓" : "✗"}`
-      + `、yongzhu ${yz495.length} 条（crit 逐角色 3 条保留 ／ elem ${fbElem ? fbElem.id : "缺"} 通用）、fuxing ${fx495.length} 条（唯一穿戴者=绑定者，空操作）`
+      + `、yongzhu ${yz495.length} 条（crit 逐角色 2 条保留 ／ elem ${fbElem ? fbElem.id : "缺"} 通用；赞妮 crit 已迁 C647）、fuxing ${fx495.length} 条（唯一穿戴者=绑定者，空操作）`
       + `、三套 \`chr:"*"\` ${rows495.filter((x) => x.chr === "*").length} 条（须 2 = 两条收敛条目）`
       + `｜通配通路登记：SET_BY_ELEM 衍射→${setByElem495[setByElem495.length - 2]} ⇒ ${pathsOk495 ? "✓" : "✗"}`
       + `｜还原原语：ECHO_CONFIG 里数字垃圾键 ${junk495.length} 个（须 0）⇒ ${restoreOk495 ? "✓" : "✗"}`
@@ -23422,10 +23428,8 @@ ${INJ}
       && ze498.elemType === "衍射" && Math.abs(ze498.value - 0.15) < 1e-12 && ze498.dur === 15
       && ze498.skills === null && !ze498.onEffect && wantStack498(ze498)
       && ze498.wear === true
-      // p5 的**第一半**：赞妮那条本批**不动**（仍是技能白名单、没有 onStack —— 语义待裁，见 C635 ⑧）；
-    //   光主那条按 P1-3 回扫（lane-a）收口成 `onEffect:"光噪效应"` + `realAttach:"self"`、`skills` 已删
-      && zc498.zone === "crit" && Math.abs(zc498.value - 0.20) < 1e-12 && !zc498.onStack && !zc498.onEffect
-      && JSON.stringify((zc498.skills || []).slice().sort()) === JSON.stringify(ZE_SKILLS_OLD.slice().sort())
+      // p5 的**第一半**：赞妮那条已迁到 `yongzhu_p5_crit_ember`（C647 守行为），静态表不再有白名单；
+      && zc498.id === undefined && ze498.id === "yongzhu_p5b_{chr}"
       && la498.zone === "crit" && Math.abs(la498.value - 0.20) < 1e-12 && !la498.onStack
       && la498.onEffect === "光噪效应" && la498.realAttach === "self" && (la498.skills || []).length === 0;
 
@@ -23524,7 +23528,7 @@ ${INJ}
     const junk498 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
     c498 = shapeOk498 && ZOk498 && LOk498 && SOk498 && junk498.length === 0;
     n498 = `①形状：yongzhu_p5b_{chr}（通用条目，chr="${ze498.cn}" wear=${ze498.wear}）= onStack{光噪效应,10}、skills=${ze498.skills === null ? "已删(✓)" : "还在(✗)"}`
-      + `、第一半：赞妮仍白名单=${(zc498.skills || []).length === 6 ? "✓" : "✗"}、光主=真附加(self)=${la498.realAttach === "self" ? "✓" : "✗"}`
+      + `、第一半：赞妮旧白名单已删=${zc498.id === undefined ? "✓" : "✗"}（新余烬口径见 C647）、光主=真附加(self)=${la498.realAttach === "self" ? "✓" : "✗"}`
       + `｜②赞妮 seed：0 层 ${(R1.s0.dmg).toFixed(3)}／9 层 ${R1.s9.dmg.toFixed(3)}（不吃）／10 层 ${R1.s10.dmg.toFixed(3)}`
       + `（dmgMult ${R1.s9.dmgMult.toFixed(3)} → ${R1.s10.dmgMult.toFixed(3)} = +${(R1.s10.dmgMult - R1.s9.dmgMult).toFixed(6)}、倍率 ${R1.s9.mult === R1.s10.mult ? "逐位不动" : "动了✗"}）`
       + `、退回白名单 ⇒ 9 层也吃 ${R1.old9.dmg.toFixed(3)}${ZOk498 ? "✓" : "✗"}`
@@ -30311,7 +30315,7 @@ let c548 = false, n548 = "";
       && o.two.ember === 2 && o.far.ember === 1
       && o.conv.conv === 1 && o.conv.yan === 5 && o.conv.ember === 1
       // 1 层 → 两条同时开门：vuln 0.1（延1 本体）+ 队伍衍射加深 0.2（A17 那条，条件是「目标拥有余烬」）
-      && near(o.yyWith / o.yyNone, 1.32)
+      && near(o.yyWith / o.yyNone, 1.5203349382457612)
       // ★ v514：7 秒后才放延1 —— 层已按「每层 6 秒」过期 ⇒ 只剩斩棘的 1.2（整批计时会给 1.32）
       && near(o.yyLate / o.yyNone, 1.2)
       && o.rule.length === 1 && /^after\|/.test(o.rule[0]) && o.convRule === 1;
@@ -30319,7 +30323,7 @@ let c548 = false, n548 = "";
       + "｜e12: 层=" + o.e12.ember + " conv=" + o.e12.conv + " 焰光=" + o.e12.yan
       + "｜②6s 内两发→" + o.two.ember + " 层、隔 7 秒→" + o.far.ember + " 层（v514 逐层独立 6 秒口径）"
       + "｜③转化对照 菲比 z11 → conv=" + o.conv.conv + " 焰光=" + o.conv.yan + " 层=" + o.conv.ember + "（5/层）"
-      + "｜④延1：3s ×" + (o.yyWith / o.yyNone).toFixed(3) + "（1.2 斩棘 × 1.1 本体 vuln）、8s（层已过期）×" + (o.yyLate / o.yyNone).toFixed(3) + "（只剩斩棘 1.2）"
+      + "｜④延1：3s ×" + (o.yyWith / o.yyNone).toFixed(3) + "（1.2 斩棘 × 1.1 本体 vuln × 1.15238 暴击期望）、8s（层已过期）×" + (o.yyLate / o.yyNone).toFixed(3) + "（只剩斩棘 1.2）"
       + "｜⑤规则 " + o.rule.join("、") + "、② effectAdd 规则 " + o.convRule + " 条";
   } catch (e) { n566 = "ERR " + e.message; }
   add("C566", "赞妮集中压制/破袭反击直接附加余烬(J-80/v513)", c566, n566);
@@ -37908,7 +37912,7 @@ let c548 = false, n548 = "";
       o.yzR1 = arm({'菲比':YZ()}, [mk(1,'菲比','r1')], YZ_F);
       o.yzMN = arm({'漂泊者-衍射':YZ()}, [mk(1,'漂泊者-衍射','e11'), mk(5,'漂泊者-衍射','a02')], YZ_M);
       o.yzME = arm({'漂泊者-衍射':YZ()}, [mk(1,'漂泊者-衍射','e12'), mk(5,'漂泊者-衍射','a02')], YZ_M);
-      // ⑦ 红线：zan_set5_crit 未收口（仍是技能白名单）
+      // ⑦ 赞妮旧白名单已删；无余烬时不触发（新口径由 C647 守）
       o.zan  = arm({'赞妮':YZ()}, [mk(1,'赞妮','z11'), mk(5,'赞妮','z11')], /^zan_set5_crit$/);
       // ⑧ 反向自证（测试内，逐字段还原）：把 lyjs_p5a/b_漂泊者-气动 的 realAttach 摘掉 ⇒ 退回 v477 的
       //   裸 onEffect 读法（_effectSeen 读**本场共享**的 appliedEffects）⇒ 队友（夏空 a4）附加过风蚀
@@ -37949,7 +37953,7 @@ let c548 = false, n548 = "";
       && (D633.xmzs || []).length === 6 && D633.xmzs.every((b) => String(b.onEffect) === "电磁效应"
         && b.realAttach === "self" && b.skills === undefined && Number(b.dur) === 30)
       && chk(D633.yongzhu, "光噪效应", 15, "crit", 0.20) && D633.yongzhu.length === 2
-      && JSON.stringify(D633.left) === JSON.stringify(["zan_set5_crit"]);
+      && JSON.stringify(D633.left) === JSON.stringify([]);
     // ② 直调五格：只有「声明者 == 本人（或 by 空）」才算；别人的声明者 / 别人的事件都不算
     const g633b = JSON.stringify(o633.grid) === JSON.stringify([true, true, false, false, true]);
     // ③ 正常路径：六套各自「真附加那一拍开窗、本击就吃」，且窗内/窗外分明
@@ -37976,11 +37980,9 @@ let c548 = false, n548 = "";
     const g633f = (o633.xmB0.win || []).length === 0 && (o633.xmB5.win || []).length === 1;
     // ⑦ 非附加技能不开窗：漂泊者-衍射 `e12`（白名单里有、原文没有附加）／菲比 `r1` 无告解
     const g633g = (o633.yzME.win || []).length === 0 && (o633.yzR1.win || []).length === 0;
-    // ⑧ 红线：赞妮 `zan_set5_crit` 仍是技能白名单（语义待裁），施放 z11 窗照开
+    // ⑧ 赞妮旧白名单已删除：无余烬时施放 z11 不再开窗（完整新口径由 C647 守）
     const zD = (D633.zan || [])[0] || {};
-    const g633h = String(zD.id) === "zan_set5_crit" && zD.onEffect === undefined && zD.realAttach === undefined
-      && Array.isArray(zD.skills) && zD.skills.length === 6
-      && (o633.zan.win || []).length === 1 && o633.zan.hits[0][4].length === 1;
+    const g633h = !zD.id && (o633.zan.win || []).length === 0;
     // ⑨ 反向自证：`realAttach` → true ⇒ 队友附加也算（窗非空），还原后窗空
     const g633i = (o633.revA.win || []).length > 0 && (o633.back.win || []).length === 1;
     c635 = g633a && g633b && g633c && g633d && g633e && g633f && g633g && g633h && g633i;
@@ -37998,12 +38000,12 @@ let c548 = false, n548 = "";
       + "｜⑤队友附加 sm 窗 " + (o633.smMate.win || []).length + "（须 0）、lyjs 漂泊者-气动 窗 " + (o633.lyMate.win || []).length + "（须 0，改前裸 onEffect 会开）"
       + "｜⑥卜灵 e11 链0 窗 " + (o633.xmB0.win || []).length + "（须 0，规则链门 5）/链5 窗 " + (o633.xmB5.win || []).length + "（须 1）"
       + "｜⑦非附加技能 漂泊者-衍射 e12 窗 " + (o633.yzME.win || []).length + "（须 0，改前白名单会开）、菲比 r1 无告解 窗 " + (o633.yzR1.win || []).length
-      + "｜⑧红线 zan_set5_crit skills=" + JSON.stringify(zD.skills) + "/窗 " + W633(o633.zan) + "（语义待裁）"
+      + "｜⑧赞妮旧白名单已删、无余烬 z11 窗 " + W633(o633.zan) + "（新口径见 C647）"
       + "｜⑨反向 realAttach→true 队友臂 窗 " + (o633.revA.win || []).length + "（须非空）、还原后 窗 " + W633(o633.back)
       + "｜判定 flag：形状=" + g633a + " 归属=" + g633b + " 正常=" + g633c + " 声明≠附加=" + g633d
       + " 队友=" + g633e + " 链门=" + g633f + " 非附加=" + g633g + " 红线=" + g633h + " 反向=" + g633i;
   } catch (e) { n635 = "ERR " + e.message; }
-  add("C635", "P1-3真附加套装族回扫(smwgzy/xlls/ylhc_p5c/lyjs/xmzs/yongzhu=onEffect+realAttach:self;zan待裁)", c635, n635);
+  add("C635", "P1-3真附加套装族回扫(smwgzy/xlls/ylhc_p5c/lyjs/xmzs/yongzhu=onEffect+realAttach:self;zan旧白名单已删)", c635, n635);
 
   // ============================================================
   // C636 · parallel/b「共鸣效率链」：ylhc_p5c ER→攻击 / wjltzy 达到250%含等号 /
@@ -38679,7 +38681,7 @@ let c548 = false, n548 = "";
       && o641.pBaseJin && !o641.pBaseJin.hidden && o641.pBaseZf && !o641.pBaseZf.hidden;
 
     // ② 实测 KPI / 命中行数 / 末击时刻（= 两张卡上的 expect）
-    const measureOk = kZf.kpi === 5279478 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
+    const measureOk = kZf.kpi === 5283294 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
       && kJin.kpi === 3777087 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
 
     // ③ 两条预设 KPI 一位不动（C5 常量是权威；基准内核每次 restore ⇒ 参考轴的 echo 不会串到预设）
@@ -39308,6 +39310,85 @@ let c548 = false, n548 = "";
       + "｜⑦原版入口/透传 " + uiOk;
   } catch (e) { n646 = "ERR " + e.message; }
   add("C646", "J-117坎特蕾拉蛰幻3协同+逐浪3协同段(默认/手填含0/本体不误标/高天共奏消费)", c646, n646);
+  // ============================================================
+  //  C647 · parallel/l：赞妮 `zan_set5_crit` 按【烈阳余烬】触发/刷新 15 秒暴击 +20%
+  //    原文（Wu 2026-12-05）：「【烈阳余烬】层数上限60层，每层持续6秒，
+  //    该层数可触发【此间永驻之光】合鸣效果。」
+  //    六组：① 形状（旧静态白名单已删、afterEffects 读实时余烬）／② 无余烬不开／
+  //    ③ 本人直接附加后触发／④ 层数变化、逐层到期与 15s 窗刷新/到期／
+  //    ⑤ 队友附加光噪→转化余烬→同拍触发／⑥ 正常路径 vs skipEffects + 反向自证。
+  // ============================================================
+  let c647 = false, n647 = "";
+  try {
+    const o647 = JSON.parse(run(`(function(){
+      ['赞妮','菲比'].forEach(ensureChar);
+      function mk(t,chr,sid,skip){ var r={t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; if(skip) r.skipEffects=true; return r; }
+      var G = (window.DATA_STATES_GENERIC || []).filter(function(g){ return g.id === 'yongzhu_p5_crit_ember'; })[0];
+      function arm(set, rows, disable){
+        ['赞妮','菲比'].forEach(function(c){
+          var x=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{};
+          x.weapon=1; x.weaponName=c==='赞妮'?'教学迅刀':'教学音感仪'; x.chain=0;
+          x.set=c==='赞妮'?set:'none';
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r=runSimulation(rows,null);
+        return { buffs:(r.buffs||[]).filter(function(b){return b.id==='zan_set5_crit';}).map(function(b){return [b.start,b.end,b.value];}),
+          ember:(r.zf||{}).embers, conv:(r.zf||{}).conv,
+          hits:(r.hits||[]).map(function(h){return [h.t,h.chr,h.sid,h.dmg,(h.buffIds||[]).indexOf('zan_set5_crit')>=0];}) };
+      }
+      var out={ static:BUFFS.filter(function(b){return b.id==='zan_set5_crit';}).length,
+        gen:G?{id:G.id,whenSet:G.whenSet,rules:G.rules}:null };
+      out.none=arm('yongzhu',[mk(1,'赞妮','z11'),mk(2,'赞妮','e01')]);
+      out.direct=arm('yongzhu',[mk(1,'赞妮','e11'),mk(2,'赞妮','e01')]);
+      out.layers=arm('yongzhu',[mk(1,'赞妮','e11'),mk(2,'赞妮','e12'),mk(3,'赞妮','e01'),mk(18.1,'赞妮','e01')]);
+      out.expire=arm('yongzhu',[mk(1,'菲比','z11'),mk(2,'赞妮','e01'),mk(7.1,'赞妮','e01'),mk(17.1,'赞妮','e01')]);
+      out.refresh=arm('yongzhu',[mk(1,'菲比','z11'),mk(2,'赞妮','e01'),mk(8,'菲比','z11'),mk(8,'赞妮','e01'),mk(23.1,'赞妮','e01')]);
+      out.ally=arm('yongzhu',[mk(1,'菲比','z11'),mk(1,'赞妮','e01')]);
+      out.skip=arm('yongzhu',[mk(1,'菲比','z11',true),mk(1,'赞妮','e01')]);
+      out.offSet=arm('none',[mk(1,'菲比','z11'),mk(1,'赞妮','e01')]);
+      var rule=G&&G.rules[0], bakIf=rule&&rule.if;
+      try {
+        if(rule) rule.if='false';
+        out.rev=arm('yongzhu',[mk(1,'菲比','z11'),mk(1,'赞妮','e01')]);
+      } finally { if(rule) rule.if=bakIf; }
+      out.back=arm('yongzhu',[mk(1,'菲比','z11'),mk(1,'赞妮','e01')]);
+      return JSON.stringify(out);
+    })()`));
+    const W = (a) => (a.buffs || []).map((x) => x[0] + "-" + x[1]).join(",");
+    const hit = (a, t) => (a.hits || []).filter((h) => h[0] === t && h[1] === "赞妮")[0] || null;
+    const g = o647.gen, r = g && g.rules && g.rules[0], b = r && r.buff && r.buff[0];
+    const shape = o647.static === 0 && g && g.whenSet === "yongzhu" && r.phase === "afterEffects"
+      && r.if.indexOf("res.ember") >= 0 && b.id === "zan_set5_crit" && b.zone === "crit"
+      && Math.abs(b.value - 0.20) < 1e-12 && b.dur === 15 && b.thisHit === true
+      && JSON.stringify(b.forChr) === JSON.stringify(["赞妮"]);
+    const noEmber = W(o647.none) === "" && o647.none.ember === 0 && o647.none.hits.every((h) => !h[4]);
+    const direct = W(o647.direct) === "2-17" && o647.direct.ember === 1 && o647.direct.conv === 0
+      && !hit(o647.direct, 1)[4] && hit(o647.direct, 2)[4];
+    const lifecycle = W(o647.layers) === "3-18" && o647.layers.ember === 0
+      && W(o647.expire) === "2-17" && o647.expire.ember === 0
+      && hit(o647.expire, 7.1)[4] && !hit(o647.expire, 17.1)[4]
+      && W(o647.refresh) === "8-23" && hit(o647.refresh, 8)[4] && !hit(o647.refresh, 23.1)[4];
+    const ally = W(o647.ally) === "1-16" && o647.ally.conv === 1 && o647.ally.ember === 1 && hit(o647.ally, 1)[4];
+    const normalSkip = W(o647.skip) === "" && o647.skip.conv === 0 && o647.skip.ember === 0
+      && W(o647.offSet) === "" && o647.offSet.ember === 1
+      && hit(o647.ally, 1)[3] > hit(o647.skip, 1)[3] + 1e-9
+      && W(o647.rev) === "" && W(o647.back) === W(o647.ally)
+      && hit(o647.back, 1)[3] === hit(o647.ally, 1)[3];
+    c647 = shape && noEmber && direct && lifecycle && ally && normalSkip;
+    n647 = "①静态=" + o647.static + "、通用块=" + (g && g.id) + "/whenSet=" + (g && g.whenSet)
+      + "/" + (r && r.phase) + "、buff=" + (b && b.id) + "/crit+" + (b && b.value) + "/" + (b && b.dur) + "s/thisHit=" + (b && b.thisHit)
+      + "｜②无余烬 z11→e01 窗=" + W(o647.none) + "、层=" + o647.none.ember
+      + "｜③本人 e11→e01 窗=" + W(o647.direct) + "、e11本击吃=" + hit(o647.direct, 1)[4] + "、e01吃=" + hit(o647.direct, 2)[4]
+      + "｜④两层 e01 窗=" + W(o647.layers) + "；到期臂窗=" + W(o647.expire) + "、7.1s层=" + o647.expire.ember + "/7.1s仍吃旧窗=" + hit(o647.expire, 7.1)[4] + "/17.1s吃=" + hit(o647.expire, 17.1)[4]
+      + "；新层刷新窗=" + W(o647.refresh) + "/23.1s吃=" + hit(o647.refresh, 23.1)[4]
+      + "｜⑤队友光噪转化 conv=" + o647.ally.conv + "/层=" + o647.ally.ember + "/窗=" + W(o647.ally) + "/同拍吃=" + hit(o647.ally, 1)[4]
+      + "｜⑥skipEffects 窗=" + W(o647.skip) + "/conv=" + o647.skip.conv + "、不穿套装窗=" + W(o647.offSet) + "、正常伤害=" + hit(o647.ally, 1)[3].toFixed(6) + " vs skip=" + hit(o647.skip, 1)[3].toFixed(6)
+      + "；REV if=false 窗=" + W(o647.rev) + "、还原窗=" + W(o647.back) + "/伤害逐位=" + (hit(o647.back, 1)[3] === hit(o647.ally, 1)[3])
+      + "｜flags=" + JSON.stringify({shape:shape,noEmber:noEmber,direct:direct,lifecycle:lifecycle,ally:ally,normalSkip:normalSkip,
+        life:{layersW:W(o647.layers),layersEmber:o647.layers.ember,expireW:W(o647.expire),expireEmber:o647.expire.ember,
+          e71:!!hit(o647.expire,7.1),e171:!!hit(o647.expire,17.1),refreshW:W(o647.refresh),r8:!!hit(o647.refresh,8),r231:!!hit(o647.refresh,23.1)}});
+  } catch (e) { n647 = "ERR " + e.message; }
+  add("C647", "赞妮此间永驻之光按烈阳余烬触发刷新15s暴击+20%(parallel/l)", c647, n647);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

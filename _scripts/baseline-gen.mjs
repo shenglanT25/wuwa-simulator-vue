@@ -388,8 +388,8 @@ const ROLES = [
         target: "赞妮", targetSkill: "z13", panels: ["菲比", "赞妮"], chains: { zan: 0, fei: 0 },
         axis: [{ t: 0.5, chr: "菲比", skill: "z11" }, { t: 1, chr: "赞妮", skill: "z13" }],
         soloAxis: [{ t: 1, chr: "赞妮", skill: "z13" }],
-        expectRange: [1.0, 1.25],
-        note: "跨角色「附加即结算」：菲比 z11 叠 1 层光噪 → 赞妮在编队时立刻结算并转化为烈阳余烬、每层汲取 5 点焰光 → z13 略高"
+        expectRange: [1.151768892610425, 1.4397111157630313],
+        note: "跨角色「附加即结算」：菲比 z11 叠 1 层光噪 → 赞妮立刻转化为烈阳余烬、每层汲取 5 点焰光；parallel/l 起还按余烬触发暴击+20%，故旧区间整体乘 C647 实测暴击期望比 1.151768892610425"
       },
       {
         id: "comp/菲比~赞妮/z13/noLightNoise",
@@ -1509,8 +1509,8 @@ const ROLES = [
         target: "赞妮", targetSkill: "z13", panels: ["菲比", "赞妮"], chains: { 菲比: 1, 赞妮: 0 },
         axis: [{ t: 0.5, chr: "菲比", skill: "e11" }, { t: 1.0, chr: "赞妮", skill: "z13" }],
         soloAxis: [{ t: 1.0, chr: "赞妮", skill: "z13" }],
-        expectRange: [1.0, 1.2],
-        note: "预设队真实的两人交互：菲比 e11（1 链告解）→ 赞妮 z13 吃焰光（每层转化 +5）"
+        expectRange: [1.151768892610425, 1.38212267113251],
+        note: "预设队真实的两人交互：菲比 e11（1 链告解）→ 赞妮 z13 吃焰光（每层转化 +5）；parallel/l 起还按余烬触发暴击+20%，故旧区间整体乘 C647 实测暴击期望比 1.151768892610425"
       }
     ],
     units: [
