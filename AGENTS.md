@@ -74,7 +74,8 @@ node _scripts\verify-all.mjs --tag vNNN --json
 - **测试 622 → 623**：+**C626**（七件：形状／首只墨鹤自己不带／**P 与公式逐行对齐**／摘 `coop` 回「无该条」／非穿戴者与队友受益面／近似开关两向／期望非必给）；改口 **C434**（近似清单 32→33 项、已接线 14→15）、**C504**（通配条目 29→30、`wear` 清单 +`gtgzzq_p5b`）、**C624**（只守 p5a：本项内把 p5b 的 `value` 临时压 0，`finally` 内联复原 —— 踩过「`const` 在 try 里、finally 看不到」的坑）。
 - **零漂移**：指纹 **4023 行差 0**、`--vs-archive _backup\v583\post\fp-archive-v583.json` **差 0**（指纹用默认配装 qingyun，不覆盖该差异）⇒ 新存档 `_backup\v585\post\fp-archive-v585.json`。
 - **反向四发**（各红 1 项 C626，逐位还原、sha256 复核）：A 摘 `onCoopHit`｜B 摘 `probWin`（必给）｜C `value` 0.20→0.25｜D 让触发本击把自己算进窗（违反 Wu 那条口径）。
-- **验收**：`test-engine` **623 / exit 0**｜`baseline-run` **1173/1173**（闸0 ✓ / 闸1b 三处逐字 / 闸2 17/17）｜`verify-all --tag v585 --vs-archive …v583.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.9s**（schema H=0 W75 / ⑥⑦ 0 / 真分支 0 / 踩点 0 / domtest 9/9）。
+- **验收 · 两档串行（完成）**：**完全访问档** `test-engine` **623 / exit 0**（**C454 的 CLI 子判据本次真跑**：缺 `--by` / 缺 `--ref` / 空话 ref 三条全 `退出码=2`）｜`baseline-run` **1173/1173**（闸0 ✓ / 闸1b 三处逐字 / 闸2 17/17）｜`verify-all --tag v585-post --vs-archive _backup\v585\post\fp-archive-v585.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 35.2s**（schema H=0 W75 / ⑥⑦ 0 / 真分支 0 / 踩点 0 / domtest 9/9）。
+  · **受限令牌档**（子会话 `9455409adc64b1eabc` 只读复跑）：`test-engine` **623 / exit 0**（C454 的 **CLI 子判据** `EPERM spawnSync` **跳过 ≠ 通过**，函数级三条拒绝路径仍硬判）｜`baseline-run` **1173/1173 / exit 0**（闸0 ✓ / 闸1b ✓ / 闸1c verified 台账 140）｜`migrate-fingerprint` **4023 行差 0**｜**5 件被验文件 sha256 跑前跑后逐位相同**（ALL-5-IDENTICAL）。
 - **仍挂**：98 号 §31 已登记本项；**同族 `coop` 标注**（坎特蕾拉 `mq1`、维里奈 `r2`、忌炎 长枪、锁暝 雷痕、心 飞阙、渊武 雷之楔）仍待逐条核；**规则侧 `buff:[…]` 白名单不拷贝 `onCoopHit`/`probWin`/`approxGate`**（与 `onlyCoop`/`onlyCastTypes` 同规格，将来规则要发这类条目必须同步加，否则静默丢弃）；`scope` 其余 30 条延奏类条目仍用 `sd.backstage`（语义不同，不在本批）。
 - **提交**：（见文末）。报告 `_work\v585-高天共奏p5后半.md`；112 号 **§7.106**。
 ## 上一档（**v584 · J-112「高天共奏之曲」p5 后半核查 —— 只核不接，等 Wu 三句话**（2026-12-04）——
