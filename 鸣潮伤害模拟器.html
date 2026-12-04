@@ -7526,6 +7526,12 @@
         }
         // onlyTypes：只对该技能类型生效（如武器「普攻无视防御」）
         if (b.onlyTypes && !b.onlyTypes.some(function (t) { return sdTypes.indexOf(t) >= 0; })) continue;
+        // ★ v582（112 号 J-111）：onlyCoop —— 只对「协同攻击」生效。
+        //   判据唯一出处 = 数据侧 `sd.coop`（技能原文逐字写了「协同攻击」才标；**不拿 backstage / auto 泛化**：
+        //   backstage 的语义是「后台/不在场」（`scope` 的镜像判据用它），与「协同」不是同一件事 ——
+        //   本批按原文核过的只有 折枝 `a11`（「召唤墨鹤对目标进行协同攻击…此次伤害为普攻伤害」），
+        //   其他同族（坎特蕾拉 `mq1`、维里奈 `r2`、忌炎 长枪、锁暝 雷痕、心 飞阙、渊武 雷之楔）留在 112 号待核。
+        if (b.onlyCoop && !sd.coop) continue;
         // onlyCastTypes：只对该施放类型生效（赞妮重斩：普攻施放、重击伤害）
         if (b.onlyCastTypes && !b.onlyCastTypes.some(function (t) { return castTypes.indexOf(t) >= 0; })) continue;
         // requires：依赖护盾/治疗等功能状态（由 utility 条目提供）
@@ -11914,6 +11920,9 @@
           //   否则引擎里拿不到 `{flat, lifePct}`（白名单式拷贝会把它压回 true）。布尔型照旧兼容。
           //   同批新增 `healChain`（治疗倍率的链加成，白芷 C4 +20%）也必须原样带过。
           heal: (it.heal && typeof it.heal === "object") ? it.heal : !!it.heal,
+          // ★ v582（112 号 J-111）：`coop` —— 原文逐字写「协同攻击」的技能（目前仅折枝 a11）。
+          //   白名单式拷贝与 `backstage` 同规格：数据里没标就恒 false（`onlyCoop` 条目一条也不匹配）。
+          coop: !!it.coop,
           healChain: it.healChain || null,
           utility: it.utility || null, energy: it.energy || null, elem: it.elem || (c && c.elem) || "", mult: it.mult, group: it.group || "", sname: it.sname || "", desc: it.desc || "",
           noBuff: !!it.noBuff, scale: it.scale || "",

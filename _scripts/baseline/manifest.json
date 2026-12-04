@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-03T18:00:24.977Z",
+ "generatedAt": "2026-12-04T12:10:49.221Z",
  "engine": {
-  "git": "5fdfb3c",
+  "git": "03bcf34",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5a57cba93a6a22f8712d9e2e65d28f597a26a4e6442ad4967cf47f732905b66a",
+  "htmlSha": "f727a2f6fb17a2a1687fbdb8858747048590068040a575f1300d2c61ed0be1bc",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -170,7 +170,7 @@
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "fecd178298214eeecbdc7a9db812cd99ec59fefc488d4cc7212211849c439e54"
+   "sha256": "47d39174336f7d416a9ec9cf350b7c13561ea470fcaa636d6f965b89ff36abdf"
   },
   {
    "path": "_scripts/baseline/cards/散华.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "6f09149fcf1845fb377996f45a3c4279fb25d199a4bacdd8c596caa209f48cdd"
+   "sha256": "8fc9c720f5187aee4ca33d7a9e8aca2d7de2e345ec07a5587ac5ce0db50172dd"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -822,19 +822,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/折枝@c0.json",
-   "sha256": "a1b447e354397bb0d2859128ead83ff4b80b345a87a3e39fdf07d6f626800a3f"
+   "sha256": "da5e202e5cd0f4b36631c64590af17afbdac629ec55e23a15b3af0645c5041f3"
   },
   {
    "path": "_scripts/baseline/rotations/折枝@c1.json",
-   "sha256": "26a089b11218326e548627c50b380d3938e0e0dba81de51bfa59b0d38c4a2824"
+   "sha256": "4b8265be7d8f10d447ebc1cf2ddaa1a8e8df42f05cfb1ae6c1b806c9b5ece90d"
   },
   {
    "path": "_scripts/baseline/rotations/折枝@c3.json",
-   "sha256": "2b6874393546689fe3e488fd266685ee2bb1110a77d3c69fa2565d2aa821cdea"
+   "sha256": "5ccb83673e512292796a5adea9cbd372fd0c58dd2eec087a55c0d56a34986cb7"
   },
   {
    "path": "_scripts/baseline/rotations/折枝@c6.json",
-   "sha256": "cff4194538319e5706acb968bb1f67a7267c513c70fdbb52fa2f0d540e6eebb1"
+   "sha256": "6d3c767b32357428598de3f8fa452493375abee34fbea370feee80b098006e3a"
   },
   {
    "path": "_scripts/baseline/rotations/散华.z11win@c3.json",
@@ -1734,220 +1734,1259 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "v579 千咲 mlhy_p3a/b 触发改「声明者=千咲」(realAttach:owner + 规则步 by:千咲): 附加那一拍同拍吃到 → case/千咲 a01/e11/e21/r21/r31 c0~c6 与 rotation/千咲(+qxWin/qxNoWin) 漂移; 队友命中触发的规则附加现在也算(zan a1 不白吃)",
-  "at": "2026-12-03T18:00:25.117Z",
+  "mode": "pending",
+  "reason": "v582 J-106 高天共奏之曲 p5 前半(协同攻击伤害+80%): 折枝 a11 墨鹤 coop=true 首次吃增伤区, 折枝 5 张卡按机制正确变化重锁(+12.08%~13.35%)",
+  "at": "2026-12-04T12:10:49.332Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/千咲.json",
-    "id": "rotation/千咲",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/折枝@c0.json",
+    "id": "rotation/折枝@c0",
+    "changed": 34,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 108924,
-      "to": 109380
+      "from": 180294,
+      "to": 202068
      },
      {
       "path": "expect.cumRaw",
-      "from": 108923.54,
-      "to": 109380.477
+      "from": 180294.387,
+      "to": 202068.083
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 5667.268,
-      "to": 6124.205
+      "path": "expect.hits[3].dmg",
+      "from": 2811.974,
+      "to": 4135.256
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[3].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[10].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[10].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[11].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[13].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[15].dmg",
+      "from": 2879.212,
+      "to": 4234.135
+     },
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[17].dmg",
+      "from": 3258.427,
+      "to": 4644.991
+     },
+     {
+      "path": "expect.hits[17].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[19].dmg",
+      "from": 3258.427,
+      "to": 4644.991
+     },
+     {
+      "path": "expect.hits[19].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[21].dmg",
+      "from": 3258.427,
+      "to": 4644.991
+     },
+     {
+      "path": "expect.hits[21].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[23].dmg",
+      "from": 3258.427,
+      "to": 4644.991
+     },
+     {
+      "path": "expect.hits[23].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
-    "id": "rotation/千咲@c0.qxWin",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/折枝@c1.json",
+    "id": "rotation/折枝@c1",
+    "changed": 34,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 90701,
-      "to": 90846
+      "from": 187465,
+      "to": 210231
      },
      {
       "path": "expect.cumRaw",
-      "from": 90701.228,
-      "to": 90846.433
+      "from": 187465.179,
+      "to": 210231.271
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 1800.933,
-      "to": 1946.138
+      "path": "expect.hits[3].dmg",
+      "from": 2811.974,
+      "to": 4135.256
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[3].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[10].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[10].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[11].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[13].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[15].dmg",
+      "from": 2879.212,
+      "to": 4234.135
+     },
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[17].dmg",
+      "from": 3517.552,
+      "to": 5014.383
+     },
+     {
+      "path": "expect.hits[17].buffIds",
+      "from": "gtgzzq_p2/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[19].dmg",
+      "from": 3517.552,
+      "to": 5014.383
+     },
+     {
+      "path": "expect.hits[19].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[21].dmg",
+      "from": 3517.552,
+      "to": 5014.383
+     },
+     {
+      "path": "expect.hits[21].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[23].dmg",
+      "from": 3517.552,
+      "to": 5014.383
+     },
+     {
+      "path": "expect.hits[23].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
-    "id": "rotation/千咲@c0.qxNoWin",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/折枝@c3.json",
+    "id": "rotation/折枝@c3",
+    "changed": 34,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 12204,
-      "to": 12349
+      "from": 210439,
+      "to": 236381
      },
      {
       "path": "expect.cumRaw",
-      "from": 12204.019,
-      "to": 12349.223
+      "from": 210438.868,
+      "to": 236380.726
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 1800.933,
-      "to": 1946.138
+      "path": "expect.hits[3].dmg",
+      "from": 2811.974,
+      "to": 4135.256
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[3].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 3148.162,
+      "to": 4629.651
+     },
+     {
+      "path": "expect.hits[8].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+     },
+     {
+      "path": "expect.hits[10].dmg",
+      "from": 3148.162,
+      "to": 4629.651
+     },
+     {
+      "path": "expect.hits[10].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 3148.162,
+      "to": 4629.651
+     },
+     {
+      "path": "expect.hits[11].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 3148.162,
+      "to": 4629.651
+     },
+     {
+      "path": "expect.hits[13].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+     },
+     {
+      "path": "expect.hits[15].dmg",
+      "from": 3383.494,
+      "to": 4975.727
+     },
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[17].dmg",
+      "from": 4119.578,
+      "to": 5872.59
+     },
+     {
+      "path": "expect.hits[17].buffIds",
+      "from": "gtgzzq_p2/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[19].dmg",
+      "from": 4119.578,
+      "to": 5872.59
+     },
+     {
+      "path": "expect.hits[19].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[21].dmg",
+      "from": 4119.578,
+      "to": 5872.59
+     },
+     {
+      "path": "expect.hits[21].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+     },
+     {
+      "path": "expect.hits[23].dmg",
+      "from": 4119.578,
+      "to": 5872.59
+     },
+     {
+      "path": "expect.hits[23].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/千咲.json",
-    "id": "panel/千咲",
-    "changed": 105,
+    "file": "_scripts/baseline/rotations/折枝@c6.json",
+    "id": "rotation/折枝@c6",
+    "changed": 34,
     "changes": [
      {
-      "path": "cases[0].rows[0].dmg",
-      "from": 56672.089,
-      "to": 79613.828
+      "path": "expect.cum",
+      "from": 318019,
+      "to": 360466
      },
      {
-      "path": "cases[0].rows[0].parts[0].dmg",
-      "from": 56672.089,
-      "to": 79613.828
+      "path": "expect.cumRaw",
+      "from": 318019.12,
+      "to": 360466.219
      },
      {
-      "path": "cases[0].rows[0].buffIds",
-      "from": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[3].dmg",
+      "from": 4453.047,
+      "to": 6548.599
      },
      {
-      "path": "cases[0].rows[1].dmg",
-      "from": 118475.089,
-      "to": 141416.828
+      "path": "expect.hits[3].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh"
      },
      {
-      "path": "cases[0].rows[1].parts[0].dmg",
-      "from": 118475.089,
-      "to": 141416.828
+      "path": "expect.hits[5].dmg",
+      "from": 4453.047,
+      "to": 6548.599
      },
      {
-      "path": "cases[0].rows[1].buffIds",
-      "from": "qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[5].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh"
      },
      {
-      "path": "cases[0].rows[2].dmg",
-      "from": 135397.401,
-      "to": 165189.553
+      "path": "expect.hits[8].dmg",
+      "from": 4946.135,
+      "to": 7273.727
      },
      {
-      "path": "cases[0].rows[2].parts[0].dmg",
-      "from": 135397.401,
-      "to": 165189.553
+      "path": "expect.hits[8].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh"
      },
      {
-      "path": "cases[0].rows[2].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[10].dmg",
+      "from": 4946.135,
+      "to": 7273.727
      },
      {
-      "path": "cases[0].rows[3].dmg",
-      "from": 135397.401,
-      "to": 165189.553
+      "path": "expect.hits[10].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh"
      },
      {
-      "path": "cases[0].rows[3].parts[0].dmg",
-      "from": 135397.401,
-      "to": 165189.553
+      "path": "expect.hits[11].dmg",
+      "from": 4946.135,
+      "to": 7273.727
      },
      {
-      "path": "cases[0].rows[3].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[11].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh"
      },
      {
-      "path": "cases[0].rows[4].dmg",
-      "from": 135397.401,
-      "to": 165189.553
+      "path": "expect.hits[13].dmg",
+      "from": 5274.86,
+      "to": 7757.146
      },
      {
-      "path": "cases[0].rows[4].parts[0].dmg",
-      "from": 135397.401,
-      "to": 165189.553
+      "path": "expect.hits[13].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk"
      },
      {
-      "path": "cases[0].rows[4].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[16].dmg",
+      "from": 5620.021,
+      "to": 8264.736
      },
      {
-      "path": "cases[0].rows[5].dmg",
-      "from": 163064.469,
-      "to": 204056.679
+      "path": "expect.hits[16].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_huihao_atk"
      },
      {
-      "path": "cases[0].rows[5].parts[0].dmg",
-      "from": 163064.469,
-      "to": 204056.679
+      "path": "expect.hits[19].dmg",
+      "from": 6827.067,
+      "to": 9732.202
      },
      {
-      "path": "cases[0].rows[5].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[19].buffIds",
+      "from": "gtgzzq_p2/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
      },
      {
-      "path": "cases[0].rows[6].dmg",
-      "from": 163064.469,
-      "to": 204056.679
+      "path": "expect.hits[21].dmg",
+      "from": 6827.067,
+      "to": 9732.202
      },
      {
-      "path": "cases[0].rows[6].parts[0].dmg",
-      "from": 163064.469,
-      "to": 204056.679
+      "path": "expect.hits[21].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
      },
      {
-      "path": "cases[0].rows[6].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_effectdeep_9/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[23].dmg",
+      "from": 6827.067,
+      "to": 9732.202
      },
      {
-      "path": "cases[1].rows[0].dmg",
-      "from": 13885.292,
-      "to": 19506.274
+      "path": "expect.hits[23].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
      },
      {
-      "path": "cases[1].rows[0].parts[0].dmg",
-      "from": 13885.292,
-      "to": 19506.274
+      "path": "expect.hits[25].dmg",
+      "from": 6827.067,
+      "to": 9732.202
      },
      {
-      "path": "cases[1].rows[0].buffIds",
-      "from": "auto_shield_now/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "auto_shield_now/mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[25].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/折枝.json",
+    "id": "panel/折枝",
+    "changed": 21,
+    "changes": [
+     {
+      "path": "cases[3].rows[0].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[0].parts[0].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[0].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "cases[3].rows[1].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[1].parts[0].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[1].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "cases[3].rows[2].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[2].parts[0].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[2].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "cases[3].rows[3].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[3].parts[0].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[3].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "cases[3].rows[4].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[4].parts[0].dmg",
+      "from": 2811.974,
+      "to": 4135.256
+     },
+     {
+      "path": "cases[3].rows[4].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+     },
+     {
+      "path": "cases[3].rows[5].dmg",
+      "from": 4124.323,
+      "to": 6065.18
+     },
+     {
+      "path": "cases[3].rows[5].parts[0].dmg",
+      "from": 4124.323,
+      "to": 6065.18
+     },
+     {
+      "path": "cases[3].rows[5].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh"
+     },
+     {
+      "path": "cases[3].rows[6].dmg",
+      "from": 4124.323,
+      "to": 6065.18
+     },
+     {
+      "path": "cases[3].rows[6].parts[0].dmg",
+      "from": 4124.323,
+      "to": 6065.18
+     },
+     {
+      "path": "cases[3].rows[6].buffIds",
+      "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh",
+      "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-04T12:10:49.334Z",
+    "mode": "pending",
+    "reason": "v582 J-106 高天共奏之曲 p5 前半(协同攻击伤害+80%): 折枝 a11 墨鹤 coop=true 首次吃增伤区, 折枝 5 张卡按机制正确变化重锁(+12.08%~13.35%)",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/折枝@c0.json",
+      "id": "rotation/折枝@c0",
+      "changed": 34,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 180294,
+        "to": 202068
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 180294.387,
+        "to": 202068.083
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[10].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[11].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 2879.212,
+        "to": 4234.135
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[17].dmg",
+        "from": 3258.427,
+        "to": 4644.991
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[19].dmg",
+        "from": 3258.427,
+        "to": 4644.991
+       },
+       {
+        "path": "expect.hits[19].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[21].dmg",
+        "from": 3258.427,
+        "to": 4644.991
+       },
+       {
+        "path": "expect.hits[21].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[23].dmg",
+        "from": 3258.427,
+        "to": 4644.991
+       },
+       {
+        "path": "expect.hits[23].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_e21_pugong/zhe_huihao_atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/折枝@c1.json",
+      "id": "rotation/折枝@c1",
+      "changed": 34,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 187465,
+        "to": 210231
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 187465.179,
+        "to": 210231.271
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[10].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[11].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 2879.212,
+        "to": 4234.135
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[17].dmg",
+        "from": 3517.552,
+        "to": 5014.383
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "gtgzzq_p2/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[19].dmg",
+        "from": 3517.552,
+        "to": 5014.383
+       },
+       {
+        "path": "expect.hits[19].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[21].dmg",
+        "from": 3517.552,
+        "to": 5014.383
+       },
+       {
+        "path": "expect.hits[21].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[23].dmg",
+        "from": 3517.552,
+        "to": 5014.383
+       },
+       {
+        "path": "expect.hits[23].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_e21_pugong/zhe_huihao_atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/折枝@c3.json",
+      "id": "rotation/折枝@c3",
+      "changed": 34,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 210439,
+        "to": 236381
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 210438.868,
+        "to": 236380.726
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 3148.162,
+        "to": 4629.651
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 3148.162,
+        "to": 4629.651
+       },
+       {
+        "path": "expect.hits[10].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 3148.162,
+        "to": 4629.651
+       },
+       {
+        "path": "expect.hits[11].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 3148.162,
+        "to": 4629.651
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk"
+       },
+       {
+        "path": "expect.hits[15].dmg",
+        "from": 3383.494,
+        "to": 4975.727
+       },
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[17].dmg",
+        "from": 4119.578,
+        "to": 5872.59
+       },
+       {
+        "path": "expect.hits[17].buffIds",
+        "from": "gtgzzq_p2/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[19].dmg",
+        "from": 4119.578,
+        "to": 5872.59
+       },
+       {
+        "path": "expect.hits[19].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[21].dmg",
+        "from": 4119.578,
+        "to": 5872.59
+       },
+       {
+        "path": "expect.hits[21].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[23].dmg",
+        "from": 4119.578,
+        "to": 5872.59
+       },
+       {
+        "path": "expect.hits[23].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_e21_pugong/zhe_huihao_atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/折枝@c6.json",
+      "id": "rotation/折枝@c6",
+      "changed": 34,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 318019,
+        "to": 360466
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 318019.12,
+        "to": 360466.219
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 4453.047,
+        "to": 6548.599
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 4453.047,
+        "to": 6548.599
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh"
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 4946.135,
+        "to": 7273.727
+       },
+       {
+        "path": "expect.hits[8].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh"
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 4946.135,
+        "to": 7273.727
+       },
+       {
+        "path": "expect.hits[10].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh"
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 4946.135,
+        "to": 7273.727
+       },
+       {
+        "path": "expect.hits[11].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh"
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 5274.86,
+        "to": 7757.146
+       },
+       {
+        "path": "expect.hits[13].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk"
+       },
+       {
+        "path": "expect.hits[16].dmg",
+        "from": 5620.021,
+        "to": 8264.736
+       },
+       {
+        "path": "expect.hits[16].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[19].dmg",
+        "from": 6827.067,
+        "to": 9732.202
+       },
+       {
+        "path": "expect.hits[19].buffIds",
+        "from": "gtgzzq_p2/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_c1/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[21].dmg",
+        "from": 6827.067,
+        "to": 9732.202
+       },
+       {
+        "path": "expect.hits[21].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[23].dmg",
+        "from": 6827.067,
+        "to": 9732.202
+       },
+       {
+        "path": "expect.hits[23].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
+       },
+       {
+        "path": "expect.hits[25].dmg",
+        "from": 6827.067,
+        "to": 9732.202
+       },
+       {
+        "path": "expect.hits[25].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c1_crit/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_e21_pugong/zhe_huihao_atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/折枝.json",
+      "id": "panel/折枝",
+      "changed": 21,
+      "changes": [
+       {
+        "path": "cases[3].rows[0].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[0].parts[0].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[0].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "cases[3].rows[1].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[1].parts[0].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[1].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "cases[3].rows[2].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[2].parts[0].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[2].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "cases[3].rows[3].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[3].parts[0].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[3].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "cases[3].rows[4].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[4].parts[0].dmg",
+        "from": 2811.974,
+        "to": 4135.256
+       },
+       {
+        "path": "cases[3].rows[4].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
+       },
+       {
+        "path": "cases[3].rows[5].dmg",
+        "from": 4124.323,
+        "to": 6065.18
+       },
+       {
+        "path": "cases[3].rows[5].parts[0].dmg",
+        "from": 4124.323,
+        "to": 6065.18
+       },
+       {
+        "path": "cases[3].rows[5].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh"
+       },
+       {
+        "path": "cases[3].rows[6].dmg",
+        "from": 4124.323,
+        "to": 6065.18
+       },
+       {
+        "path": "cases[3].rows[6].parts[0].dmg",
+        "from": 4124.323,
+        "to": 6065.18
+       },
+       {
+        "path": "cases[3].rows[6].buffIds",
+        "from": "gtgzzq_p2/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh",
+        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-03T18:00:25.118Z",
     "mode": "verified",
@@ -3037,141 +4076,6 @@
         "path": "cases[4].rows[6].parts[0].dmg",
         "from": 240691.351,
         "to": 372939.347
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-02T17:22:23.980Z",
-    "mode": "pending",
-    "reason": "v531(J-105)：bbfs_p5b 从静态(chr:* + scope:onfield，见延1就点亮)改成「持续期间内 + forNext」规则 ⇒ 单角色轴/集谐模态里没有「下一位登场角色」(或 p5a 窗不在)时不再凭空点亮 ⇒ 9 条轴/对比的延1 行只掉 bbfs_p5b 账本项、伤害一位未动",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c0.json",
-      "id": "rotation/达妮娅@c0",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c1.json",
-      "id": "rotation/达妮娅@c1",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_c1_cdm/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c3.json",
-      "id": "rotation/达妮娅@c3",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_c1_cdm/da_c2_elem_达妮娅/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_echo_atk/da_yy_pb/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/达妮娅@c6.json",
-      "id": "rotation/达妮娅@c6",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_c1_cdm/da_c2_elem_达妮娅/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/da_yy_pb/dania_c6_elem/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk",
-        "to": "bbfs_p5a/da_c1_cdm/da_c2_elem_达妮娅/da_c6_atk_dyn/da_c6_elem_dyn/da_echo_atk/da_yy_pb/dania_c6_elem/dania_entropy_atk/dania_etch_elem/wp:da:0/wp:da:1/wp:da:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/达妮娅.json",
-      "id": "panel/达妮娅",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "comps[0].expect.targetBuffIds",
-        "from": "bbfs_p5b/da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
-        "to": "da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c0.json",
-      "id": "rotation/穗穗@c0",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c1.json",
-      "id": "rotation/穗穗@c1",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/da_echo_atk/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c3.json",
-      "id": "rotation/穗穗@c3",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/da_echo_atk/ss_c2_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/穗穗@c6.json",
-      "id": "rotation/穗穗@c6",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "bbfs_p5b/ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "ss_c2_cdm/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "bbfs_p5a/bbfs_p5b/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
-        "to": "bbfs_p5a/da_echo_atk/ss_c2_cdm/ss_c5_mult/ss_c6_cdm/sui_effcap_dyn/wp:da:0/wp:da:1/wp:da:top:atk/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
        }
       ]
      }

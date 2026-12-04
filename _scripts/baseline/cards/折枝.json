@@ -5,11 +5,11 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-12-02T14:44:52.534Z",
+ "generatedAt": "2026-12-04T12:10:49.124Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "03bcf34",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "f727a2f6fb17a2a1687fbdb8858747048590068040a575f1300d2c61ed0be1bc",
   "testBaseline": {
    "plan_jin": 1089427,
    "plan_zanfei": 2291162
@@ -736,108 +736,114 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 2811.974,
+     "dmg": 4135.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 65.21,
-       "dmg": 2811.974,
+       "dmg": 4135.256,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 2811.974,
+     "dmg": 4135.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 65.21,
-       "dmg": 2811.974,
+       "dmg": 4135.256,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 2811.974,
+     "dmg": 4135.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 65.21,
-       "dmg": 2811.974,
+       "dmg": 4135.256,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 2811.974,
+     "dmg": 4135.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 65.21,
-       "dmg": 2811.974,
+       "dmg": 4135.256,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 2811.974,
+     "dmg": 4135.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 65.21,
-       "dmg": 2811.974,
+       "dmg": 4135.256,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 4124.323,
+     "dmg": 6065.18,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 95.644,
-       "dmg": 4124.323,
+       "dmg": 6065.18,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
       "zhe_c5_mh"
@@ -845,18 +851,19 @@
     },
     {
      "chain": 6,
-     "dmg": 4124.323,
+     "dmg": 6065.18,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 95.644,
-       "dmg": 4124.323,
+       "dmg": 6065.18,
        "auto": 0
       }
      ],
      "buffIds": [
       "gtgzzq_p2",
+      "gtgzzq_p5a",
       "st_zhe_pass2",
       "wp:zhe:top:atk",
       "zhe_c5_mh"
@@ -866,7 +873,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=4124.323（共 2 档）"
+   "verifyNote": "链敏感：断点 c5=6065.180（共 2 档）"
   },
   {
    "id": "case/折枝/z11",
