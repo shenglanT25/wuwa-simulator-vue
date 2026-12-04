@@ -5,11 +5,11 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-04T13:47:49.990Z",
+ "generatedAt": "2026-12-04T14:40:26.146Z",
  "engine": {
-  "git": "c885479",
+  "git": "a902d19",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
+  "htmlSha": "c391af54d62205a6b8a28aacd60215519825784d421900778ef3ab9b73083626",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -380,13 +380,13 @@
     },
     {
      "chain": 6,
-     "dmg": 204056.679,
+     "dmg": 260958.15,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 954.29,
-       "dmg": 204056.679,
+       "dmg": 260958.15,
        "auto": 0
       }
      ],
@@ -394,7 +394,7 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
-      "ch__6_effectdeep_9",
+      "ch__6_vuln_9",
       "mlhy_p3a_千咲",
       "mlhy_p3b_千咲",
       "qx_c1_fix",
@@ -408,7 +408,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=141416.828 / c2=165189.553 / c5=204056.679（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=141416.828 / c2=165189.553 / c5=204056.679 / c6=260958.150（共 5 档）"
   },
   {
    "id": "case/千咲/r21",
@@ -564,13 +564,13 @@
     },
     {
      "chain": 6,
-     "dmg": 118599.777,
+     "dmg": 141318.488,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 566.874,
-       "dmg": 118599.777,
+       "dmg": 141318.488,
        "auto": 0
       }
      ],
@@ -579,7 +579,7 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
-      "ch__6_effectdeep_9",
+      "ch__6_vuln_9",
       "mlhy_p3a_千咲",
       "mlhy_p3b_千咲",
       "mu_8",
@@ -592,7 +592,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=81309.274 / c2=87619.717 / c3=118599.777（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=81309.274 / c2=87619.717 / c3=118599.777 / c6=141318.488（共 5 档）"
   },
   {
    "id": "case/千咲/e11",
@@ -739,13 +739,13 @@
     },
     {
      "chain": 6,
-     "dmg": 72907.7,
+     "dmg": 77349.579,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72907.7,
+       "dmg": 77349.579,
        "auto": 0
       }
      ],
@@ -753,7 +753,7 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
-      "ch__6_effectdeep_9",
+      "ch__6_vuln_9",
       "mlhy_p3a_千咲",
       "mlhy_p3b_千咲",
       "qx_c1_fix",
@@ -765,7 +765,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=70259.948 / c2=72907.700（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=70259.948 / c2=72907.700 / c6=77349.579（共 4 档）"
   },
   {
    "id": "case/千咲/e21",
@@ -915,13 +915,13 @@
     },
     {
      "chain": 6,
-     "dmg": 73867.667,
+     "dmg": 78693.534,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 151.668,
-       "dmg": 73867.667,
+       "dmg": 78693.534,
        "auto": 0
       }
      ],
@@ -929,7 +929,7 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
-      "ch__6_effectdeep_9",
+      "ch__6_vuln_9",
       "mlhy_p3a_千咲",
       "mlhy_p3b_千咲",
       "mu_8",
@@ -942,7 +942,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=65979.375 / c2=67286.940 / c3=73867.667（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=65979.375 / c2=67286.940 / c3=73867.667 / c6=78693.534（共 5 档）"
   },
   {
    "id": "case/千咲/a01",
@@ -1089,13 +1089,13 @@
     },
     {
      "chain": 6,
-     "dmg": 64378.729,
+     "dmg": 65409.021,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 33.42,
-       "dmg": 64378.729,
+       "dmg": 65409.021,
        "auto": 0
       }
      ],
@@ -1103,7 +1103,7 @@
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
-      "ch__6_effectdeep_9",
+      "ch__6_vuln_9",
       "mlhy_p3a_千咲",
       "mlhy_p3b_千咲",
       "qx_c1_fix",
@@ -1115,7 +1115,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=63749.138 / c2=64378.729（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=63749.138 / c2=64378.729 / c6=65409.021（共 4 档）"
   }
  ],
  "comps": [

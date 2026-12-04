@@ -118,6 +118,8 @@ const STATES = W.DATA_STATES || {};
 const MODS = W.DATA_MODS || [];
 // ★ v412 迁移批 3d（26 号 §4.21 D78）：效应名白名单（`when.burst` / `burst.effect` 只能写这里的名字）
 const EFFECTS = Object.keys(W.DATA_EFFECTS || {});
+// ★ v587（P0-1）：`effCap`/`effect`/`effectdeep` 的合法效应名 = 枚举表 ∪ 机制表（`霜冻效应` 只在前者）
+const EFM_NAMES = Object.keys(W.DATA_EFFECT_MECH || {}).filter((n) => !EFFECTS.includes(n));
 
 const CHARS = new Set(CHAR_DB.map(c => c.k));
 // ★ v424（D1）：套装名集合（官方推荐表的「这套在不在项目套装表里」只做提醒，不做硬拦）
@@ -826,6 +828,17 @@ for (const b of BUFFS) {
   }
   if (b.elemType && !ELEM_FILTER_ZONES.includes(b.zone) && b.zone !== "effectdeep") {
     warn("S3", `${b.id} 带 elemType 但 zone=${b.zone}（引擎只在 elem/res/elemdeep 读它）`);
+  }
+  // ★ v587（112 号 §7.108 P0-1；术语约定 §10-22 的收口）：zone 是 effect / effectdeep 时 **必须写 `effect`**，
+  //   且必须是效应名或 `"*"`（v587 起 `"*"` = 全部异常效应，与 `effCap` 的 v403 通配同义）。
+  //   为什么是硬错误：空 effect 会被记进 `elemAcc.effectdeep[""]`，而结算只按「本技能的效应名」读那个键
+  //   ⇒ 条目**永不生效、且不报错**（千咲 6 链 `ch__6_effectdeep_8/_9` 就是这样白写了一整轮）。
+  //   写错的效应名同理（`effect:"光噪"` 而不是 `"光噪效应"`）—— 一律硬拦，不给白名单口子。
+  if (b.zone === "effect" || b.zone === "effectdeep") {
+    if (!b.effect) hard("S3", `${b.id} zone=${b.zone} 没写 effect（记进 "" 桶、永不读 = 静默失效）`);
+    else if (b.effect !== "*" && !EFFECTS.includes(String(b.effect)) && !EFM_NAMES.includes(String(b.effect))) {
+      hard("S3", `${b.id} effect="${b.effect}" 不是效应名（可用：${EFFECTS.concat(EFM_NAMES).join(" / ")} / "*"）`);
+    }
   }
 }
 

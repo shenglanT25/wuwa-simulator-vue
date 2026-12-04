@@ -36704,6 +36704,118 @@ ${INJ}
   } catch (e) { n627 = "ERR " + e.message; }
   add("C627", "全Cost声骸主词条(1C生命22.8/3C防御38+共鸣效率32/4C攻击33+生命33+防御41.8+治疗26.4;治疗加成只展示)", c627, n627);
 
+// ============================================================
+  //  C628 · v587（112 号 §7.108 P0-1；术语约定 §10-22 的收口）：千咲 6 链「虚无绞痕·终焉」的两半
+  //    原文（`_scripts\_appfeng-cache\1508.json` `mingzuo[5]`，逐字）：
+  //      「虚无绞痕 强化为 虚无绞痕·终焉，获得下述效果：
+  //        ·拥有【虚无绞痕·终焉】的目标**受到异常效应伤害加深30%**。
+  //        ·拥有【虚无绞痕·终焉】的目标**受到千咲伤害提升40%**。」
+  //    改前缺陷（P0-1）：两条 zone 都写 `effectdeep`、**都没写 `effect`** ⇒ 记进 `elemAcc.effectdeep[""]`，
+  //      而三条读点都按「本技能的效应名」取键 ⇒ 两条**一条都不生效**（静默，不报错，账本里却照样出现）。
+  //    本批：
+  //      ① 30% → `effectdeep` + **`effect:"*"`**（v587 起 `effect` / `effectdeep` 里 `"*"` = **全部异常效应**，
+  //         与 `effCap` 的 v403 通配同义；读点三处：hit 的 effectDmg / effectDeep、`effBoostOf` 的结算加成），
+  //         受益面按**目标 debuff** ⇒ `team:true`（谁的效应伤害都吃）；
+  //      ② 40% → **`vuln`**（易伤区「目标受到千咲伤害提升」，与 `xg_c6_vuln` 同形）；旧 id `ch__6_effectdeep_9`
+  //         名不副实 ⇒ 改名 `ch__6_vuln_9`。
+  //    判据（每条都能被打红；**一律套件内相对量**，不携带绝对 KPI）：
+  //      ① 形状 + 全库回扫：`_8` = effectdeep/`"*"`/team/0.30/chain6；`vuln_9` = vuln/0.40/无 type/**非** team；
+  //         旧 id 已不存在；**没有任何** `zone∈{effect,effectdeep}` 的条目缺 `effect`（P0 这一类的收口，schema-check 同步硬规则）
+  //      ② 六链（她自己）：r31@c6 带/摘 `vuln_9` ⇒ **可加成部分**精确 ×1.40（C1 的 `fixDmg` 61803 不参与 ——
+  //         它自己的原文就是「不受伤害加成影响」）
+  //      ③ 0 链 / 非目标效应：chain 0 两条都不出现；`_8` 对**不带 `effect` 的技能**（千咲 a01）逐位零影响
+  //      ④ 30% 的**直伤面**：赞妮 z13（`effect:"光噪效应"`）带/摘 `_8` ⇒ 加深区 +0.30（比值 =（deepMult+0.3）/deepMult）
+  //      ⑤ 30% 的**结算面**：绯雪霜渐结算（走 `effBoostOf`）带/摘 `_8` ⇒ `effTotal` 精确 ×1.30
+  //      ⑥ 受益面：`vuln_9` 只给千咲（赞妮 z13 在它开/关下逐位相同）；`_8` 给队友（④⑤ 已证）
+  // ============================================================
+  let c628 = false, n628 = "";
+  try {
+    const o628 = JSON.parse(run(`(function(){
+      ['千咲','赞妮','绯雪'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function idxOf(id){ for (var i=0;i<DATA_BUFFS.length;i++) if (DATA_BUFFS[i].id===id) return i; return -1; }
+      function setCfg(c,o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(rows){ return rows.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function arm(rows, drop){
+        var saved = [];
+        (drop||[]).forEach(function(id){ var i = idxOf(id); if (i>=0) saved.push([i, DATA_BUFFS.splice(i,1)[0]]); });
+        try {
+          Mon.setMode(0); Mon.resetRun();
+          var r = runSimulation(mk(rows));
+          return JSON.stringify({ cum: r.cum, effTotal: r.effTotal, hits:(r.hits||[]).map(function(h){
+            var d = h.detail || {};
+            return [h.t, h.sid, chrCN(h.chr), +h.dmg.toFixed(9), d.deepMult, d.fixDmg,
+                    (h.buffIds||[]).filter(function(x){ return /ch__6_/.test(x); })];
+          }) });
+        } finally { saved.sort(function(a,b){ return a[0]-b[0]; }).forEach(function(x){ DATA_BUFFS.splice(x[0],0,x[1]); }); }
+      }
+      function shape(id){ var i = idxOf(id); if (i<0) return null; var b = DATA_BUFFS[i];
+        return { zone:b.zone, effect:b.effect==null?null:b.effect, team:!!b.team, value:b.value, chain:b.chain, type:b.type==null?null:b.type, chr:b.chr }; }
+      var out = {
+        shape8: shape('ch__6_effectdeep_8'), shape9: shape('ch__6_vuln_9'),
+        hasOld9: idxOf('ch__6_effectdeep_9') >= 0,
+        empties: DATA_BUFFS.filter(function(b){ return (b.zone==='effect'||b.zone==='effectdeep') && !b.effect; }).map(function(b){ return b.id; })
+      };
+      setCfg('赞妮', { set:'xmzs', weapon:1, weaponName:'时和岁稔', chain:0 });
+      setCfg('绯雪', { set:'xlls', weapon:1, weaponName:'教学音感仪', chain:0 });
+      function qx(ch){ setCfg('千咲', { set:'mlhy', weapon:1, weaponName:'昙切', chain:ch }); }
+      qx(6);
+      out.r31_on = JSON.parse(arm([[0.5,'千咲','r31']], null));
+      out.r31_offVuln = JSON.parse(arm([[0.5,'千咲','r31']], ['ch__6_vuln_9']));
+      out.a01_on = JSON.parse(arm([[0.5,'千咲','a01']], null));
+      out.a01_off8 = JSON.parse(arm([[0.5,'千咲','a01']], ['ch__6_effectdeep_8']));
+      out.z13_on = JSON.parse(arm([[0.2,'千咲','e11'],[1.0,'赞妮','z13']], null));
+      out.z13_off8 = JSON.parse(arm([[0.2,'千咲','e11'],[1.0,'赞妮','z13']], ['ch__6_effectdeep_8']));
+      out.z13_both = JSON.parse(arm([[0.2,'千咲','e11'],[1.0,'赞妮','z13']], ['ch__6_effectdeep_8','ch__6_vuln_9']));
+      var bakSF = (typeof SHUANGFROST !== 'undefined') ? SHUANGFROST.on : null;
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = false;   // 纯霜渐（绯雪的万世霜天会把附加改写成霜冻）
+      var FR = [[0.2,'千咲','e11'],[1.0,'绯雪','a03'],[2.0,'绯雪','a03'],[3.0,'绯雪','r01']];
+      out.fr_on = JSON.parse(arm(FR, null));
+      out.fr_off8 = JSON.parse(arm(FR, ['ch__6_effectdeep_8']));
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = bakSF;
+      qx(0);
+      out.c0 = JSON.parse(arm([[0.5,'千咲','r31']], null));
+      qx(6);
+      return JSON.stringify(out);
+    })()`));
+    const s8 = o628.shape8 || {}, s9 = o628.shape9 || {};
+    // ① 形状 + 回扫
+    const shapeOk = !!o628.shape8 && s8.zone === "effectdeep" && s8.effect === "*" && s8.team === true
+      && Number(s8.value) === 0.3 && Number(s8.chain) === 6 && s8.chr === "千咲"
+      && !!o628.shape9 && s9.zone === "vuln" && s9.effect == null && s9.team === false
+      && Number(s9.value) === 0.4 && Number(s9.chain) === 6 && s9.type == null && s9.chr === "千咲"
+      && o628.hasOld9 === false && (o628.empties || []).length === 0;
+    // ② 六链（她自己）：可加成部分精确 ×1.40
+    const hOn = (o628.r31_on.hits || []).filter((h) => h[1] === "r31")[0] || {};
+    const hOff = (o628.r31_offVuln.hits || []).filter((h) => h[1] === "r31")[0] || {};
+    const fix = Number(hOn[5]) || 0;
+    const ampOn = hOn[3] - fix, ampOff = hOff[3] - fix;
+    const vulnOk = fix > 0 && Math.abs(ampOn / ampOff - 1.4) < 1e-9
+      && (hOn[6] || []).indexOf("ch__6_vuln_9") >= 0 && (hOff[6] || []).indexOf("ch__6_vuln_9") < 0;
+    // ③ 0 链 / 非效应技能
+    const nonEffOk = o628.a01_on.cum === o628.a01_off8.cum
+      && o628.c0.hits.every((h) => (h[6] || []).length === 0) && o628.c0.cum < o628.r31_on.cum;
+    // ④ 直伤面（赞妮 z13 = 光噪效应伤害）
+    const zOn = (o628.z13_on.hits || []).filter((h) => h[1] === "z13")[0] || {};
+    const zOff = (o628.z13_off8.hits || []).filter((h) => h[1] === "z13")[0] || {};
+    const zPred = (Number(zOff[4]) + 0.3) / Number(zOff[4]);
+    const directOk = Math.abs(zOn[3] / zOff[3] - zPred) < 1e-9 && Math.abs(Number(zOn[4]) - Number(zOff[4]) - 0.3) < 1e-9;
+    // ⑤ 结算面（绯雪霜渐 → effBoostOf）
+    const settleOk = o628.fr_off8.effTotal > 0 && Math.abs(o628.fr_on.effTotal / o628.fr_off8.effTotal - 1.3) < 1e-9;
+    // ⑥ 受益面：vuln_9 只给千咲
+    const zb = (o628.z13_both.hits || []).filter((h) => h[1] === "z13")[0] || {};
+    const scopeOk = zb[3] === zOff[3];
+    const c628ok = shapeOk && vulnOk && nonEffOk && directOk && settleOk && scopeOk;
+    c628 = c628ok;
+    n628 = "①形状 _8=" + s8.zone + "/" + s8.effect + "/team=" + s8.team + "、" + s9.zone + "/" + s9.value
+      + "，旧 id 已删 " + (!o628.hasOld9) + "、空 effect 条目 " + (o628.empties || []).length
+      + "｜②r31@c6 可加成部分 ×" + (ampOff ? (ampOn / ampOff).toFixed(9) : "-") + "（fixDmg " + fix + " 不参与）"
+      + "｜③a01 零影响 " + (o628.a01_on.cum === o628.a01_off8.cum) + "、c0 无该条 " + (o628.c0.hits.every((h) => (h[6] || []).length === 0))
+      + "｜④z13 deepMult " + zOff[4] + "→" + zOn[4] + " 比值 " + (zOff[3] ? (zOn[3] / zOff[3]).toFixed(9) : "-") + "（预测 " + zPred.toFixed(9) + "）"
+      + "｜⑤霜渐结算 ×" + (o628.fr_off8.effTotal ? (o628.fr_on.effTotal / o628.fr_off8.effTotal).toFixed(9) : "-")
+      + "｜⑥vuln 只管千咲 " + scopeOk;
+  } catch (e) { n628 = "ERR " + e.message; }
+  add("C628", "千咲6链=虚无绞痕·终焉两半(v587/P0-1:异常效应伤害加深30%=effectdeep effect'*'team/受千咲伤害+40%=vuln;空effect静默失效已收口)", c628, n628);
+
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
   add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);

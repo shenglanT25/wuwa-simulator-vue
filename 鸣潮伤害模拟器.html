@@ -7854,8 +7854,10 @@
       // noBuff（如景燃「潜影」）：游戏内「不受伤害加成影响」-> 跳过增伤/加深/易伤区
       const noBuff = !!sd.noBuff;
       // 效应伤害加成：只对「该效应的技能」生效
+      //   ★ v587（112 号 §7.108 P0-1 / 术语约定 §10-22 收口）：`effect:"*"` = **全部异常效应**（与 `effCap`
+      //     的 v403 通配同义）。两个桶共用一条判据：本效应名那条 + 通配那条。没有 `"*"` 条目时后者恒 0 ⇒ 零行为变化。
       let effectDmg = 0;
-      if (sdEffect && elemAcc.effect[sdEffect]) effectDmg = elemAcc.effect[sdEffect];
+      if (sdEffect) effectDmg = (elemAcc.effect[sdEffect] || 0) + (elemAcc.effect["*"] || 0);
       const dmgMult = noBuff ? 1 : (1 + dmg + elem + skillType + effectDmg);
       // 加深区（独立）：通用 deep；效应加深 effectdeep[该效应]（仅「技能本身带该效应」的命中，如赞妮重斩=光噪效应）；
       //   属性加深 elemdeep（仅无效应技能）；技能类型加深 skilldeep（按类型）
@@ -7867,7 +7869,8 @@
       //   三条旧数据改写成 `effectdeep + effect:"光噪效应"` 后命中条件与求和顺序完全一致（见 102 号 §3）。
       let effectDeep = 0;
       if (sdEffect) {
-        effectDeep = (elemAcc.effectdeep[sdEffect] || 0);
+        // ★ v587：本效应名 + `effect:"*"`（全部异常效应，见上一条注释）
+        effectDeep = (elemAcc.effectdeep[sdEffect] || 0) + (elemAcc.effectdeep["*"] || 0);
       }
       if (effectDeep) deepMult = 1 + deep + effectDeep;
       else if (!sdEffect) deepMult = 1 + deep + elemdeep;  // 无效应的技能吃属性加深
@@ -14167,8 +14170,11 @@
           const _mc = (b.chr && b.chr !== "*") ? b.chr : actChr;
           if ((typeof modeOfChr === "function") && (!_mc || modeOfChr(_mc) !== b.onlyMode)) continue;
         }
-        if (b.zone === "effect" && _names.indexOf(b.effect) >= 0) add += b.value;
-        if (b.zone === "effectdeep" && _names.indexOf(b.effect) >= 0) deep += b.value;
+        // ★ v587（112 号 §7.108 P0-1）：`effect:"*"` = 全部异常效应（与 `effCap` 的 v403 通配同义）——
+        //   本函数是「异常效应结算伤害」的唯一加成/加深收集点（`effectHitDamage` 的 boost），
+        //   千咲 C6 的「目标受到异常效应伤害加深30%」就走这条通配；无 `"*"` 条目时零行为变化。
+        if (b.zone === "effect" && (_names.indexOf(b.effect) >= 0 || b.effect === "*")) add += b.value;
+        if (b.zone === "effectdeep" && (_names.indexOf(b.effect) >= 0 || b.effect === "*")) deep += b.value;
         if (b.zone === "vuln" && _names.indexOf(b.type) >= 0) add += b.value;   // 武器「目标受到X效应伤害提升」
       }
       return add + deep;
