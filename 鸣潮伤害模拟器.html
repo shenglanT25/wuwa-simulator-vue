@@ -6813,6 +6813,10 @@
               //   倍率乘区（multBoost）一起吃。等价于 `Engine.Damage.hit` 的 `opts.overrideIsBase`
               //   （v385 B8补丁批为相里要 C1 加的）。用例：相里要 C1「每段 = 万方法则的 8%」要随 C6 的 +76% 放大。
               isBase: !!rule.append.isBase,
+              // ★ v594（112 号 J-116）：**段级协同** —— `append.coop:true` = 这几段是协同攻击（原文逐字）。
+              //   与触发技能本身是不是协同无关（卡卡罗 C6：死告 `z21` 不是，猎杀影两段是）。
+              //   两个消费者：`Engine.Damage.hit` 的 `opts.coop`（onlyCoop 生效面）与 `TL.record` 的账本 `coop`（【韶光】协同桶）。
+              coop: !!rule.append.coop,
               key: st.key, cn: st.cn,
               tag: rule.append.tag ? _tpl(rule.append.tag, env) : null,
             });
@@ -7550,6 +7554,11 @@
        ============================================================ */
     Engine.Damage.hit = function (chr, sid, activeBuffs, whiteAtk, multOverride, times, resLayers, opts) {
       const sd = skillDef(chr, sid);
+      /* ★ v594（112 号 J-116）：**段级协同** —— `opts.coop` 由 append 规格（`append.coop:true`）透传。
+         协同的唯一口径仍是「原文逐字写了『协同攻击』」，这里只把「哪一段算协同」下沉到**段级**：
+         卡卡罗 C6 的 2 个猎杀影「进行协同攻击」而**死告本体 `z21` 不是** ⇒ 把 `coop` 标在技能条上
+         会让本体也吃协同加成（全库唯一的段级用例；缺省 `opts.coop` 不写 = 老口径，一位不变）。 */
+      const _coopHit = !!(sd.coop || (opts && opts.coop));
       /* 乘区累加器（后面按这个顺序结算，改公式先认变量）
          atkPct 攻击%      dmg 全伤增伤    elem 属性增伤    skillType 技能类型增伤
          deep 全伤加深       elemdeep 属性加深  skilldeep 技能加深（效应加深见 effectdeep）
@@ -7717,7 +7726,9 @@
         //   backstage 的语义是「后台/不在场」（`scope` 的镜像判据用它），与「协同」不是同一件事 ——
         //   本批按原文核过的只有 折枝 `a11`（「召唤墨鹤对目标进行协同攻击…此次伤害为普攻伤害」），
         //   其他同族（坎特蕾拉 `mq1`、维里奈 `r2`、忌炎 长枪、锁暝 雷痕、心 飞阙、渊武 雷之楔）留在 112 号待核。
-        if (b.onlyCoop && !sd.coop) continue;
+        //   ★ v594（112 号 J-116）：判据收成 `_coopHit` = `sd.coop` 或**段级** `opts.coop`（append 规格透传）——
+        //     卡卡罗 C6 的猎杀影两段是协同、死告本体不是，同一技能条下只能按段判。
+        if (b.onlyCoop && !_coopHit) continue;
         // ★ v585（112 号 J-112）：概率窗条目 —— 「本击窗开着的概率」为 0 ⇒ **当作没有这条**
         //   （否则零值条目仍会 push 进 `appliedBuffIds`，全库每张卡的 buff 账本都平白多一条 id；
         //     v585 实测：吟霖 5 张单技能卡 + 她与莫特斐的 2 张对比卡全部只多账本、数字一位不动）。
@@ -9183,6 +9194,11 @@
         rowIdx: (ev._rowIdx == null ? undefined : ev._rowIdx),
         type: sd.type, elem: sd.elem, tag: sd.tag, mult: r.mult,
         backstage: !!sd.backstage, auto: !!ev.auto,
+        // ★ v594（112 号 J-116）：**这一击是不是协同攻击**（唯一落账点）——`sd.coop`（技能条标注）
+        //   或 `ev.coop`（append 规格的**段级**声明，例：卡卡罗 C6 的 2 个猎杀影借 `z21` 的技能条，
+        //   而原文「召唤2个猎杀影**进行协同攻击**」只针对猎杀影那两段 ⇒ 不能把 coop 标在死告本体上）。
+        //   读者：【韶光】协同桶（`resAutoFlush`，J-114）与测试取证（`hits[].coop`）。
+        coop: !!(sd.coop || ev.coop),
         stateSnap: snap,
         dmg: r.dmgVal, cum: ledger.cum, detail: r, idx: ledger.hits.length + 1,
         buffs: _applied.map(function (b) { return b.name; }),
@@ -9606,7 +9622,12 @@
             if (!(Number(h.mult) > 0)) continue;              // 原文「造成属性伤害时」——0 倍率不算伤害
             const t = Number(h.t) || 0;
             const elem = h.elem || "-";
-            const coop = !!h.auto;                            // 协同攻击 = expandAuto 排的协同/后台命中
+            // ★ v594（112 号 J-114）：**协同桶的判据 = 本击是不是协同攻击**（唯一出处 = 账本行的 `coop`，
+            //   来源是 `sd.coop` 或段级 `append.coop`；由 `TL.record` 统一落账），与「是不是自动派的」无关。
+            //   旧写法 `!!h.auto` 两个方向都错（v589 §7.111 把口径统一到 `sd.coop` 之后就成了缺陷）：
+            //     · 非 auto 协同（维里奈 r2 / 忌炎 延1 / 渊武 e11 等手写或追加命中）**少算 +1**；
+            //     · auto 非协同（达妮娅蚀域 r11、陆·赫斯 followUp）**白拿 +2**。
+            const coop = !!h.coop;
             const inWin = !!win && t < st.winUntil - 1e-9;
             for (const ru of (st.cfg.rules || [])) {
               if (ru.kind === "coop" && !coop) continue;      // 协同桶只认协同命中
@@ -11085,9 +11106,13 @@
               for (let _apI = 0; _apI < _apN; _apI++) {
                 // ★ v399：`append.isBase` → 把 append.mult 当基础倍率（吃倍率乘区），与旧内联
                 //   `Object.assign({}, _hitOpts, {overrideIsBase:true})` 逐位等价
-                const _apOpts = _ap2.isBase ? Object.assign({}, _hitOpts, { overrideIsBase: true }) : _hitOpts;
+                const _apOpts = (_ap2.isBase || _ap2.coop)
+                  ? Object.assign({}, _hitOpts,
+                      _ap2.isBase ? { overrideIsBase: true } : null,
+                      _ap2.coop ? { coop: true } : null)   // ★ v594（J-116）：段级协同，不污染共享的 _hitOpts
+                  : _hitOpts;
                 const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _ap2.buffs, _apWhite, _ap2.mult, _apT, 0, _apOpts);
-                TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true }, _sdA, _rA, _ap2.buffs, targetState);
+                TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true, coop: !!_ap2.coop }, _sdA, _rA, _ap2.buffs, targetState);
                 const _lhA = ledger.hits[ledger.hits.length - 1];
                 _lhA.mechAppend = true;
                 if (_ap2.tag) _lhA.chainHit = { tag: _ap2.tag, i: _apI + 1, mult: (_rA && _rA.mult) };

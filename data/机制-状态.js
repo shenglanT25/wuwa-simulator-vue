@@ -3431,13 +3431,22 @@ window.DATA_STATES = {
     rules: [
       {
         on: "hit", phase: "after", chainMin: 6, when: { skill: "z21" },
-        append: { skill: "z21", times: 2, mult: 100, split: true, tag: "卡卡罗6·猎杀影" },
+        append: { skill: "z21", times: 2, mult: 100, split: true, coop: true, tag: "卡卡罗6·猎杀影" },
         why: "mingzuo C6「施放重击「死告」时，卡卡罗将会召唤2个猎杀影进行协同攻击，"
           + "每个猎杀影可造成卡卡罗100.00%攻击的导电伤害，此次伤害为共鸣解放伤害」",
       },
     ],
     note: "z21 = 重击「死告」（数据 type 已是「共鸣解放」、castTypes 已是「重击」）→ 追加 2 段直接沿用该技能条，"
-      + "原文的三件事（导电 / 100% / 共鸣解放伤害）全部自动对上。C6 只给「施放时」，无时长与次数上限。",
+      + "原文的三件事（导电 / 100% / 共鸣解放伤害）全部自动对上。C6 只给「施放时」，无时长与次数上限。"
+      // ★ v594（112 号 J-116）：原文还有第四件事「**召唤2个猎杀影进行协同攻击**」——它只针对猎杀影那两段，
+      //   死告本体不是协同 ⇒ 用**段级** `append.coop:true` 声明（技能条 z21 上**不**标 coop，
+      //   否则本体也吃协同加成：`gtgzzq_p5a` 的 onlyCoop +80% 会一起放大 977.69% 那一击）。
+      //   段级 coop 的两个消费者：① `Engine.Damage.hit(opts.coop)` → onlyCoop 生效面；
+      //   ② `TL.record` 的账本 `hits[].coop` → 今汐【韶华共济】的协同桶（+2）。
+      //   ⚠ 边界（本批不做，登记报告）：追加段**不驱动事件级触发**——`TL.triggerBuffs`/`TL.lateTrig`
+      //     跑在本事件命中之前、且首行 `if (ev.auto) return`，追加段没有自己的事件 ⇒
+      //     `onCoopHit`（gtgzzq_p5b 攻击窗）与 `probWin` 的协同暴击账都不会由猎杀影开窗。
+      + " ★ v594（J-116）：猎杀影两段按原文带**段级协同**（`append.coop`），死告本体不标 coop。",
   },
   "凌阳": {
     appfengId: 1104,
@@ -7213,7 +7222,9 @@ window.DATA_RES_GAIN = {
     //   语义：本资源的获取侧「默认打开」→ 轴行「资源」列留空时按自动积累；填了值仍以手填为起点。
     //   运行期仍可用界面勾选 / `setResAutoGlobal(角色, false)` 覆盖（那只是运行时开关，不是数据）。
     auto: true,
-    // 两条独立效果：属性桶（所有有伤害的命中）+ 协同桶（协同/后台命中，ev.auto）
+    // 两条独立效果：属性桶（所有有伤害的命中）+ 协同桶（协同命中）
+    //   ★ v594（112 号 J-114）：协同桶的判据从「`ev.auto`（自动派生命中）」改为**本击的 `coop`**
+    //     （= `sd.coop` 或段级 `append.coop`，由 `TL.record` 落账）—— 与 v589 定下的唯一协同口径对齐。
     rules: [
       { kind: "normal", gain: 1, icd: 3,
         why: "「造成属性伤害时，为今汐提供1点【韶光】，同类属性伤害每3秒可触发1次」" },

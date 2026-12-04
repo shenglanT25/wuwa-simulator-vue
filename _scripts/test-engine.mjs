@@ -38714,6 +38714,243 @@ let c548 = false, n548 = "";
   } catch (e) { n641 = "ERR " + e.message; }
   add("C641", "参考轴54.49s/61.3s已固化且hidden不出现在UI(v593)", c641, n641);
 
+  // ==========================================================================
+  //  C642 · v594（112 号 J-114）：今汐【韶华共济】**协同桶**的判据 = 这一击是不是协同攻击
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1304.json` skill[2] 共鸣回路·万物一心【韶光】）逐字：
+  //    「【韶华共济】**包含两个独立效果**：
+  //       · 造成**属性伤害**时，为今汐提供1点【韶光】，同类属性伤害每3秒可触发1次。
+  //       · **协同攻击**造成伤害时，为今汐提供2点【韶光】，同类属性伤害每3秒可触发1次。」
+  //  ⇒ 协同桶只问「这一击是不是**协同攻击**」（唯一口径 = 技能 `coop` 或 `append.coop` 的段级声明，
+  //    v589 §7.111 定的口径、v594 起把段级也纳进来），**与「是不是自动派的（`auto`）」无关**。
+  //    旧实现 `const coop = !!h.auto;` 两个方向都错（登记 J-114）：
+  //      · 非 auto 协同（维里奈 `r2` 这类手写行）**少算 +1 点档**；
+  //      · auto 非协同（达妮娅蚀域 `r11`、陆·赫斯 followUp）**白拿 +2**。
+  //  判据五组（全部相对量 + 结构留痕，不携带绝对基线）：
+  //    ① 形状与源码锚：`DATA_RES_GAIN.今汐.rules` 仍是两条（normal gain1/icd3、coop gain2/icd3）；
+  //       `resAutoFlush` 的判据读**账本** `coop`（源码必须命中 `const coop = !!h.coop;`），且该函数体内
+  //       不再出现 `h.auto`（判据唯一出处；`auto` 仍留在账本行上供 UI/诊断读）。
+  //    ② 非 auto 协同（维里奈 `r2`）：**两条独立效果叠加** —— 同一行的 `shg` 同时有 `normal/衍射+1`
+  //       与 `coop/衍射+2`（用户 2026-11-17 Q3），池 0→3；消费侧 e42 消耗 3。
+  //       **反向**（现场摘 `r2.coop`）⇒ coop 条目 0、消耗回 1、整轴回落（证明判据承重）。
+  //    ③ auto 非协同（达妮娅 `r31` 派生的蚀域 `r11`，`auto:true` 且原文无「协同」）：**一次都不进协同桶**
+  //       —— trace 里 coop 条目 0、每行只拿属性桶 +1；两个方向同时钉住（`auto===true && coop===false`）：
+  //       `auto` 不许顶替 `coop`（D456/D457）。
+  //    ④ auto 且真协同（折枝 `r1` → 墨鹤 `a11`，`auto:true` + `coop:true`）：**保持原行为**
+  //       （coop 条目 +2、池 3）—— 这一格是 `h.auto` 时代「碰巧对」的唯一一格，换判据后必须照旧进协同桶。
+  //    ⑤ 消费曲线：B2 臂（今汐 e42 连打 4 次）的消耗序列 = `2/0/2/0`（旧判据是 `2/0/4/0`：
+  //       蚀域 6 次 ×+2 白拿的 12 点让第 3 发多吃了 2 层）—— 这一格把「多算」变成可读的差。
+  // ============================================================
+  let c642 = false, n642 = "";
+  try {
+    const o642 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      var bakRA = !!(FEATURES.resAuto && FEATURES.resAuto['今汐']);
+      FEATURES.resAuto['今汐'] = true;
+      function setc(c,o){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o).forEach(function(k){ if(o[k]===undefined) delete e[k]; else e[k]=o[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0],chr:x[1],skill:x[2],mult:null,times:1,res:0,note:''}; }); }
+      function sim(rs){ Mon.resetRun(); var r=runSimulation(mk(rs)); var ra=r.resAuto&&r.resAuto[0];
+        return { cum:+r.cum.toFixed(6), gained:(ra?ra.gained:null), pool:(ra?ra.pool:null),
+          trace: ra?ra.trace.filter(function(t){return t.kind!=='win';}).map(function(t){return t.kind+':'+t.elem+'@'+t.t+'+'+t.add+'='+t.pool;}):[],
+          uses: r.hits.filter(function(h){return h.shgSpend;}).map(function(h){return h.shgSpend.use;}),
+          hits: r.hits.map(function(h){ var d=h.detail||{}; return { t:h.t, chr:chrCN(h.chr), sid:h.sid, auto:!!h.auto, coop:!!h.coop,
+            dm:+((d.dmgMult||0).toFixed(9)), shg:(h.shg||[]).map(function(g){return g.kind+'/'+g.elem+'+'+g.add;}) }; }) };
+      }
+      function team(chrs, rs){
+        var bak = {};
+        chrs.forEach(function(c){ bak[c]=(ECHO_CONFIG[c]===undefined)?null:JSON.stringify(ECHO_CONFIG[c]); setc(c,{set:'none',chain:0}); });
+        var r = sim(rs);
+        chrs.forEach(function(c){ if(bak[c]===null) delete ECHO_CONFIG[c]; else ECHO_CONFIG[c]=JSON.parse(bak[c]); });
+        return r;
+      }
+      var out = {};
+      ['今汐','维里奈','达妮娅','折枝'].forEach(ensureChar);
+      out.rules = ((window.DATA_RES_GAIN||{})['今汐']||{}).rules;
+      out.stack = team(['今汐','维里奈'], [[1,'维里奈','r2'],[5,'今汐','a1']]);
+      out.A = team(['今汐','维里奈'], [[0.5,'今汐','a1'],[1,'维里奈','r2'],[2,'维里奈','r1'],[3,'今汐','e42']]);
+      (function(){ var sk=(SKILLS['维里奈']||[]).filter(function(x){return x.id==='r2';})[0];
+        var save=sk&&sk.coop; if(sk) delete sk.coop;
+        out.Arev = team(['今汐','维里奈'], [[0.5,'今汐','a1'],[1,'维里奈','r2'],[2,'维里奈','r1'],[3,'今汐','e42']]);
+        if(sk) sk.coop=save; })();
+      out.B = team(['今汐','达妮娅'], [[0.5,'今汐','a1'],[1,'达妮娅','r31'],[3,'今汐','e42']]);
+      out.B2 = team(['今汐','达妮娅'], [[0.5,'今汐','a1'],[1,'达妮娅','r31'],[3,'今汐','e42'],[4,'今汐','e42'],[5,'今汐','e42'],[6,'今汐','e42']]);
+      out.D = team(['今汐','折枝'], [[0.5,'今汐','a1'],[1,'折枝','r1'],[3,'今汐','e42']]);
+      FEATURES.resAuto['今汐'] = bakRA;
+      return JSON.stringify(out);
+    })()`));
+    // ① 形状 + 源码锚
+    const rulesOk = Array.isArray(o642.rules) && o642.rules.length === 2
+      && o642.rules[0].kind === 'normal' && Number(o642.rules[0].gain) === 1 && Number(o642.rules[0].icd) === 3
+      && o642.rules[1].kind === 'coop' && Number(o642.rules[1].gain) === 2 && Number(o642.rules[1].icd) === 3;
+    const html642 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const iFn642 = html642.indexOf("function resAutoFlush()");
+    const body642 = iFn642 < 0 ? "" : html642.slice(iFn642, html642.indexOf("\n      }", iFn642));
+    const srcOk = iFn642 > 0
+      && body642.indexOf("const coop = !!h.coop;") >= 0
+      && body642.indexOf("const coop = !!h.auto") < 0;
+    // ② 两条独立效果叠加（同一行）
+    const r2row = o642.stack.hits.filter((h) => h.sid === 'r2')[0] || { shg: [] };
+    const stackOk = r2row.shg.length === 2
+      && r2row.shg.indexOf('normal/衍射+1') >= 0 && r2row.shg.indexOf('coop/衍射+2') >= 0
+      && o642.stack.trace.filter((x) => x.indexOf('coop:') === 0).length === 1
+      && o642.stack.pool === 3;
+    // ②b 消费侧 + 反向
+    const aUse = o642.A.uses.length === 1 ? o642.A.uses[0] : null;
+    const arevUse = o642.Arev.uses.length === 1 ? o642.Arev.uses[0] : null;
+    const aCoopN = o642.A.trace.filter((x) => x.indexOf('coop:') === 0).length;
+    const arevCoopN = o642.Arev.trace.filter((x) => x.indexOf('coop:') === 0).length;
+    const aRevOk = aUse === 3 && arevUse === 1 && aCoopN === 1 && arevCoopN === 0 && o642.A.cum > o642.Arev.cum;
+    // ③ auto 非协同（蚀域 r11）
+    const r11rows = o642.B.hits.filter((h) => h.sid === 'r11');
+    const bCoopN = o642.B.trace.filter((x) => x.indexOf('coop:') === 0).length;
+    const bOk = r11rows.length >= 2 && bCoopN === 0
+      && r11rows.every((h) => h.auto === true && h.coop === false)
+      && r11rows.every((h) => h.shg.every((x) => x.indexOf('normal/') === 0));
+    const b2Uses = o642.B2.uses.join('/');
+    const b2Ok = b2Uses === '2/0/2/0';
+    // ④ auto 且真协同（墨鹤 a11）保持原行为
+    const a11rows = o642.D.hits.filter((h) => h.sid === 'a11');
+    const dCoop = o642.D.trace.filter((x) => x.indexOf('coop:冷凝@') === 0);
+    const dOk = a11rows.length >= 1 && a11rows.every((h) => h.coop === true && h.auto === true)
+      && dCoop.length === 1 && /^coop:冷凝@\d+(\.\d+)?\+2=3$/.test(dCoop[0]);
+    c642 = rulesOk && srcOk && stackOk && aRevOk && bOk && b2Ok && dOk;
+    n642 = "①形状 rules=" + JSON.stringify((o642.rules || []).map((r) => r.kind + '/' + r.gain + '/' + r.icd))
+      + "、源码锚 " + srcOk
+      + "｜②非auto协同(维里奈r2) 该行 shg=" + JSON.stringify(r2row.shg) + "、池 " + o642.stack.pool + "（须 3）"
+      + "｜②b e42 消耗 " + aUse + "（摘 r2.coop → " + arevUse + "）、coop 条目 " + aCoopN + "→" + arevCoopN
+      + "、整轴 " + o642.A.cum + " → " + o642.Arev.cum
+      + "｜③auto非协同(达妮娅蚀域r11) " + r11rows.length + " 行 auto=true/coop=false " + bOk + "、coop 条目 " + bCoopN
+      + "、B2 消耗序列 " + b2Uses + "（旧判据为 2/0/4/0）"
+      + "｜④auto且真协同(墨鹤a11) " + a11rows.length + " 行 coop=true、coop 条目 " + JSON.stringify(dCoop) + "、池 " + o642.D.pool;
+  } catch (e) { n642 = "ERR " + e.message; }
+  add("C642", "韶光协同桶按真协同判(v594/J-114:非auto协同+2/auto非协同不进/auto真协同原行为)", c642, n642);
+
+  // ==========================================================================
+  //  C643 · v594（112 号 J-116）：卡卡罗 C6【最后通牒】的 2 个猎杀影 = **段级协同**
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1301.json` mingzuo C6）逐字：
+  //    「施放重击「死告」时，卡卡罗将会**召唤2个猎杀影进行协同攻击**，
+  //      每个猎杀影可造成卡卡罗100.00%攻击的导电伤害，此次伤害为共鸣解放伤害。」
+  //  ⇒ 「协同」这四个字只落在**猎杀影那两段**上，**死告本体不是协同**。旧实现借 `z21` 的技能条
+  //    （`append:{skill:"z21"}`）⇒ 这两段既不吃 `onlyCoop`（gtgzzq_p5a 协同 +80%），也不进【韶光】协同桶；
+  //    若反过来把 `coop` 标在技能条上，977.69% 的死告本体会一起 +80%（本项 ②b 就是这个缺陷的现场）。
+  //  ⇒ 本批给 append 规格加**段级** `coop`（引擎：`_afterRules` 透传 → `Engine.Damage.hit(opts.coop)` 的
+  //    onlyCoop 判据 + `TL.record` 的账本 `coop`）。
+  //  判据六组（相对量；不含绝对基线）：
+  //    ① 形状：`DATA_STATES['卡卡罗'].rules` 的 C6 条 = `on:"hit"/phase:"after"/chainMin:6`、
+  //       `append:{skill:"z21", times:2, mult:100, split:true, **coop:true**}`；
+  //       **z21 技能条本身没有 `coop`**（`DATA_SKILLS_DB` 与运行时 `SKILLS` 两路都是 false）——
+  //       这是「本体不许被标成协同」的结构证据。
+  //    ② 逐击：链 6 穿/不穿 gtgzzq 两臂 —— **死告本体 Δdm == 0**、**两段猎杀影逐段 Δdm == +0.80**
+  //       （onlyCoop 走增伤区加算，不是 ×1.8），账本 `coop` 标志 = [false,true,true]。
+  //    ③ 链门：链 0 ⇒ 只有死告本体 1 行（C6 条款不成立）。
+  //    ④ 【韶光】协同桶（与 C642 的判据联通）：卡卡罗 `z21` + 今汐在队 ⇒ 猎杀影那一段给
+  //       `coop/导电+2`（池 2→4）；**反向**摘 `append.coop` ⇒ 回落到 2（逐位）。
+  //    ⑤ 反向（穿 gtgzzq）：摘 `append.coop` ⇒ 两段猎杀影不再带 p5a、逐段 dm 与「不穿套装」逐位相同、
+  //       账本 `coop` 全员 false。
+  //    ⑥ 缺陷对照 ②b：现场把 `coop` 误标到 z21 技能条上 ⇒ **死告本体**也吃 +0.80（Δdm == 0.80）——
+  //       这就是「为什么必须做段级、不许标技能条」的实证。
+  //    ⚠ 已登记边界（**不是**通过项）：追加段没有自己的事件 ⇒ 不驱动 `onCoopHit`（gtgzzq_p5b 攻击窗）
+  //      与 `probWin` 的协同暴击账；本项 ② 顺手把「两段猎杀影都不带 p5b」钉成现状，将来若补事件级触发要同批改口。
+  // ============================================================
+  let c643 = false, n643 = "";
+  try {
+    const o643 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      var bakRA = !!(FEATURES.resAuto && FEATURES.resAuto['今汐']);
+      FEATURES.resAuto['今汐'] = true;
+      function setc(c,o){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o).forEach(function(k){ if(o[k]===undefined) delete e[k]; else e[k]=o[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0],chr:x[1],skill:x[2],mult:null,times:1,res:0,note:''}; }); }
+      function sim(rs){ Mon.resetRun(); var r=runSimulation(mk(rs)); var ra=r.resAuto&&r.resAuto[0];
+        return { cum:+r.cum.toFixed(6), pool:(ra?ra.pool:null),
+          trace: ra?ra.trace.filter(function(t){return t.kind!=='win';}).map(function(t){return t.kind+':'+t.elem+'@'+t.t+'+'+t.add+'='+t.pool;}):[],
+          hits: r.hits.map(function(h){ var d=h.detail||{}; return { t:h.t, sid:h.sid, auto:!!h.auto, coop:!!h.coop, seg:!!h.mechAppend,
+            dm:+((d.dmgMult||0).toFixed(9)), dmg:+h.dmg.toFixed(6),
+            p5a:(h.buffIds||[]).indexOf('gtgzzq_p5a')>=0, p5b:(h.buffIds||[]).indexOf('gtgzzq_p5b')>=0,
+            shg:(h.shg||[]).map(function(g){return g.kind+'/'+g.elem+'+'+g.add;}) }; }) };
+      }
+      function team(chrs, rs, cfg){
+        var bak = {};
+        chrs.forEach(function(c){ bak[c]=(ECHO_CONFIG[c]===undefined)?null:JSON.stringify(ECHO_CONFIG[c]); setc(c,cfg); });
+        var r = sim(rs);
+        chrs.forEach(function(c){ if(bak[c]===null) delete ECHO_CONFIG[c]; else ECHO_CONFIG[c]=JSON.parse(bak[c]); });
+        return r;
+      }
+      var out = {};
+      ['卡卡罗','今汐'].forEach(ensureChar);
+      var rule = (DATA_STATES['卡卡罗'].rules||[]).filter(function(r){ return r.append && r.append.skill==='z21'; })[0] || null;
+      out.rule = rule ? { on:rule.on, phase:rule.phase, chainMin:rule.chainMin,
+        append:{ skill:rule.append.skill, times:rule.append.times, mult:rule.append.mult, split:!!rule.append.split,
+                 coop:!!rule.append.coop, tag:rule.append.tag } } : null;
+      var dbz = (window.DATA_SKILLS_DB['卡卡罗']||[]).filter(function(s){return s.code==='z21';})[0] || {};
+      var skz = (SKILLS['卡卡罗']||[]).filter(function(s){return s.id==='z21';})[0] || {};
+      out.z21 = { dbCoop:!!dbz.coop, skCoop:!!skz.coop, type:dbz.type, cast:(dbz.castTypes||[]).join('/'), mult:dbz.mult };
+      var AX = [[1,'卡卡罗','z21'],[2,'卡卡罗','z01']];
+      out.base = team(['卡卡罗'], AX, {set:'none',chain:6});
+      out.gtg  = team(['卡卡罗'], AX, {set:'gtgzzq',chain:6});
+      out.c0   = team(['卡卡罗'], AX, {set:'gtgzzq',chain:0});
+      (function(){ var sk=(SKILLS['卡卡罗']||[]).filter(function(x){return x.id==='z21';})[0];
+        sk.coop = true; out.wrongBody = team(['卡卡罗'], AX, {set:'gtgzzq',chain:6}); delete sk.coop; })();
+      (function(){ var ap=DATA_STATES['卡卡罗'].rules[0].append; var save=ap.coop; delete ap.coop;
+        out.gtgNoCoop = team(['卡卡罗'], AX, {set:'gtgzzq',chain:6}); ap.coop=save; })();
+      var AXJ = [[0.2,'今汐','a1'],[1,'卡卡罗','z21'],[5,'今汐','a1']];
+      out.jin = team(['卡卡罗','今汐'], AXJ, {set:'none',chain:6});
+      (function(){ var ap=DATA_STATES['卡卡罗'].rules[0].append; var save=ap.coop; delete ap.coop;
+        out.jinNoCoop = team(['卡卡罗','今汐'], AXJ, {set:'none',chain:6}); ap.coop=save; })();
+      FEATURES.resAuto['今汐'] = bakRA;
+      return JSON.stringify(out);
+    })()`));
+    // ① 形状
+    const ap = (o643.rule || {}).append || {};
+    const shapeOk = !!o643.rule && o643.rule.on === 'hit' && o643.rule.phase === 'after' && o643.rule.chainMin === 6
+      && ap.skill === 'z21' && Number(ap.times) === 2 && Number(ap.mult) === 100 && ap.split === true && ap.coop === true
+      && o643.z21.dbCoop === false && o643.z21.skCoop === false
+      && o643.z21.type === '共鸣解放' && o643.z21.cast === '重击';
+    // ② 逐击（本体 0 / 两段 +0.80）
+    //   ★ 段按 `mechAppend` 认（追加段在账本上的标记），**不能**按 `coop` 认 —— 两臂的追加段都带
+    //     `coop:true`（段级声明与穿不穿套装无关），按 coop 认会得到空集（首版就这么踩了）。
+    const body = o643.gtg.hits.filter((h) => h.sid === 'z21' && h.seg === false)[0] || {};
+    const body0 = o643.base.hits.filter((h) => h.sid === 'z21' && h.seg === false)[0] || {};
+    const segG = o643.gtg.hits.filter((h) => h.seg === true);
+    const segB = o643.base.hits.filter((h) => h.seg === true);
+    const bodyDm = +(body.dm - body0.dm).toFixed(9);
+    const segDiffs = segG.map((h, i) => +(h.dm - ((segB[i] || {}).dm || 0)).toFixed(9));
+    const perHitOk = segG.length === 2 && segB.length === 2 && o643.base.hits.length === o643.gtg.hits.length
+      && Math.abs(bodyDm) < 1e-9 && body.p5a === false
+      && segDiffs.length === 2 && segDiffs.every((d) => Math.abs(d - 0.80) < 1e-9)
+      && segG.every((h) => h.p5a === true && h.auto === false)
+      && segG.every((h) => h.p5b === false);
+    // ③ 链门：链 0 ⇒ 只有死告本体（z01 那一行是另一条轴行，只数 z21 与追加段）
+    const z21c0 = o643.c0.hits.filter((h) => h.sid === 'z21');
+    const c0Ok = z21c0.length === 1 && o643.c0.hits.filter((h) => h.seg === true).length === 0
+      && z21c0[0].coop === false;
+    // ④ 韶光协同桶
+    const jinCoop = o643.jin.trace.filter((x) => x.indexOf('coop:导电@') === 0);
+    const jinNoCoop = o643.jinNoCoop.trace.filter((x) => x.indexOf('coop:') === 0);
+    const jinOk = jinCoop.length === 1 && jinNoCoop.length === 0
+      && o643.jin.pool === 4 && o643.jinNoCoop.pool === 2
+      && o643.jin.hits.filter((h) => h.coop === true).length === 2
+      && o643.jinNoCoop.hits.filter((h) => h.coop === true).length === 0;
+    // ⑤ 反向（穿套装）
+    const segN = o643.gtgNoCoop.hits.filter((h) => h.seg === true);
+    const revOk = segN.length === 2
+      && segN.every((h, i) => Math.abs(h.dm - ((segB[i] || {}).dm || 0)) < 1e-9 && h.p5a === false)
+      && o643.gtgNoCoop.hits.every((h) => h.coop === false);
+    // ⑥ 缺陷对照：把 coop 标在技能条上 ⇒ 本体也 +0.80
+    const wBody = o643.wrongBody.hits.filter((h) => h.sid === 'z21')[0] || {};
+    const wrongDm = +(wBody.dm - body0.dm).toFixed(9);
+    const wrongOk = Math.abs(wrongDm - 0.80) < 1e-9 && wBody.p5a === true;
+    c643 = shapeOk && perHitOk && c0Ok && jinOk && revOk && wrongOk;
+    n643 = "①形状 " + JSON.stringify(o643.rule) + "、z21 两路 coop=" + [o643.z21.dbCoop, o643.z21.skCoop].join('/') + "（须 false/false）"
+      + "、type=" + o643.z21.type + "/cast=" + o643.z21.cast
+      + "｜②逐击 本体 dm " + body0.dm + "→" + body.dm + "（Δ " + bodyDm + "，须 0）、两段猎杀影 dm " + JSON.stringify(segB.map((h) => h.dm)) + "→" + JSON.stringify(segG.map((h) => h.dm)) + "（Δ " + JSON.stringify(segDiffs) + "，须全 0.8）、coop 标志 " + JSON.stringify(o643.gtg.hits.map((h) => h.coop))
+      + "｜③链0 死告 " + z21c0.length + " 行、追加段 " + o643.c0.hits.filter((h) => h.seg === true).length + " 段"
+      + "｜④韶光 池 " + o643.jin.pool + "（摘 append.coop → " + o643.jinNoCoop.pool + "）、coop 条目 " + JSON.stringify(jinCoop)
+      + "｜⑤反向摘 append.coop：两段 dm " + JSON.stringify(segN.map((h) => h.dm)) + "（== 不穿套装 " + JSON.stringify(segB.map((h) => h.dm)) + "）、coop 全 false " + o643.gtgNoCoop.hits.every((h) => h.coop === false)
+      + "｜⑥缺陷对照 把 coop 标 z21 技能条 ⇒ 本体 Δdm " + wrongDm + "（须 0.8：这就是本批不做技能条标注的原因）";
+  } catch (e) { n643 = "ERR " + e.message; }
+  add("C643", "卡卡罗C6猎杀影=段级协同(v594/J-116:两段+0.8/本体0/韶光+2/z21不标coop)", c643, n643);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
