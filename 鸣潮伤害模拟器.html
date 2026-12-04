@@ -7496,11 +7496,22 @@
         // onlySkills = 该 buff 只对指定技能生效（与 skills=触发条件 区分）
         if (b.onlySkills && b.onlySkills.indexOf(sid) < 0) continue;
         // 前台/后台区分：后台伤害（协同攻击等）吃不到"仅登场角色"类 buff
-        if (sd.backstage && b.scope === "onfield") continue;
+        // ★ v583（112 号 J-113）：`presence:"wearer"` —— 这类条目的「在场/不在场」按**这一拍真的谁在场**判，
+        //   不再用 `sd.backstage` 顶替。在场者由调用方经 `opts.onfieldChr` 传进来（`runSimulation` 里：
+        //   手写轴行的施放者 / 自动派生命中 = 上一行动行的角色）；没有该值（补算循环、同奏延奏插入行等）
+        //   时**退回旧口径** `!sd.backstage`（v385 Q6），行为一位不变。
+        //   为什么要它：琼枝冰绡的「**自身在场时**普攻+12%×3」与「自身**不在场时**普攻+52%/27s」是同一条原文的两半，
+        //   而墨鹤（`backstage:true`）在折枝自己行动的那几拍里**她本人在场** —— 旧口径把「招式的 backstage」
+        //   当成了「人的不在场」，两半都落空（v581 §7.103 附 / J-113）。
+        const _onFieldNow = (b.presence === "wearer" && opts && opts.onfieldChr)
+          ? chrSame(opts.onfieldChr, b.owner || chr)
+          : !sd.backstage;
+        if (b.scope === "onfield" && !_onFieldNow) continue;
         // ★ v385 B8补丁批 Q6：scope:"backstage" —— 只给「后台/协同」造成的伤害（原文「自身不在场时」）。
         //   与上面的 scope:"onfield" 是镜像判据：引擎没有独立的在场/不在场时钟，
         //   统一用 `sd.backstage`（协同/后台伤害）代表「不在场」，这是就近代口径（见 55 号报告 §Q6）。
-        if (!sd.backstage && b.scope === "backstage") continue;
+        //   ★ v583：带 `presence:"wearer"` 的条目改由上一行那个 `_onFieldNow` 判（见注释）。
+        if (b.scope === "backstage" && _onFieldNow) continue;
         // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
         if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
         // 武器谐振归属 + forChr：★ v478（112 号 J-35）两条**受益面**判据合成唯一出处
@@ -9806,6 +9817,9 @@
         return { mode: r.wide ? "广域" : "基准", jing: r.jing, xiang: r.xiang, z11: r.z11, z21: r.z21, blocked: r.blocked, wideUntil: r.wideUntil };
       };
       let prevChr = null;
+      // ★ v583（112 号 J-113）：上一行动行的角色 = 「谁还在场上」。自动派生命中（协同/后台）读它判在场/离场，
+      //   与 `prevChr`（同奏切人用，含自动行）分开：那一位要的是「上一次换人」，这一位要的是「上一次有人行动」。
+      let _onfieldNow = null;
       // ★ v489（112 号 J-2）：本事件「收盾者」清单（`null` = 本事件没有护盾事件）——
       //   两处护盾写入点（自身 `shieldOnHit` / 技能盾 `DATA_SHIELD_GRANT`）各标一次，派发在
       //   `auto_shield_*` 条目写完之后（唯一调用点，见下方 `Mech.onShield`）。
@@ -9840,6 +9854,16 @@
       for (const ev of fullAxis) {
         // v356 逐条 buff 三态：本行强制生效 / 强制不触发（缺省自动）
         const _bs3 = (ev.buffStates && typeof ev.buffStates === "object") ? ev.buffStates : {};
+        // ★ v583（112 号 J-113）：本拍的「在场者」—— 手写轴行的施放者就是在场者；自动派生命中
+        //   （墨鹤 / 水母 / 追伤契约 / 蚀域等）不是有人在行动，**在场者 = 上一行动行的角色**。
+        //   只有 `presence:"wearer"` 的条目读这个值（目前 = 琼枝冰绡 `reso.dyn` 的两半），
+        //   其余全部条目照旧读 `sd.backstage`（v385 Q6），数字一位不变。更新放在**本行命中之前**：
+        //   非自动行当场就是「刚刚登场的那位」，自动行沿用上一行留下的人。
+        _hitOpts.onfieldChr = ev.auto ? _onfieldNow : ev.chr;
+        //   ★ 延奏技能的**那一行本人**也按「在场」算（她在施放），但**这一行之后她就不在场了** ——
+        //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
+        //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
+        if (!ev.auto) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
         const _onIds3 = [], _offIds3 = [];
         for (const _bid3 in _bs3) {
           if (_bs3[_bid3] === "on") _onIds3.push(_bid3);
@@ -10449,7 +10473,9 @@
               name: _w.wpName + "·" + (_d.onCast || "") + "后普攻+" + (Number(_d.per) * 100).toFixed(0) + "%×" + _w.stacks.length + "层(在场时)",
               zone: _d.zone || "skill", type: _d.type || null,
               value: Number(_d.per) * _w.stacks.length,
-              scope: "onfield", start: _lastS, end: _lastS + _sdur, owner: _w.key, who: _w.cn
+              // ★ v583（112 号 J-113）：`presence:"wearer"` —— 原文「**自身在场时**」按这一拍真的谁在场判
+              //   （穿戴者本人行动 / 队友行动中时她不在场），不再拿 `sd.backstage` 顶替「不在场」。
+              scope: "onfield", presence: "wearer", start: _lastS, end: _lastS + _sdur, owner: _w.key, who: _w.cn
             });
           } else if (buffMap.has("wp_dyn_on_" + _w.key)) buffMap.delete("wp_dyn_on_" + _w.key);
           if (_w.offUntil > _tD) {
@@ -10457,7 +10483,8 @@
               id: "wp_dyn_off_" + _w.key,
               name: _w.wpName + "·延奏后不在场普攻+" + (Number(_d.offValue) * 100).toFixed(0) + "%",
               zone: _d.zone || "skill", type: _d.type || null, value: Number(_d.offValue),
-              scope: "backstage", start: _w.offStart, end: _w.offUntil, owner: _w.key, who: _w.cn
+              // ★ v583：镜像的另一半（原文「自身**不在场时**」）用同一枚判据 —— 判据同源才不会被两套口径撕开
+              scope: "backstage", presence: "wearer", start: _w.offStart, end: _w.offUntil, owner: _w.key, who: _w.cn
             });
           } else if (buffMap.has("wp_dyn_off_" + _w.key)) buffMap.delete("wp_dyn_off_" + _w.key);
         }

@@ -246,8 +246,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 236381,
-  "cumRaw": 236380.726,
+  "cum": 243608,
+  "cumRaw": 243608.149,
   "hits": [
    {
     "sid": "r1",
@@ -336,12 +336,13 @@
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 4629.651,
+    "dmg": 5074.097,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c3_atk"
     ]
    },
@@ -360,24 +361,26 @@
    {
     "sid": "a11",
     "idx": 11,
-    "dmg": 4629.651,
+    "dmg": 5074.097,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c3_atk"
     ]
    },
    {
     "sid": "a11",
     "idx": 12,
-    "dmg": 4629.651,
+    "dmg": 5074.097,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c3_atk"
     ]
    },
@@ -396,12 +399,13 @@
    {
     "sid": "a11",
     "idx": 14,
-    "dmg": 4629.651,
+    "dmg": 5074.097,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c3_atk"
     ]
    },
@@ -420,12 +424,13 @@
    {
     "sid": "a11",
     "idx": 16,
-    "dmg": 4975.727,
+    "dmg": 5692.231,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c3_atk",
      "zhe_huihao_atk"
     ]
@@ -449,13 +454,14 @@
    {
     "sid": "a11",
     "idx": 18,
-    "dmg": 5872.59,
+    "dmg": 6661.446,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -481,12 +487,13 @@
    {
     "sid": "a11",
     "idx": 20,
-    "dmg": 5872.59,
+    "dmg": 6661.446,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -511,12 +518,13 @@
    {
     "sid": "a11",
     "idx": 22,
-    "dmg": 5872.59,
+    "dmg": 6398.494,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -541,12 +549,13 @@
    {
     "sid": "a11",
     "idx": 24,
-    "dmg": 5872.59,
+    "dmg": 6398.494,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -571,12 +580,13 @@
    {
     "sid": "a11",
     "idx": 26,
-    "dmg": 5872.59,
+    "dmg": 6661.446,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -601,12 +611,13 @@
    {
     "sid": "a11",
     "idx": 28,
-    "dmg": 5872.59,
+    "dmg": 6398.494,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -631,12 +642,13 @@
    {
     "sid": "a11",
     "idx": 30,
-    "dmg": 5872.59,
+    "dmg": 6135.542,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -646,12 +658,13 @@
    {
     "sid": "a11",
     "idx": 31,
-    "dmg": 5872.59,
+    "dmg": 6135.542,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",
@@ -661,12 +674,13 @@
    {
     "sid": "a11",
     "idx": 32,
-    "dmg": 5872.59,
+    "dmg": 6135.542,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_e21_pugong",

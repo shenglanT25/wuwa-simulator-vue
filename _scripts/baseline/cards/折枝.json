@@ -5,13 +5,13 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-12-04T12:10:49.124Z",
+ "generatedAt": "2026-12-04T12:28:00.495Z",
  "engine": {
-  "git": "03bcf34",
+  "git": "dcc5dcf",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "f727a2f6fb17a2a1687fbdb8858747048590068040a575f1300d2c61ed0be1bc",
+  "htmlSha": "cca6ba1500559b6b9f6755566cffac4eeac35331b4266550bd34848aed1c840f",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",

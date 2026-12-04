@@ -246,8 +246,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 202068,
-  "cumRaw": 202068.083,
+  "cum": 208009,
+  "cumRaw": 208009.461,
   "hits": [
    {
     "sid": "r1",
@@ -335,12 +335,13 @@
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 4135.256,
+    "dmg": 4532.241,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
-     "wp:zhe:top:atk"
+     "wp:zhe:top:atk",
+     "wp_dyn_on_折枝"
     ]
    },
    {
@@ -357,23 +358,25 @@
    {
     "sid": "a11",
     "idx": 11,
-    "dmg": 4135.256,
+    "dmg": 4532.241,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
-     "wp:zhe:top:atk"
+     "wp:zhe:top:atk",
+     "wp_dyn_on_折枝"
     ]
    },
    {
     "sid": "a11",
     "idx": 12,
-    "dmg": 4135.256,
+    "dmg": 4532.241,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
-     "wp:zhe:top:atk"
+     "wp:zhe:top:atk",
+     "wp_dyn_on_折枝"
     ]
    },
    {
@@ -390,12 +393,13 @@
    {
     "sid": "a11",
     "idx": 14,
-    "dmg": 4135.256,
+    "dmg": 4532.241,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
-     "wp:zhe:top:atk"
+     "wp:zhe:top:atk",
+     "wp_dyn_on_折枝"
     ]
    },
    {
@@ -412,12 +416,13 @@
    {
     "sid": "a11",
     "idx": 16,
-    "dmg": 4234.135,
+    "dmg": 4843.851,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_huihao_atk"
     ]
    },
@@ -437,12 +442,13 @@
    {
     "sid": "a11",
     "idx": 18,
-    "dmg": 4644.991,
+    "dmg": 5268.945,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -463,12 +469,13 @@
    {
     "sid": "a11",
     "idx": 20,
-    "dmg": 4644.991,
+    "dmg": 5268.945,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -489,12 +496,13 @@
    {
     "sid": "a11",
     "idx": 22,
-    "dmg": 4644.991,
+    "dmg": 5060.96,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -515,12 +523,13 @@
    {
     "sid": "a11",
     "idx": 24,
-    "dmg": 4644.991,
+    "dmg": 5060.96,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -541,12 +550,13 @@
    {
     "sid": "a11",
     "idx": 26,
-    "dmg": 4644.991,
+    "dmg": 5268.945,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -567,12 +577,13 @@
    {
     "sid": "a11",
     "idx": 28,
-    "dmg": 4644.991,
+    "dmg": 5060.96,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -593,12 +604,13 @@
    {
     "sid": "a11",
     "idx": 30,
-    "dmg": 4644.991,
+    "dmg": 4852.976,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -606,12 +618,13 @@
    {
     "sid": "a11",
     "idx": 31,
-    "dmg": 4644.991,
+    "dmg": 4852.976,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -619,12 +632,13 @@
    {
     "sid": "a11",
     "idx": 32,
-    "dmg": 4644.991,
+    "dmg": 4852.976,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
+     "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]

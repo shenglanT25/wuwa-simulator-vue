@@ -265,7 +265,16 @@ const BASELINE = {
   //          **没有一记「告解态的 r1」** —— 唯一那记 `r1`@t=0.18 排在进入告解的 `e11`@t=0.18 **之前**
   //          （实测 67 行逐位相同）。她的卡网侧变化由 `rotation/菲比.r1confess@c0` / `.r1atone@c0` 那一对守。
   //   ⇒ **三条贡献相加 −116,366.0975085716 + −20,423.7490523695 + 0 = −136,789.8465609411 = 总差**（逐位相同）。
-  plan_jin: 1089427,
+  // v583（2026-12-04）基线改口：plan_jin 1,089,426.575757075 → **1,091,340.87…**（⇒ 常量 1091341，+1,914）。
+  //   ★ 授权口径：数字助理 20:22 派单「折枝武器的普攻，折枝没吃到」查到底 —— 证据明确（原文「**自身在场时**」）
+  //     且改动集中（一处 presence 判据），落地有证据的修复（112 号 J-113）。
+  //   唯一贡献：琼枝冰绡 `reso.dyn` 的**在场半**（12%×层，skill/普攻桶）开始落在「折枝本人在场那几拍」触发/发出的
+  //     墨鹤上；同一判据的镜像（**不在场半** 52%）同时把「延奏之后、折枝回场之前」的协同判给 52% ——
+  //     两半互斥、判据同源。逐位核对（`.jxai\tmp\v583\plan-before/after.json` 两臂 71 行逐行比）：
+  //     **差异正好 5 行，全是 a11（墨鹤）**（t=9.4 / 15.8 / 16.8 / 18.8 / 19.8，+7.06% / +14.12% / +21.18% 三档
+  //     ＝ 1/2/3 层），合计 **+1,914.644023**；其余 66 行逐位不动，命中行数 **71 一位不动**（只改乘区，不增删命中）。
+  //     （今折守轴里折枝没有延奏行 ⇒ 52% 那半一次也没开，所以不存在负向行。）
+  plan_jin: 1091341,
   // v503（2026-12-02）基线改口：plan_zanfei 2,339,257.704993412 → 2,298,012.xxx（⇒ 常量 2298013）。
   //   ★ 授权口径：Wu 2026-12-02「修赞妮、核光主，证实缺失才补」。
   //   两条贡献：
@@ -8166,6 +8175,9 @@ export async function runAll() {
   //     施放延奏技能时，**若已累计3层效果**，则移除全部层数，使自身**不在场时**普攻伤害加成提升52%，持续27秒。」
   //   守：① 1 层 12% / 2 层 24% / 3 层 36%（此前是写死 36%）
   //       ② 墨鹤（后台/协同伤害）**吃不到** 12%/层（此前白吃 36%）
+//          ★ v583（112 号 J-113）改口：在场半改按「这一拍真的谁在场」判（`presence:"wearer"`）——
+//            折枝**自己在场**那几拍触发的墨鹤**应当**吃 12%/层（原文「自身在场时」），今汐在场时触发的不吃；
+//            本项守「同一时刻按轴序」这一格：7 只里**恰好 1 只**吃（今汐入场行同刻、排在它之前的那只）。
   //       ③ 延奏时不足 3 层 → 不给 52%；累计 3 层 → 给，且给完清零、只作用于后台伤害
   let c277 = false, n277 = "";
   try {
@@ -8203,7 +8215,7 @@ export async function runAll() {
       cfg.weaponName = bakW;
       return JSON.stringify({
         base0:base0, s1:s1, s2:s2, s3:s3, s4:s4, exp:exp,
-        mh:mh.length, mhOn:mhOn,
+        mh:mh.length, mhOn:mhOn, mhRows: mh.map(function(x){ return [x.t, x.ids]; }),
         off1: off1.map(function(x){ return x.ids; }),
         off3: off3.map(function(x){ return x.ids; }),
         after: after.filter(function(x){ return x.sid==='a01' && x.chr==='折枝'; }).map(function(x){ return x.ids; })
@@ -8215,14 +8227,18 @@ export async function runAll() {
       && hasVal(o.s4, 'wp_dyn_on_') && !hasVal(o.exp, 'wp_dyn_on_')
       && !hasVal(o.base0, 'wp_dyn_on_')
       && d(o.s1) > d(o.base0) && d(o.s2) > d(o.s1) && d(o.s3) > d(o.s2) && Math.abs(d(o.s4) - d(o.s3)) < 1e-6
-      && o.mh > 0 && o.mhOn === 0
+      // ★ v583（112 号 J-113）：琼枝冰绡的在场半改按「这一拍真的谁在场」判：
+      //   今汐入场那一行之前（同刻先排的）那一只墨鹤仍算「折枝在场」⇒ 吃 on 半；其余 6 只不吃。
+      && o.mh === 7 && o.mhOn === 1 && o.mhRows[0][1].length === 1
+      && o.mhRows.slice(1).every(function(r){ return r[1].length === 0; })
       && o.off1.length > 0 && o.off1.every(a => !a.some(x => x.indexOf('wp_dyn_off_') === 0))
       && o.off3.length > 0 && o.off3[0].some(x => x.indexOf('wp_dyn_off_') === 0)
       && o.after.length > 0 && o.after[0].some(x => x.indexOf('wp_dyn_on_') === 0);
     n277 = "①在场 12%/层（折枝 a01）：0 层 " + (o.base0 && o.base0.dmg) + "（无条目 " + JSON.stringify(o.base0 && o.base0.ids) + "）"
       + " → 1 层 " + (o.s1 && o.s1.dmg) + " → 2 层 " + (o.s2 && o.s2.dmg) + " → 3 层 " + (o.s3 && o.s3.dmg)
       + " → 4 次叠加仍 " + (o.s4 && o.s4.dmg) + "（上限 3 ✓）｜6 秒后过期 " + JSON.stringify(o.exp && o.exp.ids)
-      + "｜②墨鹤（后台普攻）" + o.mh + " 只，吃到 12%/层 的 = " + o.mhOn + "（应为 0 ✓）"
+      + "｜②墨鹤（后台普攻）" + o.mh + " 只，吃到 12%/层 的 = " + o.mhOn + "（须 1：只有与今汐入场同刻、轴序在前的那一只——那一刻她还在场；其余 6 只须 0）"
+      + "｜②明细 " + JSON.stringify(o.mhRows)
       + "｜③延奏时只有 1 层 → 墨鹤 " + JSON.stringify(o.off1) + "（不给 52% ✓）"
       + "｜累计 3 层后延奏 → 墨鹤 " + JSON.stringify(o.off3) + "（给 52% ✓）"
       + "｜延奏后再叠层：a01 " + JSON.stringify(o.after) + "（层数已清零，重新从 1 层算 ✓）";
@@ -8976,15 +8992,19 @@ export async function runAll() {
     }
     const has1 = gaps.some(g => Math.abs(g - 1) < 1e-6);
     c290 = o.defOn === true
-      && o.off.kpi === 719428 && o.off.n === 0
+      && o.off.kpi === 721343 && o.off.n === 0
       && o.on.kpi === BASELINE.plan_jin && o.on.spends[0] === 41 && o.on.spends[1] === 37 && o.on.maxPool <= 50
-      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 861735
+      && o.noWin.spends[0] === 17 && o.noWin.spends[1] === 13 && o.noWin.kpi === 863650
       && o.badIcd.spends[0] === 50 && o.badIcd.spends[1] === 50 && o.badIcd.maxPool === 50 && o.badIcd.full > 0
-      && o.badIcd.kpi === 1193785 && has1;
+      && o.badIcd.kpi === 1195700 && has1;
     // ★ v468（112 号 §7.3-①）：`jin_set5` 摘掉 `team:true`（原文只给使用者自己）后，今折守轴上
     //   **守岸人的 5 行**（e01/e11/e21/e31/e41，`dmgMult` 1.9 → 1.6）各掉一截 ⇒ 本项四个变体 KPI 同步下移，
     //   层数 / 驭时窗口 / 池峰值 / 满池丢弃次数**一位没变**（这条改动不碰资源系统）：
     //     上一档 721344 / 1091342 / 863651 / 1195701 → 本档 **719428 / 1089427 / 861735 / 1193785**
+  //   ★ v583（112 号 J-113）：琼枝冰绡两半改按「这一拍谁在场」判（presence:wearer）⇒ 今折守轴 5 行墨鹤
+  //     各涨 7.06%/14.12%/21.18% ⇒ 四个变体同步 +1,914.64（**层数 / 驭时窗口 / 池峰值 / 满池丢弃一位没变**，
+  //     这条改动不碰资源系统）：**719428 / 1089427 / 861735 / 1193785 → 721343 / 1091341 / 863650 / 1195700**
+  //     （`on.kpi` 仍现读 `BASELINE.plan_jin`，另三个是派生值、实测钉住）。
     //   ★ 其中 `on.kpi` 从 v468 起**现读 `BASELINE.plan_jin`**（它本来就等于基线，别再手抄一份 —— D216）；
     //     另三个是「同一条轴换资源口径」的派生值，不是基线副本，只能实测后钉住。
     // v393 B12-D：四个 KPI 再随「守岸人 r01 治疗 10 跳」下移 −4,769.670（同一条今折守轴、层数与驭时窗口一位没变）——
@@ -9138,7 +9158,7 @@ export async function runAll() {
     })()`));
     // v390 B12：手填/自动两种口径的 KPI 同步上移（同一条今折守轴）：1183835 → 1200471
     //   （折枝 bAtk12%+bCrit8%、守岸人 bLife12%；层数 use/maxPool 与「手填优先」判据一位没变）
-    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1193785
+    c291 = o.manualKpi === o.offManualKpi && o.manualKpi === 1195700
       && o.manualSpend.length === 2 && o.manualSpend.every(s => s.use === 50 && s.manual === true)
       && o.mixSpend.length === 2 && o.mixSpend[0].use === 30 && o.mixSpend[0].manual === true
       && o.mixSpend[1].manual === false && o.mixSpend[1].use === 37
@@ -36267,6 +36287,90 @@ ${INJ}
       + "｜④折枝不穿 gtgzzq 带 " + a11Own.filter((h) => has470(h, SKU)).length + "（须 0）、队友穿带 " + a11Mate.filter((h) => has470(h, SKU)).length + "（须 0）";
   } catch (e) { n624 = "ERR " + e.message; }
   add("C624", "gtgzzq_p5a=高天共奏5件套协同攻击伤害+80%(v582:onlyCoop=原文协同技能/增伤区加算非×1.8/本人穿)", c624, n624);
+// 草稿：C625（插入 test-engine.mjs，C624 之后）
+  // ============================================================
+  //  C625 · v583（112 号 §7.104 / J-113）：琼枝冰绡 `reso.dyn` 两半的「在场 / 不在场」判据
+  //    原文（`data\武器-数据.js` `琼枝冰绡` `reso[n].dyn`，逐字）：
+  //      「攻击提升12%。施放共鸣技能时，**自身在场时**普攻伤害加成提升12%，可叠加3层，持续6秒。
+  //        施放延奏技能时，**若已累计3层效果**，则移除全部层数，使自身**不在场时**普攻伤害加成提升52%，持续27秒。」
+  //    ★ v385 Q6 的旧口径拿 `sd.backstage` 顶替「不在场」⇒ 墨鹤（backstage）**两半都落空**（v581 §7.103 附）。
+  //      本批新增 `presence:"wearer"`：按**这一拍真的谁在场**判 —— 在场者 = 手写轴行的施放者；
+  //      自动派生命中 = 上一行动行的角色；**延奏行之后 = 无人**（她已离场，下一位还没登场）。
+  //    ★ 判据四件（每条都能被打红）：
+  //      ① 直调门：同一枚 `scope:"onfield"` 条目，带 `presence` 时 onfieldChr=她 ⇒ 生效、=队友 ⇒ 不生效；
+  //         不带 `presence` 时退回旧口径（a11 是 backstage ⇒ 不生效）。
+  //      ② 真实轴（她自己在场那几拍）：墨鹤带 `wp_dyn_on_折枝`，且逐行 `dmgMult` 比「无该条目」的同技能行**多 0.12/层**。
+  //      ③ 队友行动触发：墨鹤**不带** on 半（她不在场），也不带 off 半（52% 窗未开）。
+  //      ④ 延奏后离场：窗口内墨鹤带 `wp_dyn_off_折枝`（+0.52）、**不带** on 半；她回场再行动后 off 半立刻失效。
+  //      ⑤ 两半互斥：任何一行不得同时带 on 与 off。
+  // ============================================================
+  let c625 = false, n625 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('折枝'); ensureChar('千咲');
+      var bakZ = JSON.stringify(ECHO_CONFIG['折枝'] || null), bakQ = JSON.stringify(ECHO_CONFIG['千咲'] || null);
+      ECHO_CONFIG['折枝'] = { set:'none', weapon:1, weaponName:'琼枝冰绡', chain:0 };
+      ECHO_CONFIG['千咲'] = { set:'none', weapon:1, weaponName:'教学音感仪', chain:0 };
+      function arm(rows){
+        var r = runSimulation(rows.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }));
+        return r.hits.map(function(h){ var d = h.detail || {};
+          return { t:h.t, sid:h.sid, dm:+((d.dmgMult||0).toFixed(9)), ids:(h.buffIds||[]).filter(function(i){ return /^wp_dyn_/.test(i); }) }; });
+      }
+      var A = arm([[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','e01'],[3,'折枝','a01']]);
+      var B = arm([[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','e01'],[10,'千咲','a01']]);
+      var C = arm([[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','e01'],[2.5,'折枝','e01'],[3,'折枝','延1'],[10,'千咲','a01']]);
+      var D = arm([[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','e01'],[2.5,'折枝','e01'],[3,'折枝','延1'],
+                   [10,'千咲','a01'],[12,'折枝','a01'],[13,'折枝','e01'],[14,'折枝','a01']]);
+      // ① 直调门：手造两条同值条目（唯一差别 = presence）
+      var withP = { id:'__t_on_p', zone:'skill', type:'普攻', value:0.12, scope:'onfield', presence:'wearer', owner:'折枝' };
+      var noP   = { id:'__t_on_n', zone:'skill', type:'普攻', value:0.12, scope:'onfield', owner:'折枝' };
+      function dh(buffs, onf){
+        var opts = {}; if (onf) opts.onfieldChr = onf;
+        var r = Engine.Damage.hit('折枝', 'a11', buffs, 1000, null, 1, 0, opts);
+        return (r.appliedBuffIds || []).indexOf(buffs[0].id) >= 0;
+      }
+      var g1 = dh([withP], '折枝'), g2 = dh([withP], '千咲'), g3 = dh([withP], null), g4 = dh([noP], '折枝');
+      ECHO_CONFIG['折枝'] = bakZ === 'null' ? undefined : JSON.parse(bakZ);
+      ECHO_CONFIG['千咲'] = bakQ === 'null' ? undefined : JSON.parse(bakQ);
+      return JSON.stringify({ A:A, B:B, C:C, D:D, gate:[g1,g2,g3,g4] });
+    })()`));
+    const isOn = (r) => r.ids.some((x) => x.indexOf('wp_dyn_on_') === 0);
+    const isOff = (r) => r.ids.some((x) => x.indexOf('wp_dyn_off_') === 0);
+    const a11 = (arm) => arm.filter((r) => r.sid === 'a11');
+    const at = (arm, t) => arm.filter((r) => r.t === t)[0] || {};
+    const A11 = a11(o.A), B11 = a11(o.B), C11 = a11(o.C), D11 = a11(o.D);
+    // ② 她在场：A 臂全部墨鹤带 on
+    const aOk = A11.length > 0 && A11.every(isOn);
+    // ③ 队友触发：B 臂 t>=11 的墨鹤不带任何 wp_dyn_*
+    const bLate = B11.filter((r) => r.t >= 11);
+    const bOk = bLate.length > 0 && bLate.every((r) => r.ids.length === 0) && B11.filter((r) => r.t < 10).every(isOn);
+    // ④ 延奏后：C 臂 t>=4 的墨鹤带 off 且不带 on
+    const cLate = C11.filter((r) => r.t >= 4);
+    const cOk = cLate.length > 0 && cLate.every((r) => isOff(r) && !isOn(r));
+    // ④b 回场后 off 立刻失效（D 臂 t=13 那只既无 on 也无 off；t>=14 恢复 on）
+    const dBack = D11.filter((r) => r.t === 13);
+    const dLater = D11.filter((r) => r.t >= 14);
+    const dOk = dBack.length === 1 && dBack[0].ids.length === 0 && dLater.length > 0 && dLater.every(isOn);
+    // ⑤ 互斥
+    const mutex = [].concat(o.A, o.B, o.C, o.D).every((r) => !(isOn(r) && isOff(r)));
+    // ②b 数值：D 臂 t=13（无条目）→ t=14（1 层）
+    const delta12 = +(at(D11, 14).dm - at(D11, 13).dm).toFixed(9);
+    // ④c 数值：C 臂 t=3（3 层 on = 0.36）→ t=4（off = 0.52）
+    const delta52 = +(at(C11, 4).dm - at(C11, 3).dm).toFixed(9);
+    const numOk = Math.abs(delta12 - 0.12) < 1e-6 && Math.abs(delta52 - 0.16) < 1e-6;
+    // ① 直调门：presence+她 ⇒ 生效；presence+队友 ⇒ 不；presence 但无 onfieldChr ⇒ 退回旧口径（a11 backstage ⇒ 不）；无 presence ⇒ 不
+    const gateOk = o.gate[0] === true && o.gate[1] === false && o.gate[2] === false && o.gate[3] === false;
+    c625 = aOk && bOk && cOk && dOk && mutex && numOk && gateOk;
+    n625 = "①直调门 [" + o.gate.join(',') + "]（须 true,false,false,false）"
+      + "｜②她在场：A 臂墨鹤 " + A11.length + " 只全带 on " + aOk + "（t=" + A11.map((r) => r.t).join('/') + "）"
+      + "｜③队友触发：B 臂 t>=11 的 " + bLate.length + " 只全不带 " + bOk
+      + "｜④延奏后：C 臂 t>=4 的 " + cLate.length + " 只全带 off、无 on " + cOk
+      + "｜④b 回场：D 臂 t=13 无条目 " + JSON.stringify(dBack.map((r) => r.ids)) + "、t>=14 恢复 on " + dOk
+      + "｜⑤互斥 " + mutex
+      + "｜②b ΔdmgMult（1 层）" + delta12 + "（须 0.12）｜④c Δ（3层on→off）" + delta52 + "（须 0.16）";
+  } catch (e) { n625 = "ERR " + e.message; }
+  add("C625", "琼枝冰绡在场判据=这一拍谁在场(v583/J-113:墨鹤在折枝在场时吃12%*层,离场吃52%,两半互斥)", c625, n625);
+
 
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
