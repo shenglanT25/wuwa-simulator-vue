@@ -179,7 +179,7 @@ node _scripts\verify-all.mjs --tag wave2-final --vs-archive _backup\wave2\post\f
 - **唯一跳过项**：**C454 的「CLI 退出码」子判据** —— 受限令牌下 `spawnSync` 被拒（`EPERM spawnSync C:\Program Files\nodejs\node.exe`），该子判据**跳过 ≠ 通过**；三条拒绝路径（缺 `--by` / 缺 `--ref` / 空话 `ref`）的**函数级**判据仍逐条硬判并通过，本项总判 `PASS`。CLI 层已由完全访问档补齐（三条 `退出码=2`）。
 - `te.err.txt` 里的 `[bundle] 整包快照有 1 个文件被序列化护栏拒绝：__测试-缺全局.js` 是**预期的负向夹具**（护栏按契约拒绝），与本批无关。
 - 与完全访问档**项数一致**：644 / 644；baseline **1189 / 1189**。
-- **跑测窗口内 HEAD 变过一次**（本会话的 docs-only 提交）：`05d24cd` →（amend）`d52a099`。判据有效性：① 11 件受测文件跑前/跑后**逐位相同**（5:32 再核一次仍相同）；② 五道闸**不读**这些文档（全库只有 `pack.mjs` / `afyg/*` / `gen_set_recommend.py` 等生成器读 AGENTS/MEMORY，均不在闸路径上）；③ `baseline-run` 按设计重写 `_scripts\baseline\report\manual-checklist.md`，`git hash-object` 与 `HEAD:` 比对为**同一 blob**（`8d98098c…`）⇒ 无实质变化。收尾 `git status` 干净，只剩未跟踪 `_export/`、`ui-v2.zip`。
+- **跑测窗口内 HEAD 变过一次**（本会话的 docs-only 提交）：`05d24cd` → 本会话的 docs-only 提交（amend 前身不留在祖先链上，按 05d24cd 说）。判据有效性：① 11 件受测文件跑前/跑后**逐位相同**（5:32 再核一次仍相同）；② 五道闸**不读**这些文档（全库只有 `pack.mjs` / `afyg/*` / `gen_set_recommend.py` 等生成器读 AGENTS/MEMORY，均不在闸路径上）；③ `baseline-run` 按设计重写 `_scripts\baseline\report\manual-checklist.md`，`git hash-object` 与 `HEAD:` 比对为**同一 blob**（`8d98098c…`）⇒ 无实质变化。收尾 `git status` 干净，只剩未跟踪 `_export/`、`ui-v2.zip`。
 
 ### 8.1 顺带核对（**不属本批闸**，如实记）
 
