@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-04T15:28:38.059Z ｜ 引擎 2bc14cb
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-04T17:32:41.108Z ｜ 引擎 d21b980
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1377,7 +1377,9 @@
 - `rotation/秧秧@c6`（输出轴 7 步 / 链 6）：整轴 118138，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c0.c1`（输出轴 3 步 / 链 0）：整轴 11197，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c1.c1`（输出轴 3 步 / 链 1）：整轴 51025，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/秧秧·玄翎@c0.echoPath`（输出轴 3 步 / 链 0）：整轴 22245，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/秧秧·玄翎@c0.echoPath`（输出轴 3 步 / 链 0）：整轴 23827，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/秧秧·玄翎@c0.z51none`（输出轴 3 步 / 链 0）：整轴 208136，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/秧秧·玄翎@c0.z51pre`（输出轴 3 步 / 链 0）：整轴 225998，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c0`（输出轴 3 步 / 链 0）：整轴 141176，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c1`（输出轴 3 步 / 链 1）：整轴 141176，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c3`（输出轴 3 步 / 链 3）：整轴 352665，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1485,4 +1487,4 @@
 - `rotation/plan_jin`（预设方案镜像 1091341）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei`（预设方案镜像 2291162）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 
-**合计待人工核 1175 条**
+**合计待人工核 1177 条**

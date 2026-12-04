@@ -29954,7 +29954,10 @@ let c548 = false, n548 = "";
   //         「有风我同频 → 附加 6 层」那一半在 v510 落地，见 C564 ③④（D389：上一批的红线本批转正例、只留「条件不满足就不发生」这半边）
   //      ⑥ 层数真的进乘区：z51 在 6 层上限下 > 在 3 层上限下 > 0（deep 与 defPerStack 都读 targetState）
   //      ⑦ 数据/规则：`变1` 有 `applyEffect:"虚湮效应", applyStacks:1`；`DATA_STATES` 里有且只有一条
-  //         `phase:"beforeHit" + when.skill==="z51" + target{虚湮效应, add:99, effect:true}`（`add:99` 靠 `stackAdd` 夹上限）
+  //         z51 + `target{虚湮效应, add:99, effect:true}` 的规则（`add:99` 靠 `stackAdd` 夹上限）。
+  //         ★ v590（112 号 P1-2）改口：那条规则的 phase 从 `beforeHit` 挪到 **`afterEffects`**
+  //           （让「添加【虚湮效应】时」的套装窗在本击就能开；附加前层数改由同档的捕获规则存进 `res.xyPre`）。
+  //           本组只守「规则在位 + 形状」，档位与时序由 **C631** 逐击守；层数语义（①~⑥）一位没放宽。
   // ============================================================
   let c563 = false, n563 = "";
   try {
@@ -29981,7 +29984,7 @@ let c548 = false, n548 = "";
       out.fld = [b1.applyEffect||'', b1.applyStacks||0];
       var st = DATA_STATES['秧秧·玄翎'] || {};
       out.rg = (st.rules||[]).filter(function(r){
-        return r.phase === 'beforeHit' && r.when && r.when.skill === 'z51'
+        return r.phase === 'afterEffects' && r.when && r.when.skill === 'z51'
           && r.target && r.target.name === '虚湮效应' && Number(r.target.add) > 0 && r.target.effect === true;
       }).length;
       return JSON.stringify(out);
@@ -37223,6 +37226,187 @@ let c548 = false, n548 = "";
       + "｜⑥反向 摘 e11 coop：p5a " + e11Off.p5a + "、dm " + e11Off.dm + "（== 不穿 " + e11B.dm + "）、正臂 Δ " + +(e11G.dm - e11B.dm).toFixed(9);
   } catch (e) { n630 = "ERR " + e.message; }
   add("C630", "同族协同标注补齐(v589/J-106:8条白名单/p5a逐击+0.8/非auto也开窗/普通auto不享受/归属)", c630, n630);
+
+  // ==========================================================================
+  //  C631 · v590（112 号 P1-2）：秧秧·玄翎 z51「附加【虚湮效应】至上限」那一拍 ——
+  //    「命理崩毁之弦 3 件套」在**本击**开窗（本击就吃）＋【恒守之誓】仍读**附加前**层数
+  // --------------------------------------------------------------------------
+  //  原文（`_appfeng-cache\1610.json`，逐字）：
+  //    · 固有·一生一器：「秧秧·玄翎施放共鸣解放裁羽寂万音命中目标时，附加【虚湮效应】至目标可附加层数的上限。」
+  //    · 命理崩毁之弦 p3（`data\声骸-套装.js` 的 `mlhy`）：「为敌人添加【虚湮效应】时，攻击提升20%、
+  //      共鸣解放伤害提升30%，持续5秒。」⇒ 触发 = 那一拍**真的添加了**（`onEffect` + `realAttach:"owner"`，v580）
+  //    · 固有·恒守之誓：「目标拥有1到3层【虚湮效应】后，每层使其受到的伤害加深10%…」⇒ v509 定的口径 =
+  //      **本击读附加前层数**（D149/D301「本击叠的不影响本击」）
+  //  病根（v580 §0⑦ 登记的边界）：「添加效应」类套装窗的唯一开窗口是事件级晚判 `TL.lateTrig`（跑在**命中之前**），
+  //    而 z51 那条 `target` 步原本写在 `phase:"beforeHit"`（命中内、晚判之后）⇒ 它自己那一拍永远开不了窗。
+  //    v590 的改法（数据侧 2 处 + 1 个 res，引擎 0 行）：把 `target` 步挪到 `afterEffects`（早判与晚判之间），
+  //    并在**同档、数组序紧前**加一条捕获规则把「附加前层数」写进 `res.xyPre`；【恒守之誓】改读它。
+  //  六组（反向一律「现场改坏 → 必须变 → 还原逐位」）：
+  //    ① 形状：z51 那条 `phase==="afterEffects"` + `target:{虚湮效应, add:99, effect:true}`；`res.xyPre`（max 99 / init 0）；
+  //       捕获规则 `set.xyPre` 与 z51 那条**紧邻且在其之前**；恒守之誓 的 `if`/`add.deep` 都读 `res.xyPre`
+  //       且**不再**读 `target['虚湮效应']`；全库 `beforeHit` + `when.skill=z51` 的 `target` 规则数 = 0（挪档彻底）
+  //    ② 本击触发：mlhy 面板 `z51@1` ⇒ 窗 `mlhy_p3a/p3b@1-6`、当拍 `buffIds` 两条、伤害比 none 面板高、
+  //       `deepMult`/`defF`/目标层数两档**逐位相同**（⇒ 差值只来自那两条）；两档前缀（0 层 / 先铺 2 层）的
+  //       **mlhy/none 比值逐位相同**；先铺 2 层那一档 z51 把窗**刷新到 7**（= z51 那一拍真的又添加了一次）
+  //    ③ 恒守之誓 读附加前层数（`detail.deepMult` 逐击）：z51 单发 `1`、先铺 2 层 `1.2`、4 层档 `1.36`、
+  //       3 链 `2.75`（= 1 + C3 的 1.75，恒守之誓 仍是 0 层）；同轴 a04 阶梯 `1.1 / 1.2 / 1.3 / 1.36` 一位不变
+  //    ④ 非 z51 / 没附加：`a01`、`e01`（未叠满风息）⇒ 窗空且 `buffIds` 无；`z21`（技能字段 2 层）⇒ 窗 `1-6`（对照）
+  //    ⑤ 队友附加不误算：千咲 `a01` 那一笔（`by:"千咲"`）不开**秧秧**的窗（秧秧随后 `a01` 窗空）；
+  //       秧秧 `z51` 的窗 **start = 她自己的 t**（不是千咲那一拍），且恒守之誓 仍数千咲那 1 层（`deepMult 1.1`）
+  //    ⑥ 反向自证：摘掉 z51 那条 `target` 规则 ⇒ 窗空、z51 掉回「不穿套装」那一档（18226.137893）、目标 0 层；还原逐位
+  // ==========================================================================
+  let c631 = false, n631 = "";
+  try {
+    run(`window.__c631 = function (rowsJson, set, chain) {
+      var rows = JSON.parse(rowsJson), baks = {};
+      function put(chr) {
+        var c = ECHO_CONFIG[chr] = ECHO_CONFIG[chr] || {};
+        baks[chr] = { s: c.set, ch: c.chain, wn: c.weaponName };
+        c.set = set; c.chain = chain; c.weaponName = '';
+      }
+      put('秧秧·玄翎'); put('千咲');
+      Mon.setMode(0); Mon.resetRun();
+      var r = null;
+      try { r = runSimulation(rows, null); }
+      finally {
+        Object.keys(baks).forEach(function (chr) {
+          var c = ECHO_CONFIG[chr], b = baks[chr];
+          if (b.s == null) delete c.set; else c.set = b.s;
+          if (b.ch == null) delete c.chain; else c.chain = b.ch;
+          if (b.wn == null) delete c.weaponName; else c.weaponName = b.wn;
+        });
+        Mon.setMode(0); Mon.resetRun();
+      }
+      var IDS = /^mlhy_p3/;
+      return JSON.stringify({
+        cum: r.cum,
+        win: (r.buffs || []).filter(function (b) { return IDS.test(String(b.id)); })
+          .map(function (b) { return [String(b.id), b.start, b.end]; }),
+        hits: (r.hits || []).map(function (h) {
+          var d = h.detail || {};
+          return { t: h.t, chr: chrCN(h.chr), sid: h.sid, dmg: h.dmg,
+            deep: +(+d.deepMult).toFixed(9), defF: +(+d.defF).toFixed(9),
+            ids: (h.buffIds || []).filter(function (x) { return IDS.test(String(x)); }),
+            stk: ((h.stateSnap || {})['虚湮效应'] || 0) };
+        })
+      });
+    };`);
+    const A631 = (rows, set, chain) =>
+      JSON.parse(run(`window.__c631(${JSON.stringify(JSON.stringify(rows))}, ${JSON.stringify(set)}, ${chain})`));
+    const mk631 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
+    const W631 = (arm) => (arm.win || []).map(function (x) { return x[0] + "@" + x[1] + "-" + x[2]; }).join(",");
+    const hit631 = (arm, sid) => (arm.hits || []).filter(function (h) { return h.sid === sid; }).slice(-1)[0] || {};
+    // ---- ① 形状（数据 + 数组序）----
+    const sh631 = JSON.parse(run(`(function () {
+      var S = window.DATA_STATES['秧秧·玄翎'], R = S.rules || [];
+      var zIdx = -1, cIdx = -1, dIdx = -1, bh = 0;
+      for (var i = 0; i < R.length; i++) {
+        var r = R[i];
+        if (r.on === 'hit' && r.when && r.when.skill === 'z51' && r.target && r.target.name === '虚湮效应') zIdx = i;
+        if (r.on === 'hit' && r.phase === 'afterEffects' && r.set && r.set.xyPre) cIdx = i;
+        if (r.on === 'hit' && r.add && r.add.deep && String(r.if || '').indexOf('xyPre') >= 0) dIdx = i;
+        if (r.phase === 'beforeHit' && r.target && r.when && r.when.skill === 'z51') bh++;
+      }
+      var z = zIdx >= 0 ? R[zIdx] : null, d = dIdx >= 0 ? R[dIdx] : null, c = cIdx >= 0 ? R[cIdx] : null;
+      return JSON.stringify({
+        zIdx: zIdx, cIdx: cIdx, dIdx: dIdx, rulesN: R.length, zBeforeHit: bh,
+        zPhase: z && z.phase, zAdd: z && z.target && z.target.add, zEff: z && z.target && !!z.target.effect,
+        cPhase: c && c.phase, cSet: c && c.set && c.set.xyPre,
+        dIf: d && d.if, dAdd: d && d.add && d.add.deep,
+        res: (S.res && S.res.xyPre) ? { max: S.res.xyPre.max, init: S.res.xyPre.init } : null
+      });
+    })()`));
+    const g631a = sh631.zPhase === "afterEffects" && sh631.zAdd === 99 && sh631.zEff === true
+      && sh631.cIdx >= 0 && sh631.zIdx === sh631.cIdx + 1 && sh631.cPhase === "afterEffects"
+      && sh631.cSet === "target['虚湮效应']" && sh631.zBeforeHit === 0
+      && /res\.xyPre/.test(sh631.dIf) && /res\.xyPre/.test(sh631.dAdd)
+      && !/target\['虚湮效应'\]/.test(sh631.dIf) && !/target\['虚湮效应'\]/.test(sh631.dAdd)
+      && !!sh631.res && sh631.res.max === 99 && sh631.res.init === 0;
+    // ---- ② 本击触发（mlhy ↔ none 成对；0 层起 与 先铺 2 层两档）----
+    const PRE631 = [mk631(0.5, "秧秧·玄翎", "a04"), mk631(1, "秧秧·玄翎", "a04"), mk631(2, "秧秧·玄翎", "z51")];
+    const soloM631 = A631([mk631(1, "秧秧·玄翎", "z51")], "mlhy", 0);
+    const soloN631 = A631([mk631(1, "秧秧·玄翎", "z51")], "none", 0);
+    const pre2M631 = A631(PRE631, "mlhy", 0);
+    const pre2N631 = A631(PRE631, "none", 0);
+    const sM631 = hit631(soloM631, "z51"), sN631 = hit631(soloN631, "z51");
+    const pM631 = hit631(pre2M631, "z51"), pN631 = hit631(pre2N631, "z51");
+    const ratio631 = sM631.dmg / sN631.dmg, ratio631b = pM631.dmg / pN631.dmg;
+    const g631b = W631(soloM631) === "mlhy_p3a@1-6,mlhy_p3b@1-6"
+      && JSON.stringify(sM631.ids) === JSON.stringify(["mlhy_p3a", "mlhy_p3b"])
+      && W631(soloN631) === "" && (sN631.ids || []).length === 0
+      && sM631.dmg > sN631.dmg + 1
+      && Math.abs(sM631.deep - sN631.deep) < 1e-12 && Math.abs(sM631.defF - sN631.defF) < 1e-12
+      && sM631.stk === 3 && sN631.stk === 3
+      // ★ 绝对值锚**不写在这里**（D190）：本断言在序列尾部，面板来自上游用例的残留 —— 绝对值由
+      //   `rotation/秧秧·玄翎@c0.z51pre`（225,998）↔ `@c0.z51none`（208,136）两条成对卡 + `@c0.echoPath` 守。
+      && W631(pre2M631) === "mlhy_p3a@0.5-7,mlhy_p3b@0.5-7"  // z51 那一拍真的又添加了一次（窗刷新到 7，不是 6）
+      && Math.abs(ratio631b - ratio631) < 1e-9 && ratio631 > 1.05;
+    // ---- ③ 恒守之誓 读附加前层数（逐击 deepMult）----
+    const L4_631 = [mk631(0.2, "秧秧·玄翎", "e01"), mk631(0.5, "秧秧·玄翎", "a04"), mk631(1, "秧秧·玄翎", "a04"),
+      mk631(1.5, "秧秧·玄翎", "a04"), mk631(2, "秧秧·玄翎", "a04"), mk631(3, "秧秧·玄翎", "z51")];
+    const l4_631 = A631(L4_631, "none", 0);
+    const c3_631 = A631([mk631(1, "秧秧·玄翎", "z51")], "none", 3);
+    const lad631 = l4_631.hits.filter(function (h) { return h.sid === "a04"; }).map(function (h) { return h.deep; });
+    const g631c = Math.abs(sN631.deep - 1) < 1e-12
+      && Math.abs(pN631.deep - 1.2) < 1e-12                  // 先铺 2 层 ⇒ 1.2（若读成补满后的 3 层会是 1.3）
+      && Math.abs(hit631(l4_631, "z51").deep - 1.36) < 1e-12 // 4 层档（effCap 抬到 6 层上限）⇒ 12%×4 = 36%
+      && Math.abs(hit631(c3_631, "z51").deep - 2.75) < 1e-12  // 3 链 = 1 + C3 的 1.75；恒守之誓 仍是附加前 0 层
+      && JSON.stringify(lad631) === JSON.stringify([1.1, 1.2, 1.3, 1.36])
+      && hit631(l4_631, "z51").stk === 6 && pN631.stk === 3;
+    // ---- ④ 非 z51 / 没附加 ----
+    const a01_631 = A631([mk631(1, "秧秧·玄翎", "a01")], "mlhy", 0);
+    const e01_631 = A631([mk631(1, "秧秧·玄翎", "e01")], "mlhy", 0);
+    const z21m631 = A631([mk631(1, "秧秧·玄翎", "z21")], "mlhy", 0);
+    const g631d = W631(a01_631) === "" && W631(e01_631) === ""
+      && (a01_631.hits[0].ids || []).length === 0 && (e01_631.hits[0].ids || []).length === 0
+      && a01_631.hits[0].stk === 0 && e01_631.hits[0].stk === 0
+      && W631(z21m631) === "mlhy_p3a@1-6,mlhy_p3b@1-6"
+      && (z21m631.hits[0].ids || []).indexOf("mlhy_p3a") >= 0 && z21m631.hits[0].stk === 2;
+    // ---- ⑤ 队友附加不误算 ----
+    const mate631 = A631([mk631(0.5, "千咲", "a01"), mk631(1, "秧秧·玄翎", "a01"), mk631(2, "秧秧·玄翎", "z51")], "mlhy", 0);
+    const yA631 = hit631(mate631, "a01"), yZ631 = hit631(mate631, "z51");
+    const winQQ631 = (mate631.win || []).filter(function (w) { return w[0] === "mlhy_p3a" || w[0] === "mlhy_p3b"; });
+    const winQX631 = (mate631.win || []).filter(function (w) { return /^mlhy_p3a_千咲$/.test(w[0]); });
+    const g631e = (yA631.ids || []).length === 0
+      && winQX631.length === 1 && winQX631[0][1] === 0.5
+      && winQQ631.length === 2 && winQQ631.every(function (w) { return w[1] === 2; })
+      && (yZ631.ids || []).indexOf("mlhy_p3a") >= 0
+      && Math.abs(yZ631.deep - 1.1) < 1e-12;                 // 恒守之誓 仍数千咲那 1 层（附加前）
+    // ---- ⑥ 反向自证：摘掉 z51 那条 target 规则 ----
+    run(`(function () { var S = window.DATA_STATES['秧秧·玄翎'];
+      window.__c631rules = S.rules.slice(); return S.rules.length; })()`);
+    let rev631 = null;
+    try {
+      run(`(function () { var S = window.DATA_STATES['秧秧·玄翎'];
+        S.rules = S.rules.filter(function (r) {
+          return !(r.on === 'hit' && r.when && r.when.skill === 'z51' && r.target); });
+        return 1; })()`);
+      rev631 = A631([mk631(1, "秧秧·玄翎", "z51")], "mlhy", 0);
+    } finally {
+      run(`(function () { var S = window.DATA_STATES['秧秧·玄翎'];
+        S.rules = window.__c631rules; delete window.__c631rules; return 1; })()`);
+    }
+    const back631 = A631([mk631(1, "秧秧·玄翎", "z51")], "mlhy", 0);
+    const g631f = W631(rev631) === "" && (rev631.hits[0].ids || []).length === 0
+      && rev631.hits[0].stk === 0
+      // 摘掉那条规则 = 连「虚湮每层 2% 无视防御」也一起没了 ⇒ 比「只摘套装」那一档还低（判据取严格不等式）
+      && rev631.hits[0].dmg < sN631.dmg - 1
+      && Math.abs(back631.cum - soloM631.cum) < 1e-9;
+    c631 = g631a && g631b && g631c && g631d && g631e && g631f;
+    n631 = `①形状：z51 规则 idx ${sh631.zIdx}（phase=${sh631.zPhase}／add=${sh631.zAdd}／effect=${sh631.zEff}）、`
+      + `捕获规则 idx ${sh631.cIdx}（phase=${sh631.cPhase}／set=${sh631.cSet}，须紧邻在其前）、`
+      + `恒守之誓 idx ${sh631.dIdx}（if/add 都读 res.xyPre=${/res\.xyPre/.test(sh631.dIf) && /res\.xyPre/.test(sh631.dAdd)}）、`
+      + `res.xyPre=${JSON.stringify(sh631.res)}、beforeHit+z51 的 target 规则 ${sh631.zBeforeHit} 条（须 0）`
+      + `｜②本击触发：mlhy 窗 ${W631(soloM631)}（须 mlhy_p3a@1-6,mlhy_p3b@1-6）、当拍 ids ${JSON.stringify(sM631.ids)}、`
+      + `伤害 ${sM631.dmg.toFixed(6)} vs none ${sN631.dmg.toFixed(6)}（比值 ${ratio631.toFixed(9)}）、deep ${sM631.deep}/${sN631.deep}、defF ${sM631.defF}/${sN631.defF}、层 ${sM631.stk}/${sN631.stk}`
+      + `；先铺 2 层臂 窗 ${W631(pre2M631)}（须 @0.5-7 = z51 刷新过）比值 ${ratio631b.toFixed(9)}（须 == ${ratio631.toFixed(9)}）`
+      + `｜③恒守之誓 附加前层数：z51 单发 ${sN631.deep}、先铺 2 层 ${pN631.deep}（须 1.2 而非 1.3）、4 层档 ${hit631(l4_631, "z51").deep}（须 1.36，目标 ${hit631(l4_631, "z51").stk} 层）、3 链 ${hit631(c3_631, "z51").deep}（须 2.75）；a04 阶梯 ${JSON.stringify(lad631)}`
+      + `｜④非 z51/没附加：a01 窗 ${JSON.stringify(W631(a01_631))}、e01 窗 ${JSON.stringify(W631(e01_631))}（都须空，层 0/${a01_631.hits[0].stk}、0/${e01_631.hits[0].stk}）、z21 对照 窗 ${W631(z21m631)}`
+      + `｜⑤队友附加：千咲窗 ${JSON.stringify(winQX631)}、秧秧窗 ${JSON.stringify(winQQ631)}（start 须 2）、秧秧 a01 ids ${JSON.stringify(yA631.ids)}（须空）、z51 deep ${yZ631.deep}（须 1.1）`
+      + `｜⑥反向：摘 z51 的 target 规则 ⇒ 窗 ${JSON.stringify(W631(rev631))}、dmg ${(rev631.hits[0].dmg).toFixed(6)}（须 = none ${sN631.dmg.toFixed(6)}）、层 ${rev631.hits[0].stk}；还原 cum ${back631.cum.toFixed(6)} vs ${soloM631.cum.toFixed(6)}`
+      + `｜判定 flag：形状=${g631a} 本击触发=${g631b} 恒守=${g631c} 非z51=${g631d} 队友=${g631e} 反向=${g631f}`;
+  } catch (e) { n631 = "ERR " + e.message; }
+  add("C631", "秧秧z51至上限:套装本击触发+恒守之誓读附加前(v590)", c631, n631);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
