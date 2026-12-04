@@ -2614,6 +2614,15 @@
       return found;
     }
 
+    // ★ J-47：`forNext.requireSkill` 的收件人匹配。只认技能 code/id 的 glob（`*` / `?`），
+    //   不把伤害类型或施放类型混进来；缺省字段完全不走这里，既有 forNext 语义一位不动。
+    function skillCodeMatches(sd, row, pattern) {
+      const code = String((sd && (sd.code || sd.id)) || (row && row.skill) || "");
+      const rx = new RegExp("^" + String(pattern).replace(/[.+^${}()|[\]\\]/g, "\\$&")
+        .replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+      return rx.test(code);
+    }
+
     // 计算某时刻某角色技能的单段期望伤害
     // 声骸常驻加成（主词条 + 副词条 + 2件套），返回并入各乘区的值
     // 首位效果属性加成：兼容 数字(单属性) 与 {属性:值} 两种形式，多属性时按角色属性取
@@ -4830,7 +4839,10 @@
           // ★ v410 迁移批 3b（26 号 §4.20 D69）：先解析「归属名单」，再决定建几条实例 ——
           //   `forNext` 有下一位 → 1 名；`forChr`（含 `{…}` 整串求值 + 数组展开）→ N 名；
           //   两者都没写 → null（老语义：不给 forChr，老声明一字不改）。
-          const _recips = _recipsOf(bf, env, hooks);
+          const _nextEv = bf.forNext && bf.requireSkill && hooks.nextEvent ? hooks.nextEvent(bf.requireSkill) : null;
+          if (bf.forNext && bf.requireSkill && !_nextEv) continue;
+          const _bt = _nextEv ? _nextEv.t : t;
+          const _recips = _recipsOf(bf, env, hooks, _nextEv);
           // ★ v400 迁移批 2-3：`{ id:"xxx", off:true }` = **撤销**一条 buff（= 旧内联的 `buffMap.delete(id)`）。
           //   为什么需要：有条机制在「条件不成立」时必须把这行 buff 撤掉，否则原始 buff 快照
           //   （`runSimulation().buffs` → 覆盖率面板 / ⚙ 三态面板）会留一条**已过期**的条目，
@@ -4849,12 +4861,12 @@
             const src = ALL.filter(function (x) { return x.id === bf.from; })[0];
             if (!src) continue;
             if (_isOff(src.id)) continue;   // v500（J-64）：`from` 写法的实名也要认
-            hooks.buffMap.set(src.id, Object.assign({}, src, { start: t, end: t + (src.dur || 30) }));
+            hooks.buffMap.set(src.id, Object.assign({}, src, { start: _bt, end: _bt + (src.dur || 30) }));
             // ★ v527（J-94-b）：`from` 写法也要认 `thisHit`（与下面两条内联写法同口径）——
             //   本批的第一处用户是套装 p5 的 `phase:"afterEffects"` 规则：它在**命中之前**才写窗，
             //   而 `nowActive` 的快照更早 ⇒ 不补进本击生效表就丢掉「触发那一击自己也吃」的既有语义
             //   （静态条目正是这个语义：`TL.triggerBuffs` 在快照之前写窗）。
-            if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(src.id);
+            if (bf.thisHit && hooks.thisHit && _bt <= t + 1e-9) hooks.thisHit.push(src.id);
             continue;
           }
           if (_tplId && _recips && _recips.length) {
@@ -4862,23 +4874,26 @@
             //   每人一条 buff（各带自己的窗口与值），互不覆盖。模板里的 `{forChr}` = 当前受益者。
             for (const r of _recips) {
               const envR = Object.assign({}, env, { forChr: String(r) });
-              const o = _mkBuff(bf, envR, t, st, [r], _tpl(bf.id, envR));
+              const o = _mkBuff(bf, envR, _bt, st, [r], _tpl(bf.id, envR));
               if (_isOff(o.id)) continue;   // v500（J-64）：展开后的实名（静态侧同一支）
               if (_staticIds().has(o.id)) _noteIdCollide(st, o.id);
               hooks.buffMap.set(o.id, o);
-              if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(o.id);
+              if (bf.thisHit && hooks.thisHit && _bt <= t + 1e-9) hooks.thisHit.push(o.id);
             }
           } else {
-            const o = _mkBuff(bf, env, t, st, _recips, null);
+            const o = _mkBuff(bf, env, _bt, st, _recips, null);
             if (_isOff(o.id)) continue;   // v500（J-64）：无模板的实名
             hooks.buffMap.set(o.id, o);
-            if (bf.thisHit && hooks.thisHit) hooks.thisHit.push(o.id);
+            if (bf.thisHit && hooks.thisHit && _bt <= t + 1e-9) hooks.thisHit.push(o.id);
           }
         }
       }
       // ★ v410（D69）：`forChr` / `forNext` → 归属名单；null = 这条 buff 没写归属（老语义）
-      function _recipsOf(bf, env, hooks) {
-        if (bf.forNext) return hooks.next ? [hooks.next] : [];
+      function _recipsOf(bf, env, hooks, nextEv) {
+        if (bf.forNext) {
+          if (bf.requireSkill) return nextEv ? [nextEv.chr] : [];
+          return hooks.next ? [hooks.next] : [];
+        }
         if (!bf.forChr) return null;
         // ★ v405 迁移批 2a-2：`forChr` 的**元素可以写 `{表达式}` 模板**（与 `name`/`effect` 同一套 `_tpl`）——
         //   唯一用途是「把这条 buff 发给**事件触发者**」：`forChr:["{evChr}"]`。
@@ -8532,20 +8547,28 @@
           resOf: ctx.resOf
         });
         if (!act.on) continue;
+        var _nextAt = null;
         if (b.forNext) {                       // 只给「下一个登场角色」
           var _nx = ctx.nextChr || null;
+          if (b.requireSkill) {
+            // ★ J-47：可选收件人门槛；窗口从匹配的那次登场起算，普通上场不得提前受益。
+            var _nextEv = ctx.nextEvent ? ctx.nextEvent(b.requireSkill) : null;
+            if (!_nextEv) continue;
+            _nx = _nextEv.chr;
+            _nextAt = _nextEv.t;
+          }
           if (!_nx) continue;
           b = Object.assign({}, b, { forChr: _nx });
         }
         // 治疗跳数 → 治疗触发的条目把窗口拉到最后一跳（其余条目一位不变）
-        var _winS = ev.t, _winE = ev.t + b.dur;
+        var _winS = _nextAt == null ? ev.t : _nextAt, _winE = _winS + b.dur;
         if (_hSpan && !b.once && Engine.Cond.trigByHeal(b)) {
           _winS = ev.t + _hSpan.first;
           _winE = ev.t + _hSpan.last + b.dur;
         }
         if (b.once) {
           if (buffMap.has(b.id)) continue;
-          buffMap.set(b.id, Object.assign({}, b, { start: ev.t, end: ev.t }));
+          buffMap.set(b.id, Object.assign({}, b, { start: _winS, end: _winS }));
           n++; continue;
         }
         // ★ v566：开窗/续窗的唯一出处（与晚判 `TL.lateTrig` 同一段，见 `_openStaticWin`）
@@ -9502,6 +9525,21 @@
           if (!fullAxis[_j].auto && !chrSame(fullAxis[_j].chr, fullAxis[_i].chr)) { nextChrMap.set(fullAxis[_i], fullAxis[_j].chr); break; }
         }
       }
+      // ★ J-47：带 requireSkill 的 forNext 取「往后第一条不同角色且技能码匹配的手写轴行」。
+      //   同时返回登场时刻：窗口从变奏真正登场起算，前面同一角色的普通上场行不能提前吃窗。
+      //   不写 requireSkill 的条目仍只读 nextChrMap，旧语义与旧窗口逐位不变。
+      const nextEventOf = function (ev, requireSkill) {
+        if (!requireSkill) return null;
+        const i = fullAxis.indexOf(ev);
+        for (let j = i + 1; j >= 0 && j < fullAxis.length; j++) {
+          const row = fullAxis[j];
+          if (!row || row.auto || chrSame(row.chr, ev.chr)) continue;
+          if (skillCodeMatches(skillDef(row.chr, row.skill), row, requireSkill)) {
+            return { chr: row.chr, t: Number(row.t) || 0, skill: row.skill };
+          }
+        }
+        return null;
+      };
       // 已施加的效应集合（角色技能为敌人添加效应后，onEffect 类 buff 才可触发）
       const appliedEffects = new Set();                 // 兼容旧逻辑（有/无）
       const targetState = {};                           // 目标状态：{效应名:{stacks,until}}
@@ -10264,7 +10302,7 @@
         //     ① 窗口到期 → 段位归 0；② 归属角色施放 open.when → 回到 open.stage 并重新计时；
         //     ③ 任一队员施放 advance.when（谁施放都算）→ 段位 +advance.add；④ close 条件成立 → 段位归 0。
         if (_fields.length) Mech.fieldStep(_fields, ev);
-        if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; },
+        if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, cfg: function (c) { return ECHO_CONFIG[c] || {}; },
           // ★ v480（112 号 J-36）：静态条目 `resGate` 的**状态读值口** —— 全库唯一接线点。
           //   实参 = `Mech.stackLive(_mech, 角色, 资源名, t)`：只读、衰减已计入、不写簿记（`_liveN` 唯一出处）；
           //   角色没声明过这条资源 ⇒ 返回 null ⇒ `Engine.Buff.resGateFail` 判 off 并记 `__RESGATE_MISS`。
@@ -10409,7 +10447,7 @@
           _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
-            next: nextChrMap.get(ev) || null,
+            next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
             // ★ v433 未建模批 4（103 号 A46）：`target/targets` 里的 `effect:true`（走 `stackAdd` 全参数通路）
             //   在 `pre` 档也要拿到「效应上限来源」与「已附加清单」—— 此前只有 `preAny` 传了这两项。
             //   不传的后果：附加不记账（`onEffect:"<效应>"` 的门槛看不到）、层数上限按缺省夹（千咲/穗穗的 +3 丢）。
@@ -10445,7 +10483,7 @@
           if (Mech.preAny) Mech.preAny(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, thisHit: _mechThisHit,
-            next: nextChrMap.get(ev) || null,
+            next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
           });
           // ★ v410 迁移批 3b（26 号 §4.20 D69 结案 D60 的一半）：`buff[].thisHit:true` ——
           //   声明侧在 `pre` 阶段写的 buff **默认不影响本击**（`nowActive` 在 Mech.pre 之前就快照好了）。
@@ -10688,7 +10726,7 @@
         if (_mech.size && window.Mech && Mech.afterEffects) {
           _aeOut = Mech.afterEffects(_mech, ev, sd, _tEv, targetState, (_ap && _ap.details) || [], nowActive, {
             buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
-            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null,
+            teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
             // ★ v552（J-109）：`settleMod.crit` 的收集结果也交给引爆路径（聚爆效应没有 DOT 跳伤，
             //   它的伤害全来自引爆 —— 不传这里，C6「聚爆可暴击」就接不上）
             mods: _effMods,
@@ -11075,10 +11113,10 @@
           const _hk = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0; }).map(function (d) { return d.kind; });
           const _hc = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0 && d.kind === "震谐·干涉"; }).map(function (d) { return d.chr; });
           let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff });
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff });
           // v374 B4：跨角色规则（rule.anyChr）—— 队友的命中也能驱动我的资源/目标状态（千咲·虚湮效应、嘉贝莉娜·余火）
           const _mpA = (Mech.postAny ? Mech.postAny(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff }) : null);
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff }) : null);
           if (_mpA) {
             if (_mpA.mainLog && !(_mp && _mp.mainLog)) ledger.hits[ledger.hits.length - 1][_mpA.mainLog.key] = _mpA.mainLog.value;
             if (_mpA.appends && _mpA.appends.length) {

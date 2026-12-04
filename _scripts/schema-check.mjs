@@ -804,6 +804,10 @@ for (const chr of Object.keys(SKILLS_DB)) {
 // ---------------------------------------------------------------- S3 互斥/矛盾
 for (const b of BUFFS) {
   if (!b.id) continue;
+  // ★ J-47：requireSkill 是 forNext 的可选收件人门槛；孤立字段或空字符串 = 静默错发，硬失败。
+  if (b.requireSkill != null && (!b.forNext || typeof b.requireSkill !== "string" || !b.requireSkill.trim())) {
+    hard("S3", `${b.id}.requireSkill 必须是非空技能码 glob，且只能与 forNext:true 同用`);
+  }
   if (b.skill && Array.isArray(b.onlySkills) && b.onlySkills.length && b.onlySkills.includes(b.skill) === false && b.skill !== "任意") {
     // skill=触发技能，onlySkills=生效技能；若两者都写且不相交，条目可能永远不成立
     warn("S3", `${b.id} 触发 skill="${b.skill}" 不在 onlySkills 里（确认不是 J 类互斥）`);
@@ -943,6 +947,10 @@ for (const chr of Object.keys(STATES)) {
     //   ③ 生成的 id **不能与静态 BUFFS 撞名**（本仓库口径：把模板的 `{…}` 当通配 `.+` 与静态 id 比 ——
     //      宁可保守拦截，也不让「同名不同义」的条目混进账本）。
     for (const bf of (rule.buff || [])) {
+      // ★ J-47：规则侧与静态侧共用同一可选门槛契约（当前生产件仅 ygyczy 静态条目使用）。
+      if (bf && bf.requireSkill != null && (!bf.forNext || typeof bf.requireSkill !== "string" || !bf.requireSkill.trim())) {
+        hard("S5", `${tag} buff.requireSkill 必须是非空技能码 glob，且只能与 forNext:true 同用`);
+      }
       const idTpl = bf && bf.id;
       if (typeof idTpl !== "string" || idTpl.indexOf("{") < 0) continue;
       if (!bf.forChr && !bf.forNext) {

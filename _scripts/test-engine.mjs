@@ -39139,6 +39139,81 @@ let c548 = false, n548 = "";
       + "｜⑧源码锚 " + srcOk;
   } catch (e) { n644 = "ERR " + e.message; }
   add("C644", "千咲6链虚无绞痕·终焉真窗口(P0-1b/v594:窗内/窗外/刷新/非目标/受益面;静态条目收口)", c644, n644);
+  //  C645 · J-47：forNext 可选 requireSkill（先用于 ygyczy_p5_next_{chr}）
+  // --------------------------------------------------------------------------
+  //  原文（data\声骸-套装.js:28）：「角色施放延奏技能后，下一个**变奏技能登场**的角色攻击提升15%…」
+  //  四组硬判据：① 普通上场不得益（且窗口从后面的变奏登场起算）｜② 变奏登场受益｜
+  //            ③ 非下一位不得益｜④ 原有其他 forNext（琳奈→守岸人普通上场）行为不漂。
+  //  反向：摘掉 requireSkill ⇒ 普通上场立刻白吃；还原后逐位回来。另直调规则侧同一门槛，防两套语义分叉。
+  let c645 = false, n645 = "";
+  try {
+    const ID645 = "ygyczy_p5_next_{chr}";
+    const shape645 = JSON.parse(run(`(function(){
+      var bs=(window.DATA_BUFFS||[]), b=bs.filter(function(x){return x.id==='ygyczy_p5_next_{chr}';})[0];
+      return JSON.stringify({ total: bs.filter(function(x){return x.forNext;}).length,
+        gated: bs.filter(function(x){return x.forNext && x.requireSkill;}).map(function(x){return {id:x.id,req:x.requireSkill};}),
+        b: b && {id:b.id,forNext:b.forNext===true,req:b.requireSkill || null} });
+    })()`));
+    const sh = card470("散华").panel.spec, dj = card470("丹瑾").panel.spec;
+    const jy = card470("忌炎").panel.spec, ln = card470("琳奈").panel.spec, sho = card470("守岸人").panel.spec;
+    const cfg645 = (base, set) => Object.assign({}, base, { set: set || base.set, chain: 0, hb: 10 });
+    const C645 = [cfg645(sh, "ygyczy"), cfg645(dj), cfg645(jy), cfg645(ln), cfg645(sho)];
+    const R645 = (t, chr, skill) => ({ t: t, chr: chr, skill: skill });
+    const ax645 = (rows, specs) => withSpecs470(specs || C645, () => axis470(rows.map(full470)));
+    const pk645 = (r, chr, sid) => (r.hits || []).filter((h) => h.chr === chr && h.sid === sid).pop() || {};
+    const has645 = (h) => has470(h, "ygyczy_p5_next_散华");
+    const ordinary = [R645(0.5, "散华", "延1"), R645(1.0, "丹瑾", "a01"), R645(2.0, "丹瑾", "z11")];
+    const variation = [R645(0.5, "散华", "延1"), R645(1.5, "丹瑾", "变1"), R645(2.0, "丹瑾", "z11")];
+    const delayed = [R645(0.5, "散华", "延1"), R645(1.0, "丹瑾", "a01"),
+      R645(1.5, "丹瑾", "变1"), R645(2.0, "丹瑾", "z11")];
+    const soloZ = ax645([R645(2.0, "丹瑾", "z11")]);
+    const ord = ax645(ordinary), varR = ax645(variation), delayedR = ax645(delayed);
+    const noNext = ax645([R645(0.5, "散华", "延1")]);
+    const notNext = ax645([R645(0.5, "散华", "延1"), R645(1.5, "丹瑾", "变1"),
+      R645(2.0, "忌炎", "z01")]);
+    const legacy = ax645([R645(0.5, "琳奈", "延1"), R645(1.0, "守岸人", "a1")]);
+    const z0 = pk645(soloZ, "丹瑾", "z11"), zo = pk645(ord, "丹瑾", "z11");
+    const zv = pk645(varR, "丹瑾", "变1"), zvz = pk645(varR, "丹瑾", "z11");
+    const zn = pk645(notNext, "忌炎", "z01");
+    const hl = pk645(legacy, "守岸人", "a1");
+    const shapeOk645 = shape645.b && shape645.b.forNext && shape645.b.req === "变*"
+      && shape645.gated.length === 1 && shape645.gated[0].id === ID645;
+    const ordinaryOk645 = !has645(pk645(ord, "丹瑾", "a01")) && !has645(zo)
+      && Math.abs(zo.dmg - z0.dmg) < 1e-12 && noNext.hits.every((h) => !has645(h))
+      && !has645(pk645(delayedR, "丹瑾", "a01")) && has645(pk645(delayedR, "丹瑾", "变1"));
+    const variationOk645 = has645(zv) && has645(zvz) && zvz.dmg > zo.dmg + 1e-9;
+    const nextOk645 = !has645(zn) && has645(zvz);
+    const legacyOk645 = has470(hl, "lin_outro_deep") && !has645(hl);
+    // 反向自证：摘门槛后，同一张普通上场轴必须立刻白吃；随后还原并逐位核对。
+    bufStash470(ID645); bufPatch470(ID645, { requireSkill: null });
+    let bug = null, back = null;
+    try { bug = ax645(ordinary); } finally { bufReset470(ID645); }
+    try { back = ax645(ordinary); } finally { /* 已还原 */ }
+    const revOk645 = has645(pk645(bug, "丹瑾", "z11")) && !has645(pk645(back, "丹瑾", "z11"))
+      && Math.abs(pk645(back, "丹瑾", "z11").dmg - zo.dmg) < 1e-12;
+    // 规则侧直调：同一 requireSkill 在动态 buff[].forNext 上也必须拒绝普通上场、接受变奏。
+    const dynId = "c645_dyn_{forChr}";
+    run(`(function(){ var S=window.DATA_STATES['散华']; window.__c645n=S.rules.length;
+      S.rules.push({on:'hit',phase:'after',when:{skills:['延1']},buff:[{id:'c645_dyn_{forChr}',
+        zone:'atk',value:0.1,dur:15,forNext:true,requireSkill:'变*',who:'C645'}]}); return 1; })()`);
+    let dynOrd = null, dynVar = null;
+    try {
+      dynOrd = ax645(ordinary); dynVar = ax645(variation);
+    } finally {
+      run(`(function(){ var S=window.DATA_STATES['散华']; S.rules.length=window.__c645n; delete window.__c645n; return 1; })()`);
+    }
+    const dynOk645 = !has470(pk645(dynOrd, "丹瑾", "z11"), "c645_dyn_丹瑾")
+      && has470(pk645(dynVar, "丹瑾", "z11"), "c645_dyn_丹瑾");
+    c645 = shapeOk645 && ordinaryOk645 && variationOk645 && nextOk645 && legacyOk645 && revOk645 && dynOk645;
+    n645 = `①形状 forNext=${shape645.total} / requireSkill=${JSON.stringify(shape645.gated)}`
+      + `｜②普通上场 z11 ${z0.dmg.toFixed(3)} → ${zo.dmg.toFixed(3)}（须逐位相同）、普通→变奏轴 a01/变1 buff=${has645(pk645(delayedR, "丹瑾", "a01"))}/${has645(pk645(delayedR, "丹瑾", "变1"))}=${ordinaryOk645}`
+      + `｜③变奏登场 变1=${zv.dmg.toFixed(3)}、后续 z11=${zvz.dmg.toFixed(3)}、buff=${has645(zvz)}=${variationOk645}`
+      + `｜④非下一位 忌炎 buff=${has645(zn)}=${nextOk645}`
+      + `｜⑤旧 forNext 琳奈→守岸人 buff=${has470(hl, "lin_outro_deep")}=${legacyOk645}`
+      + `｜REV 摘门槛后普通上场 buff=${has645(pk645(bug, "丹瑾", "z11"))}、还原 ${pk645(back, "丹瑾", "z11").dmg.toFixed(3)}=${revOk645}`
+      + `｜规则侧 普通/变奏=${has470(pk645(dynOrd, "丹瑾", "z11"), dynId)}/${has470(pk645(dynVar, "丹瑾", "z11"), dynId)}=${dynOk645}`;
+  } catch (e) { n645 = "ERR " + e.message; }
+  add("C645", "forNext requireSkill变奏收件人与旧语义(J-47)", c645, n645);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
