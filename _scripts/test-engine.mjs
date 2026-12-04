@@ -8714,21 +8714,21 @@ export async function runAll() {
       o.yanTicks = (skillDef('白芷','延1').heal || {}).ticks || 1;
       return JSON.stringify(o);
     })()`));
-    // life 面板 = (1144 + 0.0576×L) → L = (e1−1144)/0.0576；C3 的 12% 生命让同在窗口内的 e1 治疗量上升
-    const life = (o.e1 - 1144) / 0.0576;
-    // ★ v392：延1 是「每 3 秒 1 跳 × 30 秒 = 10 跳」，累计量 = 单跳 × 10（单跳 = 1.54% 生命）
-    const perTick = 0.0154 * life;
+    // life 面板 = (1144 + 0.0576×L) × 1.12（parallel/b：白芷突破治疗加成12%）
+    const life = (o.e1 / 1.12 - 1144) / 0.0576;
+    // ★ v392：延1 是「每 3 秒 1 跳 × 30 秒 = 10 跳」，累计量 = 单跳 × 10（单跳 = 1.54% 生命 × 1.12）
+    const perTick = 0.0154 * life * 1.12;
     const ticks = o.yanTicks || 1;
-    c283 = Math.abs(o.e1 - (1144 + 0.0576 * life)) < 1e-6 && o.r1 > 4 * 694 && o.bian > 150 && o.yan > 0
+    c283 = Math.abs(o.e1 - (1144 + 0.0576 * life) * 1.12) < 1e-6 && o.r1 > 4 * 694 && o.bian > 150 && o.yan > 0
       && ticks === 10 && Math.abs(o.yan - perTick * ticks) < 0.1
       && o.bianE1 > o.e1
       // 摘掉突破生命后的差额 = 5.76% × 基础生命 × 12%；基础生命 = 当前生命 ÷ 1.12（白芷声骸未给生命%主条）
-      && Math.abs(o.diff - 0.0576 * (life / 1.12) * 0.12) < 0.05
+      && Math.abs(o.diff - 0.0576 * (life / 1.12) * 0.12 * 1.12) < 0.05
       // C4：6 段 × 1.2 倍治疗量 = 链0 的 4 段 ×1.2 倍 → 比率应为 6×1.2/4 = 1.8
       && Math.abs(o.r1c4 / o.r1 - 1.8) < 1e-6;
     n283 = "e1 应急预案 " + o.e1 + "（=1144+5.76%×" + life.toFixed(1) + " ✓）｜r1 频隙回响 " + o.r1
       + "（4 段 ×(694+2.82%×" + life.toFixed(1) + ")）｜变1 覆雪流盈 " + o.bian + "｜延1 命源输送 " + o.yan
-      + "（单跳 1.54% 生命 = " + (0.0154 * life).toFixed(2) + " × " + ticks + " 跳 = " + (0.0154 * life * ticks).toFixed(2) + " ✓）"
+      + "（单跳 1.54% 生命 = " + perTick.toFixed(2) + " × " + ticks + " 跳 = " + (perTick * ticks).toFixed(2) + " ✓）"
       + "｜C3 生命+12% 窗口内 e1 → " + o.bianE1
       + "（比链0 的 " + o.e1 + " 高 ✓）｜反向自证 摘掉突破生命 → " + o.e1NoBp + "（少 " + o.diff + "）"
       + "｜C4 频隙回响 " + o.r1 + " → " + o.r1c4 + "（×" + (o.r1c4 / o.r1).toFixed(4) + " = 6段×1.2倍 ÷ 4段 = 1.8 ✓）";
@@ -18417,7 +18417,9 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //      plan_jin 仍 389,578/b7fba35d 一位没动（该队没有赞妮）。
     //   ★ v515：折枝 CHARS 级 `effects:["集谐·偏移"]` 误挂已删（J-82）→ plan_jin 轴表里那些「目标带偏移」的
     //      标注消失 ⇒ 渲染 389,578→385,493；plan_zanfei 一位没变（该队没有折枝）。数字（KPI）两条都没动。
-    const PRE_R7 = { plan_zanfei: { len: 562040, fnv: "330cb956" }, plan_jin: { len: 385493, fnv: "0c6ba183" } };
+    // ★ parallel/b：新增两个穗穗条件术语（山河水境/烟岚）进入每行条件下拉 ⇒ 两条轴表各多 4 个选项，
+    //      KPI 不变；按实测重录 585,078/a72e6d39 与 401,995/09a6b69b。
+    const PRE_R7 = { plan_zanfei: { len: 585078, fnv: "a72e6d39" }, plan_jin: { len: 401995, fnv: "09a6b69b" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -22430,7 +22432,7 @@ ${INJ}
       && cnt(htmlSrc, "function selfSetOnly(") === 1
       && cnt(htmlSrc, "erConvValue(") >= 3            // 定义 1 + 触发遍 1 + 命中遍 1
       && cnt(htmlSrc, "selfSetOnly(") >= 4            // 定义 1 + 触发遍 1 + 命中遍(复制值) 1 + 命中遍(过滤) 1
-      && htmlSrc.indexOf("var _subj = (ev && ev.chr && ev.chr !== \"*\") ? ev.chr : (_eb.who || _eb.chr);") >= 0;
+      && htmlSrc.indexOf("var _subj = _eb.erConvOwner ||") >= 0;
 
     // 行为：莫宁 r11 的临界协议两条（mo_crit_proto / mo_cdm_proto，dur:0 = 只作用于本击）
     const trigMo = () => JSON.parse(run(`(function(){
@@ -36661,7 +36663,7 @@ let c548 = false, n548 = "";
         cdmHi: erConvValue(out.er2, cvM) * 100, cdmLo: erConvValue(out.er1, cvM) * 100,
         critOne: erConvValue(out.erOne, cvC) * 100, cdmOne: erConvValue(out.erOne, cvM) * 100,
         moC: erConvValue(out.er1, mvC) * 100, moM: erConvValue(out.er1, mvM) * 100,
-        wj250: erConvValue(250, wj) * 100, wj250p: erConvValue(250.01, wj) * 100, wjEr2: erConvValue(out.er2, wj) * 100,
+        wj249: erConvValue(249.99, wj) * 100, wj250: erConvValue(250, wj) * 100, wj250p: erConvValue(250.01, wj) * 100, wjEr2: erConvValue(out.er2, wj) * 100,
         hasCv: [cvC, cvM, mvC, mvM, wj].map(function(x){ return !!x; })
       };
       // ⑤ 星域窗口实算（r01 ＋ 两次队伍变奏 ⇒ 深潜/解限两段都开）
@@ -36731,7 +36733,7 @@ let c548 = false, n548 = "";
       && Math.abs(o627.cv.critLo - 12.052) < 1e-9 && Math.abs(o627.cv.cdmLo - 24.104) < 1e-9
       && Math.abs(o627.cv.critOne - 10.452) < 1e-9 && Math.abs(o627.cv.cdmOne - 20.904) < 1e-9
       && Math.abs(o627.cv.moC - 70.52) < 1e-9 && Math.abs(o627.cv.moM - 141.04) < 1e-9
-      && Math.abs(o627.cv.wj250 - 0) < 1e-12 && Math.abs(o627.cv.wj250p - 30) < 1e-12 && Math.abs(o627.cv.wjEr2 - 30) < 1e-12;
+      && Math.abs(o627.cv.wj249 - 0) < 1e-12 && Math.abs(o627.cv.wj250 - 30) < 1e-12 && Math.abs(o627.cv.wj250p - 30) < 1e-12 && Math.abs(o627.cv.wjEr2 - 30) < 1e-12;
     // ⑤ 星域窗口实算
     const st = o627.star;
     const starOk = st.on.c && st.on.m && !st.off.c && !st.off.m
@@ -36763,7 +36765,7 @@ let c548 = false, n548 = "";
       && htmlSrc.indexOf('row.d.push("防御%" + mainValTxt(m.v))') >= 0
       && htmlSrc.indexOf('row.d.push("共鸣效率" + mainValTxt(m.v))') >= 0
       && htmlSrc.indexOf('row.d.push("治疗加成" + mainValTxt(m.v))') >= 0
-      && htmlSrc.indexOf("let _healMul = 1;") >= 0
+      && htmlSrc.indexOf("let _healMul = 1 + brkOf(chr).heal;") >= 0
       && strSrc.indexOf("healBonus: echo.healPct") >= 0
       && vueSrc.indexOf("'治疗加成'") >= 0;
 
@@ -37480,10 +37482,12 @@ let c548 = false, n548 = "";
   //        （crit 比 × 重击深 +0.35 比，逐位可分解）；
   //      · 非目标技能（`a01`/`e01` 不附加）与**非目标效应**（穗穗 `e11`/`a14` 真附加霜渐）：窗都空、虚湮 0 层；
   //      · 不穿 ylhc（穿 mlhy）：窗空。
-  //    ⑩ **D389 转正例（P1-3 回扫 lane-a）**：同一套装的另一半 `ylhc_p5c`（【重明之羽】）本批也收口成
+  //    ⑪ **D389 转正例（P1-3 回扫 lane-a）**：同一套装的另一半 `ylhc_p5c`（【重明之羽】）本批也收口成
   //       `onEffect:"霜渐效应"` + `realAttach:"self"` ⇒ 穗穗 `a14` 带轴行 `skipEffects`（0 层）时窗**不再亮**、
   //       数字回落到「没有这条」那一档（改前：窗照样亮、两臂逐位相同）。
   //       ★ 红线搬到 C635 ⑧（`zan_set5_crit`：赞妮 0 条光噪附加通路 ⇒ 白名单不是声明腿，语义待裁）。
+  //    ⑪b parallel/b（C636）：同一套装的另一半 `ylhc_p5c`（【重明之羽】）独立走 ER→攻击换算，
+  //       不再用「仍白名单」锁住旧缺陷；本项只守它不受 p5a/b 改动影响（数值臂由 C636 守）。
   // ============================================================
   let c632 = false, n632 = "";
   try {
@@ -37535,7 +37539,7 @@ let c548 = false, n548 = "";
       var Z51  = [mk(1,'秧秧·玄翎','z51'), mk(5,'秧秧·玄翎','a01')];
       var GSK  = [mk(1,'穗穗','a14',true), mk(5,'穗穗','a14'), mk(20,'穗穗','e11')];
       var o = {};
-      o.defs   = (function(){ var a=null,b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if(x.id==='ylhc_p5a') a=x; if(x.id==='ylhc_p5b') b=x; }); return [a,b]; })();
+      o.defs   = (function(){ var a=null,b=null,c=null; (window.DATA_BUFFS||[]).forEach(function(x){ if(x.id==='ylhc_p5a') a=x; if(x.id==='ylhc_p5b') b=x; if(x.id==='ylhc_p5c') c=x; }); return [a,b,c]; })();
       var hit = function(by, evChr){
         return Engine.Buff.realAttachHit({ id:'ylhc_p5a', chr:'秧秧·玄翎', onEffect:'虚湮效应', realAttach:'owner' },
           { ev: { chr: evChr }, evAttach: { names: ['虚湮效应'], by: [by] } });
@@ -37642,13 +37646,18 @@ let c548 = false, n548 = "";
       && Math.abs(zA.hits[0][3] / zB.hits[0][3] - (crit632(zA)[0] / crit632(zB)[0]) * (deep632(zA)[0] / deep632(zB)[0])) < 1e-9;
     // ⑩ 不穿 ylhc（穿 mlhy）⇒ 窗空
     const g632j = (o632.noSet.win || []).length === 0 && cnt632(o632.noSet) === "[0,0]";
-    // ⑪ 新红线（D389）：同一套装的另一半 `ylhc_p5c` 仍是 v477 白名单 —— `skipEffects` 关掉附加后窗照样亮
     // ⑪ **D389 红线转正例**（P1-3 回扫 lane-a）：同一套装的另一半 `ylhc_p5c`（【重明之羽】）本批也收口成
     //   `onEffect:"霜渐效应"` + `realAttach:"self"` ⇒ 旧红线「skipEffects 也开窗」不再成立：关掉附加 ⇒ 窗空、
     //   数字回落到「没有这条」的那一档（改前两者逐位相同）。形状层由 C635 ① 守（`skills` 已删）。
+    // ⑪b parallel/b（C636）：p5c 的「每 1% ER → 0.1%、上限 25%」改走 `erConv`（`value` 0、base0/per1/gain0.1/cap25）。
+    //   ★ 两件事同一格：触发面（真附加:self）由 lane-a 收口，数值面由 lane-b 收口；数值臂交给 C636。
+    const dc = o632.defs[2] || {};
     const g632k = (o632.guardS.hits[0][4] || []).length === 0
       && (o632.guardN.hits[0][4] || []).length === 1
-      && o632.guardS.cum < o632.guardN.cum - 1e-6;
+      && o632.guardS.cum < o632.guardN.cum - 1e-6
+      && dc.id === "ylhc_p5c" && dc.zone === "atk" && dc.scope === "team"
+      && dc.value === 0 && dc.erConv && dc.erConv.base === 0 && dc.erConv.per === 1
+      && Math.abs(dc.erConv.gain - 0.1) < 1e-12 && dc.erConv.cap === 25;
     // ⑫ 反向自证（测试内，见 payload 里 `patchY` 两发，逐字段还原）
     const revA = o632.revA, revB = o632.revB, back632 = o632.back;
     const g632l = (revA.win || []).length > 0 && cnt632(revA) !== "[0,0,0]"      // owner→true：队友附加被算
@@ -37673,6 +37682,7 @@ let c548 = false, n548 = "";
       + "（比 " + (o632.z51.hits[0][3] / o632.z51_0.hits[0][3]).toFixed(9) + " = crit " + (crit632(o632.z51)[0] / crit632(o632.z51_0)[0]).toFixed(9) + " × deep " + (deep632(o632.z51)[0] / deep632(o632.z51_0)[0]).toFixed(9) + "）"
       + "｜⑩不穿套装（mlhy）窗 " + JSON.stringify(o632.noSet.win) + "（须空）"
       + "｜⑪红线转正例(D389/本批收口) ylhc_p5c 也真附加：skipEffects 臂当拍带 " + JSON.stringify((o632.guardS.hits[0][4] || []).length) + "（须 0）、无 skip 臂带 " + JSON.stringify((o632.guardN.hits[0][4] || []).length) + "（须 1）、cum " + o632.guardS.cum.toFixed(6) + " < 无 skip 臂 " + o632.guardN.cum.toFixed(6)
+      + "｜⑪b p5c独立ER换算 " + JSON.stringify(o632.defs[2] && o632.defs[2].erConv) + "（须 base0/per1/gain0.1/cap25，数值臂见C636）"
       + "｜⑫反向 owner→true 队友臂 窗 " + JSON.stringify(o632.noSet ? revA.win : []) + "（须非空）、挂回 skills skip 臂 窗 " + JSON.stringify(revB.win) + "（须非空）、还原后 窗 " + JSON.stringify(back632.win) + "（须空）"
       + "｜判定 flag：形状=" + g632a + " 归属=" + g632b + " 正常=" + g632c + " 重击深=" + g632d + " 声明≠附加=" + g632e
       + " 队友=" + g632f + " 规则附加=" + g632g + " 非目标=" + g632h + " z51=" + g632i + " 套装门=" + g632j + " 红线=" + g632k + " 反向=" + g632l;
@@ -37819,7 +37829,12 @@ let c548 = false, n548 = "";
     const g633a = chk(D633.smwgzy, "骇破·偏移", 15, "skill", 0.35)
       && D633.smwgzy.length === 4
       && chk(D633.xlls, "霜渐效应", 15, "elem", 0.10) && D633.xlls.length === 3
-      && chk(D633.ylhc, "霜渐效应", 10, "atk", 0.25) && D633.ylhc.length === 1
+      // ★ 集成改口（lane-a × lane-b）：`ylhc_p5c` 的常量 0.25 已由 lane-b 换成 `erConv`（value 0，C636 守数值），
+      //   触发面仍是 lane-a 的「onEffect + realAttach:self + 无 skills」；这里只钉形状，不退回常量断言。
+      && (D633.ylhc || []).length === 1
+      && String(D633.ylhc[0].onEffect) === "霜渐效应" && D633.ylhc[0].realAttach === "self" && D633.ylhc[0].skills === undefined
+      && Number(D633.ylhc[0].dur) === 10 && D633.ylhc[0].zone === "atk" && Number(D633.ylhc[0].value) === 0
+      && !!D633.ylhc[0].erConv && Number(D633.ylhc[0].erConv.cap) === 25
       && String(D633.ylhc[0].scope) === "team"
       && chk(D633.lyjs, "风蚀效应", 20, "elem", 0.15) && D633.lyjs.length === 4
       && (D633.xmzs || []).length === 6 && D633.xmzs.every((b) => String(b.onEffect) === "电磁效应"
@@ -37880,6 +37895,132 @@ let c548 = false, n548 = "";
       + " 队友=" + g633e + " 链门=" + g633f + " 非附加=" + g633g + " 红线=" + g633h + " 反向=" + g633i;
   } catch (e) { n635 = "ERR " + e.message; }
   add("C635", "P1-3真附加套装族回扫(smwgzy/xlls/ylhc_p5c/lyjs/xmzs/yongzhu=onEffect+realAttach:self;zan待裁)", c635, n635);
+
+  // ============================================================
+  // C636 · parallel/b「共鸣效率链」：ylhc_p5c ER→攻击 / wjltzy 达到250%含等号 /
+  //   布兰特 r1 ER 治疗 / 七人突破治疗加成12%（4C 声骸治疗加成仍只展示，由 C627 守）
+  // ============================================================
+  let c636 = false, n636 = "";
+  try {
+    const o633 = JSON.parse(run(`(function(){
+      ['穗穗','布兰特','守岸人','卜灵','莫宁','维里奈','白芷','漂泊者-气动'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function cfg(c, o){
+        var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+        Object.keys(o).forEach(function(k){ if(o[k] === undefined) delete e[k]; else e[k] = o[k]; });
+      }
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      function arm(c, rows){
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows);
+        return { cum:r.hits.reduce(function(s,h){return s+(h.dmg||0);},0),
+          hits:r.hits.map(function(h){return {dmg:h.dmg,ids:h.buffIds||[],atk:h.detail&&h.detail.atk,dm:h.detail&&h.detail.dmgMult,er:h.detail&&h.detail.er};}),
+          buffs:(r.buffs||[]).map(function(b){return {id:b.id,value:b.value,start:b.start,end:b.end};}),
+          heal:r.healTotal||{}, jumps:r.healJumps||{} };
+      }
+      function def(id){ return (window.DATA_BUFFS||[]).filter(function(b){return b.id===id;})[0]; }
+      var y = def('ylhc_p5c'), w = def('wjltzy_p5b');
+      var out = { y:y, w:w, brk:{} };
+      ['卜灵','守岸人','穗穗','莫宁','维里奈','白芷','漂泊者-气动'].forEach(function(c){ out.brk[c] = brkOf(c).heal; });
+      out.ycv = [0,100,200,249.99,250,300].map(function(er){return erConvValue(er,y.erConv)*100;});
+      out.wcv = [249.99,250,250.01].map(function(er){return erConvValue(er,w.erConv)*100;});
+      // ylhc_p5c：穗穗本人 ER 换算，窗口内全队攻击；用面板手填把总 ER 精确钉到 100/200/250/300。
+      cfg('穗穗',{set:'ylhc',chain:0,weapon:1,weaponName:'栖霞饮露',slots:[],er:undefined});
+      var baseSS = panelEROf('穗穗')*100;
+      out.ssBase = baseSS;
+      out.ss = [100,200,250,300].map(function(er){
+        cfg('穗穗',{er:er-baseSS-10});
+        var a = arm('穗穗',[mk(1,'穗穗','a14'),mk(2,'守岸人','a01')]);
+        return {er:panelEROf('穗穗')*100+10, vals:a.buffs.filter(function(b){return b.id==='ylhc_p5c';}).map(function(b){return b.value;}),
+          ids:a.hits.map(function(h){return h.ids.indexOf('ylhc_p5c')>=0;})};
+      });
+      cfg('穗穗',{er:undefined});
+      // 布兰特 r1：ER=100/200/250，公式 (950+3.32*ER)*1.12；摘 erPoint 回 950*1.12。
+      cfg('布兰特',{set:'none',chain:0,weapon:1,weaponName:'教学迅刀',slots:[],er:undefined});
+      var baseBL = panelEROf('布兰特')*100;
+      out.blBase = baseBL;
+      out.bl = [100,200,250].map(function(er){
+        cfg('布兰特',{er:er-baseBL});
+        var a = arm('布兰特',[mk(1,'布兰特','r1')]);
+        return {er:panelEROf('布兰特')*100,heal:a.heal['布兰特'],jumps:a.jumps['布兰特'],dmg:a.hits[0].dmg};
+      });
+      var h = skillDef('布兰特','r1').heal, old = h.erPoint;
+      h.erPoint = 0;
+      out.blRev = arm('布兰特',[mk(1,'布兰特','r1')]).heal['布兰特'];
+      h.erPoint = old;
+      cfg('布兰特',{er:undefined});
+      // wjltzy_p5b：达到 250% 含等号，249.99 不触发；命中遍按穿戴者本人 ER 读取。
+      cfg('布兰特',{set:'wjltzy',chain:0,weapon:1,weaponName:'教学迅刀',slots:[],er:undefined});
+      var baseWJ = panelEROf('布兰特')*100;
+      out.wj = [249.99,250,250.01].map(function(er){
+        cfg('布兰特',{er:er-baseWJ-10});
+        var a = arm('布兰特',[mk(1,'布兰特','a01')]);
+        return {er:panelEROf('布兰特')*100+10,has:a.hits[0].ids.indexOf('wjltzy_p5b')>=0,dm:a.hits[0].dm,vals:a.buffs.filter(function(b){return b.id==='wjltzy_p5b';}).map(function(b){return b.value;})};
+      });
+      cfg('布兰特',{er:undefined});
+      // 穗穗两条 ER 换算：数值公式精确；触发条件未建模，必须条件行勾选且仅窗内生效。
+      out.sh = def('ss_shanhe_er_dmg'); out.yl = def('ss_yanlan_er_atk');
+      out.shcv = [200,200.01,250,260,260.01].map(function(er){return erConvValue(er,out.sh.erConv)*100;});
+      out.ylcv = [200,200.12,230,260,260.12].map(function(er){return erConvValue(er,out.yl.erConv)*100;});
+      cfg('穗穗',{set:'none',chain:0,weapon:1,weaponName:'教学迅刀',slots:[],er:undefined});
+      out.ssBase2 = panelEROf('穗穗')*100;
+      out.shArm = [200,250,260].map(function(er){
+        cfg('穗穗',{er:er-out.ssBase2});
+        var open = mk(1,'穗穗','延1'); open.flag = 1;
+        var a = arm('穗穗',[open,mk(2,'守岸人','a01')]);
+        return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_shanhe_er_dmg';}).map(function(b){return b.value;}),teamHit:a.hits[1].ids.indexOf('ss_shanhe_er_dmg')>=0};
+      });
+      out.ylArm = [200,230,260].map(function(er){
+        cfg('穗穗',{er:er-out.ssBase2});
+        var hit = mk(1,'守岸人','a01'); hit.cond = { "烟岚攻击提升": 1 };
+        var a = arm('守岸人',[hit]);
+        return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_yanlan_er_atk';}).map(function(b){return b.value;}),hit:a.hits[0].ids.indexOf('ss_yanlan_er_atk')>=0};
+      });
+      cfg('穗穗',{er:undefined});
+      var offOpen=mk(1,'穗穗','延1'); var offHit=mk(2,'守岸人','a01');
+      out.ssOff = arm('穗穗',[offOpen,offHit]).hits[1].ids.indexOf('ss_shanhe_er_dmg')>=0;
+      // 秧秧·玄翎：流响行级输入 0/1/0；仅中间击 ER+20，使 wjltzy 恰好达到250%，下一击不得残留。
+      cfg('秧秧·玄翎',{set:'wjltzy',chain:0,weapon:1,weaponName:'教学迅刀',slots:[],er:undefined});
+      var baseYY = panelEROf('秧秧·玄翎')*100;
+      cfg('秧秧·玄翎',{er:220-baseYY});
+      var y0=mk(1,'秧秧·玄翎','a01'), y1=mk(2,'秧秧·玄翎','a11'), y2=mk(3,'秧秧·玄翎','a12');
+      y0.res=0; y1.res=1; y2.res=0;
+      out.yy = arm('秧秧·玄翎',[y0,y1,y2]);
+      out.yyNames = ['a01','a11','a12'].map(function(c){var x=skillDef('秧秧·玄翎',c);return [x.resName,x.resMax];});
+      cfg('秧秧·玄翎',{er:undefined});
+      return JSON.stringify(out);
+    })()`));
+    const near = (a,b) => Math.abs(Number(a)-Number(b)) < 1e-8;
+    const y = o633.y, w = o633.w;
+    const gA = y && y.zone === 'atk' && y.scope === 'team' && y.value === 0
+      && y.erConv.base === 0 && y.erConv.per === 1 && y.erConvOwner === '穗穗' && near(y.erConv.gain,0.1) && y.erConv.cap === 25;
+    const gB = Object.keys(o633.brk).length === 7 && Object.values(o633.brk).every(v => near(v,0.12));
+    const gC = o633.ycv.every((v,i) => near(v,[0,10,20,24.999,25,25][i]));
+    const gD = o633.ss.every((a,i) => near(a.er,[100,200,250,300][i]) && a.vals.length === 1
+      && near(a.vals[0],[0.1,0.2,0.25,0.25][i]) && a.ids.every(Boolean));
+    const gE = o633.bl.every((a,i) => near(a.er,[100,200,250][i]) && near(a.heal,950+3.32*[100,200,250][i])
+      && a.jumps === 1) && near(o633.blRev,950);
+    const gF = o633.wcv.every((v,i) => near(v,[0,30,30][i]))
+      && near(o633.wj[1].dm-o633.wj[0].dm,0.3) && near(o633.wj[2].dm,o633.wj[1].dm);
+    const gG = o633.sh && o633.yl && o633.sh.erConvOwner === '穗穗' && o633.yl.erConvOwner === '穗穗'
+      && o633.shcv.every((v,i) => near(v,[0,0.002,10,12,12][i]))
+      && o633.ylcv.every((v,i) => near(v,[0,0.1,25,50,50][i]))
+      && o633.shArm.every((a,i) => near(a.er,[200,250,260][i]) && a.vals.length === 1 && near(a.vals[0],[0,0.1,0.12][i]) && a.teamHit)
+      && o633.ylArm.every((a,i) => near(a.er,[200,230,260][i]) && a.vals.length === 1 && near(a.vals[0],[0,0.25,0.5][i]) && a.hit)
+      && !o633.ssOff;
+    const gH = o633.yyNames.every(x => x[0] === '流响' && x[1] === 100)
+      && near(o633.yy.hits[1].dm - o633.yy.hits[0].dm, 0.3)
+      && near(o633.yy.hits[2].dm, o633.yy.hits[0].dm);
+    c636 = gA && gB && gC && gD && gE && gF && gG && gH && !!w && w.erConv.inclusiveBase === true;
+    n636 = "①ylhc形状 " + gA + " ER换算% " + JSON.stringify(o633.ycv) + "（须[0,10,20,24.999,25,25]）"
+      + "｜②穗穗面板ER " + o633.ssBase.toFixed(2) + " 四臂 " + JSON.stringify(o633.ss)
+      + "｜③突破治疗 " + JSON.stringify(o633.brk) + "（七人均0.12）"
+      + "｜④布兰特r1 " + JSON.stringify(o633.bl) + " 摘erPoint=" + o633.blRev + "（须950）"
+      + "｜⑤wjltzy " + JSON.stringify(o633.wcv) + " 命中臂 " + JSON.stringify(o633.wj)
+      + "｜⑥穗穗公式 " + JSON.stringify(o633.shcv) + "/" + JSON.stringify(o633.ylcv) + " 条件窗 " + JSON.stringify(o633.shArm) + JSON.stringify(o633.ylArm) + " 未勾选=" + o633.ssOff
+      + "｜⑦秧秧流响 " + JSON.stringify(o633.yyNames) + " 三击ER/dmgMult " + JSON.stringify(o633.yy.hits.map(function(h){return [h.er,h.dm];})) + "（须中间ER比首末+0.2）"
+      + "｜判定 " + [gA,gB,gC,gD,gE,gF,gG,gH].join('/') + " wInclusive=" + (w && w.erConv.inclusiveBase);
+  } catch (e) { n636 = "ERR " + e.message; }
+  add("C636", "共鸣效率链(parallel/b:ylhc按ER/达到250含等号/布兰特ER治疗+突破治疗12%)", c636, n636);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

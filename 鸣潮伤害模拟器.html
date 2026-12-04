@@ -2915,7 +2915,11 @@
        ============================================================ */
     function erConvValue(erPct, cv) {
       if (!cv || !isFinite(erPct)) return 0;
-      const over = Math.max(0, Number(erPct) - (Number(cv.base) || 0));
+      const base = Number(cv.base) || 0;
+      const delta = Number(erPct) - base;
+      // 「达到250%」含等号（容忍面板浮点尾差）；其余原文「大于/超过」保持缺省严格门槛。
+      // 恰好等于 base 时计入首个换算单位；不影响 base 以上的线性换算。
+      const over = cv.inclusiveBase && Math.abs(delta) < 1e-9 ? Number(cv.per) : Math.max(0, delta);
       return Math.min(Number(cv.cap), (over / Number(cv.per)) * Number(cv.gain)) / 100;
     }
     function selfSetOnly(b) {
@@ -6602,6 +6606,32 @@
         }
         return out;
       }
+      // parallel/b：只读预览 beforeHit 的 ER 加算（不执行 take/gain/set/buff，避免破坏原时序）。
+      // 供 Engine.Damage.hit 在遍历 buff 前计算本击 ER；真正的 hitAdds 仍在原位置执行一次。
+      function hitErBonus(token, chr, sd, targetState, resLayers) {
+        if (!token || !token.st || token.cn !== chrCN(chr)) return 0;
+        const st = token.st;
+        const env = _env(st.res, targetState, token.t, { chain: st.chain, spend: token.spend, resCol: resLayers || 0 }, st);
+        let out = 0;
+        for (let i = 0; i < (st.def.rules || []).length; i++) {
+          const rule = st.def.rules[i];
+          if (rule.on !== "hit" || rule.phase !== "beforeHit" || !rule.add || rule.add.er == null) continue;
+          if (!_match(rule, st, sd) || (rule.if && !_num(rule.if, env))) continue;
+          if (rule.gate) {
+            const g = rule.gate, v = Number(st.res[g.res]) || 0;
+            if (g.min != null && !(v >= g.min)) continue;
+            if (g.max != null && !(v <= g.max)) continue;
+            if (g.eq != null && v !== g.eq) continue;
+          }
+          if (rule.icd) {
+            const icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+            const last = (st.last["bh" + i] == null) ? -1e9 : st.last["bh" + i];
+            if ((token.t - last) < icd) continue;
+          }
+          out += Number(_num(rule.add.er, env)) || 0;
+        }
+        return out;
+      }
       // 命中的「属性改写」：DATA_MODS 的 set.types / set.castTypes
       function modSets(token, chr, sd, targetState, resLayers) {
         if (!token || !token.st || token.cn !== chrCN(chr)) return null;
@@ -7424,7 +7454,7 @@
         //   settleMods = 本事件的「效应结算修饰」（noDecay / 可暴击），交给 TL.dotStep 与本档 settle 共用；
         //   settle     = 主动结算一次（位置与旧内联同：DOT 之后、TL.applyEffects 之前）。
         settleMods: settleMods, settle: settle,
-        hitAdds: hitAdds, modSets: modSets, audit: audit, setPanel: setPanel,
+        hitAdds: hitAdds, hitErBonus: hitErBonus, modSets: modSets, audit: audit, setPanel: setPanel,
         // ★ v489（112 号 J-2）：护盾事件的派发入口（`on:"shieldSelf"` / `on:"shieldTeam"`）——
         //   唯一调用点在 runSimulation 的 `_shEvRecv` 派发处（盾已写入之后），见函数上方注释。
         onShield: onShield,
@@ -7522,6 +7552,8 @@
          defIgn 无视防御   fixAtkBuff 固定攻击     fixDmg 固定伤害
          hpPct 生命%       defPct 防御%            defMult 防御倍率 */
       let atkPct = 0, dmg = 0, elem = 0, skillType = 0, deep = 0, elemdeep = 0, skilldeep = 0, vuln = 0, fin = 0, harm = 0, crit = 0, cdm = 0, res = 0, multBoost = 0, multAdd = 0, defIgn = 0, fixAtkBuff = 0, fixDmg = 0, hpPct = 0, defPct = 0, defMult = 0, resBoost = 0;
+      // parallel/b：本击 ER 加算（秧秧·玄翎流响）；只活到本次 Engine.Damage.hit，不写 buffMap。
+      let _hitErBonus = 0;
       // v364 B2：按「技能类型」拆开记的增伤（zone:"skill" 里带 type/skillTypes 的那些），
       //   以及「该类型的增伤整体乘一个系数」的声明（zone:"skillBoostMult"，丽贝卡 6 链用）。
       //   只有 data 里出现 skillBoostMult 时才参与结算；没有时这两个对象都是空的 → 数字一位不变。
@@ -7591,8 +7623,11 @@
         return 1 - q;
       };
       const zoneValOf = function (bb) {
-        let _v = (selfSetOnly(bb) && bb.erConv)
-          ? erConvValue((typeof panelEROf === "function") ? panelEROf(chr, activeBuffs) * 100 : 100, bb.erConv)
+        // parallel/b：erConvOwner 明示换算主体；未声明时保持旧口径（自身套装=受益者，其余=触发时已算好的值）。
+        const _erOwner = bb.erConvOwner || chr;
+        const _erSelfBonus = chrSame(_erOwner, chr) ? _hitErBonus : 0;
+        let _v = bb.erConv && (bb.erConvOwner || selfSetOnly(bb))
+          ? erConvValue((typeof panelEROf === "function") ? (panelEROf(_erOwner, activeBuffs) + _erSelfBonus) * 100 : 100, bb.erConv)
           : bb.value;
         // ★ v485（112 号 J-34）：`hbAdd:{per,cap}` = 「受益者本人的每点谐度破坏增幅 → 本乘区再加 per，
         //   上限 cap」——**逐受益者换算**的第二条，形状与上面 `erConv` 那半**同源**（v466 D156：
@@ -7622,6 +7657,10 @@
         const e = ECHO_CONFIG[c] || {};
         return (e.harmBoost !== undefined) ? Number(e.harmBoost) : 10;
       };
+      // parallel/b：本击 ER 预览必须在 buff 遍历前，才能被 wjltzy 等 erConv 正确读取。
+      if (opts && opts.mech && window.Mech && Mech.hitErBonus) {
+        _hitErBonus = Number(Mech.hitErBonus(opts.mech, chr, sd, opts.targetState, resLayers)) || 0;
+      }
       for (const b of activeBuffs) {
         // onlySkills = 该 buff 只对指定技能生效（与 skills=触发条件 区分）
         if (b.onlySkills && b.onlySkills.indexOf(sid) < 0) continue;
@@ -7782,7 +7821,7 @@
         //   此时都已经把「生效 buff + 声骸 + 突破属性」加完了，所以不需要再走一遍 buff 循环。
         //   ★ 不含本次命中的声明修正（`add:{fixAtk}` 之类正是要写进来的东西，先算再读会自指）。
         const _pSelf = CHARS[chr] || {};
-        if (Mech.setPanel) Mech.setPanel({
+        const _panelSnap = {
           life: (((_pSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct)),
           lifeBase: ((_pSelf.life || 0) + (ec.flatLife || 0)),
           atk: (whiteAtk * (1 + atkPct) + (ec.fixAtk || 0) + fixAtkBuff),
@@ -7793,8 +7832,14 @@
           // ★ v485（112 号 J-34 · 方案 A）：受益者本人的【谐度破坏增幅】点数进面板快照（`panel.hb`）。
           //   唯一算式 = `_hbOf()`（与命中尾部的 `_hb`、`zoneValOf` 的 `hbAdd` 同源，D156）。
           hb: _hbOf(chr),
-        });
+        };
+        if (Mech.setPanel) Mech.setPanel(_panelSnap);
+        // parallel/b：本击 ER 加算在既有 beforeHit 副作用之后求值；只补写 panel.er，不重排规则时序。
         const _ma = Mech.hitAdds(opts.mech, chr, sd, opts.targetState, resLayers);
+        if (_hitErBonus && Mech.setPanel) {
+          _panelSnap.er += _hitErBonus;
+          Mech.setPanel(_panelSnap);
+        }
         // ★ v400（校验盲区 2）：加算侧乘区**按词表白名单**核对 —— 词表在 data\枚举-乘区.js（唯一来源）。
         //   以前这一步是 `switch` 的 `default: break;`：写错/写了 buff 侧专属的乘区（effectdeep 等）
         //   会被**静默丢弃**（数字看起来「没生效」，但没有任何报错）。现在命不中的乘区记进
@@ -7912,11 +7957,12 @@
         //   原话「做展示即可，治疗量没有会影响伤害的，只是治疗触发了会影响一些 buff 的是否触发」。
         //   ⇒ 治疗量账本（HEAL_ACC）与「治疗时」触发的 Buff 行为**一字不动**；`echoBonus().healPct`
         //     只给 `buildCfgSrc` / 原版常驻摘要 / ui-v2 面板读（唯一的「不落地」主词条，按裁定保留）。
-        let _healMul = 1;
+        let _healMul = 1 + brkOf(chr).heal;
         const _hChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
         for (const _hc of (sd.healChain || [])) if (_hChain >= (Number(_hc.chain) || 0)) _healMul *= (Number(_hc.mul) || 1);
         const _hTicks = Math.max(1, Math.min(60, Number(sd.heal.ticks) || 1));
         const _perTick = ((sd.heal.flat || 0)
+          + (sd.heal.erPoint || 0) * panelEROf(chr, activeBuffs) * 100
           + (sd.heal.lifePct || 0) * _lifeH
           + (sd.heal.atkPct || 0) * atk
           + (sd.heal.defPct || 0) * _defH) * _healMul;
@@ -8031,7 +8077,9 @@
       const _times = (times == null || !(times > 0)) ? 1 : times;
       const oneHit = atk * (mult / 100) * dmgMult * deepMult * vulnMult * finalMult * critExp * defF * resF * redF;
       const dmgVal = oneHit * _times + fixDmg;
-      return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, critRate, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds };
+      return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, critRate, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds,
+        // parallel/b：本击结算 ER（含仅本击的流响 +20%），供定向测试与诊断核对。
+        er: (typeof panelEROf === "function" ? Number(panelEROf(chr)) || 0 : 1) + _hitErBonus };
     };
 
 
@@ -8394,8 +8442,10 @@
           //   （否则同队另一个协同角色（维里奈/莫特斐…）的暴击会白抬折枝那扇窗的 P，属错归属）。
           b = Object.assign({}, b, { id: _bidTpl, instOf: chrCN(ev.chr) });
         }
-        // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
-        //   没填 → 回落旧口径（勾「满足」才触发）。
+        // ★ v392 条件列：带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
+        //   带 needFlag 的条目没填 → 回落勾「满足」；**只有 cond、没有 needFlag** = 严格数值门，
+        //   不能被其它机制留下的通用 flag 误触发（parallel/b：穗穗烟岚）。
+        if (b.cond && !b.needFlag && Engine.Cond.gate(b, ev.cond) !== true) continue;
         if (b.needFlag && !ev.flag && Engine.Cond.gate(b, ev.cond) !== true) continue;
         var act = Engine.Buff.isActive(b, {
           ev: ev, axisChrs: ctx.axisChrs, targetState: ctx.targetState,
@@ -8490,7 +8540,7 @@
         //     这 30%，等于把漏算换成另一种错）⇒ 这类条目在此**跳过**，由 `Engine.Damage.hit` 按
         //     「受益者本人」换算（`selfSetOnly()` + `erConvValue()`，与这里同一份公式）。
         if (selfSetOnly(_eb)) continue;
-        var _subj = (ev && ev.chr && ev.chr !== "*") ? ev.chr : (_eb.who || _eb.chr);
+        var _subj = _eb.erConvOwner || ((ev && ev.chr && ev.chr !== "*") ? ev.chr : (_eb.who || _eb.chr));
         var _erPct = (typeof panelEROf === "function")
           ? panelEROf(_subj, Array.from(buffMap.values())) * 100
           : 100;
@@ -8584,6 +8634,17 @@
         const _ws = ev.t, _we = ev.t + Number(b.dur);
         // 开窗/续窗走**唯一出处**（与早判同一段 `_openStaticWin`）—— 窗内只顶 end、过期才重开
         const cur = _openStaticWin(b, ev, buffMap, _ws, _we);
+        // ★ 并行第一波集成（lane-a `realAttach` × lane-b `erConv`）：`realAttach` 条目只能在**晚判**开窗
+        //   （早判 `TL.triggerBuffs` 读不到本拍的附加账），而 `erConv` 的换算循环挂在早判的 `_erConvIds` 上
+        //   ⇒ 这类条目拿不到换算值：`value` 停在数据里的 0（命中遍 `zoneValOf` 虽按同一份 `erConvValue`
+        //   现算、伤害数字对，但账本/面板会显示 0）。这里补算，主体口径与早判/命中遍一致
+        //   （`erConvOwner` → 施放者 → 条目归属）；自身型套装条目（`selfSetOnly`）仍留给命中遍按受益者算。
+        if (cur && b.erConv && !selfSetOnly(b)) {
+          const _subj = b.erConvOwner || ((ev && ev.chr && ev.chr !== "*") ? ev.chr : (b.who || b.chr));
+          const _erPct = (typeof panelEROf === "function")
+            ? panelEROf(_subj, Array.from(buffMap.values())) * 100 : 100;
+          if (isFinite(_erPct)) cur.value = erConvValue(_erPct, b.erConv);
+        }
         // 「附加那一击自己也吃」：把窗口补进本击生效表（与 `buff[].thisHit` 同一做法）
         if (cur && ev.t >= cur.start && ev.t <= cur.end && !cur.gated
             && !(ev._offBuffIds && ev._offBuffIds.indexOf(cur.id) >= 0)
@@ -12273,7 +12334,7 @@
          现在改 CHAR_DB 的六项就直接生效（此前 bAtk/bCrit/bCdm 拷进 CHARS 后**从没人读**）。
        ============================================================ */
     function brkOf(chr) {
-      const out = { atk: 0, crit: 0, cdm: 0, elem: 0, life: 0, def: 0, elemType: "" };
+      const out = { atk: 0, crit: 0, cdm: 0, elem: 0, life: 0, def: 0, heal: 0, elemType: "" };
       if (typeof CHAR_DB === "undefined" || !CHAR_DB) return out;
       const cn = chrCN(chr);
       const c = CHAR_DB.find(x => x.k === cn) || CHAR_DB.find(x => x.k === chr);
@@ -12284,6 +12345,7 @@
       out.elem = +c.bEl || 0;
       out.life = +c.bLife || 0;
       out.def = +c.bDef || 0;
+      out.heal = +c.bHeal || 0;
       out.elemType = c.elem || (CHARS[chr] || {}).elem || "";
       return out;
     }
