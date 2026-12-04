@@ -90,6 +90,13 @@ window.DATA_BUFFS = [
   //   ⚠ crit 半条（`zan_set5_crit`／`cjyd_p5a`／`yongzhu_p5a_菲比`）**不合并**：三个白名单逐角色不同
   //     （赞妮 6 条／光主 3 条／菲比 3 条，无法用类型词表达）⇒ 按经理裁决「保留逐角色条目」。
   { id:"zan_set5_crit",   chr:"zan",  fromSet:"yongzhu", skills:["z11", "z12", "z13", "z15", "e11", "延1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(附加光噪后15s)", who:"赞妮"},
+  // ★ P1-3 回扫（lane-a）：**本条本批不动，是「语义待裁」项而不是漏改** ——
+  //   赞妮 skill 表 0 条 `applyEffect` / `applyOffset`，`DATA_STATES.赞妮` 只有「附加光噪 → 立刻结算并转【烈阳余烬】」
+  //   这一条**消费**规则（`on:"effectAdd"`）⇒ 她本人**没有任何光噪附加通路**（原文 `1507.json` skill[2] 也是这么写的）。
+  //   所以这条白名单**不是声明腿**：它按「施放这 6 个技能」开窗（实测 `.jxai\tmp\p13`：`z11` 三连 ⇒ 窗 `1-35` 一路续开，
+  //   目标 0 层光噪）。改成真附加 = 对她**结构性 0**；这是「原文『角色为敌人添加光噪时』的『角色』= 穿戴者本人
+  //   还是队伍中任一角色」的**语义裁决**（两条都有文本余地：她自己一句都附加不了，而她的 kit 正好以「队友附加光噪」为轴）
+  //   ⇒ 挂 112 号交 Wu；本批按「主语未定不硬改」保留旧写法，用 C635 ⑩ 钉住它是**已知未收口**项（红线）。
   { id:"shou_echo_atk",   chr:"shou", skill:"任意", dur:999, zone:"atk",   value:0.10, team:true, name:"守岸人声骸·全队攻击+10%(常驻)", who:"守岸人" },
   { id:"shou_c2_atk",     chr:"shou", chain:2, skill:"r01", dur:30, zone:"atk", value:0.40, team:true, name:"守岸人2链·浅析星域内全队攻击+40%", who:"守岸人" },
   // v356 去双算：隐世回光 p5 / 星序协响「治疗时」由 ①sd.heal 动态 set_yin_atk_*（全治疗技能）
@@ -221,7 +228,7 @@ window.DATA_BUFFS = [
   //     赞菲光轴里光主的每一击都落在最近一次 e11/e12/r1 的 15 秒窗内（逐击核过，见报告 §3）。
   //   ★ 判据卡：`comp/赞妮~漂泊者-衍射/a02/mateNoise`（赞妮 z11 施加光噪 → 光主 a02 必须**不吃**，
   //     吃/中侧 == 对照侧、精确 ×1；退回粗判据会变 ×1.114692 ⇒ 卡判红）。
-  { id:"cjyd_p5a", chr:"漂泊者-衍射", fromSet:"yongzhu", skills:["e11","e12","r1"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
+  { id:"cjyd_p5a", chr:"漂泊者-衍射", fromSet:"yongzhu", onEffect:"光噪效应", realAttach:"self", dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"套装" },
   // ★ v469（经理派单 A-2）：p5 的**第二半**（与赞妮 `zan_set5_elem`、菲比 `yongzhu_p5b_菲比` **同一条原文**）逐字：
   //   「攻击**存在10层**【光噪效应】的敌人时，自身衍射伤害加成提升15%，持续15秒。」
   //   v468 及以前这条也只写「技能白名单触发即给」⇒ 目标 0 层也白吃 15%。
@@ -249,7 +256,16 @@ window.DATA_BUFFS = [
   //     （实测：`comp/菲比~赞妮/z11/withMate-c0` 那张「×1 对照卡」会变成 ×1.196664）。
   //     菲比的原文落点是**她自己**的三个技能（`DATA_STATES.菲比` rules[10]/[11]：z11／e11 各 1 层、
   //     告解态 z21 各 5 层）⇒ 写法照 `zan_set5_elem/crit` 的**同一通道**（技能白名单），不新造第二套。
-  { id:"yongzhu_p5a_菲比", chr:"菲比", fromSet:"yongzhu", skills:["z11", "e11", "z21"], dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"菲比" },
+  //   ★ P1-3 回扫（lane-a）：`yongzhu_p5a_菲比` / `cjyd_p5a` 两条改成 **`onEffect:"光噪效应"` + `realAttach:"self"`**
+  //     —— v467 的 D242 顾虑（「`onEffect` 会被队友的光噪替她开门」）在 v569 的 `realAttach` 原语下**不再成立**：
+  //     判据换成「**本事件真的附加了光噪，且那一笔的声明者就是本次施放者**」。收益：
+  //       · 菲比的 `r1`（告解态 say 8 层 / `target` 步至 10 层）**能开窗了**（白名单里没有 r1 ⇒ 改前漏算）；
+  //       · 漂泊者-衍射的 `e12`（旋音飞轮，**没有**附加声明）**不再开窗**（白名单里有 ⇒ 改前虚开）。
+  //     ⚠ `zan_set5_crit`（赞妮）**本批不动**：她的 skill 表 0 条 `applyEffect`、`DATA_STATES` 里只有
+  //       「附加光噪 → 转烈阳余烬」的消费规则 ⇒ 她的白名单**不是声明腿**（z11/z12/z13/z15/e11/延1 一条都不附加光噪）。
+  //       改成真附加 = 这条对她**结构性 0**（−20% 暴击窗），是语义裁决（「角色」= 穿戴者 还是 队伍中任一角色）
+  //       而不是判据收口 ⇒ 挂 112 号交 Wu，本批保留旧写法并留红线（C635 ⑩）。
+  { id:"yongzhu_p5a_菲比", chr:"菲比", fromSet:"yongzhu", onEffect:"光噪效应", realAttach:"self", dur:15, zone:"crit", value:0.20, name:"此间永驻之光5件套·暴击+20%(添加光噪效应15s)", who:"菲比" },
   // ★ v468（112 号 §7.3-⑤ 经理裁决 = 修）：p5 的**第二半**逐字「攻击**存在10层**【光噪效应】的敌人时，
   //   自身衍射伤害加成提升15%，持续15秒。」—— v467 把这一半写成「技能白名单触发即给」，
   //   **不判目标层数** ⇒ 目标只有 1 层时也白吃 15%（`case/菲比/z11` 实测多算 2,840.069 = 6.44%）。
@@ -299,9 +315,16 @@ window.DATA_BUFFS = [
   // v477：原文「角色为敌人添加【霜渐效应】时，冷凝伤害提升10%，持续15秒」⇒ 逐穿戴者 + 白名单（`applyEffect:"霜渐效应"`）。
   //   洛瑟菈（保留原 id：她 7 张卡）／绯雪（4 张）／穗穗（0 张卡，只在 `SET_BY_ELEM` 冷凝→xlls 的默认通路里，D194 第三条通路）。
   //   ⚠ 洛瑟菈的 `e21`/`a11` 带 `effectMode:"霜渐"`、`变01`/`变11` 不带 ⇒ 不加 `onlyMode`（声骸模态下经 变01/变11 仍能施加，加了会少算）。
-  { id:"xlls_p5a", chr:"洛瑟菈", fromSet:"xlls", skills:["e21","a11","变01","变11"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
-  { id:"xlls_p5a_绯雪", chr:"绯雪", fromSet:"xlls", skills:["a03","a13","a14","a15","z21","空12","空13","r01","r21"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
-  { id:"xlls_p5a_穗穗", chr:"穗穗", fromSet:"xlls", skills:["a14","e11","变1"], dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  // ★ P1-3 回扫（lane-a）：同上（`smwgzy`）—— 白名单 4/9/3 条**全部**是 `applyEffect:"霜渐效应"` 的施放 ⇒ 正常路径
+  //   同拍同窗；改成 `onEffect:"霜渐效应"` + `realAttach:"self"` 后，被门挡掉（`skipEffects` / 效果模态外的
+  //   `e21`/`a11`? 见下）与规则式附加都按「本事件真的落层」判。
+  //   ⚠ 洛瑟菈的 `e21`/`a11` 带 `effectMode:"霜渐"`：白名单不看模态（声骸模态下照样开窗），
+  //     而 `skipEffects` 之外的模态门由 `TL.applyEffects` 自己挡 ⇒ 改后同样不会虚开（实测见 C635）。
+  //   ⚠ `xlls_p5a_穗穗` 起点是 v482 的「穗穗能自己施加霜渐的技能 = a14（静态白名单就是它）」；本批把
+  //     `e11`/`变1`（v506 补的两条附加）一并收进真附加面 —— 三条本来就都写了 `applyEffect:"霜渐效应"`。
+  { id:"xlls_p5a", chr:"洛瑟菈", fromSet:"xlls", onEffect:"霜渐效应", realAttach:"self", dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  { id:"xlls_p5a_绯雪", chr:"绯雪", fromSet:"xlls", onEffect:"霜渐效应", realAttach:"self", dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
+  { id:"xlls_p5a_穗穗", chr:"穗穗", fromSet:"xlls", onEffect:"霜渐效应", realAttach:"self", dur:15, zone:"elem", elemType:"冷凝", value:0.10, name:"雪落无声之愿5件套·冷凝+10%(添加霜渐15s)", who:"套装" },
   // ★ v480（112 号 J-36）：p5 的两半都要「**拥有【落雪】时**」才生效，而 v479 实测引擎缺那一格
   //   （静态条目的 `isActive` ctx 拿不到 `st.res`、`gate:{res}` 只在 rules 上、`_mkBuff` 不支持 `fromSet`）。
   //   本批补的新原语 = `resGate:{res,min,max,eq}`（判定唯一出处 `Engine.Buff.resGateFail`，
@@ -363,28 +386,37 @@ window.DATA_BUFFS = [
   // v477：原文「角色为敌人添加【霜渐效应】时，获得【重明之羽】：自身每1%共鸣效率使**队伍中角色**攻击提升0.1%，上限25%」
   //   ⇒ 触发主语 = 穿戴者（白名单 = `applyEffect:"霜渐效应"`；卡网里只有 穗穗 用 a14 施加）、受益 = 全队（`scope:"team"` 保留）。
   //   ⚠ 「每 1% 共鸣效率 → 0.1%、上限 25%」这一半本批**不动**（现写法是常量 0.25 = 上限档），登记报告 §6。
-  { id:"ylhc_p5c", chr:"穗穗", fromSet:"ylhc", skills:["a14","e11","变1"], dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", scope:"team", who:"套装" },
+  //   ★ P1-3 回扫（lane-a）：白名单 `["a14","e11","变1"]` → **删白名单**，改 `onEffect:"霜渐效应"` + `realAttach:"self"`。
+  //     三条技能**全部**写了 `applyEffect:"霜渐效应"`（v506 补 `e11`/`变1`）⇒ 正常路径同拍同窗；
+  //     改后 `skipEffects`（关掉附加）不再开窗（v591 C632 ⑩ 的红线按 D389 转正例）。
+  //     `chr:"穗穗"` + `forChr` 无 ⇒ 受益仍是「她自己穿这套」；受益面 `scope:"team"` 一字未动。
+  { id:"ylhc_p5c", chr:"穗穗", fromSet:"ylhc", onEffect:"霜渐效应", realAttach:"self", dur:10, zone:"atk", value:0.25, name:"羽落空尘之歌5件套·【重明之羽】全队攻击+25%(10s)", scope:"team", who:"套装" },
   // 流云逝尽之空（风蚀）
   // v477：原文「角色为敌人添加【风蚀效应】时，**队伍中角色**气动伤害提升15%，**自身**气动伤害额外提升15%，持续20秒」
   //   ⇒ 两半的**触发主语都是穿戴者**（受益者：p5a = 全队、p5b = 本人），所以两半都要逐穿戴者 + 白名单。
   //   夏空（保留原 id：7 张卡）／卡提希娅（0 张卡，走 `SET_BY_ELEM` 气动→lyjs 默认通路）。
-  //   ⚠ **链门（`applyChainMin`）下的技能一律不收进白名单**：`a15`/`z21`/`空22`/`e31`（3 链起）、`r1`（6 链起）在低链
-  //     **不附加**风蚀，而引擎的 `skills` 触发面**不看这个门** —— 收进来会让 0 链白开窗（同形实测见 `xmzs_漂泊者-导电`：
-  //     收了 `r1`（2 链起）之后 `rotation/漂泊者-导电@c0.ckLazy` 从 **74,025 涨到 81,035**，把「完整惰性」的对照套装弄脏了）。
-  //     漏算由更早的无门技能兜住（`a04`/`e01` 在轴里排前面 ⇒ 实测 Δ0，见报告 §4）。
-  { id:"lyjs_p5a", chr:"夏空", fromSet:"lyjs", skills:["a4","e1","z21","r11","变1"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
+  //   ★ P1-3 回扫（lane-a）：白名单 → **真附加**。夏空那 5 条 `a4/e1/z21/r11/变1` **全部**写 `applyEffect:"风蚀效应"`
+  //     ⇒ 正常路径同拍同窗；改后 `skipEffects` 不再开窗。原文主语仍是「角色（= 穿戴者）为敌人添加【风蚀效应】时」
+  //     ⇒ `realAttach:"self"`（声明者 == 本次施放者）。
+  //   ⚠ 链门下的技能（`a15`/`z21`? 见上、`空22`/`e31`、`r1`）仍**不收**：`realAttach` 面本来就只认
+  //     `TL.applyEffects` **实跑后真落层**的那一份 ⇒ 被 `applyChainMin` 挡掉的施放连账都不记（比白名单更准）。
+  { id:"lyjs_p5a", chr:"夏空", fromSet:"lyjs", onEffect:"风蚀效应", realAttach:"self", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
   // v477 独立复核追加：**风主也能施加风蚀**（`DATA_STATES.漂泊者-气动.rules[1]`：延1 → 蚀境象 30 秒内
   //   `anyChr` + `mainMult > 0` 的命中即附加；`rules[2]`：e11 直接 `target:{add, effect:true}`）⇒ 同样是「任意命中」型，
   //   白名单表达不了 ⇒ 保留 `onEffect`（`chr` 收成实名）。他是 气动 ⇒ `SET_BY_ELEM` 默认穿 lyjs（第三条通路）。
   //   ★ 实测 Δ0：他的轴（`@c0`、`xgLazy`、`xgWear`）里 `延1` 都在**最后一行** ⇒ 之后没有命中，`appliedEffects` 永远不会被写上
   //     ⇒ 「对照套装完整惰性」的前提（D258/D272）在这张卡上**仍然是成立的**（`xgLazy` 74,888.796 一位不动）。
-  { id:"lyjs_p5a_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
+  //   ★ P1-3 回扫（lane-a）：裸 `onEffect` → 补 **`realAttach:"self"`**（原文「角色为敌人添加…时」= 本人）。
+  //     改前读「本场任何人施加过即长期成立」⇒ 队友（夏空 `a4`）开门、他在 5 秒后白吃 20 秒窗并一路续开（实测
+  //     `.jxai\tmp\p13`：`ly_xg_mate` 臂窗 `5-45`、他自己一次都没附加）；改后队友附加不开他的窗，
+  //     他自己 `e11`（规则式 `target` 步，`by` 空 ⇒ 归施放者）真附加时才开。
+  { id:"lyjs_p5a_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", realAttach:"self", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·全队气动+15%(20s)", scope:"team", who:"套装" },
   // ★ v557（J-110 套装部分）：卡提希娅那两条（原 `skills:["a04","e01","变01"]`）**移出静态表**，改由
   //   `DATA_STATES.卡提希娅.rules` 末尾的套装规则按 `when.appliedReal:["风蚀效应"]` 逐事件真附加触发
   //   （id / 数值 / 时长 / 受益面逐字保留）。原因：白名单看不见 C1【集意】的转移附加（`target` 步、无技能名），
   //   也收不进带链门的 `a15`/`z21`/`空22`/`e31`/`r1`。夏空 / 漂泊者-气动 两条**本批不动**。
-  { id:"lyjs_p5b", chr:"夏空", fromSet:"lyjs", skills:["a4","e1","z21","r11","变1"], dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
-  { id:"lyjs_p5b_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
+  { id:"lyjs_p5b", chr:"夏空", fromSet:"lyjs", onEffect:"风蚀效应", realAttach:"self", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
+  { id:"lyjs_p5b_漂泊者-气动", chr:"漂泊者-气动", fromSet:"lyjs", onEffect:"风蚀效应", realAttach:"self", dur:20, zone:"elem", elemType:"气动", value:0.15, name:"流云逝尽之空5件套·自身气动额外+15%(20s)", who:"套装" },
   // 衔梦照世之心（电磁/同奏）
   // v477：原文「为敌人添加【电磁效应】或触发同奏时，**自身**暴击提升15%、**自身**导电伤害提升22.5%，持续30秒」
   //   ⇒ 两句都是「自身」⇒ 逐穿戴者 + 白名单；⚠ **p5b 原来挂 `scope:"team"`（把「自身导电」发给了全队 = 白吃）本批摘掉**。
@@ -392,18 +424,24 @@ window.DATA_BUFFS = [
   //   一个都施加不了电磁 ⇒ 修后**结构性 0**（原文口径正确）。
   //   ⚠ 心的 5 个技能全带 `effectMode:"电磁"`，而引擎的 `skills` 触发面**不看模态**（她的指纹轴同奏模态也跑同样 5 行）
   //     ⇒ 用 `onlyMode:"电磁"` 把「同奏模态下白开的窗」那一半挡住（实测见报告 §5）。
-  //   ⚠ 「或**触发同奏**时」这第二个触发词**没建模**（旧写法也没有），登记报告 §6。
-  //   ⚠ 漂泊者-导电的 `r1` 带 `applyChainMin:2`（2 链起才附加电磁）⇒ **不收进白名单**（理由同上：`skills` 不看链门）；
-  //     他轴里更早的 `e11`（无门）负责开窗 —— 本批实测：收 `r1` 会让 `ckLazy` 对照卡 +9.47%，只收 `e11` 后回到**结构性惰性**。
-  { id:"xmzs_p5a", chr:"心", fromSet:"xmzs", skills:["z05","z07","e03","变1","变4"], onlyMode:"电磁", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  //   ⚠ 「或**触发同奏**时」这第二个触发词**没建模**（旧写法也没有），登记报告 §6（本批不碰）。
+  //   ★ P1-3 回扫（lane-a）：白名单 → **真附加**。三人的白名单技能**全部**在本事件真的落了电磁层
+  //     （心 = 技能字段 5 条各带 `effectMode:"电磁"`；卜灵 = `rules[3]/[5]` 的 `target` 步；漂泊者-导电 = `e11`）
+  //     ⇒ `onEffect:"电磁效应"` + `realAttach:"self"` 后正常路径同拍同窗；`skipEffects`/模态外/链门挡掉的施放不再开窗。
+  //   ⚠ `onlyMode:"电磁"`（心）保留：它卡的是**消费面**（`Engine.Damage.hit` / `effBoostOf`），不是触发面 —— 一字未动。
+  //   ⚠ 漂泊者-导电的 `r1` 带 `applyChainMin:2`：真附加面本来就只认实跑落层 ⇒ 低链不会白开（比白名单更准），
+  //     与 v477「不收 r1」的结论**同向**、不用再靠名单绕。
+  { id:"xmzs_p5a", chr:"心", fromSet:"xmzs", onEffect:"电磁效应", realAttach:"self", onlyMode:"电磁", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
   // v477 独立复核追加：**卜灵也能施加电磁**（`DATA_STATES.卜灵.rules[3]/[5]`：`e11`（afterEffects）与 `变1`（ICD 10 秒）
   //   各自 `target:{name:"电磁效应", effect:true}`）⇒ 声明式也带技能门，白名单可表达 ⇒ `skills:["e11","变1"]`。
   //   她是 导电 ⇒ `SET_BY_ELEM` 默认穿 xmzs（D194 第三条通路），指纹轴里就是这么穿的。
-  { id:"xmzs_p5a_卜灵", chr:"卜灵", fromSet:"xmzs", skills:["e11","变1"], dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
-  { id:"xmzs_p5a_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", skills:["e11"], dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
-  { id:"xmzs_p5b", chr:"心", fromSet:"xmzs", skills:["z05","z07","e03","变1","变4"], onlyMode:"电磁", dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
-  { id:"xmzs_p5b_卜灵", chr:"卜灵", fromSet:"xmzs", skills:["e11","变1"], dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
-  { id:"xmzs_p5b_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", skills:["e11"], dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
+  //   ★ P1-3 回扫（lane-a）：改真附加 —— 声明式 `target` 步那条走 `_evAttach`（`by` 空 ⇒ 施放者本人），
+  //     所以 `realAttach:"self"` 对她是**逐笔等价**（实测窗 `1-31` 不变）。
+  { id:"xmzs_p5a_卜灵", chr:"卜灵", fromSet:"xmzs", onEffect:"电磁效应", realAttach:"self", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  { id:"xmzs_p5a_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", onEffect:"电磁效应", realAttach:"self", dur:30, zone:"crit", value:0.15, name:"衔梦照世之心5件套·暴击+15%(30s)", who:"套装" },
+  { id:"xmzs_p5b", chr:"心", fromSet:"xmzs", onEffect:"电磁效应", realAttach:"self", onlyMode:"电磁", dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
+  { id:"xmzs_p5b_卜灵", chr:"卜灵", fromSet:"xmzs", onEffect:"电磁效应", realAttach:"self", dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
+  { id:"xmzs_p5b_漂泊者-导电", chr:"漂泊者-导电", fromSet:"xmzs", onEffect:"电磁效应", realAttach:"self", dur:30, zone:"elem", elemType:"导电", value:0.225, name:"衔梦照世之心5件套·导电+22.5%(30s)", who:"套装" },
   // 镜影流电之瞬（电磁）
   // ★ v574（J-73 · 套装 `onEffect` 批 6；112 号 §7.95）：`jyld_p5a` 触发面按原文收口。
   //   原文（`data\声骸-套装.js` `jyld` p5，逐字）：「**施加【电磁效应】后自身导电伤害提升**；
@@ -686,16 +724,23 @@ window.DATA_BUFFS = [
   //     ⇒ 退回**逐穿戴者**（与 v467 菲比同一处理）。白名单不是手抄：取自 `data\角色-技能.js` 里
   //     `applyOffset === "骇破·偏移"` 的技能码 —— 全库只有 丽贝卡（z31/z41/r02/变01/变11）与 露西（z31/e01/e21），
   //     `心` 一个都没有 ⇒ 她穿上这套 **结构性 0**（与原文一致：她不施加骇破，就不该有这 35%）。
-  { id:"smwgzy_p1a_丽贝卡", chr:"丽贝卡", fromSet:"smwgzy", skills:["z31", "z41", "r02", "变01", "变11"], dur:15,
+  // ★ P1-3 回扫（lane-a）：**白名单 → 真附加**。原文主语 = **穿戴者本人**（「角色为敌人添加…时，**自身**…」，
+  //   与 `qing_set5` / `lx_c4_elem` 同句式）；v476 之所以退回技能白名单，是因为当时的 `onEffect` 裸判据读
+  //   「本场**任何人**施加过即长期成立」（队友开门）。v569 起有 `realAttach` 原语 ⇒ 白名单可以拆掉：
+  //   `realAttach:"self"` = 那一笔的**声明者**必须 == 本次施放者（`by` 空 ⇒ 施放者本人），
+  //   恰好就是「本人添加」；`skipEffects` / ICD / 链门挡掉的施放**什么都不记** ⇒ 不再虚开窗。
+  //   ⚠ 与 v477 白名单的差别只在判据面：白名单里的 5 条/3 条技能**全部**是真附加面（`applyOffset:"骇破·偏移"`），
+  //     所以正常路径同拍同窗；差别出现在「被门挡掉」（改后不开）与「规则式附加」（改后也算）。
+  { id:"smwgzy_p1a_丽贝卡", chr:"丽贝卡", fromSet:"smwgzy", onEffect:"骇破·偏移", realAttach:"self", dur:15,
     zone:"skill", type:"普攻", value:0.35,
     name:"碎梦亡鬼之魇·普攻伤害加成+35%(本人添加骇破·偏移后15s)", who:"套装" },
-  { id:"smwgzy_p1b_丽贝卡", chr:"丽贝卡", fromSet:"smwgzy", skills:["z31", "z41", "r02", "变01", "变11"], dur:15,
+  { id:"smwgzy_p1b_丽贝卡", chr:"丽贝卡", fromSet:"smwgzy", onEffect:"骇破·偏移", realAttach:"self", dur:15,
     zone:"skill", type:"重击", value:0.35,
     name:"碎梦亡鬼之魇·重击伤害加成+35%(本人添加骇破·偏移后15s)", who:"套装" },
-  { id:"smwgzy_p1a_露西", chr:"露西", fromSet:"smwgzy", skills:["z31", "e01", "e21"], dur:15,
+  { id:"smwgzy_p1a_露西", chr:"露西", fromSet:"smwgzy", onEffect:"骇破·偏移", realAttach:"self", dur:15,
     zone:"skill", type:"普攻", value:0.35,
     name:"碎梦亡鬼之魇·普攻伤害加成+35%(本人添加骇破·偏移后15s)", who:"套装" },
-  { id:"smwgzy_p1b_露西", chr:"露西", fromSet:"smwgzy", skills:["z31", "e01", "e21"], dur:15,
+  { id:"smwgzy_p1b_露西", chr:"露西", fromSet:"smwgzy", onEffect:"骇破·偏移", realAttach:"self", dur:15,
     zone:"skill", type:"重击", value:0.35,
     name:"碎梦亡鬼之魇·重击伤害加成+35%(本人添加骇破·偏移后15s)", who:"套装" },
   // ============================================================

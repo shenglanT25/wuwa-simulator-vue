@@ -181,8 +181,8 @@
  ],
  "why": "「无状态 ⇒ 不吃」档（与 fsWin **逐行对齐**：只把中间那一击 e11 换成 `z21`（重击·星辉），它不进赦罪/告解） ⇒ a13 观测行**不该**带 `fei_pass_dyn`（判据取绝对值，D243）。★ 对照行为什么用 `z21` 而不是 `a01`：`z21` 也在【此间永驻之光】p5a 的技能白名单（z11/e11/z21）里 ⇒ 两臂的 `yongzhu_p5a_菲比`（暴击+20%/15s）都亮，账本差集才恰是 `[fei_pass_dyn]` 一条； 用 a01 的话差集是 `[fei_pass_dyn, yongzhu_p5a_菲比]`，暴击那半会混进观测行的数字（本批第一版实测比值 1.2213）。★ 为什么 e11 那一档一定进得了告解：rules[4] 的门是 `res.qy >= 100 && res.fy <= 0`，而本轴**没有先打 r1**（r1 会给 fy += 30 把门堵死 —— 赞菲光预设轴正是这样，见报告 §5）⇒ qy 初值 100、fy=0，门开。",
  "expect": {
-  "cum": 20177,
-  "cumRaw": 20177.365,
+  "cum": 18133,
+  "cumRaw": 18132.909,
   "hits": [
    {
     "sid": "a01",
@@ -197,23 +197,21 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16029.496,
+    "dmg": 14317.686,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk",
-     "yongzhu_p5a_菲比"
+     "wp:fei:top:atk"
     ]
    },
    {
     "sid": "a13",
     "idx": 3,
-    "dmg": 3114.923,
+    "dmg": 2782.276,
     "buffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk",
-     "yongzhu_p5a_菲比"
+     "wp:fei:top:atk"
     ]
    }
   ],

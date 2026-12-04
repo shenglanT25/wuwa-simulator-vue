@@ -19399,7 +19399,7 @@ ${INJ}
       var a = BUFFS.find(function(b){ return b.id === "cjyd_p5a"; }) || {};
       // ★ v474（112 号 J-30）：elem 半条已收敛成通用条目 yongzhu_p5b_{chr}（三条复制 → 一条）
       var b2 = BUFFS.find(function(b){ return b.id === "yongzhu_p5b_{chr}"; }) || {};
-      o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect, sk: a.skills || null };
+      o.p5a = { fs: a.fromSet, chr: a.chr, oe: a.onEffect, ra: a.realAttach || null, sk: a.skills || null };
       o.p5b = { fs: b2.fromSet, chr: b2.chr, oe: b2.onEffect, sk: b2.skills || null, st: b2.onStack || null, wear: b2.wear === true };
       o.zan5 = BUFFS.filter(function(b){ return b.id === "zan_set5_crit"; }).map(function(b){ return b.id + "/" + b.fromSet + "/" + b.chr; }).sort();
       o.alias = JSON.stringify(SET_ID_ALIAS);
@@ -19420,9 +19420,11 @@ ${INJ}
       // ★ v468（112 号 §7.3-②）：`cjyd_p5a/b` 的**触发判据**从 `onEffect:"光噪效应"`（= 本场任何人施加过）
       //   改成技能白名单 `["e11","e12","r1"]`（光主自己施加光噪的三个技能）。本项的**原意不变**
       //   ——「这两条仍锁光主、id 没改名、fromSet 是套装表真实 id」——只把「触发判据」那半句改到新口径。
-      //   语义判据（队里别人施加光噪不许替光主开门）由 **C496 ②** 与卡 `comp/赞妮~漂泊者-衍射/a02/mateNoise` 守。
-      && s.p5a.fs === "yongzhu" && s.p5a.chr === "漂泊者-衍射" && !s.p5a.oe
-      && JSON.stringify(s.p5a.sk) === JSON.stringify(["e11", "e12", "r1"])
+      //   ★ P1-3 回扫（lane-a）：白名单又回到 `onEffect:"光噪效应"` —— 但这次带 **`realAttach:"self"`**
+      //     （只认「本事件真的落层 + 声明者 = 施放者」），v468 的顾虑（队友施加替他开门）由该原语挡住；
+      //     行为层由 **C635 ③⑤⑦**（正常开窗 / 队友不开 / `e12` 不附加就不开）与 C496 ② 守。
+      && s.p5a.fs === "yongzhu" && s.p5a.chr === "漂泊者-衍射" && s.p5a.oe === "光噪效应" && s.p5a.ra === "self"
+      && s.p5a.sk === null
       // ★ v469（经理派单 A-2）：`cjyd_p5b` 的触发判据再走一步 —— 由技能白名单改成 **`onStack:{光噪效应,min:10}`**
       //   （原文 p5 第二半「攻击**存在10层**光噪的敌人时」）。本项原意仍是「这两条锁光主、id 没改名、
       //   fromSet 是套装表真实 id」，只把 p5b 那半句改到新口径；`skills` 必须为 null（onStack 分支提前 return，D247）。
@@ -19435,7 +19437,7 @@ ${INJ}
       && s.zan5.join(",") === "zan_set5_crit/yongzhu/zan"
       && s.alias === '{"cjyd":"yongzhu"}'
       && rev.caught.indexOf("__v447_orphan") >= 0 && rev.restored;
-    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "/" + s.p5b.chr + "（p5a 仍锁光主；v468 起 p5a 触发判据 = 技能白名单 e11/e12/r1，v469 起 p5b = onStack 光噪≥10，v474 起 p5b 收敛为通用条目）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（crit 半条保留、elem 半条已收敛）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
+    n459 = "配装源表光主 set=" + fileSet + "（文件级）｜自动配置 SET_BY_ELEM 衍射→" + s.autoSet + "｜yongzhu 在套装表=" + s.yongzhuExists + "、cjyd 不在=" + !s.cjydInEchoes + "｜fromSet 孤儿 " + s.orphans.length + " 条" + (s.orphans.length ? "（" + s.orphans.join(",") + "）" : "") + "｜cjyd_p2 已删=" + s.p2Gone + "（BUFFS " + s.buffsN + " 条）｜p5a/b：fromSet=" + s.p5a.fs + "/" + s.p5b.fs + "、chr=" + s.p5a.chr + "/" + s.p5b.chr + "（p5a 仍锁光主；v468 起 p5a 触发判据 = 技能白名单 e11/e12/r1，v469 起 p5b = onStack 光噪≥10，v474 起 p5b 收敛为通用条目；★ P1-3 回扫 lane-a 起 p5a = onEffect+realAttach:self、skills 已删）｜赞妮 zan_set5_*：" + s.zan5.join(",") + "（crit 半条保留、elem 半条已收敛）｜读档别名 SET_ID_ALIAS=" + s.alias + "｜反向：塞 fromSet:cjyd 孤儿 → 点名=" + (rev.caught.indexOf("__v447_orphan") >= 0) + "（还原=" + rev.restored + "）";
     add("C459", "套装id收敛孤儿0(v447)", c459, n459);
   }
 
@@ -22751,7 +22753,7 @@ ${INJ}
       return { id: b.id, chr: b.chr, cn: chrCN(b.chr), fromSet: b.fromSet, zone: b.zone, elemType: b.elemType || null,
                value: b.value, dur: b.dur, skills: b.skills || null, skill: b.skill || null,
                triggerTypes: b.triggerTypes || null, wear: b.wear === true, scope: b.scope || null, forChr: b.forChr || null,
-               onEffect: b.onEffect || null, onStack: b.onStack || null, team: !!b.team }; }))`));
+               onEffect: b.onEffect || null, realAttach: b.realAttach || null, onStack: b.onStack || null, team: !!b.team }; }))`));
     const ch495 = rows495.filter((x) => x.fromSet === "chenri");
     const yz495 = rows495.filter((x) => x.fromSet === "yongzhu");
     const fx495 = rows495.filter((x) => x.fromSet === "fuxing");
@@ -22782,7 +22784,9 @@ ${INJ}
       && JSON.stringify(rows495.filter((x) => x.chr === "*").map((x) => x.id).sort())
         === JSON.stringify(["chenri_p5_{chr}", "yongzhu_p5b_{chr}"])
       && !!fbCrit && fbCrit.zone === "crit" && Math.abs(fbCrit.value - 0.20) < 1e-12 && fbCrit.dur === 15
-      && JSON.stringify((fbCrit.skills || []).slice().sort()) === JSON.stringify(WANT_FB_SKILLS.slice().sort());
+      // ★ P1-3 回扫（lane-a）：`yongzhu_p5a_菲比` 从白名单收口成 `onEffect:"光噪效应"` + `realAttach:"self"`
+      //   （`WANT_FB_SKILLS` 仍作等价性证据：她数据里能施加光噪的技能正好是那三条）
+      && fbCrit.onEffect === "光噪效应" && fbCrit.realAttach === "self" && fbCrit.skills === null;
     // ①b 第三通路登记：SET_BY_ELEM 六属性里 **衍射→yongzhu**（所以「默认配装」是这套的真通路），fuxing/chenri 不在表里
     const setByElem495 = JSON.parse(run(`JSON.stringify(["物理", "冷凝", "热熔", "导电", "气动", "衍射", "湮灭"]
       .map(function(e){ return buildDefaultEchoConfig(e, "佩枪").set; }))`));
@@ -22854,7 +22858,11 @@ ${INJ}
       && Math.abs(pick495(R2d.back, "z11").dmg - dOn.dmg) < 1e-9                     // 放回后逐位回来
       && Math.abs(pick495(R2f.back, "z21").dmg - fOn.dmg) < 1e-9;
 
-    // ③ 触发面：丹瑾「普攻/重击」触发、其余不触发；菲比只有 z11/e11/z21
+    // ③ 触发面：丹瑾「普攻/重击」触发、其余不触发；菲比 = **她自己真的施加光噪的那几个技能**
+    //   （★ P1-3 回扫 lane-a：`yongzhu_p5a_菲比` 从白名单收口成 `realAttach:"self"` ⇒ 判据变成「本事件真的落层」：
+    //     `z11`/`e11` 无条件各 1 层 ⇒ 开窗；`z21` 的 5 层与 `r1` 的 8 层都带【告解】门（`if:"res.gaojie"`）
+    //     ⇒ **单打**时不施加、也就**不开窗**（改前白名单按「施放即开」会把这两格算进来）。
+    //     告解态下的 `z21`/`r1` 由成对卡 `comp/菲比/z21/confess-c3`、`rotation/菲比.r1confess@c0` 守。）
     const R3 = withPanels495([{ chr: "丹瑾", set: "chenri" }, { chr: "菲比", set: "yongzhu" }], () => {
       const one = (chr, sk) => axis495([row495(1, chr, sk)]);
       const dj = {}; ["a1", "z11", "e11", "r1"].forEach((sk) => { dj[sk] = pick495(one("丹瑾", sk), sk); });
@@ -22864,7 +22872,8 @@ ${INJ}
     const hit495 = (h, id) => (h && (h.ids || []).indexOf(id) >= 0);
     const trigOk495 = hit495(R3.dj.a1, DJID) && hit495(R3.dj.z11, DJID)             // 普攻 / 重击：触发
       && !hit495(R3.dj.e11, DJID) && !hit495(R3.dj.r1, DJID)                          // 共鸣技能 / 解放：不触发（原文只写普攻·重击）
-      && hit495(R3.fb.z11, FBID_A) && hit495(R3.fb.e11, FBID_A) && hit495(R3.fb.z21, FBID_A)   // 她自己施加光噪的三个技能
+      && hit495(R3.fb.z11, FBID_A) && hit495(R3.fb.e11, FBID_A)                        // 她自己无条件施加光噪的两个技能
+      && !hit495(R3.fb.z21, FBID_A)                                                    // 5 层带告解门 ⇒ 单打不施加
       // ★ v468（112 号 §7.3-⑤）：`p5b` 不再由技能白名单触发（改成目标层数 ≥10 的门）⇒ 这里只守 `p5a`；
       //   p5b 的触发面由 **C496 ⑤** 的「9 层不吃 / 10 层吃」成对判定（含 `onStack` 形状与反向自证）。
       && !hit495(R3.fb.r1, FBID_A) && !hit495(R3.fb["延1"], FBID_A);                  // 不施加光噪的技能不吃
@@ -23015,7 +23024,7 @@ ${INJ}
       return JSON.stringify({ id: b.id, chr: b.chr, cn: chrCN(b.chr), fromSet: b.fromSet || null,
         zone: b.zone, elemType: b.elemType || null, value: b.value, dur: b.dur,
         skill: b.skill || null, skills: b.skills || null, onEffect: b.onEffect || null,
-        onStack: b.onStack || null, team: !!b.team });
+        realAttach: b.realAttach || null, onStack: b.onStack || null, team: !!b.team });
     })()`)) || {};
     const j5 = B496(jin5), la = B496(LA), lb = B496(LB);
     const WANT_CJYD_SKILLS = ["e11", "e12", "r1"];
@@ -23025,9 +23034,11 @@ ${INJ}
       && la.cn === "漂泊者-衍射" && la.fromSet === "yongzhu" && la.zone === "crit" && Math.abs(la.value - 0.20) < 1e-12
       && lb.cn === "*" && lb.fromSet === "yongzhu" && lb.zone === "elem" && lb.elemType === "衍射"
       && Math.abs(lb.value - 0.15) < 1e-12
-      // ★ v469（A-2）：**第一半**（p5a，暴击）仍是技能白名单；**第二半**（p5b，衍射）改成 `onStack` 层数门
-      //   ⇒ 形状判据拆成两半（本项只守「谁都不许退回 `onEffect` 粗判据」这条不变量的那一半）
-      && !la.onEffect && JSON.stringify((la.skills || []).slice().sort()) === JSON.stringify(WANT_CJYD_SKILLS)
+      // ★ v469（A-2）：**第一半**（p5a，暴击）曾是技能白名单；**第二半**（p5b，衍射）改成 `onStack` 层数门。
+      //   ★ P1-3 回扫（lane-a）：第一半收口成 `onEffect:"光噪效应"` + **`realAttach:"self"`**（真附加，
+      //     只认「本事件真的落层 + 声明者 = 施放者」）⇒ 判据从「白名单逐字」翻成「真附加形态」，
+      //     `onEffect` 裸判据（= 本场任何人施加过）仍然不许出现 —— 本项的**不变量原样保留**。
+      && la.onEffect === "光噪效应" && la.realAttach === "self" && la.skills === null
       && !lb.onEffect && lb.skills === null
       && !!lb.onStack && lb.onStack.effect === "光噪效应" && Number(lb.onStack.min) === 10;
 
@@ -23088,8 +23099,8 @@ ${INJ}
       const OWN = [row496(0.5, "漂泊者-衍射", "e11"), row496(1.5, "漂泊者-衍射", "a02")];
       const mate = axis496(MATE), solo = axis496(SOLO), own = axis496(OWN);
       stash496(LA); stash496(LB);
-      setField496(LA, { skills: null, onEffect: "光噪效应" });          // 反向：改回 v467 的粗判据
-      setField496(LB, { skills: null, onEffect: "光噪效应" });
+      setField496(LA, { skills: null, realAttach: null, onEffect: "光噪效应" });          // 反向：改回 v467 的粗判据（并摘掉 realAttach）
+      setField496(LB, { skills: null, realAttach: null, onEffect: "光噪效应" });
       const mateOld = axis496(MATE);
       reset496(LA); reset496(LB);
       const back = axis496(MATE);
@@ -23318,7 +23329,7 @@ ${INJ}
       if (!b) return "null";
       return JSON.stringify({ id: b.id, cn: chrCN(b.chr), fromSet: b.fromSet || null, zone: b.zone,
         elemType: b.elemType || null, value: b.value, dur: b.dur, skills: b.skills || null, wear: b.wear === true,
-        onEffect: b.onEffect || null, onStack: b.onStack || null, team: !!b.team });
+        onEffect: b.onEffect || null, realAttach: b.realAttach || null, onStack: b.onStack || null, team: !!b.team });
     })()`)) || {};
     const ze498 = B498(ZE), zc498 = B498(ZC498), la498 = B498(LA498);
     const wantStack498 = (x) => !!x.onStack && x.onStack.effect === "光噪效应" && Number(x.onStack.min) === 10;
@@ -23327,11 +23338,12 @@ ${INJ}
       && ze498.elemType === "衍射" && Math.abs(ze498.value - 0.15) < 1e-12 && ze498.dur === 15
       && ze498.skills === null && !ze498.onEffect && wantStack498(ze498)
       && ze498.wear === true
-      // p5 的**第一半**本批不许动：仍是技能白名单、没有 onStack
+      // p5 的**第一半**：赞妮那条本批**不动**（仍是技能白名单、没有 onStack —— 语义待裁，见 C635 ⑧）；
+    //   光主那条按 P1-3 回扫（lane-a）收口成 `onEffect:"光噪效应"` + `realAttach:"self"`、`skills` 已删
       && zc498.zone === "crit" && Math.abs(zc498.value - 0.20) < 1e-12 && !zc498.onStack && !zc498.onEffect
       && JSON.stringify((zc498.skills || []).slice().sort()) === JSON.stringify(ZE_SKILLS_OLD.slice().sort())
-      && la498.zone === "crit" && Math.abs(la498.value - 0.20) < 1e-12 && !la498.onStack && !la498.onEffect
-      && JSON.stringify((la498.skills || []).slice().sort()) === JSON.stringify(CJYD_SKILLS.slice().sort());
+      && la498.zone === "crit" && Math.abs(la498.value - 0.20) < 1e-12 && !la498.onStack
+      && la498.onEffect === "光噪效应" && la498.realAttach === "self" && (la498.skills || []).length === 0;
 
     const axis498 = (rows, seed) => JSON.parse(run(`(function(rows, seed){
       var r = runSimulation(rows, seed || undefined);
@@ -23428,7 +23440,7 @@ ${INJ}
     const junk498 = JSON.parse(run(`JSON.stringify(Object.keys(ECHO_CONFIG).filter(function(k){ return /^[0-9]+$/.test(k); }))`));
     c498 = shapeOk498 && ZOk498 && LOk498 && SOk498 && junk498.length === 0;
     n498 = `①形状：yongzhu_p5b_{chr}（通用条目，chr="${ze498.cn}" wear=${ze498.wear}）= onStack{光噪效应,10}、skills=${ze498.skills === null ? "已删(✓)" : "还在(✗)"}`
-      + `、第一半仍白名单=${(zc498.skills || []).length === 6 && (la498.skills || []).length === 3 ? "✓" : "✗"}`
+      + `、第一半：赞妮仍白名单=${(zc498.skills || []).length === 6 ? "✓" : "✗"}、光主=真附加(self)=${la498.realAttach === "self" ? "✓" : "✗"}`
       + `｜②赞妮 seed：0 层 ${(R1.s0.dmg).toFixed(3)}／9 层 ${R1.s9.dmg.toFixed(3)}（不吃）／10 层 ${R1.s10.dmg.toFixed(3)}`
       + `（dmgMult ${R1.s9.dmgMult.toFixed(3)} → ${R1.s10.dmgMult.toFixed(3)} = +${(R1.s10.dmgMult - R1.s9.dmgMult).toFixed(6)}、倍率 ${R1.s9.mult === R1.s10.mult ? "逐位不动" : "动了✗"}）`
       + `、退回白名单 ⇒ 9 层也吃 ${R1.old9.dmg.toFixed(3)}${ZOk498 ? "✓" : "✗"}`
@@ -24964,14 +24976,21 @@ ${INJ}
         tpl: (window.DATA_BUFFS||[]).filter(function(b){ return /^smwgzy_/.test(String(b.id)) && String(b.id).indexOf('{chr}') >= 0; }).length,
         want: want,
         list: all.map(function(b){ return { id:b.id, chr:b.chr, wear:b.wear===true, onEffect:b.onEffect||null,
+          realAttach:b.realAttach||null,
           zone:b.zone, type:b.type||null, v:b.value, dur:b.dur, skill:b.skill||null, trig:b.triggerTypes||null,
           skills:b.skills||null, team:!!b.team, scope:b.scope||null, forChr:b.forChr||null, forNext:!!b.forNext }; }) });
     })()`));
     const wantChrs = Object.keys(sh512.want);                     // = ['丽贝卡','露西']（数据推导）
     const setEq = (a, b) => JSON.stringify((a || []).slice().sort()) === JSON.stringify((b || []).slice().sort());
+    //  ★ P1-3 回扫（lane-a）：**判据再收口一层** —— `onEffect:"骇破·偏移"` + `realAttach:"self"`（真附加，
+    //    声明者必须 == 本次施放者）+ **删 `skills`**。v476 用白名单是因为当时 `onEffect` 裸判据读「本场任何人
+    //    施加过即成立」；v569 的 `realAttach` 把那一格堵上后，白名单就没有存在必要了 —— 而它反而带来两个坑：
+    //    ① 被 `skipEffects`/ICD 挡掉的施放照样开窗（声明 ≠ 附加）；② 规则式附加看不见。
+    //    「白名单 = 数据现推」这一层判据保留在 ②③（`want` 仍现推、仍要求两人各自至少一条真附加技能）。
     const one512 = (b, half, ty) => !!b && b.chr === half.chr && b.id === SMof(half.half === "a" ? "a" : "b", half.chr)
-      && setEq(b.skills, half.sk) && b.zone === "skill" && b.type === ty && Math.abs(b.v - 0.35) < 1e-12
-      && b.dur === 15 && !b.onEffect && !b.wear && !b.skill && !b.trig && !b.team && !b.scope
+      && b.zone === "skill" && b.type === ty && Math.abs(b.v - 0.35) < 1e-12
+      && b.dur === 15 && b.onEffect === "骇破·偏移" && b.realAttach === "self" && !b.skills
+      && !b.wear && !b.skill && !b.trig && !b.team && !b.scope
       && !b.forChr && !b.forNext;
     const pairs512 = [];
     wantChrs.forEach((cn) => {
@@ -25019,26 +25038,29 @@ ${INJ}
       && C512b.wid.some((h) => has470(h, SMof("a", "露西")))
       && C512b.wid.every((h) => !has470(h, SMof("a", "心")))
       && C512b.wd > 0;
-    // ⑥ 反向自证：白名单塞 `a01`（露西的 a01 不施加骇破）⇒ 第一击就开窗 ⇒ 整轴必须变
+    // ⑥ 反向自证（★ P1-3 回扫 lane-a 改口：已无 `skills`）：把效应名改坏（`骇破·偏移` → `霜渐效应`）
+    //   ⇒ 露西 z31 的真附加不再匹配 ⇒ 窗不开、整轴必降；还原逐位。
     const rlC = rot470("露西@c0.json");
     const rlSpec512 = rlC.panels.map((p) => ({ ...p.spec, chain: rlC.chain }));
     const rlRows512 = () => rlC.rows.map(full470);
     const baseRl512 = withSpecs470(rlSpec512, () => axis470(rlRows512()));
-    bufStash470("smwgzy_p1a_露西"); bufPatch470("smwgzy_p1a_露西", { skills: ["z31", "e01", "e21", "a01"] });
+    bufStash470("smwgzy_p1a_露西"); bufStash470("smwgzy_p1b_露西");
+    bufPatch470("smwgzy_p1a_露西", { onEffect: "霜渐效应" });
+    bufPatch470("smwgzy_p1b_露西", { onEffect: "霜渐效应" });
     const badSk512 = withSpecs470(rlSpec512, () => axis470(rlRows512()));
-    bufReset470("smwgzy_p1a_露西");
+    bufReset470("smwgzy_p1a_露西"); bufReset470("smwgzy_p1b_露西");
     const backRl512 = withSpecs470(rlSpec512, () => axis470(rlRows512()));
-    const rev512 = badSk512.cum > baseRl512.cum + 1                                  // 塞一个非施加技能 ⇒ 窗提前开
+    const rev512 = badSk512.cum < baseRl512.cum - 1                                  // 效应名改坏 ⇒ 窗不开
       && Math.abs(backRl512.cum - baseRl512.cum) < 1e-9;                             // 还原逐位
     c512 = shape512 && segOk512 && zeroOk512 && gainOk512 && noEat512 && both512 && rev512;
     n512 = `①形状：fromSet=smwgzy 共 ${sh512.n} 条（须 4 = ${wantChrs.map((c) => c + '×2').join(' + ')}）、\`{chr}\` 模板 ${sh512.tpl} 条（须 0）`
-      + `／白名单（数据推导）：${wantChrs.map((c) => c + '=' + sh512.want[c].join('/')).join(' ｜ ')}；心 0 条=${!sh512.list.some((b) => b.chr === "心")}`
+      + `／数据现推的真附加面（作为等价性证据，不再是触发字段）：${wantChrs.map((c) => c + '=' + sh512.want[c].join('/')).join(' ｜ ')}；心 0 条=${!sh512.list.some((b) => b.chr === "心")}`
       + `｜②段形状：p1=${sh512.has.p1} p2=${sh512.has.p2} p3=${sh512.has.p3} p5=${sh512.has.p5}（须 true/false/false/false ⇒ 2 件套通道结构性不存在）`
       + `｜③结构性 0：心穿 smwgzy ${Rxw512.r.cum.toFixed(3)} vs 无套装 ${Rxl512.r.cum.toFixed(3)}（差 ${(Rxw512.r.cum - Rxl512.r.cum).toFixed(9)}，心自己那几行账本无 smwgzy=${Rxw512.r.hits.filter((h) => h.chr === "心").every(noSm)}）`
       + `｜④收益：露西穿 smwgzy ${Rl512.r.cum.toFixed(3)} vs 无套装 ${Rlx512.r.cum.toFixed(3)} = +${gain512.toFixed(3)}（+${(gain512 / Rlx512.r.cum * 100).toFixed(2)}%）`
       + `｜⑤白吃：心（没穿）a08 ${C512a.wd.toFixed(3)} = 对照 ${C512a.sd.toFixed(3)}（精确 ×1=${cp512a.expect.expectExact}）；`
       + `两人同穿：露西 a01 ${C512b.wd.toFixed(3)} = 对照 ${C512b.sd.toFixed(3)}，账本只有自己那条=${C512b.wid.every((h) => !has470(h, SMof("a", "心")))}`
-      + `｜⑥反向：白名单塞 a01 ⇒ 露西整轴 ${baseRl512.cum.toFixed(3)}→${badSk512.cum.toFixed(3)}（还原 ${backRl512.cum.toFixed(3)}）`
+      + `｜⑥反向：效应名改坏（霜渐）⇒ 露西整轴 ${baseRl512.cum.toFixed(3)}→${badSk512.cum.toFixed(3)}（还原 ${backRl512.cum.toFixed(3)}）`
       + `｜判定 flag：形状=${shape512} 段形状=${segOk512} 结构性0=${zeroOk512} 收益=${gainOk512} 白吃=${noEat512} 两人同穿=${both512} 反向=${rev512}`;
   } catch (e) { n512 = String(e.message); }
   add("C512", "套装判据:碎梦亡鬼之魇自身施加判据(v476)", c512, n512);
@@ -25143,16 +25165,20 @@ ${INJ}
     })()`));
     const gateOk = noGate("xmzs_p5a_漂泊者-导电", ["r1"]) && noGate("xmzs_p5b_漂泊者-导电", ["r1"])
       && kqt513.stat === 0 && kqt513.real === 1 && kqt513.jiyi === 1 && kqt513.gate && kqt513.jiyiGate;
-    // ③ 声明式通路：千咲（chr+onEffect）与 卜灵（白名单 e11/变1）
+    // ③ 声明式通路：千咲（chr+onEffect）与 卜灵（**P1-3 回扫后**：`onEffect` + `realAttach:"self"`）
     const qx513 = byId513("mlhy_p3a_千咲"), bl513 = byId513("xmzs_p5a_卜灵"), bl513b = byId513("xmzs_p5b_卜灵");
     // ★ v580：秧秧·玄翎的两条 `mlhy_p3a/p3b` 也从白名单改成声明式（`onEffect` + `realAttach:"owner"`，与千咲同族）——
     //   这里按「②形态」补钉子：两条都必须是 `onEffect`/`realAttach` 且 `skills` 空（行为由 C623 守）。
     const yy513 = [byId513("mlhy_p3a"), byId513("mlhy_p3b")];
     const yyOk = yy513.every((b) => !!b && b.chr === "秧秧·玄翎" && b.oe === "虚湮效应" && b.sk.length === 0
       && b.real === "owner");
+    // ★ P1-3 回扫（lane-a）：卜灵那两条 `xmzs_p5a/b_卜灵` 的白名单（e11/变1）也拆了 ⇒ 判据换成「真附加形态」
+    //   （`onEffect:"电磁效应"` + `realAttach:"self"` + `skills` 空）。她的附加来自 `rules[3]/[5]` 的 `target` 步，
+    //   而 `rules[3]` 带 `chainMin:5` ⇒ 低链真附加不成立 —— 本项只钉形态，行为由 C635 ⑥ 守。
+    const blOk = [bl513, bl513b].every((b) => !!b && b.chr === "卜灵" && b.oe === "电磁效应"
+      && b.real === "self" && b.sk.length === 0);
     const declOk = !!qx513 && qx513.chr === "千咲" && qx513.oe === "虚湮效应" && qx513.sk.length === 0
-      && !!bl513 && setEq513(bl513.sk, ["e11", "变1"]) && !!bl513b && setEq513(bl513b.sk, ["e11", "变1"])
-      && yyOk;
+      && blOk && yyOk;
     const rQs = rot470("千咲.json"), rQa = withSpecs470(rQs.panels.map((p) => ({ ...p.spec, chain: rQs.chain })), () => axis470(rQs.rows.map(full470)));
     const qxLive = rQa.hits.some((h) => has470(h, "mlhy_p3a_千咲")) && rQa.hits.every((h) => !has470(h, "mlhy_p3a"));
     // ④ 白吃撤销：心轴里丽贝卡的行不得带 xmzs_*
@@ -25162,15 +25188,14 @@ ${INJ}
     // ⑤ 施加那一击就开窗（夏空首行）
     const rXk = rot470("夏空.json"), rXka = withSpecs470(rXk.panels.map((p) => ({ ...p.spec, chain: rXk.chain })), () => axis470(rXk.rows.map(full470)));
     const firstXs = rXka.hits[0], openOk = has470(firstXs, "lyjs_p5a") && has470(firstXs, "lyjs_p5b");
-    // ⑥ 反向自证：白名单塞 a01 ⇒ 整轴必变；还原逐位
+    // ⑥ 反向自证（★ P1-3 回扫 lane-a 改口：`lyjs_p5a/p5b` 已无 `skills` 白名单）：
+    //   改坏判据的**效应名**（`风蚀效应` → `霜渐效应`）⇒ 夏空首行的真附加不再匹配 ⇒ 整轴必降；还原逐位。
     const specsXk = rXk.panels.map((p) => ({ ...p.spec, chain: rXk.chain }));
     const rowsXk = () => rXk.rows.map(full470);
     const base513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     bufStash470("lyjs_p5a"); bufStash470("lyjs_p5b");
-    //   ⚠ 反向档用「**摘掉一项**」而不是「塞一个不施加的技能」：夏空的轴里只有 a4/e1/z21/r11/变1 五个码，
-    //     塞 `a01` 根本不在轴上 ⇒ 实测 cum 一位不变（假绿）。摘 `变1`（她的首行 = 变1，见 ⑤）才有牙。
-    bufPatch470("lyjs_p5a", { skills: ["a4", "e1", "z21", "r11"] });
-    bufPatch470("lyjs_p5b", { skills: ["a4", "e1", "z21", "r11"] });
+    bufPatch470("lyjs_p5a", { onEffect: "霜渐效应" });
+    bufPatch470("lyjs_p5b", { onEffect: "霜渐效应" });
     const bad513 = withSpecs470(specsXk, () => axis470(rowsXk()));
     bufReset470("lyjs_p5a"); bufReset470("lyjs_p5b");
     const back513 = withSpecs470(specsXk, () => axis470(rowsXk()));
@@ -25180,7 +25205,7 @@ ${INJ}
       + `｜①b爱弥斯 clqz 静态 0 条 + 规则 1 条=${clqzGone}`
       + `｜②白名单=数据现推：${Object.keys(want513).map((c) => c + "=" + want513[c].join("/")).join(" ｜ ")}；逐字相符=${skOk}`
       + `、链门不收（漂泊者-导电 r1）＋ 卡提希娅静态 0/规则 2（real=${kqt513.real}/jiyi=${kqt513.jiyi}/stat=${kqt513.stat}/门=${kqt513.gate && kqt513.jiyiGate}）=${gateOk}`
-      + `｜③声明式通路：千咲 chr+onEffect=${!!qx513 && !!qx513.oe}（账本现读 ${qxLive}）、卜灵 e11/变1=${declOk}`
+      + `｜③声明式通路：千咲 chr+onEffect=${!!qx513 && !!qx513.oe}（账本现读 ${qxLive}）、卜灵 onEffect+self=${blOk}`
       + `｜④白吃撤销：心轴丽贝卡 ${lbkRows.length} 行无 xmzs_*=${noEatOk}`
       + `｜⑤施加即开窗：夏空首行 ${firstXs.sid} ${firstXs.dmg.toFixed(3)} 带 lyjs_p5a/p5b=${openOk}`
       + `｜⑥反向：白名单摘 变1 ⇒ 夏空整轴 ${base513.cum.toFixed(3)}→${bad513.cum.toFixed(3)}（还原 ${back513.cum.toFixed(3)}）`
@@ -27029,17 +27054,23 @@ ${INJ}
     const axOn528 = [R528(0.5, "a01"), R528(1.5, "e11"), R528(3.0, "a13")];
     const axOff528 = [R528(0.5, "a01"), R528(1.5, "z21"), R528(3.0, "a13")];
     const onH528 = pk528(ax528(axOn528)), offH528 = pk528(ax528(axOff528));
-    const only528 = (onH528.ids || []).filter((x) => (offH528.ids || []).indexOf(x) < 0);
+    // ★ P1-3 回扫（lane-a）：`yongzhu_p5a_菲比` 改成 `realAttach:"self"` 后，**无状态臂**（中间那一击换成
+    //   `z21`，不在告解态 ⇒ 不施加光噪）**不再带套装窗** ⇒ 两臂账本差集多一条 p5a。
+    //   为了让「启示」的归因仍然唯一：差集里剔除 p5a 后必须**恰好**只剩 `fei_pass_dyn`，
+    //   并把「p5a 只在有状态臂出现」单独钉住（原先靠"两臂都带 p5a"来抵消，现在靠这条显式断言）。
+    const only528 = (onH528.ids || []).filter((x) => (offH528.ids || []).indexOf(x) < 0 && x !== "yongzhu_p5a_菲比");
     const num528 = has470(onH528, "fei_pass_dyn") && !has470(offH528, "fei_pass_dyn")
       && (onH528.dmg - offH528.dmg) > 1e-6;
-    const attr528 = JSON.stringify(only528) === JSON.stringify(["fei_pass_dyn"]);
+    const attr528 = JSON.stringify(only528) === JSON.stringify(["fei_pass_dyn"])
+      && has470(onH528, "yongzhu_p5a_菲比") && !has470(offH528, "yongzhu_p5a_菲比");
     // ---- ④ 反向自证：把 if 改成 false ⇒ 两臂拉平；还原 ⇒ 逐位回起点 ----
     ruleStash470("菲比", i528); rulePatch470("菲比", i528, { if: "false" });
     const onBug528 = pk528(ax528(axOn528));
     ruleReset470("菲比", i528);
     const onBack528 = ax528(axOn528);
-    const rev528 = Math.abs(onBug528.dmg - offH528.dmg) < 1e-9
-      && !has470(onBug528, "fei_pass_dyn")
+    const rev528 = !has470(onBug528, "fei_pass_dyn")               // 启示 关掉
+      && has470(onBug528, "yongzhu_p5a_菲比")                     // 套装窗仍在（P1-3 回扫后两臂差这一条，不能拿 off 臂当对照）
+      && onBug528.dmg < onH528.dmg - 1                            // 数字必降
       && Math.abs(pk528(onBack528).dmg - onH528.dmg) < 1e-9;
     // ---- ⑤ 卡侧 ----
     const cOn528 = rot470("菲比.fsWin@c0.json"), cOff528 = rot470("菲比.fsNoWin@c0.json");
@@ -27052,8 +27083,8 @@ ${INJ}
     n528 = `①形状：规则 idx=${i528} on/phase=${sh528 && sh528.on}/${sh528 && sh528.phase} if="${sh528 && sh528.ifSrc}" `
       + `add.elem=${sh528 && sh528.addElem} buff=${sh528 && sh528.buffId}/${sh528 && sh528.buffZone}+${sh528 && sh528.buffValue}/dur${sh528 && sh528.buffDur}，无 when/无链门=${shape528}`
       + `｜②数字：观测行 a13 无状态 ${offH528.dmg.toFixed(3)} → 有状态 ${onH528.dmg.toFixed(3)}（Δ ${(onH528.dmg - offH528.dmg).toFixed(3)}）`
-      + `｜③归因：两臂 a13 账本差集 = [${only528.join(",")}]（须恰一条）`
-      + `｜④反向：if 改 false ⇒ ${onBug528.dmg.toFixed(3)}（== 无状态臂，差 ${(onBug528.dmg - offH528.dmg).toExponential(2)}）、还原 ${pk528(onBack528).dmg.toFixed(3)}（起点 ${onH528.dmg.toFixed(3)}）`
+      + `｜③归因：两臂 a13 账本差集（剔除套装窗后）= [${only528.join(",")}]（须恰一条 fei_pass_dyn；套装窗只在有状态臂=${has470(onH528, "yongzhu_p5a_菲比") && !has470(offH528, "yongzhu_p5a_菲比")}）`
+      + `｜④反向：if 改 false ⇒ ${onBug528.dmg.toFixed(3)}（< 有状态臂 ${onH528.dmg.toFixed(3)}、且无 fei_pass_dyn、套装窗仍在=${has470(onBug528, "yongzhu_p5a_菲比")}）、还原 ${pk528(onBack528).dmg.toFixed(3)}（起点 ${onH528.dmg.toFixed(3)}）`
       + `｜⑤卡侧：fsWin ${(hOn528.dmg || 0).toFixed(3)} > fsNoWin ${(hOff528.dmg || 0).toFixed(3)}＝${cardOk528}`;
   } catch (e) { n528 = String(e.message); }
   add("C528", "菲比固有·启示(v487)", c528, n528);
@@ -29841,12 +29872,16 @@ let c548 = false, n548 = "";
       var db = (DATA_SKILLS_DB['穗穗']||[]).reduce(function(m,s){ m[s.code]=s; return m; }, {});
       out.fld = ['变1','e11','e21'].map(function(c){ var s=db[c]||{}; return [c, s.applyEffect||'', s.applyStacks||0]; });
       var bf = DATA_BUFFS || [];
-      function wh(id){ var e = bf.filter(function(x){ return x.id === id; })[0] || {}; return (e.skills||[]).slice(); }
+      function wh(id){ var e = bf.filter(function(x){ return x.id === id; })[0] || {};
+        return { oe: String(e.onEffect||''), ra: e.realAttach||null, sk: (e.skills||[]).slice() }; }
       out.wh = { xlls: wh('xlls_p5a_穗穗'), ylhc: wh('ylhc_p5c') };
       return JSON.stringify(out);
     })()`));
     const has = (arr, x) => (arr || []).indexOf(x) >= 0;
-    const whOk = ['e11', '变1', 'a14'].every(k => has(o.wh.xlls, k) && has(o.wh.ylhc, k));
+    // ⑦ 套装配方触发面（★ P1-3 回扫 lane-a：两块套装的原文触发语都是「角色为敌人**添加【霜渐效应】时**」
+    //    ⇒ 触发面 = 「本事件真的落了霜渐」，`onEffect:"霜渐效应"` + `realAttach:"self"`、`skills` 已删）。
+    //    这两条正是 v506 补 `e11`/`变1` 附加的动机 —— 改后**任何**真附加（含以后新加的技能/规则）自动覆盖。
+    const whOk = ["xlls", "ylhc"].every((k) => o.wh[k].oe === "霜渐效应" && o.wh[k].ra === "self" && o.wh[k].sk.length === 0);
     c561 = o.b1.n === 1 && o.b1.stk === 1 && o.e11.n === 1 && o.e11.stk === 1
       && near561(o.b1.dmg, 395.6869665809769) && near561(o.e11.dmg, o.b1.dmg)
       && o.a14.n === 1 && o.a14.stk === 1
@@ -29862,7 +29897,8 @@ let c548 = false, n548 = "";
       + "｜④红线 e21（濯雨时）→ " + o.e21.n + " 条（须 0）"
       + "｜⑤二链：e01 吃 ss_c2_cdm=" + o.c2.c2
       + "｜⑥数据字段 变1=" + o.fld[0][1] + "/" + o.fld[0][2] + "、e11=" + o.fld[1][1] + "/" + o.fld[1][2] + "、e21=" + (o.fld[2][1] || "空")
-      + "｜⑦套装配方名单 xlls=" + o.wh.xlls.join("+") + "、ylhc=" + o.wh.ylhc.join("+");
+      + "｜⑦套装配方触发面（真附加）xlls=" + o.wh.xlls.oe + "/" + o.wh.xlls.ra + "/skills=" + JSON.stringify(o.wh.xlls.sk)
+      + "、ylhc=" + o.wh.ylhc.oe + "/" + o.wh.ylhc.ra + "/skills=" + JSON.stringify(o.wh.ylhc.sk) + "（须 霜渐效应/self/[]）";
   } catch (e) { n561 = "ERR " + e.message; }
   add("C561", "穗穗变1/e11附加霜渐(J-74/v506)", c561, n561);
 
@@ -34966,7 +35002,10 @@ let c548 = false, n548 = "";
     // ★ v579：+`mlhy_p3a_千咲` / `mlhy_p3b_千咲`（`realAttach:"owner"`）⇒ 10 条变 **12 条**
     // ★ v580：+`mlhy_p3a` / `mlhy_p3b`（秧秧·玄翎，`realAttach:"owner"`）⇒ 12 条变 **14 条**（行为由 C623 守）
     // ★ v591：+`ylhc_p5a` / `ylhc_p5b`（羽落空尘之歌 p5 的【玄翎之羽】，同为 `realAttach:"owner"`）⇒ 14 条变 **16 条**（行为由 C632 守）
-    const onlyOne = (o612.realIds || []).join(",") === "mlhy_p3a_千咲,mlhy_p3a,mlhy_p3b_千咲,mlhy_p3b,ylhc_p5a,ylhc_p5b,jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
+    // ★ P1-3 回扫（lane-a）：+**20 条**「角色…时，自身…」真附加套装族（6 套：`smwgzy` 4 / `xlls` 3 / `ylhc_p5c` 1 /
+    //   `lyjs` 4 / `xmzs` 6 / `yongzhu_p5a` 2，全部 `realAttach:"self"`）⇒ 16 条变 **36 条**，且
+    //   **全库 `onEffect` 未打标条目 = 0**（v569 的旧读法 `_effectSeen` 从此没有生产用户，定义与通配分支仍留着当契约）。
+    const onlyOne = (o612.realIds || []).join(",") === "cjyd_p5a,xlls_p5a,xlls_p5a_绯雪,xlls_p5a_穗穗,mlhy_p3a_千咲,mlhy_p3a,mlhy_p3b_千咲,mlhy_p3b,ylhc_p5a,ylhc_p5b,ylhc_p5c,lyjs_p5a,lyjs_p5a_漂泊者-气动,lyjs_p5b,lyjs_p5b_漂泊者-气动,xmzs_p5a,xmzs_p5a_卜灵,xmzs_p5a_漂泊者-导电,xmzs_p5b,xmzs_p5b_卜灵,xmzs_p5b_漂泊者-导电,jyld_p5a_{chr},smwgzy_p1a_丽贝卡,smwgzy_p1b_丽贝卡,smwgzy_p1a_露西,smwgzy_p1b_露西,qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31,yongzhu_p5a_菲比";
     const anchorA = cnt612(/Engine\.Buff\.realAttachHit = function \(b, ctx\) \{/g) === 1;
     const anchorB = cnt612(/if \(b\.onEffect && b\.realAttach\) \{/g) === 1;
     const anchorC = cnt612(/if \(!hasEff && !\(b\.onEffect && b\.realAttach\)\) continue;/g) === 1;
@@ -34985,17 +35024,19 @@ let c548 = false, n548 = "";
     const lxWinOf = (arm) => W612((arm.win || []).filter((x) => x[0] === 'lx_c4_elem'));
     const noC4Ok = lxWinOf(o612.noC4) === "" && o612.noC4.hits.every((h) => h[3] === false);
     const noApplyOk = lxWinOf(o612.noApply) === "" && o612.noApply.hits.every((h) => h[3] === false);
-    // ⑦ 护栏：未打标记的 `lyjs_p5a/b_漂泊者-气动` 仍读整场单调集 ⇒ 两条窗都 `5-26`（漂泊者-气动自己没附加风蚀）
+    // ⑦ 转正例（D389 / P1-3 回扫 lane-a）：`lyjs_p5a/b_漂泊者-气动` 本批也打上 `realAttach:"self"`
+    //   ⇒ 旧护栏「未打标记 ⇒ 读整场单调集 ⇒ 两条窗都开」不再成立：队友附加的风蚀 **不开**他的窗（须空）。
+    //   旧读法 `_effectSeen` 已无生产用户；本项改由「空窗」这一侧守（与 C635 ⑤ 同口径）。
     const guardWin = W612(o612.guard.win.filter((x) => String(x[0]).indexOf('lyjs_p5a') === 0 || String(x[0]).indexOf('lyjs_p5b') === 0));
-    const guardOk = guardWin === "5-26,5-26";   // 她自己没附加 ⇒ 只有旧读法能开出这两条窗
+    const guardOk = guardWin === "";   // 改前 5-26,5-26（她自己没附加 ⇒ 只有旧读法能开）
     c612 = shapeOk && mainOk && staleOk && allyOk && noC4Ok && noApplyOk && guardOk;
-    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 mlhy_p3a_千咲,mlhy_p3a,mlhy_p3b_千咲,mlhy_p3b,jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
+    n612 = "①形状 realAttach 条目 " + JSON.stringify(o612.realIds) + "（须 36 条、全库 onEffect 未打标 = 0；顺序见断言原文）、锚 " + anchorA + "/" + anchorB + "/" + anchorC
       + "｜②主臂(e01@1→@5/@25) 窗 " + mainWin + "（须 1-21）、同拍吃 " + JSON.stringify(o612.main.hits.map(function(h){ return h[3]; }))
       + "｜③旧记录(z31@1→@10/@30) 窗 " + staleWin + "（须 1-21）、带 " + JSON.stringify(o612.stale.hits.map(function(h){ return h[3]; }))
       + "｜④跨角色(丽贝卡 z31@1→露西 @3/@30) 窗 " + allyWin + "（须 1-21）、带 " + JSON.stringify(o612.ally.hits.map(function(h){ return h[3]; }))
       + "｜⑤链3 窗 " + JSON.stringify(o612.noC4.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
       + "｜⑥纯普攻 窗 " + JSON.stringify(o612.noApply.win.filter(function(x){ return x[0]==='lx_c4_elem'; })) + "（须空）"
-      + "｜⑦护栏 lyjs_p5a/b_漂泊者-气动 窗 " + guardWin + "（须 5-26,5-26，未打标记=旧读法仍在；她自己没附加风蚀）"
+      + "｜⑦转正例(D389) lyjs_p5a/b_漂泊者-气动 窗 " + guardWin + "（须空 —— 队友附加不开他的窗；改前 5-26,5-26）"
       ;
   } catch (e) { n612 = "ERR " + e.message; }
   add("C612", "露西C4的onEffect=本事件真附加(J-73/v569:旧记录不续窗.跨角色.其余条目不动)", c612, n612);
@@ -36122,7 +36163,9 @@ let c548 = false, n548 = "";
   //      ⑦ ★ v591 改口（D389：上一批的红线必须转正例）：`ylhc` 5 件套的 `ylhc_p5a/p5b`（**同一条原文句式**）
   //         本批也收口成 `onEffect` + `realAttach:"owner"` ⇒ 同一串行下 `e01@30`（6 层）**也开窗** `30-45`、
   //         那一击两条都在（`a01@36` 也在窗内）—— 判据从「旧读法还活着」翻成「两套同时点亮」。
-  //         ★ 新的红线搬到 C632 ⑪（同一套装的另一半 `ylhc_p5c` 仍是 v477 白名单）。
+  //         ★ v591 曾把红线搬到 C632 ⑩（同一套装的另一半 `ylhc_p5c` 仍是 v477 白名单）；
+  //           **P1-3 回扫（lane-a）已把 `ylhc_p5c` 一并收口** ⇒ C632 ⑪ 按 D389 再次转正例（红线回到
+  //           `zan_set5_crit`，形状/行为由 C635 ⑧ 守）。
   // ============================================================
   let c623 = false, n623 = "";
   try {
@@ -37437,8 +37480,10 @@ let c548 = false, n548 = "";
   //        （crit 比 × 重击深 +0.35 比，逐位可分解）；
   //      · 非目标技能（`a01`/`e01` 不附加）与**非目标效应**（穗穗 `e11`/`a14` 真附加霜渐）：窗都空、虚湮 0 层；
   //      · 不穿 ylhc（穿 mlhy）：窗空。
-  //    ⑪ 新红线（D389，接 C623⑦ 转正的位）：同一套装的另一半 `ylhc_p5c`（【重明之羽】）**仍是 v477 白名单** ——
-  //       穗穗 `a14` 带轴行 `skipEffects`（0 层）时窗照样亮、整轴与「不带 skipEffects」臂**逐位相同**（声明腿仍在）。
+  //    ⑩ **D389 转正例（P1-3 回扫 lane-a）**：同一套装的另一半 `ylhc_p5c`（【重明之羽】）本批也收口成
+  //       `onEffect:"霜渐效应"` + `realAttach:"self"` ⇒ 穗穗 `a14` 带轴行 `skipEffects`（0 层）时窗**不再亮**、
+  //       数字回落到「没有这条」那一档（改前：窗照样亮、两臂逐位相同）。
+  //       ★ 红线搬到 C635 ⑧（`zan_set5_crit`：赞妮 0 条光噪附加通路 ⇒ 白名单不是声明腿，语义待裁）。
   // ============================================================
   let c632 = false, n632 = "";
   try {
@@ -37598,9 +37643,12 @@ let c548 = false, n548 = "";
     // ⑩ 不穿 ylhc（穿 mlhy）⇒ 窗空
     const g632j = (o632.noSet.win || []).length === 0 && cnt632(o632.noSet) === "[0,0]";
     // ⑪ 新红线（D389）：同一套装的另一半 `ylhc_p5c` 仍是 v477 白名单 —— `skipEffects` 关掉附加后窗照样亮
-    const g632k = (o632.guardS.hits[0][4] || []).length === 1
-      && Math.abs(o632.guardS.cum - o632.guardN.cum) < 1e-9
-      && JSON.stringify(dmg632(o632.guardS)) === JSON.stringify(dmg632(o632.guardN));
+    // ⑪ **D389 红线转正例**（P1-3 回扫 lane-a）：同一套装的另一半 `ylhc_p5c`（【重明之羽】）本批也收口成
+    //   `onEffect:"霜渐效应"` + `realAttach:"self"` ⇒ 旧红线「skipEffects 也开窗」不再成立：关掉附加 ⇒ 窗空、
+    //   数字回落到「没有这条」的那一档（改前两者逐位相同）。形状层由 C635 ① 守（`skills` 已删）。
+    const g632k = (o632.guardS.hits[0][4] || []).length === 0
+      && (o632.guardN.hits[0][4] || []).length === 1
+      && o632.guardS.cum < o632.guardN.cum - 1e-6;
     // ⑫ 反向自证（测试内，见 payload 里 `patchY` 两发，逐字段还原）
     const revA = o632.revA, revB = o632.revB, back632 = o632.back;
     const g632l = (revA.win || []).length > 0 && cnt632(revA) !== "[0,0,0]"      // owner→true：队友附加被算
@@ -37624,12 +37672,214 @@ let c548 = false, n548 = "";
       + "｜⑨z51 窗 " + W632(o632.z51) + "（须 1-16）、带 " + cnt632(o632.z51) + "、" + o632.z51.hits[0][3].toFixed(6) + " vs " + o632.z51_0.hits[0][3].toFixed(6)
       + "（比 " + (o632.z51.hits[0][3] / o632.z51_0.hits[0][3]).toFixed(9) + " = crit " + (crit632(o632.z51)[0] / crit632(o632.z51_0)[0]).toFixed(9) + " × deep " + (deep632(o632.z51)[0] / deep632(o632.z51_0)[0]).toFixed(9) + "）"
       + "｜⑩不穿套装（mlhy）窗 " + JSON.stringify(o632.noSet.win) + "（须空）"
-      + "｜⑪红线 ylhc_p5c 仍白名单：skipEffects 臂当拍带 " + JSON.stringify((o632.guardS.hits[0][4] || []).length) + "（须 1）、cum " + o632.guardS.cum.toFixed(6) + " == 无 skip 臂 " + o632.guardN.cum.toFixed(6)
+      + "｜⑪红线转正例(D389/本批收口) ylhc_p5c 也真附加：skipEffects 臂当拍带 " + JSON.stringify((o632.guardS.hits[0][4] || []).length) + "（须 0）、无 skip 臂带 " + JSON.stringify((o632.guardN.hits[0][4] || []).length) + "（须 1）、cum " + o632.guardS.cum.toFixed(6) + " < 无 skip 臂 " + o632.guardN.cum.toFixed(6)
       + "｜⑫反向 owner→true 队友臂 窗 " + JSON.stringify(o632.noSet ? revA.win : []) + "（须非空）、挂回 skills skip 臂 窗 " + JSON.stringify(revB.win) + "（须非空）、还原后 窗 " + JSON.stringify(back632.win) + "（须空）"
       + "｜判定 flag：形状=" + g632a + " 归属=" + g632b + " 正常=" + g632c + " 重击深=" + g632d + " 声明≠附加=" + g632e
       + " 队友=" + g632f + " 规则附加=" + g632g + " 非目标=" + g632h + " z51=" + g632i + " 套装门=" + g632j + " 红线=" + g632k + " 反向=" + g632l;
   } catch (e) { n632 = "ERR " + e.message; }
   add("C632", "ylhc_p5a/b=羽落空尘p5需本人真添加虚湮(P1-3a/v591:owner,规则+z51也算/声明≠附加)", c632, n632);
+
+  // ============================================================
+  //  C635 · P1-3 回扫（lane-a）：「角色…时，**自身**…」的**真附加套装族**（6 套 20 条）
+  //     ------------------------------------------------------------
+  //    原文主语口径（v483 / v578 定案）：「角色…时，自身…」里的「角色」= **穿戴者本人**
+  //      （先例 `xjtdzl` p3「角色施放声骸技能时，自身重击伤害加成…」= `wear:true` + 自身受益）。
+  //    因此这批套装里凡是**触发词 = 「为敌人添加【X】时」**的，判据必须是「**本人真的把 X 落到目标上**那一拍」，
+  //    不是「施放了一个声明要附加 X 的技能」。v477 当时只能写成技能白名单，是因为 `onEffect` 裸判据读
+  //    「本场**任何人**施加过即长期成立」（队友开门）；v569 起有 `realAttach` 原语 ⇒ 白名单可以拆。
+  //    本批落地 6 套（20 条，全部 `onEffect` + `realAttach:"self"`、`skills` 已删）：
+  //      ① `smwgzy` p1 ×4（普攻/重击两桶 × 丽贝卡/露西）—— 「角色为敌人添加【骇破·偏移】时，自身…」
+  //      ② `xlls` p5a ×3（洛瑟菈/绯雪/穗穗）—— 「…添加【霜渐效应】时，冷凝伤害提升10%」
+  //      ③ `ylhc` p5c ×1（穗穗）—— 「…添加【霜渐效应】时，获得【重明之羽】…」（ER→攻击近似不动）
+  //      ④ `lyjs` p5a/p5b ×4（夏空 2 + 漂泊者-气动 2）—— 「…添加【风蚀效应】时，队伍气动+15%、自身额外+15%」
+  //      ⑤ `xmzs` p5a/p5b ×6（心/卜灵/漂泊者-导电）—— 「为敌人添加【电磁效应】或触发同奏时，自身…」
+  //      ⑥ `yongzhu` p5a ×2（菲比/漂泊者-衍射）—— 「角色为敌人添加【光噪效应】时，自身暴击+20%」
+  //    ★ **不硬改（语义待裁，本批留红线）**：`zan_set5_crit`（赞妮同一条原文的另一位穿戴者）——
+  //      她 skill 表 0 条 `applyEffect`、`DATA_STATES` 只有「附加光噪→转烈阳余烬」的**消费**规则
+  //      ⇒ 她本人没有任何光噪附加通路，白名单（z11/z12/z13/z15/e11/延1）**不是声明腿**。
+  //      改成真附加 = 对她结构性 0 ⇒ 那是「『角色』= 穿戴者 还是 队伍中任一角色」的裁决，交 112 号。
+  //    ★ 判据数字一律**套件内相对**（摘条目臂 / 无 skip 臂），不写死绝对值。
+  // ============================================================
+  let c635 = false, n635 = "";
+  try {
+    const o633 = JSON.parse(run(`(function(){
+      var D = window.DATA_BUFFS || [];
+      function defsOf(re){ var o=[]; for (var i=0;i<D.length;i++){ if (D[i] && re.test(String(D[i].id))) o.push(D[i]); } return o; }
+      function mk(t,chr,sid,skip){ var r={t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; if(skip) r.skipEffects=true; return r; }
+      ['丽贝卡','露西','洛瑟菈','绯雪','穗穗','菲比','漂泊者-衍射','心','卜灵','漂泊者-导电','夏空','漂泊者-气动','赞妮']
+        .forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function arm(cfgs, rows, filt){
+        var bak = {}, backs = [];
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, m:cfg.mode, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ cfg[k] = cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var res = { win: (r.buffs||[]).filter(function(b){ return filt.test(String(b.id)); }).map(function(b){ return [b.id,b.start,b.end]; }),
+          cum: (r.hits||[]).reduce(function(s,h){ return s + (h.dmg||0); }, 0),
+          hits: (r.hits||[]).map(function(h){ return [h.t, h.chr, h.sid, h.dmg, (h.buffIds||[]).filter(function(x){ return filt.test(String(x)); })]; }) };
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['m','mode'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return res;
+      }
+      function without(re, fn){
+        var bak = [];
+        for (var i = D.length - 1; i >= 0; i--) { if (D[i] && re.test(String(D[i].id))) { bak.push([i, D[i]]); D.splice(i, 1); } }
+        var o = fn();
+        bak.sort(function(a,b){ return a[0]-b[0]; }).forEach(function(x){ D.splice(x[0], 0, x[1]); });
+        return o;
+      }
+      function hitOf(b, by, evChr){
+        return Engine.Buff.realAttachHit(b, { ev: { chr: evChr }, evAttach: { names: [String(b.onEffect)], by: [by] } });
+      }
+      var N = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var o = {};
+      o.defs = {
+        smwgzy: defsOf(/^smwgzy_p1/), xlls: defsOf(/^xlls_p5a/), ylhc: defsOf(/^ylhc_p5c$/),
+        lyjs: defsOf(/^lyjs_p5[ab]/), xmzs: defsOf(/^xmzs_p5/), yongzhu: defsOf(/^(yongzhu_p5a_菲比|cjyd_p5a)$/),
+        zan: defsOf(/^zan_set5_crit$/), left: D.filter(function(b){ return b && b.fromSet && b.skills && b.skills.length; }).map(function(b){ return b.id; })
+      };
+      var SM = function(){ return Object.assign({}, N, { set:'smwgzy', chain:0 }); };
+      var XL = function(){ return Object.assign({}, N, { set:'xlls', chain:0 }); };
+      var YL = function(){ return Object.assign({}, N, { set:'ylhc', chain:0 }); };
+      var LY = function(){ return Object.assign({}, N, { set:'lyjs', chain:0 }); };
+      var XM = function(){ return Object.assign({}, N, { set:'xmzs', chain:0 }); };
+      var YZ = function(){ return Object.assign({}, N, { set:'yongzhu', chain:0 }); };
+      var SM_F = /^smwgzy_p1a_丽贝卡$/, XL_F = /^xlls_p5a$/, YL_F = /^ylhc_p5c$/,
+          LY_F = /^lyjs_p5/, XM_F = /^xmzs_p5a$/, YZ_F = /^yongzhu_p5a_菲比$/, YZ_M = /^cjyd_p5a$/;
+      // ① smwgzy（丽贝卡 / 露西）
+      o.smN  = arm({'丽贝卡':SM()}, [mk(1,'丽贝卡','z31'), mk(5,'丽贝卡','a01'), mk(25,'丽贝卡','a01')], SM_F);
+      o.smN0 = without(/^smwgzy_p1/, function(){ return arm({'丽贝卡':SM()}, [mk(1,'丽贝卡','z31'), mk(5,'丽贝卡','a01'), mk(25,'丽贝卡','a01')], SM_F); });
+      o.smS  = arm({'丽贝卡':SM()}, [mk(1,'丽贝卡','z31',true), mk(5,'丽贝卡','a01')], SM_F);
+      o.smS0 = without(/^smwgzy_p1/, function(){ return arm({'丽贝卡':SM()}, [mk(1,'丽贝卡','z31',true), mk(5,'丽贝卡','a01')], SM_F); });
+      o.smMate = arm({'丽贝卡':SM(), '露西':SM()}, [mk(1,'露西','e01'), mk(5,'丽贝卡','a01')], SM_F);
+      // ② xlls（洛瑟菈 / 绯雪 / 穗穗）
+      o.xlN  = arm({'洛瑟菈':XL()}, [mk(1,'洛瑟菈','e21'), mk(5,'洛瑟菈','a01')], XL_F);
+      o.xlN0 = without(/^xlls_p5a$/, function(){ return arm({'洛瑟菈':XL()}, [mk(1,'洛瑟菈','e21'), mk(5,'洛瑟菈','a01')], XL_F); });
+      o.xlS  = arm({'洛瑟菈':XL()}, [mk(1,'洛瑟菈','e21',true), mk(5,'洛瑟菈','a01')], XL_F);
+      o.xlFx = arm({'绯雪':XL()}, [mk(1,'绯雪','a03'), mk(5,'绯雪','a01')], /^xlls_p5a_绯雪$/);
+      o.xlSs = arm({'穗穗':XL()}, [mk(1,'穗穗','e11'), mk(5,'穗穗','a01')], /^xlls_p5a_穗穗$/);
+      // ③ ylhc_p5c（穗穗·【重明之羽】）
+      o.ylN  = arm({'穗穗':YL()}, [mk(1,'穗穗','a14'), mk(5,'穗穗','a01')], YL_F);
+      o.ylN0 = without(/^ylhc_p5c$/, function(){ return arm({'穗穗':YL()}, [mk(1,'穗穗','a14'), mk(5,'穗穗','a01')], YL_F); });
+      o.ylS  = arm({'穗穗':YL()}, [mk(1,'穗穗','a14',true), mk(5,'穗穗','a01')], YL_F);
+      // ④ lyjs（夏空 / 漂泊者-气动）
+      o.lyN  = arm({'夏空':LY()}, [mk(1,'夏空','a4'), mk(5,'夏空','a1')], LY_F);
+      o.lyN0 = without(/^lyjs_p5/, function(){ return arm({'夏空':LY()}, [mk(1,'夏空','a4'), mk(5,'夏空','a1')], LY_F); });
+      o.lyS  = arm({'夏空':LY()}, [mk(1,'夏空','a4',true), mk(5,'夏空','a1')], LY_F);
+      o.lyMate = arm({'夏空':LY(), '漂泊者-气动':LY()}, [mk(1,'夏空','a4'), mk(5,'漂泊者-气动','a1')], /^lyjs_p5[ab]_漂泊者-气动$/);
+      // ⑤ xmzs（心 / 卜灵 / 漂泊者-导电）
+      o.xmN  = arm({'心':Object.assign({}, XM(), { mode:'电磁' })}, [mk(1,'心','z05'), mk(5,'心','a01')], XM_F);
+      o.xmN0 = without(/^xmzs_p5a$/, function(){ return arm({'心':Object.assign({}, XM(), { mode:'电磁' })}, [mk(1,'心','z05'), mk(5,'心','a01')], XM_F); });
+      o.xmS  = arm({'心':Object.assign({}, XM(), { mode:'电磁' })}, [mk(1,'心','z05',true), mk(5,'心','a01')], XM_F);
+      o.xmMD = arm({'漂泊者-导电':XM()}, [mk(1,'漂泊者-导电','e11'), mk(5,'漂泊者-导电','a01')], /^xmzs_p5a_漂泊者-导电$/);
+      o.xmB0 = arm({'卜灵':XM()}, [mk(1,'卜灵','e11')], /^xmzs_p5a_卜灵$/);
+      o.xmB5 = arm({'卜灵':Object.assign({}, XM(), { chain:5 })}, [mk(1,'卜灵','e11')], /^xmzs_p5a_卜灵$/);
+      // ⑥ yongzhu_p5a（菲比 / 漂泊者-衍射）
+      o.yzN  = arm({'菲比':YZ()}, [mk(1,'菲比','z11'), mk(5,'菲比','a01')], YZ_F);
+      o.yzN0 = without(/^yongzhu_p5a_菲比$/, function(){ return arm({'菲比':YZ()}, [mk(1,'菲比','z11'), mk(5,'菲比','a01')], YZ_F); });
+      o.yzS  = arm({'菲比':YZ()}, [mk(1,'菲比','z11',true), mk(5,'菲比','a01')], YZ_F);
+      o.yzR1 = arm({'菲比':YZ()}, [mk(1,'菲比','r1')], YZ_F);
+      o.yzMN = arm({'漂泊者-衍射':YZ()}, [mk(1,'漂泊者-衍射','e11'), mk(5,'漂泊者-衍射','a02')], YZ_M);
+      o.yzME = arm({'漂泊者-衍射':YZ()}, [mk(1,'漂泊者-衍射','e12'), mk(5,'漂泊者-衍射','a02')], YZ_M);
+      // ⑦ 红线：zan_set5_crit 未收口（仍是技能白名单）
+      o.zan  = arm({'赞妮':YZ()}, [mk(1,'赞妮','z11'), mk(5,'赞妮','z11')], /^zan_set5_crit$/);
+      // ⑧ 反向自证（测试内，逐字段还原）：把 lyjs_p5a/b_漂泊者-气动 的 realAttach 摘掉 ⇒ 退回 v477 的
+      //   裸 onEffect 读法（_effectSeen 读**本场共享**的 appliedEffects）⇒ 队友（夏空 a4）附加过风蚀
+      //   就等于他也「施加过」⇒ 他自己那一击白开窗（本批修掉的正是这一格）。
+      function patch(re, field, val){
+        defsOf(re).forEach(function(b){ if (val === undefined) delete b[field]; else b[field] = val; });
+      }
+      try {
+        patch(/^lyjs_p5[ab]_漂泊者-气动$/, 'realAttach', undefined);
+        o.revA = arm({'夏空':LY(), '漂泊者-气动':LY()}, [mk(1,'夏空','a4'), mk(5,'漂泊者-气动','a1')], /^lyjs_p5[ab]_漂泊者-气动$/);
+      } finally { patch(/^lyjs_p5[ab]_漂泊者-气动$/, 'realAttach', 'self'); }
+      // ⑨ 直调五格（realAttachHit 只判**归属**；「归属不符」那道门在 isActive，由 ⑤ 队友臂实测）
+      var smDef = defsOf(/^smwgzy_p1a_丽贝卡$/)[0];
+      o.grid = [ hitOf(smDef, '丽贝卡', '丽贝卡'), hitOf(smDef, '', '丽贝卡'), hitOf(smDef, '露西', '丽贝卡'),
+                 hitOf(smDef, '心', '丽贝卡'), hitOf(smDef, '', '露西') ];
+      o.back = arm({'丽贝卡':SM()}, [mk(1,'丽贝卡','z31'), mk(5,'丽贝卡','a01')], SM_F);
+      return JSON.stringify(o);
+    })()`));
+    const W633 = (a) => (a.win || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
+    const dmg633 = (a) => JSON.stringify((a.hits || []).map((h) => h[3]));
+    const cnt633 = (a) => (a.hits || []).map((h) => (h[4] || []).length);
+    const D633 = o633.defs || {};
+    const chk = (list, eff, dur, zone, val) => (list || []).length > 0 && list.every((b) =>
+      String(b.onEffect) === eff && b.realAttach === "self" && b.skills === undefined
+      && Number(b.dur) === dur && b.zone === zone && Math.abs(Number(b.value) - val) < 1e-9);
+    // ① 形状：6 套 20 条全部「onEffect + realAttach:self + 无 skills」，数值/时长/乘区逐字不变
+    const g633a = chk(D633.smwgzy, "骇破·偏移", 15, "skill", 0.35)
+      && D633.smwgzy.length === 4
+      && chk(D633.xlls, "霜渐效应", 15, "elem", 0.10) && D633.xlls.length === 3
+      && chk(D633.ylhc, "霜渐效应", 10, "atk", 0.25) && D633.ylhc.length === 1
+      && String(D633.ylhc[0].scope) === "team"
+      && chk(D633.lyjs, "风蚀效应", 20, "elem", 0.15) && D633.lyjs.length === 4
+      && (D633.xmzs || []).length === 6 && D633.xmzs.every((b) => String(b.onEffect) === "电磁效应"
+        && b.realAttach === "self" && b.skills === undefined && Number(b.dur) === 30)
+      && chk(D633.yongzhu, "光噪效应", 15, "crit", 0.20) && D633.yongzhu.length === 2
+      && JSON.stringify(D633.left) === JSON.stringify(["zan_set5_crit"]);
+    // ② 直调五格：只有「声明者 == 本人（或 by 空）」才算；别人的声明者 / 别人的事件都不算
+    const g633b = JSON.stringify(o633.grid) === JSON.stringify([true, true, false, false, true]);
+    // ③ 正常路径：六套各自「真附加那一拍开窗、本击就吃」，且窗内/窗外分明
+    const g633c = W633(o633.smN) === "smwgzy_p1a_丽贝卡@1-16"
+      && o633.smN.hits[0][4].length === 1 && o633.smN.hits[1][4].length === 1 && o633.smN.hits[2][4].length === 0
+      && o633.smN.cum > o633.smN0.cum + 1
+      && W633(o633.xlN) === "xlls_p5a@1-16" && o633.xlN.cum > o633.xlN0.cum + 1
+      && (o633.xlFx.win || []).length === 1 && (o633.xlSs.win || []).length === 1
+      && W633(o633.ylN) === "ylhc_p5c@1-11" && o633.ylN.cum > o633.ylN0.cum + 1
+      && (o633.lyN.win || []).length === 2 && o633.lyN.cum > o633.lyN0.cum + 1
+      && (o633.xmN.win || []).length === 1 && o633.xmN.cum > o633.xmN0.cum + 1
+      && (o633.xmMD.win || []).length === 1
+      && W633(o633.yzN) === "yongzhu_p5a_菲比@1-16" && o633.yzN.cum > o633.yzN0.cum + 1
+      && (o633.yzMN.win || []).length === 1;
+    // ④ 声明 ≠ 附加：`skipEffects`（关掉附加）⇒ 窗空，且与「摘掉条目」逐位相同（改前这里多算）
+    const g633d = (o633.smS.win || []).length === 0 && dmg633(o633.smS) === dmg633(o633.smS0)
+      && (o633.xlS.win || []).length === 0 && (o633.ylS.win || []).length === 0
+      && (o633.lyS.win || []).length === 0 && (o633.xmS.win || []).length === 0
+      && (o633.yzS.win || []).length === 0;
+    // ⑤ 队友附加不开穿戴者的窗（改前 `smwgzy` 白名单是「施放即开」、`lyjs` 裸 onEffect 是「任何人施加过即开」）
+    const g633e = (o633.smMate.win || []).length === 0
+      && (o633.lyMate.win || []).length === 0;
+    // ⑥ 链门/技能门：卜灵 `e11` 的附加规则带 `chainMin:5` ⇒ 低链「施放了但不落层」= 不开窗，5 链才开
+    const g633f = (o633.xmB0.win || []).length === 0 && (o633.xmB5.win || []).length === 1;
+    // ⑦ 非附加技能不开窗：漂泊者-衍射 `e12`（白名单里有、原文没有附加）／菲比 `r1` 无告解
+    const g633g = (o633.yzME.win || []).length === 0 && (o633.yzR1.win || []).length === 0;
+    // ⑧ 红线：赞妮 `zan_set5_crit` 仍是技能白名单（语义待裁），施放 z11 窗照开
+    const zD = (D633.zan || [])[0] || {};
+    const g633h = String(zD.id) === "zan_set5_crit" && zD.onEffect === undefined && zD.realAttach === undefined
+      && Array.isArray(zD.skills) && zD.skills.length === 6
+      && (o633.zan.win || []).length === 1 && o633.zan.hits[0][4].length === 1;
+    // ⑨ 反向自证：`realAttach` → true ⇒ 队友附加也算（窗非空），还原后窗空
+    const g633i = (o633.revA.win || []).length > 0 && (o633.back.win || []).length === 1;
+    c635 = g633a && g633b && g633c && g633d && g633e && g633f && g633g && g633h && g633i;
+    n635 = "①形状 6 套 20 条（smwgzy " + (D633.smwgzy || []).length + "/xlls " + (D633.xlls || []).length
+      + "/ylhc " + (D633.ylhc || []).length + "/lyjs " + (D633.lyjs || []).length + "/xmzs " + (D633.xmzs || []).length
+      + "/yongzhu " + (D633.yongzhu || []).length + "）全 onEffect+realAttach:self+无 skills；仍挂白名单=" + JSON.stringify(D633.left)
+      + "｜②直调五格 [by本人+ev本人, by空+ev本人, by露西+ev丽贝卡, by心+ev丽贝卡, by空+ev露西] = " + JSON.stringify(o633.grid)
+      + "（须 [true,true,false,false,true]；最后两格是「归属」由 isActive 判，见 ⑤ 队友臂）"
+      + "｜③正常路径 sm " + W633(o633.smN) + "（cum " + o633.smN.cum.toFixed(3) + " > 摘条目 " + o633.smN0.cum.toFixed(3) + "）、xlls " + W633(o633.xlN)
+      + "、绯雪/穗穗 " + (o633.xlFx.win || []).length + "/" + (o633.xlSs.win || []).length
+      + "、ylhc_p5c " + W633(o633.ylN) + "、lyjs " + (o633.lyN.win || []).length + " 窗、xmzs " + (o633.xmN.win || []).length
+      + "、yongzhu(菲比) " + W633(o633.yzN) + "、yongzhu(漂泊者-衍射) " + (o633.yzMN.win || []).length + " 窗"
+      + "｜④skipEffects sm 窗 " + JSON.stringify(o633.smS.win) + " == 摘条目臂 dmg " + (dmg633(o633.smS) === dmg633(o633.smS0))
+      + "、xlls/ylhc/lyjs/xmzs/yongzhu 窗空 " + [(o633.xlS.win || []).length, (o633.ylS.win || []).length, (o633.lyS.win || []).length, (o633.xmS.win || []).length, (o633.yzS.win || []).length].join("/")
+      + "｜⑤队友附加 sm 窗 " + (o633.smMate.win || []).length + "（须 0）、lyjs 漂泊者-气动 窗 " + (o633.lyMate.win || []).length + "（须 0，改前裸 onEffect 会开）"
+      + "｜⑥卜灵 e11 链0 窗 " + (o633.xmB0.win || []).length + "（须 0，规则链门 5）/链5 窗 " + (o633.xmB5.win || []).length + "（须 1）"
+      + "｜⑦非附加技能 漂泊者-衍射 e12 窗 " + (o633.yzME.win || []).length + "（须 0，改前白名单会开）、菲比 r1 无告解 窗 " + (o633.yzR1.win || []).length
+      + "｜⑧红线 zan_set5_crit skills=" + JSON.stringify(zD.skills) + "/窗 " + W633(o633.zan) + "（语义待裁）"
+      + "｜⑨反向 realAttach→true 队友臂 窗 " + (o633.revA.win || []).length + "（须非空）、还原后 窗 " + W633(o633.back)
+      + "｜判定 flag：形状=" + g633a + " 归属=" + g633b + " 正常=" + g633c + " 声明≠附加=" + g633d
+      + " 队友=" + g633e + " 链门=" + g633f + " 非附加=" + g633g + " 红线=" + g633h + " 反向=" + g633i;
+  } catch (e) { n635 = "ERR " + e.message; }
+  add("C635", "P1-3真附加套装族回扫(smwgzy/xlls/ylhc_p5c/lyjs/xmzs/yongzhu=onEffect+realAttach:self;zan待裁)", c635, n635);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
