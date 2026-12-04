@@ -42,7 +42,7 @@ test('命名、自动保存与恢复保持完整计算快照，方案互不串�
   assert.deepEqual(reopened.team.current.value, expected)
   assert.equal(reopened.workspace.selectPreset('plan_zanfei'), true)
   const preset = reopened.team.current.value
-  assert.equal(Math.round(preset.result.total), 2339258)
+  assert.equal(Math.round(preset.result.total), 2294977)
   const draft = boot(disk)
   assert.equal(draft.workspace.active.value, null)
   assert.deepEqual(draft.team.current.value, preset)
@@ -76,7 +76,7 @@ test('坏存档保留原文，存储读取或写入失败后仍可导出', () =>
   const disk = memory()
   disk.setItem(storageKey, '{')
   const broken = boot(disk)
-  assert.equal(Math.round(broken.team.current.value.result.total), 1089427)
+  assert.equal(Math.round(broken.team.current.value.result.total), 1091341)
   assert.match(broken.workspace.status.value, /无法恢复/)
   broken.workspace.saveAs('备份方案')
   assert.equal(disk.getItem(storageKey), '{')

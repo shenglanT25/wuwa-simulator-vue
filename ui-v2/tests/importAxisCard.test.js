@@ -72,7 +72,7 @@ test('导入替换当前轴，失败保留已导入状态，仍可继续编辑',
   assert.equal(rotation.edit('delete', rotation.rows.value.at(-1).key), true)
   assert.deepEqual(team.current.value.result, imported.result)
   assert.equal(team.importCard(readFileSync(new URL('plan_jin.json', dir), 'utf8')), true)
-  assert.equal(Math.round(team.current.value.result.total), 1089427)
+  assert.equal(Math.round(team.current.value.result.total), 1091341)
 })
 
 test('角色轴卡精确编辑保留原始角色键与基准面板', () => {

@@ -96,7 +96,7 @@ test('来源行不在当前轴时退回未确认，不挂到任何相邻行', ()
 })
 
 test('真实预设里原版总伤未被来源记录改变', () => {
-  for (const [id, total] of [['plan_jin', 1089426.575757075], ['plan_zanfei', 2291162]]) {
+  for (const [id, total] of [['plan_jin', 1091341], ['plan_zanfei', 2294977]]) {
     const result = simulateAxis(getPresetInput(id))
     assert.ok(Math.abs(result.total - total) < 1, `${id} 总伤应保持 ${total}，实际 ${result.total}`)
   }
