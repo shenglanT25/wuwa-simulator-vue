@@ -11,18 +11,23 @@ const rows = [
 ]
 const hits = [
   { idx: 0, t: 1, chr: 'zhe', sid: 'r1', code: 'r1', name: '共鸣解放·虚实境趣', rowIdx: 0, dmg: 0,
+    buffs: ['来源行的解放 Buff'], buffIds: ['r1b'], buffTrace: [{ id: 'r1b', status: 'skill', value: .1 }],
     detail: { castTypes: ['共鸣解放'], types: ['共鸣解放'], dmgVal: 0 } },
   { idx: 1, t: 2.5, chr: 'fei', sid: 'a1', code: 'a1', name: '普攻伤害', rowIdx: 1, dmg: 100,
     detail: { castTypes: ['普攻'], types: ['普攻'], dmgVal: 100, mult: 50 } },
   { idx: 2, t: 1.5, chr: 'zhe', sid: 'a11', code: 'a11', name: '墨鹤伤害', dmg: 50, auto: true, backstage: true,
+    tag: '后台协同·测试', buffs: ['墨鹤自己的 Buff'], buffIds: ['mh'], buffTrace: [{ id: 'mh', status: 'skill', value: .2 }],
+    shg: [{ kind: 'coop', elem: '冷凝', add: 2, pool: 6, win: true }], hg: { v: 25.2, before: 23.8, max: 100, exec: 0, blocked: false },
     detail: { castTypes: ['共鸣解放'], types: ['普攻'], dmgVal: 50, mult: 30 } },
   { idx: 3, t: 2.2, chr: 'zhe', sid: 'a11', code: 'a11', name: '墨鹤伤害', dmg: 70, auto: true, backstage: true,
     detail: { castTypes: ['共鸣解放'], types: ['普攻'], dmgVal: 70, mult: 30 } },
   { idx: 4, t: 3.2, chr: 'jin', sid: 'e41', code: 'e41', name: '惊龙破空·熠日伤害', dmg: 40,
     detail: { castTypes: ['共鸣技能'], types: ['共鸣技能'], dmgVal: 40 } },
 ]
-const result = { direct: 100, effect: 0, rows: [{ hitIndexes: [0] }, { hitIndexes: [1] }], hits,
-  autoSources: [[2, 0, 'auto'], [3, 0, 'auto']] }
+const result = { direct: 100, effect: 0, rows: [
+  { hitIndexes: [0], rowIndex: 0, t: 1, chr: 'zhe', skill: 'r1', direct: 0 },
+  { hitIndexes: [1], rowIndex: 1, t: 2.5, chr: 'fei', skill: 'a1', direct: 100 },
+], hits, autoSources: [[2, 0, 'auto'], [3, 0, 'auto']] }
 const names = new Map([['zhe', '折枝'], ['fei', '菲比'], ['jin', '今汐']])
 const rotation = { inspectSettings: () => null }
 const textOf = node => node.text + (node.children ?? []).map(textOf).join('')
@@ -85,9 +90,20 @@ test('手机派生小行显示秒数、角色·名字和伤害，点击打开只
   const dialog = find(node => node.tag === 'dialog')
   assert.equal(dialog.open, true, '点击派生小行应打开行检查器')
   const drawerText = textOf(dialog)
-  assert.ok(drawerText.includes('派生伤害 · 墨鹤伤害 · 50'))
-  assert.ok(drawerText.includes('自动协同结算'))
+  assert.ok(drawerText.includes('派生命中 · 墨鹤伤害 · 50'))
+  assert.ok(drawerText.includes('引擎记录的自动派生'))
   assert.ok(drawerText.includes('技能倍率（%）'), '详情沿用逐击乘区明细')
+  // 这一笔自己的类型、Buff、资源，而不是来源行的。
+  assert.match(drawerText, /伤害类型\s*普攻/)
+  assert.match(drawerText, /施放类型\s*共鸣解放/)
+  assert.ok(drawerText.includes('墨鹤自己的 Buff'))
+  assert.ok(!drawerText.includes('来源行的解放 Buff'), '不拿来源行的 Buff 顶替')
+  assert.ok(drawerText.includes('4 → 6 层（+2）'), '显示这一笔的韶光增减')
+  assert.ok(drawerText.includes('23.8 → 25.2 / 100（+1.4）'), '显示这一笔的偏谐值变化')
+  assert.ok(drawerText.includes('后台协同·测试'))
+  assert.ok(drawerText.includes('来源行：第 1 步'), '来源行信息独立标注')
+  assert.ok(drawerText.includes('本页的类型、Buff 与资源均取这一笔自己的快照'))
+  assert.ok(!drawerText.includes('本行直伤'), '派生命中视图不混入来源行直伤与命中列表')
 })
 
 test('行检查器在技能名下方分开标技能类型与施放类型', async t => {
@@ -103,11 +119,49 @@ test('行检查器在技能名下方分开标技能类型与施放类型', async
   assert.match(html, /data-skill-types[^>]*>重击</, '技能类型按伤害类型标')
   assert.match(html, /data-cast-types[^>]*>普攻</, '施放类型单独标，不混同伤害类型')
 
+  // 派生命中只取这一笔的快照；没有资源记录时明确提示，不拿来源行的资源补。
+  const bare = await renderToString(createSSRApp(Drawer, {
+    row, names: new Map([['zan', '赞妮']]), skill: { id: 'z11', name: '重击·破晓伤害', type: '重击' },
+    followUp: { idx: 9, t: 5, chr: 'zan', code: 'z11', name: '重击·破晓伤害', dmg: 10,
+      detail: { types: ['重击'], castTypes: ['普攻'], dmgVal: 10, mult: 50 } },
+    followUpKind: 'auto',
+  }))
+  assert.match(bare, /data-hit-types[^>]*>重击</)
+  assert.match(bare, /data-hit-casts[^>]*>普攻</)
+  assert.match(bare, /引擎未记录本笔的资源增减。/)
+  assert.doesNotMatch(bare, /本行直伤/, '派生命中视图不渲染来源行命中列表')
+
   const unknown = await renderToString(createSSRApp(Drawer, {
     row: null, names, unknownGroup: { second: 3, hits: [hit], total: 40 },
   }))
   assert.match(unknown, /来源未确认的自动命中/)
   assert.match(unknown, /不计入任何施放行汇总/)
+})
+
+test('真实折枝墨鹤的派生命中显示这一笔自己的 Buff 与资源记录', async t => {
+  const server = await componentServer(t)
+  const { default: Drawer } = await server.ssrLoadModule('/src/rotation/RowBreakdownDrawer.vue')
+  const { selectFollowUps } = await server.ssrLoadModule('/src/rotation/followUps.js')
+  const { selectRowBreakdown } = await server.ssrLoadModule('/src/rotation/rowBreakdown.js')
+  const { getPresetInput, getTeamView, simulateAxis } = await server.ssrLoadModule('/src/engine/bridge.js')
+  const input = getPresetInput('plan_jin')
+  const result = simulateAxis(input)
+  const rows = result.rows.map((row, rowIndex) => ({
+    rowIndex, key: `k${rowIndex}`, t: input.rows[rowIndex].t, chr: input.rows[rowIndex].chr, direct: row.direct,
+  }))
+  const item = selectFollowUps(rows, result).items.find(entry => entry.hit.code === 'a11')
+  const row = selectRowBreakdown(result, item.ownerRowIndex)
+  const names = new Map(getTeamView(input).map(member => [member.key, member.name]))
+  const html = await renderToString(createSSRApp(Drawer, { row, names, followUp: item.hit, followUpKind: 'auto' }))
+  const text = html.replace(/<[^>]+>/g, '')
+  // 类型取引擎这一笔的记录，不硬编码普攻。
+  assert.match(text, /伤害类型\s*普攻/)
+  assert.match(text, /施放类型\s*共鸣解放/)
+  for (const buff of item.hit.buffs) assert.ok(text.includes(buff), `应显示这一笔的 Buff：${buff}`)
+  assert.match(text, /冷凝协同/)
+  assert.match(text, /偏谐值槽（只读）/)
+  assert.match(text, /来源行：第 6 步/)
+  assert.ok(!text.includes('本行直伤'), '派生命中视图不渲染来源行命中列表')
 })
 
 test('可折叠派生小行，折叠后轴行数量不变', async t => {
