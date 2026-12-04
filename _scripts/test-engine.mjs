@@ -36879,6 +36879,9 @@ let c548 = false, n548 = "";
   //      ② 40% → **`vuln`**（易伤区「目标受到千咲伤害提升」，与 `xg_c6_vuln` 同形）；旧 id `ch__6_effectdeep_9`
   //         名不副实 ⇒ 改名 `ch__6_vuln_9`。
   //    判据（每条都能被打红；**一律套件内相对量**，不携带绝对 KPI）：
+  //      ★ v594（P0-1b）：两半已从静态 BUFFS 搬到 `DATA_STATES.千咲.rules`（前提 = 绞痕窗内 ⇒ 真窗口），
+  //        id/数值/受益面一位不改；本断言的**形状与摘条臂都改读规则侧**（`ruleArm()`），
+  //        「静态表一条不剩」由 C644 ① 单独硬断言（分工不重复，D458）。
   //      ① 形状 + 全库回扫：`_8` = effectdeep/`"*"`/team/0.30/chain6；`vuln_9` = vuln/0.40/无 type/**非** team；
   //         旧 id 已不存在；**没有任何** `zone∈{effect,effectdeep}` 的条目缺 `effect`（P0 这一类的收口，schema-check 同步硬规则）
   //      ② 六链（她自己）：r31@c6 带/摘 `vuln_9` ⇒ **可加成部分**精确 ×1.40（C1 的 `fixDmg` 61803 不参与 ——
@@ -36893,23 +36896,34 @@ let c548 = false, n548 = "";
     const o628 = JSON.parse(run(`(function(){
       ['千咲','赞妮','绯雪'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
       function idxOf(id){ for (var i=0;i<DATA_BUFFS.length;i++) if (DATA_BUFFS[i].id===id) return i; return -1; }
+      // ★ v594（P0-1b）：两半已从静态表搬到 DATA_STATES.千咲.rules（单一出处；C644 ① 硬断言静态表 0 条）⇒
+      //   本断言的「形状」与「摘一条」都改在**规则侧**操作：摘掉 = 从规则的 buff[] 里临时移除，还原按原下标插回。
+      function ruleArm(){ var rs = DATA_STATES['千咲'].rules;
+        for (var i=0;i<rs.length;i++){ var r = rs[i]; if (!r || !r.buff) continue;
+          for (var k=0;k<r.buff.length;k++) if (r.buff[k] && r.buff[k].id === 'ch__6_effectdeep_8') return r; }
+        return null; }
       function setCfg(c,o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
       function mk(rows){ return rows.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
       function arm(rows, drop){
-        var saved = [];
-        (drop||[]).forEach(function(id){ var i = idxOf(id); if (i>=0) saved.push([i, DATA_BUFFS.splice(i,1)[0]]); });
+        var r = ruleArm(), saved = [];
+        (drop||[]).forEach(function(id){ if (!r) return;
+          for (var i=r.buff.length-1;i>=0;i--) if (r.buff[i].id === id) saved.push([i, r.buff.splice(i,1)[0]]); });
         try {
           Mon.setMode(0); Mon.resetRun();
-          var r = runSimulation(mk(rows));
-          return JSON.stringify({ cum: r.cum, effTotal: r.effTotal, hits:(r.hits||[]).map(function(h){
+          var r2 = runSimulation(mk(rows));
+          return JSON.stringify({ cum: r2.cum, effTotal: r2.effTotal, hits:(r2.hits||[]).map(function(h){
             var d = h.detail || {};
             return [h.t, h.sid, chrCN(h.chr), +h.dmg.toFixed(9), d.deepMult, d.fixDmg,
                     (h.buffIds||[]).filter(function(x){ return /ch__6_/.test(x); })];
           }) });
-        } finally { saved.sort(function(a,b){ return a[0]-b[0]; }).forEach(function(x){ DATA_BUFFS.splice(x[0],0,x[1]); }); }
+        } finally { saved.sort(function(a,b){ return a[0]-b[0]; }).forEach(function(x){ r.buff.splice(x[0],0,x[1]); }); }
       }
-      function shape(id){ var i = idxOf(id); if (i<0) return null; var b = DATA_BUFFS[i];
-        return { zone:b.zone, effect:b.effect==null?null:b.effect, team:!!b.team, value:b.value, chain:b.chain, type:b.type==null?null:b.type, chr:b.chr }; }
+      function shape(id){ var r = ruleArm(); if (!r) return null; var b = null;
+        for (var k=0;k<r.buff.length;k++) if (r.buff[k].id === id) b = r.buff[k];
+        if (!b) return null;
+        return { zone:b.zone, effect:b.effect==null?null:b.effect, team:!!b.team, value:b.value,
+                 chain:r.chainMin, type:b.type==null?null:b.type, forChr:(b.forChr?b.forChr.slice():null),
+                 start:String(b.start), end:String(b.end), thisHit:!!b.thisHit }; }
       var out = {
         shape8: shape('ch__6_effectdeep_8'), shape9: shape('ch__6_vuln_9'),
         hasOld9: idxOf('ch__6_effectdeep_9') >= 0,
@@ -36938,11 +36952,13 @@ let c548 = false, n548 = "";
       return JSON.stringify(out);
     })()`));
     const s8 = o628.shape8 || {}, s9 = o628.shape9 || {};
-    // ① 形状 + 回扫
+    // ① 形状 + 回扫（v594 起读**规则侧**：静态表里这两个 id 一条都不该有 —— 单一出处由 C644 ① 硬断言）
     const shapeOk = !!o628.shape8 && s8.zone === "effectdeep" && s8.effect === "*" && s8.team === true
-      && Number(s8.value) === 0.3 && Number(s8.chain) === 6 && s8.chr === "千咲"
+      && s8.forChr == null && Number(s8.value) === 0.3 && Number(s8.chain) === 6
+      && s8.start === "t" && s8.end === "res.jiaoUntil" && s8.thisHit === true
       && !!o628.shape9 && s9.zone === "vuln" && s9.effect == null && s9.team === false
-      && Number(s9.value) === 0.4 && Number(s9.chain) === 6 && s9.type == null && s9.chr === "千咲"
+      && JSON.stringify(s9.forChr) === '["千咲"]' && Number(s9.value) === 0.4 && Number(s9.chain) === 6
+      && s9.type == null && s9.start === "t" && s9.end === "res.jiaoUntil" && s9.thisHit === true
       && o628.hasOld9 === false && (o628.empties || []).length === 0;
     // ② 六链（她自己）：可加成部分精确 ×1.40
     const hOn = (o628.r31_on.hits || []).filter((h) => h[1] === "r31")[0] || {};
@@ -36966,7 +36982,8 @@ let c548 = false, n548 = "";
     const scopeOk = zb[3] === zOff[3];
     const c628ok = shapeOk && vulnOk && nonEffOk && directOk && settleOk && scopeOk;
     c628 = c628ok;
-    n628 = "①形状 _8=" + s8.zone + "/" + s8.effect + "/team=" + s8.team + "、" + s9.zone + "/" + s9.value
+    n628 = "①形状(规则侧) _8=" + s8.zone + "/" + s8.effect + "/team=" + s8.team + "、" + s9.zone + "/" + s9.value
+      + "（窗口 " + s8.start + "~" + s8.end + "，链门 " + s8.chain + "，forChr " + JSON.stringify(s9.forChr) + "）"
       + "，旧 id 已删 " + (!o628.hasOld9) + "、空 effect 条目 " + (o628.empties || []).length
       + "｜②r31@c6 可加成部分 ×" + (ampOff ? (ampOn / ampOff).toFixed(9) : "-") + "（fixDmg " + fix + " 不参与）"
       + "｜③a01 零影响 " + (o628.a01_on.cum === o628.a01_off8.cum) + "、c0 无该条 " + (o628.c0.hits.every((h) => (h[6] || []).length === 0))
@@ -38950,6 +38967,178 @@ let c548 = false, n548 = "";
       + "｜⑥缺陷对照 把 coop 标 z21 技能条 ⇒ 本体 Δdm " + wrongDm + "（须 0.8：这就是本批不做技能条标注的原因）";
   } catch (e) { n643 = "ERR " + e.message; }
   add("C643", "卡卡罗C6猎杀影=段级协同(v594/J-116:两段+0.8/本体0/韶光+2/z21不标coop)", c643, n643);
+  // ============================================================
+  //  C644 · v594（**P0-1b**；112 号 §7.108 P0-1 的「仍挂」第 ① 条）：
+  //    千咲六链【虚无绞痕·终焉】两半的**前提**从「`chain:6` 整场常驻」收成**真窗口**
+  //    ------------------------------------------------------------
+  //    原文（`_scripts\_appfeng-cache\1508.json` `mingzuo[5]`，逐字）：
+  //      「虚无绞痕 强化为 虚无绞痕·终焉，获得下述效果：
+  //        ·拥有【虚无绞痕·终焉】的目标**受到异常效应伤害加深30%**。
+  //        ·拥有【虚无绞痕·终焉】的目标**受到千咲伤害提升40%**。」
+  //    ⇒ 前提 = 「目标拥有【虚无绞痕·终焉】」= **绞痕窗内**（`t <= res.jiaoUntil`，规则 ①/⑥ 刷新，30 秒）**且**六链。
+  //    选型（最小可靠、引擎 0 行）：两半从静态 BUFFS 搬到 `DATA_STATES.千咲.rules` 的**规则 ⑥b**
+  //      （`on:"hit"` / `phase:"pre"` / `anyChr:true` / `chainMin:6` / `if:"!auto && t <= res.jiaoUntil"`，
+  //       buff 两端 `start:"t"` / `end:"res.jiaoUntil"` + `thisHit:true`）；id / 数值 / 受益面一位不改。
+  //      为什么不留在静态表：`resGate`（v480）只有 min/max/eq 三个**数值**分支，读不了「时刻」（**D319**）。
+  //    判据（六组 + 四发反向；**全部相对量**，不携带绝对 KPI）：
+  //      ① 形状与单一出处（静态表同 id 条数 **0**、旧 id `ch__6_effectdeep_9` 不在、窗口两端/链门/归属逐字）；
+  //      ② 窗口内：队友（赞妮 z13 = 光噪效应伤害）带 `_8` 且 `deepMult` 1.5→1.8；千咲自己 `r31` 带 `_9`，
+  //         可加成部分（扣 C1 的 `fixDmg`）对**链 5**恰 ×1.400000000；
+  //      ③ 窗口外（同两行、观测行推到 t=33 > 31）：两条都不出现，`deepMult` 回 1.5；
+  //      ④ 刷新：t=20 再命中 ⇒ 窗 [20,50]、t=45 仍带；去掉 t=20 那一击（逐行对齐）⇒ t=45 不带；
+  //      ⑤ 非目标：链 0 / 链 5 / **千咲不在轴**（无状态 ⇒ `res.jiaoUntil` 不存在）三种都不出现；
+  //      ⑥ 受益面：`_8` 给队友的**结算**面（绯雪霜渐 `effTotal` 窗内/窗外恰 ×1.300000000）、
+  //         直伤面（`deepMult` 差恰 +0.30，且 dmg 比值 == deep 比 × defF 比，自算 == 实测）；
+  //         `_9` 只给千咲（反向 D 摘 `forChr` ⇒ 队友白吃、整行变红）；
+  //      ⑦ 反向四发（只打本条规则）：A 摘整条 ⇒ 窗内也不生效、且 cum 逐位 == 链 5 那档；
+  //         B `end` 改 `t + 999` ⇒ 窗外也生效；C 摘 `chainMin` ⇒ 链 0 也生效；
+  //         D 摘 `_9` 的 `forChr` ⇒ 队友吃易伤；四发全部还原后 `cum` 与正臂**逐位相同**；
+  //      ⑧ 源码锚：`thisHit` 的补表口、窗口两端的表达式求值、规则侧 `forChr` 透传（缺一条 = 写了没人读）。
+  // ============================================================
+  let c644 = false, n644 = "";
+  try {
+    const o644 = JSON.parse(run(`(function(){
+      var IDS = ['ch__6_effectdeep_8','ch__6_vuln_9'];
+      var rs = DATA_STATES['千咲'].rules;
+      var armR = null;
+      for (var i=0;i<rs.length;i++){ var r = rs[i]; if (!r || !r.buff) continue;
+        for (var k=0;k<r.buff.length;k++) if (r.buff[k] && r.buff[k].id === 'ch__6_effectdeep_8') armR = r; }
+      var NEUT = { set:'none', slots:[], weaponName:'', weapon:1, echo4c:false, fixedAtk:false, chain:0 };
+      var CH = ['千咲','赞妮','绯雪'];
+      var bak = {}; CH.forEach(function(c){ try{ ensureChar(c); }catch(e){} bak[c] = ECHO_CONFIG[c] ? Object.assign({},ECHO_CONFIG[c]) : null; });
+      function cfg(c,o2){ ECHO_CONFIG[c] = Object.assign({}, NEUT, o2); }
+      function mk(rows){ return rows.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function go(rows){
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(mk(rows), null);
+        var me = r.mech['千咲'] || {};
+        return { cum: r.cum, effTotal: r.effTotal, jiao: (me.jiaoUntil == null ? 'NA' : me.jiaoUntil),
+          hits: (r.hits||[]).map(function(h){ var d = h.detail || {};
+            return { t:h.t, chr: chrCN(h.chr), sid:h.sid, dmg:h.dmg, defF:d.defF, deepMult:d.deepMult, fixDmg:d.fixDmg,
+              ids: (h.buffIds||[]).filter(function(x){ return /ch__6_/.test(x); }) }; }) };
+      }
+      var out = { armIdx: rs.indexOf(armR), nBuff: armR ? armR.buff.length : -1,
+        staticCount: (DATA_BUFFS||[]).filter(function(b){ return IDS.indexOf(b.id) >= 0; }).length,
+        old9: (DATA_BUFFS||[]).filter(function(b){ return b.id === 'ch__6_effectdeep_9'; }).length };
+      out.arm = armR ? { chainMin: armR.chainMin, anyChr: !!armR.anyChr, phase: String(armR.phase||''), cond: String(armR.if||''),
+        buffs: armR.buff.map(function(b){ return { id:b.id, zone:b.zone, value:b.value, effect:(b.effect==null?null:b.effect),
+          type:(b.type==null?null:b.type), team:!!b.team, forChr:(b.forChr?b.forChr.slice():null),
+          start:String(b.start), end:String(b.end), thisHit:!!b.thisHit }; }) } : null;
+      var QX6 = { chain:6, set:'mlhy', weaponName:'昙切' };
+      cfg('千咲', QX6); cfg('赞妮', { chain:0, set:'xmzs', weaponName:'时和岁稔' }); cfg('绯雪', { chain:0, set:'xlls', weaponName:'教学音感仪' });
+      var R_IN  = [[1.0,'千咲','a01'],[3.0,'赞妮','z13']];
+      var R_OUT = [[1.0,'千咲','a01'],[33.0,'赞妮','z13']];
+      var R_REF = [[1.0,'千咲','a01'],[20.0,'千咲','a01'],[45.0,'赞妮','z13']];
+      var R_NRF = [[1.0,'千咲','a01'],[45.0,'赞妮','z13']];
+      var R_QX  = [[1.0,'千咲','a01'],[3.0,'千咲','r31']];
+      out.inWin = go(R_IN); out.outWin = go(R_OUT); out.refr = go(R_REF); out.noRefr = go(R_NRF);
+      out.qx6 = go(R_QX);
+      cfg('千咲', Object.assign({}, QX6, { chain:5 })); out.qx5 = go(R_QX); out.c5in = go(R_IN);
+      cfg('千咲', Object.assign({}, QX6, { chain:0 })); out.c0 = go(R_IN);
+      cfg('千咲', QX6);
+      out.noQX = go([[3.0,'赞妮','z13']]);
+      var bakSF = (typeof SHUANGFROST !== 'undefined') ? SHUANGFROST.on : null;
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = false;   // 纯霜渐（绯雪的万世霜天会把附加改写成霜冻）
+      out.frIn  = go([[1.0,'千咲','a01'],[1.5,'绯雪','a03'],[2.5,'绯雪','a03'],[3.0,'绯雪','r01']]);
+      out.frOut = go([[1.0,'千咲','a01'],[31.5,'绯雪','a03'],[32.5,'绯雪','a03'],[33.0,'绯雪','r01']]);
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = bakSF;
+      // ---- 反向四发（只打本条规则；每发都还原） ----
+      var idx = rs.indexOf(armR);
+      rs.splice(idx, 1);
+      out.revA = go(R_IN);
+      out.revAq = go(R_QX);
+      rs.splice(idx, 0, armR);
+      var bakEnd = armR.buff.map(function(b){ return b.end; });
+      armR.buff.forEach(function(b){ b.end = 't + 999'; });
+      out.revB = go(R_OUT);
+      armR.buff.forEach(function(b, i2){ b.end = bakEnd[i2]; });
+      var bakChain = armR.chainMin; delete armR.chainMin;
+      cfg('千咲', Object.assign({}, QX6, { chain:0 })); out.revC = go(R_IN); cfg('千咲', QX6);
+      armR.chainMin = bakChain;
+      var v9 = null; for (var q=0;q<armR.buff.length;q++) if (armR.buff[q].id === 'ch__6_vuln_9') v9 = armR.buff[q];
+      var bakFC = v9.forChr; delete v9.forChr;
+      out.revD = go(R_IN);
+      v9.forChr = bakFC;
+      out.back = go(R_IN);
+      CH.forEach(function(c){ if (bak[c]) ECHO_CONFIG[c] = bak[c]; });
+      return JSON.stringify(out);
+    })()`));
+    const sp = o644.arm || {};
+    const hitAt = (arm, t, sid) => (arm.hits || []).filter((h) => h.t === t && (!sid || h.sid === sid))[0] || null;
+    const near9 = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= (tol == null ? 1e-9 : tol);
+    const b8 = (sp.buffs || []).filter((b) => b.id === "ch__6_effectdeep_8")[0] || {};
+    const b9 = (sp.buffs || []).filter((b) => b.id === "ch__6_vuln_9")[0] || {};
+    // ① 形状与单一出处
+    const shapeOk = o644.staticCount === 0 && o644.old9 === 0 && o644.nBuff === 2
+      && Number(sp.chainMin) === 6 && sp.anyChr === true && sp.phase === "pre"
+      && sp.cond.indexOf("!auto") >= 0 && sp.cond.indexOf("t <= res.jiaoUntil") >= 0
+      && b8.zone === "effectdeep" && b8.effect === "*" && b8.team === true && b8.forChr == null && Number(b8.value) === 0.3
+      && b9.zone === "vuln" && b9.effect == null && b9.team === false && JSON.stringify(b9.forChr) === '["千咲"]'
+      && Number(b9.value) === 0.4 && b9.type == null
+      && b8.start === "t" && b8.end === "res.jiaoUntil" && b8.thisHit === true
+      && b9.start === "t" && b9.end === "res.jiaoUntil" && b9.thisHit === true;
+    // ② 窗口内（队友面 + 自己面）
+    const z3 = hitAt(o644.inWin, 3, "z13"), q3 = hitAt(o644.qx6, 3, "r31"), q5 = hitAt(o644.qx5, 3, "r31");
+    const amp6 = q3 ? (q3.dmg - (q3.fixDmg || 0)) : null;
+    const amp5 = q5 ? (q5.dmg - (q5.fixDmg || 0)) : null;
+    const vulnRatio = (amp6 != null && amp5) ? amp6 / amp5 : null;
+    const inOk = !!z3 && z3.ids.indexOf("ch__6_effectdeep_8") >= 0 && near9(z3.deepMult, 1.8)
+      && !!q3 && q3.ids.indexOf("ch__6_vuln_9") >= 0 && q3.ids.indexOf("ch__6_effectdeep_8") >= 0
+      && near9(vulnRatio, 1.4);
+    // ③ 窗口外
+    const z33 = hitAt(o644.outWin, 33, "z13");
+    const outOk = !!z33 && z33.ids.length === 0 && near9(z33.deepMult, 1.5);
+    // ④ 刷新（与不刷新逐行对齐，只差 t=20 那一击）
+    const ref45 = hitAt(o644.refr, 45, "z13"), nrf45 = hitAt(o644.noRefr, 45, "z13");
+    const refOk = !!ref45 && ref45.ids.indexOf("ch__6_effectdeep_8") >= 0 && near9(ref45.deepMult, 1.8)
+      && !!nrf45 && nrf45.ids.length === 0 && near9(nrf45.deepMult, 1.5);
+    // ⑤ 非目标（链 0 / 链 5 / 千咲不在轴 ⇒ 没有 res.jiaoUntil）
+    const c0z = hitAt(o644.c0, 3, "z13"), c5z = hitAt(o644.c5in, 3, "z13"), nq = hitAt(o644.noQX, 3, "z13");
+    const nonTargetOk = !!c0z && c0z.ids.length === 0 && near9(c0z.deepMult, 1.5)
+      && !!c5z && c5z.ids.length === 0 && near9(c5z.deepMult, 1.5)
+      && !!nq && nq.ids.length === 0 && near9(nq.deepMult, 1.5) && o644.noQX.jiao === "NA";
+    // ⑥ 受益面：结算面恰 ×1.3；直伤面「deep 差 +0.30」+「dmg 比 = deep 比 × defF 比」自算 == 实测
+    const predRatio = (1.8 / 1.5) * (z3 ? z3.defF / z33.defF : 0);
+    const gainOk = o644.frOut.effTotal > 0 && near9(o644.frIn.effTotal / o644.frOut.effTotal, 1.3)
+      && !!z3 && !!z33 && near9(z3.deepMult - z33.deepMult, 0.3)
+      && Math.abs(z3.dmg / z33.dmg - predRatio) < 1e-9;
+    // ⑦ 反向四发 + 还原
+    const rA = hitAt(o644.revA, 3, "z13"), rAq = hitAt(o644.revAq, 3, "r31");
+    const rB = hitAt(o644.revB, 33, "z13"), rC = hitAt(o644.revC, 3, "z13"), rD = hitAt(o644.revD, 3, "z13");
+    const revOk = !!rA && rA.ids.length === 0 && near9(rA.deepMult, 1.5) && near9(rA.dmg, c5z.dmg)
+      && o644.revA.cum === o644.c5in.cum
+      && !!rAq && rAq.ids.length === 0 && near9(rAq.dmg, q5.dmg)
+      && !!rB && rB.ids.indexOf("ch__6_effectdeep_8") >= 0 && near9(rB.deepMult, 1.8)
+      && !!rC && rC.ids.indexOf("ch__6_effectdeep_8") >= 0 && near9(rC.deepMult, 1.8)
+      && !!rD && rD.ids.indexOf("ch__6_vuln_9") >= 0 && Math.abs(rD.dmg / z3.dmg - 1.4) < 1e-9
+      && o644.back.cum === o644.inWin.cum;
+    // ⑧ 源码锚（三件原语缺一条 = 写了没人读）
+    const htmlSrc = await readRetry(WS + "鸣潮伤害模拟器.html");
+    const srcOk = htmlSrc.indexOf("const _pushThisHitNow = function () {") >= 0
+      && htmlSrc.indexOf("start: (bf.start == null) ? t : Number(_num(bf.start, envX)),") >= 0
+      && htmlSrc.indexOf("end: (bf.end != null) ? Number(_num(bf.end, envX))") >= 0
+      && htmlSrc.indexOf("o.forChr = recips.slice();") >= 0;
+    c644 = shapeOk && inOk && outOk && refOk && nonTargetOk && gainOk && revOk && srcOk;
+    n644 = "①形状/单一出处：规则 buff " + o644.nBuff + " 条（静态表同 id " + o644.staticCount + "、旧 id " + o644.old9
+      + "），链门 " + sp.chainMin + "、anyChr " + sp.anyChr + "、phase " + sp.phase + "、if「" + sp.cond + "」，"
+      + "_8 " + b8.zone + "/" + b8.effect + "/team=" + b8.team + "、" + b8.start + "~" + b8.end + "，"
+      + "_9 " + b9.zone + "/" + b9.value + "/forChr " + JSON.stringify(b9.forChr)
+      + "｜②窗内 z13 " + JSON.stringify(z3 ? z3.ids : null) + " deep " + (z3 ? z3.deepMult : "-")
+      + "、r31 vuln 比 ×" + (vulnRatio == null ? "-" : vulnRatio.toFixed(9))
+      + "｜③窗外 t=33 " + JSON.stringify(z33 ? z33.ids : null) + " deep " + (z33 ? z33.deepMult : "-")
+      + "｜④刷新 t=45 " + JSON.stringify(ref45 ? ref45.ids : null) + " vs 不刷新 " + JSON.stringify(nrf45 ? nrf45.ids : null)
+      + "｜⑤非目标 链0 " + JSON.stringify(c0z ? c0z.ids : null) + "、链5 " + JSON.stringify(c5z ? c5z.ids : null)
+      + "、千咲不在轴 " + JSON.stringify(nq ? nq.ids : null) + "（jiao " + o644.noQX.jiao + "）"
+      + "｜⑥结算 ×" + (o644.frOut.effTotal ? (o644.frIn.effTotal / o644.frOut.effTotal).toFixed(9) : "-")
+      + "、deep 差 " + ((z3 && z33) ? (z3.deepMult - z33.deepMult).toFixed(9) : "-")
+      + "、直伤比 " + ((z3 && z33) ? (z3.dmg / z33.dmg).toFixed(9) : "-") + " vs 自算 " + predRatio.toFixed(9)
+      + "｜⑦反向：A 摘整条 " + JSON.stringify(rA ? rA.ids : null) + "（cum == 链5 " + (o644.revA.cum === o644.c5in.cum) + "）"
+      + "、B end=t+999 " + JSON.stringify(rB ? rB.ids : null) + "、C 摘链门 " + JSON.stringify(rC ? rC.ids : null)
+      + "、D 摘 forChr 队友 ×" + ((rD && z3) ? (rD.dmg / z3.dmg).toFixed(9) : "-")
+      + "、还原 " + (o644.back.cum === o644.inWin.cum)
+      + "｜⑧源码锚 " + srcOk;
+  } catch (e) { n644 = "ERR " + e.message; }
+  add("C644", "千咲6链虚无绞痕·终焉真窗口(P0-1b/v594:窗内/窗外/刷新/非目标/受益面;静态条目收口)", c644, n644);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

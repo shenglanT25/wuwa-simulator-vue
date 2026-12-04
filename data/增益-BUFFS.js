@@ -1313,10 +1313,13 @@ window.DATA_BUFFS = [
   //   ② 后半 = 「目标受到**千咲**伤害提升40%」= **易伤区**（不写 `type` ⇒ 她的全部伤害），
   //      写法与 `xg_c6_vuln`（西格莉卡「目标受到西格莉卡的伤害提升30%」）**同形**；
   //      **不是** `effectdeep`（旧 id `ch__6_effectdeep_9` 名不副实，本批一并改名 `ch__6_vuln_9`）。
-  //   ⚠ 仍未建的边界（P0-2 相邻，不在本批）：两半都应以「目标拥有虚无绞痕·终焉」为前提（= `res.jiaoUntil`
-  //      窗口内），静态条目读不到那个时间戳 ⇒ 现按 `chain:6` 常驻（旧口径保持不变，登记在 112 号）。
-  { id:"ch__6_effectdeep_8", chr:"千咲", chain:6, dur:999, zone:"effectdeep", effect:"*", value:0.3, team:true, name:"千咲6链·目标受到异常效应伤害加深30%(虚无绞痕·终焉)", who:"千咲" },
-  { id:"ch__6_vuln_9", chr:"千咲", chain:6, dur:999, zone:"vuln", value:0.4, name:"千咲6链·目标受到千咲伤害提升40%(虚无绞痕·终焉)", who:"千咲" },
+  //   ★ P0-1b（v594）：**两半已搬到 `data\机制-状态.js` 的 `DATA_STATES.千咲.rules`**（id 一位不改：
+  //     `ch__6_effectdeep_8` / `ch__6_vuln_9`，账本 id 逐字相同），搬家的唯一原因：
+  //     原文的前提「**拥有【虚无绞痕·终焉】的目标**」是**时刻**判据（`t <= res.jiaoUntil`，绞痕 30 秒窗），
+  //     而静态条目的状态门 `resGate`（v480）只有 min/max/eq 三分支、读的是**数值**，读不到「时刻」⇒ 表达不了
+  //     （**D319**；同族先例 = 凌阳 C3 `ch__3_skill_55/56`、露西 C3 两条、露西 `lx_sfx_elem` 那一族）。
+  //     改前口径 = 按 `chain:6` **整场常驻**（P0-1 时的明确登记项，见 112 号 §7.108）；改后 = 绞痕窗内才生效。
+  //   ⇒ **本表里没有这两个 id**，别在这儿再补一条（会与规则侧的窗**双算**；C644 ① 硬断言静态表同 id 条数 = 0）。
   { id:"ch__2_skilldeep_10", chr:"仇远", chain:2, dur:999, zone:"skilldeep", value:0.3, type:"声骸技能", team:1, name:"仇远2链·声骸技能 技能加深+30.0%", who:"仇远" },
   { id:"ch__4_atk_11", chr:"仇远", chain:4, dur:999, zone:"atk", value:0.2, name:"仇远4链·攻击+20%", who:"仇远" },
   { id:"cy_c1_crit", chr:"仇远", chain:1, dur:999, zone:"crit", value:0.20, name:"仇远1链·暴击+20%", who:"仇远" },
