@@ -1,4 +1,6 @@
 <script setup>
+import EquipmentTextDialog from './EquipmentTextDialog.vue'
+
 const props = defineProps({ member: Object, catalog: Object, members: Array })
 const emit = defineEmits(['character', 'loadout'])
 const roles = { main: '主C', sub1: '副C 1', sub2: '副C 2' }
@@ -44,6 +46,7 @@ function occupied(key) {
         </select>
       </label>
     </div>
+    <EquipmentTextDialog :member="member" :catalog="catalog" />
     <slot />
   </section>
 </template>

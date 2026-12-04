@@ -5,10 +5,11 @@ import { compileScript, parse } from 'vue/compiler-sfc'
 import { createRenderer } from 'vue'
 import { createServer } from 'vite'
 
-export async function componentServer(t) {
+export async function componentServer(t, { configFile, plugins = [] } = {}) {
   const project = fileURLToPath(new URL('../../', import.meta.url))
   const server = await createServer({
     root: project,
+    ...(configFile === undefined ? {} : { configFile }),
     optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false, watch: null, ws: false },
     plugins: [{
@@ -27,7 +28,7 @@ export async function componentServer(t) {
         return compileScript(descriptor, { id, inlineTemplate: true }).content
           .replace(/(from '[^']+\.vue)'/g, '$1.test-client.js\'')
       },
-    }],
+    }, ...plugins],
   })
   t.after(() => server.close())
   return server

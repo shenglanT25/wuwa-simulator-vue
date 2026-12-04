@@ -93,6 +93,8 @@
 
 ## 已完成
 
+- 2026-12-04 · **UI v2 装备文本入口收尾（基于 aae9334）** —— 角色卡新增「装备文本」dialog，桌面/手机共用，分武器、套装、首位声骸三段；文本随下拉实时切换、只读、缺档明示。构建期把 Wiki 武器描述、`DATA_ECHOES` 1/2/3/5 件、4C/3C 首位声骸原文内嵌进单文件 HTML。定向 5/5；Vue 全量 75/87，12 项失败与隔离基线（补同样兼容修复后）同名同数，无新增；共享 `verify-all --tag ui-equipment-text --vs-archive _backup\v588\post\fp-archive-v588.json` 9/9（fingerprint 4023 差 0、baseline 1175/1175、test-engine 626、H=0、domtest 9/9）；受限档子会话 `4cc9dc603fd47c9f32` 复跑 test-engine 626/exit 0、baseline 1175/1175/exit 0，五件受测文件哈希前后一致（C454 CLI 子判据因 EPERM 跳过，已由完全访问档补齐）。收尾时修复 `echoLoadoutSource.js` 模板字符串注释反引号、`buffTraceSource.js` 的 `critRate`/`effect:"*"` 锚点、`rowBreakdown.js` 的 `critRate` 显示；未改机制数据/引擎/测试基线。离线 `dist/index.html` 2,537,819 B，无外链 JS/CSS，原文已内嵌。右栏关闭，未做真机点按。
+
 - 2026-12-04 22:30 · **v586 全 Cost 声骸主词条（19 档）已交付并提交** —— 池子 3/10/6；`echoBonus` 三支（防御%→defPct、共鸣效率→erPct、治疗加成→healPct 仅展示）；`mainValTxt` + 原版下拉池外兜底；Vue 面板补「治疗加成」行；卡网 40 份重锁；+C627（623→624）。**KPI 一位不动 1,091,341 / 2,291,162**；阈值效应：守岸人星域内 ER 251.04 ⇒ 双暴到顶、布兰特 251.04 ⇒ `wjltzy_p5b` 首触发（4 轴 +20.7%）、莫宁 ER 241.04 ⇒ 临界协议 70.52%/141.04%。**两档串行**：完全访问档 `verify-all --tag v586-full` **9 通过 / 0 失败 / 0 跳过**（fingerprint 4023 行差 0、vs-archive 差 0、baseline-run 1173/1173·闸0 ✓、test-engine 624、schema H=0、audit ⑥⑦=0、role-branches 0、phase-fields 0、domtest 9/9，44.4s）；受限令牌档（子会话 `541868261b2ecdbd9f`）test-engine **全部通过 (624 项)** exit 0 / baseline-run **1173/1173** exit 0，**无 EPERM、无跳过**，5 个受测文件 SHA-256 前后一致。提交 **`b4d591b`** + 补记 **`9a47913`**（仓库无远程，未推送）。未做（Wu 未裁定/另批）：8 角色 18 槽官方推荐多选串仍按 0；效应专项待办总账见 112 号 §7.108。
 
 - 2026-11-30 · UI v2 手机排轴补修：补时间输入组件导入，手机隐藏重复的快捷技能行。Vue 58/58，原版九闸 9/9，离线构建通过；未操作真实浏览器。

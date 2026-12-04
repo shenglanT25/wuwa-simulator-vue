@@ -37,7 +37,7 @@ export const echoLoadoutSource = String.raw`
         elem, elemBonus: bonus('elem', matchingElem) + echo.elem + (elem === brk.elemType ? brk.elem : 0),
         skill, er: panelEROf(key, top), hb: Number(config.harmBoost ?? 10),
         // v586：4C 主词条「治疗加成」—— Wu 2026-12-04 21:46 裁定「做展示即可」，**不乘治疗量、不进任何乘区**；
-        //   这里只把原版 `echoBonus().healPct` 透出给面板显示（原版常驻摘要同口径）。
+        //   这里只把原版 'echoBonus().healPct' 透出给面板显示（原版常驻摘要同口径）。
         healBonus: echo.healPct
       };
     }

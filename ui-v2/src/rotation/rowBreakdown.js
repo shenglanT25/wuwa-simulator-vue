@@ -3,7 +3,7 @@ import { selectShaoguangLedger } from './shaoguangLedger.js'
 const fields = [
   ['atk', '基础属性'], ['mult', '技能倍率（%）'], ['fixDmg', '固定伤害项'],
   ['dmgMult', '增伤系数'], ['deepMult', '加深系数'], ['vulnMult', '易伤系数'],
-  ['critExp', '暴击系数'], ['defF', '防御系数'], ['resF', '抗性系数'],
+  ['critExp', '暴击系数'], ['critRate', '暴击率'], ['defF', '防御系数'], ['resF', '抗性系数'],
   ['redF', '减伤系数'], ['finalMult', '最终伤害系数'], ['oneHit', '单次伤害'], ['times', '次数'],
 ]
 
