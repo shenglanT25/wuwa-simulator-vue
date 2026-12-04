@@ -28774,7 +28774,7 @@ ${INJ}
   //  ⚠ 另一条【无解的命途】（击败 → 重置共鸣技能冷却）按 v458 §4.2 结案为 **0 数字**（引擎没有技能冷却模型），
   //    本批**只登记不接**（不断言一条永远 0 的机制没有意义）。
   // ==========================================================================
-  let c548 = false, n548 = "";
+let c548 = false, n548 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('千咲'); ensureChar('露西');
@@ -28789,65 +28789,87 @@ ${INJ}
         jxOn: String(jx.on || ''), jxAny: !!jx.anyChr, jxPhase: String(jx.phase || ''),
         jxIf: String(jx.if || ''), jxSet: String(jx.set && jx.set.jiaoUntil),
       };
+      // ★ v588：本断言要「谁击败的」可控 ⇒ 两条都钉**中性面板**（不穿套装/不拿武器/空声骸），
+      //   免得上游测试留下的配装把伤害抬/压到与 HP 阈值不匹配（实测踩过：上游把 ECHO_CONFIG 恢复成
+      //   set:"none" 之后千咲 a01 只有 67.7，hp=100 时反而由露西 t=2 打死 ⇒ 判定成了「露西击败」）。
+      var NEUT = { set: 'none', slots: [], weaponName: '', weapon: 1, echo4c: false, fixedAtk: false, chain: 0 };
+      var bak = {};
+      ['千咲', '露西'].forEach(function(c){
+        bak[c] = ECHO_CONFIG[c] ? Object.assign({}, ECHO_CONFIG[c]) : null;
+        ECHO_CONFIG[c] = Object.assign({}, NEUT);
+      });
       var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
-      // t=1 千咲（血少则在此击败）；t=2 队友命中（解弦视界 3 秒窗内 ⇒ 续绞痕到 32）；
-      // t=32 队友命中（只有绞痕被续到 32、虚湮效应还在，才吃得到那 2% 无视防御）
-      function axis(){ return [ mk(1,'千咲','a01'), mk(2,'露西','e01'), mk(32,'露西','e01') ]; }
-      function go(hp){
-        var bak = TARGET_CFG.hp; TARGET_CFG.hp = hp;
-        var r = runSimulation(axis(), null);
-        TARGET_CFG.hp = bak;
-        var me = r.mech['千咲'] || {};
-        var last = r.hits[r.hits.length - 1] || {};
-        var snap = last.stateSnap || {};
-        return { jx: me.jxUntil, jiao: me.jiaoUntil, void: (snap['虚湮效应'] || 0),
-                 kills: r.mon.kills.length, killSrc: (r.mon.kills[0] || {}).src,
-                 cum: r.cum, lastDmg: last.dmg, lastDefF: last.detail ? last.detail.defF : null,
-                 snap: snap, n: r.hits.length };
+      function go(rows, hp){
+        var bakHp = TARGET_CFG.hp; TARGET_CFG.hp = hp;
+        try {
+          Mon.setMode(0); Mon.resetRun();
+          var r = runSimulation(rows, null);
+          var me = r.mech['千咲'] || {};
+          var last = r.hits[r.hits.length - 1] || {};
+          var snap = last.stateSnap || {};
+          var k = r.mon.kills[0] || {};
+          return { jx: me.jxUntil, jiao: me.jiaoUntil, void: (snap['虚湮效应'] || 0),
+                   kills: r.mon.kills.length, killSrc: String(k.src || ''), killChr: String(chrCN(k.chr) || ''),
+                   cum: r.cum, n: r.hits.length };
+        } finally { TARGET_CFG.hp = bakHp; }
       }
-      out.inf = go(Infinity);
-      out.fin = go(100);
-      // ④A 反向：派发点摘掉
-      var bakOD = Mech.onDefeat;
-      Mech.onDefeat = function(){};
-      out.revA = go(100);
-      Mech.onDefeat = bakOD;
-      // ④B 反向：把「击败带虚无绞痕的目标」这条判据摘掉（改 if 为 false）
-      var bakIf = df.if;
-      df.if = 'false';
-      out.revB = go(100);
-      df.if = bakIf;
-      out.back = go(100);
+      // HP = 1：谁先打出正伤害谁就击败（延1 是 0 伤害的协奏行，不会误杀）
+      var A_FIN = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'露西','e01') ];   // 千咲（有虚湮之线）击败；露西 t=2 无状态 ⇒ 不续绞痕
+      var A_POS = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2.5,'千咲','a01') ]; // 千咲再次命中（有状态）⇒ 续绞痕
+      var A_NEG = [ mk(0.5,'千咲','延1'), mk(1,'露西','e01') ];                        // 露西（无状态）击败 ⇒ 不给解弦视界
+      try {
+        out.inf = go(A_FIN, Infinity);
+        out.fin = go(A_FIN, 1);
+        out.pos = go(A_POS, 1);
+        out.neg = go(A_NEG, 1);
+        var bakOD = Mech.onDefeat;
+        Mech.onDefeat = function(){};
+        out.revA = go(A_FIN, 1);
+        Mech.onDefeat = bakOD;
+        var bakIf = df.if;
+        df.if = 'false';
+        out.revB = go(A_FIN, 1);
+        df.if = bakIf;
+        var bakIf2 = df.if;
+        df.if = 't <= res.jiaoUntil';           // 主语退回旧近似（「任一角色」）
+        out.revC = go(A_NEG, 1);
+        df.if = bakIf2;
+        out.back = go(A_FIN, 1);
+      } finally {
+        ['千咲', '露西'].forEach(function(c){ if (bak[c]) ECHO_CONFIG[c] = bak[c]; });
+      }
       return JSON.stringify(out);
     })()`));
     const near8 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-9 : tol);
     const sp = o.spec || {};
-    const g1 = sp.resInit === -99 && sp.dfOn === "defeat" && sp.dfIf === "t <= res.jiaoUntil"
+    const g1 = sp.resInit === -99 && sp.dfOn === "defeat"
+      && sp.dfIf.indexOf("t <= res.jiaoUntil") >= 0 && sp.dfIf.indexOf("buffOn('qx_line_' + evChr)") >= 0
       && sp.dfSet === "t + 3" && sp.jxOn === "hit" && sp.jxAny === true && sp.jxPhase === "pre"
-      && sp.jxSet === "t + 30" && sp.jxIf.indexOf("res.jxUntil") >= 0;
-    const g2 = o.inf.jx === -99 && o.inf.void === 0 && o.inf.kills === 0;
-    const g3 = near8(o.fin.jx, 4) && near8(o.fin.jiao, 32) && o.fin.void === 1
-      && o.fin.kills === 1 && o.fin.killSrc === "hit" && o.fin.n === 3
-      && o.fin.cum > o.inf.cum && o.fin.lastDmg > o.inf.lastDmg * 1.005
-      && near8(o.fin.lastDmg / o.inf.lastDmg, o.fin.lastDefF / o.inf.lastDefF, 1e-9);
-    const g4 = o.revA.jx === -99 && near8(o.revA.jiao, 31) && o.revA.void === 0
-      && o.revB.jx === -99 && near8(o.revB.jiao, 31) && o.revB.void === 0
-      && near8(o.back.jx, 4) && near8(o.back.jiao, 32) && o.back.void === 1
-      && o.back.cum === o.fin.cum;
-    c548 = g1 && g2 && g3 && g4;
+      && sp.jxSet === "t + 30" && sp.jxIf.indexOf("res.jxUntil") >= 0 && sp.jxIf.indexOf("buffOn('qx_line_' + evChr)") >= 0;
+    const g2 = o.inf.jx === -99 && o.inf.kills === 0;
+    // 有状态者（千咲）击败 ⇒ 解弦视界 3 秒（t=1 → 4）；露西（无状态）在窗内命中**不**续绞痕（停 31）
+    const g3 = near8(o.fin.jx, 4) && near8(o.fin.jiao, 31) && o.fin.kills === 1
+      && o.fin.killSrc === "hit" && o.fin.killChr === "千咲" && o.fin.n === 3;
+    // 有状态者（千咲）再次命中 ⇒ 续绞痕到 32.5（规则 ⑥ 认主语）
+    const g4 = near8(o.pos.jx, 4) && near8(o.pos.jiao, 32.5) && o.pos.killChr === "千咲";
+    // 无状态者（露西）击败 ⇒ 一条都不给
+    const g5 = o.neg.jx === -99 && o.neg.kills === 1 && o.neg.killChr === "露西" && near8(o.neg.jiao, 30.5);
+    const g6 = o.revA.jx === -99 && o.revB.jx === -99 && near8(o.revC.jx, 4)
+      && near8(o.back.jx, 4) && near8(o.back.jiao, 31) && o.back.cum === o.fin.cum;
+    c548 = g1 && g2 && g3 && g4 && g5 && g6;
     n548 = "①规格：jxUntil init " + sp.resInit + "、击败 rule " + sp.dfOn + " if[" + sp.dfIf + "] set[" + sp.dfSet + "]"
       + "、解弦视界 rule " + sp.jxOn + "/anyChr " + sp.jxAny + "/" + sp.jxPhase + " if[" + sp.jxIf + "] set[" + sp.jxSet + "]"
-      + "｜②默认态 jxUntil " + o.inf.jx + "、jiaoUntil " + o.inf.jiao + "、末击虚湮 " + o.inf.void
-      + "、末击伤害 " + o.inf.lastDmg.toFixed(6) + "（defF " + o.inf.lastDefF.toFixed(9) + "）、累计 " + o.inf.cum.toFixed(6)
-      + "｜③有限血 100：jxUntil " + o.fin.jx + "、jiaoUntil " + o.fin.jiao + "（队友 t=2 续窗）、t=32 吃到 ⇒ 虚湮 " + o.fin.void + " 层"
-      + "、末击伤害 " + o.fin.lastDmg.toFixed(6) + "（defF " + o.fin.lastDefF.toFixed(9) + "，×" + (o.fin.lastDmg / o.inf.lastDmg).toFixed(6) + "）"
-      + "、累计 " + o.inf.cum.toFixed(6) + " → " + o.fin.cum.toFixed(6) + "（+" + (o.fin.cum - o.inf.cum).toFixed(6) + "）"
-      + "、击败 " + o.fin.kills + " 次（src " + o.fin.killSrc + "）"
-      + "｜④A 摘派发点 → jxUntil " + o.revA.jx + "、虚湮 " + o.revA.void + "、累计 " + o.revA.cum.toFixed(6)
-      + "；④B 摘判据(if=false) → jxUntil " + o.revB.jx + "、虚湮 " + o.revB.void + "、累计 " + o.revB.cum.toFixed(6)
-      + "；还原 → jxUntil " + o.back.jx + "、虚湮 " + o.back.void + "、累计 " + o.back.cum.toFixed(6);
+      + "｜②默认态（Infinity 血）jxUntil " + o.inf.jx + "、击败 " + o.inf.kills
+      + "｜③千咲（有虚湮之线）t=1 击败 ⇒ jxUntil " + o.fin.jx + "、绞痕 " + o.fin.jiao + "（露西 t=2 无状态 ⇒ 不续窗）、"
+      + "击败 " + o.fin.kills + " 次（" + o.fin.killChr + "/" + o.fin.killSrc + "）"
+      + "｜④有状态者 t=2.5 命中 ⇒ 绞痕 " + o.pos.jiao
+      + "｜⑤无状态者（露西）击败 ⇒ jxUntil " + o.neg.jx + "、绞痕 " + o.neg.jiao
+      + "｜⑥A 摘派发点 → " + o.revA.jx + "；B 摘判据(if=false) → " + o.revB.jx
+      + "；C 主语退回旧近似(任一角色) → 露西击败也给 " + o.revC.jx
+      + "；还原 → jxUntil " + o.back.jx + "、绞痕 " + o.back.jiao + "、累计 " + o.back.cum.toFixed(6)
+      + "（== 正臂 " + o.fin.cum.toFixed(6) + "）";
   } catch (e) { n548 = "ERR " + e.message; }
-  add("C548", "千咲终点在此处后半(击败→解弦视界,v497)", c548, n548);
+  add("C548", "千咲终点在此处后半(击败→解弦视界,v497;v588主语=真持有虚湮之线)", c548, n548);
 
   // ==========================================================================
   //  C549 · 多怪队列 + 两态溢出（v498 · J-8 批3 · Wu 规格 6 + 决策 D2）
@@ -36819,6 +36841,212 @@ ${INJ}
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
   add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);
+
+// ==========================================================================
+  //  C629 · 千咲【虚湮之线】（v588 · 112 号 §7.108 P0-2）
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1508.json`，三处逐字）：
+  //    · 共鸣回路【解弦视界·万理归尘】：「【虚湮之线】对拥有【虚无绞痕】的目标造成伤害时，可无视其18%防御。」
+  //    · 延奏【解弦式第零定律】：「拖曳终焉之弦状态下：… ·附加【异常效应】或造成【异常效应伤害】后，
+  //      获得【虚湮之线】，持续15秒。」
+  //    · 固有【终点在此处】：「队伍中拥有虚湮之线的角色击败拥有虚无绞痕的目标时，千咲获得解弦视界，持续3秒。
+  //      处于解弦视界下，队伍中拥有虚湮之线的角色造成伤害时，千咲对目标附加虚无绞痕，持续30秒。」
+  //  本批把「虚湮效应层数 × 2%（≤6%）顶替 18%」这条近似换成真实状态（43 号 §4-Q1 / 23 号 B4-1 的欠账）：
+  //    · `defPerStack`（每层 2%）**保留** —— 它是【虚湮效应】**自身**的官方条款（40 号 §2 官方描述
+  //      「基础上限 3 层，每层降低 2% 防御」），与 18% 在防御区**加算**；
+  //    · 18% 只由 `qx_line_*` 状态给：⑤ 用「3 层无状态 / 3 层有状态」的**差值恒 0.18** 证明
+  //      「18% 与层数无关」⇒ 「层数顶替 18%」这条旧近似已经不成立。
+  //  判据全部读生产件、全部用**同角色同配装的成对臂差值**（x = 由 `detail.defF` 反解的「无视防御」总量，
+  //  与引擎 `defF = 1520 / (targetDefenseTerm() × (1 − x) + 1520)` 同一公式）⇒ 不吃上游残留配装。
+  // ==========================================================================
+  let c629 = false, n629 = "";
+  try {
+    const o629 = JSON.parse(run(`(function(){
+      ['千咲','赞妮','露西','秧秧·玄翎'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      var D = DATA_STATES['千咲'] || {}, rs = D.rules || [];
+      var arms = rs.filter(function(r){ return r.buff && r.buff[0] && String(r.buff[0].id).indexOf('qx_line_') === 0; });
+      var df = rs.filter(function(r){ return r.on === 'defeat'; })[0] || {};
+      var jx = rs.filter(function(r){ return r.on === 'hit' && r.anyChr && r.set && r.set.jiaoUntil !== undefined; })[0] || {};
+      var em = DATA_EFFECT_MECH['虚湮效应'] || {};
+      var spec = {
+        nArms: arms.length,
+        ids: arms.map(function(r){ return String(r.buff[0].id); }),
+        zones: arms.map(function(r){ return String(r.buff[0].zone); }),
+        values: arms.map(function(r){ return Number(r.buff[0].value); }),
+        ends: arms.map(function(r){ return String(r.buff[0].end); }),
+        forChr: arms.map(function(r){ return JSON.stringify(r.buff[0].forChr); }),
+        whens: arms.map(function(r){ return JSON.stringify(r.when || {}); }),
+        phases: arms.map(function(r){ return String(r.phase || ''); }),
+        dfIf: String(df.if || ''), jxIf: String(jx.if || ''),
+        defPerStack: em.defPerStack, defMax: em.maxStacks,
+        lineStatic: (DATA_BUFFS || []).filter(function(b){ return /虚湮之线|qx_line/.test(String(b.id) + String(b.name)); }).length,
+        dterm: (typeof targetDefenseTerm === 'function') ? targetDefenseTerm() : 0,
+      };
+      // 中性面板（本断言只读相对量；钉死配装是为了不受上游残留影响 —— 实测踩过：上游把配置恢复成
+      // set:"none" 之后，千咲 a01 只有 67.7，hp=100 时反而由露西打死）
+      var NEUT = { set: 'none', slots: [], weaponName: '', weapon: 1, echo4c: false, fixedAtk: false, chain: 0 };
+      var CH = ['千咲','赞妮','露西','秧秧·玄翎'];
+      var bakCfg = {};
+      CH.forEach(function(c){ bakCfg[c] = ECHO_CONFIG[c] ? Object.assign({}, ECHO_CONFIG[c]) : null; ECHO_CONFIG[c] = Object.assign({}, NEUT); });
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function go(rows, hp){
+        var bakHp = TARGET_CFG.hp; if (hp != null) TARGET_CFG.hp = hp;
+        try {
+          Mon.setMode(0); Mon.resetRun();
+          var r = runSimulation(rows, null);
+          var me = r.mech['千咲'] || {};
+          var k = (r.mon && r.mon.kills && r.mon.kills[0]) || {};
+          return { cum: r.cum, jx: me.jxUntil, jiao: me.jiaoUntil, xian: me.xianUntil,
+            kills: (r.mon && r.mon.kills || []).length, killChr: String(chrCN(k.chr) || ''),
+            qx: (r.buffs || []).filter(function(b){ return /qx_line_/.test(b.id); }).map(function(b){ return [b.id, b.start, b.end]; }),
+            hits: (r.hits || []).map(function(h){
+              return { t: h.t, chr: chrCN(h.chr), sid: h.sid, dmg: h.dmg,
+                defF: h.detail ? h.detail.defF : null, line: (h.buffIds || []).filter(function(y){ return /qx_line_/.test(y); }),
+                stacks: ((h.stateSnap || {})['虚湮效应'] || 0) };
+            }) };
+        } finally { TARGET_CFG.hp = bakHp; }
+      }
+      var A_WIN  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(3,'千咲','r31') ];
+      var A_EXP  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(17,'千咲','r31') ];
+      var A_REFR = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(3,'千咲','a01'), mk(17,'千咲','r31') ];
+      var A_SUBJ = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'露西','e01'), mk(3,'秧秧·玄翎','z21'), mk(4,'露西','e01'), mk(4.1,'秧秧·玄翎','a01') ];
+      var A_SEFF = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'赞妮','z13'), mk(3,'赞妮','a01') ];
+      var A_3OFF = [ mk(1,'千咲','a01'), mk(3.2,'千咲','a01'), mk(5.4,'千咲','a01'), mk(7,'千咲','r31') ];
+      var A_3ON  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(3.2,'千咲','a01'), mk(5.4,'千咲','a01'), mk(7,'千咲','r31') ];
+      var A_CAP  = [ mk(1,'千咲','a01'), mk(25,'千咲','延1'), mk(41,'秧秧·玄翎','z21'), mk(41.5,'秧秧·玄翎','a01'), mk(56,'秧秧·玄翎','a01') ];
+      var A_KNEG = [ mk(0.5,'千咲','延1'), mk(1,'露西','e01') ];
+      var A_KPOS = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'露西','e01'), mk(2.5,'千咲','a01') ];
+      var out = {};
+      try {
+        out.win = go(A_WIN, Infinity);
+        out.exp = go(A_EXP, Infinity);
+        out.refr = go(A_REFR, Infinity);
+        out.subj = go(A_SUBJ, Infinity);
+        out.seff = go(A_SEFF, Infinity);
+        out.threeOff = go(A_3OFF, Infinity);
+        out.threeOn = go(A_3ON, Infinity);
+        out.cap = go(A_CAP, Infinity);
+        out.kneg = go(A_KNEG, 1);
+        out.kpos = go(A_KPOS, 1);
+        // ---- 反向自证（每条只打本批新增的那一处） ----
+        // A 摘掉两条获得规则 ⇒ 18% 整条消失（x 回到「只有 2%/层」那一档）
+        var saved = arms.slice();
+        for (var i = rs.length - 1; i >= 0; i--) if (arms.indexOf(rs[i]) >= 0) rs.splice(i, 1);
+        out.revA = go(A_WIN, Infinity);
+        for (var j = 0; j < saved.length; j++) rs.push(saved[j]);
+        // B 主语退回旧近似（去掉 buffOn 那半句）⇒ 无状态者击败又能拿到解弦视界
+        var bakDfIf = df.if, bakJxIf = jx.if;
+        df.if = 't <= res.jiaoUntil'; jx.if = '!auto && t <= res.jxUntil';
+        out.revB = go(A_KNEG, 1);
+        df.if = bakDfIf; jx.if = bakJxIf;
+        // C 摘掉第八条臂（「造成异常效应伤害」那一条）⇒ 只剩「真附加」那一臂，赞妮（只有 sd.effect、没有附加）拿不到状态
+        var seArm = arms.filter(function(r){ return r.when && r.when.skillEffect; })[0] || null;
+        var seIdx = seArm ? rs.indexOf(seArm) : -1;
+        if (seIdx >= 0) rs.splice(seIdx, 1);
+        out.revC = go(A_SEFF, Infinity);
+        if (seIdx >= 0) rs.splice(seIdx, 0, seArm);
+        // D 拆掉窗口末端的绞痕门（end = t+15）⇒ 绞痕过期后 18% 还在
+        var bakEnds = arms.map(function(r){ return r.buff[0].end; });
+        arms.forEach(function(r){ r.buff[0].end = 't + 15'; });
+        out.revD = go(A_CAP, Infinity);
+        arms.forEach(function(r, kk){ r.buff[0].end = bakEnds[kk]; });
+        out.back = go(A_WIN, Infinity);
+      } finally {
+        CH.forEach(function(c){ if (bakCfg[c]) ECHO_CONFIG[c] = bakCfg[c]; });
+      }
+      return JSON.stringify({ spec: spec, out: out });
+    })()`));
+    const sp = o629.spec || {};
+    const A = o629.out || {};
+    // 由 defF 反解「无视防御」总量（与引擎同一公式）
+    const X = (h) => {
+      if (!h || !h.defF) return null;
+      const term = 1520;
+      return 1 - ((term / h.defF - term) / sp.dterm);
+    };
+    const hitAt = (arm, t) => (arm.hits || []).filter((h) => h.t === t)[0] || null;
+    const near9 = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= (tol == null ? 1e-9 : tol);
+
+    // ① 形状与回扫
+    const shapeOk = sp.nArms === 2
+      && sp.ids.every((x) => x === "qx_line_{forChr}")
+      && sp.zones.every((x) => x === "def")
+      && sp.values.every((x) => x === 0.18)
+      && sp.ends.every((x) => x.indexOf("min(t + 15, res.jiaoUntil)") >= 0)
+      && sp.phases.every((x) => x === "after")
+      && sp.forChr.some((x) => x.indexOf("{effRecips}") >= 0) && sp.forChr.some((x) => x.indexOf("{evChr}") >= 0)
+      && sp.whens.some((x) => x.indexOf("attachedReal") >= 0) && sp.whens.some((x) => x.indexOf("skillEffect") >= 0)
+      && sp.dfIf.indexOf("buffOn('qx_line_' + evChr)") >= 0 && sp.jxIf.indexOf("buffOn('qx_line_' + evChr)") >= 0
+      && sp.defPerStack === 0.02 && sp.defMax === 3 && sp.lineStatic === 0;
+    // ② 15 秒窗：存在 / 到期 / 刷新（两臂层数相同 ⇒ 差别只剩「窗在不在」）
+    const w3 = hitAt(A.win, 3), e17 = hitAt(A.exp, 17), r17 = hitAt(A.refr, 17);
+    //   刷新臂比到期臂多一次附加（t=3 那一击）⇒ 层数应恰多 1，两臂都 >0（差别只在「窗在不在」）
+    const winOk = w3 && w3.line.indexOf("qx_line_千咲") >= 0
+      && e17 && e17.line.length === 0 && e17.stacks >= 2
+      && r17 && r17.line.indexOf("qx_line_千咲") >= 0 && r17.stacks === e17.stacks + 1;
+    // ③ 18% 真的进防御区：窗内 = 0.18 + 2%×层；到期 = 只剩 2%×层；到期前再附加（3 层）刷新后 = 0.18 + 2%×3
+    const x3 = X(w3), x17 = X(e17), xr17 = X(r17);
+    const defOk = near9(x3, 0.18 + 0.02 * (w3 ? w3.stacks : -1))
+      && near9(x17, 0.02 * (e17 ? e17.stacks : -1))
+      && near9(xr17, 0.18 + 0.02 * (r17 ? r17.stacks : -1));
+    // ④ 承载目标 = 附加者本人：露西（不附加/不造成效应伤害）拿不到；秧秧 z21 真附加 ⇒ 拿到；
+    //    同一层数下「秧秧有窗」比「露西无窗」恰多 0.18
+    const lu2 = hitAt(A.subj, 2), lu4 = hitAt(A.subj, 4), yy41 = hitAt(A.subj, 4.1);
+    const seff3 = hitAt(A.seff, 3);
+    const subjOk = lu2 && lu2.line.length === 0 && lu4 && lu4.line.length === 0
+      && yy41 && yy41.line.indexOf("qx_line_秧秧·玄翎") >= 0
+      && yy41.stacks === lu4.stacks && near9(X(yy41) - X(lu4), 0.18)
+      && seff3 && seff3.line.indexOf("qx_line_赞妮") >= 0;
+    // ⑤ 绞痕门（窗口末端 cap）：t=41 附加 ⇒ 窗 [41,55]；41.5 吃 18%，56 不吃（层数相同 ⇒ 差值恰 0.18）
+    const c415 = hitAt(A.cap, 41.5), c56 = hitAt(A.cap, 56), c41 = hitAt(A.cap, 41);
+    const capOk = c415 && c415.line.indexOf("qx_line_秧秧·玄翎") >= 0
+      && c56 && c56.line.length === 0 && c415.stacks === c56.stacks
+      && near9(X(c415) - X(c56), 0.18) && c41 && c41.stacks === 3;
+    // ⑥ 旧近似被移除：3 层两臂（有/无状态）差值仍恰 0.18 ⇒ 18% 与层数无关（不是「层数×2%」推出来的）
+    const t3on = hitAt(A.threeOn, 7), t3off = hitAt(A.threeOff, 7);
+    const oldGoneOk = t3on && t3off && t3on.stacks === 3 && t3off.stacks === 3
+      && t3off.line.length === 0 && near9(X(t3on) - X(t3off), 0.18);
+    // ⑦ 击败判据的主语：无状态者（露西）击败 ⇒ 没有解弦视界；有状态者（千咲）击败 ⇒ 3 秒
+    const killOk = A.kneg.jx === -99 && A.kneg.kills === 1 && A.kneg.killChr === "露西"
+      && near9(A.kpos.jx, 4) && A.kpos.kills === 1 && A.kpos.killChr === "千咲";
+    // ⑧ 反向自证（A 摘规则 / B 拆主语门 / C 拆 skillEffect / D 拆绞痕 cap），每条都要判红，还原后逐位回来
+    const rA3 = hitAt(A.revA, 3), rB = A.revB, rC3 = hitAt(A.revC, 3), rD56 = hitAt(A.revD, 56);
+    const revOk = rA3 && rA3.line.length === 0 && near9(X(rA3), x17)
+      && rB.kills === 1 && rB.killChr === "露西" && near9(rB.jx, 4)
+      && rC3 && rC3.line.length === 0
+      && rD56 && rD56.line.indexOf("qx_line_秧秧·玄翎") >= 0 && near9(X(rD56), X(c415))
+      && A.back.cum === A.win.cum;
+    // ⑨ 引擎侧四个接线点（源码锚；缺一条就是「写了没人读」）
+    const htmlSrc = await readRetry(WS + "鸣潮伤害模拟器.html");
+    const srcOk = /f\.on = function \(id, t\) \{/.test(htmlSrc)
+      && /buffOn=env\.buffOn\|\|function\(\)\{return false;\}/.test(htmlSrc)
+      && /if \(w\.attachedReal\) \{/.test(htmlSrc)
+      && /if \(w\.skillEffect\) \{/.test(htmlSrc);
+    c629 = shapeOk && winOk && defOk && subjOk && capOk && oldGoneOk && killOk && revOk && srcOk;
+    n629 = "①形状：臂 " + sp.nArms + "（" + sp.ids.join("/") + "，zone " + sp.zones.join("/") + "，value " + sp.values.join("/")
+      + "，end " + sp.ends.join(" | ") + "，phase " + sp.phases.join("/") + "）｜主语门 df[" + (sp.dfIf.indexOf("buffOn") >= 0) + "] jx[" + (sp.jxIf.indexOf("buffOn") >= 0) + "]"
+      + "，defPerStack " + sp.defPerStack + "×" + sp.defMax + " 层、静态同名条目 " + sp.lineStatic
+      + "｜②窗：t=3 带 " + JSON.stringify(w3 ? w3.line : null) + "（x=" + (x3 == null ? "-" : x3.toFixed(9)) + "）、"
+      + "t=17 不带 " + JSON.stringify(e17 ? e17.line : null) + "（x=" + (x17 == null ? "-" : x17.toFixed(9)) + "）、"
+      + "t=3 再附加后 t=17 带 " + JSON.stringify(r17 ? r17.line : null) + "（x=" + (xr17 == null ? "-" : xr17.toFixed(9)) + "）"
+      + "｜③x(窗内 2 层)=" + (x3 == null ? "-" : x3.toFixed(9)) + "、x(到期 2 层)=" + (x17 == null ? "-" : x17.toFixed(9))
+      + "、x(刷新 3 层)=" + (xr17 == null ? "-" : xr17.toFixed(9))
+      + "（须 = 0.18+2%×层 / 2%×层 / 0.18+2%×3）"
+      + "｜④露西 t=2/t=4 " + JSON.stringify([lu2 && lu2.line.length, lu4 && lu4.line.length]) + "、秧秧 t=4.1 " + JSON.stringify(yy41 ? yy41.line : null)
+      + "（同层差=" + (yy41 && lu4 ? (X(yy41) - X(lu4)).toFixed(9) : "-") + "）、赞妮 z13 后 t=3 " + JSON.stringify(seff3 ? seff3.line : null)
+      + "｜⑤绞痕门：41.5 带 " + JSON.stringify(c415 ? c415.line : null) + " / 56 带 " + JSON.stringify(c56 ? c56.line : null)
+      + "（同层差=" + (c415 && c56 ? (X(c415) - X(c56)).toFixed(9) : "-") + "、层 " + (c41 ? c41.stacks : "-") + "/" + (c56 ? c56.stacks : "-") + "）"
+      + "｜⑥3 层对照：无状态 x=" + (t3off ? X(t3off).toFixed(9) : "-") + " / 有状态 x=" + (t3on ? X(t3on).toFixed(9) : "-")
+      + "（差=" + (t3on && t3off ? (X(t3on) - X(t3off)).toFixed(9) : "-") + "）"
+      + "｜⑦击败主语：露西（无状态）jx=" + A.kneg.jx + "、千咲（有状态）jx=" + A.kpos.jx
+      + "｜⑧反向：A 摘规则 x=" + (rA3 ? X(rA3).toFixed(9) : "-") + "（== 到期档 " + (x17 == null ? "-" : x17.toFixed(9)) + "）"
+      + "｜B 拆主语门 露西击败 jx=" + rB.jx + "（killChr " + rB.killChr + "）"
+      + "｜C 拆 skillEffect " + JSON.stringify(rC3 ? rC3.line : null)
+      + "｜D 拆绞痕门 t=56 " + JSON.stringify(rD56 ? rD56.line : null)
+      + "｜还原 cum " + A.back.cum.toFixed(6) + " == 正臂 " + A.win.cum.toFixed(6)
+      + "｜⑨源码锚 " + srcOk;
+  } catch (e) { n629 = "ERR " + e.message; }
+  add("C629", "千咲虚湮之线(P0-2/v588:15s状态/18%进防御区/主语=真持有)", c629, n629);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

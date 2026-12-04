@@ -5,11 +5,11 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-04T14:40:26.146Z",
+ "generatedAt": "2026-12-04T15:28:37.981Z",
  "engine": {
-  "git": "a902d19",
+  "git": "2bc14cb",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c391af54d62205a6b8a28aacd60215519825784d421900778ef3ab9b73083626",
+  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -17,7 +17,7 @@
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
  },
- "why": "抓「虚湮效应（每层 2% 无视防御）真的进防御区」+「2 链队友向全属性 +50% 的吃/不吃」+「电锯模式技能链」",
+ "why": "抓「虚湮效应（每层 2% 无视防御）真的进防御区」+「2 链队友向全属性 +50% 的吃/不吃」+「电锯模式技能链」+ ★ v588：「【虚湮之线】15 秒窗 / 18% 无视防御真的进防御区 / 到期就没了」（成对轴 qxLineWin ↔ qxLineExpire）",
  "panel": {
   "spec": {
    "key": "千咲",

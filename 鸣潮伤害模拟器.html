@@ -4432,10 +4432,23 @@
       // ★ v430：轴级输入的缺省实现（`axisVal('<key>')` 在 env 没覆盖时兜底）
       function _zeroAxisV() { return 0; }
       // 把 hooks.buffMap 包成表达式里的 `hasBuff(id)`（「这条 id 现在生效吗」）
+      //   ★ v588（112 号 §7.108 P0-2）：再挂一个 `hasBuff.on(id, t)` —— 回答的是**另一个问题**：
+      //     `hasBuff(id)` = 「这条 id 开过窗、还在表里」（静态窗口过期后**不会**从 buffMap 删掉，
+      //     只有 `nowActive` 按 start/end 过滤），所以它对「此刻还有没有这个状态」**会答 yes**；
+      //     `hasBuff.on(id, t)` = 「这条窗**此刻**覆盖 t」（判据与 `nowActive` 的 `t>=start && t<=end`
+      //     **逐字同源**，不是新造第二套）。
+      //   为什么要它：虚湮之线的「拥有」是**时刻判据**（15 秒窗），而 `hasBuff` 那种「开过就算」的读法
+      //   会把过期状态当成还在（击败/解弦视界两条判据都会因此偏宽）。表达式侧入口 = `buffOn(id)`，
+      //   由 `_env` 按本次事件的 `t` 绑定（见 `_env` 末尾），规则里只写 `buffOn('x')`。
       function _buffHas(hooks) {
         const bm = hooks && hooks.buffMap;
         if (!bm) return _noBuff;
-        return function (id) { return bm.has(String(id)); };
+        const f = function (id) { return bm.has(String(id)); };
+        f.on = function (id, t) {
+          const b = bm.get(String(id));
+          return !!b && (t >= b.start && t <= b.end);
+        };
+        return f;
       }
       function _fn(expr) {
         let f = _fns.get(expr);
@@ -4513,6 +4526,9 @@
             //   `skill` = 技能 code；`chr` = 本次事件的施放者；`selfCN` = 声明者的中文名（v481）；
             //   `wears(setId)` = 声明者本人是否装备该套装（v527 · J-94-b）—— 规则侧唯一可用的 `fromSet` 等价门。
             + "skill=env.skill||'',chr=env.chr||'',selfCN=env.selfCN||'',stamped=env.stamped||0,"
+            // ★ v588（112 号 §7.108 P0-2）：`buffOn(id)` = 「这条窗**此刻**覆盖 t」的时刻判据
+            //   （与 `hasBuff(id)`「开过就算」区分；实现在 `_buffHas().on`，`_env` 按本次 t 绑定）。
+            + "buffOn=env.buffOn||function(){return false;},"
             + "wears=env.wears||function(){return false;};"
             + "return (" + expr + ");");
           _fns.set(expr, f);
@@ -4739,6 +4755,14 @@
           approx: approxOn, approxV: approxVal,
         };
         if (extra) for (const k in extra) e[k] = extra[k];
+        // ★ v588（112 号 §7.108 P0-2）：`buffOn(id)` = 「这条 id 的窗口**此刻**覆盖本次事件的 t」
+        //   —— 与 `hasBuff(id)`（开过窗就算，过期不删）是两个问题，判据与 `nowActive` 的
+        //   `t >= start && t <= end` **逐字同源**（唯一实现在 `_buffHas().on`）。
+        //   接线方式：`extra.hasBuff` 是 `_buffHas(hooks)` 的返回值（带 `.on`），这里按本次 t 绑定；
+        //   任何档没传真实现时恒 false（fail-closed：宁可判「没有这个状态」，不许凭空放行）。
+        e.buffOn = (function (hb, t0) {
+          return function (id) { return !!(hb && typeof hb.on === "function" && hb.on(String(id), t0)); };
+        })(e.hasBuff, e.t);
         return e;
       }
       // 本次命中的施放信息（pre / post / postAny 共用；表达式里的 auto/stype/cast/code 都从这里来）
@@ -5890,6 +5914,54 @@
             const _nowR = (st && st.__appliedNow) || null;
             if (!_nowR || !_nowR.length || !_wantR.some(function (x) { return _nowR.indexOf(String(x)) >= 0; })) return false;
           }
+          // ★ v588（112 号 §7.108 P0-2）：`when.attachedReal` —— **本事件真的落进目标状态的附加**。
+          //   两个来源取并集：① `_evAttach` = `target` / `targets` 步与环境补层（逐事件、带归属 `_evAttachBy`）；
+          //   ② `st.__appliedNow` = `TL.applyEffects` 实跑出来的（只有 `hit/after` 档有真值，`_stampAppliedNow` 写）。
+          //   与 `when.effAny`（含技能**声明**，被窗口/ICD/`skipEffects` 挡掉也算）和 `when.appliedReal`
+          //   （只看 ② 那一份，看不见 `target` 步）都不同：这是**只认真账的并集** —— 虚湮之线的「附加【异常效应】后」
+          //   既要认技能字段/声明式的附加，也要认规则 `target` 步写进去的那一笔（千咲的虚湮效应正是后者）。
+          //   归属口径与 `effAny` 同源：`_evAttachBy` 空串 = 本次施放者；只由 `__appliedNow` 命中时归本次施放者。
+          if (w.attachedReal) {
+            const _wantAR = (Array.isArray(w.attachedReal) ? w.attachedReal : [w.attachedReal]).map(String);
+            const _realAll = [];
+            for (const _a3 of _evAttach) _realAll.push(String(_a3));
+            const _nowAR = (st && st.__appliedNow) || null;
+            if (_nowAR) for (const _a4 of _nowAR) _realAll.push(String(_a4));
+            if (!_wantAR.some(function (x) { return _realAll.indexOf(x) >= 0; })) return false;
+            if (ev2) {
+              const _rc2 = [];
+              // ① `target` 步 / 环境补层：归属 = 逐笔账（空串 = 本次施放者）
+              for (let _i3 = 0; _i3 < _evAttach.length; _i3++) {
+                if (_wantAR.indexOf(String(_evAttach[_i3])) < 0) continue;
+                _rc2.push(String(_evAttachBy[_i3] || ev2.chr || ""));
+              }
+              // ② `TL.applyEffects` 实跑那一份（技能字段 / 声明式 `say`）：归属 = **本次施放者**
+              //    两腿要取并集：同一拍里「千咲规则附加」与「秧秧 z21 技能字段附加」可以同时发生，
+              //    只收一条腿会漏掉另一个附加者（v588 实测：t=30 秧秧 z21 拿不到虚湮之线）。
+              //    ⚠ 这一腿只能读 `__appliedNowAE`（纯 applyEffects）—— `__appliedNow` 并进了
+              //    `_evReal`（环境补层 / 规则 `target` 步写下的那一笔），它的归属者**不是**施放者。
+              const _nowAE = (st && st.__appliedNowAE) || null;
+              if (_nowAE) {
+                for (const _a5 of _nowAE) {
+                  if (_wantAR.indexOf(String(_a5)) < 0) continue;
+                  _rc2.push(String(ev2.chr || ""));
+                  break;
+                }
+              }
+              ev2.__effRecips = _rc2.filter(function (v, _i4, _a6) { return v && _a6.indexOf(v) === _i4; });
+            }
+          }
+          // ★ v588（112 号 §7.108 P0-2）：`when.skillEffect` —— **本击的伤害被视为某个异常效应伤害**
+          //   （`sd.effect`：全库 8 条 —— 赞妮 延1/e11/e12/z11/z12/z13/z15 光噪、卡提希娅 空01 风蚀）。
+          //   与 `when.effAny`（「声明附加了什么」）是两件事：`sd.effect` 的原文写法是
+          //   「此次伤害**同时视为**【X效应】伤害」（赞妮 e11/e12/延1），是**伤害的分类**、不是附加
+          //   （v504 的判据红线同句：刻意不把 `sd.effect` 混进附加类触发）。
+          //   第一个用户 = 千咲【虚湮之线】的第二臂「造成【异常效应伤害】后」。
+          if (w.skillEffect) {
+            const _wantSE = (Array.isArray(w.skillEffect) ? w.skillEffect : [w.skillEffect]).map(String);
+            const _seNow = String((sd && sd.effect) || (sd && sd.gn ? "光噪" : ""));
+            if (!_wantSE.some(function (x) { return x === _seNow; })) return false;
+          }
           // ★ v412 迁移批 3d（D78）：`when.burst` = 本次效应结算里**发生过该效应的引爆**。
           //   「引爆」有两个来源，都在本轮结算的 details 里带 `burst:true`：
           //     ① 效应叠满时自动引爆（`TL.applyEffects` 的 `m.kind === "burst"` 分支）；
@@ -6579,6 +6651,13 @@
         const _val = (_evReal && _evReal.length) ? ((_base || []).concat(_evReal)) : _base;
         Object.defineProperty(st, "__appliedNow", {
           value: _val, enumerable: false, writable: true, configurable: true,
+        });
+        // ★ v588（112 号 §7.108 P0-2）：**纯 `TL.applyEffects` 那一份**（不含 `_evReal` 环境补层）——
+        //   `when.attachedReal` 的「施放者本人」那一腿只能读它：`__appliedNow` 是并集，
+        //   而环境补层/规则 `target` 步的归属者**不是**本次施放者（千咲的虚湮效应写在规则 `target` 里，
+        //   by = 千咲），拿并集当「施放者也附加了」会把状态错发给出手的队友。
+        Object.defineProperty(st, "__appliedNowAE", {
+          value: _base, enumerable: false, writable: true, configurable: true,
         });
       }
       function _afterRules(st, sd, ev2, t, targetState, nowActive, hooks, onlyAnyChr) {
