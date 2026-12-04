@@ -3,6 +3,7 @@
 // 用法（在项目根）：
 //   node _scripts/baseline-gen.mjs                 # 生成/校对全部卡（一律落 pending；已登记的按 id 继承，不抹不留）
 //   node _scripts/baseline-gen.mjs --chars=清宵     # 只跑一个角色
+//   node _scripts/baseline-gen.mjs --plans=plan_zanfei_50s_ref,plan_jin_60s_ref   # 只重生成方案卡（含隐藏参考轴）
 //   node _scripts/baseline-gen.mjs --relock=verified --reason="…"   # 动 verified 卡的数值时留痕（reason 必须写人话）
 //   node _scripts/baseline-verify.mjs --card=<id> --by=<谁> --ref=<依据>   # ★ v443 F2：唯一能把卡标成 verified 的入口
 //
@@ -43,6 +44,14 @@ const arg = (k, d = null) => {
   return hit ? hit.slice(k.length + 3) : d;
 };
 const ONLY = (arg("chars") || "").split(",").filter(Boolean);
+// ★ 参考轴批（2026-12-05）：`--plans=<id,id>` = 只重生成**方案卡**（预设镜像 + 隐藏参考轴），不碰角色卡。
+//   为什么需要：参考轴卡只有 2 张，而全量 `baseline-gen` 会重写 60 张角色卡的 generatedAt/engine 戳记
+//   （数字 0 漂移，但 diff 一片），局部生成能把这一批的改动面控制在「2 张新卡 + manifest」。
+const PLANS_ONLY = (arg("plans") || "").split(",").filter(Boolean);
+if (ONLY.length && PLANS_ONLY.length) {
+  console.error("✗ --chars 与 --plans 不能同时用（一个是角色卡，一个是方案卡，混跑会让 manifest 计数看起来像缩水）");
+  process.exit(1);
+}
 const RELOCK = arg("relock", "pending");
 const REASON = arg("reason", "");
 // v374 B4：生成新角色的卡时把「注入卡」也标成 pending（默认注入卡是 verified，因为它由公式推导核对过）。
@@ -5513,6 +5522,28 @@ const PLANS = [
   { id: "plan_jin", note: "预设队·今折守（与 test-engine.mjs C5 同口径；权威仍是 C5 的 BASELINE 常量）" },
   { id: "plan_zanfei", note: "预设队·赞菲光（同上）" },
 
+  // ★ 参考轴批（2026-12-05）：**参考轴卡**（不是 C5 双基线）—— Wu 新校验的两条长轴，`hidden:true` 的方案。
+  //   与上面两条的区别只在「权威是谁」：预设镜像以 test-engine 的 C5 常量为权威；参考轴以**本卡实测**为权威
+  //   （Wu 报的校准值是 54.49 秒 / 61.3 秒那一版，引擎复算即卡上数字），所以 `authoritative` / `verifyNote`
+  //   逐条写、不许套用「必须与 C5 一致」那句（那会把参考轴当成第三/第四条基线，语义错）。
+  {
+    id: "plan_zanfei_50s_ref",
+    note: "参考轴·赞菲光 54.49s（Wu 2026-12-04 新校验；`data\\方案-预设.js` 的 `zanfei50_ref`，139 行）",
+    authoritative: "本卡实测（`baseline-gen` 用当前引擎复算 `plan_zanfei_50s_ref`）：KPI / hitCount 就是权威值；"
+      + "★ 它不是 C5 双基线 —— 动机制后本卡漂了先看机制对不对，别拿 C5 的 1,091,341 / 2,291,162 来对账",
+    verifyNote: "参考轴：与预设 `plan_zanfei`（67 行 / 24.9 秒）是**两条不同的轴**，KPI 不可互比；"
+      + "本卡的用处是「长轴覆盖」——赞菲光 50 多秒那条轴上的追加机制（余烬逐层、光噪层数门、延奏续窗…）落在这一侧。"
+      + "判据与其它 rotation 卡同口径：KPI 取 `Math.round(cum)`、命中行数逐条比"
+  },
+  {
+    id: "plan_jin_60s_ref",
+    note: "参考轴·今折守 61.3s（同上；`jin60_ref`，112 行）",
+    authoritative: "本卡实测（`baseline-gen` 用当前引擎复算 `plan_jin_60s_ref`）：KPI / hitCount 就是权威值；"
+      + "★ 它不是 C5 双基线 —— 与 `plan_jin` 的 1,091,341 不是同一个东西（那条 48 行 / 27.8 秒）",
+    verifyNote: "参考轴：112 行 / 末行 61.3 秒，比预设 `plan_jin` 长一倍多；折枝在这条轴上穿的是 `gtgzzq`（高天共奏之曲，"
+      + "协同 +80% / 协同暴击→队伍攻击 +20% 都落在这里），预设那条穿 `qingyun` ⇒ 两张卡的差是**配装 + 轴长**两件事，"
+      + "不要当成机制回退。判据同口径：KPI 取 `Math.round(cum)`、命中行数逐条比"
+  },
 ];
 
 // ============================================================
@@ -6289,7 +6320,8 @@ const written = [];
 const skipped = [];
 
 // ★ v451：手写条目 + DATA_CHAR_DB 派生条目（派生只补「权威源里有、cards 里没有、也没手写」的角色）
-const DERIVED = deriveRoles(eng);
+// ★ 参考轴批：`--plans=` 时**不派生角色**（只出方案卡，不碰角色卡，也不做面板试跑）
+const DERIVED = PLANS_ONLY.length ? [] : deriveRoles(eng);
 const ALL_ROLES = ROLES.concat(DERIVED);
 {
   const inv = pendingChrs(eng);
@@ -6302,6 +6334,7 @@ const ALL_ROLES = ROLES.concat(DERIVED);
 }
 
 for (const role of ALL_ROLES) {
+  if (PLANS_ONLY.length) continue;                 // ★ 参考轴批：`--plans=` 只出方案卡，角色卡一张都不动
   if (ONLY.length && !ONLY.includes(role.chr)) continue;
   const cn = role.chr;
   const elem = eng.run(`CHARS[${JSON.stringify(cn)}].elem`);
@@ -6652,24 +6685,39 @@ for (const role of ALL_ROLES) {
   console.log(`✔ ${cn}：面板 1 张 ｜ 单技能 ${card.cases.length} 张（${card.cases.filter(c => c.chainSensitive).length} 条链敏感）｜ 对比 ${card.comps.length} ｜ 注入 ${card.units.length} ｜ 输出轴 ${rotPrinted.length} 条（${rotPrinted.join("、")}）`);
 }
 
-// ---- 预设方案卡（两条既有基线的只读镜像） ----
+// ---- 预设方案卡（两条既有基线的只读镜像）+ 参考轴卡（hidden 方案，权威 = 本卡实测） ----
+//   ★ 参考轴批（2026-12-05）：`--plans=<id,id>` 只重生成指定的方案卡（可只跑参考轴那两张），
+//     不必为了两张卡把 60 张角色卡全量重生成（全量重生成会刷 60 个文件的 generatedAt/engine 戳记）。
 if (!ONLY.length) {
-  for (const p of PLANS) {
+  const want = PLANS_ONLY.length ? PLANS.filter((p) => PLANS_ONLY.includes(p.id)) : PLANS;
+  if (PLANS_ONLY.length && want.length !== PLANS_ONLY.length) {
+    const miss = PLANS_ONLY.filter((id) => !PLANS.some((p) => p.id === id));
+    console.error(`✗ --plans 里有不认识的方案 id：${miss.join("、")}（可选：${PLANS.map((p) => p.id).join(" / ")}）`);
+    process.exit(1);
+  }
+  for (const p of want) {
     const r = eng.planKpi(p.id);
+    // 参考轴卡要记「行数 / 末秒」：直接读引擎里已解析好的这条方案（`applyPlan` 之后 PLANS 里带 axis）
+    const pv = (eng.api.PLANS || []).find((x) => x && x.id === p.id) || {};
+    const axisRows = Array.isArray(pv.axis) ? pv.axis : [];
+    const nRows = axisRows.length;
+    const lastT = nRows ? axisRows[nRows - 1].t : null;
     const card = {
       schema: "ww-baseline/1",
       id: `rotation/${p.id}`,
       plan: p.id,
-      why: p.note,
+      why: p.note + (p.authoritative && nRows
+        ? `｜轴 ${nRows} 行 / 末行 ${lastT} 秒 / 命中 ${r.hits} 次 / KPI ${r.kpi}（raw ${r.raw.toFixed(6)}）` : ""),
       expect: { kpi: r.kpi, hitCount: r.hits },
-      authoritative: "test-engine.mjs 的 BASELINE 常量（本卡只是镜像，方便一眼看到是否漂）",
+      // ★ 参考轴批：参考轴不是 C5 双基线 ⇒ 这两句由 PLANS 条目逐条给（预设镜像仍用原来的固定文案）
+      authoritative: p.authoritative || "test-engine.mjs 的 BASELINE 常量（本卡只是镜像，方便一眼看到是否漂）",
       verified: "pending",
-      verifyNote: "与 test-engine.mjs C5 的 BASELINE 必须一致；不一致说明基准体系自己的隔离有问题"
+      verifyNote: p.verifyNote || "与 test-engine.mjs C5 的 BASELINE 必须一致；不一致说明基准体系自己的隔离有问题"
     };
     inheritMarks(card, path.join(ROT_DIR, p.id + ".json"));   // v443 F2
       writeJson(path.join(ROT_DIR, p.id + ".json"), card);
     written.push(path.join(ROT_DIR, p.id + ".json"));
-    console.log(`✔ ${p.id}：KPI ${r.kpi}（${r.hits} 命中）`);
+    console.log(`✔ ${p.id}：KPI ${r.kpi}（${r.hits} 命中${nRows ? ` / 轴 ${nRows} 行 / 末行 ${lastT} 秒` : ""}）`);
   }
 }
 

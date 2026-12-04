@@ -372,9 +372,20 @@ export async function runAll() {
   add("C4", "BUFF 失效 = 0", badN === 0, String(bad).split("|")[1] || "ok");
 
   // C5 四方案 KPI
+  //   ★ 参考轴批（2026-12-05）：**只跑可见方案**（`hidden:true` 的参考轴不是 C5 基线）。两条理由：
+  //     ① BASELINE 常量只认 `plan_jin` / `plan_zanfei`，参考轴 KPI 由 C641 与两张卡守；
+  //     ② 这条断言会把引擎状态留在「最后 apply 的那个方案」上 —— 跑完列在最后的隐藏方案会改变
+  //        下游断言看到的 ECHO_CONFIG（折枝换成 gtgzzq 等），属无意的串味。
   const kpi = JSON.parse(run(`(function(){
-    var o={};
-    PLANS.forEach(function(p){ applyPlan(p.id); recalc(); o[p.id]=Math.round(LAST_RES.cum); });
+    var o={}, SNAP=JSON.stringify(ECHO_CONFIG);
+    PLANS.filter(function(p){ return !p.hidden; }).forEach(function(p){ applyPlan(p.id); recalc(); o[p.id]=Math.round(LAST_RES.cum); });
+    // ★ 参考轴批（v593）：跑完把面板复位 —— 只要有一条被 apply 的方案带 echo 快照（参考轴就是），
+    //   applyPlan 会把 ECHO_CONFIG 整份换掉；不复位的话后面每一条「预设 KPI == C5 常量」的断言都会读到它
+    //   （v593 反向自证实测：把参考方案的 hidden 摘掉后，C52/C174/C266/C290/C387/C396/C399/C442/C450/C467 一起假红）。
+    var s=JSON.parse(SNAP);
+    Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+    Object.keys(s).forEach(function(k){ ECHO_CONFIG[k]=JSON.parse(JSON.stringify(s[k])); });
+    applyPlan('plan_zanfei'); recalc();          // 与加参考轴之前一致：C5 跑完停在上一次 apply 的方案（plan_zanfei）
     return JSON.stringify(o);
   })()`));
   for (const [id, want] of Object.entries(BASELINE)) {
@@ -437,12 +448,19 @@ export async function runAll() {
   add("C7", "已迁声明的资源（余响/上限24）", declBad.length === 0, declBad.join("; ") || "ok");
 
   // C8 预设轴无未解析技能
+  //   ★ 参考轴批（2026-12-05）：**隐藏参考方案也一并查**（它们同样是真实轴），但跑完必须把面板复位 ——
+  //     参考方案的 `echo` 是冻结快照，`applyPlan` 会整份换掉 `ECHO_CONFIG`；不复位的话，后面每一条
+  //     「预设 KPI == C5 常量」的断言都会读到参考轴的面板（v593 首跑实测：plan_jin 1,452,671 / plan_zanfei 2,571,726）。
   const unresolved = JSON.parse(run(`(function(){
-    var o={};
+    var o={}, SNAP=JSON.stringify(ECHO_CONFIG);
     PLANS.forEach(function(p){
       applyPlan(p.id); recalc();
       o[p.id]=(LAST_RES.hits||[]).filter(function(h){return h.name===h.sid;}).map(function(h){return h.chr+'/'+h.sid;});
     });
+    var s=JSON.parse(SNAP);
+    Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+    Object.keys(s).forEach(function(k){ ECHO_CONFIG[k]=JSON.parse(JSON.stringify(s[k])); });
+    applyPlan('plan_zanfei'); recalc();          // C8 之后的状态与加参考轴之前一致（最后 apply 的就是 plan_zanfei）
     return JSON.stringify(o);
   })()`));
   const allow = { plan_zan: ["zan/dodge"] };
@@ -15120,8 +15138,9 @@ export async function runAll() {
         params: [ANOM_BASE_90, ELEC_BURST_BASE_CAP, ELEC_BURST_UP_EXTRA, ELEC_BURST_GAIN_PER_STACK]
       };
       // ④ 方案轴 = 预设轴（axisFrom 口径）：逐行 JSON 相同
+      //    ★ 参考轴批（v593）：4 条（2 预设 + 2 隐藏参考），参考轴同样按 axisFrom 指路 ⇒ 同一条判据覆盖
       out.axis = PLANS.map(function(p){
-        return { id: p.id, name: p.name, team: [p.team.main, p.team.sub1, p.team.sub2].join('/'),
+        return { id: p.id, name: p.name, team: [p.team.main, p.team.sub1, p.team.sub2].join('/'), hidden: !!p.hidden,
           rows: p.axis.length, sameAsPreset: JSON.stringify(p.axis) === JSON.stringify(DATA_PRESET_AXES[p.axisFrom] || null) };
       });
       out.team = [TEAM.main, TEAM.sub1, TEAM.sub2].join('/');
@@ -15154,13 +15173,17 @@ export async function runAll() {
     const inDataOk = Object.keys(inData).every(k => inData[k]);
     c387 = goneOk && inDataOk
       && o.sameRef.echo && o.sameRef.mech && o.sameRef.fmult && o.sameRef.offset && o.sameRef.planTable
-      && o.n.plans === 2 && o.n.mech === 7 && o.n.offset === 3 && o.n.fmult === 7
+      // ★ 参考轴批（v593）：方案 2 → 4（两条**隐藏**参考方案）；其余条数判据一位不动
+      && o.n.plans === 4 && o.n.mech === 7 && o.n.offset === 3 && o.n.fmult === 7
       && o.n.params.join(',') === '3674,10,3,0.1'
       && echoFileKeys === 11 && echoFullSlots === 11 && o.teamInit === 'zan/shou/fei' && o.teamCopied
       && o.presets === 3 && o.presetsRef
-      && o.axis.length === 2 && o.axis[0].id === 'plan_jin' && o.axis[0].rows === 48 && o.axis[0].sameAsPreset
-      && o.axis[1].id === 'plan_zanfei' && o.axis[1].rows === 67 && o.axis[1].sameAsPreset
+      && o.axis.length === 4 && o.axis[0].id === 'plan_jin' && o.axis[0].rows === 48 && o.axis[0].sameAsPreset && !o.axis[0].hidden
+      && o.axis[1].id === 'plan_zanfei' && o.axis[1].rows === 67 && o.axis[1].sameAsPreset && !o.axis[1].hidden
+      && o.axis[2].id === 'plan_zanfei_50s_ref' && o.axis[2].rows === 139 && o.axis[2].sameAsPreset && o.axis[2].hidden
+      && o.axis[3].id === 'plan_jin_60s_ref' && o.axis[3].rows === 112 && o.axis[3].sameAsPreset && o.axis[3].hidden
       && o.axis[0].team === 'jin/shou/zhe' && o.axis[1].team === 'zan/fei/漂泊者-衍射'
+      && o.axis[2].team === 'zan/fei/漂泊者-衍射' && o.axis[3].team === 'jin/shou/zhe'
       && o.rev.chRead && o.rev.ivRead && o.rev.nmRead && o.rev.chBack && o.rev.ivBack;
     n387 = "引擎旧字面量：" + Object.keys(gone).map(k => k + (gone[k] ? "✓" : "✗")).join(" ")
       + "｜数据侧：" + Object.keys(inData).map(k => k + (inData[k] ? "✓" : "✗")).join(" ")
@@ -15279,7 +15302,9 @@ export async function runAll() {
         && o.back.plans && o.back.team,
     };
     c388 = r.echoSame && r.echoKeys >= 11 && r.echoHand >= 9 && r.echoEmpty === 0 && r.echoHasSlots === 5 && r.editKept
-      && r.planSame && r.planRows === "48/67" && r.planName === "今折守（今汐主C）" && r.teamSame && r.axesSame
+      // ★ 参考轴批（v593）：方案数 2 → 4（`plan_zanfei_50s_ref` 139 行 / `plan_jin_60s_ref` 112 行），
+      //   写回原文逐字节相同这条判据一位不动，只是把「应有几条、各几行」按事实改口。
+      && r.planSame && r.planRows === "48/67/139/112" && r.planName === "今折守（今汐主C）" && r.teamSame && r.axesSame
       && r.mechSame && r.offSame && r.paramSame && r.mechEditKept && r.effectsSame && r.noUndef
       && r.multSafe && r.restore;
     n388 = "保存→重新加载（全新沙箱跑 save 出来的文本）：配装 " + r.echoKeys + " 键（5 槽齐全的手写配置 " + r.echoHand + "/11，其余是本轮前面测试跑出来的派生键）" + (r.echoSame ? "逐字节相同" : "✗")
@@ -38511,6 +38536,183 @@ let c548 = false, n548 = "";
       + "｜手写 r1 窗 " + o634.normal.buffs.length + "（start " + (o634.normal.buffs[0] || {}).start + "）";
   } catch (e) { n634 = "ERR " + e.message; }
   add("C634", "liujin_p5b拦截自动派生命中(P2-4:auto解放不开窗/手写解放仍开)", c634, n634);
+
+  // ==========================================================================
+  //  C641 · 参考轴批（2026-12-05）：Wu 新校验的两条长轴已固化成「参考轴 + 隐藏方案 + 参考轴卡」，
+  //         且隐藏**不**出现在任何用户可见的方案列表里、两条预设 KPI 一位不动
+  // --------------------------------------------------------------------------
+  //  来龙去脉：Wu 2026-12-04 在 UI 里校准了两条轴，存在 `ui-v2\.workspace\workspace.json`（version 417）：
+  //    ·「01赞菲光-冒烟轴-粗校」= `presetId: plan_zanfei`，139 行，末行 54.49 秒（含 19 行 `spend`）；
+  //    ·「01今折守-双喷轴」  = `presetId: plan_jin`，112 行，末行 61.3 秒。
+  //  本批按磁盘内容逐行提取进 `data\方案-预设.js`（`zanfei50_ref` / `jin60_ref`），配 `DATA_PLANS` 里两条
+  //  `hidden:true` 的方案（`plan_zanfei_50s_ref` / `plan_jin_60s_ref`，`echo` = 存档 `input.loadout` 的冻结快照），
+  //  并生成两张 `rotation/plan_*.json` 参考轴卡（KPI 5,279,478/139、3,777,087/153）。**不替换**预设、不改预设 KPI。
+  //  六组判据（全部打在**生产件**上：`DATA_PRESET_AXES` / `DATA_PLANS` / `applyPlan` / `renderPlanBar` /
+  //  `withHiddenPlans` / `ui-v2\build\factorySource.js` 源码）：
+  //    ① 形状：行数 / 首末秒 / 行序签名（FNV-1a，**整条轴的行序**都进签名）/ 赞菲光 `spend` 19 处逐个对位；
+  //       两条方案 `hidden:true` + `axisFrom` + team 对上；两条**预设**没有 `hidden`（仍可见）
+  //    ② 实测：两条参考轴的 KPI 与命中行数逐条等于卡上记录；末击时刻 54.49 / 64.3（今折守末行 61.3 之后
+  //       还有 `延1` 派生命中 ⇒ 最后一击比末行晚，属正常，别拿末行当末击）
+  //    ③ 预设不动：应用参考轴之后复位面板，`plan_jin` / `plan_zanfei` 的 KPI 仍 == C5 的 `BASELINE` 常量
+  //    ④ 隐藏隔离（原版）：`renderPlanBar()` 的 `<option>` 里没有两条参考方案 id，option 数 == 可见方案数
+  //    ⑤ 隐藏隔离（Vue）：`factorySource.js` 的 `catalog().presets` 过滤 `hidden`、`teamAxis` 只按可见方案匹配（源码级）
+  //    ⑥ 存档前提：存档里的 `critMode` / 六个轴级输入 / 目标四要素都等于引擎默认口径
+  //       （表里没有「比引擎默认更严」的设定 ⇒ 方案里不必再存 target/critMode/axisInputs 一份）
+  //  反向自证（三臂，全部改完逐位还原）：
+  //    REV-A 现场摘掉 `plan_jin_60s_ref.hidden` ⇒ `renderPlanBar()` 的 option 里**必须出现**它（证明「隐藏」是那条判据干的）
+  //    REV-B 现场把参考轴末行 `times` 1→2 ⇒ KPI 必须变（证明卡上的 KPI 真读这条轴、不是存了个没人读的字段）
+  //    REV-C `withHiddenPlans([])` 必须补回两条、`withHiddenPlans(完整名单)` 必须幂等（不重复、顺序不变）
+  // ==========================================================================
+  let c641 = false, n641 = "";
+  try {
+    const o641 = JSON.parse(run(`(function(){
+      function fnv1a(s){ var h = 2166136261 >>> 0; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000"+h.toString(16)).slice(-8); }
+      function rowSig(r){ return [r.t, r.chr, r.skill, (r.mult==null?"":r.mult), (r.times==null?1:r.times), (r.res==null?0:r.res),
+                                (Object.prototype.hasOwnProperty.call(r,'spend')?('S'+r.spend):'-')].join('|'); }
+      function info(rows){ rows = rows || []; return { n: rows.length,
+        firstT: rows.length ? rows[0].t : null, lastT: rows.length ? rows[rows.length-1].t : null,
+        sig: fnv1a(rows.map(rowSig).join(';')),
+        spend: rows.map(function(r,i){ return Object.prototype.hasOwnProperty.call(r,'spend') ? [i, r.spend] : null; })
+                   .filter(Boolean) }; }
+      var A = window.DATA_PRESET_AXES || {}, P = window.DATA_PLANS || [];
+      var out = {};
+      out.zf = info(A.zanfei50_ref); out.jin = info(A.jin60_ref);
+      out.pj = info(A.jin); out.pz = info(A.zanfei);
+      function planOf(id){ var p = P.filter(function(x){ return x && x.id === id; })[0];
+        return p ? { id:p.id, hidden: !!p.hidden, axisFrom: p.axisFrom || null, team: p.team || null,
+                     echoKeys: p.echo ? Object.keys(p.echo).sort() : null } : null; }
+      out.pZf = planOf('plan_zanfei_50s_ref'); out.pJin = planOf('plan_jin_60s_ref');
+      out.pBaseJin = planOf('plan_jin'); out.pBaseZf = planOf('plan_zanfei');
+      // 原版下拉（生产件 renderPlanBar）
+      renderPlanBar();
+      var barHtml = String(document.getElementById('planBar').innerHTML);
+      out.options = (barHtml.match(/<option value="[^"]+"/g) || []).map(function(s){ return s.slice(15, -1); });
+      // 存档前提：critMode / 六个轴级输入 / 目标四要素 == 引擎默认
+      out.critMode = CRIT_MODE;
+      out.axisIn = {};
+      ['harmCost','targetTier','weaponLy','xkMain','harmEff','resEnergy'].forEach(function(k){
+        out.axisIn[k] = { val: AxisIn.val(k), def: AxisIn.def(k) };
+      });
+      var td = targetDefaults();
+      out.target = { level: td.level, defense: td.defense, resistance: td.resist, cost: td.cost, hpInf: String(td.hp) === 'Infinity' };
+      // REV-A：摘掉 hidden 之后下拉里必须出现它（改的是引擎里那份 PLANS —— renderPlanBar 读的是它；
+      //   DATA_PLANS 只是数据侧原件，引擎启动时已 Object.assign 拷过一份）
+      var hJin = PLANS.filter(function(x){ return x && x.id === 'plan_jin_60s_ref'; })[0];
+      var bakHidden = hJin.hidden;
+      delete hJin.hidden;
+      renderPlanBar();
+      out.optionsNoHidden = (String(document.getElementById('planBar').innerHTML).match(/<option value="[^"]+"/g) || [])
+        .map(function(s){ return s.slice(15, -1); });
+      hJin.hidden = bakHidden;
+      renderPlanBar();
+      out.optionsBack = (String(document.getElementById('planBar').innerHTML).match(/<option value="[^"]+"/g) || [])
+        .map(function(s){ return s.slice(15, -1); });
+      // REV-C：withHiddenPlans 幂等 + 只补缺失
+      out.dpIds = P.map(function(x){ return x.id; });
+      out.withEmpty = (withHiddenPlans([]) || []).map(function(x){ return x.id; });
+      out.withFull = (withHiddenPlans(P) || []).map(function(x){ return x.id; });
+      return JSON.stringify(out);
+    })()`));
+
+    // ② KPI / 命中行数 / 末击时刻 —— 用**基准内核**（`baseline/core.mjs` 的 openEngine + planKpi，
+    //    与 baseline-gen / baseline-run 生成和校验这两张卡时**同一套隔离协议**：每次先 restore 全部
+    //    ECHO_CONFIG 再 applyPlan）。★ 不能拿本文件主沙箱量：那里到 C641 时 ECHO_CONFIG 已被前面的
+    //    用例改过（参考轴的 `echo` 只冻了存档里覆盖过的角色），量出来的 KPI 会随跑序漂（v593 首跑实测
+    //    plan_zanfei_50s_ref 4,619,594、plan_jin 1,103,832，都是脏读数）。
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng641 = await openEngine();
+    const kZf = eng641.planKpi("plan_zanfei_50s_ref");
+    const kJin = eng641.planKpi("plan_jin_60s_ref");
+    const kBaseJin = eng641.planKpi("plan_jin");
+    const kBaseZf = eng641.planKpi("plan_zanfei");
+    const lastHitT = (id) => {
+      eng641.restore();
+      return JSON.parse(eng641.run(`(function(id){ applyPlan(id); recalc(); var h=LAST_RES.hits||[];
+        return JSON.stringify({ n: h.length, t: h.length ? h[h.length-1].t : null }); })(${JSON.stringify(id)})`));
+    };
+    const lastZf = lastHitT("plan_zanfei_50s_ref");
+    const lastJin = lastHitT("plan_jin_60s_ref");
+    // REV-B：参考轴末行 `times` 1→2 ⇒ KPI 必须变（同样在基准内核里做，改完全部还原）
+    const zfPlan = (eng641.api.PLANS || []).find((p) => p && p.id === "plan_zanfei_50s_ref");
+    const lastRow = zfPlan.axis[zfPlan.axis.length - 1];
+    const bakTimes = lastRow.times;
+    lastRow.times = 2;
+    const kRev = eng641.planKpi("plan_zanfei_50s_ref");
+    lastRow.times = bakTimes;
+    const kBack = eng641.planKpi("plan_zanfei_50s_ref");
+
+    // ① 形状（行数 / 首末秒 / 行序签名 / spend 对位 / 方案字段）
+    const SPEND = [[31,10],[33,20],[38,10],[41,20],[50,10],[54,20],[62,10],[63,20],[90,10],[94,20],[98,20],[103,10],[104,20],[115,10],[117,20],[124,10],[125,20],[133,10],[134,10]];
+    const shapeOk = o641.zf.n === 139 && o641.zf.firstT === 0.18 && o641.zf.lastT === 54.49 && o641.zf.sig === "9b9bab4b"
+      && o641.jin.n === 112 && o641.jin.firstT === 0 && o641.jin.lastT === 61.3 && o641.jin.sig === "9ee89615"
+      && JSON.stringify(o641.zf.spend) === JSON.stringify(SPEND) && o641.jin.spend.length === 0
+      && o641.pj.n === 48 && o641.pj.sig === "9068734d" && o641.pz.n === 67 && o641.pz.sig === "24019c1a"
+      && o641.pZf && o641.pZf.hidden === true && o641.pZf.axisFrom === "zanfei50_ref"
+      && o641.pZf.team && o641.pZf.team.main === "zan" && o641.pZf.team.sub1 === "fei" && o641.pZf.team.sub2 === "漂泊者-衍射"
+      && JSON.stringify(o641.pZf.echoKeys) === JSON.stringify(["漂泊者-衍射"])
+      && o641.pJin && o641.pJin.hidden === true && o641.pJin.axisFrom === "jin60_ref"
+      && o641.pJin.team && o641.pJin.team.main === "jin" && o641.pJin.team.sub1 === "shou" && o641.pJin.team.sub2 === "zhe"
+      && JSON.stringify(o641.pJin.echoKeys) === JSON.stringify(["jin","shou","zhe"])
+      && o641.pBaseJin && !o641.pBaseJin.hidden && o641.pBaseZf && !o641.pBaseZf.hidden;
+
+    // ② 实测 KPI / 命中行数 / 末击时刻（= 两张卡上的 expect）
+    const measureOk = kZf.kpi === 5279478 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
+      && kJin.kpi === 3777087 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
+
+    // ③ 两条预设 KPI 一位不动（C5 常量是权威；基准内核每次 restore ⇒ 参考轴的 echo 不会串到预设）
+    const presetOk = kBaseJin.kpi === BASELINE.plan_jin && kBaseJin.hits === 71
+      && kBaseZf.kpi === BASELINE.plan_zanfei && kBaseZf.hits === 67;
+
+    // ④ 隐藏隔离（原版下拉）
+    const visible = ["plan_jin", "plan_zanfei"];
+    const uiOk = o641.options.length === 2 && visible.every((v) => o641.options.includes(v))
+      && !o641.options.includes("plan_zanfei_50s_ref") && !o641.options.includes("plan_jin_60s_ref");
+
+    // ⑤ 隐藏隔离（Vue 目录：源码级 —— `#legacyFactory` 由 factorySource 现切，presets/teamAxis 是两条过滤点）
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+    const vueSrc = strip(await fs.readFile(WS + "ui-v2\\build\\factorySource.js", "utf8"));
+    const htmlSrc = strip(await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8"));
+    const vueOk = /presets:\s*PLANS\.filter\([^)]*!plan\.hidden/.test(vueSrc)
+      && /PLANS\.find\(p\s*=>\s*!p\.hidden/.test(vueSrc);
+    const htmlFilterOk = /const shown = PLANS\.filter\(x => !x\.hidden\)/.test(htmlSrc)
+      && /function withHiddenPlans\(list\)/.test(htmlSrc);
+
+    // ⑥ 存档前提：critMode / 六个轴级输入 / 目标四要素 == 引擎默认（表里没有更严的设定）
+    const AXI = o641.axisIn;
+    const calibOk = o641.critMode === "expect"
+      && AXI.harmCost.val === 4 && AXI.harmCost.def === 4
+      && AXI.targetTier.val === 1 && AXI.targetTier.def === 1
+      && AXI.weaponLy.val === -1 && AXI.weaponLy.def === -1
+      && AXI.xkMain.val === 0 && AXI.xkMain.def === 0
+      && AXI.harmEff.val === 100 && AXI.harmEff.def === 100
+      && AXI.resEnergy.val === 0 && AXI.resEnergy.def === 0
+      && o641.target.level === 100 && o641.target.defense === 1592 && o641.target.cost === 4 && o641.target.hpInf === true
+      && Object.keys(o641.target.resistance || {}).length === 7
+      && Object.keys(o641.target.resistance).every((k) => o641.target.resistance[k] === 10);
+
+    // 反向自证三臂
+    const revA = o641.optionsNoHidden.includes("plan_jin_60s_ref") && o641.optionsNoHidden.length === 3
+      && JSON.stringify(o641.optionsBack) === JSON.stringify(o641.options);
+    const revB = kRev.kpi !== kZf.kpi && kBack.kpi === kZf.kpi && kBack.hits === kZf.hits;
+    const revC = JSON.stringify(o641.withEmpty) === JSON.stringify(["plan_zanfei_50s_ref", "plan_jin_60s_ref"])
+      && JSON.stringify(o641.withFull) === JSON.stringify(o641.dpIds)
+      && o641.withFull.length === 4;
+
+    c641 = shapeOk && measureOk && presetOk && uiOk && vueOk && htmlFilterOk && calibOk && revA && revB && revC;
+    n641 = "①形状 赞菲光 " + o641.zf.n + " 行/" + o641.zf.firstT + "-" + o641.zf.lastT + "s/" + o641.zf.sig
+      + "、spend " + o641.zf.spend.length + " 处｜今折守 " + o641.jin.n + " 行/" + o641.jin.firstT + "-" + o641.jin.lastT + "s/" + o641.jin.sig
+      + "｜预设 " + o641.pj.n + "/" + o641.pz.n + " 行未动、均无 hidden=" + (!o641.pBaseJin.hidden && !o641.pBaseZf.hidden)
+      + "｜②基准内核实测 赞菲光 " + kZf.kpi + "/" + kZf.hits + " 命中·末击 " + lastZf.t
+      + "s、今折守 " + kJin.kpi + "/" + kJin.hits + "·末击 " + lastJin.t + "s"
+      + "｜③预设 " + kBaseJin.kpi + "/" + kBaseZf.kpi + "（C5 常量同值）"
+      + "｜④下拉 " + JSON.stringify(o641.options)
+      + "｜⑤Vue 过滤 " + (vueOk ? "presets+teamAxis" : "✗") + "、html 过滤 " + (htmlFilterOk ? "✓" : "✗")
+      + "｜⑥calib critMode=" + o641.critMode + "、目标 " + o641.target.level + "/" + o641.target.defense + "/7抗10"
+      + "｜REV-A 摘 hidden → " + JSON.stringify(o641.optionsNoHidden) + "（还原 " + JSON.stringify(o641.optionsBack) + "）"
+      + "｜REV-B 末行 times 1→2 ⇒ KPI " + kRev.kpi + "（还原 " + kBack.kpi + "）"
+      + "｜REV-C withHiddenPlans([])=" + JSON.stringify(o641.withEmpty) + "、幂等 " + (JSON.stringify(o641.withFull) === JSON.stringify(o641.dpIds));
+  } catch (e) { n641 = "ERR " + e.message; }
+  add("C641", "参考轴54.49s/61.3s已固化且hidden不出现在UI(v593)", c641, n641);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -11702,10 +11702,26 @@
       if (!p || !p.echo) return;
       for (const k in p.echo) if (ECHO_CONFIG[k]) ECHO_CONFIG[k] = migrateEchoCfg(JSON.parse(JSON.stringify(p.echo[k])));
     }
+    /** ★ 参考轴批（2026-12-05）：把数据侧的 **hidden 参考方案**补回一组方案里。
+     *  为什么需要：隐藏参考方案只活在 `data\方案-预设.js` 的 `DATA_PLANS`（`hidden:true`），而
+     *  localStorage 存档里的 `PLANS` 是**保存当时的快照**、里面从来没有它们 ⇒ 读档会把它们丢掉，
+     *  继而下一次「保存源数据」会用缺了参考方案的 `PLANS` 覆盖数据文件（`DATA_FILES["方案-预设.js"].vars()`）。
+     *  判据：只补「数据侧 hidden 且当前名单里没有该 id」的条目，**不改用户自己的方案、不改顺序**（追加在末尾）。 */
+    function withHiddenPlans(list) {
+      const out = (Array.isArray(list) ? list : []).slice();
+      for (const dp of (Array.isArray(window.DATA_PLANS) ? window.DATA_PLANS : [])) {
+        if (!dp || !dp.hidden || out.some(x => x && x.id === dp.id)) continue;
+        out.push(Object.assign({}, dp, { team: Object.assign({}, dp.team || {}), axis: planAxisOf(dp), echo: dp.echo || null }));
+      }
+      return out;
+    }
     function renderPlanBar() {
       const el = document.getElementById("planBar");
       if (!el) return;
-      const opts = PLANS.map(x => `<option value="${x.id}" ${x.id === CUR_PLAN ? "selected" : ""}>${x.name}</option>`).join("");
+      // ★ 参考轴批（2026-12-05）：**隐藏参考方案**（`hidden:true`）不进下拉 —— 用户可见方案列表一位不变；
+      //   引擎与基准体系照常按 id 调用（`applyPlan` 不认 hidden，见 `data\方案-预设.js` 头注释）。
+      const shown = PLANS.filter(x => !x.hidden);
+      const opts = shown.map(x => `<option value="${x.id}" ${x.id === CUR_PLAN ? "selected" : ""}>${x.name}</option>`).join("");
       el.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%">
     <label style="font-size:11px;color:var(--txt3)">配队方案</label>
     <select onchange="applyPlan(this.value)" style="min-width:190px">${opts}</select>
@@ -11713,7 +11729,7 @@
     <button class="echo-add" onclick="newPlan()">＋ 新建方案</button>
     <button class="echo-add" onclick="renamePlan()">✎ 重命名</button>
     <button class="echo-add" onclick="deletePlan()">✕ 删除</button>
-    <span style="font-size:10px;color:var(--txt3)">存 ${PLANS.length} 个方案 ｜ 当前轴 ${axisState.length} 步</span>
+    <span style="font-size:10px;color:var(--txt3)">存 ${shown.length} 个方案 ｜ 当前轴 ${axisState.length} 步</span>
   </div>`;
     }
     function applyPlan(id) {
@@ -11807,7 +11823,9 @@
       const p = curPlan();
       if (!confirm("确定删除方案「" + p.name + "」？")) return;
       PLANS = PLANS.filter(x => x.id !== p.id);
-      applyPlan(PLANS[0].id);
+      // ★ 参考轴批：删完落到**第一个可见方案**（隐藏参考方案不进下拉，不该被「删除」带到台前）
+      const nxt = PLANS.find(x => !x.hidden) || PLANS[0];
+      applyPlan(nxt.id);
     }
 
     let axisState = [];
@@ -15984,7 +16002,9 @@
           for (const k in d.ECHO_CONFIG) ECHO_CONFIG[k] = migrateEchoCfg(d.ECHO_CONFIG[k]);
         }
         if (Array.isArray(d.PLANS) && d.PLANS.length) {
-          PLANS = d.PLANS;
+          // ★ 参考轴批（2026-12-05）：存档里的 PLANS 是保存当时的快照 → 补回数据侧的 hidden 参考方案
+          //   （判据见 `withHiddenPlans` 注释：只补缺失的 hidden 条目，不动用户自己的方案）
+          PLANS = withHiddenPlans(d.PLANS);
           for (const p of PLANS) {
             if (p && p.echo) for (const k in p.echo) p.echo[k] = migrateEchoCfg(p.echo[k]);
           }

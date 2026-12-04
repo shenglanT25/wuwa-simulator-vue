@@ -274,6 +274,8 @@ function manualChecklist() {
   lines.push(`> 现存 verified ${vAudit.verified} 张中，有登记的 ${vAudit.registered} 张，v443 前生成器默认升的 ${vAudit.legacyUnregistered} 张（无登记，按派单口径不降级 —— 待人工核 10 张见 _work\\v443-F2待人工核清单.md）。`);
   lines.push("");
   let n = 0;
+  // ★ 参考轴批（v593）：隐藏参考方案的 id（判据 = 数据侧 `DATA_PLANS[].hidden`；`eng.api.PLANS` 就是引擎那份）
+  const hiddenPlanIds = new Set((((eng.api || {}).PLANS) || []).filter((x) => x && x.hidden).map((x) => x.id));
   for (const c of cards) {
     lines.push(`## ${c.chr}（${c.elem} · ${c.role}）`);
     lines.push("");
@@ -300,7 +302,11 @@ function manualChecklist() {
   }
   for (const p of planRots) {
     n++;
-    lines.push(`- \`${p.id}\`（预设方案镜像 ${p.expect.kpi}）：与 \`test-engine.mjs\` 的 C5 BASELINE 必须一致`);
+    // ★ 参考轴批（v593）：隐藏参考方案（`DATA_PLANS[].hidden`）不是 C5 双基线 ⇒ 清单文案分开写。
+    //   判据取**数据侧方案表**（`eng.api.PLANS` 的 hidden 位），不靠卡上的文案前缀猜。
+    lines.push(hiddenPlanIds.has(p.plan)
+      ? `- \`${p.id}\`（参考轴 ${p.expect.kpi}）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」`
+      : `- \`${p.id}\`（预设方案镜像 ${p.expect.kpi}）：与 \`test-engine.mjs\` 的 C5 BASELINE 必须一致`);
   }
   lines.push("");
   lines.push(`**合计待人工核 ${n} 条**`);

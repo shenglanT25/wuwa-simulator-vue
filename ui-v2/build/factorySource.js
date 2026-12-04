@@ -91,7 +91,9 @@ export function factorySource({ data, body }) {
         labels: typeof ZONE_LABEL === 'object' ? { ...ZONE_LABEL } : {},
       }),
       catalog: () => ({
-        presets: PLANS.map(({id, name}) => ({id, name})),
+        // ★ 参考轴批（2026-12-05）：hidden:true 的**隐藏参考方案**不进 Vue 的方案目录（与原版
+        //   renderPlanBar 同一口径），用户可见列表一位不变；它们仍可经 preset(id) 取轴（引擎/基准体系用）。
+        presets: PLANS.filter(plan => !plan.hidden).map(({id, name}) => ({id, name})),
         axisInputs: AxisIn.fields(),
         targetDefaults: { ...targetDefaults(), hp: null },
         monsters: (window.DATA_MONSTERS ?? []).map(row => ({
@@ -107,6 +109,7 @@ export function factorySource({ data, body }) {
         echo: echoOptions()
       }),
       preset(id) {
+        // ★ 参考轴批：这里**不过滤 hidden** —— 隐藏参考方案正是给引擎/基准体系按 id 取轴用的
         const plan = PLANS.find(item => item.id === id);
         if (!plan) throw new RangeError('未知预设：' + id);
         return {version: 1, presetId: id, rows: plan.axis};
@@ -128,7 +131,10 @@ export function factorySource({ data, body }) {
       teamAxis(input) {
         applyInput(input);
         const keys = [TEAM.main, TEAM.sub1, TEAM.sub2];
-        const plan = PLANS.find(p => keys.every((key, i) => key === [p.team.main, p.team.sub1, p.team.sub2][i]));
+        // ★ 参考轴批：只按**可见**方案给默认轴 —— 隐藏参考方案与原版预设同队，若参与匹配，
+        //   同一队的默认轴会在「换人不换队」时被它顶替（150 行 vs 48 行），属不该发生的可见变化。
+        const plan = PLANS.find(p => !p.hidden
+          && keys.every((key, i) => key === [p.team.main, p.team.sub1, p.team.sub2][i]));
         return plan ? plan.axis : buildDefaultAxisForTeam(keys);
       },
       calculate(input) {

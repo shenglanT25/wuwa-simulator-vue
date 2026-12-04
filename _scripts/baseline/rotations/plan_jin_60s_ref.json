@@ -1,0 +1,13 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/plan_jin_60s_ref",
+ "plan": "plan_jin_60s_ref",
+ "why": "参考轴·今折守 61.3s（同上；`jin60_ref`，112 行）｜轴 112 行 / 末行 61.3 秒 / 命中 153 次 / KPI 3777087（raw 3777087.282553）",
+ "expect": {
+  "kpi": 3777087,
+  "hitCount": 153
+ },
+ "authoritative": "本卡实测（`baseline-gen` 用当前引擎复算 `plan_jin_60s_ref`）：KPI / hitCount 就是权威值；★ 它不是 C5 双基线 —— 与 `plan_jin` 的 1,091,341 不是同一个东西（那条 48 行 / 27.8 秒）",
+ "verified": "pending",
+ "verifyNote": "参考轴：112 行 / 末行 61.3 秒，比预设 `plan_jin` 长一倍多；折枝在这条轴上穿的是 `gtgzzq`（高天共奏之曲，协同 +80% / 协同暴击→队伍攻击 +20% 都落在这里），预设那条穿 `qingyun` ⇒ 两张卡的差是**配装 + 轴长**两件事，不要当成机制回退。判据同口径：KPI 取 `Math.round(cum)`、命中行数逐条比"
+}
