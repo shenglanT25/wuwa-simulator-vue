@@ -5,11 +5,11 @@
  "canonKey": "lok",
  "elem": "湮灭",
  "role": "副C",
- "generatedAt": "2026-12-04T15:15:54.230Z",
+ "generatedAt": "2026-12-04T18:13:07.453Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1245,10 +1245,24 @@
     ],
     "soloDmg": 24093.585,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 357.86,
+      "dmg": 24093.585,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "lok_c1_interrupt",
      "lok_c4_mult",
      "lok_pass_atk",
+     "qingyun_p2",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ],
+    "soloBuffIds": [
+     "lok_c1_interrupt",
      "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
@@ -1482,7 +1496,21 @@
     ],
     "soloDmg": 24093.585,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 357.86,
+      "dmg": 24093.585,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "lok_c1_interrupt",
+     "qingyun_p2",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ],
+    "soloBuffIds": [
      "lok_c1_interrupt",
      "qingyun_p2",
      "wp:lok:0",
@@ -1717,11 +1745,26 @@
     ],
     "soloDmg": 39032.336,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 579.744,
+      "dmg": 39032.336,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "lok_c1_interrupt",
      "lok_c5_z",
      "lok_c6_def",
      "lok_q_atkfix",
+     "qingyun_p2",
+     "wp:lok:0",
+     "wp:lok:top:atk"
+    ],
+    "soloBuffIds": [
+     "lok_c1_interrupt",
+     "lok_c5_z",
      "qingyun_p2",
      "wp:lok:0",
      "wp:lok:top:atk"
@@ -1955,7 +1998,21 @@
     ],
     "soloDmg": 24407.17,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 491.76,
+      "dmg": 24407.17,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "lok_c1_interrupt",
+     "lok_pass_atk",
+     "qingyun_p2",
+     "wp:lok:top:atk"
+    ],
+    "soloBuffIds": [
      "lok_c1_interrupt",
      "lok_pass_atk",
      "qingyun_p2",

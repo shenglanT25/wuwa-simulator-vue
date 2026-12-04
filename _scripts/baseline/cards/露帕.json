@@ -5,11 +5,11 @@
  "canonKey": "露帕",
  "elem": "热熔",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-04T15:15:53.930Z",
+ "generatedAt": "2026-12-04T18:13:07.143Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1396,6 +1396,14 @@
     ],
     "soloDmg": 5170.12,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 4.78,
+      "dmg": 5170.12,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "bllyzy_p5a",
      "lp_hunt_atk",
@@ -1405,6 +1413,13 @@
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
      "wp:露帕:1",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
+    ],
+    "soloBuffIds": [
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
      "ydrgzl_p5a",
      "ydrgzl_p5b"
     ],
@@ -1819,6 +1834,14 @@
     ],
     "soloDmg": 5170.12,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 4.78,
+      "dmg": 5170.12,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "bllyzy_p5a",
      "ch__2_elem_27",
@@ -1829,6 +1852,13 @@
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
      "wp:露帕:1",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
+    ],
+    "soloBuffIds": [
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
      "ydrgzl_p5a",
      "ydrgzl_p5b"
     ],
@@ -2233,6 +2263,14 @@
     ],
     "soloDmg": 3250.281,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 4.78,
+      "dmg": 3250.281,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "lp_outro_firedeep",
      "lp_outro_nadeep",
@@ -2240,6 +2278,11 @@
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
      "wp:露帕:1"
+    ],
+    "soloBuffIds": [
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct"
     ],
     "ratio": 1.208333372,
     "compare": "ratio-range",
@@ -2650,8 +2693,21 @@
     ],
     "soloDmg": 3266.829,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 58.99,
+      "dmg": 3266.829,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "bllyzy_p5a",
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk",
+     "wp:露帕:1"
+    ],
+    "soloBuffIds": [
      "wp:嘉贝莉娜:2",
      "wp:嘉贝莉娜:top:atk",
      "wp:露帕:1"
@@ -3057,7 +3113,19 @@
     ],
     "soloDmg": 7584.253,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 112.22,
+      "dmg": 7584.253,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:露帕:1",
+     "wp:露帕:top:atk"
+    ],
+    "soloBuffIds": [
      "wp:露帕:1",
      "wp:露帕:top:atk"
     ],

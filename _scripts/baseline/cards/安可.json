@@ -5,11 +5,11 @@
  "canonKey": "安可",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:55.946Z",
+ "generatedAt": "2026-12-04T18:13:09.388Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1362,9 +1362,21 @@
     ],
     "soloDmg": 10809.509,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 187.08,
+      "dmg": 10809.509,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ],
+    "soloBuffIds": [
      "wp:安可:0",
      "wp:安可:top:er"
     ],
@@ -1769,10 +1781,24 @@
     ],
     "soloDmg": 34292.37,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 612.88,
+      "dmg": 34292.37,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ake_pass_melt",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "rslg_p5_安可",
+     "wp:安可:0",
+     "wp:安可:top:er"
+    ],
+    "soloBuffIds": [
+     "ake_pass_melt",
      "rslg_p5_安可",
      "wp:安可:0",
      "wp:安可:top:er"

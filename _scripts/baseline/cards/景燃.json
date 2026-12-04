@@ -5,11 +5,11 @@
  "canonKey": "景燃",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:56.812Z",
+ "generatedAt": "2026-12-04T18:13:10.667Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1419,6 +1419,14 @@
     ],
     "soloDmg": 92954.043,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 342.063,
+      "dmg": 92954.043,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "auto_shield_布兰特",
      "jr_c2_deep",
@@ -1426,6 +1434,14 @@
      "jr_c4_elem",
      "mtyxzd_p2_景燃",
      "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
+     "jr_c2_deep",
+     "jr_c2_mult",
+     "mtyxzd_p2_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -1831,7 +1847,23 @@
     ],
     "soloDmg": 92954.043,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 342.063,
+      "dmg": 92954.043,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "jr_c2_deep",
+     "jr_c2_mult",
+     "mtyxzd_p2_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "jr_c2_deep",
      "jr_c2_mult",
      "mtyxzd_p2_景燃",
@@ -2255,11 +2287,25 @@
     ],
     "soloDmg": 22738.269,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 234.29,
+      "dmg": 22738.269,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "auto_shield_布兰特",
      "mtyxzd_p2_景燃",
      "set_mt_elem_景燃",
      "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
+     "mtyxzd_p2_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
@@ -2680,7 +2726,21 @@
     ],
     "soloDmg": 22738.269,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 234.29,
+      "dmg": 22738.269,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "mtyxzd_p2_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "mtyxzd_p2_景燃",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -3088,7 +3148,20 @@
     ],
     "soloDmg": 3250.281,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 4.78,
+      "dmg": 3250.281,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct"
+    ],
+    "soloBuffIds": [
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct"
@@ -3504,8 +3577,22 @@
     ],
     "soloDmg": 27752.331,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 234.29,
+      "dmg": 27752.331,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "auto_shield_布兰特",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -3922,7 +4009,21 @@
     ],
     "soloDmg": 27752.331,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 234.29,
+      "dmg": 27752.331,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -4344,7 +4445,21 @@
     ],
     "soloDmg": 27752.331,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 234.29,
+      "dmg": 27752.331,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
@@ -4622,7 +4737,21 @@
     ],
     "soloDmg": 27900.129,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 6,
+      "mult": 234.29,
+      "dmg": 27900.129,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",

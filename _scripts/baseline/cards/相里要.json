@@ -5,11 +5,11 @@
  "canonKey": "相里要",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:54.948Z",
+ "generatedAt": "2026-12-04T18:13:08.201Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1451,6 +1451,50 @@
     ],
     "soloDmg": 33869.095,
     "soloHits": 7,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 638.2,
+      "dmg": 22884.524,
+      "auto": 0
+     },
+     {
+      "idx": 2,
+      "mult": 51.056,
+      "dmg": 1830.762,
+      "auto": 0
+     },
+     {
+      "idx": 3,
+      "mult": 51.056,
+      "dmg": 1830.762,
+      "auto": 0
+     },
+     {
+      "idx": 4,
+      "mult": 51.056,
+      "dmg": 1830.762,
+      "auto": 0
+     },
+     {
+      "idx": 5,
+      "mult": 51.056,
+      "dmg": 1830.762,
+      "auto": 0
+     },
+     {
+      "idx": 6,
+      "mult": 51.056,
+      "dmg": 1830.762,
+      "auto": 0
+     },
+     {
+      "idx": 7,
+      "mult": 51.056,
+      "dmg": 1830.762,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ch__2_cdm_34",
      "ckml_p5b_相里要",
@@ -1458,6 +1502,12 @@
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
      "xly_c3_mult"
+    ],
+    "soloBuffIds": [
+     "ch__2_cdm_34",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
     ],
     "ratio": 1.744966466,
     "compare": "ratio-range",
@@ -1686,7 +1736,21 @@
     ],
     "soloDmg": 7506.889,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 198.81,
+      "dmg": 7506.889,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "ch__2_cdm_34",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "ch__2_cdm_34",
      "ckml_p5b_相里要",
      "st_xly_pass2",
@@ -1919,12 +1983,25 @@
     ],
     "soloDmg": 58221.059,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1466.06,
+      "dmg": 58221.059,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ckml_p5b_相里要",
      "st_xly_pass2",
      "wp:相里要:0",
      "wp:相里要:top:elem:ALL",
      "xly_ruizhi_elem"
+    ],
+    "soloBuffIds": [
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL"
     ],
     "ratio": 1.109890117,
     "compare": "ratio-range",

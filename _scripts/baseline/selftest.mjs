@@ -1,4 +1,4 @@
-// _scripts/baseline/selftest.mjs —— 常驻反向自证清单（v443 F5：5 类 → 8 类；v446：8 类 → 17 类）
+// _scripts/baseline/selftest.mjs —— 常驻反向自证清单（v443 F5：5 类 → 8 类；v446：8 类 → 17 类；lane-c：17 → 19 类）
 // ---------------------------------------------------------------------------
 // 形式与以前一致：**故意把卡改坏一处 → 那条比较器必须报错**。抓不到就说明该支路形同虚设。
 // v441 体检 F5 指出的缺口：常驻只测丹瑾一家的 5 类（panel/case/comp/unit/rotation），
@@ -193,6 +193,36 @@ export const SELFTESTS = [
     },
     tamper: (t) => { const c = clone(t.obj); c.cases[t.ci].rows[t.ri].buffIds.splice(0, 1); return c; },
     compare: (C, eng, copy, t) => C.cmpCase(eng, copy, copy.cases[t.ci], CHAINLESS)
+  },
+  {
+    kind: "compSoloParts", label: "comp 卡（对照侧逐段 soloParts）", field: "多段卡 soloParts[0].dmg ↔ [1].dmg 互换（**总额/行数/段序全不变**）",
+    probe: /^对照 第 \d+ 段/, cmpName: "cmpComp（soloParts 逐段支路）",
+    find: (ctx) => {
+      for (const c of ctx.cards || []) {
+        for (let ci = 0; ci < (c.comps || []).length; ci++) {
+          const sp = c.comps[ci].expect && c.comps[ci].expect.soloParts;
+          if (Array.isArray(sp) && sp.length >= 2 && sp[0].dmg !== sp[1].dmg) return { id: c.comps[ci].id, obj: c, ci };
+        }
+      }
+      return null;
+    },
+    tamper: (t) => { const c = clone(t.obj); const p = c.comps[t.ci].expect.soloParts; const a = p[0].dmg; p[0].dmg = p[1].dmg; p[1].dmg = a; return c; },
+    compare: (C, eng, copy, t) => C.cmpComp(eng, copy.comps[t.ci])
+  },
+  {
+    kind: "compSoloBuffIds", label: "comp 卡（对照侧 buff 账本）", field: "expect.soloBuffIds 删一个真 id（**数字全不变**）",
+    probe: /^对照侧 buff账本 \+/, cmpName: "cmpComp（soloBuffIds 账本支路）",
+    find: (ctx) => {
+      for (const c of ctx.cards || []) {
+        for (let ci = 0; ci < (c.comps || []).length; ci++) {
+          const ids = c.comps[ci].expect && c.comps[ci].expect.soloBuffIds;
+          if (Array.isArray(ids) && ids.length) return { id: c.comps[ci].id, obj: c, ci };
+        }
+      }
+      return null;
+    },
+    tamper: (t) => { const c = clone(t.obj); c.comps[t.ci].expect.soloBuffIds.splice(0, 1); return c; },
+    compare: (C, eng, copy, t) => C.cmpComp(eng, copy.comps[t.ci])
   },
   {
     kind: "compBuffIds", label: "comp 卡（吃/中侧 buff 账本）", field: "expect.targetBuffIds 删一个真 id（**数字全不变**）",

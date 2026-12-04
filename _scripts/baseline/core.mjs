@@ -184,15 +184,32 @@ export async function openEngine() {
     return summarize(hits.filter((h) => h.sid === sid));
   }
 
-  /** 任意轴：返回全部命中（含 cum）与按角色聚合 */
-  function runAxis(rows) {
-    return JSON.parse(run(`(function(rows){
+  /** 任意轴：返回全部命中（含 cum）与按角色聚合。
+   *  opts.monsters 非空时装填有限血多怪队列；每次调用都复位队列，避免卡间串味。 */
+  function runAxis(rows, opts = {}) {
+    return JSON.parse(run(`(function(rows, opts){
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      if (opts && Array.isArray(opts.monsters) && opts.monsters.length) {
+        Mon.setQueue(opts.monsters); Mon.setMode(opts.monMode || 0); Mon.resetRun();
+      }
       var r = runSimulation(rows);
-      return JSON.stringify({
+      var out = {
         hits: r.hits.map(function(h){ return {t:h.t, chr:h.chr, sid:h.sid, idx:h.idx, dmg:h.dmg, mult:h.mult, type:h.type, auto:!!h.auto, buffIds:h.buffIds}; }),
         cum: r.cum, effTotal: r.effTotal
-      });
-    })(${L(rows)})`));
+      };
+      if (opts && Array.isArray(opts.monsters) && opts.monsters.length) {
+        var m = r.mon || {};
+        out.mon = {
+          idx: m.idx,
+          kills: (m.kills || []).map(function(k){ return [k.t, k.src, k.name]; }),
+          switches: (m.switches || []).map(function(s){ return [s.from, s.to, s.t]; }),
+          clears: (m.clears || []).map(function(c){ return [c.t, c.stacks]; }),
+          queue: (m.queue || []).map(function(q){ return [q.hpMax, q.dead]; })
+        };
+      }
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      return JSON.stringify(out);
+    })(${L(rows)}, ${L(opts || {})})`));
   }
 
   /** 预设方案 KPI（与 test-engine C5 同口径：applyPlan + recalc + Math.round(cum)） */

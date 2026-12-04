@@ -5,11 +5,11 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-12-04T18:16:28.921Z",
+ "generatedAt": "2026-12-04T18:47:32.377Z",
  "engine": {
-  "git": "5b1b8d5",
+  "git": "69e6f2c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
+  "htmlSha": "4af25098a7108441618f58c7343e7bef9127f781819b6df4560acd75a13feffe",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1237,6 +1237,14 @@
     ],
     "soloDmg": 26690.822,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 763.04,
+      "dmg": 26690.822,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "fei_c1_dyn",
      "fei_c1_mult",
@@ -1245,6 +1253,12 @@
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
+    ],
+    "soloBuffIds": [
+     "fei_c1_mult",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
     ],
     "ratio": 4.306820674,
     "compare": "ratio-range",
@@ -1475,7 +1489,20 @@
     ],
     "soloDmg": 14047.801,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 401.6,
+      "dmg": 14047.801,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
+    "soloBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk"
@@ -1709,6 +1736,14 @@
     ],
     "soloDmg": 49968.724,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 865.764,
+      "dmg": 49968.724,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "fei_c3_dyn",
      "fei_c3_mult",
@@ -1717,6 +1752,12 @@
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
+    ],
+    "soloBuffIds": [
+     "fei_c3_mult",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
     ],
     "ratio": 2.024020625,
     "compare": "ratio-range",
@@ -2121,7 +2162,22 @@
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.63,
+      "dmg": 45871.189,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_talent_elem"
+    ],
+    "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",

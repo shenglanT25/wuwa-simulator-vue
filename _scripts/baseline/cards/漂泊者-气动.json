@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-气动",
  "elem": "气动",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:56.349Z",
+ "generatedAt": "2026-12-04T18:13:09.985Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1149,12 +1149,25 @@
     ],
     "soloDmg": 7536.556,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 171.5,
+      "dmg": 7536.556,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ch__3_elem_45",
      "ch__4_skill_46",
      "st_mca_c1",
      "st_mca_c2",
      "wp:漂泊者-气动:0",
+     "wp:漂泊者-气动:1"
+    ],
+    "soloBuffIds": [
+     "ch__3_elem_45",
+     "st_mca_c2",
      "wp:漂泊者-气动:1"
     ],
     "ratio": 1.128270924,
@@ -1384,7 +1397,20 @@
     ],
     "soloDmg": 7536.556,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 171.5,
+      "dmg": 7536.556,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "ch__3_elem_45",
+     "st_mca_c2",
+     "wp:漂泊者-气动:1"
+    ],
+    "soloBuffIds": [
      "ch__3_elem_45",
      "st_mca_c2",
      "wp:漂泊者-气动:1"
@@ -1790,7 +1816,16 @@
     ],
     "soloDmg": 1317.266,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 35.31,
+      "dmg": 1317.266,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [],
+    "soloBuffIds": [],
     "ratio": 1,
     "compare": "ratio-exact",
     "expectExact": 1,

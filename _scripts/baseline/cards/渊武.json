@@ -5,11 +5,11 @@
  "canonKey": "渊武",
  "elem": "导电",
  "role": "副C/护盾辅",
- "generatedAt": "2026-12-04T15:15:55.825Z",
+ "generatedAt": "2026-12-04T18:13:09.222Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1361,10 +1361,22 @@
     ],
     "soloDmg": 7850.296,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 159.05,
+      "dmg": 7850.296,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ckml_p5a_渊武",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wp:渊武:top:er"
+    ],
+    "soloBuffIds": [
+     "ckml_p5a_渊武",
      "wp:渊武:top:er"
     ],
     "ratio": 1.496401919,
@@ -1768,10 +1780,24 @@
     ],
     "soloDmg": 1959.844,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 55.678,
+      "dmg": 1959.844,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ckml_p5b_渊武",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wp:渊武:0",
+     "wp:渊武:top:er",
+     "wy_pass_jd"
+    ],
+    "soloBuffIds": [
+     "ckml_p5b_渊武",
      "wp:渊武:0",
      "wp:渊武:top:er",
      "wy_pass_jd"

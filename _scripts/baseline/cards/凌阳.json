@@ -5,11 +5,11 @@
  "canonKey": "凌阳",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:55.646Z",
+ "generatedAt": "2026-12-04T18:13:08.950Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1398,10 +1398,22 @@
     ],
     "soloDmg": 8631.109,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 145.73,
+      "dmg": 8631.109,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "nybs_own_凌阳",
      "qingyun_atk_莫特斐",
+     "wp:凌阳:top:er"
+    ],
+    "soloBuffIds": [
+     "nybs_own_凌阳",
      "wp:凌阳:top:er"
     ],
     "ratio": 1.495402039,
@@ -1807,10 +1819,23 @@
     ],
     "soloDmg": 6348.013,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 132.61,
+      "dmg": 6348.013,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "nybs_own_凌阳",
      "qingyun_atk_莫特斐",
+     "wp:凌阳:0",
+     "wp:凌阳:top:er"
+    ],
+    "soloBuffIds": [
+     "nybs_own_凌阳",
      "wp:凌阳:0",
      "wp:凌阳:top:er"
     ],
@@ -2217,7 +2242,19 @@
     ],
     "soloDmg": 7316.24,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 159.06,
+      "dmg": 7316.24,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ],
+    "soloBuffIds": [
      "wp:凌阳:1",
      "wp:凌阳:top:er"
     ],
@@ -2640,7 +2677,27 @@
     ],
     "soloDmg": 15009.605,
     "soloHits": 2,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 159.06,
+      "dmg": 7316.24,
+      "auto": 0
+     },
+     {
+      "idx": 2,
+      "mult": 159.06,
+      "dmg": 7693.365,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "nybs_own_凌阳",
+     "nybs_p5_凌阳",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
+    ],
+    "soloBuffIds": [
      "nybs_own_凌阳",
      "nybs_p5_凌阳",
      "wp:凌阳:1",
@@ -3228,7 +3285,19 @@
     ],
     "soloDmg": 5324.907,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 139.17,
+      "dmg": 5324.907,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "qingyun_p2",
+     "wp:散华:top:er"
+    ],
+    "soloBuffIds": [
      "qingyun_p2",
      "wp:散华:top:er"
     ],

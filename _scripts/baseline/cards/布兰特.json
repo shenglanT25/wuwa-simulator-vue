@@ -5,11 +5,11 @@
  "canonKey": "布兰特",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:54.369Z",
+ "generatedAt": "2026-12-04T18:13:07.594Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1323,7 +1323,25 @@
     ],
     "soloDmg": 72535.718,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1888.71,
+      "dmg": 72535.718,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "auto_shield_now",
+     "blt_c2_crit",
+     "blt_pass_melt",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ],
+    "soloBuffIds": [
      "auto_shield_now",
      "blt_c2_crit",
      "blt_pass_melt",
@@ -1560,7 +1578,24 @@
     ],
     "soloDmg": 9749.084,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 253.85,
+      "dmg": 9749.084,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "blt_c2_crit",
+     "blt_pass_melt",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ],
+    "soloBuffIds": [
      "blt_c2_crit",
      "blt_pass_melt",
      "wjltzy_p2",
@@ -1796,7 +1831,24 @@
     ],
     "soloDmg": 20819.97,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 680.45,
+      "dmg": 20819.97,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "blt_pass_melt",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:0",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ],
+    "soloBuffIds": [
      "blt_pass_melt",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -2206,7 +2258,18 @@
     ],
     "soloDmg": 4281.57,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 80.52,
+      "dmg": 4281.57,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:炽霞:top:er"
+    ],
+    "soloBuffIds": [
      "wp:炽霞:top:er"
     ],
     "ratio": 1,

@@ -105,7 +105,8 @@ export function cmpCase(eng, card, cs, ctx) {
  *  ★ v446（v441 F6 落地，v444 §1 实测 137/137 张卡 0 红 0 重锁）：
  *    逐段判据照 case 卡口径 `idx + eq3(dmg)`；summarize() 与 sum() 的 dmg/hits 逐位同口径，只多带 parts/buffIds。
  *    ⚠ 不许加「段和 == 总额」精确闸（v444 §1.5：两条舍入路径天然差 0.002，加了必假红）。
- *    soloParts（对照侧逐段）本批不做 —— 卡上无该字段，启用要重写 137 张 comp 卡，属单独一刀（v444 §1.4-④）。 */
+ *    soloParts / soloBuffIds（对照侧逐段与账本）与 targetParts / targetBuffIds 同批硬判；
+ *    缺字段必须报错，不能静默退回「只判总额」。 */
 export function cmpComp(eng, cmp) {
   const diffs = [];
   eng.installPanels(cmp.panels.map((p) => p.spec));
@@ -128,9 +129,19 @@ export function cmpComp(eng, cmp) {
       if (!a || a.idx !== b.idx || !eq3(a.dmg, b.dmg)) { diffs.push(`吃/中 第 ${b.idx} 段 ${fmt(b.dmg)} → ${a ? fmt(a.dmg) : "缺失"}`); break; }
     }
   }
-  // ★ v446：吃/中侧 buff 账本（对照侧 soloBuffIds 与 soloParts 同批不做）
+  const sp = cmp.expect.soloParts;
+  if (!Array.isArray(sp)) diffs.push(`对照逐段清单缺失（卡上没有 soloParts → 对照逐段闸未生效，须重新生成）`);
+  else {
+    if (sp.length !== s.parts.length) diffs.push(`对照逐段段数 ${sp.length} → ${s.parts.length}`);
+    for (let i = 0; i < sp.length; i++) {
+      const a = s.parts[i], b = sp[i];
+      if (!a || a.idx !== b.idx || !eq3(a.dmg, b.dmg)) { diffs.push(`对照 第 ${b.idx} 段 ${fmt(b.dmg)} → ${a ? fmt(a.dmg) : "缺失"}`); break; }
+    }
+  }
   const bl = buffLedgerDiff(cmp.expect.targetBuffIds, w.buffIds, "吃/中侧 buff账本");
   if (bl) diffs.push(bl);
+  const sbl = buffLedgerDiff(cmp.expect.soloBuffIds, s.buffIds, "对照侧 buff账本");
+  if (sbl) diffs.push(sbl);
   const ratio = s.dmg ? +(w.dmg / s.dmg).toFixed(9) : null;
   const ratioTxt = `×${ratio == null ? "—" : ratio.toFixed(6)}`;
   if (cmp.expect.compare === "ratio-exact") {
@@ -191,7 +202,16 @@ export function cmpRotation(eng, r) {
     eng.installPanels(panels.map((p) => p.spec));
   }
   eng.setChain(r.key, r.chain);
-  const res = eng.runAxis(r.rows.map(fullRow));
+  const monOpts = Array.isArray(r.monsters) && r.monsters.length
+    ? { monsters: r.monsters, monMode: r.monMode || 0 } : null;
+  const res = eng.runAxis(r.rows.map(fullRow), monOpts);
+  if (monOpts) {
+    const want = r.expect.mon;
+    if (!want || typeof want !== "object") diffs.push(`多怪证明缺失（卡上没有 expect.mon → 转火/击杀只进伤害、不进硬闸）`);
+    else if (JSON.stringify(want) !== JSON.stringify(res.mon)) {
+      diffs.push(`多怪证明 期望 ${JSON.stringify(want)} → 实际 ${JSON.stringify(res.mon)}（队列、击杀或转火清层变了）`);
+    }
+  }
   const cum = Math.round(res.cum);
   if (cum !== r.expect.cum) diffs.push(`整轴累计 期望 ${r.expect.cum} 实际 ${cum}（差 ${cum - r.expect.cum} / ${pct(cum - r.expect.cum, r.expect.cum)}）`);
   // ★ v424 批 5-2（A5 · 97 号 §A5）：整轴**效应伤害**也要比 —— 有些机制只落在效应侧

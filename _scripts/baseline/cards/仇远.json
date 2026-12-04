@@ -5,11 +5,11 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-12-04T15:15:53.559Z",
+ "generatedAt": "2026-12-04T18:13:06.766Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1430,8 +1430,21 @@
     ],
     "soloDmg": 18000.676,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 347.93,
+      "dmg": 18000.676,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "cy_zhuzhao_skill",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ],
+    "soloBuffIds": [
      "wp:弗洛洛:top:atk",
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
@@ -1841,7 +1854,22 @@
     ],
     "soloDmg": 21663.604,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 347.93,
+      "dmg": 21663.604,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ],
+    "soloBuffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
@@ -2253,8 +2281,23 @@
     ],
     "soloDmg": 21663.604,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 347.93,
+      "dmg": 21663.604,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "cy_outro_skilldeep",
+     "sxbazm_p3_crit",
+     "sxbazm_p3_skl",
+     "wp:弗洛洛:top:atk",
+     "wp:弗洛洛:top:def",
+     "wp:弗洛洛:top:skill:共鸣技能"
+    ],
+    "soloBuffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
      "wp:弗洛洛:top:atk",
@@ -2665,10 +2708,22 @@
     ],
     "soloDmg": 5993.01,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 132.51,
+      "dmg": 5993.01,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:西格莉卡:top:atk",
      "xg_pass_er",
      "xjtdzl_p3b_仇远"
+    ],
+    "soloBuffIds": [
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er"
     ],
     "ratio": 1,
     "compare": "ratio-exact",
@@ -3084,6 +3139,14 @@
     ],
     "soloDmg": 7445.346,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 132.51,
+      "dmg": 7445.346,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
@@ -3091,6 +3154,14 @@
      "xg_pass_er",
      "xjtdzl_p3a_西格莉卡",
      "xjtdzl_p3b_仇远",
+     "xjtdzl_p3b_西格莉卡"
+    ],
+    "soloBuffIds": [
+     "wp:西格莉卡:0",
+     "wp:西格莉卡:1",
+     "wp:西格莉卡:top:atk",
+     "xg_pass_er",
+     "xjtdzl_p3a_西格莉卡",
      "xjtdzl_p3b_西格莉卡"
     ],
     "ratio": 1,

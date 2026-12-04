@@ -19152,7 +19152,7 @@ ${INJ}
     const kinds = recs.map((r) => r.kind);
     const need = ["plan", "rotationEffTotal", "caseParts",
       "compParts", "compSoloHits", "panelCdmTotal", "unitBase", "rotationIdx", "planHitCount",
-      "caseBuffIds", "compBuffIds", "rotationBuffIds"];
+      "caseBuffIds", "compBuffIds", "compSoloParts", "compSoloBuffIds", "rotationBuffIds"];
     const haveNeed = need.every((k) => kinds.includes(k));
     const allCaught = recs.every((r) => r.detected);
     // 同源判据（F12）：baseline-run 里不许再留第二份比较器
@@ -19164,13 +19164,16 @@ ${INJ}
     //   证明这些项真的在依赖那条支路，而不是顺带被别处抓到
     //   ★ v446：cmpRotation 被摘时，rotation / rotationEffTotal / rotationIdx / rotationBuffIds 四条都必须瞎
     const weak = Object.assign({}, BL.st.DEFAULT_COMPARATORS, {
-      cmpRotation: () => ({ diffs: [], detail: "（假装 effTotal/cum/idx/buffIds 支路被摘掉）" })
+      cmpRotation: () => ({ diffs: [], detail: "（假装 effTotal/cum/idx/buffIds 支路被摘掉）" }),
+      cmpComp: () => ({ diffs: [], detail: "（假装 comp 逐段/账本支路被摘掉）" })
     });
     const recsWeak = BL.st.runSelftests({ eng: eng2, ctx, comparators: weak });
     const weakMap = {};
     for (const r of recsWeak) weakMap[r.kind] = r.detected;
     const weakCaught = weakMap.rotation === false && weakMap.rotationEffTotal === false
       && weakMap.rotationIdx === false && weakMap.rotationBuffIds === false
+      && weakMap.comp === false && weakMap.compParts === false && weakMap.compSoloHits === false
+      && weakMap.compBuffIds === false && weakMap.compSoloParts === false && weakMap.compSoloBuffIds === false
       && weakMap.panel === true && weakMap.plan === true;
     // 反向自证 B：选靶清空（卡不存在）时，全部必须判「没抓到」而不是静默通过 —— 防「自证悄悄失效」
     const recsNoTarget = BL.st.runSelftests({ eng: eng2, ctx: { cards: [], roleRots: [], planRots: [] } });
@@ -19183,7 +19186,7 @@ ${INJ}
       + " ｜ 反向自证A（摘掉 cmpRotation 支路）：rotation/effTotal/idx/buffIds 必须判「没抓到」→ 实测 rotation=" + weakMap.rotation + " effTotal=" + weakMap.rotationEffTotal + " idx=" + weakMap.rotationIdx + " buffIds=" + weakMap.rotationBuffIds
       + "（panel/plan 仍抓到=" + (weakMap.panel && weakMap.plan) + "，说明这些条不是顺带过的）"
       + " ｜ 反向自证B（选靶清空，卡不存在时必须判红而不是静默通过）：" + (noTargetRed ? recsNoTarget.length + "/" + recsNoTarget.length + " 全部判红✓" : "有漏✗");
-    add("C455", "常驻反向自证17类(v443F5/v446)", c455, n455);
+    add("C455", "常驻反向自证19类(v443F5/v446/lane-c)", c455, n455);
   }
 
   let c456 = false, n456 = "";
@@ -19197,13 +19200,17 @@ ${INJ}
     const cards4 = await readAll(CARD_DIR);
     const rots4 = await readAll(ROT_DIR2);
     const roleRots4 = rots4.filter((r) => !r.plan), planRots4 = rots4.filter((r) => r.plan);
-    let nComp = 0, nParts = 0, nLenOk = 0, nSolo = 0, nMulti = 0; const compBad = [];
+    let nComp = 0, nParts = 0, nLenOk = 0, nSolo = 0, nMulti = 0, nSoloParts = 0, nSoloBuffIds = 0; const compBad = [];
     for (const c of cards4) for (const cp of c.comps || []) {
       nComp++;
       const tp = cp.expect && cp.expect.targetParts;
       if (Array.isArray(tp)) { nParts++; if (tp.length === cp.expect.targetHits) nLenOk++; else compBad.push(cp.id + "(段数≠targetHits)"); if (tp.length > 1) nMulti++; }
       else compBad.push(cp.id + "(缺targetParts)");
       if (typeof (cp.expect || {}).soloHits === "number") nSolo++;
+      if (Array.isArray((cp.expect || {}).soloParts) && cp.expect.soloParts.length === cp.expect.soloHits) nSoloParts++;
+      else compBad.push(cp.id + "(缺soloParts或段数≠soloHits)");
+      if (Array.isArray((cp.expect || {}).soloBuffIds)) nSoloBuffIds++;
+      else compBad.push(cp.id + "(缺soloBuffIds)");
     }
     let nPanel = 0, nCdm = 0, nUnit = 0, nBase = 0, nRot = 0, nIdx = 0, nPlan = 0, nPhc = 0;
     for (const c of cards4) {
@@ -19213,6 +19220,7 @@ ${INJ}
     for (const r of roleRots4) { nRot++; if ((r.expect.hits || []).length === r.expect.hitCount && (r.expect.hits || []).every((h) => typeof h.idx === "number")) nIdx++; }
     for (const p of planRots4) { nPlan++; if (typeof (p.expect || {}).hitCount === "number") nPhc++; }
     const coverageOk = nComp === nParts && nParts === nLenOk && nComp === nSolo && nPanel === nCdm
+      && nComp === nSoloParts && nComp === nSoloBuffIds
       && nUnit === nBase && nRot === nIdx && nPlan === nPhc && compBad.length === 0;
     // 反向自证（全在生产比较器上、内存改坏、不写盘）
     const eng4 = await BL.core.openEngine();
@@ -19231,19 +19239,23 @@ ${INJ}
     }
     // ② 缺字段必报（防「剥键放行」老路）：targetParts / unit.base.dmg / rotation.idx / plan.hitCount / panel.cdmTotal
     const missOk = {};
-    if (mc && mci >= 0) { const bad = clone4(mc); delete bad.comps[mci].expect.targetParts; const r = BL.cmp.cmpComp(eng4, bad.comps[mci]); missOk.targetParts = r.diffs.some((d) => /逐段清单缺失/.test(d)); }
+    if (mc && mci >= 0) {
+      const bad = clone4(mc); delete bad.comps[mci].expect.targetParts; const r = BL.cmp.cmpComp(eng4, bad.comps[mci]); missOk.targetParts = r.diffs.some((d) => /逐段清单缺失/.test(d));
+      const badSolo = clone4(mc); delete badSolo.comps[mci].expect.soloParts; const rs = BL.cmp.cmpComp(eng4, badSolo.comps[mci]); missOk.soloParts = rs.diffs.some((d) => /对照逐段清单缺失/.test(d));
+      const badIds = clone4(mc); delete badIds.comps[mci].expect.soloBuffIds; const ri = BL.cmp.cmpComp(eng4, badIds.comps[mci]); missOk.soloBuffIds = ri.diffs.some((d) => /对照侧 buff账本缺失/.test(d));
+    }
     const uc = cards4.find((c) => (c.units || []).length);
     if (uc) { const bad = clone4(uc); delete bad.units[0].expect.base.dmg; const r = BL.cmp.cmpUnit(eng4, bad, bad.units[0]); missOk.unitBase = r.diffs.some((d) => /^基准 dmg 缺失/.test(d)); }
     if (roleRots4[0]) { const bad = clone4(roleRots4[0]); delete bad.expect.hits[0].idx; const r = BL.cmp.cmpRotation(eng4, bad); missOk.rotIdx = r.diffs.some((d) => /命中序号/.test(d)); }
     if (planRots4[0]) { const bad = clone4(planRots4[0]); delete bad.expect.hitCount; const r = BL.cmp.cmpPlan(eng4, bad); missOk.planHitCount = r.diffs.some((d) => /^命中行数/.test(d)); }
     if (cards4[0]) { const bad = clone4(cards4[0]); delete bad.panel.expect.cdmTotal; const r = BL.cmp.cmpPanel(eng4, bad); missOk.cdmTotal = r.diffs.some((d) => /^cdmTotal/.test(d)); }
-    const allMiss = Object.keys(missOk).length === 5 && Object.values(missOk).every(Boolean);
+    const allMiss = Object.keys(missOk).length === 7 && Object.values(missOk).every(Boolean);
     // 源码级：盲区注释已摘 + 新支路在位
     const srcCmp = await fs.readFile(path.join(WS, "_scripts", "baseline", "comparators.mjs"), "utf8");
     const blindGone = !/本轮不改判定/.test(srcCmp);
     const branchesIn = /targetParts/.test(srcCmp) && /soloHits/.test(srcCmp) && /cdmTotal/.test(srcCmp) && /dmgMult/.test(srcCmp) && /命中序号/.test(srcCmp) && /hitCount/.test(srcCmp);
     c456 = coverageOk && swapOk && allMiss && blindGone && branchesIn;
-    n456 = "覆盖：comp " + nComp + "（targetParts " + nParts + "／段数==targetHits " + nLenOk + "／soloHits " + nSolo + "／多段 " + nMulti + "）"
+    n456 = "覆盖：comp " + nComp + "（targetParts " + nParts + "／段数==targetHits " + nLenOk + "／soloHits " + nSolo + "／soloParts " + nSoloParts + "／soloBuffIds " + nSoloBuffIds + "／多段 " + nMulti + "）"
       + " ｜ panel.cdmTotal " + nCdm + "/" + nPanel + " ｜ unit.base三项 " + nBase + "/" + nUnit + " ｜ rotation.idx " + nIdx + "/" + nRot + " ｜ plan.hitCount " + nPhc + "/" + nPlan
       + (compBad.length ? " ｜ ✗ " + compBad.join(", ") : "")
       + " ｜ 反向①多段互换（总额不变）：" + swapNote
@@ -38021,6 +38033,125 @@ let c548 = false, n548 = "";
       + "｜判定 " + [gA,gB,gC,gD,gE,gF,gG,gH].join('/') + " wInclusive=" + (w && w.erConv.inclusiveBase);
   } catch (e) { n636 = "ERR " + e.message; }
   add("C636", "共鸣效率链(parallel/b:ylhc按ER/达到250含等号/布兰特ER治疗+突破治疗12%)", c636, n636);
+  //  C637 · lane-c：逐段比较器欠账收口 —— comp.soloParts / soloBuffIds
+  //    生成、比较、重锁留痕三处同批接上；旧卡缺字段必须硬失败，不许静默退回总额比较。
+  //    反向自证直接调生产比较器：对照侧多段换序、删账本 id、剥字段、多怪证明缺失/改怪。
+  // ============================================================
+  let c637 = false, n637 = "";
+  try {
+    const cards = await readAll(CARD_DIR);
+    const rots = await readAll(ROT_DIR2);
+    let total = 0, parts = 0, ids = 0; const bad = [];
+    for (const c of cards) for (const cp of c.comps || []) {
+      total++;
+      if (Array.isArray(cp.expect.soloParts) && cp.expect.soloParts.length === cp.expect.soloHits) parts++;
+      else bad.push(cp.id + ":soloParts");
+      if (Array.isArray(cp.expect.soloBuffIds)) ids++;
+      else bad.push(cp.id + ":soloBuffIds");
+    }
+    const eng = await BL.core.openEngine();
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    let sample = null;
+    for (const c of cards) for (const cp of c.comps || []) {
+      const p = cp.expect.soloParts || [];
+      if (p.length >= 2 && p[0].dmg !== p[1].dmg) { sample = { c, cp }; break; }
+      if (sample) break;
+    }
+    let swap = false, swapDiff = "", missP = false, missB = false;
+    if (sample) {
+      const cp = clone(sample.cp), p = cp.expect.soloParts;
+      const t = p[0].dmg; p[0].dmg = p[1].dmg; p[1].dmg = t;
+      const r = BL.cmp.cmpComp(eng, cp);
+      swapDiff = (r.diffs[0] || "");
+      swap = r.diffs.length > 0 && r.diffs.every((d) => /^对照 第 \d+ 段/.test(d));
+      const a = clone(sample.cp); delete a.expect.soloParts;
+      missP = BL.cmp.cmpComp(eng, a).diffs.some((d) => /对照逐段清单缺失/.test(d));
+      const b = clone(sample.cp); delete b.expect.soloBuffIds;
+      missB = BL.cmp.cmpComp(eng, b).diffs.some((d) => /对照侧 buff账本缺失/.test(d));
+    }
+    const monCard = rots.find((r) => r.id === "rotation/秧秧·玄翎@c0.multiKill");
+    let monMissing = false, monChanged = false;
+    if (monCard) {
+      const a = clone(monCard); delete a.expect.mon;
+      monMissing = BL.cmp.cmpRotation(eng, a).diffs.some((d) => /多怪证明缺失/.test(d));
+      const b = clone(monCard); b.monsters[0].hp = 1000000000;
+      monChanged = BL.cmp.cmpRotation(eng, b).diffs.some((d) => /多怪证明/.test(d));
+    } else bad.push("multiKill卡缺失");
+    const srcGen = await fs.readFile(path.join(WS, "_scripts", "baseline-gen.mjs"), "utf8");
+    const srcCmp = await fs.readFile(path.join(WS, "_scripts", "baseline", "comparators.mjs"), "utf8");
+    const chainOk = /soloParts: s\.parts/.test(srcGen) && /soloBuffIds: s\.buffIds/.test(srcGen)
+      && /soloBuffIds/.test(srcGen) && /cmp\.expect\.soloParts/.test(srcCmp) && /cmp\.expect\.soloBuffIds/.test(srcCmp);
+    c637 = total > 0 && total === parts && total === ids && !!sample && swap && missP && missB
+      && monMissing && monChanged && chainOk && bad.length === 0;
+    n637 = "comp覆盖 " + parts + "/" + total + "（soloBuffIds " + ids + "/" + total + "）"
+      + "｜反向 soloParts 换序仅对照逐段报错=" + swap + "（" + swapDiff + "）"
+      + "｜剥 soloParts/soloBuffIds 必报=" + missP + "/" + missB
+      + "｜多怪卡缺证明/改A血量必报=" + monMissing + "/" + monChanged
+      + "｜生成→比较→留痕同源=" + chainOk + (bad.length ? "｜缺 " + bad.join(",") : "");
+  } catch (e) { n637 = "ERR " + e.message; }
+  add("C637", "comp对照侧逐段与buff账本欠账收口(lane-c)", c637, n637);
+
+  // ============================================================
+  //  C638 · lane-c：J-71 有限血多怪 + J-87/J-89 相关生产件覆盖
+  //    J-71：A=75738 校准为两次 a04 后存活、z51 击杀；B 有限血。转火 hook 摘掉必须判红。
+  //    J-87（仍挂）：伤害侧 layers 仍取上限；无谐度破坏 state=0 但 layers=cap；达妮娅 C6 layers>cap。
+  //    J-89（仍挂）：转火会清目标状态，但 ningshiFirst 不按目标重置 ⇒ 第二只怪不再吃「首击 +1」。
+  //    本项只表征现状与边界，不为覆盖改机制语义。
+  // ============================================================
+  let c638 = false, n638 = "";
+  try {
+    const monCard634 = JSON.parse(await fs.readFile(path.join(WS, "_scripts", "baseline", "rotations", "秧秧·玄翎.multiKill@c0.json"), "utf8"));
+    const o = JSON.parse(run(`(function(_yySpec){
+      ['秧秧·玄翎','清宵','陆·赫斯','达妮娅'].forEach(ensureChar);
+      function mk(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function cfg(chr, chain, set, mode){ var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{}; c.chain=chain||0; if(set!=null)c.set=set; if(mode!=null)c.mode=mode; }
+      function goYY(hp, noClear){
+        ECHO_CONFIG['秧秧·玄翎']=Object.assign({},_yySpec,{chain:0,set:'mlhy'});
+        Mon.setQueue([{hp:hp,name:'A'},{hp:1000000000,name:'B'}]); Mon.setMode(0); Mon.resetRun();
+        var old=Mon.takeSwitches, r;
+        try {
+          if(noClear) Mon.takeSwitches=function(){return [];};
+          r=runSimulation([mk(.5,'秧秧·玄翎','a04'),mk(1.5,'秧秧·玄翎','a04'),mk(2.5,'秧秧·玄翎','z51'),mk(3.5,'秧秧·玄翎','a04')],null);
+        } finally { Mon.takeSwitches=old; Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); }
+        return {idx:r.mon.idx,kills:r.mon.kills.length,switches:r.mon.switches.length,clears:r.mon.clears.length,
+          last:r.hits[r.hits.length-1].dmg,st:((r.hits[r.hits.length-1].stateSnap||{})['虚湮效应']||0),
+          yu:(r.mech['秧秧·玄翎']||{}).羽誓};
+      }
+      function goQing(harm){
+        cfg('清宵',0); cfg('陆·赫斯',0);
+        var r=runSimulation([mk(1,'清宵','z01'),mk(2,'陆·赫斯','a01'),mk(3,'清宵','谐1')],harm?{hgV:100}:null);
+        return {jx:r.jx,st:((r.targetState||{})['集谐·干涉']||{}).stacks||0};
+      }
+      cfg('清宵',0); cfg('陆·赫斯',0);
+      Mon.setQueue([{hp:1,name:'A'},{hp:1000000000,name:'B'}]); Mon.setMode(0); Mon.resetRun();
+      var q=runSimulation([mk(1,'清宵','z01'),mk(3,'清宵','z01')],null);
+      var qOut={lock:((q.targetState||{})['心识锁定']||{}).stacks||0,n:(q.mech['清宵']||{}).ningshi,
+        first:(q.mech['清宵']||{}).ningshiFirst,kills:q.mon.kills.length,switches:q.mon.switches.length,clears:q.mon.clears.length};
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      cfg('达妮娅',6,null,'集谐'); cfg('清宵',0);
+      var da=runSimulation([mk(1,'达妮娅','a01')],null);
+      var downEvents=(DATA_STATES['清宵'].rules||[]).filter(function(r){return /^(down|onDown|失去意识)$/.test(String(r.on||''));}).length;
+      return JSON.stringify({yyKill:goYY(75738,false),yyNoKill:goYY(1000000000,false),yyNoClear:goYY(75738,true),
+        jxNoHarm:goQing(false),jxHarm:goQing(true),da:{jx:da.jx},q:qOut,downEvents:downEvents});
+    })(${JSON.stringify(monCard634.panels[0].spec)})`));
+    const j = o;
+    const yy = j.yyKill.kills === 1 && j.yyKill.switches === 1 && j.yyKill.clears === 1 && j.yyKill.idx === 1
+      && j.yyKill.st === 1 && j.yyKill.yu === 4 && j.yyNoKill.kills === 0 && j.yyNoKill.st === 3
+      && j.yyKill.last < j.yyNoKill.last && j.yyNoClear.clears === 0 && j.yyNoClear.st === 3;
+    const j87 = j.jxNoHarm.jx.state === 0 && j.jxNoHarm.jx.layers === 3 && j.jxNoHarm.jx.cap === 3
+      && j.jxHarm.st === 2 && j.jxHarm.jx.layers === 3 && j.da.jx.layers === 3 && j.da.jx.cap === 2;
+    const j89 = j.q.lock === 3 && j.q.n === 4 && j.q.first === false && j.q.kills === 1
+      && j.q.switches === 1 && j.q.clears === 1 && j.downEvents === 0;
+    c638 = yy && j87 && j89;
+    n638 = "J71 转火 kill/switch/clear=" + [j.yyKill.kills,j.yyKill.switches,j.yyKill.clears].join("/")
+      + "、B首层=" + j.yyKill.st + "、不转火层=" + j.yyNoKill.st + "、末击 " + j.yyKill.last.toFixed(3) + "<" + j.yyNoKill.last.toFixed(3)
+      + "、羽誓两臂=" + j.yyKill.yu + "/" + j.yyNoKill.yu + "｜反向摘转火清层 clear=" + j.yyNoClear.clears + "、末击层=" + j.yyNoClear.st
+      + "｜J87 无谐度破坏 state/layers/cap=" + [j.jxNoHarm.jx.state,j.jxNoHarm.jx.layers,j.jxNoHarm.jx.cap].join("/")
+      + "、谐度破坏后 state/layers=" + [j.jxHarm.st,j.jxHarm.jx.layers].join("/") + "、达妮娅C6 layers/cap=" + [j.da.jx.layers,j.da.jx.cap].join("/")
+      + "｜J89 第二怪锁定=" + j.q.lock + "（首击未重置）、凝识=" + j.q.n + "、first=" + j.q.first
+      + "、kill/switch/clear=" + [j.q.kills,j.q.switches,j.q.clears].join("/") + "、失去意识事件规则=" + j.downEvents;
+  } catch (e) { n638 = "ERR " + e.message; }
+  add("C638", "J71有限血多怪+J87/J89现状边界(lane-c)", c638, n638);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

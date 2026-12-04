@@ -5,11 +5,11 @@
  "canonKey": "珂莱塔",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:54.297Z",
+ "generatedAt": "2026-12-04T18:13:07.522Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1438,8 +1438,21 @@
     ],
     "soloDmg": 24407.17,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 491.76,
+      "dmg": 24407.17,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "kl_c4_skl",
+     "lok_pass_atk",
+     "qingyun_p2",
+     "wp:lok:top:atk"
+    ],
+    "soloBuffIds": [
      "lok_pass_atk",
      "qingyun_p2",
      "wp:lok:top:atk"
@@ -1673,9 +1686,24 @@
     ],
     "soloDmg": 70518.213,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1087.825,
+      "dmg": 70518.213,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "kl_c3_mult",
      "kl_c4_skl",
+     "kl_jl_def",
+     "lljdzx_p2",
+     "lljdzx_p5a",
+     "wp:珂莱塔:top:atk"
+    ],
+    "soloBuffIds": [
+     "kl_c3_mult",
      "kl_jl_def",
      "lljdzx_p2",
      "lljdzx_p5a",
@@ -1910,7 +1938,24 @@
     ],
     "soloDmg": 104639.842,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1159.794,
+      "dmg": 104639.842,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "kl_jl_def",
+     "kl_pass_mult",
+     "lljdzx_p2",
+     "lljdzx_p5a",
+     "lljdzx_p5b",
+     "wp:珂莱塔:0",
+     "wp:珂莱塔:top:atk"
+    ],
+    "soloBuffIds": [
      "kl_jl_def",
      "kl_pass_mult",
      "lljdzx_p2",

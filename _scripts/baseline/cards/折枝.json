@@ -5,11 +5,11 @@
  "canonKey": "zhe",
  "elem": "冷凝",
  "role": "副C",
- "generatedAt": "2026-12-04T15:15:54.856Z",
+ "generatedAt": "2026-12-04T18:13:08.102Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1419,12 +1419,25 @@
     ],
     "soloDmg": 6348.013,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 132.61,
+      "dmg": 6348.013,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "nybs_own_凌阳",
      "wp:凌阳:0",
      "wp:凌阳:top:er",
      "zhe_yy_deep",
      "zhe_yy_skdeep"
+    ],
+    "soloBuffIds": [
+     "nybs_own_凌阳",
+     "wp:凌阳:0",
+     "wp:凌阳:top:er"
     ],
     "ratio": 1.450000024,
     "compare": "ratio-range",
@@ -1832,12 +1845,25 @@
     ],
     "soloDmg": 2743.705,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 59.65,
+      "dmg": 2743.705,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "nybs_own_凌阳",
      "wp:凌阳:1",
      "wp:凌阳:top:er",
      "zhe_yy_deep",
      "zhe_yy_skdeep"
+    ],
+    "soloBuffIds": [
+     "nybs_own_凌阳",
+     "wp:凌阳:1",
+     "wp:凌阳:top:er"
     ],
     "ratio": 1.2,
     "compare": "ratio-range",
@@ -2069,6 +2095,14 @@
     ],
     "soloDmg": 12859.791,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 298.22,
+      "dmg": 12859.791,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "gtgzzq_p2",
      "st_zhe_pass2",
@@ -2076,6 +2110,11 @@
      "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
+    ],
+    "soloBuffIds": [
+     "gtgzzq_p2",
+     "st_zhe_pass2",
+     "wp:zhe:top:atk"
     ],
     "ratio": 1.204601381,
     "compare": "ratio-range",
@@ -2307,6 +2346,14 @@
     ],
     "soloDmg": 13323.821,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 295.26,
+      "dmg": 13323.821,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "gtgzzq_p2",
      "st_zhe_pass2",
@@ -2314,6 +2361,11 @@
      "wp_dyn_on_折枝",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
+    ],
+    "soloBuffIds": [
+     "gtgzzq_p2",
+     "st_zhe_pass2",
+     "wp:zhe:top:atk"
     ],
     "ratio": 1.023911159,
     "compare": "ratio-range",

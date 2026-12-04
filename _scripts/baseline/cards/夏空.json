@@ -5,11 +5,11 @@
  "canonKey": "夏空",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-12-04T15:15:53.810Z",
+ "generatedAt": "2026-12-04T18:13:07.020Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1472,12 +1472,27 @@
     ],
     "soloDmg": 5170.12,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 4.78,
+      "dmg": 5170.12,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "lyjs_p5a",
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
      "xk_yinlv_elem",
+     "ydrgzl_p5a",
+     "ydrgzl_p5b"
+    ],
+    "soloBuffIds": [
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct",
      "ydrgzl_p5a",
      "ydrgzl_p5b"
     ],
@@ -1884,11 +1899,24 @@
     ],
     "soloDmg": 3250.281,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 4.78,
+      "dmg": 3250.281,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:卡提希娅:0",
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct",
      "xk_outro_fsdeep"
+    ],
+    "soloBuffIds": [
+     "wp:卡提希娅:0",
+     "wp:卡提希娅:top:deep",
+     "wp:卡提希娅:top:hpPct"
     ],
     "ratio": 1,
     "compare": "ratio-exact",

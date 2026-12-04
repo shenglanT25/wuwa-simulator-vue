@@ -5,11 +5,11 @@
  "canonKey": "维里奈",
  "elem": "衍射",
  "role": "辅助（治疗+",
- "generatedAt": "2026-12-04T15:15:55.880Z",
+ "generatedAt": "2026-12-04T18:13:09.305Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1382,9 +1382,22 @@
     ],
     "soloDmg": 5228.334,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 162.37,
+      "dmg": 5228.334,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wln_pass_atk",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ],
+    "soloBuffIds": [
      "wln_pass_atk",
      "wp:维里奈:0",
      "wp:维里奈:top:er"
@@ -1790,9 +1803,21 @@
     ],
     "soloDmg": 870.88,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 37.86,
+      "dmg": 870.88,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wp:维里奈:0",
+     "wp:维里奈:top:er"
+    ],
+    "soloBuffIds": [
      "wp:维里奈:0",
      "wp:维里奈:top:er"
     ],

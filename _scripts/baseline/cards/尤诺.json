@@ -5,11 +5,11 @@
  "canonKey": "尤诺",
  "elem": "气动",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-04T15:15:53.754Z",
+ "generatedAt": "2026-12-04T18:13:06.965Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1213,12 +1213,26 @@
     ],
     "soloDmg": 13517.037,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 126.45,
+      "dmg": 13517.037,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ch__3_deep_16",
      "wp:尤诺:0",
      "wp:尤诺:1",
      "wp:尤诺:top:atk",
      "yn_c1_deep"
+    ],
+    "soloBuffIds": [
+     "ch__3_deep_16",
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk"
     ],
     "ratio": 1.121212141,
     "compare": "ratio-range",
@@ -1456,6 +1470,14 @@
     ],
     "soloDmg": 46989.475,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 439.58,
+      "dmg": 46989.475,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "auto_shield_尤诺",
      "ch__3_deep_16",
@@ -1465,6 +1487,12 @@
      "wp:尤诺:1",
      "wp:尤诺:top:atk",
      "yn_c1_deep"
+    ],
+    "soloBuffIds": [
+     "ch__3_deep_16",
+     "wp:尤诺:0",
+     "wp:尤诺:1",
+     "wp:尤诺:top:atk"
     ],
     "ratio": 1.164243099,
     "compare": "ratio-range",

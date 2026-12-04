@@ -5,11 +5,11 @@
  "canonKey": "灯灯",
  "elem": "导电",
  "role": "主C/副C（",
- "generatedAt": "2026-12-04T15:15:54.791Z",
+ "generatedAt": "2026-12-04T18:13:08.033Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1373,8 +1373,21 @@
     ],
     "soloDmg": 4643.771,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 125.26,
+      "dmg": 4643.771,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "dd_out_deep",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
+    "soloBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk"
@@ -1782,8 +1795,21 @@
     ],
     "soloDmg": 1032.947,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 29.53,
+      "dmg": 1032.947,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "dd_out_deep",
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ],
+    "soloBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk"
@@ -2015,10 +2041,21 @@
     ],
     "soloDmg": 3982.414,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 95.43,
+      "dmg": 3982.414,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ckml_p5b_灯灯",
      "dd_t_atk",
      "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ],
+    "soloBuffIds": [
      "wp:灯灯:top:er"
     ],
     "ratio": 1.122055618,

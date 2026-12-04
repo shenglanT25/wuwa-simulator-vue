@@ -5,11 +5,11 @@
  "canonKey": "秋水",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-12-04T15:15:55.193Z",
+ "generatedAt": "2026-12-04T18:13:08.457Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1376,11 +1376,27 @@
     ],
     "soloDmg": 18762.786,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.62,
+      "dmg": 18762.786,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ch__2_atk_77",
      "ch__5_elem_78",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "qingyun_p2",
+     "qs_c6_crit",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ],
+    "soloBuffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
      "qingyun_p2",
      "qs_c6_crit",
      "st_qs_c1",
@@ -1787,9 +1803,21 @@
     ],
     "soloDmg": 1762.714,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 35.79,
+      "dmg": 1762.714,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "qingyun_p2",
+     "wp:秋水:top:er"
+    ],
+    "soloBuffIds": [
      "qingyun_p2",
      "wp:秋水:top:er"
     ],

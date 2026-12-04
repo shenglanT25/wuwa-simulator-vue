@@ -5,11 +5,11 @@
  "canonKey": "丹瑾",
  "elem": "湮灭",
  "role": "主C（重击/",
- "generatedAt": "2026-12-04T15:15:55.547Z",
+ "generatedAt": "2026-12-04T18:13:08.837Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1341,10 +1341,22 @@
     ],
     "soloDmg": 23995.351,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 23995.351,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "chenri_p5_丹瑾",
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
+     "chenri_p5_丹瑾",
      "wp:丹瑾:top:er"
     ],
     "ratio": 1.50923581,
@@ -1748,9 +1760,21 @@
     ],
     "soloDmg": 5609.511,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 128.84,
+      "dmg": 5609.511,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ],
@@ -2155,9 +2179,21 @@
     ],
     "soloDmg": 23995.351,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 23995.351,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "chenri_p5_丹瑾",
      "qingyun_atk_散华",
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
+     "chenri_p5_丹瑾",
      "wp:丹瑾:top:er"
     ],
     "ratio": 1.093649141,
@@ -2561,7 +2597,18 @@
     ],
     "soloDmg": 21422.583,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 21422.583,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "wp:丹瑾:top:er"
     ],
     "ratio": 1,
@@ -2965,7 +3012,19 @@
     ],
     "soloDmg": 23995.351,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 23995.351,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "chenri_p5_丹瑾",
      "wp:丹瑾:top:er"
     ],
@@ -3370,7 +3429,19 @@
     ],
     "soloDmg": 5609.511,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 128.84,
+      "dmg": 5609.511,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ],
@@ -3960,7 +4031,21 @@
     ],
     "soloDmg": 5544.154,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 79.53,
+      "dmg": 5544.154,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "chenri_p5_坎特蕾拉",
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ],
+    "soloBuffIds": [
      "chenri_p5_坎特蕾拉",
      "wp:坎特蕾拉:0",
      "wp:坎特蕾拉:1",
@@ -4379,7 +4464,24 @@
     ],
     "soloDmg": 19125.548,
     "soloHits": 2,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 0,
+      "dmg": 0,
+      "auto": 0
+     },
+     {
+      "idx": 2,
+      "mult": 480,
+      "dmg": 19125.548,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "wp:丹瑾:top:er"
     ],
     "ratio": 1,
@@ -4789,11 +4891,24 @@
     ],
     "soloDmg": 4884.135,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 79.53,
+      "dmg": 4884.135,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:坎特蕾拉:0",
      "wp:坎特蕾拉:1",
      "wp:坎特蕾拉:top:atk",
      "yyynzw_p5_next"
+    ],
+    "soloBuffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
     ],
     "ratio": 1.067567543,
     "compare": "ratio-range",
@@ -5381,7 +5496,23 @@
     ],
     "soloDmg": 23295.968,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 264.42,
+      "dmg": 23295.968,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "chenri_p5_椿",
+     "chun_t_elem",
+     "chun_t_skill",
+     "wp:chun:0",
+     "wp:chun:top:atk",
+     "wp:chun:top:skill:普攻"
+    ],
+    "soloBuffIds": [
      "chenri_p5_椿",
      "chun_t_elem",
      "chun_t_skill",
@@ -5796,7 +5927,20 @@
     ],
     "soloDmg": 4884.135,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 79.53,
+      "dmg": 4884.135,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
+    ],
+    "soloBuffIds": [
      "wp:坎特蕾拉:0",
      "wp:坎特蕾拉:1",
      "wp:坎特蕾拉:top:atk"
@@ -6208,11 +6352,24 @@
     ],
     "soloDmg": 4884.135,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 79.53,
+      "dmg": 4884.135,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:坎特蕾拉:0",
      "wp:坎特蕾拉:1",
      "wp:坎特蕾拉:top:atk",
      "yyynzw_p5_next"
+    ],
+    "soloBuffIds": [
+     "wp:坎特蕾拉:0",
+     "wp:坎特蕾拉:1",
+     "wp:坎特蕾拉:top:atk"
     ],
     "ratio": 1.067567543,
     "compare": "ratio-range",
@@ -6615,7 +6772,18 @@
     ],
     "soloDmg": 21422.583,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 21422.583,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "wp:丹瑾:top:er"
     ],
     "ratio": 1,

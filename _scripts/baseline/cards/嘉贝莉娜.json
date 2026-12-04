@@ -5,11 +5,11 @@
  "canonKey": "嘉贝莉娜",
  "elem": "热熔",
  "role": "主C（重击+",
- "generatedAt": "2026-12-04T15:15:53.419Z",
+ "generatedAt": "2026-12-04T18:13:06.621Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1390,8 +1390,23 @@
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.63,
+      "dmg": 45871.189,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ch__4_elem_13",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_talent_elem"
+    ],
+    "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
@@ -1802,7 +1817,22 @@
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.63,
+      "dmg": 45871.189,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_talent_elem"
+    ],
+    "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
@@ -2064,6 +2094,14 @@
     ],
     "soloDmg": 21755.879,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 282.944,
+      "dmg": 21755.879,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "ch__4_elem_13",
      "fylmzy_p3b",
@@ -2071,6 +2109,16 @@
      "gbl_c1_cdm_dyn",
      "gbl_c6_deep_dyn",
      "gbl_nrs_atk",
+     "mu_11",
+     "mu_9",
+     "wp:嘉贝莉娜:0",
+     "wp:嘉贝莉娜:1",
+     "wp:嘉贝莉娜:2",
+     "wp:嘉贝莉娜:top:atk"
+    ],
+    "soloBuffIds": [
+     "fylmzy_p3b",
+     "fylmzy_p3c",
      "mu_11",
      "mu_9",
      "wp:嘉贝莉娜:0",

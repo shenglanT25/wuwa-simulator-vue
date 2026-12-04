@@ -5,11 +5,11 @@
  "canonKey": "da",
  "elem": "热熔",
  "role": "副C/辅",
- "generatedAt": "2026-12-04T15:15:56.558Z",
+ "generatedAt": "2026-12-04T18:13:10.297Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1585,8 +1585,23 @@
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.63,
+      "dmg": 45871.189,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "da_yy_jx_赞妮",
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_talent_elem"
+    ],
+    "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
@@ -1998,7 +2013,22 @@
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.63,
+      "dmg": 45871.189,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
+     "zan_set5_crit",
+     "zan_talent_elem"
+    ],
+    "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",

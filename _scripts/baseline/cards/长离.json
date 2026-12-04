@@ -5,11 +5,11 @@
  "canonKey": "长离",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:55.116Z",
+ "generatedAt": "2026-12-04T18:13:08.377Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1401,9 +1401,21 @@
     ],
     "soloDmg": 86659.177,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1666.03,
+      "dmg": 86659.177,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "cl_yy_elemdeep",
      "cl_yy_skdeep",
+     "jin_t_elem",
+     "wp:jin:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "jin_t_elem",
      "wp:jin:top:elem:ALL"
     ],
@@ -1810,9 +1822,22 @@
     ],
     "soloDmg": 12367.285,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 197.29,
+      "dmg": 12367.285,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "cl_yy_elemdeep",
      "cl_yy_skdeep",
+     "jin_t_elem",
+     "wp:jin:0",
+     "wp:jin:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "jin_t_elem",
      "wp:jin:0",
      "wp:jin:top:elem:ALL"
@@ -2046,8 +2071,21 @@
     ],
     "soloDmg": 49607.014,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 654.1,
+      "dmg": 49607.014,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "cl_r1_yanfei",
+     "rslg_p5_长离",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ],
+    "soloBuffIds": [
      "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"
@@ -2301,7 +2339,20 @@
     ],
     "soloDmg": 53203.028,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 5,
+      "mult": 654.1,
+      "dmg": 53203.028,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "rslg_p5_长离",
+     "wp:长离:0",
+     "wp:长离:top:atk"
+    ],
+    "soloBuffIds": [
      "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"

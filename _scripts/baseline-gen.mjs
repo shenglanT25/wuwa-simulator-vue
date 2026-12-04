@@ -5427,6 +5427,19 @@ const ROLES = [
                  { t: 35.0, chr: "穗穗", skill: "变1" }],
           why: "【近水纳天光】25 秒 ICD · **到期**半：e11(t=1.5) 之后 33.5 秒再打变1 ⇒ 冷却已过，"
             + "变1 必须同样吃满 crit+0.80/冷凝+2.40。与 nstgIcd 成对 ⇒ ICD 的两态都在卡上有数字。"
+        },
+        {
+          // ★ J-71：v504 的声明式附加触发此前只有 C559，没有卡级成对轴。
+          //    C2 门槛是 2 链；轴卡只许 0/1/3/6（C247），所以用 3 链「吃」↔1 链「不吃」，
+          //    不把 0 链冒充 C2 覆盖。两臂都保留菲比 z11 → a01，第三行穗穗 a01 确保事件链完整。
+          tag: "feiC2",
+          chains: [1, 3],
+          extraPanels: ["菲比"],
+          rows: [{ t: 1, chr: "菲比", skill: "z11" }, { t: 2, chr: "菲比", skill: "a01" },
+                 { t: 3, chr: "穗穗", skill: "a01" }],
+          why: "J-71 穗穗 C2 × 菲比声明式附加：菲比 z11 声明附加光噪 → 穗穗 C2 给触发者菲比爆伤 +50%/30s。"
+            + "3 链吃 / 1 链不吃成对；观测量是菲比 a01，且 ss_c2_cdm 必须只出现在 3 链卡。"
+            + "第三行穗穗 a01 不参与比例，只保持与 C559 相同的事件链。"
         }
       ]
     }
@@ -5461,7 +5474,7 @@ function numPaths(obj, prefix, out) {
       // ★ v465：`targetBuffIds`（对比卡「吃/中侧」账本）与 `buffIds` 同型 —— 此前只有后者被登记，
       //   于是「数字一位没动、只有账本多一条」的对比卡（本批 桃祈 a11 / 渊武 e21 / 白芷 e1 三张）
       //   在 `manifest.relock.oldValues` 里**查不到任何 from→to**（D177「存/判/记三处同批」的「记」漏了一格）。
-      if ((k === "buffIds" || k === "targetBuffIds") && Array.isArray(obj[k])) { out[prefix ? prefix + "." + k : k] = obj[k].join("/"); continue; }
+      if ((k === "buffIds" || k === "targetBuffIds" || k === "soloBuffIds") && Array.isArray(obj[k])) { out[prefix ? prefix + "." + k : k] = obj[k].join("/"); continue; }
       numPaths(obj[k], prefix ? prefix + "." + k : k, out);
     }
   }
@@ -5769,6 +5782,31 @@ const DERIVE_LOCKS = {
       rows: [{ t: 0.5, skill: "a04" }, { t: 1.0, skill: "a04" }, { t: 2.0, skill: "z51" }],
       why: "对照组（v590）：行与 `z51pre` 逐行相同、把套装换成 `none`（无套装 ⇒ 真·完整惰性）⇒ "
         + "z51 那一行**一条 mlhy_p3 都不该有**；与 z51pre 的比值就是套装 p3 的收益（攻+20% 与 解放加深+30% 的合成）"
+    }, {
+      // ★ J-71：有限血多怪卡。A 的血量由同面板单发实测校准到「两次 a04 不死、z51 必死」：
+      //   floor((2×10127.57985362555 + 131222.17560773334)/2) = 75738。
+      //   B 用 1e9 有限血保证一直是活怪；两臂都是有限血两怪，唯一差别是 A 是否在 z51 被击败。
+      tag: "multiKill",
+      chains: [0],
+      setOverride: { "秧秧·玄翎": "mlhy" },
+      monsters: [{ hp: 75738, name: "A" }, { hp: 1000000000, name: "B" }],
+      monMode: 0,
+      rows: [{ t: 0.5, skill: "a04" }, { t: 1.5, skill: "a04" },
+             { t: 2.5, skill: "z51" }, { t: 3.5, skill: "a04" }],
+      why: "J-71 有限血多怪·转火臂：A=75738（同面板校准，两次 a04 后仍活、z51 单发击杀）→ B=1e9。"
+        + "z51 后必须记录 1 次 kill、1 次 switch、1 次 clear；B 的 a04 因目标层数已清而回到单层伤害。"
+        + "mlhy 本击窗与羽誓层数仍走生产规则；expect.mon 同时守队列、击杀、转火和清层。"
+    }, {
+      tag: "multiNoKill",
+      chains: [0],
+      setOverride: { "秧秧·玄翎": "mlhy" },
+      monsters: [{ hp: 1000000000, name: "A" }, { hp: 1000000000, name: "B" }],
+      monMode: 0,
+      rows: [{ t: 0.5, skill: "a04" }, { t: 1.5, skill: "a04" },
+             { t: 2.5, skill: "z51" }, { t: 3.5, skill: "a04" }],
+      why: "J-71 有限血多怪·不转火对照：与 multiKill 逐行相同，只把 A 提到 1e9（z51 不打死）。"
+        + "必须 0 kill / 0 switch / 0 clear；最后一发 a04 仍打在已补满的 A 上，stateSnap=3。"
+        + "与 multiKill 成对，差值只能来自转火清层，不是套装或链号。"
     }],
     why: "覆盖「配装通路」（SET_BY_ELEM：湮灭→mlhy）—— 额外出一张配装通路轴，让卡看得见那条通路的账本变化；" +
       "并补一条 e01→e11 的 C1 链数门轴（链 0 / 链 1 对照）"
@@ -6376,10 +6414,9 @@ for (const role of ALL_ROLES) {
       soloAxis: comp.soloAxis,
       expect: {
         targetDmg: w.dmg, targetHits: w.hits, targetParts: w.parts,
-        soloDmg: s.dmg, soloHits: s.hits,
-        // ★ v446：吃/中侧 buff 账本（summarize 已去重排序）。对照侧 soloParts/soloBuffIds 本批不做 ——
-        //   卡上无该字段，启用要重写 137 张 comp 卡，属单独一刀（v444 §1.4-④；relockDiff 对新增路径不登记，不会造假漂移）。
-        targetBuffIds: w.buffIds,
+        soloDmg: s.dmg, soloHits: s.hits, soloParts: s.parts,
+        // ★ 对照侧与吃/中侧同一口径：完整数组（去重排序），逐段按 idx + eq3(dmg) 硬判。
+        targetBuffIds: w.buffIds, soloBuffIds: s.buffIds,
         ratio,
         compare: comp.expectExact != null ? "ratio-exact" : "ratio-range",
         expectExact: comp.expectExact != null ? comp.expectExact : null,
@@ -6506,7 +6543,9 @@ for (const role of ALL_ROLES) {
     for (const c of exChains) {
       if (ex.echoPath) eng.useEchoConfig(key); else eng.installPanels(exAll);
       eng.setChain(key, c);
-      const rot = eng.runAxis(exRows.map(fullRow));
+      const monOpts = Array.isArray(ex.monsters) && ex.monsters.length
+        ? { monsters: ex.monsters, monMode: ex.monMode || 0 } : null;
+      const rot = eng.runAxis(exRows.map(fullRow), monOpts);
       const card = {
         schema: "ww-baseline/1",
         id: `rotation/${cn}@c${c}${exTag}`,
@@ -6515,6 +6554,7 @@ for (const role of ALL_ROLES) {
           ? [{ chr: cn, spec: exSpecBase, specFrom: "echoConfig", specAtGen: echoCfg }]
           : [{ chr: cn, spec: exSpecBase }].concat(exPanels.map((s) => ({ chr: s.key, spec: s }))),
         rows: exRows,
+        ...(monOpts ? { monsters: ex.monsters, monMode: ex.monMode || 0 } : {}),
         why: ex.why || (ex.echoPath
           ? `配装通路覆盖轴（链 ${c}）—— 面板取**引擎自己的配装通路**（配装源表手写行 / SET_BY_ELEM 自动配置：${echoCfg.set}），不是官方推荐 spec`
           : `附加输出轴（链 ${c}）—— 专门守「只在链 ${c} 才出现的机制窗口」`),
@@ -6523,7 +6563,8 @@ for (const role of ALL_ROLES) {
           cumRaw: +rot.cum.toFixed(3),
           hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3), buffIds: [...new Set(h.buffIds || [])].sort() })),
           hitCount: rot.hits.length,
-          effTotal: +(rot.effTotal || 0).toFixed(3)
+          effTotal: +(rot.effTotal || 0).toFixed(3),
+          ...(monOpts ? { mon: rot.mon } : {})
         },
         verified: "pending",
         verifyNote: "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。"

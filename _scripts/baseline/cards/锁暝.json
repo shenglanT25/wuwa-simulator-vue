@@ -5,11 +5,11 @@
  "canonKey": "锁暝",
  "elem": "导电",
  "role": "副C（同奏体",
- "generatedAt": "2026-12-04T15:15:53.260Z",
+ "generatedAt": "2026-12-04T18:13:06.459Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1274,7 +1274,21 @@
     ],
     "soloDmg": 114052.825,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1551.41,
+      "dmg": 114052.825,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ],
+    "soloBuffIds": [
      "wp:锁暝:0",
      "wp:锁暝:1",
      "wp:锁暝:top:atk",
@@ -1507,9 +1521,24 @@
     ],
     "soloDmg": 133302.247,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 1551.41,
+      "dmg": 133302.247,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "suo_c2_cdm",
      "suo_c3_deep",
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ],
+    "soloBuffIds": [
+     "suo_c2_cdm",
      "wp:锁暝:0",
      "wp:锁暝:1",
      "wp:锁暝:top:atk",
@@ -1742,9 +1771,26 @@
     ],
     "soloDmg": 216361.486,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 2327.115,
+      "dmg": 216361.486,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "suo_c2_cdm",
      "suo_c3_deep",
+     "suo_c4_atk",
+     "suo_c6_a10",
+     "wp:锁暝:0",
+     "wp:锁暝:1",
+     "wp:锁暝:top:atk",
+     "wp:锁暝:top:elem:导电"
+    ],
+    "soloBuffIds": [
+     "suo_c2_cdm",
      "suo_c4_atk",
      "suo_c6_a10",
      "wp:锁暝:0",
@@ -2152,6 +2198,14 @@
     ],
     "soloDmg": 147501.537,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 2012.67,
+      "dmg": 147501.537,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "suo_outro_elem",
      "wp:心:0",
@@ -2159,6 +2213,12 @@
      "wp:心:2",
      "wp:心:top:elem:ALL",
      "wp:锁暝:0"
+    ],
+    "soloBuffIds": [
+     "wp:心:0",
+     "wp:心:1",
+     "wp:心:2",
+     "wp:心:top:elem:ALL"
     ],
     "ratio": 1.217929668,
     "compare": "ratio-range",
@@ -2561,12 +2621,27 @@
     ],
     "soloDmg": 45871.189,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 397.63,
+      "dmg": 45871.189,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "suo_outro_elem",
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
      "wp:锁暝:0",
+     "zan_set5_crit",
+     "zan_talent_elem"
+    ],
+    "soloBuffIds": [
+     "wp:zan:0",
+     "wp:zan:1",
+     "wp:zan:top:atk",
      "zan_set5_crit",
      "zan_talent_elem"
     ],
@@ -2976,7 +3051,21 @@
     ],
     "soloDmg": 5177.862,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 100,
+      "dmg": 5177.862,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "wp:心:0",
+     "wp:心:1",
+     "wp:心:2",
+     "wp:心:top:elem:ALL"
+    ],
+    "soloBuffIds": [
      "wp:心:0",
      "wp:心:1",
      "wp:心:2",

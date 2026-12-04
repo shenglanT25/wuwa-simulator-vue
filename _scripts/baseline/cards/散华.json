@@ -5,11 +5,11 @@
  "canonKey": "散华",
  "elem": "冷凝",
  "role": "主C（重击/",
- "generatedAt": "2026-12-04T15:15:56.133Z",
+ "generatedAt": "2026-12-04T18:13:09.674Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1329,9 +1329,21 @@
     ],
     "soloDmg": 5552.493,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 111.35,
+      "dmg": 5552.493,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "qingyun_p2",
+     "wp:散华:top:er"
+    ],
+    "soloBuffIds": [
      "qingyun_p2",
      "wp:散华:top:er"
     ],
@@ -1736,9 +1748,22 @@
     ],
     "soloDmg": 15078.923,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 359.85,
+      "dmg": 15078.923,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mtf_outro_hv",
      "qingyun_atk_莫特斐",
+     "qingyun_p2",
+     "wp:散华:0",
+     "wp:散华:top:er"
+    ],
+    "soloBuffIds": [
      "qingyun_p2",
      "wp:散华:0",
      "wp:散华:top:er"
@@ -2146,9 +2171,20 @@
     ],
     "soloDmg": 7922.758,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 198.84,
+      "dmg": 7922.758,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:丹瑾:top:er",
      "ygyczy_p5_next_散华"
+    ],
+    "soloBuffIds": [
+     "wp:丹瑾:top:er"
     ],
     "ratio": 1.074919365,
     "compare": "ratio-range",
@@ -2553,9 +2589,20 @@
     ],
     "soloDmg": 7922.758,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 198.84,
+      "dmg": 7922.758,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:丹瑾:top:er",
      "ygyczy_p5_next_散华"
+    ],
+    "soloBuffIds": [
+     "wp:丹瑾:top:er"
     ],
     "ratio": 1.124865482,
     "compare": "ratio-range",
@@ -2960,9 +3007,20 @@
     ],
     "soloDmg": 7922.758,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 198.84,
+      "dmg": 7922.758,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "wp:丹瑾:top:er",
      "ygyczy_p5_next_散华"
+    ],
+    "soloBuffIds": [
+     "wp:丹瑾:top:er"
     ],
     "ratio": 1.124865482,
     "compare": "ratio-range",
@@ -3377,7 +3435,19 @@
     ],
     "soloDmg": 23995.351,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 23995.351,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:top:er"
+    ],
+    "soloBuffIds": [
      "chenri_p5_丹瑾",
      "wp:丹瑾:top:er"
     ],
@@ -3789,10 +3859,22 @@
     ],
     "soloDmg": 23995.351,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 417.55,
+      "dmg": 23995.351,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "chenri_p5_丹瑾",
      "wp:丹瑾:top:er",
      "ygyczy_p5_next_散华"
+    ],
+    "soloBuffIds": [
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:top:er"
     ],
     "ratio": 1.074919304,
     "compare": "ratio-range",

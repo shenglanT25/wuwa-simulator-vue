@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-导电",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:56.279Z",
+ "generatedAt": "2026-12-04T18:13:09.886Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1154,8 +1154,20 @@
     ],
     "soloDmg": 9415.782,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 200.4,
+      "dmg": 9415.782,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mce_pass_guishu",
+     "wp:漂泊者-导电:0",
+     "wp:漂泊者-导电:top:er"
+    ],
+    "soloBuffIds": [
      "wp:漂泊者-导电:0",
      "wp:漂泊者-导电:top:er"
     ],
@@ -1572,10 +1584,25 @@
     ],
     "soloDmg": 8466.932,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 2,
+      "mult": 187.88,
+      "dmg": 8466.932,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "fei_echo_elem",
      "fei_pass_dyn",
      "mce_yy_diemi_deep",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ],
+    "soloBuffIds": [
+     "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"

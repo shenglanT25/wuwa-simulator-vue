@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-湮灭",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-12-04T15:15:56.419Z",
+ "generatedAt": "2026-12-04T18:13:10.094Z",
  "engine": {
-  "git": "f568866",
+  "git": "5b1b8d5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7341e3e9b4cd9b79de4a9d92ac5c30c7509513fb71fa111c97781d646080f924",
+  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
@@ -1181,8 +1181,20 @@
     ],
     "soloDmg": 2436.539,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 56.37,
+      "dmg": 2436.539,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
      "mch_pass_biange",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:top:er"
+    ],
+    "soloBuffIds": [
      "st_mch_longyin",
      "wp:漂泊者-湮灭:top:er"
     ],
@@ -1408,7 +1420,20 @@
     ],
     "soloDmg": 2436.539,
     "soloHits": 1,
+    "soloParts": [
+     {
+      "idx": 1,
+      "mult": 56.37,
+      "dmg": 2436.539,
+      "auto": 0
+     }
+    ],
     "targetBuffIds": [
+     "ch__1_skill_62",
+     "st_mch_longyin",
+     "wp:漂泊者-湮灭:top:er"
+    ],
+    "soloBuffIds": [
      "ch__1_skill_62",
      "st_mch_longyin",
      "wp:漂泊者-湮灭:top:er"
