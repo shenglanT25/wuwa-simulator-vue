@@ -229,6 +229,45 @@ test('J-117 蛰幻协同单段倍率在 Vue 轴行覆盖，默认、20 与 0 均
   const plain = rotation.rows.value[0]
   assert.equal(rotation.inspectSettings(0).settings.coopFollowUpCount, 0)
   const before = team.current.value
-  assert.match(rotation.applyRowOverrides(plain.key, { coopMult: '20' }), /没有协同追加段/)
+  assert.match(rotation.applyRowOverrides(plain.key, { coopMult: '20' }), /没有协同段/)
   assert.equal(team.current.value, before)
+})
+
+test('J-117 逐浪前三次协同段在 Vue 轴行覆盖，118.3 大段保持非协同', async t => {
+  const team = createTeamStore()
+  const input = { version: 1, team: { main: '坎特蕾拉', sub1: null, sub2: null }, rows: [
+    { t: 1, chr: '坎特蕾拉', skill: '变11', mult: null, times: 1, res: 0 },
+  ] }
+  assert.ok(team.restoreInput(input), team.error.value)
+  const rotation = createRotationStore(team)
+  const row = rotation.rows.value[0]
+  const hits = () => team.current.value.result.hits.filter(hit => hit.sid === '变11')
+  const coops = () => hits().filter(hit => hit.coop)
+  const body = () => hits().find(hit => hit.segmentIndex === 3)
+  const settings = rotation.inspectSettings(0).settings
+  assert.equal(settings.coopFollowUpCount, 3)
+  assert.equal(settings.coopDefaultMult, 16.9)
+  assert.equal(hits().length, 4)
+  assert.deepEqual(coops().map(hit => hit.mult), [16.9, 16.9, 16.9])
+  assert.equal(body().mult, 118.3)
+  assert.equal(body().coop, false)
+  const bodyDamage = body().dmg
+  t.diagnostic(`逐浪默认：协同 ${coops().map(hit => hit.mult).join('/')}，大段 ${body().mult}%、coop=${body().coop}`)
+
+  assert.equal(rotation.applyRowOverrides(row.key, { coopMult: '20' }), '')
+  assert.equal(hits().length, 4)
+  assert.deepEqual(coops().map(hit => hit.mult), [20, 20, 20])
+  assert.equal(body().dmg, bodyDamage)
+  assert.equal(body().coop, false)
+
+  assert.equal(rotation.applyRowOverrides(row.key, { coopMult: '0' }), '')
+  assert.equal(hits().length, 4)
+  assert.deepEqual(coops().map(hit => hit.mult), [0, 0, 0])
+  assert.ok(coops().every(hit => hit.dmg === 0))
+  assert.equal(body().dmg, bodyDamage)
+  assert.equal(body().coop, false)
+
+  assert.equal(rotation.applyRowOverrides(row.key, { coopMult: '' }), '')
+  assert.equal(team.current.value.input.rows[0].coopMult, null)
+  assert.deepEqual(coops().map(hit => hit.mult), [16.9, 16.9, 16.9])
 })

@@ -48,7 +48,7 @@ export function observeBlaze({ replace, before, after }) {
   after(convert, `
     if (_blazePool) _blaze.conversions.push({ effect: eff, layers: st, gained: _blazePool.yan - _blazeBefore });`)
 
-  before('const r = (_execOK && _moOK)', `
+  before('          r = (_execOK && _moOK)', `
     if (_blaze) {
       _blaze.before = _blaze.after = _blaze.afterRules = _blazeState.res.yan;
       if (_hitOpts.mech) _hitOpts.mech.blazeTrace = _blaze;

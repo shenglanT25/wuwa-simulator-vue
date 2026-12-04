@@ -94,7 +94,7 @@ function submit() {
             <ResourceAutoReadout v-if="(draft.spend ?? row.spend ?? '') === ''" />
           </label>
         </div>
-        <p v-if="settings.coopFollowUpCount">协同单段倍率仅覆盖本行追加的 {{ settings.coopFollowUpCount }} 次协同攻击，不改变本体倍率。默认值为玩家口径、非官方确认值；留空恢复默认，0 表示协同单段伤害为 0。</p>
+        <p v-if="settings.coopFollowUpCount">协同单段倍率仅覆盖本行的 {{ settings.coopFollowUpCount }} 个协同段，不改变非协同本体倍率。默认值为玩家口径、非官方确认值；留空恢复默认，0 表示协同单段伤害为 0。</p>
         <TrackedResource v-if="settings.trackedResource" :rule="settings.trackedResource" :record="settings.resourceRecord"
           :overrides="trackedEdits" @change="(key, value) => (draft.resourceOverrides ??= {})[key] = value" />
         <p v-else-if="resource.shaoguang">自动沿用本轴累积。手填 1–{{ resource.cap }} 层会替换当时的累积，再按手填量计入倍率并扣除。留空或填 0 恢复自动。此技能不读取「消耗」列。</p>

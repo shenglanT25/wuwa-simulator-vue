@@ -7,6 +7,8 @@ export const rowOverridesSource = String.raw`
       const row = input.rows[index];
       const skill = skillDef(row.chr, row.skill);
       const coopFollowUps = (skill.followUp || []).filter(fu => skillDef(row.chr, fu.skill)?.coop);
+      const coopSegmentCount = (skill.coopSegments || []).length;
+      const coopCount = coopSegmentCount || coopFollowUps.length;
       const hits = result.rows[index].hitIndexes.map(i => result.hits[i]);
       const states = rowBuffStates(row);
       const buffs = rowBuffCandidates(row, result, hits);
@@ -20,8 +22,9 @@ export const rowOverridesSource = String.raw`
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
         mult: skill.mult,
-        coopFollowUpCount: coopFollowUps.length,
-        coopDefaultMult: coopFollowUps.length ? skillDef(row.chr, coopFollowUps[0].skill).mult : null,
+        coopFollowUpCount: coopCount,
+        coopDefaultMult: coopSegmentCount ? skill.hitMults[skill.coopSegments[0]]
+          : (coopFollowUps.length ? skillDef(row.chr, coopFollowUps[0].skill).mult : null),
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
           cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze, blazeMult: blaze && !!skill.resPerPoint,
@@ -48,8 +51,9 @@ export const rowOverridesSource = String.raw`
       const integer = value => Math.max(0, Math.trunc(value));
       for (const field of ['mult', 'coopMult', 'times', 'res', 'spend', 'pre']) {
         if (!Object.hasOwn(draft, field)) continue;
-        if (field === 'coopMult' && !(skill.followUp || []).some(fu => skillDef(row.chr, fu.skill)?.coop))
-          throw new RangeError('本动作没有协同追加段，不能手填协同单段倍率');
+        if (field === 'coopMult' && !(skill.coopSegments || []).length
+          && !(skill.followUp || []).some(fu => skillDef(row.chr, fu.skill)?.coop))
+          throw new RangeError('本动作没有协同段，不能手填协同单段倍率');
         const text = String(draft[field] ?? '').trim();
         const value = Number(text);
         if (!Number.isFinite(value) || value < 0) throw new RangeError('行设置需要非负有限数值');

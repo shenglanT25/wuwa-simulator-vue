@@ -7572,8 +7572,11 @@
       /* ★ v594（112 号 J-116）：**段级协同** —— `opts.coop` 由 append 规格（`append.coop:true`）透传。
          协同的唯一口径仍是「原文逐字写了『协同攻击』」，这里只把「哪一段算协同」下沉到**段级**：
          卡卡罗 C6 的 2 个猎杀影「进行协同攻击」而**死告本体 `z21` 不是** ⇒ 把 `coop` 标在技能条上
-         会让本体也吃协同加成（全库唯一的段级用例；缺省 `opts.coop` 不写 = 老口径，一位不变）。 */
-      const _coopHit = !!(sd.coop || (opts && opts.coop));
+         会让本体也吃协同加成（全库唯一的段级用例；缺省 `opts.coop` 不写 = 老口径，一位不变）。
+         ★ J-117（lane-k）：`opts.coopOverride` 是「同一技能条内逐段覆盖」的更高优先级判据
+         （坎特蕾拉 变11 前 3 段协同 / 118.3% 大段非协同）；非混合技能走 `sd.coop` 或段级 `opts.coop`。 */
+      const _coopHit = !!(opts && opts.coopOverride != null
+        ? opts.coopOverride : (sd.coop || (opts && opts.coop)));
       /* 乘区累加器（后面按这个顺序结算，改公式先认变量）
          atkPct 攻击%      dmg 全伤增伤    elem 属性增伤    skillType 技能类型增伤
          deep 全伤加深       elemdeep 属性加深  skilldeep 技能加深（效应加深见 effectdeep）
@@ -7743,6 +7746,8 @@
         //   其他同族（坎特蕾拉 `mq1`、维里奈 `r2`、忌炎 长枪、锁暝 雷痕、心 飞阙、渊武 雷之楔）留在 112 号待核。
         //   ★ v594（112 号 J-116）：判据收成 `_coopHit` = `sd.coop` 或**段级** `opts.coop`（append 规格透传）——
         //     卡卡罗 C6 的猎杀影两段是协同、死告本体不是，同一技能条下只能按段判。
+        //   ★ J-117（lane-k）：`opts.coopOverride` 逐段覆盖也收进同一个判据（唯一出处 = 上面的 `_coopHit`，
+        //     不在消费点再写一遍 —— 两处判据会分叉）。
         if (b.onlyCoop && !_coopHit) continue;
         // ★ v585（112 号 J-112）：概率窗条目 —— 「本击窗开着的概率」为 0 ⇒ **当作没有这条**
         //   （否则零值条目仍会 push 进 `appliedBuffIds`，全库每张卡的 buff 账本都平白多一条 id；
@@ -8009,9 +8014,14 @@
       //   万方法则倍率被 C6 放大 76% 后这 6 段要跟着放大；延奏【链式】追击要跟着 C5 的 +222%。
       //   不带该开关时行为与以前**逐位一致**（override 直接生效，不看倍率乘区）。
       const _ovBase = (multOverride != null && multOverride >= 0);
-      const mult = (_ovBase
-        ? ((opts && opts.overrideIsBase) ? multOverride * (1 + multBoost) : multOverride)
-        : (sd.mult * (1 + multBoost) + multAdd)) + _resAdd
+      // ★ J-117：混合协同技能按数据段逐次结算。segmentBase 是本段基础倍率，仍吃 multBoost；
+      //   加性 multAdd 只在末段加一次，保证 Σ段倍率与原技能总倍率的算式一致。
+      const _segBase = (opts && opts.segmentBase != null) ? Number(opts.segmentBase) : null;
+      const mult = (_segBase != null
+        ? (_segBase * (1 + multBoost) + (opts.segmentAddOnce ? multAdd : 0))
+        : (_ovBase
+          ? ((opts && opts.overrideIsBase) ? multOverride * (1 + multBoost) : multOverride)
+          : (sd.mult * (1 + multBoost) + multAdd))) + _resAdd
         + (defMult > 0 ? (defMult * ((cSelf.def || 0)) / atk) * 100 : 0);
       // 增伤区（属性增伤 + 技能类型增伤 + 全伤，内部加算）
       // noBuff（如景燃「潜影」）：游戏内「不受伤害加成影响」-> 跳过增伤/加深/易伤区
@@ -8483,7 +8493,7 @@
       var _evCoop = false;
       {
         var _sdCoop = (typeof skillDef === "function") ? (skillDef(ev.chr, ev.skill) || null) : null;
-        _evCoop = !!(_sdCoop && _sdCoop.coop);
+        _evCoop = !!(ev.coopOverride != null ? ev.coopOverride : (_sdCoop && _sdCoop.coop));
       }
       var _autoCoop = false;
       if (ev.auto) {
@@ -8512,6 +8522,8 @@
       }
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
+        // ★ J-117：混合技能逐协同段补触发时，只跑 onCoopHit，避免把本施放的非协同 buff 重复开窗。
+        if (ev._segmentCoopOnly && !b.onCoopHit) continue;
         // ★ v585：协同命中只驱动 `onCoopHit` 条目（其余条目在 auto 事件里一条都不许开窗）；
         //   反过来，`onCoopHit` 条目**只认协同命中**（普通施放不开窗 —— 原文的触发源就是「协同攻击命中」）。
         //   ★ v589：判据从 `_autoCoop` 换成 `_evCoop`（= `sd.coop`，见本函数开头）——
@@ -8592,6 +8604,7 @@
           ? _evSd.castTypes : [String((_evSd && _evSd.type) || "")];
         for (var _ebx of buffMap.values()) {
           if (!_ebx.ext) continue;
+          if (ev._segmentCoopOnly) continue;   // J-117：协同段补触发不重复延长本施放的窗口
           /* ★ v482（112 号 J-37）：三个 **opt-in** 收窄 + 一个「伤害类型」口径 —— 不写就与 v433 的武器口径
              （只认施放类型、不带归属/自延长/ICD）**逐位相同**，所以既有 `诸方玄枢` 那条一个数字都没动。
              · `own:true`   只有**受益者本人**造成这类伤害才延长（归属判据与 v474 同源：`instOf` + `chrSame`）。
@@ -9224,7 +9237,9 @@
         //   或 `ev.coop`（append 规格的**段级**声明，例：卡卡罗 C6 的 2 个猎杀影借 `z21` 的技能条，
         //   而原文「召唤2个猎杀影**进行协同攻击**」只针对猎杀影那两段 ⇒ 不能把 coop 标在死告本体上）。
         //   读者：【韶光】协同桶（`resAutoFlush`，J-114）与测试取证（`hits[].coop`）。
-        coop: !!(sd.coop || ev.coop),
+        //   ★ J-117（lane-k 集成）：`ev.coopOverride` 逐段覆盖优先（坎特蕾拉 变11 前 3 段协同 / 118.3% 大段否）
+        //   —— 与 `Engine.Damage.hit` 的 `_coopHit`、`TL.triggerBuffs` 的 `_evCoop` 同一优先级，三个消费点不许分叉。
+        coop: !!(ev.coopOverride != null ? ev.coopOverride : (sd.coop || ev.coop)),
         stateSnap: snap,
         dmg: r.dmgVal, cum: ledger.cum, detail: r, idx: ledger.hits.length + 1,
         buffs: _applied.map(function (b) { return b.name; }),
@@ -11016,15 +11031,56 @@
         //   ★ v417：判据改成唯一表 `DATA_SHIELD_GRANT`（`shieldSpecOf`），技能级 `shield` 字段已删除。
         const _sgNow = shieldSpecOf(ev.chr, ev.skill);
         if (_sgNow) nowActive.push({ id:"auto_shield_now", zone:"utility", state:"shield", value:0, name:"本技能护盾" });
-        const r = (_execOK && _moOK)
-          ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
-          : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
-        TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
+        // ★ J-117：同一技能内混合协同段与本体段（变11：3×16.9 协同 + 118.3 本体）。
+        //   原技能代码、总 mult=169、hitSegs=4 均不变；只在结算处按 hitMults 拆成 4 次独立命中，
+        //   以便前 3 段逐次触发 onCoopHit，且第 1 段不吃自己刚开的 p5b 概率窗。
+        const _splitSegs = !!(sd && Array.isArray(sd.hitMults) && Array.isArray(sd.coopSegments) && sd.coopSegments.length);
+        let r;
+        if (_splitSegs) {
+          const _coopSet = new Set(sd.coopSegments.map(Number));
+          const _scale = (ev.mult != null && sd.mult > 0) ? (Number(ev.mult) / sd.mult) : 1;
+          const _segCtx = { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects,
+            nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; },
+            resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; } };
+          for (let _si = 0; _si < sd.hitMults.length; _si++) {
+            const _isCoop = _coopSet.has(_si);
+            if (_isCoop && _execOK && _moOK) {
+              TL.triggerBuffs(Object.assign({}, ev, { coopOverride: true, _segmentCoopOnly: true }), _allBuffs, buffMap, _segCtx);
+              for (const _sb of buffMap.values()) {
+                if ((ev.t || 0) < _sb.start || (ev.t || 0) > _sb.end || _sb.gated) continue;
+                if (ev._offBuffIds && ev._offBuffIds.indexOf(_sb.id) >= 0) continue;
+                if (!nowActive.some(function (b) { return b.id === _sb.id; })) nowActive.push(_sb);
+              }
+            }
+            const _base = _isCoop && ev.coopMult != null && ev.coopMult !== ""
+              ? Number(ev.coopMult) : Number(sd.hitMults[_si]) * _scale;
+            const _segOpts = Object.assign({}, _hitOpts, {
+              coopOverride: _isCoop, segmentBase: _base, segmentAddOnce: _si === sd.hitMults.length - 1
+            });
+            const _sr = (_execOK && _moOK)
+              ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, null, ev.times, _resUse, _segOpts)
+              : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
+            TL.record(ledger, Object.assign({}, ev, { coopOverride: _isCoop }), sd, _sr, nowActive, targetState);
+            const _lh = ledger.hits[ledger.hits.length - 1];
+            _lh.coop = _isCoop;
+            _lh.segmentIndex = _si;
+            _lh.manual = { pre: _pre, flag: _flag };
+            if (_isCoop) {
+              _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(_sr && _sr.critRate) || 0), chr: chrCN(ev.chr) });
+            }
+            r = _sr;
+          }
+        } else {
+          r = (_execOK && _moOK)
+            ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
+            : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
+          TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
+        }
         // ★ v585（112 号 J-112）：协同命中入账（暴击率 = 本拍的 `critRate`；`CRIT_MODE="crit"` ⇒ 1）。
         //   位置 = 本拍命中**之后** ⇒ 本拍自己不参与自己的 `probWin`（Wu：本击不吃自己新开的窗）。
         //   ★ v589：随行记 `chr`（中文名）—— `probWinP` 按开窗者的 `instOf` 过滤，避免队友的协同暴击
         //     白抬本穿戴者那扇窗的概率（v582 时全库只有折枝一条 coop，这条泄漏结构上不可达；补齐同族后可达）。
-        if (sd && sd.coop) {
+        if (!_splitSegs && sd && sd.coop) {
           _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(r && r.critRate) || 0), chr: chrCN(ev.chr) });
         }
         ledger.hits[ledger.hits.length - 1].manual = { pre: _pre, flag: _flag };
@@ -12409,6 +12465,10 @@
           //     两套口径合拢。97 号的代理实验 + 本批实测：直伤 0 差异（资源只当门槛用），
           //     唯一变化是莫宁「相对动能」的显示值变大（29 → 见 101 号 §3）；两条预设基线一位没动。
           hitSegs: (Array.isArray(it.hits) && it.hits.length) ? it.hits.length : 1,
+          // ★ J-117：同一技能内混合协同段/本体段（坎特蕾拉 变11 = 3×16.9 协同 + 118.3 本体）。
+          //   只声明段索引；总 mult/hits 保持原值，引擎按 hitMults 逐段结算，协同段吃 coop 消费方。
+          hitMults: Array.isArray(it.hits) ? it.hits.slice() : null,
+          coopSegments: Array.isArray(it.coopSegments) ? it.coopSegments.slice() : null,
           harmBase: it.harmBase || 0,
           cost: it.cost || 0
         };
@@ -13868,7 +13928,9 @@
         const opts = skillOptionsFor(r.chr, r.skill);
         const sd = skillDef(r.chr, r.skill);
         const _coopFu = (sd.followUp || []).filter(f => (skillDef(r.chr, f.skill) || {}).coop);
-        const _coopDefault = _coopFu.length ? (skillDef(r.chr, _coopFu[0].skill) || {}).mult : null;
+        const _coopCount = (sd.coopSegments || []).length || _coopFu.length;
+        const _coopDefault = (sd.coopSegments || []).length
+          ? sd.hitMults[sd.coopSegments[0]] : (_coopFu.length ? (skillDef(r.chr, _coopFu[0].skill) || {}).mult : null);
         const cOpts = charOptions(r.chr);
         const _h = hitOfAxisRow(r, idx);            // 这一行的实际命中（含焰光/烈阳/光噪快照）
         const _mh = manualHintFor(r.chr, r.skill);
@@ -13893,11 +13955,11 @@
       <td><input type="number" step="0.01" min="0" value="${isCustom ? r.mult : ''}" placeholder="${sd.mult}"
            style="${isCustom ? "border-color:var(--gold);color:var(--gold)" : ""}" title="留空 = 用技能库默认倍率 ${sd.mult}%"
            onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));uiCell()">
-        ${_coopFu.length ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line,#28384b)">
+        ${_coopCount ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line,#28384b)">
           <label style="display:block;font-size:10px;color:var(--gold)">协同单段（%）
             <input type="number" step="0.01" min="0" id="axcm_${idx}" aria-label="协同单段倍率（%）" value="${r.coopMult == null ? '' : r.coopMult}" placeholder="${_coopDefault}"
               style="width:72px;font-size:11px;padding:2px 4px;${r.coopMult != null ? 'border-color:var(--gold);color:var(--gold)' : ''}"
-              title="本行追加的 ${_coopFu.length} 次协同攻击单段倍率；玩家默认 ${_coopDefault}%，非官方确认值；留空恢复默认，0 表示协同单段伤害为 0"
+              title="本行 ${_coopCount} 个协同段单段倍率；玩家默认 ${_coopDefault}%，非官方确认值；留空恢复默认，0 表示协同单段伤害为 0"
               onchange="axisState[${idx}].coopMult=(this.value.trim()===''?null:Math.max(0,parseFloat(this.value)||0));uiCell()">
           </label>
           <div style="font-size:9px;color:var(--txt3)">玩家默认/可手填；0=协同单段伤害为0</div>

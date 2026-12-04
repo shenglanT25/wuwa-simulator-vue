@@ -39221,13 +39221,12 @@ let c548 = false, n548 = "";
   } catch (e) { n645 = "ERR " + e.message; }
   add("C645", "forNext requireSkill变奏收件人与旧语义(J-47)", c645, n645);
   // ============================================================
-  //  C646 · J-117：坎特蕾拉【蛰幻】第3段追加 3 次协同攻击
-  //    Wu 2026-12-05 裁定：a23 保留现有 4×64.62%=258.48% 本体，额外追加 3 次协同；
-  //    每次默认 14.54% 是「玩家默认/可手填」，不是官方确认值；0 有明确语义（协同单段伤害=0）。
-  //    变11【逐浪】本批不动，等 Wu 确认是「现有 3 小段标协同」还是「额外加 3 发」。
-  //    判据：①形状（本体四段/三追随/a23c coop）/②默认逐击 3×14.54 /③手填覆盖且本体逐位不变 /
-  //          ④0 仍保留 3 个协同事件但伤害为 0 /⑤非协同本体不误标 /⑥高天共奏 p5a 三发全吃、
-  //          p5b 第一发不开自己的窗、后两发吃窗 /⑦原版轴行入口与 currentAxis 透传。
+  //  C646 · J-117：坎特蕾拉【蛰幻】3 次协同 +【逐浪】3 个协同段
+  //    Wu 2026-12-05 裁定：
+  //      a23  = 保留 4×64.62%=258.48% 本体，额外追加 3 次协同；14.54% 是玩家默认/可手填。
+  //      变11 = 保留现有 16.9%×3 + 118.3% 本体；前 3 段标 coop，大段不标；不额外加发。
+  //    判据：①形状 /②默认逐击 /③手填覆盖且本体逐位不变 /④0 仍保留协同段但伤害为 0 /
+  //          ⑤非协同本体不误标 /⑥高天共奏 p5a 与 p5b 消费 /⑦原版轴行入口与 currentAxis 透传。
   // ============================================================
   let c646 = false, n646 = "";
   try {
@@ -39236,68 +39235,79 @@ let c548 = false, n548 = "";
       var cfg = ECHO_CONFIG['坎特蕾拉'] = ECHO_CONFIG['坎特蕾拉'] || {};
       var oldSet = cfg.set, oldChain = cfg.chain, oldCrit = CRIT_MODE;
       function skill(code){ return (SKILLS['坎特蕾拉']||[]).filter(function(s){ return s.code===code; })[0] || null; }
-      function arm(coopMult, withValue){
-        var row = {t:1, chr:'坎特蕾拉', skill:'a23', mult:null, times:1, res:0, note:''};
+      function raw(code){ return ((window.DATA_SKILLS_DB||{})['坎特蕾拉']||[]).filter(function(s){return s.code===code;})[0] || null; }
+      function arm(sid, coopMult, withValue){
+        var row = {t:1, chr:'坎特蕾拉', skill:sid, mult:null, times:1, res:0, note:''};
         if (withValue) row.coopMult = coopMult;
         var r = runSimulation([row], null);
         return (r.hits||[]).map(function(h){ var d=h.detail||{}; return {
-          sid:h.sid, mult:h.mult, dmg:h.dmg, dm:d.dmgMult, buffs:h.buffIds||[]
+          sid:h.sid, mult:h.mult, dmg:h.dmg, dm:d.dmgMult, buffs:h.buffIds||[], coop:h.coop===true, seg:h.segmentIndex
         }; });
       }
-      cfg.set='none'; cfg.chain=0;
-      var body=skill('a23'), coop=skill('a23c');
-      var rawBody=((window.DATA_SKILLS_DB||{})['坎特蕾拉']||[]).filter(function(s){return s.code==='a23';})[0] || null;
-      var shape = body && coop && rawBody ? {
-        bodyMult:body.mult, bodyHits:rawBody.hits, bodySegs:body.hitSegs, bodyCoop:body.coop===true,
-        follow:(body.followUp||[]).map(function(f){return f.skill;}),
-        coopMult:coop.mult, coopFlag:coop.coop===true, coopName:coop.name, coopDesc:coop.desc
-      } : null;
-      var def=arm(null,false), ov=arm(20,true), zero=arm(0,true);
+      cfg.set='none'; cfg.chain=0; CRIT_MODE='expect';
+      var body=skill('a23'), coop=skill('a23c'), bian=skill('变11');
+      var a={shape:{bodyMult:body.mult, bodyHits:raw('a23').hits, bodySegs:body.hitSegs, bodyCoop:body.coop===true,
+        follow:(body.followUp||[]).map(function(f){return f.skill;}), coopMult:coop.mult, coopFlag:coop.coop===true,
+        coopName:coop.name, coopDesc:coop.desc}, def:arm('a23',null,false), ov:arm('a23',20,true), zero:arm('a23',0,true)};
+      var b={shape:{mult:bian.mult, hits:raw('变11').hits, segs:bian.hitSegs, coopSegments:bian.coopSegments, coop:bian.coop===true},
+        def:arm('变11',null,false), ov:arm('变11',20,true), zero:arm('变11',0,true)};
       cfg.set='gtgzzq'; CRIT_MODE='crit';
-      var consumer=arm(null,false);
+      a.consumer=arm('a23',null,false); b.consumer=arm('变11',null,false);
       cfg.set=oldSet; cfg.chain=oldChain; CRIT_MODE=oldCrit;
-      return JSON.stringify({shape:shape, def:def, ov:ov, zero:zero, consumer:consumer});
+      return JSON.stringify({a:a,b:b});
     })()`));
     const pick = (rows, sid) => rows.filter(h => h.sid === sid);
-    const body = pick(o646.def, 'a23'), defCoop = pick(o646.def, 'a23c');
-    const ovBody = pick(o646.ov, 'a23'), ovCoop = pick(o646.ov, 'a23c');
-    const zeroBody = pick(o646.zero, 'a23'), zeroCoop = pick(o646.zero, 'a23c');
-    const cBody = pick(o646.consumer, 'a23'), cCoop = pick(o646.consumer, 'a23c');
-    const shapeOk = o646.shape && o646.shape.bodyMult === 258.48
-      && JSON.stringify(o646.shape.bodyHits) === JSON.stringify([64.62,64.62,64.62,64.62])
-      && o646.shape.bodySegs === 4 && o646.shape.bodyCoop === false
-      && JSON.stringify(o646.shape.follow) === JSON.stringify(['a23c','a23c','a23c'])
-      && o646.shape.coopFlag === true && o646.shape.coopMult === 14.54
-      && String(o646.shape.coopName).includes('蛰幻协同攻击')
-      && String(o646.shape.coopDesc).includes('玩家默认值') && String(o646.shape.coopDesc).includes('暂无公开资料确认官方单段倍率');
-    const defaultOk = body.length === 1 && defCoop.length === 3
-      && defCoop.every(h => Math.abs(h.mult - 14.54) < 1e-9 && h.dmg > 0);
-    const overrideOk = ovBody.length === 1 && ovCoop.length === 3
-      && ovCoop.every(h => Math.abs(h.mult - 20) < 1e-9)
-      && Math.abs(ovBody[0].dmg - body[0].dmg) < 1e-9;
-    const zeroOk = zeroBody.length === 1 && zeroCoop.length === 3
-      && zeroCoop.every(h => h.mult === 0 && h.dmg === 0)
-      && Math.abs(zeroBody[0].dmg - body[0].dmg) < 1e-9;
     const has = (h, id) => h.buffs.includes(id);
-    const nonCoopOk = o646.shape.bodyCoop === false && cBody.length === 1
-      && !has(cBody[0], 'gtgzzq_p5a') && !has(cBody[0], 'gtgzzq_p5b');
-    const consumerOk = cCoop.length === 3 && cCoop.every(h => has(h, 'gtgzzq_p5a'))
-      && !has(cCoop[0], 'gtgzzq_p5b') && has(cCoop[1], 'gtgzzq_p5b') && has(cCoop[2], 'gtgzzq_p5b');
+    const aBody = pick(o646.a.def, 'a23'), aDef = pick(o646.a.def, 'a23c');
+    const aOvBody = pick(o646.a.ov, 'a23'), aOv = pick(o646.a.ov, 'a23c');
+    const aZeroBody = pick(o646.a.zero, 'a23'), aZero = pick(o646.a.zero, 'a23c');
+    const aConsumerBody = pick(o646.a.consumer, 'a23'), aConsumer = pick(o646.a.consumer, 'a23c');
+    const aShapeOk = o646.a.shape.bodyMult === 258.48
+      && JSON.stringify(o646.a.shape.bodyHits) === JSON.stringify([64.62,64.62,64.62,64.62])
+      && o646.a.shape.bodySegs === 4 && o646.a.shape.bodyCoop === false
+      && JSON.stringify(o646.a.shape.follow) === JSON.stringify(['a23c','a23c','a23c'])
+      && o646.a.shape.coopFlag === true && o646.a.shape.coopMult === 14.54
+      && String(o646.a.shape.coopName).includes('蛰幻协同攻击')
+      && String(o646.a.shape.coopDesc).includes('玩家默认值') && String(o646.a.shape.coopDesc).includes('暂无公开资料确认官方单段倍率');
+    const aDefaultOk = aBody.length === 1 && aDef.length === 3
+      && aDef.every(h => Math.abs(h.mult - 14.54) < 1e-9 && h.dmg > 0);
+    const aOverrideOk = aOvBody.length === 1 && aOv.length === 3
+      && aOv.every(h => Math.abs(h.mult - 20) < 1e-9) && Math.abs(aOvBody[0].dmg - aBody[0].dmg) < 1e-9;
+    const aZeroOk = aZeroBody.length === 1 && aZero.length === 3
+      && aZero.every(h => h.mult === 0 && h.dmg === 0) && Math.abs(aZeroBody[0].dmg - aBody[0].dmg) < 1e-9;
+    const aNonCoopOk = aConsumerBody.length === 1 && !has(aConsumerBody[0], 'gtgzzq_p5a') && !has(aConsumerBody[0], 'gtgzzq_p5b');
+    const aConsumerOk = aConsumer.length === 3 && aConsumer.every(h => has(h, 'gtgzzq_p5a'))
+      && !has(aConsumer[0], 'gtgzzq_p5b') && has(aConsumer[1], 'gtgzzq_p5b') && has(aConsumer[2], 'gtgzzq_p5b');
+
+    const bDef = o646.b.def, bOv = o646.b.ov, bZero = o646.b.zero, bConsumer = o646.b.consumer;
+    const bShapeOk = o646.b.shape.mult === 169 && JSON.stringify(o646.b.shape.hits) === JSON.stringify([16.9,16.9,16.9,118.3])
+      && o646.b.shape.segs === 4 && JSON.stringify(o646.b.shape.coopSegments) === JSON.stringify([0,1,2]) && o646.b.shape.coop === false;
+    const bDefaultOk = bDef.length === 4 && bDef.map(h => h.mult).join(',') === '16.9,16.9,16.9,118.3'
+      && bDef.map(h => h.coop).join(',') === 'true,true,true,false' && bDef.map(h => h.seg).join(',') === '0,1,2,3';
+    const bOverrideOk = bOv.length === 4 && bOv.slice(0,3).every(h => Math.abs(h.mult - 20) < 1e-9 && h.coop)
+      && Math.abs(bOv[3].mult - 118.3) < 1e-9 && !bOv[3].coop && Math.abs(bOv[3].dmg - bDef[3].dmg) < 1e-9;
+    const bZeroOk = bZero.length === 4 && bZero.slice(0,3).every(h => h.mult === 0 && h.dmg === 0 && h.coop)
+      && Math.abs(bZero[3].mult - 118.3) < 1e-9 && !bZero[3].coop && Math.abs(bZero[3].dmg - bDef[3].dmg) < 1e-9;
+    const bNonCoopOk = bConsumer.length === 4 && !bConsumer[3].coop && !has(bConsumer[3], 'gtgzzq_p5a');
+    const bConsumerOk = bConsumer.length === 4 && bConsumer.slice(0,3).every(h => h.coop && has(h, 'gtgzzq_p5a'))
+      && !has(bConsumer[0], 'gtgzzq_p5b') && has(bConsumer[1], 'gtgzzq_p5b') && has(bConsumer[2], 'gtgzzq_p5b');
+
     const src646 = (await import('node:fs')).default.readFileSync(path.join(WS, '鸣潮伤害模拟器.html'), 'utf8');
     const uiOk = src646.includes('id="axcm_${idx}"') && src646.includes('axisState[${idx}].coopMult=')
       && src646.includes('coopMult: (r.coopMult == null || r.coopMult === "" ? null : Number(r.coopMult))')
       && src646.includes('玩家默认/可手填；0=协同单段伤害为0');
-    c646 = !!(shapeOk && defaultOk && overrideOk && zeroOk && nonCoopOk && consumerOk && uiOk);
-    n646 = "①本体 " + o646.shape.bodyMult + "%=" + JSON.stringify(o646.shape.bodyHits) + "（" + o646.shape.bodySegs + "段）、追加 "
-      + JSON.stringify(o646.shape.follow) + "；a23c coop=" + o646.shape.coopFlag + "、默认=" + o646.shape.coopMult + "%"
-      + "｜②默认协同逐击 " + JSON.stringify(defCoop.map(h => h.mult)) + "、伤害 " + JSON.stringify(defCoop.map(h => +h.dmg.toFixed(6)))
-      + "｜③手填20 → " + JSON.stringify(ovCoop.map(h => h.mult)) + "，本体伤害 " + body[0].dmg.toFixed(6) + "→" + ovBody[0].dmg.toFixed(6)
-      + "｜④手填0 → " + JSON.stringify(zeroCoop.map(h => [h.mult,h.dmg])) + "，本体伤害 " + zeroBody[0].dmg.toFixed(6)
-      + "｜⑤本体 coop=" + o646.shape.bodyCoop + "、p5a/p5b=" + [has(cBody[0],'gtgzzq_p5a'),has(cBody[0],'gtgzzq_p5b')]
-      + "｜⑥协同 p5a " + JSON.stringify(cCoop.map(h => has(h,'gtgzzq_p5a'))) + "、p5b " + JSON.stringify(cCoop.map(h => has(h,'gtgzzq_p5b')))
+    c646 = !!(aShapeOk && aDefaultOk && aOverrideOk && aZeroOk && aNonCoopOk && aConsumerOk
+      && bShapeOk && bDefaultOk && bOverrideOk && bZeroOk && bNonCoopOk && bConsumerOk && uiOk);
+    n646 = "a23 本体 " + o646.a.shape.bodyMult + "%=" + JSON.stringify(o646.a.shape.bodyHits)
+      + "、追加 " + JSON.stringify(aDef.map(h => h.mult)) + "、手填20 " + JSON.stringify(aOv.map(h => h.mult))
+      + "、0 " + JSON.stringify(aZero.map(h => [h.mult,h.dmg])) + "、p5a " + JSON.stringify(aConsumer.map(h => has(h,'gtgzzq_p5a')))
+      + "、p5b " + JSON.stringify(aConsumer.map(h => has(h,'gtgzzq_p5b')))
+      + "｜变11 默认 " + JSON.stringify(bDef.map(h => [h.mult,h.coop,h.seg])) + "、手填20 " + JSON.stringify(bOv.map(h => h.mult))
+      + "、0 " + JSON.stringify(bZero.map(h => [h.mult,h.dmg])) + "、p5a " + JSON.stringify(bConsumer.map(h => has(h,'gtgzzq_p5a')))
+      + "、p5b " + JSON.stringify(bConsumer.map(h => has(h,'gtgzzq_p5b'))) + "、大段coop " + bConsumer[3].coop
       + "｜⑦原版入口/透传 " + uiOk;
   } catch (e) { n646 = "ERR " + e.message; }
-  add("C646", "J-117坎特蕾拉蛰幻3协同(默认14.54玩家口径/手填含0/本体不误标/高天共奏消费)", c646, n646);
+  add("C646", "J-117坎特蕾拉蛰幻3协同+逐浪3协同段(默认/手填含0/本体不误标/高天共奏消费)", c646, n646);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
