@@ -3431,6 +3431,13 @@
         const _rg = Engine.Buff.resGateFail(b, ctx);
         if (_rg) return _rg;
       }
+      /* ★ v585（112 号 J-112）：`approxGate:"<id>"` —— 静态条目挂 `DATA_APPROX` 近似开关（**默认开**）。
+         为什么需要：`approx('id')` 只存在于**声明侧表达式**（`Mech` 规则），静态 `DATA_BUFFS` 条目没有入口；
+         而 112 号 J-12 的口径是「按在队近似 **+ 开关默认开 + 98 号登记**」，少了开关就不是那个口径了。
+         读值口与声明侧同一份（`window.Approx.on`）；开关关掉 ⇒ 本条不触发（98 号 §31 写清「关 = 整条不计」）。 */
+      if (b.approxGate && typeof approxOn === "function" && !approxOn(b.approxGate)) {
+        return { on: false, why: '近似开关关闭 ' + b.approxGate };
+      }
       if (b.fromSet) {
         if (b.chr === '*') {
           /* ★ v472（套装条目通用化）：`wear:true` = **「本人穿才吃」** —— 归属判定从「队里有人穿」收成
@@ -7470,6 +7477,24 @@
          一个队里两个人穿同一套时两人面板 ER 不同，只能各读各的）。此处已被 `selfSetOnly(b)` 判据
          保证「当前受益者本人就穿着这套」⇒ 读 `panelEROf(chr)`，用与触发遍**同一份** `erConvValue()` 换算。
          三处读者共用本函数（主 switch ＋ 尾部两处补算循环：`skilldeep`、带 type 的 `vuln`）。 */
+      /* ★ v585（112 号 J-112）：`probWin` 的「本击窗开着概率」唯一出处 —— `probWinP(b, opts)`。
+         P = 1 − Π(1 − p_i)，p_i = 窗期内**更早事件**的协同命中当拍暴击率（`opts.coopHist` 由
+         `runSimulation` 逐事件追加，本拍自己那一发**不在里面** ⇒ 「本击不吃自己新开的窗」）。
+         两个读者：① 主循环开头的「P=0 ⇒ 当作没这条」（否则零值条目还会写进 `buffIds` 账本，
+         让全库每张卡都平白多一条 id）；② `zoneValOf` 的值折算。 */
+      Engine.Damage.probWinP = function (b, opts) {
+        if (!b || !b.probWin) return 1;
+        var d = Number(b.probWin.dur != null ? b.probWin.dur : b.dur) || 4;
+        var hist = (opts && opts.coopHist) || null;
+        var tt = (opts && opts.hitT != null) ? Number(opts.hitT) : null;
+        if (!hist || tt == null) return 1;
+        var q = 1;
+        for (var i = 0; i < hist.length; i++) {
+          var e = hist[i];
+          if (e && e.t >= tt - d) q *= (1 - Math.min(1, Math.max(0, Number(e.p) || 0)));
+        }
+        return 1 - q;
+      };
       const zoneValOf = function (bb) {
         let _v = (selfSetOnly(bb) && bb.erConv)
           ? erConvValue((typeof panelEROf === "function") ? panelEROf(chr, activeBuffs) * 100 : 100, bb.erConv)
@@ -7482,6 +7507,16 @@
         //   ⚠ 主语读 `chr` = **本击的受益者本人**，不是条目归属者（`bb.chr` / `bb.instOf`）。
         if (bb.hbAdd) {
           _v += Math.min(Number(bb.hbAdd.cap), Number(bb.hbAdd.per) * _hbOf(chr));
+        }
+        /* ★ v585（112 号 J-112）：`probWin:{dur}` —— **概率触发窗**（原文「协同攻击命中且**暴击**时…」）。
+           引擎没有「这一击暴没暴」的结果（`CRIT_MODE` 的唯一读点是 `critExp`，术语约定 §4.8），
+           所以这类窗按**开着概率**折算本击读到的值：
+             P(本击窗内) = 1 − Π(1 − p_i)，p_i = 窗期内**更早事件**里的协同命中当拍暴击率
+             （`opts.coopHist` 由 `runSimulation` 逐事件累加，**本击自己那一发不在里面** ——
+              Wu 2026-12-04 拍板「触发的本击不吃自己新开的窗，有旧窗可照原值吃」）。
+           `CRIT_MODE="crit"` 时 p 记 1 ⇒ P=1 = 必暴口径（同一支代码，不分叉）。 */
+        if (bb.probWin) {
+          _v *= Engine.Damage.probWinP(bb, opts);
         }
         return _v;
       };
@@ -7543,6 +7578,10 @@
         //   本批按原文核过的只有 折枝 `a11`（「召唤墨鹤对目标进行协同攻击…此次伤害为普攻伤害」），
         //   其他同族（坎特蕾拉 `mq1`、维里奈 `r2`、忌炎 长枪、锁暝 雷痕、心 飞阙、渊武 雷之楔）留在 112 号待核。
         if (b.onlyCoop && !sd.coop) continue;
+        // ★ v585（112 号 J-112）：概率窗条目 —— 「本击窗开着的概率」为 0 ⇒ **当作没有这条**
+        //   （否则零值条目仍会 push 进 `appliedBuffIds`，全库每张卡的 buff 账本都平白多一条 id；
+        //     v585 实测：吟霖 5 张单技能卡 + 她与莫特斐的 2 张对比卡全部只多账本、数字一位不动）。
+        if (b.probWin && Engine.Damage.probWinP(b, opts) <= 0) continue;
         // onlyCastTypes：只对该施放类型生效（赞妮重斩：普攻施放、重击伤害）
         if (b.onlyCastTypes && !b.onlyCastTypes.some(function (t) { return castTypes.indexOf(t) >= 0; })) continue;
         // requires：依赖护盾/治疗等功能状态（由 utility 条目提供）
@@ -7890,7 +7929,7 @@
       const _times = (times == null || !(times > 0)) ? 1 : times;
       const oneHit = atk * (mult / 100) * dmgMult * deepMult * vulnMult * finalMult * critExp * defF * resF * redF;
       const dmgVal = oneHit * _times + fixDmg;
-      return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds };
+      return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, critRate, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds };
     };
 
 
@@ -8183,7 +8222,17 @@
       return buffMap.get(b.id);
     }
     TL.triggerBuffs = function (ev, allBuffs, buffMap, ctx) {
-      if (ev.auto) return 0;
+      // ★ v585（112 号 J-112）：「协同攻击**命中**敌人且暴击时…」这类**命中触发**的条目 ——
+      //   允许 **协同命中**（`sd.coop` 的 auto 事件）进来，但**只放行声明了 `onCoopHit` 的条目**；
+      //   其余 auto 命中（墨鹤以外的一切协同/后台派生）照旧一律不触发（`if (ev.auto) return 0` 的守卫保留语义）。
+      //   为什么需要：`expandAuto` 生成的协同命中是 `auto:true`，而本函数原先第一行就 return 0 ⇒
+      //   「命中时」类条目在数据里根本无从表达（v584 §1.1 实测）。
+      var _autoCoop = false;
+      if (ev.auto) {
+        var _sdAuto = (typeof skillDef === "function") ? (skillDef(ev.chr, ev.skill) || null) : null;
+        if (!(_sdAuto && _sdAuto.coop)) return 0;
+        _autoCoop = true;
+      }
       var n = 0;
       // ★ v381（P1）：`erConv` = 「按施放者面板共鸣效率换算」的条目（守岸人星域双暴）。
       //   换算必须在**本轮全部 zone:"er" 条目都进 buffMap 之后**做 —— 固有【自我引力】+10% ER 与星域双暴
@@ -8206,6 +8255,10 @@
       }
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
+        // ★ v585：协同命中只驱动 `onCoopHit` 条目（其余条目在 auto 事件里一条都不许开窗）；
+        //   反过来，`onCoopHit` 条目**只认协同命中**（普通施放不开窗 —— 原文的触发源就是「协同攻击命中」）。
+        if (_autoCoop && !b.onCoopHit) continue;
+        if (b.onCoopHit && !_autoCoop) continue;
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // v356 三态：强制不触发
         // ★ v472（套装条目通用化）：**id 模板按受益者实例化**（唯一出处 `buffIdOf()`，D156）。
         //   `wear:true` 的条目在 `isActive` 里已经保证「施放者本人穿了这套」⇒ 此刻 `{chr}` = 受益者本人，
@@ -9820,6 +9873,8 @@
       // ★ v583（112 号 J-113）：上一行动行的角色 = 「谁还在场上」。自动派生命中（协同/后台）读它判在场/离场，
       //   与 `prevChr`（同奏切人用，含自动行）分开：那一位要的是「上一次换人」，这一位要的是「上一次有人行动」。
       let _onfieldNow = null;
+      // ★ v585（112 号 J-112）：协同命中的暴击率账本（`{t, p}`，按**事件顺序**追加）—— `probWin` 的原料。
+      const _coopHist = [];
       // ★ v489（112 号 J-2）：本事件「收盾者」清单（`null` = 本事件没有护盾事件）——
       //   两处护盾写入点（自身 `shieldOnHit` / 技能盾 `DATA_SHIELD_GRANT`）各标一次，派发在
       //   `auto_shield_*` 条目写完之后（唯一调用点，见下方 `Mech.onShield`）。
@@ -9864,6 +9919,11 @@
         //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
         //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
         if (!ev.auto) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
+        // ★ v585（112 号 J-112）：概率窗的原料 —— 本拍的**时刻**与「此前各次协同命中的暴击率」。
+        //   顺序 = 事件顺序（Wu 2026-12-04 拍板）：本事件自己的协同命中在**算完本拍之后**才入账
+        //   ⇒ 「触发的本击不吃自己新开的窗」自然成立；旧窗（更早的协同命中）照原值参与 P。
+        _hitOpts.hitT = Number(ev.t) || 0;
+        _hitOpts.coopHist = _coopHist;
         const _onIds3 = [], _offIds3 = [];
         for (const _bid3 in _bs3) {
           if (_bs3[_bid3] === "on") _onIds3.push(_bid3);
@@ -10652,6 +10712,11 @@
           ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
           : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
         TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
+        // ★ v585（112 号 J-112）：协同命中入账（暴击率 = 本拍的 `critRate`；`CRIT_MODE="crit"` ⇒ 1）。
+        //   位置 = 本拍命中**之后** ⇒ 本拍自己不参与自己的 `probWin`（Wu：本击不吃自己新开的窗）。
+        if (sd && sd.coop) {
+          _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(r && r.critRate) || 0) });
+        }
         ledger.hits[ledger.hits.length - 1].manual = { pre: _pre, flag: _flag };
         // ★ v387：【韶光】本次消耗了多少层（手填 or 自动）、消耗后池子里剩多少 —— 明细行可见
         if (_raSpend) ledger.hits[ledger.hits.length - 1].shgSpend = { use: _raSpend.use, manual: !!_raSpend.manual, pool: _raSpend.st.pool };

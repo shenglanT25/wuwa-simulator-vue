@@ -246,8 +246,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 216470,
-  "cumRaw": 216470.368,
+  "cum": 232037,
+  "cumRaw": 232037.327,
   "hits": [
    {
     "sid": "r1",
@@ -293,9 +293,10 @@
    {
     "sid": "a03",
     "idx": 5,
-    "dmg": 5761.507,
+    "dmg": 6119.236,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -303,10 +304,11 @@
    {
     "sid": "a11",
     "idx": 6,
-    "dmg": 4135.256,
+    "dmg": 4392.012,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -314,9 +316,10 @@
    {
     "sid": "e01",
     "idx": 7,
-    "dmg": 13323.821,
+    "dmg": 14333.915,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk"
     ]
@@ -324,9 +327,10 @@
    {
     "sid": "e01",
     "idx": 8,
-    "dmg": 13323.821,
+    "dmg": 14333.915,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -335,10 +339,11 @@
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 4532.241,
+    "dmg": 4875.835,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -347,9 +352,10 @@
    {
     "sid": "a01",
     "idx": 10,
-    "dmg": 4109.987,
+    "dmg": 4434.033,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -358,10 +364,11 @@
    {
     "sid": "a11",
     "idx": 11,
-    "dmg": 4532.241,
+    "dmg": 4889.579,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -370,10 +377,11 @@
    {
     "sid": "a11",
     "idx": 12,
-    "dmg": 4532.241,
+    "dmg": 4892.617,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -382,9 +390,10 @@
    {
     "sid": "变1",
     "idx": 13,
-    "dmg": 11146.129,
+    "dmg": 12032.401,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -393,10 +402,11 @@
    {
     "sid": "a11",
     "idx": 14,
-    "dmg": 4532.241,
+    "dmg": 4889.579,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -405,9 +415,10 @@
    {
     "sid": "e11",
     "idx": 15,
-    "dmg": 14675.291,
+    "dmg": 15842.179,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝"
@@ -416,10 +427,11 @@
    {
     "sid": "a11",
     "idx": 16,
-    "dmg": 4843.851,
+    "dmg": 5216.839,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -429,9 +441,10 @@
    {
     "sid": "e21",
     "idx": 17,
-    "dmg": 22475.867,
+    "dmg": 24221.274,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
@@ -444,10 +457,11 @@
    {
     "sid": "a11",
     "idx": 18,
-    "dmg": 5687.957,
+    "dmg": 6115.949,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
@@ -460,9 +474,10 @@
    {
     "sid": "q",
     "idx": 19,
-    "dmg": 2223.755,
+    "dmg": 2392.687,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_c1",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
@@ -475,10 +490,11 @@
    {
     "sid": "a11",
     "idx": 20,
-    "dmg": 5687.957,
+    "dmg": 6118.062,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -490,9 +506,10 @@
    {
     "sid": "z01",
     "idx": 21,
-    "dmg": 6914.761,
+    "dmg": 7440.366,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -504,10 +521,11 @@
    {
     "sid": "a11",
     "idx": 22,
-    "dmg": 5463.432,
+    "dmg": 5878.718,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -519,9 +537,10 @@
    {
     "sid": "a01",
     "idx": 23,
-    "dmg": 5080.364,
+    "dmg": 5466.775,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -533,10 +552,11 @@
    {
     "sid": "a11",
     "idx": 24,
-    "dmg": 5463.432,
+    "dmg": 5878.853,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -548,9 +568,10 @@
    {
     "sid": "e01",
     "idx": 25,
-    "dmg": 15071.243,
+    "dmg": 16217.603,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -562,10 +583,11 @@
    {
     "sid": "a11",
     "idx": 26,
-    "dmg": 5687.957,
+    "dmg": 6120.526,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -577,9 +599,10 @@
    {
     "sid": "a02",
     "idx": 27,
-    "dmg": 6250.089,
+    "dmg": 6725.498,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -591,10 +614,11 @@
    {
     "sid": "a11",
     "idx": 28,
-    "dmg": 5463.432,
+    "dmg": 5878.926,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -606,9 +630,10 @@
    {
     "sid": "a03",
     "idx": 29,
-    "dmg": 7667.212,
+    "dmg": 8250.413,
     "buffIds": [
      "gtgzzq_p2",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -620,10 +645,11 @@
    {
     "sid": "a11",
     "idx": 30,
-    "dmg": 5238.908,
+    "dmg": 5637.327,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -635,10 +661,11 @@
    {
     "sid": "a11",
     "idx": 31,
-    "dmg": 5238.908,
+    "dmg": 5637.327,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
@@ -650,10 +677,11 @@
    {
     "sid": "a11",
     "idx": 32,
-    "dmg": 5238.908,
+    "dmg": 5637.327,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
+     "gtgzzq_p5b",
      "st_zhe_pass2",
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",

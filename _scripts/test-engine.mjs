@@ -18106,7 +18106,8 @@ export async function runAll() {
       //   计数只是顺带钉住「清单规模没被悄悄改小」；改口径要连同 98 号 §23 一起改（113 号 §4：不许为变绿放宽）。
       // ★ v471：+2 条已接线的近似项（`liujin_p5b_dur` / `fylmzy_p3c_time`，98 号 §25）⇒ 30→**32**、wired 12→**14**；
       //   本条真正守的三件事（两条移出项不在榜／洛瑟菈 stack 形状／`approx()` 无残留）一字未放宽。
-      && o.n === 32 && o.wired === 14
+      // ★ v585（112 号 J-112）：+1 条已接线（`gtgzzq_p5b_onfield`，98 号 §31）⇒ 32→**33**、wired 14→**15**。
+      && o.n === 33 && o.wired === 15
       // ★ v480（112 号 J-36）：洛瑟菈的 `stack` 多了 `落雪`（xlls 状态机）⇒ 判据从「恰好等于 juan,jiao」
       //   改成「juan/jiao 必须在位且形态不变」（本条真正守的是 `luosela_film` 移出时那两个 stack 没被丢掉，
       //   不是「stack 里只能有两个键」—— 后者会把以后任何新状态机判红，属 D10 的「名字写 A、体里判 B」）。
@@ -24141,13 +24142,13 @@ ${INJ}
       // ★ v576：14 → **15 条**（`jyld_p5b` 也打上 `wear:true` + `{chr}` 模板，与 p5 前半同一条原文的主语）
       // ★ v582（112 号 J-111）：`gtgzzq_p5a`（高天共奏之曲 p5 前半「协同攻击伤害+80%」）用同一条通用写法接入
       //   （`chr:"*"` + `fromSet` + `wear:true`，无模板）⇒ 通配条目 28 → **29**、带 `wear` 的 15 → **16 条**
-      && sh504.oldCopies === 0 && sh504.wildN === 29
+      && sh504.oldCopies === 0 && sh504.wildN === 30   // ★ v585：+1 条通配（`gtgzzq_p5b`，J-112 后半）
       // ★ 用**排序后**比较：`DATA_BUFFS` 的数组顺序会被前面的断言（take/give、push/splice）打乱，
       //   按顺序比会平白依赖执行序（D177 那条「闸要按形状找、不按下标」的同族坑）
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
         RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c",
         "nybs_own_{chr}", "xjtdzl_p3a_{chr}", "mtyxzd_p2_{chr}", "yyynzw_p5_next", "ygyczy_p5_next_{chr}",
-        "jyld_p5a_{chr}", "jyld_p5b_{chr}", "gtgzzq_p5a"].sort());
+        "jyld_p5a_{chr}", "jyld_p5b_{chr}", "gtgzzq_p5a", "gtgzzq_p5b"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -36225,6 +36226,13 @@ ${INJ}
     const zheCard624 = card470("折枝");
     const zheSpec624 = { ...zheCard624.panel.spec, chain: 0 };
     const zheRows624 = rot470("折枝@c0.json").rows.map(full470);
+    // ★ v585（112 号 J-112）：本项只守 p5a（前半 80%）。后半 `gtgzzq_p5b`（协同暴击→队伍攻击）会让同一串行
+    //   多出一层攻击加成 ⇒ 不把两件事混进一个断言：这里**只在本项内**摘掉 p5b（跑完立刻放回），后半全由 **C626** 守。
+    //   （实现方式：把该条的 `value` 临时压成 0 —— 不动数组、不动其它字段，跑完原样还回；
+    //     v585 实测：`splice` 摘除再 push 回来会让后续项读不到这条，`value` 置 0 等价且更稳。）
+    const _p5bOff624 = () => run(`(function(){ for (var k = 0; k < DATA_BUFFS.length; k++) if (DATA_BUFFS[k].id === 'gtgzzq_p5b') { if (window.__p5b624v == null) window.__p5b624v = DATA_BUFFS[k].value; DATA_BUFFS[k].value = 0; return 1; } return 0; })()`);
+    const _p5bOn624 = () => run(`(function(){ for (var k = 0; k < DATA_BUFFS.length; k++) if (DATA_BUFFS[k].id === 'gtgzzq_p5b') { if (window.__p5b624v != null) { DATA_BUFFS[k].value = window.__p5b624v; window.__p5b624v = null; } return 1; } return 0; })()`);
+    _p5bOff624();
     const zheRun624 = (specs) => withSpecs470(specs, () => axis470(zheRows624));
     const SKU = "gtgzzq_p5a";
     const coopOff624 = () => run(`(function(){ var s=(SKILLS['折枝']||[]).filter(function(x){return x.code==='a11';})[0]; if(!s) return 0; delete s.coop; return 1; })()`);
@@ -36286,6 +36294,9 @@ ${INJ}
       + "｜②b 摘 coop 后 a11 带 p5a " + a11NoCoop.filter((h) => has470(h, SKU)).length + "（须 0）、与零值臂逐位相同 " + noCoopOk
       + "｜④折枝不穿 gtgzzq 带 " + a11Own.filter((h) => has470(h, SKU)).length + "（须 0）、队友穿带 " + a11Mate.filter((h) => has470(h, SKU)).length + "（须 0）";
   } catch (e) { n624 = "ERR " + e.message; }
+  //   ⚠ `_p5bOn624` 是在 try 里声明的 const，finally 作用域看不到它（v585 第一次跑就踩了这个坑：
+  //     复原没执行、p5b 的 value 一直停在 0 ⇒ C626 读到 atk 0）。这里内联同一句，不再跨作用域引用。
+  finally { try { run(`(function(){ for (var k = 0; k < DATA_BUFFS.length; k++) if (DATA_BUFFS[k].id === 'gtgzzq_p5b') { if (window.__p5b624v != null) { DATA_BUFFS[k].value = window.__p5b624v; window.__p5b624v = null; } return 1; } return 0; })()`); } catch (e2) { n624 += "｜p5b 复原失败 " + e2.message; } }
   add("C624", "gtgzzq_p5a=高天共奏5件套协同攻击伤害+80%(v582:onlyCoop=原文协同技能/增伤区加算非×1.8/本人穿)", c624, n624);
 // 草稿：C625（插入 test-engine.mjs，C624 之后）
   // ============================================================
@@ -36370,6 +36381,132 @@ ${INJ}
       + "｜②b ΔdmgMult（1 层）" + delta12 + "（须 0.12）｜④c Δ（3层on→off）" + delta52 + "（须 0.16）";
   } catch (e) { n625 = "ERR " + e.message; }
   add("C625", "琼枝冰绡在场判据=这一拍谁在场(v583/J-113:墨鹤在折枝在场时吃12%*层,离场吃52%,两半互斥)", c625, n625);
+
+// ============================================================
+  //  C626 · v585（112 号 §7.106 / J-112）：`gtgzzq_p5b`（高天共奏之曲 p5 **后半**）
+  //    原文（`data\声骸-套装.js:25` p5，逐字）：「当前角色协同攻击造成的伤害提升80%；**协同攻击命中敌人且暴击时**，
+  //      队伍中登场角色攻击力提升20%，持续4秒。」
+  //    ★ Wu 2026-12-04 拍板（v584 §3 三问）：**期望模式按概率折算** + **触发的本击从后续命中开始吃**
+  //      （本击不吃自己新开的窗；有旧窗照原值吃）+ 受益人按**在队近似**（J-12 先例，默认开 + 98 号 §31）。
+  //    ★ 本项守七件，全部是**套件内相对判据**（不携带任何绝对数字）：
+  //      ① 形状：唯一一条、`chr:"*"`+fromSet+`wear`+`team`、`zone:"atk"`/0.20/`dur:4`、
+  //         `onCoopHit:true`、`probWin.dur===4`、`approxGate==="gtgzzq_p5b_onfield"`，且 98 号近似项 `def/wired` 都为真；
+  //      ② 触发面：**只有协同命中**驱动它（普通施放不开窗）；第一只墨鹤**自己不带**（本击不吃自己新开的窗）、
+  //         数值与「无该条」**逐位相同**；紧接着的那一行才开始带；
+  //      ③ **概率折算与公式逐行对齐**（本项的核心）：把同一条 clone 成「去掉 `probWin`」的满额臂，
+  //         `P_obs = Δon/Δfull` 必须逐行等于 `1 − Π(1 − p_i)`（p_i = 窗期内**更早事件**的协同命中暴击率）——
+  //         v584 的「按概率折算」就是这句话，实现漂一点这里就红；
+  //      ④ 期望口径**没有退化成必给**：整轴至少有一行 `0 < P_obs < 1`；
+  //      ⑤ `coop` 是唯一判据（不是 `backstage`/`auto`）：把 a11 的 `coop` 摘掉（**保留** backstage+auto）⇒
+  //         该条一次都不出现、整轴与「无该条」逐位相同；
+  //      ⑥ 受益面：队友（千咲）在窗内的行带、且折枝**不穿 gtgzzq**（换 lyjs）时整轴不带（`wear` 只认穿戴者的协同）；
+  //      ⑦ 近似开关：`approxGate` 关掉 ⇒ 整条不计（与「无该条」逐位相同），打开 ⇒ 逐位回到改后值。
+  //    ⚠ 与 C624 的分工：C624 只守 p5a（前半），它在本项内摘掉 p5b；本项反过来不碰 p5a（p5a 的 `onlyCoop` 不受影响）。
+  // ============================================================
+  let c626 = false, n626 = "";
+  try {
+    const o626 = JSON.parse(run(`(function(){
+      ensureChar('折枝'); ensureChar('千咲');
+      function setCfg(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      var bakZ = JSON.stringify(ECHO_CONFIG['折枝'] || null), bakQ = JSON.stringify(ECHO_CONFIG['千咲'] || null);
+      setCfg('折枝', { set:'gtgzzq', weapon:1, weaponName:'琼枝冰绡', chain:0 });
+      setCfg('千咲', { set:'none', weapon:1, weaponName:'教学音感仪', chain:0 });
+      var ROWS = [[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','e01'],[2.5,'折枝','e01'],[3,'折枝','a01'],[4,'折枝','a01'],[5,'折枝','a01'],[6,'折枝','a01']];
+      var TEAM = [[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','e01'],[3,'折枝','a01'],[4,'千咲','a01'],[5,'千咲','a01'],[10,'千咲','a01']];
+      function mk(rs){ return rs.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function idxOf(id){ for (var i=0;i<DATA_BUFFS.length;i++) if (DATA_BUFFS[i].id===id) return i; return -1; }
+      var P5B = idxOf('gtgzzq_p5b');
+      function runArm(rs, mode, how){
+        var b0 = CRIT_MODE; if (mode) CRIT_MODE = mode;
+        var saved = null;
+        if (how === 'off') saved = DATA_BUFFS.splice(idxOf('gtgzzq_p5b'), 1)[0];
+        if (how === 'full') { saved = DATA_BUFFS.splice(idxOf('gtgzzq_p5b'), 1)[0]; var c = JSON.parse(JSON.stringify(saved)); delete c.probWin; DATA_BUFFS.push(c); }
+        try {
+          Mon.setMode(0); Mon.resetRun();
+          var r = runSimulation(mk(rs));
+          return JSON.stringify({ cum: r.cum, hits: (r.hits||[]).map(function(h){ var d=h.detail||{}; return [h.t, h.sid, chrCN(h.chr), +h.dmg.toFixed(6), (d.critRate == null ? null : d.critRate), (h.buffIds||[]).indexOf('gtgzzq_p5b')>=0]; }) });
+        } finally {
+          CRIT_MODE = b0;
+          if (saved) { var bad = idxOf('gtgzzq_p5b'); if (bad >= 0) DATA_BUFFS.splice(bad,1); if (how === 'off') DATA_BUFFS.splice(P5B, 0, saved); else DATA_BUFFS.push(saved); }
+        }
+      }
+      var out = {};
+      var b0 = DATA_BUFFS[idxOf('gtgzzq_p5b')];
+      var ap = ((window.DATA_APPROX||{}).items||[]).filter(function(x){ return x.id==='gtgzzq_p5b_onfield'; })[0] || null;
+      out.shape = { n: DATA_BUFFS.filter(function(x){ return x.id==='gtgzzq_p5b'; }).length,
+        chr: b0&&b0.chr, set: b0&&b0.fromSet, wear: !!(b0&&b0.wear), team: !!(b0&&b0.team),
+        zone: b0&&b0.zone, value: b0&&b0.value, dur: b0&&b0.dur, coop: !!(b0&&b0.onCoopHit),
+        pwDur: (b0&&b0.probWin&&b0.probWin.dur), gate: b0&&b0.approxGate,
+        apDef: !!(ap&&ap.def===true), apWired: !!(ap&&ap.wired===true) };
+      out.base = JSON.parse(runArm(ROWS, null, 'off'));
+      out.on = JSON.parse(runArm(ROWS, null, 'keep'));
+      out.full = JSON.parse(runArm(ROWS, null, 'full'));
+      out.teamOn = JSON.parse(runArm(TEAM, null, 'keep'));
+      FEATURES.approx['gtgzzq_p5b_onfield'] = false;
+      out.gateOff = JSON.parse(runArm(ROWS, null, 'keep'));
+      delete FEATURES.approx['gtgzzq_p5b_onfield'];
+      out.gateOn = JSON.parse(runArm(ROWS, null, 'keep'));
+      var sk = (SKILLS['折枝']||[]).filter(function(x){ return x.code==='a11'; })[0];
+      var savedCoop = sk && sk.coop; if (sk) delete sk.coop;
+      out.noCoopOn = JSON.parse(runArm(ROWS, null, 'keep'));
+      out.noCoopOff = JSON.parse(runArm(ROWS, null, 'off'));
+      if (sk) sk.coop = savedCoop;
+      setCfg('折枝', { set:'lyjs' });
+      out.otherOn = JSON.parse(runArm(ROWS, null, 'keep'));
+      out.otherOff = JSON.parse(runArm(ROWS, null, 'off'));
+      setCfg('折枝', { set:'gtgzzq' });
+      ECHO_CONFIG['折枝'] = bakZ ? JSON.parse(bakZ) : {};
+      ECHO_CONFIG['千咲'] = bakQ ? JSON.parse(bakQ) : {};
+      return JSON.stringify(out);
+    })()`));
+
+    const hitArr = (a) => a.hits.map((h) => h[3]);
+    const same = (a, b) => JSON.stringify(hitArr(a)) === JSON.stringify(hitArr(b));
+    // ③ 概率折算逐行对齐（事件顺序累积）
+    const hist = []; let pOk = 0, pBad = 0, fractional = 0;
+    for (let i = 0; i < o626.on.hits.length; i++) {
+      const t = o626.on.hits[i][0];
+      const d1 = o626.on.hits[i][3] - o626.base.hits[i][3];
+      const d2 = o626.full.hits[i][3] - o626.base.hits[i][3];
+      const Pobs = d2 !== 0 ? d1 / d2 : null;
+      let q = 1;
+      for (const c of hist) if (c.t >= t - 4) q *= (1 - c.p);
+      const Pf = 1 - q;
+      if (Pobs != null) {
+        if (Math.abs(Pobs - Pf) < 1e-6) pOk++; else pBad++;
+        if (Pobs > 1e-9 && Pobs < 1 - 1e-9) fractional++;
+      }
+      if (o626.on.hits[i][1] === 'a11') hist.push({ t, p: o626.base.hits[i][4] });
+    }
+    const s626 = o626.shape;
+    const shapeOk = s626.n === 1 && s626.chr === "*" && s626.set === "gtgzzq" && s626.wear === true && s626.team === true
+      && s626.zone === "atk" && Math.abs(s626.value - 0.20) < 1e-12 && s626.dur === 4 && s626.coop === true
+      && s626.pwDur === 4 && s626.gate === "gtgzzq_p5b_onfield" && s626.apDef && s626.apWired;
+    // ② 第一只墨鹤自己不带（与无该条逐位相同）、下一行开始带
+    const firstCoop = o626.on.hits.findIndex((h) => h[1] === 'a11');
+    const firstOk = firstCoop >= 0 && !o626.on.hits[firstCoop][5]
+      && Math.abs(o626.on.hits[firstCoop][3] - o626.base.hits[firstCoop][3]) < 1e-9
+      && o626.on.hits[firstCoop + 1] && o626.on.hits[firstCoop + 1][5] === true;
+    // ⑥ 队友在窗内带、非穿戴者不带
+    const mateRows = o626.teamOn.hits.filter((h) => h[2] === '千咲');
+    const mateOk = mateRows.filter((h) => h[5]).length >= 1;
+    c626 = shapeOk && firstOk && pBad === 0 && pOk >= 10 && fractional >= 1
+      && same(o626.noCoopOn, o626.noCoopOff)
+      && same(o626.otherOn, o626.otherOff)
+      && same(o626.gateOff, o626.base) && same(o626.gateOn, o626.on)
+      && o626.on.cum > o626.base.cum + 1 && mateOk;
+    n626 = "①形状 唯一 " + s626.n + " 条／chr=" + s626.chr + "／" + s626.set + "／wear=" + s626.wear + "/team=" + s626.team
+      + "／" + s626.zone + " " + s626.value + "／dur " + s626.dur + "／onCoopHit " + s626.coop + "／probWin.dur " + s626.pwDur
+      + "／gate " + s626.gate + "（98 号 def/wired " + s626.apDef + "/" + s626.apWired + "）"
+      + "｜②首只墨鹤不带 " + (firstOk ? "✓" : "✗") + "（t=" + (o626.on.hits[firstCoop] || [])[0] + "）"
+      + "｜③P 对齐 " + pOk + " 行 / 不等 " + pBad + "（分数行 " + fractional + "）"
+      + "｜④摘 coop 后与无该条逐位相同 " + same(o626.noCoopOn, o626.noCoopOff)
+      + "｜⑤不穿 gtgzzq 逐位相同 " + same(o626.otherOn, o626.otherOff)
+      + "｜⑥队友窗内带 " + mateRows.filter((h) => h[5]).length + "/" + mateRows.length
+      + "｜⑦近似关⇒逐位相同 " + same(o626.gateOff, o626.base) + "、开⇒回改后 " + same(o626.gateOn, o626.on)
+      + "｜整轴 " + o626.base.cum.toFixed(3) + " → " + o626.on.cum.toFixed(3) + "（满额臂 " + o626.full.cum.toFixed(3) + "）";
+  } catch (e) { n626 = "ERR " + e.message; }
+  add("C626", "gtgzzq_p5b=高天共奏5件套协同暴击→队伍攻击+20%/4s(v585:期望按概率折算/本击不吃自己新窗/在队近似+开关)", c626, n626);
 
 
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
