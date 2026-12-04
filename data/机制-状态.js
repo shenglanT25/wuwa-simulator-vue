@@ -1974,7 +1974,7 @@ window.DATA_STATES = {
       },
       {
         on: "hit", phase: "pre", when: { cast: "共鸣解放" },
-        if: "hasBuff('liujin_own') && res.流金层 >= 3 && approx('liujin_p5b_dur')",
+        if: "!auto && hasBuff('liujin_own') && res.流金层 >= 3 && approx('liujin_p5b_dur')",
         buff: [{
           id: "liujin_p5b", zone: "skill", type: "普攻", value: 0.40,
           start: "t", end: "t + approxV('liujin_p5b_dur','dur')", thisHit: true, forChr: ["陆·赫斯"],

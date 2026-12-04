@@ -4938,6 +4938,12 @@
         if (bf.skillTypes) o.skillTypes = bf.skillTypes.slice();
         if (bf.scope) o.scope = bf.scope;
         if (bf.team) o.team = true;
+        // ★ v585/v589 协同与概率窗字段：规则侧 `buff:[…]` 必须与静态 BUFFS 走同一份消费者。
+        //   白名单式拷贝漏任何一个都会让“数据里写了、引擎里读不到”静默发生（P2-3）。
+        if (bf.onCoopHit) o.onCoopHit = true;
+        if (bf.probWin) o.probWin = Object.assign({}, bf.probWin);
+        if (bf.approxGate) o.approxGate = String(bf.approxGate);
+        if (bf.onlyCoop) o.onlyCoop = true;
         if (recips) o.forChr = recips.slice();
         return o;
       }

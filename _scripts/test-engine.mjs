@@ -38394,6 +38394,123 @@ let c548 = false, n548 = "";
       + (JSON.stringify(pickOf(o634.back, 'a11').map((h) => h.dm)) === JSON.stringify(a11on.map((h) => h.dm)));
   } catch (e) { n640 = "ERR " + e.message; }
   add("C640", "釉瑚鉴珍=下一位登场协同攻击+100%/28s(J-118/v592:forNext+onlyCoop)", c640, n640);
+  //  C633 · P2-3：规则侧 `buff:[…]` 的协同/概率字段透传契约
+  //    v585/v589 新增的 `onCoopHit` / `probWin` / `approxGate` / `onlyCoop` 原先只在静态
+  //    `DATA_BUFFS` 路径上有效；`_mkBuff` 的白名单漏拷贝时，规则里写了也会静默消失。
+  //    本项在生产引擎里临时注入一条规则，直接检查生成实例，并分别验证 `onlyCoop`、
+  //    `probWin` 两个消费者仍按原语义工作；`onCoopHit` / `approxGate` 由实例形状硬守。
+  // ============================================================
+  let c633 = false, n633 = "";
+  try {
+    const o633 = JSON.parse(run(`(function(){
+      ensureChar('折枝');
+      var def = DATA_STATES['折枝'], bak = def.rules.slice();
+      var gate = 'gtgzzq_p5b_onfield', bid = '__lane_g_contract_buff';
+      var bakGate = FEATURES.approx[gate];
+      FEATURES.approx[gate] = true;
+      function makeRule(mode){
+        var b = { id:bid, zone:'atk', value:0.20, dur:4,
+          onCoopHit:true, probWin:{dur:4}, approxGate:gate, onlyCoop:true };
+        if (mode === 'full') delete b.probWin;
+        if (mode === 'noOnly') delete b.onlyCoop;
+        return { on:'hit', phase:'pre', when:{skill:'r1'}, buff:[b] };
+      }
+      function arm(mode){
+        def.rules = bak.concat([makeRule(mode)]);
+        Mon.setMode(0); Mon.resetRun();
+        var rows = [[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','a01'],[3,'折枝','a01']].map(function(x){
+          return {t:x[0],chr:x[1],skill:x[2],mult:null,times:1,res:0,note:''};
+        });
+        var r = runSimulation(rows);
+        return { buffs:(r.buffs||[]).filter(function(b){return b.id===bid;}),
+          hits:(r.hits||[]).map(function(h){return [h.t,h.sid,!!h.auto,h.dmg,(h.buffIds||[]).indexOf(bid)>=0];}) };
+      }
+      try {
+        var out = {};
+        out.on = arm('keep');
+        out.full = arm('full');
+        out.noOnly = arm('noOnly');
+        return JSON.stringify(out);
+      } finally {
+        def.rules = bak;
+        if (bakGate === undefined) delete FEATURES.approx[gate]; else FEATURES.approx[gate] = bakGate;
+      }
+    })()`));
+    const b = o633.on.buffs[0] || {};
+    const shapeOk = o633.on.buffs.length === 1 && b.onCoopHit === true
+      && b.probWin && b.probWin.dur === 4 && b.approxGate === 'gtgzzq_p5b_onfield' && b.onlyCoop === true;
+    const coopRows = o633.on.hits.filter((h) => h[1] === 'a11');
+    const plainRows = o633.on.hits.filter((h) => h[1] === 'a01');
+    const onlyCoopOk = coopRows.some((h) => h[4]) && plainRows.every((h) => !h[4]);
+    const noOnlyOk = o633.noOnly.hits.some((h) => h[1] === 'a01' && h[4]);
+    const fullCoop = o633.full.hits.filter((h) => h[1] === 'a11' && h[0] >= 3);
+    const onCoopLate = coopRows.filter((x) => x[0] >= 3);
+    const probOk = fullCoop.length >= 1 && fullCoop.some((h, i) => h[3] > onCoopLate[i][3] + 1e-9);
+    c633 = shapeOk && onlyCoopOk && noOnlyOk && probOk;
+    n633 = "生成实例 " + JSON.stringify(b)
+      + "｜onlyCoop：a11 带 " + coopRows.filter((h) => h[4]).length + "/" + coopRows.length + "、a01 带 " + plainRows.filter((h) => h[4]).length + "/" + plainRows.length
+      + "｜摘 onlyCoop 后 a01 带 " + o633.noOnly.hits.filter((h) => h[1] === 'a01' && h[4]).length + "（须 >0）"
+      + "｜probWin 满额臂伤害更高 " + probOk + "（逐击 " + JSON.stringify(fullCoop.map((h) => +h[3].toFixed(6))) + " vs " + JSON.stringify(onCoopLate.map((h) => +h[3].toFixed(6))) + "）";
+  } catch (e) { n633 = "ERR " + e.message; }
+  add("C633", "规则buff透传onCoopHit/probWin/approxGate/onlyCoop(P2-3:生产实例形状+onlyCoop/probWin消费者)", c633, n633);
+
+  // ============================================================
+  //  C634 · P2-4：`liujin_p5b` 自动命中拦截
+  //    原文是「叠至3层时，施放共鸣解放时」；自动派生命中只是继承了父技能的施放类型，
+  //    不等于角色真的施放了一次共鸣解放。规则 `if` 必须显式排除 `auto`。
+  //    本项临时给陆·赫斯 e01 配一个派发 r1 的 auto 链：3 层后 auto r1 在旧写法会开窗，
+  //    新写法不开；同状态下手写 r1 仍正常开窗（证明不是把机制整体关掉）。
+  // ============================================================
+  let c634 = false, n634 = "";
+  try {
+    const o634 = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var cfg = ECHO_CONFIG['陆·赫斯'] = ECHO_CONFIG['陆·赫斯'] || {};
+      var bakCfg = JSON.stringify(cfg);
+      cfg.set = 'liujin'; cfg.weapon = 1; cfg.weaponName = '教学音感仪'; cfg.chain = 0;
+      var sk = (SKILLS['陆·赫斯']||[]).filter(function(s){return s.code==='e01';})[0];
+      var bakAuto = sk && sk.auto;
+      if (sk) sk.auto = {interval:1,times:1,win:2,burst:2,summon:'r1'};
+      var rules = DATA_STATES['陆·赫斯'].rules, idx = -1;
+      for (var i=0;i<rules.length;i++) if (rules[i].buff && rules[i].buff.some(function(b){return b.id==='liujin_p5b';})) idx=i;
+      if (idx < 0) throw new Error('liujin_p5b rule not found');
+      var rule = rules[idx], bakIf = rule.if;
+      function arm(rows){
+        Mon.setMode(0); Mon.resetRun();
+        rows = rows.map(function(x){return {t:x[0],chr:x[1],skill:x[2],mult:null,times:1,res:0,note:''};});
+        var r = runSimulation(rows);
+        return { buffs:(r.buffs||[]).filter(function(b){return b.id==='liujin_p5b';}),
+          hits:(r.hits||[]).map(function(h){return [h.t,h.sid,!!h.auto,h.dmg];}) };
+      }
+      var AUTO = [[1,'陆·赫斯','a01'],[2,'陆·赫斯','a01'],[3,'陆·赫斯','a01'],[4,'陆·赫斯','e01'],[4.1,'陆·赫斯','a01']];
+      try {
+        rule.if = bakIf;
+        var guard = arm(AUTO);
+        rule.if = bakIf.replace('!auto && ','');
+        var noGuard = arm(AUTO);
+        rule.if = bakIf;
+        var normal = arm([[1,'陆·赫斯','a01'],[2,'陆·赫斯','a01'],[3,'陆·赫斯','a01'],[4,'陆·赫斯','r1']]);
+        return JSON.stringify({idx:idx,bakIf:bakIf,guard:guard,noGuard:noGuard,normal:normal});
+      } finally {
+        rule.if = bakIf;
+        if (sk) sk.auto = bakAuto;
+        ECHO_CONFIG['陆·赫斯'] = JSON.parse(bakCfg);
+      }
+    })()`));
+    const gHit = o634.guard.hits.find((h) => h[2]);
+    const nHit = o634.noGuard.hits.find((h) => h[2]);
+    const guardOk = o634.guard.buffs.length === 0 && o634.noGuard.buffs.length === 1
+      && o634.noGuard.buffs[0].start === 5.1 && gHit && nHit && nHit[3] > gHit[3] + 1e-9;
+    const normalOk = o634.normal.buffs.length === 1 && o634.normal.buffs[0].start === 4
+      && o634.normal.hits.some((h) => h[1] === 'r1' && h[2] === false);
+    const srcOk = typeof o634.bakIf === 'string' && o634.bakIf.indexOf('!auto') >= 0;
+    c634 = o634.idx >= 0 && guardOk && normalOk && srcOk;
+    n634 = "rule[" + o634.idx + "].if=" + o634.bakIf
+      + "｜auto r1：守卫窗 " + o634.guard.buffs.length + "、摘守卫窗 " + o634.noGuard.buffs.length + "（start " + (o634.noGuard.buffs[0] || {}).start + "）"
+      + "、auto 伤害 " + (gHit ? gHit[3].toFixed(6) : '-') + " → " + (nHit ? nHit[3].toFixed(6) : '-')
+      + "｜手写 r1 窗 " + o634.normal.buffs.length + "（start " + (o634.normal.buffs[0] || {}).start + "）";
+  } catch (e) { n634 = "ERR " + e.message; }
+  add("C634", "liujin_p5b拦截自动派生命中(P2-4:auto解放不开窗/手写解放仍开)", c634, n634);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
