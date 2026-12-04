@@ -6,6 +6,7 @@ export const rowOverridesSource = String.raw`
       LAST_RES = { buffs: result.buffs };
       const row = input.rows[index];
       const skill = skillDef(row.chr, row.skill);
+      const coopFollowUps = (skill.followUp || []).filter(fu => skillDef(row.chr, fu.skill)?.coop);
       const hits = result.rows[index].hitIndexes.map(i => result.hits[i]);
       const states = rowBuffStates(row);
       const buffs = rowBuffCandidates(row, result, hits);
@@ -19,6 +20,8 @@ export const rowOverridesSource = String.raw`
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
         mult: skill.mult,
+        coopFollowUpCount: coopFollowUps.length,
+        coopDefaultMult: coopFollowUps.length ? skillDef(row.chr, coopFollowUps[0].skill).mult : null,
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
           cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze, blazeMult: blaze && !!skill.resPerPoint,
@@ -43,12 +46,14 @@ export const rowOverridesSource = String.raw`
       const row = { ...input.rows[index] };
       const skill = skillDef(row.chr, row.skill);
       const integer = value => Math.max(0, Math.trunc(value));
-      for (const field of ['mult', 'times', 'res', 'spend', 'pre']) {
+      for (const field of ['mult', 'coopMult', 'times', 'res', 'spend', 'pre']) {
         if (!Object.hasOwn(draft, field)) continue;
+        if (field === 'coopMult' && !(skill.followUp || []).some(fu => skillDef(row.chr, fu.skill)?.coop))
+          throw new RangeError('本动作没有协同追加段，不能手填协同单段倍率');
         const text = String(draft[field] ?? '').trim();
         const value = Number(text);
         if (!Number.isFinite(value) || value < 0) throw new RangeError('行设置需要非负有限数值');
-        if (field === 'mult' || field === 'spend') row[field] = text === '' ? null : field === 'mult' ? value : integer(value);
+        if (field === 'mult' || field === 'coopMult' || field === 'spend') row[field] = text === '' ? null : field === 'spend' ? integer(value) : value;
         else if (field === 'times') row.times = Math.max(1, integer(value));
         else if (field === 'res' && skill.resPerPoint) row.res = Math.min(skill.resMax || 50, integer(value));
         else row[field] = integer(value);

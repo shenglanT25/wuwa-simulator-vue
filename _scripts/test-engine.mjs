@@ -339,7 +339,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1349 技能", s2.chars === 60 && s2.skills === 1349, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
+  add("C2", "60 角色 / 1350 技能", s2.chars === 60 && s2.skills === 1350, `角色=${s2.chars} 技能=${s2.skills}`);   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -5566,10 +5566,11 @@ export async function runAll() {
     //     共鸣技能 → **普攻**（原文「空中短按共鸣技能进行至多6段的空中攻击」→ 动作类型 = 普攻）
     //   净变化：普攻 605→619（+14）、重击 193→180（−13）、共鸣技能 210→209（−1，另 +2 自 z23/z210）
     // ★ v592（J-119）：折枝 +`a12`（C5 额外墨鹤；type=普攻、castTypes=[共鸣解放]）⇒ 普攻 619→**620**、总数 1348→1349。
+    // ★ J-117：坎特蕾拉 +`a23c`（蛰幻协同；type=普攻、无独立施放动作故 castTypes 留空）⇒ 普攻 620→**621**、总数 1349→1350。
     //   其余八类一位未动（这一项守的正是「新增技能不许顺手改别的 type」）。
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 620, '共鸣技能': 209, '共鸣解放': 126, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 621, '共鸣技能': 209, '共鸣解放': 126, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
-    c216 = o.n === 1349 && distOk && o.withCast === 450 && o.typesBad.length === 0
+    c216 = o.n === 1350 && distOk && o.withCast === 450 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5706,7 +5707,7 @@ export async function runAll() {
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1347";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1350";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -5958,7 +5959,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1349 && o.withCast === 450   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1 && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1350 && o.withCast === 450   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1；★ J-117 坎特蕾拉 a23c +1（castTypes 留空） && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -18486,7 +18487,9 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //      plan_zanfei 与 lane-b 单独测时一致（585,078/a72e6d39，该队没有折枝、穗穗术语只在条件下拉里）；
     //      plan_jin 401,995/09a6b69b → **404,387/fdec5810**（+2,392 字符 = a12 的 `<option>`）；
     //      两条 KPI（2291162 / 1091341）照旧一位没动 —— 结构差不是数字差。
-    const PRE_R7 = { plan_zanfei: { len: 585078, fnv: "a72e6d39" }, plan_jin: { len: 404387, fnv: "fdec5810" } };
+    // ★ J-117：坎特蕾拉技能库 +`a23c`，且 a23 轴行新增「协同单段」手填输入 ⇒ 两条轴表各多一个 option、
+    //   含 a23 的行再多一个输入块；KPI 仍 2291162 / 1091341，按本次实测重录结构指纹。
+    const PRE_R7 = { plan_zanfei: { len: 585681, fnv: "151b3799" }, plan_jin: { len: 404819, fnv: "9949fe84" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -36437,9 +36440,10 @@ let c548 = false, n548 = "";
       //   **C630 ①** 守；本项只守「总数」+「a11 的三层口径 type/castTypes/backstage 一字未动」，
       //   不在这里抄第二份名单，避免两处名单各自漂移）。
       // ★ v592（J-115/J-119）：+锁暝 `r02`（雷痕/凄雨瘴雷）与折枝 `a12`（C5 额外墨鹤）⇒ **10** 条。
+      // ★ J-117：+坎特蕾拉 `a23c`（蛰幻第3段追加的3次协同）⇒ **11** 条。
       //   ⚠ 「onlyCoop 条目清单」本项不再整串比 —— 全库唯一出处交给 **C640 ①**（新增消费方 鉴珍）；
       //   这里只要求 p5a 自己在清单里（分工不重复，D458）。
-      && shape624.coopSk.length === 10
+      && shape624.coopSk.length === 11
       && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('type=普攻') > 0
       && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('共鸣解放') > 0
       && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('backstage=true') > 0
@@ -37315,6 +37319,8 @@ let c548 = false, n548 = "";
       // ★ v592（J-115/J-119）：两条新标注 —— 锁暝 `r02` = skillInfo「共鸣解放·凄雨瘴雷伤害」（雷痕那一道）、
       //   折枝 `a12` = C5【经营位置】的额外墨鹤（140%）。名单仍由**本项**持有（D458：明细只抄一份）。
       '锁暝:r02': '凄雨瘴雷', '折枝:a12': '墨鹤',
+      // ★ J-117：坎特蕾拉 a23c = 蛰幻第3段追加的 3 次协同；14.54% 是玩家默认/可手填，不称官方值。
+      '坎特蕾拉:a23c': '蛰幻协同攻击',
     };
     const keys630 = o630.coopKeys.slice().sort();
     const want630 = Object.keys(ANCHOR).sort();
@@ -37376,7 +37382,7 @@ let c548 = false, n548 = "";
       + "｜⑤跨角色 折枝逐位相同 " + crossOk + "、probWinP 折枝/维里奈/无归属 " + [o630.prob.zhe, o630.prob.wln, o630.prob.none].map((x) => +x.toFixed(9)).join('/')
       + "｜⑥反向 摘 e11 coop：p5a " + e11Off.p5a + "、dm " + e11Off.dm + "（== 不穿 " + e11B.dm + "）、正臂 Δ " + +(e11G.dm - e11B.dm).toFixed(9);
   } catch (e) { n630 = "ERR " + e.message; }
-  add("C630", "同族协同标注补齐(v589/J-106:10条白名单[v592+雷痕/额外墨鹤]/p5a逐击+0.8/非auto也开窗/普通auto不享受/归属)", c630, n630);
+  add("C630", "同族协同标注补齐(v589/J-106:11条白名单[J-117+蛰幻协同]/p5a逐击+0.8/非auto也开窗/普通auto不享受/归属)", c630, n630);
 
   // ==========================================================================
   //  C631 · v590（112 号 P1-2）：秧秧·玄翎 z51「附加【虚湮效应】至上限」那一拍 ——
@@ -39214,6 +39220,84 @@ let c548 = false, n548 = "";
       + `｜规则侧 普通/变奏=${has470(pk645(dynOrd, "丹瑾", "z11"), dynId)}/${has470(pk645(dynVar, "丹瑾", "z11"), dynId)}=${dynOk645}`;
   } catch (e) { n645 = "ERR " + e.message; }
   add("C645", "forNext requireSkill变奏收件人与旧语义(J-47)", c645, n645);
+  // ============================================================
+  //  C646 · J-117：坎特蕾拉【蛰幻】第3段追加 3 次协同攻击
+  //    Wu 2026-12-05 裁定：a23 保留现有 4×64.62%=258.48% 本体，额外追加 3 次协同；
+  //    每次默认 14.54% 是「玩家默认/可手填」，不是官方确认值；0 有明确语义（协同单段伤害=0）。
+  //    变11【逐浪】本批不动，等 Wu 确认是「现有 3 小段标协同」还是「额外加 3 发」。
+  //    判据：①形状（本体四段/三追随/a23c coop）/②默认逐击 3×14.54 /③手填覆盖且本体逐位不变 /
+  //          ④0 仍保留 3 个协同事件但伤害为 0 /⑤非协同本体不误标 /⑥高天共奏 p5a 三发全吃、
+  //          p5b 第一发不开自己的窗、后两发吃窗 /⑦原版轴行入口与 currentAxis 透传。
+  // ============================================================
+  let c646 = false, n646 = "";
+  try {
+    const o646 = JSON.parse(run(`(function(){
+      ensureChar('坎特蕾拉');
+      var cfg = ECHO_CONFIG['坎特蕾拉'] = ECHO_CONFIG['坎特蕾拉'] || {};
+      var oldSet = cfg.set, oldChain = cfg.chain, oldCrit = CRIT_MODE;
+      function skill(code){ return (SKILLS['坎特蕾拉']||[]).filter(function(s){ return s.code===code; })[0] || null; }
+      function arm(coopMult, withValue){
+        var row = {t:1, chr:'坎特蕾拉', skill:'a23', mult:null, times:1, res:0, note:''};
+        if (withValue) row.coopMult = coopMult;
+        var r = runSimulation([row], null);
+        return (r.hits||[]).map(function(h){ var d=h.detail||{}; return {
+          sid:h.sid, mult:h.mult, dmg:h.dmg, dm:d.dmgMult, buffs:h.buffIds||[]
+        }; });
+      }
+      cfg.set='none'; cfg.chain=0;
+      var body=skill('a23'), coop=skill('a23c');
+      var rawBody=((window.DATA_SKILLS_DB||{})['坎特蕾拉']||[]).filter(function(s){return s.code==='a23';})[0] || null;
+      var shape = body && coop && rawBody ? {
+        bodyMult:body.mult, bodyHits:rawBody.hits, bodySegs:body.hitSegs, bodyCoop:body.coop===true,
+        follow:(body.followUp||[]).map(function(f){return f.skill;}),
+        coopMult:coop.mult, coopFlag:coop.coop===true, coopName:coop.name, coopDesc:coop.desc
+      } : null;
+      var def=arm(null,false), ov=arm(20,true), zero=arm(0,true);
+      cfg.set='gtgzzq'; CRIT_MODE='crit';
+      var consumer=arm(null,false);
+      cfg.set=oldSet; cfg.chain=oldChain; CRIT_MODE=oldCrit;
+      return JSON.stringify({shape:shape, def:def, ov:ov, zero:zero, consumer:consumer});
+    })()`));
+    const pick = (rows, sid) => rows.filter(h => h.sid === sid);
+    const body = pick(o646.def, 'a23'), defCoop = pick(o646.def, 'a23c');
+    const ovBody = pick(o646.ov, 'a23'), ovCoop = pick(o646.ov, 'a23c');
+    const zeroBody = pick(o646.zero, 'a23'), zeroCoop = pick(o646.zero, 'a23c');
+    const cBody = pick(o646.consumer, 'a23'), cCoop = pick(o646.consumer, 'a23c');
+    const shapeOk = o646.shape && o646.shape.bodyMult === 258.48
+      && JSON.stringify(o646.shape.bodyHits) === JSON.stringify([64.62,64.62,64.62,64.62])
+      && o646.shape.bodySegs === 4 && o646.shape.bodyCoop === false
+      && JSON.stringify(o646.shape.follow) === JSON.stringify(['a23c','a23c','a23c'])
+      && o646.shape.coopFlag === true && o646.shape.coopMult === 14.54
+      && String(o646.shape.coopName).includes('蛰幻协同攻击')
+      && String(o646.shape.coopDesc).includes('玩家默认值') && String(o646.shape.coopDesc).includes('暂无公开资料确认官方单段倍率');
+    const defaultOk = body.length === 1 && defCoop.length === 3
+      && defCoop.every(h => Math.abs(h.mult - 14.54) < 1e-9 && h.dmg > 0);
+    const overrideOk = ovBody.length === 1 && ovCoop.length === 3
+      && ovCoop.every(h => Math.abs(h.mult - 20) < 1e-9)
+      && Math.abs(ovBody[0].dmg - body[0].dmg) < 1e-9;
+    const zeroOk = zeroBody.length === 1 && zeroCoop.length === 3
+      && zeroCoop.every(h => h.mult === 0 && h.dmg === 0)
+      && Math.abs(zeroBody[0].dmg - body[0].dmg) < 1e-9;
+    const has = (h, id) => h.buffs.includes(id);
+    const nonCoopOk = o646.shape.bodyCoop === false && cBody.length === 1
+      && !has(cBody[0], 'gtgzzq_p5a') && !has(cBody[0], 'gtgzzq_p5b');
+    const consumerOk = cCoop.length === 3 && cCoop.every(h => has(h, 'gtgzzq_p5a'))
+      && !has(cCoop[0], 'gtgzzq_p5b') && has(cCoop[1], 'gtgzzq_p5b') && has(cCoop[2], 'gtgzzq_p5b');
+    const src646 = (await import('node:fs')).default.readFileSync(path.join(WS, '鸣潮伤害模拟器.html'), 'utf8');
+    const uiOk = src646.includes('id="axcm_${idx}"') && src646.includes('axisState[${idx}].coopMult=')
+      && src646.includes('coopMult: (r.coopMult == null || r.coopMult === "" ? null : Number(r.coopMult))')
+      && src646.includes('玩家默认/可手填；0=协同单段伤害为0');
+    c646 = !!(shapeOk && defaultOk && overrideOk && zeroOk && nonCoopOk && consumerOk && uiOk);
+    n646 = "①本体 " + o646.shape.bodyMult + "%=" + JSON.stringify(o646.shape.bodyHits) + "（" + o646.shape.bodySegs + "段）、追加 "
+      + JSON.stringify(o646.shape.follow) + "；a23c coop=" + o646.shape.coopFlag + "、默认=" + o646.shape.coopMult + "%"
+      + "｜②默认协同逐击 " + JSON.stringify(defCoop.map(h => h.mult)) + "、伤害 " + JSON.stringify(defCoop.map(h => +h.dmg.toFixed(6)))
+      + "｜③手填20 → " + JSON.stringify(ovCoop.map(h => h.mult)) + "，本体伤害 " + body[0].dmg.toFixed(6) + "→" + ovBody[0].dmg.toFixed(6)
+      + "｜④手填0 → " + JSON.stringify(zeroCoop.map(h => [h.mult,h.dmg])) + "，本体伤害 " + zeroBody[0].dmg.toFixed(6)
+      + "｜⑤本体 coop=" + o646.shape.bodyCoop + "、p5a/p5b=" + [has(cBody[0],'gtgzzq_p5a'),has(cBody[0],'gtgzzq_p5b')]
+      + "｜⑥协同 p5a " + JSON.stringify(cCoop.map(h => has(h,'gtgzzq_p5a'))) + "、p5b " + JSON.stringify(cCoop.map(h => has(h,'gtgzzq_p5b')))
+      + "｜⑦原版入口/透传 " + uiOk;
+  } catch (e) { n646 = "ERR " + e.message; }
+  add("C646", "J-117坎特蕾拉蛰幻3协同(默认14.54玩家口径/手填含0/本体不误标/高天共奏消费)", c646, n646);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

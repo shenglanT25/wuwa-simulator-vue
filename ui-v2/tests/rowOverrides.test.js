@@ -185,3 +185,50 @@ test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足�
   edit(manual, { pre: '0' })
   assert.equal(hit(manual).dmg, 0)
 })
+
+test('J-117 蛰幻协同单段倍率在 Vue 轴行覆盖，默认、20 与 0 均保留三次协同', async t => {
+  const team = createTeamStore()
+  const input = { version: 1, team: { main: '坎特蕾拉', sub1: null, sub2: null }, rows: [
+    { t: 1, chr: '坎特蕾拉', skill: 'a23', mult: null, times: 1, res: 0 },
+  ] }
+  assert.ok(team.restoreInput(input), team.error.value)
+  const rotation = createRotationStore(team)
+  const row = rotation.rows.value[0]
+  const coops = () => team.current.value.result.hits.filter(hit => hit.sid === 'a23c')
+  const settings = rotation.inspectSettings(0).settings
+  assert.equal(settings.coopFollowUpCount, 3)
+  assert.equal(settings.coopDefaultMult, 14.54)
+  assert.equal(coops().length, 3)
+  assert.ok(coops().every(hit => hit.rowIdx === 0))
+  assert.ok(coops().every(hit => Math.abs(hit.mult - 14.54) < 1e-9))
+  const bodyHit = () => team.current.value.result.hits.find(hit => hit.sid === 'a23')
+  const bodyDamage = bodyHit().dmg
+  t.diagnostic(`默认协同：${coops().map(hit => hit.mult).join('/')}，本体伤害 ${bodyDamage}`)
+
+  assert.equal(rotation.applyRowOverrides(row.key, { coopMult: '20' }), '')
+  assert.equal(coops().length, 3)
+  assert.ok(coops().every(hit => Math.abs(hit.mult - 20) < 1e-9))
+  assert.equal(bodyHit().dmg, bodyDamage)
+  t.diagnostic(`手填 20：协同 ${coops().map(hit => hit.dmg).join('/')}，本体伤害仍 ${bodyHit().dmg}`)
+
+  assert.equal(rotation.applyRowOverrides(row.key, { coopMult: '0' }), '')
+  assert.equal(coops().length, 3)
+  assert.ok(coops().every(hit => hit.mult === 0 && hit.dmg === 0))
+  assert.equal(bodyHit().dmg, bodyDamage)
+
+  assert.equal(rotation.applyRowOverrides(row.key, { coopMult: '' }), '')
+  assert.equal(team.current.value.input.rows[0].coopMult, null)
+  assert.ok(coops().every(hit => Math.abs(hit.mult - 14.54) < 1e-9))
+
+  const legacy = await boot()
+  assert.deepEqual(legacy.errs, [])
+  const plainInput = { version: 1, team: { main: '坎特蕾拉', sub1: null, sub2: null }, rows: [
+    { t: 1, chr: '坎特蕾拉', skill: 'a01', mult: null, times: 1, res: 0 },
+  ] }
+  assert.ok(team.restoreInput(plainInput), team.error.value)
+  const plain = rotation.rows.value[0]
+  assert.equal(rotation.inspectSettings(0).settings.coopFollowUpCount, 0)
+  const before = team.current.value
+  assert.match(rotation.applyRowOverrides(plain.key, { coopMult: '20' }), /没有协同追加段/)
+  assert.equal(team.current.value, before)
+})

@@ -5,7 +5,7 @@
 export function observeAutoSource({ replace, replaceAll, before, after }) {
   // 三种派生：落地追加、窗口重复、协同召唤（折枝墨鹤 / 坎特蕾拉水母）。
   replaceAll('srcSkill: String(ev.skill),', 'srcSkill: String(ev.skill), srcRow: ev._rowIdx,', 2)
-  replace('srcSkill: ev.skill,', 'srcSkill: ev.skill, srcRow: ev._rowIdx,')
+  replaceAll('srcSkill: ev.skill,', 'srcSkill: ev.skill, srcRow: ev._rowIdx,', 2)
   before('if (ledger.startT === null) ledger.startT = ev.t;',
     "      if (ev.srcRow != null) (ledger.autoSources || (ledger.autoSources = [])).push([ledger.hits.length - 1, ev.srcRow, 'auto']);")
   after('ledger.hits[ledger.hits.length - 1].attachedOf = String(ev.skill);',

@@ -8140,7 +8140,10 @@
             if (!_fu || !_fu.skill) continue;
             const _fuDelay = (_fu.delay == null) ? 0.01 : Number(_fu.delay);
             out.push({
-              t: +(ev.t + _fuDelay).toFixed(3), chr: ev.chr, skill: String(_fu.skill), auto: true,
+              t: +(ev.t + _fuDelay).toFixed(3), chr: ev.chr, skill: String(_fu.skill),
+              mult: (ev.coopMult == null || ev.coopMult === "" ? null : Number(ev.coopMult)),
+              coopMult: (ev.coopMult == null || ev.coopMult === "" ? null : Number(ev.coopMult)),
+              auto: true, _rowIdx: ev._rowIdx,
               srcSkill: String(ev.skill), note: (ev.note || "") + " · " + (_fu.note || "追加")
             });
           }
@@ -11947,6 +11950,7 @@
         return Object.assign({
           t: Number(r.t) || 0, chr: r.chr, skill: r.skill,
           mult: (r.mult == null || r.mult === "" ? null : Number(r.mult)),
+          coopMult: (r.coopMult == null || r.coopMult === "" ? null : Number(r.coopMult)),
           times: (r.times == null || r.times === "" ? 1 : Number(r.times)),
           res: (r.res == null || r.res === "" ? 0 : Number(r.res)),
           spend: (r.spend == null || r.spend === "" ? null : Number(r.spend)),
@@ -13863,6 +13867,8 @@
         if (r && String(r.skill) === ENTER_SKILL_ID) return enterRowHtml(r, idx);
         const opts = skillOptionsFor(r.chr, r.skill);
         const sd = skillDef(r.chr, r.skill);
+        const _coopFu = (sd.followUp || []).filter(f => (skillDef(r.chr, f.skill) || {}).coop);
+        const _coopDefault = _coopFu.length ? (skillDef(r.chr, _coopFu[0].skill) || {}).mult : null;
         const cOpts = charOptions(r.chr);
         const _h = hitOfAxisRow(r, idx);            // 这一行的实际命中（含焰光/烈阳/光噪快照）
         const _mh = manualHintFor(r.chr, r.skill);
@@ -13886,7 +13892,16 @@
       </td>
       <td><input type="number" step="0.01" min="0" value="${isCustom ? r.mult : ''}" placeholder="${sd.mult}"
            style="${isCustom ? "border-color:var(--gold);color:var(--gold)" : ""}" title="留空 = 用技能库默认倍率 ${sd.mult}%"
-           onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));uiCell()"></td>
+           onchange="axisState[${idx}].mult=(this.value.trim()===''?null:parseFloat(this.value));uiCell()">
+        ${_coopFu.length ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line,#28384b)">
+          <label style="display:block;font-size:10px;color:var(--gold)">协同单段（%）
+            <input type="number" step="0.01" min="0" id="axcm_${idx}" aria-label="协同单段倍率（%）" value="${r.coopMult == null ? '' : r.coopMult}" placeholder="${_coopDefault}"
+              style="width:72px;font-size:11px;padding:2px 4px;${r.coopMult != null ? 'border-color:var(--gold);color:var(--gold)' : ''}"
+              title="本行追加的 ${_coopFu.length} 次协同攻击单段倍率；玩家默认 ${_coopDefault}%，非官方确认值；留空恢复默认，0 表示协同单段伤害为 0"
+              onchange="axisState[${idx}].coopMult=(this.value.trim()===''?null:Math.max(0,parseFloat(this.value)||0));uiCell()">
+          </label>
+          <div style="font-size:9px;color:var(--txt3)">玩家默认/可手填；0=协同单段伤害为0</div>
+        </div>` : ""}</td>
       <td>${sd.resPerPoint
             ? (function () {
                 // ★ v388：资源列 = 「自动 / 手填」切换 + 层数输入（自动时输入框只读）

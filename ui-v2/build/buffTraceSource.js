@@ -4,7 +4,7 @@ export function observeBuffTrace({ before, after }) {
   before('const zoneValOf = function (bb) {', '      const _readBuff = (bb, value) => { _buffReads.set(bb.id, { id: bb.id, zone: bb.zone, value, effect: bb.effect, type: bb.type }); };')
   before('return _v;\n      };\n      /* ★ v485', '        _readBuff(bb, _v);')
   before('if (b.onlyTypes && !b.onlyTypes.some(function (t) { return sdTypes.indexOf(t) >= 0; })) continue;', '        _buffEligible.add(b.id);')
-  before('return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, critRate, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds };', `
+  before('return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, critRate, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds,', `
       const _buffTrace = [...activeBuffs].map(b => {
         const read = _buffReads.get(b.id);
         let status = _buffEligible.has(b.id) ? 'character' : 'unknown';

@@ -71,6 +71,10 @@ function submit() {
             <input type="number" min="0" step="any" :placeholder="`技能库 ${settings.mult}%`"
               :value="draft.mult ?? row.mult ?? ''" @input="draft.mult = $event.target.value">
           </label>
+          <label v-if="settings.coopFollowUpCount">协同单段倍率（%）
+            <input type="number" min="0" step="any" :placeholder="`玩家默认 ${settings.coopDefaultMult}%`"
+              :value="draft.coopMult ?? row.coopMult ?? ''" @input="draft.coopMult = $event.target.value">
+          </label>
           <label>次数
             <input type="number" min="1" step="1" :value="draft.times ?? row.times ?? 1" @input="draft.times = $event.target.value">
           </label>
@@ -90,6 +94,7 @@ function submit() {
             <ResourceAutoReadout v-if="(draft.spend ?? row.spend ?? '') === ''" />
           </label>
         </div>
+        <p v-if="settings.coopFollowUpCount">协同单段倍率仅覆盖本行追加的 {{ settings.coopFollowUpCount }} 次协同攻击，不改变本体倍率。默认值为玩家口径、非官方确认值；留空恢复默认，0 表示协同单段伤害为 0。</p>
         <TrackedResource v-if="settings.trackedResource" :rule="settings.trackedResource" :record="settings.resourceRecord"
           :overrides="trackedEdits" @change="(key, value) => (draft.resourceOverrides ??= {})[key] = value" />
         <p v-else-if="resource.shaoguang">自动沿用本轴累积。手填 1–{{ resource.cap }} 层会替换当时的累积，再按手填量计入倍率并扣除。留空或填 0 恢复自动。此技能不读取「消耗」列。</p>
