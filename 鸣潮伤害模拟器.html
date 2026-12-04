@@ -7577,9 +7577,15 @@
         var hist = (opts && opts.coopHist) || null;
         var tt = (opts && opts.hitT != null) ? Number(opts.hitT) : null;
         if (!hist || tt == null) return 1;
+        /* ★ v589（112 号 §7.111）：**只用开窗者自己的协同命中**折算 —— 原文「当前角色协同攻击造成的伤害
+           提升 80%；协同攻击命中敌人且暴击时…」的主语是「当前角色」（= 穿戴者）。`b.instOf` 由
+           `TL.triggerBuffs` 在开窗那一刻记下（v589 起 `onCoopHit`/`probWin` 条目也记）；缺 `instOf` 或
+           历史条目没有 `chr` 时**保持旧口径**（不因缺字段而把概率清零）。 */
+        var own = (b && b.instOf) ? b.instOf : null;
         var q = 1;
         for (var i = 0; i < hist.length; i++) {
           var e = hist[i];
+          if (own && e && e.chr && !chrSame(e.chr, own)) continue;
           if (e && e.t >= tt - d) q *= (1 - Math.min(1, Math.max(0, Number(e.p) || 0)));
         }
         return 1 - q;
@@ -8323,10 +8329,21 @@
       //   其余 auto 命中（墨鹤以外的一切协同/后台派生）照旧一律不触发（`if (ev.auto) return 0` 的守卫保留语义）。
       //   为什么需要：`expandAuto` 生成的协同命中是 `auto:true`，而本函数原先第一行就 return 0 ⇒
       //   「命中时」类条目在数据里根本无从表达（v584 §1.1 实测）。
+      //   ★ v589（112 号 §7.111）：**「协同命中」= `sd.coop`，与 `auto` 无关**。v585 把这一格写成
+      //     `_autoCoop`（只认 auto+coop），是因为当时全库只有折枝 `a11` 一条 coop、而它恰好是 auto 派生命中；
+      //     本批补齐同族标注后，**六条协同命中里五条是手写轴行/追加命中**（维里奈 `r2` / 渊武 `e11` /
+      //     忌炎 `延1` / 心 `r02` / 白芷 `r1` / 莫特斐 `r11`），若仍按 auto 判，它们永远开不了窗 ——
+      //     而原文「协同攻击命中敌人且暴击时」并没有「必须是自动派生」这层限定。
+      //     改法只换判据、不动口径：① auto 命中照旧只放行 `sd.coop`（其余 auto 一条都不许触发）；
+      //     ② `onCoopHit` 条目改认「本事件施放的技能是 coop 技能」（auto 与否都在内）。
+      var _evCoop = false;
+      {
+        var _sdCoop = (typeof skillDef === "function") ? (skillDef(ev.chr, ev.skill) || null) : null;
+        _evCoop = !!(_sdCoop && _sdCoop.coop);
+      }
       var _autoCoop = false;
       if (ev.auto) {
-        var _sdAuto = (typeof skillDef === "function") ? (skillDef(ev.chr, ev.skill) || null) : null;
-        if (!(_sdAuto && _sdAuto.coop)) return 0;
+        if (!_evCoop) return 0;
         _autoCoop = true;
       }
       var n = 0;
@@ -8353,8 +8370,10 @@
         var b = allBuffs[i];
         // ★ v585：协同命中只驱动 `onCoopHit` 条目（其余条目在 auto 事件里一条都不许开窗）；
         //   反过来，`onCoopHit` 条目**只认协同命中**（普通施放不开窗 —— 原文的触发源就是「协同攻击命中」）。
+        //   ★ v589：判据从 `_autoCoop` 换成 `_evCoop`（= `sd.coop`，见本函数开头）——
+        //     手写轴行的协同命中（维里奈 r2 / 渊武 e11 / …）同样是「协同攻击命中」，照样开窗。
         if (_autoCoop && !b.onCoopHit) continue;
-        if (b.onCoopHit && !_autoCoop) continue;
+        if (b.onCoopHit && !_evCoop) continue;
         if (ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) continue;   // v356 三态：强制不触发
         // ★ v472（套装条目通用化）：**id 模板按受益者实例化**（唯一出处 `buffIdOf()`，D156）。
         //   `wear:true` 的条目在 `isActive` 里已经保证「施放者本人穿了这套」⇒ 此刻 `{chr}` = 受益者本人，
@@ -8362,7 +8381,7 @@
         //   ⚠ 展开必须在 `_offBuffIds` 判定之后、`isActive` 之前，并且**两种写法都要认**
         //     （关闭开关可能写模板原文，也可能写展开后的实名）。
         var _bidTpl = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
-        if (_bidTpl !== b.id || b.forCaster) {
+        if (_bidTpl !== b.id || b.forCaster || b.onCoopHit || b.probWin) {
           if (ev._offBuffIds && ev._offBuffIds.indexOf(_bidTpl) >= 0) continue;
           // ★ v474（112 号 J-31）：**实例归属**在这里记一次（与 id 实例化同一个地方、同一时刻）。
           //   `instOf` = 开这条窗的施放者；命中遍由 `Engine.Buff.selfSetOwnedBy()` 要求它 == 受益者本人
@@ -8370,6 +8389,9 @@
           //   全库共用一份窗、实例归属无从区分，保持旧语义（v472 §8.1 另批）。
           //   ★ v571：`forCaster` 条目**即便没有 id 模板也记** `instOf`（受益面 = 开窗那一刻的施放者，
           //   判据在 `Engine.Buff.benefitOf` 的 `forCaster` 分支；不记 = 该条恒 off，见清宵 C4）。
+          //   ★ v589（112 号 §7.111）：`onCoopHit` / `probWin` 条目**也记** —— 协同命中类条目要能回答
+          //   「这条窗是谁的协同命中开的」，`probWinP` 只用**开窗者自己的**协同暴击率折算概率
+          //   （否则同队另一个协同角色（维里奈/莫特斐…）的暴击会白抬折枝那扇窗的 P，属错归属）。
           b = Object.assign({}, b, { id: _bidTpl, instOf: chrCN(ev.chr) });
         }
         // ★ v392 条件列：条目带 cond 且本行（或顶部条件条）填了数值 → 按数值判定（满足即触发）；
@@ -10810,8 +10832,10 @@
         TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         // ★ v585（112 号 J-112）：协同命中入账（暴击率 = 本拍的 `critRate`；`CRIT_MODE="crit"` ⇒ 1）。
         //   位置 = 本拍命中**之后** ⇒ 本拍自己不参与自己的 `probWin`（Wu：本击不吃自己新开的窗）。
+        //   ★ v589：随行记 `chr`（中文名）—— `probWinP` 按开窗者的 `instOf` 过滤，避免队友的协同暴击
+        //     白抬本穿戴者那扇窗的概率（v582 时全库只有折枝一条 coop，这条泄漏结构上不可达；补齐同族后可达）。
         if (sd && sd.coop) {
-          _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(r && r.critRate) || 0) });
+          _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(r && r.critRate) || 0), chr: chrCN(ev.chr) });
         }
         ledger.hits[ledger.hits.length - 1].manual = { pre: _pre, flag: _flag };
         // ★ v387：【韶光】本次消耗了多少层（手填 or 自动）、消耗后池子里剩多少 —— 明细行可见

@@ -36303,8 +36303,13 @@ let c548 = false, n548 = "";
     const mateOk = a11Mate.length >= 1 && a11Mate.every((h) => !has470(h, SKU));
     const b624 = shape624.b || {};
     const shapeOk624 = shape624.n === 1 && shape624.onlyCoopIds.join(',') === SKU
-      && shape624.coopSk.length === 1 && shape624.coopSk[0].indexOf('折枝:a11') === 0
-      && shape624.coopSk[0].indexOf('type=普攻') > 0 && shape624.coopSk[0].indexOf('共鸣解放') > 0 && shape624.coopSk[0].indexOf('backstage=true') > 0
+      // ★ v589（112 号 §7.111）：`coop` 不再是「只有折枝 a11」—— 同族补齐后共 **8** 条（明细与原文锚由
+      //   **C630 ①** 守；本项只守「总数 8」+「a11 的三层口径 type/castTypes/backstage 一字未动」，
+      //   不在这里抄第二份名单，避免两处名单各自漂移）。
+      && shape624.coopSk.length === 8
+      && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('type=普攻') > 0
+      && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('共鸣解放') > 0
+      && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('backstage=true') > 0
       && shape624.raw === true
       && b624.chr === '*' && b624.set === 'gtgzzq' && b624.wear === true && b624.zone === 'dmg'
       && Math.abs(b624.v - 0.80) < 1e-12 && b624.dur === 999 && b624.onlyCoop === true
@@ -37047,6 +37052,178 @@ let c548 = false, n548 = "";
       + "｜⑨源码锚 " + srcOk;
   } catch (e) { n629 = "ERR " + e.message; }
   add("C629", "千咲虚湮之线(P0-2/v588:15s状态/18%进防御区/主语=真持有)", c629, n629);
+  // ============================================================
+  //  C630 · v589（112 号 §7.111 · J-106 遗留）：同族「协同攻击」标注补齐 + 协同维度与 `auto` 解耦
+  //    原文（`_scripts\_appfeng-cache\<id>.json`，逐字）：
+  //      · 坎特蕾拉 1607 共鸣解放【弥漫】：「队伍中在场角色造成伤害时，会召唤织梦水母对目标进行**协同攻击**，
+  //        造成湮灭伤害，此次伤害为普攻伤害。」⇒ 数据 `mq1`（由 `a41` 的 `auto.summon` 派发）
+  //      · 维里奈 1503 共鸣解放【草木生长】：「附近队伍中所有角色攻击命中携带光合标记的目标时，维里奈都会进行
+  //        **协同攻击**，造成衍射伤害…」⇒ `r2`（skillInfo 里这条就叫「协同攻击伤害」）
+  //      · 忌炎 1404 延奏【克己】：「…忌炎将召唤长枪**协同攻击**，造成忌炎313.40%攻击的气动伤害…」⇒ `延1`
+  //      · 心 1311 共鸣解放【引枢作清辉】：消耗【敕令】「…召唤飞阙对目标进行一次**协同攻击**，造成导电伤害。」⇒ `r02`
+  //      · 渊武 1303 雷池：「攻击命中目标时，共鸣技能雷之楔会进行**协同攻击**，造成导电伤害…」⇒ `e11`
+  //      · 白芷 1103 C1【忧昙】：「…每2.5秒会消耗1段频隙回响进行**协同攻击**，命中目标时造成冷凝伤害…」⇒ `r1`
+  //      · 莫特斐 1204 解放【暴烈终曲】：「队伍中登场角色的普攻命中目标时，进行**协同攻击**，打出1发加强音…」⇒ `r11`
+  //    ★ 判据六组（全部是套件内相对量，不携带任何绝对数字）：
+  //      ① 名单与锚：`coop:true` 恰为这 8 条（含 v582 的折枝 `a11`），每条的 name 里带着原文那个协同攻击者；
+  //         **同族的非协同技能一条都不许标**（渊武 e12/e13、心 r01、坎特蕾拉 a41/a51/a23、维里奈 r1、
+  //         忌炎 a1、白芷 e1、莫特斐 r01、折枝 延1）；原文正文里 0 处「协同攻击」的角色（吟霖/今汐/相里要）
+  //         一条 coop 都没有 —— 「只有 tag 写着协同攻击」不构成标注依据（v582 口径）。
+  //      ② 逐击 p5a：7 个新标注各自穿/不穿 gtgzzq 两臂 —— **协同命中行 `dmgMult` 差 == +0.80**、
+  //         同轴非协同行差 == 0（增伤区加算，不是 ×1.8；也不靠 backstage/auto 推断）。
+  //      ③ p5b 开窗：**非 auto** 的协同命中（维里奈 `r2`）也能开窗 —— 紧随其后的普通行带 `gtgzzq_p5b`，
+  //         而触发那一击**自己不带**（本击不吃自己新开的窗；v585 口径）。
+  //      ④ 普通自动/后台命中不享受：达妮娅 `r31` 的蚀域 `r11` 是 `auto:true`、原文没写协同 ⇒
+  //         穿/不穿两臂逐行 `dmgMult` 差全 0，`gtgzzq_p5a`/`gtgzzq_p5b` 一次都不出现。
+  //      ⑤ 跨角色归属：折枝（穿戴者）＋维里奈（另一名协同角色）同队，**只把维里奈 `r2` 的 `coop` 摘掉**
+  //         两臂 ⇒ 折枝全部命中**逐位相同**（`probWin` 只认开窗者自己的协同暴击率，v589 前的实现会被
+  //         队友的协同暴击白抬）；函数级直调 `Engine.Damage.probWinP`：`instOf=折枝` ⇒ 只取折枝那条 0.3、
+  //         `instOf=维里奈` ⇒ 0.5、无 `instOf` ⇒ 旧口径 1−(1−0.5)(1−0.3)=0.65。
+  //      ⑥ 反向：摘掉渊武 `e11` 的 `coop`（其余字段一字不动）⇒ 不再带 p5a、`dmgMult` 回到不穿 gtgzzq 的值。
+  // ============================================================
+  let c630 = false, n630 = "";
+  try {
+    const o630 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function armRows(rs){
+        Mon.resetRun();
+        var r = runSimulation(mk(rs));
+        return (r.hits||[]).map(function(h){ var d = h.detail||{}; return { t:h.t, sid:h.sid, chr:chrCN(h.chr), auto:!!h.auto,
+          dm:+(d.dmgMult||0).toFixed(9), dmg:+h.dmg.toFixed(9),
+          p5a:(h.buffIds||[]).indexOf('gtgzzq_p5a')>=0, p5b:(h.buffIds||[]).indexOf('gtgzzq_p5b')>=0 }; });
+      }
+      function pairArms(c, rs){
+        ensureChar(c);
+        var bak = JSON.stringify(ECHO_CONFIG[c] || null);
+        setc(c, { set:'none' });   var base = armRows(rs);
+        setc(c, { set:'gtgzzq' }); var gtg  = armRows(rs);
+        ECHO_CONFIG[c] = bak ? JSON.parse(bak) : {};
+        return { base:base, gtg:gtg };
+      }
+      var out = { cases:{}, names:{}, neg:{}, prob:{} };
+      // ① 名单（SKILLS 拷贝 + 数据原文）与同族反向名单
+      var coopList = [];
+      Object.keys(SKILLS||{}).forEach(function(c){ (SKILLS[c]||[]).forEach(function(s){ if (s.coop) coopList.push({ chr:chrCN(c), code:s.id, name:String(s.name||''), type:s.type, cast:JSON.stringify(s.castTypes||null), bs:!!s.backstage }); }); });
+      out.coopList = coopList;
+      out.coopKeys = coopList.map(function(x){ return x.chr + ':' + x.code; });
+      var dbc = [];
+      Object.keys(window.DATA_SKILLS_DB||{}).forEach(function(c){ (window.DATA_SKILLS_DB[c]||[]).forEach(function(s){ if (s.coop===true) dbc.push(c + ':' + s.code); }); });
+      out.dbCoop = dbc.sort();
+      var negIds = [['渊武','e12'],['渊武','e13'],['渊武','e01'],['心','r01'],['坎特蕾拉','a41'],['坎特蕾拉','a51'],['坎特蕾拉','a23'],
+                    ['维里奈','r1'],['忌炎','a1'],['白芷','e1'],['莫特斐','r01'],['折枝','延1']];
+      out.negMarked = negIds.filter(function(p){ return out.coopKeys.indexOf(p[0]+':'+p[1]) >= 0; }).map(function(p){ return p.join(':'); });
+      out.noCoopChr = ['吟霖','今汐','相里要'].map(function(c){ return c + '=' + coopList.filter(function(x){ return x.chr===c; }).length; });
+      // ② 逐击 p5a（七条新标注各跑一对臂；协同行 +0.80、非协同行 0）
+      var CASES = [
+        ['坎特蕾拉', [[0.2,'坎特蕾拉','a41'],[1.2,'坎特蕾拉','a51']], ['mq1']],
+        ['维里奈',   [[0.2,'维里奈','r2'],[1.2,'维里奈','r1']],     ['r2']],
+        ['忌炎',     [[0.2,'忌炎','延1'],[1.2,'忌炎','a1']],         ['延1']],
+        ['心',       [[0.2,'心','r02'],[1.2,'心','r01']],            ['r02']],
+        ['渊武',     [[0.2,'渊武','e11'],[1.2,'渊武','e12']],        ['e11']],
+        ['白芷',     [[0.2,'白芷','r1'],[1.2,'白芷','e1']],          ['r1']],
+        ['莫特斐',   [[0.2,'莫特斐','r01'],[1.0,'莫特斐','a1']],     ['r11']]
+      ];
+      CASES.forEach(function(cs){ out.cases[cs[0]] = { coop:cs[2], arm:pairArms(cs[0], cs[1]) }; });
+      // ③ p5b 开窗（用维里奈 r2 那一对臂的数据，在 JS 侧判）
+      // ④ 普通自动命中（达妮娅 r31 蚀域 r11，auto 且非协同）
+      out.dania = pairArms('达妮娅', [[0.2,'达妮娅','r31'],[6,'达妮娅','a01']]);
+      // ⑤ 跨角色：折枝穿戴 + 维里奈同队；只摘维里奈 r2 的 coop 做 A/B
+      ensureChar('折枝'); ensureChar('维里奈');
+      var bz = JSON.stringify(ECHO_CONFIG['折枝']||null), bw = JSON.stringify(ECHO_CONFIG['维里奈']||null);
+      setc('折枝', { set:'gtgzzq', weapon:1, weaponName:'琼枝冰绡' });
+      setc('维里奈', { set:'none' });
+      var AX = [[0.2,'折枝','r1'],[1,'折枝','e01'],[2,'折枝','a01'],[2.2,'维里奈','r2'],[2.4,'维里奈','r2'],[2.6,'维里奈','r2'],[3,'折枝','a01'],[4,'折枝','a01'],[5,'折枝','a01']];
+      out.crossOn = armRows(AX);
+      var skW = (SKILLS['维里奈']||[]).filter(function(x){ return x.id==='r2'; })[0];
+      var savedW = skW && skW.coop; if (skW) delete skW.coop;
+      out.crossOff = armRows(AX);
+      if (skW) skW.coop = savedW;
+      ECHO_CONFIG['折枝'] = bz?JSON.parse(bz):{}; ECHO_CONFIG['维里奈'] = bw?JSON.parse(bw):{};
+      // ⑤b 函数级：probWinP 的归属过滤（唯一实现，直调）
+      var b0 = (window.DATA_BUFFS||[]).filter(function(x){ return x.id==='gtgzzq_p5b'; })[0];
+      var hist = [{t:1, p:0.5, chr:'维里奈'}, {t:2, p:0.3, chr:'折枝'}];
+      out.prob.none = Engine.Damage.probWinP(b0, { coopHist:hist, hitT:3 });
+      out.prob.zhe  = Engine.Damage.probWinP(Object.assign({}, b0, { instOf:'折枝' }), { coopHist:hist, hitT:3 });
+      out.prob.wln  = Engine.Damage.probWinP(Object.assign({}, b0, { instOf:'维里奈' }), { coopHist:hist, hitT:3 });
+      // ⑥ 反向：摘渊武 e11 的 coop（其余字段一字不动）
+      var skE = (SKILLS['渊武']||[]).filter(function(x){ return x.id==='e11'; })[0];
+      var bakY = JSON.stringify(ECHO_CONFIG['渊武']||null);
+      setc('渊武', { set:'gtgzzq' });
+      var savedE = skE && skE.coop; if (skE) delete skE.coop;
+      out.revOff = armRows([[0.2,'渊武','e11'],[1.2,'渊武','e12']]);
+      if (skE) skE.coop = savedE;
+      ECHO_CONFIG['渊武'] = bakY?JSON.parse(bakY):{};
+      return JSON.stringify(out);
+    })()`));
+    // ① 名单与锚
+    const ANCHOR = {
+      '坎特蕾拉:mq1': '织梦水母', '维里奈:r2': '协同攻击', '忌炎:延1': '克己', '心:r02': '飞阙',
+      '渊武:e11': '雷之楔', '白芷:r1': '频隙回响', '莫特斐:r11': '加强音', '折枝:a11': '墨鹤',
+    };
+    const keys630 = o630.coopKeys.slice().sort();
+    const want630 = Object.keys(ANCHOR).sort();
+    const listed = keys630.length === want630.length && want630.every((k) => keys630.indexOf(k) >= 0);
+    const nameOk = want630.every((k) => {
+      const e = o630.coopList.filter((x) => x.chr + ':' + x.code === k)[0] || {};
+      return String(e.name || '').indexOf(ANCHOR[k]) >= 0;
+    });
+    const dbOk = JSON.stringify(o630.dbCoop) === JSON.stringify(want630);
+    const negOk = o630.negMarked.length === 0 && o630.noCoopChr.every((x) => x.split('=')[1] === '0');
+    // ② 逐击 p5a（按 (t|sid) 对齐，不吃行序）
+    const byKey = (arr) => { const m = new Map(); arr.forEach((h) => { const k = h.t + '|' + h.sid; if (!m.has(k)) m.set(k, []); m.get(k).push(h); }); return m; };
+    const dmDiffs = {};
+    let coopRows = 0, coopBad = [], plainBad = [];
+    for (const c of Object.keys(o630.cases)) {
+      const cs = o630.cases[c];
+      const mb = byKey(cs.arm.base), mg = byKey(cs.arm.gtg);
+      let nCoop = 0;
+      for (const [k, gs] of mg) {
+        const bs = mb.get(k) || [];
+        gs.forEach((g, i) => {
+          const b = bs[i] || {};
+          const d = +(g.dm - (b.dm || 0)).toFixed(9);
+          if (cs.coop.indexOf(g.sid) >= 0) { nCoop++; coopRows++; if (Math.abs(d - 0.80) > 1e-9) coopBad.push(c + ':' + k + '=' + d); }
+          else if (Math.abs(d) > 1e-9) plainBad.push(c + ':' + k + '=' + d);
+        });
+      }
+      dmDiffs[c] = nCoop;
+      if (nCoop === 0) coopBad.push(c + ':无协同命中行');
+    }
+    const p5aOk = coopBad.length === 0 && plainBad.length === 0 && coopRows >= 10;
+    // ③ p5b 开窗（非 auto 协同命中也能开；触发那一击自己不带）
+    const wln = o630.cases['维里奈'].arm.gtg;
+    const r2 = wln.filter((h) => h.sid === 'r2')[0] || {};
+    const r1row = wln.filter((h) => h.sid === 'r1')[0] || {};
+    const autoOk = r2.auto === false && r2.p5b === false && r1row.p5b === true;
+    // ④ 普通自动命中不享受
+    const dG = o630.dania.gtg, dB = o630.dania.base;
+    const daniaAuto = dG.filter((h) => h.auto).length;
+    const daniaOk = daniaAuto >= 1
+      && dG.every((h, i) => Math.abs(h.dm - ((dB[i] || {}).dm || 0)) < 1e-9)
+      && dG.every((h) => h.p5a === false && h.p5b === false);
+    // ⑤ 跨角色（折枝逐位相同）+ 函数级归属
+    const zheRows = (arr) => arr.filter((h) => h.chr === '折枝');
+    const crossOk = JSON.stringify(zheRows(o630.crossOn)) === JSON.stringify(zheRows(o630.crossOff));
+    const probOk = Math.abs(o630.prob.zhe - 0.3) < 1e-9 && Math.abs(o630.prob.wln - 0.5) < 1e-9 && Math.abs(o630.prob.none - 0.65) < 1e-9;
+    // ⑥ 反向（渊武 e11 摘 coop）
+    const e11G = o630.cases['渊武'].arm.gtg.filter((h) => h.sid === 'e11')[0] || {};
+    const e11B = o630.cases['渊武'].arm.base.filter((h) => h.sid === 'e11')[0] || {};
+    const e11Off = o630.revOff.filter((h) => h.sid === 'e11')[0] || {};
+    const revOk = e11G.p5a === true && e11Off.p5a === false && Math.abs(e11Off.dm - e11B.dm) < 1e-9
+      && Math.abs(e11G.dm - e11B.dm - 0.80) < 1e-9;
+    c630 = listed && nameOk && dbOk && negOk && p5aOk && autoOk && daniaOk && crossOk && probOk && revOk;
+    n630 = "①名单 " + keys630.join(',') + "（8 条／name 锚 " + nameOk + "／DB 一致 " + dbOk + "／非协同被误标 " + JSON.stringify(o630.negMarked)
+      + "／吟霖·今汐·相里要 " + JSON.stringify(o630.noCoopChr) + "）"
+      + "｜②逐击 p5a 协同行 " + coopRows + " 行差全 0.8（" + JSON.stringify(dmDiffs) + "）、非协同行异常 " + JSON.stringify(plainBad.slice(0, 3))
+      + "｜③维里奈 r2（auto=" + r2.auto + "）自己 p5b=" + r2.p5b + "、紧随 r1 p5b=" + r1row.p5b
+      + "｜④达妮娅 auto 行 " + daniaAuto + " 条 Δdm 全 0 且无 p5a/p5b " + daniaOk
+      + "｜⑤跨角色 折枝逐位相同 " + crossOk + "、probWinP 折枝/维里奈/无归属 " + [o630.prob.zhe, o630.prob.wln, o630.prob.none].map((x) => +x.toFixed(9)).join('/')
+      + "｜⑥反向 摘 e11 coop：p5a " + e11Off.p5a + "、dm " + e11Off.dm + "（== 不穿 " + e11B.dm + "）、正臂 Δ " + +(e11G.dm - e11B.dm).toFixed(9);
+  } catch (e) { n630 = "ERR " + e.message; }
+  add("C630", "同族协同标注补齐(v589/J-106:8条白名单/p5a逐击+0.8/非auto也开窗/普通auto不享受/归属)", c630, n630);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
