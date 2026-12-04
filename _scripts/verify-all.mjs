@@ -33,7 +33,7 @@
 //                            = N − R，`硬失败 H` 含 ROW_DIFF/CUM_DIFF/结构差与「登记未命中」。
 //                            所以 U==0 && H==0 ⇔ 工具自己的 `archiveResult.ok === true` ⇔ 它的退出码 0。
 //                            **解析不出这行 ⇒ 不判 PASS**（降级 [WARN]，需人工确认），绝不瞎猜。
-//     3 baseline-run       「汇总：P/T 通过」P==T、exit 0；且「闸0」存在且 ✓；且「闸2」17/17
+//     3 baseline-run       「汇总：P/T 通过」P==T、exit 0；且「闸0」存在且 ✓；且「闸2」19/19
 //     4 test-engine        stdout「全部通过 (N 项)」+ exit 0（**完全访问档**的命令；沙箱档另起子会话）
 //     5 schema-check       H=0（W 只记录不判红）
 //     6 audit-duplicates   ⑥=0 且 ⑦=0
@@ -184,7 +184,7 @@ const GATES = [
       if (pass !== total) return { status: "FAIL", detail, why: `${total - pass} 张卡漂移（P≠T）` };
       if (code !== 0) return { status: "FAIL", detail, why: `退出码 ${code} 非 0` };
       if (!g0ok || g0bad) return { status: "FAIL", detail, why: "闸0（装载完整性）没通过或缺行 —— 卡网可能缩水，通过数不可信" };
-      if (g2ok !== 17 || g2total !== 17) return { status: "FAIL", detail, why: `闸2 反向自证 ${g2ok}/${g2total}（要求 17/17；若反向自证真扩了类数，请同步改这里并补反向自证）` };
+      if (g2ok !== 19 || g2total !== 19) return { status: "FAIL", detail, why: `闸2 反向自证 ${g2ok}/${g2total}（要求 19/19 = v592 并行批把 compSoloParts/compSoloBuffIds 也纳入自证；若再扩类数，请同步改这里并补反向自证）` };
       return { status: "PASS", detail };
     },
   },
@@ -319,12 +319,12 @@ const SELFTEST = [
   ["vs-archive", 1, "  结果：60 角色 / 234 段轴 / 4023 行逐行比对 ｜ 差异行 8（登记 0 / 未登记 8） ｜ 硬失败 12", "FAIL"],
   ["vs-archive", 1, "  结果：60 角色 / 234 段轴 / 4023 行逐行比对 ｜ 差异行 8（登记 8 / 未登记 0） ｜ 硬失败 2", "FAIL"],
   ["vs-archive", 1, "读不到/解析不了存档 X（没有结果行）", "WARN"],
-  ["baseline-run", 0, "【闸0 · 装载完整性】✓ 60 角色卡 / 319 轴卡\n【闸2 · 反向自证】（17 类，v443…）\n"
-    + Array.from({ length: 17 }, (_, i) => `  ✓ [${i + 1}/17] 类${i + 1}`).join("\n")
+  ["baseline-run", 0, "【闸0 · 装载完整性】✓ 60 角色卡 / 319 轴卡\n【闸2 · 反向自证】（19 类，v443…）\n"
+    + Array.from({ length: 19 }, (_, i) => `  ✓ [${i + 1}/19] 类${i + 1}`).join("\n")
     + "\n【闸1b · 基线账本三方交叉】✓ 三处逐字相等\n汇总：1140/1140 通过 ｜ 权威(verified) 漂移 0 条\n结论：✓ 全绿（退出码 0）", "PASS"],
-  ["baseline-run", 1, "【闸0 · 装载完整性】✓ ok\n【闸2 · 反向自证】（17 类）\n  ✓ [1/17] a\n【闸1b · x\n汇总：1139/1140 通过", "FAIL"],
-  ["baseline-run", 0, "【闸0 · 装载完整性】✗ 2 处装载问题\n【闸2 · 反向自证】（17 类）\n  ✓ [1/17] a\n【闸1b · x\n汇总：1140/1140 通过", "FAIL"],
-  ["baseline-run", 0, "【闸0 · 装载完整性】✓ ok\n【闸2 · 反向自证】（17 类）\n  ✓ [1/17] a\n  ✗ [16/17] b\n【闸1b · x\n汇总：1140/1140 通过", "FAIL"],
+  ["baseline-run", 1, "【闸0 · 装载完整性】✓ ok\n【闸2 · 反向自证】（19 类）\n  ✓ [1/19] a\n【闸1b · x\n汇总：1139/1140 通过", "FAIL"],
+  ["baseline-run", 0, "【闸0 · 装载完整性】✗ 2 处装载问题\n【闸2 · 反向自证】（19 类）\n  ✓ [1/19] a\n【闸1b · x\n汇总：1140/1140 通过", "FAIL"],
+  ["baseline-run", 0, "【闸0 · 装载完整性】✓ ok\n【闸2 · 反向自证】（19 类）\n  ✓ [1/19] a\n  ✗ [18/19] b\n【闸1b · x\n汇总：1140/1140 通过", "FAIL"],
   ["test-engine", 0, "…\n全部通过 (533 项)", "PASS"],
   ["test-engine", 0, "…\n全部通过（533 项）", "PASS"],
   ["test-engine", 1, "\n失败 2 项 / 共 533", "FAIL"],
