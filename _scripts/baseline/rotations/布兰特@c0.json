@@ -193,13 +193,13 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 94601,
-  "cumRaw": 94601.273,
+  "cum": 114237,
+  "cumRaw": 114236.706,
   "hits": [
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 3615.528,
+    "dmg": 4333.844,
     "buffIds": [
      "blt_pass_melt",
      "wjltzy_p2",
@@ -212,7 +212,7 @@
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 9784.231,
+    "dmg": 11728.118,
     "buffIds": [
      "blt_pass_melt",
      "wjltzy_p2",
@@ -225,7 +225,7 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 8778.87,
+    "dmg": 10731.176,
     "buffIds": [
      "blt_pass_melt",
      "wjltzy_p2",
@@ -238,7 +238,7 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 55581.012,
+    "dmg": 66623.598,
     "buffIds": [
      "auto_shield_now",
      "blt_pass_melt",
@@ -252,7 +252,7 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 16841.632,
+    "dmg": 20819.97,
     "buffIds": [
      "auto_shield_布兰特",
      "blt_pass_melt",

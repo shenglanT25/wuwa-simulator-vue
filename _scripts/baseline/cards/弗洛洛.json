@@ -5,13 +5,13 @@
  "canonKey": "弗洛洛",
  "elem": "湮灭",
  "role": "主C/后台副",
- "generatedAt": "2026-12-02T14:44:51.760Z",
+ "generatedAt": "2026-12-04T13:47:50.503Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",
@@ -1638,7 +1638,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 1.196,
+      "lifePct": 1.292,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -1681,17 +1681,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 3639.679,
+    "targetDmg": 3783.114,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 4.78,
-      "dmg": 3639.679,
+      "dmg": 3783.114,
       "auto": 0
      }
     ],
-    "soloDmg": 3127.048,
+    "soloDmg": 3250.281,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__4_elem_24",
@@ -1699,7 +1699,7 @@
      "wp:卡提希娅:top:deep",
      "wp:卡提希娅:top:hpPct"
     ],
-    "ratio": 1.163934484,
+    "ratio": 1.163934441,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

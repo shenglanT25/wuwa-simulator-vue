@@ -36509,6 +36509,201 @@ ${INJ}
   add("C626", "gtgzzq_p5b=高天共奏5件套协同暴击→队伍攻击+20%/4s(v585:期望按概率折算/本击不吃自己新窗/在队近似+开关)", c626, n626);
 
 
+  // ============================================================
+  //  C627 · v586（Wu 2026-12-04 21:27 派单 + 21:46 三点裁定）：全 Cost 声骸主词条补全
+  //    Wu 原话：「声骸套装中，cost3 缺少共鸣效率主词条，cost4 缺少攻击主词条等，查一查实际各 cost
+  //      主词条都有哪些，就都接上吧，毕竟守岸人共鸣解放，双暴是以共鸣效率结算的，还有一些角色，
+  //      还有共鸣效率转攻击的技能。」＋ 21:46 三点：「1C 生命% 是 22.8%」/「接（3C、4C 防御）」/
+  //      「治疗加成做展示即可，治疗量没有会影响伤害的，只是治疗触发了会影响一些 buff 是否触发」；
+  //      另有「官方推荐配装的多选串」—— Wu 未裁定，本批**保留原配置**。
+  //    ★ 权威数值（两源交叉，已写进 data\枚举-声骸.js 头注释）：库街区 WIKI「COST数值与声骸属性」逐字 ——
+  //       1C 固定生命+2280、随机 攻击18%／生命22.8%／防御18%；
+  //       3C 固定攻击+100、随机 六属性增伤30%／攻击30%／生命30%／防御38%／共鸣效率32%；
+  //       4C 固定攻击+150、随机 暴击22%／爆伤44%／攻击33%／生命33%／防御41.8%／治疗26.4%。
+  //       第二源 `_scripts\afyg\sample-project.json` 的 mainStat（1C 生命22.8／3C 共鸣效率32／3C 攻击30／4C 爆伤44）。
+  //    ★ 本项守八件（①~⑤⑦⑧ 是「数据写了引擎读不到」这一族缺陷的防回归；⑥ 是 Wu 裁定的守卫）：
+  //      ① 池子形状与数值逐位（3／10／6 档，含 1C 生命 22.8、3C 防御 38＋共鸣效率 32、4C 攻击33/生命33/防御41.8/治疗26.4）；
+  //      ② 显示口径 mainValTxt：整数不带小数、非整数一位（22.8／41.8／26.4 不能被 toFixed(0) 抹成 23／42／26）；
+  //      ③ 三支新分支真的进了 echoBonus：防御%→defPct、共鸣效率→erPct、治疗加成→healPct；
+  //      ④ ER 管线端到端：主词条 0.64 ＋ zone:"er" 0.10 ⇒ 251.04 ⇒ 守岸人星域双暴到顶（12.5／25）；
+  //      ⑤ 星域窗口**实算**：r01 ＋ 两次队伍变奏后全队暴击 +0.125、爆伤 +0.25，且
+  //         `1+(crit+0.125)*(cdm+0.25-1)` 与实测 critExp 逐位吻合（±1e-9）；
+  //      ⑥ 治疗加成**只展示**（Wu 21:46）：把它设成 0 与 0.264 两臂，healTotal／跳数逐位相同
+  //         —— 谁把 healPct 塞进 `_healMul`，这里就红；
+  //      ⑦ 「保留原配置」：官方推荐里的多选串/别名串仍是**池外值 = 0**（相里要 3C 串、莫宁 1C/4C「防御」），
+  //         本批没有替 Wu 决定取哪个首选，`splitOpts` 也没动；
+  //      ⑧ 治疗加成不是伤害项：healPct 0 vs 0.264 两臂，同一击的 atk／dmgMult／critExp／dmg 逐位相同。
+  // ============================================================
+  let c627 = false, n627 = "";
+  try {
+    const o627 = JSON.parse(run(`(function(){
+      var out = {};
+      var P = window.DATA_ECHO_MAIN;
+      // ① 池子形状（k/v/elem 逐位）
+      out.pool = {
+        c1: P.c1.map(function(x){ return [x.k, x.v]; }),
+        c3: P.c3.map(function(x){ return [x.k, x.v, x.elem || null]; }),
+        c4: P.c4.map(function(x){ return [x.k, x.v]; })
+      };
+      // ② 显示口径
+      out.txt = [0.18, 0.228, 0.3, 0.38, 0.418, 0.264, 0.32].map(function(v){ return mainValTxt(v); });
+      // 池里有/没有（'生命' 不是 4C 词条 —— 池里只有 '生命%'）
+      out.has = {
+        d1: !!mainStatOf(1, '防御%'), d3: !!mainStatOf(3, '防御%'), d4: !!mainStatOf(4, '防御%'),
+        er3: !!mainStatOf(3, '共鸣效率'), heal4: !!mainStatOf(4, '治疗加成'),
+        atk4: !!mainStatOf(4, '攻击%'), life4: !!mainStatOf(4, '生命%'),
+        aliasLife4: !!mainStatOf(4, '生命'), aliasDef4: !!mainStatOf(4, '防御'), aliasHeal4: !!mainStatOf(4, '治疗效果加成')
+      };
+      ensureChar('守岸人'); ensureChar('莫宁'); ensureChar('布兰特');
+      var M = window.DATA_ECHO_MAIN;
+      // ③ 三支新分支 + ⑦ 别名串为 0（手工面板：1C 防御%×2 ＋ 3C 防御% ＋ 3C 共鸣效率 ＋ 4C 治疗加成）
+      function craft(m4){
+        ECHO_CONFIG['守岸人'] = { set:'yinshi', weapon:1, weaponName:'星序协响', chain:0, subTier:7, fixedAtk:true, echo4c:true, slots:[
+          {star:1,main:'防御%',subs:[]},{star:1,main:'防御%',subs:[]},{star:3,main:'防御%',subs:[]},{star:3,main:'共鸣效率',subs:[]},{star:4,main:m4,subs:[]} ] };
+      }
+      craft('治疗加成');
+      var eb = echoBonus('守岸人', '衍射', '治疗');
+      out.eb = { defPct: eb.defPct, erPct: eb.erPct, healPct: eb.healPct, atkPct: eb.atkPct, lifePct: eb.lifePct };
+      craft('生命');
+      out.ebAliasLife = echoBonus('守岸人', '衍射', '治疗').lifePct;
+      craft('治疗加成');
+      // ④ ER 管线：3C 共鸣效率 ×2 = 0.64 ／ 再叠 zone:"er" 0.10（这条臂专门为「到顶」而造）
+      function craftER(){
+        ECHO_CONFIG['守岸人'] = { set:'yinshi', weapon:1, weaponName:'星序协响', chain:0, subTier:7, fixedAtk:true, echo4c:true, slots:[
+          {star:1,main:'生命%',subs:[]},{star:1,main:'生命%',subs:[]},{star:3,main:'共鸣效率',subs:[]},{star:3,main:'共鸣效率',subs:[]},{star:4,main:'暴击率',subs:[]} ] };
+      }
+      craftER();
+      out.er1 = panelEROf('守岸人') * 100;
+      out.er2 = panelEROf('守岸人', [{ zone:'er', value:0.10 }]) * 100;
+      craft('治疗加成');
+      out.erOne = panelEROf('守岸人') * 100;   // 只挂 1 个 3C 共鸣效率（32%）的对照臂
+      craftER();
+      function cvOf(id){ var b = DATA_BUFFS.filter(function(x){ return x.id === id; })[0]; return b && b.erConv; }
+      var cvC = cvOf('shou_crit'), cvM = cvOf('shou_cdm'), mvC = cvOf('mo_crit_proto'), mvM = cvOf('mo_cdm_proto'), wj = cvOf('wjltzy_p5b');
+      out.cv = {
+        critHi: erConvValue(out.er2, cvC) * 100, critLo: erConvValue(out.er1, cvC) * 100,
+        cdmHi: erConvValue(out.er2, cvM) * 100, cdmLo: erConvValue(out.er1, cvM) * 100,
+        critOne: erConvValue(out.erOne, cvC) * 100, cdmOne: erConvValue(out.erOne, cvM) * 100,
+        moC: erConvValue(out.er1, mvC) * 100, moM: erConvValue(out.er1, mvM) * 100,
+        wj250: erConvValue(250, wj) * 100, wj250p: erConvValue(250.01, wj) * 100, wjEr2: erConvValue(out.er2, wj) * 100,
+        hasCv: [cvC, cvM, mvC, mvM, wj].map(function(x){ return !!x; })
+      };
+      // ⑤ 星域窗口实算（r01 ＋ 两次队伍变奏 ⇒ 深潜/解限两段都开）
+      var R = [[0.5,'守岸人','r01'],[1.0,'莫宁','变1'],[2.0,'布兰特','变1'],[3.0,'守岸人','a01']];
+      function armStar(){
+        ECHO_CONFIG['守岸人'] = { set:'yinshi', weapon:1, weaponName:'星序协响', chain:0, subTier:7, fixedAtk:true, echo4c:true, slots:[
+          {star:1,main:'生命%',subs:[]},{star:1,main:'生命%',subs:[]},{star:3,main:'共鸣效率',subs:[]},{star:3,main:'共鸣效率',subs:[]},{star:4,main:'暴击率',subs:[]} ] };
+        ECHO_CONFIG['莫宁'] = ECHO_CONFIG['莫宁'] || { set:'none' };
+        ECHO_CONFIG['布兰特'] = ECHO_CONFIG['布兰特'] || { set:'none' };
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(R.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }));
+        var h = r.hits[r.hits.length-1];
+        return { ce: h.detail.critExp, cr: h.detail.critRate, c: (h.buffIds||[]).indexOf('shou_crit')>=0, m: (h.buffIds||[]).indexOf('shou_cdm')>=0 };
+      }
+      var on = armStar();
+      var i1 = -1, i2 = -1;
+      DATA_BUFFS.forEach(function(b, idx){ if (b.id === 'shou_crit') i1 = idx; if (b.id === 'shou_cdm') i2 = idx; });
+      var saved = [];
+      if (i2 >= 0) saved.push(DATA_BUFFS.splice(i2, 1)[0]);
+      if (i1 >= 0) saved.push(DATA_BUFFS.splice(i1, 1)[0]);
+      var off = armStar();
+      saved.forEach(function(s){ DATA_BUFFS.push(s); });
+      out.star = { on: on, off: off, dCr: on.cr - off.cr, dCe: on.ce - off.ce,
+        cdmOff: (off.ce - 1) / off.cr + 1, predOn: 1 + (off.cr + 0.125) * ((off.ce - 1) / off.cr + 0.25) };
+      // ⑥⑧ 治疗加成只展示（同一面板，只改池里的值）
+      var bakV = null;
+      M.c4.forEach(function(x){ if (x.k === '治疗加成') bakV = x.v; });
+      function healArm(val){
+        M.c4.forEach(function(x){ if (x.k === '治疗加成') x.v = val; });
+        ECHO_CONFIG['守岸人'] = { set:'yinshi', weapon:1, weaponName:'星序协响', chain:0, subTier:7, fixedAtk:true, echo4c:true, slots:[
+          {star:1,main:'生命%',subs:[]},{star:1,main:'生命%',subs:[]},{star:3,main:'攻击%',subs:[]},{star:3,main:'共鸣效率',subs:[]},{star:4,main:'治疗加成',subs:[]} ] };
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation([{t:0.5,chr:'守岸人',skill:'r01',mult:null,times:1,res:0,note:''}]);
+        var h = r.hits[0];
+        return { heal: (r.healTotal['守岸人'] || 0), jumps: (r.healJumps && r.healJumps['守岸人']) || 0,
+          healPct: echoBonus('守岸人','衍射','治疗').healPct,
+          atk: h && h.detail.atk, dmgMult: h && h.detail.dmgMult, ce: h && h.detail.critExp, dmg: h && h.dmg };
+      }
+      out.healHi = healArm(0.264);
+      out.healZero = healArm(0);
+      M.c4.forEach(function(x){ if (x.k === '治疗加成') x.v = bakV; });
+      return JSON.stringify(out);
+    })()`));
+
+    // ① 池子逐位
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const p = o627.pool;
+    const poolOk = eq(p.c1, [["攻击%", 0.18], ["生命%", 0.228], ["防御%", 0.18]])
+      && eq(p.c3, [["衍射增伤", 0.3, "衍射"], ["热熔增伤", 0.3, "热熔"], ["冷凝增伤", 0.3, "冷凝"], ["导电增伤", 0.3, "导电"],
+        ["湮灭增伤", 0.3, "湮灭"], ["气动增伤", 0.3, "气动"], ["攻击%", 0.3, null], ["生命%", 0.3, null],
+        ["防御%", 0.38, null], ["共鸣效率", 0.32, null]])
+      && eq(p.c4, [["暴击率", 0.22], ["暴击伤害", 0.44], ["攻击%", 0.33], ["生命%", 0.33], ["防御%", 0.418], ["治疗加成", 0.264]]);
+    // ② 显示口径
+    const txtOk = eq(o627.txt, ["18%", "22.8%", "30%", "38%", "41.8%", "26.4%", "32%"]);
+    // ③ echoBonus 三支（1C 防御 0.18×2 + 3C 防御 0.38 = 0.74；ER 0.32；治疗 0.264）
+    const ebOk = Math.abs(o627.eb.defPct - 0.74) < 1e-12 && Math.abs(o627.eb.erPct - 0.32) < 1e-12
+      && Math.abs(o627.eb.healPct - 0.264) < 1e-12 && Math.abs(o627.eb.atkPct - 0) < 1e-12;
+    // ⑦ 池外串为 0
+    const aliasOk = Math.abs(o627.ebAliasLife) < 1e-12 && o627.has.aliasLife4 === false
+      && o627.has.aliasDef4 === false && o627.has.aliasHeal4 === false;
+    const hasOk = o627.has.d1 && o627.has.d3 && o627.has.d4 && o627.has.er3 && o627.has.heal4 && o627.has.atk4 && o627.has.life4;
+    // ④ ER 管线 + erConv 到顶
+    const erOk = Math.abs(o627.er1 - 241.04) < 1e-9 && Math.abs(o627.er2 - 251.04) < 1e-9
+      && Math.abs(o627.erOne - 209.04) < 1e-9;
+    const cvOk = o627.cv.hasCv.every(Boolean)
+      && Math.abs(o627.cv.critHi - 12.5) < 1e-9 && Math.abs(o627.cv.cdmHi - 25) < 1e-9
+      && Math.abs(o627.cv.critLo - 12.052) < 1e-9 && Math.abs(o627.cv.cdmLo - 24.104) < 1e-9
+      && Math.abs(o627.cv.critOne - 10.452) < 1e-9 && Math.abs(o627.cv.cdmOne - 20.904) < 1e-9
+      && Math.abs(o627.cv.moC - 70.52) < 1e-9 && Math.abs(o627.cv.moM - 141.04) < 1e-9
+      && Math.abs(o627.cv.wj250 - 0) < 1e-12 && Math.abs(o627.cv.wj250p - 30) < 1e-12 && Math.abs(o627.cv.wjEr2 - 30) < 1e-12;
+    // ⑤ 星域窗口实算
+    const st = o627.star;
+    const starOk = st.on.c && st.on.m && !st.off.c && !st.off.m
+      && Math.abs(st.dCr - 0.125) < 1e-9 && st.dCe > 0.1
+      && Math.abs(st.predOn - st.on.ce) < 1e-9;
+    // ⑥ 治疗加成只展示（healTotal / 跳数 / 伤害乘区全不动，healPct 读得到）
+    const healOk = Math.abs(o627.healHi.healPct - 0.264) < 1e-12 && Math.abs(o627.healZero.healPct) < 1e-12
+      && o627.healHi.heal > 1 && Math.abs(o627.healHi.heal - o627.healZero.heal) < 1e-9
+      && o627.healHi.jumps === o627.healZero.jumps;
+    // ⑧ 治疗加成不是伤害项
+    const noDmgOk = Math.abs((o627.healHi.atk || 0) - (o627.healZero.atk || 0)) < 1e-9
+      && Math.abs((o627.healHi.dmgMult || 0) - (o627.healZero.dmgMult || 0)) < 1e-9
+      && Math.abs((o627.healHi.ce || 0) - (o627.healZero.ce || 0)) < 1e-9
+      && Math.abs((o627.healHi.dmg || 0) - (o627.healZero.dmg || 0)) < 1e-9;
+
+    // ⑦b 官方推荐卡里的多选串**原样留着**（本批不替 Wu 做取舍）
+    const xly = JSON.parse(await fs.readFile(path.join(WS, "_scripts/baseline/cards/相里要.json"), "utf8"));
+    const mn = JSON.parse(await fs.readFile(path.join(WS, "_scripts/baseline/cards/莫宁.json"), "utf8"));
+    const xlyMains = (xly.panel.spec.slots || []).map((s) => s.main);
+    const mnMains = (mn.panel.spec.slots || []).map((s) => s.main);
+    const cardKeep = xlyMains.some((m) => m.indexOf("&") >= 0) && xlyMains.some((m) => m.indexOf("+") >= 0)
+      && mnMains.filter((m) => m === "防御").length >= 1;
+
+    // ⑦c 原版/Vue 显示锚点（原版：池外值兜底选项 + 三支来源表行；Vue：面板治疗加成行 + healBonus 字段）
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const strSrc = await fs.readFile(path.join(WS, "ui-v2/build/echoLoadoutSource.js"), "utf8");
+    const vueSrc = await fs.readFile(path.join(WS, "ui-v2/src/team/EquipmentPanel.vue"), "utf8");
+    const srcOk = htmlSrc.indexOf("原配置（未计入）") >= 0
+      && htmlSrc.indexOf('row.d.push("防御%" + mainValTxt(m.v))') >= 0
+      && htmlSrc.indexOf('row.d.push("共鸣效率" + mainValTxt(m.v))') >= 0
+      && htmlSrc.indexOf('row.d.push("治疗加成" + mainValTxt(m.v))') >= 0
+      && htmlSrc.indexOf("let _healMul = 1;") >= 0
+      && strSrc.indexOf("healBonus: echo.healPct") >= 0
+      && vueSrc.indexOf("'治疗加成'") >= 0;
+
+    c627 = poolOk && txtOk && ebOk && aliasOk && hasOk && erOk && cvOk && starOk && healOk && noDmgOk && cardKeep && srcOk;
+    n627 = "①池 3/10/6 " + (poolOk ? "✓" : "✗")
+      + "｜②显示 " + o627.txt.join("/")
+      + "｜③defPct " + o627.eb.defPct + "／erPct " + o627.eb.erPct + "／healPct " + o627.eb.healPct
+      + "｜⑦别名串 0 " + (aliasOk ? "✓" : "✗") + "·推荐卡原样 " + (cardKeep ? "✓" : "✗") + "·源码锚点 " + (srcOk ? "✓" : "✗")
+      + "｜④ER " + o627.er1.toFixed(2) + "→" + o627.er2.toFixed(2)
+      + "（星域暴击 " + o627.cv.critHi + "／爆伤 " + o627.cv.cdmHi + "；未到顶 " + o627.cv.critLo.toFixed(3) + "／" + o627.cv.cdmLo.toFixed(3) + "）"
+      + "｜⑤窗口 crit+" + st.dCr.toFixed(6) + " ce差 " + st.dCe.toFixed(6) + " 自算 " + st.predOn.toFixed(6) + " vs 实测 " + st.on.ce.toFixed(6)
+      + "｜⑥heal " + o627.healHi.heal.toFixed(2) + " = " + o627.healZero.heal.toFixed(2) + "（跳 " + o627.healHi.jumps + "）healPct " + o627.healHi.healPct + "/" + o627.healZero.healPct
+      + "｜⑧伤害乘区不动 " + (noDmgOk ? "✓" : "✗");
+  } catch (e) { n627 = "ERR " + e.message; }
+  add("C627", "全Cost声骸主词条(1C生命22.8/3C防御38+共鸣效率32/4C攻击33+生命33+防御41.8+治疗26.4;治疗加成只展示)", c627, n627);
+
   add("C611", "武器offset触发=本事件真附加(J-73/v567:目标有偏移不算/声明不算)", c611, n611);
 
   add("C610", "永远的启明星聚爆触发=本事件真实附加(J-73/v566:晚判pass+去声明腿)", c610, n610);

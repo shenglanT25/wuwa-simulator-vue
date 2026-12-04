@@ -12,6 +12,7 @@ const stats = computed(() => {
     ['暴击率', `${formatEchoValue(p.crit)}${p.crit > p.effectiveCrit ? `（结算 ${formatEchoValue(p.effectiveCrit)}）` : ''}`],
     ['暴击伤害', formatEchoValue(p.cdm)], [`${p.elem}伤害加成`, formatEchoValue(p.elemBonus)],
     ['共鸣效率', formatEchoValue(p.er)], ['谐度破坏增幅', number.format(p.hb)],
+    ['治疗加成', formatEchoValue(p.healBonus ?? 0)],
     ...Object.entries(p.skill).filter(([, value]) => value).map(([type, value]) => [`${type}伤害加成`, formatEchoValue(value)]),
   ]
 })

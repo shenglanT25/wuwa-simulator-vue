@@ -410,13 +410,13 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1588019,
-  "cumRaw": 1588018.629,
+  "cum": 1652319,
+  "cumRaw": 1652318.601,
   "hits": [
    {
     "sid": "z01",
     "idx": 1,
-    "dmg": 69245.882,
+    "dmg": 71672.763,
     "buffIds": [
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
@@ -428,7 +428,7 @@
    {
     "sid": "z02",
     "idx": 2,
-    "dmg": 125729.193,
+    "dmg": 130135.66,
     "buffIds": [
      "jr_c2_deep",
      "jr_c2_mult",
@@ -442,7 +442,7 @@
    {
     "sid": "e01",
     "idx": 3,
-    "dmg": 23177.126,
+    "dmg": 24034.537,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
@@ -455,7 +455,7 @@
    {
     "sid": "e11",
     "idx": 4,
-    "dmg": 62948.347,
+    "dmg": 65154.516,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
@@ -469,7 +469,7 @@
    {
     "sid": "e21",
     "idx": 5,
-    "dmg": 24599.972,
+    "dmg": 25510.02,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
@@ -483,7 +483,7 @@
    {
     "sid": "e31",
     "idx": 6,
-    "dmg": 66117.71,
+    "dmg": 68434.957,
     "buffIds": [
      "jr_c1_mult",
      "jr_c6_vuln",
@@ -497,7 +497,7 @@
    {
     "sid": "z11",
     "idx": 7,
-    "dmg": 79304.772,
+    "dmg": 82045.685,
     "buffIds": [
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
@@ -511,7 +511,7 @@
    {
     "sid": "z12",
     "idx": 8,
-    "dmg": 143982.805,
+    "dmg": 148959.106,
     "buffIds": [
      "jr_c2_deep",
      "jr_c2_mult",
@@ -527,7 +527,7 @@
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 62942.736,
+    "dmg": 73985.321,
     "buffIds": [
      "auto_shield_now",
      "blt_pass_melt",
@@ -542,7 +542,7 @@
    {
     "sid": "r1",
     "idx": 10,
-    "dmg": 137669.008,
+    "dmg": 142948.475,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -575,7 +575,7 @@
    {
     "sid": "z01",
     "idx": 12,
-    "dmg": 97450.888,
+    "dmg": 101188.031,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -608,7 +608,7 @@
    {
     "sid": "z11",
     "idx": 14,
-    "dmg": 99991.077,
+    "dmg": 103825.634,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -641,7 +641,7 @@
    {
     "sid": "z02",
     "idx": 16,
-    "dmg": 176940.796,
+    "dmg": 183726.296,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c2_deep",
@@ -676,7 +676,7 @@
    {
     "sid": "z21",
     "idx": 18,
-    "dmg": 27769.901,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -710,7 +710,7 @@
    {
     "sid": "变1",
     "idx": 20,
-    "dmg": 23992.651,
+    "dmg": 24956.728,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -745,7 +745,7 @@
    {
     "sid": "延1",
     "idx": 22,
-    "dmg": 127712.934,
+    "dmg": 134230.076,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -780,7 +780,7 @@
    {
     "sid": "z01",
     "idx": 24,
-    "dmg": 95264.015,
+    "dmg": 99497.132,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",

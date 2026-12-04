@@ -5,13 +5,13 @@
  "canonKey": "丽贝卡",
  "elem": "导电",
  "role": "主C（骇破/",
- "generatedAt": "2026-12-03T15:32:13.149Z",
+ "generatedAt": "2026-12-04T13:47:53.551Z",
  "engine": {
-  "git": "f2dded8",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "bc0333b280f3cc604b8ed4f9f2139a35468611ca8099fae9ca4cdecbfee730a9",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",

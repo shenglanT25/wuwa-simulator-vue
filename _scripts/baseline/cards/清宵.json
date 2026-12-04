@@ -5,13 +5,13 @@
  "canonKey": "qing",
  "elem": "气动",
  "role": "主力输出",
- "generatedAt": "2026-12-03T15:51:26.441Z",
+ "generatedAt": "2026-12-04T13:47:49.693Z",
  "engine": {
-  "git": "75ea2ee",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2be1312fd28ac7c9ad4f62227785b062aed591d410707e0b295322fe1f205b4d",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",

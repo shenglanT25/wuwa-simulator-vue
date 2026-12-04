@@ -5,13 +5,13 @@
  "canonKey": "shou",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-12-02T14:44:52.264Z",
+ "generatedAt": "2026-12-04T13:47:51.057Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",
@@ -194,10 +194,10 @@
    "whiteAtk": 699,
    "atkPct": 0.475,
    "fixAtk": 380,
-   "lifePct": 0.596,
+   "lifePct": 0.692,
    "flatLife": 4560,
    "defPct": 0,
-   "erPct": 0,
+   "erPct": 0.64,
    "elem": 0,
    "skill": 0,
    "crit": 0.429,
@@ -722,13 +722,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 16753.706,
+     "dmg": 17629.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 16753.706,
+       "dmg": 17629.717,
        "auto": 0
       }
      ],
@@ -741,13 +741,13 @@
     },
     {
      "chain": 1,
-     "dmg": 16753.706,
+     "dmg": 17629.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 16753.706,
+       "dmg": 17629.717,
        "auto": 0
       }
      ],
@@ -760,13 +760,13 @@
     },
     {
      "chain": 2,
-     "dmg": 16753.706,
+     "dmg": 17629.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 16753.706,
+       "dmg": 17629.717,
        "auto": 0
       }
      ],
@@ -779,13 +779,13 @@
     },
     {
      "chain": 3,
-     "dmg": 16753.706,
+     "dmg": 17629.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 16753.706,
+       "dmg": 17629.717,
        "auto": 0
       }
      ],
@@ -798,13 +798,13 @@
     },
     {
      "chain": 4,
-     "dmg": 16753.706,
+     "dmg": 17629.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 16753.706,
+       "dmg": 17629.717,
        "auto": 0
       }
      ],
@@ -817,13 +817,13 @@
     },
     {
      "chain": 5,
-     "dmg": 16753.706,
+     "dmg": 17629.717,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 58.92,
-       "dmg": 16753.706,
+       "dmg": 17629.717,
        "auto": 0
       }
      ],
@@ -836,13 +836,13 @@
     },
     {
      "chain": 6,
-     "dmg": 58192.296,
+     "dmg": 61235.03,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.666,
-       "dmg": 58192.296,
+       "dmg": 61235.03,
        "auto": 0
       }
      ],
@@ -859,7 +859,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=58192.296（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=61235.030（共 2 档）"
   }
  ],
  "comps": [
@@ -1024,10 +1024,10 @@
       "whiteAtk": 699,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0,
       "skill": 0,
       "crit": 0.429,
@@ -1434,10 +1434,10 @@
       "whiteAtk": 699,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0,
       "skill": 0,
       "crit": 0.429,
@@ -1680,11 +1680,11 @@
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.15,
+     1.1495,
      1.8
     ]
    },
-   "note": "「吃/不吃」对照组：延奏前置换普攻 a1 → 全队攻击+10% 两臂都有（抵消），只剩「延奏15%加深 + 星域暴击/爆伤」这一档，比值下限必须是 1.15",
+   "note": "「吃/不吃」对照组：延奏前置换普攻 a1 → 全队攻击+10% 两臂都有（抵消），只剩「延奏15%加深」这一档 ⇒ 比值理论值 = 1.15（v586 起下限 1.1495：只容浮点噪声，机制失效仍判红）。星域不由延1 展开（v382），上限 1.8 留作「星域被误开」的护栏",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1849,10 +1849,10 @@
       "whiteAtk": 699,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0,
       "skill": 0,
       "crit": 0.429,

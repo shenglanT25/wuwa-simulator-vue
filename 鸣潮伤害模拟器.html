@@ -2188,6 +2188,13 @@
 
     function mainPoolOf(star) { return star === 4 ? ECHO_MAIN.c4 : (star === 3 ? ECHO_MAIN.c3 : ECHO_MAIN.c1); }
     function mainStatOf(star, key) { return (mainPoolOf(star) || []).find(x => x.k === key) || null; }
+    /* v586：主词条数值的唯一显示口径 —— 整数不带小数（18% / 30%），非整数保留一位（22.8% / 41.8% / 26.4%）。
+       为什么不能继续用 toFixed(0)：4C 治疗加成 26.4% 会显示成「26%」、3C 防御 38%+4C 防御 41.8% 会撞成「42%」，
+       而界面上这一个数字就是用户核对的依据（D434）。 */
+    function mainValTxt(v) {
+      const n = +((Number(v) || 0) * 100).toFixed(4);
+      return (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(1)) + "%";
+    }
     function secondMainOf(star) { return STAR_SECOND_MAIN[star] || { atk: 0, hp: 0 }; }
     function cfgSlots(cfg) { return (cfg && Array.isArray(cfg.slots)) ? cfg.slots : []; }
     function totalStars(cfg) { return cfgSlots(cfg).reduce((a, s) => a + (s.star || 0), 0); }
@@ -2620,9 +2627,9 @@
        ------------------------------------------------------------
        输入 elem/type 只为「属性增伤 / 技能类型增伤」选对词条。
        返回：
-         { atkPct, lifePct, flatLife, defPct, elem, skill, crit, cdm, fixAtk, erPct }
+         { atkPct, lifePct, flatLife, defPct, elem, skill, crit, cdm, fixAtk, erPct, healPct }
        来源按顺序叠加：
-         1. 5 个声骸槽主词条（mainStatOf）
+         1. 5 个声骸槽主词条（mainStatOf）—— 含 v586 补齐的 防御% / 共鸣效率 / 治疗加成 三档
          2. 每槽第二主条（STAR_SECOND_MAIN：4★150攻/3★100攻/1★2280生命）
          3. 副词条（subValue；档位 SUB_TIERS）
          4. 套装 2 件（ECHOES.effect2）
@@ -2636,7 +2643,7 @@
        ============================================================ */
     function echoBonus(chr, elem, type) {
       const cfg = echoCfg(chr);   // v369：canonKey 归一（同一角色拼音键/中文键读到同一份面板）
-      const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0 };
+      const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0, healPct: 0 };
       const slots = cfgSlots(cfg);
       // 主词条：按槽星级决定进入哪个乘区；同时累加该槽「第二主条」的固定攻/生命
       let slotFixAtk = 0, slotFlatLife = 0;
@@ -2648,6 +2655,9 @@
         if (!m) continue;
         if (m.k === "攻击%") r.atkPct += m.v;
         else if (m.k === "生命%") r.lifePct += m.v;
+        else if (m.k === "防御%") r.defPct += m.v;            // v586：1C/3C/4C 防御% 主词条（进 scale:"def" 伤害与治疗 _defH）
+        else if (m.k === "共鸣效率") r.erPct += m.v;          // v586：3C 共鸣效率主词条（喂 panelEROf → 所有 erConv 条目）
+        else if (m.k === "治疗加成") r.healPct += m.v;        // v586：4C 治疗加成主词条 —— 只做展示（Wu 21:46 裁定，不乘治疗量）
         else if (m.k === "暴击率") r.crit += m.v;
         else if (m.k === "暴击伤害") r.cdm += m.v;
         else if (m.elem && m.elem === elem) r.elem += m.v;   // 属性增伤，属性不符不计
@@ -7813,6 +7823,10 @@
         const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
         const _defH = (cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct);
         // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
+        // ★ v586（Wu 2026-12-04 21:46 裁定）：4C 主词条「治疗加成」**只做配装/面板展示，不乘治疗量** ——
+        //   原话「做展示即可，治疗量没有会影响伤害的，只是治疗触发了会影响一些 buff 的是否触发」。
+        //   ⇒ 治疗量账本（HEAL_ACC）与「治疗时」触发的 Buff 行为**一字不动**；`echoBonus().healPct`
+        //     只给 `buildCfgSrc` / 原版常驻摘要 / ui-v2 面板读（唯一的「不落地」主词条，按裁定保留）。
         let _healMul = 1;
         const _hChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
         for (const _hc of (sd.healChain || [])) if (_hChain >= (Number(_hc.chain) || 0)) _healMul *= (Number(_hc.mul) || 1);
@@ -14527,7 +14541,12 @@
         const sec = secondMainOf(star);
         const secTxt = sec.atk ? ("第二主条 攻+" + sec.atk) : ("第二主条 生命+" + sec.hp);
         const starOpts = STAR_OPTIONS.map(n => `<option value="${n}" ${n === star ? "selected" : ""}>${STAR_LABEL[n]}（${n}C）</option>`).join("");
-        const mainOpts = (mainPoolOf(star) || []).map(x => `<option value="${x.k}" ${x.k === s.main ? "selected" : ""}>${x.k} · ${(x.v * 100).toFixed(0)}%</option>`).join("");
+        const _curMain = mainStatOf(star, s.main);
+        // v586：池外值（老存档/旧卡里的「生命」「共鸣效率+攻击」「治疗效果加成」这类多选串）补一条兜底显示 ——
+        //   以前会被显示成池里第一条（假显示：用户以为选上了、引擎却按 0 结算）；ui-v2 早有这个兜底，原版对齐。
+        const _escMain = String(s.main == null ? "" : s.main).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        const mainOpts = (mainPoolOf(star) || []).map(x => `<option value="${x.k}" ${x.k === s.main ? "selected" : ""}>${x.k} · ${mainValTxt(x.v)}</option>`).join("")
+          + (!_curMain && s.main ? `<option value="${_escMain}" selected>${_escMain} · 原配置（未计入）</option>` : "");
         const chips = (s.subs || []).map((sk, i) => {
           const kk = subKeyOf(sk);
           const isFlatAtk = (kk === "攻击固定");
@@ -14580,7 +14599,7 @@
       const ec = echoBonus(echoCur, curElem, "重击");
       const _wr = (wp && wp.reso && (wp.reso[cfg.weapon || 1] || wp.reso[1])) || {};
       const _wrElem = (_wr.elem && ((_wr.elem[curElem] || 0) + (_wr.elem.ALL || 0))) || 0;
-      const sum = `常驻加成：攻击%+${((ec.atkPct + (_wr.atk || 0)) * 100).toFixed(1)} · ${curElem}增伤+${((ec.elem + _wrElem) * 100).toFixed(1)} · 暴击+${((ec.crit + (_wr.crit || 0)) * 100).toFixed(1)} · 爆伤+${((ec.cdm + (_wr.cdm || 0)) * 100).toFixed(1)} · 固定攻击+${ec.fixAtk} · 生命%+${(((ec.lifePct || 0) + (_wr.hp || 0)) * 100).toFixed(1)} · 固定生命+${(ec.flatLife || 0)}${cfg.subTier ? " · 副词条档位" + (SUB_TIERS[cfg.subTier - 1] || {}).n : ""}`;
+      const sum = `常驻加成：攻击%+${((ec.atkPct + (_wr.atk || 0)) * 100).toFixed(1)} · ${curElem}增伤+${((ec.elem + _wrElem) * 100).toFixed(1)} · 暴击+${((ec.crit + (_wr.crit || 0)) * 100).toFixed(1)} · 爆伤+${((ec.cdm + (_wr.cdm || 0)) * 100).toFixed(1)} · 固定攻击+${ec.fixAtk} · 生命%+${(((ec.lifePct || 0) + (_wr.hp || 0)) * 100).toFixed(1)} · 固定生命+${(ec.flatLife || 0)} · 防御%+${((ec.defPct || 0) * 100).toFixed(1)} · 声骸共鸣效率+${((ec.erPct || 0) * 100).toFixed(1)} · 治疗加成+${((ec.healPct || 0) * 100).toFixed(1)}${cfg.subTier ? " · 副词条档位" + (SUB_TIERS[cfg.subTier - 1] || {}).n : ""}`;
       // 角色本体基础数值（白值 = 角色基础 + 武器白值）
       const base = CHARS[echoCur] || {};
       const wpw = (wpOf(echoCur) && wpOf(echoCur).white) || 0;
@@ -14758,12 +14777,17 @@
         for (const s of list) {
           const m = mainStatOf(star, s.main);
           if (!m) { row.d.push("（空）"); continue; }
-          if (m.k === "攻击%") { row.atk = (row.atk || 0) + m.v; row.d.push("攻击%" + (m.v * 100).toFixed(0) + "%"); }
-          else if (m.k === "生命%") { row.d.push("生命%" + (m.v * 100).toFixed(0) + "%"); }
-          else if (m.k === "暴击率") { row.crit = (row.crit || 0) + m.v; row.d.push("暴击率" + (m.v * 100).toFixed(0) + "%"); }
-          else if (m.k === "暴击伤害") { row.cdm = (row.cdm || 0) + m.v; row.d.push("爆伤" + (m.v * 100).toFixed(0) + "%"); }
+          if (m.k === "攻击%") { row.atk = (row.atk || 0) + m.v; row.d.push("攻击%" + mainValTxt(m.v)); }
+          else if (m.k === "生命%") { row.d.push("生命%" + mainValTxt(m.v)); }
+          // v586：三档新主词条 —— 防御% 进 `scale:"def"` 伤害与治疗 `_defH`；共鸣效率只进面板 ER（喂 erConv）；
+          //   治疗加成只进治疗量（不进任何伤害乘区）。这里只是**来源表**（显示），数值口径与引擎同一份池子。
+          else if (m.k === "防御%") { row.d.push("防御%" + mainValTxt(m.v)); }
+          else if (m.k === "共鸣效率") { row.d.push("共鸣效率" + mainValTxt(m.v)); }
+          else if (m.k === "治疗加成") { row.d.push("治疗加成" + mainValTxt(m.v)); }
+          else if (m.k === "暴击率") { row.crit = (row.crit || 0) + m.v; row.d.push("暴击率" + mainValTxt(m.v)); }
+          else if (m.k === "暴击伤害") { row.cdm = (row.cdm || 0) + m.v; row.d.push("爆伤" + mainValTxt(m.v)); }
           else if (m.elem) {
-            if (m.elem === elem) { row.add[elem] = (row.add[elem] || 0) + m.v; row.d.push(m.k + (m.v * 100).toFixed(0) + "%"); }
+            if (m.elem === elem) { row.add[elem] = (row.add[elem] || 0) + m.v; row.d.push(m.k + mainValTxt(m.v)); }
             else { row.d.push(m.k + "(属性不符→不计)"); }
           }
         }

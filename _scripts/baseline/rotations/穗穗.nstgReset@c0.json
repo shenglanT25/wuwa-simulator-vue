@@ -179,8 +179,8 @@
  ],
  "why": "【近水纳天光】25 秒 ICD · **到期**半：e11(t=1.5) 之后 33.5 秒再打变1 ⇒ 冷却已过，变1 必须同样吃满 crit+0.80/冷凝+2.40。与 nstgIcd 成对 ⇒ ICD 的两态都在卡上有数字。",
  "expect": {
-  "cum": 83657,
-  "cumRaw": 83657.462,
+  "cum": 87994,
+  "cumRaw": 87993.716,
   "hits": [
    {
     "sid": "a01",
@@ -194,7 +194,7 @@
    {
     "sid": "e11",
     "idx": 2,
-    "dmg": 41925.577,
+    "dmg": 44117.764,
     "buffIds": [
      "ss_pass_crit_dyn",
      "ss_pass_ice_dyn",
@@ -206,7 +206,7 @@
    {
     "sid": "变1",
     "idx": 3,
-    "dmg": 41005.288,
+    "dmg": 43149.355,
     "buffIds": [
      "ss_pass_crit_dyn",
      "ss_pass_ice_dyn",

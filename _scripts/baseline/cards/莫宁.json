@@ -5,13 +5,13 @@
  "canonKey": "mo",
  "elem": "热熔",
  "role": "辅助/治",
- "generatedAt": "2026-12-02T14:44:55.626Z",
+ "generatedAt": "2026-12-04T13:47:53.999Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",
@@ -197,7 +197,7 @@
    "lifePct": 0.236,
    "flatLife": 4560,
    "defPct": 0,
-   "erPct": 0,
+   "erPct": 0.64,
    "elem": 0,
    "skill": 0,
    "crit": 0.429,
@@ -710,13 +710,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 13515.24,
+     "dmg": 17068.199,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 13515.24,
+       "dmg": 17068.199,
        "auto": 0
       }
      ],
@@ -731,13 +731,13 @@
     },
     {
      "chain": 1,
-     "dmg": 13515.24,
+     "dmg": 17068.199,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 13515.24,
+       "dmg": 17068.199,
        "auto": 0
       }
      ],
@@ -752,13 +752,13 @@
     },
     {
      "chain": 2,
-     "dmg": 13515.24,
+     "dmg": 17068.199,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 13515.24,
+       "dmg": 17068.199,
        "auto": 0
       }
      ],
@@ -773,13 +773,13 @@
     },
     {
      "chain": 3,
-     "dmg": 13515.24,
+     "dmg": 17068.199,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 13515.24,
+       "dmg": 17068.199,
        "auto": 0
       }
      ],
@@ -794,13 +794,13 @@
     },
     {
      "chain": 4,
-     "dmg": 13515.24,
+     "dmg": 17068.199,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 13515.24,
+       "dmg": 17068.199,
        "auto": 0
       }
      ],
@@ -815,13 +815,13 @@
     },
     {
      "chain": 5,
-     "dmg": 18921.336,
+     "dmg": 23895.479,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 731.262,
-       "dmg": 18921.336,
+       "dmg": 23895.479,
        "auto": 0
       }
      ],
@@ -837,13 +837,13 @@
     },
     {
      "chain": 6,
-     "dmg": 94606.679,
+     "dmg": 119477.393,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 731.262,
-       "dmg": 94606.679,
+       "dmg": 119477.393,
        "auto": 0
       }
      ],
@@ -862,7 +862,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=18921.336 / c6=94606.679（共 3 档）｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链敏感：断点 c5=23895.479 / c6=119477.393（共 3 档）｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/变1",

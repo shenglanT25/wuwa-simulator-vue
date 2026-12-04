@@ -5,13 +5,13 @@
  "canonKey": "景燃",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-02T14:44:54.797Z",
+ "generatedAt": "2026-12-04T13:47:53.334Z",
  "engine": {
-  "git": "f6d43c2",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "5277018dd075d4baee513e2485b74ce61b75b11269daaf279f59bfd010efa29c",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",
@@ -194,7 +194,7 @@
    "whiteAtk": 724,
    "atkPct": 0.475,
    "fixAtk": 380,
-   "lifePct": 0.596,
+   "lifePct": 0.692,
    "flatLife": 4560,
    "defPct": 0,
    "erPct": 0,
@@ -239,13 +239,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 21968.338,
+     "dmg": 22738.269,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 234.29,
-       "dmg": 21968.338,
+       "dmg": 22738.269,
        "auto": 0
       }
      ],
@@ -258,13 +258,13 @@
     },
     {
      "chain": 1,
-     "dmg": 21968.338,
+     "dmg": 22738.269,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 234.29,
-       "dmg": 21968.338,
+       "dmg": 22738.269,
        "auto": 0
       }
      ],
@@ -277,13 +277,13 @@
     },
     {
      "chain": 2,
-     "dmg": 89806.566,
+     "dmg": 92954.043,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 342.063,
-       "dmg": 89806.566,
+       "dmg": 92954.043,
        "auto": 0
       }
      ],
@@ -298,13 +298,13 @@
     },
     {
      "chain": 3,
-     "dmg": 89806.566,
+     "dmg": 92954.043,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 342.063,
-       "dmg": 89806.566,
+       "dmg": 92954.043,
        "auto": 0
       }
      ],
@@ -319,13 +319,13 @@
     },
     {
      "chain": 4,
-     "dmg": 89806.566,
+     "dmg": 92954.043,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 342.063,
-       "dmg": 89806.566,
+       "dmg": 92954.043,
        "auto": 0
       }
      ],
@@ -340,13 +340,13 @@
     },
     {
      "chain": 5,
-     "dmg": 89806.566,
+     "dmg": 92954.043,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 342.063,
-       "dmg": 89806.566,
+       "dmg": 92954.043,
        "auto": 0
       }
      ],
@@ -361,13 +361,13 @@
     },
     {
      "chain": 6,
-     "dmg": 125729.193,
+     "dmg": 130135.66,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 342.063,
-       "dmg": 125729.193,
+       "dmg": 130135.66,
        "auto": 0
       }
      ],
@@ -385,7 +385,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=89806.566 / c6=125729.193（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=92954.043 / c6=130135.660（共 3 档）"
   },
   {
    "id": "case/景燃/z12",
@@ -405,13 +405,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 22539.371,
+     "dmg": 23329.314,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 240.38,
-       "dmg": 22539.371,
+       "dmg": 23329.314,
        "auto": 0
       }
      ],
@@ -424,13 +424,13 @@
     },
     {
      "chain": 1,
-     "dmg": 22539.371,
+     "dmg": 23329.314,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 240.38,
-       "dmg": 22539.371,
+       "dmg": 23329.314,
        "auto": 0
       }
      ],
@@ -443,13 +443,13 @@
     },
     {
      "chain": 2,
-     "dmg": 92140.947,
+     "dmg": 95370.237,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 350.955,
-       "dmg": 92140.947,
+       "dmg": 95370.237,
        "auto": 0
       }
      ],
@@ -464,13 +464,13 @@
     },
     {
      "chain": 3,
-     "dmg": 92140.947,
+     "dmg": 95370.237,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 350.955,
-       "dmg": 92140.947,
+       "dmg": 95370.237,
        "auto": 0
       }
      ],
@@ -485,13 +485,13 @@
     },
     {
      "chain": 4,
-     "dmg": 92140.947,
+     "dmg": 95370.237,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 350.955,
-       "dmg": 92140.947,
+       "dmg": 95370.237,
        "auto": 0
       }
      ],
@@ -506,13 +506,13 @@
     },
     {
      "chain": 5,
-     "dmg": 92140.947,
+     "dmg": 95370.237,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 350.955,
-       "dmg": 92140.947,
+       "dmg": 95370.237,
        "auto": 0
       }
      ],
@@ -527,13 +527,13 @@
     },
     {
      "chain": 6,
-     "dmg": 128997.325,
+     "dmg": 133518.332,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 350.955,
-       "dmg": 128997.325,
+       "dmg": 133518.332,
        "auto": 0
       }
      ],
@@ -551,7 +551,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=92140.947 / c6=128997.325（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=95370.237 / c6=133518.332（共 3 档）"
   },
   {
    "id": "case/景燃/e11",
@@ -571,13 +571,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 24235.59,
+     "dmg": 25084.982,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.47,
-       "dmg": 24235.59,
+       "dmg": 25084.982,
        "auto": 0
       }
      ],
@@ -590,13 +590,13 @@
     },
     {
      "chain": 1,
-     "dmg": 43624.062,
+     "dmg": 45152.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.246,
-       "dmg": 43624.062,
+       "dmg": 45152.967,
        "auto": 0
       }
      ],
@@ -610,13 +610,13 @@
     },
     {
      "chain": 2,
-     "dmg": 43624.062,
+     "dmg": 45152.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.246,
-       "dmg": 43624.062,
+       "dmg": 45152.967,
        "auto": 0
       }
      ],
@@ -630,13 +630,13 @@
     },
     {
      "chain": 3,
-     "dmg": 43624.062,
+     "dmg": 45152.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.246,
-       "dmg": 43624.062,
+       "dmg": 45152.967,
        "auto": 0
       }
      ],
@@ -650,13 +650,13 @@
     },
     {
      "chain": 4,
-     "dmg": 43624.062,
+     "dmg": 45152.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.246,
-       "dmg": 43624.062,
+       "dmg": 45152.967,
        "auto": 0
       }
      ],
@@ -670,13 +670,13 @@
     },
     {
      "chain": 5,
-     "dmg": 43624.062,
+     "dmg": 45152.967,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.246,
-       "dmg": 43624.062,
+       "dmg": 45152.967,
        "auto": 0
       }
      ],
@@ -690,13 +690,13 @@
     },
     {
      "chain": 6,
-     "dmg": 61073.687,
+     "dmg": 63214.154,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 465.246,
-       "dmg": 61073.687,
+       "dmg": 63214.154,
        "auto": 0
       }
      ],
@@ -713,7 +713,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=43624.062 / c6=61073.687（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=45152.967 / c6=63214.154（共 3 档）"
   },
   {
    "id": "case/景燃/z21",
@@ -733,13 +733,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7830.364,
+     "dmg": 8104.797,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.51,
-       "dmg": 7830.364,
+       "dmg": 8104.797,
        "auto": 0
       }
      ],
@@ -752,13 +752,13 @@
     },
     {
      "chain": 1,
-     "dmg": 7830.364,
+     "dmg": 8104.797,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.51,
-       "dmg": 7830.364,
+       "dmg": 8104.797,
        "auto": 0
       }
      ],
@@ -771,13 +771,13 @@
     },
     {
      "chain": 2,
-     "dmg": 7830.364,
+     "dmg": 8104.797,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.51,
-       "dmg": 7830.364,
+       "dmg": 8104.797,
        "auto": 0
       }
      ],
@@ -790,13 +790,13 @@
     },
     {
      "chain": 3,
-     "dmg": 7830.364,
+     "dmg": 8104.797,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.51,
-       "dmg": 7830.364,
+       "dmg": 8104.797,
        "auto": 0
       }
      ],
@@ -809,13 +809,13 @@
     },
     {
      "chain": 4,
-     "dmg": 7830.364,
+     "dmg": 8104.797,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.51,
-       "dmg": 7830.364,
+       "dmg": 8104.797,
        "auto": 0
       }
      ],
@@ -828,13 +828,13 @@
     },
     {
      "chain": 5,
-     "dmg": 7830.364,
+     "dmg": 8104.797,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 83.51,
-       "dmg": 7830.364,
+       "dmg": 8104.797,
        "auto": 0
       }
      ],
@@ -847,13 +847,13 @@
     },
     {
      "chain": 6,
-     "dmg": 19732.517,
+     "dmg": 20424.088,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 150.318,
-       "dmg": 19732.517,
+       "dmg": 20424.088,
        "auto": 0
       }
      ],
@@ -870,7 +870,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=19732.517（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=20424.088（共 2 档）"
   },
   {
    "id": "case/景燃/r1",
@@ -890,13 +890,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 69874.111,
+     "dmg": 72323.01,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 69874.111,
+       "dmg": 72323.01,
        "auto": 0
       }
      ],
@@ -909,13 +909,13 @@
     },
     {
      "chain": 1,
-     "dmg": 69874.111,
+     "dmg": 72323.01,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 69874.111,
+       "dmg": 72323.01,
        "auto": 0
       }
      ],
@@ -928,13 +928,13 @@
     },
     {
      "chain": 2,
-     "dmg": 69874.111,
+     "dmg": 72323.01,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 69874.111,
+       "dmg": 72323.01,
        "auto": 0
       }
      ],
@@ -947,13 +947,13 @@
     },
     {
      "chain": 3,
-     "dmg": 82746.493,
+     "dmg": 86008.155,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 82746.493,
+       "dmg": 86008.155,
        "auto": 0
       }
      ],
@@ -966,13 +966,13 @@
     },
     {
      "chain": 4,
-     "dmg": 82746.493,
+     "dmg": 86008.155,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 82746.493,
+       "dmg": 86008.155,
        "auto": 0
       }
      ],
@@ -985,13 +985,13 @@
     },
     {
      "chain": 5,
-     "dmg": 82746.493,
+     "dmg": 86008.155,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 82746.493,
+       "dmg": 86008.155,
        "auto": 0
       }
      ],
@@ -1004,13 +1004,13 @@
     },
     {
      "chain": 6,
-     "dmg": 115845.09,
+     "dmg": 120411.416,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 745.2,
-       "dmg": 115845.09,
+       "dmg": 120411.416,
        "auto": 0
       }
      ],
@@ -1026,7 +1026,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=82746.493 / c6=115845.090（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=86008.155 / c6=120411.416（共 3 档）"
   }
  ],
  "comps": [
@@ -1194,7 +1194,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -1364,7 +1364,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -1407,17 +1407,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 98857.795,
+    "targetDmg": 102259.515,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 342.063,
-      "dmg": 98857.795,
+      "dmg": 102259.515,
       "auto": 0
      }
     ],
-    "soloDmg": 89806.566,
+    "soloDmg": 92954.043,
     "soloHits": 1,
     "targetBuffIds": [
      "auto_shield_布兰特",
@@ -1430,7 +1430,7 @@
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ],
-    "ratio": 1.100785827,
+    "ratio": 1.100108308,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1606,7 +1606,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -1776,7 +1776,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -1819,17 +1819,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 89806.566,
+    "targetDmg": 92954.043,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 342.063,
-      "dmg": 89806.566,
+      "dmg": 92954.043,
       "auto": 0
      }
     ],
-    "soloDmg": 89806.566,
+    "soloDmg": 92954.043,
     "soloHits": 1,
     "targetBuffIds": [
      "jr_c2_deep",
@@ -2015,7 +2015,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -2185,7 +2185,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -2243,17 +2243,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 24520.376,
+    "targetDmg": 25367.844,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 234.29,
-      "dmg": 24520.376,
+      "dmg": 25367.844,
       "auto": 0
      }
     ],
-    "soloDmg": 21968.338,
+    "soloDmg": 22738.269,
     "soloHits": 1,
     "targetBuffIds": [
      "auto_shield_布兰特",
@@ -2264,7 +2264,7 @@
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ],
-    "ratio": 1.116168915,
+    "ratio": 1.115645347,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2440,7 +2440,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -2610,7 +2610,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -2668,17 +2668,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 21968.338,
+    "targetDmg": 22738.269,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 234.29,
-      "dmg": 21968.338,
+      "dmg": 22738.269,
       "auto": 0
      }
     ],
-    "soloDmg": 21968.338,
+    "soloDmg": 22738.269,
     "soloHits": 1,
     "targetBuffIds": [
      "mtyxzd_p2_景燃",
@@ -2859,7 +2859,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -3032,7 +3032,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 1.196,
+      "lifePct": 1.292,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -3076,17 +3076,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 3127.048,
+    "targetDmg": 3250.281,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 4.78,
-      "dmg": 3127.048,
+      "dmg": 3250.281,
       "auto": 0
      }
     ],
-    "soloDmg": 3127.048,
+    "soloDmg": 3250.281,
     "soloHits": 1,
     "targetBuffIds": [
      "wp:卡提希娅:0",
@@ -3269,7 +3269,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -3439,7 +3439,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -3492,17 +3492,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 29093.018,
+    "targetDmg": 30412.703,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 234.29,
-      "dmg": 29093.018,
+      "dmg": 30412.703,
       "auto": 0
      }
     ],
-    "soloDmg": 26636.751,
+    "soloDmg": 27752.331,
     "soloHits": 1,
     "targetBuffIds": [
      "auto_shield_布兰特",
@@ -3511,7 +3511,7 @@
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ],
-    "ratio": 1.092213461,
+    "ratio": 1.095861209,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -3687,7 +3687,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -3857,7 +3857,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -3910,17 +3910,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 26636.751,
+    "targetDmg": 27752.331,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 234.29,
-      "dmg": 26636.751,
+      "dmg": 27752.331,
       "auto": 0
      }
     ],
-    "soloDmg": 26636.751,
+    "soloDmg": 27752.331,
     "soloHits": 1,
     "targetBuffIds": [
      "wp:景燃:0",
@@ -4104,7 +4104,7 @@
       "lifePct": 0.236,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.649,
@@ -4274,7 +4274,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -4332,17 +4332,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 26773.21,
+    "targetDmg": 27900.129,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 4,
       "mult": 234.29,
-      "dmg": 26773.21,
+      "dmg": 27900.129,
       "auto": 0
      }
     ],
-    "soloDmg": 26636.751,
+    "soloDmg": 27752.331,
     "soloHits": 1,
     "targetBuffIds": [
      "wp:景燃:0",
@@ -4350,7 +4350,7 @@
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ],
-    "ratio": 1.00512296,
+    "ratio": 1.005325607,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -4523,7 +4523,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -4610,17 +4610,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 27182.588,
+    "targetDmg": 28343.525,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 6,
       "mult": 234.29,
-      "dmg": 27182.588,
+      "dmg": 28343.525,
       "auto": 0
      }
     ],
-    "soloDmg": 26773.21,
+    "soloDmg": 27900.129,
     "soloHits": 1,
     "targetBuffIds": [
      "wp:景燃:0",
@@ -4628,7 +4628,7 @@
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ],
-    "ratio": 1.015290583,
+    "ratio": 1.015892256,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

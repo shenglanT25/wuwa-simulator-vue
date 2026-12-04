@@ -5,13 +5,13 @@
  "canonKey": "卡提希娅",
  "elem": "气动",
  "role": "主C（生命倍",
- "generatedAt": "2026-12-03T16:09:08.087Z",
+ "generatedAt": "2026-12-04T13:47:50.367Z",
  "engine": {
-  "git": "475335f",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "7d8b75dc3dc58eb22abeaaa653693231b057f5c0970c8e286b1199058b2f5672",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",
@@ -194,7 +194,7 @@
    "whiteAtk": 724,
    "atkPct": 0.475,
    "fixAtk": 380,
-   "lifePct": 1.196,
+   "lifePct": 1.292,
    "flatLife": 4560,
    "defPct": 0,
    "erPct": 0,
@@ -239,13 +239,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 4245.72,
+     "dmg": 4413.039,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 4245.72,
+       "dmg": 4413.039,
        "auto": 0
       }
      ],
@@ -257,13 +257,13 @@
     },
     {
      "chain": 1,
-     "dmg": 4245.72,
+     "dmg": 4413.039,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 4245.72,
+       "dmg": 4413.039,
        "auto": 0
       }
      ],
@@ -275,13 +275,13 @@
     },
     {
      "chain": 2,
-     "dmg": 4245.72,
+     "dmg": 4413.039,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 4245.72,
+       "dmg": 4413.039,
        "auto": 0
       }
      ],
@@ -294,13 +294,13 @@
     },
     {
      "chain": 3,
-     "dmg": 4245.72,
+     "dmg": 4413.039,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 4245.72,
+       "dmg": 4413.039,
        "auto": 0
       }
      ],
@@ -313,13 +313,13 @@
     },
     {
      "chain": 4,
-     "dmg": 4245.72,
+     "dmg": 4413.039,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 4245.72,
+       "dmg": 4413.039,
        "auto": 0
       }
      ],
@@ -332,13 +332,13 @@
     },
     {
      "chain": 5,
-     "dmg": 4245.72,
+     "dmg": 4413.039,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 4245.72,
+       "dmg": 4413.039,
        "auto": 0
       }
      ],
@@ -351,13 +351,13 @@
     },
     {
      "chain": 6,
-     "dmg": 5944.008,
+     "dmg": 6178.255,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 6.49,
-       "dmg": 5944.008,
+       "dmg": 6178.255,
        "auto": 0
       }
      ],
@@ -373,7 +373,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=5944.008（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=6178.255（共 2 档）"
   },
   {
    "id": "case/卡提希娅/z21",
@@ -393,13 +393,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 12203.338,
+     "dmg": 12684.257,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 19.45,
-       "dmg": 12203.338,
+       "dmg": 12684.257,
        "auto": 0
       }
      ],
@@ -410,13 +410,13 @@
     },
     {
      "chain": 1,
-     "dmg": 12203.338,
+     "dmg": 12684.257,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 19.45,
-       "dmg": 12203.338,
+       "dmg": 12684.257,
        "auto": 0
       }
      ],
@@ -427,13 +427,13 @@
     },
     {
      "chain": 2,
-     "dmg": 18305.006,
+     "dmg": 19026.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 18305.006,
+       "dmg": 19026.386,
        "auto": 0
       }
      ],
@@ -446,13 +446,13 @@
     },
     {
      "chain": 3,
-     "dmg": 22806.238,
+     "dmg": 23705.006,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 22806.238,
+       "dmg": 23705.006,
        "auto": 0
       }
      ],
@@ -465,13 +465,13 @@
     },
     {
      "chain": 4,
-     "dmg": 25807.058,
+     "dmg": 26824.085,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 25807.058,
+       "dmg": 26824.085,
        "auto": 0
       }
      ],
@@ -485,13 +485,13 @@
     },
     {
      "chain": 5,
-     "dmg": 25807.058,
+     "dmg": 26824.085,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 25807.058,
+       "dmg": 26824.085,
        "auto": 0
       }
      ],
@@ -505,13 +505,13 @@
     },
     {
      "chain": 6,
-     "dmg": 36129.882,
+     "dmg": 37553.719,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 36129.882,
+       "dmg": 37553.719,
        "auto": 0
       }
      ],
@@ -528,7 +528,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=18305.006 / c3=22806.238 / c4=25807.058 / c6=36129.882（共 5 档）"
+   "verifyNote": "链敏感：断点 c2=19026.386 / c3=23705.006 / c4=26824.085 / c6=37553.719（共 5 档）"
   },
   {
    "id": "case/卡提希娅/e01",
@@ -548,13 +548,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 24283.49,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 24283.49,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
@@ -565,13 +565,13 @@
     },
     {
      "chain": 1,
-     "dmg": 24283.49,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 24283.49,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
@@ -582,13 +582,13 @@
     },
     {
      "chain": 2,
-     "dmg": 24283.49,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 24283.49,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
@@ -600,13 +600,13 @@
     },
     {
      "chain": 3,
-     "dmg": 24283.49,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 24283.49,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
@@ -618,13 +618,13 @@
     },
     {
      "chain": 4,
-     "dmg": 27320.824,
+     "dmg": 28397.507,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 27320.824,
+       "dmg": 28397.507,
        "auto": 0
       }
      ],
@@ -637,13 +637,13 @@
     },
     {
      "chain": 5,
-     "dmg": 27320.824,
+     "dmg": 28397.507,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 27320.824,
+       "dmg": 28397.507,
        "auto": 0
       }
      ],
@@ -656,13 +656,13 @@
     },
     {
      "chain": 6,
-     "dmg": 27320.824,
+     "dmg": 28397.507,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 27320.824,
+       "dmg": 28397.507,
        "auto": 0
       }
      ],
@@ -677,7 +677,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=27320.824（共 2 档）"
+   "verifyNote": "链敏感：断点 c4=28397.507（共 2 档）"
   },
   {
    "id": "case/卡提希娅/变01",
@@ -697,13 +697,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 10171.968,
+     "dmg": 10572.834,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 12.48,
-       "dmg": 10171.968,
+       "dmg": 10572.834,
        "auto": 0
       }
      ],
@@ -715,13 +715,13 @@
     },
     {
      "chain": 1,
-     "dmg": 10171.968,
+     "dmg": 10572.834,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 12.48,
-       "dmg": 10171.968,
+       "dmg": 10572.834,
        "auto": 0
       }
      ],
@@ -733,13 +733,13 @@
     },
     {
      "chain": 2,
-     "dmg": 15257.952,
+     "dmg": 15859.251,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 15257.952,
+       "dmg": 15859.251,
        "auto": 0
       }
      ],
@@ -753,13 +753,13 @@
     },
     {
      "chain": 3,
-     "dmg": 15257.952,
+     "dmg": 15859.251,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 15257.952,
+       "dmg": 15859.251,
        "auto": 0
       }
      ],
@@ -773,13 +773,13 @@
     },
     {
      "chain": 4,
-     "dmg": 17265.578,
+     "dmg": 17945.995,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 17265.578,
+       "dmg": 17945.995,
        "auto": 0
       }
      ],
@@ -794,13 +794,13 @@
     },
     {
      "chain": 5,
-     "dmg": 17265.578,
+     "dmg": 17945.995,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 17265.578,
+       "dmg": 17945.995,
        "auto": 0
       }
      ],
@@ -815,13 +815,13 @@
     },
     {
      "chain": 6,
-     "dmg": 17265.578,
+     "dmg": 17945.995,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 17265.578,
+       "dmg": 17945.995,
        "auto": 0
       }
      ],
@@ -839,7 +839,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=15257.952 / c4=17265.578（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=15859.251 / c4=17945.995（共 3 档）"
   },
   {
    "id": "case/卡提希娅/r1",
@@ -859,13 +859,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 57622.341,
+     "dmg": 59893.172,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 91.84,
-       "dmg": 57622.341,
+       "dmg": 59893.172,
        "auto": 0
       }
      ],
@@ -876,13 +876,13 @@
     },
     {
      "chain": 1,
-     "dmg": 57622.341,
+     "dmg": 59893.172,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 91.84,
-       "dmg": 57622.341,
+       "dmg": 59893.172,
        "auto": 0
       }
      ],
@@ -893,13 +893,13 @@
     },
     {
      "chain": 2,
-     "dmg": 57622.341,
+     "dmg": 59893.172,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 91.84,
-       "dmg": 57622.341,
+       "dmg": 59893.172,
        "auto": 0
       }
      ],
@@ -912,13 +912,13 @@
     },
     {
      "chain": 3,
-     "dmg": 115244.682,
+     "dmg": 119786.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 183.68,
-       "dmg": 115244.682,
+       "dmg": 119786.344,
        "auto": 0
       }
      ],
@@ -932,13 +932,13 @@
     },
     {
      "chain": 4,
-     "dmg": 115244.682,
+     "dmg": 119786.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 183.68,
-       "dmg": 115244.682,
+       "dmg": 119786.344,
        "auto": 0
       }
      ],
@@ -952,13 +952,13 @@
     },
     {
      "chain": 5,
-     "dmg": 115244.682,
+     "dmg": 119786.344,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 183.68,
-       "dmg": 115244.682,
+       "dmg": 119786.344,
        "auto": 0
       }
      ],
@@ -972,13 +972,13 @@
     },
     {
      "chain": 6,
-     "dmg": 399388.946,
+     "dmg": 415128.412,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 183.68,
-       "dmg": 399388.946,
+       "dmg": 415128.412,
        "auto": 0
       }
      ],
@@ -997,7 +997,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=115244.682 / c6=399388.946（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=119786.344 / c6=415128.412（共 3 档）"
   }
  ],
  "comps": [
@@ -1337,7 +1337,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 1.196,
+      "lifePct": 1.292,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -1380,17 +1380,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 12520.011,
+    "targetDmg": 13013.41,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 6.49,
-      "dmg": 12520.011,
+      "dmg": 13013.41,
       "auto": 0
      }
     ],
-    "soloDmg": 5944.008,
+    "soloDmg": 6178.255,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__4_elem_31",
@@ -1404,7 +1404,7 @@
      "ydrgzl_p5a",
      "ydrgzl_p5b"
     ],
-    "ratio": 2.106324722,
+    "ratio": 2.10632452,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1577,7 +1577,7 @@
       "whiteAtk": 724,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 1.196,
+      "lifePct": 1.292,
       "flatLife": 4560,
       "defPct": 0,
       "erPct": 0,
@@ -1634,17 +1634,17 @@
     }
    ],
    "expect": {
-    "targetDmg": 12052.459,
+    "targetDmg": 12527.432,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 6.49,
-      "dmg": 12052.459,
+      "dmg": 12527.432,
       "auto": 0
      }
     ],
-    "soloDmg": 5944.008,
+    "soloDmg": 6178.255,
     "soloHits": 1,
     "targetBuffIds": [
      "ch__4_elem_31",
@@ -1658,7 +1658,7 @@
      "ydrgzl_p5a",
      "ydrgzl_p5b"
     ],
-    "ratio": 2.02766534,
+    "ratio": 2.027665093,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

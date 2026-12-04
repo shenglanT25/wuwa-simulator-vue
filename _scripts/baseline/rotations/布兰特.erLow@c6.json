@@ -195,13 +195,13 @@
  ],
  "why": "「ER 门槛外」档 —— 面板手填 ER 0%（合计 187.04%，低于原文门槛 250%）⇒ 5 件套只该有「攻击+15%」，「全属性伤害+30%」必须一点不给。这一张是 `rotation/布兰特@c6.erHigh` 的配对半边（同一条轴、只差 ER）",
  "expect": {
-  "cum": 160892,
-  "cumRaw": 160892.074,
+  "cum": 191269,
+  "cumRaw": 191269.388,
   "hits": [
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 5625.615,
+    "dmg": 6642.292,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
@@ -217,7 +217,7 @@
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 15223.869,
+    "dmg": 17975.17,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
@@ -233,7 +233,7 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 8778.87,
+    "dmg": 10731.176,
     "buffIds": [
      "blt_pass_melt",
      "ch__5_skill_33",
@@ -247,7 +247,7 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 114422.089,
+    "dmg": 135100.78,
     "buffIds": [
      "auto_shield_now",
      "blt_c2_crit",
@@ -265,7 +265,7 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 16841.632,
+    "dmg": 20819.97,
     "buffIds": [
      "auto_shield_布兰特",
      "blt_pass_melt",

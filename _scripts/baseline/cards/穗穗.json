@@ -5,13 +5,13 @@
  "canonKey": "穗穗",
  "elem": "冷凝",
  "role": "辅助",
- "generatedAt": "2026-12-02T17:22:23.774Z",
+ "generatedAt": "2026-12-04T13:47:53.631Z",
  "engine": {
-  "git": "aacccd8",
+  "git": "c885479",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "fe9eb1db922166b63d7b3a32aa20534ac32d2bb641546a57fc73d012d0f2ac84",
+  "htmlSha": "0b611e919e595d7dc956930ee91ea0f7225c865543dbca3d9d3b0ba7c204b3f2",
   "testBaseline": {
-   "plan_jin": 1089427,
+   "plan_jin": 1091341,
    "plan_zanfei": 2291162
   },
   "critMode": "expect",
@@ -194,10 +194,10 @@
    "whiteAtk": 699,
    "atkPct": 0.475,
    "fixAtk": 380,
-   "lifePct": 0.596,
+   "lifePct": 0.692,
    "flatLife": 4560,
    "defPct": 0,
-   "erPct": 0,
+   "erPct": 0.64,
    "elem": 0.12,
    "skill": 0,
    "crit": 0.429,
@@ -532,13 +532,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 41925.577,
+     "dmg": 44117.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41925.577,
+       "dmg": 44117.764,
        "auto": 0
       }
      ],
@@ -552,13 +552,13 @@
     },
     {
      "chain": 1,
-     "dmg": 41925.577,
+     "dmg": 44117.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41925.577,
+       "dmg": 44117.764,
        "auto": 0
       }
      ],
@@ -572,13 +572,13 @@
     },
     {
      "chain": 2,
-     "dmg": 41925.577,
+     "dmg": 44117.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41925.577,
+       "dmg": 44117.764,
        "auto": 0
       }
      ],
@@ -592,13 +592,13 @@
     },
     {
      "chain": 3,
-     "dmg": 41925.577,
+     "dmg": 44117.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41925.577,
+       "dmg": 44117.764,
        "auto": 0
       }
      ],
@@ -612,13 +612,13 @@
     },
     {
      "chain": 4,
-     "dmg": 41925.577,
+     "dmg": 44117.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41925.577,
+       "dmg": 44117.764,
        "auto": 0
       }
      ],
@@ -632,13 +632,13 @@
     },
     {
      "chain": 5,
-     "dmg": 41925.577,
+     "dmg": 44117.764,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41925.577,
+       "dmg": 44117.764,
        "auto": 0
       }
      ],
@@ -652,13 +652,13 @@
     },
     {
      "chain": 6,
-     "dmg": 130376.162,
+     "dmg": 137193.216,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 130376.162,
+       "dmg": 137193.216,
        "auto": 0
       }
      ],
@@ -675,7 +675,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=130376.162（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=137193.216（共 2 档）"
   },
   {
    "id": "case/穗穗/z1",
@@ -838,13 +838,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 41005.288,
+     "dmg": 43149.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41005.288,
+       "dmg": 43149.355,
        "auto": 0
       }
      ],
@@ -858,13 +858,13 @@
     },
     {
      "chain": 1,
-     "dmg": 41005.288,
+     "dmg": 43149.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41005.288,
+       "dmg": 43149.355,
        "auto": 0
       }
      ],
@@ -878,13 +878,13 @@
     },
     {
      "chain": 2,
-     "dmg": 41005.288,
+     "dmg": 43149.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41005.288,
+       "dmg": 43149.355,
        "auto": 0
       }
      ],
@@ -898,13 +898,13 @@
     },
     {
      "chain": 3,
-     "dmg": 41005.288,
+     "dmg": 43149.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41005.288,
+       "dmg": 43149.355,
        "auto": 0
       }
      ],
@@ -918,13 +918,13 @@
     },
     {
      "chain": 4,
-     "dmg": 41005.288,
+     "dmg": 43149.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41005.288,
+       "dmg": 43149.355,
        "auto": 0
       }
      ],
@@ -938,13 +938,13 @@
     },
     {
      "chain": 5,
-     "dmg": 41005.288,
+     "dmg": 43149.355,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 41005.288,
+       "dmg": 43149.355,
        "auto": 0
       }
      ],
@@ -958,13 +958,13 @@
     },
     {
      "chain": 6,
-     "dmg": 127514.335,
+     "dmg": 134181.751,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 28.63,
-       "dmg": 127514.335,
+       "dmg": 134181.751,
        "auto": 0
       }
      ],
@@ -981,7 +981,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=127514.335（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=134181.751（共 2 档）"
   }
  ],
  "comps": [
@@ -1146,10 +1146,10 @@
       "whiteAtk": 699,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.429,
@@ -1569,10 +1569,10 @@
       "whiteAtk": 699,
       "atkPct": 0.475,
       "fixAtk": 380,
-      "lifePct": 0.596,
+      "lifePct": 0.692,
       "flatLife": 4560,
       "defPct": 0,
-      "erPct": 0,
+      "erPct": 0.64,
       "elem": 0.12,
       "skill": 0,
       "crit": 0.429,
