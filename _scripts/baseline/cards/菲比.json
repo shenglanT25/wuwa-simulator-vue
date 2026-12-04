@@ -5,14 +5,14 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-12-04T18:52:07.966Z",
+ "generatedAt": "2026-12-04T21:22:27.286Z",
  "engine": {
-  "git": "174a53d",
+  "git": "fabd2e5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "402d739915e75663838f533b7a7a7bc5dfb49d4137985f0b367b1eba96dcdf85",
+  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2291162
+   "plan_zanfei": 2294977
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -2160,13 +2160,13 @@
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 39826.73,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 45871.189,
+      "dmg": 39826.73,
       "auto": 0
      }
     ],
@@ -2181,18 +2181,17 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.125116312,
+    "ratio": 1.295873977,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1,
-     1.2
+     1.151768892610425,
+     1.38212267113251
     ]
    },
-   "note": "预设队真实的两人交互：菲比 e11（1 链告解）→ 赞妮 z13 吃焰光（每层转化 +5）",
+   "note": "预设队真实的两人交互：菲比 e11（1 链告解）→ 赞妮 z13 吃焰光（每层转化 +5）；parallel/l 起还按余烬触发暴击+20%，故旧区间整体乘 C647 实测暴击期望比 1.151768892610425",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

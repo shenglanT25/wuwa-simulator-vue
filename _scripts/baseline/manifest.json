@@ -1,13 +1,13 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-04T21:00:37.171Z",
+ "generatedAt": "2026-12-04T21:22:31.647Z",
  "engine": {
-  "git": "eaa36b1",
+  "git": "fabd2e5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "55774b22d6cf282903ec199fc6cd7b3e043ca6eef147847f7bb94877e9ade33d",
+  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2291162
+   "plan_zanfei": 2294977
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -86,247 +86,247 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "056dc58d15e0d787296f88bc949befd6e87e43f4f16099cd966a5cdff3697b20"
+   "sha256": "d7653aa1db26d8652fcede0bf38aec595a16018ca01e00e47ed545a4d3507784"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
-   "sha256": "6f648eb292b86e7768d601d7bf454cb00bfb830886615f1a9c9f920206d6041a"
+   "sha256": "04dd49a9ece8b62fe998076a3a9789377210d53b2b7d674f99a5f75aac177f49"
   },
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "94b12eff823645ccbce66200b5703a42a43683ca4e8f4c9c4cf0d30991819be9"
+   "sha256": "c26862ad19830d2c6963a67c6329350cf6f8fa64792c15ffab791fef7306a0f0"
   },
   {
    "path": "_scripts/baseline/cards/今汐.json",
-   "sha256": "ebcd7241c698769abdff076e937015f46b0a5df1d1fd11568aead40be0e95819"
+   "sha256": "da3865d3e63c41b6d299697fae55637f8ce415927788ca5e7b98cb5093fcfa6e"
   },
   {
    "path": "_scripts/baseline/cards/凌阳.json",
-   "sha256": "dae73ba6fbe8773d13e080be70f9f45670ad05bf1a2d1c95384f7bae27a62eca"
+   "sha256": "24236b789e4347de489466e389cf0d3126ad17e3b264fae6b47610866fb95b73"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "e12542b3a4d8f566f3be48809f318cf72b9c69376ccda9cff7debe5c27380ff4"
+   "sha256": "e085d34f52b470ebf88f039044beae53d494779ef735bde02a100b2b6d4e2c4f"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "4ff9f45f4e40919c08ddda33b613c429e6492132ab05cb4a59dc6a9cbf4fe2ef"
+   "sha256": "27175c6c080e9b7ee1a201b2a20a0f882e0fde66ec83da6c90f0c582b12ffd7a"
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "345abbcb21730cce70a5658b0ce63c74f2e050e69b28e016f424612437bec199"
+   "sha256": "0a6c3ff19769ae23c71ea79ed504ff86faaefb777b017de4465793e777ebaa45"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "53a144073a460f7e5aafce4b54c9c8a47c2bb66c5f734be12fb9457d21b62340"
+   "sha256": "6b321fdf3aec1805bdbc70ac43b0cfc42ec1e1534099992ec4ff4f9bd63b879c"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
-   "sha256": "dc91b1562075dab2ba7af4a533a04e1e663242ab32d460161ae5d009bd788a14"
+   "sha256": "3e075d17a341f3a69188f7cb31b70b983b14fde3efb7777c536dda8b8557e721"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "44250aec96ef562425d41e6df3b32335827490593daffb2570ec9f27d3aaad9d"
+   "sha256": "a6087a06947df956d3ab40d773d62fa33e27da63ff1daa72ba88ce7feab167f1"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "7cb9155b41df0841f678d667af46b9a058f42e8dee5913262bbf07882276b46a"
+   "sha256": "fa44a0cfc2bd5887e7321be33504ebb3e07319683bacb4106277c7a513992830"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "e1006788ab4d5656ac19231c8a2922805ca037e133768d53d4501ffdf12dd3e1"
+   "sha256": "d7ddc9987d0cf5ca9af2992983acb080c2234c73b21f694a633b8d84d5a48069"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "dc0615fedb3eb2b50602822c87f66fa14e78e8849626ed3a22c3149af8447cf7"
+   "sha256": "92005d6bf14d6468dce3860f52986e5a90421249faae0c894130eb031340c5b4"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "afeb3afe71c2940636d2183abab0e5db4f0bc20bd1ee8aea7bba54c5071d97dd"
+   "sha256": "836e440d5f56fd9b75553e944cad4e18d94d606825875a5549fa1db25cdfc6a3"
   },
   {
    "path": "_scripts/baseline/cards/安可.json",
-   "sha256": "f64fed4c7c39424a0e1b0d0446badd6583b6e0487b8276db17881926d3b4bf53"
+   "sha256": "2b1d0b538d7a706662ff27ba7a63b1a69cbb4b3f1a6c9c222b81cd79b9386657"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "8c382f627210a12443796c8dce26d12d73463f012f6a7f2db7bb8000771984a1"
+   "sha256": "57304dab59f250796d6b35852a83ceac399f08163e4837e33b6eaa92c517ed08"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "cee48d3707cf299a1fa7be760b30560e4a858cbfc0ea6d98f56db055422c4f0b"
+   "sha256": "a13d66614b2875afa14144337877049d1101d30168583d99b4ffe106b78d8132"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "7b024e68cd76f2be192dbf21e656aeb117e513d77696f5585798b572d1337092"
+   "sha256": "b2ef95477d37bc2acf46e52e858868aab47d9b88cb61c5c50fa98a733446b617"
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "0563f94eea587fd377786ca8d56f0f7a87521a8e02411354b3e3dd046daff3d9"
+   "sha256": "7e6055bceb282f6368bc5ecbdaba36cf1fa9411a6e0ff17fabd3c506691ace6b"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
-   "sha256": "315b3630616046c7ffe73a47e269f9bbfa4ed079042276eb8398cd5352905cae"
+   "sha256": "156fc01354ee27c60f5e663d8bbeef88f5a0707f8a6ce8655583657e1cf0ad43"
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "d6c9f972b012757c080df691dd87d0cfac264c5f0fd9ce8bc402496d617c1da9"
+   "sha256": "4b4a4e2b7cc8d43dd8b60aa7fe9eaceff19a602b0da49b367a17ba1368701591"
   },
   {
    "path": "_scripts/baseline/cards/散华.json",
-   "sha256": "08a6e8242d19b1ae158c86714bda7ddbc1749ec3f313c3050d08867c64be36ae"
+   "sha256": "4e3b3f98483f6533e4a9027e54d4a1ba5e3e29c504cc33560e5159d2332068a7"
   },
   {
    "path": "_scripts/baseline/cards/景燃.json",
-   "sha256": "17d3742842fc866eec391d9a5fccf52e99b078fd5ac271898ed9020c7b97a3bf"
+   "sha256": "1d3f9819604bbaa342d82be1049a023307ec3cbdd691d1bc8602a7ba747b41d1"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
-   "sha256": "4dea81ae5bb21d95bb8f35d57e07ac1ee723a10d8b5ef8d456065945691102fe"
+   "sha256": "6ad8e884c4681cce0408e361167f66ce85d5ab6f5d6c33dfc04104095fbd148c"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "901c01ecb2a028fa207068bc8c0e825c68569580dee51d1a5159b3863ce91944"
+   "sha256": "e7461b1692ade12b39a4428673dcbf1061f7d4c795499612e3caebeb489d716e"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "2e2866249aa8fc80f59fadc9cff5e0d01d4c952f89b42e889eef5a35342565e1"
+   "sha256": "8ae45f535e1f75b81f4ceb80ec3d3eec8cbdada8ac8579f562336ebd331d0fbe"
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "ddc20d2f4cc874b319612dc8f1e94c4207ea83524b527b954e64308df8933255"
+   "sha256": "20cd8e363f21d93947965729795d6669f8c1bda1d7047f51eb3ef057317f388c"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "87be78ddbf06c8180fc2fed38943051f5c7ce00ece356f874e11ebaaa98f7384"
+   "sha256": "1ab708099954764da4b0bde87b687e7000169c7f14a4dcef6fb8ed07819c74ad"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
-   "sha256": "506803dd690baa41b8e31800c36ddf6e26998eb90691b62ebf37c1959c5836ba"
+   "sha256": "1b3c345ae6413f412c8ded9f9f2b9f6283189bc9bbf54f0749e2b669acfa932e"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "6997a17008ebf10fedf764ab811cf9a0be717728e3005bb42a3a7c672bd57c0a"
+   "sha256": "e5b1ae69e8e1b0c668ff94d986775725e29098494f699c0e0265f936c6ce2f82"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "58075177e7cfae8297d28ed1a221d8ea9a6a88886369bb5f17b06e0efb79509b"
+   "sha256": "77bc1d08b82b5cd4b8eef1aa08b84e023b5b05e72092e953a7182ae91aac24a4"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
-   "sha256": "4321aaa5bf1fcc24b64392d6ddf8a4fcfbbfe2b78363fcdc8d57eddafe9405a2"
+   "sha256": "9a152052fc17c032bdbbb7d6a8fd70855dadfd44c31c006dc36c260a89c26fba"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "b8c7ebe95ad1e76cec221e8bd0fff3c829d1e23b5a0d8ac3c0203a7cee59166a"
+   "sha256": "a5239f4b43bda43baf2e81510b047064d53aededfe2866bdeeac92481a934743"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "e203b978d22238a38e0cbd9a8c8a030dc5c8fd5df807dcfb1d0d6b3efe9c9904"
+   "sha256": "fe6fd976f6516718a8760cdb92a188de7494934d4a61afbf07fc53324532e20e"
   },
   {
    "path": "_scripts/baseline/cards/炽霞.json",
-   "sha256": "d0c0757b3d6906c9ada3fe5db9b86f98e15d53c621072660c8bca1d89246bb4d"
+   "sha256": "6cc28ef94c2315f8ee4175fd938864669f27303eb860f5c4288481efbd0bde5f"
   },
   {
    "path": "_scripts/baseline/cards/爱弥斯.json",
-   "sha256": "1024287ec42aebde5bd224b4673d94e2b85848371f46fff3df7f0746709932c1"
+   "sha256": "2f24020b7792a7ac0b2b8aa15ce47aa226bc8edce4c1d1c6ce0758a82a899167"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "e49e872e4d2993ee6d61338d6f45d75e2aaddd0f13a15c6c809bf38b1b633d2e"
+   "sha256": "4316bad6cdfa3e886efaf09ced7bca3dfd81467a37bd37323340d137bf9f6fc8"
   },
   {
    "path": "_scripts/baseline/cards/琳奈.json",
-   "sha256": "0aef8d4f975d527b284ed5abf05fb7710bfa4f2775a72bad7bd6ab87c1a66d68"
+   "sha256": "d447642ebb0f194d39122d3fdd5ecc8b9a1a5ca53cd582fa648bbede9dba268a"
   },
   {
    "path": "_scripts/baseline/cards/白芷.json",
-   "sha256": "413f276c0eda837c34aa5964c055693783bf623e81a640598d9f3b0f8ce80b81"
+   "sha256": "7bd4eb9e0baf824f3654a0d101d52c2a8ec29c2408e3fde90a90c0912b49bc22"
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "e800b581bb251a35555e39a6199dbade861287a03c17781ee42bf01fd9a59a9d"
+   "sha256": "94f40e48ecd9f4b990a5d8f41e575bd360a4d419259b282bc0dd9c6c1127c197"
   },
   {
    "path": "_scripts/baseline/cards/秋水.json",
-   "sha256": "301116f21725b1f75194a689c4ea3fba2837b1c9cc5e282b78b86c03ec06e188"
+   "sha256": "1ad635510fe38155e2572dd6e007af5336857b9589844e5aee409851c49ecdbd"
   },
   {
    "path": "_scripts/baseline/cards/秧秧.json",
-   "sha256": "9d95ca5c1ddac7cadfe8b83f8d04e5294546cc0d8ef953caa15b706cc939518f"
+   "sha256": "e2d26768a5e945d5e9081a4ac747053f721c3bba8a42ef77593d67258799477d"
   },
   {
    "path": "_scripts/baseline/cards/秧秧·玄翎.json",
-   "sha256": "980bd3306ff9cb84cc557d45f8bfa4bb0f0581efbbbecf5dfe3d9c20f25c0be3"
+   "sha256": "9124f34c42c70b69a112c2cc5fa5ba0402cb89e12dc8349b024c66341b4fa57a"
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "be6c437bc56a537ca8e9d515c9aee7f9c9fc6e84b88b654721494d3ae3cbab18"
+   "sha256": "edbd8dfc118ed9bb8893e34f43f6c9989b8c316000374638785c790c356b19b9"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
-   "sha256": "94cba82ec2b9346e97d943967afe67b4f74edd550fad2f1f3744bed26d516c45"
+   "sha256": "fd1f6b7fbe426e5a2eb3f2135ec334504aa4c3c6f4aca04e44e5afaa25395ea6"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
-   "sha256": "8d160e1278f58730e890de11853a3912de1084e7b815b5f31b964b44b0cb82bc"
+   "sha256": "7af515b881c4c48e015b8731e1ac6d8bbf277f2c3c21b5e84218658f2486819a"
   },
   {
    "path": "_scripts/baseline/cards/莫宁.json",
-   "sha256": "61a8e4405acf602bba59dc438b3cb629f7dfe3b6ac30fc11be0c74e9b48c19e0"
+   "sha256": "a1b76b85606fb279a0b913aa9efa0145f4055478b433f04e17cec8c06a3d5ee5"
   },
   {
    "path": "_scripts/baseline/cards/莫特斐.json",
-   "sha256": "61875c300c3c740d7232472533d9869dd72d3e5f4c494fea94ce4857541866a3"
+   "sha256": "b21e4309fba1741b17bb3838c85eada3173e8b989687e160bd3c293c747fbe72"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "850cbd4c5fa0c79214e47e8d14582d873903f36dcf1ec36547cbefeee0de5273"
+   "sha256": "e7fbb975d48e68e2472be4da042458b61226ccc172fac433b73b620b867102c7"
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
-   "sha256": "943ce8c144651f526c866483898e30e90ea0e8c839b557c5f395c64317693254"
+   "sha256": "50c280f723a0e57e8fb046c6ba9dec349fc5c3b563c4d67de74c7158bfe70790"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "295cc5e5ded02d91ad94033b6bc5f55b46e01927d3bd2e9816bb809811e69546"
+   "sha256": "3f9993b6cb74cd45c4e285199fe0ff9eecd6fefedfff31ef3c24f671e4f151f6"
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "db2c3b9b9cb649240f940af88c6ff897fd92a967e6a78348a7292ae52c1fb9d1"
+   "sha256": "0bbc8c3626fec6201a9b643d130bb81b1ec17169341af2fc2345c71d6b793954"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "1215fbfaf333ca274486279fded65d08411ed10ead2c63de27a998e72a4e020e"
+   "sha256": "a5ce7f4c73cfcdbadcc60cd51e4411a043ba00455eebeb5172c7585c67da0d6a"
   },
   {
    "path": "_scripts/baseline/cards/鉴心.json",
-   "sha256": "8d57662fbd5342c92e9cb53fc8e21c27d2580faf4c5a9ec59a402ae9262734a3"
+   "sha256": "678aa7148c5438b48db55a03a83a527c512f6e1576637ee7c28263ee011ca94a"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "14da851bfa341abf049125b584acbe07c14d111ef7334856051e4b649b7ee34d"
+   "sha256": "b626ce814801e2d404de0a875c64ab05be7550a6fdc202428751c40d4f6fceb8"
   },
   {
    "path": "_scripts/baseline/cards/长离.json",
-   "sha256": "e3c9a5928af7c3429ff58574c4729e851444b708cca74194151990b98b5753b2"
+   "sha256": "c7a3597cefe66265f72763a4b8981ed414ff6dbf69a39eaf86941c6e0fb84c8a"
   },
   {
    "path": "_scripts/baseline/cards/陆·赫斯.json",
-   "sha256": "b9861e664fb9ed80f9b8a1044fc038a13bf04912a74cebe01b61272cae69954c"
+   "sha256": "630c28a32620460da0c537ebdf9d0c8ef1475cdd889fd4ed277382a93bb4b224"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "f5021ba06ae0a4d7038d36066da836a90efe5a4fb8e123aaed3b9703adf1daf7"
+   "sha256": "85427acb0ac732eafe8551a3eb43b93c061ec67d31efbad0b029ee105ea10504"
   },
   {
    "path": "_scripts/baseline/cards/露西.json",
-   "sha256": "a5fcdae180f8cb28b4b6df68839e3d7642bd8acaca263fbd0f283dfb1c5f1980"
+   "sha256": "a24c07c36a4a4a8fab4334153cdb8b675f7541952513eb95815e1ca42e801029"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "b64bd534fb87ac99c2ad1b915e4d5eea88ca865c785ac48821e11af03135e6d3"
+   "sha256": "419d88719ae51fa571df47393e3848da7c4b5c6e8c49ca449183f1782fa31e80"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -338,11 +338,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/plan_zanfei.json",
-   "sha256": "ec3aa9e6674eed3c975ee769fd3cad47907c54155021f14e1a406175fdd82c82"
+   "sha256": "715dacba99d4e16623c47720ac83e91c316778dcf53106fa366a06d4764e54a1"
   },
   {
    "path": "_scripts/baseline/rotations/plan_zanfei_50s_ref.json",
-   "sha256": "77d2e2cd85c8f45ae44506d7c5b1bbd31d3075647fd5858de2ed4743a472ca15"
+   "sha256": "331b2fce432802fc20ec8aeaf8ce5a1a3e7a60fa918a5421e5c0b017fc6198ca"
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾.djGzOff@c0.json",
@@ -1602,19 +1602,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/赞妮@c0.json",
-   "sha256": "92e3399d12d34d9d441c10fe5b9a6d24c5b9fb8e4b1c9abacc3ae58b48af674d"
+   "sha256": "1e61d36748cf12683709fcf005e0e82cf591f226e5d18524a8a0eb47e562a608"
   },
   {
    "path": "_scripts/baseline/rotations/赞妮@c1.json",
-   "sha256": "0315c17a2e28633a8f2bf7aaa78ebd0441eaa115553bce7d97e60d0ed08c3c69"
+   "sha256": "f5d0646612ebf470f5ae41bdb5b1003b60bf8ce0d78d109c0f4cdce103dd8a4a"
   },
   {
    "path": "_scripts/baseline/rotations/赞妮@c3.json",
-   "sha256": "66e65e21671d3d81dbc1fef77c9b7282d80a9e2ced633787ae306be26a3d8ba9"
+   "sha256": "118b7b14f2e230389b83e0cc4adca5223a7e65074b66b7cc6348fc210c3dcc4c"
   },
   {
    "path": "_scripts/baseline/rotations/赞妮@c6.json",
-   "sha256": "0e3606c9ed901b06bc6a62b1bcebdf7ee43a88c0fdea8cbda6c02da3ad027a0e"
+   "sha256": "ed5c74d8d1bfd5a28c300afaa7847a154ea3ba836234714265d2a23362f32384"
   },
   {
    "path": "_scripts/baseline/rotations/达妮娅.c1enter@c0.json",
@@ -1791,28 +1791,2316 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "P0-1b 千咲六链【虚无绞痕·终焉】两半收成真窗口（静态条目搬到 DATA_STATES.千咲.rules ⑥b，id/数值/受益面不变）；既有 1187 张卡数值 0 漂移，新增成对卡 comp/千咲~赞妮/z13/c6win ↔ c6expire（窗内吃 / 窗外一条都不给）",
-  "at": "2026-12-04T21:00:37.266Z",
+  "reason": "wave2 集成：赞妮 zan_set5_crit 按烈阳余烬触发刷新（lane-l）+ 千咲 6 链终焉真窗口 c6win/c6expire（lane-i）+ 今汐协同桶/卡卡罗段级 coop（lane-h）+ 坎特蕾拉分段协同（lane-k）",
+  "at": "2026-12-04T21:22:31.722Z",
   "oldValues": [
+   {
+    "file": "_scripts/baseline/cards/清宵.json",
+    "id": "panel/清宵",
+    "changed": 20,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetDmg",
+      "from": 65748.704,
+      "to": 57084.98
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 65748.704,
+      "to": 57084.98
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.433333,
+      "to": 1.433333
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 65748.704,
+      "to": 57084.98
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 65748.704,
+      "to": 57084.98
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.ratio",
+      "from": 1.433333,
+      "to": 1.433333
+     },
+     {
+      "path": "comps[2].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[2].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/锁暝.json",
+    "id": "panel/锁暝",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "comps[4].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[4].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[4].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[4].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[4].expect.targetBuffIds",
+      "from": "suo_outro_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/wp:锁暝:0/zan_set5_crit/zan_talent_elem",
+      "to": "suo_outro_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/wp:锁暝:0/zan_talent_elem"
+     },
+     {
+      "path": "comps[4].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/赞妮@c0.json",
+    "id": "rotation/赞妮@c0",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 284892,
+      "to": 250935
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 284891.623,
+      "to": 250934.828
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 22935.018,
+      "to": 19912.864
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 48921.347,
+      "to": 42474.968
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 91785.062,
+      "to": 79690.52
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 79938.533,
+      "to": 69405.011
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 14116.986,
+      "to": 12256.787
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/赞妮@c1.json",
+    "id": "rotation/赞妮@c1",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 284892,
+      "to": 250935
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 284891.623,
+      "to": 250934.828
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 22935.018,
+      "to": 19912.864
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 48921.347,
+      "to": 42474.968
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 91785.062,
+      "to": 79690.52
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 79938.533,
+      "to": 69405.011
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 14116.986,
+      "to": 12256.787
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/赞妮@c3.json",
+    "id": "rotation/赞妮@c3",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 312940,
+      "to": 309096
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 312939.673,
+      "to": 309096.42
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 23252.344,
+      "to": 22935.018
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 93054.988,
+      "to": 91785.062
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 101399.834,
+      "to": 100016.024
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c3_dyn/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c3_dyn/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 14312.307,
+      "to": 14116.986
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/赞妮@c6.json",
+    "id": "rotation/赞妮@c6",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 617486,
+      "to": 609861
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 617486.048,
+      "to": 609861.13
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 35214.936,
+      "to": 34734.355
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 75114.923,
+      "to": 74089.825
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 323219.45,
+      "to": 318808.455
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_c6_dyn/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_c6_dyn/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 109690.59,
+      "to": 108193.636
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c3_dyn/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c3_dyn/zan_talent_elem"
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 15482.525,
+      "to": 15271.234
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/赞妮.json",
+    "id": "panel/赞妮",
+    "changed": 102,
+    "changes": [
+     {
+      "path": "cases[1].rows[0].dmg",
+      "from": 48921.347,
+      "to": 42474.968
+     },
+     {
+      "path": "cases[1].rows[0].parts[0].dmg",
+      "from": 48921.347,
+      "to": 42474.968
+     },
+     {
+      "path": "cases[1].rows[0].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "cases[1].rows[1].dmg",
+      "from": 48921.347,
+      "to": 42474.968
+     },
+     {
+      "path": "cases[1].rows[1].parts[0].dmg",
+      "from": 48921.347,
+      "to": 42474.968
+     },
+     {
+      "path": "cases[1].rows[1].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "cases[1].rows[2].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[2].parts[0].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[2].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "cases[1].rows[3].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[3].parts[0].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[3].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "cases[1].rows[4].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[4].parts[0].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[4].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "cases[1].rows[5].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[5].parts[0].dmg",
+      "from": 49598.216,
+      "to": 48921.347
+     },
+     {
+      "path": "cases[1].rows[5].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+     },
+     {
+      "path": "cases[1].rows[6].dmg",
+      "from": 69437.503,
+      "to": 68489.885
+     },
+     {
+      "path": "cases[1].rows[6].parts[0].dmg",
+      "from": 69437.503,
+      "to": 68489.885
+     },
+     {
+      "path": "cases[1].rows[6].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c6/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c6/zan_talent_elem"
+     },
+     {
+      "path": "cases[2].rows[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "cases[2].rows[0].buffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/嘉贝莉娜.json",
+    "id": "panel/嘉贝莉娜",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetDmg",
+      "from": 49729.153,
+      "to": 43176.329
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 49729.153,
+      "to": 43176.329
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "ch__4_elem_13/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "ch__4_elem_13/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
    {
     "file": "_scripts/baseline/cards/千咲.json",
     "id": "panel/千咲",
-    "changed": 2,
+    "changed": 28,
     "changes": [
      {
-      "path": "comps[2].expect.expectRange[0]",
-      "from": 1.5,
-      "to": 1.42
+      "path": "comps[0].expect.targetDmg",
+      "from": 56114.728,
+      "to": 48720.475
      },
      {
-      "path": "comps[2].expect.expectRange[1]",
-      "from": 1.7,
-      "to": 1.51
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 56114.728,
+      "to": 48720.475
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "ch__2_elem_7/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "ch__2_elem_7/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.223311,
+      "to": 1.223311
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 46365.817,
+      "to": 40256.181
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 46365.817,
+      "to": 40256.181
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.ratio",
+      "from": 1.010783,
+      "to": 1.010783
+     },
+     {
+      "path": "comps[2].expect.targetDmg",
+      "from": 67337.673,
+      "to": 58464.57
+     },
+     {
+      "path": "comps[2].expect.targetParts[0].dmg",
+      "from": 67337.673,
+      "to": 58464.57
+     },
+     {
+      "path": "comps[2].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetBuffIds",
+      "from": "ch__2_elem_7/ch__6_effectdeep_8/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "ch__2_elem_7/ch__6_effectdeep_8/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[2].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[2].expect.ratio",
+      "from": 1.467973,
+      "to": 1.467973
+     },
+     {
+      "path": "comps[3].expect.targetDmg",
+      "from": 55516.098,
+      "to": 48200.727
+     },
+     {
+      "path": "comps[3].expect.targetParts[0].dmg",
+      "from": 55516.098,
+      "to": 48200.727
+     },
+     {
+      "path": "comps[3].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/奥古斯塔.json",
+    "id": "panel/奥古斯塔",
+    "changed": 20,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetDmg",
+      "from": 50458.308,
+      "to": 43809.403
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 50458.308,
+      "to": 43809.403
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "ags_outro_deep/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "ags_outro_deep/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.1,
+      "to": 1.1
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 49621.756,
+      "to": 43083.084
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 49621.756,
+      "to": 43083.084
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "ch__4_atk_20/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "ch__4_atk_20/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.ratio",
+      "from": 1.081763,
+      "to": 1.081763
+     },
+     {
+      "path": "comps[2].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[2].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/菲比.json",
+    "id": "panel/菲比",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "comps[3].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[3].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[3].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[3].expect.ratio",
+      "from": 1.125116,
+      "to": 1.295874
+     },
+     {
+      "path": "comps[3].expect.expectRange[0]",
+      "from": 1,
+      "to": 1.151769
+     },
+     {
+      "path": "comps[3].expect.expectRange[1]",
+      "from": 1.2,
+      "to": 1.382123
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/椿.json",
+    "id": "panel/椿",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "comps[2].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[2].expect.targetBuffIds",
+      "from": "chun_c4_skl/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "chun_c4_skl/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[2].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/达妮娅.json",
+    "id": "panel/达妮娅",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetDmg",
+      "from": 50458.308,
+      "to": 43809.403
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 50458.308,
+      "to": 43809.403
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.1,
+      "to": 1.1
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/露西.json",
+    "id": "panel/露西",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetDmg",
+      "from": 49729.153,
+      "to": 43176.329
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 49729.153,
+      "to": 43176.329
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "lx_c4_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "lx_c4_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/丽贝卡.json",
+    "id": "panel/丽贝卡",
+    "changed": 13,
+    "changes": [
+     {
+      "path": "comps[0].expect.targetDmg",
+      "from": 49621.756,
+      "to": 43083.084
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].dmg",
+      "from": 49621.756,
+      "to": 43083.084
+     },
+     {
+      "path": "comps[0].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[0].expect.targetBuffIds",
+      "from": "lbk_gy_atk2/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "lbk_gy_atk2/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[0].expect.ratio",
+      "from": 1.081763,
+      "to": 1.081763
+     },
+     {
+      "path": "comps[1].expect.targetDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloDmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.soloParts[0].dmg",
+      "from": 45871.189,
+      "to": 39826.73
+     },
+     {
+      "path": "comps[1].expect.targetBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     },
+     {
+      "path": "comps[1].expect.soloBuffIds",
+      "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+      "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/plan_zanfei.json",
+    "id": "rotation/plan_zanfei",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.kpi",
+      "from": 2291162,
+      "to": 2294977
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/plan_zanfei_50s_ref.json",
+    "id": "rotation/plan_zanfei_50s_ref",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.kpi",
+      "from": 5279478,
+      "to": 5283294
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-04T21:22:31.772Z",
+    "mode": "verified",
+    "reason": "wave2 集成：赞妮 zan_set5_crit 按烈阳余烬触发刷新（lane-l）+ 千咲 6 链终焉真窗口 c6win/c6expire（lane-i）+ 今汐协同桶/卡卡罗段级 coop（lane-h）+ 坎特蕾拉分段协同（lane-k）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/清宵.json",
+      "id": "panel/清宵",
+      "changed": 20,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 65748.704,
+        "to": 57084.98
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 65748.704,
+        "to": 57084.98
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.433333,
+        "to": 1.433333
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 65748.704,
+        "to": 57084.98
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 65748.704,
+        "to": 57084.98
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.433333,
+        "to": 1.433333
+       },
+       {
+        "path": "comps[2].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[2].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/锁暝.json",
+      "id": "panel/锁暝",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "comps[4].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[4].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[4].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[4].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[4].expect.targetBuffIds",
+        "from": "suo_outro_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/wp:锁暝:0/zan_set5_crit/zan_talent_elem",
+        "to": "suo_outro_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/wp:锁暝:0/zan_talent_elem"
+       },
+       {
+        "path": "comps[4].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/赞妮@c0.json",
+      "id": "rotation/赞妮@c0",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 284892,
+        "to": 250935
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 284891.623,
+        "to": 250934.828
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 22935.018,
+        "to": 19912.864
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 48921.347,
+        "to": 42474.968
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 91785.062,
+        "to": 79690.52
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 79938.533,
+        "to": 69405.011
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 14116.986,
+        "to": 12256.787
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/赞妮@c1.json",
+      "id": "rotation/赞妮@c1",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 284892,
+        "to": 250935
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 284891.623,
+        "to": 250934.828
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 22935.018,
+        "to": 19912.864
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 48921.347,
+        "to": 42474.968
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 91785.062,
+        "to": 79690.52
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 79938.533,
+        "to": 69405.011
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 14116.986,
+        "to": 12256.787
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/赞妮@c3.json",
+      "id": "rotation/赞妮@c3",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 312940,
+        "to": 309096
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 312939.673,
+        "to": 309096.42
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 23252.344,
+        "to": 22935.018
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 93054.988,
+        "to": 91785.062
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 101399.834,
+        "to": 100016.024
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c3_dyn/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c3_dyn/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 14312.307,
+        "to": 14116.986
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/赞妮@c6.json",
+      "id": "rotation/赞妮@c6",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 617486,
+        "to": 609861
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 617486.048,
+        "to": 609861.13
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 35214.936,
+        "to": 34734.355
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 75114.923,
+        "to": 74089.825
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 323219.45,
+        "to": 318808.455
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_c6_dyn/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c6/zan_c6_dyn/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 109690.59,
+        "to": 108193.636
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c3_dyn/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_c3_dyn/zan_talent_elem"
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 15482.525,
+        "to": 15271.234
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/赞妮.json",
+      "id": "panel/赞妮",
+      "changed": 102,
+      "changes": [
+       {
+        "path": "cases[1].rows[0].dmg",
+        "from": 48921.347,
+        "to": 42474.968
+       },
+       {
+        "path": "cases[1].rows[0].parts[0].dmg",
+        "from": 48921.347,
+        "to": 42474.968
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "cases[1].rows[1].dmg",
+        "from": 48921.347,
+        "to": 42474.968
+       },
+       {
+        "path": "cases[1].rows[1].parts[0].dmg",
+        "from": 48921.347,
+        "to": 42474.968
+       },
+       {
+        "path": "cases[1].rows[1].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "cases[1].rows[2].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[2].parts[0].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[2].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "cases[1].rows[3].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[3].parts[0].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[3].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "cases[1].rows[4].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[4].parts[0].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[4].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "cases[1].rows[5].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[5].parts[0].dmg",
+        "from": 49598.216,
+        "to": 48921.347
+       },
+       {
+        "path": "cases[1].rows[5].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_talent_elem"
+       },
+       {
+        "path": "cases[1].rows[6].dmg",
+        "from": 69437.503,
+        "to": 68489.885
+       },
+       {
+        "path": "cases[1].rows[6].parts[0].dmg",
+        "from": 69437.503,
+        "to": 68489.885
+       },
+       {
+        "path": "cases[1].rows[6].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c6/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_aa/zan_c6/zan_talent_elem"
+       },
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "cases[2].rows[0].buffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/嘉贝莉娜.json",
+      "id": "panel/嘉贝莉娜",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 49729.153,
+        "to": 43176.329
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 49729.153,
+        "to": 43176.329
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "ch__4_elem_13/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "ch__4_elem_13/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/千咲.json",
+      "id": "panel/千咲",
+      "changed": 28,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 56114.728,
+        "to": 48720.475
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 56114.728,
+        "to": 48720.475
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "ch__2_elem_7/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "ch__2_elem_7/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.223311,
+        "to": 1.223311
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 46365.817,
+        "to": 40256.181
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 46365.817,
+        "to": 40256.181
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.010783,
+        "to": 1.010783
+       },
+       {
+        "path": "comps[2].expect.targetDmg",
+        "from": 67337.673,
+        "to": 58464.57
+       },
+       {
+        "path": "comps[2].expect.targetParts[0].dmg",
+        "from": 67337.673,
+        "to": 58464.57
+       },
+       {
+        "path": "comps[2].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetBuffIds",
+        "from": "ch__2_elem_7/ch__6_effectdeep_8/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "ch__2_elem_7/ch__6_effectdeep_8/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[2].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[2].expect.ratio",
+        "from": 1.467973,
+        "to": 1.467973
+       },
+       {
+        "path": "comps[3].expect.targetDmg",
+        "from": 55516.098,
+        "to": 48200.727
+       },
+       {
+        "path": "comps[3].expect.targetParts[0].dmg",
+        "from": 55516.098,
+        "to": 48200.727
+       },
+       {
+        "path": "comps[3].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/奥古斯塔.json",
+      "id": "panel/奥古斯塔",
+      "changed": 20,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 50458.308,
+        "to": 43809.403
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 50458.308,
+        "to": 43809.403
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "ags_outro_deep/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "ags_outro_deep/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.1,
+        "to": 1.1
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 49621.756,
+        "to": 43083.084
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 49621.756,
+        "to": 43083.084
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "ch__4_atk_20/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "ch__4_atk_20/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.081763,
+        "to": 1.081763
+       },
+       {
+        "path": "comps[2].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[2].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/菲比.json",
+      "id": "panel/菲比",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "comps[3].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[3].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[3].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[3].expect.ratio",
+        "from": 1.125116,
+        "to": 1.295874
+       },
+       {
+        "path": "comps[3].expect.expectRange[0]",
+        "from": 1,
+        "to": 1.151769
+       },
+       {
+        "path": "comps[3].expect.expectRange[1]",
+        "from": 1.2,
+        "to": 1.382123
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/椿.json",
+      "id": "panel/椿",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "comps[2].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[2].expect.targetBuffIds",
+        "from": "chun_c4_skl/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "chun_c4_skl/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[2].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/达妮娅.json",
+      "id": "panel/达妮娅",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 50458.308,
+        "to": 43809.403
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 50458.308,
+        "to": 43809.403
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "da_yy_jx_赞妮/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.1,
+        "to": 1.1
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/露西.json",
+      "id": "panel/露西",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 49729.153,
+        "to": 43176.329
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 49729.153,
+        "to": 43176.329
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "lx_c4_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "lx_c4_elem/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/丽贝卡.json",
+      "id": "panel/丽贝卡",
+      "changed": 13,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 49621.756,
+        "to": 43083.084
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 49621.756,
+        "to": 43083.084
+       },
+       {
+        "path": "comps[0].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "lbk_gy_atk2/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "lbk_gy_atk2/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.081763,
+        "to": 1.081763
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloDmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.soloParts[0].dmg",
+        "from": 45871.189,
+        "to": 39826.73
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.soloBuffIds",
+        "from": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_talent_elem"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/plan_zanfei.json",
+      "id": "rotation/plan_zanfei",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.kpi",
+        "from": 2291162,
+        "to": 2294977
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/plan_zanfei_50s_ref.json",
+      "id": "rotation/plan_zanfei_50s_ref",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.kpi",
+        "from": 5279478,
+        "to": 5283294
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-04T21:00:37.268Z",
     "mode": "verified",
@@ -17329,233 +19617,6 @@
           "to": 8493.074
          }
         ]
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-04T17:55:38.189Z",
-    "mode": "pending",
-    "reason": "v591 P1-3a: ylhc_p5a/p5b 由技能白名单改成真附加触发(realAttach owner) -> z51 附加至上限那一拍本击开窗(暴击+重击深)",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/秧秧·玄翎@c0.json",
-      "id": "rotation/秧秧·玄翎@c0",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 141176,
-        "to": 183474
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 141176.174,
-        "to": 183473.991
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧·玄翎@c1.json",
-      "id": "rotation/秧秧·玄翎@c1",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 141176,
-        "to": 183474
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 141176.174,
-        "to": 183473.991
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧·玄翎@c3.json",
-      "id": "rotation/秧秧·玄翎@c3",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 352665,
-        "to": 394963
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 352665.26,
-        "to": 394963.078
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/yy_c3_deep",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b/yy_c3_deep"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/秧秧·玄翎@c6.json",
-      "id": "rotation/秧秧·玄翎@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 486243,
-        "to": 545460
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 486242.719,
-        "to": 545459.664
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 465275.99,
-        "to": 524492.934
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/yy_c3_deep/yy_c6_vuln",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b/yy_c3_deep/yy_c6_vuln"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/秧秧·玄翎.json",
-      "id": "panel/秧秧·玄翎",
-      "changed": 21,
-      "changes": [
-       {
-        "path": "cases[1].rows[0].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "cases[1].rows[0].parts[0].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "cases[1].rows[0].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b"
-       },
-       {
-        "path": "cases[1].rows[1].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "cases[1].rows[1].parts[0].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "cases[1].rows[1].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b"
-       },
-       {
-        "path": "cases[1].rows[2].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "cases[1].rows[2].parts[0].dmg",
-        "from": 120850.906,
-        "to": 163148.724
-       },
-       {
-        "path": "cases[1].rows[2].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b"
-       },
-       {
-        "path": "cases[1].rows[3].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "cases[1].rows[3].parts[0].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "cases[1].rows[3].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/yy_c3_deep",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b/yy_c3_deep"
-       },
-       {
-        "path": "cases[1].rows[4].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "cases[1].rows[4].parts[0].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "cases[1].rows[4].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/yy_c3_deep",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b/yy_c3_deep"
-       },
-       {
-        "path": "cases[1].rows[5].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "cases[1].rows[5].parts[0].dmg",
-        "from": 332339.993,
-        "to": 374637.81
-       },
-       {
-        "path": "cases[1].rows[5].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/yy_c3_deep",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b/yy_c3_deep"
-       },
-       {
-        "path": "cases[1].rows[6].dmg",
-        "from": 465275.99,
-        "to": 524492.934
-       },
-       {
-        "path": "cases[1].rows[6].parts[0].dmg",
-        "from": 465275.99,
-        "to": 524492.934
-       },
-       {
-        "path": "cases[1].rows[6].buffIds",
-        "from": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/yy_c3_deep/yy_c6_vuln",
-        "to": "wp:秧秧·玄翎:top:elem:ALL/ylhc_p2/ylhc_p5a/ylhc_p5b/yy_c3_deep/yy_c6_vuln"
        }
       ]
      }
