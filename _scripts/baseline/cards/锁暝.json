@@ -5,11 +5,11 @@
  "canonKey": "锁暝",
  "elem": "导电",
  "role": "副C（同奏体",
- "generatedAt": "2026-12-04T18:13:06.459Z",
+ "generatedAt": "2026-12-04T18:49:47.590Z",
  "engine": {
-  "git": "5b1b8d5",
+  "git": "079e25a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
+  "htmlSha": "2dfb28dae33d3709f39cdde7c5fe64a3f07fa2d52d52eb36228d4c932c7303a3",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162

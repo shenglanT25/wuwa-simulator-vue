@@ -339,7 +339,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1348 技能", s2.chars === 60 && s2.skills === 1348, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
+  add("C2", "60 角色 / 1349 技能", s2.chars === 60 && s2.skills === 1349, `角色=${s2.chars} 技能=${s2.skills}`);   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -753,7 +753,7 @@ export async function runAll() {
     //           ⇒ 32 条变 **34 条**；两条都是原文逐字写「下一个…登场角色」的套装修辞，不是把近似条数放宽。
     // v576：+`jyld_p5b_{chr}`（镜影流电之瞬 p5 后半「施放延奏技能时为下一个登场角色提供导电伤害加成」）
     //       ⇒ 34 条变 **35 条**；同样是原文逐字写「下一个登场角色」的套装修辞。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 35;
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 36;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -5481,7 +5481,7 @@ export async function runAll() {
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 449 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；★ v537 心「转相」+1=449
+    c215 = o.withCast === 450 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；★ v537 心「转相」+1=449
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
@@ -5547,9 +5547,11 @@ export async function runAll() {
     //   漂泊者-导电 e211/e212/e213（千声翻涌空中攻击，与 空14/空15/空16 同一伤害的重复 code）
     //     共鸣技能 → **普攻**（原文「空中短按共鸣技能进行至多6段的空中攻击」→ 动作类型 = 普攻）
     //   净变化：普攻 605→619（+14）、重击 193→180（−13）、共鸣技能 210→209（−1，另 +2 自 z23/z210）
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 619, '共鸣技能': 209, '共鸣解放': 126, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
+    // ★ v592（J-119）：折枝 +`a12`（C5 额外墨鹤；type=普攻、castTypes=[共鸣解放]）⇒ 普攻 619→**620**、总数 1348→1349。
+    //   其余八类一位未动（这一项守的正是「新增技能不许顺手改别的 type」）。
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 620, '共鸣技能': 209, '共鸣解放': 126, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
-    c216 = o.n === 1348 && distOk && o.withCast === 449 && o.typesBad.length === 0
+    c216 = o.n === 1349 && distOk && o.withCast === 450 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5681,7 +5683,7 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 449 && o.actBad.length === 0   // v386 B10：440→448；★ v537 +1=449 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 450 && o.actBad.length === 0   // v386 B10：440→448；★ v537 +1=449 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
@@ -5938,7 +5940,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1348 && o.withCast === 449   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1 && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1349 && o.withCast === 450   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1 && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -7904,9 +7906,14 @@ export async function runAll() {
   add("C265", "折枝 C1/C3/挥毫/极意 触发点", c265, n265);
 
   // C266 折枝 5 链【经营位置】/ 6 链【传移摹写】
-  //   原文 C5「每召唤3只墨鹤，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害」
-  //     → 21 只里每 3 只多 1 只（7 只 × 140%）⇒ 墨鹤伤害 ×1.4667；**只数与排程不变**（由 C264 守）
-  //     旧条目挂在 `onlySkills:["r1"]` 上而 r1 倍率 = 0 ⇒ 从来没生效过（本次修正的正是它）
+  //   原文 C5（1105.json mingzuo[4] 逐字）「共鸣解放虚实境趣持续期间，每召唤3只墨鹤，会额外召唤1只墨鹤
+  //     进行协同攻击，能造成等同于墨鹤140%的伤害，此次伤害为普攻伤害，该伤害不会触发召唤墨鹤的效果。」
+  //   ★ v592 **改口**（112 号 J-119）：旧断言是「链5 a11 累计 / 链4 = ×1.4667」（v383 B8 的加权平均近似，
+  //     `zhe_c5_mh` 把额外那几只折进 a11 倍率）。现在改成**真派发**：额外墨鹤 = 独立命中 `a12`
+  //     （mult = 65.21×140% = 91.294、coop/backstage/普攻），只数 = `floor(实际召唤数 / 3)`，落在第 3/6/9… 只
+  //     被召唤的同一秒。⇒ 判定换成四条：① a11 逐击倍率**恒 65.21**（不再被折算放大）；② 链 5 才出现 a12、
+  //     链 4 一条都没有；③ a12 的只数 == floor(a11 只数/3)；④ 逐击伤害比 a12/a11 == 1.4（140% 原文）。
+  //     反向 = 现场摘掉 `r1.auto.extra` ⇒ a12 归零、a11 逐位不变。
   //   原文 C6「施放神来之笔或极意·神来之笔时，额外召唤一只白鹤，能造成等同于神来之笔120%的伤害」
   //     → 追加 1 次命中，倍率 298.22% × 120% = 357.864%，走 e11（伤害类型=普攻）
   let c266 = false, n266 = "";
@@ -7924,32 +7931,63 @@ export async function runAll() {
                  crane: r.hits.filter(function(x){ return x.chainHit && /白鹤/.test(x.chainHit.tag); })
                    .map(function(x){ return { tag: x.chainHit.tag, mult: x.chainHit.mult, dmg: +x.dmg.toFixed(3) }; }) };
       }
+      // ★ v592：C5 专用臂 —— r1 + 一个触发源（a01@2）⇒ 墨鹤 3 只（3/4/5 秒）、额外 1 只（第 3 只同一秒）
+      function c5arm(chain){
+        ECHO_CONFIG['zhe'].chain = chain;
+        var rows = [{t:0.2, chr:'zhe', skill:'r1', mult:null, times:1, res:0, note:''},
+                    {t:2,   chr:'zhe', skill:'a01', mult:null, times:1, res:0, note:''}];
+        var r = runSimulation(rows);
+        var a11 = r.hits.filter(function(x){ return x.sid==='a11'; });
+        var a12 = r.hits.filter(function(x){ return x.sid==='a12'; });
+        return {
+          a11n: a11.length, a12n: a12.length,
+          a11mult: a11.map(function(h){ return +(+h.mult).toFixed(6); }),
+          a12mult: a12.map(function(h){ return +(+h.mult).toFixed(6); }),
+          a11t: a11.map(function(h){ return h.t; }), a12t: a12.map(function(h){ return h.t; }),
+          ratio: (a12.length && a11.length) ? +(a12[0].dmg / a11[a11.length-1].dmg).toFixed(9) : 0,
+          a11dmg: a11.map(function(h){ return +h.dmg.toFixed(3); }),
+          a12dmg: a12.map(function(h){ return +h.dmg.toFixed(3); })
+        };
+      }
       var out = {};
-      out.a11c4 = one('a11', 4, [[0.2,'r1']]);
-      out.a11c5 = one('a11', 5, [[0.2,'r1']]);
+      out.c5c4 = c5arm(4);
+      out.c5c5 = c5arm(5);
+      // 反向自证：现场摘掉 r1.auto.extra（5 链）⇒ a12 必须归零、a11 逐位不变
+      var r1 = (SKILLS['zhe']||[]).filter(function(x){ return x.id==='r1'; })[0];
+      var bakX = r1 && r1.auto && r1.auto.extra;
+      if (r1 && r1.auto) delete r1.auto.extra;
+      out.c5rev = c5arm(5);
+      if (r1 && r1.auto && bakX !== undefined) r1.auto.extra = bakX;
+      out.c5back = c5arm(5);
       out.e11c5 = one('e11', 5, [[1,'e01']]);
       out.e11c6 = one('e11', 6, [[1,'e01']]);
       out.e21c6 = one('e21', 6, [[1,'e01']]);
       out.e01c6 = one('e01', 6, [[1,'e01']]);
-      // 反向自证：把 C5 挂回旧的 onlySkills:["r1"]（r1 倍率 0）→ 5 链与 4 链必须一模一样
-      var b = BUFFS.filter(function(x){ return x.id==='zhe_c5_mh'; })[0];
-      var bak = b.onlySkills.slice(); b.onlySkills = ['r1'];
-      var back = one('a11', 5, [[0.2,'r1']]);
-      b.onlySkills = bak;
-      out.backToR1 = back.dmg;
       ECHO_CONFIG['zhe'].chain = 0;
       return JSON.stringify(out);
     })()`));
-    const ratio = o.a11c5.dmg / o.a11c4.dmg;
     const craneMult = o.e11c6.crane.length === 1 ? o.e11c6.crane[0].mult : 0;
-    const ok = Math.abs(ratio - 1.4667) < 1e-3
-      && o.a11c5.ids.indexOf('zhe_c5_mh') >= 0 && o.a11c4.ids.indexOf('zhe_c5_mh') < 0
+    // C5 四条判据（v592 真派发口径）
+    const c5a = o.c5c4.a11n === 3 && o.c5c4.a12n === 0;                                  // 链 4 没有额外墨鹤
+    const c5b = o.c5c5.a12n === Math.floor(o.c5c5.a11n / 3) && o.c5c5.a12n >= 1;         // 只数 == floor(召唤数/3)
+    const c5c = o.c5c5.a11mult.every((m) => Math.abs(m - 65.21) < 1e-9)                   // a11 不再被折算放大
+      && o.c5c4.a11mult.every((m) => Math.abs(m - 65.21) < 1e-9)
+      && o.c5c5.a12mult.every((m) => Math.abs(m - 91.294) < 1e-9);                       // 140% × 65.21
+    const c5d = Math.abs(o.c5c5.ratio - 1.4) < 1e-9                                       // 逐击 140%
+      && o.c5c5.a12t.every((t, i) => Math.abs(t - o.c5c5.a11t[(i + 1) * 3 - 1]) < 1e-9);  // 落在第 3/6/9… 只同一秒
+    const c5rev = o.c5rev.a12n === 0 && JSON.stringify(o.c5rev.a11dmg) === JSON.stringify(o.c5c5.a11dmg);
+    const c5back = o.c5back.a12n === o.c5c5.a12n && JSON.stringify(o.c5back.a12dmg) === JSON.stringify(o.c5c5.a12dmg);
+    const ok = c5a && c5b && c5c && c5d && c5rev && c5back
       && o.e11c6.crane.length === 1 && Math.abs(craneMult - 357.864) < 1e-9
-      && o.e11c5.crane.length === 0 && o.e21c6.crane.length === 1 && o.e01c6.crane.length === 0
-      && Math.abs(o.backToR1 - o.a11c4.dmg) < 1e-6;
+      && o.e11c5.crane.length === 0 && o.e21c6.crane.length === 1 && o.e01c6.crane.length === 0;
     c266 = ok;
-    n266 = "C5 墨鹤 链4 " + o.a11c4.dmg + " → 链5 " + o.a11c5.dmg + "（×" + ratio.toFixed(4) + "，应 1.4667）"
-      + "｜反向自证 挂回 onlySkills:[\"r1\"] → " + o.backToR1 + "（与链4 相同 = 旧实现确实没生效 ✓）"
+    n266 = "C5（v592 真派发）链4 墨鹤 " + o.c5c4.a11n + " 只/额外 " + o.c5c4.a12n
+      + "｜链5 墨鹤 " + o.c5c5.a11n + " 只（t " + o.c5c5.a11t.join(",") + "）/额外 " + o.c5c5.a12n
+      + " 只（t " + o.c5c5.a12t.join(",") + "，须 = 第3/6/9 只同一秒）"
+      + "｜倍率 a11 " + JSON.stringify([...new Set(o.c5c5.a11mult)]) + " / a12 " + JSON.stringify([...new Set(o.c5c5.a12mult)]) + "（须 65.21 / 91.294）"
+      + "｜逐击比 a12/a11 = " + o.c5c5.ratio + "（须 1.4）"
+      + "｜反向 摘 auto.extra → 额外 " + o.c5rev.a12n + "、a11 逐位 " + (JSON.stringify(o.c5rev.a11dmg) === JSON.stringify(o.c5c5.a11dmg))
+      + "｜还原 额外 " + o.c5back.a12n + " 只逐位相同 " + (JSON.stringify(o.c5back.a12dmg) === JSON.stringify(o.c5c5.a12dmg))
       + "｜C6 白鹤 神来之笔 " + (o.e11c6.crane.length ? o.e11c6.crane[0].dmg + "（倍率 " + craneMult + "）" : "缺失")
       + " / 极意 " + (o.e21c6.crane.length ? "有" : "缺") + " / 以形写神 " + (o.e01c6.crane.length ? "✗误触发" : "✓不触发");
   } catch (e) { n266 = String(e.message); }
@@ -18417,9 +18455,13 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //      plan_jin 仍 389,578/b7fba35d 一位没动（该队没有赞妮）。
     //   ★ v515：折枝 CHARS 级 `effects:["集谐·偏移"]` 误挂已删（J-82）→ plan_jin 轴表里那些「目标带偏移」的
     //      标注消失 ⇒ 渲染 389,578→385,493；plan_zanfei 一位没变（该队没有折枝）。数字（KPI）两条都没动。
-    // ★ parallel/b：新增两个穗穗条件术语（山河水境/烟岚）进入每行条件下拉 ⇒ 两条轴表各多 4 个选项，
-    //      KPI 不变；按实测重录 585,078/a72e6d39 与 401,995/09a6b69b。
-    const PRE_R7 = { plan_zanfei: { len: 585078, fnv: "a72e6d39" }, plan_jin: { len: 401995, fnv: "09a6b69b" } };
+    // ★ parallel/b：新增两个穗穗条件术语（山河水境/烟岚）进入每行条件下拉 ⇒ 两条轴表各多 4 个选项，KPI 不变。
+    //   ★ v592（J-119）：折枝技能库 +`a12`（C5 额外墨鹤）⇒ plan_jin 轴表的行内技能下拉多一个 `<option>`。
+    //   合并（parallel wave1）：lane-b 的两个穗穗条件术语 **与** lane-d 的折枝 `a12` 同时进下拉 ⇒
+    //      plan_zanfei 与 lane-b 单独测时一致（585,078/a72e6d39，该队没有折枝、穗穗术语只在条件下拉里）；
+    //      plan_jin 401,995/09a6b69b → **404,387/fdec5810**（+2,392 字符 = a12 的 `<option>`）；
+    //      两条 KPI（2291162 / 1091341）照旧一位没动 —— 结构差不是数字差。
+    const PRE_R7 = { plan_zanfei: { len: 585078, fnv: "a72e6d39" }, plan_jin: { len: 404387, fnv: "fdec5810" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -36365,11 +36407,14 @@ let c548 = false, n548 = "";
     const a11Mate = a11Of624(mate624);
     const mateOk = a11Mate.length >= 1 && a11Mate.every((h) => !has470(h, SKU));
     const b624 = shape624.b || {};
-    const shapeOk624 = shape624.n === 1 && shape624.onlyCoopIds.join(',') === SKU
+    const shapeOk624 = shape624.n === 1 && shape624.onlyCoopIds.indexOf(SKU) >= 0
       // ★ v589（112 号 §7.111）：`coop` 不再是「只有折枝 a11」—— 同族补齐后共 **8** 条（明细与原文锚由
-      //   **C630 ①** 守；本项只守「总数 8」+「a11 的三层口径 type/castTypes/backstage 一字未动」，
+      //   **C630 ①** 守；本项只守「总数」+「a11 的三层口径 type/castTypes/backstage 一字未动」，
       //   不在这里抄第二份名单，避免两处名单各自漂移）。
-      && shape624.coopSk.length === 8
+      // ★ v592（J-115/J-119）：+锁暝 `r02`（雷痕/凄雨瘴雷）与折枝 `a12`（C5 额外墨鹤）⇒ **10** 条。
+      //   ⚠ 「onlyCoop 条目清单」本项不再整串比 —— 全库唯一出处交给 **C640 ①**（新增消费方 鉴珍）；
+      //   这里只要求 p5a 自己在清单里（分工不重复，D458）。
+      && shape624.coopSk.length === 10
       && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('type=普攻') > 0
       && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('共鸣解放') > 0
       && (shape624.coopSk.filter((x) => x.indexOf('折枝:a11') === 0)[0] || '').indexOf('backstage=true') > 0
@@ -37175,7 +37220,8 @@ let c548 = false, n548 = "";
       Object.keys(window.DATA_SKILLS_DB||{}).forEach(function(c){ (window.DATA_SKILLS_DB[c]||[]).forEach(function(s){ if (s.coop===true) dbc.push(c + ':' + s.code); }); });
       out.dbCoop = dbc.sort();
       var negIds = [['渊武','e12'],['渊武','e13'],['渊武','e01'],['心','r01'],['坎特蕾拉','a41'],['坎特蕾拉','a51'],['坎特蕾拉','a23'],
-                    ['维里奈','r1'],['忌炎','a1'],['白芷','e1'],['莫特斐','r01'],['折枝','延1']];
+                    ['维里奈','r1'],['忌炎','a1'],['白芷','e1'],['莫特斐','r01'],['折枝','延1'],
+                    ['锁暝','r01'],['锁暝','延1'],['锁暝','a11']];   // v592：解放本体/延奏/长按普攻都不是「协同那一道」
       out.negMarked = negIds.filter(function(p){ return out.coopKeys.indexOf(p[0]+':'+p[1]) >= 0; }).map(function(p){ return p.join(':'); });
       out.noCoopChr = ['吟霖','今汐','相里要'].map(function(c){ return c + '=' + coopList.filter(function(x){ return x.chr===c; }).length; });
       // ② 逐击 p5a（七条新标注各跑一对臂；协同行 +0.80、非协同行 0）
@@ -37224,6 +37270,9 @@ let c548 = false, n548 = "";
     const ANCHOR = {
       '坎特蕾拉:mq1': '织梦水母', '维里奈:r2': '协同攻击', '忌炎:延1': '克己', '心:r02': '飞阙',
       '渊武:e11': '雷之楔', '白芷:r1': '频隙回响', '莫特斐:r11': '加强音', '折枝:a11': '墨鹤',
+      // ★ v592（J-115/J-119）：两条新标注 —— 锁暝 `r02` = skillInfo「共鸣解放·凄雨瘴雷伤害」（雷痕那一道）、
+      //   折枝 `a12` = C5【经营位置】的额外墨鹤（140%）。名单仍由**本项**持有（D458：明细只抄一份）。
+      '锁暝:r02': '凄雨瘴雷', '折枝:a12': '墨鹤',
     };
     const keys630 = o630.coopKeys.slice().sort();
     const want630 = Object.keys(ANCHOR).sort();
@@ -37285,7 +37334,7 @@ let c548 = false, n548 = "";
       + "｜⑤跨角色 折枝逐位相同 " + crossOk + "、probWinP 折枝/维里奈/无归属 " + [o630.prob.zhe, o630.prob.wln, o630.prob.none].map((x) => +x.toFixed(9)).join('/')
       + "｜⑥反向 摘 e11 coop：p5a " + e11Off.p5a + "、dm " + e11Off.dm + "（== 不穿 " + e11B.dm + "）、正臂 Δ " + +(e11G.dm - e11B.dm).toFixed(9);
   } catch (e) { n630 = "ERR " + e.message; }
-  add("C630", "同族协同标注补齐(v589/J-106:8条白名单/p5a逐击+0.8/非auto也开窗/普通auto不享受/归属)", c630, n630);
+  add("C630", "同族协同标注补齐(v589/J-106:10条白名单[v592+雷痕/额外墨鹤]/p5a逐击+0.8/非auto也开窗/普通auto不享受/归属)", c630, n630);
 
   // ==========================================================================
   //  C631 · v590（112 号 P1-2）：秧秧·玄翎 z51「附加【虚湮效应】至上限」那一拍 ——
@@ -38152,6 +38201,199 @@ let c548 = false, n548 = "";
       + "、kill/switch/clear=" + [j.q.kills,j.q.switches,j.q.clears].join("/") + "、失去意识事件规则=" + j.downEvents;
   } catch (e) { n638 = "ERR " + e.message; }
   add("C638", "J71有限血多怪+J87/J89现状边界(lane-c)", c638, n638);
+  // ==========================================================================
+  //  C639 · v592（112 号 J-115）：锁暝【凄雨瘴雷】雷痕 —— coop 标注 + `延1.auto` 派生（6 道/8 秒/3 秒 burst）
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1312.json`，逐字）：
+  //    · skill[3]/skill[5]「施放延奏技能时，**若锁暝拥有同奏**，队伍中在场角色造成伤害时，会召唤**雷痕**对目标
+  //      进行**协同攻击**，造成导电伤害。· 造成伤害的接下来的3秒内，每秒可召唤1道雷痕，该效果每秒可触发1次。
+  //      雷痕造成的伤害不会触发该效果。· 雷痕每秒最多召唤1道，共可召唤6道。· 效果持续8秒，或持续至雷痕达到最大召唤数。」
+  //    · skillInfo「共鸣解放·凄雨瘴雷伤害」Lv1 30.00% → Lv10 **59.65%** ⇒ 数据 `r02`（原本就有这一行，
+  //      只是**没标 `coop`**、也**没有任何派发**：v589 把它记成「无 id 可标」，本批据 skillInfo 更正）。
+  //    · 同奏来源：`DATA_DUET.chars.锁暝.gainOn = ["r01"]`，`DATA_DUET.dur = 5`，切人即消耗。
+  //  判据六组（全部相对量，不写死绝对伤害）：
+  //    ① 形状：`r02.coop===true`＋`延1.auto` 五格（interval/times/win/burst/summon）＋`gate`
+  //       （afterSkill r01 / within 5 / noSwitch）＋ DB↔SKILLS 一致（数据改了引擎读不到 = 假绿）
+  //    ② 门开：锁暝 r01 → 延1 → 心 连续造成伤害 ⇒ **雷痕 6 道**（= auto.times 上限）、全部 `auto`/sid r02、
+  //       全部落在延1 之后 8 秒窗内；而**锁暝自己**那一发 r01 不带（雷痕只由「队伍中在场角色造成伤害」触发）
+  //    ③ 门关：同轴删掉 r01（没有同奏）⇒ 0 道
+  //    ④ 切人消耗：r01 与延1 之间插一行**别的角色** ⇒ 0 道（`gate.noSwitch`；同奏切人即被消耗，`DATA_DUET`）
+  //    ⑤ 协同维度：雷痕穿 `gtgzzq` 时逐道 `dmgMult` 差 == **+0.80**（p5a = 协同攻击伤害+80%，加算）且带 `gtgzzq_p5a`；
+  //       不穿时一条都没有 —— 判据是 `sd.coop`（v582/v589 口径，不拿 auto 泛化）
+  //    ⑥ 反向：现场摘掉 `r02.coop` ⇒ 雷痕照派发（派生与标注是两件事）但 `gtgzzq_p5a` 不再出现、dm 回到不穿的值；
+  //       再摘掉 `延1.auto` ⇒ 0 道。两发都逐位还原。
+  // ==========================================================================
+  let c639 = false, n639 = "";
+  try {
+    const o633 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function arm(rs){
+        Mon.resetRun();
+        var r = runSimulation(mk(rs));
+        return (r.hits||[]).map(function(h){ var d=h.detail||{}; return { t:h.t, sid:h.sid, chr:chrCN(h.chr), auto:!!h.auto,
+          dmg:+h.dmg.toFixed(6), dm:+(d.dmgMult||0).toFixed(9), mult:+(h.mult||0).toFixed(6),
+          p5a:(h.buffIds||[]).indexOf('gtgzzq_p5a')>=0 }; });
+      }
+      var out = {};
+      ensureChar('锁暝'); ensureChar('心');
+      var bkS = JSON.stringify(ECHO_CONFIG['锁暝']||null), bkX = JSON.stringify(ECHO_CONFIG['心']||null);
+      setc('锁暝', { set:'none', chain:0 }); setc('心', { set:'none', chain:0 });
+      var AX_ON = [[1,'锁暝','r01'],[2,'锁暝','延1'],[3,'心','r01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
+      var AX_OFF = [[2,'锁暝','延1'],[3,'心','r01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
+      var AX_SW  = [[1,'锁暝','r01'],[2,'心','r01'],[3,'锁暝','延1'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
+      out.on = arm(AX_ON); out.off = arm(AX_OFF); out.sw = arm(AX_SW);
+      setc('锁暝', { set:'gtgzzq' });
+      out.gtg = arm(AX_ON);
+      ECHO_CONFIG['锁暝'] = bkS?JSON.parse(bkS):{};
+      // 反向 A：摘 r02.coop（派生还在、标注没了）
+      var sk = (SKILLS['锁暝']||[]).filter(function(x){ return x.id==='r02'; })[0];
+      var bakC = sk && sk.coop; if (sk) delete sk.coop;
+      setc('锁暝', { set:'gtgzzq' });
+      out.revCoop = arm(AX_ON);
+      if (sk && bakC !== undefined) sk.coop = bakC;
+      ECHO_CONFIG['锁暝'] = bkS?JSON.parse(bkS):{};
+      // 反向 B：摘 延1.auto（派生消失）
+      var out1 = (SKILLS['锁暝']||[]).filter(function(x){ return x.id==='延1'; })[0];
+      var bakA = out1 && out1.auto; if (out1) delete out1.auto;
+      out.revAuto = arm(AX_ON);
+      if (out1 && bakA !== undefined) out1.auto = bakA;
+      out.back = arm(AX_ON);
+      // 形状（数据两路）
+      var dbR02 = null, dbYan = null;
+      (window.DATA_SKILLS_DB['锁暝']||[]).forEach(function(s){ if (s.code==='r02') dbR02 = s; if (s.code==='延1') dbYan = s; });
+      var skR02 = (SKILLS['锁暝']||[]).filter(function(x){ return x.id==='r02'; })[0] || {};
+      out.shape = {
+        dbCoop: !!(dbR02 && dbR02.coop), skCoop: !!skR02.coop, dbMult: dbR02 && dbR02.mult,
+        auto: (dbYan && dbYan.auto) ? { interval:dbYan.auto.interval, times:dbYan.auto.times, win:dbYan.auto.win,
+          burst:dbYan.auto.burst, summon:dbYan.auto.summon, gate:dbYan.auto.gate } : null,
+        skAuto: !!(out1 && out1.auto)
+      };
+      ECHO_CONFIG['心'] = bkX?JSON.parse(bkX):{};
+      return JSON.stringify(out);
+    })()`));
+    const r02rows = (arr) => arr.filter((h) => h.sid === 'r02');
+    const on = r02rows(o633.on), gtg = r02rows(o633.gtg), off = r02rows(o633.off), sw = r02rows(o633.sw);
+    // ① 形状
+    const sh = o633.shape || {};
+    const ag = sh.auto && sh.auto.gate;
+    const shapeOk = sh.dbCoop === true && sh.skCoop === true && Math.abs((sh.dbMult || 0) - 59.65) < 1e-9
+      && !!sh.auto && sh.auto.interval === 1 && sh.auto.times === 6 && sh.auto.win === 8 && sh.auto.burst === 3
+      && sh.auto.summon === 'r02' && ag && ag.afterSkill === 'r01' && ag.within === 5 && ag.noSwitch === true
+      && sh.skAuto === true;
+    // ② 门开：6 道、全 auto、全在 [2,10]
+    const onOk = on.length === 6 && on.every((h) => h.auto === true && h.t > 2 && h.t <= 10);
+    // ③ 门关：0 道
+    const offOk = off.length === 0;
+    // ④ 切人：0 道
+    const swOk = sw.length === 0;
+    // ⑤ 协同维度：逐道 dm 差 +0.80、带 p5a
+    const gtgOk = gtg.length === 6 && on.length === 6
+      && gtg.every((h, i) => Math.abs((h.dm - on[i].dm) - 0.80) < 1e-9 && h.p5a === true && on[i].p5a === false);
+    // ⑥ 反向 A：摘 coop ⇒ 仍 6 道、但 p5a 全 false 且 dm 回到不穿的值；反向 B：摘 auto ⇒ 0 道；还原 6 道
+    const revCoop = r02rows(o633.revCoop), revAuto = r02rows(o633.revAuto), back = r02rows(o633.back);
+    const revOk = revCoop.length === 6 && revCoop.every((h) => h.p5a === false)
+      && revCoop.every((h, i) => Math.abs(h.dm - on[i].dm) < 1e-9)
+      && revAuto.length === 0 && back.length === 6
+      && JSON.stringify(back.map((h) => h.dmg)) === JSON.stringify(on.map((h) => h.dmg));
+    c639 = shapeOk && onOk && offOk && swOk && gtgOk && revOk;
+    n639 = "①形状 coop " + sh.dbCoop + "/" + sh.skCoop + "、mult " + sh.dbMult
+      + "、auto " + JSON.stringify(sh.auto)
+      + "｜②门开 " + on.length + " 道 t " + on.map((h) => h.t).join(",") + "（全 auto " + on.every((h) => h.auto) + "）"
+      + "｜③无同奏 " + off.length + " 道｜④切人后 " + sw.length + " 道"
+      + "｜⑤穿gtgzzq 逐道 Δdm " + JSON.stringify(gtg.map((h, i) => +(h.dm - on[i].dm).toFixed(9))) + "（须全 0.8）、p5a " + gtg.every((h) => h.p5a)
+      + "｜⑥反向 摘 coop → " + revCoop.length + " 道、p5a " + revCoop.every((h) => !h.p5a) + "、dm 回本底 " + revCoop.every((h, i) => Math.abs(h.dm - on[i].dm) < 1e-9)
+      + "；摘 auto → " + revAuto.length + " 道；还原 " + back.length + " 道逐位相同 " + (JSON.stringify(back.map((h) => h.dmg)) === JSON.stringify(on.map((h) => h.dmg)));
+  } catch (e) { n639 = "ERR " + e.message; }
+  add("C639", "锁暝凄雨瘴雷=雷痕协同派生(J-115/v592:r02 coop+延1 auto 6道/8s/同奏门)", c639, n639);
+
+  // ==========================================================================
+  //  C640 · v592（112 号 J-118）：釉瑚 延奏【鉴珍】「下一位登场角色的协同攻击伤害加深100%，持续28秒」
+  // --------------------------------------------------------------------------
+  //  原文（`_appfeng-cache\1106.json` skill[5]，逐字）：「下一位登场角色的协同攻击伤害加深100%，效果持续28秒。」
+  //    ① 受益面 = **下一位登场角色** ⇒ `forNext:true`（与轻云 `qingyun_atk_*` 同一原语，不是 `scope:onfield`）
+  //    ② 作用面 = **协同攻击** ⇒ `onlyCoop`（判据 = 数据 `sd.coop`；折枝墨鹤是 `backstage` 的后台派生，
+  //       所以**不能**加 `scope:"onfield"` —— 那会把整类协同伤害挡掉）
+  //    ③ 落增伤区（「伤害加深」），28 秒
+  //  判据五组（相对量）：
+  //    ① 形状：全库 `onlyCoop` 条目恰 2 条（`gtgzzq_p5a` + 本条），本条五格齐（chr 釉瑚 / skill 延1 / forNext /
+  //       onlyCoop / zone dmg 1.00 / dur 28）且**没有** scope；DB↔SKILLS 一致
+  //    ② 吃：釉瑚 延1 → 折枝 r1（墨鹤 auto ×N）+ a01 ⇒ 墨鹤逐击 `dmgMult` 差 == **+1.00**、a01 差 == 0
+  //    ③ 窗：28 秒后（a11@30 那一臂）不再带该 id、dm 回本底
+  //    ④ 受益面：同一轴把「协同角色」换成**第三位**（莫特斐 r11 也是 coop）⇒ 那位**不吃**（`forNext` 只给下一位）
+  //    ⑤ 反向：现场摘掉 `onlyCoop` ⇒ a01 也吃 +1.00（判据必须变）；还原后逐位回来
+  // ==========================================================================
+  let c640 = false, n640 = "";
+  try {
+    const o634 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function arm(rs){
+        Mon.resetRun();
+        var r = runSimulation(mk(rs));
+        return (r.hits||[]).map(function(h){ var d=h.detail||{}; return { t:h.t, sid:h.sid, chr:chrCN(h.chr), auto:!!h.auto,
+          dm:+(d.dmgMult||0).toFixed(9), on:(h.buffIds||[]).indexOf('yh_yy_coopdeep_next')>=0 }; });
+      }
+      var out = {};
+      ensureChar('釉瑚'); ensureChar('折枝'); ensureChar('莫特斐');
+      var b1 = JSON.stringify(ECHO_CONFIG['釉瑚']||null), b2 = JSON.stringify(ECHO_CONFIG['折枝']||null), b3 = JSON.stringify(ECHO_CONFIG['莫特斐']||null);
+      setc('釉瑚', { set:'none', chain:0 }); setc('折枝', { set:'none', chain:0, weapon:1, weaponName:'琼枝冰绡' }); setc('莫特斐', { set:'none', chain:0 });
+      var AX_ON  = [[0.5,'釉瑚','延1'],[1,'折枝','r1'],[2,'折枝','a01'],[3,'折枝','a01'],[4,'折枝','a01']];
+      var AX_OFF = [[1,'折枝','r1'],[2,'折枝','a01'],[3,'折枝','a01'],[4,'折枝','a01']];
+      var AX_LATE = [[0.5,'釉瑚','延1'],[30,'折枝','a11']];
+      var AX_THIRD = [[0.5,'釉瑚','延1'],[1,'折枝','r1'],[2,'折枝','a01'],[3,'莫特斐','r11']];
+      var AX_THIRD0 = [[1,'折枝','r1'],[2,'折枝','a01'],[3,'莫特斐','r11']];
+      out.on = arm(AX_ON); out.off = arm(AX_OFF); out.late = arm(AX_LATE);
+      out.third = arm(AX_THIRD); out.third0 = arm(AX_THIRD0);
+      // 反向：摘 onlyCoop
+      var bf = (BUFFS||[]).filter(function(x){ return x.id==='yh_yy_coopdeep_next'; })[0];
+      var bakO = bf && bf.onlyCoop; if (bf) delete bf.onlyCoop;
+      out.rev = arm(AX_ON);
+      if (bf && bakO !== undefined) bf.onlyCoop = bakO;
+      out.back = arm(AX_ON);
+      // 形状
+      var onlyCoopAll = (BUFFS||[]).filter(function(x){ return x.onlyCoop; }).map(function(x){ return x.id; }).sort();
+      out.shape = { onlyCoopAll: onlyCoopAll, has: !!bf,
+        f: bf ? { chr:bf.chr, skill:bf.skill, forNext:!!bf.forNext, onlyCoop:!!bf.onlyCoop, zone:bf.zone, value:bf.value,
+                  dur:bf.dur, scope:bf.scope == null ? null : bf.scope } : null };
+      ECHO_CONFIG['釉瑚'] = b1?JSON.parse(b1):{}; ECHO_CONFIG['折枝'] = b2?JSON.parse(b2):{}; ECHO_CONFIG['莫特斐'] = b3?JSON.parse(b3):{};
+      return JSON.stringify(out);
+    })()`));
+    const pickOf = (arr, sid) => arr.filter((h) => h.sid === sid);
+    const a11on = pickOf(o634.on, 'a11'), a11off = pickOf(o634.off, 'a11');
+    const a01on = pickOf(o634.on, 'a01'), a01off = pickOf(o634.off, 'a01');
+    // ① 形状
+    const f = (o634.shape || {}).f || {};
+    const shapeOk = o634.shape && o634.shape.has === true && o634.shape.onlyCoopAll.length === 2
+      && o634.shape.onlyCoopAll.indexOf('gtgzzq_p5a') >= 0 && o634.shape.onlyCoopAll.indexOf('yh_yy_coopdeep_next') >= 0
+      && f.chr === '釉瑚' && f.skill === '延1' && f.forNext === true && f.onlyCoop === true
+      && f.zone === 'dmg' && Math.abs(f.value - 1.0) < 1e-9 && f.dur === 28 && f.scope == null;
+    // ② 吃侧：墨鹤逐击 +1.00、a01 差 0
+    const eatOk = a11on.length >= 3 && a11on.length === a11off.length
+      && a11on.every((h, i) => Math.abs((h.dm - a11off[i].dm) - 1.0) < 1e-9 && h.on === true && a11off[i].on === false)
+      && a01on.length >= 1 && a01on.every((h, i) => Math.abs(h.dm - a01off[i].dm) < 1e-9 && h.on === false);
+    // ③ 窗：28 秒后不吃
+    const late = pickOf(o634.late, 'a11');
+    const lateOk = late.length === 1 && late[0].on === false;
+    // ④ 受益面：第三位协同角色不吃
+    const th = pickOf(o634.third, 'r11'), th0 = pickOf(o634.third0, 'r11');
+    const thirdOk = th.length === th0.length && th.length >= 1 && th.every((h, i) => Math.abs(h.dm - th0[i].dm) < 1e-9 && h.on === false);
+    // ⑤ 反向：摘 onlyCoop ⇒ a01 也吃
+    const revA01 = pickOf(o634.rev, 'a01');
+    const revOk = revA01.length >= 1 && revA01.every((h) => h.on === true)
+      && JSON.stringify(pickOf(o634.back, 'a11').map((h) => h.dm)) === JSON.stringify(a11on.map((h) => h.dm));
+    c640 = shapeOk && eatOk && lateOk && thirdOk && revOk;
+    n640 = "①形状 onlyCoop 全库 " + JSON.stringify(o634.shape.onlyCoopAll) + "、本条 " + JSON.stringify(f)
+      + "｜②墨鹤 Δdm " + JSON.stringify(a11on.map((h, i) => +(h.dm - a11off[i].dm).toFixed(9))) + "（须全 1.0）、a01 Δdm "
+      + JSON.stringify(a01on.map((h, i) => +(h.dm - a01off[i].dm).toFixed(9)))
+      + "｜③28s 后 a11 带 " + (late[0] && late[0].on) + "｜④第三位（莫特斐 r11）Δdm "
+      + JSON.stringify(th.map((h, i) => +(h.dm - th0[i].dm).toFixed(9))) + "、带 " + (th[0] && th[0].on)
+      + "｜⑤反向 摘 onlyCoop → a01 带 " + JSON.stringify(revA01.map((h) => h.on)) + "；还原 墨鹤逐位相同 "
+      + (JSON.stringify(pickOf(o634.back, 'a11').map((h) => h.dm)) === JSON.stringify(a11on.map((h) => h.dm)));
+  } catch (e) { n640 = "ERR " + e.message; }
+  add("C640", "釉瑚鉴珍=下一位登场协同攻击+100%/28s(J-118/v592:forNext+onlyCoop)", c640, n640);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

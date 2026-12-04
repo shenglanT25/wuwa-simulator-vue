@@ -8180,6 +8180,41 @@
         }
         const sd = skillDef(ev.chr, ev.skill);
         if (!sd || !sd.auto || !sd.auto.times) continue;
+        /* ★ v592（112 号 J-115）：`auto.gate` —— 召唤窗的**前置状态门**（数据声明、不认角色名）。
+           `{ afterSkill:"r01", within:5, noSwitch:true }` =
+             「本角色在这一拍之前的 within 秒内**自己**施放过 afterSkill，且两者之间没有别的角色的轴行」。
+           为什么需要：锁暝【凄雨瘴雷】原文是「施放延奏技能时，**若锁暝拥有【同奏】**，队伍中在场角色造成伤害时，
+           会召唤雷痕…」——同奏由她自己的共鸣解放 r01 给（`DATA_DUET.chars.锁暝.gainOn`）、持续 5 秒
+           （`DATA_DUET.dur`），且**切人即被消耗**（同奏的定义：切换其他角色时持有者施放自身延奏并移除同奏）。
+           `expandAuto` 跑在模拟之前、读不到 `duet.hold`，所以用这条**等价轴级判据**：
+           「窗口内没有别的角色的轴行」⟺「期间没切过人」⟺「同奏没被消耗」。
+           ⚠ 边界：同奏若由**队友响应同奏**那条路给出（锁暝只从 r01 获得，`gainOn` 唯一）则不成立；
+           见 `_work\parallel-lane-d.md` 的仍挂项。 */
+        const _ag = sd.auto.gate;
+        if (_ag && _ag.afterSkill) {
+          const _agW = (_ag.within == null) ? 5 : Number(_ag.within);
+          const _agIx = base.indexOf(ev);
+          let _agOk = false;
+          for (let _ai = 0; _ai >= 0 && _ai < _agIx; _ai++) {
+            const _ae = base[_ai];
+            if (!_ae || !chrSame(_ae.chr, ev.chr)) continue;
+            if (String(_ae.skill) !== String(_ag.afterSkill)) continue;
+            if (ev.t - _ae.t > _agW + 1e-9) continue;
+            if (_ag.noSwitch) {
+              // 两个锚点之间出现别的角色的轴行 ⇒ 视为期间切过人、状态已被消耗
+              let _sw = false;
+              for (let _ai2 = 0; _ai2 < _agIx; _ai2++) {
+                const _be = base[_ai2];
+                if (!_be || _be.t <= _ae.t + 1e-9 || _be.t >= ev.t - 1e-9) continue;
+                if (!chrSame(_be.chr, ev.chr)) { _sw = true; break; }
+              }
+              if (_sw) continue;
+            }
+            _agOk = true;
+            break;
+          }
+          if (!_agOk) continue;
+        }
         const iv = sd.auto.interval || 1;     // 召唤间隔（秒/只）
         const win = sd.auto.win || 30;       // 总窗口
         const burst = sd.auto.burst || 3;        // 每次触发后可持续召唤的秒数
@@ -8224,6 +8259,32 @@
             note: (ev.note || "") + " · 协同第" + (idx + 1) + "次"
           });
         });
+        /* ★ v592（112 号 J-119）：`auto.extra` —— **按已召唤数量追加的额外召唤**（数据声明、不认角色名）。
+           `[{ chain:5, every:3, skill:"a12", why:"…" }]` = 本条 `auto` 每召唤 `every` 只，就额外召唤 1 只
+           `skill`（数量 = floor(实际召唤数 / every)，链门 `chain` 起生效）。
+           为什么不能写成 `rule.append`：原文（`_appfeng-cache\1105.json` mingzuo C5）是
+           「共鸣解放虚实境趣**持续期间，每召唤3只墨鹤**，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害…
+           该伤害不会触发召唤墨鹤的效果」—— 次数跟着**召唤数**走（21 只 ⇒ 7 只），不是一个技能事件一次。
+           `list` 已按时间排好、长度 = 实际召唤数（含 `timesAdd` 的链加成、并被 `times` 上限截断）；
+           额外那只落在**第 every 只被召唤的同一时刻**（同一秒），排序用稳定排序 ⇒ 同 `t` 时排在基础召唤之后。
+           `skill` 指向的伤害条自己带倍率（a12 = 墨鹤 Lv10 65.21% × 140% = 91.294），本处不乘系数。 */
+        if (Array.isArray(sd.auto.extra)) {
+          for (const _ex of sd.auto.extra) {
+            if (!_ex || !_ex.skill) continue;
+            if (_autoChain < (Number(_ex.chain) || 0)) continue;
+            const _exEvery = Math.max(1, Math.round(Number(_ex.every) || 3));
+            const _exN = Math.floor(list.length / _exEvery);
+            if (_exN <= 0) continue;
+            const _exSid = ((SKILLS[ev.chr] || []).find(y => y.code === _ex.skill) || {}).id;
+            if (!_exSid) continue;
+            for (let _k = 1; _k <= _exN; _k++) {
+              out.push({
+                t: list[_k * _exEvery - 1], chr: ev.chr, skill: _exSid, auto: true, srcSkill: ev.skill,
+                note: (ev.note || "") + " · 额外" + String(_ex.name || "召唤") + "第" + _k + "只"
+              });
+            }
+          }
+        }
       }
       out.sort((a, b) => a.t - b.t);
       return out;
