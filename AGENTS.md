@@ -69,7 +69,9 @@ node _scripts\verify-all.mjs --tag vNNN --json
 - **数字**：5 张千咲单技能卡 c6 行 **+1.60% ~ +27.89%**（差由 61803 固定伤害占比决定）；3 条输出轴（全 c0）与两条预设 KPI **一位不动**（1,091,341 / 2,291,162）。
 - **指纹 17 行 + CUM（只有「千咲」链 6 一段轴）**：千咲自身 11 行**精确 ×1.4**（`变1` 扣 `fixDmg` 后同）、赞妮 `z13` 6 行**精确 ×1.2**、`延1`/`谐1` 只变 `buffIds`；**Σ每行差 = CUM_DIFF 73,619.313892 到 1e-6** ⇒ 无暗行。新存档 `_backup\v587\post\fp-archive-v587.json`。
 - **测试**：624 → **625**（+**C628** 六组）；**反向五发各只红它一项**（A 摘 effect ⇒ ①④⑤｜B zone 改回 effectdeep ⇒ ①②｜C 摘引擎 `effectdeep["*"]` ⇒ **只** ④｜D 摘 `effBoostOf` 的 `"*"` ⇒ **只** ⑤｜E schema ⇒ **H=1**），四发跑完 `增益-BUFFS.js 66ead74a…` / `html c391af54…` **SHA-256 逐位还原**。
-- **验收**：`verify-all --tag v587 --vs-archive`（v586 档）⇒ 8 通过 / 1 失败（唯一失败 = 17 行**有意机制差**）；`--tag v587-post --vs-archive _backup\v587\post\fp-archive-v587.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 38.2s**（指纹 4023 差 0｜baseline **1173/1173 · 闸0 ✓ · 闸1b ✓ · 闸1c 140 · 闸2 17/17**｜test-engine **625**｜schema **H=0 / W 75**｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）。
+- **验收 · 两档串行（完成）**：
+  · **完全访问档**：`verify-all --tag v587 --vs-archive`（v586 档）⇒ 8 通过 / 1 失败（唯一失败 = 17 行**有意机制差**）；`--tag v587-post --vs-archive _backup\v587\post\fp-archive-v587.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 38.2s**（指纹 4023 差 0｜baseline **1173/1173 · 闸0 ✓ · 闸1b ✓ · 闸1c 140 · 闸2 17/17**｜test-engine **625**｜schema **H=0 / W 75**｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；**C454 的 CLI 子判据本次真跑**（缺 `--by` / 空话 ref / 缺 `--ref` 三条全 `退出码=2 ✗`）。
+  · **受限令牌档**（子会话 `f50eba8083589e4d90`，HEAD `28c0684` 上只读复跑）：`test-engine` **全部通过 (625 项)** / exit 0（**唯一跳过 = C454 的 CLI 子判据 `EPERM spawnSync`** —— 跳过 ≠ 通过，已由完全访问档补齐；函数级三条拒绝路径仍硬判）、`baseline-run` **1173/1173 / exit 0**（闸0 ✓）、`schema-check` **H=0 / W 75**、`migrate-fingerprint` **4023 行 / 差 0**；**5 件受测文件 SHA-256 跑前跑后逐位相同**（`增益-BUFFS 66ead74a…` / `html c391af54…` / `test-engine 97bd59dd…` / `schema-check e62a9ee4…` / `manifest 52dda0da…`）；副作用仅 `baseline-run` 重写 gitignore 的 `report/latest.json`。
 - **仍挂**：两半的**前提**「目标拥有虚无绞痕·终焉」= `res.jiaoUntil` 窗口（静态条目读不到时间戳 ⇒ 现按 `chain:6` 常驻，旧口径；属 **P0-2** 相邻，待裁）｜43 号报告对 `_9` 的历史表述保留原样。
 - **提交**：见文末；报告 `_work\v587-千咲C6两半.md`；112 号 **§7.109**、术语约定 §10-22 已改「已修」。
 
