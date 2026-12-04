@@ -5,9 +5,9 @@
  "canonKey": "秧秧·玄翎",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-12-04T17:32:41.045Z",
+ "generatedAt": "2026-12-04T17:55:38.015Z",
  "engine": {
-  "git": "d21b980",
+  "git": "8e9912b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
   "testBaseline": {
@@ -381,124 +381,138 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 120850.906,
+     "dmg": 163148.724,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 120850.906,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 1,
-     "dmg": 120850.906,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 1988.1,
-       "dmg": 120850.906,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 2,
-     "dmg": 120850.906,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 1988.1,
-       "dmg": 120850.906,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "wp:秧秧·玄翎:top:elem:ALL",
-      "ylhc_p2"
-     ]
-    },
-    {
-     "chain": 3,
-     "dmg": 332339.993,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 1988.1,
-       "dmg": 332339.993,
+       "dmg": 163148.724,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 1,
+     "dmg": 163148.724,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1988.1,
+       "dmg": 163148.724,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 2,
+     "dmg": 163148.724,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1988.1,
+       "dmg": 163148.724,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b"
+     ]
+    },
+    {
+     "chain": 3,
+     "dmg": 374637.81,
+     "hits": 1,
+     "parts": [
+      {
+       "idx": 1,
+       "mult": 1988.1,
+       "dmg": 374637.81,
+       "auto": 0
+      }
+     ],
+     "buffIds": [
+      "wp:秧秧·玄翎:top:elem:ALL",
+      "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c3_deep"
      ]
     },
     {
      "chain": 4,
-     "dmg": 332339.993,
+     "dmg": 374637.81,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 332339.993,
+       "dmg": 374637.81,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c3_deep"
      ]
     },
     {
      "chain": 5,
-     "dmg": 332339.993,
+     "dmg": 374637.81,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 332339.993,
+       "dmg": 374637.81,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c3_deep"
      ]
     },
     {
      "chain": 6,
-     "dmg": 465275.99,
+     "dmg": 524492.934,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1988.1,
-       "dmg": 465275.99,
+       "dmg": 524492.934,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:秧秧·玄翎:top:elem:ALL",
       "ylhc_p2",
+      "ylhc_p5a",
+      "ylhc_p5b",
       "yy_c3_deep",
       "yy_c6_vuln"
      ]
@@ -507,7 +521,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=332339.993 / c6=465275.990（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=374637.810 / c6=524492.934（共 3 档）"
   },
   {
    "id": "case/秧秧·玄翎/变1",

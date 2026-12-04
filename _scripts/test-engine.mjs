@@ -34965,7 +34965,8 @@ let c548 = false, n548 = "";
     // ★ v578：+`qing_set5` / `qing_set5c`（清邪荡煞之心 p5「角色为敌人添加【集谐·偏移】时」）⇒ 8 条变 **10 条**
     // ★ v579：+`mlhy_p3a_千咲` / `mlhy_p3b_千咲`（`realAttach:"owner"`）⇒ 10 条变 **12 条**
     // ★ v580：+`mlhy_p3a` / `mlhy_p3b`（秧秧·玄翎，`realAttach:"owner"`）⇒ 12 条变 **14 条**（行为由 C623 守）
-    const onlyOne = (o612.realIds || []).join(",") === "mlhy_p3a_千咲,mlhy_p3a,mlhy_p3b_千咲,mlhy_p3b,jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
+    // ★ v591：+`ylhc_p5a` / `ylhc_p5b`（羽落空尘之歌 p5 的【玄翎之羽】，同为 `realAttach:"owner"`）⇒ 14 条变 **16 条**（行为由 C632 守）
+    const onlyOne = (o612.realIds || []).join(",") === "mlhy_p3a_千咲,mlhy_p3a,mlhy_p3b_千咲,mlhy_p3b,ylhc_p5a,ylhc_p5b,jyld_p5a_{chr},qing_4c_trig,qing_set5,qing_set5c,lx_c4_elem,lbk_c2_deep,lbk_c5_skl,lbk_hb30,qing_c4_atk_{chr},ch__4_elem_31";
     const anchorA = cnt612(/Engine\.Buff\.realAttachHit = function \(b, ctx\) \{/g) === 1;
     const anchorB = cnt612(/if \(b\.onEffect && b\.realAttach\) \{/g) === 1;
     const anchorC = cnt612(/if \(!hasEff && !\(b\.onEffect && b\.realAttach\)\) continue;/g) === 1;
@@ -36118,8 +36119,10 @@ let c548 = false, n548 = "";
   //      ⑤ **队友附加 ⇒ 不开窗**：千咲规则（`by:"千咲"`）在秧秧自己的 `a01@4` 上真的把目标加到 2 层 ⇒ 窗仍 `[]`
   //      ⑥ **本人规则式附加 ⇒ 要开窗**：六次附加凑满【风息相依】→ 风我同频 → `e01@30` 附加 6 层 ⇒ 窗 **`30-35`**、
   //         那一击带两条、`a01@36` 不带；与「摘掉这两条的同轴臂」比只差 `e01@30` 那一行（改前这里 `[]`）
-  //      ⑦ 护栏（不混改同族另一套）：同一条原文在 `ylhc` 5 件套（`ylhc_p5a/p5b`）上**仍是 skills 白名单** ⇒
-  //         同一串行下 `e01@30`（6 层）不开 `ylhc` 窗、窗停在 `1-26`（`z21@11` + 15s）
+  //      ⑦ ★ v591 改口（D389：上一批的红线必须转正例）：`ylhc` 5 件套的 `ylhc_p5a/p5b`（**同一条原文句式**）
+  //         本批也收口成 `onEffect` + `realAttach:"owner"` ⇒ 同一串行下 `e01@30`（6 层）**也开窗** `30-45`、
+  //         那一击两条都在（`a01@36` 也在窗内）—— 判据从「旧读法还活着」翻成「两套同时点亮」。
+  //         ★ 新的红线搬到 C632 ⑩（同一套装的另一半 `ylhc_p5c` 仍是 v477 白名单）。
   // ============================================================
   let c623 = false, n623 = "";
   try {
@@ -36179,7 +36182,7 @@ let c548 = false, n548 = "";
       o.mate    = arm({ '秧秧·玄翎': YY, '千咲': Object.assign({}, N, { chain:0 }) }, MATE, isM);
       o.feng    = arm({ '秧秧·玄翎': YY }, FENG, isM);
       o.feng0   = withoutMlhy(function(){ return arm({ '秧秧·玄翎': YY }, FENG, isM); });
-      o.guard   = arm({ '秧秧·玄翎': YL }, FENG, isY);   // ⑦ 护栏：ylhc 仍是白名单 ⇒ e01@30 不开窗
+      o.guard   = arm({ '秧秧·玄翎': YL }, FENG, isY);   // ⑦ 改口：ylhc_p5a/p5b 本批已收口 ⇒ 同一串行下也开窗（正例）
       return JSON.stringify(o);
     })()`));
     const W623 = (a) => (a || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
@@ -36215,10 +36218,10 @@ let c548 = false, n548 = "";
       && cntOf(o623.feng) === "[2,2,2,2,2,2,2,0]"
       && layersOf(o623.feng) === layersOf(o623.feng0)
       && o623.feng.hits[6][3] > o623.feng0.hits[6][3];
-    // ⑦ 护栏：ylhc 5 件套（同一句式、仍是 skills 白名单）—— 同一串行下 e01@30 不开窗，窗停在 1-26
+    // ⑦ ★ v591 改口：`ylhc` 5 件套（同一句式，本批也收口）—— 同一串行下 e01@30 也开窗 30-45（同拍两条都在）
     const gWin = W623(o623.guard.win);
-    const guardOk = gWin === "ylhc_p5a@1-26,ylhc_p5b@1-26"
-      && ((o623.guard.hits[6][4] || []).length === 0);
+    const guardOk = gWin === "ylhc_p5a@30-45,ylhc_p5b@30-45"
+      && ((o623.guard.hits[6][4] || []).length === 2) && ((o623.guard.hits[7][4] || []).length === 2);
     c623 = shapeOk && gridOk && normalOk && skipOk && mateOk && fengOk && guardOk;
     n623 = "①形状 p3a=" + d.realAttach + "/" + d.zone + "/" + d.value + "/skills=" + JSON.stringify(d.skills)
       + " p3b=" + d2.realAttach + "/" + d2.zone + "/" + d2.type + "/" + d2.value + "/skills=" + JSON.stringify(d2.skills)
@@ -36228,7 +36231,7 @@ let c548 = false, n548 = "";
       + "｜④skipEffects 窗 " + JSON.stringify(o623.skip.win) + "（须空）、带 " + cntOf(o623.skip) + "、dmg " + JSON.stringify(o623.skip.hits.map(function(h){ return h[3]; })) + " == 摘条目臂 " + JSON.stringify(o623.skip0.hits.map(function(h){ return h[3]; }))
       + "｜⑤队友附加（千咲规则 by:千咲）窗 " + JSON.stringify(o623.mate.win) + "（须空）、层 " + layersOf(o623.mate) + "（须 1,2,3 = 真附加了）、带 " + cntOf(o623.mate)
       + "｜⑥本人规则附加（风我同频 e01@30 6 层）窗 " + fWin + "（须 30-35）、带 " + cntOf(o623.feng) + "、e01 " + o623.feng.hits[6][3] + " > " + o623.feng0.hits[6][3]
-      + "｜⑦护栏 ylhc_p5a/p5b（仍白名单）窗 " + gWin + "（须 1-26）、e01 带 " + JSON.stringify((o623.guard.hits[6][4] || []).length) + "（须 0）";
+      + "｜⑦改口(v591) ylhc_p5a/p5b（同句式、本批已收口）窗 " + gWin + "（须 30-45）、e01 带 " + JSON.stringify((o623.guard.hits[6][4] || []).length) + "（须 2）、a01@36 带 " + JSON.stringify((o623.guard.hits[7][4] || []).length) + "（须 2）";
   } catch (e) { n623 = "ERR " + e.message; }
   add("C623", "mlhy_p3a/b=命理崩毁p3需秧秧·玄翎本人真添加虚湮(J-73/v580:realAttach owner,规则附加也算/声明≠附加)", c623, n623);
 
@@ -37407,6 +37410,226 @@ let c548 = false, n548 = "";
       + `｜判定 flag：形状=${g631a} 本击触发=${g631b} 恒守=${g631c} 非z51=${g631d} 队友=${g631e} 反向=${g631f}`;
   } catch (e) { n631 = "ERR " + e.message; }
   add("C631", "秧秧z51至上限:套装本击触发+恒守之誓读附加前(v590)", c631, n631);
+
+  // ============================================================
+  //  C632 · v591（112 号 §7.113 · 套装 `onEffect` 批 13 / P1-3a）：`ylhc_p5a` / `ylhc_p5b`
+  //     ------------------------------------------------------------
+  //    原文（`data\声骸-套装.js` `ylhc` p5，逐字）：「角色为敌人添加【虚湮效应】时，获得【玄翎之羽】：
+  //      自身暴击提升20%，重击伤害加成提升35%，持续15秒。」
+  //      ⇒ 触发 = **条目归属角色（秧秧·玄翎）自己**添加虚湮那一拍；受益 = 自身（原文写「自身」）。
+  //    旧写法（v477）= `skills:["a04","a14","z21","z31","变1"]` 白名单 ⇒ 三个坑：
+  //      ① **声明腿**：施放就开窗，不看是否真的落了层（轴行 `skipEffects` 也开窗）；
+  //      ② **漏规则式附加**：【一生一器】风我同频 `pre` 步在 `e01`/`e11` 发 6 层，`e01` 不在名单 ⇒ 改前窗停在 `1-26`；
+  //      ③ **漏 z51**：「施放共鸣解放裁羽寂万音命中目标时附加至上限」在 v590 挪到 `afterEffects`
+  //         （早判与晚判之间）⇒ 改后 `z51` 那一拍**本击就能开窗**（改前 `z51` 不在名单、窗空）。
+  //    本批口径：`onEffect:"虚湮效应"` + **`realAttach:"owner"`**（v579 原语，与千咲 / 秧秧 `mlhy_p3a/b` 同一条原文句式）
+  //      + **删 `skills`**；`chr` 仍实名 `秧秧·玄翎`（穗穗穿 ylhc 时不吃这两半 —— 她的 kit 0 条虚湮通路）。
+  //    ★ 逐击实测（探针 `.jxai\tmp\v591\probe-c632.mjs`，数字一律**套件内相对判据**）：
+  //      · `normal`：窗 `1-16`、三击带 `[2,2,0]`；`a04@1` 2970.446 / `a01@5` 763.614 / `a01@17` 654.043
+  //        （摘条目臂 2544.218 / 654.043 / 654.043）⇒ **本击吃**、窗外（t=17）不吃；
+  //      · 通道归属：`a04`（普攻）`deepMult` 两臂都是 1.1（**p5b 只认重击**）、`critExp` 1.3102 vs 1.1222，
+  //        且「伤害比 == critExp 比」到 1e-9 ⇒ 差值**全部**来自 p5a 的暴击通道；
+  //      · `heavy`（`z21` 重击）：`deepMult` **逐击 +0.35 整**（1.55 vs 1.2、1.65 vs 1.3）⇒ p5b 落在技能加深区；
+  //      · `skipEffects`（目标 0 层）：窗空、与「摘条目臂」**逐位相同**（2289.261206 / 588.501561）；
+  //      · 队友（千咲规则 `by:"千咲"`）：层 1→2→3 真的在涨，但窗空；
+  //      · 风我同频 `e01@30`（6 层）：窗 **`30-45`**、`e01` 当拍带两条（1039.917 vs 890.700 = **×1.16753** = critExp 比）；
+  //      · `z51@1`（至上限）：窗 `1-16`、当拍带两条，42649.606 vs 27059.136 = **1.57616 = 1.16753 × 1.35**
+  //        （crit 比 × 重击深 +0.35 比，逐位可分解）；
+  //      · 非目标技能（`a01`/`e01` 不附加）与**非目标效应**（穗穗 `e11`/`a14` 真附加霜渐）：窗都空、虚湮 0 层；
+  //      · 不穿 ylhc（穿 mlhy）：窗空。
+  //    ⑩ 新红线（D389，接 C623⑦ 转正的位）：同一套装的另一半 `ylhc_p5c`（【重明之羽】）**仍是 v477 白名单** ——
+  //       穗穗 `a14` 带轴行 `skipEffects`（0 层）时窗照样亮、整轴与「不带 skipEffects」臂**逐位相同**（声明腿仍在）。
+  // ============================================================
+  let c632 = false, n632 = "";
+  try {
+    const o632 = JSON.parse(run(`(function(){
+      ['秧秧·玄翎','千咲','赞妮','穗穗'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function mk(t,chr,sid,skip){ var r={t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; if(skip) r.skipEffects=true; return r; }
+      function isY(x){ return /^ylhc_p5[ab]$/.test(String(x)); }
+      function isC(x){ return String(x) === 'ylhc_p5c'; }
+      function arm(cfgs, rows, filt){
+        var bak = {};
+        Object.keys(cfgs).forEach(function(c){
+          var cfg = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {};
+          bak[c] = { s:cfg.set, ch:cfg.chain, m:cfg.mode, w:cfg.weapon, wn:cfg.weaponName };
+          Object.keys(cfgs[c]).forEach(function(k){ if (cfgs[c][k]===undefined) delete cfg[k]; else cfg[k]=cfgs[c][k]; });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var res = { win: (r.buffs||[]).filter(function(b){ return filt(b.id); }).map(function(b){ return [b.id,b.start,b.end]; }),
+          cum: (r.hits||[]).reduce(function(s,h){ return s + (h.dmg||0); }, 0),
+          hits: (r.hits||[]).map(function(h){ return [h.t, h.chr, h.sid, h.dmg, (h.buffIds||[]).filter(filt),
+            (h.targetState && h.targetState['虚湮效应'] && h.targetState['虚湮效应'].stacks) || 0,
+            (h.detail && h.detail.deepMult) || null, (h.detail && h.detail.critExp) || null]; }) };
+        Object.keys(bak).forEach(function(c){
+          var cfg = ECHO_CONFIG[c], b = bak[c];
+          [['s','set'],['ch','chain'],['m','mode'],['w','weapon'],['wn','weaponName']].forEach(function(p){
+            if (b[p[0]]==null) delete cfg[p[1]]; else cfg[p[1]]=b[p[0]];
+          });
+        });
+        Mon.setMode(0); Mon.resetRun();
+        return res;
+      }
+      function withoutYlhc(fn){
+        var arr = window.DATA_BUFFS || [], bak = [];
+        for (var i = arr.length - 1; i >= 0; i--) { if (arr[i] && (arr[i].id === 'ylhc_p5a' || arr[i].id === 'ylhc_p5b')) { bak.push([i, arr[i]]); arr.splice(i, 1); } }
+        var o = fn();
+        bak.sort(function(a,b){ return a[0]-b[0]; }).forEach(function(x){ arr.splice(x[0], 0, x[1]); });
+        return o;
+      }
+      var N  = { set:'none', weapon:1, weaponName:'教学迅刀' };
+      var YL = Object.assign({}, N, { set:'ylhc', chain:0 });
+      var NORM = [mk(1,'秧秧·玄翎','a04'), mk(5,'秧秧·玄翎','a01'), mk(17,'秧秧·玄翎','a01')];
+      var HEAV = [mk(1,'秧秧·玄翎','z21'), mk(3,'秧秧·玄翎','z21')];
+      var SKIP = [mk(1,'秧秧·玄翎','a04',true), mk(5,'秧秧·玄翎','a01')];
+      var MATE = [mk(1,'千咲','a01'), mk(4,'秧秧·玄翎','a01'), mk(12,'秧秧·玄翎','a01')];
+      var FENG = [mk(1,'秧秧·玄翎','a04'), mk(3,'秧秧·玄翎','z21'), mk(5,'秧秧·玄翎','a14'), mk(7,'秧秧·玄翎','z31'),
+                  mk(9,'秧秧·玄翎','a04'), mk(11,'秧秧·玄翎','z21'), mk(30,'秧秧·玄翎','e01'), mk(36,'秧秧·玄翎','a01')];
+      var NON  = [mk(1,'秧秧·玄翎','a01'), mk(5,'秧秧·玄翎','e01'), mk(9,'秧秧·玄翎','a01')];
+      var ELEM = [mk(1,'穗穗','e11'), mk(5,'秧秧·玄翎','a01'), mk(9,'穗穗','a14')];
+      var Z51  = [mk(1,'秧秧·玄翎','z51'), mk(5,'秧秧·玄翎','a01')];
+      var GSK  = [mk(1,'穗穗','a14',true), mk(5,'穗穗','a14'), mk(20,'穗穗','e11')];
+      var o = {};
+      o.defs   = (function(){ var a=null,b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if(x.id==='ylhc_p5a') a=x; if(x.id==='ylhc_p5b') b=x; }); return [a,b]; })();
+      var hit = function(by, evChr){
+        return Engine.Buff.realAttachHit({ id:'ylhc_p5a', chr:'秧秧·玄翎', onEffect:'虚湮效应', realAttach:'owner' },
+          { ev: { chr: evChr }, evAttach: { names: ['虚湮效应'], by: [by] } });
+      };
+      o.grid   = [ hit('千咲','秧秧·玄翎'), hit('秧秧·玄翎','秧秧·玄翎'), hit('','秧秧·玄翎'), hit('','赞妮'), hit('千咲','千咲') ];
+      o.normal = arm({'秧秧·玄翎':YL}, NORM, isY);
+      o.normal0= withoutYlhc(function(){ return arm({'秧秧·玄翎':YL}, NORM, isY); });
+      o.heavy  = arm({'秧秧·玄翎':YL}, HEAV, isY);
+      o.heavy0 = withoutYlhc(function(){ return arm({'秧秧·玄翎':YL}, HEAV, isY); });
+      o.skip   = arm({'秧秧·玄翎':YL}, SKIP, isY);
+      o.skip0  = withoutYlhc(function(){ return arm({'秧秧·玄翎':YL}, SKIP, isY); });
+      o.mate   = arm({'秧秧·玄翎':YL, '千咲':Object.assign({},N,{chain:0})}, MATE, isY);
+      o.feng   = arm({'秧秧·玄翎':YL}, FENG, isY);
+      o.feng0  = withoutYlhc(function(){ return arm({'秧秧·玄翎':YL}, FENG, isY); });
+      o.nonT   = arm({'秧秧·玄翎':YL}, NON, isY);
+      o.eleM   = arm({'秧秧·玄翎':YL, '穗穗':Object.assign({},N,{chain:0})}, ELEM, isY);
+      o.z51    = arm({'秧秧·玄翎':YL}, Z51, isY);
+      o.z51_0  = withoutYlhc(function(){ return arm({'秧秧·玄翎':YL}, Z51, isY); });
+      o.noSet  = arm({'秧秧·玄翎':Object.assign({},N,{set:'mlhy',chain:0})}, NORM.slice(0,2), isY);
+      // ⑩ 新红线：同一套装的另一半 ylhc_p5c 仍是 v477 白名单
+      o.guardS = arm({'穗穗':YL}, GSK, isC);
+      o.guardN = arm({'穗穗':YL}, GSK.map(function(r){ var x = Object.assign({}, r); delete x.skipEffects; return x; }), isC);
+      // ⑫ 反向自证（测试内，逐字段还原）：① realAttach owner→true ⇒ 队友附加被算进来；② 再挂回 skills ⇒ 声明腿复活
+      function patchY(field, val){
+        (window.DATA_BUFFS||[]).forEach(function(b){
+          if (!b || (b.id !== 'ylhc_p5a' && b.id !== 'ylhc_p5b')) return;
+          if (val === undefined) delete b[field]; else b[field] = val;
+        });
+      }
+      try {
+        patchY('realAttach', true);
+        o.revA = arm({'秧秧·玄翎':YL, '千咲':Object.assign({},N,{chain:0})}, MATE, isY);
+      } finally { patchY('realAttach', 'owner'); }
+      // ② 完全退回 v477 写法（去 onEffect+realAttach、挂 skills）⇒ 声明腿复活：skipEffects 也开窗
+      //   ⚠ 只挂回 skills 不够（isActive 的 onEffect && realAttach 分支先返回）—— 两套判据并存
+      //     由 C513② 的形状断言挡住（v580 REV-C1 同法），行为层要退回**整条旧写法**才看得见。
+      try {
+        patchY('realAttach', undefined); patchY('onEffect', undefined);
+        patchY('skills', ["a04"]);
+        o.revB = arm({'秧秧·玄翎':YL}, SKIP, isY);
+      } finally {
+        patchY('realAttach', 'owner'); patchY('onEffect', '虚湮效应'); patchY('skills', undefined);
+      }
+      o.back = arm({'秧秧·玄翎':YL}, SKIP, isY);
+      return JSON.stringify(o);
+    })()`));
+    const W632 = (a) => (a.win || []).map((x) => x[0] + "@" + x[1] + "-" + x[2]).join(",");
+    const cnt632 = (a) => JSON.stringify((a.hits || []).map((h) => (h[4] || []).length));
+    const dmg632 = (a) => (a.hits || []).map((h) => h[3]);
+    const stk632 = (a) => JSON.stringify((a.hits || []).map((h) => h[5]));
+    const deep632 = (a) => (a.hits || []).map((h) => h[6]);
+    const crit632 = (a) => (a.hits || []).map((h) => h[7]);
+    const d = o632.defs[0] || {}, d2 = o632.defs[1] || {};
+    // ① 形状：两条都声明式（`onEffect` + `realAttach:"owner"`、`skills` 已删）、数值/时长/乘区/类型逐字不变
+    const g632a = d.id === "ylhc_p5a" && d.chr === "秧秧·玄翎" && d.fromSet === "ylhc"
+      && d.onEffect === "虚湮效应" && d.realAttach === "owner" && Number(d.dur) === 15
+      && d.zone === "crit" && Math.abs(Number(d.value) - 0.20) < 1e-9 && d.skills === undefined
+      && d2.id === "ylhc_p5b" && d2.chr === "秧秧·玄翎" && d2.realAttach === "owner"
+      && d2.onEffect === "虚湮效应" && Number(d2.dur) === 15 && d2.zone === "skilldeep"
+      && d2.type === "重击" && Math.abs(Number(d2.value) - 0.35) < 1e-9 && d2.skills === undefined
+      && !d.team && !d.forChr && !d2.team && !d2.forChr;
+    // ② 归属判据：条目归属角色的**声明者**才算（队友附加 / 别人的事件都不算）
+    const g632b = JSON.stringify(o632.grid) === JSON.stringify([false, true, true, false, false]);
+    // ③ 正常路径（技能字段 a04 1 层）：窗 1-16（dur 15）、本击吃、窗外不吃；差值只在暴击通道
+    const nA = o632.normal, nB = o632.normal0;
+    const cA = crit632(nA), cB = crit632(nB);
+    const g632c = W632(nA) === "ylhc_p5a@1-16,ylhc_p5b@1-16"
+      && cnt632(nA) === "[2,2,0]"
+      && stk632(nA) === stk632(nB)
+      && nA.hits[0][3] > nB.hits[0][3] + 1 && nA.hits[1][3] > nB.hits[1][3] + 1
+      && Math.abs(nA.hits[2][3] - nB.hits[2][3]) < 1e-9            // t=17 在窗外 ⇒ 逐位相同
+      && deep632(nA).every((v, i) => Math.abs(v - deep632(nB)[i]) < 1e-12)   // 普攻 ⇒ p5b 重击深无效
+      && Math.abs(nA.hits[0][3] / nB.hits[0][3] - cA[0] / cB[0]) < 1e-9      // 伤害比 == critExp 比 ⇒ 归属=暴击通道
+      && Math.abs(nA.hits[1][3] / nB.hits[1][3] - cA[1] / cB[1]) < 1e-9
+      && cA[0] > cB[0] + 1e-6;
+    // ④ p5b 落技能加深区：重击逐击 +0.35 整（且伤害比 = crit 比 × deep 比）
+    const hA = o632.heavy, hB = o632.heavy0;
+    const dA = deep632(hA), dB = deep632(hB), cHA = crit632(hA), cHB = crit632(hB);
+    const g632d = W632(hA) === "ylhc_p5a@1-18,ylhc_p5b@1-18"
+      && dA.every((v, i) => Math.abs(v - dB[i] - 0.35) < 1e-12)
+      && hA.hits.every((h, i) => Math.abs(h[3] / hB.hits[i][3] - (cHA[i] / cHB[i]) * (dA[i] / dB[i])) < 1e-9);
+    // ⑤ 声明≠附加：`skipEffects`（目标 0 层）⇒ 窗空、与「摘掉这两条」逐位相同（改前这里多算）
+    const g632e = (o632.skip.win || []).length === 0 && cnt632(o632.skip) === "[0,0]"
+      && JSON.stringify(dmg632(o632.skip)) === JSON.stringify(dmg632(o632.skip0))
+      && stk632(o632.skip) === "[0,0]";
+    // ⑥ 队友附加不触发：千咲规则把目标 1→2→3 层，秧秧的窗一次都不开
+    const g632f = (o632.mate.win || []).length === 0 && cnt632(o632.mate) === "[0,0,0]"
+      && stk632(o632.mate) === "[1,2,3]";
+    // ⑦ 本人规则式附加（风我同频 e01@30 6 层）⇒ 窗 30-45、当拍带两条；a01@36 仍在窗内
+    const fA = o632.feng, fB = o632.feng0;
+    const g632g = W632(fA) === "ylhc_p5a@30-45,ylhc_p5b@30-45"
+      && cnt632(fA) === "[2,2,2,2,2,2,2,2]"
+      && fA.hits[6][3] > fB.hits[6][3] + 1 && fA.hits[7][3] > fB.hits[7][3] + 1
+      && stk632(fA) === stk632(fB);
+    // ⑧ 非目标技能（不附加）＋ 非目标效应（穗穗真附加霜渐）都不触发
+    const g632h = (o632.nonT.win || []).length === 0 && cnt632(o632.nonT) === "[0,0,0]"
+      && stk632(o632.nonT) === "[0,0,0]"
+      && (o632.eleM.win || []).length === 0 && cnt632(o632.eleM) === "[0,0,0]"
+      && stk632(o632.eleM) === "[0,0,0]";
+    // ⑨ z51（v590 挪到 afterEffects）⇒ 本击开窗、且 1.57616 = crit 比 × 重击深比
+    const zA = o632.z51, zB = o632.z51_0;
+    const g632i = W632(zA) === "ylhc_p5a@1-16,ylhc_p5b@1-16" && cnt632(zA) === "[2,2]"
+      && Math.abs(deep632(zA)[0] - deep632(zB)[0] - 0.35) < 1e-12
+      && Math.abs(zA.hits[0][3] / zB.hits[0][3] - (crit632(zA)[0] / crit632(zB)[0]) * (deep632(zA)[0] / deep632(zB)[0])) < 1e-9;
+    // ⑩ 不穿 ylhc（穿 mlhy）⇒ 窗空
+    const g632j = (o632.noSet.win || []).length === 0 && cnt632(o632.noSet) === "[0,0]";
+    // ⑪ 新红线（D389）：同一套装的另一半 `ylhc_p5c` 仍是 v477 白名单 —— `skipEffects` 关掉附加后窗照样亮
+    const g632k = (o632.guardS.hits[0][4] || []).length === 1
+      && Math.abs(o632.guardS.cum - o632.guardN.cum) < 1e-9
+      && JSON.stringify(dmg632(o632.guardS)) === JSON.stringify(dmg632(o632.guardN));
+    // ⑫ 反向自证（测试内，见 payload 里 `patchY` 两发，逐字段还原）
+    const revA = o632.revA, revB = o632.revB, back632 = o632.back;
+    const g632l = (revA.win || []).length > 0 && cnt632(revA) !== "[0,0,0]"      // owner→true：队友附加被算
+      && (revB.win || []).length > 0 && cnt632(revB) !== "[0,0]"                // 挂回 skills：skipEffects 也开窗
+      && (back632.win || []).length === 0 && cnt632(back632) === "[0,0]";
+    c632 = g632a && g632b && g632c && g632d && g632e && g632f && g632g && g632h && g632i && g632j && g632k && g632l;
+    n632 = "①形状 p5a=" + d.realAttach + "/" + d.onEffect + "/" + d.zone + "/" + d.value + "/" + d.dur + "s/skills=" + JSON.stringify(d.skills)
+      + " p5b=" + d2.realAttach + "/" + d2.zone + "/" + d2.type + "/" + d2.value + "/" + d2.dur + "s/skills=" + JSON.stringify(d2.skills)
+      + "｜②五格 [by千咲+ev秧秧, by秧秧+ev秧秧, by空+ev秧秧, by空+ev赞妮, by千咲+ev千咲] = " + JSON.stringify(o632.grid) + "（须 [false,true,true,false,false]）"
+      + "｜③正常路径 窗 " + W632(o632.normal) + "（须 1-16）、带 " + cnt632(o632.normal) + "（须 [2,2,0]）、层 " + stk632(o632.normal) + " == 摘条目臂 " + stk632(o632.normal0)
+      + "、a04 " + o632.normal.hits[0][3].toFixed(6) + " > " + o632.normal0.hits[0][3].toFixed(6) + "、a01@5 " + o632.normal.hits[1][3].toFixed(6) + " > " + o632.normal0.hits[1][3].toFixed(6)
+      + "、t=17 " + o632.normal.hits[2][3].toFixed(6) + " == " + o632.normal0.hits[2][3].toFixed(6) + "（窗外）"
+      + "、deep " + JSON.stringify(deep632(o632.normal)) + " == " + JSON.stringify(deep632(o632.normal0)) + "（普攻不吃重击深）、critExp " + JSON.stringify(cA) + " vs " + JSON.stringify(cB)
+      + "、伤害比/crit比 " + (o632.normal.hits[0][3] / o632.normal0.hits[0][3] / (cA[0] / cB[0])).toFixed(12)
+      + "｜④重击臂 窗 " + W632(o632.heavy) + "、deep " + JSON.stringify(dA) + " vs " + JSON.stringify(dB) + "（逐击须 +0.35 整）"
+      + "｜⑤skipEffects 窗 " + JSON.stringify(o632.skip.win) + "（须空）、带 " + cnt632(o632.skip) + "、dmg " + JSON.stringify(dmg632(o632.skip).map(function(x){ return Math.round(x*1e6)/1e6; })) + " == 摘条目臂 " + JSON.stringify(dmg632(o632.skip0).map(function(x){ return Math.round(x*1e6)/1e6; }))
+      + "｜⑥队友附加（千咲规则 by:千咲）窗 " + JSON.stringify(o632.mate.win) + "（须空）、层 " + stk632(o632.mate) + "（须 1,2,3 = 真附加了）、带 " + cnt632(o632.mate)
+      + "｜⑦本人规则附加（风我同频 e01@30 6 层）窗 " + W632(o632.feng) + "（须 30-45）、带 " + cnt632(o632.feng) + "、e01 " + o632.feng.hits[6][3].toFixed(6) + " > " + o632.feng0.hits[6][3].toFixed(6)
+      + "、a01@36 " + o632.feng.hits[7][3].toFixed(6) + " > " + o632.feng0.hits[7][3].toFixed(6)
+      + "｜⑧非目标技能 窗 " + JSON.stringify(o632.nonT.win) + "（须空）/层 " + stk632(o632.nonT) + "、非目标效应（穗穗霜渐）窗 " + JSON.stringify(o632.eleM.win) + "（须空）/虚湮层 " + stk632(o632.eleM)
+      + "｜⑨z51 窗 " + W632(o632.z51) + "（须 1-16）、带 " + cnt632(o632.z51) + "、" + o632.z51.hits[0][3].toFixed(6) + " vs " + o632.z51_0.hits[0][3].toFixed(6)
+      + "（比 " + (o632.z51.hits[0][3] / o632.z51_0.hits[0][3]).toFixed(9) + " = crit " + (crit632(o632.z51)[0] / crit632(o632.z51_0)[0]).toFixed(9) + " × deep " + (deep632(o632.z51)[0] / deep632(o632.z51_0)[0]).toFixed(9) + "）"
+      + "｜⑩不穿套装（mlhy）窗 " + JSON.stringify(o632.noSet.win) + "（须空）"
+      + "｜⑪红线 ylhc_p5c 仍白名单：skipEffects 臂当拍带 " + JSON.stringify((o632.guardS.hits[0][4] || []).length) + "（须 1）、cum " + o632.guardS.cum.toFixed(6) + " == 无 skip 臂 " + o632.guardN.cum.toFixed(6)
+      + "｜⑫反向 owner→true 队友臂 窗 " + JSON.stringify(o632.noSet ? revA.win : []) + "（须非空）、挂回 skills skip 臂 窗 " + JSON.stringify(revB.win) + "（须非空）、还原后 窗 " + JSON.stringify(back632.win) + "（须空）"
+      + "｜判定 flag：形状=" + g632a + " 归属=" + g632b + " 正常=" + g632c + " 重击深=" + g632d + " 声明≠附加=" + g632e
+      + " 队友=" + g632f + " 规则附加=" + g632g + " 非目标=" + g632h + " z51=" + g632i + " 套装门=" + g632j + " 红线=" + g632k + " 反向=" + g632l;
+  } catch (e) { n632 = "ERR " + e.message; }
+  add("C632", "ylhc_p5a/b=羽落空尘p5需本人真添加虚湮(P1-3a/v591:owner,规则+z51也算/声明≠附加)", c632, n632);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
