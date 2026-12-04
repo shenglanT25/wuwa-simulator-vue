@@ -5,11 +5,11 @@
  "canonKey": "漂泊者-衍射",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-12-04T18:13:10.187Z",
+ "generatedAt": "2026-12-04T18:52:10.451Z",
  "engine": {
-  "git": "5b1b8d5",
+  "git": "174a53d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "a7f224a3651bf6c9ee7c36df688155f2ae802d2dc092fde255250cccf71c0456",
+  "htmlSha": "402d739915e75663838f533b7a7a7bc5dfb49d4137985f0b367b1eba96dcdf85",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2291162
