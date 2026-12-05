@@ -11975,7 +11975,9 @@ export async function runAll() {
       var r5=runSimulation([mk(1,'绯雪','a03'),mk(2,'洛瑟菈','a21')]);
       o.sx1={sx:(r5.mech['绯雪']||{}).雪锈, det:(r5.effDetail||[]).map(function(d){return [d.stacks,+(d.dmg||0).toFixed(2),d.multPct||null];})};
       chain('绯雪',3);
-      var r6=runSimulation([mk(1,'绯雪','a03'),mk(2,'洛瑟菈','a21')]);
+      // ★ lane-ac（C665）：C3 的 +1 不再在 t=0，首个 2 秒条件在 t=2 才满足；
+      //   因此保留「3 链 + 2 层 ⇒ 590% 追加段」的判据，补一拍绯雪自身附加在该层数成立后触发。
+      var r6=runSimulation([mk(1,'绯雪','a03'),mk(2,'洛瑟菈','a21'),mk(3,'绯雪','a03')]);
       o.sx3={sx:(r6.mech['绯雪']||{}).雪锈, det:(r6.effDetail||[]).map(function(d){return [d.stacks,+(d.dmg||0).toFixed(2),d.multPct||null];})};
       // ⑥ C6：3 层雪锈 → 目标受到霜冻效果伤害额外加深 30%（合计 60%）+ 最终伤害 +25%
       chain('绯雪',6);
@@ -17294,6 +17296,7 @@ export async function runAll() {
   //   ① 声明齐全、默认 harmCost=4 / targetTier=1 / weaponLy=-1 / xkMain=0（= 4C / 怒涛海啸 / 满层 / 主音绿）
   //      ★ v466（112 号 J-27）：第 5 项 `harmEff`（偏谐值累积效率，默认 100），给 `xgxhz` 5 件套当输入；
   //        它同样是「轴级输入 + 默认值钉死、不做开关」的口径（依据见 `data\机制-状态.js` 的 `_axis.harmEff`）。
+  //      ★ lane-ac（C665）：`fxJoinAt=0` / `fxReviveAt=-1`（绯雪 C3 编入队伍 / 恢复意识时间戳）。
   //   ② 界面：三个输入都渲染出来，并且带「现在按…算」的行内说明（用户要求的直观提示）
   //   ③ 写回夹取：weaponLy 99 → 14、-99 → -1；select 传非法值/未声明 key → 拒收（false）
   //   ④ 反向自证：三条已移出 `DATA_APPROX`，且引擎/数据里 0 处 `approx('<那三个 id>')`
@@ -17302,7 +17305,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17339,13 +17342,13 @@ export async function runAll() {
       }
     }
     const html = o.html || "";
-    const htmlOk = ["harmCost", "targetTier", "weaponLy"].every((k) => html.indexOf("setAxisIn('" + k + "'") >= 0)
+    const htmlOk = ["harmCost", "targetTier", "weaponLy", "fxJoinAt", "fxReviveAt"].every((k) => html.indexOf("setAxisIn('" + k + "'") >= 0)
       && html.indexOf("现在：") >= 0
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,weaponLy,xkMain,harmEff,resEnergy"
-      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,weaponLy,xkMain,harmEff,resEnergy"
+      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
@@ -17354,8 +17357,8 @@ export async function runAll() {
       && htmlOk
       && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
       && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3 && o.persisted.xkMain === 1;
-    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.qingDown, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff, o.defs.resEnergy].join(" / ")
-      + " = 4C / 怒涛海啸 / 未失去意识 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 —— 第 6 项 `resEnergy` 是 v489 加的"
+    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.qingDown, o.defs.fxJoinAt, o.defs.fxReviveAt, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff, o.defs.resEnergy].join(" / ")
+      + " = 4C / 怒涛海啸 / 未失去意识 / 绯雪开战编入 / 无恢复意识 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 —— `resEnergy` 是 v489 加的"
       + "（`sxbazm` 失序彼岸之梦 3 件套「共鸣能量为 0 时」的判据；默认 0 的依据见 `data\机制-状态.js` 的 `_axis.resEnergy`）；"
       + "第 3 项 `qingDown` 是 v596（J-89）加的（清宵「失去意识 ⇒ 不再获得凝识且已有失效」，引擎无倒地事件）"
       + "）｜② 行内提示三项齐全 " + htmlOk
@@ -18261,7 +18264,9 @@ export async function runAll() {
       //   `gtgzzq_p5b_onfield` 三条已接线 + `fuluoluo_reso` 登记项）⇒ 33→**29**、wired 16→**13**
       //   （98 号 §13.1 / §23.1 / §31 / §9.12 各留一段说明）。真判证据 = `onfieldIs(self)` / `!onfieldIs(self)`
       //   与 `scope:"onfield"`，守门人 = C664（在场/离场/后台/队友/四条反向）。
-      && o.n === 29 && o.wired === 13
+      // ★ lane-ac（C665）：`feixue_onfield` 的「编入队伍 / 恢复意识 2 秒后 +1」改成轴级时间戳 + 一次性补层并移出
+      //   （**登记项、非 wired**）⇒ 总条数 −1、wired 不变 —— 与上式合并后 **33−4−1 = 28**、wired **16−3 = 13**。
+      && o.n === 28 && o.wired === 13
       // ★ v480（112 号 J-36）：洛瑟菈的 `stack` 多了 `落雪`（xlls 状态机）⇒ 判据从「恰好等于 juan,jiao」
       //   改成「juan/jiao 必须在位且形态不变」（本条真正守的是 `luosela_film` 移出时那两个 stack 没被丢掉，
       //   不是「stack 里只能有两个键」—— 后者会把以后任何新状态机判红，属 D10 的「名字写 A、体里判 B」）。
@@ -40502,7 +40507,7 @@ let c548 = false, n548 = "";
         return null;
       }
       var refS = bizhi('bx_sf_deep'), refF = bizhi('bx_c6_sf_final');
-      var sfRule = DATA_RULES[2], c6Rule = DATA_RULES[3];   // ③ 自附加 / ④ C6 队伍附加
+      var sfRule = DATA_RULES[3], c6Rule = DATA_RULES[4];   // ③ 自附加 / ④ C6 队伍附加（C665 插在 index 1）
       var sfIf = sfRule.if, c6If = c6Rule.if;
       out.H = { idx:{ sf: refS && refS.i, fin: refF && refF.i }, sfIf: sfIf, c6If: c6If };
       setCfg(cfg0);
@@ -41461,7 +41466,8 @@ let c548 = false, n548 = "";
   } catch (e) { n660 = "ERR " + e.message; }
   add("C660", "余烬全局6秒减1层(tick/lane-y)", c660, n660);
 
-  // ===================================================================  //  C661 · lane-z：applyPlan 的声骸配置隔离
+  // ==========================================================================
+  //  C661 · lane-z：applyPlan 的声骸配置隔离
   // --------------------------------------------------------------------------
   //  病灶：applyPlanEcho() 在 p.echo 为空时直接 return ⇒ 先切带 echo 的参考方案、再切无 echo 的预设，
   //        上一方案的套装/槽位/链数留在 ECHO_CONFIG；实测 plan_jin_60s_ref → plan_jin 得到 1,452,671（wave6 lane-ab 后参考轴 KPI 3,777,087→3,761,131 ⇒ 泄漏臂 1,446,342）。
@@ -41845,6 +41851,106 @@ let c548 = false, n548 = "";
   } catch (e) { n664 = "ERR " + e.message; }
   add("C664", "登场角色时同族收口(在场/离场/后台/队友/反向 · parallel/ab)", c664, n664);
 
+  //  C665 · lane-ac：绯雪 C3「编入队伍 / 恢复意识 2 秒后获得 1 层【雪锈】，最多通过该方式获取 1 层」
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1108.json` mingzuo[2]）：
+  //    「当角色编入队伍或绯雪恢复意识，2 秒后绯雪获得1层【雪锈】，最多通过该方式获取1层。」
+  //  最小纯数据方案：`雪锈.init=0`；轴级 `fxJoinAt=0` / `fxReviveAt=-1`；`fxJoinDone` 为两来源共用的一次性标志；
+  //  首个满足 `t>=joinAt+2` 或 `t>=reviveAt+2` 的 `hit/preAny` 事件前补 1 层并置标志。
+  //  七组：① 形状/单一出处/近似项移出｜② 0/1/2 链不触发｜③ 3 链默认 join 的 1.9/2.0/2.3 边界｜
+  //    ④ 自定义 join 与 revive｜⑤ 两来源共用最多一次（含同一时刻）｜⑥ 已有 3 层夹上限｜
+  //    ⑦ 反向自证：恢复旧 `init:"chain >= 3 ? 1 : 0"` ⇒ 1.9s 提前拿到 1 层（判红），还原后逐位回 0。
+  let c665 = false, n665 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng665 = await openEngine();
+    const probe665 = (body) => { eng665.restore(); return JSON.parse(eng665.run(`(function(){ ${body} })()`)); };
+    const shape665 = probe665(`
+      var S = DATA_STATES['绯雪'], r = (S.rules || []).filter(function(x){
+        return x.on === 'hit' && x.phase === 'pre' && x.anyChr === true && x.chainMin === 3
+          && x.gain && x.gain.雪锈 === 1 && x.set && x.set.fxJoinDone === true;
+      })[0] || null;
+      var f = (DATA_AXIS_FIELDS._axis.fields || []).filter(function(x){ return x.key === 'fxJoinAt' || x.key === 'fxReviveAt'; });
+      var ap = ((window.DATA_APPROX || {}).items || []).map(function(x){ return x.id; });
+      return JSON.stringify({
+        init: S.res.雪锈.init, max: S.res.雪锈.max,
+        done: S.res.fxJoinDone ? { flag:S.res.fxJoinDone.flag, init:S.res.fxJoinDone.init } : null,
+        rule: r ? { i:S.rules.indexOf(r), if:r.if, gain:r.gain, set:r.set } : null,
+        axis:f.map(function(x){ return [x.key, x.def, x.type, x.min]; }).sort(),
+        approxFeixue:ap.indexOf('feixue_onfield') >= 0
+      });`);
+    const behavior665 = probe665(`
+      ensureChar('绯雪');
+      var S = DATA_STATES['绯雪'], o = {};
+      function chain(n){ ECHO_CONFIG['绯雪'] = {set:'none', slots:[], weaponName:'', fixedAtk:true, weapon:1, echo4c:false, chain:n}; }
+      function mk(t, sid){ return {t:t, chr:'绯雪', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function sim(rows){
+        var r = runSimulation(rows, null), m = (r.mech || {})['绯雪'] || {};
+        return { sx:m.雪锈, done:m.fxJoinDone, cum:r.cum,
+          eff:(r.effDetail || []).map(function(x){ return {t:x.t, boost:x.boost, dmg:+(x.dmg || 0).toFixed(9)}; }) };
+      }
+      AxisIn.reset();
+      o.chains = [0,1,2].map(function(n){ chain(n); return sim([mk(2,'a01'), mk(3,'a01')]); });
+      chain(3);
+      o.early = sim([mk(1.9,'a01')]);
+      o.boundary = sim([mk(2.0,'a01')]);
+      o.late = sim([mk(2.3,'a01')]);
+      o.sameEvent = sim([mk(2.0,'a03')]);
+      AxisIn.set('fxJoinAt', 5);
+      o.join69 = sim([mk(6.9,'a01')]);
+      o.join70 = sim([mk(7.0,'a01')]);
+      AxisIn.set('fxJoinAt', -1); AxisIn.set('fxReviveAt', 5);
+      o.revive69 = sim([mk(6.9,'a01')]);
+      o.revive70 = sim([mk(7.0,'a01')]);
+      AxisIn.set('fxJoinAt', 0); AxisIn.set('fxReviveAt', 5);
+      o.shared = sim([mk(2.0,'a01'), mk(7.0,'a01')]);
+      AxisIn.set('fxReviveAt', 0);
+      o.sameTime = sim([mk(2.0,'a01')]);
+      AxisIn.reset();
+      var bakRules = S.rules.slice();
+      try {
+        S.rules = bakRules.concat([{ on:'hit', phase:'pre', anyChr:true, when:{skill:'a02'}, gain:{雪锈:3}, why:'C665-TEST-cap' }]);
+        o.cap = sim([mk(0,'a02'), mk(2.0,'a01')]);
+      } finally { S.rules = bakRules; }
+      var bakInit = S.res.雪锈.init;
+      try {
+        S.res.雪锈.init = 'chain >= 3 ? 1 : 0';
+        o.revInit = sim([mk(1.9,'a01')]);
+      } finally { S.res.雪锈.init = bakInit; }
+      o.back = sim([mk(1.9,'a01')]);
+      o.restored = S.res.雪锈.init === 0 && S.rules.length === bakRules.length;
+      AxisIn.reset();
+      return JSON.stringify(o);`);
+    const b = behavior665;
+    const shapeOk665 = shape665.init === 0 && shape665.max === 3
+      && shape665.done && shape665.done.flag === true && shape665.done.init === false
+      && shape665.rule && shape665.rule.i === 1
+      && shape665.rule.if.indexOf("axisVal('fxJoinAt')") >= 0
+      && shape665.rule.if.indexOf("axisVal('fxReviveAt')") >= 0
+      && JSON.stringify(shape665.axis) === JSON.stringify([["fxJoinAt",0,"number",-1],["fxReviveAt",-1,"number",-1]])
+      && shape665.approxFeixue === false;
+    const chainOk665 = b.chains.every(x => x.sx === 0 && x.done === false);
+    const boundaryOk665 = b.early.sx === 0 && b.early.done === false
+      && b.boundary.sx === 1 && b.boundary.done === true && b.late.sx === 1 && b.late.done === true
+      && b.sameEvent.sx === 2 && b.sameEvent.done === true
+      && b.sameEvent.eff.length === 2 && Math.abs(b.sameEvent.eff[0].boost - 0.3) < 1e-9;
+    const customOk665 = b.join69.sx === 0 && b.join69.done === false && b.join70.sx === 1 && b.join70.done === true
+      && b.revive69.sx === 0 && b.revive69.done === false && b.revive70.sx === 1 && b.revive70.done === true;
+    const onceOk665 = b.shared.sx === 1 && b.shared.done === true && b.sameTime.sx === 1 && b.sameTime.done === true;
+    const capOk665 = b.cap.sx === 3 && b.cap.done === true;
+    const revOk665 = b.revInit.sx === 1 && b.revInit.done === false && b.back.sx === 0 && b.back.done === false && b.restored === true;
+    c665 = shapeOk665 && chainOk665 && boundaryOk665 && customOk665 && onceOk665 && capOk665 && revOk665;
+    n665 = "①形状 init=" + shape665.init + "/max=" + shape665.max + "、done=" + JSON.stringify(shape665.done)
+      + "、rule[" + (shape665.rule && shape665.rule.i) + "]=" + (shape665.rule && shape665.rule.if)
+      + "、axis=" + JSON.stringify(shape665.axis) + "、近似项在榜=" + shape665.approxFeixue
+      + "｜②0/1/2链 " + JSON.stringify(b.chains.map(function(x){ return [x.sx,x.done]; }))
+      + "｜③3链 1.9=" + b.early.sx + "/2.0=" + b.boundary.sx + "/2.3=" + b.late.sx
+      + "；2.0 a03 同事件雪锈=" + b.sameEvent.sx + "、boost=" + (b.sameEvent.eff[0] && b.sameEvent.eff[0].boost)
+      + "｜④join5 6.9/7.0=" + b.join69.sx + "/" + b.join70.sx + "、revive5 6.9/7.0=" + b.revive69.sx + "/" + b.revive70.sx
+      + "｜⑤共用一次 join0+revive5=" + b.shared.sx + "、同刻两来源=" + b.sameTime.sx
+      + "｜⑥预置3层+到期补层=" + b.cap.sx + "｜⑦反向init:1 @1.9=" + b.revInit.sx + " → 还原=" + b.back.sx + "、逐位复位=" + b.restored;
+  } catch (e) { n665 = "ERR " + e.message; }
+  add("C665", "绯雪C3两秒编队/恢复意识补层(链门/边界/自定义/夹上限/一次/反向)", c665, n665);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -5,9 +5,9 @@
  "canonKey": "绯雪",
  "elem": "冷凝",
  "role": "主C（霜渐/",
- "generatedAt": "2026-12-05T08:34:26.550Z",
+ "generatedAt": "2026-12-05T09:29:03.939Z",
  "engine": {
-  "git": "c020a4e",
+  "git": "cf05870",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "fd2ed6cc101ccd72d3a30933821b0fdbc1ed59152d1c713abde9d6b9a7d429be",
   "testBaseline": {
@@ -298,7 +298,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -315,7 +314,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -332,7 +330,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -349,7 +346,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     }
@@ -436,7 +432,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -454,7 +449,6 @@
      ],
      "buffIds": [
       "bx_c4_dmg",
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -473,7 +467,6 @@
      "buffIds": [
       "bx_c4_dmg",
       "bx_c5_mult",
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -492,7 +485,6 @@
      "buffIds": [
       "bx_c4_dmg",
       "bx_c5_mult",
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     }
@@ -579,7 +571,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -596,7 +587,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -613,7 +603,6 @@
       }
      ],
      "buffIds": [
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -631,7 +620,6 @@
      ],
      "buffIds": [
       "bx_c6_cdm",
-      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     }
