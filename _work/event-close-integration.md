@@ -170,6 +170,8 @@
 
 **交付 HEAD `7efa322` 复跑**（`--tag evclose-final-head`，同一存档）⇒ **9 通过 / 0 失败 / 0 跳过 · 59.9s**，逐项读数逐字相同（该提交只含文档与生成件头信息，受测件 0 变动；`manual-checklist` 重写后逐字节同一，工作区跑前=跑后）。
 
+**末位 docs** 之后不再改受测件：`git diff --name-only 7efa322..<末位>` 只出 Markdown（`_memory/*`、`机制交流/112`、本报告），**无 `.mjs` / `.html` / `data/` / `_scripts/baseline/`** ⇒ 受测件 0 变动，不另复跑。
+
 ---
 
 ## 8. 受限令牌档（串行四闸 + 受测件哈希）
