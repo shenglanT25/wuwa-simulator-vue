@@ -5,11 +5,11 @@
  "canonKey": "渊武",
  "elem": "导电",
  "role": "副C/护盾辅",
- "generatedAt": "2026-12-05T12:40:38.882Z",
+ "generatedAt": "2026-12-05T13:53:43.854Z",
  "engine": {
-  "git": "10e9fea",
+  "git": "63c4b77",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d79bb47aa888fea92513efdff8b6edf8a484804791f40cc56391d0909d664692",
+  "htmlSha": "0933fc33060acf16a6299d23ac83d1001ae578400bac6ebe5335b062f81d9344",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
