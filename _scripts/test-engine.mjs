@@ -18558,7 +18558,7 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     // ★ 集成（wave5，2026-12-05）：上两段口径同时成立 —— 数值按 lane-y 的实测重录，
     //   再叠加 U-01 文案的 −1,340/−960 字符位移 ⇒ plan_zanfei 584,341+17 = 584,358（待实测确认）、
     //   plan_jin 403,859 一位没动（该队没有赞妮）。
-    const PRE_R7 = { plan_zanfei: { len: 584358, fnv: "PENDING00" }, plan_jin: { len: 403859, fnv: "9f0ff094" } };
+    const PRE_R7 = { plan_zanfei: { len: 584358, fnv: "5e117967" }, plan_jin: { len: 403859, fnv: "9f0ff094" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {

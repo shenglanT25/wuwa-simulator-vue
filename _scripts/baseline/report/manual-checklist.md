@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T08:16:31.051Z ｜ 引擎 2528a90
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T08:34:27.409Z ｜ 引擎 c020a4e
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1506,7 +1506,7 @@
 - `rotation/露西@c6`（输出轴 17 步 / 链 6）：整轴 1574518，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/plan_jin`（预设方案镜像 1091341）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_jin_60s_ref`（参考轴 3777087）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
-- `rotation/plan_zanfei`（预设方案镜像 2288638）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
-- `rotation/plan_zanfei_50s_ref`（参考轴 5275153）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
+- `rotation/plan_zanfei`（预设方案镜像 2319469）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
+- `rotation/plan_zanfei_50s_ref`（参考轴 5495161）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
 
 **合计待人工核 1199 条**
