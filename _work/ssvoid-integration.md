@@ -185,6 +185,8 @@ node _scripts\verify-all.mjs --tag ssvoid-final --vs-archive _backup\ssvoid\post
 
 跑后 `git status` 只多出 `_scripts/baseline/report/manual-checklist.md`（**基准生成时间**随重生成刷新、引擎 `dfb7b2e`）—— 已单独提交 `39b4e1e`，此后重跑闸该文件逐字节稳定（受测件 0 变动）。
 
+**交付 HEAD 复跑**：文档回写全部提交后 HEAD **`439960f`**，同一命令 `--tag ssvoid-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 61.0s**，逐项读数与 `ssvoid-final` **逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1235·闸0 ✓·闸2 19/19｜test-engine 687｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；跑后 `git status` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**，不另复跑。明细 `_work\verify\ssvoid-final-head\*.log`。
+
 ---
 
 ## 8. 受限令牌档（`workspace-write` 子会话）
