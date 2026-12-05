@@ -190,7 +190,6 @@
     "idx": 1,
     "dmg": 83844.382,
     "buffIds": [
-     "ls_c2_gndeep",
      "ls_c3_mult",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -202,7 +201,6 @@
     "dmg": 30832.301,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_gndeep",
      "ls_gy_res",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -214,7 +212,6 @@
     "dmg": 9809.731,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_gndeep",
      "ls_gy_res",
      "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
@@ -224,7 +221,7 @@
    }
   ],
   "hitCount": 3,
-  "effTotal": 2003.565
+  "effTotal": 1113.092
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"

@@ -367,7 +367,6 @@
     "idx": 1,
     "dmg": 0,
     "buffIds": [
-     "ls_c2_skl",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
     ]
@@ -378,7 +377,6 @@
     "dmg": 28315.379,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_skl",
      "ls_gy_skl",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -390,7 +388,6 @@
     "dmg": 7055.99,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_skl",
      "ls_gy_skl",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -447,6 +444,7 @@
       "jiao:1"
      ],
      "windows": [
+      "ls_yy_skdeep",
       "ls_gy_skl"
      ],
      "mode": "霜渐",

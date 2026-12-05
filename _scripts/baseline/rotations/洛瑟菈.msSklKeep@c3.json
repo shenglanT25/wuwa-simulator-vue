@@ -345,15 +345,14 @@
  ],
  "why": "**声骸边的正半**：`ls_gy_skl`（+25%）/`ls_c2_skl`（+40%）/`ls_jiao_cdm`（每层变焦）三件全开在声骸模态 ⇒ 西格莉卡两击都吃。为什么收件人必须是队友：洛瑟菈自己的 `a11`/`a41` 在数据里是**普攻**伤害类型（原文的「声骸模态下此次伤害为声骸技能伤害」是动态类型，未建模）⇒ 结构性看不见；而这两条本来就是**队伍**级条目（原文「队伍中的角色声骸技能伤害加成」），队友吃才是正解。与 `msSklCut` 只差两条「切走再切回」的事件行。",
  "expect": {
-  "cum": 96392,
-  "cumRaw": 96391.845,
+  "cum": 119506,
+  "cumRaw": 119505.662,
   "hits": [
    {
     "sid": "延1",
     "idx": 1,
     "dmg": 0,
     "buffIds": [
-     "ls_c2_skl",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
     ]
@@ -364,7 +363,6 @@
     "dmg": 28315.379,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_skl",
      "ls_gy_skl",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -376,7 +374,6 @@
     "dmg": 7055.99,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_skl",
      "ls_gy_skl",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -385,11 +382,12 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 30510.238,
+    "dmg": 42067.147,
     "buffIds": [
      "ls_c2_skl",
      "ls_gy_skl",
      "ls_jiao_cdm",
+     "ls_yy_skdeep",
      "thyyzy_p5a_西格莉卡",
      "thyyzy_p5b_西格莉卡",
      "wp:洛瑟菈:1",
@@ -402,11 +400,12 @@
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 30510.238,
+    "dmg": 42067.147,
     "buffIds": [
      "ls_c2_skl",
      "ls_gy_skl",
      "ls_jiao_cdm",
+     "ls_yy_skdeep",
      "thyyzy_p5a_西格莉卡",
      "thyyzy_p5b_西格莉卡",
      "wp:洛瑟菈:1",

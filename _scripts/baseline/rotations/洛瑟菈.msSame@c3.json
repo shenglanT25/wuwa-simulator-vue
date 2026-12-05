@@ -207,7 +207,6 @@
     "idx": 1,
     "dmg": 0,
     "buffIds": [
-     "ls_c2_gndeep",
      "ls_yy_gndeep",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk"
@@ -219,7 +218,6 @@
     "dmg": 30832.301,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_gndeep",
      "ls_gy_res",
      "ls_yy_gndeep",
      "wp:洛瑟菈:1",
@@ -232,7 +230,6 @@
     "dmg": 9371.802,
     "buffIds": [
      "ls_c1_crit",
-     "ls_c2_gndeep",
      "ls_gy_res",
      "ls_yy_gndeep",
      "wp:洛瑟菈:0",
@@ -278,7 +275,7 @@
    }
   ],
   "hitCount": 5,
-  "effTotal": 8431.33,
+  "effTotal": 7540.857,
   "eventCount": 1,
   "events": [
    {

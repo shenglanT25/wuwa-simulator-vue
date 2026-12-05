@@ -782,7 +782,10 @@ export async function runAll() {
     // v596（U-01 批）：+`xlls_p5c`（雪落无声之愿 p5 后半「使**下一个变奏技能登场**的角色冷凝伤害提升25%」）
     //       ⇒ 35 条变 **36 条**，36 条变 **37 条**（含 `forNext` 的动态条目按实例计）；同样是原文逐字，
     //       不是把条数放宽 —— 本条守的是「下一位吃到 / 自己不吃」这两半，条数只钉规模不被悄悄改小。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 37;
+    // lane-ls2（C673）：+`ls_yy_skdeep`（洛瑟菈 延奏【蒙太奇】声骸半边「**下一个登场角色**声骸技能伤害加深50%，
+    //       持续14秒」，1109.json skill[5] 原文逐字，全库此前 0 条目）⇒ 37 条变 **38 条**；同样是原文
+    //       逐字写「下一个登场角色」，不是放宽。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 38;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -4799,6 +4802,10 @@ export async function runAll() {
 
   // C196 洛瑟菈：共鸣模态互斥（霜渐 / 声骸）—— 2 链的声骸 +40% 与固有【慢镜头】两条按模态二选一
   //   引擎新增通用字段 onlyMode（BUFFS）；CHAR_MODES 里补了洛瑟菈 ["霜渐","声骸"]（[0]=默认）
+  //   ★ parallel/ls2（C673）改口（判据不放宽）：2 链两条改成「追忆状态 + 保留 30 秒」的真状态机
+  //     （`stack.c2eff.buff[]`，`if` 里才判模态）⇒ 轴里必须**先放一发 a21（历历在目）**才有 2 链；
+  //     改前靠 `c2win.init=1` 的常驻近似。本条要守的「模态二选一」一字未改：声骸模态下只有声骸半边
+  //     （2 链 +40% / 慢镜头 +25%）、霜渐模态下只有冷凝抗 -8%。
   let c196 = false, n196 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -4807,20 +4814,24 @@ export async function runAll() {
       cfg.chain=2;
       function go(md){
         cfg.mode=md;
-        var r=runSimulation([{t:1,chr:'洛瑟菈',skill:'e21',mult:null,times:1,res:0,note:''},
+        var r=runSimulation([{t:0.5,chr:'洛瑟菈',skill:'a21',mult:null,times:1,res:0,note:''},
+                             {t:1,chr:'洛瑟菈',skill:'e21',mult:null,times:1,res:0,note:''},
                              {t:2,chr:'洛瑟菈',skill:'a41',mult:null,times:1,res:0,note:''}],null);
-        var ids=(r.hits[1].buffIds||[]);
+        var h=(r.hits||[]).filter(function(x){ return x.sid==='a41'; })[0] || {};
+        var ids=(h.buffIds||[]);
         return {c2skl:ids.indexOf('ls_c2_skl')>=0, gyskl:ids.indexOf('ls_gy_skl')>=0,
-                gyres:ids.indexOf('ls_gy_res')>=0, dmg:r.hits[1].dmg};
+                gyres:ids.indexOf('ls_gy_res')>=0, c2gnd:ids.indexOf('ls_c2_gndeep')>=0, dmg:h.dmg};
       }
       var out={sh:go('声骸'), sj:go('霜渐')};
       cfg.mode=om; cfg.chain=oc;
       return JSON.stringify(out);
     })()`));
-    c196 = o.sh.c2skl && o.sh.gyskl && !o.sh.gyres && !o.sj.c2skl && !o.sj.gyskl && o.sj.gyres;
+    c196 = o.sh.c2skl && o.sh.gyskl && !o.sh.gyres && !o.sh.c2gnd
+      && !o.sj.c2skl && !o.sj.gyskl && o.sj.gyres && o.sj.c2gnd;
     n196 = "声骸模态：2链声骸+40% " + (o.sh.c2skl ? "在" : "缺") + " / 慢镜头声骸+25% " + (o.sh.gyskl ? "在" : "缺")
-      + " / 冷凝抗-8% " + (o.sh.gyres ? "在" : "不在") + "｜霜渐模态：2链声骸+40% " + (o.sj.c2skl ? "在" : "不在")
-      + " / 冷凝抗-8% " + (o.sj.gyres ? "在" : "缺");
+      + " / 冷凝抗-8% " + (o.sh.gyres ? "在" : "不在") + " / 2链霜渐+80% " + (o.sh.c2gnd ? "在（错）" : "不在")
+      + "｜霜渐模态：2链声骸+40% " + (o.sj.c2skl ? "在" : "不在")
+      + " / 冷凝抗-8% " + (o.sj.gyres ? "在" : "缺") + " / 2链霜渐+80% " + (o.sj.c2gnd ? "在" : "缺");
   } catch (e) { n196 = String(e.message); }
   add("C196", "洛瑟菈模态互斥（onlyMode）", c196, n196);
 
@@ -10653,12 +10664,20 @@ export async function runAll() {
   add("C322", "霜渐本体·满层清零/一轮总伤/不吃直伤乘区", c322, n322);
 
   // C323 洛瑟菈两条「霜渐效应伤害加深」的落点（延奏 60% / C2 80%）—— 只放霜渐伤害，不碰直伤
+  //   ★ parallel/ls2（C673）改口（判据不放宽）：2 链【酣睡的月光】不再是「常驻 + 模态门」，而是
+  //     **追忆状态机**（a21 进入 / a41 退出后保留 30 秒）⇒ 2 链那一臂必须先放 a21。
+  //     而 a21 在霜渐模态会顺手给 4 层【胶卷】⇒ 回路 ③「**队友**附加霜渐时消耗 1 层、追加 2 次附加」开始生效，
+  //     霜渐层数与「无人加成」那臂不同、还会触发霜冻替换 ⇒ 读数不再是干净比值（实测 ×8.55）。
+  //     ⇒ 2 链臂改用**洛瑟菈自己的**霜渐来源（`e21` 追光，`excludeSelf:true` 不消耗胶卷，附加 1 层），
+  //       分母 = **同一条轴在链 0 下的读数**（D199 档位卡口径：同轴只差「2 链在不在」一维）。
+  //     60% 与「声骸模态两条都不给」两臂沿用原来的绯雪 8 层轴（那条轴没有 a21 ⇒ 无胶卷干扰，与原断言逐位同口径）。
   let c323 = false, n323 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('绯雪'); ensureChar('洛瑟菈');
       var cfg = ECHO_CONFIG['洛瑟菈'];
       var bakChain = cfg.chain, bakMode = cfg.mode;
+      // ① 绯雪 8 层轴（无 a21 ⇒ 胶卷 0）：无人加成 / 延奏 60% / 声骸两条都不给
       var rows = [
         {t:1, chr:'洛瑟菈', skill:'延1', mult:null, times:1, res:0, note:''},
         {t:2, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
@@ -10667,27 +10686,36 @@ export async function runAll() {
       // ★ v395：霜渐改分段线性（全层数为正），这里仍用「两次见心 = 8 层」的轴做对照（与 63 号 §3 同一根轴）
       var rowsNoLs = [ {t:2, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
                        {t:3, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''} ];
+      // ② 2 链轴：a21（进追忆）+ 延1（开 60%）+ 洛瑟菈自己的 e21（附 1 层霜渐，不吃胶卷）
+      var rowsC2 = [
+        {t:0.5, chr:'洛瑟菈', skill:'a21', mult:null, times:1, res:0, note:''},
+        {t:0.6, chr:'洛瑟菈', skill:'延1', mult:null, times:1, res:0, note:''},
+        {t:1,   chr:'洛瑟菈', skill:'e21', mult:null, times:1, res:0, note:''}
+      ];
+      // ③ 声骸模态对照：绯雪 8 层轴 + a21（声骸下 a21 只给变焦、不给胶卷）
+      var rowsSh = [ {t:0.5, chr:'洛瑟菈', skill:'a21', mult:null, times:1, res:0, note:''} ].concat(rows);
       var out = {};
       var bakOn = FEATURES.xiangjianBody;
       FEATURES.xiangjianBody = true;
-      function dmgOf(r){ var ds=(r.effDetail||[]).filter(function(x){ return x.applyDmg; });
+      // 2 链臂只取**延1 窗口内那一次附加**（t=1 的 e21 附 1 层）—— 窗前的附加两臂逐位相同（比值 1），
+      //   混进求和会把「2.4/1.6=1.5」稀释成 1.46（那是求和成分不同，不是机制错）。
+      function dmgAt(r, tt){ var ds=(r.effDetail||[]).filter(function(x){ return x.applyDmg && x.t === tt; });
         return +ds.reduce(function(s,d){ return s + d.dmg; }, 0).toFixed(9); }
-      // ★ v596（J-126 绯雪登场位）：**读数口径收窄到第一拍（t=2）的霜冻明细**。
-      //   为什么改：v596 之前【细雪】1 层的「目标受到霜冻伤害加深30%」只在自己命中时写窗，
-      //   而霜冻是「附加即结算」⇒ 这条加深在本轴的第二拍才第一次生效（实测第二拍 boost 0→0.3）。
-      //   那是**真实机制**（雪锈 1 层就应该加深），不是本断言要测的东西 —— 本断言只测洛瑟菈的 60%/80% 落点。
-      //   ⇒ 取两臂**同一时刻、同为雪锈 0 层**的第一条明细做分母，判据形状（1.6 / 2.4 / 一位不动）一字未放宽；
-      //     细雪那半由 C655 单独守（登场/离场/后台命中/反向自证）。
+      // ★ v596（J-126 绯雪登场位）：**读数口径收窄到第一拍（t=2）的霜冻明细**（绯雪 8 层轴）。
       function dmgFirst(r){ var ds=(r.effDetail||[]).filter(function(x){ return x.applyDmg && x.t === 2; });
         return +ds.reduce(function(s,d){ return s + d.dmg; }, 0).toFixed(9); }
       cfg.chain = 0; cfg.mode = '霜渐';
       var r0 = runSimulation(rowsNoLs); out.base = dmgFirst(r0); out.kpiBase = Math.round(r0.cum);
       cfg.chain = 0;
       var r1 = runSimulation(rows);    out.yy = dmgFirst(r1);   out.kpiYy = Math.round(r1.cum);   // 延奏 60%（读数 = 第一拍明细）
+      // 2 链臂：同一条轴、**链 1 / 链 2** 两档（只差 2 链两条窗；链 1 起都有 ls_c1_crit，
+      //   于是「直伤一位不动」这一半才干净 —— 链 0 与链 2 差的是那扇 10 秒暴击窗，不是本条的机制）
+      cfg.chain = 1;
+      var r1b = runSimulation(rowsC2); out.c2Base = dmgAt(r1b, 1); out.kpiC2Base = Math.round(r1b.cum);
       cfg.chain = 2;
-      var r2 = runSimulation(rows);    out.c2 = dmgFirst(r2);   out.kpiC2 = Math.round(r2.cum);   // 延奏 60% + C2 80%
+      var r2 = runSimulation(rowsC2);  out.c2 = dmgAt(r2, 1);   out.kpiC2 = Math.round(r2.cum);   // 延奏 60% + C2 80%
       cfg.mode = '声骸';
-      var r3 = runSimulation(rows);    out.otherMode = dmgFirst(r3);   // 声骸模态 → 两条都不给
+      var r3 = runSimulation(rowsSh);  out.otherMode = dmgFirst(r3);   // 声骸模态 → 两条都不给
       cfg.mode = '霜渐'; cfg.chain = 0;
       var r4 = runSimulation(rowsNoLs); out.baseBack = dmgFirst(r4);
       cfg.chain = bakChain; cfg.mode = bakMode;
@@ -10696,16 +10724,16 @@ export async function runAll() {
       return JSON.stringify(out);
     })()`));
     const near = (a, b) => Math.abs(a - b) < 1e-6;
-    const r60 = o.yy / o.base, r140 = o.c2 / o.base;
-    c323 = near(r60, 1.6) && near(r140, 2.4) && near(o.otherMode, o.base)
-      && o.kpiBase === o.kpiYy && o.kpiYy === o.kpiC2
+    const r60 = o.yy / o.base, r140 = o.c2 / o.c2Base;
+    c323 = near(r60, 1.6) && near(r140, 1.5) && near(o.otherMode, o.base)
+      && o.kpiBase === o.kpiYy && o.kpiC2Base === o.kpiC2
       && near(o.baseBack, o.base)
       && o.buffIds.indexOf('ls_yy_gndeep') >= 0 && o.buffIds.indexOf('ls_c2_gndeep') >= 0;
     n323 = "霜渐单次附加本体伤害：无人加成 " + o.base.toFixed(6)
       + "｜洛瑟菈延奏【蒙太奇】+60% → ×" + r60.toFixed(4)
-      + "｜再叠 C2 酣睡的月光 +80% → ×" + r140.toFixed(4) + "（1.6+0.8 加算 ✓）"
+      + "｜再叠 C2 酣睡的月光 +80% → 同轴链2/链1 = ×" + r140.toFixed(4) + "（2.4/1.6，加算 ✓；链1 读数 " + o.c2Base.toFixed(6) + "）"
       + "｜切到声骸模态 → ×" + (o.otherMode / o.base).toFixed(4) + "（两条都不给 ✓）"
-      + "｜直伤 KPI 三种情形一位不动 " + o.kpiBase + "/" + o.kpiYy + "/" + o.kpiC2
+      + "｜直伤 KPI 一位不动 " + o.kpiBase + "/" + o.kpiYy + "（延奏臂）、" + o.kpiC2Base + "/" + o.kpiC2 + "（链0/链2 同轴）"
       + "｜生效条目 " + o.buffIds.join(",");
   } catch (e) { n323 = String(e.message); }
   add("C323", "洛瑟菈霜渐加深落点(60%/80%)", c323, n323);
@@ -21060,7 +21088,11 @@ ${INJ}
       // ★ parallel/ls（C671）：`洛瑟菈.rules[0]` 是共鸣解放·历历在目的**本体**（0 链就有胶卷/变焦，
       //   不能挂链门）；它同时把 `res.c2win` 置 1 = 2 链【酣睡的月光】的恢复点，`why` 因此点了「2 链」。
       //   门在消费侧：两条 C2 条目自己带 `chain:2` + `resGate:{res:"c2win",min:1}`。登记 = 说明，不是放宽。
-      ["洛瑟菈", 0, 2],
+      // ★ parallel/ls2（C673）：`rules[0]` 的 why 不再自称「2 链」（状态机改写后它只讲追忆与胶卷）；
+      //   新的自称点是 **`rules[3]`**（断舍离退出追忆 ⇒ 保留 30 秒，why 点了「2 链【酣睡的月光】」），
+      //   它**不挂** `chainMin`：2 链的链门搬到了 `stack.c2eff.buff[].if` 的 `chain >= 2`（同一句话的
+      //   唯一出处，两条窗共用一格）。登记 = 说明「门在别处」，不是放宽。
+      ["洛瑟菈", 3, 2],
     ];
     const found = JSON.parse(run(`(function(){
       var S = window.DATA_STATES || {}, out = [];
@@ -25673,7 +25705,9 @@ ${INJ}
     const shape515 = sh515.hasFail && sh515.hasWho && sh515.hasLive && srcOk515 && p5bOK515 && p5cOK515 && stOK515
       // ★ parallel/ls（C671）：洛瑟菈 2 链【酣睡的月光】两条也挂 `resGate`（`c2win` 存续门）⇒ 全库 4 条、逐条点名，
       //   「只有这两条用它」改成「只有这四条用它」——仍是**精确清单**，不是放宽。
-      && JSON.stringify(sh515.gateBuffs.slice().sort()) === JSON.stringify([XL5, XLC5, "ls_c2_gndeep", "ls_c2_skl"].sort());
+      // ★ parallel/ls2（C673）：2 链两条改成 `stack.c2eff.buff[]` 的 `if`（存在性由 `stackStep` 每事件重判），
+      //   `resGate` 只剩 xlls 那两条 ⇒ 精确清单回到 **2 条**（不是放宽：另两条换了机制，不再走这个门）。
+      && JSON.stringify(sh515.gateBuffs.slice().sort()) === JSON.stringify([XL5, XLC5].sort());
     // ---- ② 判据三态（直调 isActive）----
     const tri515 = JSON.parse(run(`(function(){
       var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === ${JSON.stringify(XL5)}; })[0];
@@ -25789,7 +25823,7 @@ ${INJ}
     n515 = `①形状：源码唯一出处=${srcOk515}（resGateFail/stateWhoOf/isActive 调用/stackLive/_liveN/resOf 接线 7 处全在）、`
       + `p5b=${JSON.stringify(sh515.p5b && { id: sh515.p5b.id, wear: sh515.p5b.wear, resGate: sh515.p5b.resGate, skill: sh515.p5b.skill, dur: sh515.p5b.dur })}=${p5bOK515}、`
       + `p5c=${JSON.stringify(sh515.p5c && { wear: sh515.p5c.wear, resGate: sh515.p5c.resGate, skill: sh515.p5c.skill })}=${p5cOK515}、`
-      + `落雪状态机在通用块 ${JSON.stringify(sh515.gen && { id: sh515.gen.id, whenSet: sh515.gen.whenSet, rules: sh515.gen.rules })}（max1/15s/refresh + luoxueIcd init -99，v482 迁移）=${stOK515}、三原角色副本已删=${["luo", "fei", "sui"].every((k) => sh515[k].stack.indexOf("落雪") < 0 && !sh515[k].icd)}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（须正好 2 条）`
+      + `落雪状态机在通用块 ${JSON.stringify(sh515.gen && { id: sh515.gen.id, whenSet: sh515.gen.whenSet, rules: sh515.gen.rules })}（max1/15s/refresh + luoxueIcd init -99，v482 迁移）=${stOK515}、三原角色副本已删=${["luo", "fei", "sui"].every((k) => sh515[k].stack.indexOf("落雪") < 0 && !sh515[k].icd)}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（须正好 2 条 = xlls 两半）`
       + `｜②三态：状态1→${tri515.on1}／状态0→${tri515.off0}（${tri515.off0why}）／不给 resOf→${tri515.miss} 且 __RESGATE_MISS=${JSON.stringify(tri515.missLog)}`
       + `；主语 wear→${tri515.whoWear}／chainOf→${tri515.whoNamed}／who:"caster"→${tri515.whoCaster}`
       + `｜③数字档（echoPath 面板）：critExp 逐行 ${[0, 1, 2, 3, 4, 5].map((i) => H2(g3, i).critExp).map((v) => (+v).toFixed(4)).join("/")}`
@@ -42122,12 +42156,19 @@ let c548 = false, n548 = "";
       var S = DATA_STATES['洛瑟菈'];
       var B = {}, ls = BUFFS.filter(function(b){ return ['ls_yy_gndeep','ls_gy_res','ls_gy_skl','ls_c2_gndeep','ls_c2_skl','ls_jiao_cdm'].indexOf(b.id) >= 0; });
       ls.forEach(function(b){ B[b.id] = { dur:b.dur, onlyMode:b.onlyMode || '', modeWin:!!b.modeWin }; });
+      // ★ parallel/ls2（C673）：2 链两条已从静态表搬进 stack.c2eff.buff[]（存在性由 if 每事件重判）——
+      //   静态表里**必须一条都没有**（否则会与 stack 侧双算），stack 侧要能读到 zone/per/if。
+      var CB = {};
+      (((S.stack || {}).c2eff || {}).buff || []).forEach(function(b){
+        CB[b.id] = { zone:b.zone, per:b.per, iff:String(b.if || ''), modeWin:!!b.modeWin, team:!!b.team };
+      });
       return JSON.stringify({
         juanMode: S.stack.juan.mode, jiaoMode: S.stack.jiao.mode,
         tl: typeof modeTLInit === 'function' && typeof modeTLEnd === 'function' && typeof modeTLCursor === 'function'
           && typeof modeAt === 'function' && typeof modeBefore === 'function',
         modeOfChrArity: modeOfChr.length,
-        buffs: B,
+        buffs: B, c2: CB,
+        c2Static: BUFFS.filter(function(b){ return b.id === 'ls_c2_gndeep' || b.id === 'ls_c2_skl'; }).length,
         winInEngine: String(Mech.eventStep).indexOf('modeWin') >= 0 && String(Mech.eventStep).indexOf('spec.mode') >= 0
       });`);
     const behavior667 = probe667(`
@@ -42203,8 +42244,15 @@ let c548 = false, n548 = "";
       && shape667.buffs.ls_yy_gndeep && shape667.buffs.ls_yy_gndeep.modeWin === true
       && shape667.buffs.ls_gy_res && shape667.buffs.ls_gy_res.modeWin === true
       && shape667.buffs.ls_gy_skl && shape667.buffs.ls_gy_skl.modeWin === true
-      && shape667.buffs.ls_c2_gndeep && shape667.buffs.ls_c2_gndeep.modeWin === false
-      && shape667.buffs.ls_c2_skl && shape667.buffs.ls_c2_skl.modeWin === false;
+      // ★ parallel/ls2（C673）：2 链两条改由 `stack.c2eff.buff[]` 承载 ⇒ 静态表 0 条（不许双算），
+      //   stack 侧 id/zone/`if` 三件逐字（`if` 里既有模态门也有「追忆 或 保留期内」）。
+      && shape667.c2Static === 0
+      && shape667.c2.ls_c2_gndeep && shape667.c2.ls_c2_gndeep.zone === "effectdeep"
+      && shape667.c2.ls_c2_gndeep.iff.indexOf("mode === '霜渐'") >= 0
+      && shape667.c2.ls_c2_gndeep.iff.indexOf("res.recall >= 1 || t <= res.keepAt") >= 0
+      && shape667.c2.ls_c2_skl && shape667.c2.ls_c2_skl.zone === "skill" && shape667.c2.ls_c2_skl.team === true
+      && shape667.c2.ls_c2_skl.iff.indexOf("mode === '声骸'") >= 0
+      && shape667.c2.ls_c2_skl.iff.indexOf("res.recall >= 1 || t <= res.keepAt") >= 0;
     const tlOk667 = JSON.stringify(b667.tl) === JSON.stringify(["霜渐", "霜渐", "声骸", "声骸", "霜渐", "霜渐", "霜渐", "霜渐"])
       && JSON.stringify(b667.tlBefore) === JSON.stringify(["霜渐", "声骸", "霜渐"])
       && JSON.stringify(b667.tlCursor) === JSON.stringify(["声骸", "声骸"])
@@ -42232,7 +42280,8 @@ let c548 = false, n548 = "";
     n667 = "①声明 胶卷.mode=" + shape667.juanMode + "/变焦.mode=" + shape667.jiaoMode
       + "、时间线函数=" + shape667.tl + "、modeOfChr 可选 t=" + (shape667.modeOfChrArity >= 2)
       + "、modeWin=" + JSON.stringify([shape667.buffs.ls_yy_gndeep.modeWin, shape667.buffs.ls_gy_res.modeWin,
-        shape667.buffs.ls_gy_skl.modeWin, shape667.buffs.ls_c2_gndeep.modeWin, shape667.buffs.ls_c2_skl.modeWin])
+        shape667.buffs.ls_gy_skl.modeWin])
+      + "、2 链静态条数=" + shape667.c2Static + "（须 0）/ stack 侧=" + JSON.stringify(shape667.c2)
       + "、引擎读声明=" + shape667.winInEngine
       + "｜②时间线 0/1.999/2/3.999/4/5.9/6/99 = " + JSON.stringify(b667.tl)
       + "、before 2/4/7 = " + JSON.stringify(b667.tlBefore) + "、游标 3 = " + JSON.stringify(b667.tlCursor)
@@ -42670,16 +42719,22 @@ let c548 = false, n548 = "";
     const shape671 = probe671(`
       var S = DATA_STATES['洛瑟菈'] || {};
       var rs = (S.rules || []).filter(function(r){ return r.on === 'modeSwitch'; });
+      var a21 = (S.rules || []).filter(function(r){ return r.on === 'hit' && r.when && r.when.skill === 'a21'; });
+      var a41 = (S.rules || []).filter(function(r){ return r.on === 'hit' && r.when && r.when.skill === 'a41'; });
       var B = {};
-      (window.DATA_BUFFS || []).forEach(function(b){ if (b.id === 'ls_c2_gndeep' || b.id === 'ls_c2_skl' || b.id === 'ls_gy_skl' || b.id === 'ls_gy_res') B[b.id] = b; });
+      (window.DATA_BUFFS || []).forEach(function(b){ if (b.id === 'ls_gy_skl' || b.id === 'ls_gy_res') B[b.id] = b; });
+      var CB = {};
+      (((S.stack || {}).c2eff || {}).buff || []).forEach(function(b){ CB[b.id] = { zone:b.zone, per:b.per, iff:String(b.if||''), team:!!b.team, type:b.type||null, effect:b.effect||null }; });
       return JSON.stringify({
         juanMode: S.stack.juan.mode, jiaoMode: S.stack.jiao.mode,
-        c2winRes: S.res.c2win || null, c2winStk: S.stack.c2win || null,
+        recall: S.res.recall || null, keepAt: S.res.keepAt || null, c2eff: S.res.c2eff || null,
+        c2effStk: S.stack.c2eff || null,
+        c2Static: (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ls_c2_gndeep' || b.id === 'ls_c2_skl'; }).map(function(b){ return b.id; }),
+        c2: CB,
         rules: rs.map(function(r){ return { chainMin:r.chainMin, if:r.if, set:r.set, buff:r.buff, when:r.when }; }),
-        gates: { gndeep: (B.ls_c2_gndeep||{}).resGate || null, skl: (B.ls_c2_skl||{}).resGate || null,
-                 onlyMode: [(B.ls_c2_gndeep||{}).onlyMode, (B.ls_c2_skl||{}).onlyMode],
-                 team: [(B.ls_c2_skl||{}).scope, (B.ls_gy_skl||{}).scope, (B.ls_gy_res||{}).scope],
-                 a21set: ((S.rules||[])[0]||{}).set || null },
+        a21Set: a21.map(function(r){ return r.set; }),
+        a41: a41.map(function(r){ return { if:r.if, set:r.set }; }),
+        gates: { team: [(B.ls_gy_skl||{}).scope, (B.ls_gy_res||{}).scope, (B.ls_gy_skl||{}).onlyMode, (B.ls_gy_res||{}).onlyMode] },
         fnVars: 0,
         srcGate: (function(){
           var a = String(Engine.Buff.isActive), b = String(Engine.Damage.hit), c = String(Mech.eventStep);
@@ -42714,7 +42769,7 @@ let c548 = false, n548 = "";
       var ghost = sim([ mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), sw(5,'霜渐'), mk(6,'洛瑟菈','a41') ]);
       o.ghost = { wins: win(ghost), at6: ls(ids(ghost,'洛瑟菈','a41')), log: ghost.log };
       cfg('洛瑟菈', '霜渐', 2);
-      o.own = { wins: win(sim([ mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21') ])) };
+      o.own = { wins: win(sim([ mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(1.5,'洛瑟菈','a21'), mk(2,'洛瑟菈','a41') ])) };
       //   直调判定：同一条目在「本模态」开窗、「异模态」不开窗
       o.gate = (function(){
         var b = { id: 'zz_gate_probe', chr: '洛瑟菈', skill: '延1', dur: 30, zone: 'dmg', value: 0.01, onlyMode: '霜渐' };
@@ -42737,14 +42792,16 @@ let c548 = false, n548 = "";
         keepIds: ls(ids(keep,'洛瑟菈','a41')), cutIds: ls(ids(cut,'洛瑟菈','a41')), sameIds: ls(ids(same,'洛瑟菈','a41')),
         cutLog: cut.log, keepHits: keep.hits.length, cutHits: cut.hits.length };
 
-      // ---- ④ 2 链存续：撤窗 → 切回不复活 → a21 恢复 ----
+      // ---- ④ 2 链存续（★ C673 真状态机）：没有 a21 就没有 2 链 → a21 进入追忆 → a41 退出（保留 30s）
+      //      → 切模态作废（切回不复活）→ 再放 a21 才恢复 ----
       var c2a = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), mk(3,'洛瑟菈','a41') ]);
       var c2b = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'洛瑟菈','a41') ]);
       var c2c = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(4.5,'洛瑟菈','a21'), mk(5,'洛瑟菈','a41') ]);
-      o.c2 = { before: ls(ids(sim([ mk(0,'洛瑟菈','a41') ]),'洛瑟菈','a41')),
-        afterSwitch: { ids: ls(ids(c2a,'洛瑟菈','a41')), c2win: c2a.mech.c2win, wins: win(c2a) },
-        backNoRevive: { ids: ls(ids(c2b,'洛瑟菈','a41')), c2win: c2b.mech.c2win, wins: win(c2b) },
-        reA21: { ids: ls(ids(c2c,'洛瑟菈','a41')), c2win: c2c.mech.c2win } };
+      o.c2 = { noRecall: ls(ids(sim([ mk(1,'洛瑟菈','a41') ]),'洛瑟菈','a41')),
+        before: ls(ids(sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41') ]),'洛瑟菈','a41')),
+        afterSwitch: { ids: ls(ids(c2a,'洛瑟菈','a41')), recall: c2a.mech.recall, keepAt: c2a.mech.keepAt, wins: win(c2a) },
+        backNoRevive: { ids: ls(ids(c2b,'洛瑟菈','a41')), recall: c2b.mech.recall, keepAt: c2b.mech.keepAt, wins: win(c2b) },
+        reA21: { ids: ls(ids(c2c,'洛瑟菈','a41')), recall: c2c.mech.recall, keepAt: c2c.mech.keepAt } };
 
       // ---- ⑤ 团队模态条目按**归属者**模态判（G2）----
       cfg('洛瑟菈', '霜渐', 2); cfg('绯雪', null, 6);
@@ -42762,16 +42819,18 @@ let c548 = false, n548 = "";
       var s1 = sim([ mk(0,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), sw(4,'霜渐'), sw(6,'声骸'), mk(8,'西格莉卡','a11'), mk(10,'西格莉卡','a11') ]);
       o.teamSh = { keepIds: ls(ids(s0,'西格莉卡','a11')), cutIds: ls(ids(s1,'西格莉卡','a11')),
         ratio: (hit(s0,'西格莉卡','a11')||[])[3] / (hit(s1,'西格莉卡','a11')||[])[3] };
-      var sk2 = BR.filter(function(b){ return b.id === 'ls_c2_skl'; })[0], bakScope2 = sk2.scope;
-      try { delete sk2.scope; var s2 = sim([ mk(0,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(8,'西格莉卡','a11') ]); }
-      finally { if (bakScope2 === undefined) delete sk2.scope; else sk2.scope = bakScope2; }
+      var CBk = (((DATA_STATES['洛瑟菈'].stack || {}).c2eff || {}).buff || []);
+      var sk2 = CBk.filter(function(b){ return b.id === 'ls_c2_skl'; })[0], bakTeam2 = sk2 && sk2.team;
+      try { if (sk2) delete sk2.team; var s2 = sim([ mk(0,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(8,'西格莉卡','a11') ]); }
+      finally { if (sk2) { if (bakTeam2 === undefined) delete sk2.team; else sk2.team = bakTeam2; } }
       o.teamSh.revIds = ls(ids(s2,'西格莉卡','a11'));
 
       // ---- ⑥ 同模态切换：层数/窗/c2win/KPI 全不动（与无事件轴逐位相同）----
       cfg('洛瑟菈', '霜渐', 2);
       var q0 = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(3,'洛瑟菈','a41') ]);
       var q1 = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'霜渐'), mk(3,'洛瑟菈','a41') ]);
-      o.same = { cum: [q0.cum, q1.cum], juan: [q0.mech.juan, q1.mech.juan], c2win: [q0.mech.c2win, q1.mech.c2win],
+      o.same = { cum: [q0.cum, q1.cum], juan: [q0.mech.juan, q1.mech.juan], recall: [q0.mech.recall, q1.mech.recall],
+        keepAt: [q0.mech.keepAt, q1.mech.keepAt],
         wins: [win(q0).sort(), win(q1).sort()], log: q1.log };
       cfg('洛瑟菈', '霜渐', 0);
       var j0 = sim([ mk(0,'洛瑟菈','a21'), mk(3,'洛瑟菈','a21') ]);
@@ -42781,25 +42840,27 @@ let c548 = false, n548 = "";
       // ---- ⑦ 反向自证（现场改坏 → 必须变 → 逐位还原）----
       cfg('洛瑟菈', '霜渐', 2);   // ★ ⑥ 的 j0/j1 臂把链临时调到 0 ⇒ 这里必须先复位（否则 2 链条目被 chain 门挡住，反向臂全是空账）
       var S = DATA_STATES['洛瑟菈'], bakRules = S.rules.slice(), rule = (S.rules||[]).filter(function(r){ return r.on === 'modeSwitch'; })[0] || { if: 'MISSING' };
+      var CBK = (((S.stack || {}).c2eff || {}).buff || []), g2 = CBK.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0];
+      var bakGate = g2 && g2.if;
       try {
         S.rules = bakRules.filter(function(r){ return r !== rule; });
-        o.revRule = { c2win: sim([ mk(0,'洛瑟菈','a21'), sw(2,'声骸') ]).mech.c2win,
+        o.revRule = { recall: sim([ mk(0,'洛瑟菈','a21'), sw(2,'声骸') ]).mech.recall,
           backIds: ls(ids(sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'洛瑟菈','a41') ]),'洛瑟菈','a41')) };
       } finally { S.rules = bakRules; }
-      var g2 = BR.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0], bakGate = g2.resGate;
+      //   ★ C673：原 resGate 那发反向改成「摘掉 stack.c2eff.buff[].if」—— 它就是新的存在性判据
       try {
-        delete g2.resGate;
+        if (g2) delete g2.if;
         o.revGate = { backIds: ls(ids(sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'洛瑟菈','a41') ]),'洛瑟菈','a41')) };
-      } finally { if (bakGate === undefined) delete g2.resGate; else g2.resGate = bakGate; }
+      } finally { if (g2) { if (bakGate === undefined) delete g2.if; else g2.if = bakGate; } }
       var bakIf = rule.if;
       try {
         rule.if = 'true';
-        o.revIf = { c2win: sim([ mk(0,'洛瑟菈','a21'), sw(2,'霜渐') ]).mech.c2win };
+        o.revIf = { recall: sim([ mk(0,'洛瑟菈','a21'), sw(2,'霜渐') ]).mech.recall };
       } finally { rule.if = bakIf; }
-      o.back = { c2win: sim([ mk(0,'洛瑟菈','a21'), sw(2,'声骸') ]).mech.c2win,
+      o.back = { recall: sim([ mk(0,'洛瑟菈','a21'), sw(2,'声骸') ]).mech.recall,
         cum: sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), mk(3,'洛瑟菈','a41') ]).cum,
         restored: (DATA_STATES['洛瑟菈'].rules || []).indexOf(rule) >= 0 && rule.if === bakIf
-          && !!(BR.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0] || {}).resGate
+          && !!(CBK.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0] || {}).if
           && !!(BR.filter(function(b){ return b.id === 'ls_gy_res'; })[0] || {}).scope,
         missC2: (window.__RESGATE_MISS || []).filter(function(x){ return x.indexOf('ls_c2_') === 0; }) };
       return JSON.stringify(o);`);
@@ -42812,21 +42873,27 @@ let c548 = false, n548 = "";
     const src671 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const fnOk671 = src671.indexOf("evFromMode=env.evFromMode||''") >= 0
       && src671.indexOf("evRealSwitch=!!env.evRealSwitch") >= 0;
-    //  ① 形状
+    //  ① 形状（★ parallel/ls2（C673）：2 链两条改由 `stack.c2eff.buff[]` 承载，判据随之换载体、不放宽）
     const shapeOk671 = shape671.juanMode === "霜渐" && shape671.jiaoMode === "声骸"
-      && shape671.c2winRes && shape671.c2winRes.init === 1 && shape671.c2winRes.max === 1
-      && shape671.c2winStk && String(shape671.c2winStk.decay) === "none"
+      && shape671.recall && shape671.recall.init === 0 && shape671.recall.max === 1
+      && shape671.keepAt && shape671.keepAt.init === -99
+      && shape671.c2eff && shape671.c2eff.init === 1 && shape671.c2eff.max === 1
+      && shape671.c2effStk && String(shape671.c2effStk.decay) === "none"
+      && JSON.stringify(shape671.c2Static) === JSON.stringify([])          // 静态表 0 条（不许双算）
+      && shape671.c2.ls_c2_gndeep && shape671.c2.ls_c2_gndeep.zone === "effectdeep"
+      && shape671.c2.ls_c2_gndeep.iff === "chain >= 2 && mode === '霜渐' && (res.recall >= 1 || t <= res.keepAt)"
+      && shape671.c2.ls_c2_skl && shape671.c2.ls_c2_skl.zone === "skill" && shape671.c2.ls_c2_skl.team === true
+      && shape671.c2.ls_c2_skl.iff === "chain >= 2 && mode === '声骸' && (res.recall >= 1 || t <= res.keepAt)"
       && shape671.rules.length === 1 && shape671.rules[0].chainMin === 2 && shape671.rules[0].if === "evRealSwitch"
-      && JSON.stringify(shape671.rules[0].set) === JSON.stringify({ c2win: 0 })
+      && JSON.stringify(shape671.rules[0].set) === JSON.stringify({ recall: 0, keepAt: -99 })
       && (shape671.rules[0].buff || []).length === 2
       && shape671.rules[0].buff.every(function (x) { return x.off === true; })
       && has(shape671.rules[0].buff.map(function (x) { return x.id; }), "ls_c2_gndeep")
       && has(shape671.rules[0].buff.map(function (x) { return x.id; }), "ls_c2_skl")
-      && JSON.stringify(shape671.gates.gndeep) === JSON.stringify({ res: "c2win", min: 1 })
-      && JSON.stringify(shape671.gates.skl) === JSON.stringify({ res: "c2win", min: 1 })
-      && JSON.stringify(shape671.gates.onlyMode) === JSON.stringify(["霜渐", "声骸"])
-      && JSON.stringify(shape671.gates.team) === JSON.stringify(["team", "team", "team"])
-      && JSON.stringify(shape671.gates.a21set) === JSON.stringify({ c2win: 1 })
+      && JSON.stringify(shape671.a21Set) === JSON.stringify([{ recall: 1, keepAt: -99, c2eff: 1 }])
+      && JSON.stringify(shape671.a41) === JSON.stringify([{ if: "res.recall >= 1", set: { recall: 0, keepAt: "t + 30" } }])
+      //  三扇 30 秒窗（蒙太奇霜渐半边 / 慢镜头两半）仍是静态 `modeWin:true` + `scope:"team"`，一字未动
+      && JSON.stringify(shape671.gates.team) === JSON.stringify(["team", "team", "声骸", "霜渐"])
       && shape671.srcGate.writeGate && shape671.srcGate.ownerMode && shape671.srcGate.ownerWin && shape671.srcGate.evExtra
       && fnOk671;
     //  ② 开窗门
@@ -42842,12 +42909,15 @@ let c548 = false, n548 = "";
       && JSON.stringify(b671.arms.sameIds.sort()) === JSON.stringify(b671.arms.keepIds.sort())
       && b671.arms.keepHits === b671.arms.cutHits                       // 事件行不产生命中
       && has(b671.arms.cutLog[0][4], "ls_yy_gndeep") && has(b671.arms.cutLog[0][4], "ls_gy_res");
-    //  ④ 2 链存续
-    const c2Ok671 = has(b671.c2.before, "ls_c2_gndeep")
-      && !has(b671.c2.afterSwitch.ids, "ls_c2_gndeep") && b671.c2.afterSwitch.c2win === 0
+    //  ④ 2 链存续（★ C673：判据从 `c2win` 旗标换成「追忆/保留」两状态 + 窗的存在性）
+    const c2Ok671 = !has(b671.c2.noRecall, "ls_c2_gndeep") && has(b671.c2.before, "ls_c2_gndeep")
+      && !has(b671.c2.afterSwitch.ids, "ls_c2_gndeep") && b671.c2.afterSwitch.recall === 0 && b671.c2.afterSwitch.keepAt === -99
       && !has(b671.c2.afterSwitch.wins, "ls_c2_gndeep")
-      && !has(b671.c2.backNoRevive.ids, "ls_c2_gndeep") && b671.c2.backNoRevive.c2win === 0
-      && has(b671.c2.reA21.ids, "ls_c2_gndeep") && b671.c2.reA21.c2win === 1;
+      && !has(b671.c2.backNoRevive.ids, "ls_c2_gndeep") && b671.c2.backNoRevive.recall === 0 && b671.c2.backNoRevive.keepAt === -99
+      && has(b671.c2.reA21.ids, "ls_c2_gndeep")
+      //   重放那一臂的最后一条是 a41（再次退出追忆）⇒ recall 又回 0、keepAt = 5 + 30 = 35（保留期从**最后一次**
+      //   退出追忆起算；再次 a41 不会续窗，这一步的判据在 C673 ④）
+      && b671.c2.reA21.recall === 0 && b671.c2.reA21.keepAt === 35;
     //  ⑤ 团队条目
     const teamOk671 = has(b671.teamSj.ids, "ls_gy_res") && b671.teamSj.ratio > 1.05
       && !has(b671.teamSj.rev.ids, "ls_gy_res") && near(b671.teamSj.rev.ratio, 1, 1e-9)
@@ -42856,38 +42926,41 @@ let c548 = false, n548 = "";
       && has(b671.teamSh.revIds, "ls_gy_skl") && !has(b671.teamSh.revIds, "ls_c2_skl");
     //  ⑥ 同模态
     const sameOk671 = near(b671.same.cum[0], b671.same.cum[1]) && b671.same.juan[0] === b671.same.juan[1]
-      && b671.same.c2win[0] === 1 && b671.same.c2win[1] === 1
+      && b671.same.recall[0] === 0 && b671.same.recall[1] === 0
+      && near(b671.same.keepAt[0], b671.same.keepAt[1], 1e-9)
       && JSON.stringify(b671.same.wins[0]) === JSON.stringify(b671.same.wins[1])
       && b671.sameJuan[0] === 8 && b671.sameJuan[1] === 8;
-    //  ⑦ 反向
-    const revOk671 = b671.revRule.c2win === 1 && has(b671.revRule.backIds, "ls_c2_gndeep")
+    //  ⑦ 反向（★ C673：`c2win` → `recall`；`resGate` → `stack.c2eff.buff[].if`）
+    const revOk671 = b671.revRule.recall === 1 && has(b671.revRule.backIds, "ls_c2_gndeep")
       && has(b671.revGate.backIds, "ls_c2_gndeep")
-      && b671.revIf.c2win === 0
-      && b671.back.c2win === 0 && b671.back.restored === true
+      && b671.revIf.recall === 0
+      && b671.back.recall === 0 && b671.back.restored === true
       && (b671.back.missC2 || []).length === 0;
     c671 = shapeOk671 && ghostOk671 && armsOk671 && c2Ok671 && teamOk671 && sameOk671 && revOk671;
     n671 = "分组[形状/开窗门/三臂/2链/团队/同模态/反向]=" + JSON.stringify([shapeOk671, ghostOk671, armsOk671, c2Ok671, teamOk671, sameOk671, revOk671])
       + "｜①胶卷.mode/变焦.mode=" + shape671.juanMode + "/" + shape671.jiaoMode
-      + "、c2win init/max=" + (shape671.c2winRes && shape671.c2winRes.init) + "/" + (shape671.c2winRes && shape671.c2winRes.max)
-      + "、" + (shape671.c2winStk && shape671.c2winStk.decay) + "、modeSwitch 规则=" + JSON.stringify(shape671.rules)
-      + "、resGate=" + JSON.stringify([shape671.gates.gndeep, shape671.gates.skl]) + "、team=" + JSON.stringify(shape671.gates.team)
+      + "、recall init=" + (shape671.recall && shape671.recall.init) + "、keepAt init=" + (shape671.keepAt && shape671.keepAt.init)
+      + "、c2eff init=" + (shape671.c2eff && shape671.c2eff.init) + "/" + (shape671.c2effStk && shape671.c2effStk.decay)
+      + "、2 链静态条数=" + shape671.c2Static.length + "、stack 侧=" + JSON.stringify(shape671.c2)
+      + "、modeSwitch 规则=" + JSON.stringify(shape671.rules) + "、a21/a41=" + JSON.stringify([shape671.a21Set, shape671.a41])
+      + "、team/onlyMode=" + JSON.stringify(shape671.gates.team)
       + "、源码锚=" + JSON.stringify(shape671.srcGate)
       + "｜②幽灵窗 声骸施放后窗=" + JSON.stringify(b671.ghost.wins) + "、切霜渐后=" + JSON.stringify(b671.ghost.at6)
       + "；同轴霜渐施放=" + JSON.stringify(b671.own.wins) + "；直调 本模态/异模态=" + JSON.stringify(b671.gate)
       + "｜③keep/cut/same 累计=" + [b671.arms.keepCum.toFixed(3), b671.arms.cutCum.toFixed(3), b671.arms.sameCum.toFixed(3)].join("/")
       + "、cut 末拍 ids=" + JSON.stringify(b671.arms.cutIds) + "、keep 末拍 ids=" + JSON.stringify(b671.arms.keepIds)
       + "、命中数 " + b671.arms.keepHits + "/" + b671.arms.cutHits
-      + "｜④2链 before/切走/切回/重放=" + JSON.stringify([b671.c2.before, b671.c2.afterSwitch.ids, b671.c2.backNoRevive.ids, b671.c2.reA21.ids])
-      + "、c2win=" + JSON.stringify([b671.c2.afterSwitch.c2win, b671.c2.backNoRevive.c2win, b671.c2.reA21.c2win])
+      + "｜④2链 无a21/退出追忆/切走/切回/重放=" + JSON.stringify([b671.c2.noRecall, b671.c2.before, b671.c2.afterSwitch.ids, b671.c2.backNoRevive.ids, b671.c2.reA21.ids])
+      + "、recall/keepAt=" + JSON.stringify([b671.c2.afterSwitch.recall, b671.c2.afterSwitch.keepAt, b671.c2.backNoRevive.recall, b671.c2.reA21.recall])
       + "｜⑤霜渐 绯雪 ids/比值=" + JSON.stringify(b671.teamSj.ids) + "/" + b671.teamSj.ratio.toFixed(6)
       + "（摘 team=" + JSON.stringify(b671.teamSj.rev.ids) + "/" + b671.teamSj.rev.ratio.toFixed(6) + "）"
       + "；声骸 keep ids/比值=" + JSON.stringify(b671.teamSh.keepIds) + "/" + b671.teamSh.ratio.toFixed(6)
       + "、cut ids=" + JSON.stringify(b671.teamSh.cutIds) + "、摘 c2_skl team 后=" + JSON.stringify(b671.teamSh.revIds)
       + "｜⑥同模态 累计=" + b671.same.cum.map(function(x){ return x.toFixed(3); }).join("/")
-      + "、胶卷=" + JSON.stringify(b671.sameJuan) + "、c2win=" + JSON.stringify(b671.same.c2win)
-      + "｜⑦摘规则 c2win/切回 ids=" + b671.revRule.c2win + "/" + JSON.stringify(b671.revRule.backIds)
-      + "、摘 resGate 切回 ids=" + JSON.stringify(b671.revGate.backIds)
-      + "、if 放宽后同模态 c2win=" + b671.revIf.c2win
+      + "、胶卷=" + JSON.stringify(b671.sameJuan) + "、recall=" + JSON.stringify(b671.same.recall)
+      + "｜⑦摘规则 recall/切回 ids=" + b671.revRule.recall + "/" + JSON.stringify(b671.revRule.backIds)
+      + "、摘 buff.if 切回 ids=" + JSON.stringify(b671.revGate.backIds)
+      + "、if 放宽后同模态 recall=" + b671.revIf.recall
       + "、还原=" + b671.back.restored + "、resGate 读不到账=" + JSON.stringify(b671.back.missC2);
   } catch (e) { n671 = "ERR " + e.message; }
   add("C671", "洛瑟菈切模态窗口生命周期(开窗门/三臂/2链存续/团队归属/同模态/反向)", c671, n671);
@@ -43000,7 +43073,10 @@ let c548 = false, n548 = "";
       return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
     });
     const rebaselined = Array.isArray(fixture.rebaselined) ? fixture.rebaselined : [];
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 3 && rebaselined.every((r) => {
+    // ★ parallel/ls2（C673）：重录段 3 → **5**——洛瑟菈 @3/@6 两条轴进 2 链追忆状态机后账本少一条
+    //   `ls_c2_gndeep`（纯账本：累计与行数逐位相同，见 fixture 里两条 `why`）。判据形状一字未改：
+    //   每条仍要求 `fpFrom ≠ fpTo` 且当前值**恰等于**重录值，其余 232 段严格相等。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 5 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -43239,6 +43315,239 @@ let c548 = false, n548 = "";
       + "｜⑤摘 write hg/energy=" + [b.revOff.hg.v,b.revOff.energy['丹瑾']] + "、还原=" + b.restored + "、矩阵 add/field 拒绝=" + revOk;
   } catch (e) { n675 = "ERR " + e.stack; }
   add("C675", "事件write/addEnergy(切模态回能/lockOn目标/damaged资源/异目标/反向)", c675, n675);
+
+  //  C673 · parallel/ls2：**洛瑟菈「追忆状态机 + 蒙太奇声骸半边 + a11/a41 动态伤害类型」**
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1109.json`）：
+  //    · skill[3]【历历在目】：「造成冷凝伤害并**进入【追忆状态】**…施放【断舍离】后，**退出【追忆状态】**。」
+  //      同段两处「·处于共鸣模态·霜渐时，此次伤害为**普攻伤害**。·处于共鸣模态·声骸时，此次伤害为**声骸技能伤害**。」
+  //    · mingzuo[1]【酣睡的月光】：「追忆状态持续期间，上述效果持续存在。**退出追忆状态后，上述效果保留30秒。**
+  //      洛瑟菈切换模态时，上述效果提前结束。」
+  //    · skill[5]【蒙太奇】：「处于共鸣模态·声骸时，**下一个登场角色声骸技能伤害加深50%，持续14秒**。
+  //      **切换至其他角色或洛瑟菈切换模态时，该效果提前结束。**」
+  //  落地（四条）：
+  //    ① 2 链两条从静态 `DATA_BUFFS` 搬进 `DATA_STATES.洛瑟菈.stack.c2eff.buff[]`（id 一字未改），
+  //       存在性由 `if: "chain >= 2 && mode === '<该半边>' && (res.recall >= 1 || t <= res.keepAt)"` 每事件重判
+  //       ⇒ 追忆中常驻 / 退出后 30 秒 / 到点那一拍即失效（`stackStep` 在 `nowActive` 快照之前）。
+  //    ② 蒙太奇声骸半边 = 新静态条目 `ls_yy_skdeep`（`forNext` + `skilldeep`/`声骸` + `onlyMode` + `modeWin`
+  //       + `offOnLeave:"afterEnter"`）。
+  //    ③ a11/a41 的**伤害类型**随模态：`DATA_MODS` 的 `when:{skills:["a11","a41"], mode:"声骸"}` → `set.types:["声骸"]`
+  //       （`_modMatch` 本批补的 `when.mode` 门，唯一出处 `_modeOf(st)`）。
+  //    ④ 引擎两处通用增强：`_modMatch` 的 `when.mode`、`TL.offOnLeaveStep` 的 `"afterEnter"` 档。
+  //  六组：① 形状/源码锚｜② 追忆状态机（进入/退出/保留边界/再 a41 不续/再 a21 无期限）｜③ 切模态（追忆中/保留中/同模态）
+  //       ④ 蒙太奇声骸半边（14 秒边界/收件人/切人/切模态）｜⑤ 动态伤害类型（声骸 ↔ 霜渐）｜⑥ 反向四发 + 逐位还原。
+  let c673 = false, n673 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng673 = await openEngine();
+    const probe673 = (body) => { eng673.restore(); return JSON.parse(eng673.run(`(function(){ ${body} })()`)); };
+    const shape673 = probe673(`
+      var S = DATA_STATES['洛瑟菈'] || {};
+      var CB = (((S.stack || {}).c2eff || {}).buff || []);
+      var B = {};
+      (window.DATA_BUFFS || []).forEach(function(b){ if (b.id === 'ls_yy_skdeep') B[b.id] = b; });
+      var M = (window.DATA_MODS || []).filter(function(m){ return m.chr === '洛瑟菈'; });
+      var r21 = (S.rules || []).filter(function(r){ return r.when && r.when.skill === 'a21'; })[0] || {};
+      var r41 = (S.rules || []).filter(function(r){ return r.when && r.when.skill === 'a41'; })[0] || {};
+      return JSON.stringify({
+        recall: S.res.recall || null, keepAt: S.res.keepAt || null, c2effRes: S.res.c2eff || null,
+        c2effStk: { decay: (S.stack.c2eff || {}).decay, max: (S.stack.c2eff || {}).max },
+        c2ids: CB.map(function(b){ return b.id; }),
+        c2if: CB.map(function(b){ return String(b.if || ''); }),
+        staticC2: (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ls_c2_gndeep' || b.id === 'ls_c2_skl'; }).length,
+        a21set: r21.set || null, a41: { if: r41.if || null, set: r41.set || null },
+        yySk: B.ls_yy_skdeep ? { zone: B.ls_yy_skdeep.zone, type: B.ls_yy_skdeep.type, value: B.ls_yy_skdeep.value,
+          dur: B.ls_yy_skdeep.dur, forNext: !!B.ls_yy_skdeep.forNext, onlyMode: B.ls_yy_skdeep.onlyMode || null,
+          modeWin: !!B.ls_yy_skdeep.modeWin, offOnLeave: B.ls_yy_skdeep.offOnLeave } : null,
+        mods: M.map(function(m){ return { when: m.when, set: m.set }; })
+      });`);
+    //  `_modMatch` 与 `TL.offOnLeaveStep` 是 IIFE 内部函数 ⇒ 源码锚走 node 侧 fs 读 HTML（与 C671 的 fnOk 同款）
+    const src673 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const srcOk673 = src673.indexOf("if (w.mode && String(w.mode) !== String(_modeOf(st))) return false;") >= 0
+      && src673.indexOf('offOnLeave === "afterEnter"') >= 0
+      && src673.indexOf("if (b.offOnLeave === \"afterEnter\" && !b._enter && onfieldChr && chrSame(b.chr || b.owner, onfieldChr)) continue;") >= 0;
+    //  ---- 行为 ----
+    const b673 = probe673(`
+      ensureChar('洛瑟菈'); ensureChar('绯雪'); ensureChar('西格莉卡');
+      var o = {};
+      function cfg(k, mode, ch){ ECHO_CONFIG[k] = Object.assign({}, ECHO_CONFIG[k] || {}, {chain: ch}); if (mode != null) ECHO_CONFIG[k].mode = mode; }
+      function mk(t, chr, sid){ return {t:t, chr:chr || '洛瑟菈', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function sw(t, m){ return {t:t, chr:'洛瑟菈', event:'modeSwitch', mode:m}; }
+      function sim(rows){
+        window.__EV_LOG = [];
+        var r = runSimulation(rows, null);
+        return { cum:r.cum, eff:r.effTotal, hits:(r.hits||[]).map(function(h){ return [h.t, h.chr, h.sid, h.dmg, (h.detail||{}).types || [], (h.buffIds||[])]; }),
+          buffs:(r.buffs||[]).map(function(b){ return [b.id, b.start, b.end]; }),
+          mech:(r.mech||{})['洛瑟菈'] || {},
+          log:(window.__EV_LOG||[]).map(function(e){ return [e.kind, e.t, e.windows]; }) };
+      }
+      function ls(l){ return (l||[]).filter(function(x){ return String(x).indexOf('ls_') === 0; }); }
+      function hit(s, c, sid){ var a=(s.hits||[]).filter(function(h){ return h[1]===c && h[2]===sid; }); return a.length ? a[a.length-1] : null; }
+      function ids(s, c, sid){ var h=hit(s,c,sid); return h ? h[5] : []; }
+      function idsAt(s, c, sid, tt){ var a=(s.hits||[]).filter(function(h){ return h[1]===c && h[2]===sid && Math.abs(h[0]-tt)<1e-9; }); return a.length ? a[a.length-1][5] : []; }
+      function ty(s, c, sid){ var h=hit(s,c,sid); return h ? h[4] : []; }
+      function win(s){ return (s.buffs||[]).filter(function(b){ return String(b[0]).indexOf('ls_') === 0; }).map(function(b){ return b[0]; }); }
+
+      // ---- ② 追忆状态机 ----
+      cfg('洛瑟菈', '霜渐', 2);
+      o.noA21 = { ids: ls(ids(sim([mk(1,'洛瑟菈','a41')]),'洛瑟菈','a41')), recall: sim([mk(1,'洛瑟菈','a41')]).mech.recall };
+      o.inRecall = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41')]),'洛瑟菈','a41')), recall: sim([mk(0,'洛瑟菈','a21')]).mech.recall };
+      o.keepIn  = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(31,'洛瑟菈','a41')]),'洛瑟菈','a41')), keepAt: sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41')]).mech.keepAt };
+      o.keepOut = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(31.0001,'洛瑟菈','a41')]),'洛瑟菈','a41')) };
+      var sec41 = sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(20,'洛瑟菈','a41'), mk(40,'洛瑟菈','a41')]);
+      o.second41 = { ids: ls(idsAt(sec41,'洛瑟菈','a41',20)), lateIds: ls(idsAt(sec41,'洛瑟菈','a41',40)),
+        keepAt: sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(20,'洛瑟菈','a41')]).mech.keepAt };
+      o.reA21 = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(20,'洛瑟菈','a21'), mk(200,'洛瑟菈','a41')]),'洛瑟菈','a41')),
+        keepAt: sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(20,'洛瑟菈','a21')]).mech.keepAt };
+
+      // ---- ③ 切模态 ----
+      o.cutRecall = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(3,'霜渐'), mk(4,'洛瑟菈','a41')]),'洛瑟菈','a41')) };
+      o.cutKeep = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), mk(3,'洛瑟菈','a41')]),'洛瑟菈','a41')) };
+      o.sameSwitch = { cumSame: sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'霜渐'), mk(3,'洛瑟菈','a41')]).cum,
+        cumNone: sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(3,'洛瑟菈','a41')]).cum };
+
+      // ---- ④ 蒙太奇声骸半边 ----
+      cfg('洛瑟菈', '声骸', 2); cfg('西格莉卡', null, 0); cfg('绯雪', null, 3);
+      var mBase = sim([mk(0.5,'洛瑟菈','延1'), mk(10,'西格莉卡','a11')]);
+      var mIn   = sim([mk(0.5,'洛瑟菈','延1'), mk(14.5,'西格莉卡','a11')]);
+      var mOut  = sim([mk(0.5,'洛瑟菈','延1'), mk(15,'西格莉卡','a11')]);
+      o.montage = { baseIds: ls(ids(mBase,'西格莉卡','a11')), inIds: ls(ids(mIn,'西格莉卡','a11')), outIds: ls(ids(mOut,'西格莉卡','a11')),
+        baseDmg: (hit(mBase,'西格莉卡','a11')||[])[3], outDmg: (hit(mOut,'西格莉卡','a11')||[])[3] };
+      //   收件人登场之前：授权者（洛瑟菈）自己的行**不许**把窗删掉（afterEnter 档）
+      var keepPre = sim([mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(10,'西格莉卡','a11')]);
+      o.montage.preIds = ls(ids(keepPre,'西格莉卡','a11'));
+      //   收件人登场后换人 ⇒ 立刻结束
+      var cutBySwitch = sim([mk(0.5,'洛瑟菈','延1'), mk(2,'西格莉卡','a11'), mk(3,'绯雪','a01'), mk(4,'西格莉卡','a11')]);
+      o.montage.switchIds = ls(ids(cutBySwitch,'西格莉卡','a11'));
+      //   霜渐模态施放延1 ⇒ 声骸半边不建
+      cfg('洛瑟菈', '霜渐', 2);
+      o.montage.sjIds = ls(ids(sim([mk(0.5,'洛瑟菈','延1'), mk(10,'西格莉卡','a11')]),'西格莉卡','a11'));
+      //   洛瑟菈切模态 ⇒ modeWin 删窗（当拍 windows 记账）
+      cfg('洛瑟菈', '声骸', 2);
+      var cutByMode = sim([mk(0.5,'洛瑟菈','延1'), sw(2,'霜渐'), mk(3,'西格莉卡','a11')]);
+      o.montage.modeCut = { ids: ls(ids(cutByMode,'西格莉卡','a11')),
+        log: (cutByMode.log||[]).filter(function(e){ return e[0] === 'modeSwitch'; }) };
+
+      // ---- ⑤ a11/a41 动态伤害类型 ----
+      cfg('洛瑟菈', '声骸', 3);
+      var tSh = sim([mk(0,'洛瑟菈','a21'), mk(0.6,'洛瑟菈','e21'), mk(1,'洛瑟菈','延1'), mk(2,'洛瑟菈','a11'), mk(3,'洛瑟菈','a41')]);
+      cfg('洛瑟菈', '霜渐', 3);
+      var tSj = sim([mk(0,'洛瑟菈','a21'), mk(0.6,'洛瑟菈','e21'), mk(1,'洛瑟菈','延1'), mk(2,'洛瑟菈','a11'), mk(3,'洛瑟菈','a41')]);
+      o.types = { sh11: ty(tSh,'洛瑟菈','a11'), sh41: ty(tSh,'洛瑟菈','a41'), sj11: ty(tSj,'洛瑟菈','a11'), sj41: ty(tSj,'洛瑟菈','a41'),
+        shIds: ls(ids(tSh,'洛瑟菈','a41')), sjIds: ls(ids(tSj,'洛瑟菈','a41')),
+        shDmg: (hit(tSh,'洛瑟菈','a41')||[])[3], sjDmg: (hit(tSj,'洛瑟菈','a41')||[])[3] };
+
+      // ---- ⑥ 反向自证（现场改坏 → 必须变 → 逐位还原）----
+      var S = DATA_STATES['洛瑟菈'], CB = ((S.stack || {}).c2eff || {}).buff || [];
+      var g2 = CB.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0], bakIf = g2 && g2.if;
+      try {
+        if (g2) delete g2.if;
+        o.revIf = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(3,'霜渐'), mk(4,'洛瑟菈','a41')]),'洛瑟菈','a41')) };
+      } finally { if (g2) { if (bakIf === undefined) delete g2.if; else g2.if = bakIf; } }
+      var r41 = (S.rules || []).filter(function(r){ return r.when && r.when.skill === 'a41'; })[0], bakKeep = r41.set.keepAt;
+      try {
+        r41.set.keepAt = '-99';
+        o.revKeep = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(10,'洛瑟菈','a41')]),'洛瑟菈','a41')) };
+      } finally { r41.set.keepAt = bakKeep; }
+      var yy = (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ls_yy_skdeep'; })[0], bakOff = yy && yy.offOnLeave;
+      try {
+        if (yy) yy.offOnLeave = true;
+        o.revOff = { ids: ls(ids(sim([mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(10,'西格莉卡','a11')]),'西格莉卡','a11')) };
+      } finally { if (yy) yy.offOnLeave = bakOff; }
+      var MODS = window.DATA_MODS || [], mod = MODS.filter(function(m){ return m.chr === '洛瑟菈'; })[0], bakWhen = mod && JSON.parse(JSON.stringify(mod.when));
+      try {
+        if (mod) mod.when = { skills: mod.when.skills };
+        o.revType = { t41: ty(sim([mk(0,'洛瑟菈','a21'), mk(0.6,'洛瑟菈','e21'), mk(1,'洛瑟菈','延1'), mk(3,'洛瑟菈','a41')]),'洛瑟菈','a41') };
+      } finally { if (mod) mod.when = bakWhen; }
+      //  还原后的三臂：类型在**霜渐**模态（判据门恢复后不再误给），授权者先手在**声骸**模态（蒙太奇半边只在这个模态开窗）
+      cfg('洛瑟菈', '霜渐', 3);
+      var backT41 = ty(sim([mk(0,'洛瑟菈','a21'), mk(0.6,'洛瑟菈','e21'), mk(1,'洛瑟菈','延1'), mk(3,'洛瑟菈','a41')]),'洛瑟菈','a41');
+      cfg('洛瑟菈', '声骸', 2);
+      o.back = { ids: ls(ids(sim([mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), mk(3,'洛瑟菈','a41')]),'洛瑟菈','a41')),
+        t41: backT41,
+        preIds: ls(ids(sim([mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(10,'西格莉卡','a11')]),'西格莉卡','a11')),
+        restored: !!(g2 && g2.if) && r41.set.keepAt === 't + 30' && !!(yy && yy.offOnLeave === 'afterEnter')
+          && !!(mod && mod.when.mode === '声骸') };
+      cfg('洛瑟菈', null, 0);
+      return JSON.stringify(o);`);
+    const has = (list, id) => (list || []).indexOf(id) >= 0;
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const near = (a, b, t) => Math.abs(Number(a) - Number(b)) <= (t || 1e-9);
+    //  ① 形状
+    const shapeOk673 = shape673.recall && shape673.recall.init === 0 && shape673.recall.max === 1
+      && shape673.keepAt && shape673.keepAt.init === -99
+      && shape673.c2effRes && shape673.c2effRes.init === 1
+      && shape673.c2effStk.decay === "none" && shape673.c2effStk.max === 1
+      && same(shape673.c2ids.slice().sort(), ["ls_c2_gndeep", "ls_c2_skl"])
+      && shape673.staticC2 === 0
+      && shape673.c2if.every((iff) => iff.indexOf("chain >= 2 && mode === ") === 0
+        && iff.indexOf("(res.recall >= 1 || t <= res.keepAt)") > 0)
+      && same(shape673.a21set, { recall: 1, keepAt: -99, c2eff: 1 })
+      && same(shape673.a41, { if: "res.recall >= 1", set: { recall: 0, keepAt: "t + 30" } })
+      && shape673.yySk && shape673.yySk.zone === "skilldeep" && shape673.yySk.type === "声骸"
+      && near(shape673.yySk.value, 0.50) && shape673.yySk.dur === 14 && shape673.yySk.forNext === true
+      && shape673.yySk.onlyMode === "声骸" && shape673.yySk.modeWin === true && shape673.yySk.offOnLeave === "afterEnter"
+      && shape673.mods.length === 1 && same(shape673.mods[0].when, { skills: ["a11", "a41"], mode: "声骸" })
+      && same(shape673.mods[0].set, { types: ["声骸"] })
+      && srcOk673;
+    //  ② 追忆状态机
+    const recallOk673 = b673.noA21.ids.length === 0 && b673.noA21.recall === 0
+      && has(b673.inRecall.ids, "ls_c2_gndeep") && b673.inRecall.recall === 1
+      && has(b673.keepIn.ids, "ls_c2_gndeep") && b673.keepIn.keepAt === 31
+      && !has(b673.keepOut.ids, "ls_c2_gndeep")
+      && has(b673.second41.ids, "ls_c2_gndeep") && !has(b673.second41.lateIds, "ls_c2_gndeep")
+      && b673.second41.keepAt === 31
+      && has(b673.reA21.ids, "ls_c2_gndeep") && b673.reA21.keepAt === -99;
+    //  ③ 切模态
+    const cutOk673 = !has(b673.cutRecall.ids, "ls_c2_gndeep") && !has(b673.cutKeep.ids, "ls_c2_gndeep")
+      && near(b673.sameSwitch.cumSame, b673.sameSwitch.cumNone);
+    //  ④ 蒙太奇声骸半边
+    const montageOk673 = has(b673.montage.baseIds, "ls_yy_skdeep") && has(b673.montage.inIds, "ls_yy_skdeep")
+      && !has(b673.montage.outIds, "ls_yy_skdeep") && b673.montage.outDmg < b673.montage.baseDmg
+      && has(b673.montage.preIds, "ls_yy_skdeep")
+      && !has(b673.montage.switchIds, "ls_yy_skdeep")        // 收件人登场后换人 ⇒ 提前结束
+      && !has(b673.montage.sjIds, "ls_yy_skdeep")            // 霜渐模态不建这扇窗（霜渐半边 ls_yy_gndeep 照旧在）
+      && !has(b673.montage.modeCut.ids, "ls_yy_skdeep")
+      && (b673.montage.modeCut.log[0] || [])[2].indexOf("ls_yy_skdeep") >= 0;
+    //  ⑤ 动态伤害类型
+    const typesOk673 = same(b673.types.sh11, ["声骸"]) && same(b673.types.sh41, ["声骸"])
+      && same(b673.types.sj11, ["普攻"]) && same(b673.types.sj41, ["普攻"])
+      && has(b673.types.shIds, "ls_c2_skl") && has(b673.types.shIds, "ls_gy_skl") && has(b673.types.shIds, "ls_jiao_cdm")
+      //  蒙太奇是 `forNext`（收件人 = 下一位登场者）⇒ 单角色轴上**结构性不开窗**，它由第 ④ 组守
+      && !has(b673.types.shIds, "ls_yy_skdeep")
+      && !has(b673.types.sjIds, "ls_c2_skl") && !has(b673.types.sjIds, "ls_gy_skl") && !has(b673.types.sjIds, "ls_jiao_cdm")
+      && b673.types.shDmg > b673.types.sjDmg * 1.2;
+    //  ⑥ 反向
+    const revOk673 = has(b673.revIf.ids, "ls_c2_gndeep")      // 摘 if ⇒ 切回后 2 链**复活**（证明存在性判据就是那句 if）
+      && !has(b673.revKeep.ids, "ls_c2_gndeep")                // 摘 keepAt（置 -99）⇒ 退出追忆后不再保留
+      && !has(b673.revOff.ids, "ls_yy_skdeep")                 // afterEnter 退回布尔 ⇒ 收件人登场前的授权者行把窗删掉
+      && same(b673.revType.t41, ["声骸"])                      // 摘 mode 门 ⇒ 霜渐模态也变成声骸类型
+      && !has(b673.back.ids, "ls_c2_gndeep") && same(b673.back.t41, ["普攻"])
+      && has(b673.back.preIds, "ls_yy_skdeep") && b673.back.restored === true;
+    c673 = shapeOk673 && recallOk673 && cutOk673 && montageOk673 && typesOk673 && revOk673;
+    n673 = "分组[形状/追忆/切模态/蒙太奇/类型/反向]=" + JSON.stringify([shapeOk673, recallOk673, cutOk673, montageOk673, typesOk673, revOk673])
+      + "｜①recall init=" + (shape673.recall && shape673.recall.init) + "、keepAt init=" + (shape673.keepAt && shape673.keepAt.init)
+      + "、容器=" + shape673.c2effRes.init + "/" + shape673.c2effStk.decay + "、stack 侧 id=" + JSON.stringify(shape673.c2ids)
+      + "、静态同 id=" + shape673.staticC2 + "、if=" + JSON.stringify(shape673.c2if)
+      + "、a21/a41=" + JSON.stringify([shape673.a21set, shape673.a41])
+      + "、蒙太奇=" + JSON.stringify(shape673.yySk) + "、MODS=" + JSON.stringify(shape673.mods)
+      + "、源码锚=" + srcOk673
+      + "｜②无a21/追忆中/保留31.0/31.0001/再a41@20/再a41@40/再a21=" + JSON.stringify([b673.noA21.ids, b673.inRecall.ids, b673.keepIn.ids, b673.keepOut.ids, b673.second41.ids, b673.second41.lateIds, b673.reA21.ids])
+      + "、keepAt=" + JSON.stringify([b673.keepIn.keepAt, b673.second41.keepAt, b673.reA21.keepAt])
+      + "｜③切追忆中/切保留中=" + JSON.stringify([b673.cutRecall.ids, b673.cutKeep.ids])
+      + "、同模态 cum=" + b673.sameSwitch.cumSame.toFixed(3) + "/" + b673.sameSwitch.cumNone.toFixed(3)
+      + "｜④收件人 10.0/14.5/15.0=" + JSON.stringify([b673.montage.baseIds, b673.montage.inIds, b673.montage.outIds])
+      + "、伤害 " + b673.montage.baseDmg.toFixed(3) + "/" + b673.montage.outDmg.toFixed(3)
+      + "、授权者先手=" + JSON.stringify(b673.montage.preIds) + "、切人后=" + JSON.stringify(b673.montage.switchIds)
+      + "、霜渐延1=" + JSON.stringify(b673.montage.sjIds) + "、切模态 windows=" + JSON.stringify(b673.montage.modeCut.log)
+      + "｜⑤types 声骸 a11/a41=" + JSON.stringify([b673.types.sh11, b673.types.sh41])
+      + " 霜渐=" + JSON.stringify([b673.types.sj11, b673.types.sj41])
+      + "、a41 声骸 buffIds=" + JSON.stringify(b673.types.shIds) + "、霜渐=" + JSON.stringify(b673.types.sjIds)
+      + "、a41 伤害 " + b673.types.shDmg.toFixed(3) + " vs " + b673.types.sjDmg.toFixed(3)
+      + "｜⑥摘 if/摘 keepAt/摘 afterEnter/摘 mode 门=" + JSON.stringify([b673.revIf.ids, b673.revKeep.ids, b673.revOff.ids, b673.revType.t41])
+      + "、还原=" + b673.back.restored + "（切回 " + JSON.stringify(b673.back.ids) + "、类型 " + JSON.stringify(b673.back.t41) + "、授权者先手 " + JSON.stringify(b673.back.preIds) + "）";
+  } catch (e) { n673 = "ERR " + e.message; }
+  add("C673", "洛瑟菈追忆状态机/蒙太奇声骸半边/a11-a41动态伤害类型(parallel-ls2)", c673, n673);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

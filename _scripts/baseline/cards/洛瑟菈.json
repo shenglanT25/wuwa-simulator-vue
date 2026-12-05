@@ -5,11 +5,11 @@
  "canonKey": "洛瑟菈",
  "elem": "冷凝",
  "role": "副C/辅助（",
- "generatedAt": "2026-12-05T12:40:41.896Z",
+ "generatedAt": "2026-12-05T13:35:58.855Z",
  "engine": {
-  "git": "10e9fea",
+  "git": "74f81a0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "d79bb47aa888fea92513efdff8b6edf8a484804791f40cc56391d0909d664692",
+  "htmlSha": "31767b3264bd29100f517eea2bcd63b050a97a392d39edd2d4a4fae8ce2d79ef",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -288,7 +288,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]
@@ -306,7 +305,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "ls_c3_mult",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -325,7 +323,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "ls_c3_mult",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -344,7 +341,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "ls_c3_mult",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -363,7 +359,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "ls_c3_mult",
       "ls_c6_dmg",
       "wp:洛瑟菈:1",
@@ -443,7 +438,6 @@
      ],
      "buffIds": [
       "ls_c1_crit",
-      "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -463,7 +457,6 @@
      ],
      "buffIds": [
       "ls_c1_crit",
-      "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -483,7 +476,6 @@
      ],
      "buffIds": [
       "ls_c1_crit",
-      "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -503,7 +495,6 @@
      ],
      "buffIds": [
       "ls_c1_crit",
-      "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -523,7 +514,6 @@
      ],
      "buffIds": [
       "ls_c1_crit",
-      "ls_c2_gndeep",
       "ls_gy_res",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
@@ -598,7 +588,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]
@@ -616,7 +605,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]
@@ -634,7 +622,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]
@@ -652,7 +639,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]
@@ -670,7 +656,6 @@
       }
      ],
      "buffIds": [
-      "ls_c2_gndeep",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]

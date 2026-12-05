@@ -7175,6 +7175,14 @@
         const w = m.when || {};
         if (w.skill && String(w.skill) !== code) return false;
         if (w.skills && w.skills.indexOf(code) < 0) return false;
+        /* ★ parallel/ls2（C673）：`when.mode` —— 本次命中落在**哪个【共鸣模态】**下（按声明者 + 模式时间线读）。
+           为什么需要（`set.types` 的既有用户只有达妮娅的三条，全部与模态无关）：洛瑟菈原文两处
+           「·处于共鸣模态·霜渐时，此次伤害为**普攻伤害**。·处于共鸣模态·声骸时，此次伤害为**声骸技能伤害**」
+           （`1109.json` skill[2]【遗忘】、skill[3]【断舍离】）—— 伤害类型本身是**模态的函数**，
+           而 `DATA_MODS` 原先只有技能/资源/目标层数的门，表达不了。
+           判据同源（D156）：`_modeOf(st)` 就是规则侧 `mode` 变量的唯一出处（`modeOfChr` → 模式时间线游标），
+           没有 `modeSwitch` 行的轴读到的仍是 `ECHO_CONFIG.mode`（与改动前逐字相同）。 */
+        if (w.mode && String(w.mode) !== String(_modeOf(st))) return false;
         if (w.resLayers && !_cmp(resLayers || 0, w.resLayers)) return false;
         if (w.res) for (const rid in w.res) if (!_cmp(st.snap ? st.snap[rid] : st.res[rid], w.res[rid])) return false;
         if (w.target) {
@@ -9117,10 +9125,21 @@
       for (const [id, b] of [...buffMap]) {
         if (!b || !b.offOnLeave) continue;
         const list = b.forChr ? (Array.isArray(b.forChr) ? b.forChr : [b.forChr]) : [b.owner || b.chr];
-        if (!onfieldChr || !list.some(function (c) { return chrSame(c, onfieldChr); })) {
-          buffMap.delete(id);
-          n++;
+        // ★ parallel/ls2（C673）：`offOnLeave:"afterEnter"` —— **收件人登场之后**才算离场。
+        //   为什么需要（`"true"` 那一档表达不了）：延奏【蒙太奇】的声骸半边原文是「下一个登场角色声骸技能伤害
+        //   加深50%，持续14秒。**切换至其他角色**…时，该效果提前结束。」—— 收件人是**下一位**登场者，
+        //   在她登场之前，授权者（洛瑟菈）留在场上**不是**「切换至其他角色」；而 `forNext` 窗在触发当拍
+        //   就已经把 `forChr` 记成那一位 ⇒ 布尔档会在「延1 之后洛瑟菈还有自己的行」的轴上**立刻删窗**
+        //   （实测形状：`延1@0.5 → 洛瑟菈 a21@2 → 西格莉卡 a11@8`）。
+        //   判据：收件人出现过（`_enter`）之前，允许 `b.chr || b.owner`（= 授权者）继续在场；她一旦登场，
+        //   再被换走就按旧口径删。旧档（`true`）**一位不变**（没写这个字符串的条目走原分支）。
+        if (onfieldChr && list.some(function (c) { return chrSame(c, onfieldChr); })) {
+          if (b.offOnLeave === "afterEnter") b._enter = true;
+          continue;
         }
+        if (b.offOnLeave === "afterEnter" && !b._enter && onfieldChr && chrSame(b.chr || b.owner, onfieldChr)) continue;
+        buffMap.delete(id);
+        n++;
       }
       return n;
     };
