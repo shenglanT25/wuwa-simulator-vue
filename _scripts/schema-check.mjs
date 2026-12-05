@@ -769,7 +769,7 @@ try {
 //        （看着像转火、其实没转）—— 写了等于没写。
 try {
   const engSrc3 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
-  const EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget"];
+  const EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"];
   const EV_KEYS = ["t", "chr", "event", "mode", "target", "hpAfter", "note"];
   // ---- ① 引擎侧：类型表 + 四件接线（逐类型各查一遍，缺一个就判红）----
   const mKinds = /const\s+EVENT_KINDS\s*=\s*\{([^}]*)\}/.exec(engSrc3);
@@ -891,7 +891,7 @@ try {
   }
   if (evRowCount && !usedEvKinds.length) {
     warn("S5", `${evRowCount} 行轴里写了轴级事件（event:"…"），但 DATA_STATES / 通用块里一条 on:"damaged|revive|fieldEnter|` +
-      `modeSwitch|lockOn" 规则都没有 —— 这些事件只会进旁路账 __EV_LOG，没有任何规则接它（确认不是拼错 on 值）`);
+      `modeSwitch|lockOn|down" 规则都没有 —— 这些事件只会进旁路账 __EV_LOG，没有任何规则接它（确认不是拼错 on 值）`);
   }
   //   「引擎有派发器、数据一条都没用」是正常过渡态（事件是「用的时候才写进轴」的东西，预设轴里本来就没有）⇒ 不告警。
   // ---- ④ `stack.<id>.mode` 必须是该角色真有的模态名（拼错 = 切模态永远清不到层）----
@@ -1252,11 +1252,12 @@ for (const chr of Object.keys(STATES)) {
     //        `takeTrail` 必须是非空字符串（v543：先整条移除目标侧计数器，层数进 `trailTaken`）；
     //        `keepTrail` 必须是表达式字符串（v556：这一次**只读层数、不移除** = 「不消耗轨迹」）；
     //     ③ `write` 的键必须在白名单里（`harmGauge`/`harmGaugeAdd` 偏谐值槽 / `concerto` 协奏能量 /
-    //        `targetClear` 当前目标状态）；偏谐槽与目标状态写在 afterEffects 或五类轴级事件档，
+    //        `targetClear` 当前目标状态）；偏谐槽与目标状态写在 afterEffects 或轴级事件档（七类），
     //        `concerto` 另支持 pre / preAny（C675：事件档由 `_fireEvent` 提供真实 hooks）。
     // ★ parallel/evwrite（C675）：五类事件复用 `_writeDo`，开放同一组写目标；命中上下文字段仍由矩阵拒绝。
+    // ★ parallel/down（C682）：第七类 `down` 走同一个 `_writeDo`（同一份判据，不另开白名单）。
     //   ★ parallel/switchtarget（C681）：`switchTarget` 是第六类轴级事件（同一套派发器）⇒ 同一组写目标。
-    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget"].includes(rule.on)
+    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"].includes(rule.on)
       && (rule.phase == null || rule.phase === "pre");
     const WRITE_ALLOWED = {
       harmGauge: _eventWrite ? ["afterEffects", "event"] : ["afterEffects"],
@@ -1438,7 +1439,7 @@ for (const chr in STATES) {
     }
     // ④ write.targetClear
     if (rule.write && rule.write.targetClear != null) {
-      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或六类轴级事件档（别的档拿不到目标状态）`);
+      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或六类轴级事件档（别的档拿不到目标状态）`);
       const nm = rule.write.targetClear;
       if (typeof nm !== "string" || !nm.trim()) hard("S5", `${tag} write.targetClear 必须是非空的目标状态名`);
       else if (nm.indexOf("{") < 0 && TARGET_STATES.indexOf(nm) < 0) {

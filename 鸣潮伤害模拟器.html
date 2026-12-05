@@ -6763,8 +6763,11 @@
       //  ★ lane-ev1（EV-1 · **统一轴级非伤害事件契约**）
       // ------------------------------------------------------------
       //  轴行形状（EV2 同款、逐字保留）：
-      //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn"|"switchTarget",
+      //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn"|"switchTarget"|"down",
       //       mode?, target?, hpAfter?, note? }`
+      //  ★ parallel/down（C682）：**第六个轴行事件 `down` = 「角色失去意识」**（派单称「第七类事件」：
+      //    把已有的 `defeat` 声明触发器算作第六类，轴行事件表里它是新的第 6 项）。它的语义完全由**数据**决定
+      //    （`DATA_STATES.<角色>.rules` 里 `on:"down"` 的条目），引擎只多认一个类型名 —— 不按角色名分叉、不加分支。
       //  硬口径：
       //    ① **事件行没有 `skill`**：不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本
       //       —— `runSimulation` 建 `_axisPlay` 时就把它们摘掉（**摘掉的唯一出处**）。
@@ -6781,7 +6784,7 @@
       //   `anyChr:true` + `excludeSelf:true` = 「队友发生这件事时（不含主体自己）」。
       //  未知事件类型：不猜、不派发，只记运行时护栏账 `window.__EV_MISS`（schema-check 的静态面同款拦截）。
       // ============================================================
-      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1, switchTarget: 1 };
+      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1, switchTarget: 1, down: 1 };
       // ★ parallel/cons3（C670）：事件档的 `when` **只认真实附加账**，不读技能声明/普通命中上下文。
       //   这样 lockOn 的 C1 只能由同一条事件里 `target.ledgerOnly` 写下的虚无绞痕触发，
       //   不会被 `CHARS[].effects`、`sd.applyEffect` 或上一个命中的残留账替代。
@@ -15227,6 +15230,8 @@
       //   `target` 必填（名字 / monId / 内部键 / 「怪·默认怪」别名）；单怪队列下不可用（fail-closed，不清任何状态）。
       //   切走那一拍：旧目标的效应层与偏谐槽清零（与死亡转火同一口径）+ 目标作用域资源镜像换到新目标。
       switchTarget: { label: "切目标", tip: "切到队列里的另一只怪（target 必填）：切走那一拍清旧目标的效应层数与偏谐槽，目标作用域资源换到新目标；单怪队列下无效（fail-closed）" },
+      // ★ parallel/down（C682）：失去意识 —— 主体 = 倒下的那位角色；工具只看事件、不看角色名
+      down: { label: "失去意识", tip: "某一拍该角色失去意识（只派发 on:\"down\" 规则，例如清宵的【凝识】停止获取并清空已有层），可选 target / note" },
     };
     function eventRowHtml(r, idx) {
       const kind = String(r.event || "");

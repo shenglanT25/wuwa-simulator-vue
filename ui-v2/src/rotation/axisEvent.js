@@ -6,6 +6,9 @@ export const EVENT_TYPES = Object.freeze({
   lockOn: '锁定目标',
   // parallel/switchtarget：第六类 —— 切当前目标（多怪队列里换一只）；target 必填
   switchTarget: '切换目标',
+  // ★ parallel/down（C682）：第七类轴行事件 —— 主体 = 倒下的那位角色（如清宵失去意识 ⇒ 凝识停止获取并清空已有层）。
+  //   引擎侧同一个 `Mech.eventStep` 派发器，Vue 侧只多一个可选项（行字段仍是 {t, chr, event, mode?, target?, hpAfter?, note?}）。
+  down: '失去意识',
 })
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)

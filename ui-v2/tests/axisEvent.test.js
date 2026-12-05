@@ -124,7 +124,7 @@ test('桌面表格与手机卡片共用事件入口，事件行显示参数且�
   }
 })
 
-test('共用事件编辑器可选择六类事件、角色、时间、模态、目标、受击后血量和备注', async t => {
+test('共用事件编辑器可选择七类事件、角色、时间、模态、目标、受击后血量和备注', async t => {
   const server = await componentServer(t)
   const { default: AxisEventDialog } = await server.ssrLoadModule('/src/rotation/AxisEventDialog.vue.test-client.js')
   const dialog = shallowRef(null)

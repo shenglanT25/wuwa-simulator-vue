@@ -118,6 +118,9 @@ export const PHASE_READS = {
   //   `buff` / `write` 四键 / `_steps`）。`switchTarget` **自己**多出的两个表达式变量（`evFromTarget`）
   //   属于 `_fn` 的环境、不是规则字段 ⇒ 这张表里不新增键。
   "switchTarget/pre": EVENT_READS,
+  // ★ parallel/down（C682）：第七个轴行事件档 `down`（角色失去意识）—— 同一个 `Mech.eventStep` 派发器、
+  //   同一套原语（`if`/`gate`/`icd`/`buff`/`write`/`_steps` 全可用）。引擎只为它多认一个类型名，不新增分支。
+  "down/pre": EVENT_READS,
 };
 
 // 档位无关：`settleMods()`（html:4796）不看 on/phase，只要 `_match` 过就收集
@@ -126,7 +129,7 @@ export const PHASE_FREE = ["settleMod"];
 // 只读**子键**：`effectsAny` / `effectNotice` / `effectAdd` 只读 `when.effect`（其余 when 维度不看）；
 //   parallel/cons3 起五档事件只读 `when.effAny` / `when.attachedReal` 真实附加账（schema-check 拒绝其它子键）。
 export const WHEN_SUBKEY_ONLY = ["effects/preAny", "effectNotice/pre", "effectAdd/pre",
-  "damaged/pre", "revive/pre", "fieldEnter/pre", "modeSwitch/pre", "lockOn/pre", "switchTarget/pre"];
+  "damaged/pre", "revive/pre", "fieldEnter/pre", "modeSwitch/pre", "lockOn/pre", "switchTarget/pre", "down/pre"];
 
 // 该档本来就遍历「所有已声明角色」⇒ `anyChr` 写不写都跑（语义上是「全队恒成立」，不是忽略）
 export const ALL_STATES_BUCKETS = ["harm/pre", "enter/pre", "effectAdd/pre"];
@@ -368,9 +371,9 @@ async function main() {
     "effects/pre": "eff", "effects/preAny": "effAny", "effectNotice/pre": "effNtc",
     "harm/pre": "harm", "manual/pre": "manual", "enter/pre": "enter", "effectAdd/pre": "effAdd",
     "shieldSelf/pre": "shSelf", "shieldTeam/pre": "shTeam", "defeat/pre": "defeat",
-    // ★ lane-ev1：轴级非伤害事件五档（同一个派发器）
+    // ★ lane-ev1：轴级非伤害事件五档（同一个派发器）＋ ★ parallel/down（C682）第六档 `down`
     "damaged/pre": "dmgd", "revive/pre": "reviv", "fieldEnter/pre": "field",
-    "modeSwitch/pre": "modeSw", "lockOn/pre": "lockOn", "switchTarget/pre": "swTgt",
+    "modeSwitch/pre": "modeSw", "lockOn/pre": "lockOn", "switchTarget/pre": "swTgt", "down/pre": "down",
   }[b] || b);
   const head = "字段".padEnd(14) + buckets.map((b) => shortOf(b).padStart(8)).join("");
   console.log(head);

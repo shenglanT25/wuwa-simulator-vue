@@ -30866,8 +30866,11 @@ let c548 = false, n548 = "";
   //      ⑥ 击败联动（合成击杀，与 C547 同一手法）：`src:"eff"` ⇒ 凝识不变；`src:"hit"` + 锁定 9 ⇒ **9** 且窗口刷新；
   //        锁定 20（> 上限）⇒ 夹到 **15**
   //      ⑦ 数据规格：`res.ningshi.max === 15`、**角色身上不再有 `ningshiFirst`**（v596 迁到目标状态）、
-  //        四条规则的形状（enter+if(qingDown) / pre+anyChr 到期 / after+anyChr+targets（心识锁定 + 凝识·首击）/
+  //        四条规则的形状（enter+if(downed) / pre+anyChr 到期 / after+anyChr+targets（心识锁定 + 凝识·首击）/
   //        defeat+killSrc。另有一条「失去意识清层」的 pre 规则）
+  //        ★ parallel/down（C682）改口：三道门与那条清层规则的判据从轴级输入 `qingDown` 换成状态量
+  //        `res.downed`（初值就取 `axisVal('qingDown')` ⇒ 旧值与旧档一位不变；读数与规则条数判据一字没放宽，
+  //        只是「门读哪个变量」跟着 C682 的单一口径走）。
   let c571 = false, n571 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -30914,16 +30917,16 @@ let c548 = false, n548 = "";
         max: (D.res || {}).ningshi ? D.res.ningshi.max : null,
         // ★ v596（J-89）：角色身上的 ningshiFirst 必须**已删**（改成目标级标记），否则就是双账本
         flag: ((D.res || {}).ningshiFirst ? 1 : 0),
-        enter: has(function(r){ return r.on === 'enter' && r.set && r.set.ningshi === 1 && String(r.if||'').indexOf("qingDown") >= 0; }),
+        enter: has(function(r){ return r.on === 'enter' && r.set && r.set.ningshi === 1 && String(r.if||'').indexOf("downed") >= 0; }),
         expire: has(function(r){ return r.on === 'hit' && r.phase === 'pre' && r.anyChr === true && (r.clear||[]).indexOf('ningshi') >= 0
           && String(r.if||'').indexOf("ningshiUntil") >= 0; }),
         down: has(function(r){ return r.on === 'hit' && r.phase === 'pre' && r.anyChr === true && (r.clear||[]).indexOf('ningshi') >= 0
-          && String(r.if||'').indexOf("qingDown") >= 0; }),
+          && String(r.if||'').indexOf("downed") >= 0; }),
         first: has(function(r){ return r.on === 'hit' && r.phase === 'after' && r.anyChr === true
           && (r.targets||[]).some(function(x){ return x && x.name === '凝识·首击'; })
           && (r.targets||[]).some(function(x){ return x && x.name === '心识锁定'; }); }),
         defeat: has(function(r){ return r.on === 'defeat' && String(r.if||'').indexOf("killSrc === 'hit'") >= 0
-          && String(r.if||'').indexOf("qingDown") >= 0; }),
+          && String(r.if||'').indexOf("downed") >= 0; }),
       };
       return JSON.stringify(out);
     })()`));
@@ -38476,6 +38479,8 @@ let c548 = false, n548 = "";
   //    ★ v596（lane-v）改口：J-87 / J-89 已结案，本项按**新口径**断言（不再是「现状边界」）：
   //      J-87 = 伤害读目标实际层数（无谐度破坏 ⇒ 0 层）、达妮娅 C6 不再越上限；
   //      J-89 = 凝识首击按目标记账（转火后第二只怪重新触发）、失去意识走轴级输入 `qingDown`。
+  //    ★ parallel/down（C682）再次改口：`on:"down"` 事件源已接（1 条规则、当拍清 `ningshi`），
+  //      `qingDown` 只作 `res.downed` 的初值 ⇒ 本项的「失去意识事件规则」从 0 条翻成 1 条 + 清层 1 条。
   //      矩阵细节（单/多目标/转火/击败/失去意识/三臂反向）由 **C657** 守，本项只做 lane-c 侧的交叉复核。
   //    本项只表征现状与边界，不为覆盖改机制语义。
   // ============================================================
@@ -38512,10 +38517,14 @@ let c548 = false, n548 = "";
       Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
       cfg('达妮娅',6,null,'集谐'); cfg('清宵',0);
       var da=runSimulation([mk(1,'达妮娅','a01')],null);
-      var downEvents=(DATA_STATES['清宵'].rules||[]).filter(function(r){return /^(down|onDown|失去意识)$/.test(String(r.on||''));}).length;
+      var downRules=(DATA_STATES['清宵'].rules||[]).filter(function(r){return String(r.on||'')==='down';});
+      var downEvents=downRules.length;
+      // ★ parallel/down（C682）改口：on:"down" 规则由 0 条变 1 条（真事件源已接），并要求它**真的清凝识**
+      //   —— 判据从「事件源缺失」翻成「事件源恰好一条且清层」，不是放宽（多一条/少一条、或不清层都红）。
+      var downClears=downRules.filter(function(r){ return (r.clear||[]).indexOf('ningshi')>=0; }).length;
       var axisKeys=((((window.DATA_AXIS_FIELDS||{})._axis)||{}).fields||[]).map(function(f){return f.key;});
       return JSON.stringify({yyKill:goYY(75738,false),yyNoKill:goYY(1000000000,false),yyNoClear:goYY(75738,true),
-        jxNoHarm:goQing(false),jxHarm:goQing(true),da:{jx:da.jx},q:qOut,downEvents:downEvents,axisKeys:axisKeys});
+        jxNoHarm:goQing(false),jxHarm:goQing(true),da:{jx:da.jx},q:qOut,downEvents:downEvents,downClears:downClears,axisKeys:axisKeys});
     })(${JSON.stringify(monCard634.panels[0].spec)})`));
     const j = o;
     const yy = j.yyKill.kills === 1 && j.yyKill.switches === 1 && j.yyKill.clears === 1 && j.yyKill.idx === 1
@@ -38525,7 +38534,7 @@ let c548 = false, n548 = "";
       && j.jxHarm.st === 2 && j.jxHarm.jx.layers === 2
       && j.da.jx.layers === 0 && j.da.jx.cap === 2;
     const j89 = j.q.lock === 7 && j.q.n === 4 && j.q.first === 1 && j.q.kills === 1
-      && j.q.switches === 1 && j.q.clears === 1 && j.downEvents === 0
+      && j.q.switches === 1 && j.q.clears === 1 && j.downEvents === 1 && j.downClears === 1
       && j.axisKeys.indexOf('qingDown') >= 0;
     c638 = yy && j87 && j89;
     n638 = "J71 转火 kill/switch/clear=" + [j.yyKill.kills,j.yyKill.switches,j.yyKill.clears].join("/")
@@ -38535,7 +38544,7 @@ let c548 = false, n548 = "";
       + "、谐度破坏后 state/layers=" + [j.jxHarm.st,j.jxHarm.jx.layers].join("/") + "、达妮娅C6 layers/cap=" + [j.da.jx.layers,j.da.jx.cap].join("/")
       + "｜J89 第二怪锁定=" + j.q.lock + "（v596 起首击按目标重置）、凝识=" + j.q.n + "、目标首击标记=" + j.q.first
       + "、kill/switch/clear=" + [j.q.kills,j.q.switches,j.q.clears].join("/") + "、失去意识事件规则=" + j.downEvents
-      + "（改用轴级输入 qingDown=" + (j.axisKeys.indexOf('qingDown') >= 0) + "）";
+      + "（清凝识的=" + j.downClears + "；初值仍读轴级输入 qingDown=" + (j.axisKeys.indexOf('qingDown') >= 0) + "）";
   } catch (e) { n638 = "ERR " + e.message; }
   add("C638", "J71有限血多怪+J87/J89现状边界(lane-c)", c638, n638);
   // ==========================================================================
@@ -40783,7 +40792,9 @@ let c548 = false, n548 = "";
   //     「…**直接造成的伤害**击败带有心识锁定效果的目标后…」／「【凝识】层数上限为15，**持续30秒**」。
   //    ⇒ ①「同一目标」按**目标**记账（多怪转火后第二只怪重新触发）；②「直接造成的伤害」= 直伤账（`killSrc==='hit'`）；
   //       ③「失去意识」引擎无倒地事件 ⇒ 轴级输入 `qingDown`；④ 原文没给逐层衰减 ⇒ 30 秒整块清层。
-  //  判据（每条都能被「改回常驻上限 / 去掉目标级记账 / 拆掉 qingDown 门」反向打红）：
+  //    ★ parallel/down（C682）后续：真事件源 `on:"down"` 已接（轴行 `event:"down"`），`qingDown` 降级成
+  //      `res.downed` 的初值 ⇒ 本项的三道门形状判据改成读 `downed`（读数 ①~⑥ 一字未动，判据未放宽）。
+  //  判据（每条都能被「改回常驻上限 / 去掉目标级记账 / 拆掉 downed 门」反向打红）：
   //    ① 形状：`DATA_AXIS_FIELDS._axis` 有 `qingDown`（def 0、两档 0/1）；清宵 res 里 **没有** `ningshiFirst`；
   //       首击规则是 `hit/after/anyChr` + `targets`（心识锁定 + `凝识·首击`）；`_jxOnce` 只在引擎里出现、`_jxQingDone` 归零
   //    ② J-87 单目标 · 每层精确：达妮娅 C6 集谐 exec@2 ⇒ 层 2、`finalMult-1 = hb×0.12%×2`；
@@ -40827,10 +40838,10 @@ let c548 = false, n548 = "";
         ningshiMax: ((QR5.res||{}).ningshi) ? QR5.res.ningshi.max : null,
         first: firstRule ? firstRule.targets.map(function(x){ return x.name; }) : null,
         downRule: QR.filter(function(r){ return r.on==='hit' && (r.clear||[]).indexOf('ningshi')>=0
-          && String(r.if||'').indexOf('qingDown')>=0; }).length,
+          && String(r.if||'').indexOf('downed')>=0; }).length,
         expireRule: QR.filter(function(r){ return r.on==='hit' && (r.clear||[]).indexOf('ningshi')>=0
           && String(r.if||'').indexOf('ningshiUntil')>=0; }).length,
-        defGate: QR.filter(function(r){ return r.on==='defeat' && String(r.if||'').indexOf('qingDown')>=0; }).length,
+        defGate: QR.filter(function(r){ return r.on==='defeat' && String(r.if||'').indexOf('downed')>=0; }).length,
       };
 
       // ---------- ② J-87 单目标 · 每层精确 ----------
@@ -40950,7 +40961,7 @@ let c548 = false, n548 = "";
       AxisIn.set('qingDown', 1);
       var rd1 = runSimulation([mk(1,'清宵','z01'), mk(3,'清宵','a01')], null);
       qR.rules = qR.rules.filter(function(r){ return !(r.on === 'hit' && (r.clear||[]).indexOf('ningshi') >= 0
-        && String(r.if||'').indexOf('qingDown') >= 0); });
+        && String(r.if||'').indexOf('downed') >= 0); });
       var rd2 = runSimulation([mk(1,'清宵','z01'), mk(3,'清宵','a01')], null);
       AxisIn.reset(); qR.rules = bkRules2;
       rev.downGate = { gated: { n:(rd1.mech['清宵']||{}).ningshi, lock:(((rd1.targetState||{})['心识锁定']||{}).stacks)||0 },
@@ -40961,7 +40972,7 @@ let c548 = false, n548 = "";
         rules: (qR.rules === bkRules) || (qR.rules.length === bkRules.length),
         hasMarker: (qR.rules.filter(function(r){ return (r.targets||[]).some(function(y){ return y && y.name==='凝识·首击'; }); }).length),
         hasDown: (qR.rules.filter(function(r){ return r.on==='hit' && (r.clear||[]).indexOf('ningshi')>=0
-          && String(r.if||'').indexOf('qingDown')>=0; }).length),
+          && String(r.if||'').indexOf('downed')>=0; }).length),
       };
       out.rev = rev;
       clean();
@@ -42007,7 +42018,8 @@ let c548 = false, n548 = "";
   //  C666 · lane-ev1（EV-1）：**统一轴级非伤害事件契约**
   // ------------------------------------------------------------
   //  契约（EV2 同款行形状，逐字保留）：
-  //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn", mode?, target?, hpAfter?, note? }`
+  //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn"|"down", mode?, target?, hpAfter?, note? }`
+  //    （★ parallel/down（C682）新增第七类 `down` = 角色失去意识；同一个派发器、同一份字段表，见 C682）
   //    · 事件行**没有 skill** ⇒ 不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本；
   //    · 只派发规则（`DATA_STATES[x].rules` 里 `on:"<事件类型>"`），派发点在 `Mech.eventStep`，
   //      调用点 = `runSimulation` 主循环「每刻最先」⇒ **同刻先于该刻任何命中**，同刻多条按**轴序**。
@@ -42103,9 +42115,9 @@ let c548 = false, n548 = "";
       const v = t && t[name];
       return v ? (Number(v.stacks) || 0) : 0;
     };
-    // ★ parallel/switchtarget（C681）：事件类型表由五类扩到**六类**（新增 switchTarget）⇒ 这条**逐字全等**的断言跟着改口
+    // ★ parallel/switchtarget（C681）+ parallel/down（C682）：事件类型表由五类扩到**七类**（+switchTarget、+down）⇒ 这条**逐字全等**的断言跟着改口
     //   （仍是全等，不是放宽：多一个/少一个/拼错都判红）。
-    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "down", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
       && shape666.fn === true && shape666.time === true && shape666.filter === true
       && shape666.dispatch === true && shape666.early === true;
     // ② juan = 1（damaged, hpAfter 有值）+ 1（fieldEnter, note 命中）+ 4（a21 霜渐历历在目）= 6
@@ -42124,7 +42136,7 @@ let c548 = false, n548 = "";
       && b666.real.mutHits === b666.real.baseHits + 1 && b666.real.mutCum > b666.real.baseCum
       && b666.real.evRowsKept.length === 4 && b666.real.evRowsKept.indexOf("damaged:5000") >= 0;
     c666 = shapeOk666 && all5Ok666 && selfOk666 && sameTickOk666 && orderOk666 && noEvOk666 && unknownOk666 && realOk666;
-    n666 = "①五类=" + JSON.stringify(shape666.kinds) + "、派发器=" + shape666.fn + "、时间线读口=" + shape666.time
+    n666 = "①类型表=" + JSON.stringify(shape666.kinds) + "、派发器=" + shape666.fn + "、时间线读口=" + shape666.time
       + "、摘除点=" + shape666.filter + "、调用点=" + shape666.dispatch + "、每刻最先=" + shape666.early
       + "｜②五类全派发 胶卷=" + b666.all5.juan + "（须 6）/变焦=" + b666.all5.jiao + "（须 2）、命中=" + b666.all5.hits
       + "、无技能命中=" + b666.all5.noSkillHit
@@ -42137,7 +42149,7 @@ let c548 = false, n548 = "";
       + "｜⑥未知类型 __EV_MISS=" + JSON.stringify(b666.unknown.miss) + "、命中=" + b666.unknown.hits
       + "、无事件时 胶卷=" + b666.noEv.juan + "；（目标血量/备注等字段原样留在轴行：" + JSON.stringify(b666.real.evRowsKept) + "）";
   } catch (e) { n666 = "ERR " + e.message; }
-  add("C666", "轴级非伤害事件契约(五类派发/同刻先于命中/轴上序/不产生命中伤害/lane-ev1)", c666, n666);
+  add("C666", "轴级非伤害事件契约(七类派发/同刻先于命中/轴上序/不产生命中伤害/lane-ev1)", c666, n666);
 
   //  C667 · lane-ev1（EV-1）：**模式时间线 `modeAt(chr,t)` 与切模态的引擎侧副作用**
   // ------------------------------------------------------------
@@ -44081,7 +44093,7 @@ let c548 = false, n548 = "";
     const eq681 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const fnBuff = (o) => o.buffs.filter((x) => x[0] === "qingyun_atk_散华").map((x) => x[1]);
     // ① 形状：运行时（类型表 / 两个 API）+ 源码锚（唯一调用点 / 清状态三步 / 表达式变量 / 原版行模板）+ phase 档位
-    const shapeOk681 = eq681(S.meta.kinds.slice().sort(), ["damaged", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+    const shapeOk681 = eq681(S.meta.kinds.slice().sort(), ["damaged", "down", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
       && S.meta.swTo === "function" && S.meta.note === "function"
       && /Mon\.switchTo\(\(_erow && _erow\.target\), _et\)/.test(html681)
       && /if \(_tsw && _tsw\.changed\)/.test(html681)
@@ -44157,6 +44169,218 @@ let c548 = false, n548 = "";
       + ")、还原逐位=" + eq681(S.back, S.sw) + "/" + S.apiBack;
   } catch (e) { n681 = "ERR " + e.stack; }
   add("C681", "多目标switchTarget事件(单怪/队列/转火/forNext/目标状态/未知/反向·parallel-switchtarget)", c681, n681);
+  //  C682 · parallel/down：**第六个轴行事件 `down`（失去意识）＋清宵【凝识】的「停止获取 / 当拍清层 / 复活恢复」**
+  // ------------------------------------------------------------
+  //  原文（`1413.json` skill[6]，逐字）：「清宵失去意识时，不会继续获得【凝识】效果，同时已有的【凝识】效果失效。」
+  //  v596（J-89）当时引擎里没有「角色倒地」事件源 ⇒ 只能用**轴级输入** `qingDown`（整条轴一个值，
+  //  表达不了「打一半倒地」）。本批把「倒地」做成真事件源（轴行 `event:"down"`，主体 = 倒地的那位），
+  //  并把轴级输入降级成**初值/旧档兼容**：
+  //    ① 引擎 `EVENT_KINDS` 多认一个 `down`（同一个 `Mech.eventStep` 派发器，不新增分支、不认角色名）；
+  //    ② 数据侧 `DATA_STATES.清宵` 新增状态量 `downed`（`max:1`、初值 `axisVal('qingDown') > 0 ? 1 : 0`
+  //       ⇒ 旧档/旧口径一位不变）+ 三条规则：`on:"down"`（置 1 + 清 `ningshi`）、`on:"revive"`/`on:"fieldEnter"`（置回 0）；
+  //       三道获取门（`enter` 开战 1 层 / 首击 / `defeat`）与常驻清层规则一律读 `res.downed`。
+  //  六组判据（每条都能被「摘掉规则 / 摘掉门 / 摘掉类型名」反向打红）：
+  //    ① 形状：引擎类型表含 `down`；`res.downed` 的 max/init；三条事件规则的 set/clear；
+  //       三道门都读 `res.downed`；`_axis.qingDown` 仍在（def 0，旧档兼容）；`phase-fields` 有 `down/pre` 档
+  //       且与其余五档同一份字段表；`schema-check` 的 `EV_KINDS` 与 Vue 的 `EVENT_TYPES` 都登记了它
+  //    ② **当拍清层**：直接调 `Mech.eventStep` —— 1 层凝识在倒地那一拍变 0（`downed` 1→、`ningshiUntil` 不重置）、
+  //       事件账 `rules` 命中 1 条
+  //    ③ **之后不获得**：倒地后走「击败」路径（`Mech.onDefeat`）凝识仍 0；真轴里「首击」也挂不上
+  //       （`firstAfterDown` 锁定 3 = 只有弦剑；无倒地臂 4 = 弦剑 3 + 首击 1，`凝识·首击` 0 vs 1）
+  //    ④ **复活 / 重新入场恢复**：`revive` 与 `fieldEnter` 两臂各一回 ⇒ `downed` 归 0 且击败路径重新给 9 层
+  //       （「恢复资格」不补层：恢复后凝识仍是 0，直到下一次击败）
+  //    ⑤ **旧轴 0 漂移 + 零伤**：无事件旧轴（1 层 / 锁定 4 / 首击标记 1）与 `qingDown=1` 旧口径（0 / 3 / 0）
+  //       逐位保持 v596 读数；纯事件轴 `hits=0 cum=0`；往真轴里插 down/revive 两行，命中数与累计一位不变
+  //    ⑥ **同刻轴序**：同一刻的 down 写在命中行**前**或**后**都得「先清层再命中」（两臂读数逐位相同）
+  //    ⑦ 反向自证三臂（改内存声明、跑完逐位还原）：摘掉 `on:"down"` ⇒ 不清层（1/0、rules 0）；
+  //       摘掉 `revive`/`fieldEnter` ⇒ 倒地不复位（击败 0）；摘掉 `defeat` 的 `res.downed < 1` ⇒ 倒地照给 9 层
+  let c682 = false, n682 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng682 = await openEngine();
+    const probe682 = (body) => { eng682.restore(); return JSON.parse(eng682.run(`(function(){ ${body} })()`)); };
+    const behavior682 = probe682(`
+      ensureChar('清宵'); ensureChar('丹瑾');
+      var QR = DATA_STATES['清宵'];
+      function cfg(cn, chain){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {}; Object.assign(c,{set:'none',slots:[],weapon:1,weaponName:'',chain:chain}); }
+      function row(t,cn,sid){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function ev(t,kind,cn){ return {t:t,chr:cn,event:kind}; }
+      function sim(rows, queue){
+        Mon.clearQueue(); if(queue) Mon.setQueue(queue); Mon.setMode(0); Mon.resetRun();
+        window.__EV_LOG=[]; window.__EV_MISS=[];
+        var r = runSimulation(rows, null);
+        var mech = r.mech['清宵'] || {};
+        var ts = r.targetState || {};
+        return { cum:r.cum, hits:r.hits.length, eff:r.effTotal,
+          ningshi: mech.ningshi, downed: mech.downed, until: mech.ningshiUntil,
+          lock: ((ts['心识锁定']||{}).stacks)||0, once: ((ts['凝识·首击']||{}).stacks)||0,
+          log: (window.__EV_LOG||[]).map(function(x){ return {kind:x.kind,t:x.t,rules:x.rules}; }),
+          miss: (window.__EV_MISS||[]).slice() };
+      }
+      var o = {}, bm = new Map();
+      function team(){ return Mech.initTeam(['清宵'], function(){ return false; }); }
+      // ---------- ① 形状 ----------
+      var AX = (((window.DATA_AXIS_FIELDS||{})._axis)||{}).fields||[];
+      var qd = AX.filter(function(f){ return f.key === 'qingDown'; })[0] || null;
+      o.shape = {
+        kinds: Object.keys(Mech.eventKinds || {}),
+        hasFn: (typeof Mech.eventStep === 'function'),
+        resDef: QR.res.downed ? { max: QR.res.downed.max, init: String(QR.res.downed.init) } : null,
+        ningshiMax: (QR.res.ningshi || {}).max,
+        down: QR.rules.filter(function(r){ return r.on === 'down'; }).map(function(r){ return { set:r.set, clear:r.clear }; }),
+        revive: QR.rules.filter(function(r){ return r.on === 'revive'; }).map(function(r){ return r.set; }),
+        field: QR.rules.filter(function(r){ return r.on === 'fieldEnter'; }).map(function(r){ return r.set; }),
+        enterGate: (QR.rules.filter(function(r){ return r.on === 'enter'; })[0] || {}).if,
+        defeatGate: (QR.rules.filter(function(r){ return r.on === 'defeat'; })[0] || {}).if,
+        preClear: (QR.rules.filter(function(r){ return r.on==='hit' && (r.clear||[]).indexOf('ningshi')>=0 && String(r.if||'').indexOf('downed')>=0; })[0] || {}).if,
+        qingDown: qd ? { def: qd.def, opts: (qd.opts||[]).map(function(x){ return x.v; }) } : null,
+      };
+      // ---------- ② 当拍清层 ----------
+      var m1 = team(), s1 = m1.get('清宵');
+      Mech.enter(m1, 0, {}, { buffMap: bm });
+      var before = { n: s1.res.ningshi, d: s1.res.downed, u: s1.res.ningshiUntil };
+      var lg1 = Mech.eventStep(m1, ev(2,'down','清宵'), 2, {}, { buffMap: bm });
+      o.clear = { before: before, n: s1.res.ningshi, d: s1.res.downed, u: s1.res.ningshiUntil,
+        kind: lg1 && lg1.kind, rules: lg1 && lg1.rules };
+      // ---------- ③ 之后不获得（击败路径 + 首击） ----------
+      var m2 = team(), s2 = m2.get('清宵');
+      Mech.enter(m2, 0, {}, { buffMap: bm });
+      Mech.eventStep(m2, ev(2,'down','清宵'), 2, {}, { buffMap: bm });
+      Mech.onDefeat(m2, [{t:3,src:'hit',chr:'清宵',dealt:5,over:0}], {'心识锁定':{stacks:9,until:99}}, { buffMap: new Map() });
+      o.deny = { n: s2.res.ningshi, d: s2.res.downed };
+      cfg('清宵',0);
+      AxisIn.reset(); o.firstNoDown = sim([row(2,'清宵','z01')]);
+      o.firstAfterDown = sim([ev(1,'down','清宵'), row(2,'清宵','z01')]);
+      o.otherSubject = sim([ev(1,'down','丹瑾'), row(2,'清宵','z01')]);
+      // ---------- ④ 复活 / 重新入场恢复 ----------
+      function reviveArm(kind){
+        var m = team(), s = m.get('清宵');
+        Mech.enter(m, 0, {}, { buffMap: bm });
+        Mech.eventStep(m, ev(2,'down','清宵'), 2, {}, { buffMap: bm });
+        Mech.eventStep(m, ev(3,kind,'清宵'), 3, {}, { buffMap: bm });
+        var mid = { d: s.res.downed, n: s.res.ningshi };
+        Mech.onDefeat(m, [{t:4,src:'hit',chr:'清宵',dealt:5,over:0}], {'心识锁定':{stacks:9,until:99}}, { buffMap: new Map() });
+        return { mid: mid, n: s.res.ningshi, u: s.res.ningshiUntil };
+      }
+      o.revive = reviveArm('revive');
+      o.fieldEnter = reviveArm('fieldEnter');
+      // ---------- ⑤ 旧轴 0 漂移 + 零伤 ----------
+      AxisIn.reset();
+      o.legacy = sim([row(1,'清宵','z01'), row(3,'清宵','a01'), row(5,'清宵','a01')]);
+      AxisIn.set('qingDown', 1);
+      o.legacyDown = sim([row(1,'清宵','z01'), row(3,'清宵','a01'), row(5,'清宵','a01')]);
+      o.legacyDownRevive = sim([row(1,'清宵','z01'), ev(2,'revive','清宵'), row(3,'清宵','a01')]);
+      AxisIn.reset();
+      o.eventOnly = sim([ev(1,'down','清宵'), ev(2,'revive','清宵')]);
+      o.plain = sim([row(1,'清宵','z01'), row(3,'清宵','a01'), row(5,'清宵','a01')]);
+      o.plusDown = sim([row(1,'清宵','z01'), ev(1.5,'down','清宵'), row(3,'清宵','a01'), ev(3.5,'revive','清宵'), row(5,'清宵','a01')]);
+      // ---------- ⑥ 同刻轴序 ----------
+      o.sameTickBefore = sim([ev(2,'down','清宵'), row(2,'清宵','z01')]);
+      o.sameTickAfter  = sim([row(2,'清宵','z01'), ev(2,'down','清宵')]);
+      // ---------- ⑦ 反向（改内存声明，跑完逐位还原） ----------
+      var backup = JSON.parse(JSON.stringify(QR.rules));
+      function restoreRules(){ QR.rules = JSON.parse(JSON.stringify(backup)); }
+      var rev = {};
+      QR.rules = backup.filter(function(r){ return r.on !== 'down'; });
+      var m3 = team(), s3 = m3.get('清宵');
+      Mech.enter(m3, 0, {}, { buffMap: bm });
+      var lg3 = Mech.eventStep(m3, ev(2,'down','清宵'), 2, {}, { buffMap: bm });
+      rev.noDown = { n: s3.res.ningshi, d: s3.res.downed, rules: lg3 && lg3.rules };
+      restoreRules();
+      QR.rules = backup.filter(function(r){ return r.on !== 'revive' && r.on !== 'fieldEnter'; });
+      var m4 = team(), s4 = m4.get('清宵');
+      Mech.enter(m4, 0, {}, { buffMap: bm });
+      Mech.eventStep(m4, ev(2,'down','清宵'), 2, {}, { buffMap: bm });
+      Mech.eventStep(m4, ev(3,'revive','清宵'), 3, {}, { buffMap: bm });
+      Mech.onDefeat(m4, [{t:4,src:'hit',chr:'清宵',dealt:5,over:0}], {'心识锁定':{stacks:9,until:99}}, { buffMap: new Map() });
+      rev.noRevive = { d: s4.res.downed, n: s4.res.ningshi };
+      restoreRules();
+      QR.rules = backup.map(function(r){ var x = {}; for (var k in r) x[k] = r[k];
+        if (x.on === 'defeat') x.if = "killSrc === 'hit' && target.心识锁定 > 0";
+        return x; });
+      var m5 = team(), s5 = m5.get('清宵');
+      Mech.enter(m5, 0, {}, { buffMap: bm });
+      Mech.eventStep(m5, ev(2,'down','清宵'), 2, {}, { buffMap: bm });
+      Mech.onDefeat(m5, [{t:3,src:'hit',chr:'清宵',dealt:5,over:0}], {'心识锁定':{stacks:9,until:99}}, { buffMap: new Map() });
+      rev.noGate = { d: s5.res.downed, n: s5.res.ningshi };
+      restoreRules();
+      rev.restored = (QR.rules.length === backup.length) && JSON.stringify(QR.rules) === JSON.stringify(backup);
+      var m6 = team();
+      window.__EV_MISS = [];
+      var lg6 = Mech.eventStep(m6, ev(1,'downn','清宵'), 1, {}, { buffMap: bm });
+      rev.unknown = { log: lg6, miss: (window.__EV_MISS || []).slice() };
+      o.rev = rev;
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+      return JSON.stringify(o);
+    `);
+    const [html682, schemaSrc682, vueSrc682] = await Promise.all([
+      fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8"),
+      fs.readFile(WS + path.join("_scripts", "schema-check.mjs"), "utf8"),
+      fs.readFile(WS + path.join("ui-v2", "src", "rotation", "axisEvent.js"), "utf8"),
+    ]);
+    const b = behavior682, S = b.shape || {}, eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    const near = (x, y) => Math.abs(Number(x) - Number(y)) < 1e-9;
+    // ① 形状（含四处源码锚 + 矩阵档位）
+    const ph682 = PHASE_READS["down/pre"] || [];
+    const shapeOk = eq(S.kinds, ["damaged","revive","fieldEnter","modeSwitch","lockOn","switchTarget","down"]) && S.hasFn === true
+      && !!S.resDef && S.resDef.max === 1 && S.resDef.init === "axisVal('qingDown') > 0 ? 1 : 0"
+      && S.ningshiMax === 15
+      && eq(S.down, [{ set: { downed: 1 }, clear: ["ningshi"] }])
+      && eq(S.revive, [{ downed: 0 }]) && eq(S.field, [{ downed: 0 }])
+      && S.enterGate === "res.downed < 1"
+      && /res\.downed < 1/.test(String(S.defeatGate)) && /killSrc === 'hit'/.test(String(S.defeatGate))
+      && S.preClear === "res.downed > 0 && res.ningshi > 0"
+      && !!S.qingDown && S.qingDown.def === 0 && eq(S.qingDown.opts, [0, 1])
+      && ph682.length > 0 && eq(ph682, PHASE_READS["lockOn/pre"] || [])
+      && /const EV_KINDS = \[[^\]]*"down"/.test(schemaSrc682)
+      && /down: '失去意识'/.test(vueSrc682)
+      && /down: \{ label: "失去意识"/.test(html682);
+    // ② 当拍清层
+    const clearOk = eq(b.clear && b.clear.before, { n: 1, d: 0, u: 30 })
+      && b.clear.n === 0 && b.clear.d === 1 && b.clear.u === 30
+      && b.clear.kind === "down" && b.clear.rules === 1;
+    // ③ 之后不获得（击败 + 首击）
+    const denyOk = b.deny.n === 0 && b.deny.d === 1
+      && b.firstNoDown.lock === 4 && b.firstNoDown.once === 1 && b.firstNoDown.ningshi === 1
+      && b.firstAfterDown.lock === 3 && b.firstAfterDown.once === 0 && b.firstAfterDown.ningshi === 0
+      && b.otherSubject.lock === 4 && b.otherSubject.ningshi === 1 && b.otherSubject.downed === 0;
+    // ④ 复活 / 重新入场恢复
+    const restoreOk = eq(b.revive.mid, { d: 0, n: 0 }) && b.revive.n === 9 && near(b.revive.u, 34)
+      && eq(b.fieldEnter.mid, { d: 0, n: 0 }) && b.fieldEnter.n === 9 && near(b.fieldEnter.u, 34);
+    // ⑤ 旧轴 0 漂移 + 零伤
+    const legacyOk = b.legacy.ningshi === 1 && b.legacy.lock === 4 && b.legacy.once === 1 && b.legacy.downed === 0
+      && b.legacy.hits === 3 && near(b.legacy.until, 30)
+      && b.legacyDown.ningshi === 0 && b.legacyDown.lock === 3 && b.legacyDown.once === 0 && b.legacyDown.downed === 1
+      && b.legacyDownRevive.downed === 0 && b.legacyDownRevive.ningshi === 0
+      && b.eventOnly.hits === 0 && b.eventOnly.cum === 0 && b.eventOnly.eff === 0
+      && b.plusDown.hits === b.plain.hits && near(b.plusDown.cum, b.plain.cum) && near(b.plusDown.eff, b.plain.eff);
+    // ⑥ 同刻轴序（事件恒早于同刻命中）
+    const orderOk = b.sameTickBefore.lock === 3 && b.sameTickAfter.lock === 3
+      && b.sameTickBefore.ningshi === 0 && b.sameTickAfter.ningshi === 0
+      && near(b.sameTickBefore.cum, b.sameTickAfter.cum) && eq(b.sameTickBefore.log, b.sameTickAfter.log);
+    // ⑦ 反向
+    const R = b.rev || {};
+    const revOk = R.noDown && R.noDown.n === 1 && R.noDown.d === 0 && R.noDown.rules === 0
+      && R.noRevive && R.noRevive.d === 1 && R.noRevive.n === 0
+      && R.noGate && R.noGate.d === 1 && R.noGate.n === 9
+      && R.restored === true && R.unknown && R.unknown.log === null
+      && eq(R.unknown.miss, ["downn"]);
+    c682 = shapeOk && clearOk && denyOk && restoreOk && legacyOk && orderOk && revOk;
+    n682 = "分组[形状/当拍清层/之后不获得/复活恢复/旧轴0漂移/同刻轴序/反向]="
+      + JSON.stringify([shapeOk, clearOk, denyOk, restoreOk, legacyOk, orderOk, revOk])
+      + "｜①类型表=" + JSON.stringify(S.kinds) + "、downed max/init=" + [S.resDef && S.resDef.max, S.resDef && S.resDef.init]
+      + "、门 enter/defeat/pre=" + [S.enterGate, S.defeatGate, S.preClear] + "、矩阵 down/pre 档 " + ph682.length + " 字段"
+      + "｜②倒地拍 " + JSON.stringify(b.clear && b.clear.before) + "→" + [b.clear.n, b.clear.d, b.clear.u] + "（rules " + b.clear.rules + "）"
+      + "｜③倒地后击败 n/d=" + [b.deny.n, b.deny.d] + "、首击臂 锁定/标记/凝识 " + [b.firstNoDown.lock, b.firstNoDown.once, b.firstNoDown.ningshi]
+      + " vs " + [b.firstAfterDown.lock, b.firstAfterDown.once, b.firstAfterDown.ningshi] + "、主体换成丹瑾=" + [b.otherSubject.lock, b.otherSubject.ningshi]
+      + "｜④revive " + JSON.stringify(b.revive.mid) + "→凝识 " + b.revive.n + "（until " + b.revive.u + "）、fieldEnter " + JSON.stringify(b.fieldEnter.mid) + "→凝识 " + b.fieldEnter.n
+      + "｜⑤旧轴 " + [b.legacy.ningshi, b.legacy.lock, b.legacy.once, b.legacy.downed] + "、qingDown=1 " + [b.legacyDown.ningshi, b.legacyDown.lock, b.legacyDown.once]
+      + "、纯事件 hits/cum=" + [b.eventOnly.hits, b.eventOnly.cum] + "、插两行 命中 " + [b.plain.hits, b.plusDown.hits] + " / 累计 " + [b.plain.cum, b.plusDown.cum]
+      + "｜⑥同刻 前/后=" + [b.sameTickBefore.lock, b.sameTickAfter.lock] + "（累计 " + b.sameTickBefore.cum + " vs " + b.sameTickAfter.cum + "）"
+      + "｜⑦反向：摘 down 规则=" + JSON.stringify(R.noDown) + "、摘 revive/fieldEnter=" + JSON.stringify(R.noRevive)
+      + "、摘 defeat 门=" + JSON.stringify(R.noGate) + "、还原=" + R.restored + "、未知类型=" + JSON.stringify(R.unknown && R.unknown.miss);
+  } catch (e) { n682 = "ERR " + e.stack; }
+  add("C682", "失去意识事件down(当拍清层/之后不获得/复活恢复/旧轴0漂移/同刻轴序/反向)", c682, n682);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
