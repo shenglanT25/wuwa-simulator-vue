@@ -103,7 +103,76 @@
 
 `test-engine` 从 681 项变为 682 项，仅因新增 C686 固定断言；既有卡数仍为 `1220/1220`。
 
-## 5. 提交范围
+## 5. 最终验收（count-final）
+
+完全访问档命令：
+
+```powershell
+node _scripts\verify-all.mjs --tag count-final --vs-archive _backup\wave7\post\fp-archive-wave7.json --json
+```
+
+结果：**9 项 / 9 通过 / 0 失败 / 0 跳过，退出码 0，耗时 59.6s**。
+
+| 闸 | 结果 |
+|---|---|
+| fingerprint | 4229 行 / 差异 0 / exit 0 |
+| vs-archive | 差异 0 / exit 0；存档 `wave7`（git `b8df23f`） |
+| baseline-run | 1220/1220 / 闸0 ✓ / 闸2 19/19 / exit 0 |
+| test-engine | 682 项 / exit 0 |
+| schema-check | H=0 / W=73（S3 72 / S4 1）/ exit 0 |
+| audit-duplicates | ⑥=0 / ⑦=0 / exit 0 |
+| audit-role-branches | 真分支 0 处 / exit 0 |
+| phase-fields | 踩点 0 条 / PASS / exit 0 |
+| domtest | 9/9 支 / 失败 0 / exit 0 |
+
+`test-engine@sandbox` 按脚本设计固定跳过（跳过≠通过），由独立受限令牌档补跑，见下。
+
+原始证据：
+
+- `C:\002START\鸣潮伤害模拟器2\_work\verify\count-final\summary.json`
+- `C:\002START\鸣潮伤害模拟器2\_work\verify\count-final\*.log`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\verify-all-console.log`
+
+### 5.1 受限令牌档串行复跑
+
+- 子会话：`eaaef986b65b6a54f3`
+- 权限档：`workspace-write`（真正受限令牌）
+- 执行方式：四条命令严格串行；跑前/跑后各核一次受测输入哈希
+
+| 命令 | 退出码 | 原始结果 |
+|---|---:|---|
+| `node _scripts\test-engine.mjs` | 0 | `全部通过 (682 项)` |
+| `node _scripts\baseline-run.mjs` | 0 | `1220/1220`；漂移 0/0；exempt 1；闸0 ✓；汇总计数断言 ✓ |
+| `node _scripts\schema-check.mjs` | 0 | `结论：结构契约通过`；H=0 / W=73 |
+| `node _scripts\migrate-fingerprint.mjs --vs-archive _backup\wave7\post\fp-archive-wave7.json` | 0 | 60 角色 / 236 段 / 4229 行；差异行 0 / 硬失败 0 |
+
+受限档 `test-engine` 有 **3 条环境性子判据跳过**（均明确打印 `EPERM spawnSync`，跳过≠通过）：
+
+- C454：CLI 退出码层；
+- C672④：旧轴指纹子进程层；
+- C678④：指纹子进程层。
+
+完全访问档同轮 `test-engine.log` 对 `EPERM / 子判据=跳过` 的命中数为 **0**，上述三层已在完全访问档真跑。两档顶层结果均为 **682 项通过**。
+
+哈希核对：以主会话跑前清单为基准，对 **612 个受测输入文件**（引擎、`data/*.js`、相关 `_scripts`、全部基准卡与 manifest、指纹 fixture）做三方比较：
+
+- 主会话 pre vs 受限档 pre：changed 0 / missing 0 / added 0；
+- 受限档 pre vs post：changed 0 / missing 0 / added 0；
+- 主会话 pre vs 受限档 post：changed 0 / missing 0 / added 0。
+
+受限档跑前/跑后 HEAD 均为 `6043d6ba5b3284052f3b1775e7b866990a2383de`；`git status` 仅本报告修改与既有未跟踪 `_export/`、`ui-v2.zip`，无生产逻辑改动。
+
+原始证据：
+
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\test-engine.log`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\baseline-run.log`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\schema-check.log`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\migrate-fingerprint.log`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\hash-compare.json`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\git-before.log`
+- `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\count-final\sandbox\git-after.log`
+
+## 6. 提交范围
 
 仅提交以下显式路径：
 
