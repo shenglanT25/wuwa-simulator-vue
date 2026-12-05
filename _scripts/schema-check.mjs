@@ -44,7 +44,11 @@ const ID_TPL_VARS = ["forChr", "evChr", "self", "chain", "t", "mode", "resCol", 
   // ★ lane-ev1（EV-1）：轴级非伤害事件的六个变量（引擎 `Mech._fn` 绑定表同步登记）
   //   evKind=事件类型／evMode=行上的 mode／evTarget=行上的 target／hpAfter=行上的 hpAfter（没填=null）／
   //   evNote=行上的 note／evSelf=本规则声明者是不是事件主体
-  "evKind", "evMode", "evTarget", "hpAfter", "evNote", "evSelf"];
+  "evKind", "evMode", "evTarget", "hpAfter", "evNote", "evSelf",
+// ★ parallel/ls（C671）：模式的「来源」与「是否真切换」——`evFromMode`（切换前的模态）/ `evRealSwitch`（布尔）。
+//   为什么数据侧要它们：原文的「提前结束」只写在**切走**那一拍，同模态切换 = 没切、什么都不结束；
+//   事件档原先只有 evMode（新模态）⇒ 声明侧无法排除「原地切一下」。
+"evFromMode", "evRealSwitch"];
 // buff 声明里可以写表达式的字符串字段（S5 的 res/team 扫描都要看它们）
 function _buffStrs(rule) {
   const out = [];
@@ -138,6 +142,18 @@ for (const k in (W.DATA_CHARS || {})) {
   if (!_CN2PY[nm]) _CN2PY[nm] = k;
 }
 const canonKey = x => (!x || x === "*") ? x : (_PY2CN[x] ? x : (_CN2PY[x] || x));
+// ★ parallel/ls（C671）：角色 → 「可选模态」表（`data\角色-面板.js` 的 `DATA_CHAR_MODES`，中文名键）。
+//   轴行的 `chr` 可能是拼音键 ⇒ 先用 canonKey 归一，再回中文名查表；查不到 = 该角色没有模态体系。
+const _MODES_OF = (() => {
+  const CM = (ctx.window || {}).DATA_CHAR_MODES || {};
+  return (x) => {
+    const k1 = canonKey(x);
+    const cn = _PY2CN[k1] || k1;
+    const list = CM[cn] || CM[k1] || null;
+    return { cn: cn, list: Array.isArray(list) ? list.map(String) : null };
+  };
+})();
+const modesOfAxisChr = _MODES_OF;
 const codeCache = {};
 const codesOf = chr => (codeCache[chr] = codeCache[chr] || ((SKILLS_DB[chr] || []).map(s => s.code)));
 const setIds = new Set(ECHOES.map(s => s.id));
@@ -798,6 +814,19 @@ try {
       if (kind === "modeSwitch" && (r.mode == null || r.mode === "")) {
         hard("S5", `${tag} modeSwitch 缺 mode（切到哪个模态；缺了规则里的 mode 判定全 false）`);
       }
+      // ★ parallel/ls（C671）：`modeSwitch` 的 `mode` 必须是**该角色真有的模态** ——
+      //   拼错（"霜冻" / "声核"）不会报错，只会：① 清不到旧模态的层（`stack.<id>.mode` 比的是 fromMode，
+      //   拼错的 toMode 让「切走」这一半看着成立、切回来那一半又对不上）；② 之后所有 `mode === '霜渐'` /
+      //   `onlyMode` 判定全 false ⇒ 该角色两条模态支线**同时静默失效**。属「写了等于没写」的典型。
+      if (kind === "modeSwitch" && r.mode != null && r.mode !== "") {
+        const _mo = modesOfAxisChr(r.chr);
+        if (!_mo.list) {
+          hard("S5", `${tag} modeSwitch 的主体「${r.chr}」没有模态体系（CHAR_MODES 里查不到）—— 这条事件不会切换任何东西`);
+        } else if (_mo.list.indexOf(String(r.mode)) < 0) {
+          hard("S5", `${tag} modeSwitch 的 mode="${r.mode}" 不在 ${_mo.cn} 的 CHAR_MODES（${_mo.list.join(" / ")}）`
+            + `—— 拼错的模态名会让两条支线同时静默失效（清层比不到、规则判定全 false）`);
+        }
+      }
     }
   }
   // ---- ③ 数据侧用了哪种事件规则 ⇒ 引擎必须真的接线（v489 的 shieldSelf 同款语义）----
@@ -874,6 +903,24 @@ try {
     if (!isFinite(dur) || dur >= 999) {
       hard("S5", `DATA_BUFFS ${b.id} 写了 modeWin:true 但 dur=${b.dur}（常驻）—— 常驻条目被删不会自己回来，`
         + `切成旧模态后这条机制整场消失；模态常驻效果请只写 onlyMode（逐刻门控）`);
+    }
+  }
+  // ---- ⑥（parallel/ls · C671）`onlyMode` 必须是**该条目归属者真有的模态** ----
+  //   拼错（"霜渐效应" / "聲骸"）= 条目恒不生效（消费门 + 开窗门都拿它比）⇒ 典型「写了等于没写」。
+  //   归属主语与 resGate 同源：`b.chainOf || b.chr`（通配 + 未声明 chainOf ⇒ 判不出，属死字段）。
+  for (const b of (W.DATA_BUFFS || [])) {
+    if (!b || b.onlyMode == null || b.onlyMode === "") continue;
+    const subj = b.chainOf || (b.chr !== "*" ? b.chr : null);
+    if (!subj) {
+      hard("S5", `DATA_BUFFS ${b.id} 写了 onlyMode="${b.onlyMode}" 但条目是 chr:"*" 且没有 chainOf/实名 —— `
+        + `「按谁的模态判」不唯一 ⇒ 开窗门与消费门都读不到主体（等于随机失效）`);
+      continue;
+    }
+    const m = modesOfAxisChr(subj);
+    if (!m.list) {
+      hard("S5", `DATA_BUFFS ${b.id} 的 onlyMode="${b.onlyMode}" 挂在「${m.cn}」上，但该角色没有模态体系（CHAR_MODES 无此键）`);
+    } else if (m.list.indexOf(String(b.onlyMode)) < 0) {
+      hard("S5", `DATA_BUFFS ${b.id} 的 onlyMode="${b.onlyMode}" 不在 ${m.cn} 的 CHAR_MODES（${m.list.join(" / ")}）—— 条目恒不生效`);
     }
   }
   } catch (e) {

@@ -1085,8 +1085,17 @@ window.DATA_BUFFS = [
   //   ⚠ 近似：追忆状态的持续/保留 30 秒没有单独的状态机 → 与同条声骸半边（`ls_c2_skl`）同款，
   //     写成「常驻 + 模态门」，追忆窗口未建模（63 号报告 §4 登记）。
   //   另：模态是互斥的，`onlyMode`（BUFFS 通用字段）→ 这条只在霜渐模态生效。
-  { id:"ls_c2_gndeep", chr:"洛瑟菈", chain:2, skill:"任意", dur:999, zone:"effectdeep", effect:"霜渐效应", value:0.80, onlyMode:"霜渐", name:"洛瑟菈2链·霜渐模态下目标受到霜渐效应伤害加深80%", who:"洛瑟菈" },
-  { id:"ls_c2_skl",  chr:"洛瑟菈", chain:2, skill:"任意", zone:"skill", type:"声骸", dur:999, value:0.40, onlyMode:"声骸", name:"洛瑟菈2链·声骸模态下声骸技能伤害加成+40%", who:"洛瑟菈" },
+  //   ★ parallel/ls（C671）：`resGate:{res:"c2win", min:1}` = 2 链【酣睡的月光】的**存续门** ——
+  //     原文 mingzuo[1]「…追忆状态持续期间，上述效果持续存在…洛瑟菈切换模态时，上述效果提前结束。」
+  //     `c2win` 由 a21 置 1、由 `DATA_STATES.洛瑟菈.rules` 的 `on:"modeSwitch"` 规则清 0（同时 `buff:off` 撤窗）。
+  //     为什么要门而不是 `modeWin`：本两条是 `dur:999` 常驻近似（追忆窗口未建模），`modeWin` 对常驻条目**被 schema 禁止**
+  //     （删了不会自己回来）。门的效果 = 切过模态后**不再开窗**、切回也**不复活**（要重新施放历历在目）。
+  //     没有 `modeSwitch` 行的轴 `c2win` 恒 1 ⇒ 与改动前**逐位等价**（C671 ⑥ 两臂守）。
+  { id:"ls_c2_gndeep", chr:"洛瑟菈", chain:2, skill:"任意", dur:999, zone:"effectdeep", effect:"霜渐效应", value:0.80, onlyMode:"霜渐", resGate:{ res:"c2win", min:1 }, name:"洛瑟菈2链·霜渐模态下目标受到霜渐效应伤害加深80%", who:"洛瑟菈" },
+  //     ★ parallel/ls（C671）补 `scope:"team"`：原文是「**队伍中的角色**声骸技能伤害加成提升40%」，
+  //     旧条目没有归属字段 ⇒ 命中遍的「角色专属」分支把它锁在洛瑟菈自己身上（队友一手都吃不到）。
+  //     与同族的 `ls_gy_skl`（固有【慢镜头】声骸半边，早就写着 `scope:"team"`）对齐 —— 两半同一句主语。
+  { id:"ls_c2_skl",  chr:"洛瑟菈", chain:2, skill:"任意", zone:"skill", type:"声骸", dur:999, value:0.40, onlyMode:"声骸", resGate:{ res:"c2win", min:1 }, scope:"team", name:"洛瑟菈2链·声骸模态下声骸技能伤害加成+40%", who:"洛瑟菈" },
   // 洛瑟菈·延奏【蒙太奇】（v393 B12-D 补，原文见 1109.json skill「蒙太奇」）：
   //   「处于共鸣模态·霜渐时，队伍中登场角色一定范围内的目标受到【霜渐效应】的伤害加深60%，持续30秒。
   //     洛瑟菈切换模态时，该效果提前结束。」

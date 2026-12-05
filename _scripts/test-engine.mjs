@@ -21057,6 +21057,10 @@ ${INJ}
       ["心", 16, 1],                                             // 「先结算 C1、再清零」——清零是共鸣回路本体
       ["景燃", 1, 3], ["景燃", 3, 1], ["景燃", 3, 2],
       ["卡提希娅", 1, 1],                                        // C1 的清除句：0 链决意层上限=0，摘掉也是空操作
+      // ★ parallel/ls（C671）：`洛瑟菈.rules[0]` 是共鸣解放·历历在目的**本体**（0 链就有胶卷/变焦，
+      //   不能挂链门）；它同时把 `res.c2win` 置 1 = 2 链【酣睡的月光】的恢复点，`why` 因此点了「2 链」。
+      //   门在消费侧：两条 C2 条目自己带 `chain:2` + `resGate:{res:"c2win",min:1}`。登记 = 说明，不是放宽。
+      ["洛瑟菈", 0, 2],
     ];
     const found = JSON.parse(run(`(function(){
       var S = window.DATA_STATES || {}, out = [];
@@ -25667,7 +25671,9 @@ ${INJ}
         && !!g.icd && g.icd.init === -99 && g.rules === 3 && gone;
     })();
     const shape515 = sh515.hasFail && sh515.hasWho && sh515.hasLive && srcOk515 && p5bOK515 && p5cOK515 && stOK515
-      && JSON.stringify(sh515.gateBuffs.slice().sort()) === JSON.stringify([XL5, XLC5].sort());   // 全库只有这两条用它
+      // ★ parallel/ls（C671）：洛瑟菈 2 链【酣睡的月光】两条也挂 `resGate`（`c2win` 存续门）⇒ 全库 4 条、逐条点名，
+      //   「只有这两条用它」改成「只有这四条用它」——仍是**精确清单**，不是放宽。
+      && JSON.stringify(sh515.gateBuffs.slice().sort()) === JSON.stringify([XL5, XLC5, "ls_c2_gndeep", "ls_c2_skl"].sort());
     // ---- ② 判据三态（直调 isActive）----
     const tri515 = JSON.parse(run(`(function(){
       var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === ${JSON.stringify(XL5)}; })[0];
@@ -41322,6 +41328,7 @@ let c548 = false, n548 = "";
   //  断言（七组）：
   //    ① 形状/单一出处：`DATA_STATES['赞妮'].stack.ember` = 60 / 6 / "tick"；全库 24 条衰减分布
   //       = refresh 18 / layer 2 / none 3 / tick 1，且 layer 那两名 = 露西.后门、卡提希娅.决意层（未被误改）；
+  //      ★ parallel/ls（C671）后：25 条 = refresh 18 / layer 2 / none **4**（+洛瑟菈.c2win）/ tick 1。
   //       DOT 表四型（光噪 3/−1、电磁 5/减半、聚爆 decay1、霜渐满层清零）一位不动。
   //    ② Wu 四条例子（测试内临时规则给指定层数）：10→9→8→7；5+5@t3→9；同批 10 层 6 秒只掉 1；
   //       t8 清层→t10 得 3→t14.9 仍 3、t16.2 为 2（归零停表 + 重获重新起算）。
@@ -41441,8 +41448,10 @@ let c548 = false, n548 = "";
     const J = (x) => JSON.stringify(x);
     const layerNames = (sh.byMode.layer || []).slice().sort();
     const shapeOk660 = sh.ember.max === 60 && sh.ember.dur === 6 && sh.ember.decay === "tick"
-      && sh.n === 24
-      && (sh.byMode.refresh || []).length === 18 && layerNames.length === 2 && (sh.byMode.none || []).length === 3
+      // ★ parallel/ls（C671）：+1 条 `decay:"none"` 的 stack（洛瑟菈.c2win，2 链【酣睡的月光】存续旗标）
+      //   ⇒ 全库 24→**25** 条、none 3→**4**。layer 两名与 tick 一名逐字不动（判据仍精确，不是放宽）。
+      && sh.n === 25
+      && (sh.byMode.refresh || []).length === 18 && layerNames.length === 2 && (sh.byMode.none || []).length === 4
       && J(sh.byMode.tick || []) === J(["赞妮.ember"])
       && J(layerNames) === J(["卡提希娅.决意层", "露西.后门"].sort())
       && sh.dot.gzI === 3 && sh.dot.gzT === -1 && sh.dot.dcI === 5 && sh.dot.dcH === true
@@ -42153,6 +42162,30 @@ let c548 = false, n548 = "";
       // ④ 旧窗不复活：延1 的 30 秒霜渐窗（modeWin）+ 固有 e21 的两扇 30 秒窗
       o.winNoCut = sim([mk(0,'延1'), mk(0.5,'e21'), mk(1,'a21')]);
       o.winCut = sim([mk(0,'延1'), mk(0.5,'e21'), mk(1,'a21'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'a21')]);
+      // ★ parallel/ls（C671）**改口三处，判据不放宽**：
+      //   (1) ls_c2_skl（声骸半边）：模态写侧门上线后，霜渐模态里**根本不会开**（原文「处于共鸣模态·声骸时」）
+      //       ⇒ 原来那句「永久 2 链条目仍在 = [true,true]」在事实上不再成立；本组改成「霜渐半边在、声骸半边不在」。
+      //   (2) ls_c2_gndeep（霜渐半边）：切换那一拍被**数据规则** on:"modeSwitch" 撤掉（原文 mingzuo[1]
+      //       「洛瑟菈切换模态时，上述效果提前结束」）⇒ 「永久条目不删」这条老口径对洛瑟菈 2 链**不再适用**。
+      //   (3) 「引擎不按 onlyMode 一刀切」这条**判断本身**仍然要守：改成注入一条**合成条目**
+      //       （onlyMode 霜渐、dur 999、无 modeWin、不被数据规则点名）⇒ 切走之后它必须**还在**表里。
+      //       否则「只删声明过 modeWin 的」这层语义就没人守了（改成按 onlyMode 全删也会通过，属放宽）。
+      var SYN = 'zz_syn_modeonly_keep';
+      window.DATA_BUFFS.push({ id: SYN, chr: '洛瑟菈', skill: '任意', dur: 999, zone: 'dmg', value: 0.01, onlyMode: '霜渐', name: '合成条目：只为守「引擎不按 onlyMode 一刀切」' });
+      try {
+        o.synNoCut = sim([mk(1,'a21')]);
+        o.synCut = sim([mk(1,'a21'), sw(2,'声骸')]);
+      } finally {
+        var _di = (window.DATA_BUFFS||[]).map(function(b){ return b.id; }).lastIndexOf(SYN);
+        if (_di >= 0) window.DATA_BUFFS.splice(_di, 1);
+      }
+      //   (4) 声骸 → 霜渐 方向（EV1 原来只测了霜渐 → 声骸）：e21 在声骸开的那扇 30 秒窗，切走必须删
+      var _m0 = echoCfg('洛瑟菈').mode;
+      try {
+        echoCfg('洛瑟菈').mode = '声骸';
+        o.sklNoCut = sim([mk(0,'e21'), mk(1,'a41')]);
+        o.sklCut = sim([mk(0,'e21'), sw(2,'霜渐'), mk(3,'a41')]);
+      } finally { echoCfg('洛瑟菈').mode = _m0; }
       // ⑤ 新模态生效：mode 读事件时刻（a21 的 gain 就是按 mode 分支）；effectMode 亦然（a11 只在霜渐模态附加霜渐）
       o.effOld = sim([mk(1,'a11')]);
       o.effNew = sim([sw(0.5,'声骸'), mk(1,'a11')]);
@@ -42164,6 +42197,7 @@ let c548 = false, n548 = "";
       return JSON.stringify(o);`);
     const b667 = behavior667;
     const has = (list, id) => (list || []).indexOf(id) >= 0;
+    const getWin = (r, k) => ((r.log || []).filter(function (e) { return e.k === k; })[0] || {}).win || [];
     const shapeOk667 = shape667.juanMode === "霜渐" && shape667.jiaoMode === "声骸" && shape667.tl === true
       && shape667.modeOfChrArity >= 2 && shape667.winInEngine === true
       && shape667.buffs.ls_yy_gndeep && shape667.buffs.ls_yy_gndeep.modeWin === true
@@ -42181,7 +42215,16 @@ let c548 = false, n548 = "";
       && b667.sameMode.juan === 8 && b667.sameMode.jiao === 0;
     const winOk667 = has(b667.winNoCut.buffs, "ls_yy_gndeep") && has(b667.winNoCut.buffs, "ls_gy_res")
       && !has(b667.winCut.buffs, "ls_yy_gndeep") && !has(b667.winCut.buffs, "ls_gy_res")
-      && has(b667.winCut.buffs, "ls_c2_gndeep") && has(b667.winCut.buffs, "ls_c2_skl")   // 永久条目（dur 999）不清
+      // ★ parallel/ls（C671）改口（判据不放宽，见 probe 里 ④ 的 (1)(2)(3)(4) 四条说明）：
+      //   · 霜渐半边 `ls_c2_gndeep` 在「霜渐 → 声骸 → 霜渐」之后**不在**（数据规则 off + `c2win` 门）；
+      //   · 声骸半边 `ls_c2_skl` 在霜渐模态里**从未开过**（写侧模态门），所以也不在；
+      //   · 但「引擎只删声明过 modeWin 的」这层语义仍在：合成条目（onlyMode、无 modeWin、未被数据点名）
+      //     切走之后必须**还在**（原来是拿 2 链条目当这个证人，它现在被数据规则合法撤掉了）。
+      && !has(b667.winCut.buffs, "ls_c2_gndeep") && !has(b667.winCut.buffs, "ls_c2_skl")
+      && has(b667.synNoCut.buffs, "zz_syn_modeonly_keep") && has(b667.synCut.buffs, "zz_syn_modeonly_keep")
+      // ★ (4) 声骸 → 霜渐 方向：`ls_gy_skl` 开在声骸、切走当拍删除、之后不复活
+      && has(b667.sklNoCut.buffs, "ls_gy_skl") && getWin(b667.sklCut, "modeSwitch").indexOf("ls_gy_skl") >= 0
+      && !has(b667.sklCut.buffs, "ls_gy_skl")
       && b667.winCut.log.filter(function(e){ return e.k === "modeSwitch"; }).every(function(e){ return e.k === "modeSwitch"; });
     const effOk667 = b667.effOld.snow > 0 && b667.effNew.snow === 0;
     const revOk667 = b667.noDecl.juan === 4 && b667.restored === true;
@@ -42199,7 +42242,11 @@ let c548 = false, n548 = "";
       + "、同模态切换=" + b667.sameMode.juan
       + "｜④延1/e21 窗：没切=" + JSON.stringify([has(b667.winNoCut.buffs, "ls_yy_gndeep"), has(b667.winNoCut.buffs, "ls_gy_res")])
       + "、切了=" + JSON.stringify([has(b667.winCut.buffs, "ls_yy_gndeep"), has(b667.winCut.buffs, "ls_gy_res")])
-      + "（须全 false）、永久 2 链条目仍在=" + JSON.stringify([has(b667.winCut.buffs, "ls_c2_gndeep"), has(b667.winCut.buffs, "ls_c2_skl")])
+      + "（须全 false）、2 链条目（切后 c2win=" + (b667.winCut.c2win == null ? "?" : b667.winCut.c2win) + "）霜渐/声骸="
+      + JSON.stringify([has(b667.winCut.buffs, "ls_c2_gndeep"), has(b667.winCut.buffs, "ls_c2_skl")]) + "（须全 false）"
+      + "、合成 onlyMode 条目切后仍在=" + JSON.stringify([has(b667.synNoCut.buffs, "zz_syn_modeonly_keep"), has(b667.synCut.buffs, "zz_syn_modeonly_keep")])
+      + "、声骸→霜渐 没切=" + JSON.stringify([has(b667.sklNoCut.buffs, "ls_gy_skl")])
+      + " / 切走删窗=" + JSON.stringify(getWin(b667.sklCut, "modeSwitch")) + " / 切后仍在=" + JSON.stringify([has(b667.sklCut.buffs, "ls_gy_skl")])
       + "、切模态旁路账=" + JSON.stringify(b667.winCut.log.filter(function(e){ return e.k === "modeSwitch"; }))
       + "｜⑤effectMode 霜渐下 a11 附加霜渐=" + b667.effOld.snow + " 层（>0）、声骸下=" + b667.effNew.snow + " 层（须 0）"
       + "｜⑥反向：删 stack.juan.mode 后切走 胶卷=" + b667.noDecl.juan + "（须 4 = 清不动）、还原=" + b667.restored;
@@ -42572,6 +42619,252 @@ let c548 = false, n548 = "";
       + "、残留附加账 C1=" + b.residual.fix + "、还原逐位=" + same(b.back,b.one);
   } catch (e) { n670 = "ERR " + e.message; }
   add("C670", "千咲lockOn非伤害事件(30秒刷新/C1/无lockOn/同刻顺序/target分目标/反向)", c670, n670);
+
+  //  C671 · parallel/ls：**洛瑟菈「切换模态」的窗口生命周期**（EV1 事件源 + 本批补的三处缺口）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1109.json`，四处都写同一句）：
+  //    · 延奏【蒙太奇】skill[5]：「处于共鸣模态·霜渐时…受到霜渐效应伤害加深60%，持续30秒。洛瑟菈切换模态时，该效果提前结束。」
+  //    · 固有【慢镜头】skill[6]：「追光时…冷凝抗性降低8%/声骸技能伤害加成提升25%，持续30秒。洛瑟菈切换模态时，上述效果提前结束。」
+  //    · 2 链【酣睡的月光】mingzuo[1]：「…追忆状态持续期间，上述效果持续存在。退出追忆状态后保留30秒。洛瑟菈切换模态时，上述效果提前结束。」
+  //  本批补的三处（EV1 之后剩下的缺口）：
+  //    (G1) **onlyMode 只有消费门、没有开窗门** ⇒ 在 A 模态施放 B 模态的技能，B 的窗照样被写进 buffMap；
+  //         再切回 B 就「凭空复活」。修 = `Engine.Buff.isActive` 加写侧门（与消费门同源）。
+  //    (G2) 命中遍的 onlyMode 读**受益者**模态 ⇒ 队伍级模态条目（慢镜头 -8%/+25%、2 链 +40%）对队友恒不生效
+  //         （队友没有模态体系 ⇒ modeOfChr 回落"震谐"）。修 = 读**归属者**（与 effBoostOf 同口径）。
+  //    (G3) 2 链两条是 dur:999 常驻近似、不能挂 modeWin ⇒ 「提前结束」改由数据规则
+  //         `on:"modeSwitch"`（`set:{c2win:0}` + `buff:[{off:true}…]`）+ `resGate:{res:"c2win"}` 落地。
+  //  七组：① 形状/声明/源码锚｜② 开窗门（幽灵窗）｜③ 切模态窗口生命周期（keep/switch/same 三臂）
+  //       ④ 2 链存续（撤窗→切回不复活→a21 恢复）｜⑤ 团队模态条目按归属者判（霜渐/声骸各一）｜
+  //       ⑥ 同模态切换不清层/不结束窗｜⑦ 反向自证（规则/门/team 字段/写侧门四发，逐位还原）。
+  let c671 = false, n671 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng671 = await openEngine();
+    const probe671 = (body) => { eng671.restore(); return JSON.parse(eng671.run(`(function(){ ${body} })()`)); };
+    const shape671 = probe671(`
+      var S = DATA_STATES['洛瑟菈'] || {};
+      var rs = (S.rules || []).filter(function(r){ return r.on === 'modeSwitch'; });
+      var B = {};
+      (window.DATA_BUFFS || []).forEach(function(b){ if (b.id === 'ls_c2_gndeep' || b.id === 'ls_c2_skl' || b.id === 'ls_gy_skl' || b.id === 'ls_gy_res') B[b.id] = b; });
+      return JSON.stringify({
+        juanMode: S.stack.juan.mode, jiaoMode: S.stack.jiao.mode,
+        c2winRes: S.res.c2win || null, c2winStk: S.stack.c2win || null,
+        rules: rs.map(function(r){ return { chainMin:r.chainMin, if:r.if, set:r.set, buff:r.buff, when:r.when }; }),
+        gates: { gndeep: (B.ls_c2_gndeep||{}).resGate || null, skl: (B.ls_c2_skl||{}).resGate || null,
+                 onlyMode: [(B.ls_c2_gndeep||{}).onlyMode, (B.ls_c2_skl||{}).onlyMode],
+                 team: [(B.ls_c2_skl||{}).scope, (B.ls_gy_skl||{}).scope, (B.ls_gy_res||{}).scope],
+                 a21set: ((S.rules||[])[0]||{}).set || null },
+        fnVars: 0,
+        srcGate: (function(){
+          var a = String(Engine.Buff.isActive), b = String(Engine.Damage.hit), c = String(Mech.eventStep);
+          return { writeGate: a.indexOf('模态不符（开窗门）') >= 0,
+                   ownerMode: b.indexOf('_moWho') >= 0 && b.indexOf('b.chr !== "*"') >= 0,
+                   ownerWin: c.indexOf('chrSame(b.chr || b.owner') >= 0,
+                   evExtra: c.indexOf('evFromMode: _msFrom') >= 0 && c.indexOf('evRealSwitch: _msReal') >= 0 };
+        })()
+      });`);
+    const b671 = probe671(`
+      ensureChar('洛瑟菈'); ensureChar('绯雪'); ensureChar('西格莉卡');
+      var o = {};
+      function cfg(k, mode, ch){ ECHO_CONFIG[k] = Object.assign({}, ECHO_CONFIG[k] || {}, {chain: ch}); if (mode != null) ECHO_CONFIG[k].mode = mode; }
+      function mk(t, chr, sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function sw(t, m, chr){ return {t:t, chr:chr || '洛瑟菈', event:'modeSwitch', mode:m}; }
+      function sim(rows){
+        window.__EV_LOG = []; window.__RESGATE_MISS = [];
+        var r = runSimulation(rows, null);
+        return { cum: r.cum, hits: (r.hits || []).map(function(h){ return [h.t, h.chr, h.sid, h.dmg, (h.buffIds||[])]; }),
+          buffs: (r.buffs || []).map(function(b){ return [b.id, b.start, b.end]; }),
+          mech: (r.mech || {})['洛瑟菈'] || {},
+          log: (window.__EV_LOG || []).map(function(e){ return [e.t, e.fromMode, e.mode, e.cleared, e.windows]; }),
+          miss: (window.__RESGATE_MISS || []).slice() };
+      }
+      function ls(l){ return (l||[]).filter(function(x){ return String(x).indexOf('ls_') === 0; }); }
+      function hit(s, c, sid){ var a = (s.hits||[]).filter(function(h){ return h[1]===c && h[2]===sid; }); return a.length ? a[a.length-1] : null; }
+      function ids(s, c, sid){ var h = hit(s,c,sid); return h ? h[4] : []; }
+      function win(s){ return (s.buffs||[]).filter(function(b){ return String(b[0]).indexOf('ls_') === 0; }).map(function(b){ return b[0]; }); }
+
+      // ---- ② 开窗门（幽灵窗）：声骸模态施放 延1/e21 ⇒ 霜渐那几扇窗一扇都不该建 ----
+      cfg('洛瑟菈', '声骸', 2);
+      var ghost = sim([ mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), sw(5,'霜渐'), mk(6,'洛瑟菈','a41') ]);
+      o.ghost = { wins: win(ghost), at6: ls(ids(ghost,'洛瑟菈','a41')), log: ghost.log };
+      cfg('洛瑟菈', '霜渐', 2);
+      o.own = { wins: win(sim([ mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21') ])) };
+      //   直调判定：同一条目在「本模态」开窗、「异模态」不开窗
+      o.gate = (function(){
+        var b = { id: 'zz_gate_probe', chr: '洛瑟菈', skill: '延1', dur: 30, zone: 'dmg', value: 0.01, onlyMode: '霜渐' };
+        var ctx = function(){ return { ev: { t: 1, chr: '洛瑟菈', skill: '延1' }, axisChrs: new Set(['洛瑟菈']), targetState: {},
+          appliedEffects: new Set(), cfg: function(){ return { chain: 2 }; } }; };
+        var m0 = ECHO_CONFIG['洛瑟菈'].mode;
+        ECHO_CONFIG['洛瑟菈'].mode = '声骸'; var off = Engine.Buff.isActive(b, ctx()).on;
+        ECHO_CONFIG['洛瑟菈'].mode = '霜渐'; var on = Engine.Buff.isActive(b, ctx()).on;
+        ECHO_CONFIG['洛瑟菈'].mode = m0;
+        return [on, off];
+      })();
+
+      // ---- ③ 切模态窗口生命周期：keep / switch / same 三臂（面板/链/技能行完全一致）----
+      cfg('洛瑟菈', '霜渐', 2);
+      var R = [ mk(0.5,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(3,'洛瑟菈','a41') ];
+      var keep = sim(R.concat([ mk(10,'洛瑟菈','a41') ]));
+      var cut  = sim(R.concat([ sw(4,'声骸'), sw(6,'霜渐'), mk(10,'洛瑟菈','a41') ]));
+      var same = sim(R.concat([ sw(4,'霜渐'), mk(10,'洛瑟菈','a41') ]));
+      o.arms = { keepCum: keep.cum, cutCum: cut.cum, sameCum: same.cum,
+        keepIds: ls(ids(keep,'洛瑟菈','a41')), cutIds: ls(ids(cut,'洛瑟菈','a41')), sameIds: ls(ids(same,'洛瑟菈','a41')),
+        cutLog: cut.log, keepHits: keep.hits.length, cutHits: cut.hits.length };
+
+      // ---- ④ 2 链存续：撤窗 → 切回不复活 → a21 恢复 ----
+      var c2a = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), mk(3,'洛瑟菈','a41') ]);
+      var c2b = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'洛瑟菈','a41') ]);
+      var c2c = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(4.5,'洛瑟菈','a21'), mk(5,'洛瑟菈','a41') ]);
+      o.c2 = { before: ls(ids(sim([ mk(0,'洛瑟菈','a41') ]),'洛瑟菈','a41')),
+        afterSwitch: { ids: ls(ids(c2a,'洛瑟菈','a41')), c2win: c2a.mech.c2win, wins: win(c2a) },
+        backNoRevive: { ids: ls(ids(c2b,'洛瑟菈','a41')), c2win: c2b.mech.c2win, wins: win(c2b) },
+        reA21: { ids: ls(ids(c2c,'洛瑟菈','a41')), c2win: c2c.mech.c2win } };
+
+      // ---- ⑤ 团队模态条目按**归属者**模态判（G2）----
+      cfg('洛瑟菈', '霜渐', 2); cfg('绯雪', null, 6);
+      var t1 = sim([ mk(0,'洛瑟菈','e21'), mk(1,'绯雪','a01') ]);
+      var t0 = sim([ mk(1,'绯雪','a01') ]);
+      o.teamSj = { ids: ls(ids(t1,'绯雪','a01')), ratio: (hit(t1,'绯雪','a01')||[])[3] / (hit(t0,'绯雪','a01')||[])[3] };
+      //   反向：摘掉 ls_gy_res 的 scope:"team" ⇒ 队友立刻不吃
+      var BR = window.DATA_BUFFS, gy = BR.filter(function(b){ return b.id === 'ls_gy_res'; })[0];
+      var bakScope = gy.scope;
+      try { delete gy.scope; var t2 = sim([ mk(0,'洛瑟菈','e21'), mk(1,'绯雪','a01') ]); }
+      finally { if (bakScope === undefined) delete gy.scope; else gy.scope = bakScope; }
+      o.teamSj.rev = { ids: ls(ids(t2,'绯雪','a01')), ratio: (hit(t2,'绯雪','a01')||[])[3] / (hit(t0,'绯雪','a01')||[])[3] };
+      cfg('洛瑟菈', '声骸', 2); cfg('西格莉卡', null, 0);
+      var s0 = sim([ mk(0,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(8,'西格莉卡','a11'), mk(10,'西格莉卡','a11') ]);
+      var s1 = sim([ mk(0,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), sw(4,'霜渐'), sw(6,'声骸'), mk(8,'西格莉卡','a11'), mk(10,'西格莉卡','a11') ]);
+      o.teamSh = { keepIds: ls(ids(s0,'西格莉卡','a11')), cutIds: ls(ids(s1,'西格莉卡','a11')),
+        ratio: (hit(s0,'西格莉卡','a11')||[])[3] / (hit(s1,'西格莉卡','a11')||[])[3] };
+      var sk2 = BR.filter(function(b){ return b.id === 'ls_c2_skl'; })[0], bakScope2 = sk2.scope;
+      try { delete sk2.scope; var s2 = sim([ mk(0,'洛瑟菈','延1'), mk(1,'洛瑟菈','e21'), mk(2,'洛瑟菈','a21'), mk(8,'西格莉卡','a11') ]); }
+      finally { if (bakScope2 === undefined) delete sk2.scope; else sk2.scope = bakScope2; }
+      o.teamSh.revIds = ls(ids(s2,'西格莉卡','a11'));
+
+      // ---- ⑥ 同模态切换：层数/窗/c2win/KPI 全不动（与无事件轴逐位相同）----
+      cfg('洛瑟菈', '霜渐', 2);
+      var q0 = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), mk(3,'洛瑟菈','a41') ]);
+      var q1 = sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'霜渐'), mk(3,'洛瑟菈','a41') ]);
+      o.same = { cum: [q0.cum, q1.cum], juan: [q0.mech.juan, q1.mech.juan], c2win: [q0.mech.c2win, q1.mech.c2win],
+        wins: [win(q0).sort(), win(q1).sort()], log: q1.log };
+      cfg('洛瑟菈', '霜渐', 0);
+      var j0 = sim([ mk(0,'洛瑟菈','a21'), mk(3,'洛瑟菈','a21') ]);
+      var j1 = sim([ mk(0,'洛瑟菈','a21'), sw(2,'霜渐'), mk(3,'洛瑟菈','a21') ]);
+      o.sameJuan = [j0.mech.juan, j1.mech.juan];
+
+      // ---- ⑦ 反向自证（现场改坏 → 必须变 → 逐位还原）----
+      cfg('洛瑟菈', '霜渐', 2);   // ★ ⑥ 的 j0/j1 臂把链临时调到 0 ⇒ 这里必须先复位（否则 2 链条目被 chain 门挡住，反向臂全是空账）
+      var S = DATA_STATES['洛瑟菈'], bakRules = S.rules.slice(), rule = (S.rules||[]).filter(function(r){ return r.on === 'modeSwitch'; })[0] || { if: 'MISSING' };
+      try {
+        S.rules = bakRules.filter(function(r){ return r !== rule; });
+        o.revRule = { c2win: sim([ mk(0,'洛瑟菈','a21'), sw(2,'声骸') ]).mech.c2win,
+          backIds: ls(ids(sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'洛瑟菈','a41') ]),'洛瑟菈','a41')) };
+      } finally { S.rules = bakRules; }
+      var g2 = BR.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0], bakGate = g2.resGate;
+      try {
+        delete g2.resGate;
+        o.revGate = { backIds: ls(ids(sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'洛瑟菈','a41') ]),'洛瑟菈','a41')) };
+      } finally { if (bakGate === undefined) delete g2.resGate; else g2.resGate = bakGate; }
+      var bakIf = rule.if;
+      try {
+        rule.if = 'true';
+        o.revIf = { c2win: sim([ mk(0,'洛瑟菈','a21'), sw(2,'霜渐') ]).mech.c2win };
+      } finally { rule.if = bakIf; }
+      o.back = { c2win: sim([ mk(0,'洛瑟菈','a21'), sw(2,'声骸') ]).mech.c2win,
+        cum: sim([ mk(0,'洛瑟菈','a21'), mk(1,'洛瑟菈','a41'), sw(2,'声骸'), mk(3,'洛瑟菈','a41') ]).cum,
+        restored: (DATA_STATES['洛瑟菈'].rules || []).indexOf(rule) >= 0 && rule.if === bakIf
+          && !!(BR.filter(function(b){ return b.id === 'ls_c2_gndeep'; })[0] || {}).resGate
+          && !!(BR.filter(function(b){ return b.id === 'ls_gy_res'; })[0] || {}).scope,
+        missC2: (window.__RESGATE_MISS || []).filter(function(x){ return x.indexOf('ls_c2_') === 0; }) };
+      return JSON.stringify(o);`);
+
+    const has = (list, id) => (list || []).indexOf(id) >= 0;
+    const near = (a, b, t) => Math.abs(Number(a) - Number(b)) <= (t || 1e-9);
+    //  `_fn` 是引擎 IIFE 里的局部函数（测试面取不到）⇒ 表达式变量的注册改看源码锚：
+    //  `_fn` 绑定表必须有这两句（与 schema-check 的 `ID_TPL_VARS` 名单成对），否则规则里的
+    //  `if:"evRealSwitch"` 会 ReferenceError ⇒ 整条规则静默失效（D249 的形态）。
+    const src671 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const fnOk671 = src671.indexOf("evFromMode=env.evFromMode||''") >= 0
+      && src671.indexOf("evRealSwitch=!!env.evRealSwitch") >= 0;
+    //  ① 形状
+    const shapeOk671 = shape671.juanMode === "霜渐" && shape671.jiaoMode === "声骸"
+      && shape671.c2winRes && shape671.c2winRes.init === 1 && shape671.c2winRes.max === 1
+      && shape671.c2winStk && String(shape671.c2winStk.decay) === "none"
+      && shape671.rules.length === 1 && shape671.rules[0].chainMin === 2 && shape671.rules[0].if === "evRealSwitch"
+      && JSON.stringify(shape671.rules[0].set) === JSON.stringify({ c2win: 0 })
+      && (shape671.rules[0].buff || []).length === 2
+      && shape671.rules[0].buff.every(function (x) { return x.off === true; })
+      && has(shape671.rules[0].buff.map(function (x) { return x.id; }), "ls_c2_gndeep")
+      && has(shape671.rules[0].buff.map(function (x) { return x.id; }), "ls_c2_skl")
+      && JSON.stringify(shape671.gates.gndeep) === JSON.stringify({ res: "c2win", min: 1 })
+      && JSON.stringify(shape671.gates.skl) === JSON.stringify({ res: "c2win", min: 1 })
+      && JSON.stringify(shape671.gates.onlyMode) === JSON.stringify(["霜渐", "声骸"])
+      && JSON.stringify(shape671.gates.team) === JSON.stringify(["team", "team", "team"])
+      && JSON.stringify(shape671.gates.a21set) === JSON.stringify({ c2win: 1 })
+      && shape671.srcGate.writeGate && shape671.srcGate.ownerMode && shape671.srcGate.ownerWin && shape671.srcGate.evExtra
+      && fnOk671;
+    //  ② 开窗门
+    const ghostOk671 = !has(b671.ghost.wins, "ls_gy_res") && !has(b671.ghost.wins, "ls_yy_gndeep") && !has(b671.ghost.wins, "ls_c2_gndeep")
+      && JSON.stringify(b671.ghost.at6) === JSON.stringify(["ls_c1_crit"])   // 只剩 1 链那扇 10 秒暴击窗（不属模态条款）
+      && has(b671.own.wins, "ls_gy_res") && has(b671.own.wins, "ls_yy_gndeep") && has(b671.own.wins, "ls_c2_gndeep")
+      && !has(b671.own.wins, "ls_gy_skl")                                   // 反向：霜渐模态里声骸半边也不开（写侧门两向）
+      && JSON.stringify(b671.gate) === JSON.stringify([true, false]);
+    //  ③ 三臂
+    const armsOk671 = near(b671.arms.sameCum, b671.arms.keepCum) && b671.arms.cutCum < b671.arms.keepCum * 0.97
+      && has(b671.arms.keepIds, "ls_yy_gndeep") && has(b671.arms.keepIds, "ls_gy_res") && has(b671.arms.keepIds, "ls_c2_gndeep")
+      && !has(b671.arms.cutIds, "ls_yy_gndeep") && !has(b671.arms.cutIds, "ls_gy_res") && !has(b671.arms.cutIds, "ls_c2_gndeep")
+      && JSON.stringify(b671.arms.sameIds.sort()) === JSON.stringify(b671.arms.keepIds.sort())
+      && b671.arms.keepHits === b671.arms.cutHits                       // 事件行不产生命中
+      && has(b671.arms.cutLog[0][4], "ls_yy_gndeep") && has(b671.arms.cutLog[0][4], "ls_gy_res");
+    //  ④ 2 链存续
+    const c2Ok671 = has(b671.c2.before, "ls_c2_gndeep")
+      && !has(b671.c2.afterSwitch.ids, "ls_c2_gndeep") && b671.c2.afterSwitch.c2win === 0
+      && !has(b671.c2.afterSwitch.wins, "ls_c2_gndeep")
+      && !has(b671.c2.backNoRevive.ids, "ls_c2_gndeep") && b671.c2.backNoRevive.c2win === 0
+      && has(b671.c2.reA21.ids, "ls_c2_gndeep") && b671.c2.reA21.c2win === 1;
+    //  ⑤ 团队条目
+    const teamOk671 = has(b671.teamSj.ids, "ls_gy_res") && b671.teamSj.ratio > 1.05
+      && !has(b671.teamSj.rev.ids, "ls_gy_res") && near(b671.teamSj.rev.ratio, 1, 1e-9)
+      && has(b671.teamSh.keepIds, "ls_gy_skl") && has(b671.teamSh.keepIds, "ls_c2_skl")
+      && b671.teamSh.cutIds.length === 0 && b671.teamSh.ratio > 1.2
+      && has(b671.teamSh.revIds, "ls_gy_skl") && !has(b671.teamSh.revIds, "ls_c2_skl");
+    //  ⑥ 同模态
+    const sameOk671 = near(b671.same.cum[0], b671.same.cum[1]) && b671.same.juan[0] === b671.same.juan[1]
+      && b671.same.c2win[0] === 1 && b671.same.c2win[1] === 1
+      && JSON.stringify(b671.same.wins[0]) === JSON.stringify(b671.same.wins[1])
+      && b671.sameJuan[0] === 8 && b671.sameJuan[1] === 8;
+    //  ⑦ 反向
+    const revOk671 = b671.revRule.c2win === 1 && has(b671.revRule.backIds, "ls_c2_gndeep")
+      && has(b671.revGate.backIds, "ls_c2_gndeep")
+      && b671.revIf.c2win === 0
+      && b671.back.c2win === 0 && b671.back.restored === true
+      && (b671.back.missC2 || []).length === 0;
+    c671 = shapeOk671 && ghostOk671 && armsOk671 && c2Ok671 && teamOk671 && sameOk671 && revOk671;
+    n671 = "分组[形状/开窗门/三臂/2链/团队/同模态/反向]=" + JSON.stringify([shapeOk671, ghostOk671, armsOk671, c2Ok671, teamOk671, sameOk671, revOk671])
+      + "｜①胶卷.mode/变焦.mode=" + shape671.juanMode + "/" + shape671.jiaoMode
+      + "、c2win init/max=" + (shape671.c2winRes && shape671.c2winRes.init) + "/" + (shape671.c2winRes && shape671.c2winRes.max)
+      + "、" + (shape671.c2winStk && shape671.c2winStk.decay) + "、modeSwitch 规则=" + JSON.stringify(shape671.rules)
+      + "、resGate=" + JSON.stringify([shape671.gates.gndeep, shape671.gates.skl]) + "、team=" + JSON.stringify(shape671.gates.team)
+      + "、源码锚=" + JSON.stringify(shape671.srcGate)
+      + "｜②幽灵窗 声骸施放后窗=" + JSON.stringify(b671.ghost.wins) + "、切霜渐后=" + JSON.stringify(b671.ghost.at6)
+      + "；同轴霜渐施放=" + JSON.stringify(b671.own.wins) + "；直调 本模态/异模态=" + JSON.stringify(b671.gate)
+      + "｜③keep/cut/same 累计=" + [b671.arms.keepCum.toFixed(3), b671.arms.cutCum.toFixed(3), b671.arms.sameCum.toFixed(3)].join("/")
+      + "、cut 末拍 ids=" + JSON.stringify(b671.arms.cutIds) + "、keep 末拍 ids=" + JSON.stringify(b671.arms.keepIds)
+      + "、命中数 " + b671.arms.keepHits + "/" + b671.arms.cutHits
+      + "｜④2链 before/切走/切回/重放=" + JSON.stringify([b671.c2.before, b671.c2.afterSwitch.ids, b671.c2.backNoRevive.ids, b671.c2.reA21.ids])
+      + "、c2win=" + JSON.stringify([b671.c2.afterSwitch.c2win, b671.c2.backNoRevive.c2win, b671.c2.reA21.c2win])
+      + "｜⑤霜渐 绯雪 ids/比值=" + JSON.stringify(b671.teamSj.ids) + "/" + b671.teamSj.ratio.toFixed(6)
+      + "（摘 team=" + JSON.stringify(b671.teamSj.rev.ids) + "/" + b671.teamSj.rev.ratio.toFixed(6) + "）"
+      + "；声骸 keep ids/比值=" + JSON.stringify(b671.teamSh.keepIds) + "/" + b671.teamSh.ratio.toFixed(6)
+      + "、cut ids=" + JSON.stringify(b671.teamSh.cutIds) + "、摘 c2_skl team 后=" + JSON.stringify(b671.teamSh.revIds)
+      + "｜⑥同模态 累计=" + b671.same.cum.map(function(x){ return x.toFixed(3); }).join("/")
+      + "、胶卷=" + JSON.stringify(b671.sameJuan) + "、c2win=" + JSON.stringify(b671.same.c2win)
+      + "｜⑦摘规则 c2win/切回 ids=" + b671.revRule.c2win + "/" + JSON.stringify(b671.revRule.backIds)
+      + "、摘 resGate 切回 ids=" + JSON.stringify(b671.revGate.backIds)
+      + "、if 放宽后同模态 c2win=" + b671.revIf.c2win
+      + "、还原=" + b671.back.restored + "、resGate 读不到账=" + JSON.stringify(b671.back.missC2);
+  } catch (e) { n671 = "ERR " + e.message; }
+  add("C671", "洛瑟菈切模态窗口生命周期(开窗门/三臂/2链存续/团队归属/同模态/反向)", c671, n671);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

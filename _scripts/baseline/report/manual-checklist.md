@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T11:46:07.970Z ｜ 引擎 85c10cb
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T12:21:33.146Z ｜ 引擎 4dbaa7e
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1295,6 +1295,11 @@
 - `rotation/洛可可@c3`（输出轴 6 步 / 链 3）：整轴 181946，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛可可@c6`（输出轴 6 步 / 链 6）：整轴 370341，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.echoPath`（输出轴 3 步 / 链 0）：整轴 13142，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msKeep`（输出轴 5 步 / 链 3）：整轴 262929，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msSame`（输出轴 6 步 / 链 3）：整轴 262929，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msSklCut`（输出轴 7 步 / 链 3）：整轴 75367，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msSklKeep`（输出轴 5 步 / 链 3）：整轴 96392，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msSwitch`（输出轴 7 步 / 链 3）：整轴 253838，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlExtChain`（输出轴 6 步 / 链 0）：整轴 34770，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlExtChainOff`（输出轴 6 步 / 链 0）：整轴 205486，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlExtIcd`（输出轴 7 步 / 链 0）：整轴 44344，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1304,7 +1309,7 @@
 - `rotation/洛瑟菈@c0.xlExtSelf`（输出轴 4 步 / 链 0）：整轴 23015，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlExtSelfOff`（输出轴 4 步 / 链 0）：整轴 146088，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlRitual`（输出轴 5 步 / 链 0）：整轴 20276，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/洛瑟菈@c0.xlRitualNext`（输出轴 6 步 / 链 0）：整轴 41866，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c0.xlRitualNext`（输出轴 6 步 / 链 0）：整轴 42847，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlRitualOff`（输出轴 5 步 / 链 0）：整轴 139687，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlSnow`（输出轴 6 步 / 链 0）：整轴 31592，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlSnowOff`（输出轴 6 步 / 链 0）：整轴 197820，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1512,4 +1517,4 @@
 - `rotation/plan_zanfei`（预设方案镜像 2319469）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei_50s_ref`（参考轴 5495161）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
 
-**合计待人工核 1202 条**
+**合计待人工核 1207 条**

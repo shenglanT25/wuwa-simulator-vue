@@ -3483,6 +3483,27 @@
         const _rg = Engine.Buff.resGateFail(b, ctx);
         if (_rg) return _rg;
       }
+      /* ★ parallel/ls（C671）：`onlyMode` 的**写侧门** —— 「这一条只在某个模态下才**开窗**」。
+         为什么必须补（lane-ev1 只做了消费面）：`onlyMode` 原先只在命中遍（`Engine.Damage.hit`）与
+         效应结算（`effBoostOf` / `effFinalOf`）里挡，**开窗那一刻不看模态** ⇒ 在 A 模态施放 B 模态的技能，
+         B 的那扇窗照样被写进 `buffMap`（只是当场被消费门挡掉、不起作用）。一旦轴里出现 `modeSwitch`：
+           · 旧模态的窗在切走时被删（`modeWin`），可**异模态施放**留下的那些窗没被删；
+           · 再切回 B 模态 ⇒ 那扇「从没合法开过」的窗**凭空复活**（实测：声骸模态施放 e21，切霜渐后
+             `ls_gy_res` 在 6 秒那拍的 `buffIds` 里出现）——这正是「切回不复活」的反向破口。
+         原文依据（1109.json，三处逐字）：「**处于共鸣模态·霜渐时**，队伍中登场角色…受到霜渐效应伤害加深60%…
+         处于**共鸣模态·声骸时**，下一个登场角色声骸技能伤害加深50%」「施放共鸣技能·追光时，洛瑟菈将根据
+         共鸣模态提供不同的强化效果」——窗的**存在前提**就是「施放时在这个模态」，不是「消费时在这个模态」。
+         ⇒ 判据放在 `isActive`（开窗/续窗的**唯一**入口，`TL.triggerBuffs` 与 `TL.lateTrig` 共用），
+           与消费门同源同词（`modeOfChr` + 「谁是这条的归属者」= `Engine.Buff.cfgOf`，与 resGate 同一份口径）。
+         ⚠ 不认角色名、不认技能名：带 `onlyMode` 的条目一律过这道门；没有该字段的条目一位不变。
+         ⚠ 读的是**归属者**的模态（`b.chr`），不是本次施放者：`ls_gy_*` 是「洛瑟菈的队伍效果」，
+           队友施放时也得按洛瑟菈当下的模态判（否则队友一动就把她的窗写成另一副样子）。 */
+      if (b.onlyMode && typeof modeOfChr === "function") {
+        const _moWho = Engine.Buff.cfgOf(b) || (ctx && ctx.ev && ctx.ev.chr) || null;
+        if (!_moWho || modeOfChr(_moWho) !== b.onlyMode) {
+          return { on: false, why: '模态不符（开窗门）' + (_moWho || '?') + '=' + (_moWho ? modeOfChr(_moWho) : '?') + '≠' + b.onlyMode };
+        }
+      }
       /* ★ v585（112 号 J-112）：`approxGate:"<id>"` —— 静态条目挂 `DATA_APPROX` 近似开关（**默认开**）。
          为什么需要：`approx('id')` 只存在于**声明侧表达式**（`Mech` 规则），静态 `DATA_BUFFS` 条目没有入口；
          而 112 号 J-12 的口径是「按在队近似 **+ 开关默认开 + 98 号登记**」，少了开关就不是那个口径了。
@@ -4571,6 +4592,10 @@
             //   `evSelf`   = 本规则声明者是不是**事件主体**（`damaged`/`revive` 的「自己」；`anyChr` 规则里用得上）
             //   非事件档（命中 / 效应 / 击败）这些值一律是缺省（""/null/false）⇒ 既有声明一位不变。
             + "evKind=env.evKind||'',evMode=env.evMode||'',evTarget=env.evTarget||'',evNote=env.evNote||'',"
+            // ★ parallel/ls（C671）：`evFromMode` = 切换**前**的模态（非 modeSwitch 事件 = ""）；
+            //   `evRealSwitch` = 这次是否真的换了模态（同模态切换 = false）。数据侧靠它把
+            //   「同模态切换不清层/不结束窗」写成判据（见 `DATA_STATES.洛瑟菈.rules` 的 modeSwitch 规则）。
+            + "evFromMode=env.evFromMode||'',evRealSwitch=!!env.evRealSwitch,"
             + "hpAfter=(env.hpAfter==null?null:env.hpAfter),evSelf=!!env.evSelf,"
             // ★ v541（J-108）：**附加者**三件（归属口径的唯一出处，不认角色名）——
             //   `attachBy` = 本事件最后一笔附加的归属者（只有环境补层写非空）；`byChr` = 空串回落施放者；
@@ -6606,7 +6631,8 @@
       //       见 `runSimulation` 的 `_fireEvent`）。同刻多条事件按**轴序**逐条派发（本函数不排序）。
       //    ④ 事件不改「资源自动消耗」：行里没有 `res`/`spend`，`_axisPlay` 里也没有它 ⇒ 不存在「本行消耗」。
       //  表达式侧变量（`_env` 的 extra；`_fn` 已登记）：`evKind` / `evMode` / `evTarget` / `hpAfter` /
-      //    `evNote` / `evSelf`（本规则声明者是不是事件主体）。
+      //    `evNote` / `evSelf`（本规则声明者是不是事件主体）／★ C671：`evFromMode`（切换前的模态）与
+      //    `evRealSwitch`（新模态 ≠ 旧模态；同模态切换 = false ⇒ 数据侧据此「不结束」）。
       //  派发范围：主体自己的规则**总是**跑；队里别人只在规则写了 `anyChr:true` 时跑（与 `effectNotice` 同口径）；
       //   `anyChr:true` + `excludeSelf:true` = 「队友发生这件事时（不含主体自己）」。
       //  未知事件类型：不猜、不派发，只记运行时护栏账 `window.__EV_MISS`（schema-check 的静态面同款拦截）。
@@ -6663,13 +6689,18 @@
         const log = { kind: kind, t: tt, chr: subj, target: targetKey, rules: 0, cleared: [], windows: [], mode: toMode };
         // ① 切模态（modeSwitch）的引擎侧副作用 —— 时间线已按**全轴**建好（`modeTLInit`）⇒
         //    `modeOfChr(chr)` 此刻读到的已经是**新模态**；这里要的是**旧模态**，用 `modeBefore` 严格早于 t 取。
+        // ★ parallel/ls（C671）：`fromMode` / `realSwitch` 提到函数作用域 —— 下面派发规则时要把它们
+        //   作为表达式变量交给数据（`evFromMode` / `evRealSwitch`）：数据侧要能表达「**真切换才结束**」，
+        //   否则一条 `on:"modeSwitch"` 规则会把「同模态切换」（= 没切）也当成结束。
+        const _msFrom = (kind === "modeSwitch") ? modeBefore(subj, tt) : "";
+        const _msReal = (kind === "modeSwitch") ? (!!toMode && toMode !== _msFrom) : false;
         if (kind === "modeSwitch") {
-          const fromMode = modeBefore(subj, tt);
+          const fromMode = _msFrom;
           log.fromMode = fromMode;
           const st0 = map.get(subjCN);
           // 同模态的切换 = 没有真的切（`toMode === fromMode`）：**只派规则、不清层**
           //   （「清层」的原文依据是「窗口提前结束」——窗口属于你切**走**的那个模态；没切走就没有可结束的东西）。
-          const realSwitch = !!toMode && toMode !== fromMode;
+          const realSwitch = _msReal;
           // (a) 旧模态的层数清零 —— 声明侧 `stack.<id>.mode === 旧模态`。
           //     这就是 J-127「上述效果提前结束」的落地：**窗口提前终止**（层数依附窗口）。
           //     出口与 `stack.decay` 的到点清层**同一个**：`_set(…,0)` → `_stackSync`（`until=-1`）
@@ -6693,12 +6724,20 @@
           //     ⚠ 不按 `onlyMode` 一刀切：`onlyMode` 只说明「在哪个模态下生效」，原文没写「提前结束」的窗
           //     （如 心 衔梦照世之心 5 件套的 30s）切回来时若仍在自己的时长内就**照样有效**；
           //     2 链的 `ls_c2_gndeep`/`ls_c2_skl` 是 `dur:999`（常驻近似、逐刻 `onlyMode` 门控）⇒ 删了不会回来，
-          //     所以**不挂** `modeWin`（判据与近似登记见 `data\增益-BUFFS.js:1077~1089`）。
+          //     所以**不挂** `modeWin`（判据与近似登记见 `data\增益-BUFFS.js:1077~1089`）；
+          //     ★ parallel/ls（C671）：这两条的「提前结束」改由**数据规则**表达（`DATA_STATES.洛瑟菈.rules`
+          //       的 `on:"modeSwitch"`：`set:{c2win:0}` + `buff:[{off:true}…]`，恢复点 = a21）——
+          //       引擎不猜「哪些常驻条目跟着模态走」，删不删是声明的事（同一句 D156）。
           if (eh.buffMap && realSwitch) {
             for (const pair of Array.from(eh.buffMap)) {
               const bid = pair[0], b = pair[1];
               if (!b || !b.modeWin) continue;                  // 只删**声明过**「跟着模态走」的窗（现 3 条：ls_yy_gndeep / ls_gy_res / ls_gy_skl）
               if (String(b.onlyMode || "") !== fromMode) continue;
+              // ★ parallel/ls（C671）：**只删「切换者自己的」那扇窗** —— 「提前结束」的原文主语是洛瑟菈，
+              //   她切模态不该顺手删掉别人（心 / 以后任何双模态角色）挂在同名旧模态上的窗。
+              //   判据 = 条目的归属者（`b.chr`；无 chr 的按 `owner`）与事件主体同人（`chrSame`，与全库同源）。
+              //   现在全库带 modeWin 的只有洛瑟菈三条 ⇒ 本条是防跨角色串删的硬边界，不是新语义。
+              if (!chrSame(b.chr || b.owner || "", subj)) continue;
               eh.buffMap.delete(bid);
               log.windows.push(bid);
             }
@@ -6712,6 +6751,13 @@
         const _evExtra = {
           segs: 1, resCol: 0,
           evChr: subj, evKind: kind, evMode: toMode,
+          // ★ parallel/ls（C671）：切模态的**来源**与「是否真的切换」——
+          //   `evFromMode` = 切换前的模态（`modeBefore`，严格早于 t）；`evRealSwitch` = 新模态 ≠ 旧模态。
+          //   为什么数据要这两个读口：原文的「提前结束」只写在**切走**那一拍（同模态切换 = 没切、什么都不结束），
+          //   而事件档原先只有 `evMode`（新模态）⇒ 声明侧**无法**把「同模态切换」排除掉，
+          //   一条 `on:"modeSwitch"` 规则必然把「原地切一下」也当成结束（会误杀层数/窗口）。
+          //   非 modeSwitch 事件：`evFromMode` 缺省空串、`evRealSwitch` = false（与其它事件变量同款缺省）。
+          evFromMode: _msFrom, evRealSwitch: _msReal,
           evTarget: targetKey,
           evNote: (evt.note == null ? "" : String(evt.note)),
           hpAfter: (evt.hpAfter == null || evt.hpAfter === "") ? null : Number(evt.hpAfter),
@@ -8188,7 +8234,17 @@
         //   ★ v583：带 `presence:"wearer"` 的条目改由上一行那个 `_onFieldNow` 判（见注释）。
         if (b.scope === "backstage" && _onFieldNow) continue;
         // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
-        if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
+        //   ★ parallel/ls（C671）：读 **归属者** 的模态，不是本次伤害的造成者 ——
+        //     原文三处（1109.json）的模态主语都是**洛瑟菈**：「处于共鸣模态·霜渐时，队伍中登场角色一定范围内
+        //     的目标受到霜渐效应伤害加深60%」「队伍中的角色声骸技能伤害加成提升25%…洛瑟菈切换模态时提前结束」。
+        //     旧写法 `modeOfChr(chr)` 读的是**受益者**（= 打这一下的角色）：队友没有模态体系 ⇒ `modeOfChr`
+        //     回落 `CHAR_MODES[?][0]` ⇒ "震谐" ⇒ 永远不等于 霜渐/声骸 ⇒ 团队条目对队友**恒不生效**
+        //     （实测：洛瑟菈霜渐模态施放追光，绯雪同轴命中 buffIds 里一条 `ls_gy_*` 都没有，伤害一位不差）。
+        //     判据与 `effBoostOf`（v393 起就是 `b.chr`）**同一份口径**，两处不再分叉。
+        if (b.onlyMode && (typeof modeOfChr === "function")) {
+          const _moWho = (b.chr && b.chr !== "*") ? b.chr : chr;
+          if (!_moWho || modeOfChr(_moWho) !== b.onlyMode) continue;
+        }
         // ★ v596（J-126 绯雪登场位）：`presence:"wearer"` 升级成**独立判据**（不再只服务 scope 分支）——
         //   原文「自身为队伍中登场角色时」这一类，直伤、异常效应加深、最终伤害三条通道都要按**本拍在场者**判。
         //   在场者 = 调用方传进来的 `opts.onfieldChr`（v583 同一份：手写轴行 = 施放者 / 自动命中 = 上一行动行者 /

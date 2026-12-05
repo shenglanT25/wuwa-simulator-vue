@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T11:46:07.970Z",
+ "generatedAt": "2026-12-05T12:21:33.146Z",
  "engine": {
-  "git": "85c10cb",
+  "git": "4dbaa7e",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c5d65659586ac161cbafcaaec941ee70db62a7950839668f4b136bab50af864f",
+  "htmlSha": "d79bb47aa888fea92513efdff8b6edf8a484804791f40cc56391d0909d664692",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 376
+  "rotations": 381
  },
  "files": [
   {
@@ -162,7 +162,7 @@
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "829f66c7e216314db63a3f51d6a3b10486abe10a6c580edbeb442be60b8630cc"
+   "sha256": "70ed3597a9ad5467ff7c3e87f23f200056920a4e86a133ccec59bc5654224fb5"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
@@ -194,7 +194,7 @@
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "715bb9b3b2aa8f0ac4d96eb3a55fc902470122d2d6a2a7f289d13cf59b4912b8"
+   "sha256": "1ea4402a237e0980811d3d75b44348bd52d8ace5b00dfad587f63e35f9dfb4d5"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "964e9df4b8befde878086946484f27f98746ecedf39b7e42140ce0a9a2399104"
+   "sha256": "81e375f847d9f1af51c891185f5d5c68b0cb1b59ccc635734dcbe0097ff5052d"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -806,15 +806,15 @@
   },
   {
    "path": "_scripts/baseline/rotations/心@c1.json",
-   "sha256": "fa8a282371906bcbe6abd816b7bbee7bd904e0d8dd96801320eb471735d49f26"
+   "sha256": "85bf6f41115042fc74de4cdb4b35e4cbc3fc71c3dc6621dd0e09b849b0d1a8d7"
   },
   {
    "path": "_scripts/baseline/rotations/心@c3.json",
-   "sha256": "7e8503855757703b12f8df04eee3fcda7d93f235ba7227d5e90a7a5bf5357d3a"
+   "sha256": "a755553c773c11162b606fd06ef62aacd11a5ff14b1a4ba48a49764fc4be07dd"
   },
   {
    "path": "_scripts/baseline/rotations/心@c6.json",
-   "sha256": "e05122b9309bb6091053b3f75fe3b1bb01066257307c31f029d119e5eb694365"
+   "sha256": "5f4e5c3ad071b1a8c860629aee7d8d0d60170aecd512ceb4a8797708fa32f767"
   },
   {
    "path": "_scripts/baseline/rotations/忌炎.jyAtkIn@c0.json",
@@ -985,6 +985,26 @@
    "sha256": "01145a0df73077b0f3162780e70c580f5657877b06cd93f9e3768f634ef06704"
   },
   {
+   "path": "_scripts/baseline/rotations/洛瑟菈.msKeep@c3.json",
+   "sha256": "b2d1817bf0ef1eb9e6037e99d88a782beaec7ea8ee72d8f672dc9fc31bf1cecb"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.msSame@c3.json",
+   "sha256": "cd57b89004d3b68cb4ce77ef07694d33cf2aee9e66fe15b403c987fbc75b4a50"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.msSklCut@c3.json",
+   "sha256": "a95413c6a147ed3adbc9a053ae907fd138ca8a6d5761b43f62d3f0434c8d4277"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.msSklKeep@c3.json",
+   "sha256": "620b14537c2804c62cb806d70027722213e618915bc8997e451a7eb863ae28b5"
+  },
+  {
+   "path": "_scripts/baseline/rotations/洛瑟菈.msSwitch@c3.json",
+   "sha256": "30d2fa4be1c6969e3d0447308938778d096c5c62c86ccd95215dff714d7ecac7"
+  },
+  {
    "path": "_scripts/baseline/rotations/洛瑟菈.xlExtChain@c0.json",
    "sha256": "181fb51c5d783dd356d9aefea12fff0bde88066cff0238efd1714bfa0b1d6108"
   },
@@ -1022,7 +1042,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈.xlRitualNext@c0.json",
-   "sha256": "7b7dcf43b5212ea3cf04f995047fa69c30b8664d5064b502d55ffa74c1c619f2"
+   "sha256": "ecb20103dbc6feb1565aacc2010e01072f7dd4694eedd037a59299fda198734b"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈.xlRitualOff@c0.json",
@@ -1834,11 +1854,185 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "cons 三路集成（C668 丹瑾damaged / C669 绯雪fieldEnter-revive / C670 千咲lockOn目标隔离）：新增受击成对轴，既有卡数值 0 漂移、仅戳记刷新",
-  "at": "2026-12-05T11:46:08.070Z",
-  "oldValues": [],
+  "mode": "pending",
+  "reason": "parallel/ls（C671）洛瑟菈切模态：新增 5 张成对轴（msKeep/msSwitch/msSame/msSklKeep/msSklCut，链 3）；洛瑟菈.xlRitualNext 散华三击吃 ls_gy_res（-8% 冷凝抗按归属者模态判）；心 三卡 buff 账本少一条 xin_c1_same（写侧模态门，数字一位未动）",
+  "at": "2026-12-05T12:21:33.221Z",
+  "oldValues": [
+   {
+    "file": "_scripts/baseline/rotations/心@c1.json",
+    "id": "rotation/心@c1",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_outro_elem/xmzs_p5a/xmzs_p5b",
+      "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_outro_elem/xmzs_p5a/xmzs_p5b"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心@c3.json",
+    "id": "rotation/心@c3",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_c2_heavy/xin_c3_burst/xin_outro_elem/xmzs_p5a/xmzs_p5b",
+      "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c2_heavy/xin_c3_burst/xin_outro_elem/xmzs_p5a/xmzs_p5b"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/心@c6.json",
+    "id": "rotation/心@c6",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[15].buffIds",
+      "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_c2_heavy/xin_c3_burst/xin_c4_elem/xin_c6_def/xin_c6_vuln/xin_outro_elem/xmzs_p5a/xmzs_p5b",
+      "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c2_heavy/xin_c3_burst/xin_c4_elem/xin_c6_def/xin_c6_vuln/xin_outro_elem/xmzs_p5a/xmzs_p5b"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/洛瑟菈.xlRitualNext@c0.json",
+    "id": "rotation/洛瑟菈@c0.xlRitualNext",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 41866,
+      "to": 42847
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 41866.053,
+      "to": 42846.831
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 6654.292,
+      "to": 7245.784
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c",
+      "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 2329.026,
+      "to": 2536.051
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c",
+      "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c"
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 2050.434,
+      "to": 2232.695
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1",
+      "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1"
+     }
+    ]
+   }
+  ],
   "history": [
+   {
+    "at": "2026-12-05T12:21:33.224Z",
+    "mode": "pending",
+    "reason": "parallel/ls（C671）洛瑟菈切模态：新增 5 张成对轴（msKeep/msSwitch/msSame/msSklKeep/msSklCut，链 3）；洛瑟菈.xlRitualNext 散华三击吃 ls_gy_res（-8% 冷凝抗按归属者模态判）；心 三卡 buff 账本少一条 xin_c1_same（写侧模态门，数字一位未动）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/心@c1.json",
+      "id": "rotation/心@c1",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_outro_elem/xmzs_p5a/xmzs_p5b",
+        "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_outro_elem/xmzs_p5a/xmzs_p5b"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c3.json",
+      "id": "rotation/心@c3",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_c2_heavy/xin_c3_burst/xin_outro_elem/xmzs_p5a/xmzs_p5b",
+        "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c2_heavy/xin_c3_burst/xin_outro_elem/xmzs_p5a/xmzs_p5b"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/心@c6.json",
+      "id": "rotation/心@c6",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[15].buffIds",
+        "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_c2_heavy/xin_c3_burst/xin_c4_elem/xin_c6_def/xin_c6_vuln/xin_outro_elem/xmzs_p5a/xmzs_p5b",
+        "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c2_heavy/xin_c3_burst/xin_c4_elem/xin_c6_def/xin_c6_vuln/xin_outro_elem/xmzs_p5a/xmzs_p5b"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈.xlRitualNext@c0.json",
+      "id": "rotation/洛瑟菈@c0.xlRitualNext",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 41866,
+        "to": 42847
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 41866.053,
+        "to": 42846.831
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 6654.292,
+        "to": 7245.784
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c",
+        "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 2329.026,
+        "to": 2536.051
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c",
+        "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c"
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 2050.434,
+        "to": 2232.695
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1",
+        "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-05T11:46:08.128Z",
     "mode": "verified",
@@ -5914,12 +6108,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-12-05T08:15:03.286Z",
-    "mode": "verified",
-    "reason": "wave4 集成 lane-x 合入后重生成（C659 菲比C1动态上限/赞妮转化/xlls_p5c变奏收件人/eff_base_layer 接线）",
-    "oldValues": []
    }
   ]
  }
