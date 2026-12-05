@@ -2256,8 +2256,8 @@ window.DATA_STATES = {
   //  千咲（appfeng 1508）—— B4（v374）· qxState 声明化（**逐位等价**，证据见 26 号台账 §2）
   //  原文依据：1508.json 共鸣回路【解弦视界·万理尘】的「虚无绞痕」段 + mingzuo C4【斩断循环的劫章】
   //  ★ 迁移范围 = 原引擎 `qxState`(until / lastVoid / chain) 三项 + 那一整块 stackAdd：
-  //    · 「虚无绞痕持续 30 秒」= res.jiaoUntil 时间戳（**v595 起只由原文可观测的两种来源刷新**：
-  //      共鸣技能 e01/e11/e12、收弦 s11；收窄前是「千咲任意命中」—— 见规则 ①）
+  //    · 「虚无绞痕持续 30 秒」= res.jiaoUntil 时间戳（**v595 起由原文可观测来源刷新：
+  //      共鸣技能 e01/e11/e12、收弦 s11；parallel/cons3 起再加 lockOn 非伤害事件 —— 见规则 ①/①b）
   //    · 「拥有虚无绞痕的目标受到角色直接造成的伤害时附加 1 层虚湮效应」= **anyChr 跨角色规则**
   //      （v374 新增原语：队友的命中也要驱动千咲的资源，旧代码就是写在每个事件里、不看施放者）
   //    · 「每 2 秒最多 1 次」= 规则级 icd（4 链改 1 秒 → icd 写成表达式）
@@ -2271,9 +2271,10 @@ window.DATA_STATES = {
     appfengId: 1508,
     status: "live（v374 B4 接线，qxState 逐位等价；v497 J-8 批2：固有【终点在此处】后半的解弦视界闭环（击败→3 秒窗→队友命中附加绞痕）；legacy 开关 = FEATURES.legacyRoleBranches[\"千咲\"]）",
     res: {
-      jiaoUntil: { label: "虚无绞痕截止时刻", max: 1e9, init: -99, note: "原文四种操作之一命中即刷新为 t+30；v595 起只由**共鸣技能 e01/e11/e12 与收弦 s11** 刷新（另两种：齿轨轮回『一定时间内』缺时长、锁定目标无事件 —— 登记未建）" },
+      jiaoUntil: { label: "虚无绞痕截止时刻", max: 1e9, init: -99, targetScoped: true, note: "原文四种操作之一命中即刷新为 t+30；v595 起由共鸣技能 e01/e11/e12、收弦 s11 与 parallel/cons3 的 lockOn 事件刷新；齿轨轮回『一定时间内』仍缺时长。窗口按事件 target 分目标记账，st.res 只暴露当前目标镜像" },
       // ★ parallel/w（J-122）：C1 固定伤害每战只触发一次；攻击窗则每次真实附加都刷新。
-      c1FixDone: { label: "千咲1链固定伤害已触发", flag: true, init: false, note: "真实附加虚无绞痕时每战至多一次 61803；不按首次任意命中触发" },
+      // ★ parallel/cons3（C670）：原文「同一目标最多 1 次」⇒ 标志也按目标记账，转火不串。
+      c1FixDone: { label: "千咲1链固定伤害已触发", flag: true, init: false, targetScoped: true, note: "真实附加虚无绞痕时每战至多一次 61803；不按首次任意命中触发；parallel/cons3 起按目标各一次" },
       // ★ v403：延1【解弦式第零定律】的【拖曳终焉之弦】窗口 —— 她的「上限 +3」只在窗口内、「攻击命中后」才给
       xianUntil: { label: "拖曳终焉之弦截止时刻", max: 1e9, init: -99, note: "延1 施放 → t+20（原文「附近队伍中所有角色获得拖曳终焉之弦，持续20秒」）" },
       // ★ v497（J-8 批2）：【解弦视界】窗口 —— 固有【终点在此处】后半「击败拥有虚无绞痕的目标 → 获得解弦视界，持续3秒」。
@@ -2295,9 +2296,9 @@ window.DATA_STATES = {
         //        不是「共鸣技能命中」⇒ 不在名单里（别按 `sd.type` 判，那个字段对 e21 写的是「共鸣技能」，
         //        与「伤害为共鸣解放伤害」的原文冲突，按 code 点名单才不含歧义）；
         //      ·「闪避反击·解弦之眼·收弦命中目标」= `s11`。
-        //    未落的两条（**登记，不猜数字**，见 `DATA_APPROX.qianxiao_void` 与 98 号 §36.2）：
+        //    未落的一条（**登记，不猜数字**，见 `DATA_APPROX.qianxiao_void` 与 98 号 §36.2）：
         //      ·「施放齿轨轮回**一定时间内**」—— 原文没给时长 ⇒ 无法定量（不建窗口）；
-        //      ·「锁定目标」—— 不是伤害事件，引擎没有锁定动作 ⇒ 不可观测。
+        //      ·「锁定目标」已由 parallel/cons3 的 `on:"lockOn"` 非伤害事件接入（见规则 ①b）。
         //    ★ phase:"pre"：旧内联那段写在「命中算伤害之前」，虚湮效应带 defPerStack（每层 2% 无视防御），
         //      落层时机不同会让同一击的防御区不同 → 必须与旧代码同一个位置（见 26 号台账 §4.4 D7）
         //    ★ 两态（见 ⑥b）：本规则写的是**基础态【虚无绞痕】**；六链时同一份状态即【虚无绞痕·终焉】
@@ -2309,7 +2310,18 @@ window.DATA_STATES = {
         why: "共鸣回路【解弦视界·万理归尘】——「进行下述4种操作时，可为目标附加【虚无绞痕】，持续30秒：" +
           "·共鸣技能命中目标。·施放齿轨轮回一定时间内，命中目标。·闪避反击·解弦之眼·收弦命中目标。·锁定目标。」" +
           "本规则 = 其中可观测的两条（`e01`/`e11`/`e12` = 共鸣技能【碎面构图】的三个伤害 code、`s11` = 收弦）；" +
-          "「齿轨轮回后一定时间内」（缺时长）与「锁定目标」（无事件源）登记未建 —— v595/J-122 收窄前是「千咲任意命中」",
+          "「齿轨轮回后一定时间内」（缺时长）登记未建；「锁定目标」由规则 ①b 的 lockOn 事件接入 —— v595/J-122 收窄前是「千咲任意命中」",
+      },
+      {
+        // ①b ★ parallel/cons3（C670）：**锁定目标** = 轴级非伤害事件，不是任何普通命中。
+        //   原文（1508.json skill[2]）四种附加方式的最后一条：「锁定目标」。
+        //   · `on:"lockOn"` + `evSelf`：只有千咲本人锁定才触发；`target` 缺省时引擎回落到当前目标。
+        //   · `set.jiaoUntil = t + 30` 与 `target.ledgerOnly` 同写：窗口按 target 分目标记账，真实附加账供 C1 消费。
+        //   · 事件行没有 skill、被 `_axisPlay` 摘除 ⇒ 本规则不产生命中/伤害；同刻真实命中才消费窗口与 C1 固定伤害。
+        on: "lockOn", if: "evSelf",
+        set: { jiaoUntil: "t + 30" },
+        target: { name: "虚无绞痕", add: 1, effect: false, ledgerOnly: true, by: "千咲" },
+        why: "共鸣回路【解弦视界·万理归尘】——四种附加方式之「锁定目标」；parallel/cons3 用 on:\"lockOn\" 非伤害事件接入，按事件 target 写 30 秒虚无绞痕窗口与真实附加账",
       },
       {
         // ② 跨角色：任何角色直接造成伤害 → 窗口内 + ICD 内附加 1 层虚湮效应（同样必须在命中前）
@@ -2384,7 +2396,7 @@ window.DATA_STATES = {
         //   原文（1508.json mingzuo[1]）：「千咲施加虚无绞痕时，触发下述效果：·自身攻击提升30%，持续15秒。
         //   ·对目标造成61803点固定湮灭伤害，最多可将目标生命扣除至61.80%，同一目标最多可受到1次该伤害。
         //   此次伤害为普攻伤害，不受伤害加成影响。」
-        //   · 攻击窗每次真实附加都刷新；固定伤害用 `c1FixDone` 每战一次（单目标模型）。
+        //   · 攻击窗每次真实附加都刷新；固定伤害用 `c1FixDone` 每目标一次（parallel/cons3 起按 target 记账）。
         //   · `thisHit:true`：附加那一拍本身开窗并吃攻击；固定伤害也落在这一拍。
         //   · 规则 ①/⑥ 的 `target.ledgerOnly` 只写真实附加账，不新建第二份绞痕状态。
         on: "hit", phase: "pre", anyChr: true, chainMin: 1, if: "!auto", when: { effAny: ["虚无绞痕"] },
@@ -2395,7 +2407,22 @@ window.DATA_STATES = {
             if: "!res.c1FixDone", name: "千咲1链·施加虚无绞痕时61803固定湮灭伤害(每战1次)" },
         ],
         set: { c1FixDone: true },
-        why: "mingzuo C1【穿行于荒芜长廊】——千咲施加虚无绞痕时，自身攻击提升30%持续15秒，并对目标造成61803点固定湮灭伤害（每战1次）",
+        why: "mingzuo C1【穿行于荒芜长廊】——千咲施加虚无绞痕时，自身攻击提升30%持续15秒，并对目标造成61803点固定湮灭伤害（同一目标1次）",
+      },
+      {
+        // ⑥a-lock ★ parallel/cons3（C670）：lockOn 的真实附加账也供 C1 消费。
+        //   事件本身不产伤；`qx_c1_fix` 只写一条 **target 绑定 + 同刻窗口** 的固定伤害 buff，
+        //   同刻真实命中且目标相符时由 nowActive 消费，事件独跑时 hits/cum 仍为 0。
+        on: "lockOn", if: "evSelf", chainMin: 1, when: { effAny: ["虚无绞痕"] },
+        buff: [
+          { id: "qx_c1_atk", zone: "atk", value: 0.30, dur: 15, forChr: ["千咲"],
+            name: "千咲1链·锁定目标施加虚无绞痕时攻击提升30%(15s)" },
+          { id: "qx_c1_fix", zone: "fixDmg", value: 61803, start: "t", end: "t", forChr: ["千咲"],
+            target: "{evTarget}", if: "!res.c1FixDone",
+            name: "千咲1链·锁定目标施加虚无绞痕时61803固定湮灭伤害(每目标1次)" },
+        ],
+        set: { c1FixDone: true },
+        why: "mingzuo C1【穿行于荒芜长廊】——千咲施加虚无绞痕时触发；parallel/cons3 将 lockOn 事件写入的真实附加账接入同一组 qx_c1_atk/qx_c1_fix，固定伤害按事件 target 记账且事件不自行产伤",
       },
       {
         // ⑥b ★ P0-1b（v594；112 号 §7.108 P0-1b / P0-1 的「仍挂」第 ① 条）：**六链【虚无绞痕·终焉】两半的
@@ -2431,10 +2458,10 @@ window.DATA_STATES = {
         on: "hit", phase: "pre", anyChr: true, chainMin: 6, if: "!auto && t <= res.jiaoUntil",
         buff: [
           { id: "ch__6_effectdeep_8", zone: "effectdeep", effect: "*", value: 0.3, team: true,
-            start: "t", end: "res.jiaoUntil", thisHit: true,
+            start: "t", end: "res.jiaoUntil", thisHit: true, target: "{evTarget}",
             name: "千咲6链·目标受到异常效应伤害加深30%(虚无绞痕·终焉)" },
           { id: "ch__6_vuln_9", zone: "vuln", value: 0.4, forChr: ["千咲"],
-            start: "t", end: "res.jiaoUntil", thisHit: true,
+            start: "t", end: "res.jiaoUntil", thisHit: true, target: "{evTarget}",
             name: "千咲6链·目标受到千咲伤害提升40%(虚无绞痕·终焉)" },
         ],
         why: "mingzuo C6「虚无绞痕 强化为 虚无绞痕·终焉…·拥有【虚无绞痕·终焉】的目标受到异常效应伤害加深30%。"
@@ -2461,7 +2488,7 @@ window.DATA_STATES = {
         when: { attachedReal: ["光噪效应", "风蚀效应", "霜渐效应", "霜冻效应", "电磁效应", "聚爆效应", "虚湮效应"] },
         if: "!auto && t <= res.xianUntil",
         buff: [{
-          id: "qx_line_{forChr}", zone: "def", value: 0.18, start: "t", end: "min(t + 15, res.jiaoUntil)",
+          id: "qx_line_{forChr}", zone: "def", value: 0.18, start: "t", end: "min(t + 15, res.jiaoUntil)", target: "{evTarget}",
           forChr: ["{effRecips}"],
           name: "千咲·虚湮之线：对拥有【虚无绞痕】的目标无视18%防御(15s)",
         }],
@@ -2479,7 +2506,7 @@ window.DATA_STATES = {
         when: { skillEffect: ["光噪效应", "风蚀效应", "霜渐效应", "霜冻效应", "电磁效应", "聚爆效应", "虚湮效应"] },
         if: "!auto && t <= res.xianUntil",
         buff: [{
-          id: "qx_line_{forChr}", zone: "def", value: 0.18, start: "t", end: "min(t + 15, res.jiaoUntil)",
+          id: "qx_line_{forChr}", zone: "def", value: 0.18, start: "t", end: "min(t + 15, res.jiaoUntil)", target: "{evTarget}",
           forChr: ["{evChr}"],
           name: "千咲·虚湮之线：对拥有【虚无绞痕】的目标无视18%防御(15s)",
         }],
@@ -8310,21 +8337,21 @@ window.DATA_APPROX = {
     {
       id: "qianxiao_void",
       chr: "千咲",
-      name: "虚无绞痕 · 两条附加方式表达不了（齿轨轮回『一定时间内』缺时长 / 锁定目标 无事件）",
+      name: "虚无绞痕 · 齿轨轮回『一定时间内』缺时长（锁定目标已由 lockOn 接入）",
       lack: "原文给 4 种附加方式：「共鸣技能命中 / 施放齿轨轮回**一定时间内**命中 / 闪避反击·收弦命中 / **锁定目标**」"
-        + "—— ①「一定时间内」原文**没给时长**（全库无该数值可接）；②「锁定目标」不是伤害事件，模拟器没有锁定动作。",
-      now: "v595（J-122）已按原文收窄：规则 ① 只认**可观测的两条**（`when.skills: [e01,e11,e12,s11]`）；"
-        + "「齿轨轮回后一定时间内」与「锁定目标」不建 —— 前者无时长可写，后者无事件可挂。",
+        + "—— ①「一定时间内」原文**没给时长**（全库无该数值可接）；②「锁定目标」已由 parallel/cons3 的 on:\"lockOn\" 非伤害事件接入。",
+      now: "v595（J-122）按原文收窄：规则 ① 认共鸣技能 e01/e11/e12 与收弦 s11；parallel/cons3 起规则 ①b 认 lockOn 事件，按 target 写 30 秒窗口与真实附加账。"
+        + "仍不建「齿轨轮回后一定时间内」—— 原文无时长可写。",
       off: "关掉 = 规则 ① 整条不生效（连共鸣技能/收弦命中也不附加绞痕，只有解弦视界那条 ⑥ 还能续窗）。",
       effect: "虚无绞痕窗口 → 队伍每次直接伤害附加 1 层【虚湮效应】（每 2 / 4 链 1 秒）→ 效应伤害 + 无视防御（每层 2%）"
         + "；六链时同一份状态是【虚无绞痕·终焉】（继承全部效果 + 异常效应加深 30% / 受到千咲伤害 +40%）",
       def: true,
       wired: false,
-      hint: "绞痕的 4 种附加方式里，「齿轨轮回后一定时间内」缺时长、「锁定目标」无事件 ⇒ 只建了共鸣技能/收弦两条",
+      hint: "绞痕的 4 种附加方式里，只剩「齿轨轮回后一定时间内」缺时长；共鸣技能/收弦/锁定目标已建",
       skills: ["e01", "e11", "e12", "s11"],
       inputs: [],
-      delta: "v595 收窄口径会改动数字（收窄前 = 千咲任意命中；收窄后 = 共鸣技能 e01/e11/e12 与收弦 s11）——"
-        + "「锁定目标」不建 ⇒ 长时间不施放这两类技能的轴里**低估**（方向已知、幅度取决于排轴）。详见 98 号 §36.2",
+      delta: "v595 收窄口径会改动数字（收窄前 = 千咲任意命中；收窄后 = 共鸣技能 e01/e11/e12、收弦 s11 与 lockOn）；"
+        + "「齿轨轮回后一定时间内」仍缺时长 ⇒ 长时间不施放这几类来源的轴里**低估**（方向已知、幅度取决于排轴）。详见 98 号 §36.2",
     },
     // ---------------------------------------------------------------- ㉖ 露帕 · 目标等级
     //   ★ v430 未建模批 2：**本条已移出近似清单**（103 号 §9 批 2 · B7）—— 原文判据「攻击怒涛级或海啸级目标时」

@@ -41,7 +41,9 @@ const STEPS = ["take", "gain", "set", "clear", "seqPush", "seqClear", "target", 
 // ★ v489：`target`/`targets` 需要 `targetState` 上下文 —— 护盾事件两档没有目标状态对象 ⇒ 不含这两项
 const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear"];
 // ★ lane-ev1（EV-1）：轴级非伤害事件五档的字段表（五档**一模一样** —— 同一个派发器、同一套原语）
-const EVENT_READS = ["chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", ...STEPS];
+// ★ parallel/cons3（C670）：事件档补 `when`，但只认 `effAny` / `attachedReal` 的**真实附加账**；
+//   技能声明、普通命中上下文仍不读（schema-check S5c-2 同款拒绝）。
+const EVENT_READS = ["when", "chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", ...STEPS];
 export const PHASE_READS = {
   // `Mech.pre` html:4671（循环 4690 / icd 分支 4710）—— v460 补上 icd
   "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
@@ -100,13 +102,10 @@ export const PHASE_READS = {
   // ★ lane-ev1（EV-1）：**轴级非伤害事件五档** —— `Mech.eventStep`（`鸣潮伤害模拟器.html` 的
   //   `function eventStep`，唯一调用点 = `runSimulation` 主循环的 `_fireEvent`：每刻**最先**派发，
   //   同刻早于该刻任何命中；同刻多条按轴序）。
-  //   本档循环体读：`chainMin`（手判，事件没有「技能」上下文 ⇒ **不认** `when`）、`anyChr`（队里别人也跑）、
-  //   `excludeSelf`（「队友发生这件事时，不含主体自己」，与 `effects/preAny` 同一字段同一语义）、
-  //   `if`、`gate`、`icd`（账本键 `"ev"+下标`）、`buff`（按受益者实例化）、以及 `_steps` 的全部资源原语
-  //   （本档**有** `targetState` ⇒ `target`/`targets` 可读）。
-  //   ⚠ **不读** `when` / `add` / `use` / `write` / `field` / `block` / `settle*` / `append` / `emit` /
-  //     `log` / `logEff` / `dmgMult` / `tick` / `say` —— 这些都要「本次命中」或「技能」上下文，
-  //     写在事件规则上等于静默丢弃 ⇒ 写了就由 schema-check S5 判红。
+  //   本档循环体读：`when`（parallel/cons3 起只认真实附加账 `effAny`/`attachedReal`）、`chainMin`、`anyChr`、
+  //   `excludeSelf`、`if`、`gate`、`icd`（账本键 `"ev"+下标`）、`buff`、以及 `_steps` 的全部资源原语。
+  //   ⚠ **不读**技能声明类 `when` 子键 / `add` / `use` / `write` / `field` / `block` / `settle*` / `append` /
+  //     `emit` / `log` / `logEff` / `dmgMult` / `tick` / `say` —— 这些都要「本次命中」或「技能」上下文。
   "damaged/pre": EVENT_READS,
   "revive/pre": EVENT_READS,
   "fieldEnter/pre": EVENT_READS,
@@ -117,8 +116,10 @@ export const PHASE_READS = {
 // 档位无关：`settleMods()`（html:4796）不看 on/phase，只要 `_match` 过就收集
 export const PHASE_FREE = ["settleMod"];
 
-// 只读**子键**：`effectsAny` / `effectNotice` / `effectAdd` 只读 `when.effect`（其余 when 维度不看）
-export const WHEN_SUBKEY_ONLY = ["effects/preAny", "effectNotice/pre", "effectAdd/pre"];
+// 只读**子键**：`effectsAny` / `effectNotice` / `effectAdd` 只读 `when.effect`（其余 when 维度不看）；
+//   parallel/cons3 起五档事件只读 `when.effAny` / `when.attachedReal` 真实附加账（schema-check 拒绝其它子键）。
+export const WHEN_SUBKEY_ONLY = ["effects/preAny", "effectNotice/pre", "effectAdd/pre",
+  "damaged/pre", "revive/pre", "fieldEnter/pre", "modeSwitch/pre", "lockOn/pre"];
 
 // 该档本来就遍历「所有已声明角色」⇒ `anyChr` 写不写都跑（语义上是「全队恒成立」，不是忽略）
 export const ALL_STATES_BUCKETS = ["harm/pre", "enter/pre", "effectAdd/pre"];

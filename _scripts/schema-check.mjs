@@ -49,7 +49,7 @@ const ID_TPL_VARS = ["forChr", "evChr", "self", "chain", "t", "mode", "resCol", 
 function _buffStrs(rule) {
   const out = [];
   const each = (bf) => {
-    for (const k of ["value", "start", "end", "name", "if", "effect", "id"]) {
+    for (const k of ["value", "start", "end", "name", "if", "effect", "id", "target"]) {
       if (bf && bf[k] != null) out.push(bf[k]);
     }
     if (bf && bf.forChr != null) {
@@ -452,6 +452,10 @@ for (const b of BUFFS) {
         hard("S2", `${gtag}.whenSet="${g.whenSet}" 不在 DATA_ECHOES（套装 id 唯一来源）⇒ 没有任何受益者会被实例化，整块静默失效`);
       }
       // ② stack 的每层 buff id 必须带 `{chr}` 模板（否则多名受益者共用一份窗、互相刷新，D265）
+      for (const [rid, rr] of Object.entries(g.res || {})) {
+        if (rr.targetScoped !== undefined && typeof rr.targetScoped !== "boolean") hard("S2", `${gtag}.res.${rid} targetScoped 必须是布尔值`);
+        if (rr.targetScoped && g.stack && g.stack[rid]) hard("S2", `${gtag}.res.${rid} 不能同时 targetScoped 与 stack（层数计时簿记尚未按目标分箱）`);
+      }
       for (const sid of Object.keys(g.stack || {})) {
         for (const [bi, bf] of ((g.stack[sid] || {}).buff || []).entries()) {
           const bid = String((bf && bf.id) == null ? "" : bf.id);
@@ -544,6 +548,8 @@ for (const chr of Object.keys(STATES)) {
   if (!CHARS.has(chr)) hard("S2", `DATA_STATES 里的「${chr}」不是 DATA_CHAR_DB 的角色名`);
   const st = STATES[chr] || {};
   for (const [rid, r] of Object.entries(st.res || {})) {
+    if (r.targetScoped !== undefined && typeof r.targetScoped !== "boolean") hard("S2", `DATA_STATES.${chr}.res.${rid} targetScoped 必须是布尔值`);
+    if (r.targetScoped && st.stack && st.stack[rid]) hard("S2", `DATA_STATES.${chr}.res.${rid} 不能同时 targetScoped 与 stack（层数计时簿记 st.stk 尚未按目标分箱）`);
     if (r.flag) continue;                                  // 标志位不需要 max
     // ★ v378 B6：max 允许写表达式（如赞妮【焰光】100/150 随灼焰形态变）——
     //   字符串时只校验「不是空的」，数字时仍要求 > 0。
@@ -613,6 +619,7 @@ for (const chr of Object.keys(STATES)) {
       }
     }
     for (const e of (rule.emit || [])) {
+      if (e.target != null) hard("S2", `DATA_STATES.${chr}.rules[${i}] emit.target 不支持（append 局部 buff 没有目标上下文）`);
       for (const c of (e.onlySkills || [])) {
         if (!codesOf(chr).includes(c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] emit.onlySkills 含不存在的 "${c}"`);
       }
@@ -624,7 +631,22 @@ for (const chr of Object.keys(STATES)) {
     }
     // ★ v400：声明里的 `buff` 一律写进生效 buff 表 → zone 必须落在「buff ∪ 旁路」里（= 静态 BUFFS 同一套词表）
     for (const [bi, bf] of (rule.buff || []).entries()) {
-      if (bf.off) continue;                       // off:true 只是撤销，不需要 zone
+      if (bf.off) {
+        if (bf.target != null) hard("S2", `DATA_STATES.${chr}.rules[${i}].buff[${bi}].target 不能与 off:true 同用（撤销只按 id，不读目标）`);
+        continue;                       // off:true 只是撤销，不需要 zone
+      }
+      if (bf.target != null) {
+        const _tagT = `DATA_STATES.${chr}.rules[${i}].buff[${bi}].target`;
+        if (typeof bf.target !== "string") hard("S2", `${_tagT} 必须是字符串（目标名或 {evTarget} 模板）`);
+        if (bf.target === "") hard("S2", `${_tagT} 不能是空串（空串会绕过目标过滤）`);
+        if (bf.from) hard("S2", `${_tagT} 不能与 from 同用（from 拷贝静态条目，不透传 target）`);
+        for (const im of String(bf.target).matchAll(/\{([^}]+)\}/g)) {
+          if (ID_TPL_VARS.indexOf(im[1].trim()) < 0) hard("S2", `${_tagT} 模板变量 "${im[1]}" 不在白名单`);
+        }
+        if (/\bevTarget\b/.test(String(bf.target)) && rule.on !== "hit" && rule.on !== "lockOn") {
+          hard("S2", `${_tagT} 用了 {evTarget}，但 on:"${rule.on}" 档没有可靠目标上下文（只许 hit 或 lockOn）`);
+        }
+      }
       if (bf.from) {
         // ★ v402 迁移批 2-5（72 号 §2.1 的盲区）：`buff[].from` 必须指向**静态 BUFFS 里真的存在**的条目。
         //   引擎 `_writeBuffs` 的写法是 `const src = ALL.filter(...)[0]; if (!src) continue;` ——
@@ -782,8 +804,29 @@ try {
   const usedEvKinds = [];
   const scanEv = (label, rules) => {
     for (let i = 0; i < (rules || []).length; i++) {
-      const on = String(rules[i] && rules[i].on == null ? "" : rules[i].on);
+      const rule = rules[i] || {};
+      const on = String(rule.on == null ? "" : rule.on);
       if (EV_KINDS.indexOf(on) >= 0) usedEvKinds.push(label + ".rules[" + i + "]:on=" + on);
+      // ★ parallel/cons3（C670）：lockOn 的目标状态写入只许真实附加账；`targetState` 是当前目标单表，
+      //   非 ledgerOnly 的 target/targets 会在显式异目标事件里静默写错怪。
+      if (on === "lockOn") {
+        for (const spec of [rule.target].concat(Array.isArray(rule.targets) ? rule.targets : [])) {
+          if (spec && spec.ledgerOnly !== true) {
+            hard("S5", `${label}.rules[${i}] on:"lockOn" 的 target/targets 必须 ledgerOnly:true（目标状态表只代表当前目标）`);
+          }
+        }
+      }
+      // ★ parallel/cons3（C670）：事件 `when` 只接受真实附加账子键；技能/命中上下文子键写了也永远不成立。
+      if (EV_KINDS.indexOf(on) >= 0 && rule.when) {
+        for (const k of Object.keys(rule.when)) {
+          if (k !== "effAny" && k !== "attachedReal") {
+            hard("S5", `${label}.rules[${i}] on:"${on}" 的 when.${k} 在事件档没有上下文（只认 effAny/attachedReal 真实附加账）`);
+          }
+        }
+        if (!/function\s+_eventWhen\s*\(/.test(engSrc3) || !/_eventWhen\(rule,\s*evt\)/.test(engSrc3)) {
+          hard("S5", `${label}.rules[${i}] 事件规则用了 when，但引擎缺 _eventWhen 派发判据 ⇒ 规则永不触发`);
+        }
+      }
     }
   };
   for (const chr of Object.keys(STATES)) scanEv("DATA_STATES." + chr, STATES[chr].rules);

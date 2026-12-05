@@ -3697,6 +3697,35 @@
       }
       return TARGET_CFG;
     }
+    /** ★ parallel/cons3（C670）：目标身份的唯一归一口 —— 单怪用 monId（名字兜底），队列用 `id#下标` 防同名合并。
+     *  轴级 `lockOn.target` 可填名字/id/内部键；`canonTargetKey` 负责把唯一别名归一到同一把钥匙。 */
+    function monTargetKey(m) {
+      return String((m && (m.__targetKey || m.monId || m.name)) || "");
+    }
+    function currentTargetKey() {
+      return monTargetKey(curMon());
+    }
+    function canonTargetKey(v) {
+      const s = String(v == null ? "" : v);
+      if (!s) return currentTargetKey();
+      const list = (Array.isArray(MON_QUEUE) && MON_QUEUE.length) ? MON_QUEUE : [TARGET_CFG];
+      const hits = list.filter(function (m) {
+        return !!m && (s === String(m.__targetKey || "") || s === String(m.name || "") || s === String(m.monId || ""));
+      });
+      if (hits.length === 1) return monTargetKey(hits[0]);
+      // 同名/同 id 的多只怪：若当前目标就是其中之一，按当前目标归一；否则保留原串 fail-closed（不串怪）。
+      if (hits.length > 1 && hits.some(function (m) { return m === curMon(); })) return currentTargetKey();
+      return s;
+    }
+    function monStampTargetKeys(arr) {
+      for (let i = 0; i < arr.length; i++) {
+        Object.defineProperty(arr[i], "__targetKey", {
+          value: String(arr[i].monId || arr[i].name || ("target" + i)) + "#" + i,
+          enumerable: false, configurable: true,
+        });
+      }
+      return arr;
+    }
     /** ★ v498：装填多怪队列（运行期入口；`[]` = 回单怪）。每项与 `TARGET_CFG` 同形，缺字段回落默认怪 */
     function monQueueSet(list) {
       const arr = (Array.isArray(list) ? list : []).map(function (e) {
@@ -3706,6 +3735,8 @@
         m.dead = false; delete m.hpCur; m.deadAt = null;
         return m;
       });
+      // ★ parallel/cons3（C670）：队列实例的稳定目标键；非枚举，不进存档/诊断 JSON。
+      monStampTargetKeys(arr);
       MON_QUEUE = arr; MON_IDX = 0; MON_SWITCHES = [];
       return MON_QUEUE.length;
     }
@@ -3971,6 +4002,8 @@
     window.Mon = {
       rowOf: monRowOf,
       cur: curMon,
+      key: currentTargetKey,
+      canonKey: canonTargetKey,
       hpMax: targetHpMax,
       hpNorm: monHpNorm,
       lifePct: monLifePct,
@@ -4485,20 +4518,23 @@
       //   为什么要它：虚湮之线的「拥有」是**时刻判据**（15 秒窗），而 `hasBuff` 那种「开过就算」的读法
       //   会把过期状态当成还在（击败/解弦视界两条判据都会因此偏宽）。表达式侧入口 = `buffOn(id)`，
       //   由 `_env` 按本次事件的 `t` 绑定（见 `_env` 末尾），规则里只写 `buffOn('x')`。
-      function _buffHas(hooks) {
+      function _buffHas(hooks, targetKey) {
         const bm = hooks && hooks.buffMap;
         if (!bm) return _noBuff;
-        const f = function (id) { return bm.has(String(id)); };
+        // ★ parallel/cons3（C670）：目标绑定窗只对**本次上下文目标**成立；事件显式 target 与命中当前目标都可传。
+        const key = String(targetKey == null || targetKey === "" ? currentTargetKey() : targetKey);
+        const targetOk = function (b) { return !!b && (!b.target || String(b.target) === key); };
+        const f = function (id) { const b = bm.get(String(id)); return !!b && targetOk(b); };
         f.on = function (id, t) {
           const b = bm.get(String(id));
-          return !!b && (t >= b.start && t <= b.end);
+          return !!b && targetOk(b) && (t >= b.start && t <= b.end);
         };
         // ★ parallel/u（C656）：`buffOnFor(id, chr)` = 「这条窗此刻有效，且实际受益人包含 chr」。
         //   电髓的持有人由静态 `forNext` 实例的 `forChr` 记录；旧 `hasBuff(id)` 只看 id 在不在表里，
         //   既分不出持有人，也会把已过期条目当成仍有效。这里与 `buffOn` 共用同一时刻判据。
         f.for = function (id, chr, t) {
           const b = bm.get(String(id));
-          if (!b || !(t >= b.start && t <= b.end)) return false;
+          if (!b || !targetOk(b) || !(t >= b.start && t <= b.end)) return false;
           const list = b.forChr ? (Array.isArray(b.forChr) ? b.forChr : [b.forChr]) : [b.owner || b.chr];
           return list.some(function (c) { return chrSame(c, chr); });
         };
@@ -4787,7 +4823,50 @@
         if (!st.seq || !Array.isArray(names)) return;
         for (const n of names) st.seq[String(n)] = [];
       }
+      // ★ parallel/cons3（C670）：**按目标的作用域资源**。
+      //   千咲的虚无绞痕窗口与 C1 固定伤害标志都属于「目标」而不是「角色整场」⇒ 在 `st.tres[targetKey]`
+      //   记账；`st.res` 只保留**当前目标**镜像，既有诊断/返回值形状不变。没有 targetScoped 声明时零行为变化。
+      function _resTargetView(st, targetKey) {
+        if (!st || !st.resDef) return st && st.res;
+        const scoped = Object.keys(st.resDef).filter(function (rid) { return !!(st.resDef[rid] && st.resDef[rid].targetScoped); });
+        if (!scoped.length) return st.res;
+        const key = String(targetKey == null ? currentTargetKey() : targetKey);
+        const view = Object.create(st.res || {});
+        for (const rid of scoped) {
+          Object.defineProperty(view, rid, {
+            enumerable: true, configurable: true,
+            get: function () { return _targetResValue(st, rid, key); },
+            set: function (v) { st.res[rid] = v; },
+          });
+        }
+        return view;
+      }
+      function _targetResValue(st, rid, targetKey) {
+        const key = String(targetKey == null ? currentTargetKey() : targetKey);
+        const bag = st && st.tres && st.tres[key];
+        if (bag && Object.prototype.hasOwnProperty.call(bag, rid)) return bag[rid];
+        if (st && st.tresInit && Object.prototype.hasOwnProperty.call(st.tresInit, rid)) return st.tresInit[rid];
+        const def = st ? _resDefOf(st, rid) : null;
+        return def && def.flag ? !!def.init : (Number(def && def.init) || 0);
+      }
+      function _syncTargetScopedOne(st, targetKey) {
+        if (!st || !st.resDef) return;
+        const key = String(targetKey == null ? currentTargetKey() : targetKey);
+        for (const rid in st.resDef) {
+          if (!st.resDef[rid] || !st.resDef[rid].targetScoped) continue;
+          st.res[rid] = _targetResValue(st, rid, key);
+        }
+      }
+      function syncTargetScoped(map, targetKey) {
+        if (!map || !map.size) return;
+        const key = String(targetKey == null ? currentTargetKey() : targetKey);
+        for (const st of map.values()) _syncTargetScopedOne(st, key);
+      }
       function _env(res, ts, t, extra, st) {
+        // ★ parallel/cons3（C670）：目标作用域资源只对「实时 res」生效；`token.snap` 仍保持命中前快照语义。
+        if (st && st.resDef && (!res || res === st.res)) {
+          res = _resTargetView(st, (extra && extra.evTarget) || currentTargetKey());
+        }
         // v365 B3：新增 3 个通用变量（都不认角色名）
         //   segs   = 本次技能的段数（**v424 起 = 真段数** `sd.hitSegs`，见下面 `_segsOf` 的注释）——「每段 +N」类资源获取要用
         //   mode   = 当前角色的【共鸣模态】（modeOfChr；没有模态的角色是默认值）
@@ -4853,6 +4932,9 @@
       function _evInfo(sd, ev2) {
         return {
           auto: !!(ev2 && ev2.auto),
+          // ★ parallel/cons3（C670）：命中档的 evTarget = 当前目标钥匙；事件档仍由 eventStep 自己覆盖。
+          //   终端 debuff / 虚湮之线用 `target:"{evTarget}"` 绑定，转火后旧目标的窗不会串到新目标。
+          evTarget: currentTargetKey(),
           // ★ v405：本次事件的角色（`forChr:"{evChr}"` / 名字模板 {evChr} 用；事件驱动归属的唯一来源）
           evChr: String((ev2 && ev2.chr) || ""),
           stype: String((sd && sd.type) || ""),
@@ -5027,6 +5109,8 @@
         //   ⚠ 白名单式拷贝漏任何字段都会让「数据写了、引擎读不到」静默发生（v585 同一条注记）：
         //   v583 的 `presence:"wearer"` 此前只在**引擎内联**生成的两条武器 dyn 上用过，规则侧写不出来。
         if (bf.presence) o.presence = String(bf.presence);
+        // ★ parallel/cons3（C670）：事件固定伤害的收件目标。普通 buff 不写 ⇒ 旧行为不变。
+        if (bf.target != null) o.target = String(_tpl(bf.target, envX));
         // ★ parallel/u（C656）：轴级在场/离场生命周期标记；由 runSimulation 在每事件命中前统一执行。
         if (bf.offOnLeave) o.offOnLeave = true;
         if (bf.team) o.team = true;
@@ -5648,8 +5732,14 @@
               ? (Number(_num(r.init, _env({}, null, 0, { chain: chain, mode: _modeOf({ key: c }) }, { key: c }))) || 0)
               : (Number(r.init) || 0);
           }
+          const tresInit = Object.create(null);
+          for (const rid in _resDefs) {
+            if (_resDefs[rid] && _resDefs[rid].targetScoped) tresInit[rid] = res[rid];
+          }
           const stNew = {
             cn: cn, key: c, chain: chain, def: def, res: res, resDef: _resDefs, last: {},
+            // ★ parallel/cons3（C670）：目标作用域资源簿记；`tresInit` 是新目标首次出现时的初值。
+            tres: Object.create(null), tresInit: tresInit,
             // ★ v414 迁移批 3f：序列窗口（`def.seq` 声明的名单各一条空列表；见 _seqOf）
             seq: _seqInit(def),
             // ★ v432：层数簿记（`def.stack` 声明的每一层：层数 n / 首层时刻 start / 窗口终点 until / 逐层时刻 at）
@@ -5885,11 +5975,22 @@
       function _set(st, rid, v, env) {
         const r = _resDefOf(st, rid);
         const isFlag = !!(r && r.flag);
-        const prev = Number(st.res[rid]) || 0;
-        st.res[rid] = isFlag ? !!v : Math.min(_max(st, rid, env), Number(v) || 0);
+        const scoped = !!(r && r.targetScoped);
+        const key = String((env && env.evTarget) || currentTargetKey());
+        const prev = scoped ? _targetResValue(st, rid, key) : (Number(st.res[rid]) || 0);
+        const nv = isFlag ? !!v : Math.min(_max(st, rid, env), Number(v) || 0);
+        if (scoped) {
+          if (!st.tres) st.tres = Object.create(null);
+          if (!st.tres[key]) st.tres[key] = Object.create(null);
+          st.tres[key][rid] = nv;
+          // `st.res` 始终是当前目标镜像；事件打到别的目标时不污染当前目标。
+          if (key === currentTargetKey()) st.res[rid] = nv;
+        } else {
+          st.res[rid] = nv;
+        }
         // ★ v432：层数资源（`stack` 声明过）→ 维护计时簿记
         if (!isFlag && st.def.stack && st.def.stack[rid]) {
-          _stackSync(st, rid, prev, Number(st.res[rid]) || 0, (env && env.t) || 0);
+          _stackSync(st, rid, prev, Number(nv) || 0, (env && env.t) || 0);
         }
       }
 
@@ -6125,7 +6226,7 @@
         let removed = 0;
         if (rule.take) {
           for (const rid in rule.take) {
-            const cur = Number(st.res[rid]) || 0;
+            const cur = Number(env.res[rid]) || 0;
             const spec = rule.take[rid];
             const amt = (spec === "all") ? cur : (Number(_num(spec, env)) || 0);
             _set(st, rid, cur - amt, env);
@@ -6137,9 +6238,9 @@
         //   声明侧的日志字段（`logEff.fields`）用 `gained.<资源名>` 读它。
         //   为什么不能事后用「当前值 − 声明值」反推：上限夹取会静默吃掉溢出部分（霆心域 100 层）。
         if (rule.gain) for (const rid in rule.gain) {
-          const _gb = Number(st.res[rid]) || 0;
+          const _gb = Number(env.res[rid]) || 0;
           _set(st, rid, _gb + (Number(_num(rule.gain[rid], env)) || 0), env);
-          if (env.gained) env.gained[rid] = (Number(st.res[rid]) || 0) - _gb;
+          if (env.gained) env.gained[rid] = (Number(env.res[rid]) || 0) - _gb;
         }
         if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env), env);
         if (Array.isArray(rule.clear)) for (const rid of rule.clear) {
@@ -6182,6 +6283,14 @@
           if (hooks) {
             if (!hooks.__tgtAdds) hooks.__tgtAdds = [];
             hooks.__tgtAdds.push({ name: String(name), add: add, pre: Number(cur) || 0 });
+          }
+          // ★ parallel/cons3（C670）：事件目标附加账 —— lockOn 不造伤害，但 C1/终焉要能证明
+          // 「这一笔真实附加落在哪个目标、由谁施加」。只记正增量，与 `_evAttach` 同口径。
+          if (hooks && hooks.attachLog) {
+            hooks.attachLog.push({
+              t: t || 0, target: String((env && env.evTarget) || currentTargetKey()),
+              name: String(name), add: add, by: _by || String((env && env.evChr) || ""),
+            });
           }
         }
         // ★ parallel/w（J-121/J-122）：`ledgerOnly:true` = 只记「本事件真的附加了 X」，
@@ -6503,6 +6612,31 @@
       //  未知事件类型：不猜、不派发，只记运行时护栏账 `window.__EV_MISS`（schema-check 的静态面同款拦截）。
       // ============================================================
       const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1 };
+      // ★ parallel/cons3（C670）：事件档的 `when` **只认真实附加账**，不读技能声明/普通命中上下文。
+      //   这样 lockOn 的 C1 只能由同一条事件里 `target.ledgerOnly` 写下的虚无绞痕触发，
+      //   不会被 `CHARS[].effects`、`sd.applyEffect` 或上一个命中的残留账替代。
+      function _eventWhen(rule, evt) {
+        const w = rule && rule.when;
+        if (!w) return true;
+        const keys = Object.keys(w);
+        if (!keys.length) return true;
+        for (const k of keys) {
+          if (k !== "effAny" && k !== "attachedReal") return false;   // fail-closed：事件没有技能上下文
+          const want = Array.isArray(w[k]) ? w[k] : [w[k]];
+          const hit = _evAttach.some(function (name) { return want.indexOf(String(name)) >= 0; });
+          if (!hit) return false;
+        }
+        if (evt) {
+          const want = Array.isArray(w.effAny || w.attachedReal) ? (w.effAny || w.attachedReal) : [w.effAny || w.attachedReal];
+          const recips = [];
+          for (let i = 0; i < _evAttach.length; i++) {
+            if (want.indexOf(String(_evAttach[i])) < 0) continue;
+            recips.push(String(_evAttachBy[i] || evt.chr || ""));
+          }
+          evt.__effRecips = recips.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+        }
+        return true;
+      }
       function eventStep(map, evt, t, targetState, hooks) {
         if (!evt) return null;
         const kind = String(evt.event == null ? "" : evt.event);
@@ -6513,12 +6647,20 @@
           return null;
         }
         if (!map || !map.size) return null;
+        // 每条事件都是独立账本起点：先清掉上一个命中的附加残留，再把目标作用域资源同步到当前目标。
+        attachClear();
+        syncTargetScoped(map);
         const tt = Number(t) || 0;
         const subj = String(evt.chr == null ? "" : evt.chr);
         const subjCN = chrCN(subj);
         const toMode = (evt.mode == null || evt.mode === "") ? "" : String(evt.mode);
+        const rawTarget = (evt.target == null ? "" : String(evt.target));
+        // lockOn 必须按目标记账；单目标缺省 target = 当前目标。其它事件保留 EV1 的原样字符串语义。
+        const targetKey = kind === "lockOn" ? canonTargetKey(rawTarget) : rawTarget;
+        const attachLog = [];
+        const eh = Object.assign({}, hooks || {}, { attachLog: attachLog, applied: new Set() });
         // 旁路账（取证用：进了哪几条规则、清了哪些层/窗；不进任何数字、不进指纹）
-        const log = { kind: kind, t: tt, chr: subj, rules: 0, cleared: [], windows: [], mode: toMode };
+        const log = { kind: kind, t: tt, chr: subj, target: targetKey, rules: 0, cleared: [], windows: [], mode: toMode };
         // ① 切模态（modeSwitch）的引擎侧副作用 —— 时间线已按**全轴**建好（`modeTLInit`）⇒
         //    `modeOfChr(chr)` 此刻读到的已经是**新模态**；这里要的是**旧模态**，用 `modeBefore` 严格早于 t 取。
         if (kind === "modeSwitch") {
@@ -6552,28 +6694,28 @@
           //     （如 心 衔梦照世之心 5 件套的 30s）切回来时若仍在自己的时长内就**照样有效**；
           //     2 链的 `ls_c2_gndeep`/`ls_c2_skl` 是 `dur:999`（常驻近似、逐刻 `onlyMode` 门控）⇒ 删了不会回来，
           //     所以**不挂** `modeWin`（判据与近似登记见 `data\增益-BUFFS.js:1077~1089`）。
-          if (hooks && hooks.buffMap && realSwitch) {
-            for (const pair of Array.from(hooks.buffMap)) {
+          if (eh.buffMap && realSwitch) {
+            for (const pair of Array.from(eh.buffMap)) {
               const bid = pair[0], b = pair[1];
               if (!b || !b.modeWin) continue;                  // 只删**声明过**「跟着模态走」的窗（现 3 条：ls_yy_gndeep / ls_gy_res / ls_gy_skl）
               if (String(b.onlyMode || "") !== fromMode) continue;
-              hooks.buffMap.delete(bid);
+              eh.buffMap.delete(bid);
               log.windows.push(bid);
             }
           }
           // (c) 层数/窗口都动过了 → **当刻**按新层数重写「每层 buff」（不等下一拍）。
           //     「切回不复活」靠的就是这一步：旧模态的层已经归零，每层 buff 被删；
           //     再切回旧模态时层数是 0 ⇒ 不会有任何窗口凭空回来（要重新获取才算）。
-          if (hooks && hooks.buffMap) stackStep(map, tt, hooks.buffMap);
+          if (eh.buffMap) stackStep(map, tt, eh.buffMap);
         }
         // ② 派发规则（主体 + `anyChr` 的队友），原语与 `defeat` 档同一套
         const _evExtra = {
           segs: 1, resCol: 0,
           evChr: subj, evKind: kind, evMode: toMode,
-          evTarget: (evt.target == null ? "" : String(evt.target)),
+          evTarget: targetKey,
           evNote: (evt.note == null ? "" : String(evt.note)),
           hpAfter: (evt.hpAfter == null || evt.hpAfter === "") ? null : Number(evt.hpAfter),
-          offIds: (hooks && hooks.offIds && hooks.offIds.length) ? hooks.offIds.slice() : [],
+          offIds: (eh.offIds && eh.offIds.length) ? eh.offIds.slice() : [],
         };
         for (const st of map.values()) {
           const isSubj = (st.cn === subjCN);
@@ -6585,12 +6727,23 @@
             // 「除事件主体以外」（与 `on:"effects"` 的 `excludeSelf` 同一语义，同一个字段名）
             if (rule.excludeSelf && isSubj) continue;
             if (rule.chainMin && st.chain < rule.chainMin) continue;
+            if (!_eventWhen(rule, evt)) continue;
+            const _tgtSpecs = [rule.target].concat(Array.isArray(rule.targets) ? rule.targets : []);
+            if (targetKey && targetKey !== currentTargetKey()
+                && _tgtSpecs.some(function (sp) { return sp && sp.ledgerOnly !== true; })) {
+              // targetState 只代表当前目标：异目标事件不许写普通目标状态，fail-closed。
+              if (!log.targetMiss) log.targetMiss = [];
+              log.targetMiss.push(st.cn + ":" + i);
+              continue;
+            }
             const env = _env(st.res, targetState, tt, Object.assign({}, _evExtra, {
-              chain: st.chain, mode: _modeOf(st), evSelf: isSubj, hasBuff: _buffHas(hooks),
+              chain: st.chain, mode: _modeOf(st), evSelf: isSubj, hasBuff: _buffHas(eh, targetKey || currentTargetKey()),
+              attachBy: _lastAttachBy(), byChr: _lastAttachBy() || subj,
+              effRecips: (evt && evt.__effRecips) ? evt.__effRecips.slice() : [],
             }), st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
-              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              const g = rule.gate, v = Number(env.res[g.res]) || 0;
               if (g.min != null && !(v >= g.min)) continue;
               if (g.max != null && !(v <= g.max)) continue;
               if (g.eq != null && v !== g.eq) continue;
@@ -6601,8 +6754,14 @@
               if ((tt - last) < _icd) continue;            // 0 容差（与既有档位同一口径）
               st.last["ev" + i] = tt;
             }
-            _writeBuffs(rule, env, hooks, tt, st);
-            _steps(st, rule, env, tt, targetState, hooks);
+            _writeBuffs(rule, env, eh, tt, st);
+            _steps(st, rule, env, tt, targetState, eh);
+            if (!log.targetRes) log.targetRes = {};
+            for (const rid in st.resDef) {
+              if (st.resDef[rid] && st.resDef[rid].targetScoped) {
+                log.targetRes[st.cn + "." + rid] = _targetResValue(st, rid, targetKey || currentTargetKey());
+              }
+            }
             // ⚠ 这里**不调** `_writeDo`：`write` 的四个键都要「本次命中」的上下文（偏谐值槽 / 目标状态 /
             //    协奏能量回流），事件档一个都拿不到 —— 写上去只会落进 `__WRITE_MISS`。所以本批次**不支持**
             //    事件规则写 `write`，`phase-fields.mjs` 的五档字段表里也没有它（写上去 = schema-check 判红）。
@@ -6612,6 +6771,8 @@
           }
         }
         // ③ 旁路账（只做取证）
+        log.attached = attachLog;
+        syncTargetScoped(map);
         const _lg = (window.__EV_LOG = window.__EV_LOG || []);
         _lg.push(log);
         if (_lg.length > 200) _lg.shift();
@@ -6784,15 +6945,26 @@
           for (const rid in spec) {
             const def = _resDefOf(st, rid) || {};
             const raw = row[spec[rid]];
+            const put = function (v) {
+              st.res[rid] = v;
+              if (def.targetScoped) {
+                if (!st.tresInit) st.tresInit = Object.create(null);
+                if (!st.tres) st.tres = Object.create(null);
+                st.tresInit[rid] = v;
+                const key = currentTargetKey();
+                if (!st.tres[key]) st.tres[key] = Object.create(null);
+                st.tres[key][rid] = v;
+              }
+            };
             if (raw === undefined || raw === null || raw === "") {
-              st.res[rid] = def.flag ? !!def.init : (Number(def.init) || 0);
+              put(def.flag ? !!def.init : (Number(def.init) || 0));
               if (st.def.stack && st.def.stack[rid] && st.stk && st.stk[rid]) {
                 st.stk[rid] = { n: Number(st.res[rid]) || 0, start: (Number(st.res[rid]) > 0 ? 0 : -1), until: 999, at: [] };
               }
               continue;
             }
             const cap = (typeof def.max === "number") ? def.max : Infinity;
-            st.res[rid] = Math.max(0, Math.min(cap, Number(raw) || 0));
+            put(Math.max(0, Math.min(cap, Number(raw) || 0)));
             // ★ v432：轴行手填的层数也要进计时簿记（首个事件时刻之前算作已存在）
             if (st.def.stack && st.def.stack[rid] && st.stk && st.stk[rid]) {
               st.stk[rid] = { n: Number(st.res[rid]) || 0, start: (Number(st.res[rid]) > 0 ? 0 : -1), until: 999, at: [] };
@@ -6881,6 +7053,10 @@
                 if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
                 if (bf.elemType) o.elemType = bf.elemType;
                 if (bf.type) o.type = bf.type;
+                if (bf.target != null) {
+                  o.target = String(_tpl(bf.target, envB));
+                  if (o.target && o.target !== currentTargetKey()) continue;
+                }
                 token.nowActive.push(o);
                 // appliedBuffIds 已经在 hitAdds 之前跑完了 → 手工补进去（否则 TL.record 会把它滤掉）
                 if (token.appliedIds && token.appliedIds.indexOf(o.id) < 0) token.appliedIds.push(o.id);
@@ -7772,6 +7948,7 @@
         modeAt: modeAt, modeBefore: modeBefore,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
+        syncTargetScoped: syncTargetScoped,   // ★ parallel/cons3（C670）：把目标作用域资源同步成当前目标镜像
         // ★ v543（J-109）：本事件「实际附加」账的**当前长度**——给 `Mech.trail` 的分档游标用
         //   （`_evAttach` 在 IIFE 作用域里，runSimulation 读不到它本身，只能问长度）
         attachLen: function () { return _evAttach.length; },
@@ -10314,6 +10491,7 @@
       const _fields = (window.Mech && Mech.initFields) ? Mech.initFields(axisChrs) : [];
       // ★ v378 B6：声明式资源的「轴行初值」（菲比【祈愿】/【福音】可在轴行 qy/fy 手填）
       if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);
+      if (_mech.size && window.Mech && Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
       // ★ v420 迁移批 4-6（26 号 §4.30 D110）：**诊断只读视图的归属表**
       //   「哪个角色的声明态要暴露成哪个输出字段」= `data\机制-状态.js` 的 `window.DATA_MECH_VIEW`（数据）。
       //   为什么要有它：这些视图只是给诊断面板/测试的**旧字段名兼容层**（形状即输出契约，故形状仍在本文件），
@@ -10877,7 +11055,9 @@
             }
           }
         }
-        const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated);
+        const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end
+          && !(b.target && String(b.target) !== currentTargetKey())
+          && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated);
         // ★ v527（J-94-b）：`buff[].thisHit:true` 的**唯一补表口** —— 把「本事件要求作用于本击」的 buff
         //   补进 `nowActive`（判据：窗口覆盖本击 + 还没进表）。v410 起它只在 pre/beforeHit 之后跑一次；
         //   v527 让 `phase:"afterEffects"` 档也能写 `thisHit`（套装 p5 的「附加当刻开窗、本击就吃」），
@@ -10887,6 +11067,7 @@
           for (const _thId of _mechThisHit) {
             const _thB = buffMap.get(_thId);
             if (!_thB) continue;
+            if (_thB.target && String(_thB.target) !== currentTargetKey()) continue;
             if (_thB.start > (ev.t || 0) || _thB.end < (ev.t || 0)) continue;
             if (nowActive.some(function (b) { return b.id === _thId; })) continue;
             nowActive.push(_thB);
@@ -10948,6 +11129,7 @@
           _mechThisHit.length = 0;   // ★ v410：本事件「声明侧要求作用于本击」的 buff id 收集器（`buff[].thisHit`）
           // ★ v505（J-72）：本事件「实际附加」记账清零（`target`/`targets` 写层时 push，见 `_applyTargetStep`）
           if (Mech.attachClear) Mech.attachClear();
+          if (Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
           if (Mech.floor) {
             _floorDetails = Mech.floor(_mech, ev, (ev.t || 0), targetState, {
               hasQX: teamHasQX, cap: _effCap, applied: appliedEffects, floorBy: _attachByEff,
@@ -12194,6 +12376,7 @@
             }
             const _hgBak = hg.v;
             hg.v = 0;
+            if (window.Mech && Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
             // 旁路账里留一条证据（「真的清了」而不是「看起来清了」）——不进任何数字
             MON_EVENTS.push({ kind: "clear", t: ev.t, switches: _sw.length, stacks: _cn, hgFrom: _hgBak });
             if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
@@ -12205,6 +12388,7 @@
       //   不许带着「上一场第 12 秒切成了声骸」这种幽灵状态（`modeOfChr` 的第二参才是时间线口径）。
       while (_evIdx < _evRows.length) _fireEvent(_evRows[_evIdx++]);
       modeTLEnd();
+      if (_mech.size && window.Mech && Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
       const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;
       const duration = endT - (ledger.startT ?? 0);
       // ★ v410 迁移批 3b：诊断视图 ——「本轮延1 把加深发给了谁」直接读生效 buff 表的 id 前缀。
@@ -17076,6 +17260,7 @@
         if (Array.isArray(d.MON) && d.MON.length) {
           const _bd2 = targetDefaults();
           MON_QUEUE = d.MON.map(function (e) { return monFromSave(e, _bd2); });
+          monStampTargetKeys(MON_QUEUE);
           const _ix = Math.floor(Number(d.MONIDX));
           MON_IDX = (isFinite(_ix) && _ix > 0) ? Math.min(MON_QUEUE.length - 1, _ix) : 0;
           TARGET_CFG = MON_QUEUE[0];

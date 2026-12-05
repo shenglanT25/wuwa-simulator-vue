@@ -114,7 +114,7 @@ pre 指纹：`.jxai\tmp\lane-cons2\pre\fp-archive-pre.json`（tag `lane-cons2-pr
 | `data\机制-状态.js` | 新增两个角色时间戳资源、两条事件规则；轮询读口改为角色资源；注释与轴级输入说明同步（CRLF 保持） |
 | `_scripts\test-engine.mjs` | 新增 C669；C665 形状改口；C655 规则索引顺延 |
 | `机制交流\98-近似机制清单.md` | §9.9 升级为「C665 轮询 + C669 真事件源」，索引同步 |
-| `机制交流\112-机制层完善_待你评判.md` | 新增 §7.134 落地回执 |
+| `机制交流\112-机制层完善_待你评判.md` | 新增 §7.134 落地回执（与 lane-cons1 撞号，集成时顺延 **§7.135**） |
 | `_memory\MEMORY.md` | 开工记录与结案结果 |
 | `_memory\WORKLOG.md` | 认领行更新为完成 |
 | `_work\parallel-lane-cons2.md` | 本报告 |
